@@ -247,7 +247,9 @@ private theorem sum_ite_mem {α : Type*} [Fintype α] (p : α → Prop) [Decidab
     (fun x ↦ Finset.mem_filter.trans (and_iff_right (Finset.mem_univ x))) f
 
 private def starFn {G : Type*} [Group G] (f : G → ℚ) : G → ℚ := fun x ↦ f x⁻¹
+
 private def tr {G : Type*} [One G] (f : G → ℚ) : ℚ := f 1
+
 private theorem tr_smul {G : Type*} [One G] (c : ℚ) (f : G → ℚ) : tr (c • f) = c * tr f := rfl
 
 section GroupAlg
@@ -298,8 +300,11 @@ section PermAlg
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 private def sgn (σ : Equiv.Perm α) : ℚ := ((Equiv.Perm.sign σ : ℤ) : ℚ)
+
 private theorem sgn_one : sgn (1 : Equiv.Perm α) = 1 := by simp [sgn]
+
 private theorem sgn_mul (σ τ : Equiv.Perm α) : sgn (σ * τ) = sgn σ * sgn τ := by simp [sgn]
+
 private theorem sgn_inv (σ : Equiv.Perm α) : sgn σ⁻¹ = sgn σ := by simp [sgn]
 
 private theorem sgn_mul_self (σ : Equiv.Perm α) : sgn σ * sgn σ = 1 := by
@@ -648,6 +653,7 @@ private theorem triple_sum_sq_eq {α X₀ X₁ X₂ : Type*}
 /-! ### Cube indices, coordinate projections, and explicit `SL(P)^3`-invariant polynomials -/
 
 private abbrev CubeIdx (k : ℕ) := Fin k × Fin k × Fin k
+
 private abbrev PairIdx (k : ℕ) := Fin k × Fin k
 
 private def cubeCoord (k : ℕ) : Fin 3 → CubeIdx k → Fin k
@@ -924,6 +930,7 @@ private theorem cubeInvPolyZ_eval_slCubeActionP {R : Type*} [CommRing R] (k : �
 
 private abbrev pairPSub (k : ℕ) : Subgroup (Equiv.Perm (PairIdx k)) :=
   stabSubgroup (Prod.snd : PairIdx k → Fin k)
+
 private abbrev pairQSub (k : ℕ) : Subgroup (Equiv.Perm (PairIdx k)) :=
   stabSubgroup (Prod.fst : PairIdx k → Fin k)
 

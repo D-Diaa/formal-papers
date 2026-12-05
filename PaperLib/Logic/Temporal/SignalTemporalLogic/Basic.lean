@@ -214,17 +214,24 @@ signal values at times in `[k, k + φ.horizon]`. -/
   | .until I φ₁ φ₂ => I.stop + max φ₁.horizon φ₂.horizon
 
 @[simp] lemma horizon_pred (p : ι) : (Formula.pred p).horizon = 0 := rfl
+
 @[simp] lemma horizon_neg (φ : Formula ι) : (Formula.neg φ).horizon = φ.horizon := rfl
+
 @[simp] lemma horizon_and (φ₁ φ₂ : Formula ι) :
     (Formula.and φ₁ φ₂).horizon = max φ₁.horizon φ₂.horizon := rfl
+
 @[simp] lemma horizon_or (φ₁ φ₂ : Formula ι) :
     (Formula.or φ₁ φ₂).horizon = max φ₁.horizon φ₂.horizon := rfl
+
 @[simp] lemma horizon_imp (φ₁ φ₂ : Formula ι) :
     (Formula.imp φ₁ φ₂).horizon = max φ₁.horizon φ₂.horizon := rfl
+
 @[simp] lemma horizon_eventually (I : TimeInterval) (φ : Formula ι) :
     (Formula.eventually I φ).horizon = I.stop + φ.horizon := rfl
+
 @[simp] lemma horizon_always (I : TimeInterval) (φ : Formula ι) :
     (Formula.always I φ).horizon = I.stop + φ.horizon := rfl
+
 @[simp] lemma horizon_until (I : TimeInterval) (φ₁ φ₂ : Formula ι) :
     (Formula.until I φ₁ φ₂).horizon = I.stop + max φ₁.horizon φ₂.horizon := rfl
 
@@ -240,17 +247,24 @@ signal values at times in `[k, k + φ.horizon]`. -/
   | .until _ φ₁ φ₂ => φ₁.IsPositive ∧ φ₂.IsPositive
 
 @[simp] lemma isPositive_pred (p : ι) : (Formula.pred p).IsPositive ↔ True := Iff.rfl
+
 @[simp] lemma isPositive_neg (φ : Formula ι) : (Formula.neg φ).IsPositive ↔ False := Iff.rfl
+
 @[simp] lemma isPositive_and (φ₁ φ₂ : Formula ι) :
     (Formula.and φ₁ φ₂).IsPositive ↔ φ₁.IsPositive ∧ φ₂.IsPositive := Iff.rfl
+
 @[simp] lemma isPositive_or (φ₁ φ₂ : Formula ι) :
     (Formula.or φ₁ φ₂).IsPositive ↔ φ₁.IsPositive ∧ φ₂.IsPositive := Iff.rfl
+
 @[simp] lemma isPositive_imp (φ₁ φ₂ : Formula ι) :
     (Formula.imp φ₁ φ₂).IsPositive ↔ False := Iff.rfl
+
 @[simp] lemma isPositive_eventually (I : TimeInterval) (φ : Formula ι) :
     (Formula.eventually I φ).IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp] lemma isPositive_always (I : TimeInterval) (φ : Formula ι) :
     (Formula.always I φ).IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp] lemma isPositive_until (I : TimeInterval) (φ₁ φ₂ : Formula ι) :
     (Formula.until I φ₁ φ₂).IsPositive ↔ φ₁.IsPositive ∧ φ₂.IsPositive := Iff.rfl
 
@@ -984,6 +998,7 @@ private noncomputable def euclid2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![a, b]
 
 private lemma euclid2_apply_zero (a b : ℝ) : euclid2 a b 0 = a := rfl
+
 private lemma euclid2_apply_one (a b : ℝ) : euclid2 a b 1 = b := rfl
 
 /-- Concrete `EuclideanSpace ℝ (Fin 2)` witness exhibiting both a satisfied and a violated

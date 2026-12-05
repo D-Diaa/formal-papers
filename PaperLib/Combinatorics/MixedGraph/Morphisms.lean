@@ -60,10 +60,12 @@ orientation. -/
 def IsWeakHom (F : MixedGraph U) (G : MixedGraph V) (f : U → V) : Prop :=
   (∀ ⦃u u'⦄, F.undir.Adj u u' → G.Adj (f u) (f u')) ∧
     (∀ ⦃u u'⦄, F.dir.Adj u u' → G.dir.Adj (f u) (f u'))
+
 lemma isWeakHom_def (F : MixedGraph U) (G : MixedGraph V) (f : U → V) :
     F.IsWeakHom G f =
       ((∀ ⦃u u'⦄, F.undir.Adj u u' → G.Adj (f u) (f u')) ∧
         (∀ ⦃u u'⦄, F.dir.Adj u u' → G.dir.Adj (f u) (f u'))) := rfl
+
 @[grind =] theorem isWeakHom_iff {F : MixedGraph U} {G : MixedGraph V} {f : U → V} :
     F.IsWeakHom G f ↔
       (∀ ⦃u u'⦄, F.undir.Adj u u' → G.Adj (f u) (f u')) ∧
@@ -75,27 +77,34 @@ variable {F : MixedGraph U} {G : MixedGraph V} {H : MixedGraph W} {f : U → V}
 /-- A weak homomorphism sends undirected edges of `F` to adjacent pairs in `G`. -/
 theorem IsWeakHom.map_undir (hf : F.IsWeakHom G f) {u u' : U} (h : F.undir.Adj u u') :
     G.Adj (f u) (f u') := hf.1 h
+
 /-- A weak homomorphism preserves directed arcs with their orientation. -/
 theorem IsWeakHom.map_dir (hf : F.IsWeakHom G f) {u u' : U} (h : F.dir.Adj u u') :
     G.dir.Adj (f u) (f u') := hf.2 h
+
 /-- Every weak homomorphism preserves mixed-graph adjacency `MixedGraph.Adj`. -/
 theorem IsWeakHom.map_adj (hf : F.IsWeakHom G f) {u u' : U} (h : F.Adj u u') :
     G.Adj (f u) (f u') := by
   rcases (F.adj_iff u u').mp h with hu | hd | hd'
   exacts [hf.map_undir hu, .of_dir (hf.map_dir hd), .of_dir_symm (hf.map_dir hd')]
+
 /-- A weak homomorphism maps head vertices of `F` to head vertices of `G`. -/
 theorem IsWeakHom.map_isHead (hf : F.IsWeakHom G f) {v : U} (hv : F.IsHead v) : G.IsHead (f v) :=
   let ⟨_, huv⟩ := F.isHead_iff.mp hv; .of_dir_adj (hf.map_dir huv)
+
 /-- A weak homomorphism maps tail vertices of `F` to tail vertices of `G`. -/
 theorem IsWeakHom.map_isTail (hf : F.IsWeakHom G f) {u : U} (hu : F.IsTail u) : G.IsTail (f u) :=
   let ⟨_, huw⟩ := F.isTail_iff.mp hu; .of_dir_adj (hf.map_dir huw)
+
 /-- Weak homomorphisms are closed under composition of vertex maps. -/
 theorem IsWeakHom.comp {g : V → W} (hg : G.IsWeakHom H g) (hf : F.IsWeakHom G f) :
     F.IsWeakHom H (g ∘ f) :=
   ⟨fun _ _ h ↦ hg.map_adj (hf.map_undir h), fun _ _ h ↦ hg.map_dir (hf.map_dir h)⟩
+
 /-- Reversing all arcs in both `F` and `G` preserves `IsWeakHom` for the same vertex map `f`. -/
 theorem IsWeakHom.reverse (hf : F.IsWeakHom G f) : F.reverse.IsWeakHom G.reverse f :=
   ⟨fun _ _ h ↦ (G.adj_reverse _ _).mpr (hf.map_undir h), fun _ _ h ↦ hf.map_dir h⟩
+
 @[simp] theorem isWeakHom_reverse_iff : F.reverse.IsWeakHom G.reverse f ↔ F.IsWeakHom G f :=
   ⟨fun h ↦ h.reverse, IsWeakHom.reverse⟩
 
@@ -104,6 +113,7 @@ def IsWeakHom.toSimpleGraphHom (hf : F.IsWeakHom G f) : F.underlying →g G.unde
   toFun := f
   map_rel' h :=
     (G.adj_iff_underlying_adj _ _).mp (hf.map_adj ((F.adj_iff_underlying_adj _ _).mpr h))
+
 @[simp] theorem IsWeakHom.toSimpleGraphHom_apply (hf : F.IsWeakHom G f) (u : U) :
     hf.toSimpleGraphHom u = f u := rfl
 
@@ -140,17 +150,22 @@ variable {F : MixedGraph U} {G : MixedGraph V} {H : MixedGraph W}
 @[macro_inline] instance instFunLike : FunLike (F.WeakHom G) U V where
   coe := toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {f g : F.WeakHom G} (h : ∀ u, f u = g u) : f = g := DFunLike.ext _ _ h
+
 @[simp] theorem coe_mk (f : U → V) (hu) (hd) : ⇑(WeakHom.mk f hu hd : F.WeakHom G) = f := rfl
 
 /-- Every bundled `WeakHom` satisfies `MixedGraph.IsWeakHom`. -/
 theorem isWeakHom (f : F.WeakHom G) : F.IsWeakHom G f := ⟨f.map_undir', f.map_dir'⟩
+
 /-- A bundled weak homomorphism maps undirected edges of `F` to adjacent pairs in `G`. -/
 theorem map_undir (f : F.WeakHom G) {u u' : U} (h : F.undir.Adj u u') : G.Adj (f u) (f u') :=
   f.map_undir' h
+
 /-- A bundled weak homomorphism preserves directed arcs. -/
 theorem map_dir (f : F.WeakHom G) {u u' : U} (h : F.dir.Adj u u') : G.dir.Adj (f u) (f u') :=
   f.map_dir' h
+
 /-- A bundled weak homomorphism preserves mixed-graph adjacency. -/
 theorem map_adj (f : F.WeakHom G) {u u' : U} (h : F.Adj u u') : G.Adj (f u) (f u') :=
   f.isWeakHom.map_adj h
@@ -158,21 +173,25 @@ theorem map_adj (f : F.WeakHom G) {u u' : U} (h : F.Adj u u') : G.Adj (f u) (f u
 /-- Composition of bundled weak homomorphisms. -/
 def comp (g : G.WeakHom H) (f : F.WeakHom G) : F.WeakHom H :=
   (g.isWeakHom.comp f.isWeakHom).toWeakHom
+
 @[simp] theorem comp_apply (g : G.WeakHom H) (f : F.WeakHom G) (u : U) : g.comp f u = g (f u) := rfl
 
 /-- Simultaneous arc reversal on a bundled weak homomorphism. -/
 def reverse (f : F.WeakHom G) : F.reverse.WeakHom G.reverse := f.isWeakHom.reverse.toWeakHom
+
 @[simp] theorem reverse_apply (f : F.WeakHom G) (u : U) : f.reverse u = f u := rfl
 
 /-- The induced simple-graph homomorphism `F.underlying →g G.underlying` of a `WeakHom`. -/
 def toSimpleGraphHom (f : F.WeakHom G) : F.underlying →g G.underlying :=
   f.isWeakHom.toSimpleGraphHom
+
 @[simp] theorem toSimpleGraphHom_apply (f : F.WeakHom G) (u : U) : f.toSimpleGraphHom u = f u := rfl
 
 end API
 
 /-- The identity weak homomorphism on a mixed graph `F`. -/
 def id (F : MixedGraph U) : F.WeakHom F := (IsWeakHom.id F).toWeakHom
+
 @[simp] theorem id_apply (F : MixedGraph U) (u : U) : id F u = u := rfl
 
 end WeakHom
@@ -204,38 +223,48 @@ variable {F : MixedGraph U} {G : MixedGraph V} {H : MixedGraph W}
 
 /-- Every mixed-graph copy is injective on vertices. -/
 theorem injective (f : F.Copy G) : Injective f := f.injective'
+
 @[ext] theorem ext {f g : F.Copy G} (h : ∀ u, f u = g u) : f = g := DFunLike.ext _ _ h
+
 @[simp] theorem coe_toWeakHom (f : F.Copy G) : ⇑f.toWeakHom = f := rfl
+
 @[simp] theorem coe_mk (f : F.WeakHom G) (hf : Injective f) : ⇑(Copy.mk f hf) = f := rfl
 
 /-- Every mixed-graph copy satisfies `MixedGraph.IsWeakHom`. -/
 theorem isWeakHom (f : F.Copy G) : F.IsWeakHom G f := f.toWeakHom.isWeakHom
+
 /-- A mixed-graph copy maps undirected edges of `F` to adjacent pairs in `G`. -/
 theorem map_undir (f : F.Copy G) {u u' : U} (h : F.undir.Adj u u') : G.Adj (f u) (f u') :=
   f.toWeakHom.map_undir h
+
 /-- A mixed-graph copy preserves directed arcs. -/
 theorem map_dir (f : F.Copy G) {u u' : U} (h : F.dir.Adj u u') : G.dir.Adj (f u) (f u') :=
   f.toWeakHom.map_dir h
+
 /-- A mixed-graph copy preserves mixed-graph adjacency. -/
 theorem map_adj (f : F.Copy G) {u u' : U} (h : F.Adj u u') : G.Adj (f u) (f u') :=
   f.toWeakHom.map_adj h
 
 /-- The underlying vertex embedding `U ↪ V` of a mixed-graph copy. -/
 def toEmbedding (f : F.Copy G) : U ↪ V := ⟨f, f.injective⟩
+
 @[simp] theorem toEmbedding_apply (f : F.Copy G) (u : U) : f.toEmbedding u = f u := rfl
 
 /-- Composition of mixed-graph copies. -/
 def comp (g : G.Copy H) (f : F.Copy G) : F.Copy H :=
   ⟨g.toWeakHom.comp f.toWeakHom, g.injective.comp f.injective⟩
+
 @[simp] theorem comp_apply (g : G.Copy H) (f : F.Copy G) (u : U) : g.comp f u = g (f u) := rfl
 
 /-- Simultaneous arc reversal maps a copy `F.Copy G` to `F.reverse.Copy G.reverse`. -/
 def reverse (f : F.Copy G) : F.reverse.Copy G.reverse := ⟨f.toWeakHom.reverse, f.injective⟩
+
 @[simp] theorem reverse_apply (f : F.Copy G) (u : U) : f.reverse u = f u := rfl
 
 /-- Forgetting orientations sends `F.Copy G` to `SimpleGraph.Copy F.underlying G.underlying`. -/
 def toSimpleGraphCopy (f : F.Copy G) : SimpleGraph.Copy F.underlying G.underlying :=
   ⟨f.toWeakHom.toSimpleGraphHom, f.injective⟩
+
 @[simp] theorem toSimpleGraphCopy_apply (f : F.Copy G) (u : U) : f.toSimpleGraphCopy u = f u := rfl
 
 /-- A mixed-graph copy implies `Fintype.card U ≤ Fintype.card V` on finite vertex types. -/
@@ -260,12 +289,14 @@ end API
 
 /-- The identity copy of a mixed graph into itself. -/
 @[refl] def id (F : MixedGraph U) : F.Copy F := ⟨.id F, injective_id⟩
+
 @[simp] theorem id_apply (F : MixedGraph U) (u : U) : id F u = u := rfl
 
 /-- Canonical copy of an induced mixed subgraph `G.induce S` inside `G`. -/
 def induce (G : MixedGraph V) (S : Set V) : (G.induce S).Copy G where
   toWeakHom := ⟨Subtype.val, fun _ _ h ↦ .of_undir h, fun _ _ h ↦ (G.induce_dir_adj S _ _).mp h⟩
   injective' := Subtype.val_injective
+
 @[simp] theorem induce_apply (G : MixedGraph V) (S : Set V) (x : S) : induce G S x = x.1 := rfl
 
 end Copy
@@ -275,6 +306,7 @@ def IsContained (F : MixedGraph U) (G : MixedGraph V) : Prop := Nonempty (F.Copy
 /-- Scoped notation `F ⊑ₘ G` for mixed-graph subgraph containment `MixedGraph.IsContained F G`. -/
 scoped infixl:50 " ⊑ₘ " => MixedGraph.IsContained
 lemma isContained_def (F : MixedGraph U) (G : MixedGraph V) : (F ⊑ₘ G) = Nonempty (F.Copy G) := rfl
+
 @[grind =] theorem isContained_iff {F : MixedGraph U} {G : MixedGraph V} :
     F ⊑ₘ G ↔ Nonempty (F.Copy G) := .rfl
 
@@ -286,9 +318,12 @@ theorem isContained_iff_exists_injective {F : MixedGraph U} {G : MixedGraph V} :
 /-- Every copy `f : F.Copy G` witnesses `F ⊑ₘ G`. -/
 protected theorem Copy.isContained {F : MixedGraph U} {G : MixedGraph V} (f : F.Copy G) : F ⊑ₘ G :=
   ⟨f⟩
+
 /-- Every mixed graph contains itself. -/
 @[refl] protected theorem IsContained.refl (F : MixedGraph U) : F ⊑ₘ F := ⟨.id F⟩
+
 protected theorem IsContained.rfl {F : MixedGraph U} : F ⊑ₘ F := .refl F
+
 /-- Mixed-graph subgraph containment is transitive. -/
 protected theorem IsContained.trans {F : MixedGraph U} {G : MixedGraph V} {H : MixedGraph W} :
     F ⊑ₘ G → G ⊑ₘ H → F ⊑ₘ H := fun ⟨f⟩ ⟨g⟩ ↦ ⟨g.comp f⟩
@@ -310,25 +345,32 @@ instance instTransIsContained :
 
 /-- Every induced mixed subgraph `G.induce S` is contained in `G`. -/
 theorem induce_isContained (G : MixedGraph V) (S : Set V) : G.induce S ⊑ₘ G := ⟨.induce G S⟩
+
 /-- Subgraph containment implies `Fintype.card U ≤ Fintype.card V` on finite vertex types. -/
 theorem IsContained.card_le [Fintype U] [Fintype V] {F : MixedGraph U} {G : MixedGraph V}
     (h : F ⊑ₘ G) : Fintype.card U ≤ Fintype.card V := h.elim fun f ↦ f.card_le
+
 /-- Subgraph containment implies `F.edgeCount ≤ G.edgeCount` on finite vertex types. -/
 theorem IsContained.edgeCount_le [Fintype U] [Fintype V] {F : MixedGraph U} {G : MixedGraph V}
     (h : F ⊑ₘ G) : F.edgeCount ≤ G.edgeCount := h.elim fun f ↦ f.edgeCount_le
+
 /-- Subgraph containment implies `F.dirEdgeCount ≤ G.dirEdgeCount` on finite vertex types. -/
 theorem IsContained.dirEdgeCount_le [Fintype U] [Fintype V] {F : MixedGraph U} {G : MixedGraph V}
     (h : F ⊑ₘ G) : F.dirEdgeCount ≤ G.dirEdgeCount := h.elim fun f ↦ f.dirEdgeCount_le
 
 /-- `F.Free G` means that `G` is `F`-free, i.e., `G` does not contain a copy of `F` (`¬ F ⊑ₘ G`). -/
 def Free (F : MixedGraph U) (G : MixedGraph V) : Prop := ¬ (F ⊑ₘ G)
+
 lemma free_def (F : MixedGraph U) (G : MixedGraph V) : F.Free G = ¬ (F ⊑ₘ G) := rfl
+
 @[grind =] theorem free_iff {F : MixedGraph U} {G : MixedGraph V} : F.Free G ↔ ¬ (F ⊑ₘ G) := .rfl
+
 @[simp] theorem not_free {F : MixedGraph U} {G : MixedGraph V} : ¬ F.Free G ↔ F ⊑ₘ G := not_not
 
 /-- `F`-freeness is antitone in the host mixed graph with respect to subgraph containment. -/
 theorem Free.anti {F : MixedGraph U} {G₁ : MixedGraph V} {G₂ : MixedGraph W}
     (h : F.Free G₂) (hsub : G₁ ⊑ₘ G₂) : F.Free G₁ := fun hFG₁ ↦ h (hFG₁.trans hsub)
+
 /-- `F`-freeness is upward closed in the forbidden pattern `F` with respect to containment. -/
 theorem Free.mono_left {F₁ : MixedGraph U} {F₂ : MixedGraph V} {G : MixedGraph W}
     (hsub : F₁ ⊑ₘ F₂) (h : F₁.Free G) : F₂.Free G := fun hF₂G ↦ h (hsub.trans hF₂G)
@@ -374,14 +416,21 @@ theorem toEquiv_injective : Injective (toEquiv : (F ≃ₘ G) → (U ≃ V))
   coe_injective' _ _ hf _ := DFunLike.ext' hf
 
 @[ext] theorem ext {e₁ e₂ : F ≃ₘ G} (h : ∀ u, e₁ u = e₂ u) : e₁ = e₂ := DFunLike.ext _ _ h
+
 @[simp] theorem coe_toEquiv (e : F ≃ₘ G) : ⇑e.toEquiv = e := rfl
+
 @[simp] theorem toEquiv_apply (e : F ≃ₘ G) (u : U) : e.toEquiv u = e u := rfl
+
 @[simp] theorem coe_mk (e : U ≃ V) (hu) (hd) : ⇑(Iso.mk e hu hd : F ≃ₘ G) = e := rfl
+
 @[simp] theorem refl_apply (u : U) : refl F u = u := rfl
+
 @[simp] theorem map_undir_iff (e : F ≃ₘ G) {u u' : U} :
     G.undir.Adj (e u) (e u') ↔ F.undir.Adj u u' := e.map_undir_iff'
+
 @[simp] theorem map_dir_iff (e : F ≃ₘ G) {u u' : U} :
     G.dir.Adj (e u) (e u') ↔ F.dir.Adj u u' := e.map_dir_iff'
+
 @[simp] theorem map_adj_iff (e : F ≃ₘ G) {u u' : U} : G.Adj (e u) (e u') ↔ F.Adj u u' := by
   simp [adj_iff]
 
@@ -398,9 +447,12 @@ theorem toEquiv_injective : Injective (toEquiv : (F ≃ₘ G) → (U ≃ V))
       e.toEquiv.apply_symm_apply] at h
 
 @[simp] theorem symm_toEquiv (e : F ≃ₘ G) : e.symm.toEquiv = e.toEquiv.symm := rfl
+
 @[simp] theorem symm_symm (e : F ≃ₘ G) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_apply_apply (e : F ≃ₘ G) (u : U) : e.symm (e u) = u :=
   e.toEquiv.symm_apply_apply u
+
 @[simp] theorem apply_symm_apply (e : F ≃ₘ G) (v : V) : e (e.symm v) = v :=
   e.toEquiv.apply_symm_apply v
 
@@ -409,11 +461,13 @@ theorem toEquiv_injective : Injective (toEquiv : (F ≃ₘ G) → (U ≃ V))
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_undir_iff' := e₂.map_undir_iff.trans e₁.map_undir_iff
   map_dir_iff' := e₂.map_dir_iff.trans e₁.map_dir_iff
+
 @[simp] theorem trans_apply (e₁ : F ≃ₘ G) (e₂ : G ≃ₘ H) (u : U) : e₁.trans e₂ u = e₂ (e₁ u) := rfl
 
 /-- Simultaneous arc reversal turns an isomorphism `F ≃ₘ G` into `F.reverse ≃ₘ G.reverse`. -/
 def reverse (e : F ≃ₘ G) : F.reverse ≃ₘ G.reverse where
   toEquiv := e.toEquiv; map_undir_iff' := e.map_undir_iff; map_dir_iff' := e.map_dir_iff
+
 @[simp] theorem reverse_apply (e : F ≃ₘ G) (u : U) : e.reverse u = e u := rfl
 
 /-- Every mixed-graph isomorphism induces an isomorphism of underlying simple graphs. -/
@@ -421,27 +475,34 @@ def toSimpleGraphIso (e : F ≃ₘ G) : F.underlying ≃g G.underlying where
   toEquiv := e.toEquiv
   map_rel_iff' {u u'} := by
     rw [← G.adj_iff_underlying_adj, ← F.adj_iff_underlying_adj]; exact e.map_adj_iff
+
 @[simp] theorem toSimpleGraphIso_apply (e : F ≃ₘ G) (u : U) : e.toSimpleGraphIso u = e u := rfl
 
 /-- Every mixed-graph isomorphism induces an isomorphism of directed parts `F.dir.Iso G.dir`. -/
 def toDigraphIso (e : F ≃ₘ G) : F.dir.Iso G.dir := ⟨e.toEquiv, e.map_dir_iff⟩
+
 @[simp] theorem toDigraphIso_apply (e : F ≃ₘ G) (u : U) : e.toDigraphIso u = e u := rfl
 
 /-- View a mixed-graph isomorphism as a bundled weak homomorphism. -/
 def toWeakHom (e : F ≃ₘ G) : F.WeakHom G :=
   ⟨e, fun _ _ h ↦ .of_undir (e.map_undir_iff.mpr h), fun _ _ h ↦ e.map_dir_iff.mpr h⟩
+
 @[simp] theorem coe_toWeakHom (e : F ≃ₘ G) : ⇑e.toWeakHom = e := rfl
 
 /-- View a mixed-graph isomorphism as a subgraph embedding `F.Copy G`. -/
 def toCopy (e : F ≃ₘ G) : F.Copy G := ⟨e.toWeakHom, EquivLike.injective e⟩
+
 @[simp] theorem coe_toCopy (e : F ≃ₘ G) : ⇑e.toCopy = e := rfl
+
 @[simp] theorem symm_toCopy_comp_toCopy (e : F ≃ₘ G) : e.symm.toCopy.comp e.toCopy = .id F := by
   ext u; simp
+
 @[simp] theorem toCopy_comp_symm_toCopy (e : F ≃ₘ G) : e.toCopy.comp e.symm.toCopy = .id G := by
   ext v; simp
 
 /-- Every mixed-graph isomorphism `F ≃ₘ G` witnesses `F ⊑ₘ G`. -/
 theorem isContained (e : F ≃ₘ G) : F ⊑ₘ G := ⟨e.toCopy⟩
+
 /-- Every mixed-graph isomorphism `F ≃ₘ G` witnesses `G ⊑ₘ F`. -/
 theorem isContained_symm (e : F ≃ₘ G) : G ⊑ₘ F := e.symm.isContained
 
@@ -449,6 +510,7 @@ theorem isContained_symm (e : F ≃ₘ G) : G ⊑ₘ F := e.symm.isContained
 @[simp] theorem isHead_iff (e : F ≃ₘ G) (u : U) : G.IsHead (e u) ↔ F.IsHead u :=
   ⟨fun hv ↦ by simpa using e.symm.toWeakHom.isWeakHom.map_isHead hv,
     e.toWeakHom.isWeakHom.map_isHead⟩
+
 /-- Mixed-graph isomorphisms preserve and reflect `MixedGraph.IsTail`. -/
 @[simp] theorem isTail_iff (e : F ≃ₘ G) (u : U) : G.IsTail (e u) ↔ F.IsTail u :=
   ⟨fun hv ↦ by simpa using e.symm.toWeakHom.isWeakHom.map_isTail hv,
@@ -471,9 +533,11 @@ theorem undirDegree_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) (u : U) :
 /-- Mixed-graph isomorphisms preserve vertex outdegrees on finite vertex types. -/
 theorem outDegree_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) (u : U) :
     G.outDegree (e u) = F.outDegree u := e.toDigraphIso.outDegree_eq u
+
 /-- Mixed-graph isomorphisms preserve vertex indegrees on finite vertex types. -/
 theorem inDegree_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) (u : U) :
     G.inDegree (e u) = F.inDegree u := e.toDigraphIso.inDegree_eq u
+
 /-- Mixed-graph isomorphisms preserve vertex directed degrees on finite vertex types. -/
 theorem dirDegree_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) (u : U) :
     G.dirDegree (e u) = F.dirDegree u := by
@@ -490,6 +554,7 @@ theorem undirEdgeCount_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) :
 /-- Mixed-graph isomorphisms preserve directed arc counts on finite vertex types. -/
 theorem dirEdgeCount_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) :
     F.dirEdgeCount = G.dirEdgeCount := e.toDigraphIso.arcCount_eq.symm
+
 /-- Mixed-graph isomorphisms preserve total edge counts on finite vertex types. -/
 theorem edgeCount_eq [Fintype U] [Fintype V] (e : F ≃ₘ G) : F.edgeCount = G.edgeCount := by
   rw [edgeCount_def, edgeCount_def, e.undirEdgeCount_eq, e.dirEdgeCount_eq]
@@ -502,9 +567,11 @@ theorem isContained_congr {F₁ : MixedGraph U} {F₂ : MixedGraph V} {G₁ : Mi
     {G₂ : MixedGraph X} (eF : F₁ ≃ₘ F₂) (eG : G₁ ≃ₘ G₂) : F₁ ⊑ₘ G₁ ↔ F₂ ⊑ₘ G₂ :=
   ⟨fun h ↦ eF.isContained_symm.trans (h.trans eG.isContained),
     fun h ↦ eF.isContained.trans (h.trans eG.isContained_symm)⟩
+
 /-- Subgraph containment is invariant under isomorphism of the pattern mixed graph. -/
 theorem isContained_congr_left {F₁ : MixedGraph U} {F₂ : MixedGraph V} {G : MixedGraph W}
     (eF : F₁ ≃ₘ F₂) : F₁ ⊑ₘ G ↔ F₂ ⊑ₘ G := isContained_congr eF (.refl G)
+
 /-- Subgraph containment is invariant under isomorphism of the host mixed graph. -/
 theorem isContained_congr_right {F : MixedGraph U} {G₁ : MixedGraph V} {G₂ : MixedGraph W}
     (eG : G₁ ≃ₘ G₂) : F ⊑ₘ G₁ ↔ F ⊑ₘ G₂ := isContained_congr (.refl F) eG
@@ -513,9 +580,11 @@ theorem isContained_congr_right {F : MixedGraph U} {G₁ : MixedGraph V} {G₂ :
 theorem free_congr {F₁ : MixedGraph U} {F₂ : MixedGraph V} {G₁ : MixedGraph W}
     {G₂ : MixedGraph X} (eF : F₁ ≃ₘ F₂) (eG : G₁ ≃ₘ G₂) : F₁.Free G₁ ↔ F₂.Free G₂ :=
   (isContained_congr eF eG).not
+
 /-- `F`-freeness is invariant under isomorphism of the forbidden pattern mixed graph. -/
 theorem free_congr_left {F₁ : MixedGraph U} {F₂ : MixedGraph V} {G : MixedGraph W}
     (eF : F₁ ≃ₘ F₂) : F₁.Free G ↔ F₂.Free G := free_congr eF (.refl G)
+
 /-- `F`-freeness is invariant under isomorphism of the host mixed graph. -/
 theorem free_congr_right {F : MixedGraph U} {G₁ : MixedGraph V} {G₂ : MixedGraph W}
     (eG : G₁ ≃ₘ G₂) : F.Free G₁ ↔ F.Free G₂ := free_congr (.refl F) eG
@@ -524,6 +593,7 @@ theorem free_congr_right {F : MixedGraph U} {G₁ : MixedGraph V} {G₂ : MixedG
 def toProdEmbedding (V : Type*) : MixedGraph V ↪ SimpleGraph V × Digraph V where
   toFun G := (G.undir, G.dir)
   inj' _ _ h := MixedGraph.ext (Prod.mk.inj h).1 (Prod.mk.inj h).2
+
 @[simp] theorem toProdEmbedding_apply (G : MixedGraph V) :
     toProdEmbedding V G = (G.undir, G.dir) := rfl
 
@@ -545,6 +615,7 @@ variable {U V W : Type*}
 /-- Subgraph containment `F ⊑ₘ G` induces simple-graph containment `F.underlying ⊑ G.underlying`. -/
 theorem IsContained.underlying {F : MixedGraph U} {G : MixedGraph V} (h : F ⊑ₘ G) :
     F.underlying ⊑ G.underlying := h.elim fun f ↦ ⟨f.toSimpleGraphCopy⟩
+
 /-- Subgraph containment is monotone with respect to chromatic number. -/
 theorem IsContained.chromaticNumber_le {F : MixedGraph U} {G : MixedGraph V} (h : F ⊑ₘ G) :
     F.chromaticNumber ≤ G.chromaticNumber := h.elim fun f ↦ f.isWeakHom.chromaticNumber_le
@@ -554,6 +625,7 @@ orientations of `F`. -/
 def Copy.ofSimpleGraphUnderlying (F : MixedGraph U) : (ofSimpleGraph F.underlying).Copy F where
   toWeakHom := ⟨_root_.id, fun u u' h ↦ (F.adj_iff_underlying_adj u u').mpr h, fun _ _ h ↦ h.elim⟩
   injective' := injective_id
+
 @[simp] theorem Copy.ofSimpleGraphUnderlying_apply (F : MixedGraph U) (u : U) :
     Copy.ofSimpleGraphUnderlying F u = u := rfl
 
@@ -571,8 +643,10 @@ theorem ofSimpleGraph_underlying_isContained (F : MixedGraph U) :
 /-- Containment between purely undirected mixed graphs coincides with simple-graph containment. -/
 theorem ofSimpleGraph_isContained_iff {H₁ : SimpleGraph U} {H₂ : SimpleGraph V} :
     ofSimpleGraph H₁ ⊑ₘ ofSimpleGraph H₂ ↔ H₁ ⊑ H₂ := by simp
+
 @[simp] theorem ofSimpleGraph_free_iff_underlying {H : SimpleGraph U} {G : MixedGraph V} :
     (ofSimpleGraph H).Free G ↔ H.Free G.underlying := ofSimpleGraph_isContained_iff_underlying.not
+
 /-- Freeness between purely undirected mixed graphs coincides with simple-graph freeness. -/
 theorem ofSimpleGraph_free_ofSimpleGraph_iff {H₁ : SimpleGraph U} {H₂ : SimpleGraph V} :
     (ofSimpleGraph H₁).Free (ofSimpleGraph H₂) ↔ H₁.Free H₂ := by simp
@@ -653,6 +727,7 @@ theorem isContained_iff_exists_iso_induce_delete_forget {F : MixedGraph U} {G : 
 /-- Subgraph containment is invariant under simultaneous arc reversal. -/
 @[simp] theorem isContained_reverse_iff {F : MixedGraph U} {G : MixedGraph V} :
     F.reverse ⊑ₘ G.reverse ↔ F ⊑ₘ G := ⟨fun ⟨f⟩ ↦ ⟨f.reverse⟩, fun ⟨f⟩ ↦ ⟨f.reverse⟩⟩
+
 /-- `F`-freeness is invariant under simultaneous arc reversal. -/
 @[simp] theorem free_reverse_iff {F : MixedGraph U} {G : MixedGraph V} :
     F.reverse.Free G.reverse ↔ F.Free G := isContained_reverse_iff.not

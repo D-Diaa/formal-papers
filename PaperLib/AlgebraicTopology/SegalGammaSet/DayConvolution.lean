@@ -611,6 +611,7 @@ def dayTensor (A B : SAlgebra.{u}) (_hA : IsCommSAlgebra A) (_hB : IsCommSAlgebr
       (A.toSModule.dayTensor B.toSModule).map_comp,
       SModule.dayTensorMk_naturality, A.mul_assoc, B.mul_assoc]
     exact ((A.toSModule.dayTensor B.toSModule).map_comp _ _ _).symm
+
 /-- Underlying $\mathbb{S}$-module of `SAlgebra.dayTensor`. -/
 @[simp, grind =] lemma dayTensor_toSModule (A B : SAlgebra.{u}) (hA : IsCommSAlgebra A)
     (hB : IsCommSAlgebra B) :

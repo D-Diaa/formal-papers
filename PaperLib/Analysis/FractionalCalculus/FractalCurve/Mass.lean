@@ -79,6 +79,7 @@ noncomputable def similarityMatrix2D (s θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :
     | ⟨0, _⟩, ⟨1, _⟩ => -(s * Real.sin θ)
     | ⟨1, _⟩, ⟨0, _⟩ => s * Real.sin θ
     | ⟨1, _⟩, ⟨1, _⟩ => s * Real.cos θ
+
 /-- Explicit unfolding of `similarityMatrix2D`. -/
 theorem similarityMatrix2D_def (s θ : ℝ) :
     similarityMatrix2D s θ =
@@ -88,18 +89,22 @@ theorem similarityMatrix2D_def (s θ : ℝ) :
         | ⟨0, _⟩, ⟨1, _⟩ => -(s * Real.sin θ)
         | ⟨1, _⟩, ⟨0, _⟩ => s * Real.sin θ
         | ⟨1, _⟩, ⟨1, _⟩ => s * Real.cos θ := by rfl
+
 /-- Top-left entry of `similarityMatrix2D s θ`. -/
 @[simp, grind =]
 theorem similarityMatrix2D_apply_zero_zero (s θ : ℝ) :
     similarityMatrix2D s θ 0 0 = s * Real.cos θ := by rfl
+
 /-- Top-right entry of `similarityMatrix2D s θ`. -/
 @[simp, grind =]
 theorem similarityMatrix2D_apply_zero_one (s θ : ℝ) :
     similarityMatrix2D s θ 0 1 = -(s * Real.sin θ) := by rfl
+
 /-- Bottom-left entry of `similarityMatrix2D s θ`. -/
 @[simp, grind =]
 theorem similarityMatrix2D_apply_one_zero (s θ : ℝ) :
     similarityMatrix2D s θ 1 0 = s * Real.sin θ := by rfl
+
 /-- Bottom-right entry of `similarityMatrix2D s θ`. -/
 @[simp, grind =]
 theorem similarityMatrix2D_apply_one_one (s θ : ℝ) :
@@ -109,10 +114,12 @@ theorem similarityMatrix2D_apply_one_one (s θ : ℝ) :
 noncomputable def similarityMap2D (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (Matrix.mulVec (similarityMatrix2D s θ) r.ofLp)
+
 /-- Explicit unfolding of `similarityMap2D`. -/
 theorem similarityMap2D_def (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
     similarityMap2D s θ r =
       WithLp.toLp 2 (Matrix.mulVec (similarityMatrix2D s θ) r.ofLp) := by rfl
+
 /-- First coordinate of `similarityMap2D s θ r`. -/
 @[simp, grind =]
 theorem similarityMap2D_apply_zero (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
@@ -123,6 +130,7 @@ theorem similarityMap2D_apply_zero (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2))
   change s * Real.cos θ * r 0 + -(s * Real.sin θ) * r 1 =
     s * (Real.cos θ * r 0 - Real.sin θ * r 1)
   ring
+
 /-- Second coordinate of `similarityMap2D s θ r`. -/
 @[simp, grind =]
 theorem similarityMap2D_apply_one (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
@@ -133,18 +141,22 @@ theorem similarityMap2D_apply_one (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) 
   change s * Real.sin θ * r 0 + s * Real.cos θ * r 1 =
     s * (Real.sin θ * r 0 + Real.cos θ * r 1)
   ring
+
 /-- `similarityMap2D s θ` maps `0` to `0`. -/
 @[simp]
 theorem similarityMap2D_zero (s θ : ℝ) : similarityMap2D s θ 0 = 0 := by
   ext i; fin_cases i <;> simp
+
 /-- `similarityMap2D s θ` is additive. -/
 theorem similarityMap2D_add (s θ : ℝ) (r₁ r₂ : EuclideanSpace ℝ (Fin 2)) :
     similarityMap2D s θ (r₁ + r₂) = similarityMap2D s θ r₁ + similarityMap2D s θ r₂ := by
   ext i; fin_cases i <;> simp <;> ring
+
 /-- `similarityMap2D s θ` commutes with scalar multiplication. -/
 theorem similarityMap2D_smul (s θ c : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
     similarityMap2D s θ (c • r) = c • similarityMap2D s θ r := by
   ext i; fin_cases i <;> simp <;> ring
+
 /-- Squared Euclidean norm under `similarityMap2D s θ`: `‖Q r‖^2 = s^2 * ‖r‖^2`. -/
 theorem norm_sq_similarityMap2D (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
     ‖similarityMap2D s θ r‖ ^ 2 = s ^ 2 * ‖r‖ ^ 2 := by
@@ -157,6 +169,7 @@ theorem norm_sq_similarityMap2D (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
         (s * (Real.sin θ * r 0 + Real.cos θ * r 1)) ^ 2
       = s ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) * (r 0 ^ 2 + r 1 ^ 2) := by ring
     _ = s ^ 2 * (r 0 ^ 2 + r 1 ^ 2) := by rw [htrig, mul_one]
+
 /-- Euclidean norm under `similarityMap2D s θ`: `‖Q r‖ = |s| * ‖r‖`. -/
 theorem norm_similarityMap2D (s θ : ℝ) (r : EuclideanSpace ℝ (Fin 2)) :
     ‖similarityMap2D s θ r‖ = |s| * ‖r‖ := by
@@ -173,12 +186,14 @@ self-similar generator family whose sum is the identity on `EuclideanSpace ℝ (
 def IsSelfSimilarGenerator2D (n : ℕ) (s θ : ℕ → ℝ) : Prop :=
   (∀ i < n, 0 < s i ∧ s i < 1) ∧
     ∀ r : EuclideanSpace ℝ (Fin 2), ∑ i ∈ Finset.range n, similarityMap2D (s i) (θ i) r = r
+
 /-- Explicit unfolding of `IsSelfSimilarGenerator2D`. -/
 theorem isSelfSimilarGenerator2D_def (n : ℕ) (s θ : ℕ → ℝ) :
     IsSelfSimilarGenerator2D n s θ =
       ((∀ i < n, 0 < s i ∧ s i < 1) ∧
         ∀ r : EuclideanSpace ℝ (Fin 2),
           ∑ i ∈ Finset.range n, similarityMap2D (s i) (θ i) r = r) := by rfl
+
 /-- Characterization of `IsSelfSimilarGenerator2D`. -/
 @[grind =]
 theorem isSelfSimilarGenerator2D_iff (n : ℕ) (s θ : ℕ → ℝ) :
@@ -186,6 +201,7 @@ theorem isSelfSimilarGenerator2D_iff (n : ℕ) (s θ : ℕ → ℝ) :
       (∀ i < n, 0 < s i ∧ s i < 1) ∧
         ∀ r : EuclideanSpace ℝ (Fin 2),
           ∑ i ∈ Finset.range n, similarityMap2D (s i) (θ i) r = r := by rfl
+
 /-- Positive witness: for any `n ≥ 2`, `n` copies of scaling by `(n : ℝ)⁻¹` with angle `0` form
 a self-similar generator family. -/
 theorem isSelfSimilarGenerator2D_uniform {n : ℕ} (hn : 2 ≤ n) :
@@ -196,6 +212,7 @@ theorem isSelfSimilarGenerator2D_uniform {n : ℕ} (hn : 2 ≤ n) :
   refine ⟨fun _ _ ↦ ⟨inv_pos.mpr hn_pos, by nlinarith⟩, fun r ↦ ?_⟩
   simp only [similarityMap2D_zero_angle, Finset.sum_const, Finset.card_range,
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, hmul, one_smul]
+
 /-- Positive witness: two copies of scaling by `1 / 2` with angle `0` form a self-similar
 generator family. -/
 theorem isSelfSimilarGenerator2D_two_half :
@@ -205,6 +222,7 @@ theorem isSelfSimilarGenerator2D_two_half :
   simp only [similarityMap2D_zero_angle]
   rw [← add_smul]
   norm_num
+
 /-- Negative witness: the identically zero scaling sequence never forms a self-similar
 generator family. -/
 theorem not_isSelfSimilarGenerator2D_zero (n : ℕ) (θ : ℕ → ℝ) :
@@ -220,20 +238,24 @@ theorem not_isSelfSimilarGenerator2D_zero (n : ℕ) (θ : ℕ → ℝ) :
 noncomputable def selfSimilarStep2D (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2)) (j : ℕ)
     (r : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (∑ i ∈ Finset.range j, similarityMap2D (s i) (θ i) r₀) + similarityMap2D (s j) (θ j) r
+
 /-- Explicit unfolding of `selfSimilarStep2D`. -/
 theorem selfSimilarStep2D_def (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2)) (j : ℕ)
     (r : EuclideanSpace ℝ (Fin 2)) :
     selfSimilarStep2D s θ r₀ j r =
       (∑ i ∈ Finset.range j, similarityMap2D (s i) (θ i) r₀) +
         similarityMap2D (s j) (θ j) r := by rfl
+
 /-- At `j = 0`, `selfSimilarStep2D` reduces to the linear map `similarityMap2D (s 0) (θ 0)`. -/
 theorem selfSimilarStep2D_zero_left (s θ : ℕ → ℝ) (r₀ r : EuclideanSpace ℝ (Fin 2)) :
     selfSimilarStep2D s θ r₀ 0 r = similarityMap2D (s 0) (θ 0) r := by
   simp [selfSimilarStep2D_def]
+
 /-- Endpoint gluing identity `S_j(r₀) = S_{j+1}(0)` connecting consecutive similarity pieces. -/
 theorem selfSimilarStep2D_at_generator (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2)) (j : ℕ) :
     selfSimilarStep2D s θ r₀ j r₀ = selfSimilarStep2D s θ r₀ (j + 1) 0 := by
   simp [selfSimilarStep2D_def, Finset.sum_range_succ]
+
 /-- For a self-similar generator family of length `n > 0`, the final step satisfies
 `S_{n - 1}(r₀) = r₀`. -/
 theorem selfSimilarStep2D_last_at_generator {n : ℕ} (hn : 0 < n) {s θ : ℕ → ℝ}
@@ -247,28 +269,33 @@ noncomputable def selfSimilarParamRHS2D (m : ℕ) (s θ : ℕ → ℝ) (r₀ : E
     (u : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   let k := ⌊(m : ℝ) * t⌋₊
   selfSimilarStep2D s θ r₀ k (u ((m : ℝ) * t - (k : ℝ)))
+
 /-- Explicit unfolding of `selfSimilarParamRHS2D`. -/
 theorem selfSimilarParamRHS2D_def (m : ℕ) (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2))
     (u : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     selfSimilarParamRHS2D m s θ r₀ u t =
       selfSimilarStep2D s θ r₀ ⌊(m : ℝ) * t⌋₊
         (u ((m : ℝ) * t - (⌊(m : ℝ) * t⌋₊ : ℝ))) := by rfl
+
 /-- Predicate stating that `u : ℝ → EuclideanSpace ℝ (Fin 2)` satisfies the self-similar
 parameterization functional equation on `[0, 1]`. -/
 def IsSelfSimilarParam2D (m : ℕ) (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2))
     (u : ℝ → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ t ∈ Icc (0 : ℝ) 1, u t = selfSimilarParamRHS2D m s θ r₀ u t
+
 /-- Explicit unfolding of `IsSelfSimilarParam2D`. -/
 theorem isSelfSimilarParam2D_def (m : ℕ) (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2))
     (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     IsSelfSimilarParam2D m s θ r₀ u =
       (∀ t ∈ Icc (0 : ℝ) 1, u t = selfSimilarParamRHS2D m s θ r₀ u t) := by rfl
+
 /-- Characterization of `IsSelfSimilarParam2D`. -/
 @[grind =]
 theorem isSelfSimilarParam2D_iff (m : ℕ) (s θ : ℕ → ℝ) (r₀ : EuclideanSpace ℝ (Fin 2))
     (u : ℝ → EuclideanSpace ℝ (Fin 2)) :
     IsSelfSimilarParam2D m s θ r₀ u ↔
       ∀ t ∈ Icc (0 : ℝ) 1, u t = selfSimilarParamRHS2D m s θ r₀ u t := by rfl
+
 /-- Any self-similar parameterization with `|s 0| < 1` starts at the origin: `u 0 = 0`. -/
 theorem IsSelfSimilarParam2D.apply_zero {m : ℕ} {s θ : ℕ → ℝ} {r₀ : EuclideanSpace ℝ (Fin 2)}
     {u : ℝ → EuclideanSpace ℝ (Fin 2)} (hu : IsSelfSimilarParam2D m s θ r₀ u)
@@ -280,6 +307,7 @@ theorem IsSelfSimilarParam2D.apply_zero {m : ℕ} {s θ : ℕ → ℝ} {r₀ : E
     conv_lhs => rw [h0]
     exact norm_similarityMap2D (s 0) (θ 0) (u 0)
   exact norm_eq_zero.mp (by nlinarith [norm_nonneg (u 0)])
+
 /-- Positive witness: the linear segment `t ↦ t • r₀` is a self-similar parameterization for
 `m = 2`, constant scaling `1 / 2`, and angle `0`. -/
 theorem isSelfSimilarParam2D_linear (r₀ : EuclideanSpace ℝ (Fin 2)) :
@@ -289,6 +317,7 @@ theorem isSelfSimilarParam2D_linear (r₀ : EuclideanSpace ℝ (Fin 2)) :
   simp only [similarityMap2D_zero_angle, Finset.sum_const, Finset.card_range,
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← add_smul]
   congr 1; push_cast; ring
+
 /-- Negative witness: a nonzero constant curve is never a self-similar parameterization when
 `|s 0| < 1`. -/
 theorem not_isSelfSimilarParam2D_const (m : ℕ) {s θ : ℕ → ℝ} (hs0 : |s 0| < 1)
@@ -308,17 +337,20 @@ subdivision `P : IntervalSubdivision a b`. -/
 noncomputable def sigmaAlpha (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ) {a b : ℝ}
     (P : IntervalSubdivision a b) : ℝ :=
   ∑ i : Fin P.n, ‖u (P.pts i.succ) - u (P.pts i.castSucc)‖ ^ α / Real.Gamma (α + 1)
+
 /-- Explicit unfolding of `sigmaAlpha`. -/
 theorem sigmaAlpha_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ) {a b : ℝ}
     (P : IntervalSubdivision a b) :
     sigmaAlpha u α P =
       ∑ i : Fin P.n, ‖u (P.pts i.succ) - u (P.pts i.castSucc)‖ ^ α / Real.Gamma (α + 1) := by rfl
+
 /-- For `0 < α`, the subdivision `α`-mass `sigmaAlpha u α P` is nonnegative. -/
 theorem sigmaAlpha_nonneg (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (hα : 0 < α)
     {a b : ℝ} (P : IntervalSubdivision a b) : 0 ≤ sigmaAlpha u α P := by
   rw [sigmaAlpha_def]
   exact Finset.sum_nonneg fun i _ ↦
     div_nonneg (Real.rpow_nonneg (norm_nonneg _) α) (Real.Gamma_pos_of_pos (by linarith)).le
+
 /-- On the single-cell uniform subdivision of `[a, b]`, `sigmaAlpha` equals
 `‖u b - u a‖^α / Γ(α + 1)`. -/
 theorem sigmaAlpha_uniform_one (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ) {a b : ℝ}
@@ -349,10 +381,12 @@ theorem exists_subdivision_mesh_le {a b : ℝ} (hab : a ≤ b) {δ : ℝ} (hδ :
 /-- Coarse-grained `α`-mass `γ_δ^α(u, a, b) = inf { σ^α[u, P] | P.mesh ≤ δ }`. -/
 noncomputable def gammaDelta (u : ℝ → EuclideanSpace ℝ (Fin n)) (α δ a b : ℝ) : ℝ :=
   sInf (sigmaAlpha u α '' {P : IntervalSubdivision a b | P.mesh ≤ δ})
+
 /-- Explicit unfolding of `gammaDelta`. -/
 theorem gammaDelta_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α δ a b : ℝ) :
     gammaDelta u α δ a b =
       sInf (sigmaAlpha u α '' {P : IntervalSubdivision a b | P.mesh ≤ δ}) := by rfl
+
 /-- The image of `sigmaAlpha u α` over subdivisions of mesh `≤ δ` is nonempty whenever `a ≤ b`
 and `0 < δ`. -/
 theorem nonempty_image_sigmaAlpha_mesh_le (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ)
@@ -360,22 +394,26 @@ theorem nonempty_image_sigmaAlpha_mesh_le (u : ℝ → EuclideanSpace ℝ (Fin n
     (sigmaAlpha u α '' {P : IntervalSubdivision a b | P.mesh ≤ δ}).Nonempty := by
   obtain ⟨P, hP⟩ := exists_subdivision_mesh_le hab hδ
   exact ⟨sigmaAlpha u α P, P, hP, rfl⟩
+
 /-- For `0 < α`, the image of `sigmaAlpha u α` over subdivisions of mesh `≤ δ` is bounded below
 by `0`. -/
 theorem bddBelow_image_sigmaAlpha (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ}
     (hα : 0 < α) (δ a b : ℝ) :
     BddBelow (sigmaAlpha u α '' {P : IntervalSubdivision a b | P.mesh ≤ δ}) :=
   ⟨0, by rintro _ ⟨P, _, rfl⟩; exact sigmaAlpha_nonneg u hα P⟩
+
 /-- Coarse-grained mass is bounded above by `sigmaAlpha u α P` for every subdivision `P` with
 `P.mesh ≤ δ`. -/
 theorem gammaDelta_le_sigmaAlpha (u : ℝ → EuclideanSpace ℝ (Fin n)) {α δ a b : ℝ}
     (hα : 0 < α) (P : IntervalSubdivision a b) (hP : P.mesh ≤ δ) :
     gammaDelta u α δ a b ≤ sigmaAlpha u α P :=
   csInf_le (bddBelow_image_sigmaAlpha u hα δ a b) ⟨P, hP, rfl⟩
+
 /-- For `0 < α`, the coarse-grained mass `gammaDelta u α δ a b` is nonnegative. -/
 theorem gammaDelta_nonneg (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (hα : 0 < α)
     (δ a b : ℝ) : 0 ≤ gammaDelta u α δ a b :=
   Real.sInf_nonneg <| by rintro _ ⟨P, _, rfl⟩; exact sigmaAlpha_nonneg u hα P
+
 /-- Coarse-grained mass is antitone in the mesh threshold `δ > 0`. -/
 theorem gammaDelta_antitone (u : ℝ → EuclideanSpace ℝ (Fin n)) {α a b δ₁ δ₂ : ℝ}
     (hα : 0 < α) (hab : a ≤ b) (hδ₁ : 0 < δ₁) (hδ : δ₁ ≤ δ₂) :
@@ -383,6 +421,7 @@ theorem gammaDelta_antitone (u : ℝ → EuclideanSpace ℝ (Fin n)) {α a b δ�
   csInf_le_csInf (bddBelow_image_sigmaAlpha u hα δ₂ a b)
     (nonempty_image_sigmaAlpha_mesh_le u α hab hδ₁)
     (Set.image_mono fun _ hP ↦ le_trans hP hδ)
+
 /-- On a degenerate interval `[a, a]`, the coarse-grained mass vanishes for `0 < α` and
 `0 < δ`. -/
 theorem gammaDelta_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α δ : ℝ} (hα : 0 < α)
@@ -400,25 +439,31 @@ theorem gammaDelta_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α δ : ℝ} (
 `δ → 0⁺`. -/
 def HasFractalMass (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b m : ℝ) : Prop :=
   Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) (𝓝 m)
+
 /-- Explicit unfolding of `HasFractalMass`. -/
 theorem hasFractalMass_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b m : ℝ) :
     HasFractalMass u α a b m =
       Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) (𝓝 m) := by rfl
+
 /-- Characterization of `HasFractalMass`. -/
 @[simp, grind =]
 theorem hasFractalMass_iff (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b m : ℝ) :
     HasFractalMass u α a b m ↔
       Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) (𝓝 m) := by rfl
+
 /-- The fractal `α`-mass `γ^α(u, a, b) = lim_{δ → 0⁺} γ_δ^α(u, a, b)`. -/
 noncomputable def fractalMass (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b : ℝ) : ℝ :=
   limUnder (𝓝[>] 0) (fun δ ↦ gammaDelta u α δ a b)
+
 /-- Explicit unfolding of `fractalMass`. -/
 theorem fractalMass_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b : ℝ) :
     fractalMass u α a b = limUnder (𝓝[>] 0) (fun δ ↦ gammaDelta u α δ a b) := by rfl
+
 /-- When `HasFractalMass u α a b m` holds, `fractalMass u α a b` equals `m`. -/
 theorem HasFractalMass.fractalMass_eq {u : ℝ → EuclideanSpace ℝ (Fin n)} {α a b m : ℝ}
     (h : HasFractalMass u α a b m) : fractalMass u α a b = m :=
   h.limUnder_eq
+
 /-- Positive witness: on `[a, a]`, every curve has fractal `α`-mass `0` for `0 < α`. -/
 theorem hasFractalMass_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (hα : 0 < α)
     (a : ℝ) : HasFractalMass u α a a 0 := by
@@ -426,10 +471,12 @@ theorem hasFractalMass_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} 
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with δ hδ
   exact (gammaDelta_self u hα hδ a).symm
+
 /-- On `[a, a]`, `fractalMass u α a a = 0` for `0 < α`. -/
 theorem fractalMass_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (hα : 0 < α)
     (a : ℝ) : fractalMass u α a a = 0 :=
   (hasFractalMass_self u hα a).fractalMass_eq
+
 /-- Negative witness: on `[a, a]`, no curve has fractal `α`-mass `1` for `0 < α`. -/
 theorem not_hasFractalMass_self_one (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ}
     (hα : 0 < α) (a : ℝ) : ¬ HasFractalMass u α a a 1 := fun h1 ↦ by
@@ -439,18 +486,22 @@ theorem not_hasFractalMass_self_one (u : ℝ → EuclideanSpace ℝ (Fin n)) {α
 /-- Signed rise function `S_u^α(v)` anchored at `p₀`. -/
 noncomputable def riseFunction (u : ℝ → EuclideanSpace ℝ (Fin n)) (α p₀ v : ℝ) : ℝ :=
   if p₀ ≤ v then fractalMass u α p₀ v else -fractalMass u α v p₀
+
 /-- Explicit unfolding of `riseFunction`. -/
 theorem riseFunction_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α p₀ v : ℝ) :
     riseFunction u α p₀ v =
       if p₀ ≤ v then fractalMass u α p₀ v else -fractalMass u α v p₀ := by rfl
+
 /-- Value of `riseFunction` when `p₀ ≤ v`. -/
 theorem riseFunction_of_le (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ) {p₀ v : ℝ}
     (h : p₀ ≤ v) : riseFunction u α p₀ v = fractalMass u α p₀ v := by
   simp [riseFunction_def, h]
+
 /-- Value of `riseFunction` when `v < p₀`. -/
 theorem riseFunction_of_lt (u : ℝ → EuclideanSpace ℝ (Fin n)) (α : ℝ) {p₀ v : ℝ}
     (h : v < p₀) : riseFunction u α p₀ v = -fractalMass u α v p₀ := by
   simp [riseFunction_def, not_le.mpr h]
+
 /-- The rise function vanishes at its basepoint `p₀` for `0 < α`. -/
 theorem riseFunction_base (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (hα : 0 < α)
     (p₀ : ℝ) : riseFunction u α p₀ p₀ = 0 := by
@@ -460,10 +511,12 @@ theorem riseFunction_base (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ} (h
 noncomputable def staircaseFunction (u : ℝ → EuclideanSpace ℝ (Fin n)) (α p₀ : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   riseFunction u α p₀ (Function.invFun u θ)
+
 /-- Explicit unfolding of `staircaseFunction`. -/
 theorem staircaseFunction_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α p₀ : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) :
     staircaseFunction u α p₀ θ = riseFunction u α p₀ (Function.invFun u θ) := by rfl
+
 /-- For an injective parameterization `u`, evaluating `staircaseFunction` at `u t` recovers
 `riseFunction u α p₀ t`. -/
 @[simp]
@@ -483,20 +536,24 @@ variable {n : ℕ}
 /-- Predicate asserting that the coarse-grained mass diverges to `+∞` as `δ → 0⁺`. -/
 def HasInfiniteFractalMass (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b : ℝ) : Prop :=
   Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) atTop
+
 /-- Explicit unfolding of `HasInfiniteFractalMass`. -/
 theorem hasInfiniteFractalMass_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b : ℝ) :
     HasInfiniteFractalMass u α a b =
       Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) atTop := by rfl
+
 /-- Characterization of `HasInfiniteFractalMass`. -/
 @[simp, grind =]
 theorem hasInfiniteFractalMass_iff (u : ℝ → EuclideanSpace ℝ (Fin n)) (α a b : ℝ) :
     HasInfiniteFractalMass u α a b ↔
       Tendsto (fun δ ↦ gammaDelta u α δ a b) (𝓝[>] 0) atTop := by rfl
+
 /-- Infinite fractal mass is incompatible with any finite fractal mass limit `m`. -/
 theorem HasInfiniteFractalMass.not_hasFractalMass {u : ℝ → EuclideanSpace ℝ (Fin n)}
     {α a b : ℝ} (h : HasInfiniteFractalMass u α a b) (m : ℝ) :
     ¬ HasFractalMass u α a b m :=
   not_tendsto_nhds_of_tendsto_atTop h m
+
 /-- Negative witness: on `[a, a]`, no curve has infinite fractal mass for `0 < α`. -/
 theorem not_hasInfiniteFractalMass_self (u : ℝ → EuclideanSpace ℝ (Fin n)) {α : ℝ}
     (hα : 0 < α) (a : ℝ) : ¬ HasInfiniteFractalMass u α a a := fun hinf ↦
@@ -629,6 +686,7 @@ theorem hasFractalMass_smul_unit_zero_of_one_lt {v : EuclideanSpace ℝ (Fin n)}
 /-- Lower `γ`-dimension `inf { α > 0 | γ^α(u, a, b) = 0 }`. -/
 noncomputable def gammaDimInf (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) : ℝ :=
   sInf {α : ℝ | 0 < α ∧ HasFractalMass u α a b 0}
+
 /-- Explicit unfolding of `gammaDimInf`. -/
 theorem gammaDimInf_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) :
     gammaDimInf u a b = sInf {α : ℝ | 0 < α ∧ HasFractalMass u α a b 0} := by rfl
@@ -636,6 +694,7 @@ theorem gammaDimInf_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) :
 /-- Upper `γ`-dimension `sup { α > 0 | γ^α(u, a, b) = ∞ }`. -/
 noncomputable def gammaDimSup (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) : ℝ :=
   sSup {α : ℝ | 0 < α ∧ HasInfiniteFractalMass u α a b}
+
 /-- Explicit unfolding of `gammaDimSup`. -/
 theorem gammaDimSup_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) :
     gammaDimSup u a b = sSup {α : ℝ | 0 < α ∧ HasInfiniteFractalMass u α a b} := by rfl
@@ -646,12 +705,14 @@ def IsCriticalGammaDim (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b d : ℝ) : 
   0 < d ∧
     (∀ α : ℝ, 0 < α → α < d → HasInfiniteFractalMass u α a b) ∧
     (∀ α : ℝ, d < α → HasFractalMass u α a b 0)
+
 /-- Explicit unfolding of `IsCriticalGammaDim`. -/
 theorem isCriticalGammaDim_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b d : ℝ) :
     IsCriticalGammaDim u a b d =
       (0 < d ∧
         (∀ α : ℝ, 0 < α → α < d → HasInfiniteFractalMass u α a b) ∧
         (∀ α : ℝ, d < α → HasFractalMass u α a b 0)) := by rfl
+
 /-- Characterization of `IsCriticalGammaDim`. -/
 @[grind =]
 theorem isCriticalGammaDim_iff (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b d : ℝ) :
@@ -659,6 +720,7 @@ theorem isCriticalGammaDim_iff (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b d :
       0 < d ∧
         (∀ α : ℝ, 0 < α → α < d → HasInfiniteFractalMass u α a b) ∧
         (∀ α : ℝ, d < α → HasFractalMass u α a b 0) := by rfl
+
 /-- Positive witness: a unit-speed line segment on `[a, b]` (`a < b`) has critical
 `γ`-dimension `1`. -/
 theorem isCriticalGammaDim_smul_unit {v : EuclideanSpace ℝ (Fin n)} (hv : ‖v‖ = 1)
@@ -666,6 +728,7 @@ theorem isCriticalGammaDim_smul_unit {v : EuclideanSpace ℝ (Fin n)} (hv : ‖v
   ⟨zero_lt_one,
     fun _ hα0 hα1 ↦ hasInfiniteFractalMass_smul_unit hv hab hα0 hα1,
     fun _ hα1 ↦ hasFractalMass_smul_unit_zero_of_one_lt hv hab hα1⟩
+
 /-- Negative witness: no curve on a degenerate interval `[a, a]` has a positive critical
 `γ`-dimension. -/
 theorem not_isCriticalGammaDim_self (u : ℝ → EuclideanSpace ℝ (Fin n)) (a d : ℝ) :
@@ -699,6 +762,7 @@ theorem gammaDimInf_eq_of_isCriticalGammaDim {u : ℝ → EuclideanSpace ℝ (Fi
   exact sInf_eq_of_Ioi (fun α hα ↦ ⟨by linarith, hzero α hα⟩) fun α hα ↦ by
     by_contra hlt
     exact (hinf α hα.1 (lt_of_not_ge hlt)).not_hasFractalMass 0 hα.2
+
 /-- Under a critical threshold `IsCriticalGammaDim u a b d`, the upper `γ`-dimension equals `d`. -/
 theorem gammaDimSup_eq_of_isCriticalGammaDim {u : ℝ → EuclideanSpace ℝ (Fin n)}
     {a b d : ℝ} (h : IsCriticalGammaDim u a b d) : gammaDimSup u a b = d := by
@@ -707,6 +771,7 @@ theorem gammaDimSup_eq_of_isCriticalGammaDim {u : ℝ → EuclideanSpace ℝ (Fi
   exact sSup_eq_of_Ioo hd (fun α hα0 hαd ↦ ⟨hα0, hinf α hα0 hαd⟩) fun α hα ↦ by
     by_contra hlt
     exact hα.2.not_hasFractalMass 0 (hzero α (lt_of_not_ge hlt))
+
 /-- Critical threshold theorem: whenever `IsCriticalGammaDim u a b d` holds, the lower and upper
 `γ`-dimensions coincide. -/
 theorem gammaDimInf_eq_gammaDimSup {u : ℝ → EuclideanSpace ℝ (Fin n)} {a b d : ℝ}
@@ -722,6 +787,7 @@ section MassProfile
 /-- Lower `γ`-dimension of an abstract extended-nonnegative mass profile `M : ℝ → ENNReal`. -/
 noncomputable def gammaDimInfProfile (M : ℝ → ENNReal) : ℝ :=
   sInf {α : ℝ | 0 < α ∧ M α = 0}
+
 /-- Explicit unfolding of `gammaDimInfProfile`. -/
 theorem gammaDimInfProfile_def (M : ℝ → ENNReal) :
     gammaDimInfProfile M = sInf {α : ℝ | 0 < α ∧ M α = 0} := by rfl
@@ -729,6 +795,7 @@ theorem gammaDimInfProfile_def (M : ℝ → ENNReal) :
 /-- Upper `γ`-dimension of an abstract extended-nonnegative mass profile `M : ℝ → ENNReal`. -/
 noncomputable def gammaDimSupProfile (M : ℝ → ENNReal) : ℝ :=
   sSup {α : ℝ | 0 < α ∧ M α = ⊤}
+
 /-- Explicit unfolding of `gammaDimSupProfile`. -/
 theorem gammaDimSupProfile_def (M : ℝ → ENNReal) :
     gammaDimSupProfile M = sSup {α : ℝ | 0 < α ∧ M α = ⊤} := by rfl
@@ -756,14 +823,17 @@ exhibiting strict separation between lower and upper `γ`-dimensions when no sin
 threshold exists. -/
 noncomputable def nonThresholdMassProfile (α : ℝ) : ENNReal :=
   if α < 1 then ⊤ else if α ≤ 2 then 1 else 0
+
 /-- Explicit unfolding of `nonThresholdMassProfile`. -/
 theorem nonThresholdMassProfile_def (α : ℝ) :
     nonThresholdMassProfile α = if α < 1 then ⊤ else if α ≤ 2 then 1 else 0 := by rfl
+
 /-- `nonThresholdMassProfile` is antitone on `ℝ`. -/
 theorem antitone_nonThresholdMassProfile : Antitone nonThresholdMassProfile := by
   intro α₁ α₂ hle
   rw [nonThresholdMassProfile_def, nonThresholdMassProfile_def]
   split_ifs <;> first | exact le_rfl | exact le_top | exact zero_le_one | linarith
+
 /-- For `nonThresholdMassProfile`, `gammaDimInfProfile` (`2`) differs from `gammaDimSupProfile`
 (`1`). -/
 theorem gammaDimInfProfile_nonThresholdMassProfile_ne_gammaDimSupProfile :
@@ -790,6 +860,7 @@ theorem gammaDimInfProfile_nonThresholdMassProfile_ne_gammaDimSupProfile :
       by_cases h2 : α ≤ 2 <;> simp [hnot1, h2] at htop
   rw [hInf, hSup]
   norm_num
+
 /-- Existence of an antitone extended-nonnegative mass profile whose lower and upper
 `γ`-dimensions strictly differ. -/
 theorem exists_gammaDimInfProfile_ne_gammaDimSupProfile :

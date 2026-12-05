@@ -205,11 +205,15 @@ theorem inv_def (g : GeneralizedSemifieldGroup α β hβ) :
     (g₁ * g₂).z = g₁.z + g₂.z + α g₁.x g₂.y + β g₁.y g₂.y := rfl
 
 @[simp, grind =] theorem one_x : (1 : GeneralizedSemifieldGroup α β hβ).x = 0 := rfl
+
 @[simp, grind =] theorem one_y : (1 : GeneralizedSemifieldGroup α β hβ).y = 0 := rfl
+
 @[simp, grind =] theorem one_z : (1 : GeneralizedSemifieldGroup α β hβ).z = 0 := rfl
 
 @[simp, grind =] theorem inv_x (g : GeneralizedSemifieldGroup α β hβ) : g⁻¹.x = -g.x := rfl
+
 @[simp, grind =] theorem inv_y (g : GeneralizedSemifieldGroup α β hβ) : g⁻¹.y = -g.y := rfl
+
 @[simp, grind =] theorem inv_z (g : GeneralizedSemifieldGroup α β hβ) :
     g⁻¹.z = -g.z + α g.x g.y := rfl
 

@@ -56,18 +56,22 @@ private def withHeight (f : C(M, N)) (x : MetrizableCylinder f) (s' : unitInterv
 
 private lemma withHeight_mkBase (f : C(M, N)) (n : N) (s' : unitInterval) :
     withHeight f (mkBase n) s' = mkBase n := by dsimp only [withHeight]; rw [toJoin_mkBase]
+
 private lemma withHeight_mkTop (f : C(M, N)) (m : M) (s' : unitInterval) :
     withHeight f (mkTop m) s' = mkPair m s' := by dsimp only [withHeight]; rw [toJoin_mkTop]
+
 private lemma withHeight_mkCyl (f : C(M, N)) (m : M) (s : Set.Ioc (0 : ℝ) 1)
     (s' : unitInterval) : withHeight f (mkCyl m s) s' = mkPair m s' := by
   by_cases hs : s.1 = 1
   · rw [mkCyl_of_eq_one m hs, withHeight_mkTop]
   · dsimp only [withHeight]; rw [toJoin_mkCyl_of_lt (lt_of_le_of_ne (mem_Ioc.mp s.2).2 hs)]
+
 private lemma withHeight_mkPair_of_zero_imp (f : C(M, N)) (m : M) {s s' : unitInterval}
     (h0 : s = 0 → s' = 0) : withHeight f (mkPair m s) s' = mkPair m s' := by
   by_cases hs : (s : ℝ) = 0
   · have hs0 : s = 0 := Subtype.ext hs; rw [hs0, h0 hs0, mkPair_zero, withHeight_mkBase]
   · rw [mkPair_of_pos m (lt_of_le_of_ne s.2.1 (Ne.symm hs)), withHeight_mkCyl]
+
 private lemma withHeight_height_self (f : C(M, N)) (x : MetrizableCylinder f) :
     withHeight f x x.height = x := by
   induction x using ind with
@@ -76,11 +80,13 @@ private lemma withHeight_height_self (f : C(M, N)) (x : MetrizableCylinder f) :
       rw [height_mkCyl]; exact (mem_Ioc.mp s.2).1
     rw [withHeight_mkCyl, mkPair_of_pos m hpos]; congr 1; ext; exact height_mkCyl m s
   | base n => exact withHeight_mkBase f n _
+
 private lemma height_withHeight (f : C(M, N)) {x : MetrizableCylinder f} {s' : unitInterval}
     (h0 : x.height = 0 → s' = 0) : (withHeight f x s').height = s' := by
   induction x using ind with
   | cyl m s => rw [withHeight_mkCyl, height_mkPair]
   | base n => rw [withHeight_mkBase, height_mkBase, h0 (height_mkBase n)]
+
 private lemma leftProj_withHeight_of_pos (f : C(M, N)) (m₀ : M) {x : MetrizableCylinder f}
     {s' : unitInterval} (hx : x ∉ Set.range (mkBase (f := f))) (hs' : 0 < (s' : ℝ)) :
     (withHeight f x s').toJoin.leftProj m₀ = x.toJoin.leftProj m₀ := by
@@ -95,6 +101,7 @@ private lemma withHeight_zero (f : C(M, N)) (x : MetrizableCylinder f) :
   induction x using ind with
   | cyl m s => rw [withHeight_mkCyl, mkPair_zero, proj_mkCyl]
   | base n => rw [withHeight_mkBase, proj_mkBase]
+
 private lemma proj_withHeight (f : C(M, N)) (x : MetrizableCylinder f) (s' : unitInterval) :
     proj f (withHeight f x s') = proj f x := by
   induction x using ind with
@@ -162,19 +169,23 @@ theorem deformation_def (f : C(M, N)) :
     deformation f (x, 0) = x := by
   change withHeight f x (σ 0 * x.height) = x
   rw [symm_zero, one_mul]; exact withHeight_height_self f x
+
 /-- At `t = 1`, `deformation f` collapses every point `x` to `mkBase (proj f x)`. -/
 @[simp] theorem deformation_one (f : C(M, N)) (x : MetrizableCylinder f) :
     deformation f (x, 1) = mkBase (proj f x) := by
   change withHeight f x (σ 1 * x.height) = mkBase (proj f x)
   rw [symm_one, zero_mul]; exact withHeight_zero f x
+
 /-- `deformation f` fixes every base point `mkBase n` at all times `t`. -/
 @[simp] theorem deformation_mkBase (f : C(M, N)) (n : N) (t : unitInterval) :
     deformation f (mkBase n, t) = mkBase n := withHeight_mkBase f n _
+
 /-- Action of `deformation f` on a pair point `mkPair m s`. -/
 @[simp] theorem deformation_mkPair (f : C(M, N)) (m : M) (s t : unitInterval) :
     deformation f (mkPair m s, t) = mkPair m (σ t * s) := by
   change withHeight f (mkPair m s) (σ t * (mkPair m s).height) = mkPair m (σ t * s)
   rw [height_mkPair]; exact withHeight_mkPair_of_zero_imp f m fun hs ↦ by rw [hs, mul_zero]
+
 /-- Action of `deformation f` on a half-open cylinder point `mkCyl m s`. -/
 @[simp] theorem deformation_mkCyl (f : C(M, N)) (m : M) (s : Set.Ioc (0 : ℝ) 1)
     (t : unitInterval) :
@@ -183,14 +194,17 @@ theorem deformation_def (f : C(M, N)) :
   have hs_pos : 0 < ((⟨s.1, (mem_Ioc.mp s.2).1.le, (mem_Ioc.mp s.2).2⟩ : unitInterval) : ℝ) :=
     (mem_Ioc.mp s.2).1
   rw [← mkPair_of_pos m hs_pos, deformation_mkPair]
+
 /-- Action of `deformation f` on a top-face point `mkTop m`. -/
 @[simp] theorem deformation_mkTop (f : C(M, N)) (m : M) (t : unitInterval) :
     deformation f (mkTop m, t) = mkPair m (σ t) := by
   rw [← mkPair_one m, deformation_mkPair, mul_one]
+
 /-- Height coordinate along `deformation f`. -/
 @[simp] theorem height_deformation (f : C(M, N)) (x : MetrizableCylinder f) (t : unitInterval) :
     (deformation f (x, t)).height = σ t * x.height :=
   height_withHeight f fun hx ↦ by rw [hx, mul_zero]
+
 /-- `deformation f` preserves fibers of the base projection `proj f`. -/
 @[simp] theorem proj_deformation (f : C(M, N)) (x : MetrizableCylinder f) (t : unitInterval) :
     proj f (deformation f (x, t)) = proj f x := proj_withHeight f x _
@@ -213,12 +227,15 @@ def homotopyEquiv (f : C(M, N)) : ContinuousMap.HomotopyEquiv (MetrizableCylinde
 
 /-- Forward continuous map of `homotopyEquiv f` is `proj f`. -/
 @[simp] theorem homotopyEquiv_toFun (f : C(M, N)) : (homotopyEquiv f).toFun = proj f := by rfl
+
 /-- Inverse continuous map of `homotopyEquiv f` is `mkBase`. -/
 @[simp] theorem homotopyEquiv_invFun (f : C(M, N)) :
     (homotopyEquiv f).invFun = ⟨mkBase (f := f), continuous_mkBase⟩ := by rfl
+
 /-- The base space `N` is a topological retract of `MetrizableCylinder f`. -/
 theorem isRetract_base (f : C(M, N)) : IsRetract N (MetrizableCylinder f) :=
   ⟨⟨mkBase (f := f), continuous_mkBase⟩, proj f, ContinuousMap.ext proj_mkBase⟩
+
 /-- The embedded base `Set.range mkBase` is a subset retract of `MetrizableCylinder f`. -/
 theorem isSubsetRetract_range_mkBase (f : C(M, N)) :
     IsSubsetRetract (Set.range (mkBase (f := f))) :=
@@ -341,6 +358,7 @@ theorem unitSquareCornerRetraction_mem (p : unitInterval × unitInterval) :
   change (unitSquareCornerRetraction p).1 = 1 ∨ (unitSquareCornerRetraction p).2 = 0
   rw [unitSquareCornerRetraction_def]; dsimp only
   split_ifs <;> [exact Or.inr rfl; exact Or.inl rfl]
+
 /-- `unitSquareCornerRetraction` fixes `{q | q.1 = 1 ∨ q.2 = 0}` pointwise. -/
 theorem unitSquareCornerRetraction_eq_self_of_mem {p : unitInterval × unitInterval}
     (hp : p.1 = 1 ∨ p.2 = 0) : unitSquareCornerRetraction p = p := by
@@ -353,12 +371,14 @@ theorem unitSquareCornerRetraction_eq_self_of_mem {p : unitInterval × unitInter
     · ext <;> dsimp; ring
   · have h0 : ((0 : unitInterval) : ℝ) = 0 := rfl
     rw [dite_eq_left (by linarith [s.2.2, h0])]; ext <;> dsimp; ring
+
 /-- On the left edge `{0} × [0, 1]`, `unitSquareCornerRetraction` collapses to `(0, 0)`. -/
 @[simp] theorem unitSquareCornerRetraction_zero_left (t : unitInterval) :
     unitSquareCornerRetraction (0, t) = (0, 0) := by
   rw [unitSquareCornerRetraction_def]; dsimp only
   have h0 : ((0 : unitInterval) : ℝ) = 0 := rfl
   rw [dite_eq_left (by linarith [t.2.2, h0])]; ext <;> simp
+
 /-- `unitSquareCornerRetraction` does not decrease the first coordinate. -/
 theorem le_unitSquareCornerRetraction_fst (s t : unitInterval) :
     s ≤ (unitSquareCornerRetraction (s, t)).1 := by
@@ -405,6 +425,7 @@ private lemma coe_unitSquareCornerDeformation_fst (p : unitInterval × unitInter
     (u : unitInterval) :
     ((unitSquareCornerDeformation (p, u)).1 : ℝ) =
       (1 - (u : ℝ)) * (p.1 : ℝ) + (u : ℝ) * ((unitSquareCornerRetraction p).1 : ℝ) := by rfl
+
 private lemma coe_unitSquareCornerDeformation_snd (p : unitInterval × unitInterval)
     (u : unitInterval) :
     ((unitSquareCornerDeformation (p, u)).2 : ℝ) =
@@ -442,27 +463,32 @@ theorem coe_unitSquareCornerDeformation_of_ge {s t u : unitInterval}
     unitSquareCornerDeformation (p, 0) = p := by
   rcases p with ⟨s, t⟩
   ext <;> simp [coe_unitSquareCornerDeformation_fst, coe_unitSquareCornerDeformation_snd]
+
 /-- At `u = 1`, `unitSquareCornerDeformation` agrees with `unitSquareCornerRetraction`. -/
 @[simp] theorem unitSquareCornerDeformation_one (p : unitInterval × unitInterval) :
     unitSquareCornerDeformation (p, 1) = unitSquareCornerRetraction p := by
   ext <;> simp [coe_unitSquareCornerDeformation_fst, coe_unitSquareCornerDeformation_snd]
+
 /-- At `u = 1`, `unitSquareCornerDeformation` lands in `{q | q.1 = 1 ∨ q.2 = 0}`. -/
 theorem unitSquareCornerDeformation_one_mem (p : unitInterval × unitInterval) :
     unitSquareCornerDeformation (p, 1) ∈
       {q : unitInterval × unitInterval | q.1 = 1 ∨ q.2 = 0} := by
   rw [unitSquareCornerDeformation_one]; exact unitSquareCornerRetraction_mem p
+
 /-- `unitSquareCornerDeformation` fixes the right edge `{1} × [0, 1]` for all `u`. -/
 @[simp] theorem unitSquareCornerDeformation_one_left (t u : unitInterval) :
     unitSquareCornerDeformation ((1, t), u) = (1, t) := by
   have hr := unitSquareCornerRetraction_eq_self_of_mem (p := (1, t)) (Or.inl rfl)
   ext <;> simp [coe_unitSquareCornerDeformation_fst, coe_unitSquareCornerDeformation_snd, hr]
   ring
+
 /-- `unitSquareCornerDeformation` fixes the bottom edge `[0, 1] × {0}` for all `u`. -/
 @[simp] theorem unitSquareCornerDeformation_zero_right (s u : unitInterval) :
     unitSquareCornerDeformation ((s, 0), u) = (s, 0) := by
   have hr := unitSquareCornerRetraction_eq_self_of_mem (p := (s, 0)) (Or.inr rfl)
   ext <;> simp [coe_unitSquareCornerDeformation_fst, coe_unitSquareCornerDeformation_snd, hr]
   ring
+
 /-- `unitSquareCornerDeformation` fixes every point of `{p | p.1 = 1 ∨ p.2 = 0}` at all times. -/
 theorem unitSquareCornerDeformation_fixed {p : unitInterval × unitInterval}
     (hp : p.1 = 1 ∨ p.2 = 0) (u : unitInterval) :
@@ -470,11 +496,13 @@ theorem unitSquareCornerDeformation_fixed {p : unitInterval × unitInterval}
   rcases p with ⟨s, t⟩; rcases hp with rfl | rfl
   · exact unitSquareCornerDeformation_one_left t u
   · exact unitSquareCornerDeformation_zero_right s u
+
 /-- Along `{0} × [0, 1]`, `unitSquareCornerDeformation` retracts linearly onto `(0, 0)`. -/
 @[simp] theorem unitSquareCornerDeformation_zero_left (t u : unitInterval) :
     unitSquareCornerDeformation ((0, t), u) = (0, σ u * t) := by
   ext <;> simp [coe_unitSquareCornerDeformation_fst, coe_unitSquareCornerDeformation_snd,
     coe_symm_eq]
+
 /-- `unitSquareCornerDeformation` never decreases the first coordinate. -/
 theorem le_unitSquareCornerDeformation_fst (s t u : unitInterval) :
     s ≤ (unitSquareCornerDeformation ((s, t), u)).1 := by
@@ -482,11 +510,13 @@ theorem le_unitSquareCornerDeformation_fst (s t u : unitInterval) :
     le_unitSquareCornerRetraction_fst s t
   change (s : ℝ) ≤ ((unitSquareCornerDeformation ((s, t), u)).1 : ℝ)
   rw [coe_unitSquareCornerDeformation_fst]; dsimp only; nlinarith [u.2.1]
+
 /-- `(unitSquareCornerDeformation ((s, t), u)).1 = 0` holds if and only if `s = 0`. -/
 @[simp] theorem unitSquareCornerDeformation_fst_eq_zero_iff (s t u : unitInterval) :
     (unitSquareCornerDeformation ((s, t), u)).1 = 0 ↔ s = 0 := by
   refine ⟨fun h ↦ le_antisymm ?_ s.2.1, fun hs ↦ by subst hs; simp⟩
   exact h ▸ le_unitSquareCornerDeformation_fst s t u
+
 /-- `{q | q.1 = 1 ∨ q.2 = 0}` is a subset retract of `unitInterval × unitInterval`. -/
 theorem isSubsetRetract_unitSquareCorner :
     IsSubsetRetract {q : unitInterval × unitInterval | q.1 = 1 ∨ q.2 = 0} :=
@@ -540,11 +570,13 @@ theorem prodDeformationZero_def (f : C(M, N)) :
     (prodDeformationZero f (p, u)).1.height =
       (unitSquareCornerDeformation ((p.1.height, p.2), u)).1 :=
   height_withHeight f fun hp ↦ (unitSquareCornerDeformation_fst_eq_zero_iff _ _ _).mpr hp
+
 /-- Second coordinate of `prodDeformationZero f`. -/
 @[simp] theorem prodDeformationZero_snd (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     (prodDeformationZero f (p, u)).2 =
       (unitSquareCornerDeformation ((p.1.height, p.2), u)).2 := by rfl
+
 /-- Action of `prodDeformationZero f` on `(mkPair m s, t)`. -/
 @[simp] theorem prodDeformationZero_mkPair (f : C(M, N)) (m : M) (s t u : unitInterval) :
     prodDeformationZero f ((mkPair m s, t), u) =
@@ -556,6 +588,7 @@ theorem prodDeformationZero_def (f : C(M, N)) :
   rw [height_mkPair]
   exact withHeight_mkPair_of_zero_imp f m fun hs ↦
     (unitSquareCornerDeformation_fst_eq_zero_iff s t u).mpr hs
+
 /-- Action of `prodDeformationZero f` on `(mkCyl m s, t)`. -/
 @[simp] theorem prodDeformationZero_mkCyl (f : C(M, N)) (m : M) (s : Set.Ioc (0 : ℝ) 1)
     (t u : unitInterval) :
@@ -567,12 +600,14 @@ theorem prodDeformationZero_def (f : C(M, N)) :
   have hs_pos : 0 < ((⟨s.1, (mem_Ioc.mp s.2).1.le, (mem_Ioc.mp s.2).2⟩ : unitInterval) : ℝ) :=
     (mem_Ioc.mp s.2).1
   rw [← mkPair_of_pos m hs_pos, prodDeformationZero_mkPair]
+
 /-- At `u = 0`, `prodDeformationZero f` is the identity on the product. -/
 @[simp] theorem prodDeformationZero_zero (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) : prodDeformationZero f (p, 0) = p := by
   rcases p with ⟨x, t⟩; refine Prod.ext ?_ (by simp)
   change withHeight f x (unitSquareCornerDeformation ((x.height, t), 0)).1 = x
   rw [unitSquareCornerDeformation_zero]; exact withHeight_height_self f x
+
 /-- At `u = 1`, `prodDeformationZero f` lands in
 `(Set.range mkTop ×ˢ Set.univ) ∪ (Set.univ ×ˢ {0})`. -/
 theorem prodDeformationZero_one_mem (f : C(M, N)) (p : MetrizableCylinder f × unitInterval) :
@@ -582,17 +617,20 @@ theorem prodDeformationZero_one_mem (f : C(M, N)) (p : MetrizableCylinder f × u
   · exact Or.inl ⟨(height_eq_one_iff _).mp ((height_prodDeformationZero_fst f p 1).trans h1),
       trivial⟩
   · exact Or.inr ⟨trivial, h2⟩
+
 /-- `prodDeformationZero f` fixes `(mkTop m, t)` for all `t` and `u`. -/
 @[simp] theorem prodDeformationZero_mkTop (f : C(M, N)) (m : M) (t u : unitInterval) :
     prodDeformationZero f ((mkTop m, t), u) = (mkTop m, t) := by
   rw [← mkPair_one m, prodDeformationZero_mkPair, unitSquareCornerDeformation_one_left,
     mkPair_one]
+
 /-- `prodDeformationZero f` fixes `(x, 0)` for all `x` and `u`. -/
 @[simp] theorem prodDeformationZero_zero_right (f : C(M, N)) (x : MetrizableCylinder f)
     (u : unitInterval) : prodDeformationZero f ((x, 0), u) = (x, 0) := by
   refine Prod.ext ?_ (by simp)
   change withHeight f x (unitSquareCornerDeformation ((x.height, 0), u)).1 = x
   rw [unitSquareCornerDeformation_zero_right]; exact withHeight_height_self f x
+
 /-- `prodDeformationZero f` fixes the lower product corner pointwise. -/
 theorem prodDeformationZero_fixed {f : C(M, N)} {p : MetrizableCylinder f × unitInterval}
     (hp : p ∈ (Set.range (mkTop (f := f)) ×ˢ Set.univ) ∪ (Set.univ ×ˢ {(0 : unitInterval)}))
@@ -600,11 +638,13 @@ theorem prodDeformationZero_fixed {f : C(M, N)} {p : MetrizableCylinder f × uni
   rcases p with ⟨x, t⟩; rcases hp with ⟨⟨m, rfl⟩, -⟩ | ⟨-, ht⟩
   · exact prodDeformationZero_mkTop f m t u
   · dsimp only at ht; rw [mem_singleton_iff.mp ht]; exact prodDeformationZero_zero_right f x u
+
 /-- Along `Set.range mkBase × unitInterval`, `prodDeformationZero f` scales the second factor to
 `0`. -/
 @[simp] theorem prodDeformationZero_mkBase (f : C(M, N)) (n : N) (t u : unitInterval) :
     prodDeformationZero f ((mkBase n, t), u) = (mkBase n, σ u * t) :=
   Prod.ext (withHeight_mkBase f n _) (by simp)
+
 /-- First-factor membership in `Set.range mkBase` is invariant under `prodDeformationZero f`. -/
 theorem prodDeformationZero_fst_mem_range_mkBase_iff (f : C(M, N)) (x : MetrizableCylinder f)
     (t u : unitInterval) :
@@ -612,15 +652,18 @@ theorem prodDeformationZero_fst_mem_range_mkBase_iff (f : C(M, N)) (x : Metrizab
       x ∈ Set.range (mkBase (f := f)) := by
   rw [← height_eq_zero_iff, ← height_eq_zero_iff, height_prodDeformationZero_fst,
     unitSquareCornerDeformation_fst_eq_zero_iff]
+
 /-- `prodDeformationZero f` never decreases the height of the first coordinate. -/
 theorem le_height_prodDeformationZero_fst (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     p.1.height ≤ (prodDeformationZero f (p, u)).1.height := by
   rw [height_prodDeformationZero_fst]; exact le_unitSquareCornerDeformation_fst p.1.height p.2 u
+
 /-- `prodDeformationZero f` preserves `proj f` on the first coordinate. -/
 @[simp] theorem proj_prodDeformationZero_fst (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     proj f (prodDeformationZero f (p, u)).1 = proj f p.1 := proj_withHeight f p.1 _
+
 /-- `(Set.range mkTop ×ˢ Set.univ) ∪ (Set.univ ×ˢ {0})` is a subset retract of the product. -/
 theorem isSubsetRetract_top_union_zero (f : C(M, N)) :
     IsSubsetRetract
@@ -657,24 +700,28 @@ theorem prodDeformationOne_apply (f : C(M, N)) (p : MetrizableCylinder f × unit
     prodDeformationOne f (p, u) =
       ((prodDeformationZero f ((p.1, σ p.2), u)).1,
         σ (prodDeformationZero f ((p.1, σ p.2), u)).2) := by rfl
+
 /-- Height of the first factor of `prodDeformationOne f`. -/
 @[simp] theorem height_prodDeformationOne_fst (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     (prodDeformationOne f (p, u)).1.height =
       (unitSquareCornerDeformation ((p.1.height, σ p.2), u)).1 := by
   rw [prodDeformationOne_apply, height_prodDeformationZero_fst]
+
 /-- Second coordinate of `prodDeformationOne f`. -/
 @[simp] theorem prodDeformationOne_snd (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     (prodDeformationOne f (p, u)).2 =
       σ (unitSquareCornerDeformation ((p.1.height, σ p.2), u)).2 := by
   rw [prodDeformationOne_apply, prodDeformationZero_snd]
+
 /-- Action of `prodDeformationOne f` on `(mkPair m s, t)`. -/
 @[simp] theorem prodDeformationOne_mkPair (f : C(M, N)) (m : M) (s t u : unitInterval) :
     prodDeformationOne f ((mkPair m s, t), u) =
       (mkPair m (unitSquareCornerDeformation ((s, σ t), u)).1,
         σ (unitSquareCornerDeformation ((s, σ t), u)).2) := by
   rw [prodDeformationOne_apply, prodDeformationZero_mkPair]
+
 /-- Action of `prodDeformationOne f` on `(mkCyl m s, t)`. -/
 @[simp] theorem prodDeformationOne_mkCyl (f : C(M, N)) (m : M) (s : Set.Ioc (0 : ℝ) 1)
     (t u : unitInterval) :
@@ -684,10 +731,12 @@ theorem prodDeformationOne_apply (f : C(M, N)) (p : MetrizableCylinder f × unit
         σ (unitSquareCornerDeformation
           ((⟨s.1, (mem_Ioc.mp s.2).1.le, (mem_Ioc.mp s.2).2⟩, σ t), u)).2) := by
   rw [prodDeformationOne_apply, prodDeformationZero_mkCyl]
+
 /-- At `u = 0`, `prodDeformationOne f` is the identity on the product. -/
 @[simp] theorem prodDeformationOne_zero (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) : prodDeformationOne f (p, 0) = p := by
   rcases p with ⟨x, t⟩; rw [prodDeformationOne_apply, prodDeformationZero_zero, symm_symm]
+
 /-- At `u = 1`, `prodDeformationOne f` lands in
 `(Set.range mkTop ×ˢ Set.univ) ∪ (Set.univ ×ˢ {1})`. -/
 theorem prodDeformationOne_one_mem (f : C(M, N)) (p : MetrizableCylinder f × unitInterval) :
@@ -697,14 +746,17 @@ theorem prodDeformationOne_one_mem (f : C(M, N)) (p : MetrizableCylinder f × un
   rcases prodDeformationZero_one_mem f (p.1, σ p.2) with ⟨h1, -⟩ | ⟨-, h2⟩
   · exact Or.inl ⟨h1, trivial⟩
   · rw [mem_singleton_iff.mp h2, symm_zero]; exact Or.inr ⟨trivial, rfl⟩
+
 /-- `prodDeformationOne f` fixes `(mkTop m, t)` for all `t` and `u`. -/
 @[simp] theorem prodDeformationOne_mkTop (f : C(M, N)) (m : M) (t u : unitInterval) :
     prodDeformationOne f ((mkTop m, t), u) = (mkTop m, t) := by
   rw [prodDeformationOne_apply, prodDeformationZero_mkTop, symm_symm]
+
 /-- `prodDeformationOne f` fixes `(x, 1)` for all `x` and `u`. -/
 @[simp] theorem prodDeformationOne_one_right (f : C(M, N)) (x : MetrizableCylinder f)
     (u : unitInterval) : prodDeformationOne f ((x, 1), u) = (x, 1) := by
   rw [prodDeformationOne_apply, symm_one, prodDeformationZero_zero_right, symm_zero]
+
 /-- `prodDeformationOne f` fixes the upper product corner pointwise. -/
 theorem prodDeformationOne_fixed {f : C(M, N)} {p : MetrizableCylinder f × unitInterval}
     (hp : p ∈ (Set.range (mkTop (f := f)) ×ˢ Set.univ) ∪ (Set.univ ×ˢ {(1 : unitInterval)}))
@@ -712,28 +764,33 @@ theorem prodDeformationOne_fixed {f : C(M, N)} {p : MetrizableCylinder f × unit
   rcases p with ⟨x, t⟩; rcases hp with ⟨⟨m, rfl⟩, -⟩ | ⟨-, ht⟩
   · exact prodDeformationOne_mkTop f m t u
   · dsimp only at ht; rw [mem_singleton_iff.mp ht]; exact prodDeformationOne_one_right f x u
+
 /-- Along `Set.range mkBase × unitInterval`, `prodDeformationOne f` slides the second factor to
 `1`. -/
 @[simp] theorem prodDeformationOne_mkBase (f : C(M, N)) (n : N) (t u : unitInterval) :
     prodDeformationOne f ((mkBase n, t), u) = (mkBase n, σ (σ u * σ t)) := by
   rw [prodDeformationOne_apply, prodDeformationZero_mkBase]
+
 /-- First-factor membership in `Set.range mkBase` is invariant under `prodDeformationOne f`. -/
 theorem prodDeformationOne_fst_mem_range_mkBase_iff (f : C(M, N)) (x : MetrizableCylinder f)
     (t u : unitInterval) :
     (prodDeformationOne f ((x, t), u)).1 ∈ Set.range (mkBase (f := f)) ↔
       x ∈ Set.range (mkBase (f := f)) := by
   rw [prodDeformationOne_apply]; exact prodDeformationZero_fst_mem_range_mkBase_iff f x (σ t) u
+
 /-- `prodDeformationOne f` never decreases the height of the first coordinate. -/
 theorem le_height_prodDeformationOne_fst (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     p.1.height ≤ (prodDeformationOne f (p, u)).1.height := by
   rw [height_prodDeformationOne_fst]
   exact le_unitSquareCornerDeformation_fst p.1.height (σ p.2) u
+
 /-- `prodDeformationOne f` preserves `proj f` on the first coordinate. -/
 @[simp] theorem proj_prodDeformationOne_fst (f : C(M, N))
     (p : MetrizableCylinder f × unitInterval) (u : unitInterval) :
     proj f (prodDeformationOne f (p, u)).1 = proj f p.1 := by
   rw [prodDeformationOne_apply, proj_prodDeformationZero_fst]
+
 /-- `(Set.range mkTop ×ˢ Set.univ) ∪ (Set.univ ×ˢ {1})` is a subset retract of the product. -/
 theorem isSubsetRetract_top_union_one (f : C(M, N)) :
     IsSubsetRetract
@@ -753,6 +810,7 @@ section Witnesses
 
 /-- Constant continuous map `Bool → unitInterval` with value `0`. -/
 def boolZeroUnitIntervalMap : C(Bool, unitInterval) := ContinuousMap.const Bool 0
+
 /-- The top face `Set.range mkTop` of `MetrizableCylinder boolZeroUnitIntervalMap` is not a subset
 retract because the cylinder is connected whereas `Bool` is disconnected. -/
 theorem not_isSubsetRetract_range_mkTop_boolZeroUnitIntervalMap :
@@ -772,21 +830,25 @@ theorem not_isSubsetRetract_range_mkTop_boolZeroUnitIntervalMap :
   · exact Set.notMem_empty a (hempty ▸ rfl)
   · have hba : b ∈ ({a} : Set _) := huniv ▸ trivial
     exact Bool.false_ne_true (MetrizableCylinder.mkTop_inj.mp (congrArg Subtype.val hba))
+
 /-- Adjoining `MetrizableCylinder boolZeroUnitIntervalMap × {0}` makes the product corner a subset
 retract even though `Set.range mkTop` itself is not a retract. -/
 theorem isSubsetRetract_top_union_zero_boolZeroUnitIntervalMap :
     IsSubsetRetract ((Set.range (MetrizableCylinder.mkTop (f := boolZeroUnitIntervalMap)) ×ˢ
       (Set.univ : Set unitInterval)) ∪ (Set.univ ×ˢ {(0 : unitInterval)})) :=
   MetrizableCylinder.isSubsetRetract_top_union_zero boolZeroUnitIntervalMap
+
 /-- Terminal evaluation of `MetrizableCylinder.deformation` on `realDoubleMap : C(ℝ, ℝ)`. -/
 theorem deformation_realDoubleMap_mkTop_one (x : ℝ) :
     MetrizableCylinder.deformation realDoubleMap (MetrizableCylinder.mkTop x, 1) =
       MetrizableCylinder.mkBase (realDoubleMap x) := by
   rw [MetrizableCylinder.deformation_one, MetrizableCylinder.proj_mkTop]
+
 /-- Noncompact homotopy equivalence witness `MetrizableCylinder realDoubleMap ≃ₕ ℝ`. -/
 theorem nonempty_homotopyEquiv_cylinder_realDoubleMap :
     Nonempty (ContinuousMap.HomotopyEquiv (MetrizableCylinder realDoubleMap) ℝ) :=
   ⟨MetrizableCylinder.homotopyEquiv realDoubleMap⟩
+
 /-- Interior benchmark for `unitSquareCornerDeformation` at `((1/2, 1/2), 1)`. -/
 theorem unitSquareCornerDeformation_half_one :
     ((unitSquareCornerDeformation ((⟨1 / 2, by norm_num⟩, ⟨1 / 2, by norm_num⟩), 1)).1 : ℝ) =

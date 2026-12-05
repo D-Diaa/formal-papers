@@ -49,6 +49,7 @@ variable {V : Type*} (G : SimpleGraph V)
 `(G.induce S).edgeSet` under `Sym2.map Subtype.val`. -/
 @[expose] def inducedEdges (S : Set V) : Set (Sym2 V) :=
   Sym2.map (Subtype.val : S → V) '' (G.induce S).edgeSet
+
 lemma inducedEdges_def (S : Set V) :
     G.inducedEdges S = Sym2.map (Subtype.val : S → V) '' (G.induce S).edgeSet := rfl
 
@@ -68,12 +69,15 @@ lemma mem_inducedEdges_iff (S : Set V) (e : Sym2 V) :
 
 lemma inducedEdges_subset_edgeSet (S : Set V) : G.inducedEdges S ⊆ G.edgeSet :=
   fun _ he ↦ ((G.mem_inducedEdges_iff S _).mp he).1
+
 lemma inducedEdges_mono {S T : Set V} (hST : S ⊆ T) : G.inducedEdges S ⊆ G.inducedEdges T :=
   fun _ he ↦ let ⟨h1, h2⟩ := (G.mem_inducedEdges_iff S _).mp he
     (G.mem_inducedEdges_iff T _).mpr ⟨h1, fun v hv ↦ hST (h2 v hv)⟩
+
 @[simp] lemma inducedEdges_empty : G.inducedEdges ∅ = ∅ := by
   ext e; simp only [mem_inducedEdges_iff, Set.mem_empty_iff_false, iff_false, not_and]
   intro _; induction e using Sym2.ind with | _ u v => exact fun h ↦ h u (Sym2.mem_mk_left u v)
+
 @[simp] lemma inducedEdges_univ : G.inducedEdges Set.univ = G.edgeSet := by
   ext e; simp [mem_inducedEdges_iff]
 
@@ -118,24 +122,30 @@ end InducedEdges
 
 private lemma exists_notMem_of_ne_univ {α : Type*} {S : Set α} (hS : S ≠ Set.univ) :
     ∃ x : α, x ∉ S := not_forall.mp (mt Set.eq_univ_of_forall hS)
+
 private noncomputable def induceInduceIso {V : Type*} (G : SimpleGraph V) (S : Set V) (U : Set S) :
     (G.induce S).induce U ≃g G.induce ((Subtype.val : S → V) '' U) :=
   { toEquiv := Equiv.Set.image (Subtype.val : S → V) U Subtype.val_injective, map_rel_iff' := .rfl }
+
 private def induceSubsetIso {V : Type*} (G : SimpleGraph V) {S T : Set V} (hST : S ⊆ T) :
     G.induce S ≃g (G.induce T).induce {x : T | (x : V) ∈ S} :=
   { toEquiv := ⟨fun x ↦ ⟨⟨x.1, hST x.2⟩, x.2⟩, fun y ↦ ⟨y.1.1, y.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
     map_rel_iff' := .rfl }
+
 private def isoInducePreimage {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (S : Set V₂) : G₁.induce (e ⁻¹' S) ≃g G₂.induce S :=
   { toEquiv := ⟨fun x ↦ ⟨e x.1, x.2⟩, fun y ↦ ⟨e.symm y.1, by simp [y.2]⟩,
       fun x ↦ Subtype.ext (e.symm_apply_apply x.1), fun y ↦ Subtype.ext (e.apply_symm_apply y.1)⟩
     map_rel_iff' := e.map_rel_iff' }
+
 private def comapSymmIso {V W : Type*} (G : SimpleGraph V) (e : V ≃ W) : G ≃g G.comap e.symm :=
   { toEquiv := e, map_rel_iff' := by simp }
+
 private noncomputable def isoOfEmbeddingRangeUniv {V W : Type*} {G : SimpleGraph V}
     {H : SimpleGraph W} (f : G ↪g H) (hr : Set.range f = Set.univ) : G ≃g H :=
   { toEquiv := Equiv.ofBijective f ⟨f.injective, Set.range_eq_univ.mp hr⟩
     map_rel_iff' := f.map_rel_iff' }
+
 private def deleteEdgesSingletonIso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (a : Sym2 V) : G.deleteEdges {a} ≃g H.deleteEdges {Sym2.map e a} where
   toEquiv := e.toEquiv
@@ -157,10 +167,13 @@ private def induceDeleteEdgesSubsetIso {V : Type*} (G : SimpleGraph V) {A U : Se
 proper vertex subset of `H` induces a graph in `X`. -/
 def IsForbiddenInducedSubgraph (X : GraphClass) {W : Type} (H : SimpleGraph W) : Prop :=
   ¬ X H ∧ ∀ (S : Set W), S ≠ Set.univ → X (H.induce S)
+
 lemma isForbiddenInducedSubgraph_def (X : GraphClass) {W : Type} (H : SimpleGraph W) :
     IsForbiddenInducedSubgraph X H ↔ ¬ X H ∧ ∀ (S : Set W), S ≠ Set.univ → X (H.induce S) := Iff.rfl
+
 lemma IsForbiddenInducedSubgraph.not_mem {X : GraphClass} {W : Type} {H : SimpleGraph W}
     (hH : IsForbiddenInducedSubgraph X H) : ¬ X H := hH.1
+
 lemma IsForbiddenInducedSubgraph.induce_of_ne_univ {X : GraphClass} {W : Type}
     {H : SimpleGraph W} (hH : IsForbiddenInducedSubgraph X H) {S : Set W} (hS : S ≠ Set.univ) :
     X (H.induce S) := hH.2 S hS
@@ -292,18 +305,22 @@ theorem mem_iff_forall_isForbiddenInducedSubgraph_free {X : GraphClass}
 @[expose] def forbiddenInducedIsoClasses (X : GraphClass) : Set FinGraphIso :=
   {C | ∃ A : Σ n : ℕ, SimpleGraph (Fin n),
     FinGraphIso.mk A = C ∧ IsForbiddenInducedSubgraph X A.2}
+
 lemma forbiddenInducedIsoClasses_def (X : GraphClass) : forbiddenInducedIsoClasses X =
     {C | ∃ A : Σ n : ℕ, SimpleGraph (Fin n),
       FinGraphIso.mk A = C ∧ IsForbiddenInducedSubgraph X A.2} := rfl
+
 lemma mem_forbiddenInducedIsoClasses_iff (X : GraphClass) (C : FinGraphIso) :
     C ∈ forbiddenInducedIsoClasses X ↔
       ∃ A : Σ n : ℕ, SimpleGraph (Fin n),
         FinGraphIso.mk A = C ∧ IsForbiddenInducedSubgraph X A.2 := Iff.rfl
+
 lemma IsGraphClass.mk_mem_forbiddenInducedIsoClasses_iff {X : GraphClass} (hX : IsGraphClass X)
     (A : Σ n : ℕ, SimpleGraph (Fin n)) :
     FinGraphIso.mk A ∈ forbiddenInducedIsoClasses X ↔ IsForbiddenInducedSubgraph X A.2 :=
   ⟨fun ⟨_, hBA, hB⟩ ↦ let ⟨e⟩ := mk_eq_mk_finGraphIso_iff.mp hBA
     (hX.isForbiddenInducedSubgraph_iff e).mp hB, fun hA ↦ ⟨A, rfl, hA⟩⟩
+
 lemma IsGraphClass.toFinGraphIso_mem_forbiddenInducedIsoClasses_iff {X : GraphClass}
     (hX : IsGraphClass X) {W : Type} [Finite W] (H : SimpleGraph W) :
     toFinGraphIso H ∈ forbiddenInducedIsoClasses X ↔ IsForbiddenInducedSubgraph X H := by
@@ -314,14 +331,17 @@ lemma IsGraphClass.toFinGraphIso_mem_forbiddenInducedIsoClasses_iff {X : GraphCl
 isomorphism classes of its finite minimal forbidden induced subgraphs is finite. -/
 def HasFiniteForbiddenInducedSubgraphs (X : GraphClass) : Prop :=
   (forbiddenInducedIsoClasses X).Finite
+
 lemma hasFiniteForbiddenInducedSubgraphs_def (X : GraphClass) :
     HasFiniteForbiddenInducedSubgraphs X ↔ (forbiddenInducedIsoClasses X).Finite := Iff.rfl
 
 private def finGraphIsoOrder : FinGraphIso → ℕ :=
   Quotient.lift (s := finGraphIsoSetoid) (fun A : Σ n : ℕ, SimpleGraph (Fin n) ↦ A.1)
     fun _ _ ⟨e⟩ ↦ by simpa using Fintype.card_congr e.toEquiv
+
 private instance instFiniteSimpleGraph {W : Type*} [Finite W] : Finite (SimpleGraph W) :=
   Finite.of_injective (fun G : SimpleGraph W ↦ G.Adj) fun _ _ h ↦ SimpleGraph.ext h
+
 private lemma to_sigmaFinGraph {W : Type} [Finite W] (H : SimpleGraph W) :
     ∃ A : Σ n : ℕ, SimpleGraph (Fin n), A.1 = Nat.card W ∧ Nonempty (H ≃g A.2) := by
   let _ := Fintype.ofFinite W
@@ -405,9 +425,11 @@ theorem hasFiniteForbiddenInducedSubgraphs_iff_exists_finite_free_family {X : Gr
 @[expose] def forbiddenInducedVertexCounts (X : GraphClass) : Set ℕ :=
   {n | ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
     IsForbiddenInducedSubgraph X H ∧ Nat.card W = n}
+
 lemma forbiddenInducedVertexCounts_def (X : GraphClass) :
     forbiddenInducedVertexCounts X = {n | ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
       IsForbiddenInducedSubgraph X H ∧ Nat.card W = n} := rfl
+
 lemma mem_forbiddenInducedVertexCounts_iff (X : GraphClass) (n : ℕ) :
     n ∈ forbiddenInducedVertexCounts X ↔ ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
       IsForbiddenInducedSubgraph X H ∧ Nat.card W = n := Iff.rfl
@@ -416,9 +438,11 @@ lemma mem_forbiddenInducedVertexCounts_iff (X : GraphClass) (n : ℕ) :
 @[expose] def forbiddenInducedEdgeCounts (X : GraphClass) : Set ℕ :=
   {m | ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
     IsForbiddenInducedSubgraph X H ∧ H.edgeSet.ncard = m}
+
 lemma forbiddenInducedEdgeCounts_def (X : GraphClass) :
     forbiddenInducedEdgeCounts X = {m | ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
       IsForbiddenInducedSubgraph X H ∧ H.edgeSet.ncard = m} := rfl
+
 lemma mem_forbiddenInducedEdgeCounts_iff (X : GraphClass) (m : ℕ) :
     m ∈ forbiddenInducedEdgeCounts X ↔ ∃ (W : Type) (_ : Finite W) (H : SimpleGraph W),
       IsForbiddenInducedSubgraph X H ∧ H.edgeSet.ncard = m := Iff.rfl
@@ -492,11 +516,15 @@ theorem eq_zero_of_isGreatest_forbiddenInducedEdgeCounts_of_le_one {X : GraphCla
 either belong to `X` or yield a graph in `X` upon deleting a single edge of `G`. -/
 @[expose] def EdgeApexClass (X : GraphClass) : GraphClass :=
   fun ⦃_⦄ G ↦ X G ∨ ∃ e ∈ G.edgeSet, X (G.deleteEdges {e})
+
 lemma edgeApexClass_def (X : GraphClass) :
     EdgeApexClass X = fun ⦃_⦄ G ↦ X G ∨ ∃ e ∈ G.edgeSet, X (G.deleteEdges {e}) := rfl
+
 @[simp, grind =] lemma edgeApexClass_apply (X : GraphClass) {V : Type} (G : SimpleGraph V) :
     EdgeApexClass X G ↔ X G ∨ ∃ e ∈ G.edgeSet, X (G.deleteEdges {e}) := Iff.rfl
+
 lemma subset_edgeApexClass (X : GraphClass) : X.Subset (EdgeApexClass X) := fun _ _ h ↦ Or.inl h
+
 lemma EdgeApexClass.mono {X Y : GraphClass} (hXY : X.Subset Y) :
     (EdgeApexClass X).Subset (EdgeApexClass Y) :=
   fun _ G h ↦ h.elim (fun hG ↦ Or.inl (hXY G hG))
@@ -863,8 +891,10 @@ private lemma isForbiddenInducedSubgraph_kTwoFreeClass_iff {W : Type} (H : Simpl
 
 private lemma sym2_eq_zero_one_of_ne {a b : Fin 2} (h : a ≠ b) : s(a, b) = s(0, 1) := by
   fin_cases a <;> fin_cases b <;> first | exact absurd rfl h | rfl | exact Sym2.eq_swap
+
 private lemma eq_or_eq_of_ne_fin_two {a b : Fin 2} (h : a ≠ b) (i : Fin 2) : i = a ∨ i = b := by
   fin_cases a <;> fin_cases b <;> fin_cases i <;> simp_all
+
 private lemma edgeSet_top_fin_two : (⊤ : SimpleGraph (Fin 2)).edgeSet = {s(0, 1)} := by
   ext e; induction e using Sym2.ind with
   | _ a b => fin_cases a <;> fin_cases b <;> simp [Sym2.eq_swap]

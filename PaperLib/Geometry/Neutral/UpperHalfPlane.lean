@@ -99,20 +99,26 @@ noncomputable def upperHalfPlaneToHyperboloid :
           Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one]
       · field_simp
       · field_simp; linear_combination hsq
+
 /-- Definitional coordinate formula for `BirkhoffGeometry.upperHalfPlaneToHyperboloid`. -/
 lemma upperHalfPlaneToHyperboloid_def (z : UpperHalfPlane) :
     (upperHalfPlaneToHyperboloid z : ℝ × E₂) =
       ((z.re ^ 2 + z.im ^ 2 + 1) / (2 * z.im),
         WithLp.toLp 2 ![z.re / z.im, (z.re ^ 2 + z.im ^ 2 - 1) / (2 * z.im)]) := rfl
+
 @[simp, grind =] theorem upperHalfPlaneToHyperboloid_fst (z : UpperHalfPlane) :
     (upperHalfPlaneToHyperboloid z : ℝ × E₂).1 = (z.re ^ 2 + z.im ^ 2 + 1) / (2 * z.im) := rfl
+
 @[simp, grind =] theorem upperHalfPlaneToHyperboloid_snd_zero (z : UpperHalfPlane) :
     (upperHalfPlaneToHyperboloid z : ℝ × E₂).2 0 = z.re / z.im := rfl
+
 @[simp, grind =] theorem upperHalfPlaneToHyperboloid_snd_one (z : UpperHalfPlane) :
     (upperHalfPlaneToHyperboloid z : ℝ × E₂).2 1 = (z.re ^ 2 + z.im ^ 2 - 1) / (2 * z.im) := rfl
+
 @[simp, grind =] theorem upperHalfPlaneToHyperboloid_symm_re (p : H₂) :
     (upperHalfPlaneToHyperboloid.symm p).re =
       (p : ℝ × E₂).2 0 / ((p : ℝ × E₂).1 - (p : ℝ × E₂).2 1) := rfl
+
 @[simp, grind =] theorem upperHalfPlaneToHyperboloid_symm_im (p : H₂) :
     (upperHalfPlaneToHyperboloid.symm p).im = 1 / ((p : ℝ × E₂).1 - (p : ℝ × E₂).2 1) := rfl
 
@@ -143,10 +149,13 @@ section PoincareLines
 
 /-- The vertical Poincaré line $\{z \in \mathbb{H} : \mathrm{Re}(z) = p\}$ at $p \in \mathbb{R}$. -/
 def poincareVerticalLine (p : ℝ) : Set UpperHalfPlane := {z | z.re = p}
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareVerticalLine`. -/
 lemma poincareVerticalLine_def (p : ℝ) : poincareVerticalLine p = {z | z.re = p} := rfl
+
 @[simp, grind =] theorem mem_poincareVerticalLine_iff {p : ℝ} {z : UpperHalfPlane} :
     z ∈ poincareVerticalLine p ↔ z.re = p := Iff.rfl
+
 /-- Distinct vertical abscissae define distinct Poincaré vertical lines. -/
 theorem poincareVerticalLine_inj {p q : ℝ}
     (h : poincareVerticalLine p = poincareVerticalLine q) : p = q := by
@@ -158,9 +167,11 @@ theorem poincareVerticalLine_inj {p q : ℝ}
 centered at $(c, 0)$ with radius $r$. -/
 def poincareSemicircle (c r : ℝ) : Set UpperHalfPlane :=
   {z | (z.re - c) ^ 2 + z.im ^ 2 = r ^ 2}
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareSemicircle`. -/
 lemma poincareSemicircle_def (c r : ℝ) :
     poincareSemicircle c r = {z | (z.re - c) ^ 2 + z.im ^ 2 = r ^ 2} := rfl
+
 @[simp, grind =] theorem mem_poincareSemicircle_iff {c r : ℝ} {z : UpperHalfPlane} :
     z ∈ poincareSemicircle c r ↔ (z.re - c) ^ 2 + z.im ^ 2 = r ^ 2 := Iff.rfl
 
@@ -200,10 +211,12 @@ theorem poincareVerticalLine_ne_poincareSemicircle (p c r : ℝ) :
 semicircles of positive radius orthogonal to the real axis. -/
 def poincarePlaneLines : Set (Set UpperHalfPlane) :=
   {l | (∃ p : ℝ, l = poincareVerticalLine p) ∨ ∃ c r : ℝ, 0 < r ∧ l = poincareSemicircle c r}
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincarePlaneLines`. -/
 lemma poincarePlaneLines_def : poincarePlaneLines =
     {l | (∃ p : ℝ, l = poincareVerticalLine p) ∨ ∃ c r : ℝ, 0 < r ∧ l = poincareSemicircle c r} :=
   rfl
+
 @[simp, grind =] theorem mem_poincarePlaneLines_iff {l : Set UpperHalfPlane} :
     l ∈ poincarePlaneLines ↔
       (∃ p : ℝ, l = poincareVerticalLine p) ∨ ∃ c r : ℝ, 0 < r ∧ l = poincareSemicircle c r :=
@@ -218,9 +231,11 @@ private lemma lorentzForm_upperHalfPlaneToHyperboloid (z : UpperHalfPlane) (n : 
   have him : z.im ≠ 0 := z.im_pos.ne'; field_simp; ring
 
 private noncomputable def verticalNormal (p : ℝ) : ℝ × E₂ := (p, WithLp.toLp 2 ![1, p])
+
 private lemma isSpacelikeUnit_verticalNormal (p : ℝ) : IsSpacelikeUnit (verticalNormal p) := by
   rw [isSpacelikeUnit_iff, lorentzForm_plane]
   simp only [verticalNormal, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+
 private lemma lorentzForm_verticalNormal (z : UpperHalfPlane) (p : ℝ) :
     lorentzForm (upperHalfPlaneToHyperboloid z : ℝ × E₂) (verticalNormal p) =
       (z.re - p) / z.im := by
@@ -230,11 +245,13 @@ private lemma lorentzForm_verticalNormal (z : UpperHalfPlane) (p : ℝ) :
 
 private noncomputable def semicircleNormal (c r : ℝ) : ℝ × E₂ :=
   ((r ^ 2 - c ^ 2 - 1) / (2 * r), WithLp.toLp 2 ![-c / r, (r ^ 2 - c ^ 2 + 1) / (2 * r)])
+
 private lemma isSpacelikeUnit_semicircleNormal (c : ℝ) {r : ℝ} (hr : 0 < r) :
     IsSpacelikeUnit (semicircleNormal c r) := by
   rw [isSpacelikeUnit_iff, lorentzForm_plane]
   simp only [semicircleNormal, Matrix.cons_val_zero, Matrix.cons_val_one]
   have hr0 : r ≠ 0 := hr.ne'; field_simp; ring
+
 private lemma lorentzForm_semicircleNormal (z : UpperHalfPlane) (c : ℝ) {r : ℝ} (hr : 0 < r) :
     lorentzForm (upperHalfPlaneToHyperboloid z : ℝ × E₂) (semicircleNormal c r) =
       ((z.re - c) ^ 2 + z.im ^ 2 - r ^ 2) / (2 * r * z.im) := by
@@ -355,9 +372,11 @@ section LogarithmicRulers
 /-- Ambient signed logarithmic ruler $z \mapsto \log(\mathrm{Im}(z))$ for vertical Poincaré
 lines. -/
 noncomputable def poincareVerticalRuler (z : UpperHalfPlane) : ℝ := Real.log z.im
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareVerticalRuler`. -/
 lemma poincareVerticalRuler_def :
     poincareVerticalRuler = fun z : UpperHalfPlane ↦ Real.log z.im := rfl
+
 @[simp, grind =] theorem poincareVerticalRuler_apply (z : UpperHalfPlane) :
     poincareVerticalRuler z = Real.log z.im := rfl
 
@@ -365,9 +384,11 @@ lemma poincareVerticalRuler_def :
 for the Poincaré semicircle of center $c$ and radius $r$. -/
 noncomputable def poincareSemicircleRuler (c r : ℝ) (z : UpperHalfPlane) : ℝ :=
   Real.log ((z.re - c + r) / z.im)
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareSemicircleRuler`. -/
 lemma poincareSemicircleRuler_def (c r : ℝ) :
     poincareSemicircleRuler c r = fun z : UpperHalfPlane ↦ Real.log ((z.re - c + r) / z.im) := rfl
+
 @[simp, grind =] theorem poincareSemicircleRuler_apply (c r : ℝ) (z : UpperHalfPlane) :
     poincareSemicircleRuler c r z = Real.log ((z.re - c + r) / z.im) := rfl
 
@@ -375,11 +396,14 @@ lemma poincareSemicircleRuler_def (c r : ℝ) :
 `BirkhoffGeometry.poincareVerticalLine`. -/
 noncomputable def poincareVerticalParam (p t : ℝ) : UpperHalfPlane :=
   UpperHalfPlane.mk ⟨p, Real.exp t⟩ (Real.exp_pos t)
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareVerticalParam`. -/
 lemma poincareVerticalParam_def (p t : ℝ) :
     poincareVerticalParam p t = UpperHalfPlane.mk ⟨p, Real.exp t⟩ (Real.exp_pos t) := rfl
+
 @[simp, grind =] theorem poincareVerticalParam_re (p t : ℝ) :
     (poincareVerticalParam p t).re = p := rfl
+
 @[simp, grind =] theorem poincareVerticalParam_im (p t : ℝ) :
     (poincareVerticalParam p t).im = Real.exp t := rfl
 
@@ -387,13 +411,16 @@ lemma poincareVerticalParam_def (p t : ℝ) :
 `BirkhoffGeometry.poincareSemicircle`. -/
 noncomputable def poincareSemicircleParam (c : ℝ) {r : ℝ} (hr : 0 < r) (t : ℝ) : UpperHalfPlane :=
   UpperHalfPlane.mk ⟨c + r * Real.tanh t, r / Real.cosh t⟩ (div_pos hr (Real.cosh_pos t))
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincareSemicircleParam`. -/
 lemma poincareSemicircleParam_def (c : ℝ) {r : ℝ} (hr : 0 < r) (t : ℝ) :
     poincareSemicircleParam c hr t =
       UpperHalfPlane.mk ⟨c + r * Real.tanh t, r / Real.cosh t⟩ (div_pos hr (Real.cosh_pos t)) :=
   rfl
+
 @[simp, grind =] theorem poincareSemicircleParam_re (c : ℝ) {r : ℝ} (hr : 0 < r) (t : ℝ) :
     (poincareSemicircleParam c hr t).re = c + r * Real.tanh t := rfl
+
 @[simp, grind =] theorem poincareSemicircleParam_im (c : ℝ) {r : ℝ} (hr : 0 < r) (t : ℝ) :
     (poincareSemicircleParam c hr t).im = r / Real.cosh t := rfl
 
@@ -585,9 +612,11 @@ section AnglesAndNeutralGeometry
 upper half-plane, defined as `UpperHalfPlane.interiorAngle a b c`. -/
 noncomputable def poincarePlaneAngle (b a c : UpperHalfPlane) : ℝ :=
   UpperHalfPlane.interiorAngle a b c
+
 /-- Definitional unfolding of `BirkhoffGeometry.poincarePlaneAngle`. -/
 lemma poincarePlaneAngle_def :
     poincarePlaneAngle = fun b a c : UpperHalfPlane ↦ UpperHalfPlane.interiorAngle a b c := rfl
+
 @[simp, grind =] theorem poincarePlaneAngle_apply (b a c : UpperHalfPlane) :
     poincarePlaneAngle b a c = UpperHalfPlane.interiorAngle a b c := rfl
 

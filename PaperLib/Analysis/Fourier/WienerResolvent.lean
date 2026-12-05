@@ -68,7 +68,9 @@ variable {E : Type*} [MeasureSpace E]
 
 @[simp] theorem ofConv_toConv (f : Lp ℂ 1 (volume : Measure E)) :
     (toConv f : AddL1ConvAlgebra E).ofConv = f := (rfl)
+
 @[simp] theorem toConv_ofConv (a : AddL1ConvAlgebra E) : toConv a.ofConv = a := (rfl)
+
 /-- `ofConv` is injective on `AddL1ConvAlgebra E`. -/
 theorem ofConv_injective :
     Function.Injective (ofConv : AddL1ConvAlgebra E → Lp ℂ 1 (volume : Measure E)) :=
@@ -78,9 +80,12 @@ variable (E) in
 /-- Equivalence between `AddL1ConvAlgebra E` and `Lp ℂ 1 (volume : Measure E)`. -/
 def equiv : AddL1ConvAlgebra E ≃ Lp ℂ 1 (volume : Measure E) :=
   ⟨ofConv, toConv, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply (a : AddL1ConvAlgebra E) : equiv E a = a.ofConv := (rfl)
+
 @[simp, grind =] theorem equiv_symm_apply (f : Lp ℂ 1 (volume : Measure E)) :
     (equiv E).symm f = toConv f := (rfl)
+
 /-- Additive commutative group structure on `AddL1ConvAlgebra E`. -/
 instance instAddCommGroup : AddCommGroup (AddL1ConvAlgebra E) := (equiv E).addCommGroup
 
@@ -88,17 +93,25 @@ variable (E) in
 /-- Additive equivalence between `AddL1ConvAlgebra E` and `Lp ℂ 1 (volume : Measure E)`. -/
 def addEquiv : AddL1ConvAlgebra E ≃+ Lp ℂ 1 (volume : Measure E) :=
   { equiv E with map_add' _ _ := rfl }
+
 @[simp, grind =] theorem addEquiv_apply (a : AddL1ConvAlgebra E) : addEquiv E a = a.ofConv := (rfl)
+
 @[simp, grind =] theorem addEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure E)) :
     (addEquiv E).symm f = toConv f := (rfl)
+
 /-- Complex module structure on `AddL1ConvAlgebra E`. -/
 instance instModule : Module ℂ (AddL1ConvAlgebra E) := (addEquiv E).module ℂ
+
 @[simp, grind =] theorem ofConv_zero : (0 : AddL1ConvAlgebra E).ofConv = 0 := (rfl)
+
 @[simp, grind =] theorem ofConv_add (a b : AddL1ConvAlgebra E) :
     (a + b).ofConv = a.ofConv + b.ofConv := (rfl)
+
 @[simp, grind =] theorem ofConv_neg (a : AddL1ConvAlgebra E) : (-a).ofConv = -a.ofConv := (rfl)
+
 @[simp, grind =] theorem ofConv_sub (a b : AddL1ConvAlgebra E) :
     (a - b).ofConv = a.ofConv - b.ofConv := (rfl)
+
 @[simp, grind =] theorem ofConv_smul (c : ℂ) (a : AddL1ConvAlgebra E) :
     (c • a).ofConv = c • a.ofConv := (rfl)
 
@@ -106,20 +119,27 @@ variable (E) in
 /-- Complex linear equivalence between `AddL1ConvAlgebra E` and `Lp ℂ 1 (volume : Measure E)`. -/
 def linearEquiv : AddL1ConvAlgebra E ≃ₗ[ℂ] Lp ℂ 1 (volume : Measure E) :=
   { addEquiv E with map_smul' _ _ := rfl }
+
 @[simp, grind =] theorem linearEquiv_apply (a : AddL1ConvAlgebra E) :
     linearEquiv E a = a.ofConv := (rfl)
+
 @[simp, grind =] theorem linearEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure E)) :
     (linearEquiv E).symm f = toConv f := (rfl)
+
 /-- Normed additive commutative group structure on `AddL1ConvAlgebra E` induced by `ofConv`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (AddL1ConvAlgebra E) :=
   NormedAddCommGroup.induced _ _ (linearEquiv E : AddL1ConvAlgebra E ≃ₗ[ℂ] _)
     (linearEquiv E).injective
+
 /-- Normed complex vector space structure on `AddL1ConvAlgebra E` induced by `ofConv`. -/
 instance instNormedSpace : NormedSpace ℂ (AddL1ConvAlgebra E) :=
   NormedSpace.induced ℂ _ _ (linearEquiv E : AddL1ConvAlgebra E ≃ₗ[ℂ] _)
+
 /-- Definitional formula `‖a‖ = ‖a.ofConv‖` for the $L^1$ norm on `AddL1ConvAlgebra E`. -/
 theorem norm_def (a : AddL1ConvAlgebra E) : ‖a‖ = ‖a.ofConv‖ := (rfl)
+
 @[simp, grind =] theorem norm_ofConv (a : AddL1ConvAlgebra E) : ‖a.ofConv‖ = ‖a‖ := (rfl)
+
 @[simp, grind =] theorem norm_toConv (f : Lp ℂ 1 (volume : Measure E)) :
     ‖(toConv f : AddL1ConvAlgebra E)‖ = ‖f‖ := (rfl)
 
@@ -127,13 +147,17 @@ variable (E) in
 /-- Linear isometric equivalence between `AddL1ConvAlgebra E` and `Lp ℂ 1 (volume : Measure E)`. -/
 def linearIsometryEquiv : AddL1ConvAlgebra E ≃ₗᵢ[ℂ] Lp ℂ 1 (volume : Measure E) :=
   { linearEquiv E with norm_map' := norm_ofConv }
+
 @[simp, grind =] theorem linearIsometryEquiv_apply (a : AddL1ConvAlgebra E) :
     linearIsometryEquiv E a = a.ofConv := (rfl)
+
 @[simp, grind =] theorem linearIsometryEquiv_symm_apply (f : Lp ℂ 1 (volume : Measure E)) :
     (linearIsometryEquiv E).symm f = toConv f := (rfl)
+
 /-- Completeness of `AddL1ConvAlgebra E` inherited from `Lp ℂ 1 (volume : Measure E)`. -/
 instance instCompleteSpace : CompleteSpace (AddL1ConvAlgebra E) :=
   (linearIsometryEquiv E).toIsometryEquiv.completeSpace_iff.2 inferInstance
+
 /-- Every representative of `a.ofConv` is Bochner integrable with respect to `volume`. -/
 theorem integrable_ofConv (a : AddL1ConvAlgebra E) : Integrable (⇑a.ofConv) volume :=
   L1.integrable_coeFn a.ofConv
@@ -170,9 +194,11 @@ theorem fourier_ofConv_mul (f g : AddL1ConvAlgebra E) (ξ : E) :
 
 private lemma fourier_ofConv_zero (ξ : E) : 𝓕 (⇑(0 : AddL1ConvAlgebra E).ofConv) ξ = 0 := by
   change Real.Lp.fourierTransformCLM E ℂ 0 ξ = 0; rw [map_zero]; rfl
+
 private lemma fourier_ofConv_add (a b : AddL1ConvAlgebra E) (ξ : E) :
     𝓕 (⇑(a + b).ofConv) ξ = 𝓕 (⇑a.ofConv) ξ + 𝓕 (⇑b.ofConv) ξ := by
   change Real.Lp.fourierTransformCLM E ℂ (a.ofConv + b.ofConv) ξ = _; rw [map_add]; rfl
+
 private lemma fourier_ofConv_smul (c : ℂ) (a : AddL1ConvAlgebra E) (ξ : E) :
     𝓕 (⇑(c • a).ofConv) ξ = c * 𝓕 (⇑a.ofConv) ξ := by
   change Real.Lp.fourierTransformCLM E ℂ (c • a.ofConv) ξ = _; rw [map_smul]; rfl
@@ -240,6 +266,7 @@ def fourierEvalHom (ξ : E) : AddL1ConvAlgebra E →ₙₐ[ℂ] ℂ where
 /-- Definitional formula for `fourierEvalHom ξ`. -/
 theorem fourierEvalHom_def (ξ : E) :
     ⇑(fourierEvalHom (E := E) ξ) = fun f : AddL1ConvAlgebra E ↦ 𝓕 (⇑f.ofConv) ξ := (rfl)
+
 @[simp, grind =] theorem fourierEvalHom_apply (ξ : E) (f : AddL1ConvAlgebra E) :
     fourierEvalHom ξ f = 𝓕 (⇑f.ofConv) ξ := (rfl)
 
@@ -278,6 +305,7 @@ def translate (v : E) (f : AddL1ConvAlgebra E) : AddL1ConvAlgebra E :=
 theorem translate_def (v : E) (f : AddL1ConvAlgebra E) :
     translate v f = toConv (Lp.compMeasurePreserving (fun x : E ↦ x - v)
       (measurePreserving_sub_right volume v) f.ofConv) := (rfl)
+
 /-- Underlying $L^1$ formula for `translate v f`. -/
 theorem ofConv_translate (v : E) (f : AddL1ConvAlgebra E) :
     (translate v f).ofConv = Lp.compMeasurePreserving (fun x : E ↦ x - v)
@@ -530,10 +558,12 @@ theorem existsUnique_fourierEvalHom_eq {ψ : AddL1ConvAlgebra E →ₙₐ[ℂ] �
 `WithLp 1 (Unitization ℂ (AddL1ConvAlgebra E))`. -/
 def unitizationAugHom : WithLp 1 (Unitization ℂ (AddL1ConvAlgebra E)) →ₐ[ℂ] ℂ :=
   (Unitization.lift (0 : AddL1ConvAlgebra E →ₙₐ[ℂ] ℂ)).comp (WithLp.unitizationAlgEquiv ℂ).toAlgHom
+
 /-- Definitional formula for `unitizationAugHom`. -/
 theorem unitizationAugHom_def :
     unitizationAugHom (E := E) = (Unitization.lift (0 : AddL1ConvAlgebra E →ₙₐ[ℂ] ℂ)).comp
       (WithLp.unitizationAlgEquiv ℂ).toAlgHom := (rfl)
+
 @[simp, grind =] theorem unitizationAugHom_apply
     (u : WithLp 1 (Unitization ℂ (AddL1ConvAlgebra E))) :
     unitizationAugHom u = (WithLp.ofLp u).fst := by simp [unitizationAugHom_def]
@@ -542,10 +572,12 @@ theorem unitizationAugHom_def :
 `fourierEvalHom ξ`. -/
 def unitizationFourierHom (ξ : E) : WithLp 1 (Unitization ℂ (AddL1ConvAlgebra E)) →ₐ[ℂ] ℂ :=
   (Unitization.lift (fourierEvalHom ξ)).comp (WithLp.unitizationAlgEquiv ℂ).toAlgHom
+
 /-- Definitional formula for `unitizationFourierHom ξ`. -/
 theorem unitizationFourierHom_def (ξ : E) :
     unitizationFourierHom ξ = (Unitization.lift (fourierEvalHom ξ)).comp
       (WithLp.unitizationAlgEquiv ℂ).toAlgHom := (rfl)
+
 @[simp, grind =] theorem unitizationFourierHom_apply (ξ : E)
     (u : WithLp 1 (Unitization ℂ (AddL1ConvAlgebra E))) :
     unitizationFourierHom ξ u = (WithLp.ofLp u).fst + fourierEvalHom ξ (WithLp.ofLp u).snd := by

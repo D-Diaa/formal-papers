@@ -511,6 +511,7 @@ noncomputable def projHom (hP : IsPerfectDecomposition P) :
     obtain ⟨z, hz⟩ := hP.1 0; have h0z := hadd 0 z
     rw [zero_add, (heq z 0).mpr hz, add_zero] at h0z; exact h0z.symm
   PseudoMVHom.ofMapPNegL ⟨⟨idx, hzero⟩, hadd⟩ fun x ↦ (heq _ _).mpr (hP.pNegL_mem (hmem x))
+
 /-- Definitional unfolding of `hP.projHom x` as the chosen fiber index for `x`. -/
 lemma projHom_def (hP : IsPerfectDecomposition P) (x : M) :
     hP.projHom x = Classical.choose (hP.2.2.1 x) := rfl

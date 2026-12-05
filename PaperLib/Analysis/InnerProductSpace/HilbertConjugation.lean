@@ -97,17 +97,22 @@ theorem symm_eq_self (J : HilbertConjugation H) :
 @[simp, grind =]
 lemma map_add (J : HilbertConjugation H) (x y : H) : J (x + y) = J x + J y :=
   J.toLinearIsometryEquiv.map_add x y
+
 @[simp, grind =]
 lemma map_sub (J : HilbertConjugation H) (x y : H) : J (x - y) = J x - J y :=
   J.toLinearIsometryEquiv.map_sub x y
+
 @[simp, grind =]
 lemma map_neg (J : HilbertConjugation H) (x : H) : J (-x) = -J x :=
   J.toLinearIsometryEquiv.map_neg x
+
 @[simp, grind =]
 lemma map_smul (J : HilbertConjugation H) (c : ℂ) (x : H) : J (c • x) = conj c • J x :=
   J.toLinearIsometryEquiv.map_smulₛₗ c x
+
 @[simp, grind =]
 lemma map_zero (J : HilbertConjugation H) : J 0 = 0 := J.toLinearIsometryEquiv.map_zero
+
 @[simp, grind =]
 lemma norm_map (J : HilbertConjugation H) (x : H) : ‖J x‖ = ‖x‖ :=
   J.toLinearIsometryEquiv.norm_map x

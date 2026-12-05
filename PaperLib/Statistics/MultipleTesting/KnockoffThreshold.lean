@@ -64,39 +64,52 @@ variable {ι 𝒳 : Type*} [DecidableEq ι] [MeasurableSpace 𝒳]
 /-- Null hypothesis family induced by a finite index subset `H₀ : Finset ι`. -/
 def nullFamilyOfSet (H₀ : Finset ι) : ι → Set (Measure 𝒳) :=
   fun i ↦ if i ∈ H₀ then Set.univ else ∅
+
 theorem nullFamilyOfSet_def (H₀ : Finset ι) : (nullFamilyOfSet H₀ : ι → Set (Measure 𝒳)) =
     fun i ↦ if i ∈ H₀ then Set.univ else ∅ := by rfl
+
 @[grind =] theorem nullFamilyOfSet_apply (H₀ : Finset ι) (i : ι) :
     (nullFamilyOfSet H₀ i : Set (Measure 𝒳)) = if i ∈ H₀ then Set.univ else ∅ := by rfl
+
 @[simp, grind =] theorem mem_nullFamilyOfSet_iff (H₀ : Finset ι) (μ : Measure 𝒳) (i : ι) :
     μ ∈ nullFamilyOfSet H₀ i ↔ i ∈ H₀ := by
   by_cases hi : i ∈ H₀ <;> simp [nullFamilyOfSet_apply, hi]
+
 @[simp] theorem trueNulls_nullFamilyOfSet [Fintype ι] (H₀ : Finset ι) (μ : Measure 𝒳) :
     trueNulls (nullFamilyOfSet H₀) μ = H₀ := by ext i; simp
+
 @[simp] theorem falseNulls_nullFamilyOfSet [Fintype ι] (H₀ : Finset ι) (μ : Measure 𝒳) :
     falseNulls (nullFamilyOfSet H₀) μ = H₀ᶜ := by ext i; simp [mem_falseNulls_iff]
+
 @[simp] theorem falseDiscoveries_nullFamilyOfSet [Fintype ι] (H₀ : Finset ι) (μ : Measure 𝒳)
     (S : Finset ι) : falseDiscoveries (nullFamilyOfSet H₀) μ S = #(S ∩ H₀) := by
   rw [falseDiscoveries_def, trueNulls_nullFamilyOfSet]
 
 /-- False discovery proportion (`FDP`) of `S` relative to true nulls `H₀`. -/
 noncomputable def fdpSet (H₀ S : Finset ι) : ℝ := (#(S ∩ H₀) : ℝ) / max (#S : ℝ) 1
+
 theorem fdpSet_def (H₀ S : Finset ι) :
     fdpSet H₀ S = (#(S ∩ H₀) : ℝ) / max (#S : ℝ) 1 := by rfl
+
 @[simp] theorem fdpSet_empty (H₀ : Finset ι) : fdpSet H₀ ∅ = 0 := by simp [fdpSet_def]
+
 /-- Nonnegativity of `Statistics.fdpSet`. -/
 theorem fdpSet_nonneg (H₀ S : Finset ι) : 0 ≤ fdpSet H₀ S := by rw [fdpSet_def]; positivity
+
 /-- Upper bound `fdpSet H₀ S ≤ 1`. -/
 theorem fdpSet_le_one (H₀ S : Finset ι) : fdpSet H₀ S ≤ 1 := by
   rw [fdpSet_def]; exact div_le_one_of_le₀ ((Nat.cast_le.mpr
     (Finset.card_le_card Finset.inter_subset_left)).trans (le_max_left _ _)) (by positivity)
+
 /-- On nonempty `S`, `fdpSet H₀ S` simplifies to `#(S ∩ H₀) / #S`. -/
 theorem fdpSet_eq_div_card (H₀ : Finset ι) {S : Finset ι} (hS : S.Nonempty) :
     fdpSet H₀ S = (#(S ∩ H₀) : ℝ) / (#S : ℝ) := by
   rw [fdpSet_def, max_eq_left]; exact_mod_cast Finset.Nonempty.card_pos hS
+
 @[simp] theorem fdp_nullFamilyOfSet [Fintype ι] (H₀ : Finset ι) (μ : Measure 𝒳) (S : Finset ι) :
     fdp (nullFamilyOfSet H₀) μ S = fdpSet H₀ S := by
   rw [fdp_def, fdpSet_def, falseDiscoveries_nullFamilyOfSet]
+
 /-- Exact bridge from `Statistics.fdp` to `Statistics.fdpSet` via `trueNulls H μ`. -/
 theorem fdp_eq_fdpSet [Fintype ι] (H : ι → Set (Measure 𝒳)) (μ : Measure 𝒳) (S : Finset ι) :
     fdp H μ S = fdpSet (trueNulls H μ) S := by rw [fdp_def, fdpSet_def, falseDiscoveries_def]
@@ -104,39 +117,48 @@ theorem fdp_eq_fdpSet [Fintype ι] (H : ι → Set (Measure 𝒳)) (μ : Measure
 /-- Subset-indexed false discovery rate (`FDR`) of a rule `Shat` under `μ` and `H₀`. -/
 noncomputable def fdrSet (H₀ : Finset ι) (μ : Measure 𝒳) (Shat : 𝒳 → Finset ι) : ℝ :=
   ∫ x, fdpSet H₀ (Shat x) ∂μ
+
 theorem fdrSet_def (H₀ : Finset ι) (μ : Measure 𝒳) (Shat : 𝒳 → Finset ι) :
     fdrSet H₀ μ Shat = ∫ x, fdpSet H₀ (Shat x) ∂μ := by rfl
+
 /-- Measurability of `x ↦ fdpSet H₀ (Shat x)` for measurable `Shat`. -/
 theorem measurable_fdpSet_comp [Finite ι] (H₀ : Finset ι) {Shat : 𝒳 → Finset ι}
     (hS : Measurable Shat) : Measurable fun x ↦ fdpSet H₀ (Shat x) :=
   (measurable_of_finset_domain_ko (fdpSet H₀)).comp hS
+
 /-- Integrability of `x ↦ fdpSet H₀ (Shat x)` under a finite measure. -/
 theorem integrable_fdpSet_comp [Finite ι] (H₀ : Finset ι) (μ : Measure 𝒳) [IsFiniteMeasure μ]
     {Shat : 𝒳 → Finset ι} (hS : Measurable Shat) : Integrable (fun x ↦ fdpSet H₀ (Shat x)) μ :=
   Integrable.of_bound (measurable_fdpSet_comp H₀ hS).aestronglyMeasurable 1 (ae_of_all μ fun _ ↦
     by rw [Real.norm_of_nonneg (fdpSet_nonneg _ _)]; exact fdpSet_le_one _ _)
+
 /-- Nonnegativity of `Statistics.fdrSet`. -/
 theorem fdrSet_nonneg (H₀ : Finset ι) (μ : Measure 𝒳) (Shat : 𝒳 → Finset ι) :
     0 ≤ fdrSet H₀ μ Shat := integral_nonneg fun x ↦ fdpSet_nonneg H₀ (Shat x)
+
 /-- Under a probability measure, `fdrSet H₀ μ Shat ≤ 1`. -/
 theorem fdrSet_le_one (H₀ : Finset ι) (μ : Measure 𝒳) [IsProbabilityMeasure μ]
     (Shat : 𝒳 → Finset ι) : fdrSet H₀ μ Shat ≤ 1 := by
   rw [fdrSet_def]; by_cases h : Integrable (fun x ↦ fdpSet H₀ (Shat x)) μ
   · exact (integral_mono h (integrable_const 1) fun _ ↦ fdpSet_le_one _ _).trans_eq (by simp)
   · rw [integral_undef h]; norm_num
+
 @[simp] theorem fdr_nullFamilyOfSet [Fintype ι] (H₀ : Finset ι) (μ : Measure 𝒳)
     (Shat : 𝒳 → Finset ι) : fdr (nullFamilyOfSet H₀) μ Shat = fdrSet H₀ μ Shat := by
   simp [fdr_def, fdrSet_def]
+
 /-- Exact bridge from `Statistics.fdr` to `Statistics.fdrSet` via `trueNulls H μ`. -/
 theorem fdr_eq_fdrSet [Fintype ι] (H : ι → Set (Measure 𝒳)) (μ : Measure 𝒳)
     (Shat : 𝒳 → Finset ι) : fdr H μ Shat = fdrSet (trueNulls H μ) μ Shat := by
   simp_rw [fdr_def, fdrSet_def, fdp_eq_fdpSet]
+
 @[simp] theorem fdpSet_univ [Fintype ι] (S : Finset ι) :
     fdpSet (Finset.univ : Finset ι) S = if S.Nonempty then 1 else 0 := by
   by_cases hS : S.Nonempty
   · rw [fdpSet_eq_div_card _ hS, Finset.inter_univ,
       div_self (by exact_mod_cast hS.card_pos.ne'), ite_eq_left_iff.mpr fun h ↦ absurd hS h]
   · rw [Finset.not_nonempty_iff_eq_empty] at hS; simp [hS]
+
 /-- Under `H₀ = Finset.univ`, `fdrSet Finset.univ μ Shat` equals
 `μ.real {x | (Shat x).Nonempty}`. -/
 theorem fdrSet_univ [Fintype ι] (μ : Measure 𝒳) {Shat : 𝒳 → Finset ι} (hS : Measurable Shat) :
@@ -163,8 +185,10 @@ private theorem measurable_card_filter_real_ko [MeasurableSpace 𝒳] {P : 𝒳 
 /-- Number of positive knockoff statistics at or above `t`: `N_+(t) = #{i | t ≤ w i}`. -/
 noncomputable def knockoffPosCount (w : ι → ℝ) (t : ℝ) : ℕ :=
   @Finset.card ι (@Finset.filter ι (fun i ↦ t ≤ w i) (Classical.decPred _) Finset.univ)
+
 theorem knockoffPosCount_def (w : ι → ℝ) (t : ℝ) : knockoffPosCount w t = @Finset.card ι
     (@Finset.filter ι (fun i ↦ t ≤ w i) (Classical.decPred _) Finset.univ) := by rfl
+
 /-- Card-filter expression for `Statistics.knockoffPosCount`. -/
 theorem knockoffPosCount_eq_card_filter (w : ι → ℝ) (t : ℝ) [DecidablePred fun i ↦ t ≤ w i] :
     knockoffPosCount w t = #(Finset.univ.filter fun i ↦ t ≤ w i) := by
@@ -173,37 +197,46 @@ theorem knockoffPosCount_eq_card_filter (w : ι → ℝ) (t : ℝ) [DecidablePre
 /-- Number of negative knockoff statistics at or below `-t`: `N_-(t) = #{i | w i ≤ -t}`. -/
 noncomputable def knockoffNegCount (w : ι → ℝ) (t : ℝ) : ℕ :=
   @Finset.card ι (@Finset.filter ι (fun i ↦ w i ≤ -t) (Classical.decPred _) Finset.univ)
+
 theorem knockoffNegCount_def (w : ι → ℝ) (t : ℝ) : knockoffNegCount w t = @Finset.card ι
     (@Finset.filter ι (fun i ↦ w i ≤ -t) (Classical.decPred _) Finset.univ) := by rfl
+
 /-- Card-filter expression for `Statistics.knockoffNegCount`. -/
 theorem knockoffNegCount_eq_card_filter (w : ι → ℝ) (t : ℝ) [DecidablePred fun i ↦ w i ≤ -t] :
     knockoffNegCount w t = #(Finset.univ.filter fun i ↦ w i ≤ -t) := by
   rw [knockoffNegCount_def]; congr!
+
 /-- Upper bound `knockoffPosCount w t ≤ Fintype.card ι`. -/
 theorem knockoffPosCount_le_card (w : ι → ℝ) (t : ℝ) : knockoffPosCount w t ≤ Fintype.card ι :=
   knockoffPosCount_def w t ▸ Finset.card_filter_le _ _
+
 /-- Symmetry relating `knockoffNegCount w t` to `knockoffPosCount (-w) t`. -/
 theorem knockoffNegCount_eq_knockoffPosCount_neg (w : ι → ℝ) (t : ℝ) :
     knockoffNegCount w t = knockoffPosCount (-w) t := by
   classical
   rw [knockoffNegCount_eq_card_filter, knockoffPosCount_eq_card_filter]
   exact congrArg Finset.card (Finset.filter_congr fun _ _ ↦ le_neg)
+
 /-- Upper bound `knockoffNegCount w t ≤ Fintype.card ι`. -/
 theorem knockoffNegCount_le_card (w : ι → ℝ) (t : ℝ) : knockoffNegCount w t ≤ Fintype.card ι :=
   (knockoffNegCount_eq_knockoffPosCount_neg w t).symm ▸ knockoffPosCount_le_card (-w) t
+
 /-- `knockoffPosCount w` is antitone in the threshold `t`. -/
 theorem knockoffPosCount_anti (w : ι → ℝ) : Antitone (knockoffPosCount w) := fun _ _ hle ↦ by
   classical
   rw [knockoffPosCount_eq_card_filter, knockoffPosCount_eq_card_filter]
   exact Finset.card_le_card fun i hi ↦
     Finset.mem_filter.mpr ⟨Finset.mem_univ i, hle.trans (Finset.mem_filter.mp hi).2⟩
+
 /-- `knockoffNegCount w` is antitone in the threshold `t`. -/
 theorem knockoffNegCount_anti (w : ι → ℝ) : Antitone (knockoffNegCount w) := fun _ _ hle ↦ by
   simp_rw [knockoffNegCount_eq_knockoffPosCount_neg]; exact knockoffPosCount_anti (-w) hle
+
 @[simp] theorem knockoffPosCount_pos_iff (w : ι → ℝ) (t : ℝ) :
     0 < knockoffPosCount w t ↔ ∃ i : ι, t ≤ w i := by
   classical
   rw [knockoffPosCount_eq_card_filter, Finset.card_pos]; simp [Finset.Nonempty]
+
 /-- For `t > 0`, `knockoffPosCount w t + knockoffNegCount w t ≤ Fintype.card ι`. -/
 theorem knockoffPosCount_add_knockoffNegCount_le (w : ι → ℝ) {t : ℝ} (ht : 0 < t) :
     knockoffPosCount w t + knockoffNegCount w t ≤ Fintype.card ι := by
@@ -211,11 +244,13 @@ theorem knockoffPosCount_add_knockoffNegCount_le (w : ι → ℝ) {t : ℝ} (ht 
   rw [knockoffPosCount_eq_card_filter, knockoffNegCount_eq_card_filter,
     ← Finset.card_union_of_disjoint (Finset.disjoint_filter.mpr fun _ _ h₁ h₂ ↦ by linarith)]
   exact Finset.card_le_univ _
+
 /-- Measurability of `x ↦ knockoffPosCount (W x) t`. -/
 theorem measurable_knockoffPosCount [MeasurableSpace 𝒳] (t : ℝ) {W : 𝒳 → ι → ℝ}
     (hW : ∀ i, Measurable fun x ↦ W x i) : Measurable fun x ↦ knockoffPosCount (W x) t := by
   simp_rw [knockoffPosCount_def]
   exact measurable_card_filter_ko fun i ↦ measurableSet_le measurable_const (hW i)
+
 /-- Measurability of `x ↦ knockoffNegCount (W x) t`. -/
 theorem measurable_knockoffNegCount [MeasurableSpace 𝒳] (t : ℝ) {W : 𝒳 → ι → ℝ}
     (hW : ∀ i, Measurable fun x ↦ W x i) : Measurable fun x ↦ knockoffNegCount (W x) t := by
@@ -226,16 +261,20 @@ theorem measurable_knockoffNegCount [MeasurableSpace 𝒳] (t : ℝ) {W : 𝒳 �
 noncomputable def knockoffCandidateSet (w : ι → ℝ) : Finset ℝ :=
   @Finset.filter ℝ (fun t ↦ 0 < t) (Classical.decPred _)
     (@Finset.image ι ℝ (Classical.decEq ℝ) (fun i ↦ |w i|) Finset.univ)
+
 theorem knockoffCandidateSet_def (w : ι → ℝ) : knockoffCandidateSet w =
     @Finset.filter ℝ (fun t ↦ 0 < t) (Classical.decPred _)
       (@Finset.image ι ℝ (Classical.decEq ℝ) (fun i ↦ |w i|) Finset.univ) := by rfl
+
 @[simp, grind =] theorem mem_knockoffCandidateSet_iff (w : ι → ℝ) (t : ℝ) :
     t ∈ knockoffCandidateSet w ↔ 0 < t ∧ ∃ i : ι, |w i| = t := by
   classical
   rw [knockoffCandidateSet_def, Finset.mem_filter, Finset.mem_image]; simp [and_comm]
+
 /-- Every candidate threshold in `knockoffCandidateSet w` is strictly positive. -/
 theorem pos_of_mem_knockoffCandidateSet {w : ι → ℝ} {t : ℝ} (ht : t ∈ knockoffCandidateSet w) :
     0 < t := ((mem_knockoffCandidateSet_iff w t).mp ht).1
+
 @[simp] theorem knockoffCandidateSet_neg (w : ι → ℝ) :
     knockoffCandidateSet (-w) = knockoffCandidateSet w := by
   ext t; simp [mem_knockoffCandidateSet_iff]
@@ -245,19 +284,23 @@ noncomputable def knockoffAdmissibleSet (q : ℝ) (w : ι → ℝ) : Finset ℝ 
   @Finset.filter ℝ (fun t ↦
     (1 + (knockoffNegCount w t : ℝ)) / max (knockoffPosCount w t : ℝ) 1 ≤ q)
     (Classical.decPred _) (knockoffCandidateSet w)
+
 theorem knockoffAdmissibleSet_def (q : ℝ) (w : ι → ℝ) : knockoffAdmissibleSet q w =
     @Finset.filter ℝ (fun t ↦
       (1 + (knockoffNegCount w t : ℝ)) / max (knockoffPosCount w t : ℝ) 1 ≤ q)
       (Classical.decPred _) (knockoffCandidateSet w) := by rfl
+
 @[simp, grind =] theorem mem_knockoffAdmissibleSet_iff (q : ℝ) (w : ι → ℝ) (t : ℝ) :
     t ∈ knockoffAdmissibleSet q w ↔ t ∈ knockoffCandidateSet w ∧
       (1 + (knockoffNegCount w t : ℝ)) / max (knockoffPosCount w t : ℝ) 1 ≤ q := by
   rw [knockoffAdmissibleSet_def]
   exact @Finset.mem_filter ℝ _ (Classical.decPred _) (knockoffCandidateSet w) t
+
 /-- Admissible thresholds are candidate thresholds. -/
 theorem knockoffAdmissibleSet_subset_candidate (q : ℝ) (w : ι → ℝ) :
     knockoffAdmissibleSet q w ⊆ knockoffCandidateSet w :=
   fun _ ht ↦ ((mem_knockoffAdmissibleSet_iff q w _).mp ht).1
+
 /-- Admissible threshold sets are monotone in the target level `q`. -/
 theorem knockoffAdmissibleSet_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (w : ι → ℝ) :
     knockoffAdmissibleSet q₁ w ⊆ knockoffAdmissibleSet q₂ w := fun t ht ↦
@@ -268,23 +311,27 @@ theorem knockoffAdmissibleSet_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) 
 noncomputable def knockoffPlusThreshold (q : ℝ) (w : ι → ℝ) : EReal :=
   @dite EReal ((knockoffAdmissibleSet q w).Nonempty) (Classical.propDecidable _)
     (fun h ↦ (((knockoffAdmissibleSet q w).min' h : ℝ) : EReal)) (fun _ ↦ ⊤)
+
 theorem knockoffPlusThreshold_def (q : ℝ) (w : ι → ℝ) : knockoffPlusThreshold q w =
     if h : (knockoffAdmissibleSet q w).Nonempty then
       (((knockoffAdmissibleSet q w).min' h : ℝ) : EReal) else ⊤ := by
   classical
   change @dite EReal ((knockoffAdmissibleSet q w).Nonempty) (Classical.propDecidable _) _ _ = _
   congr!
+
 /-- Value of `knockoffPlusThreshold q w` when `knockoffAdmissibleSet q w` is nonempty. -/
 theorem knockoffPlusThreshold_eq_coe_min' {q : ℝ} {w : ι → ℝ}
     (h : (knockoffAdmissibleSet q w).Nonempty) :
     knockoffPlusThreshold q w = (((knockoffAdmissibleSet q w).min' h : ℝ) : EReal) := by
   rw [knockoffPlusThreshold_def]; split_ifs; rfl
+
 /-- `knockoffPlusThreshold q w = ⊤` if and only if `knockoffAdmissibleSet q w = ∅`. -/
 theorem knockoffPlusThreshold_eq_top_iff (q : ℝ) (w : ι → ℝ) :
     knockoffPlusThreshold q w = ⊤ ↔ knockoffAdmissibleSet q w = ∅ := by
   rw [knockoffPlusThreshold_def]; split_ifs with h
   · simp [Finset.nonempty_iff_ne_empty.mp h, EReal.coe_ne_top]
   · simp [Finset.not_nonempty_iff_eq_empty.mp h]
+
 /-- `knockoffPlusThreshold q w` is strictly positive. -/
 theorem knockoffPlusThreshold_pos (q : ℝ) (w : ι → ℝ) :
     (0 : EReal) < knockoffPlusThreshold q w := by
@@ -292,11 +339,13 @@ theorem knockoffPlusThreshold_pos (q : ℝ) (w : ι → ℝ) :
   · exact EReal.coe_pos.mpr (pos_of_mem_knockoffCandidateSet
       (knockoffAdmissibleSet_subset_candidate q w (Finset.min'_mem _ h)))
   · exact EReal.zero_lt_top
+
 /-- Any admissible threshold bounds `knockoffPlusThreshold q w` from above. -/
 theorem knockoffPlusThreshold_le_of_mem_admissible {q : ℝ} {w : ι → ℝ} {t : ℝ}
     (ht : t ∈ knockoffAdmissibleSet q w) : knockoffPlusThreshold q w ≤ (t : EReal) := by
   rw [knockoffPlusThreshold_eq_coe_min' ⟨t, ht⟩, EReal.coe_le_coe_iff]
   exact Finset.min'_le _ t ht
+
 /-- `knockoffPlusThreshold` is antitone in the target level `q`. -/
 theorem knockoffPlusThreshold_anti_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (w : ι → ℝ) :
     knockoffPlusThreshold q₂ w ≤ knockoffPlusThreshold q₁ w := by
@@ -310,18 +359,22 @@ theorem knockoffPlusThreshold_anti_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) 
 noncomputable def knockoffPlusSet (q : ℝ) (w : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ knockoffPlusThreshold q w ≤ (w i : EReal))
     (Classical.decPred _) Finset.univ
+
 theorem knockoffPlusSet_def (q : ℝ) (w : ι → ℝ) : knockoffPlusSet q w = @Finset.filter ι
     (fun i ↦ knockoffPlusThreshold q w ≤ (w i : EReal)) (Classical.decPred _) Finset.univ := by
   rfl
+
 @[simp, grind =] theorem mem_knockoffPlusSet_iff (q : ℝ) (w : ι → ℝ) (i : ι) :
     i ∈ knockoffPlusSet q w ↔ knockoffPlusThreshold q w ≤ (w i : EReal) := by
   rw [knockoffPlusSet_def]
   exact (@Finset.mem_filter ι _ (Classical.decPred _) Finset.univ i).trans
     (and_iff_right (Finset.mem_univ i))
+
 /-- When `knockoffAdmissibleSet q w = ∅`, `knockoffPlusSet q w = ∅`. -/
 theorem knockoffPlusSet_eq_empty_of_admissible_eq_empty {q : ℝ} {w : ι → ℝ}
     (h : knockoffAdmissibleSet q w = ∅) : knockoffPlusSet q w = ∅ := by
   ext i; rw [mem_knockoffPlusSet_iff, (knockoffPlusThreshold_eq_top_iff q w).mpr h]; simp
+
 /-- `knockoffPlusSet` is monotone in the target level `q`. -/
 theorem knockoffPlusSet_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (w : ι → ℝ) :
     knockoffPlusSet q₁ w ⊆ knockoffPlusSet q₂ w := fun i hi ↦ (mem_knockoffPlusSet_iff q₂ w i).mpr
@@ -415,8 +468,10 @@ variable {ι 𝒳 : Type*} [Fintype ι]
 /-- Number of `p`-values at or below threshold `u`: `R(u) = #{i | p i ≤ u}`. -/
 noncomputable def mirrorRightCount (p : ι → ℝ) (u : ℝ) : ℕ :=
   @Finset.card ι (@Finset.filter ι (fun i ↦ p i ≤ u) (Classical.decPred _) Finset.univ)
+
 theorem mirrorRightCount_def (p : ι → ℝ) (u : ℝ) : mirrorRightCount p u = @Finset.card ι
     (@Finset.filter ι (fun i ↦ p i ≤ u) (Classical.decPred _) Finset.univ) := by rfl
+
 /-- Card-filter expression for `Statistics.mirrorRightCount`. -/
 theorem mirrorRightCount_eq_card_filter (p : ι → ℝ) (u : ℝ) [DecidablePred fun i ↦ p i ≤ u] :
     mirrorRightCount p u = #(Finset.univ.filter fun i ↦ p i ≤ u) := by
@@ -425,17 +480,21 @@ theorem mirrorRightCount_eq_card_filter (p : ι → ℝ) (u : ℝ) [DecidablePre
 /-- Number of mirror `p`-values at or above `1 - u`: `L(u) = #{i | 1 - u ≤ p i}`. -/
 noncomputable def mirrorLeftCount (p : ι → ℝ) (u : ℝ) : ℕ :=
   @Finset.card ι (@Finset.filter ι (fun i ↦ 1 - u ≤ p i) (Classical.decPred _) Finset.univ)
+
 theorem mirrorLeftCount_def (p : ι → ℝ) (u : ℝ) : mirrorLeftCount p u = @Finset.card ι
     (@Finset.filter ι (fun i ↦ 1 - u ≤ p i) (Classical.decPred _) Finset.univ) := by rfl
+
 /-- Card-filter expression for `Statistics.mirrorLeftCount`. -/
 theorem mirrorLeftCount_eq_card_filter (p : ι → ℝ) (u : ℝ) [DecidablePred fun i ↦ 1 - u ≤ p i] :
     mirrorLeftCount p u = #(Finset.univ.filter fun i ↦ 1 - u ≤ p i) := by
   rw [mirrorLeftCount_def]; congr!
+
 /-- Measurability of `x ↦ mirrorRightCount (P x) u`. -/
 theorem measurable_mirrorRightCount [MeasurableSpace 𝒳] (u : ℝ) {P : 𝒳 → ι → ℝ}
     (hP : ∀ i, Measurable fun x ↦ P x i) : Measurable fun x ↦ mirrorRightCount (P x) u := by
   simp_rw [mirrorRightCount_def]
   exact measurable_card_filter_ko fun i ↦ measurableSet_le (hP i) measurable_const
+
 /-- Measurability of `x ↦ mirrorLeftCount (P x) u`. -/
 theorem measurable_mirrorLeftCount [MeasurableSpace 𝒳] (u : ℝ) {P : 𝒳 → ι → ℝ}
     (hP : ∀ i, Measurable fun x ↦ P x i) : Measurable fun x ↦ mirrorLeftCount (P x) u := by
@@ -446,10 +505,12 @@ theorem measurable_mirrorLeftCount [MeasurableSpace 𝒳] (u : ℝ) {P : 𝒳 �
 noncomputable def mirrorCandidateSet (p : ι → ℝ) : Finset ℝ :=
   @Finset.filter ℝ (fun u ↦ 0 < u ∧ u ≤ 1 / 2) (Classical.decPred _)
     (@Finset.image ι ℝ (Classical.decEq ℝ) (fun i ↦ min (p i) (1 - p i)) Finset.univ)
+
 theorem mirrorCandidateSet_def (p : ι → ℝ) : mirrorCandidateSet p =
     @Finset.filter ℝ (fun u ↦ 0 < u ∧ u ≤ 1 / 2) (Classical.decPred _)
       (@Finset.image ι ℝ (Classical.decEq ℝ) (fun i ↦ min (p i) (1 - p i)) Finset.univ) := by
   rfl
+
 @[simp, grind =] theorem mem_mirrorCandidateSet_iff (p : ι → ℝ) (u : ℝ) :
     u ∈ mirrorCandidateSet p ↔ (0 < u ∧ u ≤ 1 / 2) ∧ ∃ i : ι, min (p i) (1 - p i) = u := by
   classical
@@ -461,19 +522,23 @@ noncomputable def mirrorAdmissibleSet (q : ℝ) (p : ι → ℝ) : Finset ℝ :=
   @Finset.filter ℝ (fun u ↦
     (1 + (mirrorLeftCount p u : ℝ)) / max (mirrorRightCount p u : ℝ) 1 ≤ q)
     (Classical.decPred _) (mirrorCandidateSet p)
+
 theorem mirrorAdmissibleSet_def (q : ℝ) (p : ι → ℝ) : mirrorAdmissibleSet q p =
     @Finset.filter ℝ (fun u ↦
       (1 + (mirrorLeftCount p u : ℝ)) / max (mirrorRightCount p u : ℝ) 1 ≤ q)
       (Classical.decPred _) (mirrorCandidateSet p) := by rfl
+
 @[simp, grind =] theorem mem_mirrorAdmissibleSet_iff (q : ℝ) (p : ι → ℝ) (u : ℝ) :
     u ∈ mirrorAdmissibleSet q p ↔ u ∈ mirrorCandidateSet p ∧
       (1 + (mirrorLeftCount p u : ℝ)) / max (mirrorRightCount p u : ℝ) 1 ≤ q := by
   rw [mirrorAdmissibleSet_def]
   exact @Finset.mem_filter ℝ _ (Classical.decPred _) (mirrorCandidateSet p) u
+
 /-- Admissible mirror thresholds are candidate mirror thresholds. -/
 theorem mirrorAdmissibleSet_subset_candidate (q : ℝ) (p : ι → ℝ) :
     mirrorAdmissibleSet q p ⊆ mirrorCandidateSet p :=
   fun _ hu ↦ ((mem_mirrorAdmissibleSet_iff q p _).mp hu).1
+
 /-- Admissible mirror threshold sets are monotone in `q`. -/
 theorem mirrorAdmissibleSet_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (p : ι → ℝ) :
     mirrorAdmissibleSet q₁ p ⊆ mirrorAdmissibleSet q₂ p := fun u hu ↦
@@ -488,31 +553,37 @@ private lemma mirrorAdm_bounds {q : ℝ} {p : ι → ℝ} {u : ℝ} (hu : u ∈ 
 noncomputable def mirrorThreshold (q : ℝ) (p : ι → ℝ) : ℝ :=
   @dite ℝ ((mirrorAdmissibleSet q p).Nonempty) (Classical.propDecidable _)
     (fun h ↦ (mirrorAdmissibleSet q p).max' h) (fun _ ↦ 0)
+
 theorem mirrorThreshold_def (q : ℝ) (p : ι → ℝ) : mirrorThreshold q p =
     if h : (mirrorAdmissibleSet q p).Nonempty then (mirrorAdmissibleSet q p).max' h else 0 := by
   classical
   change @dite ℝ ((mirrorAdmissibleSet q p).Nonempty) (Classical.propDecidable _) _ _ = _
   congr!
+
 /-- Value of `mirrorThreshold q p` when `mirrorAdmissibleSet q p` is nonempty. -/
 theorem mirrorThreshold_eq_max' {q : ℝ} {p : ι → ℝ} (h : (mirrorAdmissibleSet q p).Nonempty) :
     mirrorThreshold q p = (mirrorAdmissibleSet q p).max' h := by
   rw [mirrorThreshold_def]; split_ifs; rfl
+
 /-- `mirrorThreshold q p = 0` if and only if `mirrorAdmissibleSet q p = ∅`. -/
 theorem mirrorThreshold_eq_zero_iff (q : ℝ) (p : ι → ℝ) :
     mirrorThreshold q p = 0 ↔ mirrorAdmissibleSet q p = ∅ := by
   rw [mirrorThreshold_def]; split_ifs with h
   · simp [Finset.nonempty_iff_ne_empty.mp h, (mirrorAdm_bounds (Finset.max'_mem _ h)).1.ne']
   · simp [Finset.not_nonempty_iff_eq_empty.mp h]
+
 /-- `mirrorThreshold q p` is nonnegative. -/
 theorem mirrorThreshold_nonneg (q : ℝ) (p : ι → ℝ) : 0 ≤ mirrorThreshold q p := by
   rw [mirrorThreshold_def]; split_ifs with h
   · exact (mirrorAdm_bounds (Finset.max'_mem _ h)).1.le
   · exact le_rfl
+
 /-- `mirrorThreshold q p` is at most `1 / 2`. -/
 theorem mirrorThreshold_le_half (q : ℝ) (p : ι → ℝ) : mirrorThreshold q p ≤ 1 / 2 := by
   rw [mirrorThreshold_def]; split_ifs with h
   · exact (mirrorAdm_bounds (Finset.max'_mem _ h)).2
   · norm_num
+
 /-- `mirrorThreshold` is monotone in the target level `q`. -/
 theorem mirrorThreshold_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (p : ι → ℝ) :
     mirrorThreshold q₁ p ≤ mirrorThreshold q₂ p := by
@@ -526,18 +597,22 @@ theorem mirrorThreshold_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (p : �
 /-- Mirror rejection set: `{i : ι | p i ≤ mirrorThreshold q p}`. -/
 noncomputable def mirrorSet (q : ℝ) (p : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ p i ≤ mirrorThreshold q p) (Classical.decPred _) Finset.univ
+
 theorem mirrorSet_def (q : ℝ) (p : ι → ℝ) : mirrorSet q p = @Finset.filter ι
     (fun i ↦ p i ≤ mirrorThreshold q p) (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] theorem mem_mirrorSet_iff (q : ℝ) (p : ι → ℝ) (i : ι) :
     i ∈ mirrorSet q p ↔ p i ≤ mirrorThreshold q p := by
   rw [mirrorSet_def]
   exact (@Finset.mem_filter ι _ (Classical.decPred _) Finset.univ i).trans
     (and_iff_right (Finset.mem_univ i))
+
 /-- When `mirrorAdmissibleSet q p = ∅` and all `p i > 0`, `mirrorSet q p = ∅`. -/
 theorem mirrorSet_eq_empty_of_admissible_empty (q : ℝ) {p : ι → ℝ}
     (hEmpty : mirrorAdmissibleSet q p = ∅) (hpos : ∀ i : ι, 0 < p i) : mirrorSet q p = ∅ := by
   ext i; rw [mem_mirrorSet_iff, (mirrorThreshold_eq_zero_iff q p).mpr hEmpty]
   simp [(hpos i).not_ge]
+
 /-- `mirrorSet` is monotone in the target level `q`. -/
 theorem mirrorSet_mono_level {q₁ q₂ : ℝ} (hq : q₁ ≤ q₂) (p : ι → ℝ) :
     mirrorSet q₁ p ⊆ mirrorSet q₂ p := fun i hi ↦ (mem_mirrorSet_iff q₂ p i).mpr

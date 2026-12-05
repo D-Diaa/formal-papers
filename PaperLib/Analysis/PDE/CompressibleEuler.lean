@@ -62,39 +62,61 @@ section StateAndFlux
 
 /-- Mass density $\rho = Q_0$ of a conservative state $Q$. -/
 def density (Q : Fin 5 → ℝ) : ℝ := Q 0
+
 /-- Three-dimensional momentum vector $(\rho u, \rho v, \rho w)$ of $Q$. -/
 def momentum (Q : Fin 5 → ℝ) : Fin 3 → ℝ := ![Q 1, Q 2, Q 3]
+
 /-- Total energy density $\rho E = Q_4$ of $Q$. -/
 def totalEnergy (Q : Fin 5 → ℝ) : ℝ := Q 4
+
 /-- Fluid velocity vector $(u, v, w) = (Q_1 / Q_0, Q_2 / Q_0, Q_3 / Q_0)$ of $Q$. -/
 def velocity (Q : Fin 5 → ℝ) : Fin 3 → ℝ := ![Q 1 / Q 0, Q 2 / Q 0, Q 3 / Q 0]
+
 /-- Kinetic energy density $\frac{1}{2} \rho \|\mathbf{u}\|^2 = (Q_1^2 + Q_2^2 + Q_3^2)/(2 Q_0)$. -/
 def kineticEnergy (Q : Fin 5 → ℝ) : ℝ := ((Q 1) ^ 2 + (Q 2) ^ 2 + (Q 3) ^ 2) / (2 * Q 0)
+
 /-- Ideal-gas pressure $p = (\gamma - 1)(\rho E - \frac{1}{2} \rho \|\mathbf{u}\|^2)$. -/
 def pressure (γ : ℝ) (Q : Fin 5 → ℝ) : ℝ := (γ - 1) * (Q 4 - kineticEnergy Q)
+
 /-- Acoustic speed $c = \sqrt{\gamma p / \rho}$ of a conservative ideal-gas state $Q$. -/
 def soundSpeed (γ : ℝ) (Q : Fin 5 → ℝ) : ℝ := Real.sqrt (γ * pressure γ Q / Q 0)
+
 /-- Specific total enthalpy $H = (\rho E + p) / \rho$ of a conservative ideal-gas state $Q$. -/
 def totalEnthalpy (γ : ℝ) (Q : Fin 5 → ℝ) : ℝ := (Q 4 + pressure γ Q) / Q 0
+
 /-- Physical admissibility predicate for a 3D ideal-gas state: $\gamma > 1$, $\rho > 0$, $p > 0$. -/
 def IsPhysical (γ : ℝ) (Q : Fin 5 → ℝ) : Prop := 1 < γ ∧ 0 < Q 0 ∧ 0 < pressure γ Q
 
 section
 variable (γ : ℝ) (Q V : Fin 5 → ℝ) (n : Fin 3 → ℝ)
 theorem density_def : density Q = Q 0 := rfl
+
 theorem momentum_def : momentum Q = ![Q 1, Q 2, Q 3] := rfl
+
 theorem totalEnergy_def : totalEnergy Q = Q 4 := rfl
+
 theorem velocity_def : velocity Q = ![Q 1 / Q 0, Q 2 / Q 0, Q 3 / Q 0] := rfl
+
 theorem kineticEnergy_def : kineticEnergy Q = ((Q 1) ^ 2 + (Q 2) ^ 2 + (Q 3) ^ 2) / (2 * Q 0) := rfl
+
 theorem pressure_def : pressure γ Q = (γ - 1) * (Q 4 - kineticEnergy Q) := rfl
+
 theorem soundSpeed_def : soundSpeed γ Q = Real.sqrt (γ * pressure γ Q / Q 0) := rfl
+
 theorem totalEnthalpy_def : totalEnthalpy γ Q = (Q 4 + pressure γ Q) / Q 0 := rfl
+
 @[simp, grind =] theorem momentum_zero : momentum Q 0 = Q 1 := rfl
+
 @[simp, grind =] theorem momentum_one : momentum Q 1 = Q 2 := rfl
+
 @[simp, grind =] theorem momentum_two : momentum Q 2 = Q 3 := rfl
+
 @[simp, grind =] theorem velocity_zero : velocity Q 0 = Q 1 / Q 0 := rfl
+
 @[simp, grind =] theorem velocity_one : velocity Q 1 = Q 2 / Q 0 := rfl
+
 @[simp, grind =] theorem velocity_two : velocity Q 2 = Q 3 / Q 0 := rfl
+
 /-- The sound speed is always nonnegative. -/
 theorem soundSpeed_nonneg : 0 ≤ soundSpeed γ Q := Real.sqrt_nonneg _
 end
@@ -103,19 +125,29 @@ section
 variable {γ : ℝ} {Q : Fin 5 → ℝ}
 @[simp, grind =] theorem isPhysical_iff :
     IsPhysical γ Q ↔ 1 < γ ∧ 0 < Q 0 ∧ 0 < pressure γ Q := Iff.rfl
+
 theorem IsPhysical.one_lt_gamma (h : IsPhysical γ Q) : 1 < γ := h.1
+
 theorem IsPhysical.density_pos (h : IsPhysical γ Q) : 0 < Q 0 := h.2.1
+
 theorem IsPhysical.pressure_pos (h : IsPhysical γ Q) : 0 < pressure γ Q := h.2.2
+
 theorem IsPhysical.density_ne_zero (h : IsPhysical γ Q) : Q 0 ≠ 0 := ne_of_gt h.density_pos
+
 theorem IsPhysical.gamma_pos (h : IsPhysical γ Q) : 0 < γ := lt_trans zero_lt_one h.one_lt_gamma
+
 theorem IsPhysical.gamma_sub_one_pos (h : IsPhysical γ Q) : 0 < γ - 1 := sub_pos.mpr h.one_lt_gamma
+
 theorem IsPhysical.gamma_ne_one (h : IsPhysical γ Q) : γ ≠ 1 := ne_of_gt h.one_lt_gamma
+
 /-- Every physically admissible ideal-gas state has strictly positive sound speed. -/
 theorem soundSpeed_pos (hQ : IsPhysical γ Q) : 0 < soundSpeed γ Q :=
   Real.sqrt_pos.mpr (div_pos (mul_pos hQ.gamma_pos hQ.pressure_pos) hQ.density_pos)
+
 /-- Square of the acoustic speed on any physically admissible state. -/
 theorem soundSpeed_sq (hQ : IsPhysical γ Q) : (soundSpeed γ Q) ^ 2 = γ * pressure γ Q / Q 0 :=
   Real.sq_sqrt (le_of_lt (div_pos (mul_pos hQ.gamma_pos hQ.pressure_pos) hQ.density_pos))
+
 /-- Thermodynamic enthalpy identity $H = c^2 / (\gamma - 1) + \frac{1}{2} \|\mathbf{u}\|^2$
 for every physically admissible ideal-gas state. -/
 theorem totalEnthalpy_eq (hQ : IsPhysical γ Q) :
@@ -130,6 +162,7 @@ end
 def primToCons (γ : ℝ) (V : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![V 0, V 0 * V 1, V 0 * V 2, V 0 * V 3,
     V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2]
+
 /-- Map from conservative variables $Q$ to primitive variables $V = (\rho, u, v, w, p)$. -/
 def consToPrim (γ : ℝ) (Q : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![Q 0, Q 1 / Q 0, Q 2 / Q 0, Q 3 / Q 0, pressure γ Q]
@@ -139,42 +172,59 @@ variable (γ : ℝ) (Q V : Fin 5 → ℝ)
 theorem primToCons_def :
     primToCons γ V = ![V 0, V 0 * V 1, V 0 * V 2, V 0 * V 3,
       V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2] := rfl
+
 theorem consToPrim_def :
     consToPrim γ Q = ![Q 0, Q 1 / Q 0, Q 2 / Q 0, Q 3 / Q 0, pressure γ Q] := rfl
+
 @[simp, grind =] theorem primToCons_zero : primToCons γ V 0 = V 0 := rfl
+
 @[simp, grind =] theorem primToCons_one : primToCons γ V 1 = V 0 * V 1 := rfl
+
 @[simp, grind =] theorem primToCons_two : primToCons γ V 2 = V 0 * V 2 := rfl
+
 @[simp, grind =] theorem primToCons_three : primToCons γ V 3 = V 0 * V 3 := rfl
+
 @[simp, grind =] theorem primToCons_four :
     primToCons γ V 4 = V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2 := rfl
+
 @[simp, grind =] theorem consToPrim_zero : consToPrim γ Q 0 = Q 0 := rfl
+
 @[simp, grind =] theorem consToPrim_one : consToPrim γ Q 1 = Q 1 / Q 0 := rfl
+
 @[simp, grind =] theorem consToPrim_two : consToPrim γ Q 2 = Q 2 / Q 0 := rfl
+
 @[simp, grind =] theorem consToPrim_three : consToPrim γ Q 3 = Q 3 / Q 0 := rfl
+
 @[simp, grind =] theorem consToPrim_four : consToPrim γ Q 4 = pressure γ Q := rfl
+
 @[simp, grind =] theorem density_primToCons : density (primToCons γ V) = V 0 := rfl
 end
 
 theorem velocity_primToCons {γ : ℝ} {V : Fin 5 → ℝ} (hρ : V 0 ≠ 0) :
     velocity (primToCons γ V) = ![V 1, V 2, V 3] := by ext i; fin_cases i <;> simp [hρ]
+
 theorem kineticEnergy_primToCons {γ : ℝ} {V : Fin 5 → ℝ} (hρ : V 0 ≠ 0) :
     kineticEnergy (primToCons γ V) = V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2 := by
   rw [kineticEnergy_def]; simp only [primToCons_zero, primToCons_one, primToCons_two,
     primToCons_three]; field_simp [hρ]
+
 theorem pressure_primToCons {γ : ℝ} {V : Fin 5 → ℝ} (hγ : γ ≠ 1) (hρ : V 0 ≠ 0) :
     pressure γ (primToCons γ V) = V 4 := by
   have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
   rw [pressure_def, kineticEnergy_primToCons hρ, primToCons_four]; field_simp [hγ1]; ring
+
 /-- Left-inverse identity: `primToCons γ (consToPrim γ Q) = Q` for $\gamma \neq 1, \rho \neq 0$. -/
 theorem primToCons_consToPrim {γ : ℝ} {Q : Fin 5 → ℝ} (hγ : γ ≠ 1) (hρ : Q 0 ≠ 0) :
     primToCons γ (consToPrim γ Q) = Q := by
   have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
   ext i; fin_cases i <;>
     simp [consToPrim_def, pressure_def, kineticEnergy_def] <;> field_simp [hρ, hγ1]; ring
+
 /-- Right-inverse identity: `consToPrim γ (primToCons γ V) = V` for $\gamma \neq 1, \rho \neq 0$. -/
 theorem consToPrim_primToCons {γ : ℝ} {V : Fin 5 → ℝ} (hγ : γ ≠ 1) (hρ : V 0 ≠ 0) :
     consToPrim γ (primToCons γ V) = V := by
   ext i; fin_cases i <;> simp [mul_div_cancel_left₀ _ hρ, pressure_primToCons hγ hρ]
+
 /-- A primitive state $V = (\rho, u, v, w, p)$ is physically admissible iff
 $\gamma > 1$, $\rho > 0$, and $p > 0$. -/
 theorem isPhysical_primToCons_iff {γ : ℝ} {V : Fin 5 → ℝ} :
@@ -190,6 +240,7 @@ def eulerFlux (γ : ℝ) (Q : Fin 5 → ℝ) : Fin 3 → Fin 5 → ℝ :=
   ![![Q 1, Q 1 * Q 1 / Q 0 + p, Q 1 * Q 2 / Q 0, Q 1 * Q 3 / Q 0, (Q 4 + p) * Q 1 / Q 0],
     ![Q 2, Q 2 * Q 1 / Q 0, Q 2 * Q 2 / Q 0 + p, Q 2 * Q 3 / Q 0, (Q 4 + p) * Q 2 / Q 0],
     ![Q 3, Q 3 * Q 1 / Q 0, Q 3 * Q 2 / Q 0, Q 3 * Q 3 / Q 0 + p, (Q 4 + p) * Q 3 / Q 0]]
+
 /-- Normal Euler flux $F_n(Q) = \sum_{j=0}^{2} n_j f_j(Q)$ in direction $n \in \mathbb{R}^3$. -/
 def normalFlux (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 3 → ℝ) : Fin 5 → ℝ :=
   ∑ j : Fin 3, n j • eulerFlux γ Q j
@@ -199,12 +250,15 @@ variable (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 3 → ℝ)
 @[simp, grind =] theorem eulerFlux_zero : eulerFlux γ Q 0 =
     ![Q 1, Q 1 * Q 1 / Q 0 + pressure γ Q, Q 1 * Q 2 / Q 0, Q 1 * Q 3 / Q 0,
       (Q 4 + pressure γ Q) * Q 1 / Q 0] := rfl
+
 @[simp, grind =] theorem eulerFlux_one : eulerFlux γ Q 1 =
     ![Q 2, Q 2 * Q 1 / Q 0, Q 2 * Q 2 / Q 0 + pressure γ Q, Q 2 * Q 3 / Q 0,
       (Q 4 + pressure γ Q) * Q 2 / Q 0] := rfl
+
 @[simp, grind =] theorem eulerFlux_two : eulerFlux γ Q 2 =
     ![Q 3, Q 3 * Q 1 / Q 0, Q 3 * Q 2 / Q 0, Q 3 * Q 3 / Q 0 + pressure γ Q,
       (Q 4 + pressure γ Q) * Q 3 / Q 0] := rfl
+
 theorem normalFlux_def : normalFlux γ Q n = ∑ j : Fin 3, n j • eulerFlux γ Q j := rfl
 end
 
@@ -217,6 +271,7 @@ theorem eulerFlux_primToCons_zero (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
         u * (primToCons γ ![ρ, u, v, w, p] 4 + p)] := by
   have hp := pressure_primToCons (V := ![ρ, u, v, w, p]) hγ hρ
   ext i; fin_cases i <;> simp [eulerFlux_zero, hp] <;> field_simp [hρ]
+
 /-- Primitive-variable formula for the $y$-directional Euler flux $f_2$. -/
 theorem eulerFlux_primToCons_one (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
     eulerFlux γ (primToCons γ ![ρ, u, v, w, p]) 1 =
@@ -224,6 +279,7 @@ theorem eulerFlux_primToCons_one (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
         v * (primToCons γ ![ρ, u, v, w, p] 4 + p)] := by
   have hp := pressure_primToCons (V := ![ρ, u, v, w, p]) hγ hρ
   ext i; fin_cases i <;> simp [eulerFlux_one, hp] <;> field_simp [hρ]
+
 /-- Primitive-variable formula for the $z$-directional Euler flux $f_3$. -/
 theorem eulerFlux_primToCons_two (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
     eulerFlux γ (primToCons γ ![ρ, u, v, w, p]) 2 =
@@ -231,6 +287,7 @@ theorem eulerFlux_primToCons_two (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
         w * (primToCons γ ![ρ, u, v, w, p] 4 + p)] := by
   have hp := pressure_primToCons (V := ![ρ, u, v, w, p]) hγ hρ
   ext i; fin_cases i <;> simp [eulerFlux_two, hp] <;> field_simp [hρ]
+
 /-- Primitive-variable formula for the normal Euler flux $F_n(Q)$. -/
 theorem normalFlux_primToCons (hγ : γ ≠ 1) (hρ : ρ ≠ 0) (n : Fin 3 → ℝ) :
     normalFlux γ (primToCons γ ![ρ, u, v, w, p]) n =
@@ -267,12 +324,15 @@ def normalFluxJacobian (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 3 → ℝ) : Matr
 
 private abbrev proj5 (i : Fin 5) : (Fin 5 → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 ↦ ℝ) i
+
 private lemma hasFDerivAt_eq_of_apply {f : (Fin 5 → ℝ) → ℝ} {f' g' : (Fin 5 → ℝ) →L[ℝ] ℝ}
     {Q : Fin 5 → ℝ} (hf : HasFDerivAt f f' Q) (h : ∀ v, f' v = g' v) : HasFDerivAt f g' Q :=
   (ContinuousLinearMap.ext h) ▸ hf
+
 private lemma hasFDerivAt_eq_of_fun {f g : (Fin 5 → ℝ) → ℝ} {f' g' : (Fin 5 → ℝ) →L[ℝ] ℝ}
     {Q : Fin 5 → ℝ} (hf : HasFDerivAt f f' Q) (hfg : ∀ q, f q = g q) (h : ∀ v, f' v = g' v) :
     HasFDerivAt g g' Q := (funext hfg) ▸ hasFDerivAt_eq_of_apply hf h
+
 private lemma hasFDerivAt_div_rho {f : (Fin 5 → ℝ) → ℝ} {f' : (Fin 5 → ℝ) →L[ℝ] ℝ}
     {Q : Fin 5 → ℝ} (hf : HasFDerivAt f f' Q) (hρ : Q 0 ≠ 0) :
     HasFDerivAt (fun q ↦ f q / q 0) ((Q 0)⁻¹ • f' + (-(f Q / (Q 0) ^ 2)) • proj5 0) Q := by
@@ -281,6 +341,7 @@ private lemma hasFDerivAt_div_rho {f : (Fin 5 → ℝ) → ℝ} {f' : (Fin 5 →
     (fun v ↦ by simp [proj5]; ring) (g' := (-(Q 0 ^ 2)⁻¹) • proj5 0)
   rw [show (fun q ↦ f q / q 0) = (fun q ↦ f q * (q 0)⁻¹) from funext fun _ ↦ div_eq_mul_inv _ _]
   exact hasFDerivAt_eq_of_apply (hf.mul hinv) (fun v ↦ by simp [proj5, smul_eq_mul]; ring)
+
 private lemma hasFDerivAt_pressure (γ : ℝ) {Q : Fin 5 → ℝ} (hρ : Q 0 ≠ 0) :
     HasFDerivAt (pressure γ)
       ((γ - 1) • (proj5 4 - ((2 : ℝ)⁻¹ • ((Q 0)⁻¹ • ((2 * Q 1) • proj5 1 +
@@ -297,6 +358,7 @@ private lemma hasFDerivAt_pressure (γ : ℝ) {Q : Fin 5 → ℝ} (hρ : Q 0 ≠
     funext fun q ↦ by rw [pressure_def, kineticEnergy_def]; ring]
   exact (((proj5 4).hasFDerivAt (x := Q)).sub
     ((hasFDerivAt_div_rho hnum hρ).const_mul (2 : ℝ)⁻¹)).const_mul (γ - 1)
+
 private lemma normalFlux_apply_eq (γ : ℝ) (q : Fin 5 → ℝ) (n : Fin 3 → ℝ) :
     (n 0 * q 1 + n 1 * q 2 + n 2 * q 3 = normalFlux γ q n 0) ∧
     (q 1 * (n 0 * q 1 + n 1 * q 2 + n 2 * q 3) / q 0 + n 0 * pressure γ q = normalFlux γ q n 1) ∧
@@ -304,6 +366,7 @@ private lemma normalFlux_apply_eq (γ : ℝ) (q : Fin 5 → ℝ) (n : Fin 3 → 
     (q 3 * (n 0 * q 1 + n 1 * q 2 + n 2 * q 3) / q 0 + n 2 * pressure γ q = normalFlux γ q n 3) ∧
     ((q 4 + pressure γ q) * (n 0 * q 1 + n 1 * q 2 + n 2 * q 3) / q 0 = normalFlux γ q n 4) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [normalFlux_def, Fin.sum_univ_three] <;> ring
+
 private lemma hasFDerivAt_normalFlux_comp (γ : ℝ) {Q : Fin 5 → ℝ} (hρ : Q 0 ≠ 0)
     (n : Fin 3 → ℝ) (i : Fin 5) :
     HasFDerivAt (fun q ↦ normalFlux γ q n i)
@@ -350,9 +413,13 @@ section
 variable (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 3 → ℝ)
 @[simp, grind =] theorem eulerEigenvalues_zero :
     eulerEigenvalues γ Q n 0 = velocity Q ⬝ᵥ n - soundSpeed γ Q := rfl
+
 @[simp, grind =] theorem eulerEigenvalues_one : eulerEigenvalues γ Q n 1 = velocity Q ⬝ᵥ n := rfl
+
 @[simp, grind =] theorem eulerEigenvalues_two : eulerEigenvalues γ Q n 2 = velocity Q ⬝ᵥ n := rfl
+
 @[simp, grind =] theorem eulerEigenvalues_three : eulerEigenvalues γ Q n 3 = velocity Q ⬝ᵥ n := rfl
+
 @[simp, grind =] theorem eulerEigenvalues_four :
     eulerEigenvalues γ Q n 4 = velocity Q ⬝ᵥ n + soundSpeed γ Q := rfl
 end
@@ -375,6 +442,7 @@ private lemma vec5_eq_smul {a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 c : ℝ}
     (h0 : a0 = c * b0) (h1 : a1 = c * b1) (h2 : a2 = c * b2) (h3 : a3 = c * b3)
     (h4 : a4 = c * b4) : ![a0, a1, a2, a3, a4] = c • ![b0, b1, b2, b3, b4] := by
   ext i; fin_cases i <;> simp [h0, h1, h2, h3, h4]
+
 private lemma normalFluxJacobian_mulVec_eq (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 3 → ℝ)
     (r0 r1 r2 r3 r4 : ℝ) :
     let u := Q 1 / Q 0; let v := Q 2 / Q 0; let w := Q 3 / Q 0
@@ -388,6 +456,7 @@ private lemma normalFluxJacobian_mulVec_eq (γ : ℝ) (Q : Fin 5 → ℝ) (n : F
         -H * un * r0 + H * rn + un * r4 + un * dp] := by
   ext i; fin_cases i <;>
     simp [normalFluxJacobian, Matrix.mulVec, dotProduct, Fin.sum_univ_five] <;> ring
+
 private lemma velocity_dot (Q : Fin 5 → ℝ) (v : Fin 3 → ℝ) :
     velocity Q ⬝ᵥ v = Q 1 / Q 0 * v 0 + Q 2 / Q 0 * v 1 + Q 3 / Q 0 * v 2 := by
   simp [dotProduct, Fin.sum_univ_three]
@@ -565,6 +634,7 @@ conservation law with flux $F$ and 4D space-time normal $n = (n_x, n_y, n_z, n_t
 def spaceTimeFlux {ν : ℕ} (F : (Fin ν → ℝ) → Fin 3 → Fin ν → ℝ)
     (Q : Fin ν → ℝ) (n : Fin 4 → ℝ) : Fin ν → ℝ :=
   n 3 • Q + ∑ j : Fin 3, n j.castSucc • F Q j
+
 /-- General multidimensional ALE Rusanov numerical flux with wave-speed bound `sMax`. -/
 def aleRusanovFlux {ν : ℕ} (F : (Fin ν → ℝ) → Fin 3 → Fin ν → ℝ)
     (sMax : (Fin ν → ℝ) → (Fin ν → ℝ) → (Fin 4 → ℝ) → ℝ)
@@ -577,16 +647,20 @@ variable {ν : ℕ} (F : (Fin ν → ℝ) → Fin 3 → Fin ν → ℝ)
   (sMax : (Fin ν → ℝ) → (Fin ν → ℝ) → (Fin 4 → ℝ) → ℝ)
 theorem spaceTimeFlux_def (Q : Fin ν → ℝ) (n : Fin 4 → ℝ) :
     spaceTimeFlux F Q n = n 3 • Q + ∑ j : Fin 3, n j.castSucc • F Q j := rfl
+
 theorem aleRusanovFlux_def (qL qR : Fin ν → ℝ) (n : Fin 4 → ℝ) :
     aleRusanovFlux F sMax qL qR n = (1 / 2 : ℝ) • (spaceTimeFlux F qL n + spaceTimeFlux F qR n) -
       (1 / 2 : ℝ) • sMax qL qR n • (qR - qL) := rfl
+
 @[simp, grind =] theorem spaceTimeFlux_neg (Q : Fin ν → ℝ) (n : Fin 4 → ℝ) :
     spaceTimeFlux F Q (-n) = -spaceTimeFlux F Q n := by
   ext i; simp [spaceTimeFlux_def, Fin.sum_univ_three]; ring
+
 /-- Consistency of the general ALE Rusanov numerical flux on identical states $q_L = q_R = q$. -/
 @[simp, grind =] theorem aleRusanovFlux_self (q : Fin ν → ℝ) (n : Fin 4 → ℝ) :
     aleRusanovFlux F sMax q q n = spaceTimeFlux F q n := by
   ext i; simp [aleRusanovFlux_def]; ring
+
 /-- Conservativity of the general ALE Rusanov flux whenever `sMax` is swap-and-negation
 invariant. -/
 theorem aleRusanovFlux_antisymm {qL qR : Fin ν → ℝ} {n : Fin 4 → ℝ}
@@ -599,6 +673,7 @@ end
 $|\mathbf{u} \cdot \mathbf{n}_x + n_t| + c \|\mathbf{n}_x\|_2$ for 3D compressible Euler. -/
 def eulerAleWaveSpeed (γ : ℝ) (Q : Fin 5 → ℝ) (n : Fin 4 → ℝ) : ℝ :=
   |velocity Q ⬝ᵥ Fin.init n + n 3| + soundSpeed γ Q * Real.sqrt (Fin.init n ⬝ᵥ Fin.init n)
+
 /-- Two-state ALE Rusanov maximum wave speed for the 3D compressible Euler equations. -/
 def eulerAleMaxSpeed (γ : ℝ) (qL qR : Fin 5 → ℝ) (n : Fin 4 → ℝ) : ℝ :=
   max (eulerAleWaveSpeed γ qL n) (eulerAleWaveSpeed γ qR n)
@@ -607,33 +682,41 @@ section
 variable (γ : ℝ) (Q qL qR q : Fin 5 → ℝ) (n : Fin 4 → ℝ)
 theorem eulerAleWaveSpeed_def : eulerAleWaveSpeed γ Q n =
     |velocity Q ⬝ᵥ Fin.init n + n 3| + soundSpeed γ Q * Real.sqrt (Fin.init n ⬝ᵥ Fin.init n) := rfl
+
 theorem eulerAleMaxSpeed_def :
     eulerAleMaxSpeed γ qL qR n = max (eulerAleWaveSpeed γ qL n) (eulerAleWaveSpeed γ qR n) := rfl
+
 theorem eulerAleWaveSpeed_nonneg : 0 ≤ eulerAleWaveSpeed γ Q n :=
   add_nonneg (abs_nonneg _) (mul_nonneg (soundSpeed_nonneg γ Q) (Real.sqrt_nonneg _))
+
 @[simp, grind =] theorem eulerAleWaveSpeed_neg :
     eulerAleWaveSpeed γ Q (-n) = eulerAleWaveSpeed γ Q n := by
   have hinit : Fin.init (-n) = -Fin.init n := by ext j; simp [Fin.init]
   rw [eulerAleWaveSpeed_def, eulerAleWaveSpeed_def, hinit, dotProduct_neg, Pi.neg_apply,
     neg_dotProduct, dotProduct_neg, neg_neg, ← neg_add, abs_neg]
+
 /-- The single-state Euler ALE wave speed equals the space-time characteristic spectral radius. -/
 theorem eulerAleWaveSpeed_eq_max_eigenvalues :
     let a := velocity Q ⬝ᵥ Fin.init n + n 3
     let cr := soundSpeed γ Q * Real.sqrt (Fin.init n ⬝ᵥ Fin.init n)
     max (max |a - cr| |a|) |a + cr| = eulerAleWaveSpeed γ Q n :=
   aleWaveSpeed_max_eq _ _ _ (soundSpeed_nonneg γ Q) (Real.sqrt_nonneg _)
+
 /-- Nonnegativity of the Euler ALE Rusanov maximum wave speed. -/
 theorem eulerAleMaxSpeed_nonneg : 0 ≤ eulerAleMaxSpeed γ qL qR n :=
   le_trans (eulerAleWaveSpeed_nonneg γ qL n) (le_max_left _ _)
+
 /-- Invariance of `eulerAleMaxSpeed` under simultaneous state swap and normal reversal. -/
 theorem eulerAleMaxSpeed_swap_neg :
     eulerAleMaxSpeed γ qL qR n = eulerAleMaxSpeed γ qR qL (-n) := by
   rw [eulerAleMaxSpeed_def, eulerAleMaxSpeed_def, eulerAleWaveSpeed_neg, eulerAleWaveSpeed_neg,
     max_comm]
+
 /-- Unconditional consistency of the 3D compressible Euler ALE Rusanov numerical flux. -/
 theorem eulerAleRusanov_self :
     aleRusanovFlux (eulerFlux γ) (eulerAleMaxSpeed γ) q q n =
       spaceTimeFlux (eulerFlux γ) q n := aleRusanovFlux_self _ _ q n
+
 /-- Unconditional conservativity of the 3D compressible Euler ALE Rusanov numerical flux. -/
 theorem eulerAleRusanov_antisymm :
     aleRusanovFlux (eulerFlux γ) (eulerAleMaxSpeed γ) qL qR n +
@@ -670,6 +753,7 @@ variable {γ : ℝ} {Q : (Fin 3 → ℝ) → ℝ → (Fin 5 → ℝ)} {U V : Set
         deriv (fun s ↦ Q x s) t +
           ∑ j : Fin 3, deriv (fun s ↦ eulerFlux γ (Q (Function.update x j s) t) j) (x j) = 0 :=
   Iff.rfl
+
 /-- Constructor for `IsClassicalEulerSolution` from explicit `HasDerivAt` witnesses. -/
 theorem isClassicalEulerSolution_of_hasDerivAt
     (h : ∀ x t, (x, t) ∈ U → IsPhysical γ (Q x t) ∧
@@ -681,6 +765,7 @@ theorem isClassicalEulerSolution_of_hasDerivAt
   intro x t hxt; rcases h x t hxt with ⟨hphys, dQt, dF, hdt, hdF, hsum⟩
   refine ⟨hphys, hdt.differentiableAt, fun j ↦ (hdF j).differentiableAt, ?_⟩
   rw [hdt.deriv]; simpa [fun j ↦ (hdF j).deriv] using hsum
+
 /-- Restriction monotonicity of `IsClassicalEulerSolution` to subsets. -/
 theorem IsClassicalEulerSolution.mono (hQ : IsClassicalEulerSolution γ Q U) (hVU : V ⊆ U) :
     IsClassicalEulerSolution γ Q V := fun x t hxt ↦ hQ x t (hVU hxt)
@@ -689,9 +774,11 @@ end
 /-- Stationary pressure-balanced density profile $(\rho(x), 0, 0, 0, p_0)$ in conservative form. -/
 def stationaryDensityState (γ : ℝ) (ρ : (Fin 3 → ℝ) → ℝ) (p₀ : ℝ)
     (x : Fin 3 → ℝ) (_t : ℝ) : Fin 5 → ℝ := primToCons γ ![ρ x, 0, 0, 0, p₀]
+
 theorem stationaryDensityState_def (γ : ℝ) (ρ : (Fin 3 → ℝ) → ℝ) (p₀ : ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) :
     stationaryDensityState γ ρ p₀ x t = primToCons γ ![ρ x, 0, 0, 0, p₀] := rfl
+
 /-- Physical admissibility of any positive stationary pressure-balanced density profile. -/
 theorem stationaryDensityState_isPhysical {γ p₀ : ℝ} {ρ : (Fin 3 → ℝ) → ℝ}
     (hγ : 1 < γ) (hp₀ : 0 < p₀) (hρ : ∀ x, 0 < ρ x) (x : Fin 3 → ℝ) (t : ℝ) :
@@ -730,6 +817,7 @@ theorem stationaryDensityState_isClassicalEulerSolution {γ p₀ : ℝ} {ρ : (F
 def shuVortexTemp (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   let ξ := x 0 - x₀ - uInf 0 * t; let η := x 1 - y₀ - uInf 1 * t
   1 + -((γ - 1) * ε ^ 2) / (8 * γ * Real.pi ^ 2) * Real.exp (1 - (ξ ^ 2 + η ^ 2))
+
 /-- Primitive state $V = (\rho, u, v, w, p)$ of the 3D Galilean-invariant Shu-type isentropic
 vortex with circulation strength $\varepsilon$, background velocity $u_\infty$, and initial center
 $(x_0, y_0)$. -/
@@ -739,27 +827,33 @@ def shuVortexPrim (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fi
   let T := shuVortexTemp γ ε uInf x₀ y₀ x t
   let β := ε / (2 * Real.pi); let E := Real.exp ((1 - (ξ ^ 2 + η ^ 2)) / 2)
   ![T ^ (1 / (γ - 1)), uInf 0 - β * E * η, uInf 1 + β * E * ξ, uInf 2, T ^ (γ / (γ - 1))]
+
 /-- Conservative state $Q = \mathrm{primToCons}_\gamma(V)$ of the 3D Shu-type isentropic vortex. -/
 def shuVortex (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fin 3 → ℝ) (t : ℝ) : Fin 5 → ℝ :=
   primToCons γ (shuVortexPrim γ ε uInf x₀ y₀ x t)
+
 theorem shuVortexTemp_def (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
     shuVortexTemp γ ε uInf x₀ y₀ x t =
       1 + -((γ - 1) * ε ^ 2) / (8 * γ * Real.pi ^ 2) *
         Real.exp (1 - ((x 0 - x₀ - uInf 0 * t) ^ 2 + (x 1 - y₀ - uInf 1 * t) ^ 2)) := rfl
+
 theorem shuVortexPrim_def (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
     let ξ := x 0 - x₀ - uInf 0 * t; let η := x 1 - y₀ - uInf 1 * t
     let T := shuVortexTemp γ ε uInf x₀ y₀ x t; let E := Real.exp ((1 - (ξ ^ 2 + η ^ 2)) / 2)
     shuVortexPrim γ ε uInf x₀ y₀ x t = ![T ^ (1 / (γ - 1)), uInf 0 - ε / (2 * Real.pi) * E * η,
       uInf 1 + ε / (2 * Real.pi) * E * ξ, uInf 2, T ^ (γ / (γ - 1))] := rfl
+
 theorem shuVortex_def (γ ε : ℝ) (uInf : Fin 3 → ℝ) (x₀ y₀ : ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
     shuVortex γ ε uInf x₀ y₀ x t = primToCons γ (shuVortexPrim γ ε uInf x₀ y₀ x t) := rfl
 
 private def shuT2d (γ ε ξ η : ℝ) : ℝ :=
   1 + -((γ - 1) * ε ^ 2) / (8 * γ * Real.pi ^ 2) * Real.exp (1 - (ξ ^ 2 + η ^ 2))
+
 private def shuState2d (γ ε : ℝ) (uInf : Fin 3 → ℝ) (ξ η : ℝ) : Fin 5 → ℝ :=
   let T := shuT2d γ ε ξ η; let E := Real.exp ((1 - (ξ ^ 2 + η ^ 2)) / 2); let β := ε / (2 * Real.pi)
   primToCons γ ![T ^ (1 / (γ - 1)), uInf 0 - β * E * η, uInf 1 + β * E * ξ, uInf 2,
     T ^ (γ / (γ - 1))]
+
 private lemma shuT2d_pos {γ ε : ℝ} (hγ : 1 < γ)
     (hε : (γ - 1) * ε ^ 2 * Real.exp 1 < 8 * γ * Real.pi ^ 2) (ξ η : ℝ) :
     0 < shuT2d γ ε ξ η := by
@@ -771,11 +865,13 @@ private lemma shuT2d_pos {γ ε : ℝ} (hγ : 1 < γ)
     lt_of_le_of_lt (mul_le_mul_of_nonneg_left hexp (mul_nonneg (by linarith) (sq_nonneg ε))) hε
   rw [shuT2d, neg_div, neg_mul, ← sub_eq_add_neg, sub_pos, div_mul_eq_mul_div, div_lt_one hden]
   exact hnum
+
 /-- Strict global positivity of the Shu vortex temperature field under the sharp amplitude bound
 $(\gamma - 1) \varepsilon^2 e < 8 \gamma \pi^2$. -/
 theorem shuVortexTemp_pos {γ ε : ℝ} {uInf : Fin 3 → ℝ} {x₀ y₀ : ℝ}
     (hγ : 1 < γ) (hε : (γ - 1) * ε ^ 2 * Real.exp 1 < 8 * γ * Real.pi ^ 2)
     (x : Fin 3 → ℝ) (t : ℝ) : 0 < shuVortexTemp γ ε uInf x₀ y₀ x t := shuT2d_pos hγ hε _ _
+
 /-- Global physical admissibility of the 3D Shu-type isentropic vortex on
 $\mathbb{R}^3 \times \mathbb{R}$. -/
 theorem shuVortex_isPhysical {γ ε : ℝ} {uInf : Fin 3 → ℝ} {x₀ y₀ : ℝ}
@@ -787,13 +883,16 @@ theorem shuVortex_isPhysical {γ ε : ℝ} {uInf : Fin 3 → ℝ} {x₀ y₀ : �
 
 private lemma hasDerivAt_eq {f : ℝ → ℝ} {a b s : ℝ} (hf : HasDerivAt f a s) (h : a = b) :
     HasDerivAt f b s := h ▸ hf
+
 private lemma hasDerivAt_sq {f : ℝ → ℝ} {a s : ℝ} (hf : HasDerivAt f a s) :
     HasDerivAt (fun r ↦ f r ^ 2) (2 * f s * a) s := hasDerivAt_eq (hf.pow 2) (by norm_num)
+
 private lemma hasDerivAt_vec5 {f : ℝ → Fin 5 → ℝ} {a0 a1 a2 a3 a4 s : ℝ}
     (h0 : HasDerivAt (fun r ↦ f r 0) a0 s) (h1 : HasDerivAt (fun r ↦ f r 1) a1 s)
     (h2 : HasDerivAt (fun r ↦ f r 2) a2 s) (h3 : HasDerivAt (fun r ↦ f r 3) a3 s)
     (h4 : HasDerivAt (fun r ↦ f r 4) a4 s) : HasDerivAt f ![a0, a1, a2, a3, a4] s := by
   rw [hasDerivAt_pi]; intro i; fin_cases i <;> assumption
+
 private lemma hasDerivAt_prim_flux {γ : ℝ} (hγ : γ ≠ 1) {ρ u v p : ℝ → ℝ}
     {w dρ du dv dp s : ℝ} (hρ_ne : ∀ r, ρ r ≠ 0) (hρ : HasDerivAt ρ dρ s)
     (hu : HasDerivAt u du s) (hv : HasDerivAt v dv s) (hp : HasDerivAt p dp s) :
@@ -823,6 +922,7 @@ private lemma hasDerivAt_prim_flux {γ : ℝ} (hγ : γ ≠ 1) {ρ u v p : ℝ �
   · simp_rw [eulerFlux_primToCons_one hγ (hρ_ne _)]
     exact hasDerivAt_vec5 (hρ.mul hv) ((hρ.mul hv).mul hu) ((hρ.mul hv2).add hp)
       ((hρ.mul hv).mul_const w) (hv.mul (hE.add hp))
+
 private def shuDeriv (γ ρ dρ0 u0 u1 w p E β ξ η dξ dη : ℝ) :
     (Fin 5 → ℝ) × (Fin 5 → ℝ) × (Fin 5 → ℝ) :=
   let u := u0 - β * E * η; let v := u1 + β * E * ξ; let dE := -(ξ * dξ + η * dη) * E
@@ -838,11 +938,13 @@ private def shuDeriv (γ ρ dρ0 u0 u1 w p E β ξ η dξ dη : ℝ) :
    ![dρ * v + ρ * dv, (dρ * v + ρ * dv) * u + ρ * v * du,
      dρ * v ^ 2 + ρ * (2 * v * dv) + dp, (dρ * v + ρ * dv) * w,
      dv * (Etot + p) + v * (dEtot + dp)])
+
 private lemma shu_pde_cancel (γ ρ dρ0 u0 u1 w p E β ξ η : ℝ) :
     (shuDeriv γ ρ dρ0 u0 u1 w p E β ξ η (-u0) (-u1)).1 +
       ((shuDeriv γ ρ dρ0 u0 u1 w p E β ξ η 1 0).2.1 +
         (shuDeriv γ ρ dρ0 u0 u1 w p E β ξ η 0 1).2.2) = 0 := by
   ext i; fin_cases i <;> simp [shuDeriv] <;> ring
+
 private lemma hasDerivAt_shuState2d (γ ε : ℝ) (uInf : Fin 3 → ℝ)
     {dξ dη : ℝ} {fξ fη : ℝ → ℝ} {s : ℝ} (hξ : HasDerivAt fξ dξ s) (hη : HasDerivAt fη dη s)
     (hγ : 1 < γ) (hε : (γ - 1) * ε ^ 2 * Real.exp 1 < 8 * γ * Real.pi ^ 2) :
@@ -938,14 +1040,17 @@ section Witnesses
 private lemma shuVortex_param_bound_air_five :
     ((7 / 5 : ℝ) - 1) * (5 : ℝ) ^ 2 * Real.exp 1 < 8 * (7 / 5) * Real.pi ^ 2 := by
   nlinarith [Real.exp_one_lt_d9, Real.pi_gt_three]
+
 /-- Non-vacuity witness: stationary ($\mathbf{u}_\infty = 0$) 3D Shu vortex in air. -/
 theorem shuVortex_air_stationary_isClassicalEulerSolution :
     IsClassicalEulerSolution (7 / 5) (shuVortex (7 / 5) 5 0 0 0) Set.univ :=
   shuVortex_isClassicalEulerSolution (by norm_num) shuVortex_param_bound_air_five
+
 /-- Non-vacuity witness: translating ($\mathbf{u}_\infty = (1, 1, 0)$) 3D Shu vortex in air. -/
 theorem shuVortex_air_translating_isClassicalEulerSolution :
     IsClassicalEulerSolution (7 / 5) (shuVortex (7 / 5) 5 ![1, 1, 0] 0 0) Set.univ :=
   shuVortex_isClassicalEulerSolution (by norm_num) shuVortex_param_bound_air_five
+
 /-- Non-vacuity witness for hyperbolicity on quiescent air and unit normal $e_1 = (1, 0, 0)$. -/
 theorem exists_hyperbolic_eigenbasis_witness :
     let Q := primToCons (7 / 5) ![1, 0, 0, 0, 1]; let n : Fin 3 → ℝ := ![1, 0, 0]
@@ -955,11 +1060,14 @@ theorem exists_hyperbolic_eigenbasis_witness :
   have hQ : IsPhysical (7 / 5) (primToCons (7 / 5) ![1, 0, 0, 0, 1]) :=
     isPhysical_primToCons_iff.mpr (by norm_num)
   exact ⟨hQ, exists_hyperbolic_eigenbasis hQ (by simp [dotProduct, Fin.sum_univ_three])⟩
+
 /-- Non-tautology witness: the zero conservative state is not physically admissible. -/
 theorem not_isPhysical_zero : ¬ IsPhysical (7 / 5) 0 := by rintro ⟨_, hρ, _⟩; exact lt_irrefl 0 hρ
+
 /-- Non-tautology witness: positive density with zero pressure is not physically admissible. -/
 theorem not_isPhysical_zero_pressure : ¬ IsPhysical (7 / 5) ![1, 0, 0, 0, 0] := by
   rintro ⟨_, _, hp⟩; simp [pressure_def, kineticEnergy_def] at hp
+
 /-- Non-tautology witness: quiescent state with $\rho(t) = 1 + t^2$ fails the Euler PDE. -/
 theorem not_isClassicalEulerSolution_time_varying_density :
     ¬ IsClassicalEulerSolution (7 / 5) (fun _ t ↦ primToCons (7 / 5) ![1 + t ^ 2, 0, 0, 0, 1])

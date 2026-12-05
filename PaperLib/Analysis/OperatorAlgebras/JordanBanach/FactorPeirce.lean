@@ -1297,10 +1297,15 @@ instance instNormedSpace : NormedSpace ℝ (SpinVec he₁ he₂ he₁₂ hsum) w
   norm_smul_le c u := norm_smul_le c u.1
 
 @[simp] theorem val_zero : (0 : SpinVec he₁ he₂ he₁₂ hsum).val = 0 := rfl
+
 @[simp] theorem val_add (u v : SpinVec he₁ he₂ he₁₂ hsum) : (u + v).1 = u.1 + v.1 := rfl
+
 @[simp] theorem val_neg (u : SpinVec he₁ he₂ he₁₂ hsum) : (-u).1 = -u.1 := rfl
+
 @[simp] theorem val_sub (u v : SpinVec he₁ he₂ he₁₂ hsum) : (u - v).1 = u.1 - v.1 := rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : SpinVec he₁ he₂ he₁₂ hsum) : (c • u).1 = c • u.1 := rfl
+
 @[simp] theorem norm_eq_val (u : SpinVec he₁ he₂ he₁₂ hsum) : ‖u‖ = ‖u.1‖ := rfl
 
 instance instInnerProductSpace : InnerProductSpace ℝ (SpinVec he₁ he₂ he₁₂ hsum) where

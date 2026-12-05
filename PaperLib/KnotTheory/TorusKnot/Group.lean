@@ -66,14 +66,19 @@ end TorusKnotGroup
 namespace TorusKnotGroup
 
 lemma torusKnotGroup_def (p q : ℕ) : TorusKnotGroup p q = PresentedGroup (relSet p q) := rfl
+
 /-- Group structure on `PaperLib.KnotTheory.TorusKnotGroup`. -/
 instance instGroup (p q : ℕ) : Group (TorusKnotGroup p q) :=
   inferInstanceAs (Group (PresentedGroup (relSet p q)))
+
 /-- First generator $x = \bar{x}_0 \in G_{p,q}$. -/
 def x (p q : ℕ) : TorusKnotGroup p q := PresentedGroup.of (rels := relSet p q) 0
+
 lemma x_def (p q : ℕ) : x p q = PresentedGroup.of (rels := relSet p q) 0 := by rw [x]
+
 /-- Second generator $y = \bar{x}_1 \in G_{p,q}$. -/
 def y (p q : ℕ) : TorusKnotGroup p q := PresentedGroup.of (rels := relSet p q) 1
+
 lemma y_def (p q : ℕ) : y p q = PresentedGroup.of (rels := relSet p q) 1 := by rw [y]
 
 /-- Defining relation $x^p = y^q$ in $G_{p,q}$. -/
@@ -90,12 +95,15 @@ private lemma lift_rels {G : Type*} [Group G] {p q : ℕ} {u v : G} (h : u ^ p =
 /-- Universal lift from `PaperLib.KnotTheory.TorusKnotGroup` to any group $G$ given $u^p = v^q$. -/
 def lift {G : Type*} [Group G] {p q : ℕ} (u v : G) (h : u ^ p = v ^ q) : TorusKnotGroup p q →* G :=
   PresentedGroup.toGroup (rels := relSet p q) (lift_rels h)
+
 @[simp, grind =] lemma lift_x {G : Type*} [Group G] {p q : ℕ} (u v : G) (h : u ^ p = v ^ q) :
     lift u v h (x p q) = u :=
   PresentedGroup.toGroup.of (rels := relSet p q) (lift_rels h) (x := (0 : Fin 2))
+
 @[simp, grind =] lemma lift_y {G : Type*} [Group G] {p q : ℕ} (u v : G) (h : u ^ p = v ^ q) :
     lift u v h (y p q) = v :=
   PresentedGroup.toGroup.of (rels := relSet p q) (lift_rels h) (x := (1 : Fin 2))
+
 @[ext] lemma hom_ext {G : Type*} [Group G] {p q : ℕ} {f g : TorusKnotGroup p q →* G}
     (hx : f (x p q) = g (x p q)) (hy : f (y p q) = g (y p q)) : f = g :=
   PresentedGroup.ext (rels := relSet p q) fun i ↦ by fin_cases i <;> assumption
@@ -159,8 +167,10 @@ private lemma sigmaY_pow_apply (p q : ℕ) (s : ZMod p × ZMod q) :
 (\mathbb{Z}/q\mathbb{Z}))$. -/
 def permRep (p q : ℕ) : TorusKnotGroup p q →* Equiv.Perm (ZMod p × ZMod q) :=
   lift (sigmaX p q) (sigmaY p q) (by ext s <;> simp [sigmaX_pow_apply, sigmaY_pow_apply])
+
 @[simp, grind =] lemma permRep_x_apply (p q : ℕ) (s : ZMod p × ZMod q) :
     permRep p q (x p q) s = (s.1 + 1, s.2) := by simp [permRep, sigmaX]
+
 @[simp, grind =] lemma permRep_y_apply (p q : ℕ) (s : ZMod p × ZMod q) :
     permRep p q (y p q) s = (s.1, if s.1 = 0 then s.2 + 1 else s.2) := by simp [permRep, sigmaY]
 

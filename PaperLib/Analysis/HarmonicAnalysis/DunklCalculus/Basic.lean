@@ -551,7 +551,9 @@ theorem extend_radialZPowOp (y : EuclideanSpace ℝ (Fin d)) :
   · simp [SmoothMap.extend_apply_of_notMem _ hy]
 
 @[simp] theorem radialZPowOp_zero : radialZPowOp d 0 = 1 := by ext f x; simp
+
 @[simp] theorem radialZPowOp_one : radialZPowOp d 1 = radialOp d := by ext f x; simp
+
 @[simp] theorem radialZPowOp_neg_one : radialZPowOp d (-1) = radialInvOp d := by ext f x; simp
 
 /-- Group homomorphism law `r^(m + n) = r^m * r^n` for integer radial power multipliers. -/
@@ -611,6 +613,7 @@ section WeylExplicit
 variable (d : ℕ) (i j : Fin d)
 
 @[simp] theorem reflOp_mul_self : reflOp d i * reflOp d i = 1 := by ext f x; simp
+
 @[simp] theorem reflOp_sq : reflOp d i ^ 2 = 1 := by rw [sq, reflOp_mul_self]
 
 /-- Reflection operators `R_i` and `R_j` commute pairwise. -/

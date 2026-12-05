@@ -75,6 +75,7 @@ private def consCast {m n : ℕ} (hm : 1 ≤ m) (i : Fin n) (j : Fin (m - 1) →
 
 private lemma consCast_zero {m n : ℕ} (hm : 1 ≤ m) (i : Fin n) (j : Fin (m - 1) → Fin n) :
     consCast hm i j ⟨0, hm⟩ = i := rfl
+
 private lemma consCast_succ {m n : ℕ} (hm : 1 ≤ m) (i : Fin n) (j : Fin (m - 1) → Fin n)
     (r : Fin (m - 1)) (hr : r.1 + 1 < m) : consCast hm i j ⟨r.1 + 1, hr⟩ = j r := rfl
 
@@ -169,9 +170,12 @@ variable {m m₁ m₂ m₃ n : ℕ} {R : Type*}
 
 theorem castOrder_def (h : m₁ = m₂) (A : CubicTensor m₁ n R) :
     castOrder h A = fun idx ↦ A (idx ∘ Fin.cast h) := rfl
+
 @[simp, grind =] theorem castOrder_apply (h : m₁ = m₂) (A : CubicTensor m₁ n R)
     (idx : Fin m₂ → Fin n) : castOrder h A idx = A (idx ∘ Fin.cast h) := rfl
+
 @[simp] theorem castOrder_rfl (A : CubicTensor m n R) : castOrder rfl A = A := rfl
+
 @[simp] theorem castOrder_castOrder (h₁ : m₁ = m₂) (h₂ : m₂ = m₃) (A : CubicTensor m₁ n R) :
     castOrder h₂ (castOrder h₁ A) = castOrder (h₁.trans h₂) A := by subst h₁; subst h₂; rfl
 
@@ -216,6 +220,7 @@ theorem hetModeMatrixProd_def (T : ((k : Fin m) → Fin (dims k)) → R) (k : Fi
       T (fun j ↦ if h : j = k then Fin.cast (congrArg dims h.symm) c
         else Fin.cast (Function.update_of_ne h n' dims) (idx j)) *
         B (Fin.cast (Function.update_self k n' dims) (idx k)) c := rfl
+
 @[simp, grind =] theorem hetModeMatrixProd_apply (T : ((k : Fin m) → Fin (dims k)) → R)
     (k : Fin m) {n' : ℕ} (B : Matrix (Fin n') (Fin (dims k)) R)
     (idx : (j : Fin m) → Fin (Function.update dims k n' j)) :
@@ -252,6 +257,7 @@ dimension-`l` cubic tensor `A` to an order-`m`, dimension-`n` cubic tensor via
 theorem rectAllModeProd_def (A : CubicTensor m l R) (E : Matrix (Fin n) (Fin l) R) :
     rectAllModeProd A E =
       fun idx ↦ ∑ jdx : Fin m → Fin l, A jdx * ∏ k : Fin m, E (idx k) (jdx k) := rfl
+
 @[simp, grind =] theorem rectAllModeProd_apply (A : CubicTensor m l R)
     (E : Matrix (Fin n) (Fin l) R) (idx : Fin m → Fin n) :
     rectAllModeProd A E idx = ∑ jdx : Fin m → Fin l, A jdx * ∏ k : Fin m, E (idx k) (jdx k) :=
@@ -545,6 +551,7 @@ theorem genProd_def (A : CubicTensor m n R) (B : CubicTensor k n R) :
                 (Nat.mul_le_mul_right (k - 1) r.isLt))⟩) ∘
             Fin.cast (Nat.sub_add_cancel h.2).symm)
     else 0 := rfl
+
 @[simp, grind =] theorem genProd_apply (A : CubicTensor m n R) (B : CubicTensor k n R)
     (idx : Fin ((m - 1) * (k - 1) + 1) → Fin n) :
     genProd A B idx = if h : 1 ≤ m ∧ 1 ≤ k then
@@ -805,14 +812,17 @@ theorem sliceHomogPoly_eq_of_pos (hm : 1 ≤ m) (A : CubicTensor m n R) (i : Fin
 
 @[simp, grind =] theorem sliceHomogPoly_zero_order (A : CubicTensor 0 n R) (i : Fin n) :
     sliceHomogPoly A i = 0 := by simp [sliceHomogPoly_def]
+
 @[simp, grind =] theorem sliceHomogPoly_zero_left (i : Fin n) :
     sliceHomogPoly (0 : CubicTensor m n R) i = 0 := by
   by_cases hm : 1 ≤ m <;> simp [sliceHomogPoly_def, hm]
+
 @[simp] theorem sliceHomogPoly_add (A B : CubicTensor m n R) (i : Fin n) :
     sliceHomogPoly (A + B) i = sliceHomogPoly A i + sliceHomogPoly B i := by
   by_cases hm : 1 ≤ m
   · simp only [sliceHomogPoly_eq_of_pos hm, Pi.add_apply, map_add, add_mul, Finset.sum_add_distrib]
   · simp [sliceHomogPoly_def, hm]
+
 @[simp] theorem sliceHomogPoly_smul_left (c : R) (A : CubicTensor m n R) (i : Fin n) :
     sliceHomogPoly (c • A) i = c • sliceHomogPoly A i := by
   by_cases hm : 1 ≤ m
@@ -971,6 +981,7 @@ theorem allModeMatrixProd_eq_genProd (hm : 1 ≤ m) (A : CubicTensor m n R)
 theorem isCongruent_def (A B : CubicTensor m n R) :
     IsCongruent A B =
       (∃ Q : Matrix (Fin n) (Fin n) R, IsUnit Q ∧ B = A.allModeMatrixProd Q) := rfl
+
 @[grind =] theorem isCongruent_iff (A B : CubicTensor m n R) :
     IsCongruent A B ↔
       ∃ Q : Matrix (Fin n) (Fin n) R, IsUnit Q ∧ B = A.allModeMatrixProd Q := Iff.rfl
@@ -1019,6 +1030,7 @@ theorem isCongruent_iff_genProd (hm : 1 ≤ m) (A B : CubicTensor m n R) :
 theorem isPermCongruent_def (A B : CubicTensor m n R) :
     IsPermCongruent A B =
       (∃ σ : Equiv.Perm (Fin n), B = A.allModeMatrixProd σ.toPEquiv.toMatrix) := rfl
+
 @[grind =] theorem isPermCongruent_iff (A B : CubicTensor m n R) :
     IsPermCongruent A B ↔
       ∃ σ : Equiv.Perm (Fin n), B = A.allModeMatrixProd σ.toPEquiv.toMatrix := Iff.rfl

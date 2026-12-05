@@ -101,31 +101,40 @@ variable {V : Type u} {D : Type v}
 
 /-- The terminal vertex `G.inc (G.mate d)` of a dart `d` in a generalized graph `G`. -/
 @[expose] def term (G : SemiEdgeGraph V D) (d : D) : V := G.inc (G.mate d)
+
 /-- Definitional unfolding of `PaperLib.SemiEdgeGraph.term`. -/
 theorem term_def (G : SemiEdgeGraph V D) (d : D) : G.term d = G.inc (G.mate d) := rfl
+
 /-- The terminal vertex of `G.mate d` is the initial vertex of `d`. -/
 @[simp, grind =] theorem term_mate (G : SemiEdgeGraph V D) (d : D) :
     G.term (G.mate d) = G.inc d := by rw [term_def, G.mate_mate]
+
 /-- For a semi-edge `d`, its terminal vertex coincides with its initial vertex. -/
 theorem term_eq_inc_of_isSemiEdge {G : SemiEdgeGraph V D} {d : D} (h : G.IsSemiEdge d) :
     G.term d = G.inc d := by rw [term_def, isSemiEdge_iff.mp h]
+
 /-- A dart is ordinary if and only if its terminal and initial vertices are distinct. -/
 theorem isOrdinaryDart_iff_term_ne_inc {G : SemiEdgeGraph V D} {d : D} :
     G.IsOrdinaryDart d ↔ G.term d ≠ G.inc d := Iff.rfl
 
 /-- Connectivity of a generalized graph `G`, defined as connectivity of `G.toSimpleGraph`. -/
 @[expose] def Connected (G : SemiEdgeGraph V D) : Prop := G.toSimpleGraph.Connected
+
 /-- Definitional unfolding of `PaperLib.SemiEdgeGraph.Connected`. -/
 theorem connected_def (G : SemiEdgeGraph V D) : G.Connected = G.toSimpleGraph.Connected := rfl
+
 /-- `G` is connected if and only if `G.toSimpleGraph` is connected. -/
 @[simp, grind =] theorem connected_iff {G : SemiEdgeGraph V D} :
     G.Connected ↔ G.toSimpleGraph.Connected := Iff.rfl
+
 /-- A connected generalized graph has at least one vertex. -/
 theorem Connected.nonempty {G : SemiEdgeGraph V D} (hG : G.Connected) : Nonempty V :=
   SimpleGraph.Connected.nonempty hG
+
 /-- The underlying simple graph of a connected generalized graph is preconnected. -/
 theorem Connected.preconnected {G : SemiEdgeGraph V D} (hG : G.Connected) :
     G.toSimpleGraph.Preconnected := SimpleGraph.Connected.preconnected hG
+
 /-- Every generalized graph on a nonempty subsingleton vertex type is connected. -/
 theorem connected_of_subsingleton {G : SemiEdgeGraph V D} [Nonempty V] [Subsingleton V] :
     G.Connected := SimpleGraph.Connected.of_subsingleton
@@ -220,37 +229,52 @@ attribute [instance] instCompleteLattice
 
 /-- The bottom leg subgraph has empty vertex set. -/
 @[simp] theorem verts_bot : (⊥ : LegSubgraph G).verts = ∅ := rfl
+
 /-- The bottom leg subgraph has empty dart set. -/
 @[simp] theorem darts_bot : (⊥ : LegSubgraph G).darts = ∅ := rfl
+
 /-- The top leg subgraph contains all vertices. -/
 @[simp] theorem verts_top : (⊤ : LegSubgraph G).verts = Set.univ := rfl
+
 /-- The top leg subgraph contains all darts. -/
 @[simp] theorem darts_top : (⊤ : LegSubgraph G).darts = Set.univ := rfl
+
 /-- Vertex set of the binary join of two leg subgraphs. -/
 @[simp] theorem verts_sup (H₁ H₂ : LegSubgraph G) : (H₁ ⊔ H₂).verts = H₁.verts ∪ H₂.verts := rfl
+
 /-- Dart set of the binary join of two leg subgraphs. -/
 @[simp] theorem darts_sup (H₁ H₂ : LegSubgraph G) : (H₁ ⊔ H₂).darts = H₁.darts ∪ H₂.darts := rfl
+
 /-- Vertex set of the binary meet of two leg subgraphs. -/
 @[simp] theorem verts_inf (H₁ H₂ : LegSubgraph G) : (H₁ ⊓ H₂).verts = H₁.verts ∩ H₂.verts := rfl
+
 /-- Dart set of the binary meet of two leg subgraphs. -/
 @[simp] theorem darts_inf (H₁ H₂ : LegSubgraph G) : (H₁ ⊓ H₂).darts = H₁.darts ∩ H₂.darts := rfl
+
 /-- Vertex set of the supremum of a set of leg subgraphs. -/
 @[simp] theorem verts_sSup (S : Set (LegSubgraph G)) : (sSup S).verts = ⋃ H ∈ S, H.verts := rfl
+
 /-- Dart set of the supremum of a set of leg subgraphs. -/
 @[simp] theorem darts_sSup (S : Set (LegSubgraph G)) : (sSup S).darts = ⋃ H ∈ S, H.darts := rfl
+
 /-- Vertex set of the infimum of a set of leg subgraphs. -/
 @[simp] theorem verts_sInf (S : Set (LegSubgraph G)) : (sInf S).verts = ⋂ H ∈ S, H.verts := rfl
+
 /-- Dart set of the infimum of a set of leg subgraphs. -/
 @[simp] theorem darts_sInf (S : Set (LegSubgraph G)) : (sInf S).darts = ⋂ H ∈ S, H.darts := rfl
+
 /-- Vertex set of an indexed supremum of leg subgraphs. -/
 @[simp] theorem verts_iSup {ι : Sort*} (f : ι → LegSubgraph G) :
     (⨆ i, f i).verts = ⋃ i, (f i).verts := by simp [iSup]
+
 /-- Dart set of an indexed supremum of leg subgraphs. -/
 @[simp] theorem darts_iSup {ι : Sort*} (f : ι → LegSubgraph G) :
     (⨆ i, f i).darts = ⋃ i, (f i).darts := by simp [iSup]
+
 /-- Vertex set of an indexed infimum of leg subgraphs. -/
 @[simp] theorem verts_iInf {ι : Sort*} (f : ι → LegSubgraph G) :
     (⨅ i, f i).verts = ⋂ i, (f i).verts := by simp [iInf]
+
 /-- Dart set of an indexed infimum of leg subgraphs. -/
 @[simp] theorem darts_iInf {ι : Sort*} (f : ι → LegSubgraph G) :
     (⨅ i, f i).darts = ⋂ i, (f i).darts := by simp [iInf]
@@ -300,18 +324,23 @@ theorem dartSetAt_eq_empty_of_notMem {H : LegSubgraph G} {v : V} (hv : v ∉ H.v
 /-- Dart neighborhood in the top leg subgraph agrees with `G.dartSet v`. -/
 @[simp] theorem dartSetAt_top (v : V) : (⊤ : LegSubgraph G).dartSetAt v = G.dartSet v :=
   Set.inter_univ _
+
 /-- Dart neighborhood in the bottom leg subgraph is empty. -/
 @[simp] theorem dartSetAt_bot (v : V) : (⊥ : LegSubgraph G).dartSetAt v = ∅ := Set.inter_empty _
+
 /-- Dart neighborhood in the binary meet of two leg subgraphs. -/
 @[simp] theorem dartSetAt_inf (H₁ H₂ : LegSubgraph G) (v : V) :
     (H₁ ⊓ H₂).dartSetAt v = H₁.dartSetAt v ∩ H₂.dartSetAt v := by ext d; simp; tauto
+
 /-- Dart neighborhood in the binary join of two leg subgraphs. -/
 @[simp] theorem dartSetAt_sup (H₁ H₂ : LegSubgraph G) (v : V) :
     (H₁ ⊔ H₂).dartSetAt v = H₁.dartSetAt v ∪ H₂.dartSetAt v := Set.inter_union_distrib_left _ _ _
+
 /-- Dart neighborhood in a nonempty indexed infimum of leg subgraphs. -/
 @[simp] theorem dartSetAt_iInf {ι : Sort*} [Nonempty ι] (f : ι → LegSubgraph G) (v : V) :
     (⨅ i, f i).dartSetAt v = ⋂ i, (f i).dartSetAt v := by
   rw [dartSetAt_def, darts_iInf, Set.inter_iInter]; rfl
+
 /-- Dart neighborhood in an indexed supremum of leg subgraphs. -/
 @[simp] theorem dartSetAt_iSup {ι : Sort*} (f : ι → LegSubgraph G) (v : V) :
     (⨆ i, f i).dartSetAt v = ⋃ i, (f i).dartSetAt v := by
@@ -321,9 +350,11 @@ theorem dartSetAt_eq_empty_of_notMem {H : LegSubgraph G} {v : V} (hv : v ∉ H.v
 `G.mate d ∈ H.darts`. -/
 @[expose] def IsEdge (H : LegSubgraph G) (d : D) : Prop :=
   d ∈ H.darts ∧ ¬ G.IsSemiEdge d ∧ G.mate d ∈ H.darts
+
 /-- Definitional unfolding of `PaperLib.SemiEdgeGraph.LegSubgraph.IsEdge`. -/
 theorem isEdge_def (H : LegSubgraph G) (d : D) :
     H.IsEdge d = (d ∈ H.darts ∧ ¬ G.IsSemiEdge d ∧ G.mate d ∈ H.darts) := rfl
+
 /-- Characterization of `PaperLib.SemiEdgeGraph.LegSubgraph.IsEdge` in terms of `G.mate`. -/
 @[grind =] theorem isEdge_iff {H : LegSubgraph G} {d : D} :
     H.IsEdge d ↔ d ∈ H.darts ∧ ¬ G.mate d = d ∧ G.mate d ∈ H.darts := Iff.rfl
@@ -332,15 +363,19 @@ theorem isEdge_def (H : LegSubgraph G) (d : D) :
 `G.mate d ∉ H.darts`. -/
 @[expose] def IsLeg (H : LegSubgraph G) (d : D) : Prop :=
   d ∈ H.darts ∧ (G.IsSemiEdge d ∨ G.mate d ∉ H.darts)
+
 /-- Definitional unfolding of `PaperLib.SemiEdgeGraph.LegSubgraph.IsLeg`. -/
 theorem isLeg_def (H : LegSubgraph G) (d : D) :
     H.IsLeg d = (d ∈ H.darts ∧ (G.IsSemiEdge d ∨ G.mate d ∉ H.darts)) := rfl
+
 /-- Characterization of `PaperLib.SemiEdgeGraph.LegSubgraph.IsLeg` in terms of `G.mate`. -/
 @[grind =] theorem isLeg_iff {H : LegSubgraph G} {d : D} :
     H.IsLeg d ↔ d ∈ H.darts ∧ (G.mate d = d ∨ G.mate d ∉ H.darts) := Iff.rfl
+
 /-- The terminal vertex of every internal edge dart of `H` belongs to `H.verts`. -/
 theorem IsEdge.term_mem {H : LegSubgraph G} {d : D} (hd : H.IsEdge d) : G.term d ∈ H.verts :=
   H.inc_mem hd.2.2
+
 /-- Internal edge darts of `H` are closed under `G.mate`. -/
 theorem IsEdge.mate {H : LegSubgraph G} {d : D} (hd : H.IsEdge d) : H.IsEdge (G.mate d) :=
   ⟨hd.2.2, mt isSemiEdge_mate.mp hd.2.1, by rw [G.mate_mate]; exact hd.1⟩
@@ -381,10 +416,12 @@ theorem isEdge_iff_of_isMateClosed {H : LegSubgraph G} (hM : G.IsMateClosed H.da
 /-- Initial vertex coercion for `H.toSemiEdgeGraph`. -/
 @[simp, grind =] theorem toSemiEdgeGraph_inc_coe (H : LegSubgraph G) (d : H.darts) :
     (H.toSemiEdgeGraph.inc d : V) = G.inc d.1 := rfl
+
 /-- Underlying dart of `H.toSemiEdgeGraph.mate d` when `G.mate d.1 ∈ H.darts`. -/
 @[simp] theorem toSemiEdgeGraph_mate_coe_of_mem (H : LegSubgraph G) (d : H.darts)
     (hm : G.mate d.1 ∈ H.darts) : (H.toSemiEdgeGraph.mate d : D) = G.mate d.1 :=
   congrArg Subtype.val (dite_eq_left hm)
+
 /-- `H.toSemiEdgeGraph.mate` fixes `d` whenever `G.mate d.1 ∉ H.darts`. -/
 @[simp] theorem toSemiEdgeGraph_mate_of_notMem (H : LegSubgraph G) (d : H.darts)
     (hm : G.mate d.1 ∉ H.darts) : H.toSemiEdgeGraph.mate d = d := dite_eq_right hm
@@ -423,15 +460,18 @@ theorem not_isSemiEdge_toSemiEdgeGraph_iff {H : LegSubgraph G} {d : H.darts} :
 /-- Forward underlying-dart evaluation of `dartSetToSemiEdgeGraphEquiv`. -/
 @[simp] theorem dartSetToSemiEdgeGraphEquiv_apply_coe (H : LegSubgraph G) (v : H.verts)
     (d : H.toSemiEdgeGraph.dartSet v) : (H.dartSetToSemiEdgeGraphEquiv v d : D) = d.1.1 := rfl
+
 /-- Inverse underlying-dart evaluation of `dartSetToSemiEdgeGraphEquiv`. -/
 @[simp] theorem dartSetToSemiEdgeGraphEquiv_symm_apply_coe (H : LegSubgraph G) (v : H.verts)
     (d : H.dartSetAt v.1) :
     (((H.dartSetToSemiEdgeGraphEquiv v).symm d : H.toSemiEdgeGraph.dartSet v).1 : D) = d.1 := rfl
+
 /-- Extended vertex degree in `H.toSemiEdgeGraph` equals `(H.dartSetAt v.1).encard`. -/
 @[simp] theorem eDegree_toSemiEdgeGraph (H : LegSubgraph G) (v : H.verts) :
     H.toSemiEdgeGraph.eDegree v = (H.dartSetAt v.1).encard := by
   rw [eDegree_def, Set.encard, Set.encard]
   exact ENat.card_congr (H.dartSetToSemiEdgeGraphEquiv v)
+
 /-- Natural vertex degree in `H.toSemiEdgeGraph` equals `(H.dartSetAt v.1).ncard`. -/
 @[simp] theorem degree_toSemiEdgeGraph (H : LegSubgraph G) (v : H.verts) :
     H.toSemiEdgeGraph.degree v = (H.dartSetAt v.1).ncard := by
@@ -730,10 +770,12 @@ theorem restrictIsAxialFunction {G : SemiEdgeGraph V D} {conn : G.Connection} {R
 @[simp] theorem toGKMGraph_graph {R : Type w} [CommRing R] {M : Type z} [AddCommGroup M]
     [Module R M] (𝒢 : GKMGraph V D R M) (H : 𝒢.graph.LegSubgraph) (hH : H.IsConnClosed 𝒢.conn) :
     (H.toGKMGraph 𝒢 hH).graph = H.toSemiEdgeGraph := rfl
+
 /-- Underlying connection of `H.toGKMGraph 𝒢 hH`. -/
 @[simp] theorem toGKMGraph_conn {R : Type w} [CommRing R] {M : Type z} [AddCommGroup M]
     [Module R M] (𝒢 : GKMGraph V D R M) (H : 𝒢.graph.LegSubgraph) (hH : H.IsConnClosed 𝒢.conn) :
     (H.toGKMGraph 𝒢 hH).conn = H.restrictConnection hH := rfl
+
 /-- Axial weight evaluation on `H.toGKMGraph 𝒢 hH`. -/
 @[simp] theorem toGKMGraph_axial {R : Type w} [CommRing R] {M : Type z} [AddCommGroup M]
     [Module R M] (𝒢 : GKMGraph V D R M) (H : 𝒢.graph.LegSubgraph) (hH : H.IsConnClosed 𝒢.conn)

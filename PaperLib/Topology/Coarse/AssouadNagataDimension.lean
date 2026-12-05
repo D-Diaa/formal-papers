@@ -69,9 +69,11 @@ variable {X Y Z : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] [PseudoMetr
 `c ≥ 0` and `b ≥ 0` such that `dist (f x) (f y) ≤ c * dist x y + b` for all `x, y : X`. -/
 def IsAsymptoticallyLipschitz (f : X → Y) : Prop :=
   ∃ c b : ℝ, 0 ≤ c ∧ 0 ≤ b ∧ ∀ x y : X, dist (f x) (f y) ≤ c * dist x y + b
+
 theorem isAsymptoticallyLipschitz_def (f : X → Y) :
     IsAsymptoticallyLipschitz f ↔
       ∃ c b : ℝ, 0 ≤ c ∧ 0 ≤ b ∧ ∀ x y : X, dist (f x) (f y) ≤ c * dist x y + b := .rfl
+
 /-- `IsAsymptoticallyLipschitz f` is equivalent to the same bound with `0 < c`. -/
 theorem isAsymptoticallyLipschitz_iff_pos {f : X → Y} :
     IsAsymptoticallyLipschitz f ↔
@@ -79,9 +81,11 @@ theorem isAsymptoticallyLipschitz_iff_pos {f : X → Y} :
   ⟨fun ⟨c, b, hc, hb, h⟩ ↦ ⟨c + 1, b, by linarith, hb, fun x y ↦ by
       have hd : 0 ≤ dist x y := dist_nonneg; nlinarith [h x y]⟩,
     fun ⟨c, b, hc, hb, h⟩ ↦ ⟨c, b, hc.le, hb, h⟩⟩
+
 /-- The identity map on any pseudometric space is asymptotically Lipschitz. -/
 theorem isAsymptoticallyLipschitz_id : IsAsymptoticallyLipschitz (id : X → X) :=
   ⟨1, 0, zero_le_one, le_rfl, fun x y ↦ by simp⟩
+
 /-- Composition of asymptotically Lipschitz maps is asymptotically Lipschitz. -/
 theorem IsAsymptoticallyLipschitz.comp {g : Y → Z} {f : X → Y}
     (hg : IsAsymptoticallyLipschitz g) (hf : IsAsymptoticallyLipschitz f) :
@@ -90,18 +94,22 @@ theorem IsAsymptoticallyLipschitz.comp {g : Y → Z} {f : X → Y}
   refine ⟨c₂ * c₁, c₂ * b₁ + b₂, by positivity, by positivity, fun x y ↦ ?_⟩
   simp only [Function.comp_apply]
   linarith [mul_le_mul_of_nonneg_left (h₁ x y) hc₂, h₂ (f x) (f y)]
+
 /-- Every `LipschitzWith` map between pseudometric spaces is asymptotically Lipschitz. -/
 theorem _root_.LipschitzWith.isAsymptoticallyLipschitz {K : ℝ≥0} {f : X → Y}
     (hf : LipschitzWith K f) : IsAsymptoticallyLipschitz f :=
   ⟨K, 0, K.coe_nonneg, le_rfl, fun x y ↦ by
     simpa only [add_zero] using lipschitzWith_iff_dist_le_mul.mp hf x y⟩
+
 /-- Every isometry between pseudometric spaces is asymptotically Lipschitz. -/
 theorem _root_.Isometry.isAsymptoticallyLipschitz {f : X → Y} (hf : Isometry f) :
     IsAsymptoticallyLipschitz f := hf.lipschitzWith.isAsymptoticallyLipschitz
+
 /-- Every `(L, C)`-quasi-isometric embedding is asymptotically Lipschitz. -/
 theorem IsQuasiIsometricEmbedding.isAsymptoticallyLipschitz {L C : ℝ} {f : X → Y}
     (hf : IsQuasiIsometricEmbedding L C f) : IsAsymptoticallyLipschitz f :=
   ⟨L, C, hf.pos.le, hf.nonneg, fun x y ↦ hf.dist_le x y⟩
+
 /-- Every asymptotically Lipschitz map is bornologous under `CoarseSpace.ofPseudoMetricSpace`. -/
 theorem IsAsymptoticallyLipschitz.isBornologous {f : X → Y} (hf : IsAsymptoticallyLipschitz f) :
     @CoarseSpace.IsBornologous X Y
@@ -122,11 +130,13 @@ private lemma sInf_natCast_le_iff {P : ℕ → Prop} (hmono : ∀ {m n}, P m →
     le_sInf fun _ ⟨m, hm, hm'⟩ ↦ hm' ▸ WithTop.coe_le_coe.mpr
       (Nat.succ_le_of_lt (lt_of_not_ge fun hmn ↦ hnot (hmono hm hmn)))
   exact Nat.not_succ_le_self n (WithTop.coe_le_coe.mp (hge.trans hle))
+
 private lemma sInf_natCast_eq_top_iff {P : ℕ → Prop} :
     sInf ((Nat.cast : ℕ → WithTop ℕ) '' {k : ℕ | P k}) = ⊤ ↔ ∀ n : ℕ, ¬ P n := by
   rw [sInf_eq_top]
   exact ⟨fun h n hn ↦ WithTop.coe_ne_top (h n ⟨n, hn, rfl⟩),
     fun h _ ⟨n, hn, hn'⟩ ↦ hn' ▸ (h n hn).elim⟩
+
 private lemma sInf_natCast_eq_succ_iff {P : ℕ → Prop} (hmono : ∀ {m n}, P m → m ≤ n → P n)
     (n : ℕ) :
     sInf ((Nat.cast : ℕ → WithTop ℕ) '' {k : ℕ | P k}) = ((n + 1 : ℕ) : WithTop ℕ) ↔
@@ -143,6 +153,7 @@ private lemma sInf_natCast_eq_succ_iff {P : ℕ → Prop} (hmono : ∀ {m n}, P 
       by_contra hlt
       exact hnot (hmono ((hle_iff m).mp (hd ▸ le_rfl))
         (Nat.lt_succ_iff.mp (WithTop.coe_lt_coe.mp (lt_of_not_ge hlt))))
+
 private lemma withTop_le_of_natCast_imp {a b : WithTop ℕ} {P Q : ℕ → Prop}
     (ha : ∀ n : ℕ, a ≤ (n : WithTop ℕ) ↔ P n) (hb : ∀ n : ℕ, b ≤ (n : WithTop ℕ) ↔ Q n)
     (himp : ∀ n : ℕ, Q n → P n) : a ≤ b := by
@@ -158,16 +169,20 @@ def HasAssouadNagataDimLE (n : ℕ) (X : Type*) [PseudoMetricSpace X] : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ s : ℝ, 0 < s →
     ∃ 𝒰 : Set (Set X), IsCoverFamily 𝒰 ∧ IsBoundedCover (c * s) 𝒰 ∧
       HasScaleMultiplicityLE s (n + 1) 𝒰
+
 theorem hasAssouadNagataDimLE_def (n : ℕ) (X : Type*) [PseudoMetricSpace X] :
     HasAssouadNagataDimLE n X ↔ ∃ c : ℝ, 0 < c ∧ ∀ s : ℝ, 0 < s →
       ∃ 𝒰 : Set (Set X), IsCoverFamily 𝒰 ∧ IsBoundedCover (c * s) 𝒰 ∧
         HasScaleMultiplicityLE s (n + 1) 𝒰 := .rfl
+
 /-- The **Assouad--Nagata dimension** `dim_AN(X) ∈ WithTop ℕ` of a pseudometric space `X`. -/
 noncomputable def assouadNagataDim (X : Type*) [PseudoMetricSpace X] : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAssouadNagataDimLE n X})
+
 theorem assouadNagataDim_def (X : Type*) [PseudoMetricSpace X] :
     assouadNagataDim X =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAssouadNagataDimLE n X}) := rfl
+
 /-- A pseudometric space `X` has **asymptotic Assouad--Nagata dimension at most `n`** if there
 exist `c > 0, b ≥ 0` such that every `s > 0` admits a `(c * s + b)`-bounded cover of
 `s`-multiplicity `≤ n + 1`. -/
@@ -175,13 +190,16 @@ def HasAsymptoticAssouadNagataDimLE (n : ℕ) (X : Type*) [PseudoMetricSpace X] 
   ∃ c b : ℝ, 0 < c ∧ 0 ≤ b ∧ ∀ s : ℝ, 0 < s →
     ∃ 𝒰 : Set (Set X), IsCoverFamily 𝒰 ∧ IsBoundedCover (c * s + b) 𝒰 ∧
       HasScaleMultiplicityLE s (n + 1) 𝒰
+
 theorem hasAsymptoticAssouadNagataDimLE_def (n : ℕ) (X : Type*) [PseudoMetricSpace X] :
     HasAsymptoticAssouadNagataDimLE n X ↔ ∃ c b : ℝ, 0 < c ∧ 0 ≤ b ∧ ∀ s : ℝ, 0 < s →
       ∃ 𝒰 : Set (Set X), IsCoverFamily 𝒰 ∧ IsBoundedCover (c * s + b) 𝒰 ∧
         HasScaleMultiplicityLE s (n + 1) 𝒰 := .rfl
+
 /-- The **asymptotic Assouad--Nagata dimension** `asdim_AN(X) ∈ WithTop ℕ` of `X`. -/
 noncomputable def asymptoticAssouadNagataDim (X : Type*) [PseudoMetricSpace X] : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAsymptoticAssouadNagataDimLE n X})
+
 theorem asymptoticAssouadNagataDim_def (X : Type*) [PseudoMetricSpace X] :
     asymptoticAssouadNagataDim X =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAsymptoticAssouadNagataDimLE n X}) := rfl
@@ -194,18 +212,23 @@ theorem HasAssouadNagataDimLE.mono {m n : ℕ} (h : HasAssouadNagataDimLE m X) (
   let ⟨c, hc, hcov⟩ := h
   ⟨c, hc, fun s hs ↦ let ⟨𝒰, hC, hB, hM⟩ := hcov s hs
     ⟨𝒰, hC, hB, hM.mono_nat (Nat.add_le_add_right hmn 1)⟩⟩
+
 @[simp, grind =] theorem assouadNagataDim_le_natCast_iff {n : ℕ} :
     assouadNagataDim X ≤ (n : WithTop ℕ) ↔ HasAssouadNagataDimLE n X :=
   sInf_natCast_le_iff (fun h hmn ↦ h.mono hmn) n
+
 @[simp, grind =] theorem assouadNagataDim_eq_zero_iff :
     assouadNagataDim X = 0 ↔ HasAssouadNagataDimLE 0 X := by
   rw [← nonpos_iff_eq_zero]; exact assouadNagataDim_le_natCast_iff (n := 0)
+
 @[simp] theorem assouadNagataDim_eq_top_iff :
     assouadNagataDim X = ⊤ ↔ ∀ n : ℕ, ¬ HasAssouadNagataDimLE n X := sInf_natCast_eq_top_iff
+
 theorem assouadNagataDim_eq_natCast_iff {n : ℕ} :
     assouadNagataDim X = ((n + 1 : ℕ) : WithTop ℕ) ↔
       HasAssouadNagataDimLE (n + 1) X ∧ ¬ HasAssouadNagataDimLE n X :=
   sInf_natCast_eq_succ_iff (fun h hmn ↦ h.mono hmn) n
+
 /-- Monotonicity of `HasAsymptoticAssouadNagataDimLE` in the dimension bound `n`. -/
 theorem HasAsymptoticAssouadNagataDimLE.mono {m n : ℕ}
     (h : HasAsymptoticAssouadNagataDimLE m X) (hmn : m ≤ n) :
@@ -213,15 +236,19 @@ theorem HasAsymptoticAssouadNagataDimLE.mono {m n : ℕ}
   let ⟨c, b, hc, hb, hcov⟩ := h
   ⟨c, b, hc, hb, fun s hs ↦ let ⟨𝒰, hC, hB, hM⟩ := hcov s hs
     ⟨𝒰, hC, hB, hM.mono_nat (Nat.add_le_add_right hmn 1)⟩⟩
+
 @[simp, grind =] theorem asymptoticAssouadNagataDim_le_natCast_iff {n : ℕ} :
     asymptoticAssouadNagataDim X ≤ (n : WithTop ℕ) ↔ HasAsymptoticAssouadNagataDimLE n X :=
   sInf_natCast_le_iff (fun h hmn ↦ h.mono hmn) n
+
 @[simp, grind =] theorem asymptoticAssouadNagataDim_eq_zero_iff :
     asymptoticAssouadNagataDim X = 0 ↔ HasAsymptoticAssouadNagataDimLE 0 X := by
   rw [← nonpos_iff_eq_zero]; exact asymptoticAssouadNagataDim_le_natCast_iff (n := 0)
+
 @[simp] theorem asymptoticAssouadNagataDim_eq_top_iff :
     asymptoticAssouadNagataDim X = ⊤ ↔ ∀ n : ℕ, ¬ HasAsymptoticAssouadNagataDimLE n X :=
   sInf_natCast_eq_top_iff
+
 theorem asymptoticAssouadNagataDim_eq_natCast_iff {n : ℕ} :
     asymptoticAssouadNagataDim X = ((n + 1 : ℕ) : WithTop ℕ) ↔
       HasAsymptoticAssouadNagataDimLE (n + 1) X ∧ ¬ HasAsymptoticAssouadNagataDimLE n X :=
@@ -232,6 +259,7 @@ theorem HasAssouadNagataDimLE.hasAsymptoticAssouadNagataDimLE {n : ℕ}
     (h : HasAssouadNagataDimLE n X) : HasAsymptoticAssouadNagataDimLE n X :=
   let ⟨c, hc, hcov⟩ := h
   ⟨c, 0, hc, le_rfl, fun s hs ↦ by simpa only [add_zero] using hcov s hs⟩
+
 /-- `HasAsymptoticAssouadNagataDimLE n X` implies `CoarseSpace.HasAsymptoticDimLE n X`. -/
 theorem HasAsymptoticAssouadNagataDimLE.hasAsymptoticDimLE {n : ℕ}
     (h : HasAsymptoticAssouadNagataDimLE n X) :
@@ -239,16 +267,19 @@ theorem HasAsymptoticAssouadNagataDimLE.hasAsymptoticDimLE {n : ℕ}
   obtain ⟨c, b, hc, hb, hcov⟩ := h
   refine CoarseSpace.hasAsymptoticDimLE_ofPseudoMetricSpace_iff_scaleMultiplicity.mpr fun r hr ↦ ?_
   obtain ⟨𝒰, hC, hB, hM⟩ := hcov r hr; exact ⟨c * r + b, by positivity, 𝒰, hC, hB, hM⟩
+
 /-- `HasAssouadNagataDimLE n X` implies `CoarseSpace.HasAsymptoticDimLE n X`. -/
 theorem HasAssouadNagataDimLE.hasAsymptoticDimLE {n : ℕ} (h : HasAssouadNagataDimLE n X) :
     @CoarseSpace.HasAsymptoticDimLE n X (CoarseSpace.ofPseudoMetricSpace X) :=
   h.hasAsymptoticAssouadNagataDimLE.hasAsymptoticDimLE
+
 variable (X) in
 /-- Canonical dimension inequality `asdim_AN(X) ≤ dim_AN(X)`. -/
 theorem asymptoticAssouadNagataDim_le_assouadNagataDim :
     asymptoticAssouadNagataDim X ≤ assouadNagataDim X :=
   withTop_le_of_natCast_imp (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff)
     (fun _ ↦ assouadNagataDim_le_natCast_iff) fun _ h ↦ h.hasAsymptoticAssouadNagataDimLE
+
 variable (X) in
 /-- Canonical dimension inequality `asdim(X) ≤ asdim_AN(X)`. -/
 theorem asymptoticDim_le_asymptoticAssouadNagataDim :
@@ -257,6 +288,7 @@ theorem asymptoticDim_le_asymptoticAssouadNagataDim :
   withTop_le_of_natCast_imp
     (fun n ↦ @CoarseSpace.asymptoticDim_le_natCast_iff X (CoarseSpace.ofPseudoMetricSpace X) n)
     (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff) fun _ h ↦ h.hasAsymptoticDimLE
+
 variable (X) in
 /-- Canonical dimension inequality `asdim(X) ≤ dim_AN(X)`. -/
 theorem asymptoticDim_le_assouadNagataDim :
@@ -321,11 +353,13 @@ theorem hasAssouadNagataDimLE_iff_lebesgue {n : ℕ} {X : Type*} [PseudoMetricSp
         ∃ 𝒰 : Set (Set X), IsBoundedCover (c * s) 𝒰 ∧
           HasPointMultiplicityLE (n + 1) 𝒰 ∧ HasLebesgueNumberGE s 𝒰 :=
   (hasAssouadNagataDimLE_tfae n X).out 1 2
+
 theorem hasAssouadNagataDimLE_iff_coloring {n : ℕ} {X : Type*} [PseudoMetricSpace X] :
     HasAssouadNagataDimLE n X ↔
       ∃ c : ℝ, 0 < c ∧ ∀ s : ℝ, 0 < s →
         ∃ 𝒰 : Fin (n + 1) → Set (Set X), HasMetricColoring s (c * s) n 𝒰 :=
   (hasAssouadNagataDimLE_tfae n X).out 1 3
+
 theorem hasAssouadNagataDimLE_iff_refines {n : ℕ} {X : Type*} [PseudoMetricSpace X] :
     HasAssouadNagataDimLE n X ↔
       ∃ c : ℝ, 0 < c ∧ ∀ s : ℝ, 0 < s → ∀ 𝒱 : Set (Set X), IsBoundedCover s 𝒱 →
@@ -386,17 +420,20 @@ theorem hasAsymptoticAssouadNagataDimLE_iff_lebesgue {n : ℕ} {X : Type*} [Pseu
         ∃ 𝒰 : Set (Set X), IsBoundedCover (c * s + b) 𝒰 ∧
           HasPointMultiplicityLE (n + 1) 𝒰 ∧ HasLebesgueNumberGE s 𝒰 :=
   (hasAsymptoticAssouadNagataDimLE_tfae n X).out 1 2
+
 theorem hasAsymptoticAssouadNagataDimLE_iff_coloring {n : ℕ} {X : Type*} [PseudoMetricSpace X] :
     HasAsymptoticAssouadNagataDimLE n X ↔
       ∃ c b : ℝ, 0 < c ∧ 0 ≤ b ∧ ∀ s : ℝ, 0 < s →
         ∃ 𝒰 : Fin (n + 1) → Set (Set X), HasMetricColoring s (c * s + b) n 𝒰 :=
   (hasAsymptoticAssouadNagataDimLE_tfae n X).out 1 3
+
 theorem hasAsymptoticAssouadNagataDimLE_iff_largeScale {n : ℕ} {X : Type*} [PseudoMetricSpace X] :
     HasAsymptoticAssouadNagataDimLE n X ↔
       ∃ c s₀ : ℝ, 0 < c ∧ 0 < s₀ ∧ ∀ s : ℝ, s₀ ≤ s →
         ∃ 𝒰 : Set (Set X), IsCoverFamily 𝒰 ∧ IsBoundedCover (c * s) 𝒰 ∧
           HasScaleMultiplicityLE s (n + 1) 𝒰 :=
   (hasAsymptoticAssouadNagataDimLE_tfae n X).out 1 4
+
 theorem hasAsymptoticAssouadNagataDimLE_iff_largeScale_coloring {n : ℕ} {X : Type*}
     [PseudoMetricSpace X] :
     HasAsymptoticAssouadNagataDimLE n X ↔
@@ -416,6 +453,7 @@ theorem HasAssouadNagataDimLE.exists_cover_two_scales {n : ℕ} {X : Type*} [Pse
   obtain ⟨𝒲, hCov, hBdd, hMult⟩ := hcov (r + s) (by linarith)
   exact ⟨thicken s '' 𝒲, (isBoundedCover_image_thicken hBdd).mono_bound (by nlinarith),
     hasScaleMultiplicityLE_image_thicken hMult, hasLebesgueNumberGE_image_thicken hCov⟩
+
 /-- **Two-scale affine thickening** for `HasAsymptoticAssouadNagataDimLE`: simultaneously
 achieves `r`-multiplicity `≤ n + 1`, Lebesgue number `≥ s`, and bound `c * (r + s) + b`. -/
 theorem HasAsymptoticAssouadNagataDimLE.exists_cover_two_scales {n : ℕ} {X : Type*}
@@ -436,12 +474,14 @@ end Characterizations
 private lemma isCoverFamily_image_preimage {X Y : Type*} (f : X → Y) {𝒲 : Set (Set Y)}
     (hCov : IsCoverFamily 𝒲) : IsCoverFamily ((fun W ↦ f ⁻¹' W) '' 𝒲) := fun x ↦
   let ⟨W, hW, hfx⟩ := hCov (f x); ⟨f ⁻¹' W, mem_image_of_mem _ hW, hfx⟩
+
 private lemma isBoundedCover_image_preimage {X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {f : X → Y} {K A D : ℝ} (hK : 0 ≤ K)
     (hlo : ∀ x y : X, dist x y ≤ K * dist (f x) (f y) + A) {𝒲 : Set (Set Y)}
     (hBdd : IsBoundedCover D 𝒲) : IsBoundedCover (K * D + A) ((fun W ↦ f ⁻¹' W) '' 𝒲) := by
   rintro _ ⟨W, hW, rfl⟩ x hx y hy
   linarith [mul_le_mul_of_nonneg_left (hBdd W hW _ hx _ hy) hK, hlo x y]
+
 private lemma hasScaleMultiplicityLE_image_preimage {X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {f : X → Y} {L C s : ℝ} {m : ℕ} (hL : 0 ≤ L)
     (hhi : ∀ x y : X, dist (f x) (f y) ≤ L * dist x y + C) {𝒲 : Set (Set Y)}
@@ -480,15 +520,18 @@ theorem _root_.BiLipschitzWith.hasAssouadNagataDimLE {K₁ K₂ : ℝ≥0} {f : 
       rw [add_zero]; exact (hdist x y).2.trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) dist_nonneg))
       (by simpa only [add_zero] using hMult)⟩
+
 /-- Monotonicity of `assouadNagataDim` along a `(K₁, K₂)`-bi-Lipschitz map. -/
 theorem _root_.BiLipschitzWith.assouadNagataDim_le {K₁ K₂ : ℝ≥0} {f : X → Y}
     (hf : BiLipschitzWith K₁ K₂ f) : assouadNagataDim X ≤ assouadNagataDim Y :=
   withTop_le_of_natCast_imp (fun _ ↦ assouadNagataDim_le_natCast_iff)
     (fun _ ↦ assouadNagataDim_le_natCast_iff) fun _ h ↦ hf.hasAssouadNagataDimLE h
+
 /-- Bi-Lipschitz equivalences preserve `assouadNagataDim`. -/
 theorem _root_.Equiv.assouadNagataDim_eq_of_biLipschitzWith {K₁ K₂ : ℝ≥0} {e : X ≃ Y}
     (he : BiLipschitzWith K₁ K₂ e) : assouadNagataDim X = assouadNagataDim Y :=
   le_antisymm he.assouadNagataDim_le (e.biLipschitzWith_symm he).assouadNagataDim_le
+
 /-- Pullback of `HasAssouadNagataDimLE` along a map with positive real bi-Lipschitz constants. -/
 theorem hasAssouadNagataDimLE_of_bilipschitz {c₁ c₂ : ℝ} {f : X → Y} (hc₁ : 0 < c₁)
     (hc₂ : 0 < c₂) (hf : ∀ x y : X, c₁ * dist x y ≤ dist (f x) (f y) ∧
@@ -498,6 +541,7 @@ theorem hasAssouadNagataDimLE_of_bilipschitz {c₁ c₂ : ℝ} {f : X → Y} (hc
       have hmul := mul_le_mul_of_nonneg_left (hf x y).1 (inv_nonneg.mpr hc₁.le)
       rwa [inv_mul_cancel_left₀ hc₁.ne'] at hmul, (hf x y).2⟩ :
     BiLipschitzWith ⟨c₁⁻¹, inv_nonneg.mpr hc₁.le⟩ ⟨c₂, hc₂.le⟩ f).hasAssouadNagataDimLE hY
+
 /-- Monotonicity of `assouadNagataDim` along a map with positive real bi-Lipschitz constants. -/
 theorem assouadNagataDim_le_of_bilipschitz {c₁ c₂ : ℝ} {f : X → Y} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hf : ∀ x y : X, c₁ * dist x y ≤ dist (f x) (f y) ∧ dist (f x) (f y) ≤ c₂ * dist x y) :
@@ -505,20 +549,25 @@ theorem assouadNagataDim_le_of_bilipschitz {c₁ c₂ : ℝ} {f : X → Y} (hc�
   withTop_le_of_natCast_imp (fun _ ↦ assouadNagataDim_le_natCast_iff)
     (fun _ ↦ assouadNagataDim_le_natCast_iff) fun _ h ↦
     hasAssouadNagataDimLE_of_bilipschitz hc₁ hc₂ hf h
+
 /-- Pullback of `HasAssouadNagataDimLE` along an isometry. -/
 theorem _root_.Isometry.hasAssouadNagataDimLE {f : X → Y} (hf : Isometry f) {n : ℕ}
     (hY : HasAssouadNagataDimLE n Y) : HasAssouadNagataDimLE n X :=
   hf.biLipschitzWith.hasAssouadNagataDimLE hY
+
 /-- Monotonicity of `assouadNagataDim` along an isometry. -/
 theorem _root_.Isometry.assouadNagataDim_le {f : X → Y} (hf : Isometry f) :
     assouadNagataDim X ≤ assouadNagataDim Y := hf.biLipschitzWith.assouadNagataDim_le
+
 /-- Isometric equivalences preserve `assouadNagataDim`. -/
 theorem _root_.IsometryEquiv.assouadNagataDim_eq (e : X ≃ᵢ Y) :
     assouadNagataDim X = assouadNagataDim Y :=
   le_antisymm e.isometry.assouadNagataDim_le e.symm.isometry.assouadNagataDim_le
+
 /-- Subspace monotonicity of `HasAssouadNagataDimLE`. -/
 theorem HasAssouadNagataDimLE.subtype {n : ℕ} (S : Set Y) (hY : HasAssouadNagataDimLE n Y) :
     HasAssouadNagataDimLE n S := isometry_subtype_coe.hasAssouadNagataDimLE hY
+
 /-- Subspace monotonicity of `assouadNagataDim`. -/
 theorem assouadNagataDim_subtype_le (S : Set Y) : assouadNagataDim S ≤ assouadNagataDim Y :=
   isometry_subtype_coe.assouadNagataDim_le
@@ -537,6 +586,7 @@ theorem IsQuasiIsometricEmbedding.hasAsymptoticAssouadNagataDimLE {L C : ℝ} {f
   exact ⟨(fun W ↦ f ⁻¹' W) '' 𝒲, isCoverFamily_image_preimage f hCov,
     (isBoundedCover_image_preimage hL.le hlo hBdd).mono_bound (by ring_nf; exact le_rfl),
     hasScaleMultiplicityLE_image_preimage hL.le (fun x y ↦ hf.dist_le x y) hMult⟩
+
 /-- Monotonicity of `asymptoticAssouadNagataDim` along a quasi-isometric embedding. -/
 theorem IsQuasiIsometricEmbedding.asymptoticAssouadNagataDim_le {L C : ℝ} {f : X → Y}
     (hf : IsQuasiIsometricEmbedding L C f) :
@@ -544,12 +594,14 @@ theorem IsQuasiIsometricEmbedding.asymptoticAssouadNagataDim_le {L C : ℝ} {f :
   withTop_le_of_natCast_imp (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff)
     (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff) fun _ h ↦
     hf.hasAsymptoticAssouadNagataDimLE h
+
 theorem IsQuasiIsometry.hasAsymptoticAssouadNagataDimLE_iff {L C : ℝ} {f : X → Y}
     (hf : IsQuasiIsometry L C f) {n : ℕ} :
     HasAsymptoticAssouadNagataDimLE n X ↔ HasAsymptoticAssouadNagataDimLE n Y := by
   obtain ⟨g, hg, -, -⟩ := hf.exists_quasiInverse
   exact ⟨hg.isQuasiIsometricEmbedding.hasAsymptoticAssouadNagataDimLE,
     hf.isQuasiIsometricEmbedding.hasAsymptoticAssouadNagataDimLE⟩
+
 /-- **Quasi-isometry invariance of `asymptoticAssouadNagataDim`** (map form). -/
 theorem IsQuasiIsometry.asymptoticAssouadNagataDim_eq {L C : ℝ} {f : X → Y}
     (hf : IsQuasiIsometry L C f) :
@@ -557,43 +609,53 @@ theorem IsQuasiIsometry.asymptoticAssouadNagataDim_eq {L C : ℝ} {f : X → Y}
   obtain ⟨g, hg, -, -⟩ := hf.exists_quasiInverse
   exact le_antisymm hf.isQuasiIsometricEmbedding.asymptoticAssouadNagataDim_le
     hg.isQuasiIsometricEmbedding.asymptoticAssouadNagataDim_le
+
 theorem IsQuasiIsometric.hasAsymptoticAssouadNagataDimLE_iff (h : IsQuasiIsometric X Y) {n : ℕ} :
     HasAsymptoticAssouadNagataDimLE n X ↔ HasAsymptoticAssouadNagataDimLE n Y :=
   let ⟨_, _, _, hf⟩ := h; hf.hasAsymptoticAssouadNagataDimLE_iff
+
 /-- **Quasi-isometric equivalence invariance of `asymptoticAssouadNagataDim`**. -/
 theorem IsQuasiIsometric.asymptoticAssouadNagataDim_eq (h : IsQuasiIsometric X Y) :
     asymptoticAssouadNagataDim X = asymptoticAssouadNagataDim Y :=
   let ⟨_, _, _, hf⟩ := h; hf.asymptoticAssouadNagataDim_eq
+
 /-- Pullback of `HasAsymptoticAssouadNagataDimLE` along an isometry. -/
 theorem _root_.Isometry.hasAsymptoticAssouadNagataDimLE {f : X → Y} (hf : Isometry f) {n : ℕ}
     (hY : HasAsymptoticAssouadNagataDimLE n Y) : HasAsymptoticAssouadNagataDimLE n X :=
   hf.isQuasiIsometricEmbedding.hasAsymptoticAssouadNagataDimLE hY
+
 /-- Monotonicity of `asymptoticAssouadNagataDim` along an isometry. -/
 theorem _root_.Isometry.asymptoticAssouadNagataDim_le {f : X → Y} (hf : Isometry f) :
     asymptoticAssouadNagataDim X ≤ asymptoticAssouadNagataDim Y :=
   hf.isQuasiIsometricEmbedding.asymptoticAssouadNagataDim_le
+
 /-- Isometric equivalences preserve `asymptoticAssouadNagataDim`. -/
 theorem _root_.IsometryEquiv.asymptoticAssouadNagataDim_eq (e : X ≃ᵢ Y) :
     asymptoticAssouadNagataDim X = asymptoticAssouadNagataDim Y :=
   e.isQuasiIsometry.asymptoticAssouadNagataDim_eq
+
 /-- Subspace monotonicity of `HasAsymptoticAssouadNagataDimLE`. -/
 theorem HasAsymptoticAssouadNagataDimLE.subtype {n : ℕ} (S : Set Y)
     (hY : HasAsymptoticAssouadNagataDimLE n Y) : HasAsymptoticAssouadNagataDimLE n S :=
   isometry_subtype_coe.hasAsymptoticAssouadNagataDimLE hY
+
 /-- Subspace monotonicity of `asymptoticAssouadNagataDim`. -/
 theorem asymptoticAssouadNagataDim_subtype_le (S : Set Y) :
     asymptoticAssouadNagataDim S ≤ asymptoticAssouadNagataDim Y :=
   isometry_subtype_coe.asymptoticAssouadNagataDim_le
+
 /-- The inclusion of an `R`-coarsely dense subset `S ⊆ Y` (`0 ≤ R`) is a `(1, R)`-quasi-isometry. -/
 theorem isQuasiIsometry_subtypeVal_of_forall_dist_le {S : Set Y} {R : ℝ} (hR : 0 ≤ R)
     (hS : ∀ y : Y, ∃ x ∈ S, dist x y ≤ R) : IsQuasiIsometry 1 R (Subtype.val : S → Y) :=
   ⟨isometry_subtype_coe.isQuasiIsometricEmbedding.mono le_rfl hR, fun y ↦
     let ⟨x, hx, hxy⟩ := hS y; ⟨⟨x, hx⟩, hxy⟩⟩
+
 /-- Every `R`-coarsely dense subset `S ⊆ Y` has `asdim_AN S = asdim_AN Y`. -/
 theorem asymptoticAssouadNagataDim_subtype_eq_of_forall_dist_le {S : Set Y} {R : ℝ} (hR : 0 ≤ R)
     (hS : ∀ y : Y, ∃ x ∈ S, dist x y ≤ R) :
     asymptoticAssouadNagataDim S = asymptoticAssouadNagataDim Y :=
   (isQuasiIsometry_subtypeVal_of_forall_dist_le hR hS).asymptoticAssouadNagataDim_eq
+
 /-- Every coarsely dense subset `S ⊆ Y` has `asdim_AN S = asdim_AN Y`. -/
 theorem asymptoticAssouadNagataDim_subtype_eq_of_isCoarselyDense {S : Set Y}
     (hS : @CoarseSpace.IsCoarselyDense Y (CoarseSpace.ofPseudoMetricSpace Y) S) :
@@ -623,10 +685,12 @@ theorem hasAsymptoticAssouadNagataDimLE_zero_of_boundedSpace [BoundedSpace X] :
   refine ⟨1, max 0 D, zero_lt_one, le_max_left _ _, fun s hs ↦
     ⟨{Set.univ}, isCoverFamily_singleton_univ, ?_, hasScaleMultiplicityLE_singleton_univ s⟩⟩
   rintro _ rfl x _ y _; linarith [(hD x y).trans (le_max_right 0 D)]
+
 /-- Every bounded pseudometric space has `asymptoticAssouadNagataDim X = 0`. -/
 theorem asymptoticAssouadNagataDim_of_boundedSpace [BoundedSpace X] :
     asymptoticAssouadNagataDim X = 0 :=
   asymptoticAssouadNagataDim_eq_zero_iff.mpr hasAsymptoticAssouadNagataDimLE_zero_of_boundedSpace
+
 /-- Every finite pseudometric space has `HasAssouadNagataDimLE 0 X`. -/
 theorem hasAssouadNagataDimLE_zero_of_finite [Finite X] : HasAssouadNagataDimLE 0 X := by
   classical
@@ -671,15 +735,19 @@ theorem hasAssouadNagataDimLE_zero_of_finite [Finite X] : HasAssouadNagataDimLE 
          have h0 : dist x y = 0 := by
            by_contra hne; exact hS ⟨dist x y, hmemS (lt_of_le_of_ne dist_nonneg (Ne.symm hne))⟩
          linarith, hasScaleMultiplicityLE_singleton_univ s⟩⟩
+
 /-- Every finite pseudometric space has `assouadNagataDim X = 0`. -/
 theorem assouadNagataDim_of_finite [Finite X] : assouadNagataDim X = 0 :=
   assouadNagataDim_eq_zero_iff.mpr hasAssouadNagataDimLE_zero_of_finite
+
 /-- Every subsingleton pseudometric space has `HasAssouadNagataDimLE 0 X`. -/
 theorem hasAssouadNagataDimLE_zero_of_subsingleton [Subsingleton X] :
     HasAssouadNagataDimLE 0 X := hasAssouadNagataDimLE_zero_of_finite
+
 /-- Every subsingleton pseudometric space has `assouadNagataDim X = 0`. -/
 theorem assouadNagataDim_of_subsingleton [Subsingleton X] : assouadNagataDim X = 0 :=
   assouadNagataDim_of_finite
+
 /-- Every ultrametric pseudometric space (`IsUltrametricDist X`) has `HasAssouadNagataDimLE 0 X`. -/
 theorem hasAssouadNagataDimLE_zero_of_isUltrametricDist [IsUltrametricDist X] :
     HasAssouadNagataDimLE 0 X := by
@@ -696,9 +764,11 @@ theorem hasAssouadNagataDimLE_zero_of_isUltrametricDist [IsUltrametricDist X] :
   ext z; simp only [Metric.mem_closedBall]
   exact ⟨fun hz ↦ (dist_triangle_max z a x).trans (max_le hz hax),
     fun hz ↦ (dist_triangle_max z x a).trans (max_le hz (by rwa [dist_comm]))⟩
+
 /-- Every ultrametric pseudometric space has `assouadNagataDim X = 0`. -/
 theorem assouadNagataDim_of_isUltrametricDist [IsUltrametricDist X] : assouadNagataDim X = 0 :=
   assouadNagataDim_eq_zero_iff.mpr hasAssouadNagataDimLE_zero_of_isUltrametricDist
+
 /-- Every ultrametric pseudometric space has `asymptoticAssouadNagataDim X = 0`. -/
 theorem asymptoticAssouadNagataDim_of_isUltrametricDist [IsUltrametricDist X] :
     asymptoticAssouadNagataDim X = 0 :=
@@ -741,6 +811,7 @@ private lemma prod_cover_of_zero_dim {r D₁ D₂ : ℝ} {n : ℕ} {𝒰 : Set (
     have hUeq : U = U₀ :=
       Set.encard_le_one_iff.mp (hMultX x) U U₀ ⟨hU, u, Metric.mem_closedBall.mpr huvB.1, huU⟩ hU₀
     exact ⟨V, ⟨hV, v, Metric.mem_closedBall.mpr huvB.2, hvV⟩, hUeq ▸ rfl⟩
+
 private lemma isometry_prodMk_right (x₀ : X) : Isometry (fun y : Y ↦ (x₀, y)) :=
   Isometry.of_dist_eq fun y₁ y₂ ↦ by simp [Prod.dist_eq]
 
@@ -755,6 +826,7 @@ theorem hasAsymptoticDimLE_prod_of_zero {n : ℕ}
   obtain ⟨D₂, _, 𝒱, hCovY, hBddY, hMultY⟩ := hY r hr
   obtain ⟨𝒲, hCov, hBdd, hMult⟩ := prod_cover_of_zero_dim hCovX hBddX hMultX hCovY hBddY hMultY
   exact ⟨max D₁ D₂, le_max_of_le_left hD₁, 𝒲, hCov, hBdd, hMult⟩
+
 /-- Unconditional zero-dimensional product upper bound for `CoarseSpace.asymptoticDim`. -/
 theorem asymptoticDim_prod_le_of_eq_zero
     (hX : @CoarseSpace.asymptoticDim X (CoarseSpace.ofPseudoMetricSpace X) = 0) :
@@ -766,6 +838,7 @@ theorem asymptoticDim_prod_le_of_eq_zero
     (fun n ↦ @CoarseSpace.asymptoticDim_le_natCast_iff Y (CoarseSpace.ofPseudoMetricSpace Y) n)
     fun _ hY ↦ hasAsymptoticDimLE_prod_of_zero
       ((@CoarseSpace.asymptoticDim_eq_zero_iff X (CoarseSpace.ofPseudoMetricSpace X)).mp hX) hY
+
 /-- Sharp zero-dimensional product equality for `CoarseSpace.asymptoticDim` under `[Nonempty X]`. -/
 theorem asymptoticDim_prod_eq_of_eq_zero [Nonempty X]
     (hX : @CoarseSpace.asymptoticDim X (CoarseSpace.ofPseudoMetricSpace X) = 0) :
@@ -778,6 +851,7 @@ theorem asymptoticDim_prod_eq_of_eq_zero [Nonempty X]
     (fun y : Y ↦ (x₀, y)) (CoarseSpace.isCoarseEmbedding_ofPseudoMetricSpace_iff.mpr
       ⟨id, id, monotone_id, monotone_id, Filter.tendsto_id,
         fun y₁ y₂ ↦ by simp [(isometry_prodMk_right x₀).dist_eq y₁ y₂]⟩)
+
 /-- **Zero-dimensional product permanence for `asdim_AN`** (`HasAsymptoticAssouadNagataDimLE`). -/
 theorem hasAsymptoticAssouadNagataDimLE_prod_of_zero {n : ℕ}
     (hX : HasAsymptoticAssouadNagataDimLE 0 X) (hY : HasAsymptoticAssouadNagataDimLE n Y) :
@@ -789,12 +863,14 @@ theorem hasAsymptoticAssouadNagataDimLE_prod_of_zero {n : ℕ}
   exact ⟨𝒲, hCov, hBdd.mono_bound (max_le
     (add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) hs.le) (le_max_left _ _))
     (add_le_add (mul_le_mul_of_nonneg_right (le_max_right _ _) hs.le) (le_max_right _ _))), hMult⟩
+
 /-- Unconditional zero-dimensional product upper bound for `asymptoticAssouadNagataDim`. -/
 theorem asymptoticAssouadNagataDim_prod_le_of_eq_zero (hX : asymptoticAssouadNagataDim X = 0) :
     asymptoticAssouadNagataDim (X × Y) ≤ asymptoticAssouadNagataDim Y :=
   withTop_le_of_natCast_imp (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff)
     (fun _ ↦ asymptoticAssouadNagataDim_le_natCast_iff) fun _ hY ↦
     hasAsymptoticAssouadNagataDimLE_prod_of_zero (asymptoticAssouadNagataDim_eq_zero_iff.mp hX) hY
+
 /-- Sharp zero-dimensional product equality for `asdim_AN` under `[Nonempty X]`. -/
 theorem asymptoticAssouadNagataDim_prod_eq_of_eq_zero [Nonempty X]
     (hX : asymptoticAssouadNagataDim X = 0) :
@@ -802,6 +878,7 @@ theorem asymptoticAssouadNagataDim_prod_eq_of_eq_zero [Nonempty X]
   let ⟨x₀⟩ := ‹Nonempty X›
   le_antisymm (asymptoticAssouadNagataDim_prod_le_of_eq_zero hX)
     (isometry_prodMk_right x₀).asymptoticAssouadNagataDim_le
+
 /-- **Zero-dimensional product permanence for `dim_AN`** (`HasAssouadNagataDimLE`). -/
 theorem hasAssouadNagataDimLE_prod_of_zero {n : ℕ}
     (hX : HasAssouadNagataDimLE 0 X) (hY : HasAssouadNagataDimLE n Y) :
@@ -813,12 +890,14 @@ theorem hasAssouadNagataDimLE_prod_of_zero {n : ℕ}
   exact ⟨𝒲, hCov, hBdd.mono_bound (max_le
     (mul_le_mul_of_nonneg_right (le_max_left _ _) hs.le)
     (mul_le_mul_of_nonneg_right (le_max_right _ _) hs.le)), hMult⟩
+
 /-- Unconditional zero-dimensional product upper bound for `assouadNagataDim`. -/
 theorem assouadNagataDim_prod_le_of_eq_zero (hX : assouadNagataDim X = 0) :
     assouadNagataDim (X × Y) ≤ assouadNagataDim Y :=
   withTop_le_of_natCast_imp (fun _ ↦ assouadNagataDim_le_natCast_iff)
     (fun _ ↦ assouadNagataDim_le_natCast_iff) fun _ hY ↦
     hasAssouadNagataDimLE_prod_of_zero (assouadNagataDim_eq_zero_iff.mp hX) hY
+
 /-- Sharp zero-dimensional product equality for `assouadNagataDim` under `[Nonempty X]`. -/
 theorem assouadNagataDim_prod_eq_of_eq_zero [Nonempty X] (hX : assouadNagataDim X = 0) :
     assouadNagataDim (X × Y) = assouadNagataDim Y :=
@@ -857,29 +936,35 @@ theorem hasAssouadNagataDimLE_one_real : HasAssouadNagataDimLE 1 ℝ := by
       rw [hmk] at hm₁ hm₂; refine ⟨I 0 k, mem_iUnion.mpr ⟨0, k, rfl⟩, ?_, ?_⟩ <;> simpa [I]
     · have hmk : (m : ℝ) = 2 * (k : ℝ) + 1 := by exact_mod_cast (by omega : m = 2 * k + 1)
       rw [hmk] at hm₁ hm₂; refine ⟨I 1 k, mem_iUnion.mpr ⟨1, k, rfl⟩, ?_, ?_⟩ <;> simpa [I]
+
 /-- The real line `ℝ` has exact Assouad--Nagata dimension `1`. -/
 @[simp] theorem assouadNagataDim_real : assouadNagataDim ℝ = 1 :=
   le_antisymm (assouadNagataDim_le_natCast_iff.mpr hasAssouadNagataDimLE_one_real)
     (CoarseSpace.asymptoticDim_ofPseudoMetricSpace_real ▸ asymptoticDim_le_assouadNagataDim ℝ)
+
 /-- The real line `ℝ` has exact asymptotic Assouad--Nagata dimension `1`. -/
 @[simp] theorem asymptoticAssouadNagataDim_real : asymptoticAssouadNagataDim ℝ = 1 :=
   le_antisymm ((asymptoticAssouadNagataDim_le_assouadNagataDim ℝ).trans_eq assouadNagataDim_real)
     (CoarseSpace.asymptoticDim_ofPseudoMetricSpace_real ▸
       asymptoticDim_le_asymptoticAssouadNagataDim ℝ)
+
 /-- The integer lattice `ℤ` has exact asymptotic Assouad--Nagata dimension `1`. -/
 @[simp] theorem asymptoticAssouadNagataDim_int : asymptoticAssouadNagataDim ℤ = 1 :=
   isQuasiIsometric_int_real.asymptoticAssouadNagataDim_eq.trans asymptoticAssouadNagataDim_real
+
 /-- The integer lattice `ℤ` has exact Assouad--Nagata dimension `1`. -/
 @[simp] theorem assouadNagataDim_int : assouadNagataDim ℤ = 1 :=
   le_antisymm ((Isometry.of_dist_eq (f := ((↑) : ℤ → ℝ)) fun m n ↦ by
       simp only [Int.dist_eq, Real.dist_eq]).assouadNagataDim_le.trans_eq assouadNagataDim_real)
     (CoarseSpace.asymptoticDim_ofPseudoMetricSpace_int ▸ asymptoticDim_le_assouadNagataDim ℤ)
+
 /-- The compact unit interval `[0, 1]` has asymptotic Assouad--Nagata dimension `0`. -/
 @[simp] theorem asymptoticAssouadNagataDim_Icc_zero_one :
     asymptoticAssouadNagataDim (Set.Icc (0 : ℝ) 1) = 0 := by
   have hBdd : BoundedSpace (Set.Icc (0 : ℝ) 1) := boundedSpace_iff.mpr ⟨1, fun a b ↦ by
     rw [Subtype.dist_eq]; simpa only [sub_zero] using Real.dist_le_of_mem_Icc a.2 b.2⟩
   exact asymptoticAssouadNagataDim_of_boundedSpace
+
 /-- Separation witness between `dim_AN` and `asdim_AN`: `[0, 1]` fails `HasAssouadNagataDimLE 0`. -/
 theorem not_hasAssouadNagataDimLE_zero_Icc_zero_one :
     ¬ HasAssouadNagataDimLE 0 (Set.Icc (0 : ℝ) 1) := by
@@ -916,6 +1001,7 @@ theorem not_hasAssouadNagataDimLE_zero_Icc_zero_one :
   have hdist01 : dist (p 0 (Nat.zero_le N)) (p N le_rfl) = 1 := by
     rw [Subtype.dist_eq, Real.dist_eq]; simp [p, hNpos.ne']
   linarith
+
 /-- The compact unit interval `[0, 1]` has exact Assouad--Nagata dimension `1` (strictly larger
 than its asymptotic Assouad--Nagata dimension `0`). -/
 @[simp] theorem assouadNagataDim_Icc_zero_one : assouadNagataDim (Set.Icc (0 : ℝ) 1) = 1 :=
@@ -923,6 +1009,7 @@ than its asymptotic Assouad--Nagata dimension `0`). -/
     ⟨assouadNagataDim_le_natCast_iff.mp
         ((assouadNagataDim_subtype_le (Set.Icc (0 : ℝ) 1)).trans_eq assouadNagataDim_real),
       not_hasAssouadNagataDimLE_zero_Icc_zero_one⟩
+
 /-- Negative witness for `IsAsymptoticallyLipschitz`: `x ↦ x ^ 2` on `ℝ` is not asymptotically
 Lipschitz. -/
 theorem not_isAsymptoticallyLipschitz_sq_real :

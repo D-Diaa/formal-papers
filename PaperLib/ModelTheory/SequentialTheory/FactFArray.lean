@@ -57,6 +57,7 @@ theorem Theory.InterpretsVia.to_robinsonQ_of_paMinus {L : Language.{u, v}} {T : 
       (Theory.realize_sentence_of_mem robinsonQ hσ)⟩
 
 private def ltArith : Language.arithmetic.BoundedFormula Empty 2 := Term.lt (&0) (&1)
+
 private def addEqArith : Language.arithmetic.BoundedFormula Empty 3 :=
   (&2 : Language.arithmetic.Term (Empty ⊕ Fin 3)) =' (&0 + &1)
 

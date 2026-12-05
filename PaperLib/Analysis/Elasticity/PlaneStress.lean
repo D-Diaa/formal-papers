@@ -75,47 +75,66 @@ theorem mem_planeSymmMatrix2_iff {A : Matrix (Fin 2) (Fin 2) ℝ} :
 
 /-- Canonical 3-component 2D Voigt index table `(0, 0), (1, 1), (0, 1)`. -/
 def voigtIdx2 : Fin 3 → Fin 2 × Fin 2 := ![(0, 0), (1, 1), (0, 1)]
+
 theorem voigtIdx2_def : voigtIdx2 = ![(0, 0), (1, 1), (0, 1)] := by rfl
+
 @[simp, grind =] theorem voigtIdx2_zero : voigtIdx2 0 = (0, 0) := by rfl
+
 @[simp, grind =] theorem voigtIdx2_one : voigtIdx2 1 = (1, 1) := by rfl
+
 @[simp, grind =] theorem voigtIdx2_two : voigtIdx2 2 = (0, 1) := by rfl
 
 /-- 2D Voigt multiplicity weights `![1, 1, 2]` accounting for the off-diagonal shear pair. -/
 def voigtMult2 : Fin 3 → ℝ := ![1, 1, 2]
+
 theorem voigtMult2_def : voigtMult2 = ![1, 1, 2] := by rfl
+
 @[simp, grind =] theorem voigtMult2_zero : voigtMult2 0 = 1 := by rfl
+
 @[simp, grind =] theorem voigtMult2_one : voigtMult2 1 = 1 := by rfl
+
 @[simp, grind =] theorem voigtMult2_two : voigtMult2 2 = 2 := by rfl
 
 /-- Extracts the 3-component Voigt vector `(A₀₀, A₁₁, A₀₁)` of a `2 × 2` matrix. -/
 def voigtVec2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Fin 3 → ℝ := ![A 0 0, A 1 1, A 0 1]
+
 theorem voigtVec2_def (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtVec2 A = ![A 0 0, A 1 1, A 0 1] := by rfl
+
 @[simp, grind =] theorem voigtVec2_apply (A : Matrix (Fin 2) (Fin 2) ℝ) (k : Fin 3) :
     voigtVec2 A k = A (voigtIdx2 k).1 (voigtIdx2 k).2 := by fin_cases k <;> rfl
+
 @[simp, grind =] theorem voigtVec2_zero :
     voigtVec2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by ext k; simp
+
 @[simp, grind =] theorem voigtVec2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtVec2 (A + B) = voigtVec2 A + voigtVec2 B := by ext k; simp
+
 @[simp, grind =] theorem voigtVec2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtVec2 (c • A) = c • voigtVec2 A := by ext k; simp
 
 /-- Extracts the 3-component engineering strain Voigt vector `(A₀₀, A₁₁, 2 A₀₁)` of a `2 × 2`
 matrix. -/
 def voigtEngStrainVec2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Fin 3 → ℝ := ![A 0 0, A 1 1, 2 * A 0 1]
+
 theorem voigtEngStrainVec2_def (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtEngStrainVec2 A = ![A 0 0, A 1 1, 2 * A 0 1] := by rfl
+
 @[simp, grind =] theorem voigtEngStrainVec2_apply (A : Matrix (Fin 2) (Fin 2) ℝ) (k : Fin 3) :
     voigtEngStrainVec2 A k = voigtMult2 k * A (voigtIdx2 k).1 (voigtIdx2 k).2 := by
   fin_cases k <;> simp [voigtEngStrainVec2_def]
+
 /-- Engineering strain Voigt components equal `voigtMult2` times tensorial Voigt components. -/
 theorem voigtEngStrainVec2_eq_voigtMult2_mul_voigtVec2 (A : Matrix (Fin 2) (Fin 2) ℝ)
     (k : Fin 3) : voigtEngStrainVec2 A k = voigtMult2 k * voigtVec2 A k := by simp
+
 @[simp, grind =] theorem voigtEngStrainVec2_zero :
     voigtEngStrainVec2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by ext k; simp
+
 @[simp, grind =] theorem voigtEngStrainVec2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtEngStrainVec2 (A + B) = voigtEngStrainVec2 A + voigtEngStrainVec2 B := by
   ext k; simp [mul_add]
+
 @[simp, grind =] theorem voigtEngStrainVec2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtEngStrainVec2 (c • A) = c • voigtEngStrainVec2 A := by
   ext k; simp; ring
@@ -126,21 +145,26 @@ def voigtToMatrix2 (v : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     match i, j with
     | 0, 0 => v 0 | 0, 1 => v 2
     | 1, 0 => v 2 | 1, 1 => v 1
+
 theorem voigtToMatrix2_def (v : Fin 3 → ℝ) :
     voigtToMatrix2 v = Matrix.of fun i j ↦
       match i, j with
       | 0, 0 => v 0 | 0, 1 => v 2
       | 1, 0 => v 2 | 1, 1 => v 1 := by rfl
+
 @[simp, grind =] theorem voigtToMatrix2_apply (v : Fin 3 → ℝ) (i j : Fin 2) :
     voigtToMatrix2 v i j =
       match i, j with
       | 0, 0 => v 0 | 0, 1 => v 2
       | 1, 0 => v 2 | 1, 1 => v 1 := by rfl
+
 @[simp, grind =] theorem voigtToMatrix2_zero : voigtToMatrix2 (0 : Fin 3 → ℝ) = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 @[simp, grind =] theorem voigtToMatrix2_add (u v : Fin 3 → ℝ) :
     voigtToMatrix2 (u + v) = voigtToMatrix2 u + voigtToMatrix2 v := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 @[simp, grind =] theorem voigtToMatrix2_smul (c : ℝ) (v : Fin 3 → ℝ) :
     voigtToMatrix2 (c • v) = c • voigtToMatrix2 v := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -165,21 +189,26 @@ noncomputable def voigtEngToMatrix2 (v : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2)
     match i, j with
     | 0, 0 => v 0 | 0, 1 => v 2 / 2
     | 1, 0 => v 2 / 2 | 1, 1 => v 1
+
 theorem voigtEngToMatrix2_def (v : Fin 3 → ℝ) :
     voigtEngToMatrix2 v = Matrix.of fun i j ↦
       match i, j with
       | 0, 0 => v 0 | 0, 1 => v 2 / 2
       | 1, 0 => v 2 / 2 | 1, 1 => v 1 := by rfl
+
 @[simp, grind =] theorem voigtEngToMatrix2_apply (v : Fin 3 → ℝ) (i j : Fin 2) :
     voigtEngToMatrix2 v i j =
       match i, j with
       | 0, 0 => v 0 | 0, 1 => v 2 / 2
       | 1, 0 => v 2 / 2 | 1, 1 => v 1 := by rfl
+
 @[simp, grind =] theorem voigtEngToMatrix2_zero : voigtEngToMatrix2 (0 : Fin 3 → ℝ) = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp, grind =] theorem voigtEngToMatrix2_add (u v : Fin 3 → ℝ) :
     voigtEngToMatrix2 (u + v) = voigtEngToMatrix2 u + voigtEngToMatrix2 v := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [add_div]
+
 @[simp, grind =] theorem voigtEngToMatrix2_smul (c : ℝ) (v : Fin 3 → ℝ) :
     voigtEngToMatrix2 (c • v) = c • voigtEngToMatrix2 v := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [mul_div_assoc]
@@ -214,6 +243,7 @@ def voigtLinearEquiv2 : PlaneSymmMatrix2 ≃ₗ[ℝ] (Fin 3 → ℝ) where
 
 @[simp, grind =] theorem voigtLinearEquiv2_apply (A : PlaneSymmMatrix2) :
     voigtLinearEquiv2 A = voigtVec2 A.1 := by rfl
+
 @[simp, grind =] theorem voigtLinearEquiv2_symm_apply (v : Fin 3 → ℝ) :
     (voigtLinearEquiv2.symm v : Matrix (Fin 2) (Fin 2) ℝ) = voigtToMatrix2 v := by rfl
 
@@ -229,6 +259,7 @@ noncomputable def voigtEngLinearEquiv2 : PlaneSymmMatrix2 ≃ₗ[ℝ] (Fin 3 →
 
 @[simp, grind =] theorem voigtEngLinearEquiv2_apply (A : PlaneSymmMatrix2) :
     voigtEngLinearEquiv2 A = voigtEngStrainVec2 A.1 := by rfl
+
 @[simp, grind =] theorem voigtEngLinearEquiv2_symm_apply (v : Fin 3 → ℝ) :
     (voigtEngLinearEquiv2.symm v : Matrix (Fin 2) (Fin 2) ℝ) = voigtEngToMatrix2 v := by rfl
 
@@ -253,19 +284,24 @@ theorem frobenius_inner_eq_voigt2_dot_eng {A B : Matrix (Fin 2) (Fin 2) ℝ} (hA
 /-- The `3 × 3` Voigt matrix representation of a 2D fourth-order tensor. -/
 def voigtMatrixOfTensor2 (W : FourthOrderTensor (Fin 2)) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun a b ↦ W (voigtIdx2 a).1 (voigtIdx2 a).2 (voigtIdx2 b).1 (voigtIdx2 b).2
+
 theorem voigtMatrixOfTensor2_def (W : FourthOrderTensor (Fin 2)) :
     voigtMatrixOfTensor2 W =
       Matrix.of fun a b ↦ W (voigtIdx2 a).1 (voigtIdx2 a).2 (voigtIdx2 b).1 (voigtIdx2 b).2 := by
   rfl
+
 @[simp, grind =] theorem voigtMatrixOfTensor2_apply (W : FourthOrderTensor (Fin 2))
     (a b : Fin 3) :
     voigtMatrixOfTensor2 W a b =
       W (voigtIdx2 a).1 (voigtIdx2 a).2 (voigtIdx2 b).1 (voigtIdx2 b).2 := by rfl
+
 @[simp, grind =] theorem voigtMatrixOfTensor2_zero :
     voigtMatrixOfTensor2 (0 : FourthOrderTensor (Fin 2)) = 0 := by ext a b; rfl
+
 @[simp, grind =] theorem voigtMatrixOfTensor2_add (W₁ W₂ : FourthOrderTensor (Fin 2)) :
     voigtMatrixOfTensor2 (W₁ + W₂) = voigtMatrixOfTensor2 W₁ + voigtMatrixOfTensor2 W₂ := by
   ext a b; rfl
+
 @[simp, grind =] theorem voigtMatrixOfTensor2_smul (c : ℝ) (W : FourthOrderTensor (Fin 2)) :
     voigtMatrixOfTensor2 (c • W) = c • voigtMatrixOfTensor2 W := by ext a b; rfl
 
@@ -362,21 +398,28 @@ noncomputable def ofPlaneParam (e1 e2 nu21 g12 : ℝ) : Orthotropic2DModuli wher
 
 theorem ofPlaneParam_def (e1 e2 nu21 g12 : ℝ) :
     ofPlaneParam e1 e2 nu21 g12 = ⟨e1, e2, nu21 * (e1 / e2), nu21, g12⟩ := by rfl
+
 @[simp, grind =] theorem ofPlaneParam_e1 (e1 e2 nu21 g12 : ℝ) :
     (ofPlaneParam e1 e2 nu21 g12).e1 = e1 := by rfl
+
 @[simp, grind =] theorem ofPlaneParam_e2 (e1 e2 nu21 g12 : ℝ) :
     (ofPlaneParam e1 e2 nu21 g12).e2 = e2 := by rfl
+
 @[simp, grind =] theorem ofPlaneParam_nu12 (e1 e2 nu21 g12 : ℝ) :
     (ofPlaneParam e1 e2 nu21 g12).nu12 = nu21 * (e1 / e2) := by rfl
+
 @[simp, grind =] theorem ofPlaneParam_nu21 (e1 e2 nu21 g12 : ℝ) :
     (ofPlaneParam e1 e2 nu21 g12).nu21 = nu21 := by rfl
+
 @[simp, grind =] theorem ofPlaneParam_g12 (e1 e2 nu21 g12 : ℝ) :
     (ofPlaneParam e1 e2 nu21 g12).g12 = g12 := by rfl
 
 /-- Maxwell–Betti reciprocity equation `nu12 / e1 = nu21 / e2` for 2D orthotropic moduli. -/
 def SatisfiesReciprocity (m : Orthotropic2DModuli) : Prop := m.nu12 / m.e1 = m.nu21 / m.e2
+
 theorem satisfiesReciprocity_def (m : Orthotropic2DModuli) :
     m.SatisfiesReciprocity = (m.nu12 / m.e1 = m.nu21 / m.e2) := by rfl
+
 @[simp, grind =] theorem satisfiesReciprocity_iff (m : Orthotropic2DModuli) :
     m.SatisfiesReciprocity ↔ m.nu12 / m.e1 = m.nu21 / m.e2 := Iff.rfl
 

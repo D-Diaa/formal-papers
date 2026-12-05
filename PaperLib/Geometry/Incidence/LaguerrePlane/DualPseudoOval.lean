@@ -57,18 +57,23 @@ for $u \in V$ and $a \in F^\times$. -/
   trans : V
   /-- The nonzero scalar factor in $F^\times$ (homology part). -/
   scale : Fˣ
+
 @[simp] lemma Perspectivity.mk_trans (u : V) (a : Fˣ) : (Perspectivity.mk u a).trans = u := rfl
+
 @[simp] lemma Perspectivity.mk_scale (u : V) (a : Fˣ) : (Perspectivity.mk u a).scale = a := rfl
 
 variable (F V) in
 /-- Canonical equivalence between `LaguerrePlane.Perspectivity` and $V \times F^\times$. -/
 def Perspectivity.equivProd : Perspectivity F V ≃ V × Fˣ :=
   ⟨fun g ↦ (g.trans, g.scale), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 variable (F V) in
 lemma Perspectivity.equivProd_def : Perspectivity.equivProd F V =
     ⟨fun g ↦ (g.trans, g.scale), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma Perspectivity.equivProd_apply (g : Perspectivity F V) :
     Perspectivity.equivProd F V g = (g.trans, g.scale) := rfl
+
 @[simp, grind =] lemma Perspectivity.equivProd_symm_apply (p : V × Fˣ) :
     (Perspectivity.equivProd F V).symm p = ⟨p.1, p.2⟩ := rfl
 end LaguerrePlane
@@ -81,7 +86,9 @@ variable {F V : Type*} [Field F] [AddCommGroup V]
 namespace Perspectivity
 /-- Identity perspectivity $(0, 1)$ in `LaguerrePlane.Perspectivity`. -/
 instance instOne : One (Perspectivity F V) := ⟨⟨0, 1⟩⟩
+
 @[simp, grind =] lemma one_trans : (1 : Perspectivity F V).trans = 0 := rfl
+
 @[simp, grind =] lemma one_scale : (1 : Perspectivity F V).scale = 1 := rfl
 end Perspectivity
 end LaguerrePlane
@@ -98,17 +105,21 @@ abbrev DualPseudoOvalPoint (Obar : Set (Submodule F V)) : Type _ := Σ H : Obar,
 /-- Line incidence set in $\mathcal{L}(\overline{\mathcal{O}})$ at subspace $H$. -/
 def dualPseudoOvalLineSet {Obar : Set (Submodule F V)} (H : Obar) :
     Set (DualPseudoOvalPoint Obar) := { p | p.1 = H }
+
 lemma dualPseudoOvalLineSet_def {Obar : Set (Submodule F V)} (H : Obar) :
     dualPseudoOvalLineSet H = { p : DualPseudoOvalPoint Obar | p.1 = H } := rfl
+
 @[simp, grind =] lemma mem_dualPseudoOvalLineSet_iff {Obar : Set (Submodule F V)} {H : Obar}
     {p : DualPseudoOvalPoint Obar} : p ∈ dualPseudoOvalLineSet H ↔ p.1 = H := Iff.rfl
 
 /-- Circle incidence set in $\mathcal{L}(\overline{\mathcal{O}})$ for circle $c \in V$. -/
 def dualPseudoOvalCircleSet {Obar : Set (Submodule F V)} (c : V) :
     Set (DualPseudoOvalPoint Obar) := { p | p.1.1.mkQ c = p.2 }
+
 lemma dualPseudoOvalCircleSet_def {Obar : Set (Submodule F V)} (c : V) :
     dualPseudoOvalCircleSet (Obar := Obar) c =
       { p : DualPseudoOvalPoint Obar | p.1.1.mkQ c = p.2 } := rfl
+
 @[simp, grind =] lemma mem_dualPseudoOvalCircleSet_iff {Obar : Set (Submodule F V)} {c : V}
     {p : DualPseudoOvalPoint Obar} : p ∈ dualPseudoOvalCircleSet c ↔ p.1.1.mkQ c = p.2 := Iff.rfl
 
@@ -117,10 +128,13 @@ associated to a family `Obar` of subspaces of $V$. -/
 def dualPseudoOvalLaguerrePlane (Obar : Set (Submodule F V)) :
     LaguerrePlane (DualPseudoOvalPoint Obar) Obar V :=
   ⟨dualPseudoOvalLineSet, dualPseudoOvalCircleSet⟩
+
 lemma dualPseudoOvalLaguerrePlane_def (Obar : Set (Submodule F V)) :
     dualPseudoOvalLaguerrePlane Obar = ⟨dualPseudoOvalLineSet, dualPseudoOvalCircleSet⟩ := rfl
+
 @[simp, grind =] lemma dualPseudoOvalLaguerrePlane_lineSet (Obar : Set (Submodule F V)) (H : Obar) :
     (dualPseudoOvalLaguerrePlane Obar).lineSet H = dualPseudoOvalLineSet H := rfl
+
 @[simp, grind =] lemma dualPseudoOvalLaguerrePlane_circleSet (Obar : Set (Submodule F V)) (c : V) :
     (dualPseudoOvalLaguerrePlane Obar).circleSet c = dualPseudoOvalCircleSet c := rfl
 
@@ -128,15 +142,20 @@ namespace Perspectivity
 /-- Composition of perspectivities in `LaguerrePlane.Perspectivity`. -/
 instance instMul : Mul (Perspectivity F V) where
   mul g h := ⟨g.trans + (g.scale : F) • h.trans, g.scale * h.scale⟩
+
 /-- Inverse of a perspectivity in `LaguerrePlane.Perspectivity`. -/
 instance instInv : Inv (Perspectivity F V) where
   inv g := ⟨-((g.scale⁻¹ : Fˣ) : F) • g.trans, g.scale⁻¹⟩
+
 @[simp, grind =] lemma mul_trans (g h : Perspectivity F V) :
     (g * h).trans = g.trans + (g.scale : F) • h.trans := rfl
+
 @[simp, grind =] lemma mul_scale (g h : Perspectivity F V) :
     (g * h).scale = g.scale * h.scale := rfl
+
 @[simp, grind =] lemma inv_trans (g : Perspectivity F V) :
     g⁻¹.trans = -((g.scale⁻¹ : Fˣ) : F) • g.trans := rfl
+
 @[simp, grind =] lemma inv_scale (g : Perspectivity F V) :
     g⁻¹.scale = g.scale⁻¹ := rfl
 
@@ -151,9 +170,11 @@ end Perspectivity
 variable (F V) in
 /-- Scaling projection homomorphism mapping each `Perspectivity` to its scalar factor. -/
 def Perspectivity.scaleHom : Perspectivity F V →* Fˣ := ⟨⟨fun g ↦ g.scale, rfl⟩, fun _ _ ↦ rfl⟩
+
 variable (F V) in
 lemma Perspectivity.scaleHom_def :
     Perspectivity.scaleHom F V = ⟨⟨fun g ↦ g.scale, rfl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma Perspectivity.scaleHom_apply (g : Perspectivity F V) :
     Perspectivity.scaleHom F V g = g.scale := rfl
 
@@ -161,12 +182,15 @@ variable (F V) in
 /-- Translation group embedding mapping $v \in V$ to $(v, 1)$ in `LaguerrePlane.Perspectivity`. -/
 def translationToPerspectivity : Multiplicative V →* Perspectivity F V :=
   ⟨⟨fun v ↦ ⟨Multiplicative.toAdd v, 1⟩, rfl⟩, fun _ _ ↦ by ext : 1 <;> simp⟩
+
 variable (F V) in
 lemma translationToPerspectivity_def :
     (translationToPerspectivity F V : Multiplicative V → Perspectivity F V) =
       fun v ↦ ⟨Multiplicative.toAdd v, 1⟩ := rfl
+
 @[simp, grind =] lemma translationToPerspectivity_apply (v : Multiplicative V) :
     translationToPerspectivity F V v = ⟨Multiplicative.toAdd v, 1⟩ := rfl
+
 variable (F V) in
 /-- The translation homomorphism `LaguerrePlane.translationToPerspectivity` is injective. -/
 theorem translationToPerspectivity_injective :
@@ -177,11 +201,14 @@ variable (F V) in
 /-- Homothety (scaling) group embedding mapping $a \in F^\times$ to $(0, a)$ in `Perspectivity`. -/
 def scaleToPerspectivity : Fˣ →* Perspectivity F V :=
   ⟨⟨fun a ↦ ⟨0, a⟩, rfl⟩, fun _ _ ↦ by ext : 1 <;> simp⟩
+
 variable (F V) in
 lemma scaleToPerspectivity_def :
     (scaleToPerspectivity F V : Fˣ → Perspectivity F V) = fun a ↦ ⟨0, a⟩ := rfl
+
 @[simp, grind =] lemma scaleToPerspectivity_apply (a : Fˣ) :
     scaleToPerspectivity F V a = ⟨0, a⟩ := rfl
+
 variable (F V) in
 /-- The scaling homomorphism `LaguerrePlane.scaleToPerspectivity` is injective. -/
 theorem scaleToPerspectivity_injective : Function.Injective (scaleToPerspectivity F V) :=
@@ -194,13 +221,16 @@ def perspectivityPointEquiv {Obar : Set (Submodule F V)} (g : Perspectivity F V)
   invFun p := ⟨p.1, p.1.1.mkQ g⁻¹.trans + (g⁻¹.scale : F) • p.2⟩
   left_inv := fun ⟨_, _⟩ ↦ Sigma.ext rfl <| heq_of_eq <| by dsimp only; simp [smul_add, smul_smul]
   right_inv := fun ⟨_, _⟩ ↦ Sigma.ext rfl <| heq_of_eq <| by dsimp only; simp [smul_add, smul_smul]
+
 lemma perspectivityPointEquiv_def {Obar : Set (Submodule F V)} (g : Perspectivity F V) :
     (perspectivityPointEquiv (Obar := Obar) g :
       DualPseudoOvalPoint Obar → DualPseudoOvalPoint Obar) =
         fun p ↦ ⟨p.1, p.1.1.mkQ g.trans + (g.scale : F) • p.2⟩ := rfl
+
 @[simp, grind =] lemma perspectivityPointEquiv_apply {Obar : Set (Submodule F V)}
     (g : Perspectivity F V) (p : DualPseudoOvalPoint Obar) :
     perspectivityPointEquiv g p = ⟨p.1, p.1.1.mkQ g.trans + (g.scale : F) • p.2⟩ := rfl
+
 @[simp, grind =] lemma perspectivityPointEquiv_symm_apply {Obar : Set (Submodule F V)}
     (g : Perspectivity F V) (p : DualPseudoOvalPoint Obar) :
     (perspectivityPointEquiv g).symm p = perspectivityPointEquiv g⁻¹ p := rfl
@@ -211,10 +241,13 @@ def perspectivityCircleEquiv (g : Perspectivity F V) : V ≃ V where
   invFun c := g⁻¹.trans + (g⁻¹.scale : F) • c
   left_inv c := by dsimp only; simp [smul_add, smul_smul]
   right_inv c := by dsimp only; simp [smul_add, smul_smul]
+
 lemma perspectivityCircleEquiv_def (g : Perspectivity F V) :
     (perspectivityCircleEquiv g : V → V) = fun c ↦ g.trans + (g.scale : F) • c := rfl
+
 @[simp, grind =] lemma perspectivityCircleEquiv_apply (g : Perspectivity F V) (c : V) :
     perspectivityCircleEquiv g c = g.trans + (g.scale : F) • c := rfl
+
 @[simp, grind =] lemma perspectivityCircleEquiv_symm_apply (g : Perspectivity F V) (c : V) :
     (perspectivityCircleEquiv g).symm c = perspectivityCircleEquiv g⁻¹ c := rfl
 
@@ -233,15 +266,19 @@ theorem perspectivityPointEquiv_mem_dualPseudoOvalCircleSet_iff {Obar : Set (Sub
 def perspectivityAut {Obar : Set (Submodule F V)} (g : Perspectivity F V) :
     (dualPseudoOvalLaguerrePlane Obar).Aut :=
   ⟨⟨perspectivityPointEquiv g, Equiv.refl Obar, perspectivityCircleEquiv g⟩⟩
+
 lemma perspectivityAut_def {Obar : Set (Submodule F V)} (g : Perspectivity F V) :
     perspectivityAut (Obar := Obar) g =
       ⟨⟨perspectivityPointEquiv g, Equiv.refl Obar, perspectivityCircleEquiv g⟩⟩ := rfl
+
 @[simp, grind =] lemma perspectivityAut_pointEquiv {Obar : Set (Submodule F V)}
     (g : Perspectivity F V) :
     (perspectivityAut (Obar := Obar) g).pointEquiv = perspectivityPointEquiv g := rfl
+
 @[simp, grind =] lemma perspectivityAut_lineEquiv {Obar : Set (Submodule F V)}
     (g : Perspectivity F V) :
     (perspectivityAut (Obar := Obar) g).lineEquiv = Equiv.refl Obar := rfl
+
 @[simp, grind =] lemma perspectivityAut_circleEquiv {Obar : Set (Submodule F V)}
     (g : Perspectivity F V) :
     (perspectivityAut (Obar := Obar) g).circleEquiv = perspectivityCircleEquiv g := rfl
@@ -257,12 +294,14 @@ theorem isIso_perspectivityAut {Obar : Set (Submodule F V)} (g : Perspectivity F
 theorem perspectivityAut_mem_kernel {Obar : Set (Submodule F V)} (g : Perspectivity F V) :
     perspectivityAut (Obar := Obar) g ∈ (dualPseudoOvalLaguerrePlane Obar).kernel :=
   (dualPseudoOvalLaguerrePlane Obar).mem_kernel_iff.mpr ⟨isIso_perspectivityAut g, fun _ ↦ rfl⟩
+
 /-- The identity perspectivity induces the identity automorphism of
 `dualPseudoOvalLaguerrePlane`. -/
 lemma perspectivityAut_one {Obar : Set (Submodule F V)} :
     perspectivityAut (Obar := Obar) 1 = ⟨Iso.refl (dualPseudoOvalLaguerrePlane Obar)⟩ :=
   Aut.ext (Equiv.ext fun ⟨_, _⟩ ↦ Sigma.ext rfl <| heq_of_eq <| by dsimp; simp) rfl
     (Equiv.ext fun _ ↦ by simp)
+
 /-- `LaguerrePlane.perspectivityAut` is multiplicative in `LaguerrePlane.Perspectivity`. -/
 lemma perspectivityAut_mul {Obar : Set (Submodule F V)} (g h : Perspectivity F V) :
     perspectivityAut (Obar := Obar) (g * h) = perspectivityAut g * perspectivityAut h :=
@@ -276,9 +315,11 @@ def perspectivityKernelHom (Obar : Set (Submodule F V)) :
   toFun g := ⟨perspectivityAut g, perspectivityAut_mem_kernel g⟩
   map_one' := Subtype.ext perspectivityAut_one
   map_mul' g h := Subtype.ext (perspectivityAut_mul g h)
+
 lemma perspectivityKernelHom_def (Obar : Set (Submodule F V)) :
     (perspectivityKernelHom Obar : Perspectivity F V → (dualPseudoOvalLaguerrePlane Obar).kernel) =
       fun g ↦ ⟨perspectivityAut g, perspectivityAut_mem_kernel g⟩ := rfl
+
 @[simp, grind =] lemma coe_perspectivityKernelHom_apply (Obar : Set (Submodule F V))
     (g : Perspectivity F V) : (perspectivityKernelHom Obar g).1 = perspectivityAut g := rfl
 
@@ -318,15 +359,19 @@ def Perspectivity.mapRingEquiv (e : F ≃+* K) (n : ℕ) :
   right_inv g := Perspectivity.ext (funext fun i ↦ by simp) (Units.ext (by simp))
   map_mul' g h := Perspectivity.ext
     (funext fun i ↦ by simp [Pi.add_apply, Pi.smul_apply]) (Units.ext (by simp))
+
 lemma Perspectivity.mapRingEquiv_def (e : F ≃+* K) (n : ℕ) :
     (Perspectivity.mapRingEquiv e n : Perspectivity F (Fin n → F) → Perspectivity K (Fin n → K)) =
       fun g ↦ ⟨fun i ↦ e (g.trans i), Units.map e.toMonoidHom g.scale⟩ := rfl
+
 @[simp, grind =] lemma Perspectivity.mapRingEquiv_trans (e : F ≃+* K) (n : ℕ)
     (g : Perspectivity F (Fin n → F)) (i : Fin n) :
     (Perspectivity.mapRingEquiv e n g).trans i = e (g.trans i) := rfl
+
 @[simp, grind =] lemma Perspectivity.mapRingEquiv_scale (e : F ≃+* K) (n : ℕ)
     (g : Perspectivity F (Fin n → F)) :
     (Perspectivity.mapRingEquiv e n g).scale = Units.map e.toMonoidHom g.scale := rfl
+
 @[simp, grind =] lemma Perspectivity.mapRingEquiv_symm (e : F ≃+* K) (n : ℕ) :
     (Perspectivity.mapRingEquiv e n).symm = Perspectivity.mapRingEquiv e.symm n := rfl
 end LaguerrePlane
@@ -340,12 +385,15 @@ variable {F V W : Type*} [Field F] [AddCommGroup V] [Module F V] [AddCommGroup W
 def dualPseudoOvalMapLineEquiv (e : V ≃ₗ[F] W) (Obar : Set (Submodule F V)) :
     Obar ≃ (Submodule.map (e : V →ₗ[F] W) '' Obar : Set (Submodule F W)) :=
   (Submodule.orderIsoMapComap e).toEquiv.image Obar
+
 lemma dualPseudoOvalMapLineEquiv_def (e : V ≃ₗ[F] W) (Obar : Set (Submodule F V)) :
     dualPseudoOvalMapLineEquiv e Obar = (Submodule.orderIsoMapComap e).toEquiv.image Obar := rfl
+
 @[simp, grind =] lemma coe_dualPseudoOvalMapLineEquiv_apply (e : V ≃ₗ[F] W)
     (Obar : Set (Submodule F V)) (H : Obar) :
     ((dualPseudoOvalMapLineEquiv e Obar H : Submodule.map (e : V →ₗ[F] W) '' Obar) :
       Submodule F W) = Submodule.map (e : V →ₗ[F] W) H.1 := rfl
+
 @[simp, grind =] lemma coe_dualPseudoOvalMapLineEquiv_symm_apply (e : V ≃ₗ[F] W)
     (Obar : Set (Submodule F V))
     (K : (Submodule.map (e : V →ₗ[F] W) '' Obar : Set (Submodule F W))) :
@@ -357,11 +405,13 @@ def dualPseudoOvalMapPointEquiv (e : V ≃ₗ[F] W) (Obar : Set (Submodule F V))
     DualPseudoOvalPoint Obar ≃ DualPseudoOvalPoint (Submodule.map (e : V →ₗ[F] W) '' Obar) :=
   Equiv.sigmaCongr (dualPseudoOvalMapLineEquiv e Obar) fun H ↦
     (Submodule.Quotient.equiv H.1 (dualPseudoOvalMapLineEquiv e Obar H).1 e rfl).toEquiv
+
 lemma dualPseudoOvalMapPointEquiv_def (e : V ≃ₗ[F] W) (Obar : Set (Submodule F V)) :
     dualPseudoOvalMapPointEquiv e Obar = Equiv.sigmaCongr (dualPseudoOvalMapLineEquiv e Obar)
       fun H ↦
         (Submodule.Quotient.equiv H.1 (dualPseudoOvalMapLineEquiv e Obar H).1 e rfl).toEquiv :=
   rfl
+
 @[simp, grind =] lemma dualPseudoOvalMapPointEquiv_apply (e : V ≃ₗ[F] W)
     (Obar : Set (Submodule F V)) (p : DualPseudoOvalPoint Obar) :
     dualPseudoOvalMapPointEquiv e Obar p = ⟨dualPseudoOvalMapLineEquiv e Obar p.1,
@@ -374,6 +424,7 @@ lemma dualPseudoOvalMapPointEquiv_def (e : V ≃ₗ[F] W) (Obar : Set (Submodule
   pointEquiv := dualPseudoOvalMapPointEquiv e Obar
   lineEquiv := dualPseudoOvalMapLineEquiv e Obar
   circleEquiv := e.toEquiv
+
 lemma dualPseudoOvalLinearIso_def (e : V ≃ₗ[F] W) (Obar : Set (Submodule F V)) :
     dualPseudoOvalLinearIso e Obar =
       ⟨dualPseudoOvalMapPointEquiv e Obar, dualPseudoOvalMapLineEquiv e Obar, e.toEquiv⟩ := rfl
@@ -472,12 +523,14 @@ variable {n : ℕ} {Obar : Set (Submodule F V)}
 /-- The ambient space $V$ of a dual pseudo-oval is finite-dimensional over $F$. -/
 lemma IsDualPseudoOval.finiteDimensional [h : IsDualPseudoOval F n Obar] : FiniteDimensional F V :=
   FiniteDimensional.of_finrank_pos (by have := h.pos; rw [h.finrank_eq]; omega)
+
 /-- The parameter power $|F|^n$ of a dual pseudo-oval is at least $2$. -/
 lemma IsDualPseudoOval.two_le_pow_card [h : IsDualPseudoOval F n Obar] : 2 ≤ Nat.card F ^ n := by
   have hF : 2 ≤ Nat.card F := by
     cases nonempty_fintype F; have := Fintype.one_lt_card (α := F)
     simp only [Nat.card_eq_fintype_card]; omega
   exact hF.trans (Nat.le_self_pow h.pos.ne' (Nat.card F))
+
 /-- A dual pseudo-oval contains at least three subspaces. -/
 lemma IsDualPseudoOval.three_le_card [h : IsDualPseudoOval F n Obar] : 3 ≤ Nat.card Obar := by
   have := h.two_le_pow_card; rw [h.card_eq]; omega
@@ -790,23 +843,30 @@ def boolEquivZModTwo : Bool ≃ ZMod 2 where
   invFun x := decide (x = 1)
   left_inv b := by cases b <;> decide
   right_inv x := by revert x; decide
+
 lemma boolEquivZModTwo_def : (boolEquivZModTwo : Bool → ZMod 2) = fun b ↦ if b then 1 else 0 := rfl
+
 @[simp, grind =] lemma boolEquivZModTwo_apply (b : Bool) :
     boolEquivZModTwo b = if b then 1 else 0 := rfl
+
 @[simp, grind =] lemma boolEquivZModTwo_symm_apply (x : ZMod 2) :
     boolEquivZModTwo.symm x = decide (x = 1) := rfl
 
 /-- Coordinate projection $(\mathbb{Z}/2\mathbb{Z})^3 \to \mathbb{Z}/2\mathbb{Z}$ at $l$. -/
 def orderTwoProj (l : Fin 3) : (Fin 3 → ZMod 2) →ₗ[ZMod 2] ZMod 2 := LinearMap.proj l
+
 lemma orderTwoProj_def (l : Fin 3) : orderTwoProj l = LinearMap.proj l := rfl
+
 @[simp, grind =] lemma orderTwoProj_apply (l : Fin 3) (v : Fin 3 → ZMod 2) :
     orderTwoProj l v = v l := rfl
 
 /-- Coordinate hyperplane $\ker(\pi_l) \le (\mathbb{Z}/2\mathbb{Z})^3$ at $l \in \{0, 1, 2\}$. -/
 def orderTwoLineSubspace (l : Fin 3) : Submodule (ZMod 2) (Fin 3 → ZMod 2) :=
   LinearMap.ker (orderTwoProj l)
+
 lemma orderTwoLineSubspace_def (l : Fin 3) :
     orderTwoLineSubspace l = LinearMap.ker (orderTwoProj l) := rfl
+
 @[simp, grind =] lemma mem_orderTwoLineSubspace_iff {l : Fin 3} {v : Fin 3 → ZMod 2} :
     v ∈ orderTwoLineSubspace l ↔ v l = 0 := Iff.rfl
 
@@ -827,15 +887,19 @@ lemma orderTwoProj_surjective (l : Fin 3) : Function.Surjective (orderTwoProj l)
 noncomputable def orderTwoQuotEquiv (l : Fin 3) :
     ((Fin 3 → ZMod 2) ⧸ orderTwoLineSubspace l) ≃ₗ[ZMod 2] ZMod 2 :=
   LinearMap.quotKerEquivOfSurjective (orderTwoProj l) (orderTwoProj_surjective l)
+
 lemma orderTwoQuotEquiv_def (l : Fin 3) : orderTwoQuotEquiv l =
     LinearMap.quotKerEquivOfSurjective (orderTwoProj l) (orderTwoProj_surjective l) := rfl
+
 @[simp, grind =] lemma orderTwoQuotEquiv_mk (l : Fin 3) (v : Fin 3 → ZMod 2) :
     orderTwoQuotEquiv l (Submodule.Quotient.mk v) = v l := rfl
 
 /-- Coordinate-hyperplane dual pseudo-oval family in $(\mathbb{Z}/2\mathbb{Z})^3$. -/
 def orderTwoDualPseudoOval : Set (Submodule (ZMod 2) (Fin 3 → ZMod 2)) :=
   Set.range orderTwoLineSubspace
+
 lemma orderTwoDualPseudoOval_def : orderTwoDualPseudoOval = Set.range orderTwoLineSubspace := rfl
+
 /-- Membership in `LaguerrePlane.orderTwoDualPseudoOval` holds iff a subspace is one of the three
 coordinate hyperplanes `LaguerrePlane.orderTwoLineSubspace`. -/
 @[grind =] lemma mem_orderTwoDualPseudoOval_iff {H : Submodule (ZMod 2) (Fin 3 → ZMod 2)} :
@@ -844,8 +908,10 @@ coordinate hyperplanes `LaguerrePlane.orderTwoLineSubspace`. -/
 /-- Bijection between `Fin 3` and `orderTwoDualPseudoOval` via `orderTwoLineSubspace`. -/
 noncomputable def orderTwoDualPseudoOvalLineEquiv : Fin 3 ≃ orderTwoDualPseudoOval :=
   Equiv.ofInjective orderTwoLineSubspace orderTwoLineSubspace_injective
+
 lemma orderTwoDualPseudoOvalLineEquiv_def : orderTwoDualPseudoOvalLineEquiv =
     Equiv.ofInjective orderTwoLineSubspace orderTwoLineSubspace_injective := rfl
+
 @[simp, grind =] lemma coe_orderTwoDualPseudoOvalLineEquiv_apply (l : Fin 3) :
     (orderTwoDualPseudoOvalLineEquiv l : Submodule (ZMod 2) (Fin 3 → ZMod 2)) =
       orderTwoLineSubspace l := rfl
@@ -856,10 +922,12 @@ noncomputable def orderTwoDualPseudoOvalPointEquiv :
   (Equiv.sigmaEquivProd (Fin 3) Bool).symm.trans <|
     Equiv.sigmaCongr orderTwoDualPseudoOvalLineEquiv fun l ↦
       boolEquivZModTwo.trans (orderTwoQuotEquiv l).symm.toEquiv
+
 lemma orderTwoDualPseudoOvalPointEquiv_def : orderTwoDualPseudoOvalPointEquiv =
     ((Equiv.sigmaEquivProd (Fin 3) Bool).symm.trans <|
       Equiv.sigmaCongr orderTwoDualPseudoOvalLineEquiv fun l ↦
         boolEquivZModTwo.trans (orderTwoQuotEquiv l).symm.toEquiv) := rfl
+
 @[simp, grind =] lemma orderTwoDualPseudoOvalPointEquiv_apply (p : Fin 3 × Bool) :
     orderTwoDualPseudoOvalPointEquiv p =
       ⟨orderTwoDualPseudoOvalLineEquiv p.1,
@@ -872,6 +940,7 @@ lemma orderTwoDualPseudoOvalPointEquiv_def : orderTwoDualPseudoOvalPointEquiv =
   pointEquiv := orderTwoDualPseudoOvalPointEquiv
   lineEquiv := orderTwoDualPseudoOvalLineEquiv
   circleEquiv := Equiv.piCongrRight fun _ ↦ boolEquivZModTwo
+
 lemma orderTwoDualPseudoOvalIso_def : orderTwoDualPseudoOvalIso =
     ⟨orderTwoDualPseudoOvalPointEquiv, orderTwoDualPseudoOvalLineEquiv,
       Equiv.piCongrRight fun _ ↦ boolEquivZModTwo⟩ := rfl
@@ -921,19 +990,24 @@ theorem not_isDualPseudoOval_two_orderTwoDualPseudoOval :
 def axialPencilLinear : Option (ZMod 3) → (Fin 3 → ZMod 3) →ₗ[ZMod 3] ZMod 3
   | none => LinearMap.proj 0
   | some a => a • LinearMap.proj 0 + LinearMap.proj 1
+
 lemma axialPencilLinear_def (l : Option (ZMod 3)) : axialPencilLinear l = match l with
     | none => LinearMap.proj 0
     | some a => a • LinearMap.proj 0 + LinearMap.proj 1 := rfl
+
 @[simp, grind =] lemma axialPencilLinear_none (v : Fin 3 → ZMod 3) :
     axialPencilLinear none v = v 0 := rfl
+
 @[simp, grind =] lemma axialPencilLinear_some (a : ZMod 3) (v : Fin 3 → ZMod 3) :
     axialPencilLinear (some a) v = a * v 0 + v 1 := rfl
 
 /-- Coaxial pencil of four planes in $(\mathbb{Z}/3\mathbb{Z})^3$ sharing a common line. -/
 def axialPencilSubspaces : Set (Submodule (ZMod 3) (Fin 3 → ZMod 3)) :=
   Set.range fun l : Option (ZMod 3) ↦ LinearMap.ker (axialPencilLinear l)
+
 lemma axialPencilSubspaces_def : axialPencilSubspaces =
     Set.range fun l : Option (ZMod 3) ↦ LinearMap.ker (axialPencilLinear l) := rfl
+
 /-- Membership in `LaguerrePlane.axialPencilSubspaces` holds iff a subspace is the kernel of one
 of the four linear functionals `LaguerrePlane.axialPencilLinear`. -/
 @[grind =] lemma mem_axialPencilSubspaces_iff {H : Submodule (ZMod 3) (Fin 3 → ZMod 3)} :

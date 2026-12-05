@@ -101,7 +101,9 @@ theorem swapXZ_def (Q : CSSCode F mX mZ ι) :
     Q.swapXZ = ⟨Q.hZ, Q.hX, Q.comm_transpose⟩ := rfl
 
 @[simp] theorem swapXZ_hX (Q : CSSCode F mX mZ ι) : Q.swapXZ.hX = Q.hZ := rfl
+
 @[simp] theorem swapXZ_hZ (Q : CSSCode F mX mZ ι) : Q.swapXZ.hZ = Q.hX := rfl
+
 @[simp] theorem swapXZ_swapXZ (Q : CSSCode F mX mZ ι) : Q.swapXZ.swapXZ = Q := rfl
 
 @[simp]

@@ -193,6 +193,7 @@ lemma timeChangeStepPath_def (τ : ℝ≥0 → ℕ) (hτ_mono : Monotone τ)
     (hτ_rc : ∀ t : ℝ≥0, ∀ᶠ s in 𝓝[>] t, τ s = τ t) (n : ℕ) (x : ℕ → E) :
     timeChangeStepPath τ hτ_mono hτ_rc n x =
       ⟨fun t ↦ x (τ ((n : ℝ≥0) * t)), (timeChangeStepPath τ hτ_mono hτ_rc n x).isCadlag⟩ := rfl
+
 @[simp, grind =] lemma timeChangeStepPath_apply (τ : ℝ≥0 → ℕ) (hτ_mono : Monotone τ)
     (hτ_rc : ∀ t : ℝ≥0, ∀ᶠ s in 𝓝[>] t, τ s = τ t) (n : ℕ) (x : ℕ → E) (t : ℝ≥0) :
     timeChangeStepPath τ hτ_mono hτ_rc n x t = x (τ ((n : ℝ≥0) * t)) := rfl
@@ -200,11 +201,14 @@ lemma timeChangeStepPath_def (τ : ℝ≥0 → ℕ) (hτ_mono : Monotone τ)
 /-- Canonical càdlàg step path $t \mapsto x_{\lfloor n t \rfloor}$ in `SkorokhodSpace E`. -/
 noncomputable def natStepPath (n : ℕ) (x : ℕ → E) : SkorokhodSpace E :=
   ⟨fun t ↦ x ⌊(n : ℝ) * (t : ℝ)⌋₊, isCadlag_floor_mul x (Nat.cast_nonneg n)⟩
+
 lemma natStepPath_def (n : ℕ) (x : ℕ → E) :
     natStepPath n x = ⟨fun t ↦ x ⌊(n : ℝ) * (t : ℝ)⌋₊, isCadlag_floor_mul x (Nat.cast_nonneg n)⟩ :=
   rfl
+
 @[simp, grind =] lemma natStepPath_apply (n : ℕ) (x : ℕ → E) (t : ℝ≥0) :
     natStepPath n x t = x ⌊(n : ℝ) * (t : ℝ)⌋₊ := rfl
+
 lemma natStepPath_eq_timeChangeStepPath (n : ℕ) (hmono : Monotone (fun t : ℝ≥0 ↦ ⌊(t : ℝ)⌋₊))
     (hrc : ∀ t : ℝ≥0, ∀ᶠ (s : ℝ≥0) in 𝓝[>] t, ⌊(s : ℝ)⌋₊ = ⌊(t : ℝ)⌋₊) :
     (natStepPath n : (ℕ → E) → SkorokhodSpace E) =
@@ -214,12 +218,16 @@ end TopologicalStep
 section StepAlgebra
 variable {E : Type*} [TopologicalSpace E]
 @[simp] lemma natStepPath_zero [Zero E] (n : ℕ) : natStepPath n (0 : ℕ → E) = 0 := rfl
+
 lemma natStepPath_add [Add E] [ContinuousAdd E] (n : ℕ) (x y : ℕ → E) :
     natStepPath n (x + y) = natStepPath n x + natStepPath n y := rfl
+
 lemma natStepPath_neg [Neg E] [ContinuousNeg E] (n : ℕ) (x : ℕ → E) :
     natStepPath n (-x) = -natStepPath n x := rfl
+
 lemma natStepPath_sub [Sub E] [ContinuousSub E] (n : ℕ) (x y : ℕ → E) :
     natStepPath n (x - y) = natStepPath n x - natStepPath n y := rfl
+
 lemma natStepPath_smul {R : Type*} [SMul R E] [ContinuousConstSMul R E]
     (n : ℕ) (c : R) (x : ℕ → E) : natStepPath n (c • x) = c • natStepPath n x := rfl
 end StepAlgebra
@@ -261,20 +269,24 @@ variable [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
     (hτ_rc : ∀ t : ℝ≥0, ∀ᶠ s in 𝓝[>] t, τ s = τ t) (n : ℕ) :
     Measurable (timeChangeStepPath τ hτ_mono hτ_rc n : (ℕ → E) → SkorokhodSpace E) :=
   (continuous_timeChangeStepPath τ hτ_mono hτ_rc n).measurable
+
 /-- Almost-everywhere measurability of `fun ω ↦ timeChangeStepPath τ hτ_mono hτ_rc n (X · ω)`. -/
 theorem aemeasurable_timeChangeStepPath {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (τ : ℝ≥0 → ℕ) (hτ_mono : Monotone τ) (hτ_rc : ∀ t : ℝ≥0, ∀ᶠ s in 𝓝[>] t, τ s = τ t)
     {n : ℕ} {X : ℕ → Ω → E} (hX : ∀ k, AEMeasurable (X k) P) :
     AEMeasurable (fun ω ↦ timeChangeStepPath τ hτ_mono hτ_rc n (fun k ↦ X k ω)) P :=
   (measurable_timeChangeStepPath τ hτ_mono hτ_rc n).comp_aemeasurable (AEMeasurable.of_eval hX)
+
 /-- Borel measurability of `natStepPath n : (ℕ → E) → SkorokhodSpace E`. -/
 @[fun_prop] theorem measurable_natStepPath (n : ℕ) :
     Measurable (natStepPath n : (ℕ → E) → SkorokhodSpace E) :=
   (continuous_natStepPath n).measurable
+
 /-- Borel measurability of `fun ω ↦ natStepPath n (fun k ↦ X k ω)`. -/
 theorem measurable_natStepPath_eval {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {X : ℕ → Ω → E}
     (hX : ∀ k, Measurable (X k)) : Measurable (fun ω ↦ natStepPath n (fun k ↦ X k ω)) :=
   (measurable_natStepPath n).comp (Measurable.of_eval hX)
+
 /-- Almost-everywhere measurability of `fun ω ↦ natStepPath n (fun k ↦ X k ω)`. -/
 theorem aemeasurable_natStepPath {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {n : ℕ} {X : ℕ → Ω → E} (hX : ∀ k, AEMeasurable (X k) P) :
@@ -333,20 +345,24 @@ theorem measurable_of_eval_real {Ω : Type*} [MeasurableSpace Ω] {f : Ω → Sk
   rw [measurable_iff_comap_le, h_eq, cylindricalMeasurableSpace_def, MeasurableSpace.comap_iSup]
   refine iSup_le fun t ↦ ?_; rw [MeasurableSpace.comap_comp]
   exact measurable_iff_comap_le.mp (hf t)
+
 /-- Pointwise addition on `SkorokhodSpace ℝ × SkorokhodSpace ℝ` is jointly Borel measurable. -/
 theorem measurable_add_real :
     Measurable (fun p : SkorokhodSpace ℝ × SkorokhodSpace ℝ ↦ p.1 + p.2) :=
   measurable_of_eval_real.mpr fun t ↦
     ((measurable_eval t).comp measurable_fst).add ((measurable_eval t).comp measurable_snd)
+
 /-- Pointwise subtraction on `SkorokhodSpace ℝ × SkorokhodSpace ℝ` is jointly Borel measurable. -/
 theorem measurable_sub_real :
     Measurable (fun p : SkorokhodSpace ℝ × SkorokhodSpace ℝ ↦ p.1 - p.2) :=
   measurable_of_eval_real.mpr fun t ↦
     ((measurable_eval t).comp measurable_fst).sub ((measurable_eval t).comp measurable_snd)
+
 /-- Almost-everywhere measurability of the sum of two `SkorokhodSpace ℝ`-valued random maps. -/
 theorem aemeasurable_add_real {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X Y : Ω → SkorokhodSpace ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y P) :
     AEMeasurable (fun ω ↦ X ω + Y ω) P := measurable_add_real.comp_aemeasurable (hX.prodMk hY)
+
 /-- Almost-everywhere measurability of the difference of two `SkorokhodSpace ℝ` random maps. -/
 theorem aemeasurable_sub_real {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X Y : Ω → SkorokhodSpace ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y P) :
@@ -503,6 +519,7 @@ theorem tendstoInDistribution_add_of_tendsto_sup_norm_ge
   tendstoInDistribution_add_of_tendsto_sup_norm_gt hYZ hY fun N ε hε ↦
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hZ N ε hε)
       (fun _ ↦ bot_le) (fun _ ↦ measure_mono fun _ ⟨s, hs, hlt⟩ ↦ ⟨s, hs, hlt.le⟩)
+
 /-- `supNormAt` strict variant of `tendstoInDistribution_add_of_tendsto_sup_norm_gt`. -/
 theorem tendstoInDistribution_add_of_tendsto_supNormAt_gt
     (hYZ : ∀ n, AEMeasurable (fun ω ↦ Y n ω + Z n ω) (P n))
@@ -511,6 +528,7 @@ theorem tendstoInDistribution_add_of_tendsto_supNormAt_gt
     TendstoInDistribution (fun n ω ↦ Y n ω + Z n ω) atTop L P P' :=
   tendstoInDistribution_add_of_tendsto_sup_norm_gt hYZ hY fun N ε hε ↦ by
     simpa only [lt_supNormAt_iff] using hZ N ε hε
+
 /-- `supNormAt` non-strict variant of `tendstoInDistribution_add_of_tendsto_sup_norm_gt`. -/
 theorem tendstoInDistribution_add_of_tendsto_supNormAt_ge
     (hYZ : ∀ n, AEMeasurable (fun ω ↦ Y n ω + Z n ω) (P n))
@@ -527,6 +545,7 @@ private lemma tendsto_measure_zero_of_tendsto_measureReal_zero {S : (n : ℕ) �
   simpa only [Function.comp_def, Measure.real_def, ENNReal.ofReal_zero,
     ENNReal.ofReal_toReal (measure_ne_top (P _) _)] using
       ENNReal.continuous_ofReal.continuousAt.tendsto.comp h
+
 /-- `Measure.real` strict `supNormAt` variant. -/
 theorem tendstoInDistribution_add_of_tendsto_measureReal_supNormAt_gt
     (hYZ : ∀ n, AEMeasurable (fun ω ↦ Y n ω + Z n ω) (P n))
@@ -535,6 +554,7 @@ theorem tendstoInDistribution_add_of_tendsto_measureReal_supNormAt_gt
     TendstoInDistribution (fun n ω ↦ Y n ω + Z n ω) atTop L P P' :=
   tendstoInDistribution_add_of_tendsto_supNormAt_gt hYZ hY fun N ε hε ↦
     tendsto_measure_zero_of_tendsto_measureReal_zero (hZ N ε hε)
+
 /-- `Measure.real` non-strict `supNormAt` variant. -/
 theorem tendstoInDistribution_add_of_tendsto_measureReal_supNormAt_ge
     (hYZ : ∀ n, AEMeasurable (fun ω ↦ Y n ω + Z n ω) (P n))
@@ -543,6 +563,7 @@ theorem tendstoInDistribution_add_of_tendsto_measureReal_supNormAt_ge
     TendstoInDistribution (fun n ω ↦ Y n ω + Z n ω) atTop L P P' :=
   tendstoInDistribution_add_of_tendsto_supNormAt_ge hYZ hY fun N ε hε ↦
     tendsto_measure_zero_of_tendsto_measureReal_zero (hZ N ε hε)
+
 /-- Subtractive Skorokhod $J_1$ perturbation lemma on $D([0, \infty), E)$. -/
 theorem tendstoInDistribution_sub_of_tendsto_sup_norm_gt
     (hYZ : ∀ n, AEMeasurable (fun ω ↦ Y n ω - Z n ω) (P n))

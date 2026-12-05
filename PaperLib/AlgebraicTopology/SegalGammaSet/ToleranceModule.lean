@@ -41,14 +41,19 @@ section SubsetSum
 belongs to $X \subseteq A$. -/
 def IsSubsetSumIn {A : Type u} [AddCommMonoid A] (X : Set A) {k : ℕ} (a : Fin k → A) : Prop :=
   ∀ Z : Finset (Fin k), ∑ j ∈ Z, a j ∈ X
+
 lemma isSubsetSumIn_def {A : Type u} [AddCommMonoid A] (X : Set A) {k : ℕ} (a : Fin k → A) :
     IsSubsetSumIn X a ↔ ∀ Z : Finset (Fin k), ∑ j ∈ Z, a j ∈ X := Iff.rfl
+
 @[simp, grind =] lemma isSubsetSumIn_iff {A : Type u} [AddCommMonoid A] (X : Set A) {k : ℕ}
     (a : Fin k → A) : IsSubsetSumIn X a ↔ ∀ Z : Finset (Fin k), ∑ j ∈ Z, a j ∈ X := Iff.rfl
+
 lemma forall_mem_of_isSubsetSumIn {A : Type u} [AddCommMonoid A] {X : Set A} {k : ℕ}
     {a : Fin k → A} (ha : IsSubsetSumIn X a) (i : Fin k) : a i ∈ X := by simpa using ha {i}
+
 lemma isSubsetSumIn_zero {A : Type u} [AddCommMonoid A] {X : Set A} (hX : (0 : A) ∈ X) (k : ℕ) :
     IsSubsetSumIn X (0 : Fin k → A) := fun _ ↦ by simpa using hX
+
 lemma isSubsetSumIn_mono {A : Type u} [AddCommMonoid A] {X Y : Set A} (hXY : X ⊆ Y) {k : ℕ}
     {a : Fin k → A} (ha : IsSubsetSumIn X a) : IsSubsetSumIn Y a := fun Z ↦ hXY (ha Z)
 
@@ -80,11 +85,14 @@ def subsetSumSubSModule (A : Type u) [AddCommMonoid A] (X : Set A) (hX : (0 : A)
   carrier k := {a : Fin k → A | IsSubsetSumIn X a}
   zero_mem' k := isSubsetSumIn_zero hX k
   map_mem' {_ _} f {_} ha := isSubsetSumIn_emMapFun f ha
+
 lemma subsetSumSubSModule_def (A : Type u) [AddCommMonoid A] (X : Set A) (hX : (0 : A) ∈ X)
     (k : ℕ) : (subsetSumSubSModule A X hX).carrier k = {a : Fin k → A | IsSubsetSumIn X a} := rfl
+
 @[simp, grind =] lemma mem_subsetSumSubSModule_iff {A : Type u} [AddCommMonoid A] {X : Set A}
     (hX : (0 : A) ∈ X) {k : ℕ} {a : Fin k → A} :
     a ∈ (subsetSumSubSModule A X hX).carrier k ↔ IsSubsetSumIn X a := Iff.rfl
+
 lemma subsetSumSubSModule_mono {A : Type u} [AddCommMonoid A] {X Y : Set A}
     (hX : (0 : A) ∈ X) (hY : (0 : A) ∈ Y) (hXY : X ⊆ Y) :
     subsetSumSubSModule A X hX ≤ subsetSumSubSModule A Y hY :=
@@ -93,13 +101,17 @@ lemma subsetSumSubSModule_mono {A : Type u} [AddCommMonoid A] {X Y : Set A}
 /-- The underlying $\mathbb{S}$-module $(HA)_X$ of `subsetSumSubSModule A X hX`. -/
 def subsetSumSModule (A : Type u) [AddCommMonoid A] (X : Set A) (hX : (0 : A) ∈ X) : SModule.{u} :=
   (subsetSumSubSModule A X hX).toSModule
+
 lemma subsetSumSModule_def (A : Type u) [AddCommMonoid A] (X : Set A) (hX : (0 : A) ∈ X) :
     subsetSumSModule A X hX = (subsetSumSubSModule A X hX).toSModule := rfl
+
 @[grind =] lemma subsetSumSModule_obj (A : Type u) [AddCommMonoid A] (X : Set A)
     (hX : (0 : A) ∈ X) (k : ℕ) :
     (subsetSumSModule A X hX).obj k = (subsetSumSubSModule A X hX).carrier k := rfl
+
 @[simp, grind =] lemma subsetSumSModule_zero_val (A : Type u) [AddCommMonoid A] (X : Set A)
     (hX : (0 : A) ∈ X) (k : ℕ) : ((subsetSumSModule A X hX).zero k).1 = (0 : Fin k → A) := rfl
+
 @[simp, grind =] lemma subsetSumSModule_map_val (A : Type u) [AddCommMonoid A] (X : Set A)
     (hX : (0 : A) ∈ X) {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
     (a : (subsetSumSModule A X hX).obj k) :
@@ -115,9 +127,11 @@ def subsetSumObjOneEquiv {A : Type u} [AddCommMonoid A] {X : Set A} (hX : (0 : A
     · simp [x.2]⟩
   left_inv a := Subtype.ext (funext fun i ↦ congrArg a.1 (Subsingleton.elim 0 i))
   right_inv _ := Subtype.ext rfl
+
 @[simp, grind =] lemma subsetSumObjOneEquiv_apply {A : Type u} [AddCommMonoid A] {X : Set A}
     (hX : (0 : A) ∈ X) (a : (subsetSumSModule A X hX).obj 1) :
     ((subsetSumObjOneEquiv hX a : X) : A) = a.1 0 := rfl
+
 @[simp, grind =] lemma subsetSumObjOneEquiv_symm_apply {A : Type u} [AddCommMonoid A] {X : Set A}
     (hX : (0 : A) ∈ X) (x : X) (i : Fin 1) :
     (((subsetSumObjOneEquiv hX).symm x).1 : Fin 1 → A) i = x.1 := rfl
@@ -217,8 +231,10 @@ def normOneSAlgebra (R : Type u) [SeminormedRing R] [NormOneClass R] : SAlgebra.
   one_mul y := Subtype.ext ((emSAlgebra R).one_mul y.1)
   mul_one x := Subtype.ext ((emSAlgebra R).mul_one x.1)
   mul_assoc x y z := Subtype.ext ((emSAlgebra R).mul_assoc x.1 y.1 z.1)
+
 lemma normOneSAlgebra_def (R : Type u) [SeminormedRing R] [NormOneClass R] (k : ℕ) :
     (normOneSAlgebra R).obj k = (normSubSpmModule R 1 zero_le_one).carrier k := rfl
+
 @[simp, grind =] lemma normOneSAlgebra_mul_val (R : Type u) [SeminormedRing R] [NormOneClass R]
     {k ℓ : ℕ} (x : (normOneSAlgebra R).obj k) (y : (normOneSAlgebra R).obj ℓ) :
     (((normOneSAlgebra R).mul x y : (normSubSpmModule R 1 zero_le_one).carrier (k * ℓ)).1) =
@@ -227,6 +243,7 @@ lemma normOneSAlgebra_def (R : Type u) [SeminormedRing R] [NormOneClass R] (k : 
 
 /-- The normed $\mathbb{S}$-algebra $\|H\mathbb{R}\|_1$. -/
 noncomputable def normRealOneSAlgebra : SAlgebra.{0} := normOneSAlgebra ℝ
+
 lemma normRealOneSAlgebra_def : normRealOneSAlgebra = normOneSAlgebra ℝ := rfl
 
 /-- Left module structure over an $\mathbb{S}$-algebra $A$ on an $\mathbb{S}$-module $M$. -/
@@ -307,6 +324,7 @@ noncomputable def normRealOneActRealIcc (r : ℝ) (hr : 0 ≤ r) :
   act_naturality f g α a := Subtype.ext ((emSAlgebra ℝ).mul_naturality f g α.1 a.1)
   one_act a := Subtype.ext ((emSAlgebra ℝ).one_mul a.1)
   mul_act α β a := Subtype.ext ((emSAlgebra ℝ).mul_assoc α.1 β.1 a.1)
+
 @[simp, grind =] lemma normRealOneActRealIcc_act_val (r : ℝ) (hr : 0 ≤ r) {k ℓ : ℕ}
     (α : normRealOneSAlgebra.obj k)
     (a : (subsetSumSModule ℝ (Set.Icc (-r) r)
@@ -380,13 +398,18 @@ namespace GammaTolerance
 
 /-- Levelwise tolerance relation predicate `E.Rel k x y` expressing `(x, y) ∈ E.rel k`. -/
 def Rel (E : GammaTolerance.{u}) (k : ℕ) (x y : E.obj k) : Prop := (x, y) ∈ E.rel k
+
 lemma rel_def (E : GammaTolerance.{u}) (k : ℕ) (x y : E.obj k) :
     E.Rel k x y ↔ (x, y) ∈ E.rel k := Iff.rfl
+
 @[simp, grind =] lemma rel_iff (E : GammaTolerance.{u}) (k : ℕ) (x y : E.obj k) :
     E.Rel k x y ↔ (x, y) ∈ E.rel k := Iff.rfl
+
 lemma rel_refl (E : GammaTolerance.{u}) (k : ℕ) (x : E.obj k) : E.Rel k x x := E.rel_refl' k x
+
 lemma rel_symm (E : GammaTolerance.{u}) (k : ℕ) {x y : E.obj k} (h : E.Rel k x y) :
     E.Rel k y x := E.rel_symm' k h
+
 lemma map_rel (E : GammaTolerance.{u}) {k ℓ : ℕ} (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ)
     {x y : E.obj k} (h : E.Rel k x y) : E.Rel ℓ (E.map f x) (E.map f y) := E.map_rel' f h
 
@@ -407,13 +430,17 @@ def levelSpace (E : GammaTolerance.{u}) (k : ℕ) : PointedToleranceSpace.{u} wh
 instance instLargeCategory : LargeCategory GammaTolerance.{u} where
   Hom := Hom; id E := ⟨𝟙 E.toSModule, fun _ {_ _} h ↦ h⟩
   comp φ ψ := ⟨φ.toHom ≫ ψ.toHom, fun k {_ _} h ↦ ψ.map_rel' k (φ.map_rel' k h)⟩
+
 @[ext] lemma hom_ext {E F : GammaTolerance.{u}} {φ ψ : E ⟶ F}
     (h : ∀ (k : ℕ) (x : E.obj k), φ.toHom.app k x = ψ.toHom.app k x) : φ = ψ :=
   Hom.ext (SModule.hom_ext h)
+
 @[simp, grind =] lemma id_toHom (E : GammaTolerance.{u}) :
     (𝟙 E : E ⟶ E).toHom = 𝟙 E.toSModule := rfl
+
 @[simp, grind =] lemma comp_toHom {E F G : GammaTolerance.{u}} (φ : E ⟶ F) (ψ : F ⟶ G) :
     (φ ≫ ψ).toHom = φ.toHom ≫ ψ.toHom := rfl
+
 lemma hom_map_rel {E F : GammaTolerance.{u}} (φ : E ⟶ F) (k : ℕ) {x y : E.obj k}
     (h : E.Rel k x y) : F.Rel k (φ.toHom.app k x) (φ.toHom.app k y) := φ.map_rel' k h
 
@@ -426,8 +453,10 @@ def diagGammaTolerance : SModule.{u} ⥤ GammaTolerance.{u} where
       rel_refl' := fun _ _ ↦ rfl, rel_symm' := fun _ {_ _} h ↦ h.symm
       map_rel' := fun {_ _} f {_ _} h ↦ congrArg (M.map f) h }
   map φ := ⟨φ, fun k {_ _} h ↦ congrArg (φ.app k) h⟩
+
 @[simp, grind =] lemma diagGammaTolerance_obj_toSModule (M : SModule.{u}) :
     (diagGammaTolerance.obj M).toSModule = M := rfl
+
 @[simp, grind =] lemma diagGammaTolerance_rel_iff (M : SModule.{u}) (k : ℕ) (x y : M.obj k) :
     (diagGammaTolerance.obj M).Rel k x y ↔ x = y := Iff.rfl
 
@@ -453,9 +482,11 @@ def metricTolerantModule {A : Type u} [SeminormedAddCommGroup A]
       exact Finset.sum_congr rfl fun i _ ↦ by split_ifs <;> simp
     change IsSubsetSumIn (Metric.closedBall (0 : A) r) (emMapFun f x - emMapFun f y)
     rw [hsub]; exact isSubsetSumIn_emMapFun f h
+
 @[simp] lemma metricTolerantModule_toSModule (A : Type u)
     [SeminormedAddCommGroup A] (r : ℝ) (hr : 0 ≤ r) :
     (metricTolerantModule (A := A) r hr).toSModule = emSModule A := rfl
+
 lemma metricTolerantModule_rel_one_iff (A : Type u)
     [SeminormedAddCommGroup A] (r : ℝ) (hr : 0 ≤ r)
     (x y : (metricTolerantModule (A := A) r hr).obj 1) :
@@ -474,10 +505,12 @@ def IsSGeneratingFamily (E : GammaTolerance.{u}) {k : ℕ} (v : Fin k → E.obj 
   (∀ i j : Fin k, i ≠ j → ¬ E.Rel 1 (v i) (v j)) ∧
     ∀ x : E.obj 1, ∃ (α : Fin k → Bool) (y : E.obj 1),
       E.toSModule.IsPartialSum (fun i ↦ if α i then v i else E.zero 1) y ∧ E.Rel 1 x y
+
 lemma isSGeneratingFamily_def (E : GammaTolerance.{u}) {k : ℕ} (v : Fin k → E.obj 1) :
     IsSGeneratingFamily E v ↔ (∀ i j : Fin k, i ≠ j → ¬ E.Rel 1 (v i) (v j)) ∧
       ∀ x : E.obj 1, ∃ (α : Fin k → Bool) (y : E.obj 1),
         E.toSModule.IsPartialSum (fun i ↦ if α i then v i else E.zero 1) y ∧ E.Rel 1 x y := Iff.rfl
+
 lemma IsSGeneratingFamily.injective {E : GammaTolerance.{u}} {k : ℕ} {v : Fin k → E.obj 1}
     (hv : IsSGeneratingFamily E v) : Function.Injective v := fun i j hij ↦ by
   by_contra hne; exact hv.1 i j hne (hij ▸ E.rel_refl 1 (v i))
@@ -487,6 +520,7 @@ def IsSGeneratingSet (E : GammaTolerance.{u}) (F : Finset (E.obj 1)) : Prop :=
   (∀ x ∈ F, ∀ y ∈ F, x ≠ y → ¬ E.Rel 1 x y) ∧
     ∀ x : E.obj 1, ∃ (e : Fin F.card ≃ F) (α : F → Bool) (y : E.obj 1),
       E.toSModule.IsPartialSum (fun i ↦ if α (e i) then (e i).1 else E.zero 1) y ∧ E.Rel 1 x y
+
 lemma isSGeneratingSet_def (E : GammaTolerance.{u}) (F : Finset (E.obj 1)) :
     IsSGeneratingSet E F ↔ (∀ x ∈ F, ∀ y ∈ F, x ≠ y → ¬ E.Rel 1 x y) ∧
       ∀ x : E.obj 1, ∃ (e : Fin F.card ≃ F) (α : F → Bool) (y : E.obj 1),
@@ -590,6 +624,7 @@ def IsSGeneratingSubset (E : GammaTolerance.{u}) (F : Set (E.obj 1)) : Prop :=
     ∀ x : E.obj 1, ∃ (S : Finset (E.obj 1)) (_ : (S : Set (E.obj 1)) ⊆ F)
       (e : Fin S.card ≃ S) (α : S → Bool) (y : E.obj 1),
       E.toSModule.IsPartialSum (fun i ↦ if α (e i) then (e i).1 else E.zero 1) y ∧ E.Rel 1 x y
+
 lemma isSGeneratingSubset_def (E : GammaTolerance.{u}) (F : Set (E.obj 1)) :
     IsSGeneratingSubset E F ↔ (∀ x ∈ F, ∀ y ∈ F, x ≠ y → ¬ E.Rel 1 x y) ∧
       ∀ x : E.obj 1, ∃ (S : Finset (E.obj 1)) (_ : (S : Set (E.obj 1)) ⊆ F)
@@ -647,8 +682,10 @@ theorem isSGeneratingSubset_finite_iff (E : GammaTolerance.{u}) {F : Set (E.obj 
 /-- Predicate asserting that $E$ admits an $\mathbb{S}$-generating family of cardinality $k$. -/
 def HasSGeneratingDim (E : GammaTolerance.{u}) (k : ℕ) : Prop :=
   ∃ v : Fin k → E.obj 1, IsSGeneratingFamily E v
+
 lemma hasSGeneratingDim_def (E : GammaTolerance.{u}) (k : ℕ) :
     HasSGeneratingDim E k ↔ ∃ v : Fin k → E.obj 1, IsSGeneratingFamily E v := Iff.rfl
+
 lemma hasSGeneratingDim_iff_finset (E : GammaTolerance.{u}) (k : ℕ) :
     HasSGeneratingDim E k ↔ ∃ F : Finset (E.obj 1), F.card = k ∧ IsSGeneratingSet E F :=
   (exists_isSGeneratingSet_iff E k).symm
@@ -657,6 +694,7 @@ lemma hasSGeneratingDim_iff_finset (E : GammaTolerance.{u}) (k : ℕ) :
 $\mathbb{S}$-module. -/
 noncomputable def sDim (E : GammaTolerance.{u}) : ENat :=
   sInf {n : ENat | ∃ k : ℕ, n = k ∧ HasSGeneratingDim E k}
+
 lemma sDim_def (E : GammaTolerance.{u}) :
     sDim E = sInf {n : ENat | ∃ k : ℕ, n = k ∧ HasSGeneratingDim E k} := rfl
 
@@ -760,12 +798,15 @@ def pullbackGammaTolerance {M : SModule.{u}} (E : GammaTolerance.{u})
   map_rel' {k ℓ} f {x y} h := by
     change (φ.app ℓ (M.map f x), φ.app ℓ (M.map f y)) ∈ E.rel ℓ
     rw [SModule.naturality, SModule.naturality]; exact E.map_rel' f h
+
 lemma pullbackGammaTolerance_def {M : SModule.{u}} (E : GammaTolerance.{u}) (φ : M ⟶ E.toSModule) :
     (pullbackGammaTolerance E φ).toSModule = M ∧ ∀ k : ℕ, (pullbackGammaTolerance E φ).rel k =
       {p : M.obj k × M.obj k | (φ.app k p.1, φ.app k p.2) ∈ E.rel k} := ⟨rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma pullbackGammaTolerance_toSModule {M : SModule.{u}}
     (E : GammaTolerance.{u}) (φ : M ⟶ E.toSModule) :
     (pullbackGammaTolerance E φ).toSModule = M := rfl
+
 @[simp, grind =] lemma pullbackGammaTolerance_rel_iff {M : SModule.{u}}
     (E : GammaTolerance.{u}) (φ : M ⟶ E.toSModule) (k : ℕ) (x y : M.obj k) :
     (pullbackGammaTolerance E φ).Rel k x y ↔ E.Rel k (φ.app k x) (φ.app k y) := Iff.rfl

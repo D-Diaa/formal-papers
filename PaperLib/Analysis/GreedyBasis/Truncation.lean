@@ -59,8 +59,11 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- The unit-modulus sign scalar `sgn(c) = c / ‖c‖` for `c ≠ 0` and `1` for `c = 0`. -/
 noncomputable def unitSign (c : 𝕜) : 𝕜 := if c = 0 then 1 else ((‖c‖ : ℝ) : 𝕜)⁻¹ * c
+
 theorem unitSign_def (c : 𝕜) : unitSign c = if c = 0 then 1 else ((‖c‖ : ℝ) : 𝕜)⁻¹ * c := (rfl)
+
 @[simp, grind =] theorem unitSign_zero : unitSign (0 : 𝕜) = 1 := by simp [unitSign_def]
+
 @[simp, grind =] theorem unitSign_one : unitSign (1 : 𝕜) = 1 := by simp [unitSign_def]
 
 /-- Every `unitSign c` has modulus `1`. -/
@@ -113,6 +116,7 @@ section EtaP
 noncomputable def etaPIntegrand (p u t : ℝ) : ℝ :=
   (1 - t ^ p) ^ (-(1 / p)) *
     (1 - (1 + (NormedSpace.pConvexityConst p)⁻¹ * u⁻¹ * t) ^ (-p)) ^ (-(1 / p))
+
 theorem etaPIntegrand_def (p u t : ℝ) : etaPIntegrand p u t =
     (1 - t ^ p) ^ (-(1 / p)) *
       (1 - (1 + (NormedSpace.pConvexityConst p)⁻¹ * u⁻¹ * t) ^ (-p)) ^ (-(1 / p)) := (rfl)
@@ -120,6 +124,7 @@ theorem etaPIntegrand_def (p u t : ℝ) : etaPIntegrand p u t =
 /-- The sharp `p`-Banach truncation constant `η_p(u)`. -/
 noncomputable def etaP (p u : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ t : ℝ, 0 < t ∧ t < 1 ∧ r = etaPIntegrand p u t}
+
 theorem etaP_def (p u : ℝ) :
     etaP p u = sInf {r : ℝ | ∃ t : ℝ, 0 < t ∧ t < 1 ∧ r = etaPIntegrand p u t} := (rfl)
 
@@ -280,12 +285,15 @@ noncomputable def restrictedTruncation (x : X) (A : Finset ℕ) : X :=
   if h : A.Nonempty then
     ((A.inf' h (fun n ↦ ‖b.coord n x‖) : ℝ) : 𝕜) • ∑ n ∈ A, unitSign (b.coord n x) • b n
   else 0
+
 theorem restrictedTruncation_def (x : X) (A : Finset ℕ) : b.restrictedTruncation x A =
     if h : A.Nonempty then
       ((A.inf' h (fun n ↦ ‖b.coord n x‖) : ℝ) : 𝕜) • ∑ n ∈ A, unitSign (b.coord n x) • b n
     else 0 := (rfl)
+
 @[simp, grind =] theorem restrictedTruncation_empty (x : X) : b.restrictedTruncation x ∅ = 0 := by
   simp [restrictedTruncation_def]
+
 theorem restrictedTruncation_of_nonempty (x : X) {A : Finset ℕ} (h : A.Nonempty) :
     b.restrictedTruncation x A = ((A.inf' h (fun n ↦ ‖b.coord n x‖) : ℝ) : 𝕜) •
       b.indicatorSum (fun n ↦ unitSign (b.coord n x)) A := by
@@ -294,15 +302,19 @@ theorem restrictedTruncation_of_nonempty (x : X) {A : Finset ℕ} (h : A.Nonempt
 /-- Full truncation operator `T(x, A) = U(x, A) + (x - P_A(x))`. -/
 noncomputable def truncation (x : X) (A : Finset ℕ) : X :=
   b.restrictedTruncation x A + (x - b.proj A x)
+
 theorem truncation_def (x : X) (A : Finset ℕ) :
     b.truncation x A = b.restrictedTruncation x A + (x - b.proj A x) := (rfl)
+
 @[simp, grind =] theorem truncation_empty (x : X) : b.truncation x ∅ = x := by simp [truncation_def]
 
 /-- Level-`α` truncation operator `T_α(x, A)`. -/
 noncomputable def levelTruncation (α : ℝ) (x : X) (A : Finset ℕ) : X :=
   (α : 𝕜) • b.indicatorSum (fun n ↦ unitSign (b.coord n x)) A + (x - b.proj A x)
+
 theorem levelTruncation_def (α : ℝ) (x : X) (A : Finset ℕ) : b.levelTruncation α x A =
     (α : 𝕜) • b.indicatorSum (fun n ↦ unitSign (b.coord n x)) A + (x - b.proj A x) := (rfl)
+
 @[simp, grind =] theorem levelTruncation_empty (α : ℝ) (x : X) : b.levelTruncation α x ∅ = x := by
   simp [levelTruncation_def]
 
@@ -323,6 +335,7 @@ theorem coord_restrictedTruncation (x : X) {A : Finset ℕ} (h : A.Nonempty) (i 
 noncomputable def restrictedTruncationNorm : ℝ :=
   sSup {r : ℝ | ∃ (x : X) (A : Finset ℕ), ‖x‖ ≤ 1 ∧ b.IsGreedySet x A ∧
     r = ‖b.restrictedTruncation x A‖}
+
 theorem restrictedTruncationNorm_def : b.restrictedTruncationNorm =
     sSup {r : ℝ | ∃ (x : X) (A : Finset ℕ), ‖x‖ ≤ 1 ∧ b.IsGreedySet x A ∧
       r = ‖b.restrictedTruncation x A‖} := (rfl)
@@ -330,6 +343,7 @@ theorem restrictedTruncationNorm_def : b.restrictedTruncationNorm =
 /-- Full truncation operator norm `Υ`. -/
 noncomputable def truncationNorm : ℝ :=
   sSup {r : ℝ | ∃ (x : X) (A : Finset ℕ), ‖x‖ ≤ 1 ∧ b.IsGreedySet x A ∧ r = ‖b.truncation x A‖}
+
 theorem truncationNorm_def : b.truncationNorm =
     sSup {r : ℝ | ∃ (x : X) (A : Finset ℕ), ‖x‖ ≤ 1 ∧ b.IsGreedySet x A ∧
       r = ‖b.truncation x A‖} := (rfl)
@@ -339,6 +353,7 @@ for every `x` and greedy set `A` of `x`. -/
 def IsStrongQuasiGreedyWith (C_q : ℝ) : Prop :=
   0 < C_q ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A →
     ‖b.proj A x‖ ≤ C_q * ‖x‖ ∧ ‖x - b.proj A x‖ ≤ C_q * ‖x‖
+
 @[simp, grind =] theorem isStrongQuasiGreedyWith_iff (C_q : ℝ) :
     b.IsStrongQuasiGreedyWith C_q ↔ 0 < C_q ∧ ∀ (x : X) (A : Finset ℕ), b.IsGreedySet x A →
       ‖b.proj A x‖ ≤ C_q * ‖x‖ ∧ ‖x - b.proj A x‖ ≤ C_q * ‖x‖ := Iff.rfl
@@ -865,9 +880,13 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
   [UniformSpace X] [Bornology X] (N : X → ℝ)
 
 instance : AddCommGroup (WithRenorm X N) := inferInstanceAs (AddCommGroup X)
+
 instance : Module 𝕜 (WithRenorm X N) := inferInstanceAs (Module 𝕜 X)
+
 instance : UniformSpace (WithRenorm X N) := inferInstanceAs (UniformSpace X)
+
 instance : Bornology (WithRenorm X N) := inferInstanceAs (Bornology X)
+
 instance : Norm (WithRenorm X N) := ⟨N⟩
 
 omit [AddCommGroup X] [UniformSpace X] [Bornology X] in

@@ -79,10 +79,13 @@ variable {ι : Type*} [LinearOrder ι]
 
 @[grind =] lemma sortEquiv_mk (i j : ι) :
     Sym2.sortEquiv s(i, j) = ⟨(min i j, max i j), min_le_max⟩ := rfl
+
 @[simp, grind =] lemma sortEquiv_mk_diag (i : ι) :
     Sym2.sortEquiv s(i, i) = ⟨(i, i), le_rfl⟩ := by ext <;> simp
+
 @[grind =] lemma sortEquiv_mk_of_le {i j : ι} (hij : i ≤ j) :
     Sym2.sortEquiv s(i, j) = ⟨(i, j), hij⟩ := by ext <;> simp [hij]
+
 @[grind =] lemma sortEquiv_mk_of_ge {i j : ι} (hji : j ≤ i) :
     Sym2.sortEquiv s(i, j) = ⟨(j, i), hji⟩ := by ext <;> simp [hji]
 
@@ -129,10 +132,13 @@ lemma sym2Entry_eq_sortEquiv (Z : Matrix ι ι R) (s : Sym2 ι) :
 
 @[grind =] lemma sym2Entry_mk (Z : Matrix ι ι R) (i j : ι) :
     Z.sym2Entry s(i, j) = Z (min i j) (max i j) := rfl
+
 @[simp, grind =] lemma sym2Entry_diag (Z : Matrix ι ι R) (i : ι) :
     Z.sym2Entry s(i, i) = Z i i := by simp [sym2Entry_mk]
+
 @[grind =] lemma sym2Entry_mk_of_le (Z : Matrix ι ι R) {i j : ι} (hij : i ≤ j) :
     Z.sym2Entry s(i, j) = Z i j := by rw [sym2Entry_mk, min_eq_left hij, max_eq_right hij]
+
 @[grind =] lemma sym2Entry_mk_of_ge (Z : Matrix ι ι R) {i j : ι} (hji : j ≤ i) :
     Z.sym2Entry s(i, j) = Z j i := by rw [sym2Entry_mk, min_eq_right hji, max_eq_left hji]
 
@@ -145,18 +151,23 @@ lemma sym2Entry_mk_of_isSymm {Z : Matrix ι ι R} (hZ : Z.IsSymm) (i j : ι) :
 
 @[simp, grind =] lemma sym2Entry_zero [Zero R] : (0 : Matrix ι ι R).sym2Entry = 0 := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
+
 @[simp, grind =] lemma sym2Entry_add [Add R] (Z₁ Z₂ : Matrix ι ι R) :
     (Z₁ + Z₂).sym2Entry = Z₁.sym2Entry + Z₂.sym2Entry := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
+
 @[simp, grind =] lemma sym2Entry_neg [Neg R] (Z : Matrix ι ι R) :
     (-Z).sym2Entry = -Z.sym2Entry := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
+
 @[simp, grind =] lemma sym2Entry_sub [Sub R] (Z₁ Z₂ : Matrix ι ι R) :
     (Z₁ - Z₂).sym2Entry = Z₁.sym2Entry - Z₂.sym2Entry := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
+
 @[simp, grind =] lemma sym2Entry_smul {α : Type*} [SMul α R] (c : α) (Z : Matrix ι ι R) :
     (c • Z).sym2Entry = c • Z.sym2Entry := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
+
 @[simp, grind =] lemma sym2Entry_map {S : Type*} (Z : Matrix ι ι R) (f : R → S) :
     (Z.map f).sym2Entry = f ∘ Z.sym2Entry := by
   ext s; induction s using Sym2.ind with | _ i j => rfl
@@ -199,12 +210,14 @@ def symmMatrixOfSym2 (z : Sym2 ι → R) : Matrix ι ι R := Matrix.of fun i j �
 
 lemma symmMatrixOfSym2_def (z : Sym2 ι → R) :
     symmMatrixOfSym2 z = Matrix.of fun i j ↦ z s(i, j) := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_apply (z : Sym2 ι → R) (i j : ι) :
     symmMatrixOfSym2 z i j = z s(i, j) := rfl
 
 /-- Every matrix constructed by `Matrix.symmMatrixOfSym2` is symmetric. -/
 @[simp] theorem isSymm_symmMatrixOfSym2 (z : Sym2 ι → R) : (symmMatrixOfSym2 z).IsSymm := by
   ext i j; simp [Sym2.eq_swap]
+
 @[simp, grind =] lemma transpose_symmMatrixOfSym2 (z : Sym2 ι → R) :
     (symmMatrixOfSym2 z)ᵀ = symmMatrixOfSym2 z := (isSymm_symmMatrixOfSym2 z).eq
 
@@ -221,16 +234,22 @@ lemma symmMatrixOfSym2_sym2Entry_of_isSymm [LinearOrder ι] {Z : Matrix ι ι R}
 
 @[simp, grind =] lemma symmMatrixOfSym2_zero [Zero R] :
     symmMatrixOfSym2 (0 : Sym2 ι → R) = 0 := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_add [Add R] (z₁ z₂ : Sym2 ι → R) :
     symmMatrixOfSym2 (z₁ + z₂) = symmMatrixOfSym2 z₁ + symmMatrixOfSym2 z₂ := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_neg [Neg R] (z : Sym2 ι → R) :
     symmMatrixOfSym2 (-z) = -symmMatrixOfSym2 z := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_sub [Sub R] (z₁ z₂ : Sym2 ι → R) :
     symmMatrixOfSym2 (z₁ - z₂) = symmMatrixOfSym2 z₁ - symmMatrixOfSym2 z₂ := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_smul {α : Type*} [SMul α R] (c : α) (z : Sym2 ι → R) :
     symmMatrixOfSym2 (c • z) = c • symmMatrixOfSym2 z := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_map {S : Type*} (z : Sym2 ι → R) (f : R → S) :
     (symmMatrixOfSym2 z).map f = symmMatrixOfSym2 (f ∘ z) := rfl
+
 @[simp, grind =] lemma symmMatrixOfSym2_submatrix {κ : Type*} (z : Sym2 ι → R) (f : κ → ι) :
     (symmMatrixOfSym2 z).submatrix f f = symmMatrixOfSym2 (z ∘ Sym2.map f) := by ext i j; simp
 
@@ -261,6 +280,7 @@ def symmEquivSym2 (ι R : Type*) : {Z : Matrix ι ι R // Z.IsSymm} ≃ (Sym2 ι
 
 @[simp, grind =] lemma symmEquivSym2_apply_mk (Z : {Z : Matrix ι ι R // Z.IsSymm}) (i j : ι) :
     symmEquivSym2 ι R Z s(i, j) = Z.1 i j := rfl
+
 @[simp, grind =] lemma symmEquivSym2_symm_apply (z : Sym2 ι → R) :
     ((symmEquivSym2 ι R).symm z : Matrix ι ι R) = symmMatrixOfSym2 z := rfl
 
@@ -304,20 +324,27 @@ noncomputable def genericSymMatrix (ι R : Type*) [CommSemiring R] :
 
 lemma genericSymMatrix_def (ι R : Type*) [CommSemiring R] :
     genericSymMatrix ι R = Matrix.of fun i j ↦ MvPolynomial.X s(i, j) := rfl
+
 @[simp, grind =] lemma genericSymMatrix_apply [CommSemiring R] (i j : ι) :
     genericSymMatrix ι R i j = MvPolynomial.X s(i, j) := rfl
+
 /-- The generic symmetric matrix is symmetric. -/
 @[simp] theorem isSymm_genericSymMatrix (ι R : Type*) [CommSemiring R] :
     (genericSymMatrix ι R).IsSymm := isSymm_symmMatrixOfSym2 _
+
 @[simp, grind =] lemma transpose_genericSymMatrix (ι R : Type*) [CommSemiring R] :
     (genericSymMatrix ι R)ᵀ = genericSymMatrix ι R := (isSymm_genericSymMatrix ι R).eq
+
 @[simp, grind =] lemma sym2Entry_genericSymMatrix [LinearOrder ι] [CommSemiring R] :
     (genericSymMatrix ι R).sym2Entry = MvPolynomial.X := sym2Entry_symmMatrixOfSym2 _
+
 @[simp, grind =] lemma genericSymMatrix_map [CommSemiring R] [CommSemiring S] (f : R →+* S) :
     (genericSymMatrix ι R).map (MvPolynomial.map f) = genericSymMatrix ι S := by ext i j; simp
+
 lemma genericSymMatrix_map_rename [CommSemiring R] (e : ι → κ) :
     (genericSymMatrix ι R).map (MvPolynomial.rename (Sym2.map e)) =
       (genericSymMatrix κ R).submatrix e e := by ext i j; simp
+
 @[simp, grind =] lemma genericSymMatrix_map_eval [CommSemiring R] (z : Sym2 ι → R) :
     (genericSymMatrix ι R).map (MvPolynomial.eval z) = symmMatrixOfSym2 z := by ext i j; simp
 
@@ -420,6 +447,7 @@ noncomputable def evalSymMatrix (Z : Matrix ι ι R) : MvPolynomial (Sym2 ι) R 
 
 lemma evalSymMatrix_def (Z : Matrix ι ι R) :
     evalSymMatrix Z = MvPolynomial.aeval Z.sym2Entry := rfl
+
 lemma evalSymMatrix_eq_eval (Z : Matrix ι ι R) (f : MvPolynomial (Sym2 ι) R) :
     evalSymMatrix Z f = MvPolynomial.eval Z.sym2Entry f := rfl
 
@@ -427,19 +455,25 @@ lemma evalSymMatrix_eq_eval (Z : Matrix ι ι R) (f : MvPolynomial (Sym2 ι) R) 
 `evalSymMatrix_C` carries `@[grind =]` without `@[simp]` to preserve `simpNF`. -/
 @[grind =] lemma evalSymMatrix_C (Z : Matrix ι ι R) (c : R) :
     evalSymMatrix Z (C c) = c := by simp [evalSymMatrix]
+
 @[simp, grind =] lemma evalSymMatrix_X (Z : Matrix ι ι R) (s : Sym2 ι) :
     evalSymMatrix Z (X s) = Z.sym2Entry s := aeval_X Z.sym2Entry s
+
 @[grind =] lemma evalSymMatrix_X_diag (Z : Matrix ι ι R) (i : ι) :
     evalSymMatrix Z (X s(i, i)) = Z i i := by simp
+
 @[grind =] lemma evalSymMatrix_X_of_le (Z : Matrix ι ι R) {i j : ι} (hij : i ≤ j) :
     evalSymMatrix Z (X s(i, j)) = Z i j := by
   rw [evalSymMatrix_X, Matrix.sym2Entry_mk_of_le Z hij]
+
 @[grind =] lemma evalSymMatrix_X_of_isSymm {Z : Matrix ι ι R} (hZ : Z.IsSymm) (i j : ι) :
     evalSymMatrix Z (X s(i, j)) = Z i j := by simp [hZ]
+
 @[simp, grind =] lemma evalSymMatrix_symmMatrixOfSym2 (z : Sym2 ι → R)
     (f : MvPolynomial (Sym2 ι) R) :
     evalSymMatrix (Matrix.symmMatrixOfSym2 z) f = MvPolynomial.eval z f := by
   rw [evalSymMatrix_eq_eval, Matrix.sym2Entry_symmMatrixOfSym2]
+
 @[simp, grind =] lemma evalSymMatrix_monomial (Z : Matrix ι ι R) (d : Sym2 ι →₀ ℕ) (c : R) :
     evalSymMatrix Z (monomial d c) = c * d.prod fun s k ↦ Z.sym2Entry s ^ k := by
   rw [evalSymMatrix_eq_eval, eval_monomial]
@@ -517,6 +551,7 @@ variable {ι R}
 @[simp, grind =] lemma symMatrixPolyEquivUpperTriangular_X (s : Sym2 ι) :
     symMatrixPolyEquivUpperTriangular ι R (X s) = X (Sym2.sortEquiv s) := by
   simp [symMatrixPolyEquivUpperTriangular]
+
 @[simp, grind =] lemma symMatrixPolyEquivUpperTriangular_symm_X (p : {p : ι × ι // p.1 ≤ p.2}) :
     (symMatrixPolyEquivUpperTriangular ι R).symm (X p) = X s(p.1.1, p.1.2) := by
   simp [symMatrixPolyEquivUpperTriangular]
@@ -566,6 +601,7 @@ noncomputable def symmetrizeMatrixPoly :
 
 lemma symmetrizeMatrixPoly_def :
     symmetrizeMatrixPoly ι R = MvPolynomial.rename fun p : ι × ι ↦ s(p.1, p.2) := rfl
+
 lemma symmetrizeMatrixPoly_eq_aeval :
     symmetrizeMatrixPoly ι R =
       MvPolynomial.aeval (R := R) fun p : ι × ι ↦ (X s(p.1, p.2) : MvPolynomial (Sym2 ι) R) :=
@@ -574,8 +610,10 @@ lemma symmetrizeMatrixPoly_eq_aeval :
 /- `MvPolynomial.algHom_C` already provides the `@[simp]` reduction on any `AlgHom`, so
 `symmetrizeMatrixPoly_C` carries `@[grind =]` without `@[simp]` to preserve `simpNF`. -/
 @[grind =] lemma symmetrizeMatrixPoly_C (c : R) : symmetrizeMatrixPoly ι R (C c) = C c := by simp
+
 @[simp, grind =] lemma symmetrizeMatrixPoly_X (p : ι × ι) :
     symmetrizeMatrixPoly ι R (X p) = X s(p.1, p.2) := rename_X _ p
+
 lemma symmetrizeMatrixPoly_swap (i j : ι) :
     symmetrizeMatrixPoly ι R (X (i, j)) = symmetrizeMatrixPoly ι R (X (j, i)) := by
   simp [Sym2.eq_swap]

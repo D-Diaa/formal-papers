@@ -102,14 +102,19 @@ variable {α : Type*}
 
 /-- The inverse of `toInterval` is `ofInterval`. -/
 @[simp] lemma toInterval_symm : (@toInterval α).symm = ofInterval := rfl
+
 /-- The inverse of `ofInterval` is `toInterval`. -/
 @[simp] lemma ofInterval_symm : (@ofInterval α).symm = toInterval := rfl
+
 /-- Applying `toInterval` after `ofInterval` is the identity on `WithInterval α`. -/
 @[simp] lemma toInterval_ofInterval (a : WithInterval α) : toInterval (ofInterval a) = a := rfl
+
 /-- Applying `ofInterval` after `toInterval` is the identity on `α`. -/
 @[simp] lemma ofInterval_toInterval (a : α) : ofInterval (toInterval a) = a := rfl
+
 /-- `toInterval` is injective. -/
 lemma toInterval_inj {a b : α} : toInterval a = toInterval b ↔ a = b := Iff.rfl
+
 /-- `ofInterval` is injective. -/
 lemma ofInterval_inj {a b : WithInterval α} : ofInterval a = ofInterval b ↔ a = b := Iff.rfl
 
@@ -120,28 +125,40 @@ protected def rec {motive : WithInterval α → Sort*} (h : ∀ a, motive (toInt
 
 /-- `WithInterval α` inherits `Nonempty` from `α`. -/
 instance instNonempty [Nonempty α] : Nonempty (WithInterval α) := ‹Nonempty α›
+
 /-- `WithInterval α` inherits `Inhabited` from `α`. -/
 instance instInhabited [Inhabited α] : Inhabited (WithInterval α) := ‹Inhabited α›
+
 /-- `WithInterval α` inherits `Nontrivial` from `α`. -/
 instance instNontrivial [Nontrivial α] : Nontrivial (WithInterval α) := ‹Nontrivial α›
+
 /-- `WithInterval α` inherits `Subsingleton` from `α`. -/
 instance instSubsingleton [Subsingleton α] : Subsingleton (WithInterval α) := ‹Subsingleton α›
+
 /-- `WithInterval α` inherits `Finite` from `α`. -/
 instance instFinite [Finite α] : Finite (WithInterval α) := ‹Finite α›
+
 /-- `WithInterval α` inherits `Preorder` from `α`. -/
 instance instPreorder [Preorder α] : Preorder (WithInterval α) := ‹Preorder α›
+
 /-- `WithInterval α` inherits `PartialOrder` from `α`. -/
 instance instPartialOrder [PartialOrder α] : PartialOrder (WithInterval α) := ‹PartialOrder α›
+
 /-- `WithInterval α` inherits `LinearOrder` from `α`. -/
 instance instLinearOrder [LinearOrder α] : LinearOrder (WithInterval α) := ‹LinearOrder α›
+
 /-- `WithInterval α` inherits `SemilatticeSup` from `α`. -/
 instance instSemilatticeSup [SemilatticeSup α] : SemilatticeSup (WithInterval α) := ‹_›
+
 /-- `WithInterval α` inherits `SemilatticeInf` from `α`. -/
 instance instSemilatticeInf [SemilatticeInf α] : SemilatticeInf (WithInterval α) := ‹_›
+
 /-- `WithInterval α` inherits `Lattice` from `α`. -/
 instance instLattice [Lattice α] : Lattice (WithInterval α) := ‹_›
+
 /-- `WithInterval α` inherits `BoundedOrder` from `α`. -/
 instance instBoundedOrder [Preorder α] [BoundedOrder α] : BoundedOrder (WithInterval α) := ‹_›
+
 /-- `WithInterval α` inherits `CompleteLattice` from `α`. -/
 instance instCompleteLattice [CompleteLattice α] : CompleteLattice (WithInterval α) := ‹_›
 
@@ -159,22 +176,28 @@ instance instIsInterval : IsInterval (WithInterval α) := ⟨rfl⟩
 
 /-- `toInterval` preserves and reflects the preorder `≤`. -/
 @[simp] lemma toInterval_le_toInterval {x y : α} : toInterval x ≤ toInterval y ↔ x ≤ y := Iff.rfl
+
 /-- `toInterval` preserves and reflects the strict order `<`. -/
 @[simp] lemma toInterval_lt_toInterval {x y : α} : toInterval x < toInterval y ↔ x < y := Iff.rfl
+
 /-- `ofInterval` preserves and reflects the preorder `≤`. -/
 @[simp] lemma ofInterval_le_ofInterval {x y : WithInterval α} :
     ofInterval x ≤ ofInterval y ↔ x ≤ y := Iff.rfl
+
 /-- `ofInterval` preserves and reflects the strict order `<`. -/
 @[simp] lemma ofInterval_lt_ofInterval {x y : WithInterval α} :
     ofInterval x < ofInterval y ↔ x < y := Iff.rfl
+
 /-- A preimage under `ofInterval` is open in `WithInterval α` iff the set is open in
 `Topology.interval α`. -/
 @[simp] lemma isOpen_preimage_ofInterval {s : Set α} :
     IsOpen (ofInterval ⁻¹' s) ↔ IsOpen[interval α] s := Iff.rfl
+
 /-- A preimage under `ofInterval` is closed in `WithInterval α` iff the set is closed in
 `Topology.interval α`. -/
 @[simp] lemma isClosed_preimage_ofInterval {s : Set α} :
     IsClosed (ofInterval ⁻¹' s) ↔ IsClosed[interval α] s := Iff.rfl
+
 /-- A subset of `WithInterval α` is open iff its preimage under `toInterval` is open in
 `Topology.interval α`. -/
 lemma isOpen_def {T : Set (WithInterval α)} :
@@ -187,6 +210,7 @@ def homeomorph [TopologicalSpace α] [IsInterval α] : WithInterval α ≃ₜ α
 /-- Forward evaluation of `WithInterval.homeomorph`. -/
 @[simp] lemma homeomorph_apply [TopologicalSpace α] [IsInterval α] (x : WithInterval α) :
     homeomorph x = ofInterval x := rfl
+
 /-- Inverse evaluation of `WithInterval.homeomorph`. -/
 @[simp] lemma homeomorph_symm_apply [TopologicalSpace α] [IsInterval α] (x : α) :
     homeomorph.symm x = toInterval x := rfl

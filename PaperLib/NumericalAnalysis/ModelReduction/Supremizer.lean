@@ -343,10 +343,12 @@ $\lambda_j \le 0$, this evaluates cleanly to $0$. -/
 noncomputable def weightedPodMode (S : Matrix (Fin N) (Fin M) ℝ) (lam : Fin M → ℝ)
     (v : Fin M → Fin M → ℝ) (j : Fin M) : Fin N → ℝ :=
   (Real.sqrt (lam j))⁻¹ • (S *ᵥ v j)
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.weightedPodMode`. -/
 theorem weightedPodMode_def (S : Matrix (Fin N) (Fin M) ℝ) (lam : Fin M → ℝ)
     (v : Fin M → Fin M → ℝ) (j : Fin M) :
     weightedPodMode S lam v j = (Real.sqrt (lam j))⁻¹ • (S *ᵥ v j) := by rfl
+
 /-- When `lam j = 0`, the corresponding weighted POD mode vanishes. -/
 @[simp, grind =]
 theorem weightedPodMode_eq_zero_of_eigenvalue_eq_zero (S : Matrix (Fin N) (Fin M) ℝ)
@@ -358,11 +360,13 @@ theorem weightedPodMode_eq_zero_of_eigenvalue_eq_zero (S : Matrix (Fin N) (Fin M
 noncomputable def weightedPodBasis (S : Matrix (Fin N) (Fin M) ℝ) (lam : Fin M → ℝ)
     (v : Fin M → Fin M → ℝ) (d : ℕ) (hd : d ≤ M) : Matrix (Fin N) (Fin d) ℝ :=
   Matrix.of fun r i ↦ weightedPodMode S lam v (Fin.castLE hd i) r
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.weightedPodBasis`. -/
 theorem weightedPodBasis_def (S : Matrix (Fin N) (Fin M) ℝ) (lam : Fin M → ℝ)
     (v : Fin M → Fin M → ℝ) (d : ℕ) (hd : d ≤ M) :
     weightedPodBasis S lam v d hd =
       Matrix.of fun r i ↦ weightedPodMode S lam v (Fin.castLE hd i) r := by rfl
+
 /-- Entrywise evaluation of `PaperLib.ReducedOrder.weightedPodBasis`. -/
 @[simp, grind =]
 theorem weightedPodBasis_apply (S : Matrix (Fin N) (Fin M) ℝ) (lam : Fin M → ℝ)
@@ -462,20 +466,24 @@ in all other blocks. -/
 def blockPadCols (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ) :
     Matrix (Fin N) (Fin (B * M)) ℝ :=
   Matrix.of fun r k ↦ if (finProdFinEquiv.symm k).1 = b then S r (finProdFinEquiv.symm k).2 else 0
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.blockPadCols`. -/
 theorem blockPadCols_def (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ) :
     blockPadCols b S =
       Matrix.of fun r k ↦
         if (finProdFinEquiv.symm k).1 = b then S r (finProdFinEquiv.symm k).2 else 0 := by rfl
+
 /-- Block-indexed entry evaluation of `PaperLib.ReducedOrder.blockPadCols`. -/
 @[simp, grind =]
 theorem blockPadCols_apply_finProdFinEquiv (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ)
     (r : Fin N) (b' : Fin B) (m : Fin M) :
     blockPadCols b S r (finProdFinEquiv (b', m)) = if b' = b then S r m else 0 := by
   rw [blockPadCols_def, Matrix.of_apply, finProdFinEquiv.symm_apply_apply]
+
 /-- Active-block evaluation of `PaperLib.ReducedOrder.blockPadCols`. -/
 theorem blockPadCols_apply_self (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ)
     (r : Fin N) (m : Fin M) : blockPadCols b S r (finProdFinEquiv (b, m)) = S r m := by simp
+
 /-- Off-block vanishing of `PaperLib.ReducedOrder.blockPadCols`. -/
 theorem blockPadCols_apply_of_ne (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ)
     (r : Fin N) {b' : Fin B} (hb : b' ≠ b) (m : Fin M) :
@@ -485,18 +493,22 @@ theorem blockPadCols_apply_of_ne (b : Fin B) (S : Matrix (Fin N) (Fin M) ℝ)
 `Fin (B * M) → ℝ` via `finProdFinEquiv`, with zeros outside block `b`. -/
 def blockPadVec (b : Fin B) (u : Fin M → ℝ) : Fin (B * M) → ℝ :=
   fun k ↦ if (finProdFinEquiv.symm k).1 = b then u (finProdFinEquiv.symm k).2 else 0
+
 /-- Definitional unfolding of `PaperLib.ReducedOrder.blockPadVec`. -/
 theorem blockPadVec_def (b : Fin B) (u : Fin M → ℝ) :
     blockPadVec b u =
       fun k ↦ if (finProdFinEquiv.symm k).1 = b then u (finProdFinEquiv.symm k).2 else 0 := by rfl
+
 /-- Block-indexed entry evaluation of `PaperLib.ReducedOrder.blockPadVec`. -/
 @[simp, grind =]
 theorem blockPadVec_apply_finProdFinEquiv (b : Fin B) (u : Fin M → ℝ) (b' : Fin B) (m : Fin M) :
     blockPadVec b u (finProdFinEquiv (b', m)) = if b' = b then u m else 0 := by
   rw [blockPadVec_def]; dsimp only; rw [finProdFinEquiv.symm_apply_apply]
+
 /-- Active-block evaluation of `PaperLib.ReducedOrder.blockPadVec`. -/
 theorem blockPadVec_apply_self (b : Fin B) (u : Fin M → ℝ) (m : Fin M) :
     blockPadVec b u (finProdFinEquiv (b, m)) = u m := by simp
+
 /-- Off-block vanishing of `PaperLib.ReducedOrder.blockPadVec`. -/
 theorem blockPadVec_apply_of_ne (b : Fin B) (u : Fin M → ℝ) {b' : Fin B} (hb : b' ≠ b)
     (m : Fin M) : blockPadVec b u (finProdFinEquiv (b', m)) = 0 := by simp [hb]

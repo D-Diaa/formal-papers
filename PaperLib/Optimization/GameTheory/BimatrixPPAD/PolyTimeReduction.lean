@@ -106,30 +106,37 @@ private lemma uAdd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma uSub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma uMul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma uDiv {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma uMod {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma uEq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma uLt {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma uLe {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=

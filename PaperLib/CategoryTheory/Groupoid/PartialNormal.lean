@@ -56,9 +56,11 @@ variable {G : Type u} (𝒢 : PartialGroupoid G)
 /-- A subset `H ⊆ G` is *subgroupoid-closed* if closed under `inv` and partial multiplication. -/
 def IsSubgroupoidClosed (H : Set G) : Prop :=
   (∀ ⦃g⦄, g ∈ H → 𝒢.inv g ∈ H) ∧ (∀ ⦃g h⦄, g ∈ H → h ∈ H → (hgh : 𝒢.Comp g h) → 𝒢.mul g h hgh ∈ H)
+
 /-- Definitional equality for `IsSubgroupoidClosed`. -/
 lemma isSubgroupoidClosed_def (H : Set G) : 𝒢.IsSubgroupoidClosed H = ((∀ ⦃g⦄, g ∈ H →
     𝒢.inv g ∈ H) ∧ (∀ ⦃g h⦄, g ∈ H → h ∈ H → (hgh : 𝒢.Comp g h) → 𝒢.mul g h hgh ∈ H)) := rfl
+
 /-- Characterization of `IsSubgroupoidClosed` in terms of `mul?`. -/
 theorem isSubgroupoidClosed_iff_mul? {H : Set G} :
     𝒢.IsSubgroupoidClosed H ↔ (∀ ⦃g⦄, g ∈ H → 𝒢.inv g ∈ H) ∧
@@ -66,37 +68,50 @@ theorem isSubgroupoidClosed_iff_mul? {H : Set G} :
   ⟨fun ⟨hi, hm⟩ ↦ ⟨hi, fun _ _ _ hg hh hx ↦
     let hgh := 𝒢.comp_of_mul?_eq hx; (𝒢.mul_eq_of_mul?_eq_some hx hgh) ▸ hm hg hh hgh⟩,
    fun ⟨hi, hm⟩ ↦ ⟨hi, fun _ _ hg hh hgh ↦ hm hg hh (𝒢.mul?_eq_some hgh)⟩⟩
+
 lemma IsSubgroupoidClosed.inv_mem {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsSubgroupoidClosed H) {g : G} (hg : g ∈ H) : 𝒢.inv g ∈ H := hH.1 hg
+
 lemma IsSubgroupoidClosed.mul_mem {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsSubgroupoidClosed H) {g h : G} (hg : g ∈ H) (hh : h ∈ H) (hgh : 𝒢.Comp g h) :
     𝒢.mul g h hgh ∈ H := hH.2 hg hh hgh
+
 lemma IsSubgroupoidClosed.mul?_mem {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsSubgroupoidClosed H) {g h x : G} (hg : g ∈ H) (hh : h ∈ H)
     (hx : 𝒢.mul? g h = some x) : x ∈ H := (𝒢.isSubgroupoidClosed_iff_mul?.mp hH).2 hg hh hx
+
 lemma IsSubgroupoidClosed.dom_mem {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsSubgroupoidClosed H) {g : G} (hg : g ∈ H) : 𝒢.dom g ∈ H :=
   hH.mul?_mem (hH.inv_mem hg) hg (𝒢.mul?_inv_self g)
+
 lemma IsSubgroupoidClosed.ran_mem {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsSubgroupoidClosed H) {g : G} (hg : g ∈ H) : 𝒢.ran g ∈ H :=
   hH.mul?_mem hg (hH.inv_mem hg) (𝒢.mul?_self_inv g)
 
 /-- A *subgroupoid* of `𝒢` is a nonempty subgroupoid-closed subset of `G`. -/
 def IsSubgroupoid (H : Set G) : Prop := H.Nonempty ∧ 𝒢.IsSubgroupoidClosed H
+
 lemma isSubgroupoid_def (H : Set G) :
     𝒢.IsSubgroupoid H = (H.Nonempty ∧ 𝒢.IsSubgroupoidClosed H) := rfl
+
 /-- A *wide closed* subset of `𝒢` is subgroupoid-closed and contains `𝒢.identities`. -/
 def IsWideClosed (H : Set G) : Prop := 𝒢.IsSubgroupoidClosed H ∧ 𝒢.identities ⊆ H
+
 lemma isWideClosed_def (H : Set G) :
     𝒢.IsWideClosed H = (𝒢.IsSubgroupoidClosed H ∧ 𝒢.identities ⊆ H) := rfl
+
 lemma IsWideClosed.mem_of_isIdentity {𝒢 : PartialGroupoid G} {H : Set G} (hH : 𝒢.IsWideClosed H)
     {e : G} (he : 𝒢.IsIdentity e) : e ∈ H := hH.2 he
+
 /-- A *wide subgroupoid* of `𝒢` is a subgroupoid containing `𝒢.identities`. -/
 def IsWideSubgroupoid (H : Set G) : Prop := 𝒢.IsSubgroupoid H ∧ 𝒢.identities ⊆ H
+
 lemma isWideSubgroupoid_def (H : Set G) :
     𝒢.IsWideSubgroupoid H = (𝒢.IsSubgroupoid H ∧ 𝒢.identities ⊆ H) := rfl
+
 lemma IsWideSubgroupoid.toIsWideClosed {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsWideSubgroupoid H) : 𝒢.IsWideClosed H := ⟨hH.1.2, hH.2⟩
+
 lemma IsWideClosed.toIsWideSubgroupoid [Nonempty G] {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsWideClosed H) : 𝒢.IsWideSubgroupoid H :=
   let ⟨g⟩ := ‹Nonempty G›; ⟨⟨⟨𝒢.dom g, hH.2 (𝒢.dom_mem_identities g)⟩, hH.1⟩, hH.2⟩
@@ -139,60 +154,76 @@ lemma induce_mul?_eq {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) {a b : H} {z 
   classical have hc := 𝒢.comp_of_mul?_eq hz
   simp only [induce, ofRenaultGroupoid_mul?, hc, ↓reduceDIte]
   exact congrArg some (Subtype.ext (𝒢.mul_eq_of_mul?_eq_some hz hc))
+
 lemma induce_mul?_eq_none {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) {a b : H}
     (hn : 𝒢.mul? a.1 b.1 = none) : (𝒢.induce hH).mul? a b = none := by
   classical have hnc := 𝒢.mul?_eq_none_iff.mp hn
   simp only [induce, ofRenaultGroupoid_mul?, hnc, ↓reduceDIte]
+
 @[grind =] lemma induce_mul?_map_val {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) (a b : H) :
     ((𝒢.induce hH).mul? a b).map Subtype.val = 𝒢.mul? a.1 b.1 := by
   cases h : 𝒢.mul? a.1 b.1 with
   | none => rw [𝒢.induce_mul?_eq_none hH h, Option.map_none]
   | some _ => rw [𝒢.induce_mul?_eq hH h, Option.map_some]
+
 @[simp, grind =] lemma induce_comp_iff {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) {a b : H} :
     (𝒢.induce hH).Comp a b ↔ 𝒢.Comp a.1 b.1 := by
   rw [(𝒢.induce hH).comp_iff_isSome, 𝒢.comp_iff_isSome, ← 𝒢.induce_mul?_map_val hH a b,
     Option.isSome_map]
+
 @[simp, grind =] lemma induce_mul_val {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) {a b : H}
     (hab : (𝒢.induce hH).Comp a b) :
     ((𝒢.induce hH).mul a b hab).1 = 𝒢.mul a.1 b.1 ((𝒢.induce_comp_iff hH).mp hab) :=
   congrArg Subtype.val ((𝒢.induce hH).mul_eq_of_mul?_eq_some
     (𝒢.induce_mul?_eq hH (𝒢.mul?_eq_some ((𝒢.induce_comp_iff hH).mp hab))) hab)
+
 @[simp, grind =] lemma induce_inv {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) (a : H) :
     (𝒢.induce hH).inv a = ⟨𝒢.inv a.1, hH.inv_mem a.2⟩ := ofRenaultGroupoid_inv _ a
+
 @[simp, grind =] lemma induce_dom {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) (a : H) :
     (𝒢.induce hH).dom a = ⟨𝒢.dom a.1, hH.dom_mem a.2⟩ :=
   ofR_dom _ (by classical simp [𝒢.comp_inv_self a.1])
+
 @[simp, grind =] lemma induce_ran {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) (a : H) :
     (𝒢.induce hH).ran a = ⟨𝒢.ran a.1, hH.ran_mem a.2⟩ :=
   ofR_ran _ (by classical simp [𝒢.comp_self_inv a.1])
+
 @[simp, grind =] lemma induce_isIdentity_iff {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) {a : H} :
     (𝒢.induce hH).IsIdentity a ↔ 𝒢.IsIdentity a.1 := by
   rw [(𝒢.induce hH).isIdentity_iff_eq_dom, 𝒢.isIdentity_iff_eq_dom, induce_dom, Subtype.ext_iff]
+
 lemma induce_identities {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) :
     (𝒢.induce hH).identities = Subtype.val ⁻¹' 𝒢.identities := by ext a; simp
+
 lemma induce_isotropyBundle {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) :
     (𝒢.induce hH).isotropyBundle = Subtype.val ⁻¹' 𝒢.isotropyBundle := by
   ext a; simp [Subtype.ext_iff]
+
 /-- Canonical strong inclusion homomorphism `𝒢.induce hH → 𝒢`. -/
 noncomputable def subtypeStrongHom {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) :
     (𝒢.induce hH).StrongHom 𝒢 :=
   ⟨Subtype.val, isStrongHom_iff_mul?_eq.mpr fun a b ↦ (𝒢.induce_mul?_map_val hH a b).symm⟩
+
 @[simp, grind =] lemma subtypeStrongHom_apply {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) (a : H) :
     𝒢.subtypeStrongHom hH a = a.1 := rfl
+
 /-- The identity set `𝒢.identities` is subgroupoid-closed. -/
 theorem identities_isSubgroupoidClosed : 𝒢.IsSubgroupoidClosed 𝒢.identities :=
   𝒢.isSubgroupoidClosed_iff_mul?.mpr
     ⟨fun _ he ↦ by rw [𝒢.inv_eq_of_isIdentity he]; exact he, fun _ _ _ he hf hx ↦ by
       have heq := 𝒢.eq_of_isIdentity_comp he hf (𝒢.comp_of_mul?_eq hx)
       subst heq; rw [𝒢.mul?_self_of_isIdentity he] at hx; exact (Option.some.inj hx) ▸ he⟩
+
 /-- The isotropy bundle `𝒢.isotropyBundle` is subgroupoid-closed. -/
 theorem isotropyBundle_isSubgroupoidClosed : 𝒢.IsSubgroupoidClosed 𝒢.isotropyBundle :=
   ⟨fun _ hg ↦ by simpa using hg.symm, fun _ _ hg hh hgh ↦ by
     rw [mem_isotropyBundle_iff, dom_mul, ran_mul]; rw [mem_isotropyBundle_iff] at hg hh
     exact hh.trans ((𝒢.comp_iff_dom_eq_ran.mp hgh).symm.trans hg)⟩
+
 /-- `Set.univ` is subgroupoid-closed. -/
 theorem univ_isSubgroupoidClosed : 𝒢.IsSubgroupoidClosed Set.univ :=
   ⟨fun _ _ ↦ trivial, fun _ _ _ _ _ ↦ trivial⟩
+
 /-- Intersection of two subgroupoid-closed subsets is subgroupoid-closed. -/
 theorem inter_isSubgroupoidClosed {H K : Set G} (hH : 𝒢.IsSubgroupoidClosed H)
     (hK : 𝒢.IsSubgroupoidClosed K) : 𝒢.IsSubgroupoidClosed (H ∩ K) :=
@@ -209,27 +240,32 @@ theorem preimage_isSubgroupoidClosed {φ : G₁ → G₂} (hφ : 𝒢₁.IsHom �
    fun _ _ hg hh hgh ↦ by
      change φ (𝒢₁.mul _ _ hgh) ∈ H; rw [← hφ.map_mul hgh]
      exact hH.mul_mem hg hh (hφ.comp_map hgh)⟩
+
 /-- The kernel of any homomorphism is subgroupoid-closed. -/
 theorem ker_isSubgroupoidClosed {φ : G₁ → G₂} (hφ : 𝒢₁.IsHom 𝒢₂ φ) :
     𝒢₁.IsSubgroupoidClosed (𝒢₁.ker 𝒢₂ φ) :=
   preimage_isSubgroupoidClosed hφ 𝒢₂.identities_isSubgroupoidClosed
+
 /-- Image of a subgroupoid-closed subset under a strong homomorphism is subgroupoid-closed. -/
 theorem image_isSubgroupoidClosed_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ)
     {H : Set G₁} (hH : 𝒢₁.IsSubgroupoidClosed H) : 𝒢₂.IsSubgroupoidClosed (φ '' H) :=
   ⟨by rintro _ ⟨g, hg, rfl⟩; exact ⟨𝒢₁.inv g, hH.inv_mem hg, hφ.1.map_inv g⟩,
    by rintro _ _ ⟨g, hg, rfl⟩ ⟨h, hh, rfl⟩ hc
       have hgh := hφ.2 hc; exact ⟨𝒢₁.mul g h hgh, hH.mul_mem hg hh hgh, (hφ.1.map_mul hgh).symm⟩⟩
+
 /-- The range of a strong homomorphism is subgroupoid-closed. -/
 theorem range_isSubgroupoidClosed_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ) :
     𝒢₂.IsSubgroupoidClosed (Set.range φ) := by
   rw [← Set.image_univ]
   exact image_isSubgroupoidClosed_of_isStrongHom hφ 𝒢₁.univ_isSubgroupoidClosed
+
 /-- The kernel of a strong homomorphism lies inside the isotropy bundle. -/
 theorem ker_subset_isotropyBundle_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ) :
     𝒢₁.ker 𝒢₂ φ ⊆ 𝒢₁.isotropyBundle := fun g hg ↦
   ((isStrongHom_iff_injOn_identities hφ.1).mp hφ) (𝒢₁.dom_mem_identities g)
     (𝒢₁.ran_mem_identities g) (by
       rw [hφ.1.map_dom, hφ.1.map_ran, 𝒢₂.dom_eq_of_isIdentity hg, 𝒢₂.ran_eq_of_isIdentity hg])
+
 /-- Cartesian product of subgroupoid-closed subsets is subgroupoid-closed in `prod`. -/
 theorem prod_isSubgroupoidClosed {H : Set G₁} {K : Set G₂} (hH : 𝒢₁.IsSubgroupoidClosed H)
     (hK : 𝒢₂.IsSubgroupoidClosed K) : (𝒢₁.prod 𝒢₂).IsSubgroupoidClosed (H ×ˢ K) :=
@@ -249,10 +285,13 @@ variable {G : Type u} (𝒢 : PartialGroupoid G)
 
 /-- Pointwise partial product `HK = {h * k | h ∈ H, k ∈ K, 𝒢.Comp h k}`. -/
 def setMul (H K : Set G) : Set G := {x | ∃ h ∈ H, ∃ k ∈ K, 𝒢.mul? h k = some x}
+
 lemma setMul_def (H K : Set G) :
     𝒢.setMul H K = {x | ∃ h ∈ H, ∃ k ∈ K, 𝒢.mul? h k = some x} := rfl
+
 lemma mem_setMul_iff {H K : Set G} {x : G} :
     x ∈ 𝒢.setMul H K ↔ ∃ h ∈ H, ∃ k ∈ K, 𝒢.mul? h k = some x := Iff.rfl
+
 /-- Associativity of the pointwise partial product `(HK)L = H(KL)`. -/
 theorem setMul_assoc (H K L : Set G) :
     𝒢.setMul (𝒢.setMul H K) L = 𝒢.setMul H (𝒢.setMul K L) := by
@@ -269,25 +308,32 @@ theorem setMul_assoc (H K L : Set G) :
     obtain ⟨hk', hhk⟩ := 𝒢.comp_iff_exists_mul?_eq_some.mp hc.1
     obtain ⟨_, hz1, hz2⟩ := 𝒢.mul?_assoc_some hhk hkl
     rw [hhb] at hz1; cases Option.some.inj hz1; exact ⟨hk', ⟨h, hh, k, hk, hhk⟩, l, hl, hz2⟩
+
 lemma setMul_subset_setMul {H₁ H₂ K₁ K₂ : Set G} (hH : H₁ ⊆ H₂) (hK : K₁ ⊆ K₂) :
     𝒢.setMul H₁ K₁ ⊆ 𝒢.setMul H₂ K₂ := fun _ ⟨h, hh, k, hk, hm⟩ ↦ ⟨h, hH hh, k, hK hk, hm⟩
+
 lemma subset_setMul_of_identities_subset {H K : Set G} (hK : 𝒢.identities ⊆ K) :
     H ⊆ 𝒢.setMul H K := fun h hh ↦ ⟨h, hh, 𝒢.dom h, hK (𝒢.dom_mem_identities h), 𝒢.mul?_dom h⟩
+
 lemma subset_setMul_right_of_identities_subset {H K : Set G} (hH : 𝒢.identities ⊆ H) :
     K ⊆ 𝒢.setMul H K := fun k hk ↦ ⟨𝒢.ran k, hH (𝒢.ran_mem_identities k), k, hk, 𝒢.mul?_ran k⟩
+
 lemma identities_subset_setMul {H K : Set G} (hH : 𝒢.identities ⊆ H) (hK : 𝒢.identities ⊆ K) :
     𝒢.identities ⊆ 𝒢.setMul H K := fun _ he ↦ ⟨_, hH he, _, hK he, 𝒢.mul?_self_of_isIdentity he⟩
+
 /-- Idempotence `HH = H` for any subgroupoid-closed subset `H`. -/
 theorem setMul_self_of_isSubgroupoidClosed {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) :
     𝒢.setMul H H = H := by
   ext x; exact ⟨fun ⟨_, hh, _, hk, hm⟩ ↦ hH.mul?_mem hh hk hm,
     fun hx ↦ ⟨x, hx, 𝒢.dom x, hH.dom_mem hx, 𝒢.mul?_dom x⟩⟩
+
 private lemma inv_mem_setMul_of_closed {H K : Set G} (hH : 𝒢.IsSubgroupoidClosed H)
     (hK : 𝒢.IsSubgroupoidClosed K) {x : G} (hx : x ∈ 𝒢.setMul H K) :
     𝒢.inv x ∈ 𝒢.setMul K H := by
   rcases hx with ⟨h, hh, k, hk, hmk⟩; have hc := 𝒢.comp_of_mul?_eq hmk
   refine ⟨𝒢.inv k, hK.inv_mem hk, 𝒢.inv h, hH.inv_mem hh, ?_⟩
   rw [← 𝒢.mul_eq_of_mul?_eq_some hmk hc, 𝒢.inv_mul hc, 𝒢.mul?_eq_some (𝒢.comp_inv_iff.mpr hc)]
+
 /-- For subgroupoid-closed `H, K`, `HK` is subgroupoid-closed iff `HK = KH`. -/
 theorem isSubgroupoidClosed_setMul_iff_comm {H K : Set G} (hH : 𝒢.IsSubgroupoidClosed H)
     (hK : 𝒢.IsSubgroupoidClosed K) :
@@ -301,6 +347,7 @@ theorem isSubgroupoidClosed_setMul_iff_comm {H K : Set G} (hH : 𝒢.IsSubgroupo
   rwa [𝒢.setMul_assoc, ← 𝒢.setMul_assoc K H K, ← hcomm, 𝒢.setMul_assoc H K K,
     ← 𝒢.setMul_assoc H H (𝒢.setMul K K), 𝒢.setMul_self_of_isSubgroupoidClosed hH,
     𝒢.setMul_self_of_isSubgroupoidClosed hK] at hz
+
 /-- For subgroupoid-closed `H, K` with nonempty `HK`, `HK` is a subgroupoid iff `HK = KH`. -/
 theorem isSubgroupoid_setMul_iff_comm {H K : Set G} (hH : 𝒢.IsSubgroupoidClosed H)
     (hK : 𝒢.IsSubgroupoidClosed K) (hne : (𝒢.setMul H K).Nonempty) :
@@ -318,12 +365,15 @@ variable {G : Type u} (𝒢 : PartialGroupoid G)
 def conjSet (H : Set G) (g : G) : Set G :=
   {x | ∃ h ∈ H, h ∈ 𝒢.isotropySet (𝒢.ran g) ∧ ∃ hg, 𝒢.mul? h g = some hg ∧
     𝒢.mul? (𝒢.inv g) hg = some x}
+
 lemma conjSet_def (H : Set G) (g : G) :
     𝒢.conjSet H g = {x | ∃ h ∈ H, h ∈ 𝒢.isotropySet (𝒢.ran g) ∧
       ∃ hg, 𝒢.mul? h g = some hg ∧ 𝒢.mul? (𝒢.inv g) hg = some x} := rfl
+
 lemma mem_conjSet_iff {H : Set G} {g x : G} :
     x ∈ 𝒢.conjSet H g ↔ ∃ h ∈ H, h ∈ 𝒢.isotropySet (𝒢.ran g) ∧
       ∃ hg, 𝒢.mul? h g = some hg ∧ 𝒢.mul? (𝒢.inv g) hg = some x := Iff.rfl
+
 lemma exists_conj_of_mem_isotropySet {g h : G} (hh : h ∈ 𝒢.isotropySet (𝒢.ran g)) :
     ∃ hg x, 𝒢.mul? h g = some hg ∧ 𝒢.mul? (𝒢.inv g) hg = some x ∧
       x ∈ 𝒢.isotropySet (𝒢.dom g) := by
@@ -332,12 +382,14 @@ lemma exists_conj_of_mem_isotropySet {g h : G} (hh : h ∈ 𝒢.isotropySet (�
     𝒢.comp_iff_dom_eq_ran.mpr (by rw [dom_inv, ran_mul, hh.2])
   exact ⟨𝒢.mul h g hhg, 𝒢.mul (𝒢.inv g) (𝒢.mul h g hhg) hgh,
     𝒢.mul?_eq_some hhg, 𝒢.mul?_eq_some hgh, by rw [dom_mul, dom_mul], by rw [ran_mul, ran_inv]⟩
+
 lemma conjSet_subset_isotropySet (H : Set G) (g : G) :
     𝒢.conjSet H g ⊆ 𝒢.isotropySet (𝒢.dom g) := by
   rintro x ⟨h, _, _, hg, h1, h2⟩
   have c1 := 𝒢.comp_of_mul?_eq h1; have c2 := 𝒢.comp_of_mul?_eq h2
   exact ⟨by rw [← 𝒢.mul_eq_of_mul?_eq_some h2 c2, dom_mul, ← 𝒢.mul_eq_of_mul?_eq_some h1 c1,
       dom_mul], by rw [← 𝒢.mul_eq_of_mul?_eq_some h2 c2, ran_mul, ran_inv]⟩
+
 lemma conj_inv_of_eq {g h hg x : G} (hh : h ∈ 𝒢.isotropySet (𝒢.ran g))
     (h1 : 𝒢.mul? h g = some hg) (h2 : 𝒢.mul? (𝒢.inv g) hg = some x) :
     ∃ xg, 𝒢.mul? x (𝒢.inv g) = some xg ∧ 𝒢.mul? g xg = some h := by
@@ -354,8 +406,10 @@ lemma conj_inv_of_eq {g h hg x : G} (hh : h ∈ 𝒢.isotropySet (𝒢.ran g))
 `conjSet H g ⊆ H` for all `g`. -/
 def IsNormalClosed (H : Set G) : Prop :=
   𝒢.IsSubgroupoidClosed H ∧ (∀ g, (𝒢.conjSet H g).Nonempty) ∧ (∀ g, 𝒢.conjSet H g ⊆ H)
+
 lemma isNormalClosed_def (H : Set G) : 𝒢.IsNormalClosed H =
     (𝒢.IsSubgroupoidClosed H ∧ (∀ g, (𝒢.conjSet H g).Nonempty) ∧ (∀ g, 𝒢.conjSet H g ⊆ H)) := rfl
+
 /-- All conjugates `g⁻¹ H g` are nonempty iff `𝒢.identities ⊆ H` for subgroupoid-closed `H`. -/
 theorem conjSet_nonempty_iff_identities_subset {H : Set G} (hH : 𝒢.IsSubgroupoidClosed H) :
     (∀ g, (𝒢.conjSet H g).Nonempty) ↔ 𝒢.identities ⊆ H :=
@@ -363,11 +417,13 @@ theorem conjSet_nonempty_iff_identities_subset {H : Set G} (hH : 𝒢.IsSubgroup
      (hh.1.trans (𝒢.ran_eq_of_isIdentity he)) ▸ hH.dom_mem hhH,
    fun hw g ↦ ⟨𝒢.dom g, 𝒢.ran g, hw (𝒢.ran_mem_identities g), ⟨by simp, by simp⟩,
      g, 𝒢.mul?_ran g, 𝒢.mul?_inv_self g⟩⟩
+
 /-- Equivalent characterization of `IsNormalClosed` using `IsWideClosed`. -/
 theorem isNormalClosed_iff {H : Set G} :
     𝒢.IsNormalClosed H ↔ 𝒢.IsWideClosed H ∧ ∀ g, 𝒢.conjSet H g ⊆ H :=
   ⟨fun ⟨hc, hne, hs⟩ ↦ ⟨⟨hc, (𝒢.conjSet_nonempty_iff_identities_subset hc).mp hne⟩, hs⟩,
    fun ⟨⟨hc, hw⟩, hs⟩ ↦ ⟨hc, (𝒢.conjSet_nonempty_iff_identities_subset hc).mpr hw, hs⟩⟩
+
 /-- Conjugation-invariance characterization of `IsNormalClosed`. -/
 theorem isNormalClosed_iff_conj {H : Set G} :
     𝒢.IsNormalClosed H ↔ 𝒢.IsWideClosed H ∧ ∀ g h hg x, h ∈ H → h ∈ 𝒢.isotropySet (𝒢.ran g) →
@@ -375,8 +431,10 @@ theorem isNormalClosed_iff_conj {H : Set G} :
   𝒢.isNormalClosed_iff.trans (and_congr_right fun _ ↦
     ⟨fun hs g h hg _ hh hi h1 h2 ↦ hs g ⟨h, hh, hi, hg, h1, h2⟩,
      fun h g _ ⟨h', hh', hi, hg, h1, h2⟩ ↦ h g h' hg _ hh' hi h1 h2⟩)
+
 lemma IsNormalClosed.toIsWideClosed {𝒢 : PartialGroupoid G} {H : Set G} (hH : 𝒢.IsNormalClosed H) :
     𝒢.IsWideClosed H := (𝒢.isNormalClosed_iff.mp hH).1
+
 /-- For normal-closed `H`, `g⁻¹ H_{r(g)} g = H ∩ 𝒢_{d(g)}`. -/
 theorem conjSet_eq_inter_isotropySet {H : Set G} (hH : 𝒢.IsNormalClosed H) (g : G) :
     𝒢.conjSet H g = H ∩ 𝒢.isotropySet (𝒢.dom g) := by
@@ -388,18 +446,25 @@ theorem conjSet_eq_inter_isotropySet {H : Set G} (hH : 𝒢.IsNormalClosed H) (g
 
 /-- A *normal subgroupoid* is a nonempty normal-closed subset of `𝒢`. -/
 def IsNormalSubgroupoid (H : Set G) : Prop := H.Nonempty ∧ 𝒢.IsNormalClosed H
+
 lemma isNormalSubgroupoid_def (H : Set G) :
     𝒢.IsNormalSubgroupoid H = (H.Nonempty ∧ 𝒢.IsNormalClosed H) := rfl
+
 /-- A subset `H` is *strictly normal-closed* if normal-closed and in `𝒢.isotropyBundle`. -/
 def IsStrictlyNormalClosed (H : Set G) : Prop := 𝒢.IsNormalClosed H ∧ H ⊆ 𝒢.isotropyBundle
+
 lemma isStrictlyNormalClosed_def (H : Set G) :
     𝒢.IsStrictlyNormalClosed H = (𝒢.IsNormalClosed H ∧ H ⊆ 𝒢.isotropyBundle) := rfl
+
 lemma IsStrictlyNormalClosed.toIsWideClosed {𝒢 : PartialGroupoid G} {H : Set G}
     (hH : 𝒢.IsStrictlyNormalClosed H) : 𝒢.IsWideClosed H := hH.1.toIsWideClosed
+
 /-- A *strictly normal subgroupoid* is a nonempty strictly normal-closed subset of `𝒢`. -/
 def IsStrictlyNormalSubgroupoid (H : Set G) : Prop := H.Nonempty ∧ 𝒢.IsStrictlyNormalClosed H
+
 lemma isStrictlyNormalSubgroupoid_def (H : Set G) :
     𝒢.IsStrictlyNormalSubgroupoid H = (H.Nonempty ∧ 𝒢.IsStrictlyNormalClosed H) := rfl
+
 /-- `𝒢.identities` is strictly normal-closed. -/
 theorem identities_isStrictlyNormalClosed : 𝒢.IsStrictlyNormalClosed 𝒢.identities :=
   ⟨𝒢.isNormalClosed_iff_conj.mpr ⟨⟨𝒢.identities_isSubgroupoidClosed, subset_rfl⟩,
@@ -408,14 +473,17 @@ theorem identities_isStrictlyNormalClosed : 𝒢.IsStrictlyNormalClosed 𝒢.ide
       subst heq; rw [𝒢.mul?_ran g] at h1; cases Option.some.inj h1
       rw [𝒢.mul?_inv_self g] at h2; cases Option.some.inj h2; exact 𝒢.dom_mem_identities g⟩,
    𝒢.identities_subset_isotropyBundle⟩
+
 /-- `𝒢.isotropyBundle` is strictly normal-closed. -/
 theorem isotropyBundle_isStrictlyNormalClosed : 𝒢.IsStrictlyNormalClosed 𝒢.isotropyBundle :=
   ⟨𝒢.isNormalClosed_iff.mpr ⟨⟨𝒢.isotropyBundle_isSubgroupoidClosed,
     𝒢.identities_subset_isotropyBundle⟩, fun g _ hx ↦
       let h := 𝒢.conjSet_subset_isotropySet _ g hx; h.1.trans h.2.symm⟩, subset_rfl⟩
+
 /-- `Set.univ` is normal-closed. -/
 theorem univ_isNormalClosed : 𝒢.IsNormalClosed Set.univ :=
   𝒢.isNormalClosed_iff.mpr ⟨⟨𝒢.univ_isSubgroupoidClosed, Set.subset_univ _⟩, fun _ _ _ ↦ trivial⟩
+
 /-- Intersection of two normal-closed subsets is normal-closed. -/
 theorem inter_isNormalClosed {H K : Set G} (hH : 𝒢.IsNormalClosed H) (hK : 𝒢.IsNormalClosed K) :
     𝒢.IsNormalClosed (H ∩ K) :=
@@ -424,6 +492,7 @@ theorem inter_isNormalClosed {H K : Set G} (hH : 𝒢.IsNormalClosed H) (hK : �
       Set.subset_inter hH.toIsWideClosed.2 hK.toIsWideClosed.2⟩,
      fun g h hg _ ⟨hhH, hhK⟩ hi h1 h2 ↦
       ⟨hH.2.2 g ⟨h, hhH, hi, hg, h1, h2⟩, hK.2.2 g ⟨h, hhK, hi, hg, h1, h2⟩⟩⟩
+
 /-- Intersection of two strictly normal-closed subsets is strictly normal-closed. -/
 theorem inter_isStrictlyNormalClosed {H K : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (hK : 𝒢.IsStrictlyNormalClosed K) : 𝒢.IsStrictlyNormalClosed (H ∩ K) :=
@@ -509,8 +578,10 @@ theorem setMul_isStrictlyNormalClosed {H K : Set G} (hH : 𝒢.IsStrictlyNormalC
 /-- Relative normality: `N` is normal-closed inside the subgroupoid-closed subset `M`. -/
 def IsNormalIn (N M : Set G) : Prop :=
   N ⊆ M ∧ ∃ hM : 𝒢.IsSubgroupoidClosed M, (𝒢.induce hM).IsNormalClosed (Subtype.val ⁻¹' N)
+
 lemma isNormalIn_def (N M : Set G) : 𝒢.IsNormalIn N M = (N ⊆ M ∧ ∃ hM : 𝒢.IsSubgroupoidClosed M,
     (𝒢.induce hM).IsNormalClosed (Subtype.val ⁻¹' N)) := rfl
+
 /-- Direct characterization of `IsNormalIn` without subtype indirection. -/
 theorem isNormalIn_iff {N M : Set G} :
     𝒢.IsNormalIn N M ↔ N ⊆ M ∧ 𝒢.IsSubgroupoidClosed M ∧ 𝒢.IsSubgroupoidClosed N ∧
@@ -547,14 +618,18 @@ theorem isNormalIn_iff {N M : Set G} :
 theorem isNormalIn_univ_iff {N : Set G} : 𝒢.IsNormalIn N Set.univ ↔ 𝒢.IsNormalClosed N := by
   rw [𝒢.isNormalIn_iff, 𝒢.isNormalClosed_iff, isWideClosed_def]
   simp [𝒢.univ_isSubgroupoidClosed, and_assoc]
+
 /-- Relative strict normality: `N` is normal-closed inside `M` and lies in `𝒢.isotropyBundle`. -/
 def IsStrictlyNormalIn (N M : Set G) : Prop := 𝒢.IsNormalIn N M ∧ N ⊆ 𝒢.isotropyBundle
+
 lemma isStrictlyNormalIn_def (N M : Set G) :
     𝒢.IsStrictlyNormalIn N M = (𝒢.IsNormalIn N M ∧ N ⊆ 𝒢.isotropyBundle) := rfl
+
 /-- `IsStrictlyNormalIn N Set.univ` is equivalent to `IsStrictlyNormalClosed N`. -/
 theorem isStrictlyNormalIn_univ_iff {N : Set G} :
     𝒢.IsStrictlyNormalIn N Set.univ ↔ 𝒢.IsStrictlyNormalClosed N :=
   and_congr_left' 𝒢.isNormalIn_univ_iff
+
 /-- If `N` is normal-closed in `𝒢` and `M` is subgroupoid-closed, then `M ∩ N` is normal in `M`. -/
 theorem inter_isNormalIn {M N : Set G} (hM : 𝒢.IsSubgroupoidClosed M) (hN : 𝒢.IsNormalClosed N) :
     𝒢.IsNormalIn (M ∩ N) M :=
@@ -563,10 +638,12 @@ theorem inter_isNormalIn {M N : Set G} (hM : 𝒢.IsSubgroupoidClosed M) (hN : �
     fun g hgM _ ⟨h, ⟨hhM, hhN⟩, hi, hg, h1, h2⟩ ↦
       ⟨hM.mul?_mem (hM.inv_mem hgM) (hM.mul?_mem hhM hgM h1) h2,
        hN.2.2 g ⟨h, hhN, hi, hg, h1, h2⟩⟩⟩
+
 /-- If `N` is strictly normal-closed and `M` is closed, `M ∩ N` is strictly normal in `M`. -/
 theorem inter_isStrictlyNormalIn {M N : Set G} (hM : 𝒢.IsSubgroupoidClosed M)
     (hN : 𝒢.IsStrictlyNormalClosed N) : 𝒢.IsStrictlyNormalIn (M ∩ N) M :=
   ⟨𝒢.inter_isNormalIn hM hN.1, Set.inter_subset_right.trans hN.2⟩
+
 /-- Restricting a strictly normal-closed `N` to `𝒢.induce hM` is strictly normal-closed. -/
 theorem preimage_isStrictlyNormalClosed_induce {M N : Set G} (hM : 𝒢.IsSubgroupoidClosed M)
     (hN : 𝒢.IsStrictlyNormalClosed N) :
@@ -590,16 +667,19 @@ theorem preimage_isNormalClosed {φ : G₁ → G₂} (hφ : 𝒢₁.IsHom 𝒢�
     have hm := hφ (𝒢₁.comp_of_mul?_eq h2); rwa [h2, Option.map_some, hφ.map_inv] at hm
   exact hN.2.2 (φ g) ⟨φ h, hh, ⟨by rw [← hφ.map_dom, hi.1, hφ.map_ran],
     by rw [← hφ.map_ran, hi.2, hφ.map_ran]⟩, φ hg, h1', h2'⟩
+
 /-- Preimage of a strictly normal-closed subset under a strong hom is strictly normal-closed. -/
 theorem preimage_isStrictlyNormalClosed {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ) {N : Set G₂}
     (hN : 𝒢₂.IsStrictlyNormalClosed N) : 𝒢₁.IsStrictlyNormalClosed (φ ⁻¹' N) :=
   ⟨preimage_isNormalClosed hφ.1 hN.1, fun g hg ↦
     ((isStrongHom_iff_injOn_identities hφ.1).mp hφ) (𝒢₁.dom_mem_identities g)
       (𝒢₁.ran_mem_identities g) (by rw [hφ.1.map_dom, hφ.1.map_ran, hN.2 hg])⟩
+
 /-- The kernel of any homomorphism is normal-closed. -/
 theorem ker_isNormalClosed_of_isHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsHom 𝒢₂ φ) :
     𝒢₁.IsNormalClosed (𝒢₁.ker 𝒢₂ φ) :=
   preimage_isNormalClosed hφ 𝒢₂.identities_isStrictlyNormalClosed.1
+
 /-- The kernel of any strong homomorphism is strictly normal-closed. -/
 theorem ker_isStrictlyNormalClosed_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ) :
     𝒢₁.IsStrictlyNormalClosed (𝒢₁.ker 𝒢₂ φ) :=
@@ -635,12 +715,14 @@ theorem image_isNormalClosed_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.
       ⟨𝒢₁.dom g, hN.toIsWideClosed.2 (𝒢₁.dom_mem_identities g), by
         rw [hφ.1.map_dom, hg, 𝒢₂.dom_eq_of_isIdentity he]⟩⟩,
      fun y _ _ _ hu hi h1 h2 ↦ let ⟨_, hg⟩ := hsurj y; conj_image_mem hφ hN hg hu hi h1 h2⟩
+
 /-- Image of a strictly normal-closed subset under a surjective strong hom is strictly normal. -/
 theorem image_isStrictlyNormalClosed_of_isStrongHom {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ)
     (hsurj : Function.Surjective φ) {N : Set G₁} (hN : 𝒢₁.IsStrictlyNormalClosed N) :
     𝒢₂.IsStrictlyNormalClosed (φ '' N) :=
   ⟨image_isNormalClosed_of_isStrongHom hφ hsurj hN.1, by
     rintro _ ⟨h, hh, rfl⟩; rw [mem_isotropyBundle_iff, ← hφ.1.map_dom, ← hφ.1.map_ran, hN.2 hh]⟩
+
 /-- Product of two strictly normal-closed subsets is strictly normal-closed in `𝒢₁.prod 𝒢₂`. -/
 theorem prod_isStrictlyNormalClosed {H : Set G₁} {K : Set G₂} (hH : 𝒢₁.IsStrictlyNormalClosed H)
     (hK : 𝒢₂.IsStrictlyNormalClosed K) : (𝒢₁.prod 𝒢₂).IsStrictlyNormalClosed (H ×ˢ K) := by
@@ -671,17 +753,21 @@ variable {G : Type u} (𝒢 : PartialGroupoid G)
 
 /-- Left coset relation: `g ~_H l` iff `l⁻¹ * g` is defined and belongs to `H`. -/
 def leftCosetRel (H : Set G) (g l : G) : Prop := ∃ h ∈ H, 𝒢.mul? (𝒢.inv l) g = some h
+
 lemma leftCosetRel_def (H : Set G) (g l : G) :
     𝒢.leftCosetRel H g l = (∃ h ∈ H, 𝒢.mul? (𝒢.inv l) g = some h) := rfl
+
 /-- Equivalent formulation: `g ~_H l` iff `g = l * h` for some `h ∈ H`. -/
 theorem leftCosetRel_iff_exists_mul? {H : Set G} {g l : G} :
     𝒢.leftCosetRel H g l ↔ ∃ h ∈ H, 𝒢.mul? l h = some g :=
   ⟨fun ⟨h, hh, hm⟩ ↦ ⟨h, hh, by have := 𝒢.mul?_inv_mul_left_of_eq hm; rwa [𝒢.inv_inv l] at this⟩,
    fun ⟨h, hh, hm⟩ ↦ ⟨h, hh, 𝒢.mul?_inv_mul_left_of_eq hm⟩⟩
+
 lemma leftCosetRel_ran_eq {H : Set G} {g l : G} (h : 𝒢.leftCosetRel H g l) :
     𝒢.ran g = 𝒢.ran l := by
   rcases h with ⟨_, _, hm⟩
   have hc := 𝒢.comp_iff_dom_eq_ran.mp (𝒢.comp_of_mul?_eq hm); rw [dom_inv] at hc; exact hc.symm
+
 lemma leftCosetRel_dom_eq {H : Set G} (hiso : H ⊆ 𝒢.isotropyBundle) {g l : G}
     (h : 𝒢.leftCosetRel H g l) : 𝒢.dom g = 𝒢.dom l := by
   rcases 𝒢.leftCosetRel_iff_exists_mul?.mp h with ⟨k, hkH, hm⟩; have hc := 𝒢.comp_of_mul?_eq hm
@@ -713,15 +799,19 @@ theorem equivalence_leftCosetRel {H : Set G} (hH : 𝒢.IsWideClosed H) :
 /-- Setoid associated to `leftCosetRel` for a wide closed subset `H`. -/
 def leftCosetSetoid {H : Set G} (hH : 𝒢.IsWideClosed H) : Setoid G :=
   ⟨𝒢.leftCosetRel H, 𝒢.equivalence_leftCosetRel hH⟩
+
 /-- The type of left cosets `G / H` for a wide closed subset `H`. -/
 abbrev LeftCoset {H : Set G} (hH : 𝒢.IsWideClosed H) : Type u := Quotient (𝒢.leftCosetSetoid hH)
+
 /-- Quotient projection `G → 𝒢.LeftCoset hH`. -/
 def quotientMk {H : Set G} (hH : 𝒢.IsWideClosed H) (g : G) : 𝒢.LeftCoset hH :=
   Quotient.mk (𝒢.leftCosetSetoid hH) g
+
 /-- Equality criterion in `𝒢.LeftCoset hH`. -/
 theorem quotientMk_eq_iff {H : Set G} (hH : 𝒢.IsWideClosed H) {g l : G} :
     𝒢.quotientMk hH g = 𝒢.quotientMk hH l ↔ 𝒢.leftCosetRel H g l :=
   Quotient.eq (r := 𝒢.leftCosetSetoid hH)
+
 lemma quotientMk_surjective {H : Set G} (hH : 𝒢.IsWideClosed H) :
     Function.Surjective (𝒢.quotientMk hH) := Quotient.exists_rep
 
@@ -873,27 +963,32 @@ noncomputable def quotientGroupoid {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed
     (𝒢.quotientGroupoid hH).mul? (𝒢.quotientMk hH.toIsWideClosed g)
       (𝒢.quotientMk hH.toIsWideClosed l) =
       (𝒢.mul? g l).map (𝒢.quotientMk hH.toIsWideClosed) := rfl
+
 @[simp, grind =] lemma quotientGroupoid_comp_iff {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (g l : G) :
     (𝒢.quotientGroupoid hH).Comp (𝒢.quotientMk hH.toIsWideClosed g)
       (𝒢.quotientMk hH.toIsWideClosed l) ↔ 𝒢.Comp g l := by
   rw [(𝒢.quotientGroupoid hH).comp_iff_isSome, 𝒢.comp_iff_isSome, quotientGroupoid_mul?_mk,
     Option.isSome_map]
+
 @[simp, grind =] lemma quotientGroupoid_inv_mk {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (g : G) : (𝒢.quotientGroupoid hH).inv (𝒢.quotientMk hH.toIsWideClosed g) =
       𝒢.quotientMk hH.toIsWideClosed (𝒢.inv g) := ofRenaultGroupoid_inv _ _
+
 @[simp, grind =] lemma quotientGroupoid_dom_mk {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (g : G) : (𝒢.quotientGroupoid hH).dom (𝒢.quotientMk hH.toIsWideClosed g) =
       𝒢.quotientMk hH.toIsWideClosed (𝒢.dom g) :=
   ofR_dom _ (by
     change Option.map (𝒢.quotientMk hH.toIsWideClosed) (𝒢.mul? (𝒢.inv g) g) = _
     rw [𝒢.mul?_inv_self g, Option.map_some])
+
 @[simp, grind =] lemma quotientGroupoid_ran_mk {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (g : G) : (𝒢.quotientGroupoid hH).ran (𝒢.quotientMk hH.toIsWideClosed g) =
       𝒢.quotientMk hH.toIsWideClosed (𝒢.ran g) :=
   ofR_ran _ (by
     change Option.map (𝒢.quotientMk hH.toIsWideClosed) (𝒢.mul? g (𝒢.inv g)) = _
     rw [𝒢.mul?_self_inv g, Option.map_some])
+
 /-- A coset `gH` is an identity in `𝒢 / H` iff `g ∈ H`. -/
 @[simp, grind =] theorem quotientGroupoid_isIdentity_mk_iff {H : Set G}
     (hH : 𝒢.IsStrictlyNormalClosed H) (g : G) :
@@ -903,15 +998,19 @@ noncomputable def quotientGroupoid {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed
     rw [𝒢.inv_eq_of_isIdentity (𝒢.isIdentity_dom g), hH.2 hg, 𝒢.mul?_ran g]⟩⟩
   rw [𝒢.inv_eq_of_isIdentity (𝒢.isIdentity_dom g)] at hm
   exact (Option.some.inj (hm.symm.trans ((𝒢.isIdentity_dom g).1 g (𝒢.comp_of_mul?_eq hm)))) ▸ hhH
+
 /-- Canonical surjective strong projection `𝒢 → 𝒢 / H`. -/
 noncomputable def quotientStrongHom {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H) :
     𝒢.StrongHom (𝒢.quotientGroupoid hH) :=
   ⟨𝒢.quotientMk hH.toIsWideClosed,
     isStrongHom_iff_mul?_eq.mpr fun g l ↦ 𝒢.quotientGroupoid_mul?_mk hH g l⟩
+
 @[simp, grind =] lemma quotientStrongHom_apply {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H)
     (g : G) : 𝒢.quotientStrongHom hH g = 𝒢.quotientMk hH.toIsWideClosed g := rfl
+
 lemma quotientStrongHom_surjective {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H) :
     Function.Surjective (𝒢.quotientStrongHom hH) := 𝒢.quotientMk_surjective hH.toIsWideClosed
+
 /-- The kernel of `quotientStrongHom hH` is `H`. -/
 @[simp, grind =] theorem ker_quotientStrongHom {H : Set G} (hH : 𝒢.IsStrictlyNormalClosed H) :
     𝒢.ker (𝒢.quotientGroupoid hH) (𝒢.quotientStrongHom hH) = H := by ext g; simp
@@ -997,9 +1096,11 @@ def correspondenceOrderIso {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢�
   left_inv H := Subtype.ext (preimage_image_eq_of_ker_subset hφ H.2.1 H.2.2)
   right_inv H' := Subtype.ext (Set.image_preimage_eq_iff.mpr H'.2.2.1)
   map_rel_iff' {H₁ H₂} := image_subset_image_iff_of_ker_subset hφ H₁.2.1 H₁.2.2 H₂.2.1 H₂.2.2
+
 @[simp, grind =] lemma correspondenceOrderIso_apply {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ)
     (H : {H : Set G₁ // 𝒢₁.IsSubgroupoidClosed H ∧ 𝒢₁.ker 𝒢₂ φ ⊆ H}) :
     (correspondenceOrderIso hφ H).1 = φ '' H.1 := rfl
+
 @[simp, grind =] lemma correspondenceOrderIso_symm_apply {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ)
     (H' : {H' : Set G₂ // 𝒢₂.IsSubgroupoidClosed H' ∧ H' ⊆ Set.range φ ∧
       𝒢₂.identities ∩ Set.range φ ⊆ H'}) :
@@ -1095,6 +1196,7 @@ noncomputable def isoOfQuotient {H : Set G₁} (hH : 𝒢₁.IsStrictlyNormalClo
     rw [𝒢₁.quotientGroupoid_mul?_mk hH g l, Option.map_map]; exact hφ.1 hgl
   let e := Equiv.ofBijective f hbij
   ⟨e, hhom, isHom_equiv_symm e hhom⟩
+
 @[simp, grind =] lemma isoOfQuotient_mk {H : Set G₁} (hH : 𝒢₁.IsStrictlyNormalClosed H)
     {φ : G₁ → G₂} (hφ : 𝒢₁.IsStrongHom 𝒢₂ φ) (hsurj : Function.Surjective φ)
     (hker : 𝒢₁.ker 𝒢₂ φ = H) (g : G₁) :
@@ -1104,10 +1206,12 @@ noncomputable def isoOfQuotient {H : Set G₁} (hH : 𝒢₁.IsStrictlyNormalClo
 noncomputable def firstIso (φ : 𝒢₁.StrongHom 𝒢₂) (hsurj : Function.Surjective φ) :
     (𝒢₁.quotientGroupoid (ker_isStrictlyNormalClosed_of_isStrongHom φ.isStrongHom)).Iso 𝒢₂ :=
   isoOfQuotient (ker_isStrictlyNormalClosed_of_isStrongHom φ.isStrongHom) φ.isStrongHom hsurj rfl
+
 @[simp, grind =] lemma firstIso_mk (φ : 𝒢₁.StrongHom 𝒢₂) (hsurj : Function.Surjective φ) (g : G₁) :
     firstIso φ hsurj
       (𝒢₁.quotientMk (ker_isStrictlyNormalClosed_of_isStrongHom φ.isStrongHom).toIsWideClosed g) =
       φ g := rfl
+
 /-- Factorization `firstIso φ hsurj ∘ quotientStrongHom = φ`. -/
 theorem firstIso_comp_quotientStrongHom (φ : 𝒢₁.StrongHom 𝒢₂) (hsurj : Function.Surjective φ) :
     (firstIso φ hsurj : _ → G₂) ∘
@@ -1126,6 +1230,7 @@ noncomputable def firstIsoRange (φ : 𝒢₁.StrongHom 𝒢₂) :
     | some _ => rw [h, Option.map_some] at hm; rw [Option.map_some, 𝒢₂.induce_mul?_eq hr hm]
   isoOfQuotient (ker_isStrictlyNormalClosed_of_isStrongHom φ.isStrongHom) hψ
     (fun ⟨_, g, hg⟩ ↦ ⟨g, Subtype.ext hg⟩) (by ext g; simp [ψ])
+
 @[simp, grind =] lemma firstIsoRange_mk_val (φ : 𝒢₁.StrongHom 𝒢₂) (g : G₁) :
     (firstIsoRange φ (𝒢₁.quotientMk
         (ker_isStrictlyNormalClosed_of_isStrongHom φ.isStrongHom).toIsWideClosed g)).1 =
@@ -1135,6 +1240,7 @@ noncomputable def firstIsoRange (φ : 𝒢₁.StrongHom 𝒢₂) :
 noncomputable def quotientIdentitiesIso {G : Type u} (𝒢 : PartialGroupoid G) :
     (𝒢.quotientGroupoid 𝒢.identities_isStrictlyNormalClosed).Iso 𝒢 :=
   isoOfQuotient 𝒢.identities_isStrictlyNormalClosed (isStrongHom_id 𝒢) Function.surjective_id rfl
+
 @[simp, grind =] lemma quotientIdentitiesIso_mk {G : Type u} (𝒢 : PartialGroupoid G) (g : G) :
     𝒢.quotientIdentitiesIso (𝒢.quotientMk 𝒢.identities_isStrictlyNormalClosed.toIsWideClosed g) =
       g := rfl
@@ -1181,6 +1287,7 @@ noncomputable def secondIso {G : Type u} (𝒢 : PartialGroupoid G) {M N : Set G
       (((𝒢.induce hMN).leftCosetRel_iff_exists_mul?).mpr
         ⟨⟨n, hnMN⟩, hnN, 𝒢.induce_mul?_eq hMN hmn⟩)
   isoOfQuotient hN_M hψ hsurj (by ext m; simp [incl])
+
 @[simp, grind =] lemma secondIso_mk {G : Type u} (𝒢 : PartialGroupoid G) {M N : Set G}
     (hM : 𝒢.IsWideClosed M) (hN : 𝒢.IsStrictlyNormalClosed N) (m : M) :
     𝒢.secondIso hM hN ((𝒢.induce hM.1).quotientMk
@@ -1195,12 +1302,14 @@ theorem quotientImage_isSubgroupoidClosed {G : Type u} (𝒢 : PartialGroupoid G
     (hK : 𝒢.IsStrictlyNormalClosed K) (hH : 𝒢.IsSubgroupoidClosed H) :
     (𝒢.quotientGroupoid hK).IsSubgroupoidClosed (𝒢.quotientStrongHom hK '' H) :=
   image_isSubgroupoidClosed_of_isStrongHom (𝒢.quotientStrongHom hK).isStrongHom hH
+
 /-- Image of a normal-closed `H` in `𝒢 / K` is normal-closed. -/
 theorem quotientImage_isNormalClosed {G : Type u} (𝒢 : PartialGroupoid G) {K H : Set G}
     (hK : 𝒢.IsStrictlyNormalClosed K) (hH : 𝒢.IsNormalClosed H) :
     (𝒢.quotientGroupoid hK).IsNormalClosed (𝒢.quotientStrongHom hK '' H) :=
   image_isNormalClosed_of_isStrongHom (𝒢.quotientStrongHom hK).isStrongHom
     (𝒢.quotientStrongHom_surjective hK) hH
+
 /-- Image of a strictly normal-closed `H` in `𝒢 / K` is strictly normal-closed. -/
 theorem quotientImage_isStrictlyNormalClosed {G : Type u} (𝒢 : PartialGroupoid G) {K H : Set G}
     (hK : 𝒢.IsStrictlyNormalClosed K) (hH : 𝒢.IsStrictlyNormalClosed H) :
@@ -1241,6 +1350,7 @@ noncomputable def thirdIso {G : Type u} (𝒢 : PartialGroupoid G) {K H : Set G}
       with ⟨k, hkK, hm⟩
     exact hH.1.1.mul?_mem hhH (hKH hkK) hm
   isoOfQuotient (𝒢.quotientImage_isStrictlyNormalClosed hK hH) hψ hsurj hker
+
 @[simp, grind =] lemma thirdIso_mk {G : Type u} (𝒢 : PartialGroupoid G) {K H : Set G}
     (hK : 𝒢.IsStrictlyNormalClosed K) (hH : 𝒢.IsStrictlyNormalClosed H) (hKH : K ⊆ H) (g : G) :
     𝒢.thirdIso hK hH hKH ((𝒢.quotientGroupoid hK).quotientMk
@@ -1264,6 +1374,7 @@ noncomputable def prodQuotientIso {H : Set G₁} {K : Set G₂}
     let ⟨g₂, hg₂⟩ := 𝒢₂.quotientMk_surjective hK.toIsWideClosed q₂
     ⟨(g₁, g₂), Prod.ext hg₁ hg₂⟩
   isoOfQuotient (prod_isStrictlyNormalClosed hH hK) hψ hsurj (by ext ⟨g₁, g₂⟩; simp [ψ])
+
 @[simp, grind =] lemma prodQuotientIso_mk {H : Set G₁} {K : Set G₂}
     (hH : 𝒢₁.IsStrictlyNormalClosed H) (hK : 𝒢₂.IsStrictlyNormalClosed K) (g₁ : G₁) (g₂ : G₂) :
     prodQuotientIso hH hK ((𝒢₁.prod 𝒢₂).quotientMk
@@ -1277,17 +1388,21 @@ section Witnesses
 /-- On `pair Bool`, `Set.univ` is a normal subgroupoid. -/
 theorem isNormalSubgroupoid_univ_pair_bool : (pair Bool).IsNormalSubgroupoid Set.univ :=
   ⟨⟨(false, false), trivial⟩, (pair Bool).univ_isNormalClosed⟩
+
 /-- On `pair Bool`, `Set.univ` is NOT strictly normal since `(false, true) ∉ isotropyBundle`. -/
 theorem not_isStrictlyNormalSubgroupoid_univ_pair_bool :
     ¬ (pair Bool).IsStrictlyNormalSubgroupoid Set.univ := fun h ↦ by
   have := h.2.2 (show (false, true) ∈ (Set.univ : Set (Bool × Bool)) from trivial); simp at this
+
 /-- On `pair Bool`, the isotropy bundle coincides with the identities. -/
 theorem isotropyBundle_pair_bool_eq_identities :
     (pair Bool).isotropyBundle = (pair Bool).identities := by ext ⟨a, b⟩; simp
+
 /-- On `pair Bool`, the isotropy bundle is a strictly normal subgroupoid. -/
 theorem isStrictlyNormalSubgroupoid_isotropyBundle_pair_bool :
     (pair Bool).IsStrictlyNormalSubgroupoid (pair Bool).isotropyBundle :=
   ⟨⟨(false, false), by simp⟩, (pair Bool).isotropyBundle_isStrictlyNormalClosed⟩
+
 /-- Non-strictly-normal failure of quotient composability on `pair Bool` with `H = Set.univ`. -/
 theorem exists_not_comp_invariant_leftCosetRel_univ_pair_bool :
     ∃ g₁ g₂ l₁ l₂ : Bool × Bool,
@@ -1296,6 +1411,7 @@ theorem exists_not_comp_invariant_leftCosetRel_univ_pair_bool :
   ⟨(true, true), (false, true), (true, true), (true, true),
     ⟨(true, false), trivial, by simp [pair_mul?_of_eq]⟩,
     ⟨(true, true), trivial, by simp [pair_mul?_of_eq]⟩, by simp, by simp⟩
+
 /-- A singleton identity in `pair Bool` is a subgroupoid that is not wide (hence not normal). -/
 theorem isSubgroupoid_singleton_not_wide_pair_bool :
     (pair Bool).IsSubgroupoid {(false, false)} ∧

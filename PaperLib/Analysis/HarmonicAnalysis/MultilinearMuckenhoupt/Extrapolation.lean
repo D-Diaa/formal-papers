@@ -316,14 +316,21 @@ section SliceAndPerturbed
 variable {m : ℕ} {X : Type*}
 
 private noncomputable abbrev mH (p : Fin m → ℝ) := multilinearHarmonicExp p
+
 private noncomputable abbrev mW (p : Fin m → ℝ) (w : Fin m → X → ℝ≥0∞) := multilinearWeight p w
+
 private noncomputable abbrev mθ (q : Fin m → ℝ) (rMax : ℝ) := multilinearTheta q rMax
+
 private noncomputable abbrev mα₀ (p q : Fin m → ℝ) (rMax : ℝ) := multilinearAlphaZero p q rMax
+
 private noncomputable abbrev mα (p q : Fin m → ℝ) (rMax : ℝ) := multilinearAlphaCoord p q rMax
+
 private noncomputable abbrev mσ₀ (p : Fin m → ℝ) (rMax : ℝ) (w : Fin m → X → ℝ≥0∞) :=
   multilinearSigmaZero p rMax w
+
 private noncomputable abbrev mσ (p q : Fin m → ℝ) (w : Fin m → X → ℝ≥0∞) :=
   multilinearSigmaCoord p q w
+
 private noncomputable abbrev mS (p q : Fin m → ℝ) (rMax : ℝ) (i₀ : Fin m) : ℝ :=
   mα₀ p q rMax + mα p q rMax i₀
 

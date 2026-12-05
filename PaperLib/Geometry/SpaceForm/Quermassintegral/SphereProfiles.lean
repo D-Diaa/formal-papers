@@ -12,27 +12,27 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
-# Space-Form Quermassintegrals: Curvature Integrals, Profiles, Duality, and Witnesses
+# Space-Form Quermassintegrals: Curvature Integrals, Profiles, and Duality
 
-Computation under standard Lean axioms of curvature integrals on model balls and coordinate slabs,
-derivatives, strict monotonicity, and inverse mean-radius evaluations of model profiles $f_k$,
-explicit polar duals of geodesic balls and slices, double-factorial limit formulas,
-hemisphere/convexity sharpness in $\mathbb{S}^{n+1}$, and the wavy non-convex spacelike
-area-threshold counterexample in $\mathbb{S}_+^{1,1}$.
+Computation of exact normalized curvature integrals on Euclidean, spherical, and hyperbolic
+geodesic balls and constant-height de Sitter coordinate slabs, together with derivatives,
+continuity, strict monotonicity, and mean-radius evaluations for Euclidean and spherical model
+profiles $f_k$, and explicit polar duality for spherical geodesic balls.
 
 ## Main declarations
 
 * **Exact curvature integrals**: `SpaceForm.euclideanCurvIntegral_geodesicBall`,
   `SpaceForm.sphereCurvIntegral_geodesicBall`, `SpaceForm.hypCurvIntegral_geodesicBall`,
   `SpaceForm.deSitterCurvIntegral_coordSlabConst`.
-* **Model profile derivatives, limits, monotonicity, and mean radii**:
-  `SpaceForm.hasDerivAt_euclideanBallProfile`, `SpaceForm.hasDerivAt_sphereBallProfile`,
-  `SpaceForm.hasDerivAt_hypBallProfile`, `SpaceForm.hasDerivAt_deSitterSliceProfile`,
-  `SpaceForm.strictMonoOn_euclideanBallProfile`, `SpaceForm.strictMonoOn_sphereBallProfile`,
-  `SpaceForm.strictMonoOn_hypBallProfile`, `SpaceForm.strictMonoOn_deSitterSliceProfile`,
-  `SpaceForm.euclideanMeanRadius_geodesicBall`, `SpaceForm.sphereMeanRadius_geodesicBall`,
-  `SpaceForm.hypMeanRadius_geodesicBall`, `SpaceForm.deSitterMeanRadius_coordSlabConst`.
-* **Polar duality**: `SpaceForm.sphereDual_geodesicBall`.
+* **Euclidean and spherical profile derivatives, monotonicity, and mean radii**:
+  `SpaceForm.euclideanBallProfile_eq_of_pos`, `SpaceForm.hasDerivAt_euclideanBallProfile`,
+  `SpaceForm.continuousOn_euclideanBallProfile`, `SpaceForm.strictMonoOn_euclideanBallProfile`,
+  `SpaceForm.euclideanMeanRadius_geodesicBall`, `SpaceForm.hasDerivAt_sphereBallProfile`,
+  `SpaceForm.continuousOn_sphereBallProfile`, `SpaceForm.strictMonoOn_sphereBallProfile`,
+  `SpaceForm.sphereBallProfile_lt_pi_div_two`,
+  `SpaceForm.apply_sphereBallProfile_meanRadius_of_exists`,
+  `SpaceForm.sphereQuermass_geodesicBall`, `SpaceForm.sphereMeanRadius_geodesicBall`.
+* **Spherical polar duality**: `SpaceForm.sphereDual_geodesicBall`.
 -/
 
 public section

@@ -465,6 +465,7 @@ private lemma commutator_pairTransv_same_left {m : ℕ} {w u₁ u₂ : Fin (m + 
 private lemma transv_mem_T {m M : ℕ} (v : Fin (m + m) → ℤ) :
     symplecticTransvection v (M : ℤ) ∈ transvectionPowerSubgroup m M := by
   simpa only [mul_one] using symplecticTransvection_mem_transvectionPowerSubgroup (M := M) v 1
+
 private lemma transv_neg_mem_T {m M : ℕ} (v : Fin (m + m) → ℤ) :
     symplecticTransvection v (-(M : ℤ)) ∈ transvectionPowerSubgroup m M := by
   simpa only [mul_neg_one] using

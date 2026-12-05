@@ -404,8 +404,11 @@ variable {f : ℕ → ℂ} (hf : HasGL3CubicRecurrence f)
 include hf
 
 theorem map_zero : f 0 = 0 := hf.1
+
 theorem map_one : f 1 = 1 := hf.2.1
+
 theorem mul_of_coprime {m n : ℕ} (h : Nat.Coprime m n) : f (m * n) = f m * f n := hf.2.2.1 h
+
 theorem prime_sq {p : ℕ} (hp : p.Prime) : f (p ^ 2) = f p ^ 2 - star (f p) := (hf.2.2.2 hp).1
 
 theorem prime_pow_add_three {p : ℕ} (hp : p.Prime) (k : ℕ) :

@@ -4,13 +4,14 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.FieldIncrements
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.MartingaleBridge
 
 /-!
-# Positive-Time Initial Bounds and Combined Uniform Space-Time $L^{32}$ Estimates
+# Positive-Time Initial Bounds and Near-Stationary Spatial $L^{32}$ Estimates
 
 Proves positive-time $L^{32}$ spatial and temporal increment bounds for `duhamelInitTerm`
 (`duhamelInitTerm_space_lintegral_rpow32_of_pos`,
-`duhamelInitTerm_time_lintegral_rpow32_of_pos`) and combines the initial, drift, and noise
-Duhamel estimates into uniform-in-`N` $L^{32}$ space-time increment theorems for both
-near-stationary (`[0, T]`) and positive-time narrow-wedge (`[ε, T]`) microscopic SHE fields.
+`duhamelInitTerm_time_lintegral_rpow32_of_pos`), establishes measurability and algebraic
+Duhamel-decomposition helpers, and combines the initial, drift, and noise Duhamel estimates into
+a uniform-in-`N` $L^{32}$ spatial increment bound on `[0, T]` for near-stationary microscopic SHE
+fields (`nearStationary_space_rpow32`).
 -/
 
 @[expose] public section

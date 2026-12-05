@@ -270,12 +270,16 @@ private structure SolvableThree (S : Type*) where
   toProd : S × S × S
 
 private instance instZeroSolvableThree {S : Type*} [Zero S] : Zero (SolvableThree S) := ⟨⟨0⟩⟩
+
 private instance instAddSolvableThree {S : Type*} [Add S] : Add (SolvableThree S) :=
   ⟨fun u v ↦ ⟨u.toProd + v.toProd⟩⟩
+
 private instance instNegSolvableThree {S : Type*} [Neg S] : Neg (SolvableThree S) :=
   ⟨fun u ↦ ⟨-u.toProd⟩⟩
+
 private instance instSubSolvableThree {S : Type*} [Sub S] : Sub (SolvableThree S) :=
   ⟨fun u v ↦ ⟨u.toProd - v.toProd⟩⟩
+
 private instance instSMulSolvableThree {M S : Type*} [SMul M S] : SMul M (SolvableThree S) :=
   ⟨fun r u ↦ ⟨r • u.toProd⟩⟩
 

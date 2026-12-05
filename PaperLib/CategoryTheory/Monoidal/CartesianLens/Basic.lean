@@ -592,17 +592,22 @@ section SeparationWitnesses
 `_root_.Prod.fst`. -/
 @[expose]
 def constGetIdPutLens : CartesianLens Type Bool Bool := mkType (fun _ ↦ false) _root_.Prod.fst
+
 /-- Definitional unfolding of `constGetIdPutLens`. -/
 lemma constGetIdPutLens_def : constGetIdPutLens = mkType (fun _ ↦ false) _root_.Prod.fst := rfl
+
 /-- Pointwise readout evaluation of `constGetIdPutLens`. -/
 @[simp, grind =] lemma constGetIdPutLens_get_apply (s : Bool) :
     constGetIdPutLens.get s = false := rfl
+
 /-- Pointwise update evaluation of `constGetIdPutLens`. -/
 @[simp, grind =] lemma constGetIdPutLens_put_apply (sv : Bool ⊗ Bool) :
     dsimp% constGetIdPutLens.put sv = sv.1 := rfl
+
 /-- `constGetIdPutLens` satisfies `IsGetPut`. -/
 instance instIsGetPutConstGetIdPutLens : constGetIdPutLens.IsGetPut :=
   (isGetPut_type_iff constGetIdPutLens).2 fun _ ↦ rfl
+
 /-- `constGetIdPutLens` satisfies `IsPutPut`. -/
 instance instIsPutPutConstGetIdPutLens : constGetIdPutLens.IsPutPut :=
   (isPutPut_type_iff constGetIdPutLens).2 fun _ _ _ ↦ rfl
@@ -617,15 +622,19 @@ the `ℕ` write counter on every `put`. -/
 @[expose]
 def counterBumpLens : CartesianLens Type Bool (ℕ × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (sv.1.1 + 1, sv.2))
+
 /-- Definitional unfolding of `counterBumpLens`. -/
 lemma counterBumpLens_def :
     counterBumpLens = mkType _root_.Prod.snd (fun sv ↦ (sv.1.1 + 1, sv.2)) := rfl
+
 /-- Pointwise readout evaluation of `counterBumpLens`. -/
 @[simp, grind =] lemma counterBumpLens_get_apply (s : ℕ × Bool) :
     counterBumpLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `counterBumpLens`. -/
 @[simp, grind =] lemma counterBumpLens_put_apply (sv : (ℕ × Bool) ⊗ Bool) :
     dsimp% counterBumpLens.put sv = (sv.1.1 + 1, sv.2) := rfl
+
 /-- `counterBumpLens` satisfies `IsPutGet`. -/
 instance instIsPutGetCounterBumpLens : counterBumpLens.IsPutGet :=
   (isPutGet_type_iff counterBumpLens).2 fun _ _ ↦ rfl
@@ -647,24 +656,30 @@ the `ℕ` counter only when the updated view differs from the current view. -/
 @[expose]
 def changeCounterLens : CartesianLens Type Bool (ℕ × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2))
+
 /-- Definitional unfolding of `changeCounterLens`. -/
 lemma changeCounterLens_def :
     changeCounterLens =
       mkType _root_.Prod.snd (fun sv ↦ (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2)) :=
   rfl
+
 /-- Pointwise readout evaluation of `changeCounterLens`. -/
 @[simp, grind =] lemma changeCounterLens_get_apply (s : ℕ × Bool) :
     changeCounterLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `changeCounterLens`. -/
 @[simp, grind =] lemma changeCounterLens_put_apply (sv : (ℕ × Bool) ⊗ Bool) :
     dsimp% changeCounterLens.put sv =
       (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2) := rfl
+
 /-- `changeCounterLens` satisfies `IsPutGet`. -/
 instance instIsPutGetChangeCounterLens : changeCounterLens.IsPutGet :=
   (isPutGet_type_iff changeCounterLens).2 fun _ _ ↦ rfl
+
 /-- `changeCounterLens` satisfies `IsGetPut`. -/
 instance instIsGetPutChangeCounterLens : changeCounterLens.IsGetPut := by
   rw [isGetPut_type_iff]; rintro ⟨n, b⟩; simp
+
 /-- `changeCounterLens` is well-behaved (`IsPutGet` and `IsGetPut`). -/
 instance instIsWellBehavedChangeCounterLens : changeCounterLens.IsWellBehaved where
 
@@ -679,20 +694,26 @@ the `ℕ` tag to `0` on every `put`. -/
 @[expose]
 def resetCounterLens : CartesianLens Type Bool (ℕ × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (0, sv.2))
+
 /-- Definitional unfolding of `resetCounterLens`. -/
 lemma resetCounterLens_def : resetCounterLens = mkType _root_.Prod.snd (fun sv ↦ (0, sv.2)) := rfl
+
 /-- Pointwise readout evaluation of `resetCounterLens`. -/
 @[simp, grind =] lemma resetCounterLens_get_apply (s : ℕ × Bool) :
     resetCounterLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `resetCounterLens`. -/
 @[simp, grind =] lemma resetCounterLens_put_apply (sv : (ℕ × Bool) ⊗ Bool) :
     dsimp% resetCounterLens.put sv = (0, sv.2) := rfl
+
 /-- `resetCounterLens` satisfies `IsPutGet`. -/
 instance instIsPutGetResetCounterLens : resetCounterLens.IsPutGet :=
   (isPutGet_type_iff resetCounterLens).2 fun _ _ ↦ rfl
+
 /-- `resetCounterLens` satisfies `IsPutPut`. -/
 instance instIsPutPutResetCounterLens : resetCounterLens.IsPutPut :=
   (isPutPut_type_iff resetCounterLens).2 fun _ _ _ ↦ rfl
+
 /-- `resetCounterLens` satisfies `IsPutGetPutPut` (`IsPutGet` and `IsPutPut`). -/
 instance instIsPutGetPutPutResetCounterLens : resetCounterLens.IsPutGetPutPut where
 
@@ -706,15 +727,19 @@ increments the `Fin 3` counter modulo `3` on every `put`. -/
 @[expose]
 def fin3StepCounterLens : CartesianLens Type Bool (Fin 3 × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (sv.1.1 + 1, sv.2))
+
 /-- Definitional unfolding of `fin3StepCounterLens`. -/
 lemma fin3StepCounterLens_def :
     fin3StepCounterLens = mkType _root_.Prod.snd (fun sv ↦ (sv.1.1 + 1, sv.2)) := rfl
+
 /-- Pointwise readout evaluation of `fin3StepCounterLens`. -/
 @[simp, grind =] lemma fin3StepCounterLens_get_apply (s : Fin 3 × Bool) :
     fin3StepCounterLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `fin3StepCounterLens`. -/
 @[simp, grind =] lemma fin3StepCounterLens_put_apply (sv : (Fin 3 × Bool) ⊗ Bool) :
     dsimp% fin3StepCounterLens.put sv = (sv.1.1 + 1, sv.2) := rfl
+
 /-- `fin3StepCounterLens` satisfies `IsPutGet`. -/
 instance instIsPutGetFin3StepCounterLens : fin3StepCounterLens.IsPutGet :=
   (isPutGet_type_iff fin3StepCounterLens).2 fun _ _ ↦ rfl
@@ -736,24 +761,30 @@ and increments the `Fin 3` counter only when the updated view differs from the c
 @[expose]
 def fin3ChangeCounterLens : CartesianLens Type Bool (Fin 3 × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2))
+
 /-- Definitional unfolding of `fin3ChangeCounterLens`. -/
 lemma fin3ChangeCounterLens_def :
     fin3ChangeCounterLens =
       mkType _root_.Prod.snd (fun sv ↦ (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2)) :=
   rfl
+
 /-- Pointwise readout evaluation of `fin3ChangeCounterLens`. -/
 @[simp, grind =] lemma fin3ChangeCounterLens_get_apply (s : Fin 3 × Bool) :
     fin3ChangeCounterLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `fin3ChangeCounterLens`. -/
 @[simp, grind =] lemma fin3ChangeCounterLens_put_apply (sv : (Fin 3 × Bool) ⊗ Bool) :
     dsimp% fin3ChangeCounterLens.put sv =
       (if sv.2 == sv.1.2 then sv.1.1 else sv.1.1 + 1, sv.2) := rfl
+
 /-- `fin3ChangeCounterLens` satisfies `IsPutGet`. -/
 instance instIsPutGetFin3ChangeCounterLens : fin3ChangeCounterLens.IsPutGet :=
   (isPutGet_type_iff fin3ChangeCounterLens).2 fun _ _ ↦ rfl
+
 /-- `fin3ChangeCounterLens` satisfies `IsGetPut`. -/
 instance instIsGetPutFin3ChangeCounterLens : fin3ChangeCounterLens.IsGetPut := by
   rw [isGetPut_type_iff]; rintro ⟨i, b⟩; simp
+
 /-- `fin3ChangeCounterLens` is well-behaved (`IsPutGet` and `IsGetPut`). -/
 instance instIsWellBehavedFin3ChangeCounterLens : fin3ChangeCounterLens.IsWellBehaved where
 
@@ -768,21 +799,27 @@ and sets the first `Bool` write flag to `true` on every `put`. -/
 @[expose]
 def boolWriteFlagLens : CartesianLens Type Bool (Bool × Bool) :=
   mkType _root_.Prod.snd (fun sv ↦ (true, sv.2))
+
 /-- Definitional unfolding of `boolWriteFlagLens`. -/
 lemma boolWriteFlagLens_def :
     boolWriteFlagLens = mkType _root_.Prod.snd (fun sv ↦ (true, sv.2)) := rfl
+
 /-- Pointwise readout evaluation of `boolWriteFlagLens`. -/
 @[simp, grind =] lemma boolWriteFlagLens_get_apply (s : Bool × Bool) :
     boolWriteFlagLens.get s = s.2 := rfl
+
 /-- Pointwise update evaluation of `boolWriteFlagLens`. -/
 @[simp, grind =] lemma boolWriteFlagLens_put_apply (sv : (Bool × Bool) ⊗ Bool) :
     dsimp% boolWriteFlagLens.put sv = (true, sv.2) := rfl
+
 /-- `boolWriteFlagLens` satisfies `IsPutGet`. -/
 instance instIsPutGetBoolWriteFlagLens : boolWriteFlagLens.IsPutGet :=
   (isPutGet_type_iff boolWriteFlagLens).2 fun _ _ ↦ rfl
+
 /-- `boolWriteFlagLens` satisfies `IsPutPut`. -/
 instance instIsPutPutBoolWriteFlagLens : boolWriteFlagLens.IsPutPut :=
   (isPutPut_type_iff boolWriteFlagLens).2 fun _ _ _ ↦ rfl
+
 /-- `boolWriteFlagLens` satisfies `IsPutGetPutPut` (`IsPutGet` and `IsPutPut`). -/
 instance instIsPutGetPutPutBoolWriteFlagLens : boolWriteFlagLens.IsPutGetPutPut where
 
@@ -796,16 +833,21 @@ theorem not_isGetPut_boolWriteFlagLens : ¬ boolWriteFlagLens.IsGetPut := by
 satisfying `IsPutPut` (and `IsGetPut`, while failing `IsPutGet`). -/
 @[expose]
 def putPutFlipLeft : CartesianLens Type Bool Bool := mkType (fun b ↦ b) _root_.Prod.fst
+
 /-- Definitional unfolding of `putPutFlipLeft`. -/
 lemma putPutFlipLeft_def : putPutFlipLeft = mkType (fun b ↦ b) _root_.Prod.fst := rfl
+
 /-- Pointwise readout evaluation of `putPutFlipLeft`. -/
 @[simp, grind =] lemma putPutFlipLeft_get_apply (b : Bool) : putPutFlipLeft.get b = b := rfl
+
 /-- Pointwise update evaluation of `putPutFlipLeft`. -/
 @[simp, grind =] lemma putPutFlipLeft_put_apply (sv : Bool ⊗ Bool) :
     dsimp% putPutFlipLeft.put sv = sv.1 := rfl
+
 /-- `putPutFlipLeft` satisfies `IsGetPut`. -/
 instance instIsGetPutPutPutFlipLeft : putPutFlipLeft.IsGetPut :=
   (isGetPut_type_iff putPutFlipLeft).2 fun _ ↦ rfl
+
 /-- `putPutFlipLeft` satisfies `IsPutPut`. -/
 instance instIsPutPutPutPutFlipLeft : putPutFlipLeft.IsPutPut :=
   (isPutPut_type_iff putPutFlipLeft).2 fun _ _ _ ↦ rfl
@@ -819,13 +861,17 @@ theorem not_isPutGet_putPutFlipLeft : ¬ putPutFlipLeft.IsPutGet := by
 `_root_.Prod.snd`, satisfying `IsPutPut` while failing `IsPutGet`. -/
 @[expose]
 def putPutFlipRight : CartesianLens Type Bool Bool := mkType Bool.not _root_.Prod.snd
+
 /-- Definitional unfolding of `putPutFlipRight`. -/
 lemma putPutFlipRight_def : putPutFlipRight = mkType Bool.not _root_.Prod.snd := rfl
+
 /-- Pointwise readout evaluation of `putPutFlipRight`. -/
 @[simp, grind =] lemma putPutFlipRight_get_apply (b : Bool) : putPutFlipRight.get b = !b := rfl
+
 /-- Pointwise update evaluation of `putPutFlipRight`. -/
 @[simp, grind =] lemma putPutFlipRight_put_apply (sv : Bool ⊗ Bool) :
     dsimp% putPutFlipRight.put sv = sv.2 := rfl
+
 /-- `putPutFlipRight` satisfies `IsPutPut`. -/
 instance instIsPutPutPutPutFlipRight : putPutFlipRight.IsPutPut :=
   (isPutPut_type_iff putPutFlipRight).2 fun _ _ _ ↦ rfl

@@ -47,41 +47,58 @@ variable {P : Type*} [LE P] {A B C B' C' : Set P} {x y : P}
 
 /-- Elementwise dominance between subsets: `x ≤ y` for all `x ∈ B` and `y ∈ C`. -/
 def SetLE (B C : Set P) : Prop := ∀ ⦃x⦄, x ∈ B → ∀ ⦃y⦄, y ∈ C → x ≤ y
+
 /-- Elementwise order-similarity between subsets: `AntisymmRel (· ≤ ·) x y` for `x ∈ B, y ∈ C`. -/
 def SetSimilar (B C : Set P) : Prop := ∀ ⦃x⦄, x ∈ B → ∀ ⦃y⦄, y ∈ C → AntisymmRel (· ≤ ·) x y
+
 /-- A subset `A` is stable if it is nonempty and all of its elements are mutually order-similar. -/
 def IsStableSet (A : Set P) : Prop := A.Nonempty ∧ SetSimilar A A
+
 /-- The subset of least elements (minima) of `B`: `{x ∈ B | SetLE {x} B}`. -/
 def preorderMin (B : Set P) : Set P := {x ∈ B | SetLE {x} B}
+
 /-- The subset of greatest elements (maxima) of `B`: `{x ∈ B | SetLE B {x}}`. -/
 def preorderMax (B : Set P) : Set P := {x ∈ B | SetLE B {x}}
+
 /-- The subset of upper bounds of `B`: `{z : P | SetLE B {z}}`. -/
 def preorderUb (B : Set P) : Set P := {z : P | SetLE B {z}}
+
 /-- The subset of lower bounds of `B`: `{z : P | SetLE {z} B}`. -/
 def preorderLb (B : Set P) : Set P := {z : P | SetLE {z} B}
 
 theorem setLE_def : SetLE B C ↔ ∀ ⦃x⦄, x ∈ B → ∀ ⦃y⦄, y ∈ C → x ≤ y := Iff.rfl
+
 theorem setSimilar_def :
     SetSimilar B C ↔ ∀ ⦃x⦄, x ∈ B → ∀ ⦃y⦄, y ∈ C → AntisymmRel (· ≤ ·) x y := Iff.rfl
+
 theorem isStableSet_def : IsStableSet A ↔ A.Nonempty ∧ SetSimilar A A := Iff.rfl
+
 theorem preorderMin_def (B : Set P) : preorderMin B = {x ∈ B | SetLE {x} B} := by rfl
+
 theorem preorderMax_def (B : Set P) : preorderMax B = {x ∈ B | SetLE B {x}} := by rfl
+
 theorem preorderUb_def (B : Set P) : preorderUb B = {z : P | SetLE B {z}} := by rfl
+
 theorem preorderLb_def (B : Set P) : preorderLb B = {z : P | SetLE {z} B} := by rfl
 
 @[simp, grind =] theorem setLE_singleton_left : SetLE {x} C ↔ ∀ ⦃y⦄, y ∈ C → x ≤ y := by
   simp [SetLE]
+
 @[simp, grind =] theorem setLE_singleton_right : SetLE B {y} ↔ ∀ ⦃x⦄, x ∈ B → x ≤ y := by
   simp [SetLE]
+
 @[grind =] theorem setLE_singleton_singleton : SetLE ({x} : Set P) {y} ↔ x ≤ y := by simp
+
 @[grind =] theorem insert_setLE_iff :
     SetLE (insert x B) C ↔ (∀ ⦃y⦄, y ∈ C → x ≤ y) ∧ SetLE B C :=
   ⟨fun h ↦ ⟨fun _ hy ↦ h (.inl rfl) hy, fun _ hx _ hy ↦ h (.inr hx) hy⟩,
     fun ⟨h₁, h₂⟩ _ hx _ hy ↦ hx.elim (fun hxeq ↦ hxeq ▸ h₁ hy) (h₂ · hy)⟩
+
 @[grind =] theorem setLE_insert_iff :
     SetLE B (insert y C) ↔ (∀ ⦃x⦄, x ∈ B → x ≤ y) ∧ SetLE B C :=
   ⟨fun h ↦ ⟨fun _ hx ↦ h hx (.inl rfl), fun _ hx _ hy ↦ h hx (.inr hy)⟩,
     fun ⟨h₁, h₂⟩ _ hx _ hy ↦ hy.elim (fun hyeq ↦ hyeq ▸ h₁ hx) (h₂ hx ·)⟩
+
 theorem SetLE.mono (hB : B' ⊆ B) (hC : C' ⊆ C) (h : SetLE B C) : SetLE B' C' :=
   fun _ hx _ hy ↦ h (hB hx) (hC hy)
 
@@ -89,32 +106,45 @@ theorem SetLE.mono (hB : B' ⊆ B) (hC : C' ⊆ C) (h : SetLE B C) : SetLE B' C'
 @[grind =] theorem setSimilar_iff_setLE_and_setLE : SetSimilar B C ↔ SetLE B C ∧ SetLE C B :=
   ⟨fun h ↦ ⟨fun _ hx _ hy ↦ (h hx hy).1, fun _ hy _ hx ↦ (h hx hy).2⟩,
     fun ⟨h₁, h₂⟩ _ hx _ hy ↦ ⟨h₁ hx hy, h₂ hy hx⟩⟩
+
 theorem SetSimilar.setLE (h : SetSimilar B C) : SetLE B C := (setSimilar_iff_setLE_and_setLE.mp h).1
+
 theorem SetSimilar.setLE_symm (h : SetSimilar B C) : SetLE C B :=
   (setSimilar_iff_setLE_and_setLE.mp h).2
+
 @[symm] theorem SetSimilar.symm (h : SetSimilar B C) : SetSimilar C B :=
   fun _ hy _ hx ↦ (h hx hy).symm
+
 theorem IsStableSet.nonempty (hA : IsStableSet A) : A.Nonempty := hA.1
+
 theorem IsStableSet.setSimilar_refl (hA : IsStableSet A) : SetSimilar A A := hA.2
+
 theorem IsStableSet.antisymmRel (hA : IsStableSet A) (hx : x ∈ A) (hy : y ∈ A) :
     AntisymmRel (· ≤ ·) x y := hA.2 hx hy
 
 /-- `PaperLib.Order.preorderUb` coincides with Mathlib's `upperBounds`. -/
 @[simp, grind =] theorem preorderUb_eq_upperBounds (B : Set P) : preorderUb B = upperBounds B := by
   ext z; simp [preorderUb, upperBounds]
+
 /-- `PaperLib.Order.preorderLb` coincides with Mathlib's `lowerBounds`. -/
 @[simp, grind =] theorem preorderLb_eq_lowerBounds (B : Set P) : preorderLb B = lowerBounds B := by
   ext z; simp [preorderLb, lowerBounds]
+
 @[grind =] theorem mem_preorderMin_iff :
     x ∈ preorderMin B ↔ x ∈ B ∧ ∀ ⦃y⦄, y ∈ B → x ≤ y := by simp [preorderMin]
+
 @[grind =] theorem mem_preorderMax_iff :
     x ∈ preorderMax B ↔ x ∈ B ∧ ∀ ⦃y⦄, y ∈ B → y ≤ x := by simp [preorderMax]
+
 theorem setSimilar_preorderMin (B : Set P) : SetSimilar (preorderMin B) (preorderMin B) :=
   fun _ hx _ hy ↦ ⟨(mem_preorderMin_iff.mp hx).2 hy.1, (mem_preorderMin_iff.mp hy).2 hx.1⟩
+
 theorem setSimilar_preorderMax (B : Set P) : SetSimilar (preorderMax B) (preorderMax B) :=
   fun _ hx _ hy ↦ ⟨(mem_preorderMax_iff.mp hy).2 hx.1, (mem_preorderMax_iff.mp hx).2 hy.1⟩
+
 theorem isStableSet_preorderMin (h : (preorderMin B).Nonempty) : IsStableSet (preorderMin B) :=
   ⟨h, setSimilar_preorderMin B⟩
+
 theorem isStableSet_preorderMax (h : (preorderMax B).Nonempty) : IsStableSet (preorderMax B) :=
   ⟨h, setSimilar_preorderMax B⟩
 end SetRelationsLE
@@ -125,31 +155,38 @@ variable {P : Type*} [Preorder P] {A B C : Set P} {a b : P}
 /-- Transitivity of `PaperLib.Order.SetLE` across a nonempty intermediate set `B`. -/
 theorem SetLE.trans (hB : B.Nonempty) (hAB : SetLE A B) (hBC : SetLE B C) : SetLE A C := by
   obtain ⟨_, hb⟩ := hB; exact fun _ hx _ hz ↦ (hAB hx hb).trans (hBC hb hz)
+
 /-- Transitivity of `PaperLib.Order.SetSimilar` across a nonempty intermediate set `B`. -/
 theorem SetSimilar.trans (hB : B.Nonempty) (hAB : SetSimilar A B) (hBC : SetSimilar B C) :
     SetSimilar A C :=
   setSimilar_iff_setLE_and_setLE.mpr
     ⟨hAB.setLE.trans hB hBC.setLE, hBC.setLE_symm.trans hB hAB.setLE_symm⟩
+
 theorem SetSimilar.trans_setLE (hB : B.Nonempty) (hAB : SetSimilar A B) (hBC : SetLE B C) :
     SetLE A C := hAB.setLE.trans hB hBC
+
 theorem SetLE.trans_setSimilar (hB : B.Nonempty) (hAB : SetLE A B) (hBC : SetSimilar B C) :
     SetLE A C := hAB.trans hB hBC.setLE
 
 /-- Every singleton `{x}` in a preorder is a stable set. -/
 @[simp] theorem IsStableSet.singleton (x : P) : IsStableSet ({x} : Set P) :=
   ⟨Set.singleton_nonempty x, fun _ hx _ hy ↦ by simp_all⟩
+
 /-- Between stable sets, `SetLE A B` is equivalent to `a ≤ b` for any `a ∈ A` and `b ∈ B`. -/
 theorem IsStableSet.setLE_iff_of_mem (hA : IsStableSet A) (hB : IsStableSet B) (ha : a ∈ A)
     (hb : b ∈ B) : SetLE A B ↔ a ≤ b :=
   ⟨fun h ↦ h ha hb, fun hab _ hx _ hy ↦ ((hA.antisymmRel hx ha).le.trans hab).trans
     (hB.antisymmRel hb hy).le⟩
+
 theorem IsStableSet.setSimilar_iff_of_mem (hA : IsStableSet A) (hB : IsStableSet B) (ha : a ∈ A)
     (hb : b ∈ B) : SetSimilar A B ↔ AntisymmRel (· ≤ ·) a b := by
   rw [setSimilar_iff_setLE_and_setLE, hA.setLE_iff_of_mem hB ha hb,
     hB.setLE_iff_of_mem hA hb ha, AntisymmRel]
+
 theorem IsStableSet.setSimilar_of_antisymmRel (hA : IsStableSet A) (hB : IsStableSet B)
     (ha : a ∈ A) (hb : b ∈ B) (hab : AntisymmRel (· ≤ ·) a b) : SetSimilar A B :=
   (hA.setSimilar_iff_of_mem hB ha hb).mpr hab
+
 theorem IsStableSet.setSimilar_of_subset (hA : IsStableSet A) (hB : IsStableSet B) (h : A ⊆ B) :
     SetSimilar A B := by
   obtain ⟨_, ha⟩ := hA.nonempty; exact hA.setSimilar_of_antisymmRel hB ha (h ha) .rfl
@@ -160,20 +197,27 @@ variable {α β γ : Type*}
 
 /-- Pointwise lift of a unary hyperoperation `op : α → Set β` to subsets `A : Set α`. -/
 def liftHyperOp1 (op : α → Set β) (A : Set α) : Set β := ⋃ a ∈ A, op a
+
 /-- Pointwise lift of a binary hyperoperation `op : α → β → Set γ` to `A : Set α`, `B : Set β`. -/
 def liftHyperOp2 (op : α → β → Set γ) (A : Set α) (B : Set β) : Set γ := ⋃ a ∈ A, ⋃ b ∈ B, op a b
+
 theorem liftHyperOp1_def (op : α → Set β) (A : Set α) : liftHyperOp1 op A = ⋃ a ∈ A, op a := by rfl
+
 theorem liftHyperOp2_def (op : α → β → Set γ) (A : Set α) (B : Set β) :
     liftHyperOp2 op A B = ⋃ a ∈ A, ⋃ b ∈ B, op a b := by rfl
 
 @[grind =] theorem mem_liftHyperOp1_iff {op : α → Set β} {A : Set α} {b : β} :
     b ∈ liftHyperOp1 op A ↔ ∃ a ∈ A, b ∈ op a := by simp [liftHyperOp1]
+
 @[grind =] theorem mem_liftHyperOp2_iff {op : α → β → Set γ} {A : Set α} {B : Set β}
     {c : γ} : c ∈ liftHyperOp2 op A B ↔ ∃ a ∈ A, ∃ b ∈ B, c ∈ op a b := by simp [liftHyperOp2]
+
 @[simp, grind =] theorem liftHyperOp1_singleton (op : α → Set β) (a : α) :
     liftHyperOp1 op {a} = op a := by simp [liftHyperOp1]
+
 @[simp, grind =] theorem liftHyperOp2_singleton_singleton (op : α → β → Set γ) (a : α) (b : β) :
     liftHyperOp2 op {a} {b} = op a b := by simp [liftHyperOp2]
+
 theorem subset_liftHyperOp2_of_mem {op : α → β → Set γ} {A : Set α} {B : Set β}
     {a : α} {b : β} (ha : a ∈ A) (hb : b ∈ B) : op a b ⊆ liftHyperOp2 op A B :=
   fun _ hc ↦ mem_liftHyperOp2_iff.mpr ⟨a, ha, b, hb, hc⟩
@@ -198,50 +242,71 @@ variable {P : Type*} [LE P]
 
 /-- The Morgado hypersupremum (supremoid) of `x` and `y`: `preorderMin (upperBounds {x, y})`. -/
 def hyperSup (x y : P) : Set P := preorderMin (upperBounds {x, y})
+
 /-- The Morgado hyperinfimum (infimoid) of `x` and `y`: `preorderMax (lowerBounds {x, y})`. -/
 def hyperInf (x y : P) : Set P := preorderMax (lowerBounds {x, y})
+
 /-- Pointwise lift of `PaperLib.Order.hyperSup` to subsets `A, B : Set P`. -/
 def setHyperSup (A B : Set P) : Set P := liftHyperOp2 hyperSup A B
+
 /-- Pointwise lift of `PaperLib.Order.hyperInf` to subsets `A, B : Set P`. -/
 def setHyperInf (A B : Set P) : Set P := liftHyperOp2 hyperInf A B
+
 /-- Global greatest-element set `preorderMax Set.univ` of `P`. -/
 def hyperTop (P : Type*) [LE P] : Set P := preorderMax Set.univ
+
 /-- Global least-element set `preorderMin Set.univ` of `P`. -/
 def hyperBot (P : Type*) [LE P] : Set P := preorderMin Set.univ
 
 theorem hyperSup_def (x y : P) : hyperSup x y = preorderMin (upperBounds {x, y}) := by rfl
+
 theorem hyperInf_def (x y : P) : hyperInf x y = preorderMax (lowerBounds {x, y}) := by rfl
+
 theorem setHyperSup_def (A B : Set P) : setHyperSup A B = liftHyperOp2 hyperSup A B := by rfl
+
 theorem setHyperInf_def (A B : Set P) : setHyperInf A B = liftHyperOp2 hyperInf A B := by rfl
+
 theorem hyperTop_def (P : Type*) [LE P] : hyperTop P = preorderMax Set.univ := by rfl
+
 theorem hyperBot_def (P : Type*) [LE P] : hyperBot P = preorderMin Set.univ := by rfl
 
 @[grind =] theorem mem_hyperSup_iff {x y z : P} :
     z ∈ hyperSup x y ↔ (x ≤ z ∧ y ≤ z) ∧ ∀ ⦃w⦄, x ≤ w → y ≤ w → z ≤ w := by
   simp [hyperSup, mem_preorderMin_iff, upperBounds, and_imp]
+
 @[grind =] theorem mem_hyperInf_iff {x y z : P} :
     z ∈ hyperInf x y ↔ (z ≤ x ∧ z ≤ y) ∧ ∀ ⦃w⦄, w ≤ x → w ≤ y → w ≤ z := by
   simp [hyperInf, mem_preorderMax_iff, lowerBounds, and_imp]
+
 @[grind =] theorem mem_setHyperSup_iff {A B : Set P} {z : P} :
     z ∈ setHyperSup A B ↔ ∃ a ∈ A, ∃ b ∈ B, z ∈ hyperSup a b := mem_liftHyperOp2_iff
+
 @[grind =] theorem mem_setHyperInf_iff {A B : Set P} {z : P} :
     z ∈ setHyperInf A B ↔ ∃ a ∈ A, ∃ b ∈ B, z ∈ hyperInf a b := mem_liftHyperOp2_iff
+
 @[simp, grind =] theorem setHyperSup_singleton_singleton (x y : P) :
     setHyperSup {x} {y} = hyperSup x y := liftHyperOp2_singleton_singleton hyperSup x y
+
 @[simp, grind =] theorem setHyperInf_singleton_singleton (x y : P) :
     setHyperInf {x} {y} = hyperInf x y := liftHyperOp2_singleton_singleton hyperInf x y
+
 @[grind =] theorem mem_hyperTop_iff {z : P} : z ∈ hyperTop P ↔ ∀ x : P, x ≤ z := by
   simp [hyperTop, mem_preorderMax_iff]
+
 @[grind =] theorem mem_hyperBot_iff {z : P} : z ∈ hyperBot P ↔ ∀ x : P, z ≤ x := by
   simp [hyperBot, mem_preorderMin_iff]
+
 theorem hyperSup_comm (x y : P) : hyperSup x y = hyperSup y x := by
   rw [hyperSup, hyperSup, Set.pair_comm]
+
 theorem hyperInf_comm (x y : P) : hyperInf x y = hyperInf y x := by
   rw [hyperInf, hyperInf, Set.pair_comm]
+
 theorem setHyperSup_comm (A B : Set P) : setHyperSup A B = setHyperSup B A := by
   ext z; simp only [mem_setHyperSup_iff]
   exact ⟨fun ⟨a, ha, b, hb, hz⟩ ↦ ⟨b, hb, a, ha, hyperSup_comm a b ▸ hz⟩,
     fun ⟨b, hb, a, ha, hz⟩ ↦ ⟨a, ha, b, hb, hyperSup_comm b a ▸ hz⟩⟩
+
 theorem setHyperInf_comm (A B : Set P) : setHyperInf A B = setHyperInf B A := by
   ext z; simp only [mem_setHyperInf_iff]
   exact ⟨fun ⟨a, ha, b, hb, hz⟩ ↦ ⟨b, hb, a, ha, hyperInf_comm a b ▸ hz⟩,
@@ -281,18 +346,23 @@ variable {P : Type*} [Preorder P] {A B C : Set P} {a b c : P}
 theorem le_iff_mem_hyperInf {x y : P} : x ≤ y ↔ x ∈ hyperInf x y :=
   ⟨fun hxy ↦ mem_hyperInf_iff.mpr ⟨⟨le_rfl, hxy⟩, fun _ hwx _ ↦ hwx⟩,
     fun h ↦ (mem_hyperInf_iff.mp h).1.2⟩
+
 /-- In a preorder, `x ≤ y` holds if and only if `y ∈ hyperSup x y`. -/
 theorem le_iff_mem_hyperSup {x y : P} : x ≤ y ↔ y ∈ hyperSup x y :=
   ⟨fun hxy ↦ mem_hyperSup_iff.mpr ⟨⟨hxy, le_rfl⟩, fun _ _ hyw ↦ hyw⟩,
     fun h ↦ (mem_hyperSup_iff.mp h).1.1⟩
+
 theorem mem_hyperInf_self (x : P) : x ∈ hyperInf x x := le_iff_mem_hyperInf.mp le_rfl
+
 theorem mem_hyperSup_self (x : P) : x ∈ hyperSup x x := le_iff_mem_hyperSup.mp le_rfl
 
 theorem mem_hyperTop_iff_of_antisymmRel {z z' : P} (hz : AntisymmRel (· ≤ ·) z z') :
     z ∈ hyperTop P ↔ z' ∈ hyperTop P := by simp only [mem_hyperTop_iff, hz.le_congr_right]
+
 theorem hyperSup_congr {x x' y y' : P} (hx : AntisymmRel (· ≤ ·) x x')
     (hy : AntisymmRel (· ≤ ·) y y') : hyperSup x y = hyperSup x' y' := by
   ext z; simp only [mem_hyperSup_iff, hx.le_congr_left, hy.le_congr_left]
+
 theorem hyperInf_congr {x x' y y' : P} (hx : AntisymmRel (· ≤ ·) x x')
     (hy : AntisymmRel (· ≤ ·) y y') : hyperInf x y = hyperInf x' y' := by
   ext z; simp only [mem_hyperInf_iff, hx.le_congr_right, hy.le_congr_right]
@@ -332,14 +402,17 @@ theorem IsStableSet.setHyperInf_left (hA : IsStableSet A) (ha : a ∈ A) (D : Se
   ext z; simp only [mem_setHyperInf_iff, Set.mem_singleton_iff, exists_eq_left]
   exact ⟨fun ⟨x, hx, d, hd, hz⟩ ↦ ⟨d, hd, hyperInf_congr (hA.antisymmRel hx ha) .rfl ▸ hz⟩,
     fun ⟨d, hd, hz⟩ ↦ ⟨a, ha, d, hd, hz⟩⟩
+
 theorem IsStableSet.setHyperInf_right (D : Set P) (hB : IsStableSet B) (hb : b ∈ B) :
     Order.setHyperInf D B = Order.setHyperInf D {b} := by
   rw [setHyperInf_comm, hB.setHyperInf_left hb D, setHyperInf_comm]
+
 theorem IsStableSet.setHyperSup_left (hA : IsStableSet A) (ha : a ∈ A) (D : Set P) :
     Order.setHyperSup A D = Order.setHyperSup {a} D := by
   ext z; simp only [mem_setHyperSup_iff, Set.mem_singleton_iff, exists_eq_left]
   exact ⟨fun ⟨x, hx, d, hd, hz⟩ ↦ ⟨d, hd, hyperSup_congr (hA.antisymmRel hx ha) .rfl ▸ hz⟩,
     fun ⟨d, hd, hz⟩ ↦ ⟨a, ha, d, hd, hz⟩⟩
+
 theorem IsStableSet.setHyperSup_right (D : Set P) (hB : IsStableSet B) (hb : b ∈ B) :
     Order.setHyperSup D B = Order.setHyperSup D {b} := by
   rw [setHyperSup_comm, hB.setHyperSup_left hb D, setHyperSup_comm]
@@ -348,6 +421,7 @@ theorem IsStableSet.setHyperSup_right (D : Set P) (hB : IsStableSet B) (hb : b �
 theorem IsStableSet.setHyperInf_eq_hyperInf (hA : IsStableSet A) (hB : IsStableSet B)
     (ha : a ∈ A) (hb : b ∈ B) : Order.setHyperInf A B = hyperInf a b := by
   rw [hA.setHyperInf_left ha B, hB.setHyperInf_right {a} hb, setHyperInf_singleton_singleton]
+
 /-- For stable sets `A, B` and `a ∈ A`, `b ∈ B`, `setHyperSup A B = hyperSup a b`. -/
 theorem IsStableSet.setHyperSup_eq_hyperSup (hA : IsStableSet A) (hB : IsStableSet B)
     (ha : a ∈ A) (hb : b ∈ B) : Order.setHyperSup A B = hyperSup a b := by
@@ -357,30 +431,37 @@ theorem IsStableSet.setHyperInf_setHyperInf_eq (hA : IsStableSet A) (hB : IsStab
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperInf A (Order.setHyperInf B C) = Order.setHyperInf {a} (hyperInf b c) := by
   rw [hA.setHyperInf_left ha, hB.setHyperInf_eq_hyperInf hC hb hc]
+
 theorem IsStableSet.setHyperInf_setHyperInf_eq_right (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperInf (Order.setHyperInf A B) C = Order.setHyperInf (hyperInf a b) {c} := by
   rw [hC.setHyperInf_right _ hc, hA.setHyperInf_eq_hyperInf hB ha hb]
+
 theorem IsStableSet.setHyperInf_setHyperSup_eq (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperInf A (Order.setHyperSup B C) = Order.setHyperInf {a} (hyperSup b c) := by
   rw [hA.setHyperInf_left ha, hB.setHyperSup_eq_hyperSup hC hb hc]
+
 theorem IsStableSet.setHyperInf_setHyperSup_eq_right (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperSup (Order.setHyperInf A B) C = Order.setHyperSup (hyperInf a b) {c} := by
   rw [hC.setHyperSup_right _ hc, hA.setHyperInf_eq_hyperInf hB ha hb]
+
 theorem IsStableSet.setHyperSup_setHyperInf_eq (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperSup A (Order.setHyperInf B C) = Order.setHyperSup {a} (hyperInf b c) := by
   rw [hA.setHyperSup_left ha, hB.setHyperInf_eq_hyperInf hC hb hc]
+
 theorem IsStableSet.setHyperSup_setHyperInf_eq_right (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperInf (Order.setHyperSup A B) C = Order.setHyperInf (hyperSup a b) {c} := by
   rw [hC.setHyperInf_right _ hc, hA.setHyperSup_eq_hyperSup hB ha hb]
+
 theorem IsStableSet.setHyperSup_setHyperSup_eq (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperSup A (Order.setHyperSup B C) = Order.setHyperSup {a} (hyperSup b c) := by
   rw [hA.setHyperSup_left ha, hB.setHyperSup_eq_hyperSup hC hb hc]
+
 theorem IsStableSet.setHyperSup_setHyperSup_eq_right (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C) :
     Order.setHyperSup (Order.setHyperSup A B) C = Order.setHyperSup (hyperSup a b) {c} := by
@@ -413,15 +494,18 @@ theorem IsStableSet.setHyperInf_setLE_iff (hA : IsStableSet A) (hB : IsStableSet
     (hC : IsStableSet C) :
     SetLE (Order.setHyperInf A B) C ↔ ∃ a ∈ A, ∃ b ∈ B, ∃ c ∈ C, SetLE (hyperInf a b) {c} :=
   liftHyperOp2_setLE_iff hA hB hC fun _ _ ↦ hA.setHyperInf_eq_hyperInf hB
+
 theorem IsStableSet.setHyperSup_setLE_iff (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) :
     SetLE (Order.setHyperSup A B) C ↔ ∃ a ∈ A, ∃ b ∈ B, ∃ c ∈ C, SetLE (hyperSup a b) {c} :=
   liftHyperOp2_setLE_iff hA hB hC fun _ _ ↦ hA.setHyperSup_eq_hyperSup hB
+
 /-- Representative criterion for `SetLE C (setHyperInf A B)` on stable sets. -/
 theorem IsStableSet.setLE_setHyperInf_iff (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) :
     SetLE C (Order.setHyperInf A B) ↔ ∃ a ∈ A, ∃ b ∈ B, ∃ c ∈ C, SetLE {c} (hyperInf a b) :=
   setLE_liftHyperOp2_iff hA hB hC fun _ _ ↦ hA.setHyperInf_eq_hyperInf hB
+
 theorem IsStableSet.setLE_setHyperSup_iff (hA : IsStableSet A) (hB : IsStableSet B)
     (hC : IsStableSet C) :
     SetLE C (Order.setHyperSup A B) ↔ ∃ a ∈ A, ∃ b ∈ B, ∃ c ∈ C, SetLE {c} (hyperSup a b) :=
@@ -433,12 +517,15 @@ variable {P : Type*} [Preorder P] [IsMorgadoHyperlattice P]
 
 theorem isStableSet_hyperInf (x y : P) : IsStableSet (hyperInf x y) :=
   isStableSet_preorderMax (IsMorgadoHyperlattice.hyperInf_nonempty x y)
+
 theorem isStableSet_hyperSup (x y : P) : IsStableSet (hyperSup x y) :=
   isStableSet_preorderMin (IsMorgadoHyperlattice.hyperSup_nonempty x y)
+
 theorem IsStableSet.setHyperInf {A B : Set P} (hA : IsStableSet A) (hB : IsStableSet B) :
     IsStableSet (Order.setHyperInf A B) := by
   obtain ⟨a, ha⟩ := hA.nonempty; obtain ⟨b, hb⟩ := hB.nonempty
   exact hA.setHyperInf_eq_hyperInf hB ha hb ▸ isStableSet_hyperInf a b
+
 theorem IsStableSet.setHyperSup {A B : Set P} (hA : IsStableSet A) (hB : IsStableSet B) :
     IsStableSet (Order.setHyperSup A B) := by
   obtain ⟨a, ha⟩ := hA.nonempty; obtain ⟨b, hb⟩ := hB.nonempty
@@ -449,6 +536,7 @@ private theorem supRep_mem (q₁ q₂ : Antisymmetrization P (· ≤ ·)) :
       (ofAntisymmetrization (· ≤ ·) q₁) (ofAntisymmetrization (· ≤ ·) q₂)).some ∈
       hyperSup (ofAntisymmetrization (· ≤ ·) q₁) (ofAntisymmetrization (· ≤ ·) q₂) :=
   (IsMorgadoHyperlattice.hyperSup_nonempty _ _).some_mem
+
 private theorem infRep_mem (q₁ q₂ : Antisymmetrization P (· ≤ ·)) :
     (IsMorgadoHyperlattice.hyperInf_nonempty
       (ofAntisymmetrization (· ≤ ·) q₁) (ofAntisymmetrization (· ≤ ·) q₂)).some ∈
@@ -518,6 +606,7 @@ theorem setHyperInf_hyperInf_assoc (a b c : P) :
     mem_liftHyperOp2_singleton_fiber (fun _ _ _ ↦ mem_hyperInf_iff_toAntisymmetrization_eq)
       (fun _ ↦ mem_hyperInf_iff_toAntisymmetrization_eq),
     inf_comm _ (toAntisymmetrization (· ≤ ·) a ⊓ _), inf_assoc]
+
 theorem setHyperSup_hyperSup_assoc (a b c : P) :
     setHyperSup {a} (hyperSup b c) = setHyperSup (hyperSup a b) {c} := by
   ext z; rw [setHyperSup_comm (hyperSup a b) {c}, setHyperSup_def, setHyperSup_def,
@@ -531,6 +620,7 @@ theorem setHyperSup_hyperSup_assoc (a b c : P) :
 theorem setHyperInf_assoc (A B C : Set P) :
     setHyperInf A (setHyperInf B C) = setHyperInf (setHyperInf A B) C :=
   liftHyperOp2_assoc_of_singleton setHyperInf_hyperInf_assoc A B C
+
 /-- Full subset associativity `A ⊔ (B ⊔ C) = (A ⊔ B) ⊔ C` in a Morgado hyperlattice. -/
 theorem setHyperSup_assoc (A B C : Set P) :
     setHyperSup A (setHyperSup B C) = setHyperSup (setHyperSup A B) C :=
@@ -565,8 +655,10 @@ theorem isMorgadoHyperlattice_of_lattice_antisymmetrization {P : Type*} [Preorde
 /-- Every bounded Morgado hyperlattice is nonempty. -/
 theorem IsBoundedHyperlattice.nonempty {P : Type*} [Preorder P] [IsBoundedHyperlattice P] :
     Nonempty P := let ⟨t, _⟩ := IsBoundedHyperlattice.hyperTop_nonempty (P := P); ⟨t⟩
+
 theorem isStableSet_hyperTop (P : Type*) [Preorder P] [IsBoundedHyperlattice P] :
     IsStableSet (hyperTop P) := isStableSet_preorderMax IsBoundedHyperlattice.hyperTop_nonempty
+
 theorem isStableSet_hyperBot (P : Type*) [Preorder P] [IsBoundedHyperlattice P] :
     IsStableSet (hyperBot P) := isStableSet_preorderMin IsBoundedHyperlattice.hyperBot_nonempty
 
@@ -588,6 +680,7 @@ theorem mem_hyperTop_iff_toAntisymmetrization_eq {P : Type*} [Preorder P]
   ⟨fun hz ↦ top_unique (pi_le.mpr (mem_hyperTop_iff.mp hz
       (IsBoundedHyperlattice.hyperTop_nonempty (P := P)).some)),
     fun hz ↦ mem_hyperTop_iff.mpr fun _ ↦ pi_le.mp (hz ▸ le_top)⟩
+
 theorem mem_hyperBot_iff_toAntisymmetrization_eq {P : Type*} [Preorder P]
     [IsBoundedHyperlattice P] {z : P} :
     z ∈ hyperBot P ↔ toAntisymmetrization (· ≤ ·) z = ⊥ :=
@@ -644,8 +737,10 @@ end AntisymmetrizationConversesAndBounds
 
 /-- The residual set `{z : P | SetLE (hyperInf x z) {y}}` of `x` relative to `y`. -/
 def hyperResidualSet {P : Type*} [LE P] (x y : P) : Set P := {z : P | SetLE (hyperInf x z) {y}}
+
 theorem hyperResidualSet_def {P : Type*} [LE P] (x y : P) :
     hyperResidualSet x y = {z : P | SetLE (hyperInf x z) {y}} := by rfl
+
 @[grind =] theorem mem_hyperResidualSet_iff {P : Type*} [LE P] {x y z : P} :
     z ∈ hyperResidualSet x y ↔ ∀ ⦃w⦄, w ∈ hyperInf x z → w ≤ y := by simp [hyperResidualSet]
 
@@ -674,6 +769,7 @@ variable {L : Type*} [Preorder L]
 theorem mem_hyperResidualSet_iff_of_antisymmRel {x y z z' : L} (hz : AntisymmRel (· ≤ ·) z z') :
     z ∈ hyperResidualSet x y ↔ z' ∈ hyperResidualSet x y := by
   simp only [mem_hyperResidualSet_iff, hyperInf_congr .rfl hz]
+
 theorem hyperResidualSet_congr {x x' y y' : L} (hx : AntisymmRel (· ≤ ·) x x')
     (hy : AntisymmRel (· ≤ ·) y y') : hyperResidualSet x y = hyperResidualSet x' y' := by
   ext z; simp only [mem_hyperResidualSet_iff, hyperInf_congr hx .rfl, hy.le_congr_right]
@@ -714,6 +810,7 @@ theorem isStableSet_hyperImp (x y : L) :
   rw [hyperImp_eq_preorderMax_residual]
   exact isStableSet_preorderMax (hyperImp_eq_preorderMax_residual x y ▸
     SetteImplicativeHyperlattice.isSetteImplication_hyperImp.nonempty x y)
+
 theorem hyperImp_congr {x x' y y' : L} (hx : AntisymmRel (· ≤ ·) x x')
     (hy : AntisymmRel (· ≤ ·) y y') :
     SetteImplicativeHyperlattice.hyperImp x y = SetteImplicativeHyperlattice.hyperImp x' y' := by
@@ -780,6 +877,7 @@ theorem le_himp_antisymmetrization_iff (a b c : Antisymmetrization L (· ≤ ·)
 noncomputable def SetteImplicativeHyperlattice.topRep [h : Nonempty L] : L :=
   (SetteImplicativeHyperlattice.isSetteImplication_hyperImp.nonempty
     (Classical.choice h) (Classical.choice h)).some
+
 theorem SetteImplicativeHyperlattice.topRep_mem_hyperTop [h : Nonempty L] :
     SetteImplicativeHyperlattice.topRep (L := L) ∈ hyperTop L :=
   hyperImp_self_eq_hyperTop (Classical.choice h) ▸
@@ -856,38 +954,46 @@ section PosetBridges
   ext z; simp only [mem_hyperSup_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨⟨hxz, hyz⟩, hw⟩ ↦ le_antisymm (hw le_sup_left le_sup_right) (sup_le hxz hyz),
     by rintro rfl; exact ⟨⟨le_sup_left, le_sup_right⟩, fun _ hxw hyw ↦ sup_le hxw hyw⟩⟩
+
 @[simp, grind =] theorem hyperInf_eq_singleton {α : Type*} [SemilatticeInf α] (x y : α) :
     hyperInf x y = {x ⊓ y} := by
   ext z; simp only [mem_hyperInf_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨⟨hzx, hzy⟩, hw⟩ ↦ le_antisymm (le_inf hzx hzy) (hw inf_le_left inf_le_right),
     by rintro rfl; exact ⟨⟨inf_le_left, inf_le_right⟩, fun _ hwx hwy ↦ le_inf hwx hwy⟩⟩
+
 /-- Every classical `Lattice` is canonically a Morgado hyperlattice. -/
 instance instIsMorgadoHyperlatticeOfLattice {α : Type*} [Lattice α] : IsMorgadoHyperlattice α where
   hyperSup_nonempty _ _ := by simp
   hyperInf_nonempty _ _ := by simp
+
 @[simp, grind =] theorem hyperTop_eq_singleton {α : Type*} [PartialOrder α] [OrderTop α] :
     hyperTop α = {⊤} := by
   ext z; simp only [mem_hyperTop_iff, Set.mem_singleton_iff]
   exact ⟨fun h ↦ top_unique (h ⊤), by rintro rfl; exact fun _ ↦ le_top⟩
+
 @[simp, grind =] theorem hyperBot_eq_singleton {α : Type*} [PartialOrder α] [OrderBot α] :
     hyperBot α = {⊥} := by
   ext z; simp only [mem_hyperBot_iff, Set.mem_singleton_iff]
   exact ⟨fun h ↦ bot_unique (h ⊥), by rintro rfl; exact fun _ ↦ bot_le⟩
+
 /-- Every bounded lattice is canonically a bounded Morgado hyperlattice. -/
 instance instIsBoundedHyperlatticeOfBoundedOrder {α : Type*} [Lattice α] [BoundedOrder α] :
     IsBoundedHyperlattice α where
   hyperTop_nonempty := by simp
   hyperBot_nonempty := by simp
+
 /-- Every classical `DistribLattice` is canonically a distributive Morgado hyperlattice. -/
 instance instIsDistributiveHyperlatticeOfDistribLattice {α : Type*} [DistribLattice α] :
     IsDistributiveHyperlattice α where
   setHyperInf_hyperSup _ _ _ := by simp [inf_sup_left]
   setHyperSup_hyperInf _ _ _ := by simp [sup_inf_left]
+
 @[simp, grind =] theorem preorderMax_hyperResidualSet_eq_singleton {α : Type*}
     [GeneralizedHeytingAlgebra α] (x y : α) : preorderMax (hyperResidualSet x y) = {x ⇨ y} := by
   ext z; simp only [mem_preorderMax_iff, mem_hyperResidualSet_iff, hyperInf_eq_singleton,
     Set.mem_singleton_iff, forall_eq, inf_comm x, ← le_himp_iff]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ le_antisymm h₁ (h₂ le_rfl), by rintro rfl; exact ⟨le_rfl, fun _ hw ↦ hw⟩⟩
+
 /-- Every `GeneralizedHeytingAlgebra` is canonically a Sette implicative hyperlattice. -/
 instance instSetteImplicativeHyperlatticeOfGeneralizedHeytingAlgebra {α : Type*}
     [GeneralizedHeytingAlgebra α] : SetteImplicativeHyperlattice α where
@@ -895,6 +1001,7 @@ instance instSetteImplicativeHyperlatticeOfGeneralizedHeytingAlgebra {α : Type*
   isSetteImplication_hyperImp :=
     (isSetteImplication_iff_eq_preorderMax_residual fun _ _ ↦ Set.singleton_nonempty _).mpr
       fun x y ↦ (preorderMax_hyperResidualSet_eq_singleton x y).symm
+
 @[simp, grind =] theorem hyperImp_eq_singleton {α : Type*} [GeneralizedHeytingAlgebra α]
     (x y : α) : SetteImplicativeHyperlattice.hyperImp x y = {x ⇨ y} := rfl
 end PosetBridges
@@ -912,43 +1019,60 @@ inductive ThreeElemPreorder : Type
 namespace ThreeElemPreorder
 /-- Preorder relation on `ThreeElemPreorder`: `zero` precedes all elements; `topA, topB` tie. -/
 @[expose] def leRel (x y : ThreeElemPreorder) : Prop := x = zero ∨ y ≠ zero
+
 /-- Decidability of `ThreeElemPreorder.leRel`. -/
 instance instDecidableRelLeRel : DecidableRel leRel := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+
 /-- Canonical `Preorder` structure on `PaperLib.Order.ThreeElemPreorder`. -/
 instance instPreorder : Preorder ThreeElemPreorder where
   le := leRel
   le_refl x := by cases x <;> simp [leRel]
   le_trans a b c hab hbc := by cases a <;> cases b <;> cases c <;> simp_all [leRel]
+
 /-- Decidable `(· ≤ ·)` on `PaperLib.Order.ThreeElemPreorder`. -/
 instance instDecidableLE : DecidableLE ThreeElemPreorder := instDecidableRelLeRel
+
 @[simp] theorem le_iff {x y : ThreeElemPreorder} : x ≤ y ↔ x = zero ∨ y ≠ zero := Iff.rfl
+
 @[simp] private theorem forall_iff {p : ThreeElemPreorder → Prop} :
     (∀ x, p x) ↔ p zero ∧ p topA ∧ p topB :=
   ⟨fun h ↦ ⟨h zero, h topA, h topB⟩, fun ⟨h₀, hA, hB⟩ x ↦ by cases x <;> assumption⟩
 
 theorem topA_ne_topB : ThreeElemPreorder.topA ≠ ThreeElemPreorder.topB := by decide
+
 theorem zero_lt_topA : ThreeElemPreorder.zero < ThreeElemPreorder.topA := by
   rw [lt_iff_le_not_ge]; decide
+
 theorem zero_lt_topB : ThreeElemPreorder.zero < ThreeElemPreorder.topB := by
   rw [lt_iff_le_not_ge]; decide
+
 theorem topA_le_topB : ThreeElemPreorder.topA ≤ ThreeElemPreorder.topB := by decide
+
 theorem topB_le_topA : ThreeElemPreorder.topB ≤ ThreeElemPreorder.topA := by decide
+
 theorem antisymmRel_topA_topB : AntisymmRel (· ≤ ·) topA topB := ⟨topA_le_topB, topB_le_topA⟩
+
 theorem not_antisymm : ¬ Std.Antisymm (α := ThreeElemPreorder) (· ≤ ·) :=
   fun h ↦ topA_ne_topB (h.antisymm topA topB topA_le_topB topB_le_topA)
 
 @[simp] theorem hyperBot_eq : hyperBot ThreeElemPreorder = {zero} := by
   ext z; cases z <;> simp [mem_hyperBot_iff]
+
 @[simp] theorem hyperTop_eq : hyperTop ThreeElemPreorder = {topA, topB} := by
   ext z; cases z <;> simp [mem_hyperTop_iff]
+
 theorem hyperSup_eq (x y : ThreeElemPreorder) :
     hyperSup x y = if x = zero ∧ y = zero then {zero} else {topA, topB} := by
   ext z; cases x <;> cases y <;> cases z <;> simp [mem_hyperSup_iff]
+
 theorem hyperInf_eq (x y : ThreeElemPreorder) :
     hyperInf x y = if x ≠ zero ∧ y ≠ zero then {topA, topB} else {zero} := by
   ext z; cases x <;> cases y <;> cases z <;> simp [mem_hyperInf_iff]
+
 @[simp] theorem hyperSup_zero_topA : hyperSup zero topA = {topA, topB} := by rw [hyperSup_eq]; simp
+
 @[simp] theorem hyperInf_topA_topB : hyperInf topA topB = {topA, topB} := by rw [hyperInf_eq]; simp
+
 theorem hyperSup_zero_topA_ne_singleton (x : ThreeElemPreorder) : hyperSup zero topA ≠ {x} := by
   intro h
   have hA : topA ∈ ({x} : Set ThreeElemPreorder) := h ▸ by simp
@@ -959,23 +1083,28 @@ theorem hyperSup_zero_topA_ne_singleton (x : ThreeElemPreorder) : hyperSup zero 
 instance instIsMorgadoHyperlattice : IsMorgadoHyperlattice ThreeElemPreorder where
   hyperSup_nonempty x y := by rw [hyperSup_eq]; split_ifs <;> simp
   hyperInf_nonempty x y := by rw [hyperInf_eq]; split_ifs <;> simp
+
 /-- `ThreeElemPreorder` is a bounded Morgado hyperlattice. -/
 instance instIsBoundedHyperlattice : IsBoundedHyperlattice ThreeElemPreorder where
   hyperTop_nonempty := by simp
   hyperBot_nonempty := by simp
+
 theorem preorderMax_hyperResidualSet_eq (x y : ThreeElemPreorder) :
     preorderMax (hyperResidualSet x y) =
       if x ≠ zero ∧ y = zero then {zero} else {topA, topB} := by
   ext z; cases x <;> cases y <;> cases z <;>
     simp [mem_preorderMax_iff, mem_hyperResidualSet_iff, hyperInf_eq]
+
 /-- `ThreeElemPreorder` is a Sette implicative hyperlattice (and hence distributive). -/
 instance instSetteImplicativeHyperlattice : SetteImplicativeHyperlattice ThreeElemPreorder where
   hyperImp x y := if x ≠ zero ∧ y = zero then {zero} else {topA, topB}
   isSetteImplication_hyperImp :=
     (isSetteImplication_iff_eq_preorderMax_residual fun x y ↦ by split_ifs <;> simp).mpr
       fun x y ↦ (preorderMax_hyperResidualSet_eq x y).symm
+
 @[simp] theorem hyperImp_zero_zero :
     SetteImplicativeHyperlattice.hyperImp zero zero = {topA, topB} := rfl
+
 @[simp] theorem hyperImp_topA_zero :
     SetteImplicativeHyperlattice.hyperImp topA zero = {zero} := rfl
 end ThreeElemPreorder

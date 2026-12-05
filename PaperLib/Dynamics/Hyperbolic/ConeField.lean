@@ -38,10 +38,13 @@ variable (Es Eu : Type*) [SeminormedAddCommGroup Es] [SeminormedAddCommGroup Eu]
 /-- The $\gamma$-unstable norm cone $\mathcal{C}^u_\gamma(E_s, E_u) = \{(v_s, v_u) \mid
 \|v_s\| \le \gamma \|v_u\|\}$. -/
 def unstableNormCone (γ : ℝ) : Set (Es × Eu) := {v | ‖v.1‖ ≤ γ * ‖v.2‖}
+
 lemma unstableNormCone_def (γ : ℝ) : unstableNormCone Es Eu γ = {v | ‖v.1‖ ≤ γ * ‖v.2‖} := rfl
+
 /-- The $\gamma$-stable norm cone $\mathcal{C}^s_\gamma(E_s, E_u) = \{(v_s, v_u) \mid
 \|v_u\| \le \gamma \|v_s\|\}$. -/
 def stableNormCone (γ : ℝ) : Set (Es × Eu) := {v | ‖v.2‖ ≤ γ * ‖v.1‖}
+
 lemma stableNormCone_def (γ : ℝ) : stableNormCone Es Eu γ = {v | ‖v.2‖ ≤ γ * ‖v.1‖} := rfl
 end Seminormed
 
@@ -49,37 +52,49 @@ section SeminormedLemmas
 variable {Es Eu : Type*} [SeminormedAddCommGroup Es] [SeminormedAddCommGroup Eu]
 @[simp, grind =] lemma mem_unstableNormCone_iff {γ : ℝ} {v : Es × Eu} :
     v ∈ unstableNormCone Es Eu γ ↔ ‖v.1‖ ≤ γ * ‖v.2‖ := Iff.rfl
+
 @[simp, grind =] lemma mem_stableNormCone_iff {γ : ℝ} {v : Es × Eu} :
     v ∈ stableNormCone Es Eu γ ↔ ‖v.2‖ ≤ γ * ‖v.1‖ := Iff.rfl
+
 /-- The $\gamma$-unstable cone $\mathcal{C}^u_\gamma(E_s, E_u)$ is closed in $E_s \times E_u$. -/
 theorem isClosed_unstableNormCone (γ : ℝ) : IsClosed (unstableNormCone Es Eu γ) :=
   isClosed_le (continuous_norm.comp continuous_fst)
     (continuous_const.mul (continuous_norm.comp continuous_snd))
+
 /-- The $\gamma$-stable cone $\mathcal{C}^s_\gamma(E_s, E_u)$ is closed in $E_s \times E_u$. -/
 theorem isClosed_stableNormCone (γ : ℝ) : IsClosed (stableNormCone Es Eu γ) :=
   isClosed_le (continuous_norm.comp continuous_snd)
     (continuous_const.mul (continuous_norm.comp continuous_fst))
+
 lemma zero_mem_unstableNormCone (γ : ℝ) : (0 : Es × Eu) ∈ unstableNormCone Es Eu γ := by simp
+
 lemma zero_mem_stableNormCone (γ : ℝ) : (0 : Es × Eu) ∈ stableNormCone Es Eu γ := by simp
+
 lemma neg_mem_unstableNormCone_iff {γ : ℝ} {v : Es × Eu} :
     -v ∈ unstableNormCone Es Eu γ ↔ v ∈ unstableNormCone Es Eu γ := by simp
+
 lemma neg_mem_stableNormCone_iff {γ : ℝ} {v : Es × Eu} :
     -v ∈ stableNormCone Es Eu γ ↔ v ∈ stableNormCone Es Eu γ := by simp
+
 /-- Preimage of $\mathcal{C}^s_\gamma(E_u, E_s)$ under swap is $\mathcal{C}^u_\gamma(E_s, E_u)$. -/
 @[simp] theorem preimage_swap_stableNormCone (γ : ℝ) :
     Prod.swap ⁻¹' stableNormCone Eu Es γ = unstableNormCone Es Eu γ := rfl
+
 /-- Coordinate swap maps $\mathcal{C}^u_\gamma(E_s, E_u)$ onto $\mathcal{C}^s_\gamma(E_u, E_s)$. -/
 @[simp] theorem image_swap_unstableNormCone (γ : ℝ) :
     Prod.swap '' unstableNormCone Es Eu γ = stableNormCone Eu Es γ := by
   ext ⟨y, x⟩; exact ⟨by rintro ⟨⟨_, _⟩, hv, heq⟩; cases heq; exact hv, fun hv ↦ ⟨(x, y), hv, rfl⟩⟩
+
 /-- Monotonicity of $\mathcal{C}^u_\gamma(E_s, E_u)$ in the aperture parameter $\gamma$. -/
 theorem unstableNormCone_mono {γ γ' : ℝ} (h : γ ≤ γ') :
     unstableNormCone Es Eu γ ⊆ unstableNormCone Es Eu γ' :=
   fun _ hv ↦ hv.trans (mul_le_mul_of_nonneg_right h (norm_nonneg _))
+
 /-- Monotonicity of $\mathcal{C}^s_\gamma(E_s, E_u)$ in the aperture parameter $\gamma$. -/
 theorem stableNormCone_mono {γ γ' : ℝ} (h : γ ≤ γ') :
     stableNormCone Es Eu γ ⊆ stableNormCone Es Eu γ' :=
   fun _ hv ↦ hv.trans (mul_le_mul_of_nonneg_right h (norm_nonneg _))
+
 /-- On $\mathcal{C}^u_\gamma(E_s, E_u)$ with $\gamma \le 1$, $\|v\| = \|v_u\|$. -/
 theorem norm_eq_norm_snd_of_mem_unstableNormCone {γ : ℝ} (hγ : γ ≤ 1) {v : Es × Eu}
     (hv : v ∈ unstableNormCone Es Eu γ) : ‖v‖ = ‖v.2‖ :=
@@ -95,6 +110,7 @@ theorem smul_mem_unstableNormCone (c : 𝕜) {γ : ℝ} {v : Es × Eu}
     (hv : v ∈ unstableNormCone Es Eu γ) : c • v ∈ unstableNormCone Es Eu γ := by
   simp only [mem_unstableNormCone_iff, Prod.smul_fst, Prod.smul_snd, norm_smul]
   exact (mul_le_mul_of_nonneg_left hv (norm_nonneg c)).trans_eq (mul_left_comm ‖c‖ γ ‖v.2‖)
+
 /-- Scalar multiplication preserves $\mathcal{C}^s_\gamma(E_s, E_u)$ over any normed field. -/
 theorem smul_mem_stableNormCone (c : 𝕜) {γ : ℝ} {v : Es × Eu}
     (hv : v ∈ stableNormCone Es Eu γ) : c • v ∈ stableNormCone Es Eu γ := by
@@ -116,6 +132,7 @@ theorem eq_zero_of_mem_unstableNormCone_of_mem_stableNormCone {γ γ' : ℝ} (hp
   · have h1 : ‖v.1‖ ≤ γ * (γ' * ‖v.1‖) := hu.trans (mul_le_mul_of_nonneg_left hs hγ)
     have hx : v.1 = 0 := norm_le_zero_iff.mp (by nlinarith [norm_nonneg v.1])
     exact Prod.ext hx (norm_le_zero_iff.mp (by simpa [hx] using hs))
+
 /-- **Cone transversality**: when $\gamma \gamma' < 1$ (in particular when $\gamma, \gamma' \ge 0$
 and $\gamma \gamma' < 1$), $\mathcal{C}^u_\gamma(E_s, E_u) \cap \mathcal{C}^s_{\gamma'}(E_s, E_u) =
 \{0\}$. -/
@@ -134,25 +151,35 @@ section GraphSets
 variable {Es Eu : Type*}
 /-- The unstable graph $\Gamma^u(\sigma) = \{(x, y) \in E_s \times E_u \mid x = \sigma(y)\}$. -/
 def unstableLipGraph (σ : Eu → Es) : Set (Es × Eu) := {z | z.1 = σ z.2}
+
 lemma unstableLipGraph_def (σ : Eu → Es) : unstableLipGraph σ = {z | z.1 = σ z.2} := rfl
+
 @[simp, grind =] lemma mem_unstableLipGraph_iff {σ : Eu → Es} {z : Es × Eu} :
     z ∈ unstableLipGraph σ ↔ z.1 = σ z.2 := Iff.rfl
+
 lemma mk_mem_unstableLipGraph_self (σ : Eu → Es) (y : Eu) : (σ y, y) ∈ unstableLipGraph σ := rfl
+
 /-- Parameterized range characterization $\Gamma^u(\sigma) = \{(\sigma(y), y) \mid y \in E_u\}$. -/
 theorem unstableLipGraph_eq_range (σ : Eu → Es) : unstableLipGraph σ = range fun y ↦ (σ y, y) :=
   Set.ext fun ⟨_, _⟩ ↦ by simp [eq_comm]
+
 @[simp] lemma unstableLipGraph_inj {σ₁ σ₂ : Eu → Es} :
     unstableLipGraph σ₁ = unstableLipGraph σ₂ ↔ σ₁ = σ₂ :=
   ⟨fun h ↦ funext fun y ↦ mem_unstableLipGraph_iff.mp (h ▸ rfl : (σ₁ y, y) ∈ unstableLipGraph σ₂),
     fun h ↦ h ▸ rfl⟩
+
 /-- The stable graph $\Gamma^s(\tau) = \{(x, y) \in E_s \times E_u \mid y = \tau(x)\}$. -/
 def stableLipGraph (τ : Es → Eu) : Set (Es × Eu) := {z | z.2 = τ z.1}
+
 lemma stableLipGraph_def (τ : Es → Eu) : stableLipGraph τ = {z | z.2 = τ z.1} := rfl
+
 @[simp, grind =] lemma mem_stableLipGraph_iff {τ : Es → Eu} {z : Es × Eu} :
     z ∈ stableLipGraph τ ↔ z.2 = τ z.1 := Iff.rfl
+
 /-- Parameterized range characterization $\Gamma^s(\tau) = \{(x, \tau(x)) \mid x \in E_s\}$. -/
 theorem stableLipGraph_eq_range (τ : Es → Eu) : stableLipGraph τ = range fun x ↦ (x, τ x) :=
   Set.ext fun ⟨_, _⟩ ↦ by simp [eq_comm]
+
 @[simp] lemma stableLipGraph_inj {τ₁ τ₂ : Es → Eu} :
     stableLipGraph τ₁ = stableLipGraph τ₂ ↔ τ₁ = τ₂ :=
   ⟨fun h ↦ funext fun x ↦ mem_stableLipGraph_iff.mp (h ▸ rfl : (x, τ₁ x) ∈ stableLipGraph τ₂),
@@ -167,30 +194,37 @@ def unstableLipGraphHomeomorph {σ : Eu → Es} (hσ : Continuous σ) : Eu ≃�
     right_inv := fun z ↦ Subtype.ext (Prod.ext z.2.symm rfl)
     continuous_toFun := (hσ.prodMk continuous_id).subtype_mk fun _ ↦ rfl
     continuous_invFun := continuous_snd.comp continuous_subtype_val }
+
 lemma unstableLipGraphHomeomorph_def {σ : Eu → Es} (hσ : Continuous σ) :
     unstableLipGraphHomeomorph hσ =
       { toFun := fun y ↦ ⟨(σ y, y), rfl⟩, invFun := fun z ↦ z.1.2, left_inv := fun _ ↦ rfl
         right_inv := fun z ↦ Subtype.ext (Prod.ext z.2.symm rfl)
         continuous_toFun := (hσ.prodMk continuous_id).subtype_mk fun _ ↦ rfl
         continuous_invFun := continuous_snd.comp continuous_subtype_val } := rfl
+
 @[simp, grind =] lemma coe_unstableLipGraphHomeomorph_apply {σ : Eu → Es} (hσ : Continuous σ)
     (y : Eu) : (unstableLipGraphHomeomorph hσ y : Es × Eu) = (σ y, y) := rfl
+
 @[simp, grind =] lemma unstableLipGraphHomeomorph_symm_apply {σ : Eu → Es} (hσ : Continuous σ)
     (z : unstableLipGraph σ) : (unstableLipGraphHomeomorph hσ).symm z = z.1.2 := rfl
+
 /-- Canonical coordinate homeomorphism $E_s \simeq_t \Gamma^s(\tau)$ for continuous $\tau$. -/
 def stableLipGraphHomeomorph {τ : Es → Eu} (hτ : Continuous τ) : Es ≃ₜ stableLipGraph τ :=
   { toFun := fun x ↦ ⟨(x, τ x), rfl⟩, invFun := fun z ↦ z.1.1, left_inv := fun _ ↦ rfl
     right_inv := fun z ↦ Subtype.ext (Prod.ext rfl z.2.symm)
     continuous_toFun := (continuous_id.prodMk hτ).subtype_mk fun _ ↦ rfl
     continuous_invFun := continuous_fst.comp continuous_subtype_val }
+
 lemma stableLipGraphHomeomorph_def {τ : Es → Eu} (hτ : Continuous τ) :
     stableLipGraphHomeomorph hτ =
       { toFun := fun x ↦ ⟨(x, τ x), rfl⟩, invFun := fun z ↦ z.1.1, left_inv := fun _ ↦ rfl
         right_inv := fun z ↦ Subtype.ext (Prod.ext rfl z.2.symm)
         continuous_toFun := (continuous_id.prodMk hτ).subtype_mk fun _ ↦ rfl
         continuous_invFun := continuous_fst.comp continuous_subtype_val } := rfl
+
 @[simp, grind =] lemma coe_stableLipGraphHomeomorph_apply {τ : Es → Eu} (hτ : Continuous τ)
     (x : Es) : (stableLipGraphHomeomorph hτ x : Es × Eu) = (x, τ x) := rfl
+
 @[simp, grind =] lemma stableLipGraphHomeomorph_symm_apply {τ : Es → Eu} (hτ : Continuous τ)
     (z : stableLipGraph τ) : (stableLipGraphHomeomorph hτ).symm z = z.1.1 := rfl
 end GraphTopology
@@ -206,6 +240,7 @@ theorem lipschitzWith_one_unstableGraphMk [PseudoMetricSpace Es] [PseudoMetricSp
     rw [Prod.dist_eq, NNReal.coe_one, one_mul]
     exact max_le ((hσ.dist_le_mul y₁ y₂).trans
       ((mul_le_mul_of_nonneg_right hK dist_nonneg).trans_eq (one_mul _))) le_rfl
+
 /-- **Unstable cone characterization of Lipschitz maps**: $\sigma : E_u \to E_s$ is $K$-Lipschitz
 iff $z_1 - z_2 \in \mathcal{C}^u_K(E_s, E_u)$ for all $z_1, z_2 \in \Gamma^u(\sigma)$. -/
 theorem lipschitzWith_iff_sub_mem_unstableNormCone [SeminormedAddCommGroup Es]
@@ -218,6 +253,7 @@ theorem lipschitzWith_iff_sub_mem_unstableNormCone [SeminormedAddCommGroup Es]
       ← dist_eq_norm] using hσ y₁ y₂
   · simpa only [mem_unstableNormCone_iff, Prod.fst_sub, Prod.snd_sub, ← dist_eq_norm] using
       h (σ y₁, y₁) rfl (σ y₂, y₂) rfl
+
 /-- **Stable cone characterization of Lipschitz maps**: $\tau : E_s \to E_u$ is $K$-Lipschitz iff
 $z_1 - z_2 \in \mathcal{C}^s_K(E_s, E_u)$ for all $z_1, z_2 \in \Gamma^s(\tau)$. -/
 theorem lipschitzWith_iff_sub_mem_stableNormCone [SeminormedAddCommGroup Es]
@@ -243,17 +279,21 @@ noncomputable def transverseGraphInter : Es × Eu :=
   let hc : ContractingWith (K₂ * K₁) (τ ∘ σ) :=
     ⟨Subtype.mk_lt_mk.mpr (by change (K₂ : ℝ) * K₁ < 1; linarith), hτ.comp hσ⟩
   let y := hc.fixedPoint (τ ∘ σ); (σ y, y)
+
 lemma transverseGraphInter_def : transverseGraphInter hσ hτ hK =
     let hc : ContractingWith (K₂ * K₁) (τ ∘ σ) :=
       ⟨Subtype.mk_lt_mk.mpr (by change (K₂ : ℝ) * K₁ < 1; linarith), hτ.comp hσ⟩
     (σ (hc.fixedPoint (τ ∘ σ)), hc.fixedPoint (τ ∘ σ)) := rfl
+
 @[simp] lemma fst_transverseGraphInter :
     (transverseGraphInter hσ hτ hK).1 = σ (transverseGraphInter hσ hτ hK).2 := rfl
+
 lemma transverseGraphInter_mem_inter :
     transverseGraphInter hσ hτ hK ∈ unstableLipGraph σ ∩ stableLipGraph τ :=
   let hc : ContractingWith (K₂ * K₁) (τ ∘ σ) :=
     ⟨Subtype.mk_lt_mk.mpr (by change (K₂ : ℝ) * K₁ < 1; linarith), hτ.comp hσ⟩
   ⟨rfl, hc.fixedPoint_isFixedPt.symm⟩
+
 /-- Pointwise characterization of $\Gamma^u(\sigma) \cap \Gamma^s(\tau)$ when $K_1 K_2 < 1$. -/
 theorem mem_inter_unstableLipGraph_stableLipGraph_iff {z : Es × Eu} :
     z ∈ unstableLipGraph σ ∩ stableLipGraph τ ↔ z = transverseGraphInter hσ hτ hK := by
@@ -263,10 +303,12 @@ theorem mem_inter_unstableLipGraph_stableLipGraph_iff {z : Es × Eu} :
     ⟨Subtype.mk_lt_mk.mpr (by change (K₂ : ℝ) * K₁ < 1; linarith), hτ.comp hσ⟩
   have hy : z.2 = (transverseGraphInter hσ hτ hK).2 := hc.fixedPoint_unique hs.symm
   exact Prod.ext (by rw [hu, hy, fst_transverseGraphInter]) hy
+
 /-- Singleton characterization of $\Gamma^u(\sigma) \cap \Gamma^s(\tau)$ when $K_1 K_2 < 1$. -/
 theorem unstableLipGraph_inter_stableLipGraph_eq_singleton :
     unstableLipGraph σ ∩ stableLipGraph τ = {transverseGraphInter hσ hτ hK} :=
   Set.ext fun _ ↦ mem_inter_unstableLipGraph_stableLipGraph_iff hσ hτ hK
+
 /-- **Unique transverse intersection of Lipschitz graphs**: if $\sigma : E_u \to E_s$ is
 $K_1$-Lipschitz, $\tau : E_s \to E_u$ is $K_2$-Lipschitz, $E_u$ is a nonempty complete metric
 space, and $K_1 K_2 < 1$, then $\Gamma^u(\sigma) \cap \Gamma^s(\tau)$ contains a unique point. -/
@@ -288,10 +330,12 @@ $F(z_1) - F(z_2) \in \mathcal{C}^u_\gamma$ and $\|F_u(z_1) - F_u(z_2)\| \ge \mu 
 def HasUnstableConeExpansion (γ μ : ℝ) (F : Es × Eu → Es × Eu) : Prop :=
   0 < γ ∧ 1 < μ ∧ ∀ z₁ z₂ : Es × Eu, z₁ - z₂ ∈ unstableNormCone Es Eu γ →
     F z₁ - F z₂ ∈ unstableNormCone Es Eu γ ∧ μ * ‖z₁.2 - z₂.2‖ ≤ ‖(F z₁).2 - (F z₂).2‖
+
 lemma hasUnstableConeExpansion_def (γ μ : ℝ) (F : Es × Eu → Es × Eu) :
     HasUnstableConeExpansion γ μ F =
       (0 < γ ∧ 1 < μ ∧ ∀ z₁ z₂ : Es × Eu, z₁ - z₂ ∈ unstableNormCone Es Eu γ →
         F z₁ - F z₂ ∈ unstableNormCone Es Eu γ ∧ μ * ‖z₁.2 - z₂.2‖ ≤ ‖(F z₁).2 - (F z₂).2‖) := rfl
+
 @[simp, grind =] lemma hasUnstableConeExpansion_iff {γ μ : ℝ} {F : Es × Eu → Es × Eu} :
     HasUnstableConeExpansion γ μ F ↔
       0 < γ ∧ 1 < μ ∧ ∀ z₁ z₂ : Es × Eu, z₁ - z₂ ∈ unstableNormCone Es Eu γ →
@@ -301,13 +345,17 @@ lemma hasUnstableConeExpansion_def (γ μ : ℝ) (F : Es × Eu → Es × Eu) :
 namespace HasUnstableConeExpansion
 variable {γ μ μ₁ μ₂ : ℝ} {F F₁ F₂ : Es × Eu → Es × Eu}
 lemma pos_aperture (h : HasUnstableConeExpansion γ μ F) : 0 < γ := h.1
+
 lemma one_lt_rate (h : HasUnstableConeExpansion γ μ F) : 1 < μ := h.2.1
+
 lemma sub_mem_unstableNormCone (h : HasUnstableConeExpansion γ μ F) {z₁ z₂ : Es × Eu}
     (hz : z₁ - z₂ ∈ unstableNormCone Es Eu γ) :
     F z₁ - F z₂ ∈ unstableNormCone Es Eu γ := (h.2.2 z₁ z₂ hz).1
+
 lemma mul_norm_snd_sub_le (h : HasUnstableConeExpansion γ μ F) {z₁ z₂ : Es × Eu}
     (hz : z₁ - z₂ ∈ unstableNormCone Es Eu γ) :
     μ * ‖z₁.2 - z₂.2‖ ≤ ‖(F z₁).2 - (F z₂).2‖ := (h.2.2 z₁ z₂ hz).2
+
 /-- **Composition closure of uniform unstable cone expansion** with product rate $\mu_1 \mu_2$. -/
 theorem comp (h₁ : HasUnstableConeExpansion γ μ₁ F₁) (h₂ : HasUnstableConeExpansion γ μ₂ F₂) :
     HasUnstableConeExpansion γ (μ₁ * μ₂) (F₁ ∘ F₂) := by
@@ -324,9 +372,11 @@ variable {Es Eu : Type*}
 /-- Split block-perturbed map $F(x, y) = (A_s x + N_s(x, y), A_u y + N_u(x, y))$. -/
 def blockPerturbedMap [Add Es] [Add Eu] (As : Es → Es) (Au : Eu → Eu)
     (N : Es × Eu → Es × Eu) (z : Es × Eu) : Es × Eu := (As z.1 + (N z).1, Au z.2 + (N z).2)
+
 lemma blockPerturbedMap_def [Add Es] [Add Eu] (As : Es → Es) (Au : Eu → Eu)
     (N : Es × Eu → Es × Eu) :
     blockPerturbedMap As Au N = fun z ↦ (As z.1 + (N z).1, Au z.2 + (N z).2) := rfl
+
 @[simp, grind =] lemma blockPerturbedMap_apply [Add Es] [Add Eu] (As : Es → Es) (Au : Eu → Eu)
     (N : Es × Eu → Es × Eu) (z : Es × Eu) :
     blockPerturbedMap As Au N z = (As z.1 + (N z).1, Au z.2 + (N z).2) := rfl
@@ -344,6 +394,7 @@ private lemma norm_clm_add_fst_sub_le {Z : Type*} [PseudoMetricSpace Z] {As : Es
   have h2 : ‖(N z₁).1 - (N z₂).1‖ ≤ (ε : ℝ) * dist z₁ z₂ :=
     (norm_fst_le (N z₁ - N z₂)).trans (dist_eq_norm (N z₁) _ ▸ hN.dist_le_mul z₁ z₂)
   exact hsplit ▸ (norm_add_le _ _).trans (add_le_add h1 h2)
+
 /-- If $A_u : E_u \simeq_L E_u$ satisfies $\|A_u^{-1}\| \le \beta^{-1}$ ($\beta > 0$), then
 $\|A_u y\| \ge \beta \|y\|$ for all $y \in E_u$. -/
 theorem mul_norm_le_apply_of_norm_symm_le [NormedSpace ℝ Eu] {Au : Eu ≃L[ℝ] Eu} {β : ℝ}
@@ -377,6 +428,7 @@ private lemma blockPerturbedMap_diff_estimates (hAs : ‖As‖ ≤ α)
           ((N z₁).2 - (N z₂).2) := by simp only [blockPerturbedMap_apply]; abel
     linarith [hAu z₁.2 z₂.2, hsnd ▸ norm_sub_le
       ((blockPerturbedMap As Au N z₁).2 - (blockPerturbedMap As Au N z₂).2) ((N z₁).2 - (N z₂).2)]
+
 /-- **Sharp cone contraction of block perturbations**: for $\gamma \in [0, 1]$ and $\beta >
 \varepsilon$, $F(x, y) = (A_s x + N_s(x, y), A_u y + N_u(x, y))$ maps
 $\mathcal{C}^u_\gamma$-differences into $\mathcal{C}^u_{(\alpha \gamma + \varepsilon)/(\beta -
@@ -396,6 +448,7 @@ theorem sub_mem_unstableNormCone_div_blockPerturbedMap (hAs : ‖As‖ ≤ α)
       (α * γ + (ε : ℝ)) / (β - (ε : ℝ)) * ((β - (ε : ℝ)) * ‖z₁.2 - z₂.2‖) by
         rw [← mul_assoc, div_mul_cancel₀ _ hμ_pos.ne']).trans_le
     (mul_le_mul_of_nonneg_left hsnd hnonneg)
+
 /-- **Block-perturbation unstable cone expansion criterion**: if $\|A_s\| \le \alpha$,
 $\|A_u y_1 - A_u y_2\| \ge \beta \|y_1 - y_2\|$, $N$ is $\varepsilon$-Lipschitz, $\gamma \in
 (0, 1]$, $\beta - \varepsilon > 1$, and $\alpha \gamma + \varepsilon \le \gamma(\beta -
@@ -441,6 +494,7 @@ variable (Es Eu : Type*) [SeminormedAddCommGroup Es] [SeminormedAddCommGroup Eu]
 /-- The closed space $\mathcal{G}_\gamma = \{\sigma \in C_b(E_u, E_s) \mid \sigma\text{ is }
 \gamma\text{-Lipschitz}\}$ of bounded $\gamma$-Lipschitz unstable graphs. -/
 def boundedUnstableGraphSet (γ : ℝ≥0) : Set (Eu →ᵇ Es) := {σ : Eu →ᵇ Es | LipschitzWith γ ⇑σ}
+
 lemma boundedUnstableGraphSet_def (γ : ℝ≥0) :
     boundedUnstableGraphSet Es Eu γ = {σ : Eu →ᵇ Es | LipschitzWith γ ⇑σ} := rfl
 end BoundedGraphSpace
@@ -449,13 +503,16 @@ section BoundedGraphSpaceLemmas
 variable {Es Eu : Type*} [SeminormedAddCommGroup Es] [SeminormedAddCommGroup Eu]
 @[simp, grind =] lemma mem_boundedUnstableGraphSet_iff {γ : ℝ≥0} {σ : Eu →ᵇ Es} :
     σ ∈ boundedUnstableGraphSet Es Eu γ ↔ LipschitzWith γ ⇑σ := Iff.rfl
+
 /-- The zero bounded continuous map belongs to $\mathcal{G}_\gamma$ for every $\gamma \ge 0$. -/
 theorem zero_mem_boundedUnstableGraphSet (γ : ℝ≥0) :
     (0 : Eu →ᵇ Es) ∈ boundedUnstableGraphSet Es Eu γ :=
   lipschitzWith_iff_dist_le_mul.mpr fun _ _ ↦ by simp only [zero_apply, dist_self]; positivity
+
 /-- Nonemptiness instance on the subtype `Dynamics.boundedUnstableGraphSet`. -/
 instance instNonemptyBoundedUnstableGraphSet (γ : ℝ≥0) :
     Nonempty (boundedUnstableGraphSet Es Eu γ) := ⟨⟨0, zero_mem_boundedUnstableGraphSet γ⟩⟩
+
 /-- The bounded $\gamma$-Lipschitz graph space $\mathcal{G}_\gamma$ is closed in $C_b(E_u, E_s)$. -/
 theorem isClosed_boundedUnstableGraphSet (γ : ℝ≥0) :
     IsClosed (boundedUnstableGraphSet Es Eu γ) := by
@@ -466,9 +523,11 @@ theorem isClosed_boundedUnstableGraphSet (γ : ℝ≥0) :
   refine h_eq ▸ isClosed_iInter fun y₁ ↦ isClosed_iInter fun y₂ ↦ isClosed_le ?_ continuous_const
   exact (BoundedContinuousFunction.lipschitz_eval_const y₁).continuous.dist
     (BoundedContinuousFunction.lipschitz_eval_const y₂).continuous
+
 /-- When $E_s$ is complete, $\mathcal{G}_\gamma$ is a complete subset of $C_b(E_u, E_s)$. -/
 theorem isComplete_boundedUnstableGraphSet [CompleteSpace Es] (γ : ℝ≥0) :
     IsComplete (boundedUnstableGraphSet Es Eu γ) := (isClosed_boundedUnstableGraphSet γ).isComplete
+
 /-- Completeness instance on `Dynamics.boundedUnstableGraphSet` when $E_s$ is complete. -/
 instance instCompleteSpaceBoundedUnstableGraphSet [CompleteSpace Es] (γ : ℝ≥0) :
     CompleteSpace (boundedUnstableGraphSet Es Eu γ) :=
@@ -480,8 +539,10 @@ variable {Es Eu : Type*}
 /-- Unstable base map $g_\sigma(y) = A_u y + N_u(\sigma(y), y)$ along $\Gamma^u(\sigma)$. -/
 def unstableGraphBaseMap [Add Eu] (Au : Eu → Eu) (N : Es × Eu → Es × Eu) (σ : Eu → Es) (y : Eu) :
     Eu := Au y + (N (σ y, y)).2
+
 lemma unstableGraphBaseMap_def [Add Eu] (Au : Eu → Eu) (N : Es × Eu → Es × Eu) (σ : Eu → Es) :
     unstableGraphBaseMap Au N σ = fun y ↦ Au y + (N (σ y, y)).2 := rfl
+
 @[simp, grind =] lemma unstableGraphBaseMap_apply [Add Eu] (Au : Eu → Eu) (N : Es × Eu → Es × Eu)
     (σ : Eu → Es) (y : Eu) : unstableGraphBaseMap Au N σ y = Au y + (N (σ y, y)).2 := rfl
 
@@ -513,6 +574,7 @@ theorem lipschitzWith_unstableGraphBaseMap (Au : Eu ≃L[ℝ] Eu) (hN : Lipschit
       (Au : Eu →L[ℝ] Eu).le_opNorm (y₁ - y₂)
     exact hsplit ▸ (norm_add_le _ _).trans
       (by linarith [norm_snd_comp_graphMk_sub_le hN hσ hγ1 y₁ y₂])
+
 /-- Quantitative expansion lower bound $\|g_\sigma(y_1) - g_\sigma(y_2)\| \ge (\beta - \varepsilon)
 \|y_1 - y_2\|$ for $\gamma \le 1$ and $\|A_u^{-1}\| \le \beta^{-1}$ ($\beta > 0$). -/
 theorem mul_norm_sub_le_unstableGraphBaseMap {Au : Eu ≃L[ℝ] Eu} {β : ℝ} (hβ : 0 < β)
@@ -565,6 +627,7 @@ theorem bijective_unstableGraphBaseMap : Bijective (unstableGraphBaseMap Au N σ
   have hfp : Au.symm (w - (N (σ y, y)).2) = y := hΦ.fixedPoint_isFixedPt
   have hy : w - (N (σ y, y)).2 = Au y := by simpa using congr_arg Au hfp
   exact ⟨y, by rw [unstableGraphBaseMap_apply, ← hy, sub_add_cancel]⟩
+
 lemma lipschitzWith_inv_ofBijective_unstableGraphBaseMap :
     LipschitzWith (Real.toNNReal ((β - (ε : ℝ))⁻¹))
       (Equiv.ofBijective (unstableGraphBaseMap Au N σ)
@@ -577,6 +640,7 @@ lemma lipschitzWith_inv_ofBijective_unstableGraphBaseMap :
   have hw₁ : unstableGraphBaseMap Au N σ (e.symm w₁) = w₁ := e.apply_symm_apply w₁
   have hw₂ : unstableGraphBaseMap Au N σ (e.symm w₂) = w₂ := e.apply_symm_apply w₂
   rwa [hw₁, hw₂] at hle
+
 /-- **Bi-Lipschitz base homeomorphism** $g_\sigma : E_u \simeq_t E_u$ induced by
 $g_\sigma(y) = A_u y + N_u(\sigma(y), y)$ for $\gamma \le 1$ and $\varepsilon < \beta$. -/
 noncomputable def unstableGraphBaseHomeomorph : Eu ≃ₜ Eu :=
@@ -585,25 +649,31 @@ noncomputable def unstableGraphBaseHomeomorph : Eu ≃ₜ Eu :=
     continuous_toFun := (lipschitzWith_unstableGraphBaseMap Au hN hσ hγ1).continuous
     continuous_invFun :=
       (lipschitzWith_inv_ofBijective_unstableGraphBaseMap hAu hN hσ hγ1 hεβ).continuous }
+
 lemma unstableGraphBaseHomeomorph_def : unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ =
     { toEquiv := Equiv.ofBijective (unstableGraphBaseMap Au N σ)
         (bijective_unstableGraphBaseMap hAu hN hσ hγ1 hεβ)
       continuous_toFun := (lipschitzWith_unstableGraphBaseMap Au hN hσ hγ1).continuous
       continuous_invFun :=
         (lipschitzWith_inv_ofBijective_unstableGraphBaseMap hAu hN hσ hγ1 hεβ).continuous } := rfl
+
 @[simp, grind =] lemma unstableGraphBaseHomeomorph_apply (y : Eu) :
     unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ y = unstableGraphBaseMap Au N σ y := rfl
+
 lemma unstableGraphBaseMap_symm_apply (w : Eu) :
     unstableGraphBaseMap Au N σ ((unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm w) = w :=
   (unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).apply_symm_apply w
+
 @[simp] lemma unstableGraphBaseHomeomorph_symm_apply_eq (w : Eu) :
     Au ((unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm w) +
       (N (σ ((unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm w),
         (unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm w)).2 = w :=
   unstableGraphBaseMap_symm_apply hAu hN hσ hγ1 hεβ w
+
 lemma symm_unstableGraphBaseHomeomorph_apply_map (y : Eu) :
     (unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm (unstableGraphBaseMap Au N σ y) = y :=
   (unstableGraphBaseHomeomorph hAu hN hσ hγ1 hεβ).symm_apply_apply y
+
 /-- The inverse $g_\sigma^{-1}$ of `unstableGraphBaseHomeomorph` is
 $(\beta - \varepsilon)^{-1}$-Lipschitz. -/
 theorem lipschitzWith_unstableGraphBaseHomeomorph_symm :
@@ -665,6 +735,7 @@ lemma lipschitzWith_unstableHadamardAux {σ : Eu → Es} (hσ : LipschitzWith γ
   exact hy_bound.trans <| ((mul_le_mul_of_nonneg_left hinv_le
     (by have := (norm_nonneg As).trans hAs; positivity)).trans_eq (mul_assoc _ _ _).symm).trans
       (mul_le_mul_of_nonneg_right hdiv_le (norm_nonneg (w₁ - w₂)))
+
 /-- **Hadamard graph transform** $\mathcal{T}_F : \mathcal{G}_\gamma \to \mathcal{G}_\gamma$
 defined by $(\mathcal{T}_F \sigma)(w) = A_s(\sigma(g_\sigma^{-1}(w))) +
 N_s(\sigma(g_\sigma^{-1}(w)), g_\sigma^{-1}(w))$. -/
@@ -674,24 +745,28 @@ noncomputable def unstableHadamardTransform (σ : boundedUnstableGraphSet Es Eu 
   ⟨BoundedContinuousFunction.ofNormedAddCommGroup _ hlip.continuous (α * ‖σ.1‖ + ‖N‖)
     (fun w ↦ norm_unstableHadamardAux_le hAs σ.1
       ((unstableGraphBaseHomeomorph hAu hN σ.2 hγ1 hεβ).symm w)), hlip⟩
+
 lemma unstableHadamardTransform_def (σ : boundedUnstableGraphSet Es Eu γ) :
     (unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone σ : Eu →ᵇ Es) =
       BoundedContinuousFunction.ofNormedAddCommGroup _
         (lipschitzWith_unstableHadamardAux hAs hAu hN hγ1 hεβ hcone σ.2).continuous
         (α * ‖σ.1‖ + ‖N‖) (fun w ↦ norm_unstableHadamardAux_le hAs σ.1
           ((unstableGraphBaseHomeomorph hAu hN σ.2 hγ1 hεβ).symm w)) := rfl
+
 @[simp, grind =] lemma unstableHadamardTransform_apply (σ : boundedUnstableGraphSet Es Eu γ)
     (w : Eu) :
     (unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone σ : Eu →ᵇ Es) w =
       As (σ.1 ((unstableGraphBaseHomeomorph hAu hN σ.2 hγ1 hεβ).symm w)) +
         (N (σ.1 ((unstableGraphBaseHomeomorph hAu hN σ.2 hγ1 hεβ).symm w),
           (unstableGraphBaseHomeomorph hAu hN σ.2 hγ1 hεβ).symm w)).1 := rfl
+
 private lemma blockPerturbedMap_graph_eq (σ : boundedUnstableGraphSet Es Eu γ) (y : Eu) :
     blockPerturbedMap As Au N (σ.1 y, y) =
       ((unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone σ : Eu →ᵇ Es)
         (unstableGraphBaseMap Au N σ.1 y), unstableGraphBaseMap Au N σ.1 y) :=
   let hinv := symm_unstableGraphBaseHomeomorph_apply_map hAu hN σ.2 hγ1 hεβ y
   Prod.ext (by simp only [blockPerturbedMap_apply, unstableHadamardTransform_apply, hinv]) rfl
+
 /-- **Graph image identity**: $F(\Gamma^u(\sigma)) = \Gamma^u(\mathcal{T}_F \sigma)$ for every
 $\sigma \in \mathcal{G}_\gamma$. -/
 theorem image_unstableLipGraph_eq_unstableHadamardTransform (σ : boundedUnstableGraphSet Es Eu γ) :
@@ -707,6 +782,7 @@ theorem image_unstableLipGraph_eq_unstableHadamardTransform (σ : boundedUnstabl
     exact ⟨(σ.1 y, y), rfl, by
       rw [blockPerturbedMap_graph_eq hAs hAu hN hγ1 hεβ hcone σ y,
         hy_eq]⟩
+
 /-- **Forward invariance characterization**: for $\sigma \in \mathcal{G}_\gamma$, one has
 $F(\Gamma^u(\sigma)) \subseteq \Gamma^u(\sigma)$ if and only if $\mathcal{T}_F \sigma = \sigma$. -/
 theorem image_unstableLipGraph_subset_iff_unstableHadamardTransform_eq
@@ -717,6 +793,7 @@ theorem image_unstableLipGraph_subset_iff_unstableHadamardTransform_eq
   exact ⟨fun hsub ↦ Subtype.ext (BoundedContinuousFunction.ext fun w ↦
       mem_unstableLipGraph_iff.mp (hsub (mk_mem_unstableLipGraph_self _ w))),
     fun heq ↦ by rw [heq]⟩
+
 /-- **Supremum-norm Lipschitz bound for the Hadamard graph transform**:
 $\|\mathcal{T}_F \sigma_1 - \mathcal{T}_F \sigma_2\|_\infty \le (\alpha + \varepsilon(1 + \gamma))
 \|\sigma_1 - \sigma_2\|_\infty$ for all $\sigma_1, \sigma_2 \in \mathcal{G}_\gamma$. -/
@@ -792,13 +869,16 @@ include hAs hAu hN hγ1 hεβ hcone hθ
 noncomputable def unstableHadamardFixedPt : Eu →ᵇ Es :=
   ((contractingWith_unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone hθ).fixedPoint
     (unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone)).1
+
 lemma unstableHadamardFixedPt_def : unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ =
     ((contractingWith_unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone hθ).fixedPoint
       (unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone)).1 := rfl
+
 lemma unstableHadamardFixedPt_mem :
     unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ ∈ boundedUnstableGraphSet Es Eu γ :=
   ((contractingWith_unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone hθ).fixedPoint
     (unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone)).2
+
 @[simp] lemma unstableHadamardTransform_fixedPt :
     unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone
       ⟨unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ,
@@ -806,6 +886,7 @@ lemma unstableHadamardFixedPt_mem :
       ⟨unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ,
         unstableHadamardFixedPt_mem hAs hAu hN hγ1 hεβ hcone hθ⟩ :=
   (contractingWith_unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone hθ).fixedPoint_isFixedPt
+
 /-- **Graph-invariance characterization via the Hadamard fixed point**: $\sigma \in
 \mathcal{G}_\gamma$ satisfies $F(\Gamma^u(\sigma)) \subseteq \Gamma^u(\sigma)$ iff $\sigma =
 \sigma_*$. -/
@@ -818,6 +899,7 @@ theorem image_unstableLipGraph_subset_iff_eq_unstableHadamardFixedPt {σ : Eu �
     ⟨σ, hσ⟩]
   exact ⟨fun hfp ↦ congr_arg Subtype.val (hcontr.fixedPoint_unique hfp),
     fun heq ↦ by subst heq; exact hcontr.fixedPoint_isFixedPt⟩
+
 /-- **Strict invariance of the Hadamard–Perron unstable graph**:
 $F(\Gamma^u(\sigma_*)) = \Gamma^u(\sigma_*)$. -/
 theorem image_unstableLipGraph_unstableHadamardFixedPt :
@@ -828,6 +910,7 @@ theorem image_unstableLipGraph_unstableHadamardFixedPt :
     image_unstableLipGraph_eq_unstableHadamardTransform hAs hAu hN hγ1 hεβ hcone
       ⟨unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ,
         unstableHadamardFixedPt_mem hAs hAu hN hγ1 hεβ hcone hθ⟩
+
 /-- **Hadamard–Perron invariant unstable graph theorem**: on real Banach spaces $E_s$ and $E_u$,
 there exists a unique $\sigma \in \mathcal{G}_\gamma$ such that
 $F(\Gamma^u(\sigma)) = \Gamma^u(\sigma)$. -/
@@ -839,6 +922,7 @@ theorem existsUnique_mem_boundedUnstableGraphSet_image_eq :
       image_unstableLipGraph_unstableHadamardFixedPt hAs hAu hN hγ1 hεβ hcone hθ⟩,
     fun _ ⟨hσ, heq⟩ ↦ (image_unstableLipGraph_subset_iff_eq_unstableHadamardFixedPt
       hAs hAu hN hγ1 hεβ hcone hθ hσ).mp heq.subset⟩
+
 /-- **Origin-fixing of the Hadamard–Perron graph**: if $N(0, 0) = (0, 0)$, then
 $\sigma_*(0) = 0$. -/
 theorem unstableHadamardFixedPt_zero_of_map_zero (hN0 : N (0, 0) = (0, 0)) :
@@ -873,15 +957,18 @@ theorem exists_ne_zero_mem_unstableNormCone {Es Eu : Type*} [SeminormedAddCommGr
   rcases exists_ne (0 : Eu) with ⟨y₀, hy₀⟩
   exact ⟨(0, y₀), fun h ↦ hy₀ (congr_arg Prod.snd h), by
     simp only [mem_unstableNormCone_iff, norm_zero]; positivity⟩
+
 /-- Non-tautology witness for `Dynamics.unstableNormCone` on any nontrivial normed space $E_s$. -/
 theorem exists_notMem_unstableNormCone {Es Eu : Type*} [NormedAddCommGroup Es] [Nontrivial Es]
     [SeminormedAddCommGroup Eu] (γ : ℝ) : ∃ v : Es × Eu, v ∉ unstableNormCone Es Eu γ :=
   let ⟨x₀, hx₀⟩ := exists_ne (0 : Es); ⟨(x₀, 0), by simp [hx₀]⟩
+
 /-- Non-tautology witness for `Dynamics.stableNormCone` on any nontrivial normed space $E_u$. -/
 theorem exists_notMem_stableNormCone {Es Eu : Type*} [SeminormedAddCommGroup Es]
     [NormedAddCommGroup Eu] [Nontrivial Eu] (γ : ℝ) :
     ∃ v : Es × Eu, v ∉ stableNormCone Es Eu γ :=
   let ⟨y₀, hy₀⟩ := exists_ne (0 : Eu); ⟨(0, y₀), by simp [hy₀]⟩
+
 /-- Non-tautology witness for `Dynamics.boundedUnstableGraphSet` on nontrivial $E_s, E_u$. -/
 theorem exists_notMem_boundedUnstableGraphSet {Es Eu : Type*} [NormedAddCommGroup Es]
     [NormedSpace ℝ Es] [Nontrivial Es] [NormedAddCommGroup Eu] [Nontrivial Eu] (γ : ℝ≥0) :
@@ -903,6 +990,7 @@ theorem exists_notMem_boundedUnstableGraphSet {Es Eu : Type*} [NormedAddCommGrou
     dist_zero_right, norm_smul, hv, mul_one, Real.norm_of_nonneg (mul_nonneg hc.le hy_pos.le)]
     at hle
   dsimp [c] at hle; nlinarith
+
 /-- Positive nontrivial witness for `Dynamics.HasUnstableConeExpansion`: on any split product with
 nontrivial $E_u$, $(x, y) \mapsto (\frac{1}{2} x, 2 y)$ satisfies `HasUnstableConeExpansion 1 2`
 with a nonzero vector in $\mathcal{C}^u_1(E_s, E_u)$. -/
@@ -921,6 +1009,7 @@ theorem exists_nontrivial_hasUnstableConeExpansion {Es Eu : Type*} [SeminormedAd
   refine ⟨?_, hsnd.ge⟩
   rw [mem_unstableNormCone_iff, one_mul, Prod.fst_sub, Prod.snd_sub, hfst, hsnd]
   linarith [norm_nonneg (z₁.2 - z₂.2)]
+
 /-- Non-tautology witness for `Dynamics.HasUnstableConeExpansion`: on any split product with
 nontrivial normed $E_u$, the identity map fails unstable cone expansion for all $(\gamma, \mu)$. -/
 theorem exists_nontrivial_not_hasUnstableConeExpansion {Es Eu : Type*} [SeminormedAddCommGroup Es]
@@ -933,6 +1022,7 @@ theorem exists_nontrivial_not_hasUnstableConeExpansion {Es Eu : Type*} [Seminorm
       exact mul_nonneg hγ.le (norm_nonneg y₀)
     have hle := (hexp (0, y₀) 0 hmem).2
     simp only [id_eq, Prod.snd_zero, sub_zero] at hle; nlinarith [norm_pos_iff.mpr hy₀]⟩
+
 /-- Active Banach-space witness for `Dynamics.unstableHadamardFixedPt`: on any real Banach spaces
 $E_s, E_u$, $(x, y) \mapsto (0, y)$ satisfies all Hadamard–Perron hypotheses ($\alpha = 0$,
 $\beta = 1$, $\varepsilon = 0$, $\gamma = 1$) with unique invariant graph $\sigma_* = 0$. -/

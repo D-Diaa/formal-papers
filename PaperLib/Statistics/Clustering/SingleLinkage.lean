@@ -45,8 +45,10 @@ variable {ι : Type*}
 and $d(x, y) \le \delta$. -/
 def SingleLinkStep (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) : Prop :=
   x ∈ S ∧ y ∈ S ∧ d x y ≤ δ
+
 lemma singleLinkStep_def (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) :
     SingleLinkStep S d δ x y = (x ∈ S ∧ y ∈ S ∧ d x y ≤ δ) := rfl
+
 @[simp, grind =]
 lemma singleLinkStep_iff (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) :
     SingleLinkStep S d δ x y ↔ x ∈ S ∧ y ∈ S ∧ d x y ≤ δ := Iff.rfl
@@ -55,6 +57,7 @@ lemma singleLinkStep_iff (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y
 lemma SingleLinkStep.symm {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ}
     (hsym : ∀ x ∈ S, ∀ y ∈ S, d x y = d y x) {x y : ι} (h : SingleLinkStep S d δ x y) :
     SingleLinkStep S d δ y x := ⟨h.2.1, h.1, (hsym y h.2.1 x h.1).trans_le h.2.2⟩
+
 /-- Monotonicity of `SingleLinkStep` in the threshold $\delta$. -/
 lemma SingleLinkStep.mono {S : Finset ι} {d : ι → ι → ℝ} {δ₁ δ₂ : ℝ} (hδ : δ₁ ≤ δ₂)
     {x y : ι} (h : SingleLinkStep S d δ₁ x y) : SingleLinkStep S d δ₂ x y :=
@@ -64,24 +67,30 @@ lemma SingleLinkStep.mono {S : Finset ι} {d : ι → ι → ℝ} {δ₁ δ₂ :
 $x$ along `SingleLinkStep S d δ`. -/
 def SingleLinkRel (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) : Prop :=
   x ∈ S ∧ y ∈ S ∧ Relation.ReflTransGen (SingleLinkStep S d δ) x y
+
 lemma singleLinkRel_def (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) :
     SingleLinkRel S d δ x y =
       (x ∈ S ∧ y ∈ S ∧ Relation.ReflTransGen (SingleLinkStep S d δ) x y) := rfl
+
 @[simp, grind =]
 lemma singleLinkRel_iff (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) :
     SingleLinkRel S d δ x y ↔
       x ∈ S ∧ y ∈ S ∧ Relation.ReflTransGen (SingleLinkStep S d δ) x y := Iff.rfl
+
 /-- Reflexivity of `SingleLinkRel` on elements of `S`. -/
 lemma SingleLinkRel.refl_of_mem {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x : ι} (hx : x ∈ S) :
     SingleLinkRel S d δ x x := ⟨hx, hx, Relation.ReflTransGen.refl⟩
+
 /-- Embedding of a single $\delta$-step into `SingleLinkRel`. -/
 lemma SingleLinkRel.of_step {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x y : ι}
     (h : SingleLinkStep S d δ x y) : SingleLinkRel S d δ x y :=
   ⟨h.1, h.2.1, Relation.ReflTransGen.single h⟩
+
 /-- Transitivity of `SingleLinkRel`. -/
 lemma SingleLinkRel.trans {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x y z : ι}
     (hxy : SingleLinkRel S d δ x y) (hyz : SingleLinkRel S d δ y z) :
     SingleLinkRel S d δ x z := ⟨hxy.1, hyz.2.1, hxy.2.2.trans hyz.2.2⟩
+
 /-- Symmetry of `SingleLinkRel` whenever `d` is symmetric on `S`. -/
 theorem SingleLinkRel.symm {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ}
     (hsym : ∀ x ∈ S, ∀ y ∈ S, d x y = d y x) {x y : ι} (h : SingleLinkRel S d δ x y) :
@@ -90,6 +99,7 @@ theorem SingleLinkRel.symm {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ}
   induction hrel with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih => exact (Relation.ReflTransGen.single (hbc.symm hsym)).trans ih
+
 /-- Monotonicity of `SingleLinkRel` in the threshold $\delta$. -/
 lemma SingleLinkRel.mono {S : Finset ι} {d : ι → ι → ℝ} {δ₁ δ₂ : ℝ} (hδ : δ₁ ≤ δ₂)
     {x y : ι} (h : SingleLinkRel S d δ₁ x y) : SingleLinkRel S d δ₂ x y := by
@@ -102,23 +112,29 @@ lemma SingleLinkRel.mono {S : Finset ι} {d : ι → ι → ℝ} {δ₁ δ₂ : 
 $S$ at threshold $\delta$ (evaluating to $\emptyset$ when $x \notin S$). -/
 noncomputable def singleLinkCluster (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x : ι) : Finset ι :=
   @Finset.filter ι (SingleLinkRel S d δ x) (fun _ ↦ Classical.propDecidable _) S
+
 lemma singleLinkCluster_def (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x : ι) :
     singleLinkCluster S d δ x =
       @Finset.filter ι (SingleLinkRel S d δ x) (fun _ ↦ Classical.propDecidable _) S := rfl
+
 @[simp, grind =]
 lemma mem_singleLinkCluster (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x y : ι) :
     y ∈ singleLinkCluster S d δ x ↔ SingleLinkRel S d δ x y := by
   rw [singleLinkCluster_def, @Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.2.1, h⟩⟩
+
 /-- Every single-linkage cluster in `S` is a subset of `S`. -/
 lemma singleLinkCluster_subset (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (x : ι) :
     singleLinkCluster S d δ x ⊆ S := fun y hy ↦ ((mem_singleLinkCluster S d δ x y).mp hy).2.1
+
 /-- Every sample point $x \in S$ belongs to its own single-linkage cluster. -/
 lemma self_mem_singleLinkCluster {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x : ι} (hx : x ∈ S) :
     x ∈ singleLinkCluster S d δ x :=
   (mem_singleLinkCluster S d δ x x).mpr (SingleLinkRel.refl_of_mem hx)
+
 /-- On any $x \in S$, `singleLinkCluster S d δ x` is nonempty. -/
 lemma singleLinkCluster_nonempty_of_mem {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x : ι}
     (hx : x ∈ S) : (singleLinkCluster S d δ x).Nonempty := ⟨x, self_mem_singleLinkCluster hx⟩
+
 /-- Outside `S`, `singleLinkCluster S d δ x` is empty. -/
 lemma singleLinkCluster_eq_empty_of_notMem {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ} {x : ι}
     (hx : x ∉ S) : singleLinkCluster S d δ x = ∅ := by
@@ -131,13 +147,16 @@ connected components of the $\delta$-threshold graph on $S$. -/
 noncomputable def singleLinkPartition (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
     Finset (Finset ι) :=
   @Finset.image ι (Finset ι) (Classical.typeDecidableEq _) (singleLinkCluster S d δ) S
+
 lemma singleLinkPartition_def (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkPartition S d δ =
       @Finset.image ι (Finset ι) (Classical.typeDecidableEq _) (singleLinkCluster S d δ) S := rfl
+
 @[simp, grind =]
 lemma mem_singleLinkPartition (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) (C : Finset ι) :
     C ∈ singleLinkPartition S d δ ↔ ∃ x ∈ S, singleLinkCluster S d δ x = C := by
   rw [singleLinkPartition_def, @Finset.mem_image]
+
 @[simp]
 lemma singleLinkPartition_empty (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkPartition (∅ : Finset ι) d δ = ∅ := by ext C; simp
@@ -146,8 +165,10 @@ lemma singleLinkPartition_empty (d : ι → ι → ℝ) (δ : ℝ) :
 $\delta$. -/
 noncomputable def singleLinkCount (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) : ℕ :=
   (singleLinkPartition S d δ).card
+
 lemma singleLinkCount_def (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkCount S d δ = (singleLinkPartition S d δ).card := rfl
+
 @[simp, grind =]
 lemma singleLinkCount_apply (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkCount S d δ = (singleLinkPartition S d δ).card := rfl
@@ -155,11 +176,13 @@ lemma singleLinkCount_apply (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
 /-- On the empty sample set, `singleLinkCount` vanishes. -/
 theorem singleLinkCount_empty (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkCount (∅ : Finset ι) d δ = 0 := by simp
+
 /-- The number of single-linkage clusters never exceeds `S.card`. -/
 theorem singleLinkCount_le_card (S : Finset ι) (d : ι → ι → ℝ) (δ : ℝ) :
     singleLinkCount S d δ ≤ S.card := by
   rw [singleLinkCount_apply, singleLinkPartition_def]
   exact @Finset.card_image_le ι (Finset ι) S (singleLinkCluster S d δ) (Classical.typeDecidableEq _)
+
 /-- On any nonempty sample set `S`, `singleLinkCount S d δ` is at least `1`. -/
 theorem singleLinkCount_pos {S : Finset ι} (hS : S.Nonempty) (d : ι → ι → ℝ) (δ : ℝ) :
     1 ≤ singleLinkCount S d δ := by
@@ -181,6 +204,7 @@ theorem mem_singleLinkCluster_iff_eq {S : Finset ι} {d : ι → ι → ℝ} {δ
     have hxx : x ∈ singleLinkCluster S d δ y := heq ▸ self_mem_singleLinkCluster hx
     exact (mem_singleLinkCluster S d δ x y).mpr
       (((mem_singleLinkCluster S d δ y x).mp hxx).symm hsym)
+
 /-- Under symmetry of `d` on `S`, distinct clusters in `singleLinkPartition S d δ` are disjoint. -/
 theorem pairwiseDisjoint_singleLinkPartition {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ}
     (hsym : ∀ x ∈ S, ∀ y ∈ S, d x y = d y x) :
@@ -191,6 +215,7 @@ theorem pairwiseDisjoint_singleLinkPartition {S : Finset ι} {d : ι → ι → 
   dsimp only [Function.onFun, id_eq]; rw [Finset.disjoint_left]
   exact fun _ hz₁ hz₂ ↦ hne (((mem_singleLinkCluster_iff_eq hsym hx₁).mp hz₁).trans
     ((mem_singleLinkCluster_iff_eq hsym hx₂).mp hz₂).symm)
+
 /-- Under symmetry of `d` on `S`, `singleLinkPartition S d δ` forms a valid `IsClusterPartition` of
 `S`. -/
 theorem isClusterPartition_singleLinkPartition [DecidableEq ι] {S : Finset ι} {d : ι → ι → ℝ}
@@ -201,6 +226,7 @@ theorem isClusterPartition_singleLinkPartition [DecidableEq ι] {S : Finset ι} 
   simp only [Finset.mem_biUnion, mem_singleLinkPartition, id_eq]
   refine ⟨?_, fun hz ↦ ⟨singleLinkCluster S d δ z, ⟨z, hz, rfl⟩, self_mem_singleLinkCluster hz⟩⟩
   rintro ⟨_, ⟨x, _, rfl⟩, hz⟩; exact singleLinkCluster_subset S d δ x hz
+
 /-- Under symmetry of `d` on `S`, the cardinalities of the clusters in `singleLinkPartition S d δ`
 sum to `S.card`. -/
 theorem sum_card_singleLinkPartition {S : Finset ι} {d : ι → ι → ℝ} {δ : ℝ}
@@ -317,17 +343,21 @@ theorem isClusterPartition_singleLinkPartition_dist {ι : Type*} [PseudoMetricSp
     [DecidableEq ι] (S : Finset ι) (δ : ℝ) :
     IsClusterPartition S (singleLinkPartition S dist δ) id :=
   isClusterPartition_singleLinkPartition fun x _ y _ ↦ dist_comm x y
+
 /-- In any pseudometric space, `δ ↦ singleLinkCount S dist δ` is antitone. -/
 theorem singleLinkCount_dist_anti {ι : Type*} [PseudoMetricSpace ι] (S : Finset ι) :
     Antitone (singleLinkCount S dist) := singleLinkCount_anti S dist
+
 /-- In any pseudometric space, negative thresholds $\delta < 0$ isolate all points of `S`. -/
 theorem singleLinkCount_dist_eq_card_of_neg {ι : Type*} [PseudoMetricSpace ι] (S : Finset ι)
     {δ : ℝ} (hδ : δ < 0) : singleLinkCount S dist δ = S.card :=
   singleLinkCount_eq_card fun _ _ _ _ _ ↦ hδ.trans_le dist_nonneg
+
 /-- In any metric space, nonpositive thresholds $\delta \le 0$ isolate all points of `S`. -/
 theorem singleLinkCount_dist_eq_card_of_nonpos {ι : Type*} [MetricSpace ι] (S : Finset ι)
     {δ : ℝ} (hδ : δ ≤ 0) : singleLinkCount S dist δ = S.card :=
   singleLinkCount_eq_card fun _ _ _ _ hne ↦ hδ.trans_lt (dist_pos.mpr hne)
+
 /-- In any pseudometric space, on a nonempty finite set `S`, $\delta \ge \mathrm{diam}(S)$ merges
 `S` into a single cluster. -/
 theorem singleLinkCount_dist_eq_one_of_diam_le {ι : Type*} [PseudoMetricSpace ι] {S : Finset ι}
@@ -350,6 +380,7 @@ def chainMaxStep (d : ι → ι → ℝ) : List ι → ℝ
   | [_] => 0
   | [a, b] => d a b
   | a :: b :: c' :: tl => max (d a b) (chainMaxStep d (b :: c' :: tl))
+
 lemma chainMaxStep_def (d : ι → ι → ℝ) (c : List ι) :
     chainMaxStep d c = match c with
       | [] => 0
@@ -357,12 +388,16 @@ lemma chainMaxStep_def (d : ι → ι → ℝ) (c : List ι) :
       | [a, b] => d a b
       | a :: b :: c' :: tl => max (d a b) (chainMaxStep d (b :: c' :: tl)) := by
   rcases c with _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩ <;> rfl
+
 @[simp, grind =]
 lemma chainMaxStep_nil (d : ι → ι → ℝ) : chainMaxStep d [] = 0 := rfl
+
 @[simp, grind =]
 lemma chainMaxStep_singleton (d : ι → ι → ℝ) (a : ι) : chainMaxStep d [a] = 0 := rfl
+
 @[simp, grind =]
 lemma chainMaxStep_pair (d : ι → ι → ℝ) (a b : ι) : chainMaxStep d [a, b] = d a b := rfl
+
 @[simp, grind =]
 lemma chainMaxStep_cons_cons_cons (d : ι → ι → ℝ) (a b c : ι) (tl : List ι) :
     chainMaxStep d (a :: b :: c :: tl) = max (d a b) (chainMaxStep d (b :: c :: tl)) := rfl
@@ -418,11 +453,13 @@ private lemma mem_listsOfLength_rec (S : Finset ι) (k : ℕ) :
       | cons a tl =>
         exact ⟨a, hsub a List.mem_cons_self, tl,
           ⟨by simpa using hlen, fun z hz ↦ hsub z (List.mem_cons_of_mem a hz)⟩, rfl⟩
+
 private lemma nodup_length_le_card {S : Finset ι} {c : List ι}
     (hsub : ∀ z ∈ c, z ∈ S) (hnodup : c.Nodup) : c.length ≤ S.card := by
   classical
   exact (List.toFinset_card_of_nodup hnodup) ▸
     Finset.card_le_card fun z hz ↦ hsub z (List.mem_toFinset.mp hz)
+
 @[simp, grind =]
 lemma mem_nodupChains (S : Finset ι) (x y : ι) (c : List ι) :
     c ∈ nodupChains S x y ↔
@@ -432,6 +469,7 @@ lemma mem_nodupChains (S : Finset ι) (x y : ι) (c : List ι) :
   exact ⟨fun ⟨⟨_, _, _, hsub⟩, hnod, hh, hl⟩ ↦ ⟨hsub, hnod, hh, hl⟩,
     fun ⟨hsub, hnod, hh, hl⟩ ↦ ⟨⟨c.length, nodup_length_le_card hsub hnod, rfl, hsub⟩,
       hnod, hh, hl⟩⟩
+
 private lemma two_le_length_of_head_last_ne {x y : ι} (hxy : x ≠ y) {c : List ι}
     (hhead : c.head? = some x) (hlast : c.getLast? = some y) : 2 ≤ c.length := by
   rcases c with _ | ⟨_, _ | ⟨_, _⟩⟩
@@ -440,6 +478,7 @@ private lemma two_le_length_of_head_last_ne {x y : ι} (hxy : x ≠ y) {c : List
     simp only [List.getLast?_singleton, Option.some.injEq] at hlast
     exact absurd (hhead.symm.trans hlast) hxy
   · simp
+
 /-- Direct two-vertex chain `[x, y]` for distinct $x, y \in S$. -/
 lemma pair_mem_nodupChains {S : Finset ι} {x y : ι} (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) :
     [x, y] ∈ nodupChains S x y := by
@@ -447,6 +486,7 @@ lemma pair_mem_nodupChains {S : Finset ι} {x y : ι} (hx : x ∈ S) (hy : y ∈
   rcases List.mem_cons.mp hz with rfl | hz'
   · exact hx
   · exact (List.mem_singleton.mp hz') ▸ hy
+
 /-- For distinct $x, y \in S$, `nodupChains S x y` is nonempty. -/
 lemma nodupChains_nonempty_of_ne {S : Finset ι} {x y : ι} (hx : x ∈ S) (hy : y ∈ S)
     (hne : x ≠ y) : (nodupChains S x y).Nonempty := ⟨[x, y], pair_mem_nodupChains hx hy hne⟩
@@ -457,12 +497,14 @@ noncomputable def ultrametricDist (S : Finset ι) (d : ι → ι → ℝ) (x y :
   @dite ℝ (x ≠ y ∧ x ∈ S ∧ y ∈ S) (Classical.propDecidable _)
     (fun h ↦ (nodupChains S x y).inf' (nodupChains_nonempty_of_ne h.2.1 h.2.2 h.1) (chainMaxStep d))
     (fun _ ↦ 0)
+
 lemma ultrametricDist_def (S : Finset ι) (d : ι → ι → ℝ) (x y : ι) :
     ultrametricDist S d x y =
       @dite ℝ (x ≠ y ∧ x ∈ S ∧ y ∈ S) (Classical.propDecidable _)
         (fun h ↦
           (nodupChains S x y).inf' (nodupChains_nonempty_of_ne h.2.1 h.2.2 h.1) (chainMaxStep d))
         (fun _ ↦ 0) := rfl
+
 /-- Explicit `Finset.inf'` representation of `ultrametricDist` for distinct $x, y \in S$. -/
 lemma ultrametricDist_eq_inf'_of_ne {S : Finset ι} (d : ι → ι → ℝ) {x y : ι}
     (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) :
@@ -471,6 +513,7 @@ lemma ultrametricDist_eq_inf'_of_ne {S : Finset ι} (d : ι → ι → ℝ) {x y
   rw [ultrametricDist_def]; split
   · rfl
   · next h => exact absurd ⟨hne, hx, hy⟩ h
+
 /-- Diagonal vanishing $u^*_{S, d}(x, x) = 0$. -/
 @[simp, grind =]
 theorem ultrametricDist_self (S : Finset ι) (d : ι → ι → ℝ) (x : ι) :
@@ -478,12 +521,14 @@ theorem ultrametricDist_self (S : Finset ι) (d : ι → ι → ℝ) (x : ι) :
   rw [ultrametricDist_def]; split
   · next h => exact absurd rfl h.1
   · rfl
+
 /-- Outside `S` on the left, `ultrametricDist S d x y = 0`. -/
 lemma ultrametricDist_of_notMem_left {S : Finset ι} (d : ι → ι → ℝ) {x : ι} (hx : x ∉ S)
     (y : ι) : ultrametricDist S d x y = 0 := by
   rw [ultrametricDist_def]; split
   · next h => exact absurd h.2.1 hx
   · rfl
+
 /-- Outside `S` on the right, `ultrametricDist S d x y = 0`. -/
 lemma ultrametricDist_of_notMem_right {S : Finset ι} (d : ι → ι → ℝ) (x : ι) {y : ι}
     (hy : y ∉ S) : ultrametricDist S d x y = 0 := by
@@ -497,6 +542,7 @@ private lemma chainMaxStep_nonneg {S : Finset ι} {d : ι → ι → ℝ}
   | [], _ => le_rfl | [_], _ => le_rfl
   | [a, b], hsub => hnonneg a (hsub a (by simp)) b (hsub b (by simp))
   | a :: b :: _ :: _, hsub => le_max_of_le_left (hnonneg a (hsub a (by simp)) b (hsub b (by simp)))
+
 /-- Nonnegativity of `ultrametricDist` whenever `d` is nonnegative on `S`. -/
 theorem ultrametricDist_nonneg {S : Finset ι} {d : ι → ι → ℝ}
     (hnonneg : ∀ a ∈ S, ∀ b ∈ S, 0 ≤ d a b) (x y : ι) : 0 ≤ ultrametricDist S d x y := by
@@ -504,6 +550,7 @@ theorem ultrametricDist_nonneg {S : Finset ι} {d : ι → ι → ℝ}
   · exact Finset.le_inf' _ _ fun c hc ↦
       chainMaxStep_nonneg hnonneg c ((mem_nodupChains S x y c).mp hc).1
   · exact le_rfl
+
 private lemma chainMaxStep_append_singleton (d : ι → ι → ℝ) :
     ∀ (a b : ι) (tl : List ι) (w z : ι), (b :: tl).getLast? = some w →
       chainMaxStep d ((a :: b :: tl) ++ [z]) = max (chainMaxStep d (a :: b :: tl)) (d w z)
@@ -514,6 +561,7 @@ private lemma chainMaxStep_append_singleton (d : ι → ι → ℝ) :
     change max (d a b) (chainMaxStep d ((b :: c :: tl) ++ [z])) =
       max (max (d a b) (chainMaxStep d (b :: c :: tl))) (d w z)
     rw [ih, max_assoc]
+
 private lemma chainMaxStep_reverse {S : Finset ι} {d : ι → ι → ℝ}
     (hsym : ∀ a ∈ S, ∀ b ∈ S, d a b = d b a) :
     ∀ (c : List ι), (∀ z ∈ c, z ∈ S) → chainMaxStep d c.reverse = chainMaxStep d c
@@ -538,11 +586,13 @@ private lemma chainMaxStep_reverse {S : Finset ι} {d : ι → ι → ℝ}
       _ = max (chainMaxStep d (b :: c' :: tl)) (d a b) := by
           rw [← hrev, ih, hsym b (hsub b (by simp)) a (hsub a (by simp))]
       _ = chainMaxStep d (a :: b :: c' :: tl) := by rw [max_comm]; rfl
+
 private lemma reverse_mem_nodupChains {S : Finset ι} {x y : ι} {c : List ι}
     (hc : c ∈ nodupChains S x y) : c.reverse ∈ nodupChains S y x := by
   obtain ⟨hsub, hnodup, hhead, hlast⟩ := (mem_nodupChains S x y c).mp hc; rw [mem_nodupChains]
   exact ⟨fun z hz ↦ hsub z (List.mem_reverse.mp hz), List.nodup_reverse.mpr hnodup,
     by rw [List.head?_reverse, hlast], by rw [List.getLast?_reverse, hhead]⟩
+
 /-- Symmetry of `ultrametricDist` whenever `d` is symmetric on `S`. -/
 theorem ultrametricDist_symm {S : Finset ι} {d : ι → ι → ℝ}
     (hsym : ∀ a ∈ S, ∀ b ∈ S, d a b = d b a) (x y : ι) :
@@ -560,6 +610,7 @@ theorem ultrametricDist_symm {S : Finset ι} {d : ι → ι → ℝ}
     · split
       · next hyx => exact absurd ⟨hyx.1.symm, hyx.2.2, hyx.2.1⟩ h
       · rfl
+
 /-- Sub-dominance $u^*_{S, d}(x, y) \le d(x, y)$ for distinct points $x, y \in S$. -/
 theorem ultrametricDist_le_of_ne {S : Finset ι} (d : ι → ι → ℝ) {x y : ι}
     (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) : ultrametricDist S d x y ≤ d x y := by
@@ -568,6 +619,7 @@ theorem ultrametricDist_le_of_ne {S : Finset ι} (d : ι → ι → ℝ) {x y : 
 
 private def IsStepChain (R : ι → ι → Prop) : List ι → Prop
   | [] => True | [_] => True | a :: b :: tl => R a b ∧ IsStepChain R (b :: tl)
+
 private lemma isStepChain_append_singleton {R : ι → ι → Prop} {b z : ι} :
     ∀ (c : List ι), c.getLast? = some b → IsStepChain R c → R b z → IsStepChain R (c ++ [z])
   | [], hlast, _, _ => by simp at hlast
@@ -576,6 +628,7 @@ private lemma isStepChain_append_singleton {R : ι → ι → Prop} {b z : ι} :
     subst hlast; exact ⟨hbz, trivial⟩
   | _ :: a' :: tl, hlast, ⟨haa', htl⟩, hbz =>
     ⟨haa', isStepChain_append_singleton (a' :: tl) (by simpa using hlast) htl hbz⟩
+
 private lemma isStepChain_prefix_of_append {R : ι → ι → Prop} (z : ι) (c₂ : List ι) :
     ∀ (c₁ : List ι), IsStepChain R (c₁ ++ z :: c₂) → IsStepChain R (c₁ ++ [z])
   | [], _ => trivial | [_], ⟨haz, _⟩ => ⟨haz, trivial⟩
@@ -721,14 +774,18 @@ section DendrogramGaps
 /-- Consecutive merge-height increment $\Delta_i(h) := h_{i+1} - h_i$ along $m + 1$ heights. -/
 def dendrogramGap {m : ℕ} (heights : Fin (m + 1) → ℝ) (i : Fin m) : ℝ :=
   heights i.succ - heights i.castSucc
+
 lemma dendrogramGap_def {m : ℕ} (heights : Fin (m + 1) → ℝ) :
     dendrogramGap heights = fun i ↦ heights i.succ - heights i.castSucc := rfl
+
 @[simp, grind =]
 lemma dendrogramGap_apply {m : ℕ} (heights : Fin (m + 1) → ℝ) (i : Fin m) :
     dendrogramGap heights i = heights i.succ - heights i.castSucc := rfl
+
 /-- Nonnegativity of `dendrogramGap` for any monotone sequence of threshold heights. -/
 theorem dendrogramGap_nonneg {m : ℕ} {heights : Fin (m + 1) → ℝ} (hmono : Monotone heights)
     (i : Fin m) : 0 ≤ dendrogramGap heights i := sub_nonneg.mpr (hmono (Fin.castSucc_le_succ i))
+
 /-- Telescoping sum identity $\sum_{i=0}^{m-1} \Delta_i(h) = h_m - h_0$ for merge-height gaps. -/
 theorem sum_dendrogramGap {m : ℕ} (heights : Fin (m + 1) → ℝ) :
     ∑ i : Fin m, dendrogramGap heights i = heights (Fin.last m) - heights 0 := by
@@ -739,6 +796,7 @@ theorem sum_dendrogramGap {m : ℕ} (heights : Fin (m + 1) → ℝ) :
     simp only [Function.comp_apply, dendrogramGap_apply, Fin.succ_castSucc, Fin.castSucc_zero,
       Fin.succ_last] at hprev ⊢
     linarith
+
 /-- Whenever $m \ge 1$, some index $i \in \mathrm{Fin}\,m$ maximizes `dendrogramGap heights`. -/
 theorem exists_max_dendrogramGap {m : ℕ} (hm : 0 < m) (heights : Fin (m + 1) → ℝ) :
     ∃ i : Fin m, ∀ j : Fin m, dendrogramGap heights j ≤ dendrogramGap heights i := by
@@ -746,11 +804,13 @@ theorem exists_max_dendrogramGap {m : ℕ} (hm : 0 < m) (heights : Fin (m + 1) �
   obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (dendrogramGap heights)
     ⟨Classical.choice hne, Finset.mem_univ _⟩
   exact ⟨i, fun j ↦ hi j (Finset.mem_univ j)⟩
+
 /-- Whenever `0 < dendrogramGap heights i`, the midpoint lies strictly inside $(h_i, h_{i+1})$. -/
 theorem midpoint_mem_Ioo_of_dendrogramGap_pos {m : ℕ} {heights : Fin (m + 1) → ℝ} {i : Fin m}
     (hpos : 0 < dendrogramGap heights i) :
     (heights i.castSucc + heights i.succ) / 2 ∈ Set.Ioo (heights i.castSucc) (heights i.succ) := by
   rw [dendrogramGap_apply] at hpos; exact ⟨by linarith, by linarith⟩
+
 /-- **Partition persistence across gap-free intervals**: when no pairwise dissimilarity on `S` lies
 in $(a, b)$, `singleLinkPartition S d δ = singleLinkPartition S d a` for all $\delta \in [a, b)$. -/
 theorem singleLinkPartition_eq_of_mem_Ico {ι : Type*} {S : Finset ι} {d : ι → ι → ℝ} {a b δ : ℝ}
@@ -763,6 +823,7 @@ theorem singleLinkPartition_eq_of_mem_Ico {ι : Type*} {S : Finset ι} {d : ι �
   have hclus_eq : ∀ x : ι, singleLinkCluster S d δ x = singleLinkCluster S d a x := fun x ↦ by
     ext y; simp only [mem_singleLinkCluster, singleLinkRel_iff, hstep_eq]
   ext C; simp only [mem_singleLinkPartition, hclus_eq]
+
 /-- **Cluster-count persistence across gap-free intervals**: when no pairwise dissimilarity on `S`
 lies in $(a, b)$, `singleLinkCount S d δ = singleLinkCount S d a` for all $\delta \in [a, b)$. -/
 theorem singleLinkCount_eq_of_mem_Ico {ι : Type*} {S : Finset ι} {d : ι → ι → ℝ} {a b δ : ℝ}
@@ -775,10 +836,12 @@ section PlanarBenchmark
 
 /-- First-coordinate vector $(0, 1, 10, 11)$ for the planar four-point single-linkage benchmark. -/
 def planarFourPointCoord : Fin 4 → ℝ := ![0, 1, 10, 11]
+
 /-- Indexed family of four points $(0, 0), (1, 0), (10, 0), (11, 0)$ in `EuclideanSpace ℝ (Fin 2)`.
 -/
 noncomputable def planarFourPoint (i : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
   !₂[planarFourPointCoord i, 0]
+
 /-- Concrete four-point benchmark set $\{(0, 0), (1, 0), (10, 0), (11, 0)\} \subseteq
 \mathbb{R}^2$ realized in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarFourPointSet : Finset (EuclideanSpace ℝ (Fin 2)) :=
@@ -791,21 +854,26 @@ private lemma dist_planarFourPoint (i j : Fin 4) :
   rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]; simp only [planarFourPoint, Real.dist_eq]
   change √(|planarFourPointCoord i - planarFourPointCoord j| ^ 2 + |(0 : ℝ) - 0| ^ 2) = _
   rw [sub_self, abs_zero, sq_abs, zero_pow two_ne_zero, add_zero, Real.sqrt_sq_eq_abs]
+
 private lemma planarFourPoint_injective : Function.Injective planarFourPoint := by
   intro i j hij
   have hd : dist (planarFourPoint i) (planarFourPoint j) = 0 := by rw [hij, dist_self]
   rw [dist_planarFourPoint, abs_eq_zero, sub_eq_zero] at hd
   fin_cases i <;> fin_cases j <;> simp [planarFourPointCoord] at hd ⊢
+
 private lemma mem_planarFourPointSet_iff (p : EuclideanSpace ℝ (Fin 2)) :
     p ∈ planarFourPointSet ↔ ∃ i : Fin 4, planarFourPoint i = p := by
   rw [planarFourPointSet, @Finset.mem_image]; simp
+
 private lemma planarFourPoint_mem (i : Fin 4) : planarFourPoint i ∈ planarFourPointSet :=
   (mem_planarFourPointSet_iff _).mpr ⟨i, rfl⟩
+
 private lemma planarFourPoint_step {δ : ℝ} {i j : Fin 4}
     (h : |planarFourPointCoord i - planarFourPointCoord j| ≤ δ) :
     SingleLinkRel planarFourPointSet dist δ (planarFourPoint i) (planarFourPoint j) :=
   SingleLinkRel.of_step
     ⟨planarFourPoint_mem i, planarFourPoint_mem j, (dist_planarFourPoint i j).trans_le h⟩
+
 private lemma planarFourPoint_chain_of_nine_le {δ : ℝ} (hδ : 9 ≤ δ) (i : Fin 4) :
     SingleLinkRel planarFourPointSet dist δ (planarFourPoint 0) (planarFourPoint i) := by
   have h01 := planarFourPoint_step (i := 0) (j := 1) (by norm_num [planarFourPointCoord]; linarith)

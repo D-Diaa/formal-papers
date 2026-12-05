@@ -1024,8 +1024,11 @@ theorem fibWord_def (n : ℕ) :
 theorem fibCentralWord_def (n : ℕ) : fibCentralWord n = fibCentralAux (n + 2) := (rfl)
 
 @[simp] theorem fibWord_zero : fibWord 0 = [] := by simp [fibWord]
+
 @[simp] theorem fibWord_one : fibWord 1 = [true] := by simp [fibWord]
+
 @[simp] theorem fibWord_two : fibWord 2 = [false] := by simp [fibWord]
+
 @[simp] theorem fibWord_add_three (n : ℕ) :
     fibWord (n + 3) = fibWord (n + 2) ++ fibWord (n + 1) := by rw [fibWord]
 

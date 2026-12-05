@@ -710,14 +710,19 @@ private lemma pansiotMorph_four_iter_add (m : ℕ) :
   simpa [pansiotIter_succ] using hm (pansiotIter m)
 
 private def w4f : List Bool := pansiotStep4 false
+
 private def w4t : List Bool := pansiotStep4 true
+
 private def w4A : List Bool := w4f ++ w4t.take 62
+
 private def w4B : List Bool := w4t ++ w4t.take 62
 
 private lemma pansiotStep4_take62_eq : w4f.take 62 = w4t.take 62 := by decide
+
 private lemma w4t_length_eq : w4t.length = 100 := by
   simp only [w4t, pansiotStep4_eq, length_pansiotMorph, count_false_pansiotMorph,
     count_true_pansiotMorph, pansiotStep_eq]; decide
+
 private lemma w4f_length_eq : w4f.length = 256 := by
   simp only [w4f, pansiotStep4_eq, length_pansiotMorph, count_false_pansiotMorph,
     count_true_pansiotMorph, pansiotStep_eq]; decide
@@ -834,9 +839,13 @@ private def checkN : ℕ → List Bool → Bool
   | N + 1, w@(_ :: ws) => checkStart w 46 1 0 0 (.a0, .a1, .a2, .a3) w && checkN N ws
 
 private lemma check4A1 : checkN 64 w4A = true := by decide
+
 private lemma check4A2 : checkN 64 (w4A.drop 64) = true := by decide
+
 private lemma check4A3 : checkN 64 (w4A.drop 128) = true := by decide
+
 private lemma check4A4 : checkN 64 (w4A.drop 192) = true := by decide
+
 private lemma check4B : checkN 100 w4B = true := by decide
 
 private lemma checkPrefixK_ite_true {a b : Bool} (h : (if a = true then b else false) = true) :

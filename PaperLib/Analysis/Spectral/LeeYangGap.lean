@@ -11,8 +11,8 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 
 For finite occupation-subset Fock spaces `Finset ι`, this module defines the occupation-basis
 Trotter polydisc Lee–Yang zero-freeness property `PaperLib.Spectral.HasTrotterPolydiscLeeYang`
-and proves unconditional base-case spectral-gap identities for particle-number fields
-`totalNumberOp ι` under `PaperLib.Spectral`.
+and proves base-case spectral-gap identities for particle-number operators `totalNumberOp ι`
+under `PaperLib.Spectral`.
 
 ## Main definitions
 
@@ -22,12 +22,15 @@ and proves unconditional base-case spectral-gap identities for particle-number f
 
 ## Main results
 
+- `PaperLib.Spectral.hasTrotterPolydiscLeeYang_iff`: unfolding characterization of
+  `HasTrotterPolydiscLeeYang`.
 - `PaperLib.Spectral.hasTrotterPolydiscLeeYang_zero`: `0` satisfies `HasTrotterPolydiscLeeYang`.
-- `PaperLib.Spectral.isHermitian_add_real_totalNumberOp`: Hermiticity of `H + (h : ℂ) •
-  totalNumberOp ι`.
-- `PaperLib.Spectral.spectralGap_totalNumberOp` and
-  `PaperLib.Spectral.spectralGap_smul_totalNumberOp`: exact fundamental spectral gap of external
-  particle-number operators on nonempty mode sets.
+- `PaperLib.Spectral.isHermitian_add_real_totalNumberOp`: `H + (h : ℂ) • totalNumberOp ι` is
+  Hermitian whenever `H` is Hermitian and `h : ℝ`.
+- `PaperLib.Spectral.spectralGap_totalNumberOp`: on nonempty finite mode types `ι`,
+  `totalNumberOp ι` has fundamental spectral gap `1`.
+- `PaperLib.Spectral.spectralGap_smul_totalNumberOp`: for `0 ≤ h` on nonempty finite mode types
+  `ι`, `(h : ℂ) • totalNumberOp ι` has fundamental spectral gap `h`.
 -/
 
 public section

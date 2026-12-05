@@ -46,8 +46,11 @@ theorem chi5_def (n : ℕ) :
     chi5 n = match n % 5 with | 1 | 4 => 1 | 2 | 3 => -1 | _ => 0 := rfl
 
 @[simp] theorem chi5_zero : chi5 0 = 0 := rfl
+
 @[simp] theorem chi5_one : chi5 1 = 1 := rfl
+
 @[simp] theorem chi5_mod (n : ℕ) : chi5 (n % 5) = chi5 n := by simp only [chi5_def, Nat.mod_mod]
+
 theorem chi5_add_five (n : ℕ) : chi5 (n + 5) = chi5 n := by simp only [chi5_def, Nat.add_mod_right]
 
 /-- `chi5` is completely multiplicative on `ℕ`. -/
@@ -120,7 +123,9 @@ theorem goldenNormCount_def (m : ℕ) :
       fun p ↦ p.1 ^ 2 + 3 * p.1 * p.2 + p.2 ^ 2 = m).card := rfl
 
 @[simp] theorem goldenNormCount_zero : goldenNormCount 0 = 0 := by decide
+
 @[simp] theorem goldenNormCount_one : goldenNormCount 1 = 1 := by decide
+
 theorem goldenNormCount_two : goldenNormCount 2 = 0 := by decide
 
 private abbrev GoldenInt : Type := QuadraticAlgebra ℤ 1 1
@@ -129,23 +134,32 @@ namespace GoldenInt
 open scoped QuadraticAlgebra
 
 private abbrev norm (x : GoldenInt) : ℤ := QuadraticAlgebra.norm x
+
 private def absNorm (x : GoldenInt) : ℕ := (norm x).natAbs
+
 private def canon (p : ℕ × ℕ) : GoldenInt := ⟨(p.1 + 1 : ℕ) + (p.2 : ℕ), (p.2 : ℕ)⟩
 
 private lemma norm_eq (x : GoldenInt) : norm x = x.re ^ 2 + x.re * x.im - x.im ^ 2 := by
   simp [norm, QuadraticAlgebra.norm_def]; ring
+
 private lemma norm_star (x : GoldenInt) : norm (star x) = norm x := by
   simp only [norm_eq, QuadraticAlgebra.re_star, QuadraticAlgebra.im_star, one_mul]; ring
+
 private lemma mul_star_eq (x : GoldenInt) : x * star x = (norm x : GoldenInt) := by
   rw [← QuadraticAlgebra.algebraMap_norm_eq_mul_star]; rfl
+
 private lemma absNorm_natCast (n : ℕ) : absNorm (n : GoldenInt) = n ^ 2 := by simp [absNorm, norm]
+
 private lemma absNorm_mul (x y : GoldenInt) : absNorm (x * y) = absNorm x * absNorm y := by
   simp [absNorm, norm, map_mul, Int.natAbs_mul]
+
 private lemma absNorm_pow (x : GoldenInt) (k : ℕ) : absNorm (x ^ k) = absNorm x ^ k := by
   induction k with
   | zero => simp [absNorm, norm]
   | succ k ih => rw [pow_succ, absNorm_mul, ih, pow_succ]
+
 private lemma absNorm_star (x : GoldenInt) : absNorm (star x) = absNorm x := by simp [absNorm]
+
 private lemma absNorm_canon (p : ℕ × ℕ) :
     absNorm (canon p) = (p.1 + 1) ^ 2 + 3 * (p.1 + 1) * p.2 + p.2 ^ 2 := by
   rw [absNorm, show norm (canon p) = ((p.1 + 1) ^ 2 + 3 * (p.1 + 1) * p.2 + p.2 ^ 2 : ℕ) by
@@ -155,7 +169,9 @@ private noncomputable def emb (r : ℝ) (hr : r ^ 2 = r + 1) : GoldenInt →+* �
   { toFun := fun x ↦ (x.re : ℝ) + (x.im : ℝ) * r
     map_one' := by simp, map_zero' := by simp, map_add' := fun _ _ ↦ by simp; ring
     map_mul' := fun x y ↦ by simp; linear_combination -(x.im : ℝ) * (y.im : ℝ) * hr }
+
 private noncomputable abbrev emb1 : GoldenInt →+* ℝ := emb φ Real.goldenRatio_sq
+
 private noncomputable abbrev emb2 : GoldenInt →+* ℝ := emb ψ Real.goldenConj_sq
 
 private lemma emb1_mul_emb2 (x : GoldenInt) : emb1 x * emb2 x = (norm x : ℝ) := by
@@ -185,8 +201,10 @@ private lemma norm_eq_zero_iff (x : GoldenInt) : norm x = 0 ↔ x = 0 := by
 
 private lemma absNorm_eq_zero_iff (x : GoldenInt) : absNorm x = 0 ↔ x = 0 := by
   rw [absNorm, Int.natAbs_eq_zero, norm_eq_zero_iff]
+
 private lemma absNorm_ne_zero_iff (x : GoldenInt) : absNorm x ≠ 0 ↔ x ≠ 0 :=
   (absNorm_eq_zero_iff x).not
+
 private lemma canon_ne_zero (p : ℕ × ℕ) : canon p ≠ 0 := by
   rw [← absNorm_ne_zero_iff, absNorm_canon]; positivity
 
@@ -637,6 +655,7 @@ private lemma card_canonSet_mul {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmn : Nat
 /-! #### Prime-power counting in `ℤ[φ]` -/
 
 private def pi5 : GoldenInt := ⟨-1, 2⟩
+
 private lemma absNorm_pi5 : absNorm pi5 = 5 := by decide
 
 private lemma pi5_dvd_of_five_dvd_absNorm {x : GoldenInt} (h : 5 ∣ absNorm x) : pi5 ∣ x := by

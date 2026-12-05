@@ -44,6 +44,7 @@ open MeasureTheory MvPolynomial Set Filter TopologicalSpace TauCeti TauCeti.PDE
 open scoped ENNReal Gradient InnerProductSpace NNReal Topology
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev PolySub (d k : ℕ) := Module.polyFunSubmodule (Euc d) k
 
 private theorem piLp2_ext {Y : Type*} {u v : PiLp 2 (fun _ : Fin 2 ↦ Y)}

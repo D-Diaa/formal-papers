@@ -20,15 +20,29 @@ import TauCeti.RingTheory.KrullDimension.FiniteType
 import TauCeti.RingTheory.MvPolynomial.Dominant
 
 /-!
-# Veronese Re-Embedding, Two-Jet Surjectivity, and Irreducible Dual Hypersurfaces
+# Veronese Re-Embedding, Two-Jet Surjectivity, and Dual-Variety Geometry
 
-Veronese re-embedding and dual-variety geometry of Deligne–Katz (*SGA 7 II*, Exposé XVII) and
-Deligne (*La conjecture de Weil. I*, §4) under standard Lean axioms: minimal Lefschetz Veronese
-degrees avoiding characteristic-`2` inseparability, closed Veronese immersions and projective line
-bundle powers, characteristic-universal `2`-jet surjectivity for `k ≥ 2`, explicit ordinary double
-point (ODP) quadratic forms in arbitrary characteristic, conormal incidence and fiber finrank, the
-Hessian–Jacobian irreducible dual hypersurface theorem, and smooth-locus non-divisibility of partial
-derivatives.
+Veronese re-embedding and dual-variety geometry in the setting of Deligne–Katz (*SGA 7 II*,
+Exposé XVII) and Deligne (*La conjecture de Weil. I*, §4): minimal Lefschetz Veronese degrees
+avoiding characteristic-`2` inseparability, closed Veronese immersions and asymptotic
+graded-algebra Veronese immersions, characteristic-universal `2`-jet surjectivity for `k ≥ 2`,
+explicit ordinary double point (ODP) quadratic forms in arbitrary characteristic, conormal
+incidence, dual varieties, conormal fiber finrank, and non-divisibility of partial derivatives by
+an irreducible homogeneous form.
+
+## Main declarations
+* `veroneseMinDegree`, `IsLefschetzVeroneseDegree`, `not_ringChar_dvd_veroneseMinDegree`,
+  `allPderivZeroSubmodule_veroneseMinDegree_eq_bot`: minimal Lefschetz Veronese degrees.
+* `isClosedImmersion_comp_veroneseEmbedding`,
+  `exists_asymptotic_veroneseGrading_closedImmersion`: closed Veronese immersions.
+* `twoJetLinearMap`, `surjective_twoJetLinearMap_of_two_le`: characteristic-universal `2`-jet
+  surjectivity for `k ≥ 2`.
+* `IsOrdinaryQuadraticForm`, `stdOrdinaryQuadric`, `exists_veronese_ordinaryQuadratic_at`:
+  ordinary double point quadratic forms realized by Veronese `2`-jets in arbitrary characteristic.
+* `tangentHyperplaneIncidence`, `dualVariety`, `dualConePoly`,
+  `fiber_tangentHyperplaneIncidence_finrank`: conormal incidence, dual variety, and fiber finrank.
+* `dualHypersurfaceSmoothLocus`, `not_dvd_pderiv_of_irreducible`: smooth locus of a dual
+  hypersurface and non-divisibility of nonzero partial derivatives by an irreducible form.
 
 ## References
 * P. Deligne and N. M. Katz (eds.), *Groupes de monodromie en géométrie algébrique. II* (SGA 7 II),
@@ -46,7 +60,7 @@ open scoped BigOperators LinearAlgebra.Projectivization Matrix
 
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
-/-! ### Section 1: Veronese Re-Embedding and Irreducible Dual Hypersurface -/
+/-! ### Section 1: Veronese Re-Embedding, Two-Jets, ODPs, and Conormal Geometry -/
 
 /-- Minimal Lefschetz Veronese degree avoiding char-`2` inseparability: `3` if `p = 2`, else `2`. -/
 @[expose] def veroneseMinDegree (p : ℕ) : ℕ := if p = 2 then 3 else 2

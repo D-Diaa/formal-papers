@@ -69,6 +69,7 @@ private lemma sum_by_parts_fin' {N : ℕ} (a b : Fin (N + 1) → ℝ) :
       a 0 + b (Fin.last N) + ∑ k : Fin N, (b k.castSucc + a k.succ) := by
   rw [Finset.sum_add_distrib, Fin.sum_univ_succ, Fin.sum_univ_castSucc, Finset.sum_add_distrib]
   ring
+
 private lemma sum_fin_single_succ' {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : ℕ}
     (F : Fin M → StrongDual ℝ E) {j : Fin (M + 1)} (hj : j.1 + 1 < M + 1) (v : E) :
     (∑ k : Fin M, F k ((Pi.single j.succ v : Fin (M + 2) → E) k.castSucc.succ)) =
@@ -79,6 +80,7 @@ private lemma sum_fin_single_succ' {E : Type*} [NormedAddCommGroup E] [NormedSpa
   · intro k _ hk
     rw [Pi.single_eq_of_ne (fun h ↦ hk (Fin.ext (Nat.succ.inj (congrArg Fin.val h)))), map_zero]
   · intro hk0; exact absurd (Finset.mem_univ k₀) hk0
+
 private lemma sum_forcedVirtualWork_of_fix {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {FdMinus FdPlus : E → E → StrongDual ℝ E} {M : ℕ} (q δq : Fin (M + 2) → E)
     (hfix : IsFixedEndpointVariation δq) :
@@ -89,6 +91,7 @@ private lemma sum_forcedVirtualWork_of_fix {E : Type*} [NormedAddCommGroup E] [N
   rw [sum_by_parts_fin']
   simp only [Fin.castSucc_zero, Fin.succ_last, hfix.1, hfix.2, map_zero, add_zero, zero_add]
   exact Finset.sum_congr rfl fun k _ ↦ by simp only [add_apply, Fin.succ_castSucc]
+
 private lemma strongDual_pi_apply {n : ℕ} (φ : StrongDual ℝ (Fin n → ℝ)) (v : Fin n → ℝ) :
     φ v = ∑ i : Fin n, φ (Pi.single i 1) * v i := by
   have hv : v = ∑ i : Fin n, v i • (Pi.single i (1 : ℝ) : Fin n → ℝ) := by
@@ -108,6 +111,7 @@ def IsForcedDiscreteEulerLagrange (Ld : E → E → ℝ) (FdMinus FdPlus : E →
     fderiv ℝ (fun y ↦ Ld (q j.castSucc) y) (q j.succ) +
       fderiv ℝ (fun x ↦ Ld x (q ⟨j.1 + 2, by omega⟩)) (q j.succ) +
       FdPlus (q j.castSucc) (q j.succ) + FdMinus (q j.succ) (q ⟨j.1 + 2, by omega⟩) = 0
+
 @[simp, grind =] lemma isForcedDiscreteEulerLagrange_iff {Ld : E → E → ℝ}
     {FdMinus FdPlus : E → E → StrongDual ℝ E} {N : ℕ} {q : Fin (N + 1) → E} :
     IsForcedDiscreteEulerLagrange Ld FdMinus FdPlus q ↔
@@ -116,6 +120,7 @@ def IsForcedDiscreteEulerLagrange (Ld : E → E → ℝ) (FdMinus FdPlus : E →
           fderiv ℝ (fun x ↦ Ld x (q ⟨j.1 + 2, by omega⟩)) (q j.succ) +
           FdPlus (q j.castSucc) (q j.succ) + FdMinus (q j.succ) (q ⟨j.1 + 2, by omega⟩) = 0 :=
   Iff.rfl
+
 private lemma forcedDiscreteLA_single_eval {Ld : E → E → ℝ}
     {FdMinus FdPlus : E → E → StrongDual ℝ E} {M : ℕ} {q : Fin (M + 2) → E}
     (hLd : ∀ j : Fin (M + 1), DifferentiableAt ℝ (Function.uncurry Ld) (q j.castSucc, q j.succ))
@@ -147,6 +152,7 @@ private lemma forcedDiscreteLA_single_eval {Ld : E → E → ℝ}
     (Fin.ext rfl : (⟨j.1, by omega⟩ : Fin M).succ = (⟨j.1 + 1, hj⟩ : Fin (M + 1))),
     (Fin.ext rfl : (⟨j.1, by omega⟩ : Fin M).succ.succ = (⟨j.1 + 2, by omega⟩ : Fin (M + 2))),
     add_assoc] using hcomb
+
 private lemma forcedDiscreteLA_of_pairing_zero {Ld : E → E → ℝ}
     {FdMinus FdPlus : E → E → StrongDual ℝ E} {M : ℕ} {q δq : Fin (M + 2) → E}
     (hLd : ∀ j : Fin (M + 1), DifferentiableAt ℝ (Function.uncurry Ld) (q j.castSucc, q j.succ))
@@ -166,6 +172,7 @@ private lemma forcedDiscreteLA_of_pairing_zero {Ld : E → E → ℝ}
   have hk : k.castSucc.1 < M := k.isLt; have hkel := hpair k.castSucc (by omega)
   rw [(Fin.ext rfl : (⟨k.castSucc.1 + 2, by omega⟩ : Fin (M + 2)) = k.succ.succ)] at hkel
   simpa [add_apply, add_assoc] using hkel
+
 /-- Forced Discrete Lagrange–d'Alembert Principle: stationarity of the discrete action variation
 balanced by discrete virtual work under all fixed-endpoint variations is equivalent to
 `IsForcedDiscreteEulerLagrange`. -/
@@ -225,6 +232,7 @@ theorem exists_transpose_mulVec_iff_forall_mulVec_eq_zero {m n : ℕ}
       ext r; simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.single_apply]
     rw [hcol, map_sum] at hψi; rw [← hψi]
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, map_smul, smul_eq_mul]
+
 private lemma exists_transpose_mulVec_strongDual_iff {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (φ : StrongDual ℝ (Fin n → ℝ)) :
     (∃ lam : Fin m → ℝ, ∀ i : Fin n, φ (Pi.single i 1) = Aᵀ.mulVec lam i) ↔
@@ -240,32 +248,38 @@ def discreteConstraintMap {m n : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (F
     (Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ))
     (q q' : Fin n → ℝ) : Fin m → ℝ :=
   (A (Ψ₁ q q').1).mulVec (Ψ₁ q q').2 + b (Ψ₁ q q').1
+
 lemma discreteConstraintMap_def {m n : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
     (b : (Fin n → ℝ) → (Fin m → ℝ))
     (Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ)) (q q' : Fin n → ℝ) :
     discreteConstraintMap A b Ψ₁ q q' =
       (A (Ψ₁ q q').1).mulVec (Ψ₁ q q').2 + b (Ψ₁ q q').1 := rfl
+
 @[simp, grind =] lemma discreteConstraintMap_apply {m n : ℕ}
     (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ) (b : (Fin n → ℝ) → (Fin m → ℝ))
     (Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ))
     (q q' : Fin n → ℝ) (r : Fin m) :
     discreteConstraintMap A b Ψ₁ q q' r =
       (A (Ψ₁ q q').1).mulVec (Ψ₁ q q').2 r + b (Ψ₁ q q').1 r := rfl
+
 /-- Discrete constraint submanifold `{ (q, q') | discreteConstraintMap A b Ψ₁ q q' = 0 }`. -/
 def discreteConstraintSet {m n : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
     (b : (Fin n → ℝ) → (Fin m → ℝ))
     (Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ)) :
     Set ((Fin n → ℝ) × (Fin n → ℝ)) :=
   {p | discreteConstraintMap A b Ψ₁ p.1 p.2 = 0}
+
 lemma discreteConstraintSet_def {m n : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
     (b : (Fin n → ℝ) → (Fin m → ℝ))
     (Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ)) :
     discreteConstraintSet A b Ψ₁ = {p | discreteConstraintMap A b Ψ₁ p.1 p.2 = 0} := rfl
+
 @[simp, grind =] lemma mem_discreteConstraintSet_iff {m n : ℕ}
     {A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ} {b : (Fin n → ℝ) → (Fin m → ℝ)}
     {Ψ₁ : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) × (Fin n → ℝ)}
     {p : (Fin n → ℝ) × (Fin n → ℝ)} :
     p ∈ discreteConstraintSet A b Ψ₁ ↔ discreteConstraintMap A b Ψ₁ p.1 p.2 = 0 := Iff.rfl
+
 /-- Diagonal membership in `discreteConstraintSet`: if `(Ψ₁ q q).2 = 0` and `b (Ψ₁ q q).1 = 0`,
 then `(q, q) ∈ discreteConstraintSet A b Ψ₁`. -/
 theorem mem_discreteConstraintSet_diag {m n : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
@@ -274,19 +288,23 @@ theorem mem_discreteConstraintSet_diag {m n : ℕ} (A : (Fin n → ℝ) → Matr
     (q : Fin n → ℝ) (hvel : (Ψ₁ q q).2 = 0) (hb : b (Ψ₁ q q).1 = 0) :
     (q, q) ∈ discreteConstraintSet A b Ψ₁ := by
   simp [mem_discreteConstraintSet_iff, discreteConstraintMap_def, hvel, hb]
+
 /-- Admissible nonholonomic variation predicate: fixed-endpoint variation `δq` lying in
 `ker A(q_i)` at every node `i`. -/
 def IsAdmissibleVariation {m n N : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
     (q δq : Fin (N + 1) → Fin n → ℝ) : Prop :=
   IsFixedEndpointVariation δq ∧ ∀ i : Fin (N + 1), (A (q i)).mulVec (δq i) = 0
+
 lemma isAdmissibleVariation_def {m n N : ℕ} (A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ)
     (q δq : Fin (N + 1) → Fin n → ℝ) :
     IsAdmissibleVariation A q δq =
       (IsFixedEndpointVariation δq ∧ ∀ i : Fin (N + 1), (A (q i)).mulVec (δq i) = 0) := rfl
+
 @[simp, grind =] lemma isAdmissibleVariation_iff {m n N : ℕ}
     {A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ} {q δq : Fin (N + 1) → Fin n → ℝ} :
     IsAdmissibleVariation A q δq ↔
       IsFixedEndpointVariation δq ∧ ∀ i : Fin (N + 1), (A (q i)).mulVec (δq i) = 0 := Iff.rfl
+
 private lemma isAdmissibleVariation_single {m n N : ℕ}
     {A : (Fin n → ℝ) → Matrix (Fin m) (Fin n) ℝ} {q : Fin (N + 1) → Fin n → ℝ}
     {i : Fin (N + 1)} (hi0 : 0 < i.1) (hiN : i.1 < N) {v : Fin n → ℝ}
@@ -295,6 +313,7 @@ private lemma isAdmissibleVariation_single {m n N : ℕ}
     by_cases hk : k = i
     · subst hk; simpa using hv
     · simp [Pi.single_eq_of_ne hk]⟩
+
 /-- Forced nonholonomic discrete Euler–Lagrange equations on `Fin n → ℝ`: every panel satisfies
 `discreteConstraintMap = 0`, and at every interior node `q_{j+1}` the forced Euler–Lagrange
 residual lies in the column space of `A(q_{j+1})ᵀ`. -/
@@ -309,6 +328,7 @@ def IsNonholonomicForcedDiscreteEL {m n N : ℕ} (Ld : (Fin n → ℝ) → (Fin 
         fderiv ℝ (fun x ↦ Ld x (q ⟨j.1 + 2, by omega⟩)) (q j.succ) +
         FdPlus (q j.castSucc) (q j.succ) + FdMinus (q j.succ) (q ⟨j.1 + 2, by omega⟩))
         (Pi.single i 1) = (A (q j.succ))ᵀ.mulVec lam i
+
 @[simp, grind =] lemma isNonholonomicForcedDiscreteEL_iff {m n N : ℕ}
     {Ld : (Fin n → ℝ) → (Fin n → ℝ) → ℝ}
     {FdMinus FdPlus : (Fin n → ℝ) → (Fin n → ℝ) → StrongDual ℝ (Fin n → ℝ)}
@@ -322,6 +342,7 @@ def IsNonholonomicForcedDiscreteEL {m n N : ℕ} (Ld : (Fin n → ℝ) → (Fin 
             fderiv ℝ (fun x ↦ Ld x (q ⟨j.1 + 2, by omega⟩)) (q j.succ) +
             FdPlus (q j.castSucc) (q j.succ) + FdMinus (q j.succ) (q ⟨j.1 + 2, by omega⟩))
             (Pi.single i 1) = (A (q j.succ))ᵀ.mulVec lam i := Iff.rfl
+
 /-- Forced Nonholonomic Discrete Lagrange–d'Alembert Theorem: discrete constraint feasibility
 together with stationarity under all admissible variations `IsAdmissibleVariation A q δq` is
 equivalent to `IsNonholonomicForcedDiscreteEL` (with no full-row-rank assumption on `A`). -/
@@ -358,18 +379,24 @@ section DiscreteHerglotzBasic
 variable {E : Type*} (Ld : E → E → ℝ → ℝ → ℝ)
 /-- First action partial derivative `∂₃ Ld(q₀, q₁, z₀, z₁)` with respect to `z₀`. -/
 noncomputable def discreteHerglotzD3 (q₀ q₁ : E) (z₀ z₁ : ℝ) : ℝ := deriv (fun w ↦ Ld q₀ q₁ w z₁) z₀
+
 lemma discreteHerglotzD3_def (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteHerglotzD3 Ld q₀ q₁ z₀ z₁ = deriv (fun w ↦ Ld q₀ q₁ w z₁) z₀ := rfl
+
 /-- Second action partial derivative `∂₄ Ld(q₀, q₁, z₀, z₁)` with respect to `z₁`. -/
 noncomputable def discreteHerglotzD4 (q₀ q₁ : E) (z₀ z₁ : ℝ) : ℝ := deriv (fun w ↦ Ld q₀ q₁ z₀ w) z₁
+
 lemma discreteHerglotzD4_def (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteHerglotzD4 Ld q₀ q₁ z₀ z₁ = deriv (fun w ↦ Ld q₀ q₁ z₀ w) z₁ := rfl
+
 /-- Discrete Herglotz action evolution `z_{j+1} - z_j = h * Ld(q_j, q_{j+1}, z_j, z_{j+1})`. -/
 def IsDiscreteHerglotzAction (h : ℝ) {N : ℕ} (q : Fin (N + 1) → E) (z : Fin (N + 1) → ℝ) : Prop :=
   ∀ j : Fin N, z j.succ - z j.castSucc = h * Ld (q j.castSucc) (q j.succ) (z j.castSucc) (z j.succ)
+
 lemma isDiscreteHerglotzAction_def (h : ℝ) {N : ℕ} (q : Fin (N + 1) → E) (z : Fin (N + 1) → ℝ) :
     IsDiscreteHerglotzAction Ld h q z = (∀ j : Fin N,
       z j.succ - z j.castSucc = h * Ld (q j.castSucc) (q j.succ) (z j.castSucc) (z j.succ)) := rfl
+
 @[simp, grind =] lemma isDiscreteHerglotzAction_iff {Ld} {h : ℝ} {N : ℕ}
     {q : Fin (N + 1) → E} {z : Fin (N + 1) → ℝ} :
     IsDiscreteHerglotzAction Ld h q z ↔ ∀ j : Fin N,
@@ -382,19 +409,25 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- First spatial partial Fréchet derivative `D₁ Ld(q₀, q₁, z₀, z₁)`. -/
 noncomputable def discreteHerglotzD1 (Ld : E → E → ℝ → ℝ → ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     StrongDual ℝ E := fderiv ℝ (fun x ↦ Ld x q₁ z₀ z₁) q₀
+
 lemma discreteHerglotzD1_def (Ld : E → E → ℝ → ℝ → ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteHerglotzD1 Ld q₀ q₁ z₀ z₁ = fderiv ℝ (fun x ↦ Ld x q₁ z₀ z₁) q₀ := rfl
+
 @[simp, grind =] lemma discreteHerglotzD1_apply (Ld : E → E → ℝ → ℝ → ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) (v : E) :
     discreteHerglotzD1 Ld q₀ q₁ z₀ z₁ v = fderiv ℝ (fun x ↦ Ld x q₁ z₀ z₁) q₀ v := rfl
+
 /-- Second spatial partial Fréchet derivative `D₂ Ld(q₀, q₁, z₀, z₁)`. -/
 noncomputable def discreteHerglotzD2 (Ld : E → E → ℝ → ℝ → ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     StrongDual ℝ E := fderiv ℝ (fun y ↦ Ld q₀ y z₀ z₁) q₁
+
 lemma discreteHerglotzD2_def (Ld : E → E → ℝ → ℝ → ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteHerglotzD2 Ld q₀ q₁ z₀ z₁ = fderiv ℝ (fun y ↦ Ld q₀ y z₀ z₁) q₁ := rfl
+
 @[simp, grind =] lemma discreteHerglotzD2_apply (Ld : E → E → ℝ → ℝ → ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) (v : E) :
     discreteHerglotzD2 Ld q₀ q₁ z₀ z₁ v = fderiv ℝ (fun y ↦ Ld q₀ y z₀ z₁) q₁ v := rfl
+
 private lemma fderiv_pi_single_eq_deriv_update {n : ℕ} {f : (Fin n → ℝ) → ℝ} {q : Fin n → ℝ}
     (i : Fin n) (hf : DifferentiableAt ℝ f q) :
     fderiv ℝ f q (Pi.single i 1) = deriv (fun x ↦ f (Function.update q i x)) (q i) := by
@@ -407,6 +440,7 @@ private lemma fderiv_pi_single_eq_deriv_update {n : ℕ} {f : (Fin n → ℝ) �
   have hf' : HasFDerivAt f (fderiv ℝ f q) (Function.update q i (q i)) := by
     simpa [Function.update_eq_self] using hf.hasFDerivAt
   exact (hf'.comp_hasDerivAt (q i) hupd).deriv.symm
+
 /-- Coordinate partial evaluation of `discreteHerglotzD1` on `Fin n → ℝ` along `Pi.single i 1`. -/
 theorem discreteHerglotzD1_single {n : ℕ} {Ld : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ → ℝ}
     {q₀ q₁ : Fin n → ℝ} {z₀ z₁ : ℝ} (i : Fin n)
@@ -416,6 +450,7 @@ theorem discreteHerglotzD1_single {n : ℕ} {Ld : (Fin n → ℝ) → (Fin n →
       deriv (fun x ↦ Ld (Function.update q₀ i x) q₁ z₀ z₁) (q₀ i) :=
   fderiv_pi_single_eq_deriv_update i (hLd.comp (f := fun x : Fin n → ℝ ↦ (x, q₁, z₀, z₁)) q₀
     (differentiableAt_id.prodMk (differentiableAt_const (q₁, z₀, z₁))))
+
 /-- Coordinate partial evaluation of `discreteHerglotzD2` on `Fin n → ℝ` along `Pi.single i 1`. -/
 theorem discreteHerglotzD2_single {n : ℕ} {Ld : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ → ℝ}
     {q₀ q₁ : Fin n → ℝ} {z₀ z₁ : ℝ} (i : Fin n)
@@ -426,6 +461,7 @@ theorem discreteHerglotzD2_single {n : ℕ} {Ld : (Fin n → ℝ) → (Fin n →
   fderiv_pi_single_eq_deriv_update i (hLd.comp (f := fun y : Fin n → ℝ ↦ (q₀, y, z₀, z₁)) q₁
     ((differentiableAt_const q₀).prodMk
       (differentiableAt_id.prodMk (differentiableAt_const (z₀, z₁)))))
+
 /-- Discrete generalized (Herglotz) Euler–Lagrange equations on a real normed space `E`. -/
 def IsDiscreteHerglotzEL (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ) {N : ℕ}
     (q : Fin (N + 1) → E) (z : Fin (N + 1) → ℝ) : Prop :=
@@ -436,6 +472,7 @@ def IsDiscreteHerglotzEL (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ) {N : �
         (1 - h * discreteHerglotzD4 Ld (q j.castSucc) (q j.succ)
           (z j.castSucc) (z j.succ))) •
         discreteHerglotzD2 Ld (q j.castSucc) (q j.succ) (z j.castSucc) (z j.succ) = 0
+
 @[simp, grind =] lemma isDiscreteHerglotzEL_iff {Ld : E → E → ℝ → ℝ → ℝ} {h : ℝ} {N : ℕ}
     {q : Fin (N + 1) → E} {z : Fin (N + 1) → ℝ} :
     IsDiscreteHerglotzEL Ld h q z ↔
@@ -977,28 +1014,34 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def discreteContactMomentumMinus (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) : StrongDual ℝ E :=
   (-(h / (1 + h * discreteHerglotzD3 Ld q₀ q₁ z₀ z₁))) • discreteHerglotzD1 Ld q₀ q₁ z₀ z₁
+
 lemma discreteContactMomentumMinus_def (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteContactMomentumMinus Ld h q₀ q₁ z₀ z₁ =
       (-(h / (1 + h * discreteHerglotzD3 Ld q₀ q₁ z₀ z₁))) •
         discreteHerglotzD1 Ld q₀ q₁ z₀ z₁ := rfl
+
 @[simp, grind =] lemma discreteContactMomentumMinus_apply (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) (v : E) :
     discreteContactMomentumMinus Ld h q₀ q₁ z₀ z₁ v =
       -(h / (1 + h * discreteHerglotzD3 Ld q₀ q₁ z₀ z₁)) *
         discreteHerglotzD1 Ld q₀ q₁ z₀ z₁ v := rfl
+
 /-- Right discrete contact momentum `(h / (1 - h * ∂₄ Ld)) • D₂ Ld(q₀, q₁, z₀, z₁)`. -/
 noncomputable def discreteContactMomentumPlus (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) : StrongDual ℝ E :=
   (h / (1 - h * discreteHerglotzD4 Ld q₀ q₁ z₀ z₁)) • discreteHerglotzD2 Ld q₀ q₁ z₀ z₁
+
 lemma discreteContactMomentumPlus_def (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ) (q₀ q₁ : E) (z₀ z₁ : ℝ) :
     discreteContactMomentumPlus Ld h q₀ q₁ z₀ z₁ =
       (h / (1 - h * discreteHerglotzD4 Ld q₀ q₁ z₀ z₁)) •
         discreteHerglotzD2 Ld q₀ q₁ z₀ z₁ := rfl
+
 @[simp, grind =] lemma discreteContactMomentumPlus_apply (Ld : E → E → ℝ → ℝ → ℝ) (h : ℝ)
     (q₀ q₁ : E) (z₀ z₁ : ℝ) (v : E) :
     discreteContactMomentumPlus Ld h q₀ q₁ z₀ z₁ v =
       (h / (1 - h * discreteHerglotzD4 Ld q₀ q₁ z₀ z₁)) *
         discreteHerglotzD2 Ld q₀ q₁ z₀ z₁ v := rfl
+
 /-- Momentum-matching equivalence for discrete Herglotz mechanics: under `h ≠ 0`,
 `1 + h * ∂₃ Ld ≠ 0`, and `1 - h * ∂₄ Ld ≠ 0`, `IsDiscreteHerglotzEL` holds iff right and left
 discrete contact momenta match across every interior node. -/
@@ -1089,6 +1132,7 @@ theorem mpullback_innerProductContactForm_of_discreteHerglotzStep
     have := congrArg (fun t ↦ (1 - h * discreteHerglotzD4 Ld x.1 (Φ x).1 x.2.2 (Φ x).2.2) * t) hp
     field_simp [hD4] at this; linarith
   rw [div_mul_eq_mul_div, eq_div_iff_mul_eq hD4]; linarith
+
 /-- Any global diffeomorphism `e` of `V × V × ℝ` realizing a nondegenerate discrete Herglotz step
 is a contactomorphism of `TauCeti.innerProductContactForm V`. -/
 theorem isContactomorphism_of_discreteHerglotzStep
@@ -1113,6 +1157,7 @@ theorem isContactomorphism_of_discreteHerglotzStep
   have hc := div_ne_zero (hD3 x) (hD4 x)
   ext v; simp only [TauCeti.SmoothForm.mem_kerDistribution, hpb,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, mul_eq_zero, hc, false_or]
+
 /-- When the discrete Herglotz conformal factor `(1 + h * ∂₃ Ld) / (1 - h * ∂₄ Ld)` is positive
 everywhere, the discrete contact step `e` preserves the coorientation of
 `TauCeti.innerProductContactForm V`. -/
@@ -1145,6 +1190,7 @@ end ContactomorphismBridge
 section Witnesses
 private noncomputable def dampedFreeParticleLd : ℝ → ℝ → ℝ → ℝ → ℝ :=
   fun q₀ q₁ z₀ z₁ ↦ (q₁ - q₀) ^ 2 / 2 - (z₀ + z₁) / 2
+
 private lemma hasStrictFDerivAt_dampedFreeParticleLd (q₀ q₁ z₀ z₁ : ℝ) :
     ∃ L' : (ℝ × ℝ × ℝ × ℝ) →L[ℝ] ℝ, HasStrictFDerivAt (fun t : ℝ × ℝ × ℝ × ℝ ↦
       dampedFreeParticleLd t.1 t.2.1 t.2.2.1 t.2.2.2) L' (q₀, q₁, z₀, z₁) := by
@@ -1155,6 +1201,7 @@ private lemma hasStrictFDerivAt_dampedFreeParticleLd (q₀ q₁ z₀ z₁ : ℝ)
       (((contDiff_fst.comp (contDiff_snd.comp contDiff_snd)).add
         (contDiff_snd.comp (contDiff_snd.comp contDiff_snd))).div_const 2)
   exact ⟨_, hcd.contDiffAt.hasStrictFDerivAt_fderiv (by simp)⟩
+
 private lemma dampedFreeParticleLd_D1 (q₀ q₁ z₀ z₁ v : ℝ) :
     discreteHerglotzD1 dampedFreeParticleLd q₀ q₁ z₀ z₁ v = -(q₁ - q₀) * v := by
   have hd : HasDerivAt (fun x : ℝ ↦ (q₁ - x) ^ 2 / 2 - (z₀ + z₁) / 2) (-(q₁ - q₀)) q₀ := by
@@ -1162,6 +1209,7 @@ private lemma dampedFreeParticleLd_D1 (q₀ q₁ z₀ z₁ v : ℝ) :
       ((z₀ + z₁) / 2) using 1; ring
   change fderiv ℝ (fun x : ℝ ↦ (q₁ - x) ^ 2 / 2 - (z₀ + z₁) / 2) q₀ v = _
   rw [hd.hasFDerivAt.fderiv]; simp [mul_comm]
+
 private lemma dampedFreeParticleLd_D2 (q₀ q₁ z₀ z₁ v : ℝ) :
     discreteHerglotzD2 dampedFreeParticleLd q₀ q₁ z₀ z₁ v = (q₁ - q₀) * v := by
   have hd : HasDerivAt (fun y : ℝ ↦ (y - q₀) ^ 2 / 2 - (z₀ + z₁) / 2) (q₁ - q₀) q₁ := by
@@ -1169,16 +1217,19 @@ private lemma dampedFreeParticleLd_D2 (q₀ q₁ z₀ z₁ v : ℝ) :
       ((z₀ + z₁) / 2) using 1; ring
   change fderiv ℝ (fun y : ℝ ↦ (y - q₀) ^ 2 / 2 - (z₀ + z₁) / 2) q₁ v = _
   rw [hd.hasFDerivAt.fderiv]; simp [mul_comm]
+
 private lemma dampedFreeParticleLd_D3 (q₀ q₁ z₀ z₁ : ℝ) :
     discreteHerglotzD3 dampedFreeParticleLd q₀ q₁ z₀ z₁ = -(1 / 2) := by
   have hd : HasDerivAt (fun w : ℝ ↦ (q₁ - q₀) ^ 2 / 2 - (w + z₁) / 2) (-(1 / 2)) z₀ := by
     convert (((hasDerivAt_id' z₀).add_const z₁).div_const 2).const_sub ((q₁ - q₀) ^ 2 / 2) using 1
   exact hd.deriv
+
 private lemma dampedFreeParticleLd_D4 (q₀ q₁ z₀ z₁ : ℝ) :
     discreteHerglotzD4 dampedFreeParticleLd q₀ q₁ z₀ z₁ = -(1 / 2) := by
   have hd : HasDerivAt (fun w : ℝ ↦ (q₁ - q₀) ^ 2 / 2 - (z₀ + w) / 2) (-(1 / 2)) z₁ := by
     convert (((hasDerivAt_id' z₁).const_add z₀).div_const 2).const_sub ((q₁ - q₀) ^ 2 / 2) using 1
   exact hd.deriv
+
 /-- Global diffeomorphism `(q, p, z) ↦ (q + p / 2, p / 3, z / 3 + p ^ 2 / 12)` on `ℝ × ℝ × ℝ`
 realizing the `h = 1` midpoint contact integrator for the damped free particle
 `Ld(q₀, q₁, z₀, z₁) = (q₁ - q₀)² / 2 - (z₀ + z₁) / 2`. -/
@@ -1198,9 +1249,11 @@ noncomputable def dampedFreeParticleContactStep :
       ((contDiff_const.mul (contDiff_fst.comp contDiff_snd)).prodMk
         ((contDiff_const.mul (contDiff_snd.comp contDiff_snd)).sub
           ((contDiff_const.mul ((contDiff_fst.comp contDiff_snd).pow 2)).div_const 4)))).contMDiff
+
 @[simp, grind =] lemma dampedFreeParticleContactStep_apply (x : ℝ × ℝ × ℝ) :
     dampedFreeParticleContactStep x = (x.1 + x.2.1 / 2, x.2.1 / 3, x.2.2 / 3 + x.2.1 ^ 2 / 12) :=
   rfl
+
 /-- Positive coorientation witness: `dampedFreeParticleContactStep` preserves the coorientation of
 `TauCeti.innerProductContactForm ℝ` (its pullback multiplier is `1 / 3 > 0`). -/
 theorem preservesCoorientation_dampedFreeParticleContactStep :
@@ -1222,12 +1275,14 @@ theorem preservesCoorientation_dampedFreeParticleContactStep :
     (fun _ ↦ by rw [dampedFreeParticleLd_D3]; norm_num)
     (fun _ ↦ by rw [dampedFreeParticleLd_D4]; norm_num)
     (fun _ ↦ by rw [dampedFreeParticleLd_D3, dampedFreeParticleLd_D4]; norm_num)
+
 /-- Positive contactomorphism witness: `dampedFreeParticleContactStep` is a contactomorphism of
 `TauCeti.innerProductContactForm ℝ` with exact conformal factor `1 / 3`. -/
 theorem isContactomorphism_dampedFreeParticleContactStep :
     dampedFreeParticleContactStep.IsContactomorphism (TauCeti.innerProductContactForm ℝ)
       (TauCeti.innerProductContactForm ℝ) :=
   preservesCoorientation_dampedFreeParticleContactStep.isContactomorphism
+
 /-- Negative sharpness witness: on `dampedFreeParticleLd` with `h = 1`, the `3`-node spike
 `q = (0, 1, 0)` with its exact discrete Herglotz action `z = (0, 1/3, 4/9)` violates
 `IsDiscreteHerglotzEL` and therefore fails discrete Herglotz terminal stationarity. -/

@@ -553,16 +553,19 @@ def LocalizedHomotopyMonoidal : Type u₁ :=
 instance instCategoryLocalizedHomotopyMonoidal : Category.{v₁} (LocalizedHomotopyMonoidal L) :=
   inferInstanceAs (Category.{v₁} (LocalizedMonoidal (CofibrantObject.ι (C := C) ⋙ L)
     (weakEquivalences (CofibrantObject C)) (Iso.refl (L.obj (𝟙_ C)))))
+
 /-- Derived localized monoidal category structure on `LocalizedHomotopyMonoidal L`. -/
 noncomputable instance instMonoidalCategoryLocalizedHomotopyMonoidal :
     MonoidalCategory (LocalizedHomotopyMonoidal L) :=
   inferInstanceAs (MonoidalCategory (LocalizedMonoidal (CofibrantObject.ι (C := C) ⋙ L)
     (weakEquivalences (CofibrantObject C)) (Iso.refl (L.obj (𝟙_ C)))))
+
 /-- Braided derived monoidal category structure on `LocalizedHomotopyMonoidal L`. -/
 noncomputable instance instBraidedCategoryLocalizedHomotopyMonoidal [BraidedCategory C] :
     BraidedCategory (LocalizedHomotopyMonoidal L) :=
   inferInstanceAs (BraidedCategory (LocalizedMonoidal (CofibrantObject.ι (C := C) ⋙ L)
     (weakEquivalences (CofibrantObject C)) (Iso.refl (L.obj (𝟙_ C)))))
+
 /-- Symmetric derived monoidal category structure on `LocalizedHomotopyMonoidal L`. -/
 noncomputable instance instSymmetricCategoryLocalizedHomotopyMonoidal [SymmetricCategory C] :
     SymmetricCategory (LocalizedHomotopyMonoidal L) :=
@@ -655,18 +658,23 @@ instance instMonoidalCategory [MonoidalCategory C] : MonoidalCategory (DiscreteH
 /-- `DiscreteHomotopy C` inherits `BraidedCategory` from `C`. -/
 instance instBraidedCategory [MonoidalCategory C] [BraidedCategory C] :
     BraidedCategory (DiscreteHomotopy C) := inferInstanceAs (BraidedCategory C)
+
 /-- `DiscreteHomotopy C` inherits `SymmetricCategory` from `C`. -/
 instance instSymmetricCategory [MonoidalCategory C] [SymmetricCategory C] :
     SymmetricCategory (DiscreteHomotopy C) := inferInstanceAs (SymmetricCategory C)
+
 /-- `DiscreteHomotopy C` inherits `CartesianMonoidalCategory` from `C`. -/
 instance instCartesianMonoidalCategory [CartesianMonoidalCategory C] :
     CartesianMonoidalCategory (DiscreteHomotopy C) := inferInstanceAs (CartesianMonoidalCategory C)
+
 /-- `DiscreteHomotopy C` inherits `MonoidalClosed` from `C`. -/
 instance instMonoidalClosed [MonoidalCategory C] [MonoidalClosed C] :
     MonoidalClosed (DiscreteHomotopy C) := inferInstanceAs (MonoidalClosed C)
+
 /-- `DiscreteHomotopy C` inherits `TensorPreservesInitial` from `C`. -/
 instance instTensorPreservesInitial [MonoidalCategory C] [TensorPreservesInitial C] :
     TensorPreservesInitial (DiscreteHomotopy C) := inferInstanceAs (TensorPreservesInitial C)
+
 /-- Every object of `DiscreteHomotopy C` is cofibrant. -/
 instance instIsCofibrant [HasInitial C] (X : DiscreteHomotopy C) : IsCofibrant X :=
   (isCofibrant_iff' X).mpr trivial
@@ -717,16 +725,20 @@ instance instMonoidalCategory [MonoidalCategory C] : MonoidalCategory (LeftIndis
 /-- `LeftIndiscreteHomotopy C` inherits `BraidedCategory` from `C`. -/
 instance instBraidedCategory [MonoidalCategory C] [BraidedCategory C] :
     BraidedCategory (LeftIndiscreteHomotopy C) := inferInstanceAs (BraidedCategory C)
+
 /-- `LeftIndiscreteHomotopy C` inherits `SymmetricCategory` from `C`. -/
 instance instSymmetricCategory [MonoidalCategory C] [SymmetricCategory C] :
     SymmetricCategory (LeftIndiscreteHomotopy C) := inferInstanceAs (SymmetricCategory C)
+
 /-- `LeftIndiscreteHomotopy C` inherits `CartesianMonoidalCategory` from `C`. -/
 instance instCartesianMonoidalCategory [CartesianMonoidalCategory C] :
     CartesianMonoidalCategory (LeftIndiscreteHomotopy C) :=
   inferInstanceAs (CartesianMonoidalCategory C)
+
 /-- `LeftIndiscreteHomotopy C` inherits `MonoidalClosed` from `C`. -/
 instance instMonoidalClosed [MonoidalCategory C] [MonoidalClosed C] :
     MonoidalClosed (LeftIndiscreteHomotopy C) := inferInstanceAs (MonoidalClosed C)
+
 /-- `LeftIndiscreteHomotopy C` inherits `TensorPreservesInitial` from `C`. -/
 instance instTensorPreservesInitial [MonoidalCategory C] [TensorPreservesInitial C] :
     TensorPreservesInitial (LeftIndiscreteHomotopy C) :=
@@ -787,9 +799,11 @@ namespace BoolSquareLeftProper
 noncomputable instance instCartesianMonoidalCategory :
     CartesianMonoidalCategory BoolSquareLeftProper :=
   SemilatticeInf.cartesianMonoidalCategory BoolSquareLeftProper
+
 /-- Braided monoidal structure on `(BoolSquareLeftProper, ⊓, ⊤)`. -/
 noncomputable instance instBraidedCategory : BraidedCategory BoolSquareLeftProper :=
   SemilatticeInf.braidedCategory BoolSquareLeftProper
+
 /-- Symmetric monoidal structure on `(BoolSquareLeftProper, ⊓, ⊤)`. -/
 noncomputable instance instSymmetricCategory : SymmetricCategory BoolSquareLeftProper :=
   CartesianMonoidalCategory.toSymmetricCategory

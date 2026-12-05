@@ -111,14 +111,17 @@ variable {R A B : Type*} [CommSemiring R]
 /-- Definitional unfolding of `PaperLib.LinearMap.leftPartialIntegral` as
 `PaperLib.LinearMap.vectorIntegral`. -/
 lemma leftPartialIntegral_def : leftPartialIntegral R A B = vectorIntegral R A B := rfl
+
 /-- Evaluating `PaperLib.LinearMap.leftPartialIntegral` on `a ⊗ₜ b` yields `μ a • b`. -/
 @[simp, grind =] lemma leftPartialIntegral_tmul (μ : Module.Dual R A) (a : A) (b : B) :
     leftPartialIntegral R A B μ (a ⊗ₜ[R] b) = μ a • b := rfl
+
 /-- Definitional unfolding of `PaperLib.LinearMap.rightPartialIntegral` via
 `TensorProduct.comm`. -/
 lemma rightPartialIntegral_def (ν : Module.Dual R B) :
     rightPartialIntegral R A B ν =
       (vectorIntegral R B A ν).comp (TensorProduct.comm R A B).toLinearMap := rfl
+
 /-- Evaluating `PaperLib.LinearMap.rightPartialIntegral` on `a ⊗ₜ b` yields `ν b • a`. -/
 @[simp, grind =] lemma rightPartialIntegral_tmul (ν : Module.Dual R B) (a : A) (b : B) :
     rightPartialIntegral R A B ν (a ⊗ₜ[R] b) = ν b • a := rfl
@@ -437,6 +440,7 @@ lemma rightTranslate_def (A : Submodule R (G → R)) [IsBiTranslationInvariant G
     (y : G) (f : A) :
     rightTranslate A y f =
       ⟨fun x ↦ (f : G → R) (x * y), IsBiTranslationInvariant.right_mem f.2 y⟩ := rfl
+
 /-- Pointwise evaluation of `rightTranslate A y f` at `x` gives `(f : G → R) (x * y)`. -/
 @[simp, grind =] lemma coe_rightTranslate_apply (A : Submodule R (G → R))
     [IsBiTranslationInvariant G A] (y : G) (f : A) (x : G) :
@@ -477,6 +481,7 @@ integral `fun y ↦ μ (R_y f)` belongs to `A` for every `f ∈ A`. -/
 lemma convShift_def (A : Submodule R (G → R)) [IsBiTranslationInvariant G A]
     (μ : convExtensive A) (f : A) :
     convShift A μ f = ⟨fun y ↦ μ.1 (rightTranslate A y f), μ.2 f⟩ := rfl
+
 /-- Pointwise evaluation of `convShift A μ f` at `y` gives `μ.1 (rightTranslate A y f)`. -/
 @[simp, grind =] lemma coe_convShift_apply (A : Submodule R (G → R))
     [IsBiTranslationInvariant G A] (μ : convExtensive A) (f : A) (y : G) :
@@ -582,9 +587,11 @@ theorem convExtensive_mul_nonneg [PartialOrder R] (A : Submodule R (G → R))
 /-- Definitional unfolding of `PaperLib.Submodule.convDirac`. -/
 lemma convDirac_def (A : Submodule R (G → R)) [IsBiTranslationInvariant G A] (g : G) :
     convDirac A g = ⟨diracLinearMap A g, fun f ↦ IsBiTranslationInvariant.left_mem f.2 g⟩ := rfl
+
 /-- The underlying dual functional of `convDirac A g` is `diracLinearMap A g`. -/
 @[simp, grind =] lemma coe_convDirac (A : Submodule R (G → R)) [IsBiTranslationInvariant G A]
     (g : G) : (convDirac A g : Module.Dual R A) = diracLinearMap A g := rfl
+
 /-- The Dirac functional at `1 : G` is the multiplicative unit of `convExtensive A`. -/
 @[simp] theorem convDirac_one (A : Submodule R (G → R)) [IsBiTranslationInvariant G A] :
     convDirac A 1 = 1 := rfl
@@ -759,11 +766,13 @@ variable {R G : Type*} [CommSemiring R] [Monoid G] [Fintype G]
 @[simp] theorem toConvExtensiveAlgEquiv_apply (w : MonoidAlgebra R G) :
     toConvExtensiveAlgEquiv R G w =
       Submodule.monoidAlgebraToConvExtensive (⊤ : Submodule R (G → R)) w := rfl
+
 /-- The underlying algebra homomorphism of `PaperLib.MonoidAlgebra.toConvExtensiveAlgEquiv` is
 `PaperLib.Submodule.monoidAlgebraToConvExtensive` on `⊤`. -/
 @[simp] theorem toAlgHom_toConvExtensiveAlgEquiv :
     (toConvExtensiveAlgEquiv R G).toAlgHom =
       Submodule.monoidAlgebraToConvExtensive (⊤ : Submodule R (G → R)) := rfl
+
 /-- The `g`-th coefficient of `(toConvExtensiveAlgEquiv R G).symm μ` evaluates `μ` at the
 indicator `Finsupp.single g 1`. -/
 @[simp] theorem coeff_toConvExtensiveAlgEquiv_symm_apply

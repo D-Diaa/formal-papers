@@ -46,14 +46,17 @@ variable {α : Type*} {M : ℕ}
 def stagedDigraph (V : Finset (Fin M × α))
     (E : Finset ((Fin M × α) × (Fin M × α))) : Digraph (Fin M × α) where
   Adj u v := u ∈ V ∧ v ∈ V ∧ (u, v) ∈ E ∧ v.1.val = u.1.val + 1
+
 /-- Definitional unfolding of `Combinatorics.Digraph.stagedDigraph`. -/
 theorem stagedDigraph_def (V : Finset (Fin M × α)) (E : Finset ((Fin M × α) × (Fin M × α))) :
     stagedDigraph V E = ⟨fun u v ↦ u ∈ V ∧ v ∈ V ∧ (u, v) ∈ E ∧ v.1.val = u.1.val + 1⟩ := rfl
+
 /-- Adjacency characterization for `Combinatorics.Digraph.stagedDigraph`. -/
 @[simp, grind =]
 theorem stagedDigraph_adj (V : Finset (Fin M × α)) (E : Finset ((Fin M × α) × (Fin M × α)))
     (u v : Fin M × α) :
     (stagedDigraph V E).Adj u v ↔ u ∈ V ∧ v ∈ V ∧ (u, v) ∈ E ∧ v.1.val = u.1.val + 1 := Iff.rfl
+
 /-- Every staged digraph is acyclic because stage indices strictly increase along arcs. -/
 theorem isAcyclic_stagedDigraph (V : Finset (Fin M × α))
     (E : Finset ((Fin M × α) × (Fin M × α))) : (stagedDigraph V E).IsAcyclic := by
@@ -71,6 +74,7 @@ noncomputable def stagedPaths [Fintype α] (V : Finset (Fin M × α))
   @Finset.filter _ (fun p : Fin M → α ↦ (∀ m : Fin M, (m, p m) ∈ V) ∧
     ∀ (m : Fin M) (hm : m.val + 1 < M),
       ((m, p m), (⟨m.val + 1, hm⟩, p ⟨m.val + 1, hm⟩)) ∈ E) (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `Combinatorics.Digraph.stagedPaths`. -/
 theorem stagedPaths_def [Fintype α] (V : Finset (Fin M × α))
     (E : Finset ((Fin M × α) × (Fin M × α))) :
@@ -78,6 +82,7 @@ theorem stagedPaths_def [Fintype α] (V : Finset (Fin M × α))
       ∀ (m : Fin M) (hm : m.val + 1 < M),
         ((m, p m), (⟨m.val + 1, hm⟩, p ⟨m.val + 1, hm⟩)) ∈ E)
       (Classical.decPred _) Finset.univ := rfl
+
 /-- Membership characterization for `Combinatorics.Digraph.stagedPaths`. -/
 @[simp, grind =]
 theorem mem_stagedPaths [Fintype α] (V : Finset (Fin M × α))
@@ -101,20 +106,24 @@ private theorem filter_classical_eq (P : Finset (Fin M → α)) (q : (Fin M → 
 noncomputable def pathVertexFlow (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     (m : Fin M) (u : α) : ℝ :=
   ∑ p ∈ @Finset.filter _ (fun p ↦ p m = u) (Classical.decPred _) P, w p
+
 /-- Definitional unfolding of `Combinatorics.Digraph.pathVertexFlow`. -/
 theorem pathVertexFlow_def (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ) (m : Fin M) (u : α) :
     pathVertexFlow P w m u =
       ∑ p ∈ @Finset.filter _ (fun p ↦ p m = u) (Classical.decPred _) P, w p := rfl
+
 /-- Nonnegativity of vertex flow induced by nonnegative path weights. -/
 theorem pathVertexFlow_nonneg (P : Finset (Fin M → α)) {w : (Fin M → α) → ℝ}
     (hw : ∀ p ∈ P, 0 ≤ w p) (m : Fin M) (u : α) : 0 ≤ pathVertexFlow P w m u :=
   Finset.sum_nonneg fun p hp ↦
     hw p ((@Finset.mem_filter _ (fun p ↦ p m = u) (Classical.decPred _) P p).mp hp).1
+
 /-- Summing vertex flows across all states at stage `m` recovers the total path weight. -/
 theorem sum_pathVertexFlow [Fintype α] (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ) (m : Fin M) :
     ∑ u : α, pathVertexFlow P w m u = ∑ p ∈ P, w p := by
   classical
   simp_rw [pathVertexFlow, filter_classical_eq]; exact Finset.sum_fiberwise P (fun p ↦ p m) w
+
 /-- Vertex flow vanishes at `(m, u)` when no path in `P` visits `u` at stage `m`. -/
 theorem pathVertexFlow_eq_zero_of_notMem (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     {m : Fin M} {u : α} (hu : ∀ p ∈ P, p m ≠ u) : pathVertexFlow P w m u = 0 :=
@@ -126,17 +135,20 @@ theorem pathVertexFlow_eq_zero_of_notMem (P : Finset (Fin M → α)) (w : (Fin M
 noncomputable def pathEdgeFlow (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     (m : Fin M) (hm : m.val + 1 < M) (u v : α) : ℝ :=
   ∑ p ∈ @Finset.filter _ (fun p ↦ p m = u ∧ p ⟨m.val + 1, hm⟩ = v) (Classical.decPred _) P, w p
+
 /-- Definitional unfolding of `Combinatorics.Digraph.pathEdgeFlow`. -/
 theorem pathEdgeFlow_def (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     (m : Fin M) (hm : m.val + 1 < M) (u v : α) :
     pathEdgeFlow P w m hm u v = ∑ p ∈ @Finset.filter _
       (fun p ↦ p m = u ∧ p ⟨m.val + 1, hm⟩ = v) (Classical.decPred _) P, w p := rfl
+
 /-- Nonnegativity of edge flow induced by nonnegative path weights. -/
 theorem pathEdgeFlow_nonneg (P : Finset (Fin M → α)) {w : (Fin M → α) → ℝ}
     (hw : ∀ p ∈ P, 0 ≤ w p) (m : Fin M) (hm : m.val + 1 < M) (u v : α) :
     0 ≤ pathEdgeFlow P w m hm u v :=
   Finset.sum_nonneg fun p hp ↦ hw p ((@Finset.mem_filter _
     (fun p ↦ p m = u ∧ p ⟨m.val + 1, hm⟩ = v) (Classical.decPred _) P p).mp hp).1
+
 /-- Summing outgoing edge flows from `(m, u)` across `v` yields the vertex flow at `(m, u)`. -/
 theorem sum_pathEdgeFlow_succ [Fintype α] (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     (m : Fin M) (hm : m.val + 1 < M) (u : α) :
@@ -146,6 +158,7 @@ theorem sum_pathEdgeFlow_succ [Fintype α] (P : Finset (Fin M → α)) (w : (Fin
   rw [← Finset.sum_fiberwise (P.filter fun p ↦ p m = u) (fun p ↦ p ⟨m.val + 1, hm⟩) w]
   refine Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext p; simp only [Finset.mem_filter]; tauto
+
 /-- Summing incoming edge flows into `(m + 1, v)` across `u` yields `pathVertexFlow` at `m + 1`. -/
 theorem sum_pathEdgeFlow_pred [Fintype α] (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     (m : Fin M) (hm : m.val + 1 < M) (v : α) :
@@ -155,6 +168,7 @@ theorem sum_pathEdgeFlow_pred [Fintype α] (P : Finset (Fin M → α)) (w : (Fin
   rw [← Finset.sum_fiberwise (P.filter fun p ↦ p ⟨m.val + 1, hm⟩ = v) (fun p ↦ p m) w]
   refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext p; simp only [Finset.mem_filter]; tauto
+
 /-- Edge flow vanishes when no path in `P` traverses `(m, u) → (m + 1, v)`. -/
 theorem pathEdgeFlow_eq_zero_of_notMem (P : Finset (Fin M → α)) (w : (Fin M → α) → ℝ)
     {m : Fin M} {hm : m.val + 1 < M} {u v : α}
@@ -353,9 +367,11 @@ variable {α : Type*} {M : ℕ}
 /-- A sequence `past : Fin M → Finset α` is *nested* if `past m₁ ⊂ past m₂` whenever `m₁ < m₂`. -/
 def IsNestedAssortmentFamily (past : Fin M → Finset α) : Prop :=
   ∀ ⦃m₁ m₂ : Fin M⦄, m₁ < m₂ → past m₁ ⊂ past m₂
+
 /-- Definitional unfolding of `ProbabilityTheory.IsNestedAssortmentFamily`. -/
 theorem isNestedAssortmentFamily_def (past : Fin M → Finset α) :
     IsNestedAssortmentFamily past ↔ ∀ ⦃m₁ m₂ : Fin M⦄, m₁ < m₂ → past m₁ ⊂ past m₂ := Iff.rfl
+
 /-- Characterization of `ProbabilityTheory.IsNestedAssortmentFamily`. -/
 @[simp, grind =]
 theorem isNestedAssortmentFamily_iff (past : Fin M → Finset α) :
@@ -374,18 +390,22 @@ variable [DecidableEq α]
 all `m' < m`. -/
 def freshAssortmentBlock (past : Fin M → Finset α) (m : Fin M) : Finset α :=
   past m \ (Finset.univ.filter fun m' : Fin M ↦ m' < m).biUnion past
+
 /-- Definitional unfolding of `ProbabilityTheory.freshAssortmentBlock`. -/
 theorem freshAssortmentBlock_def (past : Fin M → Finset α) (m : Fin M) :
     freshAssortmentBlock past m =
       past m \ (Finset.univ.filter fun m' : Fin M ↦ m' < m).biUnion past := rfl
+
 /-- Membership characterization for `ProbabilityTheory.freshAssortmentBlock`. -/
 @[simp, grind =]
 theorem mem_freshAssortmentBlock (past : Fin M → Finset α) (m : Fin M) (x : α) :
     x ∈ freshAssortmentBlock past m ↔ x ∈ past m ∧ ∀ m' : Fin M, m' < m → x ∉ past m' := by
   simp [freshAssortmentBlock]
+
 /-- At stage `0`, the fresh assortment block equals `past 0`. -/
 theorem freshAssortmentBlock_zero (past : Fin M → Finset α) (hM : 0 < M) :
     freshAssortmentBlock past ⟨0, hM⟩ = past ⟨0, hM⟩ := by ext x; simp [Fin.lt_def]
+
 /-- In a nested assortment family, the fresh block at stage `m > 0` equals `past m \ past (m - 1)`.
 -/
 theorem freshAssortmentBlock_eq_sdiff_prev {past : Fin M → Finset α}
@@ -395,11 +415,13 @@ theorem freshAssortmentBlock_eq_sdiff_prev {past : Fin M → Finset α}
   refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2 ⟨m.val - 1, by omega⟩ (Nat.sub_lt hm zero_lt_one)⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun m' hm' hmem ↦ h2 (hnest.subset_of_le ?_ hmem)⟩⟩
   change m'.val ≤ m.val - 1; have : m'.val < m.val := hm'; omega
+
 /-- Distinct stages have disjoint fresh assortment blocks. -/
 theorem freshAssortmentBlock_disjoint (past : Fin M → Finset α) {m₁ m₂ : Fin M} (hne : m₁ ≠ m₂) :
     Disjoint (freshAssortmentBlock past m₁) (freshAssortmentBlock past m₂) := by
   rw [Finset.disjoint_left]; intro x hx₁ hx₂; rw [mem_freshAssortmentBlock] at hx₁ hx₂
   exact (lt_or_gt_of_ne hne).elim (fun h ↦ hx₂.2 m₁ h hx₁.1) (fun h ↦ hx₁.2 m₂ h hx₂.1)
+
 /-- Each fresh assortment block is a subset of the corresponding assortment `past m`. -/
 theorem freshAssortmentBlock_subset (past : Fin M → Finset α) (m : Fin M) :
     freshAssortmentBlock past m ⊆ past m := Finset.sdiff_subset

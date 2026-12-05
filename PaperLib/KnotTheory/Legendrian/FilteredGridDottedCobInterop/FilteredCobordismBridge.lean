@@ -74,10 +74,13 @@ section CobOneArcInvolution
 theorem cobOne_arcInvolution_fixedPointFree_simp {n m : ℕ} (M : CobOne n m) :
     (∀ x : CobBoundary n m, M.arc x ≠ x) ↔ ∀ x, ¬ M.isOneArc x :=
   forall_congr' fun x ↦ (M.isOneArc_def x).not.symm
+
 @[scoped simp] theorem cobOne_isTwoArc_iff_not_isOneArc {n m : ℕ} (M : CobOne n m)
     (x : CobBoundary n m) : M.isTwoArc x ↔ ¬ M.isOneArc x := Iff.rfl
+
 theorem cobOne_arc_inv_apply {n m : ℕ} (M : CobOne n m) (x : CobBoundary n m) :
     M.arc⁻¹ x = M.arc x := by rw [CobOne.arc_inv]
+
 /-- **Boundary parity theorem**: fixed-point-free arc involutions force `Even (n + m)`. -/
 theorem cobOne_even_add_of_forall_not_isOneArc {n m : ℕ} (M : CobOne n m)
     (h : ∀ x : CobBoundary n m, ¬ M.isOneArc x) : Even (n + m) := by
@@ -89,11 +92,13 @@ theorem cobOne_even_add_of_forall_not_isOneArc {n m : ℕ} (M : CobOne n m)
     simp [Finset.sum_const, Fintype.card_sum]
   rw [hcard] at hsum
   exact even_iff_two_dvd.mpr ((ZMod.natCast_eq_zero_iff (n + m) 2).mp hsum)
+
 /-- **Odd-boundary 1-arc existence**: odd `n + m` forces a 1-arc endpoint. -/
 theorem cobOne_exists_isOneArc_of_odd {n m : ℕ} (M : CobOne n m) (hodd : Odd (n + m)) :
     ∃ x : CobBoundary n m, M.isOneArc x := by
   by_contra hnone; push Not at hnone
   exact (Nat.not_even_iff_odd.mpr hodd) (cobOne_even_add_of_forall_not_isOneArc M hnone)
+
 theorem cobOne_id_not_isOneArc (n : ℕ) (x : CobBoundary n n) : ¬ (CobOne.id n).isOneArc x := by
   rcases x with i | i <;> simp [CobOne.isOneArc_def]
 
@@ -140,20 +145,26 @@ theorem cobOneAddArcDots_def {n m : ℕ} (M : CobOne n m) (x₀ : CobBoundary n 
     cobOneAddArcDots M x₀ k = ⟨M.arc, M.arc_involutive,
       fun x ↦ if x = x₀ ∨ x = M.arc x₀ then M.dots x + k else M.dots x,
       (cobOneAddArcDots M x₀ k).dots_arc, M.closedIntervals, M.closedCircles⟩ := (rfl)
+
 @[simp] theorem cobOneAddArcDots_arc {n m : ℕ} (M : CobOne n m) (x₀ : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).arc = M.arc := (rfl)
+
 @[simp] theorem cobOneAddArcDots_closedIntervals {n m : ℕ} (M : CobOne n m)
     (x₀ : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).closedIntervals = M.closedIntervals := (rfl)
+
 @[simp] theorem cobOneAddArcDots_closedCircles {n m : ℕ} (M : CobOne n m)
     (x₀ : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).closedCircles = M.closedCircles := (rfl)
+
 @[simp] theorem cobOneAddArcDots_dots_apply {n m : ℕ} (M : CobOne n m)
     (x₀ x : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).dots x =
       if x = x₀ ∨ x = M.arc x₀ then M.dots x + k else M.dots x := (rfl)
+
 theorem cobOneAddArcDots_dots_self {n m : ℕ} (M : CobOne n m) (x₀ : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).dots x₀ = M.dots x₀ + k := by simp
+
 theorem cobOneAddArcDots_dots_arc {n m : ℕ} (M : CobOne n m) (x₀ : CobBoundary n m) (k : ℕ) :
     (cobOneAddArcDots M x₀ k).dots (M.arc x₀) = M.dots x₀ + k := by simp [M.dots_arc_apply]
 
@@ -469,25 +480,30 @@ theorem alexanderFiltrationComplexMap_homologyMap_comp {n : ℕ} (G : OddCompone
 def gradedFilteredChainEquiv {n : ℕ} (G : GridDiagram n) (R : Type*) [CommRing R] [CharP R 2]
     (m : ℤ) : (G.gradedFilteredComplex R).X m ≃ₗ[R] G.maslovChainMinusPiece R m :=
   (eqToIso (G.gradedFilteredComplex_X R m)).toLinearEquiv
+
 theorem gradedFilteredChainEquiv_def {n : ℕ} (G : GridDiagram n) (R : Type*)
     [CommRing R] [CharP R 2] (m : ℤ) :
     gradedFilteredChainEquiv G R m = (eqToIso (G.gradedFilteredComplex_X R m)).toLinearEquiv :=
       (rfl)
+
 theorem gradedFilteredChainEquiv_d {n : ℕ} (G : GridDiagram n) (R : Type*) [CommRing R] [CharP R 2]
     (m : ℤ) (c : (G.gradedFilteredComplex R).X (m + 1)) :
     gradedFilteredChainEquiv G R m ((G.gradedFilteredComplex R).d (m + 1) m c) =
       G.gradedFilteredDifferential R m (gradedFilteredChainEquiv G R (m + 1) c) := by
   rw [gradedFilteredChainEquiv_def, gradedFilteredChainEquiv_def, G.gradedFilteredComplex_d]
   exact toLinearEquiv_eqToIso_comp _ _ _ c
+
 /-- Equivalence between `(G.alexanderFiltrationComplex R a).X m` and the filtered piece. -/
 def alexanderFiltrationChainEquiv {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] [CharP R 2] (a m : ℤ) :
     (G.alexanderFiltrationComplex R a).X m ≃ₗ[R] G.alexanderFilteredChainPiece R a m :=
   (eqToIso (G.alexanderFiltrationComplex_X R a m)).toLinearEquiv
+
 theorem alexanderFiltrationChainEquiv_def {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] [CharP R 2] (a m : ℤ) :
     alexanderFiltrationChainEquiv G R a m =
       (eqToIso (G.alexanderFiltrationComplex_X R a m)).toLinearEquiv := (rfl)
+
 theorem alexanderFiltrationChainEquiv_d {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] [CharP R 2] (a m : ℤ) (c : (G.alexanderFiltrationComplex R a).X (m + 1)) :
     alexanderFiltrationChainEquiv G R a m ((G.alexanderFiltrationComplex R a).d (m + 1) m c) =
@@ -604,16 +620,19 @@ def maslovAlexanderGradedEquiv {n : ℕ} (G : OddComponentGridDiagram n) (R : Ty
     (a m : ℤ) : maslovAlexanderGradedPiece G R a m ≃ₗ[R] G.bigradedChainMinusPiece R (m, a) :=
   (LinearEquiv.ofBijective (maslovHomogeneousToGraded G R a m)
     (maslovHomogeneousToGraded_bijective G R a m)).symm
+
 @[simp] theorem maslovAlexanderGradedEquiv_symm_apply {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] (a m : ℤ) (c : G.bigradedChainMinusPiece R (m, a)) :
     (maslovAlexanderGradedEquiv G R a m).symm c =
       Submodule.Quotient.mk ⟨c, bigraded_le_alexanderFilteredChainPiece G R a m c.property⟩ :=
   (rfl)
+
 @[simp] theorem maslovAlexanderGradedEquiv_apply_mk {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] (a m : ℤ) (c : G.bigradedChainMinusPiece R (m, a)) :
     maslovAlexanderGradedEquiv G R a m
       (Submodule.Quotient.mk ⟨c, bigraded_le_alexanderFilteredChainPiece G R a m c.property⟩) = c :=
   (maslovAlexanderGradedEquiv G R a m).apply_symm_apply c
+
 theorem coe_maslovAlexanderGradedEquiv_mk {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] (a m : ℤ) (c : G.alexanderFilteredChainPiece R a m) :
     (maslovAlexanderGradedEquiv G R a m (Submodule.Quotient.mk c) : GridChainMinus R n) =
@@ -627,6 +646,7 @@ theorem coe_maslovAlexanderGradedEquiv_mk {n : ℕ} (G : OddComponentGridDiagram
     simpa only [Submodule.coe_sub, Submodule.coe_subtype] using
       sub_decompose_alexander_mem_filtered G R c
   rw [h]
+
 /-- Induced differential from `maslovAlexanderGradedPiece (m + 1)` to degree `m`. -/
 def maslovAlexanderGradedDifferential {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] (a m : ℤ) :
@@ -641,10 +661,12 @@ def maslovAlexanderGradedDifferential {n : ℕ} (G : OddComponentGridDiagram n) 
         G.coe_alexanderFilteredDifferential] at hc ⊢
       exact ⟨by simpa using G.1.filteredDifferential_mem_maslovChainMinusPiece R hc.1,
         G.filteredDifferential_mem_alexanderFiltration R hc.2⟩
+
 @[simp] theorem maslovAlexanderGradedDifferential_mk {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] (a m : ℤ) (c : G.alexanderFilteredChainPiece R a (m + 1)) :
     maslovAlexanderGradedDifferential G R a m (Submodule.Quotient.mk c) =
       Submodule.Quotient.mk (G.alexanderFilteredDifferential R a m c) := (rfl)
+
 private lemma filteredDiff_sub_unblockedDiff_mem_piece {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] {a m : ℤ} {c : GridChainMinus R n}
     (hc : c ∈ G.1.maslovChainMinusPiece R (m + 1) ∧ c ∈ G.alexanderFiltration R a) :
@@ -655,6 +677,7 @@ private lemma filteredDiff_sub_unblockedDiff_mem_piece {n : ℕ} (G : OddCompone
       (by simpa using G.1.filteredDifferential_mem_maslovChainMinusPiece R hc.1)
       (by simpa using unblockedDifferential_mem_maslovChainMinusPiece G.1 R hc.1),
       G.filteredDifferential_sub_unblockedDifferential_mem_alexanderFiltration R hc.2⟩
+
 @[simp] theorem maslovAlexanderGradedEquiv_differential {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] (a m : ℤ) (q : maslovAlexanderGradedPiece G R a (m + 1)) :
     maslovAlexanderGradedEquiv G R a m (maslovAlexanderGradedDifferential G R a m q) =
@@ -670,6 +693,7 @@ private lemma filteredDiff_sub_unblockedDiff_mem_piece {n : ℕ} (G : OddCompone
     ⟨G.bigradedChainMinusPiece_le_maslovChainMinusPiece R (m + 1, a) c.property,
       G.alexanderChainMinusPiece_le_alexanderFiltration R a
         (G.bigradedChainMinusPiece_le_alexanderChainMinusPiece R (m + 1) a c.property)⟩
+
 theorem maslovAlexanderGradedDifferential_comp_eq_zero {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] [CharP R 2] (a m : ℤ) :
     (maslovAlexanderGradedDifferential G R a m).comp
@@ -678,6 +702,7 @@ theorem maslovAlexanderGradedDifferential_comp_eq_zero {n : ℕ} (G : OddCompone
   simp only [LinearMap.comp_apply, LinearMap.zero_apply, map_zero,
     maslovAlexanderGradedEquiv_differential]
   exact LinearMap.congr_fun (G.gradedUnblockedDifferential_comp_eq_zero R a m) _
+
 /-- The Maslov-graded associated graded chain complex `F_a / F_{a-1}` at Alexander level `a`. -/
 def alexanderAssociatedGradedComplex {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] [CharP R 2] (a : ℤ) : ChainComplex (ModuleCat R) ℤ :=
@@ -685,10 +710,12 @@ def alexanderAssociatedGradedComplex {n : ℕ} (G : OddComponentGridDiagram n) (
     (fun m ↦ ModuleCat.ofHom (maslovAlexanderGradedDifferential G R a m)) fun m ↦ by
       rw [← ModuleCat.ofHom_comp, maslovAlexanderGradedDifferential_comp_eq_zero,
         ModuleCat.ofHom_zero]
+
 @[simp] theorem alexanderAssociatedGradedComplex_X {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] [CharP R 2] (a m : ℤ) :
     (alexanderAssociatedGradedComplex G R a).X m =
       ModuleCat.of R (maslovAlexanderGradedPiece G R a m) := (rfl)
+
 @[simp] theorem alexanderAssociatedGradedComplex_d {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] [CharP R 2] (a m : ℤ) :
     (alexanderAssociatedGradedComplex G R a).d (m + 1) m =
@@ -696,6 +723,7 @@ def alexanderAssociatedGradedComplex {n : ℕ} (G : OddComponentGridDiagram n) (
         ModuleCat.ofHom (maslovAlexanderGradedDifferential G R a m) ≫
           eqToHom (alexanderAssociatedGradedComplex_X G R a m).symm := by
   simp only [alexanderAssociatedGradedComplex, ChainComplex.of_d]; rfl
+
 /-- Canonical `ChainComplex` isomorphism `alexanderAssociatedGradedComplex G R a ≅
 G.gradedUnblockedComplex R a`. -/
 def alexanderAssociatedGradedComplexIso {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
@@ -718,12 +746,14 @@ def alexanderAssociatedGradedComplexIso {n : ℕ} (G : OddComponentGridDiagram n
           simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
             LinearEquiv.toModuleIso_hom, LinearEquiv.coe_coe]
           exact maslovAlexanderGradedEquiv_differential G R a n q))).symm
+
 theorem alexanderAssociatedGradedComplexIso_hom_f {n : ℕ} (G : OddComponentGridDiagram n)
     (R : Type*) [CommRing R] [CharP R 2] (a m : ℤ) :
     (alexanderAssociatedGradedComplexIso G R a).hom.f m =
       eqToHom (alexanderAssociatedGradedComplex_X G R a m) ≫
         (maslovAlexanderGradedEquiv G R a m).toModuleIso.hom ≫
         eqToHom (G.gradedUnblockedComplex_X R a m).symm := (rfl)
+
 /-- Canonical map from `maslovAlexanderGradedPiece G R a m` to `alexanderFiltrationGradedPiece`. -/
 def maslovAlexanderGradedToTotal {n : ℕ} (G : OddComponentGridDiagram n) (R : Type*)
     [CommRing R] (a m : ℤ) :

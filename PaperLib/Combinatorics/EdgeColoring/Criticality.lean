@@ -68,27 +68,34 @@ private lemma degree_eq_ncard_neighborSet (G : SimpleGraph V) (v : V)
   rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]; rfl
 
 lemma chromaticIndex_def (G : SimpleGraph V) : G.chromaticIndex = G.lineGraph.chromaticNumber := rfl
+
 /-- `SimpleGraph.chromaticIndex` equals `G.lineGraph.chromaticNumber`. -/
 @[grind =] theorem chromaticIndex_eq_chromaticNumber_lineGraph (G : SimpleGraph V) :
     G.chromaticIndex = G.lineGraph.chromaticNumber := rfl
+
 /-- Graph isomorphisms preserve the chromatic index. -/
 theorem Iso.chromaticIndex_eq {G : SimpleGraph V} {G' : SimpleGraph W} (e : G ≃g G') :
     G.chromaticIndex = G'.chromaticIndex := chromaticNumber_congr e.lineGraph
+
 /-- Any injective homomorphism `f : G →g G'` satisfies `G.chromaticIndex ≤ G'.chromaticIndex`. -/
 theorem chromaticIndex_le_of_injective_hom {G : SimpleGraph V} {G' : SimpleGraph W}
     (f : G →g G') (hf : Function.Injective f) : G.chromaticIndex ≤ G'.chromaticIndex :=
   chromaticNumber_mono_of_hom (Copy.mk f hf).toLineGraphEmbedding.toHom
+
 /-- For any locally finite vertex `v` of `G`, `(G.degree v : ℕ∞) ≤ G.chromaticIndex`. -/
 theorem degree_le_chromaticIndex (G : SimpleGraph V) (v : V) [Fintype (G.neighborSet v)] :
     (G.degree v : ℕ∞) ≤ G.chromaticIndex := G.degree_le_chromaticNumber_lineGraph v
+
 /-- Monotonicity of `SimpleGraph.chromaticIndex` with respect to `H ≤ G`. -/
 theorem chromaticIndex_le_of_le {G H : SimpleGraph V} (h : H ≤ G) :
     H.chromaticIndex ≤ G.chromaticIndex :=
   chromaticIndex_le_of_injective_hom (Hom.ofLE h) Function.injective_id
+
 /-- Deleting a set of edges does not increase the chromatic index. -/
 theorem chromaticIndex_deleteEdges_le (G : SimpleGraph V) (s : Set (Sym2 V)) :
     (G.deleteEdges s).chromaticIndex ≤ G.chromaticIndex :=
   chromaticIndex_le_of_le (G.deleteEdges_le s)
+
 /-- `H.coe.chromaticIndex ≤ G.chromaticIndex` for every subgraph `H : G.Subgraph`. -/
 theorem Subgraph.coe_chromaticIndex_le {G : SimpleGraph V} (H : G.Subgraph) :
     H.coe.chromaticIndex ≤ G.chromaticIndex :=
@@ -103,18 +110,23 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 /-- For any finite simple graph `G`, `(G.maxDegree : ℕ∞) ≤ G.chromaticIndex`. -/
 theorem maxDegree_le_chromaticIndex (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.maxDegree : ℕ∞) ≤ G.chromaticIndex := G.maxDegree_le_chromaticNumber_lineGraph
+
 /-- Vizing's upper bound: `G.chromaticIndex ≤ G.maxDegree + 1` for any finite simple graph `G`. -/
 theorem chromaticIndex_le_maxDegree_add_one (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.chromaticIndex ≤ G.maxDegree + 1 := G.chromaticNumber_lineGraph_le_maxDegree_add_one
+
 /-- A finite simple graph `G` is of Class 1 iff `G.chromaticIndex = G.maxDegree`. -/
 @[simp, grind =] theorem isClassOne_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsClassOne ↔ G.chromaticIndex = G.maxDegree := Iff.rfl
+
 /-- A finite simple graph `G` is of Class 1 iff `G.lineGraph` is `G.maxDegree`-colorable. -/
 theorem isClassOne_iff_colorable_lineGraph {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsClassOne ↔ G.lineGraph.Colorable G.maxDegree := G.isClassOne_iff_colorable
+
 /-- A finite simple graph `G` is of Class 2 iff `G.chromaticIndex = G.maxDegree + 1`. -/
 @[simp, grind =] theorem isClassTwo_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsClassTwo ↔ G.chromaticIndex = G.maxDegree + 1 := Iff.rfl
+
 /-- A finite simple graph is not of Class 1 if and only if it is of Class 2. -/
 theorem not_isClassOne_iff_isClassTwo {G : SimpleGraph V} [DecidableRel G.Adj] :
     ¬ G.IsClassOne ↔ G.IsClassTwo := by
@@ -122,16 +134,20 @@ theorem not_isClassOne_iff_isClassTwo {G : SimpleGraph V} [DecidableRel G.Adj] :
   rw [isClassOne_iff] at h1; rw [isClassTwo_iff, h1] at h2
   exact (by rw [← Nat.cast_add_one, Nat.cast_lt]; omega :
     (G.maxDegree : ℕ∞) < (G.maxDegree : ℕ∞) + 1).ne h2
+
 /-- A finite simple graph is not of Class 2 if and only if it is of Class 1. -/
 theorem not_isClassTwo_iff_isClassOne {G : SimpleGraph V} [DecidableRel G.Adj] :
     ¬ G.IsClassTwo ↔ G.IsClassOne := by rw [← not_isClassOne_iff_isClassTwo, Classical.not_not]
+
 /-- A finite simple graph `G` is of Class 2 iff `G.lineGraph` is not `G.maxDegree`-colorable. -/
 theorem isClassTwo_iff_not_colorable_lineGraph {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsClassTwo ↔ ¬ G.lineGraph.Colorable G.maxDegree := G.isClassTwo_iff_not_colorable
+
 /-- Graph isomorphisms preserve `SimpleGraph.IsClassTwo`. -/
 theorem Iso.isClassTwo_iff {G : SimpleGraph V} {G' : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel G'.Adj] (e : G ≃g G') : G.IsClassTwo ↔ G'.IsClassTwo := by
   rw [SimpleGraph.isClassTwo_iff, SimpleGraph.isClassTwo_iff, e.chromaticIndex_eq, e.maxDegree_eq]
+
 /-- Every Class 2 graph has at least one edge. -/
 theorem IsClassTwo.edgeSet_nonempty {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsClassTwo) : G.edgeSet.Nonempty := by
@@ -139,6 +155,7 @@ theorem IsClassTwo.edgeSet_nonempty {G : SimpleGraph V} [DecidableRel G.Adj]
   have : IsEmpty G.edgeSet := Set.isEmpty_coe_sort.mpr (Set.not_nonempty_iff_eq_empty.mp hemp)
   exact isClassTwo_iff_not_colorable_lineGraph.mp h
     ⟨Coloring.mk isEmptyElim fun {x} ↦ isEmptyElim x⟩
+
 /-- Every Class 2 graph has maximum degree at least `2`. -/
 theorem IsClassTwo.two_le_maxDegree {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsClassTwo) : 2 ≤ G.maxDegree := by
@@ -157,6 +174,7 @@ theorem IsClassTwo.two_le_maxDegree {G : SimpleGraph V} [DecidableRel G.Adj]
       exact Finset.one_lt_card.mpr ⟨w₁, (G.mem_neighborFinset v w₁).mpr he₁,
         w₂, (G.mem_neighborFinset v w₂).mpr he₂, fun heq ↦ hne (Subtype.ext (by simp [heq]))⟩
     have := h1 ▸ G.degree_le_maxDegree v; omega
+
 /-- Every Class 2 graph has at least `3` vertices. -/
 theorem IsClassTwo.three_le_card {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsClassTwo) : 3 ≤ Fintype.card V := by
@@ -174,15 +192,19 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 /-- A finite simple graph `G` is *overfull* if `G.maxDegree * (Fintype.card V / 2) < |E(G)|`. -/
 def IsOverfull (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   G.maxDegree * (Fintype.card V / 2) < G.edgeFinset.card
+
 lemma isOverfull_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsOverfull = (G.maxDegree * (Fintype.card V / 2) < G.edgeFinset.card) := rfl
+
 @[simp, grind =] theorem isOverfull_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsOverfull ↔ G.maxDegree * (Fintype.card V / 2) < G.edgeFinset.card := Iff.rfl
+
 /-- Graph isomorphisms preserve `SimpleGraph.IsOverfull`. -/
 theorem Iso.isOverfull_iff {G : SimpleGraph V} {G' : SimpleGraph W} [DecidableRel G.Adj]
     [DecidableRel G'.Adj] (e : G ≃g G') : G.IsOverfull ↔ G'.IsOverfull := by
   rw [SimpleGraph.isOverfull_iff, SimpleGraph.isOverfull_iff, e.maxDegree_eq,
     Fintype.card_congr e.toEquiv, e.card_edgeFinset_eq]
+
 /-- Every overfull graph has an odd number of vertices. -/
 theorem IsOverfull.odd_card {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsOverfull) : Odd (Fintype.card V) := by
@@ -193,6 +215,7 @@ theorem IsOverfull.odd_card {G : SimpleGraph V} [DecidableRel G.Adj]
   have hdiv : Fintype.card V / 2 = m := by omega
   have : Fintype.card V * G.maxDegree = 2 * (G.maxDegree * m) := by rw [hm]; ring
   rw [hdiv] at h; omega
+
 /-- Matching-capacity upper bound: any proper `Fin k`-edge-coloring of `G` satisfies
 `G.edgeFinset.card ≤ k * (Fintype.card V / 2)`. -/
 theorem IsProperEdgeColoring.card_edgeFinset_le {G : SimpleGraph V} [DecidableRel G.Adj] {k : ℕ}
@@ -215,6 +238,7 @@ theorem IsProperEdgeColoring.card_edgeFinset_le {G : SimpleGraph V} [DecidableRe
       exact (EdgeLabeling.labelGraph_adj u v).mpr ⟨G.mem_edgeSet.mp (G.mem_edgeFinset.mp he), rfl⟩⟩
   exact (Finset.card_le_card hcov).trans (Finset.card_biUnion_le.trans
     ((Finset.sum_le_sum fun a _ ↦ hfiber a).trans_eq (by simp)))
+
 /-- Every overfull simple graph is of Class 2. -/
 theorem IsOverfull.isClassTwo {G : SimpleGraph V} [DecidableRel G.Adj]
     (h : G.IsOverfull) : G.IsClassTwo := by
@@ -233,9 +257,11 @@ variable {V W : Type*}
 `G.chromaticIndex`. -/
 def IsIndexCriticalEdge (G : SimpleGraph V) (e : Sym2 V) : Prop :=
   e ∈ G.edgeSet ∧ (G.deleteEdges {e}).chromaticIndex < G.chromaticIndex
+
 lemma isIndexCriticalEdge_def (G : SimpleGraph V) (e : Sym2 V) :
     G.IsIndexCriticalEdge e =
       (e ∈ G.edgeSet ∧ (G.deleteEdges {e}).chromaticIndex < G.chromaticIndex) := rfl
+
 @[simp, grind =] theorem isIndexCriticalEdge_iff {G : SimpleGraph V} {e : Sym2 V} :
     G.IsIndexCriticalEdge e ↔
       e ∈ G.edgeSet ∧ (G.deleteEdges {e}).chromaticIndex < G.chromaticIndex := Iff.rfl
@@ -256,6 +282,7 @@ theorem Iso.isIndexCriticalEdge_iff {G : SimpleGraph V} {G' : SimpleGraph W} (f 
     {e : Sym2 V} : G.IsIndexCriticalEdge e ↔ G'.IsIndexCriticalEdge (Sym2.map f e) := by
   rw [SimpleGraph.isIndexCriticalEdge_iff, SimpleGraph.isIndexCriticalEdge_iff,
     f.map_mem_edgeSet_iff, f.chromaticIndex_eq, (isoDeleteEdgesSingleton f e).chromaticIndex_eq]
+
 /-- In a finite Class 2 graph `G`, `G.IsIndexCriticalEdge e` iff `e ∈ G.edgeSet` and
 `(G.deleteEdges {e}).lineGraph` is `G.maxDegree`-colorable. -/
 theorem IsClassTwo.isIndexCriticalEdge_iff_colorable {G : SimpleGraph V} [Fintype V]
@@ -264,6 +291,7 @@ theorem IsClassTwo.isIndexCriticalEdge_iff_colorable {G : SimpleGraph V} [Fintyp
       e ∈ G.edgeSet ∧ (G.deleteEdges {e}).lineGraph.Colorable G.maxDegree := by
   rw [isIndexCriticalEdge_iff, isClassTwo_iff.mp hc2, chromaticIndex_def,
     ENat.lt_natCast_add_one_iff, chromaticNumber_le_iff_colorable]
+
 /-- In a finite Class 2 graph `G`, a proper `G.maxDegree`-edge-coloring of `G.deleteEdges {e}`
 for `e ∈ G.edgeSet` witnesses `G.IsIndexCriticalEdge e`. -/
 theorem IsClassTwo.isIndexCriticalEdge_of_isProperEdgeColoring {G : SimpleGraph V} [Fintype V]
@@ -272,16 +300,20 @@ theorem IsClassTwo.isIndexCriticalEdge_of_isProperEdgeColoring {G : SimpleGraph 
     (hφ : (G.deleteEdges {e}).IsProperEdgeColoring φ) : G.IsIndexCriticalEdge e :=
   hc2.isIndexCriticalEdge_iff_colorable.mpr
     ⟨he, colorable_lineGraph_iff_exists_isProperEdgeColoring.mpr ⟨φ, hφ⟩⟩
+
 /-- A finite simple graph `G` is *`Δ`-critical* if `G` is of Class 2 and every proper subgraph
 `H < ⊤` has `H.coe.chromaticIndex < G.maxDegree + 1`. -/
 def IsDeltaCritical (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : Prop :=
   G.IsClassTwo ∧ ∀ H : G.Subgraph, H < ⊤ → H.coe.chromaticIndex < G.maxDegree + 1
+
 lemma isDeltaCritical_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.IsDeltaCritical =
       (G.IsClassTwo ∧ ∀ H : G.Subgraph, H < ⊤ → H.coe.chromaticIndex < G.maxDegree + 1) := rfl
+
 @[grind =] theorem isDeltaCritical_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj] :
     G.IsDeltaCritical ↔
       G.IsClassTwo ∧ ∀ H : G.Subgraph, H < ⊤ → H.coe.chromaticIndex < G.maxDegree + 1 := Iff.rfl
+
 /-- Every `Δ`-critical graph is of Class 2. -/
 theorem IsDeltaCritical.isClassTwo {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     (h : G.IsDeltaCritical) : G.IsClassTwo := h.1
@@ -310,6 +342,7 @@ private lemma IsDeltaCritical.of_iso {G : SimpleGraph V} {G' : SimpleGraph W} [F
 theorem Iso.isDeltaCritical_iff {G : SimpleGraph V} {G' : SimpleGraph W} [Fintype V] [Fintype W]
     [DecidableRel G.Adj] [DecidableRel G'.Adj] (f : G ≃g G') :
     G.IsDeltaCritical ↔ G'.IsDeltaCritical := ⟨fun h ↦ h.of_iso f, fun h ↦ h.of_iso f.symm⟩
+
 /-- Every edge of a `Δ`-critical graph is index-critical. -/
 theorem IsDeltaCritical.isIndexCriticalEdge {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     (h : G.IsDeltaCritical) {e : Sym2 V} (he : e ∈ G.edgeSet) : G.IsIndexCriticalEdge e := by
@@ -326,6 +359,7 @@ theorem IsDeltaCritical.isIndexCriticalEdge {G : SimpleGraph V} [Fintype V] [Dec
     { toFun := fun x ↦ ⟨x, trivial⟩, invFun := Subtype.val, left_inv := fun _ ↦ rfl,
       right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
   rw [iso.chromaticIndex_eq, isClassTwo_iff.mp h.1]; exact h.2 H hH_lt
+
 /-- A finite connected Class 2 graph is `Δ`-critical iff every edge is index-critical. -/
 theorem Connected.isDeltaCritical_iff_forall_isIndexCriticalEdge {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] (hconn : G.Connected) (hc2 : G.IsClassTwo) :
@@ -372,28 +406,38 @@ variable {V K : Type*} {G : SimpleGraph V}
 /-- The set of colors *missing* at `v` under `φ : G.EdgeLabeling K`, i.e.,
 `(φ.incidentColorSet v)ᶜ`. -/
 def missingColorSet (φ : G.EdgeLabeling K) (v : V) : Set K := (φ.incidentColorSet v)ᶜ
+
 lemma missingColorSet_def (φ : G.EdgeLabeling K) (v : V) :
     φ.missingColorSet v = (φ.incidentColorSet v)ᶜ := rfl
+
 @[simp, grind =] theorem mem_missingColorSet_iff {φ : G.EdgeLabeling K} {v : V} {c : K} :
     c ∈ φ.missingColorSet v ↔ c ∉ φ.incidentColorSet v := Iff.rfl
+
 /-- Decidability of membership in `EdgeLabeling.missingColorSet` on finite graphs. -/
 instance instDecidableMemMissingColorSet [Fintype V] [DecidableRel G.Adj] [DecidableEq K]
     (φ : G.EdgeLabeling K) (v : V) (c : K) : Decidable (c ∈ φ.missingColorSet v) :=
   decidable_of_iff (¬ ∃ u : V, ∃ h : G.Adj v u, φ.get v u h = c)
     (mem_missingColorSet_iff.trans (not_congr mem_incidentColorSet_iff)).symm
+
 /-- The union `⋃ v ∈ X, φ.missingColorSet v` of missing-color sets across `X : Set V`. -/
 def missingColorUnion (φ : G.EdgeLabeling K) (X : Set V) : Set K := ⋃ v ∈ X, φ.missingColorSet v
+
 lemma missingColorUnion_def (φ : G.EdgeLabeling K) (X : Set V) :
     φ.missingColorUnion X = ⋃ v ∈ X, φ.missingColorSet v := rfl
+
 @[simp, grind =] theorem mem_missingColorUnion_iff {φ : G.EdgeLabeling K} {X : Set V} {c : K} :
     c ∈ φ.missingColorUnion X ↔ ∃ v ∈ X, c ∈ φ.missingColorSet v := by simp [missingColorUnion_def]
+
 /-- A vertex set `X : Set V` is *elementary* under `φ` if `φ.missingColorSet` is pairwise disjoint
 on `X`. -/
 def IsElementary (φ : G.EdgeLabeling K) (X : Set V) : Prop := X.PairwiseDisjoint φ.missingColorSet
+
 lemma isElementary_def (φ : G.EdgeLabeling K) (X : Set V) :
     φ.IsElementary X = X.PairwiseDisjoint φ.missingColorSet := rfl
+
 @[grind =] theorem isElementary_iff {φ : G.EdgeLabeling K} {X : Set V} :
     φ.IsElementary X ↔ X.PairwiseDisjoint φ.missingColorSet := Iff.rfl
+
 /-- For a finite `φ`-elementary set `X : Finset V` over a finite palette `K`,
 `(φ.missingColorUnion X).ncard = ∑ v ∈ X, (φ.missingColorSet v).ncard`. -/
 theorem ncard_missingColorUnion_eq_sum [Finite K] {φ : G.EdgeLabeling K} {X : Finset V}
@@ -432,11 +476,13 @@ private lemma ncard_incidentColorSet_eq_degree_at {G : SimpleGraph V}
     Subtype.ext (isProperEdgeColoring_iff_forall_adj.mp hc v u₁.1 u₂.1 u₁.2 u₂.2 heq)
   rw [← hrange, Set.ncard_range_of_injective hinj, Nat.card_eq_fintype_card,
     G.card_neighborSet_eq_degree]
+
 /-- Under a proper `Fin k`-edge-coloring `φ`, every locally finite vertex has `G.degree v ≤ k`. -/
 theorem IsProperEdgeColoring.degree_le {G : SimpleGraph V} {k : ℕ} {φ : G.EdgeLabeling (Fin k)}
     (hc : G.IsProperEdgeColoring φ) (v : V) [Fintype (G.neighborSet v)] : G.degree v ≤ k := by
   rw [← ncard_incidentColorSet_eq_degree_at hc v]
   simpa using Set.ncard_le_ncard (Set.subset_univ (φ.incidentColorSet v)) Set.finite_univ
+
 /-- Under a proper `Fin k`-edge-coloring `φ`, `(φ.missingColorSet v).ncard = k - G.degree v`. -/
 theorem IsProperEdgeColoring.ncard_missingColorSet_eq {G : SimpleGraph V} {k : ℕ}
     {φ : G.EdgeLabeling (Fin k)} (hc : G.IsProperEdgeColoring φ) (v : V)
@@ -445,6 +491,7 @@ theorem IsProperEdgeColoring.ncard_missingColorSet_eq {G : SimpleGraph V} {k : �
     simpa using Set.ncard_add_ncard_compl (φ.incidentColorSet v)
   rw [EdgeLabeling.missingColorSet_def]; rw [ncard_incidentColorSet_eq_degree_at hc v] at hsum
   omega
+
 /-- Deleting a single edge `s(a, b)` of `G` drops the degree of `a` by `1`. -/
 theorem degree_deleteEdges_singleton_left {G : SimpleGraph V} {a b : V} (hab : G.Adj a b)
     [Fintype (G.neighborSet a)] [Fintype ((G.deleteEdges {s(a, b)}).neighborSet a)] :
@@ -455,6 +502,7 @@ theorem degree_deleteEdges_singleton_left {G : SimpleGraph V} {a b : V} (hab : G
       ⟨fun h ↦ h.elim (·.2) (fun h2 ↦ False.elim ((G.ne_of_adj hab) h2.1)), fun h ↦ Or.inl ⟨rfl, h⟩⟩
   rw [degree_eq_ncard_neighborSet, degree_eq_ncard_neighborSet, hset,
     Set.ncard_sdiff_singleton_of_mem hab]
+
 /-- Deleting a single edge `s(a, b)` of `G` drops the degree of `b` by `1`. -/
 theorem degree_deleteEdges_singleton_right {G : SimpleGraph V} {a b : V} (hab : G.Adj a b)
     [Fintype (G.neighborSet b)] [Fintype ((G.deleteEdges {s(a, b)}).neighborSet b)] :
@@ -466,6 +514,7 @@ theorem degree_deleteEdges_singleton_right {G : SimpleGraph V} {a b : V} (hab : 
         fun h ↦ Or.inr ⟨rfl, h⟩⟩
   rw [degree_eq_ncard_neighborSet, degree_eq_ncard_neighborSet, hset,
     Set.ncard_sdiff_singleton_of_mem hab.symm]
+
 /-- Deleting a single edge `s(a, b)` leaves the degree of every vertex `v ≠ a, b` unchanged. -/
 theorem degree_deleteEdges_singleton_of_ne {G : SimpleGraph V} {a b v : V}
     (hva : v ≠ a) (hvb : v ≠ b) [Fintype (G.neighborSet v)]
@@ -475,6 +524,7 @@ theorem degree_deleteEdges_singleton_of_ne {G : SimpleGraph V} {a b v : V}
     ext w; simp only [mem_neighborSet, deleteEdges_adj, Set.mem_singleton_iff, and_iff_left_iff_imp]
     exact fun _ heq ↦ (Sym2.mem_iff.mp (heq ▸ Sym2.mem_mk_left v w)).elim hva hvb
   rw [degree_eq_ncard_neighborSet, degree_eq_ncard_neighborSet, hset]
+
 /-- **Parity Lemma (`Set.ncard` form).** Under any proper edge coloring `φ` of a finite graph `G`,
 for every color `α`, `{v : V | α ∈ φ.missingColorSet v}.ncard ≡ Fintype.card V [MOD 2]`. -/
 theorem IsProperEdgeColoring.ncard_missingColorSet_modeq_card [Fintype V] {G : SimpleGraph V}
@@ -504,6 +554,7 @@ theorem IsProperEdgeColoring.ncard_missingColorSet_modeq_card [Fintype V] {G : S
   have hcompl : S.ncard + Sᶜ.ncard = Fintype.card V := by
     simpa [Nat.card_eq_fintype_card] using Set.ncard_add_ncard_compl S
   change S.ncard % 2 = Fintype.card V % 2; omega
+
 /-- **Parity Lemma (`Finset.filter` form).** Under any proper edge coloring `φ` of a finite graph
 `G`, `(Finset.univ.filter fun v ↦ α ∈ φ.missingColorSet v).card ≡ Fintype.card V [MOD 2]`. -/
 theorem IsProperEdgeColoring.card_filter_missingColorSet_modeq_card [Fintype V] {G : SimpleGraph V}
@@ -514,6 +565,7 @@ theorem IsProperEdgeColoring.card_filter_missingColorSet_modeq_card [Fintype V] 
       {v : V | α ∈ φ.missingColorSet v}.ncard := by
     rw [← Set.ncard_coe_finset]; congr 1; ext v; simp
   rw [heq]; exact hc.ncard_missingColorSet_modeq_card α
+
 /-- Every finite `Δ`-regular Class 1 simple graph with `1 ≤ Δ` has an even number of vertices. -/
 theorem IsClassOne.even_card_of_isRegularOfDegree [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {Δ : ℕ} (hc1 : G.IsClassOne) (hreg : G.IsRegularOfDegree Δ)
@@ -621,12 +673,14 @@ def vertexSplitAdj (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) : Option V �
   | none, some w | some w, none => w = v ∨ (w ≠ v ∧ w ∈ N₁)
   | some w₁, some w₂ => (w₁ = v ∧ w₂ ≠ v ∧ w₂ ∈ N₂) ∨ (w₂ = v ∧ w₁ ≠ v ∧ w₁ ∈ N₂) ∨
       (w₁ ≠ v ∧ w₂ ≠ v ∧ G.Adj w₁ w₂)
+
 lemma vertexSplitAdj_def (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) (x y : Option V) :
     G.vertexSplitAdj v N₁ N₂ x y = match x, y with
       | none, none => False
       | none, some w | some w, none => w = v ∨ (w ≠ v ∧ w ∈ N₁)
       | some w₁, some w₂ => (w₁ = v ∧ w₂ ≠ v ∧ w₂ ∈ N₂) ∨ (w₂ = v ∧ w₁ ≠ v ∧ w₁ ∈ N₂) ∨
           (w₁ ≠ v ∧ w₂ ≠ v ∧ G.Adj w₁ w₂) := rfl
+
 /-- The simple graph on `Option V` obtained from `G` by splitting `v` into `none` and `some v`
 along `N₁` and `N₂` and adding the edge `s(none, some v)`. -/
 def vertexSplitGraph (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) : SimpleGraph (Option V) where
@@ -644,45 +698,57 @@ def vertexSplitGraph (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) : SimpleGra
     | some w =>
       rcases h with ⟨h₁, h₂, _⟩ | ⟨h₁, h₂, _⟩ | ⟨_, _, ha⟩
       exacts [h₂ h₁, h₂ h₁, G.loopless.irrefl w ha]⟩
+
 lemma vertexSplitGraph_def (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) :
     (G.vertexSplitGraph v N₁ N₂).Adj = G.vertexSplitAdj v N₁ N₂ := rfl
+
 @[simp, grind =] theorem vertexSplitGraph_adj (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V)
     (x y : Option V) :
     (G.vertexSplitGraph v N₁ N₂).Adj x y ↔ G.vertexSplitAdj v N₁ N₂ x y := Iff.rfl
+
 /-- Decidability of adjacency in `SimpleGraph.vertexSplitGraph`. -/
 instance instDecidableRelVertexSplitGraphAdj (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V)
     [DecidableEq V] [DecidableRel G.Adj] [DecidablePred (· ∈ N₁)] [DecidablePred (· ∈ N₂)] :
     DecidableRel (G.vertexSplitGraph v N₁ N₂).Adj := fun x y ↦ by
   cases x <;> cases y <;> dsimp [vertexSplitGraph, vertexSplitAdj] <;> infer_instance
+
 /-- `(N₁, N₂)` is a valid *vertex-splitting partition* at `v` in `G` if `N₁` and `N₂` are nonempty,
 disjoint, and partition `G.neighborSet v`. -/
 def IsVertexSplitAt (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) : Prop :=
   N₁.Nonempty ∧ N₂.Nonempty ∧ Disjoint N₁ N₂ ∧ N₁ ∪ N₂ = G.neighborSet v
+
 lemma isVertexSplitAt_def (G : SimpleGraph V) (v : V) (N₁ N₂ : Set V) :
     G.IsVertexSplitAt v N₁ N₂ =
       (N₁.Nonempty ∧ N₂.Nonempty ∧ Disjoint N₁ N₂ ∧ N₁ ∪ N₂ = G.neighborSet v) := rfl
+
 @[simp, grind =] theorem isVertexSplitAt_iff {G : SimpleGraph V} {v : V} {N₁ N₂ : Set V} :
     G.IsVertexSplitAt v N₁ N₂ ↔
       N₁.Nonempty ∧ N₂.Nonempty ∧ Disjoint N₁ N₂ ∧ N₁ ∪ N₂ = G.neighborSet v := Iff.rfl
+
 /-- `G'` is obtained from `G` by *vertex splitting* if `G'` is isomorphic to
 `G.vertexSplitGraph v N₁ N₂` for some valid partition `G.IsVertexSplitAt v N₁ N₂`. -/
 def IsVertexSplit (G : SimpleGraph V) (G' : SimpleGraph W) : Prop :=
   ∃ v N₁ N₂, G.IsVertexSplitAt v N₁ N₂ ∧ Nonempty (G' ≃g G.vertexSplitGraph v N₁ N₂)
+
 lemma isVertexSplit_def (G : SimpleGraph V) (G' : SimpleGraph W) :
     G.IsVertexSplit G' =
       (∃ v N₁ N₂, G.IsVertexSplitAt v N₁ N₂ ∧ Nonempty (G' ≃g G.vertexSplitGraph v N₁ N₂)) := rfl
+
 @[grind =] theorem isVertexSplit_iff {G : SimpleGraph V} {G' : SimpleGraph W} :
     G.IsVertexSplit G' ↔
       ∃ v N₁ N₂, G.IsVertexSplitAt v N₁ N₂ ∧ Nonempty (G' ≃g G.vertexSplitGraph v N₁ N₂) := Iff.rfl
+
 /-- Every valid partition `G.IsVertexSplitAt v N₁ N₂` makes `G.vertexSplitGraph v N₁ N₂` a vertex
 split of `G`. -/
 theorem IsVertexSplitAt.isVertexSplit_vertexSplitGraph {G : SimpleGraph V} {v : V} {N₁ N₂ : Set V}
     (h : G.IsVertexSplitAt v N₁ N₂) : G.IsVertexSplit (G.vertexSplitGraph v N₁ N₂) :=
   ⟨v, N₁, N₂, h, ⟨Iso.refl⟩⟩
+
 /-- `SimpleGraph.IsVertexSplit` is invariant under isomorphism of the target graph. -/
 theorem IsVertexSplit.of_iso_right {G : SimpleGraph V} {G₁ : SimpleGraph W₁} {G₂ : SimpleGraph W₂}
     (h : G.IsVertexSplit G₁) (e : G₁ ≃g G₂) : G.IsVertexSplit G₂ :=
   let ⟨v, N₁, N₂, hsplit, ⟨iso⟩⟩ := h; ⟨v, N₁, N₂, hsplit, ⟨e.symm.trans iso⟩⟩
+
 /-- `SimpleGraph.IsVertexSplit` is invariant under isomorphism of the source graph. -/
 theorem IsVertexSplit.of_iso_left {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} {G' : SimpleGraph W}
     (h : G₁.IsVertexSplit G') (e : G₁ ≃g G₂) : G₂.IsVertexSplit G' := by
@@ -705,11 +771,14 @@ theorem IsVertexSplit.of_iso_left {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph 
 private lemma IsVertexSplitAt.adj_of_mem_left {G : SimpleGraph V} {v w : V} {N₁ N₂ : Set V}
     (h : G.IsVertexSplitAt v N₁ N₂) (hw : w ∈ N₁) : G.Adj v w := by
   change w ∈ G.neighborSet v; rw [← h.2.2.2]; exact Or.inl hw
+
 private lemma IsVertexSplitAt.adj_of_mem_right {G : SimpleGraph V} {v w : V} {N₁ N₂ : Set V}
     (h : G.IsVertexSplitAt v N₁ N₂) (hw : w ∈ N₂) : G.Adj v w := by
   change w ∈ G.neighborSet v; rw [← h.2.2.2]; exact Or.inr hw
+
 private lemma IsVertexSplitAt.not_mem_left {G : SimpleGraph V} {v : V} {N₁ N₂ : Set V}
     (h : G.IsVertexSplitAt v N₁ N₂) : v ∉ N₁ := fun hv ↦ G.loopless.irrefl v (h.adj_of_mem_left hv)
+
 private lemma IsVertexSplitAt.not_mem_right {G : SimpleGraph V} {v : V} {N₁ N₂ : Set V}
     (h : G.IsVertexSplitAt v N₁ N₂) : v ∉ N₂ := fun hv ↦ G.loopless.irrefl v (h.adj_of_mem_right hv)
 
@@ -821,6 +890,7 @@ private def vertexSplitDeleteHom {G : SimpleGraph V} {v : V} {N₁ N₂ : Set V}
 theorem IsVertexSplit.card_eq [Fintype V] [Fintype W] {G : SimpleGraph V} {G' : SimpleGraph W}
     (hsplit : G.IsVertexSplit G') : Fintype.card W = Fintype.card V + 1 := by
   obtain ⟨_, _, _, _, ⟨iso⟩⟩ := hsplit; rw [Fintype.card_congr iso.toEquiv, Fintype.card_option]
+
 /-- Vertex splitting preserves graph connectedness. -/
 theorem IsVertexSplit.connected {G : SimpleGraph V} {G' : SimpleGraph W}
     (hsplit : G.IsVertexSplit G') (hconn : G.Connected) : G'.Connected := by
@@ -845,6 +915,7 @@ theorem IsVertexSplit.connected {G : SimpleGraph V} {G' : SimpleGraph W}
     | some u => let ⟨p⟩ := hconn.preconnected v u; hwalk p
   exact ({ preconnected := fun x y ↦ (hreach x).symm.trans (hreach y),
            nonempty := ⟨none⟩ } : Gs.Connected).map iso.symm.toHom iso.symm.surjective
+
 /-- Vertex splitting reflects graph connectedness. -/
 theorem IsVertexSplit.connected_of_connected {G : SimpleGraph V} {G' : SimpleGraph W}
     (hsplit : G.IsVertexSplit G') (hconn' : G'.Connected) : G.Connected := by
@@ -864,10 +935,12 @@ theorem IsVertexSplit.connected_of_connected {G : SimpleGraph V} {G' : SimpleGra
   exact { preconnected := fun x y ↦
             let ⟨p⟩ := hconnGs.preconnected (some x) (some y); hwalk_proj p
           nonempty := ⟨v⟩ }
+
 /-- A vertex-split graph `G'` is connected if and only if `G` is connected. -/
 theorem IsVertexSplit.connected_iff {G : SimpleGraph V} {G' : SimpleGraph W}
     (hsplit : G.IsVertexSplit G') : G'.Connected ↔ G.Connected :=
   ⟨hsplit.connected_of_connected, hsplit.connected⟩
+
 /-- Every nonempty finite `Δ`-regular simple graph with `Fintype.card V ≤ 2 * Δ + 1` is
 connected. -/
 theorem connected_of_isRegularOfDegree_of_two_mul_ge {G : SimpleGraph V} [Fintype V] [Nonempty V]
@@ -896,6 +969,7 @@ theorem connected_of_isRegularOfDegree_of_two_mul_ge {G : SimpleGraph V} [Fintyp
   obtain ⟨z, hzu, hzw⟩ := Finset.not_disjoint_iff.mp hnot_disj
   exact ((G.mem_neighborFinset u z).mp hzu).reachable.trans
     ((G.mem_neighborFinset w z).mp hzw).symm.reachable
+
 /-- If a locally finite `Δ`-regular graph `G` admits a vertex split, then `2 ≤ Δ`. -/
 theorem IsVertexSplit.two_le_of_isRegularOfDegree {G : SimpleGraph V} [G.LocallyFinite]
     {G' : SimpleGraph W} {Δ : ℕ} (hsplit : G.IsVertexSplit G') (hreg : G.IsRegularOfDegree Δ) :
@@ -907,6 +981,7 @@ theorem IsVertexSplit.two_le_of_isRegularOfDegree {G : SimpleGraph V} [G.Locally
       (fun h ↦ Set.mem_singleton_iff.mp h ▸ Or.inr hu₂)
   rw [← hreg v, degree_eq_ncard_neighborSet, ← Set.ncard_pair hne]
   exact Set.ncard_le_ncard hsub (Set.toFinite _)
+
 /-- If a finite `Δ`-regular Class 1 graph `G` admits a vertex split, then `Fintype.card V` is
 even. -/
 theorem IsVertexSplit.even_card_of_isRegularOfDegree_of_isClassOne [Fintype V] {G : SimpleGraph V}
@@ -914,6 +989,7 @@ theorem IsVertexSplit.even_card_of_isRegularOfDegree_of_isClassOne [Fintype V] {
     (hreg : G.IsRegularOfDegree Δ) (hc1 : G.IsClassOne) : Even (Fintype.card V) :=
   hc1.even_card_of_isRegularOfDegree hreg
     (Nat.le_trans (by decide) (hsplit.two_le_of_isRegularOfDegree hreg))
+
 /-- If a finite `Δ`-regular Class 1 graph `G` admits a vertex split, then `4 ≤ Fintype.card V`. -/
 theorem IsVertexSplit.four_le_card_of_isRegularOfDegree_of_isClassOne [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {G' : SimpleGraph W} {Δ : ℕ}
@@ -924,6 +1000,7 @@ theorem IsVertexSplit.four_le_card_of_isRegularOfDegree_of_isClassOne [Fintype V
   obtain ⟨v, _, _, _, _⟩ := hsplit
   have hlt : Δ < Fintype.card V := hreg v ▸ G.degree_lt_card_verts v
   omega
+
 /-- If a finite `Δ`-regular Class 1 graph `G` admits a vertex split `G'`, then `Fintype.card W` is
 odd. -/
 theorem IsVertexSplit.odd_card_of_isRegularOfDegree_of_isClassOne [Fintype V] [Fintype W]
@@ -1029,6 +1106,7 @@ theorem IsVertexSplit.maxDegree_eq_of_isRegularOfDegree (hsplit : G.IsVertexSpli
   · obtain ⟨w, hw1⟩ := h.1
     exact (hreg w).symm.trans_le ((h.degree_some_of_ne fun heq ↦ h.not_mem_left (heq ▸ hw1)
       ).symm.trans_le (degree_le_maxDegree _ _))
+
 /-- Any vertex split `G'` of an even-order finite `Δ`-regular graph `G` is overfull. -/
 theorem IsVertexSplit.isOverfull_of_isRegularOfDegree_of_even (hsplit : G.IsVertexSplit G')
     (hreg : G.IsRegularOfDegree Δ) (heven : Even (Fintype.card V)) : G'.IsOverfull := by
@@ -1046,19 +1124,23 @@ theorem IsVertexSplit.isOverfull_of_isRegularOfDegree_of_even (hsplit : G.IsVert
   obtain ⟨v, N₁, N₂, h, ⟨iso⟩⟩ := hsplit
   rw [isOverfull_iff, hmax, show Fintype.card W / 2 = m by omega, iso.card_edgeFinset_eq,
     h.card_edgeFinset, hedges_G]; omega
+
 /-- Any vertex split `G'` of an even-order finite `Δ`-regular graph `G` is of Class 2. -/
 theorem IsVertexSplit.isClassTwo_of_isRegularOfDegree_of_even (hsplit : G.IsVertexSplit G')
     (hreg : G.IsRegularOfDegree Δ) (heven : Even (Fintype.card V)) : G'.IsClassTwo :=
   (hsplit.isOverfull_of_isRegularOfDegree_of_even hreg heven).isClassTwo
+
 /-- Any vertex split `G'` of a finite `Δ`-regular Class 1 graph `G` is overfull. -/
 theorem IsVertexSplit.isOverfull_of_isRegularOfDegree_of_isClassOne (hsplit : G.IsVertexSplit G')
     (hreg : G.IsRegularOfDegree Δ) (hc1 : G.IsClassOne) : G'.IsOverfull :=
   hsplit.isOverfull_of_isRegularOfDegree_of_even hreg
     (hsplit.even_card_of_isRegularOfDegree_of_isClassOne hreg hc1)
+
 /-- Any vertex split `G'` of a finite `Δ`-regular Class 1 graph `G` is of Class 2. -/
 theorem IsVertexSplit.isClassTwo_of_isRegularOfDegree_of_isClassOne (hsplit : G.IsVertexSplit G')
     (hreg : G.IsRegularOfDegree Δ) (hc1 : G.IsClassOne) : G'.IsClassTwo :=
   (hsplit.isOverfull_of_isRegularOfDegree_of_isClassOne hreg hc1).isClassTwo
+
 /-- If `G` is a finite `Δ`-regular Class 1 graph and `G'` is obtained from `G` by vertex splitting,
 then `G'` contains adjacent vertices `a` and `b` with `G'.degree a + G'.degree b = Δ + 2`, every
 other vertex of `G'` has degree `Δ`, and `s(a, b)` is an index-critical edge of `G'`. -/
@@ -1105,12 +1187,14 @@ def HiltonZhaoVertexSplittingConjecture : Prop :=
     (G' : SimpleGraph (Fin (n + 1))) [DecidableRel G'.Adj],
     G.Connected → G.IsRegularOfDegree Δ → G.IsClassOne → (n : ℝ) / 3 < (Δ : ℝ) →
     G.IsVertexSplit G' → G'.IsDeltaCritical
+
 lemma hiltonZhaoVertexSplittingConjecture_def :
     HiltonZhaoVertexSplittingConjecture =
       ∀ (n Δ : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
         (G' : SimpleGraph (Fin (n + 1))) [DecidableRel G'.Adj],
         G.Connected → G.IsRegularOfDegree Δ → G.IsClassOne → (n : ℝ) / 3 < (Δ : ℝ) →
         G.IsVertexSplit G' → G'.IsDeltaCritical := rfl
+
 @[simp]
 theorem hiltonZhaoVertexSplittingConjecture_iff :
     HiltonZhaoVertexSplittingConjecture ↔
@@ -1152,9 +1236,11 @@ section Witnesses
 theorem isOverfull_top_fin_three : (⊤ : SimpleGraph (Fin 3)).IsOverfull := by
   rw [isOverfull_iff, show (⊤ : SimpleGraph (Fin 3)).maxDegree = 2 by simp,
     show (⊤ : SimpleGraph (Fin 3)).edgeFinset.card = 3 by decide]; decide
+
 /-- The complete graph `K_3` on `Fin 3` is of Class 2. -/
 theorem isClassTwo_top_fin_three : (⊤ : SimpleGraph (Fin 3)).IsClassTwo :=
   isOverfull_top_fin_three.isClassTwo
+
 /-- The complete graph `K_3` on `Fin 3` is `Δ`-critical. -/
 theorem isDeltaCritical_top_fin_three : (⊤ : SimpleGraph (Fin 3)).IsDeltaCritical := by
   have hconn : (⊤ : SimpleGraph (Fin 3)).Connected := connected_top
@@ -1170,16 +1256,20 @@ theorem isDeltaCritical_top_fin_three : (⊤ : SimpleGraph (Fin 3)).IsDeltaCriti
     rw [H.card_edgeSet]; refine (Finset.card_le_card hsub).trans_eq ?_
     rw [Finset.card_erase_of_mem ((⊤ : SimpleGraph (Fin 3)).mem_edgeFinset.mpr he)]; decide
   exact H.lineGraph.colorable_of_fintype.mono hcard
+
 /-- The complete graph `K_4` on `Fin 4` is of Class 1 (`χ'(K_4) = 3 = Δ(K_4)`). -/
 theorem isClassOne_top_fin_four : (⊤ : SimpleGraph (Fin 4)).IsClassOne := by
   rw [isClassOne_iff, chromaticIndex_def, chromaticNumber_lineGraph_top_fin_four]; simp
+
 /-- The complete graph `K_4` on `Fin 4` is not of Class 2. -/
 theorem not_isClassTwo_top_fin_four : ¬ (⊤ : SimpleGraph (Fin 4)).IsClassTwo :=
   not_isClassTwo_iff_isClassOne.mpr isClassOne_top_fin_four
+
 /-- Splitting vertex `0` of `K_4` along `{1}` and `{2, 3}` is a valid vertex-splitting partition. -/
 theorem isVertexSplitAt_top_fin_four : (⊤ : SimpleGraph (Fin 4)).IsVertexSplitAt 0 {1} {2, 3} := by
   refine ⟨⟨1, rfl⟩, ⟨2, Or.inl rfl⟩, Set.disjoint_singleton_left.mpr (by decide), ?_⟩
   ext x; fin_cases x <;> simp
+
 /-- Vertex-splitting `K_4` at `0` along `{1}` and `{2, 3}` yields an overfull Class 2 graph on
 `Option (Fin 4)` possessing an index-critical edge. -/
 theorem isOverfull_vertexSplitGraph_top_fin_four :

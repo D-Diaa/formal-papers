@@ -1423,6 +1423,7 @@ section QubitWitnesses
 
 /-- Single qubit amplitude-damping jump operator $E_{0,1} \in M_2(\mathbb{C})$. -/
 def qubitJumpOp : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 0 1 1
+
 theorem qubitJumpOp_def : qubitJumpOp = Matrix.single 0 1 1 := rfl
 
 @[simp]
@@ -1438,8 +1439,10 @@ open scoped Matrix.Norms.Frobenius in
 /-- Purely dissipative qubit jump GKLS generator on $M_2(\mathbb{C})$ with $L = E_{0,1}$. -/
 def qubitJumpGenerator : Module.End ℂ (Matrix (Fin 2) (Fin 2) ℂ) :=
   gklsGenerator 0 (fun _ : Unit ↦ qubitJumpOp)
+
 theorem qubitJumpGenerator_def :
     qubitJumpGenerator = gklsGenerator 0 (fun _ : Unit ↦ qubitJumpOp) := rfl
+
 /-- `qubitJumpGenerator` is a quantum dynamical semigroup generator. -/
 theorem isQDSGenerator_qubitJumpGenerator : IsQDSGenerator qubitJumpGenerator :=
   isQDSGenerator_gklsGenerator isHermitian_zero _
@@ -1462,6 +1465,7 @@ theorem qubitJumpGenerator_eigenmatrix :
 theorem trace_neg_qubitJumpGenerator_apply (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
     ((-qubitJumpGenerator) ρ).trace = 0 := by
   rw [LinearMap.neg_apply, trace_neg, qubitJumpGenerator_def, trace_gklsGenerator_apply, neg_zero]
+
 /-- `-qubitJumpGenerator` commutes with conjugate transpose. -/
 theorem neg_qubitJumpGenerator_conjTranspose (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
     (-qubitJumpGenerator) (ρᴴ) = ((-qubitJumpGenerator) ρ)ᴴ := by

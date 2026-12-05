@@ -628,12 +628,16 @@ section BesselModel
 
 /-- Bessel Liouville normal-form potential `Ψ(s) = N² + A / s²` on `(0, ∞)`. -/
 @[expose] def besPsi (N A s : ℝ) : ℝ := N ^ 2 + A / s ^ 2
+
 /-- First derivative `Ψ'(s) = -2 A / s³` of the Bessel Liouville potential `besPsi`. -/
 @[expose] def besPsiDeriv (A s : ℝ) : ℝ := -2 * A / s ^ 3
+
 /-- Second derivative `Ψ''(s) = 6 A / s⁴` of the Bessel Liouville potential `besPsi`. -/
 @[expose] def besPsiDeriv2 (A s : ℝ) : ℝ := 6 * A / s ^ 4
+
 /-- Rescaled Bessel comparison function `v(s) = c √s J_α(N s)` on `(0, ∞)`. -/
 @[expose] def besV (α c N s : ℝ) : ℝ := c * Real.sqrt s * Real.besselJ α (N * s)
+
 /-- First derivative `v'(s)` of the rescaled Bessel comparison function `besV`. -/
 @[expose] def besVDeriv (α c N s : ℝ) : ℝ :=
   c * Real.sqrt s * ((α + 1 / 2) / s * Real.besselJ α (N * s) - N * Real.besselJ (α + 1) (N * s))

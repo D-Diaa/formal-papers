@@ -94,12 +94,14 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 def IsHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   (∀ x y z : A, μ (μ x y) (α z) = μ (μ x z) (α y)) ∧
     (∀ x y z : A, μ (μ x y) (α z) - μ (α x) (μ y z) = μ (μ y x) (α z) - μ (α y) (μ x z))
+
 /-- Definitional unfolding of `HomAlgebra.IsHomNovikov`. -/
 theorem isHomNovikov_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsHomNovikov μ α =
       ((∀ x y z : A, μ (μ x y) (α z) = μ (μ x z) (α y)) ∧
         (∀ x y z : A, μ (μ x y) (α z) - μ (α x) (μ y z) =
           μ (μ y x) (α z) - μ (α y) (μ x z))) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsHomNovikov`. -/
 @[simp, grind =] theorem isHomNovikov_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     IsHomNovikov μ α ↔
@@ -147,9 +149,11 @@ theorem IsHomNovikov.smul {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
 /-- A Hom-Novikov `R`-algebra `(μ, α)` is *multiplicative* if `α` is multiplicative for `μ`. -/
 def IsMultiplicativeHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   IsHomNovikov μ α ∧ IsMultiplicative μ α
+
 /-- Definitional unfolding of `HomAlgebra.IsMultiplicativeHomNovikov`. -/
 theorem isMultiplicativeHomNovikov_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsMultiplicativeHomNovikov μ α = (IsHomNovikov μ α ∧ IsMultiplicative μ α) := rfl
+
 /-- Characterization of `HomAlgebra.IsMultiplicativeHomNovikov`. -/
 @[simp, grind =] theorem isMultiplicativeHomNovikov_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} :
@@ -173,10 +177,12 @@ theorem isMultiplicativeHomNovikov_id_iff (μ : A →ₗ[R] A →ₗ[R] A) :
 `α.comp α = LinearMap.id`. -/
 def IsInvolutiveHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   IsMultiplicativeHomNovikov μ α ∧ α.comp α = LinearMap.id
+
 /-- Definitional unfolding of `HomAlgebra.IsInvolutiveHomNovikov`. -/
 theorem isInvolutiveHomNovikov_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsInvolutiveHomNovikov μ α =
       (IsMultiplicativeHomNovikov μ α ∧ α.comp α = LinearMap.id) := rfl
+
 /-- Characterization of `HomAlgebra.IsInvolutiveHomNovikov`. -/
 @[simp, grind =] theorem isInvolutiveHomNovikov_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     IsInvolutiveHomNovikov μ α ↔
@@ -209,16 +215,20 @@ involutive Hom-Novikov algebra. -/
 def IsInvolutiveHomNovikov.toLinearEquiv {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsInvolutiveHomNovikov μ α) : A ≃ₗ[R] A :=
   LinearEquiv.ofLinearMap α α h.comp_self h.comp_self
+
 /-- Definitional unfolding of `HomAlgebra.IsInvolutiveHomNovikov.toLinearEquiv`. -/
 theorem IsInvolutiveHomNovikov.toLinearEquiv_def {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsInvolutiveHomNovikov μ α) :
     h.toLinearEquiv = LinearEquiv.ofLinearMap α α h.comp_self h.comp_self := rfl
+
 @[simp, grind =] theorem IsInvolutiveHomNovikov.toLinearEquiv_toLinearMap {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsInvolutiveHomNovikov μ α) :
     h.toLinearEquiv.toLinearMap = α := rfl
+
 @[simp, grind =] theorem IsInvolutiveHomNovikov.toLinearEquiv_apply {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsInvolutiveHomNovikov μ α) (x : A) :
     h.toLinearEquiv x = α x := rfl
+
 @[simp, grind =] theorem IsInvolutiveHomNovikov.toLinearEquiv_symm {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsInvolutiveHomNovikov μ α) :
     h.toLinearEquiv.symm = h.toLinearEquiv := rfl
@@ -587,16 +597,20 @@ noncomputable def dualPolyProj : Module.End R (DualNumber (Polynomial R)) where
   toFun x := TrivSqZeroExt.inl x.fst
   map_add' x y := by ext <;> simp
   map_smul' r x := by ext <;> simp
+
 /-- Definitional unfolding of `HomAlgebra.dualPolyProj`. -/
 theorem dualPolyProj_def :
     (dualPolyProj (R := R) : Module.End R (DualNumber (Polynomial R))) =
       { toFun := fun x ↦ TrivSqZeroExt.inl x.fst
         map_add' := fun x y ↦ by ext <;> simp
         map_smul' := fun r x ↦ by ext <;> simp } := rfl
+
 @[simp, grind =] theorem dualPolyProj_apply (x : DualNumber (Polynomial R)) :
     dualPolyProj x = TrivSqZeroExt.inl x.fst := rfl
+
 @[grind =] theorem fst_dualPolyProj (x : DualNumber (Polynomial R)) :
     (dualPolyProj x).fst = x.fst := rfl
+
 @[grind =] theorem snd_dualPolyProj (x : DualNumber (Polynomial R)) :
     (dualPolyProj x).snd = 0 := rfl
 
@@ -615,6 +629,7 @@ noncomputable def dualPolyShift (c : R) : Module.End R (DualNumber (Polynomial R
       (by simp only [RingHom.id_apply, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_smul,
             Polynomial.smul_eq_C_mul, Polynomial.C_mul_comp])
       (by simp)
+
 /-- Definitional unfolding of `HomAlgebra.dualPolyShift`. -/
 theorem dualPolyShift_def (c : R) :
     dualPolyShift c =
@@ -626,10 +641,13 @@ theorem dualPolyShift_def (c : R) :
             (by simp only [RingHom.id_apply, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_smul,
                   Polynomial.smul_eq_C_mul, Polynomial.C_mul_comp])
             (by simp) } := rfl
+
 @[simp, grind =] theorem dualPolyShift_apply (c : R) (x : DualNumber (Polynomial R)) :
     dualPolyShift c x = TrivSqZeroExt.inl (x.fst.comp (Polynomial.X + Polynomial.C c)) := rfl
+
 @[grind =] theorem fst_dualPolyShift (c : R) (x : DualNumber (Polynomial R)) :
     (dualPolyShift c x).fst = x.fst.comp (Polynomial.X + Polynomial.C c) := rfl
+
 @[grind =] theorem snd_dualPolyShift (c : R) (x : DualNumber (Polynomial R)) :
     (dualPolyShift c x).snd = 0 := rfl
 

@@ -616,6 +616,7 @@ end CommGroupPrimeUniqueness
 section ConcreteCharacterWitnesses
 
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 /-- Transfer of `CharP` across a ring isomorphism `A ≃+* B`. -/

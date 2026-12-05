@@ -95,27 +95,33 @@ variable {B : Type*} {M : CoxeterMatrix B}
 /-- Semiring structure on `IwahoriHeckeAlgebra M R c` over a commutative semiring `R`. -/
 instance instSemiring {R : Type*} [CommSemiring R] {c : R} :
     Semiring (IwahoriHeckeAlgebra M R c) := inferInstanceAs (Semiring (RingQuot (Rel M R c)))
+
 /-- Ring structure on `IwahoriHeckeAlgebra M R c` over a commutative ring `R`, definitionally
 compatible with `instSemiring`. -/
 instance instRing {R : Type*} [CommRing R] {c : R} :
     Ring (IwahoriHeckeAlgebra M R c) := inferInstanceAs (Ring (RingQuot (Rel M R c)))
+
 /-- Inhabited instance on `IwahoriHeckeAlgebra M R c`. -/
 instance instInhabited {R : Type*} [CommSemiring R] {c : R} :
     Inhabited (IwahoriHeckeAlgebra M R c) := inferInstanceAs (Inhabited (RingQuot (Rel M R c)))
+
 /-- Algebra structure on `IwahoriHeckeAlgebra M R c` over any base commutative semiring `S` under
 `R`. Registered at priority `900` (matching Mathlib's `RingQuot`/`FreeAlgebra` convention) so
 typeclass search prefers `instAlgebra` at default priority `1000` when `S = R`. -/
 instance (priority := 900) instAlgebra' {R S : Type*} [CommSemiring R] [CommSemiring S]
     [Algebra S R] {c : R} : Algebra S (IwahoriHeckeAlgebra M R c) :=
   inferInstanceAs (Algebra S (RingQuot (Rel M R c)))
+
 /-- Canonical `R`-algebra structure on `IwahoriHeckeAlgebra M R c`. -/
 instance instAlgebra {R : Type*} [CommSemiring R] {c : R} :
     Algebra R (IwahoriHeckeAlgebra M R c) := inferInstance
+
 /-- Scalar tower compatibility for `IwahoriHeckeAlgebra M R c`. -/
 instance instIsScalarTower {R S T : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring T]
     [SMul S T] [Algebra S R] [Algebra T R] [IsScalarTower S T R] {c : R} :
     IsScalarTower S T (IwahoriHeckeAlgebra M R c) :=
   inferInstanceAs (IsScalarTower S T (RingQuot (Rel M R c)))
+
 /-- Commuting scalar actions on `IwahoriHeckeAlgebra M R c`. -/
 instance instSMulCommClass {R S T : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring T]
     [Algebra S R] [Algebra T R] {c : R} :
@@ -129,34 +135,41 @@ variable {B : Type*} (M : CoxeterMatrix B) (R : Type*) [CommSemiring R] (c : R)
 `IwahoriHeckeAlgebra M R c`. -/
 def mkAlgHom : FreeAlgebra R B →ₐ[R] IwahoriHeckeAlgebra M R c :=
   RingQuot.mkAlgHom R (Rel M R c)
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.mkAlgHom`. -/
 lemma mkAlgHom_def : mkAlgHom M R c = RingQuot.mkAlgHom R (Rel M R c) := (rfl)
 variable {R}
 /-- Standard generator $T_i$ of `IwahoriHeckeAlgebra M R c` at index `i : B`. -/
 def T (i : B) : IwahoriHeckeAlgebra M R c := mkAlgHom M R c (FreeAlgebra.ι R i)
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.T`. -/
 lemma T_def (i : B) : T M c i = mkAlgHom M R c (FreeAlgebra.ι R i) := (rfl)
 variable {M c}
 /-- `IwahoriHeckeAlgebra.mkAlgHom` sends `FreeAlgebra.ι R i` to `T M c i`. -/
 @[simp, grind =] theorem mkAlgHom_ι (i : B) : mkAlgHom M R c (FreeAlgebra.ι R i) = T M c i := (rfl)
+
 variable (M R c) in
 /-- `mkAlgHom M R c` is surjective. -/
 theorem mkAlgHom_surjective : Function.Surjective (mkAlgHom M R c) :=
   RingQuot.mkAlgHom_surjective R (Rel M R c)
+
 /-- Elements related by `Rel M R c` have equal images under `mkAlgHom M R c`. -/
 theorem mkAlgHom_rel {x y : FreeAlgebra R B} (h : Rel M R c x y) :
     mkAlgHom M R c x = mkAlgHom M R c y := RingQuot.mkAlgHom_rel R h
+
 variable (M c) in
 /-- Quadratic relation $T_i^2 = c \cdot T_i + 1$ in `IwahoriHeckeAlgebra M R c`. -/
 @[simp, grind =] theorem T_mul_self (i : B) : T M c i * T M c i = c • T M c i + 1 := by
   simpa only [map_mul, map_add, map_smul, map_one, mkAlgHom_ι] using
     mkAlgHom_rel (Rel.mul_self (M := M) (R := R) (c := c) i)
+
 variable (M c) in
 /-- Defining braid relation in `IwahoriHeckeAlgebra M R c` along `braidWord M i i'`. -/
 theorem prod_map_T_braidWord (i i' : B) :
     ((braidWord M i i').map (T M c)).prod = ((braidWord M i' i).map (T M c)).prod := by
   simpa only [map_list_prod, List.map_map, Function.comp_def, mkAlgHom_ι] using
     mkAlgHom_rel (Rel.braid (M := M) (R := R) (c := c) i i')
+
 /-- Generators $T_i$ and $T_{i'}$ commute whenever $M_{i, i'} = 2$. -/
 theorem T_comm_of_eq_two {i i' : B} (h : M i i' = 2) :
     T M c i * T M c i' = T M c i' * T M c i := by
@@ -164,6 +177,7 @@ theorem T_comm_of_eq_two {i i' : B} (h : M i i' = 2) :
   have hb := prod_map_T_braidWord M c i i'
   rwa [braidWord, h, braidWord, h', TauCeti.prod_map_alternatingWord_two,
     TauCeti.prod_map_alternatingWord_two] at hb
+
 /-- Generators $T_i$ and $T_{i'}$ satisfy $T_i T_{i'} T_i = T_{i'} T_i T_{i'}$ when
 $M_{i, i'} = 3$. -/
 theorem T_braid_of_eq_three {i i' : B} (h : M i i' = 3) :
@@ -190,16 +204,19 @@ def lift (f : B → A) (hself : ∀ i, f i * f i = c • f i + 1)
     · have hcomp : ⇑(FreeAlgebra.lift R f) ∘ FreeAlgebra.ι R = f :=
         funext (FreeAlgebra.lift_ι_apply f)
       simpa only [map_list_prod, List.map_map, hcomp] using hbraid i i'⟩
+
 /-- Evaluation of `IwahoriHeckeAlgebra.lift` on a standard generator `T M c i`. -/
 @[simp, grind =] theorem lift_T (f : B → A) (hself : ∀ i, f i * f i = c • f i + 1)
     (hbraid : ∀ i i', ((braidWord M i i').map f).prod = ((braidWord M i' i).map f).prod)
     (i : B) : lift M c f hself hbraid (T M c i) = f i :=
   (RingQuot.liftAlgHom_mkAlgHom_apply R _ _ _).trans (FreeAlgebra.lift_ι_apply f i)
+
 /-- Two `R`-algebra homomorphisms out of `IwahoriHeckeAlgebra M R c` agreeing on `T M c` are
 equal. -/
 @[ext high] theorem hom_ext {F G : IwahoriHeckeAlgebra M R c →ₐ[R] A}
     (h : ∀ i, F (T M c i) = G (T M c i)) : F = G :=
   RingQuot.ringQuot_ext' R F G <| FreeAlgebra.hom_ext (funext h)
+
 variable (M R c) in
 /-- The standard generators `T M c i` generate `IwahoriHeckeAlgebra M R c` as an `R`-algebra. -/
 @[simp] theorem adjoin_range_T : Algebra.adjoin R (Set.range (T M (R := R) c)) = ⊤ := by
@@ -208,6 +225,7 @@ variable (M R c) in
     simp only [← Set.range_comp, Function.comp_def, mkAlgHom_ι]
   rw [hrange, ← AlgHom.map_adjoin, FreeAlgebra.adjoin_range_ι, Algebra.map_top]
   exact (AlgHom.range_eq_top _).2 (mkAlgHom_surjective M R c)
+
 /-- Two ring homomorphisms out of `IwahoriHeckeAlgebra M R c` agreeing on scalars and on all
 `T M c i` are equal. -/
 theorem ringHom_ext {D : Type*} [Semiring D] {F G : IwahoriHeckeAlgebra M R c →+* D}
@@ -238,12 +256,15 @@ variable {M c}
 /-- Underlying algebra element `T M c i` of `IwahoriHeckeAlgebra.unitT`. -/
 @[simp, grind =] theorem coe_unitT (i : B) :
     (unitT M c i : IwahoriHeckeAlgebra M R c) = T M c i := (rfl)
+
 /-- Inverse algebra element $T_i - c \cdot 1$ of `IwahoriHeckeAlgebra.unitT`. -/
 @[simp, grind =] theorem coe_unitT_inv (i : B) :
     (↑(unitT M c i)⁻¹ : IwahoriHeckeAlgebra M R c) =
       T M c i - algebraMap R (IwahoriHeckeAlgebra M R c) c := (rfl)
+
 /-- Every standard generator `T M c i` is a unit over a commutative ring. -/
 theorem isUnit_T (i : B) : IsUnit (T M c i) := (unitT M c i).isUnit
+
 /-- Factored quadratic relation $(T_i - q)(T_i + q^{-1}) = 0$ when $c = q - q^{-1}$. -/
 theorem T_sub_algebraMap_mul_T_add_algebraMap_eq_zero (q : Rˣ) (i : B) :
     (T M ((q : R) - ↑q⁻¹) i - algebraMap R _ (q : R)) *
@@ -252,6 +273,7 @@ theorem T_sub_algebraMap_mul_T_add_algebraMap_eq_zero (q : Rˣ) (i : B) :
       algebraMap R _ (↑q⁻¹ : R) = 1 := by simp [← map_mul]
   simp only [sub_mul, mul_add, T_mul_self, ← Algebra.commutes _ (T M _ i), hq,
     Algebra.smul_def, map_sub]; abel
+
 variable (M R c) in
 /-- Canonical homomorphism from `TauCeti.ArtinGroup M` to `(IwahoriHeckeAlgebra M R c)ˣ`. -/
 def artinHom : TauCeti.ArtinGroup M →* (IwahoriHeckeAlgebra M R c)ˣ :=
@@ -262,6 +284,7 @@ def artinHom : TauCeti.ArtinGroup M →* (IwahoriHeckeAlgebra M R c)ˣ :=
       simpa only [List.map_map, Function.comp_def, Units.coeHom_apply, coe_unitT] using
         (Units.coeHom (IwahoriHeckeAlgebra M R c)).map_list_prod (ω.map (unitT M c))
     rw [hcoe, hcoe]; exact prod_map_T_braidWord M c i i'
+
 /-- `IwahoriHeckeAlgebra.artinHom` maps `TauCeti.ArtinGroup.gen M i` to `unitT M c i`. -/
 @[simp, grind =] theorem artinHom_gen (i : B) :
     artinHom M R c (TauCeti.ArtinGroup.gen M i) = unitT M c i :=
@@ -278,6 +301,7 @@ def scalarChar (hu : u * u = c * u + 1) : IwahoriHeckeAlgebra M R c →ₐ[R] R 
   lift M c (fun _ ↦ u) (fun _ ↦ by simpa only [smul_eq_mul] using hu) fun i i' ↦ by
     simp only [braidWord, List.map_const', length_alternatingWord, List.prod_replicate,
       M.symmetric i i']
+
 /-- Evaluation of `IwahoriHeckeAlgebra.scalarChar` on a generator `T M c i`. -/
 @[simp, grind =] theorem scalarChar_T (hu : u * u = c * u + 1) (i : B) :
     scalarChar M c u hu (T M c i) = u := lift_T _ _ _ i
@@ -288,21 +312,26 @@ variable {R : Type*} [CommRing R] (q : Rˣ)
 /-- The **index character** sending every $T_i$ to $q$ when $c = q - q^{-1}$. -/
 def indexChar : IwahoriHeckeAlgebra M R ((q : R) - ↑q⁻¹) →ₐ[R] R :=
   scalarChar M ((q : R) - ↑q⁻¹) (q : R) (by rw [sub_mul, Units.inv_mul, sub_add_cancel])
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.indexChar`. -/
 lemma indexChar_def :
     indexChar M q = scalarChar M ((q : R) - ↑q⁻¹) (q : R)
       (by rw [sub_mul, Units.inv_mul, sub_add_cancel]) := (rfl)
+
 /-- Evaluation of `IwahoriHeckeAlgebra.indexChar` on a generator `T M (q - q⁻¹) i`. -/
 @[simp, grind =] theorem indexChar_T (i : B) :
     indexChar M q (T M ((q : R) - ↑q⁻¹) i) = (q : R) := scalarChar_T M _ _ _ i
+
 /-- The **sign character** sending every $T_i$ to $-q^{-1}$ when $c = q - q^{-1}$. -/
 def signChar : IwahoriHeckeAlgebra M R ((q : R) - ↑q⁻¹) →ₐ[R] R :=
   scalarChar M ((q : R) - ↑q⁻¹) (-↑q⁻¹ : R) <| by
     rw [neg_mul_neg, sub_mul, mul_neg, mul_neg, Units.mul_inv]; abel
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.signChar`. -/
 lemma signChar_def :
     signChar M q = scalarChar M ((q : R) - ↑q⁻¹) (-↑q⁻¹ : R)
       (by rw [neg_mul_neg, sub_mul, mul_neg, mul_neg, Units.mul_inv]; abel) := (rfl)
+
 /-- Evaluation of `IwahoriHeckeAlgebra.signChar` on a generator `T M (q - q⁻¹) i`. -/
 @[simp, grind =] theorem signChar_T (i : B) :
     signChar M q (T M ((q : R) - ↑q⁻¹) i) = -(↑q⁻¹ : R) := scalarChar_T M _ _ _ i
@@ -318,6 +347,7 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} {R : Type*} [CommSemiring
 noncomputable def Tw (c : R) (cs : CoxeterSystem M W) (w : W) : IwahoriHeckeAlgebra M R c :=
   (TauCeti.existsUnique_reducedWordLift cs (T M (R := R) c)
     (prod_map_T_braidWord M c)).exists.choose w
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.Tw`. -/
 lemma Tw_def (c : R) (cs : CoxeterSystem M W) (w : W) :
     Tw c cs w = (TauCeti.existsUnique_reducedWordLift cs (T M (R := R) c)
@@ -328,12 +358,15 @@ theorem Tw_wordProd {ω : List B} (hω : cs.IsReduced ω) :
     Tw c cs (cs.wordProd ω) = (ω.map (T M (R := R) c)).prod :=
   (TauCeti.existsUnique_reducedWordLift cs (T M (R := R) c)
     (prod_map_T_braidWord M c)).exists.choose_spec ω hω
+
 /-- The Matsumoto element at the identity $1 \in W$ is $1$. -/
 @[simp, grind =] theorem Tw_one : Tw c cs (1 : W) = (1 : IwahoriHeckeAlgebra M R c) := by
   simpa using Tw_wordProd (R := R) (c := c) cs (ω := []) (by simp [CoxeterSystem.IsReduced])
+
 /-- The Matsumoto element at a simple reflection $s_i$ is the generator $T_i$. -/
 @[simp, grind =] theorem Tw_simple (i : B) : Tw c cs (cs.simple i) = T M (R := R) c i := by
   simpa using Tw_wordProd (R := R) (c := c) cs (ω := [i]) (by simp [CoxeterSystem.IsReduced])
+
 /-- **Length additivity**: if $\ell(v w) = \ell(v) + \ell(w)$, then $T_v T_w = T_{v w}$. -/
 theorem Tw_mul_Tw {v w : W} (h : cs.length (v * w) = cs.length v + cs.length w) :
     Tw c cs v * Tw c cs w = Tw c cs (v * w) := by
@@ -343,16 +376,19 @@ theorem Tw_mul_Tw {v w : W} (h : cs.length (v * w) = cs.length v + cs.length w) 
     rw [CoxeterSystem.IsReduced, wordProd_append, h, hω.eq, hω'.eq, List.length_append]
   rw [← wordProd_append, Tw_wordProd cs hω, Tw_wordProd cs hω', Tw_wordProd cs hred,
     List.map_append, List.prod_append]
+
 /-- **Left multiplication, length increase**: $T_i T_w = T_{s_i w}$ when $i$ is not a left descent
 of $w$. -/
 theorem T_mul_Tw_of_not_isLeftDescent {w : W} {i : B} (h : ¬cs.IsLeftDescent w i) :
     T M c i * Tw c cs w = Tw c cs (cs.simple i * w) := by
   rw [← Tw_simple cs, Tw_mul_Tw cs]; rw [cs.not_isLeftDescent_iff.mp h, length_simple, add_comm]
+
 /-- **Right multiplication, length increase**: $T_w T_i = T_{w s_i}$ when $i$ is not a right
 descent of $w$. -/
 theorem Tw_mul_T_of_not_isRightDescent {w : W} {i : B} (h : ¬cs.IsRightDescent w i) :
     Tw c cs w * T M c i = Tw c cs (w * cs.simple i) := by
   rw [← Tw_simple cs, Tw_mul_Tw cs]; rw [cs.not_isRightDescent_iff.mp h, length_simple]
+
 /-- **Left multiplication, length decrease**: $T_i T_w = c \cdot T_w + T_{s_i w}$ when $i$ is a
 left descent of $w$. -/
 theorem T_mul_Tw_of_isLeftDescent {w : W} {i : B} (h : cs.IsLeftDescent w i) :
@@ -362,6 +398,7 @@ theorem T_mul_Tw_of_isLeftDescent {w : W} {i : B} (h : cs.IsLeftDescent w i) :
     rwa [cs.isLeftDescent_iff_not_isLeftDescent_mul] at h
   conv_lhs => rw [hw]
   rw [← mul_assoc, T_mul_self, add_mul, one_mul, smul_mul_assoc, ← hw]
+
 /-- **Right multiplication, length decrease**: $T_w T_i = c \cdot T_w + T_{w s_i}$ when $i$ is a
 right descent of $w$. -/
 theorem Tw_mul_T_of_isRightDescent {w : W} {i : B} (h : cs.IsRightDescent w i) :
@@ -371,6 +408,7 @@ theorem Tw_mul_T_of_isRightDescent {w : W} {i : B} (h : cs.IsRightDescent w i) :
     rwa [cs.isRightDescent_iff_not_isRightDescent_mul] at h
   conv_lhs => rw [hw]
   rw [mul_assoc, T_mul_self, mul_add, mul_one, mul_smul_comm, ← hw]
+
 private theorem T_mul_mem_span_image_Tw {S : Set W} {i : B}
     (hS : ∀ w ∈ S, cs.simple i * w ∈ S) {x : IwahoriHeckeAlgebra M R c}
     (hx : x ∈ Submodule.span R (Tw c cs '' S)) :
@@ -387,6 +425,7 @@ private theorem T_mul_mem_span_image_Tw {S : Set W} {i : B}
   | zero => simp
   | add _ _ _ _ hy hz => simpa only [mul_add] using add_mem hy hz
   | smul r _ _ hy => simpa only [mul_smul_comm] using Submodule.smul_mem _ r hy
+
 /-- If $S \subseteq W$ is stable under left multiplication by $s_i$ ($i \in J$), then the
 subalgebra generated by $\{T_i\}_{i \in J}$ preserves $\mathrm{span}_R \{T_w\}_{w \in S}$. -/
 theorem mul_mem_span_image_Tw {J : Set B} {S : Set W}
@@ -398,6 +437,7 @@ theorem mul_mem_span_image_Tw {J : Set B} {S : Set W}
   | algebraMap r => simpa [Algebra.smul_def] using Submodule.smul_mem _ r hy
   | add _ _ _ _ hx hz => simpa only [add_mul] using add_mem (hx hy) (hz hy)
   | mul _ _ _ _ hx hz => simpa only [mul_assoc] using hx (hz hy)
+
 /-- The elements $\{T_w\}_{w \in W}$ span `IwahoriHeckeAlgebra M R c` as an $R$-module. -/
 theorem span_range_Tw (c : R) (cs : CoxeterSystem M W) :
     Submodule.span R (Set.range (Tw c cs : W → IwahoriHeckeAlgebra M R c)) = ⊤ := by
@@ -406,6 +446,7 @@ theorem span_range_Tw (c : R) (cs : CoxeterSystem M W) :
     rw [Set.image_univ, adjoin_range_T]; trivial
   simpa [Set.image_univ] using mul_mem_span_image_Tw cs (fun _ _ _ _ ↦ Set.mem_univ _) hx
     (Submodule.subset_span ⟨1, Set.mem_univ _, Tw_one cs⟩)
+
 /-- Any scalar character `scalarChar M c u hu` sends $T_w$ to $u^{\ell(w)}$. -/
 @[simp, grind =] theorem scalarChar_Tw {u : R} (hu : u * u = c * u + 1) (w : W) :
     scalarChar M c u hu (Tw c cs w) = u ^ cs.length w := by
@@ -423,18 +464,23 @@ theorem isUnit_Tw {c : R} (cs : CoxeterSystem M W) (w : W) :
   obtain ⟨ω, hω, rfl⟩ := cs.exists_isReduced w
   rw [Tw_wordProd cs hω]
   exact List.prod_isUnit fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx; exact isUnit_T i
+
 /-- Matsumoto basis element $T_w$ packaged as a unit of `IwahoriHeckeAlgebra M R c`. -/
 noncomputable def unitTw (c : R) (cs : CoxeterSystem M W) (w : W) :
     (IwahoriHeckeAlgebra M R c)ˣ := (isUnit_Tw cs w).unit
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.unitTw`. -/
 lemma unitTw_def (c : R) (cs : CoxeterSystem M W) (w : W) :
     unitTw c cs w = (isUnit_Tw cs w).unit := (rfl)
+
 /-- Underlying algebra element $T_w$ of `IwahoriHeckeAlgebra.unitTw`. -/
 @[simp, grind =] theorem coe_unitTw {c : R} (cs : CoxeterSystem M W) (w : W) :
     (unitTw c cs w : IwahoriHeckeAlgebra M R c) = Tw c cs w := IsUnit.unit_spec (isUnit_Tw cs w)
+
 /-- Evaluation of `IwahoriHeckeAlgebra.indexChar` on $T_w$ yields $q^{\ell(w)}$. -/
 @[simp] theorem indexChar_Tw (cs : CoxeterSystem M W) (q : Rˣ) (w : W) :
     indexChar M q (Tw ((q : R) - ↑q⁻¹) cs w) = (q : R) ^ cs.length w := scalarChar_Tw cs _ w
+
 /-- Evaluation of `IwahoriHeckeAlgebra.signChar` on $T_w$ yields $(-q^{-1})^{\ell(w)}$. -/
 @[simp] theorem signChar_Tw (cs : CoxeterSystem M W) (q : Rˣ) (w : W) :
     signChar M q (Tw ((q : R) - ↑q⁻¹) cs w) = (-(↑q⁻¹ : R)) ^ cs.length w := scalarChar_Tw cs _ w
@@ -456,12 +502,15 @@ def reverseOp : IwahoriHeckeAlgebra M R c →ₐ[R] (IwahoriHeckeAlgebra M R c)�
       simp only [braidWord, M.symmetric i' i] at hb ⊢
       rw [hrev, hrev, TauCeti.reverse_alternatingWord, TauCeti.reverse_alternatingWord]
       split_ifs <;> [exact hb.symm; exact hb]
+
 /-- Evaluation of `IwahoriHeckeAlgebra.reverseOp` on a standard generator `T M c i`. -/
 @[simp, grind =] theorem reverseOp_T (i : B) : reverseOp M R c (T M c i) = op (T M c i) :=
   lift_T _ _ _ i
+
 /-- The $R$-linear reversal anti-involution on `IwahoriHeckeAlgebra M R c`. -/
 def reverse : IwahoriHeckeAlgebra M R c →ₗ[R] IwahoriHeckeAlgebra M R c :=
   (opLinearEquiv R).symm.toLinearMap ∘ₗ (reverseOp M R c).toLinearMap
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.reverse`. -/
 lemma reverse_def :
     reverse M R c = (opLinearEquiv R).symm.toLinearMap ∘ₗ (reverseOp M R c).toLinearMap := (rfl)
@@ -469,44 +518,55 @@ variable {M R c}
 /-- Unwrapping `MulOpposite.unop` after `IwahoriHeckeAlgebra.reverseOp` gives `reverse`. -/
 @[simp] theorem unop_reverseOp (x : IwahoriHeckeAlgebra M R c) :
     unop (reverseOp M R c x) = reverse M R c x := (rfl)
+
 /-- Wrapping `IwahoriHeckeAlgebra.reverse` in `MulOpposite.op` recovers `reverseOp`. -/
 @[simp] theorem op_reverse (x : IwahoriHeckeAlgebra M R c) :
     op (reverse M R c x) = reverseOp M R c x := (rfl)
+
 /-- `IwahoriHeckeAlgebra.reverse` fixes every standard generator `T M c i`. -/
 @[simp, grind =] theorem reverse_T (i : B) : reverse M R c (T M c i) = T M c i :=
   op_injective (reverseOp_T M R c i)
+
 /-- `IwahoriHeckeAlgebra.reverse` fixes $1$. -/
 @[simp, grind =] theorem reverse_one : reverse M R c (1 : IwahoriHeckeAlgebra M R c) = 1 :=
   op_injective (map_one (reverseOp M R c))
+
 /-- `IwahoriHeckeAlgebra.reverse` fixes every scalar `algebraMap R _ r`. -/
 @[simp, grind =] theorem reverse_algebraMap (r : R) :
     reverse M R c (algebraMap R (IwahoriHeckeAlgebra M R c) r) = algebraMap R _ r :=
   op_injective ((reverseOp M R c).commutes r)
+
 /-- `IwahoriHeckeAlgebra.reverse` is an anti-homomorphism reversing products. -/
 @[simp, grind =] theorem reverse_mul (x y : IwahoriHeckeAlgebra M R c) :
     reverse M R c (x * y) = reverse M R c y * reverse M R c x :=
   op_injective (map_mul (reverseOp M R c) x y)
+
 /-- `reverse` reverses the product of any list of elements. -/
 theorem reverse_list_prod (l : List (IwahoriHeckeAlgebra M R c)) :
     reverse M R c l.prod = (l.map (reverse M R c)).reverse.prod := by
   rw [← unop_reverseOp, unop_map_list_prod]; simp only [Function.comp_def, unop_reverseOp]
+
 /-- `IwahoriHeckeAlgebra.reverse` is an involution. -/
 @[simp, grind =] theorem reverse_reverse (x : IwahoriHeckeAlgebra M R c) :
     reverse M R c (reverse M R c x) = x := by
   have h : (AlgHom.opComm (reverseOp M R c)).comp (reverseOp M R c) = AlgHom.id R _ :=
     hom_ext fun i ↦ by simp [AlgHom.opComm]
   simpa [AlgHom.opComm] using AlgHom.congr_fun h x
+
 variable (M R c) in
 /-- Reversal packaged as an $R$-algebra isomorphism with `(IwahoriHeckeAlgebra M R c)ᵐᵒᵖ`. -/
 def reverseOpAlgEquiv : IwahoriHeckeAlgebra M R c ≃ₐ[R] (IwahoriHeckeAlgebra M R c)ᵐᵒᵖ :=
   AlgEquiv.ofAlgHom (reverseOp M R c) (AlgHom.opComm (reverseOp M R c))
     (AlgHom.ext fun x ↦ unop_injective <| by simp) (AlgHom.ext fun x ↦ by simp)
+
 /-- Forward evaluation of `IwahoriHeckeAlgebra.reverseOpAlgEquiv`. -/
 @[simp] theorem reverseOpAlgEquiv_apply (x : IwahoriHeckeAlgebra M R c) :
     reverseOpAlgEquiv M R c x = reverseOp M R c x := (rfl)
+
 /-- Inverse evaluation of `IwahoriHeckeAlgebra.reverseOpAlgEquiv`. -/
 @[simp] theorem reverseOpAlgEquiv_symm_apply (x : (IwahoriHeckeAlgebra M R c)ᵐᵒᵖ) :
     (reverseOpAlgEquiv M R c).symm x = reverse M R c (unop x) := (rfl)
+
 /-- On Matsumoto basis elements, `reverse` sends $T_w$ to $T_{w^{-1}}$. -/
 @[simp, grind =] theorem reverse_Tw {W : Type*} [Group W] (cs : CoxeterSystem M W) (w : W) :
     reverse M R c (Tw c cs w) = Tw c cs w⁻¹ := by
@@ -529,10 +589,12 @@ def ringMap {f : R →+* S} (hf : f c = c') :
   (lift M c (A := IwahoriHeckeAlgebra M S c') (fun i ↦ T M c' i)
     (fun i ↦ by rw [T_mul_self, ← halg, IsScalarTower.algebraMap_smul])
     (fun i i' ↦ prod_map_T_braidWord M c' i i')).toRingHom
+
 /-- `IwahoriHeckeAlgebra.ringMap` sends `T M c i` to `T M c' i`. -/
 @[simp, grind =] theorem ringMap_T {f : R →+* S} (hf : f c = c') (i : B) :
     ringMap M hf (T M c i) = T M c' i := by
   let _ : Algebra R S := f.toAlgebra; exact lift_T (fun j ↦ T M c' j) _ _ i
+
 /-- `IwahoriHeckeAlgebra.ringMap` intertwines `algebraMap` with `f`. -/
 @[simp, grind =] theorem ringMap_algebraMap {f : R →+* S} (hf : f c = c') (r : R) :
     ringMap M hf (algebraMap R (IwahoriHeckeAlgebra M R c) r) =
@@ -540,16 +602,19 @@ def ringMap {f : R →+* S} (hf : f c = c') :
   let _ : Algebra R S := f.toAlgebra
   change (lift M c (A := IwahoriHeckeAlgebra M S c') (fun i ↦ T M c' i) _ _) (algebraMap R _ r) = _
   rw [AlgHom.commutes, IsScalarTower.algebraMap_apply R S (IwahoriHeckeAlgebra M S c')]; rfl
+
 /-- `IwahoriHeckeAlgebra.ringMap` sends $T_w$ over $R$ to $T_w$ over $S$. -/
 @[simp, grind =] theorem ringMap_Tw {W : Type*} [Group W] (cs : CoxeterSystem M W)
     {f : R →+* S} (hf : f c = c') (w : W) : ringMap M hf (Tw c cs w) = Tw c' cs w := by
   obtain ⟨ω, hω, rfl⟩ := cs.exists_isReduced w
   have hcomp : ⇑(ringMap M hf) ∘ T M (R := R) c = T M (R := S) c' := funext (ringMap_T M hf)
   rw [Tw_wordProd cs hω, Tw_wordProd cs hω, map_list_prod, List.map_map, hcomp]
+
 /-- Functoriality on identities: `IwahoriHeckeAlgebra.ringMap` on `RingHom.id` is `RingHom.id`. -/
 @[simp] theorem ringMap_id (hc : RingHom.id R c = c) :
     ringMap M hc = RingHom.id (IwahoriHeckeAlgebra M R c) :=
   ringHom_ext (fun _ ↦ by simp) (fun _ ↦ by simp)
+
 /-- Functoriality on compositions: `IwahoriHeckeAlgebra.ringMap` preserves `RingHom.comp`. -/
 @[simp] theorem ringMap_comp {T₀ : Type*} [CommSemiring T₀] {c'' : T₀}
     {f : R →+* S} {g : S →+* T₀} (hf : f c = c') (hg : g c' = c'') :
@@ -564,32 +629,39 @@ def map (h : algebraMap R S c = c') :
     IwahoriHeckeAlgebra M R c →ₐ[R] IwahoriHeckeAlgebra M S c' :=
   lift M c (fun i ↦ T M c' i) (fun i ↦ by rw [T_mul_self, ← h, algebraMap_smul])
     (fun i i' ↦ prod_map_T_braidWord M c' i i')
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.map`. -/
 lemma map_def (h : algebraMap R S c = c') :
     map M h = lift M c (fun i ↦ T M c' i) (fun i ↦ by rw [T_mul_self, ← h, algebraMap_smul])
       (fun i i' ↦ prod_map_T_braidWord M c' i i') := (rfl)
+
 /-- `IwahoriHeckeAlgebra.map` sends `T M c i` to `T M c' i`. -/
 @[simp, grind =] theorem map_T (h : algebraMap R S c = c') (i : B) :
     map M h (T M c i) = T M c' i := lift_T _ _ _ i
+
 /-- `IwahoriHeckeAlgebra.map` sends $T_w$ over $R$ to $T_w$ over $S$. -/
 @[simp, grind =] theorem map_Tw {W : Type*} [Group W] (cs : CoxeterSystem M W)
     (h : algebraMap R S c = c') (w : W) : map M h (Tw c cs w) = Tw c' cs w := by
   obtain ⟨ω, hω, rfl⟩ := cs.exists_isReduced w
   have hcomp : ⇑(map M h) ∘ T M (R := R) c = T M (R := S) c' := funext (map_T M h)
   rw [Tw_wordProd cs hω, Tw_wordProd cs hω, map_list_prod, List.map_map, hcomp]
+
 /-- Functoriality on identities: `IwahoriHeckeAlgebra.map` for `R = S` is `AlgHom.id`. -/
 @[simp] theorem map_id (h : algebraMap R R c = c) :
     map M h = AlgHom.id R (IwahoriHeckeAlgebra M R c) := hom_ext fun _ ↦ by simp
+
 /-- Functoriality on compositions: `IwahoriHeckeAlgebra.map` preserves composition in a tower. -/
 @[simp] theorem map_comp {T₀ : Type*} [CommSemiring T₀] [Algebra R T₀] [Algebra S T₀]
     [IsScalarTower R S T₀] {c'' : T₀}
     (h : algebraMap R S c = c') (h' : algebraMap S T₀ c' = c'') :
     ((map M h').restrictScalars R).comp (map M h) =
       map M (by rw [IsScalarTower.algebraMap_apply R S T₀, h, h']) := hom_ext fun _ ↦ by simp
+
 private def ofBaseChange (h : algebraMap R S c = c') :
     S ⊗[R] IwahoriHeckeAlgebra M R c →ₐ[S] IwahoriHeckeAlgebra M S c' :=
   Algebra.TensorProduct.lift (Algebra.ofId S _) (map M h) fun s _ ↦ by
     rw [Algebra.ofId_apply]; exact Algebra.commute_algebraMap_left s _
+
 private def toBaseChange (h : algebraMap R S c = c') :
     IwahoriHeckeAlgebra M S c' →ₐ[S] S ⊗[R] IwahoriHeckeAlgebra M R c :=
   lift M c' (fun i ↦ 1 ⊗ₜ[R] T M c i)
@@ -605,6 +677,7 @@ private def toBaseChange (h : algebraMap R S c = c') :
           rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons,
             Algebra.TensorProduct.tmul_mul_tmul, one_mul]
       rw [hprod, hprod, prod_map_T_braidWord]
+
 /-- **Base-change isomorphism**: $S \otimes_R \mathcal{H}_R(M, c) \simeq_{\text{$S$-alg}}
 \mathcal{H}_S(M, c')$ when `algebraMap R S c = c'`. -/
 noncomputable def baseChangeAlgEquiv (h : algebraMap R S c = c') :
@@ -613,13 +686,16 @@ noncomputable def baseChangeAlgEquiv (h : algebraMap R S c = c') :
     (hom_ext fun i ↦ by simp [toBaseChange, ofBaseChange, Algebra.ofId_apply])
     (Algebra.TensorProduct.ext (Subsingleton.elim _ _)
       (hom_ext fun i ↦ by simp [toBaseChange, ofBaseChange, Algebra.ofId_apply]))
+
 /-- Forward action of `IwahoriHeckeAlgebra.baseChangeAlgEquiv` on a pure tensor $s \otimes x$. -/
 @[simp, grind =] theorem baseChangeAlgEquiv_tmul (h : algebraMap R S c = c') (s : S)
     (x : IwahoriHeckeAlgebra M R c) : baseChangeAlgEquiv M h (s ⊗ₜ x) = s • map M h x := by
   simp [baseChangeAlgEquiv, ofBaseChange, Algebra.ofId_apply, Algebra.smul_def]
+
 /-- Inverse action of `IwahoriHeckeAlgebra.baseChangeAlgEquiv` on a generator `T M c' i`. -/
 @[simp, grind =] theorem baseChangeAlgEquiv_symm_T (h : algebraMap R S c = c') (i : B) :
     (baseChangeAlgEquiv M h).symm (T M c' i) = 1 ⊗ₜ[R] T M c i := lift_T _ _ _ i
+
 /-- Inverse action of `IwahoriHeckeAlgebra.baseChangeAlgEquiv` on a Matsumoto element $T_w$. -/
 @[simp, grind =] theorem baseChangeAlgEquiv_symm_Tw {W : Type*} [Group W] (cs : CoxeterSystem M W)
     (h : algebraMap R S c = c') (w : W) :
@@ -638,6 +714,7 @@ noncomputable def regularRep (c : R) (cs : CoxeterSystem M W) :
     IwahoriHeckeAlgebra M R c →ₐ[R] Module.End R (W →₀ R) :=
   lift M c (fun i ↦ cs.heckeLeftMul c i) (fun i ↦ cs.heckeLeftMul_mul_self c i)
     (fun i i' ↦ cs.prod_map_heckeLeftMul_braidWord c i i')
+
 /-- Definitional equality for `IwahoriHeckeAlgebra.regularRep`. -/
 lemma regularRep_def (c : R) (cs : CoxeterSystem M W) :
     regularRep c cs = lift M c (fun i ↦ cs.heckeLeftMul c i)
@@ -647,6 +724,7 @@ variable {c : R} (cs : CoxeterSystem M W)
 /-- `IwahoriHeckeAlgebra.regularRep` sends `T M c i` to `cs.heckeLeftMul c i`. -/
 @[simp, grind =] theorem regularRep_T (i : B) : regularRep c cs (T M c i) = cs.heckeLeftMul c i :=
   lift_T _ _ _ i
+
 /-- Every operator in the image of `regularRep` commutes with `cs.heckeRightMul c i`. -/
 theorem commute_regularRep_heckeRightMul (x : IwahoriHeckeAlgebra M R c) (i : B) :
     Commute (regularRep c cs x) (cs.heckeRightMul c i) := by
@@ -656,6 +734,7 @@ theorem commute_regularRep_heckeRightMul (x : IwahoriHeckeAlgebra M R c) (i : B)
   | algebraMap r => simp only [AlgHom.commutes]; exact Algebra.commutes _ _
   | add a b _ _ ha hb => simpa only [map_add] using ha.add_left hb
   | mul a b _ _ ha hb => simpa only [map_mul] using ha.mul_left hb
+
 /-- In the regular representation, `Tw c cs w` maps `single 1 1` to `single w 1`. -/
 @[simp, grind =] theorem regularRep_Tw_apply_single_one (w : W) :
     regularRep c cs (Tw c cs w) (single 1 1) = single w (1 : R) := by
@@ -663,8 +742,10 @@ theorem commute_regularRep_heckeRightMul (x : IwahoriHeckeAlgebra M R c) (i : B)
   have hT : ⇑(regularRep c cs) ∘ T M (R := R) c = cs.heckeLeftMul c := funext (regularRep_T cs)
   rw [Tw_wordProd cs hω, map_list_prod, List.map_map, hT,
     cs.prod_map_heckeLeftMul_apply_single_one c hω]
+
 private noncomputable def evalOne : IwahoriHeckeAlgebra M R c →ₗ[R] W →₀ R :=
   LinearMap.applyₗ (single 1 1) ∘ₗ (regularRep c cs).toLinearMap
+
 /-- **Linear independence of $\{T_w\}_{w \in W}$** over any commutative semiring `R`. -/
 theorem linearIndependent_Tw (c : R) (cs : CoxeterSystem M W) :
     LinearIndependent R (Tw c cs : W → IwahoriHeckeAlgebra M R c) := by
@@ -673,14 +754,17 @@ theorem linearIndependent_Tw (c : R) (cs : CoxeterSystem M W) :
       ⇑(Finsupp.basisSingleOne : Module.Basis W R (W →₀ R)) := funext fun w ↦ by
     simp [evalOne]
   rw [h]; exact Finsupp.basisSingleOne.linearIndependent
+
 /-- **Iwahori's Basis Theorem**: $\{T_w\}_{w \in W}$ is an $R$-module basis of
 `IwahoriHeckeAlgebra M R c`. -/
 noncomputable def basisTw (c : R) (cs : CoxeterSystem M W) :
     Module.Basis W R (IwahoriHeckeAlgebra M R c) :=
   .mk (linearIndependent_Tw c cs) (span_range_Tw c cs).ge
+
 /-- Coercing `IwahoriHeckeAlgebra.basisTw c cs` to a function gives `Tw c cs`. -/
 @[simp, grind =] theorem coe_basisTw :
     ⇑(basisTw c cs) = (Tw c cs : W → IwahoriHeckeAlgebra M R c) := Module.Basis.coe_mk _ _
+
 /-- Coordinates in `basisTw c cs` are computed by evaluating `regularRep c cs x` at `single 1 1`. -/
 theorem basisTw_repr_apply (x : IwahoriHeckeAlgebra M R c) :
     (basisTw c cs).repr x = regularRep c cs x (single 1 1) := by
@@ -688,6 +772,7 @@ theorem basisTw_repr_apply (x : IwahoriHeckeAlgebra M R c) :
     (basisTw c cs).ext fun w ↦ by
       rw [LinearEquiv.coe_coe, Module.Basis.repr_self]; simp [evalOne]
   exact LinearMap.congr_fun h x
+
 private theorem heckeLeftMul_apply (i : B) (g : W →₀ R) (w : W) :
     cs.heckeLeftMul c i g w =
       (if cs.IsLeftDescent w i then c * g w else 0) + g (cs.simple i * w) := by
@@ -708,6 +793,7 @@ private theorem heckeLeftMul_apply (i : B) (g : W →₀ R) (w : W) :
     · rw [cs.heckeLeftMul_single_of_not_isLeftDescent hv]
       by_cases hw : cs.IsLeftDescent w i <;> by_cases hvw : v = w <;>
         by_cases hsw : v = cs.simple i * w <;> simp_all [eq_comm]
+
 private theorem heckeRightMul_apply (i : B) (g : W →₀ R) (w : W) :
     cs.heckeRightMul c i g w =
       (if cs.IsRightDescent w i then c * g w else 0) + g (w * cs.simple i) := by
@@ -728,6 +814,7 @@ private theorem heckeRightMul_apply (i : B) (g : W →₀ R) (w : W) :
     · rw [cs.heckeRightMul_single_of_not_isRightDescent hv]
       by_cases hw : cs.IsRightDescent w i <;> by_cases hvw : v = w <;>
         by_cases hsw : v = w * cs.simple i <;> simp_all [eq_comm]
+
 /-- The $T_w$-coordinate of $T_i x$ in the Iwahori basis `basisTw c cs`. -/
 theorem basisTw_repr_T_mul (i : B) (x : IwahoriHeckeAlgebra M R c) (w : W) :
     (basisTw c cs).repr (T M c i * x) w =
@@ -735,6 +822,7 @@ theorem basisTw_repr_T_mul (i : B) (x : IwahoriHeckeAlgebra M R c) (w : W) :
         (basisTw c cs).repr x (cs.simple i * w) := by
   rw [basisTw_repr_apply, map_mul, regularRep_T, mul_apply_eq_comp,
     ← basisTw_repr_apply, heckeLeftMul_apply]
+
 /-- The $T_w$-coordinate of $x T_i$ in the Iwahori basis `basisTw c cs`. -/
 theorem basisTw_repr_mul_T (x : IwahoriHeckeAlgebra M R c) (i : B) (w : W) :
     (basisTw c cs).repr (x * T M c i) w =
@@ -747,17 +835,21 @@ theorem basisTw_repr_mul_T (x : IwahoriHeckeAlgebra M R c) (i : B) (w : W) :
   rw [basisTw_repr_apply, map_mul, mul_apply_eq_comp, hsingle, ← mul_apply_eq_comp,
     (commute_regularRep_heckeRightMul cs x i).eq, mul_apply_eq_comp, ← basisTw_repr_apply,
     heckeRightMul_apply]
+
 /-- **Faithfulness of the regular representation**: `regularRep c cs` is injective. -/
 theorem regularRep_injective :
     Function.Injective (regularRep c cs : IwahoriHeckeAlgebra M R c → Module.End R (W →₀ R)) :=
   fun _ _ h ↦ (basisTw c cs).repr.injective <| by rw [basisTw_repr_apply, basisTw_repr_apply, h]
+
 /-- Over a nontrivial commutative semiring `R`, the map $w \mapsto T_w$ is injective. -/
 theorem Tw_injective [Nontrivial R] :
     Function.Injective (Tw c cs : W → IwahoriHeckeAlgebra M R c) := by
   rw [← coe_basisTw]; exact (basisTw c cs).injective
+
 /-- `IwahoriHeckeAlgebra M R c` is a free $R$-module with basis indexed by `M.Group`. -/
 instance instModuleFree : Module.Free R (IwahoriHeckeAlgebra M R c) :=
   .of_basis (basisTw c M.toCoxeterSystem)
+
 variable (M R c) in
 /-- `algebraMap R (IwahoriHeckeAlgebra M R c)` is injective. -/
 theorem algebraMap_injective :
@@ -766,13 +858,16 @@ theorem algebraMap_injective :
   simpa only [Algebra.algebraMap_eq_smul_one, ← Tw_one M.toCoxeterSystem, ← coe_basisTw,
     map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,
     Finsupp.single_eq_same] using h1
+
 /-- Over a nontrivial commutative semiring `R`, `IwahoriHeckeAlgebra M R c` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (IwahoriHeckeAlgebra M R c) :=
   (algebraMap_injective M R c).nontrivial
+
 include cs in
 /-- When $W$ is finite, `IwahoriHeckeAlgebra M R c` is a finite $R$-module. -/
 theorem moduleFinite_of_finite [Finite W] : Module.Finite R (IwahoriHeckeAlgebra M R c) := by
   let _ := Fintype.ofFinite W; exact Module.Finite.of_basis (basisTw c cs)
+
 include cs in
 /-- Over any commutative semiring $R$ satisfying `StrongRankCondition`, the `finrank` of
 `IwahoriHeckeAlgebra M R c` over $R$ equals `Nat.card W`. -/
@@ -799,6 +894,7 @@ private noncomputable def toGroupAlgebra (hc : c = 0) :
         simpa only [List.map_map, Function.comp_def, MonoidAlgebra.of_apply, wordProd] using
           ((MonoidAlgebra.of R W).map_list_prod (ω.map cs.simple)).symm
       rw [hprod, hprod, cs.wordProd_braidWord_eq]
+
 private theorem toGroupAlgebra_Tw (hc : c = 0) (w : W) :
     toGroupAlgebra cs hc (Tw c cs w) = MonoidAlgebra.single w 1 := by
   obtain ⟨ω, hω, rfl⟩ := cs.exists_isReduced w
@@ -806,6 +902,7 @@ private theorem toGroupAlgebra_Tw (hc : c = 0) (w : W) :
   simp only [Function.comp_def, toGroupAlgebra, lift_T]
   simpa only [List.map_map, Function.comp_def, MonoidAlgebra.of_apply, wordProd] using
     ((MonoidAlgebra.of R W).map_list_prod (ω.map cs.simple)).symm
+
 private theorem toGroupAlgebra_bijective (hc : c = 0) :
     Function.Bijective (toGroupAlgebra cs hc) := by
   let e := (basisTw c cs).equiv (MonoidAlgebra.basis W R) (Equiv.refl W)
@@ -814,17 +911,21 @@ private theorem toGroupAlgebra_bijective (hc : c = 0) :
       simpa [e, toGroupAlgebra_Tw] using
         (Module.Basis.equiv_apply (basisTw c cs) w (MonoidAlgebra.basis W R) (Equiv.refl W)).symm
   rw [show ⇑(toGroupAlgebra cs hc) = ⇑e from congrArg DFunLike.coe he]; exact e.bijective
+
 /-- **Group-algebra specialization at $c = 0$**: canonical $R$-algebra isomorphism with
 `MonoidAlgebra R W` for any `cs : CoxeterSystem M W`. -/
 noncomputable def groupAlgebraEquiv (hc : c = 0) :
     IwahoriHeckeAlgebra M R c ≃ₐ[R] MonoidAlgebra R W :=
   AlgEquiv.ofBijective (toGroupAlgebra cs hc) (toGroupAlgebra_bijective cs hc)
+
 /-- `IwahoriHeckeAlgebra.groupAlgebraEquiv` sends `T M c i` to `MonoidAlgebra.single s_i 1`. -/
 @[simp, grind =] theorem groupAlgebraEquiv_T (hc : c = 0) (i : B) :
     groupAlgebraEquiv cs hc (T M c i) = MonoidAlgebra.single (cs.simple i) 1 := lift_T _ _ _ i
+
 /-- `IwahoriHeckeAlgebra.groupAlgebraEquiv` sends `Tw c cs w` to `MonoidAlgebra.single w 1`. -/
 @[simp, grind =] theorem groupAlgebraEquiv_Tw (hc : c = 0) (w : W) :
     groupAlgebraEquiv cs hc (Tw c cs w) = MonoidAlgebra.single w 1 := toGroupAlgebra_Tw cs hc w
+
 /-- Inverse of `IwahoriHeckeAlgebra.groupAlgebraEquiv` sends `single w r` to `r • Tw c cs w`. -/
 @[simp, grind =] theorem groupAlgebraEquiv_symm_single (hc : c = 0) (w : W) (r : R) :
     (groupAlgebraEquiv cs hc).symm (MonoidAlgebra.single w r) = r • Tw c cs w := by
@@ -838,14 +939,17 @@ variable {R : Type*} [CommRing R] {q : Rˣ}
 noncomputable def groupAlgebraEquivOfInvEq (hq : q = q⁻¹) :
     IwahoriHeckeAlgebra M R ((q : R) - ↑q⁻¹) ≃ₐ[R] MonoidAlgebra R W :=
   groupAlgebraEquiv cs (sub_eq_zero.mpr (congrArg Units.val hq))
+
 /-- `groupAlgebraEquivOfInvEq` sends `T M (q - q⁻¹) i` to `MonoidAlgebra.single s_i 1`. -/
 @[simp, grind =] theorem groupAlgebraEquivOfInvEq_T (hq : q = q⁻¹) (i : B) :
     groupAlgebraEquivOfInvEq cs hq (T M ((q : R) - ↑q⁻¹) i) =
       MonoidAlgebra.single (cs.simple i) 1 := groupAlgebraEquiv_T cs _ i
+
 /-- `groupAlgebraEquivOfInvEq` sends `Tw (q - q⁻¹) cs w` to `MonoidAlgebra.single w 1`. -/
 @[simp, grind =] theorem groupAlgebraEquivOfInvEq_Tw (hq : q = q⁻¹) (w : W) :
     groupAlgebraEquivOfInvEq cs hq (Tw ((q : R) - ↑q⁻¹) cs w) = MonoidAlgebra.single w 1 :=
   groupAlgebraEquiv_Tw cs _ w
+
 /-- Inverse of `groupAlgebraEquivOfInvEq` sends `single w r` to `r • Tw (q - q⁻¹) cs w`. -/
 @[simp, grind =] theorem groupAlgebraEquivOfInvEq_symm_single (hq : q = q⁻¹) (w : W) (r : R) :
     (groupAlgebraEquivOfInvEq cs hq).symm (MonoidAlgebra.single w r) =
@@ -862,6 +966,7 @@ private def toTypeA :
   lift (CoxeterMatrix.A (n - 1)) ((q : R) - ↑q⁻¹) (fun i ↦ TauCeti.TypeAHeckeAlgebra.T q i)
     (fun i ↦ TauCeti.TypeAHeckeAlgebra.T_mul_self i)
     (fun i j ↦ TauCeti.TypeAHeckeAlgebra.prod_map_T_braidWord i j)
+
 private def ofTypeA :
     TauCeti.TypeAHeckeAlgebra R q n →ₐ[R]
       IwahoriHeckeAlgebra (CoxeterMatrix.A (n - 1)) R ((q : R) - ↑q⁻¹) :=
@@ -869,6 +974,7 @@ private def ofTypeA :
     (fun i ↦ T_mul_self (CoxeterMatrix.A (n - 1)) ((q : R) - ↑q⁻¹) i)
     (fun h ↦ T_braid_of_eq_three (TauCeti.coxeterMatrixA_eq_three (.inl h)))
     (fun h ↦ T_comm_of_eq_two (TauCeti.coxeterMatrixA_eq_two (.inl h)))
+
 /-- **Type-$A$ Bridge**: canonical isomorphism with `TauCeti.TypeAHeckeAlgebra R q n`. -/
 def typeAAlgEquiv :
     IwahoriHeckeAlgebra (CoxeterMatrix.A (n - 1)) R ((q : R) - ↑q⁻¹) ≃ₐ[R]
@@ -881,10 +987,12 @@ variable {R q n}
 @[simp, grind =] theorem typeAAlgEquiv_T (i : Fin (n - 1)) :
     typeAAlgEquiv R q n (T (CoxeterMatrix.A (n - 1)) ((q : R) - ↑q⁻¹) i) =
       TauCeti.TypeAHeckeAlgebra.T q i := lift_T _ _ _ i
+
 /-- Inverse of `IwahoriHeckeAlgebra.typeAAlgEquiv` sends `TypeAHeckeAlgebra.T` to `T`. -/
 @[simp, grind =] theorem typeAAlgEquiv_symm_T (i : Fin (n - 1)) :
     (typeAAlgEquiv R q n).symm (TauCeti.TypeAHeckeAlgebra.T q i) =
       T (CoxeterMatrix.A (n - 1)) ((q : R) - ↑q⁻¹) i := TauCeti.TypeAHeckeAlgebra.lift_T _ _ _ _ i
+
 /-- `IwahoriHeckeAlgebra.typeAAlgEquiv` sends `Tw` to `TauCeti.TypeAHeckeAlgebra.Tw`. -/
 @[simp, grind =] theorem typeAAlgEquiv_Tw {W : Type*} [Group W]
     (cs : CoxeterSystem (CoxeterMatrix.A (n - 1)) W) (w : W) :
@@ -896,6 +1004,7 @@ variable {R q n}
       TauCeti.TypeAHeckeAlgebra.T (R := R) q := funext typeAAlgEquiv_T
   rw [Tw_wordProd cs hω, TauCeti.TypeAHeckeAlgebra.Tw_wordProd cs hω,
     map_list_prod, List.map_map, hcomp]
+
 /-- Inverse of `IwahoriHeckeAlgebra.typeAAlgEquiv` sends `TypeAHeckeAlgebra.Tw` to `Tw`. -/
 @[simp, grind =] theorem typeAAlgEquiv_symm_Tw {W : Type*} [Group W]
     (cs : CoxeterSystem (CoxeterMatrix.A (n - 1)) W) (w : W) :
@@ -917,6 +1026,7 @@ theorem mul_comm_of_coxeterMatrixA_one {R : Type*} [CommSemiring R] (c : R)
   rintro _ ⟨j, rfl⟩
   refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute (hmem x) ?_).symm
   rintro _ ⟨i, rfl⟩; rw [Subsingleton.elim i j]
+
 /-- In rank $2$ (`CoxeterMatrix.A 2`), $T_0$ and $T_1$ do not commute over any nontrivial
 commutative semiring $R$. -/
 theorem T_zero_mul_T_one_ne_of_coxeterMatrixA_two {R : Type*} [CommSemiring R] [Nontrivial R]
@@ -944,6 +1054,7 @@ theorem T_zero_mul_T_one_ne_of_coxeterMatrixA_two {R : Type*} [CommSemiring R] [
       _ = 1 := by simp
   have hdvd : orderOf (cs.simple 0 * cs.simple 1) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
   rw [cs.orderOf_simple_mul_simple 0 1, hM01] at hdvd; omega
+
 /-- Over $\mathbb{Z}$, `IwahoriHeckeAlgebra (CoxeterMatrix.A 2) ℤ c` is noncommutative for every
 $c \in \mathbb{Z}$. -/
 theorem exists_mul_ne_mul_coxeterMatrixA_two_int (c : ℤ) :

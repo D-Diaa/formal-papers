@@ -315,12 +315,17 @@ private lemma dedupAdj_map_sublist_of_monotone_index {α β : Type*} [DecidableE
       exact ⟨ks', hks'_lt, hks'_eq⟩
 
 private def is01 (q : Fin 4) : Bool := q == 0 || q == 1
+
 private def is03 (q : Fin 4) : Bool := q == 0 || q == 3
 
 private def b01 (w : _root_.List (Fin 4)) : ℕ := (dedupAdj (w.map is01)).count true
+
 private def b03 (w : _root_.List (Fin 4)) : ℕ := (dedupAdj (w.map is03)).count true
+
 private def head0 (w : _root_.List (Fin 4)) : ℕ := if w.head? = some 0 then 1 else 0
+
 private def head1 (w : _root_.List (Fin 4)) : ℕ := if w.head? = some 1 then 1 else 0
+
 private def head3 (w : _root_.List (Fin 4)) : ℕ := if w.head? = some 3 then 1 else 0
 
 private lemma b01_eq_count_ta (w : _root_.List (Fin 4)) :
@@ -781,6 +786,7 @@ private lemma exists_one_between_twos_of_zero {w : _root_.List (Fin 4)} (hw : w.
   omega
 
 private def swap12 (q : Fin 4) : Fin 4 := if q == 1 then 2 else 0
+
 private def filt12 (l : _root_.List (Fin 4)) : _root_.List (Fin 4) :=
   (l.filter fun q ↦ q == 1 || q == 2).map swap12
 

@@ -995,13 +995,19 @@ every higher level: `0` (`false → false`), `1` (`true → false`), and `2` (`f
     | _ + 1 => fun b ↦ by cases b with | false => exact ⟨0, rfl⟩ | true => exact ⟨2, rfl⟩
 
 private def fibE0 (k : ℕ) : fibonacciDiagram.E (k + 1) := (0 : Fin 3)
+
 private def fibE1 (k : ℕ) : fibonacciDiagram.E (k + 1) := (1 : Fin 3)
+
 private def fibE2 (k : ℕ) : fibonacciDiagram.E (k + 1) := (2 : Fin 3)
+
 private def fibFalse (k : ℕ) : fibonacciDiagram.V (k + 1) := fibonacciDiagram.src (k + 1) (fibE0 k)
+
 private def fibTrue (k : ℕ) : fibonacciDiagram.V (k + 1) := fibonacciDiagram.src (k + 1) (fibE1 k)
 
 private lemma fibFalse_ne_fibTrue (k : ℕ) : fibFalse k ≠ fibTrue k := Bool.false_ne_true
+
 private lemma fibE0_ne_fibE1 (k : ℕ) : fibE0 k ≠ fibE1 k := by change (0 : Fin 3) ≠ 1; decide
+
 private lemma fibE0_ne_fibE2 (k : ℕ) : fibE0 k ≠ fibE2 k := by change (0 : Fin 3) ≠ 2; decide
 
 private lemma fibV_cases (k : ℕ) (v : fibonacciDiagram.V (k + 1)) :
@@ -1018,10 +1024,15 @@ private lemma fibE_cases (k : ℕ) (e : fibonacciDiagram.E (k + 1)) :
   · omega
 
 private lemma fib_src_E0 (k : ℕ) : fibonacciDiagram.src (k + 1) (fibE0 k) = fibFalse k := rfl
+
 private lemma fib_src_E1 (k : ℕ) : fibonacciDiagram.src (k + 1) (fibE1 k) = fibTrue k := rfl
+
 private lemma fib_src_E2 (k : ℕ) : fibonacciDiagram.src (k + 1) (fibE2 k) = fibFalse k := rfl
+
 private lemma fib_tgt_E0 (k : ℕ) : fibonacciDiagram.tgt (k + 1) (fibE0 k) = fibFalse (k + 1) := rfl
+
 private lemma fib_tgt_E1 (k : ℕ) : fibonacciDiagram.tgt (k + 1) (fibE1 k) = fibFalse (k + 1) := rfl
+
 private lemma fib_tgt_E2 (k : ℕ) : fibonacciDiagram.tgt (k + 1) (fibE2 k) = fibTrue (k + 1) := rfl
 
 /-- Periodic infinite paths in `fibonacciDiagram.PathSpace` shifted by phase `s : ℕ`, repeating

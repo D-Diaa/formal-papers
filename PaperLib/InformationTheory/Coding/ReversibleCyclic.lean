@@ -1208,6 +1208,7 @@ open TauCeti TauCeti.LinearCode
 section ConcreteWitnesses
 
 local instance instFactPrimeFiveReversible : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeTwoReversible : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private lemma zmod5_five_eq_zero : (5 : (ZMod 5)[X]) = 0 := by

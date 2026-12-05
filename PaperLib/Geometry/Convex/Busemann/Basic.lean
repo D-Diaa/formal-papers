@@ -220,11 +220,13 @@ noncomputable def busemannSigmaSubmodule (B : Set (EuclideanSpace ℝ (Fin n)))
     (V : Submodule ℝ (EuclideanSpace ℝ (Fin n))) : ℝ :=
   FinslerGeometry.unitBallVolume (Module.finrank ℝ V) /
     (volume : Measure V).real (V.subtype ⁻¹' B)
+
 lemma busemannSigmaSubmodule_def (B : Set (EuclideanSpace ℝ (Fin n)))
     (V : Submodule ℝ (EuclideanSpace ℝ (Fin n))) :
     busemannSigmaSubmodule B V =
       FinslerGeometry.unitBallVolume (Module.finrank ℝ V) /
         (volume : Measure V).real (V.subtype ⁻¹' B) := rfl
+
 /-- Nonnegativity of `busemannSigmaSubmodule`. -/
 theorem busemannSigmaSubmodule_nonneg (B : Set (EuclideanSpace ℝ (Fin n)))
     (V : Submodule ℝ (EuclideanSpace ℝ (Fin n))) : 0 ≤ busemannSigmaSubmodule B V :=
@@ -235,9 +237,11 @@ defined via its direction subspace $A.\mathrm{direction}$. -/
 noncomputable def busemannSigmaAffine (B : Set (EuclideanSpace ℝ (Fin n)))
     (A : AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))) : ℝ :=
   busemannSigmaSubmodule B A.direction
+
 lemma busemannSigmaAffine_def (B : Set (EuclideanSpace ℝ (Fin n)))
     (A : AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))) :
     busemannSigmaAffine B A = busemannSigmaSubmodule B A.direction := rfl
+
 /-- Nonnegativity of `busemannSigmaAffine`. -/
 theorem busemannSigmaAffine_nonneg (B : Set (EuclideanSpace ℝ (Fin n)))
     (A : AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))) : 0 ≤ busemannSigmaAffine B A :=
@@ -247,12 +251,15 @@ theorem busemannSigmaAffine_nonneg (B : Set (EuclideanSpace ℝ (Fin n)))
 (evaluating to $0$ at $v = 0$). -/
 noncomputable def busemannSigmaLine (B : Set (EuclideanSpace ℝ (Fin n)))
     (v : EuclideanSpace ℝ (Fin n)) : ℝ := gauge B v / ‖v‖
+
 lemma busemannSigmaLine_def (B : Set (EuclideanSpace ℝ (Fin n)))
     (v : EuclideanSpace ℝ (Fin n)) : busemannSigmaLine B v = gauge B v / ‖v‖ := rfl
+
 /-- Nonnegativity of `busemannSigmaLine`. -/
 theorem busemannSigmaLine_nonneg (B : Set (EuclideanSpace ℝ (Fin n)))
     (v : EuclideanSpace ℝ (Fin n)) : 0 ≤ busemannSigmaLine B v :=
   div_nonneg (gauge_nonneg v) (norm_nonneg v)
+
 @[simp, grind =] lemma busemannSigmaLine_zero (B : Set (EuclideanSpace ℝ (Fin n))) :
     busemannSigmaLine B 0 = 0 := by simp [busemannSigmaLine_def]
 
@@ -262,17 +269,20 @@ theorem busemannSigmaLine_smul {B : Set (EuclideanSpace ℝ (Fin n))}
     (v : EuclideanSpace ℝ (Fin n)) : busemannSigmaLine B (c • v) = busemannSigmaLine B v := by
   rw [busemannSigmaLine_def, busemannSigmaLine_def, hB.gauge_smul, norm_smul, Real.norm_eq_abs,
     mul_div_mul_left _ _ (abs_ne_zero.mpr hc)]
+
 /-- Evenness of `busemannSigmaLine` for centered symmetric convex bodies. -/
 theorem busemannSigmaLine_neg {B : Set (EuclideanSpace ℝ (Fin n))}
     (hB : IsCenteredSymmetricConvexBody B) (v : EuclideanSpace ℝ (Fin n)) :
     busemannSigmaLine B (-v) = busemannSigmaLine B v := by
   simpa using busemannSigmaLine_smul hB (by norm_num : (-1 : ℝ) ≠ 0) v
+
 /-- Strict positivity of `busemannSigmaLine` along every nonzero vector for a centered symmetric
 convex body. -/
 theorem busemannSigmaLine_pos {B : Set (EuclideanSpace ℝ (Fin n))}
     (hB : IsCenteredSymmetricConvexBody B) {v : EuclideanSpace ℝ (Fin n)} (hv : v ≠ 0) :
     0 < busemannSigmaLine B v :=
   div_pos (hB.pos_gauge_of_ne_zero hv) (norm_pos_iff.mpr hv)
+
 /-- Directional tangent-length identity $\gamma_B(v) = \sigma_B(v) \|v\|$ for $v \neq 0$. -/
 theorem gauge_eq_busemannSigmaLine_mul_norm (B : Set (EuclideanSpace ℝ (Fin n)))
     {v : EuclideanSpace ℝ (Fin n)} (hv : v ≠ 0) :
@@ -346,10 +356,12 @@ theorem gauge_eq_busemannSigmaSubmodule_span_mul_norm {B : Set (EuclideanSpace �
 /-- Top-dimensional Busemann $\sigma$-density $\sigma_B(\top) = \omega_n / \mathrm{vol}(B)$. -/
 noncomputable def busemannSigmaTop (B : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   FinslerGeometry.unitBallVolume n / (volume : Measure (EuclideanSpace ℝ (Fin n))).real B
+
 lemma busemannSigmaTop_def (B : Set (EuclideanSpace ℝ (Fin n))) :
     busemannSigmaTop B =
       FinslerGeometry.unitBallVolume n /
         (volume : Measure (EuclideanSpace ℝ (Fin n))).real B := rfl
+
 /-- Nonnegativity of `busemannSigmaTop`. -/
 theorem busemannSigmaTop_nonneg (B : Set (EuclideanSpace ℝ (Fin n))) :
     0 ≤ busemannSigmaTop B :=
@@ -376,6 +388,7 @@ theorem busemannSigmaTop_pos {B : Set (EuclideanSpace ℝ (Fin n))}
     (hB : IsCenteredSymmetricConvexBody B) : 0 < busemannSigmaTop B :=
   div_pos (FinslerGeometry.unitBallVolume_pos n)
     (volume_real_pos_and_ne_top_of_isCenteredSymmetricConvexBody hB).1
+
 /-- Non-vanishing of `busemannSigmaTop B` for centered symmetric convex bodies. -/
 theorem busemannSigmaTop_ne_zero {B : Set (EuclideanSpace ℝ (Fin n))}
     (hB : IsCenteredSymmetricConvexBody B) : busemannSigmaTop B ≠ 0 :=
@@ -415,19 +428,23 @@ theorem busemannSigmaTop_closedBall_zero_one :
 /-- Busemann $n$-volume $\mathrm{vol}_B(S) = \sigma_B(\top) \, \mathrm{vol}_E(S)$. -/
 noncomputable def busemannVolume (B S : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   busemannSigmaTop B * (volume : Measure (EuclideanSpace ℝ (Fin n))).real S
+
 lemma busemannVolume_def (B S : Set (EuclideanSpace ℝ (Fin n))) :
     busemannVolume B S =
       busemannSigmaTop B * (volume : Measure (EuclideanSpace ℝ (Fin n))).real S := rfl
+
 /-- Nonnegativity of `busemannVolume`. -/
 theorem busemannVolume_nonneg (B S : Set (EuclideanSpace ℝ (Fin n))) :
     0 ≤ busemannVolume B S :=
   mul_nonneg (busemannSigmaTop_nonneg B) ENNReal.toReal_nonneg
+
 /-- The Busemann volume of the unit ball $B$ equals $\omega_n$. -/
 theorem busemannVolume_self {B : Set (EuclideanSpace ℝ (Fin n))}
     (hB : IsCenteredSymmetricConvexBody B) :
     busemannVolume B B = FinslerGeometry.unitBallVolume n := by
   rw [busemannVolume_def, busemannSigmaTop_def,
     div_mul_cancel₀ _ (volume_real_pos_and_ne_top_of_isCenteredSymmetricConvexBody hB).1.ne']
+
 /-- Linear invariance of Busemann volume: $\mathrm{vol}_{\Phi(B)}(\Phi(S)) = \mathrm{vol}_B(S)$. -/
 theorem busemannVolume_image_continuousLinearEquiv
     (Φ : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n))
@@ -443,20 +460,24 @@ $\mathrm{area}_B(\pi(u, v)) = \sigma_B(\top) \, |u \times_2 v|$. -/
 noncomputable def busemannParallelogramArea (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   busemannSigmaTop B * |EuclideanGeometry.planarCross u v|
+
 lemma busemannParallelogramArea_def (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) :
     busemannParallelogramArea B u v =
       busemannSigmaTop B * |EuclideanGeometry.planarCross u v| := rfl
+
 /-- Nonnegativity of `busemannParallelogramArea`. -/
 theorem busemannParallelogramArea_nonneg (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) : 0 ≤ busemannParallelogramArea B u v :=
   mul_nonneg (busemannSigmaTop_nonneg B) (abs_nonneg _)
+
 /-- Symmetry of `busemannParallelogramArea`. -/
 theorem busemannParallelogramArea_comm (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) :
     busemannParallelogramArea B u v = busemannParallelogramArea B v u := by
   rw [busemannParallelogramArea_def, busemannParallelogramArea_def,
     EuclideanGeometry.planarCross_antisymm u v, abs_neg]
+
 /-- Linear invariance of `busemannParallelogramArea`. -/
 theorem busemannParallelogramArea_image_continuousLinearEquiv
     (Φ : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2))
@@ -475,10 +496,12 @@ $\frac{1}{2} \mathrm{area}_B(\pi(p_1 - p_0, p_2 - p_0))$. -/
 noncomputable def busemannSimplexArea (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * busemannParallelogramArea B (p₁ - p₀) (p₂ - p₀)
+
 lemma busemannSimplexArea_def (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) :
     busemannSimplexArea B p₀ p₁ p₂ =
       (1 / 2 : ℝ) * busemannParallelogramArea B (p₁ - p₀) (p₂ - p₀) := rfl
+
 /-- Nonnegativity of `busemannSimplexArea`. -/
 theorem busemannSimplexArea_nonneg (B : Set (EuclideanSpace ℝ (Fin 2)))
     (p₀ p₁ p₂ : EuclideanSpace ℝ (Fin 2)) : 0 ≤ busemannSimplexArea B p₀ p₁ p₂ :=
@@ -495,23 +518,29 @@ $\mathrm{sm}_B(u, v) = \mathrm{area}_B(\pi(u, v)) / (\gamma_B(u) \, \gamma_B(v))
 noncomputable def busemannSineVec (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   busemannParallelogramArea B u v / (gauge B u * gauge B v)
+
 lemma busemannSineVec_def (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) :
     busemannSineVec B u v = busemannParallelogramArea B u v / (gauge B u * gauge B v) := rfl
+
 /-- Nonnegativity of `busemannSineVec`. -/
 theorem busemannSineVec_nonneg (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) : 0 ≤ busemannSineVec B u v :=
   div_nonneg (busemannParallelogramArea_nonneg B u v)
     (mul_nonneg (gauge_nonneg u) (gauge_nonneg v))
+
 @[simp, grind =] lemma busemannSineVec_zero_left (B : Set (EuclideanSpace ℝ (Fin 2)))
     (v : EuclideanSpace ℝ (Fin 2)) : busemannSineVec B 0 v = 0 := by
   simp [busemannSineVec_def, busemannParallelogramArea_def]
+
 @[simp, grind =] lemma busemannSineVec_zero_right (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u : EuclideanSpace ℝ (Fin 2)) : busemannSineVec B u 0 = 0 := by
   simp [busemannSineVec_def, busemannParallelogramArea_def]
+
 @[simp, grind =] lemma busemannSineVec_self (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u : EuclideanSpace ℝ (Fin 2)) : busemannSineVec B u u = 0 := by
   simp [busemannSineVec_def, busemannParallelogramArea_def]
+
 /-- Symmetry of Busemann's sine function: $\mathrm{sm}_B(u, v) = \mathrm{sm}_B(v, u)$. -/
 theorem busemannSineVec_comm (B : Set (EuclideanSpace ℝ (Fin 2)))
     (u v : EuclideanSpace ℝ (Fin 2)) : busemannSineVec B u v = busemannSineVec B v u := by
@@ -526,16 +555,19 @@ theorem busemannSineVec_smul_left {B : Set (EuclideanSpace ℝ (Fin 2))}
     show busemannSigmaTop B * (|c| * |EuclideanGeometry.planarCross u v|) =
       |c| * (busemannSigmaTop B * |EuclideanGeometry.planarCross u v|) by ring,
     mul_assoc |c| (gauge B u) (gauge B v), mul_div_mul_left _ _ (abs_ne_zero.mpr hc)]
+
 /-- Right nonzero-scalar (segment/line) invariance of Busemann's sine function. -/
 theorem busemannSineVec_smul_right {B : Set (EuclideanSpace ℝ (Fin 2))}
     (hB : IsCenteredSymmetricConvexBody B) {c : ℝ} (hc : c ≠ 0)
     (u v : EuclideanSpace ℝ (Fin 2)) : busemannSineVec B u (c • v) = busemannSineVec B u v := by
   rw [busemannSineVec_comm, busemannSineVec_smul_left hB hc, busemannSineVec_comm]
+
 /-- Negation invariance in the left argument of `busemannSineVec`. -/
 theorem busemannSineVec_neg_left {B : Set (EuclideanSpace ℝ (Fin 2))}
     (hB : IsCenteredSymmetricConvexBody B) (u v : EuclideanSpace ℝ (Fin 2)) :
     busemannSineVec B (-u) v = busemannSineVec B u v := by
   simpa using busemannSineVec_smul_left hB (by norm_num : (-1 : ℝ) ≠ 0) u v
+
 /-- Negation invariance in the right argument of `busemannSineVec`. -/
 theorem busemannSineVec_neg_right {B : Set (EuclideanSpace ℝ (Fin 2))}
     (hB : IsCenteredSymmetricConvexBody B) (u v : EuclideanSpace ℝ (Fin 2)) :
@@ -640,9 +672,11 @@ section PlanarIsoperimetrix
 noncomputable def planarUnscaledIsoperimetrix (B : Set (EuclideanSpace ℝ (Fin 2))) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.rot90 '' InnerProductSpace.oneSidedPolar B
+
 lemma planarUnscaledIsoperimetrix_def (B : Set (EuclideanSpace ℝ (Fin 2))) :
     planarUnscaledIsoperimetrix B =
       EuclideanGeometry.rot90 '' InnerProductSpace.oneSidedPolar B := rfl
+
 @[simp, grind =] lemma mem_planarUnscaledIsoperimetrix_iff {B : Set (EuclideanSpace ℝ (Fin 2))}
     {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarUnscaledIsoperimetrix B ↔
@@ -655,6 +689,7 @@ lemma planarUnscaledIsoperimetrix_def (B : Set (EuclideanSpace ℝ (Fin 2))) :
 noncomputable def planarIsoperimetrix (B : Set (EuclideanSpace ℝ (Fin 2))) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   (busemannSigmaTop B)⁻¹ • planarUnscaledIsoperimetrix B
+
 lemma planarIsoperimetrix_def (B : Set (EuclideanSpace ℝ (Fin 2))) :
     planarIsoperimetrix B = (busemannSigmaTop B)⁻¹ • planarUnscaledIsoperimetrix B := rfl
 

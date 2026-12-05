@@ -169,10 +169,12 @@ containing `1`, with `⨆ n : ℕ, V ^ n = ⊤`. -/
 def IsFGGeneratingSubspace (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) : Prop :=
   Module.Finite k V ∧ (1 : A) ∈ V ∧ ⨆ n : ℕ, (V ^ n : Submodule k A) = ⊤
+
 /-- Definitional unfolding of `Algebra.IsFGGeneratingSubspace`. -/
 theorem isFGGeneratingSubspace_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) : IsFGGeneratingSubspace k V =
       (Module.Finite k V ∧ (1 : A) ∈ V ∧ ⨆ n : ℕ, (V ^ n : Submodule k A) = ⊤) := by rfl
+
 @[simp, grind =] theorem isFGGeneratingSubspace_iff {k A : Type*} [Field k] [Ring A]
     [_root_.Algebra k A] {V : Submodule k A} : IsFGGeneratingSubspace k V ↔
       Module.Finite k V ∧ (1 : A) ∈ V ∧ ⨆ n : ℕ, (V ^ n : Submodule k A) = ⊤ := by rfl
@@ -183,22 +185,27 @@ variable {k A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
 /-- A finite-dimensional unital generating subspace is finite-dimensional over `k`. -/
 theorem IsFGGeneratingSubspace.finite {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
     Module.Finite k V := hV.1
+
 /-- A finite-dimensional unital generating subspace contains `1 : A`. -/
 theorem IsFGGeneratingSubspace.one_mem {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
     (1 : A) ∈ V := hV.2.1
+
 /-- The powers of a finite-dimensional unital generating subspace exhaust `A`. -/
 theorem IsFGGeneratingSubspace.iSup_pow_eq_top {V : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) : ⨆ n : ℕ, (V ^ n : Submodule k A) = ⊤ := hV.2.2
+
 /-- When `V` is a unital generating subspace, `n ↦ V ^ n` is monotone. -/
 theorem IsFGGeneratingSubspace.mono_pow {V : Submodule k A} (hV : IsFGGeneratingSubspace k V)
     {m n : ℕ} (hmn : m ≤ n) : V ^ m ≤ V ^ n :=
   pow_le_pow_right' (Submodule.one_le.mpr hV.one_mem) hmn
+
 /-- Every element of `A` lies in some power `V ^ n` of a generating subspace `V`. -/
 theorem IsFGGeneratingSubspace.exists_mem_pow {V : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (a : A) : ∃ n : ℕ, a ∈ V ^ n := by
   have hmono : Monotone (fun n : ℕ ↦ (V ^ n : Submodule k A)) := fun _ _ hmn ↦ hV.mono_pow hmn
   exact (Submodule.mem_iSup_of_directed _ hmono.directed_le).mp
     (by rw [hV.iSup_pow_eq_top]; exact Submodule.mem_top)
+
 /-- Every finite-dimensional `k`-subspace `W ≤ A` is contained in some power `V ^ m`. -/
 theorem IsFGGeneratingSubspace.exists_pow_le {V W : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (hW : Module.Finite k W) : ∃ m : ℕ, W ≤ V ^ m := by
@@ -206,12 +213,14 @@ theorem IsFGGeneratingSubspace.exists_pow_le {V W : Submodule k A}
   obtain ⟨s, hs⟩ := Module.Finite.iff_fg.mp hW; choose idx hidx using hV.exists_mem_pow
   refine ⟨s.sup idx, ?_⟩; rw [← hs, Submodule.span_le]
   exact fun a ha ↦ hV.mono_pow (Finset.le_sup ha) (hidx a)
+
 /-- Enlarging a generating subspace by any finite-dimensional subspace preserves the property. -/
 theorem IsFGGeneratingSubspace.sup_left {V W : Submodule k A} (hV : IsFGGeneratingSubspace k V)
     (hW : Module.Finite k W) : IsFGGeneratingSubspace k (V ⊔ W) :=
   ⟨Module.Finite.of_fg ((Module.Finite.iff_fg.mp hV.finite).sup (Module.Finite.iff_fg.mp hW)),
     Submodule.mem_sup_left hV.one_mem,
     top_unique <| hV.iSup_pow_eq_top ▸ iSup_mono fun n ↦ pow_le_pow_left' (le_sup_left : V ≤ _) n⟩
+
 /-- Every finitely generated `k`-algebra admits a finite-dimensional unital generating subspace. -/
 theorem exists_isFGGeneratingSubspace_of_finiteType [hA : _root_.Algebra.FiniteType k A] :
     ∃ V : Submodule k A, IsFGGeneratingSubspace k V := by
@@ -235,6 +244,7 @@ theorem exists_isFGGeneratingSubspace_of_finiteType [hA : _root_.Algebra.FiniteT
       ((pow_one V).symm ▸ Submodule.subset_span (Set.mem_insert_of_mem 1 hx))
   exact ⟨V, Module.Finite.span_of_finite k (Set.Finite.insert 1 s.finite_toSet), h1,
     top_unique fun a _ ↦ by change a ∈ S; rw [hStop]; trivial⟩
+
 /-- An algebra admitting a finite-dimensional unital generating subspace is of finite type. -/
 theorem IsFGGeneratingSubspace.finiteType {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
     _root_.Algebra.FiniteType k A := by
@@ -247,6 +257,7 @@ theorem IsFGGeneratingSubspace.finiteType {V : Submodule k A} (hV : IsFGGenerati
     | succ n ih =>
       exact pow_succ V n ▸ Submodule.mul_le.mpr fun _ hx _ hy ↦ S.mul_mem (ih hx) (hVle hy)
   obtain ⟨n, hn⟩ := hV.exists_mem_pow a; exact hpow n hn
+
 /-- `k`-algebra equivalences preserve `IsFGGeneratingSubspace`. -/
 theorem IsFGGeneratingSubspace.map_equiv {B : Type*} [Ring B] [_root_.Algebra k B]
     (e : A ≃ₐ[k] B) {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
@@ -274,6 +285,7 @@ theorem IsFGGeneratingSubspace.growthEquiv_finrank {V W : Submodule k A}
     Group.GrowthEquiv (fun n ↦ Module.finrank k ↑(V ^ n)) (fun n ↦ Module.finrank k ↑(W ^ n)) :=
   Group.growthEquiv_iff.mpr
     ⟨growthLe_finrank_of_le hW hV.finite, growthLe_finrank_of_le hV hW.finite⟩
+
 /-- For any generating subspace `V`, `gkDim k A = subspacePowGrowth k V`. -/
 theorem IsFGGeneratingSubspace.gkDim_eq_subspacePowGrowth {V : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) : gkDim k A = subspacePowGrowth k V := by
@@ -293,34 +305,43 @@ section ReturnFunction
 def OneMemTwoSidedSpan (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) (r : ℕ) (a : A) : Prop :=
   (1 : A) ∈ V ^ r * Submodule.span k {a} * V ^ r
+
 /-- Definitional unfolding of `Algebra.OneMemTwoSidedSpan`. -/
 theorem oneMemTwoSidedSpan_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) (r : ℕ) (a : A) :
     OneMemTwoSidedSpan k V r a = ((1 : A) ∈ V ^ r * Submodule.span k {a} * V ^ r) := by rfl
+
 @[simp, grind =] theorem oneMemTwoSidedSpan_iff {k A : Type*} [Field k] [Ring A]
     [_root_.Algebra k A] {V : Submodule k A} {r : ℕ} {a : A} :
     OneMemTwoSidedSpan k V r a ↔ (1 : A) ∈ V ^ r * Submodule.span k {a} * V ^ r := by rfl
+
 /-- Extended-natural Bavula return function in `ℕ∞`. -/
 noncomputable def returnFunctionENat (k : Type*) {A : Type*} [Field k] [Ring A]
     [_root_.Algebra k A] (V : Submodule k A) (n : ℕ) : ℕ∞ :=
   ⨅ (r : ℕ) (_ : ∀ a ∈ V ^ n, a ≠ 0 → OneMemTwoSidedSpan k V r a), (r : ℕ∞)
+
 /-- Definitional unfolding of `Algebra.returnFunctionENat`. -/
 theorem returnFunctionENat_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) (n : ℕ) : returnFunctionENat k V n =
       ⨅ (r : ℕ) (_ : ∀ a ∈ V ^ n, a ≠ 0 → OneMemTwoSidedSpan k V r a), (r : ℕ∞) := by rfl
+
 /-- Predicate expressing that `returnFunctionENat k V n ≠ ⊤` for all `n : ℕ`. -/
 def HasFiniteReturn (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) : Prop :=
   ∀ n : ℕ, returnFunctionENat k V n ≠ ⊤
+
 /-- Definitional unfolding of `Algebra.HasFiniteReturn`. -/
 theorem hasFiniteReturn_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) : HasFiniteReturn k V = (∀ n : ℕ, returnFunctionENat k V n ≠ ⊤) := by rfl
+
 @[simp, grind =] theorem hasFiniteReturn_iff {k A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     {V : Submodule k A} : HasFiniteReturn k V ↔ ∀ n : ℕ, returnFunctionENat k V n ≠ ⊤ := by rfl
+
 /-- Natural-number truncation of `returnFunctionENat` (meaningful when `≠ ⊤`). -/
 noncomputable def returnFunctionNat (k : Type*) {A : Type*} [Field k] [Ring A]
     [_root_.Algebra k A] (V : Submodule k A) (n : ℕ) : ℕ :=
   (returnFunctionENat k V n).toNat
+
 /-- Definitional unfolding of `Algebra.returnFunctionNat`. -/
 theorem returnFunctionNat_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) (n : ℕ) : returnFunctionNat k V n = (returnFunctionENat k V n).toNat := by
@@ -361,21 +382,25 @@ theorem oneMemTwoSidedSpan_iff_exists_sum {V : Submodule k A} {r : ℕ} {a : A} 
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hb
     exact ⟨1, fun _ ↦ c • x, fun _ ↦ y, fun _ ↦ Submodule.smul_mem _ c hx, fun _ ↦ hy, by simp⟩
   exact (Submodule.mul_le.mpr fun u hu y hy ↦ hL hu y hy) h1
+
 /-- Monotonicity of `OneMemTwoSidedSpan` in the exponent `r` when `1 ∈ V`. -/
 theorem oneMemTwoSidedSpan_mono_pow {V : Submodule k A} (h1 : (1 : A) ∈ V) {r s : ℕ} (hrs : r ≤ s)
     {a : A} (h : OneMemTwoSidedSpan k V r a) : OneMemTwoSidedSpan k V s a :=
   have hp : V ^ r ≤ V ^ s := pow_le_pow_right' (Submodule.one_le.mpr h1) hrs
   sub_mul_le_mul (sub_mul_le_mul hp le_rfl) hp h
+
 /-- Monotonicity of `OneMemTwoSidedSpan` in the subspace `V`. -/
 theorem oneMemTwoSidedSpan_mono {V W : Submodule k A} (hVW : V ≤ W) {r : ℕ} {a : A}
     (h : OneMemTwoSidedSpan k V r a) : OneMemTwoSidedSpan k W r a :=
   have hp : V ^ r ≤ W ^ r := pow_le_pow_left' hVW r
   sub_mul_le_mul (sub_mul_le_mul hp le_rfl) hp h
+
 /-- Power rescaling: if `V ≤ W ^ c`, radius `r` in `V` yields radius `c * r` in `W`. -/
 theorem oneMemTwoSidedSpan_of_le_pow {V W : Submodule k A} {c r : ℕ} (hVW : V ≤ W ^ c) {a : A}
     (h : OneMemTwoSidedSpan k V r a) : OneMemTwoSidedSpan k W (c * r) a :=
   have hp : V ^ r ≤ W ^ (c * r) := (pow_le_pow_left' hVW r).trans_eq (pow_mul W c r).symm
   sub_mul_le_mul (sub_mul_le_mul hp le_rfl) hp h
+
 /-- `k`-algebra equivalences preserve `OneMemTwoSidedSpan`. -/
 theorem oneMemTwoSidedSpan_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (e : A ≃ₐ[k] B)
     (V : Submodule k A) (r : ℕ) (a : A) :
@@ -390,23 +415,28 @@ theorem oneMemTwoSidedSpan_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (
       fun i ↦ map_pow_equiv e V r ▸ ⟨x i, hx i, rfl⟩,
       fun i ↦ map_pow_equiv e V r ▸ ⟨y i, hy i, rfl⟩,
       by simpa only [map_sum, map_mul, map_one] using congrArg e hsum⟩⟩
+
 /-- In a nontrivial algebra, `0` never satisfies `OneMemTwoSidedSpan`. -/
 theorem not_oneMemTwoSidedSpan_zero [Nontrivial A] (V : Submodule k A) (r : ℕ) :
     ¬ OneMemTwoSidedSpan k V r 0 := by
   rw [oneMemTwoSidedSpan_iff_exists_sum]; rintro ⟨_, _, _, -, -, hsum⟩
   simp only [mul_zero, zero_mul, Finset.sum_const_zero] at hsum; exact zero_ne_one hsum
+
 /-- When `returnFunctionENat k V n ≠ ⊤`, coercing `returnFunctionNat` recovers it. -/
 theorem coe_returnFunctionNat_of_ne_top {V : Submodule k A} {n : ℕ}
     (h : returnFunctionENat k V n ≠ ⊤) :
     (returnFunctionNat k V n : ℕ∞) = returnFunctionENat k V n := ENat.natCast_toNat h
+
 /-- Under `HasFiniteReturn k V`, `returnFunctionNat k V n` coerces to `returnFunctionENat`. -/
 theorem HasFiniteReturn.coe_returnFunctionNat {V : Submodule k A} (h : HasFiniteReturn k V)
     (n : ℕ) : (returnFunctionNat k V n : ℕ∞) = returnFunctionENat k V n :=
   coe_returnFunctionNat_of_ne_top (h n)
+
 /-- Any uniform return radius `r` for `V ^ n` bounds `returnFunctionENat k V n` from above. -/
 theorem returnFunctionENat_le_coe_of_forall {V : Submodule k A} {n r : ℕ}
     (h : ∀ a ∈ V ^ n, a ≠ 0 → OneMemTwoSidedSpan k V r a) :
     returnFunctionENat k V n ≤ (r : ℕ∞) := iInf₂_le r h
+
 /-- `returnFunctionENat k V n ≠ ⊤` iff a finite uniform return radius `r : ℕ` exists. -/
 theorem returnFunctionENat_ne_top_iff {V : Submodule k A} {n : ℕ} :
     returnFunctionENat k V n ≠ ⊤ ↔
@@ -416,12 +446,14 @@ theorem returnFunctionENat_ne_top_iff {V : Submodule k A} {n : ℕ} :
   by_contra hnot; push Not at hnot; apply hne; rw [returnFunctionENat_def]
   exact top_unique (le_iInf fun r ↦ le_iInf fun hr ↦
     let ⟨a, haV, ha0, hno⟩ := hnot r; absurd (hr a haV ha0) hno)
+
 /-- `returnFunctionENat k V n = ⊤` iff no finite uniform return radius exists for `V ^ n`. -/
 theorem returnFunctionENat_eq_top_iff {V : Submodule k A} {n : ℕ} :
     returnFunctionENat k V n = ⊤ ↔
       ∀ r : ℕ, ∃ a ∈ V ^ n, a ≠ 0 ∧ ¬ OneMemTwoSidedSpan k V r a := by
   rw [← not_iff_not]; simpa only [not_forall, not_exists, not_and, not_not] using
     (returnFunctionENat_ne_top_iff (k := k) (V := V) (n := n))
+
 /-- Whenever `returnFunctionENat k V n ≠ ⊤`, `returnFunctionNat k V n` is attained. -/
 theorem forall_oneMemTwoSidedSpan_returnFunctionNat {V : Submodule k A} {n : ℕ}
     (hne : returnFunctionENat k V n ≠ ⊤) :
@@ -432,6 +464,7 @@ theorem forall_oneMemTwoSidedSpan_returnFunctionNat {V : Submodule k A} {n : ℕ
     (returnFunctionENat_le_coe_of_forall (Nat.find_spec hex))
     (le_iInf fun _ ↦ le_iInf fun hr ↦ Nat.cast_le.mpr (Nat.find_min' hex hr))
   rw [returnFunctionNat_def, heq, ENat.toNat_natCast]; exact Nat.find_spec hex
+
 /-- Exact characterization of `returnFunctionENat k V n ≤ r` when `1 ∈ V`. -/
 theorem returnFunctionENat_le_coe_iff {V : Submodule k A} (h1 : (1 : A) ∈ V) {n r : ℕ} :
     returnFunctionENat k V n ≤ (r : ℕ∞) ↔
@@ -442,17 +475,20 @@ theorem returnFunctionENat_le_coe_iff {V : Submodule k A} (h1 : (1 : A) ∈ V) {
     rw [← Nat.cast_le (α := ℕ∞), coe_returnFunctionNat_of_ne_top hne]; exact hle
   exact oneMemTwoSidedSpan_mono_pow h1 hnat
     (forall_oneMemTwoSidedSpan_returnFunctionNat hne a ha ha0)
+
 /-- When `1 ∈ V`, the return function `n ↦ returnFunctionENat k V n` is monotone. -/
 theorem returnFunctionENat_mono {V : Submodule k A} (h1 : (1 : A) ∈ V) {m n : ℕ} (hmn : m ≤ n) :
     returnFunctionENat k V m ≤ returnFunctionENat k V n := by
   have hpow : V ^ m ≤ V ^ n := pow_le_pow_right' (Submodule.one_le.mpr h1) hmn
   rw [returnFunctionENat_def, returnFunctionENat_def]
   exact le_iInf fun r ↦ le_iInf fun hr ↦ iInf₂_le r fun a ha ha0 ↦ hr a (hpow ha) ha0
+
 /-- Under `1 ∈ V` and `HasFiniteReturn k V`, `returnFunctionNat k V` is monotone. -/
 theorem returnFunctionNat_mono {V : Submodule k A} (h1 : (1 : A) ∈ V) (hfin : HasFiniteReturn k V)
     {m n : ℕ} (hmn : m ≤ n) : returnFunctionNat k V m ≤ returnFunctionNat k V n := by
   rw [← Nat.cast_le (α := ℕ∞), hfin.coe_returnFunctionNat m, hfin.coe_returnFunctionNat n]
   exact returnFunctionENat_mono h1 hmn
+
 /-- `k`-algebra equivalences preserve `returnFunctionENat`. -/
 theorem returnFunctionENat_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (e : A ≃ₐ[k] B)
     (V : Submodule k A) (n : ℕ) :
@@ -466,15 +502,18 @@ theorem returnFunctionENat_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (
     fun h b hb hb0 ↦ let ⟨a, ha, he⟩ := map_pow_equiv e V n ▸ hb; he ▸
       (oneMemTwoSidedSpan_map_equiv e V r a).mpr (h a ha fun hz ↦ hb0 (by simp [← he, hz]))⟩
   simp only [hiff]
+
 /-- `k`-algebra equivalences preserve `HasFiniteReturn`. -/
 theorem hasFiniteReturn_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (e : A ≃ₐ[k] B)
     (V : Submodule k A) : HasFiniteReturn k (V.map e.toLinearMap) ↔ HasFiniteReturn k V := by
   simp only [hasFiniteReturn_iff, returnFunctionENat_map_equiv]
+
 /-- `k`-algebra equivalences preserve `returnFunctionNat`. -/
 theorem returnFunctionNat_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (e : A ≃ₐ[k] B)
     (V : Submodule k A) (n : ℕ) :
     returnFunctionNat k (V.map e.toLinearMap) n = returnFunctionNat k V n := by
   rw [returnFunctionNat_def, returnFunctionNat_def, returnFunctionENat_map_equiv]
+
 /-- **Simplicity from finite return**: a nontrivial `k`-algebra admitting a generating subspace
 with finite return function is a simple ring. -/
 theorem isSimpleRing_of_hasFiniteReturn [Nontrivial A] {V : Submodule k A}
@@ -489,12 +528,14 @@ theorem isSimpleRing_of_hasFiniteReturn [Nontrivial A] {V : Submodule k A}
     refine Finset.induction_on (Finset.univ : Finset (Fin m)) I.zero_mem fun i s hi hs ↦ ?_
     rw [Finset.sum_insert hi]
     exact I.add_mem (I.mul_mem_right _ (y i) (I.mul_mem_left (x i) _ haI)) hs
+
 /-- Contrapositive: in a nontrivial non-simple algebra, every generating subspace satisfies
 `returnFunctionENat k V n = ⊤` for some `n`. -/
 theorem exists_returnFunctionENat_eq_top_of_not_isSimpleRing [Nontrivial A] (hns : ¬ IsSimpleRing A)
     {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
     ∃ n : ℕ, returnFunctionENat k V n = ⊤ := by
   by_contra hnot; push Not at hnot; exact hns (isSimpleRing_of_hasFiniteReturn hV hnot)
+
 /-- Quantitative return-function comparison under `V ≤ W ^ c` and `W ≤ V ^ d` (all `d : ℕ`). -/
 theorem returnFunctionENat_le_mul_of_pow_le {V W : Submodule k A} {c d : ℕ}
     (hVW : V ≤ W ^ c) (hWV : W ≤ V ^ d) (n : ℕ) :
@@ -518,6 +559,7 @@ theorem returnFunctionENat_le_mul_of_pow_le {V W : Submodule k A} {c d : ℕ}
       exact returnFunctionENat_le_coe_of_forall fun a ha ha0 ↦ oneMemTwoSidedSpan_of_le_pow hWV
         (forall_oneMemTwoSidedSpan_returnFunctionNat htop a
           (((pow_le_pow_left' hVW n).trans_eq (pow_mul W c n).symm) ha) ha0)
+
 /-- Quantitative `ℕ`-valued return-function comparison when `returnFunctionENat k W (c * n) ≠ ⊤`. -/
 theorem returnFunctionNat_le_mul_of_pow_le {V W : Submodule k A} {c d : ℕ}
     (hVW : V ≤ W ^ c) (hWV : W ≤ V ^ d) {n : ℕ} (hne : returnFunctionENat k W (c * n) ≠ ⊤) :
@@ -527,6 +569,7 @@ theorem returnFunctionNat_le_mul_of_pow_le {V W : Submodule k A} {c d : ℕ}
   rw [← Nat.cast_le (α := ℕ∞),
     coe_returnFunctionNat_of_ne_top (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hle)]
   exact hle
+
 /-- `HasFiniteReturn` is invariant across finite-dimensional unital generating subspaces. -/
 theorem hasFiniteReturn_iff_of_isFGGeneratingSubspace {V W : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (hW : IsFGGeneratingSubspace k W) :
@@ -539,6 +582,7 @@ theorem hasFiniteReturn_iff_of_isFGGeneratingSubspace {V W : Submodule k A}
       rw [← hfin.coe_returnFunctionNat (c * n), ← Nat.cast_mul] at hle
       exact ne_top_of_le_ne_top (ENat.natCast_ne_top _) hle
   exact ⟨hdir hW hV, hdir hV hW⟩
+
 /-- Return-function growth dominance `returnFunctionNat k V ≼ returnFunctionNat k W`. -/
 theorem growthLe_returnFunctionNat_of_isFGGeneratingSubspace {V W : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (hW : IsFGGeneratingSubspace k W)
@@ -549,6 +593,7 @@ theorem growthLe_returnFunctionNat_of_isFGGeneratingSubspace {V W : Submodule k 
   exact Group.growthLe_iff.mpr ⟨C, le_max_right _ 1, fun n _ ↦ returnFunctionNat_le_mul_of_pow_le
     (hc.trans (hW.mono_pow ((le_max_left c d).trans (le_max_left _ 1))))
     (hd.trans (hV.mono_pow ((le_max_right c d).trans (le_max_left _ 1)))) (hfin (C * n))⟩
+
 /-- **Generator invariance of return growth**: any two generating subspaces with finite return
 have growth-equivalent `ℕ`-valued return functions. -/
 theorem growthEquiv_returnFunctionNat_of_isFGGeneratingSubspace {V W : Submodule k A}
@@ -573,15 +618,18 @@ noncomputable def subspaceReturnGrowth (k : Type*) {A : Type*} [Field k] [Ring A
   @ite EReal (HasFiniteReturn k V) (Classical.propDecidable _)
     (limsup (fun n : ℕ ↦ ((Real.log (returnFunctionNat k V n : ℝ) / Real.log (n : ℝ) : ℝ) : EReal))
       atTop) ⊤
+
 /-- Definitional unfolding of `Algebra.subspaceReturnGrowth`. -/
 theorem subspaceReturnGrowth_def (k : Type*) {A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     (V : Submodule k A) : subspaceReturnGrowth k V =
       @ite EReal (HasFiniteReturn k V) (Classical.propDecidable _)
         (limsup (fun n : ℕ ↦ ((Real.log (returnFunctionNat k V n : ℝ) /
           Real.log (n : ℝ) : ℝ) : EReal)) atTop) ⊤ := by rfl
+
 /-- Filter dimension of `A`: supremum of `subspaceReturnGrowth k V` over generating subspaces. -/
 noncomputable def filterDim (k A : Type*) [Field k] [Ring A] [_root_.Algebra k A] : EReal :=
   ⨆ (V : Submodule k A) (_ : IsFGGeneratingSubspace k V), subspaceReturnGrowth k V
+
 /-- Definitional unfolding of `Algebra.filterDim`. -/
 theorem filterDim_def (k A : Type*) [Field k] [Ring A] [_root_.Algebra k A] : filterDim k A =
     ⨆ (V : Submodule k A) (_ : IsFGGeneratingSubspace k V), subspaceReturnGrowth k V := by rfl
@@ -594,10 +642,12 @@ theorem subspaceReturnGrowth_of_hasFiniteReturn {V : Submodule k A} (hfin : HasF
     subspaceReturnGrowth k V = limsup (fun n : ℕ ↦
       ((Real.log (returnFunctionNat k V n : ℝ) / Real.log (n : ℝ) : ℝ) : EReal)) atTop := by
   simp only [subspaceReturnGrowth_def, hfin, ↓reduceIte]
+
 /-- When `¬ HasFiniteReturn k V`, `subspaceReturnGrowth k V = ⊤`. -/
 theorem subspaceReturnGrowth_of_not_hasFiniteReturn {V : Submodule k A}
     (hnot : ¬ HasFiniteReturn k V) : subspaceReturnGrowth k V = ⊤ := by
   simp only [subspaceReturnGrowth_def, hnot, ↓reduceIte]
+
 /-- `k`-algebra equivalences preserve `subspaceReturnGrowth`. -/
 theorem subspaceReturnGrowth_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B]
     (e : A ≃ₐ[k] B) (V : Submodule k A) :
@@ -609,6 +659,7 @@ theorem subspaceReturnGrowth_map_equiv {B : Type*} [Ring B] [_root_.Algebra k B]
   · rw [subspaceReturnGrowth_of_not_hasFiniteReturn
         (fun h ↦ hfin ((hasFiniteReturn_map_equiv e V).mp h)),
       subspaceReturnGrowth_of_not_hasFiniteReturn hfin]
+
 /-- **Generator invariance of `subspaceReturnGrowth`**: any two generating subspaces agree. -/
 theorem subspaceReturnGrowth_eq_of_isFGGeneratingSubspace {V W : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (hW : IsFGGeneratingSubspace k W) :
@@ -623,6 +674,7 @@ theorem subspaceReturnGrowth_eq_of_isFGGeneratingSubspace {V W : Submodule k A}
   · rw [subspaceReturnGrowth_of_not_hasFiniteReturn hfin,
       subspaceReturnGrowth_of_not_hasFiniteReturn
         (fun h ↦ hfin ((hasFiniteReturn_iff_of_isFGGeneratingSubspace hV hW).mpr h))]
+
 /-- For any generating subspace `V`, `filterDim k A = subspaceReturnGrowth k V`. -/
 theorem filterDim_eq_subspaceReturnGrowth {V : Submodule k A} (hV : IsFGGeneratingSubspace k V) :
     filterDim k A = subspaceReturnGrowth k V := by
@@ -641,16 +693,19 @@ private lemma filterDim_le_of_equiv {B : Type*} [Ring B] [_root_.Algebra k B] (e
 theorem filterDim_congr {B : Type*} [Ring B] [_root_.Algebra k B] (e : A ≃ₐ[k] B) :
     filterDim k A = filterDim k B :=
   le_antisymm (filterDim_le_of_equiv e) (filterDim_le_of_equiv e.symm)
+
 /-- If a generating subspace fails `HasFiniteReturn`, then `filterDim k A = ⊤`. -/
 theorem filterDim_eq_top_of_not_hasFiniteReturn {V : Submodule k A}
     (hV : IsFGGeneratingSubspace k V) (hnot : ¬ HasFiniteReturn k V) : filterDim k A = ⊤ := by
   rw [filterDim_eq_subspaceReturnGrowth hV, subspaceReturnGrowth_of_not_hasFiniteReturn hnot]
+
 /-- Every nontrivial finitely generated non-simple `k`-algebra has `filterDim k A = ⊤`. -/
 theorem filterDim_eq_top_of_not_isSimpleRing [Nontrivial A] [_root_.Algebra.FiniteType k A]
     (hns : ¬ IsSimpleRing A) : filterDim k A = ⊤ := by
   obtain ⟨V, hV⟩ := exists_isFGGeneratingSubspace_of_finiteType (k := k) (A := A)
   exact filterDim_eq_top_of_not_hasFiniteReturn hV
     fun hfin ↦ hns (isSimpleRing_of_hasFiniteReturn hV hfin)
+
 /-- Polynomial upper bound under `HasFiniteReturn` forces `subspaceReturnGrowth k V ≤ d`. -/
 theorem subspaceReturnGrowth_le_of_bound {V : Submodule k A} (hfin : HasFiniteReturn k V)
     {C d : ℝ} (hC : 0 < C) (hd : 0 ≤ d)
@@ -669,6 +724,7 @@ theorem subspaceReturnGrowth_le_of_bound {V : Submodule k A} (hfin : HasFiniteRe
         (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr0)) hbn) hlogn.le).trans_eq
         (log_mul_rpow_div_log hC hn2)
     linarith
+
 /-- Frequent polynomial lower bound forces `(d : EReal) ≤ subspaceReturnGrowth k V`
 (unconditional, even without `HasFiniteReturn`). -/
 theorem le_subspaceReturnGrowth_of_frequently_bound {V : Submodule k A} {C d : ℝ} (hC : 0 < C)
@@ -689,6 +745,7 @@ theorem le_subspaceReturnGrowth_of_frequently_bound {V : Submodule k A} {C d : �
         (Real.log_pos hn1).le)
     linarith
   · rw [subspaceReturnGrowth_of_not_hasFiniteReturn hfin]; exact le_top
+
 /-- Under `HasFiniteReturn` and `subspaceReturnGrowth k V < ⊤`, the log-ratio is bounded above. -/
 theorem isBoundedUnder_log_returnFunctionNat {V : Submodule k A} (hfin : HasFiniteReturn k V)
     (hlt : subspaceReturnGrowth k V < ⊤) : IsBoundedUnder (· ≤ ·) atTop
@@ -697,6 +754,7 @@ theorem isBoundedUnder_log_returnFunctionNat {V : Submodule k A} (hfin : HasFini
   obtain ⟨M, hM, -⟩ := EReal.lt_iff_exists_real_btwn.mp hlt
   exact ⟨M, (eventually_lt_of_limsup_lt hM (by isBoundedDefault)).mono
     fun _ hn ↦ (EReal.coe_lt_coe_iff.mp hn).le⟩
+
 /-- The real log-ratio sequence is always cobounded below by `0`. -/
 theorem isCoboundedUnder_log_returnFunctionNat (V : Submodule k A) :
     IsCoboundedUnder (· ≤ ·) atTop
@@ -729,6 +787,7 @@ theorem limsup_log_returnFunctionNat_eq_toReal {V : Submodule k A} (hfin : HasFi
       ((frequently_lt_of_lt_limsup (by isBoundedDefault) hlt').mono
         fun _ hn ↦ (EReal.coe_lt_coe_iff.mp hn).le)
       (isBoundedUnder_log_returnFunctionNat hfin hlt)]
+
 /-- Coercion form of `limsup_log_returnFunctionNat_eq_toReal`. -/
 theorem coe_limsup_log_returnFunctionNat_eq {V : Submodule k A} (hfin : HasFiniteReturn k V)
     (hlt : subspaceReturnGrowth k V < ⊤) :
@@ -748,6 +807,7 @@ theorem subspaceReturnGrowth_nonneg (k : Type*) {A : Type*} [Field k] [Ring A]
   · rw [subspaceReturnGrowth_of_hasFiniteReturn hfin]
     exact limsup_log_div_log_nonneg (returnFunctionNat k V)
   · rw [subspaceReturnGrowth_of_not_hasFiniteReturn hfin]; exact le_top
+
 /-- Every finitely generated `k`-algebra has nonnegative filter dimension. -/
 theorem filterDim_nonneg (k A : Type*) [Field k] [Ring A] [_root_.Algebra k A]
     [_root_.Algebra.FiniteType k A] : 0 ≤ filterDim k A := by
@@ -777,6 +837,7 @@ theorem exists_le_iSup_graded_natAbs_le (𝒜 : ℤ → Submodule k A) [GradedAl
   exact ((Finset.le_sup (f := Int.natAbs) hi).trans
     (Finset.le_sup (f := fun y ↦ (DirectSum.decompose 𝒜 y).support.sup Int.natAbs) hx)).trans
       (le_max_right 1 _)
+
 /-- Powers of a subspace supported in `[-M, M]` are supported in `[-r * M, r * M]`. -/
 theorem pow_le_iSup_graded_natAbs_le (𝒜 : ℤ → Submodule k A) [GradedAlgebra 𝒜]
     {V : Submodule k A} {M : ℕ} (hVM : V ≤ ⨆ (i : ℤ) (_ : i.natAbs ≤ M), 𝒜 i) (r : ℕ) :
@@ -792,6 +853,7 @@ theorem pow_le_iSup_graded_natAbs_le (𝒜 : ℤ → Submodule k A) [GradedAlgeb
     exact iSup₂_le fun i hi ↦ iSup₂_le fun j hj ↦ Submodule.mul_le.mpr fun _ hx _ hy ↦
       Submodule.mem_iSup_of_mem (i + j) (Submodule.mem_iSup_of_mem
         ((Int.natAbs_add_le i j).trans (Nat.add_le_add hi hj)) (SetLike.mul_mem_graded hx hy))
+
 /-- **Graded degree lower bound**: if `A` is nontrivial and `ℤ`-graded, `V` is supported in
 `[-M, M]`, `a ∈ 𝒜 d`, and `1 ∈ V ^ r * span_k {a} * V ^ r`, then `|d| ≤ 2 * r * M`. -/
 theorem natAbs_le_two_mul_of_oneMemTwoSidedSpan [Nontrivial A] (𝒜 : ℤ → Submodule k A)
@@ -813,6 +875,7 @@ theorem natAbs_le_two_mul_of_oneMemTwoSidedSpan [Nontrivial A] (𝒜 : ℤ → S
   by_contra hlt; push Not at hlt
   exact not_one_mem_iSup_graded 𝒜
     (by simp only [zero_sub, Int.natAbs_neg]; omega) (htwo (oneMemTwoSidedSpan_iff.mp hret))
+
 /-- General graded lower bound: frequent linear-degree homogeneous elements in `V ^ n` force
 `1 ≤ filterDim k A`. -/
 theorem one_le_filterDim_of_frequently_homogeneous_mem_pow [Nontrivial A]
@@ -835,6 +898,7 @@ theorem one_le_filterDim_of_frequently_homogeneous_mem_pow [Nontrivial A]
     simpa only [EReal.coe_one] using
       le_subspaceReturnGrowth_of_frequently_bound (div_pos hc hM_pos) hbound
   · rw [subspaceReturnGrowth_of_not_hasFiniteReturn hfin]; exact le_top
+
 /-- In a nontrivial finitely generated `ℤ`-graded `k`-algebra, a non-nilpotent homogeneous element
 of nonzero degree forces `1 ≤ filterDim k A`. -/
 theorem one_le_filterDim_of_exists_not_isNilpotent_homogeneous [Nontrivial A]
@@ -851,6 +915,7 @@ theorem one_le_filterDim_of_exists_not_isNilpotent_homogeneous [Nontrivial A]
   rw [one_mul]; exact_mod_cast (by
     rw [nsmul_eq_mul, Int.natAbs_mul, Int.natAbs_natCast]
     exact Nat.le_mul_of_pos_right n (Int.natAbs_pos.mpr hd0) : n ≤ (n • d).natAbs)
+
 /-- In a nontrivial finitely generated `ℕ`-graded `k`-algebra, any nonzero homogeneous element of
 strictly positive degree forces `filterDim k A = ⊤`. -/
 theorem filterDim_eq_top_of_natGraded_exists_ne_zero [Nontrivial A] [_root_.Algebra.FiniteType k A]
@@ -875,6 +940,7 @@ theorem filterDim_eq_top_of_natGraded_exists_ne_zero [Nontrivial A] [_root_.Alge
         (SetLike.mul_mem_graded ((Submodule.mul_le.mpr fun _ ha _ hb ↦
           SetLike.mul_mem_graded ha hb) hu) hy))
   exact not_one_mem_iSup_graded 𝒜 (by omega) (hpos (oneMemTwoSidedSpan_iff.mp hret))
+
 /-- `ℕ`-graded specialization: any non-nilpotent homogeneous element of positive degree forces
 `1 ≤ filterDim k A` (in fact `filterDim k A = ⊤`). -/
 theorem one_le_filterDim_of_natGraded_exists_not_isNilpotent [Nontrivial A]
@@ -956,6 +1022,7 @@ theorem exists_isFGGeneratingSubspace_graded_le_pow [_root_.Algebra.FiniteType k
       Submodule.sum_mem _ fun i _ ↦ Submodule.mem_iSup_of_mem i (hpm a i)⟩,
     fun n a ha ↦ (show GradedAlgebra.proj ℛ n a = a by
       rw [GradedAlgebra.proj_apply, DirectSum.decompose_of_mem_same ℛ ha]) ▸ hpm a n⟩
+
 /-- If `⨆ i ≥ 1, ℛ i` is not nilpotent, infinitely many graded pieces `ℛ n` are nonzero. -/
 theorem frequently_ne_bot_of_not_isNilpotent_posIdeal (ℛ : ℕ → Submodule k R) [GradedAlgebra ℛ]
     (hnil : ¬ IsNilpotent (⨆ (i : ℕ) (_ : 1 ≤ i), ℛ i)) : ∃ᶠ n : ℕ in atTop, ℛ n ≠ ⊥ := by
@@ -975,6 +1042,7 @@ theorem frequently_ne_bot_of_not_isNilpotent_posIdeal (ℛ : ℕ → Submodule k
   refine hnil ⟨max N 1, by
     rw [Submodule.zero_eq_bot]; exact bot_unique <| (hpow (max N 1)).trans <|
       iSup₂_le fun j hj ↦ (not_not.mp (hN j ((le_max_left N 1).trans hj))).le⟩
+
 /-- **Graded subalgebra lower bound (`∃ᶠ` form)**: a finitely generated connected `ℕ`-graded
 algebra `R` with `∃ᶠ n, ℛ n ≠ ⊥` embedded in a `ℤ`-graded `A` forces `1 ≤ filterDim k A`. -/
 theorem one_le_filterDim_of_frequently_ne_bot_gradedSubalgebra [Nontrivial A]
@@ -995,6 +1063,7 @@ theorem one_le_filterDim_of_frequently_ne_bot_gradedSubalgebra [Nontrivial A]
   have hmem : φ r ∈ (V.map φ.toLinearMap) ^ n := by
     rw [← Submodule.map_pow V φ n]; exact ⟨r, hR_le n hr, rfl⟩
   exact (pow_le_pow_left' (le_sup_right : V.map φ.toLinearMap ≤ U ⊔ V.map φ.toLinearMap) n) hmem
+
 /-- Equivalent `∀ n, ∃ d ≥ n` form of `one_le_filterDim_of_frequently_ne_bot_gradedSubalgebra`. -/
 theorem one_le_filterDim_of_forall_exists_ne_bot_gradedSubalgebra [Nontrivial A]
     [_root_.Algebra.FiniteType k A] [_root_.Algebra.FiniteType k R]
@@ -1004,6 +1073,7 @@ theorem one_le_filterDim_of_forall_exists_ne_bot_gradedSubalgebra [Nontrivial A]
     (hφ_grad : ∀ n : ℕ, (ℛ n).map φ.toLinearMap ≤ 𝒜 (n : ℤ)) : (1 : EReal) ≤ filterDim k A :=
   one_le_filterDim_of_frequently_ne_bot_gradedSubalgebra 𝒜 ℛ hconn
     (frequently_atTop.mpr hinf) φ hφ_inj hφ_grad
+
 /-- **Graded subalgebra lower bound (non-nilpotent form)**: if the positive-degree ideal of a
 connected `ℕ`-graded `R` is non-nilpotent and embeds into `ℤ`-graded `A`, `1 ≤ filterDim k A`. -/
 theorem one_le_filterDim_of_not_isNilpotent_gradedSubalgebra [Nontrivial A]
@@ -1027,10 +1097,12 @@ theorem isFGGeneratingSubspace_top_field (k : Type*) [Field k] :
     IsFGGeneratingSubspace k (⊤ : Submodule k k) :=
   ⟨inferInstance, Submodule.mem_top, top_unique fun _ _ ↦
     Submodule.mem_iSup_of_mem 1 (by rw [pow_one]; exact Submodule.mem_top)⟩
+
 /-- In any nontrivial `k`-algebra, `⊥` is not a generating subspace (negative witness). -/
 theorem not_isFGGeneratingSubspace_bot {k A : Type*} [Field k] [Ring A] [_root_.Algebra k A]
     [Nontrivial A] : ¬ IsFGGeneratingSubspace k (⊥ : Submodule k A) :=
   fun h ↦ one_ne_zero ((Submodule.mem_bot k).mp h.one_mem)
+
 /-- Over a field `k`, the return function of `⊤ : Submodule k k` vanishes identically. -/
 @[simp] theorem returnFunctionENat_top_field (k : Type*) [Field k] (n : ℕ) :
     returnFunctionENat k (⊤ : Submodule k k) n = 0 :=
@@ -1039,10 +1111,12 @@ theorem not_isFGGeneratingSubspace_bot {k A : Type*} [Field k] [Ring A] [_root_.
       fun _ ↦ by rw [pow_zero, Submodule.mem_one]; exact ⟨a⁻¹, rfl⟩,
       fun _ ↦ by rw [pow_zero, Submodule.mem_one]; exact ⟨1, rfl⟩,
       by simp [inv_mul_cancel₀ ha0]⟩) zero_le
+
 /-- Over a field `k`, `⊤ : Submodule k k` satisfies `HasFiniteReturn`. -/
 theorem hasFiniteReturn_top_field (k : Type*) [Field k] :
     HasFiniteReturn k (⊤ : Submodule k k) := fun _ ↦ by
   rw [returnFunctionENat_top_field]; exact ENat.natCast_ne_top 0
+
 /-- Every field `k` has filter dimension `0` over itself. -/
 @[simp] theorem filterDim_field_self (k : Type*) [Field k] : filterDim k k = 0 := by
   rw [filterDim_eq_subspaceReturnGrowth (isFGGeneratingSubspace_top_field k),
@@ -1051,27 +1125,35 @@ theorem hasFiniteReturn_top_field (k : Type*) [Field k] :
       Real.log (n : ℝ) : ℝ) : EReal)) = fun _ ↦ (0 : EReal) := by
     ext n; rw [returnFunctionNat_def, returnFunctionENat_top_field]; simp
   rw [hfn]; exact limsup_const (0 : EReal)
+
 /-- The univariate polynomial ring `k[X]` over a field `k` is not a simple ring. -/
 theorem not_isSimpleRing_polynomial (k : Type*) [Field k] : ¬ IsSimpleRing k[X] := fun _ ↦
   Polynomial.X_ne_zero (RingHom.injective (Polynomial.evalRingHom (0 : k)) (by simp))
+
 /-- No finite-dimensional unital generating subspace of `k[X]` has finite return. -/
 theorem not_hasFiniteReturn_polynomial (k : Type*) [Field k] {V : Submodule k k[X]}
     (hV : IsFGGeneratingSubspace k V) : ¬ HasFiniteReturn k V :=
   fun hfin ↦ not_isSimpleRing_polynomial k (isSimpleRing_of_hasFiniteReturn hV hfin)
+
 /-- The univariate polynomial algebra `k[X]` over a field `k` has filter dimension `⊤`. -/
 @[simp] theorem filterDim_polynomial (k : Type*) [Field k] : filterDim k k[X] = ⊤ :=
   filterDim_eq_top_of_not_isSimpleRing (not_isSimpleRing_polynomial k)
+
 /-- Separation witness (dimension `0`): `filterDim ℚ ℚ = 0`. -/
 theorem filterDim_rat_self : filterDim ℚ ℚ = 0 := filterDim_field_self ℚ
+
 /-- Separation witness (dimension `⊤`): `filterDim ℚ ℚ[X] = ⊤`. -/
 theorem filterDim_rat_polynomial : filterDim ℚ ℚ[X] = ⊤ := filterDim_polynomial ℚ
+
 /-- Positive witness over `ℚ`: `⊤ : Submodule ℚ ℚ` is a generating subspace with finite return. -/
 theorem isFGGeneratingSubspace_and_hasFiniteReturn_rat :
     IsFGGeneratingSubspace ℚ (⊤ : Submodule ℚ ℚ) ∧ HasFiniteReturn ℚ (⊤ : Submodule ℚ ℚ) :=
   ⟨isFGGeneratingSubspace_top_field ℚ, hasFiniteReturn_top_field ℚ⟩
+
 /-- Negative witness over `ℚ`: `⊥ : Submodule ℚ ℚ` is not a generating subspace. -/
 theorem not_isFGGeneratingSubspace_bot_rat :
     ¬ IsFGGeneratingSubspace ℚ (⊥ : Submodule ℚ ℚ) := not_isFGGeneratingSubspace_bot
+
 /-- Non-simple separation witness over `ℚ`: `ℚ[X]` is not a simple ring. -/
 theorem not_isSimpleRing_rat_polynomial : ¬ IsSimpleRing ℚ[X] := not_isSimpleRing_polynomial ℚ
 

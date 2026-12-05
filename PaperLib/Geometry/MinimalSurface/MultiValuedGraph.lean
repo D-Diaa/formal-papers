@@ -48,14 +48,19 @@ variable (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
 
 /-- Radial partial derivative `u_ρ(ρ, θ) = Du(ρ, θ)(1, 0)` on `ℝ × ℝ`. -/
 noncomputable def polarRho : ℝ := fderiv ℝ u p (1, 0)
+
 /-- Angular partial derivative `u_θ(ρ, θ) = Du(ρ, θ)(0, 1)` on `ℝ × ℝ`. -/
 noncomputable def polarTheta : ℝ := fderiv ℝ u p (0, 1)
+
 /-- Second radial partial derivative `u_{ρρ}(ρ, θ) = ∂_ρ(u_ρ)(ρ, θ)` on `ℝ × ℝ`. -/
 noncomputable def polarRhoRho : ℝ := polarRho (polarRho u) p
+
 /-- Mixed polar partial derivative `u_{ρθ}(ρ, θ) = ∂_θ(u_ρ)(ρ, θ)` on `ℝ × ℝ`. -/
 noncomputable def polarRhoTheta : ℝ := polarTheta (polarRho u) p
+
 /-- Second angular partial derivative `u_{θθ}(ρ, θ) = ∂_θ(u_θ)(ρ, θ)` on `ℝ × ℝ`. -/
 noncomputable def polarThetaTheta : ℝ := polarTheta (polarTheta u) p
+
 /-- Squared intrinsic polar gradient norm `u_ρ² + ρ⁻² u_θ²` for `dρ² + ρ² dθ²` on `polarCover`.
 At `ρ = 0`, Mathlib's totalized `0⁻¹ = 0` drops the angular term; guard geometric identities
 with `p.1 ≠ 0` or `p ∈ polarCover`. -/
@@ -63,14 +68,19 @@ noncomputable def polarGradSq : ℝ := polarRho u p ^ 2 + p.1⁻¹ ^ 2 * polarTh
 
 /-- Unfolding identity for `polarRho`. -/
 theorem polarRho_def : polarRho u p = fderiv ℝ u p (1, 0) := by rfl
+
 /-- Unfolding identity for `polarTheta`. -/
 theorem polarTheta_def : polarTheta u p = fderiv ℝ u p (0, 1) := by rfl
+
 /-- Unfolding identity for `polarRhoRho`. -/
 theorem polarRhoRho_def : polarRhoRho u p = polarRho (polarRho u) p := by rfl
+
 /-- Unfolding identity for `polarRhoTheta`. -/
 theorem polarRhoTheta_def : polarRhoTheta u p = polarTheta (polarRho u) p := by rfl
+
 /-- Unfolding identity for `polarThetaTheta`. -/
 theorem polarThetaTheta_def : polarThetaTheta u p = polarTheta (polarTheta u) p := by rfl
+
 /-- Unfolding identity for `polarGradSq`. -/
 theorem polarGradSq_def :
     polarGradSq u p = polarRho u p ^ 2 + p.1⁻¹ ^ 2 * polarTheta u p ^ 2 := by rfl
@@ -81,6 +91,7 @@ theorem fderiv_polar_apply (v : ℝ × ℝ) :
   have hv : v = v.1 • ((1 : ℝ), (0 : ℝ)) + v.2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
   conv_lhs => rw [hv]
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, polarRho_def, polarTheta_def]
+
 /-- `polarGradSq u p` is always nonnegative. -/
 theorem polarGradSq_nonneg : 0 ≤ polarGradSq u p := by rw [polarGradSq_def]; positivity
 end PolarPartialDefs
@@ -88,6 +99,7 @@ end PolarPartialDefs
 /-- Evaluate `polarRho u p` directly from an explicit `HasFDerivAt` witness. -/
 theorem polarRho_of_hasFDerivAt {u : ℝ × ℝ → ℝ} {L : ℝ × ℝ →L[ℝ] ℝ} {p : ℝ × ℝ}
     (h : HasFDerivAt u L p) : polarRho u p = L (1, 0) := by rw [polarRho_def, h.fderiv]
+
 /-- Evaluate `polarTheta u p` directly from an explicit `HasFDerivAt` witness. -/
 theorem polarTheta_of_hasFDerivAt {u : ℝ × ℝ → ℝ} {L : ℝ × ℝ →L[ℝ] ℝ} {p : ℝ × ℝ}
     (h : HasFDerivAt u L p) : polarTheta u p = L (0, 1) := by rw [polarTheta_def, h.fderiv]
@@ -100,21 +112,26 @@ variable {u v : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
 /-- `polarRho` depends only on the germ of `u` near `p`. -/
 theorem polarRho_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarRho u p = polarRho v p := by
   rw [polarRho_def, polarRho_def, h.fderiv_eq]
+
 /-- `polarTheta` depends only on the germ of `u` near `p`. -/
 theorem polarTheta_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarTheta u p = polarTheta v p := by
   rw [polarTheta_def, polarTheta_def, h.fderiv_eq]
+
 /-- `polarRhoRho` depends only on the germ of `u` near `p`. -/
 theorem polarRhoRho_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarRhoRho u p = polarRhoRho v p :=
   polarRho_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hq ↦ by
     rw [polarRho_def, polarRho_def, hq]
+
 /-- `polarRhoTheta` depends only on the germ of `u` near `p`. -/
 theorem polarRhoTheta_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarRhoTheta u p = polarRhoTheta v p :=
   polarTheta_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hq ↦ by
     rw [polarRho_def, polarRho_def, hq]
+
 /-- `polarThetaTheta` depends only on the germ of `u` near `p`. -/
 theorem polarThetaTheta_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarThetaTheta u p = polarThetaTheta v p :=
   polarTheta_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hq ↦ by
     rw [polarTheta_def, polarTheta_def, hq]
+
 /-- `polarGradSq` depends only on the germ of `u` near `p`. -/
 theorem polarGradSq_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarGradSq u p = polarGradSq v p := by
   rw [polarGradSq_def, polarGradSq_def, polarRho_congr_nhds h, polarTheta_congr_nhds h]
@@ -122,6 +139,7 @@ theorem polarGradSq_congr_nhds (h : u =ᶠ[𝓝 p] v) : polarGradSq u p = polarG
 private theorem polar_fderiv_apply_eq (hu : ContDiffAt ℝ 2 u p) (w z : ℝ × ℝ) :
     fderiv ℝ (fun q ↦ fderiv ℝ u q z) p w = fderiv ℝ (fderiv ℝ u) p w z := by
   rw [(hu.hasFDerivAt_fderiv_apply le_rfl z).fderiv]; rfl
+
 /-- **Schwarz symmetry of mixed polar partials**: `∂_ρ(∂_θ u)(p) = ∂_θ(∂_ρ u)(p)` at `C²` `p`. -/
 theorem polarRho_polarTheta_eq_polarRhoTheta (hu : ContDiffAt ℝ 2 u p) :
     polarRho (polarTheta u) p = polarRhoTheta u p := by
@@ -135,23 +153,28 @@ theorem polarRho_polarTheta_eq_polarRhoTheta (hu : ContDiffAt ℝ 2 u p) :
 theorem polarRho_add (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarRho (fun q ↦ u q + v q) p = polarRho u p + polarRho v p := by
   rw [polarRho_def, polarRho_def, polarRho_def, fderiv_fun_add hu hv]; rfl
+
 /-- Additivity of `polarTheta` for differentiable functions. -/
 theorem polarTheta_add (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarTheta (fun q ↦ u q + v q) p = polarTheta u p + polarTheta v p := by
   rw [polarTheta_def, polarTheta_def, polarTheta_def, fderiv_fun_add hu hv]; rfl
+
 /-- Subtractivity of `polarRho` for differentiable functions. -/
 theorem polarRho_sub (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarRho (fun q ↦ u q - v q) p = polarRho u p - polarRho v p := by
   rw [polarRho_def, polarRho_def, polarRho_def, fderiv_fun_sub hu hv]; rfl
+
 /-- Subtractivity of `polarTheta` for differentiable functions. -/
 theorem polarTheta_sub (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarTheta (fun q ↦ u q - v q) p = polarTheta u p - polarTheta v p := by
   rw [polarTheta_def, polarTheta_def, polarTheta_def, fderiv_fun_sub hu hv]; rfl
+
 /-- Product rule for `polarRho` on differentiable functions. -/
 theorem polarRho_mul (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarRho (fun q ↦ u q * v q) p = u p * polarRho v p + v p * polarRho u p := by
   rw [polarRho_def, polarRho_def, polarRho_def, fderiv_fun_mul hu hv]
   simp only [add_apply, smul_apply, smul_eq_mul]
+
 /-- Product rule for `polarTheta` on differentiable functions. -/
 theorem polarTheta_mul (hu : DifferentiableAt ℝ u p) (hv : DifferentiableAt ℝ v p) :
     polarTheta (fun q ↦ u q * v q) p = u p * polarTheta v p + v p * polarTheta u p := by
@@ -164,18 +187,23 @@ variable (c : ℝ) (p : ℝ × ℝ)
 /-- The radial partial derivative of a constant function vanishes. -/
 @[simp] theorem polarRho_const : polarRho (fun _ : ℝ × ℝ ↦ c) p = 0 := by
   rw [polarRho_def, fderiv_const_apply]; rfl
+
 /-- The angular partial derivative of a constant function vanishes. -/
 @[simp] theorem polarTheta_const : polarTheta (fun _ : ℝ × ℝ ↦ c) p = 0 := by
   rw [polarTheta_def, fderiv_const_apply]; rfl
+
 /-- The second radial partial derivative of a constant function vanishes. -/
 @[simp] theorem polarRhoRho_const : polarRhoRho (fun _ : ℝ × ℝ ↦ c) p = 0 :=
   (congrArg (polarRho · p) (funext (polarRho_const c))).trans (polarRho_const 0 p)
+
 /-- The mixed polar partial derivative of a constant function vanishes. -/
 @[simp] theorem polarRhoTheta_const : polarRhoTheta (fun _ : ℝ × ℝ ↦ c) p = 0 :=
   (congrArg (polarTheta · p) (funext (polarRho_const c))).trans (polarTheta_const 0 p)
+
 /-- The second angular partial derivative of a constant function vanishes. -/
 @[simp] theorem polarThetaTheta_const : polarThetaTheta (fun _ : ℝ × ℝ ↦ c) p = 0 :=
   (congrArg (polarTheta · p) (funext (polarTheta_const c))).trans (polarTheta_const 0 p)
+
 /-- The intrinsic squared polar gradient norm of a constant function vanishes. -/
 @[simp] theorem polarGradSq_const : polarGradSq (fun _ : ℝ × ℝ ↦ c) p = 0 := by
   simp only [polarGradSq_def, polarRho_const, polarTheta_const]; ring
@@ -186,18 +214,23 @@ variable (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
 /-- Negation negates the radial partial derivative `polarRho`. -/
 @[simp, grind =] theorem polarRho_neg : polarRho (-u) p = -polarRho u p := by
   rw [polarRho_def, polarRho_def, fderiv_neg]; rfl
+
 /-- Negation negates the angular partial derivative `polarTheta`. -/
 @[simp, grind =] theorem polarTheta_neg : polarTheta (-u) p = -polarTheta u p := by
   rw [polarTheta_def, polarTheta_def, fderiv_neg]; rfl
+
 /-- Negation negates the second radial partial derivative `polarRhoRho`. -/
 @[simp, grind =] theorem polarRhoRho_neg : polarRhoRho (-u) p = -polarRhoRho u p :=
   (congrArg (polarRho · p) (funext (polarRho_neg u))).trans (polarRho_neg (polarRho u) p)
+
 /-- Negation negates the mixed polar partial derivative `polarRhoTheta`. -/
 @[simp, grind =] theorem polarRhoTheta_neg : polarRhoTheta (-u) p = -polarRhoTheta u p :=
   (congrArg (polarTheta · p) (funext (polarRho_neg u))).trans (polarTheta_neg (polarRho u) p)
+
 /-- Negation negates the second angular partial derivative `polarThetaTheta`. -/
 @[simp, grind =] theorem polarThetaTheta_neg : polarThetaTheta (-u) p = -polarThetaTheta u p :=
   (congrArg (polarTheta · p) (funext (polarTheta_neg u))).trans (polarTheta_neg (polarTheta u) p)
+
 /-- Negation leaves `polarGradSq` invariant. -/
 @[simp, grind =] theorem polarGradSq_neg : polarGradSq (-u) p = polarGradSq u p := by
   simp only [polarGradSq_def, polarRho_neg, polarTheta_neg, neg_sq]
@@ -208,19 +241,24 @@ variable (u : ℝ × ℝ → ℝ) (c : ℝ) (p : ℝ × ℝ)
 /-- Adding a constant leaves `polarRho` invariant. -/
 @[simp] theorem polarRho_add_const : polarRho (fun q ↦ u q + c) p = polarRho u p := by
   rw [polarRho_def, polarRho_def, fderiv_add_const]
+
 /-- Adding a constant leaves `polarTheta` invariant. -/
 @[simp] theorem polarTheta_add_const : polarTheta (fun q ↦ u q + c) p = polarTheta u p := by
   rw [polarTheta_def, polarTheta_def, fderiv_add_const]
+
 /-- Adding a constant leaves `polarRhoRho` invariant. -/
 @[simp] theorem polarRhoRho_add_const : polarRhoRho (fun q ↦ u q + c) p = polarRhoRho u p :=
   congrArg (polarRho · p) (funext (polarRho_add_const u c))
+
 /-- Adding a constant leaves `polarRhoTheta` invariant. -/
 @[simp] theorem polarRhoTheta_add_const : polarRhoTheta (fun q ↦ u q + c) p = polarRhoTheta u p :=
   congrArg (polarTheta · p) (funext (polarRho_add_const u c))
+
 /-- Adding a constant leaves `polarThetaTheta` invariant. -/
 @[simp] theorem polarThetaTheta_add_const :
     polarThetaTheta (fun q ↦ u q + c) p = polarThetaTheta u p :=
   congrArg (polarTheta · p) (funext (polarTheta_add_const u c))
+
 /-- Adding a constant leaves `polarGradSq` invariant. -/
 @[simp] theorem polarGradSq_add_const : polarGradSq (fun q ↦ u q + c) p = polarGradSq u p := by
   simp only [polarGradSq_def, polarRho_add_const, polarTheta_add_const]
@@ -231,6 +269,7 @@ end PolarAddConst
     polarRho (fun q ↦ c * u q) p = c * polarRho u p := by
   rw [polarRho_def, polarRho_def, show (fun q ↦ c * u q) = c • u from rfl,
     fderiv_const_smul_field]; rfl
+
 /-- Scalar homogeneity of `polarTheta` holds unconditionally for all `c : ℝ`. -/
 @[simp] theorem polarTheta_const_mul (c : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     polarTheta (fun q ↦ c * u q) p = c * polarTheta u p := by
@@ -241,14 +280,17 @@ end PolarAddConst
 theorem polarRho_radial {f : ℝ → ℝ} {f' : ℝ} {p : ℝ × ℝ} (hf : HasDerivAt f f' p.1) :
     polarRho (fun q : ℝ × ℝ ↦ f q.1) p = f' :=
   (polarRho_of_hasFDerivAt (hf.comp_hasFDerivAt p (hasFDerivAt_fst (𝕜 := ℝ)))).trans (by simp)
+
 /-- Angular partial derivative of a purely radial function `q ↦ f q.1` vanishes. -/
 theorem polarTheta_radial {f : ℝ → ℝ} {f' : ℝ} {p : ℝ × ℝ} (hf : HasDerivAt f f' p.1) :
     polarTheta (fun q : ℝ × ℝ ↦ f q.1) p = 0 :=
   (polarTheta_of_hasFDerivAt (hf.comp_hasFDerivAt p (hasFDerivAt_fst (𝕜 := ℝ)))).trans (by simp)
+
 /-- Radial partial derivative of a purely angular function `q ↦ g q.2` vanishes. -/
 theorem polarRho_angular {g : ℝ → ℝ} {g' : ℝ} {p : ℝ × ℝ} (hg : HasDerivAt g g' p.2) :
     polarRho (fun q : ℝ × ℝ ↦ g q.2) p = 0 :=
   (polarRho_of_hasFDerivAt (hg.comp_hasFDerivAt p (hasFDerivAt_snd (𝕜 := ℝ)))).trans (by simp)
+
 /-- Angular partial derivative of a purely angular function `q ↦ g q.2`. -/
 theorem polarTheta_angular {g : ℝ → ℝ} {g' : ℝ} {p : ℝ × ℝ} (hg : HasDerivAt g g' p.2) :
     polarTheta (fun q : ℝ × ℝ ↦ g q.2) p = g' :=
@@ -273,21 +315,25 @@ theorem polarMinimalGraphOp_def (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
         2 * p.1⁻¹ ^ 2 * polarRho u p * polarTheta u p *
           (polarRhoTheta u p - p.1⁻¹ * polarTheta u p) +
         p.1⁻¹ ^ 2 * (1 + polarRho u p ^ 2) * (polarThetaTheta u p + p.1 * polarRho u p) := by rfl
+
 /-- Vertical reflection `u ↦ -u` negates `polarMinimalGraphOp`. -/
 @[simp, grind =] theorem polarMinimalGraphOp_neg (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     polarMinimalGraphOp (-u) p = -polarMinimalGraphOp u p := by
   simp only [polarMinimalGraphOp_def, polarRho_neg, polarTheta_neg, polarRhoRho_neg,
     polarRhoTheta_neg, polarThetaTheta_neg]; ring
+
 /-- Vertical translation `u ↦ u + c` leaves `polarMinimalGraphOp` invariant. -/
 @[simp] theorem polarMinimalGraphOp_add_const (u : ℝ × ℝ → ℝ) (c : ℝ) (p : ℝ × ℝ) :
     polarMinimalGraphOp (fun q ↦ u q + c) p = polarMinimalGraphOp u p := by
   simp only [polarMinimalGraphOp_def, polarRho_add_const, polarTheta_add_const,
     polarRhoRho_add_const, polarRhoTheta_add_const, polarThetaTheta_add_const]
+
 /-- `polarMinimalGraphOp` vanishes on constant functions. -/
 @[simp] theorem polarMinimalGraphOp_const (c : ℝ) (p : ℝ × ℝ) :
     polarMinimalGraphOp (fun _ : ℝ × ℝ ↦ c) p = 0 := by
   simp only [polarMinimalGraphOp_def, polarRho_const, polarTheta_const, polarRhoRho_const,
     polarRhoTheta_const, polarThetaTheta_const]; ring
+
 /-- `polarMinimalGraphOp` depends only on the germ of `u` near `p`. -/
 theorem polarMinimalGraphOp_congr_nhds {u v : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (h : u =ᶠ[𝓝 p] v) :
     polarMinimalGraphOp u p = polarMinimalGraphOp v p := by
@@ -320,16 +366,19 @@ theorem IsPolarMinimalGraphOn.mono (hu : IsPolarMinimalGraphOn u S) (hsub : S' �
     (hS' : IsOpen S') : IsPolarMinimalGraphOn u S' :=
   ⟨hS', hsub.trans hu.subset_polarCover, hu.contDiffOn.mono hsub,
     fun p hp ↦ hu.minimal_pde p (hsub hp)⟩
+
 /-- Vertical reflection `u ↦ -u` preserves `IsPolarMinimalGraphOn`. -/
 theorem IsPolarMinimalGraphOn.neg (hu : IsPolarMinimalGraphOn u S) :
     IsPolarMinimalGraphOn (-u) S :=
   ⟨hu.isOpen_domain, hu.subset_polarCover, hu.contDiffOn.neg, fun p hp ↦ by
     rw [polarMinimalGraphOp_neg, hu.minimal_pde p hp, neg_zero]⟩
+
 /-- Vertical translation `u ↦ u + c` preserves `IsPolarMinimalGraphOn`. -/
 theorem IsPolarMinimalGraphOn.add_const (hu : IsPolarMinimalGraphOn u S) (c : ℝ) :
     IsPolarMinimalGraphOn (fun p ↦ u p + c) S :=
   ⟨hu.isOpen_domain, hu.subset_polarCover, hu.contDiffOn.add contDiffOn_const, fun p hp ↦ by
     rw [polarMinimalGraphOp_add_const, hu.minimal_pde p hp]⟩
+
 /-- `IsPolarMinimalGraphOn` is preserved under pointwise agreement on `S`. -/
 theorem IsPolarMinimalGraphOn.congr (hu : IsPolarMinimalGraphOn u S) (heq : Set.EqOn u v S) :
     IsPolarMinimalGraphOn v S :=
@@ -365,6 +414,7 @@ private theorem diff_polarMap (p : ℝ × ℝ) : DifferentiableAt ℝ polarMap p
 theorem fderiv_polarMap_apply_fst (p : ℝ × ℝ) :
     fderiv ℝ polarMap p (1, 0) = WithLp.toLp 2 ![Real.cos p.2, Real.sin p.2] := by
   rw [(hasFDerivAt_polarMap p).fderiv]; ext i; fin_cases i <;> simp
+
 /-- Angular directional derivative `D(polarMap)(ρ, θ)(0, 1) = (-ρ sin θ, ρ cos θ)`. -/
 theorem fderiv_polarMap_apply_snd (p : ℝ × ℝ) :
     fderiv ℝ polarMap p (0, 1) = WithLp.toLp 2 ![-p.1 * Real.sin p.2, p.1 * Real.cos p.2] := by
@@ -407,19 +457,24 @@ private theorem diff_comp_polarMap_eventually (hv : ContDiffAt ℝ 2 v (polarMap
     ∀ᶠ q in 𝓝 p, DifferentiableAt ℝ v (polarMap q) :=
   (continuous_polarMap.continuousAt.eventually (hv.eventually (by decide))).mono fun _ hq ↦
     hq.differentiableAt (by norm_num)
+
 private theorem polarRho_comp_eventually (hv : ContDiffAt ℝ 2 v (polarMap p)) :
     polarRho (v ∘ polarMap) =ᶠ[𝓝 p] fun q ↦
       partialX v (polarMap q) * Real.cos q.2 + partialY v (polarMap q) * Real.sin q.2 :=
   (diff_comp_polarMap_eventually hv).mono fun _ hq ↦ polarRho_comp_polarMap hq
+
 private theorem diff_polarMap_comp {f : ℝ² → ℝ} (hf : DifferentiableAt ℝ f (polarMap p)) :
     DifferentiableAt ℝ (fun q ↦ f (polarMap q)) p := hf.comp p (diff_polarMap p)
+
 private theorem diff_snd_comp {g : ℝ → ℝ} {g' : ℝ} (hg : HasDerivAt g g' p.2) :
     DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ g q.2) p :=
   (hg.comp_hasFDerivAt p (hasFDerivAt_snd (𝕜 := ℝ) (p := p))).differentiableAt
+
 private theorem diff_mul_angular {f : ℝ² → ℝ} {g : ℝ → ℝ} {g' : ℝ}
     (hf : DifferentiableAt ℝ f (polarMap p)) (hg : HasDerivAt g g' p.2) :
     DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ f (polarMap q) * g q.2) p :=
   (diff_polarMap_comp hf).fun_mul (diff_snd_comp hg)
+
 private theorem polarRho_mul_angular {f : ℝ² → ℝ} {g : ℝ → ℝ} {g' : ℝ}
     (hf : DifferentiableAt ℝ f (polarMap p)) (hg : HasDerivAt g g' p.2) :
     polarRho (fun q ↦ f (polarMap q) * g q.2) p =
@@ -427,6 +482,7 @@ private theorem polarRho_mul_angular {f : ℝ² → ℝ} {g : ℝ → ℝ} {g' :
         partialY f (polarMap p) * Real.sin p.2) := by
   rw [polarRho_mul (diff_polarMap_comp hf) (diff_snd_comp hg), polarRho_angular hg]
   change _ * 0 + g p.2 * polarRho (f ∘ polarMap) p = _; rw [polarRho_comp_polarMap hf]; ring
+
 private theorem polarTheta_mul_angular {f : ℝ² → ℝ} {g : ℝ → ℝ} {g' : ℝ}
     (hf : DifferentiableAt ℝ f (polarMap p)) (hg : HasDerivAt g g' p.2) :
     polarTheta (fun q ↦ f (polarMap q) * g q.2) p =
@@ -534,20 +590,25 @@ theorem isPolarMinimalGraphOn_comp_polarMap {v : ℝ² → ℝ} {Ω : Set ℝ²}
 /-- Vertical sheet separation `w(u)(ρ, θ) = u (ρ, θ + 2π) - u (ρ, θ)` between consecutive sheets. -/
 noncomputable def sheetSeparation (u : ℝ × ℝ → ℝ) (ρ θ : ℝ) : ℝ :=
   u (ρ, θ + 2 * Real.pi) - u (ρ, θ)
+
 /-- Unfolding identity for `sheetSeparation`. -/
 theorem sheetSeparation_def (u : ℝ × ℝ → ℝ) (ρ θ : ℝ) :
     sheetSeparation u ρ θ = u (ρ, θ + 2 * Real.pi) - u (ρ, θ) := by rfl
+
 /-- Negation `u ↦ -u` negates `sheetSeparation`. -/
 @[simp, grind =] theorem sheetSeparation_neg (u : ℝ × ℝ → ℝ) (ρ θ : ℝ) :
     sheetSeparation (-u) ρ θ = -sheetSeparation u ρ θ := by
   simp only [sheetSeparation_def, Pi.neg_apply]; ring
+
 /-- Adding a constant `u ↦ u + c` leaves `sheetSeparation` invariant. -/
 @[simp] theorem sheetSeparation_add_const (u : ℝ × ℝ → ℝ) (c ρ θ : ℝ) :
     sheetSeparation (fun p ↦ u p + c) ρ θ = sheetSeparation u ρ θ := by
   simp only [sheetSeparation_def]; ring
+
 /-- Sheet separation vanishes for constant functions. -/
 @[simp] theorem sheetSeparation_const (c ρ θ : ℝ) :
     sheetSeparation (fun _ : ℝ × ℝ ↦ c) ρ θ = 0 := by simp only [sheetSeparation_def, sub_self]
+
 /-- Sheet separation vanishes for purely radial functions `p ↦ f p.1`. -/
 @[simp] theorem sheetSeparation_radial (f : ℝ → ℝ) (ρ θ : ℝ) :
     sheetSeparation (fun p : ℝ × ℝ ↦ f p.1) ρ θ = 0 := by simp only [sheetSeparation_def, sub_self]
@@ -557,11 +618,13 @@ point (angles differing by a nonzero integer multiple of `2π`) never share the 
 def HasDisjointSheetsOn (u : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ)) : Prop :=
   ∀ ⦃ρ θ₁ θ₂ : ℝ⦄, (ρ, θ₁) ∈ S → (ρ, θ₂) ∈ S →
     (∃ k : ℤ, k ≠ 0 ∧ θ₂ = θ₁ + k * (2 * Real.pi)) → u (ρ, θ₁) ≠ u (ρ, θ₂)
+
 /-- Unfolding equivalence for `HasDisjointSheetsOn u S`. -/
 theorem hasDisjointSheetsOn_iff (u : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ)) :
     HasDisjointSheetsOn u S ↔
       ∀ ⦃ρ θ₁ θ₂ : ℝ⦄, (ρ, θ₁) ∈ S → (ρ, θ₂) ∈ S →
         (∃ k : ℤ, k ≠ 0 ∧ θ₂ = θ₁ + k * (2 * Real.pi)) → u (ρ, θ₁) ≠ u (ρ, θ₂) := Iff.rfl
+
 /-- Shift-form characterization of `MinimalSurface.HasDisjointSheetsOn`. -/
 theorem hasDisjointSheetsOn_iff_shift (u : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ)) :
     HasDisjointSheetsOn u S ↔
@@ -575,13 +638,16 @@ variable {u v : ℝ × ℝ → ℝ} {S S' : Set (ℝ × ℝ)}
 /-- Monotonicity of `HasDisjointSheetsOn` under restriction to a subdomain. -/
 theorem HasDisjointSheetsOn.mono (hu : HasDisjointSheetsOn u S) (hsub : S' ⊆ S) :
     HasDisjointSheetsOn u S' := fun _ _ _ h1 h2 hk ↦ hu (hsub h1) (hsub h2) hk
+
 /-- Vertical reflection `u ↦ -u` preserves `HasDisjointSheetsOn`. -/
 theorem HasDisjointSheetsOn.neg (hu : HasDisjointSheetsOn u S) : HasDisjointSheetsOn (-u) S :=
   fun _ _ _ h1 h2 hk heq ↦ hu h1 h2 hk (neg_injective heq)
+
 /-- Vertical translation `u ↦ u + c` preserves `HasDisjointSheetsOn`. -/
 theorem HasDisjointSheetsOn.add_const (hu : HasDisjointSheetsOn u S) (c : ℝ) :
     HasDisjointSheetsOn (fun p ↦ u p + c) S :=
   fun _ _ _ h1 h2 hk heq ↦ hu h1 h2 hk (add_right_cancel heq)
+
 /-- `HasDisjointSheetsOn` is preserved under pointwise agreement on `S`. -/
 theorem HasDisjointSheetsOn.congr (hu : HasDisjointSheetsOn u S) (heq : Set.EqOn u v S) :
     HasDisjointSheetsOn v S :=
@@ -602,26 +668,32 @@ theorem hasDisjointSheetsOn_polarDomain_of_width_le (u : ℝ × ℝ → ℝ) {r�
 /-- Open `N`-valued polar domain `(r₁, r₂) × (-π N, π N) ⊂ ℝ × ℝ`. -/
 noncomputable def polarNValuedDomain (r₁ r₂ : ℝ) (N : ℕ) : Set (ℝ × ℝ) :=
   polarDomain r₁ r₂ (-(Real.pi * N)) (Real.pi * N)
+
 /-- Unfolding identity for `polarNValuedDomain`. -/
 theorem polarNValuedDomain_def (r₁ r₂ : ℝ) (N : ℕ) :
     polarNValuedDomain r₁ r₂ N = polarDomain r₁ r₂ (-(Real.pi * N)) (Real.pi * N) := by rfl
+
 /-- Membership characterization for `polarNValuedDomain r₁ r₂ N`. -/
 @[simp, grind =] theorem mem_polarNValuedDomain_iff {r₁ r₂ : ℝ} {N : ℕ} {p : ℝ × ℝ} :
     p ∈ polarNValuedDomain r₁ r₂ N ↔
       r₁ < p.1 ∧ p.1 < r₂ ∧ -(Real.pi * N) < p.2 ∧ p.2 < Real.pi * N := by
   rw [polarNValuedDomain_def, mem_polarDomain_iff]
+
 /-- Every `N`-valued polar domain `polarNValuedDomain r₁ r₂ N` is open in `ℝ × ℝ`. -/
 theorem isOpen_polarNValuedDomain (r₁ r₂ : ℝ) (N : ℕ) : IsOpen (polarNValuedDomain r₁ r₂ N) :=
   isOpen_polarDomain _ _ _ _
+
 /-- When `0 ≤ r₁`, `polarNValuedDomain r₁ r₂ N` is contained in `polarCover`. -/
 theorem polarNValuedDomain_subset_polarCover {r₁ : ℝ} (hr₁ : 0 ≤ r₁) (r₂ : ℝ) (N : ℕ) :
     polarNValuedDomain r₁ r₂ N ⊆ polarCover := polarDomain_subset_polarCover hr₁ _ _ _
+
 /-- Monotonicity of `polarNValuedDomain` in radial endpoints and sheet count `N`. -/
 theorem polarNValuedDomain_mono {r₁ r₂ s₁ s₂ : ℝ} {M N : ℕ} (hr₁ : s₁ ≤ r₁) (hr₂ : r₂ ≤ s₂)
     (hMN : M ≤ N) : polarNValuedDomain r₁ r₂ M ⊆ polarNValuedDomain s₁ s₂ N := by
   have hpiN : Real.pi * M ≤ Real.pi * N :=
     mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hMN) Real.pi_pos.le
   exact polarDomain_mono hr₁ hr₂ (neg_le_neg hpiN) hpiN
+
 /-- Exact nonemptiness criterion for `polarNValuedDomain r₁ r₂ N`: `r₁ < r₂` and `0 < N`. -/
 theorem polarNValuedDomain_nonempty_iff {r₁ r₂ : ℝ} {N : ℕ} :
     (polarNValuedDomain r₁ r₂ N).Nonempty ↔ r₁ < r₂ ∧ 0 < N := by
@@ -639,6 +711,7 @@ structure MultiValuedMinimalGraph (u : ℝ × ℝ → ℝ) (r₁ r₂ : ℝ) (N 
   r₁_lt_r₂ : r₁ < r₂
   /-- `u` solves the polar minimal surface PDE on `(r₁, r₂) × (-π N, π N)`. -/
   isPolarMinimalGraph : IsPolarMinimalGraphOn u (polarNValuedDomain r₁ r₂ N)
+
 /-- Fieldwise characterization of `MultiValuedMinimalGraph u r₁ r₂ N`. -/
 @[simp, grind =] theorem multiValuedMinimalGraph_iff (u : ℝ × ℝ → ℝ) (r₁ r₂ : ℝ) (N : ℕ) :
     MultiValuedMinimalGraph u r₁ r₂ N ↔
@@ -651,6 +724,7 @@ structure EmbeddedMultiValuedMinimalGraph (u : ℝ × ℝ → ℝ) (r₁ r₂ : 
     extends MultiValuedMinimalGraph u r₁ r₂ N where
   /-- Distinct sheets over the same planar point have distinct heights. -/
   disjoint_sheets : HasDisjointSheetsOn u (polarNValuedDomain r₁ r₂ N)
+
 /-- Fieldwise characterization of `EmbeddedMultiValuedMinimalGraph u r₁ r₂ N`. -/
 @[simp, grind =] theorem embeddedMultiValuedMinimalGraph_iff (u : ℝ × ℝ → ℝ) (r₁ r₂ : ℝ) (N : ℕ) :
     EmbeddedMultiValuedMinimalGraph u r₁ r₂ N ↔
@@ -664,32 +738,39 @@ theorem MultiValuedMinimalGraph.mono_radii (hu : MultiValuedMinimalGraph u r₁ 
     (hs₁ : r₁ ≤ s₁) (hs₂ : s₂ ≤ r₂) (hs : s₁ < s₂) : MultiValuedMinimalGraph u s₁ s₂ N :=
   ⟨hu.r₁_pos.trans_le hs₁, hs, hu.isPolarMinimalGraph.mono
     (polarNValuedDomain_mono hs₁ hs₂ le_rfl) (isOpen_polarNValuedDomain s₁ s₂ N)⟩
+
 /-- Restricting a multi-valued minimal graph to fewer sheets `M ≤ N`. -/
 theorem MultiValuedMinimalGraph.mono_N (hu : MultiValuedMinimalGraph u r₁ r₂ N) (hMN : M ≤ N) :
     MultiValuedMinimalGraph u r₁ r₂ M :=
   ⟨hu.r₁_pos, hu.r₁_lt_r₂, hu.isPolarMinimalGraph.mono
     (polarNValuedDomain_mono le_rfl le_rfl hMN) (isOpen_polarNValuedDomain r₁ r₂ M)⟩
+
 /-- Vertical reflection `u ↦ -u` preserves `MultiValuedMinimalGraph`. -/
 theorem MultiValuedMinimalGraph.neg (hu : MultiValuedMinimalGraph u r₁ r₂ N) :
     MultiValuedMinimalGraph (-u) r₁ r₂ N := ⟨hu.r₁_pos, hu.r₁_lt_r₂, hu.isPolarMinimalGraph.neg⟩
+
 /-- Vertical translation `u ↦ u + c` preserves `MultiValuedMinimalGraph`. -/
 theorem MultiValuedMinimalGraph.add_const (hu : MultiValuedMinimalGraph u r₁ r₂ N) (c : ℝ) :
     MultiValuedMinimalGraph (fun p ↦ u p + c) r₁ r₂ N :=
   ⟨hu.r₁_pos, hu.r₁_lt_r₂, hu.isPolarMinimalGraph.add_const c⟩
+
 /-- Restricting an embedded multi-valued minimal graph to a smaller concentric sub-annulus. -/
 theorem EmbeddedMultiValuedMinimalGraph.mono_radii (hu : EmbeddedMultiValuedMinimalGraph u r₁ r₂ N)
     (hs₁ : r₁ ≤ s₁) (hs₂ : s₂ ≤ r₂) (hs : s₁ < s₂) : EmbeddedMultiValuedMinimalGraph u s₁ s₂ N :=
   ⟨hu.toMultiValuedMinimalGraph.mono_radii hs₁ hs₂ hs,
     hu.disjoint_sheets.mono (polarNValuedDomain_mono hs₁ hs₂ le_rfl)⟩
+
 /-- Restricting an embedded multi-valued minimal graph to fewer sheets `M ≤ N`. -/
 theorem EmbeddedMultiValuedMinimalGraph.mono_N (hu : EmbeddedMultiValuedMinimalGraph u r₁ r₂ N)
     (hMN : M ≤ N) : EmbeddedMultiValuedMinimalGraph u r₁ r₂ M :=
   ⟨hu.toMultiValuedMinimalGraph.mono_N hMN,
     hu.disjoint_sheets.mono (polarNValuedDomain_mono le_rfl le_rfl hMN)⟩
+
 /-- Vertical reflection `u ↦ -u` preserves `EmbeddedMultiValuedMinimalGraph`. -/
 theorem EmbeddedMultiValuedMinimalGraph.neg (hu : EmbeddedMultiValuedMinimalGraph u r₁ r₂ N) :
     EmbeddedMultiValuedMinimalGraph (-u) r₁ r₂ N :=
   ⟨hu.toMultiValuedMinimalGraph.neg, hu.disjoint_sheets.neg⟩
+
 /-- Vertical translation `u ↦ u + c` preserves `EmbeddedMultiValuedMinimalGraph`. -/
 theorem EmbeddedMultiValuedMinimalGraph.add_const (hu : EmbeddedMultiValuedMinimalGraph u r₁ r₂ N)
     (c : ℝ) : EmbeddedMultiValuedMinimalGraph (fun p ↦ u p + c) r₁ r₂ N :=
@@ -752,8 +833,10 @@ theorem not_hasDisjointSheetsOn_of_sheetSeparation_eq_zero {u : ℝ × ℝ → �
 
 /-- The standard helicoid of pitch `c : ℝ` in polar coordinates: `u_c(ρ, θ) = c * θ`. -/
 def helicoidPolar (c : ℝ) (p : ℝ × ℝ) : ℝ := c * p.2
+
 /-- Unfolding identity for `helicoidPolar`. -/
 theorem helicoidPolar_def (c : ℝ) : helicoidPolar c = fun p : ℝ × ℝ ↦ c * p.2 := by rfl
+
 /-- Pointwise evaluation formula `helicoidPolar c p = c * p.2`. -/
 @[simp, grind =] theorem helicoidPolar_apply (c : ℝ) (p : ℝ × ℝ) :
     helicoidPolar c p = c * p.2 := by rfl
@@ -763,23 +846,29 @@ variable (c : ℝ) (p : ℝ × ℝ)
 /-- The radial partial derivative of `helicoidPolar c` vanishes identically. -/
 @[simp] theorem polarRho_helicoidPolar : polarRho (helicoidPolar c) p = 0 := by
   rw [helicoidPolar_def]; exact polarRho_angular ((hasDerivAt_id' p.2).const_mul c)
+
 /-- The angular partial derivative of `helicoidPolar c` equals the pitch `c`. -/
 @[simp] theorem polarTheta_helicoidPolar : polarTheta (helicoidPolar c) p = c := by
   rw [helicoidPolar_def]
   exact (polarTheta_angular ((hasDerivAt_id' p.2).const_mul c)).trans (mul_one c)
+
 /-- The second radial partial derivative of `helicoidPolar c` vanishes identically. -/
 @[simp] theorem polarRhoRho_helicoidPolar : polarRhoRho (helicoidPolar c) p = 0 :=
   (congrArg (polarRho · p) (funext (polarRho_helicoidPolar c))).trans (polarRho_const 0 p)
+
 /-- The mixed polar partial derivative of `helicoidPolar c` vanishes identically. -/
 @[simp] theorem polarRhoTheta_helicoidPolar : polarRhoTheta (helicoidPolar c) p = 0 :=
   (congrArg (polarTheta · p) (funext (polarRho_helicoidPolar c))).trans (polarTheta_const 0 p)
+
 /-- The second angular partial derivative of `helicoidPolar c` vanishes identically. -/
 @[simp] theorem polarThetaTheta_helicoidPolar : polarThetaTheta (helicoidPolar c) p = 0 :=
   (congrArg (polarTheta · p) (funext (polarTheta_helicoidPolar c))).trans (polarTheta_const c p)
+
 /-- Intrinsic polar gradient norm squared of `helicoidPolar c`: `p.1⁻¹ ^ 2 * c ^ 2`. -/
 @[simp] theorem polarGradSq_helicoidPolar :
     polarGradSq (helicoidPolar c) p = p.1⁻¹ ^ 2 * c ^ 2 := by
   simp only [polarGradSq_def, polarRho_helicoidPolar, polarTheta_helicoidPolar]; ring
+
 /-- `polarMinimalGraphOp` vanishes identically on `helicoidPolar c`. -/
 @[simp] theorem polarMinimalGraphOp_helicoidPolar :
     polarMinimalGraphOp (helicoidPolar c) p = 0 := by
@@ -792,15 +881,18 @@ theorem polarGradSq_helicoidPolar_pos {c : ℝ} (hc : c ≠ 0) {p : ℝ × ℝ} 
     0 < polarGradSq (helicoidPolar c) p := by
   rw [polarGradSq_helicoidPolar]
   exact mul_pos (sq_pos_of_pos (inv_pos.mpr (mem_polarCover_iff.mp hp))) (sq_pos_of_ne_zero hc)
+
 /-- Constant sheet separation of `helicoidPolar c`: `w(u_c)(ρ, θ) = 2 * π * c`. -/
 @[simp] theorem sheetSeparation_helicoidPolar (c ρ θ : ℝ) :
     sheetSeparation (helicoidPolar c) ρ θ = 2 * Real.pi * c := by
   rw [sheetSeparation_def, helicoidPolar_apply, helicoidPolar_apply]; ring
+
 /-- For nonzero pitch `c ≠ 0`, the sheet separation of `helicoidPolar c` is nonzero. -/
 theorem sheetSeparation_helicoidPolar_ne_zero {c : ℝ} (hc : c ≠ 0) (ρ θ : ℝ) :
     sheetSeparation (helicoidPolar c) ρ θ ≠ 0 := by
   rw [sheetSeparation_helicoidPolar]
   exact mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_pos.ne') hc
+
 /-- For nonzero pitch `c ≠ 0`, `helicoidPolar c` has disjoint sheets on every subset `S`. -/
 theorem hasDisjointSheetsOn_helicoidPolar {c : ℝ} (hc : c ≠ 0) (S : Set (ℝ × ℝ)) :
     HasDisjointSheetsOn (helicoidPolar c) S := by
@@ -808,6 +900,7 @@ theorem hasDisjointSheetsOn_helicoidPolar {c : ℝ} (hc : c ≠ 0) (S : Set (ℝ
   rw [helicoidPolar_apply, helicoidPolar_apply, hθ] at heq
   exact mul_ne_zero (mul_ne_zero hc (Int.cast_ne_zero.mpr hk0))
     (mul_ne_zero two_ne_zero Real.pi_pos.ne') (by linarith)
+
 /-- `helicoidPolar c` solves the polar minimal surface PDE on every open `S ⊆ polarCover`. -/
 theorem isPolarMinimalGraphOn_helicoidPolar (c : ℝ) {S : Set (ℝ × ℝ)}
     (hS : IsOpen S) (hP : S ⊆ polarCover) : IsPolarMinimalGraphOn (helicoidPolar c) S where
@@ -815,12 +908,14 @@ theorem isPolarMinimalGraphOn_helicoidPolar (c : ℝ) {S : Set (ℝ × ℝ)}
   subset_polarCover := hP
   contDiffOn := by rw [helicoidPolar_def]; exact (contDiff_const.mul contDiff_snd).contDiffOn
   minimal_pde p _ := polarMinimalGraphOp_helicoidPolar c p
+
 /-- For every pitch `c : ℝ`, `0 < r₁ < r₂`, and `N : ℕ`, `helicoidPolar c` is a
 `MultiValuedMinimalGraph` over `A(r₁, r₂)`. -/
 theorem multiValuedMinimalGraph_helicoid (c : ℝ) {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr : r₁ < r₂)
     (N : ℕ) : MultiValuedMinimalGraph (helicoidPolar c) r₁ r₂ N :=
   ⟨hr₁, hr, isPolarMinimalGraphOn_helicoidPolar c (isOpen_polarNValuedDomain r₁ r₂ N)
     (polarNValuedDomain_subset_polarCover hr₁.le r₂ N)⟩
+
 /-- **Positive witness (The Standard Helicoid)**: for every `c ≠ 0`, `0 < r₁ < r₂`, and `N : ℕ`,
 `helicoidPolar c` is an embedded `N`-valued minimal graph over `A(r₁, r₂)`. -/
 theorem embeddedMultiValuedMinimalGraph_helicoid {c r₁ r₂ : ℝ} (hc : c ≠ 0)
@@ -828,6 +923,7 @@ theorem embeddedMultiValuedMinimalGraph_helicoid {c r₁ r₂ : ℝ} (hc : c ≠
     EmbeddedMultiValuedMinimalGraph (helicoidPolar c) r₁ r₂ N :=
   ⟨multiValuedMinimalGraph_helicoid c hr₁ hr N,
     hasDisjointSheetsOn_helicoidPolar hc (polarNValuedDomain r₁ r₂ N)⟩
+
 /-- Global 3D injectivity of the helicoid `helicoidPolar c` (`c ≠ 0`) over `polarCover`. -/
 theorem injOn_polarGraphPoint_helicoid {c : ℝ} (hc : c ≠ 0) :
     Set.InjOn (fun p : ℝ × ℝ ↦ polarGraphPoint (helicoidPolar c) p.1 p.2) polarCover :=
@@ -840,17 +936,20 @@ theorem hasDisjointSheetsOn_helicoidPolar_zero_one (r₁ r₂ : ℝ) :
     HasDisjointSheetsOn (helicoidPolar 0) (polarNValuedDomain r₁ r₂ 1) := by
   rw [polarNValuedDomain_def]
   exact hasDisjointSheetsOn_polarDomain_of_width_le _ (by simp; linarith)
+
 /-- **Negative witness (zero-pitch helicoid)**: for `r₁ < r₂` and `2 ≤ N`, `helicoidPolar 0`
 fails `HasDisjointSheetsOn` on `polarNValuedDomain r₁ r₂ N`. -/
 theorem not_hasDisjointSheetsOn_helicoidPolar_zero {r₁ r₂ : ℝ} (hr : r₁ < r₂) {N : ℕ}
     (hN : 2 ≤ N) : ¬ HasDisjointSheetsOn (helicoidPolar 0) (polarNValuedDomain r₁ r₂ N) :=
   not_hasDisjointSheetsOn_of_sheetSeparation_eq_zero (ρ := (r₁ + r₂) / 2) hN
     (by linarith) (by linarith) (by rw [sheetSeparation_helicoidPolar, mul_zero])
+
 /-- **Negative witness separating embedded from non-embedded multi-valued graphs**:
 for `r₁ < r₂` and `2 ≤ N`, `helicoidPolar 0` is not an embedded `N`-valued minimal graph. -/
 theorem not_embeddedMultiValuedMinimalGraph_helicoidPolar_zero {r₁ r₂ : ℝ} (hr : r₁ < r₂) {N : ℕ}
     (hN : 2 ≤ N) : ¬ EmbeddedMultiValuedMinimalGraph (helicoidPolar 0) r₁ r₂ N :=
   fun h ↦ not_hasDisjointSheetsOn_helicoidPolar_zero hr hN h.disjoint_sheets
+
 /-- Concrete separating witness on `A(1, 2)` with `N = 2`: `helicoidPolar 0` satisfies
 `MultiValuedMinimalGraph` yet fails `EmbeddedMultiValuedMinimalGraph`. -/
 theorem witness_helicoidPolar_zero_not_embedded :
@@ -861,10 +960,13 @@ theorem witness_helicoidPolar_zero_not_embedded :
 
 private theorem hasDerivAt_sq (ρ : ℝ) : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * ρ) ρ := by
   simpa using hasDerivAt_pow 2 ρ
+
 private theorem polarRho_radial_sq (p : ℝ × ℝ) :
     polarRho (fun q : ℝ × ℝ ↦ q.1 ^ 2) p = 2 * p.1 := polarRho_radial (hasDerivAt_sq p.1)
+
 private theorem polarTheta_radial_sq (p : ℝ × ℝ) :
     polarTheta (fun q : ℝ × ℝ ↦ q.1 ^ 2) p = 0 := polarTheta_radial (hasDerivAt_sq p.1)
+
 private theorem polarRhoRho_radial_sq (p : ℝ × ℝ) :
     polarRhoRho (fun q : ℝ × ℝ ↦ q.1 ^ 2) p = 2 :=
   (congrArg (polarRho · p) (funext polarRho_radial_sq)).trans <|
@@ -891,18 +993,21 @@ theorem not_isPolarMinimalGraphOn_radial_sq_of_nonempty {S : Set (ℝ × ℝ)} (
   have hpde := h.minimal_pde p hp
   rw [polarMinimalGraphOp_radial_sq (mem_polarCover_iff.mp (h.subset_polarCover hp)).ne'] at hpde
   nlinarith [sq_nonneg p.1]
+
 /-- **Negative witness for `IsPolarMinimalGraphOn`**: `p ↦ p.1 ^ 2` fails `IsPolarMinimalGraphOn`
 on `polarDomain 1 2 (-1) 1`. -/
 theorem not_isPolarMinimalGraphOn_radial_sq :
     ¬ IsPolarMinimalGraphOn (fun p : ℝ × ℝ ↦ p.1 ^ 2) (polarDomain 1 2 (-1) 1) :=
   not_isPolarMinimalGraphOn_radial_sq_of_nonempty
     (polarDomain_nonempty_iff.mpr ⟨by norm_num, by norm_num⟩)
+
 /-- For all `r₁, r₂ : ℝ` and `N : ℕ` with `1 ≤ N`, `q(ρ, θ) = ρ²` fails to be an `N`-valued
 minimal graph over `A(r₁, r₂)` (note `0 < r₁ < r₂` is bundled in `MultiValuedMinimalGraph`). -/
 theorem not_multiValuedMinimalGraph_radial_sq_of_pos {r₁ r₂ : ℝ} {N : ℕ} (hN : 1 ≤ N) :
     ¬ MultiValuedMinimalGraph (fun p : ℝ × ℝ ↦ p.1 ^ 2) r₁ r₂ N := fun h ↦
   not_isPolarMinimalGraphOn_radial_sq_of_nonempty
     (polarNValuedDomain_nonempty_iff.mpr ⟨h.r₁_lt_r₂, hN⟩) h.isPolarMinimalGraph
+
 /-- **Negative witness for `MultiValuedMinimalGraph`**: `p ↦ p.1 ^ 2` is not a 1-valued minimal
 graph over `A(1, 2)`. -/
 theorem not_multiValuedMinimalGraph_radial_sq :

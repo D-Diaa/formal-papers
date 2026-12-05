@@ -61,24 +61,37 @@ section Ring
 variable {R : Type*} [CommRing R] {q : R}
 
 noncomputable instance instZero : Zero (Block R q) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (Block R q) := ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 noncomputable instance instNeg : Neg (Block R q) := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 noncomputable instance instSub : Sub (Block R q) := ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ (Block R q) := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ (Block R q) := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 noncomputable instance instSMul : SMul R (Block R q) := ⟨fun r x ↦ ⟨r • x.toFinsupp⟩⟩
+
 noncomputable instance instInhabited : Inhabited (Block R q) := ⟨0⟩
 
 @[simp] theorem toFinsupp_zero : (0 : Block R q).toFinsupp = 0 := by rfl
+
 @[simp] theorem toFinsupp_add (x y : Block R q) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_neg (x : Block R q) : (-x).toFinsupp = -x.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_sub (x y : Block R q) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_nsmul (n : ℕ) (x : Block R q) :
     (n • x).toFinsupp = n • x.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_zsmul (n : ℤ) (x : Block R q) :
     (n • x).toFinsupp = n • x.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_smul (r : R) (x : Block R q) :
     (r • x).toFinsupp = r • x.toFinsupp := by rfl
 
@@ -157,11 +170,15 @@ def coord (x : Block R q) (m i : ℤ) : R := x.toFinsupp (m, i)
 theorem coord_def (x : Block R q) (m i : ℤ) : coord x m i = x.toFinsupp (m, i) := by rfl
 
 @[simp] theorem coord_zero (m i : ℤ) : coord (0 : Block R q) m i = 0 := by rfl
+
 @[simp] theorem coord_add (x y : Block R q) (m i : ℤ) :
     coord (x + y) m i = coord x m i + coord y m i := by rfl
+
 @[simp] theorem coord_sub (x y : Block R q) (m i : ℤ) :
     coord (x - y) m i = coord x m i - coord y m i := by rfl
+
 @[simp] theorem coord_neg (x : Block R q) (m i : ℤ) : coord (-x) m i = -coord x m i := by rfl
+
 @[simp] theorem coord_smul (r : R) (x : Block R q) (m i : ℤ) :
     coord (r • x) m i = r * coord x m i := by rfl
 

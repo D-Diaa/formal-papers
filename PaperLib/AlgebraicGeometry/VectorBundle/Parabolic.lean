@@ -129,8 +129,10 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- Sum of the two parabolic weights `weight₁ + weight₂` at a flag. -/
 @[expose] def weightSum (F : ParabolicFlag K V) : ℝ := F.weight₁ + F.weight₂
+
 /-- Definitional unfolding of `ParabolicFlag.weightSum`. -/
 theorem weightSum_def (F : ParabolicFlag K V) : F.weightSum = F.weight₁ + F.weight₂ := rfl
+
 /-- The parabolic weight sum `weight₁ + weight₂` is strictly positive. -/
 theorem weightSum_pos (F : ParabolicFlag K V) : 0 < F.weightSum := by
   rw [weightSum_def]; linarith [F.weight₁_nonneg, F.weight₁_lt_weight₂]
@@ -145,15 +147,19 @@ theorem weightSum_pos (F : ParabolicFlag K V) : 0 < F.weightSum := by
 /-- The transported parabolic line `(F.map e).line` is `F.line.map e`. -/
 @[simp, grind =] theorem map_line {V' : Type*} [AddCommGroup V'] [Module K V']
     (e : V ≃ₗ[K] V') (F : ParabolicFlag K V) : (F.map e).line = F.line.map (e : V →ₗ[K] V') := rfl
+
 /-- Transport preserves the smaller parabolic weight `weight₁`. -/
 @[simp, grind =] theorem map_weight₁ {V' : Type*} [AddCommGroup V'] [Module K V']
     (e : V ≃ₗ[K] V') (F : ParabolicFlag K V) : (F.map e).weight₁ = F.weight₁ := rfl
+
 /-- Transport preserves the larger parabolic weight `weight₂`. -/
 @[simp, grind =] theorem map_weight₂ {V' : Type*} [AddCommGroup V'] [Module K V']
     (e : V ≃ₗ[K] V') (F : ParabolicFlag K V) : (F.map e).weight₂ = F.weight₂ := rfl
+
 /-- Transport preserves the weight sum `weightSum`. -/
 @[simp, grind =] theorem map_weightSum {V' : Type*} [AddCommGroup V'] [Module K V']
     (e : V ≃ₗ[K] V') (F : ParabolicFlag K V) : (F.map e).weightSum = F.weightSum := rfl
+
 /-- Transporting a parabolic flag along the identity linear equivalence leaves it unchanged. -/
 @[simp, grind =] theorem map_refl (F : ParabolicFlag K V) :
     F.map (LinearEquiv.refl K V) = F := by ext <;> simp
@@ -173,9 +179,11 @@ theorem map_trans {V' V'' : Type*} [AddCommGroup V'] [Module K V']
 `F.weight₂` when `L ⊓ F.line ≠ ⊥`, and `F.weight₁` when `L ⊓ F.line = ⊥`. -/
 @[expose] noncomputable def inducedWeight (F : ParabolicFlag K V) (L : Submodule K V) : ℝ :=
   @ite ℝ (L ⊓ F.line ≠ ⊥) (Classical.propDecidable _) F.weight₂ F.weight₁
+
 /-- Definitional unfolding of `ParabolicFlag.inducedWeight`. -/
 theorem inducedWeight_def (F : ParabolicFlag K V) (L : Submodule K V) : F.inducedWeight L =
     @ite ℝ (L ⊓ F.line ≠ ⊥) (Classical.propDecidable _) F.weight₂ F.weight₁ := rfl
+
 /-- Conditional formula for `ParabolicFlag.inducedWeight` under `[Decidable (L ⊓ F.line ≠ ⊥)]`. -/
 theorem inducedWeight_eq_ite (F : ParabolicFlag K V) (L : Submodule K V)
     [Decidable (L ⊓ F.line ≠ ⊥)] :
@@ -186,6 +194,7 @@ theorem inducedWeight_eq_ite (F : ParabolicFlag K V) (L : Submodule K V)
 @[simp, grind =] theorem inducedWeight_line (F : ParabolicFlag K V) :
     F.inducedWeight F.line = F.weight₂ := by
   classical rw [inducedWeight_eq_ite]; simp [F.line_ne_bot]
+
 /-- The induced weight on the zero subspace `⊥` is `F.weight₁`. -/
 @[simp, grind =] theorem inducedWeight_bot (F : ParabolicFlag K V) :
     F.inducedWeight ⊥ = F.weight₁ := by classical rw [inducedWeight_eq_ite]; simp
@@ -194,17 +203,21 @@ theorem inducedWeight_eq_ite (F : ParabolicFlag K V) (L : Submodule K V)
 theorem inducedWeight_of_inf_ne_bot {F : ParabolicFlag K V} {L : Submodule K V}
     (h : L ⊓ F.line ≠ ⊥) : F.inducedWeight L = F.weight₂ := by
   classical rw [inducedWeight_eq_ite]; simp [h]
+
 /-- When `L ⊓ F.line = ⊥`, the induced parabolic weight of `L` equals `F.weight₁`. -/
 theorem inducedWeight_of_inf_eq_bot {F : ParabolicFlag K V} {L : Submodule K V}
     (h : L ⊓ F.line = ⊥) : F.inducedWeight L = F.weight₁ := by
   classical rw [inducedWeight_eq_ite]; simp [h]
+
 /-- Lower bound `F.weight₁ ≤ F.inducedWeight L` for every subspace `L ≤ V`. -/
 theorem weight₁_le_inducedWeight (F : ParabolicFlag K V) (L : Submodule K V) :
     F.weight₁ ≤ F.inducedWeight L := by
   classical rw [inducedWeight_eq_ite]; split_ifs; exacts [F.weight₁_lt_weight₂.le, le_rfl]
+
 /-- Nonnegativity `0 ≤ F.inducedWeight L` for every subspace `L ≤ V`. -/
 theorem inducedWeight_nonneg (F : ParabolicFlag K V) (L : Submodule K V) :
     0 ≤ F.inducedWeight L := F.weight₁_nonneg.trans (F.weight₁_le_inducedWeight L)
+
 /-- Upper bound `F.inducedWeight L ≤ F.weight₂` for every subspace `L ≤ V`. -/
 theorem inducedWeight_le_weight₂ (F : ParabolicFlag K V) (L : Submodule K V) :
     F.inducedWeight L ≤ F.weight₂ := by
@@ -288,6 +301,7 @@ variable {K D : Type*} [Field K] [Fintype D] {E : D → Type*}
 /-- Parabolic degree `deg + ∑ p, (weight₁ p + weight₂ p)` of a rank-`2` parabolic bundle. -/
 @[expose] def parabolicDegree (P : RankTwoParabolicStructure K D E) : ℝ :=
   (P.deg : ℝ) + ∑ p : D, (P.flag p).weightSum
+
 /-- Definitional unfolding of `RankTwoParabolicStructure.parabolicDegree`. -/
 theorem parabolicDegree_def (P : RankTwoParabolicStructure K D E) :
     P.parabolicDegree = (P.deg : ℝ) + ∑ p : D, (P.flag p).weightSum := rfl
@@ -295,9 +309,11 @@ theorem parabolicDegree_def (P : RankTwoParabolicStructure K D E) :
 /-- Parabolic slope `parabolicDegree / 2` of a rank-`2` parabolic bundle. -/
 @[expose] noncomputable def parabolicSlope (P : RankTwoParabolicStructure K D E) : ℝ :=
   P.parabolicDegree / 2
+
 /-- Definitional unfolding of `RankTwoParabolicStructure.parabolicSlope`. -/
 theorem parabolicSlope_def (P : RankTwoParabolicStructure K D E) :
     P.parabolicSlope = P.parabolicDegree / 2 := rfl
+
 /-- The parabolic slope vanishes if and only if the parabolic degree vanishes. -/
 @[simp] theorem parabolicSlope_eq_zero_iff (P : RankTwoParabolicStructure K D E) :
     P.parabolicSlope = 0 ↔ P.parabolicDegree = 0 := by
@@ -341,6 +357,7 @@ of a rank-`1` subbundle `S`. -/
 @[expose] noncomputable def subbundleParabolicDegree (P : RankTwoParabolicStructure K D E)
     (S : RankTwoParabolicSubbundle K D E) : ℝ :=
   (S.deg : ℝ) + ∑ p : D, (P.flag p).inducedWeight (S.line p)
+
 /-- Definitional unfolding of `RankTwoParabolicStructure.subbundleParabolicDegree`. -/
 theorem subbundleParabolicDegree_def (P : RankTwoParabolicStructure K D E)
     (S : RankTwoParabolicSubbundle K D E) :
@@ -405,17 +422,21 @@ rank-`1` subbundles: every `S ∈ 𝒜` satisfies `P.subbundleParabolicDegree S 
 @[expose] def IsParabolicSemistable (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) : Prop :=
   ∀ S ∈ 𝒜, P.subbundleParabolicDegree S ≤ P.parabolicSlope
+
 /-- Definitional unfolding of `RankTwoParabolicStructure.IsParabolicSemistable`. -/
 theorem isParabolicSemistable_def (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) :
     P.IsParabolicSemistable 𝒜 = (∀ S ∈ 𝒜, P.subbundleParabolicDegree S ≤ P.parabolicSlope) := rfl
+
 /-- Characterization of `RankTwoParabolicStructure.IsParabolicSemistable`. -/
 @[grind =] theorem isParabolicSemistable_iff (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) :
     P.IsParabolicSemistable 𝒜 ↔ ∀ S ∈ 𝒜, P.subbundleParabolicDegree S ≤ P.parabolicSlope := Iff.rfl
+
 /-- Every parabolic structure is semistable with respect to the empty family `∅`. -/
 @[simp] theorem isParabolicSemistable_empty (P : RankTwoParabolicStructure K D E) :
     P.IsParabolicSemistable ∅ := fun _ hS ↦ False.elim hS
+
 /-- Monotonicity of `IsParabolicSemistable` under shrinking the subbundle family. -/
 theorem IsParabolicSemistable.mono {P : RankTwoParabolicStructure K D E}
     {𝒜₁ 𝒜₂ : Set (RankTwoParabolicSubbundle K D E)} (h : P.IsParabolicSemistable 𝒜₂)
@@ -426,21 +447,26 @@ rank-`1` subbundles: every `S ∈ 𝒜` satisfies `P.subbundleParabolicDegree S 
 @[expose] def IsParabolicStable (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) : Prop :=
   ∀ S ∈ 𝒜, P.subbundleParabolicDegree S < P.parabolicSlope
+
 /-- Definitional unfolding of `RankTwoParabolicStructure.IsParabolicStable`. -/
 theorem isParabolicStable_def (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) :
     P.IsParabolicStable 𝒜 = (∀ S ∈ 𝒜, P.subbundleParabolicDegree S < P.parabolicSlope) := rfl
+
 /-- Characterization of `RankTwoParabolicStructure.IsParabolicStable`. -/
 @[grind =] theorem isParabolicStable_iff (P : RankTwoParabolicStructure K D E)
     (𝒜 : Set (RankTwoParabolicSubbundle K D E)) :
     P.IsParabolicStable 𝒜 ↔ ∀ S ∈ 𝒜, P.subbundleParabolicDegree S < P.parabolicSlope := Iff.rfl
+
 /-- Every parabolic structure is vacuously stable with respect to the empty family `∅`. -/
 @[simp] theorem isParabolicStable_empty (P : RankTwoParabolicStructure K D E) :
     P.IsParabolicStable ∅ := fun _ hS ↦ False.elim hS
+
 /-- Monotonicity of `IsParabolicStable` under shrinking the subbundle family. -/
 theorem IsParabolicStable.mono {P : RankTwoParabolicStructure K D E}
     {𝒜₁ 𝒜₂ : Set (RankTwoParabolicSubbundle K D E)} (h : P.IsParabolicStable 𝒜₂)
     (hsub : 𝒜₁ ⊆ 𝒜₂) : P.IsParabolicStable 𝒜₁ := fun S hS ↦ h S (hsub hS)
+
 /-- Every parabolic stable rank-`2` bundle is parabolic semistable. -/
 theorem IsParabolicStable.isParabolicSemistable {P : RankTwoParabolicStructure K D E}
     {𝒜 : Set (RankTwoParabolicSubbundle K D E)} (h : P.IsParabolicStable 𝒜) :
@@ -510,9 +536,11 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 `F : Submodule K V` if `R` maps `V` into `F` and annihilates `F`. -/
 @[expose] def IsStronglyParabolicRes (F : Submodule K V) (R : Module.End K V) : Prop :=
   LinearMap.range R ≤ F ∧ F ≤ LinearMap.ker R
+
 /-- Definitional unfolding of `IsStronglyParabolicRes`. -/
 theorem isStronglyParabolicRes_def (F : Submodule K V) (R : Module.End K V) :
     IsStronglyParabolicRes F R = (LinearMap.range R ≤ F ∧ F ≤ LinearMap.ker R) := rfl
+
 /-- Characterization of `IsStronglyParabolicRes`. -/
 @[grind =] theorem isStronglyParabolicRes_iff (F : Submodule K V) (R : Module.End K V) :
     IsStronglyParabolicRes F R ↔ LinearMap.range R ≤ F ∧ F ≤ LinearMap.ker R := Iff.rfl
@@ -575,10 +603,12 @@ variable {K : Type*} [Field K]
 is strongly parabolic for `Submodule.span K {v}`. -/
 @[expose] def IsStronglyParabolicMat (v : Fin 2 → K) (M : Matrix (Fin 2) (Fin 2) K) : Prop :=
   IsStronglyParabolicRes (Submodule.span K {v}) (Matrix.toLin' M)
+
 /-- Definitional unfolding of `IsStronglyParabolicMat`. -/
 theorem isStronglyParabolicMat_def (v : Fin 2 → K) (M : Matrix (Fin 2) (Fin 2) K) :
     IsStronglyParabolicMat v M =
       IsStronglyParabolicRes (Submodule.span K {v}) (Matrix.toLin' M) := rfl
+
 /-- Characterization of `IsStronglyParabolicMat` via `Matrix.toLin'`. -/
 @[simp, grind =] theorem isStronglyParabolicMat_iff (v : Fin 2 → K) (M : Matrix (Fin 2) (Fin 2) K) :
     IsStronglyParabolicMat v M ↔
@@ -629,9 +659,11 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 flag eigenvalue `μF` and quotient eigenvalue `μQ` if `A` acts as `μF` on `F` and `μQ` on `V / F`. -/
 @[expose] def IsParabolicConnRes (F : Submodule K V) (μF μQ : K) (A : Module.End K V) : Prop :=
   (∀ v ∈ F, A v = μF • v) ∧ (∀ v : V, A v - μQ • v ∈ F)
+
 /-- Definitional unfolding of `IsParabolicConnRes`. -/
 theorem isParabolicConnRes_def (F : Submodule K V) (μF μQ : K) (A : Module.End K V) :
     IsParabolicConnRes F μF μQ A = ((∀ v ∈ F, A v = μF • v) ∧ (∀ v : V, A v - μQ • v ∈ F)) := rfl
+
 /-- Characterization of `IsParabolicConnRes`. -/
 @[grind =] theorem isParabolicConnRes_iff (F : Submodule K V) (μF μQ : K) (A : Module.End K V) :
     IsParabolicConnRes F μF μQ A ↔ (∀ v ∈ F, A v = μF • v) ∧ (∀ v : V, A v - μQ • v ∈ F) := Iff.rfl
@@ -756,6 +788,7 @@ section ResidueAtInftyAndThreePole
 /-- Residue at infinity `-∑ i, A i` of a logarithmic `1`-form on `ℙ¹` with finite poles `A i`. -/
 @[expose] def residueAtInfty {K : Type*} [Ring K] {n : ℕ} {ι : Type*} [Fintype ι]
     (A : ι → Matrix (Fin n) (Fin n) K) : Matrix (Fin n) (Fin n) K := -∑ i, A i
+
 /-- Definitional unfolding of `residueAtInfty`. -/
 theorem residueAtInfty_def {K : Type*} [Ring K] {n : ℕ} {ι : Type*} [Fintype ι]
     (A : ι → Matrix (Fin n) (Fin n) K) : residueAtInfty A = -∑ i, A i := rfl
@@ -819,12 +852,15 @@ section Witnesses
 /-- Upper-triangular nilpotent `2 × 2` complex matrix `[[0, 1], [0, 0]]`. -/
 @[expose] noncomputable def upperNilpotentMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![0, 1], ![0, 0]]
+
 /-- Rank-one diagonal projection `2 × 2` complex matrix `[[1, 0], [0, 0]]`. -/
 @[expose] noncomputable def rankOneProjMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![1, 0], ![0, 0]]
+
 /-- Diagonal parabolic connection residue `2 × 2` complex matrix `[[1/4, 0], [0, -1/4]]`. -/
 @[expose] noncomputable def quarterDiagMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![1 / 4, 0], ![0, -1 / 4]]
+
 /-- Coordinate-swap `2 × 2` complex matrix `[[0, 1], [1, 0]]`. -/
 @[expose] noncomputable def swapMat : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![0, 1], ![1, 0]]
 

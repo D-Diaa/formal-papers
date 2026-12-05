@@ -133,22 +133,28 @@ variable {V : Type*} [TopologicalSpace V] [AddCommGroup V] [Module ℝ V] [Conti
 instance instVAddTranslate : VAdd V (ConvexBody V) where
   vadd a K := ⟨a +ᵥ (K : Set V), K.convex.vadd a,
     K.isCompact.image (continuous_const_vadd a), K.nonempty.vadd_set⟩
+
 theorem vadd_def (a : V) (K : ConvexBody V) :
     a +ᵥ K = ⟨a +ᵥ (K : Set V), K.convex.vadd a, K.isCompact.image (continuous_const_vadd a),
       K.nonempty.vadd_set⟩ := (rfl)
+
 @[simp, grind =] theorem coe_vadd_eq (a : V) (K : ConvexBody V) :
     ((a +ᵥ K : ConvexBody V) : Set V) = a +ᵥ (K : Set V) := (rfl)
+
 @[simp, grind =] theorem mem_vadd_iff {a : V} {K : ConvexBody V} {x : V} : x ∈ a +ᵥ K ↔ x - a ∈ K :=
   by change x ∈ a +ᵥ (K : Set V) ↔ x - a ∈ (K : Set V)
      rw [Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add, neg_add_eq_sub]
+
 /-- Additive group action of `V` on `ConvexBody V` by translation. -/
 instance instAddActionTranslate : AddAction V (ConvexBody V) where
   zero_vadd K := ConvexBody.ext (zero_vadd V (K : Set V))
   add_vadd a b K := ConvexBody.ext (add_vadd a b (K : Set V))
+
 /-- Translation `a +ᵥ K` agrees with Minkowski addition `singleton a + K`. -/
 theorem vadd_eq_singleton_add [ContinuousAdd V] (a : V) (K : ConvexBody V) :
     a +ᵥ K = singleton a + K :=
   ConvexBody.ext (by rw [coe_vadd_eq, coe_add, coe_singleton, Set.singleton_add]; rfl)
+
 @[simp, grind =] theorem map_vadd {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
     [ContinuousConstVAdd W W] (T : V →L[ℝ] W) (a : V) (K : ConvexBody V) :
     (a +ᵥ K).map T = T a +ᵥ K.map T := ConvexBody.ext <| by
@@ -164,6 +170,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     PaperLib.ConvexBody.hyperplaneProj ξ (a +ᵥ K) =
       (ℝ ∙ ξ)ᗮ.starProjection a +ᵥ PaperLib.ConvexBody.hyperplaneProj ξ K := by
   rw [PaperLib.ConvexBody.hyperplaneProj_def, PaperLib.ConvexBody.hyperplaneProj_def, map_vadd]
+
 @[simp, grind =] theorem hyperplaneProj_smul (ξ : E) (c : ℝ) (K : ConvexBody E) :
     PaperLib.ConvexBody.hyperplaneProj ξ (c • K) =
       c • PaperLib.ConvexBody.hyperplaneProj ξ K := ConvexBody.ext <| by
@@ -172,18 +179,23 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     PaperLib.Convex.hyperplaneProj_def]; ext y; simp only [mem_image, mem_smul_set]
   exact ⟨fun ⟨_, ⟨x, hx, rfl⟩, hy⟩ ↦ ⟨_, ⟨x, hx, rfl⟩, by rw [← hy, map_smul]⟩,
     fun ⟨_, ⟨x, hx, rfl⟩, hy⟩ ↦ ⟨c • x, ⟨x, hx, rfl⟩, by rw [← hy, map_smul]⟩⟩
+
 @[simp, grind =] theorem innerSupportFun_singleton (a u : E) :
     (singleton a).innerSupportFun u = inner ℝ a u := by
   rw [innerSupportFun_def, coe_singleton, image_singleton, csSup_singleton]
+
 @[simp, grind =] theorem innerWidth_singleton (a u : E) : (singleton a).innerWidth u = 0 := by
   rw [innerWidth_def, innerSupportFun_singleton, innerSupportFun_singleton, inner_neg_right,
     add_neg_cancel]
+
 @[simp, grind =] theorem innerSupportFun_vadd_eq (a : E) (K : ConvexBody E) (u : E) :
     (a +ᵥ K).innerSupportFun u = inner ℝ a u + K.innerSupportFun u := by
   rw [vadd_eq_singleton_add, innerSupportFun_add, innerSupportFun_singleton]
+
 @[simp, grind =] theorem innerWidth_vadd (a : E) (K : ConvexBody E) (u : E) :
     (a +ᵥ K).innerWidth u = K.innerWidth u := by
   rw [vadd_eq_singleton_add, innerWidth_add, innerWidth_singleton, zero_add]
+
 @[simp, grind =] theorem innerWidth_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (U : E ≃ₗᵢ[ℝ] F) (K : ConvexBody E) (u : F) :
     (K.map U.toContinuousLinearEquiv.toContinuousLinearMap).innerWidth u =
@@ -191,14 +203,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   rw [innerWidth_def, innerWidth_def,
     PaperLib.ConvexBody.innerSupportFun_map_linearIsometryEquiv,
     PaperLib.ConvexBody.innerSupportFun_map_linearIsometryEquiv, map_neg]
+
 /-- The directional width of $K \mid \xi^\perp$ agrees with that of $K$ on $\xi^\perp$. -/
 theorem innerWidth_hyperplaneProj (ξ : E) (K : ConvexBody E) {u : E} (hu : u ∈ (ℝ ∙ ξ)ᗮ) :
     (PaperLib.ConvexBody.hyperplaneProj ξ K).innerWidth u = K.innerWidth u := by
   rw [innerWidth_def, innerWidth_def, PaperLib.ConvexBody.innerSupportFun_hyperplaneProj ξ K hu,
     PaperLib.ConvexBody.innerSupportFun_hyperplaneProj ξ K (Submodule.neg_mem _ hu)]
+
 @[simp, grind =] theorem innerWidth_closedBall [FiniteDimensional ℝ E] (x₀ : E) {r : ℝ}
     (hr : 0 ≤ r) (u : E) : (closedBall x₀ _ hr).innerWidth u = 2 * r * ‖u‖ := by
   rw [innerWidth_eq_width_toDual, width_closedBall, LinearIsometryEquiv.norm_map]
+
 /-- `K.HasConstantWidth w` holds iff `K.innerWidth u = w` for every unit vector `u : E`. -/
 theorem hasConstantWidth_iff_forall_innerWidth [CompleteSpace E] {K : ConvexBody E} {w : ℝ} :
     K.HasConstantWidth w ↔ ∀ u : E, ‖u‖ = 1 → K.innerWidth u = w := by
@@ -208,6 +223,7 @@ theorem hasConstantWidth_iff_forall_innerWidth [CompleteSpace E] {K : ConvexBody
   let u : E := (InnerProductSpace.toDual ℝ E).symm f
   rw [← (InnerProductSpace.toDual ℝ E).apply_symm_apply f, ← innerWidth_eq_width_toDual]
   exact h u (by simp [u, hf])
+
 /-- Lipschitz bound $|H_K(u) - H_K(v)| \le (\sup_{x \in K} \|x\|) \, \|u - v\|$. -/
 private theorem abs_innerSupportFun_sub_le (K : ConvexBody E) (u v : E) :
     |K.innerSupportFun u - K.innerSupportFun v| ≤ sSup ((‖·‖) '' (K : Set E)) * ‖u - v‖ := by
@@ -220,10 +236,12 @@ private theorem abs_innerSupportFun_sub_le (K : ConvexBody E) (u v : E) :
         ((abs_real_inner_le_norm x (a - b)).trans
           (mul_le_mul_of_nonneg_right (le_csSup hbdd ⟨x, hx, rfl⟩) (norm_nonneg _))))
   rw [abs_sub_le_iff]; exact ⟨hstep u v, by simpa [norm_sub_rev] using hstep v u⟩
+
 /-- Continuity of the inner support function `K.innerSupportFun : E → ℝ`. -/
 theorem innerSupportFun_continuous (K : ConvexBody E) : Continuous K.innerSupportFun :=
   (LipschitzWith.of_dist_le_mul (K := ⟨sSup ((‖·‖) '' (K : Set E)), K.sSup_norm_image_nonneg⟩)
     fun u v ↦ by rw [Real.dist_eq, dist_eq_norm]; exact K.abs_innerSupportFun_sub_le u v).continuous
+
 /-- Continuity of the inner-product directional width `K.innerWidth : E → ℝ`. -/
 theorem continuous_innerWidth (K : ConvexBody E) : Continuous K.innerWidth := by
   rw [show K.innerWidth = fun u ↦ K.innerSupportFun u + K.innerSupportFun (-u) from
@@ -244,11 +262,14 @@ private lemma le_innerWidth_of_sub_eq_smul {K : ConvexBody E} {a b ξ : E} {t : 
     _ ≤ K.innerSupportFun ξ + K.innerSupportFun (-ξ) :=
         add_le_add (K.inner_le_innerSupportFun ξ ha) (K.inner_le_innerSupportFun (-ξ) hb)
     _ = K.innerWidth ξ := (K.innerWidth_def ξ).symm
+
 /-- Maximum directional width $\sup_{\|\xi\| = 1} W_K(\xi)$ of a convex body $K$. -/
 noncomputable def maxWidth (K : ConvexBody E) : ℝ :=
   sSup (K.innerWidth '' Metric.sphere (0 : E) 1)
+
 theorem maxWidth_def (K : ConvexBody E) :
     K.maxWidth = sSup (K.innerWidth '' Metric.sphere (0 : E) 1) := (rfl)
+
 private lemma innerWidth_le_diam_of_mem_sphere (K : ConvexBody E) {u : E}
     (hu : u ∈ Metric.sphere (0 : E) 1) : K.innerWidth u ≤ Metric.diam (K : Set E) := by
   obtain ⟨x, hx, hxu⟩ := K.exists_mem_inner_eq_innerSupportFun u
@@ -257,14 +278,17 @@ private lemma innerWidth_le_diam_of_mem_sphere (K : ConvexBody E) {u : E}
   exact (le_abs_self _).trans ((abs_real_inner_le_norm (x - y) u).trans
     (by rw [mem_sphere_zero_iff_norm.mp hu, mul_one, ← dist_eq_norm]
         exact Metric.dist_le_diam_of_mem K.isBounded hx hy))
+
 theorem innerWidth_le_maxWidth {K : ConvexBody E} {u : E} (hu : u ∈ Metric.sphere (0 : E) 1) :
     K.innerWidth u ≤ K.maxWidth := le_csSup ⟨Metric.diam (K : Set E), fun _ ⟨_, hv, h⟩ ↦
   h ▸ innerWidth_le_diam_of_mem_sphere K hv⟩ ⟨u, hu, rfl⟩
+
 /-- The maximum width of a convex body is nonnegative. -/
 theorem maxWidth_nonneg (K : ConvexBody E) : 0 ≤ K.maxWidth := by
   by_cases hne : (Metric.sphere (0 : E) 1).Nonempty
   · obtain ⟨u, hu⟩ := hne; exact (K.innerWidth_nonneg u).trans (innerWidth_le_maxWidth hu)
   · rw [maxWidth_def, not_nonempty_iff_eq_empty.mp hne, image_empty, Real.sSup_empty]
+
 /-- The maximum directional width of a convex body equals its metric diameter. -/
 theorem maxWidth_eq_diam (K : ConvexBody E) : K.maxWidth = Metric.diam (K : Set E) := by
   refine le_antisymm ?_ (Metric.diam_le_of_forall_dist_le K.maxWidth_nonneg fun x hx y hy ↦ ?_)
@@ -279,22 +303,28 @@ theorem maxWidth_eq_diam (K : ConvexBody E) : K.maxWidth = Metric.diam (K : Set 
       refine (le_innerWidth_of_sub_eq_smul (norm_inv_norm_smul hne) hx hy ?_).trans
         (innerWidth_le_maxWidth (mem_sphere_zero_iff_norm.mpr (norm_inv_norm_smul hne)))
       rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hne), one_smul]
+
 /-- Connection to `ConvexBody.diam_coe_eq_sSup_closedBall_width`. -/
 theorem maxWidth_eq_sSup_closedBall_width (K : ConvexBody E) :
     K.maxWidth = sSup (K.width '' Metric.closedBall (0 : StrongDual ℝ E) 1) := by
   rw [maxWidth_eq_diam, diam_coe_eq_sSup_closedBall_width]
+
 @[simp, grind =] theorem maxWidth_vadd (a : E) (K : ConvexBody E) :
     (a +ᵥ K).maxWidth = K.maxWidth := by
   simp only [maxWidth_def]; congr 1; ext r; simp only [mem_image, innerWidth_vadd]
+
 @[simp, grind =] theorem maxWidth_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (U : E ≃ₗᵢ[ℝ] F) (K : ConvexBody E) :
     (K.map U.toContinuousLinearEquiv.toContinuousLinearMap).maxWidth = K.maxWidth := by
   rw [maxWidth_eq_diam, maxWidth_eq_diam, coe_map]; exact U.isometry.diam_image (K : Set E)
+
 @[simp, grind =] theorem maxWidth_smul (c : ℝ) (K : ConvexBody E) :
     (c • K).maxWidth = |c| * K.maxWidth := by
   rw [maxWidth_eq_diam, maxWidth_eq_diam, coe_smul, diam_smul₀, Real.norm_eq_abs]
+
 theorem maxWidth_mono {K L : ConvexBody E} (hKL : K ≤ L) : K.maxWidth ≤ L.maxWidth := by
   rw [maxWidth_eq_diam, maxWidth_eq_diam]; exact Metric.diam_mono hKL L.isBounded
+
 /-- Orthogonal projection onto a hyperplane does not increase the maximum width. -/
 theorem maxWidth_hyperplaneProj_le (ξ : E) (K : ConvexBody E) :
     (PaperLib.ConvexBody.hyperplaneProj ξ K).maxWidth ≤ K.maxWidth := by
@@ -304,6 +334,7 @@ theorem maxWidth_hyperplaneProj_le (ξ : E) (K : ConvexBody E) :
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩; rw [dist_eq_norm, ← map_sub]
   exact (Submodule.norm_starProjection_apply_le (ℝ ∙ ξ)ᗮ (x - y)).trans
     (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem K.isBounded hx hy)
+
 @[simp, grind =] theorem maxWidth_closedBall [FiniteDimensional ℝ E] [Nontrivial E] (x₀ : E)
     {r : ℝ} (hr : 0 ≤ r) : (closedBall x₀ _ hr).maxWidth = 2 * r := by
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
@@ -313,43 +344,56 @@ theorem maxWidth_hyperplaneProj_le (ξ : E) (K : ConvexBody E) :
     rw [← h, innerWidth_closedBall, mem_sphere_zero_iff_norm.mp hu', mul_one])
     ((by rw [innerWidth_closedBall, mem_sphere_zero_iff_norm.mp hu, mul_one] :
       2 * r = (closedBall x₀ _ hr).innerWidth (‖v‖⁻¹ • v)).le.trans (innerWidth_le_maxWidth hu))
+
 /-- A unit vector $\xi \in S(E)$ is a *diameter direction* of $K$ if
 $W_K(\xi) = \mathrm{maxWidth}(K)$. -/
 def IsDiameterDir (K : ConvexBody E) (ξ : E) : Prop :=
   ξ ∈ Metric.sphere (0 : E) 1 ∧ K.innerWidth ξ = K.maxWidth
+
 theorem isDiameterDir_def (K : ConvexBody E) (ξ : E) :
     K.IsDiameterDir ξ ↔ ξ ∈ Metric.sphere (0 : E) 1 ∧ K.innerWidth ξ = K.maxWidth := Iff.rfl
+
 @[simp, grind =] theorem isDiameterDir_iff {K : ConvexBody E} {ξ : E} :
     K.IsDiameterDir ξ ↔ ‖ξ‖ = 1 ∧ K.innerWidth ξ = K.maxWidth := by
   rw [isDiameterDir_def, mem_sphere_zero_iff_norm]
+
 theorem isDiameterDir_iff_diam {K : ConvexBody E} {ξ : E} :
     K.IsDiameterDir ξ ↔ ξ ∈ Metric.sphere (0 : E) 1 ∧ K.innerWidth ξ = Metric.diam (K : Set E) := by
   rw [isDiameterDir_def, maxWidth_eq_diam]
+
 theorem isDiameterDir_neg_iff {K : ConvexBody E} {ξ : E} :
     K.IsDiameterDir (-ξ) ↔ K.IsDiameterDir ξ := by simp [isDiameterDir_iff]
+
 theorem IsDiameterDir.neg {K : ConvexBody E} {ξ : E} (h : K.IsDiameterDir ξ) :
     K.IsDiameterDir (-ξ) := isDiameterDir_neg_iff.mpr h
+
 theorem isDiameterDir_vadd_iff (a : E) (K : ConvexBody E) (ξ : E) :
     (a +ᵥ K).IsDiameterDir ξ ↔ K.IsDiameterDir ξ := by simp [isDiameterDir_iff]
+
 theorem isDiameterDir_map_linearIsometryEquiv_iff {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (U : E ≃ₗᵢ[ℝ] F) (K : ConvexBody E) (u : F) :
     (K.map U.toContinuousLinearEquiv.toContinuousLinearMap).IsDiameterDir u ↔
       K.IsDiameterDir (U.symm u) := by simp [isDiameterDir_iff]
+
 /-- Every unit vector is a diameter direction of any closed ball. -/
 theorem isDiameterDir_closedBall [FiniteDimensional ℝ E] [Nontrivial E] (x₀ : E) {r : ℝ}
     (hr : 0 ≤ r) {ξ : E} (hξ : ξ ∈ Metric.sphere (0 : E) 1) :
     (closedBall x₀ _ hr).IsDiameterDir ξ := by
   rw [isDiameterDir_iff, innerWidth_closedBall, maxWidth_closedBall,
     mem_sphere_zero_iff_norm.mp hξ, mul_one]; exact ⟨rfl, rfl⟩
+
 /-- A chord `[b, a]` of `K` realizing the diameter parallel to unit vector `ξ`:
 `‖ξ‖ = 1`, `a ∈ K`, `b ∈ K`, and `a - b = K.maxWidth • ξ`. -/
 def IsDiameterInDir (K : ConvexBody E) (ξ a b : E) : Prop :=
   ξ ∈ Metric.sphere (0 : E) 1 ∧ a ∈ K ∧ b ∈ K ∧ a - b = K.maxWidth • ξ
+
 theorem isDiameterInDir_def (K : ConvexBody E) (ξ a b : E) : K.IsDiameterInDir ξ a b ↔
     ξ ∈ Metric.sphere (0 : E) 1 ∧ a ∈ K ∧ b ∈ K ∧ a - b = K.maxWidth • ξ := Iff.rfl
+
 @[simp, grind =] theorem isDiameterInDir_iff {K : ConvexBody E} {ξ a b : E} :
     K.IsDiameterInDir ξ a b ↔ ‖ξ‖ = 1 ∧ a ∈ K ∧ b ∈ K ∧ a - b = K.maxWidth • ξ := by
   rw [isDiameterInDir_def, mem_sphere_zero_iff_norm]
+
 /-- Equivalence with `‖a - b‖ = Metric.diam K` and `∃ t ≥ 0, a - b = t • ξ`. -/
 theorem isDiameterInDir_iff_norm_eq_diam {K : ConvexBody E} {ξ a b : E} : K.IsDiameterInDir ξ a b ↔
     ξ ∈ Metric.sphere (0 : E) 1 ∧ a ∈ K ∧ b ∈ K ∧
@@ -360,14 +404,17 @@ theorem isDiameterInDir_iff_norm_eq_diam {K : ConvexBody E} {ξ a b : E} : K.IsD
       mul_one, maxWidth_eq_diam]
   · rw [hab, norm_smul, Real.norm_of_nonneg ht, mem_sphere_zero_iff_norm.mp hξ, mul_one] at hnorm
     exact ⟨hξ, ha, hb, by rw [maxWidth_eq_diam, ← hnorm, hab]⟩
+
 theorem IsDiameterInDir.isDiameterDir {K : ConvexBody E} {ξ a b : E}
     (h : K.IsDiameterInDir ξ a b) : K.IsDiameterDir ξ :=
   ⟨h.1, le_antisymm (innerWidth_le_maxWidth h.1)
     (le_innerWidth_of_sub_eq_smul (mem_sphere_zero_iff_norm.mp h.1) h.2.1 h.2.2.1 h.2.2.2)⟩
+
 theorem IsDiameterInDir.swap {K : ConvexBody E} {ξ a b : E}
     (h : K.IsDiameterInDir ξ a b) : K.IsDiameterInDir (-ξ) b a := by
   rcases isDiameterInDir_iff.mp h with ⟨hξ, ha, hb, hab⟩
   exact isDiameterInDir_iff.mpr ⟨by simpa using hξ, hb, ha, by rw [smul_neg, ← hab, neg_sub]⟩
+
 /-- Every convex body in a nontrivial real inner product space admits a diameter direction. -/
 theorem exists_isDiameterDir [Nontrivial E] (K : ConvexBody E) : ∃ ξ : E, K.IsDiameterDir ξ := by
   obtain ⟨⟨x, y⟩, ⟨hx, hy⟩, hmax⟩ := (K.isCompact.prod K.isCompact).exists_isMaxOn
@@ -386,6 +433,7 @@ theorem exists_isDiameterDir [Nontrivial E] (K : ConvexBody E) : ∃ ξ : E, K.I
     exact ⟨‖x - y‖⁻¹ • (x - y), (isDiameterInDir_iff.mpr ⟨norm_inv_norm_smul hne, hx, hy,
       by rw [← hdist, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hne), one_smul]⟩)
       |>.isDiameterDir⟩
+
 /-- Every diameter direction of a convex body `K` is attained by a diameter chord `a, b ∈ K`. -/
 theorem exists_isDiameterInDir_of_isDiameterDir {K : ConvexBody E} {ξ : E}
     (h : K.IsDiameterDir ξ) : ∃ a b : E, K.IsDiameterInDir ξ a b := by
@@ -401,10 +449,12 @@ theorem exists_isDiameterInDir_of_isDiameterDir {K : ConvexBody E} {ξ : E}
       Real.norm_of_nonneg K.maxWidth_nonneg, hξ, mul_one]; nlinarith [norm_nonneg (a - b)]
   refine ⟨a, b, isDiameterInDir_iff.mpr ⟨hξ, ha, hb, sub_eq_zero.mp (norm_eq_zero.mp ?_)⟩⟩
   nlinarith [sq_nonneg ‖(a - b) - K.maxWidth • ξ‖, norm_nonneg ((a - b) - K.maxWidth • ξ)]
+
 /-- A direction `ξ` is a diameter direction of `K` iff there is a diameter chord parallel to `ξ`. -/
 theorem isDiameterDir_iff_exists_isDiameterInDir {K : ConvexBody E} {ξ : E} :
     K.IsDiameterDir ξ ↔ ∃ a b : E, K.IsDiameterInDir ξ a b :=
   ⟨exists_isDiameterInDir_of_isDiameterDir, fun ⟨_, _, h⟩ ↦ h.isDiameterDir⟩
+
 /-- **Uniqueness of parallel diameters**: in a real inner product space, a convex body has at most
 one diameter chord parallel to a given unit direction `ξ` (via the parallelogram law). -/
 theorem eq_of_isDiameterInDir {K : ConvexBody E} {ξ a b a' b' : E}
@@ -428,10 +478,12 @@ theorem eq_of_isDiameterInDir {K : ConvexBody E} {ξ a b a' b' : E}
       norm_nonneg (u + v), norm_nonneg (u - v), norm_nonneg v]))).symm
   exact ⟨ha_eq, neg_inj.mp (add_left_cancel (a := a)
     (by simpa [sub_eq_add_neg] using (by rw [hab, ← hab', ha_eq] : a - b = a - b')))⟩
+
 theorem isDiameterInDir_vadd_iff (v : E) {K : ConvexBody E} {ξ a b : E} :
     (v +ᵥ K).IsDiameterInDir ξ (v + a) (v + b) ↔ K.IsDiameterInDir ξ a b := by
   simp only [isDiameterInDir_iff, mem_vadd_iff, maxWidth_vadd, add_sub_cancel_left,
     add_sub_add_left_eq_sub]
+
 /-- Translating `K` by minus the midpoint of a diameter chord centers it at `0` with endpoints
 `±(K.maxWidth / 2) • ξ`. -/
 theorem isDiameterInDir_translate_midpoint {K : ConvexBody E} {ξ a b : E}
@@ -447,6 +499,7 @@ theorem isDiameterInDir_translate_midpoint {K : ConvexBody E} {ξ a b : E}
         simp only [c, smul_add, smul_sub, neg_smul]; module,
       hab, neg_smul, neg_smul, smul_smul]; ring_nf
   rw [h1, h2]; exact (isDiameterInDir_vadd_iff (-c)).mpr h
+
 /-- If `ξ` is a diameter direction of `K` in `wᗮ`, then `K.hyperplaneProj w` has the same
 maximum width as `K`. -/
 theorem maxWidth_hyperplaneProj_eq_of_isDiameterDir {K : ConvexBody E} {ξ w : E}
@@ -457,12 +510,14 @@ theorem maxWidth_hyperplaneProj_eq_of_isDiameterDir {K : ConvexBody E} {ξ w : E
     _ = (PaperLib.ConvexBody.hyperplaneProj w K).innerWidth ξ :=
         (innerWidth_hyperplaneProj w K horth).symm
     _ ≤ (PaperLib.ConvexBody.hyperplaneProj w K).maxWidth := innerWidth_le_maxWidth hξ.1
+
 /-- Orthogonal projection along `w` preserves any diameter direction `ξ ∈ wᗮ`. -/
 theorem isDiameterDir_hyperplaneProj_of_mem_orthogonal {K : ConvexBody E} {ξ w : E}
     (hξ : K.IsDiameterDir ξ) (horth : ξ ∈ (ℝ ∙ w)ᗮ) :
     (PaperLib.ConvexBody.hyperplaneProj w K).IsDiameterDir ξ :=
   ⟨hξ.1, by rw [innerWidth_hyperplaneProj w K horth,
     maxWidth_hyperplaneProj_eq_of_isDiameterDir hξ horth, hξ.2]⟩
+
 /-- Orthogonal projection along `w` preserves any diameter chord parallel to `ξ ∈ wᗮ`. -/
 theorem isDiameterInDir_hyperplaneProj {K : ConvexBody E} {ξ w a b : E}
     (h : K.IsDiameterInDir ξ a b) (horth : ξ ∈ (ℝ ∙ w)ᗮ) :
@@ -473,6 +528,7 @@ theorem isDiameterInDir_hyperplaneProj {K : ConvexBody E} {ξ w a b : E}
   exact ⟨hξ, PaperLib.ConvexBody.mem_hyperplaneProj_iff.mpr ⟨a, ha, rfl⟩,
     PaperLib.ConvexBody.mem_hyperplaneProj_iff.mpr ⟨b, hb, rfl⟩,
     by rw [← map_sub, hab, map_smul, Submodule.starProjection_eq_self_iff.mpr horth, hmax]⟩
+
 /-- When `(K.hyperplaneProj w).maxWidth = K.maxWidth`, `u ∈ wᗮ` is a diameter direction of
 `K.hyperplaneProj w` iff it is a diameter direction of `K`. -/
 theorem isDiameterDir_hyperplaneProj_iff_of_maxWidth_eq {K : ConvexBody E} {w u : E}
@@ -486,13 +542,17 @@ theorem isDiameterDir_hyperplaneProj_iff_of_maxWidth_eq {K : ConvexBody E} {w u 
 /-- A convex body `K` has *countably many diameters* if its set of diameter directions is
 countable. -/
 def HasCountablyManyDiameters (K : ConvexBody E) : Prop := {ξ : E | K.IsDiameterDir ξ}.Countable
+
 theorem hasCountablyManyDiameters_def (K : ConvexBody E) :
     K.HasCountablyManyDiameters ↔ {ξ : E | K.IsDiameterDir ξ}.Countable := Iff.rfl
+
 @[simp, grind =] theorem hasCountablyManyDiameters_iff {K : ConvexBody E} :
     K.HasCountablyManyDiameters ↔ {ξ : E | K.IsDiameterDir ξ}.Countable := Iff.rfl
+
 theorem hasCountablyManyDiameters_vadd_iff (a : E) (K : ConvexBody E) :
     (a +ᵥ K).HasCountablyManyDiameters ↔ K.HasCountablyManyDiameters := by
   simp only [hasCountablyManyDiameters_iff, isDiameterDir_vadd_iff]
+
 /-- In a finite-dimensional real inner product space of dimension `≥ 2`, the unit sphere is
 uncountable. -/
 theorem uncountable_sphere_of_two_le_finrank [FiniteDimensional ℝ E]
@@ -510,6 +570,7 @@ theorem uncountable_sphere_of_two_le_finrank [FiniteDimensional ℝ E]
       simp only [inner_add_left, real_inner_smul_left, he₁, real_inner_self_eq_norm_sq, one_pow,
         mul_one, horth', mul_zero, add_zero] at h1
       exact Real.injOn_cos ⟨hα.1.le, hα.2.le⟩ ⟨hβ.1.le, hβ.2.le⟩ h1)
+
 /-- Negative witness: for `2 ≤ finrank ℝ E`, no closed ball has countably many diameters. -/
 theorem not_hasCountablyManyDiameters_closedBall [FiniteDimensional ℝ E]
     (hdim : 2 ≤ Module.finrank ℝ E) (x₀ : E) {r : ℝ} (hr : 0 ≤ r) :
@@ -524,17 +585,21 @@ section UnitSegmentWitness
 noncomputable def unitSegment (n : ℕ) [NeZero n] : ConvexBody (EuclideanSpace ℝ (Fin n)) :=
   (singleton (-EuclideanSpace.single (0 : Fin n) (1 : ℝ))).convexJoin
     (singleton (EuclideanSpace.single (0 : Fin n) (1 : ℝ)))
+
 theorem unitSegment_def (n : ℕ) [NeZero n] :
     unitSegment n = (singleton (-EuclideanSpace.single (0 : Fin n) (1 : ℝ))).convexJoin
       (singleton (EuclideanSpace.single (0 : Fin n) (1 : ℝ))) := (rfl)
+
 @[simp, grind =] theorem innerSupportFun_unitSegment (n : ℕ) [NeZero n]
     (u : EuclideanSpace ℝ (Fin n)) : (unitSegment n).innerSupportFun u = |u 0| := by
   rw [unitSegment_def, innerSupportFun_convexJoin, innerSupportFun_singleton,
     innerSupportFun_singleton, inner_neg_left, EuclideanSpace.inner_single_left, map_one, one_mul,
     max_comm, abs_eq_max_neg]
+
 @[simp, grind =] theorem innerWidth_unitSegment (n : ℕ) [NeZero n]
     (u : EuclideanSpace ℝ (Fin n)) : (unitSegment n).innerWidth u = 2 * |u 0| := by
   rw [innerWidth_def, innerSupportFun_unitSegment, innerSupportFun_unitSegment]; simp [two_mul]
+
 @[simp, grind =] theorem maxWidth_unitSegment (n : ℕ) [NeZero n] :
     (unitSegment n).maxWidth = 2 := by
   let e₀ : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single 0 (1 : ℝ)
@@ -545,6 +610,7 @@ theorem unitSegment_def (n : ℕ) [NeZero n] :
   rintro _ ⟨u, hu, rfl⟩; rw [innerWidth_unitSegment]
   have hle : |u 0| ≤ ‖u‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u (0 : Fin n)
   linarith [mem_sphere_zero_iff_norm.mp hu]
+
 /-- The diameter directions of `unitSegment n` are precisely `±e₀`. -/
 theorem isDiameterDir_unitSegment_iff (n : ℕ) [NeZero n] {ξ : EuclideanSpace ℝ (Fin n)} :
     (unitSegment n).IsDiameterDir ξ ↔ ξ = EuclideanSpace.single (0 : Fin n) (1 : ℝ) ∨
@@ -568,6 +634,7 @@ theorem isDiameterDir_unitSegment_iff (n : ℕ) [NeZero n] {ξ : EuclideanSpace 
   rcases (abs_eq zero_le_one).mp habs with h0 | h0
   · left; simpa using hcoord 1 h0
   · right; simpa using hcoord (-1) h0
+
 /-- Positive witness: `unitSegment n` (`[NeZero n]`) has countably many diameters (only `±e₀`). -/
 theorem hasCountablyManyDiameters_unitSegment (n : ℕ) [NeZero n] :
     (unitSegment n).HasCountablyManyDiameters := by
@@ -592,6 +659,7 @@ theorem innerWidth_eq_mul_norm_of_hasConstantWidth {K : ConvexBody E} {w : ℝ}
     _ = w * ‖u‖ := by
         rw [abs_of_nonneg (norm_nonneg u),
           hasConstantWidth_iff_forall_innerWidth.mp hK _ (norm_inv_norm_smul hu), mul_comm]
+
 /-- **Constant-width inclusion rigidity**: same constant width and $K \le L$ implies $K = L$. -/
 theorem eq_of_le_of_hasConstantWidth {K L : ConvexBody E} {w : ℝ}
     (hK : K.HasConstantWidth w) (hL : L.HasConstantWidth w) (hle : K ≤ L) : K = L := by
@@ -601,6 +669,7 @@ theorem eq_of_le_of_hasConstantWidth {K L : ConvexBody E} {w : ℝ}
       innerWidth_eq_mul_norm_of_hasConstantWidth hL]
   rw [innerWidth_def, innerWidth_def] at hw
   linarith [PaperLib.ConvexBody.le_iff_forall_innerSupportFun_le.mp hle (-u)]
+
 /-- **Constant-width projection congruence rigidity**: if `K` and `L` have the same constant width
 `w` and a linear isometry `φ` fixing `ξ` maps `K | ξᗮ` into `L | ξᗮ`, then
 `φ(K | ξᗮ) = L | ξᗮ`. -/
@@ -631,30 +700,39 @@ variable {ξ₀ w d : EuclideanSpace ℝ (Fin 3)}
 $\mathbb{R}^3$. -/
 def greatCircle3D (ξ₀ : EuclideanSpace ℝ (Fin 3)) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {w ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 | inner ℝ w ξ₀ = 0}
+
 theorem greatCircle3D_def (ξ₀ : EuclideanSpace ℝ (Fin 3)) : greatCircle3D ξ₀ =
     {w ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 | inner ℝ w ξ₀ = 0} := (rfl)
+
 @[simp, grind =] theorem mem_greatCircle3D_iff :
     w ∈ greatCircle3D ξ₀ ↔ ‖w‖ = 1 ∧ inner ℝ w ξ₀ = 0 := by
   rw [greatCircle3D_def, mem_sep_iff, mem_sphere_zero_iff_norm]
+
 theorem mem_greatCircle3D_iff_orthogonal : w ∈ greatCircle3D ξ₀ ↔
     w ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ∧ w ∈ (ℝ ∙ ξ₀)ᗮ := by
   rw [greatCircle3D_def, mem_sep_iff, Submodule.mem_orthogonal_singleton_iff_inner_left]
+
 @[simp, grind =] theorem greatCircle3D_neg (ξ₀ : EuclideanSpace ℝ (Fin 3)) :
     greatCircle3D (-ξ₀) = greatCircle3D ξ₀ := by ext u; simp [inner_neg_right]
+
 theorem neg_mem_greatCircle3D (hw : w ∈ greatCircle3D ξ₀) : -w ∈ greatCircle3D ξ₀ := by
   rw [mem_greatCircle3D_iff] at hw ⊢
   exact ⟨by simpa using hw.1, by rw [inner_neg_left, hw.2, neg_zero]⟩
+
 theorem isClosed_greatCircle3D (ξ₀ : EuclideanSpace ℝ (Fin 3)) : IsClosed (greatCircle3D ξ₀) :=
   isClosed_sphere.inter (isClosed_eq (continuous_id.inner continuous_const) continuous_const)
+
 theorem isCompact_greatCircle3D (ξ₀ : EuclideanSpace ℝ (Fin 3)) : IsCompact (greatCircle3D ξ₀) :=
   (isCompact_sphere (0 : EuclideanSpace ℝ (Fin 3)) 1).of_isClosed_subset
     (isClosed_greatCircle3D ξ₀) (fun _ h ↦ h.1)
+
 /-- Every vector `u ∈ ℝ³` is orthogonal to some `w ∈ greatCircle3D ξ₀`. -/
 theorem exists_mem_greatCircle3D_mem_orthogonal (ξ₀ u : EuclideanSpace ℝ (Fin 3)) :
     ∃ w ∈ greatCircle3D ξ₀, u ∈ (ℝ ∙ w)ᗮ := by
   obtain ⟨w, hw_norm, hξw, huw⟩ := exists_unit_orthogonal_pair_finThree ξ₀ u
   exact ⟨w, mem_greatCircle3D_iff.mpr ⟨hw_norm, by rwa [real_inner_comm]⟩,
     Submodule.mem_orthogonal_singleton_iff_inner_left.mpr huw⟩
+
 /-- For every nonzero `ξ₀ ∈ ℝ³`, the great circle `greatCircle3D ξ₀` is connected. -/
 theorem isConnected_greatCircle3D (hξ₀ : ξ₀ ≠ 0) : IsConnected (greatCircle3D ξ₀) := by
   let v₀ : EuclideanSpace ℝ (Fin 3) := ‖ξ₀‖⁻¹ • ξ₀
@@ -686,6 +764,7 @@ theorem isConnected_greatCircle3D (hξ₀ : ξ₀ ≠ 0) : IsConnected (greatCir
     exact ⟨θ, by simp only [γ, hc, hs]; exact hsum⟩
   rw [← hrange]; exact isConnected_univ.image γ ((Real.continuous_cos.smul continuous_const).add
     (Real.continuous_sin.smul continuous_const)).continuousOn
+
 private lemma finite_greatCircle3D_orthogonal_vector
     (hξ₀ : ‖ξ₀‖ = 1) (hd : ‖d‖ = 1) (hd_ne : d ≠ ξ₀) (hd_neg : d ≠ -ξ₀) :
     {u ∈ greatCircle3D ξ₀ | inner ℝ d u = 0}.Finite := by
@@ -722,6 +801,7 @@ private lemma finite_greatCircle3D_orthogonal_vector
     have := congrArg norm hsum; rwa [norm_smul, Real.norm_eq_abs, hu₀, mul_one, hu_norm] at this
   rcases (abs_eq zero_le_one).mp ht with ht1 | ht1 <;> [left; right] <;>
     simpa [ht1] using hsum.symm
+
 /-- For countable $D \subseteq S^2 \setminus \{\xi_0, -\xi_0\}$ ($\|\xi_0\| = 1$), the points of
 $S^1(\xi_0)$ avoiding all $d^\perp$ ($d \in D$) are dense in $S^1(\xi_0)$. -/
 theorem dense_greatCircle3D_avoiding_countable
@@ -814,6 +894,7 @@ private lemma eq_smul_on_orthogonal_of_isSubspaceRotation_finThree
   rw [Submodule.mem_orthogonal_singleton_iff_inner_right.mp hx, zero_smul, zero_add] at hsum
   rw [← hsum, map_add, map_smul, map_smul, hmap, hφv_eq, hc]; simp only [smul_add, smul_smul,
     mul_comm]
+
 /-- A subspace rotation in $\mathbb{R}^3$ around a unit vector $w$ fixing a unit vector
 $\xi_0 \in w^\perp$ is the identity on all of $\mathbb{R}^3$. -/
 theorem eq_refl_of_isSubspaceRotation_map_eq (hw : ‖w‖ = 1) (hξ₀ : ‖ξ₀‖ = 1)
@@ -827,6 +908,7 @@ theorem eq_refl_of_isSubspaceRotation_map_eq (hw : ‖w‖ = 1) (hξ₀ : ‖ξ�
   conv_lhs => rw [hdecomp]
   rw [map_add, map_smul, horth_id _ (Submodule.starProjection_apply_mem _ x), one_smul,
     hφ.map_axis, ← hdecomp]; rfl
+
 /-- A subspace rotation in $\mathbb{R}^3$ around a unit vector $w$ sending a unit vector
 $\xi_0 \in w^\perp$ to $-\xi_0$ acts as negation (`x ↦ -x`) on all of $w^\perp$. -/
 theorem map_eq_neg_on_orthogonal_of_isSubspaceRotation_map_neg (hw : ‖w‖ = 1) (hξ₀ : ‖ξ₀‖ = 1)
@@ -869,6 +951,7 @@ theorem isClosed_sphere_hyperplaneProj_le (K L : ConvexBody E) :
   have hc : Continuous (fun w : E ↦ u - inner ℝ u w • w) :=
     continuous_const.sub ((continuous_const.inner continuous_id).smul continuous_id)
   exact isClosed_le (K.innerSupportFun_continuous.comp hc) (L.innerSupportFun_continuous.comp hc)
+
 /-- The set of unit directions `w` where `K.hyperplaneProj w = L.hyperplaneProj w` is closed. -/
 theorem isClosed_sphere_hyperplaneProj_eq (K L : ConvexBody E) :
     IsClosed {w ∈ Metric.sphere (0 : E) 1 |
@@ -896,6 +979,7 @@ theorem isClosed_greatCircle3D_hyperplaneProj_subset (ξ₀ : EuclideanSpace ℝ
         PaperLib.ConvexBody.hyperplaneProj w K ≤ PaperLib.ConvexBody.hyperplaneProj w L} from
     Set.ext fun _ ↦ ⟨fun ⟨h, hle⟩ ↦ ⟨h, h.1, hle⟩, fun ⟨h, _, hle⟩ ↦ ⟨h, hle⟩⟩]
   exact (Convex.isClosed_greatCircle3D ξ₀).inter (isClosed_sphere_hyperplaneProj_le K L)
+
 /-- Closedness of `{w ∈ greatCircle3D ξ₀ | K.hyperplaneProj w = L.hyperplaneProj w}`. -/
 theorem isClosed_greatCircle3D_hyperplaneProj_eq (ξ₀ : EuclideanSpace ℝ (Fin 3))
     (K L : ConvexBody (EuclideanSpace ℝ (Fin 3))) : IsClosed {w ∈ Convex.greatCircle3D ξ₀ |
@@ -906,6 +990,7 @@ theorem isClosed_greatCircle3D_hyperplaneProj_eq (ξ₀ : EuclideanSpace ℝ (Fi
         PaperLib.ConvexBody.hyperplaneProj w K = PaperLib.ConvexBody.hyperplaneProj w L} from
     Set.ext fun _ ↦ ⟨fun ⟨h, hEq⟩ ↦ ⟨h, h.1, hEq⟩, fun ⟨h, _, hEq⟩ ↦ ⟨h, hEq⟩⟩]
   exact (Convex.isClosed_greatCircle3D ξ₀).inter (isClosed_sphere_hyperplaneProj_eq K L)
+
 /-- Closedness of `{w ∈ greatCircle3D ξ₀ | K.hyperplaneProj w = (-1 : ℝ) • L.hyperplaneProj w}`. -/
 theorem isClosed_greatCircle3D_hyperplaneProj_eq_neg (ξ₀ : EuclideanSpace ℝ (Fin 3))
     (K L : ConvexBody (EuclideanSpace ℝ (Fin 3))) : IsClosed {w ∈ Convex.greatCircle3D ξ₀ |
@@ -913,6 +998,7 @@ theorem isClosed_greatCircle3D_hyperplaneProj_eq_neg (ξ₀ : EuclideanSpace ℝ
         (-1 : ℝ) • PaperLib.ConvexBody.hyperplaneProj w L} := by
   simpa only [← hyperplaneProj_smul] using
     isClosed_greatCircle3D_hyperplaneProj_eq ξ₀ K ((-1 : ℝ) • L)
+
 /-- If `ξ₀` is a diameter direction of `K` and `w ∈ greatCircle3D ξ₀`, then `ξ₀` is a diameter
 direction of `K.hyperplaneProj w` with the same maximum width `K.maxWidth`. -/
 theorem isDiameterDir_hyperplaneProj_of_mem_greatCircle3D
@@ -923,6 +1009,7 @@ theorem isDiameterDir_hyperplaneProj_of_mem_greatCircle3D
     Submodule.mem_orthogonal_singleton_iff_inner_right.mpr (Convex.mem_greatCircle3D_iff.mp hw).2
   exact ⟨isDiameterDir_hyperplaneProj_of_mem_orthogonal hξ₀ horth,
     maxWidth_hyperplaneProj_eq_of_isDiameterDir hξ₀ horth⟩
+
 private lemma isDiameterDir_map_of_vadd_hyperplaneProj_subset (hmax : K.maxWidth = L.maxWidth)
     (hξ₀ : K.IsDiameterDir ξ₀) (hw : w ∈ Convex.greatCircle3D ξ₀)
     (hφ : PaperLib.LinearIsometryEquiv.IsSubspaceRotation w φ)
@@ -943,6 +1030,7 @@ private lemma isDiameterDir_map_of_vadd_hyperplaneProj_subset (hmax : K.maxWidth
     (hsub ⟨_, ⟨_, hdiamPK.2.1, rfl⟩, rfl⟩) (hsub ⟨_, ⟨_, hdiamPK.2.2.1, rfl⟩, rfl⟩)
     (by simp only [vadd_eq_add]; rw [add_sub_add_left_eq_sub, ← map_sub, hdiamPK.2.2.2,
       maxWidth_hyperplaneProj_eq_of_isDiameterDir hξ₀ hξ_orth, hmax, map_smul])
+
 /-- **Side-projection diameter alignment (with translation)**: if `w ∈ greatCircle3D ξ₀`, `φ` is a
 subspace rotation around `w`, `b +ᵥ φ(K | wᗮ) ⊆ L | wᗮ`, `K.maxWidth = L.maxWidth` with diameter
 direction `ξ₀`, and `±ξ₀` are the only diameter directions of `L` in `wᗮ`, then `φ = refl` or
@@ -962,6 +1050,7 @@ theorem side_projection_diameter_alignment_vadd (hmax : K.maxWidth = L.maxWidth)
       hw_norm (mem_sphere_zero_iff_norm.mp hξ₀.1) hw_ξ hφ hpos⟩
   · exact Or.inr ⟨hneg, LinearIsometryEquiv.map_eq_neg_on_orthogonal_of_isSubspaceRotation_map_neg
       hw_norm (mem_sphere_zero_iff_norm.mp hξ₀.1) hw_ξ hφ hneg⟩
+
 /-- **Side-projection diameter alignment** (pure subspace rotation, no translation):
 if `φ(K | wᗮ) ⊆ L | wᗮ`, `K` has diameter `L.maxWidth` along `ξ₀`, `w ∈ greatCircle3D ξ₀`, and
 `±ξ₀` are the only diameter directions of `L.hyperplaneProj w` in `wᗮ`, then `φ = id` or
@@ -985,6 +1074,7 @@ theorem side_projection_diameter_alignment (hmax : K.maxWidth = L.maxWidth)
   exact side_projection_diameter_alignment_vadd hmax hξ₀ hw
     (fun η hη horth ↦ hL_uniq η ((isDiameterDir_hyperplaneProj_iff_of_maxWidth_eq hmaxPL
       horth).mpr hη) horth) hφ (by rwa [zero_vadd])
+
 /-- **Centered side-projection alignment**: if `K` and `L` share centered diameter endpoints
 `±(L.maxWidth / 2) • ξ₀`, `b +ᵥ φ(K | wᗮ) ⊆ L | wᗮ`, and `±ξ₀` are the only diameter directions of
 `L` in `wᗮ`, then `b = 0` and either `φ = refl` or `φ = -id` on `wᗮ`. -/
@@ -1032,6 +1122,7 @@ theorem side_projection_diameter_alignment_centered (hmax : K.maxWidth = L.maxWi
     exact hb_of
       (by have hm := hsub ⟨φ (-p), ⟨_, hn_PK, rfl⟩, rfl⟩; rwa [map_neg, hφp, neg_neg] at hm)
       (hφp ▸ hsub ⟨_, ⟨_, hp_PK, rfl⟩, rfl⟩)
+
 /-- **Parallel diameter direction transfer**: if `K, L` in $\mathbb{R}^3$ have equal maximum width,
 `L` has countably many diameters (`K` need NOT have countably many diameters), `ξ₀` is a diameter
 direction of `K`, and for every `w ∈ greatCircle3D ξ₀` some subspace rotation and translation maps

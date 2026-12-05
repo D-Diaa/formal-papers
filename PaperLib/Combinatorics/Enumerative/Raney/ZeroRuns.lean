@@ -44,6 +44,7 @@ namespace PaperLib.Nat
 /-- Generalized Raney number $R_{k, r}(n) := \frac{r}{k n + r}\binom{k n + r}{n}$
 (defaulting to $0$ when $k n + r = 0$). -/
 @[expose] def raney (k r n : ℕ) : ℕ := r * (k * n + r).choose n / (k * n + r)
+
 /-- Unfolding formula for `PaperLib.Nat.raney`. -/
 theorem raney_def (k r n : ℕ) : raney k r n = r * (k * n + r).choose n / (k * n + r) := rfl
 
@@ -54,14 +55,18 @@ theorem raney_def (k r n : ℕ) : raney k r n = r * (k * n + r).choose n / (k * 
 
 /-- At $r = 1$ and $n = 0$, $R_{k, 1}(0) = 1$. -/
 theorem raney_zero_one (k : ℕ) : raney k 1 0 = 1 := by simp
+
 /-- At $r = 0$, $R_{k, 0}(n) = 0$ for all $k, n \in \mathbb{N}$. -/
 @[simp, grind =] theorem raney_zero_middle (k n : ℕ) : raney k 0 n = 0 := by simp [raney_def]
+
 /-- At $k = 0$ and $r \ge 1$, $R_{0, r}(n) = \binom{r}{n}$. -/
 theorem raney_zero_left {r : ℕ} (hr : 1 ≤ r) (n : ℕ) : raney 0 r n = r.choose n := by
   rw [raney_def, zero_mul, zero_add, mul_comm, _root_.Nat.mul_div_cancel _ hr]
+
 /-- At $r = 1$, $R_{k, 1}(n)$ coincides with `Nat.raneyCatalan k n`. -/
 @[simp, grind =] theorem raney_one_left (k n : ℕ) : raney k 1 n = raneyCatalan k n := by
   simp [raney_def, raneyCatalan_def]
+
 /-- At $(k, r) = (2, 1)$, $R_{2, 1}(n)$ coincides with `Nat.catalan n`. -/
 theorem raney_two_one (n : ℕ) : raney 2 1 n = catalan n := by simp
 
@@ -119,9 +124,11 @@ theorem succ_mul_raney_three_two (n : ℕ) : (n + 1) * raney 3 2 n = (3 * n + 1)
 /-- For every $n \in \mathbb{N}$, $n + 1$ divides $\binom{3 n + 1}{n}$. -/
 theorem succ_dvd_choose_three_mul_add_one (n : ℕ) : n + 1 ∣ (3 * n + 1).choose n :=
   ⟨raney 3 2 n, (succ_mul_raney_three_two n).symm⟩
+
 /-- For every $n \in \mathbb{N}$, $R_{3, 2}(n) = \binom{3 n + 1}{n} / (n + 1)$. -/
 theorem raney_three_two (n : ℕ) : raney 3 2 n = (3 * n + 1).choose n / (n + 1) := by
   rw [← succ_mul_raney_three_two n, _root_.Nat.mul_div_cancel_left _ (_root_.Nat.succ_pos n)]
+
 /-- Benchmark values of $R_{3, 2}(n)$ for $n = 0, 1, 2$: $1, 2, 7$. -/
 theorem raney_three_two_small : raney 3 2 0 = 1 ∧ raney 3 2 1 = 2 ∧ raney 3 2 2 = 7 :=
   ⟨by simp, by simp, by rw [raney_three_two]; decide⟩
@@ -140,9 +147,11 @@ variable {α : Type*} [Zero α]
 
 /-- An index `a` starts a zero run of `f : ℕ → α` if `f a = 0` and `a = 0 ∨ f (a - 1) ≠ 0`. -/
 @[expose] def IsZeroRunStart (f : ℕ → α) (a : ℕ) : Prop := f a = 0 ∧ (a = 0 ∨ f (a - 1) ≠ 0)
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.IsZeroRunStart`. -/
 theorem isZeroRunStart_def (f : ℕ → α) (a : ℕ) :
     IsZeroRunStart f a = (f a = 0 ∧ (a = 0 ∨ f (a - 1) ≠ 0)) := rfl
+
 /-- Characterization of `PaperLib.Combinatorics.IsZeroRunStart`. -/
 @[grind =] theorem isZeroRunStart_iff {f : ℕ → α} {a : ℕ} :
     IsZeroRunStart f a ↔ f a = 0 ∧ (a = 0 ∨ f (a - 1) ≠ 0) := Iff.rfl
@@ -151,9 +160,11 @@ theorem isZeroRunStart_def (f : ℕ → α) (a : ℕ) :
 `f k = 0` on `[a, b]`, and `f (b + 1) ≠ 0`. -/
 @[expose] def IsMaxZeroRun (f : ℕ → α) (a b : ℕ) : Prop :=
   a ≤ b ∧ (a = 0 ∨ f (a - 1) ≠ 0) ∧ (∀ k, a ≤ k → k ≤ b → f k = 0) ∧ f (b + 1) ≠ 0
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.IsMaxZeroRun`. -/
 theorem isMaxZeroRun_def (f : ℕ → α) (a b : ℕ) : IsMaxZeroRun f a b =
     (a ≤ b ∧ (a = 0 ∨ f (a - 1) ≠ 0) ∧ (∀ k, a ≤ k → k ≤ b → f k = 0) ∧ f (b + 1) ≠ 0) := rfl
+
 /-- Characterization of `PaperLib.Combinatorics.IsMaxZeroRun`. -/
 @[grind =] theorem isMaxZeroRun_iff {f : ℕ → α} {a b : ℕ} : IsMaxZeroRun f a b ↔
     a ≤ b ∧ (a = 0 ∨ f (a - 1) ≠ 0) ∧ (∀ k, a ≤ k → k ≤ b → f k = 0) ∧ f (b + 1) ≠ 0 := Iff.rfl
@@ -189,11 +200,14 @@ theorem IsMaxZeroRun.succ_lt_of_lt_start {f : ℕ → α} {a₁ b₁ a₂ : ℕ}
 /-- $1$-based start of the $i$-th maximal zero run of `f` (`0` if `i = 0` or out of range). -/
 @[expose] noncomputable def nthZeroRunStart (f : ℕ → α) (i : ℕ) : ℕ :=
   if i = 0 then 0 else _root_.Nat.nth (IsZeroRunStart f) (i - 1)
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.nthZeroRunStart`. -/
 theorem nthZeroRunStart_def (f : ℕ → α) (i : ℕ) :
     nthZeroRunStart f i = if i = 0 then 0 else _root_.Nat.nth (IsZeroRunStart f) (i - 1) := rfl
+
 /-- At `i = 0`, `nthZeroRunStart f 0 = 0`. -/
 @[simp, grind =] theorem nthZeroRunStart_zero (f : ℕ → α) : nthZeroRunStart f 0 = 0 := rfl
+
 /-- At `i + 1`, `nthZeroRunStart f (i + 1) = Nat.nth (IsZeroRunStart f) i`. -/
 @[simp] theorem nthZeroRunStart_succ (f : ℕ → α) (i : ℕ) :
     nthZeroRunStart f (i + 1) = _root_.Nat.nth (IsZeroRunStart f) i := rfl
@@ -205,11 +219,13 @@ or infinite). -/
   exact if h : 1 ≤ i ∧ (∀ hf : (Set.ofPred (IsZeroRunStart f)).Finite, i - 1 < hf.toFinset.card) ∧
       ∃ b, nthZeroRunStart f i ≤ b ∧ f (b + 1) ≠ 0
     then _root_.Nat.find h.2.2 + 1 - nthZeroRunStart f i else 0
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.nthZeroRunLength`. -/
 theorem nthZeroRunLength_def (f : ℕ → α) (i : ℕ) : nthZeroRunLength f i = by classical
     exact if h : 1 ≤ i ∧ (∀ hf : (Set.ofPred (IsZeroRunStart f)).Finite, i - 1 < hf.toFinset.card)
         ∧ ∃ b, nthZeroRunStart f i ≤ b ∧ f (b + 1) ≠ 0
       then _root_.Nat.find h.2.2 + 1 - nthZeroRunStart f i else 0 := rfl
+
 /-- At `i = 0`, `nthZeroRunLength f 0 = 0`. -/
 @[simp, grind =] theorem nthZeroRunLength_zero (f : ℕ → α) : nthZeroRunLength f 0 = 0 := by
   classical simp [nthZeroRunLength_def]
@@ -286,15 +302,19 @@ section Records
 `seq i ≤ seq k` for all `1 ≤ i < k`. Ties are permitted. -/
 @[expose] def IsLeftToRightMaxAt (seq : ℕ → ℕ) (k : ℕ) : Prop :=
   1 ≤ k ∧ ∀ i, 1 ≤ i → i < k → seq i ≤ seq k
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.IsLeftToRightMaxAt`. -/
 theorem isLeftToRightMaxAt_def (seq : ℕ → ℕ) (k : ℕ) :
     IsLeftToRightMaxAt seq k = (1 ≤ k ∧ ∀ i, 1 ≤ i → i < k → seq i ≤ seq k) := rfl
+
 /-- Characterization of `PaperLib.Combinatorics.IsLeftToRightMaxAt`. -/
 @[grind =] theorem isLeftToRightMaxAt_iff {seq : ℕ → ℕ} {k : ℕ} :
     IsLeftToRightMaxAt seq k ↔ 1 ≤ k ∧ ∀ i, 1 ≤ i → i < k → seq i ≤ seq k := Iff.rfl
+
 /-- Index `0` is never a $1$-based left-to-right maximum. -/
 theorem isLeftToRightMaxAt_zero (seq : ℕ → ℕ) : ¬ IsLeftToRightMaxAt seq 0 := by
   simp [isLeftToRightMaxAt_iff]
+
 /-- Index `1` is always a $1$-based left-to-right maximum. -/
 theorem isLeftToRightMaxAt_one (seq : ℕ → ℕ) : IsLeftToRightMaxAt seq 1 := by
   simp only [isLeftToRightMaxAt_iff, le_refl, true_and]; intro i _ _; omega
@@ -369,6 +389,7 @@ theorem raneyZeroRunRecordConjecture_def (k r p : ℕ) : RaneyZeroRunRecordConje
       IsLeftToRightMaxAt (nthZeroRunLength (fun n ↦ (Nat.raney k r n : ZMod p))) i →
         ∃ j : Fin t, ∃ m : ℕ, c j * (nthZeroRunLength (fun n ↦ (Nat.raney k r n : ZMod p)) i : ℤ)
           = a j * (p : ℤ) ^ m + b j) := rfl
+
 /-- Equivalence unfolding of `PaperLib.Combinatorics.RaneyZeroRunRecordConjecture`. -/
 theorem raneyZeroRunRecordConjecture_iff {k r p : ℕ} : RaneyZeroRunRecordConjecture k r p ↔
     ∃ t : ℕ, ∃ (a b c : Fin t → ℤ), (∀ j, 0 < c j) ∧ ∀ i : ℕ,
@@ -381,10 +402,12 @@ arXiv:2609.25742): `RaneyZeroRunRecordConjecture k r p` holds for all `k, r ≥ 
 with `¬ p ∣ k * r`. -/
 @[expose] def AllRaneyZeroRunRecordConjecture : Prop :=
   ∀ k r p : ℕ, 1 ≤ k → 1 ≤ r → p.Prime → ¬ p ∣ k * r → RaneyZeroRunRecordConjecture k r p
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.AllRaneyZeroRunRecordConjecture`. -/
 theorem allRaneyZeroRunRecordConjecture_def : AllRaneyZeroRunRecordConjecture =
     (∀ k r p : ℕ, 1 ≤ k → 1 ≤ r → p.Prime → ¬ p ∣ k * r →
       RaneyZeroRunRecordConjecture k r p) := rfl
+
 /-- Two-parameter reformulation of `AllRaneyZeroRunRecordConjecture` using `¬ p ∣ k * r`. -/
 theorem allRaneyZeroRunRecordConjecture_iff : AllRaneyZeroRunRecordConjecture ↔
     ∀ k r p : ℕ, p.Prime → ¬ p ∣ k * r → RaneyZeroRunRecordConjecture k r p := by

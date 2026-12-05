@@ -56,6 +56,7 @@ namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle.EtaleBaseChange
 universe u
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev S2P := @sheafToPresheaf
 
 /-! ### 1. Étale Pullback Preserves Injective Abelian Étale Sheaves -/

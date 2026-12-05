@@ -43,6 +43,7 @@ variable {R B : Type*} [CommRing R] [Invertible (2 : R)] [Ring B] [Bialgebra R B
 /-- Involution bicharacter tensor `ℬ(g, h) = ½ (1 ⊗ 1 + 1 ⊗ h + g ⊗ 1 - g ⊗ h)`. -/
 def bicharInvolutionElem (g h : B) : B ⊗[R] B :=
   ⅟(2 : R) • (1 ⊗ₜ[R] 1 + 1 ⊗ₜ[R] h + g ⊗ₜ[R] 1 - g ⊗ₜ[R] h)
+
 /-- Equational definition of `Bialgebra.bicharInvolutionElem`. -/
 theorem bicharInvolutionElem_def (g h : B) : bicharInvolutionElem (R := R) g h =
     ⅟(2 : R) • (1 ⊗ₜ[R] 1 + 1 ⊗ₜ[R] h + g ⊗ₜ[R] 1 - g ⊗ₜ[R] h) := rfl
@@ -134,11 +135,13 @@ variable [Coalgebra.IsCocomm R B] (g h : B) (hg_gl : IsGroupLikeElem R g)
 @[simp, grind =] theorem UniversalRMatrix.ofGroupLikeInvolutions_rElem :
     (UniversalRMatrix.ofGroupLikeInvolutions g h hg_gl hh_gl hg_sq hh_sq hg_cent hh_cent).rElem =
       bicharInvolutionElem g h := rfl
+
 /-- The underlying inverse tensor element of `ofGroupLikeInvolutions` is
 `bicharInvolutionElem g h`. -/
 @[simp, grind =] theorem UniversalRMatrix.ofGroupLikeInvolutions_invElem :
     (UniversalRMatrix.ofGroupLikeInvolutions g h hg_gl hh_gl hg_sq hh_sq hg_cent hh_cent).invElem =
       bicharInvolutionElem g h := rfl
+
 /-- `ℬ(g, h)` is triangular if and only if `ℬ(h, g) = ℬ(g, h)`. -/
 theorem UniversalRMatrix.isTriangular_ofGroupLikeInvolutions_iff :
     (UniversalRMatrix.ofGroupLikeInvolutions g h hg_gl hh_gl hg_sq hh_sq hg_cent
@@ -153,24 +156,30 @@ end BicharacterInvolutions
 section KleinFourSpecialization
 /-- Multiplicative Klein four-group `C₂ × C₂ = Multiplicative (ZMod 2 × ZMod 2)`. -/
 abbrev KleinFourGroup : Type := Multiplicative (ZMod 2 × ZMod 2)
+
 /-- First generator `g₁ = (1, 0)` of `R[C₂ × C₂]`. -/
 noncomputable def kleinFourGenLeft (R : Type*) [Semiring R] : MonoidAlgebra R KleinFourGroup :=
   MonoidAlgebra.single (Multiplicative.ofAdd (1, 0)) 1
+
 /-- Second generator `g₂ = (0, 1)` of `R[C₂ × C₂]`. -/
 noncomputable def kleinFourGenRight (R : Type*) [Semiring R] : MonoidAlgebra R KleinFourGroup :=
   MonoidAlgebra.single (Multiplicative.ofAdd (0, 1)) 1
+
 /-- Equational definition of `Bialgebra.kleinFourGenLeft`. -/
 theorem kleinFourGenLeft_def (R : Type*) [Semiring R] :
     kleinFourGenLeft R = MonoidAlgebra.single (Multiplicative.ofAdd (1, 0)) 1 := rfl
+
 /-- Equational definition of `Bialgebra.kleinFourGenRight`. -/
 theorem kleinFourGenRight_def (R : Type*) [Semiring R] :
     kleinFourGenRight R = MonoidAlgebra.single (Multiplicative.ofAdd (0, 1)) 1 := rfl
+
 /-- The first Klein four-group generator `g₁` is an involution: `g₁ ^ 2 = 1`. -/
 @[simp, grind =] theorem kleinFourGenLeft_sq {R : Type*} [Semiring R] :
     kleinFourGenLeft R ^ 2 = 1 := by
   rw [sq, kleinFourGenLeft_def, MonoidAlgebra.single_mul_single, mul_one, ← ofAdd_add,
     show ((1 : ZMod 2), (0 : ZMod 2)) + (1, 0) = 0 by ext <;> decide, ofAdd_zero,
     MonoidAlgebra.one_def]
+
 /-- The second Klein four-group generator `g₂` is an involution: `g₂ ^ 2 = 1`. -/
 @[simp, grind =] theorem kleinFourGenRight_sq {R : Type*} [Semiring R] :
     kleinFourGenRight R ^ 2 = 1 := by
@@ -184,10 +193,12 @@ noncomputable def UniversalRMatrix.kleinFourRMatrix (R : Type*) [CommRing R] [In
   ofGroupLikeInvolutions (kleinFourGenLeft R) (kleinFourGenRight R)
     (MonoidAlgebra.isGroupLikeElem_single_one _) (MonoidAlgebra.isGroupLikeElem_single_one _)
     kleinFourGenLeft_sq kleinFourGenRight_sq (fun x ↦ Commute.all _ x) (fun x ↦ Commute.all _ x)
+
 /-- Underlying tensor element of `kleinFourRMatrix R`. -/
 @[simp, grind =] theorem UniversalRMatrix.kleinFourRMatrix_rElem (R : Type*) [CommRing R]
     [Invertible (2 : R)] : (kleinFourRMatrix R).rElem =
       bicharInvolutionElem (kleinFourGenLeft R) (kleinFourGenRight R) := rfl
+
 /-- Underlying inverse tensor element of `kleinFourRMatrix R`. -/
 @[simp, grind =] theorem UniversalRMatrix.kleinFourRMatrix_invElem (R : Type*) [CommRing R]
     [Invertible (2 : R)] : (kleinFourRMatrix R).invElem =
@@ -221,6 +232,7 @@ theorem UniversalRMatrix.not_isTriangular_kleinFourRMatrix {R : Type*} [CommRing
 theorem UniversalRMatrix.exists_isTriangular_kleinFour :
     ∃ 𝓡 : UniversalRMatrix ℚ (MonoidAlgebra ℚ KleinFourGroup), 𝓡.IsTriangular :=
   ⟨trivialOfCocomm ℚ _, isTriangular_trivialOfCocomm⟩
+
 /-- Negative `[Nontrivial]` witness for `UniversalRMatrix.IsTriangular` on `ℚ[C₂ × C₂]`. -/
 theorem UniversalRMatrix.exists_not_isTriangular_kleinFour :
     ∃ 𝓡 : UniversalRMatrix ℚ (MonoidAlgebra ℚ KleinFourGroup), ¬ 𝓡.IsTriangular := by
@@ -237,6 +249,7 @@ private lemma unipotent_gx_tmul_x_mul_sub (μ : R) :
       (1 - μ • ((gx : SweedlerFour R) ⊗ₜ[R] x)) = 1 := by
   have hsq : ((gx : SweedlerFour R) ⊗ₜ[R] (x : SweedlerFour R)) * (gx ⊗ₜ[R] x) = 0 := by simp
   simp only [mul_sub, add_mul, mul_one, one_mul, smul_mul_smul_comm, hsq, smul_zero]; abel
+
 private lemma unipotent_sub_mul_gx_tmul_x (μ : R) :
     ((1 : SweedlerFour R ⊗[R] SweedlerFour R) - μ • ((gx : SweedlerFour R) ⊗ₜ[R] x)) *
       (1 + μ • ((gx : SweedlerFour R) ⊗ₜ[R] x)) = 1 := by
@@ -250,26 +263,33 @@ variable {R : Type*} [CommRing R] [Invertible (2 : R)]
 /-- Base involution universal $R$-matrix `ℛ₀ = ½ (1 ⊗ 1 + 1 ⊗ g + g ⊗ 1 - g ⊗ g)`. -/
 noncomputable def radfordRZero : SweedlerFour R ⊗[R] SweedlerFour R :=
   bicharInvolutionElem (g : SweedlerFour R) g
+
 /-- Equational definition of `HopfAlgebra.SweedlerFour.radfordRZero`. -/
 theorem radfordRZero_def : (radfordRZero : SweedlerFour R ⊗[R] SweedlerFour R) =
     ⅟(2 : R) • (1 ⊗ₜ[R] 1 + 1 ⊗ₜ[R] g + g ⊗ₜ[R] 1 - g ⊗ₜ[R] g) := rfl
+
 private def radfordNilTerm : SweedlerFour R ⊗[R] SweedlerFour R :=
   ⅟(2 : R) • (x ⊗ₜ[R] x - x ⊗ₜ[R] gx + gx ⊗ₜ[R] x + gx ⊗ₜ[R] gx)
+
 private lemma radfordNilTerm_def : (radfordNilTerm : SweedlerFour R ⊗[R] SweedlerFour R) =
     ⅟(2 : R) • (x ⊗ₜ[R] x - x ⊗ₜ[R] gx + gx ⊗ₜ[R] x + gx ⊗ₜ[R] gx) := rfl
+
 /-- The base involution tensor `radfordRZero` squares to `1`. -/
 @[simp, grind =] theorem radfordRZero_mul_self :
     (radfordRZero : SweedlerFour R ⊗[R] SweedlerFour R) * radfordRZero = 1 :=
   bicharInvolutionElem_mul_self (by simp [sq]) (by simp [sq])
+
 /-- The base involution tensor `radfordRZero` is symmetric under tensor swap. -/
 @[simp, grind =] theorem comm_radfordRZero :
     _root_.TensorProduct.comm R (SweedlerFour R) (SweedlerFour R) radfordRZero = radfordRZero :=
   comm_bicharInvolutionElem g g
+
 private lemma radfordRZero_mul_gx_tmul_x :
     (radfordRZero : SweedlerFour R ⊗[R] SweedlerFour R) * (gx ⊗ₜ[R] x) = radfordNilTerm := by
   rw [radfordRZero_def, radfordNilTerm_def, smul_mul_assoc]; congr 1
   simp only [sub_mul, add_mul, Algebra.TensorProduct.tmul_mul_tmul, one_mul, g_mul_x, g_mul_gx]
   abel
+
 private lemma gx_tmul_x_mul_radfordRZero : (gx ⊗ₜ[R] (x : SweedlerFour R)) * radfordRZero =
     -(⅟(2 : R) • (x ⊗ₜ[R] x + x ⊗ₜ[R] gx - gx ⊗ₜ[R] x + gx ⊗ₜ[R] gx)) := by
   rw [radfordRZero_def, mul_smul_comm, ← smul_neg]; congr 1
@@ -432,6 +452,7 @@ noncomputable def radfordRMatrix (μ : R) : UniversalRMatrix R (SweedlerFour R) 
 /-- Factored definition `(radfordRMatrix μ).rElem = ℛ₀ * (1 + μ • (gx ⊗ x))`. -/
 theorem radfordRMatrix_def (μ : R) :
     (radfordRMatrix μ).rElem = radfordRZero * (1 + μ • (gx ⊗ₜ[R] x)) := rfl
+
 /-- Explicit basis expansion of `(radfordRMatrix μ).rElem`:
 `ℛ_μ = ℛ₀ + (μ / 2) (x ⊗ x - x ⊗ gx + gx ⊗ x + gx ⊗ gx)`. -/
 @[simp, grind =] theorem radfordRMatrix_rElem (μ : R) :
@@ -439,9 +460,11 @@ theorem radfordRMatrix_def (μ : R) :
       (x ⊗ₜ[R] x - x ⊗ₜ[R] gx + gx ⊗ₜ[R] x + gx ⊗ₜ[R] gx) := by
   rw [radfordRMatrix_def, mul_add, mul_one, mul_smul_comm, radfordRZero_mul_gx_tmul_x,
     radfordNilTerm_def, smul_smul]
+
 /-- Factored inverse formula `(radfordRMatrix μ).invElem = (1 - μ (gx ⊗ x)) * ℛ₀`. -/
 theorem radfordRMatrix_invElem_factored (μ : R) :
     (radfordRMatrix μ).invElem = (1 - μ • (gx ⊗ₜ[R] x)) * radfordRZero := rfl
+
 /-- Explicit basis expansion of `(radfordRMatrix μ).invElem`:
 `ℛ_μ⁻¹ = ℛ₀ + (μ / 2) (x ⊗ x + x ⊗ gx - gx ⊗ x + gx ⊗ gx)`. -/
 @[simp, grind =] theorem radfordRMatrix_invElem (μ : R) :
@@ -508,11 +531,13 @@ open Bialgebra
 theorem not_bialgebraIsUniversalRMatrix_one {R : Type*} [CommRing R] [Nontrivial R] :
     ¬ Bialgebra.IsUniversalRMatrix (1 : (SweedlerFour R ⊗[R] SweedlerFour R)ˣ) := by
   rw [Bialgebra.isUniversalRMatrix_one_iff]; exact fun h ↦ comm_comul_x_ne_comul_x (h x)
+
 /-- Positive `[Nontrivial]` witness for `Bialgebra.IsUniversalRMatrix` on `SweedlerFour ℚ`. -/
 theorem exists_isUniversalRMatrix_sweedlerFour :
     ∃ r : (SweedlerFour ℚ ⊗[ℚ] SweedlerFour ℚ)ˣ, Bialgebra.IsUniversalRMatrix r := by
   let _ : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
   exact ⟨(radfordRMatrix (0 : ℚ)).rUnit, (radfordRMatrix (0 : ℚ)).isUniversalRMatrix_rUnit⟩
+
 /-- Negative `[Nontrivial]` witness for `Bialgebra.IsUniversalRMatrix` on `SweedlerFour ℚ`. -/
 theorem exists_not_isUniversalRMatrix_sweedlerFour :
     ∃ r : (SweedlerFour ℚ ⊗[ℚ] SweedlerFour ℚ)ˣ, ¬ Bialgebra.IsUniversalRMatrix r :=

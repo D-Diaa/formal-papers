@@ -992,24 +992,31 @@ noncomputable abbrev crossingWeight (D : OrientedPDCode n) (i : Fin n) :=
 theorem crossingWeight_def (D : OrientedPDCode n) (i : Fin n) :
     D.crossingWeight i = if D.crossingSign i = 1 then cwrW else cwrR :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_def D i
+
 theorem crossingWeight_ne_zero (D : OrientedPDCode n) (i : Fin n) : D.crossingWeight i ≠ 0 :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_ne_zero D i
+
 theorem eval_one_crossingWeight (D : OrientedPDCode n) (i : Fin n) :
     MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (D.crossingWeight i) = 1 :=
   KnotTheory.TaitGraph.Oriented.eval_one_crossingWeight D i
+
 theorem cwrSqSubst_crossingWeight (D : OrientedPDCode n) (i : Fin n) :
     cwrSqSubst (D.crossingWeight i) = D.crossingWeight i ^ 2 :=
   KnotTheory.TaitGraph.Oriented.cwrSqSubst_crossingWeight D i
+
 theorem crossingWeight_mirror (D : OrientedPDCode n) (i : Fin n) :
     D.mirror.crossingWeight i = MvPolynomial.rename (Equiv.swap 0 1) (D.crossingWeight i) :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_mirror D i
+
 theorem crossingWeight_reverse (D : OrientedPDCode n) (i : Fin n) :
     D.reverse.crossingWeight i = D.crossingWeight i :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_reverse D i
+
 theorem crossingWeight_relabel (D : OrientedPDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) (i : Fin m) :
     (D.relabel half cross).crossingWeight i = D.crossingWeight (cross.symm i) :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_relabel D half cross i
+
 theorem crossingWeight_rotateCrossing (D : OrientedPDCode n) (j i : Fin n) :
     (D.rotateCrossing j).crossingWeight i = D.crossingWeight i :=
   KnotTheory.TaitGraph.Oriented.crossingWeight_rotateCrossing D j i
@@ -1041,26 +1048,32 @@ theorem whiteEdgeWeight_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternat
       else ∏ i ∈ Finset.univ.filter (fun i ↦ D.toPDCode.whiteCrossingFaces hAlt i = e),
         D.crossingWeight i :=
   KnotTheory.TaitGraph.Oriented.whiteEdgeWeight_def D hAlt e
+
 theorem blackEdgeWeight_ne_zero_of_not_isDiag (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {e : Sym2 (D.toPDCode.BlackFace hAlt)}
     (hne : ¬ e.IsDiag) : D.blackEdgeWeight hAlt e ≠ 0 :=
   KnotTheory.TaitGraph.Oriented.blackEdgeWeight_ne_zero_of_not_isDiag D hAlt (e := e) hne
+
 theorem whiteEdgeWeight_ne_zero_of_not_isDiag (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {e : Sym2 (D.toPDCode.WhiteFace hAlt)}
     (hne : ¬ e.IsDiag) : D.whiteEdgeWeight hAlt e ≠ 0 :=
   KnotTheory.TaitGraph.Oriented.whiteEdgeWeight_ne_zero_of_not_isDiag D hAlt (e := e) hne
+
 theorem eval_one_blackEdgeWeight (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     {e : Sym2 (D.toPDCode.BlackFace hAlt)} (hne : ¬ e.IsDiag) :
     MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (D.blackEdgeWeight hAlt e) = 1 :=
   KnotTheory.TaitGraph.Oriented.eval_one_blackEdgeWeight D hAlt (e := e) hne
+
 theorem eval_one_whiteEdgeWeight (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     {e : Sym2 (D.toPDCode.WhiteFace hAlt)} (hne : ¬ e.IsDiag) :
     MvPolynomial.eval (fun _ ↦ (1 : ℤ)) (D.whiteEdgeWeight hAlt e) = 1 :=
   KnotTheory.TaitGraph.Oriented.eval_one_whiteEdgeWeight D hAlt (e := e) hne
+
 theorem cwrSqSubst_blackEdgeWeight (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (e : Sym2 (D.toPDCode.BlackFace hAlt)) :
     cwrSqSubst (D.blackEdgeWeight hAlt e) = D.blackEdgeWeight hAlt e ^ 2 :=
   KnotTheory.TaitGraph.Oriented.cwrSqSubst_blackEdgeWeight D hAlt e
+
 theorem cwrSqSubst_whiteEdgeWeight (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (e : Sym2 (D.toPDCode.WhiteFace hAlt)) :
     cwrSqSubst (D.whiteEdgeWeight hAlt e) = D.whiteEdgeWeight hAlt e ^ 2 :=
@@ -1113,6 +1126,7 @@ theorem mirror_whiteEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsA
         (Sym2.map (D.mirrorBlackToWhiteEquiv hAlt) e) =
       MvPolynomial.rename (Equiv.swap 0 1) (D.blackEdgeWeight hAlt e) :=
   KnotTheory.TaitGraph.Oriented.mirror_whiteEdgeWeight_map D hAlt e
+
 theorem mirror_blackEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (e : Sym2 (D.toPDCode.WhiteFace hAlt)) :
     D.mirror.blackEdgeWeight
@@ -1120,18 +1134,21 @@ theorem mirror_blackEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsA
         (Sym2.map (D.mirrorWhiteToBlackEquiv hAlt) e) =
       MvPolynomial.rename (Equiv.swap 0 1) (D.whiteEdgeWeight hAlt e) :=
   KnotTheory.TaitGraph.Oriented.mirror_blackEdgeWeight_map D hAlt e
+
 theorem reverse_blackEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (e : Sym2 (D.toPDCode.BlackFace hAlt)) :
     D.reverse.blackEdgeWeight (by rw [D.reverse_toPDCode]; exact hAlt)
         (Sym2.map (D.reverseBlackFaceEquiv hAlt) e) =
       D.blackEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.reverse_blackEdgeWeight_map D hAlt e
+
 theorem reverse_whiteEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (e : Sym2 (D.toPDCode.WhiteFace hAlt)) :
     D.reverse.whiteEdgeWeight (by rw [D.reverse_toPDCode]; exact hAlt)
         (Sym2.map (D.reverseWhiteFaceEquiv hAlt) e) =
       D.whiteEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.reverse_whiteEdgeWeight_map D hAlt e
+
 theorem relabel_blackEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m)
     (e : Sym2 (D.toPDCode.BlackFace hAlt)) :
@@ -1140,6 +1157,7 @@ theorem relabel_blackEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.Is
         (Sym2.map (D.relabelBlackFaceEquiv hAlt half cross) e) =
       D.blackEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.relabel_blackEdgeWeight_map D hAlt half cross e
+
 theorem relabel_whiteEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m)
     (e : Sym2 (D.toPDCode.WhiteFace hAlt)) :
@@ -1148,6 +1166,7 @@ theorem relabel_whiteEdgeWeight_map (D : OrientedPDCode n) (hAlt : D.toPDCode.Is
         (Sym2.map (D.relabelWhiteFaceEquiv hAlt half cross) e) =
       D.whiteEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.relabel_whiteEdgeWeight_map D hAlt half cross e
+
 theorem rotateCrossing_blackEdgeWeight_map (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) (e : Sym2 (D.toPDCode.BlackFace hAlt)) :
     (D.rotateCrossing j).blackEdgeWeight
@@ -1155,6 +1174,7 @@ theorem rotateCrossing_blackEdgeWeight_map (D : OrientedPDCode n)
         (Sym2.map (D.rotateCrossingBlackFaceEquiv hAlt j) e) =
       D.blackEdgeWeight hAlt e :=
   KnotTheory.TaitGraph.Oriented.rotateCrossing_blackEdgeWeight_map D hAlt j e
+
 theorem rotateCrossing_whiteEdgeWeight_map (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) (e : Sym2 (D.toPDCode.WhiteFace hAlt)) :
     (D.rotateCrossing j).whiteEdgeWeight
@@ -1173,6 +1193,7 @@ theorem blackWeightedAdjMatrix_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsA
       Matrix.of fun u v ↦
         if (D.toPDCode.blackTaitGraph hAlt).Adj u v then D.blackEdgeWeight hAlt s(u, v) else 0 :=
   KnotTheory.TaitGraph.Oriented.blackWeightedAdjMatrix_def D hAlt
+
 theorem blackWeightedAdjMatrix_apply (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u v : D.toPDCode.BlackFace hAlt) :
     D.blackWeightedAdjMatrix hAlt u v =
@@ -1189,27 +1210,34 @@ theorem whiteWeightedAdjMatrix_def (D : OrientedPDCode n) (hAlt : D.toPDCode.IsA
       Matrix.of fun u v ↦
         if (D.toPDCode.whiteTaitGraph hAlt).Adj u v then D.whiteEdgeWeight hAlt s(u, v) else 0 :=
   KnotTheory.TaitGraph.Oriented.whiteWeightedAdjMatrix_def D hAlt
+
 theorem whiteWeightedAdjMatrix_apply (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u v : D.toPDCode.WhiteFace hAlt) :
     D.whiteWeightedAdjMatrix hAlt u v =
       if (D.toPDCode.whiteTaitGraph hAlt).Adj u v then D.whiteEdgeWeight hAlt s(u, v) else 0 :=
   KnotTheory.TaitGraph.Oriented.whiteWeightedAdjMatrix_apply D hAlt u v
+
 theorem transpose_blackWeightedAdjMatrix (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     Matrix.transpose (D.blackWeightedAdjMatrix hAlt) = D.blackWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.transpose_blackWeightedAdjMatrix D hAlt
+
 theorem transpose_whiteWeightedAdjMatrix (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     Matrix.transpose (D.whiteWeightedAdjMatrix hAlt) = D.whiteWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.transpose_whiteWeightedAdjMatrix D hAlt
+
 theorem blackWeightedAdjMatrix_diag (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u : D.toPDCode.BlackFace hAlt) : D.blackWeightedAdjMatrix hAlt u u = 0 :=
   KnotTheory.TaitGraph.Oriented.blackWeightedAdjMatrix_diag D hAlt u
+
 theorem whiteWeightedAdjMatrix_diag (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u : D.toPDCode.WhiteFace hAlt) : D.whiteWeightedAdjMatrix hAlt u u = 0 :=
   KnotTheory.TaitGraph.Oriented.whiteWeightedAdjMatrix_diag D hAlt u
+
 theorem blackWeightedAdjMatrix_ne_zero_iff (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u v : D.toPDCode.BlackFace hAlt) :
     D.blackWeightedAdjMatrix hAlt u v ≠ 0 ↔ (D.toPDCode.blackTaitGraph hAlt).Adj u v :=
   KnotTheory.TaitGraph.Oriented.blackWeightedAdjMatrix_ne_zero_iff D hAlt u v
+
 theorem whiteWeightedAdjMatrix_ne_zero_iff (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (u v : D.toPDCode.WhiteFace hAlt) :
     D.whiteWeightedAdjMatrix hAlt u v ≠ 0 ↔ (D.toPDCode.whiteTaitGraph hAlt).Adj u v :=
@@ -1262,6 +1290,7 @@ theorem coe_mirrorBlackTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.Is
           (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt)) =
       D.mirrorBlackToWhiteEquiv hAlt :=
   KnotTheory.TaitGraph.Oriented.coe_mirrorBlackTaitGraphIso D hAlt
+
 theorem coe_mirrorWhiteTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     (D.mirrorWhiteTaitGraphIso hAlt :
       D.toPDCode.WhiteFace hAlt →
@@ -1269,18 +1298,21 @@ theorem coe_mirrorWhiteTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.Is
           (by rw [D.mirror_toPDCode, PDCode.isAlternating_mirror_iff]; exact hAlt)) =
       D.mirrorWhiteToBlackEquiv hAlt :=
   KnotTheory.TaitGraph.Oriented.coe_mirrorWhiteTaitGraphIso D hAlt
+
 theorem coe_reverseBlackTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     (D.reverseBlackTaitGraphIso hAlt :
       D.toPDCode.BlackFace hAlt →
         D.reverse.toPDCode.BlackFace (by rw [D.reverse_toPDCode]; exact hAlt)) =
       D.reverseBlackFaceEquiv hAlt :=
   KnotTheory.TaitGraph.Oriented.coe_reverseBlackTaitGraphIso D hAlt
+
 theorem coe_reverseWhiteTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating) :
     (D.reverseWhiteTaitGraphIso hAlt :
       D.toPDCode.WhiteFace hAlt →
         D.reverse.toPDCode.WhiteFace (by rw [D.reverse_toPDCode]; exact hAlt)) =
       D.reverseWhiteFaceEquiv hAlt :=
   KnotTheory.TaitGraph.Oriented.coe_reverseWhiteTaitGraphIso D hAlt
+
 theorem coe_relabelBlackTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     (D.relabelBlackTaitGraphIso hAlt half cross :
@@ -1289,6 +1321,7 @@ theorem coe_relabelBlackTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.I
           (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt)) =
       D.relabelBlackFaceEquiv hAlt half cross :=
   KnotTheory.TaitGraph.Oriented.coe_relabelBlackTaitGraphIso D hAlt half cross
+
 theorem coe_relabelWhiteTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.IsAlternating)
     (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     (D.relabelWhiteTaitGraphIso hAlt half cross :
@@ -1297,6 +1330,7 @@ theorem coe_relabelWhiteTaitGraphIso (D : OrientedPDCode n) (hAlt : D.toPDCode.I
           (by rw [D.relabel_toPDCode, PDCode.isAlternating_relabel_iff]; exact hAlt)) =
       D.relabelWhiteFaceEquiv hAlt half cross :=
   KnotTheory.TaitGraph.Oriented.coe_relabelWhiteTaitGraphIso D hAlt half cross
+
 theorem coe_rotateCrossingBlackTaitGraphIso (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) :
     (D.rotateCrossingBlackTaitGraphIso hAlt j :
@@ -1306,6 +1340,7 @@ theorem coe_rotateCrossingBlackTaitGraphIso (D : OrientedPDCode n)
             PDCode.isAlternating_rotateCrossing_iff]; exact hAlt)) =
       D.rotateCrossingBlackFaceEquiv hAlt j :=
   KnotTheory.TaitGraph.Oriented.coe_rotateCrossingBlackTaitGraphIso D hAlt j
+
 theorem coe_rotateCrossingWhiteTaitGraphIso (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) :
     (D.rotateCrossingWhiteTaitGraphIso hAlt j :
@@ -1315,6 +1350,7 @@ theorem coe_rotateCrossingWhiteTaitGraphIso (D : OrientedPDCode n)
             PDCode.isAlternating_rotateCrossing_iff]; exact hAlt)) =
       D.rotateCrossingWhiteFaceEquiv hAlt j :=
   KnotTheory.TaitGraph.Oriented.coe_rotateCrossingWhiteTaitGraphIso D hAlt j
+
 theorem submatrix_mirror_whiteWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) :
     (D.mirror.whiteWeightedAdjMatrix
@@ -1322,6 +1358,7 @@ theorem submatrix_mirror_whiteWeightedAdjMatrix (D : OrientedPDCode n)
         (D.mirrorBlackToWhiteEquiv hAlt) (D.mirrorBlackToWhiteEquiv hAlt) =
       (D.blackWeightedAdjMatrix hAlt).map (MvPolynomial.rename (Equiv.swap 0 1)) :=
   KnotTheory.TaitGraph.Oriented.submatrix_mirror_whiteWeightedAdjMatrix D hAlt
+
 theorem submatrix_mirror_blackWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) :
     (D.mirror.blackWeightedAdjMatrix
@@ -1329,18 +1366,21 @@ theorem submatrix_mirror_blackWeightedAdjMatrix (D : OrientedPDCode n)
         (D.mirrorWhiteToBlackEquiv hAlt) (D.mirrorWhiteToBlackEquiv hAlt) =
       (D.whiteWeightedAdjMatrix hAlt).map (MvPolynomial.rename (Equiv.swap 0 1)) :=
   KnotTheory.TaitGraph.Oriented.submatrix_mirror_blackWeightedAdjMatrix D hAlt
+
 theorem submatrix_reverse_blackWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) :
     (D.reverse.blackWeightedAdjMatrix (by rw [D.reverse_toPDCode]; exact hAlt)).submatrix
         (D.reverseBlackFaceEquiv hAlt) (D.reverseBlackFaceEquiv hAlt) =
       D.blackWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.submatrix_reverse_blackWeightedAdjMatrix D hAlt
+
 theorem submatrix_reverse_whiteWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) :
     (D.reverse.whiteWeightedAdjMatrix (by rw [D.reverse_toPDCode]; exact hAlt)).submatrix
         (D.reverseWhiteFaceEquiv hAlt) (D.reverseWhiteFaceEquiv hAlt) =
       D.whiteWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.submatrix_reverse_whiteWeightedAdjMatrix D hAlt
+
 theorem submatrix_relabel_blackWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     ((D.relabel half cross).blackWeightedAdjMatrix
@@ -1348,6 +1388,7 @@ theorem submatrix_relabel_blackWeightedAdjMatrix (D : OrientedPDCode n)
         (D.relabelBlackFaceEquiv hAlt half cross) (D.relabelBlackFaceEquiv hAlt half cross) =
       D.blackWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.submatrix_relabel_blackWeightedAdjMatrix D hAlt half cross
+
 theorem submatrix_relabel_whiteWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     ((D.relabel half cross).whiteWeightedAdjMatrix
@@ -1355,6 +1396,7 @@ theorem submatrix_relabel_whiteWeightedAdjMatrix (D : OrientedPDCode n)
         (D.relabelWhiteFaceEquiv hAlt half cross) (D.relabelWhiteFaceEquiv hAlt half cross) =
       D.whiteWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.submatrix_relabel_whiteWeightedAdjMatrix D hAlt half cross
+
 theorem submatrix_rotateCrossing_blackWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) :
     ((D.rotateCrossing j).blackWeightedAdjMatrix
@@ -1363,6 +1405,7 @@ theorem submatrix_rotateCrossing_blackWeightedAdjMatrix (D : OrientedPDCode n)
         (D.rotateCrossingBlackFaceEquiv hAlt j) (D.rotateCrossingBlackFaceEquiv hAlt j) =
       D.blackWeightedAdjMatrix hAlt :=
   KnotTheory.TaitGraph.Oriented.submatrix_rotateCrossing_blackWeightedAdjMatrix D hAlt j
+
 theorem submatrix_rotateCrossing_whiteWeightedAdjMatrix (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) (j : Fin n) :
     ((D.rotateCrossing j).whiteWeightedAdjMatrix

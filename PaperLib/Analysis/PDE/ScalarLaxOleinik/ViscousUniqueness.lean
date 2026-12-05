@@ -83,19 +83,24 @@ theorem viscousWeight_le_one (x : ℝ) : viscousWeight x ≤ 1 := by
 
 private lemma one_le_sqrt_one_add_sq (x : ℝ) : 1 ≤ Real.sqrt (1 + x ^ 2) :=
   Real.sqrt_one.symm.trans_le (Real.sqrt_le_sqrt (by nlinarith))
+
 private lemma sqrt_one_add_sq_pos (x : ℝ) : 0 < Real.sqrt (1 + x ^ 2) :=
   lt_of_lt_of_le zero_lt_one (one_le_sqrt_one_add_sq x)
+
 private lemma abs_le_sqrt_one_add_sq (x : ℝ) : |x| ≤ Real.sqrt (1 + x ^ 2) :=
   (Real.sqrt_sq_eq_abs x).symm.trans_le (Real.sqrt_le_sqrt (by nlinarith))
+
 private lemma hasDerivAt_sqrt_one_add_sq (x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ Real.sqrt (1 + y ^ 2)) (x / Real.sqrt (1 + x ^ 2)) x := by
   have h1 : HasDerivAt (fun y : ℝ ↦ 1 + y ^ 2) (2 * x) x :=
     ((hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_pow 2 x)).congr_deriv (by ring)
   exact (h1.sqrt (by positivity)).congr_deriv (by field_simp)
+
 private lemma hasDerivAt_viscousWeight (x : ℝ) :
     HasDerivAt viscousWeight (-(x / Real.sqrt (1 + x ^ 2)) * viscousWeight x) x := by
   rw [viscousWeight_def]
   exact (hasDerivAt_sqrt_one_add_sq x).neg.exp.congr_deriv (by simp [mul_comm])
+
 private lemma hasDerivAt_deriv_viscousWeight (x : ℝ) :
     HasDerivAt (deriv viscousWeight)
       ((x ^ 2 / (1 + x ^ 2) - 1 / (Real.sqrt (1 + x ^ 2)) ^ 3) * viscousWeight x) x := by
@@ -160,50 +165,68 @@ end ViscousWeight
 section SmoothAbsAndCompactTest
 
 private lemma one_le_two_enat : (1 : WithTop ℕ∞) ≤ 2 := by norm_num
+
 private lemma two_le_infty_enat : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_le_infty_enat : (1 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_ne_zero_enat : (1 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma two_ne_zero_enat : (2 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma infty_ne_zero_enat : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+
 private def smoothAbs (α s : ℝ) : ℝ := Real.sqrt (s ^ 2 + α ^ 2) - α
+
 private def smoothAbsDeriv (α s : ℝ) : ℝ := s / Real.sqrt (s ^ 2 + α ^ 2)
+
 private def smoothAbsDeriv2 (α s : ℝ) : ℝ := α ^ 2 / (Real.sqrt (s ^ 2 + α ^ 2)) ^ 3
+
 private lemma sqrt_sq_add_sq_pos {α : ℝ} (hα : 0 < α) (s : ℝ) :
     0 < Real.sqrt (s ^ 2 + α ^ 2) := Real.sqrt_pos.mpr (by positivity)
+
 private lemma smoothAbs_nonneg {α : ℝ} (hα : 0 < α) (s : ℝ) : 0 ≤ smoothAbs α s := by
   have : α ≤ Real.sqrt (s ^ 2 + α ^ 2) :=
     (Real.sqrt_sq hα.le).symm.trans_le (Real.sqrt_le_sqrt (by nlinarith))
   unfold smoothAbs; linarith
+
 private lemma smoothAbs_le_abs {α : ℝ} (hα : 0 < α) (s : ℝ) : smoothAbs α s ≤ |s| := by
   have : Real.sqrt (s ^ 2 + α ^ 2) ≤ |s| + α :=
     Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith [sq_abs s, abs_nonneg s, hα]⟩
   unfold smoothAbs; linarith
+
 private lemma abs_sub_smoothAbs_le {α : ℝ} (s : ℝ) : |s| - smoothAbs α s ≤ α := by
   have : |s| ≤ Real.sqrt (s ^ 2 + α ^ 2) :=
     (Real.sqrt_sq_eq_abs s).symm.trans_le (Real.sqrt_le_sqrt (by nlinarith))
   unfold smoothAbs; linarith
+
 private lemma hasDerivAt_sqrt_sq_add_sq {α : ℝ} (hα : 0 < α) (s : ℝ) :
     HasDerivAt (fun y : ℝ ↦ Real.sqrt (y ^ 2 + α ^ 2)) (s / Real.sqrt (s ^ 2 + α ^ 2)) s := by
   have h1 : HasDerivAt (fun y : ℝ ↦ y ^ 2 + α ^ 2) (2 * s) s :=
     ((hasDerivAt_pow 2 s).add (hasDerivAt_const s (α ^ 2))).congr_deriv (by ring)
   exact (h1.sqrt (by positivity)).congr_deriv (by field_simp)
+
 private lemma hasDerivAt_smoothAbs {α : ℝ} (hα : 0 < α) (s : ℝ) :
     HasDerivAt (smoothAbs α) (smoothAbsDeriv α s) s :=
   ((hasDerivAt_sqrt_sq_add_sq hα s).sub (hasDerivAt_const s α)).congr_deriv
     (by unfold smoothAbsDeriv; ring)
+
 private lemma hasDerivAt_smoothAbsDeriv {α : ℝ} (hα : 0 < α) (s : ℝ) :
     HasDerivAt (smoothAbsDeriv α) (smoothAbsDeriv2 α s) s := by
   have hr : Real.sqrt (s ^ 2 + α ^ 2) ≠ 0 := (sqrt_sq_add_sq_pos hα s).ne'
   refine ((hasDerivAt_id s).div (hasDerivAt_sqrt_sq_add_sq hα s) hr).congr_deriv ?_
   have hsq : Real.sqrt (s ^ 2 + α ^ 2) ^ 2 = s ^ 2 + α ^ 2 := Real.sq_sqrt (by positivity)
   unfold smoothAbsDeriv2; dsimp only [id]; field_simp [hr]; rw [hsq]; ring
+
 private lemma abs_smoothAbsDeriv_le_one {α : ℝ} (hα : 0 < α) (s : ℝ) :
     |smoothAbsDeriv α s| ≤ 1 := by
   unfold smoothAbsDeriv
   rw [abs_div, abs_of_pos (sqrt_sq_add_sq_pos hα s), div_le_one (sqrt_sq_add_sq_pos hα s)]
   exact (Real.sqrt_sq_eq_abs s).symm.trans_le (Real.sqrt_le_sqrt (by nlinarith))
+
 private lemma smoothAbsDeriv2_nonneg {α : ℝ} (hα : 0 < α) (s : ℝ) : 0 ≤ smoothAbsDeriv2 α s := by
   unfold smoothAbsDeriv2; have := sqrt_sq_add_sq_pos hα s; positivity
+
 private lemma sq_mul_smoothAbsDeriv2_le {α : ℝ} (hα : 0 < α) (s : ℝ) :
     s ^ 2 * smoothAbsDeriv2 α s ≤ α := by
   unfold smoothAbsDeriv2; set r := Real.sqrt (s ^ 2 + α ^ 2)
@@ -212,34 +235,45 @@ private lemma sq_mul_smoothAbsDeriv2_le {α : ℝ} (hα : 0 < α) (s : ℝ) :
   rw [mul_div_assoc', div_le_iff₀ (pow_pos (sqrt_sq_add_sq_pos hα s) 3)]
   nlinarith [sq_nonneg s, sq_nonneg α, show s ^ 2 ≤ r ^ 2 by linarith [sq_nonneg α],
     show α ^ 2 ≤ α * r by nlinarith, show r ^ 2 * (α * r) = α * r ^ 3 by ring]
+
 private lemma contDiff_smoothAbs {α : ℝ} (hα : 0 < α) : ContDiff ℝ ∞ (smoothAbs α) :=
   (((contDiff_id.pow 2).add contDiff_const).sqrt fun s ↦ by positivity).sub contDiff_const
+
 private lemma contDiff_smoothAbsDeriv {α : ℝ} (hα : 0 < α) : ContDiff ℝ ∞ (smoothAbsDeriv α) :=
   contDiff_id.div (((contDiff_id.pow 2).add contDiff_const).sqrt fun s ↦ by positivity)
     fun s ↦ (sqrt_sq_add_sq_pos hα s).ne'
+
 private lemma contDiff_deriv_of_two {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) : ContDiff ℝ 1 (deriv g) :=
   (contDiff_succ_iff_deriv.mp (show ContDiff ℝ ((1 : WithTop ℕ∞) + 1) g from hg)).2.2
+
 private lemma contDiffOn_prod_const (x : ℝ) : ContDiffOn ℝ 2 (fun s : ℝ ↦ (s, x)) (Set.Ioi 0) :=
   contDiffOn_id.prodMk contDiffOn_const
+
 private lemma hasDerivAt_of_cd1 {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) (x : ℝ) :
     HasDerivAt g (deriv g x) x := (hg.differentiable one_ne_zero_enat x).hasDerivAt
+
 private lemma hasDerivAt_of_cd2 {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (x : ℝ) :
     HasDerivAt g (deriv g x) x := (hg.differentiable two_ne_zero_enat x).hasDerivAt
+
 private lemma hasDerivAt_prod_fst (p : ℝ × ℝ) :
     HasDerivAt (fun s : ℝ ↦ (s, p.2)) ((1 : ℝ), (0 : ℝ)) p.1 :=
   (hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2)
+
 private lemma hasDerivAt_prod_snd (p : ℝ × ℝ) :
     HasDerivAt (fun w : ℝ ↦ (p.1, w)) ((0 : ℝ), (1 : ℝ)) p.2 :=
   (hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)
+
 private lemma hasDerivAt_fst_halfSpace {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ 2 F (Set.Ioi (0 : ℝ) ×ˢ Set.univ)) {t : ℝ} (ht : 0 < t) (x : ℝ) :
     HasDerivAt (fun s ↦ F (s, x)) (deriv (fun s ↦ F (s, x)) t) t :=
   (((hF.comp (contDiffOn_prod_const x) fun _ hs ↦ ⟨hs, trivial⟩).differentiableOn
     two_ne_zero_enat).differentiableAt (isOpen_Ioi.mem_nhds ht)).hasDerivAt
+
 private lemma integral_mono_add {f g h : ℝ → ℝ} {μ : Measure ℝ} (hf : Integrable f μ)
     (hg : Integrable g μ) (hh : Integrable h μ) (hle : ∀ x, f x ≤ g x + h x) :
     ∫ x, f x ∂μ ≤ (∫ x, g x ∂μ) + ∫ x, h x ∂μ :=
   (integral_mono hf (hg.add hh) hle).trans_eq (integral_add hg hh)
+
 private lemma exists_abs_bound_of_compactSupport {g : ℝ → ℝ} (hg_cont : Continuous g)
     (hg_cs : HasCompactSupport g) : ∃ M : ℝ, 0 ≤ M ∧ ∀ x, |g x| ≤ M := by
   obtain ⟨C, hC⟩ := hg_cs.exists_bound_of_continuousOn hg_cont.continuousOn
@@ -247,6 +281,7 @@ private lemma exists_abs_bound_of_compactSupport {g : ℝ → ℝ} (hg_cont : Co
   by_cases hx : x ∈ tsupport g
   · exact (by simpa [Real.norm_eq_abs] using hC x hx : |g x| ≤ C).trans (le_max_right _ _)
   · rw [eq_zero_of_notMem_tsupport hx, abs_zero]; exact le_max_left _ _
+
 private lemma continuousOn_deriv_fst_halfSpace {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ 1 F (Set.Ioi (0 : ℝ) ×ˢ Set.univ)) :
     ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun s ↦ F (s, p.2)) p.1) (Set.Ioi (0 : ℝ) ×ˢ Set.univ) :=
@@ -254,6 +289,7 @@ private lemma continuousOn_deriv_fst_halfSpace {F : ℝ × ℝ → ℝ}
     continuousOn_const).congr fun p hp ↦ (((hF.differentiableOn one_ne_zero_enat).differentiableAt
       ((isOpen_Ioi.prod isOpen_univ).mem_nhds hp)).hasFDerivAt.comp_hasDerivAt p.1
       (hasDerivAt_prod_fst p)).deriv
+
 private lemma continuousOn_deriv_snd_halfSpace {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ 1 F (Set.Ioi (0 : ℝ) ×ˢ Set.univ)) :
     ContinuousOn (fun p : ℝ × ℝ ↦ deriv (fun w ↦ F (p.1, w)) p.2) (Set.Ioi (0 : ℝ) ×ˢ Set.univ) :=
@@ -261,6 +297,7 @@ private lemma continuousOn_deriv_snd_halfSpace {F : ℝ × ℝ → ℝ}
     continuousOn_const).congr fun p hp ↦ (((hF.differentiableOn one_ne_zero_enat).differentiableAt
       ((isOpen_Ioi.prod isOpen_univ).mem_nhds hp)).hasFDerivAt.comp_hasDerivAt p.2
       (hasDerivAt_prod_snd p)).deriv
+
 private lemma integrable_Ioc_prod_of_compact_x {g : ℝ × ℝ → ℝ} {t₀ T : ℝ} {K : Set ℝ}
     (hK : IsCompact K) (hg_cont : ContinuousOn g (Set.Icc t₀ T ×ˢ Set.univ))
     (hg_zero : ∀ p : ℝ × ℝ, p.1 ∈ Set.Icc t₀ T → p.2 ∉ K → g p = 0) :
@@ -274,6 +311,7 @@ private lemma integrable_Ioc_prod_of_compact_x {g : ℝ × ℝ → ℝ} {t₀ T 
   · rw [Set.indicator_of_mem (Set.mem_prod.mpr ⟨Set.Ioc_subset_Icc_self hp.1, hxp⟩)]
   · rw [Set.indicator_of_notMem (fun h ↦ hxp (Set.mem_prod.mp h).2),
       hg_zero p (Set.Ioc_subset_Icc_self hp.1) hxp]
+
 private lemma integrableOn_halfSpace_of_compact {F : ℝ × ℝ → ℝ} {K : Set (ℝ × ℝ)} (hK : IsCompact K)
     (hK_sub : K ⊆ Set.Ioi (0 : ℝ) ×ˢ Set.univ)
     (hF_cont : ContinuousOn F (Set.Ioi (0 : ℝ) ×ˢ Set.univ))
@@ -284,6 +322,7 @@ private lemma integrableOn_halfSpace_of_compact {F : ℝ × ℝ → ℝ} {K : Se
   by_cases hp : p ∈ K
   · rw [Set.indicator_of_mem hp]
   · rw [Set.indicator_of_notMem hp, hF_zero p hp]
+
 private lemma isViscousConservationSolutionOn_locallyIntegrable {f : ℝ → ℝ} {ε : ℝ}
     {u₀ : ℝ → ℝ} {u : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u) :
     LocallyIntegrable u₀ volume := by
@@ -292,6 +331,7 @@ private lemma isViscousConservationSolutionOn_locallyIntegrable {f : ℝ → ℝ
     (Iio_mem_nhds ENNReal.zero_lt_top)).and self_mem_nhdsWithin).exists
   exact (((hu.contDiff_slice ht_pos).continuous.continuousOn.integrableOn_compact hK).sub
     (memLp_one_iff_integrable.mp ht_lt)).congr (Eventually.of_forall fun x ↦ by simp [Pi.sub_apply])
+
 private lemma tendsto_setIntegral_abs_sub_zero_of_viscous {f : ℝ → ℝ} {ε : ℝ} {u₀ : ℝ → ℝ}
     {u : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u) {K : Set ℝ} (hK : IsCompact K) :
     Tendsto (fun t ↦ ∫ x in K, |u t x - u₀ x|) (𝓝[>] 0) (𝓝 0) := by
@@ -307,9 +347,11 @@ private lemma tendsto_setIntegral_abs_sub_zero_of_viscous {f : ℝ → ℝ} {ε 
   rw [eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
     ← ofReal_integral_norm_eq_lintegral_eNorm hint,
     ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ norm_nonneg _)]; simp [Real.norm_eq_abs]
+
 private lemma isViscousConservationSolutionOn_const (f : ℝ → ℝ) {ε : ℝ} (hε : 0 < ε) (k : ℝ) :
     IsViscousConservationSolutionOn f ε (fun _ ↦ k) (fun _ _ ↦ k) :=
   ⟨hε, contDiffOn_const, EventuallyEq.rfl, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 private lemma abs_flux_sub_le_of_bdd {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {R L : ℝ}
     (hLip : ∀ s ∈ Set.Icc (-R) R, |deriv f s| ≤ L) {a b : ℝ} (ha : |a| ≤ R) (hb : |b| ≤ R) :
     |f a - f b| ≤ L * |a - b| := by
@@ -317,6 +359,7 @@ private lemma abs_flux_sub_le_of_bdd {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {
     (fun x _ ↦ (hf.differentiable one_ne_zero_enat).differentiableAt)
     (fun x hx ↦ by simpa [Real.norm_eq_abs] using hLip x hx)
     (convex_Icc (-R) R) (abs_le.mp hb) (abs_le.mp ha)
+
 private lemma deriv_sub_viscous_pde {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {ε : ℝ} {u₀ w₀ : ℝ → ℝ}
     {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
     (hw : IsViscousConservationSolutionOn f ε w₀ w) {t : ℝ} (ht : 0 < t) (x : ℝ) :
@@ -338,6 +381,7 @@ private lemma deriv_sub_viscous_pde {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {�
       (hasDerivAt_of_cd1 (contDiff_deriv_of_two (hu.contDiff_slice ht)) x)).deriv
   have hwpde := hw.pde_eq ht x; have hupde := hu.pde_eq ht x
   simp only [smul_eq_mul] at hwpde hupde; rw [hdt, hdx, hd2]; linarith
+
 private lemma integrable_abs_mul_deriv_comb {v ψ : ℝ → ℝ} {ε L : ℝ} (hv : Continuous v)
     (hψ_cd : ContDiff ℝ 2 ψ) (hψ_cs : HasCompactSupport ψ) :
     Integrable (fun x ↦ |v x| * (ε * |deriv (deriv ψ) x| + L * |deriv ψ x|)) volume := by
@@ -350,6 +394,7 @@ private lemma integrable_abs_mul_deriv_comb {v ψ : ℝ → ℝ} {ε L : ℝ} (h
     (hv.abs.mul (continuous_const.mul hψ'_cd.continuous.abs)).integrable_of_hasCompactSupport
       (hψ_cs.deriv.comp_left abs_zero).mul_left.mul_left
   exact (h1.add h2).congr (Eventually.of_forall fun x ↦ by simp only [Pi.add_apply]; ring)
+
 private lemma slice_smoothAbs_ibp_bound {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {ε R L α : ℝ}
     (hε : 0 < ε) (hα : 0 < α) (hLip : ∀ s ∈ Set.Icc (-R) R, |deriv f s| ≤ L)
     {u₀ w₀ : ℝ → ℝ} {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
@@ -439,6 +484,7 @@ private lemma slice_smoothAbs_ibp_bound {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f
         (by simpa using hF_le)
     linarith [mul_le_mul_of_nonneg_right h2 (abs_nonneg (deriv ψ x))]
   dsimp only [comb]; linarith
+
 private lemma integral_abs_sub_mul_le_of_compactSupport {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     {ε R L : ℝ} (hε : 0 < ε) (hLip : ∀ s ∈ Set.Icc (-R) R, |deriv f s| ≤ L)
     {u₀ w₀ : ℝ → ℝ} {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
@@ -537,6 +583,7 @@ private lemma tendsto_one_div_nat_add_one :
     Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
   (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)).congr
     fun n ↦ (one_div ((n : ℝ) + 1)).symm
+
 private lemma integrable_weighted_diff {f : ℝ → ℝ} {ε R : ℝ} (hR : 0 ≤ R) {u₀ w₀ : ℝ → ℝ}
     {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
     (hw : IsViscousConservationSolutionOn f ε w₀ w) {t : ℝ} (ht : 0 < t)
@@ -549,6 +596,7 @@ private lemma integrable_weighted_diff {f : ℝ → ℝ} {ε R : ℝ} (hR : 0 �
     Real.norm_of_nonneg (mul_nonneg (by positivity) (viscousWeight_pos x).le)]
   exact mul_le_mul_of_nonneg_right
     (by linarith [abs_sub (w t x) (u t x), hw_bdd x, hu_bdd x]) (viscousWeight_pos x).le
+
 private lemma continuousOn_weighted_diff {f : ℝ → ℝ} {ε R T : ℝ} (hR : 0 ≤ R) {u₀ w₀ : ℝ → ℝ}
     {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
     (hw : IsViscousConservationSolutionOn f ε w₀ w)
@@ -567,6 +615,7 @@ private lemma continuousOn_weighted_diff {f : ℝ → ℝ} {ε R T : ℝ} (hR : 
     (Eventually.of_forall fun x ↦ ((hw.contDiffOn.sub hu.contDiffOn).continuousOn.comp
       (continuousOn_id.prodMk continuousOn_const)
       fun s (hs : s ∈ Set.Ioc 0 T) ↦ ⟨hs.1, trivial⟩).abs.mul continuousOn_const)
+
 private lemma intervalIntegrable_abs_sub_deriv_comb {f : ℝ → ℝ} {ε R L : ℝ} (hε : 0 < ε)
     (hL : 0 ≤ L) {u₀ w₀ : ℝ → ℝ} {u w : ℝ → ℝ → ℝ}
     (hu : IsViscousConservationSolutionOn f ε u₀ u)
@@ -601,11 +650,13 @@ private lemma intervalIntegrable_abs_sub_deriv_comb {f : ℝ → ℝ} {ε R L : 
       fun t (ht : t ∈ Set.Icc t₀ T) ↦ ⟨lt_of_lt_of_le ht₀ ht.1, trivial⟩).abs.mul
       continuousOn_const)
   exact hcont.intervalIntegrable_of_Icc hT
+
 private lemma integrableOn_abs_sub_init {f : ℝ → ℝ} {ε : ℝ} {u₀ : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     (hu : IsViscousConservationSolutionOn f ε u₀ u) {K : Set ℝ} (hK : IsCompact K) {t : ℝ}
     (ht : 0 < t) : IntegrableOn (fun x ↦ |u t x - u₀ x|) K volume :=
   (((hu.contDiff_slice ht).continuous.continuousOn.integrableOn_compact hK).sub
     ((isViscousConservationSolutionOn_locallyIntegrable hu).integrableOn_isCompact hK)).norm
+
 private lemma weighted_integral_le_of_pos {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {ε R L : ℝ}
     (hε : 0 < ε) (hR : 0 ≤ R) (hL : 0 ≤ L) (hLip : ∀ s ∈ Set.Icc (-R) R, |deriv f s| ≤ L)
     {u₀ w₀ : ℝ → ℝ} {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
@@ -779,6 +830,7 @@ private lemma weighted_integral_le_of_pos {f : ℝ → ℝ} (hf : ContDiff ℝ 1
       (∫ x, viscousWeight x)).const_mul ((T - t₀) * (2 * R)))
   exact le_of_tendsto_of_tendsto hlhs_tendsto (by simpa using tendsto_const_nhds.add herr_tendsto)
     (Eventually.of_forall hstep_n)
+
 private lemma tendsto_weighted_integral_zero {f : ℝ → ℝ} {ε R T : ℝ} (hR : 0 ≤ R) (hT : 0 < T)
     {u₀ w₀ : ℝ → ℝ} {u w : ℝ → ℝ → ℝ} (hu : IsViscousConservationSolutionOn f ε u₀ u)
     (hw : IsViscousConservationSolutionOn f ε w₀ w)
@@ -848,6 +900,7 @@ private lemma tendsto_weighted_integral_zero {f : ℝ → ℝ} {ε R T : ℝ} (h
   linarith [abs_add_le
     (∫ x in K, (|w t x - u t x| * viscousWeight x - |w₀ x - u₀ x| * viscousWeight x))
     (∫ x in Kᶜ, (|w t x - u t x| * viscousWeight x - |w₀ x - u₀ x| * viscousWeight x))]
+
 private lemma gronwall_of_integral_le {I : ℝ → ℝ} {I₀ K T : ℝ} (hK : 0 < K) (hT : 0 < T)
     (hI_cont : ContinuousOn I (Set.Icc 0 T))
     (hI_le : ∀ t ∈ Set.Icc 0 T, I t ≤ I₀ + K * ∫ s in (0 : ℝ)..t, I s) :
@@ -891,6 +944,7 @@ private lemma gronwall_of_integral_le {I : ℝ → ℝ} {I₀ K T : ℝ} (hK : 0
   rw [hsimp1, show K * Real.exp (K * T) * (I₀ / K) = Real.exp (K * T) * I₀ by field_simp [hK.ne'],
     show G T = ∫ s in (0 : ℝ)..T, I s from hG_eq T ⟨hT.le, le_rfl⟩] at hmul
   exact (hI_le T ⟨hT.le, le_rfl⟩).trans hmul
+
 private lemma integral_abs_sub_viscousWeight_le_of_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     {ε R L : ℝ} (hε : 0 < ε) (hR : 0 ≤ R) (hL : 0 ≤ L)
     (hLip : ∀ s ∈ Set.Icc (-R) R, |deriv f s| ≤ L)
@@ -1052,6 +1106,7 @@ private lemma deriv_comp_div_const_uncond (g : ℝ → ℝ) {ε : ℝ} (hε : ε
       rw [show ((fun y ↦ g (y / ε)) ∘ fun y ↦ ε * y) = g from
         funext fun y ↦ by simp [mul_div_cancel_left₀ y hε]] at hback; exact hd hback
     rw [deriv_zero_of_not_differentiableAt hnd, deriv_zero_of_not_differentiableAt hd, mul_zero]
+
 private lemma map_volume_div_const {ε : ℝ} (hε : 0 < ε) :
     Measure.map (fun x : ℝ ↦ x / ε) volume = ENNReal.ofReal ε • volume := by
   have hm : Measurable (fun x : ℝ ↦ x / ε) := measurable_id.div_const ε; ext s hs

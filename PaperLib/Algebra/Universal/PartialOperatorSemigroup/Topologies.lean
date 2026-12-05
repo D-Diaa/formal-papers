@@ -40,8 +40,10 @@ variable {D : Type*}
 /-- Subsets of `↥S` whose images in `D` lie in `T.intEnd hS B`. -/
 def intEndSub (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥S) := {K : Set ↥S | Subtype.val '' K ∈ T.intEnd hS B}
+
 theorem intEndSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.intEndSub hS B = {K : Set ↥S | Subtype.val '' K ∈ T.intEnd hS B} := by rfl
+
 @[simp, grind =] theorem mem_intEndSub_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (K : Set ↥S) :
     K ∈ T.intEndSub hS B ↔ Subtype.val '' K ∈ T.intEnd hS B := by rfl
@@ -49,8 +51,10 @@ theorem intEndSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.Is
 /-- Subsets of `↥S` whose images in `D` lie in `T.intAut hS B`. -/
 def intAutSub (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥S) := {K : Set ↥S | Subtype.val '' K ∈ T.intAut hS B}
+
 theorem intAutSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.intAutSub hS B = {K : Set ↥S | Subtype.val '' K ∈ T.intAut hS B} := by rfl
+
 @[simp, grind =] theorem mem_intAutSub_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (K : Set ↥S) :
     K ∈ T.intAutSub hS B ↔ Subtype.val '' K ∈ T.intAut hS B := by rfl
@@ -58,9 +62,11 @@ theorem intAutSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.Is
 /-- Subsets of `↥S` whose images in `D` are quasi-`T`-spaces containing `B ∩ S`. -/
 def subTSpaceAbove (T : PartialOperatorGenSemigroup D) (S B : Set D) : Set (Set ↥S) :=
   {K : Set ↥S | T.IsQuasiTSpace (Subtype.val '' K) ∧ Subtype.val ⁻¹' B ⊆ K}
+
 theorem subTSpaceAbove_def (T : PartialOperatorGenSemigroup D) (S B : Set D) :
     T.subTSpaceAbove S B =
       {K : Set ↥S | T.IsQuasiTSpace (Subtype.val '' K) ∧ Subtype.val ⁻¹' B ⊆ K} := by rfl
+
 @[simp, grind =] theorem mem_subTSpaceAbove_iff (T : PartialOperatorGenSemigroup D) (S B : Set D)
     (K : Set ↥S) : K ∈ T.subTSpaceAbove S B ↔
       T.IsQuasiTSpace (Subtype.val '' K) ∧ Subtype.val ⁻¹' B ⊆ K := by rfl
@@ -69,9 +75,11 @@ theorem subTSpaceAbove_def (T : PartialOperatorGenSemigroup D) (S B : Set D) :
 def gSMnSub (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.endSubmonoid hS)) :=
   {H | ∃ M ∈ T.gSMn hS B, (M : Set (Function.End S)) = Subtype.val '' H}
+
 theorem gSMnSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.gSMnSub hS B =
       {H | ∃ M ∈ T.gSMn hS B, (M : Set (Function.End S)) = Subtype.val '' H} := by rfl
+
 @[simp, grind =] theorem mem_gSMnSub_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (H : Set ↥(T.endSubmonoid hS)) : H ∈ T.gSMnSub hS B ↔
       ∃ M ∈ T.gSMn hS B, (M : Set (Function.End S)) = Subtype.val '' H := by rfl
@@ -82,9 +90,11 @@ def submonoidAbove (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSp
     (B : Set D) : Set (Set ↥(T.endSubmonoid hS)) :=
   {H | ∃ M : Submonoid (Function.End S),
     M ≤ T.galoisSubmonoid hS B ∧ (M : Set (Function.End S)) = Subtype.val '' H}
+
 theorem submonoidAbove_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.submonoidAbove hS B = {H | ∃ M : Submonoid (Function.End S),
       M ≤ T.galoisSubmonoid hS B ∧ (M : Set (Function.End S)) = Subtype.val '' H} := by rfl
+
 @[simp, grind =] theorem mem_submonoidAbove_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (H : Set ↥(T.endSubmonoid hS)) :
     H ∈ T.submonoidAbove hS B ↔ ∃ M : Submonoid (Function.End S),
@@ -94,9 +104,11 @@ theorem submonoidAbove_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS :
 def gSGrSub (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set ↥(T.autSubgroup hS)) :=
   {H | ∃ G ∈ T.gSGr hS B, (G : Set (Equiv.Perm S)) = Subtype.val '' H}
+
 theorem gSGrSub_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.gSGrSub hS B =
       {H | ∃ G ∈ T.gSGr hS B, (G : Set (Equiv.Perm S)) = Subtype.val '' H} := by rfl
+
 @[simp, grind =] theorem mem_gSGrSub_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (H : Set ↥(T.autSubgroup hS)) : H ∈ T.gSGrSub hS B ↔
       ∃ G ∈ T.gSGr hS B, (G : Set (Equiv.Perm S)) = Subtype.val '' H := by rfl
@@ -106,9 +118,11 @@ def subgroupAbove (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpa
     (B : Set D) : Set (Set ↥(T.autSubgroup hS)) :=
   {H | ∃ G : Subgroup (Equiv.Perm S),
     G ≤ T.galoisSubgroup hS B ∧ (G : Set (Equiv.Perm S)) = Subtype.val '' H}
+
 theorem subgroupAbove_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.subgroupAbove hS B = {H | ∃ G : Subgroup (Equiv.Perm S),
       G ≤ T.galoisSubgroup hS B ∧ (G : Set (Equiv.Perm S)) = Subtype.val '' H} := by rfl
+
 @[simp, grind =] theorem mem_subgroupAbove_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (H : Set ↥(T.autSubgroup hS)) :
     H ∈ T.subgroupAbove hS B ↔ ∃ G : Subgroup (Equiv.Perm S),
@@ -118,13 +132,16 @@ theorem subgroupAbove_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : 
 @[instance_reducible]
 def topoIntEnd (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     TopologicalSpace ↥S := TopologicalSpace.ofClosedSubbasis (T.intEndSub hS B)
+
 theorem topoIntEnd_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) :
     T.topoIntEnd hS B = TopologicalSpace.ofClosedSubbasis (T.intEndSub hS B) := by rfl
+
 theorem le_topoIntEnd_iff (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) {t : TopologicalSpace ↥S} :
     t ≤ T.topoIntEnd hS B ↔ ∀ K ∈ T.intEndSub hS B, IsClosed[t] K :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem isClosed_of_mem_topoIntEnd (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) {B : Set D} {K : Set ↥S} (hK : K ∈ T.intEndSub hS B) :
     IsClosed[T.topoIntEnd hS B] K := TopologicalSpace.isClosed_of_mem_ofClosedSubbasis hK
@@ -133,13 +150,16 @@ theorem isClosed_of_mem_topoIntEnd (T : PartialOperatorGenSemigroup D) {S : Set 
 @[instance_reducible]
 def topoIntAut (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     TopologicalSpace ↥S := TopologicalSpace.ofClosedSubbasis (T.intAutSub hS B)
+
 theorem topoIntAut_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) :
     T.topoIntAut hS B = TopologicalSpace.ofClosedSubbasis (T.intAutSub hS B) := by rfl
+
 theorem le_topoIntAut_iff (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) {t : TopologicalSpace ↥S} :
     t ≤ T.topoIntAut hS B ↔ ∀ K ∈ T.intAutSub hS B, IsClosed[t] K :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem isClosed_of_mem_topoIntAut (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) {B : Set D} {K : Set ↥S} (hK : K ∈ T.intAutSub hS B) :
     IsClosed[T.topoIntAut hS B] K := TopologicalSpace.isClosed_of_mem_ofClosedSubbasis hK
@@ -148,13 +168,16 @@ theorem isClosed_of_mem_topoIntAut (T : PartialOperatorGenSemigroup D) {S : Set 
 @[instance_reducible]
 def topoGSMn (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     TopologicalSpace ↥(T.endSubmonoid hS) := TopologicalSpace.ofClosedSubbasis (T.gSMnSub hS B)
+
 theorem topoGSMn_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) :
     T.topoGSMn hS B = TopologicalSpace.ofClosedSubbasis (T.gSMnSub hS B) := by rfl
+
 theorem le_topoGSMn_iff (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) {t : TopologicalSpace ↥(T.endSubmonoid hS)} :
     t ≤ T.topoGSMn hS B ↔ ∀ H ∈ T.gSMnSub hS B, IsClosed[t] H :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem isClosed_of_mem_topoGSMn (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) {B : Set D} {H : Set ↥(T.endSubmonoid hS)} (hH : H ∈ T.gSMnSub hS B) :
     IsClosed[T.topoGSMn hS B] H := TopologicalSpace.isClosed_of_mem_ofClosedSubbasis hH
@@ -163,13 +186,16 @@ theorem isClosed_of_mem_topoGSMn (T : PartialOperatorGenSemigroup D) {S : Set D}
 @[instance_reducible]
 def topoGSGr (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     TopologicalSpace ↥(T.autSubgroup hS) := TopologicalSpace.ofClosedSubbasis (T.gSGrSub hS B)
+
 theorem topoGSGr_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) :
     T.topoGSGr hS B = TopologicalSpace.ofClosedSubbasis (T.gSGrSub hS B) := by rfl
+
 theorem le_topoGSGr_iff (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) {t : TopologicalSpace ↥(T.autSubgroup hS)} :
     t ≤ T.topoGSGr hS B ↔ ∀ H ∈ T.gSGrSub hS B, IsClosed[t] H :=
   TopologicalSpace.le_ofClosedSubbasis_iff
+
 theorem isClosed_of_mem_topoGSGr (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) {B : Set D} {H : Set ↥(T.autSubgroup hS)} (hH : H ∈ T.gSGrSub hS B) :
     IsClosed[T.topoGSGr hS B] H := TopologicalSpace.isClosed_of_mem_ofClosedSubbasis hH

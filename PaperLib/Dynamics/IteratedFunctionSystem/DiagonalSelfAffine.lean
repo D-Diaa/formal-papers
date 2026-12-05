@@ -48,18 +48,26 @@ variable {ι : Type*}
 
 /-- Explicit constructor for a point $(x, y)$ in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def euclid2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x, y]
+
 lemma euclid2_def (x y : ℝ) : euclid2 x y = WithLp.toLp 2 ![x, y] := rfl
+
 @[simp, grind =] theorem euclid2_zero (x y : ℝ) : euclid2 x y 0 = x := rfl
+
 @[simp, grind =] theorem euclid2_one (x y : ℝ) : euclid2 x y 1 = y := rfl
+
 @[simp, grind =] theorem euclid2_eta (z : EuclideanSpace ℝ (Fin 2)) :
     euclid2 (z 0) (z 1) = z := by ext i; fin_cases i <;> rfl
+
 @[simp, grind =] theorem euclid2_inj {x₁ y₁ x₂ y₂ : ℝ} :
     euclid2 x₁ y₁ = euclid2 x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ :=
   ⟨fun h ↦ ⟨congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0) h,
     congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1) h⟩, fun ⟨hx, hy⟩ ↦ hx ▸ hy ▸ rfl⟩
+
 @[simp] theorem euclid2_zero_zero : euclid2 0 0 = 0 := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem euclid2_add (x₁ y₁ x₂ y₂ : ℝ) :
     euclid2 (x₁ + x₂) (y₁ + y₂) = euclid2 x₁ y₁ + euclid2 x₂ y₂ := by ext i; fin_cases i <;> rfl
+
 @[simp] theorem euclid2_smul (c x y : ℝ) : euclid2 (c * x) (c * y) = c • euclid2 x y := by
   ext i; fin_cases i <;> rfl
 
@@ -72,26 +80,35 @@ noncomputable def euclid2Equiv : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ
       let f : ℝ × ℝ → EuclideanSpace ℝ (Fin 2) := fun p ↦ p.1 • euclid2 1 0 + p.2 • euclid2 0 1
       have hf : f = fun p ↦ euclid2 p.1 p.2 := funext fun p ↦ by ext i; fin_cases i <;> simp [f]
       rw [← hf]; fun_prop }
+
 @[simp, grind =] theorem euclid2Equiv_apply (z : EuclideanSpace ℝ (Fin 2)) :
     euclid2Equiv z = (z 0, z 1) := rfl
+
 @[simp, grind =] theorem euclid2Equiv_symm_apply (p : ℝ × ℝ) :
     euclid2Equiv.symm p = euclid2 p.1 p.2 := rfl
+
 theorem biLipschitzWith_euclid2Equiv : ∃ K₁ K₂ : ℝ≥0, BiLipschitzWith K₁ K₂ euclid2Equiv :=
   ⟨_, _, biLipschitzWith_iff.mpr
     ⟨euclid2Equiv.antilipschitzWith, euclid2Equiv.toContinuousLinearMap.lipschitzWith⟩⟩
+
 theorem continuous_euclid2 : Continuous fun p : ℝ × ℝ ↦ euclid2 p.1 p.2 :=
   euclid2Equiv.symm.continuous
+
 private lemma norm_euclid2_sq (x y : ℝ) : ‖euclid2 x y‖ ^ 2 = x ^ 2 + y ^ 2 := by
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity), Fin.sum_univ_two]
   simp [Real.norm_eq_abs, sq_abs]
+
 private lemma norm_euclid2_le_add_abs (x y : ℝ) : ‖euclid2 x y‖ ≤ |x| + |y| := by
   have hsq : ‖euclid2 x y‖ ^ 2 ≤ (|x| + |y|) ^ 2 := by
     rw [norm_euclid2_sq]; nlinarith [abs_nonneg x, abs_nonneg y, sq_abs x, sq_abs y]
   nlinarith [norm_nonneg (euclid2 x y), abs_nonneg x, abs_nonneg y]
+
 private lemma abs_coord_le_norm (z : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) : |z i| ≤ ‖z‖ := by
   simpa [Real.norm_eq_abs] using PiLp.norm_apply_le z i
+
 private lemma abs_sub_coord_le_dist (z w : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     |z i - w i| ≤ dist z w := by rw [dist_eq_norm]; exact abs_coord_le_norm (z - w) i
+
 theorem isometry_euclid2_left (y : ℝ) : Isometry fun x : ℝ ↦ euclid2 x y := by
   refine Isometry.of_dist_eq fun x₁ x₂ ↦ ?_
   have hsub : euclid2 x₁ y - euclid2 x₂ y = euclid2 (x₁ - x₂) 0 := by ext i; fin_cases i <;> simp
@@ -103,34 +120,44 @@ $f_i(z_0, z_1) = (\alpha_i z_0 + t_{x, i}, \beta_i z_1 + t_{y, i})$ on `Euclidea
 -/
 noncomputable def diagAffineIFS (α β tx ty : ι → ℝ) (i : ι) (z : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := euclid2 (α i * z 0 + tx i) (β i * z 1 + ty i)
+
 lemma diagAffineIFS_def (α β tx ty : ι → ℝ) :
     diagAffineIFS α β tx ty = fun i z ↦ euclid2 (α i * z 0 + tx i) (β i * z 1 + ty i) := rfl
+
 theorem diagAffineIFS_apply (α β tx ty : ι → ℝ) (i : ι) (z : EuclideanSpace ℝ (Fin 2)) :
     diagAffineIFS α β tx ty i z = euclid2 (α i * z 0 + tx i) (β i * z 1 + ty i) := rfl
+
 @[simp, grind =] theorem diagAffineIFS_apply_zero (α β tx ty : ι → ℝ) (i : ι)
     (z : EuclideanSpace ℝ (Fin 2)) : diagAffineIFS α β tx ty i z 0 = α i * z 0 + tx i := rfl
+
 @[simp, grind =] theorem diagAffineIFS_apply_one (α β tx ty : ι → ℝ) (i : ι)
     (z : EuclideanSpace ℝ (Fin 2)) : diagAffineIFS α β tx ty i z 1 = β i * z 1 + ty i := rfl
+
 theorem diagAffineIFS_zero_eq_affineSimIFS (α β tx ty : ι → ℝ) (i : ι)
     (z : EuclideanSpace ℝ (Fin 2)) :
     diagAffineIFS α β tx ty i z 0 = affineSimIFS α tx i (z 0) := by simp [affineSimIFS_apply]
+
 theorem diagAffineIFS_one_eq_affineSimIFS (α β tx ty : ι → ℝ) (i : ι)
     (z : EuclideanSpace ℝ (Fin 2)) :
     diagAffineIFS α β tx ty i z 1 = affineSimIFS β ty i (z 1) := by simp [affineSimIFS_apply]
+
 theorem diagAffineIFS_eq_euclid2_affineSimIFS (α β tx ty : ι → ℝ) (i : ι)
     (z : EuclideanSpace ℝ (Fin 2)) : diagAffineIFS α β tx ty i z =
       euclid2 (affineSimIFS α tx i (z 0)) (affineSimIFS β ty i (z 1)) := by
   simp [diagAffineIFS_apply, affineSimIFS_apply]
+
 theorem wordMap_diagAffineIFS (α β tx ty : ι → ℝ) (w : Word ι) (z : EuclideanSpace ℝ (Fin 2)) :
     wordMap (diagAffineIFS α β tx ty) w z =
       euclid2 (wordMap (affineSimIFS α tx) w (z 0)) (wordMap (affineSimIFS β ty) w (z 1)) := by
   induction w with
   | nil => simp
   | cons i u ih => simp [wordMap_cons, ih, diagAffineIFS_eq_euclid2_affineSimIFS]
+
 @[simp, grind =] theorem wordMap_diagAffineIFS_zero (α β tx ty : ι → ℝ) (w : Word ι)
     (z : EuclideanSpace ℝ (Fin 2)) :
     wordMap (diagAffineIFS α β tx ty) w z 0 = wordMap (affineSimIFS α tx) w (z 0) := by
   rw [wordMap_diagAffineIFS, euclid2_zero]
+
 @[simp, grind =] theorem wordMap_diagAffineIFS_one (α β tx ty : ι → ℝ) (w : Word ι)
     (z : EuclideanSpace ℝ (Fin 2)) :
     wordMap (diagAffineIFS α β tx ty) w z 1 = wordMap (affineSimIFS β ty) w (z 1) := by
@@ -159,6 +186,7 @@ theorem lipschitzWith_diagAffineIFS (α β tx ty : ι → ℝ) (i : ι) :
         (sq_le_sq.mpr (by rw [abs_of_nonneg hM0]; exact le_max_right _ _)) (sq_nonneg _))
   nlinarith [norm_nonneg (diagAffineIFS α β tx ty i z - diagAffineIFS α β tx ty i w),
     mul_nonneg hM0 (norm_nonneg (z - w))]
+
 theorem isHyperbolicIFSWith_diagAffineIFS [Fintype ι] {α β tx ty : ι → ℝ}
     (hα1 : ∀ i, |α i| < 1) (hβ1 : ∀ i, |β i| < 1) :
     IsHyperbolicIFSWith (Finset.univ.sup fun i ↦ Real.toNNReal (max |α i| |β i|))
@@ -172,13 +200,17 @@ theorem isHyperbolicIFSWith_diagAffineIFS [Fintype ι] {α β tx ty : ι → ℝ
 a planar diagonal affine IFS. -/
 noncomputable def diagAffineCodingMap (α β tx ty : ι → ℝ) (ω : ℕ → ι) :
     EuclideanSpace ℝ (Fin 2) := euclid2 (affineSimCodingMap α tx ω) (affineSimCodingMap β ty ω)
+
 lemma diagAffineCodingMap_def (α β tx ty : ι → ℝ) (ω : ℕ → ι) :
     diagAffineCodingMap α β tx ty ω =
       euclid2 (affineSimCodingMap α tx ω) (affineSimCodingMap β ty ω) := rfl
+
 @[simp, grind =] theorem diagAffineCodingMap_zero (α β tx ty : ι → ℝ) (ω : ℕ → ι) :
     diagAffineCodingMap α β tx ty ω 0 = affineSimCodingMap α tx ω := rfl
+
 @[simp, grind =] theorem diagAffineCodingMap_one (α β tx ty : ι → ℝ) (ω : ℕ → ι) :
     diagAffineCodingMap α β tx ty ω 1 = affineSimCodingMap β ty ω := rfl
+
 theorem tendsto_wordMap_zero_diagAffineCodingMap [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) (ω : ℕ → ι) :
@@ -188,6 +220,7 @@ theorem tendsto_wordMap_zero_diagAffineCodingMap [Finite ι] {α β tx ty : ι �
     (continuous_euclid2.tendsto _).comp <|
       (tendsto_wordMap_zero_affineSimCodingMap_abs (t := tx) hα0 hα1 ω).prodMk_nhds
         (tendsto_wordMap_zero_affineSimCodingMap_abs (t := ty) hβ0 hβ1 ω)
+
 theorem diagAffineCodingMap_seqPrepend [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) (i : ι) (ω : ℕ → ι) :
@@ -196,6 +229,7 @@ theorem diagAffineCodingMap_seqPrepend [Finite ι] {α β tx ty : ι → ℝ}
   ext j; fin_cases j
   · simpa [diagAffineIFS_zero_eq_affineSimIFS] using affineSimCodingMap_seqPrepend_abs hα0 hα1 i ω
   · simpa [diagAffineIFS_one_eq_affineSimIFS] using affineSimCodingMap_seqPrepend_abs hβ0 hβ1 i ω
+
 theorem diagAffineCodingMap_seqAppendWord [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) (w : Word ι) (ω : ℕ → ι) :
@@ -204,11 +238,13 @@ theorem diagAffineCodingMap_seqAppendWord [Finite ι] {α β tx ty : ι → ℝ}
   ext j; fin_cases j
   · simpa using affineSimCodingMap_seqAppendWord_abs hα0 hα1 w ω
   · simpa using affineSimCodingMap_seqAppendWord_abs hβ0 hβ1 w ω
+
 theorem continuous_diagAffineCodingMap [Finite ι] [TopologicalSpace ι] [DiscreteTopology ι]
     {α β tx ty : ι → ℝ} (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) : Continuous (diagAffineCodingMap α β tx ty) :=
   continuous_euclid2.comp <| (continuous_affineSimCodingMap_abs hα0 hα1).prodMk
     (continuous_affineSimCodingMap_abs hβ0 hβ1)
+
 theorem measurable_diagAffineCodingMap [Finite ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {α β tx ty : ι → ℝ} (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) : Measurable (diagAffineCodingMap α β tx ty) :=
@@ -218,18 +254,23 @@ theorem measurable_diagAffineCodingMap [Finite ι] [MeasurableSpace ι] [Discret
 /-- Attractor $\Lambda = \mathrm{range}(\Pi)$ of a planar diagonal affine IFS. -/
 noncomputable def diagAffineAttractor (α β tx ty : ι → ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   Set.range (diagAffineCodingMap α β tx ty)
+
 lemma diagAffineAttractor_def (α β tx ty : ι → ℝ) :
     diagAffineAttractor α β tx ty = Set.range (diagAffineCodingMap α β tx ty) := rfl
+
 @[simp, grind =] theorem mem_diagAffineAttractor_iff {α β tx ty : ι → ℝ}
     {z : EuclideanSpace ℝ (Fin 2)} :
     z ∈ diagAffineAttractor α β tx ty ↔ ∃ ω : ℕ → ι, diagAffineCodingMap α β tx ty ω = z := Iff.rfl
+
 theorem isCompact_diagAffineAttractor [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
     IsCompact (diagAffineAttractor α β tx ty) := by
   let _ : TopologicalSpace ι := ⊥; have _ : DiscreteTopology ι := ⟨rfl⟩
   exact isCompact_range (continuous_diagAffineCodingMap hα0 hα1 hβ0 hβ1)
+
 theorem diagAffineAttractor_nonempty [Nonempty ι] (α β tx ty : ι → ℝ) :
     (diagAffineAttractor α β tx ty).Nonempty := Set.range_nonempty _
+
 theorem iUnion_image_diagAffineAttractor [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
     (⋃ i : ι, diagAffineIFS α β tx ty i '' diagAffineAttractor α β tx ty) =
@@ -240,6 +281,7 @@ theorem iUnion_image_diagAffineAttractor [Finite ι] {α β tx ty : ι → ℝ}
     exact ⟨seqPrepend i ω, diagAffineCodingMap_seqPrepend hα0 hα1 hβ0 hβ1 i ω⟩
   · rw [← diagAffineCodingMap_seqPrepend hα0 hα1 hβ0 hβ1 (ω 0) (seqShift ω),
       seqPrepend_zero_seqShift, hω]
+
 theorem eq_diagAffineAttractor_iff [Finite ι] [Nonempty ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
     {K : Set (EuclideanSpace ℝ (Fin 2))} : K = diagAffineAttractor α β tx ty ↔
@@ -257,6 +299,7 @@ theorem eq_diagAffineAttractor_iff [Finite ι] [Nonempty ι] {α β tx ty : ι �
     (C : Set (EuclideanSpace ℝ (Fin 2)))) ((eq_attractor_of_iUnion_image_eq (B := B₁) hhyp hU).trans
       (eq_attractor_of_iUnion_image_eq (B := B₂) hhyp
         (iUnion_image_diagAffineAttractor hα0 hα1 hβ0 hβ1)).symm)
+
 theorem diagAffineAttractor_subset_of_mapsTo [Finite ι] [Nonempty ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
     {S : Set (EuclideanSpace ℝ (Fin 2))} (hS : IsClosed S) (hne : S.Nonempty)
@@ -270,9 +313,11 @@ theorem diagAffineAttractor_subset_of_mapsTo [Finite ι] [Nonempty ι] {α β tx
   have hsub := attractor_subset_of_mapsTo hhyp hS hne hmap
   rwa [← eq_attractor_of_iUnion_image_eq (B := B) hhyp
     (iUnion_image_diagAffineAttractor hα0 hα1 hβ0 hβ1)] at hsub
+
 theorem image_proj_zero_diagAffineAttractor (α β tx ty : ι → ℝ) :
     (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0) '' diagAffineAttractor α β tx ty =
       Set.range (affineSimCodingMap α tx) := by ext x; simp [diagAffineAttractor_def]
+
 theorem image_proj_one_diagAffineAttractor (α β tx ty : ι → ℝ) :
     (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1) '' diagAffineAttractor α β tx ty =
       Set.range (affineSimCodingMap β ty) := by ext y; simp [diagAffineAttractor_def]
@@ -280,15 +325,19 @@ theorem image_proj_one_diagAffineAttractor (α β tx ty : ι → ℝ) :
 /-- Horizontal slice $\Lambda_y = \{x \in \mathbb{R} : (x, y) \in \Lambda\}$ of a planar set. -/
 def horizontalSlice (Λ : Set (EuclideanSpace ℝ (Fin 2))) (y : ℝ) : Set ℝ :=
   {x : ℝ | euclid2 x y ∈ Λ}
+
 lemma horizontalSlice_def (Λ : Set (EuclideanSpace ℝ (Fin 2))) (y : ℝ) :
     horizontalSlice Λ y = {x : ℝ | euclid2 x y ∈ Λ} := rfl
+
 @[simp, grind =] theorem mem_horizontalSlice_iff {Λ : Set (EuclideanSpace ℝ (Fin 2))} {x y : ℝ} :
     x ∈ horizontalSlice Λ y ↔ euclid2 x y ∈ Λ := Iff.rfl
+
 theorem image_euclid2_horizontalSlice (Λ : Set (EuclideanSpace ℝ (Fin 2))) (y : ℝ) :
     (fun x : ℝ ↦ euclid2 x y) '' horizontalSlice Λ y = {z ∈ Λ | z 1 = y} := by
   ext z; refine ⟨fun ⟨x, hx, h⟩ ↦ h ▸ ⟨hx, euclid2_one x y⟩, fun ⟨hzΛ, hzy⟩ ↦ ⟨z 0, ?_, ?_⟩⟩
   · rw [mem_horizontalSlice_iff, ← hzy, euclid2_eta]; exact hzΛ
   · dsimp only; rw [← hzy, euclid2_eta]
+
 theorem dimH_fiber_eq_dimH_horizontalSlice (Λ : Set (EuclideanSpace ℝ (Fin 2))) (y : ℝ) :
     dimH {z ∈ Λ | z 1 = y} = dimH (horizontalSlice Λ y) := by
   rw [← image_euclid2_horizontalSlice, (isometry_euclid2_left y).dimH_image]
@@ -297,12 +346,15 @@ theorem dimH_fiber_eq_dimH_horizontalSlice (Λ : Set (EuclideanSpace ℝ (Fin 2)
 noncomputable def bernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpace ι]
     (α β tx ty p : ι → ℝ) : Measure (EuclideanSpace ℝ (Fin 2)) :=
   (bernoulliSymMeasure p).map (diagAffineCodingMap α β tx ty)
+
 lemma bernoulliDiagSelfAffineMeasure_def [Fintype ι] [MeasurableSpace ι] (α β tx ty p : ι → ℝ) :
     bernoulliDiagSelfAffineMeasure α β tx ty p =
       (bernoulliSymMeasure p).map (diagAffineCodingMap α β tx ty) := rfl
+
 private lemma isFiniteMeasure_infinitePi_of_prob {X : ℕ → Type*} [∀ n, MeasurableSpace (X n)]
     (ν : ∀ n, Measure (X n)) [∀ n, IsProbabilityMeasure (ν n)] :
     IsFiniteMeasure (Measure.infinitePi ν) := inferInstance
+
 /-- `bernoulliDiagSelfAffineMeasure` is unconditionally a finite Borel measure on the plane. -/
 instance instIsFiniteMeasureBernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpace ι]
     (α β tx ty p : ι → ℝ) : IsFiniteMeasure (bernoulliDiagSelfAffineMeasure α β tx ty p) := by
@@ -313,6 +365,7 @@ instance instIsFiniteMeasureBernoulliDiagSelfAffineMeasure [Fintype ι] [Measura
     · exact @isFiniteMeasure_infinitePi_of_prob _ _ ν hprob
     · rw [Measure.infinitePi]; split_ifs; infer_instance
   rw [bernoulliDiagSelfAffineMeasure_def, bernoulliSymMeasure_def]; infer_instance
+
 theorem isProbabilityMeasure_bernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι] {α β tx ty p : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
@@ -322,6 +375,7 @@ theorem isProbabilityMeasure_bernoulliDiagSelfAffineMeasure [Fintype ι] [Measur
     Measure.map_apply (measurable_diagAffineCodingMap hα0 hα1 hβ0 hβ1) MeasurableSet.univ,
     preimage_univ]
   simpa using bernoulliSymMeasure_wordCylinder hp0 hp1 ([] : Word ι)
+
 theorem bernoulliDiagSelfAffineMeasure_support [Fintype ι] [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι] {α β tx ty p : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
@@ -330,6 +384,7 @@ theorem bernoulliDiagSelfAffineMeasure_support [Fintype ι] [MeasurableSpace ι]
     Measure.map_apply (measurable_diagAffineCodingMap hα0 hα1 hβ0 hβ1)
       (isCompact_diagAffineAttractor hα0 hα1 hβ0 hβ1).isClosed.measurableSet.compl,
     diagAffineAttractor_def, preimage_compl, preimage_range, compl_univ, measure_empty]
+
 theorem map_proj_zero_bernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι] {α β tx ty p : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
@@ -340,6 +395,7 @@ theorem map_proj_zero_bernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpa
   rw [bernoulliDiagSelfAffineMeasure_def,
     Measure.map_map hm0 (measurable_diagAffineCodingMap hα0 hα1 hβ0 hβ1),
     bernoulliSelfSimilarMeasure_def]; rfl
+
 theorem map_proj_one_bernoulliDiagSelfAffineMeasure [Fintype ι] [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι] {α β tx ty p : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
@@ -359,35 +415,43 @@ private lemma wordMap_append_singleton {X : Type*} (f : ι → X → X) (w : Wor
   induction w with
   | nil => simp [wordMap_cons]
   | cons a u ih => rw [List.cons_append, wordMap_cons, wordMap_cons]; exact congrArg (f a) ih
+
 private lemma wordProd_append_singleton (r : ι → ℝ) (w : Word ι) (i : ι) :
     wordProd r (w ++ [i]) = wordProd r w * r i := by
   induction w with | nil => simp | cons _ _ ih => simp [wordProd_cons, ih, mul_assoc]
+
 private lemma abs_wordProd_eq (r : ι → ℝ) (w : Word ι) :
     |wordProd r w| = wordProd (fun i ↦ |r i|) w := by
   induction w with | nil => simp | cons _ _ ih => rw [wordProd_cons, wordProd_cons, abs_mul, ih]
+
 private lemma abs_wordProd_pos {r : ι → ℝ} (hr : ∀ i, 0 < |r i|) (w : Word ι) :
     0 < |wordProd r w| := by
   rw [abs_wordProd_eq]; induction w with | nil => simp | cons i _ ih => exact mul_pos (hr i) ih
+
 private lemma abs_wordProd_le_pow {r : ι → ℝ} {q : ℝ} (hq : 0 ≤ q) (hr : ∀ i, |r i| ≤ q) :
     ∀ w : Word ι, |wordProd r w| ≤ q ^ w.length
   | [] => by simp
   | i :: u => by
     rw [wordProd_cons, abs_mul, List.length_cons, pow_succ']
     exact mul_le_mul (hr i) (abs_wordProd_le_pow hq hr u) (abs_nonneg _) hq
+
 private lemma wordProd_rpow_eq {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (s : ℝ) (w : Word ι) :
     (wordProd a w) ^ s = wordProd (fun i ↦ (a i) ^ s) w := by
   induction w with | nil => simp | cons i u ih =>
     have hu : 0 ≤ wordProd a u := by
       clear ih; induction u with | nil => simp | cons j _ ihv => exact mul_nonneg (ha j) ihv
     rw [wordProd_cons, wordProd_cons, Real.mul_rpow (ha i) hu, ih]
+
 private lemma wordProd_mul_eq (a b : ι → ℝ) (w : Word ι) :
     wordProd a w * wordProd b w = wordProd (fun i ↦ a i * b i) w := by
   induction w with | nil => simp | cons _ _ ih => simp only [wordProd_cons, ← ih]; ring
+
 private noncomputable def cutWords [Fintype ι] (P : Word ι → Bool) : ℕ → Finset (Word ι)
   | 0 => {[]}
   | n + 1 => by
       classical
       exact (cutWords P n).biUnion fun w ↦ if P w then {w} else Finset.univ.image fun i ↦ w ++ [i]
+
 private lemma subset_iUnion_cutWords {X : Type*} [Fintype ι] (P : Word ι → Bool)
     {f : ι → X → X} {K : Set X} (hK : (⋃ i : ι, f i '' K) = K) :
     ∀ n : ℕ, K ⊆ ⋃ w ∈ cutWords P n, wordMap f w '' K
@@ -400,6 +464,7 @@ private lemma subset_iUnion_cutWords {X : Type*} [Fintype ι] (P : Word ι → B
       · rcases mem_iUnion.mp (hK.symm ▸ hyK) with ⟨i, z, hzK, rfl⟩
         exact ⟨w ++ [i], Finset.mem_biUnion.mpr ⟨w, hw, by simp [hPw]⟩,
           z, hzK, wordMap_append_singleton f w i z⟩
+
 private lemma finset_sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β] (s : Finset α)
     (g : α → Finset β) {h : β → ℝ} (hh : ∀ b, 0 ≤ h b) :
     ∑ b ∈ s.biUnion g, h b ≤ ∑ a ∈ s, ∑ b ∈ g a, h b := by
@@ -410,6 +475,7 @@ private lemma finset_sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β] (
       rw [Finset.biUnion_insert, Finset.sum_insert ha]
       linarith [Finset.sum_union_inter (s₁ := g a) (s₂ := u.biUnion g) (f := h),
         Finset.sum_nonneg (s := g a ∩ u.biUnion g) fun b _ ↦ hh b]
+
 private lemma sum_wordProd_cutWords_le_one [Fintype ι] (P : Word ι → Bool)
     {c : ι → ℝ} (hc0 : ∀ i, 0 ≤ c i) (hc1 : ∑ i : ι, c i ≤ 1) :
     ∀ n : ℕ, ∑ w ∈ cutWords P n, wordProd c w ≤ 1
@@ -428,6 +494,7 @@ private lemma sum_wordProd_cutWords_le_one [Fintype ι] (P : Word ι → Bool)
       · rw [Finset.sum_image fun _ _ _ _ hij ↦ by simpa using List.append_cancel_left hij]
         simp_rw [wordProd_append_singleton, ← Finset.mul_sum]
         exact mul_le_of_le_one_right (hwc w) hc1
+
 private lemma cutWords_scale_bounds [Fintype ι] {Φ : Word ι → ℝ} {q_min q_max δ : ℝ}
     (hq0 : 0 < q_min) (hΦ0 : Φ [] = 1)
     (hΦ_step : ∀ (w : Word ι) (i : ι), q_min * Φ w ≤ Φ (w ++ [i]))
@@ -465,13 +532,16 @@ noncomputable def diagAffinityPressure [Fintype ι] (α β : ι → ℝ) (s : �
   if s ≤ 1 then max (∑ i : ι, |α i| ^ s) (∑ i : ι, |β i| ^ s)
   else if s < 2 then max (∑ i : ι, |α i| * |β i| ^ (s - 1)) (∑ i : ι, |β i| * |α i| ^ (s - 1))
   else ∑ i : ι, (|α i| * |β i|) ^ (s / 2)
+
 lemma diagAffinityPressure_def [Fintype ι] (α β : ι → ℝ) (s : ℝ) : diagAffinityPressure α β s =
     if s ≤ 1 then max (∑ i : ι, |α i| ^ s) (∑ i : ι, |β i| ^ s)
     else if s < 2 then max (∑ i : ι, |α i| * |β i| ^ (s - 1)) (∑ i : ι, |β i| * |α i| ^ (s - 1))
     else ∑ i : ι, (|α i| * |β i|) ^ (s / 2) := rfl
+
 theorem diagAffinityPressure_of_le_one [Fintype ι] (α β : ι → ℝ) {s : ℝ} (hs : s ≤ 1) :
     diagAffinityPressure α β s = max (∑ i : ι, |α i| ^ s) (∑ i : ι, |β i| ^ s) := by
   rw [diagAffinityPressure_def, ite_eq_left_iff.mpr fun h ↦ (h hs).elim]
+
 theorem diagAffinityPressure_of_mem_Icc [Fintype ι] (α β : ι → ℝ) {s : ℝ}
     (hs1 : 1 ≤ s) (hs2 : s ≤ 2) : diagAffinityPressure α β s =
       max (∑ i : ι, |α i| * |β i| ^ (s - 1)) (∑ i : ι, |β i| * |α i| ^ (s - 1)) := by
@@ -486,11 +556,13 @@ theorem diagAffinityPressure_of_mem_Icc [Fintype ι] (α β : ι → ℝ) {s : �
         Finset.sum_congr rfl fun _ _ ↦ by norm_num
       norm_num [hc, hr]
     · exact ite_eq_left_iff.mpr fun h ↦ (h hlt2).elim
+
 theorem diagAffinityPressure_of_two_le [Fintype ι] (α β : ι → ℝ) {s : ℝ} (hs : 2 ≤ s) :
     diagAffinityPressure α β s = ∑ i : ι, (|α i| * |β i|) ^ (s / 2) := by
   rw [diagAffinityPressure_def,
     ite_eq_right_iff.mpr fun h1 ↦ ((by linarith : ¬ s ≤ 1) h1).elim,
     ite_eq_right_iff.mpr fun h2 ↦ ((not_lt_of_ge hs) h2).elim]
+
 @[simp] theorem diagAffinityPressure_zero [Fintype ι] (α β : ι → ℝ) :
     diagAffinityPressure α β 0 = (Fintype.card ι : ℝ) := by
   rw [diagAffinityPressure_of_le_one α β zero_le_one]; simp
@@ -498,11 +570,13 @@ theorem diagAffinityPressure_of_two_le [Fintype ι] (α β : ι → ℝ) {s : �
 private lemma strictAnti_max {f g : ℝ → ℝ} (hf : StrictAnti f) (hg : StrictAnti g) :
     StrictAnti fun s ↦ max (f s) (g s) := fun _ _ hxy ↦
   max_lt ((hf hxy).trans_le (le_max_left _ _)) ((hg hxy).trans_le (le_max_right _ _))
+
 private lemma strictAnti_sum_rpow [Fintype ι] [Nonempty ι] {c a : ι → ℝ} (hc : ∀ i, 0 < c i)
     (ha0 : ∀ i, 0 < a i) (ha1 : ∀ i, a i < 1) {L : ℝ → ℝ} (hL : StrictMono L) :
     StrictAnti fun s ↦ ∑ i : ι, c i * (a i) ^ (L s) :=
   fun _ _ hxy ↦ Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ ↦
     mul_lt_mul_of_pos_left (Real.rpow_lt_rpow_of_exponent_gt (ha0 i) (ha1 i) (hL hxy)) (hc i)
+
 theorem continuous_diagAffinityPressure [Fintype ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hβ0 : ∀ i, 0 < |β i|) : Continuous (diagAffinityPressure α β) := by
   let f₁ : ℝ → ℝ := fun s ↦ max (∑ i : ι, |α i| ^ s) (∑ i : ι, |β i| ^ s)
@@ -525,6 +599,7 @@ theorem continuous_diagAffinityPressure [Fintype ι] {α β : ι → ℝ}
     · exact diagAffinityPressure_of_two_le α β (le_of_not_ge hs2)
   rw [heq]; refine Continuous.if_le hf₁ hg₂₃ continuous_id continuous_const fun s hs ↦ ?_
   subst hs; dsimp [g₂₃]; norm_num [f₁, f₂]
+
 private lemma strictAnti_glue {f : ℝ → ℝ} {c : ℝ} (h1 : StrictAntiOn f (Set.Iic c))
     (h2 : StrictAntiOn f (Set.Ici c)) : StrictAnti f := fun a b hab ↦ by
   by_cases hbc : b ≤ c
@@ -532,6 +607,7 @@ private lemma strictAnti_glue {f : ℝ → ℝ} {c : ℝ} (h1 : StrictAntiOn f (
   · by_cases hac : a < c
     · exact (h2 le_rfl (lt_of_not_ge hbc).le (lt_of_not_ge hbc)).trans (h1 hac.le le_rfl hac)
     · exact h2 (le_of_not_gt hac) (lt_of_not_ge hbc).le hab
+
 theorem strictAnti_diagAffinityPressure [Fintype ι] [Nonempty ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1)
     (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) : StrictAnti (diagAffinityPressure α β) := by
@@ -559,6 +635,7 @@ theorem strictAnti_diagAffinityPressure [Fintype ι] [Nonempty ι] {α β : ι �
           (hIic1 ha1.le le_rfl ha1)
       · exact hIcc12 ⟨le_of_not_gt ha1, ha⟩ ⟨(lt_of_not_ge hb1).le, hb⟩ hab
   exact strictAnti_glue hIic2 hIci2
+
 private lemma tendsto_sum_univ_zero [Fintype ι] {f : ι → ℝ → ℝ}
     (hf : ∀ i, Tendsto (f i) atTop (𝓝 0)) : Tendsto (fun s ↦ ∑ i : ι, f i s) atTop (𝓝 0) := by
   classical
@@ -595,6 +672,7 @@ noncomputable def diagAffinityDim [Fintype ι] (α β : ι → ℝ) : ℝ := by
       (∀ i, 0 < |β i|) ∧ (∀ i, |β i| < 1) then
     let _ : Nonempty ι := h.1
     (existsUnique_diagAffinityPressure_eq_one h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose else 0
+
 lemma diagAffinityDim_def [Fintype ι] (α β : ι → ℝ) : diagAffinityDim α β = by
     classical
     exact if h : Nonempty ι ∧ (∀ i, 0 < |α i|) ∧ (∀ i, |α i| < 1) ∧
@@ -602,12 +680,14 @@ lemma diagAffinityDim_def [Fintype ι] (α β : ι → ℝ) : diagAffinityDim α
       let _ : Nonempty ι := h.1
       (existsUnique_diagAffinityPressure_eq_one h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose
     else 0 := rfl
+
 theorem diagAffinityDim_nonneg [Fintype ι] (α β : ι → ℝ) : 0 ≤ diagAffinityDim α β := by
   classical
   rw [diagAffinityDim_def]; split_ifs with h
   · let _ : Nonempty ι := h.1; exact (existsUnique_diagAffinityPressure_eq_one
       h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2).choose_spec.1.1
   · exact le_rfl
+
 theorem diagAffinityPressure_diagAffinityDim_eq_one [Fintype ι] [Nonempty ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
     diagAffinityPressure α β (diagAffinityDim α β) = 1 := by
@@ -616,16 +696,19 @@ theorem diagAffinityPressure_diagAffinityDim_eq_one [Fintype ι] [Nonempty ι] {
       (∀ i, 0 < |β i|) ∧ (∀ i, |β i| < 1) := ⟨‹_›, hα0, hα1, hβ0, hβ1⟩
   rw [diagAffinityDim_def]; split_ifs
   exact (existsUnique_diagAffinityPressure_eq_one hα0 hα1 hβ0 hβ1).choose_spec.1.2
+
 theorem eq_diagAffinityDim_of_diagAffinityPressure_eq_one [Fintype ι] [Nonempty ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
     {s : ℝ} (hs : diagAffinityPressure α β s = 1) : s = diagAffinityDim α β :=
   (strictAnti_diagAffinityPressure hα0 hα1 hβ0 hβ1).injective <|
     hs.trans (diagAffinityPressure_diagAffinityDim_eq_one hα0 hα1 hβ0 hβ1).symm
+
 theorem diagAffinityPressure_lt_one_iff [Fintype ι] [Nonempty ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
     {s : ℝ} : diagAffinityPressure α β s < 1 ↔ diagAffinityDim α β < s := by
   rw [← diagAffinityPressure_diagAffinityDim_eq_one hα0 hα1 hβ0 hβ1]
   exact (strictAnti_diagAffinityPressure hα0 hα1 hβ0 hβ1).lt_iff_gt
+
 theorem one_lt_diagAffinityPressure_iff [Fintype ι] [Nonempty ι] {α β : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1)
     {s : ℝ} : 1 < diagAffinityPressure α β s ↔ s < diagAffinityDim α β := by
@@ -654,6 +737,7 @@ private lemma cover_Icc_by_closedBalls (c L ρ : ℝ) (hL : 0 ≤ L) (hρ : 0 < 
   have h2 := (div_lt_iff₀ h2ρ).mp (Nat.lt_floor_add_one ((x - (c - L)) / (2 * ρ)))
   refine mem_iUnion₂.mpr ⟨_, Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr hj_lt, rfl⟩, ?_⟩
   rw [mem_closedBall, Real.dist_eq, abs_le]; dsimp [f]; constructor <;> linarith
+
 private lemma cover_thin_rect (cx cy Lx Ly ρ : ℝ) (hLx : 0 ≤ Lx) (hLy : 0 ≤ Ly) (hρ : 0 < ρ)
     (hmin : min Lx Ly ≤ ρ) : ∃ D : Finset (ℝ × ℝ), (D.card : ℝ) ≤ max Lx Ly / ρ + 1 ∧
       Set.Icc (cx - Lx) (cx + Lx) ×ˢ Set.Icc (cy - Ly) (cy + Ly) ⊆ ⋃ p ∈ D, closedBall p ρ := by
@@ -675,6 +759,7 @@ private lemma cover_thin_rect (cx cy Lx Ly ρ : ℝ) (hLx : 0 ≤ Lx) (hLy : 0 �
     refine mem_iUnion₂.mpr ⟨(cx, y₀), Finset.mem_image_of_mem _ hy₀, ?_⟩
     rw [← closedBall_prod_same]; exact ⟨mem_closedBall.mpr
       (by rw [Real.dist_eq, abs_le]; exact ⟨by linarith [hpx.1], by linarith [hpx.2]⟩), hdy⟩
+
 private lemma exists_invariant_radius [Finite ι] {α β tx ty : ι → ℝ}
     (hα0 : ∀ i, 0 < |α i|) (hα1 : ∀ i, |α i| < 1) (hβ0 : ∀ i, 0 < |β i|) (hβ1 : ∀ i, |β i| < 1) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ z ∈ diagAffineAttractor α β tx ty, |z 0| ≤ R ∧ |z 1| ≤ R := by
@@ -682,6 +767,7 @@ private lemma exists_invariant_radius [Finite ι] {α β tx ty : ι → ℝ}
   refine ⟨max 1 C, le_max_left _ _, fun z hz ↦ ?_⟩
   have hnorm : ‖z‖ ≤ max 1 C := (mem_closedBall_zero_iff.mp (hC hz)).trans (le_max_right _ _)
   exact ⟨(abs_coord_le_norm z 0).trans hnorm, (abs_coord_le_norm z 1).trans hnorm⟩
+
 private lemma coveringNumber_le_finset_closedBall_half {X : Type*} [PseudoMetricSpace X]
     {A : Set X} {ε : ℝ≥0} (D : Finset X) (hcov : A ⊆ ⋃ p ∈ D, closedBall p ((ε : ℝ) / 2)) :
     (coveringNumber ε A : ℝ≥0∞) ≤ (D.card : ℝ≥0∞) := by
@@ -962,6 +1048,7 @@ theorem upperBoxDim_diagAffineAttractor_le_diagAffinityDim [Fintype ι] [Nonempt
           Real.coe_toNNReal s ((diagAffinityDim_nonneg α β).trans hs_gt.le)]
     refine hle_s.trans ((ENNReal.ofReal_le_ofReal (min_le_right _ _)).trans_eq ?_)
     rw [ENNReal.ofReal_add (diagAffinityDim_nonneg α β) η.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+
 /-- **Falconer--Miao Hausdorff dimension upper bound**:
 $\dim_{\mathrm{H}}(\Lambda) \le \dim_{\mathrm{Aff}}(\alpha, \beta)$. -/
 theorem dimH_diagAffineAttractor_le_diagAffinityDim [Fintype ι] [Nonempty ι] {α β tx ty : ι → ℝ}

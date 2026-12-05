@@ -45,29 +45,37 @@ variable {nr nc : ℕ}
 /-- Two-dimensional circular sample auto-correlation on `Fin nr × Fin nc` under modular addition. -/
 def sampleCircAutocorr2D (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) : ℝ :=
   ((nr * nc : ℕ) : ℝ)⁻¹ * ∑ p : Fin nr × Fin nc, e p * e (p.1 + l.1, p.2 + l.2)
+
 theorem sampleCircAutocorr2D_def (nr nc : ℕ) : sampleCircAutocorr2D (nr := nr) (nc := nc) =
     fun e l ↦ ((nr * nc : ℕ) : ℝ)⁻¹ * ∑ p, e p * e (p.1 + l.1, p.2 + l.2) := by rfl
+
 @[simp, grind =] theorem sampleCircAutocorr2D_apply (e : Fin nr × Fin nc → ℝ)
     (l : Fin nr × Fin nc) : sampleCircAutocorr2D e l =
       ((nr * nc : ℕ) : ℝ)⁻¹ * ∑ p : Fin nr × Fin nc, e p * e (p.1 + l.1, p.2 + l.2) := by rfl
+
 /-- Iterated row-column sum form of `sampleCircAutocorr2D`. -/
 theorem sampleCircAutocorr2D_apply_prod (e : Fin nr × Fin nc → ℝ) (l : Fin nr) (m : Fin nc) :
     sampleCircAutocorr2D e (l, m) = ((nr * nc : ℕ) : ℝ)⁻¹ *
       ∑ i : Fin nr, ∑ j : Fin nc, e (i, j) * e (i + l, j + m) := by
   simp only [sampleCircAutocorr2D_apply, Fintype.sum_prod_type]
+
 theorem sampleCircAutocorr2D_zero_signal (l : Fin nr × Fin nc) :
     sampleCircAutocorr2D (0 : Fin nr × Fin nc → ℝ) l = 0 := by simp [sampleCircAutocorr2D_apply]
+
 /-- Quadratic scaling: `sampleCircAutocorr2D (c • e) l = c ^ 2 * sampleCircAutocorr2D e l`. -/
 theorem sampleCircAutocorr2D_smul (c : ℝ) (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     sampleCircAutocorr2D (c • e) l = c ^ 2 * sampleCircAutocorr2D e l := by
   simp only [sampleCircAutocorr2D_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma grid_cast_pos (nr nc : ℕ) [NeZero nr] [NeZero nc] :
     (0 : ℝ) < ((nr * nc : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.mul_pos (NeZero.pos nr) (NeZero.pos nc))
+
 /-- Normalized 2D circular auto-correlation `ρ_l(e) = a_l(e) / a_{(0,0)}(e)` (`0` when `e = 0`). -/
 def normCircAutocorr2D [NeZero nr] [NeZero nc]
     (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) : ℝ :=
   sampleCircAutocorr2D e l / sampleCircAutocorr2D e (0, 0)
+
 theorem normCircAutocorr2D_def (nr nc : ℕ) [NeZero nr] [NeZero nc] :
     normCircAutocorr2D (nr := nr) (nc := nc) =
       fun e l ↦ sampleCircAutocorr2D e l / sampleCircAutocorr2D e (0, 0) := by rfl
@@ -75,6 +83,7 @@ section NeZeroGrid
 variable [NeZero nr] [NeZero nc]
 @[simp, grind =] theorem normCircAutocorr2D_apply (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     normCircAutocorr2D e l = sampleCircAutocorr2D e l / sampleCircAutocorr2D e (0, 0) := by rfl
+
 /-- At zero lag `(0, 0)`, `sampleCircAutocorr2D` equals the mean squared amplitude. -/
 theorem sampleCircAutocorr2D_zero_lag (e : Fin nr × Fin nc → ℝ) :
     sampleCircAutocorr2D e (0, 0) = ((nr * nc : ℕ) : ℝ)⁻¹ * ∑ p : Fin nr × Fin nc, e p ^ 2 := by
@@ -85,11 +94,13 @@ private lemma sampleCircAutocorr2D_zero_sub_eq (e : Fin nr × Fin nc → ℝ) (c
   rw [sampleCircAutocorr2D_zero_lag, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, nsmul_eq_mul, mul_sub, ← mul_assoc,
     inv_mul_cancel₀ (grid_cast_pos nr nc).ne', one_mul]
+
 /-- Zero-lag sample circular auto-correlation is nonnegative. -/
 theorem sampleCircAutocorr2D_zero_lag_nonneg (e : Fin nr × Fin nc → ℝ) :
     0 ≤ sampleCircAutocorr2D e (0, 0) := by
   rw [sampleCircAutocorr2D_zero_lag]
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Zero-lag sample circular auto-correlation is strictly positive iff `e ≠ 0`. -/
 theorem sampleCircAutocorr2D_zero_lag_pos_iff (e : Fin nr × Fin nc → ℝ) :
     0 < sampleCircAutocorr2D e (0, 0) ↔ e ≠ 0 := by
@@ -97,6 +108,7 @@ theorem sampleCircAutocorr2D_zero_lag_pos_iff (e : Fin nr × Fin nc → ℝ) :
   refine ⟨fun hpos he ↦ by subst he; simp at hpos, fun hne ↦ ?_⟩
   obtain ⟨p, hp⟩ : ∃ p, e p ≠ 0 := by by_contra h; push Not at h; exact hne (funext h)
   exact Finset.sum_pos' (fun q _ ↦ sq_nonneg (e q)) ⟨p, Finset.mem_univ p, sq_pos_of_ne_zero hp⟩
+
 /-- Lag inversion symmetry `sampleCircAutocorr2D e (-l) = sampleCircAutocorr2D e l`. -/
 theorem sampleCircAutocorr2D_neg_lag (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     sampleCircAutocorr2D e (-l) = sampleCircAutocorr2D e l := by
@@ -105,6 +117,7 @@ theorem sampleCircAutocorr2D_neg_lag (e : Fin nr × Fin nc → ℝ) (l : Fin nr 
   change e p * e (p.1 + (-l).1, p.2 + (-l).2) = e (p + -l) * e ((p + -l).1 + l.1, (p + -l).2 + l.2)
   rw [show (p + -l).1 + l.1 = p.1 by simp, show (p + -l).2 + l.2 = p.2 by simp,
     Prod.mk.eta, mul_comm]; rfl
+
 /-- Cauchy–Schwarz / AM–GM bound: `|sampleCircAutocorr2D e l| ≤ sampleCircAutocorr2D e (0, 0)`. -/
 theorem abs_sampleCircAutocorr2D_le (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     |sampleCircAutocorr2D e l| ≤ sampleCircAutocorr2D e (0, 0) := by
@@ -120,27 +133,33 @@ theorem abs_sampleCircAutocorr2D_le (e : Fin nr × Fin nc → ℝ) (l : Fin nr �
         sq_abs (e p), sq_abs (e (p.1 + l.1, p.2 + l.2))]
   have hsum := (Finset.abs_sum_le_sum_abs _ _).trans hle
   rw [← Finset.sum_div, Finset.sum_add_distrib, hshift] at hsum; linarith
+
 /-- Ratio of raw circular correlation to squared Frobenius energy. -/
 theorem normCircAutocorr2D_eq_div_sum_sq (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     normCircAutocorr2D e l = (∑ p : Fin nr × Fin nc, e p * e (p.1 + l.1, p.2 + l.2)) /
       ∑ p, e p ^ 2 := by
   rw [normCircAutocorr2D_apply, sampleCircAutocorr2D_apply, sampleCircAutocorr2D_zero_lag,
     mul_div_mul_left _ _ (inv_ne_zero (grid_cast_pos nr nc).ne')]
+
 theorem normCircAutocorr2D_zero_signal (l : Fin nr × Fin nc) :
     normCircAutocorr2D (nr := nr) (nc := nc) 0 l = 0 := by simp [normCircAutocorr2D_apply]
+
 /-- At zero lag `(0, 0)`, every nonzero array satisfies `normCircAutocorr2D e (0, 0) = 1`. -/
 theorem normCircAutocorr2D_zero_lag {e : Fin nr × Fin nc → ℝ} (he : e ≠ 0) :
     normCircAutocorr2D e (0, 0) = 1 :=
   div_self ((sampleCircAutocorr2D_zero_lag_pos_iff e).mpr he).ne'
+
 /-- Lag inversion symmetry `normCircAutocorr2D e (-l) = normCircAutocorr2D e l`. -/
 theorem normCircAutocorr2D_neg_lag (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     normCircAutocorr2D e (-l) = normCircAutocorr2D e l := by
   rw [normCircAutocorr2D_apply, normCircAutocorr2D_apply, sampleCircAutocorr2D_neg_lag]
+
 /-- Scale invariance of `normCircAutocorr2D`: for `c ≠ 0`, `ρ_l(c • e) = ρ_l(e)`. -/
 theorem normCircAutocorr2D_smul {c : ℝ} (hc : c ≠ 0) (e : Fin nr × Fin nc → ℝ)
     (l : Fin nr × Fin nc) : normCircAutocorr2D (c • e) l = normCircAutocorr2D e l := by
   rw [normCircAutocorr2D_apply, normCircAutocorr2D_apply, sampleCircAutocorr2D_smul,
     sampleCircAutocorr2D_smul, mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
 /-- Uniform unit bound `|normCircAutocorr2D e l| ≤ 1` for every real array `e` (including `0`). -/
 theorem abs_normCircAutocorr2D_le_one (e : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     |normCircAutocorr2D e l| ≤ 1 := by
@@ -161,11 +180,14 @@ private lemma integrable_pow_of_memLp {P : Measure Ω} [IsProbabilityMeasure P] 
     Integrable (fun ω ↦ (f ω) ^ k) P :=
   ((hf.mono_exponent (by exact_mod_cast hkp : (k : ℝ≥0∞) ≤ p)).integrable_norm_pow hk0).mono'
     (hf.aestronglyMeasurable.pow k) (Eventually.of_forall fun _ ↦ by simp [norm_pow])
+
 private lemma integrable_add_fun {P : Measure Ω} {f g : Ω → ℝ}
     (hf : Integrable f P) (hg : Integrable g P) : Integrable (fun ω ↦ f ω + g ω) P := hf.add hg
+
 private lemma hasLaw_integral_pow {P : Measure Ω} {Y : Ω → ℝ} {μ : Measure ℝ} {k : ℕ}
     (h : HasLaw Y μ P) : ∫ ω, (Y ω) ^ k ∂P = ∫ x, x ^ k ∂μ :=
   h.integral_comp (f := fun x : ℝ ↦ x ^ k) (continuous_pow k).measurable.aestronglyMeasurable
+
 private lemma integral_sq_sub_const_sq {P : Measure Ω} [IsProbabilityMeasure P] {f : Ω → ℝ}
     (hf : MemLp f 4 P) {σ : ℝ} (h2 : ∫ ω, (f ω) ^ 2 ∂P = σ ^ 2) :
     ∫ ω, ((f ω) ^ 2 - σ ^ 2) ^ 2 ∂P = (∫ ω, (f ω) ^ 4 ∂P) - σ ^ 4 := by
@@ -176,6 +198,7 @@ private lemma integral_sq_sub_const_sq {P : Measure Ω} [IsProbabilityMeasure P]
       fun ω ↦ ((f ω) ^ 4 - 2 * σ ^ 2 * (f ω) ^ 2) + σ ^ 4 by ext; ring,
     integral_add h1 (integrable_const _), integral_sub h4 (h2i.const_mul _),
     integral_const_mul, integral_const, h2]; simp only [probReal_univ, one_smul]; ring
+
 private lemma memLp_four_mul_of_indepFun {P : Measure Ω} [IsProbabilityMeasure P] {f g : Ω → ℝ}
     (hf : MemLp f 4 P) (hg : MemLp g 4 P) (hind : IndepFun f g P) :
     MemLp (fun ω ↦ f ω * g ω) 4 P := by
@@ -201,19 +224,26 @@ theorem isWhiteNoiseField2D_def (X : Fin nr × Fin nc → Ω → ℝ) (P : Measu
     IsWhiteNoiseField2D X P σ M4 = (iIndepFun X P ∧ (∀ p, MemLp (X p) 4 P) ∧
       (∀ p, ∫ ω, X p ω ∂P = 0) ∧ (∀ p, ∫ ω, (X p ω) ^ 2 ∂P = σ ^ 2) ∧
       (∀ p, ∫ ω, (X p ω) ^ 4 ∂P ≤ M4)) := by rfl
+
 @[simp, grind =] theorem isWhiteNoiseField2D_iff : IsWhiteNoiseField2D X P σ M4 ↔
     iIndepFun X P ∧ (∀ p, MemLp (X p) 4 P) ∧ (∀ p, ∫ ω, X p ω ∂P = 0) ∧
       (∀ p, ∫ ω, (X p ω) ^ 2 ∂P = σ ^ 2) ∧ (∀ p, ∫ ω, (X p ω) ^ 4 ∂P ≤ M4) := Iff.rfl
 namespace IsWhiteNoiseField2D
 theorem iIndepFun (h : IsWhiteNoiseField2D X P σ M4) : ProbabilityTheory.iIndepFun X P := h.1
+
 theorem memLp_four (h : IsWhiteNoiseField2D X P σ M4) (p) : MemLp (X p) 4 P := h.2.1 p
+
 theorem memLp_two [IsProbabilityMeasure P] (h : IsWhiteNoiseField2D X P σ M4) (p) :
     MemLp (X p) 2 P := (h.memLp_four p).mono_exponent (by norm_num)
+
 theorem integral_eq_zero (h : IsWhiteNoiseField2D X P σ M4) (p) : ∫ ω, X p ω ∂P = 0 := h.2.2.1 p
+
 theorem integral_sq_eq (h : IsWhiteNoiseField2D X P σ M4) (p) :
     ∫ ω, (X p ω) ^ 2 ∂P = σ ^ 2 := h.2.2.2.1 p
+
 theorem integral_pow_four_le (h : IsWhiteNoiseField2D X P σ M4) (p) :
     ∫ ω, (X p ω) ^ 4 ∂P ≤ M4 := h.2.2.2.2 p
+
 /-- By Cauchy–Schwarz on any site of a nonempty grid, `σ ^ 4 ≤ M4`. -/
 theorem pow_four_le [NeZero nr] [NeZero nc] [IsProbabilityMeasure P]
     (hX : IsWhiteNoiseField2D X P σ M4) : σ ^ 4 ≤ M4 := by
@@ -410,6 +440,7 @@ theorem IsWhiteNoiseField2D.integral_sq_sampleCircAutocorr2D_of_ne_zero_le
   rw [hX.integral_sq_sampleCircAutocorr2D_of_ne_zero hl]
   refine div_le_div_of_nonneg_right ?_ (grid_cast_pos nr nc).le
   split_ifs <;> nlinarith [pow_nonneg (sq_nonneg σ) 2]
+
 /-- Unified mean-square error bound for `sampleCircAutocorr2D`. -/
 theorem IsWhiteNoiseField2D.integral_sq_sub_sampleCircAutocorr2D_le [IsProbabilityMeasure P]
     (hX : IsWhiteNoiseField2D X P σ M4) (l : Fin nr × Fin nc) :
@@ -569,6 +600,7 @@ theorem IsWhiteNoiseField2D.integral_pow_four_sub_sampleCircAutocorr2D_zero_le {
     (by linarith [hM8 (0, 0), show (0 : ℝ) ≤ ∫ ω, (X (0, 0) ω) ^ 8 ∂P from
       integral_nonneg fun _ ↦ by positivity, show (0 : ℝ) ≤ σ ^ 8 by positivity])
     (by push_cast at hbound ⊢; linarith)
+
 /-- **Off-diagonal fourth-moment `O(1 / (nr * nc)²)` bound** (requiring only `L⁴` moments) via
 greedy 3-coloring: `𝔼[a_l(X)⁴] ≤ 27 * (M4² + 3 * σ⁸) / (nr * nc)²` for `l ≠ (0, 0)`. -/
 theorem IsWhiteNoiseField2D.integral_pow_four_sampleCircAutocorr2D_of_ne_zero_le
@@ -866,6 +898,7 @@ theorem tendstoInMeasure_sampleCircAutocorr2D_gaussian
       (fun _ ↦ if l 0 = (0, 0) then σ ^ 2 else 0) :=
   tendstoInMeasure_sampleCircAutocorr2D
     (fun k ↦ isWhiteNoiseField2D_of_hasLaw_gaussianReal (hind k) (hlaw k)) hl hgrid
+
 /-- Gaussian specialization: convergence in probability of `normCircAutocorr2D` (`σ ≠ 0`). -/
 theorem tendstoInMeasure_normCircAutocorr2D_gaussian (hσ : σ ≠ 0)
     (hgrid : Tendsto (fun k ↦ nr k * nc k) atTop atTop) :
@@ -873,6 +906,7 @@ theorem tendstoInMeasure_normCircAutocorr2D_gaussian (hσ : σ ≠ 0)
       (fun _ ↦ if l 0 = (0, 0) then 1 else 0) :=
   tendstoInMeasure_normCircAutocorr2D hσ
     (fun k ↦ isWhiteNoiseField2D_of_hasLaw_gaussianReal (hind k) (hlaw k)) hl hgrid
+
 /-- Gaussian specialization: almost-sure convergence of `sampleCircAutocorr2D` (injective grids). -/
 theorem ae_tendsto_sampleCircAutocorr2D_gaussian_of_injective
     (hinj : Function.Injective fun k : ℕ ↦ (nr k, nc k)) :
@@ -882,6 +916,7 @@ theorem ae_tendsto_sampleCircAutocorr2D_gaussian_of_injective
     (fun k ↦ isWhiteNoiseField2D_of_hasLaw_gaussianReal (hind k) (hlaw k))
     (fun k p ↦ (memLp_eight_and_integral_of_hasLaw_gaussianReal (hlaw k p)).1)
     (fun k p ↦ (memLp_eight_and_integral_of_hasLaw_gaussianReal (hlaw k p)).2.le) hl hinj
+
 /-- Gaussian specialization: almost-sure convergence of `normCircAutocorr2D` (injective grids). -/
 theorem ae_tendsto_normCircAutocorr2D_gaussian_of_injective (hσ : σ ≠ 0)
     (hinj : Function.Injective fun k : ℕ ↦ (nr k, nc k)) :
@@ -909,6 +944,7 @@ theorem unitImpulse2D_normCircAutocorr2D (l : Fin 2 × Fin 2) :
       simp [δ, sampleCircAutocorr2D_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
   have h0 : sampleCircAutocorr2D δ (0, 0) = 1 / 4 := by simp [δ, sampleCircAutocorr2D_apply]
   exact ⟨hs, by rw [normCircAutocorr2D_apply, hs, h0]; split_ifs <;> norm_num⟩
+
 /-- Non-white constant signal witness on `Fin 2 × Fin 2`: both auto-correlations equal `1`. -/
 theorem constOne2D_normCircAutocorr2D (l : Fin 2 × Fin 2) :
     sampleCircAutocorr2D (fun _ : Fin 2 × Fin 2 ↦ (1 : ℝ)) l = 1 ∧
@@ -916,6 +952,7 @@ theorem constOne2D_normCircAutocorr2D (l : Fin 2 × Fin 2) :
   have h1 (m) : sampleCircAutocorr2D (fun _ : Fin 2 × Fin 2 ↦ (1 : ℝ)) m = 1 := by
     simp [sampleCircAutocorr2D_apply, Fintype.card_prod]
   exact ⟨h1 l, by rw [normCircAutocorr2D_apply, h1 l, h1 (0, 0), div_one]⟩
+
 /-- Stochastic witness: coordinate projections on `Measure.pi` of `gaussianReal`. -/
 theorem isWhiteNoiseField2D_pi_gaussianReal (nr nc : ℕ) (σ : ℝ) :
     IsWhiteNoiseField2D (fun p (ω : Fin nr × Fin nc → ℝ) ↦ ω p)
@@ -928,6 +965,7 @@ theorem isWhiteNoiseField2D_pi_gaussianReal (nr nc : ℕ) (σ : ℝ) :
   exact isWhiteNoiseField2D_of_hasLaw_gaussianReal
     (iIndepFun_pi (μ := μ) (X := fun _ ↦ id) fun _ ↦ measurable_id.aemeasurable)
     fun p ↦ ⟨(measurable_pi_apply p).aemeasurable, (measurePreserving_eval μ p).map_eq⟩
+
 /-- Negative non-tautology witness on `Fin 2 × Fin 2`: a constant `1` field under a probability
 measure fails zero-mean whiteness for every `(σ, M4)`. -/
 theorem not_isWhiteNoiseField2D_const_one (σ M4 : ℝ) :

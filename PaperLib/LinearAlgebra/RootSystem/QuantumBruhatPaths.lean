@@ -966,10 +966,12 @@ private lemma len_ge_q (x : P.weylGroup) {γ : ι} (hγ : b.IsPos γ) :
       ((weylCoxeterSystem P b).length (x * ofIdx P γ) : ℤ) := by
   have h := intCast_length_sub_two_mul_height_add_one_le_mul_ofIdx P b hcomm x γ
   rwa [posRootAbs_of_isPos P b hγ] at h
+
 private lemma q_len_eq {x : P.weylGroup} {γ : ι} (hq : IsQuantumEdge P b x γ) :
     ((weylCoxeterSystem P b).length (x * ofIdx P γ) : ℤ) =
       ((weylCoxeterSystem P b).length x : ℤ) - 2 * b.height γ + 1 := by
   have h := hq.length_eq; rwa [height_flip_eq_height_of_comm P b hcomm] at h
+
 private lemma mk_q {x : P.weylGroup} {γ : ι} (hγ : b.IsPos γ)
     (heq : ((weylCoxeterSystem P b).length (x * ofIdx P γ) : ℤ) =
       ((weylCoxeterSystem P b).length x : ℤ) - 2 * b.height γ + 1) :

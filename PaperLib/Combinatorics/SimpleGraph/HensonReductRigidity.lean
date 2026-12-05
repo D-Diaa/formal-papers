@@ -225,7 +225,9 @@ private def IsActive (n : ℕ) (c : Fin 4) : Prop :=
   c = 1 ∨ c = 2 ∨ (4 ≤ n ∧ c = 3)
 
 private lemma isActive_one (n : ℕ) : IsActive n 1 := Or.inl rfl
+
 private lemma isActive_two (n : ℕ) : IsActive n 2 := Or.inr (Or.inl rfl)
+
 private lemma isActive_three {n : ℕ} (h4 : 4 ≤ n) : IsActive n 3 := Or.inr (Or.inr ⟨h4, rfl⟩)
 
 private lemma isActive_pos {n : ℕ} {c : Fin 4} (hc : IsActive n c) : (0 : Fin 4) < c := by

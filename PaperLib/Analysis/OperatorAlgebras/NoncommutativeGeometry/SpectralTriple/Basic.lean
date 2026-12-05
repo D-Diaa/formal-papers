@@ -51,6 +51,7 @@ variable {B H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 def connesLipENorm [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (b : B) : ℝ≥0∞ := by
   classical exact if h : D.IsOperatorLipschitz (π b) then (‖D.commutatorCLM hd h‖₊ : ℝ≥0∞) else ⊤
+
 /-- If `π b` is `D`-Lipschitz, `L_{D, π}(b)` equals the operator norm of `[D, π b]_ext`. -/
 @[simp, grind =] theorem connesLipENorm_of_isOperatorLipschitz [NonUnitalNonAssocSemiring B]
     [Module ℂ B] [Star B] (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
@@ -59,6 +60,7 @@ def connesLipENorm [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
   classical dsimp [connesLipENorm]; split_ifs with h'
   · rfl
   · exact False.elim (h' h)
+
 /-- If `π b` is not `D`-Lipschitz, `L_{D, π}(b) = ⊤`. -/
 theorem connesLipENorm_of_not_isOperatorLipschitz [NonUnitalNonAssocSemiring B] [Module ℂ B]
     [Star B] (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) {b : B}
@@ -66,6 +68,7 @@ theorem connesLipENorm_of_not_isOperatorLipschitz [NonUnitalNonAssocSemiring B] 
   classical dsimp [connesLipENorm]; split_ifs with h'
   · exact False.elim (h h')
   · rfl
+
 /-- Definitional piecewise formula for Connes's extended Lip-seminorm `connesLipENorm`. -/
 theorem connesLipENorm_def [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (b : B)
@@ -74,6 +77,7 @@ theorem connesLipENorm_def [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
   split_ifs with h
   · exact connesLipENorm_of_isOperatorLipschitz π D hd h
   · exact connesLipENorm_of_not_isOperatorLipschitz π D hd h
+
 /-- Connes's extended Lip-seminorm `L_{D, π}(b)` is finite iff `π b` is `D`-Lipschitz. -/
 @[simp, grind =] theorem connesLipENorm_lt_top_iff [NonUnitalNonAssocSemiring B] [Module ℂ B]
     [Star B] (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (b : B) :
@@ -83,6 +87,7 @@ theorem connesLipENorm_def [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     exact ⟨fun _ ↦ h, fun _ ↦ ENNReal.coe_lt_top⟩
   · rw [connesLipENorm_of_not_isOperatorLipschitz π D hd h]
     exact ⟨fun hlt ↦ False.elim (lt_irrefl ⊤ hlt), fun h' ↦ False.elim (h h')⟩
+
 /-- Connes's extended Lip-seminorm vanishes at `0`. -/
 @[simp] theorem connesLipENorm_zero [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) :
@@ -90,6 +95,7 @@ theorem connesLipENorm_def [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
   have h0 : D.IsOperatorLipschitz (π 0) := map_zero π ▸ LinearPMap.IsOperatorLipschitz.zero D
   rw [connesLipENorm_of_isOperatorLipschitz π D hd h0, LinearPMap.commutatorCLM_congr hd h0
     (LinearPMap.IsOperatorLipschitz.zero D) (map_zero π), D.commutatorCLM_zero]; simp
+
 /-- Subadditivity of Connes's extended Lip-seminorm. -/
 theorem connesLipENorm_add_le [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (a b : B) :
@@ -104,6 +110,7 @@ theorem connesLipENorm_add_le [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star
     connesLipENorm_of_isOperatorLipschitz π D hd hb, ← ENNReal.coe_add, ENNReal.coe_le_coe,
     LinearPMap.commutatorCLM_congr hd hab (ha.add hb) (map_add π a b), D.commutatorCLM_add]
   exact nnNorm_add_le _ _
+
 /-- Complex scalar homogeneity `L_{D, π}(c • b) = ‖c‖ₑ * L_{D, π}(b)` (with `0 * ⊤ = 0`). -/
 theorem connesLipENorm_smul [NonUnitalNonAssocRing B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (c : ℂ) (b : B) :
@@ -120,6 +127,7 @@ theorem connesLipENorm_smul [NonUnitalNonAssocRing B] [Module ℂ B] [Star B]
     rw [connesLipENorm_of_not_isOperatorLipschitz π D hd hncb,
       connesLipENorm_of_not_isOperatorLipschitz π D hd hb,
       ENNReal.mul_top (by simpa [eNorm_eq_zero] using hc)]
+
 /-- For self-adjoint `D`, Connes's extended Lip-seminorm is invariant under `star`. -/
 @[simp] theorem connesLipENorm_star [NonUnitalNonAssocSemiring B] [Module ℂ B] [StarRing B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) {D : H →ₗ.[ℂ] H} (hD : IsSelfAdjoint D) (b : B) :
@@ -135,6 +143,7 @@ theorem connesLipENorm_smul [NonUnitalNonAssocRing B] [Module ℂ B] [Star B]
       have hss := hsb.star hD; rwa [map_star, star_star] at hss
     rw [connesLipENorm_of_not_isOperatorLipschitz π D hD.dense_domain hnsb,
       connesLipENorm_of_not_isOperatorLipschitz π D hD.dense_domain hb]
+
 /-- **Leibniz inequality** `L_{D, π}(a * b) ≤ ‖a‖ₑ * L_{D, π}(b) + L_{D, π}(a) * ‖b‖ₑ`. -/
 theorem connesLipENorm_mul_le [NonUnitalCStarAlgebra B] (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) (a b : B) :
@@ -160,6 +169,7 @@ theorem connesLipENorm_mul_le [NonUnitalCStarAlgebra B] (π : B →⋆ₙₐ[ℂ
       (mul_le_mul_of_nonneg_left (NonUnitalStarAlgHom.nnNorm_apply_le π b) zero_le))
     ((nnNorm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_right (NonUnitalStarAlgHom.nnNorm_apply_le π a) zero_le)))
+
 /-- Whenever `π b` intertwines `D` with itself, `L_{D, π}(b) = 0`. -/
 theorem connesLipENorm_eq_zero_of_commute [NonUnitalNonAssocSemiring B] [Module ℂ B] [Star B]
     (π : B →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H) (hd : Dense (D.domain : Set H)) {b : B}
@@ -176,19 +186,23 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 @[expose] def SpectralTriple.antiunitaryConjCLM (J : H ≃ₗᵢ⋆[ℂ] H) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   J.toLinearIsometry.toContinuousLinearMap.comp
     (T.comp J.symm.toLinearIsometry.toContinuousLinearMap)
+
 /-- Evaluation formula `(J T J⁻¹) x = J (T (J⁻¹ x))` for `antiunitaryConjCLM`. -/
 @[simp, grind =] theorem SpectralTriple.antiunitaryConjCLM_apply (J : H ≃ₗᵢ⋆[ℂ] H)
     (T : H →L[ℂ] H) (x : H) : SpectralTriple.antiunitaryConjCLM J T x = J (T (J.symm x)) := rfl
+
 /-- Antiunitary conjugation preserves the operator norm of a bounded operator. -/
 @[simp] theorem SpectralTriple.norm_antiunitaryConjCLM (J : H ≃ₗᵢ⋆[ℂ] H) (T : H →L[ℂ] H) :
     ‖SpectralTriple.antiunitaryConjCLM J T‖ = ‖T‖ :=
   (ContinuousLinearMap.opNorm_linearIsometryEquiv_comp J _).trans
     (T.opNorm_comp_linearIsometryEquiv J.symm)
+
 /-- Antiunitary conjugation is multiplicative on bounded operators. -/
 @[simp] theorem SpectralTriple.antiunitaryConjCLM_mul (J : H ≃ₗᵢ⋆[ℂ] H) (S₁ S₂ : H →L[ℂ] H) :
     SpectralTriple.antiunitaryConjCLM J (S₁ * S₂) =
       SpectralTriple.antiunitaryConjCLM J S₁ * SpectralTriple.antiunitaryConjCLM J S₂ := by
   ext x; simp [mul_apply_eq_comp]
+
 /-- Antiunitary conjugation commutes with the Hilbert-space adjoint `star`. -/
 @[simp] theorem SpectralTriple.star_antiunitaryConjCLM [CompleteSpace H] (J : H ≃ₗᵢ⋆[ℂ] H)
     (T : H →L[ℂ] H) : star (SpectralTriple.antiunitaryConjCLM J T) =
@@ -223,6 +237,7 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
   /-- Local compactness of the resolvent: `π(a) (z I - D)⁻¹` is compact for every nonreal `z`. -/
   isCompactOperator_rep_mul_resolvent (a : A) {z : ℂ} (hz : z.im ≠ 0) :
     IsCompactOperator ⇑(rep a * dirac.resolvent z)
+
 /-- An **even spectral triple** over `A` on `H` equips `SpectralTriple A H` with a grading `γ`. -/
 @[ext] structure EvenSpectralTriple extends SpectralTriple A H where
   /-- The `ℤ/2`-grading operator `γ : H →L[ℂ] H`. -/
@@ -243,8 +258,10 @@ namespace SpectralTriple
 variable (S : SpectralTriple A H)
 /-- A spectral triple is **compact** when `S.dirac` has compact resolvent. -/
 @[expose] def IsCompact : Prop := S.dirac.HasCompactResolvent
+
 /-- Characterization of `S.IsCompact` as `S.dirac.HasCompactResolvent`. -/
 @[simp, grind =] theorem isCompact_iff : S.IsCompact ↔ S.dirac.HasCompactResolvent := Iff.rfl
+
 /-- Constructor for a compact spectral triple from `D.HasCompactResolvent`. -/
 @[expose] def ofHasCompactResolvent (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (hD : IsSelfAdjoint D) (hlip : ∀ a : A, D.IsOperatorLipschitz (π a))
@@ -252,21 +269,27 @@ variable (S : SpectralTriple A H)
   rep := π; dirac := D; isSelfAdjoint_dirac := hD; isOperatorLipschitz_rep := hlip
   isCompactOperator_rep_mul_resolvent a {_z} hz :=
     (hc.isCompactOperator_resolvent (hD.mem_resolventSet_of_im_ne_zero hz)).mul_left (π a)
+
 /-- The representation of `ofHasCompactResolvent π D hD hlip hc` is `π`. -/
 @[simp] theorem ofHasCompactResolvent_rep (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (hD hlip hc) : (ofHasCompactResolvent π D hD hlip hc).rep = π := rfl
+
 /-- The Dirac operator of `ofHasCompactResolvent π D hD hlip hc` is `D`. -/
 @[simp] theorem ofHasCompactResolvent_dirac (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (hD hlip hc) : (ofHasCompactResolvent π D hD hlip hc).dirac = D := rfl
+
 /-- `ofHasCompactResolvent` produces a compact spectral triple. -/
 theorem isCompact_ofHasCompactResolvent (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H) (D : H →ₗ.[ℂ] H)
     (hD : IsSelfAdjoint D) (hlip : ∀ a : A, D.IsOperatorLipschitz (π a))
     (hc : D.HasCompactResolvent) : (ofHasCompactResolvent π D hD hlip hc).IsCompact := hc
+
 /-- The domain of `S.dirac` is dense in `H`. -/
 theorem dense_domain : Dense (S.dirac.domain : Set H) := S.isSelfAdjoint_dirac.dense_domain
+
 /-- Every represented element `S.rep a` preserves `S.dirac.domain`. -/
 theorem rep_mem_domain (a : A) (x : S.dirac.domain) : S.rep a x ∈ S.dirac.domain :=
   (S.isOperatorLipschitz_rep a).map_mem_domain x
+
 /-- Mirror compactness condition: `(z I - D)⁻¹ π(a)` is compact for every `a` and `z.im ≠ 0`. -/
 theorem isCompactOperator_resolvent_mul_rep {A' : Type*} [NonUnitalNonAssocSemiring A']
     [Module ℂ A'] [InvolutiveStar A'] (S' : SpectralTriple A' H) (a : A') {z : ℂ} (hz : z.im ≠ 0) :
@@ -277,32 +300,39 @@ theorem isCompactOperator_resolvent_mul_rep {A' : Type*} [NonUnitalNonAssocSemir
     S'.isSelfAdjoint_dirac.adjoint_resolvent
       (S'.isSelfAdjoint_dirac.mem_resolventSet_of_im_ne_zero (hcz : RCLike.im _ ≠ 0)),
     RCLike.conj_conj] at hst
+
 /-- The bounded extended commutator `[D, π(a)]_ext : H →L[ℂ] H` of a spectral triple. -/
 @[expose] def commutator (a : A) : H →L[ℂ] H :=
   S.dirac.commutatorCLM S.dense_domain (S.isOperatorLipschitz_rep a)
+
 /-- Definitional unfolding of `S.commutator a` as `S.dirac.commutatorCLM`. -/
 theorem commutator_def (a : A) :
     S.commutator a = S.dirac.commutatorCLM S.dense_domain (S.isOperatorLipschitz_rep a) := rfl
+
 /-- On `x : S.dirac.domain`, `S.commutator a` acts by `D (π a x) - π a (D x)`. -/
 @[simp, grind =] theorem apply_commutator_domain (a : A) (x : S.dirac.domain) :
     S.commutator a (x : H) = S.dirac ⟨S.rep a x, S.rep_mem_domain a x⟩ - S.rep a (S.dirac x) :=
   S.dirac.commutatorCLM_apply_coe S.dense_domain (S.isOperatorLipschitz_rep a) x
+
 /-- The commutator `S.commutator 0` vanishes. -/
 @[simp] theorem commutator_zero : S.commutator 0 = 0 := by
   rw [commutator_def, LinearPMap.commutatorCLM_congr S.dense_domain _
     (LinearPMap.IsOperatorLipschitz.zero S.dirac) (map_zero S.rep), S.dirac.commutatorCLM_zero]
+
 /-- Additivity of `S.commutator`: `[D, π(a + b)]_ext = [D, π(a)]_ext + [D, π(b)]_ext`. -/
 @[simp] theorem commutator_add (a b : A) :
     S.commutator (a + b) = S.commutator a + S.commutator b := by
   rw [commutator_def, LinearPMap.commutatorCLM_congr S.dense_domain _
     ((S.isOperatorLipschitz_rep a).add (S.isOperatorLipschitz_rep b)) (map_add S.rep a b),
     S.dirac.commutatorCLM_add]; rfl
+
 /-- Complex scalar homogeneity of `S.commutator`: `[D, π(c • a)]_ext = c • [D, π(a)]_ext`. -/
 @[simp] theorem commutator_smul {A' : Type*} [NonUnitalNonAssocRing A'] [Module ℂ A']
     [Star A'] (S' : SpectralTriple A' H) (c : ℂ) (a : A') :
     S'.commutator (c • a) = c • S'.commutator a := by
   rw [commutator_def, LinearPMap.commutatorCLM_congr S'.dense_domain _
     ((S'.isOperatorLipschitz_rep a).smul c) (map_smul S'.rep c a), S'.dirac.commutatorCLM_smul]; rfl
+
 /-- Leibniz rule for `S.commutator`:
 `[D, π(a * b)]_ext = [D, π(a)]_ext π(b) + π(a) [D, π(b)]_ext`. -/
 @[simp] theorem commutator_mul (a b : A) :
@@ -310,19 +340,23 @@ theorem commutator_def (a : A) :
   rw [commutator_def, LinearPMap.commutatorCLM_congr S.dense_domain _
     ((S.isOperatorLipschitz_rep a).mul (S.isOperatorLipschitz_rep b)) (map_mul S.rep a b),
     S.dirac.commutatorCLM_mul]; rfl
+
 /-- Adjoint rule for `S.commutator`: `[D, π(star a)]_ext = -star [D, π(a)]_ext`. -/
 @[simp] theorem commutator_star (a : A) : S.commutator (star a) = -star (S.commutator a) := by
   rw [commutator_def, LinearPMap.commutatorCLM_congr S.dense_domain _
     ((S.isOperatorLipschitz_rep a).star S.isSelfAdjoint_dirac) (map_star S.rep a),
     S.dirac.commutatorCLM_star S.isSelfAdjoint_dirac (S.isOperatorLipschitz_rep a)]; rfl
+
 /-- Connes's submodule of differential one-forms `Ω¹_D(A) = span_ℂ {π(a) [D, π(b)]_ext}`. -/
 @[expose] def oneForms {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A'] [Star A']
     (S' : SpectralTriple A' H) : Submodule ℂ (H →L[ℂ] H) :=
   Submodule.span ℂ {ω : H →L[ℂ] H | ∃ a b : A', ω = S'.rep a * S'.commutator b}
+
 /-- Generators `π(a) [D, π(b)]_ext` belong to `S'.oneForms`. -/
 theorem rep_mul_commutator_mem_oneForms {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A'] [Star A']
     (S' : SpectralTriple A' H) (a b : A') : S'.rep a * S'.commutator b ∈ S'.oneForms :=
   Submodule.subset_span ⟨a, b, rfl⟩
+
 /-- Left `π(A)`-module closure of `Ω¹_D(A)`. -/
 theorem mul_mem_oneForms_left {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A'] [Star A']
     (S' : SpectralTriple A' H) (x : A') {ω : H →L[ℂ] H}
@@ -331,6 +365,7 @@ theorem mul_mem_oneForms_left {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A'
     (fun u v _ _ hu hv ↦ by rw [mul_add]; exact S'.oneForms.add_mem hu hv)
     (fun c u _ hu ↦ by rw [mul_smul_comm]; exact S'.oneForms.smul_mem c hu) hω
   rintro _ ⟨a, b, rfl⟩; rw [← mul_assoc, ← map_mul]; exact S'.rep_mul_commutator_mem_oneForms _ b
+
 /-- Right `π(A)`-module closure of `Ω¹_D(A)` via the Leibniz identity. -/
 theorem mul_mem_oneForms_right {A' : Type*} [NonUnitalRing A'] [Module ℂ A'] [Star A']
     (S' : SpectralTriple A' H) (x : A') {ω : H →L[ℂ] H} (hω : ω ∈ S'.oneForms) :
@@ -357,12 +392,15 @@ variable {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [Comple
       LinearPMap.resolvent_unitaryConj U
         (S.isSelfAdjoint_dirac.mem_resolventSet_of_im_ne_zero (z := z) hz), ← map_mul]
     exact (S.isCompactOperator_rep_mul_resolvent a hz).conjStarAlgEquiv U
+
 /-- The representation of `S.conj U` is `S.rep` conjugated by `U.conjStarAlgEquiv`. -/
 @[simp] theorem conj_rep_apply (U : H ≃ₗᵢ[ℂ] H') (a : A) :
     (S.conj U).rep a = U.conjStarAlgEquiv (S.rep a) := rfl
+
 /-- The Dirac operator of `S.conj U` is `LinearPMap.unitaryConj U S.dirac`. -/
 @[simp] theorem conj_dirac (U : H ≃ₗᵢ[ℂ] H') :
     (S.conj U).dirac = LinearPMap.unitaryConj U S.dirac := rfl
+
 /-- Unitary conjugation preserves compactness of a spectral triple. -/
 theorem isCompact_conj_iff (U : H ≃ₗᵢ[ℂ] H') : (S.conj U).IsCompact ↔ S.IsCompact := by
   rw [isCompact_iff, isCompact_iff, conj_dirac,
@@ -385,15 +423,19 @@ end Conj
         (S.isSelfAdjoint_dirac.mem_resolventSet_of_im_ne_zero (z := z) hz)
         (hD'.mem_resolventSet_of_im_ne_zero (z := z) hz), ← mul_assoc]
     exact (S.isCompactOperator_rep_mul_resolvent a hz).mul_right _
+
 /-- Bounded perturbation leaves the representation `S.rep` unchanged. -/
 @[simp] theorem perturb_rep (V : H →L[ℂ] H) (hV) : (S.perturb V hV).rep = S.rep := rfl
+
 /-- The Dirac operator of `S.perturb V hV` is `(V : H →ₗ[ℂ] H) +ᵥ S.dirac`. -/
 @[simp] theorem perturb_dirac (V : H →L[ℂ] H) (hV) :
     (S.perturb V hV).dirac = (V : H →ₗ[ℂ] H) +ᵥ S.dirac := rfl
+
 /-- The commutator of `S.perturb V hV` adds `V * S.rep a - S.rep a * V` to `S.commutator a`. -/
 @[simp] theorem perturb_commutator (V : H →L[ℂ] H) (hV : IsSelfAdjoint V) (a : A) :
     (S.perturb V hV).commutator a = S.commutator a + (V * S.rep a - S.rep a * V) :=
   LinearPMap.commutatorCLM_vadd V S.dense_domain (S.isOperatorLipschitz_rep a) _
+
 /-- Compactness of a spectral triple is preserved under bounded self-adjoint perturbations. -/
 theorem IsCompact.perturb {S : SpectralTriple A H} (hS : S.IsCompact) (V : H →L[ℂ] H)
     (hV : IsSelfAdjoint V) : (S.perturb V hV).IsCompact := by
@@ -403,6 +445,7 @@ theorem IsCompact.perturb {S : SpectralTriple A H} (hS : S.IsCompact) (V : H →
     LinearPMap.resolvent_vadd_eq_resolvent_mul V
       S.isSelfAdjoint_dirac.I_mem_resolventSet hD'.I_mem_resolventSet]
   exact (hS.isCompactOperator_resolvent S.isSelfAdjoint_dirac.I_mem_resolventSet).mul_right _
+
 /-- Finite-dimensional constructor for a compact spectral triple on domain `⊤`. -/
 @[expose] def ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀ : IsSelfAdjoint D₀) : SpectralTriple A H :=
@@ -410,13 +453,16 @@ theorem IsCompact.perturb {S : SpectralTriple A H} (hS : S.IsCompact) (V : H →
     (fun a ↦ LinearPMap.IsOperatorLipschitz.toPMap_top D₀ (π a))
     (.of_isCompactOperator_resolvent (LinearPMap.isSelfAdjoint_toPMap_top hD₀).I_mem_resolventSet
       (isCompactOperator_of_locallyCompactSpace_dom _))
+
 /-- The representation of `ofFiniteDimensional π D₀ hD₀` is `π`. -/
 @[simp] theorem ofFiniteDimensional_rep [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀) : (ofFiniteDimensional π D₀ hD₀).rep = π := rfl
+
 /-- The Dirac operator of `ofFiniteDimensional π D₀ hD₀` is `(D₀ : H →ₗ[ℂ] H).toPMap ⊤`. -/
 @[simp] theorem ofFiniteDimensional_dirac [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀) : (ofFiniteDimensional π D₀ hD₀).dirac = (D₀ : H →ₗ[ℂ] H).toPMap ⊤ :=
   rfl
+
 /-- `ofFiniteDimensional` produces a compact spectral triple. -/
 theorem isCompact_ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀ : IsSelfAdjoint D₀) : (ofFiniteDimensional π D₀ hD₀).IsCompact :=
@@ -455,9 +501,11 @@ variable {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [Comple
         ⟨E.grading y, E.grading_mem_domain y⟩ from Subtype.ext (by simp [y]),
       LinearPMap.unitaryConj_apply, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply,
       U.symm_apply_apply, E.dirac_grading y, map_neg]
+
 /-- The underlying spectral triple of `E.conj U` is `E.toSpectralTriple.conj U`. -/
 @[simp] theorem conj_toSpectralTriple (U : H ≃ₗᵢ[ℂ] H') :
     (E.conj U).toSpectralTriple = E.toSpectralTriple.conj U := rfl
+
 /-- The grading operator of `E.conj U` is `U.conjStarAlgEquiv E.grading`. -/
 @[simp] theorem conj_grading (U : H ≃ₗᵢ[ℂ] H') :
     (E.conj U).grading = U.conjStarAlgEquiv E.grading := rfl
@@ -479,12 +527,15 @@ end Conj
       neg_add]; simp only [ContinuousLinearMap.coe_coe]
     have h := congrArg (fun L : H →L[ℂ] H ↦ L y) hγV
     simp only [_root_.neg_apply, mul_apply_eq_comp] at h; rw [neg_eq_iff_eq_neg.mp h.symm]
+
 /-- The underlying spectral triple of `E.perturb V hV hγV` is `E.toSpectralTriple.perturb V hV`. -/
 @[simp] theorem perturb_toSpectralTriple (V : H →L[ℂ] H) (hV hγV) :
     (E.perturb V hV hγV).toSpectralTriple = E.toSpectralTriple.perturb V hV := rfl
+
 /-- Bounded odd perturbation leaves the grading operator `E.grading` unchanged. -/
 @[simp] theorem perturb_grading (V : H →L[ℂ] H) (hV hγV) :
     (E.perturb V hV hγV).grading = E.grading := rfl
+
 /-- Finite-dimensional constructor for an even spectral triple. -/
 @[expose] def ofFiniteDimensional [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀ : IsSelfAdjoint D₀) (γ : H →L[ℂ] H) (hγ : IsSelfAdjoint γ)
@@ -496,12 +547,14 @@ end Conj
   dirac_grading := fun ⟨x, _⟩ ↦ by
     have h := congrArg (fun L : H →L[ℂ] H ↦ L x) hγD
     simp only [_root_.neg_apply, mul_apply_eq_comp] at h; exact neg_eq_iff_eq_neg.mp h.symm
+
 /-- The underlying spectral triple of `EvenSpectralTriple.ofFiniteDimensional` is
 `SpectralTriple.ofFiniteDimensional π D₀ hD₀`. -/
 @[simp] theorem ofFiniteDimensional_toSpectralTriple [FiniteDimensional ℂ H]
     (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H) (D₀ : H →L[ℂ] H) (hD₀) (γ : H →L[ℂ] H) (hγ hγγ hγπ hγD) :
     (ofFiniteDimensional π D₀ hD₀ γ hγ hγγ hγπ hγD).toSpectralTriple =
       SpectralTriple.ofFiniteDimensional π D₀ hD₀ := rfl
+
 /-- The grading operator of `EvenSpectralTriple.ofFiniteDimensional` is `γ`. -/
 @[simp] theorem ofFiniteDimensional_grading [FiniteDimensional ℂ H] (π : A →⋆ₙₐ[ℂ] H →L[ℂ] H)
     (D₀ : H →L[ℂ] H) (hD₀) (γ : H →L[ℂ] H) (hγ hγγ hγπ hγD) :
@@ -533,18 +586,23 @@ namespace RealStructure
 variable {S : SpectralTriple A H} {ε ε' : ℤ} (R : S.RealStructure ε ε')
 /-- The opposite representation map `π°(b) := J π(b^*) J⁻¹ : H →L[ℂ] H`. -/
 @[expose] def oppRep (b : A) : H →L[ℂ] H := antiunitaryConjCLM R.conj (S.rep (star b))
+
 /-- Definitional unfolding of `R.oppRep b` as `antiunitaryConjCLM R.conj (S.rep (star b))`. -/
 theorem oppRep_def (b : A) : R.oppRep b = antiunitaryConjCLM R.conj (S.rep (star b)) := rfl
+
 /-- Evaluation formula `R.oppRep b x = R.conj (S.rep (star b) (R.conj.symm x))`. -/
 @[simp, grind =] theorem oppRep_apply (b : A) (x : H) :
     R.oppRep b x = R.conj (S.rep (star b) (R.conj.symm x)) := rfl
+
 /-- Explicit inverse formula `J⁻¹ x = ε • J x` from `J² = ε I` and `ε² = 1`. -/
 theorem conj_symm_apply (x : H) : R.conj.symm x = ε • R.conj x :=
   R.conj.symm_apply_eq.mpr <| by rw [map_zsmul, R.conj_conj, smul_smul, ← sq, R.eps_sq, one_smul]
+
 /-- `J⁻¹` preserves `S.dirac.domain`. -/
 theorem conj_symm_mem_domain (x : S.dirac.domain) : R.conj.symm x ∈ S.dirac.domain := by
   rw [R.conj_symm_apply, ← Int.cast_smul_eq_zsmul ℂ]
   exact S.dirac.domain.smul_mem (ε : ℂ) (R.conj_mem_domain x)
+
 /-- `D (J⁻¹ x) = ε' • J⁻¹ (D x)` on `S.dirac.domain`. -/
 theorem dirac_conj_symm (x : S.dirac.domain) :
     S.dirac ⟨R.conj.symm x, R.conj_symm_mem_domain x⟩ = ε' • R.conj.symm (S.dirac x) := by
@@ -553,24 +611,29 @@ theorem dirac_conj_symm (x : S.dirac.domain) :
       Subtype.ext (by simp [R.conj_symm_apply, Int.cast_smul_eq_zsmul ℂ]),
     S.dirac.map_smul, R.dirac_conj x, R.conj_symm_apply, ← Int.cast_smul_eq_zsmul ℂ ε',
     ← Int.cast_smul_eq_zsmul ℂ ε, ← Int.cast_smul_eq_zsmul ℂ ε', smul_comm]
+
 /-- The opposite representation sends `0` to `0`. -/
 @[simp] theorem oppRep_zero {A' : Type*} [NonUnitalNonAssocSemiring A'] [Module ℂ A']
     [StarAddMonoid A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') :
     R'.oppRep 0 = 0 := by ext x; simp
+
 /-- Additivity of the opposite representation `R'.oppRep`. -/
 @[simp] theorem oppRep_add {A' : Type*} [NonUnitalNonAssocSemiring A'] [Module ℂ A']
     [StarAddMonoid A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') (a b : A') :
     R'.oppRep (a + b) = R'.oppRep a + R'.oppRep b := by ext x; simp
+
 /-- Anti-multiplicativity of the opposite representation: `π°(a * b) = π°(b) * π°(a)`. -/
 @[simp] theorem oppRep_mul {A' : Type*} [NonUnitalNonAssocSemiring A'] [Module ℂ A'] [StarRing A']
     {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') (a b : A') :
     R'.oppRep (a * b) = R'.oppRep b * R'.oppRep a := by
   rw [oppRep_def, star_mul, map_mul, antiunitaryConjCLM_mul, ← oppRep_def, ← oppRep_def]
+
 /-- The opposite representation commutes with `star`: `π°(star b) = star (π°(b))`. -/
 @[simp] theorem oppRep_star {A' : Type*} [NonUnitalNonAssocSemiring A'] [Module ℂ A']
     [InvolutiveStar A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') (b : A') :
     R'.oppRep (star b) = star (R'.oppRep b) := by
   rw [oppRep_def, oppRep_def, star_antiunitaryConjCLM, ← map_star, star_star]
+
 /-- Bundled `⋆`-representation `Aᵐᵒᵖ →⋆ₙₐ[ℂ] H →L[ℂ] H` of the opposite `⋆`-algebra `Aᵐᵒᵖ`. -/
 @[expose] def oppNonUnitalStarAlgHom {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A']
     [StarRing A'] [StarModule ℂ A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') :
@@ -582,10 +645,12 @@ theorem dirac_conj_symm (x : S.dirac.domain) :
     ext x; rw [oppRep_apply, MulOpposite.unop_smul, star_smul, map_smul, _root_.smul_apply,
       map_smulₛₗ, Complex.star_def, RCLike.conj_conj, MonoidHom.id_apply, _root_.smul_apply,
       oppRep_apply]
+
 /-- Evaluating `R'.oppNonUnitalStarAlgHom` at `b : A'ᵐᵒᵖ` yields `R'.oppRep b.unop`. -/
 @[simp] theorem oppNonUnitalStarAlgHom_apply {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A']
     [StarRing A'] [StarModule ℂ A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε')
     (b : A'ᵐᵒᵖ) : R'.oppNonUnitalStarAlgHom b = R'.oppRep b.unop := rfl
+
 private theorem dirac_oppRep_sub (b : A)
     (hdom : ∀ x : S.dirac.domain, R.oppRep b x ∈ S.dirac.domain) (x : S.dirac.domain) :
     S.dirac ⟨R.oppRep b x, hdom x⟩ - R.oppRep b (S.dirac x) =
@@ -598,6 +663,7 @@ private theorem dirac_oppRep_sub (b : A)
   change S.dirac ⟨R.oppRep b x, hdom x⟩ = _ at h1
   rw [h1, oppRep_apply, hds, map_zsmul, map_zsmul, ← smul_sub, ← map_sub,
     ← S.apply_commutator_domain (star b) y]; rfl
+
 /-- Every opposite-algebra operator `R.oppRep b = J π(b^*) J⁻¹` is `S.dirac`-Lipschitz. -/
 theorem isOperatorLipschitz_oppRep (b : A) : S.dirac.IsOperatorLipschitz (R.oppRep b) := by
   have hdom (x : S.dirac.domain) : R.oppRep b x ∈ S.dirac.domain :=
@@ -606,12 +672,14 @@ theorem isOperatorLipschitz_oppRep (b : A) : S.dirac.IsOperatorLipschitz (R.oppR
   set K : H →L[ℂ] H := ε' • antiunitaryConjCLM R.conj (S.commutator (star b))
   exact LinearPMap.isOperatorLipschitz_iff.mpr
     ⟨hdom, ‖K‖, norm_nonneg _, fun x ↦ R.dirac_oppRep_sub b hdom x ▸ K.le_opNorm x⟩
+
 /-- Exact commutator formula `[D, π°(b)]_ext = ε' • J [D, π(b^*)]_ext J⁻¹`. -/
 theorem commutatorCLM_oppRep (b : A) (h : S.dirac.IsOperatorLipschitz (R.oppRep b)) :
     S.dirac.commutatorCLM S.dense_domain h =
       ε' • antiunitaryConjCLM R.conj (S.commutator (star b)) :=
   S.dirac.commutatorCLM_unique S.dense_domain h fun x ↦
     (R.dirac_oppRep_sub b h.map_mem_domain x).symm
+
 /-- The extended commutator with `R'.oppRep b` has the same operator norm as `S'.commutator b`. -/
 @[simp] theorem norm_commutatorCLM_oppRep {A' : Type*} [NonUnitalNonAssocSemiring A'] [Module ℂ A']
     [InvolutiveStar A'] {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') (b : A')
@@ -622,6 +690,7 @@ theorem commutatorCLM_oppRep (b : A) (h : S.dirac.IsOperatorLipschitz (R.oppRep 
     simpa [Complex.norm_intCast] using (sq_eq_sq₀ (abs_nonneg _) zero_le_one).mp hsq
   rw [R'.commutatorCLM_oppRep b h, ← Int.cast_smul_eq_zsmul ℂ, norm_smul, heps, one_mul,
     norm_antiunitaryConjCLM, S'.commutator_star, norm_neg, norm_star]
+
 /-- **Symmetric first-order condition**: `[[D, π°(b)]_ext, π(a)] = 0` for all `a, b : A`. -/
 theorem commute_commutatorCLM_oppRep_rep (a b : A)
     (hb : S.dirac.IsOperatorLipschitz (R.oppRep b)) :
@@ -644,6 +713,7 @@ theorem commute_commutatorCLM_oppRep_rep (a b : A)
         (S.dirac.commutatorCLM S.dense_domain hb * S.rep a +
           R.oppRep b * S.dirac.commutatorCLM S.dense_domain ha) := by rw [hfirst]; abel
     _ = 0 := hcomm0
+
 /-- Every differential one-form `ω ∈ Ω¹_D(A)` commutes with every `R.oppRep c` (`c : A`). -/
 theorem commute_oneForms_oppRep {A' : Type*} [NonUnitalSemiring A'] [Module ℂ A'] [Star A']
     {S' : SpectralTriple A' H} (R' : S'.RealStructure ε ε') {ω : H →L[ℂ] H}
@@ -658,9 +728,11 @@ end SpectralTriples
 
 section Witnesses
 private abbrev E2 := EuclideanSpace ℂ (Fin 2)
+
 private def quatEquiv : E2 ≃ₗᵢ⋆[ℂ] E2 :=
   LinearIsometryEquiv.ofSurjective stdQuaternionicStructure fun z ↦
     ⟨-stdQuaternionicStructure z, by simp⟩
+
 /-- **Positive witness**: `EuclideanSpace ℂ (Fin 2)` carries a compact even spectral triple over
 `ℂ` with nontrivial grading `γ ≠ 1` and a real structure of signs `(-1, -1)`. -/
 theorem exists_evenSpectralTriple_realStructure_fin_two :
@@ -709,6 +781,7 @@ theorem exists_evenSpectralTriple_realStructure_fin_two :
     have h := congrArg (fun L ↦ toCLM.symm L 1 1) h1
     simpa [E, σZ, pauli_apply] using h
   norm_num at heval
+
 /-- **Negative witness**: on the infinite-dimensional Hilbert space `ℓ²(ℕ, ℂ)`, there exists a
 spectral triple over `ℂ` that fails `SpectralTriple.IsCompact`. -/
 theorem exists_spectralTriple_not_isCompact_l2 :

@@ -74,30 +74,40 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The strict metric entourage `{(x, y) | dist x y < r}` on a pseudometric space `X`. -/
 def metricLtRel (r : ℝ) : SetRel X X := {p | dist p.1 p.2 < r}
+
 theorem metricLtRel_def (r : ℝ) : metricLtRel (X := X) r = {p | dist p.1 p.2 < r} := rfl
+
 @[simp, grind =] theorem mem_metricLtRel_iff {r : ℝ} {p : X × X} :
     p ∈ metricLtRel r ↔ dist p.1 p.2 < r := Iff.rfl
+
 /-- Symmetry of the strict metric entourage `metricLtRel r`. -/
 instance metricLtRel_isSymm (r : ℝ) : (metricLtRel (X := X) r).IsSymm :=
   ⟨fun _ _ h ↦ by simpa [metricLtRel, dist_comm] using h⟩
+
 /-- Reflexivity of `metricLtRel r` for `0 < r`. -/
 theorem metricLtRel_isRefl {r : ℝ} (hr : 0 < r) : (metricLtRel (X := X) r).IsRefl :=
   ⟨fun _ ↦ by simpa [metricLtRel] using hr⟩
+
 /-- Monotonicity of `metricLtRel` in the radius. -/
 theorem metricLtRel_mono {r₁ r₂ : ℝ} (h : r₁ ≤ r₂) : metricLtRel (X := X) r₁ ⊆ metricLtRel r₂ :=
   fun _ hp ↦ lt_of_lt_of_le (mem_metricLtRel_iff.mp hp) h
 
 /-- The non-strict metric entourage `{(x, y) | dist x y ≤ r}` on a pseudometric space `X`. -/
 def metricLeRel (r : ℝ) : SetRel X X := {p | dist p.1 p.2 ≤ r}
+
 theorem metricLeRel_def (r : ℝ) : metricLeRel (X := X) r = {p | dist p.1 p.2 ≤ r} := rfl
+
 @[simp, grind =] theorem mem_metricLeRel_iff {r : ℝ} {p : X × X} :
     p ∈ metricLeRel r ↔ dist p.1 p.2 ≤ r := Iff.rfl
+
 /-- Symmetry of the non-strict metric entourage `metricLeRel r`. -/
 instance metricLeRel_isSymm (r : ℝ) : (metricLeRel (X := X) r).IsSymm :=
   ⟨fun _ _ h ↦ by simpa [metricLeRel, dist_comm] using h⟩
+
 /-- Reflexivity of `metricLeRel r` for `0 ≤ r`. -/
 theorem metricLeRel_isRefl {r : ℝ} (hr : 0 ≤ r) : (metricLeRel (X := X) r).IsRefl :=
   ⟨fun _ ↦ by simpa [metricLeRel] using hr⟩
+
 /-- Monotonicity of `metricLeRel` in the radius. -/
 theorem metricLeRel_mono {r₁ r₂ : ℝ} (h : r₁ ≤ r₂) : metricLeRel (X := X) r₁ ⊆ metricLeRel r₂ :=
   fun _ hp ↦ le_trans (mem_metricLeRel_iff.mp hp) h
@@ -115,12 +125,16 @@ variable {X : Type*} [PseudoMetricSpace X] {r r₁ r₂ R R₁ R₂ c : ℝ} {N 
 /-- A subset `N ⊆ X` is **`r`-separated** if every pair of distinct points has distance `≥ r`. -/
 def IsMetricNetSeparated (r : ℝ) (N : Set X) : Prop :=
   ∀ x ∈ N, ∀ y ∈ N, x ≠ y → r ≤ dist x y
+
 theorem isMetricNetSeparated_def (r : ℝ) (N : Set X) :
     IsMetricNetSeparated r N ↔ ∀ x ∈ N, ∀ y ∈ N, x ≠ y → r ≤ dist x y := Iff.rfl
+
 theorem isMetricNetSeparated_iff :
     IsMetricNetSeparated r N ↔ ∀ x ∈ N, ∀ y ∈ N, x ≠ y → r ≤ dist x y := Iff.rfl
+
 @[simp, grind .] theorem isMetricNetSeparated_empty (r : ℝ) : IsMetricNetSeparated r (∅ : Set X) :=
   fun _ hx ↦ hx.elim
+
 @[simp, grind .] theorem isMetricNetSeparated_singleton (r : ℝ) (x : X) :
     IsMetricNetSeparated r ({x} : Set X) := fun _ ha _ hb hne ↦ (hne (ha.trans hb.symm)).elim
 
@@ -158,8 +172,10 @@ theorem IsMetricNetSeparated.pairwiseDisjoint_ball_half (h : IsMetricNetSeparate
 /-- A subset `N ⊆ X` is an **`R`-metric cover** if every `x : X` lies within `R` of some `y ∈ N`.
 -/
 def IsMetricCover (R : ℝ) (N : Set X) : Prop := ∀ x : X, ∃ y ∈ N, dist x y ≤ R
+
 theorem isMetricCover_def (R : ℝ) (N : Set X) :
     IsMetricCover R N ↔ ∀ x : X, ∃ y ∈ N, dist x y ≤ R := Iff.rfl
+
 theorem isMetricCover_iff : IsMetricCover R N ↔ ∀ x : X, ∃ y ∈ N, dist x y ≤ R := Iff.rfl
 
 /-- Direct bridge between `IsMetricCover R N` and `(metricLeRel R).image N = Set.univ`. -/
@@ -180,8 +196,10 @@ theorem IsMetricCover.mono_set (h : IsMetricCover R N₁) (hsub : N₁ ⊆ N₂)
 /-- A subset `N ⊆ X` is an **`(r, R)`-metric net** (metric Delone net) if it is `r`-separated and
 an `R`-metric cover of `X`. -/
 def IsMetricNet (r R : ℝ) (N : Set X) : Prop := IsMetricNetSeparated r N ∧ IsMetricCover R N
+
 theorem isMetricNet_def (r R : ℝ) (N : Set X) :
     IsMetricNet r R N ↔ IsMetricNetSeparated r N ∧ IsMetricCover R N := Iff.rfl
+
 @[simp, grind =] theorem isMetricNet_iff :
     IsMetricNet r R N ↔ IsMetricNetSeparated r N ∧ IsMetricCover R N := Iff.rfl
 
@@ -334,9 +352,11 @@ variable {C C₁ C₂ r R : ℝ} {U V N : Set X} {Φ : X → Y}
 `|dist (Φ x) (Φ y) - dist x y| ≤ C` for all `x, y ∈ U`. -/
 def IsAdditiveMetricApprox (C : ℝ) (U : Set X) (Φ : X → Y) : Prop :=
   0 ≤ C ∧ ∀ x ∈ U, ∀ y ∈ U, |dist (Φ x) (Φ y) - dist x y| ≤ C
+
 theorem isAdditiveMetricApprox_def (C : ℝ) (U : Set X) (Φ : X → Y) :
     IsAdditiveMetricApprox C U Φ ↔
       0 ≤ C ∧ ∀ x ∈ U, ∀ y ∈ U, |dist (Φ x) (Φ y) - dist x y| ≤ C := Iff.rfl
+
 theorem isAdditiveMetricApprox_iff :
     IsAdditiveMetricApprox C U Φ ↔
       0 ≤ C ∧ ∀ x ∈ U, ∀ y ∈ U, |dist (Φ x) (Φ y) - dist x y| ≤ C := Iff.rfl
@@ -630,9 +650,12 @@ section UpperHalfPlaneModel
 
 /-- Closed horoball `{z : ℍ | h ≤ z.im}` at height `h` in the hyperbolic upper half-plane. -/
 def upperHalfHoroball (h : ℝ) : Set ℍ := {z | h ≤ z.im}
+
 theorem upperHalfHoroball_def (h : ℝ) : upperHalfHoroball h = {z : ℍ | h ≤ z.im} := rfl
+
 @[simp, grind =] theorem mem_upperHalfHoroball_iff {h : ℝ} {z : ℍ} :
     z ∈ upperHalfHoroball h ↔ h ≤ z.im := Iff.rfl
+
 /-- Increasing the height threshold shrinks the horoball `upperHalfHoroball`. -/
 theorem upperHalfHoroball_anti {h₁ h₂ : ℝ} (h : h₁ ≤ h₂) :
     upperHalfHoroball h₂ ⊆ upperHalfHoroball h₁ := fun _ hz ↦ h.trans hz
@@ -803,10 +826,12 @@ theorem ncard_range_int_inter_closedBall_zero {R : ℝ} (hR : 0 ≤ R) :
 `(Fin 2 → ℝ) × ℝ`. -/
 def realProdIntNet : Set ((Fin 2 → ℝ) × ℝ) :=
   (Set.univ.pi fun _ : Fin 2 ↦ Set.range (Int.cast : ℤ → ℝ)) ×ˢ Set.range (Int.cast : ℤ → ℝ)
+
 theorem realProdIntNet_def :
     realProdIntNet =
       (Set.univ.pi fun _ : Fin 2 ↦ Set.range (Int.cast : ℤ → ℝ)) ×ˢ
         Set.range (Int.cast : ℤ → ℝ) := rfl
+
 @[simp, grind =] theorem mem_realProdIntNet_iff {x : (Fin 2 → ℝ) × ℝ} :
     x ∈ realProdIntNet ↔
       (∀ i : Fin 2, ∃ k : ℤ, (k : ℝ) = x.1 i) ∧ ∃ k : ℤ, (k : ℝ) = x.2 := by
@@ -844,9 +869,11 @@ theorem ncard_realProdIntNet_inter_closedBall_zero {R : ℝ} (hR : 0 ≤ R) :
 /-- Vertical geodesic integer lattice `{a + i e^k | k ∈ ℤ}` in `ℍ`. -/
 noncomputable def verticalExpLattice (a : ℝ) : Set ℍ :=
   Set.range fun k : ℤ ↦ UpperHalfPlane.mk ⟨a, Real.exp (k : ℝ)⟩ (Real.exp_pos (k : ℝ))
+
 theorem verticalExpLattice_def (a : ℝ) :
     verticalExpLattice a =
       Set.range fun k : ℤ ↦ UpperHalfPlane.mk ⟨a, Real.exp (k : ℝ)⟩ (Real.exp_pos (k : ℝ)) := rfl
+
 @[simp, grind =] theorem mem_verticalExpLattice_iff {a : ℝ} {z : ℍ} :
     z ∈ verticalExpLattice a ↔
       ∃ k : ℤ, UpperHalfPlane.mk ⟨a, Real.exp (k : ℝ)⟩ (Real.exp_pos (k : ℝ)) = z := Iff.rfl

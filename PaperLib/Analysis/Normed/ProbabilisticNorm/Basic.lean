@@ -360,11 +360,13 @@ theorem IsContinuous.mul_iInf_nonempty {T : TNorm} (hT : IsContinuous T) {ι : S
     exact absurd
       ((hball hq_mem).trans_le ((iInf_le (fun j ↦ T a (f j)) i).trans (T.mono le_rfl hi.le)))
       (lt_irrefl _)
+
 /-- Nonempty infimum distributivity in the first argument for a continuous t-norm $T$. -/
 theorem IsContinuous.iInf_mul_nonempty {T : TNorm} (hT : IsContinuous T) {ι : Sort*} [Nonempty ι]
     (f : ι → unitInterval) (b : unitInterval) :
     T (⨅ i : ι, f i) b = ⨅ i : ι, T (f i) b := by
   simp only [T.comm _ b, hT.mul_iInf_nonempty]
+
 /-- Joint nonempty infimum distributivity in both arguments for a continuous t-norm $T$. -/
 theorem IsContinuous.iInf_mul_iInf {T : TNorm} (hT : IsContinuous T) {ι κ : Sort*} [Nonempty ι]
     [Nonempty κ] (f : ι → unitInterval) (g : κ → unitInterval) :

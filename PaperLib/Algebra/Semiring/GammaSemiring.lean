@@ -717,31 +717,42 @@ attribute [instance] instDecidableEq
 
 /-- `MulGamma S` is inhabited whenever $S$ is inhabited. -/
 instance instInhabited [Inhabited S] : Inhabited (MulGamma S) := ⟨⟨default⟩⟩
+
 /-- Zero element of `MulGamma S`. -/
 instance instZero [Zero S] : Zero (MulGamma S) := ⟨⟨0⟩⟩
+
 /-- Multiplicative unit element $[1] \in M(S)$ on `MulGamma S`. -/
 instance instOne [One S] : One (MulGamma S) := ⟨⟨1⟩⟩
+
 /-- Coordinatewise addition on `MulGamma S`. -/
 instance instAdd [Add S] : Add (MulGamma S) := ⟨fun x y ↦ ⟨x.toMul + y.toMul⟩⟩
+
 /-- Coordinatewise negation on `MulGamma S`. -/
 instance instNeg [Neg S] : Neg (MulGamma S) := ⟨fun x ↦ ⟨-x.toMul⟩⟩
+
 /-- Coordinatewise subtraction on `MulGamma S`. -/
 instance instSub [Sub S] : Sub (MulGamma S) := ⟨fun x y ↦ ⟨x.toMul - y.toMul⟩⟩
+
 /-- Coordinatewise scalar action on `MulGamma S`. -/
 instance instSMul {M : Type*} [SMul M S] : SMul M (MulGamma S) := ⟨fun m x ↦ ⟨m • x.toMul⟩⟩
 
 /-- Underlying element of $0$ in `MulGamma S` is $0$. -/
 @[simp, grind =] lemma toMul_zero [Zero S] : (0 : MulGamma S).toMul = 0 := rfl
+
 /-- Underlying element of $1$ in `MulGamma S` is $1$. -/
 @[simp, grind =] lemma toMul_one [One S] : (1 : MulGamma S).toMul = 1 := rfl
+
 /-- Underlying element of a sum in `MulGamma S` is the sum of underlying elements. -/
 @[simp, grind =] lemma toMul_add [Add S] (x y : MulGamma S) :
     (x + y).toMul = x.toMul + y.toMul := rfl
+
 /-- Underlying element of `-x` in `MulGamma S` is `-x.toMul`. -/
 @[simp, grind =] lemma toMul_neg [Neg S] (x : MulGamma S) : (-x).toMul = -x.toMul := rfl
+
 /-- Underlying element of a difference in `MulGamma S` is the difference of underlying elements. -/
 @[simp, grind =] lemma toMul_sub [Sub S] (x y : MulGamma S) :
     (x - y).toMul = x.toMul - y.toMul := rfl
+
 /-- Underlying element of a scalar multiple in `MulGamma S` is the scalar multiple of the
 underlying element. -/
 @[simp, grind =] lemma toMul_smul {M : Type*} [SMul M S] (m : M) (x : MulGamma S) :
@@ -763,8 +774,10 @@ theorem ofMul_def [Add S] : (ofMul : S ≃+ MulGamma S) =
 
 /-- Underlying element of `MulGamma.ofMul s` is `s`. -/
 @[simp, grind =] lemma toMul_ofMul [Add S] (s : S) : (ofMul s).toMul = s := rfl
+
 /-- Applying `MulGamma.ofMul` to `x.toMul` recovers `x`. -/
 @[simp, grind =] lemma ofMul_toMul [Add S] (x : MulGamma S) : ofMul x.toMul = x := rfl
+
 /-- Inverse of `MulGamma.ofMul` extracts the underlying element `toMul`. -/
 @[simp, grind =] lemma ofMul_symm_apply [Add S] (x : MulGamma S) :
     (ofMul : S ≃+ MulGamma S).symm x = x.toMul := rfl

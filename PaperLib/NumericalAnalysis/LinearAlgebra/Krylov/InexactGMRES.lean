@@ -69,6 +69,7 @@ and `H.IsRectUpperHessenberg`. -/
 def IsInexactSquareArnoldi (A : Matrix I I R) {m : ℕ} (F : Matrix I (Fin m) R)
     (V : Matrix I (Fin (m + 1)) R) (H : Matrix (Fin (m + 1)) (Fin m) R) : Prop :=
   V.IsUnitaryCols ∧ H.IsRectUpperHessenberg ∧ A * V.firstCols + F = V * H
+
 /-- Definitional expansion of `Matrix.IsInexactSquareArnoldi`. -/
 theorem isInexactSquareArnoldi_def (A : Matrix I I R) {m : ℕ} (F : Matrix I (Fin m) R)
     (V : Matrix I (Fin (m + 1)) R) (H : Matrix (Fin (m + 1)) (Fin m) R) :
@@ -80,16 +81,19 @@ theorem isInexactSquareArnoldi_iff {A : Matrix I I R} {m : ℕ}
     {F : Matrix I (Fin m) R} {V : Matrix I (Fin (m + 1)) R} {H : Matrix (Fin (m + 1)) (Fin m) R} :
     A.IsInexactSquareArnoldi F V H ↔
       V.IsUnitaryCols ∧ H.IsRectUpperHessenberg ∧ A * V.firstCols + F = V * H := Iff.rfl
+
 /-- At zero error `F = 0`, `Matrix.IsInexactSquareArnoldi` coincides with `Matrix.IsRectArnoldi`.
 -/
 theorem isInexactSquareArnoldi_zero_iff_isRectArnoldi {A : Matrix I I R} {m : ℕ}
     {V : Matrix I (Fin (m + 1)) R} {H : Matrix (Fin (m + 1)) (Fin m) R} :
     A.IsInexactSquareArnoldi 0 V H ↔ A.IsRectArnoldi V H := by
   rw [isInexactSquareArnoldi_iff, add_zero, isRectArnoldi_iff]
+
 /-- Every rectangular Arnoldi decomposition is an inexact Arnoldi decomposition with `F = 0`. -/
 theorem IsRectArnoldi.isInexactSquareArnoldi {A : Matrix I I R} {m : ℕ}
     {V : Matrix I (Fin (m + 1)) R} {H : Matrix (Fin (m + 1)) (Fin m) R} (h : A.IsRectArnoldi V H) :
     A.IsInexactSquareArnoldi 0 V H := isInexactSquareArnoldi_zero_iff_isRectArnoldi.mpr h
+
 /-- Galerkin compression identity: `Vᴴ * (A * V.firstCols + F) = H`. -/
 theorem IsInexactSquareArnoldi.conjTranspose_mul_add {A : Matrix I I R} {m : ℕ}
     {F : Matrix I (Fin m) R} {V : Matrix I (Fin (m + 1)) R} {H : Matrix (Fin (m + 1)) (Fin m) R}
@@ -246,40 +250,49 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 noncomputable def gmresEstResidual {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜) :
     EuclideanSpace 𝕜 (Fin (m + 1)) :=
   β • EuclideanSpace.single 0 1 - H.toEuclideanLin (fgmresCoeff H β)
+
 /-- Definitional expansion of `Matrix.gmresEstResidual`. -/
 theorem gmresEstResidual_def {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜) :
     gmresEstResidual H β = β • EuclideanSpace.single 0 1 - H.toEuclideanLin (fgmresCoeff H β) := by
   rfl
+
 @[simp, grind =] theorem gmresEstResidual_zero {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) :
     gmresEstResidual H (0 : 𝕜) = 0 := by simp [gmresEstResidual_def]
+
 @[simp, grind =] theorem gmresEstResidual_zero_matrix {m : ℕ} (β : 𝕜) :
     gmresEstResidual (0 : Matrix (Fin (m + 1)) (Fin m) 𝕜) β = β • EuclideanSpace.single 0 1 := by
   simp [gmresEstResidual_def]
+
 @[simp, grind =] theorem gmresEstResidual_zero_steps (H : Matrix (Fin 1) (Fin 0) 𝕜) (β : 𝕜) :
     gmresEstResidual H β = β • EuclideanSpace.single 0 1 := by
   rw [gmresEstResidual_def, show fgmresCoeff H β = 0 from Subsingleton.elim _ _, map_zero, sub_zero]
+
 /-- At `m = 0` (`H : Matrix (Fin 1) (Fin 0) 𝕜`), `‖gmresEstResidual H β‖ = ‖β‖`. -/
 theorem norm_gmresEstResidual_zero_steps (H : Matrix (Fin 1) (Fin 0) 𝕜) (β : 𝕜) :
     ‖gmresEstResidual H β‖ = ‖β‖ := by
   rw [gmresEstResidual_zero_steps, norm_smul, EuclideanSpace.single, PiLp.norm_single, norm_one,
     mul_one]
+
 /-- Orthogonal projector form `gmresEstResidual H β = (1 - H * H.pinv) (β • single 0 1)`. -/
 theorem gmresEstResidual_eq_one_sub_mul_pinv {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜) :
     gmresEstResidual H β = (1 - H * H.pinv).toEuclideanLin (β • EuclideanSpace.single 0 1) := by
   rw [gmresEstResidual_def, fgmresCoeff_def, map_sub, LinearMap.sub_apply]
   simp [toEuclideanLin, toLpLin_one, toLpLin_mul_same]
+
 /-- Normal-equations orthogonality: `Hᴴ.toEuclideanLin (gmresEstResidual H β) = 0`. -/
 theorem conjTranspose_toEuclideanLin_gmresEstResidual {m : ℕ}
     (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜) :
     Hᴴ.toEuclideanLin (gmresEstResidual H β) = 0 := by
   have hnorm := isLeastSquaresSol_iff_normal_eq.mp (isLeastSquaresSol_fgmresCoeff H β)
   rw [gmresEstResidual_def, map_sub, ← hnorm]; simp [toEuclideanLin, toLpLin_mul_same]
+
 /-- Variational optimality: `‖gmresEstResidual H β‖ ≤ ‖β • single 0 1 - H.toEuclideanLin y‖`. -/
 theorem norm_gmresEstResidual_le {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜)
     (y : EuclideanSpace 𝕜 (Fin m)) :
     ‖gmresEstResidual H β‖ ≤ ‖β • EuclideanSpace.single 0 1 - H.toEuclideanLin y‖ := by
   rw [gmresEstResidual_def, norm_sub_rev, norm_sub_rev (β • EuclideanSpace.single 0 1)]
   exact isLeastSquaresSol_fgmresCoeff H β y
+
 /-- Unconditional upper bound `‖gmresEstResidual H β‖ ≤ ‖β‖`. -/
 theorem norm_gmresEstResidual_le_norm {m : ℕ} (H : Matrix (Fin (m + 1)) (Fin m) 𝕜) (β : 𝕜) :
     ‖gmresEstResidual H β‖ ≤ ‖β‖ := by
@@ -543,11 +556,13 @@ theorem norm_pinv_toEuclideanLin_le_div_minSingularValue {M : Matrix p q 𝕜}
   rw [M.minPosSingularValue_eq_minSingularValue_of_injective (M.minSingularValue_pos_iff.mp hσ).2,
     mul_comm] at hle
   exact (le_div_iff₀ hσ).mpr hle
+
 /-- When `0 < M.minSingularValue`, `‖M.pinv‖ ≤ (M.minSingularValue)⁻¹`. -/
 theorem l2_opNorm_pinv_le_inv_minSingularValue {M : Matrix p q 𝕜} (hσ : 0 < M.minSingularValue) :
     ‖M.pinv‖ ≤ (M.minSingularValue)⁻¹ := by
   rw [← M.minPosSingularValue_eq_minSingularValue_of_injective (M.minSingularValue_pos_iff.mp hσ).2]
   exact l2_opNorm_pinv_le_inv_minPosSingularValue M
+
 /-- When `0 < M.minSingularValue`, `‖M.pinv‖ = (M.minSingularValue)⁻¹`. -/
 theorem l2_opNorm_pinv_eq_inv_minSingularValue {M : Matrix p q 𝕜} (hσ : 0 < M.minSingularValue) :
     ‖M.pinv‖ = (M.minSingularValue)⁻¹ := by

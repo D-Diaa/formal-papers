@@ -44,6 +44,7 @@ universe u
 
 private lemma int_units_sq_val (ε : ℤˣ) : (ε : ℤ) * (ε : ℤ) = 1 := by
   rcases Int.units_eq_one_or ε with rfl | rfl <;> norm_num
+
 private lemma int_units_mul_neg_mul_add (ε : ℤˣ) (n : ℤ) :
     (ε : ℤ) * -((ε : ℤ) * n) + n = 0 := by rcases Int.units_eq_one_or ε with rfl | rfl <;> simp
 
@@ -53,21 +54,28 @@ namespace Matrix
 def upperSignShearMat (ε : ℤˣ) (n : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with
     | ⟨0, _⟩, ⟨0, _⟩ => (ε : ℤ) | ⟨0, _⟩, ⟨1, _⟩ => n | ⟨1, _⟩, ⟨0, _⟩ => 0 | ⟨1, _⟩, ⟨1, _⟩ => 1
+
 /-- Definitional entry formula for `Matrix.upperSignShearMat`. -/
 theorem upperSignShearMat_def (ε : ℤˣ) (n : ℤ) :
     upperSignShearMat ε n = Matrix.of fun i j ↦ match i, j with
       | ⟨0, _⟩, ⟨0, _⟩ => (ε : ℤ) | ⟨0, _⟩, ⟨1, _⟩ => n
       | ⟨1, _⟩, ⟨0, _⟩ => 0 | ⟨1, _⟩, ⟨1, _⟩ => 1 := rfl
+
 @[simp, grind =] theorem upperSignShearMat_apply_00 (ε : ℤˣ) (n : ℤ) :
     upperSignShearMat ε n 0 0 = (ε : ℤ) := rfl
+
 @[simp, grind =] theorem upperSignShearMat_apply_01 (ε : ℤˣ) (n : ℤ) :
     upperSignShearMat ε n 0 1 = n := rfl
+
 @[simp, grind =] theorem upperSignShearMat_apply_10 (ε : ℤˣ) (n : ℤ) :
     upperSignShearMat ε n 1 0 = 0 := rfl
+
 @[simp, grind =] theorem upperSignShearMat_apply_11 (ε : ℤˣ) (n : ℤ) :
     upperSignShearMat ε n 1 1 = 1 := rfl
+
 @[simp] theorem upperSignShearMat_one_zero : upperSignShearMat 1 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 theorem upperSignShearMat_mul (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     upperSignShearMat ε₁ n₁ * upperSignShearMat ε₂ n₂ =
       upperSignShearMat (ε₁ * ε₂) ((ε₁ : ℤ) * n₂ + n₁) := by
@@ -79,30 +87,41 @@ def upperSignShearGL (ε : ℤˣ) (n : ℤ) : GeneralLinearGroup (Fin 2) ℤ :=
     by rw [upperSignShearMat_mul, Int.units_mul_self, int_units_mul_neg_mul_add,
          upperSignShearMat_one_zero],
     by rw [upperSignShearMat_mul, Int.units_mul_self, add_neg_cancel, upperSignShearMat_one_zero]⟩
+
 /-- Definitional unfolding of `Matrix.upperSignShearGL`. -/
 theorem upperSignShearGL_def (ε : ℤˣ) (n : ℤ) :
     (upperSignShearGL ε n : Matrix (Fin 2) (Fin 2) ℤ) = upperSignShearMat ε n := rfl
+
 @[simp, grind =] theorem coe_upperSignShearGL (ε : ℤˣ) (n : ℤ) :
     (upperSignShearGL ε n : Matrix (Fin 2) (Fin 2) ℤ) = upperSignShearMat ε n := rfl
+
 @[simp, grind =] theorem upperSignShearGL_apply_00 (ε : ℤˣ) (n : ℤ) :
     upperSignShearGL ε n 0 0 = (ε : ℤ) := rfl
+
 @[simp, grind =] theorem upperSignShearGL_apply_01 (ε : ℤˣ) (n : ℤ) :
     upperSignShearGL ε n 0 1 = n := rfl
+
 @[simp, grind =] theorem upperSignShearGL_apply_10 (ε : ℤˣ) (n : ℤ) :
     upperSignShearGL ε n 1 0 = 0 := rfl
+
 @[simp, grind =] theorem upperSignShearGL_apply_11 (ε : ℤˣ) (n : ℤ) :
     upperSignShearGL ε n 1 1 = 1 := rfl
+
 @[simp] theorem upperSignShearGL_one_zero : upperSignShearGL 1 0 = 1 :=
   Units.ext upperSignShearMat_one_zero
+
 @[simp] theorem upperSignShearGL_mul (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     upperSignShearGL ε₁ n₁ * upperSignShearGL ε₂ n₂ =
       upperSignShearGL (ε₁ * ε₂) ((ε₁ : ℤ) * n₂ + n₁) :=
   Units.ext (upperSignShearMat_mul ε₁ ε₂ n₁ n₂)
+
 @[simp] theorem upperSignShearGL_inv (ε : ℤˣ) (n : ℤ) :
     (upperSignShearGL ε n)⁻¹ = upperSignShearGL ε (-((ε : ℤ) * n)) := Units.ext rfl
+
 @[simp] theorem det_upperSignShearGL (ε : ℤˣ) (n : ℤ) :
     GeneralLinearGroup.det (upperSignShearGL ε n) = ε := by
   ext; simp [GeneralLinearGroup.det, Matrix.det_fin_two]
+
 /-- `Matrix.upperSignShearGL` is injective in `(ε, n)`. -/
 theorem upperSignShearGL_inj {ε₁ ε₂ : ℤˣ} {n₁ n₂ : ℤ} :
     upperSignShearGL ε₁ n₁ = upperSignShearGL ε₂ n₂ ↔ ε₁ = ε₂ ∧ n₁ = n₂ :=
@@ -115,8 +134,10 @@ def upperSignShearSubgroup : Subgroup (GeneralLinearGroup (Fin 2) ℤ) where
   one_mem' := ⟨1, 0, upperSignShearGL_one_zero.symm⟩
   mul_mem' := by rintro _ _ ⟨ε₁, n₁, rfl⟩ ⟨ε₂, n₂, rfl⟩; exact ⟨_, _, upperSignShearGL_mul _ _ _ _⟩
   inv_mem' := by rintro _ ⟨ε, n, rfl⟩; exact ⟨_, _, upperSignShearGL_inv _ _⟩
+
 @[simp, grind =] theorem mem_upperSignShearSubgroup_iff {g : GeneralLinearGroup (Fin 2) ℤ} :
     g ∈ upperSignShearSubgroup ↔ ∃ (ε : ℤˣ) (n : ℤ), g = upperSignShearGL ε n := Iff.rfl
+
 /-- Entry characterization of membership in `Matrix.upperSignShearSubgroup`. -/
 theorem mem_upperSignShearSubgroup_iff_entries {g : GeneralLinearGroup (Fin 2) ℤ} :
     g ∈ upperSignShearSubgroup ↔ g 1 0 = 0 ∧ g 1 1 = 1 := by
@@ -128,14 +149,18 @@ theorem mem_upperSignShearSubgroup_iff_entries {g : GeneralLinearGroup (Fin 2) �
 /-- Canonical element of `Matrix.upperSignShearSubgroup` given by `(ε, n)`. -/
 def upperSignShearElem (ε : ℤˣ) (n : ℤ) : upperSignShearSubgroup :=
   ⟨upperSignShearGL ε n, ε, n, rfl⟩
+
 @[simp, grind =] theorem coe_upperSignShearElem (ε : ℤˣ) (n : ℤ) :
     (upperSignShearElem ε n : GeneralLinearGroup (Fin 2) ℤ) = upperSignShearGL ε n := rfl
+
 @[simp] theorem upperSignShearElem_one_zero : upperSignShearElem 1 0 = 1 :=
   Subtype.ext upperSignShearGL_one_zero
+
 @[simp] theorem upperSignShearElem_mul (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     upperSignShearElem ε₁ n₁ * upperSignShearElem ε₂ n₂ =
       upperSignShearElem (ε₁ * ε₂) ((ε₁ : ℤ) * n₂ + n₁) :=
   Subtype.ext (upperSignShearGL_mul ε₁ ε₂ n₁ n₂)
+
 @[simp] theorem upperSignShearElem_inv (ε : ℤˣ) (n : ℤ) :
     (upperSignShearElem ε n)⁻¹ = upperSignShearElem ε (-((ε : ℤ) * n)) :=
   Subtype.ext (upperSignShearGL_inv ε n)
@@ -143,37 +168,48 @@ def upperSignShearElem (ε : ℤˣ) (n : ℤ) : upperSignShearSubgroup :=
 /-- Sign projection `ε : upperSignShearSubgroup →* ℤˣ` given by the determinant. -/
 def upperSignShearDet : upperSignShearSubgroup →* ℤˣ :=
   GeneralLinearGroup.det.comp upperSignShearSubgroup.subtype
+
 @[simp, grind =] theorem upperSignShearDet_elem (ε : ℤˣ) (n : ℤ) :
     upperSignShearDet (upperSignShearElem ε n) = ε := det_upperSignShearGL ε n
+
 /-- The unipotent normal subgroup `U = {[[1, n], [0, 1]] | n ∈ ℤ} ◁ H`. -/
 def upperSignShearUnipotent : Subgroup upperSignShearSubgroup := upperSignShearDet.ker
+
 @[simp, grind =] theorem mem_upperSignShearUnipotent_iff (g : upperSignShearSubgroup) :
     g ∈ upperSignShearUnipotent ↔ ∃ n : ℤ, g = upperSignShearElem 1 n := by
   refine ⟨fun hg ↦ ?_, fun ⟨n, hn⟩ ↦ by subst hn; simp [upperSignShearUnipotent]⟩
   obtain ⟨ε, n, hε⟩ := g.2; have hg' : g = upperSignShearElem ε n := Subtype.ext hε; subst hg'
   exact ⟨n, by rw [show ε = 1 by simpa [upperSignShearUnipotent] using hg]⟩
+
 /-- The unipotent subgroup `U` is normal in `Matrix.upperSignShearSubgroup`. -/
 instance upperSignShearUnipotent_normal : upperSignShearUnipotent.Normal :=
   MonoidHom.normal_ker upperSignShearDet
 
 /-- The reflection `τ = [[-1, 0], [0, 1]]` in `Matrix.upperSignShearSubgroup`. -/
 def upperSignShearReflection : upperSignShearSubgroup := upperSignShearElem (-1) 0
+
 /-- Definitional unfolding of `Matrix.upperSignShearReflection`. -/
 theorem upperSignShearReflection_def : upperSignShearReflection = upperSignShearElem (-1) 0 := rfl
+
 @[simp] theorem upperSignShearReflection_sq :
     upperSignShearReflection * upperSignShearReflection = 1 := by simp [upperSignShearReflection]
+
 /-- The shear involution `φ_n = [[-1, n], [0, 1]]` in `Matrix.upperSignShearSubgroup`. -/
 def upperSignShearInvolution (n : ℤ) : upperSignShearSubgroup := upperSignShearElem (-1) n
+
 /-- Definitional unfolding of `Matrix.upperSignShearInvolution`. -/
 theorem upperSignShearInvolution_def (n : ℤ) :
     upperSignShearInvolution n = upperSignShearElem (-1) n := rfl
+
 /-- Factoring the shear involution `φ_n` as `τ * u_{-n}`. -/
 theorem upperSignShearInvolution_eq_reflection_mul (n : ℤ) :
     upperSignShearInvolution n = upperSignShearReflection * upperSignShearElem 1 (-n) := by
   simp [upperSignShearInvolution, upperSignShearReflection]
+
 @[simp] theorem upperSignShearInvolution_sq (n : ℤ) :
     upperSignShearInvolution n * upperSignShearInvolution n = 1 := by
   simp [upperSignShearInvolution]
+
 /-- Every shear involution `φ_n` belongs to the left coset `τ • U`. -/
 theorem upperSignShearInvolution_mem_coset (n : ℤ) :
     upperSignShearInvolution n ∈
@@ -193,27 +229,38 @@ variable {k : Type u} [CommRing k]
 
 /-- The Laurent monomial `x^m u^d` in `GradedLaurentTwo k`. -/
 noncomputable def monomial (m d : ℤ) : GradedLaurentTwo k := AddMonoidAlgebra.single (m, d) 1
+
 /-- Definitional unfolding of `LaurentPolynomial.monomial`. -/
 theorem monomial_def (m d : ℤ) :
     (monomial m d : GradedLaurentTwo k) = AddMonoidAlgebra.single (m, d) 1 := rfl
+
 /-- The degree-`0` Laurent variable `x = x^1 u^0` in `GradedLaurentTwo k`. -/
 noncomputable def varX : GradedLaurentTwo k := AddMonoidAlgebra.single (1, 0) 1
+
 /-- The degree-`2` Laurent variable `u = x^0 u^1` in `GradedLaurentTwo k`. -/
 noncomputable def varU : GradedLaurentTwo k := AddMonoidAlgebra.single (0, 1) 1
+
 /-- Definitional unfolding of `LaurentPolynomial.varX`. -/
 theorem varX_def : (varX : GradedLaurentTwo k) = AddMonoidAlgebra.single (1, 0) 1 := rfl
+
 /-- Definitional unfolding of `LaurentPolynomial.varU`. -/
 theorem varU_def : (varU : GradedLaurentTwo k) = AddMonoidAlgebra.single (0, 1) 1 := rfl
+
 @[simp] theorem monomial_zero_zero : (monomial 0 0 : GradedLaurentTwo k) = 1 := rfl
+
 theorem monomial_one_zero : (monomial 1 0 : GradedLaurentTwo k) = varX := rfl
+
 theorem monomial_zero_one : (monomial 0 1 : GradedLaurentTwo k) = varU := rfl
+
 @[simp, grind =] theorem monomial_mul_monomial (m₁ d₁ m₂ d₂ : ℤ) :
     (monomial m₁ d₁ : GradedLaurentTwo k) * monomial m₂ d₂ = monomial (m₁ + m₂) (d₁ + d₂) := by
   simp [monomial, AddMonoidAlgebra.single_mul_single]
+
 /-- Additive-to-multiplicative splitting of Laurent monomials. -/
 theorem monomial_add (m₁ d₁ m₂ d₂ : ℤ) :
     (monomial (m₁ + m₂) (d₁ + d₂) : GradedLaurentTwo k) = monomial m₁ d₁ * monomial m₂ d₂ :=
   (monomial_mul_monomial m₁ d₁ m₂ d₂).symm
+
 /-- Scalar multiple of a Laurent monomial equals `AddMonoidAlgebra.single (m, d) c`. -/
 theorem smul_monomial (c : k) (m d : ℤ) :
     c • (monomial m d : GradedLaurentTwo k) = AddMonoidAlgebra.single (m, d) c := by simp [monomial]
@@ -222,19 +269,26 @@ theorem smul_monomial (c : k) (m d : ℤ) :
 noncomputable def monomialUnit (m d : ℤ) : (GradedLaurentTwo k)ˣ :=
   ⟨monomial m d, monomial (-m) (-d), by rw [monomial_mul_monomial]; simp,
     by rw [monomial_mul_monomial]; simp⟩
+
 @[simp, grind =] theorem coe_monomialUnit (m d : ℤ) :
     ((monomialUnit m d : (GradedLaurentTwo k)ˣ) : GradedLaurentTwo k) = monomial m d := rfl
+
 @[simp] theorem monomialUnit_mul (m₁ d₁ m₂ d₂ : ℤ) :
     (monomialUnit m₁ d₁ : (GradedLaurentTwo k)ˣ) * monomialUnit m₂ d₂ =
       monomialUnit (m₁ + m₂) (d₁ + d₂) := Units.ext (monomial_mul_monomial m₁ d₁ m₂ d₂)
+
 @[simp] theorem monomialUnit_inv (m d : ℤ) :
     (monomialUnit m d : (GradedLaurentTwo k)ˣ)⁻¹ = monomialUnit (-m) (-d) := Units.ext rfl
+
 /-- The generator `varX` bundled as a unit of `GradedLaurentTwo k`. -/
 noncomputable def unitX : (GradedLaurentTwo k)ˣ := monomialUnit 1 0
+
 /-- The generator `varU` bundled as a unit of `GradedLaurentTwo k`. -/
 noncomputable def unitU : (GradedLaurentTwo k)ˣ := monomialUnit 0 1
+
 @[simp, grind =] theorem coe_unitX :
     ((unitX : (GradedLaurentTwo k)ˣ) : GradedLaurentTwo k) = varX := rfl
+
 @[simp, grind =] theorem coe_unitU :
     ((unitU : (GradedLaurentTwo k)ˣ) : GradedLaurentTwo k) = varU := rfl
 
@@ -245,8 +299,10 @@ private lemma monomialUnit_zpow (e f a : ℤ) :
   | succ m ih => rw [zpow_add_one, ih, monomialUnit_mul]; simp [mul_add]
   | pred m ih =>
     rw [zpow_sub_one, ih, monomialUnit_inv, monomialUnit_mul]; simp [sub_eq_add_neg, mul_add]
+
 @[simp] theorem unitX_zpow (m : ℤ) : (unitX ^ m : (GradedLaurentTwo k)ˣ) = monomialUnit m 0 := by
   simpa [unitX] using monomialUnit_zpow (k := k) 1 0 m
+
 @[simp] theorem unitU_zpow (d : ℤ) : (unitU ^ d : (GradedLaurentTwo k)ˣ) = monomialUnit 0 d := by
   simpa [unitU] using monomialUnit_zpow (k := k) 0 1 d
 
@@ -257,6 +313,7 @@ theorem monomial_eq_zpow (m d : ℤ) :
         ((unitU ^ d : (GradedLaurentTwo k)ˣ) : GradedLaurentTwo k) := by
   rw [unitX_zpow, unitU_zpow, coe_monomialUnit, coe_monomialUnit, monomial_mul_monomial, add_zero,
     zero_add]
+
 /-- Monomials with distinct exponent pairs are distinct over any nontrivial ring `k`. -/
 theorem monomial_inj [Nontrivial k] {m₁ d₁ m₂ d₂ : ℤ} :
     (monomial m₁ d₁ : GradedLaurentTwo k) = monomial m₂ d₂ ↔ m₁ = m₂ ∧ d₁ = d₂ :=
@@ -277,35 +334,45 @@ variable (k : Type u) [CommRing k]
 
 /-- Additive degree homomorphism `ℤ × ℤ →+ ℤ` sending `(m, d) ↦ 2 * d`. -/
 def gradedLaurentTwoDeg : ℤ × ℤ →+ ℤ := ⟨⟨fun p ↦ 2 * p.2, by simp⟩, fun _ _ ↦ by simp [mul_add]⟩
+
 @[simp, grind =] theorem gradedLaurentTwoDeg_apply (m d : ℤ) :
     gradedLaurentTwoDeg (m, d) = 2 * d := rfl
+
 /-- Explicit `ℤ`-grading on `GradedLaurentTwo k` supported on `{(m, d) | 2 * d = n}`. -/
 noncomputable def gradedLaurentTwoGrading : ℤ → Submodule k (GradedLaurentTwo k) :=
   AddMonoidAlgebra.gradeBy k gradedLaurentTwoDeg
+
 /-- Definitional unfolding of `LaurentPolynomial.gradedLaurentTwoGrading`. -/
 theorem gradedLaurentTwoGrading_def (n : ℤ) :
     gradedLaurentTwoGrading k n = AddMonoidAlgebra.gradeBy k gradedLaurentTwoDeg n := rfl
+
 @[simp, grind =] theorem mem_gradedLaurentTwoGrading_iff {n : ℤ} {f : GradedLaurentTwo k} :
     f ∈ gradedLaurentTwoGrading k n ↔ ∀ m d : ℤ, (m, d) ∈ f.coeff.support → 2 * d = n :=
   ⟨fun hf m d hmd ↦ hf (m, d) hmd, fun hf p hp ↦ hf p.1 p.2 hp⟩
+
 /-- Canonical `GradedAlgebra` instance on `GradedLaurentTwo k`. -/
 noncomputable instance instGradedAlgebraGradedLaurentTwo :
     GradedAlgebra (gradedLaurentTwoGrading k) :=
   AddMonoidAlgebra.gradeBy.gradedAlgebra gradedLaurentTwoDeg
+
 /-- A single term `single (m, d) c` has homogeneous degree `2 * d`. -/
 theorem single_mem_gradedLaurentTwoGrading (m d : ℤ) (c : k) :
     (AddMonoidAlgebra.single (m, d) c : GradedLaurentTwo k) ∈ gradedLaurentTwoGrading k (2 * d) :=
   AddMonoidAlgebra.single_mem_gradeBy gradedLaurentTwoDeg (m, d) c
+
 /-- The monomial `monomial m d` has homogeneous degree `2 * d`. -/
 theorem monomial_mem_gradedLaurentTwoGrading (m d : ℤ) :
     (monomial m d : GradedLaurentTwo k) ∈ gradedLaurentTwoGrading k (2 * d) :=
   single_mem_gradedLaurentTwoGrading k m d 1
+
 theorem varX_mem_grading_zero :
     (varX : GradedLaurentTwo k) ∈ gradedLaurentTwoGrading k 0 :=
   monomial_mem_gradedLaurentTwoGrading k 1 0
+
 theorem varU_mem_grading_two :
     (varU : GradedLaurentTwo k) ∈ gradedLaurentTwoGrading k 2 :=
   monomial_mem_gradedLaurentTwoGrading k 0 1
+
 /-- Every odd-degree graded piece of `GradedLaurentTwo k` is `⊥`. -/
 theorem gradedLaurentTwoGrading_odd_eq_bot {n : ℤ} (hn : Odd n) :
     gradedLaurentTwoGrading k n = ⊥ := by
@@ -319,13 +386,16 @@ submodule `gradedLaurentTwoGrading k n`. -/
 def IsGradedAlgEquiv (φ : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k) : Prop :=
   ∀ n : ℤ, ∀ x : GradedLaurentTwo k,
     x ∈ gradedLaurentTwoGrading k n → φ x ∈ gradedLaurentTwoGrading k n
+
 @[simp, grind =] theorem isGradedAlgEquiv_iff {φ : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k} :
     IsGradedAlgEquiv k φ ↔ ∀ n x, x ∈ gradedLaurentTwoGrading k n →
       φ x ∈ gradedLaurentTwoGrading k n := Iff.rfl
+
 /-- The identity automorphism is graded. -/
 theorem isGradedAlgEquiv_refl :
     IsGradedAlgEquiv k (AlgEquiv.refl : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k) :=
   fun _ _ hx ↦ hx
+
 /-- The composition of two graded automorphisms is graded. -/
 theorem isGradedAlgEquiv_trans {φ ψ : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k}
     (hφ : IsGradedAlgEquiv k φ) (hψ : IsGradedAlgEquiv k ψ) :
@@ -373,6 +443,7 @@ def gradedAutGroup : Subgroup (GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k) 
   one_mem' := isGradedAlgEquiv_refl k
   mul_mem' := fun hφ hψ ↦ isGradedAlgEquiv_trans k hψ hφ
   inv_mem' := fun hφ ↦ isGradedAlgEquiv_symm k hφ
+
 @[simp, grind =] theorem mem_gradedAutGroup_iff {φ : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k} :
     φ ∈ gradedAutGroup k ↔ IsGradedAlgEquiv k φ := Iff.rfl
 
@@ -408,10 +479,12 @@ private theorem gradedLaurentAutHom_single (α β : kˣ) (ε : ℤˣ) (n m d : �
     gradedLaurentAutHom α β ε n (AddMonoidAlgebra.single (m, d) c) =
       (c * ((α ^ m * β ^ d : kˣ) : k)) • monomial ((ε : ℤ) * m + n * d) d := by
   simp [gradedLaurentAutHom, smul_smul]
+
 private theorem gradedLaurentAutHom_monomial (α β : kˣ) (ε : ℤˣ) (n m d : ℤ) :
     gradedLaurentAutHom α β ε n (monomial m d) =
       ((α ^ m * β ^ d : kˣ) : k) • monomial ((ε : ℤ) * m + n * d) d := by
   simpa [monomial] using gradedLaurentAutHom_single α β ε n m d 1
+
 private theorem gradedLaurentAutHom_comp (α₁ β₁ α₂ β₂ : kˣ) (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     (gradedLaurentAutHom α₁ β₁ ε₁ n₁).comp (gradedLaurentAutHom α₂ β₂ ε₂ n₂) =
       gradedLaurentAutHom
@@ -425,6 +498,7 @@ private theorem gradedLaurentAutHom_comp (α₁ β₁ α₂ β₂ : kˣ) (ε₁ 
       rw [mul_zpow, mul_zpow, mul_zpow, ← zpow_mul, ← zpow_mul, zpow_add]; ac_rfl,
     show (ε₁ : ℤ) * ((ε₂ : ℤ) * m + n₂ * d) + n₁ * d =
       (((ε₁ * ε₂ : ℤˣ) : ℤ) * m + ((ε₁ : ℤ) * n₂ + n₁) * d) by simp only [Units.val_mul]; ring]
+
 private theorem gradedLaurentAutHom_id :
     gradedLaurentAutHom (1 : kˣ) (1 : kˣ) (1 : ℤˣ) 0 = AlgHom.id k (GradedLaurentTwo k) := by
   apply gradedLaurentTwo_algHom_ext; intro m d
@@ -448,39 +522,48 @@ noncomputable def gradedLaurentAut (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
             rw [← zpow_mul, inv_zpow, mul_comm β, mul_assoc, ← mul_assoc β, mul_inv_cancel,
               one_mul, inv_mul_cancel],
           show (ε : ℤ) * n + -((ε : ℤ) * n) = 0 by ring, gradedLaurentAutHom_id])
+
 @[simp, grind =] theorem gradedLaurentAut_monomial (α β : kˣ) (ε : ℤˣ) (n m d : ℤ) :
     gradedLaurentAut α β ε n (monomial m d) =
       ((α ^ m * β ^ d : kˣ) : k) • monomial ((ε : ℤ) * m + n * d) d :=
   gradedLaurentAutHom_monomial α β ε n m d
+
 @[simp] theorem gradedLaurentAut_single (α β : kˣ) (ε : ℤˣ) (n m d : ℤ) (c : k) :
     gradedLaurentAut α β ε n (AddMonoidAlgebra.single (m, d) c) =
       (c * ((α ^ m * β ^ d : kˣ) : k)) • monomial ((ε : ℤ) * m + n * d) d :=
   gradedLaurentAutHom_single α β ε n m d c
+
 @[simp, grind =] theorem gradedLaurentAut_varX (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     gradedLaurentAut α β ε n varX = (α : k) • monomial (ε : ℤ) 0 := by simp [varX, monomial]
+
 @[simp, grind =] theorem gradedLaurentAut_varU (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     gradedLaurentAut α β ε n varU = (β : k) • (monomial n 0 * varU) := by
   rw [← monomial_zero_one, gradedLaurentAut_monomial]; simp
+
 @[simp] theorem gradedLaurentAut_one :
     gradedLaurentAut (1 : kˣ) (1 : kˣ) (1 : ℤˣ) 0 = AlgEquiv.refl :=
   AlgEquiv.coe_toAlgHom_injective gradedLaurentAutHom_id
+
 /-- Multiplication law for `gradedLaurentAut`. -/
 theorem gradedLaurentAut_mul (α₁ β₁ α₂ β₂ : kˣ) (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     gradedLaurentAut α₁ β₁ ε₁ n₁ * gradedLaurentAut α₂ β₂ ε₂ n₂ =
       gradedLaurentAut
         (α₂ * α₁ ^ (ε₂ : ℤ)) (β₂ * α₁ ^ n₂ * β₁) (ε₁ * ε₂) ((ε₁ : ℤ) * n₂ + n₁) :=
   AlgEquiv.coe_toAlgHom_injective (gradedLaurentAutHom_comp α₁ β₁ α₂ β₂ ε₁ ε₂ n₁ n₂)
+
 /-- `AlgEquiv.trans` composition law for `gradedLaurentAut`. -/
 theorem gradedLaurentAut_trans (α₁ β₁ α₂ β₂ : kˣ) (ε₁ ε₂ : ℤˣ) (n₁ n₂ : ℤ) :
     (gradedLaurentAut α₁ β₁ ε₁ n₁).trans (gradedLaurentAut α₂ β₂ ε₂ n₂) =
       gradedLaurentAut
         (α₁ * α₂ ^ (ε₁ : ℤ)) (β₁ * α₂ ^ n₁ * β₂) (ε₂ * ε₁) ((ε₂ : ℤ) * n₁ + n₂) :=
   gradedLaurentAut_mul α₂ β₂ α₁ β₁ ε₂ ε₁ n₂ n₁
+
 /-- Explicit inverse formula for `gradedLaurentAut`. -/
 @[simp] theorem gradedLaurentAut_symm (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     (gradedLaurentAut α β ε n).symm =
       gradedLaurentAut (α⁻¹ ^ (ε : ℤ)) (β⁻¹ * α ^ ((ε : ℤ) * n)) ε (-((ε : ℤ) * n)) :=
   AlgEquiv.coe_toAlgHom_injective rfl
+
 /-- Every `gradedLaurentAut α β ε n` preserves `gradedLaurentTwoGrading k`. -/
 theorem isGradedAlgEquiv_gradedLaurentAut (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     IsGradedAlgEquiv k (gradedLaurentAut α β ε n) := by
@@ -488,9 +571,11 @@ theorem isGradedAlgEquiv_gradedLaurentAut (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
   refine Submodule.sum_mem _ fun ⟨m, d⟩ hp ↦ ?_
   rw [gradedLaurentAut_single, ← (mem_gradedLaurentTwoGrading_iff k).mp hf m d hp]
   exact Submodule.smul_mem _ _ (monomial_mem_gradedLaurentTwoGrading k ((ε : ℤ) * m + n * d) d)
+
 /-- `gradedLaurentAut α β ε n` lies in `gradedAutGroup k`. -/
 theorem gradedLaurentAut_mem_gradedAutGroup (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     gradedLaurentAut α β ε n ∈ gradedAutGroup k := isGradedAlgEquiv_gradedLaurentAut α β ε n
+
 /-- Over any nontrivial commutative ring `k`, `gradedLaurentAut` is injective in `(α, β, ε, n)`. -/
 theorem gradedLaurentAut_injective [Nontrivial k] {α₁ β₁ α₂ β₂ : kˣ} {ε₁ ε₂ : ℤˣ} {n₁ n₂ : ℤ}
     (h : gradedLaurentAut α₁ β₁ ε₁ n₁ = gradedLaurentAut α₂ β₂ ε₂ n₂) :
@@ -588,6 +673,7 @@ theorem coe_semidirectToGradedAutGroup (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
         ((Matrix.upperSignShearElem ε n).1 0 1) = _
   rw [Matrix.upperSignShearDet_elem, Matrix.coe_upperSignShearElem,
     Matrix.upperSignShearGL_apply_01, gradedLaurentAut_mul]; simp
+
 /-- Over any nontrivial ring `k`, `semidirectToGradedAutGroup` is injective. -/
 theorem semidirectToGradedAutGroup_injective [Nontrivial k] :
     Function.Injective (semidirectToGradedAutGroup (k := k)) := by
@@ -620,6 +706,7 @@ theorem isUnit_iff_exists_smul_monomial (f : GradedLaurentTwo k) :
   let p := AddMonoidAlgebra.unitsEquiv u
   exact ⟨p.1, (p.2.toAdd : ℤ × ℤ).1, (p.2.toAdd : ℤ × ℤ).2, by
     rw [← hu, AddMonoidAlgebra.val_eq_single_unitsEquiv u, smul_monomial]⟩
+
 /-- Over an integral domain `k`, every homogeneous unit of degree `2 * d` is `c • monomial m d`. -/
 theorem exists_smul_monomial_of_isUnit_of_mem_grading {f : GradedLaurentTwo k} {d : ℤ}
     (hu : IsUnit f) (hdeg : f ∈ gradedLaurentTwoGrading k (2 * d)) :
@@ -697,6 +784,7 @@ noncomputable def gradedAutGroupMulEquiv :
     (kˣ × kˣ) ⋊[gradedAutAction k] Matrix.upperSignShearSubgroup ≃* gradedAutGroup k :=
   MulEquiv.ofBijective (semidirectToGradedAutGroup (k := k))
     ⟨semidirectToGradedAutGroup_injective, semidirectToGradedAutGroup_surjective⟩
+
 theorem coe_gradedAutGroupMulEquiv_apply (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
     (gradedAutGroupMulEquiv k ⟨(α, β), Matrix.upperSignShearElem ε n⟩ :
         GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k) =
@@ -712,22 +800,30 @@ variable (k : Type u) [CommRing k]
 /-- The shear automorphism `φ_n` fixing `varX` and sending `varU ↦ x^n * varU`. -/
 noncomputable def shearAlgEquiv (n : ℤ) : GradedLaurentTwo k ≃ₐ[k] GradedLaurentTwo k :=
   gradedLaurentAut 1 1 1 n
+
 /-- Definitional unfolding of `LaurentPolynomial.shearAlgEquiv`. -/
 theorem shearAlgEquiv_def (n : ℤ) : shearAlgEquiv k n = gradedLaurentAut 1 1 1 n := rfl
+
 @[simp] theorem shearAlgEquiv_zero : shearAlgEquiv k 0 = AlgEquiv.refl := gradedLaurentAut_one
+
 @[simp] theorem shearAlgEquiv_varX (n : ℤ) : shearAlgEquiv k n varX = varX := by
   simp [shearAlgEquiv, varX, monomial]
+
 @[simp] theorem shearAlgEquiv_varU (n : ℤ) : shearAlgEquiv k n varU = monomial n 0 * varU := by
   simp [shearAlgEquiv]
+
 @[simp] theorem shearAlgEquiv_monomial (n m d : ℤ) :
     shearAlgEquiv k n (monomial m d) = monomial (m + n * d) d := by simp [shearAlgEquiv]
+
 /-- Additive law `shearAlgEquiv k (n₁ + n₂) = shearAlgEquiv k n₁ * shearAlgEquiv k n₂`. -/
 theorem shearAlgEquiv_add (n₁ n₂ : ℤ) :
     shearAlgEquiv k (n₁ + n₂) = shearAlgEquiv k n₁ * shearAlgEquiv k n₂ := by
   rw [shearAlgEquiv, shearAlgEquiv, shearAlgEquiv, gradedLaurentAut_mul]; simp [add_comm]
+
 /-- `shearAlgEquiv k n` is degree-preserving. -/
 theorem isGradedAlgEquiv_shearAlgEquiv (n : ℤ) : IsGradedAlgEquiv k (shearAlgEquiv k n) :=
   isGradedAlgEquiv_gradedLaurentAut 1 1 1 n
+
 /-- **2-periodicity stabilizer criterion**: `gradedLaurentAut α β ε n` fixes `varU` iff
 `β = 1 ∧ n = 0`. -/
 theorem gradedLaurentAut_varU_eq_varU_iff [Nontrivial k] (α β : kˣ) (ε : ℤˣ) (n : ℤ) :
@@ -737,10 +833,12 @@ theorem gradedLaurentAut_varU_eq_varU_iff [Nontrivial k] (α β : kˣ) (ε : ℤ
     smul_monomial, monomial_def] at h
   obtain ⟨hnp, hβ⟩ := (AddMonoidAlgebra.single_inj.mp h).resolve_right (fun hc ↦ β.ne_zero hc.1)
   exact ⟨Units.ext hβ, congrArg Prod.fst hnp⟩
+
 /-- Over any nontrivial commutative ring `k`, `shearAlgEquiv k n` fixes `varU` iff `n = 0`. -/
 theorem shearAlgEquiv_varU_eq_varU_iff [Nontrivial k] (n : ℤ) :
     shearAlgEquiv k n varU = varU ↔ n = 0 := by
   rw [shearAlgEquiv_def, gradedLaurentAut_varU_eq_varU_iff]; simp
+
 /-- **Free transitive torsor action on homogeneous degree-`2` units** over an integral domain. -/
 theorem degTwoUnit_existsUnique_degZeroUnit_mul [IsDomain k] {u₁ u₂ : GradedLaurentTwo k}
     (hu₁ : IsUnit u₁) (hd₁ : u₁ ∈ gradedLaurentTwoGrading k 2)
@@ -764,6 +862,7 @@ def stabilizerVarU : Subgroup (gradedAutGroup k) where
     change φ.1 (ψ.1 varU) = varU; rw [hψ, hφ]
   inv_mem' := fun {φ} (hφ : φ.1 varU = varU) ↦ by
     change φ.1.symm varU = varU; exact φ.1.injective (by rw [φ.1.apply_symm_apply, hφ])
+
 @[simp, grind =] theorem mem_stabilizerVarU_iff (φ : gradedAutGroup k) :
     φ ∈ stabilizerVarU k ↔ φ.1 varU = varU := Iff.rfl
 
@@ -772,35 +871,42 @@ noncomputable def laurentToDegZero : LaurentPolynomial k →ₐ[k] GradedLaurent
   AddMonoidAlgebra.lift k (GradedLaurentTwo k) ℤ
     ⟨⟨fun m ↦ monomial m.toAdd 0, monomial_zero_zero⟩,
       fun a b ↦ (monomial_mul_monomial a.toAdd 0 b.toAdd 0).symm⟩
+
 /-- Canonical projection `GradedLaurentTwo k →ₐ[k] k[T, T⁻¹]` sending `varX ↦ T 1, varU ↦ 1`. -/
 noncomputable def degZeroProj : GradedLaurentTwo k →ₐ[k] LaurentPolynomial k :=
   AddMonoidAlgebra.lift k (LaurentPolynomial k) (ℤ × ℤ)
     ⟨⟨fun p ↦ LaurentPolynomial.T p.toAdd.1, LaurentPolynomial.T_zero⟩,
       fun p q ↦ LaurentPolynomial.T_add p.toAdd.1 q.toAdd.1⟩
+
 private lemma laurentOne_algHom_ext {A : Type*} [Semiring A] [Algebra k A]
     {f g : LaurentPolynomial k →ₐ[k] A}
     (h : ∀ m : ℤ, f (LaurentPolynomial.T m) = g (LaurentPolynomial.T m)) : f = g := by
   rw [AddMonoidAlgebra.lift_unique' f, AddMonoidAlgebra.lift_unique' g]
   congr 1; apply MonoidHom.ext; intro m; exact h m.toAdd
+
 private lemma laurentToDegZero_T (m : ℤ) :
     laurentToDegZero k (LaurentPolynomial.T m) = monomial m 0 := by
   change AddMonoidAlgebra.lift k _ ℤ _ (AddMonoidAlgebra.single m 1) = _
   rw [AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private lemma degZeroProj_monomial (m d : ℤ) :
     degZeroProj k (monomial m d) = LaurentPolynomial.T m := by
   change AddMonoidAlgebra.lift k _ (ℤ × ℤ) _ (AddMonoidAlgebra.single (m, d) 1) = _
   rw [AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private lemma laurentToDegZero_mem_grading_zero (g : LaurentPolynomial k) :
     laurentToDegZero k g ∈ gradedLaurentTwoGrading k 0 := by
   rw [(AddMonoidAlgebra.sum_coeff_single g).symm, Finsupp.sum, map_sum]
   refine Submodule.sum_mem _ fun a _ ↦ ?_; rw [laurentToDegZero, AddMonoidAlgebra.lift_single]
   exact Submodule.smul_mem _ _ (monomial_mem_gradedLaurentTwoGrading k a 0)
+
 private lemma degZeroProj_laurentToDegZero (g : LaurentPolynomial k) :
     degZeroProj k (laurentToDegZero k g) = g := by
   have h : (degZeroProj k).comp (laurentToDegZero k) = AlgHom.id k (LaurentPolynomial k) := by
     apply laurentOne_algHom_ext; intro m
     rw [AlgHom.comp_apply, AlgHom.id_apply, laurentToDegZero_T, degZeroProj_monomial]
   exact AlgHom.congr_fun h g
+
 private lemma laurentToDegZero_degZeroProj_of_mem_zero {f : GradedLaurentTwo k}
     (hf : f ∈ gradedLaurentTwoGrading k 0) : laurentToDegZero k (degZeroProj k f) = f := by
   conv_lhs => rw [(AddMonoidAlgebra.sum_coeff_single f).symm, Finsupp.sum, map_sum, map_sum]
@@ -824,11 +930,13 @@ noncomputable def extendLaurentOneHom (ψ : LaurentPolynomial k →ₐ[k] Lauren
           (monomial 0 (p.toAdd.2 + q.toAdd.2) : GradedLaurentTwo k) =
             monomial 0 p.toAdd.2 * monomial 0 q.toAdd.2 by rw [monomial_mul_monomial, zero_add]]
         ring⟩
+
 private lemma extendLaurentOneHom_monomial (ψ : LaurentPolynomial k →ₐ[k] LaurentPolynomial k)
     (m d : ℤ) : extendLaurentOneHom k ψ (monomial m d) =
       laurentToDegZero k (ψ (LaurentPolynomial.T m)) * monomial 0 d := by
   change AddMonoidAlgebra.lift k _ (ℤ × ℤ) _ (AddMonoidAlgebra.single (m, d) 1) = _
   rw [AddMonoidAlgebra.lift_single, one_smul]; rfl
+
 private lemma extendLaurentOneHom_comp (ψ₁ ψ₂ : LaurentPolynomial k →ₐ[k] LaurentPolynomial k) :
     (extendLaurentOneHom k ψ₁).comp (extendLaurentOneHom k ψ₂) =
       extendLaurentOneHom k (ψ₁.comp ψ₂) := by
@@ -842,6 +950,7 @@ private lemma extendLaurentOneHom_comp (ψ₁ ψ₂ : LaurentPolynomial k →ₐ
       monomial_zero_zero, mul_one]
   rw [LaurentPolynomial.T_zero, map_one, map_one, one_mul, ← AlgHom.comp_apply, hEmbed,
     AlgHom.comp_apply, AlgHom.comp_apply]
+
 private lemma extendLaurentOneHom_id :
     extendLaurentOneHom k (AlgHom.id k (LaurentPolynomial k)) =
       AlgHom.id k (GradedLaurentTwo k) := by
@@ -917,6 +1026,7 @@ noncomputable def stabilizerVarUMulEquiv :
         (degZeroProj k (φ₂.1.1 (laurentToDegZero k (LaurentPolynomial.T m))))))
     rw [laurentToDegZero_T, AlgEquiv.mul_apply, laurentToDegZero_degZeroProj_of_mem_zero k
       (φ₂.1.2 0 _ (monomial_mem_gradedLaurentTwoGrading k m 0))]
+
 @[simp] theorem stabilizerVarUMulEquiv_apply_T (φ : stabilizerVarU k) (m : ℤ) :
     stabilizerVarUMulEquiv k φ (LaurentPolynomial.T m) = degZeroProj k (φ.1.1 (monomial m 0)) := by
   change degZeroProj k (φ.1.1 (laurentToDegZero k (LaurentPolynomial.T m))) = _
@@ -929,8 +1039,10 @@ section Witnesses
 /-- Concrete nontrivial shear witness over `ℚ`: `shearAlgEquiv ℚ 1` moves `varU`. -/
 theorem shearAlgEquiv_rat_one_varU_ne_varU : shearAlgEquiv ℚ 1 varU ≠ varU := by
   intro h; have h0 : (1 : ℤ) = 0 := (shearAlgEquiv_varU_eq_varU_iff ℚ 1).mp h; omega
+
 /-- Concrete trivial shear witness over `ℚ`: `shearAlgEquiv ℚ 0` is the identity automorphism. -/
 theorem shearAlgEquiv_rat_zero_eq_refl : shearAlgEquiv ℚ 0 = AlgEquiv.refl := shearAlgEquiv_zero ℚ
+
 /-- Negative witness for `IsGradedAlgEquiv`: swapping `varX` and `varU` is not graded over `ℚ`. -/
 theorem exists_not_isGradedAlgEquiv_rat :
     ∃ φ : GradedLaurentTwo ℚ ≃ₐ[ℚ] GradedLaurentTwo ℚ, ¬ IsGradedAlgEquiv ℚ φ := by

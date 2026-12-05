@@ -113,20 +113,26 @@ def spacelikeGraphNullSupport (f : ℝ × ℝ → ℝ) (θ : ℝ) : EReal :=
 
 theorem spacelikePartialX_def (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikePartialX f q = deriv (fun x ↦ f (x, q.2)) q.1 := rfl
+
 theorem spacelikePartialY_def (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikePartialY f q = deriv (fun y ↦ f (q.1, y)) q.2 := rfl
+
 theorem spacelikeGradNormSq_def (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikeGradNormSq f q =
       (deriv (fun x ↦ f (x, q.2)) q.1) ^ 2 + (deriv (fun y ↦ f (q.1, y)) q.2) ^ 2 := rfl
+
 theorem spacelikeGradNormSq_eq_add_sq (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikeGradNormSq f q = spacelikePartialX f q ^ 2 + spacelikePartialY f q ^ 2 := rfl
+
 theorem spacelikeHessianDet_def (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikeHessianDet f q =
       spacelikePartialX (spacelikePartialX f) q * spacelikePartialY (spacelikePartialY f) q -
         spacelikePartialY (spacelikePartialX f) q ^ 2 := rfl
+
 theorem spacelikeGaussCurvature_def (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     spacelikeGaussCurvature f q =
       -spacelikeHessianDet f q / (1 - spacelikeGradNormSq f q) ^ 2 := rfl
+
 theorem spacelikeGraphNullSupport_def (f : ℝ × ℝ → ℝ) (θ : ℝ) :
     spacelikeGraphNullSupport f θ =
       ⨆ q : ℝ × ℝ, ((q.1 * Real.cos θ + q.2 * Real.sin θ - f q : ℝ) : EReal) := rfl
@@ -144,15 +150,19 @@ theorem spacelikeGradNormSq_nonneg (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
 
 @[simp] theorem spacelikePartialX_const (c : ℝ) (q : ℝ × ℝ) :
     spacelikePartialX (fun _ ↦ c) q = 0 := deriv_const q.1 c
+
 @[simp] theorem spacelikePartialY_const (c : ℝ) (q : ℝ × ℝ) :
     spacelikePartialY (fun _ ↦ c) q = 0 := deriv_const q.2 c
+
 @[simp] theorem spacelikeGradNormSq_const (c : ℝ) (q : ℝ × ℝ) :
     spacelikeGradNormSq (fun _ ↦ c) q = 0 := by simp [spacelikeGradNormSq_eq_add_sq]
+
 @[simp] theorem spacelikeHessianDet_const (c : ℝ) (q : ℝ × ℝ) :
     spacelikeHessianDet (fun _ ↦ c) q = 0 := by
   have hx : spacelikePartialX (fun _ : ℝ × ℝ ↦ c) = fun _ ↦ 0 := funext (spacelikePartialX_const c)
   have hy : spacelikePartialY (fun _ : ℝ × ℝ ↦ c) = fun _ ↦ 0 := funext (spacelikePartialY_const c)
   simp [spacelikeHessianDet_def, hx, hy]
+
 @[simp] theorem spacelikeGaussCurvature_const (c : ℝ) (q : ℝ × ℝ) :
     spacelikeGaussCurvature (fun _ ↦ c) q = 0 := by simp [spacelikeGaussCurvature_def]
 
@@ -916,7 +926,9 @@ private def prodToE2 : (ℝ × ℝ) ≃L[ℝ] E2 :=
     (EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearEquiv
 
 private theorem prodToE2_apply_0 (q : ℝ × ℝ) : prodToE2 q 0 = q.1 := rfl
+
 private theorem prodToE2_apply_1 (q : ℝ × ℝ) : prodToE2 q 1 = q.2 := rfl
+
 private theorem prodToE2_symm_apply (x : E2) : prodToE2.symm x = (x 0, x 1) := rfl
 
 private theorem prodToE2_symm_single0 :

@@ -73,7 +73,9 @@ abbrev next (i : I) : I := Q.succ i
 abbrev prev (i : I) : I := Q.succ.symm i
 
 theorem prev_next (i : I) : Q.prev (Q.next i) = i := Q.succ.symm_apply_apply i
+
 theorem next_prev (i : I) : Q.next (Q.prev i) = i := Q.succ.apply_symm_apply i
+
 @[simp] theorem next_ne (i : I) : Q.next i ≠ i := Q.succ_ne i
 
 @[simp]
@@ -82,10 +84,15 @@ theorem prev_ne (i : I) : Q.prev i ≠ i := by
   exact Q.succ_ne i (by simpa [prev] using congrArg Q.succ h.symm)
 
 theorem ne_next (i : I) : i ≠ Q.next i := (Q.next_ne i).symm
+
 theorem ne_prev (i : I) : i ≠ Q.prev i := (Q.prev_ne i).symm
+
 theorem next_injective : Function.Injective Q.next := Q.succ.injective
+
 theorem prev_injective : Function.Injective Q.prev := Q.succ.symm.injective
+
 theorem next_eq_iff_eq_prev {i j : I} : Q.next i = j ↔ i = Q.prev j := Q.succ.eq_symm_apply.symm
+
 theorem prev_eq_iff_eq_next {i j : I} : Q.prev i = j ↔ i = Q.next j := Q.succ.symm_apply_eq
 
 /-! ### 2. Generalized Cartan Matrix -/
@@ -218,6 +225,7 @@ theorem fundamentalWeight_apply_ne {I : Type u} {i j : I} (h : i ≠ j) :
 def pairing {I : Type u} (i : I) (w : WeightLattice I) : ℤ := w i
 
 theorem pairing_def {I : Type u} (i : I) (w : WeightLattice I) : pairing i w = w i := by rfl
+
 @[simp] theorem pairing_zero {I : Type u} (i : I) : pairing i (0 : WeightLattice I) = 0 := by rfl
 
 @[simp]
@@ -496,7 +504,9 @@ def aInftyQuiver : ShiftQuiver ℤ where
   succ_ne i := by change i + 1 ≠ i; omega
 
 theorem aInftyQuiver_def : aInftyQuiver.succ = Equiv.addRight (1 : ℤ) := by rfl
+
 @[simp] theorem aInftyQuiver_next (i : ℤ) : aInftyQuiver.next i = i + 1 := by rfl
+
 @[simp] theorem aInftyQuiver_prev (i : ℤ) : aInftyQuiver.prev i = i - 1 := by rfl
 
 /-- Adjacent forward Cartan entry of `aInftyQuiver` equals `-1`. -/

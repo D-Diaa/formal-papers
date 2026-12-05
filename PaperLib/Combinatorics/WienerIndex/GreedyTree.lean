@@ -13,10 +13,9 @@ For a tree `T` rooted at `r`, we formalize vertex height (`SimpleGraph.treeRootH
 subtree vertex sets (`SimpleGraph.IsTree.rootedSubtreeFinset`).
 
 We then formalize **greedy trees** (`SimpleGraph.IsGreedyTree`, `SimpleGraph.IsUnrootedGreedyTree`)
-via breadth-first degree-monotone vertex enumerations (`SimpleGraph.IsGreedyBFSOrder`), prove
+via breadth-first degree-antitone vertex enumerations (`SimpleGraph.IsGreedyBFSOrder`) and prove
 **canonical uniqueness up to rooted graph isomorphism** for any two greedy trees sharing the same
-`degreeMultiset`, and construct `SimpleGraph.greedyTreeOfDegSeq` realizing every graphical tree
-degree sequence as a greedy tree.
+`degreeMultiset` (hence having equal `wienerIndex`).
 
 ## Main declarations
 
@@ -28,8 +27,10 @@ degree sequence as a greedy tree.
   characterized by `x ∈ hT.rootedSubtreeFinset r v ↔ T.IsTreeAncestor r v x`.
 * `SimpleGraph.IsGreedyBFSOrder`, `IsGreedyTree`, `IsUnrootedGreedyTree`: greedy rooted and
   unrooted trees via FIFO parent-monotone, degree-antitone enumerations.
-* `SimpleGraph.IsGreedyTree.nonempty_rooted_iso`: any two greedy trees with identical
-  `degreeMultiset` are canonically isomorphic via a root-preserving `T₁ ≃g T₂`.
+* `SimpleGraph.IsGreedyTree.nonempty_rooted_iso` and
+  `SimpleGraph.IsGreedyTree.wienerIndex_eq_of_degreeMultiset_eq`: any two greedy trees with
+  identical `degreeMultiset` are canonically isomorphic via a root-preserving `T₁ ≃g T₂` and
+  therefore have equal `wienerIndex`.
 * `SimpleGraph.isGreedyTree_starGraph_fin4`, `SimpleGraph.starGraph_fin4_hierarchy_witness`:
   concrete `[Nontrivial]` non-vacuity witnesses.
 -/

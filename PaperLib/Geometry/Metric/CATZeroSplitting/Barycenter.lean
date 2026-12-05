@@ -54,6 +54,7 @@ variable {X : Type*} [MetricSpace X]
 probability measure $\mu$ on a metric space $X$. -/
 def catZeroEnergy (μ : OptimalTransport.FiniteProbMeasure X) (z : X) : ℝ :=
   μ.integral (fun x ↦ dist z x ^ 2)
+
 theorem catZeroEnergy_def (μ : OptimalTransport.FiniteProbMeasure X) (z : X) :
     catZeroEnergy μ z = μ.integral (fun x ↦ dist z x ^ 2) := (rfl)
 

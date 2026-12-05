@@ -58,6 +58,7 @@ def IsFeasiblePaintPick (r k : ℕ) (U : Set α) (picks : α → ℕ) (B : Set �
 lemma isFeasiblePaintPick_def (r k : ℕ) (U : Set α) (picks : α → ℕ) (B : Set α) :
     IsFeasiblePaintPick r k U picks B ↔ B ⊆ U ∧
       (∀ e ∈ B, picks e + 1 ≤ k ∧ k ≤ picks e + 1 + r) ∧ (∀ e ∈ U \ B, k ≤ picks e + r) := Iff.rfl
+
 @[simp, grind =] lemma isFeasiblePaintPick_iff {r k : ℕ} {U : Set α} {picks : α → ℕ} {B : Set α} :
     IsFeasiblePaintPick r k U picks B ↔ B ⊆ U ∧
       (∀ e ∈ B, picks e + 1 ≤ k ∧ k ≤ picks e + 1 + r) ∧ (∀ e ∈ U \ B, k ≤ picks e + r) := Iff.rfl
@@ -71,6 +72,7 @@ private lemma isFeasiblePaintPick_congr_picks {r k : ℕ} {U : Set α} {picks₁
     IsFeasiblePaintPick r k U picks₁ B ↔ IsFeasiblePaintPick r k U picks₂ B :=
   and_congr_right fun hBU ↦ and_congr (forall₂_congr fun e heB ↦ by rw [h e (hBU heB)])
     (forall₂_congr fun e heU ↦ by rw [h e heU.1])
+
 private lemma isFeasiblePaintPick_self {r k : ℕ} {U : Set α} {picks : α → ℕ}
     (hinv : ∀ e ∈ U, picks e < k ∧ k ≤ picks e + (r + 1)) : IsFeasiblePaintPick r k U picks U :=
   ⟨Subset.rfl, fun e heU ↦ by have := hinv e heU; omega, fun _ he ↦ (he.2 he.1).elim⟩
@@ -87,6 +89,7 @@ def PaintingWins {t : ℕ} (M : Fin t → Matroid α) (k : ℕ) : ℕ → Set α
 
 @[simp, grind =] lemma paintingWins_zero {t : ℕ} (M : Fin t → Matroid α) (k : ℕ) (U : Set α)
     (picks : α → ℕ) : PaintingWins M k 0 U picks ↔ U = ∅ := Iff.rfl
+
 @[simp, grind =] lemma paintingWins_succ {t : ℕ} (M : Fin t → Matroid α) (k r : ℕ) (U : Set α)
     (picks : α → ℕ) : PaintingWins M k (r + 1) U picks ↔
       U = ∅ ∨ ((∃ B, IsFeasiblePaintPick r k U picks B) ∧
@@ -140,8 +143,10 @@ theorem PaintingWins.mono_matroid {t k r : ℕ} {M N : Fin t → Matroid α}
 `E : Set α` if Painter wins the `t`-round `(k : t)`-painting game from `(E, 0)`. -/
 def HasCooperativePainting {t : ℕ} (M : Fin t → Matroid α) (E : Set α) (k : ℕ) : Prop :=
   PaintingWins M k t E (fun _ ↦ 0)
+
 lemma hasCooperativePainting_def {t : ℕ} (M : Fin t → Matroid α) (E : Set α) (k : ℕ) :
     HasCooperativePainting M E k ↔ PaintingWins M k t E (fun _ ↦ 0) := Iff.rfl
+
 @[grind =] lemma hasCooperativePainting_iff {t : ℕ} (M : Fin t → Matroid α) (E : Set α) (k : ℕ) :
     HasCooperativePainting M E k ↔ PaintingWins M k t E (fun _ ↦ 0) := Iff.rfl
 
@@ -288,6 +293,7 @@ private lemma card_filter_ge_sub_le {t r : ℕ} (hr : r ≤ t) (S : Finset (Fin 
     exact Finset.mem_map.mpr ⟨⟨(j : ℕ) - (t - r), by omega⟩, Finset.mem_univ _,
       Fin.ext (show t - r + ((j : ℕ) - (t - r)) = (j : ℕ) by omega)⟩
   exact (Finset.card_le_card hsub).trans (by rw [Finset.card_map, Finset.card_fin])
+
 private lemma card_filter_lt_sub_step {t r : ℕ} (hrt : r < t) (S : Finset (Fin t)) :
     (S.filter (fun j : Fin t ↦ (j : ℕ) < t - r)).card =
       (S.filter (fun j : Fin t ↦ (j : ℕ) < t - (r + 1))).card +
@@ -312,6 +318,7 @@ private lemma card_filter_lt_sub_step {t r : ℕ} (hrt : r < t) (S : Finset (Fin
     have hjne : (j : ℕ) ≠ t - (r + 1) :=
       fun hv ↦ hiS (Fin.ext (show (j : ℕ) = (i : ℕ) from hv) ▸ hjS)
     omega
+
 private lemma exists_list_coloring_of_paintingWins {t k : ℕ} {M : Fin t → Matroid α}
     {E : Set α} (L : E → Finset (Fin t)) (hL : ∀ e : E, (L e).card = k) :
     ∀ {r : ℕ}, r ≤ t → ∀ {U : Set α} (hUE : U ⊆ E) {picks : α → ℕ},
@@ -426,12 +433,15 @@ theorem hasCooperativePainting_self_iff_hasCooperativeColoring {k : ℕ} (M : Fi
 
 private def subImage {E : Set α} {F : Set β} (e : E ≃ F) (X : Set α) : Set β :=
   (↑) '' (e '' (Subtype.val ⁻¹' X))
+
 private lemma subImage_subset {E : Set α} {F : Set β} (e : E ≃ F) (X : Set α) :
     subImage e X ⊆ F := by rintro _ ⟨y, _, rfl⟩; exact y.2
+
 private lemma mem_subImage_iff {E : Set α} {F : Set β} (e : E ≃ F) {X : Set α} (x : E) :
     (e x).1 ∈ subImage e X ↔ x.1 ∈ X := by
   refine ⟨fun h ↦ ?_, fun hxX ↦ ⟨e x, ⟨x, hxX, rfl⟩, rfl⟩⟩
   rcases h with ⟨_, ⟨w, hwX, rfl⟩, hval⟩; exact e.injective (Subtype.ext hval) ▸ hwX
+
 private lemma subImage_symm_subImage {E : Set α} {F : Set β} (e : E ≃ F) {Y : Set β} (hYF : Y ⊆ F) :
     subImage e (subImage e.symm Y) = Y := by
   ext y; refine ⟨fun h ↦ ?_, fun hyY ↦ ?_⟩
@@ -439,9 +449,11 @@ private lemma subImage_symm_subImage {E : Set α} {F : Set β} (e : E ≃ F) {Y 
     exact (mem_subImage_iff e.symm (e x)).mp (by simpa using hx)
   · let z : F := ⟨y, hYF hyY⟩
     exact ⟨z, ⟨e.symm z, (mem_subImage_iff e.symm z).mpr hyY, e.apply_symm_apply z⟩, rfl⟩
+
 private lemma subImage_self {E : Set α} {F : Set β} (e : E ≃ F) : subImage e E = F := by
   ext y; refine ⟨fun h ↦ subImage_subset e E h, fun hyF ↦ ?_⟩
   let z : F := ⟨y, hyF⟩; exact ⟨z, ⟨e.symm z, (e.symm z).2, e.apply_symm_apply z⟩, rfl⟩
+
 private lemma subImage_sdiff {E : Set α} {F : Set β} (e : E ≃ F) (X Y : Set α) :
     subImage e (X \ Y) = subImage e X \ subImage e Y := by
   ext y; refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -449,6 +461,7 @@ private lemma subImage_sdiff {E : Set α} {F : Set β} (e : E ≃ F) (X Y : Set 
     exact ⟨(mem_subImage_iff e x).mpr hxX, fun hyY ↦ hxY ((mem_subImage_iff e x).mp hyY)⟩
   · rcases h with ⟨⟨_, ⟨x, hxX, rfl⟩, rfl⟩, hyY⟩
     exact ⟨e x, ⟨x, ⟨hxX, fun hxY ↦ hyY ((mem_subImage_iff e x).mpr hxY)⟩, rfl⟩, rfl⟩
+
 private lemma paintingWins_of_equiv_on {t k : ℕ} {M : Fin t → Matroid α} {N : Fin t → Matroid β}
     {E : Set α} {F : Set β} (e : E ≃ F)
     (hindep : ∀ (i : Fin t) ⦃A : Set α⦄, A ⊆ E → ((M i).Indep A ↔ (N i).Indep (subImage e A))) :
@@ -533,6 +546,7 @@ variable {α : Type*}
 private def PaintPartitionInv (M : Matroid α) (k : ℕ) (U : Set α) (picks : α → ℕ) : Prop :=
   ∃ C : Fin k → Set α, (∀ j : Fin k, M.Indep (C j)) ∧ Pairwise (Disjoint on C) ∧
     (⋃ j : Fin k, C j) = U ∧ ∀ (j : Fin k), ∀ e ∈ C j, picks e + (j : ℕ) + 1 ≤ k
+
 private lemma sum_fin_split_last {k : ℕ} (hk : 0 < k) (f : Fin k → ℕ) :
     ∑ m : Fin k, f m = (∑ n ∈ Finset.range (k - 1), (if hn : n < k then f ⟨n, hn⟩ else 0)) +
       f ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ := by
@@ -541,6 +555,7 @@ private lemma sum_fin_split_last {k : ℕ} (hk : 0 < k) (f : Fin k → ℕ) :
   rw [h1, Fin.sum_univ_eq_sum_range g,
     congrArg Finset.range (Nat.sub_add_cancel hk).symm, Finset.sum_range_succ]
   simp [g, Nat.sub_lt hk zero_lt_one]
+
 private lemma ncard_le_sum_rk_paintStep {M : Matroid α} [M.Finite] {k : ℕ} (hk : 0 < k)
     {C : Fin k → Set α} (hC_indep : ∀ j, M.Indep (C j)) (hC_disj : Pairwise (Disjoint on C))
     {B Z : Set α} (hBU : B ⊆ ⋃ j, C j) (hZB : Z ⊆ B) :
@@ -626,6 +641,7 @@ private lemma ncard_le_sum_rk_paintStep {M : Matroid α} [M.Finite] {k : ℕ} (h
   have hsum_Zp := sum_fin_split_last hk (fun m ↦ (Zp m).ncard)
   have hsum_N := sum_fin_split_last hk (fun j ↦ (N j).rk Z)
   change _ = _ + (Zp jLast).ncard at hsum_Zp; change _ = _ + (N jLast).rk Z at hsum_N; omega
+
 private lemma paintPartitionInv_step {M : Matroid α} [M.Finite] {k : ℕ} (hk : 0 < k)
     {U : Set α} {picks : α → ℕ} (hInv : PaintPartitionInv M k U picks) {B : Set α} (hBU : B ⊆ U) :
     ∃ A ⊆ B, M.Indep A ∧ (∀ e ∈ B \ A, picks e + 1 < k) ∧
@@ -806,10 +822,12 @@ section ConjectureAndWitnesses
 def CooperativePaintingConjectureFor (α : Type*) : Prop :=
   ∀ {t k : ℕ}, 0 < k → k ≤ t → ∀ (E : Set α) (M : Fin t → Matroid α) [∀ i, (M i).Finite],
     (∀ i, (M i).E = E) → (∀ i, (M i).Colorable k) → HasCooperativePainting M E k
+
 lemma cooperativePaintingConjectureFor_def (α : Type*) :
     CooperativePaintingConjectureFor α ↔ ∀ {t k : ℕ}, 0 < k → k ≤ t →
       ∀ (E : Set α) (M : Fin t → Matroid α) [∀ i, (M i).Finite],
         (∀ i, (M i).E = E) → (∀ i, (M i).Colorable k) → HasCooperativePainting M E k := Iff.rfl
+
 @[simp, grind =] lemma cooperativePaintingConjectureFor_iff (α : Type*) :
     CooperativePaintingConjectureFor α ↔ ∀ {t k : ℕ}, 0 < k → k ≤ t →
       ∀ (E : Set α) (M : Fin t → Matroid α) [∀ i, (M i).Finite],
@@ -818,8 +836,10 @@ lemma cooperativePaintingConjectureFor_def (α : Type*) :
 /-- Canonical **Cooperative Matroid Painting Conjecture** (stated on `ℕ`, and equivalent to
 `CooperativePaintingConjectureFor α` for every type `α` via `for_type`). -/
 def CooperativePaintingConjecture : Prop := CooperativePaintingConjectureFor ℕ
+
 lemma cooperativePaintingConjecture_def :
     CooperativePaintingConjecture ↔ CooperativePaintingConjectureFor ℕ := Iff.rfl
+
 @[simp, grind =] lemma cooperativePaintingConjecture_iff :
     CooperativePaintingConjecture ↔ ∀ {t k : ℕ}, 0 < k → k ≤ t →
       ∀ (E : Set ℕ) (M : Fin t → Matroid ℕ) [∀ i, (M i).Finite],

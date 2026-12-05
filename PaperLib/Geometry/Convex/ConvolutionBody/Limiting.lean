@@ -86,12 +86,14 @@ noncomputable def limitingConvolutionBody (K L : Set E) : Set E :=
   (1 / (Module.finrank ℝ E : ℝ)) •
     closure (⋃ θ ∈ Set.Ico (0 : ℝ) 1,
       (1 - θ ^ (1 / (Module.finrank ℝ E : ℝ)))⁻¹ • thetaConvolutionBody θ K L)
+
 /-- Definitional unfolding of `PaperLib.Convex.limitingConvolutionBody`. -/
 theorem limitingConvolutionBody_def (K L : Set E) :
     limitingConvolutionBody K L =
       (1 / (Module.finrank ℝ E : ℝ)) •
         closure (⋃ θ ∈ Set.Ico (0 : ℝ) 1,
           (1 - θ ^ (1 / (Module.finrank ℝ E : ℝ)))⁻¹ • thetaConvolutionBody θ K L) := by rfl
+
 /-- In positive finite dimension, every normalized $\theta$-convolution body
 $(1 - \theta^{1/\dim E})^{-1} (K +_\theta L)$ ($\theta \in [0, 1)$) is contained in
 $(\dim E) \cdot C_1(K, L)$. -/
@@ -102,6 +104,7 @@ theorem inv_one_sub_rpow_smul_thetaConvolutionBody_subset_smul_limitingConvoluti
   have hn_ne : (Module.finrank ℝ E : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   rw [limitingConvolutionBody_def, smul_smul, mul_one_div_cancel hn_ne, one_smul]
   exact fun x hx ↦ subset_closure (mem_iUnion₂.mpr ⟨θ, hθ, hx⟩)
+
 /-- In positive finite dimension, every dimension-rescaled $\theta$-convolution body
 $\frac{1}{\dim E}(1 - \theta^{1/\dim E})^{-1}(K +_\theta L)$ ($\theta \in [0, 1)$) is contained in
 `limitingConvolutionBody K L`. -/
@@ -124,6 +127,7 @@ private lemma image_smulOfNeZero_eq {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [ContinuousSMul ℝ E] {c : ℝ} (hc : c ≠ 0) (S : Set E) :
     (Homeomorph.smulOfNeZero c hc) '' S = c • S := by
   ext x; simp only [mem_image, Homeomorph.smulOfNeZero_apply, mem_smul_set]
+
 private lemma closure_smul_of_ne_zero {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [ContinuousSMul ℝ E] {c : ℝ} (hc : c ≠ 0) (S : Set E) :
     closure (c • S) = c • closure S := by
@@ -139,6 +143,7 @@ theorem isClosed_limitingConvolutionBody {E : Type*} [AddCommGroup E] [Module �
   rw [limitingConvolutionBody_def,
     ← closure_smul_of_ne_zero (one_div_ne_zero (Nat.cast_ne_zero.mpr hn.ne'))]
   exact isClosed_closure
+
 /-- Commutativity of `limitingConvolutionBody` under an additive left- and negation-invariant
 measure: $C_1(K, L) = C_1(L, K)$. -/
 theorem limitingConvolutionBody_comm {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -146,6 +151,7 @@ theorem limitingConvolutionBody_comm {E : Type*} [AddCommGroup E] [Module ℝ E]
     [(volume : Measure E).IsAddLeftInvariant] [(volume : Measure E).IsNegInvariant]
     (K L : Set E) : limitingConvolutionBody K L = limitingConvolutionBody L K := by
   simp_rw [limitingConvolutionBody_def, thetaConvolutionBody_comm _ K L]
+
 /-- Simultaneous negation equivariance of `limitingConvolutionBody`:
 $C_1(-K, -L) = -C_1(K, L)$. -/
 theorem limitingConvolutionBody_neg_neg {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -165,6 +171,7 @@ theorem limitingConvolutionBody_neg_neg {E : Type*} [AddCommGroup E] [Module ℝ
   rw [limitingConvolutionBody_def, limitingConvolutionBody_def]
   simp_rw [thetaConvolutionBody_neg_neg, hsmul_neg]
   rw [hbiUnion_neg, hcl_neg, hsmul_neg]
+
 /-- Positive homogeneity of `limitingConvolutionBody`: for $c > 0$,
 $C_1(cK, cL) = c\,C_1(K, L)$. -/
 theorem limitingConvolutionBody_smul_pos {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -187,6 +194,7 @@ section RealRatioHelpers
 private lemma one_sub_rpow_pos {n : ℕ} (hn : 0 < n) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) :
     0 < 1 - θ ^ (1 / (n : ℝ)) :=
   sub_pos.mpr (Real.rpow_lt_one hθ.1 hθ.2 (by positivity))
+
 private lemma tendsto_nat_mul_one_sub_rpow_div_one_sub {n : ℕ} (hn : 0 < n) :
     Tendsto (fun θ : ℝ ↦ (n : ℝ) * (1 - θ ^ (1 / (n : ℝ))) / (1 - θ)) (𝓝[<] 1) (𝓝 1) := by
   set α : ℝ := 1 / (n : ℝ)
@@ -212,17 +220,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 private noncomputable def rescaledThetaBody (θ : ℝ) (K L : Set E) : Set E :=
   (1 / (Module.finrank ℝ E : ℝ)) •
     ((1 - θ ^ (1 / (Module.finrank ℝ E : ℝ)))⁻¹ • thetaConvolutionBody θ K L)
+
 private lemma rescaledThetaBody_mono (hn : 0 < Module.finrank ℝ E) {K L : Set E}
     (hK : IsConvexBody K) (hL : IsConvexBody L)
     (hmax : maxOverlap K L = crossCovariogram K L 0) {θ₁ θ₂ : ℝ}
     (hθ₁ : 0 ≤ θ₁) (hθ₁₂ : θ₁ ≤ θ₂) (hθ₂ : θ₂ < 1) :
     rescaledThetaBody θ₁ K L ⊆ rescaledThetaBody θ₂ K L :=
   smul_set_mono (inv_one_sub_rpow_smul_thetaConvolutionBody_mono hn hK hL hmax hθ₁ hθ₁₂ hθ₂)
+
 private lemma isConvexBody_rescaledThetaBody (hn : 0 < Module.finrank ℝ E) {K L : Set E}
     (hK : IsConvexBody K) (hL : IsConvexBody L) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) :
     IsConvexBody (rescaledThetaBody θ K L) :=
   ((isConvexBody_thetaConvolutionBody hK hL hθ.1 hθ.2).smul
     (inv_ne_zero (one_sub_rpow_pos hn hθ).ne')).smul (one_div_ne_zero (Nat.cast_ne_zero.mpr hn.ne'))
+
 private lemma zero_mem_interior_rescaledThetaBody (hn : 0 < Module.finrank ℝ E) {K L : Set E}
     (hK : IsConvexBody K) (hL : IsConvexBody L)
     (hmax : maxOverlap K L = crossCovariogram K L 0) {θ : ℝ} (hθ : θ ∈ Set.Ico (0 : ℝ) 1) :
@@ -232,6 +243,7 @@ private lemma zero_mem_interior_rescaledThetaBody (hn : 0 < Module.finrank ℝ E
       (inv_ne_zero (one_sub_rpow_pos hn hθ).ne')
   rw [rescaledThetaBody, smul_smul, ← image_smulOfNeZero_eq hc, ← Homeomorph.image_interior]
   exact ⟨0, zero_mem_interior_thetaConvolutionBody_of_maxOverlap_eq_zero hK hL hθ.2 hmax, by simp⟩
+
 private lemma limitingConvolutionBody_eq_closure_biUnion_rescaled
     (hn : 0 < Module.finrank ℝ E) (K L : Set E) :
     limitingConvolutionBody K L =
@@ -243,6 +255,7 @@ private lemma limitingConvolutionBody_eq_closure_biUnion_rescaled
     ext x; simp only [rescaledThetaBody, mem_iUnion, exists_prop,
       mem_smul_set_iff_inv_smul_mem₀ hc]
   rw [hbi, closure_smul_of_ne_zero hc, limitingConvolutionBody_def]
+
 private lemma convex_biUnion_rescaledThetaBody (hn : 0 < Module.finrank ℝ E) {K L : Set E}
     (hK : IsConvexBody K) (hL : IsConvexBody L)
     (hmax : maxOverlap K L = crossCovariogram K L 0) :
@@ -264,6 +277,7 @@ theorem convex_limitingConvolutionBody (hn : 0 < Module.finrank ℝ E) {K L : Se
     Convex ℝ (limitingConvolutionBody K L) := by
   rw [limitingConvolutionBody_eq_closure_biUnion_rescaled hn K L]
   exact (convex_biUnion_rescaledThetaBody hn hK hL hmax).closure
+
 /-- If full-dimensional convex bodies `K` and `L` in positive dimension attain `maxOverlap K L` at
 the origin, then `0 ∈ interior (limitingConvolutionBody K L)`. -/
 theorem zero_mem_interior_limitingConvolutionBody (hn : 0 < Module.finrank ℝ E) {K L : Set E}
@@ -273,6 +287,7 @@ theorem zero_mem_interior_limitingConvolutionBody (hn : 0 < Module.finrank ℝ E
   interior_mono
     (div_finrank_inv_one_sub_rpow_smul_thetaConvolutionBody_subset hn ⟨le_rfl, zero_lt_one⟩ K L)
     (zero_mem_interior_rescaledThetaBody hn hK hL hmax ⟨le_rfl, zero_lt_one⟩)
+
 /-- **Supremum volume identity**: if full-dimensional convex bodies `K` and `L` in positive
 dimension attain `maxOverlap K L` at the origin, the supremum of the volumes of
 $\frac{1}{\dim E}(1 - \theta^{1/\dim E})^{-1}(K +_\theta L)$ over $\theta \in [0, 1)$ equals
@@ -313,6 +328,7 @@ theorem iSup_volume_thetaConvolutionBody_eq_volume_limitingConvolutionBody
   rw [hvol_cl, hW_eq, hseq_mono.measure_iUnion]
   exact iSup_le fun k ↦ le_iSup
     (fun θ : Set.Ico (0 : ℝ) 1 ↦ volume (rescaledThetaBody (θ : ℝ) K L)) ⟨seq k, hseq_mem k⟩
+
 /-- **Monotone volume convergence**: if full-dimensional convex bodies `K` and `L` in positive
 dimension attain `maxOverlap K L` at the origin, the volumes of
 $\frac{1}{\dim E}(1 - \theta^{1/\dim E})^{-1}(K +_\theta L)$ converge to
@@ -415,6 +431,7 @@ theorem maxOverlap_eq_crossCovariogram_zero_of_isBounded_limitingConvolutionBody
     simpa [Real.one_rpow] using hc.tendsto.mono_left nhdsWithin_le_nhds
   exact (norm_pos_iff.mpr hz₀_ne).not_ge
     (le_of_tendsto_of_tendsto tendsto_const_nhds htend hnorm_le)
+
 /-- Whenever `limitingConvolutionBody K L` is bounded for full-dimensional convex bodies `K` and
 `L` in positive dimension, it is itself a full-dimensional convex body. -/
 theorem isConvexBody_limitingConvolutionBody_of_isBounded
@@ -426,6 +443,7 @@ theorem isConvexBody_limitingConvolutionBody_of_isBounded
   exact ⟨convex_limitingConvolutionBody hn hK hL hmax,
     Metric.isCompact_of_isClosed_isBounded (isClosed_limitingConvolutionBody hn K L) hbdd,
     ⟨0, zero_mem_interior_limitingConvolutionBody hn hK hL hmax⟩⟩
+
 /-- Under `maxOverlap K L = crossCovariogram K L 0`, `limitingConvolutionBody K L` is bounded if
 and only if its Lebesgue measure is finite (`≠ ⊤`). -/
 theorem isBounded_limitingConvolutionBody_iff_volume_ne_top
@@ -436,6 +454,7 @@ theorem isBounded_limitingConvolutionBody_iff_volume_ne_top
   MeasureTheory.Measure.isBounded_iff_measure_ne_top_of_convex volume
     (convex_limitingConvolutionBody hn hK hL hmax)
     ⟨0, zero_mem_interior_limitingConvolutionBody hn hK hL hmax⟩
+
 /-- Whenever `limitingConvolutionBody K L` is bounded for full-dimensional convex bodies `K` and
 `L` in positive dimension, the real volumes `volume.real ((1 - θ)⁻¹ • thetaConvolutionBody θ K L)`
 converge to `volume.real (limitingConvolutionBody K L)` as $\theta \to 1^-$. -/
@@ -761,6 +780,7 @@ theorem limitingConvolutionBody_neg_right_eq_volumeReal_smul_polarProjectionBody
       volume.real (K : Set E) • (K.polarProjectionBody hK : Set E) :=
   Subset.antisymm (limitingConvolutionBody_neg_right_subset_smul_polarProjectionBody hn K hK)
     (smul_polarProjectionBody_subset_limitingConvolutionBody_neg_right hn K hK)
+
 /-- For any full-dimensional convex body `K` in positive dimension,
 `limitingConvolutionBody K (-K)` is bounded. -/
 theorem isBounded_limitingConvolutionBody_neg_right
@@ -771,6 +791,7 @@ theorem isBounded_limitingConvolutionBody_neg_right
   have heq := limitingConvolutionBody_neg_right_eq_volumeReal_smul_polarProjectionBody hn KB hKB
   change Bornology.IsBounded (limitingConvolutionBody (KB : Set E) (-(KB : Set E)))
   rw [heq]; exact ((KB.polarProjectionBody hKB).isCompact.smul (volume.real (KB : Set E))).isBounded
+
 /-- For any full-dimensional convex body `K` in positive dimension,
 `limitingConvolutionBody K (-K)` is a full-dimensional convex body. -/
 theorem isConvexBody_limitingConvolutionBody_neg_right
@@ -778,6 +799,7 @@ theorem isConvexBody_limitingConvolutionBody_neg_right
     IsConvexBody (limitingConvolutionBody K (-K)) :=
   isConvexBody_limitingConvolutionBody_of_isBounded hn hK hK.neg
     (isBounded_limitingConvolutionBody_neg_right hn hK)
+
 /-- **Simplex specialization of the limiting convolution body**: for any full-dimensional simplex
 `K` in positive dimension, $C_1(K, -K) = \frac{1}{\dim E}(K - K)$. -/
 theorem limitingConvolutionBody_neg_right_of_isSimplex
@@ -812,6 +834,7 @@ section RealIntervalWitnesses
 private lemma vadd_neg_Icc (z a b : ℝ) : z +ᵥ (-Set.Icc a b) = Set.Icc (z - b) (z - a) := by
   ext y; simp only [mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add, Set.mem_neg, Set.mem_Icc]
   exact ⟨fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 private lemma Icc_neg_one_zero_eq_neg : Set.Icc (-1 : ℝ) 0 = -Set.Icc (0 : ℝ) 1 := by
   ext x; simp only [Set.mem_Icc, Set.mem_neg]
   exact ⟨fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩⟩
@@ -837,6 +860,7 @@ theorem crossCovariogram_Icc (a₁ b₁ a₂ b₂ z : ℝ) :
   · rw [min_eq_right h1, max_eq_left h2]
     have hm1 : min (b₁ + b₂ - z) (z - (a₁ + a₂)) = z - (a₁ + a₂) := min_eq_right (by linarith)
     rw [hm1, min_eq_left (le_min (by linarith) (by linarith))]; ring
+
 /-- **Explicit one-dimensional interval maximum overlap**: for nontrivial closed intervals
 `[a₁, b₁]` and `[a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`),
 $M([a_1, b_1], [a_2, b_2]) = \min(b_1 - a_1, b_2 - a_2)$. -/
@@ -852,6 +876,7 @@ theorem maxOverlap_Icc {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : a₁ < b₁) (ha₂ 
       max_eq_right (le_min (sub_pos.mpr ha₁).le (sub_pos.mpr ha₂).le)]
   · rintro _ ⟨z, rfl⟩; rw [crossCovariogram_Icc]
     exact max_le (le_min (sub_pos.mpr ha₁).le (sub_pos.mpr ha₂).le) (min_le_right _ _)
+
 /-- **Explicit one-dimensional interval $\theta$-convolution body**: for nontrivial closed
 intervals `[a₁, b₁]` and `[a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`) and any `θ ∈ [0, 1]`,
 $[a_1, b_1] +_\theta [a_2, b_2]
@@ -877,11 +902,13 @@ theorem thetaConvolutionBody_Icc {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : a₁ < b�
     · refine ⟨⟨by linarith [mul_pos hθ_pos hm_pos], by linarith [mul_pos hθ_pos hm_pos]⟩,
         le_max_of_le_right (le_min (le_min (by linarith) (by linarith)) ?_)⟩
       exact (mul_le_mul_of_nonneg_right hθ.2 hm_pos.le).trans_eq (one_mul m)
+
 /-- Specialization to `K = [0, 1]` and `L = [-1, 0]` in `ℝ`:
 $g_{[0, 1], [-1, 0]}(z) = \max(0, 1 - |z|)$. -/
 theorem crossCovariogram_Icc_zero_one_neg (z : ℝ) :
     crossCovariogram (Set.Icc (0 : ℝ) 1) (Set.Icc (-1 : ℝ) 0) z = max 0 (1 - |z|) := by
   rw [Icc_neg_one_zero_eq_neg, crossCovariogram_neg_right, covariogram_Icc_zero_one]
+
 /-- Specialization to `K = [0, 1]` and `L = [-1, 0]` in `ℝ`: for `θ ∈ [0, 1]`,
 $[0, 1] +_\theta [-1, 0] = [-(1 - \theta), 1 - \theta]$. -/
 theorem thetaConvolutionBody_Icc_zero_one_neg {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
@@ -889,6 +916,7 @@ theorem thetaConvolutionBody_Icc_zero_one_neg {θ : ℝ} (hθ : θ ∈ Set.Icc (
       Set.Icc (-(1 - θ)) (1 - θ) := by
   have hmin : min ((1 : ℝ) - 0) (0 - (-1)) = 1 := by norm_num
   rw [thetaConvolutionBody_Icc zero_lt_one neg_one_lt_zero hθ, hmin]; congr 1 <;> ring
+
 /-- **Explicit 1D limiting convolution body**: $C_1([0, 1], [-1, 0]) = [-1, 1]$. -/
 theorem limitingConvolutionBody_Icc_zero_one_neg :
     limitingConvolutionBody (Set.Icc (0 : ℝ) 1) (Set.Icc (-1 : ℝ) 0) = Set.Icc (-1 : ℝ) 1 := by
@@ -932,6 +960,7 @@ theorem maxOverlap_closedBall_one_two :
     zero_le_one)
   exact le_antisymm ((maxOverlap_le_left hfin _).trans_eq h0.symm)
     (crossCovariogram_le_maxOverlap hfin _ 0)
+
 /-- For every `θ ∈ [0, 1]`, the unit ball `closedBall 0 1` is contained in
 `thetaConvolutionBody θ (closedBall 0 1) (closedBall 0 2)`. -/
 theorem closedBall_subset_thetaConvolutionBody_closedBall_one_two {θ : ℝ}
@@ -944,6 +973,7 @@ theorem closedBall_subset_thetaConvolutionBody_closedBall_one_two {θ : ℝ}
     crossCovariogram_closedBall_one_two_of_mem hz]
   exact ⟨⟨z, hz, 0, mem_closedBall_self zero_le_two, add_zero z⟩,
     (mul_le_mul_of_nonneg_right hθ.2 measureReal_nonneg).trans_eq (one_mul _)⟩
+
 /-- **Unbounded limiting convolution body witness**: in any positive-dimensional real inner product
 space `E`, the full-dimensional convex bodies `K = closedBall 0 1` and `L = closedBall 0 2` satisfy
 `limitingConvolutionBody K L = Set.univ` despite attaining `maxOverlap K L` at the origin. -/
@@ -979,6 +1009,7 @@ theorem limitingConvolutionBody_closedBall_one_two (hn : 0 < Module.finrank ℝ 
     rw [smul_smul, one_div_mul_cancel hn_pos.ne', one_smul]]
   exact div_finrank_inv_one_sub_rpow_smul_thetaConvolutionBody_subset hn hθ_mem _ _
     (smul_mem_smul_set hnx_mem)
+
 /-- In positive finite dimension, `limitingConvolutionBody (closedBall 0 1) (closedBall 0 2)` is
 unbounded, showing that `maxOverlap K L = crossCovariogram K L 0` alone does not imply boundedness
 of `limitingConvolutionBody K L`. -/
@@ -994,6 +1025,7 @@ theorem not_isBounded_limitingConvolutionBody_closedBall_one_two (hn : 0 < Modul
   have hle := hR (((R + 1) / ‖v‖) • v) (mem_univ _)
   rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hv_pos.ne'] at hle
   linarith
+
 /-- In positive finite dimension, `limitingConvolutionBody (closedBall 0 1) (closedBall 0 2)` has
 infinite Lebesgue measure (`volume = ⊤`). -/
 theorem volume_limitingConvolutionBody_closedBall_one_two (hn : 0 < Module.finrank ℝ E) :

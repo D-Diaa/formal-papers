@@ -57,6 +57,7 @@ open _root_.Setoid
 
 private noncomputable def halfBoolMeasure : Measure Bool :=
   (2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
+
 private instance instIsProbabilityMeasureHalfBoolMeasure :
     IsProbabilityMeasure halfBoolMeasure where
   measure_univ := by
@@ -65,6 +66,7 @@ private instance instIsProbabilityMeasureHalfBoolMeasure :
     simp only [Set.mem_univ, Set.indicator_of_mem, Pi.one_apply, smul_eq_mul]
     rw [show (1 : ℝ≥0∞) + 1 = 2 by norm_num]
     exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
+
 private lemma map_perm_halfBoolMeasure (π : Equiv.Perm Bool) :
     halfBoolMeasure.map π = halfBoolMeasure := by
   ext s _
@@ -84,9 +86,11 @@ private lemma map_perm_halfBoolMeasure (π : Equiv.Perm Bool) :
 /-- Uniform `(1/2, 1/2)`-Bernoulli product probability measure on Cantor space `ℕ → Bool`. -/
 noncomputable def uniformCantorMeasure : Measure (ℕ → Bool) :=
   Measure.infinitePi fun _ : ℕ ↦ (2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
+
 lemma uniformCantorMeasure_def :
     uniformCantorMeasure = Measure.infinitePi fun _ : ℕ ↦
       (2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true) := by rfl
+
 /-- `PaperLib.Setoid.uniformCantorMeasure` is a probability measure on `ℕ → Bool`. -/
 instance instIsProbabilityMeasureUniformCantorMeasure :
     IsProbabilityMeasure uniformCantorMeasure := by
@@ -95,6 +99,7 @@ instance instIsProbabilityMeasureUniformCantorMeasure :
 @[ext] private structure FinXorSeq where
   toFun : ℕ → Bool
   finite_support : {n : ℕ | toFun n = true}.Finite
+
 private instance : Group FinXorSeq where
   mul a b := ⟨fun n ↦ Bool.xor (a.toFun n) (b.toFun n),
     (a.finite_support.union b.finite_support).subset fun n hn ↦ by
@@ -106,6 +111,7 @@ private instance : Group FinXorSeq where
   mul_one a := by ext n; exact Bool.xor_false (a.toFun n)
   inv a := a
   inv_mul_cancel a := by ext n; exact Bool.xor_self (a.toFun n)
+
 private instance : Countable FinXorSeq := by
   classical
   refine Injective.countable (f := fun g : FinXorSeq ↦ g.finite_support.toFinset) fun a b hab ↦ ?_
@@ -114,13 +120,16 @@ private instance : Countable FinXorSeq := by
     iff_of_eq (congrArg (n ∈ ·) hab)
   simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hn
   cases ha : a.toFun n <;> cases hb : b.toFun n <;> simp_all
+
 private instance : MulAction FinXorSeq (ℕ → Bool) where
   smul g x n := Bool.xor (g.toFun n) (x n)
   one_smul x := funext fun n ↦ Bool.false_xor (x n)
   mul_smul g₁ g₂ x := funext fun n ↦ Bool.xor_assoc (g₁.toFun n) (g₂.toFun n) (x n)
+
 private instance : MeasurableConstSMul FinXorSeq (ℕ → Bool) where
   measurable_const_smul g := measurable_pi_iff.mpr fun n ↦
     (measurable_of_countable (fun b : Bool ↦ Bool.xor (g.toFun n) b)).comp (measurable_pi_apply n)
+
 private lemma map_smul_uniformCantorMeasure (g : FinXorSeq) :
     uniformCantorMeasure.map (fun x : ℕ → Bool ↦ g • x) = uniformCantorMeasure := by
   let permAt : ℕ → Equiv.Perm Bool := fun n ↦
@@ -133,9 +142,11 @@ private lemma map_smul_uniformCantorMeasure (g : FinXorSeq) :
   rw [hfun, Measure.infinitePi_map_pi (fun _ : ℕ ↦ halfBoolMeasure)
     (fun n ↦ measurable_of_countable (permAt n))]
   simp_rw [map_perm_halfBoolMeasure]
+
 private instance : SMulInvariantMeasure FinXorSeq (ℕ → Bool) uniformCantorMeasure where
   measure_preimage_smul g A hA := by
     rw [← Measure.map_apply (measurable_const_smul g) hA, map_smul_uniformCantorMeasure]
+
 private lemma eZero_eq_orbitRel_finXorSeq :
     TauCeti.eZero = MulAction.orbitRel FinXorSeq (ℕ → Bool) := by
   ext x y; rw [TauCeti.eZero_iff_finite, MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
@@ -147,6 +158,7 @@ private lemma eZero_eq_orbitRel_finXorSeq :
   · subst hg; refine g.finite_support.subset fun n hn ↦ ?_
     change Bool.xor (g.toFun n) (y n) ≠ y n at hn
     cases hg : g.toFun n <;> cases hy : y n <;> simp_all
+
 /-- Eventual equality `TauCeti.eZero` on `ℕ → Bool` preserves
 `PaperLib.Setoid.uniformCantorMeasure`. -/
 theorem isMeasurePreserving_eZero_uniformCantorMeasure :
@@ -158,9 +170,11 @@ section PmpAndCayleyWitnesses
 /-- Product probability measure `ν = μ ⊗ (1/2)(δ_false + δ_true)` on `(ℕ → Bool) × Bool`. -/
 noncomputable def cantorBoolMeasure : Measure ((ℕ → Bool) × Bool) :=
   uniformCantorMeasure.prod ((2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true))
+
 lemma cantorBoolMeasure_def :
     cantorBoolMeasure = uniformCantorMeasure.prod
       ((2⁻¹ : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)) := by rfl
+
 /-- `PaperLib.Setoid.cantorBoolMeasure` is a probability measure on `(ℕ → Bool) × Bool`. -/
 instance instIsProbabilityMeasureCantorBoolMeasure :
     IsProbabilityMeasure cantorBoolMeasure := by
@@ -171,11 +185,13 @@ private instance : MulAction (FinXorSeq × Equiv.Perm Bool) ((ℕ → Bool) × B
   smul g p := (g.1 • p.1, g.2 p.2)
   one_smul p := Prod.ext (one_smul _ p.1) rfl
   mul_smul g₁ g₂ p := Prod.ext (mul_smul g₁.1 g₂.1 p.1) rfl
+
 private instance : MeasurableConstSMul (FinXorSeq × Equiv.Perm Bool)
     ((ℕ → Bool) × Bool) where
   measurable_const_smul g :=
     ((measurable_const_smul g.1).comp measurable_fst).prodMk
       ((measurable_of_countable (g.2 : Bool → Bool)).comp measurable_snd)
+
 private instance : SMulInvariantMeasure (FinXorSeq × Equiv.Perm Bool)
     ((ℕ → Bool) × Bool) cantorBoolMeasure where
   measure_preimage_smul g A hA := by
@@ -186,6 +202,7 @@ private instance : SMulInvariantMeasure (FinXorSeq × Equiv.Perm Bool)
         halfBoolMeasure halfBoolMeasure :=
       ⟨measurable_of_countable g.2, map_perm_halfBoolMeasure g.2⟩
     exact (hmp₁.prod hmp₂).measure_preimage hA.nullMeasurableSet
+
 /-- The index-2 extension `_root_.Setoid.comap Prod.fst TauCeti.eZero` on `(ℕ → Bool) × Bool`
 preserves `PaperLib.Setoid.cantorBoolMeasure`. -/
 theorem isMeasurePreserving_eZero_prod_fst_cantorBoolMeasure :
@@ -199,6 +216,7 @@ theorem isMeasurePreserving_eZero_prod_fst_cantorBoolMeasure :
     exact ⟨fun ⟨g, hg⟩ ↦ ⟨(g, Equiv.swap b₂ b₁), Prod.ext hg (Equiv.swap_apply_left b₂ b₁)⟩,
       fun ⟨g, hg⟩ ↦ ⟨g.1, (Prod.ext_iff.mp hg).1⟩⟩
   rw [heq]; exact isMeasurePreserving_orbitRel cantorBoolMeasure
+
 /-- The product relation `E₀ × Δ_Bool` on `(ℕ → Bool) × Bool` preserves
 `PaperLib.Setoid.cantorBoolMeasure`. -/
 theorem isMeasurePreserving_eZero_prod_bot_cantorBoolMeasure :
@@ -207,12 +225,14 @@ theorem isMeasurePreserving_eZero_prod_bot_cantorBoolMeasure :
       Setoid ((ℕ → Bool) × Bool)).IsMeasurePreserving cantorBoolMeasure :=
   IsMeasurePreserving.mono isMeasurePreserving_eZero_prod_fst_cantorBoolMeasure
     hasFiniteIndex_eZero_pair.le
+
 /-- The index-2 extension `_root_.Setoid.comap Prod.fst TauCeti.eZero` on `(ℕ → Bool) × Bool` is
 treeable Borel. -/
 theorem isTreeableBorel_eZero_prod_fst :
     IsTreeableBorel (_root_.Setoid.comap Prod.fst TauCeti.eZero : Setoid ((ℕ → Bool) × Bool)) :=
   BorelReducible.isTreeableBorel isCountableBorel_eZero_prod_fst
     (borelReducible_comap measurable_fst TauCeti.eZero) isTreeableBorel_eZero
+
 /-- The product relation `E₀ × Δ_Bool` on `(ℕ → Bool) × Bool` is treeable Borel. -/
 theorem isTreeableBorel_eZero_prod_bot :
     IsTreeableBorel (_root_.Setoid.comap Prod.fst TauCeti.eZero ⊓
@@ -308,11 +328,13 @@ private lemma maxErase_isTree {Z : Type*} [LinearOrder Z] {P : Z → Prop} :
   intro u v huv; rcases (hadj_iff u v).mp huv with ⟨hu, rfl⟩ | ⟨hv, rfl⟩
   · exact hbridge u hu
   · rw [Sym2.eq_swap]; exact hbridge v hv
+
 private def cayleyFiniteBundle {Z : Type u} [MeasurableSpace Z] [StandardBorelSpace Z]
     {Q : Setoid Z} (hQ : Q.IsCountableBorel) : BorelBundle.{u, u} Q :=
   (cayleyBundle hQ.isBorel).stableAlmostEqBundle hQ.isBorel (isCountable_cayleyBundle hQ)
     ((cayleyBundle hQ.isBorel).isStableAlmostEqClass_finiteSubsets hQ.isBorel
       (isCountable_cayleyBundle hQ))
+
 /-- Over non-smooth countable Borel `Q`, the Cayley finite-subset bundle is not quasi-periodic. -/
 theorem not_isQuasiPeriodic_finiteSubsets_cayleyBundle {Z : Type u} [MeasurableSpace Z]
     [StandardBorelSpace Z] {Q : Setoid Z} (hQ : Q.IsCountableBorel) (hns : ¬ Q.IsSmooth) :
@@ -329,6 +351,7 @@ theorem not_isQuasiPeriodic_finiteSubsets_cayleyBundle {Z : Type u} [MeasurableS
     change E₁.powerAct p₀ h = BorelBundle.PowerCarrier.mk z₁ ∅
     rw [E₁.powerAct_eq_mk_image p₀ h]; simp [p₀]
   exact hns (hred.isSmooth ((V₁.isSmooth_orbitSetoid_iff_isQuasiPeriodic hQ).mpr hqp))
+
 /-- Over any countable Borel `Q`, the Cayley finite-subset bundle is the vertex bundle of a Borel
 `Q`-tree bundle with quasi-periodic edge bundle. -/
 theorem exists_treeBundle_quasiPeriodic_edge_finiteSubsets_cayleyBundle {Z : Type u}

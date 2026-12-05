@@ -61,11 +61,13 @@ variable {V : Type*} [AddCommGroup V] [Module K V] [Module R V]
 /-- An `R`-submodule `L` of a `K`-vector space `V` is a full lattice if `L` is finitely generated
 over `R` and its `K`-linear span equals `⊤`. -/
 def IsFullDvrLattice (L : Submodule R V) : Prop := L.FG ∧ Submodule.span K (L : Set V) = ⊤
+
 @[simp] theorem isFullDvrLattice_iff {L : Submodule R V} :
     IsFullDvrLattice K L ↔ L.FG ∧ Submodule.span K (L : Set V) = ⊤ := Iff.rfl
 
 variable {K}
 theorem IsFullDvrLattice.fg {L : Submodule R V} (hL : IsFullDvrLattice K L) : L.FG := hL.1
+
 theorem IsFullDvrLattice.span_eq_top {L : Submodule R V} (hL : IsFullDvrLattice K L) :
     Submodule.span K (L : Set V) = ⊤ := hL.2
 
@@ -158,23 +160,29 @@ noncomputable def nonzeroToUnit (K : Type*) [Field K] [Algebra R K] [IsFractionR
     {r : R} (hr : r ≠ 0) : Kˣ :=
   Units.mk0 (algebraMap R K r) (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors
     (mem_nonZeroDivisors_of_ne_zero hr))
+
 @[simp] theorem coe_nonzeroToUnit (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     {r : R} (hr : r ≠ 0) : ((nonzeroToUnit K hr : Kˣ) : K) = algebraMap R K r := rfl
+
 /-- The unit in `Kˣ` attached to a uniformizer `ϖ` of `R`. -/
 noncomputable def uniformizerUnit (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     {ϖ : R} (hϖ : Irreducible ϖ) : Kˣ := nonzeroToUnit K hϖ.ne_zero
+
 @[simp] theorem coe_uniformizerUnit (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     {ϖ : R} (hϖ : Irreducible ϖ) : ((uniformizerUnit K hϖ : Kˣ) : K) = algebraMap R K ϖ := rfl
+
 theorem coe_zpow_uniformizerUnit (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     {ϖ : R} (hϖ : Irreducible ϖ) (m : ℤ) :
     (((uniformizerUnit K hϖ ^ m : Kˣ) : K)) = (algebraMap R K ϖ) ^ m :=
   Units.val_zpow_eq_zpow_val (uniformizerUnit K hϖ) m
+
 /-- Nonzero scalar multiplication from `R` on a `K`-vector space `V` is injective. -/
 theorem smul_right_injective_of_ne_zero (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     [Module K V] [IsScalarTower R K V] {r : R} (hr : r ≠ 0) :
     Function.Injective (fun v : V => r • v) := fun _ _ h =>
   (MulAction.injective (nonzeroToUnit K hr))
     (by simpa only [Units.smul_def, coe_nonzeroToUnit, algebraMap_smul] using h)
+
 /-- Cancellation of `(ϖ ^ k) • ·` on submodule inclusions inside `V`. -/
 theorem le_iff_pow_smul_le_pow_smul (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     [Module K V] [IsScalarTower R K V] {ϖ : R} (hϖ : Irreducible ϖ) (k : ℕ)
@@ -200,18 +208,21 @@ theorem uniformizerUnit_zpow_smul_eq {ϖ : R} (hϖ : Irreducible ϖ) (m : ℤ) (
     (uniformizerUnit K hϖ ^ m) • L = ((algebraMap R K ϖ) ^ m) • L := by
   ext v
   simp only [mem_smul_pointwise_iff_exists, Units.smul_def, coe_zpow_uniformizerUnit]
+
 /-- Scaling a full `R`-lattice by any `ℤ`-power `(algebraMap R K ϖ) ^ m` preserves fullness. -/
 theorem IsFullDvrLattice.zpow_uniformizer_smul {ϖ : R} (hϖ : Irreducible ϖ)
     {L : Submodule R V} (hL : IsFullDvrLattice K L) (m : ℤ) :
     IsFullDvrLattice K (((algebraMap R K ϖ) ^ m) • L) := by
   rw [← uniformizerUnit_zpow_smul_eq hϖ m L]
   exact hL.units_smul (uniformizerUnit K hϖ ^ m)
+
 /-- Scaling a full `R`-lattice by `(ϖ ^ n)` (`n : ℕ`) preserves fullness. -/
 theorem IsFullDvrLattice.pow_uniformizer_smul {ϖ : R} (hϖ : Irreducible ϖ)
     {L : Submodule R V} (hL : IsFullDvrLattice K L) (n : ℕ) :
     IsFullDvrLattice K ((ϖ ^ n) • L) := by
   rw [pow_smul_eq_uniformizerUnit_zpow_smul K hϖ n L]
   exact hL.units_smul (uniformizerUnit K hϖ ^ (n : ℤ))
+
 /-- Scaling a full `R`-lattice by `ϖ` preserves fullness. -/
 theorem IsFullDvrLattice.uniformizer_smul {ϖ : R} (hϖ : Irreducible ϖ)
     {L : Submodule R V} (hL : IsFullDvrLattice K L) : IsFullDvrLattice K (ϖ • L) := by
@@ -236,6 +247,7 @@ def reductionMap {M N : Submodule R V} (ϖ : R) (hMN : M ≤ N) :
   Submodule.mapQ (ϖ • (⊤ : Submodule R ↥M)) (ϖ • (⊤ : Submodule R ↥N))
     (Submodule.inclusion hMN)
     (Submodule.map_le_iff_le_comap.mp (map_inclusion_smul_top_le ϖ hMN))
+
 @[simp] theorem reductionMap_mk {M N : Submodule R V} (ϖ : R) (hMN : M ≤ N) (x : ↥M) :
     reductionMap ϖ hMN (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (Submodule.inclusion hMN x) := rfl
@@ -333,6 +345,7 @@ variable {R K} {ρ : G →* (V →ₗ[K] V)}
 instance : SetLike (GStableDvrLattice R K ρ) V where
   coe L := L.carrier
   coe_injective _ _ h := ext (SetLike.coe_injective h)
+
 @[simp] theorem mem_carrier {L : GStableDvrLattice R K ρ} {v : V} : v ∈ L.carrier ↔ v ∈ L := Iff.rfl
 
 section WithTower
@@ -342,8 +355,10 @@ def restrict (L : GStableDvrLattice R K ρ) (g : G) : ↥L.carrier →ₗ[R] ↥
   toFun x := ⟨ρ g x.1, L.stable g x.1 x.2⟩
   map_add' x y := Subtype.ext (map_add (ρ g) x.1 y.1)
   map_smul' r x := Subtype.ext ((ρ g).map_smul_of_tower r x.1)
+
 @[simp] theorem coe_restrict_apply (L : GStableDvrLattice R K ρ) (g : G) (x : ↥L.carrier) :
     ((L.restrict g x : ↥L.carrier) : V) = ρ g x.1 := rfl
+
 /-- Residual `R`-linear endomorphism induced by `g : G` on `↥L.carrier ⧸ (ϖ • ⊤)`. -/
 def residualEnd (L : GStableDvrLattice R K ρ) (ϖ : R) (g : G) :
     (↥L.carrier ⧸ (ϖ • (⊤ : Submodule R ↥L.carrier))) →ₗ[R]
@@ -355,8 +370,10 @@ def residualEnd (L : GStableDvrLattice R K ρ) (ϖ : R) (g : G) :
       rcases (mem_smul_pointwise_iff_exists y ϖ ⊤).mp hy with ⟨x, -, rfl⟩
       rw [map_smul]
       exact smul_mem_pointwise_smul (L.restrict g x) ϖ ⊤ trivial)
+
 @[simp] theorem residualEnd_mk (L : GStableDvrLattice R K ρ) (ϖ : R) (g : G) (x : ↥L.carrier) :
     L.residualEnd ϖ g (Submodule.Quotient.mk x) = Submodule.Quotient.mk (L.restrict g x) := rfl
+
 /-- `G`-equivariance of `reductionMap ϖ hMN` between `G`-stable full `R`-lattices. -/
 theorem reductionMap_equivariant {L₁ L₂ : GStableDvrLattice R K ρ} (ϖ : R)
     (h12 : L₁.carrier ≤ L₂.carrier) (g : G)
@@ -365,6 +382,7 @@ theorem reductionMap_equivariant {L₁ L₂ : GStableDvrLattice R K ρ} (ϖ : R)
       L₂.residualEnd ϖ g (reductionMap ϖ h12 q) := by
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   rfl
+
 /-- Scaling a `G`-stable full `R`-lattice by `u : Kˣ` yields a `G`-stable full `R`-lattice. -/
 def unitsSMul (L : GStableDvrLattice R K ρ) (u : Kˣ) : GStableDvrLattice R K ρ where
   carrier := u • L.carrier
@@ -375,8 +393,10 @@ def unitsSMul (L : GStableDvrLattice R K ρ) (u : Kˣ) : GStableDvrLattice R K �
       rw [Units.smul_def, (ρ g).map_smul, ← Units.smul_def]
     rw [hmap]
     exact smul_mem_pointwise_smul (ρ g w) u L.carrier (L.stable g w hw)
+
 @[simp] theorem carrier_unitsSMul (L : GStableDvrLattice R K ρ) (u : Kˣ) :
     (L.unitsSMul u).carrier = u • L.carrier := rfl
+
 /-- Sum `L₁ + L₂` of two `G`-stable full `R`-lattices. -/
 def add (L₁ L₂ : GStableDvrLattice R K ρ) : GStableDvrLattice R K ρ where
   carrier := L₁.carrier + L₂.carrier
@@ -386,9 +406,11 @@ def add (L₁ L₂ : GStableDvrLattice R K ρ) : GStableDvrLattice R K ρ where
     rcases Submodule.mem_sup.mp hv with ⟨x, hx, y, hy, rfl⟩
     rw [map_add]
     exact add_mem (mem_sup_left (L₁.stable g x hx)) (mem_sup_right (L₂.stable g y hy))
+
 omit [Algebra R K] [IsScalarTower R K V] in
 @[simp] theorem carrier_add (L₁ L₂ : GStableDvrLattice R K ρ) :
     (L₁.add L₂).carrier = L₁.carrier + L₂.carrier := rfl
+
 /-- Intersection `L₁ ⊓ L₂` of two `G`-stable full `R`-lattices (over a PID `R` in finite rank). -/
 def inf [IsDomain R] [IsPrincipalIdealRing R] [IsFractionRing R K]
     (L₁ L₂ : GStableDvrLattice R K ρ) : GStableDvrLattice R K ρ where
@@ -400,6 +422,7 @@ def inf [IsDomain R] [IsPrincipalIdealRing R] [IsFractionRing R K]
 theorem carrier_inf [IsDomain R] [IsPrincipalIdealRing R] [IsFractionRing R K]
     (L₁ L₂ : GStableDvrLattice R K ρ) :
     (L₁.inf L₂).carrier = L₁.carrier ⊓ L₂.carrier := rfl
+
 /-- Scaling a `G`-stable full `R`-lattice by `(algebraMap R K ϖ) ^ m` (`m : ℤ`). -/
 noncomputable def zpowSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ)
     (L : GStableDvrLattice R K ρ) (m : ℤ) : GStableDvrLattice R K ρ where
@@ -408,9 +431,11 @@ noncomputable def zpowSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irr
   stable g v hv := by
     rw [← uniformizerUnit_zpow_smul_eq hϖ m L.carrier] at hv ⊢
     exact (L.unitsSMul (uniformizerUnit K hϖ ^ m)).stable g v hv
+
 @[simp] theorem carrier_zpowSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ)
     (L : GStableDvrLattice R K ρ) (m : ℤ) :
     (L.zpowSMul hϖ m).carrier = ((algebraMap R K ϖ) ^ m) • L.carrier := rfl
+
 /-- Scaling a `G`-stable full `R`-lattice by `ϖ ^ n` (`n : ℕ`). -/
 def powSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ)
     (L : GStableDvrLattice R K ρ) (n : ℕ) : GStableDvrLattice R K ρ where
@@ -420,6 +445,7 @@ def powSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ)
     rcases (mem_smul_pointwise_iff_exists v (ϖ ^ n) L.carrier).mp hv with ⟨w, hw, rfl⟩
     rw [(ρ g).map_smul_of_tower (ϖ ^ n) w]
     exact smul_mem_pointwise_smul (ρ g w) (ϖ ^ n) L.carrier (L.stable g w hw)
+
 @[simp] theorem carrier_powSMul [IsDomain R] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ)
     (L : GStableDvrLattice R K ρ) (n : ℕ) :
     (L.powSMul hϖ n).carrier = (ϖ ^ n) • L.carrier := rfl
@@ -608,6 +634,7 @@ variable {R : Type*} [CommRing R] {V : Type*} [AddCommGroup V] [Module R V]
 def pullbackLattice (L : Submodule R V) (ϖ : R)
     (U : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))) : Submodule R V :=
   (U.comap (Submodule.mkQ (ϖ • (⊤ : Submodule R ↥L)))).map L.subtype
+
 @[simp] theorem mem_pullbackLattice {L : Submodule R V} {ϖ : R}
     {U : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))} {v : V} :
     v ∈ pullbackLattice L ϖ U ↔
@@ -617,6 +644,7 @@ def pullbackLattice (L : Submodule R V) (ϖ : R)
     exact ⟨hw, hU⟩
   · rintro ⟨hv, hU⟩
     exact ⟨⟨v, hv⟩, hU, rfl⟩
+
 theorem pullbackLattice_le (L : Submodule R V) (ϖ : R)
     (U : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))) :
     pullbackLattice L ϖ U ≤ L :=
@@ -635,6 +663,7 @@ theorem smul_le_pullbackLattice (L : Submodule R V) (ϖ : R)
     exact smul_mem_pointwise_smul v ϖ L hv
   rw [hmk]
   exact U.zero_mem
+
 @[simp] theorem pullbackLattice_bot (L : Submodule R V) (ϖ : R) :
     pullbackLattice L ϖ ⊥ = ϖ • L := by
   refine le_antisymm ?_ (smul_le_pullbackLattice L ϖ ⊥)
@@ -642,9 +671,11 @@ theorem smul_le_pullbackLattice (L : Submodule R V) (ϖ : R)
   rcases mem_pullbackLattice.mp hv with ⟨hvL, h0⟩
   rw [Submodule.mem_bot, Submodule.Quotient.mk_eq_zero, mem_smul_top_iff] at h0
   exact h0
+
 @[simp] theorem pullbackLattice_top (L : Submodule R V) (ϖ : R) :
     pullbackLattice L ϖ ⊤ = L :=
   le_antisymm (pullbackLattice_le L ϖ ⊤) fun _ hv => mem_pullbackLattice.mpr ⟨hv, trivial⟩
+
 theorem pullbackLattice_le_iff {L : Submodule R V} {ϖ : R}
     {U₁ U₂ : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))} :
     pullbackLattice L ϖ U₁ ≤ pullbackLattice L ϖ U₂ ↔ U₁ ≤ U₂ := by
@@ -662,6 +693,7 @@ theorem smul_lt_pullbackLattice_iff {L : Submodule R V} {ϖ : R}
     ϖ • L < pullbackLattice L ϖ U ↔ U ≠ ⊥ := by
   rw [← pullbackLattice_bot L ϖ, lt_iff_le_not_ge, pullbackLattice_le_iff, pullbackLattice_le_iff]
   simp only [bot_le, true_and, le_bot_iff]
+
 theorem pullbackLattice_lt_self_iff {L : Submodule R V} {ϖ : R}
     {U : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))} :
     pullbackLattice L ϖ U < L ↔ U ≠ ⊤ := by
@@ -671,6 +703,7 @@ theorem pullbackLattice_lt_self_iff {L : Submodule R V} {ϖ : R}
     rw [pullbackLattice_top]
   · rw [eq_top_iff, ← pullbackLattice_le_iff (L := L) (ϖ := ϖ), pullbackLattice_top]
     exact hge
+
 @[simp] theorem range_reductionMap_pullbackLattice (L : Submodule R V) (ϖ : R)
     (U : Submodule R (↥L ⧸ (ϖ • (⊤ : Submodule R ↥L)))) :
     LinearMap.range (reductionMap ϖ (pullbackLattice_le L ϖ U)) = U := by
@@ -694,6 +727,7 @@ theorem IsFullDvrLattice.pullbackLattice {ϖ : R} (hϖ : Irreducible ϖ) {L : Su
     IsFullDvrLattice K (DvrLattice.pullbackLattice L ϖ U) :=
   IsFullDvrLattice.of_le_of_le (hL.uniformizer_smul hϖ) hL.fg
     (smul_le_pullbackLattice L ϖ U) (pullbackLattice_le L ϖ U)
+
 /-- Bundled `G`-stable pullback lattice for a `G`-invariant subspace `U` of `L ⧸ (ϖ • L)`. -/
 def GStableDvrLattice.pullback {G : Type*} [Monoid G] {ρ : G →* (V →ₗ[K] V)} {ϖ : R}
     (hϖ : Irreducible ϖ) (L : GStableDvrLattice R K ρ)
@@ -706,6 +740,7 @@ def GStableDvrLattice.pullback {G : Type*} [Monoid G] {ρ : G →* (V →ₗ[K] 
     refine mem_pullbackLattice.mpr ⟨L.stable g v hvL, ?_⟩
     have hmem := hU g (Submodule.Quotient.mk ⟨v, hvL⟩) hqU
     rwa [GStableDvrLattice.residualEnd_mk] at hmem
+
 @[simp] theorem GStableDvrLattice.carrier_pullback {G : Type*} [Monoid G] {ρ : G →* (V →ₗ[K] V)}
     {ϖ : R} (hϖ : Irreducible ϖ) (L : GStableDvrLattice R K ρ)
     (U : Submodule R (↥L.carrier ⧸ (ϖ • (⊤ : Submodule R ↥L.carrier))))
@@ -721,6 +756,7 @@ two-step exactness relations `ϖ • L n ≤ L (n + 1) ≤ L n` and `L (n + 2) +
 def IsRibetChain (ϖ : R) (L : ℕ → Submodule R V) : Prop :=
   (∀ n : ℕ, ϖ • L n ≤ L (n + 1) ∧ L (n + 1) ≤ L n) ∧
     ∀ n : ℕ, L (n + 2) + ϖ • L n = L (n + 1)
+
 @[simp] theorem isRibetChain_iff {ϖ : R} {L : ℕ → Submodule R V} :
     IsRibetChain ϖ L ↔
       (∀ n : ℕ, ϖ • L n ≤ L (n + 1) ∧ L (n + 1) ≤ L n) ∧
@@ -765,6 +801,7 @@ theorem ribetsChain_add_pow_eq {ϖ : R} {L : ℕ → Submodule R V}
 
 theorem IsRibetChain.pow_smul_le {ϖ : R} {L : ℕ → Submodule R V} (hL : IsRibetChain ϖ L) :
     ∀ n : ℕ, (ϖ ^ n) • L 0 ≤ L n := ribetsChain_pow_smul_le hL.1
+
 theorem IsRibetChain.add_pow_eq {ϖ : R} {L : ℕ → Submodule R V} (hL : IsRibetChain ϖ L) :
     ∀ n : ℕ, L (n + 2) + (ϖ ^ (n + 1)) • L 0 = L (n + 1) := ribetsChain_add_pow_eq hL.1 hL.2
 
@@ -937,6 +974,7 @@ section ConcreteConstructionsAndSharpness
 /-- Standard full `R`-lattice `R^d` inside `Fin d → K`, spanned by the standard basis vectors. -/
 def stdLattice (R K : Type*) [CommRing R] [Field K] [Algebra R K] (d : ℕ) :
     Submodule R (Fin d → K) := Submodule.span R (Set.range fun i : Fin d => Pi.single i (1 : K))
+
 @[simp] theorem mem_stdLattice_iff {R K : Type*} [CommRing R] [Field K] [Algebra R K] {d : ℕ}
     {v : Fin d → K} :
     v ∈ stdLattice R K d ↔ ∀ i : Fin d, ∃ r : R, algebraMap R K r = v i := by
@@ -979,6 +1017,7 @@ theorem isFullDvrLattice_stdLattice (R K : Type*) [CommRing R] [Field K] [Algebr
 def scaledFirstCoordLattice (R K : Type*) [CommRing R] [Field K] [Algebra R K] (ϖ : R) :
     Submodule R (Fin 2 → K) :=
   Submodule.span R ({![algebraMap R K ϖ, 0], ![(0 : K), 1]} : Set (Fin 2 → K))
+
 @[simp] theorem mem_scaledFirstCoordLattice_iff {R K : Type*} [CommRing R] [Field K] [Algebra R K]
     {ϖ : R} {v : Fin 2 → K} :
     v ∈ scaledFirstCoordLattice R K ϖ ↔
@@ -1074,9 +1113,11 @@ def unipotentShearRep (K : Type*) [Field K] (c : K) :
     · simp [Fin.zero_eta, toAdd_mul, Int.cast_add]
       ring
     · simp [Fin.mk_one]
+
 @[simp] theorem unipotentShearRep_apply_zero {K : Type*} [Field K] (c : K) (g : Multiplicative ℤ)
     (v : Fin 2 → K) :
     unipotentShearRep K c g v 0 = v 0 + ((Multiplicative.toAdd g : ℤ) : K) * c * v 1 := rfl
+
 @[simp] theorem unipotentShearRep_apply_one {K : Type*} [Field K] (c : K) (g : Multiplicative ℤ)
     (v : Fin 2 → K) : unipotentShearRep K c g v 1 = v 1 := rfl
 
@@ -1161,8 +1202,10 @@ def coordDivChain {R : Type*} [CommRing R] (ϖ : R) (n : ℕ) : Submodule R (Fin
   add_mem' ha hb := dvd_add ha hb
   zero_mem' := dvd_zero (ϖ ^ n)
   smul_mem' r _ hv := dvd_mul_of_dvd_right hv r
+
 @[simp] theorem mem_coordDivChain {R : Type*} [CommRing R] {ϖ : R} {n : ℕ} {v : Fin 2 → R} :
     v ∈ coordDivChain ϖ n ↔ ϖ ^ n ∣ v 0 := Iff.rfl
+
 @[simp] theorem coordDivChain_zero {R : Type*} [CommRing R] (ϖ : R) : coordDivChain ϖ 0 = ⊤ := by
   ext v
   simp
@@ -1244,6 +1287,7 @@ theorem witness_padicThree_ribetChain :
 `ϖ • L 0 < L 1`). -/
 def powSMulChain {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
     (ϖ : R) (L₀ : Submodule R V) (n : ℕ) : Submodule R V := (ϖ ^ n) • L₀
+
 @[simp] theorem powSMulChain_apply {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
     (ϖ : R) (L₀ : Submodule R V) (n : ℕ) : powSMulChain ϖ L₀ n = (ϖ ^ n) • L₀ := rfl
 
@@ -1306,6 +1350,7 @@ def stabilizingChain {R : Type*} [CommRing R] (ϖ : R) : ℕ → Submodule R (Fi
 
 @[simp]
 theorem stabilizingChain_zero {R : Type*} [CommRing R] (ϖ : R) : stabilizingChain ϖ 0 = ⊤ := rfl
+
 @[simp] theorem stabilizingChain_succ {R : Type*} [CommRing R] (ϖ : R) (n : ℕ) :
     stabilizingChain ϖ (n + 1) = coordDivChain ϖ 1 := rfl
 

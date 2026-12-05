@@ -9,16 +9,20 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoGlobal
 public import PaperLib.Analysis.NonlinearKineticDecoupling.VillaniGuoEquiv
 
 /-!
-# Non-Negativity and Uniqueness for Global Periodic Boltzmann Solutions
+# Preparatory Estimates for Weighted Characteristic $L^1$ Boltzmann Analysis
 
-Implements the weighted characteristic $L^1$ Grönwall method with weight
-$\psi(s, v) = \exp((1/8 - K s)(1 + \lVert v \rVert^2))$ on short time steps
-$[t_0, t_0 + \Delta t]$, $\Delta t = 1 / (16 K)$, to establish:
-1. Non-negativity of `maxwellianPerturbation (h t) x v` for the global candidate constructed in
-   `exists_global_sym_boltzmann_candidate`, yielding `IsPeriodicBoltzmannSolution` for
-   `gradCutoffKernel γ b` via `isPeriodicBoltzmannSolution_gradCutoff_iff_sym`.
-2. Uniqueness of locally uniformly bounded classical solutions (`IsPeriodicBoltzmannSolution`) with
-   initial datum `h₀`.
+Provides kernel, characteristic, regularized-entropy, and collision-operator estimates used in
+weighted characteristic $L^1$ arguments for periodic Boltzmann solutions:
+- Kernel and exponential weight bounds (`abs_maxwellianPerturbation_le_exp_div_four`,
+  `exists_symKernel_exp_bound`, and elastic collision symmetries of the symmetrized Grad cutoff
+  kernel).
+- Characteristic differentiation (`hasDerivWithinAt_charFlow`) and invariance of phase-space
+  integrals under the free-transport shift (`integral_torus_vel_shift_eq`).
+- Smooth regularizations `phiNeg` and `phiAbs` of the negative part and absolute value, with their
+  derivatives (`phiNegDeriv`, `phiAbsDeriv`) and pointwise inequalities.
+- Weighted integrability, measurability, and collision-operator bounds
+  (`integral_triple_prod_kernel_le`, `aestronglyMeasurable_boltzmannGainOp`,
+  `aestronglyMeasurable_boltzmannLossOp`, `boltzmannGainLoss_abs_le_of_exp`).
 -/
 
 @[expose] public section

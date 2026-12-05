@@ -204,7 +204,9 @@ end SupermodularClosure
 section GeneralComparison
 
 private def clampBounds (M x : ℝ) : ℝ := max (-M) (min M x)
+
 private def clampUnit (M x : ℝ) : ℝ := (clampBounds M x + M) / (2 * M)
+
 private def expandUnit (M u : ℝ) : ℝ := 2 * M * u - M
 
 private lemma clampBounds_mem_Icc {M : ℝ} (hM : 0 ≤ M) (x : ℝ) :

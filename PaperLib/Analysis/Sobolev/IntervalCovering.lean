@@ -175,11 +175,14 @@ open TauCeti (W1p)
 open TauCeti.W1p
 local instance instIsFiniteMeasureUnitOpens : IsFiniteMeasure
     (volume.restrict ((⟨Ioo (0 : ℝ) 1, isOpen_Ioo⟩ : Opens ℝ) : Set ℝ)) := ⟨by simp⟩
+
 private abbrev μ₀₁_s : Measure ℝ :=
   volume.restrict ((⟨Ioo (0 : ℝ) 1, isOpen_Ioo⟩ : Opens ℝ) : Set ℝ)
+
 private lemma toNNReal_eq_two_mul_half {ν : ℝ} (hν : 0 < ν) :
     Real.toNNReal ν = 2 * Real.toNNReal (ν / 2) := by
   ext; simp [Real.coe_toNNReal _ hν.le, Real.coe_toNNReal _ (half_pos hν).le]; ring
+
 private def consNat {m : ℕ} (x : ℕ) (v : Fin m → ℕ) (i : Fin (m + 1)) : ℕ := Fin.cases x v i
 
 private def boundedNatTuples : (m : ℕ) → ℕ → Set (Fin m → ℕ)
@@ -885,8 +888,10 @@ local instance instIsFiniteMeasureUnitIooVec : IsFiniteMeasure
   rw [Measure.restrict_apply_univ, Real.volume_Ioo]; exact ENNReal.ofReal_lt_top⟩
 
 private abbrev Ω₀₁ : Opens ℝ := ⟨Ioo (0 : ℝ) 1, isOpen_Ioo⟩
+
 private abbrev VecLp (m : ℕ) : Type :=
   Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict (Ω₀₁ : Set ℝ))
+
 private abbrev VecW12 (m : ℕ) : Type :=
   TauCeti.WeakDerivStep volume Ω₀₁ 2 (ContinuousLinearMap.id ℝ (VecLp m))
 

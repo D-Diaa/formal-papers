@@ -92,6 +92,7 @@ open scoped ENNReal NNReal RealInnerProductSpace Topology
 namespace ProbabilityTheory
 
 private abbrev Mat (k : ℕ) := Matrix (Fin k) (Fin k) ℝ
+
 private abbrev Sym (k : ℕ) := selfAdjoint.submodule ℝ (Mat k)
 
 /-! ### 1. Largest eigenvalue of a real symmetric matrix and scaling identities -/

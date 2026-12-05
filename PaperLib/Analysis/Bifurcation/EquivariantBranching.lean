@@ -50,17 +50,21 @@ def fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) : Submodule ℝ
   add_mem' hx hy g hg := by simp [map_add, hx g hg, hy g hg]
   zero_mem' g _ := by simp
   smul_mem' c x hx g hg := by simp [map_smul, hx g hg]
+
 /-- Carrier characterization of `Bifurcation.fixedSubspace`. -/
 theorem fixedSubspace_def (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) :
     (fixedSubspace ρ H : Set E) = {x : E | ∀ g ∈ H, ρ g x = x} := by rfl
+
 /-- Membership characterization for `Bifurcation.fixedSubspace`. -/
 @[simp, grind =] theorem mem_fixedSubspace_iff {ρ : G →* (E ≃L[ℝ] E)} {H : Subgroup G} {x : E} :
     x ∈ fixedSubspace ρ H ↔ ∀ g ∈ H, ρ g x = x := by rfl
+
 /-- Every fixed-point subspace `fixedSubspace ρ H` is closed in $E$. -/
 theorem isClosed_fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) :
     IsClosed (fixedSubspace ρ H : Set E) := by
   rw [show (fixedSubspace ρ H : Set E) = ⋂ g : H, {x : E | ρ g.1 x = x} by ext x; simp]
   exact isClosed_iInter fun g ↦ isClosed_eq (ρ g.1).continuous continuous_id
+
 /-- When $E$ is a real Banach space, `fixedSubspace ρ H` is a complete normed space. -/
 instance instCompleteSpaceFixedSubspace [CompleteSpace E] (ρ : G →* (E ≃L[ℝ] E))
     (H : Subgroup G) : CompleteSpace (fixedSubspace ρ H) :=
@@ -73,21 +77,25 @@ whenever $(\mu, x), (\mu, \rho(g) x) \in U$ and $g \in \Sigma$. -/
 def IsEquivariantOn (F : ℝ × E → Y) (U : Set (ℝ × E)) (ρ : G →* (E ≃L[ℝ] E))
     (σ : G →* (Y ≃L[ℝ] Y)) (H : Subgroup G) : Prop :=
   ∀ g ∈ H, ∀ μ x, (μ, x) ∈ U → (μ, ρ g x) ∈ U → F (μ, ρ g x) = σ g (F (μ, x))
+
 /-- Definitional unfolding of `Bifurcation.IsEquivariantOn`. -/
 theorem isEquivariantOn_def (F : ℝ × E → Y) (U : Set (ℝ × E)) (ρ : G →* (E ≃L[ℝ] E))
     (σ : G →* (Y ≃L[ℝ] Y)) (H : Subgroup G) :
     IsEquivariantOn F U ρ σ H =
       (∀ g ∈ H, ∀ μ x, (μ, x) ∈ U → (μ, ρ g x) ∈ U → F (μ, ρ g x) = σ g (F (μ, x))) := by rfl
+
 /-- Logical unfolding of `Bifurcation.IsEquivariantOn`. -/
 @[simp, grind =] theorem isEquivariantOn_iff {F : ℝ × E → Y} {U : Set (ℝ × E)}
     {ρ : G →* (E ≃L[ℝ] E)} {σ : G →* (Y ≃L[ℝ] Y)} {H : Subgroup G} :
     IsEquivariantOn F U ρ σ H ↔
       ∀ g ∈ H, ∀ μ x, (μ, x) ∈ U → (μ, ρ g x) ∈ U → F (μ, ρ g x) = σ g (F (μ, x)) := by rfl
+
 /-- Local equivariance restricts to any subset $V \subseteq U$. -/
 theorem IsEquivariantOn.mono {F : ℝ × E → Y} {U V : Set (ℝ × E)}
     {ρ : G →* (E ≃L[ℝ] E)} {σ : G →* (Y ≃L[ℝ] Y)} {H : Subgroup G}
     (hEq : IsEquivariantOn F U ρ σ H) (hVU : V ⊆ U) : IsEquivariantOn F V ρ σ H :=
   fun g hg μ x hx hgx ↦ hEq g hg μ x (hVU hx) (hVU hgx)
+
 /-- Any map equivariant on $U$ maps $U \cap (\mathbb{R} \times E^\Sigma)$ into $Y^\Sigma$. -/
 theorem apply_mem_fixedSubspace_of_isEquivariantOn {F : ℝ × E → Y} {U : Set (ℝ × E)}
     {ρ : G →* (E ≃L[ℝ] E)} {σ : G →* (Y ≃L[ℝ] Y)} {H : Subgroup G}
@@ -103,6 +111,7 @@ noncomputable def fixedRestrict (F : ℝ × E → Y) (ρ : G →* (E ≃L[ℝ] E
     fixedSubspace σ H := by
   classical
   exact if h : F (q.1, (q.2 : E)) ∈ fixedSubspace σ H then ⟨F (q.1, (q.2 : E)), h⟩ else 0
+
 /-- Definitional unfolding of `Bifurcation.fixedRestrict` inside $Y$. -/
 theorem fixedRestrict_def (F : ℝ × E → Y) (ρ : G →* (E ≃L[ℝ] E))
     (σ : G →* (Y ≃L[ℝ] Y)) (H : Subgroup G) (q : ℝ × fixedSubspace ρ H) :
@@ -111,6 +120,7 @@ theorem fixedRestrict_def (F : ℝ × E → Y) (ρ : G →* (E ≃L[ℝ] E))
       exact if F (q.1, (q.2 : E)) ∈ fixedSubspace σ H then F (q.1, (q.2 : E)) else 0) := by
   classical
   simp only [fixedRestrict]; split_ifs <;> rfl
+
 /-- Evaluation of `fixedRestrict` when $F(\mu, x)$ lies in $Y^\Sigma$. -/
 theorem fixedRestrict_apply_of_mem_fixedSubspace {F : ℝ × E → Y} {ρ : G →* (E ≃L[ℝ] E)}
     {σ : G →* (Y ≃L[ℝ] Y)} {H : Subgroup G} {q : ℝ × fixedSubspace ρ H}
@@ -118,6 +128,7 @@ theorem fixedRestrict_apply_of_mem_fixedSubspace {F : ℝ × E → Y} {ρ : G �
     (fixedRestrict F ρ σ H q : Y) = F (q.1, (q.2 : E)) := by
   classical
   rw [fixedRestrict_def]; split_ifs; rfl
+
 /-- Evaluation of `fixedRestrict` on $U \cap (\mathbb{R} \times E^\Sigma)$ under
 `IsEquivariantOn F U ρ σ H`. -/
 theorem fixedRestrict_apply_of_mem {F : ℝ × E → Y} {U : Set (ℝ × E)}
@@ -127,6 +138,7 @@ theorem fixedRestrict_apply_of_mem {F : ℝ × E → Y} {U : Set (ℝ × E)}
     (fixedRestrict F ρ σ H q : Y) = F (q.1, (q.2 : E)) :=
   fixedRestrict_apply_of_mem_fixedSubspace
     (apply_mem_fixedSubspace_of_isEquivariantOn hEq hq q.2.2)
+
 /-- If $F(\mu, 0) = 0$, then `fixedRestrict F ρ σ H (μ, 0) = 0`. -/
 theorem fixedRestrict_apply_zero_of_eq_zero {F : ℝ × E → Y} {ρ : G →* (E ≃L[ℝ] E)}
     {σ : G →* (Y ≃L[ℝ] Y)} {H : Subgroup G} {μ : ℝ} (h0 : F (μ, 0) = 0) :
@@ -323,15 +335,18 @@ noncomputable def reynoldsProj (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) [F
     E →L[ℝ] E := by
   let _ : Fintype H := Fintype.ofFinite H
   exact ((Nat.card H : ℝ)⁻¹) • ∑ g : H, (ρ g.1 : E →L[ℝ] E)
+
 /-- Explicit finite-sum formula for `Bifurcation.reynoldsProj`. -/
 theorem reynoldsProj_def (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) [Fintype H] :
     reynoldsProj ρ H = ((Fintype.card H : ℝ)⁻¹) • ∑ g : H, (ρ g.1 : E →L[ℝ] E) := by
   classical
   simp only [reynoldsProj, Nat.card_eq_fintype_card]; convert rfl
+
 /-- Pointwise evaluation of `Bifurcation.reynoldsProj`. -/
 theorem reynoldsProj_apply (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) [Fintype H] (x : E) :
     reynoldsProj ρ H x = ((Fintype.card H : ℝ)⁻¹) • ∑ g : H, ρ g.1 x := by
   rw [reynoldsProj_def]; simp
+
 /-- The image of `reynoldsProj ρ H` lies in `fixedSubspace ρ H`. -/
 theorem reynoldsProj_mem_fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) [Finite H]
     (x : E) : reynoldsProj ρ H x ∈ fixedSubspace ρ H := by
@@ -339,6 +354,7 @@ theorem reynoldsProj_mem_fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H : Subgro
   intro h hh; rw [reynoldsProj_apply, map_smul, map_sum]; congr 1
   refine Fintype.sum_equiv (Equiv.mulLeft (⟨h, hh⟩ : H)) _ _ fun g ↦ ?_
   change ρ h (ρ g.1 x) = ρ (h * g.1) x; rw [map_mul]; rfl
+
 /-- `reynoldsProj ρ H` acts as the identity on `fixedSubspace ρ H`. -/
 theorem reynoldsProj_apply_of_mem_fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H : Subgroup G) [Finite H]
     {x : E} (hx : x ∈ fixedSubspace ρ H) : reynoldsProj ρ H x = x := by
@@ -346,6 +362,7 @@ theorem reynoldsProj_apply_of_mem_fixedSubspace (ρ : G →* (E ≃L[ℝ] E)) (H
   rw [reynoldsProj_apply, Finset.sum_congr rfl fun g _ ↦ hx g.1 g.2, Finset.sum_const,
     Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
     inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_smul]
+
 /-- Under `IsEquivariantOn F U ρ ρ H`, the spatial linearization $D_x F(\mu, 0)$ commutes with
 the Reynolds projection `reynoldsProj ρ H`. -/
 theorem reynoldsProj_comm_of_isEquivariantOn {F : ℝ × E → E} {U : Set (ℝ × E)}
@@ -526,13 +543,16 @@ def zeroSumSubspace (V_o : Type*) [Fintype V_o] : Submodule ℝ (EuclideanSpace 
     simp only [Set.mem_ofPred_eq] at hw₁ hw₂ ⊢; simp [Finset.sum_add_distrib, hw₁, hw₂]
   zero_mem' := by simp
   smul_mem' c w hw := by simp only [Set.mem_ofPred_eq] at hw ⊢; simp [← Finset.mul_sum, hw]
+
 /-- Carrier characterization of `Bifurcation.zeroSumSubspace`. -/
 theorem zeroSumSubspace_def (V_o : Type*) [Fintype V_o] :
     (zeroSumSubspace V_o : Set (EuclideanSpace ℝ V_o)) =
       {w : EuclideanSpace ℝ V_o | ∑ j : V_o, w j = 0} := by rfl
+
 /-- Membership characterization for `Bifurcation.zeroSumSubspace`. -/
 @[simp, grind =] theorem mem_zeroSumSubspace_iff {V_o : Type*} [Fintype V_o]
     {w : EuclideanSpace ℝ V_o} : w ∈ zeroSumSubspace V_o ↔ ∑ j : V_o, w j = 0 := by rfl
+
 /-- The zero-sum hyperplane `zeroSumSubspace V_o` is closed in `EuclideanSpace ℝ V_o`. -/
 theorem isClosed_zeroSumSubspace (V_o : Type*) [Fintype V_o] :
     IsClosed (zeroSumSubspace V_o : Set (EuclideanSpace ℝ V_o)) := by
@@ -548,14 +568,17 @@ noncomputable def permEuclideanRep (V_o : Type*) [Fintype V_o] :
   toFun σ := (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ σ).toContinuousLinearEquiv
   map_one' := by ext w j; rfl
   map_mul' σ τ := by ext w j; rfl
+
 /-- Definitional unfolding of `Bifurcation.permEuclideanRep`. -/
 theorem permEuclideanRep_def (V_o : Type*) [Fintype V_o] (σ : Equiv.Perm V_o) :
     permEuclideanRep V_o σ =
       (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ σ).toContinuousLinearEquiv := by rfl
+
 /-- Coordinatewise evaluation of `permEuclideanRep`: $(\rho(\sigma) w)_j = w_{\sigma^{-1}(j)}$. -/
 @[simp, grind =] theorem permEuclideanRep_apply {V_o : Type*} [Fintype V_o]
     (σ : Equiv.Perm V_o) (w : EuclideanSpace ℝ V_o) (j : V_o) :
     permEuclideanRep V_o σ w j = w (σ⁻¹ j) := by rfl
+
 /-- `permEuclideanRep` acts by linear isometries on `EuclideanSpace ℝ V_o`. -/
 @[simp] theorem norm_permEuclideanRep (V_o : Type*) [Fintype V_o] (σ : Equiv.Perm V_o)
     (w : EuclideanSpace ℝ V_o) : ‖permEuclideanRep V_o σ w‖ = ‖w‖ :=
@@ -589,16 +612,19 @@ noncomputable def permZeroSumRep (V_o : Type*) [Fintype V_o] :
   map_mul' σ τ := by
     ext w j; change permEuclideanRep V_o (σ * τ) w.1 j =
       permEuclideanRep V_o σ (permEuclideanRep V_o τ w.1) j; rw [map_mul]; rfl
+
 /-- Definitional unfolding of `Bifurcation.permZeroSumRep` via `permEuclideanRep`. -/
 theorem permZeroSumRep_def (V_o : Type*) [Fintype V_o] (σ : Equiv.Perm V_o)
     (w : zeroSumSubspace V_o) :
     (permZeroSumRep V_o σ w : EuclideanSpace ℝ V_o) =
       permEuclideanRep V_o σ (w : EuclideanSpace ℝ V_o) := by rfl
+
 /-- Coercion of `permZeroSumRep` to `EuclideanSpace ℝ V_o` agrees with `permEuclideanRep`. -/
 @[simp, grind =] theorem coe_permZeroSumRep_apply {V_o : Type*} [Fintype V_o]
     (σ : Equiv.Perm V_o) (w : zeroSumSubspace V_o) :
     (permZeroSumRep V_o σ w : EuclideanSpace ℝ V_o) =
       permEuclideanRep V_o σ (w : EuclideanSpace ℝ V_o) := by rfl
+
 /-- `permZeroSumRep` acts by linear isometries on `zeroSumSubspace V_o`. -/
 theorem norm_permZeroSumRep (V_o : Type*) [Fintype V_o] (σ : Equiv.Perm V_o)
     (w : zeroSumSubspace V_o) : ‖permZeroSumRep V_o σ w‖ = ‖w‖ :=
@@ -611,10 +637,12 @@ def setStabilizer {V_o : Type*} (A : Finset V_o) : Subgroup (Equiv.Perm V_o) whe
   mul_mem' {_ τ} hσ hτ j := (hσ (τ j)).trans (hτ j)
   one_mem' _ := Iff.rfl
   inv_mem' {σ} hσ j := by simpa using (hσ (σ⁻¹ j)).symm
+
 /-- Carrier characterization of `Bifurcation.setStabilizer`. -/
 theorem setStabilizer_def {V_o : Type*} (A : Finset V_o) :
     (setStabilizer A : Set (Equiv.Perm V_o)) =
       {σ : Equiv.Perm V_o | ∀ j, σ j ∈ A ↔ j ∈ A} := by rfl
+
 /-- Membership characterization for `Bifurcation.setStabilizer`. -/
 @[simp, grind =] theorem mem_setStabilizer_iff {V_o : Type*} {A : Finset V_o}
     {σ : Equiv.Perm V_o} : σ ∈ setStabilizer A ↔ ∀ j, σ j ∈ A ↔ j ∈ A := by rfl
@@ -629,16 +657,19 @@ noncomputable def axialVec {V_o : Type*} [Fintype V_o] [DecidableEq V_o] (A : Fi
     rw [Finset.sum_ite, Finset.filter_mem_eq_inter, Finset.univ_inter,
       show Finset.univ.filter (· ∉ A) = Aᶜ from by ext x; simp,
       Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]; ring⟩
+
 /-- Definitional unfolding of `Bifurcation.axialVec` in `EuclideanSpace ℝ V_o`. -/
 theorem axialVec_def {V_o : Type*} [Fintype V_o] [DecidableEq V_o] (A : Finset V_o) :
     (axialVec A : EuclideanSpace ℝ V_o) =
       (EuclideanSpace.equiv V_o ℝ).symm fun j ↦ if j ∈ A then (Aᶜ.card : ℝ) else -(A.card : ℝ) :=
   by rfl
+
 /-- Coordinatewise evaluation of `Bifurcation.axialVec`. -/
 @[simp, grind =] theorem coe_axialVec_apply {V_o : Type*} [Fintype V_o] [DecidableEq V_o]
     (A : Finset V_o) (j : V_o) :
     (axialVec A : EuclideanSpace ℝ V_o) j =
       if j ∈ A then (Aᶜ.card : ℝ) else -(A.card : ℝ) := by rfl
+
 /-- When both $A$ and $A^c$ are nonempty, `axialVec A` is nonzero in `zeroSumSubspace V_o`. -/
 theorem axialVec_ne_zero {V_o : Type*} [Fintype V_o] [DecidableEq V_o] {A : Finset V_o}
     (hA : A.Nonempty) (hAc : Aᶜ.Nonempty) : axialVec A ≠ 0 := by
@@ -734,9 +765,11 @@ $\mathbb{R} \times \mathbf{1}_{V_o}^\perp$. -/
 noncomputable def symmPitchfork (V_o : Type*) [Fintype V_o]
     (p : ℝ × zeroSumSubspace V_o) : zeroSumSubspace V_o :=
   (p.1 - 1) • p.2 - ‖p.2‖ ^ 2 • p.2
+
 /-- Definitional unfolding of `Bifurcation.symmPitchfork`. -/
 theorem symmPitchfork_def (V_o : Type*) [Fintype V_o] (p : ℝ × zeroSumSubspace V_o) :
     symmPitchfork V_o p = (p.1 - 1) • p.2 - ‖p.2‖ ^ 2 • p.2 := by rfl
+
 /-- Pointwise evaluation of `Bifurcation.symmPitchfork`. -/
 @[simp, grind =] theorem symmPitchfork_apply (V_o : Type*) [Fintype V_o] (μ : ℝ)
     (w : zeroSumSubspace V_o) : symmPitchfork V_o (μ, w) = (μ - 1) • w - ‖w‖ ^ 2 • w := by rfl
@@ -811,9 +844,11 @@ on $\mathbb{R} \times \mathbf{1}_{V_o}^\perp$. -/
 noncomputable def symmObstruction (V_o : Type*) [Fintype V_o]
     (p : ℝ × zeroSumSubspace V_o) : zeroSumSubspace V_o :=
   p.1 ^ 2 • p.2 + ‖p.2‖ ^ 2 • p.2
+
 /-- Definitional unfolding of `Bifurcation.symmObstruction`. -/
 theorem symmObstruction_def (V_o : Type*) [Fintype V_o] (p : ℝ × zeroSumSubspace V_o) :
     symmObstruction V_o p = p.1 ^ 2 • p.2 + ‖p.2‖ ^ 2 • p.2 := by rfl
+
 /-- Pointwise evaluation of `Bifurcation.symmObstruction`. -/
 @[simp, grind =] theorem symmObstruction_apply (V_o : Type*) [Fintype V_o] (μ : ℝ)
     (w : zeroSumSubspace V_o) : symmObstruction V_o (μ, w) = μ ^ 2 • w + ‖w‖ ^ 2 • w := by rfl

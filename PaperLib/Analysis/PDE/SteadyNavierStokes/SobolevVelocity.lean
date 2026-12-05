@@ -315,26 +315,33 @@ def velocityL2Form (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
 theorem velocityL2Form_def :
     velocityL2Form Ω = (innerₗ _).compl₁₂ (sobolevH10VecValueL (Ω := Ω)).toLinearMap
       (sobolevH10VecValueL (Ω := Ω)).toLinearMap := by rfl
+
 @[simp, grind =]
 theorem velocityL2Form_apply (u v : SobolevH10Vec Ω) :
     velocityL2Form Ω u v = ⟪sobolevH10VecValueL u, sobolevH10VecValueL v⟫_ℝ := by rfl
+
 theorem formNorm_velocityL2Form_eq (u : SobolevH10Vec Ω) :
     formNorm (velocityL2Form Ω) u = ‖sobolevH10VecValueL u‖ := by
   rw [velocityL2Form_def, formNorm_compl₁₂, formNorm_innerₗ]; rfl
+
 /-- `velocityL2Form Ω` is a symmetric positive-definite inner-product form on `H¹₀(Ω; ℝ^d)`. -/
 theorem isInnerProductForm_velocityL2Form : IsInnerProductForm (velocityL2Form Ω) :=
   (isInnerProductForm_innerₗ _).compl₁₂ sobolevH10VecValueL_injective
+
 /-- The canonical Dirichlet gradient form `(u, v) ↦ ⟪∇u, ∇v⟫_{L²(Ω)}` on `H¹₀(Ω; ℝ^d)`. -/
 def velocityGradForm (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     SobolevH10Vec Ω →ₗ[ℝ] SobolevH10Vec Ω →ₗ[ℝ] ℝ :=
   (innerₗ _).compl₁₂ (sobolevH10VecGradL (Ω := Ω)).toLinearMap
     (sobolevH10VecGradL (Ω := Ω)).toLinearMap
+
 theorem velocityGradForm_def :
     velocityGradForm Ω = (innerₗ _).compl₁₂ (sobolevH10VecGradL (Ω := Ω)).toLinearMap
       (sobolevH10VecGradL (Ω := Ω)).toLinearMap := by rfl
+
 @[simp, grind =]
 theorem velocityGradForm_apply (u v : SobolevH10Vec Ω) :
     velocityGradForm Ω u v = ⟪sobolevH10VecGradL u, sobolevH10VecGradL v⟫_ℝ := by rfl
+
 theorem formNorm_velocityGradForm_eq (u : SobolevH10Vec Ω) :
     formNorm (velocityGradForm Ω) u = ‖sobolevH10VecGradL u‖ := by
   rw [velocityGradForm_def, formNorm_compl₁₂, formNorm_innerₗ]; rfl
@@ -796,6 +803,7 @@ private theorem eLpNorm_velocityValFun_zero_toReal (p : ℝ≥0∞) :
     (eLpNorm (velocityValFun (0 : SobolevH10Vec Ω)) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal = 0 := by
   rw [eLpNorm_congr_ae velocityValFun_zero_ae, eLpNorm_zero, ENNReal.toReal_zero]
+
 private theorem eLpNorm_velocityValFun_smul_toReal (p : ℝ≥0∞) (c : ℝ) (v : SobolevH10Vec Ω) :
     (eLpNorm (velocityValFun (c • v)) p
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal =
@@ -803,6 +811,7 @@ private theorem eLpNorm_velocityValFun_smul_toReal (p : ℝ≥0∞) (c : ℝ) (v
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal := by
   rw [eLpNorm_congr_ae (velocityValFun_smul_ae c v), eLpNorm_const_smul, ENNReal.toReal_mul,
     toReal_eNorm, Real.norm_eq_abs]
+
 private theorem eLpNorm_velocityValFun_add_le_toReal {p : ℝ≥0∞} (hp : 1 ≤ p)
     {u v : SobolevH10Vec Ω}
     (hu : MemLp (velocityValFun u) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
@@ -821,39 +830,52 @@ private theorem eLpNorm_velocityValFun_add_le_toReal {p : ℝ≥0∞} (hp : 1 �
 /-- The `L³(Ω; ℝ^d)` norm functional on `H¹₀(Ω; ℝ^d)`. -/
 def velocityL3Norm (v : SobolevH10Vec Ω) : ℝ :=
   (eLpNorm (velocityValFun v) 3 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal
+
 theorem velocityL3Norm_def (v : SobolevH10Vec Ω) :
     velocityL3Norm v = (eLpNorm (velocityValFun v) 3
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal := by rfl
+
 theorem velocityL3Norm_nonneg (v : SobolevH10Vec Ω) : 0 ≤ velocityL3Norm v := ENNReal.toReal_nonneg
+
 @[simp, grind =]
 theorem velocityL3Norm_zero : velocityL3Norm (0 : SobolevH10Vec Ω) = 0 :=
   eLpNorm_velocityValFun_zero_toReal 3
+
 theorem velocityL3Norm_smul (c : ℝ) (v : SobolevH10Vec Ω) :
     velocityL3Norm (c • v) = |c| * velocityL3Norm v := eLpNorm_velocityValFun_smul_toReal 3 c v
+
 @[simp, grind =]
 theorem velocityL3Norm_neg (v : SobolevH10Vec Ω) : velocityL3Norm (-v) = velocityL3Norm v := by
   simpa using velocityL3Norm_smul (-1 : ℝ) v
+
 /-- Triangle inequality for `velocityL3Norm` on `L³`-integrable velocity fields. -/
 theorem velocityL3Norm_add_le {u v : SobolevH10Vec Ω}
     (hu : MemLp (velocityValFun u) 3 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (hv : MemLp (velocityValFun v) 3 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     velocityL3Norm (u + v) ≤ velocityL3Norm u + velocityL3Norm v :=
   eLpNorm_velocityValFun_add_le_toReal (by norm_num) hu hv
+
 /-- The `L⁶(Ω; ℝ^d)` norm functional on `H¹₀(Ω; ℝ^d)`. -/
 def velocityL6Norm (v : SobolevH10Vec Ω) : ℝ :=
   (eLpNorm (velocityValFun v) 6 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal
+
 theorem velocityL6Norm_def (v : SobolevH10Vec Ω) :
     velocityL6Norm v = (eLpNorm (velocityValFun v) 6
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))).toReal := by rfl
+
 theorem velocityL6Norm_nonneg (v : SobolevH10Vec Ω) : 0 ≤ velocityL6Norm v := ENNReal.toReal_nonneg
+
 @[simp, grind =]
 theorem velocityL6Norm_zero : velocityL6Norm (0 : SobolevH10Vec Ω) = 0 :=
   eLpNorm_velocityValFun_zero_toReal 6
+
 theorem velocityL6Norm_smul (c : ℝ) (v : SobolevH10Vec Ω) :
     velocityL6Norm (c • v) = |c| * velocityL6Norm v := eLpNorm_velocityValFun_smul_toReal 6 c v
+
 @[simp, grind =]
 theorem velocityL6Norm_neg (v : SobolevH10Vec Ω) : velocityL6Norm (-v) = velocityL6Norm v := by
   simpa using velocityL6Norm_smul (-1 : ℝ) v
+
 /-- Triangle inequality for `velocityL6Norm` on `L⁶`-integrable velocity fields. -/
 theorem velocityL6Norm_add_le {u v : SobolevH10Vec Ω}
     (hu : MemLp (velocityValFun u) 6 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))

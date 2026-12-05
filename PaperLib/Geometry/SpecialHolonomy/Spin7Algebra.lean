@@ -44,8 +44,11 @@ namespace SpecialHolonomy
 /-! ### Standard orientations, volume forms, Hodge stars, and coordinate maps -/
 
 private abbrev V7 := EuclideanSpace ℝ (Fin 7)
+
 private abbrev V8 := EuclideanSpace ℝ (Fin 8)
+
 private abbrev b7 : OrthonormalBasis (Fin 7) ℝ V7 := EuclideanSpace.basisFun (Fin 7) ℝ
+
 private abbrev b8 : OrthonormalBasis (Fin 8) ℝ V8 := EuclideanSpace.basisFun (Fin 8) ℝ
 
 section CompCLM
@@ -53,16 +56,21 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ} (f : E →L[ℝ] F)
 private theorem compCLM_zero :
     (0 : F [⋀^Fin k]→L[ℝ] ℝ).compContinuousLinearMap f = 0 := by ext v; simp
+
 private theorem compCLM_add (α β : F [⋀^Fin k]→L[ℝ] ℝ) :
     (α + β).compContinuousLinearMap f =
       α.compContinuousLinearMap f + β.compContinuousLinearMap f := by ext v; simp
+
 private theorem compCLM_sub (α β : F [⋀^Fin k]→L[ℝ] ℝ) :
     (α - β).compContinuousLinearMap f =
       α.compContinuousLinearMap f - β.compContinuousLinearMap f := by ext v; simp
+
 private theorem compCLM_neg (α : F [⋀^Fin k]→L[ℝ] ℝ) :
     (-α).compContinuousLinearMap f = -(α.compContinuousLinearMap f) := by ext v; simp
+
 private theorem compCLM_smul (c : ℝ) (α : F [⋀^Fin k]→L[ℝ] ℝ) :
     (c • α).compContinuousLinearMap f = c • α.compContinuousLinearMap f := by ext v; simp
+
 private theorem wedge_zero_right {l : ℕ} (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     α.wedge (0 : E [⋀^Fin l]→L[ℝ] ℝ) = 0 := by
   simp
@@ -83,6 +91,7 @@ def spin7Orientation : Orientation ℝ (EuclideanSpace ℝ (Fin 8)) (Fin 8) :=
 
 theorem spin7BaseOrientation_def :
     spin7BaseOrientation = (EuclideanSpace.basisFun (Fin 7) ℝ).toBasis.orientation := by rfl
+
 theorem spin7Orientation_def :
     spin7Orientation = (EuclideanSpace.basisFun (Fin 8) ℝ).toBasis.orientation := by rfl
 
@@ -99,6 +108,7 @@ def spin7Vol : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 8]→L[ℝ] ℝ :=
 theorem spin7BaseVol_def : spin7BaseVol =
     let : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 7)) = 7) := ⟨finrank_euclideanSpace_fin⟩
     spin7BaseOrientation.volumeFormL := by rfl
+
 theorem spin7Vol_def : spin7Vol =
     let : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 8)) = 8) := ⟨finrank_euclideanSpace_fin⟩
     spin7Orientation.volumeFormL := by rfl
@@ -120,6 +130,7 @@ def spin7HodgeStar {k l : ℕ} (hkl : k + l = 8) :
 theorem spin7BaseHodgeStar_def {k l : ℕ} (hkl : k + l = 7) : spin7BaseHodgeStar hkl =
     let : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 7)) = 7) := ⟨finrank_euclideanSpace_fin⟩
     spin7BaseOrientation.formHodgeStar (hkl.trans finrank_euclideanSpace_fin.symm) := by rfl
+
 theorem spin7HodgeStar_def {k l : ℕ} (hkl : k + l = 8) : spin7HodgeStar hkl =
     let : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 8)) = 8) := ⟨finrank_euclideanSpace_fin⟩
     spin7Orientation.formHodgeStar (hkl.trans finrank_euclideanSpace_fin.symm) := by rfl
@@ -189,17 +200,22 @@ private def incl78 : V7 →ₗᵢ[ℝ] V8 :=
     map_smul' := fun _ _ ↦ by ext j; refine Fin.cases ?_ ?_ j <;> simp
     norm_map' := fun v ↦ by
       rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]; congr 1; rw [Fin.sum_univ_succ]; simp }
+
 private theorem inner_incl78_eq (u : V7) (v : V8) : ⟪incl78 u, v⟫ = ⟪u, spin7Proj v⟫ := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct,
     dotProduct, dotProduct, Fin.sum_univ_succ]; simp [incl78, spin7Proj]
+
 private theorem inner_b8_zero_incl78 (u : V7) : ⟪b8 0, incl78 u⟫ = 0 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_succ]
   simp [incl78, EuclideanSpace.basisFun_apply]
+
 private theorem incl78_b7 (i : Fin 7) : incl78 (b7 i) = b8 i.succ := by
   ext j; refine Fin.cases ?_ (fun _ ↦ ?_) j <;>
     simp [incl78, EuclideanSpace.basisFun_apply, Pi.single_apply]
+
 private theorem spin7Proj_b8_zero : spin7Proj (b8 0) = 0 := by
   ext i; simp [EuclideanSpace.basisFun_apply]
+
 private theorem spin7Proj_b8_succ (i : Fin 7) : spin7Proj (b8 i.succ) = b7 i := by
   ext k; simp [EuclideanSpace.basisFun_apply]
 
@@ -211,6 +227,7 @@ def spin7Covec (i : Fin 8) : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 1]→L[ℝ] �
 theorem spin7Covec_def (i : Fin 8) : spin7Covec i =
     alternatingFormEquiv (EuclideanSpace ℝ (Fin 8)) 1
       (ιMulti ℝ 1 ![(EuclideanSpace.basisFun (Fin 8) ℝ) i]) := by rfl
+
 @[simp, grind =] theorem spin7Covec_apply (i : Fin 8) (v : Fin 1 → EuclideanSpace ℝ (Fin 8)) :
     spin7Covec i v = v 0 i := by
   rw [spin7Covec, alternatingFormEquiv_ιMulti_apply]
@@ -220,6 +237,7 @@ theorem spin7Covec_def (i : Fin 8) : spin7Covec i =
 def spin7Eta : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 1]→L[ℝ] ℝ := spin7Covec 0
 
 theorem spin7Eta_def : spin7Eta = spin7Covec 0 := by rfl
+
 @[simp, grind =] theorem spin7Eta_apply (v : Fin 1 → EuclideanSpace ℝ (Fin 8)) :
     spin7Eta v = v 0 0 := spin7Covec_apply 0 v
 
@@ -253,9 +271,11 @@ theorem stdCayleyForm_def : stdCayleyForm =
 private theorem wedgeLeft_eq_wedge3 (u : V8) (a : ⋀[ℝ]^3 V8) :
     TauCeti.ExteriorAlgebra.wedgeLeft u 3 a = exteriorPower.wedge ℝ V8 1 3 (ιMulti ℝ 1 ![u]) a :=
   Subtype.ext (by simp [TauCeti.ExteriorAlgebra.coe_wedgeLeft_apply, ExteriorAlgebra.ιMulti_apply])
+
 private theorem wedgeLeft_eq_wedge4 (u : V8) (a : ⋀[ℝ]^4 V8) :
     TauCeti.ExteriorAlgebra.wedgeLeft u 4 a = exteriorPower.wedge ℝ V8 1 4 (ιMulti ℝ 1 ![u]) a :=
   Subtype.ext (by simp [TauCeti.ExteriorAlgebra.coe_wedgeLeft_apply, ExteriorAlgebra.ιMulti_apply])
+
 private theorem pullback_alternatingFormEquiv {k : ℕ} (a : ⋀[ℝ]^k V7) :
     (alternatingFormEquiv V7 k a).compContinuousLinearMap spin7Proj =
       alternatingFormEquiv V8 k (exteriorPower.map k incl78.toLinearMap a) := by
@@ -269,6 +289,7 @@ private theorem pullback_alternatingFormEquiv {k : ℕ} (a : ⋀[ℝ]^k V7) :
   | zero => rw [map_zero, map_zero, map_zero, compCLM_zero]
   | add x y _ _ hx hy => rw [map_add, map_add, map_add, compCLM_add, hx, hy]
   | smul c x _ hx => rw [map_smul, map_smul, map_smul, compCLM_smul, hx]
+
 private theorem volumeForm8_cons_incl78 (w : Fin 7 → V7) :
     let : Fact (finrank ℝ V8 = 8) := ⟨finrank_euclideanSpace_fin⟩
     let : Fact (finrank ℝ V7 = 7) := ⟨finrank_euclideanSpace_fin⟩
@@ -291,6 +312,7 @@ private theorem volumeForm8_cons_incl78 (w : Fin 7 → V7) :
     simpa [Orientation.volumeFormL_apply] using
       spin7Orientation.volumeFormL_apply_orthonormal b8 rfl
   simpa [hf_apply, Orientation.volumeFormL_apply] using congrArg (fun ω ↦ ω w) hf
+
 private theorem basis_ext_form8 {k : ℕ} {α β : V8 [⋀^Fin k]→L[ℝ] ℝ}
     (h : ∀ c : Fin k → Fin 8, α (b8 ∘ c) = β (b8 ∘ c)) : α = β :=
   ContinuousAlternatingMap.toAlternatingMap_injective (b8.toBasis.ext_alternating fun c _ ↦ h c)
@@ -397,6 +419,7 @@ private def finsetTriple7 {i j k : Fin 7} (hij : i < j) (hjk : j < k) :
   ⟨{i, j, k}, Set.powersetCard.mem_iff.mpr (by
     rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton] <;>
       simp [ne_of_lt hij, ne_of_lt hjk, ne_of_lt (hij.trans hjk)])⟩
+
 private theorem wedge3_7_eq_basis {i j k : Fin 7} (hij : i < j) (hjk : j < k) :
     (alternatingFormEquiv V7 3).symm (wedge3_7 i j k) =
       b7.exteriorPower 3 (finsetTriple7 hij hjk) := by
@@ -413,6 +436,7 @@ private theorem wedge3_7_eq_basis {i j k : Fin 7} (hij : i < j) (hjk : j < k) :
       (![i, j, k] : Fin 3 → Fin 7) r := by
     rw [Set.powersetCard.ofFinEmbEquiv_symm_apply]; exact congrArg (fun f ↦ f r) hord
   simp only [Function.comp_apply, OrthonormalBasis.coe_toBasis, hr]; fin_cases r <;> rfl
+
 private theorem inner_wedge3_7_eq {i₁ j₁ k₁ i₂ j₂ k₂ : Fin 7}
     (h1 : i₁ < j₁) (h2 : j₁ < k₁) (h3 : i₂ < j₂) (h4 : j₂ < k₂) :
     alternatingFormInner V7 3 (wedge3_7 i₁ j₁ k₁) (wedge3_7 i₂ j₂ k₂) =
@@ -424,9 +448,11 @@ private theorem inner_wedge3_7_eq {i₁ j₁ k₁ i₂ j₂ k₂ : Fin 7}
       real_inner_self_eq_norm_sq, (b7.exteriorPower 3).orthonormal.1, one_pow]
   · simp only [h, ↓reduceIte]
     exact (b7.exteriorPower 3).orthonormal.2 fun hs ↦ h (congrArg Subtype.val hs)
+
 private def g2Term : Fin 7 → V7 [⋀^Fin 3]→L[ℝ] ℝ
   | 0 => wedge3_7 0 1 2 | 1 => wedge3_7 0 3 4 | 2 => wedge3_7 0 5 6
   | 3 => wedge3_7 1 3 5 | 4 => wedge3_7 1 4 6 | 5 => wedge3_7 2 3 6 | 6 => wedge3_7 2 4 5
+
 private def g2Sign : Fin 7 → ℝ
   | 0 => 1 | 1 => 1 | 2 => 1 | 3 => 1 | 4 => -1 | 5 => -1 | 6 => -1
 
@@ -457,6 +483,7 @@ private theorem alternatingFormInner_pullback {k : ℕ} (α β : V7 [⋀^Fin k]�
   rw [pullback_alternatingFormEquiv, pullback_alternatingFormEquiv,
     alternatingFormInner_alternatingFormEquiv, alternatingFormInner_alternatingFormEquiv]
   exact exteriorPower.inner_map_map incl78 a b
+
 private theorem koszul_b8_zero_map_incl78 {k : ℕ} (a : ⋀[ℝ]^(k + 1) V7) :
     koszulDifferential (innerₗ V8 (b8 0)) k
       (exteriorPower.map (k + 1) incl78.toLinearMap a) = 0 := by
@@ -470,6 +497,7 @@ private theorem koszul_b8_zero_map_incl78 {k : ℕ} (a : ⋀[ℝ]^(k + 1) V7) :
   | zero => simp
   | add x y _ _ hx hy => rw [map_add, map_add, hx, hy, add_zero]
   | smul c x _ hx => rw [map_smul, map_smul, hx, smul_zero]
+
 private theorem alternatingFormInner_eta_wedge_pullback_left
     (α : V7 [⋀^Fin 3]→L[ℝ] ℝ) (β : V7 [⋀^Fin 4]→L[ℝ] ℝ) :
     alternatingFormInner V8 4 (spin7Eta.wedge (α.compContinuousLinearMap spin7Proj))
@@ -480,6 +508,7 @@ private theorem alternatingFormInner_eta_wedge_pullback_left
     ← alternatingFormEquiv_wedge, alternatingFormInner_alternatingFormEquiv,
     ← wedgeLeft_eq_wedge3, inner_wedgeLeft_eq_inner_koszulDifferential,
     koszul_b8_zero_map_incl78, inner_zero_right]
+
 private theorem alternatingFormInner_eta_wedge_pullback_self {k : ℕ}
     (α β : V7 [⋀^Fin k]→L[ℝ] ℝ) :
     alternatingFormInner V8 (1 + k) (spin7Eta.wedge (α.compContinuousLinearMap spin7Proj))
@@ -626,10 +655,13 @@ def spin7ScalingEquiv : EuclideanSpace ℝ (Fin 8) ≃L[ℝ] EuclideanSpace ℝ 
 
 @[simp, grind =] theorem spin7ScalingEquiv_apply_zero (v : EuclideanSpace ℝ (Fin 8)) :
     spin7ScalingEquiv s hs v 0 = s⁻¹ * v 0 := by rfl
+
 @[simp, grind =] theorem spin7ScalingEquiv_apply_succ (v : EuclideanSpace ℝ (Fin 8)) (i : Fin 7) :
     spin7ScalingEquiv s hs v i.succ = s ^ (1 / 3 : ℝ) * v i.succ := by rfl
+
 @[simp, grind =] theorem spin7ScalingEquiv_symm_apply_zero (v : EuclideanSpace ℝ (Fin 8)) :
     (spin7ScalingEquiv s hs).symm v 0 = s * v 0 := by rfl
+
 @[simp, grind =] theorem spin7ScalingEquiv_symm_apply_succ (v : EuclideanSpace ℝ (Fin 8))
     (i : Fin 7) : (spin7ScalingEquiv s hs).symm v i.succ = s ^ (-1 / 3 : ℝ) * v i.succ := by rfl
 
@@ -662,35 +694,43 @@ private theorem comp_diag_pullback {k : ℕ} (f : V8 →L[ℝ] V8) (c : ℝ)
   change θ (fun i ↦ spin7Proj (f (v i))) = _; simp_rw [hf]
   rw [θ.map_smul_univ (c := fun _ : Fin k ↦ c), Finset.prod_const, Finset.card_univ,
     Fintype.card_fin, smul_eq_mul]; rfl
+
 private theorem comp_scaling_pullback {k : ℕ} (θ : V7 [⋀^Fin k]→L[ℝ] ℝ) :
     (θ.compContinuousLinearMap spin7Proj).compContinuousLinearMap
         (spin7ScalingEquiv s hs).toContinuousLinearMap =
       s ^ ((k : ℝ) / 3) • θ.compContinuousLinearMap spin7Proj := by
   rw [comp_diag_pullback _ (s ^ (1 / 3 : ℝ)) (fun v ↦ by ext i; simp), ← Real.rpow_natCast,
     ← Real.rpow_mul hs.le]; congr 2; ring
+
 private theorem comp_scaling_symm_pullback {k : ℕ} (θ : V7 [⋀^Fin k]→L[ℝ] ℝ) :
     (θ.compContinuousLinearMap spin7Proj).compContinuousLinearMap
         (spin7ScalingEquiv s hs).symm.toContinuousLinearMap =
       s ^ (-(k : ℝ) / 3) • θ.compContinuousLinearMap spin7Proj := by
   rw [comp_diag_pullback _ (s ^ (-1 / 3 : ℝ)) (fun v ↦ by ext i; simp), ← Real.rpow_natCast,
     ← Real.rpow_mul hs.le]; congr 2; ring
+
 private theorem comp_scaling_eta :
     spin7Eta.compContinuousLinearMap (spin7ScalingEquiv s hs).toContinuousLinearMap =
       s⁻¹ • spin7Eta := by ext v; simp
+
 private theorem comp_scaling_symm_eta :
     spin7Eta.compContinuousLinearMap (spin7ScalingEquiv s hs).symm.toContinuousLinearMap =
       s • spin7Eta := by ext v; simp
+
 private theorem comp_scaling_symm_cancel {m : ℕ} (ω : V8 [⋀^Fin m]→L[ℝ] ℝ) :
     (ω.compContinuousLinearMap
       (spin7ScalingEquiv s hs).toContinuousLinearMap).compContinuousLinearMap
         (spin7ScalingEquiv s hs).symm.toContinuousLinearMap = ω := by ext v; simp
+
 private theorem comp_scaling_cancel {m : ℕ} (ω : V8 [⋀^Fin m]→L[ℝ] ℝ) :
     (ω.compContinuousLinearMap
       (spin7ScalingEquiv s hs).symm.toContinuousLinearMap).compContinuousLinearMap
         (spin7ScalingEquiv s hs).toContinuousLinearMap = ω := by ext v; simp
+
 private theorem const0_compCLM :
     (ContinuousAlternatingMap.constOfIsEmpty ℝ V7 (Fin 0) (1 : ℝ)).compContinuousLinearMap
       spin7Proj = ContinuousAlternatingMap.constOfIsEmpty ℝ V8 (Fin 0) (1 : ℝ) := by ext v; simp
+
 private theorem baseHodgeStar_const0 :
     spin7BaseHodgeStar (by omega : 0 + 7 = 7)
       (ContinuousAlternatingMap.constOfIsEmpty ℝ V7 (Fin 0) (1 : ℝ)) = spin7BaseVol := by
@@ -936,6 +976,7 @@ private theorem exterior_ι_mul_swap (u v : V8) :
   rw [map_add, add_mul, mul_add, mul_add, ExteriorAlgebra.ι_sq_zero, ExteriorAlgebra.ι_sq_zero,
     zero_add, add_zero] at h
   exact eq_neg_of_add_eq_zero_left h
+
 private theorem spin7HodgeStar_wedge_one_stdCayleyForm (u : V8) :
     spin7HodgeStar (by omega : 5 + 3 = 8)
         ((alternatingFormEquiv V8 1 (ιMulti ℝ 1 ![u])).wedge stdCayleyForm) =
@@ -957,6 +998,7 @@ private theorem spin7HodgeStar_wedge_one_stdCayleyForm (u : V8) :
       rw [wedgeLeft_eq_wedge4]; simpa [x] using alternatingFormEquiv_wedge (V := V8)
         (ιMulti ℝ 1 ![u]) x] at hres
   exact hres.symm
+
 private theorem spin7WedgeStarTwo_ιMulti (a b : V8) :
     spin7WedgeStarTwo (alternatingFormEquiv V8 2 (ιMulti ℝ 2 ![a, b])) =
       (stdCayleyForm.curryLeft a).curryLeft b := by
@@ -987,6 +1029,7 @@ private theorem spin7WedgeStarTwo_ιMulti (a b : V8) :
         (alternatingFormEquiv V8 2 (ιMulti ℝ 2 ![a, b])).wedge stdCayleyForm by
       simpa [x] using alternatingFormEquiv_wedge (V := V8) (ιMulti ℝ 2 ![a, b]) x] at h1
   exact h1.symm
+
 private theorem spin7WedgeStarTwo_ιMulti_apply (a b c d : V8) :
     spin7WedgeStarTwo (alternatingFormEquiv V8 2 (ιMulti ℝ 2 ![a, b])) ![c, d] =
       stdCayleyForm ![a, b, c, d] := by
@@ -1054,22 +1097,28 @@ theorem trace_spin7WedgeStarTwo :
 
 private def e2 (i j : Fin 8) : V8 [⋀^Fin 2]→L[ℝ] ℝ :=
   alternatingFormEquiv V8 2 (ιMulti ℝ 2 ![b8 i, b8 j])
+
 private def e3 (i j k : Fin 8) : V8 [⋀^Fin 3]→L[ℝ] ℝ :=
   alternatingFormEquiv V8 3 (ιMulti ℝ 3 ![b8 i, b8 j, b8 k])
+
 private def e4 (i j k l : Fin 8) : V8 [⋀^Fin 4]→L[ℝ] ℝ :=
   alternatingFormEquiv V8 4 (ιMulti ℝ 4 ![b8 i, b8 j, b8 k, b8 l])
+
 private def wedge4_7 (i j k l : Fin 7) : V7 [⋀^Fin 4]→L[ℝ] ℝ :=
   alternatingFormEquiv V7 4 (ιMulti ℝ 4 ![b7 i, b7 j, b7 k, b7 l])
+
 private theorem pullback_wedge4_7 (i j k l : Fin 7) :
     (wedge4_7 i j k l).compContinuousLinearMap spin7Proj = e4 i.succ j.succ k.succ l.succ := by
   rw [wedge4_7, e4, pullback_alternatingFormEquiv, exteriorPower.map_apply_ιMulti]
   congr 2; funext r; fin_cases r <;> exact incl78_b7 _
+
 private theorem eta_wedge_pullback_wedge3_7 (i j k : Fin 7) :
     spin7Eta.wedge ((wedge3_7 i j k).compContinuousLinearMap spin7Proj) =
       e4 0 i.succ j.succ k.succ := by
   rw [wedge3_7, e4, pullback_alternatingFormEquiv, exteriorPower.map_apply_ιMulti,
     spin7Eta, spin7Covec, ← alternatingFormEquiv_wedge, exteriorPower.wedge_ιMulti]
   congr 2; funext r; fin_cases r <;> first | rfl | exact incl78_b7 _
+
 private theorem star7_wedge3_7_of_perm (i j k p q r s : Fin 7)
     (hpq : p < q := by decide) (hqr : q < r := by decide) (hrs : r < s := by decide)
     (hf : Function.Bijective (Fin.append ![i, j, k] ![p, q, r, s]) := by decide)
@@ -1134,6 +1183,7 @@ private theorem star7_wedge3_7_of_perm (i j k p q r s : Fin 7)
         refine Matrix.det_eq_zero_of_row_eq_zero a fun b ↦ ?_
         simp only [Matrix.of_apply, Function.comp_apply]
         fin_cases b <;> exact b7.orthonormal.2 fun he ↦ ha (by simp [he])]
+
 private theorem stdCayleyForm_eq_sum14 :
     stdCayleyForm =
       e4 0 1 2 3 + e4 0 1 4 5 + e4 0 1 6 7 + e4 0 2 4 6 - e4 0 2 5 7 - e4 0 3 4 7 - e4 0 3 5 6 +
@@ -1155,6 +1205,7 @@ private theorem inner_b8_eq (i j : Fin 8) : ⟪b8 i, b8 j⟫ = if i = j then 1 e
   by_cases h : i = j
   · subst h; simp only [↓reduceIte, real_inner_self_eq_norm_sq, b8.orthonormal.1, one_pow]
   · simp only [h, ↓reduceIte]; exact b8.orthonormal.2 h
+
 private theorem curryLeft_e4 (p q r s a : Fin 8) :
     (e4 p q r s).curryLeft (b8 a) =
       (if a = p then e3 q r s else 0) - (if a = q then e3 p r s else 0) +
@@ -1172,6 +1223,7 @@ private theorem curryLeft_e4 (p q r s a : Fin 8) :
   simp only [pow_zero, pow_one, show (-1 : ℝ) ^ 2 = 1 by norm_num,
     show (-1 : ℝ) ^ 3 = -1 by norm_num, inner_b8_eq, mul_smul, one_smul, ite_smul, zero_smul]
   module
+
 private theorem curryLeft_e3 (p q r a : Fin 8) :
     (e3 p q r).curryLeft (b8 a) =
       (if a = p then e2 q r else 0) - (if a = q then e2 p r else 0) +
@@ -1187,14 +1239,19 @@ private theorem curryLeft_e3 (p q r a : Fin 8) :
     ((-1 : ℝ) ^ 2 * ⟪b8 a, b8 r⟫) • e2 p q) = _
   simp only [pow_zero, pow_one, show (-1 : ℝ) ^ 2 = 1 by norm_num,
     inner_b8_eq, mul_smul, one_smul, ite_smul, zero_smul]; module
+
 private theorem curryLeft_add {k : ℕ} (u : V8) (α β : V8 [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
     (α + β).curryLeft u = α.curryLeft u + β.curryLeft u := by ext v; simp
+
 private theorem curryLeft_sub {k : ℕ} (u : V8) (α β : V8 [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
     (α - β).curryLeft u = α.curryLeft u - β.curryLeft u := by ext v; simp
+
 private theorem curryLeft_neg {k : ℕ} (u : V8) (α : V8 [⋀^Fin (k + 1)]→L[ℝ] ℝ) :
     (-α).curryLeft u = -(α.curryLeft u) := by ext v; simp
+
 private abbrev QuadProp (x : V8 [⋀^Fin 2]→L[ℝ] ℝ) : Prop :=
   spin7WedgeStarTwo (spin7WedgeStarTwo x) = 2 • spin7WedgeStarTwo x + 3 • x
+
 private theorem quad_of_block4 {v₀ v₁ v₂ v₃ : V8 [⋀^Fin 2]→L[ℝ] ℝ}
     (h0 : spin7WedgeStarTwo v₀ = v₁ + v₂ + v₃) (h1 : spin7WedgeStarTwo v₁ = v₀ + v₂ + v₃)
     (h2 : spin7WedgeStarTwo v₂ = v₀ + v₁ + v₃) (h3 : spin7WedgeStarTwo v₃ = v₀ + v₁ + v₂) :
@@ -1203,9 +1260,11 @@ private theorem quad_of_block4 {v₀ v₁ v₂ v₃ : V8 [⋀^Fin 2]→L[ℝ] �
    by rw [QuadProp, h1, map_add, map_add, h0, h2, h3]; module,
    by rw [QuadProp, h2, map_add, map_add, h0, h1, h3]; module,
    by rw [QuadProp, h3, map_add, map_add, h0, h1, h2]; module⟩
+
 private theorem spin7WedgeStarTwo_e2_eval (i j : Fin 8) :
     spin7WedgeStarTwo (e2 i j) = (stdCayleyForm.curryLeft (b8 i)).curryLeft (b8 j) :=
   spin7WedgeStarTwo_ιMulti (b8 i) (b8 j)
+
 private theorem quad_of_neg {x : V8 [⋀^Fin 2]→L[ℝ] ℝ} (hx : QuadProp (-x)) : QuadProp x := by
   dsimp only [QuadProp] at hx ⊢
   simp only [map_neg, smul_neg] at hx; exact neg_injective (by rw [hx]; abel)
@@ -1270,6 +1329,7 @@ def spin7LambdaTwo21 : Submodule ℝ ((EuclideanSpace ℝ (Fin 8)) [⋀^Fin 2]�
 
 theorem spin7LambdaTwo7_def :
     spin7LambdaTwo7 = Module.End.eigenspace spin7WedgeStarTwo 3 := by rfl
+
 theorem spin7LambdaTwo21_def :
     spin7LambdaTwo21 = Module.End.eigenspace spin7WedgeStarTwo (-1) := by rfl
 
@@ -1278,6 +1338,7 @@ variable (β : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 2]→L[ℝ] ℝ)
 
 @[simp, grind =] theorem mem_spin7LambdaTwo7_iff :
     β ∈ spin7LambdaTwo7 ↔ spin7WedgeStarTwo β = (3 : ℝ) • β := by simp [spin7LambdaTwo7]
+
 @[simp, grind =] theorem mem_spin7LambdaTwo21_iff :
     β ∈ spin7LambdaTwo21 ↔ spin7WedgeStarTwo β = -β := by simp [spin7LambdaTwo21]
 
@@ -1295,11 +1356,13 @@ def projSpin7Two21 :
 
 theorem projSpin7Two7_def :
     projSpin7Two7 = (1 / 4 : ℝ) • (LinearMap.id + spin7WedgeStarTwo) := by rfl
+
 theorem projSpin7Two21_def :
     projSpin7Two21 = (1 / 4 : ℝ) • ((3 : ℝ) • LinearMap.id - spin7WedgeStarTwo) := by rfl
 
 @[grind =] theorem projSpin7Two7_apply :
     projSpin7Two7 β = (1 / 4 : ℝ) • (β + spin7WedgeStarTwo β) := by rfl
+
 @[grind =] theorem projSpin7Two21_apply :
     projSpin7Two21 β = (1 / 4 : ℝ) • ((3 : ℝ) • β - spin7WedgeStarTwo β) := by rfl
 
@@ -1317,6 +1380,7 @@ theorem projSpin7Two21_mem : projSpin7Two21 β ∈ spin7LambdaTwo21 := by
     projSpin7Two7 (projSpin7Two7 β) = projSpin7Two7 β := by
   rw [projSpin7Two7_apply (projSpin7Two7 β), (mem_spin7LambdaTwo7_iff _).mp (projSpin7Two7_mem β)]
   module
+
 @[simp, grind =] theorem projSpin7Two21_idem :
     projSpin7Two21 (projSpin7Two21 β) = projSpin7Two21 β := by
   rw [projSpin7Two21_apply (projSpin7Two21 β),
@@ -1415,6 +1479,7 @@ def spin7WedgeTwoEquiv :
 @[simp, grind =] theorem spin7WedgeTwoEquiv_apply
     (β : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 2]→L[ℝ] ℝ) :
     spin7WedgeTwoEquiv β = β.wedge stdCayleyForm := by rfl
+
 @[simp, grind =] theorem spin7WedgeTwoEquiv_symm_apply
     (γ : (EuclideanSpace ℝ (Fin 8)) [⋀^Fin 6]→L[ℝ] ℝ) :
     spin7WedgeTwoEquiv.symm γ = (1 / 3 : ℝ) • (spin7WedgeStarTwo

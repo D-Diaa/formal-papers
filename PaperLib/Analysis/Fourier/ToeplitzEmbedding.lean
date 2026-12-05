@@ -782,7 +782,9 @@ theorem dft_toeplitzEmbedKernel1D_negSpec_three :
 
 /-- Anisotropic embedding moduli `![3, 4]` for the $2 \times 2$ BTTB witness. -/
 @[expose] def bttbTwoByTwoMod : Fin 2 → ℕ := ![3, 4]
+
 theorem bttbTwoByTwoMod_def : bttbTwoByTwoMod = ![3, 4] := by rfl
+
 @[simp, grind =] theorem bttbTwoByTwoMod_apply (k : Fin 2) : bttbTwoByTwoMod k = ![3, 4] k := by
   rfl
 

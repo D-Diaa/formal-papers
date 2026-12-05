@@ -761,6 +761,7 @@ order-`r` nonlinear observability matrix on `M`. -/
 noncomputable def genericNOMRank (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (r : ℕ) (M : Set (Fin n → ℝ)) : ℕ :=
   sSup ((fun x ↦ (iterLieObsMatrix f g r x).rank) '' M)
+
 theorem genericNOMRank_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (r : ℕ) (M : Set (Fin n → ℝ)) :
     genericNOMRank f g r M = sSup ((fun x ↦ (iterLieObsMatrix f g r x).rank) '' M) := rfl
@@ -1230,16 +1231,20 @@ theorem exists_disconnected_genericObsRank_eq_not_genericallyLocallyWeaklyObserv
 /-- Bilinear polynomial drift vector field `x ↦ ![x 0 * x 1, 0]` on `ℝ²` separating generic local
 weak observability on `ℝ²` from pointwise local weak observability at the origin `0`. -/
 @[expose] def bilinearWitnessDrift (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 * x 1, 0]
+
 theorem bilinearWitnessDrift_def :
     bilinearWitnessDrift = fun x : Fin 2 → ℝ ↦ ![x 0 * x 1, 0] := rfl
+
 @[simp, grind =] theorem bilinearWitnessDrift_apply (x : Fin 2 → ℝ) :
     bilinearWitnessDrift x = ![x 0 * x 1, 0] := rfl
 
 /-- Linear scalar readout `x ↦ ![x 0]` paired with `PaperLib.Dynamics.bilinearWitnessDrift`
 on `ℝ²`. -/
 @[expose] def bilinearWitnessOutput (x : Fin 2 → ℝ) : Fin 1 → ℝ := ![x 0]
+
 theorem bilinearWitnessOutput_def :
     bilinearWitnessOutput = fun x : Fin 2 → ℝ ↦ ![x 0] := rfl
+
 @[simp, grind =] theorem bilinearWitnessOutput_apply (x : Fin 2 → ℝ) :
     bilinearWitnessOutput x = ![x 0] := rfl
 

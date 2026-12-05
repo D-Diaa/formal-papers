@@ -70,22 +70,28 @@ projections `p₁ : X₁ → E` and `p₂ : X₂ → E` is a holomorphic map `Φ
 @[expose]
 def IsRiemannDomainMorphism (p₁ : X₁ → E) (p₂ : X₂ → E) (Φ : X₁ → X₂) : Prop :=
   MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) Φ ∧ ∀ x : X₁, p₂ (Φ x) = p₁ x
+
 /-- Explicit unfolding of `Complex.IsRiemannDomainMorphism`. -/
 theorem isRiemannDomainMorphism_def (p₁ : X₁ → E) (p₂ : X₂ → E) (Φ : X₁ → X₂) :
     IsRiemannDomainMorphism p₁ p₂ Φ =
       (MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) Φ ∧ ∀ x : X₁, p₂ (Φ x) = p₁ x) := rfl
+
 theorem isRiemannDomainMorphism_iff {p₁ : X₁ → E} {p₂ : X₂ → E} {Φ : X₁ → X₂} :
     IsRiemannDomainMorphism p₁ p₂ Φ ↔
       MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) Φ ∧ ∀ x : X₁, p₂ (Φ x) = p₁ x := Iff.rfl
+
 /-- Every morphism over `E` is holomorphic. -/
 theorem IsRiemannDomainMorphism.mdifferentiable {p₁ : X₁ → E} {p₂ : X₂ → E} {Φ : X₁ → X₂}
     (h : IsRiemannDomainMorphism p₁ p₂ Φ) : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E) Φ := h.1
+
 /-- Pointwise projection compatibility of a morphism over `E`. -/
 theorem IsRiemannDomainMorphism.proj_apply {p₁ : X₁ → E} {p₂ : X₂ → E} {Φ : X₁ → X₂}
     (h : IsRiemannDomainMorphism p₁ p₂ Φ) (x : X₁) : p₂ (Φ x) = p₁ x := h.2 x
+
 /-- Functional projection compatibility `p₂ ∘ Φ = p₁` of a morphism over `E`. -/
 theorem IsRiemannDomainMorphism.proj_comp {p₁ : X₁ → E} {p₂ : X₂ → E} {Φ : X₁ → X₂}
     (h : IsRiemannDomainMorphism p₁ p₂ Φ) : p₂ ∘ Φ = p₁ := funext h.2
+
 /-- The composition of morphisms over `E` is a morphism over `E`. -/
 theorem IsRiemannDomainMorphism.comp {X₃ : Type*} [TopologicalSpace X₃] [ChartedSpace E X₃]
     {p₁ : X₁ → E} {p₂ : X₂ → E} {p₃ : X₃ → E} {Ψ : X₂ → X₃} {Φ : X₁ → X₂}
@@ -114,25 +120,30 @@ def IsHolomorphicExtension (G : TopologicalSpace.Opens E) (p : X → E) (α : G 
   IsRiemannDomain p (Set.range p) ∧ IsRiemannDomainMorphism (Subtype.val : G → E) p α ∧
     ∀ f : G → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f →
       ∃ F : X → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) F ∧ ∀ z : G, F (α z) = f z
+
 /-- Explicit unfolding of `Complex.IsHolomorphicExtension`. -/
 theorem isHolomorphicExtension_def (G : TopologicalSpace.Opens E) (p : X → E) (α : G → X) :
     IsHolomorphicExtension G p α =
       (IsRiemannDomain p (Set.range p) ∧ IsRiemannDomainMorphism (Subtype.val : G → E) p α ∧
         ∀ f : G → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f →
           ∃ F : X → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) F ∧ ∀ z : G, F (α z) = f z) := rfl
+
 theorem isHolomorphicExtension_iff {G : TopologicalSpace.Opens E} {p : X → E} {α : G → X} :
     IsHolomorphicExtension G p α ↔
       IsRiemannDomain p (Set.range p) ∧ IsRiemannDomainMorphism (Subtype.val : G → E) p α ∧
         ∀ f : G → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) f →
           ∃ F : X → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, ℂ) F ∧ ∀ z : G, F (α z) = f z := Iff.rfl
+
 /-- A holomorphic extension `(X, p, α)` makes `(X, p)` an unbranched Riemann domain over
 `Set.range p`. -/
 theorem IsHolomorphicExtension.isRiemannDomain {G : TopologicalSpace.Opens E} {p : X → E}
     {α : G → X} (h : IsHolomorphicExtension G p α) : IsRiemannDomain p (Set.range p) := h.1
+
 /-- The embedding `α : G → X` of a holomorphic extension is a morphism over `E`. -/
 theorem IsHolomorphicExtension.isRiemannDomainMorphism {G : TopologicalSpace.Opens E} {p : X → E}
     {α : G → X} (h : IsHolomorphicExtension G p α) :
     IsRiemannDomainMorphism (Subtype.val : G → E) p α := h.2.1
+
 /-- Every holomorphic function on `G` extends to `X` along a holomorphic extension `(X, p, α)`. -/
 theorem IsHolomorphicExtension.exists_extension {G : TopologicalSpace.Opens E} {p : X → E}
     {α : G → X} (h : IsHolomorphicExtension G p α) {f : G → ℂ}
@@ -158,6 +169,7 @@ def IsEnvelopeOfHolomorphy (G : TopologicalSpace.Opens E) (p₀ : X₀ → E) (�
       [ChartedSpace E X] [IsManifold 𝓘(ℂ, E) 1 X] (p : X → E) (α : G → X),
       IsHolomorphicExtension G p α →
         ∃! Φ : X → X₀, IsRiemannDomainMorphism p p₀ Φ ∧ ∀ z : G, Φ (α z) = α₀ z
+
 /-- Explicit unfolding of `Complex.IsEnvelopeOfHolomorphy`. -/
 theorem isEnvelopeOfHolomorphy_def (G : TopologicalSpace.Opens E) (p₀ : X₀ → E) (α₀ : G → X₀) :
     IsEnvelopeOfHolomorphy G p₀ α₀ =
@@ -167,6 +179,7 @@ theorem isEnvelopeOfHolomorphy_def (G : TopologicalSpace.Opens E) (p₀ : X₀ �
           [ChartedSpace E X] [IsManifold 𝓘(ℂ, E) 1 X] (p : X → E) (α : G → X),
           IsHolomorphicExtension G p α →
             ∃! Φ : X → X₀, IsRiemannDomainMorphism p p₀ Φ ∧ ∀ z : G, Φ (α z) = α₀ z) := rfl
+
 theorem isEnvelopeOfHolomorphy_iff {G : TopologicalSpace.Opens E} {p₀ : X₀ → E} {α₀ : G → X₀} :
     IsEnvelopeOfHolomorphy G p₀ α₀ ↔
       T2Space X₀ ∧ ConnectedSpace X₀ ∧ IsManifold 𝓘(ℂ, E) 1 X₀ ∧
@@ -175,19 +188,24 @@ theorem isEnvelopeOfHolomorphy_iff {G : TopologicalSpace.Opens E} {p₀ : X₀ �
           [ChartedSpace E X] [IsManifold 𝓘(ℂ, E) 1 X] (p : X → E) (α : G → X),
           IsHolomorphicExtension G p α →
             ∃! Φ : X → X₀, IsRiemannDomainMorphism p p₀ Φ ∧ ∀ z : G, Φ (α z) = α₀ z := Iff.rfl
+
 /-- An envelope of holomorphy is Hausdorff. -/
 theorem IsEnvelopeOfHolomorphy.t2Space {G : TopologicalSpace.Opens E} {p₀ : X₀ → E} {α₀ : G → X₀}
     (h : IsEnvelopeOfHolomorphy G p₀ α₀) : T2Space X₀ := h.1
+
 /-- An envelope of holomorphy is connected. -/
 theorem IsEnvelopeOfHolomorphy.connectedSpace {G : TopologicalSpace.Opens E} {p₀ : X₀ → E}
     {α₀ : G → X₀} (h : IsEnvelopeOfHolomorphy G p₀ α₀) : ConnectedSpace X₀ := h.2.1
+
 /-- An envelope of holomorphy is a `C¹` complex manifold modelled on `E`. -/
 theorem IsEnvelopeOfHolomorphy.isManifold {G : TopologicalSpace.Opens E} {p₀ : X₀ → E}
     {α₀ : G → X₀} (h : IsEnvelopeOfHolomorphy G p₀ α₀) : IsManifold 𝓘(ℂ, E) 1 X₀ := h.2.2.1
+
 /-- An envelope of holomorphy of `G` is a holomorphic extension of `G`. -/
 theorem IsEnvelopeOfHolomorphy.isHolomorphicExtension {G : TopologicalSpace.Opens E} {p₀ : X₀ → E}
     {α₀ : G → X₀} (h : IsEnvelopeOfHolomorphy G p₀ α₀) :
     IsHolomorphicExtension G p₀ α₀ := h.2.2.2.1
+
 /-- Universal property of an envelope of holomorphy: every connected Hausdorff holomorphic
 extension `(X, p, α)` of `G` in universe `u` admits a unique morphism `Φ : X → X₀` over `E` with
 `Φ (α z) = α₀ z` for all `z : G`. -/
@@ -213,32 +231,39 @@ def IsUnivalentEnvelopeOfHolomorphy (G Ω : Set E) : Prop :=
   ∃ (hG : IsOpen G) (hΩ : IsOpen Ω) (hsub : G ⊆ Ω),
     IsEnvelopeOfHolomorphy (⟨G, hG⟩ : TopologicalSpace.Opens E)
       (Subtype.val : (⟨Ω, hΩ⟩ : TopologicalSpace.Opens E) → E) (Set.inclusion hsub)
+
 /-- Explicit unfolding of `Complex.IsUnivalentEnvelopeOfHolomorphy`. -/
 theorem isUnivalentEnvelopeOfHolomorphy_def (G Ω : Set E) :
     IsUnivalentEnvelopeOfHolomorphy G Ω =
       (∃ (hG : IsOpen G) (hΩ : IsOpen Ω) (hsub : G ⊆ Ω),
         IsEnvelopeOfHolomorphy (⟨G, hG⟩ : TopologicalSpace.Opens E)
           (Subtype.val : (⟨Ω, hΩ⟩ : TopologicalSpace.Opens E) → E) (Set.inclusion hsub)) := rfl
+
 theorem isUnivalentEnvelopeOfHolomorphy_iff_exists {G Ω : Set E} :
     IsUnivalentEnvelopeOfHolomorphy G Ω ↔
       ∃ (hG : IsOpen G) (hΩ : IsOpen Ω) (hsub : G ⊆ Ω),
         IsEnvelopeOfHolomorphy (⟨G, hG⟩ : TopologicalSpace.Opens E)
           (Subtype.val : (⟨Ω, hΩ⟩ : TopologicalSpace.Opens E) → E) (Set.inclusion hsub) := Iff.rfl
+
 /-- The source domain `G` of a univalent envelope of holomorphy is open. -/
 theorem IsUnivalentEnvelopeOfHolomorphy.isOpen_left {G Ω : Set E}
     (h : IsUnivalentEnvelopeOfHolomorphy G Ω) : IsOpen G := let ⟨hG, _, _, _⟩ := h; hG
+
 /-- A univalent envelope of holomorphy `Ω` is open. -/
 theorem IsUnivalentEnvelopeOfHolomorphy.isOpen_right {G Ω : Set E}
     (h : IsUnivalentEnvelopeOfHolomorphy G Ω) : IsOpen Ω := let ⟨_, hΩ, _, _⟩ := h; hΩ
+
 /-- A univalent envelope of holomorphy `Ω` of `G` contains `G`. -/
 theorem IsUnivalentEnvelopeOfHolomorphy.subset {G Ω : Set E}
     (h : IsUnivalentEnvelopeOfHolomorphy G Ω) : G ⊆ Ω := let ⟨_, _, hsub, _⟩ := h; hsub
+
 /-- A univalent envelope of holomorphy `Ω` is connected. -/
 theorem IsUnivalentEnvelopeOfHolomorphy.isConnected {G Ω : Set E}
     (h : IsUnivalentEnvelopeOfHolomorphy G Ω) : IsConnected Ω := by
   obtain ⟨_, hΩ, _, henv⟩ := h
   have hconn : ConnectedSpace (⟨Ω, hΩ⟩ : TopologicalSpace.Opens E) := henv.connectedSpace
   exact isConnected_iff_connectedSpace.mpr hconn
+
 /-- Extract the underlying `IsEnvelopeOfHolomorphy` statement from a univalent envelope of
 holomorphy. -/
 theorem IsUnivalentEnvelopeOfHolomorphy.isEnvelopeOfHolomorphy {G Ω : Set E}
@@ -490,6 +515,7 @@ private def glueSetoid (A B W : Set E) : Setoid (↥A ⊕ ↥B) where
 private abbrev GlueSpace (A B W : Set E) : Type u := Quotient (glueSetoid A B W)
 
 private def glueInl (a : ↥A) : GlueSpace A B W := Quotient.mk (glueSetoid A B W) (Sum.inl a)
+
 private def glueInr (b : ↥B) : GlueSpace A B W := Quotient.mk (glueSetoid A B W) (Sum.inr b)
 
 private def glueProj : GlueSpace A B W → E :=
@@ -497,7 +523,9 @@ private def glueProj : GlueSpace A B W → E :=
     cases s <;> cases t <;> first | exact congrArg Subtype.val h | exact h.1
 
 private lemma glueInl_injective : Function.Injective (@glueInl E A B W) := fun _ _ ↦ Quotient.exact
+
 private lemma glueInr_injective : Function.Injective (@glueInr E A B W) := fun _ _ ↦ Quotient.exact
+
 private lemma glueInl_eq_glueInr_iff {a : ↥A} {b : ↥B} :
     glueInl (W := W) a = glueInr b ↔ a.1 = b.1 ∧ a.1 ∈ W := Quotient.eq (r := glueSetoid A B W)
 
@@ -515,8 +543,10 @@ variable {E : Type u} [TopologicalSpace E] {A B W : Set E}
 
 private lemma continuous_glueInl : Continuous (@glueInl E A B W) :=
   continuous_quot_mk.comp continuous_inl
+
 private lemma continuous_glueInr : Continuous (@glueInr E A B W) :=
   continuous_quot_mk.comp continuous_inr
+
 private lemma continuous_glueProj : Continuous (@glueProj E A B W) :=
   continuous_quot_lift _ (Continuous.sumElim continuous_subtype_val continuous_subtype_val)
 
@@ -614,6 +644,7 @@ private noncomputable def glueChart {S : Set E} (hS : IsOpen S) (j : ↥S → Gl
 
 private noncomputable def glueChart₁ (hA : IsOpen A) (hW : IsOpen W) (x₀ : GlueSpace A B W) :=
   glueChart hA glueInl continuous_glueInl (isOpenMap_glueInl hA hW) (fun _ ↦ rfl) x₀
+
 private noncomputable def glueChart₂ (hB : IsOpen B) (hW : IsOpen W) (x₀ : GlueSpace A B W) :=
   glueChart hB glueInr continuous_glueInr (isOpenMap_glueInr hB hW) (fun _ ↦ rfl) x₀
 

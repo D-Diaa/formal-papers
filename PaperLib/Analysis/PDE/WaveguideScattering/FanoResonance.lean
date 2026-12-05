@@ -49,7 +49,9 @@ namespace PaperLib.Matrix
 open _root_.Matrix
 
 private lemma star_ofReal_eq (x : ℝ) : star (x : ℂ) = (x : ℂ) := Complex.conj_ofReal x
+
 private lemma re_star_eq (z : ℂ) : (star z).re = z.re := Complex.conj_re z
+
 private lemma mul_star_eq_norm_sq_ofReal (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
@@ -61,21 +63,28 @@ section SymmTwoPort
 transmission `t`. -/
 def symmTwoPortScattering (rPlus t rMinus : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => rPlus | 0, 1 => t | 1, 0 => t | 1, 1 => rMinus
+
 lemma symmTwoPortScattering_def (rPlus t rMinus : ℂ) :
     symmTwoPortScattering rPlus t rMinus = Matrix.of fun i j ↦
       match i, j with | 0, 0 => rPlus | 0, 1 => t | 1, 0 => t | 1, 1 => rMinus := by rfl
+
 @[simp, grind =] lemma symmTwoPortScattering_zero_zero (rPlus t rMinus : ℂ) :
     symmTwoPortScattering rPlus t rMinus 0 0 = rPlus := by rfl
+
 @[simp, grind =] lemma symmTwoPortScattering_zero_one (rPlus t rMinus : ℂ) :
     symmTwoPortScattering rPlus t rMinus 0 1 = t := by rfl
+
 @[simp, grind =] lemma symmTwoPortScattering_one_zero (rPlus t rMinus : ℂ) :
     symmTwoPortScattering rPlus t rMinus 1 0 = t := by rfl
+
 @[simp, grind =] lemma symmTwoPortScattering_one_one (rPlus t rMinus : ℂ) :
     symmTwoPortScattering rPlus t rMinus 1 1 = rMinus := by rfl
+
 /-- Every `symmTwoPortScattering` matrix is symmetric. -/
 lemma isSymm_symmTwoPortScattering (rPlus t rMinus : ℂ) :
     (symmTwoPortScattering rPlus t rMinus).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 private lemma star_eq_map_star_of_isSymm {S : Matrix (Fin 2) (Fin 2) ℂ} (hSymm : S.IsSymm) :
     star S = S.map star := by
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose, hSymm.eq]
@@ -103,16 +112,20 @@ private lemma norm_sq_diag_add_zero_one (i : Fin 2) : ‖S i i‖ ^ 2 + ‖S 0 1
     rw [hSymm.apply 0 1, mul_star_eq_norm_sq_ofReal, mul_star_eq_norm_sq_ofReal] at h
   · exact_mod_cast h
   · rw [add_comm] at h; exact_mod_cast h
+
 /-- Energy conservation at port `0`: `‖S 0 0‖ ^ 2 + ‖S 0 1‖ ^ 2 = 1`. -/
 theorem norm_sq_zero_zero_add_zero_one : ‖S 0 0‖ ^ 2 + ‖S 0 1‖ ^ 2 = 1 :=
   norm_sq_diag_add_zero_one hSymm hU 0
+
 /-- Energy conservation at port `1`: `‖S 1 1‖ ^ 2 + ‖S 0 1‖ ^ 2 = 1`. -/
 theorem norm_sq_one_one_add_zero_one : ‖S 1 1‖ ^ 2 + ‖S 0 1‖ ^ 2 = 1 :=
   norm_sq_diag_add_zero_one hSymm hU 1
+
 /-- Equal reflection moduli `‖S 0 0‖ = ‖S 1 1‖` for symmetric unitary `S`. -/
 theorem norm_zero_zero_eq_norm_one_one : ‖S 0 0‖ = ‖S 1 1‖ := by
   nlinarith [norm_sq_zero_zero_add_zero_one hSymm hU, norm_sq_one_one_add_zero_one hSymm hU,
     norm_nonneg (S 0 0), norm_nonneg (S 1 1)]
+
 /-- Every entry of symmetric unitary `S` satisfies `‖S i j‖ ≤ 1`. -/
 theorem norm_entry_le_one (i j : Fin 2) : ‖S i j‖ ≤ 1 := by
   have h0 := norm_sq_zero_zero_add_zero_one hSymm hU
@@ -121,30 +134,36 @@ theorem norm_entry_le_one (i j : Fin 2) : ‖S i j‖ ≤ 1 := by
     (try rw [hSymm.apply 0 1]) <;>
     nlinarith [sq_nonneg ‖S 0 0‖, sq_nonneg ‖S 0 1‖, sq_nonneg ‖S 1 1‖,
       norm_nonneg (S 0 0), norm_nonneg (S 0 1), norm_nonneg (S 1 1)]
+
 /-- Every entry of symmetric unitary `S` lies in `Metric.closedBall 0 1`. -/
 theorem entry_mem_closedBall_zero_one (i j : Fin 2) :
     S i j ∈ Metric.closedBall (0 : ℂ) 1 := by
   rw [Metric.mem_closedBall, dist_zero_right]
   exact norm_entry_le_one hSymm hU i j
+
 /-- Mirror effect at port `0`: `S 0 1 = 0` forces `‖S 0 0‖ = 1`. -/
 theorem norm_zero_zero_eq_one_of_zero_one_eq_zero (h0 : S 0 1 = 0) : ‖S 0 0‖ = 1 := by
   have h := norm_sq_zero_zero_add_zero_one hSymm hU
   rw [h0, norm_zero, zero_pow two_ne_zero, add_zero] at h; nlinarith [norm_nonneg (S 0 0)]
+
 /-- Mirror effect at port `1`: `S 0 1 = 0` forces `‖S 1 1‖ = 1`. -/
 theorem norm_one_one_eq_one_of_zero_one_eq_zero (h0 : S 0 1 = 0) : ‖S 1 1‖ = 1 := by
   rw [← norm_zero_zero_eq_norm_one_one hSymm hU]
   exact norm_zero_zero_eq_one_of_zero_one_eq_zero hSymm hU h0
+
 /-- Phase orthogonality `S 0 0 * star (S 0 1) + S 0 1 * star (S 1 1) = 0`. -/
 theorem zero_zero_mul_star_zero_one_add : S 0 0 * star (S 0 1) + S 0 1 * star (S 1 1) = 0 := by
   have h := congr_fun (congr_fun (mul_star_map_eq_one_of_isSymm_unitary hSymm hU) 0) 1
   simpa only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply,
     Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide)] using h
+
 /-- Explicit off-diagonal reflection ratio for symmetric unitary `S` with `S 0 1 ≠ 0`. -/
 theorem one_one_eq_neg_star_zero_zero_mul_div (hT : S 0 1 ≠ 0) :
     S 1 1 = -(star (S 0 0) * S 0 1 / star (S 0 1)) := by
   have horth := congr_arg star (zero_zero_mul_star_zero_one_add hSymm hU)
   simp only [star_add, star_mul', star_star, star_zero] at horth
   rw [← neg_div, eq_div_iff (star_ne_zero.mpr hT)]; linear_combination horth
+
 /-- Phase ratio identity `-(S 0 0 / star (S 1 1)) = S 0 1 / star (S 0 1)`. -/
 theorem neg_zero_zero_div_star_one_one_eq (hT : S 0 1 ≠ 0) (hR : S 1 1 ≠ 0) :
     -(S 0 0 / star (S 1 1)) = S 0 1 / star (S 0 1) := by
@@ -172,6 +191,7 @@ lemma star_vecMul_eq_iff_of_isSymm :
       dotProduct, Fin.sum_univ_two, Pi.star_apply]
     · rw [hSymm.apply 0 1]; linear_combination h0
     · linear_combination h1
+
 /-- Automatic non-vanishing of `τ 0` under `star τ ᵥ* S = τ` when `S 0 1 ≠ 0` and `τ ≠ 0`. -/
 theorem fanoCoupling_zero_ne_zero (hT : S 0 1 ≠ 0) (hτ : τ ≠ 0) (hrec : star τ ᵥ* S = τ) :
     τ 0 ≠ 0 := by
@@ -179,6 +199,7 @@ theorem fanoCoupling_zero_ne_zero (hT : S 0 1 ≠ 0) (hτ : τ ≠ 0) (hrec : st
   rw [h0, star_zero, mul_zero, zero_add] at heq0
   exact hτ (by ext i; fin_cases i <;>
     [exact h0; exact star_eq_zero.mp ((mul_eq_zero.mp heq0).resolve_left hT)])
+
 /-- Automatic non-vanishing of `τ 1` under `star τ ᵥ* S = τ` when `S 0 1 ≠ 0` and `τ ≠ 0`. -/
 theorem fanoCoupling_one_ne_zero (hT : S 0 1 ≠ 0) (hτ : τ ≠ 0) (hrec : star τ ᵥ* S = τ) :
     τ 1 ≠ 0 := by
@@ -186,6 +207,7 @@ theorem fanoCoupling_one_ne_zero (hT : S 0 1 ≠ 0) (hτ : τ ≠ 0) (hrec : sta
   rw [h1, star_zero, mul_zero, add_zero] at heq1
   exact hτ (by ext i; fin_cases i <;>
     [exact star_eq_zero.mp ((mul_eq_zero.mp heq1).resolve_left hT); exact h1])
+
 /-- Transmission zero identity: `(‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 = (τ 0 * τ 1 / S 0 1).re`. -/
 theorem half_norm_sq_sum_eq_re_div_trans (hU : S ∈ Matrix.unitaryGroup (Fin 2) ℂ) (hT : S 0 1 ≠ 0)
     (hrec : star τ ᵥ* S = τ) : (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 = (τ 0 * τ 1 / S 0 1).re := by
@@ -205,6 +227,7 @@ theorem half_norm_sq_sum_eq_re_div_trans (hU : S ∈ Matrix.unitaryGroup (Fin 2)
     rw [h2s, h1]; push_cast; linear_combination (star (τ 0) * τ 1) * hcoeff
   have hre := congr_arg Complex.re hsum
   simp only [Complex.add_re, re_star_eq, Complex.ofReal_re] at hre; linarith
+
 /-- Reflection modulus identity under `star τ ᵥ* S = τ` when `S 0 0 ≠ 0`. -/
 theorem refl_modulus_identity (hR : S 0 0 ≠ 0) (hrec : star τ ᵥ* S = τ) :
     ‖τ 0‖ ^ 2 * (1 + 1 / ‖S 0 0‖ ^ 2) - 2 * (τ 0 ^ 2 / S 0 0).re =
@@ -226,6 +249,7 @@ theorem refl_modulus_identity (hR : S 0 0 ≠ 0) (hrec : star τ ᵥ* S = τ) :
   simp only [Complex.ofReal_re, Complex.sub_re, Complex.add_re, re_star_eq] at hre
   linarith [hlhs, show ‖τ 0‖ ^ 2 * (1 + 1 / ‖S 0 0‖ ^ 2) =
     ‖τ 0‖ ^ 2 / ‖S 0 0‖ ^ 2 + ‖τ 0‖ ^ 2 by ring]
+
 /-- Reflection zero criterion when `S 0 0 ≠ 0`:
 `(‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 = (τ 0 ^ 2 / S 0 0).re ↔ ‖τ 0‖ = ‖τ 1‖`. -/
 theorem half_norm_sq_sum_eq_re_div_refl_iff (hU : S ∈ Matrix.unitaryGroup (Fin 2) ℂ)
@@ -241,6 +265,7 @@ theorem half_norm_sq_sum_eq_re_div_refl_iff (hU : S ∈ Matrix.unitaryGroup (Fin
   have hz : ‖S 0 0‖ ^ 2 * (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2 - 2 * (τ 0 ^ 2 / S 0 0).re) = 0 := by
     rw [hmul, heq, sub_self]
   linarith [(mul_eq_zero.mp hz).resolve_left hpos.ne']
+
 /-- Automatic norm equality `‖τ 0‖ = ‖τ 1‖` when `S 0 0 = 0`. -/
 theorem norm_zero_eq_norm_one_of_zero_zero_eq_zero (hU : S ∈ Matrix.unitaryGroup (Fin 2) ℂ)
     (hR0 : S 0 0 = 0) (hrec : star τ ᵥ* S = τ) : ‖τ 0‖ = ‖τ 1‖ := by
@@ -260,14 +285,17 @@ section FanoMobius
 /-- A Breit--Wigner / Fano M\"obius curve `μ ↦ z₀ + w / (I * (A * μ + B) - r)`. -/
 noncomputable def fanoMobius (z₀ w : ℂ) (r A B μ : ℝ) : ℂ :=
   z₀ + w / (Complex.I * ((A * μ + B : ℝ) : ℂ) - (r : ℂ))
+
 lemma fanoMobius_def (z₀ w : ℂ) (r A B μ : ℝ) :
     fanoMobius z₀ w r A B μ = z₀ + w / (Complex.I * ((A * μ + B : ℝ) : ℂ) - (r : ℂ)) := by rfl
+
 /-- Non-vanishing of `I * (A * μ + B) - r` for `0 < r`. -/
 lemma fanoMobius_denom_ne_zero {r : ℝ} (hr : 0 < r) (A B μ : ℝ) :
     Complex.I * ((A * μ + B : ℝ) : ℂ) - (r : ℂ) ≠ 0 := by
   intro h; have hre := congr_arg Complex.re h
   simp only [Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, mul_zero, sub_self, zero_sub, Complex.zero_re] at hre; linarith
+
 /-- Continuity of `fanoMobius z₀ w r A B` for `0 < r`. -/
 lemma continuous_fanoMobius (z₀ w : ℂ) {r : ℝ} (hr : 0 < r) (A B : ℝ) :
     Continuous (fanoMobius z₀ w r A B) := by
@@ -275,8 +303,10 @@ lemma continuous_fanoMobius (z₀ w : ℂ) {r : ℝ} (hr : 0 < r) (A B : ℝ) :
   refine continuous_const.add (continuous_const.div ?_ (fanoMobius_denom_ne_zero hr A B))
   exact (continuous_const.mul (Complex.continuous_ofReal.comp
     ((continuous_const.mul continuous_id).add continuous_const))).sub continuous_const
+
 private lemma norm_two_mul_ofReal {r : ℝ} (hr : 0 < r) : ‖(2 : ℂ) * (r : ℂ)‖ = 2 * r := by
   rw [norm_mul, Complex.norm_ofNat, Complex.norm_real, Real.norm_of_nonneg hr.le]
+
 private lemma norm_two_r_add_eq_norm_iff {r : ℝ} (hr : 0 < r) (u : ℂ) :
     ‖2 * (r : ℂ) + u‖ = ‖u‖ ↔ u.re = -r := by
   have hsq : ‖2 * (r : ℂ) + u‖ = ‖u‖ ↔ Complex.normSq (2 * (r : ℂ) + u) = Complex.normSq u := by
@@ -285,6 +315,7 @@ private lemma norm_two_r_add_eq_norm_iff {r : ℝ} (hr : 0 < r) (u : ℂ) :
   rw [hsq]; simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
     Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat, Complex.ofReal_re, Complex.ofReal_im]
   constructor <;> intro h <;> nlinarith
+
 /-- Every point `fanoMobius z₀ w r A B μ` lies on
 `Metric.sphere (z₀ - w / (2 * r)) (‖w‖ / (2 * r))`. -/
 lemma fanoMobius_mem_sphere (z₀ w : ℂ) {r : ℝ} (hr : 0 < r) (A B μ : ℝ) :
@@ -300,6 +331,7 @@ lemma fanoMobius_mem_sphere (z₀ w : ℂ) {r : ℝ} (hr : 0 < r) (A B μ : ℝ)
       simp only [d, Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im,
         Complex.ofReal_re, Complex.ofReal_im]; ring)]
   field_simp [norm_ne_zero_iff.mpr hd, hr.ne']
+
 /-- Punctured-circle theorem: for `0 < r`, `w ≠ 0`, and `A ≠ 0`, the range of
 `fanoMobius z₀ w r A B` is `Metric.sphere (z₀ - w / (2 * r)) (‖w‖ / (2 * r)) \ {z₀}`. -/
 theorem range_fanoMobius_eq_sphere_sdiff (z₀ : ℂ) {w : ℂ} {r A : ℝ}
@@ -327,11 +359,13 @@ theorem range_fanoMobius_eq_sphere_sdiff (z₀ : ℂ) {w : ℂ} {r A : ℝ}
         Complex.ofReal_im, hure]; ring
     · simp only [Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
         Complex.ofReal_im]; field_simp [hA]; ring
+
 /-- The puncture point `z₀` lies on the M\"obius circle of `fanoMobius z₀ w r`. -/
 lemma mem_sphere_fanoMobius_puncture (z₀ w : ℂ) {r : ℝ} (hr : 0 < r) :
     z₀ ∈ Metric.sphere (z₀ - w / (2 * (r : ℂ))) (‖w‖ / (2 * r)) := by
   rw [Metric.mem_sphere, Complex.dist_eq, sub_sub_cancel]
   rw [norm_div, norm_two_mul_ofReal hr]
+
 /-- Criterion for `0` to lie on the M\"obius circle when `z₀ ≠ 0`. -/
 theorem zero_mem_sphere_fanoMobius_iff {z₀ w : ℂ} {r : ℝ} (hr : 0 < r) (hz₀ : z₀ ≠ 0) :
     (0 : ℂ) ∈ Metric.sphere (z₀ - w / (2 * (r : ℂ))) (‖w‖ / (2 * r)) ↔ (w / z₀).re = r := by
@@ -346,6 +380,7 @@ theorem zero_mem_sphere_fanoMobius_iff {z₀ w : ℂ} {r : ℝ} (hr : 0 < r) (hz
     ⟨fun h ↦ by have := congr_arg (· * (2 * r)) h; field_simp [hr.ne'] at this; exact this,
       fun h ↦ by rw [h]⟩
   rw [hiff, norm_two_r_add_eq_norm_iff hr (-u), Complex.neg_re, neg_inj]
+
 /-- Exact zero characterization for `fanoMobius z₀ w r A B μ = 0`. -/
 theorem fanoMobius_eq_zero_iff {z₀ w : ℂ} {r A : ℝ} (hr : 0 < r) (hw : w ≠ 0) (hA : A ≠ 0)
     (B μ : ℝ) : fanoMobius z₀ w r A B μ = 0 ↔
@@ -367,12 +402,14 @@ theorem fanoMobius_eq_zero_iff {z₀ w : ℂ} {r A : ℝ} (hr : 0 < r) (hw : w �
       · linarith
       · rw [hμ]; field_simp [hA]; ring
     rw [hmul, div_neg, div_div_cancel₀ hw, add_neg_cancel]
+
 /-- Existence of a real zero of `fanoMobius z₀ w r A B`. -/
 theorem exists_fanoMobius_eq_zero_iff {z₀ w : ℂ} {r A : ℝ} (hr : 0 < r) (hw : w ≠ 0) (hA : A ≠ 0)
     (B : ℝ) : (∃ μ : ℝ, fanoMobius z₀ w r A B μ = 0) ↔ z₀ ≠ 0 ∧ (w / z₀).re = r :=
   ⟨fun ⟨μ, hμ⟩ ↦ let ⟨hz₀, hre, _⟩ := (fanoMobius_eq_zero_iff hr hw hA B μ).mp hμ; ⟨hz₀, hre⟩,
    fun ⟨hz₀, hre⟩ ↦
      ⟨(-(w / z₀).im - B) / A, (fanoMobius_eq_zero_iff hr hw hA B _).mpr ⟨hz₀, hre, rfl⟩⟩⟩
+
 /-- Uniqueness of the real zero of `fanoMobius z₀ w r A B`. -/
 theorem existsUnique_fanoMobius_eq_zero {z₀ w : ℂ} {r A : ℝ} (hr : 0 < r) (hw : w ≠ 0)
     (hA : A ≠ 0) (hz₀ : z₀ ≠ 0) (hre : (w / z₀).re = r) (B : ℝ) :
@@ -389,8 +426,10 @@ section FanoScatteringFamily
 /-- Resonance denominator `I * (A * μ + B) - (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2`. -/
 noncomputable def fanoResonanceDenom (τ : Fin 2 → ℂ) (A B μ : ℝ) : ℂ :=
   Complex.I * ((A * μ + B : ℝ) : ℂ) - (((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 : ℝ) : ℂ)
+
 lemma fanoResonanceDenom_def (τ : Fin 2 → ℂ) (A B μ : ℝ) : fanoResonanceDenom τ A B μ =
     Complex.I * ((A * μ + B : ℝ) : ℂ) - (((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 : ℝ) : ℂ) := by rfl
+
 private lemma half_norm_sq_sum_pos {τ : Fin 2 → ℂ} (hτ : τ ≠ 0) :
     0 < (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 := by
   have hne : τ 0 ≠ 0 ∨ τ 1 ≠ 0 := by
@@ -398,26 +437,34 @@ private lemma half_norm_sq_sum_pos {τ : Fin 2 → ℂ} (hτ : τ ≠ 0) :
   rcases hne with h0 | h1
   · linarith [sq_pos_of_pos (norm_pos_iff.mpr h0), sq_nonneg ‖τ 1‖]
   · linarith [sq_nonneg ‖τ 0‖, sq_pos_of_pos (norm_pos_iff.mpr h1)]
+
 private lemma two_mul_half_norm_sq (τ : Fin 2 → ℂ) :
     2 * ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2) = ‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2 := by ring
+
 private lemma two_mul_half_norm_sq_complex (τ : Fin 2 → ℂ) :
     2 * (((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2 : ℝ) : ℂ) = ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2 : ℝ) : ℂ) := by
   exact_mod_cast two_mul_half_norm_sq τ
+
 /-- Non-vanishing of `fanoResonanceDenom τ A B μ` whenever `τ ≠ 0`. -/
 lemma fanoResonanceDenom_ne_zero {τ : Fin 2 → ℂ} (hτ : τ ≠ 0) (A B μ : ℝ) :
     fanoResonanceDenom τ A B μ ≠ 0 := fanoMobius_denom_ne_zero (half_norm_sq_sum_pos hτ) A B μ
+
 /-- Rank-one Fano / Breit--Wigner `2 × 2` scattering matrix family. -/
 noncomputable def fanoScatteringMatrix (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ)
     (A B μ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   S₀ + (fanoResonanceDenom τ A B μ)⁻¹ • Matrix.vecMulVec τ τ
+
 lemma fanoScatteringMatrix_def (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ) (A B μ : ℝ) :
     fanoScatteringMatrix S₀ τ A B μ =
       S₀ + (fanoResonanceDenom τ A B μ)⁻¹ • Matrix.vecMulVec τ τ := by rfl
+
 /-- Parameter value `(-(τ 0 * τ 1 / S₀ 0 1).im - B) / A` where transmission vanishes. -/
 noncomputable def fanoTransZeroParam (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ)
     (A B : ℝ) : ℝ := (-(τ 0 * τ 1 / S₀ 0 1).im - B) / A
+
 lemma fanoTransZeroParam_def (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ) (A B : ℝ) :
     fanoTransZeroParam S₀ τ A B = (-(τ 0 * τ 1 / S₀ 0 1).im - B) / A := by rfl
+
 /-- Entry formula expressing `fanoScatteringMatrix S₀ τ A B μ i j` via `fanoMobius`. -/
 lemma fanoScatteringMatrix_apply (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ)
     (A B μ : ℝ) (i j : Fin 2) : fanoScatteringMatrix S₀ τ A B μ i j =
@@ -430,12 +477,15 @@ variable (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (τ : Fin 2 → ℂ) (A B μ : ℝ)
 @[simp] lemma fanoScatteringMatrix_zero_zero : fanoScatteringMatrix S₀ τ A B μ 0 0 =
     fanoMobius (S₀ 0 0) (τ 0 ^ 2) ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2) A B μ := by
   rw [fanoScatteringMatrix_apply, ← sq (τ 0)]
+
 @[simp] lemma fanoScatteringMatrix_zero_one : fanoScatteringMatrix S₀ τ A B μ 0 1 =
     fanoMobius (S₀ 0 1) (τ 0 * τ 1) ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2) A B μ :=
   fanoScatteringMatrix_apply S₀ τ A B μ 0 1
+
 @[simp] lemma fanoScatteringMatrix_one_zero : fanoScatteringMatrix S₀ τ A B μ 1 0 =
     fanoMobius (S₀ 1 0) (τ 1 * τ 0) ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2) A B μ :=
   fanoScatteringMatrix_apply S₀ τ A B μ 1 0
+
 @[simp] lemma fanoScatteringMatrix_one_one : fanoScatteringMatrix S₀ τ A B μ 1 1 =
     fanoMobius (S₀ 1 1) (τ 1 ^ 2) ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) / 2) A B μ := by
   rw [fanoScatteringMatrix_apply, ← sq (τ 1)]
@@ -448,11 +498,13 @@ variable {S₀ : Matrix (Fin 2) (Fin 2) ℂ} {τ : Fin 2 → ℂ}
 theorem isSymm_fanoScatteringMatrix (hSymm : S₀.IsSymm) (τ : Fin 2 → ℂ) (A B μ : ℝ) :
     (fanoScatteringMatrix S₀ τ A B μ).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, fanoScatteringMatrix_apply, hSymm.apply j i, mul_comm]
+
 /-- Continuity of each entry `μ ↦ fanoScatteringMatrix S₀ τ A B μ i j` when `τ ≠ 0`. -/
 lemma continuous_fanoScatteringMatrix_entry (S₀ : Matrix (Fin 2) (Fin 2) ℂ) (hτ : τ ≠ 0)
     (A B : ℝ) (i j : Fin 2) : Continuous (fun μ ↦ fanoScatteringMatrix S₀ τ A B μ i j) := by
   simpa only [fanoScatteringMatrix_apply] using
     continuous_fanoMobius (S₀ i j) (τ i * τ j) (half_norm_sq_sum_pos hτ) A B
+
 /-- The puncture `S₀ 0 1` lies on the asymptotic Fano transmission circle. -/
 lemma mem_sphere_fanoScatteringMatrix_zero_one_puncture (S₀ : Matrix (Fin 2) (Fin 2) ℂ)
     (hτ : τ ≠ 0) :
@@ -460,6 +512,7 @@ lemma mem_sphere_fanoScatteringMatrix_zero_one_puncture (S₀ : Matrix (Fin 2) (
       (‖τ 0 * τ 1‖ / (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2)) := by
   simpa only [two_mul_half_norm_sq, two_mul_half_norm_sq_complex] using
     mem_sphere_fanoMobius_puncture (S₀ 0 1) (τ 0 * τ 1) (half_norm_sq_sum_pos hτ)
+
 /-- Asymptotic transmission circle theorem. -/
 theorem range_fanoScatteringMatrix_zero_one {A : ℝ} (hSymm : S₀.IsSymm) (hT0 : S₀ 0 1 ≠ 0)
     (hτ : τ ≠ 0) (hrec : star τ ᵥ* S₀ = τ) (hA : A ≠ 0) (B : ℝ) :
@@ -473,6 +526,7 @@ theorem range_fanoScatteringMatrix_zero_one {A : ℝ} (hSymm : S₀.IsSymm) (hT0
     funext fun μ ↦ fanoScatteringMatrix_zero_one S₀ τ A B μ
   rw [h1, range_fanoMobius_eq_sphere_sdiff (S₀ 0 1) (half_norm_sq_sum_pos hτ) hw hA B,
     two_mul_half_norm_sq, two_mul_half_norm_sq_complex]
+
 /-- Positivity of the asymptotic Fano transmission circle radius. -/
 lemma fanoScatteringMatrix_zero_one_radius_pos (hSymm : S₀.IsSymm) (hT0 : S₀ 0 1 ≠ 0)
     (hτ : τ ≠ 0) (hrec : star τ ᵥ* S₀ = τ) : 0 < ‖τ 0 * τ 1‖ / (‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2) :=
@@ -522,6 +576,7 @@ theorem fanoScatteringMatrix_mem_unitaryGroup (A B μ : ℝ) :
   rw [← add_assoc, add_assoc 1, ← add_smul, add_assoc 1, ← add_smul,
     show d⁻¹ + (star d)⁻¹ + (star d)⁻¹ * (d⁻¹ * ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2 : ℝ) : ℂ)) = 0 by
       linear_combination hcoeff, zero_smul, add_zero]
+
 /-- The origin `0` lies on the asymptotic Fano transmission circle. -/
 theorem zero_mem_sphere_fanoScatteringMatrix_zero_one (hT0 : S₀ 0 1 ≠ 0) :
     (0 : ℂ) ∈ Metric.sphere (S₀ 0 1 - τ 0 * τ 1 / ((‖τ 0‖ ^ 2 + ‖τ 1‖ ^ 2 : ℝ) : ℂ))
@@ -529,6 +584,7 @@ theorem zero_mem_sphere_fanoScatteringMatrix_zero_one (hT0 : S₀ 0 1 ≠ 0) :
   simpa only [two_mul_half_norm_sq, two_mul_half_norm_sq_complex] using
     (zero_mem_sphere_fanoMobius_iff (half_norm_sq_sum_pos hτ) hT0).mpr
       (half_norm_sq_sum_eq_re_div_trans hSymm hU hT0 hrec).symm
+
 /-- Unique real zero of the Fano transmission amplitude. -/
 theorem fanoScatteringMatrix_zero_one_eq_zero_iff {A : ℝ} (hT0 : S₀ 0 1 ≠ 0) (hA : A ≠ 0)
     (B μ : ℝ) : fanoScatteringMatrix S₀ τ A B μ 0 1 = 0 ↔ μ = fanoTransZeroParam S₀ τ A B := by
@@ -537,18 +593,21 @@ theorem fanoScatteringMatrix_zero_one_eq_zero_iff {A : ℝ} (hT0 : S₀ 0 1 ≠ 
   rw [fanoScatteringMatrix_zero_one,
     fanoMobius_eq_zero_iff (half_norm_sq_sum_pos hτ) hw hA B μ, fanoTransZeroParam_def]
   have hre := (half_norm_sq_sum_eq_re_div_trans hSymm hU hT0 hrec).symm; tauto
+
 /-- Unit port-`0` reflection modulus at `fanoTransZeroParam S₀ τ A B`. -/
 theorem norm_fanoScatteringMatrix_zero_zero_at_transZero {A : ℝ} (hT0 : S₀ 0 1 ≠ 0) (hA : A ≠ 0)
     (B : ℝ) : ‖fanoScatteringMatrix S₀ τ A B (fanoTransZeroParam S₀ τ A B) 0 0‖ = 1 :=
   norm_zero_zero_eq_one_of_zero_one_eq_zero (isSymm_fanoScatteringMatrix hSymm τ A B _)
     (fanoScatteringMatrix_mem_unitaryGroup hSymm hU hτ hrec A B _)
     ((fanoScatteringMatrix_zero_one_eq_zero_iff hSymm hU hτ hrec hT0 hA B _).mpr rfl)
+
 /-- Unit port-`1` reflection modulus at `fanoTransZeroParam S₀ τ A B`. -/
 theorem norm_fanoScatteringMatrix_one_one_at_transZero {A : ℝ} (hT0 : S₀ 0 1 ≠ 0) (hA : A ≠ 0)
     (B : ℝ) : ‖fanoScatteringMatrix S₀ τ A B (fanoTransZeroParam S₀ τ A B) 1 1‖ = 1 :=
   norm_one_one_eq_one_of_zero_one_eq_zero (isSymm_fanoScatteringMatrix hSymm τ A B _)
     (fanoScatteringMatrix_mem_unitaryGroup hSymm hU hτ hrec A B _)
     ((fanoScatteringMatrix_zero_one_eq_zero_iff hSymm hU hτ hrec hT0 hA B _).mpr rfl)
+
 /-- Unconditional reflection circle criterion: the reflection circle passes through `0` iff
 `‖τ 0‖ = ‖τ 1‖`. -/
 theorem zero_mem_closure_sphere_fanoRefl_iff :
@@ -562,6 +621,7 @@ theorem zero_mem_closure_sphere_fanoRefl_iff :
       (half_norm_sq_sum_pos hτ) hR
     rw [two_mul_half_norm_sq, two_mul_half_norm_sq_complex] at h
     rw [h, eq_comm]; exact half_norm_sq_sum_eq_re_div_refl_iff hSymm hU hR hrec
+
 /-- Exact reflection zero criterion: reflection vanishes for some `μ : ℝ` iff `S₀ 0 0 ≠ 0` and
 `‖τ 0‖ = ‖τ 1‖`. -/
 theorem exists_fanoScatteringMatrix_zero_zero_eq_zero_iff {A : ℝ} (hT0 : S₀ 0 1 ≠ 0) (hA : A ≠ 0)
@@ -571,6 +631,7 @@ theorem exists_fanoScatteringMatrix_zero_zero_eq_zero_iff {A : ℝ} (hT0 : S₀ 
   rw [exists_fanoMobius_eq_zero_iff (half_norm_sq_sum_pos hτ) hw hA B]
   exact ⟨fun ⟨hR, hre⟩ ↦ ⟨hR, (half_norm_sq_sum_eq_re_div_refl_iff hSymm hU hR hrec).mp hre.symm⟩,
     fun ⟨hR, hn⟩ ↦ ⟨hR, ((half_norm_sq_sum_eq_re_div_refl_iff hSymm hU hR hrec).mpr hn).symm⟩⟩
+
 /-- Uniform positive lower bound on `‖fanoScatteringMatrix S₀ τ A B μ 0 0‖` when `‖τ 0‖ ≠ ‖τ 1‖`. -/
 theorem exists_pos_le_norm_fanoScatteringMatrix_zero_zero (hne : ‖τ 0‖ ≠ ‖τ 1‖) (A B : ℝ) :
     ∃ δ > 0, ∀ μ : ℝ, δ ≤ ‖fanoScatteringMatrix S₀ τ A B μ 0 0‖ := by
@@ -600,22 +661,28 @@ section ExactZeroPersistence
 def fanoSectorPos (η : ℝ) : Set ℂ :=
   {z : ℂ | |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
     (Complex.exp (-(η : ℂ) * Complex.I) * z).re}
+
 lemma fanoSectorPos_def (η : ℝ) : fanoSectorPos η = {z : ℂ |
     |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
       (Complex.exp (-(η : ℂ) * Complex.I) * z).re} := by rfl
+
 @[simp, grind =] lemma mem_fanoSectorPos_iff (η : ℝ) (z : ℂ) : z ∈ fanoSectorPos η ↔
     |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
       (Complex.exp (-(η : ℂ) * Complex.I) * z).re := Iff.rfl
+
 /-- Open negative `±π/4` sector rotated by angle `η : ℝ`. -/
 def fanoSectorNeg (η : ℝ) : Set ℂ :=
   {z : ℂ | |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
     -(Complex.exp (-(η : ℂ) * Complex.I) * z).re}
+
 lemma fanoSectorNeg_def (η : ℝ) : fanoSectorNeg η = {z : ℂ |
     |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
       -(Complex.exp (-(η : ℂ) * Complex.I) * z).re} := by rfl
+
 @[simp, grind =] lemma mem_fanoSectorNeg_iff (η : ℝ) (z : ℂ) : z ∈ fanoSectorNeg η ↔
     |(Complex.exp (-(η : ℂ) * Complex.I) * z).im| <
       -(Complex.exp (-(η : ℂ) * Complex.I) * z).re := Iff.rfl
+
 private lemma refl_eq_of_trans_on_ray {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hSymm : S.IsSymm) (hU : S ∈ Matrix.unitaryGroup (Fin 2) ℂ) {t θ : ℝ} (ht : t ≠ 0)
     (hT : S 0 1 = (t : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) :
@@ -629,6 +696,7 @@ private lemma refl_eq_of_trans_on_ray {S : Matrix (Fin 2) (Fin 2) ℂ}
     show S 0 1 / star (S 0 1) = Complex.exp (((2 * θ : ℝ) : ℂ) * Complex.I) by
       rw [hst, hT, mul_div_mul_left _ _ (Complex.ofReal_ne_zero.mpr ht), ← Complex.exp_sub]
       congr 1; push_cast; ring]
+
 /-- Exact ray-crossing phase identity along the negative boundary ray `η - π / 4`. -/
 theorem refl_eq_I_mul_of_trans_on_neg_ray {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hSymm : S.IsSymm) (hU : S ∈ Matrix.unitaryGroup (Fin 2) ℂ) {t η : ℝ} (ht : t ≠ 0)

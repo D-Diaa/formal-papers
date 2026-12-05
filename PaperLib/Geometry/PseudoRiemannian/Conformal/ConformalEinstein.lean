@@ -85,11 +85,13 @@ def conformalScaleNeZero (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
     ContMDiffNondegenerateMetric (I := I) (M := M) :=
   g₀.conformalScale (fun y ↦ |Θ y|) (contMDiff_abs_of_ne_zero hΘ hΘ_ne)
     (fun y ↦ abs_pos.mpr (hΘ_ne y))
+
 theorem conformalScaleNeZero_def (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_ne : ∀ x, Θ x ≠ 0) :
     g₀.conformalScaleNeZero Θ hΘ hΘ_ne =
       g₀.conformalScale (fun y ↦ |Θ y|) (contMDiff_abs_of_ne_zero hΘ hΘ_ne)
         (fun y ↦ abs_pos.mpr (hΘ_ne y)) := by rfl
+
 @[simp, grind =]
 theorem conformalScaleNeZero_apply (g₀ : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Θ : M → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_ne : ∀ x, Θ x ≠ 0)
@@ -639,6 +641,7 @@ def goverNurowskiForm (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : 
     ((-4 / g.weylScalar x) • ∑ a, ∑ m, ∑ p,
       g.cottonTensor g.leviCivitaConnection x (b a) (b p) (b m) •
         (((g.weylTensor g.leviCivitaConnection x).flip (d a)).flip (d m)).flip (d p))
+
 theorem goverNurowskiForm_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.goverNurowskiForm x =
       let _ := VectorBundle.finiteDimensional ℝ E (TangentSpace I) x
@@ -648,6 +651,7 @@ theorem goverNurowskiForm_def (g : ContMDiffNondegenerateMetric (I := I) (M := M
         ((-4 / g.weylScalar x) • ∑ a, ∑ m, ∑ p,
           g.cottonTensor g.leviCivitaConnection x (b a) (b p) (b m) •
             (((g.weylTensor g.leviCivitaConnection x).flip (d a)).flip (d m)).flip (d p)) := by rfl
+
 @[simp, grind =]
 theorem goverNurowskiForm_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (x : M) (u : TangentSpace I x) :
@@ -706,8 +710,10 @@ theorem goverNurowskiForm_eq_sum_dualBasis {ι : Type*} [Fintype ι] [DecidableE
 /-- The contravariant **Gover–Nurowski vector** `Λ_g^♯ := g.sharp x (g.goverNurowskiForm x)`. -/
 def goverNurowskiVec (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     TangentSpace I x := g.sharp x (g.goverNurowskiForm x)
+
 theorem goverNurowskiVec_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.goverNurowskiVec x = g.sharp x (g.goverNurowskiForm x) := by rfl
+
 @[simp, grind =] theorem apply_goverNurowskiVec
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) (u : TangentSpace I x) :
     g x (g.goverNurowskiVec x) u = g.goverNurowskiForm x u :=
@@ -932,6 +938,7 @@ def goverNurowskiPreBilin (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (
       smul_eq_mul]; ring)
     (fun _ _ _ ↦ by simp only [map_add]; ring)
     (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; ring)
+
 theorem goverNurowskiPreBilin_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.goverNurowskiPreBilin x =
       LinearMap.mk₂ ℝ
@@ -943,6 +950,7 @@ theorem goverNurowskiPreBilin_def (g : ContMDiffNondegenerateMetric (I := I) (M 
           smul_eq_mul]; ring)
         (fun _ _ _ ↦ by simp only [map_add]; ring)
         (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; ring) := by rfl
+
 @[simp, grind =]
 theorem goverNurowskiPreBilin_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (x : M) (a b : TangentSpace I x) :
@@ -955,9 +963,11 @@ theorem goverNurowskiPreBilin_apply (g : ContMDiffNondegenerateMetric (I := I) (
 def goverNurowskiTensor (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     LinearMap.BilinForm ℝ (TangentSpace I x) :=
   (g x).toBilinForm.traceFreePart (g.nondegenerate x) (g.goverNurowskiPreBilin x)
+
 theorem goverNurowskiTensor_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.goverNurowskiTensor x =
       (g x).toBilinForm.traceFreePart (g.nondegenerate x) (g.goverNurowskiPreBilin x) := by rfl
+
 @[simp, grind =]
 theorem goverNurowskiTensor_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (x : M) (a b : TangentSpace I x) :
@@ -1144,6 +1154,7 @@ def IsLocallyConformalToEinsteinAt
   ∃ (U : Opens M) (_ : x ∈ U) (g₀ : ContMDiffNondegenerateMetric (I := I) (M := U))
     (Θ : U → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_ne : ∀ y : U, Θ y ≠ 0),
     g₀.IsEinstein ∧ g.restrictOpenTangentSpace U = g₀.conformalScaleNeZero Θ hΘ hΘ_ne
+
 theorem isLocallyConformalToEinsteinAt_def
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.IsLocallyConformalToEinsteinAt x ↔
@@ -1151,6 +1162,7 @@ theorem isLocallyConformalToEinsteinAt_def
         (Θ : U → ℝ) (hΘ : ContMDiff I 𝓘(ℝ) ∞ Θ) (hΘ_ne : ∀ y : U, Θ y ≠ 0),
         g₀.IsEinstein ∧ g.restrictOpenTangentSpace U = g₀.conformalScaleNeZero Θ hΘ hΘ_ne := by
   rfl
+
 @[simp, grind =] theorem isLocallyConformalToEinsteinAt_iff
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.IsLocallyConformalToEinsteinAt x ↔
@@ -1163,9 +1175,11 @@ theorem isLocallyConformalToEinsteinAt_def
 an Einstein metric at every point `x ∈ M`. -/
 def IsLocallyConformalToEinstein (g : ContMDiffNondegenerateMetric (I := I) (M := M)) : Prop :=
   ∀ x : M, g.IsLocallyConformalToEinsteinAt x
+
 theorem isLocallyConformalToEinstein_def
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g.IsLocallyConformalToEinstein ↔ ∀ x : M, g.IsLocallyConformalToEinsteinAt x := by rfl
+
 @[simp, grind =] theorem isLocallyConformalToEinstein_iff
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g.IsLocallyConformalToEinstein ↔ ∀ x : M, g.IsLocallyConformalToEinsteinAt x := by rfl
@@ -1408,24 +1422,30 @@ open TauCeti.Manifold.ContMDiffNondegenerateMetric
 theorem weylScalar_ads2H2Metric_one_one (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 1 1).weylScalar x = 16 / 3 := by
   rw [weylScalar_def]; exact weylQuadScalar_ads2H2Metric_one_one x
+
 /-- On `ads2H2Metric 1 1`, `weylScalar x ≠ 0` everywhere. -/
 theorem weylScalar_ads2H2Metric_one_one_ne_zero (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 1 1).weylScalar x ≠ 0 := by rw [weylScalar_ads2H2Metric_one_one]; norm_num
+
 /-- **Positive 4D Lorentzian witness**: `ads2H2Metric 1 1` is locally conformal to Einstein. -/
 theorem isLocallyConformalToEinstein_ads2H2Metric_one_one :
     (ads2H2Metric 1 1).IsLocallyConformalToEinstein :=
   isEinstein_ads2H2Metric_one_one.isLocallyConformalToEinstein
+
 /-- Vanishing of the Gover–Nurowski conformal Einstein tensor on `ads2H2Metric 1 1`. -/
 theorem goverNurowskiTensor_ads2H2Metric_one_one (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 1 1).goverNurowskiTensor x = 0 :=
   isEinstein_ads2H2Metric_one_one.goverNurowskiTensor_eq_zero (by simp [finrank_euclideanSpace]) x
+
 /-- On `ads2H2Metric 2 1` (`AdS₂ × H²` with unequal curvature scales), `weylScalar = 100 / 3`. -/
 theorem weylScalar_ads2H2Metric_two_one (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 2 1).weylScalar x = 100 / 3 := by
   rw [weylScalar_def]; exact weylQuadScalar_ads2H2Metric_two_one x
+
 /-- On `ads2H2Metric 2 1`, `weylScalar x ≠ 0` everywhere. -/
 theorem weylScalar_ads2H2Metric_two_one_ne_zero (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 2 1).weylScalar x ≠ 0 := by rw [weylScalar_ads2H2Metric_two_one]; norm_num
+
 /-- On `ads2H2Metric 2 1`, `goverNurowskiTensor x ≠ 0` at every `x` despite `cottonTensor = 0`. -/
 theorem goverNurowskiTensor_ads2H2Metric_two_one_ne_zero (x : EuclideanSpace ℝ (Fin 4)) :
     (ads2H2Metric 2 1).goverNurowskiTensor x ≠ 0 := by
@@ -1451,6 +1471,7 @@ theorem goverNurowskiTensor_ads2H2Metric_two_one_ne_zero (x : EuclideanSpace ℝ
       TauCeti.finrank_tangentSpace, hdim]; norm_num
   rw [g.goverNurowskiTensor_def, hpre, htf]
   exact smul_ne_zero (by norm_num) (traceFreePart_ricci_ads2H2Metric_two_one_ne_zero x)
+
 /-- **Sharp negative 4D Lorentzian witness**: `ads2H2Metric 2 1` is Cotton-flat with
 `weylScalar = 100 / 3 ≠ 0`, yet is not locally conformal to any Einstein metric. -/
 theorem not_isLocallyConformalToEinstein_ads2H2Metric_two_one :

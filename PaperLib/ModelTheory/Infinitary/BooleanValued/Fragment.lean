@@ -88,31 +88,43 @@ def freeVarsIn : ∀ {V : Type u}, InfFormula L V → Set V
 
 @[simp, grind =] theorem relsIn_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).relsIn = ∅ := rfl
+
 @[simp, grind =] theorem relsIn_rel {V : Type u} (R : L.Rel) (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).relsIn = {R} := rfl
+
 @[simp, grind =] theorem relsIn_neg {V : Type u} (φ : InfFormula L V) :
     φ.neg.relsIn = φ.relsIn := rfl
+
 @[simp, grind =] theorem relsIn_conj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).relsIn = ⋃ i, (φs i).relsIn := rfl
+
 @[simp, grind =] theorem relsIn_disj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).relsIn = ⋃ i, (φs i).relsIn := rfl
+
 @[simp, grind =] theorem relsIn_all {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).relsIn = φ.relsIn := rfl
+
 @[simp, grind =] theorem relsIn_ex {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).relsIn = φ.relsIn := rfl
 
 @[simp, grind =] theorem constsIn_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).constsIn = t₁.constsIn ∪ t₂.constsIn := rfl
+
 @[simp, grind =] theorem constsIn_rel {V : Type u} (R : L.Rel) (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).constsIn = ⋃ a, (ts a).constsIn := rfl
+
 @[simp, grind =] theorem constsIn_neg {V : Type u} (φ : InfFormula L V) :
     φ.neg.constsIn = φ.constsIn := rfl
+
 @[simp, grind =] theorem constsIn_conj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).constsIn = ⋃ i, (φs i).constsIn := rfl
+
 @[simp, grind =] theorem constsIn_disj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).constsIn = ⋃ i, (φs i).constsIn := rfl
+
 @[simp, grind =] theorem constsIn_all {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).constsIn = φ.constsIn := rfl
+
 @[simp, grind =] theorem constsIn_ex {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).constsIn = φ.constsIn := rfl
 
@@ -545,17 +557,23 @@ def moveNegInside {V : Type u} : InfFormula L V → InfFormula L V
 
 @[simp, grind =] theorem moveNegInside_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).moveNegInside = InfFormula.neg (.equal t₁ t₂) := rfl
+
 @[simp, grind =] theorem moveNegInside_rel {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).moveNegInside = InfFormula.neg (.rel R ts) := rfl
+
 @[simp, grind =] theorem moveNegInside_neg {V : Type u} (φ : InfFormula L V) :
     φ.neg.moveNegInside = φ := rfl
+
 @[simp, grind =] theorem moveNegInside_conj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).moveNegInside = .disj I (fun i ↦ (φs i).neg) := rfl
+
 @[simp, grind =] theorem moveNegInside_disj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).moveNegInside = .conj I (fun i ↦ (φs i).neg) := rfl
+
 @[simp, grind =] theorem moveNegInside_all {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).moveNegInside = .ex B φ.neg := rfl
+
 @[simp, grind =] theorem moveNegInside_ex {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).moveNegInside = .all B φ.neg := rfl
 
@@ -607,16 +625,22 @@ def outerNegs : ∀ {V : Type u}, InfFormula L V → ℕ
 
 @[simp, grind =] theorem structRank_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).structRank = 0 := rfl
+
 @[simp, grind =] theorem structRank_rel {V : Type u} (R : L.Rel) (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).structRank = 0 := rfl
+
 @[simp, grind =] theorem structRank_neg {V : Type u} (φ : InfFormula L V) :
     φ.neg.structRank = φ.structRank := rfl
+
 @[simp, grind =] theorem structRank_conj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).structRank = ⨆ i : I, Order.succ (φs i).structRank := rfl
+
 @[simp, grind =] theorem structRank_disj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).structRank = ⨆ i : I, Order.succ (φs i).structRank := rfl
+
 @[simp, grind =] theorem structRank_all {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).structRank = Order.succ φ.structRank := rfl
+
 @[simp, grind =] theorem structRank_ex {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).structRank = Order.succ φ.structRank := rfl
 

@@ -232,24 +232,34 @@ namespace EvenModMTateGrade
 variable {F}
 
 noncomputable instance instZero (m i : ℕ) : Zero (EvenModMTateGrade F m i) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd (m i : ℕ) : Add (EvenModMTateGrade F m i) :=
   ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 noncomputable instance instNeg (m i : ℕ) : Neg (EvenModMTateGrade F m i) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 noncomputable instance instSub (m i : ℕ) : Sub (EvenModMTateGrade F m i) :=
   ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 noncomputable instance instSMulNat (m i : ℕ) : SMul ℕ (EvenModMTateGrade F m i) :=
   ⟨fun k x ↦ ⟨k • x.val⟩⟩
+
 noncomputable instance instSMulInt (m i : ℕ) : SMul ℤ (EvenModMTateGrade F m i) :=
   ⟨fun k x ↦ ⟨k • x.val⟩⟩
 
 @[simp, grind =] theorem val_zero (m i : ℕ) : (0 : EvenModMTateGrade F m i).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {m i : ℕ} (x y : EvenModMTateGrade F m i) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg {m i : ℕ} (x : EvenModMTateGrade F m i) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub {m i : ℕ} (x y : EvenModMTateGrade F m i) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_nsmul {m i : ℕ} (k : ℕ) (x : EvenModMTateGrade F m i) :
     (k • x).val = k • x.val := rfl
+
 @[simp, grind =] theorem val_zsmul {m i : ℕ} (k : ℤ) (x : EvenModMTateGrade F m i) :
     (k • x).val = k • x.val := rfl
 
@@ -540,27 +550,37 @@ variable {F}
 
 noncomputable instance instZero (p : ℕ) [NeZero p] (i : ℕ) :
     Zero (EvenPadicTateGrade F p i) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd (p : ℕ) [NeZero p] (i : ℕ) :
     Add (EvenPadicTateGrade F p i) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 noncomputable instance instNeg (p : ℕ) [NeZero p] (i : ℕ) :
     Neg (EvenPadicTateGrade F p i) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 noncomputable instance instSub (p : ℕ) [NeZero p] (i : ℕ) :
     Sub (EvenPadicTateGrade F p i) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 noncomputable instance instSMulNat (p : ℕ) [NeZero p] (i : ℕ) :
     SMul ℕ (EvenPadicTateGrade F p i) := ⟨fun k x ↦ ⟨k • x.val⟩⟩
+
 noncomputable instance instSMulInt (p : ℕ) [NeZero p] (i : ℕ) :
     SMul ℤ (EvenPadicTateGrade F p i) := ⟨fun k x ↦ ⟨k • x.val⟩⟩
 
 @[simp, grind =] theorem val_zero (p : ℕ) [NeZero p] (i : ℕ) :
     (0 : EvenPadicTateGrade F p i).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {p : ℕ} [NeZero p] {i : ℕ}
     (x y : EvenPadicTateGrade F p i) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg {p : ℕ} [NeZero p] {i : ℕ}
     (x : EvenPadicTateGrade F p i) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub {p : ℕ} [NeZero p] {i : ℕ}
     (x y : EvenPadicTateGrade F p i) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_nsmul {p : ℕ} [NeZero p] {i : ℕ} (k : ℕ)
     (x : EvenPadicTateGrade F p i) : (k • x).val = k • x.val := rfl
+
 @[simp, grind =] theorem val_zsmul {p : ℕ} [NeZero p] {i : ℕ} (k : ℤ)
     (x : EvenPadicTateGrade F p i) : (k • x).val = k • x.val := rfl
 

@@ -52,12 +52,14 @@ open Polynomial
 lemma isIntegral_of_pow_eq_algebraMap {K E : Type*} [CommRing K] [Ring E] [Algebra K E]
     {x : E} {n : ℕ} (hn : 0 < n) {a : K} (hx : x ^ n = algebraMap K E a) : IsIntegral K x :=
   ⟨X ^ n - C a, monic_X_pow_sub_C a hn.ne', by simp [hx]⟩
+
 /-- If `x ^ n = algebraMap K E a` over a field `K` with `0 < n`, `(minpoly K x).natDegree ≤ n`. -/
 lemma natDegree_minpoly_le_of_pow_eq_algebraMap {K E : Type*} [Field K] [Ring E] [Algebra K E]
     {x : E} {n : ℕ} (hn : 0 < n) {a : K} (hx : x ^ n = algebraMap K E a) :
     (minpoly K x).natDegree ≤ n :=
   (natDegree_le_of_dvd (minpoly.dvd K x (by simp [hx])) (monic_X_pow_sub_C a hn.ne').ne_zero).trans
     ((natDegree_sub_le _ _).trans (max_le (natDegree_X_pow_le n) (by simp)))
+
 /-- If `x ^ 2 = algebraMap K E a` in a field extension `E / K`, then `[K⟮x⟯ : K] ∣ 2`. -/
 lemma finrank_adjoin_simple_dvd_two_of_sq_eq_algebraMap {K E : Type*} [Field K] [Field E]
     [Algebra K E] {x : E} {a : K} (hx : x ^ 2 = algebraMap K E a) : Module.finrank K ↥K⟮x⟯ ∣ 2 := by
@@ -72,11 +74,13 @@ inductive IsRadicalTower (K : IntermediateField F E) : IntermediateField F E →
   | refl : IsRadicalTower K K
   | step {N : IntermediateField F E} (x : E) {n : ℕ} (hn : 0 < n) (hx : x ^ n ∈ N)
       (hN : IsRadicalTower K N) : IsRadicalTower K (N ⊔ F⟮x⟯)
+
 /-- `IsQuadraticTower K M` builds `M` from `K` by quadratic steps `N ↦ N ⊔ F⟮x⟯` (`x ^ 2 ∈ N`). -/
 inductive IsQuadraticTower (K : IntermediateField F E) : IntermediateField F E → Prop
   | refl : IsQuadraticTower K K
   | step {N : IntermediateField F E} (x : E) (hx : x ^ 2 ∈ N) (hN : IsQuadraticTower K N) :
       IsQuadraticTower K (N ⊔ F⟮x⟯)
+
 /-- `L` is radically solvable over `K` if `L ≤ M` for some radical tower `M` over `K`. -/
 def IsRadicallySolvable (K L : IntermediateField F E) : Prop :=
   ∃ M : IntermediateField F E, L ≤ M ∧ IsRadicalTower K M
@@ -93,15 +97,18 @@ def IsQuadraticallySolvable (K L : IntermediateField F E) : Prop :=
 @[simp, grind =] lemma isQuadraticallySolvable_iff (K L : IntermediateField F E) :
     IsQuadraticallySolvable K L ↔ ∃ M : IntermediateField F E, L ≤ M ∧ IsQuadraticTower K M :=
   Iff.rfl
+
 private inductive IsExpTower (S : Set ℕ) (K : IntermediateField F E) :
     IntermediateField F E → Prop
   | refl : IsExpTower S K K
   | step {N : IntermediateField F E} (x : E) {n : ℕ} (hn : n ∈ S) (hx : x ^ n ∈ N)
       (hN : IsExpTower S K N) : IsExpTower S K (N ⊔ F⟮x⟯)
+
 private lemma isRadicalTower_iff_isExpTower {K M : IntermediateField F E} :
     IsRadicalTower K M ↔ IsExpTower {n : ℕ | 0 < n} K M := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;>
     (induction h with | refl => exact .refl | step x hn hx _ ih => exact .step x hn hx ih)
+
 private lemma isQuadraticTower_iff_isExpTower {K M : IntermediateField F E} :
     IsQuadraticTower K M ↔ IsExpTower {2} K M := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -109,21 +116,26 @@ private lemma isQuadraticTower_iff_isExpTower {K M : IntermediateField F E} :
   · induction h with
     | refl => exact .refl
     | step x hn hx _ ih => obtain rfl : _ = 2 := hn; exact .step x hx ih
+
 private lemma IsExpTower.le {S : Set ℕ} {K M : IntermediateField F E} (h : IsExpTower S K M) :
     K ≤ M := by
   induction h with | refl => exact le_rfl | step _ _ _ _ ih => exact ih.trans le_sup_left
+
 private lemma IsExpTower.trans {S : Set ℕ} {K L M : IntermediateField F E}
     (hKL : IsExpTower S K L) (hLM : IsExpTower S L M) : IsExpTower S K M := by
   induction hLM with | refl => exact hKL | step x hn hx _ ih => exact .step x hn hx ih
+
 private lemma IsExpTower.sup_left {S : Set ℕ} {K L M : IntermediateField F E}
     (h : IsExpTower S K M) (hKL : K ≤ L) : IsExpTower S L (L ⊔ M) := by
   induction h with
   | refl => simpa [sup_eq_left.mpr hKL] using IsExpTower.refl
   | @step N x n hn hx _ ih =>
     rw [← sup_assoc]; exact .step x hn (le_sup_right (a := L) (b := N) hx) ih
+
 private lemma IsExpTower.sup {S : Set ℕ} {K M₁ M₂ : IntermediateField F E}
     (h₁ : IsExpTower S K M₁) (h₂ : IsExpTower S K M₂) : IsExpTower S K (M₁ ⊔ M₂) :=
   h₁.trans (h₂.sup_left h₁.le)
+
 private lemma IsExpTower.sup_finsetSup {ι : Type*} {S : Set ℕ} (s : Finset ι)
     (K : IntermediateField F E) {f : ι → IntermediateField F E}
     (hf : ∀ i ∈ s, IsExpTower S K (f i)) : IsExpTower S K (K ⊔ s.sup f) := by
@@ -136,16 +148,19 @@ private lemma IsExpTower.sup_finsetSup {ι : Type*} {S : Set ℕ} (s : Finset ι
         ← sup_eq_left.mpr (hf a (Finset.mem_insert_self a s)).le, sup_assoc]
     exact heq ▸ (hf a (Finset.mem_insert_self a s)).sup
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma restrictScalars_sup_adjoin_simple {K : IntermediateField F E}
     (N : IntermediateField K E) (x : E) :
     (N ⊔ K⟮x⟯).restrictScalars F = N.restrictScalars F ⊔ F⟮x⟯ := by
   ext z; simp only [mem_restrictScalars, ← restrictScalars_adjoin_eq_sup]; rfl
+
 private lemma IsExpTower.restrictScalars {S : Set ℕ} {K : IntermediateField F E}
     {M₁ M₂ : IntermediateField K E} (h : IsExpTower S M₁ M₂) :
     IsExpTower S (M₁.restrictScalars F) (M₂.restrictScalars F) := by
   induction h with
   | refl => exact .refl
   | step x hn hx _ ih => rw [restrictScalars_sup_adjoin_simple]; exact .step x hn hx ih
+
 private lemma IsExpTower.extendScalars {S : Set ℕ} {K M₁ M₂ : IntermediateField F E} (hK : K ≤ M₁)
     (h : IsExpTower S M₁ M₂) : IsExpTower S (_root_.IntermediateField.extendScalars hK)
       (_root_.IntermediateField.extendScalars (hK.trans h.le)) := by
@@ -158,6 +173,7 @@ private lemma IsExpTower.extendScalars {S : Set ℕ} {K M₁ M₂ : Intermediate
       restrictScalars_injective F (by rw [extendScalars_restrictScalars,
         restrictScalars_sup_adjoin_simple, extendScalars_restrictScalars])
     exact hsup ▸ .step x hn hx ih
+
 private lemma fieldRange_comp_inclusion_sup_adjoin_simple {E' : Type*} [Field E'] [Algebra F E']
     {M N : IntermediateField F E} {x : E} (hN'M : N ⊔ F⟮x⟯ ≤ M) (φ : M →ₐ[F] E') :
     (φ.comp (inclusion hN'M)).fieldRange = (φ.comp (inclusion (le_sup_left.trans hN'M))).fieldRange
@@ -173,6 +189,7 @@ private lemma fieldRange_comp_inclusion_sup_adjoin_simple {E' : Type*} [Field E'
           (mem_adjoin_simple_self F (ψ xN')), rfl⟩)
     obtain ⟨w, hw, hwy⟩ := hle y.2; exact Subtype.ext hwy ▸ hw
   · rintro _ ⟨z, rfl⟩; exact ⟨⟨z.1, le_sup_left (a := N) (b := F⟮x⟯) z.2⟩, rfl⟩
+
 private lemma IsExpTower.fieldRange {E' : Type*} [Field E'] [Algebra F E'] {S : Set ℕ}
     {M : IntermediateField F E} (h : IsExpTower S (⊥ : IntermediateField F E) M)
     (φ : M →ₐ[F] E') : IsExpTower S (⊥ : IntermediateField F E') φ.fieldRange := by
@@ -192,69 +209,86 @@ private lemma IsExpTower.fieldRange {E' : Type*} [Field E'] [Algebra F E'] {S : 
     refine .step _ hn ⟨⟨x ^ n, hx⟩, ?_⟩ (ih (le_sup_left.trans hN'M))
     simpa [← map_pow] using
       congr_arg φ (Subtype.ext rfl : inclusion (le_sup_left.trans hN'M) ⟨x ^ n, hx⟩ = ⟨x, hxM⟩ ^ n)
+
 /-- Reflexivity of `IntermediateField.IsRadicalTower`. -/
 @[simp] lemma IsRadicalTower.self (K : IntermediateField F E) : IsRadicalTower K K := .refl
 
 /-- Reflexivity of `IntermediateField.IsQuadraticTower`. -/
 @[simp] lemma IsQuadraticTower.self (K : IntermediateField F E) : IsQuadraticTower K K := .refl
+
 /-- Every radical tower over `K` contains `K`. -/
 theorem IsRadicalTower.le {K M : IntermediateField F E} (h : IsRadicalTower K M) : K ≤ M :=
   (isRadicalTower_iff_isExpTower.mp h).le
+
 /-- Every quadratic tower over `K` contains `K`. -/
 theorem IsQuadraticTower.le {K M : IntermediateField F E} (h : IsQuadraticTower K M) : K ≤ M :=
   (isQuadraticTower_iff_isExpTower.mp h).le
+
 /-- Every quadratic tower is a radical tower. -/
 theorem IsQuadraticTower.isRadicalTower {K M : IntermediateField F E} (h : IsQuadraticTower K M) :
     IsRadicalTower K M := by
   induction h with | refl => exact .refl | step x hx _ ih => exact .step x two_pos hx ih
+
 /-- Every radical tower over `K` is radically solvable over `K`. -/
 theorem IsRadicalTower.isRadicallySolvable {K M : IntermediateField F E} (h : IsRadicalTower K M) :
     IsRadicallySolvable K M := ⟨M, le_rfl, h⟩
+
 /-- Every quadratic tower over `K` is quadratically solvable over `K`. -/
 theorem IsQuadraticTower.isQuadraticallySolvable {K M : IntermediateField F E}
     (h : IsQuadraticTower K M) : IsQuadraticallySolvable K M := ⟨M, le_rfl, h⟩
+
 /-- Every quadratically solvable intermediate field is radically solvable. -/
 theorem IsQuadraticallySolvable.isRadicallySolvable {K L : IntermediateField F E}
     (h : IsQuadraticallySolvable K L) : IsRadicallySolvable K L :=
   let ⟨M, hLM, hM⟩ := h; ⟨M, hLM, hM.isRadicalTower⟩
+
 /-- Downward monotonicity of `IsRadicallySolvable` in the target field. -/
 theorem IsRadicallySolvable.mono_right {K L₁ L₂ : IntermediateField F E}
     (h₂ : IsRadicallySolvable K L₂) (hL : L₁ ≤ L₂) : IsRadicallySolvable K L₁ :=
   let ⟨M, hLM, hM⟩ := h₂; ⟨M, hL.trans hLM, hM⟩
+
 /-- Downward monotonicity of `IsQuadraticallySolvable` in the target field. -/
 theorem IsQuadraticallySolvable.mono_right {K L₁ L₂ : IntermediateField F E}
     (h₂ : IsQuadraticallySolvable K L₂) (hL : L₁ ≤ L₂) : IsQuadraticallySolvable K L₁ :=
   let ⟨M, hLM, hM⟩ := h₂; ⟨M, hL.trans hLM, hM⟩
+
 /-- Binary compositum closure of `IsRadicalTower`. -/
 theorem IsRadicalTower.sup {K M₁ M₂ : IntermediateField F E}
     (h₁ : IsRadicalTower K M₁) (h₂ : IsRadicalTower K M₂) : IsRadicalTower K (M₁ ⊔ M₂) :=
   isRadicalTower_iff_isExpTower.mpr
     ((isRadicalTower_iff_isExpTower.mp h₁).sup (isRadicalTower_iff_isExpTower.mp h₂))
+
 /-- Binary compositum closure of `IsQuadraticTower`. -/
 theorem IsQuadraticTower.sup {K M₁ M₂ : IntermediateField F E}
     (h₁ : IsQuadraticTower K M₁) (h₂ : IsQuadraticTower K M₂) : IsQuadraticTower K (M₁ ⊔ M₂) :=
   isQuadraticTower_iff_isExpTower.mpr
     ((isQuadraticTower_iff_isExpTower.mp h₁).sup (isQuadraticTower_iff_isExpTower.mp h₂))
+
 /-- Finite supremum closure of `IsRadicalTower`. -/
 theorem IsRadicalTower.sup_finsetSup {ι : Type*} (s : Finset ι) (K : IntermediateField F E)
     {f : ι → IntermediateField F E} (hf : ∀ i ∈ s, IsRadicalTower K (f i)) :
     IsRadicalTower K (K ⊔ s.sup f) :=
   isRadicalTower_iff_isExpTower.mpr
     (IsExpTower.sup_finsetSup s K fun i hi ↦ isRadicalTower_iff_isExpTower.mp (hf i hi))
+
 /-- Finite supremum closure of `IsQuadraticTower`. -/
 theorem IsQuadraticTower.sup_finsetSup {ι : Type*} (s : Finset ι) (K : IntermediateField F E)
     {f : ι → IntermediateField F E} (hf : ∀ i ∈ s, IsQuadraticTower K (f i)) :
     IsQuadraticTower K (K ⊔ s.sup f) :=
   isQuadraticTower_iff_isExpTower.mpr
     (IsExpTower.sup_finsetSup s K fun i hi ↦ isQuadraticTower_iff_isExpTower.mp (hf i hi))
+
 private def IsExpSolvable (S : Set ℕ) (K L : IntermediateField F E) : Prop :=
   ∃ M : IntermediateField F E, L ≤ M ∧ IsExpTower S K M
+
 private lemma isRadicallySolvable_iff_isExpSolvable {K L : IntermediateField F E} :
     IsRadicallySolvable K L ↔ IsExpSolvable {n : ℕ | 0 < n} K L :=
   exists_congr fun _ ↦ and_congr_right fun _ ↦ isRadicalTower_iff_isExpTower
+
 private lemma isQuadraticallySolvable_iff_isExpSolvable {K L : IntermediateField F E} :
     IsQuadraticallySolvable K L ↔ IsExpSolvable {2} K L :=
   exists_congr fun _ ↦ and_congr_right fun _ ↦ isQuadraticTower_iff_isExpTower
+
 private lemma isExpSolvable_restrictScalars_iff {S : Set ℕ} {K : IntermediateField F E}
     {M₁ M₂ : IntermediateField K E} :
     IsExpSolvable S (M₁.restrictScalars F) (M₂.restrictScalars F) ↔ IsExpSolvable S M₁ M₂ := by
@@ -263,21 +297,25 @@ private lemma isExpSolvable_restrictScalars_iff {S : Set ℕ} {K : IntermediateF
   have hKP : K ≤ P := hKM.trans hTP.le
   have heq : extendScalars hKM = M₁ := restrictScalars_injective F (extendScalars_restrictScalars _)
   refine ⟨extendScalars hKP, hP, ?_⟩; rw [← heq]; exact hTP.extendScalars hKM
+
 private lemma isExpSolvable_bot_extendScalars {S : Set ℕ} {K L : IntermediateField F E}
     (hKL : K ≤ L) (h : IsExpSolvable S K L) :
     IsExpSolvable S (⊥ : IntermediateField K E) (extendScalars hKL) := by
   rwa [← isExpSolvable_restrictScalars_iff (F := F), restrictScalars_bot_eq_self,
     extendScalars_restrictScalars]
+
 /-- Image of a radical tower over `⊥` under an `F`-algebra homomorphism `φ : M →ₐ[F] E'`. -/
 theorem IsRadicalTower.fieldRange {E' : Type*} [Field E'] [Algebra F E']
     {M : IntermediateField F E} (h : IsRadicalTower ⊥ M) (φ : M →ₐ[F] E') :
     IsRadicalTower (⊥ : IntermediateField F E') φ.fieldRange :=
   isRadicalTower_iff_isExpTower.mpr ((isRadicalTower_iff_isExpTower.mp h).fieldRange φ)
+
 /-- Image of a quadratic tower over `⊥` under an `F`-algebra homomorphism `φ : M →ₐ[F] E'`. -/
 theorem IsQuadraticTower.fieldRange {E' : Type*} [Field E'] [Algebra F E']
     {M : IntermediateField F E} (h : IsQuadraticTower ⊥ M) (φ : M →ₐ[F] E') :
     IsQuadraticTower (⊥ : IntermediateField F E') φ.fieldRange :=
   isQuadraticTower_iff_isExpTower.mpr ((isQuadraticTower_iff_isExpTower.mp h).fieldRange φ)
+
 private lemma IsRadicalTower.finiteDimensional_of_bot {M : IntermediateField F E}
     (h : IsRadicalTower ⊥ M) : FiniteDimensional F M := by
   induction h with
@@ -287,11 +325,13 @@ private lemma IsRadicalTower.finiteDimensional_of_bot {M : IntermediateField F E
       adjoin.finiteDimensional (isIntegral_of_pow_eq_algebraMap hn (a := ⟨x ^ n, hx⟩) rfl)
     have : FiniteDimensional F ↥(N⟮x⟯.restrictScalars F) := FiniteDimensional.trans F N ↥N⟮x⟯
     rwa [restrictScalars_adjoin_eq_sup] at this
+
 /-- Every radical tower `M` over `K` is finite-dimensional over `K`. -/
 theorem IsRadicalTower.finiteDimensional {K M : IntermediateField F E} (h : IsRadicalTower K M) :
     FiniteDimensional K ↥(extendScalars h.le) :=
   (isRadicalTower_iff_isExpTower.mpr (extendScalars_self K ▸
     (isRadicalTower_iff_isExpTower.mp h).extendScalars (le_refl K))).finiteDimensional_of_bot
+
 /-- Every radically solvable intermediate field `L` over `K ≤ L` is finite-dimensional over `K`. -/
 theorem IsRadicallySolvable.finiteDimensional {K L : IntermediateField F E} (hKL : K ≤ L)
     (h : IsRadicallySolvable K L) : FiniteDimensional K ↥(extendScalars hKL) := by
@@ -299,6 +339,7 @@ theorem IsRadicallySolvable.finiteDimensional {K L : IntermediateField F E} (hKL
     (isRadicallySolvable_iff_isExpSolvable.mp h)
   have := (isRadicalTower_iff_isExpTower.mpr hM).finiteDimensional_of_bot
   exact .of_injective (inclusion hLM).toLinearMap (inclusion hLM).injective
+
 private lemma IsQuadraticTower.exists_finrank_dvd_two_pow_of_bot {M : IntermediateField F E}
     (h : IsQuadraticTower ⊥ M) : ∃ k : ℕ, Module.finrank F M ∣ 2 ^ k := by
   induction h with
@@ -314,12 +355,14 @@ private lemma IsQuadraticTower.exists_finrank_dvd_two_pow_of_bot {M : Intermedia
         Module.finrank F N * Module.finrank N ↥N⟮x⟯ := (Module.finrank_mul_finrank F N ↥N⟮x⟯).symm
     rw [restrictScalars_adjoin_eq_sup] at hmul
     exact ⟨k + 1, hmul ▸ pow_succ 2 k ▸ mul_dvd_mul hk hdvd⟩
+
 /-- Every quadratic tower `M` over `K` has degree `[M : K]` dividing `2 ^ k` for some `k : ℕ`. -/
 theorem IsQuadraticTower.exists_finrank_dvd_two_pow {K M : IntermediateField F E}
     (h : IsQuadraticTower K M) : ∃ k : ℕ, Module.finrank K ↥(extendScalars h.le) ∣ 2 ^ k :=
   (isQuadraticTower_iff_isExpTower.mpr (extendScalars_self K ▸
     (isQuadraticTower_iff_isExpTower.mp h).extendScalars
       (le_refl K))).exists_finrank_dvd_two_pow_of_bot
+
 /-- Every quadratically solvable `L` over `K ≤ L` has `[L : K] ∣ 2 ^ k` for some `k : ℕ`. -/
 theorem IsQuadraticallySolvable.exists_finrank_dvd_two_pow {K L : IntermediateField F E}
     (hKL : K ≤ L) (h : IsQuadraticallySolvable K L) :
@@ -353,6 +396,7 @@ private lemma IsExpTower.finiteDimensional_of_bot {S : Set ℕ} (hS : ∀ n ∈ 
     induction h with
     | refl => exact .refl
     | step x hn hx _ ih => exact .step x (hS _ hn) hx ih).finiteDimensional_of_bot
+
 private lemma IsExpTower.normalClosure_of_bot {S : Set ℕ} (hS : ∀ n ∈ S, 0 < n)
     {M : IntermediateField F E} (h : IsExpTower S ⊥ M) : IsExpTower S ⊥ (normalClosure F M E) := by
   have : FiniteDimensional F M := h.finiteDimensional_of_bot hS
@@ -360,6 +404,7 @@ private lemma IsExpTower.normalClosure_of_bot {S : Set ℕ} (hS : ∀ n ∈ S, 0
   have heq : normalClosure F M E = ⊥ ⊔ Finset.univ.sup fun f : M →ₐ[F] E ↦ f.fieldRange := by
     rw [bot_sup_eq, normalClosure_def, ← Finset.sup_univ_eq_iSup]
   exact heq ▸ IsExpTower.sup_finsetSup Finset.univ _ fun f _ ↦ h.fieldRange f
+
 private lemma IsExpTower.normalClosure {S : Set ℕ} (hS : ∀ n ∈ S, 0 < n)
     {K M : IntermediateField F E} (h : IsExpTower S K M) :
     IsExpTower S K ((_root_.IntermediateField.normalClosure K
@@ -369,18 +414,21 @@ private lemma IsExpTower.normalClosure {S : Set ℕ} (hS : ∀ n ∈ S, 0 < n)
     extendScalars_self K ▸ h.extendScalars (le_refl K)
   simpa only [restrictScalars_bot_eq_self] using
     (hbot.normalClosure_of_bot hS).restrictScalars (F := F)
+
 /-- Unconditional normal-closure stability of `IsRadicalTower`. -/
 theorem IsRadicalTower.normalClosure {K M : IntermediateField F E} (h : IsRadicalTower K M) :
     IsRadicalTower K
       ((_root_.IntermediateField.normalClosure K ↥(extendScalars h.le) E).restrictScalars F) :=
   isRadicalTower_iff_isExpTower.mpr
     ((isRadicalTower_iff_isExpTower.mp h).normalClosure fun _ hn ↦ hn)
+
 /-- Unconditional normal-closure stability of `IsQuadraticTower`. -/
 theorem IsQuadraticTower.normalClosure {K M : IntermediateField F E} (h : IsQuadraticTower K M) :
     IsQuadraticTower K
       ((_root_.IntermediateField.normalClosure K ↥(extendScalars h.le) E).restrictScalars F) :=
   isQuadraticTower_iff_isExpTower.mpr
     ((isQuadraticTower_iff_isExpTower.mp h).normalClosure (by rintro _ rfl; exact two_pos))
+
 private lemma isExpSolvable_normalClosure_iff {S : Set ℕ} (hS : ∀ n ∈ S, 0 < n)
     {K L : IntermediateField F E} (hKL : K ≤ L) [Normal K E] :
     IsExpSolvable S K ((normalClosure K ↥(extendScalars hKL) E).restrictScalars F) ↔
@@ -395,6 +443,7 @@ private lemma isExpSolvable_normalClosure_iff {S : Set ℕ} (hS : ∀ n ∈ S, 0
       ⟨normalClosure K M E, normalClosure_mono _ M hLM, hM.normalClosure_of_bot hS⟩⟩
   exact (h1 _).trans (hmid.trans (by
     simpa only [extendScalars_restrictScalars] using (h1 (extendScalars hKL)).symm))
+
 /-- In `[Normal K E]`, `L` (`K ≤ L`) is radically solvable over `K` iff its normal closure is. -/
 theorem isRadicallySolvable_normalClosure_iff {K L : IntermediateField F E} (hKL : K ≤ L)
     [Normal K E] :
@@ -403,6 +452,7 @@ theorem isRadicallySolvable_normalClosure_iff {K L : IntermediateField F E} (hKL
   (isRadicallySolvable_iff_isExpSolvable.trans
     (isExpSolvable_normalClosure_iff (fun _ hn ↦ hn) hKL)).trans
     isRadicallySolvable_iff_isExpSolvable.symm
+
 /-- In `[Normal K E]`, `L` (`K ≤ L`) is quadratically solvable iff its normal closure is. -/
 theorem isQuadraticallySolvable_normalClosure_iff {K L : IntermediateField F E} (hKL : K ≤ L)
     [Normal K E] :
@@ -411,6 +461,7 @@ theorem isQuadraticallySolvable_normalClosure_iff {K L : IntermediateField F E} 
   (isQuadraticallySolvable_iff_isExpSolvable.trans
     (isExpSolvable_normalClosure_iff (by rintro _ rfl; exact two_pos) hKL)).trans
     isQuadraticallySolvable_iff_isExpSolvable.symm
+
 /-- For any separable `L` of `E / F`, `normalClosure F L E` is separable over `F`. -/
 instance isSeparable_normalClosure (L : IntermediateField F E) [Algebra.IsSeparable F L] :
     Algebra.IsSeparable F (normalClosure F L E) := by
@@ -419,10 +470,12 @@ instance isSeparable_normalClosure (L : IntermediateField F E) [Algebra.IsSepara
     have : Algebra.IsSeparable F f.fieldRange :=
       AlgEquiv.Algebra.isSeparable (AlgEquiv.ofInjectiveField f)
     exact le_separableClosure F E f.fieldRange
+
 /-- For algebraic `L / F` inside `[IsAlgClosed E]`, `normalClosure F L E` is normal over `F`. -/
 instance normal_normalClosure_of_isAlgClosed (L : IntermediateField F E)
     [Algebra.IsAlgebraic F L] [IsAlgClosed E] : Normal F (normalClosure F L E) :=
   (Algebra.IsAlgebraic.isNormalClosure_normalClosure (L := E) fun _ ↦ IsAlgClosed.splits _).normal
+
 /-- Inside `[IsAlgClosed E]`, `normalClosure F L E` is monotone in `L ≤ M` for algebraic `M / F`. -/
 theorem normalClosure_mono_of_isAlgClosed [IsAlgClosed E] (L M : IntermediateField F E)
     [Algebra.IsAlgebraic F M] (hLM : L ≤ M) : normalClosure F L E ≤ normalClosure F M E := by
@@ -438,6 +491,7 @@ theorem normalClosure_mono_of_isAlgClosed [IsAlgClosed E] (L M : IntermediateFie
     (congr_arg g (congr_arg (inclusion hLM) (eL.symm_apply_apply x)).symm).trans
       (g₀.commutes (eL x))
   exact hg ▸ g.fieldRange_le_normalClosure ⟨inclusion hLM x, rfl⟩
+
 /-- Unconditional containment equivalence: `normalClosure F L E ≤ M ↔ L ≤ M` for `[Normal F M]`. -/
 theorem normalClosure_le_iff_le_of_normal (L M : IntermediateField F E) [Normal F M] :
     normalClosure F L E ≤ M ↔ L ≤ M := by
@@ -450,10 +504,12 @@ theorem normalClosure_le_iff_le_of_normal (L M : IntermediateField F E) [Normal 
       (by rw [← hmin, aeval_algHom_apply, minpoly.aeval, map_zero])
   rw [← (Normal.splits ‹_› y).image_rootSet M.val] at hroot
   rcases hroot with ⟨a, _, ha⟩; exact ha ▸ a.2
+
 /-- For any field extension `E / F`, `normalClosure F ⊥ E = ⊥`. -/
 @[simp, grind =]
 theorem normalClosure_bot : normalClosure F (⊥ : IntermediateField F E) E = ⊥ :=
   normalClosure_of_normal ⊥
+
 /-- Minimal-normal characterization of `normalClosure` inside an algebraically closed field `E`. -/
 theorem eq_normalClosure_iff_minimal_normal [IsAlgClosed E] (L N : IntermediateField F E)
     [Algebra.IsAlgebraic F L] : N = normalClosure F L E ↔
@@ -464,12 +520,14 @@ theorem eq_normalClosure_iff_minimal_normal [IsAlgClosed E] (L N : IntermediateF
   rintro rfl
   exact ⟨le_normalClosure L, inferInstance, fun M hLM _ ↦
     (normalClosure_le_iff_le_of_normal L M).mpr hLM⟩
+
 private lemma isExpSolvable_normalClosure_bot_iff_of_isAlgClosed [IsAlgClosed E] {S : Set ℕ}
     (hS : ∀ n ∈ S, 0 < n) (L : IntermediateField F E) :
     IsExpSolvable S ⊥ (normalClosure F L E) ↔ IsExpSolvable S ⊥ L := by
   refine ⟨fun ⟨M, hLM, hM⟩ ↦ ⟨M, (le_normalClosure L).trans hLM, hM⟩, fun ⟨M, hLM, hM⟩ ↦ ?_⟩
   have : FiniteDimensional F M := hM.finiteDimensional_of_bot hS
   exact ⟨normalClosure F M E, normalClosure_mono_of_isAlgClosed L M hLM, hM.normalClosure_of_bot hS⟩
+
 private lemma isExpSolvable_normalClosure_iff_of_isAlgClosed [IsAlgClosed E] {S : Set ℕ}
     (hS : ∀ n ∈ S, 0 < n) {K L : IntermediateField F E} (hKL : K ≤ L) :
     IsExpSolvable S K ((normalClosure K ↥(extendScalars hKL) E).restrictScalars F) ↔
@@ -480,6 +538,7 @@ private lemma isExpSolvable_normalClosure_iff_of_isAlgClosed [IsAlgClosed E] {S 
       isExpSolvable_restrictScalars_iff (F := F) (K := K) (M₁ := ⊥) (M₂ := M)
   rw [h1, isExpSolvable_normalClosure_bot_iff_of_isAlgClosed hS]
   simpa only [extendScalars_restrictScalars] using (h1 (extendScalars hKL)).symm
+
 private lemma isExpSolvable_iff_of_minimal_normal [IsAlgClosed E] {S : Set ℕ} (hS : ∀ n ∈ S, 0 < n)
     (L N : IntermediateField F E) (hLN : L ≤ N) (hNorm : Normal F N)
     (hMin : ∀ M : IntermediateField F E, L ≤ M → Normal F M → N ≤ M) :
@@ -488,6 +547,7 @@ private lemma isExpSolvable_iff_of_minimal_normal [IsAlgClosed E] {S : Set ℕ} 
     Algebra.IsAlgebraic.of_injective (inclusion hLN) (inclusion hLN).injective
   exact ((eq_normalClosure_iff_minimal_normal L N).mpr ⟨hLN, hNorm, hMin⟩) ▸
     isExpSolvable_normalClosure_bot_iff_of_isAlgClosed hS L
+
 /-- Inside `[IsAlgClosed E]`, `L` (`K ≤ L`) is radically solvable over `K` iff its normal closure
 over `K` in `E` is. -/
 theorem isRadicallySolvable_normalClosure_iff_of_isAlgClosed [IsAlgClosed E]
@@ -497,6 +557,7 @@ theorem isRadicallySolvable_normalClosure_iff_of_isAlgClosed [IsAlgClosed E]
   (isRadicallySolvable_iff_isExpSolvable.trans
     (isExpSolvable_normalClosure_iff_of_isAlgClosed (fun _ hn ↦ hn) hKL)).trans
     isRadicallySolvable_iff_isExpSolvable.symm
+
 /-- Inside `[IsAlgClosed E]`, `L` (`K ≤ L`) is quadratically solvable over `K` iff its normal
 closure over `K` in `E` is. -/
 theorem isQuadraticallySolvable_normalClosure_iff_of_isAlgClosed [IsAlgClosed E]
@@ -664,6 +725,7 @@ noncomputable def normalClosureAdjoinRangeGalMulEquiv (hX : AlgebraicIndependent
   (AlgEquiv.autCongr (equivOfEq (normalClosure_adjoin_range_eq L hX))).trans
     (compositumGalRestrictMulEquiv (normalClosure K L Ω) (adjoin K (Set.range X))
       (inf_adjoin_range_eq_bot_of_isAlgebraic (normalClosure K L Ω) hX))
+
 /-- Definitional unfolding of `IntermediateField.normalClosureAdjoinRangeGalMulEquiv`. -/
 lemma normalClosureAdjoinRangeGalMulEquiv_def (hX : AlgebraicIndependent K X) :
     normalClosureAdjoinRangeGalMulEquiv L hX =

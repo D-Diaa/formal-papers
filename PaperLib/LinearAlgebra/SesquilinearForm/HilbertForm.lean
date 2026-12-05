@@ -35,12 +35,15 @@ section CarrierInstances
 /-- Canonical `CompleteSpace` instance on `k.Carrier` (`ℝ`, `ℂ`, or `ℍ[ℝ]`). -/
 scoped instance instCompleteSpaceCarrier (k : RealDivKind) :
     CompleteSpace k.Carrier := by cases k <;> exact inferInstance
+
 /-- Canonical `NormedStarGroup` instance on `k.Carrier` (`ℝ`, `ℂ`, or `ℍ[ℝ]`). -/
 scoped instance instNormedStarGroupCarrier (k : RealDivKind) :
     NormedStarGroup k.Carrier := by cases k <;> exact inferInstance
+
 /-- Canonical `ContinuousStar` instance on `k.Carrier` (`ℝ`, `ℂ`, or `ℍ[ℝ]`). -/
 scoped instance instContinuousStarCarrier (k : RealDivKind) :
     ContinuousStar k.Carrier := by cases k <;> exact inferInstance
+
 /-- Canonical `IsScalarTower ℝ k.Carrierᵐᵒᵖ k.Carrier` compatibility instance. -/
 scoped instance instIsScalarTowerRealOppositeCarrier (k : RealDivKind) :
     IsScalarTower ℝ k.Carrierᵐᵒᵖ k.Carrier where

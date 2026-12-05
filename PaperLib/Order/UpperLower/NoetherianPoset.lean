@@ -110,8 +110,10 @@ def dualOrderIso : LowerSet Pᵒᵈ ≃o (LowerSet P)ᵒᵈ where
 lemma dualOrderIso_def (L : LowerSet Pᵒᵈ) :
     dualOrderIso L = toDual
       ⟨(toDual ⁻¹' (L : Set Pᵒᵈ))ᶜ, (isUpperSet_preimage_toDual_iff.mpr L.lower).compl⟩ := rfl
+
 @[simp, grind =] lemma mem_ofDual_dualOrderIso_iff {L : LowerSet Pᵒᵈ} {x : P} :
     x ∈ (ofDual (dualOrderIso L) : LowerSet P) ↔ toDual x ∉ L := Iff.rfl
+
 @[simp, grind =] lemma mem_dualOrderIso_symm_iff {M : (LowerSet P)ᵒᵈ} {x : Pᵒᵈ} :
     x ∈ dualOrderIso.symm M ↔ ofDual x ∉ (ofDual M : LowerSet P) := Iff.rfl
 
@@ -164,63 +166,86 @@ instance instSetLike : SetLike (PosetIdeal P) P where
 
 /-- Extensionality for `Order.PosetIdeal P` via elementwise membership. -/
 @[ext] theorem ext {I J : PosetIdeal P} (h : ∀ x, x ∈ I ↔ x ∈ J) : I = J := SetLike.ext h
+
 @[simp] lemma coe_toLowerSet (I : PosetIdeal P) : (I.toLowerSet : Set P) = I := rfl
+
 @[simp, grind =] lemma mem_toLowerSet {I : PosetIdeal P} {x : P} : x ∈ I.toLowerSet ↔ x ∈ I :=
   Iff.rfl
+
 @[simp] lemma toLowerSet_inj {I J : PosetIdeal P} : I.toLowerSet = J.toLowerSet ↔ I = J :=
   toLowerSet_injective.eq_iff
+
 @[simp] lemma coe_mk (L : LowerSet P) (hL : (L : Set P).Nonempty) :
     ((⟨L, hL⟩ : PosetIdeal P) : Set P) = L := rfl
+
 @[simp, grind =] lemma mem_mk {L : LowerSet P} (hL : (L : Set P).Nonempty) {x : P} :
     x ∈ (⟨L, hL⟩ : PosetIdeal P) ↔ x ∈ L := Iff.rfl
 
 /-- Construct an `Order.PosetIdeal P` directly from a subset `s : Set P` that is a nonempty lower
 set. -/
 def ofSet (s : Set P) (hs : IsLowerSet s) (hne : s.Nonempty) : PosetIdeal P := ⟨⟨s, hs⟩, hne⟩
+
 lemma ofSet_def (s : Set P) (hs : IsLowerSet s) (hne : s.Nonempty) :
     ofSet s hs hne = ⟨⟨s, hs⟩, hne⟩ := rfl
+
 @[simp, norm_cast] lemma coe_ofSet (s : Set P) (hs : IsLowerSet s) (hne : s.Nonempty) :
     (ofSet s hs hne : Set P) = s := rfl
+
 @[simp, grind =] lemma mem_ofSet {s : Set P} {hs : IsLowerSet s} {hne : s.Nonempty} {x : P} :
     x ∈ ofSet s hs hne ↔ x ∈ s := Iff.rfl
+
 @[simp] lemma toLowerSet_ofSet (s : Set P) (hs : IsLowerSet s) (hne : s.Nonempty) :
     (ofSet s hs hne).toLowerSet = ⟨s, hs⟩ := rfl
+
 @[simp] lemma coe_toPosetIdeal (I : Ideal P) : (I.toPosetIdeal : Set P) = I := rfl
+
 @[simp, grind =] lemma mem_toPosetIdeal_iff {I : Ideal P} {x : P} :
     x ∈ I.toPosetIdeal ↔ x ∈ I := Iff.rfl
 
 /-- Every `Order.PosetIdeal P` has a nonempty underlying set. -/
 @[simp] protected theorem nonempty (I : PosetIdeal P) : (I : Set P).Nonempty := I.nonempty'
+
 /-- Every `Order.PosetIdeal P` has a downward-closed underlying set. -/
 @[simp] protected theorem isLowerSet (I : PosetIdeal P) : IsLowerSet (I : Set P) :=
   I.toLowerSet.lower
+
 /-- Downward closure of membership in an `Order.PosetIdeal P`. -/
 theorem mem_of_le {I : PosetIdeal P} {x y : P} (hxy : x ≤ y) (hy : y ∈ I) : x ∈ I :=
   I.isLowerSet hxy hy
+
 @[simp] lemma toLowerSet_ne_bot (I : PosetIdeal P) : I.toLowerSet ≠ ⊥ :=
   LowerSet.coe_nonempty.mp I.nonempty
+
 @[simp] lemma coe_ne_empty (I : PosetIdeal P) : (I : Set P) ≠ ∅ := I.nonempty.ne_empty
 
 /-- Inclusion partial order on `Order.PosetIdeal P` inherited from `Set P`. -/
 instance instPartialOrder : PartialOrder (PosetIdeal P) := .ofSetLike (PosetIdeal P)
+
 /-- Order comparison on `Order.PosetIdeal P` is subset inclusion. -/
 @[grind =] theorem le_iff_subset {I J : PosetIdeal P} : I ≤ J ↔ (I : Set P) ⊆ J := Iff.rfl
+
 /-- Strict order comparison on `Order.PosetIdeal P` is strict subset inclusion. -/
 @[grind =] theorem lt_iff_ssubset {I J : PosetIdeal P} : I < J ↔ (I : Set P) ⊂ J := Iff.rfl
+
 @[simp, grind =] lemma toLowerSet_le_iff {I J : PosetIdeal P} :
     I.toLowerSet ≤ J.toLowerSet ↔ I ≤ J := Iff.rfl
+
 @[simp, grind =] lemma toLowerSet_lt_iff {I J : PosetIdeal P} :
     I.toLowerSet < J.toLowerSet ↔ I < J := Iff.rfl
 
 /-- Binary union equips `Order.PosetIdeal P` with a supremum operation. -/
 instance instMax : Max (PosetIdeal P) where
   max I J := ⟨I.toLowerSet ⊔ J.toLowerSet, I.nonempty.mono subset_union_left⟩
+
 lemma sup_def (I J : PosetIdeal P) :
     I ⊔ J = ⟨I.toLowerSet ⊔ J.toLowerSet, I.nonempty.mono subset_union_left⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_sup (I J : PosetIdeal P) :
     (↑(I ⊔ J) : Set P) = (I : Set P) ∪ J := rfl
+
 @[simp, grind =] lemma mem_sup_iff {I J : PosetIdeal P} {x : P} :
     x ∈ I ⊔ J ↔ x ∈ I ∨ x ∈ J := Iff.rfl
+
 @[simp] lemma toLowerSet_sup (I J : PosetIdeal P) :
     (I ⊔ J).toLowerSet = I.toLowerSet ⊔ J.toLowerSet := rfl
 
@@ -235,13 +260,17 @@ def iSup {ι : Sort*} [Nonempty ι] (f : ι → PosetIdeal P) : PosetIdeal P :=
     (f i₀).nonempty.mono (by
       rw [LowerSet.coe_iSup]
       exact subset_iUnion (fun i ↦ (f i : Set P)) i₀)⟩
+
 lemma iSup_def {ι : Sort*} [Nonempty ι] (f : ι → PosetIdeal P) :
     (PosetIdeal.iSup f).toLowerSet = ⨆ i, (f i).toLowerSet := rfl
+
 @[simp] lemma toLowerSet_iSup {ι : Sort*} [Nonempty ι] (f : ι → PosetIdeal P) :
     (PosetIdeal.iSup f).toLowerSet = ⨆ i, (f i).toLowerSet := rfl
+
 @[simp, norm_cast, grind =] lemma coe_iSup {ι : Sort*} [Nonempty ι] (f : ι → PosetIdeal P) :
     (PosetIdeal.iSup f : Set P) = ⋃ i, (f i : Set P) := by
   rw [← coe_toLowerSet, toLowerSet_iSup, LowerSet.coe_iSup]; rfl
+
 @[simp, grind =] lemma mem_iSup_iff {ι : Sort*} [Nonempty ι] {f : ι → PosetIdeal P} {x : P} :
     x ∈ PosetIdeal.iSup f ↔ ∃ i, x ∈ f i := by
   rw [← mem_toLowerSet, toLowerSet_iSup, LowerSet.mem_iSup_iff]; rfl
@@ -266,8 +295,11 @@ theorem isLUB_iSup {ι : Sort*} [Nonempty ι] (f : ι → PosetIdeal P) :
 instance instOrderTop [Nonempty P] : OrderTop (PosetIdeal P) where
   top := ⟨⊤, univ_nonempty⟩
   le_top _ _ _ := trivial
+
 @[simp, norm_cast] lemma coe_top [Nonempty P] : ((⊤ : PosetIdeal P) : Set P) = univ := rfl
+
 @[simp] lemma toLowerSet_top [Nonempty P] : (⊤ : PosetIdeal P).toLowerSet = ⊤ := rfl
+
 @[simp] lemma mem_top [Nonempty P] (x : P) : x ∈ (⊤ : PosetIdeal P) := trivial
 
 /-- Canonical order embedding `Order.PosetIdeal P ↪o LowerSet P` via `toLowerSet`. -/
@@ -275,9 +307,11 @@ def toLowerSetOrderEmbedding : PosetIdeal P ↪o LowerSet P where
   toFun := toLowerSet
   inj' := toLowerSet_injective
   map_rel_iff' := Iff.rfl
+
 lemma toLowerSetOrderEmbedding_def :
     (toLowerSetOrderEmbedding : PosetIdeal P ↪o LowerSet P) =
       ⟨⟨toLowerSet, toLowerSet_injective⟩, Iff.rfl⟩ := rfl
+
 @[simp, grind =] lemma toLowerSetOrderEmbedding_apply (I : PosetIdeal P) :
     toLowerSetOrderEmbedding I = I.toLowerSet := rfl
 
@@ -288,10 +322,13 @@ def orderIsoLowerSetNeBot : PosetIdeal P ≃o {L : LowerSet P // L ≠ ⊥} wher
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
+
 lemma orderIsoLowerSetNeBot_def (I : PosetIdeal P) :
     orderIsoLowerSetNeBot I = ⟨I.toLowerSet, I.toLowerSet_ne_bot⟩ := rfl
+
 @[simp, grind =] lemma val_orderIsoLowerSetNeBot_apply (I : PosetIdeal P) :
     (orderIsoLowerSetNeBot I).1 = I.toLowerSet := rfl
+
 @[simp, grind =] lemma toLowerSet_orderIsoLowerSetNeBot_symm (L : {L : LowerSet P // L ≠ ⊥}) :
     (orderIsoLowerSetNeBot.symm L).toLowerSet = L.1 := rfl
 
@@ -316,20 +353,26 @@ noncomputable def withBotOrderIsoLowerSet : WithBot (PosetIdeal P) ≃o LowerSet
       cases y with
       | bot => simp [I.toLowerSet_ne_bot]
       | coe J => simp
+
 lemma withBotOrderIsoLowerSet_def (x : WithBot (PosetIdeal P)) :
     withBotOrderIsoLowerSet x = match x with
       | ⊥ => ⊥
       | (I : PosetIdeal P) => I.toLowerSet := rfl
+
 @[simp, grind =] lemma withBotOrderIsoLowerSet_bot :
     withBotOrderIsoLowerSet (⊥ : WithBot (PosetIdeal P)) = ⊥ := rfl
+
 @[simp, grind =] lemma withBotOrderIsoLowerSet_coe (I : PosetIdeal P) :
     withBotOrderIsoLowerSet (I : WithBot (PosetIdeal P)) = I.toLowerSet := rfl
+
 @[grind =] lemma withBotOrderIsoLowerSet_symm_bot :
     (withBotOrderIsoLowerSet (P := P)).symm ⊥ = ⊥ :=
   withBotOrderIsoLowerSet.symm_apply_eq.mpr rfl
+
 @[simp, grind =] lemma withBotOrderIsoLowerSet_symm_toLowerSet (I : PosetIdeal P) :
     withBotOrderIsoLowerSet.symm I.toLowerSet = (I : WithBot (PosetIdeal P)) :=
   withBotOrderIsoLowerSet.symm_apply_apply (I : WithBot (PosetIdeal P))
+
 lemma withBotOrderIsoLowerSet_symm_of_ne_bot {L : LowerSet P} (hL : L ≠ ⊥) :
     withBotOrderIsoLowerSet.symm L = (⟨L, LowerSet.coe_nonempty.mpr hL⟩ : PosetIdeal P) :=
   withBotOrderIsoLowerSet.symm_apply_eq.mpr rfl
@@ -358,11 +401,17 @@ variable {P : Type*} [Preorder P]
 
 /-- The principal Birkhoff poset ideal `Set.Iic x` generated by an element `x : P` in a preorder. -/
 def principal (x : P) : PosetIdeal P := ⟨LowerSet.Iic x, nonempty_Iic⟩
+
 lemma principal_def (x : P) : principal x = ⟨LowerSet.Iic x, nonempty_Iic⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_principal (x : P) : (principal x : Set P) = Iic x := rfl
+
 @[simp] lemma toLowerSet_principal (x : P) : (principal x).toLowerSet = LowerSet.Iic x := rfl
+
 @[simp, grind =] lemma mem_principal_iff {x y : P} : y ∈ principal x ↔ y ≤ x := Iff.rfl
+
 lemma mem_principal_self (x : P) : x ∈ principal x := le_rfl
+
 @[simp, grind =] lemma principal_le_iff {x : P} {I : PosetIdeal P} :
     principal x ≤ I ↔ x ∈ I := LowerSet.Iic_le
 
@@ -391,23 +440,30 @@ instance instOrderBot [OrderBot P] : OrderBot (PosetIdeal P) where
   bot_le I := by
     obtain ⟨x, hx⟩ := I.nonempty
     exact principal_le_iff.mpr (I.mem_of_le bot_le hx)
+
 @[simp] lemma bot_eq_principal_bot [OrderBot P] : (⊥ : PosetIdeal P) = principal ⊥ := rfl
 
 /-- The Birkhoff poset ideal `lowerClosure (s : Set P)` generated by a nonempty finite set
 `s : Finset P`. -/
 def spanFinset (s : Finset P) (hs : s.Nonempty) : PosetIdeal P :=
   ⟨lowerClosure (s : Set P), let ⟨x, hx⟩ := hs; ⟨x, subset_lowerClosure hx⟩⟩
+
 lemma spanFinset_def (s : Finset P) (hs : s.Nonempty) :
     spanFinset s hs = ⟨lowerClosure (s : Set P), let ⟨x, hx⟩ := hs; ⟨x, subset_lowerClosure hx⟩⟩ :=
   rfl
+
 @[simp] lemma toLowerSet_spanFinset (s : Finset P) (hs : s.Nonempty) :
     (spanFinset s hs).toLowerSet = lowerClosure (s : Set P) := rfl
+
 lemma coe_spanFinset (s : Finset P) (hs : s.Nonempty) :
     (spanFinset s hs : Set P) = lowerClosure (s : Set P) := rfl
+
 @[simp, grind =] lemma mem_spanFinset_iff {s : Finset P} {hs : s.Nonempty} {x : P} :
     x ∈ spanFinset s hs ↔ ∃ y ∈ s, x ≤ y := mem_lowerClosure
+
 @[simp, grind =] lemma spanFinset_le_iff {s : Finset P} {hs : s.Nonempty} {I : PosetIdeal P} :
     spanFinset s hs ≤ I ↔ (s : Set P) ⊆ I := lowerClosure_le
+
 @[simp] lemma spanFinset_singleton (x : P) :
     spanFinset {x} (Finset.singleton_nonempty x) = principal x := by ext y; simp
 
@@ -415,8 +471,10 @@ lemma coe_spanFinset (s : Finset P) (hs : s.Nonempty) :
 exists a nonempty finite set `s : Finset P` whose lower closure equals `I.toLowerSet`. -/
 def IsFG (I : PosetIdeal P) : Prop :=
   ∃ s : Finset P, s.Nonempty ∧ lowerClosure (s : Set P) = I.toLowerSet
+
 lemma isFG_def (I : PosetIdeal P) :
     I.IsFG = (∃ s : Finset P, s.Nonempty ∧ lowerClosure (s : Set P) = I.toLowerSet) := rfl
+
 @[simp, grind =] theorem isFG_iff {I : PosetIdeal P} :
     I.IsFG ↔ ∃ s : Finset P, s.Nonempty ∧ lowerClosure (s : Set P) = I.toLowerSet := Iff.rfl
 
@@ -436,6 +494,7 @@ theorem isFG_iff_exists_finset_lowerClosure_eq {I : PosetIdeal P} :
 
 /-- Every `spanFinset s hs` is finitely generated. -/
 theorem isFG_spanFinset (s : Finset P) (hs : s.Nonempty) : (spanFinset s hs).IsFG := ⟨s, hs, rfl⟩
+
 /-- Every principal poset ideal `principal x` is finitely generated. -/
 theorem isFG_principal (x : P) : (principal x).IsFG := ⟨{x}, Finset.singleton_nonempty x, by simp⟩
 
@@ -456,6 +515,7 @@ variable {P : Type*} [PartialOrder P]
 /-- On a partially ordered set, `Order.PosetIdeal.principal` is injective. -/
 theorem principal_injective : Function.Injective (principal : P → PosetIdeal P) :=
   fun _ _ h ↦ LowerSet.Iic_injective (congrArg toLowerSet h)
+
 @[simp] lemma principal_inj {x y : P} : principal x = principal y ↔ x = y :=
   principal_injective.eq_iff
 
@@ -465,9 +525,11 @@ def principalOrderEmbedding : P ↪o PosetIdeal P where
   toFun := principal
   inj' := principal_injective
   map_rel_iff' := by simp
+
 lemma principalOrderEmbedding_def :
     (principalOrderEmbedding : P ↪o PosetIdeal P) =
       ⟨⟨principal, principal_injective⟩, by simp⟩ := rfl
+
 @[simp, grind =] lemma principalOrderEmbedding_apply (x : P) :
     principalOrderEmbedding x = principal x := rfl
 
@@ -489,7 +551,9 @@ def orderIsoIdeal : PosetIdeal P ≃o Ideal P where
   left_inv _ := rfl
   right_inv _ := Ideal.ext rfl
   map_rel_iff' := Iff.rfl
+
 @[simp] lemma orderIsoIdeal_symm_apply (I : Ideal P) : orderIsoIdeal.symm I = I.toPosetIdeal := rfl
+
 @[simp] lemma coe_orderIsoIdeal (I : PosetIdeal P) : (orderIsoIdeal I : Set P) = I := rfl
 
 end LinearOrder

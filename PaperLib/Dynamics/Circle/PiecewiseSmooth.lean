@@ -43,11 +43,13 @@ section OneSidedDerivAndJumpRatio
 
 /-- Left-hand derivative $DF_-(x) = \lim_{y \uparrow x} \frac{F(y) - F(x)}{y - x}$. -/
 noncomputable def leftDeriv (F : ℝ → ℝ) (x : ℝ) : ℝ := derivWithin F (Iio x) x
+
 /-- Definitional equality for `Dynamics.leftDeriv`. -/
 lemma leftDeriv_def (F : ℝ → ℝ) (x : ℝ) : leftDeriv F x = derivWithin F (Iio x) x := rfl
 
 /-- Right-hand derivative $DF_+(x) = \lim_{y \downarrow x} \frac{F(y) - F(x)}{y - x}$. -/
 noncomputable def rightDeriv (F : ℝ → ℝ) (x : ℝ) : ℝ := derivWithin F (Ioi x) x
+
 /-- Definitional equality for `Dynamics.rightDeriv`. -/
 lemma rightDeriv_def (F : ℝ → ℝ) (x : ℝ) : rightDeriv F x = derivWithin F (Ioi x) x := rfl
 
@@ -109,6 +111,7 @@ lemma rightDeriv_add_const_of_forall_add {F : ℝ → ℝ} {c d : ℝ}
 lemma leftDeriv_add_const (F : ℝ → ℝ) (c x : ℝ) :
     leftDeriv (fun t ↦ F t + c) x = leftDeriv F x :=
   derivWithin_add_const (f := F) (s := Iio x) (x := x) c
+
 /-- Adding a constant in the codomain leaves `rightDeriv` unchanged. -/
 lemma rightDeriv_add_const (F : ℝ → ℝ) (c x : ℝ) :
     rightDeriv (fun t ↦ F t + c) x = rightDeriv F x :=
@@ -116,6 +119,7 @@ lemma rightDeriv_add_const (F : ℝ → ℝ) (c x : ℝ) :
 
 /-- Jump ratio $\sigma_F(x) = DF_-(x) / DF_+(x)$ of $F : \mathbb{R} \to \mathbb{R}$ at $x$. -/
 noncomputable def circleJumpRatio (F : ℝ → ℝ) (x : ℝ) : ℝ := leftDeriv F x / rightDeriv F x
+
 /-- Definitional equality for `Dynamics.circleJumpRatio`. -/
 lemma circleJumpRatio_def (F : ℝ → ℝ) (x : ℝ) :
     circleJumpRatio F x = leftDeriv F x / rightDeriv F x := rfl
@@ -155,6 +159,7 @@ lemma circleJumpRatio_eq_of_isCircleMapLift {F₁ F₂ : ℝ → ℝ}
 /-- Jump ratio $\sigma_f(z)$ on `UnitAddCircle`, evaluated on `circleMapLift f` at $[0, 1)$. -/
 noncomputable def circleMapJumpRatio (f : UnitAddCircle → UnitAddCircle) (z : UnitAddCircle) : ℝ :=
   circleJumpRatio (circleMapLift f) (AddCircle.equivIco (1 : ℝ) 0 z : ℝ)
+
 /-- Definitional equality for `Dynamics.circleMapJumpRatio`. -/
 lemma circleMapJumpRatio_def (f : UnitAddCircle → UnitAddCircle) (z : UnitAddCircle) :
     circleMapJumpRatio f z =
@@ -175,9 +180,11 @@ lemma circleMapJumpRatio_coe_eq_of_isCircleMapLift {F : ℝ → ℝ}
 /-- Set of break points $BP(f) = \{z \in \mathbb{S} \mid \sigma_f(z) \neq 1\}$ of $f$. -/
 def circleBreakPoints (f : UnitAddCircle → UnitAddCircle) : Set UnitAddCircle :=
   {z : UnitAddCircle | circleMapJumpRatio f z ≠ 1}
+
 /-- Definitional equality for `Dynamics.circleBreakPoints`. -/
 lemma circleBreakPoints_def (f : UnitAddCircle → UnitAddCircle) :
     circleBreakPoints f = {z : UnitAddCircle | circleMapJumpRatio f z ≠ 1} := rfl
+
 /-- Membership characterization for `Dynamics.circleBreakPoints`. -/
 @[simp, grind =] lemma mem_circleBreakPoints_iff {f : UnitAddCircle → UnitAddCircle}
     {z : UnitAddCircle} : z ∈ circleBreakPoints f ↔ circleMapJumpRatio f z ≠ 1 := Iff.rfl
@@ -207,6 +214,7 @@ variable {d : ℕ} [NeZero d]
 noncomputable def branchLogSlopeDiffSum (F : ℝ → ℝ) (x : Fin d → ℝ) : ℝ :=
   ∑ k : Fin d, (Real.log (leftDeriv F (extCircleNodes x k.succ)) -
     Real.log (rightDeriv F (extCircleNodes x k.castSucc)))
+
 /-- Definitional equality for `Dynamics.branchLogSlopeDiffSum`. -/
 lemma branchLogSlopeDiffSum_def (F : ℝ → ℝ) (x : Fin d → ℝ) :
     branchLogSlopeDiffSum F x = ∑ k : Fin d, (Real.log (leftDeriv F (extCircleNodes x k.succ)) -
@@ -285,6 +293,7 @@ def IsPiecewiseContDiffLift (r : ℕ∞) (F : ℝ → ℝ) (x : Fin d → ℝ) :
       ContDiffOn ℝ r F (Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ)) ∧
       ∀ t ∈ Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ),
         0 < derivWithin F (Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ)) t
+
 /-- Definitional equality for `Dynamics.IsPiecewiseContDiffLift`. -/
 lemma isPiecewiseContDiffLift_def (r : ℕ∞) (F : ℝ → ℝ) (x : Fin d → ℝ) :
     IsPiecewiseContDiffLift r F x = (StrictMono x ∧
@@ -293,6 +302,7 @@ lemma isPiecewiseContDiffLift_def (r : ℕ∞) (F : ℝ → ℝ) (x : Fin d → 
         ContDiffOn ℝ r F (Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ)) ∧
         ∀ t ∈ Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ),
           0 < derivWithin F (Icc (extCircleNodes x k.castSucc) (extCircleNodes x k.succ)) t) := rfl
+
 /-- Characterization of `Dynamics.IsPiecewiseContDiffLift`. -/
 @[simp, grind =] lemma isPiecewiseContDiffLift_iff (r : ℕ∞) (F : ℝ → ℝ) (x : Fin d → ℝ) :
     IsPiecewiseContDiffLift r F x ↔ StrictMono x ∧
@@ -532,11 +542,13 @@ def IsBreakEquiv (f g : UnitAddCircle → UnitAddCircle) : Prop :=
   ∃ h : UnitAddCircle ≃ₜ UnitAddCircle, Semiconj h f g ∧
     h '' circleBreakPoints f = circleBreakPoints g ∧
     ∀ z ∈ circleBreakPoints f, circleMapJumpRatio f z = circleMapJumpRatio g (h z)
+
 /-- Definitional equality for `Dynamics.IsBreakEquiv`. -/
 lemma isBreakEquiv_def (f g : UnitAddCircle → UnitAddCircle) :
     IsBreakEquiv f g = (∃ h : UnitAddCircle ≃ₜ UnitAddCircle, Semiconj h f g ∧
       h '' circleBreakPoints f = circleBreakPoints g ∧
       ∀ z ∈ circleBreakPoints f, circleMapJumpRatio f z = circleMapJumpRatio g (h z)) := rfl
+
 /-- Characterization of `Dynamics.IsBreakEquiv`. -/
 @[simp, grind =] lemma isBreakEquiv_iff (f g : UnitAddCircle → UnitAddCircle) :
     IsBreakEquiv f g ↔ ∃ h : UnitAddCircle ≃ₜ UnitAddCircle, Semiconj h f g ∧
@@ -588,11 +600,13 @@ theorem equivalence_isBreakEquiv : Equivalence IsBreakEquiv :=
 `d`. -/
 def HasExactBreakCount (f : UnitAddCircle → UnitAddCircle) (d : ℕ) : Prop :=
   ∃ s : Finset UnitAddCircle, (s : Set UnitAddCircle) = circleBreakPoints f ∧ s.card = d
+
 /-- Definitional equality for `Dynamics.HasExactBreakCount`. -/
 lemma hasExactBreakCount_def (f : UnitAddCircle → UnitAddCircle) (d : ℕ) :
     HasExactBreakCount f d =
       (∃ s : Finset UnitAddCircle, (s : Set UnitAddCircle) = circleBreakPoints f ∧ s.card = d) :=
   rfl
+
 /-- Characterization of `Dynamics.HasExactBreakCount`. -/
 @[simp, grind =] lemma hasExactBreakCount_iff (f : UnitAddCircle → UnitAddCircle) (d : ℕ) :
     HasExactBreakCount f d ↔
@@ -613,10 +627,12 @@ theorem IsBreakEquiv.hasExactBreakCount_iff {f g : UnitAddCircle → UnitAddCirc
 /-- `HasDisjointBreakOrbits f` asserts that distinct break points have disjoint forward orbits. -/
 def HasDisjointBreakOrbits (f : UnitAddCircle → UnitAddCircle) : Prop :=
   ∀ x ∈ circleBreakPoints f, ∀ y ∈ circleBreakPoints f, x ≠ y → ∀ m n : ℕ, f^[m] x ≠ f^[n] y
+
 /-- Definitional equality for `Dynamics.HasDisjointBreakOrbits`. -/
 lemma hasDisjointBreakOrbits_def (f : UnitAddCircle → UnitAddCircle) :
     HasDisjointBreakOrbits f = (∀ x ∈ circleBreakPoints f, ∀ y ∈ circleBreakPoints f, x ≠ y →
       ∀ m n : ℕ, f^[m] x ≠ f^[n] y) := rfl
+
 /-- Characterization of `Dynamics.HasDisjointBreakOrbits`. -/
 @[simp, grind =] lemma hasDisjointBreakOrbits_iff (f : UnitAddCircle → UnitAddCircle) :
     HasDisjointBreakOrbits f ↔ ∀ x ∈ circleBreakPoints f, ∀ y ∈ circleBreakPoints f, x ≠ y →
@@ -641,12 +657,14 @@ def IsPiecewiseSmoothCircleClass (r : ℕ∞) (d : ℕ) (f : UnitAddCircle → U
     HasExactBreakCount f d ∧ HasDisjointBreakOrbits f ∧
     ∃ (m : ℕ) (_ : NeZero m) (x : Fin m → ℝ) (F : ℝ → ℝ),
       IsCircleMapLift F f ∧ IsPiecewiseContDiffLift r F x
+
 /-- Definitional equality for `Dynamics.IsPiecewiseSmoothCircleClass`. -/
 lemma isPiecewiseSmoothCircleClass_def (r : ℕ∞) (d : ℕ) (f : UnitAddCircle → UnitAddCircle) :
     IsPiecewiseSmoothCircleClass r d f = (IsOrientationPreservingCircleHomeo f ∧
       (0 : UnitAddCircle) ∈ circleBreakPoints f ∧ HasExactBreakCount f d ∧
       HasDisjointBreakOrbits f ∧ ∃ (m : ℕ) (_ : NeZero m) (x : Fin m → ℝ) (F : ℝ → ℝ),
         IsCircleMapLift F f ∧ IsPiecewiseContDiffLift r F x) := rfl
+
 /-- Characterization of `Dynamics.IsPiecewiseSmoothCircleClass`. -/
 @[simp, grind =] lemma isPiecewiseSmoothCircleClass_iff (r : ℕ∞) (d : ℕ)
     (f : UnitAddCircle → UnitAddCircle) :
@@ -661,15 +679,19 @@ section PiecewiseSmoothWitnesses
 
 /-- Concrete $3$-node partition $x = (0, 1/3, 2/3)$ for the `d = 3, k = 0` witness. -/
 noncomputable def pwWitnessX : Fin 3 → ℝ := ![0, 1 / 3, 2 / 3]
+
 /-- Concrete $3$-node image tuple $y = (1/4, 3/4, 1)$ having jump ratios $(1/2, 2, 1)$. -/
 noncomputable def pwWitnessY : Fin 3 → ℝ := ![1 / 4, 3 / 4, 1]
 
 lemma strictMono_pwWitnessX : StrictMono pwWitnessX := fun i j hij ↦ by
   fin_cases i <;> fin_cases j <;> simp_all [pwWitnessX]; norm_num
+
 lemma span_pwWitnessX : pwWitnessX ⟨2, by omega⟩ < pwWitnessX ⟨0, by omega⟩ + 1 := by
   simp [pwWitnessX]; norm_num
+
 lemma strictMono_pwWitnessY : StrictMono pwWitnessY := fun i j hij ↦ by
   fin_cases i <;> fin_cases j <;> simp_all [pwWitnessY] <;> norm_num
+
 lemma span_pwWitnessY : pwWitnessY ⟨2, by omega⟩ < pwWitnessY ⟨0, by omega⟩ + 1 := by
   simp [pwWitnessY]
 

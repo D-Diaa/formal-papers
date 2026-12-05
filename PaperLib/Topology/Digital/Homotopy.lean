@@ -69,6 +69,7 @@ def digitalIntervalBaseIncl {A : Type*} (z : ℕ) (a : A) : A × Set.Icc (0 : �
 theorem digitalIntervalBaseIncl_def {A : Type*} (z : ℕ) :
     (digitalIntervalBaseIncl z : A → A × Set.Icc (0 : ℤ) (z : ℤ)) =
       fun a ↦ (a, digitalIntervalZero z) := rfl
+
 @[simp, grind =] theorem digitalIntervalBaseIncl_apply {A : Type*} (z : ℕ) (a : A) :
     digitalIntervalBaseIncl z a = (a, digitalIntervalZero z) := rfl
 
@@ -100,6 +101,7 @@ theorem digitalHomotopyIn_def {A B : Type*} (κ : SimpleGraph A) (μ : SimpleGra
         DigitalContinuous (κ ⊠ digitalIntervalGraph 0 (z : ℤ)) μ K ∧
           (∀ a, K (a, digitalIntervalZero z) = h a) ∧
           (∀ a, K (a, digitalIntervalEnd z) = k a)) := rfl
+
 @[simp, grind =] theorem digitalHomotopyIn_iff {A B : Type*} {κ : SimpleGraph A}
     {μ : SimpleGraph B} {h k : A → B} {z : ℕ} : DigitalHomotopyIn κ μ h k z ↔
       ∃ K : A × Set.Icc (0 : ℤ) (z : ℤ) → B,
@@ -438,6 +440,7 @@ def digitalPathEndpoints {B : Type*} (μ : SimpleGraph B) (z : ℕ)
 theorem digitalPathEndpoints_def {B : Type*} (μ : SimpleGraph B) (z : ℕ) :
     digitalPathEndpoints μ z =
       fun ϑ ↦ (ϑ (digitalIntervalZero z), ϑ (digitalIntervalEnd z)) := rfl
+
 @[simp, grind =] theorem digitalPathEndpoints_apply {B : Type*} (μ : SimpleGraph B) (z : ℕ)
     (ϑ : DigitalContinuousMap (digitalIntervalGraph 0 (z : ℤ)) μ) :
     digitalPathEndpoints μ z ϑ = (ϑ (digitalIntervalZero z), ϑ (digitalIntervalEnd z)) := rfl
@@ -460,6 +463,7 @@ def digitalMapPathEndpoints {E B : Type*} (κ : SimpleGraph E) (h : E → B) (z 
 theorem digitalMapPathEndpoints_def {E B : Type*} (κ : SimpleGraph E) (h : E → B) (z : ℕ) :
     digitalMapPathEndpoints κ h z =
       fun ϑ ↦ (ϑ (digitalIntervalZero z), h (ϑ (digitalIntervalEnd z))) := rfl
+
 @[simp, grind =] theorem digitalMapPathEndpoints_apply {E B : Type*} (κ : SimpleGraph E)
     (h : E → B) (z : ℕ) (ϑ : DigitalContinuousMap (digitalIntervalGraph 0 (z : ℤ)) κ) :
     digitalMapPathEndpoints κ h z ϑ =
@@ -510,6 +514,7 @@ def digitalConstPathZero {B : Type*} (μ : SimpleGraph B) (b : B) :
 /-- Definitional unfolding of `SimpleGraph.digitalConstPathZero`. -/
 theorem digitalConstPathZero_def {B : Type*} (μ : SimpleGraph B) (b : B) :
     digitalConstPathZero μ b = DigitalContinuousMap.const (digitalIntervalGraph 0 0) μ b := rfl
+
 @[simp, grind =] theorem digitalConstPathZero_apply {B : Type*} (μ : SimpleGraph B) (b : B)
     (t : Set.Icc (0 : ℤ) 0) : digitalConstPathZero μ b t = b := rfl
 
@@ -519,6 +524,7 @@ theorem digitalContinuous_digitalConstPathZero {B : Type*} (μ : SimpleGraph B) 
     DigitalContinuous μ (digitalFnGraph (digitalIntervalGraph 0 0) μ) (digitalConstPathZero μ) :=
   digitalContinuous_iff_adjOrEq.mpr fun _ _ hadj ↦
     digitalFnGraph_adjOrEq_iff.mpr fun _ _ _ ↦ Or.inl hadj
+
 @[simp high, grind =] theorem digitalPathEndpoints_digitalConstPathZero {B : Type*}
     (μ : SimpleGraph B) (b : B) :
     digitalPathEndpoints μ 0 (digitalConstPathZero μ b) = (b, b) := rfl
@@ -539,6 +545,7 @@ def DigitalNullhomotopic {A B : Type*} (κ : SimpleGraph A) (μ : SimpleGraph B)
 theorem digitalNullhomotopic_def {A B : Type*} (κ : SimpleGraph A) (μ : SimpleGraph B)
     (h : A → B) :
     DigitalNullhomotopic κ μ h = (∃ c : B, DigitalHomotopic κ μ h (Function.const A c)) := rfl
+
 @[simp, grind =] theorem digitalNullhomotopic_iff {A B : Type*} {κ : SimpleGraph A}
     {μ : SimpleGraph B} {h : A → B} :
     DigitalNullhomotopic κ μ h ↔ ∃ c : B, DigitalHomotopic κ μ h (Function.const A c) := Iff.rfl
@@ -555,6 +562,7 @@ def DigitalContractible {A : Type*} (κ : SimpleGraph A) : Prop := DigitalNullho
 /-- Definitional unfolding of `SimpleGraph.DigitalContractible`. -/
 theorem digitalContractible_def {A : Type*} (κ : SimpleGraph A) :
     DigitalContractible κ = DigitalNullhomotopic κ κ id := rfl
+
 @[simp, grind =] theorem digitalContractible_iff {A : Type*} {κ : SimpleGraph A} :
     DigitalContractible κ ↔ DigitalNullhomotopic κ κ id := Iff.rfl
 
@@ -816,6 +824,7 @@ theorem hasDigitalHLP_def {A : Type u} {A' : Type v} {B : Type w}
         (∀ b, h (k b) = K (b, digitalIntervalZero z)) → ∃ K' : B × Set.Icc (0 : ℤ) (z : ℤ) → A,
           DigitalContinuous (δ ⊠ digitalIntervalGraph 0 (z : ℤ)) κ K' ∧
             (∀ x, h (K' x) = K x) ∧ (∀ b, K' (b, digitalIntervalZero z) = k b)) := rfl
+
 @[simp, grind =] theorem hasDigitalHLP_iff {A : Type u} {A' : Type v} {B : Type w}
     {κ : SimpleGraph A} {μ : SimpleGraph A'} {δ : SimpleGraph B} {h : A → A'} :
     HasDigitalHLP κ μ δ h ↔
@@ -838,6 +847,7 @@ theorem isDigitalFibration_def {A : Type u} {A' : Type v}
     (κ : SimpleGraph A) (μ : SimpleGraph A') (h : A → A') : IsDigitalFibration κ μ h =
       (DigitalContinuous κ μ h ∧
         ∀ ⦃B : Type (max u v)⦄ (δ : SimpleGraph B), HasDigitalHLP κ μ δ h) := rfl
+
 @[simp, grind =] theorem isDigitalFibration_iff {A : Type u} {A' : Type v}
     {κ : SimpleGraph A} {μ : SimpleGraph A'} {h : A → A'} : IsDigitalFibration κ μ h ↔
       DigitalContinuous κ μ h ∧

@@ -128,22 +128,30 @@ instance instSMul {S : Type*} [SMul S R] : SMul S (AlbertXu R m a b) :=
   ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero R] : (0 : AlbertXu R m a b).val = 0 := by rfl
+
 @[simp, grind =] theorem add_val [Add R] (x y : AlbertXu R m a b) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem neg_val [Neg R] (x : AlbertXu R m a b) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem sub_val [Sub R] (x y : AlbertXu R m a b) :
     (x - y).val = x.val - y.val := by rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S R] (s : S) (x : AlbertXu R m a b) :
     (s • x).val = s • x.val := by rfl
 
 @[simp, grind =] theorem zero_val_apply [Zero R] (i : Fin m) :
     (0 : AlbertXu R m a b).val i = 0 := by rfl
+
 @[simp, grind =] theorem add_val_apply [Add R] (x y : AlbertXu R m a b) (i : Fin m) :
     (x + y).val i = x.val i + y.val i := by rfl
+
 @[simp, grind =] theorem neg_val_apply [Neg R] (x : AlbertXu R m a b) (i : Fin m) :
     (-x).val i = -x.val i := by rfl
+
 @[simp, grind =] theorem sub_val_apply [Sub R] (x y : AlbertXu R m a b) (i : Fin m) :
     (x - y).val i = x.val i - y.val i := by rfl
+
 @[simp, grind =] theorem smul_val_apply {S : Type*} [SMul S R] (s : S) (x : AlbertXu R m a b)
     (i : Fin m) : (s • x).val i = s • x.val i := by rfl
 

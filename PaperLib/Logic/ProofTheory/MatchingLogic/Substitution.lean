@@ -283,7 +283,9 @@ def FreeFor (x y : V) : Pattern Sym V → Prop
   | .ex z φ => x ∈ (ex z φ).freeVars → y ≠ z ∧ φ.FreeFor x y
 
 @[simp] theorem freeFor_var (x y z : V) : (var z : Pattern Sym V).FreeFor x y := by trivial
+
 @[simp] theorem freeFor_sym (x y : V) (σ : Sym) : (sym σ : Pattern Sym V).FreeFor x y := by trivial
+
 @[simp] theorem freeFor_bot (x y : V) : (bot : Pattern Sym V).FreeFor x y := by trivial
 
 @[simp, grind =]

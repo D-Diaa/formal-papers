@@ -20,23 +20,21 @@ import Mathlib.Topology.Order.Compact
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 /-!
-# Circle $C^2$ Cosine-Type Potentials and Quantitative Normalization
+# Circle $C^2$ Cosine-Type Potentials and Positive Rescaling Normalization
 
 Intrinsic calculus on the unit circle `UnitAddCircle = ℝ / ℤ` (`liftPeriodic`, `circleDeriv`,
-`circleDeriv2`, `c2Norm`), $C^2$ cosine-type potentials (`IsCosineTypeC2`), quantitative and
-normalized cosine-type potentials (`IsQuantitativeCosineType`, `IsNormalizedCosineType`),
-positive rescaling normalization, and concrete examples.
+`circleDeriv2`, `c2Norm`), $C^2$ cosine-type potentials (`IsCosineTypeC2`), normalized
+cosine-type potentials (`IsNormalizedCosineType`), positive rescaling normalization, and concrete
+examples.
 
 ## Main declarations
 
 * `Analysis.Morse.liftPeriodic`, `Analysis.Morse.circleDeriv`, `Analysis.Morse.circleDeriv2`,
   `Analysis.Morse.c2Norm`: periodic lifts, circle derivatives, and $C^2$ supremum norm on
   `UnitAddCircle`.
-* `Analysis.Morse.IsCosineTypeC2`, `Analysis.Morse.IsQuantitativeCosineType`,
-  `Analysis.Morse.IsNormalizedCosineType`,
-  `Analysis.Morse.IsCosineTypeC2.exists_pos_scale_quantitative`,
+* `Analysis.Morse.IsCosineTypeC2`, `Analysis.Morse.IsNormalizedCosineType`,
   `Analysis.Morse.IsCosineTypeC2.exists_pos_scale_normalized`: cosine-type potentials on
-  `UnitAddCircle` and positive rescaling to quantitative bounds.
+  `UnitAddCircle` and positive rescaling to normalized derivative bounds.
 * `Analysis.Morse.cosPotential`, `Analysis.Morse.isCosineTypeC2_cosPotential`,
   `Analysis.Morse.not_isCosineTypeC2_zero`: concrete examples.
 -/

@@ -63,6 +63,7 @@ section HRTS6
 private abbrev P6 := Fin 6 ⊕ Fin 3
 
 private def l6 (i : Fin 6) : P6 := Sum.inl i
+
 private def r6 (j : Fin 3) : P6 := Sum.inr j
 
 private def hrts6Full : Fin 6 → Finset (Finset P6)

@@ -113,21 +113,26 @@ noncomputable def intrinsicCechThresholds : Fin G.intrinsicCechThresholdSet.card
 
 lemma intrinsicCechThresholds_def :
     G.intrinsicCechThresholds = G.intrinsicCechThresholdSet.orderEmbOfFin rfl := rfl
+
 /-- `G.intrinsicCechThresholds` is strictly monotone. -/
 theorem strictMono_intrinsicCechThresholds : StrictMono G.intrinsicCechThresholds :=
   G.intrinsicCechThresholds.strictMono
+
 /-- Every enumerated threshold belongs to `G.intrinsicCechThresholdSet`. -/
 theorem intrinsicCechThresholds_mem (k : Fin G.intrinsicCechThresholdSet.card) :
     G.intrinsicCechThresholds k ∈ G.intrinsicCechThresholdSet :=
   Finset.orderEmbOfFin_mem G.intrinsicCechThresholdSet rfl k
+
 /-- Every enumerated threshold `G.intrinsicCechThresholds k` is strictly positive. -/
 theorem intrinsicCechThresholds_pos (k : Fin G.intrinsicCechThresholdSet.card) :
     0 < G.intrinsicCechThresholds k :=
   G.pos_of_mem_intrinsicCechThresholdSet (G.intrinsicCechThresholds_mem k)
+
 /-- The range of `G.intrinsicCechThresholds` equals `G.intrinsicCechThresholdSet`. -/
 theorem range_intrinsicCechThresholds :
     Set.range G.intrinsicCechThresholds = (G.intrinsicCechThresholdSet : Set ℝ) :=
   Finset.range_orderEmbOfFin G.intrinsicCechThresholdSet rfl
+
 /-- Every element of `G.intrinsicCechThresholdSet` is hit by some `G.intrinsicCechThresholds k`. -/
 theorem exists_intrinsicCechThresholds_eq {r : ℝ} (hr : r ∈ G.intrinsicCechThresholdSet) :
     ∃ k : Fin G.intrinsicCechThresholdSet.card, G.intrinsicCechThresholds k = r := by
@@ -223,10 +228,12 @@ noncomputable def intrinsicCechFiltration :
           (show G.chainLength z.1 ≤ 4 * G.intrinsicCechThresholds kmax by linarith)
 
 lemma intrinsicCechFiltration_zero : G.intrinsicCechFiltration 0 = ⊥ := rfl
+
 @[simp, grind =] lemma intrinsicCechFiltration_succ (k : Fin G.intrinsicCechThresholdSet.card) :
     G.intrinsicCechFiltration k.succ =
       LinearMap.ker (G.intrinsicCechSubdivMap (G.intrinsicCechThresholds k)
         (G.intrinsicCechThresholds_pos k)) := rfl
+
 lemma intrinsicCechFiltration_def (k : Fin (G.intrinsicCechThresholdSet.card + 1)) :
     G.intrinsicCechFiltration k =
       Fin.cases (⊥ : Submodule (ZMod 2) G.cycleSpace) (fun j ↦
@@ -296,13 +303,17 @@ lemma intrinsicCechDeathPairing_def :
     G.intrinsicCechDeathPairing =
       ⟨G.intrinsicCechFiltration, G.intrinsicCechThresholds.toOrderHom, fun _ ↦ 0,
         fun s ↦ (G.intrinsicCechThresholds_pos s.1).le⟩ := rfl
+
 @[simp, grind =] lemma intrinsicCechDeathPairing_filtration :
     G.intrinsicCechDeathPairing.filtration = G.intrinsicCechFiltration := rfl
+
 @[simp, grind =] lemma intrinsicCechDeathPairing_stepThreshold :
     G.intrinsicCechDeathPairing.stepThreshold = G.intrinsicCechThresholds.toOrderHom := rfl
+
 @[simp, grind =] lemma intrinsicCechDeathPairing_partnerThreshold
     (s : G.intrinsicCechFiltration.StepSlot) :
     G.intrinsicCechDeathPairing.partnerThreshold s = 0 := rfl
+
 @[simp, grind =] lemma pointFamily_intrinsicCechDeathPairing
     (s : G.intrinsicCechFiltration.StepSlot) :
     G.intrinsicCechDeathPairing.pointFamily s = (0, G.intrinsicCechThresholds s.1) := rfl
@@ -313,6 +324,7 @@ filtration `intrinsicCechFiltration` ($F_{\mathrm{IC}}(0) = \bot$,
 $F_{\mathrm{IC}}(k + 1) = \ker \Psi_{r_k}$) with births $0$ and deaths $r_k$. -/
 noncomputable def intrinsicCechDiagram : PlanarDiagramSpace :=
   PlanarDiagramSpace.ofFamily G.intrinsicCechDeathPairing.pointFamily
+
 lemma intrinsicCechDiagram_def :
     G.intrinsicCechDiagram =
       PlanarDiagramSpace.ofFamily G.intrinsicCechDeathPairing.pointFamily := rfl
@@ -337,19 +349,24 @@ noncomputable def intrinsicCechDist
 lemma intrinsicCechDist_def (G₁ : MetricGraph V₁ BEdge₁ Ray₁) (G₂ : MetricGraph V₂ BEdge₂ Ray₂)
     [Fact G₁.IsPreconnected] [Fact G₂.IsPreconnected] :
     intrinsicCechDist G₁ G₂ = dist G₁.intrinsicCechDiagram G₂.intrinsicCechDiagram := rfl
+
 @[simp, grind =] theorem intrinsicCechDist_self (G : MetricGraph V₁ BEdge₁ Ray₁)
     [Fact G.IsPreconnected] : intrinsicCechDist G G = 0 := dist_self _
+
 theorem intrinsicCechDist_comm (G₁ : MetricGraph V₁ BEdge₁ Ray₁) (G₂ : MetricGraph V₂ BEdge₂ Ray₂)
     [Fact G₁.IsPreconnected] [Fact G₂.IsPreconnected] :
     intrinsicCechDist G₁ G₂ = intrinsicCechDist G₂ G₁ := dist_comm _ _
+
 theorem intrinsicCechDist_nonneg (G₁ : MetricGraph V₁ BEdge₁ Ray₁)
     (G₂ : MetricGraph V₂ BEdge₂ Ray₂) [Fact G₁.IsPreconnected] [Fact G₂.IsPreconnected] :
     0 ≤ intrinsicCechDist G₁ G₂ := dist_nonneg
+
 theorem intrinsicCechDist_triangle (G₁ : MetricGraph V₁ BEdge₁ Ray₁)
     (G₂ : MetricGraph V₂ BEdge₂ Ray₂) (G₃ : MetricGraph V₃ BEdge₃ Ray₃)
     [Fact G₁.IsPreconnected] [Fact G₂.IsPreconnected] [Fact G₃.IsPreconnected] :
     intrinsicCechDist G₁ G₃ ≤ intrinsicCechDist G₁ G₂ + intrinsicCechDist G₂ G₃ :=
   dist_triangle _ _ _
+
 @[grind =] theorem intrinsicCechDist_eq_zero_iff (G₁ : MetricGraph V₁ BEdge₁ Ray₁)
     (G₂ : MetricGraph V₂ BEdge₂ Ray₂) [Fact G₁.IsPreconnected] [Fact G₂.IsPreconnected] :
     intrinsicCechDist G₁ G₂ = 0 ↔ G₁.intrinsicCechDiagram = G₂.intrinsicCechDiagram :=
@@ -654,13 +671,16 @@ def leftZeroPadFin {m n : ℕ} (hmn : m ≤ n) (a : Fin m → ℝ) (i : Fin n) :
 lemma leftZeroPadFin_def {m n : ℕ} (hmn : m ≤ n) (a : Fin m → ℝ) (i : Fin n) :
     leftZeroPadFin hmn a i =
       if _ : i.val < n - m then 0 else a ⟨i.val - (n - m), by omega⟩ := rfl
+
 @[simp, grind =] lemma leftZeroPadFin_of_lt {m n : ℕ} (hmn : m ≤ n) (a : Fin m → ℝ)
     {i : Fin n} (hi : i.val < n - m) : leftZeroPadFin hmn a i = 0 := by
   rw [leftZeroPadFin_def, dite_eq_left hi]
+
 @[simp, grind =] lemma leftZeroPadFin_of_ge {m n : ℕ} (hmn : m ≤ n) (a : Fin m → ℝ)
     {i : Fin n} (hi : n - m ≤ i.val) :
     leftZeroPadFin hmn a i = a ⟨i.val - (n - m), by omega⟩ := by
   rw [leftZeroPadFin_def, dite_eq_right (not_lt.mpr hi)]
+
 @[simp, grind =] lemma leftZeroPadFin_self {m : ℕ} (a : Fin m → ℝ) :
     leftZeroPadFin (le_refl m) a = a := by
   funext i; rw [leftZeroPadFin_of_ge (le_refl m) a (by omega)]; congr 1; apply Fin.ext; simp

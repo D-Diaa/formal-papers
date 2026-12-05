@@ -146,13 +146,16 @@ lemma dualEquiv_def (Γ : BrauerConfiguration H) :
 /-- Applying `BrauerConfiguration.BasisIndex.dualEquiv` evaluates `BasisIndex.dual`. -/
 @[simp, grind =] lemma dualEquiv_apply (Γ : BrauerConfiguration H) (b : Γ.BasisIndex) :
     dualEquiv Γ b = b.dual := rfl
+
 /-- The inverse of `BrauerConfiguration.BasisIndex.dualEquiv` is itself. -/
 @[simp, grind =] lemma dualEquiv_symm (Γ : BrauerConfiguration H) :
     (dualEquiv Γ).symm = dualEquiv Γ := by
   ext b; exact (dualEquiv Γ).symm_apply_eq.mpr (dual_dual b).symm
+
 /-- The source polygon of `b.dual` equals the target polygon of `b`. -/
 @[simp, grind =] lemma sourcePolygon_dual (b : Γ.BasisIndex) :
     b.dual.sourcePolygon = b.targetPolygon := by cases b <;> rfl
+
 /-- The target polygon of `b.dual` equals the source polygon of `b`. -/
 @[simp, grind =] lemma targetPolygon_dual (b : Γ.BasisIndex) :
     b.dual.targetPolygon = b.sourcePolygon := by rw [← sourcePolygon_dual, dual_dual]
@@ -513,6 +516,7 @@ lemma augAlgHom_def (U : Γ.Polygon) :
 `BrauerConfiguration.augLinear`. -/
 @[simp, grind =] theorem coe_augAlgHom (U : Γ.Polygon) :
     (Γ.augAlgHom k U : Γ.BrauerAlgebra k →ₗ[k] k) = Γ.augLinear k U := rfl
+
 /-- Evaluating `BrauerConfiguration.augAlgHom` at $x$ returns the `idem U` coordinate of $x$. -/
 @[grind =] lemma augAlgHom_apply (U : Γ.Polygon) (x : Γ.BrauerAlgebra k) :
     Γ.augAlgHom k U x = Γ.coordLinear k (.idem U) x := rfl

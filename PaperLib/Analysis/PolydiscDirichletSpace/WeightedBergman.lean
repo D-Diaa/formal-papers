@@ -455,8 +455,10 @@ instance instFunLike : FunLike (PolydiscWeightedBergmanSpace β) (Fin n → ℂ)
 
 theorem differentiableOn (f : PolydiscWeightedBergmanSpace β) :
     DifferentiableOn ℂ f (unitPolydisc n) := f.differentiableOn'
+
 theorem continuousOn (f : PolydiscWeightedBergmanSpace β) :
     ContinuousOn f (unitPolydisc n) := f.differentiableOn.continuousOn
+
 theorem memLp (f : PolydiscWeightedBergmanSpace β) :
     MemLp f 2 (polydiscWeightedAreaMeasure β) := f.memLp'
 
@@ -493,17 +495,22 @@ theorem mkOfDifferentiableOn_apply_of_mem (β : Fin n → ℝ) (f : (Fin n → �
 
 instance instZero : Zero (PolydiscWeightedBergmanSpace β) :=
   ⟨⟨0, differentiableOn_const 0, MemLp.zero, fun _ _ ↦ rfl⟩⟩
+
 instance instAdd : Add (PolydiscWeightedBergmanSpace β) :=
   ⟨fun f g ↦ ⟨f + g, f.differentiableOn.add g.differentiableOn, f.memLp.add g.memLp,
     fun _ hz ↦ by simp [f.apply_of_notMem hz, g.apply_of_notMem hz]⟩⟩
+
 instance instNeg : Neg (PolydiscWeightedBergmanSpace β) :=
   ⟨fun f ↦ ⟨-f, f.differentiableOn.neg, f.memLp.neg, fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩⟩
+
 instance instSub : Sub (PolydiscWeightedBergmanSpace β) :=
   ⟨fun f g ↦ ⟨f - g, f.differentiableOn.sub g.differentiableOn, f.memLp.sub g.memLp,
     fun _ hz ↦ by simp [f.apply_of_notMem hz, g.apply_of_notMem hz]⟩⟩
+
 instance instSMulComplex : SMul ℂ (PolydiscWeightedBergmanSpace β) :=
   ⟨fun c f ↦ ⟨c • (f : (Fin n → ℂ) → ℂ), f.differentiableOn.const_smul c, f.memLp.const_smul c,
     fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩⟩
+
 instance instSMulReal : SMul ℝ (PolydiscWeightedBergmanSpace β) :=
   ⟨fun r f ↦ ⟨r • (f : (Fin n → ℂ) → ℂ),
     by simpa [Complex.real_smul] using f.differentiableOn.const_smul (r : ℂ),
@@ -511,14 +518,19 @@ instance instSMulReal : SMul ℝ (PolydiscWeightedBergmanSpace β) :=
 
 @[simp, grind =] theorem zero_apply (z : Fin n → ℂ) :
     (0 : PolydiscWeightedBergmanSpace β) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : PolydiscWeightedBergmanSpace β) (z : Fin n → ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : PolydiscWeightedBergmanSpace β) (z : Fin n → ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : PolydiscWeightedBergmanSpace β) (z : Fin n → ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : PolydiscWeightedBergmanSpace β) (z : Fin n → ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : PolydiscWeightedBergmanSpace β)
     (z : Fin n → ℂ) : (r • f) z = (r : ℂ) * f z := rfl
 

@@ -78,6 +78,7 @@ noncomputable def avgGradNormal (M : SimplicialMesh d Elem IntFacet BdryFacet)
       (matMulVecEuclidean (localAffineGrad (u (M.intElemPos e))) (M.intNormal e) +
        matMulVecEuclidean (localAffineGrad (u (M.intElemNeg e))) (M.intNormal e)) := by
   unfold avgGradNormal; rfl
+
 @[simp, grind =] theorem avgGradNormal_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (u : BrokenVelocity M) (e : BdryFacet) :
     avgGradNormal M u (Sum.inr e) =

@@ -53,14 +53,17 @@ theorem log_one_add_ge_sub_half_sq {x : ℝ} (hx : 0 ≤ x) :
       have ht0 : (0 : ℝ) ≤ t := interior_subset ht
       rw [(hg t ht0).deriv]; positivity) Set.self_mem_Ici hx hx
   dsimp only [g] at h0x; norm_num at h0x; linarith
+
 /-- Elementary numerical bound $1 / 2 \le \log 2$. -/
 lemma half_le_log_two : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
+
 /-- Every entry minimum of a finite probability distribution is at most $1$. -/
 lemma IsProbDist.inf'_le_one {S : Type*} [Fintype S] [Nonempty S] {π : S → ℝ}
     (hπ : IsProbDist π) : univ.inf' univ_nonempty π ≤ 1 := by
   obtain ⟨x₀⟩ := ‹Nonempty S›
   exact (inf'_le π (mem_univ x₀)).trans
     ((single_le_sum (fun x _ ↦ hπ.nonneg x) (mem_univ x₀)).trans_eq hπ.sum_eq_one)
+
 /-- On a nontrivial finite space, any probability distribution has minimum entry $\le 1 / 2$. -/
 theorem IsProbDist.inf'_le_half {S : Type*} [Fintype S] [Nontrivial S] {π : S → ℝ}
     (hπ : IsProbDist π) : univ.inf' univ_nonempty π ≤ 1 / 2 := by
@@ -69,6 +72,7 @@ theorem IsProbDist.inf'_le_half {S : Type*} [Fintype S] [Nontrivial S] {π : S �
     sum_le_sum fun x _ ↦ inf'_le π (mem_univ x)
   rw [sum_const, card_univ, nsmul_eq_mul, hπ.sum_eq_one] at hsum
   nlinarith [le_inf' univ_nonempty π fun x _ ↦ hπ.nonneg x]
+
 /-- A stationary probability distribution of an irreducible matrix is strictly positive. -/
 theorem IsProbDist.pos_of_isIrreducible_of_isStationaryMeasure {S : Type*} [Fintype S]
     {P : Matrix S S ℝ} {π : S → ℝ} (hIrr : P.IsIrreducible)
@@ -90,7 +94,9 @@ section SqrtVecBase
 variable {S : Type*}
 /-- Coordinatewise square-root vector $\sqrt{\pi} \in \mathrm{EuclideanSpace}\ \mathbb{R}\ S$. -/
 noncomputable def sqrtVec (π : S → ℝ) : EuclideanSpace ℝ S := WithLp.toLp 2 (fun x : S ↦ √(π x))
+
 lemma sqrtVec_def (π : S → ℝ) : sqrtVec π = WithLp.toLp 2 (fun x : S ↦ √(π x)) := rfl
+
 @[simp, grind =] lemma sqrtVec_apply (π : S → ℝ) (x : S) : sqrtVec π x = √(π x) := rfl
 end SqrtVecBase
 section MeanZeroSubmodule
@@ -99,23 +105,30 @@ lemma inner_sqrtVec_self {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) :
     ⟪sqrtVec π, sqrtVec π⟫ = ∑ x : S, π x := by
   simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial, sqrtVec_apply]
   exact sum_congr rfl fun x _ ↦ Real.mul_self_sqrt (hπ x)
+
 lemma norm_sqrtVec_eq_one {π : S → ℝ} (hπ : IsProbDist π) : ‖sqrtVec π‖ = 1 := by
   have hsq : ‖sqrtVec π‖ ^ 2 = 1 := by
     rw [← real_inner_self_eq_norm_sq, inner_sqrtVec_self hπ.nonneg, hπ.sum_eq_one]
   nlinarith [norm_nonneg (sqrtVec π)]
+
 lemma sqrtVec_ne_zero {π : S → ℝ} (hπ : IsProbDist π) : sqrtVec π ≠ 0 :=
   fun h ↦ by have := norm_sqrtVec_eq_one hπ; simp [h] at this
+
 /-- Orthogonal complement of $\mathbb{R} \cdot \sqrt{\pi}$ in `EuclideanSpace ℝ S`. -/
 noncomputable def meanZeroSubmodule (π : S → ℝ) : Submodule ℝ (EuclideanSpace ℝ S) :=
   (ℝ ∙ sqrtVec π)ᗮ
+
 lemma meanZeroSubmodule_def (π : S → ℝ) : meanZeroSubmodule π = (ℝ ∙ sqrtVec π)ᗮ := rfl
+
 @[simp, grind =] lemma mem_meanZeroSubmodule_iff {π : S → ℝ} {v : EuclideanSpace ℝ S} :
     v ∈ meanZeroSubmodule π ↔ ⟪sqrtVec π, v⟫ = 0 :=
   Submodule.mem_orthogonal_singleton_iff_inner_right
+
 lemma mem_meanZeroSubmodule_iff_sum {π : S → ℝ} {v : EuclideanSpace ℝ S} :
     v ∈ meanZeroSubmodule π ↔ ∑ x : S, √(π x) * v x = 0 := by
   rw [mem_meanZeroSubmodule_iff, EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
   simp only [star_trivial, sqrtVec_apply, mul_comm]
+
 lemma l2Inner_eq_inner_mul_sqrt {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (f g : S → ℝ) :
     l2Inner π f g = ⟪(WithLp.toLp 2 (fun x ↦ √(π x) * f x) : EuclideanSpace ℝ S),
       (WithLp.toLp 2 (fun x ↦ √(π x) * g x) : EuclideanSpace ℝ S)⟫ := by
@@ -123,21 +136,25 @@ lemma l2Inner_eq_inner_mul_sqrt {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (f g 
   exact sum_congr rfl fun x _ ↦ by
     simp only [star_trivial]; conv_lhs => rw [← Real.mul_self_sqrt (hπ x)]
     ring
+
 lemma mem_meanZeroSubmodule_mul_sqrt_iff {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (f : S → ℝ) :
     (WithLp.toLp 2 (fun x ↦ √(π x) * f x) : EuclideanSpace ℝ S) ∈ meanZeroSubmodule π ↔
       l2Inner π f (fun _ ↦ 1) = 0 := by
   rw [mem_meanZeroSubmodule_iff_sum, l2Inner_def]
   suffices (∑ x : S, √(π x) * (√(π x) * f x)) = ∑ x : S, π x * (f x * 1) by simp [this]
   exact sum_congr rfl fun x _ ↦ by rw [mul_one, ← mul_assoc, Real.mul_self_sqrt (hπ x)]
+
 /-- Codimension-1 dimension identity for `meanZeroSubmodule π` when $\pi$ is a probability law. -/
 theorem finrank_meanZeroSubmodule {π : S → ℝ} (hπ : IsProbDist π) :
     Module.finrank ℝ (meanZeroSubmodule π) + 1 = Fintype.card S := by
   have hsum := (ℝ ∙ sqrtVec π).finrank_add_finrank_orthogonal
   rwa [finrank_span_singleton (sqrtVec_ne_zero hπ), finrank_euclideanSpace, add_comm] at hsum
+
 /-- On a nontrivial finite state space, `meanZeroSubmodule π` has positive dimension. -/
 theorem finrank_meanZeroSubmodule_pos [Nontrivial S] {π : S → ℝ} (hπ : IsProbDist π) :
     0 < Module.finrank ℝ (meanZeroSubmodule π) := by
   have := Fintype.one_lt_card (α := S); have := finrank_meanZeroSubmodule hπ; omega
+
 lemma meanZeroFin_nonempty [Nontrivial S] {π : S → ℝ} (hπ : IsProbDist π) :
     (univ : Finset (Fin (Module.finrank ℝ (meanZeroSubmodule π)))).Nonempty :=
   univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp (finrank_meanZeroSubmodule_pos hπ))
@@ -157,12 +174,14 @@ private lemma charpoly_toEuclideanLin (A : Matrix S S ℝ) :
   rw [← LinearMap.charpoly_toMatrix A.toEuclideanLin (EuclideanSpace.basisFun S ℝ).toBasis]
   congr 1; ext i j
   simp [LinearMap.toMatrix_apply, toLpLin_apply, EuclideanSpace.basisFun_apply, mulVec_single]
+
 private lemma isRoot_mul_prod_of_mem {K : Type*} [Field K] {ι : Type*} [Fintype ι]
     (f : ι → K) (j : ι) : ((Polynomial.X - Polynomial.C 1) *
       ∏ i : ι, (Polynomial.X - Polynomial.C (f i))).IsRoot (f j) := by
   simp only [Polynomial.IsRoot.def, Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_sub,
     Polynomial.eval_X, Polynomial.eval_C, mul_eq_zero, prod_eq_zero_iff, sub_eq_zero]
   exact Or.inr ⟨j, mem_univ j, rfl⟩
+
 private lemma isRoot_or_mult_iff_exists_eq {K : Type*} [Field K] {ι : Type*} [Fintype ι]
     {q : Polynomial K} (f : ι → K) (μ : K)
     (hq : q = (Polynomial.X - Polynomial.C 1) * ∏ j : ι, (Polynomial.X - Polynomial.C (f j))) :
@@ -193,6 +212,7 @@ variable {P : Matrix S S ℝ} {π : S → ℝ}
 lemma toEuclideanLin_symmetrizedMarkov_sqrtVec (hP : IsStochasticMatrix P) (hπ : ∀ x, 0 < π x) :
     (symmetrizedMarkov P π).toEuclideanLin (sqrtVec π) = sqrtVec π := by
   ext x; simpa [toLpLin_apply, sqrtVec_def] using congrFun (symmetrizedMarkov_mulVec_sqrt hP hπ) x
+
 lemma symmetrizedMarkov_mapsTo_meanZeroSubmodule (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) :
     ∀ v ∈ meanZeroSubmodule π,
@@ -203,16 +223,19 @@ lemma symmetrizedMarkov_mapsTo_meanZeroSubmodule (hP : IsStochasticMatrix P)
   rw [mem_meanZeroSubmodule_iff, ← hsymm (sqrtVec π) v,
     toEuclideanLin_symmetrizedMarkov_sqrtVec hP hπ]
   exact mem_meanZeroSubmodule_iff.mp hv
+
 /-- Restriction of `(symmetrizedMarkov P π).toEuclideanLin` to `meanZeroSubmodule π`. -/
 noncomputable def symmetrizedMarkovRestrict (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) :
     meanZeroSubmodule π →ₗ[ℝ] meanZeroSubmodule π :=
   (symmetrizedMarkov P π).toEuclideanLin.restrict
     (symmetrizedMarkov_mapsTo_meanZeroSubmodule hP hrev hπ)
+
 @[simp, grind =] lemma coe_symmetrizedMarkovRestrict_apply (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) (v : meanZeroSubmodule π) :
     ((symmetrizedMarkovRestrict hP hrev hπ v : meanZeroSubmodule π) : EuclideanSpace ℝ S) =
       (symmetrizedMarkov P π).toEuclideanLin (v : EuclideanSpace ℝ S) := rfl
+
 /-- The restriction of `symmetrizedMarkov P π` to `meanZeroSubmodule π` is symmetric. -/
 theorem isSymmetric_symmetrizedMarkovRestrict (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) :
@@ -220,21 +243,25 @@ theorem isSymmetric_symmetrizedMarkovRestrict (hP : IsStochasticMatrix P)
   (isSymmetric_toEuclideanLin_iff.mpr
     (isHermitian_iff_isSymm.mpr (isSymm_symmetrizedMarkov hrev hπ))).restrict_invariant
     (symmetrizedMarkov_mapsTo_meanZeroSubmodule hP hrev hπ)
+
 /-- Real eigenvalues of `symmetrizedMarkov P π` restricted to `meanZeroSubmodule π`. -/
 noncomputable def meanZeroEigenvalues (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) :
     Fin (Module.finrank ℝ (meanZeroSubmodule π)) → ℝ :=
   (isSymmetric_symmetrizedMarkovRestrict hP hrev hπ).eigenvalues rfl
+
 /-- Orthonormal eigenbasis of `symmetrizedMarkov P π` restricted to `meanZeroSubmodule π`. -/
 noncomputable def meanZeroEigenvectorBasis (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ : ∀ x, 0 < π x) :
     OrthonormalBasis (Fin (Module.finrank ℝ (meanZeroSubmodule π))) ℝ (meanZeroSubmodule π) :=
   (isSymmetric_symmetrizedMarkovRestrict hP hrev hπ).eigenvectorBasis rfl
+
 lemma apply_meanZeroEigenvectorBasis (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
     (hπ : ∀ x, 0 < π x) (j : Fin (Module.finrank ℝ (meanZeroSubmodule π))) :
     symmetrizedMarkovRestrict hP hrev hπ (meanZeroEigenvectorBasis hP hrev hπ j) =
       meanZeroEigenvalues hP hrev hπ j • meanZeroEigenvectorBasis hP hrev hπ j :=
   (isSymmetric_symmetrizedMarkovRestrict hP hrev hπ).apply_eigenvectorBasis rfl j
+
 lemma mulVec_meanZeroEigenvectorBasis (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
     (hπ : ∀ x, 0 < π x) (j : Fin (Module.finrank ℝ (meanZeroSubmodule π))) :
     symmetrizedMarkov P π *ᵥ ⇑(meanZeroEigenvectorBasis hP hrev hπ j : EuclideanSpace ℝ S) =
@@ -244,6 +271,7 @@ lemma mulVec_meanZeroEigenvectorBasis (hP : IsStochasticMatrix P) (hrev : IsReve
     (apply_meanZeroEigenvectorBasis hP hrev hπ j)
   ext x; simpa [coe_symmetrizedMarkovRestrict_apply, toLpLin_apply] using
     congrArg (fun v : EuclideanSpace ℝ S ↦ v x) h
+
 private lemma charpoly_eq_X_sub_one_mul_charpoly_restrict (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
     P.charpoly =
@@ -270,6 +298,7 @@ private lemma charpoly_eq_X_sub_one_mul_charpoly_restrict (hP : IsStochasticMatr
       (by rw [Module.finrank_self, finrank_span_singleton (sqrtVec_ne_zero hπ_prob)]))
   rw [← LinearMap.charpoly_toMatrix LinearMap.id bV, LinearMap.toMatrix_id,
     ← Matrix.diagonal_one, charpoly_diagonal]; simp
+
 /-- Characteristic polynomial factorization $p_P(X) = (X - 1) \prod_j (X - \lambda_j)$. -/
 theorem charpoly_eq_X_sub_one_mul_prod_meanZeroEigenvalues (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
@@ -278,6 +307,7 @@ theorem charpoly_eq_X_sub_one_mul_prod_meanZeroEigenvalues (hP : IsStochasticMat
         (Polynomial.X - Polynomial.C (meanZeroEigenvalues hP hrev hπ j)) := by
   rw [charpoly_eq_X_sub_one_mul_charpoly_restrict hP hrev hπ_prob hπ,
     (isSymmetric_symmetrizedMarkovRestrict hP hrev hπ).charpoly_eq rfl]; rfl
+
 private lemma charpoly_map_complex_eq_prod (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
     (P.map Complex.ofReal).charpoly = (Polynomial.X - Polynomial.C (1 : ℂ)) *
@@ -287,6 +317,7 @@ private lemma charpoly_map_complex_eq_prod (hP : IsStochasticMatrix P)
       Matrix.charpoly_map P Complex.ofRealHom,
     charpoly_eq_X_sub_one_mul_prod_meanZeroEigenvalues hP hrev hπ_prob hπ]
   simp [Polynomial.map_mul, Polynomial.map_prod]
+
 lemma meanZeroEigenvalues_mem_spectrum_real (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x)
     (j : Fin (Module.finrank ℝ (meanZeroSubmodule π))) :
@@ -294,6 +325,7 @@ lemma meanZeroEigenvalues_mem_spectrum_real (hP : IsStochasticMatrix P)
   rw [mem_spectrum_iff_isRoot_charpoly,
     charpoly_eq_X_sub_one_mul_prod_meanZeroEigenvalues hP hrev hπ_prob hπ]
   exact isRoot_mul_prod_of_mem _ j
+
 lemma abs_meanZeroEigenvalues_le_one (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
     (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x)
     (j : Fin (Module.finrank ℝ (meanZeroSubmodule π))) :
@@ -303,6 +335,7 @@ lemma abs_meanZeroEigenvalues_le_one (hP : IsStochasticMatrix P) (hrev : IsRever
     exact isRoot_mul_prod_of_mem (fun i ↦ (meanZeroEigenvalues hP hrev hπ i : ℂ)) j
   simpa [Complex.norm_real, Real.norm_eq_abs] using
     norm_le_one_of_mem_spectrum_of_isStochasticMatrix hP hmem
+
 lemma abs_meanZeroEigenvalues_le_secondEigenvalueAbs (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x)
     (j : Fin (Module.finrank ℝ (meanZeroSubmodule π))) :
@@ -312,6 +345,7 @@ lemma abs_meanZeroEigenvalues_le_secondEigenvalueAbs (hP : IsStochasticMatrix P)
     (charpoly_map_complex_eq_prod hP hrev hπ_prob hπ)).mpr ⟨j, rfl⟩
   simpa [Complex.norm_real, Real.norm_eq_abs] using
     (secondEigenvalueAbs_le_iff (secondEigenvalueAbs_nonneg P)).mp le_rfl _ hcond
+
 lemma secondEigenvalueAbs_eq_zero_of_subsingleton [Subsingleton S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
     P.secondEigenvalueAbs = 0 := by
@@ -324,6 +358,7 @@ lemma secondEigenvalueAbs_eq_zero_of_subsingleton [Subsingleton S] (hP : IsStoch
     (fun i ↦ (meanZeroEigenvalues hP hrev hπ i : ℂ)) μ
     (charpoly_map_complex_eq_prod hP hrev hπ_prob hπ)).mp hcond
   exact absurd j.isLt (by omega)
+
 /-- On a nontrivial finite space, $\lambda_*(P) = \max_j |\lambda_j|$ on `meanZeroSubmodule π`. -/
 theorem secondEigenvalueAbs_eq_sup'_abs_meanZeroEigenvalues [Nontrivial S]
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
@@ -339,6 +374,7 @@ theorem secondEigenvalueAbs_eq_sup'_abs_meanZeroEigenvalues [Nontrivial S]
     (charpoly_map_complex_eq_prod hP hrev hπ_prob hπ)).mp hcond
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact le_sup' (fun i ↦ |meanZeroEigenvalues hP hrev hπ i|) (mem_univ j)
+
 /-- Existence of a nonzero $\pi$-mean-zero eigenvector $f$ of $P$ with $|r| = \lambda_*(P)$. -/
 theorem exists_meanZero_eigenvector_abs_eq_secondEigenvalueAbs [Nontrivial S]
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
@@ -384,9 +420,11 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 including $1$ whenever $1$ has algebraic multiplicity at least $2$. -/
 noncomputable def secondEigenvalue (P : Matrix S S ℝ) : ℝ :=
   sSup {r : ℝ | (r ≠ 1 ∧ P.charpoly.IsRoot r) ∨ (r = 1 ∧ 2 ≤ P.charpoly.rootMultiplicity 1)}
+
 lemma secondEigenvalue_def (P : Matrix S S ℝ) :
     P.secondEigenvalue = sSup {r : ℝ | (r ≠ 1 ∧ P.charpoly.IsRoot r) ∨
       (r = 1 ∧ 2 ≤ P.charpoly.rootMultiplicity 1)} := rfl
+
 /-- The second real eigenvalue is always bounded above by `secondEigenvalueAbs`. -/
 theorem secondEigenvalue_le_secondEigenvalueAbs (P : Matrix S S ℝ) :
     P.secondEigenvalue ≤ P.secondEigenvalueAbs := by
@@ -404,10 +442,12 @@ theorem secondEigenvalue_le_secondEigenvalueAbs (P : Matrix S S ℝ) :
       exact (Polynomial.eq_rootMultiplicity_map Complex.ofReal_injective 1).symm
     simpa using (secondEigenvalueAbs_le_iff (secondEigenvalueAbs_nonneg P)).mp le_rfl (1 : ℂ)
       (Or.inr ⟨rfl, hrm ▸ hm⟩)
+
 /-- For every row-stochastic matrix $P$, `P.secondEigenvalue ≤ 1`. -/
 theorem secondEigenvalue_le_one {P : Matrix S S ℝ} (hP : IsStochasticMatrix P) :
     P.secondEigenvalue ≤ 1 :=
   (secondEigenvalue_le_secondEigenvalueAbs P).trans (secondEigenvalueAbs_le_one hP)
+
 /-- For every primitive row-stochastic matrix $P$, `P.secondEigenvalue < 1`. -/
 theorem secondEigenvalue_lt_one_of_isPrimitive {P : Matrix S S ℝ} (hP : IsStochasticMatrix P)
     (hPrim : P.IsPrimitive) : P.secondEigenvalue < 1 :=
@@ -429,6 +469,7 @@ theorem secondEigenvalue_eq_sup'_meanZeroEigenvalues [Nontrivial S] (hP : IsStoc
   rw [secondEigenvalue_def, hset]; obtain ⟨j₀, _⟩ := meanZeroFin_nonempty hπ_prob
   exact le_antisymm (csSup_le ⟨_, ⟨j₀, rfl⟩⟩ fun _ ⟨j, hj⟩ ↦ hj ▸ le_sup' _ (mem_univ j))
     (sup'_le _ _ fun j _ ↦ le_csSup (Set.finite_range _).bddAbove ⟨j, rfl⟩)
+
 private lemma charpoly_lazyChain_eq_prod (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
     P.lazyChain.charpoly = (Polynomial.X - Polynomial.C (1 : ℝ)) *
@@ -459,6 +500,7 @@ private lemma charpoly_lazyChain_eq_prod (hP : IsStochasticMatrix P)
     · simp
     · simp [hji, Ne.symm hji]
   rw [hdiag, charpoly_diagonal]
+
 /-- Every real eigenvalue of `P.lazyChain` for reversible stochastic $P$ ($\pi > 0$) is $\ge 0$. -/
 theorem nonneg_of_mem_spectrum_lazyChain (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) {r : ℝ}
@@ -469,6 +511,7 @@ theorem nonneg_of_mem_spectrum_lazyChain (hP : IsStochasticMatrix P)
   rcases hr with rfl | ⟨j, _, rfl⟩
   · exact zero_le_one
   · linarith [(abs_le.mp (abs_meanZeroEigenvalues_le_one hP hrev hπ_prob hπ j)).1]
+
 /-- When the real spectrum of reversible $P$ is nonnegative, $\lambda_*(P) = \lambda_2(P)$. -/
 theorem secondEigenvalueAbs_eq_secondEigenvalue_of_spectrum_nonneg [Nontrivial S]
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
@@ -478,6 +521,7 @@ theorem secondEigenvalueAbs_eq_secondEigenvalue_of_spectrum_nonneg [Nontrivial S
     secondEigenvalue_eq_sup'_meanZeroEigenvalues hP hrev hπ_prob hπ]
   exact congrArg (univ.sup' (meanZeroFin_nonempty hπ_prob)) (funext fun j ↦
     abs_of_nonneg (hspec _ (meanZeroEigenvalues_mem_spectrum_real hP hrev hπ_prob hπ j)))
+
 /-- Lazy-chain second eigenvalue: $\lambda_2(P_{\mathrm{lazy}}) = (1 + \lambda_2(P)) / 2$. -/
 theorem secondEigenvalue_lazyChain [Nontrivial S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
@@ -495,6 +539,7 @@ theorem secondEigenvalue_lazyChain [Nontrivial S] (hP : IsStochasticMatrix P)
   · obtain ⟨j, _, hj⟩ := exists_mem_eq_sup' (meanZeroFin_nonempty hπ_prob)
       (meanZeroEigenvalues hP hrev hπ)
     rw [hj]; exact le_csSup (Set.finite_range _).bddAbove ⟨j, rfl⟩
+
 /-- Lazy-chain second modulus: $\lambda_*(P_{\mathrm{lazy}}) = (1 + \lambda_2(P)) / 2$. -/
 theorem secondEigenvalueAbs_lazyChain [Nontrivial S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
@@ -503,6 +548,7 @@ theorem secondEigenvalueAbs_lazyChain [Nontrivial S] (hP : IsStochasticMatrix P)
       (isStochasticMatrix_lazyChain hP) (isReversibleMeasure_lazyChain hrev) hπ_prob hπ
       (fun r hr ↦ nonneg_of_mem_spectrum_lazyChain hP hrev hπ_prob hπ hr),
     secondEigenvalue_lazyChain hP hrev hπ_prob hπ]
+
 /-- Lazy-chain spectral gap formula: $\gamma_*(P_{\mathrm{lazy}}) = (1 - \lambda_2(P)) / 2$. -/
 theorem absSpectralGap_lazyChain [Nontrivial S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) :
@@ -518,8 +564,10 @@ variable {S : Type*} [DecidableEq S]
 /-- Centered normalized point-mass test function $f_x(y) = \mathbf{1}_{y = x}/\pi(x) - 1$. -/
 noncomputable def pointwiseTestFun (π : S → ℝ) (x : S) : S → ℝ :=
   fun y ↦ (if y = x then (π x)⁻¹ else 0) - 1
+
 lemma pointwiseTestFun_def (π : S → ℝ) (x : S) :
     pointwiseTestFun π x = fun y ↦ (if y = x then (π x)⁻¹ else 0) - 1 := rfl
+
 @[simp, grind =] lemma pointwiseTestFun_apply (π : S → ℝ) (x y : S) :
     pointwiseTestFun π x y = (if y = x then (π x)⁻¹ else 0) - 1 := rfl
 end PointwiseTestFunBase
@@ -530,6 +578,7 @@ lemma l2Inner_pointwiseTestFun_one {π : S → ℝ} (hπ_prob : IsProbDist π) {
   simp only [l2Inner_def, pointwiseTestFun_apply, mul_one, mul_sub, sum_sub_distrib,
     hπ_prob.sum_eq_one, mul_ite, mul_zero, sum_ite_eq', mem_univ, ↓reduceIte,
     mul_inv_cancel₀ hx.ne', sub_self]
+
 lemma l2Inner_pointwiseTestFun_self {π : S → ℝ} (hπ_prob : IsProbDist π) {x : S} (hx : 0 < π x) :
     l2Inner π (pointwiseTestFun π x) (pointwiseTestFun π x) = (1 - π x) / π x := by
   have hsub : l2Inner π (pointwiseTestFun π x) (pointwiseTestFun π x) =
@@ -542,6 +591,7 @@ lemma l2Inner_pointwiseTestFun_self {π : S → ℝ} (hπ_prob : IsProbDist π) 
   rw [hsub, l2Inner_pointwiseTestFun_one hπ_prob hx, sub_zero]
   simp only [sum_ite_eq', mem_univ, ↓reduceIte, pointwiseTestFun_apply]
   have hxne : π x ≠ 0 := hx.ne'; field_simp [hxne]
+
 private lemma secondEigenvalueAbs_pow_le_exp (P : Matrix S S ℝ) (t : ℕ) :
     P.secondEigenvalueAbs ^ t ≤ Real.exp (-((t : ℝ) * P.absSpectralGap)) := by
   have h1 : P.secondEigenvalueAbs ≤ Real.exp (-P.absSpectralGap) := by
@@ -559,6 +609,7 @@ private lemma symmetrizedMarkovRestrict_pow_apply (hP : IsStochasticMatrix P)
   | succ t ih =>
     rw [pow_succ', mul_apply_eq_comp, coe_symmetrizedMarkovRestrict_apply, ih, pow_succ',
       Matrix.toLpLin_mul]; rfl
+
 /-- Euclidean $\ell^2$ contraction of `symmetrizedMarkov P π ^ t` on `meanZeroSubmodule π`. -/
 theorem norm_sq_symmetrizedMarkov_pow_le (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x) (t : ℕ)
@@ -584,6 +635,7 @@ theorem norm_sq_symmetrizedMarkov_pow_le (hP : IsStochasticMatrix P)
   rw [hinner j t, Real.norm_eq_abs, abs_mul, mul_pow, abs_pow, ← pow_mul, mul_comm t 2]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _)
     (abs_meanZeroEigenvalues_le_secondEigenvalueAbs hP hrev hπ_prob hπ j) (2 * t)) (sq_nonneg _)
+
 /-- Multi-step $\ell^2(\pi)$ contraction for mean-zero functions:
 $\langle P^t f, P^t f \rangle_\pi \le \lambda_*(P)^{2 t} \langle f, f \rangle_\pi$. -/
 theorem l2Inner_pow_mulVec_le (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
@@ -602,6 +654,7 @@ theorem l2Inner_pow_mulVec_le (hP : IsStochasticMatrix P) (hrev : IsReversibleMe
     l2Inner_eq_inner_mul_sqrt hπ_prob.nonneg (P ^ t *ᵥ f), ← hPt, real_inner_self_eq_norm_sq]
   exact norm_sq_symmetrizedMarkov_pow_le hP hrev hπ_prob hπ t
     ((mem_meanZeroSubmodule_mul_sqrt_iff hπ_prob.nonneg f).mpr hf)
+
 lemma pow_mulVec_pointwiseTestFun (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
     (hπ : ∀ y, 0 < π y) (t : ℕ) (x y : S) :
     (P ^ t *ᵥ pointwiseTestFun π x) y = ((P ^ t) x y - π y) / π y := by
@@ -612,6 +665,7 @@ lemma pow_mulVec_pointwiseTestFun (hP : IsStochasticMatrix P) (hrev : IsReversib
   have hdb : π x * (P ^ t) x y = π y * (P ^ t) y x := hrev.pow t x y
   have hxne : π x ≠ 0 := (hπ x).ne'; have hyne : π y ≠ 0 := (hπ y).ne'
   field_simp [hxne, hyne]; linarith
+
 /-- Sharp pointwise TV bound
 $d_{\mathrm{TV}}((P^t)_x, \pi) \le \frac{1}{2}\sqrt{(1 - \pi(x)) / \pi(x)}\,\lambda_*^t$. -/
 theorem tvDistVec_pow_row_le_sqrt_sub (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
@@ -642,6 +696,7 @@ theorem tvDistVec_pow_row_le_sqrt_sub (hP : IsStochasticMatrix P) (hrev : IsReve
     (pow_nonneg (secondEigenvalueAbs_nonneg P) t))) (by norm_num)
   exact (hcs.trans hcontr).trans_eq
     (by rw [mul_pow, Real.sq_sqrt h1sub, ← pow_mul, mul_comm t 2, mul_comm])
+
 /-- Relaxed pointwise TV bound:
 $d_{\mathrm{TV}}((P^t)_x, \pi) \le \frac{1}{2}\sqrt{1 / \pi(x)}\,\lambda_*(P)^t$. -/
 theorem tvDistVec_pow_row_le_sqrt_inv (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
@@ -651,6 +706,7 @@ theorem tvDistVec_pow_row_le_sqrt_inv (hP : IsStochasticMatrix P) (hrev : IsReve
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
       (Real.sqrt_le_sqrt (div_le_div_of_nonneg_right (by linarith [hπ x]) (hπ x).le))
       (by norm_num)) (pow_nonneg (secondEigenvalueAbs_nonneg P) t)
+
 /-- Uniform sharp spectral TV bound in terms of $\pi_{\min} = \min_{x \in S} \pi(x)$. -/
 theorem maxTvDist_le_half_sqrt_sub_div_inf' [Nonempty S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ y, 0 < π y) (t : ℕ) :
@@ -664,6 +720,7 @@ theorem maxTvDist_le_half_sqrt_sub_div_inf' [Nonempty S] (hP : IsStochasticMatri
   have hm_pos : 0 < univ.inf' univ_nonempty π := (lt_inf'_iff univ_nonempty).mpr fun y _ ↦ hπ y
   rw [sub_div, div_self (hπ x).ne', sub_div, div_self hm_pos.ne']
   exact sub_le_sub_right (one_div_le_one_div_of_le hm_pos (inf'_le π (mem_univ x))) 1
+
 /-- Uniform spectral TV bound: $d(t) \le \frac{1}{2}\sqrt{1 / \pi_{\min}}\,\lambda_*(P)^t$. -/
 theorem maxTvDist_le_half_sqrt_inv_inf' [Nonempty S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ y, 0 < π y) (t : ℕ) :
@@ -674,6 +731,7 @@ theorem maxTvDist_le_half_sqrt_inv_inf' [Nonempty S] (hP : IsStochasticMatrix P)
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (Real.sqrt_le_sqrt (div_le_div_of_nonneg_right (by linarith) hm_pos.le)) (by norm_num))
     (pow_nonneg (secondEigenvalueAbs_nonneg P) t)
+
 /-- Exponential TV bound: $d(t) \le \frac{1}{2}\sqrt{1 / \pi_{\min}}\,\exp(-t\,\gamma_*)$. -/
 theorem maxTvDist_le_half_sqrt_inv_inf'_mul_exp [Nonempty S] (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ y, 0 < π y) (t : ℕ) :
@@ -718,6 +776,7 @@ theorem pow_secondEigenvalueAbs_le_two_mul_maxTvDist [Nontrivial S] (hP : IsStoc
     rw [maxTvDist_eq_sup']; exact le_sup' (fun x : S ↦ tvDistVec ((P ^ t) x) π) (mem_univ x₀)
   exact le_of_mul_le_mul_left (hlhs ▸ hdiff.trans (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left htv (by norm_num)) hM_pos.le)) hM_pos
+
 /-- Lower bound
 $(\tau_{\mathrm{rel}} - 1) \log((2\varepsilon)^{-1}) \le t_{\mathrm{mix}}$ ($\varepsilon > 0$). -/
 theorem relaxationTime_sub_one_mul_log_inv_two_mul_le_mixingTime (hP : IsStochasticMatrix P)
@@ -755,6 +814,7 @@ theorem relaxationTime_sub_one_mul_log_inv_two_mul_le_mixingTime (hP : IsStochas
         rw [relaxationTime_def, absSpectralGap_def]; field_simp [hgap_ne, hlam_pos.ne']; ring
       exact (mul_le_mul_of_nonneg_left hstep (sub_nonneg.mpr hτ_ge)).trans_eq
         (by linear_combination (t : ℝ) * hprod)
+
 /-- Upper bound
 $t_{\mathrm{mix}} \le \tau_{\mathrm{rel}} \log((\varepsilon \pi_{\min})^{-1})$ for
 $\varepsilon \pi_{\min} \le 1$. -/
@@ -800,6 +860,7 @@ theorem mixingTime_le_relaxationTime_mul_log_inv_mul [Nonempty S] (hP : IsStocha
     have hlog := Real.log_lt_log (mul_pos hε hm_pos) hεm_lt
     rw [Real.log_exp] at hlog
     rw [relaxationTime_def, one_div_mul_eq_div, le_div_iff₀ hgap_pos, Real.log_inv]; linarith
+
 /-- Specialization of `mixingTime_le_relaxationTime_mul_log_inv_mul` for $0 < \varepsilon \le 1$. -/
 theorem mixingTime_le_relaxationTime_mul_log_inv_mul_of_le_one [Nonempty S]
     (hP : IsStochasticMatrix P) (hPrim : P.IsPrimitive) (hrev : IsReversibleMeasure P π)
@@ -807,6 +868,7 @@ theorem mixingTime_le_relaxationTime_mul_log_inv_mul_of_le_one [Nonempty S]
     (P.mixingTime π ε : ℝ) ≤ P.relaxationTime * Real.log (ε * univ.inf' univ_nonempty π)⁻¹ :=
   mixingTime_le_relaxationTime_mul_log_inv_mul hP hPrim hrev hπ_prob hε
     (by nlinarith [le_inf' univ_nonempty π fun y _ ↦ hπ_prob.nonneg y, hπ_prob.inf'_le_one])
+
 /-- Sharpness of $\varepsilon \pi_{\min} \le 1$: fails whenever $1 < \varepsilon \pi_{\min}$. -/
 theorem not_mixingTime_le_relaxationTime_mul_log_inv_mul_of_gt [Nonempty S]
     (hP : IsStochasticMatrix P) (hPrim : P.IsPrimitive) {ε : ℝ}
@@ -816,6 +878,7 @@ theorem not_mixingTime_le_relaxationTime_mul_log_inv_mul_of_gt [Nonempty S]
     rw [Real.log_inv]; linarith [Real.log_pos hgt]
   linarith [mul_neg_of_pos_of_neg (relaxationTime_pos_of_isPrimitive hP hPrim) hlog_neg,
     Nat.cast_nonneg (α := ℝ) (P.mixingTime π ε)]
+
 /-- Half-tolerance mixing-time bound for $0 < \varepsilon \le 2$. -/
 theorem mixingTime_half_le_log_add_log_div_absSpectralGap [Nonempty S]
     (hP : IsStochasticMatrix P) (hPrim : P.IsPrimitive) (hrev : IsReversibleMeasure P π)
@@ -829,6 +892,7 @@ theorem mixingTime_half_le_log_add_log_div_absSpectralGap [Nonempty S]
     (half_pos hε) (by linarith)
   rwa [mul_inv, inv_div, Real.log_mul (by positivity) (inv_pos.mpr hm_pos).ne',
     relaxationTime_def, one_div_mul_eq_div] at hbd
+
 /-- Quadratic half-tolerance bound for $t_{\mathrm{mix}}(\varepsilon / 2)^2 / \varepsilon$. -/
 theorem sq_mixingTime_half_div_le_log_add_log_sq_div [Nonempty S]
     (hP : IsStochasticMatrix P) (hPrim : P.IsPrimitive) (hrev : IsReversibleMeasure P π)
@@ -847,6 +911,7 @@ end RelaxationBounds
 section Witnesses
 private lemma isProbDist_unifFinTwo : IsProbDist (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) :=
   ⟨fun _ ↦ by norm_num, by norm_num [Fin.sum_univ_two]⟩
+
 private lemma mixingTime_succ_eq_of_lt_of_le {S : Type*} [Fintype S] [DecidableEq S]
     {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
     (hstat : IsStationaryMeasure P π) {ε : ℝ} {k : ℕ}
@@ -855,6 +920,7 @@ private lemma mixingTime_succ_eq_of_lt_of_le {S : Type*} [Fintype S] [DecidableE
   refine le_antisymm (mixingTime_le_of_le hle) (not_lt.mp fun hlt ↦ hgt.not_ge ?_)
   exact (maxTvDist_antitone hP hstat (Nat.lt_succ_iff.mp hlt)).trans
     (maxTvDist_mixingTime_le ⟨k + 1, hle⟩)
+
 private lemma flipChainFinTwo_pow_apply (t : ℕ) (i j : Fin 2) : (flipChainFinTwo ^ t) i j =
     if i = j then (1 + (1 / 2 : ℝ) ^ t) / 2 else (1 - (1 / 2 : ℝ) ^ t) / 2 := by
   induction t generalizing i j with
@@ -862,10 +928,12 @@ private lemma flipChainFinTwo_pow_apply (t : ℕ) (i j : Fin 2) : (flipChainFinT
   | succ t ih =>
     rw [pow_succ, Matrix.mul_apply, Fin.sum_univ_two]
     fin_cases i <;> fin_cases j <;> simp [ih, flipChainFinTwo_apply, pow_succ] <;> ring
+
 /-- `Matrix.flipChainFinTwo` is primitive (all entries are strictly positive at $k = 1$). -/
 lemma isPrimitive_flipChainFinTwo : flipChainFinTwo.IsPrimitive :=
   ⟨isStochasticMatrix_flipChainFinTwo.nonneg, 1, Nat.one_pos, fun i j ↦ by
     rw [pow_one, flipChainFinTwo_apply]; split_ifs <;> norm_num⟩
+
 /-- Worst-case TV distance for `flipChainFinTwo` at step $t$: $d(t) = (1 / 2)^{t + 1}$. -/
 theorem maxTvDist_flipChainFinTwo (t : ℕ) :
     flipChainFinTwo.maxTvDist (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) t = (1 / 2 : ℝ) ^ (t + 1) := by
@@ -879,18 +947,21 @@ theorem maxTvDist_flipChainFinTwo (t : ℕ) :
       show (1 - (1 / 2 : ℝ) ^ t) / 2 - 1 / 2 = -((1 / 2 : ℝ) ^ t / 2) by ring,
       abs_neg, abs_of_nonneg hpos, pow_succ] <;> ring
   simp_rw [hrow]; exact sup'_const univ_nonempty _
+
 /-- Exact mixing time of `flipChainFinTwo` at $\varepsilon = 1 / 4$: $t_{\mathrm{mix}}(1/4) = 1$. -/
 theorem mixingTime_flipChainFinTwo_quarter :
     flipChainFinTwo.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (1 / 4) = 1 :=
   mixingTime_succ_eq_of_lt_of_le isStochasticMatrix_flipChainFinTwo
     (isReversibleMeasure_flipChainFinTwo.isStationaryMeasure isStochasticMatrix_flipChainFinTwo)
     (by rw [maxTvDist_flipChainFinTwo]; norm_num) (by rw [maxTvDist_flipChainFinTwo]; norm_num)
+
 /-- Exact mixing time of `flipChainFinTwo` at $\varepsilon = 1 / 8$: $t_{\mathrm{mix}}(1/8) = 2$. -/
 theorem mixingTime_flipChainFinTwo_eighth :
     flipChainFinTwo.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (1 / 8) = 2 :=
   mixingTime_succ_eq_of_lt_of_le isStochasticMatrix_flipChainFinTwo
     (isReversibleMeasure_flipChainFinTwo.isStationaryMeasure isStochasticMatrix_flipChainFinTwo)
     (by rw [maxTvDist_flipChainFinTwo]; norm_num) (by rw [maxTvDist_flipChainFinTwo]; norm_num)
+
 /-- Exact mixing time of `swapMatrixFinTwo.lazyChain` at $\varepsilon = 1 / 4$ is $1$. -/
 theorem mixingTime_lazyChain_swapMatrixFinTwo_quarter :
     swapMatrixFinTwo.lazyChain.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (1 / 4) = 1 := by
@@ -905,12 +976,14 @@ theorem mixingTime_lazyChain_swapMatrixFinTwo_quarter :
   have h0 := (le_sup' (f := fun x : Fin 2 ↦
     tvDistVec ((swapMatrixFinTwo.lazyChain ^ 0) x) (fun _ ↦ 1 / 2)) (mem_univ 0)).trans hmem
   norm_num [pow_zero, tvDistVec_apply, Fin.sum_univ_two, one_apply] at h0
+
 lemma flipChainFinTwo_lower_bound_eighth :
     (flipChainFinTwo.relaxationTime - 1) * Real.log (2 * (1 / 8 : ℝ))⁻¹ ≤
       (flipChainFinTwo.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (1 / 8) : ℝ) :=
   relaxationTime_sub_one_mul_log_inv_two_mul_le_mixingTime isStochasticMatrix_flipChainFinTwo
     isPrimitive_flipChainFinTwo isReversibleMeasure_flipChainFinTwo isProbDist_unifFinTwo
     (by norm_num)
+
 lemma flipChainFinTwo_upper_bound_eighth :
     (flipChainFinTwo.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (1 / 8) : ℝ) ≤
       flipChainFinTwo.relaxationTime *
@@ -918,6 +991,7 @@ lemma flipChainFinTwo_upper_bound_eighth :
   mixingTime_le_relaxationTime_mul_log_inv_mul_of_le_one isStochasticMatrix_flipChainFinTwo
     isPrimitive_flipChainFinTwo isReversibleMeasure_flipChainFinTwo isProbDist_unifFinTwo
     (by norm_num) (by norm_num)
+
 /-- Sharpness counterexample on `Fin 2`: at $\varepsilon = 3$, $\varepsilon \pi_{\min} = 3/2$. -/
 lemma not_flipChainFinTwo_upper_bound_three :
     ¬ ((flipChainFinTwo.mixingTime (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) 3 : ℝ) ≤
@@ -925,6 +999,7 @@ lemma not_flipChainFinTwo_upper_bound_three :
         Real.log ((3 : ℝ) * univ.inf' univ_nonempty (fun _ : Fin 2 ↦ (1 / 2 : ℝ)))⁻¹) :=
   not_mixingTime_le_relaxationTime_mul_log_inv_mul_of_gt isStochasticMatrix_flipChainFinTwo
     isPrimitive_flipChainFinTwo (by rw [inf'_const]; norm_num)
+
 private lemma secondEigenvalue_symm_fin_two {M : Matrix (Fin 2) (Fin 2) ℝ} {a b : ℝ}
     (h00 : M 0 0 = a) (h11 : M 1 1 = a) (h01 : M 0 1 = b) (h10 : M 1 0 = b)
     (hsum : a + b = 1) (hne : a - b ≠ 1) : M.secondEigenvalue = a - b := by
@@ -950,16 +1025,19 @@ private lemma secondEigenvalue_symm_fin_two {M : Matrix (Fin 2) (Fin 2) ℝ} {a 
         Polynomial.rootMultiplicity_X_sub_C] at hm
       simp only [hne.symm, ↓reduceIte, zero_add] at hm; omega
   rw [secondEigenvalue_def, hset, csSup_singleton]
+
 /-- `swapMatrixFinTwo` has `secondEigenvalue = -1`. -/
 lemma secondEigenvalue_swapMatrixFinTwo : swapMatrixFinTwo.secondEigenvalue = -1 := by
   simpa using secondEigenvalue_symm_fin_two (M := swapMatrixFinTwo) (a := 0) (b := 1)
     (by simp) (by simp) (by simp) (by simp) (by norm_num) (by norm_num)
+
 /-- `swapMatrixFinTwo.lazyChain` has `secondEigenvalue = 0`. -/
 lemma secondEigenvalue_lazyChain_swapMatrixFinTwo :
     swapMatrixFinTwo.lazyChain.secondEigenvalue = 0 := by
   have h := secondEigenvalue_lazyChain isStochasticMatrix_swapMatrixFinTwo
     isReversibleMeasure_swapMatrixFinTwo isProbDist_unifFinTwo (fun _ ↦ by norm_num)
   rw [secondEigenvalue_swapMatrixFinTwo] at h; norm_num at h; exact h
+
 /-- `flipChainFinTwo` has `secondEigenvalue = 1 / 2`. -/
 lemma secondEigenvalue_flipChainFinTwo : flipChainFinTwo.secondEigenvalue = 1 / 2 := by
   have h := secondEigenvalue_symm_fin_two (M := flipChainFinTwo) (a := 3 / 4) (b := 1 / 4)

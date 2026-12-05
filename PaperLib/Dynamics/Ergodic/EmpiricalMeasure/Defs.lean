@@ -65,8 +65,10 @@ $\frac{1}{n + 1} \sum_{k = 0}^{n} \delta_{T^k x}$ along the orbit of `x` under `
 bundled as a `MeasureTheory.ProbabilityMeasure X`. -/
 @[expose] noncomputable def empMeasureSeq (T : X → X) (x : X) (n : ℕ) : ProbabilityMeasure X :=
   (MeasureTheory.empiricalMeasure T x n).toProbabilityMeasure
+
 lemma empMeasureSeq_def (T : X → X) (x : X) (n : ℕ) :
     empMeasureSeq T x n = (MeasureTheory.empiricalMeasure T x n).toProbabilityMeasure := rfl
+
 @[simp, grind =] lemma coe_empMeasureSeq (T : X → X) (x : X) (n : ℕ) :
     (empMeasureSeq T x n : Measure X) = MeasureTheory.empiricalMeasure T x n := rfl
 
@@ -129,8 +131,10 @@ variable {X : Type*} [MeasurableSpace X]
 $U(N_0, V) = \bigcup_{n \ge N_0} \{x \in X \mid \mathrm{empMeasureSeq}\,T\,x\,n \in V\}$. -/
 @[expose] def empiricalOpenTimeSet (T : X → X) (N₀ : ℕ) (V : Set (ProbabilityMeasure X)) : Set X :=
   ⋃ n ≥ N₀, {x : X | empMeasureSeq T x n ∈ V}
+
 lemma empiricalOpenTimeSet_def (T : X → X) (N₀ : ℕ) (V : Set (ProbabilityMeasure X)) :
     empiricalOpenTimeSet T N₀ V = ⋃ n ≥ N₀, {x : X | empMeasureSeq T x n ∈ V} := rfl
+
 @[grind =] lemma mem_empiricalOpenTimeSet_iff {T : X → X} {N₀ : ℕ}
     {V : Set (ProbabilityMeasure X)} {x : X} :
     x ∈ empiricalOpenTimeSet T N₀ V ↔ ∃ n ≥ N₀, empMeasureSeq T x n ∈ V := by
@@ -142,11 +146,14 @@ variable [TopologicalSpace X] [OpensMeasurableSpace X]
 /-- The empirical measure cluster set $V_T(x)$ of `x : X` under `T : X → X`. -/
 @[expose] def empMeasureClusterSet (T : X → X) (x : X) : Set (ProbabilityMeasure X) :=
   {μ : ProbabilityMeasure X | MapClusterPt μ atTop (empMeasureSeq T x)}
+
 lemma empMeasureClusterSet_def (T : X → X) (x : X) : empMeasureClusterSet T x =
     {μ : ProbabilityMeasure X | MapClusterPt μ atTop (empMeasureSeq T x)} := rfl
+
 @[simp, grind =] lemma mem_empMeasureClusterSet_iff {T : X → X} {x : X}
     {μ : ProbabilityMeasure X} :
     μ ∈ empMeasureClusterSet T x ↔ MapClusterPt μ atTop (empMeasureSeq T x) := Iff.rfl
+
 /-- `PaperLib.Dynamics.empMeasureClusterSet T x` is weak-$*$ closed. -/
 theorem isClosed_empMeasureClusterSet (T : X → X) (x : X) :
     IsClosed (empMeasureClusterSet T x) := isClosed_setOfPred_clusterPt
@@ -154,16 +161,21 @@ theorem isClosed_empMeasureClusterSet (T : X → X) (x : X) :
 /-- The upper empirical target set $G^K = \{x \in X \mid K \subseteq V_T(x)\}$. -/
 @[expose] def supEmpiricalTargetSet (T : X → X) (K : Set (ProbabilityMeasure X)) : Set X :=
   {x : X | K ⊆ empMeasureClusterSet T x}
+
 lemma supEmpiricalTargetSet_def (T : X → X) (K : Set (ProbabilityMeasure X)) :
     supEmpiricalTargetSet T K = {x : X | K ⊆ empMeasureClusterSet T x} := rfl
+
 @[simp, grind =] lemma mem_supEmpiricalTargetSet_iff {T : X → X}
     {K : Set (ProbabilityMeasure X)} {x : X} :
     x ∈ supEmpiricalTargetSet T K ↔ K ⊆ empMeasureClusterSet T x := Iff.rfl
+
 @[simp] lemma supEmpiricalTargetSet_empty (T : X → X) :
     supEmpiricalTargetSet T ∅ = Set.univ := by ext x; simp
+
 lemma supEmpiricalTargetSet_anti {T : X → X} {K₁ K₂ : Set (ProbabilityMeasure X)}
     (hK : K₁ ⊆ K₂) : supEmpiricalTargetSet T K₂ ⊆ supEmpiricalTargetSet T K₁ :=
   fun _ hx ↦ hK.trans hx
+
 /-- Taking the weak-$*$ closure of `K` does not change `PaperLib.Dynamics.supEmpiricalTargetSet`. -/
 @[simp] theorem supEmpiricalTargetSet_closure (T : X → X) (K : Set (ProbabilityMeasure X)) :
     supEmpiricalTargetSet T (closure K) = supEmpiricalTargetSet T K := by
@@ -174,13 +186,17 @@ lemma supEmpiricalTargetSet_anti {T : X → X} {K₁ K₂ : Set (ProbabilityMeas
 ${}^K G = \{x \in X \mid (V_T(x) \cap K).\mathrm{Nonempty}\}$. -/
 @[expose] def interEmpiricalTargetSet (T : X → X) (K : Set (ProbabilityMeasure X)) : Set X :=
   {x : X | (empMeasureClusterSet T x ∩ K).Nonempty}
+
 lemma interEmpiricalTargetSet_def (T : X → X) (K : Set (ProbabilityMeasure X)) :
     interEmpiricalTargetSet T K = {x : X | (empMeasureClusterSet T x ∩ K).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_interEmpiricalTargetSet_iff {T : X → X}
     {K : Set (ProbabilityMeasure X)} {x : X} :
     x ∈ interEmpiricalTargetSet T K ↔ (empMeasureClusterSet T x ∩ K).Nonempty := Iff.rfl
+
 @[simp] lemma interEmpiricalTargetSet_empty (T : X → X) :
     interEmpiricalTargetSet T ∅ = ∅ := by ext x; simp
+
 lemma interEmpiricalTargetSet_mono {T : X → X} {K₁ K₂ : Set (ProbabilityMeasure X)}
     (hK : K₁ ⊆ K₂) : interEmpiricalTargetSet T K₁ ⊆ interEmpiricalTargetSet T K₂ :=
   fun _ hx ↦ hx.mono (Set.inter_subset_inter_right _ hK)
@@ -188,12 +204,16 @@ lemma interEmpiricalTargetSet_mono {T : X → X} {K₁ K₂ : Set (ProbabilityMe
 /-- The saturated set $G_K = \{x \in X \mid V_T(x) = K\}$. -/
 @[expose] def saturatedSet (T : X → X) (K : Set (ProbabilityMeasure X)) : Set X :=
   {x : X | empMeasureClusterSet T x = K}
+
 lemma saturatedSet_def (T : X → X) (K : Set (ProbabilityMeasure X)) :
     saturatedSet T K = {x : X | empMeasureClusterSet T x = K} := rfl
+
 @[simp, grind =] lemma mem_saturatedSet_iff {T : X → X} {K : Set (ProbabilityMeasure X)}
     {x : X} : x ∈ saturatedSet T K ↔ empMeasureClusterSet T x = K := Iff.rfl
+
 lemma saturatedSet_subset_supEmpiricalTargetSet (T : X → X) (K : Set (ProbabilityMeasure X)) :
     saturatedSet T K ⊆ supEmpiricalTargetSet T K := fun _ hx ↦ hx.symm.subset
+
 lemma saturatedSet_subset_interEmpiricalTargetSet (T : X → X)
     {K : Set (ProbabilityMeasure X)} (hK : K.Nonempty) :
     saturatedSet T K ⊆ interEmpiricalTargetSet T K := fun _ hx ↦ by
@@ -206,6 +226,7 @@ theorem isOpen_empiricalOpenTimeSet [MeasurableSingletonClass X] {T : X → X} (
     (N₀ : ℕ) {V : Set (ProbabilityMeasure X)} (hV : IsOpen V) :
     IsOpen (empiricalOpenTimeSet T N₀ V) :=
   isOpen_iUnion fun n ↦ isOpen_iUnion fun _ ↦ hV.preimage (continuous_empMeasureSeq hT n)
+
 /-- For weak-$*$ open `V`, any point whose cluster set intersects `V` belongs to
 `PaperLib.Dynamics.empiricalOpenTimeSet T N₀ V` for every `N₀`. -/
 theorem interEmpiricalTargetSet_subset_empiricalOpenTimeSet (T : X → X) (N₀ : ℕ)
@@ -226,12 +247,14 @@ theorem isCompact_empMeasureClusterSet [CompactSpace X] [T2Space X] (T : X → X
     IsCompact (empMeasureClusterSet T x) :=
   isCompact_probabilityMeasure_univ.of_isClosed_subset (isClosed_empMeasureClusterSet T x)
     (Set.subset_univ _)
+
 /-- On a compact Hausdorff Borel space, `PaperLib.Dynamics.empMeasureClusterSet T x` is nonempty. -/
 theorem nonempty_empMeasureClusterSet [CompactSpace X] [T2Space X] (T : X → X) (x : X) :
     (empMeasureClusterSet T x).Nonempty := by
   obtain ⟨μ, -, hμ⟩ := isCompact_probabilityMeasure_univ.exists_mapClusterPt
     (u := empMeasureSeq T x) (f := atTop) (by simp)
   exact ⟨μ, hμ⟩
+
 /-- For continuous `T` on a Borel space with `HasOuterApproxClosed` and measurable singletons,
 every cluster point of `empMeasureSeq T x` is `T`-invariant. -/
 theorem empMeasureClusterSet_subset_invariantProbMeasures [HasOuterApproxClosed X]
@@ -246,6 +269,7 @@ theorem empMeasureClusterSet_subset_invariantProbMeasures [HasOuterApproxClosed 
     fun n ↦ ?_
   rw [integral_empMeasureSeq_eq_birkhoffAverage, integral_empMeasureSeq_eq_birkhoffAverage,
     birkhoffAverage_comp_apply]
+
 /-- When `empMeasureSeq T x` converges weakly to `μ`, `empMeasureClusterSet T x` collapses to
 `{μ}`. -/
 theorem empMeasureClusterSet_eq_singleton_of_tendsto [HasOuterApproxClosed X]
@@ -264,29 +288,37 @@ variable {X : Type*} [MeasurableSpace X]
 @[expose] def weakStarBall (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (μ : ProbabilityMeasure X) (r : ℝ) : Set (ProbabilityMeasure X) :=
   {ν : ProbabilityMeasure X | d μ ν < r}
+
 lemma weakStarBall_def (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (μ : ProbabilityMeasure X) (r : ℝ) :
     weakStarBall d μ r = {ν : ProbabilityMeasure X | d μ ν < r} := rfl
+
 @[simp, grind =] lemma mem_weakStarBall_iff
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} {μ ν : ProbabilityMeasure X} {r : ℝ} :
     ν ∈ weakStarBall d μ r ↔ d μ ν < r := Iff.rfl
+
 /-- Closed `r`-ball around `μ` with respect to `d`. -/
 @[expose] def weakStarClosedBall (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (μ : ProbabilityMeasure X) (r : ℝ) : Set (ProbabilityMeasure X) :=
   {ν : ProbabilityMeasure X | d μ ν ≤ r}
+
 lemma weakStarClosedBall_def (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (μ : ProbabilityMeasure X) (r : ℝ) :
     weakStarClosedBall d μ r = {ν : ProbabilityMeasure X | d μ ν ≤ r} := rfl
+
 @[simp, grind =] lemma mem_weakStarClosedBall_iff
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} {μ ν : ProbabilityMeasure X} {r : ℝ} :
     ν ∈ weakStarClosedBall d μ r ↔ d μ ν ≤ r := Iff.rfl
+
 /-- Open `r`-neighborhood `{μ | ∃ ν ∈ K, d μ ν < r}` of a set `K` of probability measures. -/
 @[expose] def weakStarSetBall (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (K : Set (ProbabilityMeasure X)) (r : ℝ) : Set (ProbabilityMeasure X) :=
   {μ : ProbabilityMeasure X | ∃ ν ∈ K, d μ ν < r}
+
 lemma weakStarSetBall_def (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (K : Set (ProbabilityMeasure X)) (r : ℝ) :
     weakStarSetBall d K r = {μ : ProbabilityMeasure X | ∃ ν ∈ K, d μ ν < r} := rfl
+
 @[grind =] lemma mem_weakStarSetBall_iff
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} {K : Set (ProbabilityMeasure X)}
     {μ : ProbabilityMeasure X} {r : ℝ} : μ ∈ weakStarSetBall d K r ↔ ∃ ν ∈ K, d μ ν < r := Iff.rfl
@@ -300,27 +332,33 @@ $G^K_\varepsilon(d) =
 @[expose] def empDistCloseSet (T : X → X) (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (K : Set (ProbabilityMeasure X)) (ε : ℝ) : Set X :=
   {x : X | ∀ μ ∈ K, ∃ ν ∈ empMeasureClusterSet T x, d μ ν ≤ ε}
+
 lemma empDistCloseSet_def (T : X → X) (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ)
     (K : Set (ProbabilityMeasure X)) (ε : ℝ) : empDistCloseSet T d K ε =
       {x : X | ∀ μ ∈ K, ∃ ν ∈ empMeasureClusterSet T x, d μ ν ≤ ε} := rfl
+
 @[grind =] lemma mem_empDistCloseSet_iff {T : X → X}
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} {K : Set (ProbabilityMeasure X)}
     {ε : ℝ} {x : X} : x ∈ empDistCloseSet T d K ε ↔
       ∀ μ ∈ K, ∃ ν ∈ empMeasureClusterSet T x, d μ ν ≤ ε := Iff.rfl
+
 lemma empDistCloseSet_mono_eps {T : X → X}
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ}
     {K : Set (ProbabilityMeasure X)} {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) :
     empDistCloseSet T d K ε₁ ⊆ empDistCloseSet T d K ε₂ := fun _ hx μ hμ ↦
   let ⟨ν, hν, hle⟩ := hx μ hμ; ⟨ν, hν, hle.trans hε⟩
+
 lemma empDistCloseSet_anti_set {T : X → X}
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ}
     {K₁ K₂ : Set (ProbabilityMeasure X)} (hK : K₁ ⊆ K₂) (ε : ℝ) :
     empDistCloseSet T d K₂ ε ⊆ empDistCloseSet T d K₁ ε := fun _ hx μ hμ ↦ hx μ (hK hμ)
+
 lemma interEmpiricalTargetSet_weakStarBall_subset_empDistCloseSet {T : X → X}
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} (μ : ProbabilityMeasure X) (r : ℝ) :
     interEmpiricalTargetSet T (weakStarBall d μ r) ⊆ empDistCloseSet T d {μ} r := by
   rintro x ⟨ν, hν_cl, hν_ball⟩ ρ hρ
   rw [Set.mem_singleton_iff.mp hρ]; exact ⟨ν, hν_cl, (mem_weakStarBall_iff.mp hν_ball).le⟩
+
 lemma empDistCloseSet_subset_interEmpiricalTargetSet_weakStarBall {T : X → X}
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} (μ : ProbabilityMeasure X)
     {ε r : ℝ} (hεr : ε < r) :
@@ -335,11 +373,13 @@ lemma empDistCloseSet_subset_interEmpiricalTargetSet_weakStarBall {T : X → X}
   (∀ μ ν ρ, d μ ρ ≤ d μ ν + d ν ρ) ∧
   (∀ (μ : ProbabilityMeasure X) (U : Set (ProbabilityMeasure X)),
     U ∈ 𝓝 μ ↔ ∃ r > 0, weakStarBall d μ r ⊆ U)
+
 lemma isWeakStarMetric_def (d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ) :
     IsWeakStarMetric d = ((∀ μ ν, 0 ≤ d μ ν) ∧ (∀ μ ν, d μ ν = 0 ↔ μ = ν) ∧
       (∀ μ ν, d μ ν = d ν μ) ∧ (∀ μ ν ρ, d μ ρ ≤ d μ ν + d ν ρ) ∧
       (∀ (μ : ProbabilityMeasure X) (U : Set (ProbabilityMeasure X)),
         U ∈ 𝓝 μ ↔ ∃ r > 0, weakStarBall d μ r ⊆ U)) := rfl
+
 @[grind =] lemma isWeakStarMetric_iff
     {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} : IsWeakStarMetric d ↔
       (∀ μ ν, 0 ≤ d μ ν) ∧ (∀ μ ν, d μ ν = 0 ↔ μ = ν) ∧ (∀ μ ν, d μ ν = d ν μ) ∧
@@ -351,14 +391,21 @@ namespace IsWeakStarMetric
 variable {d : ProbabilityMeasure X → ProbabilityMeasure X → ℝ} (hd : IsWeakStarMetric d)
 include hd
 lemma nonneg (μ ν : ProbabilityMeasure X) : 0 ≤ d μ ν := hd.1 μ ν
+
 lemma eq_zero_iff (μ ν : ProbabilityMeasure X) : d μ ν = 0 ↔ μ = ν := hd.2.1 μ ν
+
 lemma self (μ : ProbabilityMeasure X) : d μ μ = 0 := (hd.eq_zero_iff μ μ).mpr rfl
+
 lemma comm (μ ν : ProbabilityMeasure X) : d μ ν = d ν μ := hd.2.2.1 μ ν
+
 lemma triangle (μ ν ρ : ProbabilityMeasure X) : d μ ρ ≤ d μ ν + d ν ρ := hd.2.2.2.1 μ ν ρ
+
 lemma mem_nhds_iff (μ : ProbabilityMeasure X) (U : Set (ProbabilityMeasure X)) :
     U ∈ 𝓝 μ ↔ ∃ r > 0, weakStarBall d μ r ⊆ U := hd.2.2.2.2 μ U
+
 lemma pos_of_ne {μ ν : ProbabilityMeasure X} (hne : μ ≠ ν) : 0 < d μ ν :=
   lt_of_le_of_ne (hd.nonneg μ ν) (Ne.symm (mt (hd.eq_zero_iff μ ν).mp hne))
+
 lemma weakStarBall_mem_nhds (μ : ProbabilityMeasure X) {r : ℝ} (hr : 0 < r) :
     weakStarBall d μ r ∈ 𝓝 μ := (hd.mem_nhds_iff μ _).mpr ⟨r, hr, Subset.rfl⟩
 
@@ -368,6 +415,7 @@ theorem isOpen_weakStarBall (μ : ProbabilityMeasure X) (r : ℝ) : IsOpen (weak
   refine Filter.mem_of_superset
     (hd.weakStarBall_mem_nhds ν (sub_pos.mpr (mem_weakStarBall_iff.mp hν))) fun ρ hρ ↦ ?_
   rw [mem_weakStarBall_iff] at hρ ⊢; linarith [hd.triangle μ ν ρ]
+
 /-- An open `r`-neighborhood `weakStarSetBall d K r` is weak-$*$ open. -/
 theorem isOpen_weakStarSetBall (K : Set (ProbabilityMeasure X)) (r : ℝ) :
     IsOpen (weakStarSetBall d K r) := by
@@ -376,6 +424,7 @@ theorem isOpen_weakStarSetBall (K : Set (ProbabilityMeasure X)) (r : ℝ) :
     exact ⟨fun ⟨ν, hνK, hlt⟩ ↦ ⟨ν, hνK, hd.comm ν μ ▸ hlt⟩,
       fun ⟨ν, hνK, hlt⟩ ↦ ⟨ν, hνK, hd.comm μ ν ▸ hlt⟩⟩
   rw [heq]; exact isOpen_iUnion fun ν ↦ isOpen_iUnion fun _ ↦ hd.isOpen_weakStarBall ν r
+
 /-- Filter convergence in the weak-$*$ topology characterized by `d`. -/
 theorem tendsto_iff {α : Type*} {l : Filter α} {u : α → ProbabilityMeasure X}
     {μ : ProbabilityMeasure X} :
@@ -389,6 +438,7 @@ theorem tendsto_iff {α : Type*} {l : Filter α} {u : α → ProbabilityMeasure 
     filter_upwards [Metric.tendsto_nhds.mp hu r hr] with a ha
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (hd.nonneg _ _), hd.comm] at ha
     exact hsub (mem_weakStarBall_iff.mpr ha)
+
 /-- A weak-$*$ metric `d` is jointly continuous on `ProbabilityMeasure X × ProbabilityMeasure X`.
 -/
 theorem continuous :
@@ -401,6 +451,7 @@ theorem continuous :
   have ht1 := hd.triangle μ μ₀ ν; have ht2 := hd.triangle μ₀ ν₀ ν
   have ht3 := hd.triangle μ₀ μ ν₀; have ht4 := hd.triangle μ ν ν₀
   rw [hd.comm μ μ₀] at ht1; rw [hd.comm ν ν₀] at ht4; constructor <;> linarith
+
 /-- A closed ball `weakStarClosedBall d μ r` is weak-$*$ closed. -/
 theorem isClosed_weakStarClosedBall (μ : ProbabilityMeasure X) (r : ℝ) :
     IsClosed (weakStarClosedBall d μ r) :=
@@ -498,14 +549,17 @@ in `X`. -/
 @[expose] def denseEmpiricalMeasures (T : X → X) : Set (ProbabilityMeasure X) :=
   {μ ∈ invariantProbMeasures T |
     ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V → Dense (interEmpiricalTargetSet T V)}
+
 lemma denseEmpiricalMeasures_def (T : X → X) :
     denseEmpiricalMeasures T = {μ ∈ invariantProbMeasures T |
       ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V →
         Dense (interEmpiricalTargetSet T V)} := rfl
+
 @[grind =] lemma mem_denseEmpiricalMeasures_iff {T : X → X} {μ : ProbabilityMeasure X} :
     μ ∈ denseEmpiricalMeasures T ↔ μ ∈ invariantProbMeasures T ∧
       ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V →
         Dense (interEmpiricalTargetSet T V) := Iff.rfl
+
 lemma denseEmpiricalMeasures_subset_invariantProbMeasures (T : X → X) :
     denseEmpiricalMeasures T ⊆ invariantProbMeasures T := fun _ hμ ↦ hμ.1
 
@@ -543,10 +597,12 @@ for `T`. -/
 @[expose] def observableMeasures (T : X → X) (m : Measure X) : Set (ProbabilityMeasure X) :=
   {μ : ProbabilityMeasure X |
     ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V → 0 < m (interEmpiricalTargetSet T V)}
+
 lemma observableMeasures_def (T : X → X) (m : Measure X) :
     observableMeasures T m = {μ : ProbabilityMeasure X |
       ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V →
         0 < m (interEmpiricalTargetSet T V)} := rfl
+
 @[grind =] lemma mem_observableMeasures_iff {T : X → X} {m : Measure X}
     {μ : ProbabilityMeasure X} : μ ∈ observableMeasures T m ↔
       ∀ V : Set (ProbabilityMeasure X), IsOpen V → μ ∈ V →
@@ -609,11 +665,14 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 of a dynamical system `(X, T)`. -/
 @[expose] def measureCenter (T : X → X) : Set X :=
   closure (⋃ μ ∈ invariantProbMeasures T, (μ : Measure X).support)
+
 lemma measureCenter_def (T : X → X) :
     measureCenter T = closure (⋃ μ ∈ invariantProbMeasures T, (μ : Measure X).support) := rfl
+
 @[simp, grind =] lemma mem_measureCenter_iff {T : X → X} {x : X} :
     x ∈ measureCenter T ↔
       x ∈ closure (⋃ μ ∈ invariantProbMeasures T, (μ : Measure X).support) := Iff.rfl
+
 /-- The support of every `T`-invariant probability measure is contained in
 `PaperLib.Dynamics.measureCenter T`. -/
 theorem measure_support_subset_measureCenter {T : X → X} {μ : ProbabilityMeasure X}
@@ -621,11 +680,14 @@ theorem measure_support_subset_measureCenter {T : X → X} {μ : ProbabilityMeas
   Subset.trans
     (Set.subset_biUnion_of_mem (u := fun ν : ProbabilityMeasure X ↦ (ν : Measure X).support) hμ)
     subset_closure
+
 /-- `PaperLib.Dynamics.measureCenter T` is closed. -/
 theorem isClosed_measureCenter (T : X → X) : IsClosed (measureCenter T) := isClosed_closure
+
 /-- On a compact space, `PaperLib.Dynamics.measureCenter T` is compact. -/
 theorem isCompact_measureCenter [CompactSpace X] (T : X → X) : IsCompact (measureCenter T) :=
   (isClosed_measureCenter T).isCompact
+
 /-- On a hereditarily Lindelöf space, `x ∈ measureCenter T` if and only if every open
 neighborhood of `x` has positive measure for some `T`-invariant probability measure. -/
 theorem mem_measureCenter_iff_forall_isOpen [HereditarilyLindelofSpace X]
@@ -640,6 +702,7 @@ theorem mem_measureCenter_iff_forall_isOpen [HereditarilyLindelofSpace X]
   · obtain ⟨μ, hμ, hpos⟩ := h U hU hxU
     obtain ⟨y, hyU, hy_supp⟩ := Measure.nonempty_inter_support_of_pos hpos
     exact ⟨y, hyU, Set.mem_biUnion hμ hy_supp⟩
+
 /-- On a nonempty compact Hausdorff Borel space, the measure center of any continuous map is
 nonempty. -/
 theorem nonempty_measureCenter [CompactSpace X] [T2Space X] [Nonempty X] [BorelSpace X]
@@ -652,6 +715,7 @@ theorem nonempty_measureCenter [CompactSpace X] [T2Space X] [Nonempty X] [BorelS
     exact zero_ne_one (h0.symm.trans hμ_prob.measure_univ)
   obtain ⟨x, hx⟩ := hsupp_ne
   exact ⟨x, measure_support_subset_measureCenter (T := T) (μ := ⟨μ, hμ_prob⟩) hμ_mp hx⟩
+
 /-- For any continuous map `T : X → X` on a topological measurable space with measurable open
 sets, `PaperLib.Dynamics.measureCenter T` is forward `T`-invariant. -/
 theorem mapsTo_measureCenter [OpensMeasurableSpace X] {T : X → X} (hT : Continuous T) :
@@ -682,12 +746,14 @@ and any sequence `y : ℕ → X`, there exist `h : ℕ → ℕ` and `x : X` with
       (∀ i : ℕ, h i + n ≤ h (i + 1) ∧ ((h (i + 1) : ℝ) - (h i : ℝ)) ≤ (n : ℝ) * (1 + δ₂)) ∧
       (∀ i : ℕ, ({j : ℕ | j < n ∧ ε ≤ dist (T^[h i + j] x) (T^[j] (y i))}.ncard : ℝ) ≤
         δ₁ * (n : ℝ))
+
 lemma hasApproxProductProperty_def (T : X → X) : HasApproxProductProperty T =
     (∀ ε > 0, ∀ δ₁ > 0, ∀ δ₂ > 0, ∃ N : ℕ, 1 ≤ N ∧ ∀ n ≥ N, ∀ y : ℕ → X,
       ∃ (h : ℕ → ℕ) (x : X), h 0 = 0 ∧
         (∀ i : ℕ, h i + n ≤ h (i + 1) ∧ ((h (i + 1) : ℝ) - (h i : ℝ)) ≤ (n : ℝ) * (1 + δ₂)) ∧
         (∀ i : ℕ, ({j : ℕ | j < n ∧ ε ≤ dist (T^[h i + j] x) (T^[j] (y i))}.ncard : ℝ) ≤
           δ₁ * (n : ℝ))) := rfl
+
 @[grind =] lemma hasApproxProductProperty_iff {T : X → X} : HasApproxProductProperty T ↔
     ∀ ε > 0, ∀ δ₁ > 0, ∀ δ₂ > 0, ∃ N : ℕ, 1 ≤ N ∧ ∀ n ≥ N, ∀ y : ℕ → X,
       ∃ (h : ℕ → ℕ) (x : X), h 0 = 0 ∧
@@ -700,19 +766,24 @@ end ApproxProductProperty
 section Witnesses
 private noncomputable def boolUniformMeasure : Measure Bool :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true)
+
 private lemma isProbabilityMeasure_boolUniformMeasure : IsProbabilityMeasure boolUniformMeasure :=
   ⟨by
     simp only [boolUniformMeasure, smul_apply, add_apply,
       Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul]
     rw [← two_mul, mul_one, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]⟩
+
 private noncomputable def boolUniformProb : ProbabilityMeasure Bool :=
   ⟨boolUniformMeasure, isProbabilityMeasure_boolUniformMeasure⟩
+
 private noncomputable def boolDiracProb (b : Bool) : ProbabilityMeasure Bool :=
   ⟨Measure.dirac b, Measure.dirac.isProbabilityMeasure⟩
+
 private lemma boolDiracProb_ne (b₁ b₂ : Bool) (h : b₁ ≠ b₂) :
     boolDiracProb b₁ ≠ boolDiracProb b₂ := fun heq ↦ by
   have hval := congrArg (fun m : ProbabilityMeasure Bool ↦ (m : Measure Bool) {b₁}) heq
   simp [boolDiracProb, Measure.dirac_apply', h] at hval
+
 private lemma boolUniformProb_ne_dirac (b : Bool) : boolUniformProb ≠ boolDiracProb b :=
   fun heq ↦ by
     have hval := congrArg (fun m : ProbabilityMeasure Bool ↦ (m : Measure Bool) {b}) heq
@@ -722,6 +793,7 @@ private lemma boolUniformProb_ne_dirac (b : Bool) : boolUniformProb ≠ boolDira
       simp [boolDiracProb, Measure.dirac_apply']
     rw [h1, h2] at hval; have hmul := congrArg (· * 2) hval
     rw [ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul] at hmul; norm_num at hmul
+
 private lemma empMeasureClusterSet_id_bool (b : Bool) :
     empMeasureClusterSet (id : Bool → Bool) b = {boolDiracProb b} := by
   have heq : ∀ n : ℕ, empMeasureSeq (id : Bool → Bool) b n = boolDiracProb b := fun n ↦ by
@@ -733,6 +805,7 @@ private lemma empMeasureClusterSet_id_bool (b : Bool) :
       ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n))
         (ENNReal.natCast_ne_top (n + 1)), one_mul]
   exact empMeasureClusterSet_eq_singleton_of_tendsto (tendsto_const_nhds.congr fun n ↦ (heq n).symm)
+
 private lemma empMeasureClusterSet_bool_not (b : Bool) :
     empMeasureClusterSet Bool.not b = {boolUniformProb} := by
   refine empMeasureClusterSet_eq_singleton_of_tendsto ?_
@@ -768,10 +841,12 @@ private lemma empMeasureClusterSet_bool_not (b : Bool) :
   rw [hdiff, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   split_ifs <;> [simp only [abs_zero]; simp only [abs_div, abs_two, le_rfl]]; positivity
+
 private lemma interEmpiricalTargetSet_bool_not {V : Set (ProbabilityMeasure Bool)}
     (hV : boolUniformProb ∈ V) : interEmpiricalTargetSet Bool.not V = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦
     ⟨boolUniformProb, by rw [empMeasureClusterSet_bool_not]; exact Set.mem_singleton _, hV⟩
+
 private lemma boolUniformProb_mem_invariant_not :
     boolUniformProb ∈ invariantProbMeasures Bool.not := by
   rw [mem_invariantProbMeasures_iff_map_eq (measurable_of_countable _)]

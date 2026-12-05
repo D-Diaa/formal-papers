@@ -476,6 +476,7 @@ def IsClosedSet (Q : V → V → Type v) (U : Finset V) : Prop :=
 /-- Definitional unfolding of `TauCeti.IsClosedSet`. -/
 theorem isClosedSet_def (Q : V → V → Type v) (U : Finset V) :
     IsClosedSet Q U = (∀ ⦃u v : V⦄, Nonempty (Q u v) → u ∈ U → v ∈ U) := rfl
+
 /-- Characterization of `TauCeti.IsClosedSet` by forward arrow closure. -/
 @[simp, grind =] theorem isClosedSet_iff {U : Finset V} :
     IsClosedSet Q U ↔ ∀ ⦃u v : V⦄, Nonempty (Q u v) → u ∈ U → v ∈ U := Iff.rfl
@@ -502,12 +503,14 @@ end ClosedSetDefs
 section WeightsAndCapacity
 /-- The closure weight `∑ v ∈ U, w v` of a vertex subset `U ⊆ V`. -/
 def closureWeight [AddCommMonoid K] (w : V → K) (U : Finset V) : K := ∑ v ∈ U, w v
+
 /-- Evaluation of `TauCeti.closureWeight` as a `Finset.sum` over `U`. -/
 @[simp, grind =] theorem closureWeight_apply [AddCommMonoid K] (w : V → K) (U : Finset V) :
     closureWeight w U = ∑ v ∈ U, w v := rfl
 
 /-- The total positive vertex weight `W⁺(w) = ∑ v : V, max (w v) 0`. -/
 def posWeightSum [Fintype V] [AddCommMonoid K] [Max K] (w : V → K) : K := ∑ v : V, max (w v) 0
+
 /-- Evaluation of `TauCeti.posWeightSum` as a sum of positive parts `max (w v) 0`. -/
 @[simp, grind =] theorem posWeightSum_eq_sum [Fintype V] [AddCommMonoid K] [Max K] (w : V → K) :
     posWeightSum w = ∑ v : V, max (w v) 0 := rfl
@@ -763,6 +766,7 @@ def ggtWitnessCap (l : ℤ) : Assignment Fin3PathHom ℤ
 /-- Evaluation of `ggtWitnessCap l` on arrow `0 → 1`. -/
 @[simp, grind =] theorem ggtWitnessCap_zero_one (l : ℤ) :
     ggtWitnessCap l (x := 0) (y := 1) () = if l ≤ 0 then 1 else 3 := rfl
+
 /-- Evaluation of `ggtWitnessCap l` on arrow `1 → 2`. -/
 @[simp, grind =] theorem ggtWitnessCap_one_two (l : ℤ) :
     ggtWitnessCap l (x := 1) (y := 2) () = 2 := rfl
@@ -901,6 +905,7 @@ def nonGGTWitnessCap (l : ℤ) : Assignment Fin3PathHom ℤ
 /-- Evaluation of `nonGGTWitnessCap l` on arrow `0 → 1`. -/
 @[simp, grind =] theorem nonGGTWitnessCap_zero_one (l : ℤ) :
     nonGGTWitnessCap l (x := 0) (y := 1) () = 2 := rfl
+
 /-- Evaluation of `nonGGTWitnessCap l` on arrow `1 → 2`. -/
 @[simp, grind =] theorem nonGGTWitnessCap_one_two (l : ℤ) :
     nonGGTWitnessCap l (x := 1) (y := 2) () = if l ≤ 0 then 1 else 3 := rfl
@@ -943,10 +948,13 @@ def picardWitnessWeight : Fin 3 → ℤ | 0 => 4 | 1 => -3 | 2 => 2
 theorem picardWitnessWeight_def (v : Fin 3) :
     picardWitnessWeight v = if v = 0 then 4 else if v = 1 then -3 else 2 := by
   fin_cases v <;> rfl
+
 /-- Evaluation of `picardWitnessWeight` at vertex `0`. -/
 @[simp, grind =] theorem picardWitnessWeight_zero : picardWitnessWeight 0 = 4 := rfl
+
 /-- Evaluation of `picardWitnessWeight` at vertex `1`. -/
 @[simp, grind =] theorem picardWitnessWeight_one : picardWitnessWeight 1 = -3 := rfl
+
 /-- Evaluation of `picardWitnessWeight` at vertex `2`. -/
 @[simp, grind =] theorem picardWitnessWeight_two : picardWitnessWeight 2 = 2 := rfl
 

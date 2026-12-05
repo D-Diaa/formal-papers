@@ -78,19 +78,25 @@ private lemma exists_closedBall_mul_unitInterval_subset_slitPlaneOne {w₀ : ℂ
 -/
 def stieltjesHadamard (f : ℂ → ℂ) (η : Measure unitInterval) (w : ℂ) : ℂ :=
   ∫ x : unitInterval, w * dslope f 0 (w * (x : ℝ)) ∂η
+
 theorem stieltjesHadamard_def (f : ℂ → ℂ) (η : Measure unitInterval) :
     stieltjesHadamard f η = fun w ↦ ∫ x : unitInterval, w * dslope f 0 (w * (x : ℝ)) ∂η := rfl
+
 @[simp, grind =] theorem stieltjesHadamard_apply (f : ℂ → ℂ) (η : Measure unitInterval) (w : ℂ) :
     stieltjesHadamard f η w = ∫ x : unitInterval, w * dslope f 0 (w * (x : ℝ)) ∂η := rfl
+
 theorem stieltjesHadamard_zero (f : ℂ → ℂ) (η : Measure unitInterval) :
     stieltjesHadamard f η 0 = 0 := by simp [stieltjesHadamard_apply]
+
 /-- Pulling the factor `w` outside the Bochner integral in `Complex.stieltjesHadamard`. -/
 theorem stieltjesHadamard_eq_mul_integral (f : ℂ → ℂ) (η : Measure unitInterval) (w : ℂ) :
     stieltjesHadamard f η w = w * ∫ x : unitInterval, dslope f 0 (w * (x : ℝ)) ∂η := by
   rw [stieltjesHadamard_apply, integral_const_mul]
+
 /-- Evaluating `Complex.stieltjesHadamard` at `δ_0` yields `w ↦ w * deriv f 0`. -/
 theorem stieltjesHadamard_dirac_zero (f : ℂ → ℂ) (w : ℂ) :
     stieltjesHadamard f (Measure.dirac 0) w = w * deriv f 0 := by simp [stieltjesHadamard_apply]
+
 /-- Evaluating `Complex.stieltjesHadamard` at `δ_1` recovers `f` when `f 0 = 0`. -/
 theorem stieltjesHadamard_dirac_one {f : ℂ → ℂ} (hf0 : f 0 = 0) (w : ℂ) :
     stieltjesHadamard f (Measure.dirac 1) w = f w := by
@@ -155,16 +161,19 @@ theorem differentiableOn_stieltjesHadamard {f : ℂ → ℂ} (hf : Differentiabl
     (η : Measure unitInterval) [IsFiniteMeasure η] :
     DifferentiableOn ℂ (stieltjesHadamard f η) slitPlaneOne := fun _ hw ↦
   (hasDerivAt_stieltjesHadamard hf η hw).differentiableAt.differentiableWithinAt
+
 /-- `Complex.stieltjesHadamard f η` is complex analytic on `Complex.slitPlaneOne`. -/
 theorem analyticOnNhd_stieltjesHadamard {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f slitPlaneOne)
     (η : Measure unitInterval) [IsFiniteMeasure η] :
     AnalyticOnNhd ℂ (stieltjesHadamard f η) slitPlaneOne :=
   (differentiableOn_stieltjesHadamard hf η).analyticOnNhd isOpen_slitPlaneOne
+
 /-- Derivative at `0` of `Complex.stieltjesHadamard f η`. -/
 theorem deriv_stieltjesHadamard_zero {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f slitPlaneOne)
     (η : Measure unitInterval) [IsFiniteMeasure η] :
     deriv (stieltjesHadamard f η) 0 = (η.real Set.univ : ℂ) * deriv f 0 := by
   rw [(hasDerivAt_stieltjesHadamard hf η zero_mem_slitPlaneOne).deriv]; simp [Complex.real_smul]
+
 /-- Closure of `IsNormalizedHolomorphicOn slitPlaneOne` under `Complex.stieltjesHadamard` against
 any probability measure on `unitInterval`. -/
 theorem isNormalizedHolomorphicOn_stieltjesHadamard {f : ℂ → ℂ}
@@ -536,12 +545,16 @@ section RuscheweyhDuality
 /-- The Ruscheweyh duality kernel $k_{c, \zeta}(z) = z (1 - \zeta^{-1} z) (1 - z)^{-(c + 1)}$. -/
 def ruscheweyhDualKernel (c : ℝ) (ζ : ℂ) (z : ℂ) : ℂ :=
   z * (1 - ζ⁻¹ * z) * (1 - z) ^ (-((c + 1 : ℝ) : ℂ))
+
 theorem ruscheweyhDualKernel_def (c : ℝ) (ζ : ℂ) :
     ruscheweyhDualKernel c ζ = fun z ↦ z * (1 - ζ⁻¹ * z) * (1 - z) ^ (-((c + 1 : ℝ) : ℂ)) := rfl
+
 @[simp, grind =] theorem ruscheweyhDualKernel_apply (c : ℝ) (ζ : ℂ) (z : ℂ) :
     ruscheweyhDualKernel c ζ z = z * (1 - ζ⁻¹ * z) * (1 - z) ^ (-((c + 1 : ℝ) : ℂ)) := rfl
+
 theorem ruscheweyhDualKernel_zero (c : ℝ) (ζ : ℂ) : ruscheweyhDualKernel c ζ 0 = 0 := by
   simp [ruscheweyhDualKernel_apply]
+
 /-- For `ζ ≠ 0` and `z ∈ Complex.slitPlaneOne`, `ruscheweyhDualKernel c ζ` is a linear combination
 of `ruscheweyhKernel c` and `ruscheweyhKernel (c + 1)`. -/
 theorem ruscheweyhDualKernel_eq_inv_mul_sub (c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 0) {z : ℂ}
@@ -553,10 +566,12 @@ theorem ruscheweyhDualKernel_eq_inv_mul_sub (c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 0
     rw [show -(c : ℂ) = 1 + (-((c + 1 : ℝ) : ℂ)) by push_cast; ring, cpow_add _ _ h1z, cpow_one]
   rw [ruscheweyhDualKernel_apply, ruscheweyhKernel_apply, ruscheweyhKernel_apply, hpow]
   field_simp [hζ]; ring
+
 /-- At `ζ = 1`, `ruscheweyhDualKernel c 1` agrees with `ruscheweyhKernel c` on `slitPlaneOne`. -/
 theorem ruscheweyhDualKernel_one_eq (c : ℝ) {z : ℂ} (hz : z ∈ slitPlaneOne) :
     ruscheweyhDualKernel c 1 z = ruscheweyhKernel c z := by
   rw [ruscheweyhDualKernel_eq_inv_mul_sub c one_ne_zero hz]; simp
+
 /-- `Complex.ruscheweyhDualKernel c ζ` belongs to `IsNormalizedHolomorphicOn slitPlaneOne`. -/
 theorem isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhDualKernel (c : ℝ) (ζ : ℂ) :
     IsNormalizedHolomorphicOn slitPlaneOne (ruscheweyhDualKernel c ζ) := by
@@ -573,11 +588,13 @@ theorem isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhDualKernel (c : ℝ) (�
       exact (h1.fun_mul (hsub.cpow_const (one_sub_mem_slitPlane_iff.mpr hz))).congr_deriv (by ring)
   exact ⟨fun _ hz ↦ (hd _ hz).differentiableAt.differentiableWithinAt,
     ruscheweyhDualKernel_zero c ζ, by simpa using (hd 0 zero_mem_slitPlaneOne).deriv⟩
+
 /-- `Complex.ruscheweyhDualKernel c ζ` belongs to `IsNormalizedHolomorphicOn (Metric.ball 0 1)`. -/
 theorem isNormalizedHolomorphicOn_ball_ruscheweyhDualKernel (c : ℝ) (ζ : ℂ) :
     IsNormalizedHolomorphicOn (Metric.ball 0 1) (ruscheweyhDualKernel c ζ) :=
   (isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhDualKernel c ζ).mono
     ball_zero_one_subset_slitPlaneOne
+
 /-- Hadamard action of `Complex.ruscheweyhDualKernel c ζ` on holomorphic functions on
 `Metric.ball (0 : ℂ) 1`. -/
 theorem ruscheweyhDualKernel_hadamardProd_eqOn (c : ℝ) {ζ : ℂ} (hζ : ζ ≠ 0) {f : ℂ → ℂ}
@@ -729,6 +746,7 @@ private lemma hasDerivAt_dslope_sq {f : ℂ → ℂ} (hf : DifferentiableOn ℂ 
   have hdz := (hd.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
   exact ((hdz.fun_mul hdz).congr_of_eventuallyEq
     (Eventually.of_forall fun _ ↦ sq _)).congr_deriv (by ring)
+
 private lemma dslope_mul_dslope_sq {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
     dslope (fun w ↦ w * dslope f 0 w ^ 2) 0 = fun w ↦ dslope f 0 w ^ 2 := by
   ext w
@@ -737,6 +755,7 @@ private lemma dslope_mul_dslope_sq {f : ℂ → ℂ} (hf : DifferentiableOn ℂ 
     simpa using ((hasDerivAt_id' (0 : ℂ)).fun_mul
       (hasDerivAt_dslope_sq hf (mem_ball_self one_pos))).deriv
   · rw [dslope_of_ne _ hw0, slope_def_field]; simp [mul_div_cancel_left₀ _ hw0]
+
 /-- Normalized logarithmic derivative of `w ↦ w * dslope f 0 w ^ 2` on `Metric.ball (0 : ℂ) 1`. -/
 theorem logDerivNormalized_mul_dslope_sq {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1)
@@ -745,6 +764,7 @@ theorem logDerivNormalized_mul_dslope_sq {f : ℂ → ℂ}
   rw [logDerivNormalized_def, logDerivNormalized_def, dslope_mul_dslope_sq hf,
     (hasDerivAt_dslope_sq hf hz).deriv]
   field_simp [hne]; ring
+
 /-- Order-scaling equivalence: for normalized holomorphic `f` on `Metric.ball (0 : ℂ) 1`,
 `IsStarlikeOfOrder α f` holds if and only if `w ↦ w * dslope f 0 w ^ 2` (which equals `f w ^ 2 / w`
 away from `0`) belongs to `IsStarlikeOfOrder (2 * α - 1)`. -/
@@ -770,6 +790,7 @@ theorem isStarlikeOfOrder_iff_mul_dslope_sq {α : ℝ} {f : ℂ → ℂ}
     have h := hs.2.2 z hz
     rw [logDerivNormalized_mul_dslope_sq hf.1 hz (hne z hz), sub_re, mul_re, re_ofNat, im_ofNat,
       zero_mul, sub_zero, one_re] at h; linarith
+
 /-- Squaring equivalence $\mathcal{S}_{1/2} \leftrightarrow \mathcal{S}_0$: for normalized
 holomorphic `f` on `Metric.ball (0 : ℂ) 1`, `f` is starlike of order `1 / 2` if and only if
 `z ↦ z * dslope f 0 z ^ 2` (which equals `f z ^ 2 / z` for `z ≠ 0`) is starlike of order `0`. -/
@@ -777,6 +798,7 @@ theorem isStarlikeOfOrder_half_iff_sq_div_id_isStarlikeOfOrder_zero {f : ℂ →
     (hf : IsNormalizedHolomorphicOn (Metric.ball 0 1) f) :
     IsStarlikeOfOrder (1 / 2) f ↔ IsStarlikeOfOrder 0 (fun z ↦ z * dslope f 0 z ^ 2) := by
   simpa using isStarlikeOfOrder_iff_mul_dslope_sq (α := 1 / 2) hf
+
 /-- Sharpness witness: the Koebe function `ruscheweyhKernel 2` is starlike of order `0` but does
 not belong to `IsStarlikeOfOrder (1 / 2)` (its difference quotient at `-1 / 2` has real part
 `4 / 9 < 1 / 2`). -/
@@ -791,6 +813,7 @@ theorem not_isStarlikeOfOrder_half_ruscheweyhKernel_two :
       push_cast; rw [cpow_neg, cpow_ofNat]
     rw [hpow]; norm_num
   rw [hd] at hgt; norm_num at hgt
+
 /-- Non-vacuity witness: `ruscheweyhKernel 1` (`z ↦ z (1 - z)⁻¹`) is a non-identity member of
 `IsStarlikeOfOrder (1 / 2)`. -/
 theorem exists_isStarlikeOfOrder_half_nonid :
@@ -799,6 +822,7 @@ theorem exists_isStarlikeOfOrder_half_nonid :
   · have h := isStarlikeOfOrder_ruscheweyhKernel (α := 1 / 2) (by norm_num)
     rwa [show (2 : ℝ) * (1 - 1 / 2) = 1 by norm_num] at h
   · rw [ruscheweyhKernel_apply, ofReal_one, cpow_neg_one]; norm_num
+
 /-- Strict separation witness: `ruscheweyhKernel 2` belongs to `IsStarlikeOfOrder 0` but not to
 `IsStarlikeOfOrder (1 / 2)`. -/
 theorem exists_isStarlikeOfOrder_zero_not_half :

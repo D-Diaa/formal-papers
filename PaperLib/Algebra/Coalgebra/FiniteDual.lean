@@ -105,17 +105,20 @@ def dualDistribTriple (K M N P : Type*) [CommSemiring K] [AddCommMonoid M] [Modu
       Module.Dual K (M ⊗[K] (N ⊗[K] P)) :=
   TensorProduct.dualDistrib K M (N ⊗[K] P) ∘ₗ
     (TensorProduct.dualDistrib K N P).lTensor (Module.Dual K M)
+
 /-- Definitional unfolding of `TensorProduct.dualDistribTriple`. -/
 theorem dualDistribTriple_def (K M N P : Type*) [CommSemiring K] [AddCommMonoid M] [Module K M]
     [AddCommMonoid N] [Module K N] [AddCommMonoid P] [Module K P] :
     dualDistribTriple K M N P = TensorProduct.dualDistrib K M (N ⊗[K] P) ∘ₗ
       (TensorProduct.dualDistrib K N P).lTensor (Module.Dual K M) := rfl
+
 @[simp, grind =] theorem dualDistribTriple_tmul_apply {K M N P : Type*} [CommSemiring K]
     [AddCommMonoid M] [Module K M] [AddCommMonoid N] [Module K N]
     [AddCommMonoid P] [Module K P] (f : Module.Dual K M) (g : Module.Dual K N)
     (h : Module.Dual K P) (m : M) (n : N) (p : P) :
     dualDistribTriple K M N P (f ⊗ₜ[K] (g ⊗ₜ[K] h)) (m ⊗ₜ[K] (n ⊗ₜ[K] p)) = f m * (g n * h p) :=
   rfl
+
 /-- Over a field `K`, `TensorProduct.dualDistribTriple K M N P` is injective. -/
 theorem dualDistribTriple_injective {K M N P : Type*} [Field K]
     [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N] [AddCommGroup P] [Module K P] :
@@ -147,16 +150,21 @@ variable {K : Type u} {A : Type v} [Field K] [Ring A] [Algebra K A]
 instance instFunLike : FunLike (FiniteDual K A) A K where
   coe f := f.toDual
   coe_injective f g h := by cases f; cases g; congr 1; exact DFunLike.coe_injective h
+
 /-- Extensionality for `Algebra.FiniteDual`. -/
 @[ext] theorem ext {f g : FiniteDual K A} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- Injectivity of `FiniteDual.toDual`. -/
 theorem toDual_injective : Function.Injective (toDual : FiniteDual K A → Module.Dual K A) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
+
 /-- `LinearMapClass` instance for `Algebra.FiniteDual`. -/
 instance instLinearMapClass : LinearMapClass (FiniteDual K A) K A K where
   map_add f := f.toDual.map_add; map_smulₛₗ f := f.toDual.map_smul
+
 @[simp] theorem coe_mk (f : Module.Dual K A) (hf : f ∈ sweedlerFiniteDual K A) (x : A) :
     (⟨f, hf⟩ : FiniteDual K A) x = f x := rfl
+
 @[simp] theorem toDual_apply (f : FiniteDual K A) (x : A) : f.toDual x = f x := rfl
 
 /-- Additive commutative group structure on `Algebra.FiniteDual K A`. -/
@@ -183,36 +191,52 @@ instance instModule : Module K (FiniteDual K A) :=
     (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem zero_apply (x : A) : (0 : FiniteDual K A) x = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : FiniteDual K A) (x : A) : (f + g) x = f x + g x := rfl
+
 @[simp, grind =] theorem neg_apply (f : FiniteDual K A) (x : A) : (-f) x = -f x := rfl
+
 @[simp, grind =] theorem sub_apply (f g : FiniteDual K A) (x : A) : (f - g) x = f x - g x := rfl
+
 @[simp, grind =] theorem smul_apply (c : K) (f : FiniteDual K A) (x : A) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem toDual_zero : (0 : FiniteDual K A).toDual = 0 := rfl
+
 @[simp] theorem toDual_add (f g : FiniteDual K A) : (f + g).toDual = f.toDual + g.toDual := rfl
+
 @[simp] theorem toDual_neg (f : FiniteDual K A) : (-f).toDual = -f.toDual := rfl
+
 @[simp] theorem toDual_sub (f g : FiniteDual K A) : (f - g).toDual = f.toDual - g.toDual := rfl
+
 @[simp] theorem toDual_smul (c : K) (f : FiniteDual K A) : (c • f).toDual = c • f.toDual := rfl
 
 variable (K A)
 /-- Canonical `K`-linear embedding `FiniteDual K A →ₗ[K] Module.Dual K A`. -/
 def toDualLinearMap : FiniteDual K A →ₗ[K] Module.Dual K A where
   toFun := FiniteDual.toDual; map_add' := toDual_add; map_smul' := toDual_smul
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toDualLinearMap`. -/
 theorem toDualLinearMap_def (f : FiniteDual K A) : toDualLinearMap K A f = f.toDual := rfl
+
 @[simp, grind =] theorem toDualLinearMap_apply (f : FiniteDual K A) (x : A) :
     toDualLinearMap K A f x = f x := rfl
+
 /-- `Algebra.FiniteDual.toDualLinearMap` is injective. -/
 theorem injective_toDualLinearMap : Function.Injective (toDualLinearMap K A) := toDual_injective
+
 /-- Canonical `K`-linear equivalence `FiniteDual K A ≃ₗ[K] Algebra.sweedlerFiniteDual K A`. -/
 def toDualLinearEquiv : FiniteDual K A ≃ₗ[K] sweedlerFiniteDual K A where
   toFun f := ⟨f.toDual, f.mem_sweedlerFiniteDual⟩; invFun f := ⟨f.1, f.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toDualLinearEquiv`. -/
 theorem toDualLinearEquiv_def (f : FiniteDual K A) :
     (toDualLinearEquiv K A f : Module.Dual K A) = f.toDual := rfl
+
 @[simp, grind =] theorem toDualLinearEquiv_apply (f : FiniteDual K A) :
     (toDualLinearEquiv K A f : Module.Dual K A) = f.toDual := rfl
+
 @[simp, grind =] theorem toDualLinearEquiv_symm_apply (f : sweedlerFiniteDual K A) :
     ((toDualLinearEquiv K A).symm f).toDual = f.1 := rfl
 end ModuleStructure
@@ -227,13 +251,17 @@ variable (K : Type u) (A : Type v) [Field K] [Ring A] [Algebra K A]
 def toDualTensor : FiniteDual K A ⊗[K] FiniteDual K A →ₗ[K] Module.Dual K (A ⊗[K] A) :=
   _root_.TensorProduct.dualDistrib K A A ∘ₗ
     _root_.TensorProduct.map (toDualLinearMap K A) (toDualLinearMap K A)
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toDualTensor`. -/
 theorem toDualTensor_def : toDualTensor K A = _root_.TensorProduct.dualDistrib K A A ∘ₗ
     _root_.TensorProduct.map (toDualLinearMap K A) (toDualLinearMap K A) := rfl
+
 theorem toDualTensor_tmul (f g : FiniteDual K A) : toDualTensor K A (f ⊗ₜ[K] g) =
     _root_.TensorProduct.dualDistrib K A A (f.toDual ⊗ₜ[K] g.toDual) := rfl
+
 @[simp, grind =] theorem toDualTensor_tmul_apply (f g : FiniteDual K A) (x y : A) :
     toDualTensor K A (f ⊗ₜ[K] g) (x ⊗ₜ[K] y) = f x * g y := rfl
+
 /-- `Algebra.FiniteDual.toDualTensor K A` is injective. -/
 theorem toDualTensor_injective : Function.Injective (toDualTensor K A) :=
   (_root_.TensorProduct.dualDistrib_injective (K := K)).comp
@@ -248,12 +276,15 @@ def toDualTriple : FiniteDual K A ⊗[K] (FiniteDual K A ⊗[K] FiniteDual K A) 
   _root_.TensorProduct.dualDistribTriple K A A A ∘ₗ
     _root_.TensorProduct.map (toDualLinearMap K A)
       (_root_.TensorProduct.map (toDualLinearMap K A) (toDualLinearMap K A))
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toDualTriple`. -/
 theorem toDualTriple_def : toDualTriple K A = _root_.TensorProduct.dualDistribTriple K A A A ∘ₗ
     _root_.TensorProduct.map (toDualLinearMap K A)
       (_root_.TensorProduct.map (toDualLinearMap K A) (toDualLinearMap K A)) := rfl
+
 @[simp, grind =] theorem toDualTriple_tmul_apply (f g h : FiniteDual K A) (x y z : A) :
     toDualTriple K A (f ⊗ₜ[K] (g ⊗ₜ[K] h)) (x ⊗ₜ[K] (y ⊗ₜ[K] z)) = f x * (g y * h z) := rfl
+
 /-- `Algebra.FiniteDual.toDualTriple K A` is injective. -/
 theorem toDualTriple_injective : Function.Injective (toDualTriple K A) :=
   (_root_.TensorProduct.dualDistribTriple_injective (K := K)).comp
@@ -302,10 +333,12 @@ noncomputable instance instCoalgebraStruct : CoalgebraStruct K (FiniteDual K A) 
 /-- The counit of `Algebra.FiniteDual K A` is evaluation at `1`. -/
 @[simp, grind =] theorem counit_apply (f : FiniteDual K A) :
     Coalgebra.counit (R := K) f = f 1 := rfl
+
 /-- Characteristic identity of the finite-dual comultiplication. -/
 @[simp, grind =] theorem toDualTensor_comul (f : FiniteDual K A) :
     toDualTensor K A (Coalgebra.comul f) = f.toDual ∘ₗ LinearMap.mul' K A :=
   (exists_comul_tensor K A f).choose_spec
+
 /-- Pointwise characteristic identity for the finite-dual comultiplication. -/
 @[grind =] theorem toDualTensor_comul_apply (f : FiniteDual K A) (x y : A) :
     toDualTensor K A (Coalgebra.comul f) (x ⊗ₜ[K] y) = f (x * y) := by
@@ -466,8 +499,10 @@ noncomputable def equivConvolutionDual : FiniteDual K A ≃ₗc[K] TauCeti.Convo
 /-- Definitional underlying functional of `Algebra.FiniteDual.equivConvolutionDual`. -/
 theorem equivConvolutionDual_def (f : FiniteDual K A) :
     (equivConvolutionDual K A f).ofConv = f.toDual := rfl
+
 @[simp, grind =] theorem equivConvolutionDual_apply (f : FiniteDual K A) (x : A) :
     (equivConvolutionDual K A f).ofConv x = f x := rfl
+
 @[simp, grind =] theorem equivConvolutionDual_symm_apply
     (φ : TauCeti.ConvolutionDual K A) (x : A) :
     ((equivConvolutionDual K A).symm φ) x = φ.ofConv x := rfl
@@ -525,13 +560,17 @@ noncomputable def mapCoalgHom (φ : A →ₐ[K] B) : FiniteDual K B →ₗc[K] F
         toDualTensor K A (Coalgebra.comul (F f)) (x ⊗ₜ[K] y)
       rw [toDualTensor_map_apply K B F F φ φ (fun _ _ ↦ rfl) (fun _ _ ↦ rfl),
         toDualTensor_comul_apply, toDualTensor_comul_apply, ← map_mul φ]; rfl }
+
 /-- Definitional underlying functional of `Algebra.FiniteDual.mapCoalgHom`. -/
 theorem mapCoalgHom_def (φ : A →ₐ[K] B) (f : FiniteDual K B) :
     (mapCoalgHom K φ f).toDual = f.toDual ∘ₗ φ.toLinearMap := rfl
+
 @[simp, grind =] theorem mapCoalgHom_apply (φ : A →ₐ[K] B) (f : FiniteDual K B) (x : A) :
     mapCoalgHom K φ f x = f (φ x) := rfl
+
 @[simp] theorem mapCoalgHom_id :
     mapCoalgHom K (AlgHom.id K A) = CoalgHom.id K (FiniteDual K A) := by ext; rfl
+
 @[simp] theorem mapCoalgHom_comp (ψ : B →ₐ[K] C) (φ : A →ₐ[K] B) :
     mapCoalgHom K (ψ.comp φ) = (mapCoalgHom K φ).comp (mapCoalgHom K ψ) := by ext; rfl
 
@@ -539,17 +578,22 @@ theorem mapCoalgHom_def (φ : A →ₐ[K] B) (f : FiniteDual K B) :
 noncomputable def mapCoalgEquiv (e : A ≃ₐ[K] B) : FiniteDual K B ≃ₗc[K] FiniteDual K A :=
   CoalgEquiv.ofCoalgHom (mapCoalgHom K e.toAlgHom) (mapCoalgHom K e.symm.toAlgHom)
     (by ext f x; simp) (by ext f y; simp)
+
 /-- Definitional underlying coalgebra homomorphism of `Algebra.FiniteDual.mapCoalgEquiv`. -/
 theorem mapCoalgEquiv_def (e : A ≃ₐ[K] B) :
     (mapCoalgEquiv K e : FiniteDual K B →ₗc[K] FiniteDual K A) = mapCoalgHom K e.toAlgHom := by
   ext; rfl
+
 @[simp, grind =] theorem mapCoalgEquiv_apply (e : A ≃ₐ[K] B) (f : FiniteDual K B) :
     mapCoalgEquiv K e f = mapCoalgHom K e.toAlgHom f := rfl
+
 @[simp] theorem mapCoalgEquiv_symm (e : A ≃ₐ[K] B) :
     (mapCoalgEquiv K e).symm = mapCoalgEquiv K e.symm := by ext; rfl
+
 @[simp] theorem mapCoalgEquiv_refl :
     mapCoalgEquiv K (AlgEquiv.refl : A ≃ₐ[K] A) = CoalgEquiv.refl K (FiniteDual K A) := by
   ext; rfl
+
 @[simp] theorem mapCoalgEquiv_trans (e₁ : A ≃ₐ[K] B) (e₂ : B ≃ₐ[K] C) :
     mapCoalgEquiv K (e₁.trans e₂) = (mapCoalgEquiv K e₂).trans (mapCoalgEquiv K e₁) := by
   ext; rfl
@@ -622,15 +666,20 @@ noncomputable instance instRing : Ring (FiniteDual K H) where
 
 /-- Definitional formula for `1 : Algebra.FiniteDual K H`. -/
 theorem one_def : (1 : FiniteDual K H).toDual = Coalgebra.counit (R := K) (A := H) := rfl
+
 /-- Definitional formula for convolution multiplication on `Algebra.FiniteDual K H`. -/
 theorem mul_def (f g : FiniteDual K H) :
     (f * g).toDual = (WithConv.toConv f.toDual * WithConv.toConv g.toDual).ofConv := rfl
+
 @[simp, grind =] theorem one_apply (x : H) : (1 : FiniteDual K H) x = Coalgebra.counit (R := K) x :=
   rfl
+
 @[grind =] theorem mul_apply (f g : FiniteDual K H) (x : H) :
     (f * g) x =
       LinearMap.mul' K K (_root_.TensorProduct.map f.toDual g.toDual (Coalgebra.comul x)) := rfl
+
 @[simp] theorem toDual_one : (1 : FiniteDual K H).toDual = Coalgebra.counit (R := K) (A := H) := rfl
+
 @[simp] theorem toDual_mul (f g : FiniteDual K H) :
     (f * g).toDual = (WithConv.toConv f.toDual * WithConv.toConv g.toDual).ofConv := rfl
 
@@ -689,7 +738,9 @@ noncomputable instance instBialgebra : Bialgebra K (FiniteDual K H) :=
         Bialgebra.toLinearMap_mulCoalgHom] at h)
 
 private example : (@instRing K H _ _ _).toAddCommGroup = instAddCommGroup := rfl
+
 private example : (@instBialgebra K H _ _ _).toCoalgebra = instCoalgebra K H := rfl
+
 private example :
     (@Algebra.toModule K (FiniteDual K H) _ _ (@instBialgebra K H _ _ _).toAlgebra) =
       instModule := rfl
@@ -700,10 +751,13 @@ variable (K H)
 noncomputable def toConvAlgHom : FiniteDual K H →ₐ[K] WithConv (Module.Dual K H) where
   toFun f := WithConv.toConv f.toDual
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toConvAlgHom`. -/
 theorem toConvAlgHom_def (f : FiniteDual K H) : toConvAlgHom K H f = WithConv.toConv f.toDual := rfl
+
 @[simp, grind =] theorem toConvAlgHom_apply (f : FiniteDual K H) (x : H) :
     (toConvAlgHom K H f).ofConv x = f x := rfl
+
 /-- `Algebra.FiniteDual.toConvAlgHom` is injective. -/
 theorem injective_toConvAlgHom : Function.Injective (toConvAlgHom K H) :=
   fun _ _ h ↦ toDual_injective (congrArg WithConv.ofConv h)
@@ -712,10 +766,12 @@ theorem injective_toConvAlgHom : Function.Injective (toConvAlgHom K H) :=
 noncomputable def toConvLinearMapHom (R' : Type*) [Semiring R'] [Algebra K R'] :
     FiniteDual K H →ₐ[K] WithConv (H →ₗ[K] R') :=
   (AlgHom.convPostcomp (Algebra.ofId K R')).comp (toConvAlgHom K H)
+
 /-- Definitional unfolding of `Algebra.FiniteDual.toConvLinearMapHom`. -/
 theorem toConvLinearMapHom_def (R' : Type*) [Semiring R'] [Algebra K R'] (f : FiniteDual K H) :
     toConvLinearMapHom K H R' f = AlgHom.convPostcomp (Algebra.ofId K R') (toConvAlgHom K H f) :=
   rfl
+
 @[simp, grind =] theorem toConvLinearMapHom_apply (R' : Type*) [Semiring R'] [Algebra K R']
     (f : FiniteDual K H) (x : H) :
     (toConvLinearMapHom K H R' f).ofConv x = algebraMap K R' (f x) := rfl
@@ -726,14 +782,18 @@ variable [FiniteDimensional K H]
 `K`-bialgebra to `TauCeti.ConvolutionDual K H`. -/
 noncomputable def bialgEquivConvolutionDual : FiniteDual K H ≃ₐc[K] TauCeti.ConvolutionDual K H :=
   { equivConvolutionDual K H with map_mul' := fun _ _ ↦ rfl }
+
 /-- Definitional underlying functional of `Algebra.FiniteDual.bialgEquivConvolutionDual`. -/
 theorem bialgEquivConvolutionDual_def (f : FiniteDual K H) :
     (bialgEquivConvolutionDual K H f).ofConv = f.toDual := rfl
+
 @[simp, grind =] theorem bialgEquivConvolutionDual_apply (f : FiniteDual K H) (x : H) :
     (bialgEquivConvolutionDual K H f).ofConv x = f x := rfl
+
 @[simp, grind =] theorem bialgEquivConvolutionDual_symm_apply
     (φ : TauCeti.ConvolutionDual K H) (x : H) :
     ((bialgEquivConvolutionDual K H).symm φ) x = φ.ofConv x := rfl
+
 /-- Underlying coalgebra equivalence of `Algebra.FiniteDual.bialgEquivConvolutionDual`. -/
 theorem bialgEquivConvolutionDual_toCoalgEquiv :
     (bialgEquivConvolutionDual K H).toCoalgEquiv = equivConvolutionDual K H := rfl
@@ -750,13 +810,17 @@ noncomputable def mapBialgHom (φ : H₁ →ₐc[K] H₂) : FiniteDual K H₂ �
     map_one' := ext fun x ↦ by simp [CoalgHomClass.counit_comp_apply]
     map_mul' := fun f g ↦ toDual_injective <| LinearMap.convMul_comp_coalgHom_distrib
       (WithConv.toConv f.toDual) (WithConv.toConv g.toDual) (φ : H₁ →ₗc[K] H₂) }
+
 /-- Definitional underlying functional of `Algebra.FiniteDual.mapBialgHom`. -/
 theorem mapBialgHom_def (φ : H₁ →ₐc[K] H₂) (f : FiniteDual K H₂) :
     (mapBialgHom K φ f).toDual = f.toDual ∘ₗ (φ : H₁ →ₗ[K] H₂) := rfl
+
 @[simp, grind =] theorem mapBialgHom_apply (φ : H₁ →ₐc[K] H₂) (f : FiniteDual K H₂) (x : H₁) :
     mapBialgHom K φ f x = f (φ x) := rfl
+
 @[simp] theorem mapBialgHom_id :
     mapBialgHom K (BialgHom.id K H₁) = BialgHom.id K (FiniteDual K H₁) := by ext; rfl
+
 @[simp] theorem mapBialgHom_comp (ψ : H₂ →ₐc[K] H₃) (φ : H₁ →ₐc[K] H₂) :
     mapBialgHom K (ψ.comp φ) = (mapBialgHom K φ).comp (mapBialgHom K ψ) := by ext; rfl
 
@@ -764,17 +828,22 @@ theorem mapBialgHom_def (φ : H₁ →ₐc[K] H₂) (f : FiniteDual K H₂) :
 noncomputable def mapBialgEquiv (e : H₁ ≃ₐc[K] H₂) : FiniteDual K H₂ ≃ₐc[K] FiniteDual K H₁ :=
   BialgEquiv.ofBialgHom (mapBialgHom K (e : H₁ →ₐc[K] H₂))
     (mapBialgHom K (e.symm : H₂ →ₐc[K] H₁)) (by ext f x; simp) (by ext f y; simp)
+
 /-- Definitional underlying bialgebra homomorphism of `Algebra.FiniteDual.mapBialgEquiv`. -/
 theorem mapBialgEquiv_def (e : H₁ ≃ₐc[K] H₂) :
     (mapBialgEquiv K e : FiniteDual K H₂ →ₐc[K] FiniteDual K H₁) =
       mapBialgHom K (e : H₁ →ₐc[K] H₂) := by ext; rfl
+
 @[simp, grind =] theorem mapBialgEquiv_apply (e : H₁ ≃ₐc[K] H₂) (f : FiniteDual K H₂) (x : H₁) :
     mapBialgEquiv K e f x = mapBialgHom K (e : H₁ →ₐc[K] H₂) f x := rfl
+
 @[simp] theorem mapBialgEquiv_symm (e : H₁ ≃ₐc[K] H₂) :
     (mapBialgEquiv K e).symm = mapBialgEquiv K e.symm := by ext; rfl
+
 @[simp] theorem mapBialgEquiv_refl :
     mapBialgEquiv K (BialgEquiv.refl K H₁) = BialgEquiv.refl K (FiniteDual K H₁) := by
   ext f x; rfl
+
 @[simp] theorem mapBialgEquiv_trans (e₁ : H₁ ≃ₐc[K] H₂) (e₂ : H₂ ≃ₐc[K] H₃) :
     mapBialgEquiv K (e₁.trans e₂) = (mapBialgEquiv K e₂).trans (mapBialgEquiv K e₁) := by
   ext f x; rfl
@@ -896,9 +965,11 @@ noncomputable def groupLikeEquivAlgHom :
 /-- Definitional characterization of `Algebra.FiniteDual.groupLikeEquivAlgHom`. -/
 theorem groupLikeEquivAlgHom_def (g : _root_.GroupLike K (FiniteDual K H)) (x : H) :
     (groupLikeEquivAlgHom K H g).ofConv x = g.val x := rfl
+
 @[simp, grind =] theorem groupLikeEquivAlgHom_apply_apply
     (g : _root_.GroupLike K (FiniteDual K H)) (x : H) :
     (groupLikeEquivAlgHom K H g).ofConv x = g.val x := rfl
+
 @[simp, grind =] theorem groupLikeEquivAlgHom_symm_apply_apply
     (φ : WithConv (H →ₐ[K] K)) (x : H) :
     ((groupLikeEquivAlgHom K H).symm φ).val x = φ.ofConv x := rfl
@@ -908,13 +979,16 @@ theorem groupLikeEquivAlgHom_def (g : _root_.GroupLike K (FiniteDual K H)) (x : 
 noncomputable def groupLikeUnitsEquivAlgHomUnits :
     (_root_.GroupLike K (FiniteDual K H))ˣ ≃* (WithConv (H →ₐ[K] K))ˣ :=
   Units.mapEquiv (groupLikeEquivAlgHom K H)
+
 /-- Definitional characterization of `Algebra.FiniteDual.groupLikeUnitsEquivAlgHomUnits`. -/
 theorem groupLikeUnitsEquivAlgHomUnits_def (u : (_root_.GroupLike K (FiniteDual K H))ˣ) :
     groupLikeUnitsEquivAlgHomUnits K H u =
       Units.map (groupLikeEquivAlgHom K H).toMonoidHom u := rfl
+
 @[simp, grind =] theorem groupLikeUnitsEquivAlgHomUnits_apply_apply
     (u : (_root_.GroupLike K (FiniteDual K H))ˣ) (x : H) :
     ((groupLikeUnitsEquivAlgHomUnits K H u : WithConv (H →ₐ[K] K)).ofConv) x = u.val.val x := rfl
+
 @[simp, grind =] theorem groupLikeUnitsEquivAlgHomUnits_symm_apply_apply
     (φ : (WithConv (H →ₐ[K] K))ˣ) (x : H) :
     ((groupLikeUnitsEquivAlgHomUnits K H).symm φ).val.val x =
@@ -957,14 +1031,17 @@ noncomputable def groupLikeUnitsEquivSubtypeUnits :
     _root_.GroupLike.val_injective v.1.val_inv, _root_.GroupLike.val_injective v.1.inv_val⟩
   left_inv _ := Units.ext (_root_.GroupLike.val_injective rfl)
   right_inv _ := Subtype.ext (Units.ext rfl); map_mul' _ _ := Subtype.ext (Units.ext rfl)
+
 /-- Definitional formula for `Algebra.FiniteDual.groupLikeUnitsEquivSubtypeUnits`. -/
 theorem groupLikeUnitsEquivSubtypeUnits_def (u : (_root_.GroupLike K (FiniteDual K H))ˣ) :
     ((groupLikeUnitsEquivSubtypeUnits K H u : (FiniteDual K H)ˣ) : FiniteDual K H) =
       u.val.val := rfl
+
 @[simp, grind =] theorem groupLikeUnitsEquivSubtypeUnits_apply
     (u : (_root_.GroupLike K (FiniteDual K H))ˣ) (x : H) :
     ((groupLikeUnitsEquivSubtypeUnits K H u : (FiniteDual K H)ˣ) : FiniteDual K H) x =
       u.val.val x := rfl
+
 @[simp, grind =] theorem groupLikeUnitsEquivSubtypeUnits_symm_apply
     (v : { u : (FiniteDual K H)ˣ // _root_.IsGroupLikeElem K (u : FiniteDual K H) }) (x : H) :
     ((groupLikeUnitsEquivSubtypeUnits K H).symm v).val.val x = (v.1 : FiniteDual K H) x := rfl

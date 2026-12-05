@@ -64,31 +64,40 @@ variable (F B) in
 /-- Explicit definitional unfolding of `Polynomial.carlitzGenEnd`. -/
 theorem carlitzGenEnd_def :
     (carlitzGenEnd F B : B → B) = fun x ↦ algebraMap F[X] B X * x + x ^ Nat.card F := rfl
+
 /-- Pointwise evaluation of `Polynomial.carlitzGenEnd`. -/
 @[simp, grind =] theorem carlitzGenEnd_apply (x : B) :
     carlitzGenEnd F B x = algebraMap F[X] B X * x + x ^ Nat.card F := rfl
+
 variable (F B) in
 /-- The Carlitz operator $\Phi_B : F[X] \to_{\mathrm{Alg}_F} \mathrm{End}_F(B)$, defined as the
 unique $F$-algebra homomorphism sending $X$ to `Polynomial.carlitzGenEnd F B`. -/
 noncomputable def carlitzHom : F[X] →ₐ[F] Module.End F B := aeval (carlitzGenEnd F B)
+
 variable (F B) in
 /-- Explicit definitional unfolding of `Polynomial.carlitzHom` via `Polynomial.aeval`. -/
 theorem carlitzHom_def : carlitzHom F B = aeval (carlitzGenEnd F B) := rfl
+
 /-- `Polynomial.carlitzHom` sends a constant polynomial `C c` to scalar multiplication by `c`. -/
 @[simp, grind =] theorem carlitzHom_C (c : F) :
     carlitzHom F B (C c) = algebraMap F (Module.End F B) c := aeval_C (carlitzGenEnd F B) c
+
 /-- Pointwise action of a constant polynomial $C(c)$ under `Polynomial.carlitzHom`. -/
 theorem carlitzHom_C_apply (c : F) (x : B) : carlitzHom F B (C c) x = c • x := by
   rw [carlitzHom_C, Module.algebraMap_end_apply]
+
 /-- `Polynomial.carlitzHom` sends `X` to the Carlitz generator `carlitzGenEnd F B`. -/
 @[simp, grind =] theorem carlitzHom_X : carlitzHom F B X = carlitzGenEnd F B :=
   aeval_X (carlitzGenEnd F B)
+
 /-- Pointwise action of $X$ under `Polynomial.carlitzHom`: $\Phi_B(X)(x) = X \cdot x + x^{|F|}$. -/
 theorem carlitzHom_X_apply (x : B) :
     carlitzHom F B X x = algebraMap F[X] B X * x + x ^ Nat.card F := by
   rw [carlitzHom_X, carlitzGenEnd_apply]
+
 /-- Pointwise identity action $\Phi_B(1)(x) = x$. -/
 theorem carlitzHom_one_apply (x : B) : carlitzHom F B 1 x = x := by rw [map_one, one_apply_eq_self]
+
 /-- Pointwise zero action $\Phi_B(0)(x) = 0$. -/
 theorem carlitzHom_zero_apply (x : B) : carlitzHom F B 0 x = 0 := by
   rw [map_zero, LinearMap.zero_apply]
@@ -97,10 +106,12 @@ theorem carlitzHom_zero_apply (x : B) : carlitzHom F B 0 x = 0 := by
 theorem carlitzHom_add_apply (a b : F[X]) (x : B) :
     carlitzHom F B (a + b) x = carlitzHom F B a x + carlitzHom F B b x := by
   rw [map_add, LinearMap.add_apply]
+
 /-- Pointwise multiplicativity in $a \in F[X]$ for `Polynomial.carlitzHom`. -/
 theorem carlitzHom_mul_apply (a b : F[X]) (x : B) :
     carlitzHom F B (a * b) x = carlitzHom F B a (carlitzHom F B b x) := by
   rw [map_mul, mul_apply_eq_comp]
+
 variable (F B) in
 /-- The $F$-linear Carlitz $a$-torsion submodule $B[a]_C = \ker(\Phi_B(a)) \subseteq B$. -/
 noncomputable def carlitzTorsionSubmodule (a : F[X]) : Submodule F B :=
@@ -110,9 +121,11 @@ variable (F B) in
 /-- Explicit definitional unfolding of `Polynomial.carlitzTorsionSubmodule`. -/
 theorem carlitzTorsionSubmodule_def (a : F[X]) :
     carlitzTorsionSubmodule F B a = LinearMap.ker (carlitzHom F B a) := rfl
+
 /-- Membership characterization of `Polynomial.carlitzTorsionSubmodule`: $\Phi_B(a)(x) = 0$. -/
 @[simp, grind =] theorem mem_carlitzTorsionSubmodule_iff {a : F[X]} {x : B} :
     x ∈ carlitzTorsionSubmodule F B a ↔ carlitzHom F B a x = 0 := Iff.rfl
+
 /-- Divisibility monotonicity: $d \mid a \Rightarrow B[d]_C \subseteq B[a]_C$. -/
 theorem carlitzTorsionSubmodule_le_of_dvd {d a : F[X]} (hda : d ∣ a) :
     carlitzTorsionSubmodule F B d ≤ carlitzTorsionSubmodule F B a := by
@@ -154,18 +167,23 @@ variable {F : Type*} [Field F] [Finite F]
 variable (F) in
 /-- The universal Carlitz polynomial $C_a(Y) := \Phi_{F[X][Y]}(a)(Y) \in (F[X])[Y]$. -/
 noncomputable def carlitzPoly (a : F[X]) : Polynomial F[X] := carlitzHom F (Polynomial F[X]) a X
+
 variable (F) in
 /-- Explicit definitional unfolding of `Polynomial.carlitzPoly`. -/
 theorem carlitzPoly_def (a : F[X]) : carlitzPoly F a = carlitzHom F (Polynomial F[X]) a X := rfl
+
 /-- The universal Carlitz polynomial at $0$ is $0$. -/
 @[simp] theorem carlitzPoly_zero : carlitzPoly F 0 = 0 := by simp [carlitzPoly_def]
+
 /-- The universal Carlitz polynomial at $1$ is $X$. -/
 @[simp] theorem carlitzPoly_one : carlitzPoly F 1 = X := by simp [carlitzPoly_def]
+
 /-- The universal Carlitz polynomial at a constant $C(c)$ is $C(C(c)) \cdot X$. -/
 @[simp] theorem carlitzPoly_C (c : F) : carlitzPoly F (C c) = C (C c) * X := by
   rw [carlitzPoly_def, carlitzHom_C_apply,
     ← IsScalarTower.algebraMap_smul F[X] c (X : Polynomial F[X]),
     Polynomial.algebraMap_eq, smul_eq_C_mul]
+
 /-- The universal Carlitz polynomial at $X$ is $C(X) \cdot X + X^{|F|}$. -/
 @[simp] theorem carlitzPoly_X : carlitzPoly F X = C (X : F[X]) * X + X ^ Nat.card F := by
   rw [carlitzPoly_def, carlitzHom_X_apply, Polynomial.algebraMap_eq]
@@ -177,6 +195,7 @@ $\Phi_B(a)(b)$ on every commutative $F[X]$-algebra $B$. -/
     aeval b (carlitzPoly F a) = carlitzHom F B a b := by
   have h := algHom_carlitzHom (F := F) (aeval b : Polynomial F[X] →ₐ[F[X]] B) a X
   rwa [← carlitzPoly_def, aeval_X] at h
+
 /-- Evaluating $C_a$ at $x \in F[X]$ recovers $\Phi_{F[X]}(a)(x)$. -/
 @[simp] theorem eval_carlitzPoly (a x : F[X]) :
     (carlitzPoly F a).eval x = carlitzHom F F[X] a x := by
@@ -197,6 +216,7 @@ theorem isQLinearized_carlitzPoly (a : F[X]) : (carlitzPoly F a).IsQLinearized (
     | succ k ih =>
       rw [pow_succ', carlitzHom_mul_apply, carlitzHom_X_apply, Polynomial.algebraMap_eq]
       exact (ih.C_mul X).add ih.pow_natCard
+
 /-- Every universal Carlitz polynomial vanishes at $0$: $C_a(0) = 0$. -/
 theorem eval_zero_carlitzPoly (a : F[X]) : (carlitzPoly F a).eval 0 = 0 :=
   (isQLinearized_carlitzPoly a).eval_zero Finite.one_lt_card
@@ -204,17 +224,21 @@ theorem eval_zero_carlitzPoly (a : F[X]) : (carlitzPoly F a).eval 0 = 0 :=
 /-- The indeterminate $X$ divides every universal Carlitz polynomial $C_a$ in $(F[X])[X]$. -/
 theorem X_dvd_carlitzPoly (a : F[X]) : X ∣ carlitzPoly F a := by
   rw [X_dvd_iff, coeff_zero_eq_eval_zero, eval_zero_carlitzPoly]
+
 /-- Additivity of $a \mapsto C_a$ in $a \in F[X]$. -/
 theorem carlitzPoly_add (a b : F[X]) :
     carlitzPoly F (a + b) = carlitzPoly F a + carlitzPoly F b := by
   rw [carlitzPoly_def, carlitzHom_add_apply, ← carlitzPoly_def, ← carlitzPoly_def]
+
 /-- $F$-homogeneity of $a \mapsto C_a$ for $c \in F$ and $a \in F[X]$. -/
 theorem carlitzPoly_smul (c : F) (a : F[X]) : carlitzPoly F (c • a) = c • carlitzPoly F a := by
   rw [carlitzPoly_def, map_smul, LinearMap.smul_apply, ← carlitzPoly_def]
+
 /-- **Symbolic composition of Carlitz polynomials**: $C_a(C_b(X)) = C_{a b}(X)$ in $(F[X])[X]$. -/
 theorem carlitzPoly_comp (a b : F[X]) :
     (carlitzPoly F a).comp (carlitzPoly F b) = carlitzPoly F (a * b) := by
   rw [comp_eq_aeval, aeval_carlitzPoly, carlitzPoly_def, ← carlitzHom_mul_apply, ← carlitzPoly_def]
+
 /-- Universal Carlitz polynomials commute under polynomial composition. -/
 theorem carlitzPoly_comp_comm (a b : F[X]) :
     (carlitzPoly F a).comp (carlitzPoly F b) = (carlitzPoly F b).comp (carlitzPoly F a) := by
@@ -225,6 +249,7 @@ theorem carlitzPoly_dvd_of_dvd {d a : F[X]} (hda : d ∣ a) : carlitzPoly F d �
   rcases hda with ⟨m, rfl⟩
   obtain ⟨H, hH⟩ := X_dvd_carlitzPoly (F := F) m
   rw [mul_comm d m, ← carlitzPoly_comp, hH, mul_comp, X_comp]; exact dvd_mul_right _ _
+
 private theorem carlitzPoly_X_pow_props (k : ℕ) :
     (carlitzPoly F (X ^ k)).natDegree = Nat.card F ^ k ∧
       (carlitzPoly F (X ^ k)).leadingCoeff = 1 ∧
@@ -266,6 +291,7 @@ private theorem carlitzPoly_X_pow_props (k : ℕ) :
   | monomial k c =>
     rw [← C_mul_X_pow_eq_monomial, ← smul_eq_C_mul, carlitzPoly_smul,
       AddMonoidAlgebra.coeff_smul_apply, (carlitzPoly_X_pow_props k).2.2, smul_eq_C_mul]
+
 private theorem coeff_carlitzPoly_of_natDegree_le (a : F[X]) {m : ℕ} (hm : a.natDegree ≤ m) :
     (carlitzPoly F a).natDegree ≤ Nat.card F ^ m ∧
       (carlitzPoly F a).coeff (Nat.card F ^ m) = C (a.coeff m) := by
@@ -304,9 +330,11 @@ theorem natDegree_carlitzPoly {a : F[X]} (ha : a ≠ 0) :
   have ⟨hle, htop⟩ := coeff_carlitzPoly_of_natDegree_le a le_rfl
   refine le_antisymm hle (le_natDegree_of_ne_zero ?_)
   rw [htop, coeff_natDegree]; exact C_ne_zero.mpr (leadingCoeff_ne_zero.mpr ha)
+
 /-- For every nonzero $a \in F[X]$, $C_a \neq 0$ in $(F[X])[X]$. -/
 theorem carlitzPoly_ne_zero {a : F[X]} (ha : a ≠ 0) : carlitzPoly F a ≠ 0 :=
   fun h0 ↦ ha (by rw [← coeff_carlitzPoly_one a, h0, coeff_zero])
+
 /-- The universal Carlitz polynomial $C_a$ vanishes iff $a = 0$. -/
 @[simp] theorem carlitzPoly_eq_zero_iff {a : F[X]} : carlitzPoly F a = 0 ↔ a = 0 :=
   ⟨fun h ↦ Classical.not_not.mp fun ha ↦ carlitzPoly_ne_zero ha h, fun h ↦ h ▸ carlitzPoly_zero⟩
@@ -315,6 +343,7 @@ theorem carlitzPoly_ne_zero {a : F[X]} (ha : a ≠ 0) : carlitzPoly F a ≠ 0 :=
 theorem degree_carlitzPoly {a : F[X]} (ha : a ≠ 0) :
     (carlitzPoly F a).degree = (Nat.card F ^ a.natDegree : ℕ) := by
   rw [degree_eq_natDegree (carlitzPoly_ne_zero ha), natDegree_carlitzPoly ha]
+
 /-- For nonzero $a \in F[X]$, $\mathrm{lc}(C_a) = C(\mathrm{lc}(a))$ in $(F[X])[X]$. -/
 theorem leadingCoeff_carlitzPoly {a : F[X]} (ha : a ≠ 0) :
     (carlitzPoly F a).leadingCoeff = C a.leadingCoeff := by
@@ -326,6 +355,7 @@ theorem leadingCoeff_carlitzPoly {a : F[X]} (ha : a ≠ 0) :
   by_cases ha : a = 0
   · subst ha; simp [Monic.def]
   · rw [Monic.def, Monic.def, leadingCoeff_carlitzPoly ha, ← C_1, C_inj]
+
 /-- The formal derivative of $C_a(X) \in (F[X])[X]$ is the constant $a \in F[X]$. -/
 @[simp] theorem derivative_carlitzPoly (a : F[X]) : derivative (carlitzPoly F a) = C a := by
   have hq : 1 < Nat.card F := Finite.one_lt_card
@@ -371,65 +401,88 @@ section Basic
 variable {F B : Type*}
 /-- Unwrapping `toCarlitz x` recovers `x`. -/
 @[simp] theorem ofCarlitz_toCarlitz (x : B) : (toCarlitz x : Carlitz F B).ofCarlitz = x := rfl
+
 /-- Wrapping `x.ofCarlitz` recovers `x`. -/
 @[simp] theorem toCarlitz_ofCarlitz (x : Carlitz F B) : toCarlitz x.ofCarlitz = x := rfl
+
 /-- Extensionality for `Carlitz F B` via `.ofCarlitz`. -/
 @[ext] protected theorem ext {x y : Carlitz F B} (h : x.ofCarlitz = y.ofCarlitz) : x = y := by
   cases x; cases y; cases h; rfl
+
 variable (F B) in
 /-- Canonical equivalence between `Carlitz F B` and `B`. -/
 def equiv : Carlitz F B ≃ B := ⟨ofCarlitz, toCarlitz, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Forward action of `Carlitz.equiv`. -/
 @[simp] theorem equiv_apply (x : Carlitz F B) : equiv F B x = x.ofCarlitz := rfl
+
 /-- Inverse action of `Carlitz.equiv`. -/
 @[simp] theorem equiv_symm_apply (x : B) : (equiv F B).symm x = toCarlitz x := rfl
+
 /-- `Carlitz F B` inherits `Nontrivial` from `B`. -/
 instance instNontrivial [Nontrivial B] : Nontrivial (Carlitz F B) := (equiv F B).nontrivial
+
 /-- `Carlitz F B` inherits `Finite` from `B`. -/
 instance instFinite [Finite B] : Finite (Carlitz F B) := Finite.of_equiv B (equiv F B).symm
+
 /-- `Carlitz F B` inherits its additive commutative group structure from `B`. -/
 instance instAddCommGroup [AddCommGroup B] : AddCommGroup (Carlitz F B) := (equiv F B).addCommGroup
+
 variable (F B) in
 /-- Canonical additive isomorphism `Carlitz F B ≃+ B`. -/
 def addEquiv [AddCommGroup B] : Carlitz F B ≃+ B := (equiv F B).addEquiv
+
 /-- Forward action of `Carlitz.addEquiv`. -/
 @[simp] theorem addEquiv_apply [AddCommGroup B] (x : Carlitz F B) :
     addEquiv F B x = x.ofCarlitz := rfl
+
 /-- Inverse action of `Carlitz.addEquiv`. -/
 @[simp] theorem addEquiv_symm_apply [AddCommGroup B] (x : B) :
     (addEquiv F B).symm x = toCarlitz x := rfl
+
 /-- Zero unwraps to `0` under `.ofCarlitz`. -/
 @[simp] theorem ofCarlitz_zero [AddCommGroup B] : (0 : Carlitz F B).ofCarlitz = 0 := rfl
+
 /-- Wrapping `0` yields `0` in `Carlitz F B`. -/
 @[simp] theorem toCarlitz_zero [AddCommGroup B] : (toCarlitz 0 : Carlitz F B) = 0 := rfl
+
 /-- `.ofCarlitz` preserves addition. -/
 @[simp] theorem ofCarlitz_add [AddCommGroup B] (x y : Carlitz F B) :
     (x + y).ofCarlitz = x.ofCarlitz + y.ofCarlitz := rfl
+
 /-- `toCarlitz` preserves addition. -/
 @[simp] theorem toCarlitz_add [AddCommGroup B] (x y : B) :
     (toCarlitz (x + y) : Carlitz F B) = toCarlitz x + toCarlitz y := rfl
+
 /-- `.ofCarlitz` preserves negation. -/
 @[simp] theorem ofCarlitz_neg [AddCommGroup B] (x : Carlitz F B) :
     (-x).ofCarlitz = -x.ofCarlitz := rfl
+
 /-- `.ofCarlitz` preserves subtraction. -/
 @[simp] theorem ofCarlitz_sub [AddCommGroup B] (x y : Carlitz F B) :
     (x - y).ofCarlitz = x.ofCarlitz - y.ofCarlitz := rfl
+
 /-- `x.ofCarlitz = 0` iff `x = 0` in `Carlitz F B`. -/
 @[simp] theorem ofCarlitz_eq_zero [AddCommGroup B] {x : Carlitz F B} : x.ofCarlitz = 0 ↔ x = 0 :=
   ⟨fun h ↦ Carlitz.ext h, fun h ↦ by rw [h, ofCarlitz_zero]⟩
+
 /-- `Carlitz F B` inherits its base $F$-module structure from `B`. -/
 instance instModuleBase [Semiring F] [AddCommGroup B] [Module F B] : Module F (Carlitz F B) :=
   (addEquiv F B).module F
+
 variable (F B) in
 /-- Canonical $F$-linear isomorphism `Carlitz F B ≃ₗ[F] B`. -/
 def linearEquiv [Semiring F] [AddCommGroup B] [Module F B] : Carlitz F B ≃ₗ[F] B :=
   (addEquiv F B).linearEquiv F
+
 /-- Forward action of `Carlitz.linearEquiv`. -/
 @[simp] theorem linearEquiv_apply [Semiring F] [AddCommGroup B] [Module F B] (x : Carlitz F B) :
     linearEquiv F B x = x.ofCarlitz := rfl
+
 /-- Inverse action of `Carlitz.linearEquiv`. -/
 @[simp] theorem linearEquiv_symm_apply [Semiring F] [AddCommGroup B] [Module F B] (x : B) :
     (linearEquiv F B).symm x = toCarlitz x := rfl
+
 /-- Base scalar action `c • x` in `Carlitz F B` unwraps to `c • x.ofCarlitz`. -/
 @[simp] theorem ofCarlitz_smul_base [Semiring F] [AddCommGroup B] [Module F B] (c : F)
     (x : Carlitz F B) : (c • x).ofCarlitz = c • x.ofCarlitz := rfl
@@ -441,12 +494,15 @@ variable {F B : Type*} [Field F] [Finite F] [CommRing B] [Algebra F B] [Algebra 
 /-- Scalar action of $F[X]$ on `Carlitz F B` via the Carlitz operator $\Phi_B(a)$. -/
 noncomputable instance instSMulPoly : SMul F[X] (Carlitz F B) where
   smul a x := toCarlitz (carlitzHom F B a x.ofCarlitz)
+
 /-- Unwrapping `a • x` in `Carlitz F B` gives $\Phi_B(a)(x.\mathrm{ofCarlitz})$. -/
 @[simp, grind =] theorem ofCarlitz_smul (a : F[X]) (x : Carlitz F B) :
     (a • x).ofCarlitz = carlitzHom F B a x.ofCarlitz := rfl
+
 /-- Wrapping $\Phi_B(a)(x)$ gives `a • toCarlitz x` in `Carlitz F B`. -/
 @[simp] theorem toCarlitz_carlitzHom (a : F[X]) (x : B) :
     (toCarlitz (carlitzHom F B a x) : Carlitz F B) = a • toCarlitz x := rfl
+
 /-- Left $F[X]$-module structure on `Carlitz F B` given by $a \bullet x = \Phi_B(a)(x)$. -/
 noncomputable instance instModulePoly : Module F[X] (Carlitz F B) where
   one_smul x := Carlitz.ext <| by rw [ofCarlitz_smul, carlitzHom_one_apply]
@@ -458,22 +514,27 @@ noncomputable instance instModulePoly : Module F[X] (Carlitz F B) where
   add_smul a b x := Carlitz.ext <| by rw [ofCarlitz_smul, carlitzHom_add_apply, ofCarlitz_add,
     ofCarlitz_smul, ofCarlitz_smul]
   zero_smul x := Carlitz.ext <| by rw [ofCarlitz_smul, carlitzHom_zero_apply, ofCarlitz_zero]
+
 /-- Scalar-tower compatibility between $F$ and $F[X]$ on `Carlitz F B`. -/
 instance instIsScalarTower : IsScalarTower F F[X] (Carlitz F B) where
   smul_assoc c a x := Carlitz.ext <| by
     rw [ofCarlitz_smul, map_smul, LinearMap.smul_apply, ofCarlitz_smul_base, ofCarlitz_smul]
+
 variable (F B) in
 /-- The Carlitz $a$-torsion $F[X]$-submodule $B[a]_C \subseteq \mathrm{Carlitz}(F, B)$, defined as
 `Submodule.torsionBy F[X] (Carlitz F B) a` with its automatic $(F[X] / (a))$-module structure. -/
 noncomputable abbrev torsion (a : F[X]) : Submodule F[X] (Carlitz F B) :=
   Submodule.torsionBy F[X] (Carlitz F B) a
+
 variable (F B) in
 /-- Explicit definitional unfolding of `Carlitz.torsion`. -/
 theorem torsion_def (a : F[X]) : torsion F B a = Submodule.torsionBy F[X] (Carlitz F B) a := rfl
+
 /-- Membership characterization of `Carlitz.torsion`: $\Phi_B(a)(x.\mathrm{ofCarlitz}) = 0$. -/
 @[grind =] theorem mem_torsion_iff {a : F[X]} {x : Carlitz F B} :
     x ∈ torsion F B a ↔ carlitzHom F B a x.ofCarlitz = 0 := by
   rw [Submodule.mem_torsionBy_iff, ← ofCarlitz_eq_zero, ofCarlitz_smul]
+
 /-- Divisibility monotonicity for `Carlitz.torsion`: $d \mid a \Rightarrow B[d]_C \le B[a]_C$. -/
 theorem torsion_le_of_dvd {d a : F[X]} (hda : d ∣ a) : torsion F B d ≤ torsion F B a :=
   Submodule.torsionBy_le_torsionBy_of_dvd (R := F[X]) (M := Carlitz F B) d a hda
@@ -489,9 +550,11 @@ noncomputable def torsionLinearEquivSubmodule (a : F[X]) :
   right_inv _ := Subtype.ext rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Forward coercion of `Carlitz.torsionLinearEquivSubmodule`. -/
 @[simp] theorem coe_torsionLinearEquivSubmodule_apply {a : F[X]} (x : torsion F B a) :
     (torsionLinearEquivSubmodule F B a x : B) = x.1.ofCarlitz := rfl
+
 /-- Inverse coercion of `Carlitz.torsionLinearEquivSubmodule`. -/
 @[simp] theorem coe_torsionLinearEquivSubmodule_symm_apply {a : F[X]}
     (y : carlitzTorsionSubmodule F B a) :
@@ -511,14 +574,17 @@ variable (F L) in
 /-- The specialization $C_a^L(X) \in L[X]$ obtained by mapping the coefficients of $C_a(X)$ along
 $\iota : F[X] \to L$. -/
 noncomputable def carlitzPolyMap (a : F[X]) : L[X] := (carlitzPoly F a).map (algebraMap F[X] L)
+
 variable (F L) in
 /-- Explicit definitional unfolding of `Polynomial.carlitzPolyMap`. -/
 theorem carlitzPolyMap_def (a : F[X]) :
     carlitzPolyMap F L a = (carlitzPoly F a).map (algebraMap F[X] L) := rfl
+
 /-- Evaluating $C_a^L$ at $x \in L$ recovers $\Phi_L(a)(x)$. -/
 @[simp] theorem eval_carlitzPolyMap [Algebra F L] [IsScalarTower F F[X] L] (a : F[X]) (x : L) :
     (carlitzPolyMap F L a).eval x = carlitzHom F L a x := by
   rw [carlitzPolyMap_def, eval_map, ← aeval_def, aeval_carlitzPoly]
+
 /-- When $\iota : F[X] \to L$ is injective and $a \neq 0$,
 $\deg(C_a^L) = \lvert F \rvert^{\deg(a)}$. -/
 theorem natDegree_carlitzPolyMap (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
@@ -526,6 +592,7 @@ theorem natDegree_carlitzPolyMap (hinj : Function.Injective (algebraMap F[X] L))
   rw [carlitzPolyMap_def, natDegree_map_of_leadingCoeff_ne_zero, natDegree_carlitzPoly ha]
   rw [leadingCoeff_carlitzPoly ha]
   exact fun h0 ↦ leadingCoeff_ne_zero.mpr ha (C_eq_zero.mp (hinj (h0.trans (map_zero _).symm)))
+
 /-- When $\iota : F[X] \to L$ is injective and $a \neq 0$, the leading coefficient of $C_a^L$ in
 $L[X]$ equals $\iota(\mathrm{lc}(a)) \in L$. -/
 theorem leadingCoeff_carlitzPolyMap (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
@@ -543,10 +610,12 @@ theorem carlitzPolyMap_ne_zero (hinj : Function.Injective (algebraMap F[X] L)) {
   have hlc := leadingCoeff_carlitzPolyMap (F := F) (L := L) hinj ha
   rw [h0, leadingCoeff_zero] at hlc
   exact leadingCoeff_ne_zero.mpr ha (C_eq_zero.mp (hinj (hlc.symm.trans (map_zero _).symm)))
+
 /-- The formal derivative of $C_a^L(X) \in L[X]$ is the constant polynomial $\iota(a) \in L[X]$. -/
 @[simp] theorem derivative_carlitzPolyMap (a : F[X]) :
     derivative (carlitzPolyMap F L a) = C (algebraMap F[X] L a) := by
   rw [carlitzPolyMap_def, derivative_map, derivative_carlitzPoly, Polynomial.map_C]
+
 /-- Divisibility $d \mid a$ in $F[X]$ implies $C_d^L \mid C_a^L$ in $L[X]$. -/
 theorem carlitzPolyMap_dvd_of_dvd {d a : F[X]} (hda : d ∣ a) :
     carlitzPolyMap F L d ∣ carlitzPolyMap F L a :=
@@ -576,6 +645,7 @@ theorem finite_carlitzTorsionSubmodule (hinj : Function.Injective (algebraMap F[
     ((Polynomial.finite_setOfPred_isRoot (carlitzPolyMap_ne_zero hinj ha)).subset fun x hx ↦ by
       rwa [Set.mem_ofPred_eq, IsRoot.def, eval_carlitzPolyMap,
         ← mem_carlitzTorsionSubmodule_iff])
+
 /-- If $C_a^L$ splits into linear factors over $L$, then $\lvert L[a]_C \rvert =
 \lvert F \rvert^{\deg(a)}$. -/
 theorem natCard_carlitzTorsionSubmodule_of_splits (hinj : Function.Injective (algebraMap F[X] L))
@@ -593,6 +663,7 @@ theorem natCard_carlitzTorsionSubmodule_of_splits (hinj : Function.Injective (al
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
     Multiset.toFinset_card_of_nodup (nodup_roots (separable_carlitzPolyMap hinj ha)),
     ← hsplits.natDegree_eq_card_roots, natDegree_carlitzPolyMap hinj ha]
+
 /-- If $C_a^L$ splits into linear factors over $L$, then $\dim_F(L[a]_C) = \deg(a)$. -/
 theorem finrank_carlitzTorsionSubmodule_of_splits (hinj : Function.Injective (algebraMap F[X] L))
     {a : F[X]} (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) :
@@ -618,6 +689,7 @@ private theorem natCard_quotient_span_eq_pow_natDegree {F : Type*} [Field F] [Fi
   have : Module.Finite F (F[X] ⧸ Ideal.span {a}) := (AdjoinRoot.powerBasis ha).finite
   rw [Module.natCard_eq_pow_finrank (K := F) (V := F[X] ⧸ Ideal.span {a}),
     finrank_quotient_span_eq_natDegree]
+
 private lemma exists_torsionBy_annihilator_eq_span
     {R M : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
     [AddCommGroup M] [Module R M] {a : R} (ha : a ≠ 0)
@@ -723,9 +795,11 @@ $u \in (F[X] / (a))^\times$. -/
 noncomputable def torsionAutOfUnits {a : F[X]} (u : (F[X] ⧸ Ideal.span {a})ˣ) :
     torsion F B a ≃ₗ[F[X]] torsion F B a :=
   (DistribMulAction.toLinearEquiv (F[X] ⧸ Ideal.span {a}) (torsion F B a) u).restrictScalars F[X]
+
 /-- Pointwise evaluation of `torsionAutOfUnits u`. -/
 @[simp] theorem torsionAutOfUnits_apply_apply {a : F[X]} (u : (F[X] ⧸ Ideal.span {a})ˣ)
     (x : torsion F B a) : torsionAutOfUnits u x = (u : F[X] ⧸ Ideal.span {a}) • x := rfl
+
 /-- On a representative $m \in F[X]$, `torsionAutOfUnits u` acts via $\Phi_B(m)$. -/
 theorem torsionAutOfUnits_mk {a m : F[X]} (u : (F[X] ⧸ Ideal.span {a})ˣ)
     (hu : (u : F[X] ⧸ Ideal.span {a}) = Ideal.Quotient.mk (Ideal.span {a}) m)
@@ -733,6 +807,7 @@ theorem torsionAutOfUnits_mk {a m : F[X]} (u : (F[X] ⧸ Ideal.span {a})ˣ)
     (torsionAutOfUnits u x : Carlitz F B).ofCarlitz = carlitzHom F B m x.1.ofCarlitz := by
   rw [torsionAutOfUnits_apply_apply, hu, Submodule.torsionBy.mk_ideal_smul, SetLike.val_smul,
     ofCarlitz_smul]
+
 /-- Upgrade an $F[X]$-linear automorphism of `Carlitz.torsion F B a` to an $(F[X] / (a))$-linear
 automorphism. -/
 def torsionAutToQuot {a : F[X]} (g : torsion F B a ≃ₗ[F[X]] torsion F B a) :
@@ -740,9 +815,11 @@ def torsionAutToQuot {a : F[X]} (g : torsion F B a ≃ₗ[F[X]] torsion F B a) :
   { g with
     map_smul' := fun q x ↦ by
       obtain ⟨m, rfl⟩ := Ideal.Quotient.mk_surjective q; exact g.map_smul m x }
+
 /-- Forward evaluation of `torsionAutToQuot g`. -/
 @[simp] theorem torsionAutToQuot_apply {a : F[X]} (g : torsion F B a ≃ₗ[F[X]] torsion F B a)
     (x : torsion F B a) : torsionAutToQuot g x = g x := rfl
+
 /-- Inverse evaluation of `torsionAutToQuot g`. -/
 @[simp] theorem torsionAutToQuot_symm_apply {a : F[X]} (g : torsion F B a ≃ₗ[F[X]] torsion F B a)
     (x : torsion F B a) : (torsionAutToQuot g).symm x = g.symm x := rfl
@@ -757,12 +834,14 @@ theorem finite_torsion (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]
     Finite (torsion F L a) := by
   have := Polynomial.finite_carlitzTorsionSubmodule (F := F) (L := L) hinj ha
   exact Finite.of_equiv _ (torsionLinearEquivSubmodule F L a).toEquiv.symm
+
 /-- If $C_a^L$ splits over $L$, then $\lvert L[a]_C \rvert = \lvert F \rvert^{\deg(a)}$. -/
 theorem natCard_torsion_of_splits (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
     (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) :
     Nat.card (torsion F L a) = Nat.card F ^ a.natDegree := by
   rw [Nat.card_congr (torsionLinearEquivSubmodule F L a).toEquiv,
     natCard_carlitzTorsionSubmodule_of_splits hinj ha hsplits]
+
 /-- If $C_a^L$ splits over $L$, then $\dim_F(L[a]_C) = \deg(a)$. -/
 theorem finrank_torsion_of_splits (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
     (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) :
@@ -788,16 +867,19 @@ theorem exists_torsion_generator_of_splits (hinj : Function.Injective (algebraMa
       Polynomial.natDegree_pow, Polynomial.natDegree_pow]
     exact (Nat.pow_lt_pow_iff_right Finite.one_lt_card).mpr
       (Nat.mul_lt_mul_of_pos_right (Nat.sub_lt he1 zero_lt_one) hp.irreducible.natDegree_pos)
+
 /-- Chosen primitive torsion generator $\lambda_a \in L[a]_C$ when $C_a^L$ splits over $L$. -/
 noncomputable def torsionGenerator (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
     (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) : torsion F L a :=
   (exists_torsion_generator_of_splits hinj ha hsplits).choose
+
 /-- `Carlitz.torsionGenerator` has exact Carlitz annihilator $(a)$ in $F[X]$. -/
 theorem torsionGenerator_spec (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
     (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) :
     Ideal.torsionOf F[X] (Carlitz F L) (torsionGenerator hinj ha hsplits : Carlitz F L) =
       Ideal.span {a} :=
   (exists_torsion_generator_of_splits hinj ha hsplits).choose_spec
+
 /-- **Hayes--Carlitz cyclic $F[X]$-linear isomorphism**: $\overline{m} \mapsto m \bullet \lambda_a$
 gives $F[X] / (a) \simeq_{F[X]} L[a]_C$ when $C_a^L$ splits over $L$ ($a \neq 0$). -/
 noncomputable def torsionEquivQuot (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
@@ -815,6 +897,7 @@ noncomputable def torsionEquivQuot (hinj : Function.Injective (algebraMap F[X] L
       have hcard : Nat.card (torsion F L a) = Nat.card (F[X] ⧸ Ideal.span {a}) := by
         rw [natCard_torsion_of_splits hinj ha hsplits, natCard_quotient_span_eq_pow_natDegree ha]
       exact bijective_liftQ_toSpanSingleton (torsionGenerator_spec hinj ha hsplits) hcard _)
+
 /-- On a coset `m mod (a)`, `torsionEquivQuot` acts by `m • torsionGenerator`. -/
 @[simp] theorem torsionEquivQuot_apply_mk (hinj : Function.Injective (algebraMap F[X] L))
     {a : F[X]} (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) (m : F[X]) :
@@ -830,11 +913,13 @@ noncomputable def torsionQuotLinearEquiv (hinj : Function.Injective (algebraMap 
     map_smul' := fun q x ↦ by
       obtain ⟨m, rfl⟩ := Ideal.Quotient.mk_surjective q
       exact (torsionEquivQuot hinj ha hsplits).map_smul m x }
+
 /-- Forward action of `torsionQuotLinearEquiv`. -/
 @[simp] theorem torsionQuotLinearEquiv_apply (hinj : Function.Injective (algebraMap F[X] L))
     {a : F[X]} (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits)
     (q : F[X] ⧸ Ideal.span {a}) :
     torsionQuotLinearEquiv hinj ha hsplits q = torsionEquivQuot hinj ha hsplits q := rfl
+
 /-- Inverse action of `torsionQuotLinearEquiv`. -/
 @[simp] theorem torsionQuotLinearEquiv_symm_apply (hinj : Function.Injective (algebraMap F[X] L))
     {a : F[X]} (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) (x : torsion F L a) :
@@ -847,6 +932,7 @@ theorem free_torsion_of_splits (hinj : Function.Injective (algebraMap F[X] L)) {
     (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits) :
     Module.Free (F[X] ⧸ Ideal.span {a}) (torsion F L a) :=
   Module.Free.of_equiv (torsionQuotLinearEquiv hinj ha hsplits)
+
 /-- When $C_a^L$ splits over $L$ ($a \neq 0$) and $\deg(a) > 0$, `Carlitz.torsion F L a` has
 $(F[X] / (a))$-finrank $1$. -/
 theorem finrank_quot_torsion_of_splits (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]}
@@ -890,6 +976,7 @@ noncomputable def torsionAutMulEquivUnits (hinj : Function.Injective (algebraMap
     change ((u * v : (F[X] ⧸ Ideal.span {a})ˣ) : F[X] ⧸ Ideal.span {a}) • x =
       (u : F[X] ⧸ Ideal.span {a}) • ((v : F[X] ⧸ Ideal.span {a}) • x)
     rw [Units.val_mul, mul_smul]
+
 /-- Forward evaluation of `torsionAutMulEquivUnits`: sends `u` to `torsionAutOfUnits u`. -/
 @[simp] theorem torsionAutMulEquivUnits_apply (hinj : Function.Injective (algebraMap F[X] L))
     {a : F[X]} (ha : a ≠ 0) (hsplits : (carlitzPolyMap F L a).Splits)
@@ -901,16 +988,19 @@ theorem natCard_torsion_of_isAlgClosed [IsAlgClosed L]
     (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]} (ha : a ≠ 0) :
     Nat.card (torsion F L a) = Nat.card F ^ a.natDegree :=
   natCard_torsion_of_splits hinj ha (IsAlgClosed.splits _)
+
 /-- Over `[IsAlgClosed L]`, $\dim_F(L[a]_C) = \deg(a)$ for $a \neq 0$. -/
 theorem finrank_torsion_of_isAlgClosed [IsAlgClosed L]
     (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]} (ha : a ≠ 0) :
     Module.finrank F (torsion F L a) = a.natDegree :=
   finrank_torsion_of_splits hinj ha (IsAlgClosed.splits _)
+
 /-- Over `[IsAlgClosed L]`, $F[X] / (a) \simeq_{F[X]} L[a]_C$ for $a \neq 0$. -/
 noncomputable def torsionEquivQuotOfIsAlgClosed [IsAlgClosed L]
     (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]} (ha : a ≠ 0) :
     (F[X] ⧸ Ideal.span {a}) ≃ₗ[F[X]] torsion F L a :=
   torsionEquivQuot hinj ha (IsAlgClosed.splits _)
+
 /-- Over `[IsAlgClosed L]`, $(F[X] / (a))^\times \simeq^* \mathrm{Aut}_{F[X]}(L[a]_C)$. -/
 noncomputable def torsionAutMulEquivUnitsOfIsAlgClosed [IsAlgClosed L]
     (hinj : Function.Injective (algebraMap F[X] L)) {a : F[X]} (ha : a ≠ 0) :
@@ -929,8 +1019,10 @@ section Witnesses
 
 private theorem zmodTwo_poly_add_self (p : (ZMod 2)[X]) : p + p = 0 := by
   rw [← two_smul (ZMod 2) p, show (2 : ZMod 2) = 0 from by decide, zero_smul]
+
 private theorem zmodTwo_polyPoly_add_self (P : Polynomial (ZMod 2)[X]) : P + P = 0 := by
   rw [← two_smul (ZMod 2) P, show (2 : ZMod 2) = 0 from by decide, zero_smul]
+
 /-- Explicit expansion of the universal Carlitz polynomial $C_{T^2 + T}(Y)$ over $\mathbb{F}_2$:
 $C_{T^2 + T}(Y) = (T^2 + T) Y + (T^2 + T + 1) Y^2 + Y^4$ in $\mathbb{F}_2[T][Y]$. -/
 theorem carlitzPoly_zmodTwo_X_sq_add_X :
@@ -959,6 +1051,7 @@ theorem one_mem_carlitzTorsionSubmodule_zmodTwo_X_sq_add_X :
   calc (X ^ 2 + X : (ZMod 2)[X]) + (X ^ 2 + X + 1) + 1
       = ((X ^ 2 + X) + (X ^ 2 + X)) + (1 + 1) := by ring
     _ = 0 := by rw [zmodTwo_poly_add_self, zmodTwo_poly_add_self, add_zero]
+
 /-- Concrete negative witness over $\mathbb{F}_2[T]$: $1 \notin \mathbb{F}_2[T][T]_C$. -/
 theorem one_notMem_carlitzTorsionSubmodule_zmodTwo_X :
     (1 : (ZMod 2)[X]) ∉ carlitzTorsionSubmodule (ZMod 2) (ZMod 2)[X] X := by
@@ -974,6 +1067,7 @@ theorem one_notMem_carlitzTorsionSubmodule_zmodTwo_X_add_one :
   rw [mem_carlitzTorsionSubmodule_iff, carlitzHom_add_apply, carlitzHom_X_apply,
     carlitzHom_one_apply, Algebra.algebraMap_self, RingHom.id_apply, mul_one, one_pow]
   intro h; rw [add_assoc, zmodTwo_poly_add_self, add_zero] at h; exact X_ne_zero h
+
 /-- Concrete negative witness over $\mathbb{F}_2[T]$: $T^2 \notin \mathbb{F}_2[T][T^2 + T]_C$. -/
 theorem X_sq_notMem_carlitzTorsionSubmodule_zmodTwo_X_sq_add_X :
     (X ^ 2 : (ZMod 2)[X]) ∉ carlitzTorsionSubmodule (ZMod 2) (ZMod 2)[X] (X ^ 2 + X) := by

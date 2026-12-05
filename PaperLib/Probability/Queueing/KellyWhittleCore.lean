@@ -49,19 +49,25 @@ namespace ProbabilityTheory
 
 section TupleHelpers
 private abbrev e1 {J : ℕ} (i : Fin J) : Fin J → ℕ := Pi.single i 1
+
 private lemma add_e1_inj {J : ℕ} (n : Fin J → ℕ) {i j : Fin J} (h : n + e1 i = n + e1 j) :
     i = j := by have hi := congr_fun (add_left_cancel h) i; by_contra hij; simp [e1, hij] at hi
+
 private lemma add_e1_ne_self {J : ℕ} (n : Fin J → ℕ) (j : Fin J) : n + e1 j ≠ n := fun h ↦ by
   have hj := congr_fun h j; simp [e1] at hj
+
 private lemma sub_e1_add_e1 {J : ℕ} {n : Fin J → ℕ} {i : Fin J} (hi : 0 < n i) :
     n - e1 i + e1 i = n := by
   ext k; by_cases hki : k = i; · subst hki; simp [e1]; omega
   · simp [e1, hki]
+
 private lemma add_e1_sub_e1 {J : ℕ} (n : Fin J → ℕ) (i : Fin J) : n + e1 i - e1 i = n := by
   ext k; by_cases hki : k = i <;> simp [e1, hki]
+
 private lemma sum_add_e1 {J : ℕ} (n : Fin J → ℕ) (j : Fin J) :
     ∑ k : Fin J, (n + e1 j) k = (∑ k : Fin J, n k) + 1 := by
   change ∑ k : Fin J, (n k + e1 j k) = _; rw [sum_add_distrib, Finset.sum_pi_single']; simp
+
 private lemma pair_add_e1_uniq {J : ℕ} (m : Fin J → ℕ) {i j a b : Fin J} (hab : a ≠ b)
     (heq : m + e1 j + e1 a = m + e1 i + e1 b) : a = i ∧ b = j := by
   have hc : e1 j + e1 a = e1 i + e1 b := add_left_cancel (by rwa [← add_assoc, ← add_assoc])
@@ -76,6 +82,7 @@ private lemma pair_add_e1_uniq {J : ℕ} (m : Fin J → ℕ) {i j a b : Fin J} (
   have hb : e1 b = e1 j :=
     add_left_cancel (a := e1 a) (by simpa only [add_comm (e1 j)] using hc.symm)
   exact ⟨rfl, add_e1_inj m (congrArg (m + ·) hb)⟩
+
 private lemma prod_pow_add_e1 {R : Type*} [CommMonoid R] {J : ℕ} (a : Fin J → R)
     (n : Fin J → ℕ) (j : Fin J) :
     ∏ k : Fin J, a k ^ (n + e1 j) k = a j * ∏ k : Fin J, a k ^ n k := by
@@ -84,6 +91,7 @@ private lemma prod_pow_add_e1 {R : Type*} [CommMonoid R] {J : ℕ} (a : Fin J �
   · change a j ^ (n j + e1 j j) = _; simp [e1, pow_succ']
   · refine prod_congr rfl fun k hk ↦ ?_
     change a k ^ (n k + e1 j k) = _; simp [e1, ne_of_mem_erase hk]
+
 private lemma sum_erase_comm {J : ℕ} (f : Fin J → Fin J → ℝ) :
     ∑ i : Fin J, ∑ j ∈ univ.erase i, f i j = ∑ j : Fin J, ∑ i ∈ univ.erase j, f i j := by
   have h1 : ∀ i : Fin J, ∑ j ∈ univ.erase i, f i j = ∑ j : Fin J, if j ≠ i then f i j else 0 :=
@@ -91,9 +99,11 @@ private lemma sum_erase_comm {J : ℕ} (f : Fin J → Fin J → ℝ) :
   have h2 : ∀ j : Fin J, ∑ i ∈ univ.erase j, f i j = ∑ i : Fin J, if j ≠ i then f i j else 0 :=
     fun j ↦ by rw [← sum_filter]; congr 1; ext i; simp [ne_comm]
   simp_rw [h1, h2]; exact Finset.sum_comm
+
 private lemma hasSum_of_ite_eq {α : Type*} [DecidableEq α] (a : α) (v : ℝ) (f : α → ℝ)
     (hf : ∀ x, f x = if x = a then v else 0) : HasSum f v := by
   rw [show f = fun x ↦ if x = a then v else 0 from funext hf]; exact hasSum_ite_eq a v
+
 private lemma eq_sub_e1_add_e1 {J : ℕ} {m n : Fin J → ℕ} {i j : Fin J}
     (hnj : 0 < n j) (heq : m + e1 j = n + e1 i) : m = n - e1 j + e1 i := by
   ext k; have hk := congr_fun heq k
@@ -102,6 +112,7 @@ private lemma eq_sub_e1_add_e1 {J : ℕ} {m n : Fin J → ℕ} {i j : Fin J}
   · subst hkj; simp [e1, hki] at hk ⊢; omega
   · subst hki; simp [e1, hkj] at hk ⊢; omega
   · simp [e1, hkj, hki] at hk ⊢; omega
+
 private lemma sum_transfer_eval {J : ℕ} (c : Fin J → Fin J → (Fin J → ℕ) → ℝ)
     (m : Fin J → ℕ) {i j : Fin J} (hij : i ≠ j) :
     ∑ a : Fin J, ∑ b ∈ univ.erase a,
@@ -132,6 +143,7 @@ noncomputable def kwOpenRate (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : 
     ∑ i : Fin J, ∑ j ∈ univ.erase i,
       if 0 < n i ∧ n' + (Pi.single i 1 : Fin J → ℕ) = n + (Pi.single j 1 : Fin J → ℕ) then
         mu i.succ * P i.succ j.succ * (psi (n - (Pi.single i 1 : Fin J → ℕ)) / phi n) else 0
+
 lemma kwOpenRate_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J + 1) → ℝ)
     (psi phi : (Fin J → ℕ) → ℝ) (n n' : Fin J → ℕ) :
     kwOpenRate P mu psi phi n n' =
@@ -143,6 +155,7 @@ lemma kwOpenRate_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J +
         if 0 < n i ∧ n' + (Pi.single i 1 : Fin J → ℕ) = n + (Pi.single j 1 : Fin J → ℕ) then
           mu i.succ * P i.succ j.succ * (psi (n - (Pi.single i 1 : Fin J → ℕ)) / phi n)
         else 0 := rfl
+
 @[simp, grind =] lemma kwOpenRate_self (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ)
     (mu : Fin (J + 1) → ℝ) (psi phi : (Fin J → ℕ) → ℝ) (n : Fin J → ℕ) :
     kwOpenRate P mu psi phi n n = 0 := by
@@ -152,6 +165,7 @@ lemma kwOpenRate_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J +
     zero_add, zero_add]
   exact sum_eq_zero fun i _ ↦ sum_eq_zero fun j hj ↦
     ite_eq_right fun h ↦ ne_of_mem_erase hj (add_e1_inj n h.2).symm
+
 @[simp, grind =] lemma kwOpenRate_arrival (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ)
     (mu : Fin (J + 1) → ℝ) (psi phi : (Fin J → ℕ) → ℝ) (n : Fin J → ℕ) (j : Fin J) :
     kwOpenRate P mu psi phi n (n + (Pi.single j 1 : Fin J → ℕ)) =
@@ -171,6 +185,7 @@ lemma kwOpenRate_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J +
       have hs := congr_arg (fun f ↦ ∑ m : Fin J, f m) h
       rw [sum_add_e1, sum_add_e1, sum_add_e1] at hs; omega
   rw [h1, h2, h3, add_zero, add_zero]
+
 @[simp, grind =] lemma kwOpenRate_departure (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ)
     (mu : Fin (J + 1) → ℝ) (psi phi : (Fin J → ℕ) → ℝ) (n' : Fin J → ℕ) (i : Fin J) :
     kwOpenRate P mu psi phi (n' + (Pi.single i 1 : Fin J → ℕ)) n' =
@@ -191,6 +206,7 @@ lemma kwOpenRate_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J +
       have hs := congr_arg (fun f ↦ ∑ m : Fin J, f m) h
       rw [sum_add_e1, sum_add_e1, sum_add_e1] at hs; omega
   rw [h1, h2, h3, zero_add, add_zero]
+
 /-- Internal routing transition rate from `m + Pi.single i 1` to `m + Pi.single j 1` (`i ≠ j`). -/
 lemma kwOpenRate_transfer (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin (J + 1) → ℝ)
     (psi phi : (Fin J → ℕ) → ℝ) (m : Fin J → ℕ) {i j : Fin J} (hij : i ≠ j) :
@@ -209,6 +225,7 @@ lemma kwOpenRate_transfer (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (mu : Fin
       rw [sum_add_e1, sum_add_e1, sum_add_e1] at hs; omega
   rw [h1, h2, zero_add, zero_add]
   exact sum_transfer_eval (fun a b u ↦ mu a.succ * P a.succ b.succ * (psi u / phi (m + e1 i))) m hij
+
 /-- Nonnegativity of `ProbabilityTheory.kwOpenRate`. -/
 theorem kwOpenRate_nonneg {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ} {mu : Fin (J + 1) → ℝ}
     {psi phi : (Fin J → ℕ) → ℝ} (hP : ∀ u v, 0 ≤ P u v) (hmu : ∀ u, 0 ≤ mu u)
@@ -227,6 +244,7 @@ theorem kwOpenRate_nonneg {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ} {mu : Fin
     · exact mul_nonneg (mul_nonneg (hmu i.succ) (hP i.succ j.succ))
         (div_nonneg (hpsi _) (hphi n).le)
     · exact le_rfl
+
 /-- Continuous-time off-diagonal transition rate of a closed Kelly–Whittle network with `J`
 stations on constant-population levels `{n | ∑ j, n j = N}`. -/
 noncomputable def kwClosedRate (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ)
@@ -234,16 +252,19 @@ noncomputable def kwClosedRate (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → 
   ∑ i : Fin J, ∑ j ∈ univ.erase i,
     if 0 < n i ∧ n' + (Pi.single i 1 : Fin J → ℕ) = n + (Pi.single j 1 : Fin J → ℕ) then
       mu i * P i j * (psi (n - (Pi.single i 1 : Fin J → ℕ)) / psi n) else 0
+
 lemma kwClosedRate_def (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ) (psi : (Fin J → ℕ) → ℝ)
     (n n' : Fin J → ℕ) :
     kwClosedRate P mu psi n n' = ∑ i : Fin J, ∑ j ∈ univ.erase i,
       if 0 < n i ∧ n' + (Pi.single i 1 : Fin J → ℕ) = n + (Pi.single j 1 : Fin J → ℕ) then
         mu i * P i j * (psi (n - (Pi.single i 1 : Fin J → ℕ)) / psi n) else 0 := rfl
+
 @[simp, grind =] lemma kwClosedRate_self (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ)
     (psi : (Fin J → ℕ) → ℝ) (n : Fin J → ℕ) : kwClosedRate P mu psi n n = 0 := by
   rw [kwClosedRate_def]
   exact sum_eq_zero fun i _ ↦ sum_eq_zero fun j hj ↦
     ite_eq_right fun h ↦ ne_of_mem_erase hj (add_e1_inj n h.2).symm
+
 /-- Internal routing transition rate of `ProbabilityTheory.kwClosedRate` from `m + Pi.single i 1`
 to `m + Pi.single j 1` (`i ≠ j`). -/
 lemma kwClosedRate_transfer (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ)
@@ -252,6 +273,7 @@ lemma kwClosedRate_transfer (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ
       mu i * P i j * (psi m / psi (m + (Pi.single i 1 : Fin J → ℕ))) := by
   rw [kwClosedRate_def]
   exact sum_transfer_eval (fun a b u ↦ mu a * P a b * (psi u / psi (m + e1 i))) m hij
+
 /-- `ProbabilityTheory.kwClosedRate` vanishes between configurations with different total
 populations. -/
 lemma kwClosedRate_eq_zero_of_sum_ne (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin J → ℝ)
@@ -260,6 +282,7 @@ lemma kwClosedRate_eq_zero_of_sum_ne (P : Matrix (Fin J) (Fin J) ℝ) (mu : Fin 
   rw [kwClosedRate_def]
   refine sum_eq_zero fun i _ ↦ sum_eq_zero fun j _ ↦ ite_eq_right fun ⟨_, heq⟩ ↦ hne ?_
   have hs := congr_arg (fun f ↦ ∑ k : Fin J, f k) heq; rw [sum_add_e1, sum_add_e1] at hs; omega
+
 /-- Nonnegativity of `ProbabilityTheory.kwClosedRate`. -/
 theorem kwClosedRate_nonneg {P : Matrix (Fin J) (Fin J) ℝ} {mu : Fin J → ℝ}
     {psi : (Fin J → ℕ) → ℝ} (hP : ∀ i j, 0 ≤ P i j) (hmu : ∀ i, 0 ≤ mu i)
@@ -278,23 +301,30 @@ variable {J : ℕ}
 /-- Open Kelly–Whittle traffic equation `lam j = P 0 j.succ + ∑ i, lam i * P i.succ j.succ`. -/
 def IsKellyTrafficSolution (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) (lam : Fin J → ℝ) : Prop :=
   ∀ j : Fin J, lam j = P 0 j.succ + ∑ i : Fin J, lam i * P i.succ j.succ
+
 @[simp, grind =] lemma isKellyTrafficSolution_iff
     {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ} {lam : Fin J → ℝ} :
     IsKellyTrafficSolution P lam ↔
       ∀ j : Fin J, lam j = P 0 j.succ + ∑ i : Fin J, lam i * P i.succ j.succ := Iff.rfl
+
 /-- Internal station-to-station substochastic routing matrix `P_sub i j = P i.succ j.succ`. -/
 def kwSubRoutingMatrix (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) : Matrix (Fin J) (Fin J) ℝ :=
   Matrix.of fun i j ↦ P i.succ j.succ
+
 lemma kwSubRoutingMatrix_def (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ) :
     kwSubRoutingMatrix P = Matrix.of fun i j ↦ P i.succ j.succ := rfl
+
 @[simp, grind =] lemma kwSubRoutingMatrix_apply (P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ)
     (i j : Fin J) : kwSubRoutingMatrix P i j = P i.succ j.succ := rfl
+
 /-- Closed Kelly–Whittle traffic equation `lam j = ∑ i, lam i * P i j`. -/
 def IsClosedTrafficSolution (P : Matrix (Fin J) (Fin J) ℝ) (lam : Fin J → ℝ) : Prop :=
   ∀ j : Fin J, lam j = ∑ i : Fin J, lam i * P i j
+
 @[simp, grind =] lemma isClosedTrafficSolution_iff {P : Matrix (Fin J) (Fin J) ℝ}
     {lam : Fin J → ℝ} :
     IsClosedTrafficSolution P lam ↔ ∀ j : Fin J, lam j = ∑ i : Fin J, lam i * P i j := Iff.rfl
+
 /-- Outside-flux conservation: for any traffic solution `lam` of a row-1-sum matrix `P`, total
 departure flux to `0` equals total arrival probability `1 - P 0 0`. -/
 theorem sum_mul_exit_eq_one_sub_zero_zero {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -309,6 +339,7 @@ theorem sum_mul_exit_eq_one_sub_zero_zero {P : Matrix (Fin (J + 1)) (Fin (J + 1)
   have hi : ∀ i : Fin J, ∑ j : Fin J, P i.succ j.succ = 1 - P i.succ 0 := fun i ↦ by
     have h := hP_row i.succ; rw [Fin.sum_univ_succ] at h; linarith
   simp_rw [h0, hi, mul_sub, mul_one, sum_sub_distrib] at hsum; linarith
+
 /-- Exact survival-plus-exit decomposition for powers of `kwSubRoutingMatrix P`:
 `(∑ j, (P_sub^k) i j) + ∑ s < k, (P_sub^s *ᵥ q₀) i = 1`, where `q₀ m = P m.succ 0`. -/
 theorem sum_kwSubRoutingMatrix_pow_add_eq_one {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -328,6 +359,7 @@ theorem sum_kwSubRoutingMatrix_pow_add_eq_one {P : Matrix (Fin (J + 1)) (Fin (J 
       simp_rw [kwSubRoutingMatrix_apply, h1, mul_sub, mul_one, sum_sub_distrib, Matrix.mulVec,
         dotProduct]
     rw [hstep, sum_range_succ]; linarith
+
 private lemma matrix_pow_nonneg {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℝ}
     (hA : ∀ i j, 0 ≤ A i j) : ∀ m i j, 0 ≤ (A ^ m) i j := fun m ↦ by
   induction m with
@@ -335,11 +367,13 @@ private lemma matrix_pow_nonneg {n : Type*} [Fintype n] [DecidableEq n] {A : Mat
   | succ m ih =>
     intro i j; rw [pow_succ, Matrix.mul_apply]
     exact sum_nonneg fun c _ ↦ mul_nonneg (ih i c) (hA c j)
+
 private lemma exists_pos_of_sum_mul_pos {n : Type*} [Fintype n] {f g : n → ℝ}
     (hf : ∀ i, 0 ≤ f i) (hsum : 0 < ∑ i : n, f i * g i) : ∃ i : n, 0 < f i ∧ 0 < g i := by
   by_contra h; push Not at h
   exact hsum.not_ge (sum_nonpos fun i _ ↦ (hf i).eq_or_lt.elim
     (fun h0 ↦ by rw [← h0, zero_mul]) (fun hp ↦ mul_nonpos_of_nonneg_of_nonpos (hf i) (h i hp)))
+
 private lemma reachZero_within_univ {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
     (hP_nonneg : ∀ u v, 0 ≤ P u v) (hP_irr : ∀ u v : Fin (J + 1), ∃ m : ℕ, 0 < (P ^ m) u v)
     (u : Fin (J + 1)) : ∃ t ≤ J, 0 < (P ^ t) u 0 := by
@@ -383,6 +417,7 @@ private lemma reachZero_within_univ {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
     le_antisymm ((card_le_univ _).trans_eq (Fintype.card_fin (J + 1))) (by simpa using hcard J)
   have hu : u ∈ reach J := (eq_univ_of_card (reach J) (by simp [hall])) ▸ mem_univ u
   exact (mem_filter.mp hu).2
+
 private lemma exists_subMatrix_exit_pos {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
     (hP_nonneg : ∀ u v, 0 ≤ P u v) :
     ∀ s : ℕ, ∀ u : Fin J, 0 < (P ^ (s + 1)) u.succ 0 →
@@ -403,6 +438,7 @@ private lemma exists_subMatrix_exit_pos {P : Matrix (Fin (J + 1)) (Fin (J + 1)) 
         exact sum_nonneg fun x _ ↦ mul_nonneg (hsub_nn r m x) (hP_nonneg x.succ 0)
       exact lt_of_lt_of_le (mul_pos hv1 hr)
         (single_le_sum (fun m _ ↦ mul_nonneg (hP_nonneg u.succ m.succ) (hvec_nn m)) (mem_univ w))
+
 /-- Strict `ℓ^∞` row-sum contraction `∑ j, |(P_sub ^ (J + 1)) i j| < 1` for every station `i`,
 valid for any row-stochastic irreducible routing matrix `P`. -/
 theorem sum_abs_kwSubRoutingMatrix_pow_lt_one {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -422,6 +458,7 @@ theorem sum_abs_kwSubRoutingMatrix_pow_lt_one {P : Matrix (Fin (J + 1)) (Fin (J 
       ((kwSubRoutingMatrix P ^ m) *ᵥ (fun x ↦ P x.succ 0)) i :=
     lt_of_lt_of_le hrpos (single_le_sum (fun m _ ↦ hterm_nn m) (mem_range.mpr (by omega)))
   linarith [sum_kwSubRoutingMatrix_pow_add_eq_one hP_row (J + 1) i]
+
 /-- Uniqueness of solutions to `IsKellyTrafficSolution P` across all signed vectors `Fin J → ℝ`,
 proved by `ℓ¹` contraction against `‖P_sub ^ (J + 1)‖_∞ < 1`. -/
 theorem eq_of_isKellyTrafficSolution {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -459,6 +496,7 @@ theorem eq_of_isKellyTrafficSolution {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ
   have hzero : ∑ j : Fin J, |δ j| = 0 := by nlinarith
   ext j; exact sub_eq_zero.mp (abs_eq_zero.mp
     ((sum_eq_zero_iff_of_nonneg fun i _ ↦ abs_nonneg (δ i)).mp hzero j (mem_univ j)))
+
 private lemma exists_pos_stationary_vec_of_irreducible {n : ℕ} [NeZero n]
     {P : Matrix (Fin n) (Fin n) ℝ} (hP_nonneg : ∀ i j, 0 ≤ P i j)
     (hP_row : ∀ i : Fin n, ∑ j : Fin n, P i j = 1)
@@ -498,12 +536,14 @@ private lemma exists_pos_stationary_vec_of_irreducible {n : ℕ} [NeZero n]
     have hreal : ∀ i, ((π {i}).toNNReal : ℝ) = (π {i}).toReal := fun i ↦
       ENNReal.coe_toNNReal_eq_toReal (π {i})
     simpa only [Matrix.vecMul, dotProduct, hM_real, hreal] using hj
+
 private lemma kellyTraffic_of_stationary_vec {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
     {v : Fin (J + 1) → ℝ} (hv0 : v 0 ≠ 0) (hv_eq : v ᵥ* P = v) :
     IsKellyTrafficSolution P (fun j ↦ v j.succ / v 0) := fun j ↦ by
   have hj := congr_fun hv_eq j.succ; simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at hj
   dsimp only; rw [← hj, add_div, mul_div_cancel_left₀ _ hv0, sum_div]
   congr 1; exact sum_congr rfl fun i _ ↦ (div_mul_eq_mul_div _ _ _).symm
+
 /-- Existence and uniqueness of the solution to `IsKellyTrafficSolution P`, via
 `PositiveRecurrence.lean` on the canonical finite Markov kernel for `P`. -/
 theorem existsUnique_isKellyTrafficSolution {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -514,6 +554,7 @@ theorem existsUnique_isKellyTrafficSolution {P : Matrix (Fin (J + 1)) (Fin (J + 
   obtain ⟨v, hv_pos, _, hv_eq⟩ := exists_pos_stationary_vec_of_irreducible hP_nonneg hP_row hP_irr
   have hsol := kellyTraffic_of_stationary_vec (hv_pos 0).ne' hv_eq
   exact ⟨_, hsol, fun lam' hlam' ↦ eq_of_isKellyTrafficSolution hP_nonneg hP_row hP_irr hlam' hsol⟩
+
 /-- Strict positivity `0 < lam j` of the unique open Kelly–Whittle traffic solution. -/
 theorem isKellyTrafficSolution_pos {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
     (hP_nonneg : ∀ u v, 0 ≤ P u v)
@@ -524,6 +565,7 @@ theorem isKellyTrafficSolution_pos {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
   rw [eq_of_isKellyTrafficSolution hP_nonneg hP_row hP_irr hlam
     (kellyTraffic_of_stationary_vec (hv_pos 0).ne' hv_eq)]
   exact div_pos (hv_pos j.succ) (hv_pos 0)
+
 /-- Existence of a strictly positive traffic solution `lam` (`∑ j, lam j = 1`) for an irreducible
 row-stochastic closed routing matrix `P : Matrix (Fin J) (Fin J) ℝ` (`[NeZero J]`). -/
 theorem exists_pos_isClosedTrafficSolution [NeZero J] {P : Matrix (Fin J) (Fin J) ℝ}
@@ -542,29 +584,37 @@ variable {J : ℕ}
 /-- Stationary product weight `phi n * ∏ j, (mu0 * rho j) ^ (n j)` for state `n : Fin J → ℕ`. -/
 def kwStatWeight (phi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ) (n : Fin J → ℕ) : ℝ :=
   phi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j)
+
 lemma kwStatWeight_def (phi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ) (n : Fin J → ℕ) :
     kwStatWeight phi mu0 rho n = phi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j) := rfl
+
 @[simp, grind =] lemma kwStatWeight_apply (phi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ)
     (n : Fin J → ℕ) : kwStatWeight phi mu0 rho n = phi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j) :=
   rfl
+
 theorem kwStatWeight_pos {phi : (Fin J → ℕ) → ℝ} {mu0 : ℝ} {rho : Fin J → ℝ}
     (hphi : ∀ n, 0 < phi n) (hmu0 : 0 < mu0) (hrho : ∀ j, 0 < rho j) (n : Fin J → ℕ) :
     0 < kwStatWeight phi mu0 rho n :=
   mul_pos (hphi n) (prod_pos fun j _ ↦ pow_pos (mul_pos hmu0 (hrho j)) (n j))
+
 /-- Palm / departure-potential weight `psi n * ∏ j, (mu0 * rho j) ^ (n j)`. -/
 def kwPalmWeight (psi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ) (n : Fin J → ℕ) : ℝ :=
   psi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j)
+
 lemma kwPalmWeight_def (psi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ) (n : Fin J → ℕ) :
     kwPalmWeight psi mu0 rho n = psi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j) := rfl
+
 @[simp, grind =] lemma kwPalmWeight_apply (psi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ)
     (n : Fin J → ℕ) : kwPalmWeight psi mu0 rho n = psi n * ∏ j : Fin J, (mu0 * rho j) ^ (n j) :=
   rfl
+
 private lemma statWeight_mul_step_rate {psi phi : (Fin J → ℕ) → ℝ} {mu0 : ℝ} {rho : Fin J → ℝ}
     (m : Fin J → ℕ) (i : Fin J) (mu_i lam_i p : ℝ) (hphi : phi (m + e1 i) ≠ 0) (hmu : mu_i ≠ 0)
     (hrho : rho i = lam_i / mu_i) :
     kwStatWeight phi mu0 rho (m + e1 i) * (mu_i * p * (psi m / phi (m + e1 i))) =
       mu0 * (lam_i * p) * kwPalmWeight psi mu0 rho m := by
   rw [kwStatWeight_apply, prod_pow_add_e1, kwPalmWeight_apply, hrho]; field_simp [hphi, hmu]
+
 /-- **Station-local balance for open Kelly–Whittle networks**: at any state `n` with `0 < n j`,
 total stationary inflow into `n` via an arrival to station `j` equals total stationary outflow from
 `n` via a departure from station `j`. -/
@@ -611,6 +661,7 @@ theorem kwOpenRate_station_local_balance {P : Matrix (Fin (J + 1)) (Fin (J + 1))
         1 - P j.succ j.succ by linarith]
   simpa only [add_mul, mul_add, sum_mul, mul_sum] using
     congrArg (fun t ↦ mu 0 * t * kwPalmWeight psi (mu 0) rho m) htot
+
 /-- **Outside local balance for open Kelly–Whittle networks**: at any state `n`, total stationary
 inflow from departures to `0` equals total stationary outflow from external arrivals from `0`. -/
 theorem kwOpenRate_outside_local_balance {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -635,6 +686,7 @@ theorem kwOpenRate_outside_local_balance {P : Matrix (Fin (J + 1)) (Fin (J + 1))
     have h := hP_row 0; rw [Fin.sum_univ_succ] at h; linarith
   simpa only [sum_mul, mul_sum] using congrArg (fun t ↦ mu 0 * t * kwPalmWeight psi (mu 0) rho n)
     ((sum_mul_exit_eq_one_sub_zero_zero hP_row hlam).trans h0.symm)
+
 private lemma hasSum_ite_sub_e1 {J : ℕ} (n : Fin J → ℕ) (j : Fin J) (g : (Fin J → ℕ) → ℝ) :
     HasSum (fun m : Fin J → ℕ ↦ if n = m + e1 j then g m else 0)
       (if 0 < n j then g (n - e1 j) else 0) := by
@@ -649,6 +701,7 @@ private lemma hasSum_ite_sub_e1 {J : ℕ} (n : Fin J → ℕ) (j : Fin J) (g : (
     have hz : (fun m : Fin J → ℕ ↦ if n = m + e1 j then g m else 0) = 0 := funext fun m ↦
       ite_eq_right fun h ↦ hnj <| by have hc := congr_fun h j; simp [e1] at hc; omega
     rw [hz]; exact hasSum_zero
+
 private lemma hasSum_ite_pair_in {J : ℕ} (n : Fin J → ℕ) {i j : Fin J} (hij : i ≠ j)
     (g : (Fin J → ℕ) → ℝ) :
     HasSum (fun m : Fin J → ℕ ↦ if 0 < m i ∧ n + e1 i = m + e1 j then g m else 0)
@@ -667,6 +720,7 @@ private lemma hasSum_ite_pair_in {J : ℕ} (n : Fin J → ℕ) {i j : Fin J} (hi
       funext fun m ↦ ite_eq_right fun ⟨_, heq'⟩ ↦ hnj <| by
         have hc := congr_fun heq' j; simp [e1, hij] at hc; omega
     rw [hz]; exact hasSum_zero
+
 private lemma hasSum_ite_pair_out {J : ℕ} (n : Fin J → ℕ) (j i : Fin J) (c : ℝ) :
     HasSum (fun m : Fin J → ℕ ↦ if 0 < n j ∧ m + e1 j = n + e1 i then c else 0)
       (if 0 < n j then c else 0) := by
@@ -680,6 +734,7 @@ private lemma hasSum_ite_pair_out {J : ℕ} (n : Fin J → ℕ) (j i : Fin J) (c
   · rw [ite_eq_right hnj]
     rw [show (fun m : Fin J → ℕ ↦ if 0 < n j ∧ m + e1 j = n + e1 i then c else 0) = 0 from
       funext fun _ ↦ ite_eq_right fun ⟨h, _⟩ ↦ hnj h]; exact hasSum_zero
+
 private lemma hasSum_transfer_in_gen {J : ℕ} (n : Fin J → ℕ)
     (F : Fin J → Fin J → (Fin J → ℕ) → ℝ) (G : Fin J → Fin J → ℝ)
     (hG : ∀ j, 0 < n j → ∀ i ∈ univ.erase j, F i j (n - e1 j + e1 i) = G j i) :
@@ -695,6 +750,7 @@ private lemma hasSum_transfer_in_gen {J : ℕ} (n : Fin J → ℕ)
       · rw [ite_eq_left hnj]; exact sum_congr rfl fun i hi ↦ by rw [ite_eq_left hnj, hG j hnj i hi]
       · rw [ite_eq_right hnj]; exact sum_eq_zero fun _ _ ↦ ite_eq_right hnj
     rwa [heq] at hs).congr_fun fun _ ↦ (sum_erase_comm _).symm
+
 private lemma hasSum_transfer_out_gen {J : ℕ} (n : Fin J → ℕ) (C G : Fin J → Fin J → ℝ)
     (hG : ∀ j, 0 < n j → ∀ i ∈ univ.erase j, C j i = G j i) :
     HasSum (fun m : Fin J → ℕ ↦ ∑ j : Fin J, ∑ i ∈ univ.erase j,
@@ -708,10 +764,12 @@ private lemma hasSum_transfer_out_gen {J : ℕ} (n : Fin J → ℕ) (C G : Fin J
       · rw [ite_eq_left hnj]; exact sum_congr rfl fun i hi ↦ by rw [ite_eq_left hnj, hG j hnj i hi]
       · rw [ite_eq_right hnj]; exact sum_eq_zero fun _ _ ↦ ite_eq_right hnj
     rwa [heq] at hs
+
 private lemma sum_ite_add_ite {J : ℕ} (p : Fin J → Prop) [DecidablePred p] (f g : Fin J → ℝ) :
     (∑ j : Fin J, if p j then f j else 0) + (∑ j : Fin J, if p j then g j else 0) =
       ∑ j ∈ univ.filter p, (f j + g j) := by
   rw [← sum_add_distrib, sum_filter]; exact sum_congr rfl fun j _ ↦ by split_ifs <;> simp
+
 /-- **Global balance for open Kelly–Whittle networks**: for every state `n : Fin J → ℕ`, the total
 incoming stationary flux `∑' m, w(m) q(m, n)` equals the total outgoing stationary flux
 `w(n) * ∑' m, q(n, m)`. -/
@@ -801,6 +859,7 @@ theorem kwOpenRate_global_balance {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
   · exact sum_congr rfl fun j hj ↦
       kwOpenRate_station_local_balance hP_row hlam hmu hphi hrho (mem_filter.mp hj).2
   · exact kwOpenRate_outside_local_balance hP_row hlam hmu hphi hrho n
+
 /-- **Station-local balance for closed Kelly–Whittle networks**: at any state `n` with `0 < n j`,
 stationary inflow to `n` via an internal arrival to `j` equals stationary outflow via a departure
 from `j`. -/
@@ -840,13 +899,18 @@ section NormalizingConstantsAndNorton
 variable {J : ℕ}
 /-- Explicit finite set `{n : Fin J → ℕ | ∑ j, n j = N}` of population-`N` network states. -/
 def kwLevelFinset (J N : ℕ) : Finset (Fin J → ℕ) := Finset.finAntidiagonal J N
+
 lemma kwLevelFinset_def (J N : ℕ) : kwLevelFinset J N = Finset.finAntidiagonal J N := rfl
+
 @[simp, grind =] lemma mem_kwLevelFinset {J N : ℕ} {n : Fin J → ℕ} :
     n ∈ kwLevelFinset J N ↔ ∑ j : Fin J, n j = N := Finset.mem_finAntidiagonal
+
 @[simp, grind =] lemma kwLevelFinset_zero (J : ℕ) : kwLevelFinset J 0 = {0} := by
   ext n; simp [Finset.sum_eq_zero_iff, funext_iff]
+
 lemma kwLevelFinset_eq_piAntidiag (J N : ℕ) :
     kwLevelFinset J N = Finset.piAntidiag (univ : Finset (Fin J)) N := by ext n; simp
+
 /-- Closed-network **global balance** on `kwLevelFinset J N`: for every `n ∈ kwLevelFinset J N`,
 total stationary inflow into `n` over level `N` equals total stationary outflow from `n`. -/
 theorem kwClosedRate_global_balance {P : Matrix (Fin J) (Fin J) ℝ} {mu : Fin J → ℝ}
@@ -894,13 +958,17 @@ theorem kwClosedRate_global_balance {P : Matrix (Fin J) (Fin J) ℝ} {mu : Fin J
   rw [h_in_fin, h_out_fin, h_in.tsum_eq, h_out.tsum_eq, mul_sum]
   exact sum_congr rfl fun j hj ↦
     kwClosedRate_station_local_balance mu0 hP_row hlam hmu hpsi hrho (mem_filter.mp hj).2
+
 /-- Level-`N` normalizing constant `∑ n ∈ kwLevelFinset J N, w n * ∏ j, rho j ^ (n j)`. -/
 def kwNormConst (w : (Fin J → ℕ) → ℝ) (rho : Fin J → ℝ) (N : ℕ) : ℝ :=
   ∑ n ∈ kwLevelFinset J N, w n * ∏ j : Fin J, rho j ^ n j
+
 lemma kwNormConst_def (w : (Fin J → ℕ) → ℝ) (rho : Fin J → ℝ) (N : ℕ) :
     kwNormConst w rho N = ∑ n ∈ kwLevelFinset J N, w n * ∏ j : Fin J, rho j ^ n j := rfl
+
 @[simp, grind =] lemma kwNormConst_zero (w : (Fin J → ℕ) → ℝ) (rho : Fin J → ℝ) :
     kwNormConst w rho 0 = w 0 := by simp [kwNormConst_def]
+
 theorem kwNormConst_pos [NeZero J] {w : (Fin J → ℕ) → ℝ} {rho : Fin J → ℝ}
     (hw : ∀ n, 0 < w n) (hrho : ∀ j, 0 < rho j) (N : ℕ) : 0 < kwNormConst w rho N := by
   rw [kwNormConst_def]
@@ -908,6 +976,7 @@ theorem kwNormConst_pos [NeZero J] {w : (Fin J → ℕ) → ℝ} {rho : Fin J �
     rw [mem_kwLevelFinset, Finset.sum_pi_single']; simp
   exact sum_pos' (fun n _ ↦ mul_nonneg (hw n).le (prod_nonneg fun j _ ↦ pow_nonneg (hrho j).le _))
     ⟨Pi.single 0 N, hmem, mul_pos (hw _) (prod_pos fun j _ ↦ pow_pos (hrho j) _)⟩
+
 /-- **Total stationary level mass**: `∑ n ∈ kwLevelFinset J N, kwStatWeight phi mu0 rho n =
 mu0 ^ N * kwNormConst phi rho N`. -/
 theorem sum_kwStatWeight_kwLevelFinset (phi : (Fin J → ℕ) → ℝ) (mu0 : ℝ) (rho : Fin J → ℝ)
@@ -917,6 +986,7 @@ theorem sum_kwStatWeight_kwLevelFinset (phi : (Fin J → ℕ) → ℝ) (mu0 : �
   rw [kwStatWeight_apply, show mu0 ^ N * (phi n * ∏ j : Fin J, rho j ^ n j) =
     phi n * (mu0 ^ N * ∏ j : Fin J, rho j ^ n j) by ring]
   congr 1; simp_rw [mul_pow, prod_mul_distrib, prod_pow_eq_pow_sum, mem_kwLevelFinset.mp hn]
+
 /-- **Norton upward flux aggregation**: total stationary upward flux from level `N` to `N + 1`
 equals `(1 - P 0 0) * (mu 0) ^ (N + 1) * kwNormConst psi rho N`. -/
 theorem kwOpenRate_norton_upward_flux {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -958,6 +1028,7 @@ theorem kwOpenRate_norton_upward_flux {P : Matrix (Fin (J + 1)) (Fin (J + 1)) �
           rw [hstep n hn, kwStatWeight_apply, kwStatWeight_apply]; field_simp [hphi n]
     _ = (1 - P 0 0) * (mu 0) ^ (N + 1) * kwNormConst psi rho N := by
         rw [← mul_sum, sum_kwStatWeight_kwLevelFinset, pow_succ]; ring
+
 /-- Conditional aggregate arrival flux at level `N`. -/
 theorem kwOpenRate_norton_conditional_arrival_flux [NeZero J]
     {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ} {mu : Fin (J + 1) → ℝ}
@@ -971,6 +1042,7 @@ theorem kwOpenRate_norton_conditional_arrival_flux [NeZero J]
   rw [kwOpenRate_norton_upward_flux hP_row (fun n ↦ (hphi n).ne') N,
     sum_kwStatWeight_kwLevelFinset, pow_succ]
   field_simp [pow_ne_zero N hmu0.ne', (kwNormConst_pos hphi hrho N).ne']
+
 /-- **Norton downward flux aggregation**: total stationary downward flux from level `N + 1` to
 level `N` equals `(1 - P 0 0) * (mu 0) ^ (N + 1) * kwNormConst psi rho N`. -/
 theorem kwOpenRate_norton_downward_flux {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ}
@@ -1022,6 +1094,7 @@ theorem kwOpenRate_norton_downward_flux {P : Matrix (Fin (J + 1)) (Fin (J + 1)) 
     _ = (1 - P 0 0) * (mu 0) ^ (N + 1) * kwNormConst psi rho N := by
         rw [sum_mul_exit_eq_one_sub_zero_zero hP_row hlam, ← mul_sum,
           sum_kwStatWeight_kwLevelFinset, pow_succ]; ring
+
 /-- Conditional aggregate departure flux at level `N ≥ 1`. -/
 theorem kwOpenRate_norton_conditional_departure_flux [NeZero J]
     {P : Matrix (Fin (J + 1)) (Fin (J + 1)) ℝ} {mu : Fin (J + 1) → ℝ}

@@ -66,6 +66,7 @@ open scoped ContDiff ENNReal InnerProductSpace NNReal Pointwise
 namespace PaperLib.SymplecticFloer.ClarkeContactTorunczykCore
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Phase (n : ℕ) := E n × E n
 
 /-! ### 1. Origin-symmetric smooth strictly convex approximation -/
@@ -631,6 +632,7 @@ private noncomputable def unitVec1 (α : ℝ) : Phase 1 :=
   (EuclideanSpace.single (0 : Fin 1) (Real.cos α), EuclideanSpace.single (0 : Fin 1) (Real.sin α))
 
 private lemma unitVec1_fst (α : ℝ) : (unitVec1 α).1 0 = Real.cos α := by simp [unitVec1]
+
 private lemma unitVec1_snd (α : ℝ) : (unitVec1 α).2 0 = Real.sin α := by simp [unitVec1]
 
 private lemma phase1_ext {u v : Phase 1} (h1 : u.1 0 = v.1 0) (h2 : u.2 0 = v.2 0) : u = v :=

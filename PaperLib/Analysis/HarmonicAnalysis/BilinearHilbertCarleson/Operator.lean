@@ -163,53 +163,72 @@ section SymmetryOperators
 
 /-- Translation operator $(T_b f)(x) := f(x - b)$. -/
 def translateOp (b : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ := f (x - b)
+
 lemma translateOp_def (b : ℝ) (f : ℝ → ℂ) : translateOp b f = fun x ↦ f (x - b) := by rfl
+
 @[simp] lemma translateOp_apply (b : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     translateOp b f x = f (x - b) := by rfl
 
 /-- Dilation operator $(D_\alpha f)(x) := f(\alpha x)$. -/
 def dilateOp (α : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ := f (α * x)
+
 lemma dilateOp_def (α : ℝ) (f : ℝ → ℂ) : dilateOp α f = fun x ↦ f (α * x) := by rfl
+
 @[simp] lemma dilateOp_apply (α : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     dilateOp α f x = f (α * x) := by rfl
 
 /-- Linear modulation operator $(M_c f)(x) := e(c x) f(x)$. -/
 noncomputable def modulateOp (c : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ := ePhase (c * x) * f x
+
 lemma modulateOp_def (c : ℝ) (f : ℝ → ℂ) :
     modulateOp c f = fun x ↦ ePhase (c * x) * f x := by rfl
+
 @[simp] lemma modulateOp_apply (c : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     modulateOp c f x = ePhase (c * x) * f x := by rfl
 
 /-- Generalized polynomial modulation operator $(M_c^{(j)} f)(x) := e(c x^j) f(x)$. -/
 noncomputable def genModulateOp (j : ℕ) (c : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   ePhase (c * x ^ j) * f x
+
 lemma genModulateOp_def (j : ℕ) (c : ℝ) (f : ℝ → ℂ) :
     genModulateOp j c f = fun x ↦ ePhase (c * x ^ j) * f x := by rfl
+
 @[simp] lemma genModulateOp_apply (j : ℕ) (c : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     genModulateOp j c f x = ePhase (c * x ^ j) * f x := by rfl
 
 @[simp] lemma translateOp_zero (f : ℝ → ℂ) : translateOp 0 f = f := by ext x; simp
+
 lemma translateOp_add (a b : ℝ) (f : ℝ → ℂ) :
     translateOp (a + b) f = translateOp a (translateOp b f) := by ext x; simp [sub_sub]
+
 @[simp] lemma dilateOp_one (f : ℝ → ℂ) : dilateOp 1 f = f := by ext x; simp
+
 lemma dilateOp_mul (α β : ℝ) (f : ℝ → ℂ) :
     dilateOp (α * β) f = dilateOp α (dilateOp β f) := by ext x; simp [mul_left_comm, mul_assoc]
+
 @[simp] lemma modulateOp_zero (f : ℝ → ℂ) : modulateOp 0 f = f := by ext x; simp
+
 lemma modulateOp_add (c₁ c₂ : ℝ) (f : ℝ → ℂ) :
     modulateOp (c₁ + c₂) f = modulateOp c₁ (modulateOp c₂ f) := by
   ext x; simp only [modulateOp_apply, add_mul, ePhase_add, mul_assoc]
+
 lemma genModulateOp_one (c : ℝ) (f : ℝ → ℂ) : genModulateOp 1 c f = modulateOp c f := by
   ext x; simp
+
 @[simp] lemma genModulateOp_zero_param (j : ℕ) (f : ℝ → ℂ) :
     genModulateOp j 0 f = f := by ext x; simp
+
 lemma genModulateOp_add (j : ℕ) (c₁ c₂ : ℝ) (f : ℝ → ℂ) :
     genModulateOp j (c₁ + c₂) f = genModulateOp j c₁ (genModulateOp j c₂ f) := by
   ext x; simp only [genModulateOp_apply, add_mul, ePhase_add, mul_assoc]
 
 lemma norm_modulateOp (c : ℝ) (f : ℝ → ℂ) (x : ℝ) : ‖modulateOp c f x‖ = ‖f x‖ := by simp
+
 lemma enorm_modulateOp (c : ℝ) (f : ℝ → ℂ) (x : ℝ) : ‖modulateOp c f x‖ₑ = ‖f x‖ₑ := by simp
+
 lemma norm_genModulateOp (j : ℕ) (c : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     ‖genModulateOp j c f x‖ = ‖f x‖ := by simp
+
 lemma enorm_genModulateOp (j : ℕ) (c : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     ‖genModulateOp j c f x‖ₑ = ‖f x‖ₑ := by simp
 
@@ -255,10 +274,13 @@ section ModulatedBHTAndBHC
 $t \mapsto f(x - t) g(x + t) e(\varphi(t)) / t$. -/
 noncomputable def modBhtIntegrand (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x t : ℝ) : ℂ :=
   f (x - t) * g (x + t) * ePhase (φ t) / (t : ℂ)
+
 lemma modBhtIntegrand_def (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x t : ℝ) :
     modBhtIntegrand φ f g x t = f (x - t) * g (x + t) * ePhase (φ t) / (t : ℂ) := by rfl
+
 @[simp] lemma modBhtIntegrand_zero_left (φ : ℝ → ℝ) (g : ℝ → ℂ) (x t : ℝ) :
     modBhtIntegrand φ 0 g x t = 0 := by simp [modBhtIntegrand_def]
+
 @[simp] lemma modBhtIntegrand_zero_right (φ : ℝ → ℝ) (f : ℝ → ℂ) (x t : ℝ) :
     modBhtIntegrand φ f 0 x t = 0 := by simp [modBhtIntegrand_def]
 
@@ -266,10 +288,13 @@ lemma modBhtIntegrand_def (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x t : ℝ) :
 $\int_{|t| > \varepsilon} f(x - t) g(x + t) e(\varphi(t)) \frac{dt}{t}$. -/
 noncomputable def modBhtTruncated (φ : ℝ → ℝ) (f g : ℝ → ℂ) (ε x : ℝ) : ℂ :=
   ∫ t in {t : ℝ | ε < |t|}, modBhtIntegrand φ f g x t
+
 lemma modBhtTruncated_def (φ : ℝ → ℝ) (f g : ℝ → ℂ) (ε x : ℝ) :
     modBhtTruncated φ f g ε x = ∫ t in {t : ℝ | ε < |t|}, modBhtIntegrand φ f g x t := by rfl
+
 @[simp] lemma modBhtTruncated_zero_left (φ : ℝ → ℝ) (g : ℝ → ℂ) (ε x : ℝ) :
     modBhtTruncated φ 0 g ε x = 0 := by simp [modBhtTruncated_def]
+
 @[simp] lemma modBhtTruncated_zero_right (φ : ℝ → ℝ) (f : ℝ → ℂ) (ε x : ℝ) :
     modBhtTruncated φ f 0 ε x = 0 := by simp [modBhtTruncated_def]
 
@@ -277,11 +302,14 @@ lemma modBhtTruncated_def (φ : ℝ → ℝ) (f g : ℝ → ℂ) (ε x : ℝ) :
 as $\varepsilon \to 0^+$. -/
 def HasModBhtPV (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) (L : ℂ) : Prop :=
   Filter.Tendsto (fun ε ↦ modBhtTruncated φ f g ε x) (𝓝[>] (0 : ℝ)) (𝓝 L)
+
 @[simp] lemma hasModBhtPV_iff {φ : ℝ → ℝ} {f g : ℝ → ℂ} {x : ℝ} {L : ℂ} :
     HasModBhtPV φ f g x L ↔
       Filter.Tendsto (fun ε ↦ modBhtTruncated φ f g ε x) (𝓝[>] (0 : ℝ)) (𝓝 L) := Iff.rfl
+
 lemma hasModBhtPV_zero_left (φ : ℝ → ℝ) (g : ℝ → ℂ) (x : ℝ) :
     HasModBhtPV φ 0 g x 0 := by simp [hasModBhtPV_iff]
+
 lemma hasModBhtPV_zero_right (φ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :
     HasModBhtPV φ f 0 x 0 := by simp [hasModBhtPV_iff]
 
@@ -289,12 +317,16 @@ lemma hasModBhtPV_zero_right (φ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :
 $\mathrm{p.v.} \int_{\mathbb{R}} f(x - t) g(x + t) e(\varphi(t)) \frac{dt}{t}$. -/
 noncomputable def modBhtOp (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) (fun ε ↦ modBhtTruncated φ f g ε x)
+
 lemma modBhtOp_def (φ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) :
     modBhtOp φ f g x = limUnder (𝓝[>] (0 : ℝ)) (fun ε ↦ modBhtTruncated φ f g ε x) := by rfl
+
 lemma HasModBhtPV.modBhtOp_eq {φ : ℝ → ℝ} {f g : ℝ → ℂ} {x : ℝ} {L : ℂ}
     (h : HasModBhtPV φ f g x L) : modBhtOp φ f g x = L := h.limUnder_eq
+
 @[simp] lemma modBhtOp_zero_left (φ : ℝ → ℝ) (g : ℝ → ℂ) : modBhtOp φ 0 g = 0 := by
   ext x; exact (hasModBhtPV_zero_left φ g x).modBhtOp_eq
+
 @[simp] lemma modBhtOp_zero_right (φ : ℝ → ℝ) (f : ℝ → ℂ) : modBhtOp φ f 0 = 0 := by
   ext x; exact (hasModBhtPV_zero_right φ f x).modBhtOp_eq
 
@@ -304,11 +336,14 @@ $$\mathcal{B}\mathcal{C}^\psi(f, g)(x) :=
     f(x - t) g(x + t) e(\lambda \psi(t)) \frac{dt}{t} \right|.$$ -/
 noncomputable def bilinearHilbertCarleson (ψ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) : ℝ≥0∞ :=
   ⨆ lam : ℝ, ‖modBhtOp (fun t ↦ lam * ψ t) f g x‖ₑ
+
 lemma bilinearHilbertCarleson_def (ψ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarleson ψ f g x =
       ⨆ lam : ℝ, ‖modBhtOp (fun t ↦ lam * ψ t) f g x‖ₑ := by rfl
+
 @[simp] lemma bilinearHilbertCarleson_zero_left (ψ : ℝ → ℝ) (g : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarleson ψ 0 g x = 0 := by simp [bilinearHilbertCarleson_def]
+
 @[simp] lemma bilinearHilbertCarleson_zero_right (ψ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarleson ψ f 0 x = 0 := by simp [bilinearHilbertCarleson_def]
 
@@ -316,12 +351,15 @@ lemma bilinearHilbertCarleson_def (ψ : ℝ → ℝ) (f g : ℝ → ℂ) (x : �
 with signed-power phase `signedPow sgn a`. -/
 noncomputable def bilinearHilbertCarlesonMonomial (sgn : Bool) (a : ℝ) (f g : ℝ → ℂ)
     (x : ℝ) : ℝ≥0∞ := bilinearHilbertCarleson (signedPow sgn a) f g x
+
 lemma bilinearHilbertCarlesonMonomial_def (sgn : Bool) (a : ℝ) (f g : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarlesonMonomial sgn a f g x =
       bilinearHilbertCarleson (signedPow sgn a) f g x := by rfl
+
 @[simp] lemma bilinearHilbertCarlesonMonomial_zero_left (sgn : Bool) (a : ℝ) (g : ℝ → ℂ)
     (x : ℝ) : bilinearHilbertCarlesonMonomial sgn a 0 g x = 0 := by
   simp [bilinearHilbertCarlesonMonomial_def]
+
 @[simp] lemma bilinearHilbertCarlesonMonomial_zero_right (sgn : Bool) (a : ℝ) (f : ℝ → ℂ)
     (x : ℝ) : bilinearHilbertCarlesonMonomial sgn a f 0 x = 0 := by
   simp [bilinearHilbertCarlesonMonomial_def]
@@ -330,12 +368,15 @@ lemma bilinearHilbertCarlesonMonomial_def (sgn : Bool) (a : ℝ) (f g : ℝ → 
 polynomials of degree at most $d$. -/
 noncomputable def bilinearHilbertCarlesonPoly (d : ℕ) (f g : ℝ → ℂ) (x : ℝ) : ℝ≥0∞ :=
   ⨆ P : {P : Polynomial ℝ // P.natDegree ≤ d}, ‖modBhtOp (fun t ↦ P.1.eval t) f g x‖ₑ
+
 lemma bilinearHilbertCarlesonPoly_def (d : ℕ) (f g : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarlesonPoly d f g x =
       ⨆ P : {P : Polynomial ℝ // P.natDegree ≤ d},
         ‖modBhtOp (fun t ↦ P.1.eval t) f g x‖ₑ := by rfl
+
 @[simp] lemma bilinearHilbertCarlesonPoly_zero_left (d : ℕ) (g : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarlesonPoly d 0 g x = 0 := by simp [bilinearHilbertCarlesonPoly_def]
+
 @[simp] lemma bilinearHilbertCarlesonPoly_zero_right (d : ℕ) (f : ℝ → ℂ) (x : ℝ) :
     bilinearHilbertCarlesonPoly d f 0 x = 0 := by simp [bilinearHilbertCarlesonPoly_def]
 
@@ -343,10 +384,13 @@ lemma bilinearHilbertCarlesonPoly_def (d : ℕ) (f g : ℝ → ℂ) (x : ℝ) :
 $\Lambda : \mathbb{R} \to \mathbb{R}$. -/
 noncomputable def linearizedBHC (ψ : ℝ → ℝ) (Λ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) : ℂ :=
   modBhtOp (fun t ↦ Λ x * ψ t) f g x
+
 lemma linearizedBHC_def (ψ : ℝ → ℝ) (Λ : ℝ → ℝ) (f g : ℝ → ℂ) (x : ℝ) :
     linearizedBHC ψ Λ f g x = modBhtOp (fun t ↦ Λ x * ψ t) f g x := by rfl
+
 @[simp] lemma linearizedBHC_zero_left (ψ : ℝ → ℝ) (Λ : ℝ → ℝ) (g : ℝ → ℂ) (x : ℝ) :
     linearizedBHC ψ Λ 0 g x = 0 := by simp [linearizedBHC_def]
+
 @[simp] lemma linearizedBHC_zero_right (ψ : ℝ → ℝ) (Λ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :
     linearizedBHC ψ Λ f 0 x = 0 := by simp [linearizedBHC_def]
 
@@ -356,11 +400,13 @@ $$\mathcal{C}^\psi f(x) := \sup_{\lambda \in \mathbb{R}}
 noncomputable def carlesonPhaseOp (ψ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) : ℝ≥0∞ :=
   ⨆ lam : ℝ, ‖limUnder (𝓝[>] (0 : ℝ))
     (fun ε ↦ ∫ t in {t : ℝ | ε < |t|}, f (x - t) * ePhase (lam * ψ t) / (t : ℂ))‖ₑ
+
 lemma carlesonPhaseOp_def (ψ : ℝ → ℝ) (f : ℝ → ℂ) (x : ℝ) :
     carlesonPhaseOp ψ f x =
       ⨆ lam : ℝ, ‖limUnder (𝓝[>] (0 : ℝ))
         (fun ε ↦ ∫ t in {t : ℝ | ε < |t|}, f (x - t) * ePhase (lam * ψ t) / (t : ℂ))‖ₑ := by
   rfl
+
 @[simp] lemma carlesonPhaseOp_zero (ψ : ℝ → ℝ) (x : ℝ) : carlesonPhaseOp ψ 0 x = 0 := by
   simp [carlesonPhaseOp_def, tendsto_const_nhds.limUnder_eq]
 

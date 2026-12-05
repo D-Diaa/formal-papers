@@ -103,10 +103,13 @@ variable {R Γ : Type*} [CommRing R] [AddCommGroup Γ] [LinearOrder Γ] [IsOrder
 
 theorem valSubgroupGe_def (γ : Γ) :
     (valSubgroupGe v γ : Set R) = {x : R | (γ : WithTop Γ) ≤ v x} := rfl
+
 @[simp, grind =] theorem mem_valSubgroupGe_iff (γ : Γ) (x : R) :
     x ∈ valSubgroupGe v γ ↔ (γ : WithTop Γ) ≤ v x := Iff.rfl
+
 theorem one_mem_valSubgroupGe_zero : (1 : R) ∈ valSubgroupGe v 0 := by
   rw [mem_valSubgroupGe_iff, v.map_one, WithTop.coe_zero]
+
 theorem mul_mem_valSubgroupGe {γ₁ γ₂ : Γ} {x y : R}
     (hx : x ∈ valSubgroupGe v γ₁) (hy : y ∈ valSubgroupGe v γ₂) :
     x * y ∈ valSubgroupGe v (γ₁ + γ₂) := by
@@ -122,8 +125,10 @@ theorem mul_mem_valSubgroupGe {γ₁ γ₂ : Γ} {x y : R}
 
 theorem valSubgroupGt_def (γ : Γ) :
     (valSubgroupGt v γ : Set R) = {x : R | (γ : WithTop Γ) < v x} := rfl
+
 @[simp, grind =] theorem mem_valSubgroupGt_iff (γ : Γ) (x : R) :
     x ∈ valSubgroupGt v γ ↔ (γ : WithTop Γ) < v x := Iff.rfl
+
 theorem valSubgroupGt_le_valSubgroupGe (γ : Γ) : valSubgroupGt v γ ≤ valSubgroupGe v γ :=
   fun x hx ↦ (mem_valSubgroupGe_iff v γ x).mpr (le_of_lt ((mem_valSubgroupGt_iff v γ x).mp hx))
 
@@ -150,8 +155,10 @@ theorem mul_mem_valSubgroupGt_of_ge_gt {γ₁ γ₂ : Γ} {x y : R}
 /-- The strict filtration subgroup `𝒫_γ⁺(v)` viewed as an `AddSubgroup` of `𝒫_γ(v)`. -/
 @[expose] def valSubgroupGtSub (γ : Γ) : AddSubgroup (valSubgroupGe v γ) :=
   (valSubgroupGt v γ).comap (valSubgroupGe v γ).subtype
+
 theorem valSubgroupGtSub_def (γ : Γ) :
     valSubgroupGtSub v γ = (valSubgroupGt v γ).comap (valSubgroupGe v γ).subtype := rfl
+
 @[simp, grind =] theorem mem_valSubgroupGtSub_iff (γ : Γ) (x : valSubgroupGe v γ) :
     x ∈ valSubgroupGtSub v γ ↔ (γ : WithTop Γ) < v (x : R) := Iff.rfl
 
@@ -166,34 +173,43 @@ abbrev GradedPiece (γ : Γ) := valSubgroupGe v γ ⧸ valSubgroupGtSub v γ
 
 theorem gradedPieceMk_def {γ : Γ} (x : R) (hx : (γ : WithTop Γ) ≤ v x) :
     gradedPieceMk v x hx = QuotientAddGroup.mk ⟨x, (mem_valSubgroupGe_iff v γ x).mpr hx⟩ := rfl
+
 theorem gradedPieceMk_surjective (γ : Γ) (c : GradedPiece v γ) :
     ∃ (x : R) (hx : (γ : WithTop Γ) ≤ v x), gradedPieceMk v x hx = c := by
   induction c using QuotientAddGroup.induction_on with
   | H a => exact ⟨a.1, (mem_valSubgroupGe_iff v γ a.1).mp a.2, rfl⟩
+
 @[simp, grind =] theorem gradedPieceMk_eq_zero_iff {γ : Γ} (x : R) (hx : (γ : WithTop Γ) ≤ v x) :
     gradedPieceMk v x hx = 0 ↔ (γ : WithTop Γ) < v x := by
   rw [gradedPieceMk_def, QuotientAddGroup.eq_zero_iff, mem_valSubgroupGtSub_iff]
+
 theorem gradedPieceMk_ne_zero_iff {γ : Γ} (x : R) (hx : (γ : WithTop Γ) ≤ v x) :
     gradedPieceMk v x hx ≠ 0 ↔ v x = (γ : WithTop Γ) := by
   rw [ne_eq, gradedPieceMk_eq_zero_iff v x hx]
   exact ⟨fun h ↦ le_antisymm (not_lt.mp h) hx, fun h ↦ h ▸ lt_irrefl _⟩
+
 theorem gradedPieceMk_add {γ : Γ} {x y : R} (hx : (γ : WithTop Γ) ≤ v x)
     (hy : (γ : WithTop Γ) ≤ v y) :
     gradedPieceMk v (x + y) (v.map_le_add hx hy) =
       gradedPieceMk v x hx + gradedPieceMk v y hy := rfl
+
 theorem gradedPieceMk_neg {γ : Γ} {x : R} (hx : (γ : WithTop Γ) ≤ v x) :
     gradedPieceMk v (-x) (by rwa [v.map_neg]) = -gradedPieceMk v x hx := rfl
+
 theorem gradedPieceMk_sub {γ : Γ} {x y : R} (hx : (γ : WithTop Γ) ≤ v x)
     (hy : (γ : WithTop Γ) ≤ v y) :
     gradedPieceMk v (x - y) (le_trans (le_min hx hy) (v.map_sub x y)) =
       gradedPieceMk v x hx - gradedPieceMk v y hy := rfl
+
 @[simp] theorem gradedPieceMk_zero {γ : Γ} (h0 : (γ : WithTop Γ) ≤ v 0) :
     gradedPieceMk v 0 h0 = 0 := by
   rw [gradedPieceMk_eq_zero_iff, v.map_zero]; exact WithTop.coe_lt_top γ
+
 theorem gradedPieceMk_eq_iff {γ : Γ} {x y : R} (hx : (γ : WithTop Γ) ≤ v x)
     (hy : (γ : WithTop Γ) ≤ v y) :
     gradedPieceMk v x hx = gradedPieceMk v y hy ↔ (γ : WithTop Γ) < v (x - y) := by
   rw [← sub_eq_zero, ← gradedPieceMk_sub v hx hy, gradedPieceMk_eq_zero_iff]
+
 theorem gradedPieceMk_sum {ι : Type*} {γ : Γ} {s : Finset ι} {f : ι → R}
     (hf : ∀ i ∈ s, (γ : WithTop Γ) ≤ v (f i)) :
     gradedPieceMk v (∑ i ∈ s, f i) (v.map_le_sum hf) =
@@ -204,6 +220,7 @@ theorem gradedPieceMk_sum {ι : Type*} {γ : Γ} {s : Finset ι} {f : ι → R}
     rw [_root_.map_sum]; exact (Finset.sum_coe_sort s f).symm
   simpa [gradedPieceMk_def, _root_.map_sum] using
     congrArg (QuotientAddGroup.mk' (valSubgroupGtSub v γ)) hsub
+
 theorem subsingleton_gradedPiece_of_forall_ne {γ : Γ} (h : ∀ a : R, v a ≠ (γ : WithTop Γ)) :
     Subsingleton (GradedPiece v γ) := ⟨fun x y ↦ by
   obtain ⟨a, ha, rfl⟩ := gradedPieceMk_surjective v γ x
@@ -255,6 +272,7 @@ theorem subsingleton_gradedPiece_of_forall_ne {γ : Γ} (h : ∀ a : R, v a ≠ 
     (hy : (γ₂ : WithTop Γ) ≤ v y) :
     gradedMul v γ₁ γ₂ (gradedPieceMk v x hx) (gradedPieceMk v y hy) =
       gradedPieceMk v (x * y) (by rw [WithTop.coe_add, v.map_mul]; exact add_le_add hx hy) := rfl
+
 theorem gradedMul_ne_zero {γ₁ γ₂ : Γ} {a : GradedPiece v γ₁} {b : GradedPiece v γ₂}
     (ha : a ≠ 0) (hb : b ≠ 0) : gradedMul v γ₁ γ₂ a b ≠ 0 := by
   obtain ⟨x, hx, rfl⟩ := gradedPieceMk_surjective v γ₁ a
@@ -262,6 +280,7 @@ theorem gradedMul_ne_zero {γ₁ γ₂ : Γ} {a : GradedPiece v γ₁} {b : Grad
   rw [gradedMul_mk, gradedPieceMk_ne_zero_iff, v.map_mul,
     (gradedPieceMk_ne_zero_iff v x hx).mp ha, (gradedPieceMk_ne_zero_iff v y hy).mp hb,
     WithTop.coe_add]
+
 @[simp] theorem gradedMul_eq_zero_iff {γ₁ γ₂ : Γ} (a : GradedPiece v γ₁) (b : GradedPiece v γ₂) :
     gradedMul v γ₁ γ₂ a b = 0 ↔ a = 0 ∨ b = 0 :=
   ⟨fun h ↦ by by_contra hne; push Not at hne; exact gradedMul_ne_zero v hne.1 hne.2 h,
@@ -271,8 +290,10 @@ theorem gradedMul_ne_zero {γ₁ γ₂ : Γ} {a : GradedPiece v γ₁} {b : Grad
 /-- The degree-zero identity element `[1]_0` of `GradedPiece v 0`. -/
 @[expose] def gradedOne : GradedPiece v 0 :=
   gradedPieceMk v 1 (by rw [v.map_one, WithTop.coe_zero])
+
 theorem gradedOne_def :
     gradedOne v = gradedPieceMk v 1 (by rw [v.map_one, WithTop.coe_zero]) := rfl
+
 theorem gradedOne_ne_zero : gradedOne v ≠ 0 := by
   rw [gradedOne_def, gradedPieceMk_ne_zero_iff, v.map_one, WithTop.coe_zero]
 
@@ -285,9 +306,11 @@ private theorem gradedMul_mk_eq_cast {γ₁ γ₂ γ₃ : Γ} (h : γ₁ + γ₂
 
 /-- `GradedMonoid.GOne` instance on `GradedPiece v`. -/
 instance instGOneGradedPiece : GradedMonoid.GOne (GradedPiece v) where one := gradedOne v
+
 /-- `GradedMonoid.GMul` instance on `GradedPiece v`. -/
 instance instGMulGradedPiece : GradedMonoid.GMul (GradedPiece v) where
   mul {γ₁ γ₂} a b := gradedMul v γ₁ γ₂ a b
+
 /-- `GradedMonoid.GCommMonoid` instance on `GradedPiece v`. -/
 instance instGCommMonoidGradedPiece : GradedMonoid.GCommMonoid (GradedPiece v) :=
   { instGMulGradedPiece v, instGOneGradedPiece v with
@@ -330,8 +353,10 @@ instance instGCommRingGradedPiece : DirectSum.GCommRing (GradedPiece v) :=
 
 /-- The associated graded ring `gr_v(R) = ⨁ γ : Γ, GradedPiece v γ`. -/
 abbrev GradedRing := ⨁ γ : Γ, GradedPiece v γ
+
 theorem gradedRing_one_eq_of :
     (1 : GradedRing v) = DirectSum.of (GradedPiece v) 0 (gradedOne v) := rfl
+
 theorem of_mul_of {γ₁ γ₂ : Γ} (a : GradedPiece v γ₁) (b : GradedPiece v γ₂) :
     DirectSum.of (GradedPiece v) γ₁ a * DirectSum.of (GradedPiece v) γ₂ b =
       DirectSum.of (GradedPiece v) (γ₁ + γ₂) (gradedMul v γ₁ γ₂ a b) := DirectSum.of_mul_of a b
@@ -346,11 +371,14 @@ theorem exists_val_eq_of_apply_ne_zero {φ : GradedRing v} {γ : Γ} (hγ : φ �
   obtain ⟨a, ha, heq⟩ := gradedPieceMk_surjective v γ (φ γ)
   have hva := (gradedPieceMk_ne_zero_iff v a ha).mp (heq ▸ hγ)
   exact ⟨a, by rw [v.mem_supp_iff, hva]; exact WithTop.coe_ne_top, hva⟩
+
 theorem mem_valueSet_of_apply_ne_zero {φ : GradedRing v} {γ : Γ} (hγ : φ γ ≠ 0) :
     γ ∈ v.valueSet := by
   obtain ⟨a, _, ha⟩ := exists_val_eq_of_apply_ne_zero v hγ; exact (v.mem_valueSet_iff γ).mpr ⟨a, ha⟩
+
 theorem mem_valueGroup_of_apply_ne_zero {φ : GradedRing v} {γ : Γ} (hγ : φ γ ≠ 0) :
     γ ∈ v.valueGroup := v.subset_valueGroup (mem_valueSet_of_apply_ne_zero v hγ)
+
 theorem mem_valueGroup_of_mem_support [∀ γ (x : GradedPiece v γ), Decidable (x ≠ 0)]
     {φ : GradedRing v} {γ : Γ} (hγ : γ ∈ φ.support) : γ ∈ v.valueGroup :=
   mem_valueGroup_of_apply_ne_zero v ((DFinsupp.mem_support_iff (f := φ)).mp hγ)
@@ -413,26 +441,34 @@ private theorem mul_apply_max' [∀ γ (x : GradedPiece v γ), Decidable (x ≠ 
 /-- An element `z : GradedRing v` is *homogeneous* if it lies in a single graded piece. -/
 @[expose] def IsHomogeneous (z : GradedRing v) : Prop :=
   ∃ γ : Γ, ∃ c : GradedPiece v γ, z = DirectSum.of (GradedPiece v) γ c
+
 theorem isHomogeneous_def (z : GradedRing v) :
     IsHomogeneous v z =
       (∃ γ : Γ, ∃ c : GradedPiece v γ, z = DirectSum.of (GradedPiece v) γ c) := rfl
+
 @[grind =] theorem isHomogeneous_iff (z : GradedRing v) :
     IsHomogeneous v z ↔
       ∃ γ : Γ, ∃ c : GradedPiece v γ, z = DirectSum.of (GradedPiece v) γ c := Iff.rfl
+
 theorem isHomogeneous_of (γ : Γ) (c : GradedPiece v γ) :
     IsHomogeneous v (DirectSum.of (GradedPiece v) γ c) := ⟨γ, c, rfl⟩
+
 theorem isHomogeneous_zero : IsHomogeneous v (0 : GradedRing v) :=
   ⟨0, 0, (_root_.map_zero (DirectSum.of (GradedPiece v) 0)).symm⟩
+
 theorem isHomogeneous_one : IsHomogeneous v (1 : GradedRing v) := ⟨0, gradedOne v, rfl⟩
+
 theorem isHomogeneous_mul {a b : GradedRing v} (ha : IsHomogeneous v a) (hb : IsHomogeneous v b) :
     IsHomogeneous v (a * b) := by
   rcases ha with ⟨γ₁, c₁, rfl⟩; rcases hb with ⟨γ₂, c₂, rfl⟩
   exact ⟨γ₁ + γ₂, gradedMul v γ₁ γ₂ c₁ c₂, of_mul_of v c₁ c₂⟩
+
 theorem isHomogeneous_pow {a : GradedRing v} (ha : IsHomogeneous v a) (n : ℕ) :
     IsHomogeneous v (a ^ n) := by
   induction n with
   | zero => rw [pow_zero]; exact isHomogeneous_one v
   | succ n ih => rw [pow_succ]; exact isHomogeneous_mul v ih ha
+
 theorem isHomogeneous_neg {a : GradedRing v} (ha : IsHomogeneous v a) : IsHomogeneous v (-a) := by
   rcases ha with ⟨γ, c, rfl⟩
   exact ⟨γ, -c, (_root_.map_neg (DirectSum.of (GradedPiece v) γ) c).symm⟩
@@ -479,6 +515,7 @@ theorem isHomogeneous_of_mul_eq {a b c : GradedRing v}
 theorem isHomogeneous_of_dvd {a c : GradedRing v} (hdvd : a ∣ c) (hc0 : c ≠ 0)
     (hc : IsHomogeneous v c) : IsHomogeneous v a := by
   rcases hdvd with ⟨b, hb⟩; exact (isHomogeneous_of_mul_eq v hb.symm hc0 hc).1
+
 /-- Every unit of `GradedRing v` is homogeneous. -/
 theorem isHomogeneous_of_isUnit {a : GradedRing v} (ha : IsUnit a) : IsHomogeneous v a :=
   isHomogeneous_of_dvd v ha.dvd (one_ne_zero (α := GradedRing v)) (isHomogeneous_one v)
@@ -489,23 +526,29 @@ theorem isHomogeneous_of_isUnit {a : GradedRing v} (ha : IsUnit a) : IsHomogeneo
   match h : v x with
   | ⊤ => 0
   | (γ : Γ) => DirectSum.of (GradedPiece v) γ (gradedPieceMk v x (le_of_eq h.symm))
+
 theorem initialForm_def (x : R) :
     initialForm v x =
       match h : v x with
       | ⊤ => 0
       | (γ : Γ) => DirectSum.of (GradedPiece v) γ (gradedPieceMk v x (le_of_eq h.symm)) := rfl
+
 theorem initialForm_of_eq_top {x : R} (hx : v x = ⊤) : initialForm v x = 0 := by
   rw [initialForm_def]; split
   · rfl
   · rename_i γ hγ; exact absurd (hx.symm.trans hγ) WithTop.top_ne_coe
+
 theorem initialForm_of_eq_coe {x : R} {γ : Γ} (hx : v x = (γ : WithTop Γ)) :
     initialForm v x = DirectSum.of (GradedPiece v) γ (gradedPieceMk v x (le_of_eq hx.symm)) := by
   rw [initialForm_def]; split
   · rename_i htop; exact absurd (htop.symm.trans hx) WithTop.top_ne_coe
   · rename_i δ hδ; obtain rfl := WithTop.coe_injective (hδ.symm.trans hx); rfl
+
 @[simp] theorem initialForm_zero : initialForm v 0 = 0 := initialForm_of_eq_top v v.map_zero
+
 @[simp] theorem initialForm_one : initialForm v 1 = 1 :=
   initialForm_of_eq_coe v (γ := 0) (by rw [v.map_one, WithTop.coe_zero])
+
 @[simp, grind =] theorem initialForm_eq_zero_iff (x : R) : initialForm v x = 0 ↔ v x = ⊤ := by
   cases hvx : v x with
   | top => simp [initialForm_of_eq_top v hvx]
@@ -515,8 +558,10 @@ theorem initialForm_of_eq_coe {x : R} {γ : Γ} (hx : v x = (γ : WithTop Γ)) :
     have hlt := (gradedPieceMk_eq_zero_iff v x (le_of_eq hvx.symm)).mp
       (by simpa using congrArg (fun z : GradedRing v ↦ z γ) h)
     rw [hvx] at hlt; exact absurd hlt (lt_irrefl _)
+
 theorem initialForm_ne_zero_iff (x : R) : initialForm v x ≠ 0 ↔ v x ≠ ⊤ :=
   not_congr (initialForm_eq_zero_iff v x)
+
 theorem isHomogeneous_initialForm (x : R) : IsHomogeneous v (initialForm v x) := by
   cases hvx : v x with
   | top => rw [initialForm_of_eq_top v hvx]; exact isHomogeneous_zero v
@@ -542,17 +587,20 @@ theorem exists_initialForm_eq_of_isHomogeneous {z : GradedRing v} (hz : IsHomoge
         initialForm_of_eq_top v hvy, mul_zero]
     | coe δ => rw [initialForm_of_eq_coe v (by rw [v.map_mul, hvx, hvy, WithTop.coe_add]),
         initialForm_of_eq_coe v hvx, initialForm_of_eq_coe v hvy, of_mul_of, gradedMul_mk]
+
 @[simp] theorem initialForm_pow (x : R) (n : ℕ) :
     initialForm v (x ^ n) = initialForm v x ^ n := by
   induction n with
   | zero => rw [pow_zero, pow_zero, initialForm_one]
   | succ n ih => rw [pow_succ, pow_succ, initialForm_mul, ih]
+
 theorem initialForm_prod {ι : Type*} (s : Finset ι) (f : ι → R) :
     initialForm v (∏ i ∈ s, f i) = ∏ i ∈ s, initialForm v (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => rw [Finset.prod_empty, Finset.prod_empty, initialForm_one]
   | @insert a t ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, initialForm_mul, ih]
+
 @[simp] theorem initialForm_neg (x : R) : initialForm v (-x) = -initialForm v x := by
   cases hvx : v x with
   | top => rw [initialForm_of_eq_top v (by rw [v.map_neg, hvx]),
@@ -591,18 +639,22 @@ theorem initialForm_eq_iff (x y : R) :
       rw [initialForm_of_eq_coe v hvx', initialForm_of_eq_coe v hvy]
       exact congrArg (DirectSum.of (GradedPiece v) γ)
         ((gradedPieceMk_eq_iff v (le_of_eq hvx'.symm) (le_of_eq hvy.symm)).mpr (hvx' ▸ hlt))
+
 theorem initialForm_eq_iff_of_ne_top {x y : R} (hx : v x ≠ ⊤) :
     initialForm v x = initialForm v y ↔ v x < v (x - y) := by
   rw [initialForm_eq_iff v x y]; exact ⟨fun h ↦ h.resolve_left (fun htop ↦ hx htop.1), Or.inr⟩
+
 /-- Strict left dominance: if `v x < v y`, then `initialForm v (x + y) = initialForm v x`. -/
 theorem initialForm_add_eq_left_of_lt {x y : R} (hlt : v x < v y) :
     initialForm v (x + y) = initialForm v x := by
   symm; rw [initialForm_eq_iff_of_ne_top v hlt.ne_top]
   simpa [sub_add_cancel_left, v.map_neg] using hlt
+
 /-- Strict right dominance: if `v y < v x`, then `initialForm v (x + y) = initialForm v y`. -/
 theorem initialForm_add_eq_right_of_lt {x y : R} (hlt : v y < v x) :
     initialForm v (x + y) = initialForm v y := by
   rw [add_comm]; exact initialForm_add_eq_left_of_lt v hlt
+
 /-- Equal-valuation additivity without cancellation: if `v x = v y` and `v (x + y) = v x`,
 then `initialForm v (x + y) = initialForm v x + initialForm v y`. -/
 theorem initialForm_add_eq_add_of_eq {x y : R} (hxy : v x = v y) (hsum : v (x + y) = v x) :
@@ -615,6 +667,7 @@ theorem initialForm_add_eq_add_of_eq {x y : R} (hxy : v x = v y) (hsum : v (x + 
       initialForm_of_eq_coe v (hxy.symm.trans hvx), ← _root_.map_add]
     exact congrArg (DirectSum.of (GradedPiece v) γ)
       (gradedPieceMk_add v (le_of_eq hvx.symm) (le_of_eq (hxy.symm.trans hvx).symm))
+
 /-- Cancellation criterion: whenever `v x ≠ ⊤`, `initialForm v x + initialForm v y = 0`
 if and only if `v x < v (x + y)`. -/
 theorem initialForm_add_eq_zero_iff {x y : R} (hx : v x ≠ ⊤) :
@@ -671,16 +724,19 @@ theorem isUnit_initialForm_iff (x : R) :
         (isHomogeneous_of_isUnit v (Units.isUnit u⁻¹))
       exact ⟨y, by rw [initialForm_mul, ← hu, hy, Units.mul_inv]⟩,
     fun ⟨y, hy⟩ ↦ isUnit_iff_exists_inv.mpr ⟨initialForm v y, by rwa [← initialForm_mul]⟩⟩
+
 /-- Valuation characterization of units: `IsUnit (initialForm v x) ↔ ∃ y, 0 < v (x * y - 1)`. -/
 theorem isUnit_initialForm_iff_exists_zero_lt (x : R) :
     IsUnit (initialForm v x) ↔ ∃ y : R, (0 : WithTop Γ) < v (x * y - 1) := by
   rw [isUnit_initialForm_iff v x]; refine exists_congr fun y ↦ ?_
   have h1 : v (1 : R) ≠ ⊤ := by rw [v.map_one]; exact WithTop.coe_ne_top
   rw [eq_comm, ← initialForm_one v, initialForm_eq_iff_of_ne_top v h1, v.map_one, v.map_sub_swap]
+
 /-- Every unit of `R` has unit initial form in `GradedRing v`. -/
 theorem isUnit_initialForm_of_isUnit {x : R} (hx : IsUnit x) : IsUnit (initialForm v x) := by
   rcases hx with ⟨u, rfl⟩
   exact (isUnit_initialForm_iff v _).mpr ⟨(u⁻¹ : Rˣ), by rw [Units.mul_inv, initialForm_one]⟩
+
 /-- Divisibility characterization for initial forms across all `x, y : R`. -/
 theorem dvd_initialForm_iff (x y : R) :
     initialForm v x ∣ initialForm v y ↔ v y = ⊤ ∨ ∃ z : R, v y < v (y - x * z) := by
@@ -693,9 +749,11 @@ theorem dvd_initialForm_iff (x y : R) :
       (isHomogeneous_of_mul_eq v hw.symm ((initialForm_ne_zero_iff v y).mpr hvy)
         (isHomogeneous_initialForm v y)).2
     exact ⟨z, (initialForm_eq_iff_of_ne_top v hvy).mp (by rwa [initialForm_mul])⟩
+
 theorem dvd_initialForm_iff_of_ne_top {x y : R} (hy : v y ≠ ⊤) :
     initialForm v x ∣ initialForm v y ↔ ∃ z : R, v y < v (y - x * z) := by
   rw [dvd_initialForm_iff v x y]; simp [hy]
+
 /-- Association characterization for initial forms in `GradedRing v`. -/
 theorem associated_initialForm_iff (x y : R) :
     Associated (initialForm v x) (initialForm v y) ↔
@@ -705,6 +763,7 @@ theorem associated_initialForm_iff (x y : R) :
         (isHomogeneous_of_isUnit v u.isUnit)
       exact ⟨r, hr ▸ u.isUnit, by rw [initialForm_mul, hr, hu]⟩,
     fun ⟨_, ⟨w, hw⟩, hxy⟩ ↦ ⟨w, by rw [← hxy, initialForm_mul, hw]⟩⟩
+
 /-- If `v.supp` is a maximal ideal of `R`, every `x : R` with `v x ≠ ⊤` has unit initial form. -/
 theorem isUnit_initialForm_of_isMaximal_supp (hmax : v.supp.IsMaximal) {x : R} (hx : v x ≠ ⊤) :
     IsUnit (initialForm v x) := by
@@ -712,6 +771,7 @@ theorem isUnit_initialForm_of_isMaximal_supp (hmax : v.supp.IsMaximal) {x : R} (
   rw [isUnit_initialForm_iff_exists_zero_lt]; refine ⟨y, ?_⟩
   have hsub : x * y - 1 = -s := by rw [mul_comm, ← hys]; ring
   rw [hsub, v.map_neg, (v.mem_supp_iff s).mp hs]; exact WithTop.coe_lt_top (0 : Γ)
+
 /-- If `v.supp` is maximal, every nonzero homogeneous element of `GradedRing v` is a unit. -/
 theorem isUnit_of_isHomogeneous_of_isMaximal_supp (hmax : v.supp.IsMaximal) {z : GradedRing v}
     (hz : IsHomogeneous v z) (hz0 : z ≠ 0) : IsUnit z := by
@@ -724,11 +784,13 @@ variable {K Γ : Type*} [Field K] [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedA
 /-- Over a field `K`, every nonzero element has unit initial form in `GradedRing v`. -/
 theorem isUnit_initialForm_of_field (v : AddValuation K (WithTop Γ)) {x : K} (hx : x ≠ 0) :
     IsUnit (initialForm v x) := isUnit_initialForm_of_isUnit v (isUnit_iff_ne_zero.mpr hx)
+
 /-- **Non-Krull case over `K[X]`**: if `v.supp ≠ ⊥`, every `f : K[X]` with `v f ≠ ⊤` has unit
 initial form. -/
 theorem isUnit_initialForm_of_not_isKrull (v : AddValuation K[X] (WithTop Γ))
     (hsupp : v.supp ≠ ⊥) {f : K[X]} (hf : v f ≠ ⊤) : IsUnit (initialForm v f) :=
   isUnit_initialForm_of_isMaximal_supp v (IsPrime.to_maximal_ideal hsupp) hf
+
 /-- **Non-Krull case over `K[X]`**: if `v.supp ≠ ⊥`, every nonzero homogeneous element of
 `GradedRing v` is a unit. -/
 theorem isUnit_of_isHomogeneous_of_not_isKrull (v : AddValuation K[X] (WithTop Γ))

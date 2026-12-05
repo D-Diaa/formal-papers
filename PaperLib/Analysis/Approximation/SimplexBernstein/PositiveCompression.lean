@@ -136,6 +136,7 @@ private lemma sum_sq_complexPlanarRot {d : ℕ} (i j : Fin d) (z : ℂ) (v : Fin
     linear_combination (v i ^ 2 + v j ^ 2) * Complex.sin_sq_add_cos_sq z
 
 private def cNormSq {d : ℕ} (v : Fin d → ℂ) : ℝ := ∑ k : Fin d, ‖v k‖ ^ 2
+
 private def cImNorm {d : ℕ} (v : Fin d → ℂ) : ℝ := Real.sqrt (∑ k : Fin d, (v k).im ^ 2)
 
 private lemma cNormSq_nonneg {d : ℕ} (v : Fin d → ℂ) : 0 ≤ cNormSq v :=

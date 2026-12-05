@@ -231,12 +231,14 @@ theorem aestronglyMeasurable_parametricWienerIntegral [IsFiniteMeasure P₀]
     AEStronglyMeasurable (Function.uncurry (hY.parametricWienerIntegral P₀ T f)) (P₀.prod P) := by
   have hcond : IsFiniteMeasure P₀ ∧ MemLp f 2 P₀ := ⟨inferInstance, hf⟩
   simp only [IsPreBrownianReal.parametricWienerIntegral, hcond]; exact Lp.aestronglyMeasurable _
+
 /-- Joint `L²(P₀.prod P)` membership of `hY.parametricWienerIntegral P₀ T f`. -/
 theorem memLp_uncurry_parametricWienerIntegral [IsFiniteMeasure P₀]
     (hY : IsPreBrownianReal Y P) {T : ℝ≥0} {f : Ω₀ → Lp ℝ 2 (timeMeasure T)} (hf : MemLp f 2 P₀) :
     MemLp (Function.uncurry (hY.parametricWienerIntegral P₀ T f)) 2 (P₀.prod P) := by
   have hcond : IsFiniteMeasure P₀ ∧ MemLp f 2 P₀ := ⟨inferInstance, hf⟩
   simp only [IsPreBrownianReal.parametricWienerIntegral, hcond]; exact Lp.memLp _
+
 /-- Slicewise `P`-a.e. agreement of `parametricWienerIntegral` with `wienerIntegralL2`. -/
 theorem parametricWienerIntegral_ae_eq [IsFiniteMeasure P₀]
     (hY : IsPreBrownianReal Y P) {T : ℝ≥0} {f : Ω₀ → Lp ℝ 2 (timeMeasure T)} (hf : MemLp f 2 P₀) :
@@ -244,6 +246,7 @@ theorem parametricWienerIntegral_ae_eq [IsFiniteMeasure P₀]
   have hcond : IsFiniteMeasure P₀ ∧ MemLp f 2 P₀ := ⟨inferInstance, hf⟩
   simp only [IsPreBrownianReal.parametricWienerIntegral, hcond]
   exact (exists_parametricWienerIntegral_lp hY T hf).choose_spec
+
 /-- Specialization of `parametricWienerIntegral_ae_eq` to a constant integrand `fun _ ↦ g`. -/
 theorem parametricWienerIntegral_const_ae_eq [IsFiniteMeasure P₀]
     (hY : IsPreBrownianReal Y P) (T : ℝ≥0) (g : Lp ℝ 2 (timeMeasure T)) :
@@ -263,11 +266,13 @@ def zakaiSignalGenerator : ℝ :=
   (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d, (σ x * (σ x)ᵀ) i j *
     fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
     ∑ i : Fin d, (b x).ofLp i * fderiv ℝ φ x (EuclideanSpace.single i 1)
+
 /-- Function-level unfolding formula for `zakaiSignalGenerator`. -/
 theorem zakaiSignalGenerator_def : zakaiSignalGenerator b σ φ = fun x ↦
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d, (σ x * (σ x)ᵀ) i j *
       fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
       ∑ i : Fin d, (b x).ofLp i * fderiv ℝ φ x (EuclideanSpace.single i 1) := by rfl
+
 @[simp, grind =] theorem zakaiSignalGenerator_apply : zakaiSignalGenerator b σ φ x =
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d, (σ x * (σ x)ᵀ) i j *
       fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
@@ -278,14 +283,17 @@ def zakaiAdjointDrift : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦
     (∑ j : Fin d, fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) x (EuclideanSpace.single j 1)) -
       (b x).ofLp i
+
 /-- Function-level unfolding formula for `zakaiAdjointDrift`. -/
 theorem zakaiAdjointDrift_def : zakaiAdjointDrift b σ = fun x ↦ WithLp.toLp 2 fun i ↦
     (∑ j : Fin d, fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) x (EuclideanSpace.single j 1)) -
       (b x).ofLp i := by rfl
+
 @[simp, grind =] theorem zakaiAdjointDrift_apply : zakaiAdjointDrift b σ x =
     WithLp.toLp 2 fun i ↦
       (∑ j : Fin d, fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) x (EuclideanSpace.single j 1)) -
         (b x).ofLp i := by rfl
+
 /-- Coordinate evaluation of `zakaiAdjointDrift`. -/
 @[grind =] theorem zakaiAdjointDrift_ofLp (i : Fin d) : (zakaiAdjointDrift b σ x).ofLp i =
     (∑ j : Fin d, fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) x (EuclideanSpace.single j 1)) -
@@ -297,12 +305,14 @@ def zakaiAdjointPotential : ℝ :=
     fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) z (EuclideanSpace.single j 1)) x
       (EuclideanSpace.single i 1)) -
     ∑ i : Fin d, fderiv ℝ (fun y ↦ (b y).ofLp i) x (EuclideanSpace.single i 1)
+
 /-- Function-level unfolding formula for `zakaiAdjointPotential`. -/
 theorem zakaiAdjointPotential_def : zakaiAdjointPotential b σ = fun x ↦
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d,
       fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) z (EuclideanSpace.single j 1)) x
         (EuclideanSpace.single i 1)) -
       ∑ i : Fin d, fderiv ℝ (fun y ↦ (b y).ofLp i) x (EuclideanSpace.single i 1) := by rfl
+
 @[simp, grind =] theorem zakaiAdjointPotential_apply : zakaiAdjointPotential b σ x =
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d,
       fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ (σ y * (σ y)ᵀ) i j) z (EuclideanSpace.single j 1)) x
@@ -315,12 +325,14 @@ def zakaiFormalAdjoint : ℝ :=
     fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
     (∑ i : Fin d, (zakaiAdjointDrift b σ x).ofLp i * fderiv ℝ φ x (EuclideanSpace.single i 1)) +
     zakaiAdjointPotential b σ x * φ x
+
 /-- Function-level unfolding formula for `zakaiFormalAdjoint`. -/
 theorem zakaiFormalAdjoint_def : zakaiFormalAdjoint b σ φ = fun x ↦
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d, (σ x * (σ x)ᵀ) i j *
       fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
       (∑ i : Fin d, (zakaiAdjointDrift b σ x).ofLp i * fderiv ℝ φ x (EuclideanSpace.single i 1)) +
       zakaiAdjointPotential b σ x * φ x := by rfl
+
 @[simp, grind =] theorem zakaiFormalAdjoint_apply : zakaiFormalAdjoint b σ φ x =
     (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d, (σ x * (σ x)ᵀ) i j *
       fderiv ℝ (fun y ↦ fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)) +
@@ -357,6 +369,7 @@ def IsZakaiSPDESolution (ℱY : Filtration ℝ≥0 mΩ) (Y : ℝ≥0 → Ω → 
     ∀ t ≤ (1 : ℝ≥0), (fun ω ↦ ∫ x, u t x ω * φ x) =ᵐ[P₁] fun ω ↦ (∫ x, u₀ x * φ x) +
       (∫ s in Set.Ioc 0 t, (∫ x, u s x ω * zakaiSignalGenerator b σ φ x) ∂nnvolume) +
       hY₁.itoIntegral (fun s ω ↦ if s ≤ 1 then ∫ x, h x * u s x ω * φ x else 0) t ω)
+
 /-- Unfolding formula for `IsZakaiSPDESolution`. -/
 theorem isZakaiSPDESolution_def (ℱY : Filtration ℝ≥0 mΩ) (Y : ℝ≥0 → Ω → ℝ) (P₁ : Measure Ω)
     (hY₁ : IsFilteredPreBrownianReal ℱY Y P₁)
@@ -373,6 +386,7 @@ theorem isZakaiSPDESolution_def (ℱY : Filtration ℝ≥0 mΩ) (Y : ℝ≥0 →
         ∀ t ≤ (1 : ℝ≥0), (fun ω ↦ ∫ x, u t x ω * φ x) =ᵐ[P₁] fun ω ↦ (∫ x, u₀ x * φ x) +
           (∫ s in Set.Ioc 0 t, (∫ x, u s x ω * zakaiSignalGenerator b σ φ x) ∂nnvolume) +
         hY₁.itoIntegral (fun s ω ↦ if s ≤ 1 then ∫ x, h x * u s x ω * φ x else 0) t ω)) := by rfl
+
 @[simp, grind =] theorem isZakaiSPDESolution_iff {ℱY : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → ℝ}
     {P₁ : Measure Ω} {hY₁ : IsFilteredPreBrownianReal ℱY Y P₁}
     {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -396,15 +410,19 @@ section ZakaiFeynmanKac
 /-- Totalized projection of `φ : ℝ≥0 → ℝ` into `Lp ℝ 2 (timeMeasure T)`. -/
 def toLpTimeMeasure (T : ℝ≥0) (φ : ℝ≥0 → ℝ) : Lp ℝ 2 (timeMeasure T) := by
   classical exact if hφ : MemLp φ 2 (timeMeasure T) then hφ.toLp φ else 0
+
 /-- Unfolding formula for `toLpTimeMeasure`. -/
 theorem toLpTimeMeasure_def (T : ℝ≥0) (φ : ℝ≥0 → ℝ) : toLpTimeMeasure T φ =
     by classical exact if hφ : MemLp φ 2 (timeMeasure T) then hφ.toLp φ else 0 := by rfl
+
 @[simp, grind =] theorem toLpTimeMeasure_of_memLp {T : ℝ≥0} {φ : ℝ≥0 → ℝ}
     (hφ : MemLp φ 2 (timeMeasure T)) : toLpTimeMeasure T φ = hφ.toLp φ := by
   simp [toLpTimeMeasure_def, hφ]
+
 /-- Projection of the zero function under `toLpTimeMeasure` is `0`. -/
 @[grind =] theorem toLpTimeMeasure_zero (T : ℝ≥0) : toLpTimeMeasure T 0 = 0 := by
   rw [toLpTimeMeasure_of_memLp MemLp.zero, MemLp.toLp_zero]
+
 /-- Almost-everywhere evaluation of `toLpTimeMeasure T φ` under `MemLp φ 2 (timeMeasure T)`. -/
 theorem coeFn_toLpTimeMeasure {T : ℝ≥0} {φ : ℝ≥0 → ℝ} (hφ : MemLp φ 2 (timeMeasure T)) :
     ⇑(toLpTimeMeasure T φ) =ᵐ[timeMeasure T] φ :=
@@ -417,12 +435,14 @@ def zakaiTimeRevIntegrand (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin d) → ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d))
     (T : ℝ≥0) (x : EuclideanSpace ℝ (Fin d)) (ω₀ : Ω₀) : Lp ℝ 2 (timeMeasure T) :=
   toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀))
+
 /-- Unfolding formula for `zakaiTimeRevIntegrand`. -/
 theorem zakaiTimeRevIntegrand_def (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin d) → ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d))
     (T : ℝ≥0) (x : EuclideanSpace ℝ (Fin d)) :
     zakaiTimeRevIntegrand h ξ T x = fun ω₀ ↦ toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀)) := by
   rfl
+
 @[simp, grind =] theorem zakaiTimeRevIntegrand_apply (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin d) → ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d))
     (T : ℝ≥0) (x : EuclideanSpace ℝ (Fin d)) (ω₀ : Ω₀) :
@@ -617,6 +637,7 @@ def zakaiFeynmanKac (P₀ : Measure Ω₀) {P₁ : Measure Ω} {Y : ℝ≥0 → 
     Real.exp (hY.parametricWienerIntegral P₀ T
       (fun ω₀' ↦ toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀'))) ω₀ ω -
       ‖toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀))‖ ^ 2 / 2) ∂P₀
+
 /-- Function-level unfolding formula for `zakaiFeynmanKac`. -/
 theorem zakaiFeynmanKac_def (P₀ : Measure Ω₀) {P₁ : Measure Ω} {Y : ℝ≥0 → Ω → ℝ}
     (hY : IsPreBrownianReal Y P₁) (c u₀ h : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -626,6 +647,7 @@ theorem zakaiFeynmanKac_def (P₀ : Measure Ω₀) {P₁ : Measure Ω} {Y : ℝ�
         Real.exp (hY.parametricWienerIntegral P₀ T
           (fun ω₀' ↦ toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀'))) ω₀ ω -
           ‖toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀))‖ ^ 2 / 2) ∂P₀ := by rfl
+
 @[simp, grind =] theorem zakaiFeynmanKac_apply (P₀ : Measure Ω₀) {P₁ : Measure Ω}
     {Y : ℝ≥0 → Ω → ℝ} (hY : IsPreBrownianReal Y P₁) (c u₀ h : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin d) → ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d))
@@ -634,6 +656,7 @@ theorem zakaiFeynmanKac_def (P₀ : Measure Ω₀) {P₁ : Measure Ω} {Y : ℝ�
         Real.exp (hY.parametricWienerIntegral P₀ T
           (fun ω₀' ↦ toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀'))) ω₀ ω -
           ‖toLpTimeMeasure T (fun s ↦ h (ξ x (T - s) ω₀))‖ ^ 2 / 2) ∂P₀ := by rfl
+
 /-- Evaluation of `zakaiFeynmanKac` with zero initial profile `u₀ = 0` vanishes identically. -/
 @[grind =] theorem zakaiFeynmanKac_zero_init (P₀ : Measure Ω₀) {P₁ : Measure Ω}
     {Y : ℝ≥0 → Ω → ℝ} (hY : IsPreBrownianReal Y P₁) (c h : EuclideanSpace ℝ (Fin d) → ℝ)

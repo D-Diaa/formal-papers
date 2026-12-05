@@ -62,10 +62,13 @@ section Helpers
 
 private lemma pvm_integral_add (P : ProjValMeasure ℝ H) (f g : BoundedBorelFunction ℝ) :
     P.integral (f + g) = P.integral f + P.integral g := by simp
+
 private lemma pvm_integral_sub (P : ProjValMeasure ℝ H) (f g : BoundedBorelFunction ℝ) :
     P.integral (f - g) = P.integral f - P.integral g := by simp
+
 private lemma pvm_integral_neg (P : ProjValMeasure ℝ H) (f : BoundedBorelFunction ℝ) :
     P.integral (-f) = -P.integral f := by simp
+
 private lemma pvm_integral_smul (P : ProjValMeasure ℝ H) (c : ℂ) (f : BoundedBorelFunction ℝ) :
     P.integral (c • f) = c • P.integral f := by simp
 

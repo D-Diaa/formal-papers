@@ -51,74 +51,112 @@ open Finset MvPolynomial
 namespace SignedLetter
 /-- The primed letter `k'` of rank `k`. -/
 def primed (k : ℕ) : SignedLetter := ⟨k, false⟩
+
 /-- The unprimed letter `k` of rank `k`. -/
 def unprimed (k : ℕ) : SignedLetter := ⟨k, true⟩
+
 /-- Whether a signed letter is primed (`!a.isUnprimed`). -/
 def isPrimed (a : SignedLetter) : Bool := !a.isUnprimed
+
 theorem primed_def (k : ℕ) : primed k = ⟨k, false⟩ := (rfl)
+
 theorem unprimed_def (k : ℕ) : unprimed k = ⟨k, true⟩ := (rfl)
+
 theorem isPrimed_def (a : SignedLetter) : a.isPrimed = !a.isUnprimed := (rfl)
+
 @[simp, grind =] theorem rank_primed (k : ℕ) : (primed k).rank = k := (rfl)
+
 @[simp, grind =] theorem isUnprimed_primed (k : ℕ) : (primed k).isUnprimed = false := (rfl)
+
 @[simp, grind =] theorem isPrimed_primed (k : ℕ) : (primed k).isPrimed = true := (rfl)
+
 @[simp, grind =] theorem rank_unprimed (k : ℕ) : (unprimed k).rank = k := (rfl)
+
 @[simp, grind =] theorem isUnprimed_unprimed (k : ℕ) : (unprimed k).isUnprimed = true := (rfl)
+
 @[simp, grind =] theorem isPrimed_unprimed (k : ℕ) : (unprimed k).isPrimed = false := (rfl)
+
 @[simp] theorem primed_ne_unprimed (j k : ℕ) : primed j ≠ unprimed k := fun h ↦ by
   simpa using congrArg isUnprimed h
+
 @[simp] theorem unprimed_ne_primed (j k : ℕ) : unprimed j ≠ primed k :=
   (primed_ne_unprimed k j).symm
+
 /-- Canonical position in `ℕ`: `a ↦ 2 * a.rank + a.isUnprimed.toNat`. -/
 def toNat (a : SignedLetter) : ℕ := 2 * a.rank + a.isUnprimed.toNat
+
 /-- Inverse of `SignedLetter.toNat`: `2k ↦ k'` and `2k + 1 ↦ k`. -/
 def ofNat (m : ℕ) : SignedLetter := ⟨m / 2, decide (m % 2 = 1)⟩
+
 theorem toNat_def (a : SignedLetter) : a.toNat = 2 * a.rank + a.isUnprimed.toNat := (rfl)
+
 theorem ofNat_def (m : ℕ) : ofNat m = ⟨m / 2, decide (m % 2 = 1)⟩ := (rfl)
+
 @[simp, grind =] theorem toNat_primed (k : ℕ) : (primed k).toNat = 2 * k := by simp [toNat_def]
+
 @[simp, grind =] theorem toNat_unprimed (k : ℕ) : (unprimed k).toNat = 2 * k + 1 := by
   simp [toNat_def]
+
 @[simp] theorem ofNat_toNat (a : SignedLetter) : ofNat a.toNat = a := by
   rcases a with ⟨k, b⟩; cases b <;> ext <;> simp [toNat_def, ofNat_def]
   omega
+
 @[simp] theorem toNat_ofNat (m : ℕ) : (ofNat m).toNat = m := by
   simp only [toNat_def, ofNat_def]; by_cases hm : m % 2 = 1 <;> simp [hm] <;> omega
+
 theorem toNat_injective : Function.Injective toNat := Function.LeftInverse.injective ofNat_toNat
+
 /-- Linear order on `SignedLetter` matching `0' < 0 < 1' < 1 < ⋯`. -/
 instance instLinearOrder : LinearOrder SignedLetter := LinearOrder.lift' toNat toNat_injective
+
 /-- Decidable `≤` on `SignedLetter` via `SignedLetter.toNat`. -/
 instance instDecidableLE : DecidableLE SignedLetter := fun a b ↦
   inferInstanceAs (Decidable (a.toNat ≤ b.toNat))
+
 /-- Decidable `<` on `SignedLetter` via `SignedLetter.toNat`. -/
 instance instDecidableLT : DecidableLT SignedLetter := fun a b ↦
   inferInstanceAs (Decidable (a.toNat < b.toNat))
+
 @[simp, grind =] theorem le_iff_toNat_le (a b : SignedLetter) : a ≤ b ↔ a.toNat ≤ b.toNat :=
   (Iff.rfl)
+
 @[simp, grind =] theorem lt_iff_toNat_lt (a b : SignedLetter) : a < b ↔ a.toNat < b.toNat :=
   (Iff.rfl)
+
 /-- Explicit order isomorphism `SignedLetter ≃o ℕ`. -/
 def orderIsoNat : SignedLetter ≃o ℕ :=
   ⟨⟨toNat, ofNat, ofNat_toNat, toNat_ofNat⟩, Iff.rfl⟩
+
 @[simp, grind =] theorem orderIsoNat_apply (a : SignedLetter) : orderIsoNat a = a.toNat := (rfl)
+
 @[simp, grind =] theorem orderIsoNat_symm_apply (m : ℕ) : orderIsoNat.symm m = ofNat m := (rfl)
+
 /-- Lexicographic characterization of `≤` on `SignedLetter`. -/
 theorem le_iff (a b : SignedLetter) :
     a ≤ b ↔ a.rank < b.rank ∨ (a.rank = b.rank ∧ a.isUnprimed ≤ b.isUnprimed) := by
   rcases a with ⟨_, b₁⟩; rcases b with ⟨_, b₂⟩
   cases b₁ <;> cases b₂ <;> simp [toNat_def] <;> omega
+
 /-- Lexicographic characterization of `<` on `SignedLetter`. -/
 theorem lt_iff (a b : SignedLetter) :
     a < b ↔ a.rank < b.rank ∨ (a.rank = b.rank ∧ a.isUnprimed = false ∧ b.isUnprimed = true) := by
   rcases a with ⟨_, b₁⟩; rcases b with ⟨_, b₂⟩
   cases b₁ <;> cases b₂ <;> simp [toNat_def] <;> omega
+
 theorem rank_le_of_le {a b : SignedLetter} (h : a ≤ b) : a.rank ≤ b.rank := by
   rw [le_iff] at h; omega
+
 theorem lt_of_rank_lt {a b : SignedLetter} (h : a.rank < b.rank) : a < b :=
   (lt_iff a b).mpr (.inl h)
+
 theorem primed_lt_unprimed (k : ℕ) : primed k < unprimed k := by simp [toNat_def]
+
 theorem unprimed_lt_primed_succ (k : ℕ) : unprimed k < primed (k + 1) := by
   rw [lt_iff_toNat_lt, toNat_unprimed, toNat_primed]; omega
+
 theorem eq_primed_zero_of_le {a : SignedLetter} (h : a ≤ primed 0) : a = primed 0 := by
   rcases a with ⟨_, b⟩; cases b <;> simp [toNat_def, primed_def] at h ⊢; omega
+
 theorem eq_primed_or_unprimed_of_rank_eq (a : SignedLetter) (k : ℕ) (h : a.rank = k) :
     a = primed k ∨ a = unprimed k := by
   rcases a with ⟨_, b⟩; dsimp at h; subst h; cases b <;> simp [primed_def, unprimed_def]
@@ -128,14 +166,18 @@ open SignedLetter (primed unprimed)
 
 /-- Signed letters whose underlying rank is strictly less than `n`. -/
 abbrev BoundedSignedLetter (n : ℕ) : Type := {a : SignedLetter // a.rank < n}
+
 /-- Explicit bijection `BoundedSignedLetter n ≃ Fin n × Bool`. -/
 def boundedSignedLetterEquivProd (n : ℕ) : BoundedSignedLetter n ≃ Fin n × Bool :=
   ⟨fun a ↦ (⟨a.1.rank, a.2⟩, a.1.isUnprimed), fun p ↦ ⟨⟨p.1.1, p.2⟩, p.1.2⟩,
    fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨⟨_, _⟩, _⟩ ↦ rfl⟩
+
 @[simp] theorem boundedSignedLetterEquivProd_apply (n : ℕ) (a : BoundedSignedLetter n) :
     boundedSignedLetterEquivProd n a = (⟨a.1.rank, a.2⟩, a.1.isUnprimed) := (rfl)
+
 @[simp] theorem boundedSignedLetterEquivProd_symm_apply (n : ℕ) (p : Fin n × Bool) :
     (boundedSignedLetterEquivProd n).symm p = ⟨⟨p.1.1, p.2⟩, p.1.2⟩ := (rfl)
+
 /-- Explicit order isomorphism `BoundedSignedLetter n ≃o Fin (2 * n)`. -/
 def boundedSignedLetterOrderIsoFin (n : ℕ) : BoundedSignedLetter n ≃o Fin (2 * n) where
   toFun a := ⟨a.1.toNat, by
@@ -144,13 +186,17 @@ def boundedSignedLetterOrderIsoFin (n : ℕ) : BoundedSignedLetter n ≃o Fin (2
   left_inv a := Subtype.ext (SignedLetter.ofNat_toNat a.1)
   right_inv m := Fin.ext (SignedLetter.toNat_ofNat m.1)
   map_rel_iff' := Iff.rfl
+
 @[simp] theorem coe_boundedSignedLetterOrderIsoFin_apply (n : ℕ) (a : BoundedSignedLetter n) :
     ((boundedSignedLetterOrderIsoFin n a : Fin (2 * n)) : ℕ) = a.1.toNat := (rfl)
+
 @[simp] theorem coe_boundedSignedLetterOrderIsoFin_symm_apply (n : ℕ) (m : Fin (2 * n)) :
     ((boundedSignedLetterOrderIsoFin n).symm m : SignedLetter) = SignedLetter.ofNat m.1 := (rfl)
+
 /-- Computable `Fintype` instance on `BoundedSignedLetter n`. -/
 instance instFintypeBoundedSignedLetter (n : ℕ) : Fintype (BoundedSignedLetter n) :=
   Fintype.ofEquiv (Fin n × Bool) (boundedSignedLetterEquivProd n).symm
+
 /-- There are `2 * n` signed letters of rank `< n`. -/
 theorem card_boundedSignedLetter (n : ℕ) : Fintype.card (BoundedSignedLetter n) = 2 * n := by
   rw [Fintype.card_congr (boundedSignedLetterEquivProd n), Fintype.card_prod,
@@ -162,14 +208,17 @@ theorem card_boundedSignedLetter (n : ℕ) : Fintype.card (BoundedSignedLetter n
 def IsRowColConvex (S : Finset (ℕ × ℕ)) : Prop :=
   (∀ i j₁ j₂ j : ℕ, (i, j₁) ∈ S → (i, j₂) ∈ S → j₁ ≤ j → j ≤ j₂ → (i, j) ∈ S) ∧
   (∀ i₁ i₂ i j : ℕ, (i₁, j) ∈ S → (i₂, j) ∈ S → i₁ ≤ i → i ≤ i₂ → (i, j) ∈ S)
+
 theorem isRowColConvex_def (S : Finset (ℕ × ℕ)) :
     IsRowColConvex S ↔
       (∀ i j₁ j₂ j : ℕ, (i, j₁) ∈ S → (i, j₂) ∈ S → j₁ ≤ j → j ≤ j₂ → (i, j) ∈ S) ∧
       (∀ i₁ i₂ i j : ℕ, (i₁, j) ∈ S → (i₂, j) ∈ S → i₁ ≤ i → i ≤ i₂ → (i, j) ∈ S) := (Iff.rfl)
+
 theorem IsSkewDiagram.isRowColConvex {S : Finset (ℕ × ℕ)} (h : IsSkewDiagram S) :
     IsRowColConvex S :=
   ⟨fun i j₁ j₂ j h₁ h₂ a b ↦ h (i, j₁) h₁ (i, j₂) h₂ (i, j) le_rfl le_rfl a b,
    fun i₁ i₂ i j h₁ h₂ a b ↦ h (i₁, j) h₁ (i₂, j) h₂ (i, j) a b le_rfl le_rfl⟩
+
 /-- A filling `T : ℕ × ℕ → SignedLetter` of `S` is **weakly amenable** if rows and columns weakly
 increase, primed entries are strict in rows, and unprimed entries are strict in columns. -/
 def IsWeaklyAmenable (S : Finset (ℕ × ℕ)) (T : ℕ × ℕ → SignedLetter) : Prop :=
@@ -177,6 +226,7 @@ def IsWeaklyAmenable (S : Finset (ℕ × ℕ)) (T : ℕ × ℕ → SignedLetter)
     T (i, j₁) ≤ T (i, j₂) ∧ (T (i, j₁) = T (i, j₂) → (T (i, j₁)).isUnprimed = true)) ∧
   (∀ i₁ i₂ j : ℕ, (i₁, j) ∈ S → (i₂, j) ∈ S → i₁ < i₂ →
     T (i₁, j) ≤ T (i₂, j) ∧ (T (i₁, j) = T (i₂, j) → (T (i₁, j)).isUnprimed = false))
+
 theorem isWeaklyAmenable_def (S : Finset (ℕ × ℕ)) (T : ℕ × ℕ → SignedLetter) :
     IsWeaklyAmenable S T ↔
       (∀ i j₁ j₂ : ℕ, (i, j₁) ∈ S → (i, j₂) ∈ S → j₁ < j₂ →
@@ -184,20 +234,24 @@ theorem isWeaklyAmenable_def (S : Finset (ℕ × ℕ)) (T : ℕ × ℕ → Signe
       (∀ i₁ i₂ j : ℕ, (i₁, j) ∈ S → (i₂, j) ∈ S → i₁ < i₂ →
         T (i₁, j) ≤ T (i₂, j) ∧ (T (i₁, j) = T (i₂, j) → (T (i₁, j)).isUnprimed = false)) :=
   (Iff.rfl)
+
 theorem IsWeaklyAmenable.row {S : Finset (ℕ × ℕ)} {T : ℕ × ℕ → SignedLetter}
     (h : IsWeaklyAmenable S T) {i j₁ j₂ : ℕ} (h₁ : (i, j₁) ∈ S) (h₂ : (i, j₂) ∈ S)
     (hj : j₁ < j₂) :
     T (i, j₁) ≤ T (i, j₂) ∧ (T (i, j₁) = T (i, j₂) → (T (i, j₁)).isUnprimed = true) :=
   h.1 i j₁ j₂ h₁ h₂ hj
+
 theorem IsWeaklyAmenable.col {S : Finset (ℕ × ℕ)} {T : ℕ × ℕ → SignedLetter}
     (h : IsWeaklyAmenable S T) {i₁ i₂ j : ℕ} (h₁ : (i₁, j) ∈ S) (h₂ : (i₂, j) ∈ S)
     (hi : i₁ < i₂) :
     T (i₁, j) ≤ T (i₂, j) ∧ (T (i₁, j) = T (i₂, j) → (T (i₁, j)).isUnprimed = false) :=
   h.2 i₁ i₂ j h₁ h₂ hi
+
 theorem IsWeaklyAmenable.mono {S₁ S₂ : Finset (ℕ × ℕ)} {T : ℕ × ℕ → SignedLetter}
     (hsub : S₁ ⊆ S₂) (h : IsWeaklyAmenable S₂ T) : IsWeaklyAmenable S₁ T :=
   ⟨fun i j₁ j₂ h₁ h₂ hj ↦ h.1 i j₁ j₂ (hsub h₁) (hsub h₂) hj,
    fun i₁ i₂ j h₁ h₂ hi ↦ h.2 i₁ i₂ j (hsub h₁) (hsub h₂) hi⟩
+
 theorem isWeaklyAmenable_congr {S : Finset (ℕ × ℕ)} {T U : ℕ × ℕ → SignedLetter}
     (h : ∀ c ∈ S, T c = U c) : IsWeaklyAmenable S T ↔ IsWeaklyAmenable S U := by
   constructor <;> intro hwa <;> refine ⟨fun i j₁ j₂ h₁ h₂ hj ↦ ?_, fun i₁ i₂ j h₁ h₂ hi ↦ ?_⟩
@@ -205,6 +259,7 @@ theorem isWeaklyAmenable_congr {S : Finset (ℕ × ℕ)} {T U : ℕ × ℕ → S
   · simpa only [← h _ h₁, ← h _ h₂] using hwa.2 i₁ i₂ j h₁ h₂ hi
   · simpa only [h _ h₁, h _ h₂] using hwa.1 i j₁ j₂ h₁ h₂ hj
   · simpa only [h _ h₁, h _ h₂] using hwa.2 i₁ i₂ j h₁ h₂ hi
+
 /-- On a skew diagram (order-convex cell set) `S`, entries of a weakly amenable filling are
 monotone with respect to the product order on `ℕ × ℕ`. -/
 theorem IsWeaklyAmenable.entry_le_of_le {S : Finset (ℕ × ℕ)} (hconv : IsSkewDiagram S)
@@ -256,24 +311,31 @@ variable {S : Finset (ℕ × ℕ)}
 theorem ext_of_mem {T U : WeaklyAmenableTableau S} (h : ∀ c ∈ S, T.entry c = U.entry c) : T = U :=
   WeaklyAmenableTableau.ext (funext fun c ↦ if hc : c ∈ S then h c hc
     else by rw [T.out_of_bounds hc, U.out_of_bounds hc])
+
 /-- Content `T.content k`: number of cells of `S` carrying rank `k`. -/
 noncomputable def content (T : WeaklyAmenableTableau S) : ℕ →₀ ℕ :=
   (S.val.map fun c ↦ (T.entry c).rank).toFinsupp
+
 theorem content_def (T : WeaklyAmenableTableau S) :
     T.content = (S.val.map fun c ↦ (T.entry c).rank).toFinsupp := (rfl)
+
 @[simp, grind =] theorem content_apply (T : WeaklyAmenableTableau S) (k : ℕ) :
     T.content k = (S.filter fun c ↦ (T.entry c).rank = k).card := by
   rw [content_def, Multiset.toFinsupp_apply, Multiset.count_map]
   simp [Finset.card, Finset.filter_val, eq_comm]
+
 theorem sum_content (T : WeaklyAmenableTableau S) : (T.content.sum fun _ m ↦ m) = S.card := by
   refine (Finsupp.card_toMultiset T.content).symm.trans ?_
   rw [content_def, Multiset.toFinsupp_toMultiset, Multiset.card_map, ← card_def]
+
 theorem content_pos_iff (T : WeaklyAmenableTableau S) (k : ℕ) :
     0 < T.content k ↔ ∃ c ∈ S, (T.entry c).rank = k := by
   rw [content_apply, card_pos]; exact filter_nonempty_iff
+
 theorem rank_mem_support_content (T : WeaklyAmenableTableau S) {c : ℕ × ℕ} (hc : c ∈ S) :
     (T.entry c).rank ∈ T.content.support :=
   Finsupp.mem_support_iff.mpr (Nat.ne_of_gt ((T.content_pos_iff _).mpr ⟨c, hc, rfl⟩))
+
 /-- The empty shape admits a unique weakly amenable tableau. -/
 instance instUniqueEmpty : Unique (WeaklyAmenableTableau ∅) where
   default := ⟨fun _ ↦ primed 0, (isWeaklyAmenable_def _ _).mpr
@@ -290,34 +352,43 @@ namespace BoundedWAT
 variable {n : ℕ} {S : Finset (ℕ × ℕ)}
 @[ext] theorem ext {T U : BoundedWAT n S} (h : ∀ c ∈ S, T.entry c = U.entry c) : T = U := by
   cases T; cases U; congr; exact WeaklyAmenableTableau.ext_of_mem h
+
 /-- Finite carrier instance on `BoundedWAT n S`. -/
 instance instFinite (n : ℕ) (S : Finset (ℕ × ℕ)) : Finite (BoundedWAT n S) :=
   Finite.of_injective (β := ↥S → BoundedSignedLetter n) (fun T c ↦ ⟨T.entry c.1, T.rank_lt c.2⟩)
     fun _ _ h ↦ ext fun c hc ↦ congrArg Subtype.val (congrFun h ⟨c, hc⟩)
+
 /-- Noncomputable `Fintype` structure on `BoundedWAT n S`. -/
 noncomputable instance instFintype (n : ℕ) (S : Finset (ℕ × ℕ)) : Fintype (BoundedWAT n S) :=
   .ofFinite _
+
 /-- Monomial weight of `T : BoundedWAT n S` on `Fin n`. -/
 noncomputable def weight (T : BoundedWAT n S) : Fin n →₀ ℕ :=
   Finsupp.comapDomain Fin.val T.toWeaklyAmenableTableau.content Fin.val_injective.injOn
+
 theorem weight_def (T : BoundedWAT n S) : T.weight =
     Finsupp.comapDomain Fin.val T.toWeaklyAmenableTableau.content Fin.val_injective.injOn := (rfl)
+
 @[simp, grind =] theorem weight_apply (T : BoundedWAT n S) (k : Fin n) :
     T.weight k = (S.filter fun c ↦ (T.entry c).rank = k).card := by
   rw [weight_def, Finsupp.comapDomain_apply, WeaklyAmenableTableau.content_apply]
+
 theorem mapDomain_weight (T : BoundedWAT n S) :
     Finsupp.mapDomain Fin.val T.weight = T.toWeaklyAmenableTableau.content := by
   apply Finsupp.mapDomain_comapDomain _ Fin.val_injective; intro k hk
   obtain ⟨c, hc, hck⟩ := (T.toWeaklyAmenableTableau.content_pos_iff k).mp
     (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hk))
   exact ⟨⟨k, hck ▸ T.rank_lt hc⟩, rfl⟩
+
 theorem sum_weight (T : BoundedWAT n S) : ∑ i : Fin n, T.weight i = S.card := by
   have h := T.toWeaklyAmenableTableau.sum_content
   rw [← T.mapDomain_weight, Finsupp.sum_mapDomain_index (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)] at h
   exact (Finsupp.sum_fintype _ _ (fun _ ↦ rfl)).symm.trans h
+
 /-- The empty shape admits a unique bounded weakly amenable tableau. -/
 instance instUniqueEmpty (n : ℕ) : Unique (BoundedWAT n ∅) where
   default := ⟨default, fun h ↦ by simp at h⟩; uniq _ := ext fun _ h ↦ by simp at h
+
 theorem isEmpty_zero_of_nonempty {S : Finset (ℕ × ℕ)} (h : S.Nonempty) :
     IsEmpty (BoundedWAT 0 S) := ⟨fun T ↦ let ⟨_, hc⟩ := h; Nat.not_lt_zero _ (T.rank_lt hc)⟩
 end BoundedWAT
@@ -356,6 +427,7 @@ variable (n : ℕ) (R : Type*) [CommSemiring R] (S : Finset (ℕ × ℕ))
 /-- The **skew Schur $Q$-polynomial** of a finite cell set `S` in `n` variables over `R`. -/
 noncomputable def skewSchurQPoly : MvPolynomial (Fin n) R :=
   ∑ T : BoundedWAT n S, monomial T.weight 1
+
 theorem skewSchurQPoly_eq_sum :
     skewSchurQPoly n R S = ∑ T : BoundedWAT n S, monomial T.weight 1 := (rfl)
 variable {n R S}
@@ -365,25 +437,31 @@ theorem coeff_skewSchurQPoly (d : Fin n →₀ ℕ) :
   classical
   simp [skewSchurQPoly_eq_sum, coeff_monomial, Nat.card_eq_fintype_card,
     Fintype.card_subtype, sum_boole]
+
 @[simp] theorem map_skewSchurQPoly {S' : Type*} [CommSemiring S'] (f : R →+* S') :
     map f (skewSchurQPoly n R S) = skewSchurQPoly n S' S := by
   simp [skewSchurQPoly_eq_sum, map_sum, map_monomial]
+
 @[simp] theorem skewSchurQPoly_empty : skewSchurQPoly n R ∅ = 1 := by
   have hw (T : BoundedWAT n ∅) : T.weight = 0 := by ext i; simp [BoundedWAT.weight_apply]
   simp [skewSchurQPoly_eq_sum, hw]
+
 theorem skewSchurQPoly_zero : skewSchurQPoly 0 R S = if S = ∅ then 1 else 0 := by
   by_cases hS : S = ∅; · subst hS; simp
   have := BoundedWAT.isEmpty_zero_of_nonempty (nonempty_iff_ne_empty.mpr hS)
   simp [skewSchurQPoly_eq_sum, hS]
+
 /-- `skewSchurQPoly n R S` is homogeneous of degree `S.card`. -/
 theorem isHomogeneous_skewSchurQPoly : (skewSchurQPoly n R S).IsHomogeneous S.card :=
   IsHomogeneous.sum _ _ _ fun T _ ↦
     isHomogeneous_monomial _ ((Finsupp.degree_eq_sum _).trans T.sum_weight)
+
 theorem eval_skewSchurQPoly (x : Fin n → R) :
     eval x (skewSchurQPoly n R S) = ∑ T : BoundedWAT n S, ∏ i, x i ^ T.weight i := by
   rw [skewSchurQPoly_eq_sum, map_sum]
   exact sum_congr rfl fun _ _ ↦ by
     rw [eval_monomial, one_mul]; exact Finsupp.prod_fintype _ _ fun _ ↦ pow_zero _
+
 @[simp] theorem eval_one_skewSchurQPoly :
     eval (fun _ ↦ (1 : R)) (skewSchurQPoly n R S) = (Nat.card (BoundedWAT n S) : R) := by
   simp [eval_skewSchurQPoly, Nat.card_eq_fintype_card]
@@ -462,9 +540,11 @@ def BoundedWAT.translateEquiv (n dr dc : ℕ) (S : Finset (ℕ × ℕ)) :
 noncomputable def schurQSeries (R : Type*) [CommSemiring R] (S : Finset (ℕ × ℕ)) :
     MvPowerSeries ℕ R :=
   fun d ↦ (Nat.card {T : WeaklyAmenableTableau S // T.content = d} : R)
+
 theorem coeff_schurQSeries (R : Type*) [CommSemiring R] (S : Finset (ℕ × ℕ)) (d : ℕ →₀ ℕ) :
     MvPowerSeries.coeff d (schurQSeries R S) =
       (Nat.card {T : WeaklyAmenableTableau S // T.content = d} : R) := (rfl)
+
 /-- On monomials supported below `n`, `schurQSeries R S` agrees with `skewSchurQPoly n R S`. -/
 theorem coeff_schurQSeries_mapDomain (n : ℕ) (R : Type*) [CommSemiring R]
     (S : Finset (ℕ × ℕ)) (d : Fin n →₀ ℕ) :
@@ -477,25 +557,35 @@ theorem coeff_schurQSeries_mapDomain (n : ℕ) (R : Type*) [CommSemiring R]
 
 /-- Top endpoints of vertical edges inside `S`: cells `(i, j) ∈ S` with `(i + 1, j) ∈ S`. -/
 def vertEdges (S : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := S.filter fun c ↦ (c.1 + 1, c.2) ∈ S
+
 /-- Right endpoints of horizontal edges inside `S`: `(i, j) ∈ S` with `(i, j - 1) ∈ S`. -/
 def horizEdges (S : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   S.filter fun c ↦ 0 < c.2 ∧ (c.1, c.2 - 1) ∈ S
+
 theorem vertEdges_def (S : Finset (ℕ × ℕ)) :
     vertEdges S = S.filter fun c ↦ (c.1 + 1, c.2) ∈ S := (rfl)
+
 theorem horizEdges_def (S : Finset (ℕ × ℕ)) :
     horizEdges S = S.filter fun c ↦ 0 < c.2 ∧ (c.1, c.2 - 1) ∈ S := (rfl)
+
 @[simp, grind =] theorem mem_vertEdges {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ vertEdges S ↔ c ∈ S ∧ (c.1 + 1, c.2) ∈ S := mem_filter
+
 @[simp, grind =] theorem mem_horizEdges {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ horizEdges S ↔ c ∈ S ∧ 0 < c.2 ∧ (c.1, c.2 - 1) ∈ S := mem_filter
+
 theorem vertEdges_subset (S : Finset (ℕ × ℕ)) : vertEdges S ⊆ S := filter_subset _ _
+
 theorem horizEdges_subset (S : Finset (ℕ × ℕ)) : horizEdges S ⊆ S := filter_subset _ _
+
 theorem vertEdges_mono {S₁ S₂ : Finset (ℕ × ℕ)} (h : S₁ ⊆ S₂) : vertEdges S₁ ⊆ vertEdges S₂ :=
   fun _ hc ↦ mem_vertEdges.mpr ⟨h (mem_vertEdges.mp hc).1, h (mem_vertEdges.mp hc).2⟩
+
 theorem horizEdges_mono {S₁ S₂ : Finset (ℕ × ℕ)} (h : S₁ ⊆ S₂) : horizEdges S₁ ⊆ horizEdges S₂ :=
   fun _ hc ↦
     let ⟨h1, hp, h2⟩ := mem_horizEdges.mp hc
     mem_horizEdges.mpr ⟨h h1, hp, h h2⟩
+
 @[simp] theorem vertEdges_shiftCells (dr dc : ℕ) (S : Finset (ℕ × ℕ)) :
     vertEdges (shiftCells dr dc S) = shiftCells dr dc (vertEdges S) := by
   ext ⟨i, j⟩; simp only [mem_vertEdges, mem_shiftCells]
@@ -504,6 +594,7 @@ theorem horizEdges_mono {S₁ S₂ : Finset (ℕ × ℕ)} (h : S₁ ⊆ S₂) : 
       ⟨⟨a, ha1, ha3, ha4⟩, ⟨(a.1 + 1, a.2), ha2, by omega, ha4⟩⟩⟩
   have hba : b = (a.1 + 1, a.2) := Prod.ext (by omega) (by omega)
   exact ⟨a, ⟨ha, hba ▸ hb⟩, ha1, ha2⟩
+
 @[simp] theorem horizEdges_shiftCells (dr dc : ℕ) (S : Finset (ℕ × ℕ)) :
     horizEdges (shiftCells dr dc S) = shiftCells dr dc (horizEdges S) := by
   ext ⟨i, j⟩; simp only [mem_horizEdges, mem_shiftCells]
@@ -675,6 +766,7 @@ def boundedWATOneEquiv {S : Finset (ℕ × ℕ)} (hconv : IsSkewDiagram S)
   right_inv f := funext fun c ↦ by
     obtain ⟨hcS, hnot⟩ := mem_sdiff.mp c.2; rw [mem_union, not_or] at hnot
     simp [hnot.1, hnot.2, hcS]
+
 @[simp] theorem boundedWATOneEquiv_apply {S : Finset (ℕ × ℕ)} (hconv : IsSkewDiagram S)
     (hfree : ¬ ContainsTwoByTwo S) (T : BoundedWAT 1 S)
     (c : ↥(S \ (vertEdges S ∪ horizEdges S))) :
@@ -785,37 +877,49 @@ theorem skewSchurQPoly_add_ne_zero {n : ℕ} {S₁ S₂ : Finset (ℕ × ℕ)}
 
 /-- The `2×2` square Young diagram `{(0,0), (0,1), (1,0), (1,1)}`. -/
 def twoByTwo : YoungDiagram := YoungDiagram.ofRowLens [2, 2] (by decide)
+
 /-- The 3-cell hook Young diagram `(2, 1) = {(0,0), (0,1), (1,0)}`. -/
 def hookThree : YoungDiagram := YoungDiagram.ofRowLens [2, 1] (by decide)
+
 theorem twoByTwo_cells : twoByTwo.cells = {(0, 0), (0, 1), (1, 0), (1, 1)} := by decide
+
 theorem hookThree_cells : hookThree.cells = {(0, 0), (0, 1), (1, 0)} := by decide
+
 theorem containsTwoByTwo_twoByTwo : ContainsTwoByTwo twoByTwo.cells :=
   ⟨0, 0, by simp [twoByTwo_cells], by simp [twoByTwo_cells],
     by simp [twoByTwo_cells], by simp [twoByTwo_cells]⟩
+
 /-- The 1-variable skew Schur $Q$-polynomial of the `2×2` square vanishes. -/
 theorem skewSchurQPoly_one_twoByTwo (R : Type*) [CommSemiring R] :
     skewSchurQPoly 1 R twoByTwo.cells = 0 :=
   skewSchurQPoly_one_eq_zero_of_containsTwoByTwo R containsTwoByTwo_twoByTwo
+
 /-- In 4 variables, the `2×2` square polynomial is nonzero over `ℤ`. -/
 theorem skewSchurQPoly_four_twoByTwo_ne_zero : skewSchurQPoly 4 ℤ twoByTwo.cells ≠ 0 :=
   skewSchurQPoly_ne_zero (by rw [twoByTwo_cells]; decide)
+
 theorem not_containsTwoByTwo_hookThree : ¬ ContainsTwoByTwo hookThree.cells := by
   rintro ⟨i, j, h00, h01, h10, h11⟩; rw [hookThree_cells] at h00 h01 h10 h11
   simp only [mem_insert, mem_singleton, Prod.mk.injEq] at h00 h01 h10 h11; omega
+
 theorem vertEdges_hookThree : vertEdges hookThree.cells = {(0, 0)} := by
   rw [vertEdges_def, hookThree_cells]; decide
+
 theorem horizEdges_hookThree : horizEdges hookThree.cells = {(0, 1)} := by
   rw [horizEdges_def, hookThree_cells]; decide
+
 /-- The 3-cell hook has exactly `2` weakly amenable tableaux in 1 variable. -/
 theorem card_boundedWAT_one_hookThree : Fintype.card (BoundedWAT 1 hookThree.cells) = 2 := by
   rw [card_boundedWAT_one (isSkewDiagram_cells hookThree) not_containsTwoByTwo_hookThree,
     vertEdges_hookThree, horizEdges_hookThree, hookThree_cells]; decide
+
 /-- Exact 1-variable skew Schur $Q$-polynomial of the 3-cell hook: `2 • X 0 ^ 3`. -/
 theorem skewSchurQPoly_one_hookThree (R : Type*) [CommSemiring R] :
     skewSchurQPoly 1 R hookThree.cells = (2 : R) • (X 0 ^ 3) := by
   rw [skewSchurQPoly_one_eq_smul_X_pow R (isSkewDiagram_cells hookThree)
       not_containsTwoByTwo_hookThree, vertEdges_hookThree, horizEdges_hookThree, hookThree_cells]
   norm_num
+
 /-- Non-vacuity witness for `IsWeaklyAmenable` on `hookThree.cells`. -/
 theorem exists_weaklyAmenable_and_not :
     (∃ T : ℕ × ℕ → SignedLetter, IsWeaklyAmenable hookThree.cells T) ∧

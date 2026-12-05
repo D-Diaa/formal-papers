@@ -53,6 +53,7 @@ section Monotone
 variable {α β : Type*} {k m : ℕ}
 /-- A stage-$k$ De Morgan gate is monotone if it is a binary meet (`inf`) or join (`sup`) gate. -/
 def IsMonotone : Gate α k → Prop | .compl _ => False | .inf _ _ => True | .sup _ _ => True
+
 /-- Definitional unfolding of `Gate.IsMonotone`. -/
 lemma isMonotone_def (g : Gate α k) :
     g.IsMonotone = match g with | .compl _ => False | .inf _ _ => True | .sup _ _ => True := rfl
@@ -60,32 +61,43 @@ lemma isMonotone_def (g : Gate α k) :
 /-- Decidability of `Gate.IsMonotone` by constructor inspection. -/
 instance instDecidableIsMonotone (g : Gate α k) : Decidable g.IsMonotone :=
   match g with | .compl _ => isFalse id | .inf _ _ => isTrue trivial | .sup _ _ => isTrue trivial
+
 /-- A complement gate is never monotone. -/
 @[simp, grind .] lemma isMonotone_compl (w : Wire α k) : ¬ (Gate.compl w).IsMonotone := id
+
 /-- Every binary meet gate is monotone. -/
 @[simp, grind .] lemma isMonotone_inf (w₁ w₂ : Wire α k) : (Gate.inf w₁ w₂).IsMonotone := trivial
+
 /-- Every binary join gate is monotone. -/
 @[simp, grind .] lemma isMonotone_sup (w₁ w₂ : Wire α k) : (Gate.sup w₁ w₂).IsMonotone := trivial
+
 /-- A gate fails to be monotone if and only if it is a unary complement gate. -/
 lemma not_isMonotone_iff {g : Gate α k} : ¬ g.IsMonotone ↔ ∃ w, g = .compl w := by cases g <;> simp
+
 /-- Stage inclusion `Gate.castLE` preserves and reflects gate monotonicity. -/
 @[simp, grind =] lemma isMonotone_castLE (h : k ≤ m) (g : Gate α k) :
     (g.castLE h).IsMonotone ↔ g.IsMonotone := by cases g <;> simp
+
 /-- Gate-index shifting `Gate.shiftGates` preserves and reflects gate monotonicity. -/
 @[simp, grind =] lemma isMonotone_shiftGates (s : ℕ) (g : Gate α k) :
     (g.shiftGates s).IsMonotone ↔ g.IsMonotone := by cases g <;> simp
+
 /-- Input relabeling `Gate.mapInput` preserves and reflects gate monotonicity. -/
 @[simp, grind =] lemma isMonotone_mapInput (f : α → β) (g : Gate α k) :
     (g.mapInput f).IsMonotone ↔ g.IsMonotone := by cases g <;> simp
+
 /-- `Gate.castLE` preserves gate monotonicity. -/
 lemma IsMonotone.castLE {g : Gate α k} (hg : g.IsMonotone) (h : k ≤ m) : (g.castLE h).IsMonotone :=
   (isMonotone_castLE h g).mpr hg
+
 /-- `Gate.shiftGates` preserves gate monotonicity. -/
 lemma IsMonotone.shiftGates {g : Gate α k} (hg : g.IsMonotone) (s : ℕ) :
     (g.shiftGates s).IsMonotone := (isMonotone_shiftGates s g).mpr hg
+
 /-- `Gate.mapInput` preserves gate monotonicity. -/
 lemma IsMonotone.mapInput {g : Gate α k} (hg : g.IsMonotone) (f : α → β) :
     (g.mapInput f).IsMonotone := (isMonotone_mapInput f g).mpr hg
+
 /-- Non-vacuity witness on `Gate (Fin 2) 0`: both monotone and non-monotone gates exist. -/
 lemma exists_isMonotone_and_not_isMonotone :
     (∃ g : Gate (Fin 2) 0, g.IsMonotone) ∧ (∃ g : Gate (Fin 2) 0, ¬ g.IsMonotone) :=
@@ -99,33 +111,41 @@ def latticeEvalVal (v : α → L) (prev : Fin k → L) : Gate α k → L
   | .compl _ => ⊥
   | .inf w₁ w₂ => w₁.evalVal v prev ⊓ w₂.evalVal v prev
   | .sup w₁ w₂ => w₁.evalVal v prev ⊔ w₂.evalVal v prev
+
 /-- Definitional unfolding of `Gate.latticeEvalVal`. -/
 lemma latticeEvalVal_def (v : α → L) (prev : Fin k → L) (g : Gate α k) :
     g.latticeEvalVal v prev = match g with
       | .compl _ => ⊥ | .inf w₁ w₂ => w₁.evalVal v prev ⊓ w₂.evalVal v prev
       | .sup w₁ w₂ => w₁.evalVal v prev ⊔ w₂.evalVal v prev := rfl
+
 /-- Bounded-lattice gate evaluation sends complement gates to $\bot$. -/
 @[simp, grind =] lemma latticeEvalVal_compl (v : α → L) (prev : Fin k → L) (w : Wire α k) :
     (Gate.compl w).latticeEvalVal v prev = ⊥ := rfl
+
 /-- Bounded-lattice gate evaluation on a meet gate computes the meet of its operand wire values. -/
 @[simp, grind =] lemma latticeEvalVal_inf (v : α → L) (prev : Fin k → L) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).latticeEvalVal v prev = w₁.evalVal v prev ⊓ w₂.evalVal v prev := rfl
+
 /-- Bounded-lattice gate evaluation on a join gate computes the join of its operand wire values. -/
 @[simp, grind =] lemma latticeEvalVal_sup (v : α → L) (prev : Fin k → L) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).latticeEvalVal v prev = w₁.evalVal v prev ⊔ w₂.evalVal v prev := rfl
+
 /-- Evaluating a stage-cast gate in a bounded lattice pulls back `prev` along `Fin.castLE h`. -/
 @[simp, grind =] lemma latticeEvalVal_castLE (h : k ≤ m) (v : α → L) (prev : Fin m → L)
     (g : Gate α k) :
     (g.castLE h).latticeEvalVal v prev = g.latticeEvalVal v (fun j ↦ prev (j.castLE h)) := by
   cases g <;> simp
+
 /-- Evaluating a shifted gate in a bounded lattice pulls back `prev` by adding $s$ to indices. -/
 @[simp, grind =] lemma latticeEvalVal_shiftGates (s : ℕ) (v : α → L) (prev : Fin (s + k) → L)
     (g : Gate α k) : (g.shiftGates s).latticeEvalVal v prev =
       g.latticeEvalVal v (fun j ↦ prev ⟨s + j.val, by omega⟩) := by cases g <;> simp
+
 /-- Evaluating a relabeled gate in a bounded lattice at $v$ equals evaluating at $v \circ f$. -/
 @[simp, grind =] lemma latticeEvalVal_mapInput (f : α → β) (v : β → L) (prev : Fin k → L)
     (g : Gate α k) :
     (g.mapInput f).latticeEvalVal v prev = g.latticeEvalVal (v ∘ f) prev := by cases g <;> simp
+
 /-- Bounded-lattice gate evaluation is order-preserving in both valuations. -/
 lemma latticeEvalVal_mono {u v : α → L} {prev₁ prev₂ : Fin k → L} (huv : u ≤ v)
     (hp : prev₁ ≤ prev₂) (g : Gate α k) : g.latticeEvalVal u prev₁ ≤ g.latticeEvalVal v prev₂ := by
@@ -150,11 +170,14 @@ section MonotoneAndComplCount
 variable {α β : Type*}
 /-- A straight-line circuit $C$ over $\alpha$ is monotone if every internal gate is monotone. -/
 def IsMonotone (C : Circuit α) : Prop := ∀ k, (C.gates k).IsMonotone
+
 /-- Definitional unfolding of `Circuit.IsMonotone`. -/
 lemma isMonotone_def (C : Circuit α) : C.IsMonotone = ∀ k, (C.gates k).IsMonotone := rfl
+
 /-- Equivalence unfolding `Circuit.IsMonotone` to pointwise gate monotonicity. -/
 @[simp, grind =] lemma isMonotone_iff {C : Circuit α} :
     C.IsMonotone ↔ ∀ k, (C.gates k).IsMonotone := Iff.rfl
+
 /-- Decidability of `Circuit.IsMonotone` over finite gate indices `Fin C.size`. -/
 instance instDecidableIsMonotone (C : Circuit α) : Decidable C.IsMonotone :=
   inferInstanceAs (Decidable (∀ k, (C.gates k).IsMonotone))
@@ -162,29 +185,37 @@ instance instDecidableIsMonotone (C : Circuit α) : Decidable C.IsMonotone :=
 /-- Number of unary complement (`Gate.compl`) gates occurring among the internal gates of $C$. -/
 def complCount (C : Circuit α) : ℕ :=
   (Finset.univ.filter (fun k : Fin C.size ↦ ¬ (C.gates k).IsMonotone)).card
+
 /-- Definitional unfolding of `Circuit.complCount`. -/
 lemma complCount_def (C : Circuit α) :
     C.complCount = (Finset.univ.filter (fun k : Fin C.size ↦ ¬ (C.gates k).IsMonotone)).card := rfl
+
 /-- A circuit has zero complement gates if and only if it is monotone. -/
 @[simp, grind =] lemma complCount_eq_zero_iff {C : Circuit α} :
     C.complCount = 0 ↔ C.IsMonotone := by
   simp only [complCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_univ,
     not_not, forall_const, isMonotone_iff]
+
 /-- The number of complement gates in a circuit never exceeds its total gate size. -/
 lemma complCount_le_size (C : Circuit α) : C.complCount ≤ C.size :=
   (Finset.card_filter_le _ _).trans_eq (Fintype.card_fin C.size)
+
 /-- Every constant circuit `Circuit.const b` has $0$ gates and is therefore monotone. -/
 @[grind .] lemma isMonotone_const (b : Bool) : (Circuit.const b : Circuit α).IsMonotone :=
   fun k ↦ absurd (k.isLt.trans_eq (size_const b)) (Nat.not_lt_zero k.val)
+
 /-- Every variable projection circuit `Circuit.var x` has $0$ gates and is therefore monotone. -/
 @[grind .] lemma isMonotone_var (x : α) : (Circuit.var x).IsMonotone :=
   fun k ↦ absurd (k.isLt.trans_eq (size_var x)) (Nat.not_lt_zero k.val)
+
 /-- Every constant circuit `Circuit.const b` has $0$ complement gates. -/
 @[simp, grind =] lemma complCount_const (b : Bool) :
     (Circuit.const b : Circuit α).complCount = 0 := complCount_eq_zero_iff.mpr (isMonotone_const b)
+
 /-- Every variable projection circuit `Circuit.var x` has $0$ complement gates. -/
 @[simp, grind =] lemma complCount_var (x : α) : (Circuit.var x).complCount = 0 :=
   complCount_eq_zero_iff.mpr (isMonotone_var x)
+
 /-- Binary conjunction `Circuit.inf` preserves circuit monotonicity. -/
 lemma IsMonotone.inf {C₁ C₂ : Circuit α} (h₁ : C₁.IsMonotone) (h₂ : C₂.IsMonotone) :
     (C₁.inf C₂).IsMonotone := fun k ↦ by
@@ -194,6 +225,7 @@ lemma IsMonotone.inf {C₁ C₂ : Circuit α} (h₁ : C₁.IsMonotone) (h₂ : C
     · rw [gates_inf_lt_right C₁ C₂ k (Nat.not_lt.mp hk₁) hk₂]
       exact ((h₂ ⟨k.val - C₁.size, by omega⟩).shiftGates C₁.size).castLE _
     · rw [gates_inf_ge C₁ C₂ k (Nat.not_lt.mp hk₂)]; exact Gate.isMonotone_inf _ _
+
 /-- Binary disjunction `Circuit.sup` preserves circuit monotonicity. -/
 lemma IsMonotone.sup {C₁ C₂ : Circuit α} (h₁ : C₁.IsMonotone) (h₂ : C₂.IsMonotone) :
     (C₁.sup C₂).IsMonotone := fun k ↦ by
@@ -203,14 +235,17 @@ lemma IsMonotone.sup {C₁ C₂ : Circuit α} (h₁ : C₁.IsMonotone) (h₂ : C
     · rw [gates_sup_lt_right C₁ C₂ k (Nat.not_lt.mp hk₁) hk₂]
       exact ((h₂ ⟨k.val - C₁.size, by omega⟩).shiftGates C₁.size).castLE _
     · rw [gates_sup_ge C₁ C₂ k (Nat.not_lt.mp hk₂)]; exact Gate.isMonotone_sup _ _
+
 /-- Input variable relabeling `Circuit.mapInput` preserves and reflects circuit monotonicity. -/
 @[grind =] lemma isMonotone_mapInput (f : α → β) (C : Circuit α) :
     (C.mapInput f).IsMonotone ↔ C.IsMonotone := by
   simp only [isMonotone_iff, gates_mapInput, Gate.isMonotone_mapInput]
   exact ⟨fun h k ↦ h (k.cast (size_mapInput f C).symm), fun h k ↦ h (k.cast (size_mapInput f C))⟩
+
 /-- Input variable relabeling `Circuit.mapInput` preserves circuit monotonicity. -/
 lemma IsMonotone.mapInput {C : Circuit α} (hC : C.IsMonotone) (f : α → β) :
     (C.mapInput f).IsMonotone := (isMonotone_mapInput f C).mpr hC
+
 /-- Monotone-safe size padding `Circuit.padToSize` preserves and reflects circuit monotonicity. -/
 @[grind =] lemma isMonotone_padToSize (C : Circuit α) {s : ℕ} (hs : C.size ≤ s) :
     (C.padToSize hs).IsMonotone ↔ C.IsMonotone := by
@@ -221,6 +256,7 @@ lemma IsMonotone.mapInput {C : Circuit α} (hC : C.IsMonotone) (f : α → β) :
   · by_cases hk : k.val < C.size
     · rw [gates_padToSize_lt C hs k hk]; exact h ⟨k.val, hk⟩
     · rw [gates_padToSize_ge C hs k (Nat.not_lt.mp hk)]; exact Gate.isMonotone_inf _ _
+
 /-- Dummy-gate size padding `Circuit.padToSize` preserves circuit monotonicity. -/
 lemma IsMonotone.padToSize {C : Circuit α} (hC : C.IsMonotone) {s : ℕ} (hs : C.size ≤ s) :
     (C.padToSize hs).IsMonotone := (isMonotone_padToSize C hs).mpr hC
@@ -233,11 +269,13 @@ def latticeGateVal (C : Circuit α) (v : α → L) (k : Fin C.size) : L :=
   (C.gates k).latticeEvalVal v
     (fun j : Fin k.val ↦ C.latticeGateVal v ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 /-- Explicit unfolding equation for `Circuit.latticeGateVal` in terms of `Gate.latticeEvalVal`. -/
 lemma latticeGateVal_eq (C : Circuit α) (v : α → L) (k : Fin C.size) :
     C.latticeGateVal v k = (C.gates k).latticeEvalVal v
       (fun j : Fin k.val ↦ C.latticeGateVal v ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩) := by
   rw [latticeGateVal]
+
 /-- Prefix-agreement invariance of `Circuit.latticeGateVal` on shared initial gate segments. -/
 lemma latticeGateVal_congr_prefix {C₁ C₂ : Circuit α} {m : ℕ} (hm₁ : m ≤ C₁.size)
     (hm₂ : m ≤ C₂.size) (hg : ∀ (i : ℕ) (hi : i < m),
@@ -251,23 +289,29 @@ lemma latticeGateVal_congr_prefix {C₁ C₂ : Circuit α} {m : ℕ} (hm₁ : m 
 /-- Bounded-lattice value carried by a stage-$k$ wire $w$ ($k \le C.\mathrm{size}$) in $C$. -/
 def latticeWireVal (C : Circuit α) (v : α → L) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) : L :=
   w.evalVal v (fun j : Fin k ↦ C.latticeGateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩)
+
 /-- Definitional unfolding of `Circuit.latticeWireVal`. -/
 lemma latticeWireVal_def (C : Circuit α) (v : α → L) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) :
     C.latticeWireVal v hk w =
       w.evalVal v (fun j : Fin k ↦ C.latticeGateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := rfl
+
 /-- Constant `false` wire evaluates to $\bot$ under bounded-lattice wire evaluation. -/
 @[simp, grind =] lemma latticeWireVal_const_false (C : Circuit α) (v : α → L) {k : ℕ}
     (hk : k ≤ C.size) : C.latticeWireVal v hk (.const false) = ⊥ := rfl
+
 /-- Constant `true` wire evaluates to $\top$ under bounded-lattice wire evaluation. -/
 @[simp, grind =] lemma latticeWireVal_const_true (C : Circuit α) (v : α → L) {k : ℕ}
     (hk : k ≤ C.size) : C.latticeWireVal v hk (.const true) = ⊤ := rfl
+
 /-- Input wire `.input x` evaluates to `v x` under bounded-lattice wire evaluation. -/
 @[simp, grind =] lemma latticeWireVal_input (C : Circuit α) (v : α → L) {k : ℕ}
     (hk : k ≤ C.size) (x : α) : C.latticeWireVal v hk (.input x) = v x := rfl
+
 /-- Internal gate wire `.gate j` evaluates to `C.latticeGateVal` at $j$. -/
 @[simp, grind =] lemma latticeWireVal_gate (C : Circuit α) (v : α → L) {k : ℕ}
     (hk : k ≤ C.size) (j : Fin k) : C.latticeWireVal v hk (.gate j) =
       C.latticeGateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := rfl
+
 /-- Stage inclusion `Wire.castLE` preserves bounded-lattice wire evaluation. -/
 @[simp, grind =] lemma latticeWireVal_castLE (C : Circuit α) (v : α → L) {k m : ℕ} (hkm : k ≤ m)
     (hm : m ≤ C.size) (w : Wire α k) :
@@ -276,9 +320,11 @@ lemma latticeWireVal_def (C : Circuit α) (v : α → L) {k : ℕ} (hk : k ≤ C
 
 /-- Bounded-lattice output value computed by circuit $C$ at valuation $v : \alpha \to L$. -/
 def latticeEval (C : Circuit α) (v : α → L) : L := C.latticeWireVal v le_rfl C.output
+
 /-- Definitional unfolding of `Circuit.latticeEval` in terms of `Circuit.latticeWireVal`. -/
 lemma latticeEval_def (C : Circuit α) (v : α → L) :
     C.latticeEval v = C.latticeWireVal v le_rfl C.output := rfl
+
 /-- Pointwise monotonicity of bounded-lattice gate evaluation over any bounded lattice $L$. -/
 lemma monotone_latticeGateVal (C : Circuit α) (k : Fin C.size) :
     Monotone (fun v : α → L ↦ C.latticeGateVal v k) := by
@@ -287,12 +333,14 @@ lemma monotone_latticeGateVal (C : Circuit α) (k : Fin C.size) :
     subst hn; rw [latticeGateVal_eq, latticeGateVal_eq]
     exact Gate.latticeEvalVal_mono huv
       (fun j ↦ ih j.val j.isLt ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩ rfl) (C.gates k)
+
 /-- Pointwise monotonicity of bounded-lattice wire evaluation over any bounded lattice $L$. -/
 lemma monotone_latticeWireVal (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) :
     Monotone (fun v : α → L ↦ C.latticeWireVal v hk w) := by
   intro u v huv; dsimp only; rw [latticeWireVal_def, latticeWireVal_def]
   exact Wire.evalVal_mono huv
     (fun j ↦ C.monotone_latticeGateVal ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ huv) w
+
 /-- Pointwise monotonicity of bounded-lattice circuit evaluation `C.latticeEval` over $L$. -/
 theorem monotone_latticeEval (C : Circuit α) : Monotone (C.latticeEval : (α → L) → L) :=
   C.monotone_latticeWireVal le_rfl C.output
@@ -307,16 +355,19 @@ lemma IsMonotone.latticeGateVal_eq_gateVal {C : Circuit α} (hC : C.IsMonotone) 
   induction hn : k.val using Nat.strongRecOn generalizing k with | ind n ih =>
     subst hn; rw [latticeGateVal_eq, gateVal_eq, (hC k).latticeEvalVal_eq_evalVal]
     congr 1; ext j; exact ih j.val j.isLt ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩ rfl
+
 /-- Over any Boolean algebra $B$, bounded-lattice and Boolean wire evaluation agree on monotone
 circuits. -/
 lemma IsMonotone.latticeWireVal_eq_wireVal {C : Circuit α} (hC : C.IsMonotone) (v : α → B) {k : ℕ}
     (hk : k ≤ C.size) (w : Wire α k) : C.latticeWireVal v hk w = C.wireVal v hk w := by
   rw [latticeWireVal_def, wireVal_def]; congr 1; ext j
   exact hC.latticeGateVal_eq_gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩
+
 /-- Over any Boolean algebra $B$, bounded-lattice evaluation of a monotone circuit $C$ coincides
 with standard Boolean-algebra circuit evaluation. -/
 lemma IsMonotone.latticeEval_eq_eval {C : Circuit α} (hC : C.IsMonotone) (v : α → B) :
     C.latticeEval v = C.eval v := hC.latticeWireVal_eq_wireVal v le_rfl C.output
+
 /-- Over any Boolean algebra $B$, every monotone circuit computes a pointwise monotone operator. -/
 theorem IsMonotone.monotone_eval {C : Circuit α} (hC : C.IsMonotone) :
     Monotone (C.eval : (α → B) → B) := fun _ _ huv ↦ by
@@ -331,12 +382,15 @@ variable {α B : Type*} [BooleanAlgebra B]
 /-- An operator $f : (\alpha \to B) \to B$ over a Boolean algebra $B$ is computable by a monotone
 circuit if some monotone circuit $C$ over $\alpha$ computes $f$. -/
 def ComputableByMonotone (f : (α → B) → B) : Prop := ∃ C : Circuit α, C.IsMonotone ∧ C.Computes f
+
 /-- Definitional unfolding of `ComputableByMonotone`. -/
 lemma computableByMonotone_def (f : (α → B) → B) :
     ComputableByMonotone f = ∃ C : Circuit α, C.IsMonotone ∧ C.Computes f := rfl
+
 /-- Equivalence unfolding `ComputableByMonotone` to existence of a computing monotone circuit. -/
 @[simp, grind =] lemma computableByMonotone_iff {f : (α → B) → B} :
     ComputableByMonotone f ↔ ∃ C : Circuit α, C.IsMonotone ∧ C.Computes f := Iff.rfl
+
 /-- Every operator computable by a monotone circuit over a Boolean algebra is monotone. -/
 lemma ComputableByMonotone.monotone {f : (α → B) → B} (hf : ComputableByMonotone f) :
     Monotone f := by
@@ -347,25 +401,31 @@ lemma ComputableByMonotone.monotone {f : (α → B) → B} (hf : ComputableByMon
 some monotone circuit of gate size at most $s$ computes $f$. -/
 def HasMonotoneCircuitSize (f : (α → B) → B) (s : ℕ) : Prop :=
   ∃ C : Circuit α, C.IsMonotone ∧ C.size ≤ s ∧ C.Computes f
+
 /-- Definitional unfolding of `HasMonotoneCircuitSize`. -/
 lemma hasMonotoneCircuitSize_def (f : (α → B) → B) (s : ℕ) :
     HasMonotoneCircuitSize f s = ∃ C : Circuit α, C.IsMonotone ∧ C.size ≤ s ∧ C.Computes f := rfl
+
 /-- Equivalence unfolding `HasMonotoneCircuitSize` via a size-bounded monotone circuit. -/
 @[simp, grind =] lemma hasMonotoneCircuitSize_iff {f : (α → B) → B} {s : ℕ} :
     HasMonotoneCircuitSize f s ↔ ∃ C : Circuit α, C.IsMonotone ∧ C.size ≤ s ∧ C.Computes f :=
   Iff.rfl
+
 /-- Upward monotonicity of `HasMonotoneCircuitSize` in the gate-size bound $s \le t$. -/
 lemma HasMonotoneCircuitSize.mono {f : (α → B) → B} {s t : ℕ} (h : HasMonotoneCircuitSize f s)
     (hst : s ≤ t) : HasMonotoneCircuitSize f t := by
   rcases h with ⟨C, hmono, hs, hcomp⟩; exact ⟨C, hmono, le_trans hs hst, hcomp⟩
+
 /-- Any function with bounded monotone circuit size is computable by a monotone circuit. -/
 lemma HasMonotoneCircuitSize.computableByMonotone {f : (α → B) → B} {s : ℕ}
     (h : HasMonotoneCircuitSize f s) : ComputableByMonotone f := by
   rcases h with ⟨C, hmono, _, hcomp⟩; exact ⟨C, hmono, hcomp⟩
+
 /-- Any function with monotone circuit size at most $s$ has De Morgan circuit size at most $s$. -/
 lemma HasMonotoneCircuitSize.hasCircuitSize {f : (α → B) → B} {s : ℕ}
     (h : HasMonotoneCircuitSize f s) : HasCircuitSize f s := by
   rcases h with ⟨C, _, hs, hcomp⟩; exact hasCircuitSize_iff.mpr ⟨C, hs, hcomp⟩
+
 /-- An operator $f : (\alpha \to B) \to B$ has monotone circuit size at most $s$ if and only if it
 is computed by a monotone circuit of exact gate size $s$. -/
 theorem hasMonotoneCircuitSize_iff_exists_size_eq {f : (α → B) → B} {s : ℕ} :
@@ -379,21 +439,26 @@ end MonotoneComplexity
 section PostCharacterization
 private def monotoneListInf {α : Type*} : List (Circuit α) → Circuit α
   | [] => Circuit.const true | c :: cs => c.inf (monotoneListInf cs)
+
 private lemma monotoneListInf_isMonotone {α : Type*} {l : List (Circuit α)}
     (hl : ∀ c ∈ l, c.IsMonotone) : (monotoneListInf l).IsMonotone := by
   induction l with | nil => exact Circuit.isMonotone_const true | cons c cs ih =>
     exact (hl c List.mem_cons_self).inf (ih (fun d hd ↦ hl d (List.mem_cons_of_mem c hd)))
+
 private lemma eval_monotoneListInf_eq_true {α : Type*} (l : List (Circuit α)) (v : α → Bool) :
     (monotoneListInf l).eval v = true ↔ ∀ c ∈ l, c.eval v = true := by
   induction l with | nil => simp [monotoneListInf] | cons c cs ih =>
     simp only [monotoneListInf, Circuit.eval_inf, Bool.inf_eq_band, Bool.and_eq_true, ih,
       List.mem_cons, forall_eq_or_imp]
+
 private def monotoneListSup {α : Type*} : List (Circuit α) → Circuit α
   | [] => Circuit.const false | c :: cs => c.sup (monotoneListSup cs)
+
 private lemma monotoneListSup_isMonotone {α : Type*} {l : List (Circuit α)}
     (hl : ∀ c ∈ l, c.IsMonotone) : (monotoneListSup l).IsMonotone := by
   induction l with | nil => exact Circuit.isMonotone_const false | cons c cs ih =>
     exact (hl c List.mem_cons_self).sup (ih (fun d hd ↦ hl d (List.mem_cons_of_mem c hd)))
+
 private lemma eval_monotoneListSup_eq_true {α : Type*} (l : List (Circuit α)) (v : α → Bool) :
     (monotoneListSup l).eval v = true ↔ ∃ c ∈ l, c.eval v = true := by
   induction l with | nil => simp [monotoneListSup] | cons c cs ih =>
@@ -439,20 +504,24 @@ theorem not_computableByMonotone_not :
     ¬ ComputableByMonotone (fun v : Fin 1 → Bool ↦ !(v 0)) := fun h ↦
   absurd (h.monotone (a := fun _ ↦ false) (b := fun _ ↦ true) (fun _ ↦ Bool.false_le _) :
     (!(false) : Bool) ≤ !(true)) (by decide)
+
 /-- Two-input Boolean parity `fun v : Fin 2 → Bool ↦ bne (v 0) (v 1)` is not computable by any
 monotone circuit. -/
 theorem not_computableByMonotone_xor :
     ¬ ComputableByMonotone (fun v : Fin 2 → Bool ↦ bne (v 0) (v 1)) := fun h ↦
   absurd (h.monotone (a := fun i ↦ i == 0) (b := fun _ ↦ true) (fun _ ↦ Bool.le_true _) :
     bne ((0 : Fin 2) == 0) ((1 : Fin 2) == 0) ≤ bne true true) (by decide)
+
 /-- The explicit $4$-gate parity circuit `xorCircuit` is not monotone. -/
 lemma not_isMonotone_xorCircuit : ¬ xorCircuit.IsMonotone :=
   fun h ↦ not_computableByMonotone_xor ⟨xorCircuit, h, computes_xorCircuit⟩
+
 /-- Positive and negative non-vacuity witnesses for `Circuit.IsMonotone` on `Circuit (Fin 2)`. -/
 theorem exists_isMonotone_and_not_isMonotone :
     (∃ C : Circuit (Fin 2), C.IsMonotone) ∧ (∃ C : Circuit (Fin 2), ¬ C.IsMonotone) :=
   ⟨⟨(Circuit.var 0).inf (Circuit.var 1), (Circuit.isMonotone_var 0).inf (Circuit.isMonotone_var 1)⟩,
     ⟨xorCircuit, not_isMonotone_xorCircuit⟩⟩
+
 /-- Positive and negative non-vacuity witnesses for `ComputableByMonotone` on `Fin 2 → Bool`. -/
 theorem exists_computableByMonotone_and_not_computableByMonotone :
     (∃ f : (Fin 2 → Bool) → Bool, ComputableByMonotone f) ∧
@@ -461,6 +530,7 @@ theorem exists_computableByMonotone_and_not_computableByMonotone :
       (Circuit.isMonotone_var 0).inf (Circuit.isMonotone_var 1),
       Circuit.computes_iff.mpr (fun _ ↦ by simp)⟩,
     ⟨fun v ↦ bne (v 0) (v 1), not_computableByMonotone_xor⟩⟩
+
 /-- Positive and negative non-vacuity witnesses for `HasMonotoneCircuitSize` on `Fin 2 → Bool`. -/
 theorem exists_hasMonotoneCircuitSize_and_not_hasMonotoneCircuitSize :
     (∃ f : (Fin 2 → Bool) → Bool, HasMonotoneCircuitSize f 1) ∧
@@ -478,15 +548,19 @@ variable {α : Type*} [Fintype α]
 /-- Hamming weight $|x|_1$ of $x : \alpha \to \mathrm{Bool}$, counting coordinates with
 $x(i) = \mathrm{true}$. -/
 def hammingWeight (x : α → Bool) : ℕ := (Finset.univ.filter (fun i ↦ x i = true)).card
+
 /-- Definitional unfolding of `hammingWeight`. -/
 lemma hammingWeight_def (x : α → Bool) :
     hammingWeight x = (Finset.univ.filter (fun i ↦ x i = true)).card := rfl
+
 /-- The all-`false` assignment has Hamming weight $0$. -/
 @[simp, grind =] lemma hammingWeight_const_false :
     hammingWeight (fun _ : α ↦ false) = 0 := by simp [hammingWeight]
+
 /-- The all-`true` assignment has Hamming weight $|\alpha|$. -/
 @[simp, grind =] lemma hammingWeight_const_true :
     hammingWeight (fun _ : α ↦ true) = Fintype.card α := by simp [hammingWeight]
+
 /-- The Hamming weight of any assignment on $\alpha$ is at most $|\alpha|$. -/
 lemma hammingWeight_le_card (x : α → Bool) : hammingWeight x ≤ Fintype.card α :=
   Finset.card_filter_le _ _
@@ -494,19 +568,24 @@ lemma hammingWeight_le_card (x : α → Bool) : hammingWeight x ≤ Fintype.card
 /-- The $k$-th Boolean threshold function $T_k : (\alpha \to \mathrm{Bool}) \to \mathrm{Bool}$,
 outputting `true` iff $k \le |x|_1$. -/
 def thresholdFunc (k : ℕ) (x : α → Bool) : Bool := decide (k ≤ hammingWeight x)
+
 /-- Definitional unfolding of `thresholdFunc`. -/
 lemma thresholdFunc_def (k : ℕ) (x : α → Bool) :
     thresholdFunc k x = decide (k ≤ hammingWeight x) := rfl
+
 /-- `thresholdFunc k x = true` if and only if $k \le |x|_1$. -/
 @[simp, grind =] lemma thresholdFunc_eq_true_iff {k : ℕ} {x : α → Bool} :
     thresholdFunc k x = true ↔ k ≤ hammingWeight x := decide_eq_true_iff
+
 /-- `thresholdFunc k x = false` if and only if $|x|_1 < k$. -/
 @[simp, grind =] lemma thresholdFunc_eq_false_iff {k : ℕ} {x : α → Bool} :
     thresholdFunc k x = false ↔ hammingWeight x < k := by
   rw [thresholdFunc, decide_eq_false_iff_not, not_le]
+
 /-- The $0$-th threshold function is identically `true`. -/
 @[simp, grind =] lemma thresholdFunc_zero (x : α → Bool) : thresholdFunc 0 x = true := by
   simp [thresholdFunc]
+
 /-- When $k > |\alpha|$, the $k$-th threshold function is identically `false`. -/
 lemma thresholdFunc_eq_false_of_card_lt {k : ℕ} (hk : Fintype.card α < k) (x : α → Bool) :
     thresholdFunc k x = false :=
@@ -516,24 +595,30 @@ lemma thresholdFunc_eq_false_of_card_lt {k : ℕ} (hk : Fintype.card α < k) (x 
 `true` when $k < |x|_1$, and $f(x)$ when $|x|_1 = k$. -/
 def sliceFunc (f : (α → Bool) → Bool) (k : ℕ) (x : α → Bool) : Bool :=
   if hammingWeight x < k then false else if k < hammingWeight x then true else f x
+
 /-- Definitional unfolding of `sliceFunc`. -/
 lemma sliceFunc_def (f : (α → Bool) → Bool) (k : ℕ) (x : α → Bool) : sliceFunc f k x =
       if hammingWeight x < k then false else if k < hammingWeight x then true else f x := rfl
+
 /-- Below the $k$-th slice ($|x|_1 < k$), `sliceFunc f k x` evaluates to `false`. -/
 @[simp, grind =] lemma sliceFunc_of_lt (f : (α → Bool) → Bool) {k : ℕ} {x : α → Bool}
     (h : hammingWeight x < k) : sliceFunc f k x = false := by simp only [sliceFunc, h, ↓reduceIte]
+
 /-- Above the $k$-th slice ($k < |x|_1$), `sliceFunc f k x` evaluates to `true`. -/
 @[simp, grind =] lemma sliceFunc_of_gt (f : (α → Bool) → Bool) {k : ℕ} {x : α → Bool}
     (h : k < hammingWeight x) : sliceFunc f k x = true := by
   simp only [sliceFunc, show ¬ hammingWeight x < k by omega, h, ↓reduceIte]
+
 /-- On the $k$-th slice ($|x|_1 = k$), `sliceFunc f k x` agrees with `f x`. -/
 @[simp, grind =] lemma sliceFunc_of_eq (f : (α → Bool) → Bool) {k : ℕ} {x : α → Bool}
     (h : hammingWeight x = k) : sliceFunc f k x = f x := by
   simp only [sliceFunc, h, lt_irrefl, ↓reduceIte]
+
 /-- Hamming weight is order-preserving on the finite Boolean cube $\alpha \to \mathrm{Bool}$. -/
 theorem hammingWeight_mono : Monotone (hammingWeight : (α → Bool) → ℕ) :=
   fun _ y hxy ↦ Finset.card_le_card (fun i hi ↦ by
     rw [Finset.mem_filter] at hi ⊢; exact ⟨hi.1, eq_top_iff.mpr (hi.2.symm.le.trans (hxy i))⟩)
+
 /-- Hamming weight is strictly order-preserving on $\alpha \to \mathrm{Bool}$. -/
 theorem hammingWeight_strictMono : StrictMono (hammingWeight : (α → Bool) → ℕ) := by
   intro x y hxy; apply Finset.card_lt_card
@@ -547,15 +632,18 @@ theorem hammingWeight_strictMono : StrictMono (hammingWeight : (α → Bool) →
     simp [hxi] at hmem
   · rw [hxi, hyi] at hle; exact Bool.false_ne_true (eq_top_iff.mpr hle)
   · exact hi_ne (hxi.trans hyi.symm)
+
 /-- Every threshold function $T_k$ is pointwise monotone on $\alpha \to \mathrm{Bool}$. -/
 theorem monotone_thresholdFunc (k : ℕ) : Monotone (thresholdFunc k : (α → Bool) → Bool) := by
   intro x y hxy; cases hx : thresholdFunc k x with | false => exact Bool.false_le _ | true =>
     rw [thresholdFunc_eq_true_iff.mpr
       (le_trans (thresholdFunc_eq_true_iff.mp hx) (hammingWeight_mono hxy))]
+
 /-- Every threshold function $T_k$ on a finite Boolean cube is computable by a monotone circuit. -/
 theorem computableByMonotone_thresholdFunc (k : ℕ) :
     ComputableByMonotone (thresholdFunc k : (α → Bool) → Bool) :=
   computableByMonotone_iff_monotone.mpr (monotone_thresholdFunc k)
+
 /-- Universal monotonicity of Berkowitz slice functions: for *every* Boolean function $f$ (monotone
 or not) and every $k \in \mathbb{N}$, $\mathrm{slice}_k(f)$ is pointwise monotone. -/
 theorem monotone_sliceFunc (f : (α → Bool) → Bool) (k : ℕ) : Monotone (sliceFunc f k) := by
@@ -565,10 +653,12 @@ theorem monotone_sliceFunc (f : (α → Bool) → Bool) (k : ℕ) : Monotone (sl
     by_cases hxk : hammingWeight x < k
     · rw [sliceFunc_of_lt f hxk]; exact Bool.false_le _
     · rw [sliceFunc_of_gt f (x := y) (by omega)]; exact Bool.le_true _
+
 /-- Every Berkowitz slice function $\mathrm{slice}_k(f)$ is computable by a monotone circuit. -/
 theorem computableByMonotone_sliceFunc (f : (α → Bool) → Bool) (k : ℕ) :
     ComputableByMonotone (sliceFunc f k) :=
   computableByMonotone_iff_monotone.mpr (monotone_sliceFunc f k)
+
 /-- Exact slice-threshold reconstruction identity:
 $f(x) = \bigvee_{k = 0}^{|\alpha|} (\mathrm{slice}_k(f)(x) \sqcap (T_{k + 1}(x))^c)$. -/
 theorem eval_slice_threshold_reconstruction (f : (α → Bool) → Bool) (x : α → Bool) :
@@ -600,6 +690,7 @@ section SegmentAssembly
 variable {α B : Type*} [BooleanAlgebra B]
 private abbrev monotoneWithOutput (C : Circuit α) (w : Wire α C.size) : Circuit α :=
   ⟨C.size, C.gates, w⟩
+
 private lemma monotoneWithOutput_eval (C : Circuit α) (w : Wire α C.size) (v : α → B) :
     (monotoneWithOutput C w).eval v = C.wireVal v le_rfl w := by
   rw [Circuit.eval_def, Circuit.wireVal_def, Circuit.wireVal_def]
@@ -610,18 +701,22 @@ private lemma monotoneWithOutput_eval (C : Circuit α) (w : Wire α C.size) (v :
 private abbrev monotoneAppendGate (C : Circuit α) (g : Gate α C.size) : Circuit α :=
   ⟨C.size + 1, fun i ↦ if hi : i.val < C.size then C.gates ⟨i.val, hi⟩
     else g.castLE (Nat.not_lt.mp hi), .gate (Fin.last C.size)⟩
+
 private lemma monotoneAppendGate_gates_lt (C : Circuit α) (g : Gate α C.size)
     (i : Fin (C.size + 1)) (hi : i.val < C.size) :
     (monotoneAppendGate C g).gates i = C.gates ⟨i.val, hi⟩ := by
   simp only [monotoneAppendGate, hi, ↓reduceDIte]
+
 private lemma monotoneAppendGate_gates_last (C : Circuit α) (g : Gate α C.size) :
     (monotoneAppendGate C g).gates (Fin.last C.size) = g := by
   simp only [monotoneAppendGate, Fin.val_last, lt_self_iff_false, ↓reduceDIte, Gate.castLE_rfl]
+
 private lemma monotoneAppendGate_isMonotone {C : Circuit α} {g : Gate α C.size}
     (hC : C.IsMonotone) (hg : g.IsMonotone) : (monotoneAppendGate C g).IsMonotone := fun i ↦ by
   by_cases hi : i.val < C.size
   · rw [monotoneAppendGate_gates_lt C g i hi]; exact hC ⟨i.val, hi⟩
   · simp only [monotoneAppendGate, hi, ↓reduceDIte]; exact hg.castLE _
+
 private lemma monotoneAppendGate_complCount (C : Circuit α) (g : Gate α C.size) :
     (monotoneAppendGate C g).complCount = C.complCount + if g.IsMonotone then 0 else 1 := by
   rw [Circuit.complCount_def, Circuit.complCount_def, Finset.card_filter, Finset.card_filter]
@@ -630,16 +725,19 @@ private lemma monotoneAppendGate_complCount (C : Circuit α) (g : Gate α C.size
   · refine Finset.sum_congr rfl (fun k _ ↦ ?_)
     rw [monotoneAppendGate_gates_lt C g k.castSucc k.isLt]; rfl
   · rw [monotoneAppendGate_gates_last]; by_cases hg : g.IsMonotone <;> simp [hg]
+
 private lemma monotoneAppendGate_gateVal_lt (C : Circuit α) (g : Gate α C.size) (v : α → B)
     (j : ℕ) (hj : j < C.size) :
     (monotoneAppendGate C g).gateVal v ⟨j, Nat.lt_succ_of_lt hj⟩ = C.gateVal v ⟨j, hj⟩ :=
   Circuit.gateVal_congr_prefix (C₁ := monotoneAppendGate C g) (C₂ := C) (Nat.le_succ C.size) le_rfl
     (fun i hi ↦ monotoneAppendGate_gates_lt C g ⟨i, Nat.lt_succ_of_lt hi⟩ hi) v j hj
+
 private lemma monotoneAppendGate_wireVal_prefix (C : Circuit α) (g : Gate α C.size) (v : α → B)
     {k : ℕ} (hk : k ≤ C.size) (hk' : k ≤ C.size + 1) (w : Wire α k) :
     (monotoneAppendGate C g).wireVal v hk' w = C.wireVal v hk w := by
   rw [Circuit.wireVal_def, Circuit.wireVal_def]; congr 1; ext j
   exact monotoneAppendGate_gateVal_lt C g v j.val (Nat.lt_of_lt_of_le j.isLt hk)
+
 private lemma monotoneAppendGate_wireVal_last (C : Circuit α) (g : Gate α C.size) (v : α → B) :
     (monotoneAppendGate C g).wireVal v le_rfl (.gate (Fin.last C.size)) =
       g.evalVal v (fun j ↦ C.gateVal v j) := by
@@ -647,16 +745,19 @@ private lemma monotoneAppendGate_wireVal_last (C : Circuit α) (g : Gate α C.si
   change ((monotoneAppendGate C g).gates (Fin.last C.size)).evalVal v _ = _
   rw [monotoneAppendGate_gates_last]; congr 1; ext j
   exact monotoneAppendGate_gateVal_lt C g v j.val j.isLt
+
 private lemma monotoneAppendGate_last_inf (C : Circuit α) (w₁ w₂ : Wire α C.size) (v : α → B) :
     (monotoneAppendGate C (.inf w₁ w₂)).wireVal v le_rfl (.gate (Fin.last C.size)) =
       C.wireVal v le_rfl w₁ ⊓ C.wireVal v le_rfl w₂ := by
   rw [monotoneAppendGate_wireVal_last, Gate.evalVal_inf, ← Circuit.wireVal_def,
     ← Circuit.wireVal_def]
+
 private lemma monotoneAppendGate_last_sup (C : Circuit α) (w₁ w₂ : Wire α C.size) (v : α → B) :
     (monotoneAppendGate C (.sup w₁ w₂)).wireVal v le_rfl (.gate (Fin.last C.size)) =
       C.wireVal v le_rfl w₁ ⊔ C.wireVal v le_rfl w₂ := by
   rw [monotoneAppendGate_wireVal_last, Gate.evalVal_sup, ← Circuit.wireVal_def,
     ← Circuit.wireVal_def]
+
 private lemma monotoneAppendGate_last_compl (C : Circuit α) (w : Wire α C.size) (v : α → B) :
     (monotoneAppendGate C (.compl w)).wireVal v le_rfl (.gate (Fin.last C.size)) =
       (C.wireVal v le_rfl w)ᶜ := by
@@ -666,15 +767,18 @@ private abbrev monotoneConcat (C₁ C₂ : Circuit α) : Circuit α :=
   ⟨C₁.size + C₂.size, fun i ↦ if hi : i.val < C₁.size then C₁.gates ⟨i.val, hi⟩
     else ((C₂.gates ⟨i.val - C₁.size, by omega⟩).shiftGates C₁.size).castLE
       (Nat.add_sub_of_le (Nat.not_lt.mp hi)).le, C₂.output.shiftGates C₁.size⟩
+
 private lemma monotoneConcat_gates_lt (C₁ C₂ : Circuit α) (i : Fin (C₁.size + C₂.size))
     (hi : i.val < C₁.size) : (monotoneConcat C₁ C₂).gates i = C₁.gates ⟨i.val, hi⟩ := by
   simp only [monotoneConcat, hi, ↓reduceDIte]
+
 private lemma monotoneConcat_gates_add (C₁ C₂ : Circuit α) (m : ℕ) (hm : m < C₂.size) :
     (monotoneConcat C₁ C₂).gates ⟨C₁.size + m, Nat.add_lt_add_left hm C₁.size⟩ =
       (C₂.gates ⟨m, hm⟩).shiftGates C₁.size := by
   simp only [monotoneConcat, show ¬ C₁.size + m < C₁.size by omega, ↓reduceDIte]
   generalize_proofs hp₁ hp₂; revert hp₁ hp₂
   rw [Nat.add_sub_cancel_left]; intro _ _; exact Gate.castLE_rfl _
+
 private lemma monotoneConcat_isMonotone {C₁ C₂ : Circuit α} (h₁ : C₁.IsMonotone)
     (h₂ : C₂.IsMonotone) : (monotoneConcat C₁ C₂).IsMonotone := fun i ↦ by
   have hi_bound : i.val < C₁.size + C₂.size := i.isLt
@@ -682,6 +786,7 @@ private lemma monotoneConcat_isMonotone {C₁ C₂ : Circuit α} (h₁ : C₁.Is
   · rw [monotoneConcat_gates_lt C₁ C₂ i hi]; exact h₁ ⟨i.val, hi⟩
   · simp only [monotoneConcat, hi, ↓reduceDIte]
     exact ((h₂ ⟨i.val - C₁.size, by omega⟩).shiftGates C₁.size).castLE _
+
 private lemma monotoneConcat_wireVal_left (C₁ C₂ : Circuit α) (v : α → B) (w : Wire α C₁.size) :
     (monotoneConcat C₁ C₂).wireVal v le_rfl (w.castLE (Nat.le_add_right C₁.size C₂.size)) =
       C₁.wireVal v le_rfl w := by
@@ -689,6 +794,7 @@ private lemma monotoneConcat_wireVal_left (C₁ C₂ : Circuit α) (v : α → B
   exact Circuit.gateVal_congr_prefix (C₁ := monotoneConcat C₁ C₂) (C₂ := C₁)
     (Nat.le_add_right C₁.size C₂.size) le_rfl
     (fun i hi ↦ monotoneConcat_gates_lt C₁ C₂ ⟨i, by omega⟩ hi) v j.val j.isLt
+
 private lemma monotoneConcat_gateVal_right (C₁ C₂ : Circuit α) (v : α → B) (j : Fin C₂.size) :
     (monotoneConcat C₁ C₂).gateVal v ⟨C₁.size + j.val, Nat.add_lt_add_left j.isLt C₁.size⟩ =
       C₂.gateVal v j := by
@@ -696,6 +802,7 @@ private lemma monotoneConcat_gateVal_right (C₁ C₂ : Circuit α) (v : α → 
   induction m using Nat.strongRecOn with | ind r ih =>
     rw [Circuit.gateVal_eq, Circuit.gateVal_eq, monotoneConcat_gates_add C₁ C₂ r hm,
       Gate.evalVal_shiftGates]; congr 1; ext i; exact ih i.val i.isLt (Nat.lt_trans i.isLt hm)
+
 private lemma monotoneConcat_wireVal_right (C₁ C₂ : Circuit α) (v : α → B) (w : Wire α C₂.size) :
     (monotoneConcat C₁ C₂).wireVal v le_rfl (w.shiftGates C₁.size) = C₂.wireVal v le_rfl w := by
   rw [Circuit.wireVal_def, Wire.evalVal_shiftGates, Circuit.wireVal_def]; congr 1; ext j
@@ -705,30 +812,37 @@ end SegmentAssembly
 section ThresholdNetwork
 private def monotonePrefixWeight {n : ℕ} (m : ℕ) (hm : m ≤ n) (x : Fin n → Bool) : ℕ :=
   ((Finset.univ : Finset (Fin m)).filter (fun i ↦ x (i.castLE hm) = true)).card
+
 private lemma monotonePrefixWeight_zero {n : ℕ} (h0 : 0 ≤ n) (x : Fin n → Bool) :
     monotonePrefixWeight 0 h0 x = 0 := rfl
+
 private lemma monotonePrefixWeight_succ {n : ℕ} (m : ℕ) (hm : m + 1 ≤ n) (x : Fin n → Bool) :
     monotonePrefixWeight (m + 1) hm x =
       monotonePrefixWeight m (Nat.le_of_succ_le hm) x + (if x ⟨m, hm⟩ then 1 else 0) := by
   simp only [monotonePrefixWeight, Finset.card_filter, Fin.sum_univ_castSucc]; rfl
+
 private lemma monotonePrefixWeight_le {n : ℕ} (m : ℕ) (hm : m ≤ n) (x : Fin n → Bool) :
     monotonePrefixWeight m hm x ≤ m := (Finset.card_filter_le _ _).trans_eq (Fintype.card_fin m)
+
 private lemma monotonePrefixWeight_self (n : ℕ) (x : Fin n → Bool) :
     monotonePrefixWeight n le_rfl x = hammingWeight x := rfl
 
 private structure MonotoneThresholdInner (n m baseSize : ℕ) where
   (circuit : Circuit (Fin n)) (hle : baseSize ≤ circuit.size)
   (wires : Fin (m + 3) → Wire (Fin n) circuit.size)
+
 private abbrev thresholdInnerC1 {n m : ℕ} (hm : m < n) {base : Circuit (Fin n)}
     (baseWires : Fin (m + 2) → Wire (Fin n) base.size) (j : ℕ) (hj : j + 1 ≤ m + 1)
     (p : MonotoneThresholdInner n m base.size) : Circuit (Fin n) :=
   monotoneAppendGate p.circuit (.inf (.input ⟨m, hm⟩) ((baseWires ⟨j, by omega⟩).castLE p.hle))
+
 private abbrev thresholdInnerC2 {n m : ℕ} (hm : m < n) {base : Circuit (Fin n)}
     (baseWires : Fin (m + 2) → Wire (Fin n) base.size) (j : ℕ) (hj : j + 1 ≤ m + 1)
     (p : MonotoneThresholdInner n m base.size) : Circuit (Fin n) :=
   monotoneAppendGate (thresholdInnerC1 hm baseWires j hj p)
     (.sup ((baseWires ⟨j + 1, by omega⟩).castLE (Nat.le_succ_of_le p.hle))
       (.gate (Fin.last p.circuit.size)))
+
 private def monotoneThresholdInnerLoop {n m : ℕ} (hm : m < n) (base : Circuit (Fin n))
     (baseWires : Fin (m + 2) → Wire (Fin n) base.size) :
     (j : ℕ) → j ≤ m + 1 → MonotoneThresholdInner n m base.size
@@ -738,6 +852,7 @@ private def monotoneThresholdInnerLoop {n m : ℕ} (hm : m < n) (base : Circuit 
     ⟨thresholdInnerC2 hm baseWires j hj p, Nat.le_succ_of_le (Nat.le_succ_of_le p.hle), fun k ↦
       if k.val = j + 1 then .gate (Fin.last (thresholdInnerC1 hm baseWires j hj p).size)
       else (p.wires k).castLE (Nat.le_succ_of_le (Nat.le_succ p.circuit.size))⟩
+
 private lemma monotoneThresholdInnerLoop_spec {n m : ℕ} (hm : m < n) (base : Circuit (Fin n))
     (hbase : base.IsMonotone) (baseWires : Fin (m + 2) → Wire (Fin n) base.size) (j : ℕ)
     (hj : j ≤ m + 1) :
@@ -790,12 +905,14 @@ private lemma monotoneThresholdInnerLoop_spec {n m : ℕ} (hm : m < n) (base : C
 
 private structure MonotoneThresholdStage (n m : ℕ) where
   (circuit : Circuit (Fin n)) (wires : Fin (m + 2) → Wire (Fin n) circuit.size)
+
 private def buildThresholdStage (n : ℕ) : (m : ℕ) → m ≤ n → MonotoneThresholdStage n m
   | 0, _ => ⟨Circuit.const false, fun k ↦ if k.val = 0 then .const true else .const false⟩
   | m + 1, hm =>
     let prev := buildThresholdStage n m (Nat.le_of_succ_le hm)
     let inner := monotoneThresholdInnerLoop hm prev.circuit prev.wires (m + 1) le_rfl
     ⟨inner.circuit, inner.wires⟩
+
 private lemma buildThresholdStage_spec (n m : ℕ) (hm : m ≤ n) : let st := buildThresholdStage n m hm
     st.circuit.size = m * (m + 1) ∧ st.circuit.IsMonotone ∧
       ∀ (x : Fin n → Bool) (k : Fin (m + 2)),
@@ -843,12 +960,15 @@ def thresholdNetwork (n : ℕ) : Circuit (Fin n) := (buildThresholdStage n n le_
 $k \in \mathrm{Fin}\, (n + 2)$. -/
 def thresholdWire (n : ℕ) (k : Fin (n + 2)) : Wire (Fin n) (thresholdNetwork n).size :=
   (buildThresholdStage n n le_rfl).wires k
+
 /-- `thresholdNetwork n` has exact gate size $n(n + 1)$. -/
 @[simp, grind =] theorem size_thresholdNetwork (n : ℕ) :
     (thresholdNetwork n).size = n * (n + 1) := (buildThresholdStage_spec n n le_rfl).1
+
 /-- `thresholdNetwork n` is a monotone circuit (contains zero complement gates). -/
 @[grind .] theorem isMonotone_thresholdNetwork (n : ℕ) :
     (thresholdNetwork n).IsMonotone := (buildThresholdStage_spec n n le_rfl).2.1
+
 /-- Every designated wire `thresholdWire n k` ($0 \le k \le n + 1$) in `thresholdNetwork n`
 evaluates on $x : \mathrm{Fin}\, n \to \mathrm{Bool}$ to `thresholdFunc k.val x`. -/
 @[simp, grind =] theorem wireVal_thresholdWire (n : ℕ) (k : Fin (n + 2)) (x : Fin n → Bool) :
@@ -857,6 +977,7 @@ evaluates on $x : \mathrm{Fin}\, n \to \mathrm{Bool}$ to `thresholdFunc k.val x`
     ((buildThresholdStage n n le_rfl).wires k) = _
   rw [thresholdFunc_def, ← monotonePrefixWeight_self]
   exact (buildThresholdStage_spec n n le_rfl).2.2 x k
+
 /-- Every $n$-variable threshold function $T_k^n$ ($n, k \in \mathbb{N}$) has monotone circuit size
 at most $n(n + 1)$. -/
 theorem hasMonotoneCircuitSize_thresholdFunc (n k : ℕ) :
@@ -874,6 +995,7 @@ end ThresholdNetwork
 section BerkowitzSynthesis
 private structure MonotoneSlicePack (n m : ℕ) where
   (circuit : Circuit (Fin n)) (wires : Fin m → Wire (Fin n) circuit.size)
+
 private def packMonotoneCircuits {n : ℕ} :
     {m : ℕ} → (Fin m → Circuit (Fin n)) → MonotoneSlicePack n m
   | 0, _ => ⟨Circuit.const false, Fin.elim0⟩
@@ -883,6 +1005,7 @@ private def packMonotoneCircuits {n : ℕ} :
     ⟨monotoneConcat prev.circuit lastC,
       Fin.lastCases (lastC.output.shiftGates prev.circuit.size)
         (fun i ↦ (prev.wires i).castLE (Nat.le_add_right prev.circuit.size lastC.size))⟩
+
 private lemma packMonotoneCircuits_spec {n m : ℕ} (cs : Fin m → Circuit (Fin n))
     (hmono : ∀ i, (cs i).IsMonotone) :
     let pk := packMonotoneCircuits cs
@@ -902,6 +1025,7 @@ private lemma packMonotoneCircuits_spec {n m : ℕ} (cs : Fin m → Circuit (Fin
 
 private structure BerkowitzCombineState (n baseSize : ℕ) where
   (circuit : Circuit (Fin n)) (hle : baseSize ≤ circuit.size) (acc : Wire (Fin n) circuit.size)
+
 private def berkowitzCombineLoop {n : ℕ} (M : Circuit (Fin n))
     (sliceWires : Fin (n + 1) → Wire (Fin n) M.size)
     (threshWires : Fin (n + 2) → Wire (Fin n) M.size) :
@@ -919,6 +1043,7 @@ private def berkowitzCombineLoop {n : ℕ} (M : Circuit (Fin n))
         (.gate (Fin.last C₁.size)))
     ⟨C₃, Nat.le_succ_of_le (Nat.le_succ_of_le (Nat.le_succ_of_le prev.hle)),
       .gate (Fin.last C₂.size)⟩
+
 private lemma berkowitzCombineLoop_spec {n : ℕ} (f : (Fin n → Bool) → Bool) (M : Circuit (Fin n))
     (hM_compl : M.complCount = 0) (sliceWires : Fin (n + 1) → Wire (Fin n) M.size)
     (threshWires : Fin (n + 2) → Wire (Fin n) M.size)

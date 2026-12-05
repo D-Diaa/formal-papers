@@ -54,11 +54,13 @@ theorem stdExpChar_mul_of_mul_eq {d q c : ℕ} [NeZero d] [NeZero c]
   have hcR : (c : ℝ) = (d : ℝ) * (q : ℝ) := by exact_mod_cast hdq.symm
   rw [hcR]; push_cast
   exact mul_div_mul_left (y.val : ℝ) (q : ℝ) (Nat.cast_ne_zero.mpr (NeZero.ne d))
+
 /-- For prime $p$ and $p \nmid a$, `(a : ZMod (p ^ m))` is a unit. -/
 theorem isUnit_intCast_prime_pow_of_not_dvd {p : ℕ} (hp : p.Prime) (m : ℕ) {a : ℤ}
     (ha : ¬ (p : ℤ) ∣ a) : IsUnit (a : ZMod (p ^ m)) :=
   Int.isUnit_intCast_iff_gcd_eq_one.mpr <|
     (hp.coprime_iff_not_dvd.mpr fun h ↦ ha (Int.natCast_dvd.mpr h)).symm.pow_right m
+
 /-- Kernel cardinality $p^{m - r}$ of `(ZMod (p ^ m))ˣ →* (ZMod (p ^ r))ˣ` for $1 \le r \le m$. -/
 theorem card_ker_unitsMap_prime_pow_sub {p r m : ℕ} (hp : p.Prime) (hr : 1 ≤ r) (hrm : r ≤ m) :
     Nat.card (ZMod.unitsMap (pow_dvd_pow p hrm)).ker = p ^ (m - r) := by
@@ -70,6 +72,7 @@ theorem card_ker_unitsMap_prime_pow_sub {p r m : ℕ} (hp : p.Prime) (hr : 1 ≤
     show p ^ m' * (p - 1) = p ^ (m' + 1 - (r' + 1)) * (p ^ r' * (p - 1)) by
       rw [← mul_assoc, ← pow_add, show m' + 1 - (r' + 1) + r' = m' by omega]] at hmul
   exact Nat.eq_of_mul_eq_mul_right (mul_pos (pow_pos hp.pos r') (Nat.sub_pos_of_lt hp.one_lt)) hmul
+
 /-- **Hensel square-root lifting**: for odd prime $p$, $1 \le r \le m$, and $p \nmid a$, any unit
 root $w_0$ of $a w_0^2 \equiv b \pmod{p^r}$ lifts to $w \in (\mathrm{ZMod}\,(p^m))^\times$ with
 $a w^2 \equiv b \pmod{p^m}$. -/
@@ -114,6 +117,7 @@ theorem exists_unit_mul_sq_eq_of_prime_pow {p r m : ℕ} (hp : p.Prime) (hp2 : p
         = (u_a * u_a⁻¹) * (v₀ ^ 2 * (v₀ ^ 2)⁻¹) * u_b := by ac_rfl
       _ = u_b := by simp
   simpa only [Units.val_mul, Units.val_pow_eq_pow_val, hu_a, hu_b] using congrArg Units.val h_unit
+
 /-- Every fiber of `ZMod.unitsMap : (ZMod (p ^ m))ˣ →* (ZMod (p ^ r))ˣ` ($1 \le r \le m$) has
 cardinality $p^{m - r}$. -/
 theorem card_fiber_unitsMap_prime_pow_sub {p r m : ℕ} [Fact p.Prime] (hr : 1 ≤ r) (hrm : r ≤ m)
@@ -142,12 +146,14 @@ private lemma card_fiber_surjective_monoidHom {G H : Type*} [Group G] [Fintype G
   · rintro ⟨k, hk⟩ _
     exact ⟨g₀ * k, mem_filter.mpr ⟨mem_univ _, by rw [MonoidHom.mem_ker] at hk; simp [hk]⟩,
       by simp⟩
+
 private lemma sum_comp_surjective_monoidHom {G H : Type*} [Group G] [Fintype G] [Group H]
     [Fintype H] {φ : G →* H} (hφ : Function.Surjective φ) (f : H → ℂ) :
     (∑ g : G, f (φ g)) = (Nat.card φ.ker : ℂ) * ∑ h : H, f h := by
   classical
   rw [Finset.sum_comp, Finset.image_univ_of_surjective hφ, mul_sum]
   exact sum_congr rfl fun h _ ↦ by rw [card_fiber_surjective_monoidHom hφ h, nsmul_eq_mul]
+
 /-- **Common-$p$ reduction**: $S(p a, p b; p^m) = p\,S(a, b; p^{m-1})$ for prime $p$, $m \ge 2$. -/
 theorem kloostermanSum_prime_mul_prime_pow {p m : ℕ} (hp : p.Prime) (hm : 2 ≤ m) (a b : ℤ) :
     kloostermanSum ((p : ℤ) * a) ((p : ℤ) * b) (p ^ m) =
@@ -175,6 +181,7 @@ theorem kloostermanSum_prime_mul_prime_pow {p m : ℕ} (hp : p.Prime) (hm : 2 �
   rw [sum_comp_surjective_monoidHom (ZMod.unitsMap_surjective hdvd) f,
     ZMod.card_ker_unitsMap_prime_pow_sub hp (by omega) hle,
     show m - (m - 1) = 1 by omega, pow_one]
+
 /-- **Sharpness at $m = 1$**: $S(p a, p b; p) \ne p\,S(a, b; 1)$ for every prime $p$. -/
 theorem kloostermanSum_prime_mul_prime_pow_one_ne {p : ℕ} (hp : p.Prime) (a b : ℤ) :
     kloostermanSum ((p : ℤ) * a) ((p : ℤ) * b) (p ^ 1) ≠
@@ -187,6 +194,7 @@ theorem kloostermanSum_prime_mul_prime_pow_one_ne {p : ℕ} (hp : p.Prime) (a b 
   rw [hlhs, show kloostermanSum a b 1 = 1 by rw [kloostermanSum_eq_sum]; simp, mul_one]
   intro heq
   exact absurd (by linear_combination heq : (-1 : ℂ) = 0) (by norm_num)
+
 private def linUnit {d q c : ℕ} (hd2 : c ∣ d ^ 2) (t : ZMod q) : (ZMod c)ˣ :=
   have hd0 : ((d ^ 2 : ℕ) : ZMod c) = 0 := (ZMod.natCast_eq_zero_iff (d ^ 2) c).mpr hd2
   have hmul :
@@ -195,6 +203,7 @@ private def linUnit {d q c : ℕ} (hd2 : c ∣ d ^ 2) (t : ZMod q) : (ZMod c)ˣ 
       _ = 1 := by rw [hd0, zero_mul, sub_zero]
   ⟨1 + (d : ZMod c) * (t.val : ZMod c), 1 - (d : ZMod c) * (t.val : ZMod c),
     hmul, mul_comm (1 + (d : ZMod c) * (t.val : ZMod c)) _ ▸ hmul⟩
+
 private lemma sum_stdExpChar_mul_lin {d q c : ℕ} [NeZero d] [NeZero q] [NeZero c]
     (hdq : d * q = c) (r : ZMod c) :
     (∑ t : ZMod q, ZMod.stdExpChar c (r * ((d : ZMod c) * (t.val : ZMod c)))) =
@@ -207,7 +216,9 @@ private lemma sum_stdExpChar_mul_lin {d q c : ℕ} [NeZero d] [NeZero q] [NeZero
       ZMod.stdExpChar_mul_of_mul_eq hdq, ← ZMod.castHom_apply (h := hdvd), map_mul, map_natCast,
       ZMod.natCast_zmod_val, ZMod.castHom_apply]
   simp_rw [hterm]; exact ZMod.sum_stdExpChar_mul q (r.cast : ZMod q)
+
 /-! ### Stationary-phase congruence reduction and vanishing criteria -/
+
 /-- **Master stationary-phase filter identity**: when $d q = c$ ($d, q, c \ge 1$) and $c \mid d^2$,
 $S(a, b; c)$ restricts to units $u \in (\mathrm{ZMod}\,c)^\times$ with $a u - b u^{-1} \equiv 0
 \pmod q$. -/
@@ -242,6 +253,7 @@ theorem kloostermanSum_eq_sum_stationary {d q c : ℕ} [NeZero d] [NeZero q] [Ne
       rw [mul_inv_rev, Units.val_mul, mul_comm]; rfl
     rw [hval, hinv', ← ZMod.stdExpChar_add]; congr 1; ring
   simp_rw [hexp, ← mul_sum, sum_stdExpChar_mul_lin hdq]; split_ifs <;> ring
+
 /-- Equivalence of `(a * u - b * u⁻¹ : ZMod c) ≡ 0 (mod q)` with `a * w ^ 2 = b` in `ZMod q`. -/
 theorem cast_stationary_iff_unitsMap_sq {q c : ℕ} (hq : q ∣ c) (a b : ℤ) (u : (ZMod c)ˣ) :
     (((a : ZMod c) * (u : ZMod c) - (b : ZMod c) * ↑u⁻¹).cast : ZMod q) = 0 ↔
@@ -255,6 +267,7 @@ theorem cast_stationary_iff_unitsMap_sq {q c : ℕ} (hq : q ∣ c) (a b : ℤ) (
     linear_combination congrArg (· * (w : ZMod q)) h0 + (b : ZMod q) * hinv
   · have hinv : (w : ZMod q) * ((w⁻¹ : (ZMod q)ˣ) : ZMod q) = 1 := w.val_inv
     linear_combination ((w⁻¹ : (ZMod q)ˣ) : ZMod q) * hsq - (a : ZMod q) * (w : ZMod q) * hinv
+
 /-- **Left asymmetric vanishing**: $S(a, b; p^m) = 0$ if $p \mid a$ and $p \nmid b$ ($m \ge 2$). -/
 theorem kloostermanSum_prime_pow_eq_zero_of_dvd_left {p m : ℕ} (hp : p.Prime) (hm : 2 ≤ m)
     {a b : ℤ} (ha : (p : ℤ) ∣ a) (hb : ¬ (p : ℤ) ∣ b) :
@@ -268,11 +281,13 @@ theorem kloostermanSum_prime_pow_eq_zero_of_dvd_left {p m : ℕ} (hp : p.Prime) 
   rw [cast_stationary_iff_unitsMap_sq (dvd_pow_self p (by omega)),
     (ZMod.intCast_zmod_eq_zero_iff_dvd a p).mpr ha, zero_mul] at h0
   exact hb ((ZMod.intCast_zmod_eq_zero_iff_dvd b p).mp h0.symm)
+
 /-- **Right asymmetric vanishing**: $S(a, b; p^m) = 0$ if $p \nmid a$ and $p \mid b$ ($m \ge 2$). -/
 theorem kloostermanSum_prime_pow_eq_zero_of_dvd_right {p m : ℕ} (hp : p.Prime) (hm : 2 ≤ m)
     {a b : ℤ} (ha : ¬ (p : ℤ) ∣ a) (hb : (p : ℤ) ∣ b) :
     kloostermanSum a b (p ^ m) = 0 := by
   rw [kloostermanSum_comm, kloostermanSum_prime_pow_eq_zero_of_dvd_left hp hm hb ha]
+
 private lemma phase_eq_of_unitsMap_eq_of_stationary_gen {d q c : ℕ} (hdq_c : c ∣ d * q)
     (hqd : q ∣ d) (hd : d ∣ c) (hq : q ∣ c) (a b : ZMod c) {u₁ u₂ : (ZMod c)ˣ}
     (hu : ZMod.unitsMap hd u₁ = ZMod.unitsMap hd u₂)
@@ -308,6 +323,7 @@ private lemma phase_eq_of_unitsMap_eq_of_stationary_gen {d q c : ℕ} (hdq_c : c
   calc _ = ((d * q : ℕ) : ZMod c) * ((x : ZMod c) * (y : ZMod c) * y₁) +
         ((d ^ 2 : ℕ) : ZMod c) * (b * y₁ ^ 2 * y₂ * (x : ZMod c) ^ 2) := by push_cast; ring
     _ = 0 := by rw [hdq0, hd2_0, zero_mul, zero_mul, add_zero]
+
 /-- **Prime-power stationary-phase coset reduction**: for prime $p$, $m \ge 2$, $k = \lfloor m / 2
 \rfloor$, $\ell = m - k$, and any section `lift : (ZMod (p ^ ℓ))ˣ → (ZMod (p ^ m))ˣ`,
 $S(a, b; p^m) = p^k \sum_{a u_0^2 \equiv b\,(p^k)} \psi_{p^m}(a\,\widetilde{u}_0 +
@@ -370,6 +386,7 @@ theorem kloostermanSum_prime_pow_eq_sum_stationary_cosets {p m : ℕ} [Fact p.Pr
   rw [sum_comp_surjective_monoidHom (ZMod.unitsMap_surjective hd) g,
     ZMod.card_ker_unitsMap_prime_pow_sub hp (by omega : 1 ≤ l) (Nat.sub_le m k),
     show m - l = k by omega, Nat.cast_pow, ← sum_filter]
+
 /-- **Square-modulus stationary-phase collapse**: when $q^2 = c$ and `uLift` lifts the distinct unit
 roots of $a w^2 \equiv b \pmod q$, $S(a, b; c)$ equals $|\ker(\mathrm{unitsMap})|$ times the lifted
 phase sum. -/
@@ -414,6 +431,7 @@ theorem kloostermanSum_sq_modulus_eq_sum_lifts {q c : ℕ} [NeZero q] [NeZero c]
   refine sum_congr rfl fun i _ ↦ ?_
   have hex : ∃ j : ι, ZMod.unitsMap hq (uLift j) = mapI i := ⟨i, rfl⟩
   dsimp only [g]; rw [dite_eq_left hex, hinj hex.choose_spec]
+
 /-- **Stationary-phase vanishing (unit form)**: $S(a, b; p^m) = 0$ if $a w^2 \equiv b
 \pmod{p^{\lfloor m / 2 \rfloor}}$ has no unit root ($m \ge 2$). -/
 theorem kloostermanSum_prime_pow_eq_zero_of_not_exists_unit_sq {p m : ℕ} (hp : p.Prime)
@@ -431,6 +449,7 @@ theorem kloostermanSum_prime_pow_eq_zero_of_not_exists_unit_sq {p m : ℕ} (hp :
   rw [kloostermanSum_eq_sum_stationary hdq hd2 a b]
   refine sum_eq_zero fun u _ ↦ ite_eq_right_iff.mpr fun h0 ↦
     (h ⟨ZMod.unitsMap hq u, (cast_stationary_iff_unitsMap_sq hq a b u).mp h0⟩).elim
+
 /-- **Stationary-phase vanishing (integer form)**: $S(a, b; p^m) = 0$ if $a x^2 \equiv b
 \pmod{p^{\lfloor m / 2 \rfloor}}$ has no integer root ($m \ge 2$). -/
 theorem kloostermanSum_prime_pow_eq_zero_of_not_exists_int_sq_modEq {p m : ℕ} (hp : p.Prime)
@@ -441,6 +460,7 @@ theorem kloostermanSum_prime_pow_eq_zero_of_not_exists_int_sq_modEq {p m : ℕ} 
     obtain ⟨x, hx⟩ := ZMod.intCast_surjective (w : ZMod (p ^ (m / 2)))
     exact h ⟨x, (ZMod.intCast_eq_intCast_iff _ _ (p ^ (m / 2))).mp
       (by simpa only [Int.cast_mul, Int.cast_pow, hx] using hw)⟩
+
 /-- **Non-residue vanishing**: $S(a, b; p^m) = 0$ when $(\frac{a b}{p}) = -1$ ($m \ge 2$). -/
 theorem kloostermanSum_prime_pow_eq_zero_of_jacobiSym_eq_neg_one {p m : ℕ} (hp : p.Prime)
     (hm : 2 ≤ m) {a b : ℤ} (h : jacobiSym (a * b) p = -1) :
@@ -454,8 +474,11 @@ theorem kloostermanSum_prime_pow_eq_zero_of_jacobiSym_eq_neg_one {p m : ℕ} (hp
   exact (legendreSym.eq_neg_one_iff p).mp h
     ⟨(a : ZMod p) * ZMod.castHom hdvd (ZMod p) (w : ZMod (p ^ (m / 2))), by
       push_cast; linear_combination -(a : ZMod p) * hcast⟩
+
 private lemma unit_sq_zmod4 : ∀ u : (ZMod 4)ˣ, (u : ZMod 4) ^ 2 = 1 := by decide
+
 private lemma unit_sq_zmod8 : ∀ u : (ZMod 8)ˣ, (u : ZMod 8) ^ 2 = 1 := by decide
+
 /-- **Dyadic vanishing mod $4$**: $S(a, b; 2^m) = 0$ if $m \ge 4$ and $a \not\equiv b \pmod 4$. -/
 theorem kloostermanSum_two_pow_eq_zero_of_emod_four_ne {m : ℕ} (hm : 4 ≤ m) {a b : ℤ}
     (h : a % 4 ≠ b % 4) :
@@ -468,6 +491,7 @@ theorem kloostermanSum_two_pow_eq_zero_of_emod_four_ne {m : ℕ} (hm : 4 ≤ m) 
   change (a : ZMod 4) * (ZMod.unitsMap hdvd w : ZMod 4) ^ 2 = (b : ZMod 4) at hcast
   rw [unit_sq_zmod4, mul_one] at hcast
   exact h ((ZMod.intCast_eq_intCast_iff a b 4).mp hcast)
+
 /-- **Dyadic vanishing modulo $8$**: $S(a, b; 2^m) = 0$ when $m \ge 6$, $2 \nmid a$ or $2 \nmid b$,
 and $a b \not\equiv 1 \pmod 8$. -/
 theorem kloostermanSum_two_pow_eq_zero_of_mul_emod_eight_ne_one {m : ℕ} (hm : 6 ≤ m)
@@ -487,17 +511,21 @@ theorem kloostermanSum_two_pow_eq_zero_of_mul_emod_eight_ne_one {m : ℕ} (hm : 
   rcases hodd with ha | hb
   · exact aux ha h
   · rw [kloostermanSum_comm]; exact aux hb (mul_comm b a ▸ h)
+
 /-! ### Exact evaluations modulo $4$ and $8$ -/
+
 private lemma stdExp_re (x : ℝ) : (CircleMethod.stdExp x).re = Real.cos (2 * Real.pi * x) := by
   rw [CircleMethod.stdExp_def,
     show 2 * (Real.pi : ℂ) * Complex.I * (x : ℂ) = ((2 * Real.pi * x : ℝ) : ℂ) * Complex.I by
       push_cast; ring, Complex.exp_ofReal_mul_I_re]
+
 private lemma kloostermanSum_eq_zero_right_of_inv_eq_self {c : ℕ} [NeZero c]
     (hinv : ∀ u : (ZMod c)ˣ, u⁻¹ = u) (a b : ℤ) :
     kloostermanSum a b c = kloostermanSum (a + b) 0 c := by
   rw [kloostermanSum_eq_sum, kloostermanSum_eq_sum]
   exact sum_congr rfl fun u _ ↦ by
     rw [hinv u, Int.cast_add, Int.cast_zero, zero_mul, add_zero, add_mul]
+
 /-- **Kloosterman sum modulo $4$ (cosine form)**: $S(a, b; 4) = 2\cos(\pi(a + b)/2)$. -/
 theorem kloostermanSum_four_of_odd (a b : ℤ) :
     kloostermanSum a b 4 = ((2 * Real.cos (Real.pi * ((a : ℝ) + (b : ℝ)) / 2) : ℝ) : ℂ) := by
@@ -509,6 +537,7 @@ theorem kloostermanSum_four_of_odd (a b : ℤ) :
     Int.cast_neg, Int.cast_add, Nat.cast_ofNat, neg_div, ← CircleMethod.two_mul_re_stdExp,
     stdExp_re]
   congr 1; congr 1; congr 1; ring
+
 /-- **Exact evaluation of $S(a, b; 4)$ for odd $a, b \in \mathbb{Z}$.** When $a, b$ are odd,
 $S(a, b; 4) = -2$ if $a b \equiv 1 \pmod 4$, and $S(a, b; 4) = 2$ if $a b \equiv 3 \pmod 4$. -/
 theorem kloostermanSum_four_eq_of_odd {a b : ℤ} (ha : Odd a) (hb : Odd b) :
@@ -534,13 +563,16 @@ theorem kloostermanSum_four_eq_of_odd {a b : ℤ} (ha : Odd a) (hb : Odd b) :
   rw [hp4, if_congr hd4 rfl rfl, if_congr hd2 rfl rfl]
   rcases Int.emod_two_eq_zero_or_one r with hr2 | hr2 <;>
     rcases Int.emod_two_eq_zero_or_one s with hs2 | hs2 <;> rw [hr2, hs2] <;> norm_num
+
 /-- **Modulus-$4$ Kloosterman bound.** For all $a, b \in \mathbb{Z}$, $\|S(a, b; 4)\| \le 2$. -/
 theorem norm_kloostermanSum_four_le (a b : ℤ) : ‖kloostermanSum a b 4‖ ≤ 2 :=
   (norm_kloostermanSum_le_totient a b 4).trans (by exact_mod_cast (by decide : Nat.totient 4 ≤ 2))
+
 /-- **Kloosterman sum modulo $8$ (Ramanujan collapse)**: $S(a, b; 8) = S(a + b, 0; 8)$. -/
 theorem kloostermanSum_eight_of_odd (a b : ℤ) :
     kloostermanSum a b 8 = kloostermanSum (a + b) 0 8 :=
   kloostermanSum_eq_zero_right_of_inv_eq_self (by decide) a b
+
 /-- **Exact evaluation of $S(a, b; 8)$ for odd $a, b \in \mathbb{Z}$.** When $a, b$ are odd,
 $S(a, b; 8) = 0$ if $a b \equiv 1 \pmod 4$, $S(a, b; 8) = -4$ if $a b \equiv 3 \pmod 8$, and
 $S(a, b; 8) = 4$ if $a b \equiv 7 \pmod 8$. -/
@@ -571,10 +603,13 @@ theorem kloostermanSum_eight_eq_of_odd {a b : ℤ} (ha : Odd a) (hb : Odd b) :
   rcases (by omega : r % 4 = 0 ∨ r % 4 = 1 ∨ r % 4 = 2 ∨ r % 4 = 3) with hr4 | hr4 | hr4 | hr4 <;>
     rcases (by omega : s % 4 = 0 ∨ s % 4 = 1 ∨ s % 4 = 2 ∨ s % 4 = 3) with hs4 | hs4 | hs4 | hs4 <;>
     rw [hr4, hs4] <;> norm_num
+
 /-- **Modulus-$8$ Kloosterman bound.** For all $a, b \in \mathbb{Z}$, $\|S(a, b; 8)\| \le 4$. -/
 theorem norm_kloostermanSum_eight_le (a b : ℤ) : ‖kloostermanSum a b 8‖ ≤ 4 :=
   (norm_kloostermanSum_le_totient a b 8).trans (by exact_mod_cast (by decide : Nat.totient 8 ≤ 4))
+
 /-! ### Odd prime-power closed forms -/
+
 private lemma unit_eq_or_eq_neg_of_sq_eq_odd_prime_pow {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hk : 1 ≤ k) {u w : (ZMod (p ^ k))ˣ}
     (hsq : (u : ZMod (p ^ k)) ^ 2 = (w : ZMod (p ^ k)) ^ 2) :
@@ -597,6 +632,7 @@ private lemma unit_eq_or_eq_neg_of_sq_eq_odd_prime_pow {p k : ℕ} (hp : p.Prime
       exact (ZMod.unitsMap (dvd_pow_self p (by omega)) w).ne_zero
         ((mul_eq_zero.mp h2w).resolve_left (Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])))
     exact sub_eq_zero.mp (hadd.mul_right_cancel (hprod.trans (zero_mul _).symm))
+
 private lemma unit_ne_neg_self_odd_prime_pow {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 1 ≤ k)
     (w : (ZMod (p ^ k))ˣ) : w ≠ -w := by
   have : Fact p.Prime := ⟨hp⟩; intro heq
@@ -608,17 +644,20 @@ private lemma unit_ne_neg_self_odd_prime_pow {p k : ℕ} (hp : p.Prime) (hp2 : p
     linear_combination hval
   exact (ZMod.unitsMap (dvd_pow_self p (by omega)) w).ne_zero
     ((mul_eq_zero.mp h2w).resolve_left (Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])))
+
 private lemma unitsMap_neg {m n : ℕ} (h : m ∣ n) (u : (ZMod n)ˣ) :
     ZMod.unitsMap h (-u) = -ZMod.unitsMap h u :=
   Units.ext <| by
     rw [ZMod.unitsMap_val, Units.val_neg, Units.val_neg, ← ZMod.castHom_apply (h := h), map_neg,
       ZMod.castHom_apply, ZMod.unitsMap_val]
+
 private lemma unitsMap_mul_sq_of_eq {q c : ℕ} (hq : q ∣ c) {a b : ℤ} {w : (ZMod c)ˣ}
     (hw : (a : ZMod c) * (w : ZMod c) ^ 2 = b) :
     (a : ZMod q) * (ZMod.unitsMap hq w : ZMod q) ^ 2 = (b : ZMod q) := by
   have hcast := congrArg (ZMod.castHom hq (ZMod q)) hw
   simp only [map_mul, map_pow, map_intCast, ZMod.castHom_apply] at hcast
   rwa [← ZMod.unitsMap_val] at hcast
+
 /-- **Closed form for even odd-prime-power Kloosterman sums ($m = 2k$)**: for odd prime $p$,
 $k \ge 1$, $p \nmid a$, and $a w^2 \equiv b \pmod{p^{2k}}$, $S(a, b; p^{2k}) = p^k(\psi_{p^{2k}}(2 a
 w) + \psi_{p^{2k}}(-2 a w))$. -/
@@ -666,6 +705,7 @@ theorem kloostermanSum_odd_prime_pow_even {p k : ℕ} (hp : p.Prime) (hp2 : p �
       (b : ZMod c) * (((-w)⁻¹ : (ZMod c)ˣ) : ZMod c) = -(2 * (a : ZMod c) * (w : ZMod c)) := by
     rw [Units.val_neg, inv_neg, Units.val_neg]; linear_combination -hphase
   rw [hphase, hphase_neg, add_comm]; push_cast; rfl
+
 /-- **Cosine closed form for even odd-prime-power Kloosterman sums**: for odd prime $p$, $k \ge 1$,
 $p \nmid a, r$, and $a r^2 \equiv b \pmod{p^{2k}}$, $S(a, b; p^{2k}) = 2 p^k \cos(4\pi a r /
 p^{2k})$. -/
@@ -687,6 +727,7 @@ theorem kloostermanSum_odd_prime_pow_even_eq_cos {p k : ℕ} (hp : p.Prime) (hp2
     show 2 * Real.pi * (((2 * a * r : ℤ) : ℝ) / ((p ^ (2 * k) : ℕ) : ℝ)) =
       4 * Real.pi * (a : ℝ) * (r : ℝ) / (p : ℝ) ^ (2 * k) by push_cast; ring]
   push_cast; ring
+
 /-- **Hensel-lifted even odd-prime-power Kloosterman formula**: any unit root $w_0$ of $a w_0^2
 \equiv b \pmod{p^k}$ ($p$ odd prime, $k \ge 1$, $p \nmid a$) lifts to $w \bmod p^{2k}$ evaluating
 $S(a, b; p^{2k})$. -/
@@ -705,6 +746,7 @@ theorem kloostermanSum_odd_prime_pow_even_of_unit_sq_half {p k : ℕ} (hp : p.Pr
   obtain ⟨w, hw_red, hw_sq⟩ :=
     ZMod.exists_unit_mul_sq_eq_of_prime_pow hp hp2 hk (by omega : k ≤ 2 * k) ha hw₀
   exact ⟨w, hw_red, hw_sq, kloostermanSum_odd_prime_pow_even hp hp2 hk ha hw_sq⟩
+
 private lemma sum_stdExpChar_mul_sq_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {r : ZMod p}
     (hr : r ≠ 0) :
     (∑ z : ZMod p, ZMod.stdExpChar p (r * z ^ 2)) =
@@ -719,6 +761,7 @@ private lemma sum_stdExpChar_mul_sq_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     simpa using AddChar.sum_mulShift 1 (ZMod.isPrimitive_stdAddChar p)
   rw [hsq, Finset.sum_add_distrib, h0, zero_add, gaussSum]
   exact Finset.sum_congr rfl fun x _ ↦ by rw [MulChar.ringHomComp_apply, Int.coe_castRingHom]
+
 /-- **Quadratic Gauss sum norm**: $\|g(\chi_p, \psi_p)\| = \sqrt{p}$ for every odd prime $p$. -/
 theorem norm_gaussSum_quadraticChar_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     ‖gaussSum ((quadraticChar (ZMod p)).ringHomComp (Int.castRingHom ℂ)) ZMod.stdAddChar‖ =
@@ -731,6 +774,7 @@ theorem norm_gaussSum_quadraticChar_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     rw [MulChar.ringHomComp_apply, hx, MulChar.one_apply (isUnit_iff_ne_zero.mpr hx0)] at h1
     norm_num at h1
   rw [TauCeti.norm_gaussSum hχ (ZMod.isPrimitive_stdAddChar p), ZMod.card]
+
 /-- Second-order $p$-adic unipotent lift $1 + p^k y \in (\mathrm{ZMod}\,(p^{2k + 1}))^\times$. -/
 def quadUnit {p k : ℕ} (hk : 1 ≤ k) (y : ZMod (p ^ (k + 1))) :
     (ZMod (p ^ (2 * k + 1)))ˣ :=
@@ -746,6 +790,7 @@ def quadUnit {p k : ℕ} (hk : 1 ≤ k) (y : ZMod (p ^ (k + 1))) :
     calc (1 + t) * (1 - t + t ^ 2) = 1 + t ^ 3 := by ring
       _ = 1 := by rw [h3, add_zero]
   ⟨1 + t, 1 - t + t ^ 2, hmul, mul_comm (1 + t) _ ▸ hmul⟩
+
 /-- Defining coercion of `Int.quadUnit` into `ZMod (p ^ (2 * k + 1))`. -/
 theorem quadUnit_def {p k : ℕ} (hk : 1 ≤ k) (y : ZMod (p ^ (k + 1))) :
     (quadUnit hk y : ZMod (p ^ (2 * k + 1))) =
@@ -761,6 +806,7 @@ theorem quadUnit_def {p k : ℕ} (hk : 1 ≤ k) (y : ZMod (p ^ (k + 1))) :
     (((quadUnit hk y)⁻¹ : (ZMod (p ^ (2 * k + 1)))ˣ) : ZMod (p ^ (2 * k + 1))) =
       1 - ((p ^ k : ℕ) : ZMod (p ^ (2 * k + 1))) * (y.val : ZMod (p ^ (2 * k + 1))) +
         (((p ^ k : ℕ) : ZMod (p ^ (2 * k + 1))) * (y.val : ZMod (p ^ (2 * k + 1)))) ^ 2 := by rfl
+
 private lemma odd_prime_pow_odd_fiber_sum {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k)
     {a b : ℤ} (ha : ¬ (p : ℤ) ∣ a) {v : (ZMod (p ^ (2 * k + 1)))ˣ}
     (hv : (a : ZMod (p ^ (2 * k + 1))) * (v : ZMod (p ^ (2 * k + 1))) ^ 2 = b) :
@@ -845,6 +891,7 @@ private lemma odd_prime_pow_odd_fiber_sum {p k : ℕ} [Fact p.Prime] (hp2 : p �
       (mul_ne_zero (fun h0 ↦ ha ((ZMod.intCast_zmod_eq_zero_iff_dvd a p).mp h0))
         (ZMod.unitsMap hp_c v).ne_zero)]
   push_cast; ring
+
 /-- **Salié's closed form for odd exponents ($m = 2k + 1$)**: for odd prime $p$, $k \ge 1$,
 $p \nmid a$, and $a w^2 \equiv b \pmod{p^{2k + 1}}$, $S(a, b; p^{2k + 1}) = p^k g(\chi_p,
 \psi_p)(\chi_p(a w)\psi_{p^{2k + 1}}(2 a w) + \chi_p(-a w)\psi_{p^{2k + 1}}(-2 a w))$. -/
@@ -898,6 +945,7 @@ theorem kloostermanSum_odd_prime_pow_odd {p k : ℕ} [Fact p.Prime] (hp2 : p ≠
     rw [unitsMap_neg, Units.val_neg]
   rw [unitsMap_neg hq w, hneg_map, Units.val_neg, mul_neg, mul_neg] at hf2
   rw [hf1, hf2]; ring
+
 private lemma odd_prime_pow_odd_int_setup {p k : ℕ} [Fact p.Prime] (hk : 1 ≤ k)
     {a b r : ℤ} (ha : ¬ (p : ℤ) ∣ a) (hr : ¬ (p : ℤ) ∣ r)
     (hmod : a * r ^ 2 ≡ b [ZMOD (p ^ (2 * k + 1) : ℕ)]) (hp2 : p ≠ 2) :
@@ -927,6 +975,7 @@ private lemma odd_prime_pow_odd_int_setup {p k : ℕ} [Fact p.Prime] (hk : 1 ≤
       ((2 * a * r : ℤ) : ZMod (p ^ (2 * k + 1))) by push_cast; ring,
     ← Int.cast_neg, ZMod.stdExpChar_intCast, ZMod.stdExpChar_intCast]
   push_cast; ring
+
 /-- **Cosine closed form for $p \equiv 1 \pmod 4$**: for $k \ge 1$, $p \nmid a, r$, and $a r^2
 \equiv b \pmod{p^{2k + 1}}$, $S(a, b; p^{2k + 1}) = 2 p^k \sqrt{p}\,(\frac{a r}{p})\cos(4\pi a r /
 p^{2k + 1})$. -/
@@ -947,6 +996,7 @@ theorem kloostermanSum_odd_prime_pow_odd_eq_cos_of_mod_four_eq_one {p k : ℕ} [
     show 2 * Real.pi * (((2 * a * r : ℤ) : ℝ) / ((p ^ (2 * k + 1) : ℕ) : ℝ)) =
       4 * Real.pi * (a : ℝ) * (r : ℝ) / (p : ℝ) ^ (2 * k + 1) by push_cast; ring]
   push_cast; ring
+
 /-- **Sine closed form for $p \equiv 3 \pmod 4$**: for $k \ge 1$, $p \nmid a, r$, and $a r^2
 \equiv b \pmod{p^{2k + 1}}$, $S(a, b; p^{2k + 1}) = -2 p^k \sqrt{p}\,(\frac{a r}{p})\sin(4\pi a r /
 p^{2k + 1})$. -/

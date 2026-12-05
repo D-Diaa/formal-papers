@@ -67,50 +67,75 @@ variable {K : Type*} [Field K]
 
 /-- The Askey–Wilson parameter `α(r) = (r + r⁻¹) / 2`, representing `(q^{1/2} + q^{-1/2}) / 2`. -/
 def awAlpha (r : K) : K := (r + r⁻¹) / 2
+
 theorem awAlpha_def (r : K) : awAlpha r = (r + r⁻¹) / 2 := by rfl
+
 /-- The symmetric `q`-integer `γ_k(r) = (r ^ k - r⁻¹ ^ k) / (r - r⁻¹)`. -/
 def awGamma (r : K) (k : ℕ) : K := (r ^ k - r⁻¹ ^ k) / (r - r⁻¹)
+
 theorem awGamma_def (r : K) (k : ℕ) : awGamma r k = (r ^ k - r⁻¹ ^ k) / (r - r⁻¹) := by rfl
+
 /-- The symmetric hyperbolic cosine `δ_k(r) = (r ^ k + r⁻¹ ^ k) / 2`. -/
 def awDelta (r : K) (k : ℕ) : K := (r ^ k + r⁻¹ ^ k) / 2
+
 theorem awDelta_def (r : K) (k : ℕ) : awDelta r k = (r ^ k + r⁻¹ ^ k) / 2 := by rfl
+
 /-- The symmetric `q`-factorial `∏ k ∈ Finset.range n, awGamma r (k + 1)`. -/
 def awGammaFact (r : K) (n : ℕ) : K := ∏ k ∈ Finset.range n, awGamma r (k + 1)
+
 theorem awGammaFact_def (r : K) (n : ℕ) :
     awGammaFact r n = ∏ k ∈ Finset.range n, awGamma r (k + 1) := by rfl
+
 /-- The Joukowsky Laurent coordinate `x(z) = (z + z⁻¹) / 2`. -/
 def awCoord (z : K) : K := (z + z⁻¹) / 2
+
 theorem awCoord_def (z : K) : awCoord z = (z + z⁻¹) / 2 := by rfl
+
 /-- The linear weight polynomial `U_1(r) = C (α(r) ^ 2 - 1) * X`. -/
 noncomputable def awU1 (r : K) : K[X] := C (awAlpha r ^ 2 - 1) * X
+
 theorem awU1_def (r : K) : awU1 r = C (awAlpha r ^ 2 - 1) * X := by rfl
+
 /-- The quadratic weight polynomial `U_2(r) = C (α(r) ^ 2 - 1) * (X ^ 2 - 1)`. -/
 noncomputable def awU2 (r : K) : K[X] := C (awAlpha r ^ 2 - 1) * (X ^ 2 - 1)
+
 theorem awU2_def (r : K) : awU2 r = C (awAlpha r ^ 2 - 1) * (X ^ 2 - 1) := by rfl
 
 @[simp, grind =] theorem awGamma_zero (r : K) : awGamma r 0 = 0 := by simp [awGamma_def]
+
 @[simp, grind =] theorem awDelta_one (r : K) : awDelta r 1 = awAlpha r := by
   simp [awDelta_def, awAlpha_def]
+
 @[simp, grind =] theorem awGammaFact_zero (r : K) : awGammaFact r 0 = 1 := by
   simp [awGammaFact_def]
+
 @[simp, grind =] theorem awGammaFact_succ (r : K) (n : ℕ) :
     awGammaFact r (n + 1) = awGammaFact r n * awGamma r (n + 1) := by
   simp [awGammaFact_def, Finset.prod_range_succ]
+
 @[simp, grind =] theorem awAlpha_inv (r : K) : awAlpha r⁻¹ = awAlpha r := by
   simp [awAlpha_def, add_comm]
+
 @[simp, grind =] theorem awGamma_inv (r : K) (k : ℕ) : awGamma r⁻¹ k = awGamma r k := by
   rw [awGamma_def, awGamma_def, inv_inv, show r⁻¹ ^ k - r ^ k = -(r ^ k - r⁻¹ ^ k) by ring,
     show r⁻¹ - r = -(r - r⁻¹) by ring, neg_div_neg_eq]
+
 @[simp, grind =] theorem awDelta_inv (r : K) (k : ℕ) : awDelta r⁻¹ k = awDelta r k := by
   simp [awDelta_def, add_comm]
+
 @[simp, grind =] theorem awGammaFact_inv (r : K) (n : ℕ) : awGammaFact r⁻¹ n = awGammaFact r n := by
   simp [awGammaFact_def]
+
 @[simp, grind =] theorem awCoord_inv (z : K) : awCoord z⁻¹ = awCoord z := by
   simp [awCoord_def, add_comm]
+
 @[simp, grind =] theorem awU1_inv (r : K) : awU1 r⁻¹ = awU1 r := by simp [awU1_def]
+
 @[simp, grind =] theorem awU2_inv (r : K) : awU2 r⁻¹ = awU2 r := by simp [awU2_def]
+
 @[simp, grind =] theorem awAlpha_neg (r : K) : awAlpha (-r) = -awAlpha r := by
   simp only [awAlpha_def, inv_neg]; ring
+
 @[simp, grind =] theorem awCoord_neg (z : K) : awCoord (-z) = -awCoord z := by
   simp only [awCoord_def, inv_neg]; ring
 
@@ -121,6 +146,7 @@ private lemma sub_inv_ne_zero {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) : r - 
 
 @[simp, grind =] theorem awGamma_one {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) : awGamma r 1 = 1 := by
   rw [awGamma_def, pow_one, pow_one, div_self (sub_inv_ne_zero hr0 hr2)]
+
 @[grind =] theorem awGammaFact_one {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) :
     awGammaFact r 1 = 1 := by simp [awGammaFact_def, awGamma_one hr0 hr2]
 
@@ -151,15 +177,21 @@ section RingHomMaps
 variable {L : Type*} [Field L]
 @[simp] theorem map_awAlpha (φ : K →+* L) (r : K) : φ (awAlpha r) = awAlpha (φ r) := by
   simp [awAlpha_def, map_ofNat]
+
 @[simp] theorem map_awGamma (φ : K →+* L) (r : K) (k : ℕ) : φ (awGamma r k) = awGamma (φ r) k := by
   simp [awGamma_def]
+
 @[simp] theorem map_awDelta (φ : K →+* L) (r : K) (k : ℕ) : φ (awDelta r k) = awDelta (φ r) k := by
   simp [awDelta_def, map_ofNat]
+
 @[simp] theorem map_awGammaFact (φ : K →+* L) (r : K) (n : ℕ) :
     φ (awGammaFact r n) = awGammaFact (φ r) n := by simp [awGammaFact_def]
+
 @[simp] theorem map_awCoord (φ : K →+* L) (z : K) : φ (awCoord z) = awCoord (φ z) := by
   simp [awCoord_def, map_ofNat]
+
 @[simp] theorem map_awU1 (φ : K →+* L) (r : K) : (awU1 r).map φ = awU1 (φ r) := by simp [awU1_def]
+
 @[simp] theorem map_awU2 (φ : K →+* L) (r : K) : (awU2 r).map φ = awU2 (φ r) := by simp [awU2_def]
 end RingHomMaps
 
@@ -171,17 +203,23 @@ variable {K : Type*} [Field K] [CharZero K]
 
 @[simp, grind =] theorem awAlpha_one : awAlpha (1 : K) = 1 := by
   simp only [awAlpha_def, inv_one]; ring
+
 /-- Value of `awAlpha` at `-1`: `awAlpha (-1) = -1`. -/
 theorem awAlpha_neg_one : awAlpha (-1 : K) = -1 := by simp
+
 @[simp, grind =] theorem awCoord_one : awCoord (1 : K) = 1 := by
   simp only [awCoord_def, inv_one]; ring
+
 /-- Value of `awCoord` at `-1`: `awCoord (-1) = -1`. -/
 theorem awCoord_neg_one : awCoord (-1 : K) = -1 := by simp
+
 @[simp, grind =] theorem awDelta_zero (r : K) : awDelta r 0 = 1 := by
   simp only [awDelta_def, pow_zero]; ring
+
 @[simp, grind =] theorem awGamma_two {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) :
     awGamma r 2 = 2 * awAlpha r := by
   have hsub := sub_inv_ne_zero hr0 hr2; rw [awGamma_def, awAlpha_def]; field_simp [hsub]; ring
+
 @[simp, grind =] theorem awDelta_two {r : K} (hr0 : r ≠ 0) :
     awDelta r 2 = 2 * awAlpha r ^ 2 - 1 := by
   rw [awDelta_def, awAlpha_def]; field_simp [hr0]; ring
@@ -201,42 +239,49 @@ theorem awDelta_ne_zero {r : K} (hr0 : r ≠ 0) {k : ℕ} (hrk : r ^ (2 * k) ≠
 /-- Hyperbolic identity `α(r) ^ 2 - 1 = ((r - r⁻¹) / 2) ^ 2` for `r ≠ 0`. -/
 theorem awAlpha_sq_sub_one {r : K} (hr0 : r ≠ 0) :
     awAlpha r ^ 2 - 1 = ((r - r⁻¹) / 2) ^ 2 := by rw [awAlpha_def]; field_simp [hr0]; ring
+
 /-- Step-up recurrence `γ_{k+1} = α γ_k + δ_k`. -/
 theorem awGamma_add_one {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (k : ℕ) :
     awGamma r (k + 1) = awAlpha r * awGamma r k + awDelta r k := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awGamma_def, awGamma_def, awAlpha_def, awDelta_def, pow_succ, pow_succ]
   field_simp [hsub]; ring
+
 /-- Step-up recurrence `δ_{k+1} = α δ_k + (α ^ 2 - 1) γ_k`. -/
 theorem awDelta_add_one {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (k : ℕ) :
     awDelta r (k + 1) = awAlpha r * awDelta r k + (awAlpha r ^ 2 - 1) * awGamma r k := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awAlpha_sq_sub_one hr0, awDelta_def, awDelta_def, awAlpha_def, awGamma_def,
     pow_succ, pow_succ]; field_simp [hsub]; ring
+
 /-- Casoratian identity `δ_n γ_{n+1} - γ_n δ_{n+1} = 1`. -/
 theorem awDelta_mul_awGamma_sub {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (n : ℕ) :
     awDelta r n * awGamma r (n + 1) - awGamma r n * awDelta r (n + 1) = 1 := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awDelta_def, awDelta_def, awGamma_def, awGamma_def, pow_succ, pow_succ]
   simp only [inv_pow]; field_simp [hr0, hsub]; ring
+
 /-- Backward recurrence `δ_{n+1} α - (α ^ 2 - 1) γ_{n+1} = δ_n`. -/
 theorem awDelta_mul_awAlpha_sub {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (n : ℕ) :
     awDelta r (n + 1) * awAlpha r - (awAlpha r ^ 2 - 1) * awGamma r (n + 1) = awDelta r n := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awAlpha_sq_sub_one hr0, awDelta_def, awDelta_def, awAlpha_def, awGamma_def,
     pow_succ, pow_succ]; field_simp [hr0, hsub]; ring
+
 /-- Backward recurrence `δ_{n+1} - α γ_{n+1} = -γ_n`. -/
 theorem awDelta_sub_awAlpha_mul_awGamma {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (n : ℕ) :
     awDelta r (n + 1) - awAlpha r * awGamma r (n + 1) = -awGamma r n := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awDelta_def, awAlpha_def, awGamma_def, awGamma_def, pow_succ, pow_succ]
   field_simp [hr0, hsub]; ring
+
 /-- Addition formula `γ_{m + k} = γ_m δ_k + δ_m γ_k`. -/
 theorem awGamma_add {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (m k : ℕ) :
     awGamma r (m + k) = awGamma r m * awDelta r k + awDelta r m * awGamma r k := by
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awGamma_def, awGamma_def, awGamma_def, awDelta_def, awDelta_def, pow_add, pow_add]
   field_simp [hsub]; ring
+
 /-- Addition formula `δ_{m + k} = δ_m δ_k + (α ^ 2 - 1) γ_m γ_k`. -/
 theorem awDelta_add {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (m k : ℕ) :
     awDelta r (m + k) =
@@ -244,6 +289,7 @@ theorem awDelta_add {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (m k : ℕ) :
   have hsub := sub_inv_ne_zero hr0 hr2
   rw [awAlpha_sq_sub_one hr0, awDelta_def, awDelta_def, awDelta_def, awGamma_def, awGamma_def,
     pow_add, pow_add]; field_simp [hsub]; ring
+
 /-- Hyperbolic Pythagorean identity `δ_k ^ 2 - (α ^ 2 - 1) γ_k ^ 2 = 1`. -/
 theorem awDelta_sq_sub {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) (k : ℕ) :
     awDelta r k ^ 2 - (awAlpha r ^ 2 - 1) * awGamma r k ^ 2 = 1 := by
@@ -276,6 +322,7 @@ theorem awGamma_pos {r : ℝ} (hr0 : 0 < r) (hr1 : r ≠ 1) {k : ℕ} (hk : 1 �
 /-- For any positive real `r` and `k : ℕ`, `awDelta r k` is strictly positive. -/
 theorem awDelta_pos {r : ℝ} (hr0 : 0 < r) (k : ℕ) : 0 < awDelta r k := by
   rw [awDelta_def]; positivity
+
 /-- For any positive real `r ≠ 1` and `n : ℕ`, `awGammaFact r n` is strictly positive. -/
 theorem awGammaFact_pos {r : ℝ} (hr0 : 0 < r) (hr1 : r ≠ 1) (n : ℕ) : 0 < awGammaFact r n := by
   induction n with
@@ -296,12 +343,16 @@ private lemma isUnit_leadingCoeff_T (i : ℕ) :
     IsUnit ((Chebyshev.chebyshevTSequence K i).leadingCoeff) := by
   change IsUnit (Chebyshev.T K i).leadingCoeff; rw [Chebyshev.leadingCoeff_T K]
   exact IsUnit.mk0 _ (pow_ne_zero _ two_ne_zero)
+
 private noncomputable def chebyshevTBasis : Module.Basis ℕ K K[X] :=
   (Chebyshev.chebyshevTSequence K).basis (isUnit_leadingCoeff_T (K := K))
+
 private lemma chebyshevTBasis_apply (n : ℕ) : (chebyshevTBasis (K := K)) n = Chebyshev.T K n :=
   Polynomial.Sequence.basis_eq_self (Chebyshev.chebyshevTSequence K) _ n
+
 private noncomputable def evalLM (x : K) : K[X] →ₗ[K] K where
   toFun p := p.eval x; map_add' _ _ := eval_add; map_smul' c p := by simp [smul_eq_C_mul]
+
 private noncomputable def awDerivBasis (r : K) : ℕ → K[X]
   | 0 => 0
   | n + 1 => C (awGamma r (n + 1)) * Chebyshev.U K n
@@ -337,6 +388,7 @@ theorem awDeriv_T_zero (r : K) : awDeriv r (Chebyshev.T K 0) = 0 := by
 
 @[simp, grind =] theorem awDeriv_C_mul (r c : K) (f : K[X]) :
     awDeriv r (C c * f) = C c * awDeriv r f := by rw [← smul_eq_C_mul, ← smul_eq_C_mul, map_smul]
+
 @[simp, grind =] theorem awAvg_C_mul (r c : K) (f : K[X]) :
     awAvg r (C c * f) = C c * awAvg r f := by rw [← smul_eq_C_mul, ← smul_eq_C_mul, map_smul]
 
@@ -357,6 +409,7 @@ theorem awAvg_unique {r : K} {L : K[X] →ₗ[K] K[X]}
 
 @[simp, grind =] theorem awDeriv_inv (r : K) : awDeriv r⁻¹ = awDeriv r :=
   awDeriv_unique (awDeriv_T_zero r⁻¹) fun n ↦ by simp
+
 @[simp, grind =] theorem awAvg_inv (r : K) : awAvg r⁻¹ = awAvg r :=
   awAvg_unique fun n ↦ by simp
 
@@ -549,13 +602,18 @@ variable {K : Type*} [Field K] [CharZero K]
 
 @[simp, grind =] theorem awDeriv_one (r : K) : awDeriv r 1 = 0 := by
   simpa [Chebyshev.T_zero] using awDeriv_T_zero r
+
 @[simp, grind =] theorem awDeriv_C (r c : K) : awDeriv r (C c) = 0 := by
   rw [← mul_one (C c), awDeriv_C_mul, awDeriv_one, mul_zero]
+
 @[simp, grind =] theorem awAvg_one (r : K) : awAvg r 1 = 1 := by simpa using awAvg_T r 0
+
 @[simp, grind =] theorem awAvg_C (r c : K) : awAvg r (C c) = C c := by
   rw [← mul_one (C c), awAvg_C_mul, awAvg_one, mul_one]
+
 @[simp, grind =] theorem awDeriv_X {r : K} (hr0 : r ≠ 0) (hr2 : r ^ 2 ≠ 1) : awDeriv r X = 1 := by
   simpa [awGamma_one hr0 hr2] using awDeriv_T_succ r 0
+
 @[simp, grind =] theorem awAvg_X (r : K) : awAvg r X = C (awAlpha r) * X := by
   simpa using awAvg_T r 1
 
@@ -809,14 +867,17 @@ private lemma awDeriv_degree_leadingCoeff {r : K} {f : K[X]} (hf : f ≠ 0) (hd 
 theorem degree_awDeriv {r : K} {f : K[X]} (hf : f ≠ 0) (hd : 1 ≤ f.natDegree)
     (hγ : awGamma r f.natDegree ≠ 0) : (awDeriv r f).degree = (f.natDegree - 1 : ℕ) :=
   (awDeriv_degree_leadingCoeff hf hd hγ).1
+
 /-- Natural degree of `awDeriv r f` when `f ≠ 0`, `1 ≤ f.natDegree`, and `γ_d ≠ 0`. -/
 theorem natDegree_awDeriv {r : K} {f : K[X]} (hf : f ≠ 0) (hd : 1 ≤ f.natDegree)
     (hγ : awGamma r f.natDegree ≠ 0) : (awDeriv r f).natDegree = f.natDegree - 1 :=
   natDegree_eq_of_degree_eq_some (degree_awDeriv hf hd hγ)
+
 /-- Nonvanishing of `awDeriv r f` when `f ≠ 0`, `1 ≤ f.natDegree`, and `γ_d ≠ 0`. -/
 theorem awDeriv_ne_zero {r : K} {f : K[X]} (hf : f ≠ 0) (hd : 1 ≤ f.natDegree)
     (hγ : awGamma r f.natDegree ≠ 0) : awDeriv r f ≠ 0 := by
   intro h0; have h := degree_awDeriv hf hd hγ; simp [h0] at h
+
 /-- Leading coefficient of `awDeriv r f` when `f ≠ 0`, `1 ≤ f.natDegree`, and `γ_d ≠ 0`. -/
 theorem leadingCoeff_awDeriv {r : K} {f : K[X]} (hf : f ≠ 0) (hd : 1 ≤ f.natDegree)
     (hγ : awGamma r f.natDegree ≠ 0) :
@@ -830,6 +891,7 @@ theorem degree_awAvg_le (r : K) (f : K[X]) : (awAvg r f).degree ≤ f.degree := 
   exact degree_map_le_of_T (d := f.natDegree) (fun n hn ↦ by
     rw [awAvg_T]; exact (degree_C_mul_le' _ _).trans (by rw [Chebyshev.degree_T]; simpa using hn))
     (by rw [degree_eq_natDegree hf])
+
 /-- For every polynomial `f`, `(awAvg r f).natDegree ≤ f.natDegree`. -/
 theorem natDegree_awAvg_le (r : K) (f : K[X]) : (awAvg r f).natDegree ≤ f.natDegree :=
   natDegree_le_natDegree (degree_awAvg_le r f)
@@ -851,12 +913,15 @@ private lemma awAvg_degree_leadingCoeff {r : K} {f : K[X]} (hf : f ≠ 0)
 /-- Degree of `awAvg r f` when `f ≠ 0` and `awDelta r f.natDegree ≠ 0`. -/
 theorem degree_awAvg {r : K} {f : K[X]} (hf : f ≠ 0) (hδ : awDelta r f.natDegree ≠ 0) :
     (awAvg r f).degree = f.natDegree := (awAvg_degree_leadingCoeff hf hδ).1
+
 /-- Natural degree of `awAvg r f` when `f ≠ 0` and `awDelta r f.natDegree ≠ 0`. -/
 theorem natDegree_awAvg {r : K} {f : K[X]} (hf : f ≠ 0) (hδ : awDelta r f.natDegree ≠ 0) :
     (awAvg r f).natDegree = f.natDegree := natDegree_eq_of_degree_eq_some (degree_awAvg hf hδ)
+
 /-- Nonvanishing of `awAvg r f` when `f ≠ 0` and `awDelta r f.natDegree ≠ 0`. -/
 theorem awAvg_ne_zero {r : K} {f : K[X]} (hf : f ≠ 0) (hδ : awDelta r f.natDegree ≠ 0) :
     awAvg r f ≠ 0 := by intro h0; have h := degree_awAvg hf hδ; simp [h0] at h
+
 /-- Leading coefficient of `awAvg r f` when `f ≠ 0` and `awDelta r f.natDegree ≠ 0`. -/
 theorem leadingCoeff_awAvg {r : K} {f : K[X]} (hf : f ≠ 0) (hδ : awDelta r f.natDegree ≠ 0) :
     (awAvg r f).leadingCoeff = awDelta r f.natDegree * f.leadingCoeff :=

@@ -1032,6 +1032,7 @@ noncomputable def refl (A : CStarCategory.{u, v}) : UnitaryMultiplierEquivalence
 
 @[simp, grind =] lemma refl_functor (A : CStarCategory.{u, v}) :
     (refl A).functor = CStarFunctor.id A.multiplier := rfl
+
 @[simp, grind =] lemma refl_inverse (A : CStarCategory.{u, v}) :
     (refl A).inverse = CStarFunctor.id A.multiplier := rfl
 
@@ -1058,6 +1059,7 @@ noncomputable def symm (e : UnitaryMultiplierEquivalence A B) :
 
 @[simp, grind =] lemma symm_functor (e : UnitaryMultiplierEquivalence A B) :
     e.symm.functor = e.inverse := rfl
+
 @[simp, grind =] lemma symm_inverse (e : UnitaryMultiplierEquivalence A B) :
     e.symm.inverse = e.functor := rfl
 
@@ -1109,6 +1111,7 @@ noncomputable def trans (e₁ : UnitaryMultiplierEquivalence A B)
 @[simp, grind =] lemma trans_functor (e₁ : UnitaryMultiplierEquivalence A B)
     (e₂ : UnitaryMultiplierEquivalence B C) :
     (e₁.trans e₂).functor = e₂.functor.comp e₁.functor := rfl
+
 @[simp, grind =] lemma trans_inverse (e₁ : UnitaryMultiplierEquivalence A B)
     (e₂ : UnitaryMultiplierEquivalence B C) :
     (e₁.trans e₂).inverse = e₁.inverse.comp e₂.inverse := rfl

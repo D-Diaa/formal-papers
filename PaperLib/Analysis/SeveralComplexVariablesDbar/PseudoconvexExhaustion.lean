@@ -46,7 +46,9 @@ section ZeroRampSum
 
 /-- One-dimensional `C²` cubic ramp `t ↦ max(0, t) ^ 3`. -/
 noncomputable def zeroCubicRamp (t : ℝ) : ℝ := if t ≤ 0 then 0 else t ^ 3
+
 private noncomputable def zeroCubicRampDeriv (t : ℝ) : ℝ := if t ≤ 0 then 0 else 3 * t ^ 2
+
 private noncomputable def zeroCubicRampDeriv2 (t : ℝ) : ℝ := if t ≤ 0 then 0 else 6 * t
 
 private lemma zeroCubicRamp_nonneg (t : ℝ) : 0 ≤ zeroCubicRamp t := by

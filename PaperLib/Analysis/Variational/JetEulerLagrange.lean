@@ -51,25 +51,30 @@ namespace CalculusOfVariations
 
 private noncomputable def finProj (n : ℕ) (k : Fin n) : (Fin n → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (ι := Fin n) (φ := fun _ ↦ ℝ) k
+
 private lemma contDiffAt_iteratedDeriv_le {N k : ℕ} {f : ℝ → ℝ} {x : ℝ}
     (hf : ContDiffAt ℝ N f x) (hk : k ≤ N) : ContDiffAt ℝ (N - k : ℕ) (iteratedDeriv k f) x := by
   induction k generalizing N f with
   | zero => simpa using hf
   | succ k ih => rw [iteratedDeriv_succ', show (N - (k + 1) : ℕ) = (N - 1) - k by omega]
                  exact ih (hf.derivWithin (by norm_cast; omega)) (by omega)
+
 private lemma hasDerivAt_iteratedDeriv_of_contDiffAt {N k : ℕ} {f : ℝ → ℝ} {t : ℝ}
     (hf : ContDiffAt ℝ N f t) (hk : k < N) :
     HasDerivAt (iteratedDeriv k f) (iteratedDeriv (k + 1) f t) t := by
   rw [iteratedDeriv_succ]; exact ((contDiffAt_iteratedDeriv_le hf hk.le).of_le
     (by exact_mod_cast (show 1 ≤ N - k by omega))).differentiableAt_one.hasDerivAt
+
 private lemma hasDerivAt_update_apply {n : ℕ} (v : Fin n → ℝ) (i k : Fin n) (s₀ : ℝ) :
     HasDerivAt (fun s ↦ Function.update v i s k) (if k = i then 1 else 0) s₀ :=
   if h : k = i then by subst h; simpa using hasDerivAt_id' s₀
   else by simpa [h] using hasDerivAt_const s₀ (v k)
+
 private lemma hasDerivAt_update {n : ℕ} (v : Fin n → ℝ) (i : Fin n) (s₀ : ℝ) :
     HasDerivAt (fun s ↦ Function.update v i s) (Pi.single i (1 : ℝ)) s₀ :=
   hasDerivAt_pi.mpr fun j ↦ by
     simpa [Pi.single_apply, eq_comm] using hasDerivAt_update_apply v i j s₀
+
 private lemma hasDerivAt_castSucc_update {m : ℕ} (v : Fin (m + 1) → ℝ) (i : Fin (m + 1)) :
     HasDerivAt (fun s (j : Fin m) ↦ Function.update v i s j.castSucc)
       (if hi : (i : ℕ) < m then Pi.single ⟨i, hi⟩ (1 : ℝ) else 0) (v i) := by
@@ -77,25 +82,30 @@ private lemma hasDerivAt_castSucc_update {m : ℕ} (v : Fin (m + 1) → ℝ) (i 
   · simpa [Pi.single_apply, Fin.ext_iff] using hasDerivAt_update_apply v i j.castSucc (v i)
   · have hne : j.castSucc ≠ i := Fin.ne_of_val_ne (by have := j.isLt; simp; omega)
     simpa [hne] using hasDerivAt_update_apply v i j.castSucc (v i)
+
 private lemma pi_eq_sum_smul_single {n : ℕ} (z : Fin n → ℝ) :
     z = ∑ j : Fin n, z j • Pi.single j (1 : ℝ) := by ext k; simp [Finset.sum_apply, Pi.single_apply]
+
 private lemma deriv_slice_eq_fderiv {n : ℕ} {g : (Fin n → ℝ) → ℝ} {v : Fin n → ℝ}
     (hg : DifferentiableAt ℝ g v) (i : Fin n) :
     deriv (fun s ↦ g (Function.update v i s)) (v i) = fderiv ℝ g v (Pi.single i 1) :=
   ((by simpa [Function.update_eq_self] using hg.hasFDerivAt : HasFDerivAt g (fderiv ℝ g v)
     (Function.update v i (v i))).comp_hasDerivAt (v i) (hasDerivAt_update v i (v i))).deriv
+
 private lemma hasDerivAt_prod_snd_slice {n : ℕ} {F : ℝ × (Fin n → ℝ) → ℝ} {t : ℝ} {u : Fin n → ℝ}
     (hF : DifferentiableAt ℝ F (t, u)) (j : Fin n) : HasDerivAt
       (fun s ↦ F (t, Function.update u j s)) (fderiv ℝ F (t, u) (0, Pi.single j 1)) (u j) :=
   (by simpa [Function.update_eq_self] using hF.hasFDerivAt : HasFDerivAt F (fderiv ℝ F (t, u))
     (t, Function.update u j (u j))).comp_hasDerivAt (u j)
     ((hasDerivAt_const (u j) t).prodMk (hasDerivAt_update u j (u j)))
+
 private lemma hasDerivAt_fderiv_comp_update {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {G : E → ℝ} {π ψ : ℝ → E} {π' ψ' : E} {s₀ : ℝ} (hG : ContDiffAt ℝ 2 G (π s₀))
     (hπ : HasDerivAt π π' s₀) (hψ : HasDerivAt ψ ψ' s₀) : HasDerivAt (fun s ↦ fderiv ℝ G (π s)
       (ψ s)) (fderiv ℝ (fderiv ℝ G) (π s₀) π' (ψ s₀) + fderiv ℝ G (π s₀) ψ') s₀ :=
   ((((hG.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).differentiableAt
     one_ne_zero).hasFDerivAt.comp_hasDerivAt s₀ hπ).clm_apply hψ)
+
 private lemma sndFDeriv_apply_eq_deriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : E → ℝ} {u : ℝ → E} {u' v : E} {g : ℝ → ℝ} {x : ℝ} (hF : ContDiffAt ℝ 2 F (u x))
     (hu : HasDerivAt u u' x) (hg : g =ᶠ[𝓝 x] fun τ ↦ fderiv ℝ F (u τ) v) :
@@ -104,22 +114,26 @@ private lemma sndFDeriv_apply_eq_deriv {E : Type*} [NormedAddCommGroup E] [Norme
     ((hF.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).differentiableAt
       one_ne_zero).hasFDerivAt).comp_hasDerivAt x hu
   rw [(hF.isSymmSndFDerivAt (by simp)).eq v u']; exact (hcomp.congr_of_eventuallyEq hg).deriv.symm
+
 private lemma fderiv_pi_apply_eq {n : ℕ} {g : (Fin n → ℝ) → ℝ} {u : Fin n → ℝ}
     (hg : DifferentiableAt ℝ g u) (z : Fin n → ℝ) : fderiv ℝ g u z =
       ∑ j : Fin n, deriv (fun s ↦ g (Function.update u j s)) (u j) * z j := by
   conv_lhs => rw [pi_eq_sum_smul_single z, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [map_smul, smul_eq_mul, ← deriv_slice_eq_fderiv hg j, mul_comm]
+
 private lemma succ_eq_indicator_eq {n : ℕ} (i : Fin (n + 1)) :
     (fun j : Fin n ↦ if j.succ = i then (1 : ℝ) else 0) =
       if h0 : 0 < (i : ℕ) then Pi.single ⟨(i : ℕ) - 1, by omega⟩ (1 : ℝ) else 0 := by
   cases i using Fin.cases with
   | zero => ext j; simp [Fin.succ_ne_zero]
   | succ k => ext j; simp [Fin.succ_inj, Pi.single_apply, eq_comm]
+
 private lemma sum_range_succ_eq_sum_fin {n k : ℕ} (hk : k ≤ n) (f : ℕ → ℝ) :
     ∑ m ∈ Finset.range (k + 1), f m = ∑ m : Fin (n + 1), if (m : ℕ) ≤ k then f (m : ℕ) else 0 := by
   rw [Fin.sum_univ_eq_sum_range (fun m ↦ if m ≤ k then f m else 0) (n + 1), ← Finset.sum_filter]
   congr 1; ext m; simp only [Finset.mem_filter, Finset.mem_range]; omega
+
 private lemma alternating_choose_sum_signed {n : ℕ} (k r : Fin (n + 1)) :
     (∑ i : Fin (n + 1), if (r : ℕ) ≤ (i : ℕ) ∧ (i : ℕ) ≤ (k : ℕ) then (-1 : ℝ) ^ (i : ℕ) *
       (((k : ℕ).choose (i : ℕ) * (i : ℕ).choose (r : ℕ)) : ℝ) else 0) =
@@ -157,23 +171,30 @@ private lemma alternating_choose_sum_signed {n : ℕ} (k r : Fin (n + 1)) :
 /-- The **`n`-jet evaluation vector** `(y(x), y'(x), …, y^{(n)}(x))` of `y : ℝ → ℝ` at `x`. -/
 noncomputable def jetVec (n : ℕ) (y : ℝ → ℝ) (x : ℝ) : Fin (n + 1) → ℝ :=
   fun i ↦ iteratedDeriv (i : ℕ) y x
+
 theorem jetVec_def (n : ℕ) (y : ℝ → ℝ) :
     jetVec n y = fun x (i : Fin (n + 1)) ↦ iteratedDeriv (i : ℕ) y x := rfl
+
 @[simp, grind =] theorem jetVec_apply (n : ℕ) (y : ℝ → ℝ) (x : ℝ) (i : Fin (n + 1)) :
     jetVec n y x i = iteratedDeriv (i : ℕ) y x := rfl
+
 /-- Jet evaluation vector of the zero function vanishes everywhere. -/
 theorem jetVec_zero_fun (n : ℕ) (x : ℝ) : jetVec n 0 x = 0 := by ext i; simp [jetVec_apply]
+
 /-- Scalar multiplication commutes with `jetVec`. -/
 theorem jetVec_const_smul (n : ℕ) (c : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     jetVec n (c • y) x = c • jetVec n y x := by ext i; simp [jetVec_apply, smul_eq_mul]
+
 /-- Pointwise additivity of `jetVec` for `C^n` functions at `x`. -/
 theorem jetVec_add {n : ℕ} {y₁ y₂ : ℝ → ℝ} {x : ℝ} (hy₁ : ContDiffAt ℝ n y₁ x)
     (hy₂ : ContDiffAt ℝ n y₂ x) : jetVec n (y₁ + y₂) x = jetVec n y₁ x + jetVec n y₂ x := by
   ext i; have hi : ((i : ℕ) : WithTop ℕ∞) ≤ n := by exact_mod_cast Nat.le_of_lt_succ i.isLt
   simp [jetVec_apply, iteratedDeriv_add (hy₁.of_le hi) (hy₂.of_le hi)]
+
 /-- Local neighborhood agreement of `y₁` and `y₂` preserves `jetVec n _ x`. -/
 theorem jetVec_congr_nhds {n : ℕ} {y₁ y₂ : ℝ → ℝ} {x : ℝ} (hy : y₁ =ᶠ[𝓝 x] y₂) :
     jetVec n y₁ x = jetVec n y₂ x := by ext i; simp [jetVec_apply, hy.iteratedDeriv_eq]
+
 /-- If `y` is `C^(n + k)` at `x`, then `jetVec n y` is `C^k` at `x`. -/
 theorem contDiffAt_jetVec {n k : ℕ} {y : ℝ → ℝ} {x : ℝ} (hy : ContDiffAt ℝ (n + k : ℕ) y x) :
     ContDiffAt ℝ k (jetVec n y) x := jetVec_def n y ▸ contDiffAt_pi.mpr fun i ↦
@@ -184,42 +205,52 @@ theorem contDiffAt_jetVec {n k : ℕ} {y : ℝ → ℝ} {x : ℝ} (hy : ContDiff
 noncomputable def jetPartial (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (i : Fin (n + 1)) (x : ℝ) (v : Fin (n + 1) → ℝ) : ℝ :=
   deriv (fun s ↦ L x (Function.update v i s)) (v i)
+
 theorem jetPartial_def (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (i : Fin (n + 1)) :
     jetPartial n L i = fun x v ↦ deriv (fun s ↦ L x (Function.update v i s)) (v i) := rfl
+
 @[simp, grind =] theorem jetPartial_apply (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (i : Fin (n + 1)) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     jetPartial n L i x v = deriv (fun s ↦ L x (Function.update v i s)) (v i) := rfl
+
 /-- When `L x` is Fréchet differentiable at `v`,
 `jetPartial` equals `fderiv ℝ (L x) v (Pi.single i 1)`. -/
 theorem jetPartial_eq_fderiv {n : ℕ} {L : ℝ → (Fin (n + 1) → ℝ) → ℝ} {x : ℝ} {v : Fin (n + 1) → ℝ}
     (hL : DifferentiableAt ℝ (L x) v) (i : Fin (n + 1)) :
     jetPartial n L i x v = fderiv ℝ (L x) v (Pi.single i 1) := deriv_slice_eq_fderiv hL i
+
 /-- Jet partial derivatives of the zero Lagrangian vanish. -/
 theorem jetPartial_zero (n : ℕ) (i : Fin (n + 1)) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     jetPartial n 0 i x v = 0 := by simp [jetPartial_apply]
+
 /-- Jet partial derivatives of a constant Lagrangian vanish. -/
 theorem jetPartial_const (n : ℕ) (c : ℝ) (i : Fin (n + 1)) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     jetPartial n (fun _ _ ↦ c) i x v = 0 := by simp [jetPartial_apply]
+
 /-- Negation commutes with `jetPartial`. -/
 theorem jetPartial_neg (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (i : Fin (n + 1))
     (x : ℝ) (v : Fin (n + 1) → ℝ) : jetPartial n (fun t w ↦ -L t w) i x v = -jetPartial n L i x v :=
   deriv.neg (f := fun s ↦ L x (Function.update v i s)) (x := v i)
+
 /-- Constant scalar multiplication commutes with `jetPartial`. -/
 theorem jetPartial_const_smul (n : ℕ) (c : ℝ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (i : Fin (n + 1))
     (x : ℝ) (v : Fin (n + 1) → ℝ) :
     jetPartial n (fun t w ↦ c * L t w) i x v = c * jetPartial n L i x v := deriv_const_mul_field c
+
 /-- Additivity of `jetPartial` under slice differentiability. -/
 theorem jetPartial_add {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {i : Fin (n + 1)} {x : ℝ}
     {v : Fin (n + 1) → ℝ} (hL₁ : DifferentiableAt ℝ (fun s ↦ L₁ x (Function.update v i s)) (v i))
     (hL₂ : DifferentiableAt ℝ (fun s ↦ L₂ x (Function.update v i s)) (v i)) :
     jetPartial n (fun t w ↦ L₁ t w + L₂ t w) i x v =
       jetPartial n L₁ i x v + jetPartial n L₂ i x v := deriv_fun_add hL₁ hL₂
+
 /-- Subtractivity of `jetPartial` under slice differentiability. -/
 theorem jetPartial_sub {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {i : Fin (n + 1)} {x : ℝ}
     {v : Fin (n + 1) → ℝ} (hL₁ : DifferentiableAt ℝ (fun s ↦ L₁ x (Function.update v i s)) (v i))
     (hL₂ : DifferentiableAt ℝ (fun s ↦ L₂ x (Function.update v i s)) (v i)) :
     jetPartial n (fun t w ↦ L₁ t w - L₂ t w) i x v =
       jetPartial n L₁ i x v - jetPartial n L₂ i x v := deriv_fun_sub hL₁ hL₂
+
 /-- Local germ agreement of `L₁` and `L₂` near `(x, v)` preserves `jetPartial`. -/
 theorem jetPartial_congr_nhds {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {i : Fin (n + 1)}
     {x : ℝ} {v : Fin (n + 1) → ℝ} (hL : Function.uncurry L₁ =ᶠ[𝓝 (x, v)] Function.uncurry L₂) :
@@ -232,26 +263,33 @@ theorem jetPartial_congr_nhds {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → �
 noncomputable def eulerLagrangeOrder (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (y : ℝ → ℝ) (x : ℝ) : ℝ := ∑ i : Fin (n + 1),
   (-1 : ℝ) ^ (i : ℕ) * iteratedDeriv (i : ℕ) (fun t ↦ jetPartial n L i t (jetVec n y t)) x
+
 theorem eulerLagrangeOrder_def (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (y : ℝ → ℝ) :
     eulerLagrangeOrder n L y = fun x ↦ ∑ i : Fin (n + 1), (-1 : ℝ) ^ (i : ℕ) *
       iteratedDeriv (i : ℕ) (fun t ↦ jetPartial n L i t (jetVec n y t)) x := rfl
+
 @[simp, grind =] theorem eulerLagrangeOrder_apply (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (y : ℝ → ℝ) (x : ℝ) : eulerLagrangeOrder n L y x = ∑ i : Fin (n + 1), (-1 : ℝ) ^ (i : ℕ) *
       iteratedDeriv (i : ℕ) (fun t ↦ jetPartial n L i t (jetVec n y t)) x := rfl
+
 /-- Zeroth-order specialization `eulerLagrangeOrder 0 L y x = ∂L/∂v_0 (x, j^0 y x)`. -/
 theorem eulerLagrangeOrder_zero_order (L : ℝ → (Fin 1 → ℝ) → ℝ) (y : ℝ → ℝ) (x : ℝ) :
     eulerLagrangeOrder 0 L y x = jetPartial 0 L 0 x (jetVec 0 y x) := by simp
+
 /-- First-order specialization `eulerLagrangeOrder 1 L y x = ∂L/∂v_0 - d/dt (∂L/∂v_1)`. -/
 theorem eulerLagrangeOrder_one (L : ℝ → (Fin 2 → ℝ) → ℝ) (y : ℝ → ℝ) (x : ℝ) :
     eulerLagrangeOrder 1 L y x = jetPartial 1 L 0 x (jetVec 1 y x) -
       deriv (fun t ↦ jetPartial 1 L 1 t (jetVec 1 y t)) x := by
   rw [eulerLagrangeOrder_apply, Fin.sum_univ_two]; simp [sub_eq_add_neg]
+
 /-- `eulerLagrangeOrder` vanishes on the zero Lagrangian. -/
 theorem eulerLagrangeOrder_zero (n : ℕ) (y : ℝ → ℝ) (x : ℝ) :
     eulerLagrangeOrder n 0 y x = 0 := by simp
+
 /-- `eulerLagrangeOrder` vanishes on any constant Lagrangian. -/
 theorem eulerLagrangeOrder_const (n : ℕ) (c : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     eulerLagrangeOrder n (fun _ _ ↦ c) y x = 0 := by simp
+
 /-- Negation commutes with `eulerLagrangeOrder`. -/
 theorem eulerLagrangeOrder_neg (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (y : ℝ → ℝ) (x : ℝ) :
     eulerLagrangeOrder n (fun t w ↦ -L t w) y x = -eulerLagrangeOrder n L y x := by
@@ -259,6 +297,7 @@ theorem eulerLagrangeOrder_neg (n : ℕ) (L : ℝ → (Fin (n + 1) → ℝ) → 
     fun i _ ↦ ?_; rw [show (fun t ↦ jetPartial n (fun t w ↦ -L t w) i t (jetVec n y t)) =
       -fun t ↦ jetPartial n L i t (jetVec n y t) from funext fun t ↦ jetPartial_neg n L i t _,
     iteratedDeriv_neg]; ring
+
 /-- Constant scalar multiplication commutes with `eulerLagrangeOrder`. -/
 theorem eulerLagrangeOrder_const_smul (n : ℕ) (c : ℝ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (y : ℝ → ℝ) (x : ℝ) :
@@ -267,6 +306,7 @@ theorem eulerLagrangeOrder_const_smul (n : ℕ) (c : ℝ) (L : ℝ → (Fin (n +
   rw [show (fun t ↦ jetPartial n (fun t w ↦ c * L t w) i t (jetVec n y t)) = fun t ↦ c *
       jetPartial n L i t (jetVec n y t) from funext fun t ↦ jetPartial_const_smul n c L i t _,
     iteratedDeriv_const_mul_field]; ring
+
 /-- Additivity of `eulerLagrangeOrder` under local slice differentiability and `C^i` partials. -/
 theorem eulerLagrangeOrder_add {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {y : ℝ → ℝ} {x : ℝ}
     (hd₁ : ∀ᶠ t in 𝓝 x, ∀ i : Fin (n + 1), DifferentiableAt ℝ
@@ -284,6 +324,7 @@ theorem eulerLagrangeOrder_add {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → �
         fun t ↦ jetPartial n L₂ i t (jetVec n y t) :=
     (hd₁.and hd₂).mono fun t ⟨h1, h2⟩ ↦ jetPartial_add (h1 i) (h2 i)
   rw [hev.iteratedDeriv_eq, iteratedDeriv_add (hp₁ i) (hp₂ i), mul_add]
+
 /-- Subtractivity of `eulerLagrangeOrder` under local slice differentiability and `C^i` partials. -/
 theorem eulerLagrangeOrder_sub {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {y : ℝ → ℝ} {x : ℝ}
     (hd₁ : ∀ᶠ t in 𝓝 x, ∀ i : Fin (n + 1), DifferentiableAt ℝ
@@ -297,6 +338,7 @@ theorem eulerLagrangeOrder_sub {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → �
   rw [show (fun t w ↦ L₁ t w - L₂ t w) = fun t w ↦ L₁ t w + (-L₂ t w) by ext t w; ring,
     eulerLagrangeOrder_add hd₁ (hd₂.mono fun t ht i ↦ (ht i).neg) hp₁ fun i ↦ by
       simpa only [jetPartial_neg] using (hp₂ i).neg, eulerLagrangeOrder_neg, sub_eq_add_neg]
+
 /-- Local neighborhood congruence of `eulerLagrangeOrder` when `jetVec n y₁` is continuous. -/
 theorem eulerLagrangeOrder_congr_nhds {n : ℕ} {L₁ L₂ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {y₁ y₂ : ℝ → ℝ}
     {x : ℝ} (hL : Function.uncurry L₁ =ᶠ[𝓝 (x, jetVec n y₁ x)] Function.uncurry L₂)
@@ -333,31 +375,38 @@ noncomputable def totalJetDeriv (n : ℕ) (Φ : ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ) (v : Fin (n + 1) → ℝ) : ℝ :=
   deriv (fun t ↦ Φ t (fun j ↦ v j.castSucc)) x + ∑ j : Fin n,
     deriv (fun s ↦ Φ x (Function.update (fun m ↦ v m.castSucc) j s)) (v j.castSucc) * v j.succ
+
 theorem totalJetDeriv_def (n : ℕ) (Φ : ℝ → (Fin n → ℝ) → ℝ) :
     totalJetDeriv n Φ = fun x v ↦ deriv (fun t ↦ Φ t (fun j ↦ v j.castSucc)) x + ∑ j : Fin n,
       deriv (fun s ↦ Φ x (Function.update (fun m ↦ v m.castSucc) j s)) (v j.castSucc) *
         v j.succ := rfl
+
 @[simp, grind =] theorem totalJetDeriv_apply (n : ℕ) (Φ : ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ) (v : Fin (n + 1) → ℝ) : totalJetDeriv n Φ x v =
       deriv (fun t ↦ Φ t (fun j ↦ v j.castSucc)) x + ∑ j : Fin n, deriv (fun s ↦
         Φ x (Function.update (fun m ↦ v m.castSucc) j s)) (v j.castSucc) * v j.succ := rfl
+
 /-- Total jet derivative of the zero potential vanishes. -/
 theorem totalJetDeriv_zero (n : ℕ) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     totalJetDeriv n 0 x v = 0 := by simp
+
 /-- Total jet derivative of a constant potential vanishes. -/
 theorem totalJetDeriv_const (n : ℕ) (c : ℝ) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     totalJetDeriv n (fun _ _ ↦ c) x v = 0 := by simp
+
 /-- Negation commutes with `totalJetDeriv`. -/
 theorem totalJetDeriv_neg (n : ℕ) (Φ : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     totalJetDeriv n (fun t u ↦ -Φ t u) x v = -totalJetDeriv n Φ x v := by
   simp only [totalJetDeriv_apply, show ∀ f : ℝ → ℝ, (fun s ↦ -f s) = -f from fun _ ↦ rfl,
     deriv.neg, neg_mul, Finset.sum_neg_distrib]; ring
+
 /-- Constant scalar multiplication commutes with `totalJetDeriv`. -/
 theorem totalJetDeriv_const_smul (n : ℕ) (c : ℝ) (Φ : ℝ → (Fin n → ℝ) → ℝ)
     (x : ℝ) (v : Fin (n + 1) → ℝ) :
     totalJetDeriv n (fun t u ↦ c * Φ t u) x v = c * totalJetDeriv n Φ x v := by
   simp only [totalJetDeriv_apply, deriv_const_mul_field]; simp_rw [mul_assoc, ← Finset.mul_sum]
   ring
+
 private lemma totalJetDeriv_eq_fderiv_prod {n : ℕ} {Φ : ℝ → (Fin n → ℝ) → ℝ} {t : ℝ}
     {v : Fin (n + 1) → ℝ}
     (hF : DifferentiableAt ℝ (Function.uncurry Φ) (t, fun j : Fin n ↦ v j.castSucc)) :
@@ -552,8 +601,10 @@ noncomputable def chainJet (φ : ℝ → ℝ) : (k : ℕ) → (Fin (k + 1) → �
   | 0, w => φ (w 0)
   | k + 1, w => ∑ j : Fin (k + 1), deriv
       (fun s ↦ chainJet φ k (Function.update (fun i ↦ w i.castSucc) j s)) (w j.castSucc) * w j.succ
+
 @[simp, grind =] theorem chainJet_zero (φ : ℝ → ℝ) (w : Fin 1 → ℝ) :
     chainJet φ 0 w = φ (w 0) := rfl
+
 /-- Recursive step defining `chainJet φ (k + 1) w` via coordinate derivatives of `chainJet φ k`. -/
 theorem chainJet_succ (φ : ℝ → ℝ) (k : ℕ) (w : Fin (k + 2) → ℝ) : chainJet φ (k + 1) w =
     ∑ j : Fin (k + 1), deriv (fun s ↦ chainJet φ k
@@ -650,9 +701,11 @@ theorem deriv_chainJet_eq {φ W : ℝ → ℝ} {k : ℕ} {x : ℝ}
 noncomputable def pullbackJetLagrangian (n : ℕ) (φ : ℝ → ℝ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ)
     (x : ℝ) (w : Fin (n + 1) → ℝ) : ℝ :=
   L x (fun k : Fin (n + 1) ↦ chainJet φ k.1 (fun j : Fin (k.1 + 1) ↦ w ⟨j.1, by omega⟩))
+
 theorem pullbackJetLagrangian_def (n : ℕ) (φ : ℝ → ℝ) (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) :
     pullbackJetLagrangian n φ L = fun x w ↦ L x (fun k : Fin (n + 1) ↦
       chainJet φ k.1 (fun j : Fin (k.1 + 1) ↦ w ⟨j.1, by omega⟩)) := rfl
+
 @[simp, grind =] theorem pullbackJetLagrangian_apply (n : ℕ) (φ : ℝ → ℝ)
     (L : ℝ → (Fin (n + 1) → ℝ) → ℝ) (x : ℝ) (w : Fin (n + 1) → ℝ) :
     pullbackJetLagrangian n φ L x w = L x (fun k : Fin (n + 1) ↦
@@ -753,10 +806,13 @@ theorem eulerLagrangeOrder_comp_dependent {n : ℕ} {φ : ℝ → ℝ} {L : ℝ 
 /-- The **Hojman linear-operator Lagrangian** `L_a(x, v) = v_0 * ∑ k, a_k(x) v_k`. -/
 noncomputable def linearOpLagrangian (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (x : ℝ) (v : Fin (n + 1) → ℝ) : ℝ := v 0 * ∑ k : Fin (n + 1), a k x * v k
+
 theorem linearOpLagrangian_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) :
     linearOpLagrangian n a = fun x v ↦ v 0 * ∑ k : Fin (n + 1), a k x * v k := rfl
+
 @[simp, grind =] theorem linearOpLagrangian_apply (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (x : ℝ)
     (v : Fin (n + 1) → ℝ) : linearOpLagrangian n a x v = v 0 * ∑ k, a k x * v k := rfl
+
 private lemma hasDerivAt_linearOpLagrangian_slice (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (i : Fin (n + 1)) (x : ℝ) (v : Fin (n + 1) → ℝ) :
     HasDerivAt (fun s ↦ linearOpLagrangian n a x (Function.update v i s))
@@ -766,11 +822,13 @@ private lemma hasDerivAt_linearOpLagrangian_slice (n : ℕ) (a : Fin (n + 1) →
     (hasDerivAt_update_apply v i k (v i)).const_mul (a k x)
   simpa [linearOpLagrangian_apply, Function.update_eq_self] using
     (hasDerivAt_update_apply v i 0 (v i)).fun_mul hsum
+
 /-- Zeroth jet partial derivative of the Hojman linear-operator Lagrangian. -/
 theorem jetPartial_linearOpLagrangian_zero (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (x : ℝ)
     (v : Fin (n + 1) → ℝ) : jetPartial n (linearOpLagrangian n a) 0 x v =
       a 0 x * v 0 + ∑ k : Fin (n + 1), a k x * v k := by
   rw [jetPartial_apply, (hasDerivAt_linearOpLagrangian_slice n a 0 x v).deriv]; simp; ring
+
 /-- Positive-index (`i ≠ 0`) jet partial derivative of the Hojman linear-operator Lagrangian. -/
 theorem jetPartial_linearOpLagrangian_ne {n : ℕ} (a : Fin (n + 1) → ℝ → ℝ) {i : Fin (n + 1)}
     (hi : i ≠ 0) (x : ℝ) (v : Fin (n + 1) → ℝ) :
@@ -794,12 +852,14 @@ theorem eulerLagrangeOrder_linearOpLagrangian (n : ℕ) (a : Fin (n + 1) → ℝ
           rw [jetPartial_linearOpLagrangian_ne a (Finset.mem_erase.mp hi).1]; simp [jetVec_apply]],
     ODE.nthOrderFormalAdjoint_apply, ← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin (n + 1)))]
   simp only [Fin.val_zero, pow_zero, one_mul, iteratedDeriv_zero]; ring
+
 /-- Self-adjoint specialization of `eulerLagrangeOrder_linearOpLagrangian` on `S`. -/
 theorem eulerLagrangeOrder_linearOpLagrangian_of_isSelfAdjoint {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ}
     {S : Set ℝ} (ha : ODE.IsSelfAdjointLinearOpOn n a S) {y : ℝ → ℝ} {x : ℝ} (hx : x ∈ S)
     (hy : ContDiffAt ℝ n y x) :
     eulerLagrangeOrder n (linearOpLagrangian n a) y x = 2 * ODE.nthOrderLinearOp n a y x := by
   rw [eulerLagrangeOrder_linearOpLagrangian, ha.2 y x hx hy, two_mul]
+
 /-- Global specialization of `eulerLagrangeOrder_linearOpLagrangian_of_isSelfAdjoint` on `ℝ`. -/
 theorem eulerLagrangeOrder_linearOpLagrangian_of_isSelfAdjoint_univ {n : ℕ}
     {a : Fin (n + 1) → ℝ → ℝ} (ha : ODE.IsSelfAdjointLinearOp n a) {y : ℝ → ℝ} {x : ℝ}
@@ -822,6 +882,7 @@ private lemma totalJetDeriv_mul_proj {n : ℕ} {j₀ j₁ : Fin n} (hne : j₀ �
     · by_cases h1 : j = j₁; · subst h1; simp [hne, hne.symm]
       · simp [h0, h1, Ne.symm h0, Ne.symm h1]
   simp only [hterm, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 private lemma witness_selfAdjoint_gauge {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ}
     {L₀ : ℝ → (Fin (n + 1) → ℝ) → ℝ} (j₀ j₁ : Fin n) (x : ℝ)
     (ha : ∀ k : Fin (n + 1), ContDiffAt ℝ n (a k) x) (hsa : ODE.IsSelfAdjointLinearOp n a)

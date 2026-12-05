@@ -50,13 +50,16 @@ section AutomatonAlgebra
 
 private lemma mul_pred_add {a m : ℕ} (ha : a ≠ 0) : a * m = (a - 1) * m + m := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ha; simp [Nat.succ_mul]
+
 private lemma sub_mod_eq {b m q r : ℕ} (hr : r < m) : (b + q * m + r - b) % m = r := by
   rw [show b + q * m + r - b = r + m * q by have := Nat.mul_comm q m; omega,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
+
 private lemma sub_div_eq {b m q r : ℕ} (hm : 0 < m) (hr : r < m) :
     (b + q * m + r - b) / m = q := by
   rw [show b + q * m + r - b = r + m * q by have := Nat.mul_comm q m; omega,
     Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hr, Nat.zero_add]
+
 private lemma q_mul_add_lt_dim {q l m s : ℕ} (hq : q < l) (hs : s + 1 < 2 * m) :
     q * m + s < (l + 1) * m - 1 := by
   have h1 : (q + 2) * m ≤ (l + 1) * m := Nat.mul_le_mul_right m (by omega)
@@ -66,9 +69,11 @@ private lemma q_mul_add_lt_dim {q l m s : ℕ} (hq : q < l) (hs : s + 1 < 2 * m)
 private def bernoulliStepMatrix {d : ℕ} (step : Bool → Fin d → Fin d) (p : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ (if i = step true j then p else 0) + (if i = step false j then 1 - p else 0)
+
 private lemma bernoulliStepMatrix_nonneg {d : ℕ} (step : Bool → Fin d → Fin d) {p : ℝ}
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (i j : Fin d) : 0 ≤ bernoulliStepMatrix step p i j := by
   simp only [bernoulliStepMatrix, Matrix.of_apply]; split_ifs <;> linarith
+
 private lemma sum_col_bernoulliStepMatrix {d : ℕ} (step : Bool → Fin d → Fin d) (p : ℝ)
     (j : Fin d) : ∑ i : Fin d, bernoulliStepMatrix step p i j = 1 := by
   simp only [bernoulliStepMatrix, Matrix.of_apply, Finset.sum_add_distrib, Finset.sum_ite_eq',
@@ -79,10 +84,12 @@ private def boolConsEquiv (n : ℕ) : Bool × (Fin n → Bool) ≃ (Fin (n + 1) 
   invFun x := (x 0, Fin.tail x)
   left_inv q := Prod.ext (by simp) (by ext j; simp [Fin.tail])
   right_inv x := Fin.cons_self_tail x
+
 private lemma sum_fin_succ_bool {α : Type*} [AddCommMonoid α] (n : ℕ)
     (F : (Fin (n + 1) → Bool) → α) : (∑ x : Fin (n + 1) → Bool, F x) =
       (∑ x : Fin n → Bool, F (Fin.cons true x)) + (∑ x : Fin n → Bool, F (Fin.cons false x)) := by
   rw [← Equiv.sum_comp (boolConsEquiv n), Fintype.sum_prod_type, Fintype.sum_bool]; rfl
+
 private lemma mulVec_bernoulliStepMatrix_ind {d : ℕ} (step : Bool → Fin d → Fin d) (p : ℝ)
     (q₀ : Fin d) : (bernoulliStepMatrix step p).mulVec (fun r ↦ if r = q₀ then 1 else 0) =
       fun i ↦ p * (if i = step true q₀ then 1 else 0) +
@@ -193,6 +200,7 @@ $G_{n,k}$ with capacity `l`. -/
 def atLeastRunDim (k l : ℕ) : ℕ := (l + 1) * (k + 1) - 1
 
 lemma atLeastRunDim_def (k l : ℕ) : atLeastRunDim k l = (l + 1) * (k + 1) - 1 := by rfl
+
 @[simp, grind =] lemma atLeastRunDim_zero_right (k : ℕ) : atLeastRunDim k 0 = k := by
   simp [atLeastRunDim]
 
@@ -243,6 +251,7 @@ private lemma atLeastRunStepVal_lt (k l : ℕ) (b : Bool) (s : Fin (atLeastRunDi
 `Fin (atLeastRunDim k l)`. -/
 def atLeastRunStep (k l : ℕ) (b : Bool) (s : Fin (atLeastRunDim k l)) : Fin (atLeastRunDim k l) :=
   ⟨atLeastRunStepVal k l b s.val, atLeastRunStepVal_lt k l b s⟩
+
 lemma atLeastRunStep_def (k l : ℕ) (b : Bool) (s : Fin (atLeastRunDim k l)) :
     (atLeastRunStep k l b s).val =
       if k = 0 then s.val
@@ -258,10 +267,12 @@ $G_{n,k}$. -/
 def atLeastRunMatrix (k l : ℕ) (p : ℝ) :
     Matrix (Fin (atLeastRunDim k l)) (Fin (atLeastRunDim k l)) ℝ :=
   bernoulliStepMatrix (atLeastRunStep k l) p
+
 lemma atLeastRunMatrix_def (k l : ℕ) (p : ℝ) :
     atLeastRunMatrix k l p = Matrix.of fun i j ↦
       (if i = atLeastRunStep k l true j then p else 0) +
         (if i = atLeastRunStep k l false j then 1 - p else 0) := by rfl
+
 @[simp, grind =] lemma atLeastRunMatrix_apply (k l : ℕ) (p : ℝ)
     (i j : Fin (atLeastRunDim k l)) : atLeastRunMatrix k l p i j =
       (if i = atLeastRunStep k l true j then p else 0) +
@@ -269,8 +280,10 @@ lemma atLeastRunMatrix_def (k l : ℕ) (p : ℝ) :
 
 /-- Initial state vector `e_0` for the $G_{n,k}$ Markov-chain embedding. -/
 def atLeastRunInit (k l : ℕ) (i : Fin (atLeastRunDim k l)) : ℝ := if i.val = 0 then 1 else 0
+
 lemma atLeastRunInit_def (k l : ℕ) :
     atLeastRunInit k l = fun i ↦ if i.val = 0 then 1 else 0 := by rfl
+
 @[simp, grind =] lemma atLeastRunInit_apply (k l : ℕ) (i : Fin (atLeastRunDim k l)) :
     atLeastRunInit k l i = if i.val = 0 then 1 else 0 := by rfl
 
@@ -278,9 +291,11 @@ lemma atLeastRunInit_def (k l : ℕ) :
 def atLeastRunObs (k l ω : ℕ) (i : Fin (atLeastRunDim k l)) : ℝ :=
   if ω = 0 then if i.val < k then 1 else 0
   else if ω ≤ l ∧ ω * (k + 1) - 1 ≤ i.val ∧ i.val < (ω + 1) * (k + 1) - 1 then 1 else 0
+
 lemma atLeastRunObs_def (k l ω : ℕ) : atLeastRunObs k l ω = fun i ↦
     if ω = 0 then if i.val < k then 1 else 0
     else if ω ≤ l ∧ ω * (k + 1) - 1 ≤ i.val ∧ i.val < (ω + 1) * (k + 1) - 1 then 1 else 0 := by rfl
+
 @[simp, grind =] lemma atLeastRunObs_apply (k l ω : ℕ) (i : Fin (atLeastRunDim k l)) :
     atLeastRunObs k l ω i = if ω = 0 then if i.val < k then 1 else 0
       else if ω ≤ l ∧ ω * (k + 1) - 1 ≤ i.val ∧ i.val < (ω + 1) * (k + 1) - 1 then 1 else 0 := by
@@ -290,6 +305,7 @@ lemma atLeastRunObs_def (k l ω : ℕ) : atLeastRunObs k l ω = fun i ↦
 theorem atLeastRunMatrix_nonneg (k l : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (i j : Fin (atLeastRunDim k l)) : 0 ≤ atLeastRunMatrix k l p i j :=
   bernoulliStepMatrix_nonneg (atLeastRunStep k l) hp0 hp1 i j
+
 /-- Every column of `atLeastRunMatrix k l p` sums to `1`. -/
 theorem sum_col_atLeastRunMatrix (k l : ℕ) (p : ℝ) (j : Fin (atLeastRunDim k l)) :
     ∑ i : Fin (atLeastRunDim k l), atLeastRunMatrix k l p i j = 1 :=
@@ -297,6 +313,7 @@ theorem sum_col_atLeastRunMatrix (k l : ℕ) (p : ℝ) (j : Fin (atLeastRunDim k
 
 private def encodeAtLeastVal (k g c : ℕ) : ℕ :=
   if c < k then if g = 0 then c else k + (g - 1) * (k + 1) + (1 + c) else k + (g - 1) * (k + 1)
+
 private lemma encodeAtLeastVal_bounds_pos {k g c : ℕ} (hk : 1 ≤ k) (hg1 : 1 ≤ g) :
     g * (k + 1) - 1 ≤ encodeAtLeastVal k g c ∧
       encodeAtLeastVal k g c < (g + 1) * (k + 1) - 1 := by
@@ -493,6 +510,7 @@ $E_{n,k}$ with capacity `l`. -/
 def exactRunDim (k l : ℕ) : ℕ := (l + 1) * (k + 2) - 1
 
 lemma exactRunDim_def (k l : ℕ) : exactRunDim k l = (l + 1) * (k + 2) - 1 := by rfl
+
 @[simp, grind =] lemma exactRunDim_zero_right (k : ℕ) : exactRunDim k 0 = k + 1 := by
   simp [exactRunDim]
 
@@ -554,6 +572,7 @@ private lemma exactRunStepVal_lt (k l : ℕ) (b : Bool) (s : Fin (exactRunDim k 
 `Fin (exactRunDim k l)`. -/
 def exactRunStep (k l : ℕ) (b : Bool) (s : Fin (exactRunDim k l)) : Fin (exactRunDim k l) :=
   ⟨exactRunStepVal k l b s.val, exactRunStepVal_lt k l b s⟩
+
 lemma exactRunStep_def (k l : ℕ) (b : Bool) (s : Fin (exactRunDim k l)) :
     (exactRunStep k l b s).val =
       if k = 0 then s.val
@@ -571,10 +590,12 @@ $E_{n,k}$. -/
 def exactRunMatrix (k l : ℕ) (p : ℝ) :
     Matrix (Fin (exactRunDim k l)) (Fin (exactRunDim k l)) ℝ :=
   bernoulliStepMatrix (exactRunStep k l) p
+
 lemma exactRunMatrix_def (k l : ℕ) (p : ℝ) :
     exactRunMatrix k l p = Matrix.of fun i j ↦
       (if i = exactRunStep k l true j then p else 0) +
         (if i = exactRunStep k l false j then 1 - p else 0) := by rfl
+
 @[simp, grind =] lemma exactRunMatrix_apply (k l : ℕ) (p : ℝ)
     (i j : Fin (exactRunDim k l)) : exactRunMatrix k l p i j =
       (if i = exactRunStep k l true j then p else 0) +
@@ -582,8 +603,10 @@ lemma exactRunMatrix_def (k l : ℕ) (p : ℝ) :
 
 /-- Initial state vector `e_1` (`run_{0, 0}`) for the $E_{n,k}$ Markov-chain embedding. -/
 def exactRunInit (k l : ℕ) (i : Fin (exactRunDim k l)) : ℝ := if i.val = 1 then 1 else 0
+
 lemma exactRunInit_def (k l : ℕ) :
     exactRunInit k l = fun i ↦ if i.val = 1 then 1 else 0 := by rfl
+
 @[simp, grind =] lemma exactRunInit_apply (k l : ℕ) (i : Fin (exactRunDim k l)) :
     exactRunInit k l i = if i.val = 1 then 1 else 0 := by rfl
 
@@ -591,9 +614,11 @@ lemma exactRunInit_def (k l : ℕ) :
 def exactRunObs (k l ω : ℕ) (i : Fin (exactRunDim k l)) : ℝ :=
   if ω = 0 then if i.val < k + 1 then 1 else 0
   else if ω ≤ l ∧ (k + 2) * ω - 1 ≤ i.val ∧ i.val < (k + 2) * (ω + 1) - 1 then 1 else 0
+
 lemma exactRunObs_def (k l ω : ℕ) : exactRunObs k l ω = fun i ↦
     if ω = 0 then if i.val < k + 1 then 1 else 0
     else if ω ≤ l ∧ (k + 2) * ω - 1 ≤ i.val ∧ i.val < (k + 2) * (ω + 1) - 1 then 1 else 0 := by rfl
+
 @[simp, grind =] lemma exactRunObs_apply (k l ω : ℕ) (i : Fin (exactRunDim k l)) :
     exactRunObs k l ω i = if ω = 0 then if i.val < k + 1 then 1 else 0
       else if ω ≤ l ∧ (k + 2) * ω - 1 ≤ i.val ∧ i.val < (k + 2) * (ω + 1) - 1 then 1 else 0 := by
@@ -603,6 +628,7 @@ lemma exactRunObs_def (k l ω : ℕ) : exactRunObs k l ω = fun i ↦
 theorem exactRunMatrix_nonneg (k l : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (i j : Fin (exactRunDim k l)) : 0 ≤ exactRunMatrix k l p i j :=
   bernoulliStepMatrix_nonneg (exactRunStep k l) hp0 hp1 i j
+
 /-- Every column of `exactRunMatrix k l p` sums to `1`. -/
 theorem sum_col_exactRunMatrix (k l : ℕ) (p : ℝ) (j : Fin (exactRunDim k l)) :
     ∑ i : Fin (exactRunDim k l), exactRunMatrix k l p i j = 1 :=
@@ -612,6 +638,7 @@ private def encodeExactVal (k e c : ℕ) : ℕ :=
   if c < k then if e = 0 then 1 + c else (k + 1) + (e - 1) * (k + 2) + (2 + c)
   else if c = k then (k + 1) + (e - 1) * (k + 2)
   else if e = 0 then 0 else (k + 1) + (e - 1) * (k + 2) + 1
+
 private lemma encodeExactVal_bounds_pos {k e c : ℕ} (hk : 1 ≤ k) (he1 : 1 ≤ e) :
     (k + 2) * e - 1 ≤ encodeExactVal k e c ∧
       encodeExactVal k e c < (k + 2) * (e + 1) - 1 := by

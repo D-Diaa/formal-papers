@@ -448,16 +448,20 @@ def ybReplaceWs {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u₁ u₂ : P.weylGroup) :
     Fin (Ξ.length + 1) → P.weylGroup := fun k ↦
   if k.1 = s + 1 then u₁ else if k.1 = s + 2 then u₂ else ws ⟨k.1, by omega⟩
+
 lemma ybReplaceWs_def {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u₁ u₂ : P.weylGroup) (k : Fin (Ξ.length + 1)) :
     ybReplaceWs P hlen s ws u₁ u₂ k =
       if k.1 = s + 1 then u₁ else if k.1 = s + 2 then u₂ else ws ⟨k.1, by omega⟩ := (rfl)
+
 @[simp, grind =] theorem ybReplaceWs_mid1 {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 3 ≤ Ξ.length) (ws : Fin (Γ.length + 1) → P.weylGroup) (u₁ u₂ : P.weylGroup) :
     ybReplaceWs P hlen s ws u₁ u₂ ⟨s + 1, by omega⟩ = u₁ := by simp [ybReplaceWs_def]
+
 @[simp, grind =] theorem ybReplaceWs_mid2 {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 3 ≤ Ξ.length) (ws : Fin (Γ.length + 1) → P.weylGroup) (u₁ u₂ : P.weylGroup) :
     ybReplaceWs P hlen s ws u₁ u₂ ⟨s + 2, by omega⟩ = u₂ := by simp [ybReplaceWs_def]
+
 @[simp, grind =] theorem ybReplaceWs_of_ne {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u₁ u₂ : P.weylGroup) {k : Fin (Ξ.length + 1)}
     (h1 : k.1 ≠ s + 1) (h2 : k.1 ≠ s + 2) :
@@ -481,20 +485,25 @@ def ybReplaceBb {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) : Fin Ξ.length → Bool := fun t ↦
   if t.1 = s then c₀ else if t.1 = s + 1 then c₁ else if t.1 = s + 2 then c₂
     else bb ⟨t.1, by omega⟩
+
 lemma ybReplaceBb_def {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) (t : Fin Ξ.length) :
     ybReplaceBb hlen s bb c₀ c₁ c₂ t =
       if t.1 = s then c₀ else if t.1 = s + 1 then c₁ else if t.1 = s + 2 then c₂
         else bb ⟨t.1, by omega⟩ := (rfl)
+
 @[simp, grind =] theorem ybReplaceBb_zero {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 3 ≤ Ξ.length) (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) :
     ybReplaceBb hlen s bb c₀ c₁ c₂ ⟨s, by omega⟩ = c₀ := by simp [ybReplaceBb_def]
+
 @[simp, grind =] theorem ybReplaceBb_one {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 3 ≤ Ξ.length) (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) :
     ybReplaceBb hlen s bb c₀ c₁ c₂ ⟨s + 1, by omega⟩ = c₁ := by simp [ybReplaceBb_def]
+
 @[simp, grind =] theorem ybReplaceBb_two {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 3 ≤ Ξ.length) (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) :
     ybReplaceBb hlen s bb c₀ c₁ c₂ ⟨s + 2, by omega⟩ = c₂ := by simp [ybReplaceBb_def]
+
 @[simp, grind =] theorem ybReplaceBb_of_ne {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (bb : Fin Γ.length → Bool) (c₀ c₁ c₂ : Bool) {t : Fin Ξ.length}
     (h0 : t.1 ≠ s) (h1 : t.1 ≠ s + 1) (h2 : t.1 ≠ s + 2) :
@@ -1042,6 +1051,7 @@ def IsWindowAllStay {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ �
     (d : DecoratedWalk P b Γ w) : Prop :=
   d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧ d.1.1 ⟨s + 2, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧
   d.1.1 ⟨s + 3, by omega⟩ = d.1.1 ⟨s, by omega⟩
+
 @[grind =] theorem isWindowAllStay_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) : IsWindowAllStay P b s hs d ↔
       d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧
@@ -1055,6 +1065,7 @@ def IsWindowFirstMove {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤
   d.1.1 ⟨s + 1, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩ ∧
   d.1.1 ⟨s + 2, by omega⟩ = d.1.1 ⟨s + 1, by omega⟩ ∧
   d.1.1 ⟨s + 3, by omega⟩ = d.1.1 ⟨s + 1, by omega⟩
+
 @[grind =] theorem isWindowFirstMove_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) : IsWindowFirstMove P b s hs d ↔
       d.1.1 ⟨s + 1, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩ ∧
@@ -1067,6 +1078,7 @@ def IsWindowLastMove {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ 
     (d : DecoratedWalk P b Γ w) : Prop :=
   d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧ d.1.1 ⟨s + 2, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧
   d.1.1 ⟨s + 3, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩
+
 @[grind =] theorem isWindowLastMove_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) : IsWindowLastMove P b s hs d ↔
       d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧
@@ -1079,6 +1091,7 @@ def IsWindowMiddleMove {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 �
     (d : DecoratedWalk P b Γ w) : Prop :=
   d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧ d.1.1 ⟨s + 2, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩ ∧
   d.1.1 ⟨s + 3, by omega⟩ = d.1.1 ⟨s + 2, by omega⟩
+
 @[grind =] theorem isWindowMiddleMove_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) : IsWindowMiddleMove P b s hs d ↔
       d.1.1 ⟨s + 1, by omega⟩ = d.1.1 ⟨s, by omega⟩ ∧
@@ -1091,6 +1104,7 @@ def IsWindowAllMove {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ �
   d.1.1 ⟨s + 1, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩ ∧
   d.1.1 ⟨s + 2, by omega⟩ ≠ d.1.1 ⟨s + 1, by omega⟩ ∧
   d.1.1 ⟨s + 3, by omega⟩ ≠ d.1.1 ⟨s + 2, by omega⟩
+
 @[grind =] theorem isWindowAllMove_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) : IsWindowAllMove P b s hs d ↔
       d.1.1 ⟨s + 1, by omega⟩ ≠ d.1.1 ⟨s, by omega⟩ ∧

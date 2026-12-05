@@ -45,6 +45,7 @@ private lemma existsUnique_iff_of_equiv {α β : Type*} {P : α → Prop} {Q : �
       congrArg e (Subtype.ext (hu (e.symm ⟨b, hb⟩).1 (e.symm ⟨b, hb⟩).2))
   · exact congrArg Subtype.val <| (e.symm_apply_apply ⟨a, ha⟩).symm.trans <|
       congrArg e.symm (Subtype.ext (hu (e ⟨a, ha⟩).1 (e ⟨a, ha⟩).2))
+
 private lemma integral_pos_of_pos_bound {X : Type*} [MeasurableSpace X] (μ : Measure X)
     [IsProbabilityMeasure μ] {f : X → ℝ} {ε : ℝ} (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x)
     (hf_int : Integrable f μ) : 0 < ∫ x, f x ∂μ := hε.trans_le <|
@@ -56,49 +57,64 @@ variable {Y : Type*} [MeasurableSpace Y]
 /-- Unique invariant probability measure property for a semiflow `Φ : ℝ → Y → Y` (`0 ≤ t`). -/
 def IsUniquelyErgodicSemiflow (Φ : ℝ → Y → Y) : Prop :=
   ∃! ν : Measure Y, IsProbabilityMeasure ν ∧ ∀ t : ℝ, 0 ≤ t → MeasurePreserving (Φ t) ν ν
+
 theorem isUniquelyErgodicSemiflow_def (Φ : ℝ → Y → Y) : IsUniquelyErgodicSemiflow Φ =
     (∃! ν : Measure Y, IsProbabilityMeasure ν ∧
       ∀ t : ℝ, 0 ≤ t → MeasurePreserving (Φ t) ν ν) := by rfl
+
 @[simp, grind =] theorem isUniquelyErgodicSemiflow_iff {Φ : ℝ → Y → Y} :
     IsUniquelyErgodicSemiflow Φ ↔ ∃! ν : Measure Y, IsProbabilityMeasure ν ∧
       ∀ t : ℝ, 0 ≤ t → MeasurePreserving (Φ t) ν ν := by rfl
+
 /-- The unique invariant probability measure of a uniquely ergodic semiflow `Φ`. -/
 noncomputable def IsUniquelyErgodicSemiflow.uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicSemiflow Φ) : Measure Y := h.choose
+
 theorem IsUniquelyErgodicSemiflow.isProbabilityMeasure_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicSemiflow Φ) : IsProbabilityMeasure h.uniqueErgodicMeasure :=
   h.choose_spec.1.1
+
 theorem IsUniquelyErgodicSemiflow.measurePreserving_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicSemiflow Φ) {t : ℝ} (ht : 0 ≤ t) :
     MeasurePreserving (Φ t) h.uniqueErgodicMeasure h.uniqueErgodicMeasure :=
   h.choose_spec.1.2 t ht
+
 theorem IsUniquelyErgodicSemiflow.eq_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicSemiflow Φ) {ν : Measure Y} (hprob : IsProbabilityMeasure ν)
     (hmp : ∀ t : ℝ, 0 ≤ t → MeasurePreserving (Φ t) ν ν) : ν = h.uniqueErgodicMeasure :=
   h.choose_spec.2 ν ⟨hprob, hmp⟩
+
 theorem IsUniquelyErgodicSemiflow.nonempty {Φ : ℝ → Y → Y} (h : IsUniquelyErgodicSemiflow Φ) :
     Nonempty Y := have := h.isProbabilityMeasure_uniqueErgodicMeasure
   nonempty_of_isProbabilityMeasure h.uniqueErgodicMeasure
+
 /-- Unique invariant probability measure property for a flow `Φ : ℝ → Y → Y` (`∀ t : ℝ`). -/
 def IsUniquelyErgodicFlow (Φ : ℝ → Y → Y) : Prop :=
   ∃! ν : Measure Y, IsProbabilityMeasure ν ∧ ∀ t : ℝ, MeasurePreserving (Φ t) ν ν
+
 theorem isUniquelyErgodicFlow_def (Φ : ℝ → Y → Y) : IsUniquelyErgodicFlow Φ =
     (∃! ν : Measure Y, IsProbabilityMeasure ν ∧ ∀ t : ℝ, MeasurePreserving (Φ t) ν ν) := by rfl
+
 @[simp, grind =] theorem isUniquelyErgodicFlow_iff {Φ : ℝ → Y → Y} : IsUniquelyErgodicFlow Φ ↔
     ∃! ν : Measure Y, IsProbabilityMeasure ν ∧ ∀ t : ℝ, MeasurePreserving (Φ t) ν ν := by rfl
+
 /-- The unique invariant probability measure of a uniquely ergodic flow `Φ`. -/
 noncomputable def IsUniquelyErgodicFlow.uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlow Φ) : Measure Y := h.choose
+
 theorem IsUniquelyErgodicFlow.isProbabilityMeasure_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlow Φ) : IsProbabilityMeasure h.uniqueErgodicMeasure :=
   h.choose_spec.1.1
+
 theorem IsUniquelyErgodicFlow.measurePreserving_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlow Φ) (t : ℝ) :
     MeasurePreserving (Φ t) h.uniqueErgodicMeasure h.uniqueErgodicMeasure := h.choose_spec.1.2 t
+
 theorem IsUniquelyErgodicFlow.eq_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlow Φ) {ν : Measure Y} (hprob : IsProbabilityMeasure ν)
     (hmp : ∀ t : ℝ, MeasurePreserving (Φ t) ν ν) : ν = h.uniqueErgodicMeasure :=
   h.choose_spec.2 ν ⟨hprob, hmp⟩
+
 theorem IsUniquelyErgodicFlow.nonempty {Φ : ℝ → Y → Y} (h : IsUniquelyErgodicFlow Φ) :
     Nonempty Y := have := h.isProbabilityMeasure_uniqueErgodicMeasure
   nonempty_of_isProbabilityMeasure h.uniqueErgodicMeasure
@@ -108,52 +124,69 @@ variable {Y : Type*} [TopologicalSpace Y] [MeasurableSpace Y]
 /-- Unique regular `T`-invariant probability measure property on `Y`. -/
 def IsUniquelyErgodicRegular (T : Y → Y) : Prop :=
   ∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧ MeasurePreserving T ν ν
+
 theorem isUniquelyErgodicRegular_def (T : Y → Y) : IsUniquelyErgodicRegular T =
     (∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧ MeasurePreserving T ν ν) := by rfl
+
 @[simp, grind =] theorem isUniquelyErgodicRegular_iff {T : Y → Y} : IsUniquelyErgodicRegular T ↔
     ∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧ MeasurePreserving T ν ν := by rfl
+
 /-- The unique regular `T`-invariant probability measure of `IsUniquelyErgodicRegular T`. -/
 noncomputable def IsUniquelyErgodicRegular.uniqueErgodicMeasure {T : Y → Y}
     (h : IsUniquelyErgodicRegular T) : Measure Y := h.choose
+
 theorem IsUniquelyErgodicRegular.regular_uniqueErgodicMeasure {T : Y → Y}
     (h : IsUniquelyErgodicRegular T) : h.uniqueErgodicMeasure.Regular := h.choose_spec.1.1
+
 theorem IsUniquelyErgodicRegular.isProbabilityMeasure_uniqueErgodicMeasure {T : Y → Y}
     (h : IsUniquelyErgodicRegular T) : IsProbabilityMeasure h.uniqueErgodicMeasure :=
   h.choose_spec.1.2.1
+
 theorem IsUniquelyErgodicRegular.measurePreserving_uniqueErgodicMeasure {T : Y → Y}
     (h : IsUniquelyErgodicRegular T) :
     MeasurePreserving T h.uniqueErgodicMeasure h.uniqueErgodicMeasure := h.choose_spec.1.2.2
+
 theorem IsUniquelyErgodicRegular.eq_uniqueErgodicMeasure {T : Y → Y}
     (h : IsUniquelyErgodicRegular T) {ν : Measure Y} (hreg : ν.Regular)
     (hprob : IsProbabilityMeasure ν) (hmp : MeasurePreserving T ν ν) :
     ν = h.uniqueErgodicMeasure := h.choose_spec.2 ν ⟨hreg, hprob, hmp⟩
+
 theorem IsUniquelyErgodicRegular.nonempty {T : Y → Y} (h : IsUniquelyErgodicRegular T) :
     Nonempty Y := have := h.isProbabilityMeasure_uniqueErgodicMeasure
   nonempty_of_isProbabilityMeasure h.uniqueErgodicMeasure
+
 /-- Unique regular flow-invariant probability measure property for `Φ : ℝ → Y → Y`. -/
 def IsUniquelyErgodicFlowRegular (Φ : ℝ → Y → Y) : Prop :=
   ∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧ ∀ t : ℝ, MeasurePreserving (Φ t) ν ν
+
 theorem isUniquelyErgodicFlowRegular_def (Φ : ℝ → Y → Y) : IsUniquelyErgodicFlowRegular Φ =
     (∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧
       ∀ t : ℝ, MeasurePreserving (Φ t) ν ν) := by rfl
+
 @[simp, grind =] theorem isUniquelyErgodicFlowRegular_iff {Φ : ℝ → Y → Y} :
     IsUniquelyErgodicFlowRegular Φ ↔ ∃! ν : Measure Y, ν.Regular ∧ IsProbabilityMeasure ν ∧
       ∀ t : ℝ, MeasurePreserving (Φ t) ν ν := by rfl
+
 /-- The unique regular invariant probability measure of `IsUniquelyErgodicFlowRegular Φ`. -/
 noncomputable def IsUniquelyErgodicFlowRegular.uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) : Measure Y := h.choose
+
 theorem IsUniquelyErgodicFlowRegular.regular_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) : h.uniqueErgodicMeasure.Regular := h.choose_spec.1.1
+
 theorem IsUniquelyErgodicFlowRegular.isProbabilityMeasure_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) : IsProbabilityMeasure h.uniqueErgodicMeasure :=
   h.choose_spec.1.2.1
+
 theorem IsUniquelyErgodicFlowRegular.measurePreserving_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) (t : ℝ) :
     MeasurePreserving (Φ t) h.uniqueErgodicMeasure h.uniqueErgodicMeasure := h.choose_spec.1.2.2 t
+
 theorem IsUniquelyErgodicFlowRegular.eq_uniqueErgodicMeasure {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) {ν : Measure Y} (hreg : ν.Regular)
     (hprob : IsProbabilityMeasure ν) (hmp : ∀ t : ℝ, MeasurePreserving (Φ t) ν ν) :
     ν = h.uniqueErgodicMeasure := h.choose_spec.2 ν ⟨hreg, hprob, hmp⟩
+
 theorem IsUniquelyErgodicFlowRegular.nonempty {Φ : ℝ → Y → Y}
     (h : IsUniquelyErgodicFlowRegular Φ) : Nonempty Y :=
   have := h.isProbabilityMeasure_uniqueErgodicMeasure
@@ -166,17 +199,20 @@ theorem forall_measurePreserving_flow_iff_nonneg {Y : Type*} [TopologicalSpace Y
   refine ⟨fun h t _ ↦ h t, fun h t ↦ ?_⟩; rcases le_or_gt 0 t with ht | ht; · exact h t ht
   have hsymm := (h (-t) (by linarith)).symm (ϕ.toHomeomorph (-t)).toMeasurableEquiv
   change MeasurePreserving (fun y ↦ (ϕ.toHomeomorph (-t)).symm y) ν ν at hsymm; simpa using hsymm
+
 theorem isUniquelyErgodicFlow_iff_isUniquelyErgodicSemiflow {Y : Type*} [TopologicalSpace Y]
     [MeasurableSpace Y] [BorelSpace Y] (ϕ : _root_.Flow ℝ Y) :
     IsUniquelyErgodicFlow ϕ ↔ IsUniquelyErgodicSemiflow ϕ := by
   simp_rw [isUniquelyErgodicFlow_iff, isUniquelyErgodicSemiflow_iff,
     forall_measurePreserving_flow_iff_nonneg ϕ]
+
 theorem isUniquelyErgodicRegular_iff_isUniquelyErgodic {Y : Type*} [TopologicalSpace Y]
     [PseudoMetrizableSpace Y] [SigmaCompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
     (T : Y → Y) : IsUniquelyErgodicRegular T ↔ IsUniquelyErgodic T := by
   rw [isUniquelyErgodicRegular_iff, isUniquelyErgodic_iff]
   exact existsUnique_congr fun _ ↦ ⟨fun h ↦ ⟨h.2.2, h.2.1⟩,
     fun ⟨hmp, hprob⟩ ↦ by have := hprob; exact ⟨inferInstance, hprob, hmp⟩⟩
+
 theorem isUniquelyErgodicFlowRegular_iff_isUniquelyErgodicFlow {Y : Type*} [TopologicalSpace Y]
     [PseudoMetrizableSpace Y] [SigmaCompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
     (Φ : ℝ → Y → Y) : IsUniquelyErgodicFlowRegular Φ ↔ IsUniquelyErgodicFlow Φ := by
@@ -192,6 +228,7 @@ variable {X : Type*} [MeasurableSpace X]
 private lemma suspensionMeasure_compl_specialPhaseSpace_eq_zero (μ : Measure X) {f : X → ℝ}
     (hf : Measurable f) : suspensionMeasure μ f (specialPhaseSpace f)ᶜ = 0 := by
   rw [suspensionMeasure_apply μ hf, compl_inter_self, measure_empty, mul_zero]
+
 /-- **Invariant-measure bijection for integrable positive roofs** via `suspensionMeasure μ f`. -/
 noncomputable def invariantSuspensionMeasureEquiv {T : X → X} (hT : Measurable T) {f : X → ℝ}
     (hf : Measurable f) (hf_pos : ∃ ε > 0, ∀ x, ε ≤ f x) :
@@ -221,11 +258,13 @@ noncomputable def invariantSuspensionMeasureEquiv {T : X → X} (hT : Measurable
   right_inv ν := Subtype.ext <| by dsimp only; have := ν.2.1; exact
     (existsUnique_baseMeasure_of_measurePreserving_specialSemiflow hT hf
       hf_pos.choose_spec.1 hf_pos.choose_spec.2 ν.2.2.1 ν.2.2.2).choose_spec.1.2.2.2.symm
+
 @[simp, grind =] theorem coe_invariantSuspensionMeasureEquiv_apply {T : X → X} (hT : Measurable T)
     {f : X → ℝ} (hf : Measurable f) (hf_pos : ∃ ε > 0, ∀ x, ε ≤ f x)
     (μ : {μ : Measure X // IsProbabilityMeasure μ ∧ MeasurePreserving T μ μ ∧ Integrable f μ}) :
     (invariantSuspensionMeasureEquiv hT hf hf_pos μ : Measure (X × ℝ)) =
       suspensionMeasure μ.1 f := by rfl
+
 @[simp, grind =] theorem suspensionMeasure_invariantSuspensionMeasureEquiv_symm {T : X → X}
     (hT : Measurable T) {f : X → ℝ} (hf : Measurable f) (hf_pos : ∃ ε > 0, ∀ x, ε ≤ f x)
     (ν : {ν : Measure (X × ℝ) // IsProbabilityMeasure ν ∧ ν (specialPhaseSpace f)ᶜ = 0 ∧
@@ -233,11 +272,13 @@ noncomputable def invariantSuspensionMeasureEquiv {T : X → X} (hT : Measurable
     suspensionMeasure ((invariantSuspensionMeasureEquiv hT hf hf_pos).symm ν : Measure X) f =
       ν.1 := by
   exact congrArg Subtype.val ((invariantSuspensionMeasureEquiv hT hf hf_pos).apply_symm_apply ν)
+
 private lemma integrable_of_pos_of_le (μ : Measure X) [IsFiniteMeasure μ] {f : X → ℝ}
     (hf : Measurable f) (hf_nn : ∀ x, 0 ≤ f x) {M : ℝ} (hf_hi : ∀ x, f x ≤ M) : Integrable f μ :=
   (integrable_const (max |M| 0)).mono' hf.aestronglyMeasurable <| Eventually.of_forall fun x ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (hf_nn x)]
     exact (hf_hi x).trans ((le_abs_self M).trans (le_max_left _ _))
+
 /-- **Invariant-measure bijection for bounded positive roofs** via `suspensionMeasure μ f`. -/
 noncomputable def invariantSuspensionMeasureEquivOfBounded {T : X → X} (hT : Measurable T)
     {f : X → ℝ} (hf : Measurable f) (hf_pos : ∃ ε > 0, ∀ x, ε ≤ f x)
@@ -249,31 +290,37 @@ noncomputable def invariantSuspensionMeasureEquivOfBounded {T : X → X} (hT : M
     ⟨hprob, hmp, integrable_of_pos_of_le μ hf
       (fun x ↦ hf_pos.choose_spec.1.le.trans (hf_pos.choose_spec.2 x)) hf_bdd.choose_spec⟩,
     fun ⟨hprob, hmp, _⟩ ↦ ⟨hprob, hmp⟩⟩).trans (invariantSuspensionMeasureEquiv hT hf hf_pos)
+
 @[simp, grind =] theorem coe_invariantSuspensionMeasureEquivOfBounded_apply {T : X → X}
     (hT : Measurable T) {f : X → ℝ} (hf : Measurable f) (hf_pos : ∃ ε > 0, ∀ x, ε ≤ f x)
     (hf_bdd : ∃ M : ℝ, ∀ x, f x ≤ M)
     (μ : {μ : Measure X // IsProbabilityMeasure μ ∧ MeasurePreserving T μ μ}) :
     (invariantSuspensionMeasureEquivOfBounded hT hf hf_pos hf_bdd μ : Measure (X × ℝ)) =
       suspensionMeasure μ.1 f := by rfl
+
 /-- Total-time semiflow wrapper on `Dynamics.SpecialPhaseSubtype f` (`0 ≤ t` vs `t < 0`). -/
 noncomputable def specialSemiflowSubtype {Y : Type*} (T : Y → Y) {f : Y → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hf : ∀ y, ε ≤ f y) (t : ℝ) (p : SpecialPhaseSubtype f) : SpecialPhaseSubtype f :=
   @dite _ (0 ≤ t) (Classical.propDecidable _)
     (fun ht ↦ specialSemiflowRestrict T hε hf ht p) (fun _ ↦ p)
+
 theorem specialSemiflowSubtype_def {Y : Type*} (T : Y → Y) {f : Y → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hf : ∀ y, ε ≤ f y) (t : ℝ) (p : SpecialPhaseSubtype f) :
     specialSemiflowSubtype T hε hf t p = @dite _ (0 ≤ t) (Classical.propDecidable _)
       (fun ht ↦ specialSemiflowRestrict T hε hf ht p) (fun _ ↦ p) := by rfl
+
 @[simp, grind =] theorem specialSemiflowSubtype_of_nonneg {Y : Type*} (T : Y → Y) {f : Y → ℝ}
     {ε : ℝ} (hε : 0 < ε) (hf : ∀ y, ε ≤ f y) {t : ℝ} (ht : 0 ≤ t) :
     specialSemiflowSubtype T hε hf t = specialSemiflowRestrict T hε hf ht := by
   classical funext p; rw [specialSemiflowSubtype_def]; exact dite_eq_left ht
+
 private lemma measure_inter_specialPhaseSpace_of_compl_null {f : X → ℝ} {ν : Measure (X × ℝ)}
     (hν : ν (specialPhaseSpace f)ᶜ = 0) (E : Set (X × ℝ)) : ν (specialPhaseSpace f ∩ E) = ν E :=
   le_antisymm (measure_mono inter_subset_right) <|
     ((measure_mono (show E ⊆ specialPhaseSpace f ∩ E ∪ (specialPhaseSpace f)ᶜ from fun p hp ↦ by
       by_cases h : p ∈ specialPhaseSpace f; exacts [Or.inl ⟨h, hp⟩, Or.inr h])).trans
       (measure_union_le _ _)).trans_eq (by rw [hν, add_zero])
+
 private noncomputable def ambientToSpecialPhaseMeasureEquiv {T : X → X} (hT : Measurable T)
     {f : X → ℝ} (hf : Measurable f) {ε : ℝ} (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x) :
     {ν : Measure (X × ℝ) // IsProbabilityMeasure ν ∧ ν (specialPhaseSpace f)ᶜ = 0 ∧
@@ -312,6 +359,7 @@ private noncomputable def ambientToSpecialPhaseMeasureEquiv {T : X → X} (hT : 
     ext A hA; rw [hemb.comap_apply,
       Measure.map_apply measurable_subtype_coe (hemb.measurableSet_image.mpr hA),
       Subtype.val_injective.preimage_image]
+
 /-- **Subtype invariant-measure bijection** on `SpecialPhaseSubtype f` for bounded roofs. -/
 noncomputable def invariantSpecialPhaseMeasureEquiv {T : X → X} (hT : Measurable T) {f : X → ℝ}
     (hf : Measurable f) {ε : ℝ} (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x)
@@ -321,12 +369,14 @@ noncomputable def invariantSpecialPhaseMeasureEquiv {T : X → X} (hT : Measurab
         ∀ t : ℝ, 0 ≤ t → MeasurePreserving (specialSemiflowSubtype T hε hf_lo t) ρ ρ} :=
   (invariantSuspensionMeasureEquivOfBounded hT hf ⟨ε, hε, hf_lo⟩ hf_bdd).trans
     (ambientToSpecialPhaseMeasureEquiv hT hf hε hf_lo)
+
 @[simp, grind =] theorem coe_invariantSpecialPhaseMeasureEquiv_apply {T : X → X}
     (hT : Measurable T) {f : X → ℝ} (hf : Measurable f) {ε : ℝ} (hε : 0 < ε)
     (hf_lo : ∀ x, ε ≤ f x) (hf_bdd : ∃ M : ℝ, ∀ x, f x ≤ M)
     (μ : {μ : Measure X // IsProbabilityMeasure μ ∧ MeasurePreserving T μ μ}) :
     (invariantSpecialPhaseMeasureEquiv hT hf hε hf_lo hf_bdd μ :
       Measure (SpecialPhaseSubtype f)) = (suspensionMeasure μ.1 f).comap Subtype.val := by rfl
+
 /-- **Unique ergodicity equivalence for special semiflows** with bounded positive roof `f`. -/
 theorem isUniquelyErgodic_iff_isUniquelyErgodicSemiflow_specialSemiflowSubtype {T : X → X}
     (hT : Measurable T) {f : X → ℝ} (hf : Measurable f) {ε : ℝ} (hε : 0 < ε)
@@ -335,6 +385,7 @@ theorem isUniquelyErgodic_iff_isUniquelyErgodicSemiflow_specialSemiflowSubtype {
   rw [isUniquelyErgodic_iff, isUniquelyErgodicSemiflow_iff]; exact (existsUnique_congr fun _ ↦
     and_comm).trans (existsUnique_iff_of_equiv
       (invariantSpecialPhaseMeasureEquiv hT hf hε hf_lo hf_bdd))
+
 /-- Explicit `specialSemiflowRestrict` form of unique ergodicity transfer for bounded roofs. -/
 theorem isUniquelyErgodic_iff_existsUnique_specialSemiflowRestrict {T : X → X}
     (hT : Measurable T) {f : X → ℝ} (hf : Measurable f) {ε : ℝ} (hε : 0 < ε)
@@ -356,20 +407,26 @@ private lemma zpow_natCast_apply (T : X ≃ₜ X) (n : ℕ) (x : X) : (T ^ (n : 
   induction n with | zero => simp | succ n ih =>
     rw [Nat.cast_add, Nat.cast_one, add_comm (n : ℤ) 1, zpow_add, zpow_one,
       Homeomorph.mul_apply, ih, Function.iterate_succ_apply']
+
 /-- Two-sided Birkhoff sum `S_k f x` for `k : ℤ` along `T : X ≃ₜ X`. -/
 noncomputable def birkhoffSumInt (T : X ≃ₜ X) (f : X → ℝ) (k : ℤ) (x : X) : ℝ :=
   if 0 ≤ k then birkhoffSum T f k.toNat x
   else -∑ j ∈ Finset.range (-k).toNat, f ((T ^ (-((j : ℤ) + 1))) x)
+
 theorem birkhoffSumInt_def (T : X ≃ₜ X) (f : X → ℝ) (k : ℤ) (x : X) :
     T.birkhoffSumInt f k x = if 0 ≤ k then birkhoffSum T f k.toNat x
       else -∑ j ∈ Finset.range (-k).toNat, f ((T ^ (-((j : ℤ) + 1))) x) := by rfl
+
 @[simp, grind =] theorem birkhoffSumInt_zero (T : X ≃ₜ X) (f : X → ℝ) (x : X) :
     T.birkhoffSumInt f 0 x = 0 := by simp [birkhoffSumInt_def]
+
 @[simp, grind =] theorem birkhoffSumInt_natCast (T : X ≃ₜ X) (f : X → ℝ) (n : ℕ) (x : X) :
     T.birkhoffSumInt f (n : ℤ) x = birkhoffSum T f n x := by simp [birkhoffSumInt_def]
+
 @[simp, grind =] theorem birkhoffSumInt_one (T : X ≃ₜ X) (f : X → ℝ) (x : X) :
     T.birkhoffSumInt f 1 x = f x := by
   simpa [birkhoffSum_one_apply] using T.birkhoffSumInt_natCast f 1 x
+
 theorem birkhoffSumInt_add_one (T : X ≃ₜ X) (f : X → ℝ) (k : ℤ) (x : X) :
     T.birkhoffSumInt f (k + 1) x = T.birkhoffSumInt f k x + f ((T ^ k) x) := by
   simp only [birkhoffSumInt_def]; by_cases hk : 0 ≤ k
@@ -379,6 +436,7 @@ theorem birkhoffSumInt_add_one (T : X ≃ₜ X) (f : X → ℝ) (k : ℤ) (x : X
     simp only [show ¬ 0 ≤ k by omega, show ¬ 0 ≤ k + 1 by omega, ↓reduceIte,
       show (-k).toNat = (-(k + 1)).toNat + 1 by omega, Finset.sum_range_succ,
       show -((((-(k + 1)).toNat : ℤ) + 1)) = k by omega]; ring
+
 /-- Two-sided additive cocycle identity `S_{k₁ + k₂} f x = S_{k₁} f x + S_{k₂} f (T^{k₁} x)`. -/
 theorem birkhoffSumInt_add (T : X ≃ₜ X) (f : X → ℝ) (k₁ k₂ : ℤ) (x : X) :
     T.birkhoffSumInt f (k₁ + k₂) x =
@@ -394,10 +452,12 @@ theorem birkhoffSumInt_add (T : X ≃ₜ X) (f : X → ℝ) (k₁ k₂ : ℤ) (x
       show (T ^ (k₁ + (-(n : ℤ) - 1))) x = (T ^ (-(n : ℤ) - 1)) ((T ^ k₁) x) by
         rw [add_comm k₁, zpow_add, Homeomorph.mul_apply]] at h1
     rw [show -(n : ℤ) - 1 + 1 = -(n : ℤ) by omega] at h2; linarith
+
 theorem birkhoffSumInt_neg (T : X ≃ₜ X) (f : X → ℝ) (k : ℤ) (x : X) :
     T.birkhoffSumInt f (-k) ((T ^ k) x) = -T.birkhoffSumInt f k x := by
   have h := T.birkhoffSumInt_add f k (-k) x
   rw [add_neg_cancel, birkhoffSumInt_zero] at h; linarith
+
 theorem continuous_birkhoffSumInt (T : X ≃ₜ X) (f : C(X, ℝ)) (k : ℤ) :
     Continuous (T.birkhoffSumInt f k) := by
   induction k using Int.induction_on with
@@ -413,16 +473,19 @@ theorem continuous_birkhoffSumInt (T : X ≃ₜ X) (f : C(X, ℝ)) (k : ℤ) :
         have h := T.birkhoffSumInt_add_one f (-(n : ℤ) - 1) x
         rw [show -(n : ℤ) - 1 + 1 = -(n : ℤ) by omega] at h; linarith]
     exact ih.sub (f.continuous.comp (T ^ (-(n : ℤ) - 1)).continuous)
+
 private lemma zsmul_le_birkhoffSumInt_of_nonneg (T : X ≃ₜ X) {f : X → ℝ} {ε : ℝ}
     (hf_lo : ∀ y, ε ≤ f y) {k : ℤ} (hk : 0 ≤ k) (x : X) :
     (k : ℝ) * ε ≤ T.birkhoffSumInt f k x := by
   rw [(Int.toNat_of_nonneg hk).symm, birkhoffSumInt_natCast, Int.cast_natCast]
   exact Dynamics.nsmul_le_birkhoffSum_of_pos T hf_lo k.toNat x
+
 private lemma birkhoffSumInt_le_zsmul_of_nonpos (T : X ≃ₜ X) {f : X → ℝ} {ε : ℝ}
     (hf_lo : ∀ y, ε ≤ f y) {k : ℤ} (hk : k ≤ 0) (x : X) :
     T.birkhoffSumInt f k x ≤ (k : ℝ) * ε := by
   have h1 := T.zsmul_le_birkhoffSumInt_of_nonneg hf_lo (neg_nonneg.mpr hk) ((T ^ k) x)
   rw [birkhoffSumInt_neg, Int.cast_neg] at h1; linarith
+
 private lemma abs_zsmul_le_abs_birkhoffSumInt (T : X ≃ₜ X) {f : X → ℝ} {ε : ℝ} (hε : 0 < ε)
     (hf_lo : ∀ y, ε ≤ f y) (k : ℤ) (x : X) : |(k : ℝ)| * ε ≤ |T.birkhoffSumInt f k x| := by
   rcases le_or_gt 0 k with hk | hk
@@ -433,9 +496,11 @@ private lemma abs_zsmul_le_abs_birkhoffSumInt (T : X ≃ₜ X) {f : X → ℝ} {
     have hnp : (k : ℝ) ≤ 0 := by exact_mod_cast hk.le
     rw [abs_of_nonpos hnp, abs_of_nonpos (h1.trans (mul_nonpos_of_nonpos_of_nonneg hnp hε.le))]
     linarith
+
 private lemma monotone_birkhoffSumInt (T : X ≃ₜ X) {f : X → ℝ} (hf₀ : ∀ y, 0 ≤ f y) (x : X) :
     Monotone (fun k : ℤ ↦ T.birkhoffSumInt f k x) :=
   monotone_int_of_le_succ fun k ↦ by rw [birkhoffSumInt_add_one]; linarith [hf₀ ((T ^ k) x)]
+
 /-- The suspension equivalence relation on `X × ℝ` generated by `(x, t + f x) ~ (T x, t)`. -/
 def suspensionRoofSetoid (T : X ≃ₜ X) (f : C(X, ℝ)) : Setoid (X × ℝ) where
   r p q := ∃ k : ℤ, q.1 = (T ^ k) p.1 ∧ q.2 = p.2 - T.birkhoffSumInt f k p.1
@@ -445,41 +510,56 @@ def suspensionRoofSetoid (T : X ≃ₜ X) (f : C(X, ℝ)) : Setoid (X × ℝ) wh
     fun ⟨k₁, h1, h2⟩ ⟨k₂, h3, h4⟩ ↦ ⟨k₁ + k₂,
       by rw [h3, h1, ← Homeomorph.mul_apply, ← zpow_add, add_comm],
       by rw [h4, h2, h1, T.birkhoffSumInt_add f k₁ k₂]; ring⟩⟩
+
 theorem suspensionRoofSetoid_rel_iff {T : X ≃ₜ X} {f : C(X, ℝ)} {p q : X × ℝ} :
     T.suspensionRoofSetoid f p q ↔
       ∃ k : ℤ, q.1 = (T ^ k) p.1 ∧ q.2 = p.2 - T.birkhoffSumInt f k p.1 := by rfl
+
 /-- The continuous-roof topological suspension space `(X × ℝ) / ~_{T, f}`. -/
 @[expose] def SuspensionRoofSpace (T : X ≃ₜ X) (f : C(X, ℝ)) : Type _ :=
   Quotient (T.suspensionRoofSetoid f)
+
 instance instTopologicalSpaceSuspensionRoofSpace (T : X ≃ₜ X) (f : C(X, ℝ)) :
     TopologicalSpace (T.SuspensionRoofSpace f) := instTopologicalSpaceQuotient
+
 instance instMeasurableSpaceSuspensionRoofSpace (T : X ≃ₜ X) (f : C(X, ℝ)) :
     MeasurableSpace (T.SuspensionRoofSpace f) := borel (T.SuspensionRoofSpace f)
+
 instance instBorelSpaceSuspensionRoofSpace (T : X ≃ₜ X) (f : C(X, ℝ)) :
     BorelSpace (T.SuspensionRoofSpace f) := ⟨rfl⟩
+
 /-- Canonical quotient map `X → ℝ → T.SuspensionRoofSpace f` sending `(x, t)` to `[x, t]`. -/
 @[expose] def suspensionRoofMk (T : X ≃ₜ X) (f : C(X, ℝ)) (x : X) (t : ℝ) :
     T.SuspensionRoofSpace f := Quotient.mk (T.suspensionRoofSetoid f) (x, t)
+
 /-- Uncurried quotient projection `X × ℝ → T.SuspensionRoofSpace f`. -/
 @[expose] def suspensionRoofProj (T : X ≃ₜ X) (f : C(X, ℝ)) (p : X × ℝ) :
     T.SuspensionRoofSpace f := T.suspensionRoofMk f p.1 p.2
+
 theorem suspensionRoofProj_def (T : X ≃ₜ X) (f : C(X, ℝ)) (p : X × ℝ) :
     T.suspensionRoofProj f p = T.suspensionRoofMk f p.1 p.2 := by rfl
+
 @[simp, grind =] theorem suspensionRoofProj_mk (T : X ≃ₜ X) (f : C(X, ℝ)) (x : X) (t : ℝ) :
     T.suspensionRoofProj f (x, t) = T.suspensionRoofMk f x t := by rfl
+
 theorem continuous_suspensionRoofProj (T : X ≃ₜ X) (f : C(X, ℝ)) :
     Continuous (T.suspensionRoofProj f) := continuous_quotient_mk'
+
 theorem surjective_suspensionRoofProj (T : X ≃ₜ X) (f : C(X, ℝ)) :
     Surjective (T.suspensionRoofProj f) := Quotient.mk_surjective
+
 theorem suspensionRoofMk_eq_iff {T : X ≃ₜ X} {f : C(X, ℝ)} {x₁ x₂ : X} {t₁ t₂ : ℝ} :
     T.suspensionRoofMk f x₁ t₁ = T.suspensionRoofMk f x₂ t₂ ↔
       ∃ k : ℤ, x₂ = (T ^ k) x₁ ∧ t₂ = t₁ - T.birkhoffSumInt f k x₁ := Quotient.eq
+
 theorem suspensionRoofMk_add_birkhoffSumInt (T : X ≃ₜ X) (f : C(X, ℝ)) (x : X) (t : ℝ) (k : ℤ) :
     T.suspensionRoofMk f x (t + T.birkhoffSumInt f k x) = T.suspensionRoofMk f ((T ^ k) x) t :=
   suspensionRoofMk_eq_iff.mpr ⟨k, rfl, by ring⟩
+
 @[simp, grind =] theorem suspensionRoofMk_add_roof (T : X ≃ₜ X) (f : C(X, ℝ)) (x : X) (t : ℝ) :
     T.suspensionRoofMk f x (t + f x) = T.suspensionRoofMk f (T x) t := by
   simpa using T.suspensionRoofMk_add_birkhoffSumInt f x t 1
+
 theorem existsUnique_rep_specialPhaseSpace (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ} (hε : 0 < ε)
     (hf_lo : ∀ x, ε ≤ f x) (z : T.SuspensionRoofSpace f) :
     ∃! p : X × ℝ, p ∈ Dynamics.specialPhaseSpace f ∧ T.suspensionRoofMk f p.1 p.2 = z := by
@@ -513,6 +593,7 @@ theorem existsUnique_rep_specialPhaseSpace (T : X ≃ₜ X) {f : C(X, ℝ)} {ε 
     · have hle := T.monotone_birkhoffSumInt hf₀ y (show 1 ≤ d by omega)
       dsimp only at hle; rw [birkhoffSumInt_one] at hle; linarith
   subst hd0; ext <;> [simpa using hd1.symm; simpa using hd2.symm]
+
 private noncomputable def suspensionRoofActHomeo (T : X ≃ₜ X) (f : C(X, ℝ)) (k : ℤ) :
     X × ℝ ≃ₜ X × ℝ where
   toFun p := ((T ^ k) p.1, p.2 - T.birkhoffSumInt f k p.1)
@@ -526,6 +607,7 @@ private noncomputable def suspensionRoofActHomeo (T : X ≃ₜ X) (f : C(X, ℝ)
     (continuous_snd.sub ((T.continuous_birkhoffSumInt f k).comp continuous_fst))
   continuous_invFun := ((T ^ (-k)).continuous.comp continuous_fst).prodMk
     (continuous_snd.sub ((T.continuous_birkhoffSumInt f (-k)).comp continuous_fst))
+
 theorem isOpenMap_suspensionRoofProj (T : X ≃ₜ X) (f : C(X, ℝ)) :
     IsOpenMap (T.suspensionRoofProj f) := fun W hW ↦ by
   have hpre : T.suspensionRoofProj f ⁻¹' (T.suspensionRoofProj f '' W) =
@@ -536,6 +618,7 @@ theorem isOpenMap_suspensionRoofProj (T : X ≃ₜ X) (f : C(X, ℝ)) :
     obtain ⟨k, rfl, rfl⟩ := suspensionRoofMk_eq_iff.mp heq; exact ⟨k, x₁, t₁, hmem, rfl⟩
   change IsOpen (T.suspensionRoofProj f ⁻¹' (T.suspensionRoofProj f '' W)); rw [hpre]
   exact isOpen_iUnion fun k ↦ (suspensionRoofActHomeo T f k).isOpenMap W hW
+
 private lemma isOpenEmbedding_suspensionRoofSlice (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ}
     (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x) (r : ℝ) : Topology.IsOpenEmbedding
       (fun p : ((univ : Set X) ×ˢ Ioo r (r + ε)) ↦ T.suspensionRoofProj f p.1) := by
@@ -553,6 +636,7 @@ private lemma isOpenEmbedding_suspensionRoofSlice (T : X ≃ₜ X) {f : C(X, ℝ
       exact abs_lt.mpr ⟨by linarith [ht₁.1, ht₂.2], by linarith [ht₁.2, ht₂.1]⟩
     linarith
   subst hk0; ext <;> [simpa using hk1.symm; simpa using hk2.symm]
+
 private lemma exists_pos_roof_bounds [CompactSpace X] {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) :
     ∃ ε M : ℝ, 0 < ε ∧ 0 ≤ M ∧ (∀ x, ε ≤ f x) ∧ ∀ x, f x ≤ M := by
   rcases isEmpty_or_nonempty X with hE | _
@@ -560,6 +644,7 @@ private lemma exists_pos_roof_bounds [CompactSpace X] {f : C(X, ℝ)} (hf : ∀ 
   · obtain ⟨x₀, -, hx₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty f.continuous.continuousOn
     obtain ⟨x₁, -, hx₁⟩ := isCompact_univ.exists_isMaxOn univ_nonempty f.continuous.continuousOn
     exact ⟨f x₀, f x₁, hf x₀, (hf x₁).le, fun x ↦ hx₀ (mem_univ x), fun x ↦ hx₁ (mem_univ x)⟩
+
 theorem compactSpace_suspensionRoofSpace [CompactSpace X] (T : X ≃ₜ X) {f : C(X, ℝ)}
     (hf : ∀ x, 0 < f x) : CompactSpace (T.SuspensionRoofSpace f) := by
   obtain ⟨ε, M, hε, _, hf_lo, hf_hi⟩ := exists_pos_roof_bounds hf
@@ -568,9 +653,11 @@ theorem compactSpace_suspensionRoofSpace [CompactSpace X] (T : X ≃ₜ X) {f : 
       (T.continuous_suspensionRoofProj f)⟩
   obtain ⟨⟨x, u⟩, ⟨⟨hu0, huf⟩, rfl⟩, _⟩ := T.existsUnique_rep_specialPhaseSpace hε hf_lo z
   exact ⟨(x, u), ⟨trivial, hu0, huf.le.trans (hf_hi x)⟩, rfl⟩
+
 instance instCompactSpaceSuspensionRoofSpace [CompactSpace X] (T : X ≃ₜ X) (f : C(X, ℝ))
     [Fact (∀ x, 0 < f x)] : CompactSpace (T.SuspensionRoofSpace f) :=
   T.compactSpace_suspensionRoofSpace Fact.out
+
 theorem t2Space_suspensionRoofSpace_of_le [T2Space X] (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ}
     (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x) : T2Space (T.SuspensionRoofSpace f) := by
   refine ⟨fun z₁ z₂ hne ↦ ?_⟩; obtain ⟨p₁, rfl⟩ := T.surjective_suspensionRoofProj f z₁
@@ -610,13 +697,16 @@ theorem t2Space_suspensionRoofSpace_of_le [T2Space X] (T : X ≃ₜ X) {f : C(X,
     have htri2 := abs_add_le (u₁.2 - p₁.2) (p₁.2 - p₂.2)
     rw [← show T.birkhoffSumInt f k u₁.1 = (u₁.2 - p₁.2) + (p₁.2 - p₂.2) + (p₂.2 - u₂.2) by
       linarith [hk2]] at htri1; linarith
+
 theorem t2Space_suspensionRoofSpace [CompactSpace X] [T2Space X] (T : X ≃ₜ X) {f : C(X, ℝ)}
     (hf : ∀ x, 0 < f x) : T2Space (T.SuspensionRoofSpace f) :=
   let ⟨_, _, hε, _, hf_lo, _⟩ := exists_pos_roof_bounds hf
   T.t2Space_suspensionRoofSpace_of_le hε hf_lo
+
 instance instT2SpaceSuspensionRoofSpace [CompactSpace X] [T2Space X] (T : X ≃ₜ X) (f : C(X, ℝ))
     [Fact (∀ x, 0 < f x)] : T2Space (T.SuspensionRoofSpace f) :=
   T.t2Space_suspensionRoofSpace Fact.out
+
 /-- The continuous unit-speed suspension flow on `Homeomorph.SuspensionRoofSpace T f`. -/
 noncomputable def suspensionRoofFlow (T : X ≃ₜ X) (f : C(X, ℝ)) :
     _root_.Flow ℝ (T.SuspensionRoofSpace f) where
@@ -635,23 +725,29 @@ noncomputable def suspensionRoofFlow (T : X ≃ₜ X) (f : C(X, ℝ)) :
   map_zero' z := by
     obtain ⟨⟨x, t⟩, rfl⟩ := T.surjective_suspensionRoofProj f z
     exact congrArg (T.suspensionRoofMk f x) (add_zero t)
+
 theorem suspensionRoofFlow_def (T : X ≃ₜ X) (f : C(X, ℝ)) (s : ℝ) :
     T.suspensionRoofFlow f s = Quotient.lift (fun p ↦ T.suspensionRoofMk f p.1 (p.2 + s))
       (fun _ _ hp ↦ let ⟨k, hk1, hk2⟩ := suspensionRoofSetoid_rel_iff.mp hp
         suspensionRoofMk_eq_iff.mpr ⟨k, hk1, by linarith⟩) := by rfl
+
 @[simp, grind =] theorem suspensionRoofFlow_suspensionRoofMk (T : X ≃ₜ X) (f : C(X, ℝ)) (s : ℝ)
     (x : X) (t : ℝ) :
     T.suspensionRoofFlow f s (T.suspensionRoofMk f x t) = T.suspensionRoofMk f x (t + s) := by rfl
+
 @[simp, grind =] theorem suspensionRoofFlow_zero (T : X ≃ₜ X) (f : C(X, ℝ))
     (z : T.SuspensionRoofSpace f) :
     T.suspensionRoofFlow f 0 z = z := (T.suspensionRoofFlow f).map_zero' z
+
 @[simp, grind =] theorem suspensionRoofFlow_add (T : X ≃ₜ X) (f : C(X, ℝ)) (s₁ s₂ : ℝ)
     (z : T.SuspensionRoofSpace f) : T.suspensionRoofFlow f (s₁ + s₂) z =
       T.suspensionRoofFlow f s₁ (T.suspensionRoofFlow f s₂ z) :=
   (T.suspensionRoofFlow f).map_add s₁ s₂ z
+
 theorem continuous_suspensionRoofFlow (T : X ≃ₜ X) (f : C(X, ℝ)) :
     Continuous (Function.uncurry (T.suspensionRoofFlow f)) :=
   (T.suspensionRoofFlow f).continuous continuous_fst continuous_snd
+
 theorem suspensionRoofFlow_roof_zero (T : X ≃ₜ X) (f : C(X, ℝ)) (x : X) :
     T.suspensionRoofFlow f (f x) (T.suspensionRoofMk f x 0) = T.suspensionRoofMk f (T x) 0 := by
   rw [suspensionRoofFlow_suspensionRoofMk, suspensionRoofMk_add_roof]
@@ -661,6 +757,7 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 /-- Pushforward suspension measure `(suspensionMeasure μ f).map (T.suspensionRoofProj f)`. -/
 noncomputable def suspensionRoofMeasure (T : X ≃ₜ X) (f : C(X, ℝ)) (μ : Measure X) :
     Measure (T.SuspensionRoofSpace f) := (suspensionMeasure μ f).map (T.suspensionRoofProj f)
+
 theorem suspensionRoofMeasure_def (T : X ≃ₜ X) (f : C(X, ℝ)) (μ : Measure X) :
     T.suspensionRoofMeasure f μ = (suspensionMeasure μ f).map (T.suspensionRoofProj f) := by rfl
 end SuspensionRoofMeasureDef
@@ -676,6 +773,7 @@ private noncomputable def specialPhaseToSuspensionRoofEquiv (T : X ≃ₜ X) {f 
     (T.suspensionRoofProj f p.1)).unique (T.existsUnique_rep_specialPhaseSpace hε hf_lo
       (T.suspensionRoofProj f p.1)).choose_spec.1 ⟨p.2, rfl⟩
   right_inv z := (T.existsUnique_rep_specialPhaseSpace hε hf_lo z).choose_spec.1.2
+
 /-- **Measurable equivalence between `SpecialPhaseSubtype f` and `SuspensionRoofSpace T f`**. -/
 noncomputable def specialPhaseToSuspensionRoofMeasurableEquiv (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ}
     (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x) :
@@ -701,11 +799,13 @@ noncomputable def specialPhaseToSuspensionRoofMeasurableEquiv (T : X ≃ₜ X) {
         · rintro ⟨_, p, _, ⟨q, hq, hqS, rfl⟩, rfl⟩; exact ⟨q, hq, hqS, rfl⟩
       rw [himg]; exact MeasurableSet.iUnion fun r ↦ (T.isOpenEmbedding_suspensionRoofSlice hε
         hf_lo (r : ℝ)).measurableEmbedding.measurableSet_image' (measurable_subtype_coe hE) }
+
 @[simp, grind =] theorem specialPhaseToSuspensionRoofMeasurableEquiv_apply (T : X ≃ₜ X)
     {f : C(X, ℝ)} {ε : ℝ} (hε : 0 < ε) (hf_lo : ∀ x, ε ≤ f x)
     (p : Dynamics.SpecialPhaseSubtype f) :
     T.specialPhaseToSuspensionRoofMeasurableEquiv hε hf_lo p =
       T.suspensionRoofMk f p.1.1 p.1.2 := by rfl
+
 /-- `specialPhaseToSuspensionRoofMeasurableEquiv` intertwines `specialSemiflowRestrict` and
 `T.suspensionRoofFlow f` for all `0 ≤ t`. -/
 theorem semiconj_specialPhaseToSuspensionRoofMeasurableEquiv (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ}
@@ -718,6 +818,7 @@ theorem semiconj_specialPhaseToSuspensionRoofMeasurableEquiv (T : X ≃ₜ X) {f
     Dynamics.specialSemiflow_snd]; set m := Dynamics.lapCount T f x (s + t)
   rw [← T.zpow_natCast_apply m x, ← T.birkhoffSumInt_natCast f m x]
   exact (suspensionRoofMk_eq_iff.mpr ⟨(m : ℤ), rfl, rfl⟩).symm
+
 private lemma suspensionRoofMeasure_eq_map_comap (T : X ≃ₜ X) {f : C(X, ℝ)} {ε : ℝ} (hε : 0 < ε)
     (hf_lo : ∀ x, ε ≤ f x) (μ : Measure X) : T.suspensionRoofMeasure f μ =
       ((suspensionMeasure μ f).comap (Subtype.val : Dynamics.SpecialPhaseSubtype f → X × ℝ)).map
@@ -733,6 +834,7 @@ private lemma suspensionRoofMeasure_eq_map_comap (T : X ≃ₜ X) {f : C(X, ℝ)
   congr 1; ext E hE; rw [Measure.restrict_apply hE,
     suspensionMeasure_apply μ f.continuous.measurable,
     suspensionMeasure_apply μ f.continuous.measurable, inter_assoc, inter_self]
+
 /-- **Fubini roof integral on `SuspensionRoofSpace`** for continuous observables `ψ`. -/
 theorem integral_suspensionRoofMeasure [CompactSpace X] (T : X ≃ₜ X) {f : C(X, ℝ)}
     (hf : ∀ x, 0 < f x) (μ : Measure X) [IsProbabilityMeasure μ]
@@ -752,6 +854,7 @@ theorem integral_suspensionRoofMeasure [CompactSpace X] (T : X ≃ₜ X) {f : C(
     (integrable_const ‖ψ‖).mono'
       (ψ.continuous.comp (T.continuous_suspensionRoofProj f)).measurable.aestronglyMeasurable
       (Eventually.of_forall fun _ ↦ by rw [Real.norm_eq_abs]; exact ψ.norm_coe_le_norm _)
+
 /-- **Invariant-measure bijection for continuous-roof suspension flows** on compact Borel `X`. -/
 noncomputable def invariantSuspensionRoofMeasureEquiv [CompactSpace X] (T : X ≃ₜ X)
     {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) :
@@ -787,6 +890,7 @@ noncomputable def invariantSuspensionRoofMeasureEquiv [CompactSpace X] (T : X �
         dsimp only; rw [Measure.map_map e.symm.measurable e.measurable]; simp)
       right_inv := fun _ ↦ Subtype.ext (by
         dsimp only; rw [Measure.map_map e.measurable e.symm.measurable]; simp) }
+
 @[simp, grind =] theorem coe_invariantSuspensionRoofMeasureEquiv_apply [CompactSpace X]
     (T : X ≃ₜ X) {f : C(X, ℝ)} (hf : ∀ x, 0 < f x)
     (μ : {μ : Measure X // IsProbabilityMeasure μ ∧ MeasurePreserving T μ μ}) :
@@ -794,12 +898,14 @@ noncomputable def invariantSuspensionRoofMeasureEquiv [CompactSpace X] (T : X �
       T.suspensionRoofMeasure f μ.1 := by let hbounds := exists_pos_roof_bounds hf; exact
   (T.suspensionRoofMeasure_eq_map_comap hbounds.choose_spec.choose_spec.1
     hbounds.choose_spec.choose_spec.2.2.1 μ.1).symm
+
 /-- **Unique ergodicity equivalence for continuous-roof suspension flows** on compact `X`. -/
 theorem isUniquelyErgodic_iff_isUniquelyErgodicFlow_suspensionRoofFlow [CompactSpace X]
     (T : X ≃ₜ X) {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) :
     IsUniquelyErgodic T ↔ IsUniquelyErgodicFlow (T.suspensionRoofFlow f) := by
   rw [isUniquelyErgodic_iff, isUniquelyErgodicFlow_iff]; exact (existsUnique_congr fun _ ↦
     and_comm).trans (existsUnique_iff_of_equiv (T.invariantSuspensionRoofMeasureEquiv hf))
+
 private lemma innerRegularWRT_prod_isCompact_isOpen [T2Space X] (μ : Measure X)
     [IsFiniteMeasure μ] [μ.Regular] (ν : Measure ℝ) [IsFiniteMeasure ν] :
     Measure.InnerRegularWRT (μ.prod ν) IsCompact IsOpen := by
@@ -881,6 +987,7 @@ private lemma innerRegularWRT_prod_isCompact_isOpen [T2Space X] (μ : Measure X)
       (measure_union_le _ _)
   by_contra! hle; have h1 := hle_add.trans_lt (ENNReal.add_lt_add_of_le_of_lt (measure_ne_top ρ K)
     hle hdiff); rw [add_tsub_cancel_of_le hrN.le] at h1; exact lt_irrefl _ h1
+
 /-- **Two-way regularity equivalence under suspension** on compact Hausdorff Borel `X`. -/
 theorem regular_suspensionRoofMeasure_iff [CompactSpace X] [T2Space X] (T : X ≃ₜ X)
     {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) (μ : Measure X) [IsProbabilityMeasure μ] :
@@ -959,6 +1066,7 @@ theorem regular_suspensionRoofMeasure_iff [CompactSpace X] [T2Space X] (T : X �
       exact @Measure.InnerRegular.map_of_continuous _ _ _ _ _ _ _ _ _ hsusp_ir _
         (T.continuous_suspensionRoofProj f)
     exact inferInstance
+
 /-- **Regular invariant-measure bijection for continuous-roof suspension flows**. -/
 noncomputable def regularInvariantSuspensionRoofMeasureEquiv [CompactSpace X] [T2Space X]
     (T : X ≃ₜ X) {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) :
@@ -982,12 +1090,14 @@ noncomputable def regularInvariantSuspensionRoofMeasureEquiv [CompactSpace X] [T
   right_inv η := by
     apply Subtype.ext; dsimp only
     exact congrArg Subtype.val ((T.invariantSuspensionRoofMeasureEquiv hf).apply_symm_apply _)
+
 @[simp, grind =] theorem coe_regularInvariantSuspensionRoofMeasureEquiv_apply [CompactSpace X]
     [T2Space X] (T : X ≃ₜ X) {f : C(X, ℝ)} (hf : ∀ x, 0 < f x)
     (μ : {μ : Measure X // μ.Regular ∧ IsProbabilityMeasure μ ∧ MeasurePreserving T μ μ}) :
     (T.regularInvariantSuspensionRoofMeasureEquiv hf μ : Measure (T.SuspensionRoofSpace f)) =
       T.suspensionRoofMeasure f μ.1 := by
   exact coe_invariantSuspensionRoofMeasureEquiv_apply T hf ⟨μ.1, μ.2.2⟩
+
 theorem isUniquelyErgodicRegular_iff_isUniquelyErgodicFlowRegular_suspensionRoofFlow
     [CompactSpace X] [T2Space X] (T : X ≃ₜ X) {f : C(X, ℝ)} (hf : ∀ x, 0 < f x) :
     IsUniquelyErgodicRegular T ↔ IsUniquelyErgodicFlowRegular (T.suspensionRoofFlow f) := by
@@ -1001,6 +1111,7 @@ private def weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [TopologicalSpace
     [MeasurableSpace Y] {π : X → Y} (hπ : Continuous π) (ν : Measure Y) :
     Set (WeakDual ℝ C(X, ℝ)) := {ω | ω 1 = 1 ∧ (∀ f : C(X, ℝ), 0 ≤ f → 0 ≤ ω f) ∧
   ∀ g : C(Y, ℝ), ω (g.comp ⟨π, hπ⟩) = ∫ y, g y ∂ν}
+
 private lemma abs_apply_le_norm_of_mem_weakDualLiftSet {X Y : Type*} [TopologicalSpace X]
     [CompactSpace X] [TopologicalSpace Y] [MeasurableSpace Y] {π : X → Y} {hπ : Continuous π}
     {ν : Measure Y} {ω : WeakDual ℝ C(X, ℝ)} (hω : ω ∈ weakDualLiftSet hπ ν) (f : C(X, ℝ)) :
@@ -1009,6 +1120,7 @@ private lemma abs_apply_le_norm_of_mem_weakDualLiftSet {X Y : Type*} [Topologica
     (PositiveLinearMap.mk₀ (WeakDual.toStrongDual ω).toLinearMap hω.2.1) (u := (1 : C(X, ℝ)))
     (fun g x ↦ by simpa using g.apply_le_norm x) f
   change |ω f| ≤ ω 1 * ‖f‖ at h; simpa [hω.1] using h
+
 private lemma isClosed_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [MeasurableSpace Y] {π : X → Y} (hπ : Continuous π) (ν : Measure Y) :
     IsClosed (weakDualLiftSet hπ ν) := by
@@ -1020,6 +1132,7 @@ private lemma isClosed_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [Topol
     simpa only [ofPred_forall] using isClosed_iInter fun g : C(Y, ℝ) ↦
       isClosed_eq (WeakDual.eval_continuous (g.comp ⟨π, hπ⟩)) continuous_const
   exact (isClosed_eq (WeakDual.eval_continuous 1) continuous_const).inter (h1.inter h2)
+
 private lemma isCompact_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
     [TopologicalSpace Y] [MeasurableSpace Y] {π : X → Y} (hπ : Continuous π) (ν : Measure Y) :
     IsCompact (weakDualLiftSet hπ ν) :=
@@ -1029,6 +1142,7 @@ private lemma isCompact_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [Comp
       refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ ?_
       simpa [Real.norm_eq_abs] using
         (abs_apply_le_norm_of_mem_weakDualLiftSet hω f).trans_eq (one_mul ‖f‖).symm
+
 private lemma nonempty_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
     [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y] {π : X → Y}
     (hπ : Continuous π) (hsurj : Surjective π) (ν : Measure Y) [IsProbabilityMeasure ν] :
@@ -1068,6 +1182,7 @@ private lemma nonempty_weakDualLiftSet {X Y : Type*} [TopologicalSpace X] [Compa
             by linarith [show (0 : ℝ) ≤ f x from hf x]⟩
   refine ⟨StrongDual.toWeakDual (L.mkContinuous 1 fun f ↦ ?_), hL1, hL_pos, hL_pull⟩
   simpa [Real.norm_eq_abs] using hL_abs f
+
 private lemma exists_invariant_weakDualLift {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
     [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y] {T : X → X}
     {S : Y → Y} {π : X → Y} (hT : Continuous T) (hS : Continuous S) (hπ : Continuous π)
@@ -1131,6 +1246,7 @@ private lemma exists_invariant_weakDualLift {X Y : Type*} [TopologicalSpace X] [
       ← Filter.map_map]; exact hω_cl.map (WeakDual.eval_continuous d).continuousAt tendsto_map
   have h0 : ω d = 0 := eq_of_nhds_neBot (hcl_d.neBot.mono (inf_le_inf_left _ hd_tendsto))
   linarith [show ω d = ω (f.comp ⟨T, hT⟩) - ω f from map_sub (WeakDual.toStrongDual ω) _ _]
+
 private lemma regular_map_of_continuous {α β : Type*} [TopologicalSpace α] [MeasurableSpace α]
     [BorelSpace α] [TopologicalSpace β] [T2Space β] [MeasurableSpace β] [BorelSpace β]
     (μ : Measure α) [μ.Regular] [IsFiniteMeasure μ] {f : α → β} (hf : Continuous f) :
@@ -1155,6 +1271,7 @@ private lemma exists_regular_measure_of_weakDualLift {π : X → Y} (hπ : Conti
   refine ⟨μ, hreg, hprob, hμ_eq, eq_of_regular_forall_integral_continuousMap_eq fun g ↦ ?_⟩
   rw [integral_map hπ.aemeasurable g.continuous.aestronglyMeasurable]
   exact (hμ_eq (g.comp ⟨π, hπ⟩)).trans (hω.2.2 g)
+
 theorem exists_regular_measurePreserving_map_eq_of_surjective_semiconj {T : X → X} {S : Y → Y}
     {π : X → Y} (hT : Continuous T) (hS : Continuous S) (hπ : Continuous π) (hsurj : Surjective π)
     (hconj : Semiconj π T S) (ν : Measure Y) [ν.Regular] [IsProbabilityMeasure ν]
@@ -1167,6 +1284,7 @@ theorem exists_regular_measurePreserving_map_eq_of_surjective_semiconj {T : X �
     ⟨hT.measurable, eq_of_regular_forall_integral_continuousMap_eq fun f ↦ ?_⟩, hmap⟩
   rw [integral_map hT.aemeasurable f.continuous.aestronglyMeasurable]
   exact (hμ_int (f.comp ⟨T, hT⟩)).trans ((hinv f).trans (hμ_int f).symm)
+
 /-- **Factor descent of regular unique ergodicity** on compact Hausdorff Borel spaces. -/
 theorem IsUniquelyErgodicRegular.of_surjective_semiconj {T : X → X} {S : Y → Y} {π : X → Y}
     (hT : Continuous T) (hS : Continuous S) (hπ : Continuous π) (hsurj : Surjective π)
@@ -1178,6 +1296,7 @@ theorem IsUniquelyErgodicRegular.of_surjective_semiconj {T : X → X} {S : Y →
   obtain ⟨μ, hμ_reg, hμ_prob, hμ_mp, hmap⟩ :=
     exists_regular_measurePreserving_map_eq_of_surjective_semiconj hT hS hπ hsurj hconj ν hmp
   rw [← hmap, h.eq_uniqueErgodicMeasure hμ_reg hμ_prob hμ_mp]
+
 theorem IsUniquelyErgodicRegular.map_uniqueErgodicMeasure_of_surjective_semiconj {T : X → X}
     {S : Y → Y} {π : X → Y} (hT : Continuous T) (hS : Continuous S) (hπ : Continuous π)
     (hsurj : Surjective π) (hconj : Semiconj π T S) (h : IsUniquelyErgodicRegular T) :
@@ -1188,6 +1307,7 @@ theorem IsUniquelyErgodicRegular.map_uniqueErgodicMeasure_of_surjective_semiconj
     (regular_map_of_continuous h.uniqueErgodicMeasure hπ) inferInstance
     (MeasurePreserving.of_semiconj ⟨hπ.measurable, rfl⟩ h.measurePreserving_uniqueErgodicMeasure
       hconj hS.measurable)
+
 theorem exists_regular_measurePreserving_flow_map_eq_of_surjective_semiconj (ϕ : _root_.Flow ℝ X)
     (ψ : _root_.Flow ℝ Y) {π : X → Y} (hπ : Continuous π) (hsurj : Surjective π)
     (hconj : ∀ t : ℝ, Semiconj π (ϕ t) (ψ t)) (ν : Measure Y) [ν.Regular] [IsProbabilityMeasure ν]
@@ -1255,6 +1375,7 @@ theorem exists_regular_measurePreserving_flow_map_eq_of_surjective_semiconj (ϕ 
     (f.comp ⟨ϕ (tn n), ϕ.continuous_toFun _⟩)).trans <|
       (hω_dyadic n ⌊t * (2 : ℝ) ^ n⌋₊ f).trans (hμ_int f).symm
   exact tendsto_nhds_unique hint_lim (by simp_rw [hint_const]; exact tendsto_const_nhds)
+
 /-- **Factor descent of regular flow unique ergodicity** on compact Hausdorff Borel spaces. -/
 theorem IsUniquelyErgodicFlowRegular.of_surjective_semiconj {ϕ : _root_.Flow ℝ X}
     {ψ : _root_.Flow ℝ Y} {π : X → Y} (hπ : Continuous π) (hsurj : Surjective π)
@@ -1268,6 +1389,7 @@ theorem IsUniquelyErgodicFlowRegular.of_surjective_semiconj {ϕ : _root_.Flow �
   obtain ⟨μ, hμ_reg, hμ_prob, hμ_mp, hmap⟩ :=
     exists_regular_measurePreserving_flow_map_eq_of_surjective_semiconj ϕ ψ hπ hsurj hconj ν hmp
   rw [← hmap, h.eq_uniqueErgodicMeasure hμ_reg hμ_prob hμ_mp]
+
 theorem IsUniquelyErgodicFlowRegular.map_uniqueErgodicMeasure_of_surjective_semiconj
     {ϕ : _root_.Flow ℝ X} {ψ : _root_.Flow ℝ Y} {π : X → Y} (hπ : Continuous π)
     (hsurj : Surjective π) (hconj : ∀ t : ℝ, Semiconj π (ϕ t) (ψ t))
@@ -1283,13 +1405,16 @@ end FactorDescent
 section ZMod2Witnesses
 private lemma zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x; exacts [Or.inl rfl, Or.inr rfl]
+
 private noncomputable def zmod2UniformMeasure : Measure (ZMod 2) :=
   (2⁻¹ : ℝ≥0∞) • (Measure.dirac 0 + Measure.dirac 1)
+
 private lemma zmod2UniformMeasure_apply (s : Set (ZMod 2)) : zmod2UniformMeasure s =
     (2⁻¹ : ℝ≥0∞) * (s.indicator 1 (0 : ZMod 2) + s.indicator 1 (1 : ZMod 2)) := by
   rw [zmod2UniformMeasure, _root_.smul_apply, add_apply,
     Measure.dirac_apply' 0 (isOpen_discrete s).measurableSet,
     Measure.dirac_apply' 1 (isOpen_discrete s).measurableSet, smul_eq_mul]
+
 private lemma zmod2UniformMeasure_singleton (x : ZMod 2) : zmod2UniformMeasure {x} = 2⁻¹ := by
   rcases zmod2_eq_zero_or_one x with rfl | rfl
   · rw [zmod2UniformMeasure_apply, indicator_of_mem (mem_singleton 0),
@@ -1298,6 +1423,7 @@ private lemma zmod2UniformMeasure_singleton (x : ZMod 2) : zmod2UniformMeasure {
   · rw [zmod2UniformMeasure_apply,
       indicator_of_notMem (by decide : (0 : ZMod 2) ∉ ({1} : Set (ZMod 2))),
       indicator_of_mem (mem_singleton 1), Pi.one_apply, zero_add, mul_one]
+
 theorem isUniquelyErgodic_addRight_one_zmod2 :
     IsUniquelyErgodic (Homeomorph.addRight (1 : ZMod 2)) := by
   let T := Homeomorph.addRight (1 : ZMod 2)
@@ -1329,6 +1455,7 @@ theorem isUniquelyErgodic_addRight_one_zmod2 :
         mul_assoc, h2μ0, mul_one]
     refine Measure.ext_of_singleton fun x ↦ ?_; rw [zmod2UniformMeasure_singleton]
     exact (zmod2_eq_zero_or_one x).elim (fun hx ↦ hx ▸ h0) (fun hx ↦ hx ▸ h01.trans h0)
+
 theorem not_isUniquelyErgodic_id_zmod2 : ¬ IsUniquelyErgodic (id : ZMod 2 → ZMod 2) ∧
     ¬ IsUniquelyErgodicRegular (id : ZMod 2 → ZMod 2) := by
   have hnot : ¬ IsUniquelyErgodic (id : ZMod 2 → ZMod 2) := fun ⟨_, _, huniq⟩ ↦ by
@@ -1337,6 +1464,7 @@ theorem not_isUniquelyErgodic_id_zmod2 : ¬ IsUniquelyErgodic (id : ZMod 2 → Z
     have heq := congrArg (fun m : Measure (ZMod 2) ↦ m {0}) (h0.trans h1.symm)
     simp [show (1 : ZMod 2) ≠ 0 by decide] at heq
   exact ⟨hnot, mt (isUniquelyErgodicRegular_iff_isUniquelyErgodic id).mp hnot⟩
+
 /-- Concrete `[Nontrivial]` positive and negative suspension-flow witnesses on `ZMod 2`. -/
 theorem suspensionRoofFlow_zmod2_witnesses :
     Nontrivial ((Homeomorph.addRight (1 : ZMod 2)).SuspensionRoofSpace 1) ∧

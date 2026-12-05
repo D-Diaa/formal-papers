@@ -100,12 +100,16 @@ def bigAnd : List (ModPFormula p σ) → ModPFormula p σ
   | φ :: ψ :: l => φ.and (bigAnd (ψ :: l))
 
 @[simp] lemma bigOr_nil : (bigOr ([] : List (ModPFormula p σ))) = const false := rfl
+
 @[simp] lemma bigOr_singleton (φ : ModPFormula p σ) : bigOr [φ] = φ := rfl
+
 @[simp] lemma bigOr_cons_cons (φ ψ : ModPFormula p σ) (l : List (ModPFormula p σ)) :
     bigOr (φ :: ψ :: l) = φ.or (bigOr (ψ :: l)) := rfl
 
 @[simp] lemma bigAnd_nil : (bigAnd ([] : List (ModPFormula p σ))) = const true := rfl
+
 @[simp] lemma bigAnd_singleton (φ : ModPFormula p σ) : bigAnd [φ] = φ := rfl
+
 @[simp] lemma bigAnd_cons_cons (φ ψ : ModPFormula p σ) (l : List (ModPFormula p σ)) :
     bigAnd (φ :: ψ :: l) = φ.and (bigAnd (ψ :: l)) := rfl
 
@@ -124,13 +128,20 @@ def sizeList : List (ModPFormula p σ) → ℕ
 end
 
 @[simp] lemma size_const (b : Bool) : (const b : ModPFormula p σ).size = 1 := rfl
+
 @[simp] lemma size_var (x : σ) : (var x : ModPFormula p σ).size = 1 := rfl
+
 @[simp] lemma size_neg (φ : ModPFormula p σ) : φ.neg.size = φ.size + 1 := rfl
+
 @[simp] lemma size_or (a b : ModPFormula p σ) : (a.or b).size = a.size + b.size + 1 := rfl
+
 @[simp] lemma size_and (a b : ModPFormula p σ) : (a.and b).size = a.size + b.size + 1 := rfl
+
 @[simp] lemma size_mod (i : ZMod p) (l : List (ModPFormula p σ)) :
     (mod i l).size = sizeList l + 1 := rfl
+
 @[simp] lemma sizeList_nil : sizeList ([] : List (ModPFormula p σ)) = 0 := rfl
+
 @[simp] lemma sizeList_cons (φ : ModPFormula p σ) (l : List (ModPFormula p σ)) :
     sizeList (φ :: l) = φ.size + sizeList l := rfl
 
@@ -180,34 +191,50 @@ def andSubdepth (φ : ModPFormula p σ) : ℕ := (depthBundle φ).2.2
 def depthList (l : List (ModPFormula p σ)) : ℕ := depthBundle.depthBundleList l
 
 @[simp] lemma depth_const (b : Bool) : (const b : ModPFormula p σ).depth = 0 := rfl
+
 @[simp] lemma depth_var (x : σ) : (var x : ModPFormula p σ).depth = 0 := rfl
+
 @[simp] lemma depth_neg (φ : ModPFormula p σ) : φ.neg.depth = φ.depth + 1 := rfl
+
 @[simp] lemma depth_or (a b : ModPFormula p σ) :
     (a.or b).depth = max a.orSubdepth b.orSubdepth + 1 := rfl
+
 @[simp] lemma depth_and (a b : ModPFormula p σ) :
     (a.and b).depth = max a.andSubdepth b.andSubdepth + 1 := rfl
+
 @[simp] lemma depth_mod (i : ZMod p) (l : List (ModPFormula p σ)) :
     (mod i l).depth = depthList l + 1 := rfl
 
 @[simp] lemma orSubdepth_const (b : Bool) : (const b : ModPFormula p σ).orSubdepth = 0 := rfl
+
 @[simp] lemma orSubdepth_var (x : σ) : (var x : ModPFormula p σ).orSubdepth = 0 := rfl
+
 @[simp] lemma orSubdepth_neg (φ : ModPFormula p σ) : φ.neg.orSubdepth = φ.depth + 1 := rfl
+
 @[simp] lemma orSubdepth_or (a b : ModPFormula p σ) :
     (a.or b).orSubdepth = max a.orSubdepth b.orSubdepth := rfl
+
 @[simp] lemma orSubdepth_and (a b : ModPFormula p σ) : (a.and b).orSubdepth = (a.and b).depth := rfl
+
 @[simp] lemma orSubdepth_mod (i : ZMod p) (l : List (ModPFormula p σ)) :
     (mod i l).orSubdepth = (mod i l).depth := rfl
 
 @[simp] lemma andSubdepth_const (b : Bool) : (const b : ModPFormula p σ).andSubdepth = 0 := rfl
+
 @[simp] lemma andSubdepth_var (x : σ) : (var x : ModPFormula p σ).andSubdepth = 0 := rfl
+
 @[simp] lemma andSubdepth_neg (φ : ModPFormula p σ) : φ.neg.andSubdepth = φ.depth + 1 := rfl
+
 @[simp] lemma andSubdepth_or (a b : ModPFormula p σ) : (a.or b).andSubdepth = (a.or b).depth := rfl
+
 @[simp] lemma andSubdepth_and (a b : ModPFormula p σ) :
     (a.and b).andSubdepth = max a.andSubdepth b.andSubdepth := rfl
+
 @[simp] lemma andSubdepth_mod (i : ZMod p) (l : List (ModPFormula p σ)) :
     (mod i l).andSubdepth = (mod i l).depth := rfl
 
 @[simp] lemma depthList_nil : depthList ([] : List (ModPFormula p σ)) = 0 := rfl
+
 @[simp] lemma depthList_cons (φ : ModPFormula p σ) (l : List (ModPFormula p σ)) :
     depthList (φ :: l) = max φ.depth (depthList l) := rfl
 
@@ -300,13 +327,19 @@ def evalCount (a : σ → Bool) : List (ModPFormula p σ) → ℕ
 end
 
 @[simp] lemma eval_const (a : σ → Bool) (b : Bool) : (const b : ModPFormula p σ).eval a = b := rfl
+
 @[simp] lemma eval_var (a : σ → Bool) (x : σ) : (var x : ModPFormula p σ).eval a = a x := rfl
+
 @[simp] lemma eval_neg (a : σ → Bool) (φ : ModPFormula p σ) : φ.neg.eval a = !(φ.eval a) := rfl
+
 @[simp] lemma eval_or (a : σ → Bool) (φ ψ : ModPFormula p σ) :
     (φ.or ψ).eval a = (φ.eval a || ψ.eval a) := rfl
+
 @[simp] lemma eval_and (a : σ → Bool) (φ ψ : ModPFormula p σ) :
     (φ.and ψ).eval a = (φ.eval a && ψ.eval a) := rfl
+
 @[simp] lemma evalCount_nil (a : σ → Bool) : evalCount a ([] : List (ModPFormula p σ)) = 0 := rfl
+
 @[simp] lemma evalCount_cons (a : σ → Bool) (φ : ModPFormula p σ) (l : List (ModPFormula p σ)) :
     evalCount a (φ :: l) = (if φ.eval a then 1 else 0) + evalCount a l := rfl
 
@@ -388,24 +421,35 @@ def inst {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) : DeMorganSchema
   | and s₁ s₂ => (inst ρ s₁).and (inst ρ s₂)
 
 @[simp] lemma eval_const (v : ℕ → Bool) (b : Bool) : (const b).eval v = b := rfl
+
 @[simp] lemma eval_var (v : ℕ → Bool) (n : ℕ) : (var n).eval v = v n := rfl
+
 @[simp] lemma eval_neg (v : ℕ → Bool) (s : DeMorganSchema) : s.neg.eval v = !(s.eval v) := rfl
+
 @[simp] lemma eval_or (v : ℕ → Bool) (s₁ s₂ : DeMorganSchema) :
     (s₁.or s₂).eval v = (s₁.eval v || s₂.eval v) := rfl
+
 @[simp] lemma eval_and (v : ℕ → Bool) (s₁ s₂ : DeMorganSchema) :
     (s₁.and s₂).eval v = (s₁.eval v && s₂.eval v) := rfl
+
 @[simp] lemma inst_const {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (b : Bool) :
     (const b).inst ρ = .const b := rfl
+
 @[simp] lemma inst_var {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (n : ℕ) :
     (var n).inst ρ = ρ n := rfl
+
 @[simp] lemma inst_neg {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (s : DeMorganSchema) :
     s.neg.inst ρ = (s.inst ρ).neg := rfl
+
 @[simp] lemma inst_or {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (s₁ s₂ : DeMorganSchema) :
     (s₁.or s₂).inst ρ = (s₁.inst ρ).or (s₂.inst ρ) := rfl
+
 @[simp] lemma inst_and {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (s₁ s₂ : DeMorganSchema) :
     (s₁.and s₂).inst ρ = (s₁.inst ρ).and (s₂.inst ρ) := rfl
+
 @[simp] lemma inst_imp {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (s₁ s₂ : DeMorganSchema) :
     (s₁.imp s₂).inst ρ = (s₁.inst ρ).imp (s₂.inst ρ) := rfl
+
 @[simp] lemma inst_iff {p : ℕ} {σ : Type*} (ρ : ℕ → ModPFormula p σ) (s₁ s₂ : DeMorganSchema) :
     (s₁.iff s₂).inst ρ = (s₁.inst ρ).iff (s₂.inst ρ) := rfl
 

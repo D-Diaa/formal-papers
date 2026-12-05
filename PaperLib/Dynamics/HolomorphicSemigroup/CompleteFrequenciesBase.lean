@@ -365,6 +365,7 @@ end DefinitionsAndBasicAPI
 section HardyPullbackBridge
 
 private instance instFactZeroLtOne : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+
 private instance instFactOneLeOne : Fact (1 ≤ (1 : ℝ)) := ⟨le_rfl⟩
 
 private lemma radialSeq_mem_Ico (n : ℕ) : (1 - ((n : ℝ) + 2)⁻¹) ∈ Ico (0 : ℝ) 1 :=

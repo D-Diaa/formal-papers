@@ -107,6 +107,7 @@ theorem connected_pantsGraph_sphere_two :
 /-- Ambient-isotopy class of the meridian circle $S^1 \times \{1\}$ on `Circle × Circle`. -/
 noncomputable def torusMeridianClass : EssentialCurveClass (Circle × Circle) :=
   EssentialCurveClass.mk torusMeridianCurve isEssentialSimpleClosedCurve_torusMeridianCurve
+
 /-- Definitional unfolding of `torusMeridianClass`. -/
 theorem torusMeridianClass_def :
     torusMeridianClass =
@@ -116,6 +117,7 @@ theorem torusMeridianClass_def :
 /-- Ambient-isotopy class of the longitude circle $\{1\} \times S^1$ on `Circle × Circle`. -/
 noncomputable def torusLongitudeClass : EssentialCurveClass (Circle × Circle) :=
   EssentialCurveClass.mk torusLongitudeCurve isEssentialSimpleClosedCurve_torusLongitudeCurve
+
 /-- Definitional unfolding of `torusLongitudeClass`. -/
 theorem torusLongitudeClass_def :
     torusLongitudeClass =
@@ -199,6 +201,7 @@ def fareyGraph : SimpleGraph PrimitiveSlope where
     exact h⟩
   loopless := ⟨fun u h ↦ by
     rw [show u.1.1 * u.1.2 - u.1.2 * u.1.1 = 0 by ring, abs_zero] at h; exact zero_ne_one h⟩
+
 /-- Adjacency characterization for `fareyGraph`. -/
 @[simp, grind =] theorem fareyGraph_adj {u w : PrimitiveSlope} :
     fareyGraph.Adj u w ↔ |u.1.1 * w.1.2 - u.1.2 * w.1.1| = 1 := Iff.rfl
@@ -295,9 +298,11 @@ private lemma torusHomeomorph_image_longitude_eq {A : GL (Fin 2) ℤ} {p q : ℤ
 /-- The linear torus curve $\{(a^p, a^q) \mid a \in S^1\}$ of primitive slope `v = (p, q)`. -/
 noncomputable def torusLinearCurve (v : PrimitiveSlope) : Set (Circle × Circle) :=
   Set.range (fun a : Circle ↦ (a ^ v.1.1, a ^ v.1.2))
+
 /-- Definitional unfolding of `torusLinearCurve`. -/
 theorem torusLinearCurve_def (v : PrimitiveSlope) :
     torusLinearCurve v = Set.range (fun a : Circle ↦ (a ^ v.1.1, a ^ v.1.2)) := rfl
+
 /-- Membership characterization for `torusLinearCurve`. -/
 @[grind =] theorem mem_torusLinearCurve_iff {v : PrimitiveSlope} {p : Circle × Circle} :
     p ∈ torusLinearCurve v ↔ ∃ a : Circle, (a ^ v.1.1, a ^ v.1.2) = p := Iff.rfl
@@ -317,6 +322,7 @@ theorem isEssentialSimpleClosedCurve_torusLinearCurve (v : PrimitiveSlope) :
 noncomputable def torusLinearCurveClass (v : PrimitiveSlope) :
     EssentialCurveClass (Circle × Circle) :=
   EssentialCurveClass.mk (torusLinearCurve v) (isEssentialSimpleClosedCurve_torusLinearCurve v)
+
 /-- Definitional unfolding of `torusLinearCurveClass`. -/
 theorem torusLinearCurveClass_def (v : PrimitiveSlope) :
     torusLinearCurveClass v =

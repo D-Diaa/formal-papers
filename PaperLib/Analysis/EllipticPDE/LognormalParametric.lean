@@ -53,27 +53,34 @@ attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.inst
 private local instance instEllipticPDENormedAddCommGroupW1p0 {d : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin (d + 1)))} :
     NormedAddCommGroup (TauCeti.W1p0 volume Omega 2) := TauCeti.W1p0.instNormedAddCommGroup
+
 private local instance instEllipticPDENormedSpaceW1p0 {d : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin (d + 1)))} :
     NormedSpace ℝ (TauCeti.W1p0 volume Omega 2) :=
   (TauCeti.W1p0.instInnerProductSpace (mu := volume) (Omega := Omega)).toNormedSpace
+
 private local instance instEllipticPDENormedAddCommGroupLpDual {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     NormedAddCommGroup (Lp E 2 μ →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
+
 private local instance instEllipticPDENormedSpaceLpDual {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     NormedSpace ℝ (Lp E 2 μ →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
+
 private local instance instEllipticPDENormedAddCommGroupLpBilin {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     NormedAddCommGroup (Lp E 2 μ →L[ℝ] Lp E 2 μ →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
+
 private local instance instEllipticPDENormedSpaceLpBilin {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     NormedSpace ℝ (Lp E 2 μ →L[ℝ] Lp E 2 μ →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
+
 private local instance instEllipticPDENormedAddCommGroupW1p0Dual {d : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin (d + 1)))} :
     NormedAddCommGroup (TauCeti.W1p0 volume Omega 2 →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
+
 private local instance instEllipticPDENormedSpaceW1p0Dual {d : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin (d + 1)))} :
     NormedSpace ℝ (TauCeti.W1p0 volume Omega 2 →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
@@ -105,26 +112,31 @@ private lemma isBddMeas_const (c : ℝ) : IsBddMeas μ (fun _ ↦ c) :=
 
 private lemma IsBddMeas.congr {g₁ g₂ : α → ℝ} (h₁ : IsBddMeas μ g₁) (h : ∀ x, g₁ x = g₂ x) :
     IsBddMeas μ g₂ := by rwa [← funext h]
+
 private lemma IsBddMeas.add {g₁ g₂ : α → ℝ} (h₁ : IsBddMeas μ g₁) (h₂ : IsBddMeas μ g₂) :
     IsBddMeas μ (fun x ↦ g₁ x + g₂ x) :=
   ⟨h₁.1.add h₂.1, h₁.2.choose + h₂.2.choose, add_nonneg h₁.2.choose_spec.1 h₂.2.choose_spec.1,
     (h₁.2.choose_spec.2.and h₂.2.choose_spec.2).mono fun _ hx ↦
       (abs_add_le _ _).trans (add_le_add hx.1 hx.2)⟩
+
 private lemma IsBddMeas.sub {g₁ g₂ : α → ℝ} (h₁ : IsBddMeas μ g₁) (h₂ : IsBddMeas μ g₂) :
     IsBddMeas μ (fun x ↦ g₁ x - g₂ x) :=
   ⟨h₁.1.sub h₂.1, h₁.2.choose + h₂.2.choose, add_nonneg h₁.2.choose_spec.1 h₂.2.choose_spec.1,
     (h₁.2.choose_spec.2.and h₂.2.choose_spec.2).mono fun _ hx ↦
       (abs_sub _ _).trans (add_le_add hx.1 hx.2)⟩
+
 private lemma IsBddMeas.smul (c : ℝ) {g : α → ℝ} (hg : IsBddMeas μ g) :
     IsBddMeas μ (fun x ↦ c * g x) :=
   ⟨hg.1.const_mul c, |c| * hg.2.choose, mul_nonneg (abs_nonneg c) hg.2.choose_spec.1,
     hg.2.choose_spec.2.mono fun _ hx ↦
       (abs_mul c _).trans_le (mul_le_mul_of_nonneg_left hx (abs_nonneg c))⟩
+
 private lemma IsBddMeas.mul {g₁ g₂ : α → ℝ} (h₁ : IsBddMeas μ g₁) (h₂ : IsBddMeas μ g₂) :
     IsBddMeas μ (fun x ↦ g₁ x * g₂ x) :=
   ⟨h₁.1.mul h₂.1, h₁.2.choose * h₂.2.choose, mul_nonneg h₁.2.choose_spec.1 h₂.2.choose_spec.1,
     (h₁.2.choose_spec.2.and h₂.2.choose_spec.2).mono fun _ hx ↦
       (abs_mul _ _).trans_le (mul_le_mul hx.1 hx.2 (abs_nonneg _) h₁.2.choose_spec.1)⟩
+
 private lemma isBddMeas_finset_sum {ι : Type*} (s : Finset ι) {g : ι → α → ℝ}
     (hg : ∀ i, IsBddMeas μ (g i)) : IsBddMeas μ (fun x ↦ ∑ i ∈ s, g i x) := by
   classical
@@ -132,6 +144,7 @@ private lemma isBddMeas_finset_sum {ι : Type*} (s : Finset ι) {g : ι → α �
   | empty => exact isBddMeas_const 0
   | insert a _ ha ih =>
     exact ((hg a).add ih).congr fun x ↦ (Finset.sum_insert (f := fun i ↦ g i x) ha).symm
+
 private lemma isBddMeas_finset_prod {ι : Type*} (s : Finset ι) {g : ι → α → ℝ}
     (hg : ∀ i, IsBddMeas μ (g i)) : IsBddMeas μ (fun x ↦ ∏ i ∈ s, g i x) := by
   classical

@@ -57,9 +57,11 @@ $r_{n+1}(\theta) = \pi_{\ge 1}(r_n(\theta)^{-1})$. -/
 noncomputable def cfRem (θ : LaurentSeries K) : ℕ → LaurentSeries K
   | 0 => tailCutoffProj K 1 θ
   | n + 1 => tailCutoffProj K 1 (cfRem θ n)⁻¹
+
 /-- Base case of the remainder sequence: $r_0(\theta) = \pi_{\ge 1}(\theta)$. -/
 @[simp, grind =] theorem cfRem_zero (θ : LaurentSeries K) :
     cfRem θ 0 = tailCutoffProj K 1 θ := rfl
+
 /-- Recursive step of the remainder sequence: $r_{n+1}(\theta) = \pi_{\ge 1}(r_n(\theta)^{-1})$. -/
 @[simp, grind =] theorem cfRem_succ (θ : LaurentSeries K) (n : ℕ) :
     cfRem θ (n + 1) = tailCutoffProj K 1 (cfRem θ n)⁻¹ := rfl
@@ -101,9 +103,11 @@ $a_{n+1}(\theta) = \lfloor r_n(\theta)^{-1} \rfloor_\infty$. -/
 noncomputable def cfPartialQuot (θ : LaurentSeries K) : ℕ → Polynomial K
   | 0 => polyPartAtInf θ
   | n + 1 => polyPartAtInf (cfRem θ n)⁻¹
+
 /-- Zeroth partial quotient $a_0(\theta) = \lfloor \theta \rfloor_\infty$. -/
 @[simp, grind =] theorem cfPartialQuot_zero (θ : LaurentSeries K) :
     cfPartialQuot θ 0 = polyPartAtInf θ := rfl
+
 /-- Positive-index partial quotient $a_{n+1}(\theta) = \lfloor r_n(\theta)^{-1} \rfloor_\infty$. -/
 @[simp, grind =] theorem cfPartialQuot_succ (θ : LaurentSeries K) (n : ℕ) :
     cfPartialQuot θ (n + 1) = polyPartAtInf (cfRem θ n)⁻¹ := rfl
@@ -120,17 +124,21 @@ theorem cfPartialQuot_succ_eq_of_eq_tailCutoffProj {θ₁ θ₂ : LaurentSeries 
 for irrational series $\theta$. -/
 noncomputable def cfDenDegSum (θ : LaurentSeries K) (k : ℕ) : ℕ :=
   ∑ n ∈ Finset.Icc 1 k, (cfPartialQuot θ n).natDegree
+
 /-- Definitional formula for `cfDenDegSum`. -/
 lemma cfDenDegSum_def (θ : LaurentSeries K) (k : ℕ) :
     cfDenDegSum θ k = ∑ n ∈ Finset.Icc 1 k, (cfPartialQuot θ n).natDegree := rfl
+
 /-- Empty degree sum at $k = 0$. -/
 @[simp, grind =] theorem cfDenDegSum_zero (θ : LaurentSeries K) :
     cfDenDegSum θ 0 = 0 := by
   simp [cfDenDegSum_def]
+
 /-- Step recursion for the cumulative partial-quotient degree sum. -/
 theorem cfDenDegSum_succ (θ : LaurentSeries K) (k : ℕ) :
     cfDenDegSum θ (k + 1) = cfDenDegSum θ k + (cfPartialQuot θ (k + 1)).natDegree := by
   rw [cfDenDegSum_def, cfDenDegSum_def, Finset.sum_Icc_succ_top (by omega : 1 ≤ k + 1)]
+
 /-- The cumulative degree sums `cfDenDegSum θ k` depend only on $\pi_{\ge 1}(\theta)$. -/
 theorem cfDenDegSum_eq_of_eq_tailCutoffProj {θ₁ θ₂ : LaurentSeries K}
     (h : tailCutoffProj K 1 θ₁ = tailCutoffProj K 1 θ₂) (k : ℕ) :

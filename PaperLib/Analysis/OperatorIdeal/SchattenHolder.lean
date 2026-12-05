@@ -133,18 +133,24 @@ variable {m : ℕ} {a b c : Fin m → ℝ}
 
 /-- Left tuple antitonicity from `IsLogMajorizedBy a b`. -/
 theorem antitone_left (h : IsLogMajorizedBy a b) : Antitone a := h.1
+
 /-- Right tuple antitonicity from `IsLogMajorizedBy a b`. -/
 theorem antitone_right (h : IsLogMajorizedBy a b) : Antitone b := h.2.1
+
 /-- Left tuple nonnegativity from `IsLogMajorizedBy a b`. -/
 theorem nonneg_left (h : IsLogMajorizedBy a b) : 0 ≤ a := h.2.2.1
+
 /-- Right tuple nonnegativity from `IsLogMajorizedBy a b`. -/
 theorem nonneg_right (h : IsLogMajorizedBy a b) : 0 ≤ b := h.2.2.2.1
+
 /-- Prefix-product inequality at cutoff `k` from `IsLogMajorizedBy a b`. -/
 theorem prod_le (h : IsLogMajorizedBy a b) (k : ℕ) :
     (∏ j : Fin m with j.val < k, a j) ≤ ∏ j : Fin m with j.val < k, b j := h.2.2.2.2 k
+
 /-- Reflexivity of `IsLogMajorizedBy` on antitone nonnegative tuples. -/
 theorem refl (ha : Antitone a) (ha0 : 0 ≤ a) : IsLogMajorizedBy a a :=
   ⟨ha, ha, ha0, ha0, fun _ ↦ le_rfl⟩
+
 /-- Transitivity of `IsLogMajorizedBy`. -/
 @[trans] theorem trans (hab : IsLogMajorizedBy a b) (hbc : IsLogMajorizedBy b c) :
     IsLogMajorizedBy a c := ⟨hab.antitone_left, hbc.antitone_right, hab.nonneg_left,

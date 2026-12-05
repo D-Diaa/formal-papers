@@ -43,27 +43,36 @@ variable {R : Type u} {A : Type v} [CommRing R] [Invertible (2 : R)] [Ring A] [A
 
 /-- Half-normalized commutator product `⅟ (2 : R) • (x * y - y * x)` in an `R`-algebra `A`. -/
 def commutatorProd (x y : A) : A := (⅟ (2 : R)) • (x * y - y * x)
+
 theorem commutatorProd_def (x y : A) :
     commutatorProd (R := R) x y = (⅟ (2 : R)) • (x * y - y * x) := by rw [commutatorProd]
+
 @[simp] theorem commutatorProd_self (x : A) : commutatorProd (R := R) x x = 0 := by
   rw [commutatorProd_def, sub_self, smul_zero]
+
 theorem commutatorProd_anticomm (x y : A) :
     commutatorProd (R := R) x y = -commutatorProd (R := R) y x := by
   rw [commutatorProd_def, commutatorProd_def, ← smul_neg, neg_sub]
+
 theorem commutatorProd_add_left (x y z : A) : commutatorProd (R := R) (x + y) z =
     commutatorProd (R := R) x z + commutatorProd (R := R) y z := by
   rw [commutatorProd_def, commutatorProd_def, commutatorProd_def, ← smul_add]; congr 1; noncomm_ring
+
 theorem commutatorProd_add_right (x y z : A) : commutatorProd (R := R) x (y + z) =
     commutatorProd (R := R) x y + commutatorProd (R := R) x z := by
   rw [commutatorProd_def, commutatorProd_def, commutatorProd_def, ← smul_add]; congr 1; noncomm_ring
+
 theorem commutatorProd_smul_left (r : R) (x y : A) :
     commutatorProd (R := R) (r • x) y = r • commutatorProd (R := R) x y := by
   rw [commutatorProd_def, commutatorProd_def, smul_mul_assoc, mul_smul_comm, ← smul_sub, smul_comm]
+
 theorem commutatorProd_smul_right (r : R) (x y : A) :
     commutatorProd (R := R) x (r • y) = r • commutatorProd (R := R) x y := by
   rw [commutatorProd_def, commutatorProd_def, mul_smul_comm, smul_mul_assoc, ← smul_sub, smul_comm]
+
 @[simp] theorem commutatorProd_zero_left (y : A) : commutatorProd (R := R) 0 y = 0 := by
   rw [commutatorProd_def]; simp
+
 @[simp] theorem commutatorProd_zero_right (x : A) : commutatorProd (R := R) x 0 = 0 := by
   rw [commutatorProd_def]; simp
 end GeneralCommutatorAndPureBivector
@@ -74,33 +83,42 @@ of the exterior-square bivector map `CliffordAlgebra.bivectorExterior Q`. -/
 @[expose] def IsPureBivector (Q : QuadraticForm R M) [Invertible (2 : R)]
     (B : CliffordAlgebra Q) : Prop :=
   B ∈ LinearMap.range (CliffordAlgebra.bivectorExterior Q)
+
 @[simp] theorem isPureBivector_iff (Q : QuadraticForm R M) [Invertible (2 : R)]
     (B : CliffordAlgebra Q) :
     IsPureBivector Q B ↔ B ∈ LinearMap.range (CliffordAlgebra.bivectorExterior Q) := Iff.rfl
+
 theorem isPureBivector_zero (Q : QuadraticForm R M) [Invertible (2 : R)] :
     IsPureBivector Q 0 :=
   Submodule.zero_mem _
+
 theorem IsPureBivector.add {Q : QuadraticForm R M} [Invertible (2 : R)] {A B : CliffordAlgebra Q}
     (hA : IsPureBivector Q A) (hB : IsPureBivector Q B) : IsPureBivector Q (A + B) :=
   Submodule.add_mem _ hA hB
+
 theorem IsPureBivector.sub {Q : QuadraticForm R M} [Invertible (2 : R)] {A B : CliffordAlgebra Q}
     (hA : IsPureBivector Q A) (hB : IsPureBivector Q B) : IsPureBivector Q (A - B) :=
   Submodule.sub_mem _ hA hB
+
 theorem IsPureBivector.smul {Q : QuadraticForm R M} [Invertible (2 : R)] {B : CliffordAlgebra Q}
     (r : R) (hB : IsPureBivector Q B) : IsPureBivector Q (r • B) :=
   Submodule.smul_mem _ r hB
+
 theorem IsPureBivector.neg {Q : QuadraticForm R M} [Invertible (2 : R)] {B : CliffordAlgebra Q}
     (hB : IsPureBivector Q B) : IsPureBivector Q (-B) :=
   Submodule.neg_mem _ hB
+
 theorem isPureBivector_bivector (Q : QuadraticForm R M) [Invertible (2 : R)] (a b : M) :
     IsPureBivector Q (CliffordAlgebra.bivector Q a b) :=
   ⟨exteriorPower.ιMulti R 2 ![a, b], CliffordAlgebra.bivectorExterior_apply_ιMulti Q a b⟩
+
 private def evenAntiReverseSubmodule (Q : QuadraticForm R M) :
     Submodule R (CliffordAlgebra Q) where
   carrier := {B | B ∈ CliffordAlgebra.even Q ∧ CliffordAlgebra.reverse B = -B}
   add_mem' hA hB := ⟨Subalgebra.add_mem _ hA.1 hB.1, by simp [map_add, hA.2, hB.2]; abel⟩
   zero_mem' := ⟨Subalgebra.zero_mem _, by simp⟩
   smul_mem' r _ hB := ⟨Subalgebra.smul_mem _ hB.1 r, by simp [map_smul, hB.2]⟩
+
 private theorem mem_evenAntiReverseSubmodule_of_isPureBivector {Q : QuadraticForm R M}
     [Invertible (2 : R)] {B : CliffordAlgebra Q} (hB : IsPureBivector Q B) :
     B ∈ evenAntiReverseSubmodule Q := by
@@ -108,12 +126,15 @@ private theorem mem_evenAntiReverseSubmodule_of_isPureBivector {Q : QuadraticFor
     (evenAntiReverseSubmodule Q) (fun a b ↦ ⟨?_, CliffordAlgebra.reverse_bivector Q a b⟩) hB
   rw [← Subalgebra.mem_toSubmodule, CliffordAlgebra.even_toSubmodule]
   exact CliffordAlgebra.bivector_mem_evenOdd_zero Q a b
+
 theorem IsPureBivector.mem_even {Q : QuadraticForm R M} [Invertible (2 : R)]
     {B : CliffordAlgebra Q} (hB : IsPureBivector Q B) : B ∈ CliffordAlgebra.even Q :=
   (mem_evenAntiReverseSubmodule_of_isPureBivector hB).1
+
 theorem IsPureBivector.reverse_eq_neg {Q : QuadraticForm R M} [Invertible (2 : R)]
     {B : CliffordAlgebra Q} (hB : IsPureBivector Q B) : CliffordAlgebra.reverse B = -B :=
   (mem_evenAntiReverseSubmodule_of_isPureBivector hB).2
+
 /-- Euler exponential formula `exp (t • J) = cos t • 1 + sin t • J` in any complete real normed
 algebra whenever `J * J = -1`. -/
 theorem exp_smul_of_sq_eq_neg_one {A : Type u} [NormedRing A] [NormedAlgebra ℝ A]
@@ -155,25 +176,31 @@ def euclideanThreeVec :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] CliffordAlgebra (TauCeti.realCliffordForm 3 0) :=
   ((CliffordAlgebra.ι (TauCeti.realCliffordForm 3 0)).comp
     (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap).toContinuousLinearMap
+
 theorem euclideanThreeVec_def : euclideanThreeVec =
     ((CliffordAlgebra.ι (TauCeti.realCliffordForm 3 0)).comp
       (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap).toContinuousLinearMap := by
   rw [euclideanThreeVec]
+
 @[simp] theorem euclideanThreeVec_apply (v : EuclideanSpace ℝ (Fin 3)) : euclideanThreeVec v =
     CliffordAlgebra.ι (TauCeti.realCliffordForm 3 0) (WithLp.ofLp v) := by
   rw [euclideanThreeVec]; rfl
+
 theorem euclideanThreeVec_injective : Function.Injective euclideanThreeVec := fun _ _ h ↦ by
   rw [euclideanThreeVec_apply, euclideanThreeVec_apply] at h
   exact (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).injective
     (CliffordAlgebra.ι_injective (Q := TauCeti.realCliffordForm 3 0) h)
+
 theorem euclideanThreeVec_inj {u v : EuclideanSpace ℝ (Fin 3)} :
     euclideanThreeVec u = euclideanThreeVec v ↔ u = v := euclideanThreeVec_injective.eq_iff
+
 theorem euclideanThreeVec_sq (v : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeVec v * euclideanThreeVec v =
       algebraMap ℝ (CliffordAlgebra (TauCeti.realCliffordForm 3 0)) (‖v‖ ^ 2) := by
   rw [euclideanThreeVec_apply, CliffordAlgebra.ι_sq_scalar,
     TauCeti.realCliffordForm_three_zero_apply]
   congr 1; rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+
 theorem euclideanThreeVec_mul_add (u v : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeVec u * euclideanThreeVec v + euclideanThreeVec v * euclideanThreeVec u =
       algebraMap ℝ (CliffordAlgebra (TauCeti.realCliffordForm 3 0)) (2 * ⟪u, v⟫) := by
@@ -199,16 +226,19 @@ def euclideanThreeBivector : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpa
   (CliffordAlgebra.bivectorBilinear (TauCeti.realCliffordForm 3 0)).compl₁₂
     (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap
     (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).toLinearMap
+
 @[simp] theorem euclideanThreeBivector_apply (a b : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeBivector a b =
       CliffordAlgebra.bivector (TauCeti.realCliffordForm 3 0) (WithLp.ofLp a) (WithLp.ofLp b) := by
   rw [euclideanThreeBivector, LinearMap.compl₁₂_apply, CliffordAlgebra.bivectorBilinear_apply]; rfl
+
 theorem euclideanThreeBivector_def (a b : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeBivector a b = (1 / 2 : ℝ) •
       (euclideanThreeVec a * euclideanThreeVec b - euclideanThreeVec b * euclideanThreeVec a) := by
   rw [euclideanThreeBivector_apply, CliffordAlgebra.bivector_def,
     euclideanThreeVec_apply, euclideanThreeVec_apply]
   congr 1; simp [invOf_eq_inv, one_div]
+
 theorem euclideanThreeBivector_eq_mul_of_ortho {a b : EuclideanSpace ℝ (Fin 3)}
     (hab : ⟪a, b⟫ = 0) : euclideanThreeBivector a b =
       euclideanThreeVec a * euclideanThreeVec b := by
@@ -217,24 +247,30 @@ theorem euclideanThreeBivector_eq_mul_of_ortho {a b : EuclideanSpace ℝ (Fin 3)
       euclideanThreeVec b * euclideanThreeVec a = 0 := by
     rw [euclideanThreeVec_mul_add, hab, mul_zero, map_zero]
   rw [eq_neg_of_add_eq_zero_right hm, sub_neg_eq_add, ← two_smul ℝ, smul_smul]; norm_num
+
 theorem euclideanThreeBivector_swap (a b : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeBivector b a = -euclideanThreeBivector a b := by
   rw [euclideanThreeBivector_apply,
     euclideanThreeBivector_apply]; exact CliffordAlgebra.bivector_swap _ _ _
+
 theorem euclideanThreeBivector_self (a : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeBivector a a = 0 := by
   rw [euclideanThreeBivector_apply]; exact CliffordAlgebra.bivector_self _ _
+
 theorem reverse_euclideanThreeBivector (a b : EuclideanSpace ℝ (Fin 3)) :
     CliffordAlgebra.reverse (euclideanThreeBivector a b) = -euclideanThreeBivector a b := by
   rw [euclideanThreeBivector_apply, CliffordAlgebra.reverse_bivector]
+
 theorem euclideanThreeBivector_mem_even (a b : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeBivector a b ∈ CliffordAlgebra.even (TauCeti.realCliffordForm 3 0) := by
   rw [euclideanThreeBivector_apply, ← Subalgebra.mem_toSubmodule, CliffordAlgebra.even_toSubmodule]
   exact CliffordAlgebra.bivector_mem_evenOdd_zero _ _ _
+
 theorem isPureBivector_euclideanThreeBivector (a b : EuclideanSpace ℝ (Fin 3)) :
     IsPureBivector (TauCeti.realCliffordForm 3 0) (euclideanThreeBivector a b) := by
   rw [euclideanThreeBivector_apply]
   exact isPureBivector_bivector _ _ _
+
 theorem commutatorProd_euclideanThreeBivector_vec (a b x : EuclideanSpace ℝ (Fin 3)) :
     commutatorProd (R := ℝ) (euclideanThreeBivector a b) (euclideanThreeVec x) =
       euclideanThreeVec (⟪b, x⟫ • a - ⟪a, x⟫ • b) := by
@@ -253,6 +289,7 @@ theorem commutatorProd_euclideanThreeBivector_vec (a b x : EuclideanSpace ℝ (F
   have hsmul : (⅟ (2 : ℝ)) • ((2 * ⟪b, x⟫) • a.ofLp - (2 * ⟪a, x⟫) • b.ofLp) =
       ⟪b, x⟫ • a.ofLp - ⟪a, x⟫ • b.ofLp := by ext i; simp [invOf_eq_inv]; ring
   rw [← map_smul, hsmul]; simp [WithLp.ofLp_sub, WithLp.ofLp_smul]
+
 theorem commutatorProd_vec_euclideanThreeBivector (a b x : EuclideanSpace ℝ (Fin 3)) :
     commutatorProd (R := ℝ) (euclideanThreeVec x) (euclideanThreeBivector a b) =
       euclideanThreeVec (⟪a, x⟫ • b - ⟪b, x⟫ • a) := by
@@ -261,19 +298,24 @@ theorem commutatorProd_vec_euclideanThreeBivector (a b x : EuclideanSpace ℝ (F
 /-- Standard orthonormal basis vector `e_i` of `EuclideanSpace ℝ (Fin 3)`. -/
 def euclideanThreeBasisVec (i : Fin 3) : EuclideanSpace ℝ (Fin 3) :=
   EuclideanSpace.basisFun (Fin 3) ℝ i
+
 theorem euclideanThreeBasisVec_def (i : Fin 3) :
     euclideanThreeBasisVec i = WithLp.toLp 2 (Pi.single i 1) := by
   rw [euclideanThreeBasisVec, EuclideanSpace.basisFun_apply]; rfl
+
 @[simp] theorem euclideanThreeBasisVec_apply (i j : Fin 3) :
     euclideanThreeBasisVec i j = if j = i then 1 else 0 := by simp [euclideanThreeBasisVec_def]
+
 theorem euclideanThreeBasisVec_inner (i j : Fin 3) :
     ⟪euclideanThreeBasisVec i, euclideanThreeBasisVec j⟫ = if i = j then 1 else 0 := by
   simp only [euclideanThreeBasisVec_def, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
     dotProduct, Fin.sum_univ_three]
   fin_cases i <;> fin_cases j <;> simp
+
 theorem euclideanThreeBasisVec_inner_ne {i j : Fin 3} (hij : i ≠ j) :
     ⟪euclideanThreeBasisVec i, euclideanThreeBasisVec j⟫ = 0 := by
   rw [euclideanThreeBasisVec_inner, ite_eq_right_iff.mpr (fun h ↦ (hij h).elim)]
+
 theorem euclideanThreeBasisVec_norm (i : Fin 3) : ‖euclideanThreeBasisVec i‖ = 1 := by
   have hsq : ‖euclideanThreeBasisVec i‖ ^ 2 = 1 := by
     rw [← real_inner_self_eq_norm_sq, euclideanThreeBasisVec_inner,
@@ -283,34 +325,44 @@ theorem euclideanThreeBasisVec_norm (i : Fin 3) : ‖euclideanThreeBasisVec i‖
 /-- Basis bivector `e₁ ∧ e₂` in `CliffordAlgebra (TauCeti.realCliffordForm 3 0)`. -/
 def euclideanThreeB12 : CliffordAlgebra (TauCeti.realCliffordForm 3 0) :=
   euclideanThreeBivector (euclideanThreeBasisVec 1) (euclideanThreeBasisVec 2)
+
 /-- Basis bivector `e₂ ∧ e₀` in `CliffordAlgebra (TauCeti.realCliffordForm 3 0)`. -/
 def euclideanThreeB20 : CliffordAlgebra (TauCeti.realCliffordForm 3 0) :=
   euclideanThreeBivector (euclideanThreeBasisVec 2) (euclideanThreeBasisVec 0)
+
 /-- Basis bivector `e₀ ∧ e₁` in `CliffordAlgebra (TauCeti.realCliffordForm 3 0)`. -/
 def euclideanThreeB01 : CliffordAlgebra (TauCeti.realCliffordForm 3 0) :=
   euclideanThreeBivector (euclideanThreeBasisVec 0) (euclideanThreeBasisVec 1)
+
 theorem euclideanThreeB12_def : euclideanThreeB12 =
     euclideanThreeBivector (euclideanThreeBasisVec 1) (euclideanThreeBasisVec 2) := by
   rw [euclideanThreeB12]
+
 theorem euclideanThreeB20_def : euclideanThreeB20 =
     euclideanThreeBivector (euclideanThreeBasisVec 2) (euclideanThreeBasisVec 0) := by
   rw [euclideanThreeB20]
+
 theorem euclideanThreeB01_def : euclideanThreeB01 =
     euclideanThreeBivector (euclideanThreeBasisVec 0) (euclideanThreeBasisVec 1) := by
   rw [euclideanThreeB01]
+
 theorem euclideanThreeB12_eq : euclideanThreeB12 =
     euclideanThreeVec (euclideanThreeBasisVec 1) * euclideanThreeVec (euclideanThreeBasisVec 2) :=
   euclideanThreeBivector_eq_mul_of_ortho (euclideanThreeBasisVec_inner_ne (by decide))
+
 theorem euclideanThreeB20_eq : euclideanThreeB20 =
     euclideanThreeVec (euclideanThreeBasisVec 2) * euclideanThreeVec (euclideanThreeBasisVec 0) :=
   euclideanThreeBivector_eq_mul_of_ortho (euclideanThreeBasisVec_inner_ne (by decide))
+
 theorem euclideanThreeB01_eq : euclideanThreeB01 =
     euclideanThreeVec (euclideanThreeBasisVec 0) * euclideanThreeVec (euclideanThreeBasisVec 1) :=
   euclideanThreeBivector_eq_mul_of_ortho (euclideanThreeBasisVec_inner_ne (by decide))
+
 private lemma ι_euclideanThreeBasisVec_sq (i : Fin 3) :
     euclideanThreeVec (euclideanThreeBasisVec i) *
       euclideanThreeVec (euclideanThreeBasisVec i) = 1 := by
   rw [euclideanThreeVec_sq, euclideanThreeBasisVec_norm, one_pow, map_one]
+
 private lemma ι_euclideanThreeBasisVec_anticomm {i j : Fin 3} (hij : i ≠ j) :
     euclideanThreeVec (euclideanThreeBasisVec j) * euclideanThreeVec (euclideanThreeBasisVec i) =
       -(euclideanThreeVec (euclideanThreeBasisVec i) *
@@ -318,6 +370,7 @@ private lemma ι_euclideanThreeBasisVec_anticomm {i j : Fin 3} (hij : i ≠ j) :
   have h := euclideanThreeVec_mul_add (euclideanThreeBasisVec i) (euclideanThreeBasisVec j)
   rw [euclideanThreeBasisVec_inner_ne hij, mul_zero, map_zero] at h
   exact eq_neg_of_add_eq_zero_right h
+
 private lemma even_euclideanThreeBivector_basis {i j : Fin 3} (hij : i ≠ j) :
     (⟨euclideanThreeBivector (euclideanThreeBasisVec i) (euclideanThreeBasisVec j),
         euclideanThreeBivector_mem_even _ _⟩ :
@@ -330,6 +383,7 @@ private lemma even_euclideanThreeBivector_basis {i j : Fin 3} (hij : i ≠ j) :
       ι (TauCeti.realCliffordForm 3 0) (Pi.single j 1)
   rw [euclideanThreeBivector_eq_mul_of_ortho (euclideanThreeBasisVec_inner_ne hij)]
   simp [euclideanThreeVec_apply, euclideanThreeBasisVec_def]
+
 private lemma even_combo_toQuaternion (a₀ a₁ a₂ a₃ : ℝ) :
     TauCeti.realCliffordThreeZeroEvenEquivQuaternion
         (a₀ • 1 + a₁ • ⟨euclideanThreeB20, euclideanThreeBivector_mem_even _ _⟩ +
@@ -344,6 +398,7 @@ private lemma even_combo_toQuaternion (a₀ a₁ a₂ a₃ : ℝ) :
     TauCeti.realCliffordThreeZeroEvenEquivQuaternion_ι_single_two_zero,
     TauCeti.realCliffordThreeZeroEvenEquivQuaternion_ι_single_zero_one]
   ext <;> simp
+
 private lemma even_antiReverse_eq_sum {B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)}
     (hEven : B ∈ CliffordAlgebra.even (TauCeti.realCliffordForm 3 0))
     (hRev : CliffordAlgebra.reverse B = -B) : ∃ c₀ c₁ c₂ : ℝ, B =
@@ -392,10 +447,12 @@ def euclideanThreeVecDotBivector (x : EuclideanSpace ℝ (Fin 3))
     (B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (CliffordAlgebra.ιInv (TauCeti.realCliffordForm 3 0)
     (commutatorProd (R := ℝ) (euclideanThreeVec x) B))
+
 theorem euclideanThreeVecDotBivector_def (x : EuclideanSpace ℝ (Fin 3))
     (B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) : euclideanThreeVecDotBivector x B =
     WithLp.toLp 2 (CliffordAlgebra.ιInv (TauCeti.realCliffordForm 3 0)
       (commutatorProd (R := ℝ) (euclideanThreeVec x) B)) := by rw [euclideanThreeVecDotBivector]
+
 theorem commutatorProd_euclideanThreeVec_mem_range_of_isPureBivector
     (x : EuclideanSpace ℝ (Fin 3)) {B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)}
     (hB : IsPureBivector (TauCeti.realCliffordForm 3 0) B) :
@@ -408,6 +465,7 @@ theorem commutatorProd_euclideanThreeVec_mem_range_of_isPureBivector
   simp only [euclideanThreeVec_apply]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_ <;> exact Submodule.smul_mem _ _ ⟨_,
     rfl⟩
+
 theorem euclideanThreeVec_dotBivector (x : EuclideanSpace ℝ (Fin 3))
     {B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)}
     (hB : IsPureBivector (TauCeti.realCliffordForm 3 0) B) :
@@ -416,22 +474,27 @@ theorem euclideanThreeVec_dotBivector (x : EuclideanSpace ℝ (Fin 3))
   rw [euclideanThreeVecDotBivector_def, euclideanThreeVec_apply, WithLp.ofLp_toLp]
   exact CliffordAlgebra.ι_ιInv_of_mem (TauCeti.realCliffordForm 3 0)
     (commutatorProd_euclideanThreeVec_mem_range_of_isPureBivector x hB)
+
 theorem euclideanThreeVecDotBivector_bivector (x a b : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeVecDotBivector x (euclideanThreeBivector a b) = ⟪a, x⟫ • b - ⟪b, x⟫ • a := by
   apply euclideanThreeVec_injective
   rw [euclideanThreeVec_dotBivector x (isPureBivector_euclideanThreeBivector a b),
     commutatorProd_vec_euclideanThreeBivector]
+
 @[simp] theorem euclideanThreeVecDotBivector_zero (x : EuclideanSpace ℝ (Fin 3)) :
     euclideanThreeVecDotBivector x 0 = 0 := by simp [euclideanThreeVecDotBivector_def]
+
 theorem euclideanThreeVecDotBivector_add (x : EuclideanSpace ℝ (Fin 3))
     (A B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) : euclideanThreeVecDotBivector x (A +
       B) =
     euclideanThreeVecDotBivector x A + euclideanThreeVecDotBivector x B := by
   ext i; simp [euclideanThreeVecDotBivector_def, commutatorProd_add_right, map_add]
+
 theorem euclideanThreeVecDotBivector_smul (x : EuclideanSpace ℝ (Fin 3)) (r : ℝ)
     (B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) :
     euclideanThreeVecDotBivector x (r • B) = r • euclideanThreeVecDotBivector x B := by
   ext i; simp [euclideanThreeVecDotBivector_def, commutatorProd_smul_right, map_smul]
+
 theorem inner_euclideanThreeVecDotBivector_self (x : EuclideanSpace ℝ (Fin 3))
     {B : CliffordAlgebra (TauCeti.realCliffordForm 3 0)}
     (hB : IsPureBivector (TauCeti.realCliffordForm 3 0) B) :
@@ -447,10 +510,12 @@ theorem inner_euclideanThreeVecDotBivector_self (x : EuclideanSpace ℝ (Fin 3))
 def euclideanThreePseudoscalar : CliffordAlgebra (TauCeti.realCliffordForm 3 0) :=
   ([Pi.single (0 : Fin 3) (1 : ℝ), Pi.single 1 1, Pi.single 2 1].map
     (CliffordAlgebra.ι (TauCeti.realCliffordForm 3 0))).prod
+
 theorem euclideanThreePseudoscalar_def : euclideanThreePseudoscalar =
     ([Pi.single (0 : Fin 3) (1 : ℝ), Pi.single 1 1, Pi.single 2 1].map
       (CliffordAlgebra.ι (TauCeti.realCliffordForm 3 0))).prod := by
   rw [euclideanThreePseudoscalar]
+
 private lemma basis_list_pairwise_isOrtho :
     ([Pi.single (0 : Fin 3) (1 : ℝ), Pi.single 1 1, Pi.single 2 1]).Pairwise
       (TauCeti.realCliffordForm 3 0).IsOrtho := by
@@ -459,11 +524,13 @@ private lemma basis_list_pairwise_isOrtho :
   exact ⟨⟨TauCeti.isOrtho_realCliffordForm_single (by decide) 1 1,
     TauCeti.isOrtho_realCliffordForm_single (by decide) 1 1⟩,
     TauCeti.isOrtho_realCliffordForm_single (by decide) 1 1⟩
+
 theorem euclideanThreePseudoscalar_sq :
     euclideanThreePseudoscalar * euclideanThreePseudoscalar = -1 := by
   rw [euclideanThreePseudoscalar_def,
     CliffordAlgebra.prod_map_ι_sq_scalar basis_list_pairwise_isOrtho]
   norm_num [TauCeti.realCliffordForm_zero_single_one]
+
 theorem euclideanThreePseudoscalar_mem_center : euclideanThreePseudoscalar ∈
     Subalgebra.center ℝ (CliffordAlgebra (TauCeti.realCliffordForm 3 0)) := by
   rw [euclideanThreePseudoscalar_def]
@@ -474,6 +541,7 @@ theorem euclideanThreePseudoscalar_mem_center : euclideanThreePseudoscalar ∈
     ext i; fin_cases i <;> simp
   rw [hv]; refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_ <;>
     exact Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
+
 theorem commute_euclideanThreePseudoscalar (x : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) :
     Commute x euclideanThreePseudoscalar :=
   Subalgebra.mem_center_iff.mp euclideanThreePseudoscalar_mem_center x
@@ -544,14 +612,17 @@ def spinThreeAct (R : spinGroup (TauCeti.realCliffordForm 3 0)) :
     have hq := CliffordAlgebra.spinVectorAction_map_app (TauCeti.realCliffordForm 3 0) R v.ofLp
     rw [TauCeti.realCliffordForm_three_zero_apply, TauCeti.realCliffordForm_three_zero_apply] at hq
     simpa [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three, pow_two] using hq
+
 theorem spinThreeAct_def (R : spinGroup (TauCeti.realCliffordForm 3 0)) :
     (spinThreeAct R).toLinearEquiv = (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).trans
       ((CliffordAlgebra.spinVectorAction (TauCeti.realCliffordForm 3 0) R).trans
         (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm) := by rw [spinThreeAct]
+
 @[simp] theorem spinThreeAct_apply (R : spinGroup (TauCeti.realCliffordForm 3 0))
     (v : EuclideanSpace ℝ (Fin 3)) : spinThreeAct R v =
     WithLp.toLp 2 (CliffordAlgebra.spinVectorAction (TauCeti.realCliffordForm 3 0) R v.ofLp) := by
   rw [spinThreeAct]; rfl
+
 theorem euclideanThreeVec_spinThreeAct (R : spinGroup (TauCeti.realCliffordForm 3 0))
     (v : EuclideanSpace ℝ (Fin 3)) : euclideanThreeVec (spinThreeAct R v) =
     (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) * euclideanThreeVec v *
@@ -560,6 +631,7 @@ theorem euclideanThreeVec_spinThreeAct (R : spinGroup (TauCeti.realCliffordForm 
     CliffordAlgebra.ι_spinVectorAction_apply, ← CliffordAlgebra.reverse_eq_star_of_mem_even
       ⟨(R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)), _root_.spinGroup.mem_even R.2⟩,
     euclideanThreeVec_apply]
+
 private lemma spinGroup_cliffordNorm_eq_one (R : spinGroup (TauCeti.realCliffordForm 3 0)) :
     CliffordAlgebra.cliffordNorm (TauCeti.realCliffordForm 3 0)
       (CliffordAlgebra.spinToLipschitz (TauCeti.realCliffordForm 3 0) R) = 1 := by
@@ -568,6 +640,7 @@ private lemma spinGroup_cliffordNorm_eq_one (R : spinGroup (TauCeti.realClifford
       CliffordAlgebra (TauCeti.realCliffordForm 3 0)) ∈ spinGroup (TauCeti.realCliffordForm 3 0) :=
     (CliffordAlgebra.coe_spinToLipschitz_apply (TauCeti.realCliffordForm 3 0) R).symm ▸ R.2
   exact (CliffordAlgebra.mem_spinGroup_iff_mem_even_and_cliffordNorm_eq_one l).1 hmem |>.2
+
 theorem spinGroup_reverse_mul_self (R : spinGroup (TauCeti.realCliffordForm 3 0)) :
     CliffordAlgebra.reverse (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) *
       (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) = 1 := by
@@ -576,6 +649,7 @@ theorem spinGroup_reverse_mul_self (R : spinGroup (TauCeti.realCliffordForm 3 0)
     (CliffordAlgebra.spinToLipschitz (TauCeti.realCliffordForm 3 0) R)
   rw [CliffordAlgebra.coe_spinToLipschitz_apply, spinGroup_cliffordNorm_eq_one R] at h
   simpa using h
+
 theorem spinGroup_self_mul_reverse (R : spinGroup (TauCeti.realCliffordForm 3 0)) :
     (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) *
       CliffordAlgebra.reverse (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) = 1 := by
@@ -584,6 +658,7 @@ theorem spinGroup_self_mul_reverse (R : spinGroup (TauCeti.realCliffordForm 3 0)
     (CliffordAlgebra.spinToLipschitz (TauCeti.realCliffordForm 3 0) R)
   rw [CliffordAlgebra.coe_spinToLipschitz_apply, spinGroup_cliffordNorm_eq_one R] at h
   simpa using h
+
 /-- Determinant of the `Spin(3)` vector rotation `spinThreeAct R` on `EuclideanSpace ℝ (Fin 3)`
 equals `1`. -/
 theorem det_spinThreeAct (R : spinGroup (TauCeti.realCliffordForm 3 0)) : LinearMap.det
@@ -608,6 +683,7 @@ theorem det_spinThreeAct (R : spinGroup (TauCeti.realCliffordForm 3 0)) : Linear
         (wEquiv.symm.symm : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] (Fin 3 → ℝ)) := by
     ext v i; simp [spinThreeAct_apply, wEquiv, Q]
   rw [hconj, LinearMap.det_conj _ wEquiv.symm]; exact hdet_spin
+
 private lemma spinThreeAct_mul_euclideanThreeVec (R : spinGroup (TauCeti.realCliffordForm 3 0))
     (a b : EuclideanSpace ℝ (Fin 3)) :
     (R : CliffordAlgebra (TauCeti.realCliffordForm 3 0)) *
@@ -621,6 +697,7 @@ private lemma spinThreeAct_mul_euclideanThreeVec (R : spinGroup (TauCeti.realCli
           CliffordAlgebra.reverse Rc := by rw [spinGroup_reverse_mul_self R]; noncomm_ring
     _ = (Rc * euclideanThreeVec a * CliffordAlgebra.reverse Rc) *
           (Rc * euclideanThreeVec b * CliffordAlgebra.reverse Rc) := by noncomm_ring
+
 /-- The `Spin(3)` rotation action preserves the 3D cross product:
 `R (a × b) R~ = (R a R~) × (R b R~)`. -/
 theorem spinThreeAct_cross3 (R : spinGroup (TauCeti.realCliffordForm 3 0))
@@ -645,6 +722,7 @@ theorem spinThreeAct_cross3 (R : spinGroup (TauCeti.realCliffordForm 3 0))
           (euclideanThreeVec (spinThreeAct R a) * euclideanThreeVec (spinThreeAct R b) -
             euclideanThreeVec (spinThreeAct R b) * euclideanThreeVec (spinThreeAct R a))) := by
         rw [spinThreeAct_mul_euclideanThreeVec R a b, spinThreeAct_mul_euclideanThreeVec R b a]
+
 /-- Normal transformation under a `Spin(3)` rotor for orthogonal vectors `v₁ ⊥ v₂`:
 `e₃ = -I₃ R v₁ v₂ R~ = R (v₁ × v₂) R~`. -/
 theorem normal_cross3_spinThreeAct_eq (R : spinGroup (TauCeti.realCliffordForm 3 0))
@@ -661,6 +739,7 @@ theorem normal_cross3_spinThreeAct_eq (R : spinGroup (TauCeti.realCliffordForm 3
   refine ⟨?_, (spinThreeAct_cross3 R v₁ v₂).symm⟩
   rw [euclideanThreeVec_cross3, euclideanThreeBivector_eq_mul_of_ortho hR12,
     spinThreeAct_mul_euclideanThreeVec R v₁ v₂]
+
 private lemma even_combo_mul_eq (a₁ a₂ a₃ b₁ b₂ b₃ c₀ c₁ c₂ c₃ : ℝ)
     (hq : (⟨0, -a₁, a₂, -a₃⟩ : Quaternion ℝ) * ⟨0, -b₁, b₂, -b₃⟩ = ⟨c₀, -c₁, c₂, -c₃⟩) :
     (a₁ • euclideanThreeB20 + a₂ • euclideanThreeB12 + a₃ • euclideanThreeB01) *

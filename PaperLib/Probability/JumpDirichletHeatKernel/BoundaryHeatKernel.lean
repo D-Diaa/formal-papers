@@ -99,6 +99,7 @@ def SatisfiesKimKimBoundaryBounds {d : ℕ} (β : ℝ≥0∞) (α γ : ℝ)
           0 < principalDirichletEigenvalue (pD D) D volume ∧
             SatisfiesLargeTimeSpectralBounds (pD D) D α
               (principalDirichletEigenvalue (pD D) D volume) T c)
+
 /-- Definitional unfolding of `ProbabilityTheory.SatisfiesKimKimBoundaryBounds`. -/
 @[grind =]
 lemma satisfiesKimKimBoundaryBounds_iff {d : ℕ} (β : ℝ≥0∞) (α γ : ℝ)

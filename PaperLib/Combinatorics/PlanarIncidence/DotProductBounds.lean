@@ -562,6 +562,7 @@ end TwoThirdsAndConjecture
 section BoundsWitnesses
 
 private noncomputable def e0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
+
 private noncomputable def e1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 (1 : ℝ)
 
 private lemma e0_ne_zero : e0 ≠ 0 := fun h ↦ by

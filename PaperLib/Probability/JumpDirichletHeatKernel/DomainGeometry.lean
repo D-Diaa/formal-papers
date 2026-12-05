@@ -77,8 +77,10 @@ noncomputable def boundaryDist (D : Set E) (x : E) : ℝ := Metric.infDist x D�
 
 /-- Definitional unfolding of `boundaryDist`. -/
 lemma boundaryDist_def (D : Set E) (x : E) : boundaryDist D x = Metric.infDist x Dᶜ := rfl
+
 /-- The boundary distance $\delta_D(x)$ is nonnegative. -/
 lemma boundaryDist_nonneg (D : Set E) (x : E) : 0 ≤ boundaryDist D x := Metric.infDist_nonneg
+
 /-- The boundary distance $\delta_D$ is $1$-Lipschitz. -/
 lemma lipschitzWith_boundaryDist (D : Set E) : LipschitzWith 1 (boundaryDist D) :=
   Metric.lipschitz_infDist_pt Dᶜ
@@ -283,21 +285,27 @@ noncomputable def ennrealAbsDiff (a b : ℝ≥0∞) : ℝ≥0∞ := max (a - b) 
 
 /-- Definitional unfolding of `ennrealAbsDiff`. -/
 lemma ennrealAbsDiff_def (a b : ℝ≥0∞) : ennrealAbsDiff a b = max (a - b) (b - a) := rfl
+
 /-- Symmetry of `ennrealAbsDiff`: $|a - b|_\infty = |b - a|_\infty$. -/
 lemma ennrealAbsDiff_symm (a b : ℝ≥0∞) : ennrealAbsDiff a b = ennrealAbsDiff b a :=
   max_comm (a - b) (b - a)
+
 /-- Extended absolute difference of an element with itself is $0$. -/
 @[simp] lemma ennrealAbsDiff_self (a : ℝ≥0∞) : ennrealAbsDiff a a = 0 := by
   simp [ennrealAbsDiff_def]
+
 /-- Extended absolute difference with $0$ on the right is the left argument. -/
 @[simp] lemma ennrealAbsDiff_zero_right (a : ℝ≥0∞) : ennrealAbsDiff a 0 = a := by
   simp [ennrealAbsDiff_def]
+
 /-- Extended absolute difference with $0$ on the left is the right argument. -/
 @[simp] lemma ennrealAbsDiff_zero_left (b : ℝ≥0∞) : ennrealAbsDiff 0 b = b := by
   simp [ennrealAbsDiff_def]
+
 /-- When $a \le b$, `ennrealAbsDiff a b` equals $b - a$. -/
 lemma ennrealAbsDiff_eq_sub_of_le {a b : ℝ≥0∞} (h : a ≤ b) : ennrealAbsDiff a b = b - a := by
   simp [ennrealAbsDiff_def, tsub_eq_zero_of_le h]
+
 /-- When $b \le a$, `ennrealAbsDiff a b` equals $a - b$. -/
 lemma ennrealAbsDiff_of_ge {a b : ℝ≥0∞} (h : b ≤ a) : ennrealAbsDiff a b = a - b := by
   simp [ennrealAbsDiff_def, tsub_eq_zero_of_le h]
@@ -424,12 +432,16 @@ variable {d : ℕ} {η r₀ Λ₀ : ℝ} {D : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- The Hölder exponent $\eta$ of a $C^{1,\eta}$ open set is positive. -/
 lemma IsC1HolderOpenSet.eta_pos (hD : IsC1HolderOpenSet η r₀ Λ₀ D) : 0 < η := hD.1
+
 /-- The Hölder exponent $\eta$ of a $C^{1,\eta}$ open set is at most $1$. -/
 lemma IsC1HolderOpenSet.eta_le_one (hD : IsC1HolderOpenSet η r₀ Λ₀ D) : η ≤ 1 := hD.2.1
+
 /-- The localization radius $r_0$ of a $C^{1,\eta}$ open set is positive. -/
 lemma IsC1HolderOpenSet.r0_pos (hD : IsC1HolderOpenSet η r₀ Λ₀ D) : 0 < r₀ := hD.2.2.1
+
 /-- The $C^{1,\eta}$ bound $\Lambda_0$ of a $C^{1,\eta}$ open set is positive. -/
 lemma IsC1HolderOpenSet.lambda_pos (hD : IsC1HolderOpenSet η r₀ Λ₀ D) : 0 < Λ₀ := hD.2.2.2.1
+
 /-- Every $C^{1,\eta}$ open set is open. -/
 lemma IsC1HolderOpenSet.isOpen (hD : IsC1HolderOpenSet η r₀ Λ₀ D) : IsOpen D := hD.2.2.2.2.1
 

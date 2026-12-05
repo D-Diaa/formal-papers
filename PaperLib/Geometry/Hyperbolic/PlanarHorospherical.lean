@@ -162,14 +162,18 @@ section PlanarRotations
 private lemma norm_sq_fin2 (x : ℝ²) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
   simp only [RCLike.inner_apply, conj_trivial]; ring
+
 private noncomputable def planarRotFun (α : ℝ) (x : ℝ²) : ℝ² :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm
     ![x 0 * Real.cos α - x 1 * Real.sin α, x 0 * Real.sin α + x 1 * Real.cos α]
+
 private lemma planarRotFun_zero (x : ℝ²) : planarRotFun 0 x = x := by
   ext i; fin_cases i <;> simp [planarRotFun]
+
 private lemma planarRotFun_add (α β : ℝ) (x : ℝ²) :
     planarRotFun (α + β) x = planarRotFun α (planarRotFun β x) := by
   ext i; fin_cases i <;> simp [planarRotFun, Real.cos_add, Real.sin_add] <;> ring
+
 /-- Planar counterclockwise rotation by angle `α : ℝ` as a linear isometry equivalence of `ℝ²`. -/
 noncomputable def planarRot (α : ℝ) : ℝ² ≃ₗᵢ[ℝ] ℝ² where
   toFun := planarRotFun α
@@ -183,25 +187,34 @@ noncomputable def planarRot (α : ℝ) : ℝ² ≃ₗᵢ[ℝ] ℝ² where
     change (x 0 * Real.cos α - x 1 * Real.sin α) ^ 2 +
         (x 0 * Real.sin α + x 1 * Real.cos α) ^ 2 = x 0 ^ 2 + x 1 ^ 2
     linear_combination (x 0 ^ 2 + x 1 ^ 2) * Real.cos_sq_add_sin_sq α)
+
 theorem planarRot_def (α : ℝ) (x : ℝ²) : planarRot α x = (EuclideanSpace.equiv (Fin 2) ℝ).symm
     ![x 0 * Real.cos α - x 1 * Real.sin α, x 0 * Real.sin α + x 1 * Real.cos α] := by rfl
+
 @[simp, grind =] theorem planarRot_zero_coord (α : ℝ) (x : ℝ²) :
     planarRot α x 0 = x 0 * Real.cos α - x 1 * Real.sin α := by rfl
+
 @[simp, grind =] theorem planarRot_one_coord (α : ℝ) (x : ℝ²) :
     planarRot α x 1 = x 0 * Real.sin α + x 1 * Real.cos α := by rfl
+
 @[simp, grind =] theorem planarRot_planarUnitVec (α θ : ℝ) :
     planarRot α (planarUnitVec θ) = planarUnitVec (θ + α) := by
   ext i; fin_cases i
   · simp [Real.cos_add]
   · simp [Real.sin_add]; ring
+
 @[simp, grind =] theorem planarRot_planarTangentVec (α θ : ℝ) :
     planarRot α (planarTangentVec θ) = planarTangentVec (θ + α) := by
   ext i; fin_cases i <;> simp [Real.cos_add, Real.sin_add] <;> ring
+
 @[simp, grind =] theorem planarRot_zero (x : ℝ²) : planarRot 0 x = x := planarRotFun_zero x
+
 theorem planarRot_add (α β : ℝ) (x : ℝ²) : planarRot (α + β) x = planarRot α (planarRot β x) :=
   planarRotFun_add α β x
+
 @[simp, grind =] theorem planarRot_symm_apply (α : ℝ) (x : ℝ²) :
     (planarRot α).symm x = planarRot (-α) x := by rfl
+
 /-- Every unit vector in `ℝ²` lies in `range planarUnitVec`. -/
 theorem exists_planarUnitVec_eq_of_norm_eq_one {e : ℝ²} (he : ‖e‖ = 1) :
     ∃ θ : ℝ, planarUnitVec θ = e := by
@@ -215,6 +228,7 @@ theorem exists_planarUnitVec_eq_of_norm_eq_one {e : ℝ²} (he : ‖e‖ = 1) :
     rw [planarUnitVec_zero_coord, Complex.cos_arg hz_ne, hznorm, div_one]
   · change planarUnitVec z.arg 1 = e 1
     rw [planarUnitVec_one_coord, Complex.sin_arg, hznorm, div_one]
+
 private lemma exists_norm_smul_planarUnitVec (v : ℝ²) : ∃ θ₀ : ℝ, v = ‖v‖ • planarUnitVec θ₀ := by
   by_cases hv : v = 0
   · exact ⟨0, by simp [hv]⟩
@@ -222,25 +236,33 @@ private lemma exists_norm_smul_planarUnitVec (v : ℝ²) : ∃ θ₀ : ℝ, v = 
     obtain ⟨θ₀, hθ₀⟩ := exists_planarUnitVec_eq_of_norm_eq_one (show ‖‖v‖⁻¹ • v‖ = 1 by
       rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hn, inv_mul_cancel₀ hn.ne'])
     exact ⟨θ₀, by rw [hθ₀, smul_smul, mul_inv_cancel₀ hn.ne', one_smul]⟩
+
 /-- Rotational self-map `(t, x) ↦ (t, planarRot α x)` of `hyperboloid ℝ²`. -/
 noncomputable def planarHyperboloidRot (α : ℝ) (ξ : hyperboloid ℝ²) : hyperboloid ℝ² :=
   ⟨((ξ : ℝ × ℝ²).1, planarRot α (ξ : ℝ × ℝ²).2), by
     have hq := (mem_hyperboloid.mp ξ.2).2; rw [minkowskiNormSq_def] at hq
     rw [mem_hyperboloid, minkowskiNormSq_def, LinearIsometryEquiv.norm_map]; exact ⟨time_pos ξ, hq⟩⟩
+
 theorem planarHyperboloidRot_def (α : ℝ) (ξ : hyperboloid ℝ²) :
     (planarHyperboloidRot α ξ : ℝ × ℝ²) = ((ξ : ℝ × ℝ²).1, planarRot α (ξ : ℝ × ℝ²).2) := by rfl
+
 @[simp, grind =] theorem fst_planarHyperboloidRot (α : ℝ) (ξ : hyperboloid ℝ²) :
     (planarHyperboloidRot α ξ : ℝ × ℝ²).1 = (ξ : ℝ × ℝ²).1 := by rfl
+
 @[simp, grind =] theorem snd_planarHyperboloidRot (α : ℝ) (ξ : hyperboloid ℝ²) :
     (planarHyperboloidRot α ξ : ℝ × ℝ²).2 = planarRot α (ξ : ℝ × ℝ²).2 := by rfl
+
 @[simp, grind =] theorem planarHyperboloidRot_zero (ξ : hyperboloid ℝ²) :
     planarHyperboloidRot 0 ξ = ξ := by apply Subtype.ext; apply Prod.ext <;> simp
+
 theorem planarHyperboloidRot_add (α β : ℝ) (ξ : hyperboloid ℝ²) :
     planarHyperboloidRot (α + β) ξ = planarHyperboloidRot α (planarHyperboloidRot β ξ) := by
   apply Subtype.ext; exact Prod.ext rfl (planarRot_add α β _)
+
 @[simp, grind =] theorem planarHyperboloidRot_neg_apply (α : ℝ) (ξ : hyperboloid ℝ²) :
     planarHyperboloidRot (-α) (planarHyperboloidRot α ξ) = ξ := by
   rw [← planarHyperboloidRot_add, neg_add_cancel, planarHyperboloidRot_zero]
+
 /-- Rotational isometry equivalence of `HyperboloidSpace ℝ²`. -/
 noncomputable def planarHyperboloidSpaceRot (α : ℝ) :
     HyperboloidSpace ℝ² ≃ᵢ HyperboloidSpace ℝ² where
@@ -253,12 +275,16 @@ noncomputable def planarHyperboloidSpaceRot (α : ℝ) :
         (ofHyperboloid (planarHyperboloidRot α q.toHyperboloid))) = Real.cosh (dist p q) := by
       rw [cosh_dist, cosh_dist]; simp [lorentzForm_apply]
     rw [← Real.arcosh_cosh dist_nonneg, hcosh, Real.arcosh_cosh dist_nonneg]
+
 theorem planarHyperboloidSpaceRot_def (α : ℝ) (p : HyperboloidSpace ℝ²) :
     planarHyperboloidSpaceRot α p = ofHyperboloid (planarHyperboloidRot α p.toHyperboloid) := by rfl
+
 @[simp, grind =] theorem toHyperboloid_planarHyperboloidSpaceRot (α : ℝ) (p : HyperboloidSpace ℝ²) :
     (planarHyperboloidSpaceRot α p).toHyperboloid = planarHyperboloidRot α p.toHyperboloid := by rfl
+
 @[simp, grind =] theorem planarHyperboloidSpaceRot_symm_apply (α : ℝ) (p : HyperboloidSpace ℝ²) :
     (planarHyperboloidSpaceRot α).symm p = planarHyperboloidSpaceRot (-α) p := by rfl
+
 /-- Rotational equivariance of `horoSupportKernel` along `planarUnitVec`. -/
 @[simp, grind =] theorem horoSupportKernel_planarHyperboloidRot (α : ℝ) (ξ : hyperboloid ℝ²)
     (θ : ℝ) : horoSupportKernel (planarHyperboloidRot α ξ) (planarUnitVec (θ + α)) =
@@ -274,63 +300,82 @@ section PlanarHoroCurve
 `A[φ](θ) = φ''(θ) - φ'(θ)^2 / (2 * φ(θ)) + (φ(θ) - φ(θ)⁻¹) / 2`. -/
 noncomputable def planarHoroCurvOp (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   deriv (deriv φ) θ - (deriv φ θ) ^ 2 / (2 * φ θ) + (φ θ - (φ θ)⁻¹) / 2
+
 theorem planarHoroCurvOp_def (φ : ℝ → ℝ) (θ : ℝ) : planarHoroCurvOp φ θ =
     deriv (deriv φ) θ - (deriv φ θ) ^ 2 / (2 * φ θ) + (φ θ - (φ θ)⁻¹) / 2 := by rfl
+
 /-- Bridge expressing `planarHoroCurvOp` via `horoTensorScalar`. -/
 theorem planarHoroCurvOp_eq_add_horoTensorScalar (φ : ℝ → ℝ) (θ : ℝ) :
     planarHoroCurvOp φ θ = deriv (deriv φ) θ + horoTensorScalar (φ θ) (deriv φ θ) := by
   rw [planarHoroCurvOp_def, horoTensorScalar_def, Real.norm_eq_abs, sq_abs]; ring
+
 /-- Hyperbolic radial cosine `cosh r(θ) = φ'(θ)^2 / (2 * φ(θ)) + (φ(θ) + φ(θ)⁻¹) / 2`. -/
 noncomputable def planarHoroRadCosh (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (deriv φ θ) ^ 2 / (2 * φ θ) + (φ θ + (φ θ)⁻¹) / 2
+
 theorem planarHoroRadCosh_def (φ : ℝ → ℝ) (θ : ℝ) :
     planarHoroRadCosh φ θ = (deriv φ θ) ^ 2 / (2 * φ θ) + (φ θ + (φ θ)⁻¹) / 2 := by rfl
+
 /-- An **admissible planar horospherical support function** is a `2π`-periodic `C²` strictly
 positive function `φ : ℝ → ℝ` with `0 < planarHoroCurvOp φ θ` everywhere. -/
 def IsPlanarHoroSupportFun (φ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 φ ∧ Function.Periodic φ (2 * Real.pi) ∧
     (∀ θ, 0 < φ θ) ∧ ∀ θ, 0 < planarHoroCurvOp φ θ
+
 theorem isPlanarHoroSupportFun_def (φ : ℝ → ℝ) : IsPlanarHoroSupportFun φ =
     (ContDiff ℝ 2 φ ∧ Function.Periodic φ (2 * Real.pi) ∧
       (∀ θ, 0 < φ θ) ∧ ∀ θ, 0 < planarHoroCurvOp φ θ) := by rfl
+
 @[simp, grind =] theorem isPlanarHoroSupportFun_iff {φ : ℝ → ℝ} : IsPlanarHoroSupportFun φ ↔
     ContDiff ℝ 2 φ ∧ Function.Periodic φ (2 * Real.pi) ∧
       (∀ θ, 0 < φ θ) ∧ ∀ θ, 0 < planarHoroCurvOp φ θ := by rfl
+
 theorem IsPlanarHoroSupportFun.contDiff {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     ContDiff ℝ 2 φ := (isPlanarHoroSupportFun_iff.mp hφ).1
+
 theorem IsPlanarHoroSupportFun.periodic {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     Function.Periodic φ (2 * Real.pi) := (isPlanarHoroSupportFun_iff.mp hφ).2.1
+
 theorem IsPlanarHoroSupportFun.pos {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     ∀ θ, 0 < φ θ := (isPlanarHoroSupportFun_iff.mp hφ).2.2.1
+
 theorem IsPlanarHoroSupportFun.curv_pos {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     ∀ θ, 0 < planarHoroCurvOp φ θ := (isPlanarHoroSupportFun_iff.mp hφ).2.2.2
+
 /-- Ambient Minkowski position vector of the planar horospherical boundary curve `X_φ(θ)`. -/
 noncomputable def planarHoroCurveVec (φ : ℝ → ℝ) (θ : ℝ) : ℝ × ℝ² :=
   (planarHoroRadCosh φ θ,
     (planarHoroRadCosh φ θ - φ θ) • planarUnitVec θ - deriv φ θ • planarTangentVec θ)
+
 theorem planarHoroCurveVec_def (φ : ℝ → ℝ) (θ : ℝ) : planarHoroCurveVec φ θ =
     (planarHoroRadCosh φ θ,
       (planarHoroRadCosh φ θ - φ θ) • planarUnitVec θ - deriv φ θ • planarTangentVec θ) := by rfl
+
 @[simp, grind =] theorem fst_planarHoroCurveVec (φ : ℝ → ℝ) (θ : ℝ) :
     (planarHoroCurveVec φ θ).1 = planarHoroRadCosh φ θ := by rfl
+
 @[simp, grind =] theorem snd_planarHoroCurveVec (φ : ℝ → ℝ) (θ : ℝ) : (planarHoroCurveVec φ θ).2 =
     (planarHoroRadCosh φ θ - φ θ) • planarUnitVec θ - deriv φ θ • planarTangentVec θ := by rfl
+
 private lemma one_le_planarHoroRadCosh {φ : ℝ → ℝ} {θ : ℝ} (hφ : 0 < φ θ) :
     1 ≤ planarHoroRadCosh φ θ := by
   have hdiff : planarHoroRadCosh φ θ - 1 = ((deriv φ θ) ^ 2 + (φ θ - 1) ^ 2) / (2 * φ θ) := by
     rw [planarHoroRadCosh_def]; field_simp [hφ.ne']; ring
   have hnn : 0 ≤ ((deriv φ θ) ^ 2 + (φ θ - 1) ^ 2) / (2 * φ θ) := by positivity
   linarith
+
 private lemma norm_sq_planar_combo (a b θ : ℝ) :
     ‖a • planarUnitVec θ - b • planarTangentVec θ‖ ^ 2 = a ^ 2 + b ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_right, inner_sub_right]
   simp only [real_inner_smul_left, real_inner_smul_right, inner_planarUnitVec_planarUnitVec,
     inner_planarUnitVec_planarTangentVec, inner_planarTangentVec_planarUnitVec,
     inner_planarTangentVec_planarTangentVec, sub_self, Real.cos_zero, Real.sin_zero]; ring
+
 private lemma lorentzForm_planarHoroCurveVec_self {φ : ℝ → ℝ} {θ : ℝ} (hφ : φ θ ≠ 0) :
     lorentzForm (planarHoroCurveVec φ θ) (planarHoroCurveVec φ θ) = -1 := by
   rw [lorentzForm_apply, fst_planarHoroCurveVec, snd_planarHoroCurveVec,
     real_inner_self_eq_norm_sq, norm_sq_planar_combo, planarHoroRadCosh_def]; field_simp [hφ]; ring
+
 /-- When `0 < φ θ`, `planarHoroCurveVec φ θ` lies on `hyperboloid ℝ²`. -/
 theorem planarHoroCurveVec_mem_hyperboloid {φ : ℝ → ℝ} {θ : ℝ} (hφ : 0 < φ θ) :
     planarHoroCurveVec φ θ ∈ hyperboloid ℝ² := by
@@ -338,52 +383,69 @@ theorem planarHoroCurveVec_mem_hyperboloid {φ : ℝ → ℝ} {θ : ℝ} (hφ : 
     norm_sq_planar_combo]
   refine ⟨zero_lt_one.trans_le (one_le_planarHoroRadCosh hφ), ?_⟩
   rw [planarHoroRadCosh_def]; field_simp [hφ.ne']; ring
+
 /-- The planar horospherical boundary curve on `hyperboloid ℝ²`. -/
 noncomputable def planarHoroCurve (φ : ℝ → ℝ) (hφ : ∀ θ, 0 < φ θ) (θ : ℝ) : hyperboloid ℝ² :=
   ⟨planarHoroCurveVec φ θ, planarHoroCurveVec_mem_hyperboloid (hφ θ)⟩
+
 theorem planarHoroCurve_def (φ : ℝ → ℝ) (hφ : ∀ θ, 0 < φ θ) (θ : ℝ) :
     (planarHoroCurve φ hφ θ : ℝ × ℝ²) = planarHoroCurveVec φ θ := by rfl
+
 @[simp, grind =] theorem coe_planarHoroCurve (φ : ℝ → ℝ) (hφ : ∀ θ, 0 < φ θ) (θ : ℝ) :
     (planarHoroCurve φ hφ θ : ℝ × ℝ²) = planarHoroCurveVec φ θ := by rfl
+
 /-- Contact identity `horoSupportKernel (planarHoroCurve φ hφ θ) (planarUnitVec θ) = φ θ`. -/
 @[simp, grind =] theorem horoSupportKernel_planarHoroCurve_self (φ : ℝ → ℝ) (hφ : ∀ θ, 0 < φ θ)
     (θ : ℝ) : horoSupportKernel (planarHoroCurve φ hφ θ) (planarUnitVec θ) = φ θ := by
   rw [horoSupportKernel_eq, coe_planarHoroCurve, fst_planarHoroCurveVec, snd_planarHoroCurveVec,
     inner_sub_left, real_inner_smul_left, real_inner_smul_left, inner_planarUnitVec_planarUnitVec,
     inner_planarTangentVec_planarUnitVec, sub_self, Real.cos_zero, Real.sin_zero]; ring
+
 /-- Unit Lorentzian tangent vector `T_φ(θ)` along `planarHoroCurveVec φ`. -/
 noncomputable def planarHoroUnitTangent (φ : ℝ → ℝ) (θ : ℝ) : ℝ × ℝ² :=
   (deriv φ θ / φ θ, (deriv φ θ / φ θ) • planarUnitVec θ - planarTangentVec θ)
+
 theorem planarHoroUnitTangent_def (φ : ℝ → ℝ) (θ : ℝ) : planarHoroUnitTangent φ θ =
     (deriv φ θ / φ θ, (deriv φ θ / φ θ) • planarUnitVec θ - planarTangentVec θ) := by rfl
+
 /-- Outward unit Lorentzian normal `N_φ(θ) = X_φ(θ) - φ(θ)⁻¹ • (1, e(θ))`. -/
 noncomputable def planarHoroNormal (φ : ℝ → ℝ) (θ : ℝ) : ℝ × ℝ² :=
   planarHoroCurveVec φ θ - (φ θ)⁻¹ • lightVec (planarUnitVec θ)
+
 theorem planarHoroNormal_def (φ : ℝ → ℝ) (θ : ℝ) :
     planarHoroNormal φ θ = planarHoroCurveVec φ θ - (φ θ)⁻¹ • lightVec (planarUnitVec θ) := by rfl
+
 /-- Hyperbolic support function `ũ_φ(θ) = -lorentzForm (1, 0) (planarHoroNormal φ θ)`. -/
 noncomputable def planarHypSupport (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -lorentzForm ((1 : ℝ), (0 : ℝ²)) (planarHoroNormal φ θ)
+
 theorem planarHypSupport_def (φ : ℝ → ℝ) (θ : ℝ) :
     planarHypSupport φ θ = -lorentzForm ((1 : ℝ), (0 : ℝ²)) (planarHoroNormal φ θ) := by rfl
+
 /-- Explicit algebraic formula `planarHypSupport φ θ = planarHoroRadCosh φ θ - (φ θ)⁻¹`. -/
 theorem planarHypSupport_eq (φ : ℝ → ℝ) (θ : ℝ) :
     planarHypSupport φ θ = planarHoroRadCosh φ θ - (φ θ)⁻¹ := by
   rw [planarHypSupport_def, planarHoroNormal_def, lorentzForm_apply]; simp [fst_planarHoroCurveVec]
+
 /-- Hyperbolic geodesic curvature `κ_φ(θ) = 1 + (φ(θ) * A[φ](θ))⁻¹`. -/
 noncomputable def planarGeodesicCurv (φ : ℝ → ℝ) (θ : ℝ) : ℝ := 1 + (φ θ * planarHoroCurvOp φ θ)⁻¹
+
 theorem planarGeodesicCurv_def (φ : ℝ → ℝ) (θ : ℝ) :
     planarGeodesicCurv φ θ = 1 + (φ θ * planarHoroCurvOp φ θ)⁻¹ := by rfl
+
 /-- Shifted geodesic curvature (horospherical curvature) `κ̃_φ(θ) = (φ(θ) * A[φ](θ))⁻¹`. -/
 noncomputable def planarShiftedGeodesicCurv (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (φ θ * planarHoroCurvOp φ θ)⁻¹
+
 theorem planarShiftedGeodesicCurv_def (φ : ℝ → ℝ) (θ : ℝ) :
     planarShiftedGeodesicCurv φ θ = (φ θ * planarHoroCurvOp φ θ)⁻¹ := by rfl
+
 /-- The planar horospherical unit tangent vector has unit spacelike Lorentz norm. -/
 @[grind =] theorem lorentzForm_planarHoroUnitTangent_self (φ : ℝ → ℝ) (θ : ℝ) :
     lorentzForm (planarHoroUnitTangent φ θ) (planarHoroUnitTangent φ θ) = 1 := by
   rw [lorentzForm_apply, planarHoroUnitTangent_def, real_inner_self_eq_norm_sq]
   have h := norm_sq_planar_combo (deriv φ θ / φ θ) 1 θ; simp only [one_smul, one_pow] at h; linarith
+
 /-- Whenever `φ θ ≠ 0`, `planarHoroNormal φ θ` has unit spacelike Lorentz norm. -/
 theorem lorentzForm_planarHoroNormal_self {φ : ℝ → ℝ} {θ : ℝ} (hφ : φ θ ≠ 0) :
     lorentzForm (planarHoroNormal φ θ) (planarHoroNormal φ θ) = 1 := by
@@ -400,6 +462,7 @@ theorem lorentzForm_planarHoroNormal_self {φ : ℝ → ℝ} {θ : ℝ} (hφ : �
   rw [planarHoroNormal_def]
   simp only [map_sub, map_smul, sub_apply, smul_apply, smul_eq_mul,
     lorentzForm_planarHoroCurveVec_self hφ, hxl, hlx, hll]; field_simp [hφ]; ring
+
 private lemma hasDerivAt_planarHoroRadCosh {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) {θ : ℝ}
     (hφ : φ θ ≠ 0) :
     HasDerivAt (planarHoroRadCosh φ) (deriv φ θ / φ θ * planarHoroCurvOp φ θ) θ := by
@@ -413,6 +476,7 @@ private lemma hasDerivAt_planarHoroRadCosh {φ : ℝ → ℝ} (hc2 : ContDiff �
     funext (planarHoroRadCosh_def φ)]
   refine (hterm1.add ((h1.add (h1.inv hφ)).div_const 2)).congr_deriv ?_
   rw [planarHoroCurvOp_def]; field_simp [hφ]; ring
+
 /-- **Velocity identity for `planarHoroCurveVec`**: for `ContDiff ℝ 2 φ` and `φ θ ≠ 0`,
 `X_φ'(θ) = A[φ](θ) • T_φ(θ)`. -/
 theorem hasDerivAt_planarHoroCurveVec {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) {θ : ℝ} (hφ : φ θ ≠ 0) :
@@ -435,12 +499,14 @@ theorem hasDerivAt_planarHoroCurveVec {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 �
     rw [planarHoroRadCosh_def, planarHoroCurvOp_def]; ring
   ext i; simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, PiLp.smul_apply, smul_eq_mul]
   linear_combination (planarTangentVec θ i) * hcoef2
+
 /-- **Squared Lorentzian speed of `planarHoroCurveVec`**. -/
 theorem lorentzForm_deriv_planarHoroCurveVec_self {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) {θ : ℝ}
     (hφ : φ θ ≠ 0) : lorentzForm (deriv (planarHoroCurveVec φ) θ)
       (deriv (planarHoroCurveVec φ) θ) = (planarHoroCurvOp φ θ) ^ 2 := by
   rw [(hasDerivAt_planarHoroCurveVec hc2 hφ).deriv]
   simp only [map_smul, smul_apply, smul_eq_mul, lorentzForm_planarHoroUnitTangent_self]; ring
+
 /-- **Weingarten equation for `planarHoroNormal`**: `N_φ'(θ) = (A[φ](θ) * κ_φ(θ)) • T_φ(θ)`. -/
 theorem hasDerivAt_planarHoroNormal {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) {θ : ℝ}
     (hφ : φ θ ≠ 0) (hA : planarHoroCurvOp φ θ ≠ 0) :
@@ -460,6 +526,7 @@ theorem hasDerivAt_planarHoroNormal {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ)
   · ext i; simp only [Prod.snd_sub, Prod.smul_snd, Prod.snd_add, planarHoroUnitTangent_def,
       planarGeodesicCurv_def, snd_lightVec, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply,
       Pi.inv_apply, smul_eq_mul]; field_simp [hφ, hA]; ring
+
 /-- **Exact pointwise Heintze–Karcher integrand identity**: for `φ θ ≠ 0` and
 `planarHoroCurvOp φ θ ≠ 0`, `((cosh r - ũ) / κ̃ - ũ) * A[φ] = (φ'' - φ'^2 / φ) * A[φ]`. -/
 theorem planar_heintze_karcher_integrand_eq {φ : ℝ → ℝ} {θ : ℝ} (hφ : φ θ ≠ 0)
@@ -478,11 +545,13 @@ end PlanarHoroCurve
 section PlanarHoroBody
 private lemma contDiff_one_deriv {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) : ContDiff ℝ 1 (deriv φ) :=
   (show ContDiff ℝ (1 + 1) φ from hc2).deriv'
+
 private lemma periodic_deriv_two_pi {f : ℝ → ℝ} (hf : Function.Periodic f (2 * Real.pi)) :
     Function.Periodic (deriv f) (2 * Real.pi) := fun x ↦ by
   have hshift : deriv (fun t ↦ f (t + 2 * Real.pi)) x = deriv f (x + 2 * Real.pi) := by
     simpa using deriv_comp_add_const f (2 * Real.pi) x
   rw [← hshift, show (fun t ↦ f (t + 2 * Real.pi)) = f from funext hf]
+
 private lemma periodic_planarHoroCurveVec {φ : ℝ → ℝ}
     (hper : Function.Periodic φ (2 * Real.pi)) :
     Function.Periodic (planarHoroCurveVec φ) (2 * Real.pi) := fun θ ↦ by
@@ -491,21 +560,25 @@ private lemma periodic_planarHoroCurveVec {φ : ℝ → ℝ}
     rw [planarHoroRadCosh_def, planarHoroRadCosh_def, hper θ, hd]
   rw [planarHoroCurveVec_def, planarHoroCurveVec_def, hc, hper θ, hd, planarUnitVec_add_two_pi,
     planarTangentVec_add_two_pi]
+
 private lemma exists_shift_mem_Icc (η θ : ℝ) :
     ∃ k : ℤ, θ - k * (2 * Real.pi) ∈ Icc η (η + 2 * Real.pi) :=
   ⟨⌊(θ - η) / (2 * Real.pi)⌋,
     by linarith [(le_div_iff₀ Real.two_pi_pos).mp (Int.floor_le ((θ - η) / (2 * Real.pi)))],
     by linarith [(div_lt_iff₀ Real.two_pi_pos).mp (Int.lt_floor_add_one ((θ - η) / (2 * Real.pi)))]⟩
+
 private lemma periodic_sub_int_mul {f : ℝ → ℝ} (hf : Function.Periodic f (2 * Real.pi))
     (k : ℤ) (θ : ℝ) : f θ = f (θ - k * (2 * Real.pi)) := by
   rw [show θ = (θ - k * (2 * Real.pi)) + k * (2 * Real.pi) by ring]
   simpa [mul_comm] using hf.int_mul k (θ - k * (2 * Real.pi))
+
 private lemma exists_forall_le_of_periodic {f : ℝ → ℝ} (hc : Continuous f)
     (hper : Function.Periodic f (2 * Real.pi)) : ∃ θ₀ : ℝ, ∀ t, f θ₀ ≤ f t := by
   obtain ⟨θ₀, -, hmin⟩ :=
     isCompact_Icc.exists_isMinOn ⟨0, le_rfl, Real.two_pi_pos.le⟩ hc.continuousOn
   exact ⟨θ₀, fun t ↦ by obtain ⟨k, hs⟩ := exists_shift_mem_Icc 0 t; rw [zero_add] at hs
                         exact (periodic_sub_int_mul hper k t).symm ▸ hmin hs⟩
+
 /-- **Strict supporting horoball inequality**: for `IsPlanarHoroSupportFun φ` and any `η : ℝ`,
 `horoSupportKernel (planarHoroCurve φ _ θ) (planarUnitVec η) < φ η` on `Ioo η (η + 2 * π)`. -/
 theorem horoSupportKernel_planarHoroCurve_lt {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ)
@@ -609,6 +682,7 @@ theorem horoSupportKernel_planarHoroCurve_lt {φ : ℝ → ℝ} (hφ : IsPlanarH
   refine lt_of_le_of_ne (ht_val ▸ ht_max ⟨hθ.1.le, hθ.2.le⟩) fun heq ↦
     hno_int_max θ hθ fun s hs ↦ ?_
   change g s ≤ g θ; rw [show g θ = φ η from heq, ← ht_val]; exact ht_max hs
+
 /-- **Global supporting horoball inequality**: for `IsPlanarHoroSupportFun φ` and all `θ, η : ℝ`,
 `horoSupportKernel (planarHoroCurve φ _ θ) (planarUnitVec η) ≤ φ η`. -/
 theorem horoSupportKernel_planarHoroCurve_le {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ)
@@ -627,17 +701,22 @@ theorem horoSupportKernel_planarHoroCurve_le {φ : ℝ → ℝ} (hφ : IsPlanarH
           horoSupportKernel (planarHoroCurve φ hφ.pos η) (planarUnitVec η) := hg_per η
       rw [heq, hpη, horoSupportKernel_planarHoroCurve_self]
     · exact (horoSupportKernel_planarHoroCurve_lt hφ ⟨hgt, hlt⟩).le
+
 /-- The reconstructed planar `h`-convex domain `{ξ | ∀ θ, horoSupportKernel ξ (e θ) ≤ φ θ}`. -/
 def planarHoroBody (φ : ℝ → ℝ) : Set (hyperboloid ℝ²) :=
   {ξ | ∀ θ : ℝ, horoSupportKernel ξ (planarUnitVec θ) ≤ φ θ}
+
 theorem planarHoroBody_def (φ : ℝ → ℝ) :
     planarHoroBody φ = {ξ | ∀ θ : ℝ, horoSupportKernel ξ (planarUnitVec θ) ≤ φ θ} := by rfl
+
 @[simp, grind =] theorem mem_planarHoroBody {φ : ℝ → ℝ} {ξ : hyperboloid ℝ²} :
     ξ ∈ planarHoroBody φ ↔ ∀ θ : ℝ, horoSupportKernel ξ (planarUnitVec θ) ≤ φ θ := by rfl
+
 /-- Every point of `planarHoroCurve φ` belongs to `planarHoroBody φ` when `φ` is admissible. -/
 theorem planarHoroCurve_mem_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) (θ : ℝ) :
     planarHoroCurve φ hφ.pos θ ∈ planarHoroBody φ :=
   fun η ↦ horoSupportKernel_planarHoroCurve_le hφ θ η
+
 private lemma planarHoroBody_eq_biInter_horoball {φ : ℝ → ℝ} (hpos : ∀ θ, 0 < φ θ) :
     planarHoroBody φ =
       ⋂ l ∈ (fun θ : ℝ ↦ (φ θ)⁻¹ • lightVec (planarUnitVec θ)) '' Set.univ, horoball l := by
@@ -651,6 +730,7 @@ private lemma planarHoroBody_eq_biInter_horoball {φ : ℝ → ℝ} (hpos : ∀ 
     rwa [show (φ θ)⁻¹ = Real.exp (-Real.log (φ θ)) by rw [Real.exp_neg, Real.exp_log (hpos θ)],
       ← horoballDir_eq_horoball (norm_planarUnitVec θ) (Real.log (φ θ)),
       mem_horoballDir, Real.exp_log (hpos θ)] at hmem
+
 /-- For any strictly positive profile `φ : ℝ → ℝ`, `planarHoroBody φ` is `h`-convex. -/
 theorem isHConvex_planarHoroBody {φ : ℝ → ℝ} (hpos : ∀ θ, 0 < φ θ) :
     IsHConvex (planarHoroBody φ) := by
@@ -659,6 +739,7 @@ theorem isHConvex_planarHoroBody {φ : ℝ → ℝ} (hpos : ∀ θ, 0 < φ θ) :
   rintro _ ⟨θ, -, rfl⟩
   exact smul_mem_positiveLightCone (inv_pos.mpr (hpos θ))
     (lightVec_mem_positiveLightCone (norm_planarUnitVec θ))
+
 /-- **Body reconstruction theorem**: for `IsPlanarHoroSupportFun φ`, `planarHoroBody φ` is an
 `h`-convex body in `hyperboloid ℝ²`. -/
 theorem isHConvexBody_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
@@ -740,6 +821,7 @@ theorem isHConvexBody_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSuppo
       fun ζ hζ ↦ (mem_innerParallel.mp hin) (Metric.ball_subset_closedBall hζ),
       Metric.isOpen_ball.preimage continuous_ofHyperboloid,
       by simpa [Metric.mem_ball] using hε_pos⟩⟩
+
 /-- **Exact support recovery on `planarHoroBody`**. -/
 @[grind =] theorem horoExpSupport_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ)
     (θ : ℝ) : horoExpSupport (planarHoroBody φ) (planarUnitVec θ) = φ θ := by
@@ -750,6 +832,7 @@ theorem isHConvexBody_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSuppo
   exact le_antisymm
     (csSup_le ⟨_, ξ₀, hξ₀_mem, rfl⟩ fun _ ⟨ξ, hξ, hEq⟩ ↦ hEq ▸ hξ θ)
     (hξ₀_val ▸ le_csSup ⟨φ θ, fun _ ⟨ξ, hξ, hEq⟩ ↦ hEq ▸ hξ θ⟩ ⟨ξ₀, hξ₀_mem, rfl⟩)
+
 /-- **Exact support recovery on the boundary curve `range (planarHoroCurve φ _)`**. -/
 @[grind =] theorem horoExpSupport_range_planarHoroCurve {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) (θ : ℝ) :
@@ -762,6 +845,7 @@ theorem isHConvexBody_planarHoroBody {φ : ℝ → ℝ} (hφ : IsPlanarHoroSuppo
       hEq ▸ horoSupportKernel_planarHoroCurve_le hφ η θ)
     (hξ₀_val ▸ le_csSup ⟨φ θ, fun _ ⟨_, ⟨η, rfl⟩, hEq⟩ ↦
       hEq ▸ horoSupportKernel_planarHoroCurve_le hφ η θ⟩ ⟨ξ₀, ⟨θ, rfl⟩, rfl⟩)
+
 /-- **Rotational equivariance of `planarHoroCurve`**. -/
 theorem planarHyperboloidRot_planarHoroCurve (α : ℝ) (φ : ℝ → ℝ) (hpos : ∀ θ, 0 < φ θ) (θ : ℝ) :
     planarHyperboloidRot α (planarHoroCurve φ hpos θ) =
@@ -771,6 +855,7 @@ theorem planarHyperboloidRot_planarHoroCurve (α : ℝ) (φ : ℝ → ℝ) (hpos
   have hc : planarHoroRadCosh (fun t ↦ φ (t - α)) (θ + α) = planarHoroRadCosh φ θ := by
     rw [planarHoroRadCosh_def, planarHoroRadCosh_def, hd, add_sub_cancel_right]
   apply Subtype.ext; exact Prod.ext (by simp [hc]) (by simp [hc, hd, map_sub, map_smul])
+
 private lemma isPlanarHoroSupportFun_shift {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) (α : ℝ) :
     IsPlanarHoroSupportFun (fun t ↦ φ (t - α)) := by
   rw [isPlanarHoroSupportFun_iff]
@@ -782,6 +867,7 @@ private lemma isPlanarHoroSupportFun_shift {φ : ℝ → ℝ} (hφ : IsPlanarHor
     fun t ↦ hφ.pos (t - α), fun t ↦ ?_⟩
   · dsimp only; rw [show t + 2 * Real.pi - α = (t - α) + 2 * Real.pi by ring, hφ.periodic]
   · rw [planarHoroCurvOp_def, hd2, hd1]; exact hφ.curv_pos (t - α)
+
 /-- **Rotational symmetry characterization for `planarHoroBody`**. -/
 theorem image_planarHyperboloidRot_planarHoroBody_eq_self_iff {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) (α : ℝ) :
@@ -799,6 +885,7 @@ theorem image_planarHyperboloidRot_planarHoroBody_eq_self_iff {φ : ℝ → ℝ}
     rw [horoExpSupport_planarHoroBody (isPlanarHoroSupportFun_shift hφ α),
       horoExpSupport_planarHoroBody hφ, add_sub_cancel_right] at hsup; exact hsup.symm
   · congr 1; ext t; simpa using (hper (t - α)).symm
+
 /-- **Rotational symmetry characterization for `range (planarHoroCurve φ _)`**. -/
 theorem image_planarHyperboloidRot_range_planarHoroCurve_eq_self_iff {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) (α : ℝ) :
@@ -824,18 +911,22 @@ end PlanarHoroBody
 section GeodesicBallAndHK
 /-- Horospherical support profile `α * cos (θ - θ₀) + β` of a planar hyperbolic geodesic ball. -/
 noncomputable def planarGeodesicBallSupport (α θ₀ β θ : ℝ) : ℝ := α * Real.cos (θ - θ₀) + β
+
 theorem planarGeodesicBallSupport_def (α θ₀ β θ : ℝ) :
     planarGeodesicBallSupport α θ₀ β θ = α * Real.cos (θ - θ₀) + β := by rfl
+
 private lemma deriv_planarGeodesicBallSupport (α θ₀ β : ℝ) :
     deriv (planarGeodesicBallSupport α θ₀ β) = fun θ ↦ -α * Real.sin (θ - θ₀) := funext fun θ ↦ by
   rw [show planarGeodesicBallSupport α θ₀ β = fun t ↦ α * Real.cos (t - θ₀) + β from
     funext (planarGeodesicBallSupport_def α θ₀ β)]
   exact (((((hasDerivAt_id' θ).sub_const θ₀).cos.const_mul α).add_const β).congr_deriv
     (by ring)).deriv
+
 private lemma deriv2_planarGeodesicBallSupport (α θ₀ β θ : ℝ) :
     deriv (deriv (planarGeodesicBallSupport α θ₀ β)) θ = -α * Real.cos (θ - θ₀) := by
   rw [deriv_planarGeodesicBallSupport]
   exact (((((hasDerivAt_id' θ).sub_const θ₀).sin).const_mul (-α)).congr_deriv (by ring)).deriv
+
 /-- **Constant curvature-product identity for `planarGeodesicBallSupport`**. -/
 theorem planarGeodesicBallSupport_mul_planarHoroCurvOp {α θ₀ β θ : ℝ}
     (h : planarGeodesicBallSupport α θ₀ β θ ≠ 0) :
@@ -844,6 +935,7 @@ theorem planarGeodesicBallSupport_mul_planarHoroCurvOp {α θ₀ β θ : ℝ}
   rw [planarHoroCurvOp_def, deriv2_planarGeodesicBallSupport, deriv_planarGeodesicBallSupport]
   field_simp [h]; rw [planarGeodesicBallSupport_def]
   linear_combination -(α ^ 2 * Real.cos_sq_add_sin_sq (θ - θ₀))
+
 /-- **Admissibility criterion for `planarGeodesicBallSupport`**: `√(1 + α^2) < β`. -/
 theorem isPlanarHoroSupportFun_planarGeodesicBallSupport_iff (α θ₀ β : ℝ) :
     IsPlanarHoroSupportFun (planarGeodesicBallSupport α θ₀ β) ↔ Real.sqrt (1 + α ^ 2) < β := by
@@ -873,6 +965,7 @@ theorem isPlanarHoroSupportFun_planarGeodesicBallSupport_iff (α θ₀ β : ℝ)
     · have hprod := planarGeodesicBallSupport_mul_planarHoroCurvOp (hpos θ).ne'
       exact pos_of_mul_pos_right (by linarith : 0 < planarGeodesicBallSupport α θ₀ β θ *
         planarHoroCurvOp (planarGeodesicBallSupport α θ₀ β) θ) (hpos θ).le
+
 /-- **Closed geodesic ball characterization**: for `IsPlanarHoroSupportFun φ`, `planarHoroBody φ`
 is a positive-radius closed geodesic ball iff `φ = planarGeodesicBallSupport α θ₀ β` with
 `√(1 + α^2) < β`. -/
@@ -926,17 +1019,20 @@ theorem planarHoroBody_eq_closedBall_iff {φ : ℝ → ℝ} (hφ : IsPlanarHoroS
         show θ₀ - θ = -(θ - θ₀) by ring, Real.cos_neg]; field_simp [hs_pos.ne']; ring
     refine ⟨fun h e he ↦ ?_, fun h θ ↦ hval θ ▸ h _ (norm_planarUnitVec θ)⟩
     obtain ⟨θ, rfl⟩ := exists_planarUnitVec_eq_of_norm_eq_one he; rw [hval θ]; exact h θ
+
 private lemma memLp_two_ofReal_comp {u : ℝ → ℝ} (hu : Continuous u) :
     MemLp (fun x : ℝ ↦ (u x : ℂ)) 2 (volume.restrict (Ioc 0 (2 * Real.pi))) := by
   have hc : Continuous (fun x : ℝ ↦ (u x : ℂ)) := Complex.continuous_ofReal.comp hu
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hc.continuousOn
   refine MemLp.of_bound hc.aestronglyMeasurable C ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx; exact hC x (Ioc_subset_Icc_self hx)
+
 private lemma integral_deriv_eq_zero_of_periodic {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hper : Function.Periodic f (2 * Real.pi)) : ∫ θ in (0)..(2 * Real.pi), deriv f θ = 0 := by
   rw [integral_eq_sub_of_hasDerivAt (fun θ _ ↦ (hf.differentiable one_ne_zero θ).hasDerivAt)
     ((hf.continuous_deriv le_rfl).intervalIntegrable _ _)]
   have hp := hper 0; rw [zero_add] at hp; linarith
+
 private lemma fourier_deriv_norm_sq {u : ℝ → ℝ} (hu : ContDiff ℝ 1 u)
     (hper : Function.Periodic u (2 * Real.pi)) (n : ℤ) :
     ‖fourierCoeffOn Real.two_pi_pos (fun x ↦ Complex.ofReal (deriv u x)) n‖ ^ 2 =
@@ -965,6 +1061,7 @@ private lemma fourier_deriv_norm_sq {u : ℝ → ℝ} (hu : ContDiff ℝ 1 u)
         Complex.I * (n : ℂ) * fourierCoeffOn Real.two_pi_pos (fun x ↦ Complex.ofReal (u x)) n := by
       rw [hfd]; push_cast; field_simp [hpi_ne, hn_ne, Complex.I_ne_zero]
     rw [hrel, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_intCast, mul_pow, sq_abs]
+
 private lemma hasSum_fourier_wirtinger_diff {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
     (hper : Function.Periodic g (2 * Real.pi)) (hmean : ∫ θ in (0)..(2 * Real.pi), g θ = 0) :
     (fourierCoeffOn Real.two_pi_pos (fun x ↦ Complex.ofReal (g x)) 0 = 0) ∧
@@ -1002,6 +1099,7 @@ private lemma hasSum_fourier_wirtinger_diff {g : ℝ → ℝ} (hg : ContDiff ℝ
   · have h1 : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn0
     have hsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith [sq_abs (n : ℝ)]
     exact mul_nonneg (by linarith) (sq_nonneg _)
+
 /-- **Sharp `2π`-periodic Wirtinger inequality**: for `2π`-periodic `C¹` zero-mean `g : ℝ → ℝ`,
 `∫ θ in (0)..(2 * π), g(θ)^2 ≤ ∫ θ in (0)..(2 * π), g'(θ)^2`. -/
 theorem integral_sq_le_integral_deriv_sq_of_periodic {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
@@ -1018,6 +1116,7 @@ theorem integral_sq_le_integral_deriv_sq_of_periodic {g : ℝ → ℝ} (hg : Con
     (((hg.continuous_deriv le_rfl).pow 2).intervalIntegrable _ _)
     ((hg.continuous.pow 2).intervalIntegrable _ _)] at hint_nn
   linarith
+
 /-- Nonnegativity form of the `2π`-periodic Wirtinger inequality. -/
 theorem integral_deriv_sq_sub_sq_nonneg_of_periodic {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
     (hper : Function.Periodic g (2 * Real.pi)) (hmean : ∫ θ in (0)..(2 * Real.pi), g θ = 0) :
@@ -1026,6 +1125,7 @@ theorem integral_deriv_sq_sub_sq_nonneg_of_periodic {g : ℝ → ℝ} (hg : Cont
     (((hg.continuous_deriv le_rfl).pow 2).intervalIntegrable _ _)
     ((hg.continuous.pow 2).intervalIntegrable _ _)]
   linarith [integral_sq_le_integral_deriv_sq_of_periodic hg hper hmean]
+
 /-- **Equality characterization in the `2π`-periodic Wirtinger inequality**: for a `2π`-periodic
 `C¹` zero-mean `g : ℝ → ℝ`, `∫_0^{2π} (g'^2 - g^2) = 0` iff `g(θ) = a * cos θ + b * sin θ`. -/
 theorem integral_deriv_sq_sub_sq_eq_zero_iff_of_periodic {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g)
@@ -1107,6 +1207,7 @@ theorem integral_deriv_sq_sub_sq_eq_zero_iff_of_periodic {g : ℝ → ℝ} (hg :
     have hc4 : Real.cos (2 * (2 * Real.pi)) = 1 := by
       rw [Real.cos_two_mul, Real.cos_two_pi]; norm_num
     simp [G, hs4, hc4]
+
 /-- **Exact divergence identity for the planar Heintze–Karcher integrand**. -/
 theorem planar_horo_divergence_identity {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2 φ) {θ : ℝ}
     (hpos : 0 < φ θ) :
@@ -1123,6 +1224,7 @@ theorem planar_horo_divergence_identity {φ : ℝ → ℝ} (hc2 : ContDiff ℝ 2
       deriv φ / fun y ↦ 2 * φ y) = fun t ↦ φ t * deriv φ t / 2 - (deriv φ t) ^ 3 / (2 * φ t) -
       deriv φ t / (2 * φ t) := rfl
   rw [← hfn, hP.deriv, planarHoroCurvOp_def]; simp only [Pi.pow_apply]; field_simp [hpos.ne']; ring
+
 private lemma hk_integral_eq_wirtinger {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     ∫ θ in (0)..(2 * Real.pi),
         (deriv (deriv φ) θ - (deriv φ θ) ^ 2 / φ θ) * planarHoroCurvOp φ θ =
@@ -1144,6 +1246,7 @@ private lemma hk_integral_eq_wirtinger {φ : ℝ → ℝ} (hφ : IsPlanarHoroSup
     ((((hc1_d.continuous_deriv le_rfl).pow 2).sub (hc1_d.continuous.pow 2)).intervalIntegrable _ _)
     ((hP_c1.continuous_deriv le_rfl).intervalIntegrable _ _),
     integral_deriv_eq_zero_of_periodic hP_c1 hP_per, add_zero]
+
 private lemma hk_geom_integral_eq_analytic {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     ∫ θ in (0)..(2 * Real.pi),
         ((planarHoroRadCosh φ θ - planarHypSupport φ θ) / planarShiftedGeodesicCurv φ θ -
@@ -1151,6 +1254,7 @@ private lemma hk_geom_integral_eq_analytic {φ : ℝ → ℝ} (hφ : IsPlanarHor
       ∫ θ in (0)..(2 * Real.pi),
         (deriv (deriv φ) θ - (deriv φ θ) ^ 2 / φ θ) * planarHoroCurvOp φ θ := by
   congr 1; ext θ; exact planar_heintze_karcher_integrand_eq (hφ.pos θ).ne' (hφ.curv_pos θ).ne'
+
 /-- **Planar hyperbolic Heintze–Karcher inequality (analytic support-function form)**. -/
 theorem planar_hyperbolic_heintze_karcher {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     0 ≤ ∫ θ in (0)..(2 * Real.pi),
@@ -1159,12 +1263,14 @@ theorem planar_hyperbolic_heintze_karcher {φ : ℝ → ℝ} (hφ : IsPlanarHoro
   exact integral_deriv_sq_sub_sq_nonneg_of_periodic (contDiff_one_deriv hφ.contDiff)
     (periodic_deriv_two_pi hφ.periodic)
     (integral_deriv_eq_zero_of_periodic (hφ.contDiff.of_le (by norm_num)) hφ.periodic)
+
 /-- **Planar hyperbolic Heintze–Karcher inequality (geometric curvature form)**. -/
 theorem planar_hyperbolic_heintze_karcher_geom {φ : ℝ → ℝ} (hφ : IsPlanarHoroSupportFun φ) :
     0 ≤ ∫ θ in (0)..(2 * Real.pi),
       ((planarHoroRadCosh φ θ - planarHypSupport φ θ) / planarShiftedGeodesicCurv φ θ -
         planarHypSupport φ θ) * planarHoroCurvOp φ θ := by
   rw [hk_geom_integral_eq_analytic hφ]; exact planar_hyperbolic_heintze_karcher hφ
+
 /-- **Equality rigidity in the planar hyperbolic Heintze–Karcher inequality (analytic form)**. -/
 theorem planar_hyperbolic_heintze_karcher_eq_zero_iff {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) :
@@ -1203,6 +1309,7 @@ theorem planar_hyperbolic_heintze_karcher_eq_zero_iff {φ : ℝ → ℝ}
       (hφ_eq ▸ hφ), fun θ ↦ congrFun hφ_eq θ⟩
   · refine ⟨α * Real.sin θ₀, -α * Real.cos θ₀, fun θ ↦ ?_⟩
     rw [funext hEq, deriv_planarGeodesicBallSupport]; dsimp only; rw [Real.sin_sub]; ring
+
 /-- **Equality rigidity in the planar hyperbolic Heintze–Karcher inequality (geometric form)**. -/
 theorem planar_hyperbolic_heintze_karcher_geom_eq_zero_iff {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) :
@@ -1212,6 +1319,7 @@ theorem planar_hyperbolic_heintze_karcher_geom_eq_zero_iff {φ : ℝ → ℝ}
       ∃ α θ₀ β : ℝ, Real.sqrt (1 + α ^ 2) < β ∧
         ∀ θ, φ θ = planarGeodesicBallSupport α θ₀ β θ := by
   rw [hk_geom_integral_eq_analytic hφ]; exact planar_hyperbolic_heintze_karcher_eq_zero_iff hφ
+
 /-- **Geometric closed-ball rigidity of the planar hyperbolic Heintze–Karcher inequality**. -/
 theorem planar_hyperbolic_heintze_karcher_eq_zero_iff_closedBall {φ : ℝ → ℝ}
     (hφ : IsPlanarHoroSupportFun φ) :
@@ -1248,6 +1356,7 @@ theorem isPlanarHoroSupportFun_offCenterBall_witness :
       ⟨1, 0, 2, hsqrt, fun θ ↦ congrFun hφ_eq θ⟩
   exact ⟨hadm, by simp [φ]; norm_num,
     (planar_hyperbolic_heintze_karcher_eq_zero_iff_closedBall hadm).mp hhk, hhk⟩
+
 /-- **Non-ball smooth uniformly `h`-convex witness**: `φ(θ) = 2 + (1 / 10) * cos (2 * θ)` is an
 admissible `π`-periodic support function whose reconstructed body has half-turn symmetry, is not a
 closed geodesic ball, and has strictly positive Heintze–Karcher integral. -/
@@ -1310,6 +1419,7 @@ theorem isPlanarHoroSupportFun_nonBall_witness :
   exact ⟨hadm, (image_planarHyperboloidRot_planarHoroBody_eq_self_iff hadm Real.pi).mpr hper_pi,
     fun h ↦ hnot_ball_prof ((planarHoroBody_eq_closedBall_iff hadm).mp h),
     lt_of_le_of_ne (planar_hyperbolic_heintze_karcher hadm) (Ne.symm hhk_ne)⟩
+
 /-- **Horospherical degeneracy sharpness witness**: `φ(θ) = cos θ + √2` is smooth, `2π`-periodic,
 and strictly positive everywhere, yet `planarHoroCurvOp φ θ = 0` identically for all `θ : ℝ`. -/
 theorem planarHoroCurvOp_horosphereLimit_eq_zero :

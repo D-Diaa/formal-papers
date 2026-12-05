@@ -49,6 +49,7 @@ namespace OrderedSum
 
 /-- Left injection into `OrderedSum M₁ M₂`. -/
 @[expose] def inl {M₁ : Type w} {M₂ : Type w'} (x : M₁) : OrderedSum M₁ M₂ := ⟨.inl x⟩
+
 /-- Right injection into `OrderedSum M₁ M₂`. -/
 @[expose] def inr {M₁ : Type w} {M₂ : Type w'} (y : M₂) : OrderedSum M₁ M₂ := ⟨.inr y⟩
 

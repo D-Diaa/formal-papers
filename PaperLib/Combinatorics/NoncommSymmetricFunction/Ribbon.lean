@@ -37,15 +37,21 @@ section Coarsening
 def nearConcatGen {α : Type*} [Add α] : List α → List α → List α
   | [], l₂ => l₂ | [a], [] => [a] | [a], b :: l₂ => (a + b) :: l₂
   | a :: b :: l₁, l₂ => a :: nearConcatGen (b :: l₁) l₂
+
 /-- Near-concatenation $\alpha \odot \beta$ of two strong compositions. -/
 def nearConcat (α β : List ℕ+) : List ℕ+ := nearConcatGen α β
+
 /-- Definitional expansion of `NSym.nearConcat`. -/
 theorem nearConcat_def (α β : List ℕ+) : nearConcat α β = nearConcatGen α β := rfl
+
 @[simp] theorem nearConcat_nil_left (β : List ℕ+) : nearConcat [] β = β := rfl
+
 @[simp] theorem nearConcat_nil_right : ∀ α : List ℕ+, nearConcat α [] = α
   | [] => rfl | [_] => rfl | a :: b :: t => congrArg (a :: ·) (nearConcat_nil_right (b :: t))
+
 @[simp] theorem nearConcat_singleton_cons (a b : ℕ+) (β : List ℕ+) :
     nearConcat [a] (b :: β) = (a + b) :: β := rfl
+
 /-- Near-concatenation preserves composition weight: $|\alpha \odot \beta| = |\alpha| + |\beta|$. -/
 @[simp] theorem compWeight_nearConcat : ∀ α β : List ℕ+,
     compWeight (nearConcat α β) = compWeight α + compWeight β
@@ -53,6 +59,7 @@ theorem nearConcat_def (α β : List ℕ+) : nearConcat α β = nearConcatGen α
   | a :: b :: t, β => by
       have ih := compWeight_nearConcat (b :: t) β
       change compWeight (a :: nearConcat (b :: t) β) = _; simp only [compWeight_cons, ih]; omega
+
 /-- Length of $\alpha \odot \beta$ for nonempty compositions: $\ell(\alpha) + \ell(\beta) - 1$. -/
 theorem length_nearConcat {α β : List ℕ+} (hα : α ≠ []) (hβ : β ≠ []) :
     (nearConcat α β).length = α.length + β.length - 1 := by
@@ -62,26 +69,32 @@ theorem length_nearConcat {α β : List ℕ+} (hα : α ≠ []) (hβ : β ≠ []
   | a :: b :: t =>
       have ih := length_nearConcat (α := b :: t) (β := β) (List.cons_ne_nil _ _) hβ
       change (a :: nearConcat (b :: t) β).length = _; simp only [List.length_cons] at ih ⊢; omega
+
 /-- Near-concatenation $l_1 \odot l_2$ of two integer lists. -/
 def nearConcatInt (l₁ l₂ : List ℤ) : List ℤ := nearConcatGen l₁ l₂
+
 /-- Definitional expansion of `NSym.nearConcatInt`. -/
 theorem nearConcatInt_def (l₁ l₂ : List ℤ) : nearConcatInt l₁ l₂ = nearConcatGen l₁ l₂ := rfl
 
 /-- Shift a finite set of natural indices down by $1$, discarding $0$. -/
 def shiftSet (S : Finset ℕ) : Finset ℕ := (S.filter (0 < ·)).image (· - 1)
+
 private lemma mem_shiftSet {S : Finset ℕ} {k : ℕ} : k ∈ shiftSet S ↔ k + 1 ∈ S := by
   simp only [shiftSet, mem_image, mem_filter]
   exact ⟨fun ⟨m, ⟨hm, _⟩, hk⟩ ↦ by rwa [show k + 1 = m by omega],
     fun h ↦ ⟨k + 1, ⟨h, by omega⟩, by omega⟩⟩
+
 private lemma shiftSet_iter (d : ℕ) (S : Finset ℕ) : ∀ k, k ∈ shiftSet^[d] S ↔ d + k ∈ S := by
   induction d generalizing S with
   | zero => intro k; simp
   | succ d ih => intro k; rw [Function.iterate_succ_apply, ih, mem_shiftSet,
                               show d + k + 1 = d + 1 + k by omega]
+
 private lemma filter_lt_succ (n : ℕ) (S : Finset ℕ) : S.filter (· < n + 1) =
     (if 0 ∈ S then {0} else ∅) ∪ ((shiftSet S).filter (· < n)).image (· + 1) := by
   ext j; simp only [mem_filter, mem_union, mem_image, mem_shiftSet]
   cases j <;> by_cases h0 : 0 ∈ S <;> simp [h0]
+
 private lemma card_filter_lt_succ (n : ℕ) (S : Finset ℕ) : (S.filter (· < n + 1)).card =
     (if 0 ∈ S then 1 else 0) + ((shiftSet S).filter (· < n)).card := by
   rw [filter_lt_succ, card_union_of_disjoint (by split_ifs <;> simp),
@@ -92,19 +105,23 @@ def coarsenStep {α : Type*} [Add α] : α → List α → Finset ℕ → List �
   | a, [], _ => [a]
   | a, b :: rest, S => if 0 ∈ S then coarsenStep (a + b) rest (shiftSet S)
       else a :: coarsenStep b rest (shiftSet S)
+
 /-- Generic list coarsening $\Theta(l, S)$ over any additive type. -/
 def coarsenGen {α : Type*} [Add α] : List α → Finset ℕ → List α
   | [], _ => [] | a :: rest, S => coarsenStep a rest S
+
 private lemma coarsenStep_ne_nil {α : Type*} [Add α] (a : α) (rest : List α) (S : Finset ℕ) :
     coarsenStep a rest S ≠ [] := by
   induction rest generalizing a S with
   | nil => exact List.cons_ne_nil _ _
   | cons b t ih => rw [coarsenStep]; split_ifs <;> [exact ih _ _; exact List.cons_ne_nil _ _]
+
 private lemma coarsenStep_empty {α : Type*} [Add α] (a : α) (rest : List α) :
     coarsenStep a rest ∅ = a :: rest := by
   induction rest generalizing a with
   | nil => rfl
   | cons b t ih => simp [coarsenStep, show shiftSet ∅ = ∅ by ext k; simp [mem_shiftSet], ih]
+
 private lemma coarsenStep_map {α β : Type*} [Add α] [Add β] (f : α → β)
     (hf : ∀ x y, f (x + y) = f x + f y) (a : α) (rest : List α) (S : Finset ℕ) :
     (coarsenStep a rest S).map f = coarsenStep (f a) (rest.map f) S := by
@@ -112,6 +129,7 @@ private lemma coarsenStep_map {α β : Type*} [Add α] [Add β] (f : α → β)
   | nil => rfl
   | cons b t ih => rw [coarsenStep, List.map_cons, coarsenStep]; split_ifs <;>
                    [rw [ih, hf]; rw [List.map_cons, ih]]
+
 private lemma coarsenStep_congr {α : Type*} [Add α] (a : α) (rest : List α) {S T : Finset ℕ}
     (h : ∀ j < rest.length, j ∈ S ↔ j ∈ T) : coarsenStep a rest S = coarsenStep a rest T := by
   induction rest generalizing a S T with
@@ -122,11 +140,13 @@ private lemma coarsenStep_congr {α : Type*} [Add α] (a : α) (rest : List α) 
       rw [coarsenStep, coarsenStep]; by_cases hS : 0 ∈ S
       · rw [ite_eq_left hS, ite_eq_left ((h 0 (Nat.zero_lt_succ _)).mp hS), ih (a + b) hr]
       · rw [ite_eq_right hS, ite_eq_right (mt (h 0 (Nat.zero_lt_succ _)).mpr hS), ih b hr]
+
 private lemma sum_coarsenStep (a : ℤ) (rest : List ℤ) (S : Finset ℕ) :
     (coarsenStep a rest S).sum = a + rest.sum := by
   induction rest generalizing a S with
   | nil => simp [coarsenStep]
   | cons b t ih => rw [coarsenStep]; split_ifs <;> [simp [ih, add_assoc]; simp [ih]]
+
 private lemma length_coarsenStep {α : Type*} [Add α] (a : α) (rest : List α) (S : Finset ℕ) :
     (coarsenStep a rest S).length + (S.filter (· < rest.length)).card = rest.length + 1 := by
   induction rest generalizing a S with
@@ -135,11 +155,13 @@ private lemma length_coarsenStep {α : Type*} [Add α] (a : α) (rest : List α)
       rw [coarsenStep, List.length_cons, card_filter_lt_succ]; split_ifs
       · have := ih (a + b) (shiftSet S); omega
       · have := ih b (shiftSet S); simp; omega
+
 private lemma coarsenStep_add_head {α : Type*} [AddSemigroup α] (c a : α) (rest : List α)
     (S : Finset ℕ) : coarsenStep (c + a) rest S = nearConcatGen [c] (coarsenStep a rest S) := by
   induction rest generalizing a S with
   | nil => rfl
   | cons b t ih => rw [coarsenStep, coarsenStep]; split_ifs <;> [rw [add_assoc, ih]; rfl]
+
 private lemma coarsenStep_append {α : Type*} [AddSemigroup α] (a : α) (t : List α) (b : α)
     (u : List α) (S : Finset ℕ) :
     coarsenStep a (t ++ b :: u) S = if t.length ∈ S then
@@ -159,6 +181,7 @@ private lemma coarsenStep_append {α : Type*} [AddSemigroup α] (a : α) (t : Li
         · cases hc : coarsenStep c t (shiftSet S) with
           | nil => exact absurd hc (coarsenStep_ne_nil _ _ _) | cons _ _ => rfl
         · rfl
+
 private lemma coarsenStep_pnat_inj (a : ℕ+) (rest : List ℕ+) {S T : Finset ℕ}
     (hEq : coarsenStep a rest S = coarsenStep a rest T) : ∀ j < rest.length, j ∈ S ↔ j ∈ T := by
   have hhd : ∀ (a : ℕ+) (rest : List ℕ+) (U : Finset ℕ) x t,
@@ -190,11 +213,13 @@ private def liftCuts : ℕ → Finset ℕ → Finset ℕ → Finset ℕ
   | n + 1, S, T => if 0 ∈ S then insert 0 ((liftCuts n (shiftSet S) T).image (· + 1))
       else if 0 ∈ T then insert 0 ((liftCuts n (shiftSet S) (shiftSet T)).image (· + 1))
       else (liftCuts n (shiftSet S) (shiftSet T)).image (· + 1)
+
 private def restrictCuts : ℕ → Finset ℕ → Finset ℕ → Finset ℕ
   | 0, _, _ => ∅
   | n + 1, S, U => if 0 ∈ S then restrictCuts n (shiftSet S) (shiftSet U)
       else if 0 ∈ U then insert 0 ((restrictCuts n (shiftSet S) (shiftSet U)).image (· + 1))
       else (restrictCuts n (shiftSet S) (shiftSet U)).image (· + 1)
+
 private lemma liftCuts_props (n : ℕ) (S T : Finset ℕ) :
     (∀ j ∈ liftCuts n S T, j < n) ∧ (∀ j < n, j ∈ S → j ∈ liftCuts n S T) := by
   induction n generalizing S T with
@@ -210,6 +235,7 @@ private lemma liftCuts_props (n : ℕ) (S T : Finset ℕ) :
         | zero => rw [ite_eq_left hS]; exact mem_insert_self _ _
         | succ k => split_ifs <;> simp [h1m k (by omega) (mem_shiftSet.mpr hS),
             h2m k (by omega) (mem_shiftSet.mpr hS)]
+
 private lemma mem_restrictCuts_lt :
     ∀ (n : ℕ) (S U : Finset ℕ) {j : ℕ}, j ∈ restrictCuts n S U → j + (S.filter (· < n)).card < n
   | 0, _, _, _, hj => absurd hj (notMem_empty _)
@@ -223,6 +249,7 @@ private lemma mem_restrictCuts_lt :
         rcases hj with rfl | ⟨k, hk, rfl⟩; · omega
         · have := mem_restrictCuts_lt n _ _ hk; omega
       · rcases mem_image.mp hj with ⟨k, hk, rfl⟩; have := mem_restrictCuts_lt n _ _ hk; omega
+
 private lemma coarsenGen_coarsenStep {α : Type*} [AddSemigroup α] (a : α) (rest : List α)
     (S T : Finset ℕ) :
     coarsenGen (coarsenStep a rest S) T = coarsenStep a rest (liftCuts rest.length S T) := by
@@ -246,6 +273,7 @@ private lemma coarsenGen_coarsenStep {α : Type*} [AddSemigroup α] (a : α) (re
             · rw [ite_eq_right h0T, ite_eq_right (by simp [liftCuts, h0S, h0T]), hsh,
                 ite_eq_right h0S]
               congr 1; exact (show coarsenGen (c :: u) _ = _ from rfl).symm.trans (ht ▸ ih _ _ _)
+
 private lemma liftCuts_restrictCuts :
     ∀ (n : ℕ) (S U : Finset ℕ), (∀ j < n, j ∈ S → j ∈ U) →
       liftCuts n S (restrictCuts n S U) = U.filter (· < n)
@@ -262,34 +290,44 @@ private lemma liftCuts_restrictCuts :
         · simp only [h0U, mem_insert_self, ↓reduceIte, hs0, singleton_union, ih]
         · have hnm : 0 ∉ (restrictCuts n (shiftSet S) (shiftSet U)).image (· + 1) := by simp
           simp only [h0U, hnm, ↓reduceIte, hs, empty_union, ih]
+
 private lemma finValImage_mem {n : ℕ} {S : Finset (Fin n)} {j : ℕ} :
     j ∈ S.image Fin.val ↔ ∃ h : j < n, (⟨j, h⟩ : Fin n) ∈ S := by
   simp only [mem_image]
   exact ⟨fun ⟨i, hi, h⟩ ↦ ⟨h ▸ i.isLt, h ▸ hi⟩, fun ⟨hj, hm⟩ ↦ ⟨⟨j, hj⟩, hm, rfl⟩⟩
+
 private lemma mem_image_finVal {n : ℕ} {S : Finset (Fin n)} {i : Fin n} :
     i.val ∈ S.image Fin.val ↔ i ∈ S :=
   ⟨fun h ↦ by rcases mem_image.mp h with ⟨j, hj, h⟩; exact Fin.ext h ▸ hj, mem_image_of_mem _⟩
+
 private def natToFinSet (n : ℕ) (U : Finset ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun i : Fin n ↦ i.val ∈ U
+
 private lemma finValImage_natToFinSet {n : ℕ} {U : Finset ℕ} (hU : ∀ j ∈ U, j < n) :
     (natToFinSet n U).image Fin.val = U := by
   ext j; rw [finValImage_mem]; simp only [natToFinSet, mem_filter, mem_univ, true_and]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hU j h, h⟩⟩
+
 private lemma card_finSub_le {n : ℕ} (S : Finset (Fin (n - 1))) : S.card ≤ n :=
   (card_le_univ S).trans ((Fintype.card_fin _).le.trans (Nat.sub_le _ _))
 
 /-- Coarsening $\Theta(l, S)$ of an integer list $l$ with respect to merge indices $S$. -/
 def coarsenList (l : List ℤ) (S : Finset ℕ) : List ℤ := coarsenGen l S
+
 @[simp] theorem coarsenList_empty : ∀ l : List ℤ, coarsenList l ∅ = l
   | [] => rfl | a :: t => coarsenStep_empty a t
+
 @[simp] theorem sum_coarsenList : ∀ (l : List ℤ) (S : Finset ℕ), (coarsenList l S).sum = l.sum
   | [], _ => rfl | a :: t, S => sum_coarsenStep a t S
+
 /-- Coarsening $\Theta(\alpha, S)$ of a strong composition $\alpha \in \mathrm{List}\,\mathbb{N}_+$
 along a subset $S \subseteq \mathrm{Fin}(\ell(\alpha) - 1)$ of zero-based merge positions. -/
 def coarsenComp (α : List ℕ+) (S : Finset (Fin (α.length - 1))) : List ℕ+ :=
   coarsenGen α (S.image Fin.val)
+
 @[simp] theorem coarsenComp_empty : ∀ α : List ℕ+, coarsenComp α ∅ = α
   | [] => rfl | a :: t => by rw [coarsenComp, image_empty, coarsenGen, coarsenStep_empty]
+
 /-- Length formula for composition coarsening: $\ell(\Theta(\alpha, S)) = \ell(\alpha) - |S|$. -/
 theorem length_coarsenComp (α : List ℕ+) (S : Finset (Fin (α.length - 1))) :
     (coarsenComp α S).length = α.length - S.card := by
@@ -300,6 +338,7 @@ theorem length_coarsenComp (α : List ℕ+) (S : Finset (Fin (α.length - 1))) :
       rw [filter_true_of_mem fun _ hj ↦ by have := (finValImage_mem.mp hj).1; simp at this; omega,
         card_image_of_injective S Fin.val_injective] at h
       change (coarsenStep a t (S.image Fin.val)).length = t.length + 1 - S.card; omega
+
 /-- Coarsening preserves total weight: $|\Theta(\alpha, S)| = |\alpha|$. -/
 @[simp] theorem compWeight_coarsenComp (α : List ℕ+) (S : Finset (Fin (α.length - 1))) :
     compWeight (coarsenComp α S) = compWeight α := by
@@ -312,17 +351,21 @@ theorem length_coarsenComp (α : List ℕ+) (S : Finset (Fin (α.length - 1))) :
         intro β; induction β with | nil => simp | cons x u ih => simp [compWeight_cons, ih]
       rw [sum_coarsenStep, hc, hc] at hsum; rw [coarsenComp, coarsenGen]
       exact Int.ofNat.inj (by simpa [compWeight_cons] using hsum)
+
 /-- On any strong composition $\alpha$, distinct merge subsets yield distinct coarsenings. -/
 theorem coarsenComp_injective (α : List ℕ+) : Function.Injective (coarsenComp α) := by
   intro S T hEq; cases α with
   | nil => ext i; exact Fin.elim0 i
   | cons a rest => ext i; rw [← mem_image_finVal, ← mem_image_finVal]
                    exact coarsenStep_pnat_inj a rest hEq i.val i.isLt
+
 /-- Coarsening $\Theta(v, S)$ of a finite integer sequence `v : Fin k → ℤ`. -/
 def coarsenSeq {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1))) : List ℤ :=
   coarsenList (List.ofFn v) (S.image Fin.val)
+
 @[simp] theorem coarsenSeq_empty {k : ℕ} (v : Fin k → ℤ) : coarsenSeq v ∅ = List.ofFn v := by
   rw [coarsenSeq, image_empty, coarsenList_empty]
+
 /-- Length formula for sequence coarsening: $\ell(\Theta(v, S)) = k - |S|$. -/
 theorem length_coarsenSeq {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1))) :
     (coarsenSeq v S).length = k - S.card := by
@@ -335,9 +378,11 @@ theorem length_coarsenSeq {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1)
       have h := length_coarsenStep a t (S.image Fin.val)
       rw [filter_true_of_mem fun _ hj ↦ by have := (finValImage_mem.mp hj).1; omega,
         card_image_of_injective S Fin.val_injective] at h; rw [coarsenGen]; omega
+
 /-- Coarsening a finite integer sequence preserves the sum of its entries. -/
 @[simp] theorem sum_coarsenSeq {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1))) :
     (coarsenSeq v S).sum = ∑ i, v i := by rw [coarsenSeq, sum_coarsenList, List.sum_ofFn]
+
 /-- **Adjacent merge invariance**: if $i \in S$ and two sequences $v, v'$ agree off $\{i, i + 1\}$
 with $v'_i + v'_{i+1} = v_i + v_{i+1}$, then $\Theta(v', S) = \Theta(v, S)$. -/
 theorem coarsenSeq_swap_adj {k : ℕ} {v v' : Fin k → ℤ} {S : Finset (Fin (k - 1))}
@@ -381,21 +426,27 @@ section RefinementOrder
 /-- Refinement / coarsening relation: `Coarsens α β` iff $\beta = \Theta(\alpha, S)$ for some
 $S \subseteq \mathrm{Fin}(\ell(\alpha) - 1)$. -/
 def Coarsens (α β : List ℕ+) : Prop := ∃ S : Finset (Fin (α.length - 1)), coarsenComp α S = β
+
 /-- The finite set of all coarsenings of a strong composition $\alpha$. -/
 def coarsenings (α : List ℕ+) : Finset (List ℕ+) := Finset.univ.image (coarsenComp α)
+
 @[simp] theorem mem_coarsenings_iff {α β : List ℕ+} : β ∈ coarsenings α ↔ Coarsens α β := by
   simp [coarsenings, Coarsens]
+
 /-- Reflexivity of the coarsening relation on strong compositions. -/
 theorem coarsens_refl (α : List ℕ+) : Coarsens α α := ⟨∅, coarsenComp_empty α⟩
+
 /-- Antisymmetry of the coarsening relation on strong compositions. -/
 theorem coarsens_antisymm {α β : List ℕ+} (h₁ : Coarsens α β) (h₂ : Coarsens β α) : α = β := by
   rcases h₁ with ⟨S, rfl⟩; rcases h₂ with ⟨T, hT⟩
   have h1 := length_coarsenComp α S; have h2 := length_coarsenComp (coarsenComp α S) T
   rw [hT] at h2; have hS := card_finSub_le S
   rw [card_eq_zero.mp (by omega : S.card = 0), coarsenComp_empty]
+
 private def liftFinSet {α : List ℕ+} (S : Finset (Fin (α.length - 1)))
     (T : Finset (Fin ((coarsenComp α S).length - 1))) : Finset (Fin (α.length - 1)) :=
   natToFinSet (α.length - 1) (liftCuts (α.length - 1) (S.image Fin.val) (T.image Fin.val))
+
 private lemma coarsenComp_liftFinSet {α : List ℕ+} (S : Finset (Fin (α.length - 1)))
     (T : Finset (Fin ((coarsenComp α S).length - 1))) :
     coarsenComp α (liftFinSet S T) = coarsenComp (coarsenComp α S) T := by
@@ -405,6 +456,7 @@ private lemma coarsenComp_liftFinSet {α : List ℕ+} (S : Finset (Fin (α.lengt
       change coarsenStep a t ((liftFinSet S T).image Fin.val) =
         coarsenGen (coarsenStep a t (S.image Fin.val)) (T.image Fin.val)
       rw [liftFinSet, finValImage_natToFinSet (liftCuts_props _ _ _).1, coarsenGen_coarsenStep]; rfl
+
 private lemma exists_liftFinSet_eq {α : List ℕ+} {S U : Finset (Fin (α.length - 1))} (h : S ⊆ U) :
     ∃ T : Finset (Fin ((coarsenComp α S).length - 1)), liftFinSet S T = U := by
   cases α with
@@ -423,6 +475,7 @@ private lemma exists_liftFinSet_eq {α : List ℕ+} {S U : Finset (Fin (α.lengt
       · rw [filter_true_of_mem fun _ hj ↦ by have := (finValImage_mem.mp hj).1; simp at this; omega]
       · intro j _ hj; rcases finValImage_mem.mp hj with ⟨hjl, hm⟩
         exact finValImage_mem.mpr ⟨hjl, h hm⟩
+
 /-- Transitivity of the coarsening relation on strong compositions. -/
 theorem coarsens_trans {α β γ : List ℕ+} (h₁ : Coarsens α β) (h₂ : Coarsens β γ) :
     Coarsens α γ := by
@@ -439,18 +492,22 @@ variable {R : Type*} [CommRing R]
 `NSym R`, indexed by a strong composition $\alpha \in \mathrm{List}\,\mathbb{N}_+$. -/
 noncomputable def RBasis (α : List ℕ+) : NSym R :=
   ∑ S : Finset (Fin (α.length - 1)), ((-1 : R) ^ S.card) • HBasis (coarsenComp α S)
+
 /-- Definitional expansion of `NSym.RBasis`. -/
 theorem RBasis_def (α : List ℕ+) :
     (RBasis α : NSym R) =
       ∑ S : Finset (Fin (α.length - 1)), ((-1 : R) ^ S.card) • HBasis (coarsenComp α S) := rfl
+
 @[simp] theorem RBasis_nil : (RBasis ([] : List ℕ+) : NSym R) = 1 := by
   rw [RBasis_def, Fintype.sum_eq_single (∅ : Finset (Fin (([] : List ℕ+).length - 1)))]
   · rw [card_empty, pow_zero, one_smul, coarsenComp_empty, HBasis_nil]
   · exact fun S hS ↦ absurd (by ext i; exact Fin.elim0 i) hS
+
 @[simp] theorem RBasis_singleton (a : ℕ+) : (RBasis [a] : NSym R) = HBasis [a] := by
   rw [RBasis_def, Fintype.sum_eq_single (∅ : Finset (Fin ([a].length - 1)))]
   · rw [card_empty, pow_zero, one_smul, coarsenComp_empty]
   · exact fun S hS ↦ absurd (by ext i; exact Fin.elim0 i) hS
+
 /-- Coarsening-poset form: $R_\alpha = \sum_{\beta \in \mathrm{coarsenings}(\alpha)}
 (-1)^{\ell(\alpha) - \ell(\beta)} H_\beta$. -/
 theorem RBasis_eq_sum_coarsenings (α : List ℕ+) :
@@ -472,6 +529,7 @@ private lemma sum_powerset_neg_one {ι : Type*} {U : Finset ι} (hU : U ≠ ∅)
     have := congrArg (·.erase a) h; rwa [erase_insert (hna ht₁), erase_insert (hna ht₂)] at this
   · rw [disjoint_left]; intro t ht him; rcases mem_image.mp him with ⟨u, _, rfl⟩
     exact hna ht (mem_insert_self a u)
+
 private lemma sum_coarsen_double {M : Type*} [AddCommMonoid M] (α : List ℕ+)
     (f : Finset (Fin (α.length - 1)) → Finset (Fin (α.length - 1)) → M) :
     (∑ S : Finset (Fin (α.length - 1)), ∑ T : Finset (Fin ((coarsenComp α S).length - 1)),
@@ -516,6 +574,7 @@ theorem HBasis_eq_sum_RBasis (α : List ℕ+) :
       rw [pow_add, mul_assoc, ← pow_add, ← two_mul, pow_mul]; norm_num
     rw [hcoeff, sum_powerset_neg_one hne, mul_zero, zero_smul]
   · exact fun h ↦ absurd (mem_univ _) h
+
 /-- Coarsening-poset form: $H_\alpha = \sum_{\beta \in \mathrm{coarsenings}(\alpha)} R_\beta$. -/
 theorem HBasis_eq_sum_coarsenings_RBasis (α : List ℕ+) :
     (HBasis α : NSym R) = ∑ β ∈ coarsenings α, RBasis β := by
@@ -617,16 +676,20 @@ noncomputable def basisR : Module.Basis (List ℕ+) R (NSym R) := by
     · intro U _ hne; rw [← sum_smul, sum_powerset_neg_one hne, zero_smul]
     · exact fun h ↦ absurd (mem_univ _) h
   exact (basisH R).map (LinearEquiv.ofLinearMap L₁ L₂ h12 h21)
+
 @[simp] theorem basisR_apply (α : List ℕ+) : basisR R α = RBasis α := by
   simp [basisR, ← basisH_apply]
+
 /-- The ribbon Schur functions $\{R_\alpha\}$ are $R$-linearly independent in `NSym R`. -/
 theorem linearIndependent_RBasis : LinearIndependent R (RBasis (R := R)) := by
   rw [show (RBasis (R := R)) = ⇑(basisR R) from funext fun α ↦ (basisR_apply α).symm]
   exact (basisR R).linearIndependent
+
 /-- The ribbon Schur functions $\{R_\alpha\}$ span `NSym R` as an $R$-module. -/
 theorem span_RBasis : Submodule.span R (Set.range (RBasis (R := R))) = ⊤ := by
   rw [show (RBasis (R := R)) = ⇑(basisR R) from funext fun α ↦ (basisR_apply α).symm]
   exact (basisR R).span_eq
+
 /-- Over any nontrivial commutative ring $R$, $\alpha \mapsto R_\alpha$ is injective. -/
 theorem RBasis_injective [Nontrivial R] : Function.Injective (RBasis (R := R)) :=
   (linearIndependent_RBasis (R := R)).injective
@@ -634,18 +697,23 @@ theorem RBasis_injective [Nontrivial R] : Function.Injective (RBasis (R := R)) :
 /-- Ribbon Schur function indexed by an integer list (`0` if any entry is $\le 0$). -/
 noncomputable def RList (l : List ℤ) : NSym R :=
   if ∀ x ∈ l, 0 < x then RBasis (flattenIntList l) else 0
+
 @[simp] theorem RList_of_pos {l : List ℤ} (hl : ∀ x ∈ l, 0 < x) :
     (RList l : NSym R) = RBasis (flattenIntList l) := by rw [RList, ite_eq_left hl]
+
 /-- If an integer list contains a nonpositive entry, `RList l = 0`. -/
 theorem RList_eq_zero_of_exists_nonpos {l : List ℤ} (h : ∃ x ∈ l, x ≤ 0) :
     (RList l : NSym R) = 0 := by
   rw [RList, ite_eq_right]; intro hall; rcases h with ⟨x, hx, hle⟩
   exact absurd (hall x hx) (not_lt.mpr hle)
+
 /-- Ribbon Schur function indexed by a finite integer tuple `v : Fin k → ℤ`. -/
 noncomputable def RSeq {k : ℕ} (v : Fin k → ℤ) : NSym R := RList (List.ofFn v)
+
 @[simp] theorem RSeq_of_pos {k : ℕ} {v : Fin k → ℤ} (hv : ∀ i, 0 < v i) :
     (RSeq v : NSym R) = RBasis (flattenIntSeq v) :=
   RList_of_pos fun _ hx ↦ by rcases List.mem_ofFn.mp hx with ⟨i, rfl⟩; exact hv i
+
 /-- If a finite integer tuple `v` contains a nonpositive entry, `RSeq v = 0`. -/
 theorem RSeq_eq_zero_of_exists_nonpos {k : ℕ} {v : Fin k → ℤ} (h : ∃ i, v i ≤ 0) :
     (RSeq v : NSym R) = 0 := by
@@ -661,23 +729,28 @@ section AllowableFlatCoarsening
 `v : Fin k → ℤ` if every index $i$ with $v_{i+1} = 0$ belongs to $S$. -/
 def IsAllowableFlatCoarsening {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1))) : Prop :=
   ∀ i : Fin (k - 1), v ⟨i.val + 1, by omega⟩ = 0 → i ∈ S
+
 /-- Decidability of `NSym.IsAllowableFlatCoarsening`. -/
 instance instDecidableIsAllowableFlatCoarsening {k : ℕ} (v : Fin k → ℤ)
     (S : Finset (Fin (k - 1))) : Decidable (IsAllowableFlatCoarsening v S) :=
   Fintype.decidableForallFintype
+
 /-- The finite set of all allowable flat coarsening subsets of `v : Fin k → ℤ`. -/
 def allowableFlatCoarsenings {k : ℕ} (v : Fin k → ℤ) : Finset (Finset (Fin (k - 1))) :=
   Finset.univ.filter (IsAllowableFlatCoarsening v)
+
 @[simp] theorem mem_allowableFlatCoarsenings_iff {k : ℕ} {v : Fin k → ℤ}
     {S : Finset (Fin (k - 1))} :
     S ∈ allowableFlatCoarsenings v ↔ IsAllowableFlatCoarsening v S := by
   simp [allowableFlatCoarsenings]
+
 /-- The strong composition obtained by flattening $\Theta(v, S)$. -/
 def coarsenToComp {k : ℕ} (v : Fin k → ℤ) (S : Finset (Fin (k - 1))) : List ℕ+ :=
   flattenIntList (coarsenSeq v S)
 
 private def zeroPreSet (l : List ℤ) : Finset ℕ :=
   (Finset.range (l.length - 1)).filter fun k ↦ ∃ hk : k + 1 < l.length, l[k + 1] = 0
+
 private lemma coarsenStep_zeroPreSet (a : ℤ) (tail : List ℤ) (ha : 0 < a)
     (hnn : ∀ x ∈ tail, 0 ≤ x) :
     coarsenStep a tail (zeroPreSet (a :: tail)) =
@@ -701,9 +774,11 @@ private lemma coarsenStep_zeroPreSet (a : ℤ) (tail : List ℤ) (ha : 0 < a)
         rw [ite_eq_left h0m, add_zero, hsh a, flattenIntList_cons_pos ha, flattenIntList_cons_zero,
           ← flattenIntList_cons_pos ha]
         exact ih a ha fun x hx ↦ hnn x (List.mem_cons_of_mem 0 hx)
+
 private def liftAllow {k : ℕ} (v : Fin k → ℤ)
     (T : Finset (Fin ((flattenIntSeq v).length - 1))) : Finset (Fin (k - 1)) :=
   natToFinSet (k - 1) (liftCuts (k - 1) (zeroPreSet (List.ofFn v)) (T.image Fin.val))
+
 private lemma liftAllow_bijection {k : ℕ} {v : Fin k → ℤ} (hk : 0 < k) (hv0 : 0 < v ⟨0, hk⟩)
     (hv : ∀ i, 0 ≤ v i) :
     (∀ T, IsAllowableFlatCoarsening v (liftAllow v T) ∧ coarsenSeq v (liftAllow v T) =
@@ -805,17 +880,20 @@ theorem RBasis_one_two_eq_HBasis_sub :
     show coarsenComp [(1 : ℕ+), 2] ({0} : Finset (Fin 1)) = [(3 : ℕ+)] from by
       rw [coarsenComp, coarsenGen, coarsenStep, ite_eq_left (by decide)]; rfl]
   simp [sub_eq_add_neg]
+
 /-- Over any nontrivial commutative ring $R$, $R_{[1, 2]} \neq H_{[1, 2]}$. -/
 theorem RBasis_one_two_ne_HBasis_one_two [Nontrivial R] :
     (RBasis [(1 : ℕ+), 2] : NSym R) ≠ HBasis [(1 : ℕ+), 2] := fun h ↦ by
   rw [RBasis_one_two_eq_HBasis_sub, sub_eq_self] at h
   have := congrArg (coeffH [(3 : ℕ+)]) h; simp at this
+
 /-- Concrete ribbon product witness: $R_{[1]} R_{[2]} = R_{[1, 2]} + R_{[3]}$. -/
 theorem RBasis_one_mul_two :
     (RBasis [(1 : ℕ+)] : NSym R) * RBasis [(2 : ℕ+)] =
       RBasis [(1 : ℕ+), 2] + RBasis [(3 : ℕ+)] := by
   simpa [show nearConcat [(1 : ℕ+)] [(2 : ℕ+)] = [(3 : ℕ+)] from rfl] using
     RBasis_mul (R := R) (α := [(1 : ℕ+)]) (β := [(2 : ℕ+)]) (by decide) (by decide)
+
 /-- Concrete allowable-flat-coarsening witness on $(5, 0, 3)$: $S = \{0\}$ is allowable and yields
 $[5, 3]$, $S = \emptyset$ is not allowable, and $S = \{0, 1\}$ yields $[8]$. -/
 theorem allowableFlatCoarsening_witness_5_0_3 :

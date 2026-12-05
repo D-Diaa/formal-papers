@@ -54,10 +54,13 @@ variable {m : Type*} [Fintype m]
 
 /-- Effective residual degrees of freedom `(Fintype.card m : ℝ) - H.trace` of `H : Matrix m m ℝ`. -/
 @[expose] def smootherEffDof (H : Matrix m m ℝ) : ℝ := (Fintype.card m : ℝ) - H.trace
+
 theorem smootherEffDof_def (H : Matrix m m ℝ) :
     smootherEffDof H = (Fintype.card m : ℝ) - H.trace := rfl
+
 @[simp, grind =] theorem smootherEffDof_zero :
     smootherEffDof (0 : Matrix m m ℝ) = (Fintype.card m : ℝ) := by simp [smootherEffDof_def]
+
 private lemma trace_transpose_mul_self_nonneg (M : Matrix m m ℝ) : 0 ≤ (Mᵀ * M).trace :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
 end EffDof
@@ -70,66 +73,87 @@ variable {m : Type*} [Fintype m] [DecidableEq m]
 @[expose]
 noncomputable def upreFunctional (H : Matrix m m ℝ) (η : ℝ) (b : EuclideanSpace ℝ m) : ℝ :=
   ‖(1 - H).toEuclideanLin b‖ ^ 2 + 2 * η ^ 2 * H.trace - η ^ 2 * (Fintype.card m : ℝ)
+
 theorem upreFunctional_def (H : Matrix m m ℝ) (η : ℝ) (b : EuclideanSpace ℝ m) :
     upreFunctional H η b =
       ‖(1 - H).toEuclideanLin b‖ ^ 2 + 2 * η ^ 2 * H.trace - η ^ 2 * (Fintype.card m : ℝ) := rfl
+
 /-- Ordinary leave-one-out cross-validation (OCV) functional. -/
 @[expose] noncomputable def ocvFunctional (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : ℝ :=
   (Fintype.card m : ℝ)⁻¹ * ∑ i : m, ((b i - (H.toEuclideanLin b) i) / (1 - H i i)) ^ 2
+
 theorem ocvFunctional_def (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : ocvFunctional H b =
     (Fintype.card m : ℝ)⁻¹ * ∑ i : m, ((b i - (H.toEuclideanLin b) i) / (1 - H i i)) ^ 2 := rfl
+
 /-- Unnormalized generalized cross-validation functional. -/
 @[expose] noncomputable def gcvTildeFunctional (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : ℝ :=
   (Fintype.card m : ℝ) * ‖(1 - H).toEuclideanLin b‖ ^ 2 / (smootherEffDof H) ^ 2
+
 theorem gcvTildeFunctional_def (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
     gcvTildeFunctional H b =
       (Fintype.card m : ℝ) * ‖(1 - H).toEuclideanLin b‖ ^ 2 / (smootherEffDof H) ^ 2 := rfl
+
 /-- Normalized generalized cross-validation (GCV) functional. -/
 @[expose] noncomputable def gcvFunctional (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : ℝ :=
   ‖(1 - H).toEuclideanLin b‖ ^ 2 / (smootherEffDof H) ^ 2
+
 theorem gcvFunctional_def (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
     gcvFunctional H b = ‖(1 - H).toEuclideanLin b‖ ^ 2 / (smootherEffDof H) ^ 2 := rfl
+
 /-- Expected squared prediction risk `‖(1 - H).toEuclideanLin b_bar‖ ^ 2 + η ^ 2 * (Hᵀ * H).trace`.
 -/
 @[expose]
 noncomputable def expectedPredRisk (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) : ℝ :=
   ‖(1 - H).toEuclideanLin b_bar‖ ^ 2 + η ^ 2 * (Hᵀ * H).trace
+
 theorem expectedPredRisk_def (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedPredRisk H η b_bar = ‖(1 - H).toEuclideanLin b_bar‖ ^ 2 + η ^ 2 * (Hᵀ * H).trace := rfl
+
 /-- Mean expected squared prediction risk `(Fintype.card m : ℝ)⁻¹ * expectedPredRisk H η b_bar`. -/
 @[expose] noncomputable def meanExpectedPredRisk (H : Matrix m m ℝ) (η : ℝ)
     (b_bar : EuclideanSpace ℝ m) : ℝ := (Fintype.card m : ℝ)⁻¹ * expectedPredRisk H η b_bar
+
 theorem meanExpectedPredRisk_def (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     meanExpectedPredRisk H η b_bar = (Fintype.card m : ℝ)⁻¹ * expectedPredRisk H η b_bar := rfl
+
 /-- Expected GCV proxy of `H : Matrix m m ℝ` at noise level `η` and signal `b_bar`. -/
 @[expose]
 noncomputable def expectedGcvProxy (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) : ℝ :=
   (Fintype.card m : ℝ) * (‖(1 - H).toEuclideanLin b_bar‖ ^ 2 +
     η ^ 2 * ((Hᵀ * H).trace - 2 * H.trace + (Fintype.card m : ℝ))) / (smootherEffDof H) ^ 2
+
 theorem expectedGcvProxy_def (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedGcvProxy H η b_bar = (Fintype.card m : ℝ) * (‖(1 - H).toEuclideanLin b_bar‖ ^ 2 +
       η ^ 2 * ((Hᵀ * H).trace - 2 * H.trace + (Fintype.card m : ℝ))) / (smootherEffDof H) ^ 2 := rfl
+
 /-- `gcvTildeFunctional H b` equals `(Fintype.card m : ℝ)` times `gcvFunctional H b`. -/
 theorem gcvTildeFunctional_eq_card_mul_gcvFunctional (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
     gcvTildeFunctional H b = (Fintype.card m : ℝ) * gcvFunctional H b := mul_div_assoc _ _ _
+
 private lemma norm_toEuclideanLin_smul_sq (M : Matrix m m ℝ) (c : ℝ) (x : EuclideanSpace ℝ m) :
     ‖M.toEuclideanLin (c • x)‖ ^ 2 = c ^ 2 * ‖M.toEuclideanLin x‖ ^ 2 := by
   rw [map_smul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+
 @[simp, grind =] theorem upreFunctional_zero_left (η : ℝ) (b : EuclideanSpace ℝ m) :
     upreFunctional (0 : Matrix m m ℝ) η b = ‖b‖ ^ 2 - η ^ 2 * (Fintype.card m : ℝ) := by
   simp [upreFunctional_def]
+
 @[simp, grind =] theorem upreFunctional_zero_vec (H : Matrix m m ℝ) (η : ℝ) :
     upreFunctional H η 0 = 2 * η ^ 2 * H.trace - η ^ 2 * (Fintype.card m : ℝ) := by
   simp [upreFunctional_def]
+
 /-- Joint quadratic homogeneity of `PaperLib.Matrix.upreFunctional` in `(η, b)`. -/
 theorem upreFunctional_smul (H : Matrix m m ℝ) (c η : ℝ) (b : EuclideanSpace ℝ m) :
     upreFunctional H (c * η) (c • b) = c ^ 2 * upreFunctional H η b := by
   rw [upreFunctional_def, upreFunctional_def, norm_toEuclideanLin_smul_sq]; ring
+
 @[simp, grind =] theorem ocvFunctional_zero_left (b : EuclideanSpace ℝ m) :
     ocvFunctional (0 : Matrix m m ℝ) b = (Fintype.card m : ℝ)⁻¹ * ‖b‖ ^ 2 := by
   simp [ocvFunctional_def, EuclideanSpace.norm_sq_eq]
+
 @[simp, grind =] theorem ocvFunctional_zero_vec (H : Matrix m m ℝ) : ocvFunctional H 0 = 0 := by
   simp [ocvFunctional_def]
+
 /-- Quadratic homogeneity of `PaperLib.Matrix.ocvFunctional` in `b`. -/
 theorem ocvFunctional_smul_vec (H : Matrix m m ℝ) (c : ℝ) (b : EuclideanSpace ℝ m) :
     ocvFunctional H (c • b) = c ^ 2 * ocvFunctional H b := by
@@ -138,65 +162,83 @@ theorem ocvFunctional_smul_vec (H : Matrix m m ℝ) (c : ℝ) (b : EuclideanSpac
       c ^ 2 * ∑ i : m, ((b i - (H.toEuclideanLin b) i) / (1 - H i i)) ^ 2 := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hsum]; ring
+
 /-- Nonnegativity of `PaperLib.Matrix.ocvFunctional`. -/
 theorem ocvFunctional_nonneg (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : 0 ≤ ocvFunctional H b :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp, grind =] theorem gcvTildeFunctional_zero_left (b : EuclideanSpace ℝ m) :
     gcvTildeFunctional (0 : Matrix m m ℝ) b = (Fintype.card m : ℝ)⁻¹ * ‖b‖ ^ 2 := by
   simp only [gcvTildeFunctional_def, sub_zero, toEuclideanLin, toLpLin_one, LinearMap.id_apply,
     smootherEffDof_zero]
   rcases eq_or_ne (Fintype.card m : ℝ) 0 with h0 | h0; · simp [h0]
   · field_simp [h0]
+
 @[simp, grind =] theorem gcvTildeFunctional_zero_vec (H : Matrix m m ℝ) :
     gcvTildeFunctional H 0 = 0 := by simp [gcvTildeFunctional_def]
+
 @[simp, grind =] theorem gcvFunctional_zero_left (b : EuclideanSpace ℝ m) :
     gcvFunctional (0 : Matrix m m ℝ) b = ‖b‖ ^ 2 / (Fintype.card m : ℝ) ^ 2 := by
   simp [gcvFunctional_def]
+
 @[simp, grind =] theorem gcvFunctional_zero_vec (H : Matrix m m ℝ) : gcvFunctional H 0 = 0 := by
   simp [gcvFunctional_def]
+
 /-- Quadratic homogeneity of `PaperLib.Matrix.gcvFunctional` in `b`. -/
 theorem gcvFunctional_smul_vec (H : Matrix m m ℝ) (c : ℝ) (b : EuclideanSpace ℝ m) :
     gcvFunctional H (c • b) = c ^ 2 * gcvFunctional H b := by
   rw [gcvFunctional_def, gcvFunctional_def, norm_toEuclideanLin_smul_sq]; ring
+
 /-- Quadratic homogeneity of `PaperLib.Matrix.gcvTildeFunctional` in `b`. -/
 theorem gcvTildeFunctional_smul_vec (H : Matrix m m ℝ) (c : ℝ) (b : EuclideanSpace ℝ m) :
     gcvTildeFunctional H (c • b) = c ^ 2 * gcvTildeFunctional H b := by
   rw [gcvTildeFunctional_eq_card_mul_gcvFunctional, gcvTildeFunctional_eq_card_mul_gcvFunctional,
     gcvFunctional_smul_vec]; ring
+
 /-- Nonnegativity of `PaperLib.Matrix.gcvFunctional`. -/
 theorem gcvFunctional_nonneg (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) : 0 ≤ gcvFunctional H b :=
   by rw [gcvFunctional_def]; positivity
+
 /-- Nonnegativity of `PaperLib.Matrix.gcvTildeFunctional`. -/
 theorem gcvTildeFunctional_nonneg (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
     0 ≤ gcvTildeFunctional H b := by
   rw [gcvTildeFunctional_eq_card_mul_gcvFunctional]
   exact mul_nonneg (Nat.cast_nonneg _) (gcvFunctional_nonneg H b)
+
 @[simp, grind =] theorem expectedPredRisk_zero_left (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedPredRisk (0 : Matrix m m ℝ) η b_bar = ‖b_bar‖ ^ 2 := by simp [expectedPredRisk_def]
+
 @[simp, grind =] theorem expectedPredRisk_zero_vec (H : Matrix m m ℝ) (η : ℝ) :
     expectedPredRisk H η 0 = η ^ 2 * (Hᵀ * H).trace := by simp [expectedPredRisk_def]
+
 /-- Joint quadratic homogeneity of `PaperLib.Matrix.expectedPredRisk` in `(η, b_bar)`. -/
 theorem expectedPredRisk_smul (H : Matrix m m ℝ) (c η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedPredRisk H (c * η) (c • b_bar) = c ^ 2 * expectedPredRisk H η b_bar := by
   rw [expectedPredRisk_def, expectedPredRisk_def, norm_toEuclideanLin_smul_sq]; ring
+
 /-- Nonnegativity of `PaperLib.Matrix.expectedPredRisk`. -/
 theorem expectedPredRisk_nonneg (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     0 ≤ expectedPredRisk H η b_bar := by
   have := trace_transpose_mul_self_nonneg H; rw [expectedPredRisk_def]; positivity
+
 @[simp, grind =] theorem meanExpectedPredRisk_zero_left (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     meanExpectedPredRisk (0 : Matrix m m ℝ) η b_bar = (Fintype.card m : ℝ)⁻¹ * ‖b_bar‖ ^ 2 := by
   simp [meanExpectedPredRisk_def]
+
 @[simp, grind =] theorem meanExpectedPredRisk_zero_vec (H : Matrix m m ℝ) (η : ℝ) :
     meanExpectedPredRisk H η 0 = (Fintype.card m : ℝ)⁻¹ * (η ^ 2 * (Hᵀ * H).trace) := by
   simp [meanExpectedPredRisk_def]
+
 /-- Joint quadratic homogeneity of `PaperLib.Matrix.meanExpectedPredRisk` in `(η, b_bar)`. -/
 theorem meanExpectedPredRisk_smul (H : Matrix m m ℝ) (c η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     meanExpectedPredRisk H (c * η) (c • b_bar) = c ^ 2 * meanExpectedPredRisk H η b_bar := by
   rw [meanExpectedPredRisk_def, meanExpectedPredRisk_def, expectedPredRisk_smul]; ring
+
 /-- Nonnegativity of `PaperLib.Matrix.meanExpectedPredRisk`. -/
 theorem meanExpectedPredRisk_nonneg (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     0 ≤ meanExpectedPredRisk H η b_bar :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (expectedPredRisk_nonneg H η b_bar)
+
 @[simp, grind =] theorem expectedGcvProxy_zero_left (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedGcvProxy (0 : Matrix m m ℝ) η b_bar =
       (Fintype.card m : ℝ)⁻¹ * (‖b_bar‖ ^ 2 + η ^ 2 * (Fintype.card m : ℝ)) := by
@@ -207,18 +249,22 @@ theorem meanExpectedPredRisk_nonneg (H : Matrix m m ℝ) (η : ℝ) (b_bar : Euc
   rcases eq_or_ne (Fintype.card m : ℝ) 0 with h0 | h0
   · simp [h0]
   · field_simp [h0]
+
 @[simp, grind =] theorem expectedGcvProxy_zero_vec (H : Matrix m m ℝ) (η : ℝ) :
     expectedGcvProxy H η 0 =
       (Fintype.card m : ℝ) * (η ^ 2 * ((Hᵀ * H).trace - 2 * H.trace + (Fintype.card m : ℝ))) /
         (smootherEffDof H) ^ 2 := by simp [expectedGcvProxy_def]
+
 /-- Joint quadratic homogeneity of `PaperLib.Matrix.expectedGcvProxy` in `(η, b_bar)`. -/
 theorem expectedGcvProxy_smul (H : Matrix m m ℝ) (c η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     expectedGcvProxy H (c * η) (c • b_bar) = c ^ 2 * expectedGcvProxy H η b_bar := by
   rw [expectedGcvProxy_def, expectedGcvProxy_def, norm_toEuclideanLin_smul_sq]; ring
+
 private lemma trace_orthogonal_conj {Q : Matrix m m ℝ} (hQ : Q ∈ Matrix.orthogonalGroup m ℝ)
     (M : Matrix m m ℝ) : (Q * M * Qᵀ).trace = M.trace := by
   rw [Matrix.trace_mul_comm (Q * M) Qᵀ, ← Matrix.mul_assoc,
     (Matrix.mem_orthogonalGroup_iff' m ℝ).mp hQ, Matrix.one_mul]
+
 private lemma norm_one_sub_orthogonal_conj {Q : Matrix m m ℝ}
     (hQ : Q ∈ Matrix.orthogonalGroup m ℝ) (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
     ‖(1 - Q * H * Qᵀ).toEuclideanLin (Q.toEuclideanLin b)‖ = ‖(1 - H).toEuclideanLin b‖ := by
@@ -230,12 +276,14 @@ private lemma norm_one_sub_orthogonal_conj {Q : Matrix m m ℝ}
       (Matrix.mem_orthogonalGroup_iff' m ℝ).mp hQ, Matrix.mul_one])
   have hn := (UnitaryGroup.toLinearIsometryEquiv ⟨Q, hQ⟩).norm_map ((1 - H).toEuclideanLin b)
   rw [UnitaryGroup.toLinearIsometryEquiv_apply, ← toLpLin_apply] at hn; rw [hconj, happ]; exact hn
+
 /-- **Orthogonal invariance of UPRE** under `Q ∈ Matrix.orthogonalGroup m ℝ`. -/
 theorem upreFunctional_orthogonal_conj {Q : Matrix m m ℝ} (hQ : Q ∈ Matrix.orthogonalGroup m ℝ)
     (H : Matrix m m ℝ) (η : ℝ) (b : EuclideanSpace ℝ m) :
     upreFunctional (Q * H * Qᵀ) η (Q.toEuclideanLin b) = upreFunctional H η b := by
   rw [upreFunctional_def, upreFunctional_def, norm_one_sub_orthogonal_conj hQ,
     trace_orthogonal_conj hQ]
+
 /-- **Orthogonal invariance of GCV** under `Q ∈ Matrix.orthogonalGroup m ℝ`. -/
 theorem gcvFunctional_orthogonal_conj {Q : Matrix m m ℝ} (hQ : Q ∈ Matrix.orthogonalGroup m ℝ)
     (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) :
@@ -258,12 +306,15 @@ variable {Ω m : Type*} [MeasurableSpace Ω] [Fintype m] [DecidableEq m]
 def IsIsotropicWhiteNoise (P : Measure Ω) (e : Ω → EuclideanSpace ℝ m) (η : ℝ) : Prop :=
   IsProbabilityMeasure P ∧ MemLp e 2 P ∧ (∫ ω, e ω ∂P = 0) ∧
     TauCeti.covMatrix (P.map e) = (η ^ 2) • (1 : Matrix m m ℝ)
+
 theorem isIsotropicWhiteNoise_def (P : Measure Ω) (e : Ω → EuclideanSpace ℝ m) (η : ℝ) :
     IsIsotropicWhiteNoise P e η ↔ IsProbabilityMeasure P ∧ MemLp e 2 P ∧ (∫ ω, e ω ∂P = 0) ∧
       TauCeti.covMatrix (P.map e) = (η ^ 2) • (1 : Matrix m m ℝ) := Iff.rfl
+
 theorem isIsotropicWhiteNoise_iff {P : Measure Ω} {e : Ω → EuclideanSpace ℝ m}
     {η : ℝ} : IsIsotropicWhiteNoise P e η ↔ IsProbabilityMeasure P ∧ MemLp e 2 P ∧
       (∫ ω, e ω ∂P = 0) ∧ TauCeti.covMatrix (P.map e) = (η ^ 2) • (1 : Matrix m m ℝ) := Iff.rfl
+
 /-- Coordinate-covariance characterization of `PaperLib.ProbabilityTheory.IsIsotropicWhiteNoise`. -/
 theorem isIsotropicWhiteNoise_iff_covariance_eval {P : Measure Ω} {e : Ω → EuclideanSpace ℝ m}
     {η : ℝ} : IsIsotropicWhiteNoise P e η ↔ IsProbabilityMeasure P ∧ MemLp e 2 P ∧
@@ -275,12 +326,14 @@ theorem isIsotropicWhiteNoise_iff_covariance_eval {P : Measure Ω} {e : Ω → E
   rw [TauCeti.covMatrix_apply,
     covariance_map_fun (by fun_prop) (by fun_prop) he.aestronglyMeasurable.aemeasurable,
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_boole]
+
 /-- **Unconditional canonical Gaussian instantiation** on `multivariateGaussian 0 ((η ^ 2) • 1)`. -/
 theorem isIsotropicWhiteNoise_id_multivariateGaussian (η : ℝ) :
     IsIsotropicWhiteNoise (multivariateGaussian 0 ((η ^ 2) • (1 : Matrix m m ℝ))) id η := by
   refine ⟨inferInstance, IsGaussian.memLp_two_id, integral_id_multivariateGaussian, ?_⟩
   rw [Measure.map_id, TauCeti.Probability.covMatrix_multivariateGaussian 0
     (Matrix.PosSemidef.one.smul (sq_nonneg η))]
+
 omit [DecidableEq m] in
 private lemma prob_and_memLp_of_hasLaw_gaussian {P : Measure Ω} {X : Ω → EuclideanSpace ℝ m}
     {ν : Measure (EuclideanSpace ℝ m)} [IsProbabilityMeasure ν] [IsGaussian ν]
@@ -289,6 +342,7 @@ private lemma prob_and_memLp_of_hasLaw_gaussian {P : Measure Ω} {X : Ω → Euc
         hX.map_eq, measure_univ]⟩,
     (memLp_map_measure_iff aestronglyMeasurable_id hX.aemeasurable).mp
       (hX.map_eq.symm ▸ IsGaussian.memLp_two_id)⟩
+
 /-- Transfer of `IsIsotropicWhiteNoise` along `HasLaw e (multivariateGaussian 0 ((η ^ 2) • 1)) P`.
 -/
 theorem isIsotropicWhiteNoise_of_hasLaw_multivariateGaussian {P : Measure Ω}
@@ -299,6 +353,7 @@ theorem isIsotropicWhiteNoise_of_hasLaw_multivariateGaussian {P : Measure Ω}
   refine ⟨hprob, hmem, TauCeti.Probability.integral_of_hasLaw_multivariateGaussian he, ?_⟩
   rw [he.map_eq, TauCeti.Probability.covMatrix_multivariateGaussian 0
     (Matrix.PosSemidef.one.smul (sq_nonneg η))]
+
 /-- **Unconditional scaled standard-Gaussian instantiation** for `fun ω ↦ η • Z ω`. -/
 theorem isIsotropicWhiteNoise_smul_of_hasLaw_stdGaussian {P : Measure Ω}
     {Z : Ω → EuclideanSpace ℝ m} (hZ : HasLaw Z (stdGaussian (EuclideanSpace ℝ m)) P) (η : ℝ) :
@@ -325,6 +380,7 @@ private lemma norm_toEuclideanLin_sq_eq_inner {p : Type*} [Fintype p] (L : Matri
     (WithLp.ofLp_injective 2) (by simp [Matrix.toLpLin_apply, Matrix.mulVec_mulVec])
   rw [← real_inner_self_eq_norm_sq, ← LinearMap.adjoint_inner_left,
     ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hmul]
+
 /-- **Linear-image second moment**: `∫ ω, ‖L.toEuclideanLin (e ω)‖ ^ 2 ∂P = η ^ 2 * (Lᵀ * L).trace`.
 -/
 theorem integral_norm_toEuclideanLin_sq_eq {p : Type*} [Fintype p]
@@ -336,12 +392,14 @@ theorem integral_norm_toEuclideanLin_sq_eq {p : Type*} [Fintype p]
   simp only [h.2.2.1, sub_zero, h.2.2.2, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul,
     smul_eq_mul] at hquad
   simp_rw [norm_toEuclideanLin_sq_eq_inner L]; exact hquad
+
 /-- **Euclidean norm second moment**: `∫ ω, ‖e ω‖ ^ 2 ∂P = (Fintype.card m : ℝ) * η ^ 2`. -/
 theorem integral_norm_sq_eq (h : IsIsotropicWhiteNoise P e η) :
     ∫ ω, ‖e ω‖ ^ 2 ∂P = (Fintype.card m : ℝ) * η ^ 2 := by
   have h1 := h.integral_norm_toEuclideanLin_sq_eq (1 : Matrix m m ℝ)
   simp only [Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, Matrix.transpose_one,
     Matrix.mul_one, Matrix.trace_one] at h1; linarith
+
 /-- **Euclidean norm first-moment bound**: `∫ ω, ‖e ω‖ ∂P ≤ |η| * Real.sqrt (Fintype.card m)`. -/
 theorem integral_norm_le_sqrt (h : IsIsotropicWhiteNoise P e η) :
     ∫ ω, ‖e ω‖ ∂P ≤ |η| * Real.sqrt (Fintype.card m) := by
@@ -358,10 +416,12 @@ theorem integral_norm_le_sqrt (h : IsIsotropicWhiteNoise P e η) :
     rw [mul_pow, sq_abs, Real.sq_sqrt (Nat.cast_nonneg _), mul_comm, ← h.integral_norm_sq_eq]
     linarith [integral_nonneg (μ := P) fun ω ↦ sq_nonneg (‖e ω‖ - μ)]
   exact (abs_le_of_sq_le_sq' hsq (by positivity)).2
+
 /-- Nonnegative-`η` specialization of `integral_norm_le_sqrt`. -/
 theorem integral_norm_le_sqrt_of_nonneg (h : IsIsotropicWhiteNoise P e η) (hη : 0 ≤ η) :
     ∫ ω, ‖e ω‖ ∂P ≤ η * Real.sqrt (Fintype.card m) := by
   simpa only [abs_of_nonneg hη] using h.integral_norm_le_sqrt
+
 private lemma trace_one_sub_transpose_mul_self (H : Matrix m m ℝ) :
     ((1 - H)ᵀ * (1 - H)).trace = (Fintype.card m : ℝ) - 2 * H.trace + (Hᵀ * H).trace := by
   have hexp : (1 - H)ᵀ * (1 - H) = 1 - H - Hᵀ + Hᵀ * H := by
@@ -369,17 +429,20 @@ private lemma trace_one_sub_transpose_mul_self (H : Matrix m m ℝ) :
       Matrix.mul_sub, Matrix.mul_one]; abel
   rw [hexp, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_one,
     Matrix.trace_transpose]; ring
+
 /-- **Filtered residual noise second moment** for any `H : Matrix m m ℝ`. -/
 theorem integral_norm_one_sub_toEuclideanLin_sq_eq (h : IsIsotropicWhiteNoise P e η)
     (H : Matrix m m ℝ) : ∫ ω, ‖(1 - H).toEuclideanLin (e ω)‖ ^ 2 ∂P =
       η ^ 2 * ((Fintype.card m : ℝ) - 2 * H.trace + (Hᵀ * H).trace) := by
   rw [h.integral_norm_toEuclideanLin_sq_eq (1 - H), trace_one_sub_transpose_mul_self]
+
 /-- Symmetric-smoother specialization of `integral_norm_one_sub_toEuclideanLin_sq_eq`. -/
 theorem integral_norm_one_sub_toEuclideanLin_sq_eq_of_transpose_eq
     (h : IsIsotropicWhiteNoise P e η) {H : Matrix m m ℝ} (hH : Hᵀ = H) :
     ∫ ω, ‖(1 - H).toEuclideanLin (e ω)‖ ^ 2 ∂P =
       η ^ 2 * ((Fintype.card m : ℝ) - 2 * H.trace + (H ^ 2).trace) := by
   rw [h.integral_norm_one_sub_toEuclideanLin_sq_eq, hH, ← pow_two H]
+
 /-- **Sharp filtered-noise equality characterization** when `η ≠ 0`. -/
 theorem integral_norm_one_sub_toEuclideanLin_sq_eq_iff (h : IsIsotropicWhiteNoise P e η)
     (hη : η ≠ 0) (H : Matrix m m ℝ) : ∫ ω, ‖(1 - H).toEuclideanLin (e ω)‖ ^ 2 ∂P =
@@ -388,19 +451,23 @@ theorem integral_norm_one_sub_toEuclideanLin_sq_eq_iff (h : IsIsotropicWhiteNois
   refine ⟨fun hdisj ↦ ?_, fun _ ↦ Or.inl (by linarith)⟩
   rcases hdisj with heq | h0; · linarith
   · exact absurd h0 (pow_ne_zero 2 hη)
+
 /-- Orthogonal projectors (`Hᵀ = H` and `H * H = H`) satisfy the naive residual-dof formula. -/
 theorem integral_norm_one_sub_toEuclideanLin_sq_of_isProjector (h : IsIsotropicWhiteNoise P e η)
     {H : Matrix m m ℝ} (hSymm : Hᵀ = H) (hIdem : H * H = H) :
     ∫ ω, ‖(1 - H).toEuclideanLin (e ω)‖ ^ 2 ∂P = η ^ 2 * ((Fintype.card m : ℝ) - H.trace) := by
   rw [h.integral_norm_one_sub_toEuclideanLin_sq_eq, hSymm, hIdem]; ring
+
 /-- **Strict filtered-noise shrinkage** when `Hᵀ = H`, `(H ^ 2).trace < H.trace`, and `η ≠ 0`. -/
 theorem integral_norm_one_sub_toEuclideanLin_sq_lt (h : IsIsotropicWhiteNoise P e η)
     {H : Matrix m m ℝ} (hSymm : Hᵀ = H) (htr : (H ^ 2).trace < H.trace) (hη : η ≠ 0) :
     ∫ ω, ‖(1 - H).toEuclideanLin (e ω)‖ ^ 2 ∂P < η ^ 2 * ((Fintype.card m : ℝ) - H.trace) := by
   rw [h.integral_norm_one_sub_toEuclideanLin_sq_eq_of_transpose_eq hSymm]
   exact mul_lt_mul_of_pos_left (by linarith) (sq_pos_of_ne_zero hη)
+
 private lemma one_sub_toEuclideanLin_apply (H : Matrix m m ℝ) (x : EuclideanSpace ℝ m) :
     (1 - H).toEuclideanLin x = x - H.toEuclideanLin x := by ext i; simp [Matrix.toLpLin_apply]
+
 private lemma integral_norm_add_toEuclideanLin_sq {p : Type*} [Fintype p]
     (h : IsIsotropicWhiteNoise P e η) (u : EuclideanSpace ℝ p) (L : Matrix p m ℝ) :
     Integrable (fun ω ↦ ‖u + L.toEuclideanLin (e ω)‖ ^ 2) P ∧
@@ -423,6 +490,7 @@ private lemma integral_norm_add_toEuclideanLin_sq {p : Type*} [Fintype p]
     integral_add hsum_int hv_sq, integral_add (integrable_const _) hlin_int, integral_const,
     probReal_univ, one_smul, integral_const_mul, integral_inner hv_int, hv_mean, inner_zero_right,
     mul_zero, add_zero, h.integral_norm_toEuclideanLin_sq_eq L]
+
 /-- **Expected squared prediction error decomposition** for arbitrary `H : Matrix m m ℝ`. -/
 theorem integral_norm_sub_toEuclideanLin_add_sq_eq (h : IsIsotropicWhiteNoise P e η)
     (H : Matrix m m ℝ) (b_bar : EuclideanSpace ℝ m) :
@@ -434,12 +502,14 @@ theorem integral_norm_sub_toEuclideanLin_add_sq_eq (h : IsIsotropicWhiteNoise P 
   simp_rw [hpt]
   rw [(h.integral_norm_add_toEuclideanLin_sq ((1 - H).toEuclideanLin b_bar) (-H)).2,
     Matrix.transpose_neg, neg_mul_neg]
+
 /-- Symmetric-smoother specialization of `integral_norm_sub_toEuclideanLin_add_sq_eq`. -/
 theorem integral_norm_sub_toEuclideanLin_add_sq_eq_of_transpose_eq
     (h : IsIsotropicWhiteNoise P e η) {H : Matrix m m ℝ} (hH : Hᵀ = H)
     (b_bar : EuclideanSpace ℝ m) : ∫ ω, ‖b_bar - H.toEuclideanLin (b_bar + e ω)‖ ^ 2 ∂P =
       ‖(1 - H).toEuclideanLin b_bar‖ ^ 2 + η ^ 2 * (H ^ 2).trace := by
   rw [h.integral_norm_sub_toEuclideanLin_add_sq_eq, hH, ← pow_two H]
+
 /-- **Expected squared residual norm decomposition** for arbitrary `H : Matrix m m ℝ`. -/
 theorem integral_norm_add_sub_toEuclideanLin_sq_eq (h : IsIsotropicWhiteNoise P e η)
     (H : Matrix m m ℝ) (b_bar : EuclideanSpace ℝ m) :
@@ -452,6 +522,7 @@ theorem integral_norm_add_sub_toEuclideanLin_sq_eq (h : IsIsotropicWhiteNoise P 
   simp_rw [hpt]
   rw [(h.integral_norm_add_toEuclideanLin_sq ((1 - H).toEuclideanLin b_bar) (1 - H)).2,
     trace_one_sub_transpose_mul_self]; ring
+
 /-- Symmetric-smoother specialization of `integral_norm_add_sub_toEuclideanLin_sq_eq`. -/
 theorem integral_norm_add_sub_toEuclideanLin_sq_eq_of_transpose_eq
     (h : IsIsotropicWhiteNoise P e η) {H : Matrix m m ℝ} (hH : Hᵀ = H)
@@ -459,6 +530,7 @@ theorem integral_norm_add_sub_toEuclideanLin_sq_eq_of_transpose_eq
       ‖(1 - H).toEuclideanLin b_bar‖ ^ 2 + η ^ 2 * (H ^ 2).trace -
         2 * η ^ 2 * H.trace + η ^ 2 * (Fintype.card m : ℝ) := by
   rw [h.integral_norm_add_sub_toEuclideanLin_sq_eq, hH, ← pow_two H]
+
 /-- **Exact unbiasedness of Mallows' UPRE** for any `H : Matrix m m ℝ` and signal `b_bar`. -/
 theorem integral_upreFunctional_add_eq (h : IsIsotropicWhiteNoise P e η) (H : Matrix m m ℝ)
     (b_bar : EuclideanSpace ℝ m) : ∫ ω, PaperLib.Matrix.upreFunctional H η (b_bar + e ω) ∂P =
@@ -472,6 +544,7 @@ theorem integral_upreFunctional_add_eq (h : IsIsotropicWhiteNoise P e η) (H : M
     ext ω; rw [PaperLib.Matrix.upreFunctional_def, map_add]; ring
   rw [hupre, integral_add hint (integrable_const _), integral_const, probReal_univ, one_smul, hval,
     trace_one_sub_transpose_mul_self, h.integral_norm_sub_toEuclideanLin_add_sq_eq]; ring
+
 /-- **Exact expectation of `PaperLib.Matrix.gcvTildeFunctional`** under
 `IsIsotropicWhiteNoise P e η`. -/
 theorem integral_gcvTildeFunctional_add_eq (h : IsIsotropicWhiteNoise P e η) (H : Matrix m m ℝ)
@@ -498,12 +571,14 @@ variable {m : Type*} [Fintype m] [DecidableEq m]
 private lemma toEuclideanLin_single_one_apply (H : Matrix m m ℝ) (i j : m) :
     (H.toEuclideanLin (EuclideanSpace.single i 1)) j = H j i := by
   simp [toLpLin_apply, EuclideanSpace.single, PiLp.ofLp_single]
+
 /-- Fixed-point characterization of the `i`-th imputed datum for a linear smoother `H`. -/
 theorem imputed_loo_eq_iff_mul_sub (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) (i : m)
     (b_hat : ℝ) : b_hat = (H.toEuclideanLin (b + (b_hat - b i) • EuclideanSpace.single i 1)) i ↔
       (1 - H i i) * (b i - b_hat) = b i - (H.toEuclideanLin b) i := by
   rw [map_add, map_smul, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
     toEuclideanLin_single_one_apply]; constructor <;> intro h <;> linarith
+
 /-- **Imputed linear-smoother leaving-out-one unique existence** when `H i i ≠ 1`. -/
 theorem existsUnique_imputed_loo (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) {i : m}
     (hH : H i i ≠ 1) :
@@ -514,6 +589,7 @@ theorem existsUnique_imputed_loo (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m)
   · have hdiv : b i - y = (b i - (H.toEuclideanLin b) i) / (1 - H i i) :=
       (eq_div_iff h1).mpr (by linarith [(imputed_loo_eq_iff_mul_sub H b i y).mp hy])
     linarith
+
 /-- **Imputed linear-smoother leaving-out-one residual shortcut** when `H i i ≠ 1`. -/
 theorem sub_eq_div_of_imputed_loo (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m) {i : m}
     (hH : H i i ≠ 1) {b_hat : ℝ}
@@ -521,6 +597,7 @@ theorem sub_eq_div_of_imputed_loo (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m
     b i - b_hat = (b i - (H.toEuclideanLin b) i) / (1 - H i i) :=
   (eq_div_iff (sub_ne_zero.mpr hH.symm)).mpr
     (by linarith [(imputed_loo_eq_iff_mul_sub H b i b_hat).mp hb])
+
 /-- Mean squared imputed leave-one-out residual equals `ocvFunctional H b`. -/
 theorem sum_imputed_loo_sq_eq_ocvFunctional (H : Matrix m m ℝ) (b : EuclideanSpace ℝ m)
     (hH : ∀ i : m, H i i ≠ 1) {b_hat : m → ℝ}
@@ -559,19 +636,23 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 noncomputable def tikhonovLooObjective (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (i : m) (x : EuclideanSpace ℝ n) : ℝ :=
   (∑ j ∈ Finset.univ.erase i, (b j - (A.toEuclideanLin x) j) ^ 2) + lam ^ 2 * ‖x‖ ^ 2
+
 theorem tikhonovLooObjective_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ) (i : m)
     (x : EuclideanSpace ℝ n) : tikhonovLooObjective A b lam i x =
       (∑ j ∈ Finset.univ.erase i, (b j - (A.toEuclideanLin x) j) ^ 2) + lam ^ 2 * ‖x‖ ^ 2 := rfl
+
 /-- Closed-form leave-one-out damped Tikhonov solution omitting datum `i : m`. -/
 @[expose]
 noncomputable def dampedTikhonovLooSol (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (i : m) : EuclideanSpace ℝ n := (A.dampedTikhonovMatrix lam).toEuclideanLin
     (b + (-((b i - (A.toEuclideanLin ((A.dampedTikhonovMatrix lam).toEuclideanLin b)) i) /
       (1 - (A * A.dampedTikhonovMatrix lam) i i))) • EuclideanSpace.single i 1)
+
 theorem dampedTikhonovLooSol_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ) (i : m) :
     dampedTikhonovLooSol A b lam i = (A.dampedTikhonovMatrix lam).toEuclideanLin
       (b + (-((b i - (A.toEuclideanLin ((A.dampedTikhonovMatrix lam).toEuclideanLin b)) i) /
         (1 - (A * A.dampedTikhonovMatrix lam) i i))) • EuclideanSpace.single i 1) := rfl
+
 /-- Shortcut residual formula for `PaperLib.Matrix.dampedTikhonovLooSol` when `lam ≠ 0`. -/
 theorem sub_toEuclideanLin_dampedTikhonovLooSol (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     {lam : ℝ} (hlam : lam ≠ 0) (i : m) :
@@ -586,6 +667,7 @@ theorem sub_toEuclideanLin_dampedTikhonovLooSol (A : Matrix m n ℝ) (b : Euclid
     simp only [toEuclideanLin, toLpLin_mul_same, LinearMap.comp_apply]
   rw [dampedTikhonovLooSol_def, hmul, hmul b, map_add, map_smul, PiLp.add_apply, PiLp.smul_apply,
     smul_eq_mul, toEuclideanLin_single_one_apply]; field_simp [h1]; ring
+
 /-- Imputed fixed-point representation of `PaperLib.Matrix.dampedTikhonovLooSol` when `lam ≠ 0`. -/
 theorem dampedTikhonovLooSol_fixedPoint (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     {lam : ℝ} (hlam : lam ≠ 0) (i : m) :
@@ -597,6 +679,7 @@ theorem dampedTikhonovLooSol_fixedPoint (A : Matrix m n ℝ) (b : EuclideanSpace
       -((b i - (A.toEuclideanLin ((A.dampedTikhonovMatrix lam).toEuclideanLin b)) i) /
         (1 - (A * A.dampedTikhonovMatrix lam) i i)) := by linarith
   rw [hscalar, ← dampedTikhonovLooSol_def]
+
 /-- Exact quadratic excess identity for `PaperLib.Matrix.tikhonovLooObjective`. -/
 theorem tikhonovLooObjective_sub_dampedTikhonovLooSol (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     {lam : ℝ} (hlam : lam ≠ 0) (i : m) (x : EuclideanSpace ℝ n) :
@@ -631,6 +714,7 @@ theorem tikhonovLooObjective_sub_dampedTikhonovLooSol (A : Matrix m n ℝ) (b : 
   have hi_sq : ((A.toEuclideanLin x_loo) i - (A.toEuclideanLin x) i) ^ 2 =
       ((A.toEuclideanLin (x - x_loo)) i) ^ 2 := by rw [map_sub, PiLp.sub_apply]; ring
   linarith
+
 /-- **Global optimality of `PaperLib.Matrix.dampedTikhonovLooSol`** for `lam ≠ 0`. -/
 theorem isLeast_tikhonovLooObjective (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) {lam : ℝ}
     (hlam : lam ≠ 0) (i : m) : IsLeast (Set.range (tikhonovLooObjective A b lam i))
@@ -643,6 +727,7 @@ theorem isLeast_tikhonovLooObjective (A : Matrix m n ℝ) (b : EuclideanSpace �
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hpen : 0 ≤ lam ^ 2 * ‖x - dampedTikhonovLooSol A b lam i‖ ^ 2 := by positivity
   linarith
+
 /-- Uniqueness characterization of the leave-one-out Tikhonov minimizer. -/
 theorem forall_tikhonovLooObjective_le_iff (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) {lam : ℝ}
     (hlam : lam ≠ 0) (i : m) (x : EuclideanSpace ℝ n) :
@@ -657,6 +742,7 @@ theorem forall_tikhonovLooObjective_le_iff (A : Matrix m n ℝ) (b : EuclideanSp
   have hpen_eq : ‖x - x_loo‖ ^ 2 = 0 := by
     nlinarith [hmin x_loo, sq_pos_of_ne_zero hlam, sq_nonneg ‖x - x_loo‖]
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hpen_eq))
+
 /-- **Wahba's variational Tikhonov leaving-out-one theorem** for `lam ≠ 0`. -/
 theorem wahba_tikhonov_leaving_out_one (A : Matrix m n ℝ) {lam : ℝ} (hlam : lam ≠ 0)
     (b : EuclideanSpace ℝ m) (i : m) : (A * A.dampedTikhonovMatrix lam) i i < 1 ∧
@@ -676,6 +762,7 @@ theorem wahba_tikhonov_leaving_out_one (A : Matrix m n ℝ) {lam : ℝ} (hlam : 
       dampedTikhonovLooSol_fixedPoint A b hlam i,
       sub_toEuclideanLin_dampedTikhonovLooSol A b hlam i⟩, ?_⟩
   rintro x ⟨hmin, -, -⟩; exact (forall_tikhonovLooObjective_le_iff A b hlam i x).mp hmin
+
 /-- Mean squared leave-one-out Tikhonov residual equals
 `ocvFunctional (A * A.dampedTikhonovMatrix lam) b`. -/
 theorem sum_dampedTikhonovLooSol_sq_eq_ocvFunctional (A : Matrix m n ℝ) {lam : ℝ}
@@ -693,19 +780,24 @@ section UnitaryDFT
 @[expose] noncomputable def unitaryDFTMatrix (N : ℕ) [NeZero N] : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i j : Fin N ↦
     ((Real.sqrt N : ℝ) : ℂ)⁻¹ * ZMod.stdAddChar (-((i.val : ZMod N) * (j.val : ZMod N)))
+
 theorem unitaryDFTMatrix_def (N : ℕ) [NeZero N] :
     unitaryDFTMatrix N = Matrix.of fun i j : Fin N ↦
       ((Real.sqrt N : ℝ) : ℂ)⁻¹ * ZMod.stdAddChar (-((i.val : ZMod N) * (j.val : ZMod N))) := rfl
+
 @[simp, grind =] theorem unitaryDFTMatrix_apply (N : ℕ) [NeZero N] (i j : Fin N) :
     unitaryDFTMatrix N i j =
       ((Real.sqrt N : ℝ) : ℂ)⁻¹ * ZMod.stdAddChar (-((i.val : ZMod N) * (j.val : ZMod N))) := rfl
+
 private lemma fin_val_cast_eq_finEquiv {N : ℕ} [NeZero N] (i : Fin N) :
     (i.val : ZMod N) = ZMod.finEquiv N i := by
   cases N with | zero => exact (NeZero.ne 0 rfl).elim | succ _ => exact Fin.cast_val_eq_self i
+
 private lemma conj_stdAddChar {N : ℕ} [NeZero N] (t : ZMod N) :
     (starRingEnd ℂ) (ZMod.stdAddChar t) = ZMod.stdAddChar (-t) := by
   rw [ZMod.stdAddChar_apply, ZMod.stdAddChar_apply, ← Circle.coe_inv_eq_conj,
     ← AddChar.map_neg_eq_inv]
+
 private lemma sum_stdAddChar_mul_fin {N : ℕ} [NeZero N] (t : ZMod N) :
     ∑ k : Fin N, ZMod.stdAddChar (t * (k.val : ZMod N)) = if t = 0 then (N : ℂ) else 0 := by
   simp_rw [fin_val_cast_eq_finEquiv]
@@ -714,6 +806,7 @@ private lemma sum_stdAddChar_mul_fin {N : ℕ} [NeZero N] (t : ZMod N) :
     (fun x : ZMod N ↦ ZMod.stdAddChar (t * x)) fun _ ↦ rfl]
   split_ifs with ht; · simp [ht]
   · exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar N ht)
+
 private lemma unitaryDFTMatrix_term_mul_conj {N : ℕ} [NeZero N] (i j k : Fin N) :
     unitaryDFTMatrix N i k * star (unitaryDFTMatrix N j k) =
       (N : ℂ)⁻¹ * ZMod.stdAddChar (((j - i).val : ZMod N) * (k.val : ZMod N)) := by
@@ -728,6 +821,7 @@ private lemma unitaryDFTMatrix_term_mul_conj {N : ℕ} [NeZero N] (i j k : Fin N
       Complex.ofReal_natCast]
   rw [h1, hsq, ← AddChar.map_add_eq_mul]; congr 2; simp only [fin_val_cast_eq_finEquiv, map_sub]
   ring
+
 /-- **Right unitarity of `PaperLib.Matrix.unitaryDFTMatrix`**: `F * Fᴴ = 1`. -/
 @[simp, grind =] theorem unitaryDFTMatrix_mul_conjTranspose (N : ℕ) [NeZero N] :
     unitaryDFTMatrix N * (unitaryDFTMatrix N)ᴴ = 1 := by
@@ -740,15 +834,18 @@ private lemma unitaryDFTMatrix_term_mul_conj {N : ℕ} [NeZero N] (i j k : Fin N
   simp only [hzero]; split_ifs
   · exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne N))
   · simp
+
 /-- **Left unitarity of `PaperLib.Matrix.unitaryDFTMatrix`**: `Fᴴ * F = 1`. -/
 @[simp, grind =] theorem conjTranspose_mul_unitaryDFTMatrix (N : ℕ) [NeZero N] :
     (unitaryDFTMatrix N)ᴴ * unitaryDFTMatrix N = 1 :=
   mul_eq_one_comm.mp (unitaryDFTMatrix_mul_conjTranspose N)
+
 /-- Membership of `Matrix.unitaryDFTMatrix N` in `Matrix.unitaryGroup (Fin N) ℂ`. -/
 theorem unitaryDFTMatrix_mem_unitaryGroup (N : ℕ) [NeZero N] :
     unitaryDFTMatrix N ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
   exact unitaryDFTMatrix_mul_conjTranspose N
+
 /-- **Golub–Heath–Wahba unitary DFT circulant synthesis (`Matrix.rowCirculant` form).** -/
 theorem unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_eq_rowCirculant {N : ℕ} [NeZero N]
     (d : Fin N → ℂ) : unitaryDFTMatrix N * Matrix.diagonal d * (unitaryDFTMatrix N)ᴴ =
@@ -758,6 +855,7 @@ theorem unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_eq_rowCirculant {N : ℕ
   simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [mul_right_comm, unitaryDFTMatrix_term_mul_conj]; ring
+
 /-- **Golub–Heath–Wahba unitary DFT circulant synthesis (`Matrix.circulant` form).** -/
 theorem unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_eq_circulant {N : ℕ} [NeZero N]
     (d : Fin N → ℂ) : unitaryDFTMatrix N * Matrix.diagonal d * (unitaryDFTMatrix N)ᴴ =
@@ -765,6 +863,7 @@ theorem unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_eq_circulant {N : ℕ} [
         ∑ k : Fin N, d k * ZMod.stdAddChar (((-m).val : ZMod N) * (k.val : ZMod N))) := by
   rw [unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_eq_rowCirculant,
     Matrix.rowCirculant_eq_circulant_neg]
+
 /-- **Constant diagonal property under unitary DFT conjugation**: every diagonal entry equals
 `(N : ℂ)⁻¹ * ∑ k, d k`. -/
 @[simp, grind =] theorem unitaryDFTMatrix_mul_diagonal_mul_conjTranspose_diag {N : ℕ} [NeZero N]
@@ -784,6 +883,7 @@ private lemma meanExpectedPredRisk_eq_div_add (H : Matrix m m ℝ) (η : ℝ)
         η ^ 2 * ((Hᵀ * H).trace / (Fintype.card m : ℝ)) := by
   have hM : (Fintype.card m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [meanExpectedPredRisk_def, expectedPredRisk_def]; field_simp [hM]
+
 /-- **Exact Craven–Wahba algebraic identity** for `expectedGcvProxy H η b_bar - η ^ 2 - R`. -/
 theorem expectedGcvProxy_sub_sq_sub_meanExpectedPredRisk (H : Matrix m m ℝ) (η : ℝ)
     (b_bar : EuclideanSpace ℝ m) (hμ₁ : H.trace / (Fintype.card m : ℝ) ≠ 1) :
@@ -810,11 +910,13 @@ theorem expectedGcvProxy_sub_sq_sub_meanExpectedPredRisk (H : Matrix m m ℝ) (�
             2 * η ^ 2 * H.trace + η ^ 2 * (Fintype.card m : ℝ) := by ring
       _ = (Fintype.card m : ℝ) * (R + η ^ 2 * (1 - 2 * μ₁)) := by rw [hR, htr]; ring
   rw [expectedGcvProxy_def, hnum, hdof]; field_simp [hM, h1]; ring
+
 /-- Lower bound `η ^ 2 * ((Hᵀ * H).trace / Fintype.card m) ≤ meanExpectedPredRisk H η b_bar`. -/
 theorem sq_mul_le_meanExpectedPredRisk (H : Matrix m m ℝ) (η : ℝ) (b_bar : EuclideanSpace ℝ m) :
     η ^ 2 * ((Hᵀ * H).trace / (Fintype.card m : ℝ)) ≤ meanExpectedPredRisk H η b_bar := by
   rw [meanExpectedPredRisk_eq_div_add]
   exact le_add_of_nonneg_left (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
+
 /-- **Craven–Wahba relative-inaccuracy bound** when `0 ≤ μ₁ < 1`, `0 < μ₂`, and `0 < η`. -/
 theorem abs_expectedGcvProxy_sub_sq_sub_div_meanExpectedPredRisk_le (H : Matrix m m ℝ)
     {η : ℝ} (b_bar : EuclideanSpace ℝ m)

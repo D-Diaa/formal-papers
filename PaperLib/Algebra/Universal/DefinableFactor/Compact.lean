@@ -93,40 +93,49 @@ inductive IsPrimitivePositive {L : Language.{u, v}} {α : Type u'} :
 /-- Verum `⊤` is primitive positive. -/
 @[simp] theorem isPrimitivePositive_top :
     (⊤ : L.BoundedFormula α n).IsPrimitivePositive := .top
+
 /-- Falsum `⊥` is not primitive positive. -/
 theorem not_isPrimitivePositive_bot : ¬ (⊥ : L.BoundedFormula α n).IsPrimitivePositive := by
   intro h; cases h with | of_isAtomic ha => cases ha
+
 /-- Every atomic bounded formula is primitive positive. -/
 theorem IsAtomic.isPrimitivePositive {φ : L.BoundedFormula α n} (h : φ.IsAtomic) :
     φ.IsPrimitivePositive := .of_isAtomic h
+
 /-- Every conjunction of atoms is primitive positive. -/
 theorem IsConjAtoms.isPrimitivePositive {φ : L.BoundedFormula α n} (h : φ.IsConjAtoms) :
     φ.IsPrimitivePositive :=
   IsConjAtoms.recOn h .top (fun ha ↦ .of_isAtomic ha) fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂
+
 /-- Iterated existential prefix `exsK k` preserves `IsPrimitivePositive`. -/
 theorem IsPrimitivePositive.exsK {k : ℕ} {φ : L.BoundedFormula α (n + k)}
     (hφ : φ.IsPrimitivePositive) : (exsK k φ).IsPrimitivePositive := by
   induction k with
   | zero => exact hφ
   | succ _ ih => exact ih hφ.ex
+
 /-- Every primitive positive bounded formula is positive existential. -/
 theorem IsPrimitivePositive.isPositiveExistential {φ : L.BoundedFormula α n}
     (hφ : φ.IsPrimitivePositive) : φ.IsPositiveExistential :=
   IsPrimitivePositive.recOn hφ .top (fun ha ↦ .of_isAtomic ha)
     (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ ih.ex
+
 /-- Every primitive positive bounded formula is positive. -/
 theorem IsPrimitivePositive.isPositive {φ : L.BoundedFormula α n}
     (hφ : φ.IsPrimitivePositive) : φ.IsPositive :=
   hφ.isPositiveExistential.isPositive
+
 /-- Every primitive positive bounded formula is strict Horn. -/
 theorem IsPrimitivePositive.isStrictHorn {φ : L.BoundedFormula α n}
     (hφ : φ.IsPrimitivePositive) : φ.IsStrictHorn :=
   IsPrimitivePositive.recOn hφ .top (fun ha ↦ .of_isAtomic ha)
     (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ ih.ex
+
 /-- Every primitive positive bounded formula is Horn. -/
 theorem IsPrimitivePositive.isHorn {φ : L.BoundedFormula α n}
     (hφ : φ.IsPrimitivePositive) : φ.IsHorn :=
   hφ.isStrictHorn.isHorn
+
 /-- Every primitive positive `L`-formula is preserved forward along surjective `L`-homomorphisms. -/
 theorem IsPrimitivePositive.isSurjectiveHomPreserved {Φ : L.Formula α}
     (hΦ : Φ.IsPrimitivePositive) : Formula.IsSurjectiveHomPreserved.{u, v, w, u'} Φ :=
@@ -140,22 +149,26 @@ theorem IsPrimitivePositive.relabel {k : ℕ} {φ : L.BoundedFormula α k}
     (hφ : φ.IsPrimitivePositive) (g : α → β ⊕ Fin m) : (φ.relabel g).IsPrimitivePositive :=
   IsPrimitivePositive.recOn hφ .top (fun ha ↦ .of_isAtomic (ha.relabel g))
     (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ by rw [relabel_ex]; exact ih.ex
+
 /-- Primitive positive formulas are closed under bound-slot weakening `BoundedFormula.castLE`. -/
 theorem IsPrimitivePositive.castLE {φ : L.BoundedFormula α l} (hφ : φ.IsPrimitivePositive) :
     ∀ {n : ℕ} {h : l ≤ n}, (φ.castLE h).IsPrimitivePositive :=
   IsPrimitivePositive.recOn
     (motive := @fun l φ _ ↦ ∀ {n : ℕ} {h : l ≤ n}, (φ.castLE h).IsPrimitivePositive) hφ
     .top (fun ha ↦ .of_isAtomic ha.castLE) (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ ih.ex
+
 /-- Primitive positive formulas are closed under bound-slot lifting `BoundedFormula.liftAt`. -/
 theorem IsPrimitivePositive.liftAt {k : ℕ} {φ : L.BoundedFormula α n}
     (hφ : φ.IsPrimitivePositive) : (φ.liftAt k m).IsPrimitivePositive :=
   IsPrimitivePositive.recOn hφ .top (fun ha ↦ .of_isAtomic ha.liftAt)
     (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ ih.castLE.ex
+
 /-- Primitive positive formulas are closed under free-variable term substitution. -/
 theorem IsPrimitivePositive.subst {φ : L.BoundedFormula α n} (hφ : φ.IsPrimitivePositive)
     (tf : α → L.Term β) : (φ.subst tf).IsPrimitivePositive :=
   IsPrimitivePositive.recOn hφ .top (fun ha ↦ .of_isAtomic (isAtomic_subst_iff.mpr ha))
     (fun _ _ ih₁ ih₂ ↦ ih₁.inf ih₂) fun _ ih ↦ ih.ex
+
 private lemma isExistential_relabel {k : ℕ} {φ : L.BoundedFormula α k}
     (hφ : φ.IsExistential) (g : α → β ⊕ Fin m) : (φ.relabel g).IsExistential :=
   IsExistential.recOn hφ (fun hqf ↦ (hqf.relabel g).isExistential)
@@ -302,6 +315,7 @@ def toMatrix (σ : MalcevChainSpec L k) :
 existentially quantifying the chain vertices and polynomial parameters over `σ.toMatrix`. -/
 def toFormula (σ : MalcevChainSpec L k) : L.Formula (Fin 2 ⊕ (Fin k × Bool)) :=
   BoundedFormula.exsK (n := 0) (σ.len + 1 + σ.paramCount) σ.toMatrix
+
 /-- Definitional unfolding of `MalcevChainSpec.toFormula`. -/
 theorem toFormula_def (σ : MalcevChainSpec L k) :
     σ.toFormula = BoundedFormula.exsK (n := 0) (σ.len + 1 + σ.paramCount) σ.toMatrix := rfl
@@ -476,57 +490,68 @@ primitive positive and prenex existential and `(zeroT, oneT, Φ)` defines factor
 def DefinesPrimitivePositiveFactorCongruences (zeroT oneT : Fin l → L.Term Unit)
     (Φ : L.Formula (Fin 2 ⊕ Fin l)) : Prop :=
   Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧ DefinesFactorCongruences V zeroT oneT Φ
+
 /-- Definitional unfolding of `DefinesPrimitivePositiveFactorCongruences`. -/
 theorem definesPrimitivePositiveFactorCongruences_def (zeroT oneT : Fin l → L.Term Unit)
     (Φ : L.Formula (Fin 2 ⊕ Fin l)) :
     DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ =
       (Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧ DefinesFactorCongruences V zeroT oneT Φ) := rfl
+
 @[grind =] theorem definesPrimitivePositiveFactorCongruences_iff
     {V : Set (Bundled.{w} L.Structure)} {zeroT oneT : Fin l → L.Term Unit}
     {Φ : L.Formula (Fin 2 ⊕ Fin l)} :
     DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ ↔
       Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧ DefinesFactorCongruences V zeroT oneT Φ := Iff.rfl
+
 /-- `V` has *primitive-positive definable factor congruences*. -/
 def HasPrimitivePositiveFactorCongruences : Prop :=
   ∃ (l : ℕ) (zeroT oneT : Fin l → L.Term Unit) (Φ : L.Formula (Fin 2 ⊕ Fin l)),
     DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ
+
 /-- Definitional unfolding of `HasPrimitivePositiveFactorCongruences V`. -/
 theorem hasPrimitivePositiveFactorCongruences_def :
     HasPrimitivePositiveFactorCongruences V =
       ∃ (l : ℕ) (zeroT oneT : Fin l → L.Term Unit) (Φ : L.Formula (Fin 2 ⊕ Fin l)),
         DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ := rfl
+
 @[grind =] theorem hasPrimitivePositiveFactorCongruences_iff
     {V : Set (Bundled.{w} L.Structure)} :
     HasPrimitivePositiveFactorCongruences V ↔
       ∃ (l : ℕ) (zeroT oneT : Fin l → L.Term Unit) (Φ : L.Formula (Fin 2 ⊕ Fin l)),
         DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ := Iff.rfl
+
 /-- Closed tuples `(zeroT, oneT)` and `Φ` *primitive-positively define closed factor congruences*
 on `V` if `Φ` is primitive positive and prenex existential and defines closed factor congruences
 on `V`. -/
 def DefinesClosedPrimitivePositiveFactorCongruences (zeroT oneT : Fin l → L.Term Empty)
     (Φ : L.Formula (Fin 2 ⊕ Fin l)) : Prop :=
   Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧ DefinesClosedFactorCongruences V zeroT oneT Φ
+
 /-- Definitional unfolding of `DefinesClosedPrimitivePositiveFactorCongruences`. -/
 theorem definesClosedPrimitivePositiveFactorCongruences_def (zeroT oneT : Fin l → L.Term Empty)
     (Φ : L.Formula (Fin 2 ⊕ Fin l)) :
     DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ =
       (Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧
         DefinesClosedFactorCongruences V zeroT oneT Φ) := rfl
+
 @[grind =] theorem definesClosedPrimitivePositiveFactorCongruences_iff
     {V : Set (Bundled.{w} L.Structure)} {zeroT oneT : Fin l → L.Term Empty}
     {Φ : L.Formula (Fin 2 ⊕ Fin l)} :
     DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ ↔
       Φ.IsPrimitivePositive ∧ Φ.IsExistential ∧
         DefinesClosedFactorCongruences V zeroT oneT Φ := Iff.rfl
+
 /-- `V` has *closed primitive-positive definable factor congruences*. -/
 def HasClosedPrimitivePositiveFactorCongruences : Prop :=
   ∃ (l : ℕ) (zeroT oneT : Fin l → L.Term Empty) (Φ : L.Formula (Fin 2 ⊕ Fin l)),
     DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ
+
 /-- Definitional unfolding of `HasClosedPrimitivePositiveFactorCongruences V`. -/
 theorem hasClosedPrimitivePositiveFactorCongruences_def :
     HasClosedPrimitivePositiveFactorCongruences V =
       ∃ (l : ℕ) (zeroT oneT : Fin l → L.Term Empty) (Φ : L.Formula (Fin 2 ⊕ Fin l)),
         DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ := rfl
+
 @[grind =] theorem hasClosedPrimitivePositiveFactorCongruences_iff
     {V : Set (Bundled.{w} L.Structure)} :
     HasClosedPrimitivePositiveFactorCongruences V ↔
@@ -541,31 +566,37 @@ theorem DefinesPrimitivePositiveFactorCongruences.definesPositiveFactorCongruenc
     {zeroT oneT : Fin l → L.Term Unit}
     (h : DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ) :
     DefinesPositiveFactorCongruences V zeroT oneT Φ := ⟨h.2.2, h.1.isPositive⟩
+
 /-- Primitive-positive definable factor congruences are surjective-preserved. -/
 theorem DefinesPrimitivePositiveFactorCongruences.definesSurjectivePreservedFactorCongruences
     {zeroT oneT : Fin l → L.Term Unit}
     (h : DefinesPrimitivePositiveFactorCongruences V zeroT oneT Φ) :
     DefinesSurjectivePreservedFactorCongruences V zeroT oneT Φ :=
   h.definesPositiveFactorCongruences.definesSurjectivePreservedFactorCongruences
+
 /-- Primitive-positive definable factor congruences imply positive definable factor congruences. -/
 theorem HasPrimitivePositiveFactorCongruences.hasPositiveDefinableFactorCongruences
     (h : HasPrimitivePositiveFactorCongruences V) : HasPositiveDefinableFactorCongruences V :=
   let ⟨l, z, o, Φ, hΦ⟩ := h; ⟨l, z, o, Φ, hΦ.definesPositiveFactorCongruences⟩
+
 /-- Primitive-positive definable factor congruences imply surjective-preserved definable factor
 congruences. -/
 theorem HasPrimitivePositiveFactorCongruences.hasSurjectivePreservedFactorCongruences
     (h : HasPrimitivePositiveFactorCongruences V) : HasSurjectivePreservedFactorCongruences V :=
   h.hasPositiveDefinableFactorCongruences.hasSurjectivePreservedFactorCongruences
+
 /-- Primitive-positive definable factor congruences imply definable factor congruences. -/
 theorem HasPrimitivePositiveFactorCongruences.hasDefinableFactorCongruences
     (h : HasPrimitivePositiveFactorCongruences V) : HasDefinableFactorCongruences V :=
   h.hasSurjectivePreservedFactorCongruences.hasDefinableFactorCongruences
+
 /-- Over an algebraic language `L`, primitive-positive definable factor congruences on an equational
 variety `V` imply compact factor congruences. -/
 theorem HasPrimitivePositiveFactorCongruences.hasCompactFactorCongruencesClass [L.IsAlgebraic]
     (h : HasPrimitivePositiveFactorCongruences V) (hV : IsEquationalVariety V) :
     HasCompactFactorCongruencesClass V :=
   h.hasSurjectivePreservedFactorCongruences.hasCompactFactorCongruencesClass hV
+
 /-- Closed primitive-positive definable factor congruences yield unary primitive-positive definable
 factor congruences via `closedToUnaryTuple`. -/
 theorem DefinesClosedPrimitivePositiveFactorCongruences.definesPrimitivePositiveFactorCongruences
@@ -576,18 +607,21 @@ theorem DefinesClosedPrimitivePositiveFactorCongruences.definesPrimitivePositive
   ⟨h.1, h.2.1,
     (definesClosedFactorCongruences_iff_definesFactorCongruences_closedToUnaryTuple
       zeroT oneT Φ).mp h.2.2⟩
+
 /-- Closed primitive-positive definable factor congruences are closed positive definable factor
 congruences. -/
 theorem DefinesClosedPrimitivePositiveFactorCongruences.definesClosedPositiveFactorCongruences
     {zeroT oneT : Fin l → L.Term Empty}
     (h : DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ) :
     DefinesClosedPositiveFactorCongruences V zeroT oneT Φ := ⟨h.2.2, h.1.isPositive⟩
+
 /-- Closed primitive-positive definable factor congruences are closed surjective-preserved. -/
 theorem DefinesClosedPrimitivePositiveFactorCongruences.definesClosedSurjectivePreserved
     {zeroT oneT : Fin l → L.Term Empty}
     (h : DefinesClosedPrimitivePositiveFactorCongruences V zeroT oneT Φ) :
     DefinesClosedSurjectivePreservedFactorCongruences V zeroT oneT Φ :=
   h.definesClosedPositiveFactorCongruences.definesClosedSurjectivePreservedFactorCongruences
+
 /-- Closed primitive-positive definable factor congruences imply unary primitive-positive definable
 factor congruences. -/
 theorem HasClosedPrimitivePositiveFactorCongruences.hasPrimitivePositiveFactorCongruences
@@ -595,12 +629,14 @@ theorem HasClosedPrimitivePositiveFactorCongruences.hasPrimitivePositiveFactorCo
     HasPrimitivePositiveFactorCongruences V :=
   let ⟨l, z, o, Φ, hΦ⟩ := h
   ⟨l, closedToUnaryTuple z, closedToUnaryTuple o, Φ, hΦ.definesPrimitivePositiveFactorCongruences⟩
+
 /-- Closed primitive-positive definable factor congruences imply closed positive definable factor
 congruences. -/
 theorem HasClosedPrimitivePositiveFactorCongruences.hasClosedPositiveDefinableFactorCongruences
     (h : HasClosedPrimitivePositiveFactorCongruences V) :
     HasClosedPositiveDefinableFactorCongruences V :=
   let ⟨l, z, o, Φ, hΦ⟩ := h; ⟨l, z, o, Φ, hΦ.definesClosedPositiveFactorCongruences⟩
+
 /-- Closed primitive-positive definable factor congruences imply closed surjective-preserved
 definable factor congruences. -/
 theorem HasClosedPrimitivePositiveFactorCongruences.hasClosedSurjectivePreservedFactorCongruences
@@ -622,16 +658,19 @@ def FreeAlgebra.liftOfModelsFinEquations {K : Set (Bundled.{w} L.Structure)} {α
     {B : Bundled.{w'} L.Structure} (hB : B ∈ modelsFinEquations (finEquationalTheory K))
     (v : α → B) : FreeAlgebra K α →[L] B :=
   FreeAlgebra.lift (fun _ _ ht ↦ satisfiesEquation_of_finEquationalTheory hB ht) v
+
 /-- Definitional unfolding of `FreeAlgebra.liftOfModelsFinEquations`. -/
 theorem FreeAlgebra.liftOfModelsFinEquations_def {K : Set (Bundled.{w} L.Structure)} {α : Type u'}
     {B : Bundled.{w'} L.Structure} (hB : B ∈ modelsFinEquations (finEquationalTheory K))
     (v : α → B) :
     FreeAlgebra.liftOfModelsFinEquations hB v =
       FreeAlgebra.lift (fun _ _ ht ↦ satisfiesEquation_of_finEquationalTheory hB ht) v := rfl
+
 @[simp, grind =] theorem FreeAlgebra.liftOfModelsFinEquations_quotMk
     {K : Set (Bundled.{w} L.Structure)} {α : Type u'} {B : Bundled.{w'} L.Structure}
     (hB : B ∈ modelsFinEquations (finEquationalTheory K)) (v : α → B) (t : L.Term α) :
     FreeAlgebra.liftOfModelsFinEquations hB v (FreeAlgebra.quotMk K α t) = t.realize v := rfl
+
 @[simp, grind =] theorem FreeAlgebra.liftOfModelsFinEquations_iot
     {K : Set (Bundled.{w} L.Structure)} {α : Type u'} {B : Bundled.{w'} L.Structure}
     (hB : B ∈ modelsFinEquations (finEquationalTheory K)) (v : α → B) (a : α) :

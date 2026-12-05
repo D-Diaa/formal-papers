@@ -70,6 +70,7 @@ private lemma wheelGraph_isLink_rim_refl {r : ℕ} (hr : 3 ≤ r) (i : Fin r) :
       ⟨2 * i.val + 1, by omega⟩ (some i) (some ⟨(i.val + 1) % r, Nat.mod_lt _ (by omega)⟩) := by
   refine ⟨⟨2 * i.val + 1, by omega⟩, rfl, Or.inl ⟨?_, ?_⟩⟩ <;>
     simp [show (2 * i.val + 1) % 2 = 1 by omega, show (2 * i.val + 1) / 2 = i.val by omega]
+
 private def wheelRimWalkAux {r : ℕ} (hr : 3 ≤ r) : (d : ℕ) → (hd : d < r) →
     (wheelGraph r hr (Function.Embedding.refl (Fin (2 * r)))).Walk
       (some ⟨r - 1 - d, by omega⟩) (some ⟨r - 1, by omega⟩)
@@ -80,6 +81,7 @@ private def wheelRimWalkAux {r : ℕ} (hr : 3 ≤ r) : (d : ℕ) → (hd : d < r
       Fin.ext (by dsimp [i]; rw [Nat.mod_eq_of_lt (by omega)]; omega)
     Graph.Walk.cons ⟨2 * i.val + 1, by omega⟩ (hEq ▸ wheelGraph_isLink_rim_refl hr i)
       (wheelRimWalkAux hr d (by omega))
+
 private lemma wheelRimWalkAux_spec {r : ℕ} (hr : 3 ≤ r) (d : ℕ) (hd : d < r) :
     let p := wheelRimWalkAux hr d hd
     p.IsPath ∧ (∀ v, v ∈ p.support ↔ ∃ j : Fin r, r - 1 - d ≤ j.val ∧ v = some j) ∧
@@ -111,6 +113,7 @@ private lemma wheelRimWalkAux_spec {r : ℕ} (hr : 3 ≤ r) (d : ℕ) (hd : d < 
       · rintro ⟨hmod, hlo, hhi⟩
         exact if hEq : e.val / 2 = r - 1 - (d + 1) then Or.inl (Fin.ext (by dsimp only; omega))
           else Or.inr ⟨hmod, by omega, hhi⟩
+
 private lemma wheelRim_isCircuit {r : ℕ} (hr : 3 ≤ r) :
     (wheelGraph r hr (Function.Embedding.refl (Fin (2 * r)))).cycleMatroid.IsCircuit
       (wheelRim r) := by
@@ -137,11 +140,13 @@ private lemma wheelRim_isCircuit {r : ℕ} (hr : 3 ≤ r) :
   refine ⟨?_, fun hmod ↦ if hlt : e.val / 2 < r - 1 then Or.inr ⟨hmod, by omega, hlt⟩
     else Or.inl (Fin.ext (by dsimp [elast]; omega))⟩
   rintro (rfl | ⟨hmod, -, -⟩); exacts [by dsimp [elast]; omega, hmod]
+
 private lemma wheelGraph_not_isLink_none_of_rim {r : ℕ} (hr : 3 ≤ r) {e : Fin (2 * r)}
     (he : e ∈ wheelRim r) {w : Option (Fin r)} :
     ¬ (wheelGraph r hr (Function.Embedding.refl (Fin (2 * r)))).IsLink e none w := by
   rintro ⟨k, hk, h⟩; have hkEq : k = e := hk; subst hkEq
   simp [show k.val % 2 ≠ 0 by rw [mem_wheelRim_iff.mp he]; decide] at h
+
 private lemma wheelGraph_isLink_spoke_endpoints {r : ℕ} (hr : 3 ≤ r) {e : Fin (2 * r)}
     (he : e ∉ wheelRim r) {x y : Option (Fin r)}
     (hlink : (wheelGraph r hr (Function.Embedding.refl (Fin (2 * r)))).IsLink e x y) :
@@ -266,6 +271,7 @@ private lemma wheelGraph_ne_of_isLink {r : ℕ} (hr : 3 ≤ r) {e : Fin (2 * r)}
         · rw [Nat.mod_eq_of_lt hlt] at hv; omega
         · rw [show k.val / 2 + 1 = r by omega, Nat.mod_self] at hv; omega
     rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [by simpa using hij, by simpa using hij.symm]
+
 private lemma wheelGraph_edge_eq_of_isLink {r : ℕ} (hr : 3 ≤ r) {e₁ e₂ : Fin (2 * r)}
     {u v : Option (Fin r)}
     (h₁ : (wheelGraph r hr (Function.Embedding.refl (Fin (2 * r)))).IsLink e₁ u v)
@@ -380,6 +386,7 @@ private lemma indep_iff_of_simple_rank_three {α : Type*} {M : Matroid α} [M.Si
   · exact M.indep_of_encard_le_two hIE
       (by rw [← (M.ground_finite.subset hIE).cast_ncard_eq]; exact Nat.cast_le.mpr h2)
   · by_contra hni; exact h3 (by omega) ((not_indep_iff hIE).mp hni)
+
 private lemma eq_of_simple_rank_three {α : Type*} {M N : Matroid α} [M.Simple] [M.Finite]
     [N.Simple] [N.Finite] (hE : M.E = N.E) (hMr : M.rank = 3) (hNr : N.rank = 3)
     (h3 : ∀ T ⊆ M.E, T.ncard = 3 → (M.Dep T ↔ N.Dep T)) : M = N := by
@@ -387,16 +394,20 @@ private lemma eq_of_simple_rank_three {α : Type*} {M N : Matroid α} [M.Simple]
   rw [indep_iff_of_simple_rank_three hMr hIE, indep_iff_of_simple_rank_three hNr (hE ▸ hIE)]
   exact and_congr_right fun _ ↦
     ⟨fun h hc ↦ h hc ∘ (h3 I hIE hc).mpr, fun h hc ↦ h hc ∘ (h3 I hIE hc).mp⟩
+
 private lemma ncard_triple_of_ne {α : Type*} {a b c : α}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : ({a, b, c} : Set α).ncard = 3 := by
   rw [ncard_insert_of_notMem (by simp [hab, hac]) ((finite_singleton c).insert b), ncard_pair hbc]
+
 private lemma fin6_ncard_triple {a b c : Fin 6} (h : [a, b, c].Nodup := by decide) :
     ({a, b, c} : Set (Fin 6)).ncard = 3 := by
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   exact ncard_triple_of_ne h.1.1 h.1.2 h.2.1
+
 private lemma finset_coe_eq_triple {n : ℕ} {F : Finset (Fin n)} {a b c : Fin n} :
     (F : Set (Fin n)) = {a, b, c} ↔ F = {a, b, c} := by
   rw [← Finset.coe_singleton, ← Finset.coe_insert, ← Finset.coe_insert, Finset.coe_inj]
+
 private noncomputable def equivSetOfEmb {α : Type*} {S : Set α} (hfin : S.Finite) {n : ℕ}
     (f : Fin n ↪ α) (hfS : Set.range f ⊆ S) (hcard : S.ncard = n) : Fin n ≃ S :=
   have hrEq : Set.range f = S := eq_of_subset_of_ncard_le hfS
@@ -406,8 +417,10 @@ private noncomputable def equivSetOfEmb {α : Type*} {S : Set α} (hfin : S.Fini
   { toFun := fun i ↦ ⟨f i, hfS ⟨i, rfl⟩⟩, invFun := fun y ↦ (hmem y).choose
     left_inv := fun i ↦ f.injective (hmem ⟨f i, hfS ⟨i, rfl⟩⟩).choose_spec
     right_inv := fun y ↦ Subtype.ext (hmem y).choose_spec }
+
 private def whirlThreeVec (R : Type*) [Ring R] : Fin 6 → (Fin 3 → R) :=
   ![![1, 0, 0], ![1, 1, 0], ![0, 1, 0], ![0, 1, 1], ![0, 0, 1], ![1, 0, 1]]
+
 private lemma vectorMatroid_indep_triple_iff {K : Type*} [Field K] {V : Type*}
     [AddCommGroup V] [Module K V] (v : Fin 6 → V) {a b c : Fin 6}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
@@ -426,6 +439,7 @@ private lemma vectorMatroid_indep_triple_iff {K : Type*} [Field K] {V : Type*}
     fun h g hg ↦ by
       rw [Fin.sum_univ_three] at hg; obtain ⟨h0, h1, h2⟩ := h (g 0) (g 1) (g 2) hg
       intro i; fin_cases i <;> assumption⟩
+
 private lemma vectorMatroid_fin6_simple {K : Type*} [Field K] {V : Type*}
     [AddCommGroup V] [Module K V] (v : Fin 6 → V) (h1 : ∀ a : Fin 6, v a ≠ 0)
     (h2 : ∀ a b : Fin 6, a ≠ b → ∀ x y : K, x • v a + y • v b = 0 → x = 0 ∧ y = 0) :
@@ -446,6 +460,7 @@ private lemma vectorMatroid_fin6_simple {K : Type*} [Field K] {V : Type*}
       ← linearIndependent_equiv e, Fintype.linearIndependent_iff]
     intro g hg; rw [Fin.sum_univ_two] at hg
     obtain ⟨h0, h1'⟩ := h2 a b hab (g 0) (g 1) hg; intro i; fin_cases i <;> assumption
+
 private lemma whirlThreeVec_zmod2_dep_triple_iff {T : Set (Fin 6)} (hT : T.ncard = 3) :
     (vectorMatroid (ZMod 2) (whirlThreeVec (ZMod 2)) Set.univ).Dep T ↔
       T = {0, 1, 2} ∨ T = {2, 3, 4} ∨ T = {4, 5, 0} ∨ T = {1, 3, 5} := by
@@ -459,6 +474,7 @@ private lemma whirlThreeVec_zmod2_dep_triple_iff {T : Set (Fin 6)} (hT : T.ncard
   rw [dep_iff, vectorMatroid_ground, and_iff_left (Set.subset_univ _),
     vectorMatroid_indep_triple_iff (whirlThreeVec (ZMod 2)) hab hac hbc, hdec a b c hab hac hbc]
   simp only [← Finset.coe_inj, Finset.coe_insert, Finset.coe_singleton]
+
 private lemma whirlThreeVec_zmod3_dep_triple_iff {T : Set (Fin 6)} (hT : T.ncard = 3) :
     (vectorMatroid (ZMod 3) (whirlThreeVec (ZMod 3)) Set.univ).Dep T ↔
       T = {0, 1, 2} ∨ T = {2, 3, 4} ∨ T = {4, 5, 0} := by
@@ -471,9 +487,11 @@ private lemma whirlThreeVec_zmod3_dep_triple_iff {T : Set (Fin 6)} (hT : T.ncard
   rw [dep_iff, vectorMatroid_ground, and_iff_left (Set.subset_univ _),
     vectorMatroid_indep_triple_iff (whirlThreeVec (ZMod 3)) hab hac hbc, hdec a b c hab hac hbc]
   simp only [← Finset.coe_inj, Finset.coe_insert, Finset.coe_singleton]
+
 private lemma fin6_triple_ne {x a b c : Fin 6} {S : Set (Fin 6)}
     (hxS : x ∈ S) (hx : x ∉ ({a, b, c} : Set (Fin 6))) (hEq : S = {a, b, c}) : False :=
   hx (hEq ▸ hxS)
+
 private lemma wheelThree_eq_vectorMatroid :
     (wheelGraph 3 (by decide) (Function.Embedding.refl (Fin 6))).cycleMatroid =
       vectorMatroid (ZMod 2) (whirlThreeVec (ZMod 2)) Set.univ := by
@@ -600,12 +618,14 @@ private lemma isIso_of_simple_rank_three_indep {α β : Type*} {M : Matroid α} 
       by rintro ⟨i, hiS, rfl⟩; exact ⟨eg i, ⟨ef i, hiS, by simp⟩, rfl⟩⟩
   rw [hI_eq, hJ_eq, indep_iff_of_simple_rank_three hMr ((Set.image_subset_range f S).trans hfE),
     Set.ncard_image_of_injective S f.injective, hind S]
+
 private lemma ncard_preimage_image_emb {α₁ α₂ β : Type*} (e : α₁ ↪ β) (g : α₂ ↪ β) (S : Set α₂) :
     (e ⁻¹' (g '' S)).ncard = (S ∩ g ⁻¹' Set.range e).ncard := by
   rw [← Set.ncard_image_of_injective _ e.injective, ← Set.ncard_image_of_injective _ g.injective]
   congr 1; ext y; simp only [mem_image, mem_preimage, mem_inter_iff, mem_range]
   exact ⟨fun ⟨a, ⟨i, hiS, hgi⟩, ha⟩ ↦ ⟨i, ⟨hiS, a, hgi.symm⟩, hgi.trans ha⟩,
     fun ⟨i, ⟨hiS, a, hai⟩, hgi⟩ ↦ ⟨a, ⟨i, hiS, hai.symm⟩, hai.trans hgi⟩⟩
+
 private lemma unif_mapEmbedding_indep_inter {k m : ℕ} {β : Type*} (emb : Fin m ↪ β) (X : Set β) :
     ((unif k m).mapEmbedding emb).Indep (X ∩ ((unif k m).mapEmbedding emb).E) ↔
       (emb ⁻¹' X).ncard ≤ k := by
@@ -614,6 +634,7 @@ private lemma unif_mapEmbedding_indep_inter {k m : ℕ} {β : Type*} (emb : Fin 
   rw [hE, mapEmbedding_indep_iff, show emb ⁻¹' (X ∩ Set.range emb) = emb ⁻¹' X by ext i; simp,
     and_iff_left inter_subset_right, unif_indep_iff,
     ← (Set.toFinite (emb ⁻¹' X)).cast_ncard_eq, Nat.cast_le]
+
 private lemma mem_range_parallelConnRightEmb_zero_iff {m₁ m₂ : ℕ}
     {x : Fin (m₁ + 1) ⊕ Fin (m₂ + 1)} :
     x ∈ Set.range (parallelConnRightEmb (0 : Fin (m₁ + 1)) (0 : Fin (m₂ + 1))) ↔
@@ -624,6 +645,7 @@ private lemma mem_range_parallelConnRightEmb_zero_iff {m₁ m₂ : ℕ}
     · exact Or.inr ⟨j, hj, parallelConnRightEmb_of_ne 0 hj⟩
   · rintro (rfl | ⟨j, hj, rfl⟩)
     exacts [⟨0, parallelConnRightEmb_self 0 0⟩, ⟨j, parallelConnRightEmb_of_ne 0 hj⟩]
+
 private lemma parallelConnSum_unif_ground {m₁ m₂ : ℕ} :
     (parallelConnSum (unif 2 (m₁ + 1)) (unif 2 (m₂ + 1)) 0 0).E = Set.univ \ {Sum.inr 0} := by
   ext x; rw [parallelConnSum_def, parallelConn_ground, mem_union, mem_sdiff,
@@ -637,6 +659,7 @@ private lemma parallelConnSum_unif_ground {m₁ m₂ : ℕ} :
     simp only [mem_range, Function.Embedding.inl_apply, reduceCtorEq, exists_false,
       Sum.inr.injEq, false_or, ne_eq]
     exact ⟨fun ⟨k, hk, hjk⟩ ↦ hjk ▸ hk, fun hj ↦ ⟨j, hj, rfl⟩⟩
+
 private lemma parallelConnSum_unif_two_indep_iff {m₁ m₂ : ℕ} {X : Set (Fin (m₁ + 1) ⊕ Fin (m₂ + 1))}
     (hXE : X ⊆ (parallelConnSum (unif 2 (m₁ + 1)) (unif 2 (m₂ + 1)) 0 0).E) :
     (parallelConnSum (unif 2 (m₁ + 1)) (unif 2 (m₂ + 1)) 0 0).Indep X ↔

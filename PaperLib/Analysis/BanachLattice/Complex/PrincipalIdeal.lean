@@ -171,8 +171,11 @@ instance instAddCommGroup : AddCommGroup (PrincipalIdeal g) where
     rw [negSucc_zsmul, natCast_zsmul]
 
 @[simp, grind =] theorem zero_val : (0 : PrincipalIdeal g).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : PrincipalIdeal g) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : PrincipalIdeal g) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : PrincipalIdeal g) : (x - y).val = x.val - y.val := rfl
 
 /-- Underlying vector of a finite sum in `PrincipalIdeal g`. -/

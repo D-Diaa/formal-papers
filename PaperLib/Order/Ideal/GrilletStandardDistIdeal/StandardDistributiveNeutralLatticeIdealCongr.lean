@@ -933,8 +933,11 @@ instance instLattice : Lattice PentagonLattice where
   le_inf x y z h₁ h₂ := by cases x <;> cases y <;> cases z <;> simp_all [infOp, LE.le, leBool]
 
 @[simp] theorem bot_eq : (⊥ : PentagonLattice) = .bot := rfl
+
 @[simp] theorem top_eq : (⊤ : PentagonLattice) = .top := rfl
+
 theorem sup_def (x y : PentagonLattice) : x ⊔ y = supOp x y := rfl
+
 theorem inf_def (x y : PentagonLattice) : x ⊓ y = infOp x y := rfl
 
 private lemma principal_eq_of_mem {I : Order.Ideal PentagonLattice} {x : PentagonLattice}

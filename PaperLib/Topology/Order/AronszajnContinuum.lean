@@ -1130,6 +1130,7 @@ namespace AronszajnContinuum
 @[ext]
 theorem ext {a b : AronszajnContinuum.{u}} (h : a.toCut = b.toCut) : a = b := by
   cases a; cases b; congr
+
 @[simp] theorem toCut_mk (c : DedekindCut AronszajnIntLine.{u}) : (mk c).toCut = c := rfl
 
 noncomputable instance instLinearOrder : LinearOrder AronszajnContinuum.{u} where

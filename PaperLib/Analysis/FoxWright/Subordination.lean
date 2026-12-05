@@ -188,6 +188,7 @@ private lemma rpow_moment_of_hasMellin_gamma_ratio {K : ℝ → ℝ} {α μ δ :
   rw [hval, hm.2, Complex.ofReal_div, Complex.Gamma_ofReal,
     show (α : ℂ) * ((δ + 1 : ℝ) : ℂ) + (μ : ℂ) = ((α * (δ + 1) + μ : ℝ) : ℂ) by push_cast; rfl,
     Complex.Gamma_ofReal]
+
 private lemma laplace_eq_mittagLeffler_of_hasMellin {K : ℝ → ℝ} {α μ s : ℝ}
     (hα : 0 < α) (hK_nn : ∀ x, 0 ≤ K x) (hs : 0 ≤ s)
     (hm : ∀ z : ℂ, 0 < z.re → HasMellin (fun x : ℝ ↦ (K x : ℂ)) z
@@ -246,6 +247,7 @@ private lemma laplace_eq_mittagLeffler_of_hasMellin {K : ℝ → ℝ} {α μ s :
       ext n; dsimp only [F]; rw [mul_pow]; ring
     rw [heq, tsum_mul_right, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
   rw [hpt] at hswap; exact hswap.unique (Real.hasSum_mittagLeffler hα (α + μ) (-s))
+
 private lemma isCompletelyMonotoneOnIoi_of_laplace_nonneg {f g : ℝ → ℝ}
     (hg_meas : Measurable g) (hg_nn : ∀ x, 0 ≤ g x) (hg_int : IntegrableOn g (Ioi (0 : ℝ)) volume)
     (heq : ∀ s : ℝ, 0 < s → f s = ∫ x in Ioi (0 : ℝ), Real.exp (-s * x) * g x) :
@@ -275,13 +277,16 @@ def stableInvKernel (α x : ℝ) : ℝ :=
   if 0 < α ∧ α < 1 ∧ 0 < x then
     x ^ (-α⁻¹) * ProbabilityTheory.stableSubDensity (2 * α) 1 (x ^ (-α⁻¹))
   else 0
+
 theorem stableInvKernel_def (α x : ℝ) :
     stableInvKernel α x = if 0 < α ∧ α < 1 ∧ 0 < x then
       x ^ (-α⁻¹) * ProbabilityTheory.stableSubDensity (2 * α) 1 (x ^ (-α⁻¹)) else 0 := rfl
+
 @[simp, grind =] theorem stableInvKernel_of_pos {α x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hx : 0 < x) :
     stableInvKernel α x =
       x ^ (-α⁻¹) * ProbabilityTheory.stableSubDensity (2 * α) 1 (x ^ (-α⁻¹)) := by
   simp [stableInvKernel, hα0, hα1, hx]
+
 @[simp, grind =] theorem stableInvKernel_of_nonpos (α : ℝ) {x : ℝ} (hx : x ≤ 0) :
     stableInvKernel α x = 0 := by simp [stableInvKernel, not_lt.mpr hx]
 
@@ -290,6 +295,7 @@ theorem stableInvKernel_nonneg (α x : ℝ) : 0 ≤ stableInvKernel α x := by
   rw [stableInvKernel_def]; split_ifs with h
   · exact mul_nonneg (Real.rpow_nonneg h.2.2.le _) (ProbabilityTheory.stableSubDensity_nonneg _ _ _)
   · exact le_rfl
+
 /-- Strict positivity of `Real.stableInvKernel α x` for `0 < α < 1` and `0 < x`. -/
 theorem stableInvKernel_pos {α x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hx : 0 < x) :
     0 < stableInvKernel α x := by
@@ -297,6 +303,7 @@ theorem stableInvKernel_pos {α x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hx : 0
   have hs_pos : 0 < x ^ (-α⁻¹) := Real.rpow_pos_of_pos hx _
   exact mul_pos hs_pos
     ((ProbabilityTheory.stableSubDensity_pos_iff (by linarith) (by linarith) one_pos).mpr hs_pos)
+
 /-- Continuity of `Real.stableInvKernel α` on `(0, ∞)`. -/
 theorem continuousOn_stableInvKernel (α : ℝ) : ContinuousOn (stableInvKernel α) (Ioi 0) := by
   by_cases hα : 0 < α ∧ α < 1
@@ -307,6 +314,7 @@ theorem continuousOn_stableInvKernel (α : ℝ) : ContinuousOn (stableInvKernel 
       hrpow)
   · exact (continuousOn_const (c := (0 : ℝ))).congr fun _ _ ↦ by
       rw [stableInvKernel_def, ite_eq_right (by tauto)]
+
 /-- Borel measurability of `Real.stableInvKernel α`. -/
 @[fun_prop] theorem measurable_stableInvKernel (α : ℝ) : Measurable (stableInvKernel α) := by
   by_cases hα : 0 < α ∧ α < 1
@@ -322,6 +330,7 @@ theorem continuousOn_stableInvKernel (α : ℝ) : ContinuousOn (stableInvKernel 
   · rw [show stableInvKernel α = fun _ ↦ (0 : ℝ) from funext fun _ ↦ by
       rw [stableInvKernel_def, ite_eq_right (by tauto)]]
     exact measurable_const
+
 private lemma rpow_neg_eq_gamma_inv_mul_integral_aux {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
     s ^ (-r) = (Real.Gamma r)⁻¹ * ∫ u in Ioi (0 : ℝ), u ^ (r - 1) * Real.exp (-(u * s)) := by
   have hchg := MeasureTheory.integral_comp_mul_right_Ioi
@@ -342,6 +351,7 @@ private lemma rpow_neg_eq_gamma_inv_mul_integral_aux {r s : ℝ} (hr : 0 < r) (h
   have hval : (∫ u in Ioi (0 : ℝ), u ^ (r - 1) * Real.exp (-(u * s))) =
       (s ^ (r - 1))⁻¹ * (s⁻¹ * Real.Gamma r) := by rw [← hchg, inv_mul_cancel_left₀ hsr]
   rw [hs_pow, hval]; field_simp [hΓpos.ne', hs.ne', hsr]
+
 private lemma real_mellin_stableInvKernel {α σ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hσ : 0 < σ) :
     IntegrableOn (fun x : ℝ ↦ x ^ (σ - 1) * stableInvKernel α x) (Ioi (0 : ℝ)) volume ∧
       (∫ x in Ioi (0 : ℝ), x ^ (σ - 1) * stableInvKernel α x) =
@@ -553,13 +563,16 @@ theorem integral_exp_neg_mul_stableInvKernel {α s : ℝ} (hα0 : 0 < α) (hα1 
 \mathbf{1}_{(0, 1)}(t)$ for $\alpha > 0$ and $\mu > 0$, vanishing outside $t \in (0, 1)$. -/
 def betaStretchKernel (α μ t : ℝ) : ℝ :=
   if 0 < α ∧ 0 < μ ∧ t ∈ Ioo 0 1 then (α * Real.Gamma μ)⁻¹ * (1 - t ^ α⁻¹) ^ (μ - 1) else 0
+
 theorem betaStretchKernel_def (α μ t : ℝ) :
     betaStretchKernel α μ t = if 0 < α ∧ 0 < μ ∧ t ∈ Ioo 0 1 then
       (α * Real.Gamma μ)⁻¹ * (1 - t ^ α⁻¹) ^ (μ - 1) else 0 := rfl
+
 @[simp, grind =]
 theorem betaStretchKernel_of_mem_Ioo {α μ t : ℝ} (hα : 0 < α) (hμ : 0 < μ) (ht : t ∈ Ioo 0 1) :
     betaStretchKernel α μ t = (α * Real.Gamma μ)⁻¹ * (1 - t ^ α⁻¹) ^ (μ - 1) := by
   simp [betaStretchKernel, hα, hμ, ht]
+
 @[simp, grind =]
 theorem betaStretchKernel_of_notMem_Ioo (α μ : ℝ) {t : ℝ} (ht : t ∉ Ioo 0 1) :
     betaStretchKernel α μ t = 0 := by simp [betaStretchKernel, ht]
@@ -572,6 +585,7 @@ theorem betaStretchKernel_nonneg (α μ t : ℝ) : 0 ≤ betaStretchKernel α μ
     exact mul_nonneg (inv_nonneg.mpr (mul_nonneg hα.le (Real.Gamma_pos_of_pos hμ).le))
       (Real.rpow_nonneg (sub_pos.mpr hlt1).le _)
   · exact le_rfl
+
 /-- Strict positivity of `Real.betaStretchKernel α μ t` on `t ∈ (0, 1)` for `0 < α` and `0 < μ`. -/
 theorem betaStretchKernel_pos {α μ t : ℝ} (hα : 0 < α) (hμ : 0 < μ) (ht : t ∈ Ioo 0 1) :
     0 < betaStretchKernel α μ t := by
@@ -579,6 +593,7 @@ theorem betaStretchKernel_pos {α μ t : ℝ} (hα : 0 < α) (hμ : 0 < μ) (ht 
   have hlt1 : t ^ α⁻¹ < 1 := Real.rpow_lt_one ht.1.le ht.2 (inv_pos.mpr hα)
   exact mul_pos (inv_pos.mpr (mul_pos hα (Real.Gamma_pos_of_pos hμ)))
     (Real.rpow_pos_of_pos (sub_pos.mpr hlt1) _)
+
 /-- Borel measurability of `Real.betaStretchKernel α μ`. -/
 @[fun_prop]
 theorem measurable_betaStretchKernel (α μ : ℝ) : Measurable (betaStretchKernel α μ) := by
@@ -692,14 +707,17 @@ def wrightSubordKernel (α μ x : ℝ) : ℝ :=
   if 0 < α ∧ α < 1 ∧ 0 < μ ∧ 0 < x then
     ∫ y in Ioi (0 : ℝ), stableInvKernel α (x / y) * betaStretchKernel α μ y / y
   else 0
+
 theorem wrightSubordKernel_def (α μ x : ℝ) :
     wrightSubordKernel α μ x = if 0 < α ∧ α < 1 ∧ 0 < μ ∧ 0 < x then
       ∫ y in Ioi (0 : ℝ), stableInvKernel α (x / y) * betaStretchKernel α μ y / y else 0 := rfl
+
 @[simp, grind =]
 theorem wrightSubordKernel_of_pos {α μ x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 < μ)
     (hx : 0 < x) : wrightSubordKernel α μ x =
       ∫ y in Ioi (0 : ℝ), stableInvKernel α (x / y) * betaStretchKernel α μ y / y := by
   simp [wrightSubordKernel, hα0, hα1, hμ, hx]
+
 @[simp, grind =]
 theorem wrightSubordKernel_of_nonpos (α μ : ℝ) {x : ℝ} (hx : x ≤ 0) :
     wrightSubordKernel α μ x = 0 := by simp [wrightSubordKernel, not_lt.mpr hx]
@@ -711,6 +729,7 @@ theorem wrightSubordKernel_nonneg (α μ x : ℝ) : 0 ≤ wrightSubordKernel α 
       div_nonneg (mul_nonneg (stableInvKernel_nonneg _ _) (betaStretchKernel_nonneg _ _ _))
         (le_of_lt hy)
   · exact le_rfl
+
 /-- Borel measurability of `Real.wrightSubordKernel α μ`. -/
 @[fun_prop]
 theorem measurable_wrightSubordKernel (α μ : ℝ) : Measurable (wrightSubordKernel α μ) := by
@@ -729,12 +748,14 @@ theorem measurable_wrightSubordKernel (α μ : ℝ) : Measurable (wrightSubordKe
   · rw [show wrightSubordKernel α μ = fun _ ↦ (0 : ℝ) from funext fun _ ↦ by
       rw [wrightSubordKernel_def, ite_eq_right (by tauto)]]
     exact measurable_const
+
 private lemma integrableOn_betaStretchKernel {α μ : ℝ} (hα : 0 < α) (hμ : 0 < μ) :
     IntegrableOn (betaStretchKernel α μ) (Ioi (0 : ℝ)) volume := by
   have hm := (hasMellin_betaStretchKernel hα hμ (z := 1) (by simp)).1
   have hon_c : IntegrableOn (fun y : ℝ ↦ (betaStretchKernel α μ y : ℂ)) (Ioi (0 : ℝ)) volume :=
     hm.congr_fun (fun _ _ ↦ by simp) measurableSet_Ioi
   simpa [IntegrableOn] using (Complex.reCLM.integrable_comp hon_c)
+
 private lemma wrightSubord_integrand_le {α μ x₀ x y : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hx₀ : 0 < x₀) (hx : x₀ ≤ x) :
     stableInvKernel α (x / y) * betaStretchKernel α μ y / y ≤
@@ -771,6 +792,7 @@ private lemma wrightSubord_integrand_le {α μ x₀ x y : ℝ}
             (ProbabilityTheory.stableSubDensity_nonneg _ _ _) (by positivity)
       _ = (x₀ ^ (-α⁻¹) * M) * betaStretchKernel α μ y := by ring
   · rw [betaStretchKernel_of_notMem_Ioo α μ hy_ioo]; simp
+
 /-- Strict positivity of `Real.wrightSubordKernel α μ x` for `0 < α < 1`, `0 < μ`, and `0 < x`. -/
 theorem wrightSubordKernel_pos {α μ x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 < μ) (hx : 0 < x) :
     0 < wrightSubordKernel α μ x := by
@@ -794,6 +816,7 @@ theorem wrightSubordKernel_pos {α μ x : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
       (betaStretchKernel_pos hα0 hμ hy)) hy.1), hy.1⟩
   have hvol : (0 : ℝ≥0∞) < volume (Ioo (0 : ℝ) 1) := by simp [Real.volume_Ioo]
   exact hvol.trans_le (measure_mono hsub)
+
 /-- Continuity of `Real.wrightSubordKernel α μ` on `(0, ∞)`. -/
 theorem continuousOn_wrightSubordKernel (α μ : ℝ) :
     ContinuousOn (wrightSubordKernel α μ) (Ioi 0) := by
@@ -830,6 +853,7 @@ theorem continuousOn_wrightSubordKernel (α μ : ℝ) :
       exact (hcomp.mul continuousAt_const).div_const y
   · exact (continuousOn_const (c := (0 : ℝ))).congr fun _ _ ↦ by
       rw [wrightSubordKernel_def, ite_eq_right (by tauto)]
+
 /-- Identification of `(Real.wrightSubordKernel α μ x : ℂ)` with `MeasureTheory.mellinMulConv` of
 `Real.stableInvKernel α` and `Real.betaStretchKernel α μ` for `0 < α < 1` and `0 < μ`. -/
 theorem ofReal_wrightSubordKernel_eq_mellinMulConv {α μ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -850,6 +874,7 @@ theorem ofReal_wrightSubordKernel_eq_mellinMulConv {α μ : ℝ} (hα0 : 0 < α)
   · rw [wrightSubordKernel_of_nonpos α μ hx, Complex.ofReal_zero]
     refine (setIntegral_eq_zero_of_forall_eq_zero fun _ hy ↦ ?_).symm
     simp [stableInvKernel_of_nonpos α (div_nonpos_of_nonpos_of_nonneg hx (le_of_lt hy))]
+
 /-- **Complex Mellin transform of `Real.wrightSubordKernel`** (`0 < α < 1`, `0 < μ`, `0 < z.re`). -/
 theorem hasMellin_wrightSubordKernel {α μ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 < μ)
     {z : ℂ} (hz : 0 < z.re) :
@@ -864,12 +889,14 @@ theorem hasMellin_wrightSubordKernel {α μ : ℝ} (hα0 : 0 < α) (hα1 : α < 
     exact mul_pos hα0 hz
   have hΓ_ne : Complex.Gamma ((α : ℂ) * z) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hre
   convert hmul using 1; field_simp [hΓ_ne]
+
 /-- Integrability of `x ↦ x ^ δ * Real.wrightSubordKernel α μ x` on `(0, ∞)` (`-1 < δ`). -/
 theorem integrableOn_rpow_mul_wrightSubordKernel {α μ δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hμ : 0 < μ) (hδ : -1 < δ) :
     IntegrableOn (fun x : ℝ ↦ x ^ δ * wrightSubordKernel α μ x) (Ioi (0 : ℝ)) volume :=
   (rpow_moment_of_hasMellin_gamma_ratio
     (hasMellin_wrightSubordKernel hα0 hα1 hμ (by rw [Complex.ofReal_re]; linarith))).1
+
 /-- **Real-power moments of `Real.wrightSubordKernel`** for `0 < α < 1`, `0 < μ`, and `-1 < δ`. -/
 theorem integral_rpow_mul_wrightSubordKernel {α μ δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hμ : 0 < μ) (hδ : -1 < δ) :
@@ -877,6 +904,7 @@ theorem integral_rpow_mul_wrightSubordKernel {α μ δ : ℝ} (hα0 : 0 < α) (h
       Real.Gamma (δ + 1) / Real.Gamma (α * (δ + 1) + μ) :=
   (rpow_moment_of_hasMellin_gamma_ratio
     (hasMellin_wrightSubordKernel hα0 hα1 hμ (by rw [Complex.ofReal_re]; linarith))).2
+
 /-- **Unit probability normalization at `μ = 1 - α`**: for `0 < α < 1`,
 `∫ x in Ioi 0, Real.wrightSubordKernel α (1 - α) x = 1`. -/
 theorem integral_wrightSubordKernel_one_sub {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -886,12 +914,14 @@ theorem integral_wrightSubordKernel_one_sub {α : ℝ} (hα0 : 0 < α) (hα1 : �
       ∫ x in Ioi (0 : ℝ), x ^ (0 : ℝ) * wrightSubordKernel α (1 - α) x :=
     setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by simp
   rw [hcongr, h, zero_add, mul_one, add_sub_cancel, Real.Gamma_one, div_one]
+
 /-- Integrability of `x ↦ Real.exp (-s * x) * Real.wrightSubordKernel α μ x` on `(0, ∞)`. -/
 theorem integrableOn_exp_neg_mul_wrightSubordKernel {α μ s : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hμ : 0 < μ) (hs : 0 ≤ s) :
     IntegrableOn (fun x : ℝ ↦ Real.exp (-s * x) * wrightSubordKernel α μ x) (Ioi (0 : ℝ)) volume :=
   (laplace_eq_mittagLeffler_of_hasMellin hα0 (wrightSubordKernel_nonneg α μ) hs
     fun _ hz ↦ hasMellin_wrightSubordKernel hα0 hα1 hμ hz).1
+
 /-- **Unilateral Laplace transform of `Real.wrightSubordKernel`** for `0 < α < 1`, `0 < μ`, and
 `0 ≤ s`. -/
 theorem integral_exp_neg_mul_wrightSubordKernel {α μ s : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -934,12 +964,14 @@ private lemma isCompletelyMonotoneOnIoi_mittagLeffler_neg_aux {α β : ℝ}
     · have hcm :=
         (TauCeti.isCompletelyMonotone_exp_neg_mul (x := 1) zero_le_one).isCompletelyMonotoneOnIoi
       exact hcm.congr fun s _ ↦ by simp [Real.mittagLeffler_one_one]
+
 /-- **Schneider's complete monotonicity theorem on `(0, ∞)`** (`0 < α ≤ 1`, `α ≤ β`). -/
 theorem completelyMonotoneOn_mittagLeffler_neg {α β : ℝ}
     (hα0 : 0 < α) (hα1 : α ≤ 1) (hαβ : α ≤ β) :
     CompletelyMonotoneOn (fun s : ℝ ↦ Real.mittagLeffler α β (-s)) (Ioi 0) :=
   TauCeti.isCompletelyMonotoneOnIoi_iff_completelyMonotoneOn.mp
     (isCompletelyMonotoneOnIoi_mittagLeffler_neg_aux hα0 hα1 hαβ)
+
 /-- **Schneider's complete monotonicity theorem on `[0, ∞)`** (`0 < α ≤ 1`, `α ≤ β`). -/
 theorem isCompletelyMonotone_mittagLeffler_neg {α β : ℝ}
     (hα0 : 0 < α) (hα1 : α ≤ 1) (hαβ : α ≤ β) :
@@ -956,16 +988,19 @@ theorem isCompletelyMonotone_mittagLeffler_neg {α β : ℝ}
     exact ge_of_tendsto ((hcont_deriv.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat)
       (Eventually.of_forall fun _ ↦
         hcm_ioi.neg_one_pow_mul_iteratedDeriv_nonneg n (by positivity))
+
 /-- Nonnegativity `0 ≤ Real.mittagLeffler α β (-s)` for `0 < α ≤ 1`, `α ≤ β`, and `0 ≤ s`. -/
 theorem mittagLeffler_neg_nonneg_of_le {α β s : ℝ}
     (hα0 : 0 < α) (hα1 : α ≤ 1) (hαβ : α ≤ β) (hs : 0 ≤ s) :
     0 ≤ Real.mittagLeffler α β (-s) :=
   (isCompletelyMonotone_mittagLeffler_neg hα0 hα1 hαβ).nonneg hs
+
 /-- Concrete positive witness: `s ↦ Real.mittagLeffler (1 / 2) 1 (-s)` is completely monotone on
 `(0, ∞)`. -/
 theorem completelyMonotoneOn_mittagLeffler_half_one_neg :
     CompletelyMonotoneOn (fun s : ℝ ↦ Real.mittagLeffler (1 / 2) 1 (-s)) (Ioi 0) :=
   completelyMonotoneOn_mittagLeffler_neg (by norm_num) (by norm_num) (by norm_num)
+
 /-- Concrete sharpness counterexample: `s ↦ Real.mittagLeffler 2 1 (-s)` is not completely
 monotone on `(0, ∞)` since `E_{2, 1}(-π²) = cos π = -1 < 0`. -/
 theorem not_completelyMonotoneOn_mittagLeffler_two_one_neg :

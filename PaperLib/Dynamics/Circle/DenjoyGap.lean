@@ -89,6 +89,7 @@ theorem shorterCircleIoo_def (x y : UnitAddCircle) :
 
 private lemma injOn_coe_Ico_zero : InjOn ((↑) : ℝ → UnitAddCircle) (Ico 0 1) := by
   simpa only [zero_add] using UnitAddCircle.injOn_coe_Ico (0 : ℝ)
+
 private lemma coe_add_one_eq (a : ℝ) : (a : UnitAddCircle) = ((a + 1 : ℝ) : UnitAddCircle) := by
   simp
 
@@ -589,12 +590,16 @@ theorem exists_mem_shorterCircleIoo_of_forall_gap_le {m : ℕ} {x : Fin (m + 1) 
 /-- The `j`-th point `{(j - N) * α} ∈ [0, 1)` of the symmetric orbit `{t * α : -N ≤ t ≤ N}`. -/
 noncomputable def symmOrbitPt (α : ℝ) (N : ℕ) (j : Fin (2 * N + 1)) : ℝ :=
   Int.fract ((((j : ℤ) - N : ℤ) : ℝ) * α)
+
 theorem symmOrbitPt_def (α : ℝ) (N : ℕ) (j : Fin (2 * N + 1)) :
     symmOrbitPt α N j = Int.fract ((((j : ℤ) - N : ℤ) : ℝ) * α) := rfl
+
 theorem symmOrbitPt_nonneg (α : ℝ) (N : ℕ) (j : Fin (2 * N + 1)) : 0 ≤ symmOrbitPt α N j :=
   Int.fract_nonneg _
+
 theorem symmOrbitPt_lt_one (α : ℝ) (N : ℕ) (j : Fin (2 * N + 1)) : symmOrbitPt α N j < 1 :=
   Int.fract_lt_one _
+
 /-- For irrational `α`, the symmetric orbit enumeration `symmOrbitPt α N` is injective. -/
 theorem injective_symmOrbitPt {α : ℝ} (hα : Irrational α) (N : ℕ) :
     Function.Injective (symmOrbitPt α N) := fun j₁ j₂ h ↦ by
@@ -635,16 +640,21 @@ theorem card_symmOrbitFinset {α : ℝ} (hα : Irrational α) (N : ℕ) :
 noncomputable def sortedSymmOrbitPt {α : ℝ} (hα : Irrational α) (N : ℕ)
     (i : Fin (2 * N + 1)) : ℝ :=
   sortedPt (symmOrbitPt α N) (injective_symmOrbitPt hα N) i
+
 theorem sortedSymmOrbitPt_def {α : ℝ} (hα : Irrational α) (N : ℕ) (i : Fin (2 * N + 1)) :
     sortedSymmOrbitPt hα N i = sortedPt (symmOrbitPt α N) (injective_symmOrbitPt hα N) i := rfl
+
 /-- The `i`-th circular gap length of the symmetric orbit `{Int.fract (t * α) | -N ≤ t ≤ N}`. -/
 noncomputable def symmOrbitGap {α : ℝ} (hα : Irrational α) (N : ℕ) (i : Fin (2 * N + 1)) : ℝ :=
   circlePartitionGap (sortedSymmOrbitPt hα N) i
+
 theorem symmOrbitGap_def {α : ℝ} (hα : Irrational α) (N : ℕ) (i : Fin (2 * N + 1)) :
     symmOrbitGap hα N i = circlePartitionGap (sortedSymmOrbitPt hα N) i := rfl
+
 /-- Maximal circular gap length of `{Int.fract (t * α) | -N ≤ t ≤ N}`. -/
 noncomputable def maxSymmOrbitGap {α : ℝ} (hα : Irrational α) (N : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (symmOrbitGap hα N)
+
 theorem maxSymmOrbitGap_def {α : ℝ} (hα : Irrational α) (N : ℕ) :
     maxSymmOrbitGap hα N = Finset.univ.sup' Finset.univ_nonempty (symmOrbitGap hα N) := rfl
 
@@ -914,9 +924,12 @@ theorem maxSymmOrbitGap_le_distInt_iff_of_one_le {α : ℝ} (hα : Irrational α
 /-- Boundary witness parameter `√3 - 1 ∈ (2 / 3, 3 / 4)` with `a₁ = 1`, `q₀ = q₁ = 1`, and
 `N₀ = 1`. -/
 noncomputable def sqrtThreeSubOne : ℝ := √3 - 1
+
 theorem sqrtThreeSubOne_def : sqrtThreeSubOne = √3 - 1 := rfl
+
 private lemma five_thirds_lt_sqrt_three : (5 / 3 : ℝ) < √3 :=
   Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 5 / 3) ▸ Real.sqrt_lt_sqrt (by positivity) (by norm_num)
+
 private lemma sqrt_three_lt_seven_fourths : √3 < (7 / 4 : ℝ) :=
   Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 7 / 4) ▸ Real.sqrt_lt_sqrt (by positivity) (by norm_num)
 

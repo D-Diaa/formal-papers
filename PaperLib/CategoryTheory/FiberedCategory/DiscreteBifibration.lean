@@ -102,22 +102,27 @@ private lemma sigma_out_eq_iff {e e₁ e₂ : E} {φ₁ : e ⟶ e₁} {φ₂ : e
     (⟨e₁, φ₁⟩ : Σ z : E, (e ⟶ z)) = ⟨e₂, φ₂⟩ ↔ ∃ he : e₁ = e₂, φ₁ ≫ eqToHom he = φ₂ where
   mp := by rintro ⟨⟩; exact ⟨rfl, Category.comp_id _⟩
   mpr := by rintro ⟨rfl, hφ⟩; simp only [eqToHom_refl, Category.comp_id] at hφ; subst hφ; rfl
+
 private lemma sigma_in_eq_iff {e' e₁ e₂ : E} {ψ₁ : e₁ ⟶ e'} {ψ₂ : e₂ ⟶ e'} :
     (⟨e₁, ψ₁⟩ : Σ z : E, (z ⟶ e')) = ⟨e₂, ψ₂⟩ ↔ ∃ he : e₁ = e₂, ψ₁ = eqToHom he ≫ ψ₂ where
   mp := by rintro ⟨⟩; exact ⟨rfl, (Category.id_comp _).symm⟩
   mpr := by rintro ⟨rfl, hψ⟩; simp only [eqToHom_refl, Category.id_comp] at hψ; subst hψ; rfl
+
 private lemma isHomLift_comp_codomain_eq (p : E ⥤ C) {x y z : E} {R S T : C}
     (u : R ⟶ S) (v : S ⟶ T) (hy : p.obj y = S) (φ : x ⟶ y) (ψ : y ⟶ z)
     [p.IsHomLift u φ] [p.IsHomLift (eqToHom hy ≫ v) ψ] : p.IsHomLift (u ≫ v) (φ ≫ ψ) := by
   subst hy; rw [eqToHom_refl, Category.id_comp] at *; exact IsHomLift.comp p u v φ ψ
+
 private lemma isHomLift_comp_domain_eq (p : E ⥤ D) {x y z : E} {R S T : D}
     (u : R ⟶ S) (v : S ⟶ T) (hy : p.obj y = S) (φ : x ⟶ y) (ψ : y ⟶ z)
     [p.IsHomLift (u ≫ eqToHom hy.symm) φ] [p.IsHomLift v ψ] : p.IsHomLift (u ≫ v) (φ ≫ ψ) := by
   subst hy; rw [eqToHom_refl, Category.comp_id] at *; exact IsHomLift.comp p u v φ ψ
+
 private lemma isHomLift_id_comp_of_codomain_eq (p : E ⥤ D) {x y z : E} {S : D}
     (hy : p.obj y = S) (φ : x ⟶ y) (ψ : y ⟶ z)
     [p.IsHomLift (𝟙 S) φ] [p.IsHomLift (𝟙 (p.obj y)) ψ] : p.IsHomLift (𝟙 S) (φ ≫ ψ) := by
   subst hy; exact IsHomLift.comp_of_lift_id p (p.obj y) φ ψ
+
 private lemma isHomLift_id_comp_of_domain_eq (p : E ⥤ C) {x y z : E} {S : C}
     (hy : p.obj y = S) (φ : x ⟶ y) (ψ : y ⟶ z)
     [p.IsHomLift (𝟙 (p.obj y)) φ] [p.IsHomLift (𝟙 S) ψ] : p.IsHomLift (𝟙 S) (φ ≫ ψ) := by
@@ -163,14 +168,17 @@ variable (left : E ⥤ C) (right : E ⥤ D) [IsTwoSidedDiscreteFibration left ri
 /-- Chosen codomain of the unique `right`-vertical lift of `f : left.obj e ⟶ c'` out of `e`. -/
 noncomputable def leftLiftObj {c' : C} (e : E) (f : left.obj e ⟶ c') : E :=
   (Classical.choose (existsUnique_leftLift (left := left) (right := right) f)).1
+
 /-- Definitional expansion of `leftLiftObj`. -/
 lemma leftLiftObj_def {c' : C} (e : E) (f : left.obj e ⟶ c') :
     leftLiftObj left right e f =
       (Classical.choose (existsUnique_leftLift (left := left) (right := right) f)).1 := rfl
+
 /-- Chosen `right`-vertical lift `e ⟶ leftLiftObj left right e f` of `f : left.obj e ⟶ c'`. -/
 noncomputable def leftLiftHom {c' : C} (e : E) (f : left.obj e ⟶ c') :
     e ⟶ leftLiftObj left right e f :=
   (Classical.choose (existsUnique_leftLift (left := left) (right := right) f)).2
+
 /-- Definitional expansion of `leftLiftHom`. -/
 lemma leftLiftHom_def {c' : C} (e : E) (f : left.obj e ⟶ c') :
     leftLiftHom left right e f =
@@ -180,6 +188,7 @@ lemma leftLiftHom_def {c' : C} (e : E) (f : left.obj e ⟶ c') :
 instance instIsHomLiftLeftLiftHomLeft {c' : C} (e : E) (f : left.obj e ⟶ c') :
     left.IsHomLift f (leftLiftHom left right e f) :=
   (Classical.choose_spec (existsUnique_leftLift (left := left) (right := right) f)).1.1
+
 /-- The chosen left-lift morphism is `right`-vertical. -/
 instance instIsHomLiftLeftLiftHomRight {c' : C} (e : E) (f : left.obj e ⟶ c') :
     right.IsHomLift (𝟙 (right.obj e)) (leftLiftHom left right e f) :=
@@ -188,6 +197,7 @@ instance instIsHomLiftLeftLiftHomRight {c' : C} (e : E) (f : left.obj e ⟶ c') 
 @[simp, grind =] lemma leftLiftObj_left {c' : C} (e : E) (f : left.obj e ⟶ c') :
     left.obj (leftLiftObj left right e f) = c' :=
   IsHomLift.codomain_eq left f (leftLiftHom left right e f)
+
 @[simp, grind =] lemma leftLiftObj_right {c' : C} (e : E) (f : left.obj e ⟶ c') :
     right.obj (leftLiftObj left right e f) = right.obj e :=
   IsHomLift.codomain_eq right (𝟙 (right.obj e)) (leftLiftHom left right e f)
@@ -198,10 +208,12 @@ lemma sigma_eq_leftLift {e e' : E} {c' : C} (f : left.obj e ⟶ c') (φ : e ⟶ 
     (⟨e', φ⟩ : Σ z : E, (e ⟶ z)) = ⟨leftLiftObj left right e f, leftLiftHom left right e f⟩ :=
   (Classical.choose_spec (existsUnique_leftLift (left := left) (right := right) f)).2
     ⟨e', φ⟩ ⟨inferInstance, inferInstance⟩
+
 /-- Any `right`-vertical lift `φ : e ⟶ e'` of `f` has codomain `leftLiftObj left right e f`. -/
 lemma eq_leftLiftObj_of_isHomLift {e e' : E} {c' : C} (f : left.obj e ⟶ c') (φ : e ⟶ e')
     [left.IsHomLift f φ] [right.IsHomLift (𝟙 (right.obj e)) φ] : e' = leftLiftObj left right e f :=
   congrArg Sigma.fst (sigma_eq_leftLift left right f φ)
+
 /-- Any `right`-vertical lift `φ : e ⟶ e'` of `f` agrees with `leftLiftHom` up to `eqToHom`. -/
 lemma eq_leftLiftHom_of_isHomLift {e e' : E} {c' : C} (f : left.obj e ⟶ c') (φ : e ⟶ e')
     [left.IsHomLift f φ] [right.IsHomLift (𝟙 (right.obj e)) φ] :
@@ -210,6 +222,7 @@ lemma eq_leftLiftHom_of_isHomLift {e e' : E} {c' : C} (f : left.obj e ⟶ c') (�
 
 @[simp, grind =] lemma leftLiftObj_id (e : E) : leftLiftObj left right e (𝟙 (left.obj e)) = e :=
   (eq_leftLiftObj_of_isHomLift left right (𝟙 (left.obj e)) (𝟙 e)).symm
+
 /-- Lifting `𝟙 (left.obj e)` yields `eqToHom (leftLiftObj_id ...).symm`. -/
 lemma leftLiftHom_id (e : E) :
     leftLiftHom left right e (𝟙 (left.obj e)) = eqToHom (leftLiftObj_id left right e).symm := by
@@ -235,14 +248,17 @@ private lemma leftLiftObj_congr {e₁ e₂ : E} {c' : C} (he : e₁ = e₂)
 /-- Chosen domain of the unique `left`-vertical lift of `g : d ⟶ right.obj e'` into `e'`. -/
 noncomputable def rightLiftObj {d : D} (e' : E) (g : d ⟶ right.obj e') : E :=
   (Classical.choose (existsUnique_rightLift (left := left) (right := right) g)).1
+
 /-- Definitional expansion of `rightLiftObj`. -/
 lemma rightLiftObj_def {d : D} (e' : E) (g : d ⟶ right.obj e') :
     rightLiftObj left right e' g =
       (Classical.choose (existsUnique_rightLift (left := left) (right := right) g)).1 := rfl
+
 /-- Chosen `left`-vertical lift `rightLiftObj left right e' g ⟶ e'` of `g : d ⟶ right.obj e'`. -/
 noncomputable def rightLiftHom {d : D} (e' : E) (g : d ⟶ right.obj e') :
     rightLiftObj left right e' g ⟶ e' :=
   (Classical.choose (existsUnique_rightLift (left := left) (right := right) g)).2
+
 /-- Definitional expansion of `rightLiftHom`. -/
 lemma rightLiftHom_def {d : D} (e' : E) (g : d ⟶ right.obj e') :
     rightLiftHom left right e' g =
@@ -252,6 +268,7 @@ lemma rightLiftHom_def {d : D} (e' : E) (g : d ⟶ right.obj e') :
 instance instIsHomLiftRightLiftHomRight {d : D} (e' : E) (g : d ⟶ right.obj e') :
     right.IsHomLift g (rightLiftHom left right e' g) :=
   (Classical.choose_spec (existsUnique_rightLift (left := left) (right := right) g)).1.1
+
 /-- The chosen right-lift morphism is `left`-vertical. -/
 instance instIsHomLiftRightLiftHomLeft {d : D} (e' : E) (g : d ⟶ right.obj e') :
     left.IsHomLift (𝟙 (left.obj e')) (rightLiftHom left right e' g) :=
@@ -260,6 +277,7 @@ instance instIsHomLiftRightLiftHomLeft {d : D} (e' : E) (g : d ⟶ right.obj e')
 @[simp, grind =] lemma rightLiftObj_right {d : D} (e' : E) (g : d ⟶ right.obj e') :
     right.obj (rightLiftObj left right e' g) = d :=
   IsHomLift.domain_eq right g (rightLiftHom left right e' g)
+
 @[simp, grind =] lemma rightLiftObj_left {d : D} (e' : E) (g : d ⟶ right.obj e') :
     left.obj (rightLiftObj left right e' g) = left.obj e' :=
   IsHomLift.domain_eq left (𝟙 (left.obj e')) (rightLiftHom left right e' g)
@@ -270,10 +288,12 @@ lemma sigma_eq_rightLift {e e' : E} {d : D} (g : d ⟶ right.obj e') (ψ : e ⟶
     (⟨e, ψ⟩ : Σ z : E, (z ⟶ e')) = ⟨rightLiftObj left right e' g, rightLiftHom left right e' g⟩ :=
   (Classical.choose_spec (existsUnique_rightLift (left := left) (right := right) g)).2
     ⟨e, ψ⟩ ⟨inferInstance, inferInstance⟩
+
 /-- Any `left`-vertical lift `ψ : e ⟶ e'` of `g` has domain `rightLiftObj left right e' g`. -/
 lemma eq_rightLiftObj_of_isHomLift {e e' : E} {d : D} (g : d ⟶ right.obj e') (ψ : e ⟶ e')
     [right.IsHomLift g ψ] [left.IsHomLift (𝟙 (left.obj e')) ψ] : e = rightLiftObj left right e' g :=
   congrArg Sigma.fst (sigma_eq_rightLift left right g ψ)
+
 /-- Any `left`-vertical lift `ψ : e ⟶ e'` of `g` agrees with `rightLiftHom` up to `eqToHom`. -/
 lemma eq_rightLiftHom_of_isHomLift {e e' : E} {d : D} (g : d ⟶ right.obj e') (ψ : e ⟶ e')
     [right.IsHomLift g ψ] [left.IsHomLift (𝟙 (left.obj e')) ψ] :
@@ -283,6 +303,7 @@ lemma eq_rightLiftHom_of_isHomLift {e e' : E} {d : D} (g : d ⟶ right.obj e') (
 @[simp, grind =] lemma rightLiftObj_id (e' : E) :
     rightLiftObj left right e' (𝟙 (right.obj e')) = e' :=
   (eq_rightLiftObj_of_isHomLift left right (𝟙 (right.obj e')) (𝟙 e')).symm
+
 /-- Lifting `𝟙 (right.obj e')` yields `eqToHom (rightLiftObj_id ...)`. -/
 lemma rightLiftHom_id (e' : E) :
     rightLiftHom left right e' (𝟙 (right.obj e')) = eqToHom (rightLiftObj_id left right e') := by
@@ -372,8 +393,10 @@ noncomputable def pushLeft {c c' : C} {d : D} (f : c ⟶ c') (x : Fiber left rig
 
 @[simp] lemma pushLeft_obj {c c' : C} {d : D} (f : c ⟶ c') (x : Fiber left right c d) :
     (pushLeft left right f x).obj = leftLiftObj left right x.obj (eqToHom x.left_eq ≫ f) := rfl
+
 @[simp] lemma pushLeft_id {c : C} {d : D} (x : Fiber left right c d) :
     pushLeft left right (𝟙 c) x = x := by rcases x with ⟨e, rfl, rfl⟩; ext; simp
+
 /-- Covariant functoriality of `pushLeft` under composition in `C`. -/
 lemma pushLeft_comp {c c' c'' : C} {d : D} (f : c ⟶ c') (f' : c' ⟶ c'')
     (x : Fiber left right c d) :
@@ -393,8 +416,10 @@ noncomputable def pullRight {c : C} {d d' : D} (g : d ⟶ d') (x : Fiber left ri
 @[simp] lemma pullRight_obj {c : C} {d d' : D} (g : d ⟶ d') (x : Fiber left right c d') :
     (pullRight left right g x).obj =
       rightLiftObj left right x.obj (g ≫ eqToHom x.right_eq.symm) := rfl
+
 @[simp] lemma pullRight_id {c : C} {d : D} (x : Fiber left right c d) :
     pullRight left right (𝟙 d) x = x := by rcases x with ⟨e, rfl, rfl⟩; ext; simp
+
 /-- Contravariant functoriality of `pullRight` under composition in `D`. -/
 lemma pullRight_comp {c : C} {d d' d'' : D} (g : d ⟶ d') (g' : d' ⟶ d'')
     (x : Fiber left right c d'') :
@@ -454,9 +479,11 @@ noncomputable def toProfunctor : Profunctor.{uₑ} C D where
 
 @[simp] lemma toProfunctor_obj_obj (c : C) (d : Dᵒᵖ) :
     ((toProfunctor left right).obj c).obj d = Fiber left right c d.unop := rfl
+
 lemma toProfunctor_obj_map {c : C} {d d' : Dᵒᵖ} (g : d ⟶ d')
     (x : Fiber left right c d.unop) :
     ((toProfunctor left right).obj c).map g x = pullRight left right g.unop x := rfl
+
 lemma toProfunctor_map_app {c c' : C} (f : c ⟶ c') (d : Dᵒᵖ)
     (x : Fiber left right c d.unop) :
     ((toProfunctor left right).map f).app d x = pushLeft left right f x := rfl
@@ -522,10 +549,13 @@ instance instCategory (P : Profunctor.{w} C D) : Category.{max v₁ v₂} (Secti
 
 @[simp] lemma id_left {P : Profunctor.{w} C D} (x : Sections P) :
     (𝟙 x : x ⟶ x).left = 𝟙 x.left := rfl
+
 @[simp] lemma id_right {P : Profunctor.{w} C D} (x : Sections P) :
     (𝟙 x : x ⟶ x).right = 𝟙 x.right := rfl
+
 @[simp] lemma comp_left {P : Profunctor.{w} C D} {x y z : Sections P} (φ : x ⟶ y) (ψ : y ⟶ z) :
     (φ ≫ ψ).left = φ.left ≫ ψ.left := rfl
+
 @[simp] lemma comp_right {P : Profunctor.{w} C D} {x y z : Sections P} (φ : x ⟶ y) (ψ : y ⟶ z) :
     (φ ≫ ψ).right = φ.right ≫ ψ.right := rfl
 
@@ -594,6 +624,7 @@ instance instIsTwoSidedDiscreteFibration (P : Profunctor.{w} C D) :
   have : (rightProj P).IsHomLift (𝟙 ((rightProj P).obj x)) φ := Functor.IsHomLift.map φ
   exact (IsTwoSidedDiscreteFibration.eq_leftLiftObj_of_isHomLift
     (leftProj P) (rightProj P) f φ).symm
+
 @[simp] lemma rightLiftObj_eq (P : Profunctor.{w} C D) {d : D} (y : Sections P)
     (g : d ⟶ (rightProj P).obj y) :
     IsTwoSidedDiscreteFibration.rightLiftObj (leftProj P) (rightProj P) y g =
@@ -603,6 +634,7 @@ instance instIsTwoSidedDiscreteFibration (P : Profunctor.{w} C D) :
   have : (leftProj P).IsHomLift (𝟙 ((leftProj P).obj y)) ψ := Functor.IsHomLift.map ψ
   exact (IsTwoSidedDiscreteFibration.eq_rightLiftObj_of_isHomLift
     (leftProj P) (rightProj P) g ψ).symm
+
 @[simp] lemma pushLeft_sections (P : Profunctor.{w} C D) {c c' : C} {d : D} (f : c ⟶ c')
     (x : (P.obj c).obj (op d)) :
     IsTwoSidedDiscreteFibration.pushLeft (leftProj P) (rightProj P) f ⟨⟨c, d, x⟩, rfl, rfl⟩ =
@@ -611,6 +643,7 @@ instance instIsTwoSidedDiscreteFibration (P : Profunctor.{w} C D) :
   rw [IsTwoSidedDiscreteFibration.pushLeft_obj, leftLiftObj_eq]
   change (⟨c', d, ((P.map (eqToHom rfl ≫ f)).app (op d)) x⟩ : Sections P) = _
   rw [eqToHom_refl, Category.id_comp]
+
 @[simp] lemma pullRight_sections (P : Profunctor.{w} C D) {c : C} {d d' : D} (g : d ⟶ d')
     (x : (P.obj c).obj (op d')) :
     IsTwoSidedDiscreteFibration.pullRight (leftProj P) (rightProj P) g ⟨⟨c, d', x⟩, rfl, rfl⟩ =
@@ -650,10 +683,13 @@ theorem functor_ext {A : Type*} [Category* A] {P : Profunctor.{w} C D}
 
 @[simp] lemma map_comp_leftProj {P Q : Profunctor.{w} C D} (α : P ⟶ Q) :
     map α ⋙ leftProj Q = leftProj P := rfl
+
 @[simp] lemma map_comp_rightProj {P Q : Profunctor.{w} C D} (α : P ⟶ Q) :
     map α ⋙ rightProj Q = rightProj P := rfl
+
 @[simp] lemma map_id (P : Profunctor.{w} C D) : map (𝟙 P) = 𝟭 (Sections P) :=
   functor_ext rfl rfl (fun _ ↦ rfl)
+
 @[simp] lemma map_comp {P Q R : Profunctor.{w} C D} (α : P ⟶ Q) (β : Q ⟶ R) :
     map (α ≫ β) = map α ⋙ map β := functor_ext rfl rfl (fun _ ↦ rfl)
 
@@ -675,6 +711,7 @@ def liftSpan : A ⥤ Sections P where
   map_comp _ _ := by ext <;> simp
 
 @[simp] lemma liftSpan_comp_leftProj : liftSpan P F G s hs ⋙ leftProj P = F := rfl
+
 @[simp] lemma liftSpan_comp_rightProj : liftSpan P F G s hs ⋙ rightProj P = G := rfl
 
 end LiftSpan
@@ -742,13 +779,17 @@ instance instCategoryDFib :
 /-- Extensionality for morphisms `H₁ H₂ : E₁ ⟶ E₂` in `TwoSidedDiscreteFibration C D`. -/
 @[ext] lemma hom_ext {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D} {H₁ H₂ : E₁ ⟶ E₂}
     (h : H₁.functor = H₂.functor) : H₁ = H₂ := Hom.ext h
+
 @[simp] lemma id_functor (E : TwoSidedDiscreteFibration.{w} C D) :
     (𝟙 E : E ⟶ E).functor = 𝟭 E.Carrier := rfl
+
 @[simp] lemma comp_functor {E₁ E₂ E₃ : TwoSidedDiscreteFibration.{w} C D}
     (H₁ : E₁ ⟶ E₂) (H₂ : E₂ ⟶ E₃) : (H₁ ≫ H₂).functor = H₁.functor ⋙ H₂.functor := rfl
+
 @[simp] lemma Hom.left_obj {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D} (H : E₁ ⟶ E₂)
     (e : E₁.Carrier) : E₂.left.obj (H.functor.obj e) = E₁.left.obj e :=
   Functor.congr_obj H.comp_left e
+
 @[simp] lemma Hom.right_obj {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D} (H : E₁ ⟶ E₂)
     (e : E₁.Carrier) : E₂.right.obj (H.functor.obj e) = E₁.right.obj e :=
   Functor.congr_obj H.comp_right e
@@ -759,6 +800,7 @@ private lemma hom_isHomLift_left {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D}
   have : (H.functor ⋙ E₂.left).IsHomLift f φ := by rw [H.comp_left]; exact hφ
   subst_hom_lift (H.functor ⋙ E₂.left) f φ
   exact Functor.IsHomLift.map (p := E₂.left) (H.functor.map φ)
+
 private lemma hom_isHomLift_right {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D} (H : E₁ ⟶ E₂)
     {e e' : E₁.Carrier} {d d' : D} (g : d ⟶ d') (φ : e ⟶ e') [hφ : E₁.right.IsHomLift g φ] :
     E₂.right.IsHomLift g (H.functor.map φ) := by
@@ -792,10 +834,13 @@ def ofProfunctor : Profunctor.{max u₁ u₂ w} C D ⥤ TwoSidedDiscreteFibratio
 
 lemma ofProfunctor_obj_carrier (P : Profunctor.{max u₁ u₂ w} C D) :
     (ofProfunctor.obj P).Carrier = Profunctor.Sections P := rfl
+
 lemma ofProfunctor_obj_left (P : Profunctor.{max u₁ u₂ w} C D) :
     (ofProfunctor.obj P).left = Profunctor.Sections.leftProj P := rfl
+
 lemma ofProfunctor_obj_right (P : Profunctor.{max u₁ u₂ w} C D) :
     (ofProfunctor.obj P).right = Profunctor.Sections.rightProj P := rfl
+
 @[simp] lemma ofProfunctor_map_functor {P Q : Profunctor.{max u₁ u₂ w} C D} (α : P ⟶ Q) :
     (ofProfunctor.map α).functor = Profunctor.Sections.map α := rfl
 
@@ -850,6 +895,7 @@ noncomputable def toProfunctor :
 
 @[simp] lemma toProfunctor_obj (E : TwoSidedDiscreteFibration.{w} C D) :
     toProfunctor.obj E = IsTwoSidedDiscreteFibration.toProfunctor E.left E.right := rfl
+
 lemma toProfunctor_map_app_app {E₁ E₂ : TwoSidedDiscreteFibration.{w} C D} (H : E₁ ⟶ E₂)
     (c : C) (d : Dᵒᵖ) (x : Fiber E₁.left E₁.right c d.unop) :
     (((toProfunctor.map H).app c).app d x).obj = H.functor.obj x.obj := rfl
@@ -859,6 +905,7 @@ def sectionFiberElem {P : Profunctor.{max u₁ u₂ w} C D} {c : C} {d : D} :
     Fiber (Profunctor.Sections.leftProj P) (Profunctor.Sections.rightProj P) c d →
       (P.obj c).obj (op d)
   | ⟨⟨_, _, x⟩, rfl, rfl⟩ => x
+
 @[simp] lemma sectionFiberElem_mk {P : Profunctor.{max u₁ u₂ w} C D} {c : C} {d : D}
     (x : (P.obj c).obj (op d)) : sectionFiberElem (P := P) ⟨⟨c, d, x⟩, rfl, rfl⟩ = x := rfl
 
@@ -893,6 +940,7 @@ noncomputable def unitIso :
 lemma unitIso_hom_app_app_app (P : Profunctor.{max u₁ u₂ w} C D) (c : C) (d : Dᵒᵖ)
     (x : (P.obj c).obj d) :
     (((unitIso.hom.app P).app c).app d x) = ⟨⟨c, d.unop, x⟩, rfl, rfl⟩ := rfl
+
 lemma unitIso_inv_app_app_app (P : Profunctor.{max u₁ u₂ w} C D) (c : C) (d : Dᵒᵖ)
     (x : (P.obj c).obj d) :
     (((unitIso.inv.app P).app c).app d ⟨⟨c, d.unop, x⟩, rfl, rfl⟩) = x := rfl
@@ -994,6 +1042,7 @@ noncomputable def counitIso :
 @[simp] lemma counitIso_hom_app_functor_obj (E : TwoSidedDiscreteFibration.{w} C D)
     (x : Profunctor.Sections (toProfunctor.obj E)) :
     (counitIso.hom.app E).functor.obj x = x.elem.obj := rfl
+
 @[simp] lemma counitIso_inv_app_functor_obj (E : TwoSidedDiscreteFibration.{w} C D)
     (e : E.Carrier) :
     (counitIso.inv.app E).functor.obj e = ⟨E.left.obj e, E.right.obj e, ⟨e, rfl, rfl⟩⟩ := rfl
@@ -1007,10 +1056,13 @@ noncomputable def equivProfunctor :
 
 @[simp] lemma equivProfunctor_functor :
     (equivProfunctor (C := C) (D := D)).functor = ofProfunctor := rfl
+
 @[simp] lemma equivProfunctor_inverse :
     (equivProfunctor (C := C) (D := D)).inverse = toProfunctor := rfl
+
 @[simp] lemma equivProfunctor_unitIso :
     (equivProfunctor (C := C) (D := D)).unitIso = unitIso := rfl
+
 @[simp] lemma equivProfunctor_counitIso :
     (equivProfunctor (C := C) (D := D)).counitIso = counitIso := rfl
 
@@ -1059,33 +1111,42 @@ theorem IsTwoSidedDiscreteFibration.not_of_const_type :
   simp [φ₁, φ₂] at hbool
 
 private inductive FactorCounterObj : Type | x00 | x10 | y10 | x01 | x11 deriving DecidableEq
+
 private def FactorCounterObj.leBool : FactorCounterObj → FactorCounterObj → Bool
   | .x00, .x00 | .x00, .x10 | .x00, .x01 | .x00, .x11 => true
   | .x10, .x10 | .y10, .y10 | .y10, .x11 | .x01, .x01 | .x01, .x11 | .x11, .x11 => true
   | _, _ => false
+
 private instance instPartialOrderFactorCounterObj : PartialOrder FactorCounterObj where
   le a b := FactorCounterObj.leBool a b = true
   le_refl a := by cases a <;> rfl
   le_trans a b c _ _ := by cases a <;> cases b <;> cases c <;> simp_all [FactorCounterObj.leBool]
   le_antisymm a b _ _ := by cases a <;> cases b <;> simp_all [FactorCounterObj.leBool]
+
 private def factorCounterLeftFun : FactorCounterObj → Fin 2
   | .x00 | .x01 => 0 | .x10 | .y10 | .x11 => 1
+
 private def factorCounterRightFun : FactorCounterObj → Fin 2
   | .x00 | .x10 | .y10 => 0 | .x01 | .x11 => 1
+
 private def factorCounterLiftL : FactorCounterObj → Fin 2 → FactorCounterObj
   | .x00, 1 => .x10 | .x01, 1 => .x11 | a, _ => a
+
 private def factorCounterLiftR : FactorCounterObj → Fin 2 → FactorCounterObj
   | .x01, 0 => .x00 | .x11, 0 => .y10 | a, _ => a
+
 private def factorCounterLeftULift : ULift.{uₑ} FactorCounterObj ⥤ ULift.{u₁} (Fin 2) :=
   Monotone.functor (f := fun x : ULift.{uₑ} FactorCounterObj ↦
     ULift.up (factorCounterLeftFun x.down)) (fun ⟨a⟩ ⟨b⟩ h ↦ by
       change FactorCounterObj.leBool a b = true at h
       cases a <;> cases b <;> simp_all [FactorCounterObj.leBool, factorCounterLeftFun])
+
 private def factorCounterRightULift : ULift.{uₑ} FactorCounterObj ⥤ ULift.{u₂} (Fin 2) :=
   Monotone.functor (f := fun x : ULift.{uₑ} FactorCounterObj ↦
     ULift.up (factorCounterRightFun x.down)) (fun ⟨a⟩ ⟨b⟩ h ↦ by
       change FactorCounterObj.leBool a b = true at h
       cases a <;> cases b <;> simp_all [FactorCounterObj.leBool, factorCounterRightFun])
+
 private lemma factorCounter_left_spec (a : FactorCounterObj) (c : Fin 2)
     (h : factorCounterLeftFun a ≤ c) : a ≤ factorCounterLiftL a c ∧
       factorCounterLeftFun (factorCounterLiftL a c) = c ∧
@@ -1093,6 +1154,7 @@ private lemma factorCounter_left_spec (a : FactorCounterObj) (c : Fin 2)
   match c with
   | 0 => cases a <;> first | exact ⟨rfl, rfl, rfl⟩ | exact absurd h (by decide)
   | 1 => cases a <;> exact ⟨rfl, rfl, rfl⟩
+
 private lemma factorCounter_right_spec (a : FactorCounterObj) (d : Fin 2)
     (h : d ≤ factorCounterRightFun a) : factorCounterLiftR a d ≤ a ∧
       factorCounterRightFun (factorCounterLiftR a d) = d ∧
@@ -1100,6 +1162,7 @@ private lemma factorCounter_right_spec (a : FactorCounterObj) (d : Fin 2)
   match d with
   | 0 => cases a <;> exact ⟨rfl, rfl, rfl⟩
   | 1 => cases a <;> first | exact ⟨rfl, rfl, rfl⟩ | exact absurd h (by decide)
+
 private lemma factorCounter_left_inj {a b₁ b₂ : FactorCounterObj} (h1 : a ≤ b₁) (h2 : a ≤ b₂)
     (hc : factorCounterLeftFun b₁ = factorCounterLeftFun b₂)
     (hd₁ : factorCounterRightFun b₁ = factorCounterRightFun a)
@@ -1107,6 +1170,7 @@ private lemma factorCounter_left_inj {a b₁ b₂ : FactorCounterObj} (h1 : a �
   change FactorCounterObj.leBool a b₁ = true at h1; change FactorCounterObj.leBool a b₂ = true at h2
   cases a <;> cases b₁ <;> cases b₂ <;>
     simp_all [FactorCounterObj.leBool, factorCounterLeftFun, factorCounterRightFun]
+
 private lemma factorCounter_right_inj {a b₁ b₂ : FactorCounterObj} (h1 : b₁ ≤ a) (h2 : b₂ ≤ a)
     (hd : factorCounterRightFun b₁ = factorCounterRightFun b₂)
     (hc₁ : factorCounterLeftFun b₁ = factorCounterLeftFun a)

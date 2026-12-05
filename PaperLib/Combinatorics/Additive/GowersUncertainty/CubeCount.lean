@@ -44,26 +44,33 @@ variable {G : Type*} [AddGroup G]
 some basepoint $y \in G$ and additive subgroup $H \le G$. -/
 @[expose] def IsAddCoset (A : Finset G) : Prop :=
   ∃ (y : G) (H : AddSubgroup G), (A : Set G) = y +ᵥ (H : Set G)
+
 /-- Definitional unfolding of `Finset.IsAddCoset`. -/
 lemma isAddCoset_def (A : Finset G) :
     A.IsAddCoset ↔ ∃ (y : G) (H : AddSubgroup G), (A : Set G) = y +ᵥ (H : Set G) := Iff.rfl
+
 /-- Every additive coset finset is nonempty. -/
 theorem IsAddCoset.nonempty {A : Finset G} (hA : A.IsAddCoset) : A.Nonempty := by
   obtain ⟨y, H, hEq⟩ := hA
   exact ⟨y, Finset.mem_coe.mp (hEq ▸ ⟨0, H.zero_mem, add_zero y⟩)⟩
+
 /-- The empty finset is not an additive coset. -/
 @[simp] theorem not_isAddCoset_empty : ¬ (∅ : Finset G).IsAddCoset :=
   fun h ↦ Finset.not_nonempty_empty h.nonempty
+
 /-- Every singleton finset $\{a\}$ is an additive coset (of the trivial subgroup). -/
 @[simp] theorem isAddCoset_singleton (a : G) : ({a} : Finset G).IsAddCoset := ⟨a, ⊥, by simp⟩
+
 /-- In a finite additive group, `Finset.univ` is an additive coset (of `⊤`). -/
 @[simp] theorem isAddCoset_univ [Fintype G] : (Finset.univ : Finset G).IsAddCoset := ⟨0, ⊤, by simp⟩
+
 /-- Left translation preserves `Finset.IsAddCoset`. -/
 @[simp, grind =] theorem isAddCoset_vadd_iff [DecidableEq G] (a : G) (A : Finset G) :
     (a +ᵥ A).IsAddCoset ↔ A.IsAddCoset := by
   refine ⟨fun ⟨y, H, hEq⟩ ↦ ⟨-a + y, H, ?_⟩, fun ⟨y, H, hEq⟩ ↦ ⟨a + y, H, ?_⟩⟩
   · simpa [coe_vadd_finset, vadd_vadd] using congr_arg (-a +ᵥ ·) hEq
   · rw [coe_vadd_finset, hEq, vadd_vadd]
+
 private lemma IsAddCoset.map_addEquiv {G' : Type*} [AddGroup G'] (e : G ≃+ G') {A : Finset G}
     (hA : A.IsAddCoset) : (A.map e.toEmbedding).IsAddCoset := by
   obtain ⟨y, H, hEq⟩ := hA
@@ -73,6 +80,7 @@ private lemma IsAddCoset.map_addEquiv {G' : Type*} [AddGroup G'] (e : G ≃+ G')
   constructor
   · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩; exact ⟨e k, ⟨k, hk, rfl⟩, (map_add e y k).symm⟩
   · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩; exact ⟨y + k, ⟨k, hk, rfl⟩, map_add e y k⟩
+
 /-- Mapping along an additive equivalence preserves `Finset.IsAddCoset`. -/
 @[simp, grind =] theorem isAddCoset_map_addEquiv_iff {G' : Type*} [AddGroup G']
     (e : G ≃+ G') (A : Finset G) :
@@ -97,6 +105,7 @@ variable {G : Type*} [AddCommGroup G]
     · simpa [neg_add_rev, add_comm] using congr_arg Neg.neg hxh
     · rw [← hxh]; abel
   exact ⟨fun h ↦ neg_neg A ▸ hfwd (-A) h, hfwd A⟩
+
 /-- **Prüfer–Baer ternary closure characterization** of nonempty additive coset finsets: a nonempty
 finset $A \subseteq G$ is an additive coset if and only if $x + y - z \in A$ for all
 $x, y, z \in A$. -/
@@ -132,6 +141,7 @@ end
 section CubeShiftHelpers
 private lemma natCard_finset_eq_card {α : Type*} (s : Finset α) : Nat.card s = #s :=
   Nat.card_eq_fintype_card.trans (Fintype.card_coe s)
+
 private lemma card_eq_natCard_of_eq_vadd_addSubgroup {G : Type*} [AddGroup G] {A : Finset G}
     {y : G} {H : AddSubgroup G} (hEq : (A : Set G) = y +ᵥ (H : Set G)) : #A = Nat.card H := by
   rw [← natCard_finset_eq_card]
@@ -143,19 +153,24 @@ private lemma card_eq_natCard_of_eq_vadd_addSubgroup {G : Type*} [AddGroup G] {A
       invFun := fun h ↦ ⟨y + h.1, Finset.mem_coe.mp (hEq ▸ ⟨h.1, h.2, rfl⟩)⟩
       left_inv := fun a ↦ Subtype.ext (by simp)
       right_inv := fun h ↦ Subtype.ext (by simp) }
+
 private def cubeSingle {k : ℕ} (i : Fin k) : Fin k → Bool := fun j ↦ decide (j = i)
+
 private lemma cubeShift_cubeSingle {k : ℕ} {G : Type*} [AddCommMonoid G] (i : Fin k)
     (h : Fin k → G) : AddCommGroup.cubeShift (cubeSingle i) h = h i := by
   rw [AddCommGroup.cubeShift_def]; simp [cubeSingle]
+
 private lemma cubeShift_map_addEquiv {k : ℕ} {G G' : Type*} [AddCommMonoid G] [AddCommMonoid G']
     (e : G ≃+ G') (ω : Fin k → Bool) (h : Fin k → G) :
     AddCommGroup.cubeShift ω (e ∘ h) = e (AddCommGroup.cubeShift ω h) := by
   rw [AddCommGroup.cubeShift_def, AddCommGroup.cubeShift_def, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by cases ω i <;> simp
+
 private lemma cubeShift_neg {k : ℕ} {G : Type*} [AddCommGroup G] (ω : Fin k → Bool)
     (h : Fin k → G) : AddCommGroup.cubeShift ω (-h) = -AddCommGroup.cubeShift ω h := by
   rw [AddCommGroup.cubeShift_def, AddCommGroup.cubeShift_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by cases ω i <;> simp
+
 private lemma cubeShift_mem_addSubgroup {k : ℕ} {G : Type*} [AddCommGroup G] {H : AddSubgroup G}
     (ω : Fin k → Bool) {h : Fin k → G} (hh : ∀ i, h i ∈ H) :
     AddCommGroup.cubeShift ω h ∈ H := by
@@ -176,11 +191,13 @@ $2^k$ vertices $x + \omega \cdot h$ ($\omega \in \{0, 1\}^k$) all belong to $A$.
 @[expose] noncomputable def cubeCount (k : ℕ) (A : Finset G) : ℕ := by
   classical
   exact #{p : G × (Fin k → G) | ∀ ω : Fin k → Bool, p.1 + AddCommGroup.cubeShift ω p.2 ∈ A}
+
 /-- Filter expression for `Finset.cubeCount` when `DecidableEq G` is available. -/
 lemma cubeCount_def [DecidableEq G] (k : ℕ) (A : Finset G) :
     A.cubeCount k =
       #{p : G × (Fin k → G) | ∀ ω : Fin k → Bool, p.1 + AddCommGroup.cubeShift ω p.2 ∈ A} := by
   unfold cubeCount; congr 1; ext p; simp
+
 /-- Subtype cardinality expression for `Finset.cubeCount` requiring no decidability on `G`. -/
 lemma cubeCount_eq_card_subtype (k : ℕ) (A : Finset G) :
     A.cubeCount k = Nat.card {p : G × (Fin k → G) //
@@ -188,17 +205,20 @@ lemma cubeCount_eq_card_subtype (k : ℕ) (A : Finset G) :
   classical
   rw [cubeCount, ← Fintype.card_of_subtype _ (fun _ ↦ Finset.mem_filter_univ _),
     Nat.card_eq_fintype_card]
+
 /-- The empty finset contains $0$ combinatorial $k$-cubes. -/
 @[simp, grind =] theorem cubeCount_empty (k : ℕ) : (∅ : Finset G).cubeCount k = 0 := by
   classical
   rw [cubeCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   exact fun _ _ hp ↦ Finset.notMem_empty _ (hp (fun _ ↦ false))
+
 /-- The ambient group `Finset.univ` contains $|G|^{k+1}$ combinatorial $k$-cubes. -/
 @[simp, grind =] theorem cubeCount_univ (k : ℕ) :
     (Finset.univ : Finset G).cubeCount k = Fintype.card G ^ (k + 1) := by
   classical
   rw [cubeCount, Finset.filter_true_of_mem (fun _ _ _ ↦ Finset.mem_univ _), Finset.card_univ,
     Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, pow_succ']
+
 /-- At order $k = 0$, $T_0(A) = |A|$. -/
 @[simp, grind =] theorem cubeCount_zero (A : Finset G) : A.cubeCount 0 = #A := by
   rw [cubeCount_eq_card_subtype, ← natCard_finset_eq_card]
@@ -207,6 +227,7 @@ lemma cubeCount_eq_card_subtype (k : ℕ) (A : Finset G) :
       invFun := fun a ↦ ⟨(a.1, Fin.elim0), fun _ ↦ by simp [AddCommGroup.cubeShift_zero]⟩
       left_inv := fun _ ↦ by ext1; exact Prod.ext rfl (Subsingleton.elim _ _)
       right_inv := fun _ ↦ rfl }
+
 /-- Inclusion $A \subseteq B$ implies $T_k(A) \le T_k(B)$. -/
 theorem cubeCount_mono {k : ℕ} {A B : Finset G} (hAB : A ⊆ B) :
     A.cubeCount k ≤ B.cubeCount k := by
@@ -214,6 +235,7 @@ theorem cubeCount_mono {k : ℕ} {A B : Finset G} (hAB : A ⊆ B) :
   refine Finset.card_le_card fun p hp ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
   exact fun ω ↦ hAB (hp ω)
+
 /-- Mapping $A$ along an additive equivalence $G \simeq_+ G'$ preserves $T_k(A)$. -/
 @[simp, grind =] theorem cubeCount_map_addEquiv {G' : Type*} [AddCommMonoid G'] [Fintype G']
     (e : G ≃+ G') (k : ℕ) (A : Finset G) :
@@ -246,6 +268,7 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
     have hi := hp (cubeSingle i); rw [hx, cubeShift_cubeSingle] at hi
     exact add_left_cancel (hi.trans (add_zero a).symm)
   · rintro ⟨rfl, rfl⟩ ω; simp [AddCommGroup.cubeShift_zero_right]
+
 /-- Left translation preserves the $k$-cube count: $T_k(a + A) = T_k(A)$. -/
 @[simp, grind =] theorem cubeCount_vadd [DecidableEq G] (k : ℕ) (a : G) (A : Finset G) :
     (a +ᵥ A).cubeCount k = A.cubeCount k := by
@@ -264,6 +287,7 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
     refine ⟨(a + x, h), ?_, by simp⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact fun ω ↦ add_assoc a x (AddCommGroup.cubeShift ω h) ▸ Finset.vadd_mem_vadd_finset (hp ω)
+
 /-- Pointwise negation preserves the $k$-cube count: $T_k(-A) = T_k(A)$. -/
 @[simp, grind =] theorem cubeCount_neg [DecidableEq G] (k : ℕ) (A : Finset G) :
     (-A).cubeCount k = A.cubeCount k := by
@@ -284,6 +308,7 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
     rw [hmem_neg, cubeShift_neg, show -(-x + -AddCommGroup.cubeShift ω h) =
       x + AddCommGroup.cubeShift ω h by abel]
     exact hp ω
+
 /-- **Trivial upper bound** $T_k(A) \le |A|^{k+1}$, obtained by injecting valid $k$-cubes
 $(x, h)$ into $A \times A^k$ via $(x, (x + h_i)_{i < k})$. -/
 theorem cubeCount_le_card_pow (k : ℕ) (A : Finset G) : A.cubeCount k ≤ #A ^ (k + 1) := by
@@ -299,6 +324,7 @@ theorem cubeCount_le_card_pow (k : ℕ) (A : Finset G) : A.cubeCount k ≤ #A ^ 
   · rintro ⟨x₁, h₁⟩ _ ⟨x₂, h₂⟩ _ heq
     simp only [Prod.mk.injEq] at heq; rcases heq with ⟨rfl, hh⟩
     exact Prod.ext rfl (funext fun i ↦ add_left_cancel (congr_fun hh i))
+
 /-- If $(A : \mathrm{Set}\, G) = y + H$ for an additive subgroup $H \le G$, then
 $T_k(A) = |H|^{k+1}$. -/
 theorem cubeCount_of_eq_vadd_addSubgroup {A : Finset G} {y : G} {H : AddSubgroup G}
@@ -326,6 +352,7 @@ theorem cubeCount_of_eq_vadd_addSubgroup {A : Finset G} {y : G} {H : AddSubgroup
         exact H.add_mem q.1.2 (cubeShift_mem_addSubgroup ω fun i ↦ (q.2 i).2)⟩
       left_inv := fun p ↦ by ext1; exact Prod.ext (add_sub_cancel y p.1.1) rfl
       right_inv := fun q ↦ Prod.ext (Subtype.ext (add_sub_cancel_left y q.1.1)) rfl }
+
 /-- Every additive coset finset $A \subseteq G$ achieves the upper bound $T_k(A) = |A|^{k+1}$. -/
 theorem IsAddCoset.cubeCount_eq {A : Finset G} (hA : A.IsAddCoset) (k : ℕ) :
     A.cubeCount k = #A ^ (k + 1) := by
@@ -359,6 +386,7 @@ theorem gowersBoxDiag_indicator_one (k : ℕ) (A : Finset G) :
   simp_rw [hprod, Finset.expect_eq_sum_div_card, Finset.card_univ, Fintype.card_fun,
     Fintype.card_fin, ← Finset.sum_div, div_div, ← Fintype.sum_prod_type', Finset.sum_boole]
   push_cast; rw [pow_succ]
+
 /-- Gowers $U^k$ norm of the indicator $1_A : G \to \mathbb{C}$:
 $\|1_A\|_{U^k(G)} = (T_k(A) / |G|^{k+1})^{1/2^k}$. -/
 theorem gowersNorm_indicator_one_eq_rpow (k : ℕ) (A : Finset G) :
@@ -368,6 +396,7 @@ theorem gowersNorm_indicator_one_eq_rpow (k : ℕ) (A : Finset G) :
     show ((A.cubeCount k : ℂ) / (Fintype.card G : ℂ) ^ (k + 1)) =
       (((A.cubeCount k : ℝ) / (Fintype.card G : ℝ) ^ (k + 1) : ℝ) : ℂ) by push_cast; rfl,
     Complex.ofReal_re]
+
 /-- For $k \ge 1$, $\|1_A\|_{U^k(G)}^{2^k} = T_k(A) / |G|^{k+1}$. -/
 theorem gowersNorm_indicator_one_pow_two_pow {k : ℕ} (hk : 1 ≤ k) (A : Finset G) :
     (AddCommGroup.gowersNorm k ((A : Set G).indicator (1 : G → ℂ))) ^ (2 ^ k) =
@@ -376,6 +405,7 @@ theorem gowersNorm_indicator_one_pow_two_pow {k : ℕ} (hk : 1 ≤ k) (A : Finse
     show ((A.cubeCount k : ℂ) / (Fintype.card G : ℂ) ^ (k + 1)) =
       (((A.cubeCount k : ℝ) / (Fintype.card G : ℝ) ^ (k + 1) : ℝ) : ℂ) by push_cast; rfl,
     Complex.ofReal_re]
+
 /-- Normalized Gowers uncertainty power of $1_A$:
 $\|1_A\|_{U^k(G)}^{2^k/(k+1)} = T_k(A)^{1/(k+1)} / |G|$ for every $k \in \mathbb{N}$ and every
 finset $A \subseteq G$ (empty or nonempty). -/
@@ -438,6 +468,7 @@ theorem cubeCount_two_eq_addEnergy (A : Finset G) : A.cubeCount 2 = Finset.addEn
       refine ⟨add_sub_cancel a₁ a₂, ?_, add_sub_cancel a₁ b₂⟩
       simpa [show a₂ + b₂ - a₁ = a₁ + (a₂ - a₁) + (b₂ - a₁) by abel] using
         congr_arg (· - a₁) hsum.symm
+
 /-- Exact relation between additive energy and the Gowers $U^2$ norm of $1_A$:
 $E(A, A) = |G|^3 \|1_A\|_{U^2(G)}^4$. -/
 theorem addEnergy_eq_card_pow_three_mul_gowersNorm_two_pow_four (A : Finset G) :
@@ -473,11 +504,13 @@ private lemma addEnergy_self_eq_card_triples (A : Finset G) :
     refine ⟨((a₁, a₂), (b₁, a₁ + b₁ - a₂)), ?_, rfl⟩
     simp only [Finset.mem_filter, Finset.mem_product]
     exact ⟨⟨⟨ha₁, ha₂⟩, ⟨hb₁, hsub⟩⟩, by abel⟩
+
 /-- Additive energy upper bound $E(A, A) \le |A|^3$. -/
 theorem addEnergy_le_card_pow_three (A : Finset G) : Finset.addEnergy A A ≤ #A ^ 3 := by
   rw [addEnergy_self_eq_card_triples]
   exact (Finset.card_filter_le _ _).trans_eq
     (by rw [Finset.card_product, Finset.card_product]; ring)
+
 /-- For a nonempty finset $A \subseteq G$, equality $E(A, A) = |A|^3$ holds if and only if $A$ is
 an additive coset. -/
 theorem addEnergy_eq_card_pow_three_iff {A : Finset G} (hA : A.Nonempty) :
@@ -505,14 +538,17 @@ variable {G : Type*} [AddCommMonoid G]
 $h : \mathrm{Fin}\, k \to G$. -/
 @[expose] noncomputable def tupleSubsetSum {k : ℕ} (h : Fin k → G) : Finset G := by
   classical exact Finset.univ.image (fun ω : Fin k → Bool ↦ cubeShift ω h)
+
 /-- Image expression for `AddCommGroup.tupleSubsetSum` when `DecidableEq G` is available. -/
 lemma tupleSubsetSum_def [DecidableEq G] {k : ℕ} (h : Fin k → G) :
     tupleSubsetSum h = Finset.univ.image (fun ω : Fin k → Bool ↦ cubeShift ω h) := by
   unfold tupleSubsetSum; ext y; simp
+
 /-- Membership in `AddCommGroup.tupleSubsetSum` via hypercube vertices $\omega \in \{0, 1\}^k$. -/
 theorem mem_tupleSubsetSum_iff {k : ℕ} {h : Fin k → G} {y : G} :
     y ∈ tupleSubsetSum h ↔ ∃ ω : Fin k → Bool, cubeShift ω h = y := by
   classical simp [tupleSubsetSum]
+
 /-- Membership in `AddCommGroup.tupleSubsetSum` via coordinate finsets
 $I \subseteq \mathrm{Fin}\, k$. -/
 theorem mem_tupleSubsetSum_iff_finset {k : ℕ} {h : Fin k → G} {y : G} :
@@ -521,20 +557,25 @@ theorem mem_tupleSubsetSum_iff_finset {k : ℕ} {h : Fin k → G} {y : G} :
   exact ⟨fun ⟨ω, hω⟩ ↦ ⟨Finset.univ.filter (fun i ↦ ω i = true), by
       rw [← hω, cubeShift_def, Finset.sum_filter]⟩,
     fun ⟨I, hI⟩ ↦ ⟨fun i ↦ decide (i ∈ I), by rw [← hI, cubeShift_def]; simp⟩⟩
+
 /-- Zero always belongs to $S(h)$ (via the empty subset $\omega = 0$). -/
 @[grind ←] theorem zero_mem_tupleSubsetSum {k : ℕ} (h : Fin k → G) :
     (0 : G) ∈ tupleSubsetSum h :=
   mem_tupleSubsetSum_iff.mpr ⟨fun _ ↦ false, cubeShift_const_false h⟩
+
 /-- Every subset-sum finset $S(h)$ is nonempty. -/
 @[simp] theorem tupleSubsetSum_nonempty {k : ℕ} (h : Fin k → G) : (tupleSubsetSum h).Nonempty :=
   ⟨0, zero_mem_tupleSubsetSum h⟩
+
 /-- For an empty tuple $h : \mathrm{Fin}\, 0 \to G$, $S(h) = \{0\}$. -/
 @[simp, grind =] theorem tupleSubsetSum_zero (h : Fin 0 → G) : tupleSubsetSum h = {0} := by
   ext y; simp [mem_tupleSubsetSum_iff, eq_comm]
+
 /-- For the zero $k$-tuple, $S(0) = \{0\}$. -/
 @[simp, grind =] theorem tupleSubsetSum_const_zero (k : ℕ) :
     tupleSubsetSum (0 : Fin k → G) = {0} := by
   ext y; simp [mem_tupleSubsetSum_iff, eq_comm]
+
 /-- Appending $a \in G$ to $h$ decomposes $S(\mathrm{snoc}\, h\, a) = S(h) + \{0, a\}$. -/
 theorem tupleSubsetSum_snoc [DecidableEq G] {k : ℕ} (h : Fin k → G) (a : G) :
     tupleSubsetSum (Fin.snoc h a) = tupleSubsetSum h + ({0, a} : Finset G) := by
@@ -551,11 +592,13 @@ theorem tupleSubsetSum_snoc [DecidableEq G] {k : ℕ} (h : Fin k → G) (a : G) 
   · rintro ⟨_, ⟨ω', rfl⟩, _, rfl | rfl, rfl⟩
     · exact ⟨Fin.snoc ω' false, by rw [cubeShift_snoc_false, Fin.init_snoc, add_zero]⟩
     · exact ⟨Fin.snoc ω' true, by rw [cubeShift_snoc_true, Fin.init_snoc, Fin.snoc_last]⟩
+
 /-- The subset-sum finset $S(h)$ of a $k$-tuple has cardinality at most $2^k$. -/
 theorem card_tupleSubsetSum_le {k : ℕ} (h : Fin k → G) : #(tupleSubsetSum h) ≤ 2 ^ k := by
   classical
   simpa [tupleSubsetSum] using Finset.card_image_le (s := (Finset.univ : Finset (Fin k → Bool)))
     (f := fun ω ↦ cubeShift ω h)
+
 /-- In a finite commutative monoid $G$, $|S(h)| \le |G|$. -/
 theorem card_tupleSubsetSum_le_card [Fintype G] {k : ℕ} (h : Fin k → G) :
     #(tupleSubsetSum h) ≤ Fintype.card G :=
@@ -582,6 +625,7 @@ theorem cubeCount_eq_sum_card_subset (k : ℕ) (A : Finset G) :
     rcases AddCommGroup.mem_tupleSubsetSum_iff.mp hy with ⟨ω, rfl⟩
     exact hall ω
   simp_rw [hiff, Finset.card_filter]; rw [Fintype.sum_prod_type, Finset.sum_comm]
+
 /-- For the punctured group $G \setminus \{0\}$,
 $T_k(G \setminus \{0\}) = \sum_{h \in G^k} (|G| - |S(h)|)$. -/
 theorem cubeCount_univ_erase_zero (k : ℕ) :
@@ -619,24 +663,29 @@ variable {G : Type*} [AddCommGroup G]
 /-- Size $c(A)$ of the largest coset $y + H$ ($H \le G$) contained in $A \subseteq G$. -/
 @[expose] noncomputable def maxCosetCard (A : Finset G) : ℕ :=
   sSup {n : ℕ | ∃ (y : G) (H : AddSubgroup G), y +ᵥ (H : Set G) ⊆ (A : Set G) ∧ Nat.card H = n}
+
 /-- Definitional unfolding of `Finset.maxCosetCard`. -/
 lemma maxCosetCard_def (A : Finset G) :
     A.maxCosetCard = sSup {n : ℕ |
       ∃ (y : G) (H : AddSubgroup G), y +ᵥ (H : Set G) ⊆ (A : Set G) ∧ Nat.card H = n} := rfl
+
 private lemma card_addSubgroup_le_card_of_vadd_subset {A : Finset G} {y : G} {H : AddSubgroup G}
     (hsub : y +ᵥ (H : Set G) ⊆ (A : Set G)) : Nat.card H ≤ #A := by
   rw [← natCard_finset_eq_card]
   exact Nat.card_le_card_of_injective
     (fun h : H ↦ ⟨y + h.1, Finset.mem_coe.mp (hsub ⟨h.1, h.2, rfl⟩)⟩)
     (fun _ _ heq ↦ Subtype.ext (add_left_cancel (Subtype.ext_iff.mp heq)))
+
 private lemma bddAbove_cosetCardSet (A : Finset G) :
     BddAbove {n : ℕ | ∃ (y : G) (H : AddSubgroup G),
       y +ᵥ (H : Set G) ⊆ (A : Set G) ∧ Nat.card H = n} :=
   ⟨#A, by rintro _ ⟨y, H, hsub, rfl⟩; exact card_addSubgroup_le_card_of_vadd_subset hsub⟩
+
 private lemma nonempty_cosetCardSet {A : Finset G} (hA : A.Nonempty) :
     {n : ℕ | ∃ (y : G) (H : AddSubgroup G),
       y +ᵥ (H : Set G) ⊆ (A : Set G) ∧ Nat.card H = n}.Nonempty := by
   obtain ⟨y, hy⟩ := hA; exact ⟨Nat.card (⊥ : AddSubgroup G), y, ⊥, by simpa using hy, rfl⟩
+
 /-- The empty finset has `maxCosetCard` equal to $0$. -/
 @[simp, grind =] theorem maxCosetCard_empty : (∅ : Finset G).maxCosetCard = 0 := by
   have hempty : {n : ℕ | ∃ (y : G) (H : AddSubgroup G),
@@ -646,16 +695,19 @@ private lemma nonempty_cosetCardSet {A : Finset G} (hA : A.Nonempty) :
       iff_false, not_exists, not_and]
     exact fun y H h _ ↦ (h ▸ ⟨0, H.zero_mem, add_zero y⟩ : y ∈ (∅ : Set G))
   rw [maxCosetCard_def, hempty]; simp
+
 /-- Every coset $y + H \subseteq A$ has $|H| \le c(A)$. -/
 theorem le_maxCosetCard_of_vadd_subset {A : Finset G} {y : G} {H : AddSubgroup G}
     (hsub : y +ᵥ (H : Set G) ⊆ (A : Set G)) : Nat.card H ≤ A.maxCosetCard :=
   le_csSup (bddAbove_cosetCardSet A) ⟨y, H, hsub, rfl⟩
+
 /-- Every nonempty finset $A \subseteq G$ contains a coset $y + H \subseteq A$ of maximum
 cardinality $|H| = c(A)$. -/
 theorem exists_coset_card_eq_maxCosetCard {A : Finset G} (hA : A.Nonempty) :
     ∃ (y : G) (H : AddSubgroup G),
       y +ᵥ (H : Set G) ⊆ (A : Set G) ∧ Nat.card H = A.maxCosetCard :=
   Nat.sSup_mem (nonempty_cosetCardSet hA) (bddAbove_cosetCardSet A)
+
 /-- Positivity characterization: $1 \le c(A) \iff A$ is nonempty. -/
 @[simp, grind =] theorem one_le_maxCosetCard_iff {A : Finset G} :
     1 ≤ A.maxCosetCard ↔ A.Nonempty := by
@@ -665,18 +717,21 @@ theorem exists_coset_card_eq_maxCosetCard {A : Finset G} (hA : A.Nonempty) :
     omega
   · simpa [AddSubgroup.card_bot] using
       le_maxCosetCard_of_vadd_subset (H := ⊥) (by simpa using hy : y +ᵥ _ ⊆ (A : Set G))
+
 /-- The largest coset size $c(A)$ never exceeds $|A|$. -/
 theorem maxCosetCard_le_card (A : Finset G) : A.maxCosetCard ≤ #A := by
   by_cases hA : A.Nonempty
   · obtain ⟨y, H, hsub, hcard⟩ := exists_coset_card_eq_maxCosetCard hA
     exact hcard ▸ card_addSubgroup_le_card_of_vadd_subset hsub
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, maxCosetCard_empty, Finset.card_empty]
+
 /-- For an additive coset finset $A \subseteq G$, $c(A) = |A|$. -/
 theorem IsAddCoset.maxCosetCard_eq {A : Finset G} (hA : A.IsAddCoset) :
     A.maxCosetCard = #A := by
   obtain ⟨y, H, hEq⟩ := hA
   exact le_antisymm (maxCosetCard_le_card A)
     (card_eq_natCard_of_eq_vadd_addSubgroup hEq ▸ le_maxCosetCard_of_vadd_subset hEq.symm.subset)
+
 /-- For a nonempty finset $A \subseteq G$, $c(A) = |A|$ if and only if $A$ is an additive coset. -/
 theorem maxCosetCard_eq_card_iff {A : Finset G} (hA : A.Nonempty) :
     A.maxCosetCard = #A ↔ A.IsAddCoset := by
@@ -688,6 +743,7 @@ theorem maxCosetCard_eq_card_iff {A : Finset G} (hA : A.Nonempty) :
   have hBA : B ⊆ A := Finset.coe_subset.mp (hBcoe ▸ hsub)
   have hBcard : #B = #A := by rw [card_eq_natCard_of_eq_vadd_addSubgroup hBcoe, hcard, hmax]
   exact ⟨y, H, (Finset.eq_of_subset_of_card_le hBA hBcard.ge).symm ▸ hBcoe⟩
+
 /-- Left translation preserves $c(A)$. -/
 @[simp, grind =] theorem maxCosetCard_vadd [DecidableEq G] (a : G) (A : Finset G) :
     (a +ᵥ A).maxCosetCard = A.maxCosetCard := by
@@ -700,6 +756,7 @@ theorem maxCosetCard_eq_card_iff {A : Finset G} (hA : A.Nonempty) :
   have heq : -a +ᵥ w = z := by
     simpa [vadd_eq_add, add_assoc] using (congr_arg (-a + ·) hzx).symm
   dsimp only; exact heq ▸ hz
+
 private lemma le_maxCosetCard_map_addEquiv {G' : Type*} [AddCommGroup G'] (e : G ≃+ G')
     (A : Finset G) : A.maxCosetCard ≤ (A.map e.toEmbedding).maxCosetCard := by
   by_cases hA : A.Nonempty
@@ -716,6 +773,7 @@ private lemma le_maxCosetCard_map_addEquiv {G' : Type*} [AddCommGroup G'] (e : G
     rw [coe_map, Set.mem_image]
     exact ⟨y + k, hsub ⟨k, hk, rfl⟩, map_add e y k⟩
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, maxCosetCard_empty]; exact Nat.zero_le _
+
 /-- Mapping along an additive equivalence preserves $c(A)$. -/
 @[simp, grind =] theorem maxCosetCard_map_addEquiv {G' : Type*} [AddCommGroup G']
     (e : G ≃+ G') (A : Finset G) :
@@ -740,6 +798,7 @@ private lemma maxCosetCard_pow_le_cubeCount_of_nonempty {A : Finset G} (hA : A.N
   have hBcoe : (B : Set G) = y +ᵥ (H : Set G) := Set.coe_toFinset _
   rw [← hcard, ← cubeCount_of_eq_vadd_addSubgroup hBcoe k]
   exact cubeCount_mono (Finset.coe_subset.mp (hBcoe ▸ hsub))
+
 /-- Every finset $A \subseteq G$ satisfies $c(A)^{k+1} \le T_k(A)$ for all $k \in \mathbb{N}$. -/
 theorem maxCosetCard_pow_le_cubeCount (A : Finset G) (k : ℕ) :
     A.maxCosetCard ^ (k + 1) ≤ A.cubeCount k := by
@@ -747,6 +806,7 @@ theorem maxCosetCard_pow_le_cubeCount (A : Finset G) (k : ℕ) :
   · exact maxCosetCard_pow_le_cubeCount_of_nonempty hA k
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, maxCosetCard_empty, zero_pow (Nat.succ_ne_zero k)]
     exact Nat.zero_le _
+
 private lemma div_card_le_gowersNorm_indicator_rpow_of_nonempty {A : Finset G} (hA : A.Nonempty)
     (k : ℕ) :
     (A.maxCosetCard : ℝ) / Fintype.card G ≤
@@ -761,6 +821,7 @@ private lemma div_card_le_gowersNorm_indicator_rpow_of_nonempty {A : Finset G} (
     (by positivity : (0 : ℝ) ≤ (1 : ℝ) / ((k : ℝ) + 1))
   rwa [← Real.rpow_natCast (A.maxCosetCard : ℝ) (k + 1), ← Real.rpow_mul (Nat.cast_nonneg _),
     Nat.cast_add, Nat.cast_one, mul_one_div_cancel hk1_ne, Real.rpow_one] at hrt
+
 /-- Coset lower bound on the Gowers uncertainty quantity:
 $c(A) / |G| \le \|1_A\|_{U^k(G)}^{2^k/(k+1)}$ for all $k \in \mathbb{N}$. -/
 theorem div_card_le_gowersNorm_indicator_rpow (A : Finset G) (k : ℕ) :
@@ -772,6 +833,7 @@ theorem div_card_le_gowersNorm_indicator_rpow (A : Finset G) (k : ℕ) :
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, maxCosetCard_empty, Nat.cast_zero, zero_div,
       gowersNorm_indicator_one_rpow_div]
     positivity
+
 /-- Cardinality upper bound $\|1_A\|_{U^k(G)}^{2^k/(k+1)} \le |A| / |G|$ for all
 $k \in \mathbb{N}$. -/
 theorem gowersNorm_indicator_rpow_le_div_card (A : Finset G) (k : ℕ) :
@@ -786,6 +848,7 @@ theorem gowersNorm_indicator_rpow_le_div_card (A : Finset G) (k : ℕ) :
     (by positivity : (0 : ℝ) ≤ (1 : ℝ) / ((k : ℝ) + 1))
   rwa [← Real.rpow_natCast (#A : ℝ) (k + 1), ← Real.rpow_mul (Nat.cast_nonneg _),
     Nat.cast_add, Nat.cast_one, mul_one_div_cancel hk1_ne, Real.rpow_one] at hrt
+
 /-- Lower boundedness of $k \mapsto c \cdot \|1_A\|_{U^k(G)}^{2^k/(k+1)}$ along `Filter.atTop`. -/
 theorem isBoundedUnder_ge_mul_gowersNorm_indicator_rpow (A : Finset G) (c : ℝ) :
     Filter.IsBoundedUnder (· ≥ ·) Filter.atTop
@@ -804,6 +867,7 @@ theorem isBoundedUnder_ge_mul_gowersNorm_indicator_rpow (A : Finset G) (c : ℝ)
     _ ≤ c * AddCommGroup.gowersNorm k ((A : Set G).indicator (1 : G → ℂ)) ^
           ((2 : ℝ) ^ k / ((k : ℝ) + 1)) := by
         rw [← neg_mul]; exact mul_le_mul_of_nonneg_right (neg_abs_le c) h0
+
 /-- Coboundedness of $k \mapsto c \cdot \|1_A\|_{U^k(G)}^{2^k/(k+1)}$ for `Filter.liminf` along
 `Filter.atTop`. -/
 theorem isCoboundedUnder_ge_mul_gowersNorm_indicator_rpow (A : Finset G) (c : ℝ) :
@@ -816,6 +880,7 @@ theorem isCoboundedUnder_ge_mul_gowersNorm_indicator_rpow (A : Finset G) (c : �
       ((2 : ℝ) ^ k / ((k : ℝ) + 1)) := by rw [gowersNorm_indicator_one_rpow_div]; positivity
   exact (mul_le_mul_of_nonneg_right (le_abs_self c) h0).trans
     (mul_le_mul_of_nonneg_left (gowersNorm_indicator_rpow_le_div_card A k) (abs_nonneg c))
+
 /-- Asymptotic $\liminf$ lower bound: for nonempty $A \subseteq G$ and $c \ge 0$,
 $c \cdot c(A) / |G| \le \liminf_{k \to \infty} c \cdot \|1_A\|_{U^k(G)}^{2^k/(k+1)}$. -/
 theorem le_liminf_mul_gowersNorm_indicator_rpow {A : Finset G} (hA : A.Nonempty) {c : ℝ}
@@ -829,6 +894,7 @@ theorem le_liminf_mul_gowersNorm_indicator_rpow {A : Finset G} (hA : A.Nonempty)
     (Filter.Eventually.of_forall fun k ↦ ?_)
   rw [mul_div_assoc]
   exact mul_le_mul_of_nonneg_left (div_card_le_gowersNorm_indicator_rpow_of_nonempty hA k) hc
+
 private lemma tendsto_poly_rpow_inv_add_one {P : Polynomial ℝ}
     (hP1 : ∀ k : ℕ, 1 ≤ k → 1 ≤ P.eval (k : ℝ)) :
     Filter.Tendsto (fun k : ℕ ↦ (P.eval (k : ℝ)) ^ ((1 : ℝ) / ((k : ℝ) + 1)))
@@ -879,6 +945,7 @@ private lemma tendsto_poly_rpow_inv_add_one {P : Polynomial ℝ}
         _ ≤ M * (k : ℝ) ^ d := mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
             (by positivity)
     exact Real.rpow_le_rpow (by linarith [hP1 k hk]) hPeval_le (by positivity)
+
 /-- **Polynomial-bound Gowers coset mechanism**: if $A \subseteq G$ is nonempty and
 $T_k(A) \le P(k) c(A)^{k+1}$ for all $k \ge 1$ and some polynomial $P \in \mathbb{R}[X]$, then
 $\|1_A\|_{U^k(G)}^{2^k/(k+1)} \to c(A) / |G|$ as $k \to \infty$. -/
@@ -912,6 +979,7 @@ theorem tendsto_gowersNorm_indicator_rpow_of_poly_bound {A : Finset G} (hA : A.N
   rwa [Real.mul_rpow (by linarith [hP1 k hk]) (by positivity),
     ← Real.rpow_natCast (A.maxCosetCard : ℝ) (k + 1), ← Real.rpow_mul (Nat.cast_nonneg _),
     Nat.cast_add, Nat.cast_one, mul_one_div_cancel hk1_ne, Real.rpow_one] at hrt
+
 /-- Scaled **polynomial-bound Gowers coset mechanism**: for any scalar $c \in \mathbb{R}$,
 nonempty $A \subseteq G$, and polynomial bound $T_k(A) \le P(k) c(A)^{k+1}$,
 $c \cdot \|1_A\|_{U^k(G)}^{2^k/(k+1)} \to c \cdot c(A) / |G|$ as $k \to \infty$. -/
@@ -934,6 +1002,7 @@ section ZModThreeBenchmark
 additive coset. -/
 theorem not_isAddCoset_one_two_zmod_three : ¬ ({1, 2} : Finset (ZMod 3)).IsAddCoset := by
   rw [isAddCoset_iff_forall_add_sub_mem (by decide)]; decide
+
 /-- The largest coset contained in $\{1, 2\} \subseteq \mathbb{Z}/3\mathbb{Z}$ has size $1$. -/
 theorem maxCosetCard_one_two_zmod_three : ({1, 2} : Finset (ZMod 3)).maxCosetCard = 1 := by
   have h1 : 1 ≤ ({1, 2} : Finset (ZMod 3)).maxCosetCard := one_le_maxCosetCard_iff.mpr (by decide)
@@ -943,6 +1012,7 @@ theorem maxCosetCard_one_two_zmod_three : ({1, 2} : Finset (ZMod 3)).maxCosetCar
     not_isAddCoset_one_two_zmod_three ((maxCosetCard_eq_card_iff (by decide)).mp
       (heq.trans (by decide : #({1, 2} : Finset (ZMod 3)) = 2).symm))
   omega
+
 /-- The punctured subset $\{1, 2\} \subseteq \mathbb{Z}/3\mathbb{Z}$ has $T_2(\{1, 2\}) = 6$. -/
 theorem cubeCount_two_one_two_zmod_three : ({1, 2} : Finset (ZMod 3)).cubeCount 2 = 6 := by
   rw [cubeCount_two_eq_addEnergy]; decide

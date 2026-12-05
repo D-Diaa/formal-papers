@@ -29,6 +29,7 @@ namespace Turing
 open Computability StateTransition
 
 private abbrev CompK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Unit
+
 private abbrev CompΛ (Λ₁ Λ₂ : Type) := (Λ₁ ⊕ Λ₂) ⊕ Bool
 
 private abbrev compΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type) (βΓ : Type) :
@@ -239,6 +240,7 @@ noncomputable def TM2ComputableInPolyTime.comp {α β γ αΓ βΓ γΓ : Type}
     · rfl
 
 private abbrev ProdK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Fin 6
+
 private abbrev ProdΛ (Λ₁ Λ₂ : Type) := (Λ₁ ⊕ Λ₂) ⊕ Fin 7
 
 private abbrev prodΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type)

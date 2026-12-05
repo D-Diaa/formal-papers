@@ -543,6 +543,7 @@ theorem ccpsScale_def (L : ℕ) :
     ccpsScale L = if L = 1 ∨ L = 2 then (1 / 2 : ℝ) else 1 := by rfl
 
 @[simp] theorem ccpsScale_one : ccpsScale 1 = 1 / 2 := by simp [ccpsScale]
+
 @[simp] theorem ccpsScale_two : ccpsScale 2 = 1 / 2 := by simp [ccpsScale]
 
 theorem ccpsScale_of_three_le {L : ℕ} (hL : 3 ≤ L) : ccpsScale L = 1 := by
@@ -573,6 +574,7 @@ theorem ccps2_def (L : ℕ) (k : ℤ) (n : ℤ) :
       else 2 * Real.sin (2 * Real.pi * (k : ℝ) * (n : ℝ) / (L : ℝ)) := by rfl
 
 @[simp] theorem ccps2_one (k n : ℤ) : ccps2 1 k n = 1 := by simp [ccps2]
+
 @[simp] theorem ccps2_two (k n : ℤ) : ccps2 2 k n = (-1 : ℝ) ^ n := by simp [ccps2]
 
 theorem ccps2_of_three_le {L : ℕ} (hL : 3 ≤ L) (k n : ℤ) :

@@ -107,6 +107,7 @@ noncomputable def ratWeightMap : RootDatum ι X Y → X →+ (ℚ ⊗[ℤ] X) :=
 /-- Definitional formula for `PaperLib.LSPath.ratWeightMap`. -/
 theorem ratWeightMap_def (P : RootDatum ι X Y) :
     ratWeightMap P = (TensorProduct.mk ℤ ℚ X 1).toAddMonoidHom := (rfl)
+
 /-- Pointwise evaluation of `PaperLib.LSPath.ratWeightMap` as `1 ⊗ₜ[ℤ] m`. -/
 theorem ratWeightMap_apply (P : RootDatum ι X Y) (m : X) :
     ratWeightMap P m = (1 : ℚ) ⊗ₜ[ℤ] m := (rfl)
@@ -143,6 +144,7 @@ theorem ratCorootForm_apply_root (P : RootDatum ι X Y) (i : ι) :
 
 private noncomputable def ratWeylLinearMap (P : RootDatum ι X Y) (w : P.weylGroup) :
     (ℚ ⊗[ℤ] X) →ₗ[ℚ] (ℚ ⊗[ℤ] X) := ((Equiv.weightHom P w).toLinearMap).baseChange ℚ
+
 private theorem ratWeylLinearMap_ratWeightMap (P : RootDatum ι X Y) (w : P.weylGroup) (m : X) :
     ratWeylLinearMap P w (ratWeightMap P m) = ratWeightMap P (w • m) := by
   change (1 : ℚ) ⊗ₜ[ℤ] ((Equiv.weightHom P w) m) = (1 : ℚ) ⊗ₜ[ℤ] (w • m); rfl
@@ -266,6 +268,7 @@ noncomputable def dualRootIndex (i : ι) : ι :=
 theorem dualRootIndex_def (i : ι) :
     dualRootIndex P b i = P.reflectionPerm (P.weylGroupToPerm (longestWeyl P b) i)
       (P.weylGroupToPerm (longestWeyl P b) i) := (rfl)
+
 /-- The root at the opposed index `dualRootIndex P b i` equals `-(longestWeyl P b • P.root i)`. -/
 @[simp, grind =] theorem root_dualRootIndex (i : ι) :
     P.root (dualRootIndex P b i) = -(longestWeyl P b • P.root i) := by
@@ -336,10 +339,12 @@ noncomputable def dualSupportPerm : Equiv.Perm b.support :=
 /-- `dualSupportPerm P b` is self-inverse as a permutation of `b.support`. -/
 @[simp, grind =] theorem dualSupportPerm_symm : (dualSupportPerm P b).symm = dualSupportPerm P b :=
   Equiv.ext fun i ↦ (Equiv.symm_apply_eq _).mpr (dualSupportPerm_dualSupportPerm P b i).symm
+
 /-- Action of `dualSupportPerm P b` on simple roots: `α_{i*} = -(w₀ • α_i)`. -/
 theorem root_dualSupportPerm (i : b.support) :
     P.root (dualSupportPerm P b i) = -(longestWeyl P b • P.root i) := by
   rw [coe_dualSupportPerm, root_dualRootIndex]
+
 /-- Equivariance of simple-coroot pairings under `dualSupportPerm P b` and `-(w₀ • ·)`. -/
 theorem coroot'_dualSupportPerm_neg_smul (i : b.support) (m : X) :
     P.coroot' (dualSupportPerm P b i) (-(longestWeyl P b • m)) = P.coroot' i m := by
@@ -491,6 +496,7 @@ noncomputable def dualPath (hlam : lam ∈ P.dominantChamber b) (π : LSPath P b
 
 private def castShape {lam lam' : X} (h : lam = lam') : LSPath P b lam ≃ LSPath P b lam' :=
   h ▸ Equiv.refl _
+
 private theorem toPLPath_castShape {lam lam' : X} (h : lam = lam') (π : LSPath P b lam) :
     (castShape h π).toPLPath ℚ (ratWeightMap P) = π.toPLPath ℚ (ratWeightMap P) := by subst h; rfl
 
@@ -551,12 +557,14 @@ variable {P : RootDatum ι X Y} [Finite ι] [P.IsReduced] {b : P.Base} {lam : X}
 
 private noncomputable def crystalWt (hlam : lam ∈ P.dominantChamber b) (π : LSPath P b lam) : X :=
   (π.existsUnique_endpoint_eq (𝕜 := ℚ) hlam (ratWeightMap P) (ratWeightMap_injective P)).choose
+
 private noncomputable def crystalE (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (π : LSPath P b lam) : Option (LSPath P b lam) :=
   (PLPath.raise (ratCorootForm P i) (ratWeightMap P (P.root i))
     (π.toPLPath ℚ (ratWeightMap P))).pmap
     (fun _ hq ↦ (exists_toPLPath_ratWeightMap_eq_of_raise_eq_some hlam π i hq).choose)
     (fun _ hq ↦ hq)
+
 private noncomputable def crystalF (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (π : LSPath P b lam) : Option (LSPath P b lam) :=
   have := P.flip_isReduced
@@ -564,6 +572,7 @@ private noncomputable def crystalF (hlam : lam ∈ P.dominantChamber b) (i : b.s
     (π.toPLPath ℚ (ratWeightMap P))).pmap
     (fun _ hq ↦ (π.exists_toPLPath_eq_of_lower_eq_some hlam (ratWeightMap P) i
       (ratCorootForm P i) (ratCorootForm_apply_ratWeightMap P i) hq).choose) (fun _ hq ↦ hq)
+
 private theorem crystalParams_spec (hlam : lam ∈ P.dominantChamber b) (i : b.support)
     (π : LSPath P b lam) :
     ∃ ε φ : ℕ, -(π.toPLPath ℚ (ratWeightMap P)).minHeight (ratCorootForm P i) = ε ∧

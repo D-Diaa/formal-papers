@@ -29,42 +29,59 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Vector quadratic-over-scalar perspective `‖v‖ ^ 2 / t` (`0 < t`), `0` at `(0, 0)`, else `⊤`. -/
 def vectorPerspective (v : E) (t : ℝ) : EReal := by classical
   exact if 0 < t then ((‖v‖ ^ 2 / t : ℝ) : EReal) else if v = 0 ∧ t = 0 then (0 : EReal) else ⊤
+
 theorem vectorPerspective_def (v : E) (t : ℝ) : vectorPerspective v t = by classical exact
     if 0 < t then ((‖v‖ ^ 2 / t : ℝ) : EReal) else if v = 0 ∧ t = 0 then (0 : EReal) else ⊤ := (rfl)
+
 @[simp, grind =] theorem vectorPerspective_of_pos (v : E) {t : ℝ} (ht : 0 < t) :
     vectorPerspective v t = ((‖v‖ ^ 2 / t : ℝ) : EReal) := by rw [vectorPerspective_def]; simp [ht]
+
 @[grind =] theorem vectorPerspective_zero_zero : vectorPerspective (0 : E) 0 = 0 := by
   rw [vectorPerspective_def]; simp
+
 @[simp, grind =] theorem vectorPerspective_of_neg (v : E) {t : ℝ} (ht : t < 0) :
     vectorPerspective v t = ⊤ := by rw [vectorPerspective_def]; simp [not_lt.2 ht.le, ht.ne]
+
 @[simp, grind =] theorem vectorPerspective_of_ne_zero_zero {v : E} (hv : v ≠ 0) :
     vectorPerspective v 0 = ⊤ := by rw [vectorPerspective_def]; simp [hv]
+
 @[simp, grind =] theorem vectorPerspective_zero_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     vectorPerspective (0 : E) t = 0 := by
   rcases eq_or_lt_of_le ht with rfl | h; exacts [vectorPerspective_zero_zero, by simp [h]]
+
 theorem vectorPerspective_one (v : E) : vectorPerspective v 1 = ((‖v‖ ^ 2 : ℝ) : EReal) := by
   rw [vectorPerspective_of_pos v zero_lt_one, div_one]
+
 theorem vectorPerspective_toReal_of_pos (v : E) {t : ℝ} (ht : 0 < t) :
     (vectorPerspective v t).toReal = ‖v‖ ^ 2 / t := by rw [vectorPerspective_of_pos v ht]; rfl
+
 theorem vectorPerspective_neg_fst (v : E) (t : ℝ) :
     vectorPerspective (-v) t = vectorPerspective v t := by
   rw [vectorPerspective_def, vectorPerspective_def]; split_ifs <;> simp_all [norm_neg]
+
 @[simp] theorem vectorPerspective_ne_bot (v : E) (t : ℝ) : vectorPerspective v t ≠ ⊥ := by
   rw [vectorPerspective_def]; split_ifs <;> simp
+
 @[simp] theorem vectorPerspective_ne_top_iff (v : E) (t : ℝ) : vectorPerspective v t ≠ ⊤ ↔
     0 < t ∨ (v = 0 ∧ t = 0) := by rw [vectorPerspective_def]; split_ifs <;> simp [*]
+
 theorem vectorPerspective_eq_top_iff (v : E) (t : ℝ) : vectorPerspective v t = ⊤ ↔ t < 0 ∨
     (v ≠ 0 ∧ t = 0) := by rw [← not_iff_not, ← ne_eq, vectorPerspective_ne_top_iff]; grind
+
 theorem isProper_vectorPerspective : IsProper (fun p : E × ℝ ↦ vectorPerspective p.1 p.2) :=
   isProper_iff.2 ⟨fun p ↦ vectorPerspective_ne_bot p.1 p.2, (0, 0), by simp⟩
+
 theorem isProper_vectorPerspective_fst {t : ℝ} (ht : 0 ≤ t) : IsProper (fun v : E ↦
     vectorPerspective v t) := isProper_iff.2 ⟨fun v ↦ vectorPerspective_ne_bot v t, 0, by simp [ht]⟩
+
 theorem vectorPerspective_nonneg (v : E) (t : ℝ) : 0 ≤ vectorPerspective v t := by
   rw [vectorPerspective_def]; split_ifs with h; exacts [by simp [div_nonneg, h.le], le_rfl, le_top]
+
 theorem vectorPerspective_antitone_snd (v : E) : Antitone (fun t : ℝ ↦ vectorPerspective v t) := by
   intro t₁ t₂ ht; dsimp only; rcases lt_trichotomy t₁ 0 with ht₁ | rfl | ht₁; · simp [ht₁]
   · by_cases hv : v = 0 <;> simp [hv, ht]
   · simpa [ht₁, ht₁.trans_le ht] using div_le_div_of_nonneg_left (sq_nonneg _) ht₁ ht
+
 theorem vectorPerspective_add_le (v₁ v₂ : E) (t₁ t₂ : ℝ) : vectorPerspective (v₁ + v₂) (t₁ + t₂) ≤
     vectorPerspective v₁ t₁ + vectorPerspective v₂ t₂ := by
   by_cases h₁ : vectorPerspective v₁ t₁ = ⊤; · simp [h₁, EReal.top_add_of_ne_bot]
@@ -76,6 +93,7 @@ theorem vectorPerspective_add_le (v₁ v₂ : E) (t₁ t₂ : ℝ) : vectorPersp
     div_add_div _ _ ht₁.ne' ht₂.ne', div_le_div_iff₀ (add_pos ht₁ ht₂) (mul_pos ht₁ ht₂)]
   have hsq : ‖v₁ + v₂‖ ^ 2 ≤ (‖v₁‖ + ‖v₂‖) ^ 2 := by gcongr; exact norm_add_le v₁ v₂
   nlinarith [sq_nonneg (‖v₁‖ * t₂ - ‖v₂‖ * t₁), mul_pos ht₁ ht₂]
+
 theorem vectorPerspective_le_coe_iff {v : E} {t s : ℝ} : vectorPerspective v t ≤ (s : EReal) ↔
     0 ≤ t ∧ 0 ≤ s ∧ ‖v‖ ^ 2 ≤ t * s := by
   refine ⟨fun hle ↦ ?_, fun ⟨ht, hs, hc⟩ ↦ ?_⟩
@@ -86,9 +104,11 @@ theorem vectorPerspective_le_coe_iff {v : E} {t s : ℝ} : vectorPerspective v t
   · rcases eq_or_lt_of_le ht with rfl | ht_pos
     · simpa [norm_eq_zero.1 (by nlinarith [hc, norm_nonneg v])] using hs
     · rw [vectorPerspective_of_pos v ht_pos, EReal.coe_le_coe_iff, div_le_iff₀ ht_pos]; linarith
+
 theorem mem_epigraph_vectorPerspective_iff {v : E} {t s : ℝ} : ((v, t), s) ∈ {q : (E × ℝ) × ℝ |
     vectorPerspective q.1.1 q.1.2 ≤ q.2} ↔ 0 ≤ t ∧ 0 ≤ s ∧ ‖v‖ ^ 2 ≤ t * s :=
   vectorPerspective_le_coe_iff
+
 theorem isClosed_epigraph_vectorPerspective : IsClosed {q : (E × ℝ) × ℝ |
     vectorPerspective q.1.1 q.1.2 ≤ q.2} := by
   convert (((isClosed_Ici (a := (0 : ℝ))).preimage (continuous_snd.comp (continuous_fst
@@ -96,12 +116,15 @@ theorem isClosed_epigraph_vectorPerspective : IsClosed {q : (E × ℝ) × ℝ |
     continuous_snd)).inter (isClosed_le ((continuous_norm.comp (continuous_fst.comp
     continuous_fst)).pow 2) ((continuous_snd.comp continuous_fst).mul continuous_snd)) using 1
   ext ⟨⟨v, t⟩, s⟩; simpa [and_assoc] using vectorPerspective_le_coe_iff (v := v) (t := t) (s := s)
+
 theorem lowerSemicontinuous_vectorPerspective : LowerSemicontinuous (fun p : E × ℝ ↦
     vectorPerspective p.1 p.2) :=
   lsc_of_isClosed_epi (fun _ ↦ vectorPerspective_ne_bot _ _) isClosed_epigraph_vectorPerspective
+
 theorem lowerSemicontinuous_vectorPerspective_fst (t : ℝ) : LowerSemicontinuous (fun v : E ↦
     vectorPerspective v t) :=
   lowerSemicontinuous_vectorPerspective.comp (continuous_id.prodMk continuous_const)
+
 theorem vectorPerspective_smul [NormedSpace ℝ E] {c : ℝ} (hc : 0 < c) (v : E) (t : ℝ) :
     vectorPerspective (c • v) (c * t) = (c : EReal) * vectorPerspective v t := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
@@ -109,6 +132,7 @@ theorem vectorPerspective_smul [NormedSpace ℝ E] {c : ℝ} (hc : 0 < c) (v : E
   · by_cases hv : v = 0 <;> simp [hv, smul_ne_zero hc.ne', EReal.coe_mul_top_of_pos hc]
   · rw [vectorPerspective_of_pos _ (mul_pos hc ht), vectorPerspective_of_pos _ ht, ← EReal.coe_mul]
     congr 1; rw [norm_smul, Real.norm_of_nonneg hc.le, mul_pow]; field_simp [hc.ne', ht.ne']
+
 theorem convex_epigraph_vectorPerspective [NormedSpace ℝ E] : Convex ℝ {q : (E × ℝ) × ℝ |
     vectorPerspective q.1.1 q.1.2 ≤ q.2} := by
   rintro ⟨⟨v₁, t₁⟩, s₁⟩ h₁ ⟨⟨v₂, t₂⟩, s₂⟩ h₂ a b ha hb hab
@@ -119,6 +143,7 @@ theorem convex_epigraph_vectorPerspective [NormedSpace ℝ E] : Convex ℝ {q : 
     Prod.snd_add, Prod.smul_snd, smul_eq_mul, ← EReal.coe_mul, ← EReal.coe_add] using
     add_le_add (mul_le_mul_of_nonneg_left h₁ (EReal.coe_nonneg.2 ha))
       (mul_le_mul_of_nonneg_left h₂ (EReal.coe_nonneg.2 hb))
+
 theorem convex_epigraph_vectorPerspective_fst [NormedSpace ℝ E] (t : ℝ) : Convex ℝ {q : E × ℝ |
     vectorPerspective q.1 t ≤ q.2} := fun ⟨v₁, s₁⟩ h₁ ⟨v₂, s₂⟩ h₂ a b ha hb hab ↦ by
   simpa [show a * t + b * t = t by linear_combination t * hab] using
@@ -134,21 +159,27 @@ variable {E F : Type*} [NormedAddCommGroup E]
 /-- Extended mobility perspective `(v, ρ) ↦ if ρ ∈ C then vectorPerspective v (V ρ) else ⊤`. -/
 def mobilityPerspective (C : Set F) (V : F → ℝ) (v : E) (ρ : F) : EReal := by
   classical exact if ρ ∈ C then vectorPerspective v (V ρ) else ⊤
+
 theorem mobilityPerspective_def (C : Set F) [DecidablePred (· ∈ C)] (V : F → ℝ) (v : E) (ρ : F) :
     mobilityPerspective C V v ρ = if ρ ∈ C then vectorPerspective v (V ρ) else ⊤ := by
   dsimp [mobilityPerspective]; split_ifs <;> simp
+
 @[simp, grind =] theorem mobilityPerspective_of_mem {C : Set F} (V : F → ℝ) (v : E) {ρ : F}
     (hρ : ρ ∈ C) : mobilityPerspective C V v ρ = vectorPerspective v (V ρ) := by
   classical rw [mobilityPerspective_def, ite_eq_left hρ]
+
 @[simp, grind =] theorem mobilityPerspective_of_notMem {C : Set F} (V : F → ℝ) (v : E) {ρ : F}
     (hρ : ρ ∉ C) : mobilityPerspective C V v ρ = ⊤ := by
   classical rw [mobilityPerspective_def, ite_eq_right hρ]
+
 @[simp] theorem mobilityPerspective_ne_bot (C : Set F) (V : F → ℝ) (v : E) (ρ : F) :
     mobilityPerspective C V v ρ ≠ ⊥ := by by_cases hρ : ρ ∈ C <;> simp [hρ]
+
 theorem isProper_mobilityPerspective {C : Set F} {V : F → ℝ} (hC : C.Nonempty)
     (hVnn : ∀ ρ ∈ C, 0 ≤ V ρ) : IsProper (fun p : E × F ↦ mobilityPerspective C V p.1 p.2) :=
   let ⟨ρ₀, hρ₀⟩ := hC; isProper_iff.2 ⟨fun p ↦ mobilityPerspective_ne_bot C V p.1 p.2,
     (0, ρ₀), by simp [hρ₀, hVnn ρ₀ hρ₀]⟩
+
 theorem isClosed_epigraph_mobilityPerspective [TopologicalSpace F] {C : Set F} {V : F → ℝ}
     (hC : IsClosed C) (hV : ContinuousOn V C) : IsClosed {q : (E × F) × ℝ |
     mobilityPerspective C V q.1.1 q.1.2 ≤ q.2} := by
@@ -157,6 +188,7 @@ theorem isClosed_epigraph_mobilityPerspective [TopologicalSpace F] {C : Set F} {
   convert hg.preimage_isClosed_of_isClosed (hC.preimage (by fun_prop))
     isClosed_epigraph_vectorPerspective using 1; ext ⟨⟨v, ρ⟩, s⟩
   by_cases hρ : ρ ∈ C <;> simp [hρ]
+
 theorem lowerSemicontinuous_mobilityPerspective [TopologicalSpace F] {C : Set F} {V : F → ℝ}
     (hC : IsClosed C) (hV : ContinuousOn V C) : LowerSemicontinuous (fun p : E × F ↦
     mobilityPerspective C V p.1 p.2) := lsc_of_isClosed_epi
@@ -174,11 +206,13 @@ theorem convex_epigraph_mobilityPerspective {C : Set F} {V : F → ℝ} (hV : Co
   refine (vectorPerspective_antitone_snd _ (hV.2 hρ₁ hρ₂ ha hb hab)).trans ?_
   simpa [smul_eq_mul] using convex_epigraph_vectorPerspective (x := ((v₁, V ρ₁), s₁)) h₁
     (y := ((v₂, V ρ₂), s₂)) h₂ ha hb hab
+
 theorem convex_epigraph_ite_vectorPerspective {C : Set F} [DecidablePred (· ∈ C)] {V : F → ℝ}
     (hV : ConcaveOn ℝ C V) : Convex ℝ {q : (E × F) × ℝ | (if q.1.2 ∈ C then
     vectorPerspective q.1.1 (V q.1.2) else ⊤) ≤ q.2} := by
   convert convex_epigraph_mobilityPerspective (E := E) hV using 3 with q
   rw [← mobilityPerspective_def]
+
 theorem convexOn_norm_sq_div {C : Set F} {V : F → ℝ} (hV : ConcaveOn ℝ C V)
     (hVpos : ∀ ρ ∈ C, 0 < V ρ) : ConvexOn ℝ (univ ×ˢ C) (fun p : E × F ↦ ‖p.1‖ ^ 2 / V p.2) :=
   ⟨convex_univ.prod hV.1, fun p₁ hp₁ p₂ hp₂ a b ha hb hab ↦ by
@@ -186,6 +220,7 @@ theorem convexOn_norm_sq_div {C : Set F} {V : F → ℝ} (hV : ConcaveOn ℝ C V
       ← EReal.coe_mul, ← EReal.coe_add] using convex_epigraph_mobilityPerspective hV
       (x := (p₁, ‖p₁.1‖ ^ 2 / V p₁.2)) (by simp [hp₁.2, hVpos p₁.2 hp₁.2])
       (y := (p₂, ‖p₂.1‖ ^ 2 / V p₂.2)) (by simp [hp₂.2, hVpos p₂.2 hp₂.2]) ha hb hab⟩
+
 theorem convexOn_norm_sq_div_add {C : Set F} {V : F → ℝ} {r : ℝ} (hr : 0 < r)
     (hV : ConcaveOn ℝ C V) (hVnn : ∀ ρ ∈ C, 0 ≤ V ρ) : ConvexOn ℝ (univ ×ˢ C) (fun p : E × F ↦
     ‖p.1‖ ^ 2 / (r + V p.2)) := convexOn_norm_sq_div ((concaveOn_const r hV.1).add hV) fun ρ hρ ↦
@@ -210,9 +245,11 @@ theorem strongConvexOn_add_mul_norm_sub_sq {C : Set F} {f : F → ℝ} (hf : Con
       linear_combination -(c * ‖ρBar‖ ^ 2) * hab⟩
   strongConvexOn_iff_convex.2 <| (hf.add haff).congr fun ρ _ ↦ by
     dsimp only [Pi.add_apply]; rw [norm_sub_sq_real]; ring
+
 theorem strongConvexOn_add_norm_sub_sq_div {C : Set F} {f : F → ℝ} (hf : ConvexOn ℝ C f)
     (r : ℝ) (ρBar : F) : StrongConvexOn C (2 / r) (fun ρ ↦ f ρ + ‖ρ - ρBar‖ ^ 2 / r) := by
   simpa only [div_eq_mul_inv, mul_comm _ r⁻¹] using strongConvexOn_add_mul_norm_sub_sq hf r⁻¹ ρBar
+
 theorem strictConvexOn_add_norm_sub_sq_div {C : Set F} {f : F → ℝ} (hf : ConvexOn ℝ C f)
     {r : ℝ} (hr : 0 < r) (ρBar : F) : StrictConvexOn ℝ C (fun ρ ↦ f ρ + ‖ρ - ρBar‖ ^ 2 / r) :=
   (strongConvexOn_add_norm_sub_sq_div hf r ρBar).strictConvexOn (div_pos zero_lt_two hr)
@@ -223,10 +260,12 @@ theorem eq_of_isMinOn_of_strictConvexOn {F : Type*} [AddCommMonoid F] [Module �
   by_contra hxy; have h2 : (0 : ℝ) < 2⁻¹ := by norm_num
   have hlt := hg.2 hx hy hxy h2 h2 (by norm_num); simp only [smul_eq_mul] at hlt
   linarith [isMinOn_iff.1 hminx _ (hg.1 hx hy h2.le h2.le (by norm_num)), isMinOn_iff.1 hminy _ hx]
+
 theorem eq_of_isMinOn_of_strongConvexOn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {C : Set F} {m : ℝ} {g : F → ℝ} (hm : 0 < m) (hg : StrongConvexOn C m g) {x y : F}
     (hx : x ∈ C) (hy : y ∈ C) (hminx : IsMinOn g C x) (hminy : IsMinOn g C y) : x = y :=
   eq_of_isMinOn_of_strictConvexOn (hg.strictConvexOn hm) hx hy hminx hminy
+
 theorem existsUnique_isMinOn_Ici_add_sq_div {f : ℝ → ℝ} (hf_conv : ConvexOn ℝ (Ici (0 : ℝ)) f)
     (hf_cont : ContinuousOn f (Ici (0 : ℝ))) {r : ℝ} (hr : 0 < r) (b : ℝ) : ∃! ρStar : ℝ,
     ρStar ∈ Ici (0 : ℝ) ∧ IsMinOn (fun ρ ↦ f ρ + (ρ - b) ^ 2 / r) (Ici (0 : ℝ)) ρStar := by
@@ -260,6 +299,7 @@ private lemma half_vp_facts {t : ℝ} (ht : 0 ≤ t) :
     (fun m : E ↦ vectorPerspective m t)).2 (convex_epigraph_vectorPerspective_fst t), heq ▸
     lowerSemicontinuous_vectorPerspective.comp
     ((continuous_const.smul continuous_id).prodMk continuous_const)⟩
+
 theorem fenchelConjugate_half_vectorPerspective {t : ℝ} (ht : 0 ≤ t) (mStar : E) :
     fenchelConjugate (innerₗ E) (hVP t) mStar = (((t / 2) * ‖mStar‖ ^ 2 : ℝ) : EReal) := by
   rcases eq_or_lt_of_le ht with rfl | ht_pos
@@ -278,16 +318,19 @@ theorem fenchelConjugate_half_vectorPerspective {t : ℝ} (ht : 0 ≤ t) (mStar 
         Real.norm_of_nonneg ht_pos.le, mul_pow, show t * ‖mStar‖ ^ 2 - 2⁻¹ * (t ^ 2 *
         ‖mStar‖ ^ 2 / t) = (t / 2) * ‖mStar‖ ^ 2 by field_simp [ht_pos.ne']; ring] using
         sub_le_fenchelConjugate (innerₗ E) (hVP t) (t • mStar) mStar
+
 theorem half_vectorPerspective_add_proximal_identity {r t : ℝ} (hr : 0 < r) (ht : 0 < t)
     (mBar m : E) : ‖m‖ ^ 2 / (2 * t) + (2 * r)⁻¹ * ‖m - r • mBar‖ ^ 2 = (r ^ 2 / (2 * (r + t))) *
     ‖mBar‖ ^ 2 + ((r + t) / (2 * r * t)) * ‖m - (r * t / (r + t)) • mBar‖ ^ 2 := by
   have hrt := add_pos hr ht; simp only [norm_sub_sq_real, real_inner_smul_right, norm_smul,
     Real.norm_of_nonneg hr.le, Real.norm_of_nonneg (by positivity : 0 ≤ r * t / (r + t)),
     mul_pow]; field_simp [hr.ne', ht.ne', hrt.ne']; ring
+
 theorem sub_inv_smul_opt_eq {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) (mBar : E) :
     mBar - r⁻¹ • ((r * t / (r + t)) • mBar) = (r / (r + t)) • mBar := by
   have hrt := add_pos_of_pos_of_nonneg hr ht; rw [smul_smul]; nth_rw 1 [← one_smul ℝ mBar]
   rw [← sub_smul]; congr 1; field_simp [hr.ne', hrt.ne']; ring
+
 theorem half_vectorPerspective_add_proximal_eq_at_opt {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t)
     (mBar : E) : ((2⁻¹ : ℝ) : EReal) * vectorPerspective ((r * t / (r + t)) • mBar) t +
       (((2 * r)⁻¹ * ‖(r * t / (r + t)) • mBar - r • mBar‖ ^ 2 : ℝ) : EReal) =
@@ -298,6 +341,7 @@ theorem half_vectorPerspective_add_proximal_eq_at_opt {r t : ℝ} (hr : 0 < r) (
       ← sub_smul, norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow,
       sq_abs, sq_abs]
     have hrt := add_pos hr ht_pos; field_simp [hr.ne', ht_pos.ne', hrt.ne']; ring
+
 theorem half_vectorPerspective_add_proximal_lt {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) (mBar : E)
     {m : E} (hm : m ≠ (r * t / (r + t)) • mBar) : ((2⁻¹ : ℝ) : EReal) *
       vectorPerspective ((r * t / (r + t)) • mBar) t + (((2 * r)⁻¹ * ‖(r * t / (r + t)) • mBar -
@@ -312,12 +356,14 @@ theorem half_vectorPerspective_add_proximal_lt {r t : ℝ} (hr : 0 < r) (ht : 0 
       (by positivity) (sq_pos_of_pos (norm_pos_iff.2 (sub_ne_zero.2 hm)))
     linarith [half_vectorPerspective_add_proximal_identity hr ht_pos mBar m,
       show (2⁻¹ : ℝ) * (‖m‖ ^ 2 / t) = ‖m‖ ^ 2 / (2 * t) by ring]
+
 theorem half_vectorPerspective_add_proximal_le {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) (mBar m : E) :
     ((2⁻¹ : ℝ) : EReal) * vectorPerspective ((r * t / (r + t)) • mBar) t + (((2 * r)⁻¹ *
       ‖(r * t / (r + t)) • mBar - r • mBar‖ ^ 2 : ℝ) : EReal) ≤ ((2⁻¹ : ℝ) : EReal) *
       vectorPerspective m t + (((2 * r)⁻¹ * ‖m - r • mBar‖ ^ 2 : ℝ) : EReal) := by
   by_cases hm : m = (r * t / (r + t)) • mBar
   exacts [by rw [hm], (half_vectorPerspective_add_proximal_lt hr ht mBar hm).le]
+
 theorem proximalMap_half_vectorPerspective [CompleteSpace E] {r : ℝ≥0} (hr : 0 < r)
     {t : ℝ} (ht : 0 ≤ t) (mBar : E) :
     proximalMap (hVP t) r ((r : ℝ) • mBar) = ((r : ℝ) * t / ((r : ℝ) + t)) • mBar := by
@@ -326,6 +372,7 @@ theorem proximalMap_half_vectorPerspective [CompleteSpace E] {r : ℝ≥0} (hr :
   rw [mem_moreauYosidaResolvent_iff_isMinOn, isMinOn_univ_iff]; intro m
   simpa only [coe_edist_sq_div_eq_coe_dist_sq_div hr, dist_eq_norm, norm_sub_rev ((r : ℝ) • mBar),
     ← div_eq_inv_mul] using half_vectorPerspective_add_proximal_le (NNReal.coe_pos.2 hr) ht mBar m
+
 theorem moreauEnvelope_half_vectorPerspective [CompleteSpace E] {r : ℝ≥0} (hr : 0 < r) {t : ℝ}
     (ht : 0 ≤ t) (mBar : E) : moreauEnvelope (hVP t) r ((r : ℝ) • mBar) =
     ((r : ℝ) ^ 2 / (2 * ((r : ℝ) + t))) * ‖mBar‖ ^ 2 := by
@@ -336,6 +383,7 @@ theorem moreauEnvelope_half_vectorPerspective [CompleteSpace E] {r : ℝ≥0} (h
   rw [← EReal.coe_toReal hfin (hp.ne_bot _), ← EReal.coe_add, EReal.coe_eq_coe_iff] at hopt
   rw [moreauEnvelope_eq_toReal_add_div hp hc hl hr _, proximalMap_half_vectorPerspective hr ht mBar,
     norm_sub_rev ((r : ℝ) • mBar)]; simpa only [← div_eq_inv_mul] using hopt
+
 theorem proximalMap_fenchelConjugate_half_vectorPerspective [CompleteSpace E] {r : ℝ≥0}
     (hr : 0 < r) {t : ℝ} (ht : 0 ≤ t) (mBar : E) : proximalMap (fenchelConjugate (innerₗ E)
     (hVP t)) r⁻¹ mBar = ((r : ℝ) / ((r : ℝ) + t)) • mBar := by
@@ -348,40 +396,53 @@ end ConjugateAndProximal
 /-! ### 4. Concave symmetric binary means -/
 /-- Half-harmonic mean `a * b / (a + b)` on `0 ≤ a ∧ 0 ≤ b ∧ 0 < a + b`, extended by `0`. -/
 def harmonicHalfMean (a b : ℝ) : ℝ := if 0 ≤ a ∧ 0 ≤ b ∧ 0 < a + b then a * b / (a + b) else 0
+
 theorem harmonicHalfMean_def (a b : ℝ) : harmonicHalfMean a b =
     if 0 ≤ a ∧ 0 ≤ b ∧ 0 < a + b then a * b / (a + b) else 0 := (rfl)
+
 @[simp, grind =] theorem harmonicHalfMean_of_nonneg_of_add_pos {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hab : 0 < a + b) : harmonicHalfMean a b = a * b / (a + b) := by
   rw [harmonicHalfMean_def, ite_eq_left ⟨ha, hb, hab⟩]
+
 @[simp, grind =] theorem harmonicHalfMean_of_neg_left {a : ℝ} (ha : a < 0) (b : ℝ) :
     harmonicHalfMean a b = 0 := by rw [harmonicHalfMean_def, ite_eq_right fun h ↦ not_le.2 ha h.1]
+
 @[simp, grind =] theorem harmonicHalfMean_of_neg_right (a : ℝ) {b : ℝ} (hb : b < 0) :
     harmonicHalfMean a b = 0 := by rw [harmonicHalfMean_def, ite_eq_right fun h ↦ not_le.2 hb h.2.1]
+
 @[simp, grind =] theorem harmonicHalfMean_zero_left (b : ℝ) : harmonicHalfMean 0 b = 0 := by
   rw [harmonicHalfMean_def]; split_ifs <;> simp
+
 @[simp, grind =] theorem harmonicHalfMean_zero_right (a : ℝ) : harmonicHalfMean a 0 = 0 := by
   rw [harmonicHalfMean_def]; split_ifs <;> simp
+
 theorem harmonicHalfMean_comm (a b : ℝ) : harmonicHalfMean a b = harmonicHalfMean b a := by
   simp only [harmonicHalfMean_def, add_comm a b, mul_comm a b, and_left_comm (a := 0 ≤ a)]
+
 theorem harmonicHalfMean_nonneg (a b : ℝ) : 0 ≤ harmonicHalfMean a b := by
   rw [harmonicHalfMean_def]; split_ifs with h
   exacts [div_nonneg (mul_nonneg h.1 h.2.1) h.2.2.le, le_rfl]
+
 theorem harmonicHalfMean_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < harmonicHalfMean a b := by
   rw [harmonicHalfMean_of_nonneg_of_add_pos ha.le hb.le (add_pos ha hb)]; positivity
+
 theorem harmonicHalfMean_self {a : ℝ} (ha : 0 ≤ a) : harmonicHalfMean a a = a / 2 := by
   rcases eq_or_lt_of_le ha with rfl | hp; · simp
   rw [harmonicHalfMean_of_nonneg_of_add_pos ha ha (add_pos hp hp)]; field_simp [hp.ne']; ring
+
 theorem harmonicHalfMean_smul {c : ℝ} (hc : 0 ≤ c) (a b : ℝ) :
     harmonicHalfMean (c * a) (c * b) = c * harmonicHalfMean a b := by
   rcases eq_or_lt_of_le hc with rfl | hcp; · simp
   simp only [harmonicHalfMean_def, mul_nonneg_iff_of_pos_left hcp, ← mul_add,
     mul_pos_iff_of_pos_left hcp]; split_ifs with h <;> [field_simp [hcp.ne', h.2.2.ne']; simp]
+
 theorem harmonicHalfMean_sub_eq_vectorPerspective {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     ((a + b - 4 * harmonicHalfMean a b : ℝ) : EReal) = vectorPerspective (a - b) (a + b) := by
   rcases eq_or_lt_of_le (add_nonneg ha hb) with hab0 | hab_pos
   · rw [show a = 0 by linarith, show b = 0 by linarith]; simp
   · rw [harmonicHalfMean_of_nonneg_of_add_pos ha hb hab_pos, vectorPerspective_of_pos (a - b)
       hab_pos, Real.norm_eq_abs, sq_abs, EReal.coe_eq_coe_iff]; field_simp [hab_pos.ne']; ring
+
 theorem concaveOn_harmonicHalfMean : ConcaveOn ℝ (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
     (fun p : ℝ × ℝ ↦ harmonicHalfMean p.1 p.2) := ⟨(convex_Ici 0).prod (convex_Ici 0), by
   rintro ⟨a₁, b₁⟩ ⟨h1, h2⟩ ⟨a₂, b₂⟩ ⟨h3, h4⟩ s t hs ht hst; simp only [mem_Ici] at h1 h2 h3 h4
@@ -394,6 +455,7 @@ theorem concaveOn_harmonicHalfMean : ConcaveOn ℝ (Ici (0 : ℝ) ×ˢ Ici (0 : 
     show s * (a₁ + b₁) + t * (a₂ + b₂) = (s * a₁ + t * a₂) + (s * b₁ + t * b₂) by ring,
     ← harmonicHalfMean_sub_eq_vectorPerspective (by positivity) (by positivity),
     EReal.coe_le_coe_iff] at hepi; linarith⟩
+
 theorem concaveOn_geomMean : ConcaveOn ℝ (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
     (fun p : ℝ × ℝ ↦ VectorLattice.geomMean p.1 p.2) := ⟨(convex_Ici 0).prod (convex_Ici 0), by
   rintro ⟨a₁, b₁⟩ ⟨h1, h2⟩ ⟨a₂, b₂⟩ ⟨h3, h4⟩ s t hs ht -; simp only [mem_Ici] at h1 h2 h3 h4
@@ -407,8 +469,10 @@ theorem concaveOn_geomMean : ConcaveOn ℝ (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
       Real.mul_self_sqrt (mul_nonneg h1 h4), Real.mul_self_sqrt (mul_nonneg h3 h2)]
   rw [add_sq, mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg h1 h2),
     Real.sq_sqrt (mul_nonneg h3 h4)]; nlinarith [mul_nonneg hs ht]⟩
+
 theorem geomMean_le_add_div_two {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : VectorLattice.geomMean a b ≤
     (a + b) / 2 := by simpa [smul_eq_mul, div_eq_inv_mul] using VectorLattice.geomMean_le_avg ha hb
+
 theorem two_mul_harmonicHalfMean_le_geomMean {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     2 * harmonicHalfMean a b ≤ VectorLattice.geomMean a b := by
   rw [VectorLattice.geomMean_real ha hb]; rcases eq_or_lt_of_le (add_nonneg ha hb) with hab0 | habp
@@ -418,14 +482,18 @@ theorem two_mul_harmonicHalfMean_le_geomMean {a b : ℝ} (ha : 0 ≤ a) (hb : 0 
       linarith [VectorLattice.geomMean_real ha hb, geomMean_le_add_div_two ha hb]
     nlinarith [mul_nonneg (Real.sqrt_nonneg (a * b)) (sub_nonneg.2 ham),
       Real.mul_self_sqrt (mul_nonneg ha hb)]
+
 theorem concaveOn_logarithmicMean_one : ConcaveOn ℝ (Ici (0 : ℝ))
     (fun x : ℝ ↦ Real.logarithmicMean x 1) := ⟨convex_Ici 0, fun x hx y hy a b ha hb hab ↦ by
   simpa [hab, Function.uncurry_apply_pair, smul_eq_mul] using Real.concaveOn_logarithmicMean.2
     (x := (x, 1)) ⟨hx, zero_le_one⟩ (y := (y, 1)) ⟨hy, zero_le_one⟩ ha hb hab⟩
+
 theorem logarithmicMean_one_of_pos_ne {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
     Real.logarithmicMean x 1 = (x - 1) / Real.log x := by
   rw [Real.logarithmicMean_of_pos_ne hx zero_lt_one hx1, Real.log_one, sub_zero]
+
 /-! ### 5. Non-vacuity and sharpness witnesses -/
+
 theorem exists_nontrivial_vectorPerspective_proximal_witness {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] : ∃ v : E, v ≠ 0 ∧ vectorPerspective v 0 = ⊤ ∧
     0 < vectorPerspective v 1 ∧ 0 < fenchelConjugate (innerₗ E) (fun m ↦ ((2⁻¹ : ℝ) : EReal) *
@@ -439,6 +507,7 @@ theorem exists_nontrivial_vectorPerspective_proximal_witness {E : Type*} [Normed
   · simpa [one_add_one_eq_two] using half_vectorPerspective_add_proximal_lt (r := (1 : ℝ))
       (t := (1 : ℝ)) zero_lt_one zero_le_one v (m := 0)
       (by simpa [one_add_one_eq_two] using (smul_ne_zero (by norm_num) hv).symm)
+
 theorem harmonic_geom_log_arith_separation_witness : 2 * harmonicHalfMean 1 4 <
     VectorLattice.geomMean 1 4 ∧ VectorLattice.geomMean 1 4 < Real.logarithmicMean 1 4 ∧
     Real.logarithmicMean 1 4 < (1 + 4) / 2 ∧ (2⁻¹ : ℝ) * harmonicHalfMean 1 4 + (2⁻¹ : ℝ) *

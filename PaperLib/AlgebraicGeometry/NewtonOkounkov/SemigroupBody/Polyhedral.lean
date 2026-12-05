@@ -112,9 +112,11 @@ def natPiCastAddHom (r : ℕ) : (Fin r → ℕ) →+ (Fin r → ℝ) where
   toFun u i := (u i : ℝ)
   map_zero' := funext fun _ ↦ Nat.cast_zero
   map_add' u v := funext fun i ↦ Nat.cast_add (u i) (v i)
+
 /-- Definitional unfolding of `natPiCastAddHom r u` as `fun i ↦ (u i : ℝ)`. -/
 theorem natPiCastAddHom_def (r : ℕ) (u : Fin r → ℕ) :
     natPiCastAddHom r u = fun i ↦ (u i : ℝ) := rfl
+
 /-- Evaluating `natPiCastAddHom r u` at coordinate `i` yields `(u i : ℝ)`. -/
 @[simp, grind =] theorem natPiCastAddHom_apply (r : ℕ) (u : Fin r → ℕ) (i : Fin r) :
     natPiCastAddHom r u i = (u i : ℝ) := rfl
@@ -124,9 +126,11 @@ def intPiCastAddHom (r : ℕ) : (Fin r → ℤ) →+ (Fin r → ℝ) where
   toFun u i := (u i : ℝ)
   map_zero' := funext fun _ ↦ Int.cast_zero
   map_add' u v := funext fun i ↦ Int.cast_add (u i) (v i)
+
 /-- Definitional unfolding of `intPiCastAddHom r u` as `fun i ↦ (u i : ℝ)`. -/
 theorem intPiCastAddHom_def (r : ℕ) (u : Fin r → ℤ) :
     intPiCastAddHom r u = fun i ↦ (u i : ℝ) := rfl
+
 /-- Evaluating `intPiCastAddHom r u` at coordinate `i` yields `(u i : ℝ)`. -/
 @[simp, grind =] theorem intPiCastAddHom_apply (r : ℕ) (u : Fin r → ℤ) (i : Fin r) :
     intPiCastAddHom r u i = (u i : ℝ) := rfl
@@ -166,9 +170,11 @@ def stdSimplexSemigroup (r d : ℕ) : AddSubmonoid ((Fin r → ℕ) × ℕ) wher
     simp only [mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Pi.add_apply,
       Finset.sum_add_distrib, mul_add] at ha hb ⊢
     exact add_le_add ha hb
+
 /-- The underlying set of `stdSimplexSemigroup r d` is `{p | ∑ i, p.1 i ≤ d * p.2}`. -/
 theorem coe_stdSimplexSemigroup (r d : ℕ) :
     (stdSimplexSemigroup r d : Set ((Fin r → ℕ) × ℕ)) = {p | ∑ i, p.1 i ≤ d * p.2} := rfl
+
 /-- Membership in `stdSimplexSemigroup r d` holds iff `∑ i, p.1 i ≤ d * p.2`. -/
 @[simp, grind =] theorem mem_stdSimplexSemigroup_iff {r d : ℕ} {p : (Fin r → ℕ) × ℕ} :
     p ∈ stdSimplexSemigroup r d ↔ ∑ i, p.1 i ≤ d * p.2 := Iff.rfl
@@ -285,11 +291,13 @@ def quarterDiskSemigroup : AddSubmonoid ((Fin 2 → ℤ) × ℕ) where
       by_contra! hgt
       linarith [pow_lt_pow_left₀ hgt hrhs_nn (by decide : 2 ≠ 0)]
     linarith
+
 /-- The underlying set of `quarterDiskSemigroup` is
 `{p | 0 ≤ p.1 0 ∧ 0 ≤ p.1 1 ∧ p.1 0 ^ 2 + p.1 1 ^ 2 ≤ (p.2 : ℤ) ^ 2}`. -/
 theorem coe_quarterDiskSemigroup :
     (quarterDiskSemigroup : Set ((Fin 2 → ℤ) × ℕ)) =
       {p | 0 ≤ p.1 0 ∧ 0 ≤ p.1 1 ∧ p.1 0 ^ 2 + p.1 1 ^ 2 ≤ (p.2 : ℤ) ^ 2} := rfl
+
 /-- Membership in `quarterDiskSemigroup` holds iff `0 ≤ p.1 0`, `0 ≤ p.1 1`, and
 `p.1 0 ^ 2 + p.1 1 ^ 2 ≤ (p.2 : ℤ) ^ 2`. -/
 @[simp, grind =] theorem mem_quarterDiskSemigroup_iff {p : (Fin 2 → ℤ) × ℕ} :

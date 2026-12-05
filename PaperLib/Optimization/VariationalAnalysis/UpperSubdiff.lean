@@ -82,6 +82,7 @@ namespace VariationalAnalysis
 /-! ### Private Epigraph and Filter Helpers -/
 
 private lemma ereal_neg_coe (r : ℝ) : -((r : ℝ) : EReal) = ((-r : ℝ) : EReal) := rfl
+
 private lemma ereal_neg_neg (a : EReal) : - -a = a := neg_neg a
 
 private lemma epigraph_eq_ofPred {E : Type*} (f : E → EReal) :

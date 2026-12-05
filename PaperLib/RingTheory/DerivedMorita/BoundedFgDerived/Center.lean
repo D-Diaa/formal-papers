@@ -66,6 +66,7 @@ private lemma isFgCohomology_mapDerivedCategory_of_morita (e : MoritaEquivalence
   have : Module.Finite B (F.obj ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj X)) :=
     (e.eqv.finite_functor_obj_iff _).mpr (hX n)
   exact Module.Finite.equiv isoH.symm.toLinearEquiv
+
 /-- Exact `R`-linear Morita equivalences induce `R`-linear derived functors over semiring `R`. -/
 theorem linear_mapDerivedCategory_of_morita (e : MoritaEquivalence R A B) :
     e.eqv.mapDerivedCategory.functor.Linear R := by
@@ -76,6 +77,7 @@ theorem linear_mapDerivedCategory_of_morita (e : MoritaEquivalence R A B) :
       (e.eqv.functor.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh)
       e.eqv.functor.mapDerivedCategory).mp inferInstance
   exact Functor.linear_of_iso R (eqToIso e.eqv.mapDerivedCategory_functor.symm)
+
 /-- A Morita equivalence `e` pulls `isBoundedFgDerived B` back to `isBoundedFgDerived A`. -/
 theorem isBoundedFgDerived_inverseImage_of_morita (e : MoritaEquivalence R A B) :
     (isBoundedFgDerived B).inverseImage e.eqv.mapDerivedCategory.functor =
@@ -108,10 +110,12 @@ noncomputable def ofMoritaEquivalenceUnbounded
       (DerivedCategory (ModuleCat.{u} B)) where
   eqv := e.eqv.mapDerivedCategory
   linear := linear_mapDerivedCategory_of_morita e
+
 @[simp, grind =] theorem ofMoritaEquivalenceUnbounded_eqv
     (e : MoritaEquivalence R A B) :
     (ofMoritaEquivalenceUnbounded e).eqv =
       e.eqv.mapDerivedCategory := rfl
+
 /-- Lift a Morita equivalence `e : MoritaEquivalence R A B` to `D^b(Mod-A) ≌ D^b(Mod-B)`. -/
 noncomputable def ofMoritaEquivalenceBounded
     (e : MoritaEquivalence R A B) :
@@ -125,10 +129,12 @@ noncomputable def ofMoritaEquivalenceBounded
     have : (e.eqv.mapBoundedDerivedCategory.functor ⋙ DerivedCategory.Bounded.ι).Linear R :=
       Functor.linear_of_iso R e.eqv.mapBoundedDerivedCategoryFunctorCompιIso.symm
     exact Functor.linear_of_comp_faithful R _ DerivedCategory.Bounded.ι
+
 @[simp, grind =] theorem ofMoritaEquivalenceBounded_eqv
     (e : MoritaEquivalence R A B) :
     (ofMoritaEquivalenceBounded e).eqv =
       e.eqv.mapBoundedDerivedCategory := rfl
+
 /-- Lift `e : MoritaEquivalence R A B` (Noetherian) to `D^b_{fg}(Mod-A) ≌ D^b_{fg}(Mod-B)`. -/
 noncomputable def ofMoritaEquivalenceBoundedFg
     [IsNoetherianRing A] [IsNoetherianRing B] (e : MoritaEquivalence R A B) :
@@ -158,10 +164,12 @@ variable {R : Type w} [CommSemiring R] {A B : Type u} [Ring A] [Ring B] [Algebra
 theorem IsMoritaEquivalent.isUnboundedDerivedEquivalent (h : IsMoritaEquivalent R A B) :
     PaperLib.RingTheory.Morita.IsUnboundedDerivedEquivalent R A B :=
   h.cond.map LinearTriangulatedEquivalence.ofMoritaEquivalenceUnbounded
+
 /-- Classical Morita equivalence implies bounded derived equivalence over `R`. -/
 theorem IsMoritaEquivalent.isBoundedDerivedEquivalent (h : IsMoritaEquivalent R A B) :
     PaperLib.RingTheory.Morita.IsBoundedDerivedEquivalent R A B :=
   h.cond.map LinearTriangulatedEquivalence.ofMoritaEquivalenceBounded
+
 /-- Classical Morita equivalence implies bounded fg derived equivalence over `R`. -/
 theorem IsMoritaEquivalent.isBoundedFgDerivedEquivalent [IsNoetherianRing A] [IsNoetherianRing B]
     (h : IsMoritaEquivalent R A B) :
@@ -177,9 +185,11 @@ variable {R : Type w} [CommSemiring R] {A B : Type u} [Ring A] [Ring B] [Algebra
 theorem IsUnboundedDerivedEquivalent.of_algEquiv (f : A ≃ₐ[R] B) :
     IsUnboundedDerivedEquivalent R A B :=
   ⟨LinearTriangulatedEquivalence.ofMoritaEquivalenceUnbounded (MoritaEquivalence.ofAlgEquiv f)⟩
+
 /-- An `R`-algebra isomorphism induces a bounded derived equivalence. -/
 theorem IsBoundedDerivedEquivalent.of_algEquiv (f : A ≃ₐ[R] B) : IsBoundedDerivedEquivalent R A B :=
   ⟨LinearTriangulatedEquivalence.ofMoritaEquivalenceBounded (MoritaEquivalence.ofAlgEquiv f)⟩
+
 /-- An `R`-algebra iso between left Noetherian algebras induces `IsBoundedFgDerivedEquivalent`. -/
 theorem IsBoundedFgDerivedEquivalent.of_algEquiv [IsNoetherianRing A] [IsNoetherianRing B]
     (f : A ≃ₐ[R] B) : IsBoundedFgDerivedEquivalent R A B :=
@@ -193,10 +203,12 @@ variable (R : Type w) [CommSemiring R] (A : Type u) [Ring A] [Algebra R A]
 theorem IsUnboundedDerivedEquivalent.matrix : IsUnboundedDerivedEquivalent R A (Matrix ι ι A) :=
   ⟨LinearTriangulatedEquivalence.ofMoritaEquivalenceUnbounded
     (moritaEquivalenceMatrixOfCommSemiring R A (Classical.arbitrary ι))⟩
+
 /-- Any `R`-algebra `A` is bounded derived equivalent to `Matrix ι ι A`. -/
 theorem IsBoundedDerivedEquivalent.matrix : IsBoundedDerivedEquivalent R A (Matrix ι ι A) :=
   ⟨LinearTriangulatedEquivalence.ofMoritaEquivalenceBounded
     (moritaEquivalenceMatrixOfCommSemiring R A (Classical.arbitrary ι))⟩
+
 /-- Any left Noetherian `R`-algebra `A` is bounded finitely generated derived equivalent to `Matrix
 ι ι A`. -/
 theorem IsBoundedFgDerivedEquivalent.matrix [IsNoetherianRing A] :
@@ -216,11 +228,14 @@ def matrixOpRingEquiv : (Matrix ι ι A)ᵐᵒᵖ ≃+* Matrix ι ι Aᵐᵒᵖ 
       ∑ k, MulOpposite.op (M.unop k i) * MulOpposite.op (N.unop j k)
     rw [Matrix.mul_apply]; exact (map_sum MulOpposite.opAddEquiv _ _).trans
       (Finset.sum_congr rfl fun k _ ↦ MulOpposite.op_mul _ _)
+
 theorem matrixOpRingEquiv_def :
     (matrixOpRingEquiv A ι : (Matrix ι ι A)ᵐᵒᵖ → Matrix ι ι Aᵐᵒᵖ) =
       fun M i j ↦ MulOpposite.op (M.unop j i) := rfl
+
 @[simp, grind =] theorem matrixOpRingEquiv_apply (M : (Matrix ι ι A)ᵐᵒᵖ) (i j : ι) :
     matrixOpRingEquiv A ι M i j = MulOpposite.op (M.unop j i) := rfl
+
 @[simp, grind =] theorem matrixOpRingEquiv_symm_apply (M : Matrix ι ι Aᵐᵒᵖ) :
     (matrixOpRingEquiv A ι).symm M = MulOpposite.op (fun i j ↦ (M j i).unop) := rfl
 end MatrixOpRing
@@ -235,11 +250,14 @@ def matrixOpAlgEquiv : (Matrix ι ι A)ᵐᵒᵖ ≃ₐ[R] Matrix ι ι Aᵐᵒ�
       change MulOpposite.op ((Matrix.diagonal fun _ ↦ algebraMap R A r) j i) =
         (Matrix.diagonal fun _ ↦ MulOpposite.op (algebraMap R A r)) i j
       by_cases h : i = j <;> simp [Matrix.diagonal, h, eq_comm] }
+
 /-- The underlying ring isomorphism of `matrixOpAlgEquiv R A ι` is `matrixOpRingEquiv A ι`. -/
 theorem matrixOpAlgEquiv_toRingEquiv :
     (matrixOpAlgEquiv R A ι).toRingEquiv = matrixOpRingEquiv A ι := rfl
+
 @[simp, grind =] theorem matrixOpAlgEquiv_apply (M : (Matrix ι ι A)ᵐᵒᵖ) (i j : ι) :
     matrixOpAlgEquiv R A ι M i j = MulOpposite.op (M.unop j i) := rfl
+
 @[simp, grind =] theorem matrixOpAlgEquiv_symm_apply (M : Matrix ι ι Aᵐᵒᵖ) :
     (matrixOpAlgEquiv R A ι).symm M = MulOpposite.op (fun i j ↦ (M j i).unop) := rfl
 end MatrixOpAlg
@@ -277,6 +295,7 @@ theorem exists_tilting_of_algEquiv (f : A ≃ₐ[R] B) :
     ∃ T : HomotopyCategory.Bounded (finiteProjectiveModules B).FullSubcategory,
       IsTilting T ∧ Nonempty (A ≃ₐ[R] (End T)ᵐᵒᵖ) := let E := DerivedMoritaEquivalence.ofAlgEquiv f
   ⟨E.tiltingObj, E.isTilting_tiltingObj, ⟨E.endOpAlgEquiv⟩⟩
+
 /-- Morita equivalence `A ~ B` yields a tilting complex `T` with `A ≃ₐ[R] (End T)ᵐᵒᵖ`. -/
 theorem exists_tilting_of_isMoritaEquivalent (h : IsMoritaEquivalent R A B) :
     ∃ T : HomotopyCategory.Bounded (finiteProjectiveModules B).FullSubcategory,
@@ -302,10 +321,12 @@ noncomputable def subringCenterToBoundedProjectiveEndCenterRingHom
     (T : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :
     Subring.center A →+* Subring.center (End T) :=
   (CatCenter.evalCenterRingHom T).comp (centerToBoundedProjectiveCatCenterRingHom A)
+
 theorem subringCenterToBoundedProjectiveEndCenterRingHom_def
     (T : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :
     subringCenterToBoundedProjectiveEndCenterRingHom A T =
       (CatCenter.evalCenterRingHom T).comp (centerToBoundedProjectiveCatCenterRingHom A) := rfl
+
 @[simp, grind =] theorem subringCenterToBoundedProjectiveEndCenterRingHom_coe_apply_asHom
     (T : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory)
     (z : Subring.center A) :
@@ -359,18 +380,21 @@ noncomputable def centerToBoundedProjectiveEndCenterAlgHom
     change (centerToBoundedProjectiveCatCenterRingHom A _).app T =
       (algebraMap R (Subalgebra.center R (End T)) r).1.asHom
     rw [hc_eq, hr, hsmul]
+
 theorem centerToBoundedProjectiveEndCenterAlgHom_coe_apply
     (T : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory)
     (z : Subalgebra.center R A) :
     (centerToBoundedProjectiveEndCenterAlgHom R A T z : End T) =
       (subringCenterToBoundedProjectiveEndCenterRingHom A T
         ⟨z.1, Subring.mem_center_iff.mpr fun a ↦ Subalgebra.mem_center_iff.mp z.2 a⟩ : End T) := rfl
+
 @[simp, grind =] theorem centerToBoundedProjectiveEndCenterAlgHom_coe_apply_asHom
     (T : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory)
     (z : Subalgebra.center R A) :
     ((centerToBoundedProjectiveEndCenterAlgHom R A T z : End T)).asHom =
       (centerToBoundedProjectiveCatCenterRingHom A
         ⟨z.1, Subring.mem_center_iff.mpr fun a ↦ Subalgebra.mem_center_iff.mp z.2 a⟩).app T := rfl
+
 /-- On the regular generator `A[0]`, the central action `Z(A) → Z(End(A[0]))` is bijective. -/
 theorem centerToBoundedProjectiveEndCenterAlgHom_regular_bijective :
     Function.Bijective
@@ -401,6 +425,7 @@ theorem centerToBoundedProjectiveEndCenterAlgHom_regular_bijective :
       show (φ a).unop = f.1 by simp [a]]
     exact (Subalgebra.mem_center_iff.mp f.2 (φ x).unop).symm
   exact ⟨⟨a, ha_mem⟩, Subtype.ext (by rw [hcomp]; simp [a])⟩
+
 /-- If `T` is a tilting complex in `K^b(proj-A)` and `z ∈ Z(A)` is a central idempotent, then `z`
 acts by `0` on `T` if and only if `z = 0`. -/
 theorem centerToBoundedProjectiveEndCenterAlgHom_eq_zero_iff_of_isIdempotentElem

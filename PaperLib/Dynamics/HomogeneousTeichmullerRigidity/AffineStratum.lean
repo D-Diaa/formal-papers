@@ -86,9 +86,11 @@ section StratumCombinatorics
 connected Riemann surface of genus `g ≥ 1` with `m ≥ 1` marked zeros summing to `2 * g - 2`. -/
 def IsAdmissibleAbelianStratum (g : ℕ) {m : ℕ} (κ : Fin m → ℕ) : Prop :=
   1 ≤ g ∧ 1 ≤ m ∧ ∑ i, κ i = 2 * g - 2
+
 /-- Definitional unfolding of `Dynamics.IsAdmissibleAbelianStratum`. -/
 lemma isAdmissibleAbelianStratum_def (g : ℕ) {m : ℕ} (κ : Fin m → ℕ) :
     IsAdmissibleAbelianStratum g κ = (1 ≤ g ∧ 1 ≤ m ∧ ∑ i, κ i = 2 * g - 2) := rfl
+
 /-- Logical characterization of `Dynamics.IsAdmissibleAbelianStratum`. -/
 @[simp, grind =] lemma isAdmissibleAbelianStratum_iff {g m : ℕ} {κ : Fin m → ℕ} :
     IsAdmissibleAbelianStratum g κ ↔ 1 ≤ g ∧ 1 ≤ m ∧ ∑ i, κ i = 2 * g - 2 := Iff.rfl
@@ -96,12 +98,15 @@ lemma isAdmissibleAbelianStratum_def (g : ℕ) {m : ℕ} (κ : Fin m → ℕ) :
 /-- The genus-$1$ torus stratum profile `(g = 1, κ = ![0])` is admissible. -/
 theorem isAdmissibleAbelianStratum_torus : IsAdmissibleAbelianStratum 1 (![0] : Fin 1 → ℕ) := by
   simp
+
 /-- The genus-$2$ minimal stratum profile `(g = 2, κ = ![2])` is admissible. -/
 theorem isAdmissibleAbelianStratum_genusTwo : IsAdmissibleAbelianStratum 2 (![2] : Fin 1 → ℕ) := by
   simp
+
 /-- Genus `0` is not an admissible Abelian stratum profile. -/
 theorem not_isAdmissibleAbelianStratum_zero :
     ¬ IsAdmissibleAbelianStratum 0 (![0] : Fin 1 → ℕ) := by simp
+
 /-- At genus `2`, `κ = ![1]` fails the canonical divisor sum condition `∑ i, κ i = 2 * g - 2`. -/
 theorem not_isAdmissibleAbelianStratum_wrong_sum :
     ¬ IsAdmissibleAbelianStratum 2 (![1] : Fin 1 → ℕ) := by simp
@@ -109,8 +114,10 @@ theorem not_isAdmissibleAbelianStratum_wrong_sum :
 /-- Complex period-coordinate dimension `d = 2g + m - 1` of a stratum of Abelian differentials of
 genus `g` with `m` marked zeros. -/
 def abelianPeriodDim (g m : ℕ) : ℕ := 2 * g + m - 1
+
 /-- Definitional formula for `Dynamics.abelianPeriodDim`. -/
 lemma abelianPeriodDim_def (g m : ℕ) : abelianPeriodDim g m = 2 * g + m - 1 := rfl
+
 /-- Complex period dimension of the genus-$1$ torus stratum `(g = 1, m = 1)` is `2`. -/
 @[simp, grind =] lemma abelianPeriodDim_one_one : abelianPeriodDim 1 1 = 2 := rfl
 
@@ -120,15 +127,19 @@ abbrev PeriodSpace (d : ℕ) : Type := (Fin d → ℝ) × (Fin d → ℝ)
 /-- Convert a real period pair `p : PeriodSpace d` into complex period coordinates `Fin d → ℂ`. -/
 def periodSpaceToComplex (d : ℕ) (p : PeriodSpace d) : Fin d → ℂ :=
   fun j ↦ (p.1 j : ℂ) + (p.2 j : ℂ) * Complex.I
+
 /-- Definitional formula for `Dynamics.periodSpaceToComplex`. -/
 lemma periodSpaceToComplex_def (d : ℕ) (p : PeriodSpace d) :
     periodSpaceToComplex d p = fun j ↦ (p.1 j : ℂ) + (p.2 j : ℂ) * Complex.I := rfl
+
 /-- Coordinate evaluation formula for `Dynamics.periodSpaceToComplex`. -/
 @[simp, grind =] lemma periodSpaceToComplex_apply (d : ℕ) (p : PeriodSpace d) (j : Fin d) :
     periodSpaceToComplex d p j = (p.1 j : ℂ) + (p.2 j : ℂ) * Complex.I := rfl
+
 /-- Real part of `Dynamics.periodSpaceToComplex d p j`. -/
 lemma periodSpaceToComplex_re (d : ℕ) (p : PeriodSpace d) (j : Fin d) :
     (periodSpaceToComplex d p j).re = p.1 j := by simp [periodSpaceToComplex]
+
 /-- Imaginary part of `Dynamics.periodSpaceToComplex d p j`. -/
 lemma periodSpaceToComplex_im (d : ℕ) (p : PeriodSpace d) (j : Fin d) :
     (periodSpaceToComplex d p j).im = p.2 j := by simp [periodSpaceToComplex]
@@ -203,6 +214,7 @@ def IsAffineInvariantSubmanifold (A : X → ℝ) (M : Set (unitAreaLocus A)) : P
         0 < k ∧ (∀ j, Module.finrank ℝ (V j) = m) ∧ IsOpen U ∧ x ∈ U ∧ U ⊆ e.source ∧
         e '' (U ∩ radialConeMap A '' (Set.univ ×ˢ M)) =
           e '' U ∩ ⋃ j : Fin k, (complexifiedSubspace (V j) : Set (PeriodSpace d))
+
 /-- Definitional unfolding of `Dynamics.IsAffineInvariantSubmanifold`. -/
 lemma isAffineInvariantSubmanifold_def (A : X → ℝ) (M : Set (unitAreaLocus A)) :
     IsAffineInvariantSubmanifold d A M = (M.Nonempty ∧ IsClosed M ∧
@@ -214,6 +226,7 @@ lemma isAffineInvariantSubmanifold_def (A : X → ℝ) (M : Set (unitAreaLocus A
             0 < k ∧ (∀ j, Module.finrank ℝ (V j) = m) ∧ IsOpen U ∧ x ∈ U ∧ U ⊆ e.source ∧
             e '' (U ∩ radialConeMap A '' (Set.univ ×ˢ M)) =
               e '' U ∩ ⋃ j : Fin k, (complexifiedSubspace (V j) : Set (PeriodSpace d))) := rfl
+
 /-- Logical characterization of `Dynamics.IsAffineInvariantSubmanifold`. -/
 @[simp, grind =] lemma isAffineInvariantSubmanifold_iff {A : X → ℝ} {M : Set (unitAreaLocus A)} :
     IsAffineInvariantSubmanifold d A M ↔ M.Nonempty ∧ IsClosed M ∧
@@ -273,6 +286,7 @@ def IsAffineInvariantMeasure (A : X → ℝ) [IsIntegralPeriodManifold d X A]
           e '' U ∩ ⋃ j : Fin k, (complexifiedSubspace (V j) : Set (PeriodSpace d)) ∧
         Measure.map e ((homogeneousConeMeasure A m ν).restrict U) =
           ∑ j : Fin k, c j • (Measure.map Subtype.val (μV j)).restrict (e '' U)
+
 /-- Definitional unfolding of `Dynamics.IsAffineInvariantMeasure`. -/
 lemma isAffineInvariantMeasure_def (A : X → ℝ) [IsIntegralPeriodManifold d X A]
     (ν : Measure (unitAreaLocus A)) :
@@ -291,6 +305,7 @@ lemma isAffineInvariantMeasure_def (A : X → ℝ) [IsIntegralPeriodManifold d X
               e '' U ∩ ⋃ j : Fin k, (complexifiedSubspace (V j) : Set (PeriodSpace d)) ∧
             Measure.map e ((homogeneousConeMeasure A m ν).restrict U) =
               ∑ j : Fin k, c j • (Measure.map Subtype.val (μV j)).restrict (e '' U)) := rfl
+
 /-- Logical characterization of `Dynamics.IsAffineInvariantMeasure`. -/
 @[simp, grind =] lemma isAffineInvariantMeasure_iff {A : X → ℝ} [IsIntegralPeriodManifold d X A]
     {ν : Measure (unitAreaLocus A)} :
@@ -315,6 +330,7 @@ variable {d}
 theorem IsAffineInvariantMeasure.isProbabilityMeasure {A : X → ℝ} [IsIntegralPeriodManifold d X A]
     {ν : Measure (unitAreaLocus A)} (hν : IsAffineInvariantMeasure d A ν) :
     IsProbabilityMeasure ν := hν.2.1
+
 /-- Every affine invariant measure is $\mathrm{SL}_2(\mathbb{R})$-invariant on `unitAreaLocus A`. -/
 theorem IsAffineInvariantMeasure.smulInvariantMeasure_sl2 {A : X → ℝ}
     [IsIntegralPeriodManifold d X A] {ν : Measure (unitAreaLocus A)}
@@ -322,6 +338,7 @@ theorem IsAffineInvariantMeasure.smulInvariantMeasure_sl2 {A : X → ℝ}
     let _ := unitAreaSpecialLinearAct A
       (IsIntegralPeriodManifold.area_sl2_invariant (d := d) (A := A))
     SMulInvariantMeasure SL(2, ℝ) (unitAreaLocus A) ν := hν.2.2.1
+
 /-- The topological support of an affine invariant measure is an affine invariant submanifold. -/
 theorem IsAffineInvariantMeasure.isAffineInvariantSubmanifold_support {A : X → ℝ}
     [IsIntegralPeriodManifold d X A] {ν : Measure (unitAreaLocus A)}
@@ -373,6 +390,7 @@ def complexCovector (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v : Tan
   α.ω x <| (@tangentSpaceCastModel ℂ _ ℂ _ _ ℂ _ 𝓘(ℂ) S₀ _ α.complexCharts x).symm <|
     (@tangentSpaceCastModel ℝ _ ℂ _ _ ℂ _ 𝓘(ℝ, ℂ) S₀ _ α.complexCharts x) <|
       @mfderiv ℝ _ ℂ _ _ ℂ _ 𝓘(ℝ, ℂ) S₀ _ _ ℂ _ _ ℂ _ 𝓘(ℝ, ℂ) S₀ _ α.complexCharts id x v
+
 /-- Definitional unfolding of `TranslationStructure.complexCovector`. -/
 lemma complexCovector_def (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     α.complexCovector x v = α.ω x
@@ -384,12 +402,15 @@ lemma complexCovector_def (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v
 /-- Real $\mathbb{R}^2$-valued covector `(Re(ω_x(v)), Im(ω_x(v)))` on the base tangent space. -/
 def realCovector (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     Fin 2 → ℝ := ![(α.complexCovector x v).re, (α.complexCovector x v).im]
+
 /-- Definitional formula for `TranslationStructure.realCovector`. -/
 lemma realCovector_def (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     α.realCovector x v = ![(α.complexCovector x v).re, (α.complexCovector x v).im] := rfl
+
 /-- The `0`-th coordinate of `realCovector` is the real part of `complexCovector`. -/
 @[simp, grind =] lemma realCovector_zero (α : TranslationStructure S₀ p₀ κ) (x : S₀)
     (v : TangentSpace 𝓘(ℝ, ℂ) x) : α.realCovector x v 0 = (α.complexCovector x v).re := rfl
+
 /-- The `1`-st coordinate of `realCovector` is the imaginary part of `complexCovector`. -/
 @[simp, grind =] lemma realCovector_one (α : TranslationStructure S₀ p₀ κ) (x : S₀)
     (v : TangentSpace 𝓘(ℝ, ℂ) x) : α.realCovector x v 1 = (α.complexCovector x v).im := rfl
@@ -398,6 +419,7 @@ lemma realCovector_def (α : TranslationStructure S₀ p₀ κ) (x : S₀) (v : 
 def pathPeriod (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) : ℂ :=
   ∫ t in (0 : ℝ)..1,
     α.complexCovector (γ t) (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) γ t ((NormedSpace.fromTangentSpace t).symm 1))
+
 /-- Definitional integral formula for `TranslationStructure.pathPeriod`. -/
 lemma pathPeriod_def (α : TranslationStructure S₀ p₀ κ) (γ : ℝ → S₀) :
     α.pathPeriod γ = ∫ t in (0 : ℝ)..1, α.complexCovector (γ t)
@@ -408,11 +430,13 @@ its real $\mathbb{R}^2$-valued $1$-form with `B : Matrix (Fin 2) (Fin 2) ℝ`. -
 def IsLinearlyDeformedBy (α₁ : TranslationStructure S₀ p₀ κ) (B : Matrix (Fin 2) (Fin 2) ℝ)
     (α₂ : TranslationStructure S₀ p₀ κ) : Prop :=
   ∀ (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x), α₂.realCovector x v = B.mulVec (α₁.realCovector x v)
+
 /-- Definitional unfolding of `TranslationStructure.IsLinearlyDeformedBy`. -/
 lemma isLinearlyDeformedBy_def (α₁ : TranslationStructure S₀ p₀ κ) (B : Matrix (Fin 2) (Fin 2) ℝ)
     (α₂ : TranslationStructure S₀ p₀ κ) :
     α₁.IsLinearlyDeformedBy B α₂ = (∀ (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x),
       α₂.realCovector x v = B.mulVec (α₁.realCovector x v)) := rfl
+
 /-- Logical characterization of `TranslationStructure.IsLinearlyDeformedBy`. -/
 @[simp, grind =] lemma isLinearlyDeformedBy_iff {α₁ : TranslationStructure S₀ p₀ κ}
     {B : Matrix (Fin 2) (Fin 2) ℝ} {α₂ : TranslationStructure S₀ p₀ κ} :
@@ -426,11 +450,13 @@ def IsMarkedDiffeoEquiv (α₁ α₂ : TranslationStructure S₀ p₀ κ) : Prop
   ∃ f : S₀ ≃ₘ^(1 : WithTop ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ S₀, (∀ i, f (p₀ i) = p₀ i) ∧
     ∀ (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x),
       α₂.realCovector (f x) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f x v) = α₁.realCovector x v
+
 /-- Definitional unfolding of `TranslationStructure.IsMarkedDiffeoEquiv`. -/
 lemma isMarkedDiffeoEquiv_def (α₁ α₂ : TranslationStructure S₀ p₀ κ) :
     α₁.IsMarkedDiffeoEquiv α₂ = (∃ f : S₀ ≃ₘ^(1 : WithTop ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ S₀,
       (∀ i, f (p₀ i) = p₀ i) ∧ ∀ (x : S₀) (v : TangentSpace 𝓘(ℝ, ℂ) x),
         α₂.realCovector (f x) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f x v) = α₁.realCovector x v) := rfl
+
 /-- Logical characterization of `TranslationStructure.IsMarkedDiffeoEquiv`. -/
 @[simp, grind =] lemma isMarkedDiffeoEquiv_iff {α₁ α₂ : TranslationStructure S₀ p₀ κ} :
     α₁.IsMarkedDiffeoEquiv α₂ ↔ ∃ f : S₀ ≃ₘ^(1 : WithTop ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ S₀,
@@ -442,6 +468,7 @@ theorem IsMarkedDiffeoEquiv.refl (α : TranslationStructure S₀ p₀ κ) : α.I
   ⟨Diffeomorph.refl 𝓘(ℝ, ℂ) S₀ 1, fun _ ↦ rfl, fun x v ↦ by
     change α.realCovector x (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) id x v) = α.realCovector x v
     rw [mfderiv_id]; rfl⟩
+
 /-- Symmetry of marked $C^1$-diffeomorphism equivalence. -/
 theorem IsMarkedDiffeoEquiv.symm {α₁ α₂ : TranslationStructure S₀ p₀ κ}
     (h : α₁.IsMarkedDiffeoEquiv α₂) : α₂.IsMarkedDiffeoEquiv α₁ := by
@@ -453,6 +480,7 @@ theorem IsMarkedDiffeoEquiv.symm {α₁ α₂ : TranslationStructure S₀ p₀ �
   have hx : f.symm (f x) = x := f.symm_apply_apply x
   exact (show α₁.realCovector (f.symm (f x)) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f.symm (f x) w) =
     α₁.realCovector x (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f.symm (f x) w) by rw [hx]).trans heq.symm
+
 /-- Transitivity of marked $C^1$-diffeomorphism equivalence. -/
 theorem IsMarkedDiffeoEquiv.trans {α₁ α₂ α₃ : TranslationStructure S₀ p₀ κ}
     (h₁₂ : α₁.IsMarkedDiffeoEquiv α₂) (h₂₃ : α₂.IsMarkedDiffeoEquiv α₃) :
@@ -474,12 +502,14 @@ def IsContinuousFamily {T : Type*} [TopologicalSpace T] (β : T → TranslationS
   ∀ c ∈ atlas ℂ S₀, ∀ v : ℂ, ContinuousOn (fun tz : T × ℂ ↦ (β tz.1).realCovector (c.symm tz.2)
     (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) c.symm tz.2 ((NormedSpace.fromTangentSpace tz.2).symm v)))
     (Set.univ ×ˢ c.target)
+
 /-- Definitional unfolding of `TranslationStructure.IsContinuousFamily`. -/
 lemma isContinuousFamily_def {T : Type*} [TopologicalSpace T]
     (β : T → TranslationStructure S₀ p₀ κ) :
     IsContinuousFamily β = (∀ c ∈ atlas ℂ S₀, ∀ v : ℂ, ContinuousOn (fun tz : T × ℂ ↦
       (β tz.1).realCovector (c.symm tz.2) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) c.symm tz.2
         ((NormedSpace.fromTangentSpace tz.2).symm v))) (Set.univ ×ˢ c.target)) := rfl
+
 /-- Logical characterization of `TranslationStructure.IsContinuousFamily`. -/
 @[simp, grind =] lemma isContinuousFamily_iff {T : Type*} [TopologicalSpace T]
     {β : T → TranslationStructure S₀ p₀ κ} :
@@ -605,6 +635,7 @@ abbrev TorusPeriodCone : Type := torusPeriodConeOpen
 /-- The quadratic symplectic area functional `p.1 0 * p.2 1 - p.1 1 * p.2 0` on
 `TorusPeriodCone`. -/
 def torusConeArea (p : TorusPeriodCone) : ℝ := p.1.1 0 * p.1.2 1 - p.1.1 1 * p.1.2 0
+
 /-- Definitional formula for `Dynamics.torusConeArea`. -/
 lemma torusConeArea_def (p : TorusPeriodCone) :
     torusConeArea p = p.1.1 0 * p.1.2 1 - p.1.1 1 * p.1.2 0 := rfl
@@ -706,6 +737,7 @@ theorem isAffineInvariantSubmanifold_torusPeriodCone_univ :
 -/
 def torusUnitBasePoint : unitAreaLocus torusConeArea :=
   ⟨⟨(![1, 0], ![0, 1]), by simp [torusPeriodConeOpen]⟩, by simp [torusConeArea]⟩
+
 /-- Definitional formula for `Dynamics.torusUnitBasePoint`. -/
 lemma torusUnitBasePoint_def :
     torusUnitBasePoint =
@@ -1050,11 +1082,14 @@ theorem exists_ergodic_upperParabolic_not_sl2Invariant_quotientParabolic :
     simp [hw_ne.symm] at hinv
 
 private def goldenPeriod : ℝ := 2 * Real.log Real.goldenRatio
+
 private def goldenScale : ℝ := (Real.sqrt (Real.goldenRatio ^ 2 + 1))⁻¹
 
 private lemma goldenPeriod_pos : 0 < goldenPeriod :=
   mul_pos two_pos (Real.log_pos Real.one_lt_goldenRatio)
+
 private lemma goldenScale_pos : 0 < goldenScale := inv_pos.mpr (Real.sqrt_pos.mpr (by positivity))
+
 private lemma exp_goldenPeriod : Real.exp goldenPeriod = Real.goldenRatio ^ 2 := by
   dsimp [goldenPeriod]; rw [two_mul, Real.exp_add, Real.exp_log Real.goldenRatio_pos, sq]
 

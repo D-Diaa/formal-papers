@@ -73,16 +73,21 @@ section PrivateHelpers
 
 private lemma ext_fin2 {u v : E2} (h0 : u 0 = v 0) (h1 : u 1 = v 1) : u = v := by
   ext i; fin_cases i; exacts [h0, h1]
+
 private lemma inner_fin2 (u v : E2) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp only [RCLike.inner_apply, conj_trivial]; ring
+
 private lemma norm_sq_fin2 (u : E2) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+
 private lemma deriv_periodic {α : Type*} [NormedAddCommGroup α] [NormedSpace ℝ α]
     {f : ℝ → α} {P : ℝ} (hper : Function.Periodic f P) : Function.Periodic (deriv f) P := by
   intro θ; have h : (fun t ↦ f (t + P)) = f := funext hper; rw [← deriv_comp_add_const f P θ, h]
+
 private lemma periodic_add_int_mul {α : Type*} {f : ℝ → α} {P : ℝ}
     (hper : Function.Periodic f P) (θ : ℝ) (k : ℤ) : f (θ + k * P) = f θ := by
   rw [← zsmul_eq_mul]; exact hper.zsmul k θ
+
 private lemma hasDerivAt_fin2 {f : ℝ → E2} {v : E2} {t : ℝ}
     (h0 : HasDerivAt (fun s ↦ f s 0) (v 0) t) (h1 : HasDerivAt (fun s ↦ f s 1) (v 1) t) :
     HasDerivAt f v t := by
@@ -102,33 +107,47 @@ section PlanarOutward90
 /-- Outward 90-degree clockwise rotation $(v_0, v_1) \mapsto (v_1, -v_0)$ on $\mathbb{R}^2$,
 sending the unit tangent of a counterclockwise curve to its outward unit normal. -/
 def planarOutward90 (v : E2) : E2 := WithLp.toLp 2 ![v 1, -v 0]
+
 lemma planarOutward90_def (v : E2) : planarOutward90 v = WithLp.toLp 2 ![v 1, -v 0] := rfl
+
 @[simp, grind =] lemma planarOutward90_apply_zero (v : E2) : planarOutward90 v 0 = v 1 := rfl
+
 @[simp, grind =] lemma planarOutward90_apply_one (v : E2) : planarOutward90 v 1 = -v 0 := rfl
+
 @[simp] lemma planarOutward90_zero : planarOutward90 0 = 0 := ext_fin2 (by simp) (by simp)
+
 @[simp] lemma planarOutward90_add (u v : E2) :
     planarOutward90 (u + v) = planarOutward90 u + planarOutward90 v :=
   ext_fin2 rfl (by simp; ring)
+
 @[simp] lemma planarOutward90_sub (u v : E2) :
     planarOutward90 (u - v) = planarOutward90 u - planarOutward90 v :=
   ext_fin2 rfl (by simp [sub_eq_add_neg])
+
 @[simp] lemma planarOutward90_neg (v : E2) : planarOutward90 (-v) = -planarOutward90 v :=
   ext_fin2 rfl (by simp)
+
 @[simp] lemma planarOutward90_smul (c : ℝ) (v : E2) :
     planarOutward90 (c • v) = c • planarOutward90 v := ext_fin2 rfl (by simp)
+
 @[simp] lemma planarOutward90_planarOutward90 (v : E2) :
     planarOutward90 (planarOutward90 v) = -v := ext_fin2 rfl (by simp)
+
 @[simp] lemma norm_planarOutward90 (v : E2) : ‖planarOutward90 v‖ = ‖v‖ := by
   have hsq : ‖planarOutward90 v‖ ^ 2 = ‖v‖ ^ 2 := by
     rw [norm_sq_fin2, norm_sq_fin2, planarOutward90_apply_zero, planarOutward90_apply_one]; ring
   nlinarith [norm_nonneg (planarOutward90 v), norm_nonneg v]
+
 @[simp] lemma inner_planarOutward90_self (v : E2) : ⟪v, planarOutward90 v⟫ = 0 := by
   rw [inner_fin2, planarOutward90_apply_zero, planarOutward90_apply_one]; ring
+
 @[simp] lemma inner_self_planarOutward90 (v : E2) : ⟪planarOutward90 v, v⟫ = 0 := by
   rw [real_inner_comm, inner_planarOutward90_self]
+
 lemma inner_planarOutward90 (u v : E2) : ⟪planarOutward90 u, planarOutward90 v⟫ = ⟪u, v⟫ := by
   rw [inner_fin2, inner_fin2, planarOutward90_apply_zero, planarOutward90_apply_one,
     planarOutward90_apply_zero, planarOutward90_apply_one]; ring
+
 lemma inner_planarOutward90_left (u v : E2) :
     ⟪planarOutward90 u, v⟫ = -⟪u, planarOutward90 v⟫ := by
   rw [inner_fin2, inner_fin2, planarOutward90_apply_zero, planarOutward90_apply_one,
@@ -147,8 +166,10 @@ theorem planarOutward90_decomp {u : E2} (hu : ‖u‖ = 1) (v : E2) :
 private noncomputable def planarOutward90CLM : E2 →L[ℝ] E2 :=
   LinearMap.toContinuousLinearMap
     { toFun := planarOutward90, map_add' := planarOutward90_add, map_smul' := planarOutward90_smul }
+
 lemma contDiff_planarOutward90 {n : WithTop ℕ∞} : ContDiff ℝ n planarOutward90 :=
   planarOutward90CLM.contDiff
+
 lemma hasDerivAt_planarOutward90 {f : ℝ → E2} {v : E2} {t : ℝ} (hf : HasDerivAt f v t) :
     HasDerivAt (fun s ↦ planarOutward90 (f s)) (planarOutward90 v) t :=
   planarOutward90CLM.hasFDerivAt.comp_hasDerivAt t hf
@@ -159,23 +180,30 @@ section PlanarFrenet
 
 /-- Speed $\|\gamma'(\theta)\|$ of a planar curve $\gamma \colon \mathbb{R} \to \mathbb{R}^2$. -/
 noncomputable def planarCurveSpeed (γ : ℝ → E2) (θ : ℝ) : ℝ := ‖deriv γ θ‖
+
 lemma planarCurveSpeed_def (γ : ℝ → E2) (θ : ℝ) : planarCurveSpeed γ θ = ‖deriv γ θ‖ := rfl
+
 @[simp] lemma planarCurveSpeed_nonneg (γ : ℝ → E2) (θ : ℝ) : 0 ≤ planarCurveSpeed γ θ :=
   norm_nonneg _
+
 lemma planarCurveSpeed_pos_iff (γ : ℝ → E2) (θ : ℝ) :
     0 < planarCurveSpeed γ θ ↔ deriv γ θ ≠ 0 := norm_pos_iff
+
 lemma planarCurveSpeed_ne_zero_iff (γ : ℝ → E2) (θ : ℝ) :
     planarCurveSpeed γ θ ≠ 0 ↔ deriv γ θ ≠ 0 := norm_ne_zero_iff
 
 /-- Unit tangent vector $T(\theta) = \|\gamma'(\theta)\|^{-1} \gamma'(\theta)$ of $\gamma$. -/
 noncomputable def planarCurveTangent (γ : ℝ → E2) (θ : ℝ) : E2 :=
   (planarCurveSpeed γ θ)⁻¹ • deriv γ θ
+
 lemma planarCurveTangent_def (γ : ℝ → E2) (θ : ℝ) :
     planarCurveTangent γ θ = (planarCurveSpeed γ θ)⁻¹ • deriv γ θ := rfl
+
 lemma smul_planarCurveTangent {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ ≠ 0) :
     planarCurveSpeed γ θ • planarCurveTangent γ θ = deriv γ θ := by
   rw [planarCurveTangent_def, smul_smul,
     mul_inv_cancel₀ ((planarCurveSpeed_ne_zero_iff γ θ).mpr hreg), one_smul]
+
 lemma norm_planarCurveTangent {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ ≠ 0) :
     ‖planarCurveTangent γ θ‖ = 1 := by
   rw [planarCurveTangent_def, planarCurveSpeed_def, norm_smul,
@@ -185,18 +213,24 @@ lemma norm_planarCurveTangent {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ �
 /-- Outward unit normal vector $N(\theta) = \mathrm{planarOutward90}(T(\theta))$ of $\gamma$. -/
 noncomputable def planarCurveNormal (γ : ℝ → E2) (θ : ℝ) : E2 :=
   planarOutward90 (planarCurveTangent γ θ)
+
 lemma planarCurveNormal_def (γ : ℝ → E2) (θ : ℝ) :
     planarCurveNormal γ θ = planarOutward90 (planarCurveTangent γ θ) := rfl
+
 lemma norm_planarCurveNormal {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ ≠ 0) :
     ‖planarCurveNormal γ θ‖ = 1 := by
   rw [planarCurveNormal_def, norm_planarOutward90, norm_planarCurveTangent hreg]
+
 @[simp] lemma inner_planarCurveTangent_planarCurveNormal (γ : ℝ → E2) (θ : ℝ) :
     ⟪planarCurveTangent γ θ, planarCurveNormal γ θ⟫ = 0 := inner_planarOutward90_self _
+
 @[simp] lemma inner_planarCurveNormal_planarCurveTangent (γ : ℝ → E2) (θ : ℝ) :
     ⟪planarCurveNormal γ θ, planarCurveTangent γ θ⟫ = 0 := inner_self_planarOutward90 _
+
 lemma planarOutward90_planarCurveNormal (γ : ℝ → E2) (θ : ℝ) :
     planarOutward90 (planarCurveNormal γ θ) = -planarCurveTangent γ θ :=
   planarOutward90_planarOutward90 _
+
 lemma planarCurveFrame_decomp {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ ≠ 0) (v : E2) :
     ⟪planarCurveTangent γ θ, v⟫ • planarCurveTangent γ θ +
       ⟪planarCurveNormal γ θ, v⟫ • planarCurveNormal γ θ = v :=
@@ -206,6 +240,7 @@ lemma planarCurveFrame_decomp {γ : ℝ → E2} {θ : ℝ} (hreg : deriv γ θ �
 \langle N'(\theta), T(\theta) \rangle$, equal to $+1$ on the counterclockwise unit circle. -/
 noncomputable def planarCurveCurv (γ : ℝ → E2) (θ : ℝ) : ℝ :=
   (planarCurveSpeed γ θ)⁻¹ * ⟪deriv (planarCurveNormal γ) θ, planarCurveTangent γ θ⟫
+
 lemma planarCurveCurv_def (γ : ℝ → E2) (θ : ℝ) :
     planarCurveCurv γ θ =
       (planarCurveSpeed γ θ)⁻¹ * ⟪deriv (planarCurveNormal γ) θ, planarCurveTangent γ θ⟫ := rfl
@@ -216,26 +251,33 @@ variable {γ : ℝ → E2} {P : ℝ}
 lemma periodic_planarCurveSpeed (hper : Function.Periodic γ P) :
     Function.Periodic (planarCurveSpeed γ) P := fun θ ↦ by
   simp only [planarCurveSpeed_def, deriv_periodic hper θ]
+
 lemma periodic_planarCurveTangent (hper : Function.Periodic γ P) :
     Function.Periodic (planarCurveTangent γ) P := fun θ ↦ by
   simp only [planarCurveTangent_def, periodic_planarCurveSpeed hper θ, deriv_periodic hper θ]
+
 lemma periodic_planarCurveNormal (hper : Function.Periodic γ P) :
     Function.Periodic (planarCurveNormal γ) P := fun θ ↦ by
   simp only [planarCurveNormal_def, periodic_planarCurveTangent hper θ]
+
 lemma periodic_planarCurveCurv (hper : Function.Periodic γ P) :
     Function.Periodic (planarCurveCurv γ) P := fun θ ↦ by
   simp only [planarCurveCurv_def, periodic_planarCurveSpeed hper θ,
     deriv_periodic (periodic_planarCurveNormal hper) θ, periodic_planarCurveTangent hper θ]
+
 lemma contDiff_planarCurveSpeed {n : WithTop ℕ∞} (hγ : ContDiff ℝ (n + 1) γ)
     (hreg : ∀ θ, deriv γ θ ≠ 0) : ContDiff ℝ n (planarCurveSpeed γ) :=
   contDiff_iff_contDiffAt.mpr fun θ ↦ (contDiffAt_norm ℝ (hreg θ)).comp θ hγ.deriv'.contDiffAt
+
 lemma contDiff_planarCurveTangent {n : WithTop ℕ∞} (hγ : ContDiff ℝ (n + 1) γ)
     (hreg : ∀ θ, deriv γ θ ≠ 0) : ContDiff ℝ n (planarCurveTangent γ) :=
   ((contDiff_planarCurveSpeed hγ hreg).inv fun θ ↦
     (planarCurveSpeed_ne_zero_iff γ θ).mpr (hreg θ)).smul hγ.deriv'
+
 lemma contDiff_planarCurveNormal {n : WithTop ℕ∞} (hγ : ContDiff ℝ (n + 1) γ)
     (hreg : ∀ θ, deriv γ θ ≠ 0) : ContDiff ℝ n (planarCurveNormal γ) :=
   contDiff_planarOutward90.comp (contDiff_planarCurveTangent hγ hreg)
+
 lemma contDiff_planarCurveCurv {n : WithTop ℕ∞} (hγ : ContDiff ℝ (n + 2) γ)
     (hreg : ∀ θ, deriv γ θ ≠ 0) : ContDiff ℝ n (planarCurveCurv γ) := by
   have hγ1 : ContDiff ℝ (n + 1) γ := hγ.of_le (add_le_add le_rfl (by norm_num))
@@ -296,19 +338,23 @@ section ArcLength
 /-- Cumulative signed arclength $s(\theta) = \int_0^\theta \|\gamma'(t)\|\,dt$ along $\gamma$. -/
 noncomputable def curveCumArcLength (γ : ℝ → E2) (θ : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..θ, planarCurveSpeed γ t
+
 lemma curveCumArcLength_def (γ : ℝ → E2) (θ : ℝ) :
     curveCumArcLength γ θ = ∫ t in (0 : ℝ)..θ, planarCurveSpeed γ t := rfl
+
 @[simp, grind =] lemma curveCumArcLength_zero (γ : ℝ → E2) : curveCumArcLength γ 0 = 0 := by
   simp [curveCumArcLength_def]
 
 /-- Total perimeter $L = \int_0^P \|\gamma'(t)\|\,dt$ over one period $[0, P]$. -/
 noncomputable def curvePerimeter (γ : ℝ → E2) (P : ℝ) : ℝ := curveCumArcLength γ P
+
 lemma curvePerimeter_def (γ : ℝ → E2) (P : ℝ) :
     curvePerimeter γ P = curveCumArcLength γ P := rfl
 
 /-- Inverse arclength parametrization $\theta(s) = s^{-1}$ of $\gamma$. -/
 noncomputable def curveInvArcLength (γ : ℝ → E2) (s : ℝ) : ℝ :=
   Function.invFun (curveCumArcLength γ) s
+
 lemma curveInvArcLength_def (γ : ℝ → E2) (s : ℝ) :
     curveInvArcLength γ s = Function.invFun (curveCumArcLength γ) s := rfl
 
@@ -327,9 +373,11 @@ theorem hasStrictDerivAt_curveCumArcLength (hcont : Continuous (deriv γ)) (θ :
 theorem hasDerivAt_curveCumArcLength (hcont : Continuous (deriv γ)) (θ : ℝ) :
     HasDerivAt (curveCumArcLength γ) (planarCurveSpeed γ θ) θ :=
   (hasStrictDerivAt_curveCumArcLength hcont θ).hasDerivAt
+
 lemma deriv_curveCumArcLength (hcont : Continuous (deriv γ)) (θ : ℝ) :
     deriv (curveCumArcLength γ) θ = planarCurveSpeed γ θ :=
   (hasDerivAt_curveCumArcLength hcont θ).deriv
+
 lemma continuous_curveCumArcLength (hcont : Continuous (deriv γ)) :
     Continuous (curveCumArcLength γ) :=
   continuous_iff_continuousAt.mpr fun θ ↦ (hasDerivAt_curveCumArcLength hcont θ).continuousAt
@@ -419,17 +467,22 @@ section TubularGeometry
 /-- Tubular parametrization $\Phi(\theta, h) = \gamma(\theta) + h\,N(\theta)$ of a planar curve. -/
 noncomputable def planarTubeMap (γ : ℝ → E2) (θ h : ℝ) : E2 :=
   γ θ + h • planarCurveNormal γ θ
+
 lemma planarTubeMap_def (γ : ℝ → E2) (θ h : ℝ) :
     planarTubeMap γ θ h = γ θ + h • planarCurveNormal γ θ := rfl
+
 @[simp, grind =] lemma planarTubeMap_zero (γ : ℝ → E2) (θ : ℝ) : planarTubeMap γ θ 0 = γ θ := by
   simp [planarTubeMap_def]
+
 lemma planarTubeMap_add_period {γ : ℝ → E2} {P : ℝ} (hper : Function.Periodic γ P) (θ h : ℝ) :
     planarTubeMap γ (θ + P) h = planarTubeMap γ θ h := by
   rw [planarTubeMap_def, planarTubeMap_def, hper θ, periodic_planarCurveNormal hper θ]
+
 lemma planarTubeMap_add_zsmul {γ : ℝ → E2} {P : ℝ} (hper : Function.Periodic γ P) (θ h : ℝ)
     (k : ℤ) : planarTubeMap γ (θ + k * P) h = planarTubeMap γ θ h := by
   rw [planarTubeMap_def, planarTubeMap_def, periodic_add_int_mul hper θ k,
     periodic_add_int_mul (periodic_planarCurveNormal hper) θ k]
+
 lemma contDiff_planarTubeMap {γ : ℝ → E2} {n : WithTop ℕ∞} (hγ : ContDiff ℝ (n + 1) γ)
     (hreg : ∀ θ, deriv γ θ ≠ 0) : ContDiff ℝ n (fun p : ℝ × ℝ ↦ planarTubeMap γ p.1 p.2) :=
   ((hγ.of_le le_self_add).comp contDiff_fst).add
@@ -439,12 +492,16 @@ lemma contDiff_planarTubeMap {γ : ℝ → E2} {n : WithTop ℕ∞} (hγ : ContD
 x = \gamma(\theta) + h\,N(\theta)\}$. -/
 def planarOpenTube (γ : ℝ → E2) (R : ℝ) : Set E2 :=
   {x | ∃ θ h, |h| < R ∧ x = planarTubeMap γ θ h}
+
 lemma planarOpenTube_def (γ : ℝ → E2) (R : ℝ) :
     planarOpenTube γ R = {x | ∃ θ h, |h| < R ∧ x = planarTubeMap γ θ h} := rfl
+
 @[simp, grind =] lemma mem_planarOpenTube_iff {γ : ℝ → E2} {R : ℝ} {x : E2} :
     x ∈ planarOpenTube γ R ↔ ∃ θ h, |h| < R ∧ x = planarTubeMap γ θ h := Iff.rfl
+
 lemma planarTubeMap_mem_planarOpenTube {γ : ℝ → E2} {θ h R : ℝ} (hh : |h| < R) :
     planarTubeMap γ θ h ∈ planarOpenTube γ R := ⟨θ, h, hh, rfl⟩
+
 lemma curve_mem_planarOpenTube {γ : ℝ → E2} {R : ℝ} (hR : 0 < R) (θ : ℝ) :
     γ θ ∈ planarOpenTube γ R := ⟨θ, 0, by simpa using hR, (planarTubeMap_zero γ θ).symm⟩
 
@@ -452,6 +509,7 @@ lemma curve_mem_planarOpenTube {γ : ℝ → E2} {R : ℝ} (hR : 0 < R) (θ : �
 of a tubular representation $x = \gamma(\theta) + h\,N(\theta)$ with $|h| < R$. -/
 noncomputable def planarCurveSignedDist (γ : ℝ → E2) (R : ℝ) (x : E2) : ℝ :=
   (Classical.epsilon fun p : ℝ × ℝ ↦ |p.2| < R ∧ x = planarTubeMap γ p.1 p.2).2
+
 lemma planarCurveSignedDist_def (γ : ℝ → E2) (R : ℝ) (x : E2) :
     planarCurveSignedDist γ R x =
       (Classical.epsilon fun p : ℝ × ℝ ↦ |p.2| < R ∧ x = planarTubeMap γ p.1 p.2).2 := rfl
@@ -460,9 +518,11 @@ lemma planarCurveSignedDist_def (γ : ℝ → E2) (R : ℝ) (x : E2) :
 of a tubular representation $x = \gamma(\theta) + h\,N(\theta)$ with $|h| < R$. -/
 noncomputable def planarCurveAngleProj (γ : ℝ → E2) (R : ℝ) (x : E2) : ℝ :=
   (Classical.epsilon fun p : ℝ × ℝ ↦ |p.2| < R ∧ x = planarTubeMap γ p.1 p.2).1
+
 lemma planarCurveAngleProj_def (γ : ℝ → E2) (R : ℝ) (x : E2) :
     planarCurveAngleProj γ R x =
       (Classical.epsilon fun p : ℝ × ℝ ↦ |p.2| < R ∧ x = planarTubeMap γ p.1 p.2).1 := rfl
+
 lemma planarCurveTubeCoords_spec {γ : ℝ → E2} {R : ℝ} {x : E2} (hx : x ∈ planarOpenTube γ R) :
     |planarCurveSignedDist γ R x| < R ∧
       x = planarTubeMap γ (planarCurveAngleProj γ R x) (planarCurveSignedDist γ R x) := by
@@ -475,6 +535,7 @@ lemma planarCurveTubeCoords_spec {γ : ℝ → E2} {R : ℝ} {x : E2} (hx : x �
 along normal rays of $\gamma$. -/
 noncomputable def planarCurveArcWave (γ : ℝ → E2) (R : ℝ) (g : ℝ → ℝ) (x : E2) (t : ℝ) : ℝ :=
   g (curveCumArcLength γ (planarCurveAngleProj γ R x) - t)
+
 lemma planarCurveArcWave_def (γ : ℝ → E2) (R : ℝ) (g : ℝ → ℝ) (x : E2) (t : ℝ) :
     planarCurveArcWave γ R g x t = g (curveCumArcLength γ (planarCurveAngleProj γ R x) - t) := rfl
 
@@ -501,6 +562,7 @@ lemma one_add_mul_planarCurveCurv_pos {γ : ℝ → E2} {h R θ : ℝ} (hh : |h|
   have h1 : |h * planarCurveCurv γ θ| < 1 := by
     rw [abs_mul]; exact (mul_le_mul_of_nonneg_right hh.le (abs_nonneg _)).trans_lt hκ
   linarith [(abs_lt.mp h1).1]
+
 lemma planarTubeJac_pos {γ : ℝ → E2} {h R θ : ℝ} (hreg : deriv γ θ ≠ 0) (hh : |h| < R)
     (hκ : R * |planarCurveCurv γ θ| < 1) :
     0 < planarCurveSpeed γ θ * (1 + h * planarCurveCurv γ θ) :=
@@ -880,27 +942,34 @@ lemma contDiff_unitCircle {n : WithTop ℕ∞} : ContDiff ℝ n (planarPolarPoin
   rw [contDiff_piLp]; intro i; fin_cases i
   · simpa [planarPolarPoint_zero_apply] using Real.contDiff_cos (n := n)
   · simpa [planarPolarPoint_one_apply] using Real.contDiff_sin (n := n)
+
 lemma periodic_unitCircle : Function.Periodic (planarPolarPoint 1) (2 * Real.pi) := fun θ ↦
   ext_fin2 (by simp [planarPolarPoint_zero_apply, Real.cos_add_two_pi])
     (by simp [planarPolarPoint_one_apply, Real.sin_add_two_pi])
+
 lemma hasDerivAt_unitCircle (θ : ℝ) :
     HasDerivAt (planarPolarPoint 1) (WithLp.toLp 2 ![-Real.sin θ, Real.cos θ]) θ :=
   hasDerivAt_fin2 (by simpa [planarPolarPoint_zero_apply] using Real.hasDerivAt_cos θ)
     (by simpa [planarPolarPoint_one_apply] using Real.hasDerivAt_sin θ)
+
 lemma deriv_unitCircle (θ : ℝ) :
     deriv (planarPolarPoint 1) θ = WithLp.toLp 2 ![-Real.sin θ, Real.cos θ] :=
   (hasDerivAt_unitCircle θ).deriv
+
 lemma planarCurveSpeed_unitCircle (θ : ℝ) : planarCurveSpeed (planarPolarPoint 1) θ = 1 := by
   have hsq : ‖deriv (planarPolarPoint 1) θ‖ ^ 2 = 1 := by
     rw [norm_sq_fin2, deriv_unitCircle]
     change (-Real.sin θ) ^ 2 + Real.cos θ ^ 2 = 1; nlinarith [Real.sin_sq_add_cos_sq θ]
   rw [planarCurveSpeed_def]; nlinarith [norm_nonneg (deriv (planarPolarPoint 1) θ)]
+
 lemma deriv_unitCircle_ne_zero (θ : ℝ) : deriv (planarPolarPoint 1) θ ≠ 0 :=
   (planarCurveSpeed_ne_zero_iff (planarPolarPoint 1) θ).mp
     (by rw [planarCurveSpeed_unitCircle]; exact one_ne_zero)
+
 lemma planarCurveTangent_unitCircle (θ : ℝ) :
     planarCurveTangent (planarPolarPoint 1) θ = WithLp.toLp 2 ![-Real.sin θ, Real.cos θ] := by
   rw [planarCurveTangent_def, planarCurveSpeed_unitCircle, inv_one, one_smul, deriv_unitCircle]
+
 lemma planarCurveNormal_unitCircle (θ : ℝ) :
     planarCurveNormal (planarPolarPoint 1) θ = planarPolarPoint 1 θ := by
   refine ext_fin2 ?_ ?_

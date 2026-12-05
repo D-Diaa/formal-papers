@@ -231,6 +231,7 @@ instance instSMulCommClass : SMulCommClass G k (CocycleExtSpace ρ₁ ρ₂ c) w
 @[simp, grind =] theorem fst_smul_group (g : G) (x : CocycleExtSpace ρ₁ ρ₂ c) :
     (g • x).fst = (ρ₁ g : Matrix d₁ d₁ k) *ᵥ x.fst +
       ((c : G → BlockGMAAdjoint ρ₁ ρ₂ k) g).toMatrix *ᵥ ((ρ₂ g : Matrix d₂ d₂ k) *ᵥ x.snd) := by rfl
+
 @[simp, grind =] theorem snd_smul_group (g : G) (x : CocycleExtSpace ρ₁ ρ₂ c) :
     (g • x).snd = (ρ₂ g : Matrix d₂ d₂ k) *ᵥ x.snd := by rfl
 end CocycleExtSpace

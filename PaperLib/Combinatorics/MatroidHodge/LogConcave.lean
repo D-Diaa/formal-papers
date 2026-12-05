@@ -35,21 +35,26 @@ section SequenceDefs
 $0 \le i \le j \le k < n$ satisfy $0 < a_i$ and $0 < a_k$, one also has $0 < a_j$. -/
 def HasNoInternalZerosFin {R : Type*} [Zero R] [Preorder R] {n : ℕ} (a : Fin n → R) : Prop :=
   ∀ ⦃i j k : Fin n⦄, i ≤ j → j ≤ k → 0 < a i → 0 < a k → 0 < a j
+
 /-- Definitional equation for `HasNoInternalZerosFin`. -/
 lemma hasNoInternalZerosFin_def {R : Type*} [Zero R] [Preorder R] {n : ℕ} (a : Fin n → R) :
     HasNoInternalZerosFin a = (∀ ⦃i j k : Fin n⦄, i ≤ j → j ≤ k → 0 < a i → 0 < a k → 0 < a j) :=
   rfl
+
 /-- Characterization of `HasNoInternalZerosFin`. -/
 @[simp, grind =]
 lemma hasNoInternalZerosFin_iff {R : Type*} [Zero R] [Preorder R] {n : ℕ} {a : Fin n → R} :
     HasNoInternalZerosFin a ↔ ∀ ⦃i j k : Fin n⦄, i ≤ j → j ≤ k → 0 < a i → 0 < a k → 0 < a j :=
   Iff.rfl
+
 /-- Every strictly positive finite sequence has no internal zeros. -/
 theorem hasNoInternalZerosFin_of_pos {R : Type*} [Zero R] [Preorder R] {n : ℕ}
     {a : Fin n → R} (ha : ∀ i, 0 < a i) : HasNoInternalZerosFin a := fun _ j _ _ _ _ _ ↦ ha j
+
 /-- Any constant finite sequence has no internal zeros. -/
 theorem hasNoInternalZerosFin_const {R : Type*} [Zero R] [Preorder R] (n : ℕ) (c : R) :
     HasNoInternalZerosFin (fun _ : Fin n ↦ c) := fun _ _ _ _ _ hc _ ↦ hc
+
 /-- Reversing a finite sequence via `Fin.rev` preserves `HasNoInternalZerosFin`. -/
 theorem hasNoInternalZerosFin_comp_rev_iff {R : Type*} [Zero R] [Preorder R] {n : ℕ}
     {a : Fin n → R} : HasNoInternalZerosFin (a ∘ Fin.rev) ↔ HasNoInternalZerosFin a := by
@@ -59,25 +64,31 @@ theorem hasNoInternalZerosFin_comp_rev_iff {R : Type*} [Zero R] [Preorder R] {n 
   have hak' : 0 < (a ∘ Fin.rev) k.rev := by simpa only [Function.comp_apply, Fin.rev_rev] using hak
   simpa only [Function.comp_apply, Fin.rev_rev] using
     h (Fin.rev_le_rev.mpr hjk) (Fin.rev_le_rev.mpr hij) hak' hai'
+
 /-- A finite sequence $a : \mathrm{Fin}\, n \to R$ is log-concave if $a_k a_{k + 2} \le a_{k + 1}^2$
 for every $k \in \mathbb{N}$ with $k + 2 < n$. -/
 def IsLogConcaveFin {R : Type*} [Monoid R] [Preorder R] {n : ℕ} (a : Fin n → R) : Prop :=
   ∀ (k : ℕ) (hk : k + 2 < n), a ⟨k, by omega⟩ * a ⟨k + 2, hk⟩ ≤ a ⟨k + 1, by omega⟩ ^ 2
+
 /-- Definitional equation for `IsLogConcaveFin`. -/
 lemma isLogConcaveFin_def {R : Type*} [Monoid R] [Preorder R] {n : ℕ} (a : Fin n → R) :
     IsLogConcaveFin a = (∀ (k : ℕ) (hk : k + 2 < n),
       a ⟨k, by omega⟩ * a ⟨k + 2, hk⟩ ≤ a ⟨k + 1, by omega⟩ ^ 2) := rfl
+
 /-- Characterization of `IsLogConcaveFin`. -/
 @[simp, grind =]
 lemma isLogConcaveFin_iff {R : Type*} [Monoid R] [Preorder R] {n : ℕ} {a : Fin n → R} :
     IsLogConcaveFin a ↔ ∀ (k : ℕ) (hk : k + 2 < n),
       a ⟨k, by omega⟩ * a ⟨k + 2, hk⟩ ≤ a ⟨k + 1, by omega⟩ ^ 2 := Iff.rfl
+
 /-- Every sequence of length at most $2$ is log-concave. -/
 theorem isLogConcaveFin_of_le_two {R : Type*} [Monoid R] [Preorder R] {n : ℕ} (hn : n ≤ 2)
     (a : Fin n → R) : IsLogConcaveFin a := fun _ hk ↦ absurd hk (by omega)
+
 /-- Every constant sequence in a commutative monoid with preorder is log-concave. -/
 theorem isLogConcaveFin_const {R : Type*} [CommMonoid R] [Preorder R] (n : ℕ) (c : R) :
     IsLogConcaveFin (fun _ : Fin n ↦ c) := fun _ _ ↦ by rw [sq]
+
 /-- Reversing a finite sequence in a commutative monoid via `Fin.rev` preserves
 `IsLogConcaveFin`. -/
 theorem isLogConcaveFin_comp_rev_iff {R : Type*} [CommMonoid R] [Preorder R] {n : ℕ}
@@ -95,6 +106,7 @@ theorem isLogConcaveFin_comp_rev_iff {R : Type*} [CommMonoid R] [Preorder R] {n 
     rw [h0, h1, h2, mul_comm]; exact hb (n - 1 - (k + 2)) hk'
   exact ⟨fun h ↦ (funext fun i ↦ by simp : (a ∘ Fin.rev) ∘ Fin.rev = a) ▸ aux (a ∘ Fin.rev) h,
     aux a⟩
+
 /-- Pointwise multiplication preserves `IsLogConcaveFin` for nonnegative sequences over an ordered
 commutative semiring. -/
 theorem IsLogConcaveFin.mul {R : Type*} [CommSemiring R] [PartialOrder R] [IsOrderedRing R]
@@ -106,6 +118,7 @@ theorem IsLogConcaveFin.mul {R : Type*} [CommSemiring R] [PartialOrder R] [IsOrd
     _ ≤ (a ⟨k + 1, by omega⟩ ^ 2) * (b ⟨k + 1, by omega⟩ ^ 2) :=
         mul_le_mul (ha k hk) (hb k hk) (mul_nonneg (hb0 _) (hb0 _)) (pow_nonneg (ha0 _) 2)
     _ = (a ⟨k + 1, by omega⟩ * b ⟨k + 1, by omega⟩) ^ 2 := by ring
+
 /-- Scaling a log-concave sequence by a scalar with nonnegative square preserves log-concavity. -/
 theorem IsLogConcaveFin.const_mul {R : Type*} [CommSemiring R] [PartialOrder R] [IsOrderedRing R]
     {n : ℕ} {a : Fin n → R} (ha : IsLogConcaveFin a) {c : R} (hc : 0 ≤ c ^ 2) :
@@ -114,6 +127,7 @@ theorem IsLogConcaveFin.const_mul {R : Type*} [CommSemiring R] [PartialOrder R] 
       = c ^ 2 * (a ⟨k, by omega⟩ * a ⟨k + 2, hk⟩) := by ring
     _ ≤ c ^ 2 * (a ⟨k + 1, by omega⟩ ^ 2) := mul_le_mul_of_nonneg_left (ha k hk) hc
     _ = (c * a ⟨k + 1, by omega⟩) ^ 2 := by ring
+
 /-- A sequence $b : \mathrm{Fin}\, (d + 1) \to R$ is ultra-log-concave of order $d$ if for every
 $k \in \mathbb{N}$ with $k + 2 \le d$,
 $\binom{d}{k + 1}^2 b_k b_{k + 2} \le \binom{d}{k} \binom{d}{k + 2} b_{k + 1}^2$. -/
@@ -122,12 +136,14 @@ def IsUltraLogConcaveFin {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
   ∀ (k : ℕ) (hk : k + 2 ≤ d),
     ((d.choose (k + 1) : R) ^ 2) * (b ⟨k, by omega⟩ * b ⟨k + 2, by omega⟩) ≤
       (d.choose k : R) * (d.choose (k + 2) : R) * (b ⟨k + 1, by omega⟩ ^ 2)
+
 /-- Definitional equation for `IsUltraLogConcaveFin`. -/
 lemma isUltraLogConcaveFin_def {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
     (b : Fin (d + 1) → R) : IsUltraLogConcaveFin b =
       (∀ (k : ℕ) (hk : k + 2 ≤ d),
         ((d.choose (k + 1) : R) ^ 2) * (b ⟨k, by omega⟩ * b ⟨k + 2, by omega⟩) ≤
           (d.choose k : R) * (d.choose (k + 2) : R) * (b ⟨k + 1, by omega⟩ ^ 2)) := rfl
+
 /-- Characterization of `IsUltraLogConcaveFin`. -/
 @[simp, grind =]
 lemma isUltraLogConcaveFin_iff {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
@@ -135,10 +151,12 @@ lemma isUltraLogConcaveFin_iff {R : Type*} [CommSemiring R] [Preorder R] {d : �
       ∀ (k : ℕ) (hk : k + 2 ≤ d),
         ((d.choose (k + 1) : R) ^ 2) * (b ⟨k, by omega⟩ * b ⟨k + 2, by omega⟩) ≤
           (d.choose k : R) * (d.choose (k + 2) : R) * (b ⟨k + 1, by omega⟩ ^ 2) := Iff.rfl
+
 /-- Every sequence of order $d \le 1$ is vacuously ultra-log-concave. -/
 theorem isUltraLogConcaveFin_of_le_one {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
     (hd : d ≤ 1) (b : Fin (d + 1) → R) : IsUltraLogConcaveFin b :=
   fun _ hk ↦ absurd hk (by omega)
+
 /-- Reversing $b : \mathrm{Fin}\, (d + 1) \to R$ via `Fin.rev` preserves `IsUltraLogConcaveFin`. -/
 theorem isUltraLogConcaveFin_comp_rev_iff {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
     {b : Fin (d + 1) → R} : IsUltraLogConcaveFin (b ∘ Fin.rev) ↔ IsUltraLogConcaveFin b := by
@@ -174,17 +192,20 @@ def HasLogConcaveCoeffsAt {R : Type*} [CommSemiring R] [Preorder R] (d : ℕ) (p
   p.degree ≤ d ∧ (∀ i : Fin (d + 1), 0 ≤ p.coeff i) ∧
     HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ p.coeff i) ∧
     IsLogConcaveFin (fun i : Fin (d + 1) ↦ p.coeff i)
+
 /-- Definitional equation for `Polynomial.HasLogConcaveCoeffsAt`. -/
 lemma hasLogConcaveCoeffsAt_def {R : Type*} [CommSemiring R] [Preorder R] (d : ℕ) (p : R[X]) :
     p.HasLogConcaveCoeffsAt d = (p.degree ≤ d ∧ (∀ i : Fin (d + 1), 0 ≤ p.coeff i) ∧
       HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ p.coeff i) ∧
       IsLogConcaveFin (fun i : Fin (d + 1) ↦ p.coeff i)) := rfl
+
 /-- Characterization of `Polynomial.HasLogConcaveCoeffsAt`. -/
 @[simp, grind =]
 lemma hasLogConcaveCoeffsAt_iff {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ} {p : R[X]} :
     p.HasLogConcaveCoeffsAt d ↔ p.degree ≤ d ∧ (∀ i : Fin (d + 1), 0 ≤ p.coeff i) ∧
       HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ p.coeff i) ∧
       IsLogConcaveFin (fun i : Fin (d + 1) ↦ p.coeff i) := Iff.rfl
+
 /-- A univariate polynomial $p \in R[X]$ has ultra-log-concave coefficients of order $d$ if
 $\deg(p) \le d$ and $(p_0, \dots, p_d)$ is nonnegative, internal-zero-free, and ultra-log-concave
 of order $d$. -/
@@ -193,12 +214,14 @@ def HasUltraLogConcaveCoeffsAt {R : Type*} [CommSemiring R] [Preorder R] (d : �
   p.degree ≤ d ∧ (∀ i : Fin (d + 1), 0 ≤ p.coeff i) ∧
     HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ p.coeff i) ∧
     IsUltraLogConcaveFin (fun i : Fin (d + 1) ↦ p.coeff i)
+
 /-- Definitional equation for `Polynomial.HasUltraLogConcaveCoeffsAt`. -/
 lemma hasUltraLogConcaveCoeffsAt_def {R : Type*} [CommSemiring R] [Preorder R] (d : ℕ)
     (p : R[X]) : p.HasUltraLogConcaveCoeffsAt d =
       (p.degree ≤ d ∧ (∀ i : Fin (d + 1), 0 ≤ p.coeff i) ∧
         HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ p.coeff i) ∧
         IsUltraLogConcaveFin (fun i : Fin (d + 1) ↦ p.coeff i)) := rfl
+
 /-- Characterization of `Polynomial.HasUltraLogConcaveCoeffsAt`. -/
 @[simp, grind =]
 lemma hasUltraLogConcaveCoeffsAt_iff {R : Type*} [CommSemiring R] [Preorder R] {d : ℕ}
@@ -216,12 +239,14 @@ namespace Nat
 /-- Adjacent binomial coefficient identity $(d - k) \binom{d}{k} = (k + 1) \binom{d}{k + 1}$. -/
 theorem sub_mul_choose_eq (d k : ℕ) : (d - k) * d.choose k = (k + 1) * d.choose (k + 1) := by
   linarith [Nat.choose_succ_right_eq d k]
+
 /-- Shifted adjacent binomial coefficient identity
 $(k + 2) \binom{d}{k + 2} = (d - k - 1) \binom{d}{k + 1}$. -/
 theorem add_two_mul_choose_add_two_eq (d k : ℕ) :
     (k + 2) * d.choose (k + 2) = (d - k - 1) * d.choose (k + 1) := by
   have h := Nat.choose_succ_right_eq d (k + 1)
   rw [Nat.sub_add_eq] at h; linarith
+
 /-- Squared binomial ratio identity
 $(k + 2)(d - k) \binom{d}{k} \binom{d}{k + 2} = (k + 1)(d - k - 1) \binom{d}{k + 1}^2$. -/
 theorem binomial_ratio_sq_eq (d k : ℕ) :
@@ -281,6 +306,7 @@ theorem isUltraLogConcaveFin_iff_cleared {R : Type*} [CommRing R] [LinearOrder R
       _ = ((k + 2 : R) * (d - k : ℕ)) *
             ((d.choose k : R) * (d.choose (k + 2) : R) * (b ⟨k + 1, by omega⟩ ^ 2)) := by
             rw [← hbin k]; ring
+
 /-- Every ultra-log-concave sequence over a linearly ordered integral domain is log-concave. -/
 theorem IsUltraLogConcaveFin.isLogConcaveFin {R : Type*} [CommRing R] [LinearOrder R]
     [IsStrictOrderedRing R] {d : ℕ} {b : Fin (d + 1) → R}
@@ -295,25 +321,30 @@ theorem IsUltraLogConcaveFin.isLogConcaveFin {R : Type*} [CommRing R] [LinearOrd
     simpa only [Nat.cast_add, Nat.cast_ofNat] using mul_pos h1 h2
   exact le_of_mul_le_mul_left
     ((hb k (by omega)).trans (mul_le_mul_of_nonneg_right hcoef (sq_nonneg _))) hpos_kd
+
 /-- Every polynomial with ultra-log-concave coefficients of order $d$ over a linearly ordered
 integral domain also has log-concave coefficients up to degree $d$. -/
 theorem Polynomial.HasUltraLogConcaveCoeffsAt.hasLogConcaveCoeffsAt {R : Type*} [CommRing R]
     [LinearOrder R] [IsStrictOrderedRing R] {d : ℕ} {p : R[X]}
     (hp : p.HasUltraLogConcaveCoeffsAt d) : p.HasLogConcaveCoeffsAt d :=
   ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.isLogConcaveFin⟩
+
 /-- The binomial sequence $i \mapsto \binom{d}{i}$ is ultra-log-concave of order $d$. -/
 theorem isUltraLogConcaveFin_choose (R : Type*) [CommSemiring R] [Preorder R] (d : ℕ) :
     IsUltraLogConcaveFin (fun i : Fin (d + 1) ↦ (d.choose i : R)) :=
   fun _ _ ↦ le_of_eq (by dsimp only; ring)
+
 /-- The binomial sequence $i \mapsto \binom{d}{i}$ has no internal zeros. -/
 theorem hasNoInternalZerosFin_choose (R : Type*) [Semiring R] [PartialOrder R]
     [IsStrictOrderedRing R] (d : ℕ) :
     HasNoInternalZerosFin (fun i : Fin (d + 1) ↦ (d.choose i : R)) :=
   hasNoInternalZerosFin_of_pos fun i ↦ by exact_mod_cast Nat.choose_pos (Nat.lt_succ_iff.mp i.2)
+
 /-- Separation witness: $(1, 1, 1) : \mathrm{Fin}\, 3 \to \mathbb{Z}$ is log-concave. -/
 theorem isLogConcaveFin_ones_fin3 : IsLogConcaveFin (![1, 1, 1] : Fin 3 → ℤ) := by
   intro k hk; obtain rfl : k = 0 := by omega
   norm_num
+
 /-- Separation witness: $(1, 1, 1) : \mathrm{Fin}\, 3 \to \mathbb{Z}$ is nonnegative,
 internal-zero-free, and log-concave, yet not ultra-log-concave of order $2$. -/
 theorem not_isUltraLogConcaveFin_ones_fin3 :
@@ -324,10 +355,12 @@ theorem not_isUltraLogConcaveFin_ones_fin3 :
   refine ⟨by decide, by rw [hasNoInternalZerosFin_iff]; decide, isLogConcaveFin_ones_fin3,
     fun h ↦ ?_⟩
   have h0 := h 0 (le_refl 2); norm_num [Nat.choose] at h0
+
 /-- Non-vacuity witness for `IsUltraLogConcaveFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_isUltraLogConcaveFin :
     ∃ (d : ℕ) (b : Fin (d + 1) → ℤ), Nontrivial (Fin (d + 1)) ∧ IsUltraLogConcaveFin b :=
   ⟨2, fun i ↦ (Nat.choose 2 i : ℤ), inferInstance, isUltraLogConcaveFin_choose ℤ 2⟩
+
 /-- Non-tautology witness for `IsUltraLogConcaveFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_not_isUltraLogConcaveFin :
     ∃ (d : ℕ) (b : Fin (d + 1) → ℤ), Nontrivial (Fin (d + 1)) ∧ ¬ IsUltraLogConcaveFin b :=
@@ -342,29 +375,35 @@ section SlopeAndUnimodality
 /-- Zero-extension of $a : \mathrm{Fin}\, n \to R$ to $\mathbb{Z} \to R$. -/
 def zeroExtendFin {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) (z : ℤ) : R :=
   if 0 ≤ z then if hn : z.natAbs < n then a ⟨z.natAbs, hn⟩ else 0 else 0
+
 /-- Definitional equation for `zeroExtendFin`. -/
 lemma zeroExtendFin_def {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) (z : ℤ) :
     zeroExtendFin a z =
       if 0 ≤ z then if hn : z.natAbs < n then a ⟨z.natAbs, hn⟩ else 0 else 0 := rfl
+
 /-- Evaluating `zeroExtendFin a` at an in-range natural number recovers the sequence entry. -/
 @[simp, grind =]
 lemma zeroExtendFin_natCast {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) {k : ℕ} (hk : k < n) :
     zeroExtendFin a (k : ℤ) = a ⟨k, hk⟩ := by simp [zeroExtendFin, hk]
+
 /-- `zeroExtendFin a` vanishes at negative integers. -/
 @[simp, grind =]
 lemma zeroExtendFin_of_neg {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) {z : ℤ} (hz : z < 0) :
     zeroExtendFin a z = 0 := by
   rw [zeroExtendFin, ite_eq_right_iff.mpr fun h0 ↦ absurd h0 (not_le.mpr hz)]
+
 /-- `zeroExtendFin a` vanishes at integers `z ≥ n`. -/
 @[simp, grind =]
 lemma zeroExtendFin_of_le {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) {z : ℤ}
     (hz : (n : ℤ) ≤ z) : zeroExtendFin a z = 0 := by
   rw [zeroExtendFin]; split_ifs with h0 hn <;> [omega; rfl; rfl]
+
 /-- Nonnegativity of `a` passes to its `ℤ`-zero-extension `zeroExtendFin a`. -/
 lemma zeroExtendFin_nonneg {R : Type*} [Zero R] [Preorder R] {n : ℕ} {a : Fin n → R}
     (ha0 : ∀ i, 0 ≤ a i) (z : ℤ) : 0 ≤ zeroExtendFin a z := by
   rw [zeroExtendFin]; split_ifs with h0 hn <;>
     [exact ha0 ⟨z.natAbs, hn⟩; exact le_rfl; exact le_rfl]
+
 /-- Absence of internal zeros passes from `a` to its `ℤ`-zero-extension `zeroExtendFin a`. -/
 lemma HasNoInternalZerosFin.zeroExtendFin {R : Type*} [Zero R] [Preorder R] {n : ℕ}
     {a : Fin n → R} (ha : HasNoInternalZerosFin a) {x y z : ℤ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -415,6 +454,7 @@ theorem IsLogConcaveFin.mul_sub_one_add_one_le {n : ℕ} {a : Fin n → R}
         _ ≤ a ⟨i, by omega⟩ * (a ⟨m + 1, hm1⟩ ^ 2) :=
             mul_le_mul_of_nonneg_left (hlc m hj) (ha0 _)
         _ = a ⟨m + 1, hm1⟩ * (a ⟨i, by omega⟩ * a ⟨m + 1, hm1⟩) := by ring
+
 /-- Zero-extended $2 \times 2$ minor monotonicity: for $A = \mathrm{zeroExtendFin}\, a :
 \mathbb{Z} \to R$ and any integers $i \le j$, $A_{i - 1} A_{j + 1} \le A_i A_j$. -/
 theorem IsLogConcaveFin.zeroExtendFin_mul_le {n : ℕ} {a : Fin n → R}
@@ -436,6 +476,7 @@ theorem IsLogConcaveFin.zeroExtendFin_mul_le {n : ℕ} {a : Fin n → R}
         rw [show ((nj : ℤ) + 1) = ((nj + 1 : ℕ) : ℤ) by omega, zeroExtendFin_natCast a (by omega)]
       rw [hni1, hnj1, zeroExtendFin_natCast a (by omega), zeroExtendFin_natCast a (by omega)]
       exact hlc.mul_sub_one_add_one_le ha0 hnoz (by omega) (by omega) (by omega)
+
 /-- Descent persistence under non-strict step with positive right endpoint: if $a_{i + 1} \le a_i$
 and $0 < a_{i + 1}$, then $a_{j + 1} \le a_j$ for every $i \le j$ with $j + 1 < n$. -/
 theorem IsLogConcaveFin.le_of_le_succ_of_pos {n : ℕ} {a : Fin n → R}
@@ -450,6 +491,7 @@ theorem IsLogConcaveFin.le_of_le_succ_of_pos {n : ℕ} {a : Fin n → R}
       Fin.ext (by simp only; omega)] at hminor
     exact le_of_mul_le_mul_left
       (hminor.trans (mul_le_mul_of_nonneg_right hstep (ha0 _))) (hpos.trans_le hstep)
+
 /-- Descent persistence under strict descent: if $a_{i + 1} < a_i$, then $a_{j + 1} \le a_j$ for
 every $i \le j$ with $j + 1 < n$. -/
 theorem IsLogConcaveFin.le_of_lt_succ {n : ℕ} {a : Fin n → R}
@@ -467,6 +509,7 @@ theorem IsLogConcaveFin.le_of_lt_succ {n : ℕ} {a : Fin n → R}
           (Fin.mk_le_mk.mpr (by omega)) hipos hjpos) hi1_0.symm) (ha0 _)
       rw [hj1_0]; exact ha0 _
   · exact hlc.le_of_le_succ_of_pos ha0 hnoz hij hj hlt.le hi1_pos
+
 /-- **Unimodality of Nonnegative Internal-Zero-Free Log-Concave Sequences**: every nonempty
 nonnegative finite sequence over a linearly ordered integral domain without internal zeros that is
 log-concave is unimodal. -/
@@ -504,31 +547,38 @@ theorem IsLogConcaveFin.isUnimodalFin {n : ℕ} (hn : 0 < n) {a : Fin n → R}
       rcases eq_or_lt_of_le (ha0 ⟨m.1 + 1, hm1_lt⟩) with hm1_0 | hm1_pos
       · exact hlc.le_of_lt_succ ha0 hnoz hmj hj (hm1_0 ▸ hmpos)
       · exact hlc.le_of_le_succ_of_pos ha0 hnoz hmj hj (hm_eq ▸ hle_M ⟨m.1 + 1, hm1_lt⟩) hm1_pos
+
 /-- Sharpness witness: $(1, 0, 0, 1) : \mathrm{Fin}\, 4 \to \mathbb{Z}$ is log-concave. -/
 theorem isLogConcaveFin_gap_fin4 : IsLogConcaveFin (![1, 0, 0, 1] : Fin 4 → ℤ) := by
   intro k hk; rcases eq_or_lt_of_le (by omega : k ≤ 1) with rfl | hk0
   · norm_num
   · obtain rfl : k = 0 := by omega
     norm_num
+
 /-- Sharpness witness: $(1, 0, 0, 1) : \mathrm{Fin}\, 4 \to \mathbb{Z}$ has internal zeros. -/
 theorem not_hasNoInternalZerosFin_gap_fin4 :
     ¬ HasNoInternalZerosFin (![1, 0, 0, 1] : Fin 4 → ℤ) := by
   rw [hasNoInternalZerosFin_iff]; decide
+
 /-- Sharpness witness: $(1, 0, 0, 1) : \mathrm{Fin}\, 4 \to \mathbb{Z}$ is not unimodal. -/
 theorem not_isUnimodalFin_gap_fin4 : ¬ IsUnimodalFin (![1, 0, 0, 1] : Fin 4 → ℤ) := by
   simp only [isUnimodalFin_iff, isModeOfFin_iff]; decide
+
 /-- Non-vacuity witness for `HasNoInternalZerosFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_hasNoInternalZerosFin :
     ∃ (n : ℕ) (a : Fin n → ℤ), Nontrivial (Fin n) ∧ HasNoInternalZerosFin a :=
   ⟨3, ![1, 1, 1], inferInstance, not_isUltraLogConcaveFin_ones_fin3.2.1⟩
+
 /-- Non-tautology witness for `HasNoInternalZerosFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_not_hasNoInternalZerosFin :
     ∃ (n : ℕ) (a : Fin n → ℤ), Nontrivial (Fin n) ∧ ¬ HasNoInternalZerosFin a :=
   ⟨4, ![1, 0, 0, 1], inferInstance, not_hasNoInternalZerosFin_gap_fin4⟩
+
 /-- Non-vacuity witness for `IsLogConcaveFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_isLogConcaveFin :
     ∃ (n : ℕ) (a : Fin n → ℤ), Nontrivial (Fin n) ∧ IsLogConcaveFin a :=
   ⟨3, ![1, 1, 1], inferInstance, isLogConcaveFin_ones_fin3⟩
+
 /-- Non-tautology witness for `IsLogConcaveFin` on a nontrivial carrier. -/
 theorem exists_nontrivial_not_isLogConcaveFin :
     ∃ (n : ℕ) (a : Fin n → ℤ), Nontrivial (Fin n) ∧ ¬ IsLogConcaveFin a := by
@@ -553,6 +603,7 @@ private lemma coeff_eq_zeroExtendFin {R : Type*} [Semiring R] {d : ℕ} {p : R[X
   · have hlt : d < z.natAbs := by omega
     exact (coeff_eq_zero_of_degree_lt (hp.trans_lt (WithBot.coe_lt_coe.mpr hlt))).symm
   · rfl
+
 private lemma coeff_mul_eq_sum_Icc_zeroExtendFin {R : Type*} [CommRing R] {m n : ℕ}
     {p q : R[X]} (hp : p.degree ≤ m) (hq : q.degree ≤ n) (k : ℕ) :
     (p * q).coeff k = ∑ i ∈ Icc (0 : ℤ) (m : ℤ),
@@ -587,6 +638,7 @@ private lemma coeff_mul_eq_sum_Icc_zeroExtendFin {R : Type*} [CommRing R] {m n :
   · refine (sum_subset (fun x hx ↦ by simp only [mem_Icc] at hx ⊢; omega) fun z hz hnot ↦ ?_).symm
     simp only [mem_Icc] at hz hnot
     rw [zeroExtendFin_of_le _ (by omega : ((m + 1 : ℕ) : ℤ) ≤ z), zero_mul]
+
 private lemma inv_sum_identity {R : Type*} [CommRing R] (A B : ℤ → R) (k N : ℤ)
     (hA_supp : ∀ z : ℤ, (z < 0 ∨ N < z) → A z = 0) :
     (∑ i ∈ Icc 0 N, A i * B (k + 1 - i)) ^ 2 -
@@ -664,6 +716,7 @@ private lemma inv_sum_identity {R : Type*} [CommRing R] (A B : ℤ → R) (k N :
   rw [show p.2 + 1 - 1 = p.2 by omega, show p.1 - 1 + 1 = p.1 by omega,
     show k + 1 - (p.2 + 1) = k - p.2 by omega, show k + 1 - (p.1 - 1) = k + 2 - p.1 by omega]
   ring
+
 private lemma hasNoInternalZerosFin_mul_coeffs {R : Type*} [CommRing R] [LinearOrder R]
     [IsStrictOrderedRing R] {m n : ℕ} {p q : R[X]}
     (hp_deg : p.degree ≤ m) (hq_deg : q.degree ≤ n)
@@ -794,6 +847,7 @@ private lemma ulc_cleared_cross_minor {R : Type*} [CommRing R] [LinearOrder R]
               (((k + 1 : R) * (m - 1 - k : ℕ)) * (b ⟨k + 1, by omega⟩ ^ 2)) := hmul1
         _ = ((k + 1 : R) * (m - k : ℕ) * b ⟨k + 1, by omega⟩) *
               (((k : R) * (m - 1 - k : ℕ)) * (b ⟨k, by omega⟩ * b ⟨k + 1, by omega⟩)) := by ring
+
 private lemma linear_factor_hasLogConcaveCoeffsAt_one {R : Type*} [CommSemiring R] [Preorder R]
     {u v : R} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     (C u * X + C v).HasLogConcaveCoeffsAt 1 := by
@@ -806,6 +860,7 @@ private lemma linear_factor_hasLogConcaveCoeffsAt_one {R : Type*} [CommSemiring 
   · fin_cases i <;> fin_cases j <;> fin_cases k
     all_goals first | exact hai | exact hak | exact absurd hij (by decide) |
       exact absurd hjk (by decide)
+
 private lemma coeff_linear_mul {R : Type*} [CommRing R] {m : ℕ} {p : R[X]}
     (hp : p.degree ≤ m) (u v : R) (r : ℕ) :
     ((C u * X + C v) * p).coeff r =
@@ -926,6 +981,7 @@ theorem HasUltraLogConcaveCoeffsAt.mul_linear {R : Type*} [CommRing R] [LinearOr
       (mul_nonneg (mul_nonneg (by positivity) (mul_nonneg hu hv)) hDc)) (sq_nonneg _)
   rw [← sub_nonneg]
   exact nonneg_of_mul_nonneg_right (hident.symm ▸ hnonneg_rhs) hpos_fac
+
 /-- The constant polynomial $1 \in R[X]$ has ultra-log-concave coefficients of order $0$. -/
 theorem hasUltraLogConcaveCoeffsAt_zero_one {R : Type*} [CommSemiring R] [PartialOrder R]
     [IsOrderedRing R] : (1 : R[X]).HasUltraLogConcaveCoeffsAt 0 := by
@@ -933,6 +989,7 @@ theorem hasUltraLogConcaveCoeffsAt_zero_one {R : Type*} [CommSemiring R] [Partia
     isUltraLogConcaveFin_of_le_one (Nat.zero_le 1) _⟩
   · fin_cases i; simp
   · fin_cases i; simpa using hi
+
 /-- **Ultra-Log-Concavity of Nonnegative Split Polynomials**: any product
 $\prod_{s \in \mathrm{Fin}\, d} (u_s X + v_s) \in R[X]$ with $u_s, v_s \ge 0$ over a linearly
 ordered integral domain has ultra-log-concave coefficients of order $d$. -/
@@ -946,12 +1003,14 @@ theorem hasUltraLogConcaveCoeffsAt_prod_linear {R : Type*} [CommRing R] [LinearO
     exact (ih (fun s ↦ u s.castSucc) (fun s ↦ v s.castSucc)
       (fun s ↦ hu s.castSucc) (fun s ↦ hv s.castSucc)).mul_linear
       (hu (Fin.last m)) (hv (Fin.last m))
+
 /-- Every product $\prod_{s \in \mathrm{Fin}\, d} (u_s X + v_s) \in R[X]$ with $u_s, v_s \ge 0$ over
 a linearly ordered integral domain has log-concave coefficients up to degree $d$. -/
 theorem hasLogConcaveCoeffsAt_prod_linear {R : Type*} [CommRing R] [LinearOrder R]
     [IsStrictOrderedRing R] (d : ℕ) (u v : Fin d → R) (hu : ∀ s, 0 ≤ u s) (hv : ∀ s, 0 ≤ v s) :
     (∏ s : Fin d, (C (u s) * X + C (v s))).HasLogConcaveCoeffsAt d :=
   (hasUltraLogConcaveCoeffsAt_prod_linear d u v hu hv).hasLogConcaveCoeffsAt
+
 /-- The coefficient tuple $(c_0, \dots, c_d)$ of any nonnegative split polynomial
 $\prod_{s \in \mathrm{Fin}\, d} (u_s X + v_s) \in R[X]$ ($u_s, v_s \ge 0$) is unimodal. -/
 theorem isUnimodalFin_prod_linear {R : Type*} [CommRing R] [LinearOrder R]
@@ -959,21 +1018,25 @@ theorem isUnimodalFin_prod_linear {R : Type*} [CommRing R] [LinearOrder R]
     IsUnimodalFin (fun i : Fin (d + 1) ↦ (∏ s : Fin d, (C (u s) * X + C (v s))).coeff i) := by
   obtain ⟨_, hc0, hc_noz, hc_lc⟩ := hasLogConcaveCoeffsAt_prod_linear d u v hu hv
   exact hc_lc.isUnimodalFin (Nat.succ_pos d) hc0 hc_noz
+
 /-- Degree-$2$ positive witness for `Polynomial.HasUltraLogConcaveCoeffsAt` over $\mathbb{Z}$. -/
 theorem exists_nontrivial_hasUltraLogConcaveCoeffsAt :
     ∃ p : ℤ[X], Nontrivial ℤ[X] ∧ p.HasUltraLogConcaveCoeffsAt 2 :=
   ⟨∏ _ : Fin 2, (C (1 : ℤ) * X + C 1), inferInstance,
     hasUltraLogConcaveCoeffsAt_prod_linear 2 _ _ (fun _ ↦ zero_le_one) (fun _ ↦ zero_le_one)⟩
+
 /-- Degree-$2$ negative witness for `Polynomial.HasUltraLogConcaveCoeffsAt` over $\mathbb{Z}$. -/
 theorem exists_nontrivial_not_hasUltraLogConcaveCoeffsAt :
     ∃ p : ℤ[X], Nontrivial ℤ[X] ∧ ¬ p.HasUltraLogConcaveCoeffsAt 2 := by
   refine ⟨X ^ 2 + X + 1, inferInstance, fun h ↦ ?_⟩
   have h0 := h.2.2.2 0 (le_refl 2); norm_num [Nat.choose, coeff_one, coeff_X] at h0
+
 /-- Degree-$2$ positive witness for `Polynomial.HasLogConcaveCoeffsAt` over $\mathbb{Z}$. -/
 theorem exists_nontrivial_hasLogConcaveCoeffsAt :
     ∃ p : ℤ[X], Nontrivial ℤ[X] ∧ p.HasLogConcaveCoeffsAt 2 :=
   ⟨∏ _ : Fin 2, (C (1 : ℤ) * X + C 1), inferInstance,
     hasLogConcaveCoeffsAt_prod_linear 2 _ _ (fun _ ↦ zero_le_one) (fun _ ↦ zero_le_one)⟩
+
 /-- Degree-$2$ negative witness for `Polynomial.HasLogConcaveCoeffsAt` over $\mathbb{Z}$. -/
 theorem exists_nontrivial_not_hasLogConcaveCoeffsAt :
     ∃ p : ℤ[X], Nontrivial ℤ[X] ∧ ¬ p.HasLogConcaveCoeffsAt 2 := by

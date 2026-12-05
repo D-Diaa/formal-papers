@@ -80,14 +80,19 @@ def realizedCols (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) : List ℕ 
 lemma realizedCols_def (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedCols s b φ =
       List.ofFn fun i : Fin b.length ↦ b[i] + s * #(φ.filter fun r ↦ r.1 < (i : ℕ)) := by rfl
+
 @[simp, grind =] lemma length_realizedCols (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     (realizedCols s b φ).length = b.length := by simp [realizedCols_def]
+
 @[simp, grind =] lemma realizedCols_zero (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedCols 0 b φ = b := by simp [realizedCols_def]
+
 @[simp, grind =] lemma realizedCols_nil (s : ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedCols s [] φ = [] := by simp [realizedCols_def]
+
 @[simp, grind =] lemma realizedCols_empty (s : ℕ) (b : List ℕ) :
     realizedCols s b ∅ = b := by simp [realizedCols_def]
+
 lemma getElem_realizedCols {s : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} {i : ℕ}
     (hi : i < b.length) :
     (realizedCols s b φ)[i]'(by simpa using hi) =
@@ -115,12 +120,16 @@ def realizedBoard (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) : Finset (
 
 lemma realizedBoard_def (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedBoard s b φ = columnBoard (realizedCols s b φ) := by rfl
+
 @[simp, grind =] lemma realizedBoard_zero (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedBoard 0 b φ = columnBoard b := by rw [realizedBoard_def, realizedCols_zero]
+
 @[simp, grind =] lemma realizedBoard_nil (s : ℕ) (φ : Finset (ℕ × ℕ)) :
     realizedBoard s [] φ = ∅ := by rw [realizedBoard_def, realizedCols_nil, columnBoard_nil]
+
 @[simp, grind =] lemma realizedBoard_empty (s : ℕ) (b : List ℕ) :
     realizedBoard s b ∅ = columnBoard b := by rw [realizedBoard_def, realizedCols_empty]
+
 lemma mem_realizedBoard {s : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ realizedBoard s b φ ↔
       ∃ hi : c.1 < b.length, c.2 < b[c.1] + s * #(φ.filter fun r ↦ r.1 < c.1) := by
@@ -172,13 +181,17 @@ def IsSRookPlacement (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) : Prop 
 
 lemma isSRookPlacement_def (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     IsSRookPlacement s b φ ↔ IsRookPlacement (realizedBoard s b φ) φ := Iff.rfl
+
 @[simp, grind =] lemma isSRookPlacement_iff {s : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} :
     IsSRookPlacement s b φ ↔ IsRookPlacement (realizedBoard s b φ) φ := Iff.rfl
+
 /-- Decidability of `PaperLib.RookBoard.IsSRookPlacement`. -/
 instance instDecidableIsSRookPlacement (s : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     Decidable (IsSRookPlacement s b φ) := decidable_of_iff' _ (isSRookPlacement_def s b φ)
+
 lemma isSRookPlacement_zero (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     IsSRookPlacement 0 b φ ↔ IsRookPlacement (columnBoard b) φ := by simp
+
 lemma isSRookPlacement_empty (s : ℕ) (b : List ℕ) : IsSRookPlacement s b ∅ := by simp
 
 /-- The finite set of all `s`-row-creation rook placements on `b`. -/
@@ -190,12 +203,14 @@ lemma sRookPlacements_def (s : ℕ) (b : List ℕ) :
     sRookPlacements s b =
       (Finset.range b.length ×ˢ Finset.range (b.foldr max 0 + s * b.length)).powerset.filter
         (IsSRookPlacement s b) := by rfl
+
 @[simp, grind =] lemma mem_sRookPlacements {s : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} :
     φ ∈ sRookPlacements s b ↔ IsSRookPlacement s b φ := by
   rw [sRookPlacements_def, Finset.mem_filter, Finset.mem_powerset]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨fun _ hc ↦
     mem_realizedBoard_box_of_isFilePlacement h.isFilePlacement ((isRookPlacement_iff.mp h).1 hc),
       h⟩⟩
+
 @[simp] lemma sRookPlacements_zero (b : List ℕ) :
     sRookPlacements 0 b = rookPlacements (columnBoard b) := by ext φ; simp
 
@@ -205,17 +220,21 @@ def sRookPlacementsOfCard (s : ℕ) (b : List ℕ) (k : ℕ) : Finset (Finset (�
 
 lemma sRookPlacementsOfCard_def (s : ℕ) (b : List ℕ) (k : ℕ) :
     sRookPlacementsOfCard s b k = (sRookPlacements s b).filter fun φ ↦ #φ = k := by rfl
+
 @[grind =] lemma mem_sRookPlacementsOfCard {s : ℕ} {b : List ℕ} {k : ℕ}
     {φ : Finset (ℕ × ℕ)} :
     φ ∈ sRookPlacementsOfCard s b k ↔ IsSRookPlacement s b φ ∧ #φ = k := by
   rw [sRookPlacementsOfCard_def, Finset.mem_filter, mem_sRookPlacements]
+
 @[simp] lemma sRookPlacementsOfCard_zero (s : ℕ) (b : List ℕ) :
     sRookPlacementsOfCard s b 0 = {∅} := by
   ext φ; simp only [mem_sRookPlacementsOfCard, Finset.card_eq_zero, Finset.mem_singleton]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ isSRookPlacement_empty s b, h⟩⟩
+
 @[simp] lemma sRookPlacementsOfCard_zero_param (b : List ℕ) (k : ℕ) :
     sRookPlacementsOfCard 0 b k = rookPlacementsOfCard (columnBoard b) k := by
   ext φ; simp [mem_sRookPlacementsOfCard, mem_rookPlacementsOfCard]
+
 @[simp] lemma sRookPlacementsOfCard_nil_succ (s k : ℕ) :
     sRookPlacementsOfCard s [] (k + 1) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]; intro φ hφ
@@ -228,11 +247,14 @@ def sRookNumber (s : ℕ) (b : List ℕ) (k : ℕ) : ℕ := #(sRookPlacementsOfC
 
 lemma sRookNumber_def (s : ℕ) (b : List ℕ) (k : ℕ) :
     sRookNumber s b k = #(sRookPlacementsOfCard s b k) := by rfl
+
 @[simp] lemma sRookNumber_zero_param (b : List ℕ) (k : ℕ) :
     sRookNumber 0 b k = rookNumber (columnBoard b) k := by
   rw [sRookNumber_def, sRookPlacementsOfCard_zero_param, rookNumber_def]
+
 @[simp] lemma sRookNumber_zero_card (s : ℕ) (b : List ℕ) : sRookNumber s b 0 = 1 := by
   rw [sRookNumber_def, sRookPlacementsOfCard_zero, Finset.card_singleton]
+
 @[simp] lemma sRookNumber_nil_succ (s k : ℕ) : sRookNumber s [] (k + 1) = 0 := by
   rw [sRookNumber_def, sRookPlacementsOfCard_nil_succ, Finset.card_empty]
 
@@ -261,13 +283,17 @@ def IsSFilePlacement (m : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) : Prop 
 
 lemma isSFilePlacement_def (m : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     IsSFilePlacement m b φ ↔ IsFilePlacement (realizedBoard m b φ) φ := Iff.rfl
+
 @[simp, grind =] lemma isSFilePlacement_iff {m : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} :
     IsSFilePlacement m b φ ↔ IsFilePlacement (realizedBoard m b φ) φ := Iff.rfl
+
 /-- Decidability of `PaperLib.RookBoard.IsSFilePlacement`. -/
 instance instDecidableIsSFilePlacement (m : ℕ) (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     Decidable (IsSFilePlacement m b φ) := decidable_of_iff' _ (isSFilePlacement_def m b φ)
+
 lemma isSFilePlacement_zero (b : List ℕ) (φ : Finset (ℕ × ℕ)) :
     IsSFilePlacement 0 b φ ↔ IsFilePlacement (columnBoard b) φ := by simp
+
 lemma isSFilePlacement_empty (m : ℕ) (b : List ℕ) : IsSFilePlacement m b ∅ := by simp
 
 /-- The finite set of all `m`-row-creation file placements on `b`. -/
@@ -279,6 +305,7 @@ lemma sFilePlacements_def (m : ℕ) (b : List ℕ) :
     sFilePlacements m b =
       (Finset.range b.length ×ˢ Finset.range (b.foldr max 0 + m * b.length)).powerset.filter
         (IsSFilePlacement m b) := by rfl
+
 @[simp, grind =] lemma mem_sFilePlacements {m : ℕ} {b : List ℕ} {φ : Finset (ℕ × ℕ)} :
     φ ∈ sFilePlacements m b ↔ IsSFilePlacement m b φ := by
   rw [sFilePlacements_def, Finset.mem_filter, Finset.mem_powerset]
@@ -291,14 +318,17 @@ def sFilePlacementsOfCard (m : ℕ) (b : List ℕ) (k : ℕ) : Finset (Finset (�
 
 lemma sFilePlacementsOfCard_def (m : ℕ) (b : List ℕ) (k : ℕ) :
     sFilePlacementsOfCard m b k = (sFilePlacements m b).filter fun φ ↦ #φ = k := by rfl
+
 @[grind =] lemma mem_sFilePlacementsOfCard {m : ℕ} {b : List ℕ} {k : ℕ}
     {φ : Finset (ℕ × ℕ)} :
     φ ∈ sFilePlacementsOfCard m b k ↔ IsSFilePlacement m b φ ∧ #φ = k := by
   rw [sFilePlacementsOfCard_def, Finset.mem_filter, mem_sFilePlacements]
+
 @[simp] lemma sFilePlacementsOfCard_zero (m : ℕ) (b : List ℕ) :
     sFilePlacementsOfCard m b 0 = {∅} := by
   ext φ; simp only [mem_sFilePlacementsOfCard, Finset.card_eq_zero, Finset.mem_singleton]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ isSFilePlacement_empty m b, h⟩⟩
+
 @[simp] lemma sFilePlacementsOfCard_zero_param (b : List ℕ) (k : ℕ) :
     sFilePlacementsOfCard 0 b k = filePlacementsOfCard (columnBoard b) k := by
   ext φ; simp [mem_sFilePlacementsOfCard, mem_filePlacementsOfCard]
@@ -308,9 +338,11 @@ def sFileNumber (m : ℕ) (b : List ℕ) (k : ℕ) : ℕ := #(sFilePlacementsOfC
 
 lemma sFileNumber_def (m : ℕ) (b : List ℕ) (k : ℕ) :
     sFileNumber m b k = #(sFilePlacementsOfCard m b k) := by rfl
+
 @[simp] lemma sFileNumber_zero_param (b : List ℕ) (k : ℕ) :
     sFileNumber 0 b k = fileNumber (columnBoard b) k := by
   rw [sFileNumber_def, sFilePlacementsOfCard_zero_param, fileNumber_def]
+
 @[simp] lemma sFileNumber_zero_card (m : ℕ) (b : List ℕ) : sFileNumber m b 0 = 1 := by
   rw [sFileNumber_def, sFilePlacementsOfCard_zero, Finset.card_singleton]
 
@@ -504,10 +536,12 @@ def tBoxes (B φ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
 lemma tBoxes_def (B φ : Finset (ℕ × ℕ)) :
     tBoxes B φ = (B \ φ).filter fun c ↦
       (∃ r ∈ φ, r.1 = c.1 ∧ c.2 < r.2) ∧ (∀ r ∈ φ, r.2 = c.2 → c.1 ≤ r.1) := by rfl
+
 @[grind =] lemma mem_tBoxes {B φ : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ tBoxes B φ ↔ c ∈ B \ φ ∧
       (∃ r ∈ φ, r.1 = c.1 ∧ c.2 < r.2) ∧ (∀ r ∈ φ, r.2 = c.2 → c.1 ≤ r.1) := by
   rw [tBoxes_def, Finset.mem_filter]
+
 @[simp] lemma tBoxes_empty (B : Finset (ℕ × ℕ)) : tBoxes B ∅ = ∅ := by
   ext c; simp [mem_tBoxes]
 
@@ -520,10 +554,12 @@ def lBoxes (B φ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
 lemma lBoxes_def (B φ : Finset (ℕ × ℕ)) :
     lBoxes B φ = (B \ φ).filter fun c ↦
       (∃ r ∈ φ, r.2 = c.2 ∧ r.1 < c.1) ∧ (∀ r ∈ φ, r.1 ≠ c.1) := by rfl
+
 @[grind =] lemma mem_lBoxes {B φ : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ lBoxes B φ ↔ c ∈ B \ φ ∧
       (∃ r ∈ φ, r.2 = c.2 ∧ r.1 < c.1) ∧ (∀ r ∈ φ, r.1 ≠ c.1) := by
   rw [lBoxes_def, Finset.mem_filter]
+
 @[simp] lemma lBoxes_empty (B : Finset (ℕ × ℕ)) : lBoxes B ∅ = ∅ := by
   ext c; simp [mem_lBoxes]
 
@@ -531,8 +567,10 @@ lemma lBoxes_def (B φ : Finset (ℕ × ℕ)) :
 def pBoxes (B φ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := tBoxes B φ ∪ lBoxes B φ
 
 lemma pBoxes_def (B φ : Finset (ℕ × ℕ)) : pBoxes B φ = tBoxes B φ ∪ lBoxes B φ := by rfl
+
 @[grind =] lemma mem_pBoxes {B φ : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ pBoxes B φ ↔ c ∈ tBoxes B φ ∨ c ∈ lBoxes B φ := by rw [pBoxes_def, Finset.mem_union]
+
 @[simp] lemma pBoxes_empty (B : Finset (ℕ × ℕ)) : pBoxes B ∅ = ∅ := by
   rw [pBoxes_def, tBoxes_empty, lBoxes_empty, Finset.empty_union]
 
@@ -545,10 +583,12 @@ lemma cancelledBoxes_def (B φ : Finset (ℕ × ℕ)) :
     cancelledBoxes B φ = (B \ φ).filter fun c ↦
       ((∃ r ∈ φ, r.1 = c.1 ∧ c.2 < r.2) ∨ (∃ r ∈ φ, r.2 = c.2 ∧ r.1 < c.1)) ∧
         c ∉ pBoxes B φ := by rfl
+
 @[grind =] lemma mem_cancelledBoxes {B φ : Finset (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ cancelledBoxes B φ ↔ c ∈ B \ φ ∧
       ((∃ r ∈ φ, r.1 = c.1 ∧ c.2 < r.2) ∨ (∃ r ∈ φ, r.2 = c.2 ∧ r.1 < c.1)) ∧
       c ∉ pBoxes B φ := by rw [cancelledBoxes_def, Finset.mem_filter]
+
 @[simp] lemma cancelledBoxes_empty (B : Finset (ℕ × ℕ)) : cancelledBoxes B ∅ = ∅ := by
   ext c; simp [mem_cancelledBoxes]
 
@@ -642,8 +682,10 @@ def pqPlacementWeight {R : Type*} [Semiring R] (h p q : R) (B φ : Finset (ℕ �
 
 lemma pqPlacementWeight_def {R : Type*} [Semiring R] (h p q : R) (B φ : Finset (ℕ × ℕ)) :
     pqPlacementWeight h p q B φ = h ^ #φ * p ^ #(pBoxes B φ) * q ^ rookWeight B φ := by rfl
+
 @[simp] lemma pqPlacementWeight_empty {R : Type*} [Semiring R] (h p q : R)
     (B : Finset (ℕ × ℕ)) : pqPlacementWeight h p q B ∅ = q ^ #B := by simp [pqPlacementWeight_def]
+
 lemma map_pqPlacementWeight {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S)
     (h p q : R) (B φ : Finset (ℕ × ℕ)) :
     f (pqPlacementWeight h p q B φ) = pqPlacementWeight (f h) (f p) (f q) B φ := by

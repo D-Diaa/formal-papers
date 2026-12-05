@@ -79,14 +79,17 @@ theorem ext_of_pts {P Q : IntervalSubdivision a b} (hn : P.n = Q.n)
   cases P with | mk nP hnP ptsP monoP zP lP =>
   cases Q with | mk nQ hnQ ptsQ monoQ zQ lQ =>
   dsimp only at hn hpts; subst hn; congr; funext i; exact hpts i
+
 /-- Every `P : IntervalSubdivision a b` induces `Order.IsIntervalSubdivision P.pts a b`. -/
 theorem isIntervalSubdivision (P : IntervalSubdivision a b) :
     Order.IsIntervalSubdivision P.pts a b :=
   Order.isIntervalSubdivision_iff.mpr ⟨P.monotone, P.pts_zero, P.pts_last⟩
+
 /-- When `StrictMono P.pts`, `P` induces `Order.IsStrictIntervalSubdivision P.pts a b`. -/
 theorem isStrictIntervalSubdivision (P : IntervalSubdivision a b) (hstrict : StrictMono P.pts) :
     Order.IsStrictIntervalSubdivision P.pts a b :=
   Order.isStrictIntervalSubdivision_iff.mpr ⟨hstrict, P.pts_zero, P.pts_last⟩
+
 /-- Constructs an `IntervalSubdivision a b` from `0 < n` and
 `Order.IsIntervalSubdivision pts a b`. -/
 @[expose]
@@ -98,50 +101,62 @@ def ofIsIntervalSubdivision {n : ℕ} (hn : 0 < n) {pts : Fin (n + 1) → ℝ}
   monotone := h.monotone
   pts_zero := h.apply_zero
   pts_last := h.apply_last
+
 /-- Explicit unfolding of `IntervalSubdivision.ofIsIntervalSubdivision`. -/
 theorem ofIsIntervalSubdivision_def {n : ℕ} (hn : 0 < n) {pts : Fin (n + 1) → ℝ}
     (h : Order.IsIntervalSubdivision pts a b) :
     ofIsIntervalSubdivision hn h = ⟨n, hn, pts, h.monotone, h.apply_zero, h.apply_last⟩ := by
   rfl
+
 /-- Cell count of `IntervalSubdivision.ofIsIntervalSubdivision`. -/
 @[simp, grind =]
 theorem ofIsIntervalSubdivision_n {n : ℕ} (hn : 0 < n) {pts : Fin (n + 1) → ℝ}
     (h : Order.IsIntervalSubdivision pts a b) :
     (ofIsIntervalSubdivision hn h).n = n := by rfl
+
 /-- Node map of `IntervalSubdivision.ofIsIntervalSubdivision`. -/
 @[simp, grind =]
 theorem ofIsIntervalSubdivision_pts {n : ℕ} (hn : 0 < n) {pts : Fin (n + 1) → ℝ}
     (h : Order.IsIntervalSubdivision pts a b) :
     (ofIsIntervalSubdivision hn h).pts = pts := by rfl
+
 /-- Reconstructing an `IntervalSubdivision` from `P.isIntervalSubdivision` recovers `P`. -/
 @[simp, grind =]
 theorem ofIsIntervalSubdivision_isIntervalSubdivision (P : IntervalSubdivision a b) :
     ofIsIntervalSubdivision P.hn P.isIntervalSubdivision = P := by
   cases P; rfl
+
 /-- Existence of a finite subdivision of `[a, b]` implies `a ≤ b`. -/
 theorem hab (P : IntervalSubdivision a b) : a ≤ b := P.isIntervalSubdivision.le
+
 /-- Every node `P.pts i` of a subdivision of `[a, b]` lies in `Set.Icc a b`. -/
 theorem pts_mem_Icc (P : IntervalSubdivision a b) (i : Fin (P.n + 1)) : P.pts i ∈ Icc a b :=
   P.isIntervalSubdivision.mem_Icc i
+
 /-- Consecutive nodes of `P` satisfy `P.pts i.castSucc ≤ P.pts i.succ`. -/
 theorem pts_castSucc_le_succ (P : IntervalSubdivision a b) (i : Fin P.n) :
     P.pts i.castSucc ≤ P.pts i.succ := P.isIntervalSubdivision.apply_castSucc_le_succ i
+
 /-- Every subinterval length `P.pts i.succ - P.pts i.castSucc` is nonnegative. -/
 theorem sub_nonneg_pts (P : IntervalSubdivision a b) (i : Fin P.n) :
     0 ≤ P.pts i.succ - P.pts i.castSucc := sub_nonneg.mpr (P.pts_castSucc_le_succ i)
+
 /-- Every `x ∈ Set.Ioc a b` belongs to `(P.pts i.castSucc, P.pts i.succ]` for some `i : Fin P.n`. -/
 theorem exists_pts_castSucc_lt_and_le_pts_succ (P : IntervalSubdivision a b) {x : ℝ}
     (hx : x ∈ Ioc a b) : ∃ i : Fin P.n, P.pts i.castSucc < x ∧ x ≤ P.pts i.succ :=
   (P.isIntervalSubdivision.existsUnique_mem_Ioc hx).exists
+
 /-- The closed cells `[P.pts i.castSucc, P.pts i.succ]` of `P` cover `Set.Icc a b`. -/
 theorem iUnion_Icc (P : IntervalSubdivision a b) :
     (⋃ i : Fin P.n, Icc (P.pts i.castSucc) (P.pts i.succ)) = Icc a b :=
   P.isIntervalSubdivision.iUnion_Icc_castSucc_succ P.hn
+
 /-- Every `t ∈ Set.Icc a b` belongs to at least one closed cell `[P.pts i.castSucc, P.pts i.succ]`
 of `P`. -/
 theorem exists_mem_Icc (P : IntervalSubdivision a b) {t : ℝ} (ht : t ∈ Icc a b) :
     ∃ i : Fin P.n, t ∈ Icc (P.pts i.castSucc) (P.pts i.succ) :=
   mem_iUnion.mp (P.iUnion_Icc.symm ▸ ht)
+
 /-- The uniform `n`-cell subdivision of `[a, b]` (`a ≤ b`, `0 < n`) with nodes
 `a + i * ((b - a) / n)`. -/
 @[expose]
@@ -156,38 +171,47 @@ noncomputable def uniform (hab : a ≤ b) (n : ℕ) (hn : 0 < n) : IntervalSubdi
   pts_last := by
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
     simp [Fin.val_last, mul_div_cancel₀ _ hn0]
+
 /-- Cell count of `IntervalSubdivision.uniform`. -/
 @[simp] theorem uniform_n (hab : a ≤ b) (n : ℕ) (hn : 0 < n) : (uniform hab n hn).n = n := by rfl
+
 /-- Evaluation of node `i` of `IntervalSubdivision.uniform`. -/
 @[simp] theorem uniform_pts (hab : a ≤ b) (n : ℕ) (hn : 0 < n) (i : Fin (n + 1)) :
     (uniform hab n hn).pts i = a + (i : ℝ) * ((b - a) / (n : ℝ)) := by rfl
+
 /-- When `a < b`, the nodes of `IntervalSubdivision.uniform` are strictly increasing. -/
 theorem strictMono_uniform (hab : a < b) (n : ℕ) (hn : 0 < n) :
     StrictMono (uniform hab.le n hn).pts := fun i j hij ↦ by
   have hstep : 0 < (b - a) / (n : ℝ) := div_pos (sub_pos.mpr hab) (Nat.cast_pos.mpr hn)
   exact add_lt_add_right (mul_lt_mul_of_pos_right (Nat.cast_lt.mpr hij) hstep) a
+
 /-- The mesh `max_{0 ≤ i < P.n} (P.pts i.succ - P.pts i.castSucc)` of a finite subdivision `P`. -/
 def mesh (P : IntervalSubdivision a b) : ℝ :=
   have : Nonempty (Fin P.n) := ⟨⟨0, P.hn⟩⟩
   Finset.univ.sup' Finset.univ_nonempty fun i : Fin P.n ↦ P.pts i.succ - P.pts i.castSucc
+
 /-- Explicit unfolding of `IntervalSubdivision.mesh`. -/
 theorem mesh_def (P : IntervalSubdivision a b) :
     P.mesh =
       let _ : Nonempty (Fin P.n) := ⟨⟨0, P.hn⟩⟩
       Finset.univ.sup' Finset.univ_nonempty
         fun i : Fin P.n ↦ P.pts i.succ - P.pts i.castSucc := by rfl
+
 /-- Every cell length `P.pts i.succ - P.pts i.castSucc` is bounded above by `P.mesh`. -/
 theorem sub_le_mesh (P : IntervalSubdivision a b) (i : Fin P.n) :
     P.pts i.succ - P.pts i.castSucc ≤ P.mesh := by
   rw [mesh_def]
   exact Finset.le_sup' (fun j : Fin P.n ↦ P.pts j.succ - P.pts j.castSucc) (Finset.mem_univ i)
+
 /-- Upper-bound characterization of `P.mesh ≤ c`. -/
 theorem mesh_le_iff (P : IntervalSubdivision a b) {c : ℝ} :
     P.mesh ≤ c ↔ ∀ i : Fin P.n, P.pts i.succ - P.pts i.castSucc ≤ c := by
   rw [mesh_def]; simp
+
 /-- The mesh of any finite subdivision `P` is nonnegative. -/
 theorem mesh_nonneg (P : IntervalSubdivision a b) : 0 ≤ P.mesh :=
   (P.sub_nonneg_pts ⟨0, P.hn⟩).trans (P.sub_le_mesh ⟨0, P.hn⟩)
+
 /-- The mesh of `IntervalSubdivision.uniform hab n hn` equals `(b - a) / n`. -/
 @[simp, grind =]
 theorem mesh_uniform (hab : a ≤ b) (n : ℕ) (hn : 0 < n) :
@@ -198,6 +222,7 @@ theorem mesh_uniform (hab : a ≤ b) (n : ℕ) (hn : 0 < n) :
     simp only [uniform_pts, Fin.val_succ, Fin.val_castSucc, Nat.cast_add, Nat.cast_one]; ring
   exact le_antisymm ((mesh_le_iff _).mpr fun i ↦ (hcell i).le)
     ((hcell ⟨0, hn⟩).symm.trans_le ((uniform hab n hn).sub_le_mesh ⟨0, hn⟩))
+
 /-- The meshes of the uniform `(k + 1)`-cell subdivisions of `[a, b]` converge to `0` as `k → ∞`. -/
 theorem tendsto_mesh_uniform (hab : a ≤ b) :
     Tendsto (fun k : ℕ ↦ (uniform hab (k + 1) (Nat.succ_pos k)).mesh) atTop (𝓝 0) := by
@@ -205,16 +230,19 @@ theorem tendsto_mesh_uniform (hab : a ≤ b) :
     tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
   simpa only [mesh_uniform, Nat.cast_add, Nat.cast_one, div_eq_mul_inv, mul_zero] using
     (tendsto_const_nhds (x := b - a)).mul hinv
+
 /-- Canonical cell index `i : Fin P.n` selecting the least closed cell containing `t` when
 `t ∈ Set.Icc a b` (and `⟨0, P.hn⟩` otherwise). -/
 noncomputable def cellIdx (P : IntervalSubdivision a b) (t : ℝ) : Fin P.n :=
   let S := Finset.univ.filter fun i : Fin P.n ↦ P.pts i.castSucc ≤ t ∧ t ≤ P.pts i.succ
   if h : S.Nonempty then S.min' h else ⟨0, P.hn⟩
+
 /-- Explicit unfolding of `IntervalSubdivision.cellIdx`. -/
 theorem cellIdx_def (P : IntervalSubdivision a b) (t : ℝ) :
     P.cellIdx t =
       let S := Finset.univ.filter fun i : Fin P.n ↦ P.pts i.castSucc ≤ t ∧ t ≤ P.pts i.succ
       if h : S.Nonempty then S.min' h else ⟨0, P.hn⟩ := by rfl
+
 /-- When `t ∈ Set.Icc a b`, `t` lies in the cell indexed by `P.cellIdx t`. -/
 theorem mem_Icc_cellIdx (P : IntervalSubdivision a b) {t : ℝ} (ht : t ∈ Icc a b) :
     t ∈ Icc (P.pts (P.cellIdx t).castSucc) (P.pts (P.cellIdx t).succ) := by
@@ -224,6 +252,7 @@ theorem mem_Icc_cellIdx (P : IntervalSubdivision a b) {t : ℝ} (ht : t ∈ Icc 
   have hmem := (Finset.mem_filter.mp (S.min'_mem hS)).2
   have heq : P.cellIdx t = S.min' hS := by simp only [cellIdx_def, S, hS, ↓reduceDIte]
   rwa [heq]
+
 /-- Normalized cell parameter `(t - t_i) / (t_{i+1} - t_i)` lies in `[0, 1]` on cell `i`. -/
 theorem subintervalRatio_mem_Icc (P : IntervalSubdivision a b) (i : Fin P.n) {t : ℝ}
     (ht : t ∈ Icc (P.pts i.castSucc) (P.pts i.succ)) :
@@ -248,6 +277,7 @@ noncomputable def piecewiseLinear (P : IntervalSubdivision a b) (γ : ℝ → E)
     let i := P.cellIdx t
     AffineMap.lineMap (γ (P.pts i.castSucc)) (γ (P.pts i.succ))
       ((t - P.pts i.castSucc) / (P.pts i.succ - P.pts i.castSucc))
+
 /-- Explicit unfolding of `IntervalSubdivision.piecewiseLinear`. -/
 theorem piecewiseLinear_def (P : IntervalSubdivision a b) (γ : ℝ → E) (t : ℝ) :
     P.piecewiseLinear γ t =
@@ -257,12 +287,15 @@ theorem piecewiseLinear_def (P : IntervalSubdivision a b) (γ : ℝ → E) (t : 
         let i := P.cellIdx t
         AffineMap.lineMap (γ (P.pts i.castSucc)) (γ (P.pts i.succ))
           ((t - P.pts i.castSucc) / (P.pts i.succ - P.pts i.castSucc)) := by rfl
+
 /-- On `(-∞, a]`, `P.piecewiseLinear γ` is constantly equal to `γ a`. -/
 theorem piecewiseLinear_of_le_left (P : IntervalSubdivision a b) (γ : ℝ → E) {t : ℝ}
     (ht : t ≤ a) : P.piecewiseLinear γ t = γ a := by simp [piecewiseLinear_def, ht]
+
 /-- For `t < a`, `P.piecewiseLinear γ t` equals `γ a`. -/
 @[simp, grind =] theorem piecewiseLinear_of_lt_left (P : IntervalSubdivision a b) (γ : ℝ → E)
     {t : ℝ} (ht : t < a) : P.piecewiseLinear γ t = γ a := P.piecewiseLinear_of_le_left γ ht.le
+
 /-- On `[b, ∞)`, `P.piecewiseLinear γ` is constantly equal to `γ b`. -/
 theorem piecewiseLinear_of_right_le (P : IntervalSubdivision a b) (γ : ℝ → E) {t : ℝ}
     (ht : b ≤ t) : P.piecewiseLinear γ t = γ b := by
@@ -270,15 +303,19 @@ theorem piecewiseLinear_of_right_le (P : IntervalSubdivision a b) (γ : ℝ → 
   split_ifs with hta
   · exact congrArg γ (le_antisymm P.hab (ht.trans hta))
   · rfl
+
 /-- For `b < t`, `P.piecewiseLinear γ t` equals `γ b`. -/
 @[simp, grind =] theorem piecewiseLinear_of_lt_right (P : IntervalSubdivision a b) (γ : ℝ → E)
     {t : ℝ} (ht : b < t) : P.piecewiseLinear γ t = γ b := P.piecewiseLinear_of_right_le γ ht.le
+
 /-- At the left endpoint `a`, `P.piecewiseLinear γ a` equals `γ a`. -/
 @[simp, grind =] theorem piecewiseLinear_left (P : IntervalSubdivision a b) (γ : ℝ → E) :
     P.piecewiseLinear γ a = γ a := P.piecewiseLinear_of_le_left γ le_rfl
+
 /-- At the right endpoint `b`, `P.piecewiseLinear γ b` equals `γ b`. -/
 @[simp, grind =] theorem piecewiseLinear_right (P : IntervalSubdivision a b) (γ : ℝ → E) :
     P.piecewiseLinear γ b = γ b := P.piecewiseLinear_of_right_le γ le_rfl
+
 private lemma lineMap_pts_succ (P : IntervalSubdivision a b) (γ : ℝ → E) (i : Fin P.n) :
     AffineMap.lineMap (γ (P.pts i.castSucc)) (γ (P.pts i.succ))
         ((P.pts i.succ - P.pts i.castSucc) / (P.pts i.succ - P.pts i.castSucc)) =
@@ -286,6 +323,7 @@ private lemma lineMap_pts_succ (P : IntervalSubdivision a b) (γ : ℝ → E) (i
   rcases eq_or_lt_of_le (P.pts_castSucc_le_succ i) with heq | hlt
   · rw [heq, AffineMap.lineMap_same, AffineMap.const_apply]
   · rw [div_self (sub_pos.mpr hlt).ne', AffineMap.lineMap_apply_one]
+
 private lemma lineMap_subinterval_eq_of_mem_Icc (P : IntervalSubdivision a b) (γ : ℝ → E)
     {i j : Fin P.n} {t : ℝ} (hi : t ∈ Icc (P.pts i.castSucc) (P.pts i.succ))
     (hj : t ∈ Icc (P.pts j.castSucc) (P.pts j.succ)) :
@@ -305,6 +343,7 @@ private lemma lineMap_subinterval_eq_of_mem_Icc (P : IntervalSubdivision a b) (�
     have hti : t = P.pts i.castSucc := le_antisymm (hj.2.trans hpts) hi.1
     rw [hti, sub_self, zero_div, AffineMap.lineMap_apply_zero, hti.symm.trans htj,
       P.lineMap_pts_succ γ j]
+
 /-- On every closed cell `[P.pts i.castSucc, P.pts i.succ]` (degenerate or nondegenerate),
 `P.piecewiseLinear γ t` agrees with `AffineMap.lineMap` between `γ (P.pts i.castSucc)` and
 `γ (P.pts i.succ)`. -/
@@ -323,6 +362,7 @@ theorem piecewiseLinear_eq_lineMap (P : IntervalSubdivision a b) (γ : ℝ → E
     rw [congrArg γ hb_eq, hti, P.lineMap_pts_succ γ i]
   · exact P.lineMap_subinterval_eq_of_mem_Icc γ
       (P.mem_Icc_cellIdx ⟨(not_le.mp hta).le, (not_le.mp hbt).le⟩) ht
+
 /-- At every node `P.pts j` of `P`, `P.piecewiseLinear γ` agrees with `γ`. -/
 @[simp, grind =]
 theorem piecewiseLinear_pts (P : IntervalSubdivision a b) (γ : ℝ → E) (j : Fin (P.n + 1)) :
@@ -332,6 +372,7 @@ theorem piecewiseLinear_pts (P : IntervalSubdivision a b) (γ : ℝ → E) (j : 
   | succ i =>
     rw [P.piecewiseLinear_eq_lineMap γ i ⟨P.pts_castSucc_le_succ i, le_rfl⟩,
       P.lineMap_pts_succ γ i]
+
 /-- Clamping `t` onto `[a, b]` via `Set.projIcc a b P.hab` leaves `P.piecewiseLinear γ`
 invariant. -/
 @[simp]
@@ -343,16 +384,19 @@ theorem piecewiseLinear_projIcc (P : IntervalSubdivision a b) (γ : ℝ → E) (
     · rw [projIcc_of_right_le P.hab hbt, P.piecewiseLinear_right,
         P.piecewiseLinear_of_right_le γ hbt]
     · rw [projIcc_of_mem P.hab ⟨hat.le, htb.le⟩]
+
 /-- `P.piecewiseLinear` preserves constant curves. -/
 @[simp]
 theorem piecewiseLinear_const (P : IntervalSubdivision a b) (v : E) :
     P.piecewiseLinear (fun _ ↦ v) = fun _ ↦ v := by
   funext t; rw [piecewiseLinear_def]; split_ifs <;> simp
+
 /-- `P.piecewiseLinear` commutes with every `ℝ`-linear map `L : E →ₗ[ℝ] F` on all of `ℝ`. -/
 theorem piecewiseLinear_comp_linearMap (P : IntervalSubdivision a b) (L : E →ₗ[ℝ] F) (γ : ℝ → E) :
     P.piecewiseLinear (L ∘ γ) = L ∘ P.piecewiseLinear γ := by
   funext t; simp only [Function.comp_apply, piecewiseLinear_def]
   split_ifs <;> [rfl; rfl; simp [AffineMap.lineMap_apply_module]]
+
 /-- `P.piecewiseLinear` is additive in `γ`. -/
 theorem piecewiseLinear_add (P : IntervalSubdivision a b) (γ₁ γ₂ : ℝ → E) :
     P.piecewiseLinear (γ₁ + γ₂) = P.piecewiseLinear γ₁ + P.piecewiseLinear γ₂ := by
@@ -361,19 +405,23 @@ theorem piecewiseLinear_add (P : IntervalSubdivision a b) (γ₁ γ₂ : ℝ →
   · rfl
   · rfl
   · simp only [AffineMap.lineMap_apply_module, smul_add]; abel
+
 /-- `P.piecewiseLinear` is `ℝ`-homogeneous in `γ`. -/
 theorem piecewiseLinear_smul (P : IntervalSubdivision a b) (c : ℝ) (γ : ℝ → E) :
     P.piecewiseLinear (c • γ) = c • P.piecewiseLinear γ := by
   funext t; simp only [Pi.smul_apply, piecewiseLinear_def]
   split_ifs <;> [rfl; rfl; simp only [AffineMap.lineMap_apply_module, smul_add, smul_comm c]]
+
 /-- `P.piecewiseLinear` commutes with negation. -/
 theorem piecewiseLinear_neg (P : IntervalSubdivision a b) (γ : ℝ → E) :
     P.piecewiseLinear (-γ) = -P.piecewiseLinear γ := by
   simpa only [neg_one_smul] using P.piecewiseLinear_smul (-1 : ℝ) γ
+
 /-- `P.piecewiseLinear` is compatible with subtraction. -/
 theorem piecewiseLinear_sub (P : IntervalSubdivision a b) (γ₁ γ₂ : ℝ → E) :
     P.piecewiseLinear (γ₁ - γ₂) = P.piecewiseLinear γ₁ - P.piecewiseLinear γ₂ := by
   rw [sub_eq_add_neg, P.piecewiseLinear_add, P.piecewiseLinear_neg, ← sub_eq_add_neg]
+
 /-- If `U ⊆ E` is convex and `MapsTo γ (Set.Icc a b) U`, then `P.piecewiseLinear γ` maps all of `ℝ`
 (and in particular `Set.Icc a b`) into `U`. -/
 theorem range_piecewiseLinear_subset_of_convex (P : IntervalSubdivision a b) {γ : ℝ → E} {U : Set E}
@@ -384,16 +432,19 @@ theorem range_piecewiseLinear_subset_of_convex (P : IntervalSubdivision a b) {γ
   rw [P.piecewiseLinear_eq_lineMap γ i hi]
   exact hU.lineMap_mem (hγ (P.pts_mem_Icc i.castSucc)) (hγ (P.pts_mem_Icc i.succ))
     (P.subintervalRatio_mem_Icc i hi)
+
 /-- Convex subsets containing `γ(Set.Icc a b)` are preserved on `Set.Icc a b` by
 `P.piecewiseLinear γ`. -/
 theorem mapsTo_piecewiseLinear_of_convex (P : IntervalSubdivision a b) {γ : ℝ → E} {U : Set E}
     (hU : Convex ℝ U) (hγ : MapsTo γ (Icc a b) U) : MapsTo (P.piecewiseLinear γ) (Icc a b) U :=
   fun t _ ↦ P.range_piecewiseLinear_subset_of_convex hU hγ ⟨t, rfl⟩
+
 /-- The global range of `P.piecewiseLinear γ` lies in the convex hull of `γ '' Set.Icc a b`. -/
 theorem range_piecewiseLinear_subset_convexHull (P : IntervalSubdivision a b) (γ : ℝ → E) :
     range (P.piecewiseLinear γ) ⊆ convexHull ℝ (γ '' Icc a b) :=
   P.range_piecewiseLinear_subset_of_convex (convex_convexHull ℝ _)
     ((mapsTo_image γ (Icc a b)).mono_right (subset_convexHull ℝ _))
+
 /-- When `StrictMono P.pts`, `P.piecewiseLinear γ` satisfies `TauCeti.IsPolygonalOnInterval` on
 `[a, b]`. -/
 theorem isPolygonalOnInterval_piecewiseLinear (P : IntervalSubdivision a b)
@@ -402,6 +453,7 @@ theorem isPolygonalOnInterval_piecewiseLinear (P : IntervalSubdivision a b)
   ⟨P.n, P.hn, P.pts, hstrict, P.pts_zero, P.pts_last, fun i t ht ↦ by
     rw [P.piecewiseLinear_eq_lineMap γ i ht, P.piecewiseLinear_pts, P.piecewiseLinear_pts,
       AffineMap.lineMap_apply_module', add_comm]⟩
+
 /-- For `a < b` and `0 < n`, the piecewise linear interpolant over `IntervalSubdivision.uniform`
 satisfies `TauCeti.IsPolygonalOnInterval` on `[a, b]`. -/
 theorem isPolygonalOnInterval_uniform_piecewiseLinear (hab : a < b) (n : ℕ) (hn : 0 < n)
@@ -451,6 +503,7 @@ theorem piecewiseLinear_eq_polygonalInterp [IsTopologicalAddGroup E] [Continuous
           (ofIsIntervalSubdivision (Nat.succ_pos m) h.isIntervalSubdivision) γ k hk
       rw [h1, TauCeti.polygonalInterp_eq_secantAffineMap h.strictMono _ k hk,
         TauCeti.secantAffineMap_apply, AffineMap.lineMap_apply_module', div_eq_inv_mul, add_comm]
+
 /-- When `StrictMono P.pts`, `P.piecewiseLinear γ` coincides on all of `ℝ` with
 `TauCeti.polygonalInterp` along a strict interval subdivision of `[a, b]`. -/
 theorem exists_eq_polygonalInterp [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
@@ -462,6 +515,7 @@ theorem exists_eq_polygonalInterp [IsTopologicalAddGroup E] [ContinuousSMul ℝ 
   have hs : Order.IsStrictIntervalSubdivision pts a b :=
     Order.isStrictIntervalSubdivision_iff.mpr ⟨hstrict, z, l⟩
   exact ⟨m, pts, hs, piecewiseLinear_eq_polygonalInterp hs γ⟩
+
 /-- For every finite subdivision `P` of `[a, b]` and map `γ : ℝ → E` into a topological `ℝ`-vector
 space, `P.piecewiseLinear γ` is globally piecewise affine on `ℝ`. -/
 theorem isPiecewiseAffineOn_piecewiseLinear [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
@@ -494,29 +548,34 @@ theorem isPiecewiseAffineOn_piecewiseLinear [IsTopologicalAddGroup E] [Continuou
     · dsimp only [A, Sum.elim_inr]
       rw [P₀.piecewiseLinear_eq_lineMap γ k ht, TauCeti.secantAffineMap_apply,
         AffineMap.lineMap_apply_module', div_eq_inv_mul, add_comm]
+
 /-- For every finite subdivision `P` of `[a, b]` and map `γ : ℝ → E` into a topological `ℝ`-vector
 space, `P.piecewiseLinear γ` is piecewise affine on `Set.Icc a b`. -/
 theorem isPiecewiseAffineOn_piecewiseLinear_Icc [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     (P : IntervalSubdivision a b) (γ : ℝ → E) :
     TauCeti.IsPiecewiseAffineOn (P.piecewiseLinear γ) (Icc a b) :=
   (P.isPiecewiseAffineOn_piecewiseLinear γ).mono (subset_univ _)
+
 /-- For every finite subdivision `P` of `[a, b]`, map `γ : ℝ → E` into a topological `ℝ`-vector
 space, and subset `s ⊆ ℝ`, `P.piecewiseLinear γ` is piecewise linear on `s`. -/
 theorem isPLOn_piecewiseLinear [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     (P : IntervalSubdivision a b) (γ : ℝ → E) (s : Set ℝ) :
     TauCeti.IsPLOn (P.piecewiseLinear γ) s :=
   (P.isPiecewiseAffineOn_piecewiseLinear γ).isPLOn.mono (subset_univ s)
+
 /-- For every finite subdivision `P` of `[a, b]` and map `γ : ℝ → E` into a topological `ℝ`-vector
 space, `P.piecewiseLinear γ` is piecewise linear on `Set.Icc a b`. -/
 theorem isPLOn_piecewiseLinear_Icc [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     (P : IntervalSubdivision a b) (γ : ℝ → E) :
     TauCeti.IsPLOn (P.piecewiseLinear γ) (Icc a b) :=
   P.isPLOn_piecewiseLinear γ (Icc a b)
+
 /-- For every finite subdivision `P` of `[a, b]` and map `γ : ℝ → E` into a topological `ℝ`-vector
 space, `P.piecewiseLinear γ` is globally continuous on `ℝ`. -/
 theorem continuous_piecewiseLinear [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     (P : IntervalSubdivision a b) (γ : ℝ → E) : Continuous (P.piecewiseLinear γ) :=
   continuousOn_univ.mp (P.isPiecewiseAffineOn_piecewiseLinear γ).continuousOn
+
 /-- For every finite subdivision `P` of `[a, b]` and map `γ : ℝ → E` into a topological `ℝ`-vector
 space, `P.piecewiseLinear γ` is continuous on `Set.Icc a b`. -/
 theorem continuousOn_piecewiseLinear [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]

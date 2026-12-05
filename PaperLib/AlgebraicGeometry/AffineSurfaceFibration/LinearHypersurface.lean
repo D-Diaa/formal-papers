@@ -59,30 +59,36 @@ variable {R S σ τ : Type*} [CommSemiring R] [CommSemiring S]
 @[expose] noncomputable def linearHypersurface (α : MvPolynomial σ R) (f : MvPolynomial τ R)
     (h : MvPolynomial σ R) : MvPolynomial (σ ⊕ Unit ⊕ τ) R :=
   rename Sum.inl α * X (Sum.inr (Sum.inl ())) + rename (Sum.inr ∘ Sum.inr) f + rename Sum.inl h
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.linearHypersurface`. -/
 theorem linearHypersurface_def (α : MvPolynomial σ R) (f : MvPolynomial τ R)
     (h : MvPolynomial σ R) : linearHypersurface α f h = rename Sum.inl α *
       X (Sum.inr (Sum.inl ())) + rename (Sum.inr ∘ Sum.inr) f + rename Sum.inl h := rfl
+
 @[simp, grind =] theorem aeval_linearHypersurface [Algebra R S] (v : σ ⊕ Unit ⊕ τ → S)
     (α : MvPolynomial σ R) (f : MvPolynomial τ R) (h : MvPolynomial σ R) :
     aeval v (linearHypersurface α f h) = aeval (v ∘ Sum.inl) α * v (Sum.inr (Sum.inl ())) +
       aeval (v ∘ Sum.inr ∘ Sum.inr) f + aeval (v ∘ Sum.inl) h := by
   simp only [linearHypersurface_def, map_add, map_mul, aeval_rename, aeval_X]
+
 @[simp, grind =] theorem map_linearHypersurface (ψ : R →+* S) (α : MvPolynomial σ R)
     (f : MvPolynomial τ R) (h : MvPolynomial σ R) :
     map ψ (linearHypersurface α f h) = linearHypersurface (map ψ α) (map ψ f) (map ψ h) := by
   simp only [linearHypersurface_def, map_add, map_mul, map_rename, map_X]
+
 /-- When `α = 0`, `PaperLib.MvPolynomial.linearHypersurface` reduces to `f(Z) + h(X)`. -/
 @[simp, grind =] theorem linearHypersurface_zero_left (f : MvPolynomial τ R)
     (h : MvPolynomial σ R) : linearHypersurface (0 : MvPolynomial σ R) f h =
       rename (Sum.inr ∘ Sum.inr) f + rename Sum.inl h := by
   simp [linearHypersurface_def]
+
 private lemma pderiv_rename_eq_zero {ι κ : Type*} (g : ι → κ) (k : κ)
     (hg : ∀ i : ι, g i ≠ k) (p : MvPolynomial ι R) : pderiv k (rename g p) = 0 := by
   classical
   refine pderiv_eq_zero_of_notMem_vars fun hmem ↦ ?_
   rcases Finset.mem_image.mp (vars_rename _ _ hmem) with ⟨i, _, hi⟩
   exact hg i hi
+
 /-- Formal partial derivative of `linearHypersurface` with respect to `Z_j`. -/
 @[simp, grind =] theorem pderiv_inr_inr_linearHypersurface (α : MvPolynomial σ R)
     (f : MvPolynomial τ R) (h : MvPolynomial σ R) (j : τ) :
@@ -95,6 +101,7 @@ private lemma pderiv_rename_eq_zero {ι κ : Type*} (g : ι → κ) (k : κ)
     pderiv_rename_eq_zero Sum.inl _ (fun _ ↦ Sum.inl_ne_inr),
     pderiv_rename_eq_zero Sum.inl _ (fun _ ↦ Sum.inl_ne_inr), hren]
   simp
+
 /-- Formal partial derivative of `PaperLib.MvPolynomial.linearHypersurface` with respect to `Y`. -/
 @[simp, grind =] theorem pderiv_inr_inl_linearHypersurface (α : MvPolynomial σ R)
     (f : MvPolynomial τ R) (h : MvPolynomial σ R) :
@@ -111,46 +118,57 @@ variable {R S σ : Type*} [CommSemiring R] [CommSemiring S] [Fintype σ]
 @[expose] noncomputable def monomialFactorProd (r : σ → ℕ) (a : σ → Polynomial R) :
     MvPolynomial σ R :=
   ∏ i : σ, X i ^ r i * Polynomial.aeval (X i) (a i)
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.monomialFactorProd`. -/
 theorem monomialFactorProd_def (r : σ → ℕ) (a : σ → Polynomial R) :
     monomialFactorProd r a = ∏ i : σ, X i ^ r i * Polynomial.aeval (X i) (a i) := rfl
+
 /-- Over an empty index type `σ`, `PaperLib.MvPolynomial.monomialFactorProd` equals `1`. -/
 @[simp, grind =] theorem monomialFactorProd_isEmpty [IsEmpty σ] (r : σ → ℕ)
     (a : σ → Polynomial R) : monomialFactorProd r a = 1 := by simp [monomialFactorProd_def]
+
 /-- If `a i₁ = 0` for some `i₁ : σ`, then `monomialFactorProd r a = 0`. -/
 theorem monomialFactorProd_eq_zero_of_apply_eq_zero (r : σ → ℕ) {a : σ → Polynomial R} {i₁ : σ}
     (ha : a i₁ = 0) : monomialFactorProd r a = 0 :=
   Finset.prod_eq_zero (Finset.mem_univ i₁) (by simp [ha])
+
 @[simp, grind =] theorem monomialFactorProd_zero_one :
     monomialFactorProd (0 : σ → ℕ) (1 : σ → Polynomial R) = 1 := by simp [monomialFactorProd_def]
+
 @[simp, grind =] theorem aeval_monomialFactorProd [Algebra R S] (v : σ → S) (r : σ → ℕ)
     (a : σ → Polynomial R) :
     aeval v (monomialFactorProd r a) = ∏ i : σ, v i ^ r i * Polynomial.aeval (v i) (a i) := by
   rw [monomialFactorProd_def, map_prod]; exact Finset.prod_congr rfl fun i _ ↦ by
     rw [map_mul, map_pow, aeval_X, ← Polynomial.aeval_algHom_apply, aeval_X]
+
 @[simp, grind =] theorem map_monomialFactorProd (ψ : R →+* S) (r : σ → ℕ) (a : σ → Polynomial R) :
     map ψ (monomialFactorProd r a) = monomialFactorProd r (fun i ↦ (a i).map ψ) := by
   rw [monomialFactorProd_def, monomialFactorProd_def, map_prod]
   exact Finset.prod_congr rfl fun i _ ↦ by rw [map_mul, map_pow, map_X, map_polynomial_aeval, map_X]
+
 /-- The *monomial linear hypersurface* `(∏ i, X_i^{r_i} a_i(X_i)) Y + f(Z_0, Z_1) + X_{i₀}`. -/
 @[expose] noncomputable def monomialLinearHypersurface (r : σ → ℕ) (a : σ → Polynomial R)
     (f : MvPolynomial (Fin 2) R) (i₀ : σ) : MvPolynomial (σ ⊕ Unit ⊕ Fin 2) R :=
   linearHypersurface (monomialFactorProd r a) f (X i₀)
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.monomialLinearHypersurface`. -/
 theorem monomialLinearHypersurface_def (r : σ → ℕ) (a : σ → Polynomial R)
     (f : MvPolynomial (Fin 2) R) (i₀ : σ) : monomialLinearHypersurface r a f i₀ =
       linearHypersurface (monomialFactorProd r a) f (X i₀) := rfl
+
 @[simp, grind =] theorem aeval_monomialLinearHypersurface [Algebra R S] (v : σ ⊕ Unit ⊕ Fin 2 → S)
     (r : σ → ℕ) (a : σ → Polynomial R) (f : MvPolynomial (Fin 2) R) (i₀ : σ) :
     aeval v (monomialLinearHypersurface r a f i₀) =
       (∏ i : σ, v (Sum.inl i) ^ r i * Polynomial.aeval (v (Sum.inl i)) (a i)) *
         v (Sum.inr (Sum.inl ())) + aeval (v ∘ Sum.inr ∘ Sum.inr) f + v (Sum.inl i₀) := by
   simp [monomialLinearHypersurface_def]
+
 @[simp, grind =] theorem map_monomialLinearHypersurface (ψ : R →+* S) (r : σ → ℕ)
     (a : σ → Polynomial R) (f : MvPolynomial (Fin 2) R) (i₀ : σ) :
     map ψ (monomialLinearHypersurface r a f i₀) =
       monomialLinearHypersurface r (fun i ↦ (a i).map ψ) (map ψ f) i₀ := by
   simp [monomialLinearHypersurface_def]
+
 /-- If `a i₁ = 0` for some `i₁ : σ`, then `monomialLinearHypersurface r a f i₀` reduces to
 `f(Z) + X_{i₀}`. -/
 theorem monomialLinearHypersurface_eq_of_apply_eq_zero (r : σ → ℕ) {a : σ → Polynomial R}
@@ -159,6 +177,7 @@ theorem monomialLinearHypersurface_eq_of_apply_eq_zero (r : σ → ℕ) {a : σ 
       rename (Sum.inr ∘ Sum.inr) f + rename Sum.inl (X i₀) := by
   rw [monomialLinearHypersurface_def, monomialFactorProd_eq_zero_of_apply_eq_zero r ha,
     linearHypersurface_zero_left]
+
 /-- When `r = 0` and `a = 1`, `monomialLinearHypersurface` reduces to `Y + f(Z) + X_{i₀}`. -/
 @[simp, grind =] theorem monomialLinearHypersurface_zero_one (f : MvPolynomial (Fin 2) R)
     (i₀ : σ) :
@@ -174,28 +193,34 @@ theorem monomialFactorProd_eq_zero_iff {R σ : Type*} [CommRing R] [IsDomain R] 
   rw [monomialFactorProd_def, Finset.prod_eq_zero_iff] at h0; rcases h0 with ⟨i, _, hi⟩
   exact ⟨i, aeval_injective_of_isCoordinate (isCoordinate_X i)
     (((mul_eq_zero.mp hi).resolve_left (pow_ne_zero _ (X_ne_zero i))).trans (map_zero _).symm)⟩
+
 private lemma monomialFactorProd_ne_zero {R σ : Type*} [CommRing R] [IsDomain R] [Fintype σ]
     (r : σ → ℕ) {a : σ → Polynomial R} (ha : ∀ i, a i ≠ 0) : monomialFactorProd r a ≠ 0 :=
   mt (monomialFactorProd_eq_zero_iff r a).mp (not_exists.mpr ha)
+
 /-- A polynomial `f ∈ R[X_0, X_1]` is *linearizable over `R`* if `φ f = a₀(X_0) + a₁(X_0) X_1` with
 `a₁ ≠ 0`. -/
 @[expose] def IsLinearizable {R : Type*} [CommSemiring R] (f : MvPolynomial (Fin 2) R) : Prop :=
   ∃ (φ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R) (a₀ a₁ : Polynomial R),
     a₁ ≠ 0 ∧ φ f = Polynomial.aeval (X 0) a₀ + Polynomial.aeval (X 0) a₁ * X 1
+
 @[grind =] theorem isLinearizable_iff {R : Type*} [CommSemiring R]
     (f : MvPolynomial (Fin 2) R) : IsLinearizable f ↔
       ∃ (φ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R) (a₀ a₁ : Polynomial R),
         a₁ ≠ 0 ∧ φ f = Polynomial.aeval (X 0) a₀ + Polynomial.aeval (X 0) a₁ * X 1 := Iff.rfl
+
 /-- A polynomial `f ∈ R[X_0, X_1]` is *coprime linearizable* over `R` if `φ f = a₀(X_0) +
 a₁(X_0) X_1` with `a₁ ≠ 0` and `IsCoprime a₀ a₁`. -/
 @[expose] def IsCoprimeLinearizable {R : Type*} [CommSemiring R]
     (f : MvPolynomial (Fin 2) R) : Prop :=
   ∃ (φ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R) (a₀ a₁ : Polynomial R),
     a₁ ≠ 0 ∧ IsCoprime a₀ a₁ ∧ φ f = Polynomial.aeval (X 0) a₀ + Polynomial.aeval (X 0) a₁ * X 1
+
 @[grind =] theorem isCoprimeLinearizable_iff {R : Type*} [CommSemiring R]
     (f : MvPolynomial (Fin 2) R) : IsCoprimeLinearizable f ↔ ∃ (φ : MvPolynomial (Fin 2) R ≃ₐ[R]
       MvPolynomial (Fin 2) R) (a₀ a₁ : Polynomial R), a₁ ≠ 0 ∧ IsCoprime a₀ a₁ ∧
         φ f = Polynomial.aeval (X 0) a₀ + Polynomial.aeval (X 0) a₁ * X 1 := Iff.rfl
+
 /-- Every coprime linearizable bivariate polynomial over `R` is linearizable over `R`. -/
 theorem IsCoprimeLinearizable.isLinearizable {R : Type*} [CommSemiring R]
     {f : MvPolynomial (Fin 2) R} (hf : IsCoprimeLinearizable f) : IsLinearizable f := by
@@ -210,43 +235,51 @@ variable {R S : Type*} [CommSemiring R] [CommSemiring S]
 theorem IsLinearizable.algEquiv {f : MvPolynomial (Fin 2) R} (hf : IsLinearizable f)
     (σ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R) : IsLinearizable (σ f) := by
   rcases hf with ⟨φ, a₀, a₁, ha₁, h⟩; exact ⟨σ.symm.trans φ, a₀, a₁, ha₁, by simpa using h⟩
+
 /-- Invariance of `PaperLib.MvPolynomial.IsLinearizable` under `Aut_R(R[X_0, X_1])`. -/
 theorem isLinearizable_algEquiv_iff (σ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R)
     (f : MvPolynomial (Fin 2) R) : IsLinearizable (σ f) ↔ IsLinearizable f :=
   ⟨fun h ↦ σ.symm_apply_apply f ▸ IsLinearizable.algEquiv h σ.symm,
     fun h ↦ IsLinearizable.algEquiv h σ⟩
+
 /-- Images of coprime linearizable polynomials under automorphisms of `R[X_0, X_1]`. -/
 theorem IsCoprimeLinearizable.algEquiv {f : MvPolynomial (Fin 2) R} (hf : IsCoprimeLinearizable f)
     (σ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R) :
     IsCoprimeLinearizable (σ f) := by
   rcases hf with ⟨φ, a₀, a₁, ha₁, hc, h⟩
   exact ⟨σ.symm.trans φ, a₀, a₁, ha₁, hc, by simpa using h⟩
+
 /-- Invariance of `PaperLib.MvPolynomial.IsCoprimeLinearizable` under `Aut_R(R[X_0, X_1])`. -/
 theorem isCoprimeLinearizable_algEquiv_iff (σ : MvPolynomial (Fin 2) R ≃ₐ[R] MvPolynomial (Fin 2) R)
     (f : MvPolynomial (Fin 2) R) : IsCoprimeLinearizable (σ f) ↔ IsCoprimeLinearizable f :=
   ⟨fun h ↦ σ.symm_apply_apply f ▸ IsCoprimeLinearizable.algEquiv h σ.symm,
     fun h ↦ IsCoprimeLinearizable.algEquiv h σ⟩
+
 /-- Every coordinate of `R[X_0, X_1]` over a nontrivial commutative semiring `R` is coprime
 linearizable. -/
 theorem IsCoordinate.isCoprimeLinearizable [Nontrivial R] {f : MvPolynomial (Fin 2) R}
     (hf : f.IsCoordinate) : IsCoprimeLinearizable f :=
   let ⟨e, he⟩ := (isCoordinate_iff_exists_apply_X (1 : Fin 2) f).mp hf
   he ▸ ⟨e.symm, 0, 1, one_ne_zero, ⟨0, 1, by simp⟩, by simp⟩
+
 /-- Every coordinate of `R[X_0, X_1]` over a nontrivial commutative semiring `R` is
 linearizable. -/
 theorem IsCoordinate.isLinearizable [Nontrivial R] {f : MvPolynomial (Fin 2) R}
     (hf : f.IsCoordinate) : IsLinearizable f :=
   IsCoprimeLinearizable.isLinearizable (IsCoordinate.isCoprimeLinearizable hf)
+
 /-- Every standard indeterminate `X i ∈ R[X_0, X_1]` over a nontrivial semiring is coprime
 linearizable over `R`. -/
 theorem isCoprimeLinearizable_X [Nontrivial R] (i : Fin 2) :
     IsCoprimeLinearizable (X i : MvPolynomial (Fin 2) R) :=
   IsCoordinate.isCoprimeLinearizable (isCoordinate_X i)
+
 /-- Every standard indeterminate `X i ∈ R[X_0, X_1]` over a nontrivial semiring is linearizable
 over `R`. -/
 theorem isLinearizable_X [Nontrivial R] (i : Fin 2) :
     IsLinearizable (X i : MvPolynomial (Fin 2) R) :=
   IsCoprimeLinearizable.isLinearizable (isCoprimeLinearizable_X i)
+
 /-- Scalar extension of `PaperLib.MvPolynomial.IsLinearizable` along any injective ring
 homomorphism `ψ : R →+* S`. -/
 theorem IsLinearizable.map {f : MvPolynomial (Fin 2) R} (hf : IsLinearizable f) (ψ : R →+* S)
@@ -266,6 +299,7 @@ theorem not_isLinearizable_X_zero_sq_add_X_one_sq :
   simp only [eval_add, eval_mul, eval_pow, eval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
     ← aeval_eq_eval, ← Polynomial.aeval_algHom_apply, aeval_X, Polynomial.coe_aeval_eq_eval] at hev
   have hmul : a₁.eval q₀ * q₁ = -1 - a₀.eval q₀ := mul_div_cancel₀ _ hval; nlinarith
+
 private lemma irreducible_map_algEquiv {R A B : Type*} [CommSemiring R] [CommSemiring A]
     [CommSemiring B] [Algebra R A] [Algebra R B] (e : A ≃ₐ[R] B) {x : A} (hx : Irreducible x) :
     Irreducible (e x) :=
@@ -273,13 +307,16 @@ private lemma irreducible_map_algEquiv {R A B : Type*} [CommSemiring R] [CommSem
     fun b₁ b₂ hmul ↦ (hx.isUnit_or_isUnit (e.injective (by rw [hmul, map_mul]; simp))).imp
       (fun h ↦ e.apply_symm_apply b₁ ▸ h.map e.toRingEquiv.toRingHom)
       (fun h ↦ e.apply_symm_apply b₂ ▸ h.map e.toRingEquiv.toRingHom)⟩
+
 private lemma aeval_X_zero_proj {R : Type*} [CommSemiring R] (P : Polynomial R) :
     aeval ![Polynomial.X, 0] (Polynomial.aeval (X (0 : Fin 2) : MvPolynomial (Fin 2) R) P) = P := by
   simp [← Polynomial.aeval_algHom_apply]
+
 private lemma pderiv_one_aeval_add_mul_X_one {R : Type*} [CommSemiring R] (b₀ b₁ : Polynomial R) :
     pderiv (1 : Fin 2) (Polynomial.aeval (X 0) b₀ +
       Polynomial.aeval (X 0) b₁ * X 1 : MvPolynomial (Fin 2) R) = Polynomial.aeval (X 0) b₁ := by
   simp [Derivation.leibniz, Derivation.map_aeval, pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1)]
+
 private lemma eq_C_of_isUnit {K σ : Type*} [Field K] {p : MvPolynomial σ K} (hu : IsUnit p) :
     ∃ c : K, p = C c := by
   rcases hu with ⟨u, rfl⟩
@@ -287,6 +324,7 @@ private lemma eq_C_of_isUnit {K σ : Type*} [Field K] {p : MvPolynomial σ K} (h
   rw [totalDegree_mul_of_isDomain (Units.ne_zero u) (Units.ne_zero u⁻¹), totalDegree_one] at hdeg
   exact ⟨(u : MvPolynomial σ K).coeff 0,
     totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_add_eq_zero_right hdeg)⟩
+
 private lemma isUnit_of_isUnit_map {K L σ : Type*} [Field K] [Field L] [Algebra K L]
     {g : MvPolynomial σ K} (hu : IsUnit (_root_.MvPolynomial.map (algebraMap K L) g)) :
     IsUnit g := by
@@ -300,6 +338,7 @@ private lemma isUnit_of_isUnit_map {K L σ : Type*} [Field K] [Field L] [Algebra
     _root_.MvPolynomial.map_injective (algebraMap K L) (algebraMap K L).injective (hc.trans h1.symm)
   have hg0 : constantCoeff g ≠ 0 := fun h0 ↦ hu.ne_zero (by rw [hc, ← h1, h0, C_0, map_zero])
   exact hg_eq ▸ (isUnit_iff_ne_zero.mpr hg0).map C
+
 /-- Over any field `K`, every irreducible `K`-linearizable `f ∈ K[X_0, X_1]` is coprime
 linearizable over `K`. -/
 theorem IsLinearizable.isCoprimeLinearizable_of_irreducible {K : Type*} [Field K]
@@ -327,6 +366,7 @@ theorem IsLinearizable.isCoprimeLinearizable_of_irreducible {K : Type*} [Field K
   calc (↑u⁻¹ * EuclideanDomain.gcdA a₀ a₁) * a₀ + (↑u⁻¹ * EuclideanDomain.gcdB a₀ a₁) * a₁
       = ↑u⁻¹ * (a₀ * EuclideanDomain.gcdA a₀ a₁ + a₁ * EuclideanDomain.gcdB a₀ a₁) := by ring
     _ = 1 := by rw [← EuclideanDomain.gcd_eq_gcd_ab a₀ a₁, ← hu, Units.inv_mul]
+
 /-- Over any field `K` and extension `L / K`, every `K`-linearizable `f` that remains irreducible
 over `L` is coprime linearizable over `K`. -/
 theorem IsLinearizable.isCoprimeLinearizable_of_irreducible_map {K L : Type*} [Field K] [Field L]
@@ -336,6 +376,7 @@ theorem IsLinearizable.isCoprimeLinearizable_of_irreducible_map {K L : Type*} [F
     ⟨fun hu ↦ hirr.not_isUnit (hu.map (_root_.MvPolynomial.map (algebraMap K L))),
       fun g₁ g₂ hg ↦ (hirr.isUnit_or_isUnit (by rw [hg, map_mul])).imp
         isUnit_of_isUnit_map isUnit_of_isUnit_map⟩
+
 /-- Over any field `K`, every `K`-linearizable `f` that remains irreducible over
 `AlgebraicClosure K` is coprime linearizable over `K`. -/
 theorem IsLinearizable.isCoprimeLinearizable_of_irreducible_algebraicClosure {K : Type*} [Field K]
@@ -343,6 +384,7 @@ theorem IsLinearizable.isCoprimeLinearizable_of_irreducible_algebraicClosure {K 
     (hirr : Irreducible (_root_.MvPolynomial.map (algebraMap K (AlgebraicClosure K)) f)) :
     IsCoprimeLinearizable f :=
   IsLinearizable.isCoprimeLinearizable_of_irreducible_map hf hirr
+
 /-- Over an algebraically closed field `K`, every irreducible linearizable bivariate polynomial
 is coprime linearizable over `K`. -/
 theorem IsLinearizable.isCoprimeLinearizable_of_isAlgClosed {K : Type*} [Field K] [IsAlgClosed K]
@@ -351,6 +393,7 @@ theorem IsLinearizable.isCoprimeLinearizable_of_isAlgClosed {K : Type*} [Field K
   have hroot : ∃ x : K, (Polynomial.X : Polynomial K).IsRoot x :=
     IsAlgClosed.exists_root _ (by simp)
   exact IsLinearizable.isCoprimeLinearizable_of_irreducible hf hirr
+
 /-- Over any commutative ring `R`, any coprime linearizable `f ∈ R[X_0, X_1]` satisfies
 `(f, ∂_0 f, ∂_1 f) = R[X_0, X_1]`. -/
 theorem IsCoprimeLinearizable.span_self_pderiv_eq_top {R : Type*} [CommRing R]
@@ -372,6 +415,7 @@ theorem IsCoprimeLinearizable.span_self_pderiv_eq_top {R : Type*} [CommRing R]
       (Ideal.mul_mem_left I _ (Ideal.add_mem I (Ideal.mul_mem_right _ I (Ideal.subset_span
         (by simp))) (Ideal.mul_mem_right _ I (Ideal.subset_span (by simp)))))
   rw [h1] at hmem; exact (Ideal.eq_top_iff_one I).mpr hmem
+
 /-- Over a commutative ring `R`, no coprime linearizable `f ∈ R[X_0, X_1]` has a singular zero at
 any `S`-point `x : Fin 2 → S` over a nontrivial commutative `R`-algebra `S`. -/
 theorem IsCoprimeLinearizable.not_aeval_eq_zero_and_pderiv_eq_zero {R S : Type*} [CommRing R]
@@ -384,6 +428,7 @@ theorem IsCoprimeLinearizable.not_aeval_eq_zero_and_pderiv_eq_zero {R S : Type*}
     rw [Ideal.span_le]; rintro p (rfl | rfl | rfl) <;> assumption
   exact one_ne_zero ((map_one (aeval x)).symm.trans
     (hker ((IsCoprimeLinearizable.span_self_pderiv_eq_top hf).symm ▸ Submodule.mem_top)))
+
 /-- Over any nontrivial commutative ring `R`, `X 0 ^ 2 - X 1 ^ 3` is not coprime linearizable. -/
 theorem not_isCoprimeLinearizable_X_zero_sq_sub_X_one_cube {R : Type*} [CommRing R]
     [Nontrivial R] : ¬ IsCoprimeLinearizable (X 0 ^ 2 - X 1 ^ 3 : MvPolynomial (Fin 2) R) :=
@@ -404,6 +449,7 @@ private lemma aeval_X_zero_mem_adjoin_compl {K : Type*} [CommSemiring K] (P : Po
       Polynomial.aeval_X]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ r)
       (pow_mem (Algebra.subset_adjoin (Set.mem_image_of_mem _ (by decide : (0 : Fin 2) ≠ 1))) n)
+
 private lemma isPolynomialAlgebra_adjoin_of_isCoordinate {R σ : Type*} [CommRing R] [Fintype σ]
     {f : MvPolynomial σ R} (hf : f.IsCoordinate) :
     Algebra.IsPolynomialAlgebra (Algebra.adjoin R ({f} : Set (MvPolynomial σ R)))
@@ -412,6 +458,7 @@ private lemma isPolynomialAlgebra_adjoin_of_isCoordinate {R σ : Type*} [CommRin
   refine Algebra.isPolynomialAlgebra_adjoin_singleton_of_algEquiv e.symm _ ?_
   rw [e.symm_apply_apply, show (X i₀ : MvPolynomial σ R) = ((1 : Rˣ) : R) • X i₀ + 0 by simp]
   exact isPolynomialAlgebra_adjoin_units_smul_X_add i₀ (1 : Rˣ) (by simp)
+
 /-- Over a commutative ring `R`, any `f ∈ R[X_0, X_1]` satisfying
 `e f = a₀(X_0) + C (u : R) * X 1` for some `e ∈ Aut_R(R[X_0, X_1])` and `u : Rˣ` is a
 coordinate of `R[X_0, X_1]`. -/
@@ -423,6 +470,7 @@ theorem isCoordinate_of_algEquiv_aeval_add_units_mul_X {R : Type*} [CommRing R]
     (aeval_X_zero_mem_adjoin_compl a₀)).trans e.symm, ?_⟩
   rw [AlgEquiv.trans_apply, elementaryAut_apply_X_self]
   exact e.injective (by rw [e.apply_symm_apply, he, add_comm])
+
 /-- Over a field `K` and an algebraically closed extension `L / K`, if `f ∈ K[u]` for a coordinate
 `u` of `K[X_0, X_1]` and `f` remains irreducible in `L[X_0, X_1]`, then `f` is a coordinate of
 `K[X_0, X_1]`. -/
@@ -459,6 +507,7 @@ theorem isCoordinate_of_mem_adjoin_isCoordinate_of_irreducible_map {K L : Type*}
   conv_lhs => rw [Polynomial.eq_X_add_C_of_natDegree_le_one hP_deg.le]
   simp only [map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X, algebraMap_eq, hswC,
     swapAut_X_left, Units.val_mk0]; ring
+
 /-- Russell–Sathaye coprime-linear coordinate theorem: if `f` is coprime linearizable over `K` and
 `L[X_0, X_1] ⧸ (f_L) ≃_L L^{[1]}`, then `f` is a coordinate of `K[X_0, X_1]`. -/
 theorem IsCoprimeLinearizable.isCoordinate_of_quotient_baseChange {K L : Type*} [Field K] [Field L]
@@ -523,6 +572,7 @@ theorem IsCoprimeLinearizable.isCoordinate_of_quotient_baseChange {K L : Type*} 
         (congr_arg (fun p : Polynomial L ↦ p.coeff n) ha₁L_eq))
   exact isCoordinate_of_algEquiv_aeval_add_units_mul_X φ a₀ (Units.mk0 (a₁.coeff 0) hc0_ne)
     (by rw [hφ, Units.val_mk0]; conv_lhs => rw [ha₁_eq]; simp [algebraMap_eq])
+
 /-- Russell–Sathaye coprime-linear coordinate bridge: if `f` is coprime linearizable over `K` and
 `L[X_0, X_1] ⧸ (f_L) ≃_L L^{[1]}`, then `K[X_0, X_1] ≃_{K[f]} K[f]^{[1]}`. -/
 theorem IsCoprimeLinearizable.isPolynomialAlgebra_adjoin_of_quotient_baseChange {K L : Type*}
@@ -533,6 +583,7 @@ theorem IsCoprimeLinearizable.isPolynomialAlgebra_adjoin_of_quotient_baseChange 
       (MvPolynomial (Fin 2) K) :=
   isPolynomialAlgebra_adjoin_of_isCoordinate
     (IsCoprimeLinearizable.isCoordinate_of_quotient_baseChange hf hQ)
+
 /-- Over any commutative ring `R`, if `P(T) ↦ P(G)` is injective and `R[X_ι] ≃_{R[G]} R[G]^{[n]}`,
 then `R[X_ι] ⧸ (G) ≃_R R^{[n]}`. -/
 theorem isPolynomialAlgebra_quotient_of_adjoin {R ι : Type*} [CommRing R] {n : ℕ}
@@ -559,6 +610,7 @@ theorem isPolynomialAlgebra_quotient_of_adjoin {R ι : Type*} [CommRing R] {n : 
   exact ⟨(Ideal.quotientEquivAlg _ _ e (by
     rw [Ideal.map_span, Set.image_singleton]
     exact congr_arg (fun p ↦ Ideal.span {p}) heG.symm)).trans qEquiv₂⟩
+
 private lemma aeval_linearHypersurface_injective {R σ : Type*} [CommRing R] (α : MvPolynomial σ R)
     {f : MvPolynomial (Fin 2) R} (hf : f.IsCoordinate) (h : MvPolynomial σ R) :
     Function.Injective (Polynomial.aeval (linearHypersurface α f h) :
@@ -604,6 +656,7 @@ theorem isPolynomialAlgebra_adjoin_linearHypersurface (α : MvPolynomial σ R)
     (linearHypersurface α f h) ?_
   rw [heq, ← hcard]; exact isPolynomialAlgebra_adjoin_rename_inr_add_rename_inl q
     (aeval_injective_of_isCoordinate hf) (isPolynomialAlgebra_adjoin_of_isCoordinate hf)
+
 /-- Over a commutative ring `R` and finite `σ`, for any `α, h ∈ R[X_σ]` and coordinate `f ∈ R[Z_0,
 Z_1]`, `R[X_σ, Y, Z_0, Z_1] ⧸ (linearHypersurface α f h) ≃_R R^{[|σ|+2]}`. -/
 theorem isPolynomialAlgebra_quotient_linearHypersurface (α : MvPolynomial σ R)
@@ -631,16 +684,20 @@ private lemma isUnit_of_totalDegree_eq_zero {K σ : Type*} [Field K] {p : MvPoly
   have hpC := totalDegree_eq_zero_iff_eq_C.mp hdeg
   rw [hpC]
   exact (isUnit_iff_ne_zero.mpr fun h0 ↦ hp (by rw [hpC, h0, C_0])).map C
+
 private noncomputable abbrev LinearQuot {R σ : Type*} [CommRing R] (α : MvPolynomial σ R)
     (f : MvPolynomial (Fin 2) R) (h : MvPolynomial σ R) :=
   MvPolynomial (σ ⊕ Unit ⊕ Fin 2) R ⧸ Ideal.span {linearHypersurface α f h}
+
 private noncomputable abbrev linearQuotMk {R σ : Type*} [CommRing R] (α : MvPolynomial σ R)
     (f : MvPolynomial (Fin 2) R) (h : MvPolynomial σ R) :
     MvPolynomial (σ ⊕ Unit ⊕ Fin 2) R →ₐ[R] LinearQuot α f h :=
   Ideal.Quotient.mkₐ R (Ideal.span {linearHypersurface α f h})
+
 private noncomputable abbrev baseIncl (R σ : Type*) [CommSemiring R] :
     MvPolynomial (σ ⊕ Fin 2) R →ₐ[R] MvPolynomial (σ ⊕ Unit ⊕ Fin 2) R :=
   rename (Sum.elim Sum.inl (Sum.inr ∘ Sum.inr))
+
 private lemma linearHypersurface_eq_baseIncl {R σ : Type*} [CommSemiring R]
     (α : MvPolynomial σ R) (f : MvPolynomial (Fin 2) R) (h : MvPolynomial σ R) :
     linearHypersurface α f h =
@@ -651,6 +708,7 @@ private lemma linearHypersurface_eq_baseIncl {R σ : Type*} [CommSemiring R]
   have h2 (s : MvPolynomial (Fin 2) R) : baseIncl R σ (rename Sum.inr s) =
       rename (Sum.inr ∘ Sum.inr) s := by rw [baseIncl, rename_rename]; rfl
   simp only [linearHypersurface_def, map_add, h1, h2, add_assoc]
+
 private def yOptionEquiv (σ τ : Type*) : (σ ⊕ Unit ⊕ τ) ≃ Option (σ ⊕ τ) where
   toFun | Sum.inl i => some (Sum.inl i) | Sum.inr (Sum.inl ()) => none
         | Sum.inr (Sum.inr j) => some (Sum.inr j)
@@ -658,18 +716,22 @@ private def yOptionEquiv (σ τ : Type*) : (σ ⊕ Unit ⊕ τ) ≃ Option (σ �
          | some (Sum.inr j) => Sum.inr (Sum.inr j)
   left_inv x := by rcases x with i | ⟨⟨⟩ | j⟩ <;> rfl
   right_inv o := by rcases o with _ | ⟨i | j⟩ <;> rfl
+
 private noncomputable def yPolyAlgEquiv (R σ τ : Type*) [CommSemiring R] :
     MvPolynomial (σ ⊕ Unit ⊕ τ) R ≃ₐ[R] Polynomial (MvPolynomial (σ ⊕ τ) R) :=
   (renameEquiv R (yOptionEquiv σ τ)).trans (optionEquivLeft R (σ ⊕ τ))
+
 private lemma yPolyAlgEquiv_Y (R σ τ : Type*) [CommSemiring R] :
     yPolyAlgEquiv R σ τ (X (Sum.inr (Sum.inl ()))) = Polynomial.X := by
   simp [yPolyAlgEquiv, yOptionEquiv]
+
 private lemma yPolyAlgEquiv_baseIncl (R σ : Type*) [CommSemiring R]
     (p : MvPolynomial (σ ⊕ Fin 2) R) :
     yPolyAlgEquiv R σ (Fin 2) (baseIncl R σ p) = Polynomial.C p :=
   AlgHom.congr_fun (algHom_ext fun x ↦ by
     rcases x with i | j <;> simp [yPolyAlgEquiv, yOptionEquiv] :
       (yPolyAlgEquiv R σ (Fin 2)).toAlgHom.comp (baseIncl R σ) = Polynomial.CAlgHom) p
+
 private lemma base_inj_linearQuot {K σ : Type*} [Field K] {α : MvPolynomial σ K} (hα : α ≠ 0)
     (f : MvPolynomial (Fin 2) K) (h : MvPolynomial σ K) :
     Function.Injective ((linearQuotMk α f h).comp (baseIncl K σ)) := by
@@ -695,6 +757,7 @@ private lemma base_inj_linearQuot {K σ : Type*} [Field K] {α : MvPolynomial σ
   have hC' := congr_arg eY hH; dsimp only [eY] at hC'
   rw [yPolyAlgEquiv_baseIncl, map_mul, hH0, mul_zero] at hC'
   exact Polynomial.C_injective (hC'.trans Polynomial.C_0.symm)
+
 private lemma exists_pow_mul_linearQuot {K σ : Type*} [Field K] (α : MvPolynomial σ K)
     (f : MvPolynomial (Fin 2) K) (h : MvPolynomial σ K) (b : LinearQuot α f h) :
     ∃ (N : ℕ) (P : MvPolynomial (σ ⊕ Fin 2) K),
@@ -725,6 +788,7 @@ private lemma exists_pow_mul_linearQuot {K σ : Type*} [Field K] (α : MvPolynom
         (π (baseIncl K σ c) * π (X (Sum.inr (Sum.inl ()))) ^ n) =
       π (baseIncl K σ c) * (π (baseIncl K σ αB) * π (X (Sum.inr (Sum.inl ())))) ^ n by ring,
       hπY]; simp only [map_mul, map_pow]
+
 private lemma eq_rename_inl_of_mul_eq_rename_inl {K σ : Type*} [Field K]
     {P₁ P₂ : MvPolynomial (σ ⊕ Fin 2) K} {q : MvPolynomial σ K} (hq : q ≠ 0)
     (hmul : P₁ * P₂ = rename Sum.inl q) :
@@ -745,6 +809,7 @@ private lemma eq_rename_inl_of_mul_eq_rename_inl {K σ : Type*} [Field K]
   exact ⟨⟨(eZ P₁).coeff 0, eZ.injective ((totalDegree_eq_zero_iff_eq_C.mp (by omega)).trans
       (heZ _).symm)⟩, ⟨(eZ P₂).coeff 0, eZ.injective
       ((totalDegree_eq_zero_iff_eq_C.mp (by omega)).trans (heZ _).symm)⟩⟩
+
 private lemma prime_dvd_of_quotient_eq {K σ : Type*} [Field K] {α : MvPolynomial σ K}
     {f : MvPolynomial (Fin 2) K} {h : MvPolynomial σ K} (hf_not_C : ∀ c, f ≠ C c)
     {p q : MvPolynomial σ K} (hp : Prime p) {d' : LinearQuot α f h}
@@ -790,6 +855,7 @@ private lemma prime_dvd_of_quotient_eq {K σ : Type*} [Field K] {α : MvPolynomi
       (totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_add_eq_zero_right hd.symm))
   rw [hC₀_zero, mul_zero] at hΦ_eq; exact Ideal.mem_span_singleton.mp
     (Ideal.Quotient.eq_zero_iff_mem.mp (C_injective (Fin 2) S (hΦ_eq.trans C_0.symm)))
+
 private lemma exists_eq_rename_inl_of_quotient_eq {K σ : Type*} [Field K] {α : MvPolynomial σ K}
     {f : MvPolynomial (Fin 2) K} {h : MvPolynomial σ K} [IsDomain (LinearQuot α f h)]
     (hf_not_C : ∀ c, f ≠ C c)
@@ -812,6 +878,7 @@ private lemma exists_eq_rename_inl_of_quotient_eq {K σ : Type*} [Field K] {α :
       exact (ih hq'_ne hcanc).imp fun p₂ hp₂ ↦ by rw [hp₂, mul_assoc]
   obtain ⟨p', rfl⟩ := hdvd
   exact ⟨p', mul_left_cancel₀ (hπ_inl_ne hq_ne) (by rw [heq, map_mul, map_mul])⟩
+
 /-- Unconditional quotient irreducibility: over a field `K`, if `α ≠ 0`, `X i₀ ∣ α`, and
 `K[X_σ, Y, Z_0, Z_1] ⧸ (linearHypersurface α f (X i₀)) ≃_K K^{[d]}`, then `f` is irreducible in
 `K[Z_0, Z_1]`. -/
@@ -914,6 +981,7 @@ theorem irreducible_of_isPolynomialAlgebra_quotient_linearHypersurface {K σ : T
   · exact Or.inr (hunit_of_isUnit (mul_comm f₁ f₂ ▸ hmul) (hd₂_eq ▸
       (isUnit_of_totalDegree_eq_zero hp₂'_ne (by omega)).map
         (π.comp (rename Sum.inl)).toRingHom) hc₂ (hqP_mul.trans (mul_comm _ _)))
+
 private noncomputable def tensorQuotientSpanAlgEquiv {K L ι : Type*} [CommRing K] [CommRing L]
     [Algebra K L] (G : MvPolynomial ι K) : (L ⊗[K] (MvPolynomial ι K ⧸ Ideal.span {G})) ≃ₐ[L]
       (MvPolynomial ι L ⧸ Ideal.span {map (algebraMap K L) G}) :=
@@ -922,6 +990,7 @@ private noncomputable def tensorQuotientSpanAlgEquiv {K L ι : Type*} [CommRing 
       rw [Ideal.map_span, Set.image_singleton, Ideal.map_span, Set.image_singleton]
       exact congr_arg (fun p ↦ Ideal.span {p})
         ((algebraTensorAlgEquiv_tmul K L (1 : L) G).trans (one_smul _ _)).symm))
+
 /-- Geometric quotient irreducibility: under the hypotheses of
 `irreducible_of_isPolynomialAlgebra_quotient_linearHypersurface`, `f` remains irreducible over
 every field extension `L / K`. -/
@@ -946,6 +1015,7 @@ private lemma X_dvd_monomialFactorProd {R σ : Type*} [CommSemiring R] [Fintype 
     {r : σ → ℕ} (hr : 1 ≤ r i₀) (a : σ → Polynomial R) : X i₀ ∣ monomialFactorProd r a :=
   dvd_trans (dvd_mul_of_dvd_left (dvd_pow_self _ (by omega)) _)
     (Finset.dvd_prod_of_mem _ (Finset.mem_univ i₀))
+
 /-- Unconditional quotient irreducibility for monomial linear hypersurfaces: over a field `K` and
 finite `σ`, if `1 ≤ r i₀`, `∀ i, a i ≠ 0`, and `K[X_σ, Y, Z_0, Z_1] ⧸ (G) ≃_K K^{[d]}`, then
 `f` is irreducible in `K[Z_0, Z_1]`. -/
@@ -956,6 +1026,7 @@ theorem irreducible_of_isPolynomialAlgebra_quotient_monomialLinearHypersurface {
         Ideal.span {monomialLinearHypersurface r a f i₀})) : Irreducible f :=
   irreducible_of_isPolynomialAlgebra_quotient_linearHypersurface
     (monomialFactorProd_ne_zero r ha) (X_dvd_monomialFactorProd hr a) hQ
+
 /-- Geometric quotient irreducibility for monomial linear hypersurfaces: under the hypotheses of
 `irreducible_of_isPolynomialAlgebra_quotient_monomialLinearHypersurface`, `f` remains irreducible
 over every field extension `L / K`. -/
@@ -967,6 +1038,7 @@ theorem irreducible_map_of_isPolynomialAlgebra_quotient_monomialLinearHypersurfa
     Irreducible (_root_.MvPolynomial.map (algebraMap K L) f) :=
   irreducible_map_of_isPolynomialAlgebra_quotient_linearHypersurface
     (monomialFactorProd_ne_zero r ha) (X_dvd_monomialFactorProd hr a) hQ
+
 /-- Reindexing `R`-algebra equivalence on monomial linear hypersurface quotients along a bijection
 `e : σ ≃ τ` between finite index types. -/
 @[expose] noncomputable def monomialLinearHypersurfaceQuotientAlgEquiv {R σ τ : Type*} [CommRing R]
@@ -993,6 +1065,7 @@ theorem irreducible_map_of_isPolynomialAlgebra_quotient_monomialLinearHypersurfa
       have h2 : ⇑eSum ∘ (Sum.inr ∘ Sum.inr) = Sum.inr ∘ Sum.inr := by ext j; rfl
       rw [h1, h2, ← rename_rename, hprod]; rfl
     rw [Ideal.map_span, Set.image_singleton]; exact congr_arg (fun p ↦ Ideal.span {p}) hG.symm)
+
 /-- Definitional characterization of `monomialLinearHypersurfaceQuotientAlgEquiv` on the
 canonical quotient homomorphism. -/
 theorem monomialLinearHypersurfaceQuotientAlgEquiv_def {R σ τ : Type*} [CommRing R]
@@ -1004,6 +1077,7 @@ theorem monomialLinearHypersurfaceQuotientAlgEquiv_def {R σ τ : Type*} [CommRi
           (Ideal.span {monomialLinearHypersurface (r ∘ e.symm) (a ∘ e.symm) f (e i₀)})).comp
         (rename (Equiv.sumCongr e (Equiv.refl (Unit ⊕ Fin 2)))) :=
   AlgHom.ext fun _ ↦ rfl
+
 /-- Action of `monomialLinearHypersurfaceQuotientAlgEquiv` on quotient classes. -/
 @[simp, grind =] theorem monomialLinearHypersurfaceQuotientAlgEquiv_mk {R σ τ : Type*} [CommRing R]
     [Fintype σ] [Fintype τ] (e : σ ≃ τ) (r : σ → ℕ) (a : σ → Polynomial R)
@@ -1013,6 +1087,7 @@ theorem monomialLinearHypersurfaceQuotientAlgEquiv_def {R σ τ : Type*} [CommRi
       Ideal.Quotient.mk
         (Ideal.span {monomialLinearHypersurface (r ∘ e.symm) (a ∘ e.symm) f (e i₀)})
         (rename (Equiv.sumCongr e (Equiv.refl (Unit ⊕ Fin 2))) p) := rfl
+
 /-- Action of `(monomialLinearHypersurfaceQuotientAlgEquiv ...).symm` on quotient classes. -/
 @[simp, grind =] theorem monomialLinearHypersurfaceQuotientAlgEquiv_symm_mk {R σ τ : Type*}
     [CommRing R] [Fintype σ] [Fintype τ] (e : σ ≃ τ) (r : σ → ℕ) (a : σ → Polynomial R)
@@ -1036,6 +1111,7 @@ theorem exists_nontrivial_isLinearizable :
     fun hcop ↦ ?_⟩
   exact IsCoprimeLinearizable.not_aeval_eq_zero_and_pderiv_eq_zero hcop (0 : Fin 2 → ℚ)
     ⟨by simp, by simp [pow_two, Derivation.leibniz], by simp [pow_two, Derivation.leibniz]⟩
+
 /-- Non-degenerate negative witness for `PaperLib.MvPolynomial.IsLinearizable` on `ℚ[X_0, X_1]`. -/
 theorem exists_nontrivial_not_isLinearizable :
     ∃ (R : Type) (_ : CommRing R) (_ : Nontrivial R) (f : MvPolynomial (Fin 2) R),
@@ -1043,6 +1119,7 @@ theorem exists_nontrivial_not_isLinearizable :
   ⟨ℚ, inferInstance, inferInstance, (X 0 ^ 2 + X 1 ^ 2 : MvPolynomial (Fin 2) ℚ),
     fun h0 ↦ by have hev := congr_arg (eval ![1, 0]) h0; norm_num at hev,
     not_isLinearizable_X_zero_sq_add_X_one_sq⟩
+
 /-- Non-degenerate positive witness for `PaperLib.MvPolynomial.IsCoprimeLinearizable` on
 `ℤ[X_0, X_1]`. -/
 theorem exists_nontrivial_isCoprimeLinearizable :
@@ -1050,6 +1127,7 @@ theorem exists_nontrivial_isCoprimeLinearizable :
       IsCoprimeLinearizable f :=
   ⟨ℤ, inferInstance, inferInstance, (X 0 ^ 2 + X 1 : MvPolynomial (Fin 2) ℤ),
     ⟨AlgEquiv.refl, Polynomial.X ^ 2, 1, one_ne_zero, ⟨0, 1, by simp⟩, by simp⟩⟩
+
 /-- Non-degenerate negative witness for `PaperLib.MvPolynomial.IsCoprimeLinearizable` on
 `ℤ[X_0, X_1]`. -/
 theorem exists_nontrivial_not_isCoprimeLinearizable :

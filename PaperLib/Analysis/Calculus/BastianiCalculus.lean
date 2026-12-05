@@ -83,9 +83,11 @@ private theorem hasDerivAt_iff_tendsto_slope_nhdsNE {g : ℝ → F} {w : F} {t�
     simp [add_sub_cancel_left, smul_sub, inv_smul_smul₀ hh0]
   rw [tendsto_congr' hcongr]; exact ⟨fun h ↦ by simpa using h.add (tendsto_const_nhds (x := w)),
     fun h ↦ by simpa [sub_eq_add_neg] using h.sub (tendsto_const_nhds (x := w))⟩
+
 private theorem hasDerivAt_zero_iff_tendsto {g : ℝ → F} {w : F} :
     HasDerivAt g w 0 ↔ Tendsto (fun h : ℝ ↦ h⁻¹ • (g h - g 0)) (𝓝[≠] 0) (𝓝 w) := by
   simpa using hasDerivAt_iff_tendsto_slope_nhdsNE (g := g) (w := w) (t₀ := 0)
+
 private theorem continuousAt_zero_of_hasDerivAt_zero {g : ℝ → F} {w : F}
     (hg : HasDerivAt g w 0) : ContinuousAt g 0 := by
   rw [ContinuousAt]; suffices Tendsto (fun h : ℝ ↦ g h - g 0) (𝓝 0) (𝓝 0) by
@@ -97,6 +99,7 @@ private theorem continuousAt_zero_of_hasDerivAt_zero {g : ℝ → F} {w : F}
     (tendsto_id.mono_left nhdsWithin_le_nhds).smul (hasDerivAt_zero_iff_tendsto.mp hg)
   rw [zero_smul] at h1; refine h1.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with h hh using smul_inv_smul₀ hh (g h - g 0)
+
 private theorem clm_comp_hasDerivAt (L : F →L[ℝ] G) {g : ℝ → F} {w : F} {t₀ : ℝ}
     (hg : HasDerivAt g w t₀) : HasDerivAt (fun t ↦ L (g t)) (L w) t₀ := by
   rw [hasDerivAt_iff_tendsto_slope_nhdsNE] at hg ⊢
@@ -111,18 +114,22 @@ variable {E₀ E F : Type*} [AddCommGroup E₀] [Module ℝ E₀] [TopologicalSp
 directional derivative of `f` at `x` along every direction `v : E`. -/
 def HasDirectionalDerivAt (f : E → F) (df : E →L[ℝ] F) (x : E) : Prop :=
   ∀ v : E, HasDerivAt (fun t : ℝ ↦ f (x + t • v)) (df v) 0
+
 /-- Definitional characterization of `BastianiDiff.HasDirectionalDerivAt`. -/
 theorem hasDirectionalDerivAt_def (f : E → F) (df : E →L[ℝ] F) (x : E) :
     HasDirectionalDerivAt f df x = ∀ v : E, HasDerivAt (fun t : ℝ ↦ f (x + t • v)) (df v) 0 :=
   propext Iff.rfl
+
 /-- Equivalence characterization of `BastianiDiff.HasDirectionalDerivAt`. -/
 @[simp, grind =] theorem hasDirectionalDerivAt_iff {f : E → F} {df : E →L[ℝ] F} {x : E} :
     HasDirectionalDerivAt f df x ↔ ∀ v : E, HasDerivAt (fun t : ℝ ↦ f (x + t • v)) (df v) 0 :=
   Iff.rfl
+
 /-- Evaluating `HasDirectionalDerivAt f df x` in direction `v` yields `HasDerivAt` at `0`. -/
 theorem HasDirectionalDerivAt.hasDerivAt {f : E → F} {df : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) (v : E) :
     HasDerivAt (fun t : ℝ ↦ f (x + t • v)) (df v) 0 := hf v
+
 /-- Precomposition of `HasDirectionalDerivAt` with a continuous linear map `A : E₀ →L[ℝ] E`. -/
 theorem HasDirectionalDerivAt.comp_clm (A : E₀ →L[ℝ] E) {f : E → F} {df : E →L[ℝ] F} {x : E₀}
     (hf : HasDirectionalDerivAt f df (A x)) :
@@ -140,11 +147,13 @@ theorem hasDirectionalDerivAt_iff_tendsto {f : E → F} {df : E →L[ℝ] F} {x 
     HasDirectionalDerivAt f df x ↔
       ∀ v : E, Tendsto (fun t : ℝ ↦ t⁻¹ • (f (x + t • v) - f x)) (𝓝[≠] 0) (𝓝 (df v)) := by
   simp only [hasDirectionalDerivAt_iff, hasDerivAt_zero_iff_tendsto, zero_smul, add_zero]
+
 /-- Uniqueness of the directional derivative operator `df` when `F` is Hausdorff. -/
 theorem HasDirectionalDerivAt.unique [T2Space F] {f : E → F} {df₁ df₂ : E →L[ℝ] F} {x : E}
     (h₁ : HasDirectionalDerivAt f df₁ x) (h₂ : HasDirectionalDerivAt f df₂ x) : df₁ = df₂ := by
   ext v; exact tendsto_nhds_unique (hasDirectionalDerivAt_iff_tendsto.mp h₁ v)
     (hasDirectionalDerivAt_iff_tendsto.mp h₂ v)
+
 /-- Local congruence of `HasDirectionalDerivAt` for functions agreeing near `x`. -/
 theorem HasDirectionalDerivAt.congr_of_eventuallyEq [IsTopologicalAddGroup E]
     [ContinuousSMul ℝ E] {f f₁ : E → F} {df : E →L[ℝ] F} {x : E}
@@ -154,45 +163,54 @@ theorem HasDirectionalDerivAt.congr_of_eventuallyEq [IsTopologicalAddGroup E]
   have hev : ∀ᶠ t : ℝ in 𝓝[≠] 0, f₁ (x + t • v) = f (x + t • v) :=
     (hline.tendsto' 0 x (by simp)).eventually hfg |>.filter_mono nhdsWithin_le_nhds
   refine (hf v).congr' ?_; filter_upwards [hev] with t ht using by rw [ht, hfg.eq_of_nhds]
+
 /-- A constant map has zero directional derivative everywhere. -/
 theorem HasDirectionalDerivAt.const (c : F) (x : E) :
     HasDirectionalDerivAt (fun _ : E ↦ c) (0 : E →L[ℝ] F) x := by
   rw [hasDirectionalDerivAt_iff_tendsto]; intro v; simpa using tendsto_const_nhds (x := (0 : F))
+
 /-- Every continuous linear map `L : E →L[ℝ] F` has `L` as its directional derivative at `x`. -/
 theorem HasDirectionalDerivAt.clm (L : E →L[ℝ] F) (x : E) : HasDirectionalDerivAt L L x := by
   rw [hasDirectionalDerivAt_iff_tendsto]; intro v
   refine (tendsto_const_nhds (x := L v)).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with t (ht0 : t ≠ 0)
   rw [map_add, add_sub_cancel_left, L.map_smul, inv_smul_smul₀ ht0]
+
 /-- The identity map on `E` has `ContinuousLinearMap.id ℝ E` as directional derivative at `x`. -/
 theorem HasDirectionalDerivAt.id [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] (x : E) :
     HasDirectionalDerivAt (id : E → E) (ContinuousLinearMap.id ℝ E) x := .clm (.id ℝ E) x
+
 /-- Postcomposition of `HasDirectionalDerivAt` with a continuous linear map `L : F →L[ℝ] G`. -/
 theorem HasDirectionalDerivAt.clm_comp (L : F →L[ℝ] G) {f : E → F} {df : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) : HasDirectionalDerivAt (fun y ↦ L (f y)) (L.comp df) x :=
   fun v ↦ clm_comp_hasDerivAt L (hf v)
+
 /-- Sum rule for `HasDirectionalDerivAt`. -/
 theorem HasDirectionalDerivAt.add {f g : E → F} {df dg : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) (hg : HasDirectionalDerivAt g dg x) :
     HasDirectionalDerivAt (fun y ↦ f y + g y) (df + dg) x := by
   rw [hasDirectionalDerivAt_iff_tendsto] at hf hg ⊢
   exact fun v ↦ ((hf v).add (hg v)).congr fun t ↦ by rw [← smul_add, sub_add_sub_comm]
+
 /-- Negation rule for `HasDirectionalDerivAt`. -/
 theorem HasDirectionalDerivAt.neg {f : E → F} {df : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) : HasDirectionalDerivAt (fun y ↦ -f y) (-df) x := by
   rw [hasDirectionalDerivAt_iff_tendsto] at hf ⊢
   exact fun v ↦ (hf v).neg.congr fun t ↦ by
     rw [← smul_neg, neg_sub, sub_neg_eq_add, neg_add_eq_sub]
+
 /-- Subtraction rule for `HasDirectionalDerivAt`. -/
 theorem HasDirectionalDerivAt.sub {f g : E → F} {df dg : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) (hg : HasDirectionalDerivAt g dg x) :
     HasDirectionalDerivAt (fun y ↦ f y - g y) (df - dg) x := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Constant scalar multiplication rule for `HasDirectionalDerivAt`. -/
 theorem HasDirectionalDerivAt.const_smul (r : ℝ) {f : E → F} {df : E →L[ℝ] F} {x : E}
     (hf : HasDirectionalDerivAt f df x) : HasDirectionalDerivAt (fun y ↦ r • f y) (r • df) x := by
   rw [hasDirectionalDerivAt_iff_tendsto] at hf ⊢
   exact fun v ↦ ((hf v).const_smul r).congr fun t ↦ by rw [← smul_sub, smul_comm]
+
 /-- Leibniz product rule for scalar multiplication of `g : E → F` by `c : E → ℝ`. -/
 theorem HasDirectionalDerivAt.smul {c : E → ℝ} {dc : E →L[ℝ] ℝ} {g : E → F} {dg : E →L[ℝ] F}
     {x : E} (hc : HasDirectionalDerivAt c dc x) (hg : HasDirectionalDerivAt g dg x) :
@@ -205,12 +223,14 @@ theorem HasDirectionalDerivAt.smul {c : E → ℝ} {dc : E →L[ℝ] ℝ} {g : E
   have hgv := hasDirectionalDerivAt_iff_tendsto.mp hg v
   refine ((hcv.smul hgv_cont).add (hgv.const_smul (c x))).congr fun t ↦ ?_
   rw [mul_smul, smul_comm (c x) t⁻¹, ← smul_add, sub_smul, smul_sub, sub_add_sub_cancel]
+
 /-- Binary product rule for `HasDirectionalDerivAt`. -/
 theorem HasDirectionalDerivAt.prodMk {f : E → F} {df : E →L[ℝ] F} {g : E → G} {dg : E →L[ℝ] G}
     {x : E} (hf : HasDirectionalDerivAt f df x) (hg : HasDirectionalDerivAt g dg x) :
     HasDirectionalDerivAt (fun y ↦ (f y, g y)) (df.prod dg) x := by
   rw [hasDirectionalDerivAt_iff_tendsto] at hf hg ⊢
   exact fun v ↦ (hf v).prodMk_nhds (hg v)
+
 /-- On real normed spaces, Fréchet `HasFDerivAt f df x` implies `HasDirectionalDerivAt f df x`. -/
 theorem HasDirectionalDerivAt.of_hasFDerivAt {E' F' : Type*}
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedAddCommGroup F'] [NormedSpace ℝ F']
@@ -239,6 +259,7 @@ private theorem eventually_segment_mem {E : Type*} [AddCommGroup E] [Module ℝ 
     generalized_tube_lemma isCompact_Icc isCompact_singleton (hU₀_open.preimage hψ) hsub
   refine ⟨v, hv_open.mem_nhds (hv0 (mem_singleton 0)), fun h hh θ hθ ↦ ?_⟩
   have hmem : (θ, h) ∈ ψ ⁻¹' U₀ := huv ⟨hu_sub hθ, hh⟩; exact hU₀_sub hmem
+
 private theorem hasDerivAt_affine_segment {E F : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
     [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] {f : E → F} {df : E → E →L[ℝ] F} {x v : E}
@@ -386,36 +407,46 @@ variable {E : Type u} {F : Type v} [AddCommGroup E] [Module ℝ E] [TopologicalS
 /-- Definitional characterization of `ContDiffOnNat 0`. -/
 theorem contDiffOnNat_zero_def (f : E → F) (s : Set E) :
     ContDiffOnNat 0 f s = ContinuousOn f s := propext Iff.rfl
+
 /-- Equivalence characterization of `ContDiffOnNat 0`. -/
 @[simp, grind =] theorem contDiffOnNat_zero {f : E → F} {s : Set E} :
     ContDiffOnNat 0 f s ↔ ContinuousOn f s := Iff.rfl
+
 /-- Definitional characterization of `ContDiffOnNat (m + 1)`. -/
 theorem contDiffOnNat_succ_def (m : ℕ) (f : E → F) (s : Set E) :
     ContDiffOnNat (m + 1) f s = (ContinuousOn f s ∧ ∃ df : E → E →L[ℝ] F,
       (∀ x ∈ s, HasDirectionalDerivAt f (df x) x) ∧
         ContDiffOnNat m (fun p : E × E ↦ df p.1 p.2) (s ×ˢ Set.univ)) := propext Iff.rfl
+
 /-- Equivalence characterization of `ContDiffOnNat (m + 1)`. -/
 @[simp, grind =] theorem contDiffOnNat_succ {m : ℕ} {f : E → F} {s : Set E} :
     ContDiffOnNat (m + 1) f s ↔ ContinuousOn f s ∧ ∃ df : E → E →L[ℝ] F,
       (∀ x ∈ s, HasDirectionalDerivAt f (df x) x) ∧
         ContDiffOnNat m (fun p : E × E ↦ df p.1 p.2) (s ×ˢ Set.univ) := Iff.rfl
+
 /-- Michal–Bastiani smoothness of order `n : ℕ∞` (including `n = ⊤` for $C^\infty$) on `s`. -/
 def ContDiffOn (n : ℕ∞) (f : E → F) (s : Set E) : Prop :=
   ∀ m : ℕ, (m : ℕ∞) ≤ n → ContDiffOnNat m f s
+
 /-- Definitional characterization of `BastianiDiff.ContDiffOn`. -/
 theorem contDiffOn_def (n : ℕ∞) (f : E → F) (s : Set E) :
     ContDiffOn n f s = ∀ m : ℕ, (m : ℕ∞) ≤ n → ContDiffOnNat m f s := propext Iff.rfl
+
 /-- Equivalence characterization of `BastianiDiff.ContDiffOn`. -/
 @[simp, grind =] theorem contDiffOn_iff {n : ℕ∞} {f : E → F} {s : Set E} :
     ContDiffOn n f s ↔ ∀ m : ℕ, (m : ℕ∞) ≤ n → ContDiffOnNat m f s := Iff.rfl
+
 /-- Global Michal–Bastiani smoothness of order `n : ℕ∞` on all of `E`. -/
 def ContDiff (n : ℕ∞) (f : E → F) : Prop := ContDiffOn n f Set.univ
+
 /-- Definitional characterization of `BastianiDiff.ContDiff`. -/
 theorem contDiff_def (n : ℕ∞) (f : E → F) : ContDiff n f = ContDiffOn n f Set.univ :=
   propext Iff.rfl
+
 /-- Equivalence between `BastianiDiff.ContDiff n f` and `ContDiffOn n f Set.univ`. -/
 theorem contDiff_iff_contDiffOn_univ {n : ℕ∞} {f : E → F} :
     ContDiff n f ↔ ContDiffOn n f Set.univ := Iff.rfl
+
 /-- Unfolded equivalence characterization of `BastianiDiff.ContDiff`. -/
 @[simp, grind =] theorem contDiff_iff {n : ℕ∞} {f : E → F} :
     ContDiff n f ↔ ∀ m : ℕ, (m : ℕ∞) ≤ n → ContDiffOnNat m f Set.univ := Iff.rfl
@@ -430,16 +461,19 @@ variable {F : Type v} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [Cont
 private theorem contDiffOnNat_continuousOn {E : Type u} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] {m : ℕ} {f : E → F} {s : Set E} (hf : ContDiffOnNat m f s) :
     ContinuousOn f s := by cases m with | zero => exact hf | succ _ => exact hf.1
+
 private theorem contDiffOnNat_of_succ {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] {f : E → F} {s : Set E},
       ContDiffOnNat (m + 1) f s → ContDiffOnNat m f s := by
   induction m with
   | zero => intro _ _ _ _ _ _ hf; exact hf.1
   | succ _ ih => intro _ _ _ _ _ _ ⟨hc, df, hdf, hs⟩; exact ⟨hc, df, hdf, ih hs⟩
+
 private theorem contDiffOnNat_of_le {E : Type u} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] {m k : ℕ} {f : E → F} {s : Set E}
     (hf : ContDiffOnNat k f s) (hmk : m ≤ k) : ContDiffOnNat m f s := by
   induction hmk with | refl => exact hf | step _ ih => exact ih (contDiffOnNat_of_succ hf)
+
 private theorem contDiffOnNat_mono {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] {f : E → F} {s t : Set E},
       ContDiffOnNat m f s → t ⊆ s → ContDiffOnNat m f t := by
@@ -447,6 +481,7 @@ private theorem contDiffOnNat_mono {m : ℕ} :
   | zero => intro _ _ _ _ _ _ _ hf hts; exact ContinuousOn.mono hf hts
   | succ _ ih => intro _ _ _ _ _ _ _ ⟨hc, df, hdf, hs⟩ hts; exact ⟨hc.mono hts, df,
       fun x hx ↦ hdf x (hts hx), ih hs (prod_mono hts Subset.rfl)⟩
+
 private theorem contDiffOnNat_comp_clm {m : ℕ} :
     ∀ {E₀ : Type u₀} [AddCommGroup E₀] [Module ℝ E₀] [TopologicalSpace E₀]
       {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] (A : E₀ →L[ℝ] E)
@@ -473,6 +508,7 @@ private theorem contDiffOnNat_congr {E : Type u} [AddCommGroup E] [Module ℝ E]
     obtain ⟨hc, df, hdf, hsmooth⟩ := hf
     refine ⟨hc.congr hfg, df, fun x hx ↦ (hdf x hx).congr_of_eventuallyEq ?_, hsmooth⟩
     filter_upwards [hs.mem_nhds hx] with y hy using hfg y hy
+
 private theorem contDiffOnNat_const (m : ℕ) (c : F) :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] (s : Set E),
       ContDiffOnNat m (fun _ : E ↦ c) s := by
@@ -480,6 +516,7 @@ private theorem contDiffOnNat_const (m : ℕ) (c : F) :
   | zero => intro _ _ _ _ _; exact continuousOn_const
   | succ _ ih => intro E _ _ _ s; exact
       ⟨continuousOn_const, fun _ ↦ 0, fun x _ ↦ .const c x, ih (0 : F) (s ×ˢ Set.univ)⟩
+
 private theorem contDiffOnNat_clm (m : ℕ) :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] (L : E →L[ℝ] F)
       (s : Set E), ContDiffOnNat m L s := by
@@ -487,6 +524,7 @@ private theorem contDiffOnNat_clm (m : ℕ) :
   | zero => intro _ _ _ _ L _; exact L.continuous.continuousOn
   | succ _ ih => intro E _ _ _ L s; exact ⟨L.continuous.continuousOn, fun _ ↦ L,
       fun x _ ↦ .clm L x, ih (L.comp (ContinuousLinearMap.snd ℝ E E)) (s ×ˢ Set.univ)⟩
+
 private theorem contDiffOnNat_clm_comp {G : Type w} [AddCommGroup G] [Module ℝ G]
     [TopologicalSpace G] [IsTopologicalAddGroup G] [ContinuousSMul ℝ G] (L : F →L[ℝ] G) {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] {f : E → F} {s : Set E},
@@ -496,6 +534,7 @@ private theorem contDiffOnNat_clm_comp {G : Type w} [AddCommGroup G] [Module ℝ
   | succ _ ih => intro _ _ _ _ _ _ ⟨hc, df, hdf, hs⟩; exact
       ⟨L.continuous.comp_continuousOn hc, fun x ↦ L.comp (df x),
         fun x hx ↦ (hdf x hx).clm_comp L, ih hs⟩
+
 private theorem contDiffOnNat_add {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] {f g : E → F} {s : Set E},
       ContDiffOnNat m f s → ContDiffOnNat m g s → ContDiffOnNat m (fun x ↦ f x + g x) s := by
@@ -503,6 +542,7 @@ private theorem contDiffOnNat_add {m : ℕ} :
   | zero => intro _ _ _ _ _ _ _ hf hg; exact ContinuousOn.add hf hg
   | succ _ ih => intro _ _ _ _ _ _ _ ⟨hfc, df, hdf, hfs⟩ ⟨hgc, dg, hdg, hgs⟩; exact
       ⟨hfc.add hgc, fun x ↦ df x + dg x, fun x hx ↦ (hdf x hx).add (hdg x hx), ih hfs hgs⟩
+
 private theorem contDiffOnNat_neg {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] {f : E → F} {s : Set E},
       ContDiffOnNat m f s → ContDiffOnNat m (fun x ↦ -f x) s := by
@@ -510,6 +550,7 @@ private theorem contDiffOnNat_neg {m : ℕ} :
   | zero => intro _ _ _ _ _ _ hf; exact ContinuousOn.neg hf
   | succ _ ih => intro _ _ _ _ _ _ ⟨hfc, df, hdf, hfs⟩; exact
       ⟨hfc.neg, fun x ↦ -df x, fun x hx ↦ (hdf x hx).neg, ih hfs⟩
+
 private theorem contDiffOnNat_smul {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
       {c : E → ℝ} {g : E → F} {s : Set E},
@@ -527,6 +568,7 @@ private theorem contDiffOnNat_smul {m : ℕ} :
     have hc_fst : ContDiffOnNat m (fun p : E × E ↦ c p.1) (s ×ˢ Set.univ) :=
       contDiffOnNat_comp_clm (ContinuousLinearMap.fst ℝ E E) hc_m fun (p : E × E) hp ↦ hp.1
     exact contDiffOnNat_add (ih hcs hg_fst) (ih hc_fst hgs)
+
 private theorem contDiffOnNat_prodMk {G : Type w} [AddCommGroup G] [Module ℝ G]
     [TopologicalSpace G] [IsTopologicalAddGroup G] [ContinuousSMul ℝ G] {m : ℕ} :
     ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
@@ -562,34 +604,43 @@ variable {E₀ E F : Type*} [AddCommGroup E₀] [Module ℝ E₀] [TopologicalSp
 /-- Every `ContDiffOn n f s` map is continuous on `s`. -/
 theorem ContDiffOn.continuousOn {n : ℕ∞} {f : E → F} {s : Set E}
     (hf : ContDiffOn n f s) : ContinuousOn f s := contDiffOnNat_continuousOn (hf 0 bot_le)
+
 /-- Every globally `ContDiff n f` map is continuous. -/
 theorem ContDiff.continuous {n : ℕ∞} {f : E → F} (hf : ContDiff n f) : Continuous f :=
   continuousOn_univ.mp (ContDiffOn.continuousOn hf)
+
 /-- Characterization of `ContDiffOn (m : ℕ∞)` by `ContDiffOnNat m`. -/
 theorem contDiffOn_nat_iff {m : ℕ} {f : E → F} {s : Set E} :
     ContDiffOn (m : ℕ∞) f s ↔ ContDiffOnNat m f s :=
   ⟨fun h ↦ h m le_rfl, fun h m' hm' ↦ contDiffOnNat_of_le (m := m') h (Nat.cast_le.mp hm')⟩
+
 /-- Characterization of `ContDiffOn 0 f s` as `ContinuousOn f s`. -/
 theorem contDiffOn_zero_iff {f : E → F} {s : Set E} : ContDiffOn 0 f s ↔ ContinuousOn f s :=
   contDiffOn_nat_iff (m := 0)
+
 /-- Characterization of `ContDiffOn 1 f s` via joint continuity of directional derivatives. -/
 theorem contDiffOn_one_iff {f : E → F} {s : Set E} :
     ContDiffOn 1 f s ↔ ContinuousOn f s ∧ ∃ df : E → E →L[ℝ] F,
       (∀ x ∈ s, HasDirectionalDerivAt f (df x) x) ∧
         ContinuousOn (fun p : E × E ↦ df p.1 p.2) (s ×ˢ Set.univ) := contDiffOn_nat_iff (m := 1)
+
 /-- Characterization of `ContDiffOn ⊤ f s` ($C^\infty$) via all finite orders `m : ℕ`. -/
 theorem contDiffOn_top_iff {f : E → F} {s : Set E} :
     ContDiffOn ⊤ f s ↔ ∀ m : ℕ, ContDiffOnNat m f s := ⟨fun h m ↦ h m le_top, fun h m _ ↦ h m⟩
+
 /-- Order monotonicity of `ContDiffOn` under `m ≤ n`. -/
 theorem ContDiffOn.of_le {m n : ℕ∞} {f : E → F} {s : Set E}
     (hf : ContDiffOn n f s) (hmn : m ≤ n) : ContDiffOn m f s := fun k hkm ↦ hf k (hkm.trans hmn)
+
 /-- Domain monotonicity of `ContDiffOn` under `t ⊆ s`. -/
 theorem ContDiffOn.mono {n : ℕ∞} {f : E → F} {s t : Set E}
     (hf : ContDiffOn n f s) (hts : t ⊆ s) : ContDiffOn n f t :=
   fun m hm ↦ contDiffOnNat_mono (hf m hm) hts
+
 /-- Restriction of a globally `ContDiff n f` map to any subset `s`. -/
 theorem ContDiff.contDiffOn {n : ℕ∞} {f : E → F} (hf : ContDiff n f) {s : Set E} :
     ContDiffOn n f s := ContDiffOn.mono hf (subset_univ s)
+
 /-- Precomposition of `ContDiffOn` with a continuous linear map `A : E₀ →L[ℝ] E`. -/
 theorem ContDiffOn.comp_clm (A : E₀ →L[ℝ] E) {n : ℕ∞} {f : E → F} {s₀ : Set E₀} {s : Set E}
     (hf : ContDiffOn n f s) (hmaps : MapsTo A s₀ s) : ContDiffOn n (fun x ↦ f (A x)) s₀ :=
@@ -606,51 +657,67 @@ theorem ContDiffOn.congr [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     {n : ℕ∞} {f f₁ : E → F} {s : Set E}
     (hs : IsOpen s) (hf : ContDiffOn n f s) (hfg : ∀ x ∈ s, f₁ x = f x) : ContDiffOn n f₁ s :=
   fun m hm ↦ contDiffOnNat_congr hs (hf m hm) hfg
+
 /-- Every constant map is `ContDiffOn` of arbitrary order `n : ℕ∞`. -/
 theorem ContDiffOn.const {n : ℕ∞} (c : F) {s : Set E} : ContDiffOn n (fun _ : E ↦ c) s :=
   fun m _ ↦ contDiffOnNat_const m c s
+
 /-- Every constant map is globally `ContDiff` of arbitrary order `n : ℕ∞`. -/
 theorem ContDiff.const {n : ℕ∞} (c : F) : ContDiff n (fun _ : E ↦ c) := ContDiffOn.const c
+
 /-- Every continuous linear map `L : E →L[ℝ] F` is `ContDiffOn` of arbitrary order `n : ℕ∞`. -/
 theorem ContDiffOn.clm {n : ℕ∞} (L : E →L[ℝ] F) {s : Set E} : ContDiffOn n L s :=
   fun m _ ↦ contDiffOnNat_clm m L s
+
 /-- Every continuous linear map `L : E →L[ℝ] F` is globally `ContDiff` of arbitrary order `n`. -/
 theorem ContDiff.clm {n : ℕ∞} (L : E →L[ℝ] F) : ContDiff n L := ContDiffOn.clm L
+
 /-- The identity map is globally `ContDiff` of arbitrary order `n : ℕ∞`. -/
 theorem ContDiff.id {n : ℕ∞} : ContDiff n (id : F → F) := ContDiff.clm (.id ℝ F)
+
 /-- First projection `Prod.fst : F × E → F` is globally `ContDiff` of arbitrary order `n`. -/
 theorem ContDiff.fst {n : ℕ∞} : ContDiff n (Prod.fst : F × E → F) := ContDiff.clm (.fst ℝ F E)
+
 /-- Second projection `Prod.snd : E × F → F` is globally `ContDiff` of arbitrary order `n`. -/
 theorem ContDiff.snd {n : ℕ∞} : ContDiff n (Prod.snd : E × F → F) := ContDiff.clm (.snd ℝ E F)
+
 /-- Postcomposition of `ContDiffOn` with a continuous linear map `L : F →L[ℝ] G`. -/
 theorem ContDiffOn.clm_comp (L : F →L[ℝ] G) {n : ℕ∞} {f : E → F} {s : Set E}
     (hf : ContDiffOn n f s) : ContDiffOn n (fun x ↦ L (f x)) s :=
   fun m hm ↦ contDiffOnNat_clm_comp L (hf m hm)
+
 /-- Sum of two `ContDiffOn` maps. -/
 theorem ContDiffOn.add {n : ℕ∞} {f g : E → F} {s : Set E}
     (hf : ContDiffOn n f s) (hg : ContDiffOn n g s) : ContDiffOn n (fun x ↦ f x + g x) s :=
   fun m hm ↦ contDiffOnNat_add (hf m hm) (hg m hm)
+
 /-- Negation of a `ContDiffOn` map. -/
 theorem ContDiffOn.neg {n : ℕ∞} {f : E → F} {s : Set E} (hf : ContDiffOn n f s) :
     ContDiffOn n (fun x ↦ -f x) s := fun m hm ↦ contDiffOnNat_neg (hf m hm)
+
 /-- Difference of two `ContDiffOn` maps. -/
 theorem ContDiffOn.sub {n : ℕ∞} {f g : E → F} {s : Set E}
     (hf : ContDiffOn n f s) (hg : ContDiffOn n g s) : ContDiffOn n (fun x ↦ f x - g x) s := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Scalar multiplication of `g : E → F` by `c : E → ℝ` preserves `ContDiffOn`. -/
 theorem ContDiffOn.smul {n : ℕ∞} {c : E → ℝ} {g : E → F} {s : Set E}
     (hc : ContDiffOn n c s) (hg : ContDiffOn n g s) : ContDiffOn n (fun x ↦ c x • g x) s :=
   fun m hm ↦ contDiffOnNat_smul (hc m hm) (hg m hm)
+
 /-- Scalar multiplication of `g : E → F` by `c : E → ℝ` preserves global `ContDiff`. -/
 theorem ContDiff.smul {n : ℕ∞} {c : E → ℝ} {g : E → F} (hc : ContDiff n c) (hg : ContDiff n g) :
     ContDiff n (fun x ↦ c x • g x) := ContDiffOn.smul hc hg
+
 /-- Constant scalar multiplication by `r : ℝ` preserves `ContDiffOn`. -/
 theorem ContDiffOn.const_smul (r : ℝ) {n : ℕ∞} {f : E → F} {s : Set E}
     (hf : ContDiffOn n f s) : ContDiffOn n (fun x ↦ r • f x) s := (ContDiffOn.const r).smul hf
+
 /-- Binary product `x ↦ (f x, g x)` of two `ContDiffOn` maps. -/
 theorem ContDiffOn.prodMk {n : ℕ∞} {f : E → F} {g : E → G} {s : Set E}
     (hf : ContDiffOn n f s) (hg : ContDiffOn n g s) : ContDiffOn n (fun x ↦ (f x, g x)) s :=
   fun m hm ↦ contDiffOnNat_prodMk (hf m hm) (hg m hm)
+
 /-- Universal product property for `BastianiDiff.ContDiffOn` into `∀ i : ι, H i`. -/
 theorem contDiffOn_pi {ι : Type*} {H : ι → Type*}
     [∀ i, AddCommGroup (H i)] [∀ i, Module ℝ (H i)] [∀ i, TopologicalSpace (H i)]
@@ -659,6 +726,7 @@ theorem contDiffOn_pi {ι : Type*} {H : ι → Type*}
     ContDiffOn n f s ↔ ∀ i, ContDiffOn n (fun x ↦ f x i) s := by
   simp only [contDiffOn_iff, contDiffOnNat_pi]
   exact ⟨fun h i m hm ↦ h m hm i, fun h m hm i ↦ h i m hm⟩
+
 /-- Global product characterization for `BastianiDiff.ContDiff` into `∀ i : ι, H i`. -/
 theorem contDiff_pi {ι : Type*} {H : ι → Type*}
     [∀ i, AddCommGroup (H i)] [∀ i, Module ℝ (H i)] [∀ i, TopologicalSpace (H i)]
@@ -706,6 +774,7 @@ theorem ContDiffOn.comp {n : ℕ∞} {f : E → F} {g : F → G} {s : Set E} {t 
     (hg : ContDiffOn n g t) (hf : ContDiffOn n f s)
     (hs : IsOpen s) (ht : IsOpen t) (hmaps : MapsTo f s t) : ContDiffOn n (g ∘ f) s :=
   fun m hm ↦ contDiffOnNat_comp (hg m hm) (hf m hm) hs ht hmaps
+
 /-- **Global Michal–Bastiani $C^n$ chain rule** into a polynormable target space `G`. -/
 theorem ContDiff.comp {n : ℕ∞} {f : E → F} {g : F → G}
     (hg : ContDiff n g) (hf : ContDiff n f) : ContDiff n (g ∘ f) :=
@@ -750,12 +819,14 @@ variable {E : Type u} {F : Type v} [AddCommGroup E] [Module ℝ E] [TopologicalS
 theorem ContDiffOn.subtypeVal {S : Submodule ℝ F} {n : ℕ∞} {f : E → S} {s : Set E}
     (hf : ContDiffOn n f s) : ContDiffOn n (fun x ↦ (f x : F)) s :=
   hf.clm_comp ⟨S.subtype, continuous_subtype_val⟩
+
 /-- For a closed submodule `S : Submodule ℝ F` and open `s`, `f : E → S` is `ContDiffOn n` on `s`
 iff `(x ↦ (f x : F))` is `ContDiffOn n` on `s`. -/
 theorem contDiffOn_subtypeVal_iff [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     {S : Submodule ℝ F} (hS : IsClosed (S : Set F)) {n : ℕ∞} {f : E → S} {s : Set E}
     (hs : IsOpen s) : ContDiffOn n (fun x ↦ (f x : F)) s ↔ ContDiffOn n f s :=
   ⟨fun hf m hm ↦ contDiffOnNat_of_subtypeVal hS hs (hf m hm), ContDiffOn.subtypeVal⟩
+
 /-- **Closed submodule corestriction** for `ContDiffOn n` maps on an open set `s`. -/
 theorem ContDiffOn.codRestrict_submodule [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
     {S : Submodule ℝ F} {n : ℕ∞} {f : E → F} {s : Set E}
@@ -817,6 +888,7 @@ theorem contDiffOn_of_toLocalCompletion {p : SeminormFamily ℝ F ι} (hp : With
       (fun x ↦ LinearMap.mem_range_self J (f x)) x)) = f :=
     funext fun x ↦ e.symm_apply_apply (f x)
   rwa [hL_eq] at hf_res
+
 /-- Equivalence between `ContDiffOn n f s` into a complete Hausdorff `WithSeminorms p` space `F`
 and `ContDiffOn n` of all local Banach completion projections `(p i).toLocalCompletion`. -/
 theorem contDiffOn_iff_toLocalCompletion {p : SeminormFamily ℝ F ι} (hp : WithSeminorms p)
@@ -843,18 +915,21 @@ private theorem contDiffOnNat_of_normed {F : Type v} [NormedAddCommGroup F] [Nor
     have h1 : _root_.ContDiffOn ℝ (m : ℕ∞ω) (fun p : E × E ↦ fderiv ℝ f p.1)
         (s ×ˢ Set.univ) := hfderiv.comp contDiff_fst.contDiffOn fun p hp ↦ hp.1
     exact ih (hs.prod isOpen_univ) (h1.clm_apply contDiff_snd.contDiffOn)
+
 /-- **Normed-space bridge**: every Fréchet `_root_.ContDiffOn ℝ n f s` map between real normed
 spaces on an open set `s` is Michal–Bastiani `BastianiDiff.ContDiffOn n f s`. -/
 theorem ContDiffOn.of_normed {E : Type u} {F : Type v}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : ℕ∞} {f : E → F} {s : Set E} (hs : IsOpen s) (hf : _root_.ContDiffOn ℝ n f s) :
     ContDiffOn n f s := fun m hm ↦ contDiffOnNat_of_normed hs (hf.of_le (by exact_mod_cast hm))
+
 /-- Global normed-space bridge: every Fréchet `_root_.ContDiff ℝ n f` map between real normed
 spaces is `BastianiDiff.ContDiff n f`. -/
 theorem ContDiff.of_normed {E : Type u} {F : Type v}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {n : ℕ∞} {f : E → F} (hf : _root_.ContDiff ℝ n f) : ContDiff n f :=
   ContDiffOn.of_normed isOpen_univ hf.contDiffOn
+
 /-- Positive infinite-dimensional non-normed Fréchet witness: on the sequence space `ℕ → ℝ`,
 coordinatewise squaring `u ↦ (fun k ↦ (u k) ^ 2)` is globally $C^\infty$ in the Bastiani sense. -/
 theorem contDiff_top_coordSq_nat_pi : ContDiff ⊤ (fun (u : ℕ → ℝ) (k : ℕ) ↦ (u k) ^ 2) := by
@@ -863,6 +938,7 @@ theorem contDiff_top_coordSq_nat_pi : ContDiff ⊤ (fun (u : ℕ → ℝ) (k : �
     simpa only [id_eq, smul_eq_mul, pow_two] using
       (ContDiff.id (F := ℝ) (n := ⊤)).smul (ContDiff.id (F := ℝ) (n := ⊤))
   exact hsq.comp (ContDiff.clm (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ℕ ↦ ℝ) k))
+
 /-- Sharpness separation on `ℝ`: the absolute value `abs : ℝ → ℝ` is `BastianiDiff.ContDiff 0`
 (continuous) yet not `BastianiDiff.ContDiff 1`. -/
 theorem not_contDiff_one_abs : ContDiff 0 (abs : ℝ → ℝ) ∧ ¬ ContDiff 1 (abs : ℝ → ℝ) := by

@@ -1018,11 +1018,16 @@ theorem isExchangeablePartition_chineseRestaurantMeasure {α θ : ℝ}
   simpa using ext_of_generate_finite 𝒞 hgen hpi hA_eq (hA_eq Set.univ ⟨∅, by simp⟩)
 
 private def p3_3 : Nat.Partition 3 := Nat.Partition.indiscrete 3
+
 private def p3_21 : Nat.Partition 3 := Nat.Partition.ofSums 3 {2, 1} rfl
+
 private def p3_111 : Nat.Partition 3 := Nat.Partition.ofSums 3 {1, 1, 1} rfl
+
 private lemma p3_3_parts : p3_3.parts = {3} := by
   dsimp only [p3_3]; rw [Nat.Partition.indiscrete_parts (by decide)]
+
 private lemma p3_21_parts : p3_21.parts = {2, 1} := by simp [p3_21, Multiset.filter_eq_self]
+
 private lemma p3_111_parts : p3_111.parts = {1, 1, 1} := by simp [p3_111, Multiset.filter_eq_self]
 
 private lemma setPartitionCount_ofSums_eq {n : ℕ} (l : Multiset ℕ) (hl : l.sum = n)

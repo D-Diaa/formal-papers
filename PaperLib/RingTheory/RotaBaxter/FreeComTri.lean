@@ -84,7 +84,9 @@ instance instInfinite [Nonempty X] : Infinite (ComTriMonomial X) := by
 def ofGen (x : X) : ComTriMonomial X := ⟨{x}, 0, Multiset.singleton_ne_zero x⟩
 
 theorem ofGen_def (x : X) : ofGen x = ⟨{x}, 0, Multiset.singleton_ne_zero x⟩ := by rfl
+
 @[simp, grind =] theorem ofGen_head (x : X) : (ofGen x).head = {x} := by rfl
+
 @[simp, grind =] theorem ofGen_tail (x : X) : (ofGen x).tail = 0 := by rfl
 
 /-- The generator inclusion `ComTriMonomial.ofGen` is injective. -/
@@ -212,8 +214,10 @@ noncomputable def coord (m : ComTriMonomial X) : FreeComTriAlgebra R X →ₗ[R]
 
 @[simp, grind =] theorem coord_single_same (m : ComTriMonomial X) (r : R) :
     coord m (single m r) = r := Finsupp.single_eq_same
+
 @[simp, grind =] theorem coord_single_of_ne {m m' : ComTriMonomial X} (h : m ≠ m') (r : R) :
     coord m (single m' r) = 0 := Finsupp.single_eq_of_ne h
+
 @[simp, grind =] theorem coord_single_of_ne' {m m' : ComTriMonomial X} (h : m' ≠ m) (r : R) :
     coord m (single m' r) = 0 := Finsupp.single_eq_of_ne' h
 
@@ -250,6 +254,7 @@ private noncomputable def bilinearLift
   Finsupp.lsum R fun m₁ ↦
     LinearMap.toSpanSingleton R (FreeComTriAlgebra R X →ₗ[R] FreeComTriAlgebra R X)
       (Finsupp.lsum R fun m₂ ↦ lsingle R (op m₁ m₂))
+
 private lemma bilinearLift_single_single
     (op : ComTriMonomial X → ComTriMonomial X → ComTriMonomial X)
     (m₁ m₂ : ComTriMonomial X) (r₁ r₂ : R) :
@@ -266,6 +271,7 @@ private lemma eq_of_single_eq₂ {M : Type*} [AddCommMonoid M] [Module R M]
       L₁ (single m₁ 1) (single m₂ 1) = L₂ (single m₁ 1) (single m₂ 1))
     (x y : FreeComTriAlgebra R X) : L₁ x y = L₂ x y := by
   have hL : L₁ = L₂ := lhom_ext fun m₁ ↦ lhom_ext fun m₂ ↦ h m₁ m₂; rw [hL]
+
 private lemma assoc_of_single
     (u₁ v₁ u₂ v₂ : FreeComTriAlgebra R X →ₗ[R] FreeComTriAlgebra R X →ₗ[R]
       FreeComTriAlgebra R X)
@@ -281,6 +287,7 @@ private lemma assoc_of_single
       (u₂.flip (v₂ (single m₂ 1) (single m₃ 1))) x
     exact LinearMap.congr_fun (lhom_ext fun m₁ ↦ h m₁ m₂ m₃) x
   exact LinearMap.congr_fun hz z
+
 private lemma right_rel_of_single
     (u v₁ v₂ : FreeComTriAlgebra R X →ₗ[R] FreeComTriAlgebra R X →ₗ[R]
       FreeComTriAlgebra R X)
@@ -342,15 +349,18 @@ variable {A : Type*} [AddCommMonoid A] [Module R A] (C : ComTriAlgebra R A)
 
 private def evalMonomial (f : X → A) (m : ComTriMonomial X) : A :=
   C.evalHeadTail (m.head.map f) (m.tail.map f)
+
 private lemma evalMonomial_ofGen (f : X → A) (x : X) :
     evalMonomial C f (ComTriMonomial.ofGen x) = f x := by
   simp only [evalMonomial, ComTriMonomial.ofGen_head, Multiset.map_singleton,
     ComTriMonomial.ofGen_tail, Multiset.map_zero, ComTriAlgebra.evalHeadTail_singleton_zero]
+
 private lemma evalMonomial_star (f : X → A) (m₁ m₂ : ComTriMonomial X) :
     evalMonomial C f (m₁.star m₂) = C.star (evalMonomial C f m₁) (evalMonomial C f m₂) := by
   have hh₂ : m₂.head.map f ≠ 0 := by simpa only [ne_eq, Multiset.map_eq_zero] using m₂.head_ne_zero
   simp only [evalMonomial, C.star_evalHeadTail hh₂, ComTriMonomial.star_head,
     ComTriMonomial.star_tail, Multiset.map_add]
+
 private lemma evalMonomial_bullet (f : X → A) (m₁ m₂ : ComTriMonomial X) :
     evalMonomial C f (m₁.bullet m₂) = C.bullet (evalMonomial C f m₁) (evalMonomial C f m₂) := by
   have hh₁ : m₁.head.map f ≠ 0 := by simpa only [ne_eq, Multiset.map_eq_zero] using m₁.head_ne_zero
@@ -360,10 +370,12 @@ private lemma evalMonomial_bullet (f : X → A) (m₁ m₂ : ComTriMonomial X) :
 
 private noncomputable def liftLinear (f : X → A) : FreeComTriAlgebra R X →ₗ[R] A :=
   Finsupp.lsum R fun m ↦ LinearMap.toSpanSingleton R A (evalMonomial C f m)
+
 private lemma liftLinear_single (f : X → A) (m : ComTriMonomial X) (r : R) :
     liftLinear C f (single m r) = r • evalMonomial C f m := by
   change (Finsupp.lsum R _) (Finsupp.single m r) = _
   rw [Finsupp.lsum_single, LinearMap.toSpanSingleton_apply]
+
 private lemma isComTriHom_liftLinear (f : X → A) :
     IsComTriHom (comTriAlgebra R X).star (comTriAlgebra R X).bullet C.star C.bullet
       (liftLinear C f) := by
@@ -426,6 +438,7 @@ noncomputable def lift : (X → A) ≃ ComTriHom (comTriAlgebra R X) C where
 
 @[simp, grind =] theorem lift_ι (f : X → A) (x : X) : lift C f (ι R x) = f x :=
   congrFun ((lift C).left_inv f) x
+
 @[simp, grind =] theorem lift_symm_apply (φ : ComTriHom (comTriAlgebra R X) C) (x : X) :
     (lift C).symm φ x = φ (ι R x) := by rfl
 

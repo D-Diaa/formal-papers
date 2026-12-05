@@ -80,24 +80,33 @@ variable {V : Type*} {B : V → V → V → Prop} [IsPseudometricBetweenness B]
 
 /-- Left distinctness `a ≠ b` extracted from `B a b c`. -/
 theorem ne_left {a b c : V} (h : B a b c) : a ≠ b := (ne_of_rel h).1
+
 /-- Right distinctness `b ≠ c` extracted from `B a b c`. -/
 theorem ne_right {a b c : V} (h : B a b c) : b ≠ c := (ne_of_rel h).2.1
+
 /-- Outer distinctness `a ≠ c` extracted from `B a b c`. -/
 theorem ne_outer {a b c : V} (h : B a b c) : a ≠ c := (ne_of_rel h).2.2
+
 /-- Irreflexivity in the first two arguments: `¬ B a a c`. -/
 theorem not_rel_self_left (a c : V) : ¬ B a a c := fun h ↦ ne_left h rfl
+
 /-- Irreflexivity in the last two arguments: `¬ B a b b`. -/
 theorem not_rel_self_right (a b : V) : ¬ B a b b := fun h ↦ ne_right h rfl
+
 /-- Irreflexivity in the outer arguments: `¬ B a b a`. -/
 theorem not_rel_self_outer (a b : V) : ¬ B a b a := fun h ↦ ne_outer h rfl
+
 /-- Equivalence form of outer-endpoint symmetry for a pseudometric betweenness. -/
 theorem symm_iff {a b c : V} : B a b c ↔ B c b a := ⟨symm, symm⟩
+
 /-- Right-swap asymmetry: `B a b c` precludes `B a c b`. -/
 theorem not_swap_right {a b c : V} (h : B a b c) : ¬ B a c b :=
   fun h' ↦ not_swap_left (symm h) (symm h')
+
 /-- Left inner four-point transitivity: `B a d b` and `B a b c` imply `B a d c` and `B d b c`. -/
 theorem inner_left {a b c d : V} (hadb : B a d b) (habc : B a b c) : B a d c ∧ B d b c :=
   menger hadb habc
+
 /-- Right inner four-point transitivity: `B a b d` and `B b c d` imply `B a b c` and `B a c d`. -/
 theorem inner_right {a b c d : V} (habd : B a b d) (hbcd : B b c d) : B a b c ∧ B a c d := by
   have ⟨hdca, hcba⟩ := menger (symm hbcd) (symm habd)
@@ -379,12 +388,16 @@ theorem IsBetweennessLinearOrder.reverseLinearOrder {V : Type*} {B : V → V →
 
 private lemma linearOrder_lt_trichotomy {V : Type*} (l : LinearOrder V) (a b : V) :
     l.lt a b ∨ a = b ∨ l.lt b a := @lt_trichotomy V l a b
+
 private lemma linearOrder_lt_asymm {V : Type*} (l : LinearOrder V) {a b : V} (h : l.lt a b) :
     ¬ l.lt b a := @lt_asymm V l.toPreorder a b h
+
 private lemma linearOrder_lt_irrefl {V : Type*} (l : LinearOrder V) (a : V) : ¬ l.lt a a :=
   @lt_irrefl V l.toPreorder a
+
 private lemma linearOrder_lt_trans {V : Type*} (l : LinearOrder V) {a b c : V}
     (hab : l.lt a b) (hbc : l.lt b c) : l.lt a c := @lt_trans V l.toPreorder a b c hab hbc
+
 private lemma linearOrder_le_iff_lt_or_eq {V : Type*} (l : LinearOrder V) (a b : V) :
     l.le a b ↔ l.lt a b ∨ a = b := @le_iff_lt_or_eq V l.toPartialOrder a b
 

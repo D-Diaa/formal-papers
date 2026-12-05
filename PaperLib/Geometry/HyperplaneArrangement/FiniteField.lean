@@ -74,6 +74,7 @@ noncomputable def intLinearForm (a : Fin n → ℤ) : EuclideanSpace ℝ (Fin n)
 
 lemma intLinearForm_def (a : Fin n → ℤ) (x : EuclideanSpace ℝ (Fin n)) :
     intLinearForm a x = ∑ i : Fin n, (a i : ℝ) * x i := by rfl
+
 @[simp, grind =] theorem intLinearForm_apply (a : Fin n → ℤ) (x : EuclideanSpace ℝ (Fin n)) :
     intLinearForm a x = ∑ i : Fin n, (a i : ℝ) * x i := by rfl
 
@@ -99,9 +100,11 @@ theorem intLinearForm_ne_zero_iff {a : Fin n → ℤ} : intLinearForm a ≠ 0 �
 noncomputable def mkOfIntEq {a : Fin n → ℤ} (ha : a ≠ 0) (b : ℤ) :
     AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)) :=
   AffineHyperplane.mkOfDual (intLinearForm_ne_zero_iff.mpr ha) (b : ℝ)
+
 lemma mkOfIntEq_def {a : Fin n → ℤ} (ha : a ≠ 0) (b : ℤ) :
     mkOfIntEq ha b = AffineHyperplane.mkOfDual (intLinearForm_ne_zero_iff.mpr ha) (b : ℝ) := by
   rfl
+
 @[simp, grind =] theorem mem_mkOfIntEq_iff {a : Fin n → ℤ} (ha : a ≠ 0) (b : ℤ)
     {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ mkOfIntEq ha b ↔ ∑ i : Fin n, (a i : ℝ) * x i = (b : ℝ) := by
@@ -112,22 +115,27 @@ lemma mkOfIntEq_def {a : Fin n → ℤ} (ha : a ≠ 0) (b : ℤ) :
 def IsIntDefiningEq (H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))
     (a : Fin n → ℤ) (b : ℤ) : Prop :=
   a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin n), x ∈ H ↔ ∑ i : Fin n, (a i : ℝ) * x i = (b : ℝ)
+
 lemma isIntDefiningEq_def (H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))
     (a : Fin n → ℤ) (b : ℤ) :
     IsIntDefiningEq H a b ↔
       a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin n), x ∈ H ↔ ∑ i : Fin n, (a i : ℝ) * x i = (b : ℝ) := by
   rfl
+
 @[simp, grind =] theorem isIntDefiningEq_iff {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))}
     {a : Fin n → ℤ} {b : ℤ} :
     IsIntDefiningEq H a b ↔
       a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin n), x ∈ H ↔ ∑ i : Fin n, (a i : ℝ) * x i = (b : ℝ) := by
   rfl
+
 /-- The coefficient vector of an integer defining equation is nonzero. -/
 theorem IsIntDefiningEq.ne_zero {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))}
     {a : Fin n → ℤ} {b : ℤ} (h : IsIntDefiningEq H a b) : a ≠ 0 := h.1
+
 /-- `mkOfIntEq ha b` has `(a, b)` as an integer defining equation. -/
 theorem isIntDefiningEq_mkOfIntEq {a : Fin n → ℤ} (ha : a ≠ 0) (b : ℤ) :
     IsIntDefiningEq (mkOfIntEq ha b) a b := ⟨ha, fun _ ↦ mem_mkOfIntEq_iff ha b⟩
+
 /-- An integer defining equation `(a, b)` for `H` identifies `H` with `mkOfIntEq h.ne_zero b`. -/
 theorem IsIntDefiningEq.eq_mkOfIntEq {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))}
     {a : Fin n → ℤ} {b : ℤ} (h : IsIntDefiningEq H a b) : H = mkOfIntEq h.ne_zero b :=
@@ -136,6 +144,7 @@ theorem IsIntDefiningEq.eq_mkOfIntEq {H : AffineHyperplane ℝ (EuclideanSpace �
 /-- Greatest common divisor `gcd(|b|, gcd_i |a_i|)` of the coefficients of `(a, b)`. -/
 def intEqGcd (a : Fin n → ℤ) (b : ℤ) : ℕ :=
   Nat.gcd b.natAbs (Finset.univ.gcd fun i : Fin n ↦ (a i).natAbs)
+
 lemma intEqGcd_def (a : Fin n → ℤ) (b : ℤ) :
     intEqGcd a b = Nat.gcd b.natAbs (Finset.univ.gcd fun i : Fin n ↦ (a i).natAbs) := by rfl
 
@@ -170,12 +179,15 @@ private lemma intEqGcd_mul_left (k : ℤ) (a : Fin n → ℤ) (b : ℤ) :
 def IsPrimitiveIntEq (H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))
     (a : Fin n → ℤ) (b : ℤ) : Prop :=
   IsIntDefiningEq H a b ∧ intEqGcd a b = 1
+
 lemma isPrimitiveIntEq_def (H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))
     (a : Fin n → ℤ) (b : ℤ) :
     IsPrimitiveIntEq H a b ↔ IsIntDefiningEq H a b ∧ intEqGcd a b = 1 := by rfl
+
 @[simp, grind =] theorem isPrimitiveIntEq_iff {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))}
     {a : Fin n → ℤ} {b : ℤ} :
     IsPrimitiveIntEq H a b ↔ IsIntDefiningEq H a b ∧ intEqGcd a b = 1 := by rfl
+
 /-- Negating `(a, b)` preserves `IsPrimitiveIntEq H`. -/
 theorem IsPrimitiveIntEq.neg {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))}
     {a : Fin n → ℤ} {b : ℤ} (h : IsPrimitiveIntEq H a b) : IsPrimitiveIntEq H (-a) (-b) :=
@@ -269,20 +281,25 @@ theorem IsPrimitiveIntEq.eq_or_neg {H : AffineHyperplane ℝ (EuclideanSpace ℝ
 rational. -/
 def IsRationalArrangement (A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) : Prop :=
   ∀ H ∈ A, IsRationalHyperplane H
+
 lemma isRationalArrangement_def (A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) :
     IsRationalArrangement A ↔ ∀ H ∈ A, IsRationalHyperplane H := by rfl
+
 @[simp, grind =] theorem isRationalArrangement_iff
     {A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))} :
     IsRationalArrangement A ↔ ∀ H ∈ A, IsRationalHyperplane H := by rfl
+
 /-- The empty arrangement in `EuclideanSpace ℝ (Fin n)` is vacuously rational. -/
 theorem isRationalArrangement_empty :
     IsRationalArrangement (∅ : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) :=
   fun _ h ↦ (Finset.notMem_empty _ h).elim
+
 /-- A singleton arrangement `{H}` is rational if and only if `H` is rational. -/
 theorem isRationalArrangement_singleton
     {H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n))} :
     IsRationalArrangement ({H} : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) ↔
       IsRationalHyperplane H := by simp [isRationalArrangement_def]
+
 /-- Inserting `H` into `A` yields a rational arrangement iff `H` and `A` are both rational. -/
 theorem isRationalArrangement_insert
     [DecidableEq (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))]
@@ -290,11 +307,13 @@ theorem isRationalArrangement_insert
     {A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))} :
     IsRationalArrangement (insert H A) ↔ IsRationalHyperplane H ∧ IsRationalArrangement A := by
   simp [isRationalArrangement_def]
+
 /-- Rationality of arrangements is inherited by sub-arrangements. -/
 theorem IsRationalArrangement.mono
     {A B : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))} (hAB : A ⊆ B)
     (hB : IsRationalArrangement B) : IsRationalArrangement A :=
   fun H hH ↦ hB H (hAB hH)
+
 /-- Erasing a hyperplane preserves `IsRationalArrangement`. -/
 theorem IsRationalArrangement.erase
     [DecidableEq (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))]
@@ -367,20 +386,25 @@ theorem mem_modHyperplane_of_isIntDefiningEq_of_isUnit
 noncomputable def modComplement
     (A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) : Set (Fin n → F) :=
   {x : Fin n → F | ∀ H ∈ A, x ∉ modHyperplane F H}
+
 lemma modComplement_def (A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) :
     modComplement F A = {x : Fin n → F | ∀ H ∈ A, x ∉ modHyperplane F H} := by rfl
+
 @[simp, grind =] theorem mem_modComplement_iff
     {A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))} {x : Fin n → F} :
     x ∈ modComplement F A ↔ ∀ H ∈ A, x ∉ modHyperplane F H := by rfl
+
 @[simp] theorem modComplement_empty :
     modComplement F (∅ : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) = Set.univ := by
   ext x; simp
+
 @[simp] theorem modComplement_insert
     [DecidableEq (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))]
     (H : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))
     (A : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) :
     modComplement F (insert H A) = modComplement F A \ modHyperplane F H := by
   ext x; simp only [mem_modComplement_iff, Finset.forall_mem_insert, Set.mem_sdiff, and_comm]
+
 /-- Over any finite commutative ring `F`, `Nat.card ↥(modComplement F A)` equals the cardinality
 of `Finset.univ.filter (· ∈ modComplement F A)`. -/
 theorem natCard_modComplement_eq_card_filter [Fintype F]
@@ -788,16 +812,21 @@ private lemma intEqGcd_oneVec1 (b : ℤ) : intEqGcd oneVec1 b = 1 := by
 /-- Rational hyperplane `{x₀ = 0}` in `EuclideanSpace ℝ (Fin 1)`. -/
 noncomputable def pointZeroOne : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 1)) :=
   mkOfIntEq oneVec1_ne_zero 0
+
 /-- Rational hyperplane `{x₀ = 2}` in `EuclideanSpace ℝ (Fin 1)`. -/
 noncomputable def pointTwoOne : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 1)) :=
   mkOfIntEq oneVec1_ne_zero 2
+
 private lemma isPrimitiveIntEq_pointZeroOne : IsPrimitiveIntEq pointZeroOne oneVec1 0 :=
   ⟨isIntDefiningEq_mkOfIntEq oneVec1_ne_zero 0, intEqGcd_oneVec1 0⟩
+
 private lemma isPrimitiveIntEq_pointTwoOne : IsPrimitiveIntEq pointTwoOne oneVec1 2 :=
   ⟨isIntDefiningEq_mkOfIntEq oneVec1_ne_zero 2, intEqGcd_oneVec1 2⟩
+
 private lemma pointZeroOne_ne_pointTwoOne : pointZeroOne ≠ pointTwoOne := fun h ↦ by
   have h0 : (0 : EuclideanSpace ℝ (Fin 1)) ∈ pointZeroOne := by simp [pointZeroOne, oneVec1]
   rw [h] at h0; simp [pointTwoOne, oneVec1] at h0
+
 private lemma disjoint_pointZeroOne_pointTwoOne :
     Disjoint (pointZeroOne : Set (EuclideanSpace ℝ (Fin 1)))
       (pointTwoOne : Set (EuclideanSpace ℝ (Fin 1))) := by

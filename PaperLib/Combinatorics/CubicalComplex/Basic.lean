@@ -358,9 +358,11 @@ theorem vertexSet_subset_iff_le_ofVerts {K : CubicalComplex ι} {M : Set (ι →
 /-- Every cubical complex is a subcomplex of the complex induced by its vertex set. -/
 theorem le_ofVerts_vertexSet (K : CubicalComplex ι) : K ≤ ofVerts K.vertexSet :=
   vertexSet_subset_iff_le_ofVerts.mp Set.Subset.rfl
+
 /-- Galois connection between `CubicalComplex.vertexSet` and `CubicalComplex.ofVerts`. -/
 theorem gcVertexSetOfVerts : GaloisConnection (@vertexSet ι) (@ofVerts ι) :=
   fun _ _ ↦ vertexSet_subset_iff_le_ofVerts
+
 /-- Galois insertion from `CubicalComplex ι` to `Set (ι → Bool)` via `(vertexSet, ofVerts)`. -/
 def giVertexSetOfVerts : GaloisInsertion (@vertexSet ι) (@ofVerts ι) :=
   gcVertexSetOfVerts.toGaloisInsertion fun M ↦ (vertexSet_ofVerts M).ge
@@ -443,14 +445,17 @@ lemma cubeBoundary_def (c : Subcube ι) (hc : c.IsFiniteDim) :
 /-- `cubeBoundary c hc` is a subcomplex of `cube c hc`. -/
 theorem cubeBoundary_le_cube (c : Subcube ι) (hc : c.IsFiniteDim) :
     cubeBoundary c hc ≤ cube c hc := fun _ hd ↦ mem_cube_iff.mpr (mem_cubeBoundary_iff.mp hd).le
+
 /-- A subcube `c` never belongs to its own proper boundary `cubeBoundary c hc`. -/
 theorem notMem_cubeBoundary_self (c : Subcube ι) (hc : c.IsFiniteDim) :
     c ∉ cubeBoundary c hc := lt_irrefl c
+
 /-- `cubeBoundary c hc` is a strict subcomplex of `cube c hc`. -/
 theorem cubeBoundary_lt_cube (c : Subcube ι) (hc : c.IsFiniteDim) :
     cubeBoundary c hc < cube c hc :=
   lt_of_le_of_ne (cubeBoundary_le_cube c hc) fun h ↦
     notMem_cubeBoundary_self c hc (h ▸ self_mem_cube c hc)
+
 /-- Every cube boundary `cubeBoundary c hc` has finitely many cells. -/
 theorem finite_cells_cubeBoundary (c : Subcube ι) (hc : c.IsFiniteDim) :
     (cubeBoundary c hc).cells.Finite :=
@@ -762,6 +767,7 @@ abbrev Cell (K : CubicalComplex ι) := {c : Subcube ι // c ∈ K}
 
 /-- Face partial order on `K.Cell` agrees with subcube inclusion. -/
 theorem Cell.le_iff {K : CubicalComplex ι} {a b : K.Cell} : a ≤ b ↔ (a : Subcube ι) ≤ b := Iff.rfl
+
 /-- Strict face order on `K.Cell` agrees with strict subcube inclusion. -/
 theorem Cell.lt_iff {K : CubicalComplex ι} {a b : K.Cell} : a < b ↔ (a : Subcube ι) < b := Iff.rfl
 

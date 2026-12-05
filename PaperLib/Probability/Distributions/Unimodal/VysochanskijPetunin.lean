@@ -291,6 +291,7 @@ theorem antitoneOn_oneSidedVPQuantileBound : AntitoneOn oneSidedVPQuantileBound 
 section SliceRepresentation
 
 private def sliceLeft (f : ℝ → ℝ) (m r : ℝ) : ℝ := m - sInf {x : ℝ | r ≤ f x}
+
 private def sliceRight (f : ℝ → ℝ) (m r : ℝ) : ℝ := sSup {x : ℝ | r ≤ f x} - m
 
 private lemma superlevel_interval_le {f : ℝ → ℝ} {m r a b : ℝ} (hf : IsUnimodalPDF f m)

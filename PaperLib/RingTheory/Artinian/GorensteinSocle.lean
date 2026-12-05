@@ -106,10 +106,12 @@ lemma socleMap_def (I : Ideal R) (f : M →ₗ[R] N) (x : I.socle M) :
 @[simp, grind =]
 theorem coe_socleMap_apply (I : Ideal R) (f : M →ₗ[R] N) (x : I.socle M) :
     (I.socleMap f x : N) = f x.1 := rfl
+
 /-- `Ideal.socleMap` sends `LinearMap.id` to `LinearMap.id`. -/
 @[simp]
 theorem socleMap_id (I : Ideal R) : I.socleMap (LinearMap.id : M →ₗ[R] M) = LinearMap.id := by
   ext; rfl
+
 /-- `Ideal.socleMap` commutes with composition of linear maps. -/
 @[simp]
 theorem socleMap_comp (I : Ideal R) (g : N →ₗ[R] P) (f : M →ₗ[R] N) :
@@ -133,14 +135,17 @@ lemma socleEquiv_def (I : Ideal R) (e : M ≃ₗ[R] N) :
 @[simp, grind =]
 theorem coe_socleEquiv_apply (I : Ideal R) (e : M ≃ₗ[R] N) (x : I.socle M) :
     (I.socleEquiv e x : N) = e x.1 := rfl
+
 /-- `Ideal.socleEquiv` sends `LinearEquiv.refl` to `LinearEquiv.refl`. -/
 @[simp]
 theorem socleEquiv_refl (I : Ideal R) :
     I.socleEquiv (LinearEquiv.refl R M) = LinearEquiv.refl R (I.socle M) := by ext; rfl
+
 /-- `Ideal.socleEquiv` commutes with `LinearEquiv.symm`. -/
 @[simp]
 theorem socleEquiv_symm (I : Ideal R) (e : M ≃ₗ[R] N) :
     (I.socleEquiv e).symm = I.socleEquiv e.symm := by ext; rfl
+
 /-- `Ideal.socleEquiv` commutes with `LinearEquiv.trans`. -/
 @[simp]
 theorem socleEquiv_trans (I : Ideal R) (e₁ : M ≃ₗ[R] N) (e₂ : N ≃ₗ[R] P) :
@@ -163,12 +168,14 @@ def socleProdEquiv (I : Ideal R) (M₁ N₁ : Type*) [AddCommMonoid M₁] [Modul
   map_smul' _ _ := rfl
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Forward evaluation of `Ideal.socleProdEquiv`. -/
 @[simp]
 theorem socleProdEquiv_apply (I : Ideal R) (x : I.socle (M × N)) :
     I.socleProdEquiv M N x =
       (⟨x.1.1, fun a ha ↦ congrArg Prod.fst (x.2 a ha)⟩,
        ⟨x.1.2, fun a ha ↦ congrArg Prod.snd (x.2 a ha)⟩) := rfl
+
 /-- Inverse evaluation of `Ideal.socleProdEquiv`. -/
 @[simp]
 theorem socleProdEquiv_symm_apply (I : Ideal R) (x : I.socle M × I.socle N) :
@@ -183,11 +190,13 @@ def soclePiEquiv (I : Ideal R) {ι : Type*} (M : ι → Type*) [∀ j, AddCommMo
   map_smul' _ _ := rfl
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Coordinatewise forward evaluation of `Ideal.soclePiEquiv`. -/
 @[simp]
 theorem coe_soclePiEquiv_apply (I : Ideal R) {ι : Type*} {M : ι → Type*}
     [∀ j, AddCommMonoid (M j)] [∀ j, Module R (M j)] (x : I.socle (∀ j, M j)) (j : ι) :
     (I.soclePiEquiv M x j : M j) = x.1 j := rfl
+
 /-- Coordinatewise inverse evaluation of `Ideal.soclePiEquiv`. -/
 @[simp]
 theorem coe_soclePiEquiv_symm_apply (I : Ideal R) {ι : Type*} {M : ι → Type*}
@@ -276,6 +285,7 @@ theorem LinearMap.bijective_of_injective_of_length_eq [IsArtinian R N] [IsNoethe
     {f : M →ₗ[R] N} (hf : Function.Injective f) (hlen : Module.length R M = Module.length R N) :
     Function.Bijective f :=
   ⟨hf, LinearMap.surjective_of_injective_of_length_eq hf hlen⟩
+
 private lemma inf_socle_eq_bot_iff_of_isEssential {I : Ideal R}
     (hEss : TauCeti.IsEssential (I.socle M)) (K : Submodule R M) :
     K ⊓ I.socle M = ⊥ ↔ K = ⊥ :=

@@ -153,21 +153,28 @@ instance instProperSpaceRoundSphere (n : ℕ) [NeZero n] : ProperSpace (RoundSph
 /-- Ambient coordinate vector in `ℝ^{n+1}` of a point of `RoundSphere n`. -/
 def roundSphereVal {n : ℕ} (x : RoundSphere n) : EuclideanSpace ℝ (Fin (n + 1)) :=
   (x.ofWithMetric : EuclideanSpace ℝ (Fin (n + 1)))
+
 theorem roundSphereVal_def {n : ℕ} (x : RoundSphere n) :
     roundSphereVal x = (x.ofWithMetric : EuclideanSpace ℝ (Fin (n + 1))) := rfl
+
 @[simp, grind =] theorem roundSphereVal_toWithMetric {n : ℕ}
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
     roundSphereVal (WithMetric.toWithMetric (roundSphereMetric n) x) =
       (x : EuclideanSpace ℝ (Fin (n + 1))) := rfl
+
 theorem roundSphereVal_injective {n : ℕ} : Injective (roundSphereVal (n := n)) :=
   fun _ _ h ↦ WithMetric.ofWithMetric_injective (Subtype.ext h)
+
 @[simp, grind =] theorem roundSphereVal_inj {n : ℕ} {x y : RoundSphere n} :
     roundSphereVal x = roundSphereVal y ↔ x = y := roundSphereVal_injective.eq_iff
+
 @[simp, grind =] theorem norm_roundSphereVal {n : ℕ} (x : RoundSphere n) :
     ‖roundSphereVal x‖ = 1 := mem_sphere_zero_iff_norm.mp x.ofWithMetric.2
+
 @[grind =] theorem inner_roundSphereVal_self {n : ℕ} (x : RoundSphere n) :
     ⟪roundSphereVal x, roundSphereVal x⟫_ℝ = 1 := by
   rw [real_inner_self_eq_norm_sq, norm_roundSphereVal, one_pow]
+
 /-- Smoothness of the ambient coordinate inclusion `roundSphereVal : RoundSphere n → ℝ^{n+1}`. -/
 theorem contMDiff_roundSphereVal (n : ℕ) {k : ℕ∞ω} :
     ContMDiff (𝓡 n) 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) k (roundSphereVal (n := n)) :=
@@ -176,8 +183,10 @@ theorem contMDiff_roundSphereVal (n : ℕ) {k : ℕ∞ω} :
 /-- Antipodal involution on `RoundSphere n`. -/
 instance instNegRoundSphere (n : ℕ) : Neg (RoundSphere n) where
   neg x := WithMetric.toWithMetric (roundSphereMetric n) (-x.ofWithMetric)
+
 @[simp, grind =] theorem ofWithMetric_neg_roundSphere {n : ℕ} (x : RoundSphere n) :
     (-x).ofWithMetric = -x.ofWithMetric := rfl
+
 @[simp, grind =] theorem roundSphereVal_neg {n : ℕ} (x : RoundSphere n) :
     roundSphereVal (-x) = -roundSphereVal x := rfl
 
@@ -192,10 +201,12 @@ def roundSphereUnitIso (n : ℕ) : RiemannianIsometry (𝓡 n) (𝓡 n) (RoundSp
 
 theorem roundSphereUnitIso_def (n : ℕ) :
     (roundSphereUnitIso n).toDiffeomorph = WithMetric.diffeomorph (roundSphereMetric n) ∞ := rfl
+
 @[simp, grind =] theorem roundSphereUnitIso_apply (n : ℕ) (x : RoundSphere n) :
     roundSphereUnitIso n x = x.ofWithMetric := by
   change (WithMetric.diffeomorph (roundSphereMetric n) ∞) x = x.ofWithMetric
   rw [WithMetric.coe_diffeomorph]
+
 @[simp, grind =] theorem roundSphereUnitIso_symm_apply (n : ℕ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
     (roundSphereUnitIso n).symm x = WithMetric.toWithMetric (roundSphereMetric n) x := by
@@ -435,18 +446,22 @@ instance instProperSpaceRoundSphereOfRadius (n : ℕ) [NeZero n] (δ : ℝ) (hδ
 def toRoundSphere {n : ℕ} {δ : ℝ} {hδ : 0 < δ} :
     RoundSphereOfRadius n δ hδ ≃ₘ^∞⟮𝓡 n, 𝓡 n⟯ RoundSphere n :=
   WithMetric.diffeomorphWithMetric (roundSphereOfRadiusMetric n δ hδ) (roundSphereMetric n) ∞
+
 theorem toRoundSphere_def {n : ℕ} {δ : ℝ} {hδ : 0 < δ} :
     toRoundSphere (n := n) (δ := δ) (hδ := hδ) = WithMetric.diffeomorphWithMetric
       (roundSphereOfRadiusMetric n δ hδ) (roundSphereMetric n) ∞ := rfl
+
 @[simp, grind =] theorem toRoundSphere_apply {n : ℕ} {δ : ℝ} {hδ : 0 < δ}
     (x : RoundSphereOfRadius n δ hδ) :
     toRoundSphere x = WithMetric.toWithMetric (roundSphereMetric n) x.ofWithMetric :=
   WithMetric.diffeomorphWithMetric_apply _ ∞ x
+
 @[simp, grind =] theorem toRoundSphere_symm_apply {n : ℕ} {δ : ℝ} {hδ : 0 < δ} (x : RoundSphere n) :
     (toRoundSphere (n := n) (δ := δ) (hδ := hδ)).symm x =
       WithMetric.toWithMetric (roundSphereOfRadiusMetric n δ hδ) x.ofWithMetric := by
   rw [toRoundSphere_def, WithMetric.diffeomorphWithMetric_symm,
     WithMetric.diffeomorphWithMetric_apply]
+
 @[grind =] theorem ofWithMetric_toRoundSphere {n : ℕ} {δ : ℝ} {hδ : 0 < δ}
     (x : RoundSphereOfRadius n δ hδ) : (toRoundSphere x).ofWithMetric = x.ofWithMetric := by
   rw [toRoundSphere_apply, WithMetric.ofWithMetric_toWithMetric]
@@ -896,6 +911,7 @@ theorem smoothDegree_neg_left_ne_zero_iff (o : Manifold.Orientation I M (Fin n))
     (o' : Manifold.Orientation J N (Fin n)) {f : M → N} (hf : ContMDiff I J ∞ f) :
     smoothDegree (-o) o' hf ≠ 0 ↔ smoothDegree o o' hf ≠ 0 := by
   rw [smoothDegree_neg_left, neg_ne_zero]
+
 /-- Nonvanishing of `smoothDegree` is independent of reversing the target orientation. -/
 theorem smoothDegree_neg_right_ne_zero_iff (o : Manifold.Orientation I M (Fin n))
     (o' : Manifold.Orientation J N (Fin n)) {f : M → N} (hf : ContMDiff I J ∞ f) :

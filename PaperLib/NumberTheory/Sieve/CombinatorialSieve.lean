@@ -36,14 +36,17 @@ namespace Nat
 /-- A natural number $d$ is squarefree outside a finite set $B \subseteq \mathbb{N}$ if $d$ is
 squarefree and no element of $B$ divides $d$. -/
 def IsSquarefreeOutside (B : Finset ℕ) (d : ℕ) : Prop := Squarefree d ∧ ∀ p ∈ B, ¬ p ∣ d
+
 /-- Definitional characterization of `Nat.IsSquarefreeOutside`. -/
 @[simp, grind =] lemma isSquarefreeOutside_iff {B : Finset ℕ} {d : ℕ} :
     IsSquarefreeOutside B d ↔ Squarefree d ∧ ∀ p ∈ B, ¬ p ∣ d := Iff.rfl
+
 /-- A prime $p \notin B$ is squarefree outside $B$ whenever $1 \notin B$. -/
 lemma isSquarefreeOutside_prime {B : Finset ℕ} {p : ℕ} (hp : p.Prime) (hpB : p ∉ B)
     (h1 : 1 ∉ B) : IsSquarefreeOutside B p := by
   refine ⟨hp.squarefree, fun q hq hqp ↦ ?_⟩
   rcases (Nat.dvd_prime hp).mp hqp with rfl | rfl <;> contradiction
+
 /-- Every finite product of distinct primes outside a prime set $B$ is squarefree outside $B$. -/
 theorem isSquarefreeOutside_prod_of_primes {B S : Finset ℕ} (hB : ∀ q ∈ B, q.Prime)
     (hS : ∀ p ∈ S, p.Prime ∧ p ∉ B) : IsSquarefreeOutside B (∏ p ∈ S, p) := by
@@ -53,14 +56,18 @@ theorem isSquarefreeOutside_prod_of_primes {B S : Finset ℕ} (hB : ∀ q ∈ B,
     (fun _ hp ↦ (hS _ hp).1.squarefree), fun q hq hqdvd ↦ ?_⟩
   rcases (Prime.dvd_finsetProd_iff (hB q hq).prime _).mp hqdvd with ⟨p, hp, hqp⟩
   exact (hS p hp).2 ((((Nat.dvd_prime (hS p hp).1).mp hqp).resolve_left (hB q hq).ne_one) ▸ hq)
+
 /-- Positive witness for `Nat.IsSquarefreeOutside` at $B = \{2\}$. -/
 lemma exists_isSquarefreeOutside : ∃ d : ℕ, IsSquarefreeOutside {2} d :=
   ⟨3, Nat.prime_three.squarefree, by decide⟩
+
 /-- Negative witness: $0$ is not squarefree outside any finite set $B$. -/
 lemma not_isSquarefreeOutside_zero (B : Finset ℕ) : ¬ IsSquarefreeOutside B 0 := fun h ↦
   h.1.ne_zero rfl
+
 /-- Non-tautology witness for `Nat.IsSquarefreeOutside` at $B = \{2\}$. -/
 lemma exists_not_isSquarefreeOutside : ∃ d : ℕ, ¬ IsSquarefreeOutside {2} d := ⟨0, by simp⟩
+
 /-- Sieve axiom $(A_0)$: $c_1 > 1$, $\beta(1) = 1$, $\beta$ is coprime-multiplicative on integers
 squarefree outside $B$, and $0 \le \beta(p) \le 1 - 1 / c_1$ for every prime $p \notin B$. -/
 def SatisfiesSieveAxiomA0 (B : Finset ℕ) (β : ℕ → ℝ) (c₁ : ℝ) : Prop :=
@@ -68,6 +75,7 @@ def SatisfiesSieveAxiomA0 (B : Finset ℕ) (β : ℕ → ℝ) (c₁ : ℝ) : Pro
     (∀ d₁ d₂ : ℕ, IsSquarefreeOutside B d₁ → IsSquarefreeOutside B d₂ →
       Nat.Coprime d₁ d₂ → β (d₁ * d₂) = β d₁ * β d₂) ∧
     ∀ p : ℕ, p.Prime → p ∉ B → 0 ≤ β p ∧ β p ≤ 1 - 1 / c₁
+
 /-- Definitional characterization of `Nat.SatisfiesSieveAxiomA0`. -/
 @[simp, grind =] lemma satisfiesSieveAxiomA0_iff {B : Finset ℕ} {β : ℕ → ℝ} {c₁ : ℝ} :
     SatisfiesSieveAxiomA0 B β c₁ ↔ 1 < c₁ ∧ β 1 = 1 ∧
@@ -79,35 +87,44 @@ section
 variable {B S : Finset ℕ} {β : ℕ → ℝ} {c₁ z : ℝ} {d₁ d₂ p : ℕ}
 /-- Under `Nat.SatisfiesSieveAxiomA0`, the density constant satisfies $1 < c_1$. -/
 lemma one_lt (h : SatisfiesSieveAxiomA0 B β c₁) : 1 < c₁ := h.1
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $\beta(1) = 1$. -/
 lemma apply_one (h : SatisfiesSieveAxiomA0 B β c₁) : β 1 = 1 := h.2.1
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $\beta$ is multiplicative on coprime integers squarefree
 outside $B$. -/
 lemma map_mul_of_coprime (h : SatisfiesSieveAxiomA0 B β c₁) (hd₁ : IsSquarefreeOutside B d₁)
     (hd₂ : IsSquarefreeOutside B d₂) (hcop : Nat.Coprime d₁ d₂) : β (d₁ * d₂) = β d₁ * β d₂ :=
   h.2.2.1 d₁ d₂ hd₁ hd₂ hcop
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $0 \le \beta(p)$ for every prime $p \notin B$. -/
 lemma prime_nonneg (h : SatisfiesSieveAxiomA0 B β c₁) (hp : p.Prime) (hpB : p ∉ B) : 0 ≤ β p :=
   (h.2.2.2 p hp hpB).1
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $\beta(p) \le 1 - 1 / c_1$ for every prime $p \notin B$. -/
 lemma prime_le_one_sub_one_div (h : SatisfiesSieveAxiomA0 B β c₁) (hp : p.Prime) (hpB : p ∉ B) :
     β p ≤ 1 - 1 / c₁ := (h.2.2.2 p hp hpB).2
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $0 < 1 - \beta(p)$ for every prime $p \notin B$. -/
 lemma one_sub_prime_pos (h : SatisfiesSieveAxiomA0 B β c₁) (hp : p.Prime) (hpB : p ∉ B) :
     0 < 1 - β p := by
   linarith [h.prime_le_one_sub_one_div hp hpB, one_div_pos.mpr (zero_lt_one.trans h.one_lt)]
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $0 \le \beta(p)$ for every $p \in \mathcal{P}(B, z)$. -/
 lemma nonneg_of_mem_siftingPrimes (h : SatisfiesSieveAxiomA0 B β c₁) (hp : p ∈ siftingPrimes B z) :
     0 ≤ β p := h.prime_nonneg (prime_of_mem_siftingPrimes hp) (notMem_of_mem_siftingPrimes hp)
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $\beta(p) \le 1 - 1 / c_1$ for every
 $p \in \mathcal{P}(B, z)$. -/
 lemma le_one_sub_one_div_of_mem_siftingPrimes (h : SatisfiesSieveAxiomA0 B β c₁)
     (hp : p ∈ siftingPrimes B z) : β p ≤ 1 - 1 / c₁ :=
   h.prime_le_one_sub_one_div (prime_of_mem_siftingPrimes hp) (notMem_of_mem_siftingPrimes hp)
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $0 < 1 - \beta(p)$ for every $p \in \mathcal{P}(B, z)$. -/
 lemma one_sub_pos_of_mem_siftingPrimes (h : SatisfiesSieveAxiomA0 B β c₁)
     (hp : p ∈ siftingPrimes B z) : 0 < 1 - β p :=
   h.one_sub_prime_pos (prime_of_mem_siftingPrimes hp) (notMem_of_mem_siftingPrimes hp)
+
 /-- Under `Nat.SatisfiesSieveAxiomA0`, $\prod_{p \in S} (1 - \beta(p)) \ge 0$ for every subset
 $S \subseteq \mathcal{P}(B, z)$. -/
 lemma prod_one_sub_nonneg_of_subset (h : SatisfiesSieveAxiomA0 B β c₁)
@@ -122,14 +139,17 @@ theorem satisfiesSieveAxiomA0_inv_cast (B : Finset ℕ) :
   ⟨one_lt_two, by norm_num, fun _ _ _ _ _ ↦ by push_cast; ring, fun p hp _ ↦ ⟨by positivity, by
     linarith [one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2)
       (by exact_mod_cast hp.two_le : (2 : ℝ) ≤ p)]⟩⟩
+
 /-- Negative witness: $\beta = 0$ fails `Nat.SatisfiesSieveAxiomA0`. -/
 lemma not_satisfiesSieveAxiomA0_zero (B : Finset ℕ) (c₁ : ℝ) :
     ¬ SatisfiesSieveAxiomA0 B (fun _ ↦ (0 : ℝ)) c₁ := fun h ↦ one_ne_zero h.apply_one.symm
+
 /-- Sieve axiom $(A_1)$: $1 \le D < X$, $0 \le C_B$, and
 $\sum_{d \in \mathcal{D}(P, D)} |r(a, N, \beta, X; d)| \le C_B X / (\log X)^{\gamma}$. -/
 def SatisfiesSieveAxiomA1 (a : ℕ → ℝ) (N : ℕ) (β : ℕ → ℝ) (X D : ℝ) (P : ℕ) (γ C_B : ℝ) : Prop :=
   1 ≤ D ∧ D < X ∧ 0 ≤ C_B ∧
     ∑ d ∈ sieveDivisors P D, |progressionRemainder a N β X d| ≤ C_B * (X / (Real.log X) ^ γ)
+
 /-- Definitional characterization of `Nat.SatisfiesSieveAxiomA1`. -/
 @[simp, grind =]
 lemma satisfiesSieveAxiomA1_iff {a : ℕ → ℝ} {N : ℕ} {β : ℕ → ℝ} {X D : ℝ} {P : ℕ} {γ C_B : ℝ} :
@@ -141,13 +161,17 @@ section
 variable {a : ℕ → ℝ} {N P : ℕ} {β : ℕ → ℝ} {X D γ C_B : ℝ}
 /-- Under `Nat.SatisfiesSieveAxiomA1`, the level of distribution satisfies $1 \le D$. -/
 lemma one_le_level (h : SatisfiesSieveAxiomA1 a N β X D P γ C_B) : 1 ≤ D := h.1
+
 /-- Under `Nat.SatisfiesSieveAxiomA1`, the level of distribution satisfies $D < X$. -/
 lemma level_lt_mass (h : SatisfiesSieveAxiomA1 a N β X D P γ C_B) : D < X := h.2.1
+
 /-- Under `Nat.SatisfiesSieveAxiomA1`, the main-term mass parameter satisfies $0 \le X$. -/
 lemma mass_nonneg (h : SatisfiesSieveAxiomA1 a N β X D P γ C_B) : 0 ≤ X := by
   linarith [h.one_le_level, h.level_lt_mass]
+
 /-- Under `Nat.SatisfiesSieveAxiomA1`, the remainder constant satisfies $0 \le C_B$. -/
 lemma const_nonneg (h : SatisfiesSieveAxiomA1 a N β X D P γ C_B) : 0 ≤ C_B := h.2.2.1
+
 /-- Remainder-sum bound extracted from `Nat.SatisfiesSieveAxiomA1`. -/
 lemma sum_abs_progressionRemainder_le (h : SatisfiesSieveAxiomA1 a N β X D P γ C_B) :
     ∑ d ∈ sieveDivisors P D, |progressionRemainder a N β X d| ≤ C_B * (X / (Real.log X) ^ γ) :=
@@ -157,17 +181,21 @@ end SatisfiesSieveAxiomA1
 /-- Negative witness: $C_B = -1$ fails `Nat.SatisfiesSieveAxiomA1`. -/
 lemma not_satisfiesSieveAxiomA1_neg_const (a : ℕ → ℝ) (N : ℕ) (β : ℕ → ℝ) (X D : ℝ) (P : ℕ)
     (γ : ℝ) : ¬ SatisfiesSieveAxiomA1 a N β X D P γ (-1) := fun h ↦ by linarith [h.const_nonneg]
+
 /-- Logarithmic prime sum $L(B, \beta; w, z) := \sum_{p \in \mathcal{P}(B, z),\, p \ge w}
 \beta(p)\log p$. -/
 noncomputable def sievePrimeLogSum (B : Finset ℕ) (β : ℕ → ℝ) (w z : ℝ) : ℝ :=
   ∑ p ∈ (siftingPrimes B z).filter (fun p : ℕ ↦ w ≤ (p : ℝ)), β p * Real.log (p : ℝ)
+
 /-- Definitional formula for `Nat.sievePrimeLogSum`. -/
 @[simp, grind =] lemma sievePrimeLogSum_eq_sum_filter (B : Finset ℕ) (β : ℕ → ℝ) (w z : ℝ) :
     sievePrimeLogSum B β w z =
       ∑ p ∈ (siftingPrimes B z).filter (fun p : ℕ ↦ w ≤ (p : ℝ)), β p * Real.log (p : ℝ) := rfl
+
 /-- Sieve axiom $(A_2)$ of dimension $t > 0$ and error $c_2 \ge 0$ on $2 \le w \le z$. -/
 def SatisfiesSieveAxiomA2 (B : Finset ℕ) (β : ℕ → ℝ) (z t c₂ : ℝ) : Prop :=
   0 < t ∧ 0 ≤ c₂ ∧ ∀ w : ℝ, 2 ≤ w → w ≤ z → |sievePrimeLogSum B β w z - t * Real.log (z / w)| ≤ c₂
+
 /-- Definitional characterization of `Nat.SatisfiesSieveAxiomA2`. -/
 @[simp, grind =] lemma satisfiesSieveAxiomA2_iff {B : Finset ℕ} {β : ℕ → ℝ} {z t c₂ : ℝ} :
     SatisfiesSieveAxiomA2 B β z t c₂ ↔ 0 < t ∧ 0 ≤ c₂ ∧
@@ -177,15 +205,19 @@ section
 variable {B : Finset ℕ} {β : ℕ → ℝ} {z t c₂ w : ℝ}
 /-- Under `Nat.SatisfiesSieveAxiomA2`, the sieve dimension satisfies $0 < t$. -/
 lemma dim_pos (h : SatisfiesSieveAxiomA2 B β z t c₂) : 0 < t := h.1
+
 /-- Under `Nat.SatisfiesSieveAxiomA2`, the error constant satisfies $0 \le c_2$. -/
 lemma err_nonneg (h : SatisfiesSieveAxiomA2 B β z t c₂) : 0 ≤ c₂ := h.2.1
+
 /-- Two-sided logarithmic prime-sum deviation bound extracted from `Nat.SatisfiesSieveAxiomA2`. -/
 lemma abs_sievePrimeLogSum_sub_le (h : SatisfiesSieveAxiomA2 B β z t c₂) (hw2 : 2 ≤ w)
     (hwz : w ≤ z) : |sievePrimeLogSum B β w z - t * Real.log (z / w)| ≤ c₂ := h.2.2 w hw2 hwz
+
 /-- Upper bound $L(B, \beta; w, z) \le t \log(z / w) + c_2$ under `Nat.SatisfiesSieveAxiomA2`. -/
 lemma sievePrimeLogSum_le (h : SatisfiesSieveAxiomA2 B β z t c₂) (hw2 : 2 ≤ w) (hwz : w ≤ z) :
     sievePrimeLogSum B β w z ≤ t * Real.log (z / w) + c₂ := by
   linarith [(abs_le.mp (h.abs_sievePrimeLogSum_sub_le hw2 hwz)).2]
+
 /-- Lower bound $t \log(z / w) - c_2 \le L(B, \beta; w, z)$ under `Nat.SatisfiesSieveAxiomA2`. -/
 lemma le_sievePrimeLogSum (h : SatisfiesSieveAxiomA2 B β z t c₂) (hw2 : 2 ≤ w) (hwz : w ≤ z) :
     t * Real.log (z / w) - c₂ ≤ sievePrimeLogSum B β w z := by
@@ -195,16 +227,20 @@ end SatisfiesSieveAxiomA2
 /-- Negative witness: dimension $t = 0$ fails `Nat.SatisfiesSieveAxiomA2`. -/
 lemma not_satisfiesSieveAxiomA2_zero_dim (B : Finset ℕ) (β : ℕ → ℝ) (z c₂ : ℝ) :
     ¬ SatisfiesSieveAxiomA2 B β z 0 c₂ := fun h ↦ lt_irrefl 0 h.dim_pos
+
 /-- Sifting Euler product $V(B, \beta, z) := \prod_{p \in \mathcal{P}(B, z)} (1 - \beta(p))$. -/
 noncomputable def sieveEulerProd (B : Finset ℕ) (β : ℕ → ℝ) (z : ℝ) : ℝ :=
   ∏ p ∈ siftingPrimes B z, (1 - β p)
+
 /-- Definitional formula for `Nat.sieveEulerProd`. -/
 @[simp, grind =] lemma sieveEulerProd_eq_prod (B : Finset ℕ) (β : ℕ → ℝ) (z : ℝ) :
     sieveEulerProd B β z = ∏ p ∈ siftingPrimes B z, (1 - β p) := rfl
+
 /-- Strict positivity $V(B, \beta, z) > 0$ under `Nat.SatisfiesSieveAxiomA0`. -/
 theorem sieveEulerProd_pos {B : Finset ℕ} {β : ℕ → ℝ} {c₁ : ℝ}
     (hA0 : SatisfiesSieveAxiomA0 B β c₁) (z : ℝ) : 0 < sieveEulerProd B β z :=
   Finset.prod_pos fun _ hp ↦ hA0.one_sub_pos_of_mem_siftingPrimes hp
+
 private lemma apply_prod_primes_of_satisfiesSieveAxiomA0 {B A : Finset ℕ} {β : ℕ → ℝ} {c₁ : ℝ}
     (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
     (hA : ∀ p ∈ A, p.Prime ∧ p ∉ B) : β (∏ p ∈ A, p) = ∏ p ∈ A, β p := by
@@ -220,6 +256,7 @@ private lemma apply_prod_primes_of_satisfiesSieveAxiomA0 {B A : Finset ℕ} {β 
     rw [Finset.prod_cons, Finset.prod_cons,
       hA0.map_mul_of_coprime (isSquarefreeOutside_prime hp.1 hp.2 h1B)
         (isSquarefreeOutside_prod_of_primes hB hs) (hp.1.coprime_iff_not_dvd.mpr hndvd), ih hs]
+
 private lemma sum_divisors_siftingPrimeProd_moebiusSieveWeight_mul {B : Finset ℕ} {β : ℕ → ℝ}
     {c₁ : ℝ} (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
     (g : Finset ℕ → ℝ) (z : ℝ) :
@@ -231,6 +268,7 @@ private lemma sum_divisors_siftingPrimeProd_moebiusSieveWeight_mul {B : Finset �
   exact Finset.sum_congr rfl fun A hA ↦ congr_arg _ (apply_prod_primes_of_satisfiesSieveAxiomA0
     hB hA0 fun p hp ↦ ⟨prime_of_mem_siftingPrimes (Finset.mem_powerset.mp hA hp),
       notMem_of_mem_siftingPrimes (Finset.mem_powerset.mp hA hp)⟩)
+
 /-- Exact Möbius divisor-sum identity $\sum_{d \mid P(B, z)} \mu_{\mathbb{R}}(d)\beta(d)
 = V(B, \beta, z)$ under `Nat.SatisfiesSieveAxiomA0`. -/
 theorem sum_divisors_moebius_mul_eq_sieveEulerProd {B : Finset ℕ} {β : ℕ → ℝ} {c₁ : ℝ}
@@ -238,13 +276,17 @@ theorem sum_divisors_moebius_mul_eq_sieveEulerProd {B : Finset ℕ} {β : ℕ �
     ∑ d ∈ (siftingPrimeProd B z).divisors, moebiusSieveWeight d * β d = sieveEulerProd B β z := by
   simpa [Finset.brunPowersetSum_def, sieveEulerProd_eq_prod, sum_powerset_neg_one_pow_mul_prod]
     using sum_divisors_siftingPrimeProd_moebiusSieveWeight_mul hB hA0 (fun _ ↦ 1) z
+
 /-- Mertens logarithmic prime weight $w_{\mathrm{M}}(n) := (\log n) / n$ on $\mathbb{N}$. -/
 noncomputable def mertensLogWeight (n : ℕ) : ℝ := Real.log n / n
+
 /-- Definitional evaluation of `Nat.mertensLogWeight`. -/
 @[simp, grind =] lemma mertensLogWeight_apply (n : ℕ) : mertensLogWeight n = Real.log n / n := rfl
+
 /-- Nonnegativity of `Nat.mertensLogWeight` for every $n \in \mathbb{N}$. -/
 lemma mertensLogWeight_nonneg (n : ℕ) : 0 ≤ mertensLogWeight n :=
   div_nonneg (Real.log_natCast_nonneg n) (Nat.cast_nonneg n)
+
 private lemma mertens_log_floor_approx {x : ℝ} (hx : 2 ≤ x) :
     |Real.log x - Real.log (⌊x⌋₊ : ℝ)| ≤ 1 := by
   have hf1 : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).mpr (by linarith)
@@ -256,6 +298,7 @@ private lemma mertens_log_floor_approx {x : ℝ} (hx : 2 ≤ x) :
     ← Real.log_div (by linarith) hf_pos.ne']
   exact (Real.log_le_log (_root_.div_pos (by linarith) hf_pos) ((div_le_iff₀ hf_pos).mpr hlt)).trans
     (by linarith [Real.log_le_sub_one_of_pos two_pos])
+
 /-- Chebyshev's divisor-sum identity $\sum_{d=1}^N \Lambda(d)\lfloor N / d \rfloor
 = \sum_{n=1}^N \log n$. -/
 theorem sum_Icc_vonMangoldt_mul_div (N : ℕ) :
@@ -265,12 +308,14 @@ theorem sum_Icc_vonMangoldt_mul_div (N : ℕ) :
   simp only [ArithmeticFunction.vonMangoldt_mul_zeta] at h
   rw [show (1 : ℕ) = 0 + 1 from rfl, Finset.Icc_add_one_left_eq_Ioc]
   simpa [mul_comm] using h.symm
+
 private lemma log_le_two_mul_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * Real.sqrt x := by
   have hs : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx
   have hsq : Real.log x = 2 * Real.log (Real.sqrt x) := by
     conv_lhs => rw [← Real.mul_self_sqrt hx.le]
     rw [Real.log_mul hs.ne' hs.ne']; ring
   linarith [Real.log_le_sub_one_of_pos hs]
+
 private lemma sub_one_le_cast_div (N : ℕ) {d : ℕ} (hd : 0 < d) :
     (N : ℝ) / d - 1 ≤ ((N / d : ℕ) : ℝ) := by
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
@@ -278,6 +323,7 @@ private lemma sub_one_le_cast_div (N : ℕ) {d : ℕ} (hd : 0 < d) :
     exact_mod_cast (Nat.div_add_mod N d).symm
   have hlt : ((N % d : ℕ) : ℝ) < d := by exact_mod_cast Nat.mod_lt N hd
   rw [sub_le_iff_le_add, div_le_iff₀ hd_pos]; linarith
+
 /-- Mertens' First Theorem for primes up to $N \ge 1$:
 $\bigl|\sum_{p \le N} (\log p) / p - \log N\bigr| \le 9$. -/
 theorem abs_sum_primesLE_mertensLogWeight_sub_log_le {N : ℕ} (hN : 1 ≤ N) :
@@ -289,6 +335,7 @@ theorem abs_sum_primesLE_mertensLogWeight_sub_log_le {N : ℕ} (hN : 1 ≤ N) :
   · have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (Nat.succ_le_of_lt hgt)
     have h := EulerProduct.abs_sum_primesLE_log_div_sub_log_le h2
     rw [Nat.floor_natCast] at h; exact h.trans (by norm_num)
+
 /-- Uniform sifting-interval Mertens bound for $\beta(d) = 1 / d$ on $2 \le w \le z$. -/
 theorem abs_sievePrimeLogSum_inv_sub_log_le (B : Finset ℕ) {w z : ℝ} (hw : 2 ≤ w) (hwz : w ≤ z) :
     |sievePrimeLogSum B (fun d ↦ 1 / (d : ℝ)) w z - Real.log (z / w)| ≤
@@ -344,12 +391,14 @@ theorem abs_sievePrimeLogSum_inv_sub_log_le (B : Finset ℕ) {w z : ℝ} (hw : 2
   have hLw := abs_le.mp (mertens_log_floor_approx hw)
   rw [hsieve_eq, Real.log_div (by linarith) (by linarith), abs_le]
   exact ⟨by linarith, by linarith [Finset.sum_nonneg fun q (_ : q ∈ B) ↦ mertensLogWeight_nonneg q]⟩
+
 /-- Reciprocal density $\beta(d) = 1 / d$ satisfies `Nat.SatisfiesSieveAxiomA2` of dimension
 $t = 1$. -/
 theorem satisfiesSieveAxiomA2_inv_cast (B : Finset ℕ) (z : ℝ) :
     SatisfiesSieveAxiomA2 B (fun d ↦ 1 / (d : ℝ)) z 1 (21 + ∑ q ∈ B, mertensLogWeight q) :=
   ⟨zero_lt_one, add_nonneg (by norm_num) (Finset.sum_nonneg fun q _ ↦ mertensLogWeight_nonneg q),
     fun _ hw2 hwz ↦ by simpa [one_mul] using abs_sievePrimeLogSum_inv_sub_log_le B hw2 hwz⟩
+
 /-- Constant sequence $a_n = 1$ with $\beta(d) = 1 / d$ satisfies `Nat.SatisfiesSieveAxiomA1`
 whenever $P \ne 0$, $1 \le D$, and $D^2 < N$. -/
 theorem satisfiesSieveAxiomA1_const_one_inv {N P : ℕ} {D : ℝ} (hP : P ≠ 0) (hD : 1 ≤ D)
@@ -392,51 +441,65 @@ theorem satisfiesSieveAxiomA1_const_one_inv {N P : ℕ} {D : ℝ} (hP : P ≠ 0)
   rw [Real.rpow_one, ← mul_div_assoc, le_div_iff₀ hlog_pos]
   nlinarith [mul_le_mul hD_lt_sqrt.le (log_le_two_mul_sqrt hN_pos) hlog_pos.le
     (Real.sqrt_pos.mpr hN_pos).le, Real.mul_self_sqrt hN_pos.le]
+
 /-- Base truncation order $b_0(t, c_1, c_2) := \lceil (c_1 + 2)(t + 2 c_2 / \log 2) \rceil_+ + 2$.
 -/
 noncomputable def brunBaseOrder (t c₁ c₂ : ℝ) : ℕ := ⌈(c₁ + 2) * (t + 2 * c₂ / Real.log 2)⌉₊ + 2
+
 /-- Definitional evaluation of `Nat.brunBaseOrder`. -/
 @[simp, grind =] lemma brunBaseOrder_apply (t c₁ c₂ : ℝ) :
     brunBaseOrder t c₁ c₂ = ⌈(c₁ + 2) * (t + 2 * c₂ / Real.log 2)⌉₊ + 2 := rfl
+
 /-- Fundamental Lemma exponent threshold $s_0(t, c_1, c_2) := 4 b_0(t, c_1, c_2) + 9$. -/
 noncomputable def fundamentalLemmaExponent (t c₁ c₂ : ℝ) : ℝ := 4 * (brunBaseOrder t c₁ c₂ : ℝ) + 9
+
 /-- Definitional evaluation of `Nat.fundamentalLemmaExponent`. -/
 @[simp, grind =] lemma fundamentalLemmaExponent_apply (t c₁ c₂ : ℝ) :
     fundamentalLemmaExponent t c₁ c₂ = 4 * (brunBaseOrder t c₁ c₂ : ℝ) + 9 := rfl
+
 /-- Dyadic ladder length $K(z)$ in the square-root Brun ladder up to $z$. -/
 noncomputable def brunLadderLength (z : ℝ) : ℕ :=
   if 4 ≤ z then Nat.log 2 ⌊Real.log z / Real.log 2⌋₊ else 0
+
 /-- Definitional evaluation of `Nat.brunLadderLength`. -/
 @[simp, grind =] lemma brunLadderLength_apply (z : ℝ) :
     brunLadderLength z = if 4 ≤ z then Nat.log 2 ⌊Real.log z / Real.log 2⌋₊ else 0 := rfl
+
 /-- The $k$-th square-root Brun ladder interval $S_k(B, z)$. -/
 noncomputable def brunLadderStep (B : Finset ℕ) (z : ℝ) (k : ℕ) : Finset ℕ :=
   (siftingPrimes B z).filter fun p : ℕ ↦
     z ^ ((2 : ℝ)⁻¹ ^ (k + 1)) ≤ (p : ℝ) ∧ (k = 0 ∨ (p : ℝ) < z ^ ((2 : ℝ)⁻¹ ^ k))
+
 /-- Definitional formula for `Nat.brunLadderStep`. -/
 lemma brunLadderStep_def (B : Finset ℕ) (z : ℝ) (k : ℕ) :
     brunLadderStep B z k = (siftingPrimes B z).filter fun p : ℕ ↦
       z ^ ((2 : ℝ)⁻¹ ^ (k + 1)) ≤ (p : ℝ) ∧ (k = 0 ∨ (p : ℝ) < z ^ ((2 : ℝ)⁻¹ ^ k)) := rfl
+
 /-- Membership characterization for `Nat.brunLadderStep`. -/
 @[simp, grind =] lemma mem_brunLadderStep_iff {B : Finset ℕ} {z : ℝ} {k p : ℕ} :
     p ∈ brunLadderStep B z k ↔
       p ∈ siftingPrimes B z ∧ z ^ ((2 : ℝ)⁻¹ ^ (k + 1)) ≤ (p : ℝ) ∧
         (k = 0 ∨ (p : ℝ) < z ^ ((2 : ℝ)⁻¹ ^ k)) := Finset.mem_filter
+
 /-- Multi-interval Brun ladder sieve weight (`true` for $\lambda^+$, `false` for $\lambda^-$). -/
 noncomputable def brunLadderWeight (upper : Bool) (B : Finset ℕ) (t c₁ c₂ z : ℝ) (d : ℕ) : ℝ :=
   brunWeight (brunLadderStep B z) (fun k ↦ brunBaseOrder t c₁ c₂ + k) upper (brunLadderLength z) d
+
 /-- Definitional evaluation of `Nat.brunLadderWeight`. -/
 @[simp, grind =]
 lemma brunLadderWeight_apply (upper : Bool) (B : Finset ℕ) (t c₁ c₂ z : ℝ) (d : ℕ) :
     brunLadderWeight upper B t c₁ c₂ z d =
       brunWeight (brunLadderStep B z) (fun k ↦ brunBaseOrder t c₁ c₂ + k) upper
         (brunLadderLength z) d := rfl
+
 /-- Every Brun ladder sieve weight satisfies $|\lambda^{\pm}(d)| \le 1$. -/
 lemma abs_brunLadderWeight_le_one (upper : Bool) (B : Finset ℕ) (t c₁ c₂ z : ℝ) (d : ℕ) :
     |brunLadderWeight upper B t c₁ c₂ z d| ≤ 1 := abs_brunWeight_le_one _ _ upper _ d
+
 private lemma biUnion_brunLadderStep_subset (B : Finset ℕ) (z : ℝ) (K : ℕ) :
     (Finset.range K).biUnion (brunLadderStep B z) ⊆ siftingPrimes B z := fun _ hp ↦ by
   rcases Finset.mem_biUnion.mp hp with ⟨_, _, hpk⟩; exact (mem_brunLadderStep_iff.mp hpk).1
+
 /-- The square-root Brun ladder intervals `Nat.brunLadderStep B z k` are pairwise disjoint across
 $k \in s$. -/
 lemma pairwiseDisjoint_brunLadderStep (B : Finset ℕ) (z : ℝ) (s : Set ℕ) :
@@ -454,6 +517,7 @@ lemma pairwiseDisjoint_brunLadderStep (B : Finset ℕ) (z : ℝ) (s : Set ℕ) :
       have := (prime_of_mem_siftingPrimes hp).two_le
       have := le_floor_of_mem_siftingPrimes hp; omega
   exact fun i _ j _ hij ↦ (lt_or_gt_of_ne hij).elim hlt_disj fun hgt ↦ (hlt_disj hgt).symm
+
 private lemma rpow_brunLadderLength_mem_Ico {z : ℝ} (hz2 : 2 ≤ z) :
     2 ≤ z ^ ((2 : ℝ)⁻¹ ^ brunLadderLength z) ∧ z ^ ((2 : ℝ)⁻¹ ^ brunLadderLength z) < 4 := by
   have hz_pos : 0 < z := by linarith
@@ -480,6 +544,7 @@ private lemma rpow_brunLadderLength_mem_Ico {z : ℝ} (hz2 : 2 ≤ z) :
       simpa [pow_succ, ← mul_assoc, ← mul_pow] using
         mul_lt_mul_of_pos_left ((div_lt_iff₀ hlog2).mp hhi) hpow_pos
   · exact ⟨by simpa using hz2, by simpa using lt_of_not_ge hz4⟩
+
 private lemma siftingPrimes_sdiff_brunLadderStep_subset {B : Finset ℕ} {z : ℝ} (hz2 : 2 ≤ z) :
     siftingPrimes B z \ (Finset.range (brunLadderLength z)).biUnion (brunLadderStep B z) ⊆
       {2, 3} := by
@@ -506,6 +571,7 @@ private lemma siftingPrimes_sdiff_brunLadderStep_subset {B : Finset ℕ} {z : �
     exact hp_not (Finset.mem_biUnion.mpr ⟨k, Finset.mem_range.mpr hk, hmem⟩)
   have hp3 : p ≤ 3 := by by_contra! hgt; linarith [show (4 : ℝ) ≤ p by exact_mod_cast hgt]
   have := hp_prime.two_le; simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+
 private lemma sum_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z t c₂ : ℝ} {k : ℕ}
     (hA0 : SatisfiesSieveAxiomA0 B β c₁) (hA2 : SatisfiesSieveAxiomA2 B β z t c₂)
     (hk : k < brunLadderLength z) :
@@ -565,6 +631,7 @@ private lemma sum_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z 
   refine (((le_div_iff₀ hlogw1_pos).mpr (hsum_mul.trans hlog_sum)).trans_eq ?_).trans
     (add_le_add_right (div_le_div_of_nonneg_left (by linarith [hA2.err_nonneg]) hlog2 hlogw1) t)
   rw [add_div, mul_div_cancel_right₀ _ hlogw1_pos.ne', mul_div_assoc]
+
 private lemma sum_brunTheta_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z t c₂ : ℝ}
     (hA0 : SatisfiesSieveAxiomA0 B β c₁) (hA2 : SatisfiesSieveAxiomA2 B β z t c₂) :
     ∑ k ∈ Finset.range (brunLadderLength z),
@@ -604,6 +671,7 @@ private lemma sum_brunTheta_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ
   simp_rw [show ∀ k, 2 * (1 / 2 : ℝ) ^ k - 2 * (1 / 2 : ℝ) ^ (k + 1) = (1 / 2 : ℝ) ^ k from
     fun k ↦ by rw [pow_succ]; ring] at ht; rw [← Finset.mul_sum, ht]
   linarith [show (0 : ℝ) ≤ 2 * (1 / 2 : ℝ) ^ brunLadderLength z by positivity]
+
 /-- Under $2 \le z$, $s_0(t, c_1, c_2) \le s$, and $z^s \le D$, `Nat.brunLadderWeight` is supported
 on sieve divisors of $P(B, z)$ up to level $D$. -/
 lemma isSupportedOnSieveDivisors_brunLadderWeight (b : Bool) (B : Finset ℕ)
@@ -681,6 +749,7 @@ lemma isSupportedOnSieveDivisors_brunLadderWeight (b : Bool) (B : Finset ℕ)
       (by positivity)).trans_eq (by
         rw [← Real.rpow_add (by linarith), fundamentalLemmaExponent_apply]; congr 1; ring)
   linarith [hd_le_exp.trans ((Real.rpow_le_rpow_of_exponent_le (by linarith) hs).trans hD)]
+
 private lemma sum_divisors_brunLadderWeight_eq (b : Bool) {B : Finset ℕ} {β : ℕ → ℝ} {c₁ : ℝ}
     {z t c₂ : ℝ} (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁) :
     (∑ d ∈ (siftingPrimeProd B z).divisors, brunLadderWeight b B t c₁ c₂ z d * β d) =
@@ -706,6 +775,7 @@ private lemma sum_divisors_brunLadderWeight_eq (b : Bool) {B : Finset ℕ} {β :
           Finset.inter_eq_left.mpr h2])]
   congr 1; simp only [Finset.brunPowersetSum_def, mul_one]
   exact sum_powerset_neg_one_pow_mul_prod R β
+
 private lemma two_mul_sum_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z t c₂ : ℝ}
     (hA0 : SatisfiesSieveAxiomA0 B β c₁) (hA2 : SatisfiesSieveAxiomA2 B β z t c₂)
     {k : ℕ} (hk : k < brunLadderLength z) :
@@ -717,6 +787,7 @@ private lemma two_mul_sum_brunLadderStep_le {B : Finset ℕ} {β : ℕ → ℝ} 
     rw [brunBaseOrder_apply]; push_cast
     nlinarith [hA0.one_lt, Nat.le_ceil ((c₁ + 2) * (t + 2 * c₂ / Real.log 2))]
   push_cast; linarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma brunLadderStep_bounds {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z t c₂ : ℝ}
     (hA0 : SatisfiesSieveAxiomA0 B β c₁) (hA2 : SatisfiesSieveAxiomA2 B β z t c₂) :
     ∀ k < brunLadderLength z,
@@ -726,6 +797,7 @@ private lemma brunLadderStep_bounds {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z 
     ⟨hA0.nonneg_of_mem_siftingPrimes (mem_brunLadderStep_iff.mp hp).1,
       hA0.le_one_sub_one_div_of_mem_siftingPrimes (mem_brunLadderStep_iff.mp hp).1⟩,
     two_mul_sum_brunLadderStep_le hA0 hA2 hk⟩
+
 private lemma prod_sdiff_mul_prod_biUnion_eq_sieveEulerProd (B : Finset ℕ) (β : ℕ → ℝ) (z : ℝ) :
     (∏ p ∈ siftingPrimes B z \ (Finset.range (brunLadderLength z)).biUnion (brunLadderStep B z),
         (1 - β p)) *
@@ -752,6 +824,7 @@ theorem sum_divisors_brunLadderWeight_true_le (hB : ∀ q ∈ B, q.Prime)
     ← prod_sdiff_mul_prod_biUnion_eq_sieveEulerProd B β z]
   exact (mul_le_mul_of_nonneg_left hhi
     (hA0.prod_one_sub_nonneg_of_subset Finset.sdiff_subset)).trans_eq (by ring)
+
 /-- Lower square-root Brun ladder main-term bound $\frac{1}{2} V(B, \beta, z)
 \le \sum_{d \mid P(B, z)} \lambda^-(d)\beta(d)$. -/
 theorem le_sum_divisors_brunLadderWeight_false (hB : ∀ q ∈ B, q.Prime)
@@ -768,6 +841,7 @@ theorem le_sum_divisors_brunLadderWeight_false (hB : ∀ q ∈ B, q.Prime)
     ← prod_sdiff_mul_prod_biUnion_eq_sieveEulerProd B β z]
   exact (by ring : (1 / 2 : ℝ) * (_ * _) = _ * ((1 / 2 : ℝ) * _)).trans_le
     (mul_le_mul_of_nonneg_left hlo (hA0.prod_one_sub_nonneg_of_subset Finset.sdiff_subset))
+
 /-- Unconditional Fundamental Lemma upper sifted bound before substituting $(A_1)$. -/
 theorem siftedSeqSum_le_two_mul_sieveEulerProd_add_rem (ha : ∀ n ∈ Finset.Icc 1 N, 0 ≤ a n)
     (hX : 0 ≤ X) (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
@@ -786,6 +860,7 @@ theorem siftedSeqSum_le_two_mul_sieveEulerProd_add_rem (ha : ∀ n ∈ Finset.Ic
   linarith [Finset.sum_le_sum (s := sieveDivisors (siftingPrimeProd B z) D) fun d _ ↦
     mul_le_of_le_one_left (abs_nonneg (progressionRemainder a N β X d))
       (abs_brunLadderWeight_le_one true B t c₁ c₂ z d)]
+
 /-- Unconditional Fundamental Lemma lower sifted bound before substituting $(A_1)$. -/
 theorem half_mul_sieveEulerProd_sub_rem_le_siftedSeqSum (ha : ∀ n ∈ Finset.Icc 1 N, 0 ≤ a n)
     (hX : 0 ≤ X) (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
@@ -805,6 +880,7 @@ theorem half_mul_sieveEulerProd_sub_rem_le_siftedSeqSum (ha : ∀ n ∈ Finset.I
   linarith [Finset.sum_le_sum (s := sieveDivisors (siftingPrimeProd B z) D) fun d _ ↦
     mul_le_of_le_one_left (abs_nonneg (progressionRemainder a N β X d))
       (abs_brunLadderWeight_le_one false B t c₁ c₂ z d)]
+
 /-- Unconditional Fundamental Lemma upper bound under $(A_0)$, $(A_1)$, and $(A_2)$. -/
 theorem siftedSeqSum_le_of_satisfiesSieveAxioms (ha : ∀ n ∈ Finset.Icc 1 N, 0 ≤ a n)
     (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
@@ -815,6 +891,7 @@ theorem siftedSeqSum_le_of_satisfiesSieveAxioms (ha : ∀ n ∈ Finset.Icc 1 N, 
       2 * X * sieveEulerProd B β z + C_B * (X / (Real.log X) ^ γ) := by
   linarith [siftedSeqSum_le_two_mul_sieveEulerProd_add_rem ha hA1.mass_nonneg hB hA0 hA2 hz2 hs hD,
     hA1.sum_abs_progressionRemainder_le]
+
 /-- Unconditional Fundamental Lemma lower bound under $(A_0)$, $(A_1)$, and $(A_2)$. -/
 theorem le_siftedSeqSum_of_satisfiesSieveAxioms (ha : ∀ n ∈ Finset.Icc 1 N, 0 ≤ a n)
     (hB : ∀ q ∈ B, q.Prime) (hA0 : SatisfiesSieveAxiomA0 B β c₁)
@@ -845,32 +922,40 @@ theorem exists_satisfiesSieveAxioms :
     satisfiesSieveAxiomA0_inv_cast ∅,
     satisfiesSieveAxiomA1_const_one_inv (siftingPrimeProd_pos ∅ 3).ne' hD_ge1 hDN,
     satisfiesSieveAxiomA2_inv_cast ∅ 3⟩
+
 /-- Geometric Brun exponent ratio $\theta(t, s) := (s + 9 t) / (2 s)$. -/
 noncomputable def geometricBrunRatio (t s : ℝ) : ℝ := (s + 9 * t) / (2 * s)
+
 /-- Definitional evaluation of `Nat.geometricBrunRatio`. -/
 @[simp, grind =] lemma geometricBrunRatio_apply (t s : ℝ) :
     geometricBrunRatio t s = (s + 9 * t) / (2 * s) := rfl
+
 /-- Strict lower bound $1 / 2 < \theta(t, s)$ whenever $t > 0$ and $s > 0$. -/
 lemma one_half_lt_geometricBrunRatio {t s : ℝ} (ht : 0 < t) (hs : 0 < s) :
     1 / 2 < geometricBrunRatio t s := by
   rw [geometricBrunRatio_apply, div_lt_div_iff₀ zero_lt_two (by positivity)]; linarith
+
 /-- Strict upper bound $\theta(t, s) < 1$ whenever $t > 0$ and $9 t < s$. -/
 lemma geometricBrunRatio_lt_one {t s : ℝ} (ht : 0 < t) (hs : 9 * t < s) :
     geometricBrunRatio t s < 1 := by
   have : 0 < s := by linarith
   rw [geometricBrunRatio_apply, div_lt_one (by positivity)]; linarith
+
 /-- Lower sifting cutoff $w(z, t, s) := \max(2, z^{\theta(t, s)})$ for the geometric Brun
 interval. -/
 noncomputable def geometricBrunCutoff (z t s : ℝ) : ℝ := max 2 (z ^ geometricBrunRatio t s)
+
 /-- Definitional evaluation of `Nat.geometricBrunCutoff`. -/
 @[simp, grind =] lemma geometricBrunCutoff_apply (z t s : ℝ) :
     geometricBrunCutoff z t s = max 2 (z ^ geometricBrunRatio t s) := rfl
+
 /-- Upper bound $w(z, t, s) \le z$ whenever $z \ge 2$, $t > 0$, and $9 t < s$. -/
 lemma geometricBrunCutoff_le {z t s : ℝ} (hz : 2 ≤ z) (ht : 0 < t) (hs : 9 * t < s) :
     geometricBrunCutoff z t s ≤ z := by
   rw [geometricBrunCutoff_apply, max_le_iff]
   exact ⟨hz, (Real.rpow_le_rpow_of_exponent_le (by linarith)
     (geometricBrunRatio_lt_one ht hs).le).trans (Real.rpow_one z).le⟩
+
 /-- Ratio bound $z / w(z, t, s) \le w(z, t, s)$ whenever $z \ge 2$, $t > 0$, and $9 t < s$. -/
 lemma div_geometricBrunCutoff_le {z t s : ℝ} (hz : 2 ≤ z) (ht : 0 < t) (hs : 9 * t < s) :
     z / geometricBrunCutoff z t s ≤ geometricBrunCutoff z t s := by
@@ -883,17 +968,21 @@ lemma div_geometricBrunCutoff_le {z t s : ℝ} (hz : 2 ≤ z) (ht : 0 < t) (hs :
   have hmul : z ^ (1 / 2 : ℝ) * z ^ (1 / 2 : ℝ) = z := by
     rw [← Real.rpow_add (by linarith : 0 < z)]; norm_num
   nlinarith [Real.rpow_pos_of_pos (by linarith : 0 < z) (1 / 2 : ℝ)]
+
 /-- High sifting prime finset $\mathcal{P}_{\mathrm{geom}}(B, z, t, s)$ in $[w(z, t, s), z]$. -/
 noncomputable def geometricSiftingPrimes (B : Finset ℕ) (z t s : ℝ) : Finset ℕ :=
   (siftingPrimes B z).filter (fun p : ℕ ↦ geometricBrunCutoff z t s ≤ (p : ℝ))
+
 /-- Definitional formula for `Nat.geometricSiftingPrimes`. -/
 lemma geometricSiftingPrimes_def (B : Finset ℕ) (z t s : ℝ) :
     geometricSiftingPrimes B z t s =
       (siftingPrimes B z).filter (fun p : ℕ ↦ geometricBrunCutoff z t s ≤ (p : ℝ)) := rfl
+
 /-- Membership characterization for `Nat.geometricSiftingPrimes`. -/
 @[simp, grind =] lemma mem_geometricSiftingPrimes_iff {B : Finset ℕ} {z t s : ℝ} {p : ℕ} :
     p ∈ geometricSiftingPrimes B z t s ↔
       p ∈ siftingPrimes B z ∧ geometricBrunCutoff z t s ≤ (p : ℝ) := Finset.mem_filter
+
 /-- Uniform prime-density bound $\sum_{p \in \mathcal{P}_{\mathrm{geom}}} \beta(p)
 \le t + c_2 / \log 2$ for $z \ge 2$ and $9 t < s$. -/
 theorem sum_geometricSiftingPrimes_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ z t c₂ s : ℝ}
@@ -918,6 +1007,7 @@ theorem sum_geometricSiftingPrimes_le {B : Finset ℕ} {β : ℕ → ℝ} {c₁ 
     (by rw [add_div, mul_div_cancel_right₀ t hlogw_pos.ne'])).trans
     (add_le_add_right (div_le_div_of_nonneg_left hA2.err_nonneg (Real.log_pos one_lt_two)
       (Real.log_le_log zero_lt_two hw2)) t)
+
 private lemma mem_sdiff_geometricSiftingPrimes_iff_lt {B : Finset ℕ} {z t s : ℝ} {p : ℕ} :
     p ∈ siftingPrimes B z \ geometricSiftingPrimes B z t s ↔
       p ∈ siftingPrimes B z ∧ (p : ℝ) < z ^ geometricBrunRatio t s := by
@@ -926,6 +1016,7 @@ private lemma mem_sdiff_geometricSiftingPrimes_iff_lt {B : Finset ℕ} {z t s : 
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (prime_of_mem_siftingPrimes hp_mem).two_le
   exact ⟨fun hnot ↦ lt_of_not_ge fun hge ↦ hnot hp_mem (max_le hp2 hge),
     fun hlt _ hge ↦ not_lt_of_ge ((le_max_right 2 _).trans hge) hlt⟩
+
 /-- Low-prime exponent characterization $p \notin \mathcal{P}_{\mathrm{geom}}
 \iff p^{2s} < z^{s + 9t}$ for $z > 0$ and $s > 0$. -/
 theorem mem_sdiff_geometricSiftingPrimes_iff {B : Finset ℕ} {z t s : ℝ} {p : ℕ}
@@ -939,6 +1030,7 @@ theorem mem_sdiff_geometricSiftingPrimes_iff {B : Finset ℕ} {z t s : ℝ} {p :
   have hpow_eq : (z ^ geometricBrunRatio t s) ^ (2 * s) = z ^ (s + 9 * t) := by
     rw [← Real.rpow_mul hz.le, geometricBrunRatio_apply, div_mul_cancel₀ _ h2s_pos.ne']
   rw [← hpow_eq, Real.rpow_lt_rpow_iff hp_pos.le (Real.rpow_nonneg hz.le _) h2s_pos]
+
 /-- Divisor support of `Nat.filteredTruncatedMoebiusWeight` on $\mathcal{D}(P(B, z), D)$ when
 $z \ge 1$ and $P(B, z^{\theta(t, s)})\,z^\ell \le D$. -/
 theorem isSupportedOnSieveDivisors_filteredTruncatedMoebiusWeight (B : Finset ℕ) {z t s D : ℝ}

@@ -84,6 +84,7 @@ theorem bakushinskii_veto {H₁ : Type u} {H₂ : Type v}
     funext fun n ↦ by dsimp only [yseq]; rw [ite_eq_left_iff.mpr (fun h ↦ absurd ⟨by positivity,
       div_le_one_of_le₀ (by linarith) (by positivity)⟩ h), hzero, hu_norm]
   rw [hnorm_eq] at hcomp; exact zero_ne_one (tendsto_nhds_unique hcomp tendsto_const_nhds)
+
 /-- Neighborhood-continuity form of Bakushinskii's veto. -/
 theorem bakushinskii_veto_tendsto {H₁ : Type u} {H₂ : Type v}
     [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [NormedAddCommGroup H₂] [NormedSpace ℝ H₂]
@@ -93,6 +94,7 @@ theorem bakushinskii_veto_tendsto {H₁ : Type u} {H₂ : Type v}
     Metric.tendsto_nhdsWithin_nhds.mpr fun ε hε ↦ ⟨ε, hε, fun {δ} hδ hdist ↦ by
       rw [Real.dist_eq, sub_zero, abs_of_pos hδ] at hdist
       rw [dist_eq_norm]; exact (hyseq δ hδ).trans_lt hdist⟩
+
 /-- Parameter-choice form of Bakushinskii's veto: no noise-free rule `α : H₂ → ℝ` converges. -/
 theorem bakushinskii_veto_paramChoice {H₁ : Type u} {H₂ : Type v}
     [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [NormedAddCommGroup H₂] [NormedSpace ℝ H₂]
@@ -101,6 +103,7 @@ theorem bakushinskii_veto_paramChoice {H₁ : Type u} {H₂ : Type v}
     ¬ ∀ (x : H₁) (yseq : ℝ → H₂), (∀ δ : ℝ, 0 < δ → ‖yseq δ - T x‖ ≤ δ) →
       Tendsto (fun δ ↦ R (α (yseq δ)) (yseq δ)) (𝓝[>] 0) (𝓝 x) :=
   bakushinskii_veto T hunb (fun y ↦ R (α y) y)
+
 /-- Every compact operator on an infinite-dimensional complete normed space has unbounded
 inverse. -/
 theorem unbounded_inv_of_isCompactOperator {H₁ : Type u} {H₂ : Type v}
@@ -121,6 +124,7 @@ theorem unbounded_inv_of_isCompactOperator {H₁ : Type u} {H₂ : Type v}
     exact ⟨xlim, IsClosed.mem_of_tendsto Metric.isClosed_closedBall hxlim
       (Filter.Eventually.of_forall fun n ↦ hx (φ n)), φ, hφ_mono, hxlim⟩
   exact hinf (FiniteDimensional.of_isCompact_closedBall₀ ℝ zero_lt_one hseq.isCompact)
+
 /-- **Bakushinskii's veto for compact operators** on infinite-dimensional Banach/Hilbert spaces. -/
 theorem bakushinskii_veto_of_isCompactOperator {H₁ : Type u} {H₂ : Type v}
     [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [CompleteSpace H₁]
@@ -138,11 +142,13 @@ variable {H₁ : Type u} {H₂ : Type v}
 /-- One step of the Iteratively Regularized Gauss–Newton (IRGN) method via `tikhonovSolution`. -/
 def irgnStep (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (x : H₁) (α : ℝ) : H₁ := x₀ + tikhonovSolution (F' x) α (yδ - F x + F' x (x - x₀))
+
 /-- Definitional unfolding of `irgnStep`. -/
 theorem irgnStep_def (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (x : H₁) (α : ℝ) :
     irgnStep F F' x₀ yδ x α = x₀ + tikhonovSolution (F' x) α (yδ - F x + F' x (x - x₀)) := by
   rfl
+
 /-- Incremental resolvent representation of `irgnStep` around `x` for `α > 0`. -/
 theorem irgnStep_eq_add (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (x : H₁) {α : ℝ} (hα : 0 < α) : irgnStep F F' x₀ yδ x α =
@@ -155,6 +161,7 @@ theorem irgnStep_eq_add (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) 
       (A.adjoint (yδ - F x) + α • (x₀ - x)) by
     simp only [map_add, add_apply, normalOp_apply, smul_apply, one_apply_eq_self, smul_sub]; abel,
     map_add, hN]; abel
+
 /-- Exact variational excess identity for the linearized IRGN functional around `irgnStep`. -/
 theorem irgnStep_variational_excess (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁)
     (yδ : H₂) (x : H₁) {α : ℝ} (hα : 0 < α) (z : H₁) :
@@ -173,6 +180,7 @@ theorem irgnStep_variational_excess (F : H₁ → H₂) (F' : H₁ → H₁ →L
   have h3 : (z - x₀) - xsol = z - irgnStep F F' x₀ yδ x α := by rw [hxsol]; abel
   have h4 : xsol = irgnStep F F' x₀ yδ x α - x₀ := by rw [hxsol]; abel
   dsimp only [xsol] at h2 h3 h4; rw [h1, h2, h3, h4] at hex; exact hex
+
 /-- `irgnStep F F' x₀ yδ x α` is the unique global minimizer of the linearized Tikhonov
 functional. -/
 theorem isMinOn_irgnStep (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
@@ -182,6 +190,7 @@ theorem isMinOn_irgnStep (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂)
   rw [irgnStep_variational_excess F F' x₀ yδ x hα z]
   linarith [sq_nonneg ‖F' x (z - irgnStep F F' x₀ yδ x α)‖,
     mul_nonneg hα.le (sq_nonneg ‖z - irgnStep F F' x₀ yδ x α‖)]
+
 /-- Uniqueness of the global minimizer of the linearized IRGN functional. -/
 theorem eq_irgnStep_of_isMinOn (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (x : H₁) {α : ℝ} (hα : 0 < α) {z : H₁}
@@ -192,16 +201,20 @@ theorem eq_irgnStep_of_isMinOn (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ]
   rw [irgnStep_variational_excess F F' x₀ yδ x hα z] at hmin
   linarith [sq_nonneg ‖F' x (z - irgnStep F F' x₀ yδ x α)‖,
     mul_pos hα (sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)))]
+
 /-- The Iteratively Regularized Gauss–Newton (IRGN) sequence starting at `x₀`. -/
 def irgnIter (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂) (α : ℕ → ℝ) : ℕ → H₁
   | 0 => x₀ | k + 1 => irgnStep F F' x₀ yδ (irgnIter F F' x₀ yδ α k) (α k)
+
 /-- Initial iterate of `irgnIter`. -/
 @[simp, grind =] theorem irgnIter_zero (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (α : ℕ → ℝ) : irgnIter F F' x₀ yδ α 0 = x₀ := by rfl
+
 /-- Recursive step of `irgnIter`. -/
 @[simp, grind =] theorem irgnIter_succ (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (α : ℕ → ℝ) (k : ℕ) : irgnIter F F' x₀ yδ α (k + 1) =
       irgnStep F F' x₀ yδ (irgnIter F F' x₀ yδ α k) (α k) := by rfl
+
 /-- **Exact IRGN error decomposition** around `x_exact` for `α > 0`. -/
 theorem irgnStep_error_eq (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (x x_exact : H₁) {α : ℝ} (hα : 0 < α) : irgnStep F F' x₀ yδ x α - x_exact =
@@ -227,6 +240,7 @@ theorem irgnStep_error_eq (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂
           rw [show (x₀ - x_exact) + (x - x₀) = x - x_exact by abel]
       _ = (yδ - F x_exact) - (F x - F x_exact - A (x - x_exact)) := by abel
   rw [add_right_comm (A.adjoint (A (x₀ - x_exact))) (α • (x₀ - x_exact)), hadj]
+
 /-- Exact IRGN error decomposition along `irgnIter`. -/
 theorem irgnIter_error_eq (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (yδ : H₂)
     (α : ℕ → ℝ) (x_exact : H₁) (k : ℕ) (hα : 0 < α k) :
@@ -237,6 +251,7 @@ theorem irgnIter_error_eq (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂
               F' (irgnIter F F' x₀ yδ α k) (irgnIter F F' x₀ yδ α k - x_exact)))) +
         α k • tikhonovResolvent (F' (irgnIter F F' x₀ yδ α k)) (α k) (x₀ - x_exact) :=
   irgnStep_error_eq F F' x₀ yδ (irgnIter F F' x₀ yδ α k) x_exact hα
+
 /-- Segment Taylor remainder estimate `‖F v - F u - F' u (v - u)‖ ≤ (L / 2) * ‖v - u‖ ^ 2`. -/
 theorem norm_sub_fderiv_le_half_mul_sq {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
@@ -534,16 +549,20 @@ variable {H₁ : Type u} {H₂ : Type v}
 /-- One step of the nonlinear Landweber iteration `x ↦ x + ω • (F' x).adjoint (yδ - F x)`. -/
 def nonlinLandweberStep (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (ω : ℝ) (yδ : H₂) (x : H₁) :
     H₁ := x + ω • (F' x).adjoint (yδ - F x)
+
 /-- Definitional unfolding of `nonlinLandweberStep`. -/
 theorem nonlinLandweberStep_def (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (ω : ℝ) (yδ : H₂)
     (x : H₁) : nonlinLandweberStep F F' ω yδ x = x + ω • (F' x).adjoint (yδ - F x) := by rfl
+
 /-- Nonlinear Landweber iteration sequence starting at `x₀`. -/
 def nonlinLandweberIter (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂) (x₀ : H₁) (ω : ℝ) (yδ : H₂) :
     ℕ → H₁
   | 0 => x₀ | k + 1 => nonlinLandweberStep F F' ω yδ (nonlinLandweberIter F F' x₀ ω yδ k)
+
 /-- Initial iterate of `nonlinLandweberIter`. -/
 @[simp, grind =] theorem nonlinLandweberIter_zero (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂)
     (x₀ : H₁) (ω : ℝ) (yδ : H₂) : nonlinLandweberIter F F' x₀ ω yδ 0 = x₀ := by rfl
+
 /-- Recursive step of `nonlinLandweberIter`. -/
 @[simp, grind =] theorem nonlinLandweberIter_succ (F : H₁ → H₂) (F' : H₁ → H₁ →L[ℝ] H₂)
     (x₀ : H₁) (ω : ℝ) (yδ : H₂) (k : ℕ) : nonlinLandweberIter F F' x₀ ω yδ (k + 1) =
@@ -791,11 +810,14 @@ end TangentialConeDiscrepancy
 section ConcreteWitnesses
 /-- Scalar quadratic forward map `F(x) = x + c * x ^ 2`. -/
 def quadScalarMap (c x : ℝ) : ℝ := x + c * x ^ 2
+
 /-- Definitional unfolding of `quadScalarMap`. -/
 theorem quadScalarMap_def (c x : ℝ) : quadScalarMap c x = x + c * x ^ 2 := by rfl
+
 /-- Pointwise evaluation of `quadScalarMap`. -/
 @[simp, grind =] theorem quadScalarMap_apply (c x : ℝ) :
     quadScalarMap c x = x + c * x ^ 2 := by rfl
+
 /-- Fréchet derivative of `quadScalarMap c` at `x`. -/
 theorem quadScalarMap_hasFDerivAt (c x : ℝ) :
     HasFDerivAt (quadScalarMap c) ((1 + 2 * c * x) • ContinuousLinearMap.id ℝ ℝ) x := by
@@ -805,6 +827,7 @@ theorem quadScalarMap_hasFDerivAt (c x : ℝ) :
     hd.congr_deriv (by norm_num; ring)
   exact hd'.hasFDerivAt.congr_fderiv
     (ContinuousLinearMap.ext fun y ↦ by simp [smul_eq_mul, mul_comm])
+
 /-- Tangential cone condition for `quadScalarMap (1 / 32)` on `closedBall 0 2` with `η = 1 / 7`. -/
 theorem quadScalarMap_tangentialCone {u v : ℝ}
     (hu : u ∈ Metric.closedBall (0 : ℝ) 2) (hv : v ∈ Metric.closedBall (0 : ℝ) 2) :
@@ -825,6 +848,7 @@ theorem quadScalarMap_tangentialCone {u v : ℝ}
   have hupp : |u - v| ≤ 4 := by have := abs_sub u v; linarith
   nlinarith [abs_nonneg (u - v), mul_le_mul_of_nonneg_left hlow (abs_nonneg (u - v)),
     mul_le_mul_of_nonneg_left hupp (abs_nonneg (u - v))]
+
 /-- **Witness 4 (IRGN and tangential cone on `quadScalarMap (1 / 32)`)**. -/
 private theorem witness_irgn_and_tangentialCone_quadScalarMap {δ : ℝ} (hδ_pos : 0 < δ)
     {yδ : ℝ} (hyδ : ‖yδ - quadScalarMap (1 / 32) 0‖ ≤ δ) :

@@ -82,21 +82,30 @@ section Definitions
 
 /-- Contraction ratio $\beta = (1 - \alpha)/2$ of the symmetric middle-`α` Cantor construction. -/
 noncomputable def middleAlphaRatio (α : ℝ) : ℝ := (1 - α) / 2
+
 @[grind =] lemma middleAlphaRatio_def (α : ℝ) : middleAlphaRatio α = (1 - α) / 2 := by rfl
+
 @[simp, grind =] theorem one_sub_two_mul_middleAlphaRatio (α : ℝ) :
     1 - 2 * middleAlphaRatio α = α := by rw [middleAlphaRatio_def]; ring
+
 @[simp, grind =] theorem middleAlphaRatio_zero : middleAlphaRatio 0 = 2⁻¹ := by
   rw [middleAlphaRatio_def]; norm_num
+
 @[simp, grind =] theorem middleAlphaRatio_one : middleAlphaRatio 1 = 0 := by
   rw [middleAlphaRatio_def]; norm_num
+
 @[simp, grind =] theorem middleAlphaRatio_one_third : middleAlphaRatio 3⁻¹ = 3⁻¹ := by
   rw [middleAlphaRatio_def]; norm_num
+
 @[simp, grind =] theorem middleAlphaRatio_one_half : middleAlphaRatio 2⁻¹ = 4⁻¹ := by
   rw [middleAlphaRatio_def]; norm_num
+
 @[simp, grind =] theorem middleAlphaRatio_one_fifth : middleAlphaRatio 5⁻¹ = 2 / 5 := by
   rw [middleAlphaRatio_def]; norm_num
+
 @[simp, grind =] theorem middleAlphaRatio_pos_iff {α : ℝ} : 0 < middleAlphaRatio α ↔ α < 1 := by
   rw [middleAlphaRatio_def]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 @[simp, grind =] theorem middleAlphaRatio_lt_half_iff {α : ℝ} :
     middleAlphaRatio α < 2⁻¹ ↔ 0 < α := by
   rw [middleAlphaRatio_def]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
@@ -104,29 +113,37 @@ noncomputable def middleAlphaRatio (α : ℝ) : ℝ := (1 - α) / 2
 /-- For `α ∈ (0, 1)`, the contraction ratio `middleAlphaRatio α = (1 - α) / 2` is positive. -/
 theorem middleAlphaRatio_pos {α : ℝ} (hα : α ∈ Set.Ioo 0 1) : 0 < middleAlphaRatio α :=
   middleAlphaRatio_pos_iff.mpr hα.2
+
 /-- For `α ∈ (0, 1)`, the contraction ratio satisfies `middleAlphaRatio α < 1 / 2`. -/
 theorem middleAlphaRatio_lt_half {α : ℝ} (hα : α ∈ Set.Ioo 0 1) : middleAlphaRatio α < 1 / 2 := by
   rw [one_div]; exact middleAlphaRatio_lt_half_iff.mpr hα.1
+
 /-- For `α ∈ (0, 1)`, `middleAlphaRatio α ∈ (0, 1 / 2)`. -/
 theorem middleAlphaRatio_mem_Ioo {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     middleAlphaRatio α ∈ Set.Ioo 0 (1 / 2) :=
   ⟨middleAlphaRatio_pos hα, middleAlphaRatio_lt_half hα⟩
+
 /-- For `α ∈ (0, 1)`, `middleAlphaRatio α < 1`. -/
 theorem middleAlphaRatio_lt_one {α : ℝ} (hα : α ∈ Set.Ioo 0 1) : middleAlphaRatio α < 1 :=
   (middleAlphaRatio_lt_half hα).trans (by norm_num)
+
 /-- For `α ∈ (0, 1)`, `middleAlphaRatio α ≠ 0`. -/
 theorem middleAlphaRatio_ne_zero {α : ℝ} (hα : α ∈ Set.Ioo 0 1) : middleAlphaRatio α ≠ 0 :=
   (middleAlphaRatio_pos hα).ne'
+
 /-- For `α ∈ (0, 1)`, `middleAlphaRatio α < 1 - middleAlphaRatio α`. -/
 theorem middleAlphaRatio_lt_one_sub {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     middleAlphaRatio α < 1 - middleAlphaRatio α := by linarith [middleAlphaRatio_lt_half hα]
 
 /-- Left contraction $T_{\alpha, 0}(x) = \beta x$ of the symmetric middle-`α` construction. -/
 noncomputable def middleAlphaLeft (α x : ℝ) : ℝ := middleAlphaRatio α * x
+
 @[grind =] lemma middleAlphaLeft_def (α x : ℝ) :
     middleAlphaLeft α x = middleAlphaRatio α * x := by rfl
+
 @[simp, grind =] theorem middleAlphaLeft_zero (α : ℝ) : middleAlphaLeft α 0 = 0 := by
   rw [middleAlphaLeft_def, mul_zero]
+
 @[simp, grind =] theorem middleAlphaLeft_one (α : ℝ) :
     middleAlphaLeft α 1 = middleAlphaRatio α := by rw [middleAlphaLeft_def, mul_one]
 
@@ -134,11 +151,14 @@ noncomputable def middleAlphaLeft (α x : ℝ) : ℝ := middleAlphaRatio α * x
 construction. -/
 noncomputable def middleAlphaRight (α x : ℝ) : ℝ :=
   middleAlphaRatio α * x + (1 - middleAlphaRatio α)
+
 @[grind =] lemma middleAlphaRight_def (α x : ℝ) :
     middleAlphaRight α x = middleAlphaRatio α * x + (1 - middleAlphaRatio α) := by rfl
+
 @[simp, grind =] theorem middleAlphaRight_zero (α : ℝ) :
     middleAlphaRight α 0 = 1 - middleAlphaRatio α := by
   rw [middleAlphaRight_def, mul_zero, zero_add]
+
 @[simp, grind =] theorem middleAlphaRight_one (α : ℝ) : middleAlphaRight α 1 = 1 := by
   rw [middleAlphaRight_def]; ring
 
@@ -146,6 +166,7 @@ noncomputable def middleAlphaRight (α x : ℝ) : ℝ :=
 theorem one_sub_middleAlphaLeft (α x : ℝ) :
     1 - middleAlphaLeft α x = middleAlphaRight α (1 - x) := by
   rw [middleAlphaLeft_def, middleAlphaRight_def]; ring
+
 /-- Reflection conjugation $1 - T_{\alpha, 1}(x) = T_{\alpha, 0}(1 - x)$. -/
 theorem one_sub_middleAlphaRight (α x : ℝ) :
     1 - middleAlphaRight α x = middleAlphaLeft α (1 - x) := by
@@ -156,8 +177,10 @@ noncomputable def preMiddleAlphaSet (α : ℝ) : ℕ → Set ℝ
   | 0 => Set.Icc 0 1
   | n + 1 => middleAlphaLeft α '' preMiddleAlphaSet α n ∪
       middleAlphaRight α '' preMiddleAlphaSet α n
+
 @[simp, grind =] theorem preMiddleAlphaSet_zero (α : ℝ) :
     preMiddleAlphaSet α 0 = Set.Icc 0 1 := by rfl
+
 @[simp, grind =] theorem preMiddleAlphaSet_succ (α : ℝ) (n : ℕ) :
     preMiddleAlphaSet α (n + 1) =
       middleAlphaLeft α '' preMiddleAlphaSet α n ∪
@@ -165,8 +188,10 @@ noncomputable def preMiddleAlphaSet (α : ℝ) : ℕ → Set ℝ
 
 /-- The symmetric middle-`α` Cantor set $C_\alpha = \bigcap_{n \in \mathbb{N}} E_\alpha^{(n)}$. -/
 noncomputable def middleAlphaCantorSet (α : ℝ) : Set ℝ := ⋂ n, preMiddleAlphaSet α n
+
 lemma middleAlphaCantorSet_def (α : ℝ) :
     middleAlphaCantorSet α = ⋂ n, preMiddleAlphaSet α n := by rfl
+
 @[grind =] theorem mem_middleAlphaCantorSet_iff {α x : ℝ} :
     x ∈ middleAlphaCantorSet α ↔ ∀ n : ℕ, x ∈ preMiddleAlphaSet α n := Set.mem_iInter
 
@@ -176,11 +201,15 @@ noncomputable def middleAlphaWordMap (α : ℝ) : List Bool → ℝ → ℝ
   | [] => id
   | false :: w => middleAlphaLeft α ∘ middleAlphaWordMap α w
   | true :: w => middleAlphaRight α ∘ middleAlphaWordMap α w
+
 @[simp, grind =] theorem middleAlphaWordMap_nil (α : ℝ) : middleAlphaWordMap α [] = id := by rfl
+
 @[simp, grind =] theorem middleAlphaWordMap_cons_false (α : ℝ) (w : List Bool) :
     middleAlphaWordMap α (false :: w) = middleAlphaLeft α ∘ middleAlphaWordMap α w := by rfl
+
 @[simp, grind =] theorem middleAlphaWordMap_cons_true (α : ℝ) (w : List Bool) :
     middleAlphaWordMap α (true :: w) = middleAlphaRight α ∘ middleAlphaWordMap α w := by rfl
+
 @[simp, grind =] theorem middleAlphaWordMap_append (α : ℝ) (w₁ w₂ : List Bool) :
     middleAlphaWordMap α (w₁ ++ w₂) = middleAlphaWordMap α w₁ ∘ middleAlphaWordMap α w₂ := by
   induction w₁ with
@@ -219,12 +248,15 @@ theorem one_sub_middleAlphaWordMap (α : ℝ) (w : List Bool) (x : ℝ) :
 construction. -/
 noncomputable def middleAlphaCylinder (α : ℝ) (w : List Bool) : Set ℝ :=
   Set.Icc (middleAlphaWordMap α w 0) (middleAlphaWordMap α w 1)
+
 lemma middleAlphaCylinder_def (α : ℝ) (w : List Bool) :
     middleAlphaCylinder α w =
       Set.Icc (middleAlphaWordMap α w 0) (middleAlphaWordMap α w 1) := by rfl
+
 @[simp, grind =] theorem mem_middleAlphaCylinder_iff {α : ℝ} {w : List Bool} {x : ℝ} :
     x ∈ middleAlphaCylinder α w ↔
       middleAlphaWordMap α w 0 ≤ x ∧ x ≤ middleAlphaWordMap α w 1 := Iff.rfl
+
 @[simp, grind =] theorem middleAlphaCylinder_nil (α : ℝ) : middleAlphaCylinder α [] = Set.Icc 0 1 :=
   by rw [middleAlphaCylinder_def]; simp
 
@@ -233,6 +265,7 @@ theorem middleAlphaCylinder_append_false (α : ℝ) (w : List Bool) :
     middleAlphaCylinder α (w ++ [false]) =
       Set.Icc (middleAlphaWordMap α w 0) (middleAlphaWordMap α w (middleAlphaRatio α)) := by
   rw [middleAlphaCylinder_def]; simp
+
 /-- Right sub-cylinder $I_{w 1} = [S_w(1 - \beta), S_w(1)]$. -/
 theorem middleAlphaCylinder_append_true (α : ℝ) (w : List Bool) :
     middleAlphaCylinder α (w ++ [true]) =
@@ -242,12 +275,15 @@ theorem middleAlphaCylinder_append_true (α : ℝ) (w : List Bool) :
 /-- Central bounded-gap endpoint pair $G_w = (S_w(\beta), S_w(1 - \beta))$ indexed by `w`. -/
 noncomputable def middleAlphaWordGap (α : ℝ) (w : List Bool) : ℝ × ℝ :=
   (middleAlphaWordMap α w (middleAlphaRatio α), middleAlphaWordMap α w (1 - middleAlphaRatio α))
+
 lemma middleAlphaWordGap_def (α : ℝ) (w : List Bool) :
     middleAlphaWordGap α w =
       (middleAlphaWordMap α w (middleAlphaRatio α),
        middleAlphaWordMap α w (1 - middleAlphaRatio α)) := by rfl
+
 @[simp, grind =] theorem middleAlphaWordGap_fst (α : ℝ) (w : List Bool) :
     (middleAlphaWordGap α w).1 = middleAlphaWordMap α w (middleAlphaRatio α) := by rfl
+
 @[simp, grind =] theorem middleAlphaWordGap_snd (α : ℝ) (w : List Bool) :
     (middleAlphaWordGap α w).2 = middleAlphaWordMap α w (1 - middleAlphaRatio α) := by rfl
 
@@ -267,6 +303,7 @@ theorem middleAlphaWordGap_length (α : ℝ) (w : List Bool) :
 theorem one_sub_middleAlphaWordGap_fst (α : ℝ) (w : List Bool) :
     1 - (middleAlphaWordGap α w).1 = (middleAlphaWordGap α (w.map Bool.not)).2 := by
   simp [one_sub_middleAlphaWordMap]
+
 theorem one_sub_middleAlphaWordGap_snd (α : ℝ) (w : List Bool) :
     1 - (middleAlphaWordGap α w).2 = (middleAlphaWordGap α (w.map Bool.not)).1 := by
   rw [middleAlphaWordGap_snd, one_sub_middleAlphaWordMap, middleAlphaWordGap_fst, sub_sub_cancel]
@@ -281,6 +318,7 @@ private lemma zero_mem_preMiddleAlphaSet (α : ℝ) (n : ℕ) : (0 : ℝ) ∈ pr
   induction n with
   | zero => simp
   | succ n ih => exact Or.inl ⟨0, ih, middleAlphaLeft_zero α⟩
+
 private lemma one_mem_preMiddleAlphaSet (α : ℝ) (n : ℕ) : (1 : ℝ) ∈ preMiddleAlphaSet α n := by
   induction n with
   | zero => simp
@@ -289,9 +327,11 @@ private lemma one_mem_preMiddleAlphaSet (α : ℝ) (n : ℕ) : (1 : ℝ) ∈ pre
 /-- `0` belongs to `middleAlphaCantorSet α`. -/
 @[simp, grind .] theorem zero_mem_middleAlphaCantorSet {α : ℝ} : (0 : ℝ) ∈ middleAlphaCantorSet α :=
   mem_middleAlphaCantorSet_iff.mpr (zero_mem_preMiddleAlphaSet α)
+
 /-- `1` belongs to `middleAlphaCantorSet α`. -/
 @[simp, grind .] theorem one_mem_middleAlphaCantorSet {α : ℝ} : (1 : ℝ) ∈ middleAlphaCantorSet α :=
   mem_middleAlphaCantorSet_iff.mpr (one_mem_preMiddleAlphaSet α)
+
 /-- `middleAlphaCantorSet α` is contained in `[0, 1]`. -/
 theorem middleAlphaCantorSet_subset_unitInterval {α : ℝ} :
     middleAlphaCantorSet α ⊆ Set.Icc 0 1 := Set.iInter_subset (preMiddleAlphaSet α) 0
@@ -300,6 +340,7 @@ theorem middleAlphaCantorSet_subset_unitInterval {α : ℝ} :
 @[simp, grind =] theorem csInf_middleAlphaCantorSet {α : ℝ} : sInf (middleAlphaCantorSet α) = 0 :=
   IsLeast.csInf_eq ⟨zero_mem_middleAlphaCantorSet,
     fun _ hx ↦ (middleAlphaCantorSet_subset_unitInterval hx).1⟩
+
 /-- `sSup (middleAlphaCantorSet α) = 1`. -/
 @[simp, grind =] theorem csSup_middleAlphaCantorSet {α : ℝ} : sSup (middleAlphaCantorSet α) = 1 :=
   IsGreatest.csSup_eq ⟨one_mem_middleAlphaCantorSet,
@@ -352,11 +393,13 @@ theorem strictMono_middleAlphaLeft {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     StrictMono (middleAlphaLeft α) := fun _ _ hxy ↦ by
   rw [middleAlphaLeft_def, middleAlphaLeft_def]
   exact mul_lt_mul_of_pos_left hxy (middleAlphaRatio_pos hα)
+
 /-- For `α ∈ (0, 1)`, `middleAlphaRight α` is strictly increasing. -/
 theorem strictMono_middleAlphaRight {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     StrictMono (middleAlphaRight α) := fun _ _ hxy ↦ by
   rw [middleAlphaRight_def, middleAlphaRight_def]
   linarith [mul_lt_mul_of_pos_left hxy (middleAlphaRatio_pos hα)]
+
 /-- For `α ∈ (0, 1)` and any word `w`, `middleAlphaWordMap α w` is strictly increasing. -/
 theorem strictMono_middleAlphaWordMap {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (w : List Bool) :
     StrictMono (middleAlphaWordMap α w) := fun x y hxy ↦ by
@@ -394,6 +437,7 @@ theorem middleAlphaCylinder_eq_image_unitInterval {α : ℝ} (hα : α ∈ Set.I
 private lemma middleAlphaLeft_image_unitInterval {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     middleAlphaLeft α '' Set.Icc 0 1 = Set.Icc 0 (middleAlphaRatio α) := by
   simpa using middleAlphaWordMap_image_Icc hα [false] 0 1
+
 private lemma middleAlphaRight_image_unitInterval {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     middleAlphaRight α '' Set.Icc 0 1 = Set.Icc (1 - middleAlphaRatio α) 1 := by
   simpa using middleAlphaWordMap_image_Icc hα [true] 0 1
@@ -467,6 +511,7 @@ private lemma middleAlphaCylinder_cons_subset {α : ℝ} (hα : α ∈ Set.Ioo 0
 private lemma middleAlphaCylinder_cons_false_subset {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     (u : List Bool) : middleAlphaCylinder α (false :: u) ⊆ Set.Icc 0 (middleAlphaRatio α) := by
   simpa [middleAlphaCylinder_def] using middleAlphaCylinder_cons_subset hα false u
+
 private lemma middleAlphaCylinder_cons_true_subset {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     (u : List Bool) : middleAlphaCylinder α (true :: u) ⊆ Set.Icc (1 - middleAlphaRatio α) 1 := by
   simpa [middleAlphaCylinder_def] using middleAlphaCylinder_cons_subset hα true u
@@ -484,6 +529,7 @@ private lemma bijective_middleAlphaLeft {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     Function.Bijective (middleAlphaLeft α) :=
   ⟨(strictMono_middleAlphaLeft hα).injective, fun y ↦ ⟨y / middleAlphaRatio α, by
     rw [middleAlphaLeft_def, mul_div_cancel₀ _ (middleAlphaRatio_ne_zero hα)]⟩⟩
+
 private lemma bijective_middleAlphaRight {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     Function.Bijective (middleAlphaRight α) :=
   ⟨(strictMono_middleAlphaRight hα).injective, fun y ↦
@@ -519,6 +565,7 @@ theorem middleAlphaWordMap_mem_middleAlphaCantorSet {α : ℝ} (hα : α ∈ Set
 theorem middleAlphaWordMap_zero_mem_middleAlphaCantorSet {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     (w : List Bool) : middleAlphaWordMap α w 0 ∈ middleAlphaCantorSet α :=
   middleAlphaWordMap_mem_middleAlphaCantorSet hα w zero_mem_middleAlphaCantorSet
+
 theorem middleAlphaWordMap_one_mem_middleAlphaCantorSet {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     (w : List Bool) : middleAlphaWordMap α w 1 ∈ middleAlphaCantorSet α :=
   middleAlphaWordMap_mem_middleAlphaCantorSet hα w one_mem_middleAlphaCantorSet
@@ -676,6 +723,7 @@ section BoundedGapClassification
 
 theorem middleAlphaWordGap_fst_eq (α : ℝ) (w : List Bool) :
     (middleAlphaWordGap α w).1 = middleAlphaWordMap α (w ++ [false]) 1 := by simp
+
 theorem middleAlphaWordGap_snd_eq (α : ℝ) (w : List Bool) :
     (middleAlphaWordGap α w).2 = middleAlphaWordMap α (w ++ [true]) 0 := by simp
 

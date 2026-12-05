@@ -179,10 +179,13 @@ theorem tetranacci_def (n : ℕ) : tetranacci n = fibStep 4 n := by
   simp [tetranacci]
 
 @[simp, grind =] theorem tetranacci_zero : tetranacci 0 = 0 := fibStep_zero_right 4
+
 @[simp, grind =] theorem tetranacci_one : tetranacci 1 = 1 := fibStep_one_right (by omega)
+
 @[simp, grind =] theorem tetranacci_two : tetranacci 2 = 1 := by
   rw [tetranacci_def, fibStep_add_two (by omega) 0]
   simp [show Finset.Icc 1 4 = ({1, 2, 3, 4} : Finset ℕ) by decide]
+
 @[simp, grind =] theorem tetranacci_three : tetranacci 3 = 2 := by
   rw [tetranacci_def, fibStep_of_two_le (by omega) (by omega)]
   have h2 : fibStep 4 2 = 1 := tetranacci_two
@@ -207,14 +210,18 @@ theorem pentanacci_def (n : ℕ) : pentanacci n = fibStep 5 n := by
   simp [pentanacci]
 
 @[simp, grind =] theorem pentanacci_zero : pentanacci 0 = 0 := fibStep_zero_right 5
+
 @[simp, grind =] theorem pentanacci_one : pentanacci 1 = 1 := fibStep_one_right (by omega)
+
 @[simp, grind =] theorem pentanacci_two : pentanacci 2 = 1 := by
   rw [pentanacci_def, fibStep_add_two (by omega) 0]
   simp [show Finset.Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide]
+
 @[simp, grind =] theorem pentanacci_three : pentanacci 3 = 2 := by
   rw [pentanacci_def, fibStep_of_two_le (by omega) (by omega)]
   have h2 : fibStep 5 2 = 1 := pentanacci_two
   simp [show Finset.Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide, h2]
+
 @[simp, grind =] theorem pentanacci_four : pentanacci 4 = 4 := by
   rw [pentanacci_def, fibStep_of_two_le (by omega) (by omega)]
   have h2 : fibStep 5 2 = 1 := pentanacci_two

@@ -115,6 +115,7 @@ private lemma partialZeta_eq_sum_range (N : ℕ) (q : ℝ) :
     (fun _ _ ↦ by simp [Nat.cast_add])).symm
 
 @[simp] lemma partialZeta_zero (q : ℝ) : partialZeta 0 q = 0 := by simp [partialZeta_eq_sum_range]
+
 @[simp] lemma partialZeta_one (q : ℝ) : partialZeta 1 q = 1 := by simp [partialZeta_eq_sum_range]
 
 /-- For `1 ≤ N`, `1 ≤ partialZeta N q`. -/
@@ -351,28 +352,38 @@ variable {d : ℕ} {α : ℝ} {γ : Fin d → ℝ}
 
 /-- Zero element of `KorobovSpace d α γ`. -/
 noncomputable instance instZero : Zero (KorobovSpace d α γ) := ⟨⟨0⟩⟩
+
 /-- Pointwise-in-frequency addition on `KorobovSpace d α γ`. -/
 noncomputable instance instAdd : Add (KorobovSpace d α γ) :=
   ⟨fun f g ↦ ⟨f.toWeightedLp + g.toWeightedLp⟩⟩
+
 /-- Additive negation on `KorobovSpace d α γ`. -/
 noncomputable instance instNeg : Neg (KorobovSpace d α γ) := ⟨fun f ↦ ⟨-f.toWeightedLp⟩⟩
+
 /-- Subtraction on `KorobovSpace d α γ`. -/
 noncomputable instance instSub : Sub (KorobovSpace d α γ) :=
   ⟨fun f g ↦ ⟨f.toWeightedLp - g.toWeightedLp⟩⟩
+
 /-- Natural-number scalar multiplication on `KorobovSpace d α γ`. -/
 noncomputable instance instSMulNat : SMul ℕ (KorobovSpace d α γ) := ⟨fun n f ↦ ⟨n • f.toWeightedLp⟩⟩
+
 /-- Integer scalar multiplication on `KorobovSpace d α γ`. -/
 noncomputable instance instSMulInt : SMul ℤ (KorobovSpace d α γ) := ⟨fun n f ↦ ⟨n • f.toWeightedLp⟩⟩
+
 /-- Complex scalar multiplication on `KorobovSpace d α γ`. -/
 noncomputable instance instSMulComplex : SMul ℂ (KorobovSpace d α γ) :=
   ⟨fun c f ↦ ⟨c • f.toWeightedLp⟩⟩
 
 @[simp] lemma zero_toWeightedLp : (0 : KorobovSpace d α γ).toWeightedLp = 0 := rfl
+
 @[simp] lemma add_toWeightedLp (f g : KorobovSpace d α γ) :
     (f + g).toWeightedLp = f.toWeightedLp + g.toWeightedLp := rfl
+
 @[simp] lemma neg_toWeightedLp (f : KorobovSpace d α γ) : (-f).toWeightedLp = -f.toWeightedLp := rfl
+
 @[simp] lemma sub_toWeightedLp (f g : KorobovSpace d α γ) :
     (f - g).toWeightedLp = f.toWeightedLp - g.toWeightedLp := rfl
+
 @[simp] lemma smul_toWeightedLp (c : ℂ) (f : KorobovSpace d α γ) :
     (c • f).toWeightedLp = c • f.toWeightedLp := rfl
 
@@ -444,12 +455,16 @@ private lemma toWeightedLp_apply_eq_coeff_mul_sqrt (f : KorobovSpace d α γ) (h
 
 @[simp] lemma coeff_zero (h : Fin d → ℤ) : (0 : KorobovSpace d α γ).coeff h = 0 := by
   simp [coeff_def]
+
 @[simp] lemma coeff_add (f g : KorobovSpace d α γ) (h : Fin d → ℤ) :
     (f + g).coeff h = f.coeff h + g.coeff h := by simp [coeff_def, add_div]
+
 @[simp] lemma coeff_neg (f : KorobovSpace d α γ) (h : Fin d → ℤ) :
     (-f).coeff h = -f.coeff h := by simp [coeff_def, neg_div]
+
 @[simp] lemma coeff_sub (f g : KorobovSpace d α γ) (h : Fin d → ℤ) :
     (f - g).coeff h = f.coeff h - g.coeff h := by simp [coeff_def, sub_div]
+
 @[simp] lemma coeff_smul (c : ℂ) (f : KorobovSpace d α γ) (h : Fin d → ℤ) :
     (c • f).coeff h = c * f.coeff h := by simp [coeff_def, mul_div_assoc]
 

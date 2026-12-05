@@ -449,8 +449,10 @@ def lteModulus (r : ℕ) : ℕ := if r = 2 then 4 else r
 
 /-- Definitional unfolding of `Nat.lteModulus`. -/
 theorem lteModulus_def (r : ℕ) : lteModulus r = if r = 2 then 4 else r := by rfl
+
 /-- At $r = 2$, `Nat.lteModulus 2 = 4`. -/
 @[simp, grind =] theorem lteModulus_two : lteModulus 2 = 4 := by rfl
+
 /-- For $r \ne 2$, `Nat.lteModulus r = r`. -/
 @[simp, grind =] theorem lteModulus_of_ne_two {r : ℕ} (hr : r ≠ 2) : lteModulus r = r := by
   simp [lteModulus_def, hr]

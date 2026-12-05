@@ -47,6 +47,7 @@ variable {X Y Z S T T' : Scheme.{u}}
 /-- Relative `T`-valued points of `f : X ⟶ S` over `g : T ⟶ S`: morphisms `x : T ⟶ X` with
 `x ≫ f = g`. -/
 @[expose] def ValuedPoint (f : X ⟶ S) (g : T ⟶ S) : Type u := {x : T ⟶ X // x ≫ f = g}
+
 theorem valuedPoint_def (f : X ⟶ S) (g : T ⟶ S) :
     f.ValuedPoint g = {x : T ⟶ X // x ≫ f = g} := (rfl)
 
@@ -55,28 +56,40 @@ variable {f fX : X ⟶ S} {fY : Y ⟶ S} {fZ : Z ⟶ S} {g : T ⟶ S} {g' : T' �
 
 /-- Construct a relative `T`-valued point from `hom : T ⟶ X` and `hom ≫ f = g`. -/
 @[expose] def mk (hom : T ⟶ X) (comp_eq : hom ≫ f = g) : f.ValuedPoint g := ⟨hom, comp_eq⟩
+
 /-- The underlying scheme morphism `T ⟶ X` of a relative `T`-valued point. -/
 @[expose] def hom (x : f.ValuedPoint g) : T ⟶ X := x.1
+
 /-- Coercion from a relative `T`-valued point to its underlying morphism `T ⟶ X`. -/
 instance instCoeOut : CoeOut (f.ValuedPoint g) (T ⟶ X) := ⟨hom⟩
+
 theorem hom_def (x : f.ValuedPoint g) : x.hom = x.1 := (rfl)
+
 @[simp, grind =] theorem mk_hom (hom : T ⟶ X) (h : hom ≫ f = g) : (mk hom h).hom = hom := (rfl)
+
 /-- Compatibility of a relative `T`-valued point with the structure morphisms to `S`. -/
 @[reassoc (attr := simp), grind =] theorem comp_eq (x : f.ValuedPoint g) : x.hom ≫ f = g := x.2
+
 @[simp, grind =] theorem eta (x : f.ValuedPoint g) : mk x.hom x.comp_eq = x := (rfl)
+
 @[ext] theorem ext {x y : f.ValuedPoint g} (h : x.hom = y.hom) : x = y := Subtype.ext h
+
 @[simp] theorem base_apply (x : f.ValuedPoint g) (t : T) : f (x.hom t) = g t := by
   rw [← Scheme.Hom.comp_apply, x.comp_eq]
 
 /-- Covariant pushforward of relative `T`-valued points along `φ : X ⟶ Y` (`φ ≫ fY = fX`). -/
 def map {φ : X ⟶ Y} (hφ : φ ≫ fY = fX) (x : fX.ValuedPoint g) : fY.ValuedPoint g :=
   mk (x.hom ≫ φ) (by rw [Category.assoc, hφ, x.comp_eq])
+
 theorem map_def {φ : X ⟶ Y} (hφ : φ ≫ fY = fX) (x : fX.ValuedPoint g) :
     map hφ x = mk (x.hom ≫ φ) (by rw [Category.assoc, hφ, x.comp_eq]) := (rfl)
+
 @[simp, grind =] theorem map_hom {φ : X ⟶ Y} (hφ : φ ≫ fY = fX) (x : fX.ValuedPoint g) :
     (map hφ x).hom = x.hom ≫ φ := (rfl)
+
 @[simp, grind =] theorem map_id (x : f.ValuedPoint g) : map (Category.id_comp f) x = x := by
   ext; simp
+
 @[simp, grind =] theorem map_comp {φ : X ⟶ Y} {ψ : Y ⟶ Z} (hφ : φ ≫ fY = fX) (hψ : ψ ≫ fZ = fY)
     (x : fX.ValuedPoint g) :
     map hψ (map hφ x) = map (by rw [Category.assoc, hψ, hφ] : (φ ≫ ψ) ≫ fZ = fX) x := by ext; simp
@@ -84,16 +97,21 @@ theorem map_def {φ : X ⟶ Y} (hφ : φ ≫ fY = fX) (x : fX.ValuedPoint g) :
 /-- Contravariant pullback of relative valued points along `h : T' ⟶ T` (`h ≫ g = g'`). -/
 def comap {h : T' ⟶ T} (hh : h ≫ g = g') (x : f.ValuedPoint g) : f.ValuedPoint g' :=
   mk (h ≫ x.hom) (by rw [Category.assoc, x.comp_eq, hh])
+
 theorem comap_def {h : T' ⟶ T} (hh : h ≫ g = g') (x : f.ValuedPoint g) :
     comap hh x = mk (h ≫ x.hom) (by rw [Category.assoc, x.comp_eq, hh]) := (rfl)
+
 @[simp, grind =] theorem comap_hom {h : T' ⟶ T} (hh : h ≫ g = g') (x : f.ValuedPoint g) :
     (comap hh x).hom = h ≫ x.hom := (rfl)
+
 @[simp, grind =] theorem comap_id (x : f.ValuedPoint g) : comap (Category.id_comp g) x = x := by
   ext; simp
+
 @[simp, grind =] theorem comap_comp {T'' : Scheme.{u}} {g'' : T'' ⟶ S} {h : T' ⟶ T} {h' : T'' ⟶ T'}
     (hh : h ≫ g = g') (hh' : h' ≫ g' = g'') (x : f.ValuedPoint g) :
     comap hh' (comap hh x) = comap (by rw [Category.assoc, hh, hh'] : (h' ≫ h) ≫ g = g'') x := by
   ext; simp
+
 @[simp, grind =] theorem map_comap {φ : X ⟶ Y} {h : T' ⟶ T} (hφ : φ ≫ fY = fX) (hh : h ≫ g = g')
     (x : fX.ValuedPoint g) : map hφ (comap hh x) = comap hh (map hφ x) := by ext; simp
 end ValuedPoint
@@ -105,6 +123,7 @@ variable {k : Type u} [CommRing k] {X Y Z : Scheme.{u}}
 /-- The type of `L`-rational points of `a : X ⟶ Spec (.of k)` for a field `L` over `k`. -/
 @[expose] def RationalPoint (a : X ⟶ Spec (.of k)) (L : Type u) [Field L] [Algebra k L] : Type u :=
   {x : Spec (.of L) ⟶ X // x ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k L))}
+
 theorem rationalPoint_def (a : X ⟶ Spec (.of k)) (L : Type u) [Field L] [Algebra k L] :
     a.RationalPoint L =
       {x : Spec (.of L) ⟶ X // x ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k L))} := (rfl)
@@ -123,28 +142,39 @@ variable {a aX : X ⟶ Spec (.of k)} {aY : Y ⟶ Spec (.of k)} {aZ : Z ⟶ Spec 
 @[expose] def mk (hom : Spec (.of L) ⟶ X)
     (comp_eq : hom ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k L))) : a.RationalPoint L :=
   ⟨hom, comp_eq⟩
+
 /-- The underlying scheme morphism `Spec (.of L) ⟶ X` of an `L`-rational point. -/
 @[expose] def hom (x : a.RationalPoint L) : Spec (.of L) ⟶ X := x.1
+
 /-- Coercion from an `L`-rational point to its underlying morphism `Spec (.of L) ⟶ X`. -/
 instance instCoeOut : CoeOut (a.RationalPoint L) (Spec (.of L) ⟶ X) := ⟨hom⟩
+
 theorem hom_def (x : a.RationalPoint L) : x.hom = x.1 := (rfl)
+
 @[simp, grind =] theorem mk_hom (hom : Spec (.of L) ⟶ X)
     (h : hom ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k L))) : (mk hom h).hom = hom := (rfl)
+
 /-- Compatibility of an `L`-rational point with the `k`-structure morphism `a`. -/
 @[reassoc (attr := simp), grind =] theorem comp_eq (x : a.RationalPoint L) :
     x.hom ≫ a = Spec.map (CommRingCat.ofHom (algebraMap k L)) := x.2
+
 @[simp, grind =] theorem eta (x : a.RationalPoint L) : mk x.hom x.comp_eq = x := (rfl)
+
 @[ext] theorem ext {x y : a.RationalPoint L} (h : x.hom = y.hom) : x = y := Subtype.ext h
 
 /-- Covariant pushforward of `L`-rational points along `φ : X ⟶ Y` (`φ ≫ aY = aX`). -/
 def map {φ : X ⟶ Y} (hφ : φ ≫ aY = aX) (x : aX.RationalPoint L) : aY.RationalPoint L :=
   mk (x.hom ≫ φ) (by rw [Category.assoc, hφ, x.comp_eq])
+
 theorem map_def {φ : X ⟶ Y} (hφ : φ ≫ aY = aX) (x : aX.RationalPoint L) :
     map hφ x = mk (x.hom ≫ φ) (by rw [Category.assoc, hφ, x.comp_eq]) := (rfl)
+
 @[simp, grind =] theorem map_hom {φ : X ⟶ Y} (hφ : φ ≫ aY = aX) (x : aX.RationalPoint L) :
     (map hφ x).hom = x.hom ≫ φ := (rfl)
+
 @[simp, grind =] theorem map_id (x : a.RationalPoint L) : map (Category.id_comp a) x = x := by
   ext; simp
+
 @[simp, grind =] theorem map_comp {φ : X ⟶ Y} {ψ : Y ⟶ Z} (hφ : φ ≫ aY = aX) (hψ : ψ ≫ aZ = aY)
     (x : aX.RationalPoint L) :
     map hψ (map hφ x) = map (by rw [Category.assoc, hψ, hφ] : (φ ≫ ψ) ≫ aZ = aX) x := by ext; simp
@@ -154,23 +184,28 @@ def extendScalars (ψ : L →ₐ[k] L') (x : a.RationalPoint L) : a.RationalPoin
   mk (Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ x.hom) <| by
     rw [Category.assoc, x.comp_eq, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 2; exact AlgHom.comp_algebraMap ψ
+
 theorem extendScalars_def (ψ : L →ₐ[k] L') (x : a.RationalPoint L) :
     x.extendScalars ψ = mk (Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ x.hom) (by
       rw [Category.assoc, x.comp_eq, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
       congr 2; exact AlgHom.comp_algebraMap ψ) := (rfl)
+
 @[simp, grind =] theorem extendScalars_hom (ψ : L →ₐ[k] L') (x : a.RationalPoint L) :
     (x.extendScalars ψ).hom = Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ x.hom := (rfl)
+
 @[simp, grind =] theorem extendScalars_id (x : a.RationalPoint L) :
     x.extendScalars (AlgHom.id k L) = x := by
   ext
   have hid : CommRingCat.ofHom (AlgHom.id k L).toRingHom = 𝟙 (CommRingCat.of L) := rfl
   rw [extendScalars_hom, hid, Spec.map_id, Category.id_comp]
+
 @[simp, grind =] theorem extendScalars_comp (ψ : L →ₐ[k] L') (ψ' : L' →ₐ[k] L'')
     (x : a.RationalPoint L) :
     (x.extendScalars ψ).extendScalars ψ' = x.extendScalars (ψ'.comp ψ) := by
   ext
   rw [extendScalars_hom, extendScalars_hom, extendScalars_hom, ← Spec.map_comp_assoc,
     ← CommRingCat.ofHom_comp]; rfl
+
 @[simp, grind =] theorem map_extendScalars {φ : X ⟶ Y} (hφ : φ ≫ aY = aX) (ψ : L →ₐ[k] L')
     (x : aX.RationalPoint L) : map hφ (x.extendScalars ψ) = (map hφ x).extendScalars ψ := by
   ext; simp
@@ -196,10 +231,12 @@ def rationalPointSpecEquivAlgHom {A L : Type u} [CommRing A] [Algebra k A]
     conv_rhs => rw [← TauCeti.AlgebraicGeometry.specOverHomEquivAlgHom.apply_symm_apply φ]
     exact congrArg _ (Subtype.ext (TauCeti.AlgebraicGeometry.coe_specOverHomEquivAlgHom_symm_apply
       φ).symm)
+
 @[simp, grind =] theorem rationalPointSpecEquivAlgHom_symm_apply_hom {A L : Type u} [CommRing A]
     [Algebra k A] [Field L] [Algebra k L] (φ : A →ₐ[k] L) :
     ((rationalPointSpecEquivAlgHom (k := k) (A := A) (L := L)).symm φ).hom =
       Spec.map (CommRingCat.ofHom (φ : A →+* L)) := (rfl)
+
 @[simp] theorem specMap_rationalPointSpecEquivAlgHom {A L : Type u} [CommRing A] [Algebra k A]
     [Field L] [Algebra k L]
     (x : (Spec.map (CommRingCat.ofHom (algebraMap k A))).RationalPoint L) :
@@ -227,9 +264,11 @@ def valuedPointEquivOfIso {fX : X ⟶ S} {fY : Y ⟶ S} {g : T ⟶ S} (e : X ≅
   invFun := ValuedPoint.map ((Iso.inv_comp_eq e).mpr he.symm)
   left_inv x := by ext; simp
   right_inv y := by ext; simp
+
 @[simp, grind =] theorem valuedPointEquivOfIso_apply {fX : X ⟶ S} {fY : Y ⟶ S} {g : T ⟶ S}
     (e : X ≅ Y) (he : e.hom ≫ fY = fX) (x : fX.ValuedPoint g) :
     valuedPointEquivOfIso e he x = ValuedPoint.map he x := (rfl)
+
 @[simp, grind =] theorem valuedPointEquivOfIso_symm_apply {fX : X ⟶ S} {fY : Y ⟶ S} {g : T ⟶ S}
     (e : X ≅ Y) (he : e.hom ≫ fY = fX) (y : fY.ValuedPoint g) :
     (valuedPointEquivOfIso e he).symm y = ValuedPoint.map ((Iso.inv_comp_eq e).mpr he.symm) y :=
@@ -244,10 +283,12 @@ def rationalPointEquivOfIso {k : Type u} [CommRing k] {aX : X ⟶ Spec (.of k)}
   invFun := RationalPoint.map ((Iso.inv_comp_eq e).mpr he.symm)
   left_inv x := by ext; simp
   right_inv y := by ext; simp
+
 @[simp, grind =] theorem rationalPointEquivOfIso_apply {k : Type u} [CommRing k]
     {aX : X ⟶ Spec (.of k)} {aY : Y ⟶ Spec (.of k)} (L : Type u) [Field L] [Algebra k L]
     (e : X ≅ Y) (he : e.hom ≫ aY = aX) (x : aX.RationalPoint L) :
     rationalPointEquivOfIso L e he x = RationalPoint.map he x := (rfl)
+
 @[simp, grind =] theorem rationalPointEquivOfIso_symm_apply {k : Type u} [CommRing k]
     {aX : X ⟶ Spec (.of k)} {aY : Y ⟶ Spec (.of k)} (L : Type u) [Field L] [Algebra k L]
     (e : X ≅ Y) (he : e.hom ≫ aY = aX) (y : aY.RationalPoint L) :
@@ -282,9 +323,11 @@ def valuedPointBaseChangeEquiv {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
   invFun x := .mk (hg.lift x.hom h x.comp_eq) (hg.lift_snd x.hom h x.comp_eq)
   left_inv y := by ext; apply hg.hom_ext <;> simp
   right_inv x := by ext; simp
+
 @[simp, grind =] theorem valuedPointBaseChangeEquiv_apply_hom {f' : X' ⟶ S'} {f : X ⟶ S}
     {g : S' ⟶ S} (hg : IsPullback p₁ f' f g) (h : T ⟶ S') (y : f'.ValuedPoint h) :
     (valuedPointBaseChangeEquiv hg h y).hom = y.hom ≫ p₁ := (rfl)
+
 @[simp, grind =] theorem valuedPointBaseChangeEquiv_symm_apply_hom {f' : X' ⟶ S'} {f : X ⟶ S}
     {g : S' ⟶ S} (hg : IsPullback p₁ f' f g) (h : T ⟶ S') (x : f.ValuedPoint (h ≫ g)) :
     ((valuedPointBaseChangeEquiv hg h).symm x).hom = hg.lift x.hom h x.comp_eq := (rfl)
@@ -303,10 +346,12 @@ def baseChangeSectionEquivRationalPoint
   invFun x := .mk (ha.lift x.hom (𝟙 _) (by rw [Category.id_comp, x.comp_eq])) (ha.lift_snd _ _ _)
   left_inv s := by ext; apply ha.hom_ext <;> simp
   right_inv x := by ext; simp
+
 @[simp, grind =] theorem baseChangeSectionEquivRationalPoint_apply_hom
     (ha : IsPullback p₁ f' a (Spec.map (CommRingCat.ofHom (algebraMap k L))))
     (s : f'.ValuedPoint (𝟙 (Spec (.of L)) : Spec (.of L) ⟶ Spec (.of L))) :
     (baseChangeSectionEquivRationalPoint ha s).hom = s.hom ≫ p₁ := (rfl)
+
 @[simp, grind =] theorem baseChangeSectionEquivRationalPoint_symm_apply_hom
     (ha : IsPullback p₁ f' a (Spec.map (CommRingCat.ofHom (algebraMap k L))))
     (x : a.RationalPoint L) :
@@ -327,10 +372,12 @@ def rationalPointBaseChangeEquiv
         IsScalarTower.algebraMap_eq k L M]) (ha.lift_snd _ _ _)
   left_inv y := by ext; apply ha.hom_ext <;> simp
   right_inv x := by ext; simp
+
 @[simp, grind =] theorem rationalPointBaseChangeEquiv_apply_hom
     (ha : IsPullback p₁ f' a (Spec.map (CommRingCat.ofHom (algebraMap k L))))
     (M : Type u) [Field M] [Algebra k M] [Algebra L M] [IsScalarTower k L M]
     (y : f'.RationalPoint M) : (rationalPointBaseChangeEquiv ha M y).hom = y.hom ≫ p₁ := (rfl)
+
 @[simp, grind =] theorem rationalPointBaseChangeEquiv_symm_apply_hom
     (ha : IsPullback p₁ f' a (Spec.map (CommRingCat.ofHom (algebraMap k L))))
     (M : Type u) [Field M] [Algebra k M] [Algebra L M] [IsScalarTower k L M]
@@ -364,12 +411,15 @@ def valuedPointPullbackEquiv {fX : X ⟶ S} {fY : Y ⟶ S}
     (by rw [← Category.assoc, hp.lift_fst, xy.1.comp_eq])
   left_inv z := by ext; apply hp.hom_ext <;> simp
   right_inv xy := by ext <;> simp
+
 @[simp, grind =] theorem valuedPointPullbackEquiv_apply_fst_hom {fX : X ⟶ S} {fY : Y ⟶ S}
     (hp : IsPullback fst snd fX fY) (g : T ⟶ S) (z : (fst ≫ fX).ValuedPoint g) :
     (valuedPointPullbackEquiv hp g z).1.hom = z.hom ≫ fst := (rfl)
+
 @[simp, grind =] theorem valuedPointPullbackEquiv_apply_snd_hom {fX : X ⟶ S} {fY : Y ⟶ S}
     (hp : IsPullback fst snd fX fY) (g : T ⟶ S) (z : (fst ≫ fX).ValuedPoint g) :
     (valuedPointPullbackEquiv hp g z).2.hom = z.hom ≫ snd := (rfl)
+
 @[simp, grind =] theorem valuedPointPullbackEquiv_symm_apply_hom {fX : X ⟶ S} {fY : Y ⟶ S}
     (hp : IsPullback fst snd fX fY) (g : T ⟶ S) (xy : fX.ValuedPoint g × fY.ValuedPoint g) :
     ((valuedPointPullbackEquiv hp g).symm xy).hom =
@@ -382,12 +432,15 @@ variable {k : Type u} [CommRing k] {aX : X ⟶ Spec (.of k)} {aY : Y ⟶ Spec (.
 def rationalPointPullbackEquiv (hp : IsPullback fst snd aX aY) (L : Type u) [Field L]
     [Algebra k L] : (fst ≫ aX).RationalPoint L ≃ aX.RationalPoint L × aY.RationalPoint L :=
   valuedPointPullbackEquiv hp (Spec.map (CommRingCat.ofHom (algebraMap k L)))
+
 @[simp, grind =] theorem rationalPointPullbackEquiv_apply_fst_hom {L : Type u} [Field L]
     [Algebra k L] (hp : IsPullback fst snd aX aY) (z : (fst ≫ aX).RationalPoint L) :
     (rationalPointPullbackEquiv hp L z).1.hom = z.hom ≫ fst := (rfl)
+
 @[simp, grind =] theorem rationalPointPullbackEquiv_apply_snd_hom {L : Type u} [Field L]
     [Algebra k L] (hp : IsPullback fst snd aX aY) (z : (fst ≫ aX).RationalPoint L) :
     (rationalPointPullbackEquiv hp L z).2.hom = z.hom ≫ snd := (rfl)
+
 @[simp, grind =] theorem rationalPointPullbackEquiv_symm_apply_hom {L : Type u} [Field L]
     [Algebra k L] (hp : IsPullback fst snd aX aY) (xy : aX.RationalPoint L × aY.RationalPoint L) :
     ((rationalPointPullbackEquiv hp L).symm xy).hom =
@@ -405,6 +458,7 @@ end RationalPullback
 instance ValuedPoint.instUniqueId (g : T ⟶ S) : Unique ((𝟙 S : S ⟶ S).ValuedPoint g) where
   default := .mk g (Category.comp_id g)
   uniq x := ValuedPoint.ext <| by simpa using x.comp_eq
+
 @[simp, grind =] theorem ValuedPoint.default_id_hom (g : T ⟶ S) :
     (default : (𝟙 S : S ⟶ S).ValuedPoint g).hom = g := (rfl)
 
@@ -414,6 +468,7 @@ instance RationalPoint.instUniqueId {k : Type u} [CommRing k] (L : Type u) [Fiel
     Unique ((𝟙 (Spec (.of k)) : Spec (.of k) ⟶ Spec (.of k)).RationalPoint L) where
   default := .mk (Spec.map (CommRingCat.ofHom (algebraMap k L))) (Category.comp_id _)
   uniq x := RationalPoint.ext <| by simpa using x.comp_eq
+
 @[simp, grind =] theorem RationalPoint.default_id_hom {k : Type u} [CommRing k] (L : Type u)
     [Field L] [Algebra k L] :
     (default : (𝟙 (Spec (.of k)) : Spec (.of k) ⟶ Spec (.of k)).RationalPoint L).hom =
@@ -526,10 +581,12 @@ def rationalPointSumEquivOfCompl {L : Type u} [Field L] [Algebra k L]
       exact ⟨Sum.inl z, hz⟩
     · obtain ⟨u, hu⟩ := (Set.ext_iff.mp (range_rationalPointMap_of_isPreimmersion hj) x).mpr hxj
       exact ⟨Sum.inr u, hu⟩
+
 @[simp, grind =] theorem rationalPointSumEquivOfCompl_inl {L : Type u} [Field L] [Algebra k L]
     (hi : i ≫ aX = aZ) (hj : j ≫ aX = aU) (hdisj : Disjoint (Set.range i) (Set.range j))
     (hcov : Set.range i ∪ Set.range j = Set.univ) (z : aZ.RationalPoint L) :
     rationalPointSumEquivOfCompl hi hj hdisj hcov (Sum.inl z) = RationalPoint.map hi z := (rfl)
+
 @[simp, grind =] theorem rationalPointSumEquivOfCompl_inr {L : Type u} [Field L] [Algebra k L]
     (hi : i ≫ aX = aZ) (hj : j ≫ aX = aU) (hdisj : Disjoint (Set.range i) (Set.range j))
     (hcov : Set.range i ∪ Set.range j = Set.univ) (u : aU.RationalPoint L) :
@@ -635,6 +692,7 @@ def Hom.RationalPoint.residueFieldAlgHom (x : (X ↘ Spec (.of k)).RationalPoint
         ← Category.assoc,
         Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField L X x.hom, x.comp_eq]
     exact congr($hcomm c)
+
 @[simp, grind =] theorem Hom.RationalPoint.residueFieldAlgHom_apply
     (x : (X ↘ Spec (.of k)).RationalPoint L)
     (a : X.residueField (x.hom (IsLocalRing.closedPoint L))) :
@@ -660,14 +718,17 @@ canonical bijection with `Σ p : X, (X.residueField p →ₐ[k] L)`. -/
     have heq := (Scheme.SpecToEquivOfField L X).apply_symm_apply ⟨p, CommRingCat.ofHom φ.toRingHom⟩
     obtain ⟨hp, hψ⟩ := Scheme.SpecToEquivOfField_eq_iff.mp heq
     exact sigma_algHom_ext hp fun a ↦ congr($hψ a)
+
 @[simp, grind =] theorem rationalPointEquivSigmaAlgHom_apply_fst
     (x : (X ↘ Spec (.of k)).RationalPoint L) :
     (rationalPointEquivSigmaAlgHom x).1 = x.hom (IsLocalRing.closedPoint L) := (rfl)
+
 @[simp, grind =] theorem rationalPointEquivSigmaAlgHom_apply_snd_apply
     (x : (X ↘ Spec (.of k)).RationalPoint L)
     (a : X.residueField (x.hom (IsLocalRing.closedPoint L))) :
     (rationalPointEquivSigmaAlgHom x).2 a =
       X.descResidueField (Scheme.stalkClosedPointTo x.hom) a := (rfl)
+
 @[simp, grind =] theorem rationalPointEquivSigmaAlgHom_symm_apply_hom
     (pφ : Σ p : X, (X.residueField p →ₐ[k] L)) :
     (rationalPointEquivSigmaAlgHom.symm pφ).hom =
@@ -792,15 +853,18 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     obtain ⟨hp_eq, hφ_eq⟩ :=
       Sigma.mk.inj_iff.mp (rationalPointEquivSigmaAlgHom.apply_symm_apply ⟨p, φ⟩)
     exact Sigma.ext (Subtype.ext hp_eq) hφ_eq
+
 @[simp, grind =] theorem rationalPointEquivSigmaClosedPointsAlgHom_apply_fst_coe
     (x : (X ↘ Spec (.of k)).RationalPoint L) :
     ((rationalPointEquivSigmaClosedPointsAlgHom x).1 : X) =
       x.hom (IsLocalRing.closedPoint L) := (rfl)
+
 @[simp, grind =] theorem rationalPointEquivSigmaClosedPointsAlgHom_apply_snd_apply
     (x : (X ↘ Spec (.of k)).RationalPoint L)
     (a : X.residueField (x.hom (IsLocalRing.closedPoint L))) :
     (rationalPointEquivSigmaClosedPointsAlgHom x).2 a =
       X.descResidueField (Scheme.stalkClosedPointTo x.hom) a := (rfl)
+
 @[simp, grind =] theorem rationalPointEquivSigmaClosedPointsAlgHom_symm_apply_hom
     (pφ : Σ p : closedPoints X, (X.residueField p.1 →ₐ[k] L)) :
     (rationalPointEquivSigmaClosedPointsAlgHom.symm pφ).hom =
@@ -840,6 +904,7 @@ instance instFactIrreducibleXSqAddOneRat : Fact (Irreducible (X ^ 2 + 1 : ℚ[X]
 def ratQuadPlusHom :
     Spec (.of (ℚ[X] ⧸ Ideal.span ({X ^ 2 + 1} : Set ℚ[X]))) ⟶ Spec (.of ℚ) :=
   Spec.map (CommRingCat.ofHom (algebraMap ℚ (ℚ[X] ⧸ Ideal.span ({X ^ 2 + 1} : Set ℚ[X]))))
+
 theorem ratQuadPlusHom_def : ratQuadPlusHom =
     Spec.map (CommRingCat.ofHom (algebraMap ℚ (ℚ[X] ⧸ Ideal.span ({X ^ 2 + 1} : Set ℚ[X])))) :=
   (rfl)
@@ -898,6 +963,7 @@ theorem not_surjective_extendScalars_ratQuadPlusHom :
 def ratQuadMinusHom :
     Spec (.of (ℚ[X] ⧸ Ideal.span ({X ^ 2 - 1} : Set ℚ[X]))) ⟶ Spec (.of ℚ) :=
   Spec.map (CommRingCat.ofHom (algebraMap ℚ (ℚ[X] ⧸ Ideal.span ({X ^ 2 - 1} : Set ℚ[X]))))
+
 theorem ratQuadMinusHom_def : ratQuadMinusHom =
     Spec.map (CommRingCat.ofHom (algebraMap ℚ (ℚ[X] ⧸ Ideal.span ({X ^ 2 - 1} : Set ℚ[X])))) :=
   (rfl)

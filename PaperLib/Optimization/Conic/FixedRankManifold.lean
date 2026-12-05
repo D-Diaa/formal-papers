@@ -123,6 +123,7 @@ theorem fixedRankPsdSet_eq_empty_of_card_lt (n : Type*) [Fintype n] {r : ℕ}
 /-! ### 2. Orthogonal range-kernel block coordinates -/
 
 private abbrev BlockTang (r q : ℕ) := Matrix.SymmFrobenius (Fin r) × (Fin r → Fin q → ℝ)
+
 private abbrev BlockSpace (r q : ℕ) := BlockTang r q × Matrix.SymmFrobenius (Fin q)
 
 private lemma trace_fromBlocks {r q : ℕ} (A : Matrix (Fin r) (Fin r) ℝ)

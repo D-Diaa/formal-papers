@@ -98,6 +98,7 @@ theorem le_maxDisp_of_le {E : Type*} [SeminormedAddCommGroup E] (V : ℕ → E) 
   exact Finset.le_sup'_of_le _ (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) le_rfl
 
 private lemma toENNReal_withTop_top : ENat.toENNReal (⊤ : WithTop ℕ) = ⊤ := ENat.toENNReal_top
+
 private lemma toENNReal_withTop_coe (n : ℕ) : ENat.toENNReal (n : WithTop ℕ) = n :=
   ENat.toENNReal_coe n
 

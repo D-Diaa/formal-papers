@@ -59,6 +59,7 @@ def wadaGen {n : ℕ} (i : Fin (n - 1)) (k : Fin n) : FreeGroup (Fin n) :=
   else if k = strandSucc i then
     (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹ * FreeGroup.of (strandSucc i)
   else FreeGroup.of k
+
 /-- Definitional piecewise formula for `PaperLib.BraidGroup.wadaGen i k`. -/
 lemma wadaGen_def {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
     wadaGen i k =
@@ -67,16 +68,19 @@ lemma wadaGen_def {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
         (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹ *
           FreeGroup.of (strandSucc i)
       else FreeGroup.of k := (rfl)
+
 /-- Value of `PaperLib.BraidGroup.wadaGen i` at `strand i`. -/
 @[simp, grind =] lemma wadaGen_strand {n : ℕ} (i : Fin (n - 1)) :
     wadaGen i (strand i) = FreeGroup.of (strand i) ^ 2 * FreeGroup.of (strandSucc i) := by
   simp only [wadaGen_def, ↓reduceIte]
+
 /-- Value of `PaperLib.BraidGroup.wadaGen i` at `strandSucc i`. -/
 @[simp, grind =] lemma wadaGen_strandSucc {n : ℕ} (i : Fin (n - 1)) :
     wadaGen i (strandSucc i) =
       (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹ *
         FreeGroup.of (strandSucc i) := by
   simp only [wadaGen_def, (strand_ne_strandSucc i).symm, ↓reduceIte]
+
 /-- `PaperLib.BraidGroup.wadaGen i` fixes every basis index `k` distinct from `strand i` and
 `strandSucc i`. -/
 @[simp, grind =] lemma wadaGen_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
@@ -91,6 +95,7 @@ def wadaInvGen {n : ℕ} (i : Fin (n - 1)) (k : Fin n) : FreeGroup (Fin n) :=
     FreeGroup.of (strand i) * (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹
   else if k = strandSucc i then FreeGroup.of (strand i) * FreeGroup.of (strandSucc i) ^ 2
   else FreeGroup.of k
+
 /-- Definitional piecewise formula for `PaperLib.BraidGroup.wadaInvGen i k`. -/
 lemma wadaInvGen_def {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
     wadaInvGen i k =
@@ -98,15 +103,18 @@ lemma wadaInvGen_def {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
         FreeGroup.of (strand i) * (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹
       else if k = strandSucc i then FreeGroup.of (strand i) * FreeGroup.of (strandSucc i) ^ 2
       else FreeGroup.of k := (rfl)
+
 /-- Value of `PaperLib.BraidGroup.wadaInvGen i` at `strand i`. -/
 @[simp, grind =] lemma wadaInvGen_strand {n : ℕ} (i : Fin (n - 1)) :
     wadaInvGen i (strand i) =
       FreeGroup.of (strand i) * (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹ := by
   simp only [wadaInvGen_def, ↓reduceIte]
+
 /-- Value of `PaperLib.BraidGroup.wadaInvGen i` at `strandSucc i`. -/
 @[simp, grind =] lemma wadaInvGen_strandSucc {n : ℕ} (i : Fin (n - 1)) :
     wadaInvGen i (strandSucc i) = FreeGroup.of (strand i) * FreeGroup.of (strandSucc i) ^ 2 := by
   simp only [wadaInvGen_def, (strand_ne_strandSucc i).symm, ↓reduceIte]
+
 /-- `PaperLib.BraidGroup.wadaInvGen i` fixes every basis index `k` distinct from `strand i` and
 `strandSucc i`. -/
 @[simp, grind =] lemma wadaInvGen_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
@@ -123,6 +131,7 @@ private lemma lift_wadaInvGen_comp_lift_wadaGen {n : ℕ} (i : Fin (n - 1)) :
     · subst hk₂; simp only [wadaGen_strandSucc, sq, map_mul, map_inv, FreeGroup.lift_apply_of,
         wadaInvGen_strand, wadaInvGen_strandSucc]; group
     · simp only [wadaGen_of_ne i hk₁ hk₂, FreeGroup.lift_apply_of, wadaInvGen_of_ne i hk₁ hk₂]
+
 private lemma lift_wadaGen_comp_lift_wadaInvGen {n : ℕ} (i : Fin (n - 1)) :
     (FreeGroup.lift (wadaGen i)).comp (FreeGroup.lift (wadaInvGen i)) = MonoidHom.id _ := by
   ext k; simp only [MonoidHom.comp_apply, MonoidHom.id_apply, FreeGroup.lift_apply_of]
@@ -138,17 +147,21 @@ private lemma lift_wadaGen_comp_lift_wadaInvGen {n : ℕ} (i : Fin (n - 1)) :
 def wadaAut {n : ℕ} (i : Fin (n - 1)) : MulAut (FreeGroup (Fin n)) :=
   MonoidHom.toMulEquiv (FreeGroup.lift (wadaGen i)) (FreeGroup.lift (wadaInvGen i))
     (lift_wadaInvGen_comp_lift_wadaGen i) (lift_wadaGen_comp_lift_wadaInvGen i)
+
 /-- Definitional formula for `PaperLib.BraidGroup.wadaAut i` via `FreeGroup.lift (wadaGen i)`. -/
 lemma wadaAut_def {n : ℕ} (i : Fin (n - 1)) (w : FreeGroup (Fin n)) :
     wadaAut i w = FreeGroup.lift (wadaGen i) w := (rfl)
+
 /-- Definitional formula for `(PaperLib.BraidGroup.wadaAut i).symm` via
 `FreeGroup.lift (wadaInvGen i)`. -/
 lemma wadaAut_symm_def {n : ℕ} (i : Fin (n - 1)) (w : FreeGroup (Fin n)) :
     (wadaAut i).symm w = FreeGroup.lift (wadaInvGen i) w := (rfl)
+
 /-- Evaluating `PaperLib.BraidGroup.wadaAut i` on a free generator `FreeGroup.of k` gives
 `PaperLib.BraidGroup.wadaGen i k`. -/
 @[simp, grind =] lemma wadaAut_of {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
     wadaAut i (FreeGroup.of k) = wadaGen i k := by rw [wadaAut_def, FreeGroup.lift_apply_of]
+
 /-- Evaluating `(PaperLib.BraidGroup.wadaAut i).symm` on a free generator `FreeGroup.of k` gives
 `PaperLib.BraidGroup.wadaInvGen i k`. -/
 @[simp, grind =] lemma wadaAut_symm_of {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
@@ -222,43 +235,51 @@ theorem wadaAut_braid {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (
 /-- Wada's representation of `TauCeti.BraidGroup n` by automorphisms of `FreeGroup (Fin n)`. -/
 def wadaRep (n : ℕ) : BraidGroup n →* MulAut (FreeGroup (Fin n)) :=
   lift wadaAut (fun h ↦ wadaAut_comm h) (fun h ↦ wadaAut_braid h)
+
 /-- Definitional formula for `PaperLib.BraidGroup.wadaRep n` via `TauCeti.BraidGroup.lift`. -/
 lemma wadaRep_def (n : ℕ) :
     wadaRep n = lift wadaAut (fun h ↦ wadaAut_comm h) (fun h ↦ wadaAut_braid h) := (rfl)
+
 /-- `PaperLib.BraidGroup.wadaRep n` sends each elementary crossing `sigma i` to
 `PaperLib.BraidGroup.wadaAut i`. -/
 @[simp, grind =] theorem wadaRep_sigma {n : ℕ} (i : Fin (n - 1)) :
     wadaRep n (sigma i) = wadaAut i := by rw [wadaRep_def, lift_sigma]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `sigma i` maps `of (strand i)` to
 `of (strand i)^2 * of (strandSucc i)`. -/
 @[grind =] theorem wadaRep_sigma_strand {n : ℕ} (i : Fin (n - 1)) :
     wadaRep n (sigma i) (FreeGroup.of (strand i)) =
       FreeGroup.of (strand i) ^ 2 * FreeGroup.of (strandSucc i) := by
   rw [wadaRep_sigma, wadaAut_of, wadaGen_strand]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `sigma i` maps `of (strandSucc i)` to
 `(of (strandSucc i))⁻¹ * (of (strand i))⁻¹ * of (strandSucc i)`. -/
 @[grind =] theorem wadaRep_sigma_strandSucc {n : ℕ} (i : Fin (n - 1)) :
     wadaRep n (sigma i) (FreeGroup.of (strandSucc i)) = (FreeGroup.of (strandSucc i))⁻¹ *
       (FreeGroup.of (strand i))⁻¹ * FreeGroup.of (strandSucc i) := by
   rw [wadaRep_sigma, wadaAut_of, wadaGen_strandSucc]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `sigma i` fixes `of k` whenever `k ≠ strand i` and
 `k ≠ strandSucc i`. -/
 @[grind =] theorem wadaRep_sigma_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
     (hk₁ : k ≠ strand i) (hk₂ : k ≠ strandSucc i) :
     wadaRep n (sigma i) (FreeGroup.of k) = FreeGroup.of k := by
   rw [wadaRep_sigma, wadaAut_of, wadaGen_of_ne i hk₁ hk₂]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `(sigma i)⁻¹` maps `of (strand i)` to
 `of (strand i) * (of (strandSucc i))⁻¹ * (of (strand i))⁻¹`. -/
 theorem wadaRep_inv_sigma_strand {n : ℕ} (i : Fin (n - 1)) :
     wadaRep n (sigma i)⁻¹ (FreeGroup.of (strand i)) = FreeGroup.of (strand i) *
       (FreeGroup.of (strandSucc i))⁻¹ * (FreeGroup.of (strand i))⁻¹ := by
   rw [map_inv, wadaRep_sigma, MulAut.inv_def, wadaAut_symm_of, wadaInvGen_strand]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `(sigma i)⁻¹` maps `of (strandSucc i)` to
 `of (strand i) * of (strandSucc i) ^ 2`. -/
 theorem wadaRep_inv_sigma_strandSucc {n : ℕ} (i : Fin (n - 1)) :
     wadaRep n (sigma i)⁻¹ (FreeGroup.of (strandSucc i)) =
       FreeGroup.of (strand i) * FreeGroup.of (strandSucc i) ^ 2 := by
   rw [map_inv, wadaRep_sigma, MulAut.inv_def, wadaAut_symm_of, wadaInvGen_strandSucc]
+
 /-- Under `PaperLib.BraidGroup.wadaRep n`, `(sigma i)⁻¹` fixes `of k` whenever `k ≠ strand i` and
 `k ≠ strandSucc i`. -/
 theorem wadaRep_inv_sigma_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
@@ -276,8 +297,10 @@ theorem wadaRep_sigma_ne_one {n : ℕ} (i : Fin (n - 1)) : wadaRep n (sigma i) �
     Multiplicative.toAdd (totalExpHom n (φ (FreeGroup.of (strand i))))) h
   rw [wadaRep_sigma_strand, MulAut.one_apply, sq] at h1
   simp only [totalExpHom, map_mul, FreeGroup.lift_apply_of, toAdd_mul, toAdd_ofAdd] at h1; omega
+
 /-- Non-vacuity witness on two strands: `PaperLib.BraidGroup.wadaRep 2 (sigma 0)` is nontrivial. -/
 theorem wadaRep_two_sigma_zero_ne_one : wadaRep 2 (sigma 0) ≠ 1 := wadaRep_sigma_ne_one 0
+
 /-- Non-vacuity witness on three strands: `PaperLib.BraidGroup.wadaRep 3 (sigma 0)` and
 `PaperLib.BraidGroup.wadaRep 3 (sigma 1)` do not commute in `MulAut (FreeGroup (Fin 3))`. -/
 theorem wadaRep_three_not_commute : ¬ Commute (wadaRep 3 (sigma 0)) (wadaRep 3 (sigma 1)) := by
@@ -328,12 +351,14 @@ theorem wadaRep_castSuccHom_map_castSucc (n : ℕ) (b : BraidGroup n) (w : FreeG
   | inv x ihx =>
     rw [map_inv, map_inv, MulAut.inv_def]; refine (MulEquiv.symm_apply_eq _).mpr ?_
     rw [ihx, ← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
+
 /-- `strandIncl` intertwines `PaperLib.BraidGroup.wadaRep` with `FreeGroup.map Fin.castSucc`. -/
 theorem wadaRep_strandIncl_map_castSucc {n : ℕ} (b : BraidGroup (n + 1))
     (w : FreeGroup (Fin (n + 1))) :
     wadaRep (n + 2) (strandIncl b) (FreeGroup.map Fin.castSucc w) =
       FreeGroup.map Fin.castSucc (wadaRep (n + 1) b w) := by
   rw [← castSuccHom_succ, wadaRep_castSuccHom_map_castSucc]
+
 /-- Uniform strand inclusion `castSuccHom n` fixes the newly added generator `of (Fin.last n)`
 under `PaperLib.BraidGroup.wadaRep (n + 1)`. -/
 @[simp, grind =] theorem wadaRep_castSuccHom_of_last (n : ℕ) (b : BraidGroup n) :
@@ -347,6 +372,7 @@ under `PaperLib.BraidGroup.wadaRep (n + 1)`. -/
   | mul x y ihx ihy => rw [map_mul, map_mul, MulAut.mul_apply, ihy, ihx]
   | inv x ihx =>
     rw [map_inv, map_inv, MulAut.inv_def]; exact (MulEquiv.symm_apply_eq _).mpr ihx.symm
+
 /-- `strandIncl` fixes the top generator `of (Fin.last (n + 1))` under
 `PaperLib.BraidGroup.wadaRep (n + 2)`. -/
 @[simp, grind =] theorem wadaRep_strandIncl_of_last {n : ℕ} (b : BraidGroup (n + 1)) :
@@ -422,30 +448,38 @@ variable {R : Type*} [Ring R]
 /-- Alternating cyclic unit specialization `k ↦ t ^ ((-1)^k)`, sending even indices `k` to `t`
 and odd indices `k` to `t⁻¹`. -/
 def altCyclicParam (t : Rˣ) (k : ℕ) : Rˣ := if k % 2 = 0 then t else t⁻¹
+
 /-- Defining equation for `PaperLib.KnotTheory.altCyclicParam`. -/
 theorem altCyclicParam_def (t : Rˣ) (k : ℕ) :
     altCyclicParam t k = if k % 2 = 0 then t else t⁻¹ := (rfl)
+
 /-- On even indices, `PaperLib.KnotTheory.altCyclicParam t k` evaluates to `t`. -/
 theorem altCyclicParam_even (t : Rˣ) {k : ℕ} (hk : Even k) : altCyclicParam t k = t := by
   rw [altCyclicParam_def, Nat.even_iff.mp hk, ite_eq_left rfl]
+
 /-- On odd indices, `PaperLib.KnotTheory.altCyclicParam t k` evaluates to `t⁻¹`. -/
 theorem altCyclicParam_odd (t : Rˣ) {k : ℕ} (hk : Odd k) : altCyclicParam t k = t⁻¹ := by
   have hmod : k % 2 ≠ 0 := by rw [Nat.odd_iff.mp hk]; decide
   rw [altCyclicParam_def, ite_eq_right hmod]
+
 /-- Value of `PaperLib.KnotTheory.altCyclicParam t` at `0`. -/
 @[simp, grind =] theorem altCyclicParam_zero (t : Rˣ) :
     altCyclicParam t 0 = t := by simp [altCyclicParam_def]
+
 /-- Value of `PaperLib.KnotTheory.altCyclicParam t` at `1`. -/
 @[grind =] theorem altCyclicParam_one (t : Rˣ) :
     altCyclicParam t 1 = t⁻¹ := by simp [altCyclicParam_def]
+
 /-- Incrementing the index inverts `PaperLib.KnotTheory.altCyclicParam t k`. -/
 @[simp, grind =] theorem altCyclicParam_succ (t : Rˣ) (k : ℕ) :
     altCyclicParam t (k + 1) = (altCyclicParam t k)⁻¹ := by
   rw [altCyclicParam_def, altCyclicParam_def]
   rcases Nat.mod_two_eq_zero_or_one k with h | h <;> simp [Nat.add_mod, h]
+
 /-- Adjacent alternating cyclic parameters are left inverses of each other. -/
 theorem altCyclicParam_mul_succ (t : Rˣ) (k : ℕ) :
     altCyclicParam t k * altCyclicParam t (k + 1) = 1 := by rw [altCyclicParam_succ, mul_inv_cancel]
+
 /-- Adjacent alternating cyclic parameters are right inverses of each other. -/
 theorem altCyclicParam_succ_mul (t : Rˣ) (k : ℕ) :
     altCyclicParam t (k + 1) * altCyclicParam t k = 1 := by rw [altCyclicParam_succ, inv_mul_cancel]
@@ -454,9 +488,11 @@ theorem altCyclicParam_succ_mul (t : Rˣ) (k : ℕ) :
 `FreeGroup.of k ↦ PaperLib.KnotTheory.altCyclicParam t k.val`. -/
 def altCyclicGroupHom (n : ℕ) (t : Rˣ) : FreeGroup (Fin n) →* Rˣ :=
   FreeGroup.lift fun k ↦ altCyclicParam t k.val
+
 /-- Defining equation for `PaperLib.KnotTheory.altCyclicGroupHom` via `FreeGroup.lift`. -/
 theorem altCyclicGroupHom_def (n : ℕ) (t : Rˣ) :
     altCyclicGroupHom n t = FreeGroup.lift fun k ↦ altCyclicParam t k.val := (rfl)
+
 /-- Evaluation of `PaperLib.KnotTheory.altCyclicGroupHom` on a standard free generator
 `FreeGroup.of k`. -/
 @[simp, grind =] theorem altCyclicGroupHom_of (n : ℕ) (t : Rˣ) (k : Fin n) :
@@ -468,15 +504,18 @@ theorem altCyclicGroupHom_def (n : ℕ) (t : Rˣ) :
 noncomputable def altCyclicRingHom (n : ℕ) (t : Rˣ) : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R :=
   (MonoidAlgebra.lift ℤ R (FreeGroup (Fin n))
     ((Units.coeHom R).comp (altCyclicGroupHom n t))).toRingHom
+
 /-- Defining equation for `PaperLib.KnotTheory.altCyclicRingHom` via `MonoidAlgebra.lift`. -/
 theorem altCyclicRingHom_def (n : ℕ) (t : Rˣ) :
     altCyclicRingHom n t = (MonoidAlgebra.lift ℤ R (FreeGroup (Fin n))
       ((Units.coeHom R).comp (altCyclicGroupHom n t))).toRingHom := (rfl)
+
 /-- Evaluation of `PaperLib.KnotTheory.altCyclicRingHom` on a group basis element
 `MonoidAlgebra.of ℤ _ w`. -/
 @[grind =] theorem altCyclicRingHom_of (n : ℕ) (t : Rˣ) (w : FreeGroup (Fin n)) :
     altCyclicRingHom n t (MonoidAlgebra.of ℤ (FreeGroup (Fin n)) w) =
       (altCyclicGroupHom n t w : R) := by simp [altCyclicRingHom_def]
+
 /-- Evaluation of `PaperLib.KnotTheory.altCyclicRingHom` on a monomial
 `MonoidAlgebra.single w c`. -/
 @[simp, grind =] theorem altCyclicRingHom_single (n : ℕ) (t : Rˣ) (w : FreeGroup (Fin n))
@@ -508,6 +547,7 @@ theorem altCyclicRingHom_def (n : ℕ) (t : Rˣ) :
   | mul x y ihx ihy => rw [map_mul, MulAut.mul_apply, ihx, ihy]
   | inv x ihx =>
     rw [map_inv, MulAut.inv_def]; exact (ihx ((wadaRep n x).symm w)).symm.trans (by simp)
+
 /-- Every braid `b : BraidGroup n` preserves `PaperLib.KnotTheory.altCyclicRingHom n t` under the
 induced group-ring automorphism of `ℤ[FreeGroup (Fin n)]`. -/
 @[grind =] theorem altCyclicRingHom_mapDomain_wadaRep (n : ℕ) (t : Rˣ) (b : BraidGroup n)
@@ -522,6 +562,7 @@ induced group-ring automorphism of `ℤ[FreeGroup (Fin n)]`. -/
         altCyclicRingHom_single, altCyclicRingHom_single, MulEquiv.coe_toMonoidHom,
         altCyclicGroupHom_wadaRep]
   exact RingHom.congr_fun h u
+
 /-- Coerced `MonoidAlgebra.mapDomain` form of
 `PaperLib.KnotTheory.altCyclicRingHom_mapDomain_wadaRep`. -/
 @[simp, grind =] theorem altCyclicRingHom_mapDomain_coe_wadaRep (n : ℕ) (t : Rˣ)
@@ -532,18 +573,22 @@ induced group-ring automorphism of `ℤ[FreeGroup (Fin n)]`. -/
 /-- The Wada–Fox Jacobian matrix `W_{n, t}(b) ∈ M_n(R)` of `b : BraidGroup n` at `t : Rˣ`. -/
 noncomputable def wadaFoxJacobian (n : ℕ) (t : Rˣ) (b : BraidGroup n) : Matrix (Fin n) (Fin n) R :=
   endFoxJacobian (altCyclicRingHom n t) (wadaRep n b).toMonoidHom
+
 /-- Defining equation for `PaperLib.KnotTheory.wadaFoxJacobian` via `endFoxJacobian`. -/
 theorem wadaFoxJacobian_def (n : ℕ) (t : Rˣ) (b : BraidGroup n) : wadaFoxJacobian n t b =
     endFoxJacobian (altCyclicRingHom n t) (wadaRep n b).toMonoidHom := (rfl)
+
 /-- Entrywise evaluation of `PaperLib.KnotTheory.wadaFoxJacobian n t b` at `(a, c)`. -/
 @[simp, grind =] theorem wadaFoxJacobian_apply (n : ℕ) (t : Rˣ) (b : BraidGroup n) (a c : Fin n) :
     wadaFoxJacobian n t b a c = altCyclicRingHom n t
       (FreeGroup.foxGroupDeriv c (wadaRep n b (FreeGroup.of a))) := by
   rw [wadaFoxJacobian_def, endFoxJacobian_apply, MulEquiv.coe_toMonoidHom]
+
 /-- The Wada–Fox Jacobian of `1 : BraidGroup n` is `1`. -/
 @[simp, grind =] theorem wadaFoxJacobian_one (n : ℕ) (t : Rˣ) : wadaFoxJacobian n t 1 = 1 := by
   rw [wadaFoxJacobian_def, show (wadaRep n 1).toMonoidHom = .id _ from
     MonoidHom.ext fun _ ↦ by simp, endFoxJacobian_id]
+
 /-- Contravariant multiplicativity:
 `wadaFoxJacobian n t (b₁ * b₂) = wadaFoxJacobian n t b₂ * wadaFoxJacobian n t b₁`. -/
 theorem wadaFoxJacobian_mul (n : ℕ) (t : Rˣ) (b₁ b₂ : BraidGroup n) :
@@ -578,6 +623,7 @@ theorem wadaFoxJacobian_sigma_apply (n : ℕ) (t : Rˣ) (i : Fin (n - 1)) (a b :
   have hu : altCyclicGroupHom n t ((FreeGroup.of (strandSucc i))⁻¹ *
       (FreeGroup.of (strand i))⁻¹) = 1 := by simp
   split_ifs <;> simp [hu, sub_eq_neg_add]
+
 /-- Explicit entrywise formula for `PaperLib.KnotTheory.wadaFoxJacobian n t (sigma i)⁻¹` over any
 ring `R`. -/
 theorem wadaFoxJacobian_inv_sigma_apply (n : ℕ) (t : Rˣ) (i : Fin (n - 1)) (a b : Fin n) :
@@ -615,6 +661,7 @@ theorem wadaFoxJacobian_inv_sigma_apply (n : ℕ) (t : Rˣ) (i : Fin (n - 1)) (a
     · rw [wadaRep_inv_sigma_of_ne i ha₁ ha₂, FreeGroup.foxGroupDeriv_of,
         ite_eq_right ha₁, ite_eq_right ha₂]
       by_cases hab : a = b <;> simp [hab]
+
 /-- Non-vacuity witness: over any nontrivial ring `R`,
 `PaperLib.KnotTheory.wadaFoxJacobian 2 t (sigma 0) ≠ 1`. -/
 theorem wadaFoxJacobian_two_sigma_zero_ne_one [Nontrivial R] (t : Rˣ) :
@@ -633,6 +680,7 @@ theorem map_altCyclicParam (φ : R →+* S) (t : Rˣ) (k : ℕ) :
     Units.map φ.toMonoidHom (altCyclicParam t k) =
       altCyclicParam (Units.map φ.toMonoidHom t) k := by
   rw [altCyclicParam_def, altCyclicParam_def]; split_ifs <;> simp
+
 /-- Functoriality of `PaperLib.KnotTheory.altCyclicGroupHom` along a ring homomorphism
 `φ : R →+* S`. -/
 theorem map_altCyclicGroupHom (φ : R →+* S) (n : ℕ) (t : Rˣ) (w : FreeGroup (Fin n)) :
@@ -642,6 +690,7 @@ theorem map_altCyclicGroupHom (φ : R →+* S) (n : ℕ) (t : Rˣ) (w : FreeGrou
     (altCyclicGroupHom n (Units.map φ.toMonoidHom t)) fun k ↦ by
       simp only [MonoidHom.comp_apply, altCyclicGroupHom_of]
       exact map_altCyclicParam φ t k.val) w
+
 /-- Composition of `PaperLib.KnotTheory.altCyclicRingHom n t` with a ring homomorphism
 `φ : R →+* S`. -/
 @[simp] theorem comp_altCyclicRingHom (φ : R →+* S) (n : ℕ) (t : Rˣ) :
@@ -649,12 +698,14 @@ theorem map_altCyclicGroupHom (φ : R →+* S) (n : ℕ) (t : Rˣ) (w : FreeGrou
   MonoidAlgebra.ringHom_ext (fun _ ↦ by simp) fun w ↦ by
     rw [RingHom.comp_apply, ← MonoidAlgebra.of_apply, altCyclicRingHom_of, altCyclicRingHom_of]
     exact congrArg Units.val (map_altCyclicGroupHom φ n t w)
+
 /-- Functoriality (scalar base change) of `PaperLib.KnotTheory.wadaFoxJacobian` along
 `φ : R →+* S`. -/
 @[simp, grind =] theorem map_wadaFoxJacobian (φ : R →+* S) (n : ℕ) (t : Rˣ) (b : BraidGroup n) :
     (wadaFoxJacobian n t b).map φ = wadaFoxJacobian n (Units.map φ.toMonoidHom t) b := by
   ext a c; rw [Matrix.map_apply, wadaFoxJacobian_apply, wadaFoxJacobian_apply,
     ← RingHom.comp_apply, comp_altCyclicRingHom]
+
 /-- Scalar base change for `PaperLib.KnotTheory.wadaFoxJacobian` when `φ (t : R) = (t' : S)`. -/
 theorem map_wadaFoxJacobian_of_eq (φ : R →+* S) (n : ℕ) {t : Rˣ} {t' : Sˣ}
     (ht : φ (t : R) = (t' : S)) (b : BraidGroup n) :

@@ -426,15 +426,19 @@ namespace ZFSet
 noncomputable def zfJoinReals (g : ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.omega.sep fun p ↦ ∃ k m : ℕ, p = zfNat.{u} (Nat.pair k m) ∧
     ∃ r, pair (zfNat.{u} k) r ∈ g ∧ zfNat.{u} m ∈ r
+
 theorem zfJoinReals_def (g : ZFSet.{u}) :
     zfJoinReals g = ZFSet.omega.sep fun p ↦ ∃ k m : ℕ, p = zfNat.{u} (Nat.pair k m) ∧
       ∃ r, pair (zfNat.{u} k) r ∈ g ∧ zfNat.{u} m ∈ r := by rfl
+
 @[simp] theorem zfJoinReals_subset_omega (g : ZFSet.{u}) : zfJoinReals g ⊆ ZFSet.omega := sep_subset
+
 @[grind =] theorem mem_zfJoinReals_iff {g p : ZFSet.{u}} :
     p ∈ zfJoinReals g ↔ ∃ k m : ℕ, p = zfNat.{u} (Nat.pair k m) ∧
       ∃ r, pair (zfNat.{u} k) r ∈ g ∧ zfNat.{u} m ∈ r := by
   simp only [zfJoinReals, mem_sep]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun ⟨k, m, hp, hr⟩ ↦ ⟨hp ▸ zfNat_mem_omega _, k, m, hp, hr⟩⟩
+
 @[simp, grind =] theorem pair_mem_zfJoinReals_iff {g : ZFSet.{u}} {k m : ℕ} :
     zfNat.{u} (Nat.pair k m) ∈ zfJoinReals g ↔ ∃ r, pair (zfNat.{u} k) r ∈ g ∧ zfNat.{u} m ∈ r := by
   rw [mem_zfJoinReals_iff]; constructor
@@ -527,13 +531,16 @@ private lemma sep_realsOf_binary_mem {M : ZFClass.{u}} (hM : M.IsZFModel)
 noncomputable def turingIicReals (M : ZFClass.{u}) (x : ZFSet.{u}) : ZFSet.{u} :=
   M.realsOf.sep fun y ↦ x ⊆ ZFSet.omega ∧
     (ZFSet.zfSetToNatSet y).oracle ≤ᵀ (ZFSet.zfSetToNatSet x).oracle
+
 theorem turingIicReals_def (M : ZFClass.{u}) (x : ZFSet.{u}) :
     M.turingIicReals x = M.realsOf.sep fun y ↦ x ⊆ ZFSet.omega ∧
       (ZFSet.zfSetToNatSet y).oracle ≤ᵀ (ZFSet.zfSetToNatSet x).oracle := by rfl
+
 @[simp, grind =] theorem mem_turingIicReals_iff {M : ZFClass.{u}} {x y : ZFSet.{u}} :
     y ∈ M.turingIicReals x ↔ y ∈ M.realsOf ∧ x ⊆ ZFSet.omega ∧
       (ZFSet.zfSetToNatSet y).oracle ≤ᵀ (ZFSet.zfSetToNatSet x).oracle := by
   simp [turingIicReals, ZFSet.mem_sep]
+
 theorem turingIicReals_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {x : ZFSet.{u}}
     (hx : x ∈ M.realsOf) : M.turingIicReals x ∈ M :=
   sep_realsOf_binary_mem hM
@@ -598,23 +605,29 @@ theorem isOmegaCountableIn_turingIicReals {M : ZFClass.{u}} (hM : M.IsZFModel) {
 noncomputable def turingDegreeOfIn (M : ZFClass.{u}) (x : ZFSet.{u}) : ZFSet.{u} :=
   M.realsOf.sep fun y ↦ x ⊆ ZFSet.omega ∧
     (ZFSet.zfSetToNatSet y).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).oracle
+
 theorem turingDegreeOfIn_def (M : ZFClass.{u}) (x : ZFSet.{u}) :
     M.turingDegreeOfIn x = M.realsOf.sep fun y ↦ x ⊆ ZFSet.omega ∧
       (ZFSet.zfSetToNatSet y).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).oracle := by rfl
+
 @[simp, grind =] theorem mem_turingDegreeOfIn_iff {M : ZFClass.{u}} {x y : ZFSet.{u}} :
     y ∈ M.turingDegreeOfIn x ↔ y ∈ M.realsOf ∧ x ⊆ ZFSet.omega ∧
       (ZFSet.zfSetToNatSet y).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).oracle := by
   simp [turingDegreeOfIn, ZFSet.mem_sep]
+
 theorem self_mem_turingDegreeOfIn {M : ZFClass.{u}} {x : ZFSet.{u}} (hx : x ∈ M.realsOf) :
     x ∈ M.turingDegreeOfIn x :=
   mem_turingDegreeOfIn_iff.mpr ⟨hx, (mem_realsOf_iff.mp hx).1, TuringEquivalent.refl _⟩
+
 theorem turingDegreeOfIn_nonempty {M : ZFClass.{u}} {x : ZFSet.{u}} (hx : x ∈ M.realsOf) :
     (M.turingDegreeOfIn x).Nonempty := ⟨x, self_mem_turingDegreeOfIn hx⟩
+
 theorem turingDegreeOfIn_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {x : ZFSet.{u}}
     (hx : x ∈ M.realsOf) : M.turingDegreeOfIn x ∈ M :=
   sep_realsOf_binary_mem hM
     (fun y x ↦ (ZFSet.zfSetToNatSet y).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).oracle)
     (isClassDefinable_turingEquivalent hM) hx
+
 theorem turingDegreeOfIn_eq_iff {M : ZFClass.{u}} {x₁ x₂ : ZFSet.{u}}
     (hx₁ : x₁ ∈ M.realsOf) (hx₂ : x₂ ∈ M.realsOf) :
     M.turingDegreeOfIn x₁ = M.turingDegreeOfIn x₂ ↔
@@ -624,6 +637,7 @@ theorem turingDegreeOfIn_eq_iff {M : ZFClass.{u}} {x₁ x₂ : ZFSet.{u}}
   ext y; simp only [mem_turingDegreeOfIn_iff]
   exact ⟨fun ⟨hy, _, h⟩ ↦ ⟨hy, (mem_realsOf_iff.mp hx₂).1, ⟨h.1.trans heq.1, heq.2.trans h.2⟩⟩,
     fun ⟨hy, _, h⟩ ↦ ⟨hy, (mem_realsOf_iff.mp hx₁).1, ⟨h.1.trans heq.2, heq.1.trans h.2⟩⟩⟩
+
 theorem turingDegreeOfIn_natSetToZFSet_eq_iff {M : ZFClass.{u}} {A B : Set ℕ}
     (hA : ZFSet.natSetToZFSet.{u} A ∈ M) (hB : ZFSet.natSetToZFSet.{u} B ∈ M) :
     M.turingDegreeOfIn (ZFSet.natSetToZFSet.{u} A) =
@@ -631,10 +645,12 @@ theorem turingDegreeOfIn_natSetToZFSet_eq_iff {M : ZFClass.{u}} {A B : Set ℕ}
   rw [turingDegreeOfIn_eq_iff (natSetToZFSet_mem_realsOf_iff.mpr hA)
     (natSetToZFSet_mem_realsOf_iff.mpr hB), ZFSet.zfSetToNatSet_natSetToZFSet,
     ZFSet.zfSetToNatSet_natSetToZFSet]
+
 theorem turingDegreeOfIn_subset_turingIicReals (M : ZFClass.{u}) (x : ZFSet.{u}) :
     M.turingDegreeOfIn x ⊆ M.turingIicReals x := fun _ hy ↦ by
   obtain ⟨hyR, hxω, heq⟩ := mem_turingDegreeOfIn_iff.mp hy
   exact mem_turingIicReals_iff.mpr ⟨hyR, hxω, heq.1⟩
+
 theorem isOmegaCountableIn_turingDegreeOfIn {M : ZFClass.{u}} (hM : M.IsZFModel) {x : ZFSet.{u}}
     (hx : x ∈ M.realsOf) : M.IsOmegaCountableIn (M.turingDegreeOfIn x) :=
   (isOmegaCountableIn_turingIicReals hM hx).mono hM.isRudimentaryClosed
@@ -663,18 +679,22 @@ theorem isClassDefinable_turingDegreeOfIn {M : ZFClass.{u}} (hM : M.IsZFModel) :
 /-- The set of all internal Turing degrees of reals in `M`. -/
 noncomputable def turingDegreesOf (M : ZFClass.{u}) : ZFSet.{u} :=
   (M.realsOf.powerset.sep (· ∈ M)).sep fun d ↦ ∃ x ∈ M.realsOf, d = M.turingDegreeOfIn x
+
 theorem turingDegreesOf_def (M : ZFClass.{u}) :
     M.turingDegreesOf =
       (M.realsOf.powerset.sep (· ∈ M)).sep fun d ↦ ∃ x ∈ M.realsOf, d = M.turingDegreeOfIn x := by
   rfl
+
 theorem mem_turingDegreesOf_iff {M : ZFClass.{u}} (hM : M.IsZFModel) {d : ZFSet.{u}} :
     d ∈ M.turingDegreesOf ↔ ∃ x ∈ M.realsOf, d = M.turingDegreeOfIn x := by
   simp only [turingDegreesOf, ZFSet.mem_sep, ZFSet.mem_powerset]
   exact ⟨fun ⟨_, h⟩ ↦ h,
     fun ⟨x, hx, hEq⟩ ↦ ⟨⟨hEq ▸ ZFSet.sep_subset, hEq ▸ turingDegreeOfIn_mem hM hx⟩, x, hx, hEq⟩⟩
+
 theorem turingDegreeOfIn_mem_turingDegreesOf {M : ZFClass.{u}} (hM : M.IsZFModel) {x : ZFSet.{u}}
     (hx : x ∈ M.realsOf) : M.turingDegreeOfIn x ∈ M.turingDegreesOf :=
   (mem_turingDegreesOf_iff hM).mpr ⟨x, hx, rfl⟩
+
 theorem turingDegreesOf_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : M.turingDegreesOf ∈ M := by
   let P : ZFSet.{u} → Prop := fun d ↦ ∃ x ∈ M.realsOf, d = M.turingDegreeOfIn x
   refine IsClassDefinable.sep_mem (P := P) hM.isTransitiveClass hM.satisfiesComprehension
@@ -685,6 +705,7 @@ theorem turingDegreesOf_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : M.turingDegre
   · rintro ⟨x, hx, hEq⟩
     exact ⟨⟨x, hM.isTransitiveClass.mem_of_mem (realsOf_mem hM) hx⟩, hx, hx, hEq⟩
   · rintro ⟨x, hx, _, hEq⟩; exact ⟨x.1, hx, hEq⟩
+
 theorem turingDegreesOf_nonempty {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.turingDegreesOf.Nonempty :=
   ⟨M.turingDegreeOfIn ∅, turingDegreeOfIn_mem_turingDegreesOf hM
@@ -698,19 +719,23 @@ private lemma mem_turingDegreesOf_elim {M : ZFClass.{u}} {d : ZFSet.{u}}
 def turingDegreeLe (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) : Prop :=
   d₁ ∈ M.turingDegreesOf ∧ d₂ ∈ M.turingDegreesOf ∧
     ∃ x₁ ∈ d₁, ∃ x₂ ∈ d₂, (ZFSet.zfSetToNatSet x₁).oracle ≤ᵀ (ZFSet.zfSetToNatSet x₂).oracle
+
 theorem turingDegreeLe_def (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) :
     M.turingDegreeLe d₁ d₂ = (d₁ ∈ M.turingDegreesOf ∧ d₂ ∈ M.turingDegreesOf ∧
       ∃ x₁ ∈ d₁, ∃ x₂ ∈ d₂,
         (ZFSet.zfSetToNatSet x₁).oracle ≤ᵀ (ZFSet.zfSetToNatSet x₂).oracle) := by rfl
+
 theorem turingDegreeLe_iff {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}} :
     M.turingDegreeLe d₁ d₂ ↔ d₁ ∈ M.turingDegreesOf ∧ d₂ ∈ M.turingDegreesOf ∧
       ∃ x₁ ∈ d₁, ∃ x₂ ∈ d₂,
         (ZFSet.zfSetToNatSet x₁).oracle ≤ᵀ (ZFSet.zfSetToNatSet x₂).oracle := by rfl
+
 theorem turingDegreeLe_refl {M : ZFClass.{u}} {d : ZFSet.{u}} (hd : d ∈ M.turingDegreesOf) :
     M.turingDegreeLe d d := by
   obtain ⟨x, hx, rfl⟩ := mem_turingDegreesOf_elim hd
   exact ⟨hd, hd, x, self_mem_turingDegreeOfIn hx, x, self_mem_turingDegreeOfIn hx,
     TuringReducible.refl _⟩
+
 theorem turingDegreeLe_trans {M : ZFClass.{u}} {d₁ d₂ d₃ : ZFSet.{u}}
     (h₁₂ : M.turingDegreeLe d₁ d₂) (h₂₃ : M.turingDegreeLe d₂ d₃) : M.turingDegreeLe d₁ d₃ := by
   obtain ⟨hd₁, hd₂, x₁, hx₁, x₂, hx₂, hle₁₂⟩ := h₁₂
@@ -719,6 +744,7 @@ theorem turingDegreeLe_trans {M : ZFClass.{u}} {d₁ d₂ d₃ : ZFSet.{u}}
   exact ⟨hd₁, hd₃, x₁, hx₁, x₃, hx₃, hle₁₂.trans
     (((mem_turingDegreeOfIn_iff.mp hx₂).2.2.1.trans
       (mem_turingDegreeOfIn_iff.mp hx₂').2.2.2).trans hle₂₃)⟩
+
 theorem turingDegreeLe_antisymm {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}}
     (h₁₂ : M.turingDegreeLe d₁ d₂) (h₂₁ : M.turingDegreeLe d₂ d₁) : d₁ = d₂ := by
   obtain ⟨hd₁, hd₂, x₁, hx₁, x₂, hx₂, hle₁₂⟩ := h₁₂
@@ -730,6 +756,7 @@ theorem turingDegreeLe_antisymm {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}}
       (hle₁₂.trans (mem_turingDegreeOfIn_iff.mp hx₂).2.2.1),
      (mem_turingDegreeOfIn_iff.mp hx₂').2.2.2.trans
       (hle₂₁.trans (mem_turingDegreeOfIn_iff.mp hx₁').2.2.1)⟩
+
 theorem turingDegreeLe_turingDegreeOfIn_iff {M : ZFClass.{u}} (hM : M.IsZFModel)
     {x₁ x₂ : ZFSet.{u}} (hx₁ : x₁ ∈ M.realsOf) (hx₂ : x₂ ∈ M.realsOf) :
     M.turingDegreeLe (M.turingDegreeOfIn x₁) (M.turingDegreeOfIn x₂) ↔
@@ -739,6 +766,7 @@ theorem turingDegreeLe_turingDegreeOfIn_iff {M : ZFClass.{u}} (hM : M.IsZFModel)
    fun hle ↦ ⟨turingDegreeOfIn_mem_turingDegreesOf hM hx₁,
       turingDegreeOfIn_mem_turingDegreesOf hM hx₂,
       x₁, self_mem_turingDegreeOfIn hx₁, x₂, self_mem_turingDegreeOfIn hx₂, hle⟩⟩
+
 theorem isClassDefinable_turingDegreeLe {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsClassDefinable 2 fun xs ↦ M.turingDegreeLe (xs 0).1 (xs 1).1 := by
   let v (n : ℕ) (i : Fin n) := isDefTerm_var (M := M) i
@@ -762,23 +790,31 @@ theorem isClassDefinable_turingDegreeLe {M : ZFClass.{u}} (hM : M.IsZFModel) :
 /-- Strict internal Turing reducibility on `M.turingDegreesOf`. -/
 def turingDegreeLt (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) : Prop :=
   M.turingDegreeLe d₁ d₂ ∧ ¬ M.turingDegreeLe d₂ d₁
+
 theorem turingDegreeLt_def (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) :
     M.turingDegreeLt d₁ d₂ = (M.turingDegreeLe d₁ d₂ ∧ ¬ M.turingDegreeLe d₂ d₁) := by rfl
+
 theorem turingDegreeLt_iff {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}} :
     M.turingDegreeLt d₁ d₂ ↔ M.turingDegreeLe d₁ d₂ ∧ ¬ M.turingDegreeLe d₂ d₁ := by rfl
+
 theorem turingDegreeLt_irrefl {M : ZFClass.{u}} (d : ZFSet.{u}) : ¬ M.turingDegreeLt d d :=
   fun h ↦ h.2 h.1
+
 theorem turingDegreeLt_trans {M : ZFClass.{u}} {d₁ d₂ d₃ : ZFSet.{u}}
     (h₁₂ : M.turingDegreeLt d₁ d₂) (h₂₃ : M.turingDegreeLt d₂ d₃) : M.turingDegreeLt d₁ d₃ :=
   ⟨turingDegreeLe_trans h₁₂.1 h₂₃.1, fun h₃₁ ↦ h₁₂.2 (turingDegreeLe_trans h₂₃.1 h₃₁)⟩
+
 theorem turingDegreeLt_asymm {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}}
     (h : M.turingDegreeLt d₁ d₂) : ¬ M.turingDegreeLt d₂ d₁ := fun h' ↦ h.2 h'.1
+
 theorem turingDegreeLe_of_lt {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}}
     (h : M.turingDegreeLt d₁ d₂) : M.turingDegreeLe d₁ d₂ := h.1
+
 theorem turingDegreeLt_iff_le_and_ne {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}} :
     M.turingDegreeLt d₁ d₂ ↔ M.turingDegreeLe d₁ d₂ ∧ d₁ ≠ d₂ :=
   ⟨fun h ↦ ⟨h.1, fun hEq ↦ h.2 (hEq ▸ h.1)⟩,
     fun ⟨hle, hne⟩ ↦ ⟨hle, fun hge ↦ hne (turingDegreeLe_antisymm hle hge)⟩⟩
+
 theorem turingDegreeLt_turingDegreeOfIn_iff {M : ZFClass.{u}} (hM : M.IsZFModel)
     {x₁ x₂ : ZFSet.{u}} (hx₁ : x₁ ∈ M.realsOf) (hx₂ : x₂ ∈ M.realsOf) :
     M.turingDegreeLt (M.turingDegreeOfIn x₁) (M.turingDegreeOfIn x₂) ↔
@@ -786,6 +822,7 @@ theorem turingDegreeLt_turingDegreeOfIn_iff {M : ZFClass.{u}} (hM : M.IsZFModel)
         ¬ (ZFSet.zfSetToNatSet x₂).oracle ≤ᵀ (ZFSet.zfSetToNatSet x₁).oracle := by
   rw [turingDegreeLt_iff, turingDegreeLe_turingDegreeOfIn_iff hM hx₁ hx₂,
     turingDegreeLe_turingDegreeOfIn_iff hM hx₂ hx₁]
+
 theorem isClassDefinable_turingDegreeLt {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsClassDefinable 2 fun xs ↦ M.turingDegreeLt (xs 0).1 (xs 1).1 :=
   (isClassDefinable_turingDegreeLe hM).and
@@ -794,18 +831,23 @@ theorem isClassDefinable_turingDegreeLt {M : ZFClass.{u}} (hM : M.IsZFModel) :
 /-- The upper Turing cone above `d` in `M.turingDegreesOf`. -/
 noncomputable def turingUpperCone (M : ZFClass.{u}) (d : ZFSet.{u}) : ZFSet.{u} :=
   M.turingDegreesOf.sep fun e ↦ M.turingDegreeLe d e
+
 theorem turingUpperCone_def (M : ZFClass.{u}) (d : ZFSet.{u}) :
     M.turingUpperCone d = M.turingDegreesOf.sep fun e ↦ M.turingDegreeLe d e := by rfl
+
 @[simp, grind =] theorem mem_turingUpperCone_iff {M : ZFClass.{u}} {d e : ZFSet.{u}} :
     e ∈ M.turingUpperCone d ↔ M.turingDegreeLe d e := by
   simp only [turingUpperCone, ZFSet.mem_sep]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.2.1, h⟩⟩
+
 theorem turingUpperCone_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {d : ZFSet.{u}}
     (hd : d ∈ M.turingDegreesOf) : M.turingUpperCone d ∈ M :=
   IsClassDefinable.sep_mem hM.isTransitiveClass hM.satisfiesComprehension (turingDegreesOf_mem hM)
     ((isClassDefinable_turingDegreeLe hM).fix
       ⟨d, hM.isTransitiveClass.mem_of_mem (turingDegreesOf_mem hM) hd⟩)
+
 theorem self_mem_turingUpperCone {M : ZFClass.{u}} {d : ZFSet.{u}} (hd : d ∈ M.turingDegreesOf) :
     d ∈ M.turingUpperCone d := mem_turingUpperCone_iff.mpr (turingDegreeLe_refl hd)
+
 theorem turingUpperCone_subset_of_turingDegreeLe {M : ZFClass.{u}} {d₁ d₂ : ZFSet.{u}}
     (h : M.turingDegreeLe d₁ d₂) : M.turingUpperCone d₂ ⊆ M.turingUpperCone d₁ :=
   fun _ he ↦ mem_turingUpperCone_iff.mpr (turingDegreeLe_trans h (mem_turingUpperCone_iff.mp he))
@@ -826,10 +868,12 @@ noncomputable def turingDegreeSup (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) : ZF
   M.realsOf.sep fun z ↦ ∃ x₁ ∈ d₁, ∃ x₂ ∈ d₂, x₁ ∈ M.realsOf ∧ x₂ ∈ M.realsOf ∧
     (ZFSet.zfSetToNatSet z).oracle ≡ᵀ
       ((ZFSet.zfSetToNatSet x₁).turingJoin (ZFSet.zfSetToNatSet x₂)).oracle
+
 theorem turingDegreeSup_def (M : ZFClass.{u}) (d₁ d₂ : ZFSet.{u}) :
     M.turingDegreeSup d₁ d₂ = M.realsOf.sep fun z ↦ ∃ x₁ ∈ d₁, ∃ x₂ ∈ d₂,
       x₁ ∈ M.realsOf ∧ x₂ ∈ M.realsOf ∧ (ZFSet.zfSetToNatSet z).oracle ≡ᵀ
         ((ZFSet.zfSetToNatSet x₁).turingJoin (ZFSet.zfSetToNatSet x₂)).oracle := by rfl
+
 theorem turingDegreeSup_turingDegreeOfIn (M : ZFClass.{u}) {a b : ZFSet.{u}}
     (ha : a ∈ M.realsOf) (hb : b ∈ M.realsOf) :
     M.turingDegreeSup (M.turingDegreeOfIn a) (M.turingDegreeOfIn b) =
@@ -844,6 +888,7 @@ theorem turingDegreeSup_turingDegreeOfIn (M : ZFClass.{u}) {a b : ZFSet.{u}}
   · rintro ⟨hz, heq⟩
     exact ⟨hz, a, ⟨ha, (mem_realsOf_iff.mp ha).1, TuringEquivalent.refl _⟩,
       b, ⟨hb, (mem_realsOf_iff.mp hb).1, TuringEquivalent.refl _⟩, ha, hb, heq⟩
+
 theorem turingDegreeSup_mem_turingDegreesOf {M : ZFClass.{u}} (hM : M.IsZFModel)
     {d₁ d₂ : ZFSet.{u}} (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf) :
     M.turingDegreeSup d₁ d₂ ∈ M.turingDegreesOf := by
@@ -851,11 +896,13 @@ theorem turingDegreeSup_mem_turingDegreesOf {M : ZFClass.{u}} (hM : M.IsZFModel)
   obtain ⟨b, hb, rfl⟩ := mem_turingDegreesOf_elim hd₂
   rw [turingDegreeSup_turingDegreeOfIn M ha hb]
   exact turingDegreeOfIn_mem_turingDegreesOf hM (turingJoin_mem_realsOf hM ha hb)
+
 theorem turingDegreeSup_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ : ZFSet.{u}}
     (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf) :
     M.turingDegreeSup d₁ d₂ ∈ M :=
   hM.isTransitiveClass.mem_of_mem (turingDegreesOf_mem hM)
     (turingDegreeSup_mem_turingDegreesOf hM hd₁ hd₂)
+
 theorem le_turingDegreeSup_left {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ : ZFSet.{u}}
     (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf) :
     M.turingDegreeLe d₁ (M.turingDegreeSup d₁ d₂) := by
@@ -865,6 +912,7 @@ theorem le_turingDegreeSup_left {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ 
     turingDegreeLe_turingDegreeOfIn_iff hM ha (turingJoin_mem_realsOf hM ha hb),
     ZFSet.zfSetToNatSet_natSetToZFSet]
   exact Set.oracle_turingReducible_turingJoin_left _ _
+
 theorem le_turingDegreeSup_right {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ : ZFSet.{u}}
     (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf) :
     M.turingDegreeLe d₂ (M.turingDegreeSup d₁ d₂) := by
@@ -874,6 +922,7 @@ theorem le_turingDegreeSup_right {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂
     turingDegreeLe_turingDegreeOfIn_iff hM hb (turingJoin_mem_realsOf hM ha hb),
     ZFSet.zfSetToNatSet_natSetToZFSet]
   exact Set.oracle_turingReducible_turingJoin_right _ _
+
 theorem turingDegreeSup_le {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ u : ZFSet.{u}}
     (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf)
     (h₁ : M.turingDegreeLe d₁ u) (h₂ : M.turingDegreeLe d₂ u) :
@@ -887,12 +936,14 @@ theorem turingDegreeSup_le {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ u : Z
   rw [turingDegreeLe_turingDegreeOfIn_iff hM ha hc] at h₁
   rw [turingDegreeLe_turingDegreeOfIn_iff hM hb hc] at h₂
   exact Set.oracle_turingJoin_turingReducible_iff.mpr ⟨h₁, h₂⟩
+
 theorem turingUpperCone_inter_nonempty {M : ZFClass.{u}} (hM : M.IsZFModel)
     {d₁ d₂ : ZFSet.{u}} (hd₁ : d₁ ∈ M.turingDegreesOf) (hd₂ : d₂ ∈ M.turingDegreesOf) :
     (M.turingUpperCone d₁ ∩ M.turingUpperCone d₂).Nonempty :=
   ⟨M.turingDegreeSup d₁ d₂, ZFSet.mem_inter.mpr
     ⟨mem_turingUpperCone_iff.mpr (le_turingDegreeSup_left hM hd₁ hd₂),
       mem_turingUpperCone_iff.mpr (le_turingDegreeSup_right hM hd₁ hd₂)⟩⟩
+
 theorem isClassDefinable_turingDegreeSup {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsClassDefinable 3 fun xs ↦
       (xs 0).1 ∈ M.turingDegreesOf ∧ (xs 1).1 ∈ M.turingDegreesOf ∧
@@ -976,21 +1027,26 @@ private lemma isClassDefinable_degreeMap {M : ZFClass.{u}} (hM : M.IsZFModel) {F
 noncomputable def turingDegreeJump (M : ZFClass.{u}) (d : ZFSet.{u}) : ZFSet.{u} :=
   M.realsOf.sep fun z ↦ ∃ x ∈ d, x ∈ M.realsOf ∧
     (ZFSet.zfSetToNatSet z).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).jump.oracle
+
 theorem turingDegreeJump_def (M : ZFClass.{u}) (d : ZFSet.{u}) :
     M.turingDegreeJump d = M.realsOf.sep fun z ↦ ∃ x ∈ d, x ∈ M.realsOf ∧
       (ZFSet.zfSetToNatSet z).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).jump.oracle := by rfl
+
 theorem turingDegreeJump_turingDegreeOfIn (M : ZFClass.{u}) {x : ZFSet.{u}} (hx : x ∈ M.realsOf) :
     M.turingDegreeJump (M.turingDegreeOfIn x) =
       M.turingDegreeOfIn (ZFSet.natSetToZFSet.{u} (ZFSet.zfSetToNatSet x).jump) :=
   degreeMap_turingDegreeOfIn Set.turingEquivalent_jump_jump hx
+
 theorem turingDegreeJump_mem_turingDegreesOf {M : ZFClass.{u}} (hM : M.IsZFModel) {d : ZFSet.{u}}
     (hd : d ∈ M.turingDegreesOf) : M.turingDegreeJump d ∈ M.turingDegreesOf :=
   degreeMap_mem_turingDegreesOf hM (fun hx ↦ turingDegreeJump_turingDegreeOfIn M hx)
     (natSetToZFSet_jump_mem hM) hd
+
 theorem turingDegreeJump_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {d : ZFSet.{u}}
     (hd : d ∈ M.turingDegreesOf) : M.turingDegreeJump d ∈ M :=
   hM.isTransitiveClass.mem_of_mem (turingDegreesOf_mem hM)
     (turingDegreeJump_mem_turingDegreesOf hM hd)
+
 theorem isClassDefinable_turingDegreeJump {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsClassDefinable 2 fun xs ↦
       (xs 0).1 ∈ M.turingDegreesOf ∧ (xs 1).1 = M.turingDegreeJump (xs 0).1 :=
@@ -1001,23 +1057,28 @@ theorem isClassDefinable_turingDegreeJump {M : ZFClass.{u}} (hM : M.IsZFModel) :
 noncomputable def turingDegreeOmegaJump (M : ZFClass.{u}) (d : ZFSet.{u}) : ZFSet.{u} :=
   M.realsOf.sep fun z ↦ ∃ x ∈ d, x ∈ M.realsOf ∧
     (ZFSet.zfSetToNatSet z).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).omegaJump.oracle
+
 theorem turingDegreeOmegaJump_def (M : ZFClass.{u}) (d : ZFSet.{u}) :
     M.turingDegreeOmegaJump d = M.realsOf.sep fun z ↦ ∃ x ∈ d, x ∈ M.realsOf ∧
       (ZFSet.zfSetToNatSet z).oracle ≡ᵀ (ZFSet.zfSetToNatSet x).omegaJump.oracle := by rfl
+
 theorem turingDegreeOmegaJump_turingDegreeOfIn (M : ZFClass.{u}) {x : ZFSet.{u}}
     (hx : x ∈ M.realsOf) :
     M.turingDegreeOmegaJump (M.turingDegreeOfIn x) =
       M.turingDegreeOfIn (ZFSet.natSetToZFSet.{u} (ZFSet.zfSetToNatSet x).omegaJump) :=
   degreeMap_turingDegreeOfIn turingEquivalent_omegaJump_omegaJump hx
+
 theorem turingDegreeOmegaJump_mem_turingDegreesOf {M : ZFClass.{u}} (hM : M.IsZFModel)
     {d : ZFSet.{u}} (hd : d ∈ M.turingDegreesOf) :
     M.turingDegreeOmegaJump d ∈ M.turingDegreesOf :=
   degreeMap_mem_turingDegreesOf hM (fun hx ↦ turingDegreeOmegaJump_turingDegreeOfIn M hx)
     (natSetToZFSet_omegaJump_mem hM) hd
+
 theorem turingDegreeOmegaJump_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {d : ZFSet.{u}}
     (hd : d ∈ M.turingDegreesOf) : M.turingDegreeOmegaJump d ∈ M :=
   hM.isTransitiveClass.mem_of_mem (turingDegreesOf_mem hM)
     (turingDegreeOmegaJump_mem_turingDegreesOf hM hd)
+
 theorem isClassDefinable_turingDegreeOmegaJump {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.IsClassDefinable 2 fun xs ↦
       (xs 0).1 ∈ M.turingDegreesOf ∧ (xs 1).1 = M.turingDegreeOmegaJump (xs 0).1 :=
@@ -1069,16 +1130,20 @@ private lemma pair_mem_degreeMapFn_iff {M : ZFClass.{u}} {G : ZFSet.{u} → ZFSe
 noncomputable def turingDegreeJumpFn (M : ZFClass.{u}) : ZFSet.{u} :=
   (M.turingDegreesOf.prod M.turingDegreesOf).sep fun p ↦
     ∃ d₁ d₂, p = ZFSet.pair d₁ d₂ ∧ d₂ = M.turingDegreeJump d₁
+
 theorem turingDegreeJumpFn_def (M : ZFClass.{u}) :
     M.turingDegreeJumpFn = (M.turingDegreesOf.prod M.turingDegreesOf).sep fun p ↦
       ∃ d₁ d₂, p = ZFSet.pair d₁ d₂ ∧ d₂ = M.turingDegreeJump d₁ := by rfl
+
 theorem turingDegreeJumpFn_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : M.turingDegreeJumpFn ∈ M :=
   (degreeMapFn_mem_and_isFunc hM (fun _ ↦ turingDegreeJump_mem_turingDegreesOf hM)
     (isClassDefinable_turingDegreeJump hM)).1
+
 theorem isFunc_turingDegreeJumpFn {M : ZFClass.{u}} (hM : M.IsZFModel) :
     ZFSet.IsFunc M.turingDegreesOf M.turingDegreesOf M.turingDegreeJumpFn :=
   (degreeMapFn_mem_and_isFunc hM (fun _ ↦ turingDegreeJump_mem_turingDegreesOf hM)
     (isClassDefinable_turingDegreeJump hM)).2
+
 theorem pair_mem_turingDegreeJumpFn_iff {M : ZFClass.{u}} (hM : M.IsZFModel) {d₁ d₂ : ZFSet.{u}} :
     ZFSet.pair d₁ d₂ ∈ M.turingDegreeJumpFn ↔
       d₁ ∈ M.turingDegreesOf ∧ d₂ = M.turingDegreeJump d₁ :=
@@ -1088,17 +1153,21 @@ theorem pair_mem_turingDegreeJumpFn_iff {M : ZFClass.{u}} (hM : M.IsZFModel) {d�
 noncomputable def turingDegreeOmegaJumpFn (M : ZFClass.{u}) : ZFSet.{u} :=
   (M.turingDegreesOf.prod M.turingDegreesOf).sep fun p ↦
     ∃ d₁ d₂, p = ZFSet.pair d₁ d₂ ∧ d₂ = M.turingDegreeOmegaJump d₁
+
 theorem turingDegreeOmegaJumpFn_def (M : ZFClass.{u}) :
     M.turingDegreeOmegaJumpFn = (M.turingDegreesOf.prod M.turingDegreesOf).sep fun p ↦
       ∃ d₁ d₂, p = ZFSet.pair d₁ d₂ ∧ d₂ = M.turingDegreeOmegaJump d₁ := by rfl
+
 theorem turingDegreeOmegaJumpFn_mem {M : ZFClass.{u}} (hM : M.IsZFModel) :
     M.turingDegreeOmegaJumpFn ∈ M :=
   (degreeMapFn_mem_and_isFunc hM (fun _ ↦ turingDegreeOmegaJump_mem_turingDegreesOf hM)
     (isClassDefinable_turingDegreeOmegaJump hM)).1
+
 theorem isFunc_turingDegreeOmegaJumpFn {M : ZFClass.{u}} (hM : M.IsZFModel) :
     ZFSet.IsFunc M.turingDegreesOf M.turingDegreesOf M.turingDegreeOmegaJumpFn :=
   (degreeMapFn_mem_and_isFunc hM (fun _ ↦ turingDegreeOmegaJump_mem_turingDegreesOf hM)
     (isClassDefinable_turingDegreeOmegaJump hM)).2
+
 theorem pair_mem_turingDegreeOmegaJumpFn_iff {M : ZFClass.{u}} (hM : M.IsZFModel)
     {d₁ d₂ : ZFSet.{u}} :
     ZFSet.pair d₁ d₂ ∈ M.turingDegreeOmegaJumpFn ↔

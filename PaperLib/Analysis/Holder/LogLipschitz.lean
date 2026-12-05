@@ -39,13 +39,19 @@ section Weight
 
 /-- The global log-Lipschitz weight `r ↦ r * (1 + |Real.log r|)`. -/
 def logLipWeight (r : ℝ) : ℝ := r * (1 + |Real.log r|)
+
 theorem logLipWeight_def (r : ℝ) : logLipWeight r = r * (1 + |Real.log r|) := by rfl
+
 @[simp] theorem logLipWeight_zero : logLipWeight 0 = 0 := by simp [logLipWeight_def]
+
 @[simp] theorem logLipWeight_one : logLipWeight 1 = 1 := by simp [logLipWeight_def]
+
 theorem logLipWeight_nonneg {r : ℝ} (hr : 0 ≤ r) : 0 ≤ logLipWeight r :=
   logLipWeight_def r ▸ mul_nonneg hr (by positivity)
+
 theorem logLipWeight_pos {r : ℝ} (hr : 0 < r) : 0 < logLipWeight r :=
   logLipWeight_def r ▸ mul_pos hr (by positivity)
+
 theorem le_logLipWeight {r : ℝ} (hr : 0 ≤ r) : r ≤ logLipWeight r :=
   logLipWeight_def r ▸ le_mul_of_one_le_right hr (le_add_of_nonneg_right (abs_nonneg _))
 
@@ -107,8 +113,10 @@ theorem logLipModulus_le_two_mul_logLipWeight {r : ℝ} (hr : 0 ≤ r) :
 /-- Explicit constant bounding `logLipWeight r / r ^ (α : ℝ)` on `[0, D]` for `α < 1`. -/
 def logLipHolderBound (α : ℝ≥0) (D : ℝ) : ℝ :=
   max (1 + 1 / (1 - (α : ℝ))) (D ^ (1 - (α : ℝ)) * (1 + max 0 (Real.log D)))
+
 theorem logLipHolderBound_def (α : ℝ≥0) (D : ℝ) : logLipHolderBound α D =
     max (1 + 1 / (1 - (α : ℝ))) (D ^ (1 - (α : ℝ)) * (1 + max 0 (Real.log D))) := by rfl
+
 theorem one_le_logLipHolderBound {α : ℝ≥0} (hα : α < 1) (D : ℝ) : 1 ≤ logLipHolderBound α D :=
   le_trans (le_add_of_nonneg_right (div_nonneg zero_le_one
     (sub_pos.mpr (by exact_mod_cast hα)).le)) (logLipHolderBound_def α D ▸ le_max_left _ _)
@@ -148,13 +156,16 @@ private abbrev logLipRatios (f : X → F) : Set ℝ :=
 /-- Predicate expressing that `f : X → F` is globally log-Lipschitz. -/
 def MemLogLip (f : X → F) : Prop :=
   BddAbove {c : ℝ | ∃ x y : X, x ≠ y ∧ c = ‖f x - f y‖ / logLipWeight (dist x y)}
+
 theorem memLogLip_def (f : X → F) : MemLogLip f ↔
     BddAbove {c : ℝ | ∃ x y : X, x ≠ y ∧ c = ‖f x - f y‖ / logLipWeight (dist x y)} := Iff.rfl
+
 theorem memLogLip_iff {f : X → F} :
     MemLogLip f ↔ ∃ C : ℝ, ∀ x y : X, x ≠ y → ‖f x - f y‖ ≤ C * logLipWeight (dist x y) :=
   ⟨fun ⟨C, hC⟩ ↦ ⟨C, fun x y h ↦ (div_le_iff₀ (logLipWeight_pos (dist_pos.mpr h))).mp
     (hC ⟨x, y, h, rfl⟩)⟩, fun ⟨C, hC⟩ ↦ ⟨C, fun _ ⟨x, y, h, hc⟩ ↦
     hc ▸ (div_le_iff₀ (logLipWeight_pos (dist_pos.mpr h))).mpr (hC x y h)⟩⟩
+
 theorem memLogLip_iff_nonneg {f : X → F} :
     MemLogLip f ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ x y : X, ‖f x - f y‖ ≤ C * logLipWeight (dist x y) := by
   rw [memLogLip_iff]
@@ -165,12 +176,15 @@ theorem memLogLip_iff_nonneg {f : X → F} :
 /-- The global log-Lipschitz seminorm in `ℝ≥0`. -/
 def nnLogLipNorm (f : X → F) : ℝ≥0 :=
   Real.toNNReal (sSup {c : ℝ | ∃ x y : X, x ≠ y ∧ c = ‖f x - f y‖ / logLipWeight (dist x y)})
+
 theorem nnLogLipNorm_def (f : X → F) : nnLogLipNorm f = Real.toNNReal
     (sSup {c : ℝ | ∃ x y : X, x ≠ y ∧ c = ‖f x - f y‖ / logLipWeight (dist x y)}) := by rfl
+
 theorem coe_nnLogLipNorm (f : X → F) : (nnLogLipNorm f : ℝ) =
     sSup {c : ℝ | ∃ x y : X, x ≠ y ∧ c = ‖f x - f y‖ / logLipWeight (dist x y)} :=
   Real.coe_toNNReal _ <| Real.sSup_nonneg fun _ ⟨_, _, _, hc⟩ ↦
     hc ▸ div_nonneg (norm_nonneg _) (logLipWeight_nonneg dist_nonneg)
+
 theorem memLogLip_and_nnLogLipNorm_le_iff {f : X → F} {C : ℝ≥0} :
     (MemLogLip f ∧ nnLogLipNorm f ≤ C) ↔
       ∀ x y : X, ‖f x - f y‖ ≤ (C : ℝ) * logLipWeight (dist x y) :=
@@ -181,47 +195,62 @@ theorem memLogLip_and_nnLogLipNorm_le_iff {f : X → F} {C : ℝ≥0} :
     rw [← NNReal.coe_le_coe, coe_nnLogLipNorm]
     exact Real.sSup_le (fun _ ⟨x, y, hxy, hc⟩ ↦
       hc ▸ (div_le_iff₀ (logLipWeight_pos (dist_pos.mpr hxy))).mpr (h x y)) C.coe_nonneg⟩⟩
+
 theorem norm_sub_le_nnLogLipNorm_mul {f : X → F} (hf : MemLogLip f) (x y : X) :
     ‖f x - f y‖ ≤ (nnLogLipNorm f : ℝ) * logLipWeight (dist x y) :=
   (memLogLip_and_nnLogLipNorm_le_iff.mp ⟨hf, le_rfl⟩) x y
+
 theorem nnLogLipNorm_le_of_forall {f : X → F} {C : ℝ≥0}
     (h : ∀ x y : X, ‖f x - f y‖ ≤ (C : ℝ) * logLipWeight (dist x y)) : nnLogLipNorm f ≤ C :=
   (memLogLip_and_nnLogLipNorm_le_iff.mpr h).2
+
 theorem memLogLip_of_forall {f : X → F} {C : ℝ}
     (h : ∀ x y : X, ‖f x - f y‖ ≤ C * logLipWeight (dist x y)) : MemLogLip f :=
   memLogLip_iff.mpr ⟨C, fun x y _ ↦ h x y⟩
+
 @[simp] theorem memLogLip_const (c : F) : MemLogLip (Function.const X c) :=
   memLogLip_of_forall (C := 0) fun _ _ ↦ by simp
+
 @[simp] theorem memLogLip_zero : MemLogLip (0 : X → F) := memLogLip_const 0
+
 @[simp] theorem nnLogLipNorm_const (c : F) : nnLogLipNorm (Function.const X c) = 0 :=
   le_antisymm (nnLogLipNorm_le_of_forall fun _ _ ↦ by simp) bot_le
+
 @[simp] theorem nnLogLipNorm_zero : nnLogLipNorm (0 : X → F) = 0 := nnLogLipNorm_const 0
+
 theorem MemLogLip.neg {f : X → F} (hf : MemLogLip f) : MemLogLip (-f) := memLogLip_of_forall
   fun x y ↦ by rw [Pi.neg_apply, Pi.neg_apply, neg_sub_neg, dist_comm]
                exact norm_sub_le_nnLogLipNorm_mul hf y x
+
 @[simp] theorem nnLogLipNorm_neg (f : X → F) : nnLogLipNorm (-f) = nnLogLipNorm f := by
   have heq : logLipRatios (-f) = logLipRatios f := Set.ext fun c ↦ by
     simp only [logLipRatios, Set.mem_ofPred_eq, Pi.neg_apply, neg_sub_neg]
     exact ⟨fun ⟨x, y, h, hc⟩ ↦ ⟨y, x, h.symm, by rw [hc, norm_sub_rev, dist_comm]⟩,
       fun ⟨x, y, h, hc⟩ ↦ ⟨y, x, h.symm, by rw [hc, norm_sub_rev, dist_comm]⟩⟩
   simpa only [nnLogLipNorm_def] using congrArg Real.toNNReal (congrArg sSup heq)
+
 private lemma norm_add_sub_le {f g : X → F} (hf : MemLogLip f) (hg : MemLogLip g) (x y : X) :
     ‖(f + g) x - (f + g) y‖ ≤
       ((nnLogLipNorm f + nnLogLipNorm g : ℝ≥0) : ℝ) * logLipWeight (dist x y) := by
   push_cast; rw [Pi.add_apply, Pi.add_apply, add_sub_add_comm, add_mul]
   exact (norm_add_le _ _).trans
     (add_le_add (norm_sub_le_nnLogLipNorm_mul hf x y) (norm_sub_le_nnLogLipNorm_mul hg x y))
+
 theorem MemLogLip.add {f g : X → F} (hf : MemLogLip f) (hg : MemLogLip g) : MemLogLip (f + g) :=
   memLogLip_of_forall (norm_add_sub_le hf hg)
+
 theorem nnLogLipNorm_add_le {f g : X → F} (hf : MemLogLip f) (hg : MemLogLip g) :
     nnLogLipNorm (f + g) ≤ nnLogLipNorm f + nnLogLipNorm g :=
   nnLogLipNorm_le_of_forall (norm_add_sub_le hf hg)
+
 theorem MemLogLip.sub {f g : X → F} (hf : MemLogLip f) (hg : MemLogLip g) : MemLogLip (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem MemLogLip.smul [NormedSpace ℝ F] (c : ℝ) {f : X → F} (hf : MemLogLip f) :
     MemLogLip (c • f) := memLogLip_of_forall (C := ‖c‖ * nnLogLipNorm f) fun x y ↦ by
   rw [Pi.smul_apply, Pi.smul_apply, ← smul_sub, norm_smul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (norm_sub_le_nnLogLipNorm_mul hf x y) (norm_nonneg c)
+
 @[simp] theorem nnLogLipNorm_smul [NormedSpace ℝ F] (c : ℝ) (f : X → F) :
     nnLogLipNorm (c • f) = ‖c‖₊ * nnLogLipNorm f := by
   rcases eq_or_ne c 0 with rfl | hc; · simp
@@ -232,6 +261,7 @@ theorem MemLogLip.smul [NormedSpace ℝ F] (c : ℝ) {f : X → F} (hf : MemLogL
       fun ⟨_, ⟨x, y, h, rfl⟩, ha⟩ ↦ ⟨x, y, h, ha.symm⟩⟩
   change sSup (logLipRatios (c • f)) = ‖c‖ * sSup (logLipRatios f)
   rw [hS, ← smul_eq_mul, ← Real.sSup_smul_of_nonneg (norm_nonneg c)]; rfl
+
 theorem MemLogLip.nnLogLipNorm_eq_zero_iff {f : X → F} (hf : MemLogLip f) :
     nnLogLipNorm f = 0 ↔ ∀ x y : X, f x = f y :=
   ⟨fun h0 x y ↦ sub_eq_zero.mp <| norm_le_zero_iff.mp <| by
@@ -252,6 +282,7 @@ theorem MemLogLip.uniformContinuous {f : X → F} (hf : MemLogLip f) : UniformCo
     _ ≤ C * logLipWeight (dist x y) := (norm_sub_le_nnLogLipNorm_mul hf x y).trans
         (mul_le_mul_of_nonneg_right (by linarith) (logLipWeight_nonneg dist_nonneg))
     _ < ε := (mul_lt_mul_of_pos_left hw hC).trans_eq (mul_div_cancel₀ ε hC.ne')
+
 theorem MemLogLip.continuous {f : X → F} (hf : MemLogLip f) : Continuous f :=
   hf.uniformContinuous.continuous
 end Seminorm
@@ -264,9 +295,11 @@ def logLipSubmodule (X : Type u) (F : Type v) [MetricSpace X]
     [NormedAddCommGroup F] [NormedSpace ℝ F] : Submodule ℝ (X →ᵇ F) where
   carrier := {f | MemLogLip (f : X → F)}; zero_mem' := memLogLip_zero
   add_mem' hf hg := hf.add hg; smul_mem' c _ hf := hf.smul c
+
 theorem logLipSubmodule_def {X : Type u} {F : Type v} [MetricSpace X]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
     (logLipSubmodule X F : Set (X →ᵇ F)) = {f : X →ᵇ F | MemLogLip (f : X → F)} := by rfl
+
 @[simp] theorem mem_logLipSubmodule_iff {X : Type u} {F : Type v} [MetricSpace X]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (f : X →ᵇ F) :
     f ∈ logLipSubmodule X F ↔ MemLogLip (f : X → F) := Iff.rfl
@@ -282,61 +315,93 @@ variable {X : Type u} {F : Type v} [MetricSpace X] [NormedAddCommGroup F] [Norme
 
 /-- Underlying bounded continuous function of an element of `LogLipSpace X F`. -/
 def toBoundedContinuousFunction (f : LogLipSpace X F) : X →ᵇ F := f.toLogLipSubmodule.1
+
 theorem toBoundedContinuousFunction_def (f : LogLipSpace X F) :
     f.toBoundedContinuousFunction = f.toLogLipSubmodule.1 := by rfl
+
 /-- Promote a bounded continuous `MemLogLip` function to `LogLipSpace X F`. -/
 def ofBoundedContinuousFunction (f : X →ᵇ F) (hf : MemLogLip (f : X → F)) : LogLipSpace X F :=
   ⟨⟨f, (mem_logLipSubmodule_iff f).mpr hf⟩⟩
+
 theorem ofBoundedContinuousFunction_def (f : X →ᵇ F) (hf : MemLogLip (f : X → F)) :
     ofBoundedContinuousFunction f hf = ⟨⟨f, (mem_logLipSubmodule_iff f).mpr hf⟩⟩ := by rfl
+
 instance instFunLike : FunLike (LogLipSpace X F) X F where
   coe f x := f.toBoundedContinuousFunction x
   coe_injective f g h := by cases f; cases g; congr 1; exact Subtype.ext (DFunLike.ext' h)
+
 @[simp] theorem toBoundedContinuousFunction_ofBoundedContinuousFunction (f : X →ᵇ F)
     (hf : MemLogLip (f : X → F)) :
     (ofBoundedContinuousFunction f hf).toBoundedContinuousFunction = f := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_apply (f : LogLipSpace X F) (x : X) :
     f.toBoundedContinuousFunction x = f x := by rfl
+
 @[simp] theorem coe_toBoundedContinuousFunction (f : LogLipSpace X F) :
     (f.toBoundedContinuousFunction : X → F) = f := by rfl
+
 @[simp] theorem ofBoundedContinuousFunction_apply (f : X →ᵇ F)
     (hf : MemLogLip (f : X → F)) (x : X) : ofBoundedContinuousFunction f hf x = f x := by rfl
+
 theorem continuous (f : LogLipSpace X F) : Continuous (f : X → F) := f.1.1.continuous
+
 theorem memLogLip (f : LogLipSpace X F) : MemLogLip (f : X → F) := f.1.2
+
 theorem norm_sub_le (f : LogLipSpace X F) (x y : X) :
     ‖f x - f y‖ ≤ (nnLogLipNorm (f : X → F) : ℝ) * logLipWeight (dist x y) :=
   norm_sub_le_nnLogLipNorm_mul f.memLogLip x y
+
 @[ext] theorem ext {f g : LogLipSpace X F} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 theorem toBoundedContinuousFunction_injective :
     Function.Injective (toBoundedContinuousFunction : LogLipSpace X F → X →ᵇ F) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
 
 instance instZero : Zero (LogLipSpace X F) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (LogLipSpace X F) := ⟨fun f g ↦ ⟨f.1 + g.1⟩⟩
+
 instance instNeg : Neg (LogLipSpace X F) := ⟨fun f ↦ ⟨-f.1⟩⟩
+
 instance instSub : Sub (LogLipSpace X F) := ⟨fun f g ↦ ⟨f.1 - g.1⟩⟩
+
 instance instSMulReal : SMul ℝ (LogLipSpace X F) := ⟨fun c f ↦ ⟨c • f.1⟩⟩
+
 instance instSMulNat : SMul ℕ (LogLipSpace X F) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 instance instSMulInt : SMul ℤ (LogLipSpace X F) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 @[simp] theorem toBoundedContinuousFunction_zero :
     (0 : LogLipSpace X F).toBoundedContinuousFunction = 0 := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_add (f g : LogLipSpace X F) :
     (f + g).toBoundedContinuousFunction =
       f.toBoundedContinuousFunction + g.toBoundedContinuousFunction := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_neg (f : LogLipSpace X F) :
     (-f).toBoundedContinuousFunction = -f.toBoundedContinuousFunction := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_sub (f g : LogLipSpace X F) :
     (f - g).toBoundedContinuousFunction =
       f.toBoundedContinuousFunction - g.toBoundedContinuousFunction := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_smul (c : ℝ) (f : LogLipSpace X F) :
     (c • f).toBoundedContinuousFunction = c • f.toBoundedContinuousFunction := by rfl
+
 @[simp] theorem zero_apply (x : X) : (0 : LogLipSpace X F) x = 0 := by rfl
+
 @[simp] theorem add_apply (f g : LogLipSpace X F) (x : X) : (f + g) x = f x + g x := by rfl
+
 @[simp] theorem neg_apply (f : LogLipSpace X F) (x : X) : (-f) x = -f x := by rfl
+
 @[simp] theorem sub_apply (f g : LogLipSpace X F) (x : X) : (f - g) x = f x - g x := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : LogLipSpace X F) (x : X) : (c • f) x = c • f x := by rfl
+
 @[simp] theorem coe_zero : ⇑(0 : LogLipSpace X F) = 0 := funext zero_apply
+
 @[simp] theorem coe_add (f g : LogLipSpace X F) : ⇑(f + g) = f + g := funext (add_apply f g)
+
 @[simp] theorem coe_smul (c : ℝ) (f : LogLipSpace X F) : ⇑(c • f) = c • ⇑f :=
   funext (smul_apply c f)
 
@@ -345,6 +410,7 @@ instance instAddCommGroup : AddCommGroup (LogLipSpace X F) :=
     toBoundedContinuousFunction_injective toBoundedContinuousFunction_zero
     toBoundedContinuousFunction_add toBoundedContinuousFunction_neg
     toBoundedContinuousFunction_sub (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 instance instModule : Module ℝ (LogLipSpace X F) :=
   Function.Injective.module ℝ
     ({ toFun := toBoundedContinuousFunction, map_zero' := toBoundedContinuousFunction_zero,
@@ -354,8 +420,10 @@ instance instModule : Module ℝ (LogLipSpace X F) :=
 /-- The supremum-plus-log-Lipschitz norm `‖f‖_∞ + [f]_{LL}`. -/
 instance instNorm : Norm (LogLipSpace X F) where
   norm f := ‖f.toBoundedContinuousFunction‖ + nnLogLipNorm (f : X → F)
+
 theorem norm_def (f : LogLipSpace X F) :
     ‖f‖ = ‖f.toBoundedContinuousFunction‖ + nnLogLipNorm (f : X → F) := by rfl
+
 instance instNormedAddCommGroup : NormedAddCommGroup (LogLipSpace X F) :=
   NormedAddCommGroup.ofCore (𝕜 := ℝ)
     { norm_nonneg f := norm_def f ▸ add_nonneg (norm_nonneg _) NNReal.zero_le_coe
@@ -374,15 +442,19 @@ instance instNormedAddCommGroup : NormedAddCommGroup (LogLipSpace X F) :=
           ((f.toBoundedContinuousFunction.norm_coe_le_norm x).trans <| (norm_def f ▸
             le_add_of_nonneg_right NNReal.zero_le_coe : ‖f.toBoundedContinuousFunction‖ ≤ ‖f‖
             ).trans_eq hf) (norm_nonneg _), by rintro rfl; simp [norm_def]⟩ }
+
 instance instNormedSpace : NormedSpace ℝ (LogLipSpace X F) where
   norm_smul_le c f := by
     rw [norm_def, norm_def, toBoundedContinuousFunction_smul, norm_smul, coe_smul,
       nnLogLipNorm_smul, NNReal.coe_mul, coe_nnNorm, mul_add]
+
 theorem norm_toBoundedContinuousFunction_le (f : LogLipSpace X F) :
     ‖f.toBoundedContinuousFunction‖ ≤ ‖f‖ :=
   norm_def f ▸ le_add_of_nonneg_right NNReal.zero_le_coe
+
 theorem nnLogLipNorm_le (f : LogLipSpace X F) : (nnLogLipNorm (f : X → F) : ℝ) ≤ ‖f‖ :=
   norm_def f ▸ le_add_of_nonneg_left (norm_nonneg _)
+
 theorem norm_apply_le (f : LogLipSpace X F) (x : X) : ‖f x‖ ≤ ‖f‖ :=
   (f.toBoundedContinuousFunction.norm_coe_le_norm x).trans f.norm_toBoundedContinuousFunction_le
 
@@ -391,12 +463,15 @@ def toBoundedContinuousFunctionCLM : LogLipSpace X F →L[ℝ] (X →ᵇ F) :=
   LinearMap.mkContinuous ⟨⟨toBoundedContinuousFunction, toBoundedContinuousFunction_add⟩,
     toBoundedContinuousFunction_smul⟩ 1 fun f ↦
       (one_mul ‖f‖).symm ▸ f.norm_toBoundedContinuousFunction_le
+
 theorem toBoundedContinuousFunctionCLM_def : toBoundedContinuousFunctionCLM (X := X) (F := F) =
     LinearMap.mkContinuous ⟨⟨toBoundedContinuousFunction, toBoundedContinuousFunction_add⟩,
       toBoundedContinuousFunction_smul⟩ 1 fun f ↦
         (one_mul ‖f‖).symm ▸ f.norm_toBoundedContinuousFunction_le := by rfl
+
 @[simp] theorem toBoundedContinuousFunctionCLM_apply (f : LogLipSpace X F) :
     toBoundedContinuousFunctionCLM f = f.toBoundedContinuousFunction := by rfl
+
 theorem norm_toBoundedContinuousFunctionCLM_le_one :
     ‖toBoundedContinuousFunctionCLM (X := X) (F := F)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -404,9 +479,12 @@ theorem norm_toBoundedContinuousFunctionCLM_le_one :
 /-- Point evaluation as a continuous linear map on `LogLipSpace X F`. -/
 def evalCLM (x : X) : LogLipSpace X F →L[ℝ] F :=
   (BoundedContinuousFunction.evalCLM ℝ x).comp toBoundedContinuousFunctionCLM
+
 theorem evalCLM_def (x : X) : evalCLM (X := X) (F := F) x =
     (BoundedContinuousFunction.evalCLM ℝ x).comp toBoundedContinuousFunctionCLM := by rfl
+
 @[simp] theorem evalCLM_apply (x : X) (f : LogLipSpace X F) : evalCLM x f = f x := by rfl
+
 theorem norm_evalCLM_le_one (x : X) : ‖evalCLM (X := X) (F := F) x‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by simpa using f.norm_apply_le x
 
@@ -455,35 +533,48 @@ instance instCompleteSpace [CompleteSpace F] : CompleteSpace (LogLipSpace X F) :
 /-- Constant function as an element of `LogLipSpace X F`. -/
 def const (c : F) : LogLipSpace X F :=
   ofBoundedContinuousFunction (BoundedContinuousFunction.const X c) (memLogLip_const c)
+
 theorem const_def (c : F) : const (X := X) c =
     ofBoundedContinuousFunction (BoundedContinuousFunction.const X c) (memLogLip_const c) := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_const (c : F) :
     (const (X := X) c).toBoundedContinuousFunction = BoundedContinuousFunction.const X c := by rfl
+
 @[simp] theorem const_apply (c : F) (x : X) : const c x = c := by rfl
+
 @[simp] theorem const_zero : const (X := X) (0 : F) = 0 := by ext; simp
+
 @[simp] theorem const_add (c d : F) : const (X := X) (c + d) = const c + const d := by ext; simp
+
 @[simp] theorem const_smul (c : ℝ) (d : F) : const (X := X) (c • d) = c • const d := by ext; simp
+
 theorem norm_const_le (c : F) : ‖const (X := X) c‖ ≤ ‖c‖ := by
   rw [norm_def, toBoundedContinuousFunction_const, show ((const (X := X) c : LogLipSpace X F) :
       X → F) = Function.const X c from funext (const_apply c), nnLogLipNorm_const, NNReal.coe_zero,
     add_zero]
   exact BoundedContinuousFunction.norm_const_le c
+
 @[simp] theorem norm_const [Nonempty X] (c : F) : ‖const (X := X) c‖ = ‖c‖ :=
   le_antisymm (norm_const_le c) ((const c).norm_apply_le (Classical.arbitrary X))
 
 /-- Continuous linear map assigning constant functions in `LogLipSpace X F`. -/
 def constL : F →L[ℝ] LogLipSpace X F :=
   LinearMap.mkContinuous ⟨⟨const, const_add⟩, const_smul⟩ 1 fun c ↦ by simpa using norm_const_le c
+
 theorem constL_def : constL (X := X) (F := F) =
     LinearMap.mkContinuous ⟨⟨const, const_add⟩, const_smul⟩ 1
       fun c ↦ by simpa using norm_const_le (X := X) c := by rfl
+
 @[simp] theorem constL_apply (c : F) : constL (X := X) c = const c := by rfl
+
 theorem norm_constL_le_one : ‖constL (X := X) (F := F)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 @[simp] theorem norm_constL [Nonempty X] [Nontrivial F] : ‖constL (X := X) (F := F)‖ = 1 := by
   obtain ⟨y, hy⟩ := exists_ne (0 : F); refine le_antisymm norm_constL_le_one ?_
   simpa only [constL_apply, norm_const, le_mul_iff_one_le_left (norm_pos_iff.mpr hy)] using
     (constL (X := X)).le_opNorm y
+
 instance instNontrivial [Nonempty X] [Nontrivial F] : Nontrivial (LogLipSpace X F) := by
   obtain ⟨y, hy⟩ := exists_ne (0 : F)
   exact ⟨⟨const y, 0, fun h ↦ hy <| by
@@ -516,17 +607,22 @@ def ofHolderSpaceOneL : HolderSpace 1 X F →L[ℝ] LogLipSpace X F :=
           nnHolderNorm 1 (f.toBoundedContinuousFunction : X → F) := by
         exact_mod_cast nnLogLipNorm_le_of_forall (holderOne_dist_le f)
       linarith
+
 theorem ofHolderSpaceOneL_def (f : HolderSpace 1 X F) : ofHolderSpaceOneL f =
     ofBoundedContinuousFunction f.toBoundedContinuousFunction (memLogLip_of_holderOne f) := by rfl
+
 @[simp] theorem ofHolderSpaceOneL_apply (f : HolderSpace 1 X F) (x : X) :
     ofHolderSpaceOneL f x = f x := by
   rw [ofHolderSpaceOneL_def, ofBoundedContinuousFunction_apply,
     HolderSpace.toBoundedContinuousFunction_apply]
+
 @[simp] theorem toBoundedContinuousFunction_ofHolderSpaceOneL (f : HolderSpace 1 X F) :
     (ofHolderSpaceOneL f).toBoundedContinuousFunction = f.toBoundedContinuousFunction := by
   rw [ofHolderSpaceOneL_def, toBoundedContinuousFunction_ofBoundedContinuousFunction]
+
 theorem norm_ofHolderSpaceOneL_le_one : ‖ofHolderSpaceOneL (X := X) (F := F)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 theorem ofHolderSpaceOneL_injective : Function.Injective (ofHolderSpaceOneL (X := X) (F := F)) :=
   fun _ _ h ↦ HolderSpace.ext fun x ↦ by simpa using DFunLike.congr_fun h x
 
@@ -545,6 +641,7 @@ theorem holderWith_of_lt_one [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) (f :
   rw [edist_dist, edist_dist]; refine (ENNReal.ofReal_le_ofReal h3).trans_eq ?_
   rw [ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal,
     ENNReal.ofReal_rpow_of_nonneg dist_nonneg α.coe_nonneg]
+
 theorem memHolder_of_lt_one [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) (f : LogLipSpace X F) :
     MemHolder α (f.toBoundedContinuousFunction : X → F) :=
   (coe_toBoundedContinuousFunction f).symm ▸ (holderWith_of_lt_one hα f).memHolder
@@ -567,21 +664,26 @@ def toHolderSpaceL [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) :
         coe_toBoundedContinuousFunction, norm_def]
       nlinarith [norm_nonneg f.toBoundedContinuousFunction,
         NNReal.coe_nonneg (nnLogLipNorm (f : X → F))]
+
 theorem toHolderSpaceL_def [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) (f : LogLipSpace X F) :
     toHolderSpaceL hα f = HolderSpace.ofBoundedContinuousFunction
       f.toBoundedContinuousFunction (memHolder_of_lt_one hα f) := by rfl
+
 @[simp] theorem toHolderSpaceL_apply [BoundedSpace X] {α : ℝ≥0} (hα : α < 1)
     (f : LogLipSpace X F) (x : X) : toHolderSpaceL hα f x = f x := by
   rw [toHolderSpaceL_def, HolderSpace.ofBoundedContinuousFunction_apply,
     toBoundedContinuousFunction_apply]
+
 @[simp] theorem toBoundedContinuousFunction_toHolderSpaceL [BoundedSpace X] {α : ℝ≥0}
     (hα : α < 1) (f : LogLipSpace X F) :
     (toHolderSpaceL hα f).toBoundedContinuousFunction = f.toBoundedContinuousFunction := by
   rw [toHolderSpaceL_def]
   exact HolderSpace.toBoundedContinuousFunction_ofBoundedContinuousFunction _ _
+
 theorem norm_toHolderSpaceL_le [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) :
     ‖toHolderSpaceL (X := X) (F := F) hα‖ ≤ logLipHolderBound α (diam (Set.univ : Set X)) :=
   LinearMap.mkContinuous_norm_le _ (zero_le_one.trans (one_le_logLipHolderBound hα _)) _
+
 theorem toHolderSpaceL_injective [BoundedSpace X] {α : ℝ≥0} (hα : α < 1) :
     Function.Injective (toHolderSpaceL (X := X) (F := F) hα) :=
   fun _ _ h ↦ ext fun x ↦ by simpa using congrArg (fun g : HolderSpace α X F ↦ g x) h
@@ -675,11 +777,13 @@ def domainLogLipOneSubmodule (U : Opens E) (F : Type v) [NormedAddCommGroup F] [
   smul_mem' c {p} hp x hx := by
     change HasFDerivAt (ckExtendZero U (c • p.ofLp.1)) ((c • p.ofLp.2) ⟨x, subset_closure hx⟩) x
     rw [ckExtendZero_smul, LogLipSpace.smul_apply]; exact (hp x hx).const_smul c
+
 theorem domainLogLipOneSubmodule_def {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (U : Opens E) : (domainLogLipOneSubmodule U F :
       Set (WithLp 1 ((closure (U : Set E) →ᵇ F) × DomainLogLipSpace U (E →L[ℝ] F)))) =
     {p | ∀ x : E, ∀ hx : x ∈ (U : Set E),
       HasFDerivAt (ckExtendZero U p.ofLp.1) (p.ofLp.2 ⟨x, subset_closure hx⟩) x} := by rfl
+
 @[simp] theorem mem_domainLogLipOneSubmodule_iff {F : Type v} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {U : Opens E}
     (p : WithLp 1 ((closure (U : Set E) →ᵇ F) × DomainLogLipSpace U (E →L[ℝ] F))) :
@@ -721,31 +825,42 @@ variable {F : Type v} [NormedAddCommGroup F] [NormedSpace ℝ F] {U : Opens E}
 /-- The underlying bounded continuous function on `closure U`. -/
 def toBoundedContinuousFunction (f : DomainLogLipOneSpace U F) : closure (U : Set E) →ᵇ F :=
   f.toSubmodule.1.ofLp.1
+
 theorem toBoundedContinuousFunction_def (f : DomainLogLipOneSpace U F) :
     f.toBoundedContinuousFunction = f.toSubmodule.1.ofLp.1 := by rfl
+
 /-- The Fréchet derivative field in `DomainLogLipSpace U (E →L[ℝ] F)`. -/
 def fderivLogLip (f : DomainLogLipOneSpace U F) : DomainLogLipSpace U (E →L[ℝ] F) :=
   f.toSubmodule.1.ofLp.2
+
 theorem fderivLogLip_def (f : DomainLogLipOneSpace U F) :
     f.fderivLogLip = f.toSubmodule.1.ofLp.2 := by rfl
+
 /-- The underlying function `closure U → F`. -/
 def toFun (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) : F :=
   f.toBoundedContinuousFunction x
+
 theorem toFun_def (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     f.toFun x = f.toBoundedContinuousFunction x := by rfl
+
 /-- The Fréchet derivative evaluated at a point of `closure U`. -/
 def toFDeriv (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) : E →L[ℝ] F :=
   f.fderivLogLip x
+
 theorem toFDeriv_def (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     f.toFDeriv x = f.fderivLogLip x := by rfl
+
 /-- The zero-extended ambient function `E → F`, agreeing with `toFun` on `closure U`. -/
 def toAmbientFun (f : DomainLogLipOneSpace U F) (x : E) : F :=
   ckExtendZero U f.toBoundedContinuousFunction x
+
 theorem toAmbientFun_def (f : DomainLogLipOneSpace U F) (x : E) :
     f.toAmbientFun x = ckExtendZero U f.toBoundedContinuousFunction x := by rfl
+
 theorem toAmbientFun_of_mem (f : DomainLogLipOneSpace U F) {x : E}
     (hx : x ∈ closure (U : Set E)) : f.toAmbientFun x = f.toFun ⟨x, hx⟩ := by
   rw [toAmbientFun_def, toFun_def, ckExtendZero_of_mem U _ hx]
+
 /-- Fréchet differentiability of `f.toAmbientFun` on the open set `U`. -/
 theorem hasFDerivAt (f : DomainLogLipOneSpace U F) {x : E} (hx : x ∈ (U : Set E)) :
     HasFDerivAt f.toAmbientFun (f.toFDeriv ⟨x, subset_closure hx⟩) x := f.toSubmodule.2 x hx
@@ -772,38 +887,57 @@ theorem ext_on_open {f g : DomainLogLipOneSpace U F} (h : ∀ x (hx : x ∈ (U :
 instance instFunLike : FunLike (DomainLogLipOneSpace U F) (closure (U : Set E)) F where
   coe := toFun
   coe_injective _ _ h := ext_on_open fun x hx ↦ congrFun h ⟨x, subset_closure hx⟩
+
 @[simp] theorem toFun_eq_coe (f : DomainLogLipOneSpace U F) : f.toFun = ⇑f := by rfl
+
 @[simp] theorem toBoundedContinuousFunction_apply (f : DomainLogLipOneSpace U F)
     (x : closure (U : Set E)) : f.toBoundedContinuousFunction x = f x := by rfl
+
 @[simp] theorem toFDeriv_apply (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     f.toFDeriv x = f.fderivLogLip x := by rfl
+
 @[ext] theorem ext {f g : DomainLogLipOneSpace U F} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 theorem toSubmodule_injective : Function.Injective
     (toSubmodule : DomainLogLipOneSpace U F → domainLogLipOneSubmodule U F) := by
   rintro ⟨_⟩ ⟨_⟩ rfl; rfl
 
 instance instZero : Zero (DomainLogLipOneSpace U F) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (DomainLogLipOneSpace U F) := ⟨fun f g ↦ ⟨f.1 + g.1⟩⟩
+
 instance instNeg : Neg (DomainLogLipOneSpace U F) := ⟨fun f ↦ ⟨-f.1⟩⟩
+
 instance instSub : Sub (DomainLogLipOneSpace U F) := ⟨fun f g ↦ ⟨f.1 - g.1⟩⟩
+
 instance instSMulReal : SMul ℝ (DomainLogLipOneSpace U F) := ⟨fun c f ↦ ⟨c • f.1⟩⟩
+
 instance instSMulNat : SMul ℕ (DomainLogLipOneSpace U F) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 instance instSMulInt : SMul ℤ (DomainLogLipOneSpace U F) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 @[simp] theorem toSubmodule_zero : (0 : DomainLogLipOneSpace U F).toSubmodule = 0 := by rfl
+
 @[simp] theorem toSubmodule_add (f g : DomainLogLipOneSpace U F) :
     (f + g).toSubmodule = f.toSubmodule + g.toSubmodule := by rfl
+
 @[simp] theorem toSubmodule_smul (c : ℝ) (f : DomainLogLipOneSpace U F) :
     (c • f).toSubmodule = c • f.toSubmodule := by rfl
+
 @[simp] theorem zero_apply (x : closure (U : Set E)) :
     (0 : DomainLogLipOneSpace U F) x = 0 := by rfl
+
 @[simp] theorem add_apply (f g : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     (f + g) x = f x + g x := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     (c • f) x = c • f x := by rfl
+
 instance instAddCommGroup : AddCommGroup (DomainLogLipOneSpace U F) :=
   Function.Injective.addCommGroup toSubmodule toSubmodule_injective toSubmodule_zero
     toSubmodule_add (fun _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 instance instModule : Module ℝ (DomainLogLipOneSpace U F) :=
   Function.Injective.module ℝ
     ({ toFun := toSubmodule, map_zero' := toSubmodule_zero, map_add' := toSubmodule_add } :
@@ -812,16 +946,20 @@ instance instModule : Module ℝ (DomainLogLipOneSpace U F) :=
 
 /-- The `LL^1` norm `‖u‖_∞ + ‖∇u‖_∞ + [∇u]_{LL}`. -/
 instance instNorm : Norm (DomainLogLipOneSpace U F) where norm f := ‖f.toSubmodule‖
+
 theorem norm_toSubmodule (f : DomainLogLipOneSpace U F) : ‖f‖ = ‖f.toSubmodule‖ := by rfl
+
 /-- Norm decomposition `‖f‖ = ‖f.toBoundedContinuousFunction‖ + ‖f.fderivLogLip‖`. -/
 theorem norm_eq (f : DomainLogLipOneSpace U F) :
     ‖f‖ = ‖f.toBoundedContinuousFunction‖ + ‖f.fderivLogLip‖ := by
   change ‖f.toSubmodule.1‖ = _; rw [WithLp.prod_norm_eq_of_L1]; rfl
+
 /-- Full expanded norm `‖f‖ = ‖u‖_∞ + ‖∇u‖_∞ + [∇u]_{LL}`. -/
 theorem norm_eq_sum (f : DomainLogLipOneSpace U F) :
     ‖f‖ = ‖f.toBoundedContinuousFunction‖ + ‖f.fderivLogLip.toBoundedContinuousFunction‖ +
       nnLogLipNorm (f.fderivLogLip : closure (U : Set E) → E →L[ℝ] F) := by
   rw [norm_eq, LogLipSpace.norm_def, add_assoc]
+
 instance instNormedAddCommGroup : NormedAddCommGroup (DomainLogLipOneSpace U F) :=
   NormedAddCommGroup.ofCore (𝕜 := ℝ)
     { norm_nonneg f := norm_toSubmodule f ▸ norm_nonneg f.toSubmodule
@@ -831,6 +969,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (DomainLogLipOneSpace U F) 
         exact norm_add_le _ _
       norm_eq_zero_iff f := ⟨fun hf ↦ toSubmodule_injective
         (norm_eq_zero.mp (norm_toSubmodule f ▸ hf)), by rintro rfl; simp [norm_toSubmodule]⟩ }
+
 instance instNormedSpace : NormedSpace ℝ (DomainLogLipOneSpace U F) where
   norm_smul_le c f := by rw [norm_toSubmodule, toSubmodule_smul, norm_smul, norm_toSubmodule]
 
@@ -856,10 +995,13 @@ variable (u : closure (U : Set E) →ᵇ F) (du : DomainLogLipSpace U (E →L[�
 /-- Construct an element of `DomainLogLipOneSpace U F` from compatible `(u, ∇u)`. -/
 def mkOfBoundedContinuous : DomainLogLipOneSpace U F :=
   ⟨⟨WithLp.toLp 1 (u, du), (mem_domainLogLipOneSubmodule_iff _).mpr hderiv⟩⟩
+
 theorem mkOfBoundedContinuous_def : mkOfBoundedContinuous u du hderiv =
     ⟨⟨WithLp.toLp 1 (u, du), (mem_domainLogLipOneSubmodule_iff _).mpr hderiv⟩⟩ := by rfl
+
 @[simp] theorem mkOfBoundedContinuous_apply (x : closure (U : Set E)) :
     mkOfBoundedContinuous u du hderiv x = u x := by rfl
+
 @[simp] theorem fderivLogLip_mkOfBoundedContinuous :
     (mkOfBoundedContinuous u du hderiv).fderivLogLip = du := by rfl
 end Mk
@@ -881,6 +1023,7 @@ theorem contDiffOn (f : DomainLogLipOneSpace U F) :
   refine hcont.congr fun x hx ↦ ?_; dsimp only
   rw [ckExtendZero_of_mem U _ (subset_closure hx), LogLipSpace.toBoundedContinuousFunction_apply,
     ← toFDeriv_def, fderivWithin_of_isOpen U.isOpen hx, (f.hasFDerivAt hx).fderiv]
+
 theorem continuousOn_closure (f : DomainLogLipOneSpace U F) :
     ContinuousOn f.toAmbientFun (closure (U : Set E)) :=
   continuousOn_iff_continuous_domRestrict.mpr <| f.toBoundedContinuousFunction.continuous.congr
@@ -891,6 +1034,7 @@ private lemma iteratedFDeriv_zero_eq (f : DomainLogLipOneSpace U F) {x : E}
     (hx : x ∈ (U : Set E)) : _root_.iteratedFDeriv ℝ 0 f.toAmbientFun x =
       (continuousMultilinearCurryFin0 ℝ E F).symm (f ⟨x, subset_closure hx⟩) := by
   ext m; simp [f.toAmbientFun_of_mem (subset_closure hx)]
+
 private lemma iteratedFDeriv_one_eq (f : DomainLogLipOneSpace U F) {x : E}
     (hx : x ∈ (U : Set E)) : _root_.iteratedFDeriv ℝ 1 f.toAmbientFun x =
       (continuousMultilinearCurryFin1 ℝ E F).symm (f.toFDeriv ⟨x, subset_closure hx⟩) := by
@@ -1017,11 +1161,13 @@ def toDomainCkHolderSpaceL {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) :
           (continuousOn_closure _), toAmbientFun_of_mem _ (subset_closure hx)]⟩
     (logLipHolderBound α (diam (univ : Set (closure (U : Set E)))))
     (norm_toDomainCkHolder_le hU_conv hα0 hα1)
+
 theorem toDomainCkHolderSpaceL_def {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1)
     (f : DomainLogLipOneSpace U F) : toDomainCkHolderSpaceL hU_bdd hU_conv hα0 hα1 f =
       let _ := DomainCkHolderSpace.boundedSpace_closure hU_bdd
       DomainCkHolderSpace.ofContDiffOn hU_conv f.toAmbientFun (by simpa using f.contDiffOn)
         (bdd_iteratedFDeriv_le f) hα0 (holderOnWith_iteratedFDeriv_one hα1 f) := by rfl
+
 @[simp] theorem toDomainCkHolderSpaceL_apply {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1)
     (f : DomainLogLipOneSpace U F) (x : closure (U : Set E)) :
     toDomainCkHolderSpaceL hU_bdd hU_conv hα0 hα1 f x = f x := by
@@ -1036,11 +1182,13 @@ def toDomainCkHolderSpaceZeroCLM :
   (DomainCkHolderSpace.inclusionExponentL hU_bdd (by norm_num : (0 : ℝ≥0) ≤ 1 / 2)).comp
     (toDomainCkHolderSpaceL hU_bdd hU_conv (by norm_num : (0 : ℝ≥0) < 1 / 2)
       (by norm_num : (1 / 2 : ℝ≥0) < 1))
+
 theorem toDomainCkHolderSpaceZeroCLM_def :
     toDomainCkHolderSpaceZeroCLM (U := U) (F := F) hU_bdd hU_conv =
       (DomainCkHolderSpace.inclusionExponentL hU_bdd (by norm_num : (0 : ℝ≥0) ≤ 1 / 2)).comp
         (toDomainCkHolderSpaceL hU_bdd hU_conv (by norm_num : (0 : ℝ≥0) < 1 / 2)
           (by norm_num : (1 / 2 : ℝ≥0) < 1)) := by rfl
+
 @[simp] theorem toDomainCkHolderSpaceZeroCLM_apply (f : DomainLogLipOneSpace U F)
     (x : closure (U : Set E)) : toDomainCkHolderSpaceZeroCLM hU_bdd hU_conv f x = f x := by
   simp [toDomainCkHolderSpaceZeroCLM_def]

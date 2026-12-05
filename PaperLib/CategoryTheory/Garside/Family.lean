@@ -45,9 +45,11 @@ variable {C : Type u} [Category.{v} C]
 consisting of all isomorphisms together with all composites `s ≫ e` with `S s` and `IsIso e`. -/
 def sharp (S : MorphismProperty C) : MorphismProperty C :=
   fun X Y f ↦ IsIso f ∨ ∃ (Z : C) (s : X ⟶ Z) (e : Z ⟶ Y), S s ∧ IsIso e ∧ s ≫ e = f
+
 theorem sharp_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     sharp S f ↔ IsIso f ∨ ∃ (Z : C) (s : X ⟶ Z) (e : Z ⟶ Y), S s ∧ IsIso e ∧ s ≫ e = f :=
   Iff.rfl
+
 @[simp, grind =] theorem sharp_iff (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     sharp S f ↔ IsIso f ∨ ∃ (Z : C) (s : X ⟶ Z) (e : Z ⟶ Y), S s ∧ IsIso e ∧ s ≫ e = f :=
   Iff.rfl
@@ -55,10 +57,13 @@ theorem sharp_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
 /-- Every morphism property is contained in its right-invertible deformation `sharp S`. -/
 theorem le_sharp (S : MorphismProperty C) : S ≤ sharp S :=
   fun _ Y f hf ↦ Or.inr ⟨Y, f, 𝟙 Y, hf, inferInstance, Category.comp_id f⟩
+
 theorem sharp_of_mem {S : MorphismProperty C} {X Y : C} {f : X ⟶ Y} (hf : S f) : sharp S f :=
   le_sharp S f hf
+
 theorem sharp_of_isIso (S : MorphismProperty C) {X Y : C} (e : X ⟶ Y) [IsIso e] : sharp S e :=
   Or.inl ‹IsIso e›
+
 theorem sharp_id (S : MorphismProperty C) (X : C) : sharp S (𝟙 X) := sharp_of_isIso S (𝟙 X)
 
 theorem sharp_mono {S T : MorphismProperty C} (h : S ≤ T) : sharp S ≤ sharp T := by
@@ -94,9 +99,11 @@ theorem sharp_eq_sup_identities [HasNoNontrivialIso C] (S : MorphismProperty C) 
 def IsRightIsoClosed (S : MorphismProperty C) : Prop :=
   ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : X ⟶ Z),
     S f → RightIsoEquiv (Quiver.Star.mk f) (Quiver.Star.mk g) → S g
+
 theorem isRightIsoClosed_def (S : MorphismProperty C) :
     IsRightIsoClosed S ↔ ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : X ⟶ Z),
       S f → RightIsoEquiv (Quiver.Star.mk f) (Quiver.Star.mk g) → S g := Iff.rfl
+
 @[simp, grind =] theorem isRightIsoClosed_iff (S : MorphismProperty C) :
     IsRightIsoClosed S ↔ ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : X ⟶ Z),
       S f → RightIsoEquiv (Quiver.Star.mk f) (Quiver.Star.mk g) → S g := Iff.rfl
@@ -145,16 +152,22 @@ theorem sharp_eq_self_of_isRightIsoClosed {S : MorphismProperty C} (hS : IsRight
 def PathAll (P : MorphismProperty C) {X : C} : ∀ {Y : C}, Quiver.Path X Y → Prop
   | _, .nil => True
   | _, .cons p e => PathAll P p ∧ P e
+
 theorem pathAll_nil_def (P : MorphismProperty C) (X : C) :
     PathAll P (.nil : Quiver.Path X X) ↔ True := Iff.rfl
+
 @[simp] theorem pathAll_nil (P : MorphismProperty C) (X : C) :
     PathAll P (.nil : Quiver.Path X X) := trivial
+
 theorem pathAll_cons_def (P : MorphismProperty C) {X Y Z : C} (p : Quiver.Path X Y) (e : Y ⟶ Z) :
     PathAll P (p.cons e) ↔ PathAll P p ∧ P e := Iff.rfl
+
 @[simp, grind =] theorem pathAll_cons (P : MorphismProperty C) {X Y Z : C} (p : Quiver.Path X Y)
     (e : Y ⟶ Z) : PathAll P (p.cons e) ↔ PathAll P p ∧ P e := Iff.rfl
+
 @[simp, grind =] theorem pathAll_toPath (P : MorphismProperty C) {X Y : C} (e : X ⟶ Y) :
     PathAll P e.toPath ↔ P e := by simp [Quiver.Hom.toPath]
+
 @[simp, grind =] theorem pathAll_comp (P : MorphismProperty C) {X Y Z : C} (p : Quiver.Path X Y)
     (q : Quiver.Path Y Z) : PathAll P (p.comp q) ↔ PathAll P p ∧ PathAll P q := by
   induction q with
@@ -171,9 +184,11 @@ theorem PathAll.mono {P Q : MorphismProperty C} (h : P ≤ Q) {X Y : C} {p : Qui
 of a finite path `p` whose edges belong to `S`. -/
 def IsGenerating (S : MorphismProperty C) : Prop :=
   ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, PathAll S p ∧ composePath p = f
+
 theorem isGenerating_def (S : MorphismProperty C) :
     IsGenerating S ↔
       ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, PathAll S p ∧ composePath p = f := Iff.rfl
+
 @[simp, grind =] theorem isGenerating_iff (S : MorphismProperty C) :
     IsGenerating S ↔
       ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, PathAll S p ∧ composePath p = f := Iff.rfl
@@ -207,10 +222,12 @@ theorem isGenerating_of_quotient_arrows {V : Type u} [Quiver.{v} V] {R : HomRel 
 `s : W ⟶ U` with `S s`, `LeftDiv s (c ≫ x ≫ y)` implies `LeftDiv s (c ≫ x)`. -/
 def IsGreedyPair (S : MorphismProperty C) {X Y Z : C} (x : X ⟶ Y) (y : Y ⟶ Z) : Prop :=
   ∀ ⦃W U : C⦄ (c : W ⟶ X) (s : W ⟶ U), S s → LeftDiv s (c ≫ x ≫ y) → LeftDiv s (c ≫ x)
+
 theorem isGreedyPair_def (S : MorphismProperty C) {X Y Z : C} (x : X ⟶ Y) (y : Y ⟶ Z) :
     IsGreedyPair S x y ↔
       ∀ ⦃W U : C⦄ (c : W ⟶ X) (s : W ⟶ U), S s → LeftDiv s (c ≫ x ≫ y) → LeftDiv s (c ≫ x) :=
   Iff.rfl
+
 @[simp, grind =] theorem isGreedyPair_iff (S : MorphismProperty C) {X Y Z : C}
     (x : X ⟶ Y) (y : Y ⟶ Z) :
     IsGreedyPair S x y ↔
@@ -227,20 +244,27 @@ def IsGreedyPath (S : MorphismProperty C) {X : C} : ∀ {Y : C}, Quiver.Path X Y
   | _, .nil => True
   | _, .cons .nil _ => True
   | _, .cons (.cons p x) y => IsGreedyPath S (p.cons x) ∧ IsGreedyPair S x y
+
 theorem isGreedyPath_nil_def (S : MorphismProperty C) (X : C) :
     IsGreedyPath S (.nil : Quiver.Path X X) ↔ True := Iff.rfl
+
 @[simp] theorem isGreedyPath_nil (S : MorphismProperty C) (X : C) :
     IsGreedyPath S (.nil : Quiver.Path X X) := trivial
+
 theorem isGreedyPath_cons_nil_def (S : MorphismProperty C) {X Y : C} (x : X ⟶ Y) :
     IsGreedyPath S (Quiver.Path.nil.cons x) ↔ True := Iff.rfl
+
 @[simp] theorem isGreedyPath_cons_nil (S : MorphismProperty C) {X Y : C} (x : X ⟶ Y) :
     IsGreedyPath S (Quiver.Path.nil.cons x) := trivial
+
 theorem isGreedyPath_cons_cons_def (S : MorphismProperty C) {X Y Z W : C} (p : Quiver.Path X Y)
     (x : Y ⟶ Z) (y : Z ⟶ W) :
     IsGreedyPath S ((p.cons x).cons y) ↔ IsGreedyPath S (p.cons x) ∧ IsGreedyPair S x y := Iff.rfl
+
 @[simp, grind =] theorem isGreedyPath_cons_cons (S : MorphismProperty C) {X Y Z W : C}
     (p : Quiver.Path X Y) (x : Y ⟶ Z) (y : Z ⟶ W) :
     IsGreedyPath S ((p.cons x).cons y) ↔ IsGreedyPath S (p.cons x) ∧ IsGreedyPair S x y := Iff.rfl
+
 theorem isGreedyPath_toPath (S : MorphismProperty C) {X Y : C} (x : X ⟶ Y) :
     IsGreedyPath S x.toPath := trivial
 
@@ -282,8 +306,10 @@ theorem isGreedyPath_toPath_comp_toPath_comp {S : MorphismProperty C} {X Y Z W :
 /-- A path `p` in `C` is `S`-normal if it is `S`-greedy and every edge of `p` lies in `sharp S`. -/
 def IsNormalPath (S : MorphismProperty C) {X Y : C} (p : Quiver.Path X Y) : Prop :=
   IsGreedyPath S p ∧ PathAll (sharp S) p
+
 theorem isNormalPath_def (S : MorphismProperty C) {X Y : C} (p : Quiver.Path X Y) :
     IsNormalPath S p ↔ IsGreedyPath S p ∧ PathAll (sharp S) p := Iff.rfl
+
 @[simp, grind =] theorem isNormalPath_iff (S : MorphismProperty C) {X Y : C}
     (p : Quiver.Path X Y) : IsNormalPath S p ↔ IsGreedyPath S p ∧ PathAll (sharp S) p := Iff.rfl
 
@@ -291,10 +317,12 @@ theorem isNormalPath_def (S : MorphismProperty C) {X Y : C} (p : Quiver.Path X Y
 `S`-normal path decomposition `composePath p = f`. -/
 def IsGarsideFamily (S : MorphismProperty C) : Prop :=
   ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, IsNormalPath S p ∧ composePath p = f
+
 theorem isGarsideFamily_def (S : MorphismProperty C) :
     IsGarsideFamily S ↔
       ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, IsNormalPath S p ∧ composePath p = f :=
   Iff.rfl
+
 @[simp, grind =] theorem isGarsideFamily_iff (S : MorphismProperty C) :
     IsGarsideFamily S ↔
       ∀ ⦃X Y : C⦄ (f : X ⟶ Y), ∃ p : Quiver.Path X Y, IsNormalPath S p ∧ composePath p = f :=
@@ -317,10 +345,12 @@ variable {C : Type u} [Category.{v} C]
 `IsRightLcm f g m`, one has `E m`. -/
 def IsClosedUnderRightLcm (E : MorphismProperty C) : Prop :=
   ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (m : X ⟶ W), E f → E g → IsRightLcm f g m → E m
+
 theorem isClosedUnderRightLcm_def (E : MorphismProperty C) :
     IsClosedUnderRightLcm E ↔
       ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (m : X ⟶ W),
         E f → E g → IsRightLcm f g m → E m := Iff.rfl
+
 @[simp, grind =] theorem isClosedUnderRightLcm_iff (E : MorphismProperty C) :
     IsClosedUnderRightLcm E ↔
       ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (m : X ⟶ W),
@@ -349,10 +379,12 @@ theorem IsClosedUnderRightLcm.of_isIso {E : MorphismProperty C} (hE : IsClosedUn
 `IsRightCompl f g h`, one has `E h`. -/
 def IsClosedUnderRightCompl (E : MorphismProperty C) : Prop :=
   ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (h : Y ⟶ W), E f → E g → IsRightCompl f g h → E h
+
 theorem isClosedUnderRightCompl_def (E : MorphismProperty C) :
     IsClosedUnderRightCompl E ↔
       ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (h : Y ⟶ W),
         E f → E g → IsRightCompl f g h → E h := Iff.rfl
+
 @[simp, grind =] theorem isClosedUnderRightCompl_iff (E : MorphismProperty C) :
     IsClosedUnderRightCompl E ↔
       ∀ ⦃X Y Z W : C⦄ (f : X ⟶ Y) (g : X ⟶ Z) (h : Y ⟶ W),
@@ -362,11 +394,13 @@ theorem isClosedUnderRightCompl_def (E : MorphismProperty C) :
 def rightLcmComplClosure (S : MorphismProperty C) : MorphismProperty C :=
   sInf {E : MorphismProperty C |
     S ≤ E ∧ (∀ X : C, E (𝟙 X)) ∧ IsClosedUnderRightLcm E ∧ IsClosedUnderRightCompl E}
+
 theorem rightLcmComplClosure_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     rightLcmComplClosure S f ↔
       ∀ E : MorphismProperty C,
         S ≤ E ∧ (∀ Z : C, E (𝟙 Z)) ∧ IsClosedUnderRightLcm E ∧ IsClosedUnderRightCompl E → E f :=
   MorphismProperty.sInf_iff _ f
+
 @[simp, grind =] theorem rightLcmComplClosure_iff (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     rightLcmComplClosure S f ↔
       ∀ E : MorphismProperty C,
@@ -375,19 +409,23 @@ theorem rightLcmComplClosure_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y
 
 theorem le_rightLcmComplClosure (S : MorphismProperty C) : S ≤ rightLcmComplClosure S :=
   fun _ _ f hf ↦ (rightLcmComplClosure_iff S f).mpr fun _ hE ↦ hE.1 f hf
+
 theorem rightLcmComplClosure_id (S : MorphismProperty C) (X : C) :
     rightLcmComplClosure S (𝟙 X) :=
   (rightLcmComplClosure_iff S (𝟙 X)).mpr fun _ hE ↦ hE.2.1 X
+
 theorem isClosedUnderRightLcm_rightLcmComplClosure (S : MorphismProperty C) :
     IsClosedUnderRightLcm (rightLcmComplClosure S) :=
   fun _ _ _ _ f g m hf hg hm ↦ (rightLcmComplClosure_iff S m).mpr fun E hE ↦
     hE.2.2.1 f g m ((rightLcmComplClosure_iff S f).mp hf E hE)
       ((rightLcmComplClosure_iff S g).mp hg E hE) hm
+
 theorem isClosedUnderRightCompl_rightLcmComplClosure (S : MorphismProperty C) :
     IsClosedUnderRightCompl (rightLcmComplClosure S) :=
   fun _ _ _ _ f g h hf hg hh ↦ (rightLcmComplClosure_iff S h).mpr fun E hE ↦
     hE.2.2.2 f g h ((rightLcmComplClosure_iff S f).mp hf E hE)
       ((rightLcmComplClosure_iff S g).mp hg E hE) hh
+
 theorem rightLcmComplClosure_le_of_closed {S E : MorphismProperty C} (hSE : S ≤ E)
     (hid : ∀ X : C, E (𝟙 X)) (hlcm : IsClosedUnderRightLcm E) (hcompl : IsClosedUnderRightCompl E) :
     rightLcmComplClosure S ≤ E :=
@@ -396,11 +434,13 @@ theorem rightLcmComplClosure_le_of_closed {S E : MorphismProperty C} (hSE : S �
 /-- Closure of `S ∪ {𝟙}` under binary right-lcms. -/
 def rightLcmClosure (S : MorphismProperty C) : MorphismProperty C :=
   sInf {E : MorphismProperty C | S ≤ E ∧ (∀ X : C, E (𝟙 X)) ∧ IsClosedUnderRightLcm E}
+
 theorem rightLcmClosure_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     rightLcmClosure S f ↔
       ∀ E : MorphismProperty C,
         S ≤ E ∧ (∀ Z : C, E (𝟙 Z)) ∧ IsClosedUnderRightLcm E → E f :=
   MorphismProperty.sInf_iff _ f
+
 @[simp, grind =] theorem rightLcmClosure_iff (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     rightLcmClosure S f ↔
       ∀ E : MorphismProperty C,
@@ -409,16 +449,20 @@ theorem rightLcmClosure_def (S : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
 
 theorem le_rightLcmClosure (S : MorphismProperty C) : S ≤ rightLcmClosure S :=
   fun _ _ f hf ↦ (rightLcmClosure_iff S f).mpr fun _ hE ↦ hE.1 f hf
+
 theorem rightLcmClosure_id (S : MorphismProperty C) (X : C) : rightLcmClosure S (𝟙 X) :=
   (rightLcmClosure_iff S (𝟙 X)).mpr fun _ hE ↦ hE.2.1 X
+
 theorem isClosedUnderRightLcm_rightLcmClosure (S : MorphismProperty C) :
     IsClosedUnderRightLcm (rightLcmClosure S) :=
   fun _ _ _ _ f g m hf hg hm ↦ (rightLcmClosure_iff S m).mpr fun E hE ↦
     hE.2.2 f g m ((rightLcmClosure_iff S f).mp hf E hE)
       ((rightLcmClosure_iff S g).mp hg E hE) hm
+
 theorem rightLcmClosure_le_of_closed {S E : MorphismProperty C} (hSE : S ≤ E)
     (hid : ∀ X : C, E (𝟙 X)) (hlcm : IsClosedUnderRightLcm E) : rightLcmClosure S ≤ E :=
   sInf_le ⟨hSE, hid, hlcm⟩
+
 theorem rightLcmClosure_le_rightLcmComplClosure (S : MorphismProperty C) :
     rightLcmClosure S ≤ rightLcmComplClosure S :=
   rightLcmClosure_le_of_closed (le_rightLcmComplClosure S) (rightLcmComplClosure_id S)
@@ -819,6 +863,7 @@ def IsLeftLcmWitness (S : MorphismProperty C)
         PathAll (sharp S) u.2 ∧
         Quiver.Costar.mk (composePath u.2 ≫ t) = Quiver.Costar.mk (composePath v.2 ≫ s) ∧
         IsLeftLcm s t (composePath u.2 ≫ t)
+
 theorem isLeftLcmWitness_def (S : MorphismProperty C)
     (θ : ∀ ⦃Y W Z : C⦄, (Y ⟶ Z) → (W ⟶ Z) → Option (Σ X : C, Quiver.Path X W)) :
     IsLeftLcmWitness S θ ↔
@@ -830,6 +875,7 @@ theorem isLeftLcmWitness_def (S : MorphismProperty C)
             PathAll (sharp S) u.2 ∧
             Quiver.Costar.mk (composePath u.2 ≫ t) = Quiver.Costar.mk (composePath v.2 ≫ s) ∧
             IsLeftLcm s t (composePath u.2 ≫ t) := Iff.rfl
+
 @[simp, grind =] theorem isLeftLcmWitness_iff (S : MorphismProperty C)
     (θ : ∀ ⦃Y W Z : C⦄, (Y ⟶ Z) → (W ⟶ Z) → Option (Σ X : C, Quiver.Path X W)) :
     IsLeftLcmWitness S θ ↔
@@ -849,12 +895,14 @@ def IsShortLeftLcmWitness (S : MorphismProperty C)
   IsLeftLcmWitness S θ ∧
     ∀ ⦃Y W Z : C⦄ (s : Y ⟶ Z) (t : W ⟶ Z), sharp S s → sharp S t →
       ∀ u : Σ X : C, Quiver.Path X W, θ s t = some u → u.2.length ≤ 1
+
 theorem isShortLeftLcmWitness_def (S : MorphismProperty C)
     (θ : ∀ ⦃Y W Z : C⦄, (Y ⟶ Z) → (W ⟶ Z) → Option (Σ X : C, Quiver.Path X W)) :
     IsShortLeftLcmWitness S θ ↔
       IsLeftLcmWitness S θ ∧
         ∀ ⦃Y W Z : C⦄ (s : Y ⟶ Z) (t : W ⟶ Z), sharp S s → sharp S t →
           ∀ u : Σ X : C, Quiver.Path X W, θ s t = some u → u.2.length ≤ 1 := Iff.rfl
+
 @[simp, grind =] theorem isShortLeftLcmWitness_iff (S : MorphismProperty C)
     (θ : ∀ ⦃Y W Z : C⦄, (Y ⟶ Z) → (W ⟶ Z) → Option (Σ X : C, Quiver.Path X W)) :
     IsShortLeftLcmWitness S θ ↔
@@ -870,6 +918,7 @@ def IsPerfectGarsideFamily (S : MorphismProperty C) : Prop :=
       IsShortLeftLcmWitness S θ ∧
         ∀ ⦃Y W Z : C⦄ (s : Y ⟶ Z) (t : W ⟶ Z), sharp S s → sharp S t →
           ∀ u : Σ X : C, Quiver.Path X W, θ s t = some u → sharp S (composePath u.2 ≫ t)
+
 theorem isPerfectGarsideFamily_def (S : MorphismProperty C) :
     IsPerfectGarsideFamily S ↔
       IsGarsideFamily S ∧
@@ -878,6 +927,7 @@ theorem isPerfectGarsideFamily_def (S : MorphismProperty C) :
             ∀ ⦃Y W Z : C⦄ (s : Y ⟶ Z) (t : W ⟶ Z), sharp S s → sharp S t →
               ∀ u : Σ X : C, Quiver.Path X W, θ s t = some u → sharp S (composePath u.2 ≫ t) :=
   Iff.rfl
+
 @[simp, grind =] theorem isPerfectGarsideFamily_iff (S : MorphismProperty C) :
     IsPerfectGarsideFamily S ↔
       IsGarsideFamily S ∧
@@ -995,10 +1045,13 @@ variable {C : Type u} [Category.{v} C]
 left-divisor `d : X ⟶ W` of `f` and `g` is an isomorphism. -/
 def LeftCoprime {X Y Z : C} (f : X ⟶ Y) (g : X ⟶ Z) : Prop :=
   ∀ ⦃W : C⦄ (d : X ⟶ W), LeftDiv d f → LeftDiv d g → IsIso d
+
 theorem leftCoprime_def {X Y Z : C} (f : X ⟶ Y) (g : X ⟶ Z) :
     LeftCoprime f g ↔ ∀ ⦃W : C⦄ (d : X ⟶ W), LeftDiv d f → LeftDiv d g → IsIso d := Iff.rfl
+
 @[simp, grind =] theorem leftCoprime_iff {X Y Z : C} (f : X ⟶ Y) (g : X ⟶ Z) :
     LeftCoprime f g ↔ ∀ ⦃W : C⦄ (d : X ⟶ W), LeftDiv d f → LeftDiv d g → IsIso d := Iff.rfl
+
 theorem LeftCoprime.symm {X Y Z : C} {f : X ⟶ Y} {g : X ⟶ Z} (h : LeftCoprime f g) :
     LeftCoprime g f := fun _ d hg hf ↦ h d hf hg
 
@@ -1006,10 +1059,13 @@ theorem LeftCoprime.symm {X Y Z : C} {f : X ⟶ Y} {g : X ⟶ Z} (h : LeftCoprim
 right-divisor `d : W ⟶ Z` of `f` and `g` is an isomorphism. -/
 def RightCoprime {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) : Prop :=
   ∀ ⦃W : C⦄ (d : W ⟶ Z), RightDiv d f → RightDiv d g → IsIso d
+
 theorem rightCoprime_def {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) :
     RightCoprime f g ↔ ∀ ⦃W : C⦄ (d : W ⟶ Z), RightDiv d f → RightDiv d g → IsIso d := Iff.rfl
+
 @[simp, grind =] theorem rightCoprime_iff {X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) :
     RightCoprime f g ↔ ∀ ⦃W : C⦄ (d : W ⟶ Z), RightDiv d f → RightDiv d g → IsIso d := Iff.rfl
+
 theorem RightCoprime.symm {X Y Z : C} {f : X ⟶ Z} {g : Y ⟶ Z} (h : RightCoprime f g) :
     RightCoprime g f := fun _ d hg hf ↦ h d hf hg
 
@@ -1102,9 +1158,11 @@ reverse: `p = u ≫ α ≫ v` and `q = u ≫ β ≫ v` with `R α β ∨ R β α
 def ElemStep (R : HomRel C) : HomRel C :=
   fun X Y p q ↦ ∃ (A B : C) (u : X ⟶ A) (α β : A ⟶ B) (v : B ⟶ Y),
     (R α β ∨ R β α) ∧ p = u ≫ α ≫ v ∧ q = u ≫ β ≫ v
+
 theorem elemStep_def (R : HomRel C) {X Y : C} (p q : X ⟶ Y) :
     ElemStep R p q ↔ ∃ (A B : C) (u : X ⟶ A) (α β : A ⟶ B) (v : B ⟶ Y),
       (R α β ∨ R β α) ∧ p = u ≫ α ≫ v ∧ q = u ≫ β ≫ v := Iff.rfl
+
 @[simp, grind =] theorem elemStep_iff (R : HomRel C) {X Y : C} (p q : X ⟶ Y) :
     ElemStep R p q ↔ ∃ (A B : C) (u : X ⟶ A) (α β : A ⟶ B) (v : B ⟶ Y),
       (R α β ∨ R β α) ∧ p = u ≫ α ≫ v ∧ q = u ≫ β ≫ v := Iff.rfl
@@ -1131,12 +1189,16 @@ theorem ElemStep.comp_right {R : HomRel C} {X Y Z : C} {p q : X ⟶ Y} (w : Y �
 def ElemStepN (R : HomRel C) : ℕ → HomRel C
   | 0, _, _, p, q => p = q
   | n + 1, _, _, p, q => ∃ r, ElemStepN R n p r ∧ ElemStep R r q
+
 theorem elemStepN_zero_def (R : HomRel C) {X Y : C} (p q : X ⟶ Y) :
     ElemStepN R 0 p q ↔ p = q := Iff.rfl
+
 @[simp, grind =] theorem elemStepN_zero (R : HomRel C) {X Y : C} (p q : X ⟶ Y) :
     ElemStepN R 0 p q ↔ p = q := Iff.rfl
+
 theorem elemStepN_succ_def (R : HomRel C) (n : ℕ) {X Y : C} (p q : X ⟶ Y) :
     ElemStepN R (n + 1) p q ↔ ∃ r, ElemStepN R n p r ∧ ElemStep R r q := Iff.rfl
+
 @[simp, grind =] theorem elemStepN_succ (R : HomRel C) (n : ℕ) {X Y : C} (p q : X ⟶ Y) :
     ElemStepN R (n + 1) p q ↔ ∃ r, ElemStepN R n p r ∧ ElemStep R r q := Iff.rfl
 
@@ -1207,11 +1269,13 @@ def HasQuadraticIsoperimetric {V : Type u} [Quiver.{v} V] (R : HomRel (Paths V))
   ∃ K : ℕ, ∀ ⦃X Y : Paths V⦄ (p q : X ⟶ Y),
     (CategoryTheory.Quotient.functor R).map p = (CategoryTheory.Quotient.functor R).map q →
       ∃ n : ℕ, n ≤ K * (pathsLength p + pathsLength q) ^ 2 ∧ ElemStepN R n p q
+
 theorem hasQuadraticIsoperimetric_def {V : Type u} [Quiver.{v} V] (R : HomRel (Paths V)) :
     HasQuadraticIsoperimetric R ↔
       ∃ K : ℕ, ∀ ⦃X Y : Paths V⦄ (p q : X ⟶ Y),
         (CategoryTheory.Quotient.functor R).map p = (CategoryTheory.Quotient.functor R).map q →
           ∃ n : ℕ, n ≤ K * (pathsLength p + pathsLength q) ^ 2 ∧ ElemStepN R n p q := Iff.rfl
+
 @[simp, grind =] theorem hasQuadraticIsoperimetric_iff {V : Type u} [Quiver.{v} V]
     (R : HomRel (Paths V)) :
     HasQuadraticIsoperimetric R ↔

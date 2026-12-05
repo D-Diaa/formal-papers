@@ -57,6 +57,7 @@ open scoped ENNReal NNReal Real ComplexConjugate InnerProductSpace
 namespace Complex.PolydiscDirichletSpace
 
 scoped instance instFactZeroLtTwoReal : Fact (0 < (2 : ℝ)) := ⟨by norm_num⟩
+
 scoped instance instFactOneLeTwoReal : Fact (1 ≤ (2 : ℝ)) := ⟨by norm_num⟩
 
 end Complex.PolydiscDirichletSpace

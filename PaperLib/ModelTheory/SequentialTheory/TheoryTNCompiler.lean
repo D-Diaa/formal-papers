@@ -441,10 +441,13 @@ section Delta0TowerCompiler
 /-- Pure $\Delta_0$-formula asserting `x = 0` via `(∀ y < x) ⊥`. -/
 def isZeroFormula {α : Type*} {k : ℕ} (x : α ⊕ Fin k) : Language.tn.BoundedFormula α k :=
   tnBdAllLt (Term.var x) ⊥
+
 theorem isZeroFormula_def {α : Type*} {k : ℕ} (x : α ⊕ Fin k) :
     isZeroFormula x = tnBdAllLt (Term.var x) ⊥ := by rw [isZeroFormula]
+
 theorem isPureDelta0_isZeroFormula {α : Type*} {k : ℕ} (x : α ⊕ Fin k) :
     (isZeroFormula x).IsPureDelta0 := by rw [isZeroFormula_def]; exact .bdAllLt x .falsum
+
 @[simp, grind =] theorem realize_isZeroFormula_iff {α : Type*} {k : ℕ}
     (x : α ⊕ Fin k) (v : α → ℕ) (xs : Fin k → ℕ) :
     (isZeroFormula x).Realize v xs ↔ Sum.elim v xs x = 0 := by
@@ -461,9 +464,11 @@ private lemma sum_elim_map_castSucc {α : Type*} {k : ℕ} (v : α → ℕ) (xs 
 def isOneFormula {α : Type*} {k : ℕ} (x : α ⊕ Fin k) : Language.tn.BoundedFormula α k :=
   tnBdExLt (Term.var x) (isZeroFormula (Sum.inr (Fin.last k)) ⊓
     (tnSucc (&(Fin.last k)) =' Term.var (Sum.map id Fin.castSucc x)))
+
 theorem isOneFormula_def {α : Type*} {k : ℕ} (x : α ⊕ Fin k) :
     isOneFormula x = tnBdExLt (Term.var x) (isZeroFormula (Sum.inr (Fin.last k)) ⊓
       (tnSucc (&(Fin.last k)) =' Term.var (Sum.map id Fin.castSucc x))) := by rw [isOneFormula]
+
 theorem isPureDelta0_isOneFormula {α : Type*} {k : ℕ} (x : α ⊕ Fin k) :
     (isOneFormula x).IsPureDelta0 := by
   rw [isOneFormula_def]; exact .bdExLt x ((isPureDelta0_isZeroFormula _).inf (.succEq _ _))
@@ -1136,6 +1141,7 @@ def tnNumeralFormulaAt : ∀ {k : ℕ}, Fin k → ℕ → Language.tn.BoundedFor
 
 theorem tnNumeralFormulaAt_zero {k : ℕ} (x : Fin k) :
     tnNumeralFormulaAt x 0 = tnBdAllLt (&x) ⊥ := by rw [tnNumeralFormulaAt]
+
 theorem tnNumeralFormulaAt_succ {k : ℕ} (x : Fin k) (n : ℕ) :
     tnNumeralFormulaAt x (n + 1) = tnBdExLt (&x) (tnNumeralFormulaAt (Fin.last k) n ⊓
       (tnSucc (&(Fin.last k)) =' &(Fin.castSucc x))) := by rw [tnNumeralFormulaAt]

@@ -142,17 +142,22 @@ def unitsToNatIso (u : (_root_.CategoryTheory.CatCenter C)ˣ) : 𝟭 C ≅ 𝟭 
 
 theorem unitsToNatIso_def (u : (_root_.CategoryTheory.CatCenter C)ˣ) :
     unitsToNatIso u = (Aut.unitsEndEquivAut (X := 𝟭 C) u).asIso := by rfl
+
 @[simp, grind =] theorem unitsToNatIso_hom_app (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (X : C) :
     (unitsToNatIso u).hom.app X = u.val.app X := by rfl
+
 @[simp, grind =] theorem unitsToNatIso_inv_app (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (X : C) :
     (unitsToNatIso u).inv.app X = (u⁻¹).val.app X := by rfl
+
 @[simp, grind =] theorem unitsToNatIso_one :
     unitsToNatIso (1 : (_root_.CategoryTheory.CatCenter C)ˣ) = Iso.refl (𝟭 C) := by ext X; rfl
+
 @[simp, grind =] theorem unitsToNatIso_mul (u v : (_root_.CategoryTheory.CatCenter C)ˣ) :
     unitsToNatIso (u * v) = unitsToNatIso u ≪≫ unitsToNatIso v := by
   ext X; exact _root_.CategoryTheory.CatCenter.mul_app u.val v.val X
+
 @[simp, grind =] theorem unitsToNatIso_inv (u : (_root_.CategoryTheory.CatCenter C)ˣ) :
     unitsToNatIso u⁻¹ = (unitsToNatIso u).symm := by ext X; rfl
 
@@ -163,12 +168,16 @@ def natIsoToUnits (α : 𝟭 C ≅ 𝟭 C) : (_root_.CategoryTheory.CatCenter C)
 
 theorem natIsoToUnits_def (α : 𝟭 C ≅ 𝟭 C) :
     natIsoToUnits α = (Aut.unitsEndEquivAut (X := 𝟭 C)).symm (Aut.of α) := by rfl
+
 @[simp, grind =] theorem natIsoToUnits_val_app (α : 𝟭 C ≅ 𝟭 C) (X : C) :
     (natIsoToUnits α).val.app X = α.hom.app X := by rfl
+
 @[simp, grind =] theorem natIsoToUnits_inv_val_app (α : 𝟭 C ≅ 𝟭 C) (X : C) :
     ((natIsoToUnits α)⁻¹).val.app X = α.inv.app X := by rfl
+
 @[simp, grind =] theorem unitsToNatIso_natIsoToUnits (α : 𝟭 C ≅ 𝟭 C) :
     unitsToNatIso (natIsoToUnits α) = α := by ext X; rfl
+
 @[simp, grind =] theorem natIsoToUnits_unitsToNatIso (u : (_root_.CategoryTheory.CatCenter C)ˣ) :
     natIsoToUnits (unitsToNatIso u) = u := by ext X; rfl
 
@@ -212,8 +221,10 @@ variable {C : Type u} [Category.{v} C] [HasShift C ℤ]
 def toIso (t : TwoPeriodicStructure C) (X : C) : X ≅ X⟦(2 : ℤ)⟧ := t.iso.app X
 
 theorem toIso_def (t : TwoPeriodicStructure C) (X : C) : t.toIso X = t.iso.app X := by rfl
+
 @[simp, grind =] theorem toIso_hom (t : TwoPeriodicStructure C) (X : C) :
     (t.toIso X).hom = t.iso.hom.app X := by rfl
+
 @[simp, grind =] theorem toIso_inv (t : TwoPeriodicStructure C) (X : C) :
     (t.toIso X).inv = t.iso.inv.app X := by rfl
 
@@ -229,6 +240,7 @@ theorem isoEvenShift_def (t : TwoPeriodicStructure C) (n : ℤ) :
     t.isoEvenShift n =
       ((shiftFunctor C (2 * n)).rightUnitor.symm ≪≫
         ((shiftFunctor C (2 : ℤ)).rightUnitor ≪≫ t.iso.symm).periodicityZPow n).symm := by rfl
+
 @[simp, grind =] theorem isoEvenShift_zero (t : TwoPeriodicStructure C) :
     t.isoEvenShift 0 = (shiftFunctorZero' C (2 * 0) (mul_zero 2)).symm := by
   ext X; simp [isoEvenShift, Iso.periodicityZPow_zero]
@@ -274,8 +286,10 @@ variable {C : Type u} [Category.{v} C] [HasShift C ℤ] {Λ : C ⥤ C}
 def toIso (t : TwistedTwoPeriodicStructure C Λ) (X : C) : X ≅ (Λ.obj X)⟦(2 : ℤ)⟧ := t.iso.app X
 
 theorem toIso_def (t : TwistedTwoPeriodicStructure C Λ) (X : C) : t.toIso X = t.iso.app X := by rfl
+
 @[simp, grind =] theorem toIso_hom (t : TwistedTwoPeriodicStructure C Λ) (X : C) :
     (t.toIso X).hom = t.iso.hom.app X := by rfl
+
 @[simp, grind =] theorem toIso_inv (t : TwistedTwoPeriodicStructure C Λ) (X : C) :
     (t.toIso X).inv = t.iso.inv.app X := by rfl
 
@@ -289,6 +303,7 @@ def equivTwoPeriodicId : TwistedTwoPeriodicStructure C (𝟭 C) ≃ TwoPeriodicS
 
 @[simp, grind =] theorem equivTwoPeriodicId_apply (t : TwistedTwoPeriodicStructure C (𝟭 C)) :
     equivTwoPeriodicId t = ⟨t.iso ≪≫ (shiftFunctor C (2 : ℤ)).leftUnitor⟩ := by rfl
+
 @[simp, grind =] theorem equivTwoPeriodicId_symm_apply (t : TwoPeriodicStructure C) :
     equivTwoPeriodicId.symm t = ⟨t.iso ≪≫ (shiftFunctor C (2 : ℤ)).leftUnitor.symm⟩ := by rfl
 
@@ -308,10 +323,12 @@ def untwistEquiv (e : 𝟭 C ≅ Λ) : TwistedTwoPeriodicStructure C Λ ≃ TwoP
     untwistEquiv e t =
       ⟨t.iso ≪≫ Functor.isoWhiskerRight e.symm (shiftFunctor C (2 : ℤ)) ≪≫
         (shiftFunctor C (2 : ℤ)).leftUnitor⟩ := by rfl
+
 @[simp, grind =] theorem untwistEquiv_symm_apply (e : 𝟭 C ≅ Λ) (t : TwoPeriodicStructure C) :
     (untwistEquiv e).symm t =
       ⟨t.iso ≪≫ (shiftFunctor C (2 : ℤ)).leftUnitor.symm ≪≫
         Functor.isoWhiskerRight e (shiftFunctor C (2 : ℤ))⟩ := by rfl
+
 /-- Untwisting along `Iso.refl (𝟭 C)` recovers `equivTwoPeriodicId`. -/
 @[simp, grind =] theorem untwistEquiv_refl :
     untwistEquiv (Iso.refl (𝟭 C)) = equivTwoPeriodicId := by ext t X; simp
@@ -328,6 +345,7 @@ instance instSMulCatCenterUnits :
 theorem smul_def (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t : TwistedTwoPeriodicStructure C Λ) :
     u • t = ⟨CatCenter.unitsToNatIso u ≪≫ t.iso⟩ := by rfl
+
 @[simp, grind =] theorem smul_iso (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t : TwistedTwoPeriodicStructure C Λ) :
     (u • t).iso = CatCenter.unitsToNatIso u ≪≫ t.iso := by rfl
@@ -346,24 +364,32 @@ def diff (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) : (_root_.CategoryTheory
 
 theorem diff_def (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) :
     diff t₁ t₂ = CatCenter.natIsoToUnits (t₁.iso ≪≫ t₂.iso.symm) := by rfl
+
 @[simp, grind =] theorem diff_val_app (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) (X : C) :
     (diff t₁ t₂).val.app X = t₁.iso.hom.app X ≫ t₂.iso.inv.app X := by rfl
+
 @[simp, grind =] theorem diff_smul (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) :
     diff t₁ t₂ • t₂ = t₁ := by ext X; simp
+
 @[simp, grind =] theorem diff_smul_left (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t : TwistedTwoPeriodicStructure C Λ) :
     diff (u • t) t = u := by ext X; simp
+
 @[simp, grind =] theorem diff_self (t : TwistedTwoPeriodicStructure C Λ) : diff t t = 1 := by
   ext X; simp
+
 theorem diff_symm (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) :
     diff t₂ t₁ = (diff t₁ t₂)⁻¹ := by ext X; simp [diff]
+
 theorem diff_mul_diff (t₁ t₂ t₃ : TwistedTwoPeriodicStructure C Λ) :
     diff t₁ t₂ * diff t₂ t₃ = diff t₁ t₃ := by
   ext X; simp [_root_.CategoryTheory.CatCenter.mul_app]
+
 theorem smul_eq_iff (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) :
     u • t₂ = t₁ ↔ u = diff t₁ t₂ :=
   ⟨fun h ↦ by rw [← h, diff_smul_left], fun h ↦ by rw [h, diff_smul]⟩
+
 /-- The `(_root_.CategoryTheory.CatCenter C)ˣ`-action on `TwistedTwoPeriodicStructure C Λ` is
 free. -/
 theorem smul_right_injective (t : TwistedTwoPeriodicStructure C Λ) :
@@ -371,6 +397,7 @@ theorem smul_right_injective (t : TwistedTwoPeriodicStructure C Λ) :
       (· • t : (_root_.CategoryTheory.CatCenter C)ˣ → TwistedTwoPeriodicStructure C Λ) := by
   intro u v huv; dsimp only at huv
   have h1 := diff_smul_left u t; rw [huv, diff_smul_left] at h1; exact h1.symm
+
 /-- `TwistedTwoPeriodicStructure C Λ` is a free and transitive
 `(_root_.CategoryTheory.CatCenter C)ˣ`-torsor. -/
 theorem existsUnique_smul_eq (t₁ t₂ : TwistedTwoPeriodicStructure C Λ) :
@@ -391,6 +418,7 @@ instance instSMulCatCenterUnits :
 
 theorem smul_def (u : (_root_.CategoryTheory.CatCenter C)ˣ) (t : TwoPeriodicStructure C) :
     u • t = ⟨CatCenter.unitsToNatIso u ≪≫ t.iso⟩ := by rfl
+
 @[simp, grind =] theorem smul_iso (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t : TwoPeriodicStructure C) :
     (u • t).iso = CatCenter.unitsToNatIso u ≪≫ t.iso := by rfl
@@ -409,28 +437,37 @@ def diff (t₁ t₂ : TwoPeriodicStructure C) : (_root_.CategoryTheory.CatCenter
 
 theorem diff_def (t₁ t₂ : TwoPeriodicStructure C) :
     diff t₁ t₂ = CatCenter.natIsoToUnits (t₁.iso ≪≫ t₂.iso.symm) := by rfl
+
 @[simp, grind =] theorem diff_val_app (t₁ t₂ : TwoPeriodicStructure C) (X : C) :
     (diff t₁ t₂).val.app X = t₁.iso.hom.app X ≫ t₂.iso.inv.app X := by rfl
+
 @[simp, grind =] theorem diff_smul (t₁ t₂ : TwoPeriodicStructure C) :
     diff t₁ t₂ • t₂ = t₁ := by ext X; simp
+
 @[simp, grind =] theorem diff_smul_left (u : (_root_.CategoryTheory.CatCenter C)ˣ)
     (t : TwoPeriodicStructure C) :
     diff (u • t) t = u := by ext X; simp
+
 @[simp, grind =] theorem diff_self (t : TwoPeriodicStructure C) : diff t t = 1 := by ext X; simp
+
 theorem diff_symm (t₁ t₂ : TwoPeriodicStructure C) :
     diff t₂ t₁ = (diff t₁ t₂)⁻¹ := by ext X; simp [diff]
+
 theorem diff_mul_diff (t₁ t₂ t₃ : TwoPeriodicStructure C) :
     diff t₁ t₂ * diff t₂ t₃ = diff t₁ t₃ := by
   ext X; simp [_root_.CategoryTheory.CatCenter.mul_app]
+
 theorem smul_eq_iff (u : (_root_.CategoryTheory.CatCenter C)ˣ) (t₁ t₂ : TwoPeriodicStructure C) :
     u • t₂ = t₁ ↔ u = diff t₁ t₂ :=
   ⟨fun h ↦ by rw [← h, diff_smul_left], fun h ↦ by rw [h, diff_smul]⟩
+
 /-- The `(_root_.CategoryTheory.CatCenter C)ˣ`-action on `TwoPeriodicStructure C` is free. -/
 theorem smul_right_injective (t : TwoPeriodicStructure C) :
     Function.Injective
       (· • t : (_root_.CategoryTheory.CatCenter C)ˣ → TwoPeriodicStructure C) := by
   intro u v huv; dsimp only at huv
   have h1 := diff_smul_left u t; rw [huv, diff_smul_left] at h1; exact h1.symm
+
 /-- `TwoPeriodicStructure C` is a free and transitive
 `(_root_.CategoryTheory.CatCenter C)ˣ`-torsor. -/
 theorem existsUnique_smul_eq (t₁ t₂ : TwoPeriodicStructure C) :

@@ -157,6 +157,7 @@ def unitCoboundary (a : G → Lˣ) (ha : a 1 = 1) : WeakTwoCocycle G L where
 theorem unitCoboundary_def (a : G → Lˣ) (ha : a 1 = 1) :
     (unitCoboundary a ha).toFun =
       fun σ τ ↦ (a σ : L) * (σ • (a τ : L)) * (↑(a (σ * τ))⁻¹ : L) := (rfl)
+
 @[simp, grind =] theorem unitCoboundary_toFun (a : G → Lˣ) (ha : a 1 = 1) (σ τ : G) :
     (unitCoboundary a ha).toFun σ τ = (a σ : L) * (σ • (a τ : L)) * (↑(a (σ * τ))⁻¹ : L) := (rfl)
 
@@ -169,6 +170,7 @@ theorem unitCoboundary_def (a : G → Lˣ) (ha : a 1 = 1) :
 
 @[simp] theorem unitCoboundary_one (ha : (1 : G → Lˣ) 1 = 1) :
     unitCoboundary (1 : G → Lˣ) ha = 1 := by ext; simp
+
 @[simp] theorem unitCoboundary_mul (a₁ a₂ : G → Lˣ) (ha₁ : a₁ 1 = 1) (ha₂ : a₂ 1 = 1)
     (ha₁₂ : (a₁ * a₂) 1 = 1) :
     unitCoboundary (a₁ * a₂) ha₁₂ = unitCoboundary a₁ ha₁ * unitCoboundary a₂ ha₂ := by
@@ -197,9 +199,11 @@ def unitCoboundarySubmonoid : Submonoid (WeakTwoCocycle G L) where
 
 theorem unitCoboundarySubmonoid_def : (unitCoboundarySubmonoid G L : Set (WeakTwoCocycle G L)) =
     {b | ∃ (a : G → Lˣ) (ha : a 1 = 1), b = unitCoboundary a ha} := (rfl)
+
 @[grind =] theorem mem_unitCoboundarySubmonoid_iff {b : WeakTwoCocycle G L} :
     b ∈ unitCoboundarySubmonoid G L ↔
       ∃ (a : G → Lˣ) (ha : a 1 = 1), b = unitCoboundary a ha := Iff.rfl
+
 /-- Every normalized unit coboundary belongs to `unitCoboundarySubmonoid G L`. -/
 @[simp] theorem unitCoboundary_mem_unitCoboundarySubmonoid (a : G → Lˣ) (ha : a 1 = 1) :
     unitCoboundary a ha ∈ unitCoboundarySubmonoid G L := ⟨a, ha, rfl⟩
@@ -239,6 +243,7 @@ def unitCoboundarySubgroup : Subgroup (WeakTwoCocycle G L)ˣ where
 
 theorem unitCoboundarySubgroup_def : (unitCoboundarySubgroup G L : Set (WeakTwoCocycle G L)ˣ) =
     {u : (WeakTwoCocycle G L)ˣ | (u : WeakTwoCocycle G L) ∈ unitCoboundarySubmonoid G L} := (rfl)
+
 @[simp, grind =] theorem mem_unitCoboundarySubgroup_iff {u : (WeakTwoCocycle G L)ˣ} :
     u ∈ unitCoboundarySubgroup G L ↔ (u : WeakTwoCocycle G L) ∈ unitCoboundarySubmonoid G L :=
   Iff.rfl
@@ -380,22 +385,27 @@ noncomputable def coboundaryAlgEquiv (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwo
     (σ : G) : coboundaryAlgEquiv K a ha f (basis K (WeakTwoCocycle.unitCoboundary a ha * f) σ) =
       (a σ : L) • basis K f σ := by
   change toCoboundaryAlgHom K a ha f _ = _; rw [toCoboundaryAlgHom, lift_basis]
+
 @[simp] theorem coboundaryAlgEquiv_inc (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwoCocycle G L)
     (x : L) : coboundaryAlgEquiv K a ha f (inc K (WeakTwoCocycle.unitCoboundary a ha * f) x) =
       inc K f x := by
   change toCoboundaryAlgHom K a ha f _ = _; rw [toCoboundaryAlgHom, lift_inc]
+
 @[simp] theorem coboundaryAlgEquiv_smul (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwoCocycle G L)
     (x : L) (z : WeakCrossedProduct K L G (WeakTwoCocycle.unitCoboundary a ha * f)) :
     coboundaryAlgEquiv K a ha f (x • z) = x • coboundaryAlgEquiv K a ha f z := by
   rw [smul_def, map_mul, coboundaryAlgEquiv_inc, ← smul_def]
+
 @[simp] theorem coboundaryAlgEquiv_symm_basis (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwoCocycle G L)
     (σ : G) : (coboundaryAlgEquiv K a ha f).symm (basis K f σ) =
       (↑(a σ)⁻¹ : L) • basis K (WeakTwoCocycle.unitCoboundary a ha * f) σ := by
   change fromCoboundaryAlgHom K a ha f _ = _; rw [fromCoboundaryAlgHom, lift_basis]
+
 @[simp] theorem coboundaryAlgEquiv_symm_inc (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwoCocycle G L)
     (x : L) : (coboundaryAlgEquiv K a ha f).symm (inc K f x) =
       inc K (WeakTwoCocycle.unitCoboundary a ha * f) x := by
   change fromCoboundaryAlgHom K a ha f _ = _; rw [fromCoboundaryAlgHom, lift_inc]
+
 @[simp] theorem coboundaryAlgEquiv_symm_smul (a : G → Lˣ) (ha : a 1 = 1) (f : WeakTwoCocycle G L)
     (x : L) (z : WeakCrossedProduct K L G f) :
     (coboundaryAlgEquiv K a ha f).symm (x • z) = x • (coboundaryAlgEquiv K a ha f).symm z := by
@@ -420,8 +430,10 @@ variable (G : Type w) (S : Type v) [Group G] [CommRing S] [IsDomain S] [MulSemir
 /-- The submonoid `Z²(G, S \ {0}) ⊆ Z²_w(G, S)` of nowhere-zero normalized weak `2`-cocycles. -/
 def nonzeroSubmonoid : Submonoid (WeakTwoCocycle G S) :=
   ⟨⟨{f | f.IsNonzero}, (·.mul ·)⟩, isNonzero_one⟩
+
 theorem nonzeroSubmonoid_def :
     (nonzeroSubmonoid G S : Set (WeakTwoCocycle G S)) = {f | f.IsNonzero} := (rfl)
+
 variable {G S} in
 @[simp, grind =] theorem mem_nonzeroSubmonoid_iff {f : WeakTwoCocycle G S} :
     f ∈ nonzeroSubmonoid G S ↔ f.IsNonzero := Iff.rfl
@@ -568,8 +580,10 @@ section DefectPow
 variable {G : Type w} {S : Type v} [MulOneClass G] [Monoid S]
 /-- The uniformizer-power defect map `ε_r(σ, τ) = π ^ r.defect σ τ`. -/
 def defectPow (π : S) (r : Group.SubadditiveMap G) (σ τ : G) : S := π ^ r.defect σ τ
+
 theorem defectPow_def (π : S) (r : Group.SubadditiveMap G) :
     defectPow π r = fun σ τ ↦ π ^ r.defect σ τ := (rfl)
+
 @[simp, grind =] theorem defectPow_apply (π : S) (r : Group.SubadditiveMap G) (σ τ : G) :
     defectPow π r σ τ = π ^ r.defect σ τ := (rfl)
 end DefectPow
@@ -652,6 +666,7 @@ noncomputable def uniformizerCoboundary (π : S) (hπ : Irreducible π)
 theorem uniformizerCoboundary_def (π : S) (hπ : Irreducible π) (r : Group.SubadditiveMap G) :
     (uniformizerCoboundary π hπ r).toFun =
       fun σ τ ↦ (uniformizerActionUnit π hπ σ : S) ^ r.toFun τ * π ^ r.defect σ τ := (rfl)
+
 @[simp, grind =] theorem uniformizerCoboundary_toFun (π : S) (hπ : Irreducible π)
     (r : Group.SubadditiveMap G) (σ τ : G) : (uniformizerCoboundary π hπ r).toFun σ τ =
       (uniformizerActionUnit π hπ σ : S) ^ r.toFun τ * π ^ r.defect σ τ := (rfl)
@@ -676,6 +691,7 @@ theorem uniformizerCoboundary_mem_integralCoboundarySubmonoid (π : S) (hπ : Ir
 
 @[simp] theorem uniformizerCoboundary_zero (π : S) (hπ : Irreducible π) :
     uniformizerCoboundary π hπ (0 : Group.SubadditiveMap G) = 1 := by ext; simp
+
 @[simp] theorem uniformizerCoboundary_add (π : S) (hπ : Irreducible π)
     (r₁ r₂ : Group.SubadditiveMap G) : uniformizerCoboundary π hπ (r₁ + r₂) =
       uniformizerCoboundary π hπ r₁ * uniformizerCoboundary π hπ r₂ := by
@@ -1020,12 +1036,15 @@ theorem dvrVal_eq_of_mul_eq {x : Lˣ} {a b : S} (ha : a ≠ 0) (hb : b ≠ 0)
 @[simp, grind =] theorem dvrVal_inv (x : Lˣ) : dvrVal S x⁻¹ = -dvrVal S x := by
   have h : dvrVal S x + dvrVal S x⁻¹ = 0 := by rw [← dvrVal_mul, mul_inv_cancel, dvrVal_one]
   omega
+
 @[simp, grind =] theorem dvrVal_div (x y : Lˣ) : dvrVal S (x / y) = dvrVal S x - dvrVal S y := by
   rw [div_eq_mul_inv, dvrVal_mul, dvrVal_inv, sub_eq_add_neg]
+
 @[simp, grind =] theorem dvrVal_pow (x : Lˣ) (n : ℕ) : dvrVal S (x ^ n) = n * dvrVal S x := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, dvrVal_mul, ih]; push_cast; ring
+
 @[simp, grind =] theorem dvrVal_zpow (x : Lˣ) (z : ℤ) : dvrVal S (x ^ z) = z * dvrVal S x := by
   cases z with
   | ofNat n => simp [dvrVal_pow]
@@ -1146,6 +1165,7 @@ noncomputable def valuationSubadditiveMap (f : WeakTwoCocycle G S) (hf : f.IsNon
 theorem valuationSubadditiveMap_def (f : WeakTwoCocycle G S) (hf : f.IsNonzero) :
     (f.valuationSubadditiveMap hf).toFun =
       fun σ ↦ (IsDiscreteValuationRing.addVal S (f.toFun σ σ⁻¹)).toNat := (rfl)
+
 @[simp, grind =] theorem valuationSubadditiveMap_toFun (f : WeakTwoCocycle G S) (hf : f.IsNonzero)
     (σ : G) : (f.valuationSubadditiveMap hf).toFun σ =
       (IsDiscreteValuationRing.addVal S (f.toFun σ σ⁻¹)).toNat := (rfl)
@@ -1252,6 +1272,7 @@ theorem valuationCofactor_def (π : S) (hπ : Irreducible π) (f : WeakTwoCocycl
       (↑(f.unitPart π hπ hf σ τ * f.unitPart π hπ hf τ⁻¹ σ⁻¹)⁻¹ : S) *
         (uniformizerActionUnit π hπ σ : S) ^ (f.valuationSubadditiveMap hf).toFun τ *
         f.toFun τ⁻¹ σ⁻¹ := (rfl)
+
 @[simp, grind =] theorem valuationCofactor_toFun (π : S) (hπ : Irreducible π)
     (f : WeakTwoCocycle G S) (hf : f.IsNonzero) (σ τ : G) :
     (f.valuationCofactor π hπ hf).toFun σ τ =
@@ -1315,6 +1336,7 @@ theorem ceilHalfCofactor_def
       (algebraMap S L (f.toFun σ τ))⁻¹ *
         algebraMap S L
           ((uniformizerCoboundary π hπ (f.valuationSubadditiveMap hf).ceilHalf).toFun σ τ) := (rfl)
+
 @[simp, grind =] theorem ceilHalfCofactor_toFun
     (hGL : ∀ (σ : G) (s : S), algebraMap S L (σ • s) = σ • algebraMap S L s)
     (π : S) (hπ : Irreducible π) (f : WeakTwoCocycle G S) (hf : f.IsNonzero) (σ τ : G) :

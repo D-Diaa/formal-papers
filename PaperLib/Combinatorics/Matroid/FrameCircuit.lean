@@ -905,6 +905,7 @@ def dipole (α : Type w) : SerreGraph.{0, w} where
 
 /-- Finiteness of `(dipole α).V`. -/
 instance instFiniteDipoleV (α : Type w) : Finite (dipole α).V := inferInstanceAs (Finite Bool)
+
 /-- Finiteness of `(dipole α).E` when `α` is finite. -/
 instance instFiniteDipoleE (α : Type w) [Finite α] : Finite (dipole α).E :=
   inferInstanceAs (Finite (α × Bool))
@@ -912,26 +913,32 @@ instance instFiniteDipoleE (α : Type w) [Finite α] : Finite (dipole α).E :=
 /-- Geometric edge corresponding to index `i : α` in `dipole α`. -/
 def dipoleEdge {α : Type w} (i : α) : (dipole α).Edge :=
   (dipole α).edge ((i, false) : (dipole α).E)
+
 /-- Definitional unfolding of `TauCeti.SerreGraph.dipoleEdge`. -/
 theorem dipoleEdge_def {α : Type w} (i : α) :
     dipoleEdge i = (dipole α).edge ((i, false) : (dipole α).E) := rfl
+
 /-- Distinct indices yield distinct geometric edges in `dipole α`. -/
 theorem dipoleEdge_ne_of_ne {α : Type w} {i j : α} (hij : i ≠ j) :
     dipoleEdge i ≠ dipoleEdge j := fun h ↦
   (((dipole α).edge_eq_iff ((i, false) : (dipole α).E) ((j, false) : (dipole α).E)).mp h).elim
     (fun h1 ↦ hij (congrArg Prod.fst h1)) (fun h2 ↦ hij (congrArg Prod.fst h2))
+
 /-- `(dipole (Fin 2)).Edge` is nontrivial (`2` distinct parallel links). -/
 instance instNontrivialDipoleTwoEdge : Nontrivial (dipole (Fin 2)).Edge :=
   ⟨⟨dipoleEdge (0 : Fin 2), dipoleEdge (1 : Fin 2), dipoleEdge_ne_of_ne Fin.zero_ne_one⟩⟩
 
 /-- `ℤˣ`-gain assignment on `dipole (Fin 2)` assigning `g₀` to link `0` and `g₁` to link `1`. -/
 def dipoleGain (g₀ g₁ : ℤˣ) : (dipole (Fin 2)).E → ℤˣ := fun e ↦ if e.1 = 0 then g₀ else g₁
+
 /-- Definitional unfolding of `dipoleGain`. -/
 theorem dipoleGain_def (g₀ g₁ : ℤˣ) :
     dipoleGain g₀ g₁ = fun e : (dipole (Fin 2)).E ↦ if e.1 = 0 then g₀ else g₁ := rfl
+
 /-- Evaluation of `dipoleGain`. -/
 @[simp, grind =] theorem dipoleGain_apply (g₀ g₁ : ℤˣ) (e : (dipole (Fin 2)).E) :
     dipoleGain g₀ g₁ e = if e.1 = 0 then g₀ else g₁ := rfl
+
 /-- Every `dipoleGain g₀ g₁` is a valid `ℤˣ`-gain assignment (since `x⁻¹ = x` in `ℤˣ`). -/
 theorem isGainAssignment_dipoleGain (g₀ g₁ : ℤˣ) :
     (dipole (Fin 2)).IsGainAssignment (dipoleGain g₀ g₁) := by

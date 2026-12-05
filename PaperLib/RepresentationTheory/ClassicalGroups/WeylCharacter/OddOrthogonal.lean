@@ -93,10 +93,13 @@ private theorem two_smul_add_spinOddDoubledRho {n : ℕ} (lam : Fin n → ℤ) (
 /-- Symmetric integral polynomial representing the `SO(2n+1)` Weyl character in `x_j + x_j⁻¹`. -/
 noncomputable def soOddCharPoly (n : ℕ) (lam : Fin n → ℤ) : MvPolynomial (Fin n) ℤ :=
   bialternantQuotient (fun i : Fin n ↦ chebyshevOdd (lam i + glRho n i).toNat)
+
 theorem soOddCharPoly_def (n : ℕ) (lam : Fin n → ℤ) : soOddCharPoly n lam =
     bialternantQuotient (fun i : Fin n ↦ chebyshevOdd (lam i + glRho n i).toNat) := by rfl
+
 theorem isSymmetric_soOddCharPoly (n : ℕ) (lam : Fin n → ℤ) :
     (soOddCharPoly n lam).IsSymmetric := isSymmetric_bialternantQuotient _
+
 @[simp] theorem soOddCharPoly_zero_weight (n : ℕ) : soOddCharPoly n 0 = 1 :=
   bialternantQuotient_eq_one_of_monic_natDegree _ (fun _ ↦ monic_chebyshevOdd _) fun i ↦ by
     rw [natDegree_chebyshevOdd, Pi.zero_apply, zero_add, glRho_eq_natCast, Int.toNat_natCast]
@@ -114,8 +117,10 @@ private theorem unit_zpow_pos_sub_neg (u : Kˣ) (m : ℕ) :
 `((u j ^ e i) - (u j ^ (-e i)))_{i, j}` over a commutative ring `K`. -/
 def soOddWeylMatrix (n : ℕ) (e : Fin n → ℤ) (u : Fin n → Kˣ) : Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j ↦ ((u j ^ e i : Kˣ) : K) - ((u j ^ (-e i) : Kˣ) : K)
+
 theorem soOddWeylMatrix_def (n : ℕ) (e : Fin n → ℤ) (u : Fin n → Kˣ) : soOddWeylMatrix n e u =
     Matrix.of fun i j ↦ ((u j ^ e i : Kˣ) : K) - ((u j ^ (-e i) : Kˣ) : K) := by rfl
+
 @[simp, grind =] theorem soOddWeylMatrix_apply (n : ℕ) (e : Fin n → ℤ) (u : Fin n → Kˣ)
     (i j : Fin n) :
     soOddWeylMatrix n e u i j = ((u j ^ e i : Kˣ) : K) - ((u j ^ (-e i) : Kˣ) : K) := by rfl
@@ -123,14 +128,17 @@ theorem soOddWeylMatrix_def (n : ℕ) (e : Fin n → ℤ) (u : Fin n → Kˣ) : 
 /-- The `SO(2n+1)` Weyl numerator `det (u_j^(2λ_i+2(n-1-i)+1) - u_j^(-(2λ_i+2(n-1-i)+1)))`. -/
 def soOddWeylNum (n : ℕ) (lam : Fin n → ℤ) (u : Fin n → Kˣ) : K :=
   (soOddWeylMatrix n (2 • lam + spinOddDoubledRho n) u).det
+
 theorem soOddWeylNum_def (n : ℕ) (lam : Fin n → ℤ) (u : Fin n → Kˣ) :
     soOddWeylNum n lam u = (soOddWeylMatrix n (2 • lam + spinOddDoubledRho n) u).det := by rfl
 
 /-- The `SO(2n+1)` Weyl denominator `det (u_j^(2(n-1-i)+1) - u_j^(-(2(n-1-i)+1)))`. -/
 def soOddWeylDenom (n : ℕ) (u : Fin n → Kˣ) : K :=
   (soOddWeylMatrix n (spinOddDoubledRho n) u).det
+
 theorem soOddWeylDenom_def (n : ℕ) (u : Fin n → Kˣ) :
     soOddWeylDenom n u = (soOddWeylMatrix n (spinOddDoubledRho n) u).det := by rfl
+
 @[simp] theorem soOddWeylNum_zero (n : ℕ) (u : Fin n → Kˣ) :
     soOddWeylNum n 0 u = soOddWeylDenom n u := by
   rw [soOddWeylNum_def, smul_zero, zero_add, soOddWeylDenom_def]
@@ -138,9 +146,11 @@ theorem soOddWeylDenom_def (n : ℕ) (u : Fin n → Kˣ) :
 /-- The `SO(2n+1)` Weyl character evaluated on `x : Fin n → Kˣ` via `x_j + x_j⁻¹`. -/
 noncomputable def soOddCharacter (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) : K :=
   MvPolynomial.aeval (fun j : Fin n ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K)) (soOddCharPoly n lam)
+
 theorem soOddCharacter_def (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) : soOddCharacter n lam x =
     MvPolynomial.aeval (fun j : Fin n ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K))
       (soOddCharPoly n lam) := by rfl
+
 @[simp] theorem soOddCharacter_zero_weight (n : ℕ) (x : Fin n → Kˣ) :
     soOddCharacter n 0 x = 1 := by rw [soOddCharacter_def, soOddCharPoly_zero_weight, map_one]
 
@@ -235,6 +245,7 @@ theorem prod_add_inv_mul_soOddWeylDenom (n : ℕ) (u : Fin n → Kˣ) :
 @[expose] def IsSOOddRegularTorus (n : ℕ) (u : Fin n → Kˣ) : Prop :=
   (∀ j : Fin n, (u j : K) ≠ (((u j)⁻¹ : Kˣ) : K)) ∧
     Function.Injective (fun j : Fin n ↦ ((u j ^ 2 : Kˣ) : K) + (((u j)⁻¹ ^ 2 : Kˣ) : K))
+
 @[grind =] theorem isSOOddRegularTorus_iff (n : ℕ) (u : Fin n → Kˣ) :
     IsSOOddRegularTorus n u ↔ (∀ j : Fin n, (u j : K) ≠ (((u j)⁻¹ : Kˣ) : K)) ∧
       Function.Injective (fun j : Fin n ↦ ((u j ^ 2 : Kˣ) : K) + (((u j)⁻¹ ^ 2 : Kˣ) : K)) :=
@@ -298,10 +309,15 @@ end OddOrthogonalBasic
 section DimensionSpecialization
 
 private noncomputable def qSeq (k : ℕ) : ℝ := 1 + ((k : ℝ) + 1)⁻¹
+
 private theorem qSeq_gt_one (k : ℕ) : 1 < qSeq k := lt_add_of_pos_right 1 (by positivity)
+
 private theorem qSeq_pos (k : ℕ) : 0 < qSeq k := zero_lt_one.trans (qSeq_gt_one k)
+
 private theorem qSeq_ne_zero (k : ℕ) : qSeq k ≠ 0 := (qSeq_pos k).ne'
+
 private noncomputable def qUnit (k : ℕ) : ℝˣ := Units.mk0 (qSeq k) (qSeq_ne_zero k)
+
 private noncomputable abbrev qSqSum (c k : ℕ) : ℝ := qSeq k ^ (2 * c) + (qSeq k)⁻¹ ^ (2 * c)
 
 private theorem tendsto_qSeq : Filter.Tendsto qSeq Filter.atTop (nhds 1) := by
@@ -490,9 +506,11 @@ section TwistedFactorization
 `l_i ↦ (l_i + 1) / 2` for odd `l_i = λ_i + glRho n i`, and `-(l_i / 2)` for even `l_i`. -/
 def soOddTwistedRawExp (n : ℕ) (lam : Fin n → ℤ) (i : Fin n) : ℤ :=
   if (lam i + glRho n i) % 2 = 1 then (lam i + glRho n i + 1) / 2 else -((lam i + glRho n i) / 2)
+
 theorem soOddTwistedRawExp_def (n : ℕ) (lam : Fin n → ℤ) : soOddTwistedRawExp n lam =
     fun i : Fin n ↦ if (lam i + glRho n i) % 2 = 1 then (lam i + glRho n i + 1) / 2
       else -((lam i + glRho n i) / 2) := by rfl
+
 @[simp, grind =] theorem soOddTwistedRawExp_apply (n : ℕ) (lam : Fin n → ℤ) (i : Fin n) :
     soOddTwistedRawExp n lam i = if (lam i + glRho n i) % 2 = 1 then (lam i + glRho n i + 1) / 2
       else -((lam i + glRho n i) / 2) := by rfl
@@ -511,6 +529,7 @@ theorem soOddTwistedRawExp_injective {n : ℕ} {lam : Fin n → ℤ}
 /-- Permutation sorting `soOddTwistedRawExp n lam` into decreasing order. -/
 def soOddTwistedPerm (n : ℕ) (lam : Fin n → ℤ) : Equiv.Perm (Fin n) :=
   Tuple.sort fun i : Fin n ↦ OrderDual.toDual (soOddTwistedRawExp n lam i)
+
 theorem soOddTwistedPerm_def (n : ℕ) (lam : Fin n → ℤ) : soOddTwistedPerm n lam =
     Tuple.sort fun i : Fin n ↦ OrderDual.toDual (soOddTwistedRawExp n lam i) := by rfl
 
@@ -546,8 +565,10 @@ theorem soOddTwistedRawExp_zero_comp_perm (k : ℕ) (i : Fin (2 * k)) :
 /-- Bare `Fin n → ℤ` weight tuple from sorting `soOddTwistedRawExp` and subtracting `glRho`. -/
 def soOddTwistedGLTuple (n : ℕ) (lam : Fin n → ℤ) (i : Fin n) : ℤ :=
   soOddTwistedRawExp n lam (soOddTwistedPerm n lam i) - glRho n i
+
 theorem soOddTwistedGLTuple_def (n : ℕ) (lam : Fin n → ℤ) : soOddTwistedGLTuple n lam =
     fun i : Fin n ↦ soOddTwistedRawExp n lam (soOddTwistedPerm n lam i) - glRho n i := by rfl
+
 @[simp, grind =] theorem soOddTwistedGLTuple_apply (n : ℕ) (lam : Fin n → ℤ) (i : Fin n) :
     soOddTwistedGLTuple n lam i =
       soOddTwistedRawExp n lam (soOddTwistedPerm n lam i) - glRho n i := by rfl
@@ -577,6 +598,7 @@ theorem soOddTwistedGLTuple_zero (k : ℕ) (i : Fin (2 * k)) :
 def soOddTwistedGLWeight (k : ℕ) (lam : Fin (2 * k) → ℤ)
     (hlam : IsSOOddDominantWeight (2 * k) lam) : DominantWeight (2 * k) :=
   ⟨soOddTwistedGLTuple (2 * k) lam, antitone_soOddTwistedGLTuple hlam⟩
+
 @[simp] theorem soOddTwistedGLWeight_val (k : ℕ) (lam : Fin (2 * k) → ℤ)
     (hlam : IsSOOddDominantWeight (2 * k) lam) :
     (soOddTwistedGLWeight k lam hlam).1 = soOddTwistedGLTuple (2 * k) lam := by rfl
@@ -584,6 +606,7 @@ def soOddTwistedGLWeight (k : ℕ) (lam : Fin (2 * k) → ℤ)
 /-- Number of indices `i : Fin n` with `lam i + glRho n i` even. -/
 def soOddTwistedEvenCount (n : ℕ) (lam : Fin n → ℤ) : ℕ :=
   (univ.filter fun i : Fin n ↦ (lam i + glRho n i) % 2 = 0).card
+
 theorem soOddTwistedEvenCount_def (n : ℕ) (lam : Fin n → ℤ) : soOddTwistedEvenCount n lam =
     (univ.filter fun i : Fin n ↦ (lam i + glRho n i) % 2 = 0).card := by rfl
 
@@ -591,51 +614,64 @@ theorem soOddTwistedEvenCount_def (n : ℕ) (lam : Fin n → ℤ) : soOddTwisted
 def soOddTwistedSign (k : ℕ) (lam : Fin (2 * k) → ℤ) : ℤˣ :=
   ((-1 : ℤˣ) ^ soOddTwistedEvenCount (2 * k) lam * Equiv.Perm.sign (soOddTwistedPerm (2 * k) lam)) *
     ((-1 : ℤˣ) ^ soOddTwistedEvenCount (2 * k) 0 * Equiv.Perm.sign (soOddTwistedPerm (2 * k) 0))
+
 theorem soOddTwistedSign_def (k : ℕ) (lam : Fin (2 * k) → ℤ) : soOddTwistedSign k lam =
     ((-1 : ℤˣ) ^ soOddTwistedEvenCount (2 * k) lam *
       Equiv.Perm.sign (soOddTwistedPerm (2 * k) lam)) *
     ((-1 : ℤˣ) ^ soOddTwistedEvenCount (2 * k) 0 *
       Equiv.Perm.sign (soOddTwistedPerm (2 * k) 0)) := by rfl
+
 @[simp] theorem soOddTwistedSign_zero (k : ℕ) : soOddTwistedSign k 0 = 1 := by
   rw [soOddTwistedSign_def, Int.units_mul_self]
 
 /-- Balanced order-2 torus element of `SO(4k+1)`: `1` on `i < k` and `-1` on `i ≥ k`. -/
 def soOddOrderTwoTorus (k : ℕ) : Fin (2 * k) → ℂˣ := fun i ↦ if i.val < k then 1 else -1
+
 theorem soOddOrderTwoTorus_def (k : ℕ) :
     soOddOrderTwoTorus k = fun i : Fin (2 * k) ↦ if i.val < k then 1 else -1 := by rfl
+
 @[simp] theorem soOddOrderTwoTorus_apply_lt {k : ℕ} {i : Fin (2 * k)} (hi : i.val < k) :
     soOddOrderTwoTorus k i = 1 := by simp [soOddOrderTwoTorus, hi]
+
 @[simp] theorem soOddOrderTwoTorus_apply_ge {k : ℕ} {i : Fin (2 * k)} (hi : k ≤ i.val) :
     soOddOrderTwoTorus k i = -1 := by simp [soOddOrderTwoTorus, Nat.not_lt.mpr hi]
 
 /-- Twisted torus curve in `SO(4k+1)`: `w` on the first `k` coordinates and `-w` on the last `k`. -/
 def soOddTwistedTorus (k : ℕ) (w : Fin k → ℂˣ) : Fin (2 * k) → ℂˣ :=
   fun i ↦ if h : i.val < k then w ⟨i.val, h⟩ else -(w ⟨i.val - k, by omega⟩)
+
 theorem soOddTwistedTorus_def (k : ℕ) (w : Fin k → ℂˣ) : soOddTwistedTorus k w = fun i : Fin (2 * k)
     ↦ if h : i.val < k then w ⟨i.val, h⟩ else -(w ⟨i.val - k, by omega⟩) := by rfl
+
 @[simp] theorem soOddTwistedTorus_one (k : ℕ) : soOddTwistedTorus k 1 = soOddOrderTwoTorus k := by
   ext i; simp only [soOddTwistedTorus, soOddOrderTwoTorus, Pi.one_apply]; split_ifs <;> rfl
 
 /-- Paired `GL(2k, ℂ)` torus coordinates `(u⁴, u⁻⁴)` associated to `u : Fin k → ℂˣ`. -/
 def soOddTwistedGLCoords (k : ℕ) (u : Fin k → ℂˣ) : Fin (2 * k) → ℂˣ :=
   fun i ↦ if h : i.val < k then u ⟨i.val, h⟩ ^ 4 else (u ⟨i.val - k, by omega⟩ ^ 4)⁻¹
+
 theorem soOddTwistedGLCoords_def (k : ℕ) (u : Fin k → ℂˣ) : soOddTwistedGLCoords k u =
     fun i : Fin (2 * k) ↦
       if h : i.val < k then u ⟨i.val, h⟩ ^ 4 else (u ⟨i.val - k, by omega⟩ ^ 4)⁻¹ := by rfl
 
 private noncomputable def unitI : ℂˣ := Units.mk0 Complex.I Complex.I_ne_zero
+
 private abbrev diffOdd (u : ℂˣ) (l : ℤ) : ℂ :=
   ((u ^ (2 * l + 1) : ℂˣ) : ℂ) - ((u ^ (-(2 * l + 1)) : ℂˣ) : ℂ)
+
 private theorem complex_I_zpow_odd (l : ℤ) :
     Complex.I ^ (2 * l + 1) = Complex.I * (-1 : ℂ) ^ l := by
   rw [zpow_add₀ Complex.I_ne_zero, zpow_one, zpow_mul,
     show (Complex.I : ℂ) ^ (2 : ℤ) = -1 by simp [sq], mul_comm]
+
 private theorem complex_I_zpow_neg_odd (l : ℤ) :
     Complex.I ^ (-(2 * l + 1)) = -(Complex.I * (-1 : ℂ) ^ l) := by
   rw [zpow_neg, complex_I_zpow_odd, mul_inv, Complex.inv_I, ← zpow_neg,
     show (-1 : ℂ) ^ (-l) = (-1 : ℂ) ^ l by rw [zpow_neg, ← inv_zpow, inv_neg, inv_one]]; ring
+
 private noncomputable def twistedLiftU (k : ℕ) (u : Fin k → ℂˣ) : Fin (2 * k) → ℂˣ :=
   fun i ↦ if h : i.val < k then u ⟨i.val, h⟩ else unitI * u ⟨i.val - k, by omega⟩
+
 private theorem twistedLiftU_sq (k : ℕ) (u : Fin k → ℂˣ) :
     (fun i : Fin (2 * k) ↦ twistedLiftU k u i ^ 2) = soOddTwistedTorus k (fun j ↦ u j ^ 2) := by
   ext i; simp only [twistedLiftU, soOddTwistedTorus]; split_ifs

@@ -38,6 +38,7 @@ section CotangentT0
 /-- The zeroth Lichtenbaum–Schlessinger cotangent module $T^0(B/A, M) = \mathrm{Der}_A(B, M)$. -/
 abbrev CotangentT0 (A : Type u) (B : Type v) (M : Type t) [CommRing A] [CommRing B] [Algebra A B]
     [AddCommGroup M] [Module A M] [Module B M] : Type (max v t) := Derivation A B M
+
 /-- Intrinsic zeroth Lichtenbaum–Schlessinger tangent module $T^0(B/A) = T^0(B/A, B)$. -/
 abbrev IntrinsicCotangentT0 (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algebra A B] :
     Type v := CotangentT0 A B B
@@ -48,35 +49,46 @@ variable {A : Type u} {B : Type v} {M N P : Type t} [CommRing A] [CommRing B] [A
 /-- Covariant $B$-bilinear functoriality $(M \to_B N) \to_B (T^0(B/A, M) \to_B T^0(B/A, N))$. -/
 def lmap : (M →ₗ[B] N) →ₗ[B] (CotangentT0 A B M →ₗ[B] CotangentT0 A B N) :=
   Derivation.llcomp (R := A) (A := B) (M := M) (N := N)
+
 /-- Definitional identity for `CotangentT0.lmap` via `LinearMap.compDer`. -/
 theorem lmap_def (f : M →ₗ[B] N) : lmap (A := A) f = f.compDer := (rfl)
+
 /-- Pointwise evaluation of `CotangentT0.lmap f D`. -/
 @[simp, grind =] theorem lmap_apply (f : M →ₗ[B] N) (D : CotangentT0 A B M) (b : B) :
     lmap (A := A) f D b = f (D b) := (rfl)
+
 /-- `CotangentT0.lmap` sends the identity map to the identity map. -/
 @[simp] theorem lmap_id : lmap (A := A) (LinearMap.id : M →ₗ[B] M) = LinearMap.id := by ext; rfl
+
 /-- `CotangentT0.lmap` preserves composition of $B$-linear maps. -/
 theorem lmap_comp [AddCommGroup P] [Module A P] [Module B P] [IsScalarTower A B P]
     (g : N →ₗ[B] P) (f : M →ₗ[B] N) :
     lmap (A := A) (g ∘ₗ f) = lmap (A := A) g ∘ₗ lmap (A := A) f := by ext; rfl
+
 /-- A $B$-linear equivalence $M \simeq_B N$ induces $T^0(B/A, M) \simeq_B T^0(B/A, N)$. -/
 def congr (e : M ≃ₗ[B] N) : CotangentT0 A B M ≃ₗ[B] CotangentT0 A B N := e.compDer
+
 /-- Underlying linear map of `CotangentT0.congr e`. -/
 theorem congr_def (e : M ≃ₗ[B] N) :
     (CotangentT0.congr (A := A) e).toLinearMap = CotangentT0.lmap (A := A) e.toLinearMap := (rfl)
+
 /-- Pointwise evaluation of `CotangentT0.congr e D`. -/
 @[simp, grind =] theorem congr_apply (e : M ≃ₗ[B] N) (D : CotangentT0 A B M) (b : B) :
     congr (A := A) e D b = e (D b) := (rfl)
+
 /-- The inverse of `CotangentT0.congr e` is `CotangentT0.congr e.symm`. -/
 @[simp, grind =] theorem congr_symm (e : M ≃ₗ[B] N) :
     (congr (A := A) e).symm = congr (A := A) e.symm := (rfl)
+
 /-- `CotangentT0.congr` sends `LinearEquiv.refl` to `LinearEquiv.refl`. -/
 @[simp] theorem congr_refl :
     congr (A := A) (LinearEquiv.refl B M) = LinearEquiv.refl B (CotangentT0 A B M) := by ext; rfl
+
 /-- `CotangentT0.congr` respects transitivity of linear equivalences. -/
 @[simp] theorem congr_trans [AddCommGroup P] [Module A P] [Module B P] [IsScalarTower A B P]
     (e₁ : M ≃ₗ[B] N) (e₂ : N ≃ₗ[B] P) :
     congr (A := A) (e₁.trans e₂) = (congr (A := A) e₁).trans (congr (A := A) e₂) := by ext; rfl
+
 /-- Binary product decomposition $T^0(B/A, M \times N) \simeq_B T^0(B/A, M) \times T^0(B/A, N)$. -/
 def prodLinearEquiv : CotangentT0 A B (M × N) ≃ₗ[B] CotangentT0 A B M × CotangentT0 A B N where
   toLinearMap :=
@@ -84,13 +96,16 @@ def prodLinearEquiv : CotangentT0 A B (M × N) ≃ₗ[B] CotangentT0 A B M × Co
   invFun p := lmap (A := A) (LinearMap.inl B M N) p.1 + lmap (A := A) (LinearMap.inr B M N) p.2
   left_inv D := by ext b <;> simp
   right_inv p := by obtain ⟨D₁, D₂⟩ := p; ext b <;> simp
+
 /-- Underlying linear map of `CotangentT0.prodLinearEquiv`. -/
 theorem prodLinearEquiv_def : (prodLinearEquiv (A := A) (B := B) (M := M) (N := N)).toLinearMap =
     LinearMap.prod (lmap (LinearMap.fst B M N)) (lmap (LinearMap.snd B M N)) := (rfl)
+
 /-- Evaluating `CotangentT0.prodLinearEquiv` on a derivation into `M × N`. -/
 @[simp, grind =] theorem prodLinearEquiv_apply (D : CotangentT0 A B (M × N)) :
     prodLinearEquiv D =
       (lmap (A := A) (LinearMap.fst B M N) D, lmap (A := A) (LinearMap.snd B M N) D) := (rfl)
+
 /-- Evaluating `CotangentT0.prodLinearEquiv.symm` on a pair of derivations at `b : B`. -/
 @[simp, grind =] theorem prodLinearEquiv_symm_apply
     (p : CotangentT0 A B M × CotangentT0 A B N) (b : B) :
@@ -102,6 +117,7 @@ section CotangentT1
 /-- The first Lichtenbaum–Schlessinger cotangent module $T^1(B/A, M) = \mathrm{Exal}_A(B, M)$. -/
 abbrev CotangentT1 (A : Type u) (B : Type v) (M : Type t) [CommRing A] [CommRing B] [Algebra A B]
     [AddCommGroup M] [Module B M] : Type (max (max (t + 1) u) (v + 1)) := TauCeti.Exal A B M
+
 /-- Intrinsic first Lichtenbaum–Schlessinger cotangent module $T^1(B/A) = T^1(B/A, B)$, carrying
 canonical `AddCommGroup`, `Module B`, `Module A`, and `IsScalarTower A B` instances. -/
 abbrev IntrinsicCotangentT1 (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algebra A B] :
@@ -112,51 +128,67 @@ variable {P : Type u} {B : Type v} [CommRing P] [CommRing B] [Algebra P B]
   {F : Type w} [AddCommGroup F] [Module P F] (ρ : F →ₗ[P] RingHom.ker (algebraMap P B))
 /-- Relation submodule $R_\rho = \ker(\rho) \subseteq F$ of $\rho : F \to \ker(P \to B)$. -/
 def presentationRelKer : Submodule P F := LinearMap.ker ρ
+
 /-- Definitional identity for `Algebra.presentationRelKer`. -/
 theorem presentationRelKer_def : presentationRelKer ρ = LinearMap.ker ρ := (rfl)
+
 /-- Membership criterion for `Algebra.presentationRelKer ρ`. -/
 @[simp, grind =] theorem mem_presentationRelKer {x : F} :
     x ∈ presentationRelKer ρ ↔ ρ x = 0 := LinearMap.mem_ker
+
 /-- Koszul relation submodule $R_{\rho, \mathrm{Kos}} \subseteq F$ generated by $\rho(x) \cdot y
 - \rho(y) \cdot x$ for $x, y \in F$. -/
 def koszulRelSubmodule : Submodule P F :=
   Submodule.span P {w : F | ∃ x y : F, (ρ x : P) • y - (ρ y : P) • x = w}
+
 /-- Definitional identity for `Algebra.koszulRelSubmodule`. -/
 theorem koszulRelSubmodule_def :
     koszulRelSubmodule ρ =
       Submodule.span P {w : F | ∃ x y : F, (ρ x : P) • y - (ρ y : P) • x = w} := (rfl)
+
 /-- Every generator `(ρ x : P) • y - (ρ y : P) • x` lies in `Algebra.koszulRelSubmodule ρ`. -/
 @[simp] theorem smul_sub_smul_mem_koszulRelSubmodule (x y : F) :
     (ρ x : P) • y - (ρ y : P) • x ∈ koszulRelSubmodule ρ := Submodule.subset_span ⟨x, y, rfl⟩
+
 /-- Every Koszul relation lies in the relation kernel $R_\rho = \ker(\rho)$. -/
 theorem koszulRelSubmodule_le_relKer : koszulRelSubmodule ρ ≤ presentationRelKer ρ := by
   rw [koszulRelSubmodule_def, Submodule.span_le]; rintro _ ⟨x, y, rfl⟩
   change ρ ((ρ x : P) • y - (ρ y : P) • x) = 0; rw [map_sub, map_smul, map_smul]; ext
   change (ρ x : P) * (ρ y : P) - (ρ y : P) * (ρ x : P) = 0; rw [mul_comm, sub_self]
+
 /-- The Koszul relation submodule viewed inside `presentationRelKer ρ`. -/
 def koszulRelSubmoduleInKer : Submodule P (presentationRelKer ρ) :=
   (koszulRelSubmodule ρ).comap (presentationRelKer ρ).subtype
+
 /-- Definitional identity for `Algebra.koszulRelSubmoduleInKer`. -/
 theorem koszulRelSubmoduleInKer_def :
     koszulRelSubmoduleInKer ρ = (koszulRelSubmodule ρ).comap (presentationRelKer ρ).subtype := (rfl)
+
 /-- Membership criterion for `Algebra.koszulRelSubmoduleInKer ρ`. -/
 @[simp, grind =] theorem mem_koszulRelSubmoduleInKer {z : presentationRelKer ρ} :
     z ∈ koszulRelSubmoduleInKer ρ ↔ (z : F) ∈ koszulRelSubmodule ρ := Iff.rfl
+
 /-- Quotient relation module $R_\rho / R_{\rho, \mathrm{Kos}}$ of a two-step presentation. -/
 @[expose] def RelModKoszul : Type w := presentationRelKer ρ ⧸ koszulRelSubmoduleInKer ρ
+
 /-- Additive group structure on `RelModKoszul ρ`. -/
 instance instAddCommGroupRelModKoszul : AddCommGroup (RelModKoszul ρ) :=
   inferInstanceAs (AddCommGroup (presentationRelKer ρ ⧸ koszulRelSubmoduleInKer ρ))
+
 /-- $P$-module structure on `RelModKoszul ρ`. -/
 instance instModuleRelModKoszul : Module P (RelModKoszul ρ) :=
   inferInstanceAs (Module P (presentationRelKer ρ ⧸ koszulRelSubmoduleInKer ρ))
+
 /-- Canonical $P$-linear projection $R_\rho \twoheadrightarrow R_\rho / R_{\rho, \mathrm{Kos}}$. -/
 def mkRelModKoszul : presentationRelKer ρ →ₗ[P] RelModKoszul ρ := (koszulRelSubmoduleInKer ρ).mkQ
+
 /-- Definitional identity for `Algebra.mkRelModKoszul`. -/
 theorem mkRelModKoszul_def : mkRelModKoszul ρ = (koszulRelSubmoduleInKer ρ).mkQ := (rfl)
+
 /-- The quotient projection `Algebra.mkRelModKoszul ρ` is surjective. -/
 theorem mkRelModKoszul_surjective : Function.Surjective (mkRelModKoszul ρ) :=
   Submodule.Quotient.mk_surjective _
+
 /-- Vanishing criterion for `Algebra.mkRelModKoszul ρ z`. -/
 @[simp, grind =] theorem mkRelModKoszul_eq_zero_iff {z : presentationRelKer ρ} :
     mkRelModKoszul ρ z = 0 ↔ (z : F) ∈ koszulRelSubmodule ρ := Submodule.Quotient.mk_eq_zero _
@@ -172,6 +204,7 @@ theorem koszulRelSubmodule_le_ker_linearMap (ψ : F →ₗ[P] M) :
   have hy : (ρ y : P) • ψ x = 0 := by
     rw [← algebraMap_smul B (ρ y : P) (ψ x), RingHom.mem_ker.mp (ρ y).2, zero_smul]
   change ψ ((ρ x : P) • y - (ρ y : P) • x) = 0; rw [map_sub, map_smul, map_smul, hx, hy, sub_self]
+
 /-- The $B$-linear restriction map $\mathrm{res}_{\pi, \rho} : \mathrm{Hom}_P(F, M) \to
 \mathrm{Hom}_P(R_\rho / R_{\rho, \mathrm{Kos}}, M)$. -/
 def t2ResLinearMap : (F →ₗ[P] M) →ₗ[B] (RelModKoszul ρ →ₗ[P] M) where
@@ -179,47 +212,59 @@ def t2ResLinearMap : (F →ₗ[P] M) →ₗ[B] (RelModKoszul ρ →ₗ[P] M) whe
     fun _ hz ↦ koszulRelSubmodule_le_ker_linearMap ρ M ψ ((mem_koszulRelSubmoduleInKer ρ).mp hz)
   map_add' _ _ := by ext q; obtain ⟨_, rfl⟩ := mkRelModKoszul_surjective ρ q; rfl
   map_smul' _ _ := by ext q; obtain ⟨_, rfl⟩ := mkRelModKoszul_surjective ρ q; rfl
+
 /-- Definitional characterization of `Algebra.t2ResLinearMap ρ M ψ`. -/
 theorem t2ResLinearMap_def (ψ : F →ₗ[P] M) :
     t2ResLinearMap ρ M ψ = Submodule.liftQ (koszulRelSubmoduleInKer ρ)
       (ψ.comp (presentationRelKer ρ).subtype) fun _ hz ↦
         koszulRelSubmodule_le_ker_linearMap ρ M ψ ((mem_koszulRelSubmoduleInKer ρ).mp hz) := (rfl)
+
 /-- Evaluating `Algebra.t2ResLinearMap ρ M ψ` on `mkRelModKoszul ρ z`. -/
 @[simp, grind =] theorem t2ResLinearMap_mkRelModKoszul (ψ : F →ₗ[P] M) (z : presentationRelKer ρ) :
     t2ResLinearMap ρ M ψ (mkRelModKoszul ρ z) = ψ z.1 := (rfl)
+
 /-- Presentation-model second cotangent module $T^2_{\pi, \rho}(M) = \mathrm{Hom}_P(R_\rho /
 R_{\rho, \mathrm{Kos}}, M) / \mathrm{im}(\mathrm{res}_{\pi, \rho})$. -/
 @[expose] def PresentationT2 : Type (max w t) :=
   (RelModKoszul ρ →ₗ[P] M) ⧸ LinearMap.range (t2ResLinearMap ρ M)
+
 /-- Additive group structure on `PresentationT2 ρ M`. -/
 instance instAddCommGroupPresentationT2 : AddCommGroup (PresentationT2 ρ M) :=
   inferInstanceAs (AddCommGroup ((RelModKoszul ρ →ₗ[P] M) ⧸ LinearMap.range (t2ResLinearMap ρ M)))
+
 /-- Canonical $B$-module structure on `PresentationT2 ρ M`. -/
 instance instModulePresentationT2 : Module B (PresentationT2 ρ M) :=
   inferInstanceAs (Module B ((RelModKoszul ρ →ₗ[P] M) ⧸ LinearMap.range (t2ResLinearMap ρ M)))
+
 /-- Scalar action on `PresentationT2 ρ M` along any tower `S → B → M` commuting with `P`. -/
 instance instModulePresentationT2OfTower {S : Type*} [Semiring S] [SMul S B] [Module S M]
     [SMulCommClass P S M] [IsScalarTower S B M] : Module S (PresentationT2 ρ M) :=
   inferInstanceAs (Module S ((RelModKoszul ρ →ₗ[P] M) ⧸ LinearMap.range (t2ResLinearMap ρ M)))
+
 /-- Scalar tower `S → B → PresentationT2 ρ M`. -/
 instance instIsScalarTowerPresentationT2 {S : Type*} [Semiring S] [SMul S B] [Module S M]
     [SMulCommClass P S M] [IsScalarTower S B M] : IsScalarTower S B (PresentationT2 ρ M) :=
   inferInstanceAs
     (IsScalarTower S B ((RelModKoszul ρ →ₗ[P] M) ⧸ LinearMap.range (t2ResLinearMap ρ M)))
+
 /-- Canonical $B$-linear cokernel projection onto `PresentationT2 ρ M`. -/
 def mkPresentationT2 : (RelModKoszul ρ →ₗ[P] M) →ₗ[B] PresentationT2 ρ M :=
   (LinearMap.range (t2ResLinearMap ρ M)).mkQ
+
 /-- Definitional identity for `Algebra.mkPresentationT2`. -/
 theorem mkPresentationT2_def :
     mkPresentationT2 ρ M = (LinearMap.range (t2ResLinearMap ρ M)).mkQ := (rfl)
+
 /-- The cokernel projection `Algebra.mkPresentationT2 ρ M` is surjective. -/
 theorem mkPresentationT2_surjective : Function.Surjective (mkPresentationT2 ρ M) :=
   Submodule.Quotient.mk_surjective _
+
 /-- Vanishing criterion for `Algebra.mkPresentationT2 ρ M φ` via lifting through
 `Algebra.t2ResLinearMap`. -/
 @[grind =] theorem mkPresentationT2_eq_zero_iff {φ : RelModKoszul ρ →ₗ[P] M} :
     mkPresentationT2 ρ M φ = 0 ↔ ∃ ψ : F →ₗ[P] M, t2ResLinearMap ρ M ψ = φ :=
   Submodule.Quotient.mk_eq_zero _
+
 /-- Every restriction `Algebra.t2ResLinearMap ρ M ψ` vanishes in `PresentationT2 ρ M`. -/
 @[simp, grind =] theorem mkPresentationT2_t2ResLinearMap (ψ : F →ₗ[P] M) :
     mkPresentationT2 ρ M (t2ResLinearMap ρ M ψ) = 0 :=
@@ -235,12 +280,15 @@ def lmap (f : M →ₗ[B] N) : PresentationT2 ρ M →ₗ[B] PresentationT2 ρ N
       map_smul' _ _ := by ext; simp }
     (by rintro _ ⟨ψ, rfl⟩; exact ⟨(f.restrictScalars P).comp ψ,
           by ext q; obtain ⟨_, rfl⟩ := mkRelModKoszul_surjective ρ q; rfl⟩)
+
 /-- Action of `PresentationT2.lmap f` on a cokernel class `mkPresentationT2 ρ M φ`. -/
 @[simp, grind =] theorem lmap_mkPresentationT2 (f : M →ₗ[B] N) (φ : RelModKoszul ρ →ₗ[P] M) :
     lmap f (mkPresentationT2 ρ M φ) = mkPresentationT2 ρ N ((f.restrictScalars P).comp φ) := (rfl)
+
 /-- `PresentationT2.lmap` sends the identity map to the identity map. -/
 @[simp] theorem lmap_id : lmap (ρ := ρ) (LinearMap.id : M →ₗ[B] M) = LinearMap.id := by
   ext z; obtain ⟨φ, rfl⟩ := mkPresentationT2_surjective ρ M z; rw [lmap_mkPresentationT2]; rfl
+
 /-- `PresentationT2.lmap` preserves composition of $B$-linear maps. -/
 theorem lmap_comp {Q : Type*} [AddCommGroup Q] [Module B Q] [Module P Q] [IsScalarTower P B Q]
     (g : N →ₗ[B] Q) (f : M →ₗ[B] N) : lmap (ρ := ρ) (g ∘ₗ f) = lmap g ∘ₗ lmap f := by
@@ -319,6 +367,7 @@ theorem subsingleton_relModKoszul_of_relKer_le_koszul
   obtain ⟨z₂, rfl⟩ := mkRelModKoszul_surjective ρ q₂
   exact ((mkRelModKoszul_eq_zero_iff ρ).mpr (h z₁.2)).trans
     ((mkRelModKoszul_eq_zero_iff ρ).mpr (h z₂.2)).symm
+
 /-- **Koszul vanishing of `PresentationT2`**: whenever $R_\rho \subseteq R_{\rho, \mathrm{Kos}}$,
 $T^2_{\pi, \rho}(M) = 0$ for every $B$-module $M$. -/
 theorem subsingleton_presentationT2_of_relKer_le_koszul
@@ -332,6 +381,7 @@ theorem subsingleton_presentationT2_of_relKer_le_koszul
   obtain ⟨φ₁, rfl⟩ := mkPresentationT2_surjective ρ M x
   obtain ⟨φ₂, rfl⟩ := mkPresentationT2_surjective ρ M y
   exact congrArg (mkPresentationT2 ρ M) (Subsingleton.elim φ₁ φ₂)
+
 /-- Whenever $R_\rho = R_{\rho, \mathrm{Kos}}$, $T^2_{\pi, \rho}(M) = 0$ for every $B$-module
 $M$. -/
 theorem subsingleton_presentationT2_of_relKer_eq_koszul
@@ -350,20 +400,24 @@ def spanSingletonPresentation (f : P) :
     exact Ideal.mem_span_singleton.mpr ⟨p, mul_comm p f⟩⟩
   map_add' p₁ p₂ := Subtype.ext (add_mul p₁ p₂ f)
   map_smul' r p := Subtype.ext (mul_assoc r p f)
+
 /-- Underlying element of `Algebra.spanSingletonPresentation f p`. -/
 @[grind =] theorem coe_spanSingletonPresentation_apply (f p : P) :
     (spanSingletonPresentation f p : P) = p * f := (rfl)
+
 /-- `spanSingletonPresentation f` is surjective onto $\ker(P \to P / (f))$. -/
 theorem spanSingletonPresentation_surjective (f : P) :
     Function.Surjective (spanSingletonPresentation f) := fun ⟨_, hx⟩ ↦ by
   rw [RingHom.mem_ker, Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem] at hx
   obtain ⟨p, rfl⟩ := Ideal.mem_span_singleton.mp hx; exact ⟨p, Subtype.ext (mul_comm p f)⟩
+
 /-- When $f \in P$ is a nonzerodivisor (`IsSMulRegular P f`), the relation kernel of
 `spanSingletonPresentation f` vanishes. -/
 theorem presentationRelKer_spanSingletonPresentation_eq_bot {f : P} (hf : IsSMulRegular P f) :
     presentationRelKer (spanSingletonPresentation f) = ⊥ := by
   rw [eq_bot_iff]; intro p hp; rw [mem_presentationRelKer, Subtype.ext_iff] at hp
   change p * f = 0 at hp; exact hf (by simpa [smul_eq_mul, mul_comm] using hp)
+
 /-- **Regular principal presentation vanishing**: for any nonzerodivisor $f \in P$
 (`IsSMulRegular P f`), $T^2_{\pi, \rho_f}(M) = 0$ for every $(P / (f))$-module $M$. -/
 theorem subsingleton_presentationT2_span_singleton_of_isSMulRegular {f : P}
@@ -386,6 +440,7 @@ attribute [local instance] dualNumberAug_isScalarTower
 /-- Surjective $k$-algebra augmentation $\pi : k[\varepsilon] \twoheadrightarrow k$. -/
 theorem dualNumberAug_surjective : Function.Surjective (algebraMap (DualNumber k) k) := fun c ↦
   ⟨TrivSqZeroExt.inl c, rfl⟩
+
 /-- Canonical $k[\varepsilon]$-linear presentation $\rho_\varepsilon : k[\varepsilon]
 \twoheadrightarrow \ker(k[\varepsilon] \to k)$ sending $p \mapsto p \varepsilon$. -/
 def dualNumberEpsPresentation :
@@ -393,21 +448,25 @@ def dualNumberEpsPresentation :
   toFun p := ⟨p * DualNumber.eps, by change (p * DualNumber.eps).fst = 0; simp⟩
   map_add' p₁ p₂ := Subtype.ext (add_mul p₁ p₂ DualNumber.eps)
   map_smul' r p := Subtype.ext (mul_assoc r p DualNumber.eps)
+
 /-- Underlying element of `Algebra.dualNumberEpsPresentation k p`. -/
 @[simp, grind =] theorem coe_dualNumberEpsPresentation_apply (p : DualNumber k) :
     (dualNumberEpsPresentation k p : DualNumber k) = p * DualNumber.eps := (rfl)
+
 /-- `dualNumberEpsPresentation k` is surjective onto $\ker(k[\varepsilon] \to k) =
 (\varepsilon)$. -/
 theorem dualNumberEpsPresentation_surjective :
     Function.Surjective (dualNumberEpsPresentation k) := by
   rintro ⟨x, hx⟩; have hx' : x.fst = 0 := hx; refine ⟨TrivSqZeroExt.inl x.snd, Subtype.ext ?_⟩
   change TrivSqZeroExt.inl x.snd * DualNumber.eps = x; ext <;> simp [hx']
+
 /-- For $\rho_\varepsilon : k[\varepsilon] \to (\varepsilon)$, the Koszul relation submodule
 $R_{\rho_\varepsilon, \mathrm{Kos}}$ vanishes identically. -/
 @[simp] theorem koszulRelSubmodule_dualNumberEpsPresentation :
     koszulRelSubmodule (dualNumberEpsPresentation k) = ⊥ := by
   rw [eq_bot_iff, koszulRelSubmodule_def, Submodule.span_le]
   rintro _ ⟨x, y, rfl⟩; change (x * DualNumber.eps) * y - (y * DualNumber.eps) * x = 0; ring
+
 /-- For $\rho_\varepsilon : k[\varepsilon] \to (\varepsilon)$, the relation kernel
 $R_{\rho_\varepsilon}$ equals the maximal ideal $(\varepsilon) \subseteq k[\varepsilon]$. -/
 @[simp] theorem presentationRelKer_dualNumberEpsPresentation :
@@ -415,6 +474,7 @@ $R_{\rho_\varepsilon}$ equals the maximal ideal $(\varepsilon) \subseteq k[\vare
   ext x; rw [mem_presentationRelKer, Subtype.ext_iff, Ideal.mem_span_singleton]
   change x * DualNumber.eps = 0 ↔ DualNumber.eps ∣ x; rw [← DualNumber.fst_eq_zero_iff_eps_dvd]
   exact ⟨fun h ↦ by simpa using congrArg TrivSqZeroExt.snd h, fun hx ↦ by ext <;> simp [hx]⟩
+
 /-- For $\rho_\varepsilon : k[\varepsilon] \to (\varepsilon)$ and $M = k$, the restriction map
 $\mathrm{res}_{\pi, \rho_\varepsilon}$ is identically zero. -/
 @[simp] theorem t2ResLinearMap_dualNumberEpsPresentation :
@@ -427,6 +487,7 @@ $\mathrm{res}_{\pi, \rho_\varepsilon}$ is identically zero. -/
     have hsmul := ψ.map_smul DualNumber.eps 1; rw [smul_eq_mul, mul_one, Algebra.smul_def] at hsmul
     change ψ DualNumber.eps = (DualNumber.eps : DualNumber k).fst * ψ 1 at hsmul; simpa using hsmul
   rw [hr, mul_comm, ← smul_eq_mul, ψ.map_smul, hε, smul_zero]
+
 /-- **Singular-ambient nonvanishing of `PresentationT2`**: over any field $k$, the dual-number
 presentation $0 \to (\varepsilon) \to k[\varepsilon] \to k \to 0$ with $\rho_\varepsilon(p) =
 p\varepsilon$ satisfies $T^2_{\pi, \rho_\varepsilon}(k) \simeq_k k$ via $[\varepsilon]$. -/
@@ -465,6 +526,7 @@ noncomputable def dualNumberPresentationT2Equiv :
   exact (Submodule.quotEquivOfEq _ ⊥ hrange).trans
     ((Submodule.quotEquivOfEqBot (⊥ : Submodule k (RelModKoszul ρ →ₗ[DualNumber k] k)) rfl).trans
       { ev with invFun := mkHom, left_inv := hev_left, right_inv := hev_right })
+
 /-- Evaluating `Algebra.dualNumberPresentationT2Equiv k` on a cokernel class evaluates at
 `[DualNumber.eps]`. -/
 @[simp, grind =] theorem dualNumberPresentationT2Equiv_mkPresentationT2
@@ -473,10 +535,12 @@ noncomputable def dualNumberPresentationT2Equiv :
       φ (mkRelModKoszul (dualNumberEpsPresentation k) ⟨DualNumber.eps, by
         rw [presentationRelKer_dualNumberEpsPresentation k]
         exact Ideal.mem_span_singleton_self _⟩) := (rfl)
+
 /-- Over any field $k$, $\dim_k T^2_{\pi, \rho_\varepsilon}(k) = 1$. -/
 theorem finrank_dualNumberPresentationT2 :
     Module.finrank k (PresentationT2 (dualNumberEpsPresentation k) k) = 1 :=
   (dualNumberPresentationT2Equiv k).finrank_eq.trans (Module.finrank_self k)
+
 /-- Over any field $k$, $T^2_{\pi, \rho_\varepsilon}(k)$ is nontrivial. -/
 instance instNontrivialDualNumberPresentationT2 :
     Nontrivial (PresentationT2 (dualNumberEpsPresentation k) k) :=
@@ -495,28 +559,34 @@ noncomputable def quotientSpanToTjurina (D : σ → Derivation k A A) (f : A) :
   Ideal.Quotient.liftₐ (Ideal.span {f}) (mkTjurina D f) fun _ ha ↦
     mkTjurina_eq_zero_iff.mpr <|
       (Ideal.span_singleton_le_iff_mem (I := tjurinaIdeal D f)).mpr (self_mem_tjurinaIdeal D f) ha
+
 /-- Definitional characterization of `RingTheory.quotientSpanToTjurina`. -/
 theorem quotientSpanToTjurina_def (D : σ → Derivation k A A) (f : A) :
     quotientSpanToTjurina D f = Ideal.Quotient.liftₐ (Ideal.span {f}) (mkTjurina D f) fun _ ha ↦
       mkTjurina_eq_zero_iff.mpr <| (Ideal.span_singleton_le_iff_mem (I := tjurinaIdeal D f)).mpr
         (self_mem_tjurinaIdeal D f) ha := (rfl)
+
 /-- Action of `RingTheory.quotientSpanToTjurina D f` on a quotient class. -/
 @[simp, grind =] theorem quotientSpanToTjurina_mk (D : σ → Derivation k A A) (f a : A) :
     quotientSpanToTjurina D f (Ideal.Quotient.mk (Ideal.span {f}) a) = mkTjurina D f a := (rfl)
+
 /-- `quotientSpanToTjurina D f` is surjective. -/
 theorem quotientSpanToTjurina_surjective (D : σ → Derivation k A A) (f : A) :
     Function.Surjective (quotientSpanToTjurina D f) := fun z ↦ by
   obtain ⟨a, rfl⟩ := mkTjurina_surjective D f z; exact ⟨Ideal.Quotient.mk (Ideal.span {f}) a, rfl⟩
+
 /-- Canonical $(A / (f))$-algebra structure on $T_D(f) = A / ((f) + J_D(f))$. -/
 noncomputable instance instAlgebraQuotientSpanTjurinaAlgebra
     (D : σ → Derivation k A A) (f : A) : Algebra (A ⧸ Ideal.span {f}) (TjurinaAlgebra D f) :=
   (quotientSpanToTjurina D f).toRingHom.toAlgebra
+
 /-- Scalar tower $k \to A / (f) \to T_D(f)$. -/
 instance instIsScalarTowerBaseQuotientSpanTjurinaAlgebra
     (D : σ → Derivation k A A) (f : A) :
     IsScalarTower k (A ⧸ Ideal.span {f}) (TjurinaAlgebra D f) :=
   IsScalarTower.of_algebraMap_eq (R := k) (S := A ⧸ Ideal.span {f}) (A := TjurinaAlgebra D f)
     fun c ↦ ((quotientSpanToTjurina D f).commutes c).symm
+
 /-- Kernel of $A / (f) \twoheadrightarrow T_D(f)$ equals the image of $J_D(f)$ in $A / (f)$. -/
 theorem ker_quotientSpanToTjurina (D : σ → Derivation k A A) (f : A) :
     RingHom.ker (quotientSpanToTjurina D f).toRingHom =
@@ -531,6 +601,7 @@ theorem ker_quotientSpanToTjurina (D : σ → Derivation k A A) (f : A) :
   · rw [show a = -(v - a) + v by abel]
     exact add_mem (Ideal.mem_sup_left (Submodule.neg_mem _ (Ideal.Quotient.eq.mp hveq)))
       (Ideal.mem_sup_right hv)
+
 /-- Canonical $(A / (f))$-linear isomorphism $(A / (f)) / \overline{J_D(f)} \simeq_{A/(f)}
 T_D(f)$. -/
 noncomputable def quotMapJacobianEquivTjurina (D : σ → Derivation k A A) (f : A) :
@@ -540,10 +611,12 @@ noncomputable def quotMapJacobianEquivTjurina (D : σ → Derivation k A A) (f :
     Algebra.linearMap (A ⧸ Ideal.span {f}) (TjurinaAlgebra D f)
   (Submodule.quotEquivOfEq _ (LinearMap.ker φ) (ker_quotientSpanToTjurina D f).symm).trans
     (φ.quotKerEquivOfSurjective (quotientSpanToTjurina_surjective D f))
+
 /-- Definitional evaluation of `RingTheory.quotMapJacobianEquivTjurina` on a submodule quotient. -/
 theorem quotMapJacobianEquivTjurina_def (D : σ → Derivation k A A) (f a : A) :
     quotMapJacobianEquivTjurina D f (Submodule.Quotient.mk (Ideal.Quotient.mk (Ideal.span {f}) a)) =
       mkTjurina D f a := (rfl)
+
 /-- Action of `RingTheory.quotMapJacobianEquivTjurina D f` on a double-quotient class. -/
 @[simp, grind =] theorem quotMapJacobianEquivTjurina_mk (D : σ → Derivation k A A) (f a : A) :
     quotMapJacobianEquivTjurina D f (Ideal.Quotient.mk ((jacobianIdeal D f).map
@@ -557,6 +630,7 @@ variable {k : Type u} {σ : Type v} [CommRing k]
 private lemma poly_quotient_smul (J : Ideal (MvPolynomial σ k)) (p : MvPolynomial σ k)
     (b : MvPolynomial σ k ⧸ J) : p • b = Ideal.Quotient.mk J p * b := by
   obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective b; rw [← map_mul, ← smul_eq_mul]; rfl
+
 /-- Evaluating all $k$-derivations $D : k[X_i : i \in \sigma] \to B$ ($B = k[X_i] / (f)$) at $f$
 traces out the projected coordinate Jacobian ideal $\overline{J_\partial(f)} \subseteq B$. -/
 theorem range_derivation_apply_eq_map_jacobianIdeal (f : MvPolynomial σ k) :
@@ -600,11 +674,13 @@ theorem range_derivation_apply_eq_map_jacobianIdeal (f : MvPolynomial σ k) :
       · exact Finset.sum_congr rfl fun i _ ↦ by rw [smul_eq_mul, poly_quotient_smul, mul_comm]
       · exact fun i _ hi ↦ by rw [Finsupp.notMem_support_iff.mp hi, zero_smul]
     rw [h1, h2]
+
 private noncomputable abbrev polyQuotientExtension (J : Ideal (MvPolynomial σ k)) :
     Algebra.Extension k (MvPolynomial σ k ⧸ J) where
   Ring := MvPolynomial σ k
   σ := Function.surjInv Ideal.Quotient.mk_surjective
   algebraMap_σ := Function.surjInv_eq Ideal.Quotient.mk_surjective
+
 private noncomputable def polyQuotientCotangentEquiv (J : Ideal (MvPolynomial σ k)) :
     (polyQuotientExtension J).Cotangent ≃ₗ[MvPolynomial σ k ⧸ J] J.Cotangent :=
   let P := MvPolynomial σ k; let K₀ : Ideal P := RingHom.ker (algebraMap P (P ⧸ J))
@@ -619,6 +695,7 @@ private noncomputable def polyQuotientCotangentEquiv (J : Ideal (MvPolynomial σ
         rw [← Ideal.Quotient.algebraMap_eq, algebraMap_smul]
         exact Algebra.Extension.Cotangent.val_smul' (P := polyQuotientExtension J) r c
       exact (congrArg e₀ hsmul).trans (e₀.map_smul r c.val) }
+
 private noncomputable def polyHypersurfaceDualCotangentEquiv {f : MvPolynomial σ k}
     (hf : IsRegular f) :
     ((polyQuotientExtension (Ideal.span {f})).Cotangent →ₗ[MvPolynomial σ k ⧸ Ideal.span {f}]
@@ -629,6 +706,7 @@ private noncomputable def polyHypersurfaceDualCotangentEquiv {f : MvPolynomial �
     (PaperLib.Ideal.quotientSpanSingletonEquivCotangentOfIsRegular hf).trans
       (polyQuotientCotangentEquiv (Ideal.span {f})).symm
   (eCot.symm.arrowCongr (LinearEquiv.refl B B)).trans (LinearMap.ringLmapEquivSelf B B B)
+
 private lemma polyHypersurfaceDualCotangentEquiv_cotangentComplexDual {f : MvPolynomial σ k}
     (hf : IsRegular f)
     (β : (polyQuotientExtension (Ideal.span {f})).CotangentSpace
@@ -649,6 +727,7 @@ private lemma polyHypersurfaceDualCotangentEquiv_cotangentComplexDual {f : MvPol
   rw [happ, PaperLib.Algebra.Extension.cotangentComplexDual_apply,
     Algebra.Extension.cotangentComplex_mk,
     PaperLib.Algebra.Extension.cotangentSpaceDualEquivDerivation_apply]
+
 private lemma map_range_cotangentComplexDual_eq_map_jacobianIdeal {f : MvPolynomial σ k}
     (hf : IsRegular f) :
     (LinearMap.range (PaperLib.Algebra.Extension.cotangentComplexDual
@@ -675,6 +754,7 @@ private lemma map_range_cotangentComplexDual_eq_map_jacobianIdeal {f : MvPolynom
     rw [polyHypersurfaceDualCotangentEquiv_cotangentComplexDual]
     exact DFunLike.congr_fun
       ((PaperLib.Algebra.Extension.cotangentSpaceDualEquivDerivation extF).apply_symm_apply D) f
+
 /-- **Hypersurface `T^1`–Tjurina isomorphism**: for any commutative ring $k$, variable index type
 $\sigma$, and regular polynomial $f \in k[X_i : i \in \sigma]$ (`IsRegular f`), the first-order
 cotangent module $T^1(B/k, B)$ of $B = k[X_i] / (f)$ is canonically $B$-linearly isomorphic to
@@ -693,6 +773,7 @@ noncomputable def hypersurfaceCotangentT1EquivTjurina {f : MvPolynomial σ k} (h
       (Submodule.quotEquivOfEq _ Jbar
         (map_range_cotangentComplexDual_eq_map_jacobianIdeal hf)))).trans
     (RingTheory.quotMapJacobianEquivTjurina _ f)
+
 /-- The inverse of `hypersurfaceCotangentT1EquivTjurina hf` sends the Tjurina class of
 $b \in k[X_i] / (f)$ to the base-ring restriction to $k$ of the principal extension class
 associated to $b$ in $\mathrm{Exal}_{k[X_i]}(B, B)$. -/
@@ -800,6 +881,7 @@ associated to $b$ in $\mathrm{Exal}_{k[X_i]}(B, B)$. -/
     rw [(PaperLib.Ideal.cotangentSquareZero J).toPushout_ι,
       PaperLib.SquareZeroExtension.restrictScalarsRingEquiv_symm_ι]
     rfl
+
 /-- Evaluating `(hypersurfaceCotangentT1EquivTjurina hf).symm` on the Tjurina class of a polynomial
 $p \in k[X_i : i \in \sigma]$. -/
 @[simp, grind =] theorem hypersurfaceCotangentT1EquivTjurina_symm_mkTjurina
@@ -811,6 +893,7 @@ $p \in k[X_i : i \in \sigma]$. -/
           (Ideal.Quotient.mk (Ideal.span {f}) p)) := by
   rw [← RingTheory.quotientSpanToTjurina_mk (MvPolynomial.pderiv (R := k)) f p,
     hypersurfaceCotangentT1EquivTjurina_symm_quotientSpanToTjurina]
+
 /-- Forward characterization of `hypersurfaceCotangentT1EquivTjurina`: on the base-ring restriction
 of any $k[X_i]$-extension class $x \in \mathrm{Exal}_{k[X_i]}(B, B)$, it agrees with the quotient
 map $B \twoheadrightarrow T_\partial(f)$ applied to the principal evaluation of $x$. -/
@@ -826,12 +909,14 @@ map $B \twoheadrightarrow T_\partial(f)$ applied to the principal evaluation of 
   rw [LinearEquiv.symm_apply_apply] at h
   exact (congrArg (hypersurfaceCotangentT1EquivTjurina hf) h.symm).trans
     ((hypersurfaceCotangentT1EquivTjurina hf).apply_symm_apply _)
+
 /-- Base $k$-linear restriction of `hypersurfaceCotangentT1EquivTjurina`. -/
 noncomputable def hypersurfaceCotangentT1EquivTjurinaScalars {f : MvPolynomial σ k}
     (hf : IsRegular f) :
     Algebra.IntrinsicCotangentT1 k (MvPolynomial σ k ⧸ Ideal.span {f})
       ≃ₗ[k] MvPolynomial.TjurinaAlgebra f :=
   (hypersurfaceCotangentT1EquivTjurina hf).restrictScalars k
+
 /-- Applying `MvPolynomial.hypersurfaceCotangentT1EquivTjurinaScalars hf` agrees with
 `hypersurfaceCotangentT1EquivTjurina hf`. -/
 @[simp, grind =] theorem hypersurfaceCotangentT1EquivTjurinaScalars_apply {f : MvPolynomial σ k}
@@ -839,12 +924,14 @@ noncomputable def hypersurfaceCotangentT1EquivTjurinaScalars {f : MvPolynomial �
     (x : Algebra.IntrinsicCotangentT1 k (MvPolynomial σ k ⧸ Ideal.span {f})) :
     hypersurfaceCotangentT1EquivTjurinaScalars hf x =
       hypersurfaceCotangentT1EquivTjurina hf x := (rfl)
+
 /-- Applying `(MvPolynomial.hypersurfaceCotangentT1EquivTjurinaScalars hf).symm` agrees with
 `(hypersurfaceCotangentT1EquivTjurina hf).symm`. -/
 @[simp, grind =] theorem hypersurfaceCotangentT1EquivTjurinaScalars_symm_apply
     {f : MvPolynomial σ k} (hf : IsRegular f) (z : MvPolynomial.TjurinaAlgebra f) :
     (hypersurfaceCotangentT1EquivTjurinaScalars hf).symm z =
       (hypersurfaceCotangentT1EquivTjurina hf).symm z := (rfl)
+
 /-- Over any field $K$, the $K$-module length of $T^1(B/K, B)$ for a regular hypersurface $B =
 K[X_i : i \in \sigma] / (f)$ equals its Tjurina number $\tau_\partial(f) \in \mathbb{N} \cup
 \{\infty\}$. -/
@@ -860,11 +947,13 @@ section HypersurfaceWitnesses
 is a regular element (nonzerodivisor). -/
 theorem isRegular_X_zero {k : Type u} [CommRing k] :
     IsRegular (X (0 : Fin 2) : MvPolynomial (Fin 2) k) := MvPolynomial.isRegular_X
+
 /-- For $f = X_0 \in k[X_0, X_1]$ over any `CommRing k`, $((X_0) + J_\partial(X_0)) = \top$. -/
 @[simp] theorem tjurinaIdeal_X_zero_eq_top {k : Type u} [CommRing k] :
     MvPolynomial.tjurinaIdeal (X (0 : Fin 2) : MvPolynomial (Fin 2) k) = ⊤ := by
   rw [Ideal.eq_top_iff_one, ← pderiv_X_self (0 : Fin 2) (R := k)]
   exact RingTheory.derivation_mem_tjurinaIdeal _ _ 0
+
 /-- **Smooth hyperplane witness**: for $f = X_0 \in k[X_0, X_1]$ over any commutative ring $k$,
 $B = k[X_0, X_1] / (X_0)$ has trivial first cotangent module $T^1(B/k, B) = 0$. -/
 theorem subsingleton_intrinsicCotangentT1_X_zero {k : Type u} [CommRing k] :
@@ -879,6 +968,7 @@ theorem subsingleton_intrinsicCotangentT1_X_zero {k : Type u} [CommRing k] :
   have : Subsingleton (MvPolynomial.TjurinaAlgebra (X (0 : Fin 2) : MvPolynomial (Fin 2) k)) :=
     ⟨fun x y ↦ (hzero x).trans (hzero y).symm⟩
   exact (hypersurfaceCotangentT1EquivTjurina (k := k) isRegular_X_zero).injective.subsingleton
+
 /-- Over a `[Nontrivial]` commutative ring $k$, $k[X_0, X_1] / (X_0)$ is `[Nontrivial]` while its
 `IntrinsicCotangentT1` vanishes. -/
 theorem nontrivial_quotient_and_subsingleton_intrinsicCotangentT1_X_zero
@@ -898,23 +988,28 @@ theorem nontrivial_quotient_and_subsingleton_intrinsicCotangentT1_X_zero
         have h10 := DFunLike.congr_fun heq 0; simp only [Finsupp.single_eq_same] at h10; omega
     rw [hX, zero_mul]
   rw [coeff_one, hrhs] at hc; exact one_ne_zero hc
+
 /-- For any commutative ring $k$, $X_0^2 \in k[X_0]$ is a regular element (nonzerodivisor). -/
 theorem isRegular_X_zero_sq {k : Type u} [CommRing k] :
     IsRegular ((X (0 : Fin 1) : MvPolynomial (Fin 1) k) ^ 2) :=
   (MvPolynomial.isRegular_X (n := (0 : Fin 1))).pow 2
+
 private lemma fin1_finsupp_ext {d₁ d₂ : Fin 1 →₀ ℕ} (h : d₁ 0 = d₂ 0) : d₁ = d₂ :=
   Finsupp.ext fun j ↦ by fin_cases j; exact h
+
 private noncomputable def liftTjurinaLinear {k A σ M : Type*} [CommRing k] [CommRing A]
     [Algebra k A] [AddCommGroup M] [Module k M] (D : σ → Derivation k A A) (f : A)
     (φ : A →ₗ[k] M) (hφ : ∀ a ∈ RingTheory.tjurinaIdeal D f, φ a = 0) :
     RingTheory.TjurinaAlgebra D f →ₗ[k] M :=
   ((RingTheory.mkTjurina D f).toLinearMap.liftOfSurjective (RingTheory.mkTjurina_surjective D f))
     ⟨φ, fun a ha ↦ hφ a (RingTheory.mkTjurina_eq_zero_iff.mp ha)⟩
+
 private lemma liftTjurinaLinear_mkTjurina {k A σ M : Type*} [CommRing k] [CommRing A]
     [Algebra k A] [AddCommGroup M] [Module k M] (D : σ → Derivation k A A) (f : A)
     (φ : A →ₗ[k] M) (hφ : ∀ a ∈ RingTheory.tjurinaIdeal D f, φ a = 0) (a : A) :
     liftTjurinaLinear D f φ hφ (RingTheory.mkTjurina D f a) = φ a :=
   LinearMap.equivOfSurjective_apply (RingTheory.mkTjurina_surjective D f) _
+
 private lemma mem_tjurinaIdeal_X_zero_sq_iff {k : Type u} [Field k]
     {P : MvPolynomial (Fin 1) k} :
     P ∈ MvPolynomial.tjurinaIdeal ((X (0 : Fin 1) : MvPolynomial (Fin 1) k) ^ 2) ↔
@@ -968,6 +1063,7 @@ private lemma mem_tjurinaIdeal_X_zero_sq_iff {k : Type u} [Field k]
         rw [show f = monomial (Finsupp.single 0 2) 1 from X_pow_eq_monomial,
           monomial_mul_monomial, mul_one, tsub_add_cancel_of_le hle]]
       exact Ideal.mul_mem_left _ _ (RingTheory.self_mem_tjurinaIdeal _ f)
+
 private noncomputable def tjurinaXZeroSqEquivOfTwoNeZero {k : Type u} [Field k] (h2 : (2 : k) ≠ 0) :
     MvPolynomial.TjurinaAlgebra ((X (0 : Fin 1) : MvPolynomial (Fin 1) k) ^ 2) ≃ₗ[k] k := by
   let f : MvPolynomial (Fin 1) k := X 0 ^ 2; let D := MvPolynomial.pderiv (R := k) (σ := Fin 1)
@@ -982,6 +1078,7 @@ private noncomputable def tjurinaXZeroSqEquivOfTwoNeZero {k : Type u} [Field k] 
       RingTheory.mkTjurina D f p
     rw [hdesc, eq_comm, ← sub_eq_zero, ← map_sub, RingTheory.mkTjurina_eq_zero_iff]
     exact mem_tjurinaIdeal_X_zero_sq_iff.mpr ⟨by simp, fun h20 ↦ absurd h20 h2⟩
+
 private noncomputable def tjurinaXZeroSqEquivOfTwoEqZero {k : Type u} [Field k] (h2 : (2 : k) = 0) :
     MvPolynomial.TjurinaAlgebra ((X (0 : Fin 1) : MvPolynomial (Fin 1) k) ^ 2) ≃ₗ[k] k × k := by
   let f : MvPolynomial (Fin 1) k := X 0 ^ 2; let D := MvPolynomial.pderiv (R := k) (σ := Fin 1)
@@ -1003,6 +1100,7 @@ private noncomputable def tjurinaXZeroSqEquivOfTwoEqZero {k : Type u} [Field k] 
     rw [hdesc, eq_comm, ← sub_eq_zero, ← map_sub, RingTheory.mkTjurina_eq_zero_iff]
     exact mem_tjurinaIdeal_X_zero_sq_iff.mpr
       ⟨by simp [c01, X, coeff_C_mul], fun _ ↦ by simp [c01, X, coeff_C_mul, hneq]⟩
+
 /-- **Singular double-point witness**: over any field $k$, $T^1(k[X_0]/(X_0^2)/k)$ is nontrivial. -/
 theorem nontrivial_intrinsicCotangentT1_X_zero_sq {k : Type u} [Field k] :
     Nontrivial (Algebra.IntrinsicCotangentT1 k
@@ -1012,6 +1110,7 @@ theorem nontrivial_intrinsicCotangentT1_X_zero_sq {k : Type u} [Field k] :
       (tjurinaXZeroSqEquivOfTwoEqZero h2)).symm.injective.nontrivial
   · exact ((hypersurfaceCotangentT1EquivTjurinaScalars (k := k) isRegular_X_zero_sq).trans
       (tjurinaXZeroSqEquivOfTwoNeZero h2)).symm.injective.nontrivial
+
 /-- Over any field $k$ with $(2 : k) \neq 0$, $B = k[X_0] / (X_0^2)$ satisfies $\dim_k T^1(B/k,
 B) = 1$. -/
 theorem finrank_intrinsicCotangentT1_X_zero_sq_of_two_ne_zero {k : Type u} [Field k]
@@ -1019,6 +1118,7 @@ theorem finrank_intrinsicCotangentT1_X_zero_sq_of_two_ne_zero {k : Type u} [Fiel
       (MvPolynomial (Fin 1) k ⧸ Ideal.span {((X (0 : Fin 1) : MvPolynomial (Fin 1) k) ^ 2)})) = 1 :=
   ((hypersurfaceCotangentT1EquivTjurinaScalars isRegular_X_zero_sq).trans
     (tjurinaXZeroSqEquivOfTwoNeZero h2)).finrank_eq.trans (Module.finrank_self k)
+
 /-- Over any field $k$ with $(2 : k) = 0$, $B = k[X_0] / (X_0^2)$ has $\dim_k T^1(B/k, B) = 2$. -/
 theorem finrank_intrinsicCotangentT1_X_zero_sq_of_two_eq_zero {k : Type u} [Field k]
     (h2 : (2 : k) = 0) : Module.finrank k (Algebra.IntrinsicCotangentT1 k

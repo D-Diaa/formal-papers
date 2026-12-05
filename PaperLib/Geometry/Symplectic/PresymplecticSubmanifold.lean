@@ -45,29 +45,39 @@ def IsCoLagrangian (η : LinearMap.BilinForm R V) (W : Submodule R V) : Prop :=
 
 theorem isPresymplecticIsotropic_iff_le : η.IsPresymplecticIsotropic W ↔ W ≤ η.orthogonal W :=
   Iff.rfl
+
 theorem isPresymplecticIsotropic_iff :
     η.IsPresymplecticIsotropic W ↔ ∀ x ∈ W, ∀ y ∈ W, η x y = 0 :=
   ⟨fun h x hx y hy ↦ (mem_orthogonal_iff.mp (h (x := y) hy)) x hx,
     fun h y hy ↦ mem_orthogonal_iff.mpr fun x hx ↦ h x hx y hy⟩
+
 theorem isPresymplecticLagrangian_iff_eq :
     η.IsPresymplecticLagrangian W ↔ η.orthogonal W = W := Iff.rfl
+
 theorem isPresymplecticLagrangian_iff :
     η.IsPresymplecticLagrangian W ↔ η.IsPresymplecticIsotropic W ∧ η.orthogonal W ≤ W := by
   rw [IsPresymplecticLagrangian, IsPresymplecticIsotropic, le_antisymm_iff, and_comm]
+
 theorem isCoLagrangian_iff :
     η.IsCoLagrangian W ↔ η.orthogonal W = W ⊔ LinearMap.ker η ∧ Disjoint W (LinearMap.ker η) :=
   Iff.rfl
+
 theorem IsPresymplecticIsotropic.mono (h : η.IsPresymplecticIsotropic W') (hW : W ≤ W') :
     η.IsPresymplecticIsotropic W := hW.trans (h.trans (η.orthogonal_le hW))
+
 @[simp] theorem isPresymplecticIsotropic_bot :
     η.IsPresymplecticIsotropic (⊥ : Submodule R V) := bot_le
+
 theorem IsPresymplecticLagrangian.isPresymplecticIsotropic
     (h : η.IsPresymplecticLagrangian W) : η.IsPresymplecticIsotropic W :=
   (isPresymplecticLagrangian_iff.mp h).1
+
 theorem IsCoLagrangian.isPresymplecticIsotropic (h : η.IsCoLagrangian W) :
     η.IsPresymplecticIsotropic W := le_sup_left.trans h.1.symm.le
+
 theorem IsCoLagrangian.disjoint_ker (h : η.IsCoLagrangian W) :
     Disjoint W (LinearMap.ker η) := h.2
+
 theorem IsCoLagrangian.orthogonal_eq (h : η.IsCoLagrangian W) :
     η.orthogonal W = W ⊔ LinearMap.ker η := h.1
 
@@ -390,10 +400,12 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] {σ : SymplecticForm V} {U 
 @[simp] theorem toBilinForm_isPresymplecticIsotropic_iff (σ : SymplecticForm V)
     (U : Submodule ℝ V) : σ.toBilinForm.IsPresymplecticIsotropic U ↔ σ.IsIsotropic U := by
   rw [LinearMap.BilinForm.isPresymplecticIsotropic_iff_le, isIsotropic_iff_le, orthogonal_def]
+
 @[simp] theorem toBilinForm_isPresymplecticLagrangian_iff (σ : SymplecticForm V)
     (U : Submodule ℝ V) : σ.toBilinForm.IsPresymplecticLagrangian U ↔ σ.IsLagrangian U := by
   rw [LinearMap.BilinForm.IsPresymplecticLagrangian, isLagrangian_iff, isIsotropic_iff_le,
     isCoisotropic_iff_le, le_antisymm_iff, and_comm, orthogonal_def]
+
 @[simp] theorem toBilinForm_isCoLagrangian_iff (σ : SymplecticForm V) (U : Submodule ℝ V) :
     σ.toBilinForm.IsCoLagrangian U ↔ σ.IsLagrangian U := by
   rw [LinearMap.BilinForm.isCoLagrangian_iff_isPresymplecticLagrangian_of_ker_eq_bot
@@ -608,28 +620,36 @@ theorem isPresymplecticIsotropicMap_iff_mpullback_eq_zero [IsManifold J ∞ N]
 theorem IsPresymplecticLagrangianMap.isPresymplecticIsotropicMap
     (h : η.IsPresymplecticLagrangianMap J f) : η.IsPresymplecticIsotropicMap J f :=
   fun x ↦ (h x).isPresymplecticIsotropic
+
 theorem IsCoLagrangianMap.isPresymplecticIsotropicMap (h : η.IsCoLagrangianMap J f) :
     η.IsPresymplecticIsotropicMap J f := fun x ↦ (h x).isPresymplecticIsotropic
+
 theorem IsCoLagrangianMap.disjoint_ker (h : η.IsCoLagrangianMap J f) (x : N) :
     Disjoint (LinearMap.range (mfderiv J I f x).toLinearMap)
       (LinearMap.ker (η.bilinFormAt (f x))) := (h x).disjoint_ker
+
 theorem IsPresymplecticIsotropicEmbedding.isSmoothEmbedding
     (h : η.IsPresymplecticIsotropicEmbedding J f) : Manifold.IsSmoothEmbedding J I ∞ f :=
   ⟨h.isImmersion, h.isEmbedding⟩
+
 theorem IsPresymplecticLagrangianEmbedding.isSmoothEmbedding
     (h : η.IsPresymplecticLagrangianEmbedding J f) : Manifold.IsSmoothEmbedding J I ∞ f :=
   ⟨h.isImmersion, h.isEmbedding⟩
+
 theorem IsCoLagrangianEmbedding.isSmoothEmbedding
     (h : η.IsCoLagrangianEmbedding J f) : Manifold.IsSmoothEmbedding J I ∞ f :=
   ⟨h.isImmersion, h.isEmbedding⟩
+
 @[simp] theorem isPresymplecticIsotropicEmbedding_iff_of_isSmoothEmbedding
     (hf : Manifold.IsSmoothEmbedding J I ∞ f) :
     η.IsPresymplecticIsotropicEmbedding J f ↔ η.IsPresymplecticIsotropicMap J f :=
   ⟨fun h ↦ h.isPresymplecticIsotropicMap, fun h ↦ ⟨hf.isImmersion, hf.isEmbedding, h⟩⟩
+
 @[simp] theorem isPresymplecticLagrangianEmbedding_iff_of_isSmoothEmbedding
     (hf : Manifold.IsSmoothEmbedding J I ∞ f) :
     η.IsPresymplecticLagrangianEmbedding J f ↔ η.IsPresymplecticLagrangianMap J f :=
   ⟨fun h ↦ h.isPresymplecticLagrangianMap, fun h ↦ ⟨hf.isImmersion, hf.isEmbedding, h⟩⟩
+
 @[simp] theorem isCoLagrangianEmbedding_iff_of_isSmoothEmbedding
     (hf : Manifold.IsSmoothEmbedding J I ∞ f) :
     η.IsCoLagrangianEmbedding J f ↔ η.IsCoLagrangianMap J f :=
@@ -644,11 +664,13 @@ theorem IsNondegenerate.isPresymplecticIsotropicMap_iff (hη : η.IsNondegenerat
   rw [hη.isIsotropicMap_iff_forall]
   exact forall_congr' fun x ↦ bilinFormAt_eq_symplecticFormAt_toBilinForm hη (f x) ▸
     SymplecticForm.toBilinForm_isPresymplecticIsotropic_iff _ _
+
 theorem IsNondegenerate.isPresymplecticLagrangianMap_iff (hη : η.IsNondegenerate) :
     η.IsPresymplecticLagrangianMap J f ↔ hη.IsLagrangianMap J f := by
   rw [hη.isLagrangianMap_iff_forall]
   exact forall_congr' fun x ↦ bilinFormAt_eq_symplecticFormAt_toBilinForm hη (f x) ▸
     SymplecticForm.toBilinForm_isPresymplecticLagrangian_iff _ _
+
 theorem IsNondegenerate.isCoLagrangianMap_iff (hη : η.IsNondegenerate) :
     η.IsCoLagrangianMap J f ↔ hη.IsLagrangianMap J f := by
   rw [hη.isLagrangianMap_iff_forall]
@@ -719,10 +741,12 @@ theorem isPresymplecticIsotropicMap_comp_diffeomorph_iff (φ : P ≃ₘ^n⟮K, J
     η.IsPresymplecticIsotropicMap K (f ∘ φ) ↔ η.IsPresymplecticIsotropicMap J f := by
   simp only [IsPresymplecticIsotropicMap, φ.range_mfderiv_comp_diffeomorph hn, Function.comp_apply]
   exact ⟨fun h y ↦ by obtain ⟨x, rfl⟩ := φ.surjective y; exact h x, fun h x ↦ h (φ x)⟩
+
 theorem isPresymplecticLagrangianMap_comp_diffeomorph_iff (φ : P ≃ₘ^n⟮K, J⟯ N) (hn : n ≠ 0) :
     η.IsPresymplecticLagrangianMap K (f ∘ φ) ↔ η.IsPresymplecticLagrangianMap J f := by
   simp only [IsPresymplecticLagrangianMap, φ.range_mfderiv_comp_diffeomorph hn, Function.comp_apply]
   exact ⟨fun h y ↦ by obtain ⟨x, rfl⟩ := φ.surjective y; exact h x, fun h x ↦ h (φ x)⟩
+
 theorem isCoLagrangianMap_comp_diffeomorph_iff (φ : P ≃ₘ^n⟮K, J⟯ N) (hn : n ≠ 0) :
     η.IsCoLagrangianMap K (f ∘ φ) ↔ η.IsCoLagrangianMap J f := by
   simp only [IsCoLagrangianMap, φ.range_mfderiv_comp_diffeomorph hn, Function.comp_apply]
@@ -1116,8 +1140,10 @@ theorem finrank_ker_presympModelForm : finrank ℝ (LinearMap.ker presympModelFo
 
 /-- A 1-dimensional co-Lagrangian subspace `ℝ × {0} × {0}` transverse to the kernel. -/
 def presympModelCoLag : Submodule ℝ ((ℝ × ℝ) × ℝ) := ((⊤ : Submodule ℝ ℝ).prod ⊥).prod ⊥
+
 /-- A 2-dimensional presymplectic Lagrangian subspace `ℝ × {0} × ℝ` containing the kernel. -/
 def presympModelLag : Submodule ℝ ((ℝ × ℝ) × ℝ) := ((⊤ : Submodule ℝ ℝ).prod ⊥).prod ⊤
+
 /-- A 2-dimensional symplectic (hence non-isotropic) subspace `ℝ × ℝ × {0}`. -/
 def presympModelNonIso : Submodule ℝ ((ℝ × ℝ) × ℝ) := (⊤ : Submodule ℝ (ℝ × ℝ)).prod ⊥
 

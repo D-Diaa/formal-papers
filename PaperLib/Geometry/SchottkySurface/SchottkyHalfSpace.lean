@@ -64,14 +64,20 @@ open scoped ComplexConjugate Pointwise
 
 /-- The origin `0` of the Poincaré disc `PoincareDisc`. -/
 noncomputable def origin : PoincareDisc := Complex.UnitDisc.toPoincare 0
+
 lemma origin_def : origin = Complex.UnitDisc.toPoincare 0 := by rfl
+
 @[simp] lemma toUnitDisc_origin : origin.toUnitDisc = 0 := by rfl
+
 lemma coe_toUnitDisc_origin : (origin.toUnitDisc : ℂ) = 0 := by rfl
+
 lemma dist_origin_eq (z : PoincareDisc) :
     dist z origin = Real.artanh ‖(z.toUnitDisc : ℂ)‖ := dist_toPoincare_zero_right z
+
 /-- Closed perpendicular bisector half-space `D(h) = {z | dist z (h origin) ≤ dist z origin}`. -/
 def bisectorHalfSpace (h : PoincareDisc ≃ᵢ PoincareDisc) : Set PoincareDisc :=
   {z | dist z (h origin) ≤ dist z origin}
+
 /-- Open perpendicular bisector half-space `D°(h) = {z | dist z (h origin) < dist z origin}`. -/
 def openBisectorHalfSpace (h : PoincareDisc ≃ᵢ PoincareDisc) : Set PoincareDisc :=
   {z | dist z (h origin) < dist z origin}
@@ -80,37 +86,49 @@ section HalfSpace
 variable (h : PoincareDisc ≃ᵢ PoincareDisc)
 lemma bisectorHalfSpace_def :
     bisectorHalfSpace h = {z | dist z (h origin) ≤ dist z origin} := by rfl
+
 lemma openBisectorHalfSpace_def :
     openBisectorHalfSpace h = {z | dist z (h origin) < dist z origin} := by rfl
+
 @[simp] lemma mem_bisectorHalfSpace {h : PoincareDisc ≃ᵢ PoincareDisc} {z : PoincareDisc} :
     z ∈ bisectorHalfSpace h ↔ dist z (h origin) ≤ dist z origin := by rfl
+
 @[simp] lemma mem_openBisectorHalfSpace {h : PoincareDisc ≃ᵢ PoincareDisc} {z : PoincareDisc} :
     z ∈ openBisectorHalfSpace h ↔ dist z (h origin) < dist z origin := by rfl
+
 lemma openBisectorHalfSpace_subset_bisectorHalfSpace :
     openBisectorHalfSpace h ⊆ bisectorHalfSpace h :=
   fun _ hz ↦ le_of_lt (mem_openBisectorHalfSpace.mp hz)
+
 lemma isClosed_bisectorHalfSpace : IsClosed (bisectorHalfSpace h) :=
   isClosed_le (continuous_id.dist continuous_const) (continuous_id.dist continuous_const)
+
 lemma isOpen_openBisectorHalfSpace : IsOpen (openBisectorHalfSpace h) :=
   isOpen_lt (continuous_id.dist continuous_const) (continuous_id.dist continuous_const)
+
 lemma origin_not_mem_openBisectorHalfSpace : origin ∉ openBisectorHalfSpace h := by
   rw [mem_openBisectorHalfSpace, dist_self, not_lt]; exact dist_nonneg
+
 lemma apply_origin_mem_bisectorHalfSpace : h origin ∈ bisectorHalfSpace h := by
   rw [mem_bisectorHalfSpace, dist_self]; exact dist_nonneg
 variable {h}
 lemma origin_not_mem_bisectorHalfSpace (hh : h origin ≠ origin) : origin ∉ bisectorHalfSpace h := by
   rw [mem_bisectorHalfSpace, dist_self, not_le]; exact dist_pos.mpr hh.symm
+
 lemma apply_origin_mem_openBisectorHalfSpace (hh : h origin ≠ origin) :
     h origin ∈ openBisectorHalfSpace h := by
   rw [mem_openBisectorHalfSpace, dist_self]; exact dist_pos.mpr hh
+
 private lemma dist_apply_origin (h : PoincareDisc ≃ᵢ PoincareDisc) (z : PoincareDisc) :
     dist (h z) origin = dist z (h.symm origin) := by
   simpa [IsometryEquiv.apply_symm_apply] using h.dist_eq z (h.symm origin)
+
 /-- Fundamental isometry ping-pong lemma (closed): `h` maps `(D°(h⁻¹))ᶜ` into `D(h)`. -/
 theorem mapsTo_bisectorHalfSpace {z : PoincareDisc} (hz : z ∉ openBisectorHalfSpace h.symm) :
     h z ∈ bisectorHalfSpace h := by
   rw [mem_openBisectorHalfSpace, not_lt] at hz
   rw [mem_bisectorHalfSpace, h.dist_eq, dist_apply_origin]; exact hz
+
 /-- Fundamental isometry ping-pong lemma (open): `h` maps `(D(h⁻¹))ᶜ` into `D°(h)`. -/
 theorem mapsTo_openBisectorHalfSpace {z : PoincareDisc} (hz : z ∉ bisectorHalfSpace h.symm) :
     h z ∈ openBisectorHalfSpace h := by
@@ -123,6 +141,7 @@ private lemma norm_sq_sub_factor (z c : ℂ) :
       (1 - ‖z‖ ^ 2) * (‖z‖ ^ 2 * ‖c‖ ^ 2 + ‖c‖ ^ 2 - 2 * (starRingEnd ℂ c * z).re) := by
   simp only [← normSq_eq_norm_sq, normSq_apply, sub_re, sub_im, mul_re, mul_im,
     conj_re, conj_im, one_re, one_im]; ring
+
 private lemma bisector_bounds (h : PoincareDisc ≃ᵢ PoincareDisc) (z : PoincareDisc) :
     pseudoHyperbolicExpr (z.toUnitDisc : ℂ) ((h origin).toUnitDisc : ℂ) ∈ Ioo (-1 : ℝ) 1 ∧
     ‖(z.toUnitDisc : ℂ)‖ ∈ Ioo (-1 : ℝ) 1 ∧
@@ -133,6 +152,7 @@ private lemma bisector_bounds (h : PoincareDisc ≃ᵢ PoincareDisc) (z : Poinca
    ⟨by linarith [norm_nonneg (z.toUnitDisc : ℂ)], z.toUnitDisc.norm_lt_one⟩,
    norm_one_sub_conj_mul_pos_of_norm_le_one_of_norm_lt_one z.toUnitDisc.norm_lt_one.le
     (h origin).toUnitDisc.norm_lt_one, one_sub_sq_norm_pos_of_norm_lt_one z.toUnitDisc.norm_lt_one⟩
+
 /-- Explicit Euclidean characterization of the closed perpendicular bisector half-space `D(h)`. -/
 theorem mem_bisectorHalfSpace_iff_euclidean (h : PoincareDisc ≃ᵢ PoincareDisc) (z : PoincareDisc) :
     z ∈ bisectorHalfSpace h ↔ ‖(z.toUnitDisc : ℂ)‖ ^ 2 * ‖((h origin).toUnitDisc : ℂ)‖ ^ 2 +
@@ -144,6 +164,7 @@ theorem mem_bisectorHalfSpace_iff_euclidean (h : PoincareDisc ≃ᵢ PoincareDis
     ← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) hd.le), mul_pow, ← sub_nonpos,
     norm_sq_sub_factor, mul_nonpos_iff]
   exact ⟨by rintro (⟨_, _⟩ | ⟨_, _⟩) <;> linarith, fun hle ↦ Or.inl ⟨hf.le, by linarith⟩⟩
+
 /-- Explicit Euclidean characterization of the open perpendicular bisector half-space `D°(h)`. -/
 theorem mem_openBisectorHalfSpace_iff_euclidean (h : PoincareDisc ≃ᵢ PoincareDisc)
     (z : PoincareDisc) :
@@ -162,12 +183,15 @@ theorem mem_openBisectorHalfSpace_iff_euclidean (h : PoincareDisc ≃ᵢ Poincar
 /-- Euclidean center `c / ‖c‖²` of the Ford disk (`c = h origin`); totalized to `0` at `c = 0`. -/
 noncomputable def fordCenter (h : PoincareDisc ≃ᵢ PoincareDisc) : ℂ :=
   ((h origin).toUnitDisc : ℂ) / ((‖((h origin).toUnitDisc : ℂ)‖ ^ 2 : ℝ) : ℂ)
+
 /-- Euclidean radius `√(1 - ‖c‖²) / ‖c‖` of the Ford disk; totalized to `0` at `c = 0`. -/
 noncomputable def fordRadius (h : PoincareDisc ≃ᵢ PoincareDisc) : ℝ :=
   Real.sqrt (1 - ‖((h origin).toUnitDisc : ℂ)‖ ^ 2) / ‖((h origin).toUnitDisc : ℂ)‖
+
 /-- Closed Euclidean Ford disk `closedBall (fordCenter h) (fordRadius h)`. -/
 noncomputable def fordClosedDisk (h : PoincareDisc ≃ᵢ PoincareDisc) : Set ℂ :=
   closedBall (fordCenter h) (fordRadius h)
+
 /-- Boundary arc of `fordClosedDisk h` on the unit circle `Circle`. -/
 noncomputable def fordBoundaryArc (h : PoincareDisc ≃ᵢ PoincareDisc) : Set Circle :=
   {u : Circle | (u : ℂ) ∈ fordClosedDisk h}
@@ -176,36 +200,47 @@ section FordDisk
 variable {h : PoincareDisc ≃ᵢ PoincareDisc}
 lemma fordCenter_def (h : PoincareDisc ≃ᵢ PoincareDisc) : fordCenter h =
     ((h origin).toUnitDisc : ℂ) / ((‖((h origin).toUnitDisc : ℂ)‖ ^ 2 : ℝ) : ℂ) := by rfl
+
 lemma fordRadius_def (h : PoincareDisc ≃ᵢ PoincareDisc) : fordRadius h =
     Real.sqrt (1 - ‖((h origin).toUnitDisc : ℂ)‖ ^ 2) / ‖((h origin).toUnitDisc : ℂ)‖ := by rfl
+
 lemma fordClosedDisk_def (h : PoincareDisc ≃ᵢ PoincareDisc) :
     fordClosedDisk h = closedBall (fordCenter h) (fordRadius h) := by rfl
+
 lemma fordBoundaryArc_def (h : PoincareDisc ≃ᵢ PoincareDisc) :
     fordBoundaryArc h = {u : Circle | (u : ℂ) ∈ fordClosedDisk h} := by rfl
+
 @[simp] lemma mem_fordClosedDisk {z : ℂ} :
     z ∈ fordClosedDisk h ↔ dist z (fordCenter h) ≤ fordRadius h := by
   rw [fordClosedDisk_def, mem_closedBall]
+
 @[simp] lemma mem_fordBoundaryArc {u : Circle} :
     u ∈ fordBoundaryArc h ↔ (u : ℂ) ∈ fordClosedDisk h := by rfl
+
 lemma origin_ne_iff_coe_ne_zero (h : PoincareDisc ≃ᵢ PoincareDisc) :
     h origin ≠ origin ↔ ((h origin).toUnitDisc : ℂ) ≠ 0 :=
   ⟨fun hh hc ↦ hh (toUnitDisc.injective (Complex.UnitDisc.coe_injective hc)),
    fun hc hh ↦ hc (by rw [hh, coe_toUnitDisc_origin])⟩
+
 lemma symm_origin_ne_iff (h : PoincareDisc ≃ᵢ PoincareDisc) :
     h.symm origin ≠ origin ↔ h origin ≠ origin :=
   ⟨fun hh heq ↦ hh (by simpa using congrArg h.symm heq.symm),
    fun hh heq ↦ hh (by simpa using congrArg h heq.symm)⟩
+
 lemma norm_fordCenter (hh : h origin ≠ origin) :
     ‖fordCenter h‖ = 1 / ‖((h origin).toUnitDisc : ℂ)‖ := by
   have hc := norm_ne_zero_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh)
   rw [fordCenter_def, norm_div, norm_real, Real.norm_of_nonneg (sq_nonneg _)]; field_simp
+
 lemma one_lt_norm_fordCenter (hh : h origin ≠ origin) : 1 < ‖fordCenter h‖ := by
   rw [norm_fordCenter hh, one_div]
   exact (one_lt_inv₀ (norm_pos_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh))).mpr
     (h origin).toUnitDisc.norm_lt_one
+
 lemma fordRadius_pos (hh : h origin ≠ origin) : 0 < fordRadius h :=
   div_pos (Real.sqrt_pos.mpr (one_sub_sq_norm_pos_of_norm_lt_one (h origin).toUnitDisc.norm_lt_one))
     (norm_pos_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh))
+
 /-- Orthogonality of the Ford circle to the unit circle: `‖fordCenter h‖² - (fordRadius h)² = 1`. -/
 theorem fordCenter_sq_sub_fordRadius_sq (hh : h origin ≠ origin) :
     ‖fordCenter h‖ ^ 2 - fordRadius h ^ 2 = 1 := by
@@ -213,6 +248,7 @@ theorem fordCenter_sq_sub_fordRadius_sq (hh : h origin ≠ origin) :
   rw [norm_fordCenter hh, fordRadius_def, div_pow, div_pow,
     Real.sq_sqrt (one_sub_sq_norm_pos_of_norm_lt_one (h origin).toUnitDisc.norm_lt_one).le]
   field_simp; ring
+
 /-- Algebraic relation `‖1 - conj c * z‖ = ‖c‖ * dist z (fordCenter h)` for `c = h(0) ≠ 0`. -/
 theorem norm_one_sub_conj_eq_mul_dist_fordCenter (hh : h origin ≠ origin) (z : ℂ) :
     ‖(1 : ℂ) - starRingEnd ℂ ((h origin).toUnitDisc : ℂ) * z‖ =
@@ -223,12 +259,14 @@ theorem norm_one_sub_conj_eq_mul_dist_fordCenter (hh : h origin ≠ origin) (z :
       (by exact_mod_cast norm_ne_zero_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh)))]
   rw [show (1 : ℂ) - starRingEnd ℂ c * z = -(starRingEnd ℂ c) * (z - fordCenter h) by
     rw [fordCenter_def]; linear_combination -hm, norm_mul, norm_neg, norm_conj, dist_eq_norm]
+
 /-- Characterization of `fordClosedDisk h` via the Möbius denominator norm. -/
 theorem mem_fordClosedDisk_iff_norm_one_sub (hh : h origin ≠ origin) (z : ℂ) :
     z ∈ fordClosedDisk h ↔ ‖(1 : ℂ) - starRingEnd ℂ ((h origin).toUnitDisc : ℂ) * z‖ ≤
       Real.sqrt (1 - ‖((h origin).toUnitDisc : ℂ)‖ ^ 2) := by
   rw [mem_fordClosedDisk, fordRadius_def, norm_one_sub_conj_eq_mul_dist_fordCenter hh,
     le_div_iff₀' (norm_pos_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh))]
+
 /-- Characterization of the open Ford ball via the Möbius denominator norm. -/
 theorem mem_fordBall_iff_norm_one_sub (hh : h origin ≠ origin) (z : ℂ) :
     z ∈ ball (fordCenter h) (fordRadius h) ↔
@@ -236,11 +274,13 @@ theorem mem_fordBall_iff_norm_one_sub (hh : h origin ≠ origin) (z : ℂ) :
         Real.sqrt (1 - ‖((h origin).toUnitDisc : ℂ)‖ ^ 2) := by
   rw [mem_ball, fordRadius_def, norm_one_sub_conj_eq_mul_dist_fordCenter hh,
     lt_div_iff₀' (norm_pos_iff.mpr ((origin_ne_iff_coe_ne_zero h).mp hh))]
+
 private lemma norm_sq_one_sub_conj_sub (z c : ℂ) :
     ‖(1 : ℂ) - starRingEnd ℂ c * z‖ ^ 2 - (1 - ‖c‖ ^ 2) =
       ‖z‖ ^ 2 * ‖c‖ ^ 2 + ‖c‖ ^ 2 - 2 * (starRingEnd ℂ c * z).re := by
   simp only [← normSq_eq_norm_sq, normSq_apply, sub_re, sub_im, mul_re, mul_im,
     conj_re, conj_im, one_re, one_im]; ring
+
 /-- Inside the Poincaré disc, `z ∈ D(h)` iff `(z.toUnitDisc : ℂ) ∈ fordClosedDisk h`. -/
 theorem mem_bisectorHalfSpace_iff_mem_fordClosedDisk (hh : h origin ≠ origin) (z : PoincareDisc) :
     z ∈ bisectorHalfSpace h ↔ (z.toUnitDisc : ℂ) ∈ fordClosedDisk h := by
@@ -248,6 +288,7 @@ theorem mem_bisectorHalfSpace_iff_mem_fordClosedDisk (hh : h origin ≠ origin) 
     ← sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _),
     Real.sq_sqrt (one_sub_sq_norm_pos_of_norm_lt_one (h origin).toUnitDisc.norm_lt_one).le,
     ← sub_nonpos (a := ‖(1 : ℂ) - _‖ ^ 2), norm_sq_one_sub_conj_sub, sub_nonpos]
+
 /-- Inside the Poincaré disc, `z ∈ D°(h)` iff `(z.toUnitDisc : ℂ) ∈ ball (fordCenter h) R`. -/
 theorem mem_openBisectorHalfSpace_iff_mem_fordBall (hh : h origin ≠ origin) (z : PoincareDisc) :
     z ∈ openBisectorHalfSpace h ↔ (z.toUnitDisc : ℂ) ∈ ball (fordCenter h) (fordRadius h) := by
@@ -255,6 +296,7 @@ theorem mem_openBisectorHalfSpace_iff_mem_fordBall (hh : h origin ≠ origin) (z
     ← sq_lt_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _),
     Real.sq_sqrt (one_sub_sq_norm_pos_of_norm_lt_one (h origin).toUnitDisc.norm_lt_one).le,
     ← sub_neg (a := ‖(1 : ℂ) - _‖ ^ 2), norm_sq_one_sub_conj_sub, sub_neg]
+
 /-- Radial projection `c / ‖c‖ ∈ fordClosedDisk h ∩ sphere 0 1` at distance `1 - ‖c‖` from `c`. -/
 theorem exists_mem_fordClosedDisk_inter_sphere (hh : h origin ≠ origin) :
     ∃ ζ ∈ fordClosedDisk h ∩ sphere (0 : ℂ) 1,
@@ -280,21 +322,27 @@ end FordDisk
 /-- Orientation-preserving Poincaré isometry (`unitDiscStandardAutomorphismIsometryEquiv u c`). -/
 def IsHolomorphicAuto (h : PoincareDisc ≃ᵢ PoincareDisc) : Prop :=
   ∃ (u : Circle) (c : Complex.UnitDisc), h = unitDiscStandardAutomorphismIsometryEquiv u c
+
 /-- Scalar Möbius formula `z ↦ u * (z - c) / (1 - conj c * z)` on `ℂ`. -/
 noncomputable def moebiusFormula (u : Circle) (c : Complex.UnitDisc) (z : ℂ) : ℂ :=
   (u : ℂ) * ((z - (c : ℂ)) / (1 - starRingEnd ℂ (c : ℂ) * z))
+
 lemma moebiusFormula_def (u : Circle) (c : Complex.UnitDisc) (z : ℂ) :
     moebiusFormula u c z = (u : ℂ) * ((z - (c : ℂ)) / (1 - starRingEnd ℂ (c : ℂ) * z)) := by rfl
+
 lemma isHolomorphicAuto_def (h : PoincareDisc ≃ᵢ PoincareDisc) : IsHolomorphicAuto h ↔
     ∃ (u : Circle) (c : Complex.UnitDisc), h = unitDiscStandardAutomorphismIsometryEquiv u c :=
   by rfl
+
 lemma unitDiscStandardAutomorphismIsometryEquiv_apply_origin
     (u : Circle) (c : Complex.UnitDisc) : unitDiscStandardAutomorphismIsometryEquiv u c origin =
       Complex.UnitDisc.toPoincare (u • (-c)) := by simp [origin]
+
 lemma unitDiscStandardAutomorphismIsometryEquiv_symm_origin
     (u : Circle) (c : Complex.UnitDisc) :
     (unitDiscStandardAutomorphismIsometryEquiv u c).symm origin =
       Complex.UnitDisc.toPoincare c := by simp [origin]
+
 /-- The parameters `(u, c)` of a standard disc automorphism are uniquely determined. -/
 theorem unitDiscStandardAutomorphismIsometryEquiv_injective {u₁ u₂ : Circle}
     {c₁ c₂ : Complex.UnitDisc} (h : unitDiscStandardAutomorphismIsometryEquiv u₁ c₁ =
@@ -311,12 +359,15 @@ theorem unitDiscStandardAutomorphismIsometryEquiv_injective {u₁ u₂ : Circle}
   · exact mul_right_cancel₀ (neg_ne_zero.mpr fun h0 ↦ hc0 (Complex.UnitDisc.coe_injective h0)) <| by
       simpa [Complex.UnitDisc.coe_circle_smul, Complex.UnitDisc.coe_neg] using
         congrArg (fun e : PoincareDisc ≃ᵢ PoincareDisc ↦ ((e origin).toUnitDisc : ℂ)) h
+
 lemma IsHolomorphicAuto.one : IsHolomorphicAuto (1 : PoincareDisc ≃ᵢ PoincareDisc) :=
   ⟨1, 0, by ext z; simp⟩
+
 private lemma mapsTo_ball_moebiusFormula (u : Circle) (c : Complex.UnitDisc) :
     MapsTo (moebiusFormula u c) (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) := fun z hz ↦ by
   simpa [moebiusFormula_def, mem_ball_zero_iff, norm_mul, Circle.norm_coe] using
     mapsTo_ball_unitDiscMoebiusFormula c hz
+
 private lemma isHolomorphicAuto_of_formula {h : PoincareDisc ≃ᵢ PoincareDisc} {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (ball (0 : ℂ) 1)) (hm : MapsTo f (ball (0 : ℂ) 1) (ball (0 : ℂ) 1))
     (ha : ∀ z : PoincareDisc, ((h z).toUnitDisc : ℂ) = f (z.toUnitDisc : ℂ)) :
@@ -330,6 +381,7 @@ private lemma isHolomorphicAuto_of_formula {h : PoincareDisc ≃ᵢ PoincareDisc
       hf hm (mem_ball_self one_pos) (by simp; norm_num) (by norm_num) hd
   exact ⟨u, a, by ext z; exact toUnitDisc.injective (Complex.UnitDisc.coe_injective
     (by simpa [ha] using hfa z.toUnitDisc))⟩
+
 lemma IsHolomorphicAuto.symm {h : PoincareDisc ≃ᵢ PoincareDisc} (hh : IsHolomorphicAuto h) :
     IsHolomorphicAuto h.symm := by
   obtain ⟨u, c, rfl⟩ := hh
@@ -339,6 +391,7 @@ lemma IsHolomorphicAuto.symm {h : PoincareDisc ≃ᵢ PoincareDisc} (hh : IsHolo
     ((differentiableOn_const ((u⁻¹ : Circle) : ℂ)).mul differentiableOn_id) hr)
     ((mapsTo_ball_unitDiscMoebiusFormula (-c)).comp hr)
     fun z ↦ by simp [unitDiscMoebiusEquiv_apply, Complex.UnitDisc.coe_circle_smul]
+
 lemma IsHolomorphicAuto.mul {h₁ h₂ : PoincareDisc ≃ᵢ PoincareDisc}
     (hh₁ : IsHolomorphicAuto h₁) (hh₂ : IsHolomorphicAuto h₂) : IsHolomorphicAuto (h₁ * h₂) := by
   obtain ⟨u₁, c₁, rfl⟩ := hh₁; obtain ⟨u₂, c₂, rfl⟩ := hh₂
@@ -348,11 +401,13 @@ lemma IsHolomorphicAuto.mul {h₁ h₂ : PoincareDisc ≃ᵢ PoincareDisc}
       (mapsTo_ball_moebiusFormula u₂ c₂))
     ((mapsTo_ball_moebiusFormula u₁ c₁).comp (mapsTo_ball_moebiusFormula u₂ c₂))
     fun z ↦ by simp [IsometryEquiv.mul_apply]
+
 /-- Continuous Möbius extension of an orientation-preserving Poincaré isometry `h` to `ℂ`;
 totalized to `0` when `¬ IsHolomorphicAuto h`. -/
 noncomputable def moebiusExtend (h : PoincareDisc ≃ᵢ PoincareDisc) (z : ℂ) : ℂ :=
   @dite _ (IsHolomorphicAuto h) (Classical.propDecidable _)
     (fun hh ↦ moebiusFormula hh.choose hh.choose_spec.choose z) (fun _ ↦ 0)
+
 @[simp] lemma moebiusExtend_unitDiscStandardAutomorphismIsometryEquiv
     (u : Circle) (c : Complex.UnitDisc) (z : ℂ) :
     moebiusExtend (unitDiscStandardAutomorphismIsometryEquiv u c) z = moebiusFormula u c z := by
@@ -361,6 +416,7 @@ noncomputable def moebiusExtend (h : PoincareDisc ≃ᵢ PoincareDisc) (z : ℂ)
     moebiusFormula hh.choose hh.choose_spec.choose z by simp [moebiusExtend, hh]]
   obtain ⟨hu, hc⟩ := unitDiscStandardAutomorphismIsometryEquiv_injective hh.choose_spec.choose_spec
   exact congrArg₂ (fun u' c' ↦ moebiusFormula u' c' z) hu.symm hc.symm
+
 @[simp] lemma moebiusExtend_one (z : ℂ) :
     moebiusExtend (1 : PoincareDisc ≃ᵢ PoincareDisc) z = z := by
   rw [show (1 : PoincareDisc ≃ᵢ PoincareDisc) = unitDiscStandardAutomorphismIsometryEquiv 1 0 by
@@ -372,6 +428,7 @@ lemma moebiusExtend_apply_unitDisc (hh : IsHolomorphicAuto h) (z : PoincareDisc)
     moebiusExtend h (z.toUnitDisc : ℂ) = ((h z).toUnitDisc : ℂ) := by
   obtain ⟨u, c, rfl⟩ := hh
   rw [moebiusExtend_unitDiscStandardAutomorphismIsometryEquiv, moebiusFormula_def]; simp
+
 lemma continuousOn_moebiusExtend (hh : IsHolomorphicAuto h) :
     ContinuousOn (moebiusExtend h) (closedBall (0 : ℂ) 1) := by
   obtain ⟨u, c, rfl⟩ := hh
@@ -381,6 +438,7 @@ lemma continuousOn_moebiusExtend (hh : IsHolomorphicAuto h) :
     (continuousOn_const.sub (continuousOn_const.mul continuousOn_id)) fun z hz ↦
       one_sub_conj_mul_ne_zero_of_norm_le_one_of_norm_lt_one
         (mem_closedBall_zero_iff.mp hz) c.norm_lt_one)
+
 lemma mapsTo_closedBall_moebiusExtend (hh : IsHolomorphicAuto h) :
     MapsTo (moebiusExtend h) (closedBall (0 : ℂ) 1) (closedBall (0 : ℂ) 1) := by
   obtain ⟨u, c, rfl⟩ := hh; intro z hz; rw [mem_closedBall_zero_iff] at hz ⊢
@@ -391,6 +449,7 @@ lemma mapsTo_closedBall_moebiusExtend (hh : IsHolomorphicAuto h) :
     Circle.norm_coe, one_mul, norm_div, div_le_one hd]
   exact (sq_le_sq₀ (norm_nonneg _) hd.le).mp
     (by nlinarith [(one_sub_sq_norm_pos_of_norm_lt_one c.norm_lt_one).le])
+
 lemma mapsTo_sphere_moebiusExtend (hh : IsHolomorphicAuto h) :
     MapsTo (moebiusExtend h) (sphere (0 : ℂ) 1) (sphere (0 : ℂ) 1) := by
   obtain ⟨u, c, rfl⟩ := hh; intro z hz; rw [mem_sphere_zero_iff_norm] at hz ⊢
@@ -399,6 +458,7 @@ lemma mapsTo_sphere_moebiusExtend (hh : IsHolomorphicAuto h) :
   rw [moebiusExtend_unitDiscStandardAutomorphismIsometryEquiv, moebiusFormula_def, norm_mul,
     Circle.norm_coe, one_mul, norm_div, div_eq_one_iff_eq hd.ne']
   exact (sq_eq_sq₀ (norm_nonneg _) hd.le).mp (by linarith)
+
 /-- Multiplicativity of `moebiusExtend` on `closedBall (0 : ℂ) 1` by density of `ball 0 1`. -/
 theorem moebiusExtend_mul (hh₁ : IsHolomorphicAuto h₁) (hh₂ : IsHolomorphicAuto h₂)
     {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1) :
@@ -413,6 +473,7 @@ theorem moebiusExtend_mul (hh₁ : IsHolomorphicAuto h₁) (hh₂ : IsHolomorphi
       rw [show w = (wp.toUnitDisc : ℂ) from rfl, moebiusExtend_apply_unitDisc (hh₁.mul hh₂),
         moebiusExtend_apply_unitDisc hh₂, moebiusExtend_apply_unitDisc hh₁]; rfl⟩
   exact (closure_minimal hsub hcl ((closure_ball (0 : ℂ) one_ne_zero).symm ▸ hz)).2
+
 /-- Isometric-circle reciprocity:
 `‖1 - conj (h 0) * moebiusExtend h z‖ * ‖1 - conj (h⁻¹ 0) * z‖ = 1 - ‖h⁻¹ 0‖²`. -/
 theorem norm_one_sub_conj_moebiusExtend_mul (hh : IsHolomorphicAuto h)
@@ -436,6 +497,7 @@ theorem norm_one_sub_conj_moebiusExtend_mul (hh : IsHolomorphicAuto h)
         linear_combination (starRingEnd ℂ (c : ℂ) * (z - (c : ℂ))) * hu - hc,
     norm_div, norm_real, Real.norm_of_nonneg (one_sub_sq_norm_pos_of_norm_lt_one c.norm_lt_one).le,
     div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hd)]
+
 /-- Closed-disc ping-pong: `moebiusExtend h` maps `closedBall 0 1 \ ball (fordCenter h⁻¹) R` into
 `fordClosedDisk h ∩ closedBall 0 1`. -/
 theorem moebiusExtend_mem_fordClosedDisk (hh : IsHolomorphicAuto h) (h0 : h origin ≠ origin)
@@ -452,6 +514,7 @@ theorem moebiusExtend_mem_fordClosedDisk (hh : IsHolomorphicAuto h) (h0 : h orig
     eq_div_of_mul_eq (lt_of_lt_of_le hs hout).ne' (norm_one_sub_conj_moebiusExtend_mul hh hz)]
   exact (div_le_div_of_nonneg_left hd.le hs hout).trans_eq
     ((div_eq_iff hs.ne').mpr (Real.mul_self_sqrt hd.le).symm)
+
 /-- Exact Euclidean difference formula for `moebiusExtend h` on `closedBall (0 : ℂ) 1`. -/
 theorem norm_moebiusExtend_sub_eq (hh : IsHolomorphicAuto h) {z₁ z₂ : ℂ}
     (hz₁ : z₁ ∈ closedBall (0 : ℂ) 1) (hz₂ : z₂ ∈ closedBall (0 : ℂ) 1) :
@@ -470,6 +533,7 @@ theorem norm_moebiusExtend_sub_eq (hh : IsHolomorphicAuto h) {z₁ z₂ : ℂ}
         (mem_closedBall_zero_iff.mp hz₂) c.norm_lt_one),
     norm_mul, Circle.norm_coe, one_mul, norm_div, norm_mul, norm_mul,
     norm_one_sub_conj_mul_self_of_norm_le_one c.norm_lt_one.le]; ring
+
 /-- Explicit strict Euclidean contraction away from the isometric circle of `h⁻¹`. -/
 theorem moebiusExtend_contraction_of_dist_ge (hh : IsHolomorphicAuto h) (h0 : h origin ≠ origin)
     {δ : ℝ} (hδ : 0 < δ) {z₁ z₂ : ℂ} (hz₁ : z₁ ∈ closedBall (0 : ℂ) 1)
@@ -503,9 +567,11 @@ end MobiusExtend
 noncomputable def genEquiv (a b : PoincareDisc ≃ᵢ PoincareDisc) :
     Fin 2 × Bool → (PoincareDisc ≃ᵢ PoincareDisc)
   | (0, true) => a | (0, false) => a.symm | (1, true) => b | (1, false) => b.symm
+
 /-- Free-group homomorphism `FreeGroup (Fin 2) →* (PoincareDisc ≃ᵢ PoincareDisc)` from `(a, b)`. -/
 noncomputable def schottkyHom (a b : PoincareDisc ≃ᵢ PoincareDisc) :
     FreeGroup (Fin 2) →* (PoincareDisc ≃ᵢ PoincareDisc) := FreeGroup.lift ![a, b]
+
 /-- A pair `(a, b)` of orientation-preserving Poincaré isometries is a **rank-2 Schottky pair**
 when neither fixes `origin` and the four closed Ford disks inside `closedBall 0 1` are disjoint. -/
 def IsSchottkyPair (a b : PoincareDisc ≃ᵢ PoincareDisc) : Prop :=
@@ -513,9 +579,11 @@ def IsSchottkyPair (a b : PoincareDisc ≃ᵢ PoincareDisc) : Prop :=
     ∀ e₁ e₂ : Fin 2 × Bool, e₁ ≠ e₂ →
       Disjoint (fordClosedDisk (genEquiv a b e₁) ∩ closedBall (0 : ℂ) 1)
         (fordClosedDisk (genEquiv a b e₂) ∩ closedBall (0 : ℂ) 1)
+
 /-- Closed fundamental domain `𝒫 = ⋂ e, (D°(e))ᶜ`. -/
 noncomputable def fundamentalDomain (a b : PoincareDisc ≃ᵢ PoincareDisc) : Set PoincareDisc :=
   ⋂ e : Fin 2 × Bool, (openBisectorHalfSpace (genEquiv a b e))ᶜ
+
 /-- Open fundamental domain `𝒫° = ⋂ e, (D(e))ᶜ`. -/
 noncomputable def openFundamentalDomain (a b : PoincareDisc ≃ᵢ PoincareDisc) : Set PoincareDisc :=
   ⋂ e : Fin 2 × Bool, (bisectorHalfSpace (genEquiv a b e))ᶜ
@@ -523,39 +591,53 @@ noncomputable def openFundamentalDomain (a b : PoincareDisc ≃ᵢ PoincareDisc)
 section BasicPair
 variable (a b : PoincareDisc ≃ᵢ PoincareDisc)
 @[simp] lemma genEquiv_zero_true : genEquiv a b (0, true) = a := by rfl
+
 @[simp] lemma genEquiv_zero_false : genEquiv a b (0, false) = a.symm := by rfl
+
 @[simp] lemma genEquiv_one_true : genEquiv a b (1, true) = b := by rfl
+
 @[simp] lemma genEquiv_one_false : genEquiv a b (1, false) = b.symm := by rfl
+
 @[simp] lemma genEquiv_bar (e : Fin 2 × Bool) :
     genEquiv a b (bar e) = (genEquiv a b e).symm := by
   rcases e with ⟨i, s⟩; rw [bar_mk]; fin_cases i <;> cases s <;> rfl
+
 lemma schottkyHom_def : schottkyHom a b = FreeGroup.lift ![a, b] := by rfl
+
 @[simp] lemma schottkyHom_mk_singleton (e : Fin 2 × Bool) :
     schottkyHom a b (FreeGroup.mk [e]) = genEquiv a b e := by
   rcases e with ⟨i, s⟩; fin_cases i <;> cases s <;> rfl
+
 lemma schottkyHom_mk_cons (e : Fin 2 × Bool) (w : List (Fin 2 × Bool)) :
     schottkyHom a b (FreeGroup.mk (e :: w)) =
       genEquiv a b e * schottkyHom a b (FreeGroup.mk w) := by
   rw [show FreeGroup.mk (e :: w) = FreeGroup.mk [e] * FreeGroup.mk w by
     rw [FreeGroup.mul_mk]; rfl, map_mul, schottkyHom_mk_singleton]
+
 lemma isSchottkyPair_def : IsSchottkyPair a b ↔ IsHolomorphicAuto a ∧ IsHolomorphicAuto b ∧
     a origin ≠ origin ∧ b origin ≠ origin ∧ ∀ e₁ e₂ : Fin 2 × Bool, e₁ ≠ e₂ →
       Disjoint (fordClosedDisk (genEquiv a b e₁) ∩ closedBall (0 : ℂ) 1)
         (fordClosedDisk (genEquiv a b e₂) ∩ closedBall (0 : ℂ) 1) := by rfl
+
 lemma fundamentalDomain_def :
     fundamentalDomain a b = ⋂ e : Fin 2 × Bool, (openBisectorHalfSpace (genEquiv a b e))ᶜ := by rfl
+
 lemma openFundamentalDomain_def :
     openFundamentalDomain a b = ⋂ e : Fin 2 × Bool, (bisectorHalfSpace (genEquiv a b e))ᶜ := by rfl
+
 @[simp] lemma mem_fundamentalDomain_iff {a b : PoincareDisc ≃ᵢ PoincareDisc} {z : PoincareDisc} :
     z ∈ fundamentalDomain a b ↔ ∀ e : Fin 2 × Bool, z ∉ openBisectorHalfSpace (genEquiv a b e) := by
   simp [fundamentalDomain]
+
 @[simp] lemma mem_openFundamentalDomain_iff {a b : PoincareDisc ≃ᵢ PoincareDisc}
     {z : PoincareDisc} : z ∈ openFundamentalDomain a b ↔
       ∀ e : Fin 2 × Bool, z ∉ bisectorHalfSpace (genEquiv a b e) := by simp [openFundamentalDomain]
+
 lemma openFundamentalDomain_subset_fundamentalDomain :
     openFundamentalDomain a b ⊆ fundamentalDomain a b := fun _ hz ↦
   mem_fundamentalDomain_iff.mpr fun e he ↦
     mem_openFundamentalDomain_iff.mp hz e (openBisectorHalfSpace_subset_bisectorHalfSpace _ he)
+
 lemma origin_mem_fundamentalDomain : origin ∈ fundamentalDomain a b :=
   mem_fundamentalDomain_iff.mpr fun e ↦ origin_not_mem_openBisectorHalfSpace (genEquiv a b e)
 end BasicPair
@@ -565,6 +647,7 @@ variable {a b : PoincareDisc ≃ᵢ PoincareDisc}
 lemma IsSchottkyPair.isHolomorphicAuto_genEquiv (h : IsSchottkyPair a b) (e : Fin 2 × Bool) :
     IsHolomorphicAuto (genEquiv a b e) := by
   rcases e with ⟨i, s⟩; fin_cases i <;> cases s; exacts [h.1.symm, h.1, h.2.1.symm, h.2.1]
+
 lemma IsSchottkyPair.isHolomorphicAuto_schottkyHom (h : IsSchottkyPair a b)
     (g : FreeGroup (Fin 2)) : IsHolomorphicAuto (schottkyHom a b g) := by
   induction g using FreeGroup.induction_on with
@@ -572,15 +655,18 @@ lemma IsSchottkyPair.isHolomorphicAuto_schottkyHom (h : IsSchottkyPair a b)
   | of i => fin_cases i; exacts [h.1, h.2.1]
   | inv_of i => fin_cases i; exacts [h.1.symm, h.2.1.symm]
   | mul _ _ hx hy => rw [map_mul]; exact hx.mul hy
+
 lemma IsSchottkyPair.genEquiv_origin_ne (h : IsSchottkyPair a b) (e : Fin 2 × Bool) :
     genEquiv a b e origin ≠ origin := by
   rcases e with ⟨i, s⟩; fin_cases i <;> cases s
   exacts [(symm_origin_ne_iff a).mpr h.2.2.1, h.2.2.1,
     (symm_origin_ne_iff b).mpr h.2.2.2.1, h.2.2.2.1]
+
 lemma IsSchottkyPair.disjoint_fordClosedDisk (h : IsSchottkyPair a b)
     {e₁ e₂ : Fin 2 × Bool} (hne : e₁ ≠ e₂) :
     Disjoint (fordClosedDisk (genEquiv a b e₁) ∩ closedBall (0 : ℂ) 1)
       (fordClosedDisk (genEquiv a b e₂) ∩ closedBall (0 : ℂ) 1) := h.2.2.2.2 e₁ e₂ hne
+
 lemma IsSchottkyPair.disjoint_bisectorHalfSpace (h : IsSchottkyPair a b)
     {e₁ e₂ : Fin 2 × Bool} (hne : e₁ ≠ e₂) :
     Disjoint (bisectorHalfSpace (genEquiv a b e₁)) (bisectorHalfSpace (genEquiv a b e₂)) :=
@@ -589,22 +675,26 @@ lemma IsSchottkyPair.disjoint_bisectorHalfSpace (h : IsSchottkyPair a b)
       mem_closedBall_zero_iff.mpr z.toUnitDisc.norm_lt_one.le⟩
     ⟨(mem_bisectorHalfSpace_iff_mem_fordClosedDisk (h.genEquiv_origin_ne e₂) z).mp hz₂,
       mem_closedBall_zero_iff.mpr z.toUnitDisc.norm_lt_one.le⟩
+
 lemma IsSchottkyPair.disjoint_openBisectorHalfSpace (h : IsSchottkyPair a b)
     {e₁ e₂ : Fin 2 × Bool} (hne : e₁ ≠ e₂) :
     Disjoint (openBisectorHalfSpace (genEquiv a b e₁))
       (openBisectorHalfSpace (genEquiv a b e₂)) :=
   (h.disjoint_bisectorHalfSpace hne).mono (openBisectorHalfSpace_subset_bisectorHalfSpace _)
     (openBisectorHalfSpace_subset_bisectorHalfSpace _)
+
 lemma IsSchottkyPair.origin_mem_openFundamentalDomain (h : IsSchottkyPair a b) :
     origin ∈ openFundamentalDomain a b :=
   mem_openFundamentalDomain_iff.mpr fun e ↦
     origin_not_mem_bisectorHalfSpace (h.genEquiv_origin_ne e)
+
 private lemma not_mem_bar_ball (h : IsSchottkyPair a b) {e e' : Fin 2 × Bool}
     (hne : e' ≠ bar e) {z : ℂ}
     (hz : z ∈ fordClosedDisk (genEquiv a b e') ∩ closedBall (0 : ℂ) 1) :
     z ∉ ball (fordCenter (genEquiv a b e).symm) (fordRadius (genEquiv a b e).symm) :=
   fun hb ↦ disjoint_left.mp (h.disjoint_fordClosedDisk hne) hz
     ⟨by rw [genEquiv_bar]; exact ball_subset_closedBall hb, hz.2⟩
+
 /-- Uniform strict Euclidean contraction factor `q ∈ [0, 1)` on complementary closed Ford disks. -/
 theorem IsSchottkyPair.exists_contraction_factor (h : IsSchottkyPair a b) :
     ∃ q ∈ Ico (0 : ℝ) 1, ∀ (e e' : Fin 2 × Bool), e' ≠ bar e →
@@ -662,6 +752,7 @@ private lemma pow_maps_openBisectorHalfSpace (h : IsSchottkyPair a b) (e : Fin 2
         disjoint_left.mp (h.disjoint_bisectorHalfSpace (bar_ne_self e).symm)
           (openBisectorHalfSpace_subset_bisectorHalfSpace _
             (pow_maps_openBisectorHalfSpace h e hz k)))
+
 /-- The Schottky homomorphism `schottkyHom a b` is injective via TauCeti's ping-pong lemma
 `FreeGroup.injective_lift_of_ping_pong_pair`. -/
 theorem IsSchottkyPair.schottkyHom_injective (h : IsSchottkyPair a b) :
@@ -706,6 +797,7 @@ private lemma isReduced_cons_ne_bar {e₁ e₂ : Fin 2 × Bool} {w : List (Fin 2
     (hr : FreeGroup.IsReduced (e₁ :: e₂ :: w)) : e₂ ≠ bar e₁ := fun heq ↦ by
   have h2 := (FreeGroup.isReduced_cons_cons.mp hr).1 (show e₁.1 = e₂.1 by rw [heq, bar_fst])
   rw [heq] at h2; cases hs : e₁.2 <;> simp [bar_snd, hs] at h2
+
 /-- Nested Ford disk mapping property: any nonempty reduced word `w` maps complementary Ford disks
 into the Ford disk of `w.head`. -/
 theorem IsSchottkyPair.mapsTo_nested_fordClosedDisk (h : IsSchottkyPair a b) :
@@ -763,6 +855,7 @@ theorem IsSchottkyPair.contraction_nested_fordClosedDisk :
         (mul_le_mul_of_nonneg_left (IsSchottkyPair.contraction_nested_fordClosedDisk
           (e₂ :: rest) hne' hr' he'_r hz₁ hz₂) hq0).trans_eq
           (by simp only [List.length_cons, pow_succ']; ring)
+
 /-- Exponential approach of orbit points to the unit circle: for `g ≠ 1`,
 `1 - ‖(schottkyHom a b g origin).toUnitDisc‖ ≤ q ^ (g.toWord.length - 1)`. -/
 theorem IsSchottkyPair.orbit_dist_sphere_le {g : FreeGroup (Fin 2)} (hg : g ≠ 1) :
@@ -866,6 +959,7 @@ private lemma apply_mem_bisectorHalfSpace_of_isReduced (h : IsSchottkyPair a b) 
       exact openBisectorHalfSpace_subset_bisectorHalfSpace _ <| mapsTo_openBisectorHalfSpace <|
         genEquiv_bar a b e ▸ disjoint_left.mp
           (h.disjoint_bisectorHalfSpace (isReduced_cons_ne_bar hr)) hmid
+
 private lemma word_mem_openBisector (h : IsSchottkyPair a b) :
     ∀ {w : List (Fin 2 × Bool)} (hw : w ≠ []), FreeGroup.IsReduced w →
       ∀ {z : PoincareDisc}, z ∈ openFundamentalDomain a b ∨
@@ -883,6 +977,7 @@ private lemma word_mem_openBisector (h : IsSchottkyPair a b) :
       simp only [List.head_cons] at hmid ⊢; rw [schottkyHom_mk_cons, IsometryEquiv.mul_apply]
       exact mapsTo_openBisectorHalfSpace <| genEquiv_bar a b e ▸ disjoint_left.mp
         (h.disjoint_bisectorHalfSpace (isReduced_cons_ne_bar hr)) hmid
+
 /-- Distinct translates of the open fundamental domain are pairwise disjoint. -/
 theorem IsSchottkyPair.disjoint_openFundamentalDomain (h : IsSchottkyPair a b)
     {g k : FreeGroup (Fin 2)} (hgk : g ≠ k) :
@@ -936,6 +1031,7 @@ private lemma exists_midpoint_mem_inter (h : IsSchottkyPair a b) (e : Fin 2 × B
   refine ⟨m, hfund e m hm_eq, hfund (bar e) (g.symm m) ?_⟩
   rw [genEquiv_bar, g.symm.dist_eq m origin, ← hm_eq, ← g.symm.dist_eq m (g origin),
     IsometryEquiv.symm_apply_apply]
+
 /-- Adjacent tile theorem: for `g ≠ k`, the closed tiles `g '' 𝒫` and `k '' 𝒫` meet iff
 `k = g * mk [e]` for a single signed generator `e ∈ Fin 2 × Bool`. -/
 theorem IsSchottkyPair.adjacent_tiles_iff (h : IsSchottkyPair a b)
@@ -993,11 +1089,15 @@ end SchottkyPair
 /-! ### Section 5: Canonical concrete Schottky witnesses -/
 
 private noncomputable def circleI : Circle := ⟨I, by simp [Submonoid.unitSphere]⟩
+
 private def cardinalUnit : Fin 4 → ℂ | 0 => 1 | 1 => -1 | 2 => I | 3 => -I
+
 private lemma norm_cardinalUnit (i : Fin 4) : ‖cardinalUnit i‖ = 1 := by
   fin_cases i <;> simp [cardinalUnit]
+
 private lemma norm_four_fifths_cardinalUnit (i : Fin 4) : ‖(4 / 5 : ℂ) * cardinalUnit i‖ < 1 := by
   rw [norm_mul, norm_cardinalUnit, mul_one]; norm_num
+
 private lemma cardinalUnit_disks_disjoint {i j : Fin 4} (hij : i ≠ j) :
     Disjoint (closedBall ((5 / 4 : ℂ) * cardinalUnit i) (3 / 4))
       (closedBall ((5 / 4 : ℂ) * cardinalUnit j) (3 / 4)) := by
@@ -1012,6 +1112,7 @@ private lemma cardinalUnit_disks_disjoint {i j : Fin 4} (hij : i ≠ j) :
     first
     | exact hij rfl
     | (simp [cardinalUnit, normSq_apply] at hnsq; norm_num at hnsq)
+
 private lemma isSchottkyPair_of_cardinalUnits {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (ha : IsHolomorphicAuto a) (hb : IsHolomorphicAuto b) (p : Fin 2 × Bool → Fin 4)
     (hp_inj : Function.Injective p)
@@ -1031,6 +1132,7 @@ private lemma isSchottkyPair_of_cardinalUnits {a b : PoincareDisc ≃ᵢ Poincar
   refine ⟨ha, hb, hne0 (0, true), hne0 (1, true), fun e₁ e₂ hne ↦
     Disjoint.mono inter_subset_left inter_subset_left ?_⟩
   rw [hfd e₁, hfd e₂]; exact cardinalUnit_disks_disjoint (hp_inj.ne hne)
+
 private lemma coe_circleI_apply (v : ℂ) (hv : ‖v‖ < 1) :
     ((unitDiscStandardAutomorphismIsometryEquiv circleI (Complex.UnitDisc.mk v hv) origin
       ).toUnitDisc : ℂ) = I * -v := by
@@ -1041,10 +1143,12 @@ private lemma coe_circleI_apply (v : ℂ) (hv : ‖v‖ < 1) :
 noncomputable def canonicalTorusA : PoincareDisc ≃ᵢ PoincareDisc :=
   unitDiscStandardAutomorphismIsometryEquiv 1
     (Complex.UnitDisc.mk ((4 / 5 : ℂ) * cardinalUnit 1) (norm_four_fifths_cardinalUnit 1))
+
 /-- Second canonical generator for the punctured-torus Schottky pair (`b(0) = 4/5 * I`). -/
 noncomputable def canonicalTorusB : PoincareDisc ≃ᵢ PoincareDisc :=
   unitDiscStandardAutomorphismIsometryEquiv 1
     (Complex.UnitDisc.mk ((4 / 5 : ℂ) * cardinalUnit 3) (norm_four_fifths_cardinalUnit 3))
+
 /-- The canonical punctured-torus pair `(canonicalTorusA, canonicalTorusB)` is a rank-2 Schottky
 pair (alternating cyclic order `a, b, ā, b̄` on the unit circle). -/
 theorem isSchottkyPair_canonicalTorus : IsSchottkyPair canonicalTorusA canonicalTorusB :=
@@ -1052,16 +1156,19 @@ theorem isSchottkyPair_canonicalTorus : IsSchottkyPair canonicalTorusA canonical
     (fun | (0, true) => 0 | (0, false) => 1 | (1, true) => 2 | (1, false) => 3) (by decide)
     fun ⟨i, s⟩ ↦ by
       fin_cases i <;> cases s <;> simp [canonicalTorusA, canonicalTorusB, cardinalUnit]
+
 /-- First canonical generator for the pair-of-pants Schottky pair (`a(0) = 4/5`,
 `a⁻¹(0) = 4/5 * I`). -/
 noncomputable def canonicalPantsA : PoincareDisc ≃ᵢ PoincareDisc :=
   unitDiscStandardAutomorphismIsometryEquiv circleI
     (Complex.UnitDisc.mk ((4 / 5 : ℂ) * cardinalUnit 2) (norm_four_fifths_cardinalUnit 2))
+
 /-- Second canonical generator for the pair-of-pants Schottky pair (`b(0) = -4/5`,
 `b⁻¹(0) = -4/5 * I`). -/
 noncomputable def canonicalPantsB : PoincareDisc ≃ᵢ PoincareDisc :=
   unitDiscStandardAutomorphismIsometryEquiv circleI
     (Complex.UnitDisc.mk ((4 / 5 : ℂ) * cardinalUnit 3) (norm_four_fifths_cardinalUnit 3))
+
 /-- The canonical pair-of-pants pair `(canonicalPantsA, canonicalPantsB)` is a rank-2 Schottky
 pair (paired cyclic order `a, ā, b, b̄` on the unit circle). -/
 theorem isSchottkyPair_canonicalPants : IsSchottkyPair canonicalPantsA canonicalPantsB :=
@@ -1075,10 +1182,12 @@ theorem isSchottkyPair_canonicalPants : IsSchottkyPair canonicalPantsA canonical
       · simp [canonicalPantsB, cardinalUnit]
       · dsimp [genEquiv]; rw [canonicalPantsB, coe_circleI_apply]; simp only [cardinalUnit]
         linear_combination (4 / 5 : ℂ) * I_sq
+
 /-- Negative witness: the pair of identity isometries is not a Schottky pair. -/
 theorem not_isSchottkyPair_refl :
     ¬ IsSchottkyPair (IsometryEquiv.refl PoincareDisc) (IsometryEquiv.refl PoincareDisc) :=
   fun h ↦ h.2.2.1 rfl
+
 /-- Negative witness: a duplicated pair `(a, a)` is never a Schottky pair. -/
 theorem not_isSchottkyPair_self (a : PoincareDisc ≃ᵢ PoincareDisc) : ¬ IsSchottkyPair a a := by
   intro h; obtain ⟨ζ, ⟨hζd, hζs⟩, _⟩ := exists_mem_fordClosedDisk_inter_sphere h.2.2.1

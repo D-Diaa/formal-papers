@@ -41,14 +41,20 @@ variable {α β γ : Type*}
 
 /-- Canonical equivalence from `List α` to `Subword α`. -/
 @[match_pattern] def toSubword : List α ≃ Subword α := Equiv.refl _
+
 /-- Canonical equivalence from `Subword α` to `List α`. -/
 @[match_pattern] def ofSubword : Subword α ≃ List α := Equiv.refl _
 
 @[simp, grind =] lemma toSubword_symm_eq : (@toSubword α).symm = ofSubword := rfl
+
 @[simp, grind =] lemma ofSubword_symm_eq : (@ofSubword α).symm = toSubword := rfl
+
 @[simp, grind =] lemma toSubword_ofSubword (w : Subword α) : toSubword (ofSubword w) = w := rfl
+
 @[simp, grind =] lemma ofSubword_toSubword (l : List α) : ofSubword (toSubword l) = l := rfl
+
 lemma toSubword_inj {l₁ l₂ : List α} : toSubword l₁ = toSubword l₂ ↔ l₁ = l₂ := Iff.rfl
+
 lemma ofSubword_inj {u w : Subword α} : ofSubword u = ofSubword w ↔ u = w := Iff.rfl
 
 /-- Recursor for `Subword α` reducing properties of `w : Subword α` to `toSubword l`. -/
@@ -57,12 +63,16 @@ protected def rec {motive : Subword α → Sort*} (ofList : ∀ l : List α, mot
     (w : Subword α) : motive w := ofList (ofSubword w)
 
 @[simp] lemma forall_iff {p : Subword α → Prop} : (∀ w, p w) ↔ ∀ l, p (toSubword l) := Iff.rfl
+
 @[simp] lemma exists_iff {p : Subword α → Prop} : (∃ w, p w) ↔ ∃ l, p (toSubword l) := Iff.rfl
 
 /-- Length $|w|$ of a word $w$ in `Subword α`. -/
 def length (w : Subword α) : ℕ := (ofSubword w).length
+
 lemma length_def (w : Subword α) : w.length = (ofSubword w).length := rfl
+
 @[simp, grind =] lemma length_toSubword (l : List α) : (toSubword l).length = l.length := rfl
+
 @[simp, grind =] lemma length_ofSubword (w : Subword α) : (ofSubword w).length = w.length := (rfl)
 
 /-- Default empty word instance on `Subword α`. -/
@@ -84,6 +94,7 @@ instance instPartialOrder : PartialOrder (Subword α) where
   le_antisymm _ _ h₁ h₂ := ofSubword_inj.mp (h₁.antisymm h₂)
 
 @[simp, grind =] lemma le_iff {u w : Subword α} : u ≤ w ↔ u.ofSubword <+ w.ofSubword := Iff.rfl
+
 @[grind =] lemma toSubword_le_toSubword {l₁ l₂ : List α} : toSubword l₁ ≤ toSubword l₂ ↔ l₁ <+ l₂ :=
   Iff.rfl
 
@@ -97,13 +108,17 @@ instance instOrderBot : OrderBot (Subword α) where
   bot_le w := List.nil_sublist w.ofSubword
 
 @[simp, grind =] lemma ofSubword_bot : ofSubword (⊥ : Subword α) = [] := rfl
+
 @[simp, grind =] lemma toSubword_nil : toSubword ([] : List α) = ⊥ := rfl
+
 @[simp, grind =] lemma length_bot : (⊥ : Subword α).length = 0 := rfl
+
 @[simp, grind =] lemma length_eq_zero_iff {w : Subword α} : w.length = 0 ↔ w = ⊥ := by
   rw [← length_ofSubword, List.length_eq_zero_iff, ← ofSubword_bot, ofSubword_inj]
 
 /-- If $u \le w$ in `Subword α`, then $|u| \le |w|$. -/
 lemma length_le_of_le {u w : Subword α} (h : u ≤ w) : u.length ≤ w.length := h.length_le
+
 /-- If $u \le w$ in `Subword α` and $|w| \le |u|$, then $u = w$. -/
 lemma eq_of_le_of_length_le {u w : Subword α} (h : u ≤ w) (hlen : w.length ≤ u.length) : u = w :=
   ofSubword_inj.mp (h.eq_of_length_le hlen)
@@ -120,8 +135,10 @@ lemma length_lt_of_lt {u w : Subword α} (h : u < w) : u.length < w.length :=
 /-- Finset of all subwords $u \le w$ of a word $w \in \mathrm{Subword}\,\alpha$. -/
 def subwordFinsetIic [DecidableEq α] (w : Subword α) : Finset (Subword α) :=
   w.ofSubword.sublists.toFinset.map toSubword.toEmbedding
+
 lemma subwordFinsetIic_def [DecidableEq α] (w : Subword α) :
     subwordFinsetIic w = w.ofSubword.sublists.toFinset.map toSubword.toEmbedding := rfl
+
 @[simp, grind =] lemma mem_subwordFinsetIic [DecidableEq α] {u w : Subword α} :
     u ∈ subwordFinsetIic w ↔ u ≤ w := by simp [subwordFinsetIic]
 
@@ -137,20 +154,27 @@ instance instLocallyFiniteOrderBot [DecidableEq α] : LocallyFiniteOrderBot (Sub
 
 /-- Letterwise action of a map $f : \alpha \to \beta$ on `Subword α`. -/
 def map (f : α → β) (w : Subword α) : Subword β := toSubword (w.ofSubword.map f)
+
 lemma map_def (f : α → β) (w : Subword α) : w.map f = toSubword (w.ofSubword.map f) := rfl
+
 @[simp, grind =] lemma map_toSubword (f : α → β) (l : List α) :
     (toSubword l).map f = toSubword (l.map f) := rfl
+
 @[simp, grind =] lemma ofSubword_map (f : α → β) (w : Subword α) :
     (w.map f).ofSubword = w.ofSubword.map f := rfl
+
 @[simp, grind =] lemma length_map (f : α → β) (w : Subword α) : (w.map f).length = w.length := by
   simp [map]
+
 @[simp] lemma map_bot (f : α → β) : (⊥ : Subword α).map f = ⊥ := rfl
 
 /-- The identity map on $\alpha$ acts as the identity on `Subword α`. -/
 @[simp] lemma map_id (w : Subword α) : w.map id = w := by cases w; simp
+
 /-- Functorial composition of letterwise maps on `Subword α`. -/
 lemma map_comp (g : β → γ) (f : α → β) (w : Subword α) : (w.map f).map g = w.map (g ∘ f) := by
   cases w; simp [List.map_map]
+
 /-- Letterwise maps preserve the subword order. -/
 lemma map_mono (f : α → β) : Monotone (map f) := fun _ _ h ↦ h.map f
 
@@ -187,13 +211,18 @@ instance instFunLike : FunLike (SubwordEmbedding u w) (Fin u.length) (Fin w.leng
 
 @[simp, grind =] lemma coe_toOrderEmbedding (e : SubwordEmbedding u w) : ⇑e.toOrderEmbedding = ⇑e :=
   rfl
+
 @[simp, grind =] lemma apply_mk (f : Fin u.length ↪o Fin w.length)
     (hf : ∀ i : Fin u.length, w.ofSubword[f i] = u.ofSubword[i]) (i : Fin u.length) :
     (⟨f, hf⟩ : SubwordEmbedding u w) i = f i := rfl
+
 lemma strictMono (e : SubwordEmbedding u w) : StrictMono e := e.toOrderEmbedding.strictMono
+
 lemma injective (e : SubwordEmbedding u w) : Function.Injective e := e.toOrderEmbedding.injective
+
 lemma getElem_apply (e : SubwordEmbedding u w) (i : Fin u.length) :
     w.ofSubword[e i] = u.ofSubword[i] := e.get_eq i
+
 @[simp] lemma getElem_val_apply (e : SubwordEmbedding u w) (i : Fin u.length) :
     w.ofSubword[(e i : ℕ)] = u.ofSubword[(i : ℕ)] := e.get_eq i
 
@@ -203,9 +232,12 @@ instance instDecidableEq : DecidableEq (SubwordEmbedding u w) :=
 
 /-- Identity subword embedding of a word $w$ into itself. -/
 def refl (w : Subword α) : SubwordEmbedding w w := ⟨RelEmbedding.refl _, fun _ ↦ rfl⟩
+
 lemma refl_def (w : Subword α) : SubwordEmbedding.refl w = ⟨RelEmbedding.refl _, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma refl_apply (w : Subword α) (i : Fin w.length) :
     SubwordEmbedding.refl w i = i := rfl
+
 /-- Default identity embedding on `SubwordEmbedding w w`. -/
 instance instInhabited (w : Subword α) : Inhabited (SubwordEmbedding w w) := ⟨.refl w⟩
 
@@ -213,9 +245,11 @@ instance instInhabited (w : Subword α) : Inhabited (SubwordEmbedding w w) := �
 def trans (e₁ : SubwordEmbedding u v) (e₂ : SubwordEmbedding v w) : SubwordEmbedding u w :=
   ⟨e₁.toOrderEmbedding.trans e₂.toOrderEmbedding,
     fun i ↦ (e₂.getElem_apply (e₁ i)).trans (e₁.getElem_apply i)⟩
+
 lemma trans_def (e₁ : SubwordEmbedding u v) (e₂ : SubwordEmbedding v w) :
     e₁.trans e₂ = ⟨e₁.toOrderEmbedding.trans e₂.toOrderEmbedding,
       fun i ↦ (e₂.getElem_apply (e₁ i)).trans (e₁.getElem_apply i)⟩ := rfl
+
 @[simp, grind =] lemma trans_apply (e₁ : SubwordEmbedding u v) (e₂ : SubwordEmbedding v w)
     (i : Fin u.length) : e₁.trans e₂ i = e₂ (e₁ i) := rfl
 
@@ -224,24 +258,33 @@ def castLeft {u₁ u₂ : Subword α} (h : u₁ = u₂) (e : SubwordEmbedding u�
     SubwordEmbedding u₂ w :=
   ⟨(Fin.castOrderIso (congrArg Subword.length h.symm)).toOrderEmbedding.trans e.toOrderEmbedding,
     fun i ↦ by subst h; exact e.getElem_apply i⟩
+
 @[simp] lemma castLeft_rfl (e : SubwordEmbedding u w) : e.castLeft rfl = e := by ext; rfl
+
 lemma sigma_mk_castLeft {u₁ u₂ : Subword α} (h : u₁ = u₂) (e : SubwordEmbedding u₁ w) :
     (⟨u₂, e.castLeft h⟩ : Σ x : Subword α, SubwordEmbedding x w) = ⟨u₁, e⟩ := by subst h; simp
 
 /-- Image finset $\mathrm{Img}(e) \subseteq \mathrm{Fin}\,|w|$ of a subword embedding. -/
 def img (e : SubwordEmbedding u w) : Finset (Fin w.length) :=
   Finset.univ.map e.toOrderEmbedding.toEmbedding
+
 lemma img_def (e : SubwordEmbedding u w) : e.img = Finset.univ.map e.toOrderEmbedding.toEmbedding :=
   rfl
+
 @[simp, grind =] lemma mem_img {e : SubwordEmbedding u w} {j : Fin w.length} :
     j ∈ e.img ↔ ∃ i : Fin u.length, e i = j := by simp [img]
+
 lemma apply_mem_img (e : SubwordEmbedding u w) (i : Fin u.length) : e i ∈ e.img :=
   mem_img.mpr ⟨i, rfl⟩
+
 @[simp, grind =] lemma card_img (e : SubwordEmbedding u w) : e.img.card = u.length := by simp [img]
+
 @[simp] lemma img_refl (w : Subword α) : (SubwordEmbedding.refl w).img = Finset.univ := by ext; simp
+
 lemma img_trans_subset (e₁ : SubwordEmbedding u v) (e₂ : SubwordEmbedding v w) :
     (e₁.trans e₂).img ⊆ e₂.img :=
   fun _ hj ↦ let ⟨i, hi⟩ := mem_img.mp hj; hi ▸ apply_mem_img e₂ (e₁ i)
+
 lemma toOrderEmbedding_eq_orderEmbOfFin (e : SubwordEmbedding u w) :
     e.toOrderEmbedding = e.img.orderEmbOfFin e.card_img :=
   Finset.orderEmbOfFin_unique' e.card_img e.apply_mem_img
@@ -260,9 +303,11 @@ variable {α : Type*}
 /-- Subword $w|_S$ extracted from $w$ at an index subset $S \subseteq \mathrm{Fin}\,|w|$. -/
 def extract (w : Subword α) (S : Finset (Fin w.length)) : Subword α :=
   toSubword (List.ofFn fun i : Fin S.card ↦ w.ofSubword[S.orderEmbOfFin rfl i])
+
 lemma extract_def (w : Subword α) (S : Finset (Fin w.length)) :
     w.extract S = toSubword (List.ofFn fun i : Fin S.card ↦ w.ofSubword[S.orderEmbOfFin rfl i]) :=
   rfl
+
 @[simp, grind =] lemma length_extract (w : Subword α) (S : Finset (Fin w.length)) :
     (w.extract S).length = S.card := by simp [extract]
 
@@ -322,6 +367,7 @@ def finsetEquivSigmaEmbedding (w : Subword α) :
 
 @[simp] lemma finsetEquivSigmaEmbedding_apply (w : Subword α) (S : Finset (Fin w.length)) :
     finsetEquivSigmaEmbedding w S = ⟨w.extract S, w.extractEmb S⟩ := rfl
+
 @[simp] lemma finsetEquivSigmaEmbedding_symm_apply (w : Subword α)
     (p : Σ u : Subword α, SubwordEmbedding u w) : (finsetEquivSigmaEmbedding w).symm p = p.2.img :=
   rfl
@@ -342,6 +388,7 @@ def equivFinsetSubtype (u w : Subword α) :
 
 @[simp] lemma coe_equivFinsetSubtype_apply {u w : Subword α} (e : SubwordEmbedding u w) :
     ((equivFinsetSubtype u w e) : Finset (Fin w.length)) = e.img := rfl
+
 @[simp] lemma equivFinsetSubtype_symm_apply (u w : Subword α)
     (S : {S : Finset (Fin w.length) // w.extract S = u}) :
     (equivFinsetSubtype u w).symm S = (w.extractEmb S.1).castLeft S.2 := rfl
@@ -409,9 +456,11 @@ def IsNormal (e : SubwordEmbedding u w) : Prop :=
 @[simp, grind =] lemma isNormal_iff {e : SubwordEmbedding u w} :
     e.IsNormal ↔ ∀ j₁ j₂ : Fin w.length, (j₂ : ℕ) = (j₁ : ℕ) + 1 →
       w.ofSubword[j₁] = w.ofSubword[j₂] → ∃ i : Fin u.length, e i = j₂ := Iff.rfl
+
 lemma isNormal_iff_mem_img (e : SubwordEmbedding u w) :
     e.IsNormal ↔ ∀ j₁ j₂ : Fin w.length, (j₂ : ℕ) = (j₁ : ℕ) + 1 →
       w.ofSubword[j₁] = w.ofSubword[j₂] → j₂ ∈ e.img := by simp [IsNormal]
+
 lemma isNormal_refl (w : Subword α) : (SubwordEmbedding.refl w).IsNormal :=
   fun _ j₂ _ _ ↦ ⟨j₂, rfl⟩
 
@@ -425,9 +474,11 @@ variable {α : Type*}
 def repeatedPositions [DecidableEq α] (w : Subword α) : Finset (Fin w.length) :=
   Finset.univ.filter fun j₂ : Fin w.length ↦
     ∃ j₁ : Fin w.length, (j₂ : ℕ) = (j₁ : ℕ) + 1 ∧ w.ofSubword[j₁] = w.ofSubword[j₂]
+
 lemma repeatedPositions_def [DecidableEq α] (w : Subword α) :
     w.repeatedPositions = Finset.univ.filter fun j₂ : Fin w.length ↦
       ∃ j₁ : Fin w.length, (j₂ : ℕ) = (j₁ : ℕ) + 1 ∧ w.ofSubword[j₁] = w.ofSubword[j₂] := rfl
+
 @[simp, grind =] lemma mem_repeatedPositions [DecidableEq α] {w : Subword α} {j₂ : Fin w.length} :
     j₂ ∈ w.repeatedPositions ↔
       ∃ j₁ : Fin w.length, (j₂ : ℕ) = (j₁ : ℕ) + 1 ∧ w.ofSubword[j₁] = w.ofSubword[j₂] := by
@@ -486,13 +537,16 @@ variable {α : Type*} [DecidableEq α]
 /-- Finset $\mathcal{NE}(u, w)$ of normal subword embeddings from $u$ into $w$. -/
 def normalEmbeddings (u w : Subword α) : Finset (SubwordEmbedding u w) :=
   Finset.univ.filter SubwordEmbedding.IsNormal
+
 lemma normalEmbeddings_def (u w : Subword α) :
     normalEmbeddings u w = Finset.univ.filter SubwordEmbedding.IsNormal := rfl
+
 @[simp, grind =] lemma mem_normalEmbeddings {u w : Subword α} {e : SubwordEmbedding u w} :
     e ∈ normalEmbeddings u w ↔ e.IsNormal := by simp [normalEmbeddings]
 
 /-- Count $\mathrm{NE}(u, w) = |\mathcal{NE}(u, w)|$ of normal subword embeddings $u \to w$. -/
 def normalEmbeddingCount (u w : Subword α) : ℕ := (normalEmbeddings u w).card
+
 lemma normalEmbeddingCount_def (u w : Subword α) :
     normalEmbeddingCount u w = (normalEmbeddings u w).card := rfl
 
@@ -534,9 +588,11 @@ lemma normalEmbeddingCount_eq_card_of_adjacent_ne (u w : Subword α)
 deletable positions. -/
 def deletablePositions (u w : Subword α) (S : Finset (Fin w.length)) : Finset (Fin w.length) :=
   Finset.univ.filter fun k : Fin w.length ↦ u ≤ w.extract (S.erase k)
+
 lemma deletablePositions_def (u w : Subword α) (S : Finset (Fin w.length)) :
     deletablePositions u w S =
       Finset.univ.filter fun k : Fin w.length ↦ u ≤ w.extract (S.erase k) := rfl
+
 @[simp, grind =] lemma mem_deletablePositions {u w : Subword α} {S : Finset (Fin w.length)}
     {k : Fin w.length} : k ∈ deletablePositions u w S ↔ u ≤ w.extract (S.erase k) := by
   simp [deletablePositions]

@@ -85,17 +85,22 @@ noncomputable def gl2PosToSL2 (h : GL (Fin 2) ℝ) (hh : 0 < h.det.val) : SL(2, 
   ⟨(Real.sqrt h.det.val)⁻¹ • (h : Matrix (Fin 2) (Fin 2) ℝ), by
     rw [Matrix.det_smul, Fintype.card_fin, inv_pow, Real.sq_sqrt hh.le]
     exact inv_mul_cancel₀ hh.ne'⟩
+
 lemma gl2PosToSL2_def (h : GL (Fin 2) ℝ) (hh : 0 < h.det.val) :
     (gl2PosToSL2 h hh : Matrix (Fin 2) (Fin 2) ℝ) =
       (Real.sqrt h.det.val)⁻¹ • (h : Matrix (Fin 2) (Fin 2) ℝ) := by rw [gl2PosToSL2]
+
 @[simp, grind =] lemma gl2PosToSL2_apply (h : GL (Fin 2) ℝ) (hh : 0 < h.det.val) (i j : Fin 2) :
     gl2PosToSL2 h hh i j = (Real.sqrt h.det.val)⁻¹ * h i j := by rw [gl2PosToSL2]; rfl
+
 private lemma gl2PosToSL2_congr {h₁ h₂ : GL (Fin 2) ℝ} (heq : h₁ = h₂)
     (hh₁ : 0 < h₁.det.val) (hh₂ : 0 < h₂.det.val) :
     gl2PosToSL2 h₁ hh₁ = gl2PosToSL2 h₂ hh₂ := by subst heq; rfl
+
 /-- On `SL(2, ℝ)` embedded in `GL(2, ℝ)`, `gl2PosToSL2` is the identity. -/
 @[simp, grind =] theorem gl2PosToSL2_toGL (s : SL(2, ℝ)) (hs : 0 < s.toGL.det.val) :
     gl2PosToSL2 s.toGL hs = s := by ext i j; simp [gl2PosToSL2_apply]
+
 /-- `gl2PosToSL2` preserves multiplication of positive-determinant matrices. -/
 theorem gl2PosToSL2_mul (h₁ h₂ : GL (Fin 2) ℝ) (hh₁ : 0 < h₁.det.val) (hh₂ : 0 < h₂.det.val)
     (hh₁₂ : 0 < (h₁ * h₂).det.val) :
@@ -103,6 +108,7 @@ theorem gl2PosToSL2_mul (h₁ h₂ : GL (Fin 2) ℝ) (hh₁ : 0 < h₁.det.val) 
   ext i j; have hdet : (h₁ * h₂).det.val = h₁.det.val * h₂.det.val := by simp
   simp only [gl2PosToSL2_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
     Fin.sum_univ_two, GeneralLinearGroup.coe_mul, hdet, Real.sqrt_mul hh₁.le, mul_inv]; ring
+
 /-- Normalizes `g ∈ GL(2, ℝ)` into `SL(2, ℝ)` by flipping column sign when `det g < 0` and
 scaling by `|det g|^{-1/2}`. -/
 noncomputable def gl2ToSL2 (g : GL (Fin 2) ℝ) : SL(2, ℝ) :=
@@ -117,29 +123,38 @@ noncomputable def gl2ToSL2 (g : GL (Fin 2) ℝ) : SL(2, ℝ) :=
       rw [abs_of_neg hneg, Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_two]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_neg,
         mul_one, GeneralLinearGroup.val_det_apply]; field_simp [hne_mat]⟩
+
 lemma gl2ToSL2_def (g : GL (Fin 2) ℝ) :
     (gl2ToSL2 g : Matrix (Fin 2) (Fin 2) ℝ) =
       (Real.sqrt |g.det.val|)⁻¹ • (if 0 < g.det.val then (g : Matrix (Fin 2) (Fin 2) ℝ)
         else (g : Matrix (Fin 2) (Fin 2) ℝ) * Matrix.diagonal ![1, -1]) := by rw [gl2ToSL2]
+
 /-- When `0 < det g`, `gl2ToSL2 g` agrees with `gl2PosToSL2 g`. -/
 theorem gl2ToSL2_of_det_pos {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) :
     gl2ToSL2 g = gl2PosToSL2 g hg :=
   Subtype.ext (by rw [gl2ToSL2_def, gl2PosToSL2_def, ite_eq_left hg, abs_of_pos hg])
+
 /-- On `SL(2, ℝ)`, `gl2ToSL2` is the identity. -/
 @[simp, grind =] theorem gl2ToSL2_toGL (s : SL(2, ℝ)) : gl2ToSL2 s.toGL = s := by
   rw [gl2ToSL2_of_det_pos (by simp), gl2PosToSL2_toGL]
+
 private lemma diag_flip_mul_self (R : Type*) [Ring R] :
     Matrix.diagonal ![(1 : R), -1] * Matrix.diagonal ![1, -1] = 1 := by
   rw [Matrix.diagonal_mul_diagonal]; ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private def flipGL2Int : GL (Fin 2) ℤ :=
   ⟨Matrix.diagonal ![1, -1], Matrix.diagonal ![1, -1],
     diag_flip_mul_self ℤ, diag_flip_mul_self ℤ⟩
+
 private lemma coe_map_flipGL2Int :
     (Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) flipGL2Int : Matrix (Fin 2) (Fin 2) ℝ) =
       Matrix.diagonal ![1, -1] := by ext i j; fin_cases i <;> fin_cases j <;> simp [flipGL2Int]
+
 private lemma det_flipGL2Int : flipGL2Int.det = -1 := by ext; simp [flipGL2Int, Fin.prod_univ_two]
+
 private lemma flipGL2Int_mul_self : flipGL2Int * flipGL2Int = 1 :=
   Units.ext (diag_flip_mul_self ℤ)
+
 private lemma gl2ToSL2_mul_flip (g : GL (Fin 2) ℝ) :
     gl2ToSL2 (g * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) flipGL2Int) = gl2ToSL2 g := by
   have hdet : (g * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) flipGL2Int).det.val =
@@ -150,8 +165,10 @@ private lemma gl2ToSL2_mul_flip (g : GL (Fin 2) ℝ) :
       coe_map_flipGL2Int]
   · rw [ite_eq_right (neg_neg_of_pos hpos).not_gt, ite_eq_left hpos, GeneralLinearGroup.coe_mul,
       coe_map_flipGL2Int, Matrix.mul_assoc, diag_flip_mul_self ℝ, Matrix.mul_one]
+
 private noncomputable def gl2OrientPos (g : GL (Fin 2) ℝ) : GL (Fin 2) ℝ :=
   if 0 < g.det.val then g else g * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) flipGL2Int
+
 private lemma det_gl2OrientPos_pos (g : GL (Fin 2) ℝ) : 0 < (gl2OrientPos g).det.val := by
   dsimp only [gl2OrientPos]; split_ifs with hpos
   · exact hpos
@@ -159,6 +176,7 @@ private lemma det_gl2OrientPos_pos (g : GL (Fin 2) ℝ) : 0 < (gl2OrientPos g).d
     have hd : (g * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) flipGL2Int).det.val =
         -g.det.val := by simp [GeneralLinearGroup.map_det, det_flipGL2Int]
     linarith
+
 private lemma gl2ToSL2_eq_gl2PosToSL2_orient (g : GL (Fin 2) ℝ) :
     gl2ToSL2 g = gl2PosToSL2 (gl2OrientPos g) (det_gl2OrientPos_pos g) := by
   by_cases hpos : 0 < g.det.val
@@ -170,6 +188,7 @@ private lemma gl2ToSL2_eq_gl2PosToSL2_orient (g : GL (Fin 2) ℝ) :
       hEq ▸ det_gl2OrientPos_pos g
     exact (gl2ToSL2_mul_flip g).symm.trans
       ((gl2ToSL2_of_det_pos hg').trans (gl2PosToSL2_congr hEq.symm hg' (det_gl2OrientPos_pos g)))
+
 /-- Positive scalar multiplication on `GL(2, ℝ)` leaves `gl2ToSL2` invariant. -/
 theorem gl2ToSL2_pos_smul {c : ℝ} (hc : 0 < c) (g : GL (Fin 2) ℝ) :
     gl2ToSL2 (Units.mk0 c hc.ne' • g) = gl2ToSL2 g := by
@@ -187,6 +206,7 @@ theorem gl2ToSL2_pos_smul {c : ℝ} (hc : 0 < c) (g : GL (Fin 2) ℝ) :
   · rw [ite_eq_left (hsign.mpr hg), ite_eq_left hg, smul_smul]; congr 1; field_simp [hc.ne']
   · rw [ite_eq_right (hsign.not.mpr hg), ite_eq_right hg, Matrix.smul_mul, smul_smul]
     congr 1; field_simp [hc.ne']
+
 /-- The unimodular normalization `gl2ToSL2 : GL(2, ℝ) → SL(2, ℝ)` is continuous. -/
 @[fun_prop] theorem continuous_gl2ToSL2 : Continuous gl2ToSL2 := by
   refine (IsInducing.subtypeVal
@@ -215,17 +235,21 @@ theorem gl2ToSL2_pos_smul {c : ℝ} (hc : 0 < c) (g : GL (Fin 2) ℝ) :
     filter_upwards [hopen.mem_nhds hpos] with g hg
     change (gl2ToSL2 g : Matrix (Fin 2) (Fin 2) ℝ) = _
     rw [gl2ToSL2_def, ite_eq_left hg, Matrix.mul_one]
+
 /-- Projects `g ∈ GL(2, ℝ)` to the unimodular lattice coset of `g ℤ²` in
 `SL(2, ℝ) ⧸ specialLinearIntSubgroup 2`. -/
 noncomputable def gl2ToModularLattice (g : GL (Fin 2) ℝ) :
     SL(2, ℝ) ⧸ specialLinearIntSubgroup 2 :=
   QuotientGroup.mk (gl2ToSL2 g)
+
 lemma gl2ToModularLattice_def (g : GL (Fin 2) ℝ) :
     gl2ToModularLattice g = QuotientGroup.mk (gl2ToSL2 g) := by rw [gl2ToModularLattice]
+
 /-- On `SL(2, ℝ)`, `gl2ToModularLattice` is the canonical quotient map `QuotientGroup.mk`. -/
 @[simp, grind =] theorem gl2ToModularLattice_toGL (s : SL(2, ℝ)) :
     gl2ToModularLattice s.toGL = QuotientGroup.mk s := by
   rw [gl2ToModularLattice_def, gl2ToSL2_toGL]
+
 private lemma gl2ToModularLattice_mul_sl2Int (g : GL (Fin 2) ℝ) (γ : SL(2, ℤ)) :
     gl2ToModularLattice (g * (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) γ).toGL) =
       gl2ToModularLattice g := by
@@ -259,6 +283,7 @@ private lemma gl2ToModularLattice_mul_sl2Int (g : GL (Fin 2) ℝ) (γ : SL(2, �
     gl2ToSL2_of_det_pos hh, gl2PosToSL2_mul h σR.toGL hh (by simp) hhσ,
     gl2PosToSL2_toGL, QuotientGroup.eq]
   exact (mem_specialLinearIntSubgroup_iff _).mpr ⟨σ⁻¹, by simp [σR]⟩
+
 /-- Right multiplication by any `γ ∈ GL(2, ℤ)` preserves `gl2ToModularLattice`. -/
 theorem gl2ToModularLattice_mul_int (g : GL (Fin 2) ℝ) (γ : GL (Fin 2) ℤ) :
     gl2ToModularLattice (g * Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) γ) =
@@ -277,10 +302,12 @@ theorem gl2ToModularLattice_mul_int (g : GL (Fin 2) ℝ) (γ : GL (Fin 2) ℤ) :
     rw [hγ, MonoidHom.map_mul, ← mul_assoc, gl2ToModularLattice_def, gl2ToSL2_mul_flip,
       ← gl2ToModularLattice_def, hEq]
     exact gl2ToModularLattice_mul_sl2Int g γ₀
+
 /-- Positive scalar homothety leaves `gl2ToModularLattice` invariant. -/
 theorem gl2ToModularLattice_pos_smul {c : ℝ} (hc : 0 < c) (g : GL (Fin 2) ℝ) :
     gl2ToModularLattice (Units.mk0 c hc.ne' • g) = gl2ToModularLattice g := by
   rw [gl2ToModularLattice_def, gl2ToSL2_pos_smul hc, ← gl2ToModularLattice_def]
+
 /-- Arbitrary nonzero scalar homothety `u ∈ ℝˣ` leaves `gl2ToModularLattice` invariant. -/
 theorem gl2ToModularLattice_units_smul (u : ℝˣ) (g : GL (Fin 2) ℝ) :
     gl2ToModularLattice (u • g) = gl2ToModularLattice g := by
@@ -300,6 +327,7 @@ theorem gl2ToModularLattice_units_smul (u : ℝˣ) (g : GL (Fin 2) ℝ) :
     rw [hu, gl2ToModularLattice_mul_int, gl2ToModularLattice_pos_smul hc]
   · rw [show u = Units.mk0 (u : ℝ) hpos.ne' from Units.ext rfl]
     exact gl2ToModularLattice_pos_smul hpos g
+
 /-- Left multiplication by `h ∈ GL⁺(2, ℝ)` intertwines `gl2ToModularLattice` with
 `gl2PosToSL2 h hh`. -/
 theorem gl2ToModularLattice_pos_mul (h g : GL (Fin 2) ℝ) (hh : 0 < h.det.val) :
@@ -316,6 +344,7 @@ theorem gl2ToModularLattice_pos_mul (h g : GL (Fin 2) ℝ) (hh : 0 < h.det.val) 
     gl2PosToSL2_congr horient (det_gl2OrientPos_pos _)
       (by simpa using mul_pos hh (det_gl2OrientPos_pos g)),
     gl2PosToSL2_mul h (gl2OrientPos g) hh (det_gl2OrientPos_pos g)]; rfl
+
 /-- The projection `gl2ToModularLattice` is continuous. -/
 @[fun_prop] theorem continuous_gl2ToModularLattice : Continuous gl2ToModularLattice :=
   QuotientGroup.continuous_mk.comp continuous_gl2ToSL2
@@ -331,14 +360,17 @@ noncomputable def basisToGL2 {Λ : Submodule ℤ (Fin 2 → ℝ)} [DiscreteTopol
    (b.ofZLatticeBasis ℝ Λ).toMatrix (Pi.basisFun ℝ (Fin 2)),
    (Pi.basisFun ℝ (Fin 2)).toMatrix_mul_toMatrix_flip (b.ofZLatticeBasis ℝ Λ),
    (b.ofZLatticeBasis ℝ Λ).toMatrix_mul_toMatrix_flip (Pi.basisFun ℝ (Fin 2))⟩
+
 lemma basisToGL2_def {Λ : Submodule ℤ (Fin 2 → ℝ)} [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     (b : Module.Basis (Fin 2) ℤ Λ) :
     (basisToGL2 b : Matrix (Fin 2) (Fin 2) ℝ) =
       (Pi.basisFun ℝ (Fin 2)).toMatrix (b.ofZLatticeBasis ℝ Λ) := by rw [basisToGL2]
+
 @[simp, grind =] lemma basisToGL2_apply {Λ : Submodule ℤ (Fin 2 → ℝ)} [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] (b : Module.Basis (Fin 2) ℤ Λ) (i j : Fin 2) :
     basisToGL2 b i j = (b j : Fin 2 → ℝ) i := by
   rw [basisToGL2_def]; simp [Module.Basis.toMatrix_apply]
+
 private lemma mem_lattice_iff_exists_mulVec_basisToGL2 {Λ : Submodule ℤ (Fin 2 → ℝ)}
     [DiscreteTopology Λ] [IsZLattice ℝ Λ] (b : Module.Basis (Fin 2) ℤ Λ) (v : Fin 2 → ℝ) :
     v ∈ Λ ↔ ∃ z : Fin 2 → ℤ, (basisToGL2 b : Matrix (Fin 2) (Fin 2) ℝ).mulVec
@@ -354,15 +386,18 @@ private lemma mem_lattice_iff_exists_mulVec_basisToGL2 {Λ : Submodule ℤ (Fin 
       using 1
     ext i; simp only [Matrix.mulVec, dotProduct, basisToGL2_apply, Fin.sum_univ_two, Pi.add_apply,
       zsmul_eq_mul, Pi.mul_apply, Pi.intCast_def]; ring
+
 /-- The intrinsic shape `[Λ] ∈ SL(2, ℝ) ⧸ specialLinearIntSubgroup 2` of a discrete full
 `ℤ`-lattice `Λ ≤ ℝ²`. -/
 noncomputable def planarLatticeShape (Λ : Submodule ℤ (Fin 2 → ℝ)) [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] : SL(2, ℝ) ⧸ specialLinearIntSubgroup 2 :=
   gl2ToModularLattice (basisToGL2 (IsZLattice.basis Λ))
+
 lemma planarLatticeShape_def (Λ : Submodule ℤ (Fin 2 → ℝ)) [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] :
     planarLatticeShape Λ = gl2ToModularLattice (basisToGL2 (IsZLattice.basis Λ)) := by
   rw [planarLatticeShape]
+
 /-- **Basis independence of `planarLatticeShape`**: for every `ℤ`-basis `b` of `Λ`,
 `planarLatticeShape Λ = gl2ToModularLattice (basisToGL2 b)`. -/
 theorem planarLatticeShape_eq_gl2ToModularLattice_basisToGL2 {Λ : Submodule ℤ (Fin 2 → ℝ)}
@@ -384,18 +419,22 @@ theorem planarLatticeShape_eq_gl2ToModularLattice_basisToGL2 {Λ : Submodule ℤ
     rw [basisToGL2_def, basisToGL2_def]
     simpa [γ, Matrix.mul_apply, Module.Basis.toMatrix_apply] using hmul.symm
   rw [planarLatticeShape_def, hrel, gl2ToModularLattice_mul_int]
+
 /-- Pushforward of a `ℤ`-submodule `Λ ≤ ℝ²` under `h ∈ GL(2, ℝ)`. -/
 noncomputable def mapPlanarLattice (h : GL (Fin 2) ℝ) (Λ : Submodule ℤ (Fin 2 → ℝ)) :
     Submodule ℤ (Fin 2 → ℝ) :=
   Λ.map ((Matrix.GeneralLinearGroup.toLin h).toLinearEquiv.restrictScalars ℤ).toLinearMap
+
 lemma mapPlanarLattice_def (h : GL (Fin 2) ℝ) (Λ : Submodule ℤ (Fin 2 → ℝ)) :
     mapPlanarLattice h Λ =
       Λ.map ((Matrix.GeneralLinearGroup.toLin h).toLinearEquiv.restrictScalars ℤ).toLinearMap := by
   rw [mapPlanarLattice]
+
 @[simp, grind =] theorem mem_mapPlanarLattice_iff {h : GL (Fin 2) ℝ} {Λ : Submodule ℤ (Fin 2 → ℝ)}
     {v : Fin 2 → ℝ} :
     v ∈ mapPlanarLattice h Λ ↔ ∃ u ∈ Λ, (h : Matrix (Fin 2) (Fin 2) ℝ).mulVec u = v := by
   rw [mapPlanarLattice_def]; simp
+
 /-- The image of a discrete `ℤ`-submodule `Λ ≤ ℝ²` under `h ∈ GL(2, ℝ)` is discrete. -/
 instance instDiscreteTopologyMapPlanarLattice (h : GL (Fin 2) ℝ) (Λ : Submodule ℤ (Fin 2 → ℝ))
     [DiscreteTopology Λ] : DiscreteTopology (mapPlanarLattice h Λ) := by
@@ -406,6 +445,7 @@ instance instDiscreteTopologyMapPlanarLattice (h : GL (Fin 2) ℝ) (Λ : Submodu
     exact ⟨by rintro ⟨u, hu, rfl⟩; exact (e.symm_apply_apply u).symm ▸ hu,
       fun hv ↦ ⟨e.symm v, hv, e.apply_symm_apply v⟩⟩
   rw [hEq]; infer_instance
+
 /-- The image of a planar `ℤ`-lattice `Λ ≤ ℝ²` under `h ∈ GL(2, ℝ)` is a planar `ℤ`-lattice. -/
 instance instIsZLatticeMapPlanarLattice (h : GL (Fin 2) ℝ) (Λ : Submodule ℤ (Fin 2 → ℝ))
     [DiscreteTopology Λ] [IsZLattice ℝ Λ] : IsZLattice ℝ (mapPlanarLattice h Λ) where
@@ -414,6 +454,7 @@ instance instIsZLatticeMapPlanarLattice (h : GL (Fin 2) ℝ) (Λ : Submodule ℤ
     have hcoe : (mapPlanarLattice h Λ : Set (Fin 2 → ℝ)) =
         f.toLinearMap '' (Λ : Set (Fin 2 → ℝ)) := by ext v; simp [mem_mapPlanarLattice_iff, f]
     rw [hcoe, ← Submodule.map_span, IsZLattice.span_top, Submodule.map_top, LinearEquiv.range]
+
 /-- **Linear image equivariance of `planarLatticeShape`** under `h ∈ GL⁺(2, ℝ)`. -/
 theorem planarLatticeShape_mapPlanarLattice (h : GL (Fin 2) ℝ) (hh : 0 < h.det.val)
     (Λ : Submodule ℤ (Fin 2 → ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ] :
@@ -431,27 +472,33 @@ theorem planarLatticeShape_mapPlanarLattice (h : GL (Fin 2) ℝ) (hh : 0 < h.det
     simp [Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_two, basisToGL2_apply]
   rw [planarLatticeShape_eq_gl2ToModularLattice_basisToGL2 b', hb', gl2ToModularLattice_pos_mul,
     planarLatticeShape_def]
+
 /-- The full planar `ℤ`-lattice `g ℤ² ≤ ℝ²` spanned over `ℤ` by the columns of `g ∈ GL(2, ℝ)`. -/
 noncomputable def gl2Lattice (g : GL (Fin 2) ℝ) : Submodule ℤ (Fin 2 → ℝ) :=
   Submodule.span ℤ
     (Set.range ((Pi.basisFun ℝ (Fin 2)).map (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv))
+
 lemma gl2Lattice_def (g : GL (Fin 2) ℝ) :
     gl2Lattice g = Submodule.span ℤ (Set.range ((Pi.basisFun ℝ (Fin 2)).map
       (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv)) := by rw [gl2Lattice]
+
 /-- `gl2Lattice g` agrees with `mapPlanarLattice g` applied to the standard `ℤ²` lattice. -/
 theorem gl2Lattice_eq_mapPlanarLattice (g : GL (Fin 2) ℝ) :
     gl2Lattice g = mapPlanarLattice g (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2)))) := by
   rw [gl2Lattice_def, mapPlanarLattice_def]
   exact (ZSpan.map (Pi.basisFun ℝ (Fin 2)) (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv).symm
+
 /-- Discrete subspace topology on `gl2Lattice g`. -/
 instance instDiscreteTopologyGL2Lattice (g : GL (Fin 2) ℝ) :
     DiscreteTopology (gl2Lattice g) := by
   have : DiscreteTopology (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2)))) :=
     ZSpan.discreteTopology_pi_basisFun
   rw [gl2Lattice_eq_mapPlanarLattice]; infer_instance
+
 /-- `gl2Lattice g` is a full `ℤ`-lattice in `ℝ²`. -/
 instance instIsZLatticeGL2Lattice (g : GL (Fin 2) ℝ) : IsZLattice ℝ (gl2Lattice g) where
   span_top := by rw [gl2Lattice_def]; exact ZSpan.span_top _
+
 @[simp, grind =] theorem mem_gl2Lattice_iff {g : GL (Fin 2) ℝ} {v : Fin 2 → ℝ} :
     v ∈ gl2Lattice g ↔
       ∃ z : Fin 2 → ℤ, (g : Matrix (Fin 2) (Fin 2) ℝ).mulVec (fun i ↦ (z i : ℝ)) = v := by
@@ -460,6 +507,7 @@ instance instIsZLatticeGL2Lattice (g : GL (Fin 2) ℝ) : IsZLattice ℝ (gl2Latt
     ((Pi.basisFun ℝ (Fin 2)).mem_span_iff_repr_mem ℤ _).mpr fun i ↦ ⟨z i, by simp⟩, hz⟩⟩
   choose z hz using ((Pi.basisFun ℝ (Fin 2)).mem_span_iff_repr_mem ℤ u).mp hu
   exact ⟨z, hv ▸ congrArg _ (funext fun i ↦ by simpa using hz i)⟩
+
 /-- The intrinsic shape of `gl2Lattice g` is `gl2ToModularLattice g`. -/
 @[simp, grind =] theorem planarLatticeShape_gl2Lattice (g : GL (Fin 2) ℝ) :
     planarLatticeShape (gl2Lattice g) = gl2ToModularLattice g := by
@@ -468,6 +516,7 @@ instance instIsZLatticeGL2Lattice (g : GL (Fin 2) ℝ) : IsZLattice ℝ (gl2Latt
       (LinearEquiv.ofEq _ _ (gl2Lattice_def g).symm)
   have hb : basisToGL2 b = g := by ext i j; simp [b, basisToGL2_apply]
   rw [planarLatticeShape_eq_gl2ToModularLattice_basisToGL2 b, hb]
+
 private lemma mulVec_map_intCast_bijective (γ : GL (Fin 2) ℤ) :
     Function.Bijective (fun z : Fin 2 → ℤ ↦ γ.1.mulVec z) := by
   refine ⟨fun z₁ z₂ h ↦ ?_, fun w ↦ ⟨(↑γ⁻¹ : Matrix (Fin 2) (Fin 2) ℤ).mulVec w, ?_⟩⟩
@@ -478,6 +527,7 @@ private lemma mulVec_map_intCast_bijective (γ : GL (Fin 2) ℤ) :
             rw [← Matrix.mulVec_mulVec, h]
       _ = z₂ := by rw [Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]
   · dsimp only; rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec]
+
 private lemma exists_mulVec_mul_int_iff (A : Matrix (Fin 2) (Fin 2) ℝ) (γ : GL (Fin 2) ℤ)
     (v : Fin 2 → ℝ) :
     (∃ z : Fin 2 → ℤ, (A * (Int.castRingHom ℝ).mapMatrix γ.1).mulVec (fun i ↦ (z i : ℝ)) = v) ↔
@@ -489,9 +539,11 @@ private lemma exists_mulVec_mul_int_iff (A : Matrix (Fin 2) (Fin 2) ℝ) (γ : G
     fun ⟨z, hz⟩ ↦ ?_⟩
   obtain ⟨w, hw⟩ := (mulVec_map_intCast_bijective γ).2 z; dsimp only at hw
   exact ⟨w, by rw [← Matrix.mulVec_mulVec, ← hcast, hw, hz]⟩
+
 private lemma planarLatticeShape_congr {Λ₁ Λ₂ : Submodule ℤ (Fin 2 → ℝ)} [DiscreteTopology Λ₁]
     [IsZLattice ℝ Λ₁] [DiscreteTopology Λ₂] [IsZLattice ℝ Λ₂] (h : Λ₁ = Λ₂) :
     planarLatticeShape Λ₁ = planarLatticeShape Λ₂ := by subst h; congr
+
 /-- **Homothety characterization of planar lattice shapes**: `planarLatticeShape Λ =
 QuotientGroup.mk s` iff `s ℤ² = c • Λ` for some `c > 0`. -/
 theorem planarLatticeShape_eq_mk_iff (Λ : Submodule ℤ (Fin 2 → ℝ)) [DiscreteTopology Λ]
@@ -552,6 +604,7 @@ end PlanarLatticeShape
 section ModularCurve
 /-- The modular curve quotient $\mathrm{SL}(2, \mathbb{Z}) \backslash \mathbb{H}$. -/
 abbrev ModularCurveQuot : Type := MulAction.orbitRel.Quotient SL(2, ℤ) ℍ
+
 /-- For every `g ∈ SL(2, ℝ)`, the squared norm `g₀₀² + g₁₀²` of the first column is positive. -/
 theorem firstCol_sq_add_sq_pos (g : SL(2, ℝ)) : 0 < g.1 0 0 ^ 2 + g.1 1 0 ^ 2 := by
   by_contra hle; push Not at hle
@@ -559,6 +612,7 @@ theorem firstCol_sq_add_sq_pos (g : SL(2, ℝ)) : 0 < g.1 0 0 ^ 2 + g.1 1 0 ^ 2 
   have h1 : g.1 1 0 = 0 := by nlinarith [sq_nonneg (g.1 0 0), sq_nonneg (g.1 1 0)]
   have hdet := g.fin_two_mul_sub_mul_eq_one
   change g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 at hdet; rw [h0, h1] at hdet; norm_num at hdet
+
 /-- Explicit complex-coordinate formula for `g⁻¹ • UpperHalfPlane.I` (`g ∈ SL(2, ℝ)`). -/
 theorem coe_inv_smul_I (g : SL(2, ℝ)) :
     ((g⁻¹ • UpperHalfPlane.I : ℍ) : ℂ) =
@@ -586,11 +640,13 @@ theorem coe_inv_smul_I (g : SL(2, ℝ)) :
         (-(g.1 1 0 : ℂ) * Complex.I + (g.1 0 0 : ℂ)) := by ring_nf; rw [Complex.I_sq]; ring
     _ = (-((g.1 0 0 : ℂ) * g.1 0 1 + (g.1 1 0 : ℂ) * g.1 1 1) + Complex.I) *
         (-(g.1 1 0 : ℂ) * Complex.I + (g.1 0 0 : ℂ)) := by rw [hdet, one_mul]
+
 private lemma coe_inv_smul_I_rect (g : SL(2, ℝ)) :
     ((g⁻¹ • UpperHalfPlane.I : ℍ) : ℂ) =
       Complex.ofReal (-(g.1 0 0 * g.1 0 1 + g.1 1 0 * g.1 1 1) / (g.1 0 0 ^ 2 + g.1 1 0 ^ 2)) +
         Complex.ofReal (1 / (g.1 0 0 ^ 2 + g.1 1 0 ^ 2)) * Complex.I := by
   rw [coe_inv_smul_I]; push_cast; ring
+
 /-- Real part of `g⁻¹ • UpperHalfPlane.I` for `g ∈ SL(2, ℝ)`. -/
 theorem re_inv_smul_I (g : SL(2, ℝ)) :
     (g⁻¹ • UpperHalfPlane.I).re =
@@ -598,12 +654,14 @@ theorem re_inv_smul_I (g : SL(2, ℝ)) :
   rw [← UpperHalfPlane.coe_re, coe_inv_smul_I_rect]
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
     Complex.I_im, mul_zero]; ring
+
 /-- Imaginary part of `g⁻¹ • UpperHalfPlane.I` for `g ∈ SL(2, ℝ)`. -/
 theorem im_inv_smul_I (g : SL(2, ℝ)) :
     (g⁻¹ • UpperHalfPlane.I).im = 1 / (g.1 0 0 ^ 2 + g.1 1 0 ^ 2) := by
   rw [← UpperHalfPlane.coe_im, coe_inv_smul_I_rect]
   simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, Complex.I_im,
     Complex.I_re, mul_one, mul_zero, add_zero, zero_add]
+
 /-- Squared complex modulus of `g⁻¹ • UpperHalfPlane.I` for `g ∈ SL(2, ℝ)`. -/
 theorem normSq_coe_inv_smul_I (g : SL(2, ℝ)) :
     Complex.normSq ((g⁻¹ • UpperHalfPlane.I : ℍ) : ℂ) =
@@ -616,6 +674,7 @@ theorem normSq_coe_inv_smul_I (g : SL(2, ℝ)) :
       (g.1 0 0 ^ 2 + g.1 1 0 ^ 2) * (g.1 0 1 ^ 2 + g.1 1 1 ^ 2) := by
     linear_combination (g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 + 1) * (-hdet)
   field_simp [hpos]; linarith
+
 @[fun_prop] private lemma continuous_inv_smul_I :
     Continuous (fun g : SL(2, ℝ) ↦ g⁻¹ • UpperHalfPlane.I) := by
   rw [UpperHalfPlane.isEmbedding_coe.continuous_iff]
@@ -631,6 +690,7 @@ theorem normSq_coe_inv_smul_I (g : SL(2, ℝ)) :
       (((hentry 0 0).mul (hentry 0 1)).add ((hentry 1 0).mul (hentry 1 1))).neg).add
       continuous_const
   · exact Complex.continuous_ofReal.comp (((hentry 0 0).pow 2).add ((hentry 1 0).pow 2))
+
 /-- Canonical projection `[·]_ℍ : SL(2, ℝ) / SL(2, ℤ) → SL(2, ℤ) \ ℍ` sending `g SL(2, ℤ)` to
 the `SL(2, ℤ)`-orbit of `g⁻¹ • I`. -/
 noncomputable def toModularCurve :
@@ -647,10 +707,12 @@ noncomputable def toModularCurve :
           (g₁⁻¹ • UpperHalfPlane.I) = γ⁻¹ • (g₁⁻¹ • UpperHalfPlane.I) := rfl
       exact @Quotient.sound ℍ (MulAction.orbitRel SL(2, ℤ) ℍ) _ _
         ⟨γ, by dsimp only; rw [hg₂_inv, mul_smul, hsmul, smul_inv_smul]⟩)
+
 /-- Evaluation of `toModularCurve` on `QuotientGroup.mk g`. -/
 @[simp, grind =] theorem toModularCurve_mk (g : SL(2, ℝ)) :
     toModularCurve (QuotientGroup.mk g) = Quotient.mk'' (g⁻¹ • UpperHalfPlane.I) := by
   rw [toModularCurve]; rfl
+
 /-- The modular curve projection `toModularCurve` is continuous. -/
 @[fun_prop] theorem continuous_toModularCurve : Continuous toModularCurve := by
   rw [(QuotientGroup.isQuotientMap_mk _).continuous_iff,
@@ -658,6 +720,7 @@ noncomputable def toModularCurve :
       fun g : SL(2, ℝ) ↦ (Quotient.mk'' (g⁻¹ • UpperHalfPlane.I) : ModularCurveQuot) from
       funext toModularCurve_mk]
   exact continuous_quotient_mk'.comp continuous_inv_smul_I
+
 /-- The modular curve projection `toModularCurve` is surjective. -/
 theorem surjective_toModularCurve : Function.Surjective toModularCurve := fun q ↦
   Quotient.inductionOn' q fun z ↦ ⟨QuotientGroup.mk (UpperHalfPlane.toSL2R z)⁻¹, by
@@ -677,6 +740,7 @@ theorem dilation_conj_sl2UpperHorocycle (t s : ℝ) :
   · simp [Matrix.SpecialLinearGroup.dilation_conj_apply_zero_one]
   · simp [Matrix.SpecialLinearGroup.dilation_conj_apply_one_zero]
   · simp [Matrix.SpecialLinearGroup.dilation_conj_apply_one_one]
+
 private lemma coe_dilation_mul_unipotent_mul_int (t s : ℝ) (γ : SL(2, ℤ)) :
     ((Matrix.SpecialLinearGroup.dilation t * sl2UpperHorocycle s *
         Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) γ) : Matrix (Fin 2) (Fin 2) ℝ) =
@@ -686,6 +750,7 @@ private lemma coe_dilation_mul_unipotent_mul_int (t s : ℝ) (γ : SL(2, ℤ)) :
                     Real.exp (-(t / 2)) * (γ.1 1 1 : ℝ)]] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct, left_distrib, mul_assoc]
+
 private lemma exists_banana_approx {Ω : Set (SL(2, ℝ) ⧸ specialLinearIntSubgroup 2)}
     (hΩ_dil : ∀ t : ℝ, 0 < t → ∀ x ∈ Ω, Matrix.SpecialLinearGroup.dilation t • x ∈ Ω)
     (hΩ_horo : ∀ s ∈ Set.Icc (0 : ℝ) 1, QuotientGroup.mk (sl2UpperHorocycle s) ∈ Ω)
@@ -781,6 +846,7 @@ private lemma exists_banana_approx {Ω : Set (SL(2, ℝ) ⧸ specialLinearIntSub
       _ = |C| / (P : ℝ) := mul_one _
       _ ≤ |C| / ((n : ℝ) + 2) := div_le_div_of_nonneg_left hCabs.le (by positivity) hP_ge_n
   exact ⟨M, hM_mem, hM00, hM10, hM11_bound⟩
+
 /-- **Margulis's banana trick (closed-set rigidity)**: if `Ω ⊆ SL(2, ℝ) / SL(2, ℤ)` is closed,
 invariant under forward diagonal dilations `dilation t` (`t > 0`), and contains the unit upper
 horocycle segment `{sl2UpperHorocycle s | s ∈ [0, 1]}`, then `Ω = Set.univ`. -/
@@ -842,6 +908,7 @@ theorem eq_univ_of_isClosed_dilation_smul_of_unitInterval_horocycle
       simpa using tendsto_const_nhds.mul hL_tendsto
     exact hΩ_closed.mem_of_tendsto ((QuotientGroup.continuous_mk.tendsto W).comp hWL_tendsto)
       (Eventually.of_forall fun n ↦ hmem_of_ne (W * L n) (hWL_ne n))
+
 /-- **Margulis's banana trick (`Dense` corollary)**: any subset `S ⊆ SL(2, ℝ) / SL(2, ℤ)` whose
 closure is forward `dilation`-invariant and contains the unit upper horocycle segment is dense. -/
 theorem dense_of_closure_dilation_smul_of_unitInterval_horocycle
@@ -852,6 +919,7 @@ theorem dense_of_closure_dilation_smul_of_unitInterval_horocycle
       QuotientGroup.mk (sl2UpperHorocycle s) ∈ closure S) : Dense S :=
   dense_iff_closure_eq.mpr <|
     eq_univ_of_isClosed_dilation_smul_of_unitInterval_horocycle isClosed_closure h_dil h_horo
+
 /-- **Subset-level banana trick**: if `dilation t • x ∈ closure S` for all `t > 0` and `x ∈ S`
 and `closure S` contains the unit upper horocycle segment, then `S` is dense. -/
 theorem dense_of_dilation_smul_mem_closure_of_unitInterval_horocycle
@@ -862,6 +930,7 @@ theorem dense_of_dilation_smul_mem_closure_of_unitInterval_horocycle
   dense_of_closure_dilation_smul_of_unitInterval_horocycle
     (fun t ht _ hx ↦ closure_minimal (fun y hy ↦ h_dil t ht y hy)
       (isClosed_closure.preimage (continuous_const_smul _)) hx) h_horo
+
 /-- **Sharpness witness (omitting diagonal invariance)**: the unit upper-horocycle segment
 `{sl2UpperHorocycle s SL(2, ℤ) | s ∈ [0, 1]}` is nonempty, compact, and closed, misses
 `QuotientGroup.mk (dilation 2)`, and hence is not dense. -/
@@ -906,6 +975,7 @@ theorem not_dense_image_unitInterval_sl2UpperHorocycle :
     omega
   refine ⟨hK_ne, hK_comp, hK_closed, h2_not, fun hdense ↦ h2_not ?_⟩
   rw [← hK_closed.closure_eq, hdense.closure_eq]; exact mem_univ _
+
 private lemma cat_eig_matrix {φ : ℝ} (hφ_sq : φ ^ 2 = φ + 1) :
     Matrix.of ![![(2 : ℝ), 1], ![1, 1]] * Matrix.of ![![φ, -1], ![1, φ]] =
       Matrix.of ![![φ, -1], ![1, φ]] * Matrix.of ![![φ ^ 2, 0], ![0, 2 - φ]] := by
@@ -916,6 +986,7 @@ private lemma cat_eig_matrix {φ : ℝ} (hφ_sq : φ ^ 2 = φ + 1) :
   · ring
   · linear_combination -hφ_sq
   · linear_combination hφ_sq
+
 /-- **Sharpness witness (omitting the horocycle segment)**: there exists a nonempty, compact,
 closed, globally `dilation`-invariant proper subset `Ω` (the periodic geodesic orbit of
 `[[2, 1], [1, 1]] ∈ SL(2, ℤ)`) missing `1 · SL(2, ℤ)`. -/

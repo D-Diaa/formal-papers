@@ -43,11 +43,13 @@ variable (R : Type*) [CommRing R]
 
 /-- Standard basis element $Y^k \in M$ (`k : ℤ`) of `LaurentSkeinModule R`. -/
 noncomputable def basisY (k : ℤ) : LaurentSkeinModule R := Finsupp.single k (1 : R)
+
 /-- Definitional formula for the standard basis vector `basisY R k`. -/
 theorem basisY_def (k : ℤ) : basisY R k = Finsupp.single k (1 : R) := rfl
 
 /-- Empty-link vector $\delta = Y - Y^{-1} \in M$ in `LaurentSkeinModule R`. -/
 noncomputable def deltaY : LaurentSkeinModule R := basisY R 1 - basisY R (-1)
+
 /-- Definitional formula for the empty-link vector `deltaY R = Y - Y⁻¹`. -/
 theorem deltaY_def : deltaY R = basisY R 1 - basisY R (-1) := rfl
 
@@ -58,6 +60,7 @@ $Y^k \mapsto (-1)^u q^{-u(v + 2k)} Y^{k+v}$. -/
 noncomputable def quantumTorusOp (u v : ℤ) : LaurentSkeinModule R →ₗ[R] LaurentSkeinModule R :=
   Finsupp.linearCombination R fun k : ℤ ↦
     ((-1 : Rˣ) ^ u * q ^ (-u * (v + 2 * k))) • basisY R (k + v)
+
 /-- Definitional formula for the quantum torus operator `quantumTorusOp`. -/
 theorem quantumTorusOp_def (u v : ℤ) :
     quantumTorusOp R q u v =
@@ -110,14 +113,17 @@ noncomputable def quantumTorusEquiv (u v : ℤ) : LaurentSkeinModule R ≃ₗ[R]
           zpow_zero, one_smul, quantumTorusOp_zero_zero])
     (by rw [quantumTorusOp_comp, show u * -v - -u * v = 0 by ring, add_neg_cancel, add_neg_cancel,
           zpow_zero, one_smul, quantumTorusOp_zero_zero])
+
 @[simp, grind =] theorem quantumTorusEquiv_apply (u v : ℤ) (m : LaurentSkeinModule R) :
     quantumTorusEquiv R q u v m = quantumTorusOp R q u v m := rfl
+
 @[simp, grind =] theorem quantumTorusEquiv_symm (u v : ℤ) :
     (quantumTorusEquiv R q u v).symm = quantumTorusEquiv R q (-u) (-v) := by ext m; rfl
 
 /-- Symmetrized curve operator $e_{r,s} + e_{-r,-s}$ on `LaurentSkeinModule R`. -/
 noncomputable def laurentCurveOp (r s : ℤ) : LaurentSkeinModule R →ₗ[R] LaurentSkeinModule R :=
   quantumTorusOp R q r s + quantumTorusOp R q (-r) (-s)
+
 /-- Definitional formula for the symmetrized curve operator `laurentCurveOp`. -/
 theorem laurentCurveOp_def (r s : ℤ) :
     laurentCurveOp R q r s = quantumTorusOp R q r s + quantumTorusOp R q (-r) (-s) := rfl
@@ -128,10 +134,13 @@ noncomputable def laurentRightAct :
     TorusSkein R q →ₗ[R] (LaurentSkeinModule R →ₗ[R] LaurentSkeinModule R) :=
   TorusSkein.liftLinear LinearMap.id (fun r s ↦ laurentCurveOp R q r s)
     (fun r s ↦ by simp [laurentCurveOp, add_comm]) (by simp [laurentCurveOp, two_smul])
+
 @[simp, grind =] theorem laurentRightAct_emptyLink :
     laurentRightAct R q (TorusSkein.emptyLink R q) = LinearMap.id := by simp [laurentRightAct]
+
 @[simp, grind =] theorem laurentRightAct_one : laurentRightAct R q 1 = LinearMap.id :=
   laurentRightAct_emptyLink R q
+
 @[simp, grind =] theorem laurentRightAct_curve (r s : ℤ) :
     laurentRightAct R q (TorusSkein.curve R q r s) = laurentCurveOp R q r s := by
   simp [laurentRightAct]
@@ -193,9 +202,11 @@ noncomputable instance instRightModuleTorusSkeinLaurent :
       laurentRightAct R q (MulOpposite.unop a) m + laurentRightAct R q (MulOpposite.unop b) m
     rw [map_add, LinearMap.add_apply]
   zero_smul m := by change laurentRightAct R q 0 m = 0; rw [map_zero, LinearMap.zero_apply]
+
 /-- Definitional formula for the right `TorusSkein R q`-action on `LaurentSkeinModule R`. -/
 theorem op_smul_laurent_def (a : TorusSkein R q) (m : LaurentSkeinModule R) :
     MulOpposite.op a • m = laurentRightAct R q a m := rfl
+
 @[simp, grind =]
 theorem op_curve_smul_laurent (r s : ℤ) (m : LaurentSkeinModule R) :
     MulOpposite.op (TorusSkein.curve R q r s) • m =
@@ -221,10 +232,12 @@ theorem op_longitude_smul_basisY (k : ℤ) :
 $p(y) \mapsto \delta \cdot p(y)$. -/
 noncomputable def laurentEmbed : Polynomial R →ₗ[R] LaurentSkeinModule R :=
   (laurentRightAct R q).flip (deltaY R) ∘ₗ (Polynomial.aeval (TorusSkein.longitude R q)).toLinearMap
+
 /-- Definitional formula for the Berest–Samuelson embedding `laurentEmbed`. -/
 theorem laurentEmbed_def (p : Polynomial R) :
     laurentEmbed R q p =
       MulOpposite.op (Polynomial.aeval (TorusSkein.longitude R q) p) • deltaY R := rfl
+
 @[simp, grind =] theorem laurentEmbed_one : laurentEmbed R q 1 = deltaY R := by
   rw [laurentEmbed_def, map_one, MulOpposite.op_one, one_smul]
 
@@ -232,10 +245,12 @@ theorem laurentEmbed_def (p : Polynomial R) :
 $Y^k \mapsto S_{k-1}(y)$ for $k > 0$ and $Y^k \mapsto 0$ for $k \le 0$. -/
 noncomputable def laurentRetract : LaurentSkeinModule R →ₗ[R] Polynomial R :=
   Finsupp.linearCombination R fun k : ℤ ↦ if 0 < k then Polynomial.Chebyshev.S R (k - 1) else 0
+
 /-- Definitional formula for the Berest–Samuelson retraction `laurentRetract`. -/
 theorem laurentRetract_def :
     laurentRetract R = Finsupp.linearCombination R fun k : ℤ ↦
       if 0 < k then Polynomial.Chebyshev.S R (k - 1) else 0 := rfl
+
 @[simp, grind =] theorem laurentRetract_basisY (k : ℤ) :
     laurentRetract R (basisY R k) = if 0 < k then Polynomial.Chebyshev.S R (k - 1) else 0 := by
   simp [laurentRetract, basisY]
@@ -254,6 +269,7 @@ theorem laurentRetract_sub_basisY (k : ℤ) :
     · omega
     · rw [zero_sub]; linear_combination -(Polynomial.Chebyshev.S_neg_sub_one R k)
     · omega
+
 @[simp, grind =] theorem laurentRetract_deltaY : laurentRetract R (deltaY R) = 1 := by
   rw [deltaY_def, laurentRetract_sub_basisY, sub_self, Polynomial.Chebyshev.S_zero]
 
@@ -323,6 +339,7 @@ theorem laurentRetract_comp_laurentEmbed :
   refine Submodule.span_induction (by rintro _ ⟨d, rfl⟩; simp) (by simp)
     (fun f g _ _ hf hg ↦ by rw [map_add, map_add, hf, hg])
     (fun c f _ hf ↦ by rw [map_smul, map_smul, hf]) (mem_span_chebyshev_S_nat R p)
+
 @[simp, grind =] theorem laurentRetract_laurentEmbed (p : Polynomial R) :
     laurentRetract R (laurentEmbed R q p) = p :=
   DFunLike.congr_fun (laurentRetract_comp_laurentEmbed R q) p
@@ -331,9 +348,11 @@ theorem laurentRetract_comp_laurentEmbed :
 $p \cdot a = \pi_{\mathrm{L}}(\iota_{\mathrm{L}}(p) \cdot a)$. -/
 noncomputable def solidTorusAct (p : Polynomial R) (a : TorusSkein R q) : Polynomial R :=
   laurentRetract R (MulOpposite.op a • laurentEmbed R q p)
+
 /-- Definitional formula for the solid-torus right action `solidTorusAct`. -/
 theorem solidTorusAct_def (p : Polynomial R) (a : TorusSkein R q) :
     solidTorusAct R q p a = laurentRetract R (MulOpposite.op a • laurentEmbed R q p) := rfl
+
 @[simp, grind =] theorem solidTorusAct_one (p : Polynomial R) : solidTorusAct R q p 1 = p := by
   rw [solidTorusAct_def, MulOpposite.op_one, one_smul, laurentRetract_laurentEmbed]
 
@@ -388,6 +407,7 @@ theorem laurentEmbed_solidTorusAct (p : Polynomial R) (a : TorusSkein R q) :
   rw [hact, map_add, Units.smul_def, Units.smul_def, map_smul, map_smul, map_add, map_smul,
     map_smul, laurentEmbed_laurentRetract_sub_basisY, laurentEmbed_laurentRetract_sub_basisY,
     ← Units.smul_def, ← Units.smul_def]
+
 @[simp, grind =] theorem solidTorusAct_mul (p : Polynomial R) (a b : TorusSkein R q) :
     solidTorusAct R q p (a * b) = solidTorusAct R q (solidTorusAct R q p a) b := by
   rw [solidTorusAct_def, solidTorusAct_def, laurentEmbed_solidTorusAct, ← mul_smul,
@@ -411,6 +431,7 @@ noncomputable instance instRightModuleTorusSkeinPolynomial :
       solidTorusAct R q p (MulOpposite.unop a) + solidTorusAct R q p (MulOpposite.unop b)
     simp [solidTorusAct, MulOpposite.op_add, add_smul, map_add]
   zero_smul p := by change solidTorusAct R q p 0 = 0; simp [solidTorusAct]
+
 /-- Definitional formula for the right `TorusSkein R q`-action on `Polynomial R`. -/
 theorem op_smul_polynomial_def (a : TorusSkein R q) (p : Polynomial R) :
     MulOpposite.op a • p = solidTorusAct R q p a := rfl
@@ -424,6 +445,7 @@ instance instSMulCommClassRightTorusSkeinPolynomial :
       solidTorusAct R q (c • p) (MulOpposite.unop a)
     rw [solidTorusAct_def, solidTorusAct_def, map_smul (laurentEmbed R q),
       ← smul_comm c (MulOpposite.op (MulOpposite.unop a)), map_smul (laurentRetract R)]
+
 @[simp, grind =] theorem solidTorusAct_one_aeval_longitude (p : Polynomial R) :
     solidTorusAct R q 1 (Polynomial.aeval (TorusSkein.longitude R q) p) = p := by
   rw [solidTorusAct_def, laurentEmbed_one, ← laurentEmbed_def, laurentRetract_laurentEmbed]

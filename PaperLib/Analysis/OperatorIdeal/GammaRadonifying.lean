@@ -164,24 +164,29 @@ second moments of $(T e_0, \dots, T e_{N-1})$ over finite orthonormal families $
 def gammaENorm (T : H →L[ℝ] Y) : ℝ≥0∞ :=
   ⨆ (N : ℕ) (e : Fin N → H) (_ : Orthonormal ℝ e),
     ENNReal.ofReal (gaussianSecondMoment (fun n ↦ T (e n)))
+
 /-- Definitional expansion of `ContinuousLinearMap.gammaENorm`. -/
 theorem gammaENorm_def (T : H →L[ℝ] Y) :
     T.gammaENorm = ⨆ (N : ℕ) (e : Fin N → H) (_ : Orthonormal ℝ e),
       ENNReal.ofReal (gaussianSecondMoment (fun n ↦ T (e n))) := (rfl)
+
 /-- Every finite orthonormal family bounds the $\gamma$-gauge from below. -/
 theorem ofReal_gaussianSecondMoment_le_gammaENorm (T : H →L[ℝ] Y) {N : ℕ}
     {e : Fin N → H} (he : Orthonormal ℝ e) :
     ENNReal.ofReal (gaussianSecondMoment (fun n ↦ T (e n))) ≤ T.gammaENorm :=
   le_iSup_of_le N (le_iSup_of_le e (le_iSup_of_le he le_rfl))
+
 /-- Characterization of an upper bound on `ContinuousLinearMap.gammaENorm`. -/
 theorem gammaENorm_le_iff {T : H →L[ℝ] Y} {c : ℝ≥0∞} :
     T.gammaENorm ≤ c ↔ ∀ (N : ℕ) (e : Fin N → H), Orthonormal ℝ e →
       ENNReal.ofReal (gaussianSecondMoment (fun n ↦ T (e n))) ≤ c := by
   simp only [gammaENorm_def, iSup_le_iff]
+
 @[simp] theorem gammaENorm_zero : (0 : H →L[ℝ] Y).gammaENorm = 0 :=
   le_antisymm (gammaENorm_le_iff.2 fun N _ _ ↦ by
     rw [show (fun n : Fin N ↦ (0 : H →L[ℝ] Y) _) = (0 : Fin N → Y) from rfl,
       gaussianSecondMoment_zero, ENNReal.ofReal_zero]) bot_le
+
 /-- Subadditivity of the extended $\gamma$-radonifying gauge. -/
 theorem gammaENorm_add_le (S T : H →L[ℝ] Y) :
     (S + T).gammaENorm ≤ S.gammaENorm + T.gammaENorm :=
@@ -191,6 +196,7 @@ theorem gammaENorm_add_le (S T : H →L[ℝ] Y) :
         (gaussianSecondMoment_nonneg _)).trans_le <|
         add_le_add (S.ofReal_gaussianSecondMoment_le_gammaENorm he)
           (T.ofReal_gaussianSecondMoment_le_gammaENorm he)
+
 /-- Absolute homogeneity of the extended $\gamma$-radonifying gauge. -/
 @[simp] theorem gammaENorm_smul (c : ℝ) (T : H →L[ℝ] Y) :
     (c • T).gammaENorm = ‖c‖ₑ * T.gammaENorm := by
@@ -202,6 +208,7 @@ theorem gammaENorm_add_le (S T : H →L[ℝ] Y) :
       gaussianSecondMoment_smul, ENNReal.ofReal_mul (abs_nonneg c),
       ← Real.norm_eq_abs, ofReal_norm]
   simp_rw [hterm, ← ENNReal.mul_iSup]
+
 /-- The extended $\gamma$-radonifying gauge is invariant under negation. -/
 @[simp] theorem gammaENorm_neg (T : H →L[ℝ] Y) : (-T).gammaENorm = T.gammaENorm := by
   simpa using gammaENorm_smul (-1 : ℝ) T
@@ -385,8 +392,10 @@ variable (H Y : Type*)
 def gammaOperatorGauge : TauCeti.OperatorGauge ℝ H Y where
   toFun := gammaENorm; map_add_le' := gammaENorm_add_le
   map_smul' := gammaENorm_smul; enorm_le' := enorm_le_gammaENorm
+
 @[simp] theorem gammaOperatorGauge_apply (T : H →L[ℝ] Y) :
     gammaOperatorGauge H Y T = T.gammaENorm := (rfl)
+
 /-- When the target is complete, the full finite-$\gamma$-gauge carrier is a Banach space. -/
 instance completeSpace_gammaOperatorGauge_carrier [CompleteSpace Y] :
     CompleteSpace (gammaOperatorGauge H Y).Carrier :=
@@ -462,6 +471,7 @@ def gammaCarrierRankOne (h : H) (y : Y) :
     rw [OperatorGauge.mem_finiteSubmodule, ContinuousLinearMap.gammaOperatorGauge_apply,
       ContinuousLinearMap.gammaENorm_smulRight_innerSL]
     exact ENNReal.mul_lt_top eNorm_lt_top eNorm_lt_top⟩
+
 @[simp] theorem gammaCarrierRankOne_toContinuousLinearMap (h : H) (y : Y) :
     (gammaCarrierRankOne h y).toContinuousLinearMap = (innerSL ℝ h).smulRight y := (rfl)
 variable (H Y)
@@ -469,6 +479,7 @@ variable (H Y)
 def gammaFiniteRankSubmodule :
     Submodule ℝ (ContinuousLinearMap.gammaOperatorGauge H Y).Carrier :=
   Submodule.span ℝ (Set.range fun p : H × Y ↦ gammaCarrierRankOne p.1 p.2)
+
 /-- The space $\gamma(H, Y)$ of $\gamma$-radonifying operators, defined as the topological closure
 of the finite-rank operators inside `(gammaOperatorGauge H Y).Carrier`. -/
 abbrev GammaRadonifyingOp : Type _ := ↥(gammaFiniteRankSubmodule H Y).topologicalClosure
@@ -483,46 +494,61 @@ variable {H H' Y Z : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Co
 /-- When $Y$ is a Banach space, $\gamma(H, Y)$ is a Banach space. -/
 instance [CompleteSpace Y] : CompleteSpace (GammaRadonifyingOp H Y) :=
   (gammaFiniteRankSubmodule H Y).isClosed_topologicalClosure.completeSpace_coe
+
 /-- The underlying bounded linear operator $H \to_L Y$ of a $\gamma$-radonifying operator. -/
 def toContinuousLinearMap (T : GammaRadonifyingOp H Y) : H →L[ℝ] Y := T.1.toContinuousLinearMap
+
 /-- Definitional expansion of `GammaRadonifyingOp.toContinuousLinearMap`. -/
 theorem toContinuousLinearMap_def (T : GammaRadonifyingOp H Y) :
     T.toContinuousLinearMap = T.1.toContinuousLinearMap := (rfl)
+
 @[ext] theorem ext {S T : GammaRadonifyingOp H Y}
     (h : S.toContinuousLinearMap = T.toContinuousLinearMap) : S = T :=
   Subtype.ext (OperatorGauge.Carrier.ext h)
+
 /-- The forgetful map $\gamma(H, Y) \to (H \to_L Y)$ is injective. -/
 theorem toContinuousLinearMap_injective :
     Function.Injective (toContinuousLinearMap : GammaRadonifyingOp H Y → H →L[ℝ] Y) :=
   fun _ _ ↦ ext
+
 @[simp] theorem toContinuousLinearMap_zero :
     (0 : GammaRadonifyingOp H Y).toContinuousLinearMap = 0 := (rfl)
+
 @[simp] theorem toContinuousLinearMap_add (S T : GammaRadonifyingOp H Y) :
     (S + T).toContinuousLinearMap = S.toContinuousLinearMap + T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_neg (T : GammaRadonifyingOp H Y) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_sub (S T : GammaRadonifyingOp H Y) :
     (S - T).toContinuousLinearMap = S.toContinuousLinearMap - T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_smul (c : ℝ) (T : GammaRadonifyingOp H Y) :
     (c • T).toContinuousLinearMap = c • T.toContinuousLinearMap := (rfl)
+
 /-- The norm on $\gamma(H, Y)$ equals the real value of the extended $\gamma$-gauge. -/
 theorem norm_eq_toReal_gammaENorm (T : GammaRadonifyingOp H Y) :
     ‖T‖ = T.toContinuousLinearMap.gammaENorm.toReal := OperatorGauge.Carrier.norm_def T.1
+
 /-- The extended norm on $\gamma(H, Y)$ equals the extended $\gamma$-gauge. -/
 @[simp] theorem enorm_eq_gammaENorm (T : GammaRadonifyingOp H Y) :
     ‖T‖ₑ = T.toContinuousLinearMap.gammaENorm := OperatorGauge.Carrier.enorm_eq_gauge T.1
+
 /-- The operator norm is dominated by the $\gamma$-radonifying norm. -/
 theorem norm_toContinuousLinearMap_le (T : GammaRadonifyingOp H Y) :
     ‖T.toContinuousLinearMap‖ ≤ ‖T‖ :=
   OperatorGauge.Carrier.norm_toContinuousLinearMap_le T.1
+
 variable (H Y) in
 /-- The canonical contractive inclusion $\gamma(H, Y) \hookrightarrow (H \to_L Y)$. -/
 def toContinuousLinearMapL : GammaRadonifyingOp H Y →L[ℝ] H →L[ℝ] Y :=
   (OperatorGauge.Carrier.toContinuousLinearMapL (ContinuousLinearMap.gammaOperatorGauge H Y)).comp
     (gammaFiniteRankSubmodule H Y).topologicalClosure.subtypeL
+
 @[simp] theorem toContinuousLinearMapL_apply (T : GammaRadonifyingOp H Y) :
     toContinuousLinearMapL H Y T = T.toContinuousLinearMap :=
   OperatorGauge.Carrier.toContinuousLinearMapL_apply T.1
+
 /-- The canonical inclusion $\gamma(H, Y) \hookrightarrow (H \to_L Y)$ is a contraction. -/
 theorem norm_toContinuousLinearMapL_le : ‖toContinuousLinearMapL H Y‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun T ↦ by
@@ -532,24 +558,33 @@ theorem norm_toContinuousLinearMapL_le : ‖toContinuousLinearMapL H Y‖ ≤ 1 
 def rankOne (h : H) (y : Y) : GammaRadonifyingOp H Y :=
   ⟨gammaCarrierRankOne h y,
     Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨(h, y), rfl⟩)⟩
+
 @[simp] theorem toContinuousLinearMap_rankOne (h : H) (y : Y) :
     (rankOne h y).toContinuousLinearMap = (innerSL ℝ h).smulRight y := (rfl)
+
 @[simp] theorem rankOne_zero_left (y : Y) : rankOne (0 : H) y = 0 := by ext x; simp
+
 @[simp] theorem rankOne_zero_right (h : H) : rankOne h (0 : Y) = 0 := by ext x; simp
+
 @[simp] theorem rankOne_add_left (h₁ h₂ : H) (y : Y) :
     rankOne (h₁ + h₂) y = rankOne h₁ y + rankOne h₂ y := by ext x; simp [add_smul]
+
 @[simp] theorem rankOne_add_right (h : H) (y₁ y₂ : Y) :
     rankOne h (y₁ + y₂) = rankOne h y₁ + rankOne h y₂ := by ext x; simp [smul_add]
+
 @[simp] theorem rankOne_smul_left (c : ℝ) (h : H) (y : Y) :
     rankOne (c • h) y = c • rankOne h y := by ext x; simp [mul_smul]
+
 @[simp] theorem rankOne_smul_right (c : ℝ) (h : H) (y : Y) :
     rankOne h (c • y) = c • rankOne h y := by
   ext x; change ⟪h, x⟫_ℝ • (c • y) = c • (⟪h, x⟫_ℝ • y); exact smul_comm _ _ _
+
 /-- Exact cross-norm identity: $\|h \otimes y\|_{\gamma(H, Y)} = \|h\| \cdot \|y\|$. -/
 theorem norm_rankOne (h : H) (y : Y) : ‖rankOne h y‖ = ‖h‖ * ‖y‖ := by
   rw [norm_eq_toReal_gammaENorm, toContinuousLinearMap_rankOne,
     ContinuousLinearMap.gammaENorm_smulRight_innerSL, ENNReal.toReal_mul, toReal_eNorm,
     toReal_eNorm]
+
 variable (H Y) in
 /-- The finite-rank submodule (span of rank-one operators $h \otimes y$) inside $\gamma(H, Y)$. -/
 def finiteRankSubmodule : Submodule ℝ (GammaRadonifyingOp H Y) :=
@@ -603,6 +638,7 @@ def compLeft (A : Y →L[ℝ] Z) (T : GammaRadonifyingOp H Y) : GammaRadonifying
   mkIdealComp { toFun := (A.comp ·), map_add' := A.comp_add, map_smul' := A.comp_smul }
     ‖A‖ (norm_nonneg A) (fun S ↦ by rw [ofReal_norm]; exact A.gammaENorm_comp_left_le S)
     (fun h y ↦ ⟨h, A y, by ext x; simp⟩) T
+
 @[simp] theorem toContinuousLinearMap_compLeft (A : Y →L[ℝ] Z) (T : GammaRadonifyingOp H Y) :
     (compLeft A T).toContinuousLinearMap = A ∘L T.toContinuousLinearMap := (rfl)
 
@@ -626,8 +662,10 @@ def compRight (T : GammaRadonifyingOp H Y) (B : H' →L[ℝ] H) : GammaRadonifyi
     ‖B‖ (norm_nonneg B)
     (fun S ↦ by rw [ofReal_norm, mul_comm]; exact S.gammaENorm_comp_right_le B)
     (fun h y ↦ ⟨B.adjoint h, y, by ext x; simp [ContinuousLinearMap.adjoint_inner_left]⟩) T
+
 @[simp] theorem toContinuousLinearMap_compRight (T : GammaRadonifyingOp H Y) (B : H' →L[ℝ] H) :
     (compRight T B).toContinuousLinearMap = T.toContinuousLinearMap ∘L B := (rfl)
+
 /-- Right ideal norm bound: $\|T \circ B\|_{\gamma(H', Y)} \le \|T\|_{\gamma(H, Y)} \cdot \|B\|$. -/
 theorem norm_compRight_le (T : GammaRadonifyingOp H Y) (B : H' →L[ℝ] H) :
     ‖compRight T B‖ ≤ ‖T‖ * ‖B‖ :=
@@ -698,6 +736,7 @@ def equivHilbertSchmidt :
 variable {H K}
 @[simp] theorem equivHilbertSchmidt_apply_toContinuousLinearMap (T : GammaRadonifyingOp H K) :
     (equivHilbertSchmidt H K T).toContinuousLinearMap = T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem equivHilbertSchmidt_symm_apply_toContinuousLinearMap
     (S : ((OperatorIdealFamily.hilbertSchmidt ℝ).operatorGauge H K).Carrier) :
     ((equivHilbertSchmidt H K).symm S).toContinuousLinearMap = S.toContinuousLinearMap := (rfl)
@@ -716,6 +755,7 @@ variable (H Y : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Comple
   | i + 1 =>
     let prev := iteratedGammaSpace i; let _ := prev.2.1; let _ := prev.2.2
     ⟨GammaRadonifyingOp H prev.1, inferInstance, inferInstance⟩
+
 /-- The iterated $\gamma$-radonifying spaces $\gamma^i(H, Y)$ defined recursively by
 $\gamma^0(H, Y) = Y$ and $\gamma^{i+1}(H, Y) = \gamma(H, \gamma^i(H, Y))$. -/
 @[expose] def IteratedGammaRadonifying (i : ℕ) : Type u := (iteratedGammaSpace H Y i).1
@@ -723,16 +763,20 @@ $\gamma^0(H, Y) = Y$ and $\gamma^{i+1}(H, Y) = \gamma(H, \gamma^i(H, Y))$. -/
 namespace IteratedGammaRadonifying
 instance instNormedAddCommGroup (i : ℕ) :
     NormedAddCommGroup (IteratedGammaRadonifying H Y i) := (iteratedGammaSpace H Y i).2.1
+
 instance instNormedSpace (i : ℕ) :
     NormedSpace ℝ (IteratedGammaRadonifying H Y i) := (iteratedGammaSpace H Y i).2.2
+
 instance instCompleteSpace [CompleteSpace Y] :
     ∀ i : ℕ, CompleteSpace (IteratedGammaRadonifying H Y i)
   | 0 => show CompleteSpace Y from inferInstance
   | i + 1 => by
     have _ := instCompleteSpace i
     change CompleteSpace (GammaRadonifyingOp H (IteratedGammaRadonifying H Y i)); infer_instance
+
 /-- Equivalence between `IteratedGammaRadonifying H Y 0` and `Y`. -/
 def zeroEquiv : IteratedGammaRadonifying H Y 0 ≃ₗᵢ[ℝ] Y := LinearIsometryEquiv.refl ℝ Y
+
 /-- Equivalence between `IteratedGammaRadonifying H Y (i + 1)` and
 `GammaRadonifyingOp H (IteratedGammaRadonifying H Y i)`. -/
 def succEquiv (i : ℕ) :
@@ -761,6 +805,7 @@ variable {H Y}
 @[simp] theorem toContinuousMultilinearMap_zero_apply (y : IteratedGammaRadonifying H Y 0)
     (m : Fin 0 → H) : toContinuousMultilinearMap H Y 0 y m = zeroEquiv H Y y := by
   simp [toContinuousMultilinearMap]
+
 @[simp] theorem toContinuousMultilinearMap_succ_apply {i : ℕ}
     (T : IteratedGammaRadonifying H Y (i + 1)) (m : Fin (i + 1) → H) :
     toContinuousMultilinearMap H Y (i + 1) T m =
@@ -812,11 +857,14 @@ def pureTensor : ∀ {i : ℕ}, (Fin i → H) → Y → IteratedGammaRadonifying
   | 0, _, y => (zeroEquiv H Y).symm y
   | _ + 1, h, y =>
     (succEquiv H Y _).symm (GammaRadonifyingOp.rankOne (h 0) (pureTensor (Fin.tail h) y))
+
 @[simp] theorem pureTensor_zero (h : Fin 0 → H) (y : Y) :
     zeroEquiv H Y (pureTensor h y) = y := (rfl)
+
 @[simp] theorem pureTensor_succ {i : ℕ} (h : Fin (i + 1) → H) (y : Y) :
     succEquiv H Y i (pureTensor h y) =
       GammaRadonifyingOp.rankOne (h 0) (pureTensor (Fin.tail h) y) := (rfl)
+
 /-- Action of a pure tensor as a continuous multilinear map:
 $(h_0 \otimes \cdots \otimes h_{i-1} \otimes y)(k) = (\prod_t \langle h_t, k_t \rangle) y$. -/
 @[simp] theorem toContinuousMultilinearMap_pureTensor :
@@ -830,6 +878,7 @@ $(h_0 \otimes \cdots \otimes h_{i-1} \otimes y)(k) = (\prod_t \langle h_t, k_t \
       innerSL_apply_apply, map_smul, smul_apply,
       toContinuousMultilinearMap_pureTensor (Fin.tail h) y (Fin.tail k), smul_smul,
       Fin.prod_univ_succ]; rfl
+
 /-- Exact cross-norm identity:
 $\|h_0 \otimes \cdots \otimes h_{i-1} \otimes y\|_{\gamma^i(H, Y)} = (\prod_t \|h_t\|) \|y\|$. -/
 @[simp] theorem norm_pureTensor :
@@ -936,6 +985,7 @@ theorem continuous_pureTensor_left {i : ℕ} (y : Y) :
 /-- Non-vacuity witness at order $1$: unit pure tensor in $\gamma^1(\mathbb{R}, \mathbb{R})$. -/
 theorem norm_pureTensor_real_one :
     ‖pureTensor (H := ℝ) (Y := ℝ) (fun _ : Fin 1 ↦ (1 : ℝ)) (1 : ℝ)‖ = 1 := by simp
+
 /-- Non-vacuity witness at order $2$: unit pure tensor in $\gamma^2(\mathbb{R}, \mathbb{R})$. -/
 theorem norm_pureTensor_real_two :
     ‖pureTensor (H := ℝ) (Y := ℝ) (fun _ : Fin 2 ↦ (1 : ℝ)) (1 : ℝ)‖ = 1 := by simp
@@ -949,6 +999,7 @@ namespace ContinuousLinearMap
 theorem gammaENorm_id_real : (ContinuousLinearMap.id ℝ ℝ).gammaENorm = 1 := by
   rw [show ContinuousLinearMap.id ℝ ℝ = (innerSL ℝ (1 : ℝ)).smulRight 1 by ext; simp,
     gammaENorm_smulRight_innerSL]; simp
+
 /-- Negative non-vacuity witness: the identity on `ℓ²(ℕ, ℝ)` has infinite $\gamma$-gauge. -/
 theorem gammaENorm_id_lp_two_eq_top :
     (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2)).gammaENorm = ∞ := by

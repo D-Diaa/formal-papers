@@ -52,20 +52,26 @@ noncomputable def ell2Basis (X : Type*) (x : X) : ℓ^2(X, ℂ) := by
 
 @[simp, grind =] theorem ell2Basis_apply_self (x : X) : ell2Basis X x x = 1 := by
   classical simp [ell2Basis]
+
 @[simp] theorem ell2Basis_apply_of_ne {x y : X} (h : y ≠ x) : ell2Basis X x y = 0 := by
   classical simp [ell2Basis, Pi.single_eq_of_ne h]
+
 /-- Every standard coordinate vector $\delta_x \in \ell^2(X, \mathbb{C})$ has unit norm. -/
 @[simp, grind =] theorem norm_ell2Basis (x : X) : ‖ell2Basis X x‖ = 1 := by
   classical rw [ell2Basis, lp.norm_single (p := (2 : ℝ≥0∞)) (by norm_num), norm_one]
+
 /-- Pairing $\delta_x$ on the left in $\ell^2(X, \mathbb{C})$ extracts the $x$-th coordinate. -/
 @[simp, grind =] theorem inner_ell2Basis_left (x : X) (f : ℓ^2(X, ℂ)) :
     ⟪ell2Basis X x, f⟫_ℂ = f x := by classical simp [ell2Basis, lp.inner_single_left]
+
 @[simp, grind =] theorem inner_ell2Basis_right (f : ℓ^2(X, ℂ)) (x : X) :
     ⟪f, ell2Basis X x⟫_ℂ = star (f x) := by
   rw [← inner_conj_symm, inner_ell2Basis_left, starRingEnd_apply]
+
 /-- Self-inner product of $\delta_x \in \ell^2(X, \mathbb{C})$ equals $1$. -/
 @[grind =] theorem inner_ell2Basis_self (x : X) : ⟪ell2Basis X x, ell2Basis X x⟫_ℂ = 1 := by
   rw [inner_ell2Basis_left, ell2Basis_apply_self]
+
 /-- Distinct standard coordinate vectors in $\ell^2(X, \mathbb{C})$ are orthogonal. -/
 theorem inner_ell2Basis_eq_zero_of_ne {x y : X} (h : x ≠ y) :
     ⟪ell2Basis X x, ell2Basis X y⟫_ℂ = 0 := by rw [inner_ell2Basis_left, ell2Basis_apply_of_ne h]
@@ -83,24 +89,32 @@ section MatrixElemBasic
 variable (a b : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (x : X) (y : Y)
 
 theorem matrixElem_def : matrixElem a x y = ⟪ell2Basis X x, a (ell2Basis Y y)⟫_ℂ := (rfl)
+
 @[grind =] theorem matrixElem_apply : matrixElem a x y = a (ell2Basis Y y) x := by
   rw [matrixElem_def, inner_ell2Basis_left]
+
 @[simp, grind =] theorem matrixElem_zero :
     matrixElem (0 : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) x y = 0 := by simp [matrixElem_def]
+
 @[simp, grind =] theorem matrixElem_add :
     matrixElem (a + b) x y = matrixElem a x y + matrixElem b x y := by simp [matrixElem_def]
+
 @[simp, grind =] theorem matrixElem_sub :
     matrixElem (a - b) x y = matrixElem a x y - matrixElem b x y := by simp [matrixElem_def]
+
 @[simp, grind =] theorem matrixElem_neg : matrixElem (-a) x y = -matrixElem a x y := by
   simp [matrixElem_def]
+
 @[simp, grind =] theorem matrixElem_smul (c : ℂ) :
     matrixElem (c • a) x y = c * matrixElem a x y := by simp [matrixElem_def]
+
 /-- Every matrix entry of a bounded $\ell^2$-operator has norm at most the operator norm. -/
 theorem norm_matrixElem_le : ‖matrixElem a x y‖ ≤ ‖a‖ := by
   calc
     ‖matrixElem a x y‖ ≤ ‖ell2Basis X x‖ * ‖a (ell2Basis Y y)‖ := norm_inner_le_norm _ _
     _ ≤ 1 * (‖a‖ * ‖ell2Basis Y y‖) := by rw [norm_ell2Basis]; gcongr; exact a.le_opNorm _
     _ = ‖a‖ := by rw [norm_ell2Basis, mul_one, one_mul]
+
 /-- Matrix elements of the Hilbert-space adjoint are conjugate-transposed. -/
 @[simp, grind =] theorem matrixElem_adjoint :
     matrixElem (ContinuousLinearMap.adjoint a) y x = star (matrixElem a x y) := by
@@ -111,16 +125,21 @@ end MatrixElemBasic
 theorem matrixElem_id (x y : X) :
     matrixElem (ContinuousLinearMap.id ℂ ℓ^2(X, ℂ)) x y = ell2Basis X y x := by
   rw [matrixElem_apply, ContinuousLinearMap.id_apply]
+
 theorem matrixElem_one (x y : X) :
     matrixElem (1 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) x y = ell2Basis X y x := matrixElem_id x y
+
 @[simp] theorem matrixElem_id_self (x : X) :
     matrixElem (ContinuousLinearMap.id ℂ ℓ^2(X, ℂ)) x x = 1 := by
   rw [matrixElem_id, ell2Basis_apply_self]
+
 @[simp] theorem matrixElem_id_of_ne {x y : X} (h : x ≠ y) :
     matrixElem (ContinuousLinearMap.id ℂ ℓ^2(X, ℂ)) x y = 0 := by
   rw [matrixElem_id, ell2Basis_apply_of_ne h]
+
 @[simp] theorem matrixElem_one_self (x : X) :
     matrixElem (1 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) x x = 1 := matrixElem_id_self x
+
 @[simp] theorem matrixElem_one_of_ne {x y : X} (h : x ≠ y) :
     matrixElem (1 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) x y = 0 := matrixElem_id_of_ne h
 
@@ -162,18 +181,22 @@ private lemma hasSum_matrixElem_mul (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ))
     rw [ContinuousLinearMap.adjoint_inner_left, ← ContinuousLinearMap.comp_apply, matrixElem_def]
   rw [← hlhs, show ⟪u, v⟫_ℂ = ∑' y : Y, ⟪u y, v y⟫_ℂ from rfl]
   simpa only [hterm] using (lp.summable_inner (𝕜 := ℂ) u v).hasSum
+
 /-- Summability of $\sum_{y \in Y} a_{x,y} b_{y,z}$ for bounded operators on $\ell^2$-spaces. -/
 theorem summable_matrixElem_mul (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (b : ℓ^2(Z, ℂ) →L[ℂ] ℓ^2(Y, ℂ))
     (x : X) (z : Z) : Summable (fun y : Y ↦ matrixElem a x y * matrixElem b y z) :=
   (hasSum_matrixElem_mul a b x z).summable
+
 /-- Matrix multiplication formula for composition of bounded operators between $\ell^2$-spaces. -/
 theorem matrixElem_comp (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (b : ℓ^2(Z, ℂ) →L[ℂ] ℓ^2(Y, ℂ))
     (x : X) (z : Z) : matrixElem (a.comp b) x z = ∑' y : Y, matrixElem a x y * matrixElem b y z :=
   (hasSum_matrixElem_mul a b x z).tsum_eq.symm
+
 /-- Matrix multiplication formula for multiplication in $\mathcal{B}(\ell^2(X, \mathbb{C}))$. -/
 theorem matrixElem_mul (a b : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (x z : X) :
     matrixElem (a * b) x z = ∑' y : X, matrixElem a x y * matrixElem b y z :=
   matrixElem_comp a b x z
+
 /-- Matrix elements of `InnerProductSpace.rankOne ℂ u v` equal $u(x) \overline{v(y)}$. -/
 @[simp, grind =] theorem matrixElem_rankOne (u : ℓ^2(X, ℂ)) (v : ℓ^2(Y, ℂ)) (x : X) (y : Y) :
     matrixElem (InnerProductSpace.rankOne ℂ u v) x y = u x * star (v y) := by
@@ -195,22 +218,27 @@ private lemma diagonalCLM_ell2Basis (d : ℓ^∞(X, ℂ)) (x : X) :
 @[simp, grind =] theorem matrixElem_diagonalCLM_self (d : ℓ^∞(X, ℂ)) (x : X) :
     matrixElem (diagonalCLM (p := 2) d) x x = d x := by
   rw [matrixElem_apply, diagonalCLM_apply, ell2Basis_apply_self, mul_one]
+
 @[simp] theorem matrixElem_diagonalCLM_of_ne (d : ℓ^∞(X, ℂ)) {x y : X} (h : x ≠ y) :
     matrixElem (diagonalCLM (p := 2) d) x y = 0 := by
   rw [matrixElem_apply, diagonalCLM_apply, ell2Basis_apply_of_ne h, mul_zero]
+
 @[simp, grind =] theorem matrixElem_diagonalCLM_comp (d : ℓ^∞(X, ℂ))
     (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (x : X) (y : Y) :
     matrixElem ((diagonalCLM (p := 2) d).comp a) x y = d x * matrixElem a x y := by
   rw [matrixElem_apply, ContinuousLinearMap.comp_apply, diagonalCLM_apply, matrixElem_apply]
+
 @[simp, grind =] theorem matrixElem_comp_diagonalCLM (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ))
     (d : ℓ^∞(Y, ℂ)) (x : X) (y : Y) :
     matrixElem (a.comp (diagonalCLM (p := 2) d)) x y = matrixElem a x y * d y := by
   rw [matrixElem_apply, ContinuousLinearMap.comp_apply, diagonalCLM_ell2Basis, map_smul,
     lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, matrixElem_apply, mul_comm]
+
 @[simp, grind =] theorem matrixElem_diagonalCLM_mul (d : ℓ^∞(X, ℂ))
     (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (x y : X) :
     matrixElem (diagonalCLM (p := 2) d * a) x y = d x * matrixElem a x y :=
   matrixElem_diagonalCLM_comp d a x y
+
 @[simp, grind =] theorem matrixElem_mul_diagonalCLM (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ))
     (d : ℓ^∞(X, ℂ)) (x y : X) :
     matrixElem (a * diagonalCLM (p := 2) d) x y = matrixElem a x y * d y :=
@@ -239,59 +267,79 @@ noncomputable def diagonalStarAlgHom : ℓ^∞(X, ℂ) →⋆ₐ[ℂ] (ℓ^2(X, 
 
 theorem diagonalStarAlgHom_eq_diagonalCLM (d : ℓ^∞(X, ℂ)) :
     diagonalStarAlgHom X d = diagonalCLM (p := 2) d := (rfl)
+
 @[simp, grind =] theorem diagonalStarAlgHom_apply (d : ℓ^∞(X, ℂ)) (f : ℓ^2(X, ℂ)) (x : X) :
     diagonalStarAlgHom X d f x = d x * f x := by
   rw [diagonalStarAlgHom_eq_diagonalCLM, diagonalCLM_apply]
+
 /-- `lp.diagonalStarAlgHom` preserves norms identically. -/
 @[simp, grind =] theorem norm_diagonalStarAlgHom (d : ℓ^∞(X, ℂ)) :
     ‖diagonalStarAlgHom X d‖ = ‖d‖ := by rw [diagonalStarAlgHom_eq_diagonalCLM, norm_diagonalCLM]
+
 @[simp, grind =] theorem matrixElem_diagonalStarAlgHom_self (d : ℓ^∞(X, ℂ)) (x : X) :
     matrixElem (diagonalStarAlgHom X d) x x = d x := by
   rw [diagonalStarAlgHom_eq_diagonalCLM, matrixElem_diagonalCLM_self]
+
 @[simp] theorem matrixElem_diagonalStarAlgHom_of_ne (d : ℓ^∞(X, ℂ)) {x y : X} (h : x ≠ y) :
     matrixElem (diagonalStarAlgHom X d) x y = 0 := by
   rw [diagonalStarAlgHom_eq_diagonalCLM, matrixElem_diagonalCLM_of_ne d h]
+
 /-- Bounded diagonal sequence $x \mapsto a_{x,x}$ of $a \in \mathcal{B}(\ell^2(X, \mathbb{C}))$. -/
 noncomputable def diagSeq (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) : ℓ^∞(X, ℂ) :=
   ⟨fun x ↦ matrixElem a x x,
     memℓp_infty ⟨‖a‖, by rintro _ ⟨x, rfl⟩; exact norm_matrixElem_le a x x⟩⟩
+
 /-- Diagonal part $\mathrm{diag}(a) \in \mathcal{B}(\ell^2(X, \mathbb{C}))$ of $a$. -/
 noncomputable def diagPart (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ) :=
   diagonalCLM (p := 2) (diagSeq a)
+
 /-- Off-diagonal part $a - \mathrm{diag}(a) \in \mathcal{B}(\ell^2(X, \mathbb{C}))$ of $a$. -/
 noncomputable def offDiagPart (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ) :=
   a - diagPart a
 section DiagExtractAPI
 variable (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (d : ℓ^∞(X, ℂ)) (f : ℓ^2(X, ℂ)) (x y : X)
 theorem diagSeq_def : ⇑(diagSeq a) = fun x ↦ matrixElem a x x := (rfl)
+
 @[simp, grind =] theorem diagSeq_apply : diagSeq a x = matrixElem a x x := (rfl)
+
 /-- Extracting the diagonal sequence of an operator is norm-contractive. -/
 theorem norm_diagSeq_le : ‖diagSeq a‖ ≤ ‖a‖ :=
   lp.norm_le_of_forall_le (norm_nonneg a) fun z ↦ norm_matrixElem_le a z z
+
 @[simp, grind =] theorem diagSeq_diagonalCLM : diagSeq (diagonalCLM (p := 2) d) = d := by
   ext z; simp
+
 theorem diagPart_def : diagPart a = diagonalCLM (p := 2) (diagSeq a) := (rfl)
+
 @[simp, grind =] theorem diagPart_apply : diagPart a f x = matrixElem a x x * f x :=
   diagonalCLM_apply (diagSeq a) f x
+
 /-- Taking the diagonal part of an operator on $\ell^2(X, \mathbb{C})$ is norm-contractive. -/
 theorem norm_diagPart_le : ‖diagPart a‖ ≤ ‖a‖ := by
   rw [diagPart_def, norm_diagonalCLM]; exact norm_diagSeq_le a
+
 @[simp, grind =] theorem matrixElem_diagPart_self :
     matrixElem (diagPart a) x x = matrixElem a x x := by
   rw [diagPart_def, matrixElem_diagonalCLM_self, diagSeq_apply]
+
 @[simp, grind =] theorem diagPart_diagonalCLM :
     diagPart (diagonalCLM (p := 2) d) = diagonalCLM (p := 2) d := by
   rw [diagPart_def, diagSeq_diagonalCLM]
+
 theorem offDiagPart_def : offDiagPart a = a - diagPart a := (rfl)
+
 theorem diagPart_add_offDiagPart : diagPart a + offDiagPart a = a := add_sub_cancel _ _
+
 @[simp, grind =] theorem matrixElem_offDiagPart_self : matrixElem (offDiagPart a) x x = 0 := by
   rw [offDiagPart_def, matrixElem_sub, matrixElem_diagPart_self, sub_self]
+
 /-- Matrix element formula for the commutator $a M_d - M_d a$ with a diagonal multiplier. -/
 theorem matrixElem_mul_diagonalCLM_sub :
     matrixElem (a * diagonalCLM (p := 2) d - diagonalCLM (p := 2) d * a) x y =
       matrixElem a x y * (d y - d x) := by
   rw [matrixElem_sub, matrixElem_mul_diagonalCLM, matrixElem_diagonalCLM_mul, mul_sub,
     mul_comm (matrixElem a x y) (d x)]
+
 /-- Matrix element formula for the commutator $M_d a - a M_d$ with a diagonal multiplier. -/
 theorem matrixElem_diagonalCLM_mul_sub :
     matrixElem (diagonalCLM (p := 2) d * a - a * diagonalCLM (p := 2) d) x y =
@@ -302,6 +350,7 @@ end DiagExtractAPI
 
 @[simp] theorem matrixElem_diagPart_of_ne (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) {x y : X} (h : x ≠ y) :
     matrixElem (diagPart a) x y = 0 := by rw [diagPart_def, matrixElem_diagonalCLM_of_ne _ h]
+
 @[simp] theorem matrixElem_offDiagPart_of_ne (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) {x y : X}
     (h : x ≠ y) : matrixElem (offDiagPart a) x y = matrixElem a x y := by
   rw [offDiagPart_def, matrixElem_sub, matrixElem_diagPart_of_ne a h, sub_zero]
@@ -315,24 +364,29 @@ noncomputable def subsetProj (D : Set X) : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)
 
 private lemma subsetProj_eq (D : Set X) : subsetProj D = diagonalCLM (p := 2) (indicatorSeq D) :=
   (rfl)
+
 @[simp, grind =] theorem subsetProj_apply (D : Set X) (f : ℓ^2(X, ℂ)) (x : X) :
     subsetProj D f x = D.indicator (1 : X → ℂ) x * f x :=
   diagonalCLM_apply (indicatorSeq D) f x
+
 /-- Every coordinate projection `lp.subsetProj D` is self-adjoint. -/
 @[simp, grind =] theorem star_subsetProj (D : Set X) : star (subsetProj D) = subsetProj D := by
   rw [subsetProj_eq, star_diagonalCLM]; congr 1; ext x
   change star (D.indicator (1 : X → ℂ) x) = D.indicator (1 : X → ℂ) x
   by_cases hx : x ∈ D <;> simp [hx]
+
 /-- Every coordinate projection `lp.subsetProj D` is idempotent. -/
 @[simp, grind =] theorem subsetProj_mul_self (D : Set X) :
     subsetProj D * subsetProj D = subsetProj D := by
   ext f x; change subsetProj D (subsetProj D f) x = subsetProj D f x
   by_cases hx : x ∈ D <;> simp [hx]
+
 /-- Every coordinate projection `lp.subsetProj D` has operator norm at most $1$. -/
 theorem norm_subsetProj_le (D : Set X) : ‖subsetProj D‖ ≤ 1 := by
   rw [subsetProj_eq, norm_diagonalCLM]
   refine lp.norm_le_of_forall_le zero_le_one fun x ↦ ?_
   change ‖D.indicator (1 : X → ℂ) x‖ ≤ 1; by_cases hx : x ∈ D <;> simp [hx]
+
 /-- Matrix element formula for a two-sided coordinate compression $P_D a P_E$. -/
 @[simp, grind =] theorem matrixElem_subsetProj_mul_mul_subsetProj (D E : Set X)
     (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) (x y : X) :
@@ -360,14 +414,18 @@ noncomputable def toEll2Diagonal : (X →ᵇ ℂ) →⋆ₐ[ℂ] (ℓ^2(X, ℂ) 
 
 private lemma toEll2Diagonal_eq (f : X →ᵇ ℂ) :
     toEll2Diagonal X f = lp.diagonalCLM (p := 2) (toLpInftyAux f) := (rfl)
+
 @[simp, grind =] theorem toEll2Diagonal_apply (f : X →ᵇ ℂ) (g : ℓ^2(X, ℂ)) (x : X) :
     toEll2Diagonal X f g x = f x * g x := by rw [toEll2Diagonal_eq, lp.diagonalCLM_apply]; rfl
+
 @[simp, grind =] theorem matrixElem_toEll2Diagonal_self (f : X →ᵇ ℂ) (x : X) :
     lp.matrixElem (toEll2Diagonal X f) x x = f x := by
   rw [toEll2Diagonal_eq, lp.matrixElem_diagonalCLM_self]; rfl
+
 @[simp] theorem matrixElem_toEll2Diagonal_of_ne (f : X →ᵇ ℂ) {x y : X} (h : x ≠ y) :
     lp.matrixElem (toEll2Diagonal X f) x y = 0 := by
   rw [toEll2Diagonal_eq, lp.matrixElem_diagonalCLM_of_ne _ h]
+
 /-- For every topological space $X$, `BoundedContinuousFunction.toEll2Diagonal X` is isometric. -/
 @[simp, grind =] theorem norm_toEll2Diagonal (f : X →ᵇ ℂ) : ‖toEll2Diagonal X f‖ = ‖f‖ := by
   refine le_antisymm ?_ ?_
@@ -400,35 +458,46 @@ variable {δ : X → Y → ℝ} {r s : ℝ} {a b : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2
 
 theorem hasKernelPropagationLE_def (δ : X → Y → ℝ) (r : ℝ) (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :
     HasKernelPropagationLE δ r a = (∀ x y, r < δ x y → lp.matrixElem a x y = 0) := (rfl)
+
 @[simp, grind =] theorem hasKernelPropagationLE_iff :
     HasKernelPropagationLE δ r a ↔ ∀ x y, r < δ x y → lp.matrixElem a x y = 0 := Iff.rfl
+
 theorem HasKernelPropagationLE.mono (ha : HasKernelPropagationLE δ r a) (hrs : r ≤ s) :
     HasKernelPropagationLE δ s a := fun x y hlt ↦ ha x y (hrs.trans_lt hlt)
+
 theorem HasKernelPropagationLE.zero (δ : X → Y → ℝ) (r : ℝ) :
     HasKernelPropagationLE δ r (0 : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   fun _ _ _ ↦ lp.matrixElem_zero _ _
+
 theorem HasKernelPropagationLE.add (ha : HasKernelPropagationLE δ r a)
     (hb : HasKernelPropagationLE δ r b) : HasKernelPropagationLE δ r (a + b) :=
   fun x y h ↦ by rw [lp.matrixElem_add, ha x y h, hb x y h, add_zero]
+
 theorem HasKernelPropagationLE.neg (ha : HasKernelPropagationLE δ r a) :
     HasKernelPropagationLE δ r (-a) := fun x y h ↦ by rw [lp.matrixElem_neg, ha x y h, neg_zero]
+
 theorem HasKernelPropagationLE.sub (ha : HasKernelPropagationLE δ r a)
     (hb : HasKernelPropagationLE δ r b) : HasKernelPropagationLE δ r (a - b) :=
   fun x y h ↦ by rw [lp.matrixElem_sub, ha x y h, hb x y h, sub_self]
+
 theorem HasKernelPropagationLE.smul (c : ℂ) (ha : HasKernelPropagationLE δ r a) :
     HasKernelPropagationLE δ r (c • a) :=
   fun x y h ↦ by rw [lp.matrixElem_smul, ha x y h, mul_zero]
+
 theorem HasKernelPropagationLE.diagonalCLM_comp (d : ℓ^∞(X, ℂ))
     (ha : HasKernelPropagationLE δ r a) :
     HasKernelPropagationLE δ r ((lp.diagonalCLM (p := 2) d).comp a) :=
   fun x y h ↦ by rw [lp.matrixElem_diagonalCLM_comp, ha x y h, mul_zero]
+
 theorem HasKernelPropagationLE.comp_diagonalCLM (ha : HasKernelPropagationLE δ r a)
     (d : ℓ^∞(Y, ℂ)) : HasKernelPropagationLE δ r (a.comp (lp.diagonalCLM (p := 2) d)) :=
   fun x y h ↦ by rw [lp.matrixElem_comp_diagonalCLM, ha x y h, zero_mul]
+
 theorem HasKernelPropagationLE.subsetProj_comp (D : Set X) (ha : HasKernelPropagationLE δ r a) :
     HasKernelPropagationLE δ r ((lp.subsetProj D).comp a) := by
   intro x y h; rw [lp.matrixElem_apply, comp_apply, lp.subsetProj_apply, ← lp.matrixElem_apply,
     ha x y h, mul_zero]
+
 theorem HasKernelPropagationLE.comp_subsetProj (ha : HasKernelPropagationLE δ r a) (E : Set Y) :
     HasKernelPropagationLE δ r (a.comp (lp.subsetProj E)) := by
   intro x y h
@@ -438,36 +507,47 @@ theorem HasKernelPropagationLE.comp_subsetProj (ha : HasKernelPropagationLE δ r
     · simp [lp.ell2Basis_apply_of_ne hz]
   rw [lp.matrixElem_apply, comp_apply, hb, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
     ← lp.matrixElem_apply, ha x y h, mul_zero]
+
 theorem hasFiniteKernelPropagation_def (δ : X → Y → ℝ) (a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :
     HasFiniteKernelPropagation δ a = (∃ r : ℝ, 0 ≤ r ∧ HasKernelPropagationLE δ r a) := (rfl)
+
 @[simp, grind =] theorem hasFiniteKernelPropagation_iff :
     HasFiniteKernelPropagation δ a ↔ ∃ r : ℝ, 0 ≤ r ∧ HasKernelPropagationLE δ r a := Iff.rfl
+
 theorem HasFiniteKernelPropagation.zero (δ : X → Y → ℝ) :
     HasFiniteKernelPropagation δ (0 : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   ⟨0, le_rfl, HasKernelPropagationLE.zero δ 0⟩
+
 theorem HasFiniteKernelPropagation.add (ha : HasFiniteKernelPropagation δ a)
     (hb : HasFiniteKernelPropagation δ b) : HasFiniteKernelPropagation δ (a + b) :=
   let ⟨r₁, hr₁, ha⟩ := ha; let ⟨r₂, _, hb⟩ := hb
   ⟨max r₁ r₂, le_max_of_le_left hr₁, (ha.mono (le_max_left _ _)).add (hb.mono (le_max_right _ _))⟩
+
 theorem HasFiniteKernelPropagation.neg (ha : HasFiniteKernelPropagation δ a) :
     HasFiniteKernelPropagation δ (-a) := let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.neg⟩
+
 theorem HasFiniteKernelPropagation.sub (ha : HasFiniteKernelPropagation δ a)
     (hb : HasFiniteKernelPropagation δ b) : HasFiniteKernelPropagation δ (a - b) :=
   let ⟨r₁, hr₁, ha⟩ := ha; let ⟨r₂, _, hb⟩ := hb
   ⟨max r₁ r₂, le_max_of_le_left hr₁, (ha.mono (le_max_left _ _)).sub (hb.mono (le_max_right _ _))⟩
+
 theorem HasFiniteKernelPropagation.smul (c : ℂ) (ha : HasFiniteKernelPropagation δ a) :
     HasFiniteKernelPropagation δ (c • a) := let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.smul c⟩
+
 theorem HasFiniteKernelPropagation.diagonalCLM_comp (d : ℓ^∞(X, ℂ))
     (ha : HasFiniteKernelPropagation δ a) :
     HasFiniteKernelPropagation δ ((lp.diagonalCLM (p := 2) d).comp a) :=
   let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.diagonalCLM_comp d⟩
+
 theorem HasFiniteKernelPropagation.comp_diagonalCLM (ha : HasFiniteKernelPropagation δ a)
     (d : ℓ^∞(Y, ℂ)) : HasFiniteKernelPropagation δ (a.comp (lp.diagonalCLM (p := 2) d)) :=
   let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.comp_diagonalCLM d⟩
+
 theorem HasFiniteKernelPropagation.subsetProj_comp (D : Set X)
     (ha : HasFiniteKernelPropagation δ a) :
     HasFiniteKernelPropagation δ ((lp.subsetProj D).comp a) :=
   let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.subsetProj_comp D⟩
+
 theorem HasFiniteKernelPropagation.comp_subsetProj (ha : HasFiniteKernelPropagation δ a)
     (E : Set Y) : HasFiniteKernelPropagation δ (a.comp (lp.subsetProj E)) :=
   let ⟨r, hr, ha⟩ := ha; ⟨r, hr, ha.comp_subsetProj E⟩
@@ -478,6 +558,7 @@ theorem HasKernelPropagationLE.adjoint_of_symm {δ : X → X → ℝ} (hδ : ∀
     {r : ℝ} {a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)} (ha : HasKernelPropagationLE δ r a) :
     HasKernelPropagationLE δ r (ContinuousLinearMap.adjoint a) :=
   fun x y h ↦ by rw [lp.matrixElem_adjoint, ha y x (hδ x y ▸ h), star_zero]
+
 theorem HasFiniteKernelPropagation.adjoint_of_symm {δ : X → X → ℝ} (hδ : ∀ x y, δ x y = δ y x)
     {a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)} (ha : HasFiniteKernelPropagation δ a) :
     HasFiniteKernelPropagation δ (ContinuousLinearMap.adjoint a) :=
@@ -497,6 +578,7 @@ theorem HasKernelPropagationLE.comp {δ₁₂ : X → Y → ℝ} {δ₂₃ : Y �
     · rw [ha x y hxy, zero_mul]
     · rw [hb y z (by linarith), mul_zero]
   rw [lp.matrixElem_comp]; simp_rw [hzero, tsum_zero]
+
 theorem HasFiniteKernelPropagation.comp {δ₁₂ : X → Y → ℝ} {δ₂₃ : Y → Z → ℝ} {δ₁₃ : X → Z → ℝ}
     (htri : ∀ x y z, δ₁₃ x z ≤ δ₁₂ x y + δ₂₃ y z)
     {a : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ)} {b : ℓ^2(Z, ℂ) →L[ℂ] ℓ^2(Y, ℂ)}
@@ -587,12 +669,14 @@ noncomputable def mkKernelCLM : ℓ^2(Y, ℂ) →L[ℂ] ℓ^2(X, ℂ) :=
   refine (tsum_eq_sum fun y hy ↦ ?_).symm
   have hy0 : K x y = 0 := by by_contra hne; exact hy ((hrow_fin x).mem_toFinset.mpr hne)
   rw [hy0, zero_mul]
+
 /-- The matrix elements of `lp.mkKernelCLM K ...` recover the kernel $K$ identically. -/
 @[simp, grind =] theorem matrixElem_mkKernelCLM (x : X) (y : Y) :
     matrixElem (mkKernelCLM K hM hrow_fin hrow_card hcol_fin hcol_card hK) x y = K x y := by
   rw [matrixElem_apply, mkKernelCLM_apply, tsum_eq_single y]
   · rw [ell2Basis_apply_self, mul_one]
   · intro z hz; rw [ell2Basis_apply_of_ne hz, mul_zero]
+
 /-- Operator-norm bound $\|T_K\| \le N M$ for `lp.mkKernelCLM`. -/
 theorem norm_mkKernelCLM_le :
     ‖mkKernelCLM K hM hrow_fin hrow_card hcol_fin hcol_card hK‖ ≤ N * M :=
@@ -621,6 +705,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- Metric propagation at most $r$ ($a_{x,y} = 0$ whenever $\mathrm{dist}(x, y) > r$). -/
 def HasPropagationLE (r : ℝ) (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) : Prop :=
   ContinuousLinearMap.HasKernelPropagationLE dist r a
+
 /-- Finite metric propagation ($\exists r \ge 0$, `Metric.HasPropagationLE r a`). -/
 def HasFinitePropagation (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) : Prop :=
   ContinuousLinearMap.HasFiniteKernelPropagation dist a
@@ -629,30 +714,41 @@ variable {r s : ℝ} {a b : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)}
 
 theorem hasPropagationLE_def (r : ℝ) (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :
     HasPropagationLE r a = ContinuousLinearMap.HasKernelPropagationLE dist r a := (rfl)
+
 @[simp, grind =] theorem hasPropagationLE_iff :
     HasPropagationLE r a ↔ ∀ x y : X, r < dist x y → lp.matrixElem a x y = 0 := Iff.rfl
+
 theorem HasPropagationLE.mono (ha : HasPropagationLE r a) (hrs : r ≤ s) : HasPropagationLE s a :=
   ContinuousLinearMap.HasKernelPropagationLE.mono ha hrs
+
 theorem HasPropagationLE.zero (r : ℝ) : HasPropagationLE r (0 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   ContinuousLinearMap.HasKernelPropagationLE.zero dist r
+
 theorem hasPropagationLE_zero_diagonalCLM (d : ℓ^∞(X, ℂ)) :
     HasPropagationLE 0 (lp.diagonalCLM (p := 2) d) :=
   fun _ _ hdist ↦ lp.matrixElem_diagonalCLM_of_ne d (fun h ↦ by subst h; simp at hdist)
+
 theorem HasPropagationLE.one (hr : 0 ≤ r) :
     HasPropagationLE r (1 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) := by
   change HasPropagationLE r (ContinuousLinearMap.id ℂ ℓ^2(X, ℂ))
   rw [← lp.diagonalCLM_one]; exact (hasPropagationLE_zero_diagonalCLM 1).mono hr
+
 theorem HasPropagationLE.add (ha : HasPropagationLE r a) (hb : HasPropagationLE r b) :
     HasPropagationLE r (a + b) := ContinuousLinearMap.HasKernelPropagationLE.add ha hb
+
 theorem HasPropagationLE.neg (ha : HasPropagationLE r a) : HasPropagationLE r (-a) :=
   ContinuousLinearMap.HasKernelPropagationLE.neg ha
+
 theorem HasPropagationLE.sub (ha : HasPropagationLE r a) (hb : HasPropagationLE r b) :
     HasPropagationLE r (a - b) := ContinuousLinearMap.HasKernelPropagationLE.sub ha hb
+
 theorem HasPropagationLE.smul (c : ℂ) (ha : HasPropagationLE r a) :
     HasPropagationLE r (c • a) := ContinuousLinearMap.HasKernelPropagationLE.smul c ha
+
 theorem HasPropagationLE.star (ha : HasPropagationLE r a) : HasPropagationLE r (star a) := by
   rw [ContinuousLinearMap.star_eq_adjoint]
   exact ContinuousLinearMap.HasKernelPropagationLE.adjoint_of_symm dist_comm ha
+
 theorem HasPropagationLE.mul (ha : HasPropagationLE r a) (hb : HasPropagationLE s b) :
     HasPropagationLE (r + s) (a * b) :=
   ContinuousLinearMap.HasKernelPropagationLE.comp dist_triangle ha hb
@@ -677,27 +773,38 @@ theorem HasPropagationLE.norm_le_of_closedBall_ncard_le (ha : HasPropagationLE r
 
 theorem hasFinitePropagation_def (a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :
     HasFinitePropagation a = ContinuousLinearMap.HasFiniteKernelPropagation dist a := (rfl)
+
 @[simp, grind =] theorem hasFinitePropagation_iff :
     HasFinitePropagation a ↔ ∃ r : ℝ, 0 ≤ r ∧ HasPropagationLE r a := Iff.rfl
+
 theorem HasPropagationLE.hasFinitePropagation (hr : 0 ≤ r) (ha : HasPropagationLE r a) :
     HasFinitePropagation a := ⟨r, hr, ha⟩
+
 theorem HasFinitePropagation.zero : HasFinitePropagation (0 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   ContinuousLinearMap.HasFiniteKernelPropagation.zero dist
+
 theorem hasFinitePropagation_diagonalCLM (d : ℓ^∞(X, ℂ)) :
     HasFinitePropagation (lp.diagonalCLM (p := 2) d) :=
   ⟨0, le_rfl, hasPropagationLE_zero_diagonalCLM d⟩
+
 theorem HasFinitePropagation.one : HasFinitePropagation (1 : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   (HasPropagationLE.one le_rfl).hasFinitePropagation le_rfl
+
 theorem HasFinitePropagation.add (ha : HasFinitePropagation a) (hb : HasFinitePropagation b) :
     HasFinitePropagation (a + b) := ContinuousLinearMap.HasFiniteKernelPropagation.add ha hb
+
 theorem HasFinitePropagation.neg (ha : HasFinitePropagation a) : HasFinitePropagation (-a) :=
   ContinuousLinearMap.HasFiniteKernelPropagation.neg ha
+
 theorem HasFinitePropagation.sub (ha : HasFinitePropagation a) (hb : HasFinitePropagation b) :
     HasFinitePropagation (a - b) := ContinuousLinearMap.HasFiniteKernelPropagation.sub ha hb
+
 theorem HasFinitePropagation.smul (c : ℂ) (ha : HasFinitePropagation a) :
     HasFinitePropagation (c • a) := ContinuousLinearMap.HasFiniteKernelPropagation.smul c ha
+
 theorem HasFinitePropagation.star (ha : HasFinitePropagation a) :
     HasFinitePropagation (star a) := let ⟨r, hr, ha⟩ := ha; ⟨r, hr, HasPropagationLE.star ha⟩
+
 theorem HasFinitePropagation.mul (ha : HasFinitePropagation a) (hb : HasFinitePropagation b) :
     HasFinitePropagation (a * b) :=
   ContinuousLinearMap.HasFiniteKernelPropagation.comp dist_triangle ha hb
@@ -725,35 +832,43 @@ noncomputable def finitePropagationStarSubalgebra :
   algebraMap_mem' c := Algebra.algebraMap_eq_smul_one (A := ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) c ▸
     HasFinitePropagation.one.smul c
   star_mem' ha := ha.star
+
 @[simp, grind =] theorem mem_finitePropagationStarSubalgebra {a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)} :
     a ∈ finitePropagationStarSubalgebra X ↔ HasFinitePropagation a := Iff.rfl
+
 variable (X) in
 /-- The **uniform Roe algebra** $C_u^*(X)$ of a pseudometric space $X$, defined as the
 operator-norm closure of `Metric.finitePropagationStarSubalgebra X`. -/
 noncomputable def uniformRoeAlgebra : StarSubalgebra ℂ (ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)) :=
   (finitePropagationStarSubalgebra X).topologicalClosure
+
 variable (X) in
 theorem uniformRoeAlgebra_def :
     uniformRoeAlgebra X = (finitePropagationStarSubalgebra X).topologicalClosure := (rfl)
+
 variable (X) in
 theorem coe_uniformRoeAlgebra :
     (uniformRoeAlgebra X : Set (ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ))) =
       closure {a | HasFinitePropagation a} :=
   (finitePropagationStarSubalgebra X).topologicalClosure_coe
+
 variable (X) in
 /-- `Metric.uniformRoeAlgebra X` is closed in operator norm; consequently Mathlib synthesizes
 `CStarAlgebra (Metric.uniformRoeAlgebra X)` automatically. -/
 instance isClosed_uniformRoeAlgebra :
     IsClosed (uniformRoeAlgebra X : Set (ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ))) :=
   (finitePropagationStarSubalgebra X).isClosed_topologicalClosure
+
 theorem HasFinitePropagation.mem_uniformRoeAlgebra {a : ℓ^2(X, ℂ) →L[ℂ] ℓ^2(X, ℂ)}
     (ha : HasFinitePropagation a) : a ∈ uniformRoeAlgebra X :=
   (finitePropagationStarSubalgebra X).le_topologicalClosure ha
+
 /-- Every operator in the image of `lp.diagonalStarAlgHom X` lies in $C_u^*(X)$. -/
 theorem diagonalStarAlgHom_mem_uniformRoeAlgebra (d : ℓ^∞(X, ℂ)) :
     lp.diagonalStarAlgHom X d ∈ uniformRoeAlgebra X := by
   rw [lp.diagonalStarAlgHom_eq_diagonalCLM]
   exact (hasFinitePropagation_diagonalCLM d).mem_uniformRoeAlgebra
+
 /-- Every bounded continuous function $f \in C_b(X, \mathbb{C})$ acts via
 `BoundedContinuousFunction.toEll2Diagonal X f` inside $C_u^*(X)$. -/
 theorem toEll2Diagonal_mem_uniformRoeAlgebra (f : X →ᵇ ℂ) :
@@ -761,6 +876,7 @@ theorem toEll2Diagonal_mem_uniformRoeAlgebra (f : X →ᵇ ℂ) :
   HasFinitePropagation.mem_uniformRoeAlgebra ⟨0, le_rfl, fun _ _ hdist ↦
     BoundedContinuousFunction.matrixElem_toEll2Diagonal_of_ne f
       (fun h ↦ by subst h; simp at hdist)⟩
+
 /-- Every rank-one operator `InnerProductSpace.rankOne ℂ u v` on $\ell^2(X, \mathbb{C})$ lies in
 $C_u^*(X)$. -/
 theorem rankOne_mem_uniformRoeAlgebra (u v : ℓ^2(X, ℂ)) :
@@ -852,14 +968,17 @@ private noncomputable def equivCLM {X : Type*} (σ : X ≃ X) : ℓ^2(X, ℂ) �
 
 /-- Unitary bilateral right shift $(S f)(n) = f(n - 1)$ on $\ell^2(\mathbb{Z}, \mathbb{C})$. -/
 noncomputable def intShiftCLM : ℓ^2(ℤ, ℂ) →L[ℂ] ℓ^2(ℤ, ℂ) := equivCLM (Equiv.subRight (1 : ℤ))
+
 @[simp, grind =] theorem intShiftCLM_apply (f : ℓ^2(ℤ, ℂ)) (n : ℤ) :
     intShiftCLM f n = f (n - 1) := (rfl)
+
 @[simp, grind =] theorem intShiftCLM_ell2Basis (n : ℤ) :
     intShiftCLM (ell2Basis ℤ n) = ell2Basis ℤ (n + 1) := by
   ext m; by_cases hm : m = n + 1
   · subst hm; simp
   · have hne : m - 1 ≠ n := by omega
     simp [hm, hne]
+
 /-- Matrix elements of the bilateral shift on $\ell^2(\mathbb{Z}, \mathbb{C})$. -/
 theorem matrixElem_intShiftCLM (m n : ℤ) :
     matrixElem intShiftCLM m n = if m = n + 1 then 1 else 0 := by
@@ -870,8 +989,10 @@ theorem matrixElem_intShiftCLM (m n : ℤ) :
 
 /-- Unitary coordinate reflection $(R f)(n) = f(-n)$ on $\ell^2(\mathbb{Z}, \mathbb{C})$. -/
 noncomputable def intReflectCLM : ℓ^2(ℤ, ℂ) →L[ℂ] ℓ^2(ℤ, ℂ) := equivCLM (Equiv.neg ℤ)
+
 @[simp, grind =] theorem intReflectCLM_apply (f : ℓ^2(ℤ, ℂ)) (n : ℤ) :
     intReflectCLM f n = f (-n) := (rfl)
+
 @[simp, grind =] theorem matrixElem_intReflectCLM_neg (n : ℤ) :
     matrixElem intReflectCLM n (-n) = 1 := by
   rw [matrixElem_apply, intReflectCLM_apply, ell2Basis_apply_self]
@@ -884,14 +1005,17 @@ theorem hasPropagationLE_one_intShiftCLM : HasPropagationLE 1 lp.intShiftCLM := 
   refine ite_eq_right_iff.mpr fun hmn ↦ ?_
   subst hmn; have hd : dist (n + 1 : ℤ) n = 1 := by rw [Int.dist_eq]; push_cast; norm_num
   linarith
+
 /-- Propagation $\le 1$ is sharp for `lp.intShiftCLM`: it fails for every $r < 1$. -/
 theorem not_hasPropagationLE_intShiftCLM_of_lt_one {r : ℝ} (hr : r < 1) :
     ¬ HasPropagationLE r lp.intShiftCLM := by
   intro h; have h0 := h 1 0 (by simpa [Int.dist_eq] using hr)
   rw [lp.matrixElem_intShiftCLM] at h0; simp at h0
+
 /-- The bilateral shift `lp.intShiftCLM` lies in the uniform Roe algebra $C_u^*(\mathbb{Z})$. -/
 theorem intShiftCLM_mem_uniformRoeAlgebra : lp.intShiftCLM ∈ uniformRoeAlgebra ℤ :=
   (hasPropagationLE_one_intShiftCLM.hasFinitePropagation zero_le_one).mem_uniformRoeAlgebra
+
 /-- The bilateral shift `lp.intShiftCLM` is not compact, witnessing
 $\mathcal{K}(\ell^2(\mathbb{Z}, \mathbb{C})) \subsetneq C_u^*(\mathbb{Z})$. -/
 theorem intShiftCLM_notMem_compactTwoSidedIdeal :
@@ -907,6 +1031,7 @@ theorem intShiftCLM_notMem_compactTwoSidedIdeal :
       lp.inner_ell2Basis_eq_zero_of_ne hne, RCLike.zero_re, mul_zero, sub_zero]
     norm_num
   nlinarith [dist_nonneg (x := lp.ell2Basis ℤ ((m : ℤ) + 1)) (y := lp.ell2Basis ℤ ((n : ℤ) + 1))]
+
 /-- The reflection operator `lp.intReflectCLM` does not lie in $C_u^*(\mathbb{Z})$, witnessing
 $C_u^*(\mathbb{Z}) \subsetneq \mathcal{B}(\ell^2(\mathbb{Z}, \mathbb{C}))$. -/
 theorem intReflectCLM_notMem_uniformRoeAlgebra :

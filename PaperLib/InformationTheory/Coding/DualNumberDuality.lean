@@ -817,6 +817,7 @@ end Reversibility
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoDual : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeDual : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive witness over `DualNumber (ZMod 2)`: `⟨(X^2 + X + 1) + ε⟩` of length `3` has

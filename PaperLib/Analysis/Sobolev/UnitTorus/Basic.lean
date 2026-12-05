@@ -310,16 +310,21 @@ instance : SMul ℝ (ToroidalSobolev n s) :=
     ext ξ; simp only [Pi.smul_apply, Complex.real_smul]; ring⟩⟩
 
 instance : SMul ℕ (ToroidalSobolev n s) := ⟨fun k u ↦ (k : ℝ) • u⟩
+
 instance : SMul ℤ (ToroidalSobolev n s) := ⟨fun k u ↦ (k : ℝ) • u⟩
 
 @[simp, grind =] theorem zero_coeff (ξ : Fin n → ℤ) :
     (0 : ToroidalSobolev n s).coeff ξ = 0 := by rfl
+
 @[simp, grind =] theorem add_coeff (u v : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (u + v).coeff ξ = u.coeff ξ + v.coeff ξ := by rfl
+
 @[simp, grind =] theorem neg_coeff (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (-u).coeff ξ = -u.coeff ξ := by rfl
+
 @[simp, grind =] theorem sub_coeff (u v : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (u - v).coeff ξ = u.coeff ξ - v.coeff ξ := by rfl
+
 @[simp, grind =] theorem smul_coeff (r : ℝ) (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (r • u).coeff ξ = (r : ℂ) * u.coeff ξ := by rfl
 

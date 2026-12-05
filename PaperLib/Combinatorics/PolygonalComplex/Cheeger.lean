@@ -1393,16 +1393,22 @@ instance instFintypeDigonVertex : Fintype DigonVertex where
   complete v := by cases v <;> simp
 
 instance instNonemptyDigonVertex : Nonempty DigonVertex := ⟨.left⟩
+
 instance instFintypeDigonComplexV : Fintype digonComplex.graph.V := instFintypeDigonVertex
+
 instance instFintypeDigonComplexE : Fintype digonComplex.graph.E :=
   inferInstanceAs (Fintype (Bool × DigonVertex))
+
 instance instFintypeDigonComplexFace : Fintype digonComplex.Face :=
   inferInstanceAs (Fintype Unit)
 
 instance instFintypeCircleComplexV : Fintype circleComplex.graph.V := instFintypeDigonVertex
+
 instance instFintypeCircleComplexE : Fintype circleComplex.graph.E :=
   inferInstanceAs (Fintype (Bool × DigonVertex))
+
 instance instNonemptyCircleComplexE : Nonempty circleComplex.graph.E := ⟨(false, .left)⟩
+
 instance instFintypeCircleComplexFace : Fintype circleComplex.Face :=
   inferInstanceAs (Fintype PEmpty)
 

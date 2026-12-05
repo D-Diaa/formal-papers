@@ -316,14 +316,17 @@ private lemma sum_norm_sq_weightedMatrixCLM_orthonormalBasis
 
 private def weightedSliceNorm {I : Type*} [Fintype I] (w : I → ℝ) (q : ℝ) (f : I → ℂ) : ℝ :=
   (∑ i, w i * ‖f i‖ ^ q) ^ (1 / q)
+
 private lemma weightedSliceNorm_nonneg {I : Type*} [Fintype I] {w : I → ℝ} (hw : ∀ i, 0 < w i)
     (q : ℝ) (f : I → ℂ) : 0 ≤ weightedSliceNorm w q f :=
   Real.rpow_nonneg (Finset.sum_nonneg fun i _ ↦
     mul_nonneg (hw i).le (Real.rpow_nonneg (norm_nonneg _) _)) _
+
 private lemma weightedSliceNorm_rpow {I : Type*} [Fintype I] {w : I → ℝ} (hw : ∀ i, 0 < w i)
     {q : ℝ} (hq : 0 < q) (f : I → ℂ) : weightedSliceNorm w q f ^ q = ∑ i, w i * ‖f i‖ ^ q := by
   unfold weightedSliceNorm; rw [one_div, Real.rpow_inv_rpow
     (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw i).le (Real.rpow_nonneg (norm_nonneg _) _)) hq.ne']
+
 private lemma weightedSliceNorm_pos {I : Type*} [Fintype I] {w : I → ℝ} (hw : ∀ i, 0 < w i)
     (q : ℝ) {f : I → ℂ} {i : I} (hfi : f i ≠ 0) : 0 < weightedSliceNorm w q f :=
   Real.rpow_pos_of_pos (lt_of_lt_of_le (mul_pos (hw i) (Real.rpow_pos_of_pos (norm_pos_iff.mpr hfi)
@@ -333,11 +336,13 @@ private lemma weightedSliceNorm_pos {I : Type*} [Fintype I] {w : I → ℝ} (hw 
 private def weightedMixedNorm {I J : Type*} [Fintype I] [Fintype J]
     (w : I → ℝ) (v : J → ℝ) (q p : ℝ) (k : I → J → ℂ) : ℝ :=
   (∑ j, v j * weightedSliceNorm w q (k · j) ^ p) ^ (1 / p)
+
 private lemma weightedMixedNorm_nonneg {I J : Type*} [Fintype I] [Fintype J]
     {w : I → ℝ} (hw : ∀ i, 0 < w i) {v : J → ℝ} (hv : ∀ j, 0 < v j)
     (q p : ℝ) (k : I → J → ℂ) : 0 ≤ weightedMixedNorm w v q p k :=
   Real.rpow_nonneg (Finset.sum_nonneg fun j _ ↦
     mul_nonneg (hv j).le (Real.rpow_nonneg (weightedSliceNorm_nonneg hw q (k · j)) _)) _
+
 private lemma weightedMixedNorm_rpow {I J : Type*} [Fintype I] [Fintype J]
     {w : I → ℝ} (hw : ∀ i, 0 < w i) {v : J → ℝ} (hv : ∀ j, 0 < v j)
     (q : ℝ) {p : ℝ} (hp : 0 < p) (k : I → J → ℂ) :

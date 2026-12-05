@@ -554,9 +554,11 @@ variable {𝕜 Y : Type*} [RCLike 𝕜] [AddCommGroup Y] [Module 𝕜 Y]
 /-- Modular convergence along a filter `l`: `u` `ρ`-converges to `x` if `ρ (u i - x) → 0`. -/
 def Tendsto (ρ : FunctionModular 𝕜 Y) {ι : Type*} (u : ι → Y) (l : Filter ι) (x : Y) : Prop :=
   Filter.Tendsto (fun i ↦ ρ (u i - x)) l (𝓝 0)
+
 /-- Definitional unfolding of `FunctionModular.Tendsto`. -/
 theorem tendsto_def (ρ : FunctionModular 𝕜 Y) {ι : Type*} (u : ι → Y) (l : Filter ι) (x : Y) :
     ρ.Tendsto u l x = Filter.Tendsto (fun i ↦ ρ (u i - x)) l (𝓝 0) := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.Tendsto`. -/
 theorem tendsto_iff (ρ : FunctionModular 𝕜 Y) {ι : Type*} {u : ι → Y} {l : Filter ι} {x : Y} :
     ρ.Tendsto u l x ↔ Filter.Tendsto (fun i ↦ ρ (u i - x)) l (𝓝 0) := Iff.rfl
@@ -619,6 +621,7 @@ theorem tendsto_smul_of_norm_le_one (ρ : FunctionModular 𝕜 Y) {ι : Type*} {
 /-- A sequence `u : ℕ → Y` is `ρ`-Cauchy if `ρ (u n - u m) → 0` as `(n, m) → ∞`. -/
 def IsCauchySeq (ρ : FunctionModular 𝕜 Y) (u : ℕ → Y) : Prop :=
   Filter.Tendsto (fun p : ℕ × ℕ ↦ ρ (u p.1 - u p.2)) Filter.atTop (𝓝 0)
+
 /-- Definitional unfolding of `FunctionModular.IsCauchySeq`. -/
 theorem isCauchySeq_def (ρ : FunctionModular 𝕜 Y) (u : ℕ → Y) :
     ρ.IsCauchySeq u = Filter.Tendsto (fun p : ℕ × ℕ ↦ ρ (u p.1 - u p.2)) Filter.atTop (𝓝 0) := rfl
@@ -659,10 +662,12 @@ theorem isCauchySeq_iff_gt (ρ : FunctionModular 𝕜 Y) {u : ℕ → Y} :
 `ρ`-converges to an element of `C`. -/
 def IsComplete (ρ : FunctionModular 𝕜 Y) (C : Set Y) : Prop :=
   ∀ u : ℕ → Y, (∀ n, u n ∈ C) → ρ.IsCauchySeq u → ∃ x ∈ C, ρ.Tendsto u Filter.atTop x
+
 /-- Definitional unfolding of `FunctionModular.IsComplete`. -/
 theorem isComplete_def (ρ : FunctionModular 𝕜 Y) (C : Set Y) :
     ρ.IsComplete C =
       ∀ u : ℕ → Y, (∀ n, u n ∈ C) → ρ.IsCauchySeq u → ∃ x ∈ C, ρ.Tendsto u Filter.atTop x := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.IsComplete`. -/
 theorem isComplete_iff (ρ : FunctionModular 𝕜 Y) {C : Set Y} :
     ρ.IsComplete C ↔
@@ -671,6 +676,7 @@ theorem isComplete_iff (ρ : FunctionModular 𝕜 Y) {C : Set Y} :
 
 /-- A modular space `Y_ρ` is `ρ`-complete if `(ρ.space : Set Y)` is `ρ`-complete. -/
 def IsCompleteSpace (ρ : FunctionModular 𝕜 Y) : Prop := ρ.IsComplete (ρ.space : Set Y)
+
 /-- Definitional unfolding of `FunctionModular.IsCompleteSpace`. -/
 theorem isCompleteSpace_def (ρ : FunctionModular 𝕜 Y) :
     ρ.IsCompleteSpace = ρ.IsComplete (ρ.space : Set Y) := rfl
@@ -699,10 +705,12 @@ theorem isCompleteSpace_restrictSpace_iff (ρ : FunctionModular 𝕜 Y) :
 def HasFatouProperty (ρ : FunctionModular 𝕜 Y) : Prop :=
   ∀ (u : ℕ → Y) (x : Y), (∀ n, u n ∈ ρ.space) → x ∈ ρ.space →
     ρ.Tendsto u Filter.atTop x → ρ x ≤ Filter.liminf (fun n ↦ ρ (u n)) Filter.atTop
+
 /-- Definitional unfolding of `FunctionModular.HasFatouProperty`. -/
 theorem hasFatouProperty_def (ρ : FunctionModular 𝕜 Y) :
     ρ.HasFatouProperty = ∀ (u : ℕ → Y) (x : Y), (∀ n, u n ∈ ρ.space) → x ∈ ρ.space →
       ρ.Tendsto u Filter.atTop x → ρ x ≤ Filter.liminf (fun n ↦ ρ (u n)) Filter.atTop := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.HasFatouProperty`. -/
 theorem hasFatouProperty_iff (ρ : FunctionModular 𝕜 Y) :
     ρ.HasFatouProperty ↔ ∀ (u : ℕ → Y) (x : Y), (∀ n, u n ∈ ρ.space) → x ∈ ρ.space →
@@ -713,10 +721,12 @@ theorem hasFatouProperty_iff (ρ : FunctionModular 𝕜 Y) :
 def HasGlobalFatou (ρ : FunctionModular 𝕜 Y) : Prop :=
   ∀ (u : ℕ → Y) (x : Y),
     ρ.Tendsto u Filter.atTop x → ρ x ≤ Filter.liminf (fun n ↦ ρ (u n)) Filter.atTop
+
 /-- Definitional unfolding of `FunctionModular.HasGlobalFatou`. -/
 theorem hasGlobalFatou_def (ρ : FunctionModular 𝕜 Y) :
     ρ.HasGlobalFatou = ∀ (u : ℕ → Y) (x : Y),
       ρ.Tendsto u Filter.atTop x → ρ x ≤ Filter.liminf (fun n ↦ ρ (u n)) Filter.atTop := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.HasGlobalFatou`. -/
 theorem hasGlobalFatou_iff (ρ : FunctionModular 𝕜 Y) :
     ρ.HasGlobalFatou ↔ ∀ (u : ℕ → Y) (x : Y),
@@ -757,10 +767,12 @@ theorem HasGlobalFatou.le_of_eventually_le {ρ : FunctionModular 𝕜 Y} (hF : �
 `ρ (k • u) ≤ ENNReal.ofReal τ * ρ u` for all `u ∈ ρ.space`. -/
 def HasDeltaK (ρ : FunctionModular 𝕜 Y) (k τ : ℝ) : Prop :=
   0 < τ ∧ ∀ u ∈ ρ.space, ρ ((RCLike.ofReal k : 𝕜) • u) ≤ ENNReal.ofReal τ * ρ u
+
 /-- Definitional unfolding of `FunctionModular.HasDeltaK`. -/
 theorem hasDeltaK_def (ρ : FunctionModular 𝕜 Y) (k τ : ℝ) :
     ρ.HasDeltaK k τ =
       (0 < τ ∧ ∀ u ∈ ρ.space, ρ ((RCLike.ofReal k : 𝕜) • u) ≤ ENNReal.ofReal τ * ρ u) := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.HasDeltaK`. -/
 theorem hasDeltaK_iff (ρ : FunctionModular 𝕜 Y) {k τ : ℝ} :
     ρ.HasDeltaK k τ ↔
@@ -768,6 +780,7 @@ theorem hasDeltaK_iff (ρ : FunctionModular 𝕜 Y) {k τ : ℝ} :
 
 /-- Strict positivity of the `Δ_k` constant `τ`. -/
 theorem HasDeltaK.pos {ρ : FunctionModular 𝕜 Y} {k τ : ℝ} (h : ρ.HasDeltaK k τ) : 0 < τ := h.1
+
 /-- Modular scaling bound from `HasDeltaK`. -/
 theorem HasDeltaK.smul_le {ρ : FunctionModular 𝕜 Y} {k τ : ℝ} (h : ρ.HasDeltaK k τ)
     {u : Y} (hu : u ∈ ρ.space) : ρ ((RCLike.ofReal k : 𝕜) • u) ≤ ENNReal.ofReal τ * ρ u :=
@@ -791,8 +804,10 @@ theorem hasDeltaK_pow_smul_le {ρ : FunctionModular 𝕜 Y} {k τ : ℝ} (h : ρ
 
 /-- The `Δ_2`-condition on `ρ.space` with constant `τ`: `ρ.HasDeltaK 2 τ`. -/
 def HasDelta2 (ρ : FunctionModular 𝕜 Y) (τ : ℝ) : Prop := ρ.HasDeltaK 2 τ
+
 /-- Definitional unfolding of `FunctionModular.HasDelta2`. -/
 theorem hasDelta2_def (ρ : FunctionModular 𝕜 Y) (τ : ℝ) : ρ.HasDelta2 τ = ρ.HasDeltaK 2 τ := rfl
+
 /-- Logical equivalence unfolding `FunctionModular.HasDelta2`. -/
 theorem hasDelta2_iff (ρ : FunctionModular 𝕜 Y) {τ : ℝ} :
     ρ.HasDelta2 τ ↔ 0 < τ ∧ ∀ u ∈ ρ.space, ρ ((2 : 𝕜) • u) ≤ ENNReal.ofReal τ * ρ u := by

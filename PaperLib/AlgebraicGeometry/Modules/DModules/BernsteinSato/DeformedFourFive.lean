@@ -141,6 +141,7 @@ private lemma pderiv1_defG : MvPolynomial.pderiv 1 (defG K) = defGy K := by
     pderiv1_X0, pderiv1_X1, smul_eq_mul, nsmul_eq_mul]; ring
 
 private lemma log1_syzygy : logA1 K * defGx K + logB1 K * defGy K = logH1 K * defG K := by ring
+
 private lemma log2_syzygy : logA2 K * defGx K + logB2 K * defGy K = logH2 K * defG K := by ring
 
 private lemma div_log1 (u : MvPolynomial (Fin 2) K) :
@@ -602,6 +603,7 @@ private def wShift (γ : ℕ × ℕ × ℕ × ℕ) : ℤ :=
   (4 * ((γ.2.2.1 : ℤ) - γ.1) + 5 * ((γ.2.2.2 : ℤ) - γ.2.1) - 20) / 2
 
 private def uShift (γ : ℕ × ℕ × ℕ × ℕ) : ℤ := (((γ.2.2.1 : ℤ) - γ.1) - 3 * wShift γ) / 5
+
 private def vShift (γ : ℕ × ℕ × ℕ × ℕ) : ℤ := (((γ.2.2.2 : ℤ) - γ.2.1) - 2 * wShift γ) / 4
 
 private def isDeformedMatch (c₀ : ℕ) (γ : ℕ × ℕ × ℕ × ℕ) : Prop :=

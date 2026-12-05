@@ -8,24 +8,25 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Local Spectral Strong Well-Posedness of the 3D Periodic Primitive Equations
+# Clamped Spectral Galerkin Approximations and Local Bounds for 3D Periodic Primitive Equations
 
-This module constructs local-in-time $H^3 / H^4$ spectral strong solutions of the parity-symmetric
-periodic 3D viscous primitive equations on $(0, L_1) \times (0, L_2) \times (-h, h)$ from any
-Hermitian, even-in-$z$, barotropic divergence-free initial Fourier sequence `a₀` with $H^3$ bound
-`≤ M`, over an explicit positive time step `peLocalStep ν₁ ν₂ ν₃ L₁ L₂ h M > 0`.
+This module constructs clamped finite-dimensional spectral Galerkin ODE approximations
+`peGalerkinSol` for the parity-symmetric periodic 3D viscous primitive equations on
+$(0, L_1) \times (0, L_2) \times (-h, h)$ and establishes uniform-in-truncation local $H^3$ and
+$L^2(0, \delta; H^4)$ bounds from any Hermitian, even-in-$z$, barotropic divergence-free initial
+Fourier sequence `a₀` with $H^3$ bound `≤ M`, over the explicit positive time step
+`peLocalStep ν₁ ν₂ ν₃ L₁ L₂ h M > 0`.
 
 ## Main sections
 
 1. **Clamped finite-dimensional Galerkin PE ODE**: `PEState`, `peGalerkinField`, global Lipschitz
-   regularity, and exact invariance of Hermitian, even-in-$z$, and barotropic divergence-free
-   subspaces via `ode_comm_invariant` and `ode_ker_invariant`.
-2. **Uniform $H^3$ and $L^2 H^4$ local estimates**: a priori $H^3$ differential inequality for the
-   clamped Galerkin flow, `quadratic_escape_bound` on `[0, peLocalStep]`, automatic unclamping,
-   and uniform $L^2(0, δ; H^4)$ dissipation bound.
-3. **Constructive $O(1/(N+1)^2)$ Cauchy convergence and local strong solution**: $L^2$ Grönwall
-   Cauchy estimate between truncation levels `N ≤ M'`, uniform-in-time $H^2$ convergence, Fatou
-   $H^3$/$L^2 H^4$ limit bounds, and exact modal integral identity `IsSpectralPELocalSol`.
+   regularity (`exists_lipschitz_peGalerkinField`), global solutions `peGalerkinSol`, and exact
+   invariance of Hermitian, even-in-$z$, and barotropic divergence-free subspaces via
+   `ode_comm_invariant` and `ode_ker_invariant` (`peGalerkinSol_symmetries`).
+2. **Uniform $H^3$ and $L^2 H^4$ local estimates**: integral $H^3$ energy inequality for the
+   clamped Galerkin flow (`peGalerkinSol_h3_integral_ineq`), `quadratic_escape_bound` on
+   `[0, peLocalStep]`, automatic unclamping, and uniform $L^2(0, \delta; H^4)$ bound
+   (`peGalerkinSol_uniform_bounds`).
 -/
 
 @[expose] public section

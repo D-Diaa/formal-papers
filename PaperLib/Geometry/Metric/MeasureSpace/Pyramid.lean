@@ -800,10 +800,13 @@ theorem isPyramid_def (P : Set MMClass.{u}) :
       (∀ ⦃a b : MMClass.{u}⦄, a ∈ P → b ∈ P → ∃ c ∈ P, a ≤ c ∧ b ≤ c) ∧ IsClosed P) := rfl
 
 theorem IsPyramid.nonempty {P : Set MMClass.{u}} (hP : IsPyramid P) : P.Nonempty := hP.1
+
 theorem IsPyramid.mem_of_le {P : Set MMClass.{u}} (hP : IsPyramid P) {a b : MMClass.{u}}
     (hab : a ≤ b) (hb : b ∈ P) : a ∈ P := hP.2.1 hab hb
+
 theorem IsPyramid.directed {P : Set MMClass.{u}} (hP : IsPyramid P) {a b : MMClass.{u}}
     (ha : a ∈ P) (hb : b ∈ P) : ∃ c ∈ P, a ≤ c ∧ b ≤ c := hP.2.2.1 ha hb
+
 theorem IsPyramid.isClosed {P : Set MMClass.{u}} (hP : IsPyramid P) : IsClosed P := hP.2.2.2
 
 /-- Every Gromov pyramid contains the one-point class `⊥ = ⟦pointSpace⟧`. -/
@@ -932,10 +935,13 @@ def hausdorffBoxDist (P Q : Set MMClass.{u}) : ℝ := Metric.hausdorffDist P Q
 
 theorem hausdorffBoxDist_def (P Q : Set MMClass.{u}) :
     hausdorffBoxDist P Q = Metric.hausdorffDist P Q := rfl
+
 theorem hausdorffBoxDist_nonneg (P Q : Set MMClass.{u}) : 0 ≤ hausdorffBoxDist P Q :=
   Metric.hausdorffDist_nonneg
+
 @[simp] theorem hausdorffBoxDist_self (P : Set MMClass.{u}) : hausdorffBoxDist P P = 0 :=
   Metric.hausdorffDist_self_zero
+
 theorem hausdorffBoxDist_symm (P Q : Set MMClass.{u}) :
     hausdorffBoxDist P Q = hausdorffBoxDist Q P := Metric.hausdorffDist_comm
 

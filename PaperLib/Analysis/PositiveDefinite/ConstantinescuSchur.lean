@@ -323,12 +323,15 @@ theorem IsStrictlyPositiveKernel.isNormalizedKernel_normalizedKernel {K : ℕ �
 private def mat2 (a c : ℝ) (b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun r s ↦ if r.1 = 0 then (if s.1 = 0 then (a : ℂ) else b)
     else (if s.1 = 0 then star b else (c : ℂ))
+
 private lemma det_mat2 (a c : ℝ) (b : ℂ) : (mat2 a c b).det = ((a * c - ‖b‖ ^ 2 : ℝ) : ℂ) := by
   rw [Matrix.det_fin_two]; simp [mat2, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+
 private lemma quad_mat2_re (a c : ℝ) (b : ℂ) (x : Fin 2 → ℂ) : (star x ⬝ᵥ (mat2 a c b *ᵥ x)).re =
     a * ‖x 0‖ ^ 2 + 2 * (star (x 0) * b * x 1).re + c * ‖x 1‖ ^ 2 := by
   simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, mat2, ← Complex.normSq_eq_norm_sq,
     Complex.normSq_apply]; ring
+
 private lemma posSemidef_mat2_iff {a c : ℝ} {b : ℂ} :
     (mat2 a c b).PosSemidef ↔ 0 ≤ a ∧ 0 ≤ c ∧ ‖b‖ ^ 2 ≤ a * c := by
   refine ⟨fun hS ↦ ?_, fun ⟨ha, hc, hb⟩ ↦ posSemidef_of_isHermitian_re

@@ -271,7 +271,7 @@ theorem deriv_gelu (x : ℝ) :
     deriv gelu x = standardNormalCDF x + x * gaussianPDFReal 0 1 x :=
   (hasDerivAt_gelu x).deriv
 
-/-- Smoothness of `Real.gelu`: `gelu` is `C^n` for every order `n : ℕ∞` (including `n = ∞`). -/
+/-- Internal smoothness lemma: `Real.gelu` is `C^n` for every `n : ℕ∞` (including `n = ∞`). -/
 private theorem contDiff_gelu {n : ℕ∞} : ContDiff ℝ n gelu := by
   have hfun : gelu = fun t : ℝ ↦ t * cdf (gaussianReal 0 1) t := funext gelu_eq_mul_cdf
   rw [hfun]

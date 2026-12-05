@@ -619,6 +619,7 @@ private def counterexampleADual : GerstenhaberCounterexampleBase R →ₗ[R] R :
   (LinearMap.fst R R R).comp (TrivSqZeroExt.sndHom R (R × R))
 
 private def counterexampleAElem : GerstenhaberCounterexampleBase R := TrivSqZeroExt.inr (1, 0)
+
 private def counterexampleBElem : GerstenhaberCounterexampleBase R := TrivSqZeroExt.inr (0, 1)
 
 private lemma mul_inr_eq_fst_smul (x : GerstenhaberCounterexampleBase R) (m : R × R) :

@@ -318,6 +318,7 @@ end GenSpace
 section DiamondChecks
 variable (U : Type*) [CommRing U] (n : ℕ)
 example : (inferInstance : Module U (GenSpace U n)) = GenSpace.instModule := rfl
+
 example : (inferInstance : Algebra U (FominKirillovAlgebra U n)) =
     RingQuot.instAlgebra (Rel U n) := rfl
 end DiamondChecks

@@ -17,7 +17,7 @@ and $\kappa$-web spaces:
 - `PaperLib.TopologicalSpace.iterMeet`: iterated left-associated specialization meet of $n + 1$
   points induced by a binary meet operation $\mu : Y \times Y \to Y$, together with continuity
   (`PaperLib.TopologicalSpace.continuous_iterMeet`), idempotence on constant tuples in $T_0$ spaces
-  (`PaperLib.TopologicalSpace.iterMeet_const`), lower-bound bounds in `Specialization Y`
+  (`PaperLib.TopologicalSpace.iterMeet_const`), lower bounds in `Specialization Y`
   (`PaperLib.TopologicalSpace.iterMeet_le`), and local open-neighborhood stability
   (`PaperLib.TopologicalSpace.exists_isOpen_iterMeet_subset`).
 - `PaperLib.TopologicalSpace.Opens.wayBelow_interior_of_isCompact`,
@@ -29,15 +29,12 @@ and $\kappa$-web spaces:
   `PaperLib.TopologicalSpace.isKappaWebSpace_of_continuous_meet`: every $T_0$ space whose
   specialization order admits a continuous binary meet operation has a $\kappa$-distributive
   open-set frame `Opens Y` and is a $\kappa$-web space for every integer $\kappa \ge 2$.
-- Examples: for every meet-semilattice $\alpha$ and integer $\kappa \ge 2$, the upper-set space
-  `Topology.WithUpperSet α` is a $\kappa$-web space
-  (`PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet`) and its open-set frame is
-  $\kappa$-distributive (`PaperLib.TopologicalSpace.isKappaDistributive_opens_withUpperSet`),
-  specializing to `Bool` (`PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet_bool`,
-  `PaperLib.TopologicalSpace.isKappaDistributive_opens_withUpperSet_bool`); conversely, no $T_1$
-  space with a non-isolated point is a $\kappa$-web space for $\kappa \ge 3$
-  (`PaperLib.TopologicalSpace.not_isKappaWebSpace_of_not_isOpen_singleton`), and in particular `ℝ`
-  is not a $3$-web space (`PaperLib.TopologicalSpace.not_isKappaWebSpace_three_real`).
+- Concrete witnesses: for every integer $\kappa \ge 2$, the upper-set space
+  `Topology.WithUpperSet Bool` is a $\kappa$-web space
+  (`PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet_bool`) and its open-set frame is
+  $\kappa$-distributive
+  (`PaperLib.TopologicalSpace.isKappaDistributive_opens_withUpperSet_bool`); conversely, `ℝ` is
+  not a $3$-web space (`PaperLib.TopologicalSpace.not_isKappaWebSpace_three_real`).
 
 ## Main declarations
 
@@ -50,11 +47,8 @@ and $\kappa$-web spaces:
   `PaperLib.TopologicalSpace.Opens.isContinuousPreorder_of_locallyCompactSpace`
 - `PaperLib.TopologicalSpace.Opens.isKappaDistributive_of_continuous_meet`,
   `PaperLib.TopologicalSpace.isKappaWebSpace_of_continuous_meet`
-- `PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet`,
-  `PaperLib.TopologicalSpace.isKappaDistributive_opens_withUpperSet`,
-  `PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet_bool`,
+- `PaperLib.TopologicalSpace.isKappaWebSpace_withUpperSet_bool`,
   `PaperLib.TopologicalSpace.isKappaDistributive_opens_withUpperSet_bool`,
-  `PaperLib.TopologicalSpace.not_isKappaWebSpace_of_not_isOpen_singleton`,
   `PaperLib.TopologicalSpace.not_isKappaWebSpace_three_real`
 -/
 

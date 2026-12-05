@@ -381,8 +381,11 @@ lemma toPEquiv_endMonoidMulEquiv_apply (n : ℕ) (α : SymmetricInverseMonoid n)
 @[expose] def swapMor : SymmetricInverseCat := ⟨2, 2, (Equiv.swap (0 : Fin 2) 1).toPEquiv⟩
 
 lemma swapMor_def : swapMor = ⟨2, 2, (Equiv.swap (0 : Fin 2) 1).toPEquiv⟩ := rfl
+
 @[simp, grind =] lemma dom_swapMor : NatCat.dom swapMor = 2 := rfl
+
 @[simp, grind =] lemma cod_swapMor : NatCat.cod swapMor = 2 := rfl
+
 @[simp, grind =] lemma toPEquiv_swapMor :
     swapMor.toPEquiv = (Equiv.swap (0 : Fin 2) 1).toPEquiv := rfl
 
@@ -390,16 +393,22 @@ lemma swapMor_def : swapMor = ⟨2, 2, (Equiv.swap (0 : Fin 2) 1).toPEquiv⟩ :=
 @[expose] def cupMor : SymmetricInverseCat := ⟨1, 0, ⊥⟩
 
 lemma cupMor_def : cupMor = ⟨1, 0, ⊥⟩ := rfl
+
 @[simp, grind =] lemma dom_cupMor : NatCat.dom cupMor = 1 := rfl
+
 @[simp, grind =] lemma cod_cupMor : NatCat.cod cupMor = 0 := rfl
+
 @[simp, grind =] lemma toPEquiv_cupMor : cupMor.toPEquiv = ⊥ := rfl
 
 /-- The insertion morphism $\cap : 0 \to 1$ (empty partial bijection) in `SymmetricInverseCat`. -/
 @[expose] def capMor : SymmetricInverseCat := ⟨0, 1, ⊥⟩
 
 lemma capMor_def : capMor = ⟨0, 1, ⊥⟩ := rfl
+
 @[simp, grind =] lemma dom_capMor : NatCat.dom capMor = 0 := rfl
+
 @[simp, grind =] lemma cod_capMor : NatCat.cod capMor = 1 := rfl
+
 @[simp, grind =] lemma toPEquiv_capMor : capMor.toPEquiv = ⊥ := rfl
 
 /-- The canonical section $\lambda_n = \iota_n \oplus \cap : n \to n + 1$ in
@@ -408,7 +417,9 @@ lemma capMor_def : capMor = ⟨0, 1, ⊥⟩ := rfl
   StrictNatTensorCat.tensor (NatCat.idMor n) capMor
 
 lemma lamMor_def (n : ℕ) : lamMor n = StrictNatTensorCat.tensor (NatCat.idMor n) capMor := rfl
+
 @[simp, grind =] lemma dom_lamMor (n : ℕ) : NatCat.dom (lamMor n) = n := rfl
+
 @[simp, grind =] lemma cod_lamMor (n : ℕ) : NatCat.cod (lamMor n) = n + 1 := rfl
 
 /-- The canonical retraction $\rho_n = \iota_n \oplus U : n + 1 \to n$ in
@@ -417,7 +428,9 @@ lemma lamMor_def (n : ℕ) : lamMor n = StrictNatTensorCat.tensor (NatCat.idMor 
   StrictNatTensorCat.tensor (NatCat.idMor n) cupMor
 
 lemma rhoMor_def (n : ℕ) : rhoMor n = StrictNatTensorCat.tensor (NatCat.idMor n) cupMor := rfl
+
 @[simp, grind =] lemma dom_rhoMor (n : ℕ) : NatCat.dom (rhoMor n) = n + 1 := rfl
+
 @[simp, grind =] lemma cod_rhoMor (n : ℕ) : NatCat.cod (rhoMor n) = n := rfl
 
 /-- Non-tautology witness: the crossing morphism `swapMor` is distinct from `idMor 2`. -/
@@ -513,10 +526,15 @@ inductive SymmInvTensorGen : Type | cross | cup | cap
 @[expose] def symmInvTensorTgt : SymmInvTensorGen → ℕ | .cross => 2 | .cup => 0 | .cap => 1
 
 @[simp, grind =] lemma symmInvTensorSrc_cross : symmInvTensorSrc .cross = 2 := rfl
+
 @[simp, grind =] lemma symmInvTensorSrc_cup : symmInvTensorSrc .cup = 1 := rfl
+
 @[simp, grind =] lemma symmInvTensorSrc_cap : symmInvTensorSrc .cap = 0 := rfl
+
 @[simp, grind =] lemma symmInvTensorTgt_cross : symmInvTensorTgt .cross = 2 := rfl
+
 @[simp, grind =] lemma symmInvTensorTgt_cup : symmInvTensorTgt .cup = 0 := rfl
+
 @[simp, grind =] lemma symmInvTensorTgt_cap : symmInvTensorTgt .cap = 1 := rfl
 
 /-- Evaluation of $\Delta_{\mathcal{I}}$ generators in `SymmetricInverseCat`. -/
@@ -533,8 +551,10 @@ lemma symmInvTensorEval_def (e : SymmInvTensorGen) :
 
 @[simp, grind =] lemma symmInvTensorEval_cross :
     symmInvTensorEval .cross = SymmetricInverseCat.swapMor := rfl
+
 @[simp, grind =] lemma symmInvTensorEval_cup :
     symmInvTensorEval .cup = SymmetricInverseCat.cupMor := rfl
+
 @[simp, grind =] lemma symmInvTensorEval_cap :
     symmInvTensorEval .cap = SymmetricInverseCat.capMor := rfl
 

@@ -296,10 +296,13 @@ instance instDecidableRelAdjOptionStarGraph (k : ℕ) : DecidableRel (optionStar
 
 lemma optionStarGraph_adj (k : ℕ) (u v : Option (Fin k)) :
     (optionStarGraph k).Adj u v ↔ (u = none ∧ v.isSome) ∨ (u.isSome ∧ v = none) := Iff.rfl
+
 @[simp] lemma optionStarGraph_adj_none_some (k : ℕ) (i : Fin k) :
     (optionStarGraph k).Adj none (some i) := Or.inl ⟨rfl, rfl⟩
+
 @[simp] lemma optionStarGraph_adj_some_none (k : ℕ) (i : Fin k) :
     (optionStarGraph k).Adj (some i) none := Or.inr ⟨rfl, rfl⟩
+
 @[simp] lemma not_optionStarGraph_adj_some_some (k : ℕ) (i j : Fin k) :
     ¬ (optionStarGraph k).Adj (some i) (some j) := by simp [optionStarGraph]
 
@@ -319,10 +322,13 @@ def optionStarGraphIsoCompleteBipartite (k : ℕ) :
 
 @[simp] lemma optionStarGraphIsoCompleteBipartite_none (k : ℕ) :
     optionStarGraphIsoCompleteBipartite k none = Sum.inl () := rfl
+
 @[simp] lemma optionStarGraphIsoCompleteBipartite_some (k : ℕ) (i : Fin k) :
     optionStarGraphIsoCompleteBipartite k (some i) = Sum.inr i := rfl
+
 @[simp] lemma optionStarGraphIsoCompleteBipartite_symm_inl (k : ℕ) :
     (optionStarGraphIsoCompleteBipartite k).symm (Sum.inl ()) = none := rfl
+
 @[simp] lemma optionStarGraphIsoCompleteBipartite_symm_inr (k : ℕ) (i : Fin k) :
     (optionStarGraphIsoCompleteBipartite k).symm (Sum.inr i) = some i := rfl
 
@@ -349,6 +355,7 @@ def starForestOneIsoOptionStarGraph (k : ℕ) : starForest 1 k ≃g optionStarGr
 
 @[simp] lemma starForestOneIsoOptionStarGraph_apply (k : ℕ) (u : Fin 1 × Option (Fin k)) :
     starForestOneIsoOptionStarGraph k u = u.2 := rfl
+
 @[simp] lemma starForestOneIsoOptionStarGraph_symm_apply (k : ℕ) (x : Option (Fin k)) :
     (starForestOneIsoOptionStarGraph k).symm x = (0, x) := rfl
 
@@ -389,12 +396,16 @@ instance instDecidableRelAdjRadiusTwoTree (d k : ℕ) :
 
 @[simp] lemma radiusTwoTree_adj_none_some_none (d k : ℕ) (i : Fin d) :
     (radiusTwoTree d k).Adj none (some (i, none)) := trivial
+
 @[simp] lemma radiusTwoTree_adj_some_none_none (d k : ℕ) (i : Fin d) :
     (radiusTwoTree d k).Adj (some (i, none)) none := trivial
+
 @[simp] lemma not_radiusTwoTree_adj_none_some_some (d k : ℕ) (i : Fin d) (j : Fin k) :
     ¬ (radiusTwoTree d k).Adj none (some (i, some j)) := id
+
 @[simp] lemma not_radiusTwoTree_adj_some_some_none (d k : ℕ) (i : Fin d) (j : Fin k) :
     ¬ (radiusTwoTree d k).Adj (some (i, some j)) none := id
+
 @[simp] lemma radiusTwoTree_adj_some_iff (d k : ℕ) (u v : Fin d × Option (Fin k)) :
     (radiusTwoTree d k).Adj (some u) (some v) ↔ (starForest d k).Adj u v := by
   rcases u with ⟨i₁, _ | j₁⟩ <;> rcases v with ⟨i₂, _ | j₂⟩ <;>

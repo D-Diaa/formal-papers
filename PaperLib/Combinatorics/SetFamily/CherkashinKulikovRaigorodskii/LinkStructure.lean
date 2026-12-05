@@ -77,29 +77,37 @@ private theorem card_le_of_val_pm (F : Finset (Fin n → ℤ)) {j : Fin n} {k : 
 /-- A finite family of ternary vectors in `ℤⁿ` of squared norm `3` avoiding dot product `1`. -/
 def IsCKRFamily (V : Finset (Fin n → ℤ)) : Prop :=
   (∀ v ∈ V, IsTernarySeq v ∧ v ⬝ᵥ v = 3) ∧ (∀ v₁ ∈ V, ∀ v₂ ∈ V, v₁ ≠ v₂ → v₁ ⬝ᵥ v₂ ≠ 1)
+
 /-- Definitional unfolding of `IsCKRFamily`. -/
 theorem isCKRFamily_def (V : Finset (Fin n → ℤ)) :
     IsCKRFamily V = ((∀ v ∈ V, IsTernarySeq v ∧ v ⬝ᵥ v = 3) ∧
       (∀ v₁ ∈ V, ∀ v₂ ∈ V, v₁ ≠ v₂ → v₁ ⬝ᵥ v₂ ≠ 1)) := by rfl
+
 /-- Characterization of `IsCKRFamily`. -/
 @[simp] theorem isCKRFamily_iff :
     IsCKRFamily V ↔ (∀ v ∈ V, IsTernarySeq v ∧ v ⬝ᵥ v = 3) ∧
       (∀ v₁ ∈ V, ∀ v₂ ∈ V, v₁ ≠ v₂ → v₁ ⬝ᵥ v₂ ≠ 1) := by rfl
+
 /-- Every vector in a CKR family is ternary. -/
 theorem IsCKRFamily.isTernarySeq (hV : IsCKRFamily V) (hv : v ∈ V) : IsTernarySeq v := (hV.1 v hv).1
+
 /-- Every vector in a CKR family has squared norm `3`. -/
 theorem IsCKRFamily.dotProduct_self (hV : IsCKRFamily V) (hv : v ∈ V) : v ⬝ᵥ v = 3 := (hV.1 v hv).2
+
 /-- Distinct vectors in a CKR family do not have dot product `1`. -/
 theorem IsCKRFamily.dotProduct_ne_one (hV : IsCKRFamily V) (hv₁ : v₁ ∈ V) (hv₂ : v₂ ∈ V)
     (hne : v₁ ≠ v₂) : v₁ ⬝ᵥ v₂ ≠ 1 := hV.2 v₁ hv₁ v₂ hv₂ hne
+
 /-- Any subfamily of a CKR family is a CKR family. -/
 theorem IsCKRFamily.subset (hV : IsCKRFamily V) (hsub : W ⊆ V) : IsCKRFamily W :=
   ⟨fun _ hv ↦ hV.1 _ (hsub hv), fun _ h₁ _ h₂ ↦ hV.2 _ (hsub h₁) _ (hsub h₂)⟩
 
 /-- The support of a vector `v : Fin n → ℤ`. -/
 def vecSupp (v : Fin n → ℤ) : Finset (Fin n) := univ.filter (fun i ↦ v i ≠ 0)
+
 /-- Definitional unfolding of `vecSupp`. -/
 theorem vecSupp_def (v : Fin n → ℤ) : vecSupp v = univ.filter (fun i ↦ v i ≠ 0) := by rfl
+
 /-- Membership characterization for `vecSupp`. -/
 @[simp] theorem mem_vecSupp {i : Fin n} : i ∈ vecSupp v ↔ v i ≠ 0 := by simp [vecSupp_def]
 
@@ -289,37 +297,51 @@ theorem card_filter_vecSupp_subset_four_le_ten_of_empty_lit (hV : IsCKRFamily V)
 
 /-- A signed coordinate literal `(i, b)` representing `v i = 1` (`true`) or `-1` (`false`). -/
 abbrev Lit (n : ℕ) := Fin n × Bool
+
 /-- The integer sign `±1` associated with a Boolean polarity. -/
 def litSign (b : Bool) : ℤ := if b then 1 else -1
+
 /-- Definitional unfolding of `litSign`. -/
 theorem litSign_def (b : Bool) : litSign b = if b then 1 else -1 := by rfl
+
 /-- `litSign true = 1`. -/
 @[simp] theorem litSign_true : litSign true = 1 := by rfl
+
 /-- `litSign false = -1`. -/
 @[simp] theorem litSign_false : litSign false = -1 := by rfl
+
 /-- Negating a Boolean negates its sign. -/
 @[simp] theorem litSign_not (b : Bool) : litSign (!b) = -litSign b := by cases b <;> rfl
+
 /-- The square of a literal sign is `1`. -/
 @[simp] theorem litSign_mul_self (b : Bool) : litSign b * litSign b = 1 := by cases b <;> rfl
+
 /-- A literal sign is never zero. -/
 @[simp] theorem litSign_ne_zero (b : Bool) : litSign b ≠ 0 := by cases b <;> decide
+
 /-- A literal sign is either `1` or `-1`. -/
 theorem litSign_eq_one_or_neg_one (b : Bool) : litSign b = 1 ∨ litSign b = -1 := by cases b <;> simp
+
 /-- `litSign` is injective. -/
 @[simp] theorem litSign_inj {b₁ b₂ : Bool} : litSign b₁ = litSign b₂ ↔ b₁ = b₂ := by
   cases b₁ <;> cases b₂ <;> decide
 
 /-- The opposite literal on the same coordinate. -/
 def litNeg (l : Lit n) : Lit n := (l.1, !l.2)
+
 /-- Definitional unfolding of `litNeg`. -/
 theorem litNeg_def (l : Lit n) : litNeg l = (l.1, !l.2) := by rfl
+
 /-- The coordinate of `litNeg l` equals that of `l`. -/
 @[simp] theorem litNeg_fst (l : Lit n) : (litNeg l).1 = l.1 := by rfl
+
 /-- The polarity of `litNeg l` is `!l.2`. -/
 @[simp] theorem litNeg_snd (l : Lit n) : (litNeg l).2 = !l.2 := by rfl
+
 /-- `litNeg` is an involution. -/
 @[simp] theorem litNeg_litNeg (l : Lit n) : litNeg (litNeg l) = l := by
   rcases l with ⟨i, b⟩; cases b <;> rfl
+
 /-- A literal is never equal to its negation. -/
 theorem litNeg_ne (l : Lit n) : litNeg l ≠ l := fun h ↦ by
   have h2 := congrArg Prod.snd h; cases hb : l.2 <;> simp [litNeg_snd, hb] at h2
@@ -327,9 +349,11 @@ theorem litNeg_ne (l : Lit n) : litNeg l ≠ l := fun h ↦ by
 /-- The subfamily of vectors in `V` matching literal `l`. -/
 def litVecs (V : Finset (Fin n → ℤ)) (l : Lit n) : Finset (Fin n → ℤ) :=
   V.filter (fun v ↦ v l.1 = litSign l.2)
+
 /-- Definitional unfolding of `litVecs`. -/
 theorem litVecs_def (V : Finset (Fin n → ℤ)) (l : Lit n) :
     litVecs V l = V.filter (fun v ↦ v l.1 = litSign l.2) := by rfl
+
 /-- Membership characterization for `litVecs`. -/
 @[simp] theorem mem_litVecs {l : Lit n} : v ∈ litVecs V l ↔ v ∈ V ∧ v l.1 = litSign l.2 := by
   simp [litVecs_def]
@@ -337,9 +361,11 @@ theorem litVecs_def (V : Finset (Fin n → ℤ)) (l : Lit n) :
 /-- The link graph edges of literal `l`: `(vecSupp v).erase l.1` for `v ∈ litVecs V l`. -/
 def litEdges (V : Finset (Fin n → ℤ)) (l : Lit n) : Finset (Finset (Fin n)) :=
   (litVecs V l).image (fun v ↦ (vecSupp v).erase l.1)
+
 /-- Definitional unfolding of `litEdges`. -/
 theorem litEdges_def (V : Finset (Fin n → ℤ)) (l : Lit n) :
     litEdges V l = (litVecs V l).image (fun v ↦ (vecSupp v).erase l.1) := by rfl
+
 /-- Membership characterization for `litEdges`. -/
 @[simp] theorem mem_litEdges {l : Lit n} {e : Finset (Fin n)} :
     e ∈ litEdges V l ↔ ∃ v ∈ litVecs V l, (vecSupp v).erase l.1 = e := by simp [litEdges_def]
@@ -542,17 +568,22 @@ theorem litKind_star_of_three_edges_containing (hV : IsCKRFamily V) {l : Lit n} 
 /-- Two literals form a signed 2-cycle if each is a star centered at the other's coordinate. -/
 def IsTwoCycle (V : Finset (Fin n → ℤ)) (l₁ l₂ : Lit n) : Prop :=
   litKind V l₁ = .star l₂.1 ∧ litKind V l₂ = .star l₁.1
+
 /-- Definitional unfolding of `IsTwoCycle`. -/
 theorem isTwoCycle_def (V : Finset (Fin n → ℤ)) (l₁ l₂ : Lit n) :
     IsTwoCycle V l₁ l₂ = (litKind V l₁ = .star l₂.1 ∧ litKind V l₂ = .star l₁.1) := by rfl
+
 /-- Characterization of `IsTwoCycle`. -/
 @[simp] theorem isTwoCycle_iff {l₁ l₂ : Lit n} :
     IsTwoCycle V l₁ l₂ ↔ litKind V l₁ = .star l₂.1 ∧ litKind V l₂ = .star l₁.1 := by rfl
+
 /-- `IsTwoCycle` is symmetric. -/
 theorem IsTwoCycle.symm {l₁ l₂ : Lit n} (h : IsTwoCycle V l₁ l₂) : IsTwoCycle V l₂ l₁ := ⟨h.2, h.1⟩
+
 /-- The two literals in a 2-cycle lie on distinct coordinates. -/
 theorem IsTwoCycle.fst_ne {l₁ l₂ : Lit n} (h : IsTwoCycle V l₁ l₂) :
     l₁.1 ≠ l₂.1 := (litKind_star_mem_vecSupp h.1).1.symm
+
 /-- The partner coordinate of a literal in a 2-cycle is uniquely determined. -/
 theorem IsTwoCycle.fst_eq_of_eq_left {l₁ l₂ l₂' : Lit n}
     (h : IsTwoCycle V l₁ l₂) (h' : IsTwoCycle V l₁ l₂') : l₂.1 = l₂'.1 :=
@@ -593,16 +624,19 @@ theorem card_filter_twoCycle_le (hV : IsCKRFamily V) {l₁ l₂ : Lit n} (hcyc :
 def IsThreeCore (V : Finset (Fin n → ℤ)) (A : Finset (Fin n)) : Prop :=
   A.card = 3 ∧ ∀ a ∈ A, ∃ c₁ c₂ : Fin n, ∃ s₁ s₂ : Bool, c₁ ∈ A ∧ c₂ ∈ A ∧ c₁ ≠ c₂ ∧
     IsTwoCycle V (a, true) (c₁, s₁) ∧ IsTwoCycle V (a, false) (c₂, s₂)
+
 /-- Definitional unfolding of `IsThreeCore`. -/
 theorem isThreeCore_def (V : Finset (Fin n → ℤ)) (A : Finset (Fin n)) :
     IsThreeCore V A = (A.card = 3 ∧ ∀ a ∈ A, ∃ c₁ c₂ : Fin n, ∃ s₁ s₂ : Bool,
       c₁ ∈ A ∧ c₂ ∈ A ∧ c₁ ≠ c₂ ∧
       IsTwoCycle V (a, true) (c₁, s₁) ∧ IsTwoCycle V (a, false) (c₂, s₂)) := by rfl
+
 /-- Characterization of `IsThreeCore`. -/
 theorem isThreeCore_iff {A : Finset (Fin n)} :
     IsThreeCore V A ↔ A.card = 3 ∧ ∀ a ∈ A, ∃ c₁ c₂ : Fin n, ∃ s₁ s₂ : Bool,
       c₁ ∈ A ∧ c₂ ∈ A ∧ c₁ ≠ c₂ ∧
       IsTwoCycle V (a, true) (c₁, s₁) ∧ IsTwoCycle V (a, false) (c₂, s₂) := by rfl
+
 /-- Every `3`-core has cardinality `3`. -/
 theorem IsThreeCore.card_eq {A : Finset (Fin n)} (hA : IsThreeCore V A) : A.card = 3 := hA.1
 

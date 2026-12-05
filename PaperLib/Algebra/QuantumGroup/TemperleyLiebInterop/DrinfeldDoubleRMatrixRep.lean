@@ -456,18 +456,26 @@ private def trivialEquivCat (k H : Type*) [Field k] [Ring H] [HopfAlgebra k H] :
 section CatTmulHelpers
 variable {k H : Type*} [Field k] [Ring H] [HopfAlgebra k H] {X Y : FiniteHopfModuleCat k H}
 private def catTmul (x : X) (y : Y) : (X ⊗ Y : FiniteHopfModuleCat k H) := tmul k H x y
+
 private def tensorEquivCat (X Y : FiniteHopfModuleCat k H) :
     (X ⊗ Y : FiniteHopfModuleCat k H) ≃ₗ[k] _root_.TensorProduct k X Y := tensorEquiv k H X Y
+
 private theorem tensorEquivCat_symm_tmul (x : X) (y : Y) :
     (tensorEquivCat X Y).symm (x ⊗ₜ[k] y) = catTmul x y := tensorEquiv_symm_tmul k H x y
+
 private theorem smul_catTmul (c : k) (x : X) (y : Y) :
     catTmul (c • x) y = c • catTmul x y := (smul_tmul' k H c x y).symm
+
 private theorem catTmul_smul (c : k) (x : X) (y : Y) :
     catTmul x (c • y) = c • catTmul x y := tmul_smul k H c x y
+
 private theorem sum_catTmul {ι : Type*} (s : Finset ι) (f : ι → X) (y : Y) :
     catTmul (∑ i ∈ s, f i) y = ∑ i ∈ s, catTmul (f i) y := sum_tmul k H s f y
+
 private theorem catTmul_zero (x : X) : catTmul x (0 : Y) = 0 := tmul_zero k H x
+
 private theorem zero_catTmul (y : Y) : catTmul (0 : X) y = 0 := zero_tmul k H y
+
 private theorem leftUnitor_catTmul (x : X) :
     FiniteHopfModuleCat.isoToLinearEquiv (λ_ X) (catTmul ((trivialEquivCat k H).symm 1) x) = x := by
   rw [FiniteHopfModuleCat.isoToLinearEquiv_apply]
@@ -476,11 +484,14 @@ private theorem leftUnitor_catTmul (x : X) :
 variable {q : ℂ} [Fact (q ≠ 0)] {U V : FiniteHopfModuleCat ℂ (UqSl2 q)}
 private theorem catTmul_k (x : U) (y : V) :
     UqSl2.k q • catTmul x y = catTmul (UqSl2.k q • x) (UqSl2.k q • y) := UqSl2.k_smul_tmul q x y
+
 private theorem catTmul_kInv (x : U) (y : V) : UqSl2.kInv q • catTmul x y =
     catTmul (UqSl2.kInv q • x) (UqSl2.kInv q • y) := UqSl2.kInv_smul_tmul q x y
+
 private theorem catTmul_e (x : U) (y : V) :
     UqSl2.e q • catTmul x y = catTmul (UqSl2.e q • x) y + catTmul (UqSl2.k q • x) (UqSl2.e q • y) :=
   UqSl2.e_smul_tmul q x y
+
 private theorem catTmul_f (x : U) (y : V) :
     UqSl2.f q • catTmul x y =
       catTmul (UqSl2.f q • x) (UqSl2.kInv q • y) + catTmul x (UqSl2.f q • y) :=
@@ -1181,6 +1192,7 @@ variable {k H : Type*} [Field k] [Ring H] [HopfAlgebra k H] {X Y : FiniteHopfMod
   [AddCommGroup N'] [Module k N'] [Module H N'] [IsScalarTower k H N']
 private def tensorCongrCat (e₁ : X ≃ₗ[H] M') (e₂ : Y ≃ₗ[H] N') :
     (X ⊗ Y : FiniteHopfModuleCat k H) ≃ₗ[H] Tensor k H M' N' := tensorCongr k H e₁ e₂
+
 private theorem tensorCongrCat_catTmul (e₁ : X ≃ₗ[H] M') (e₂ : Y ≃ₗ[H] N') (x : X) (y : Y) :
     tensorCongrCat e₁ e₂ (catTmul x y) = tmul k H (e₁ x) (e₂ y) := tensorCongr_tmul k H e₁ e₂ x y
 end TensorCongrCat

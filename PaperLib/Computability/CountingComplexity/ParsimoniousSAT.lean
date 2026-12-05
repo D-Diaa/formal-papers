@@ -31,36 +31,46 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma petok {f : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ encodeUnaryToken (f x)) :=
   hf.comp computableInPolyTime_encodeUnaryToken
+
 private def encClause6 (v1 p1 v2 p2 v3 p3 : ℕ) : List Bool :=
   encodeUnaryToken v1 ++ encodeUnaryToken p1 ++ encodeUnaryToken v2 ++ encodeUnaryToken p2 ++
     encodeUnaryToken v3 ++ encodeUnaryToken p3
+
 private lemma pencClause6 {v1 p1 v2 p2 v3 p3 : α → ℕ}
     (hv1 : ComputableInPolyTime ea unaryUnit v1) (hp1 : ComputableInPolyTime ea unaryUnit p1)
     (hv2 : ComputableInPolyTime ea unaryUnit v2) (hp2 : ComputableInPolyTime ea unaryUnit p2)
@@ -69,22 +79,26 @@ private lemma pencClause6 {v1 p1 v2 p2 v3 p3 : α → ℕ}
       (fun x ↦ encClause6 (v1 x) (p1 x) (v2 x) (p2 x) (v3 x) (p3 x)) :=
   papp (papp (papp (papp (papp (petok hv1) (petok hp1)) (petok hv2)) (petok hp2))
     (petok hv3)) (petok hp3)
+
 private lemma flatMap_finRange_eq_range {γ : Type*} (n : ℕ) (f : Fin n → List γ) (g : ℕ → List γ)
     (h : ∀ i : Fin n, f i = g i.val) :
     (List.finRange n).flatMap f = (List.range n).flatMap g := by
   have hfin : (List.finRange n).map Fin.val = List.range n :=
     List.ext_getElem (by simp) fun i hi _ ↦ by simp
   rw [← hfin, List.flatMap_map]; exact List.flatMap_congr fun i _ ↦ h i
+
 private lemma computableInPolyTime_circuitTok (off : ℕ) :
     ComputableInPolyTime encodeCircuitSAT unaryUnit
       (fun C ↦ nthUnaryTok (encodeCircuitSAT C) off) :=
   (circuitSAT_encode_id.prodMk (pconst off)).comp computableInPolyTime_nthUnaryTok
+
 private lemma computableInPolyTime_gateTok (off : ℕ) :
     ComputableInPolyTime (encodeProdList encodeCircuitSAT unaryUnit) unaryUnit
       (fun p ↦ nthUnaryTok (encodeCircuitSAT p.1) (4 + 5 * p.2 + off)) :=
   ((pfst.comp circuitSAT_encode_id).prodMk
     (padd (padd (pconst 4) (pmul (pconst 5) psnd)) (pconst off))).comp
       computableInPolyTime_nthUnaryTok
+
 private lemma pof_encode_eq {f : α → β} {g : α → List βΓ}
     (hg : ComputableInPolyTime ea (id : List βΓ → List βΓ) g)
     (heq : ∀ x, eb (f x) = g x) : ComputableInPolyTime ea eb f := by
@@ -97,7 +111,9 @@ end LocalCombinators
 
 /-- Polarity negation of a `OneInThreeLiteral`. -/
 def negLit {n : ℕ} (l : OneInThreeLiteral n) : OneInThreeLiteral n := (l.1, !l.2)
+
 lemma negLit_def {n : ℕ} (l : OneInThreeLiteral n) : negLit l = (l.1, !l.2) := rfl
+
 @[simp, grind =] lemma negLit_mk {n : ℕ} (v : Fin n) (p : Bool) : negLit (v, p) = (v, !p) := rfl
 
 /-- Compiles a stage-`k` wire (`k ≤ s`) over `Fin n` into a signed literal over
@@ -107,6 +123,7 @@ def wireToLit (n s : ℕ) {k : ℕ} (hk : k ≤ s) :
   | .const b => (⟨n + s, by omega⟩, b)
   | .input i => (⟨i.val, by omega⟩, true)
   | .gate j => (⟨n + j.val, by omega⟩, true)
+
 lemma wireToLit_def (n s : ℕ) {k : ℕ} (hk : k ≤ s) (w : BooleanCircuit.Wire (Fin n) k) :
     wireToLit n s hk w =
       match w with
@@ -145,6 +162,7 @@ def circuitSATToOneInThreeSAT (C : CircuitSATInstance) : OneInThreeSATInstance :
   let oLit := wireToLit n s le_rfl C.circuit.output
   ⟨N, (cT, cF, cF) :: (oLit, cF, cF) ::
     (List.finRange s).flatMap fun g ↦ gateOneInThreeClauses n s g (C.circuit.gates g)⟩
+
 lemma circuitSATToOneInThreeSAT_def (C : CircuitSATInstance) :
     circuitSATToOneInThreeSAT C =
       let n := C.numInputs; let s := C.circuit.size; let N := n + s + 1 + 3 * s

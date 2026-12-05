@@ -100,7 +100,8 @@ through `skorokhodMap Ω z` for `z ∈ closure Ω`, and equals `constPathLaw z` 
   classical
   exact if z ∈ closure Ω then (euclWienerMeasure d).map (skorokhodMap Ω z) else constPathLaw z
 
-/-- Evaluation of `skorokhodWienerPathLaw Ω z` for `z ∈ closure Ω`. -/
+/-- On `closure Ω`, `skorokhodWienerPathLaw Ω z` is the pushforward of `euclWienerMeasure d`
+along `skorokhodMap Ω z`. -/
 @[simp] theorem skorokhodWienerPathLaw_of_mem_closure {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {z : EuclideanSpace ℝ (Fin d)} (hz : z ∈ closure Ω) :
     skorokhodWienerPathLaw Ω z = (euclWienerMeasure d).map (skorokhodMap Ω z) := by

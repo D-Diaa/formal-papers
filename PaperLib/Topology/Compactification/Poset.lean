@@ -117,13 +117,16 @@ theorem nonempty_equiv_out (C : HausdorffCompactification X) : Nonempty ((mk C).
 of compactifications `C₁.Hom C₂` (`C₂ ≤ C₁`). -/
 @[simp, grind =] theorem mk_le_mk_iff {C₁ C₂ : HausdorffCompactification X} :
     mk C₂ ≤ mk C₁ ↔ Nonempty (C₁.Hom C₂) := Iff.rfl
+
 @[simp, grind =] theorem mk_lt_mk_iff {C₁ C₂ : HausdorffCompactification X} :
     mk C₂ < mk C₁ ↔ Nonempty (C₁.Hom C₂) ∧ ¬ Nonempty (C₂.Hom C₁) := lt_iff_le_not_ge
 
 /-- The quotient projection `CompactificationClass.mk` is monotone with respect to dominance. -/
 @[gcongr, mono] theorem mk_mono : Monotone (mk (X := X)) := toAntisymmetrization_mono
+
 @[grind =] theorem out_le_out_iff {c₁ c₂ : CompactificationClass X} : c₁.out ≤ c₂.out ↔ c₁ ≤ c₂ :=
   ofAntisymmetrization_le_ofAntisymmetrization_iff
+
 @[simp, grind =] theorem out_lt_out_iff {c₁ c₂ : CompactificationClass X} :
     c₁.out < c₂.out ↔ c₁ < c₂ := ofAntisymmetrization_lt_ofAntisymmetrization_iff
 
@@ -218,6 +221,7 @@ noncomputable def HausdorffCompactification.fromStoneCechHom
 @[simp, grind =]
 theorem HausdorffCompactification.fromStoneCechHom_apply (C : HausdorffCompactification X)
     (z : StoneCech X) : C.fromStoneCechHom z = stoneCechExtend C.continuous_emb z := rfl
+
 /-- The canonical morphism `C.fromStoneCechHom` sends `stoneCechUnit x` to `C.emb x`. -/
 @[grind =]
 theorem HausdorffCompactification.fromStoneCechHom_stoneCechUnit (C : HausdorffCompactification X)
@@ -242,6 +246,7 @@ noncomputable instance CompactificationClass.instOrderTop :
 
 theorem CompactificationClass.top_def :
     (⊤ : CompactificationClass X) = CompactificationClass.mk (.stoneCech X) := rfl
+
 @[simp, grind =] theorem CompactificationClass.mk_stoneCech :
     CompactificationClass.mk (.stoneCech X) = (⊤ : CompactificationClass X) := rfl
 
@@ -279,9 +284,11 @@ variable (X) in
 @[simp] theorem HausdorffCompactification.emb_onePoint
     [WeaklyLocallyCompactSpace X] [T2Space X] [NoncompactSpace X] :
     (HausdorffCompactification.onePoint X).emb = ((↑) : X → OnePoint X) := rfl
+
 @[grind =] theorem HausdorffCompactification.emb_onePoint_apply
     [WeaklyLocallyCompactSpace X] [T2Space X] [NoncompactSpace X] (x : X) :
     (HausdorffCompactification.onePoint X).emb x = (x : OnePoint X) := rfl
+
 @[simp] theorem HausdorffCompactification.remainder_onePoint
     [WeaklyLocallyCompactSpace X] [T2Space X] [NoncompactSpace X] :
     (HausdorffCompactification.onePoint X).remainder = ({∞} : Set (OnePoint X)) :=
@@ -485,6 +492,7 @@ def piSupProjHom [Nonempty ι] (F : ι → HausdorffCompactification X) (i : ι)
     (piSup F).Hom (F i) :=
   ⟨⟨fun z : closure (Set.range (piDiagonal F)) ↦ z.1 i,
     (continuous_apply i).comp continuous_subtype_val⟩, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem piSupProjHom_apply [Nonempty ι] (F : ι → HausdorffCompactification X)
     (i : ι) (z : closure (Set.range (piDiagonal F))) : piSupProjHom F i z = z.1 i := rfl
 
@@ -527,6 +535,7 @@ theorem piSup_le_iff [Nonempty ι] {F : ι → HausdorffCompactification X}
 @[simp] theorem nonempty_hom_piSup_iff [Nonempty ι] {F : ι → HausdorffCompactification X}
     {W : HausdorffCompactification X} :
     Nonempty (W.Hom (piSup F)) ↔ ∀ i : ι, Nonempty (W.Hom (F i)) := piSup_le_iff
+
 /-- Least-upper-bound elimination rule for `piSup F`. -/
 theorem piSup_le [Nonempty ι] {F : ι → HausdorffCompactification X}
     {W : HausdorffCompactification X} (h : ∀ i : ι, F i ≤ W) : piSup F ≤ W :=
@@ -781,6 +790,7 @@ def HausdorffCompactification.wallman : HausdorffCompactification X :=
 variable (X) in
 @[simp] theorem HausdorffCompactification.emb_wallman :
     (HausdorffCompactification.wallman X).emb = (wallmanUnit : X → WallmanSpace X) := rfl
+
 @[grind =] theorem HausdorffCompactification.emb_wallman_apply (x : X) :
     (HausdorffCompactification.wallman X).emb x = wallmanUnit x := rfl
 
@@ -793,6 +803,7 @@ noncomputable def HausdorffCompactification.wallmanEquivStoneCech :
 @[simp, grind =] theorem HausdorffCompactification.wallmanEquivStoneCech_apply
     (U : WallmanSpace X) :
     HausdorffCompactification.wallmanEquivStoneCech U = wallmanHomeomorphStoneCech U := rfl
+
 @[simp, grind =] theorem HausdorffCompactification.wallmanEquivStoneCech_symm_apply
     (z : StoneCech X) : (HausdorffCompactification.wallmanEquivStoneCech (X := X)).symm z =
       wallmanHomeomorphStoneCech.symm z := rfl
@@ -825,6 +836,7 @@ variable (X) in
 @[simp] theorem HausdorffCompactification.emb_freudenthal :
     (HausdorffCompactification.freudenthal X).emb =
       (FreudenthalEndSpace.inl : X → FreudenthalEndSpace X) := rfl
+
 @[grind =] theorem HausdorffCompactification.emb_freudenthal_apply (x : X) :
     (HausdorffCompactification.freudenthal X).emb x = FreudenthalEndSpace.inl x := rfl
 

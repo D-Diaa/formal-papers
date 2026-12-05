@@ -52,14 +52,19 @@ theorem compBilinear_def (b : G₁ →* G₂ →* M) (f₁ : G₁' →* G₁) (f
 @[simp, grind =] theorem compBilinear_apply (b : G₁ →* G₂ →* M) (f₁ : G₁' →* G₁)
     (f₂ : G₂' →* G₂) (g₁' : G₁') (g₂' : G₂') :
     b.compBilinear f₁ f₂ g₁' g₂' = b (f₁ g₁') (f₂ g₂') := by rfl
+
 @[simp] theorem compBilinear_id_id (b : G₁ →* G₂ →* M) :
     b.compBilinear (MonoidHom.id G₁) (MonoidHom.id G₂) = b := by ext _ _; rfl
+
 @[simp] theorem compBilinear_one (f₁ : G₁' →* G₁) (f₂ : G₂' →* G₂) :
     (1 : G₁ →* G₂ →* M).compBilinear f₁ f₂ = 1 := by ext _ _; simp
+
 @[simp] theorem compBilinear_mul (b₁ b₂ : G₁ →* G₂ →* M) (f₁ : G₁' →* G₁) (f₂ : G₂' →* G₂) :
     (b₁ * b₂).compBilinear f₁ f₂ = b₁.compBilinear f₁ f₂ * b₂.compBilinear f₁ f₂ := by ext _ _; simp
+
 @[simp] theorem compBilinear_inv (b : G₁ →* G₂ →* M) (f₁ : G₁' →* G₁) (f₂ : G₂' →* G₂) :
     b⁻¹.compBilinear f₁ f₂ = (b.compBilinear f₁ f₂)⁻¹ := by ext _ _; simp
+
 theorem compBilinear_comp {G₁'' G₂'' : Type*} [Group G₁''] [Group G₂'']
     (b : G₁ →* G₂ →* M) (f₁ : G₁' →* G₁) (f₂ : G₂' →* G₂) (h₁ : G₁'' →* G₁') (h₂ : G₂'' →* G₂') :
     (b.compBilinear f₁ f₂).compBilinear h₁ h₂ = b.compBilinear (f₁.comp h₁) (f₂.comp h₂) := by rfl
@@ -88,6 +93,7 @@ def bilinearAbelianizationEquiv :
 @[simp, grind =] theorem bilinearAbelianizationEquiv_apply_of_of (b : G₁ →* G₂ →* M) (g₁ : G₁)
     (g₂ : G₂) : bilinearAbelianizationEquiv G₁ G₂ M b (Group.Abelianization.of g₁)
       (Group.Abelianization.of g₂) = b g₁ g₂ := by rfl
+
 @[simp, grind =] theorem bilinearAbelianizationEquiv_symm_apply
     (bbar : Group.Abelianization G₁ →* Group.Abelianization G₂ →* M) :
     (bilinearAbelianizationEquiv G₁ G₂ M).symm bbar =
@@ -124,6 +130,7 @@ noncomputable def bilinearTensorLinearEquiv : Additive (G₁ →* G₂ →* M) �
       (Additive.ofMul (Group.Abelianization.of g₁) ⊗ₜ[ℤ]
         Additive.ofMul (Group.Abelianization.of g₂)) =
       Additive.ofMul (b g₁ g₂) := by rfl
+
 @[simp, grind =] theorem bilinearTensorLinearEquiv_symm_apply
     (f : Additive (Group.Abelianization G₁) ⊗[ℤ]
       Additive (Group.Abelianization G₂) →ₗ[ℤ] Additive M)
@@ -142,6 +149,7 @@ noncomputable def bilinearTensorAddEquiv : Additive (G₁ →* G₂ →* M) ≃+
       (Additive.ofMul (Group.Abelianization.of g₁) ⊗ₜ[ℤ]
         Additive.ofMul (Group.Abelianization.of g₂)) =
       Additive.ofMul (b g₁ g₂) := by rfl
+
 @[simp, grind =] theorem bilinearTensorAddEquiv_symm_apply
     (f : Additive (Group.Abelianization G₁) ⊗[ℤ] Additive (Group.Abelianization G₂) →+ Additive M)
     (g₁ : G₁) (g₂ : G₂) : Additive.toMul ((bilinearTensorAddEquiv G₁ G₂ M).symm f) g₁ g₂ =
@@ -224,6 +232,7 @@ noncomputable def bilinearQuotientEquivOfLeCommutator (q₁ : G₁ →* Q₁)
   descendBilinearPairing_apply q₁ hq₁ q₂ hq₂ b
     (hq₁ker.trans (Group.Abelianization.commutator_le_ker b))
     (fun x₁ ↦ hq₂ker.trans (Group.Abelianization.commutator_le_ker (b x₁))) g₁ g₂
+
 @[simp, grind =] theorem bilinearQuotientEquivOfLeCommutator_symm_apply (q₁ : G₁ →* Q₁)
     (hq₁ : Function.Surjective q₁) (hq₁ker : q₁.ker ≤ commutator G₁)
     (q₂ : G₂ →* Q₂) (hq₂ : Function.Surjective q₂) (hq₂ker : q₂.ker ≤ commutator G₂)
@@ -251,17 +260,22 @@ def bilinearFactorSet (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (b :
 
 theorem bilinearFactorSet_def (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (b : G₁ →* G₂ →* M)
     (p : (G₁ × G₂) × (G₁ × G₂)) : bilinearFactorSet htriv b p = b p.2.1 p.1.2 := by rfl
+
 @[simp, grind =] theorem bilinearFactorSet_apply (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (b : G₁ →* G₂ →* M) (g₁ g₁' : G₁) (g₂ g₂' : G₂) :
     bilinearFactorSet htriv b ((g₁, g₂), (g₁', g₂')) = b g₁' g₂ := by rfl
+
 @[simp] theorem bilinearFactorSet_one (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) :
     bilinearFactorSet htriv (1 : G₁ →* G₂ →* M) = 1 := by ext ⟨⟨_, _⟩, ⟨_, _⟩⟩; simp
+
 @[simp] theorem bilinearFactorSet_mul (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (b₁ b₂ : G₁ →* G₂ →* M) : bilinearFactorSet htriv (b₁ * b₂) =
       bilinearFactorSet htriv b₁ * bilinearFactorSet htriv b₂ := by ext ⟨⟨_, _⟩, ⟨_, _⟩⟩; simp
+
 @[simp] theorem bilinearFactorSet_inv (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (b : G₁ →* G₂ →* M) :
     bilinearFactorSet htriv b⁻¹ = (bilinearFactorSet htriv b)⁻¹ := by ext ⟨⟨_, _⟩, ⟨_, _⟩⟩; simp
+
 @[simp] theorem bilinearFactorSet_zpow (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (b : G₁ →* G₂ →* M) (k : ℤ) :
     bilinearFactorSet htriv (b ^ k) = bilinearFactorSet htriv b ^ k := by ext ⟨⟨_, _⟩, ⟨_, _⟩⟩; simp
@@ -273,10 +287,12 @@ theorem bilinearFactorSet_comap {G₁' G₂' : Type*} [Group G₁'] [Group G₂'
     (f₁ : G₁' →* G₁) (f₂ : G₂' →* G₂) :
     (bilinearFactorSet htriv b).comap (f₁.prodMap f₂) (fun _ _ ↦ by rw [htriv', htriv]) =
       bilinearFactorSet htriv' (b.compBilinear f₁ f₂) := by ext ⟨⟨_, _⟩, ⟨_, _⟩⟩; simp
+
 @[simp] theorem bilinearFactorSet_comap_inl [MulDistribMulAction G₁ M]
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (b : G₁ →* G₂ →* M) : (bilinearFactorSet htriv b).comap (MonoidHom.inl G₁ G₂)
       (fun _ _ ↦ by rw [htriv₁, htriv]) = 1 := by ext ⟨_, _⟩; simp
+
 @[simp] theorem bilinearFactorSet_comap_inr [MulDistribMulAction G₂ M]
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (b : G₁ →* G₂ →* M) : (bilinearFactorSet htriv b).comap (MonoidHom.inr G₁ G₂)
@@ -386,29 +402,37 @@ def bilinearPairing (α : FactorSet (G₁ × G₂) M)
 theorem bilinearPairing_def (α : FactorSet (G₁ × G₂) M)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (g₁ : G₁) (g₂ : G₂) :
     α.bilinearPairing htriv g₁ g₂ = α ((1, g₂), (g₁, 1)) / α ((g₁, 1), (1, g₂)) := by rfl
+
 @[simp, grind =] theorem bilinearPairing_apply (α : FactorSet (G₁ × G₂) M)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (g₁ : G₁) (g₂ : G₂) :
     α.bilinearPairing htriv g₁ g₂ = α ((1, g₂), (g₁, 1)) / α ((g₁, 1), (1, g₂)) := by rfl
+
 @[simp] theorem bilinearPairing_one (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) :
     (1 : FactorSet (G₁ × G₂) M).bilinearPairing htriv = 1 := by ext _ _; simp
+
 @[simp] theorem bilinearPairing_mul (α β : FactorSet (G₁ × G₂) M)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) : (α * β).bilinearPairing htriv =
       α.bilinearPairing htriv * β.bilinearPairing htriv := by ext _ _; simp [div_mul_div_comm]
+
 @[simp] theorem bilinearPairing_inv (α : FactorSet (G₁ × G₂) M)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) : α⁻¹.bilinearPairing htriv =
       (α.bilinearPairing htriv)⁻¹ := by ext _ _; simp [div_eq_mul_inv, mul_comm]
+
 @[simp] theorem bilinearPairing_bilinearFactorSet (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (b : G₁ →* G₂ →* M) : (bilinearFactorSet htriv b).bilinearPairing htriv = b := by ext _ _; simp
+
 @[simp] theorem bilinearPairing_comap_fst [MulDistribMulAction G₁ M]
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (α₁ : FactorSet G₁ M) :
     (α₁.comap (MonoidHom.fst G₁ G₂) (fun _ _ ↦ by rw [htriv, htriv₁])).bilinearPairing htriv = 1 :=
   by ext _ _; simp
+
 @[simp] theorem bilinearPairing_comap_snd [MulDistribMulAction G₂ M]
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (α₂ : FactorSet G₂ M) :
     (α₂.comap (MonoidHom.snd G₁ G₂) (fun _ _ ↦ by rw [htriv, htriv₂])).bilinearPairing htriv = 1 :=
   by ext _ _; simp
+
 theorem bilinearPairing_comap {G₁' G₂' : Type*} [Group G₁'] [Group G₂']
     [MulDistribMulAction (G₁' × G₂') M] (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (htriv' : ∀ (g' : G₁' × G₂') (m : M), g' • m = m) (α : FactorSet (G₁ × G₂) M)
@@ -603,6 +627,7 @@ noncomputable def bilinearH2EquivPairing (htriv : ∀ (g : G₁ × G₂) (m : M)
   obtain ⟨_, b, rfl⟩ := c
   exact (AddEquiv.eq_symm_apply (bilinearH2EquivPairing htriv)).mp (Subtype.ext
     (congrArg (bilinearH2Hom htriv) (directProductBilinearPair_bilinearH2Hom htriv b)).symm)
+
 @[simp, grind =] theorem bilinearH2EquivPairing_symm_apply
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (b : Additive (G₁ →* G₂ →* M)) :
     ((bilinearH2EquivPairing htriv).symm b : H2 (Rep.ofMulDistribMulAction (G₁ × G₂) M)) =
@@ -675,18 +700,21 @@ omit [MulDistribMulAction G₂ M] in
     (α : FactorSet (G₁ × G₂) M) : directProductResLeft htriv₁ htriv α.cohomologyClass =
       (α.comap (MonoidHom.inl G₁ G₂) (fun _ _ ↦ by rw [htriv₁, htriv])).cohomologyClass :=
   (FactorSet.cohomologyClass_comap α (MonoidHom.inl G₁ G₂) _).symm
+
 omit [MulDistribMulAction G₁ M] in
 @[simp, grind =] theorem directProductResRight_cohomologyClass
     (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (α : FactorSet (G₁ × G₂) M) : directProductResRight htriv₂ htriv α.cohomologyClass =
       (α.comap (MonoidHom.inr G₁ G₂) (fun _ _ ↦ by rw [htriv₂, htriv])).cohomologyClass :=
   (FactorSet.cohomologyClass_comap α (MonoidHom.inr G₁ G₂) _).symm
+
 omit [MulDistribMulAction G₂ M] in
 @[simp, grind =] theorem directProductInfLeft_cohomologyClass
     (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (α₁ : FactorSet G₁ M) : directProductInfLeft htriv₁ htriv α₁.cohomologyClass =
       (α₁.comap (MonoidHom.fst G₁ G₂) (fun _ _ ↦ by rw [htriv, htriv₁])).cohomologyClass :=
   (FactorSet.cohomologyClass_comap α₁ (MonoidHom.fst G₁ G₂) _).symm
+
 omit [MulDistribMulAction G₁ M] in
 @[simp, grind =] theorem directProductInfRight_cohomologyClass
     (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
@@ -700,6 +728,7 @@ omit [MulDistribMulAction G₂ M] in
     directProductResLeft htriv₁ htriv (directProductInfLeft htriv₁ htriv c₁) = c₁ := by
   obtain ⟨α₁, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₁
   rw [directProductInfLeft_cohomologyClass, directProductResLeft_cohomologyClass]; congr 1
+
 @[simp] theorem directProductResRight_comp_infLeft (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (c₁ : H2 (Rep.ofMulDistribMulAction G₁ M)) :
@@ -707,12 +736,14 @@ omit [MulDistribMulAction G₂ M] in
   obtain ⟨α₁, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₁
   rw [directProductInfLeft_cohomologyClass, directProductResRight_cohomologyClass,
     ← FactorSet.cohomologyClass_one]; congr 1; ext ⟨_, _⟩; simp
+
 omit [MulDistribMulAction G₁ M] in
 @[simp] theorem directProductResRight_comp_infRight (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (c₂ : H2 (Rep.ofMulDistribMulAction G₂ M)) :
     directProductResRight htriv₂ htriv (directProductInfRight htriv₂ htriv c₂) = c₂ := by
   obtain ⟨α₂, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₂
   rw [directProductInfRight_cohomologyClass, directProductResRight_cohomologyClass]; congr 1
+
 @[simp] theorem directProductResLeft_comp_infRight (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (c₂ : H2 (Rep.ofMulDistribMulAction G₂ M)) :
@@ -720,6 +751,7 @@ omit [MulDistribMulAction G₁ M] in
   obtain ⟨α₂, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₂
   rw [directProductInfRight_cohomologyClass, directProductResLeft_cohomologyClass,
     ← FactorSet.cohomologyClass_one]; congr 1; ext ⟨_, _⟩; simp
+
 omit [MulDistribMulAction G₂ M] in
 @[simp] theorem directProductBilinearPair_infLeft (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (c₁ : H2 (Rep.ofMulDistribMulAction G₁ M)) :
@@ -727,6 +759,7 @@ omit [MulDistribMulAction G₂ M] in
   obtain ⟨α₁, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₁
   rw [directProductInfLeft_cohomologyClass, directProductBilinearPair_cohomologyClass,
     FactorSet.bilinearPairing_comap_fst htriv htriv₁, ofMul_one]
+
 omit [MulDistribMulAction G₁ M] in
 @[simp] theorem directProductBilinearPair_infRight (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (c₂ : H2 (Rep.ofMulDistribMulAction G₂ M)) :
@@ -734,6 +767,7 @@ omit [MulDistribMulAction G₁ M] in
   obtain ⟨α₂, rfl⟩ := FactorSet.exists_cohomologyClass_eq c₂
   rw [directProductInfRight_cohomologyClass, directProductBilinearPair_cohomologyClass,
     FactorSet.bilinearPairing_comap_snd htriv htriv₂, ofMul_one]
+
 omit [MulDistribMulAction G₂ M] in
 @[simp] theorem directProductResLeft_bilinearH2Hom (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (b : Additive (G₁ →* G₂ →* M)) :
@@ -742,6 +776,7 @@ omit [MulDistribMulAction G₂ M] in
     (FactorSet.bilinearFactorSet htriv (Additive.toMul b)).cohomologyClass = 0
   rw [directProductResLeft_cohomologyClass, FactorSet.bilinearFactorSet_comap_inl htriv htriv₁,
     FactorSet.cohomologyClass_one]
+
 omit [MulDistribMulAction G₁ M] in
 @[simp] theorem directProductResRight_bilinearH2Hom (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m) (b : Additive (G₁ →* G₂ →* M)) :
@@ -779,6 +814,7 @@ noncomputable def h2ProdAddEquiv (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ •
     (c : H2 (Rep.ofMulDistribMulAction (G₁ × G₂) M)) :
     h2ProdAddEquiv htriv₁ htriv₂ htriv c = (directProductResLeft htriv₁ htriv c,
       directProductResRight htriv₂ htriv c, directProductBilinearPair htriv c) := by rfl
+
 @[simp, grind =] theorem h2ProdAddEquiv_symm_apply (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m)
     (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m) (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)
     (p : H2 (Rep.ofMulDistribMulAction G₁ M) × H2 (Rep.ofMulDistribMulAction G₂ M) ×
@@ -814,6 +850,7 @@ noncomputable def h2ProdTensorAddEquiv (htriv₁ : ∀ (g₁ : G₁) (m : M), g�
     h2ProdTensorAddEquiv htriv₁ htriv₂ htriv c = (directProductResLeft htriv₁ htriv c,
       directProductResRight htriv₂ htriv c,
       bilinearTensorAddEquiv G₁ G₂ M (directProductBilinearPair htriv c)) := by rfl
+
 @[simp, grind =] theorem h2ProdTensorAddEquiv_symm_apply
     (htriv₁ : ∀ (g₁ : G₁) (m : M), g₁ • m = m) (htriv₂ : ∀ (g₂ : G₂) (m : M), g₂ • m = m)
     (htriv : ∀ (g : G₁ × G₂) (m : M), g • m = m)

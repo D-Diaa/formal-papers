@@ -178,10 +178,13 @@ def Avoids [Preorder α] (F : Finset (List α)) (w : List α) : Prop :=
 
 lemma avoids_def [Preorder α] (F : Finset (List α)) (w : List α) :
     Avoids F w = ∀ u ∈ F, ¬ List.SublistForall₂ (· ≤ ·) u w := rfl
+
 lemma avoids_iff [Preorder α] {F : Finset (List α)} {w : List α} :
     Avoids F w ↔ ∀ u ∈ F, ¬ List.SublistForall₂ (· ≤ ·) u w := Iff.rfl
+
 @[simp] lemma avoids_empty [Preorder α] (w : List α) : Avoids (∅ : Finset (List α)) w := by
   simp [Avoids]
+
 lemma avoids_insert [Preorder α] [DecidableEq α] {F : Finset (List α)} {u w : List α} :
     Avoids (insert u F) w ↔ ¬ List.SublistForall₂ (· ≤ ·) u w ∧ Avoids F w := by simp [Avoids]
 
@@ -199,15 +202,21 @@ theorem avoids_of_sublist [Preorder α] {F : Finset (List α)} {w₁ w₂ : List
 def wordWeight (wt : α → ℕ) (w : List α) : ℕ := (w.map wt).sum
 
 lemma wordWeight_def (wt : α → ℕ) (w : List α) : wordWeight wt w = (w.map wt).sum := rfl
+
 @[simp, grind =] lemma wordWeight_nil (wt : α → ℕ) : wordWeight wt [] = 0 := rfl
+
 @[simp, grind =] lemma wordWeight_cons (wt : α → ℕ) (c : α) (w : List α) :
     wordWeight wt (c :: w) = wt c + wordWeight wt w := rfl
+
 @[simp, grind =] lemma wordWeight_append (wt : α → ℕ) (w₁ w₂ : List α) :
     wordWeight wt (w₁ ++ w₂) = wordWeight wt w₁ + wordWeight wt w₂ := by simp [wordWeight]
+
 lemma wordWeight_singleton (wt : α → ℕ) (c : α) : wordWeight wt [c] = wt c := by
   simp [wordWeight]
+
 @[simp, grind =] lemma wordWeight_replicate (wt : α → ℕ) (k : ℕ) (c : α) :
     wordWeight wt (List.replicate k c) = k * wt c := by simp [wordWeight]
+
 lemma wordWeight_ofFn {n : ℕ} (wt : α → ℕ) (v : Fin n → α) :
     wordWeight wt (List.ofFn v) = ∑ i : Fin n, wt (v i) := by
   rw [wordWeight, List.map_ofFn, List.sum_ofFn]; rfl
@@ -219,6 +228,7 @@ abbrev State (F : Finset (List α)) : Type _ := ∀ u : F, Fin (u.1.length + 1)
 def initState (F : Finset (List α)) : State F := fun _ ↦ 0
 
 lemma initState_def (F : Finset (List α)) : initState F = fun _ ↦ 0 := rfl
+
 @[simp, grind =] lemma initState_apply (F : Finset (List α)) (u : F) : initState F u = 0 := rfl
 
 /-- Acceptance predicate: every pattern `u ∈ F` has `< u.1.length` matched prefix symbols. -/
@@ -226,6 +236,7 @@ def IsAccepting (F : Finset (List α)) (q : State F) : Prop := ∀ u : F, (q u :
 
 lemma isAccepting_def (F : Finset (List α)) (q : State F) :
     IsAccepting F q = ∀ u : F, (q u : ℕ) < u.1.length := rfl
+
 lemma isAccepting_iff (F : Finset (List α)) (q : State F) :
     IsAccepting F q ↔ ∀ u : F, (q u : ℕ) < u.1.length := Iff.rfl
 
@@ -305,7 +316,9 @@ lemma nextPrefix_eq_self_iff {u : List α} {k : Fin (u.length + 1)} {c : α} :
 noncomputable def prefixMatch (u w : List α) : Fin (u.length + 1) := w.foldl (nextPrefix u) 0
 
 lemma prefixMatch_def (u w : List α) : prefixMatch u w = w.foldl (nextPrefix u) 0 := rfl
+
 @[simp, grind =] lemma prefixMatch_nil (u : List α) : prefixMatch u [] = 0 := rfl
+
 @[simp, grind =] lemma prefixMatch_append_singleton (u w : List α) (c : α) :
     prefixMatch u (w ++ [c]) = nextPrefix u (prefixMatch u w) c := by simp [prefixMatch]
 
@@ -362,6 +375,7 @@ noncomputable def stepDFA (F : Finset (List α)) (q : State F) (c : α) : State 
 
 lemma stepDFA_def (F : Finset (List α)) (q : State F) (c : α) :
     stepDFA F q c = fun u ↦ nextPrefix u.1 (q u) c := rfl
+
 @[simp, grind =] lemma stepDFA_apply (F : Finset (List α)) (q : State F) (c : α) (u : F) :
     stepDFA F q c u = nextPrefix u.1 (q u) c := rfl
 
@@ -382,9 +396,12 @@ noncomputable def runFrom (F : Finset (List α)) (q : State F) (w : List α) : S
 
 lemma runFrom_def (F : Finset (List α)) (q : State F) (w : List α) :
     runFrom F q w = w.foldl (stepDFA F) q := rfl
+
 @[simp, grind =] lemma runFrom_nil (F : Finset (List α)) (q : State F) : runFrom F q [] = q := rfl
+
 @[simp, grind =] lemma runFrom_cons (F : Finset (List α)) (q : State F) (c : α) (w : List α) :
     runFrom F q (c :: w) = runFrom F (stepDFA F q c) w := rfl
+
 @[simp, grind =] lemma runFrom_append (F : Finset (List α)) (q : State F) (w₁ w₂ : List α) :
     runFrom F q (w₁ ++ w₂) = runFrom F (runFrom F q w₁) w₂ := by simp [runFrom]
 
@@ -404,7 +421,9 @@ lemma runFrom_replicate_eq_self {F : Finset (List α)} {q : State F} {c : α}
 noncomputable def runDFA (F : Finset (List α)) (w : List α) : State F := runFrom F (initState F) w
 
 lemma runDFA_def (F : Finset (List α)) (w : List α) : runDFA F w = runFrom F (initState F) w := rfl
+
 @[simp, grind =] lemma runDFA_nil (F : Finset (List α)) : runDFA F [] = initState F := rfl
+
 @[simp, grind =] lemma runDFA_apply (F : Finset (List α)) (w : List α) (u : F) :
     runDFA F w u = prefixMatch u.1 w := by
   rw [runDFA, runFrom_apply, initState_apply, prefixMatch_def]
@@ -430,6 +449,7 @@ def IsStrictRun (F : Finset (List α)) : State F → List α → Prop
   | q, c :: s => stepDFA F q c ≠ q ∧ IsStrictRun F (stepDFA F q c) s
 
 @[simp] lemma isStrictRun_nil (F : Finset (List α)) (q : State F) : IsStrictRun F q [] := trivial
+
 @[simp, grind =] lemma isStrictRun_cons (F : Finset (List α)) (q : State F) (c : α) (s : List α) :
     IsStrictRun F q (c :: s) ↔ stepDFA F q c ≠ q ∧ IsStrictRun F (stepDFA F q c) s := Iff.rfl
 
@@ -454,8 +474,10 @@ noncomputable def visitedStates (F : Finset (List α)) : State F → List α →
 
 @[simp, grind =] lemma visitedStates_nil (F : Finset (List α)) (q : State F) :
     visitedStates F q [] = [q] := rfl
+
 @[simp, grind =] lemma visitedStates_cons (F : Finset (List α)) (q : State F) (c : α) (s : List α) :
     visitedStates F q (c :: s) = q :: visitedStates F (stepDFA F q c) s := rfl
+
 lemma mem_visitedStates_self (F : Finset (List α)) (q : State F) (s : List α) :
     q ∈ visitedStates F q s := by cases s <;> simp
 
@@ -467,8 +489,10 @@ noncomputable def compress (F : Finset (List α)) : State F → List α → List
 
 @[simp, grind =] lemma compress_nil (F : Finset (List α)) (q : State F) :
     compress F q [] = [] := rfl
+
 lemma compress_cons_of_eq {F : Finset (List α)} {q : State F} {c : α} {w : List α}
     (h : stepDFA F q c = q) : compress F q (c :: w) = compress F q w := by simp [compress, h]
+
 lemma compress_cons_of_ne {F : Finset (List α)} {q : State F} {c : α} {w : List α}
     (h : stepDFA F q c ≠ q) :
     compress F q (c :: w) = c :: compress F (stepDFA F q c) w := by simp [compress, h]

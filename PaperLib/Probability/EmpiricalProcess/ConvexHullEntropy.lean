@@ -274,7 +274,9 @@ private lemma isCover_iff_forall_mem_dist {X : Type*} [PseudoMetricSpace X]
   simp [subset_def, mem_closedBall, Real.coe_toNNReal r hr]
 
 private abbrev maureyH (K₀ : ℕ) : ℕ := (3 * K₀ + 4) / 2
+
 private abbrev maureyK (K₀ : ℕ) : ℕ := maureyH K₀ + 5
+
 private abbrev maureyExp (K₀ k : ℕ) : ℕ :=
   if k ≤ K₀ then (maureyH K₀ - K₀) + (K₀ - k) + (K₀ - k + 1) / 2 + 4
   else (maureyH K₀ - K₀) + 4 - (k - K₀) / 2

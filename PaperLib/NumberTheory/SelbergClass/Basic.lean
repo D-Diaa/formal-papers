@@ -714,28 +714,45 @@ def one : SelbergLFunction where
   logDerivCoeff _ := 0
 
 @[simp] theorem one_coeff (n : ℕ) : one.coeff n = if n = 1 then 1 else 0 := (rfl)
+
 @[simp] theorem one_funVal (s : ℂ) : one.funVal s = 1 := (rfl)
+
 @[simp] theorem one_poleOrder : one.poleOrder = 0 := (rfl)
+
 @[simp] theorem one_conductor : one.conductor = 1 := (rfl)
+
 @[simp] theorem one_numGamma : one.numGamma = 0 := (rfl)
+
 @[simp] theorem one_rootNumber : one.rootNumber = 1 := (rfl)
+
 @[simp] theorem one_logDerivCoeff (n : ℕ) : one.logDerivCoeff n = 0 := (rfl)
 
 @[simp] theorem one_degree : one.degree = 0 := by simp [degree_def]
+
 @[simp] theorem one_archLambdaProd : one.archLambdaProd = 1 := by simp [archLambdaProd_def]
+
 @[simp] theorem one_archHalfProd : one.archHalfProd = 1 := by simp [archHalfProd_def]
+
 @[simp] theorem one_structuralConductor : one.structuralConductor = 1 := by
   simp [structuralConductor_def]
+
 @[simp] theorem one_zeroCountCoeff : one.zeroCountCoeff = 0 := by simp [zeroCountCoeff_def]
+
 @[simp] theorem one_liAsymptoticConst : one.liAsymptoticConst = 0 := by simp [liAsymptoticConst_def]
+
 @[simp] theorem one_zeroCountMainTerm (T : ℝ) : one.zeroCountMainTerm T = 0 := by
   simp [zeroCountMainTerm_def]
+
 @[simp] theorem one_genVonMangoldt (n : ℕ) : one.genVonMangoldt n = 0 := by
   simp [genVonMangoldt_def]
+
 @[simp] theorem one_chebyshevPsi (x : ℝ) : one.chebyshevPsi x = 0 := by simp [chebyshevPsi_def]
+
 @[simp] theorem one_gammaFactor (s : ℂ) : one.gammaFactor s = 1 := by simp [gammaFactor_def]
+
 @[simp] theorem one_rawPhiFunction (s : ℂ) : one.rawPhiFunction s = 1 := by
   simp [rawPhiFunction_def]
+
 @[simp] theorem one_rawXiFunction (s : ℂ) : one.rawXiFunction s = 1 := by simp [rawXiFunction_def]
 
 /-- The completed function $\Phi_1(s)$ of the trivial element is identically $1$. -/
@@ -829,15 +846,23 @@ noncomputable def riemannZeta : SelbergLFunction where
   logDerivCoeff n := (ArithmeticFunction.vonMangoldt n : ℂ) / (Real.log n : ℂ)
 
 @[simp] theorem riemannZeta_coeff (n : ℕ) : riemannZeta.coeff n = if n = 0 then 0 else 1 := (rfl)
+
 @[simp] theorem riemannZeta_funVal (s : ℂ) : riemannZeta.funVal s = _root_.riemannZeta s := (rfl)
+
 @[simp] theorem riemannZeta_poleOrder : riemannZeta.poleOrder = 1 := (rfl)
+
 @[simp] theorem riemannZeta_conductor : riemannZeta.conductor = Real.pi ^ (-(1 / 2 : ℝ)) := (rfl)
+
 @[simp] theorem riemannZeta_numGamma : riemannZeta.numGamma = 1 := (rfl)
+
 @[simp] theorem riemannZeta_gammaScale (j : Fin riemannZeta.numGamma) :
     riemannZeta.gammaScale j = 1 / 2 := (rfl)
+
 @[simp] theorem riemannZeta_gammaShift (j : Fin riemannZeta.numGamma) :
     riemannZeta.gammaShift j = 0 := (rfl)
+
 @[simp] theorem riemannZeta_rootNumber : riemannZeta.rootNumber = 1 := (rfl)
+
 @[simp] theorem riemannZeta_logDerivCoeff (n : ℕ) :
     riemannZeta.logDerivCoeff n = (ArithmeticFunction.vonMangoldt n : ℂ) / (Real.log n : ℂ) :=
   (rfl)

@@ -90,33 +90,47 @@ section Algebra
 
 /-- Coercion from `SmoothFun` to functions `UnitAddCircle → ℂ`. -/
 instance instCoeFun : CoeFun SmoothFun (fun _ ↦ UnitAddCircle → ℂ) := ⟨SmoothFun.toFun⟩
+
 @[simp] theorem coe_mk (f : UnitAddCircle → ℂ)
     (hf : ContDiff ℝ ∞ (fun x : ℝ ↦ f (x : UnitAddCircle))) : ⇑(SmoothFun.mk f hf) = f := rfl
+
 theorem ext_of_forall {f g : SmoothFun} (h : ∀ x : UnitAddCircle, f x = g x) : f = g :=
   SmoothFun.ext (funext h)
+
 /-- The lift of a smooth function on `UnitAddCircle` to `ℝ` is `C^∞`. -/
 theorem smooth (f : SmoothFun) : ContDiff ℝ ∞ (fun x : ℝ ↦ f (x : UnitAddCircle)) := f.smooth'
+
 /-- The lift of a smooth function on `UnitAddCircle` is `1`-periodic. -/
 theorem periodic_lift (f : SmoothFun) :
     Function.Periodic (fun x : ℝ ↦ f (x : UnitAddCircle)) 1 := fun _ ↦ by
   simp only [AddCircle.coe_add_period]
+
 /-- The `j`-th derivative of the lift of a smooth function is `1`-periodic. -/
 theorem periodic_iteratedDeriv (f : SmoothFun) (j : ℕ) :
     Function.Periodic (iteratedDeriv j (fun x : ℝ ↦ f (x : UnitAddCircle))) 1 :=
   (periodic_lift f).iteratedDeriv j
+
 /-- Zero smooth function on `UnitAddCircle`. -/
 instance instZero : Zero SmoothFun where zero := ⟨0, contDiff_const⟩
+
 /-- Inhabited instance for `SmoothFun`. -/
 instance instInhabited : Inhabited SmoothFun := ⟨0⟩
+
 @[simp] theorem coe_zero : ((0 : SmoothFun) : UnitAddCircle → ℂ) = 0 := rfl
+
 /-- Pointwise addition of smooth functions on `UnitAddCircle`. -/
 instance instAdd : Add SmoothFun where add f g := ⟨f.toFun + g.toFun, f.smooth'.add g.smooth'⟩
+
 @[simp] theorem coe_add (f g : SmoothFun) : ((f + g : SmoothFun) : UnitAddCircle → ℂ) = f + g := rfl
+
 /-- Pointwise negation of smooth functions on `UnitAddCircle`. -/
 instance instNeg : Neg SmoothFun where neg f := ⟨-f.toFun, f.smooth'.neg⟩
+
 @[simp] theorem coe_neg (f : SmoothFun) : ((-f : SmoothFun) : UnitAddCircle → ℂ) = -f := rfl
+
 /-- Pointwise subtraction of smooth functions on `UnitAddCircle`. -/
 instance instSub : Sub SmoothFun where sub f g := ⟨f.toFun - g.toFun, f.smooth'.sub g.smooth'⟩
+
 @[simp] theorem coe_sub (f g : SmoothFun) : ((f - g : SmoothFun) : UnitAddCircle → ℂ) = f - g := rfl
 
 /-- Pointwise scalar multiplication of smooth functions on `UnitAddCircle`. -/
@@ -164,10 +178,13 @@ instance instIsScalarTower {R₁ R₂ : Type*} [SMul R₁ R₂]
 /-- Every smooth function on `UnitAddCircle` is continuous. -/
 @[fun_prop] protected theorem continuous (f : SmoothFun) : Continuous f :=
   (QuotientAddGroup.isQuotientMap_mk _).continuous_iff.mpr f.smooth'.continuous
+
 /-- View a smooth function on `UnitAddCircle` as a bundled continuous map `C(UnitAddCircle, ℂ)`. -/
 def toContinuousMap (f : SmoothFun) : C(UnitAddCircle, ℂ) := ⟨f, f.continuous⟩
+
 @[simp] theorem toContinuousMap_apply (f : SmoothFun) (x : UnitAddCircle) :
     f.toContinuousMap x = f x := rfl
+
 /-- Every smooth function on `UnitAddCircle` is integrable with respect to normalized Haar
 measure `haarAddCircle (T := 1)`. -/
 protected theorem integrable (f : SmoothFun) :
@@ -235,11 +252,13 @@ noncomputable def derivSeminorm (j : ℕ) : Seminorm ℂ SmoothFun where
 theorem norm_iteratedDeriv_le_derivSeminorm (j : ℕ) (f : SmoothFun) (x : ℝ) :
     ‖iteratedDeriv j (fun t : ℝ ↦ f (t : UnitAddCircle)) x‖ ≤ derivSeminorm j f :=
   le_csSup (bddAbove_range_norm_iteratedDeriv f j) ⟨x, rfl⟩
+
 theorem derivSeminorm_le_iff (j : ℕ) (f : SmoothFun) {M : ℝ} :
     derivSeminorm j f ≤ M ↔
       ∀ x : ℝ, ‖iteratedDeriv j (fun t : ℝ ↦ f (t : UnitAddCircle)) x‖ ≤ M :=
   ⟨fun h x ↦ (norm_iteratedDeriv_le_derivSeminorm j f x).trans h,
    fun h ↦ csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact h x)⟩
+
 theorem norm_apply_le_derivSeminorm_zero (f : SmoothFun) (z : UnitAddCircle) :
     ‖f z‖ ≤ derivSeminorm 0 f := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective z
@@ -248,17 +267,21 @@ theorem norm_apply_le_derivSeminorm_zero (f : SmoothFun) (z : UnitAddCircle) :
 /-- The `C^k` seminorm on `SmoothFun`, given by `max_{0 ≤ j ≤ k} derivSeminorm j`. -/
 noncomputable def ckSeminorm (k : ℕ) : Seminorm ℂ SmoothFun :=
   (Finset.range (k + 1)).sup derivSeminorm
+
 /-- The `C^k` seminorm family on `SmoothFun` is monotone increasing in `k`. -/
 theorem monotone_ckSeminorm : Monotone ckSeminorm := fun _ _ hkm ↦
   Finset.sup_mono (Finset.range_mono (Nat.add_le_add_right hkm 1))
+
 theorem derivSeminorm_le_ckSeminorm {j k : ℕ} (hjk : j ≤ k) (f : SmoothFun) :
     derivSeminorm j f ≤ ckSeminorm k f :=
   (Finset.le_sup (f := derivSeminorm) (Finset.mem_range.mpr (Nat.lt_succ_of_le hjk))) f
+
 theorem ckSeminorm_le_iff (k : ℕ) (f : SmoothFun) {M : ℝ} (hM : 0 ≤ M) :
     ckSeminorm k f ≤ M ↔ ∀ j ≤ k, derivSeminorm j f ≤ M :=
   ⟨fun h _ hj ↦ (derivSeminorm_le_ckSeminorm hj f).trans h,
    fun h ↦ Seminorm.finset_sup_apply_le hM fun j hj ↦
      h j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))⟩
+
 theorem norm_apply_le_ckSeminorm_zero (f : SmoothFun) (z : UnitAddCircle) :
     ‖f z‖ ≤ ckSeminorm 0 f :=
   (norm_apply_le_derivSeminorm_zero f z).trans (derivSeminorm_le_ckSeminorm le_rfl f)
@@ -266,18 +289,23 @@ theorem norm_apply_le_ckSeminorm_zero (f : SmoothFun) (z : UnitAddCircle) :
 /-- Uniform structure on `SmoothFun` generated by the smooth `C^k` seminorm family `ckSeminorm`. -/
 noncomputable instance instUniformSpace : UniformSpace SmoothFun :=
   ⨅ k : ℕ, (ckSeminorm k).toSeminormedAddCommGroup.toUniformSpace
+
 /-- `SmoothFun` is a uniform additive group. -/
 instance instIsUniformAddGroup : IsUniformAddGroup SmoothFun :=
   isUniformAddGroup_iInf fun _ ↦ inferInstance
+
 /-- The topology of `SmoothFun` is generated by the `C^k` seminorm family `ckSeminorm`. -/
 theorem withSeminorms_ckSeminorm : WithSeminorms ckSeminorm :=
   (SeminormFamily.withSeminorms_iff_uniformSpace_eq_iInf ckSeminorm).mpr rfl
+
 /-- Scalar multiplication by `ℂ` is continuous on `SmoothFun`. -/
 instance instContinuousSMul : ContinuousSMul ℂ SmoothFun :=
   withSeminorms_ckSeminorm.continuousSMul
+
 /-- Scalar multiplication by `ℝ` is continuous on `SmoothFun`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ SmoothFun :=
   IsScalarTower.continuousSMul ℂ
+
 /-- `SmoothFun` is a locally convex space over `ℝ`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ SmoothFun :=
   withSeminorms_ckSeminorm.toLocallyConvexSpace
@@ -312,8 +340,10 @@ theorem contDiff_fourier_lift (m : ℤ) :
 
 /-- The `m`-th Fourier exponential mode `e_m(x) = e^{2π i m x}` as an element of `SmoothFun`. -/
 noncomputable def expMode (m : ℤ) : SmoothFun := ⟨fourier (T := 1) m, contDiff_fourier_lift m⟩
+
 @[simp] theorem expMode_apply (m : ℤ) (x : UnitAddCircle) :
     expMode m x = fourier (T := 1) m x := rfl
+
 theorem expMode_coe_apply (m : ℤ) (x : ℝ) :
     expMode m (x : UnitAddCircle) = Complex.exp (2 * Real.pi * Complex.I * m * x) := by
   rw [expMode_apply, fourier_coe_apply]; simp only [Complex.ofReal_one, div_one]
@@ -355,6 +385,7 @@ theorem ckSeminorm_expMode_zero (k : ℕ) : ckSeminorm k (expMode 0) = 1 :=
       rw [derivSeminorm_expMode]; cases j <;> simp)
     (by simpa only [derivSeminorm_expMode, pow_zero] using
       derivSeminorm_le_ckSeminorm (Nat.zero_le k) (expMode 0))
+
 /-- Upper bound for `ckSeminorm k (expMode m)`. -/
 theorem ckSeminorm_expMode_le (k : ℕ) (m : ℤ) :
     ckSeminorm k (expMode m) ≤ (1 + 2 * Real.pi * |(m : ℝ)|) ^ k :=
@@ -389,8 +420,10 @@ noncomputable def fourierCoeffCLM (m : ℤ) : StrongDual ℂ SmoothFun :=
 
 @[simp] theorem fourierCoeffCLM_apply (m : ℤ) (f : SmoothFun) :
     fourierCoeffCLM m f = fourierCoeff (T := 1) (f : UnitAddCircle → ℂ) m := rfl
+
 theorem norm_fourierCoeffCLM_le (m : ℤ) (f : SmoothFun) :
     ‖fourierCoeffCLM m f‖ ≤ ckSeminorm 0 f := norm_fourierCoeff_le_ckSeminorm_zero m f
+
 /-- Biorthogonality of the Fourier coefficient functionals and exponential modes. -/
 theorem fourierCoeffCLM_expMode (m n : ℤ) :
     fourierCoeffCLM m (expMode n) = if m = n then 1 else 0 := by
@@ -792,10 +825,12 @@ noncomputable def fourierCoeffEquiv :
 
 @[simp] theorem fourierCoeffEquiv_apply (f : SmoothFun) (n : ℕ) :
     fourierCoeffEquiv f n = fourierCoeffCLM (Equiv.intEquivNat.symm n) f := rfl
+
 @[simp] theorem fourierCoeffEquiv_symm_apply
     (c : KoetheSpace ℂ (lp (fun _ : ℕ ↦ ℂ) 1) rapidlyDecreasingMatrix) (z : UnitAddCircle) :
     fourierCoeffEquiv.symm c z =
       ∑' n : ℕ, c n • fourier (T := 1) (Equiv.intEquivNat.symm n) z := rfl
+
 /-- `SmoothFun` is complete in its smooth Fréchet uniformity. -/
 instance instCompleteSpace : CompleteSpace SmoothFun := by
   have hcomplete :
@@ -808,9 +843,11 @@ instance instCompleteSpace : CompleteSpace SmoothFun := by
       uniformContinuous_invFun := uniformContinuous_of_continuousAt_zero
         fourierCoeffEquiv.symm.toAddMonoidHom fourierCoeffEquiv.symm.continuous.continuousAt }
   exact e.completeSpace_iff.mpr hcomplete
+
 /-- `SmoothFun` is a Fréchet space over `ℂ`. -/
 theorem isFrechetSpace : IsFrechetSpace ℂ SmoothFun :=
   IsFrechetSpace.of_withSeminorms withSeminorms_ckSeminorm
+
 /-- `SmoothFun` is a nuclear locally convex space over `ℂ`. -/
 theorem isNuclearSpace : IsNuclearSpace ℂ SmoothFun :=
   have : IsNuclearSpace ℂ (KoetheSpace ℂ (lp (fun _ : ℕ ↦ ℂ) 1) rapidlyDecreasingMatrix) :=
@@ -954,6 +991,7 @@ noncomputable def toContinuousMapCLM : SmoothFun →L[ℂ] C(UnitAddCircle, ℂ)
 volume-1 Haar measure `haarAddCircle (T := 1)`. -/
 noncomputable def toL2CLM : SmoothFun →L[ℂ] MeasureTheory.Lp ℂ 2 (haarAddCircle (T := 1)) :=
   (ContinuousMap.toLp (E := ℂ) 2 (haarAddCircle (T := 1)) ℂ).comp toContinuousMapCLM
+
 /-- `toL2CLM` sends the `m`-th exponential mode `expMode m` to the `m`-th element of the
 orthonormal Fourier basis `fourierBasis (T := 1) m` of `L²(𝕋)`. -/
 theorem toL2CLM_expMode (m : ℤ) : toL2CLM (expMode m) = fourierBasis (T := 1) m := by
@@ -962,10 +1000,12 @@ theorem toL2CLM_expMode (m : ℤ) : toL2CLM (expMode m) = fourierBasis (T := 1) 
   change ContinuousMap.toLp (E := ℂ) 2 (haarAddCircle (T := 1)) ℂ (expMode m).toContinuousMap =
     fourierLp (T := 1) 2 m
   rw [hcm]
+
 /-- The embedding `toL2CLM : C^∞(𝕋) →L[ℂ] L²(𝕋)` is injective. -/
 theorem injective_toL2CLM : Function.Injective toL2CLM := fun _ _ hfg ↦
   ext_of_forall fun z ↦ DFunLike.congr_fun
     (ContinuousMap.toLp_injective (haarAddCircle (T := 1)) (p := 2) (𝕜 := ℂ) hfg) z
+
 /-- The image of `C^∞(𝕋)` under `toL2CLM` is dense in `L²(𝕋)`. -/
 theorem denseRange_toL2CLM : DenseRange toL2CLM := by
   have hspan_le : Submodule.span ℂ (Set.range (fourierLp (T := 1) 2)) ≤

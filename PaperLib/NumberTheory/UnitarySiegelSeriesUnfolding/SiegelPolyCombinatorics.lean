@@ -776,7 +776,7 @@ theorem siegelPoly_eval_primRep_sum (U : UnramifiedQuadEtale O F O_E E) {n k : �
 
 end SiegelPolyDef
 
-/-! ### Section 3: Closed-Form Siegel Polynomials for `n = 1` and `n = 2` -/
+/-! ### Section 3: Closed-Form `n = 1` Formula and Explicit `n = 2` Polynomial -/
 
 section ClosedForms
 
@@ -1186,8 +1186,8 @@ theorem siegelPoly_one_diag_pow (U : UnramifiedQuadEtale O F O_E E) (a : ℕ) :
 
 end RankOneBridge
 
-/-- Explicit closed-form local Hermitian Siegel polynomial for `n = 2` with elementary
-valuation exponents `a ≤ b` and quadratic sign `ε ∈ {1, -1}`. -/
+/-- Explicit `n = 2` polynomial `∑_{k=0}^a (q^3 X)^k ∑_{j=0}^{a+b-2k} (ε q^2 X)^j`
+associated with valuation exponents `a ≤ b` and quadratic sign `ε ∈ {1, -1}`. -/
 noncomputable def siegelPolyTwo (ε : ℤ) (q a b : ℕ) : Polynomial ℤ :=
   ∑ k ∈ Finset.range (a + 1),
     (Polynomial.C ((q : ℤ) ^ 3) * Polynomial.X) ^ k *

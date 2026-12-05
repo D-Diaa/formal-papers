@@ -241,43 +241,62 @@ def toSubmoduleEquiv : PeirceOne hc ≃ ↥(peirceOne ℝ c) where
 
 /-- Zero element of `PeirceOne hc`. -/
 instance instZero : Zero (PeirceOne hc) := ⟨⟨0, Submodule.zero_mem _⟩⟩
+
 /-- Multiplicative identity `c` of `PeirceOne hc`. -/
 instance instOne : One (PeirceOne hc) := ⟨⟨c, (mem_peirceOne_iff ℝ).mpr hc.eq⟩⟩
+
 /-- Addition on `PeirceOne hc` inherited from `J`. -/
 instance instAdd : Add (PeirceOne hc) :=
   ⟨fun x y ↦ ⟨x.val + y.val, Submodule.add_mem _ x.mem y.mem⟩⟩
+
 /-- Negation on `PeirceOne hc` inherited from `J`. -/
 instance instNeg : Neg (PeirceOne hc) := ⟨fun x ↦ ⟨-x.val, Submodule.neg_mem _ x.mem⟩⟩
+
 /-- Subtraction on `PeirceOne hc` inherited from `J`. -/
 instance instSub : Sub (PeirceOne hc) :=
   ⟨fun x y ↦ ⟨x.val - y.val, Submodule.sub_mem _ x.mem y.mem⟩⟩
+
 /-- Jordan multiplication on `PeirceOne hc` inherited from `J`. -/
 instance instMul : Mul (PeirceOne hc) :=
   ⟨fun x y ↦ ⟨x.val * y.val, mul_mem_peirceOne ℝ hc x.mem y.mem⟩⟩
+
 /-- Natural scalar multiplication on `PeirceOne hc`. -/
 instance instSMulNat : SMul ℕ (PeirceOne hc) :=
   ⟨fun n x ↦ ⟨n • x.val, Submodule.smul_of_tower_mem _ n x.mem⟩⟩
+
 /-- Integer scalar multiplication on `PeirceOne hc`. -/
 instance instSMulInt : SMul ℤ (PeirceOne hc) :=
   ⟨fun n x ↦ ⟨n • x.val, Submodule.smul_of_tower_mem _ n x.mem⟩⟩
+
 /-- Real scalar multiplication on `PeirceOne hc`. -/
 instance instSMulReal : SMul ℝ (PeirceOne hc) :=
   ⟨fun r x ↦ ⟨r • x.val, Submodule.smul_mem _ r x.mem⟩⟩
+
 /-- Norm on `PeirceOne hc` restricted from `J`. -/
 instance instNorm : Norm (PeirceOne hc) := ⟨fun x ↦ ‖x.val‖⟩
+
 /-- Distance on `PeirceOne hc` restricted from `J`. -/
 instance instDist : Dist (PeirceOne hc) := ⟨fun x y ↦ dist x.val y.val⟩
+
 /-- Inner product on `PeirceOne hc` restricted from `J`. -/
 instance instInner : Inner ℝ (PeirceOne hc) := ⟨fun x y ↦ ⟪x.val, y.val⟫_ℝ⟩
 
 @[simp, grind =] theorem zero_val : (0 : PeirceOne hc).val = 0 := rfl
+
 @[simp, grind =] theorem one_val : (1 : PeirceOne hc).val = c := rfl
+
 @[simp, grind =] theorem add_val (x y : PeirceOne hc) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : PeirceOne hc) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : PeirceOne hc) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem mul_val (x y : PeirceOne hc) : (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem smul_val (r : ℝ) (x : PeirceOne hc) : (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem norm_eq (x : PeirceOne hc) : ‖x‖ = ‖x.val‖ := rfl
+
 @[simp, grind =] theorem inner_eq (x y : PeirceOne hc) : ⟪x, y⟫_ℝ = ⟪x.val, y.val⟫_ℝ := rfl
 
 /-- `PeirceOne hc` is a Euclidean Jordan algebra with identity `c`. -/
@@ -441,7 +460,9 @@ def jordanPow (x : J) : ℕ → J
   | n + 1 => x * jordanPow x n
 
 @[simp, grind =] theorem jordanPow_zero (x : J) : jordanPow x 0 = 1 := rfl
+
 theorem jordanPow_one (x : J) : jordanPow x 1 = x := mul_one x
+
 @[simp, grind =] theorem jordanPow_succ (x : J) (n : ℕ) :
     jordanPow x (n + 1) = x * jordanPow x n := rfl
 

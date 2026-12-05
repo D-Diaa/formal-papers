@@ -86,18 +86,22 @@ variable {Ω : ℝ → ℝ} {s : ℝ} {h : ℝ → ℝ → ℝ} {lam : ℝ} {φ 
 lemma IsSolitaryAsymptoticExpansion.principal
     (hexp : IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem) :
     IsPrincipalDispersionEigenpair Ω s lam φ := hexp.1
+
 /-- Surface normalization $\varphi_1(1) = 1$ extracted from `IsSolitaryAsymptoticExpansion`. -/
 lemma IsSolitaryAsymptoticExpansion.phi_one
     (hexp : IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem) : φ 1 = 1 := hexp.2.1
+
 /-- Strict exponent gap $\lambda_1 < \lambda_1'$ extracted from `IsSolitaryAsymptoticExpansion`. -/
 lemma IsSolitaryAsymptoticExpansion.lam_lt_remRate
     (hexp : IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem) : lam < lam' := hexp.2.2.1
+
 /-- Strip decomposition formula extracted from `IsSolitaryAsymptoticExpansion`. -/
 lemma IsSolitaryAsymptoticExpansion.expansion
     (hexp : IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem) (q : ℝ) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) :
     h q p = laminarHeightProfile Ω s p + a * φ p * Real.exp (-lam * q) + rem q p :=
   hexp.2.2.2.1 q p hp
+
 /-- Uniform $O(e^{-\lambda_1' q})$ remainder $1$-jet bound extracted from
 `IsSolitaryAsymptoticExpansion`. -/
 lemma IsSolitaryAsymptoticExpansion.exists_rem_bound
@@ -117,17 +121,20 @@ theorem isSolitaryAsymptoticExpansion_irrotational_laminar {s : ℝ} (hs : 1 < s
   let hprinc := isPrincipalDispersionEigenpair_irrotational hs
   ⟨hprinc, irrotationalDispersionEigenfunction_one hs, by linarith [hprinc.lam_pos],
     fun _ _ _ ↦ by simp, 0, 0, le_rfl, fun _ _ _ _ ↦ by simp [stripDerivQ_apply, stripDerivP_apply]⟩
+
 /-- Existential non-vacuity witness for `IsSolitaryAsymptoticExpansion`. -/
 theorem exists_isSolitaryAsymptoticExpansion :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (lam : ℝ) (φ : ℝ → ℝ) (a lam' : ℝ) (rem : ℝ → ℝ → ℝ),
       IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem :=
   ⟨fun _ ↦ 0, 2, laminarStripHeight (fun _ ↦ 0) 2, _, _, _, _, _,
     isSolitaryAsymptoticExpansion_irrotational_laminar one_lt_two⟩
+
 /-- No quintuple with $\lambda_1 \le 0$ satisfies `IsSolitaryAsymptoticExpansion`. -/
 theorem not_isSolitaryAsymptoticExpansion_of_lam_le_zero (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ)
     {lam : ℝ} (hlam : lam ≤ 0) (φ : ℝ → ℝ) (a lam' : ℝ) (rem : ℝ → ℝ → ℝ) :
     ¬ IsSolitaryAsymptoticExpansion Ω s h lam φ a lam' rem :=
   fun hexp ↦ not_isPrincipalDispersionEigenpair_of_lam_le_zero Ω s hlam φ hexp.principal
+
 /-- Existential negative witness for `IsSolitaryAsymptoticExpansion`. -/
 theorem exists_not_isSolitaryAsymptoticExpansion :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (lam : ℝ) (φ : ℝ → ℝ) (a lam' : ℝ) (rem : ℝ → ℝ → ℝ),
@@ -140,12 +147,14 @@ def TendstoLaminarInStripAtInfty (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ �
   ∀ ε > 0, ∃ Q : ℝ, ∀ q : ℝ, Q ≤ |q| → ∀ p ∈ Icc (0 : ℝ) 1,
     |h q p - laminarHeightProfile Ω s p| < ε ∧ |stripDerivQ h q p| < ε ∧
       |stripDerivP h q p - laminarDerivProfile Ω s p| < ε
+
 /-- Definitional unfolding of `TendstoLaminarInStripAtInfty`. -/
 @[simp, grind =] lemma tendstoLaminarInStripAtInfty_iff (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) :
     TendstoLaminarInStripAtInfty Ω s h ↔
       ∀ ε > 0, ∃ Q : ℝ, ∀ q : ℝ, Q ≤ |q| → ∀ p ∈ Icc (0 : ℝ) 1,
         |h q p - laminarHeightProfile Ω s p| < ε ∧ |stripDerivQ h q p| < ε ∧
           |stripDerivP h q p - laminarDerivProfile Ω s p| < ε := Iff.rfl
+
 /-- Positive witness: `laminarStripHeight` trivially satisfies `TendstoLaminarInStripAtInfty`. -/
 theorem tendstoLaminarInStripAtInfty_laminarStripHeight {Ω : ℝ → ℝ}
     (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1)) {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
@@ -153,12 +162,14 @@ theorem tendstoLaminarInStripAtInfty_laminarStripHeight {Ω : ℝ → ℝ}
   ⟨0, fun q _ p hp ↦ by
     rw [laminarStripHeight_apply, stripDerivQ_laminarStripHeight,
       stripDerivP_laminarStripHeight hΩ hs q hp]; simp [hε]⟩
+
 /-- Existential non-vacuity witness for `TendstoLaminarInStripAtInfty`. -/
 theorem exists_tendstoLaminarInStripAtInfty :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ), TendstoLaminarInStripAtInfty Ω s h :=
   ⟨fun _ ↦ 0, 1, laminarStripHeight (fun _ ↦ 0) 1,
     tendstoLaminarInStripAtInfty_laminarStripHeight continuousOn_const
       ((isAdmissibleLaminarSpeed_zero_iff 1).mpr zero_lt_one)⟩
+
 /-- Negative witness: shifting `laminarStripHeight` upward by $1$ fails
 `TendstoLaminarInStripAtInfty`. -/
 theorem not_tendstoLaminarInStripAtInfty_add_one (Ω : ℝ → ℝ) (s : ℝ) :
@@ -167,6 +178,7 @@ theorem not_tendstoLaminarInStripAtInfty_add_one (Ω : ℝ → ℝ) (s : ℝ) :
   have hlt := (hQ (|Q| + 1) (by linarith [le_abs_self Q, le_abs_self (|Q| + 1)]) 0
     (left_mem_Icc.mpr zero_le_one)).1
   simp only [laminarStripHeight_apply, add_sub_cancel_left, abs_one] at hlt; norm_num at hlt
+
 /-- Existential negative witness for `TendstoLaminarInStripAtInfty`. -/
 theorem exists_not_tendstoLaminarInStripAtInfty :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ), ¬ TendstoLaminarInStripAtInfty Ω s h :=
@@ -178,6 +190,7 @@ def IsSymmetricMonotoneSolitaryOnStrip (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ →
   (∀ q : ℝ, ∀ p ∈ Icc (0 : ℝ) 1, h (2 * q₀ - q) p = h q p) ∧
     (∀ q : ℝ, ∀ p ∈ Ioc (0 : ℝ) 1, laminarHeightProfile Ω s p < h q p) ∧
     (∀ q > q₀, ∀ p ∈ Ioc (0 : ℝ) 1, stripDerivQ h q p < 0)
+
 /-- Definitional unfolding of `IsSymmetricMonotoneSolitaryOnStrip`. -/
 @[simp, grind =] lemma isSymmetricMonotoneSolitaryOnStrip_iff (Ω : ℝ → ℝ) (s : ℝ)
     (h : ℝ → ℝ → ℝ) (q₀ : ℝ) :
@@ -185,6 +198,7 @@ def IsSymmetricMonotoneSolitaryOnStrip (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ →
       (∀ q : ℝ, ∀ p ∈ Icc (0 : ℝ) 1, h (2 * q₀ - q) p = h q p) ∧
         (∀ q : ℝ, ∀ p ∈ Ioc (0 : ℝ) 1, laminarHeightProfile Ω s p < h q p) ∧
         (∀ q > q₀, ∀ p ∈ Ioc (0 : ℝ) 1, stripDerivQ h q p < 0) := Iff.rfl
+
 /-- Positive witness for `IsSymmetricMonotoneSolitaryOnStrip`: adding $p e^{-(q - q_0)^2}$ to
 `laminarHeightProfile`. -/
 theorem isSymmetricMonotoneSolitaryOnStrip_gaussian (Ω : ℝ → ℝ) (s q₀ : ℝ) :
@@ -202,16 +216,19 @@ theorem isSymmetricMonotoneSolitaryOnStrip_gaussian (Ω : ℝ → ℝ) (s q₀ :
   rw [stripDerivQ_apply, hd_full.deriv]
   linarith [mul_pos (mul_pos (mul_pos zero_lt_two hp.1) (sub_pos.mpr hq))
     (Real.exp_pos (-((q - q₀) ^ 2)))]
+
 /-- Existential non-vacuity witness for `IsSymmetricMonotoneSolitaryOnStrip`. -/
 theorem exists_isSymmetricMonotoneSolitaryOnStrip :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q₀ : ℝ), IsSymmetricMonotoneSolitaryOnStrip Ω s h q₀ :=
   ⟨fun _ ↦ 0, 1, _, 0, isSymmetricMonotoneSolitaryOnStrip_gaussian _ _ _⟩
+
 /-- Negative witness: `laminarStripHeight` never satisfies `IsSymmetricMonotoneSolitaryOnStrip`. -/
 theorem not_isSymmetricMonotoneSolitaryOnStrip_laminarStripHeight (Ω : ℝ → ℝ) (s q₀ : ℝ) :
     ¬ IsSymmetricMonotoneSolitaryOnStrip Ω s (laminarStripHeight Ω s) q₀ := by
   rintro ⟨_, _, hneg⟩
   have hlt := hneg (q₀ + 1) (by linarith) 1 ⟨zero_lt_one, le_rfl⟩
   rw [stripDerivQ_laminarStripHeight] at hlt; exact lt_irrefl 0 hlt
+
 /-- Existential negative witness for `IsSymmetricMonotoneSolitaryOnStrip`. -/
 theorem exists_not_isSymmetricMonotoneSolitaryOnStrip :
     ∃ (Ω : ℝ → ℝ) (s : ℝ) (h : ℝ → ℝ → ℝ) (q₀ : ℝ),
@@ -678,12 +695,14 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.stripDerivQ_crest
     (hsym : IsSymmetricMonotoneSolitaryOnStrip Ω s h q₀) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     stripDerivQ h q₀ p = 0 := by
   have h0 := hsym.stripDerivQ_two_mul_sub q₀ hp; rw [show 2 * q₀ - q₀ = q₀ by ring] at h0; linarith
+
 /-- Strict positivity $h_q(q, p) > 0$ to the left of the crest ($q < q_0$) for $p \in (0, 1]$. -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.stripDerivQ_pos_of_lt
     (hsym : IsSymmetricMonotoneSolitaryOnStrip Ω s h q₀) {q : ℝ} (hq : q < q₀) {p : ℝ}
     (hp : p ∈ Ioc (0 : ℝ) 1) : 0 < stripDerivQ h q p := by
   linarith [hsym.stripDerivQ_two_mul_sub q (Ioc_subset_Icc_self hp),
     hsym.2.2 (2 * q₀ - q) (by linarith) p hp]
+
 /-- Strict horizontal antitone decay of $q \mapsto h(q, p)$ on $[q_0, +\infty)$ for $p \in (0, 1]$.
 -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.strictAntiOn_right
@@ -694,6 +713,7 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.strictAntiOn_right
     (fun q _ ↦ (hasDerivAt_stripDerivQ_of_contDiffOn_one hh_c1
       (q := q) ⟨hp.1.le, hp.2⟩).continuousAt.continuousWithinAt)
     fun q hq ↦ by rw [interior_Ici] at hq; exact hsym.2.2 q hq p hp
+
 /-- Strict horizontal monotone growth of $q \mapsto h(q, p)$ on $(-\infty, q_0]$ for
 $p \in (0, 1]$. -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.strictMonoOn_left
@@ -704,6 +724,7 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.strictMonoOn_left
     (fun q _ ↦ (hasDerivAt_stripDerivQ_of_contDiffOn_one hh_c1
       (q := q) ⟨hp.1.le, hp.2⟩).continuousAt.continuousWithinAt)
     fun q hq ↦ by rw [interior_Iic] at hq; exact hsym.stripDerivQ_pos_of_lt hq hp
+
 /-- Strict global maximum $h(q, p) < h(q_0, p)$ at the crest $q_0$ for $q \ne q_0$,
 $p \in (0, 1]$. -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.lt_crest
@@ -713,6 +734,7 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.lt_crest
   rcases lt_or_gt_of_ne hq with hlt | hgt
   · exact hsym.strictMonoOn_left hh_c1 hp hlt.le le_rfl hlt
   · exact hsym.strictAntiOn_right hh_c1 hp le_rfl hgt.le hgt
+
 /-- Uniqueness of the symmetry crest coordinate $q_0 \in \mathbb{R}$. -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.crest_unique {q₁ q₂ : ℝ}
     (hsym₁ : IsSymmetricMonotoneSolitaryOnStrip Ω s h q₁)
@@ -721,6 +743,7 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.crest_unique {q₁ q₂ : ℝ}
   by_contra hne
   exact lt_asymm (hsym₁.lt_crest hh_c1 (Ne.symm hne) ⟨zero_lt_one, le_rfl⟩)
     (hsym₂.lt_crest hh_c1 hne ⟨zero_lt_one, le_rfl⟩)
+
 /-- Sharp free-surface supremum $\sup_{q \in \mathbb{R}} h(q, 1) = h(q_0, 1)$ at the crest $q_0$.
 -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.surface_sSup_eq
@@ -732,6 +755,7 @@ theorem IsSymmetricMonotoneSolitaryOnStrip.surface_sSup_eq
       rintro _ ⟨q, rfl⟩
       exact if hq : q = q₀ then hq ▸ le_rfl else (hsym.lt_crest hh_c1 hq ⟨zero_lt_one, le_rfl⟩).le)
     (fun _ hw ↦ ⟨h q₀ 1, ⟨q₀, rfl⟩, hw⟩)
+
 /-- Sharp free-surface infimum $\inf_{q \in \mathbb{R}} h(q, 1) = d(s)$ when
 $\lim_{q \to +\infty} h(q, 1) = d(s)$. -/
 theorem IsSymmetricMonotoneSolitaryOnStrip.surface_sInf_eq

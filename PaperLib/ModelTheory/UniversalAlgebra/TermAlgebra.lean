@@ -101,9 +101,11 @@ instance termStructure : L.Structure (L.Term α) where
 each term `t` to `t.realize v`. -/
 def evalHom {M : Type*} [L.Structure M] (v : α → M) : L.Term α →[L] M :=
   ⟨fun t ↦ t.realize v, fun _ _ ↦ rfl, fun _ _ h ↦ False.elim h⟩
+
 /-- Definitional equality for `Term.evalHom`. -/
 theorem evalHom_def {M : Type*} [L.Structure M] (v : α → M) :
     evalHom (L := L) v = ⟨fun t ↦ t.realize v, fun _ _ ↦ rfl, fun _ _ h ↦ False.elim h⟩ := rfl
+
 /-- Applying `Term.evalHom v` to a term `t` evaluates `t.realize v`. -/
 @[simp, grind =] theorem evalHom_apply {M : Type*} [L.Structure M] (v : α → M) (t : L.Term α) :
     evalHom v t = t.realize v := rfl
@@ -116,9 +118,11 @@ theorem evalHom_var {M : Type*} [L.Structure M] (v : α → M) (a : α) :
 `σ : α → L.Term β`, sending each term `t` to `t.subst σ`. -/
 def substHom (σ : α → L.Term β) : L.Term α →[L] L.Term β :=
   ⟨fun t ↦ t.subst σ, fun _ _ ↦ rfl, fun _ _ h ↦ False.elim h⟩
+
 /-- Definitional equality for `Term.substHom`. -/
 theorem substHom_def (σ : α → L.Term β) :
     substHom σ = ⟨fun t ↦ t.subst σ, fun _ _ ↦ rfl, fun _ _ h ↦ False.elim h⟩ := rfl
+
 /-- Applying `Term.substHom σ` to a term `t` computes `t.subst σ`. -/
 @[simp, grind =] theorem substHom_apply (σ : α → L.Term β) (t : L.Term α) :
     substHom σ t = t.subst σ := rfl
@@ -179,14 +183,17 @@ with inverse `Term.evalHom`. -/
 def homEquiv (L : Language.{u, v}) (α : Type*) (M : Type*) [L.Structure M] :
     (L.Term α →[L] M) ≃ (α → M) :=
   ⟨fun φ ↦ (φ : L.Term α → M) ∘ Term.var, evalHom, evalHom_comp_var_self, evalHom_comp_var⟩
+
 /-- Definitional equality for `Term.homEquiv`. -/
 theorem homEquiv_def (L : Language.{u, v}) (α : Type*) (M : Type*) [L.Structure M] :
     homEquiv L α M =
       ⟨fun φ ↦ (φ : L.Term α → M) ∘ Term.var, evalHom,
         evalHom_comp_var_self, evalHom_comp_var⟩ := rfl
+
 /-- Forward action of `Term.homEquiv`: evaluates `φ` at variable `Term.var a`. -/
 @[simp] theorem homEquiv_apply {M : Type*} [L.Structure M] (φ : L.Term α →[L] M) (a : α) :
     homEquiv L α M φ a = φ (Term.var a) := rfl
+
 /-- Inverse action of `Term.homEquiv`: lifts a valuation `v` to `Term.evalHom v`. -/
 @[simp] theorem homEquiv_symm_apply {M : Type*} [L.Structure M] (v : α → M) :
     (homEquiv L α M).symm v = evalHom v := rfl
@@ -238,9 +245,11 @@ abbrev Equation (L : Language.{u, v}) (α : Type*) := L.Term α × L.Term α
 `t₁.realize v = t₂.realize v` for every valuation `v : α → M`. -/
 def SatisfiesEquation (M : Type*) [L.Structure M] {α : Type*} (t₁ t₂ : L.Term α) : Prop :=
   ∀ v : α → M, t₁.realize v = t₂.realize v
+
 /-- Definitional equality for `SatisfiesEquation`. -/
 theorem satisfiesEquation_def (M : Type*) [L.Structure M] {α : Type*} (t₁ t₂ : L.Term α) :
     SatisfiesEquation M t₁ t₂ = (∀ v : α → M, t₁.realize v = t₂.realize v) := rfl
+
 /-- `SatisfiesEquation M t₁ t₂` holds iff `t₁` and `t₂` agree under every valuation `α → M`. -/
 @[simp, grind =] theorem satisfiesEquation_iff {M : Type*} [L.Structure M] {α : Type*}
     {t₁ t₂ : L.Term α} :
@@ -321,6 +330,7 @@ theorem SatisfiesEquation.punit {α : Type*} (t₁ t₂ : L.Term α) :
 /-- The universally closed sentence associated to finitary terms `t₁, t₂ : L.Term (Fin n)`. -/
 def equationSentence {n : ℕ} (t₁ t₂ : L.Term (Fin n)) : L.Sentence :=
   ((t₁.relabel Sum.inr).bdEqual (t₂.relabel Sum.inr)).alls
+
 /-- Definitional equality for `equationSentence`. -/
 theorem equationSentence_def {n : ℕ} (t₁ t₂ : L.Term (Fin n)) :
     equationSentence t₁ t₂ = ((t₁.relabel Sum.inr).bdEqual (t₂.relabel Sum.inr)).alls := rfl
@@ -347,10 +357,12 @@ variable {L : Language.{u, v}} {α : Type*}
 every `L`-endomorphism `ε : L.Term α →[L] L.Term α`. -/
 def IsFullyInvariant (c : L.Congruence (L.Term α)) : Prop :=
   ∀ (ε : L.Term α →[L] L.Term α) ⦃t₁ t₂ : L.Term α⦄, c t₁ t₂ → c (ε t₁) (ε t₂)
+
 /-- Definitional equality for `Congruence.IsFullyInvariant`. -/
 theorem isFullyInvariant_def (c : L.Congruence (L.Term α)) :
     c.IsFullyInvariant =
       ∀ (ε : L.Term α →[L] L.Term α) ⦃t₁ t₂ : L.Term α⦄, c t₁ t₂ → c (ε t₁) (ε t₂) := rfl
+
 /-- A congruence on `L.Term α` is fully invariant iff every `L`-endomorphism of `L.Term α`
 preserves it. -/
 @[grind =] theorem isFullyInvariant_iff {c : L.Congruence (L.Term α)} :
@@ -419,11 +431,13 @@ def equationalCongruence (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α 
          fun h₁ h₂ A hA ↦ (h₁ A hA).trans (h₂ A hA)⟩ }
   fun_equiv' := fun {_} f {_ _} h A hA v ↦
     congrArg (Structure.funMap f) (funext fun i ↦ h i A hA v)
+
 /-- Definitional equality for the underlying relation of `equationalCongruence`. -/
 theorem equationalCongruence_def (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (α : Type w') :
     (equationalCongruence K α : L.Term α → L.Term α → Prop) =
       fun t₁ t₂ ↦ ∀ A ∈ K, SatisfiesEquation A t₁ t₂ := rfl
+
 /-- Two terms are related by `equationalCongruence K α` iff every `A ∈ K` satisfies `t₁ ≈ t₂`. -/
 @[simp, grind =] theorem equationalCongruence_rel
     {K : Set (CategoryTheory.Bundled.{w} L.Structure)} {α : Type w'} {t₁ t₂ : L.Term α} :
@@ -496,6 +510,7 @@ instance instStructureFreeAlgebra (K : Set (CategoryTheory.Bundled.{w} L.Structu
 /-- Canonical surjective quotient `L`-homomorphism `L.Term α →[L] FreeAlgebra K α`. -/
 def quotMk (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     L.Term α →[L] FreeAlgebra K α := (equationalCongruence K α).quotMk
+
 /-- Definitional equality for `FreeAlgebra.quotMk`. -/
 theorem quotMk_def (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     quotMk K α = (equationalCongruence K α).quotMk := rfl
@@ -503,12 +518,14 @@ theorem quotMk_def (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type
 /-- The canonical quotient homomorphism `FreeAlgebra.quotMk K α` is surjective. -/
 theorem quotMk_surjective (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     Function.Surjective (quotMk K α) := (equationalCongruence K α).quotMk_surjective
+
 /-- Two terms map to equal elements of `FreeAlgebra K α` iff they are related by
 `equationalCongruence K α`. -/
 @[simp, grind =] theorem quotMk_eq_iff {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {α : Type w'} {t₁ t₂ : L.Term α} :
     quotMk K α t₁ = quotMk K α t₂ ↔ equationalCongruence K α t₁ t₂ :=
   (equationalCongruence K α).quotMk_eq_iff
+
 /-- The kernel congruence of `FreeAlgebra.quotMk K α` is `equationalCongruence K α`. -/
 @[simp] theorem ker_quotMk (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     Congruence.ker (quotMk K α) = equationalCongruence K α :=
@@ -518,12 +535,15 @@ theorem quotMk_surjective (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α
 `quotMk K α (Term.var a)`. -/
 def iot (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') (a : α) :
     FreeAlgebra K α := quotMk K α (Term.var a)
+
 /-- Definitional equality for `FreeAlgebra.iot`. -/
 theorem iot_def (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     iot K α = quotMk K α ∘ Term.var := rfl
+
 /-- Applying `FreeAlgebra.quotMk K α` to `Term.var a` yields `FreeAlgebra.iot K α a`. -/
 @[simp, grind =] theorem quotMk_var {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {α : Type w'} (a : α) : quotMk K α (Term.var a) = iot K α a := rfl
+
 /-- Composing `FreeAlgebra.quotMk K α` with `Term.var` yields `FreeAlgebra.iot K α`. -/
 @[simp] theorem quotMk_comp_var (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (α : Type w') : (quotMk K α : L.Term α → FreeAlgebra K α) ∘ Term.var = iot K α := rfl
@@ -571,28 +591,33 @@ def lift
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (v : α → B) : FreeAlgebra K α →[L] B :=
   (equationalCongruence K α).lift (Term.evalHom v) fun _ _ ht ↦ hB ht v
+
 /-- Definitional equality for `FreeAlgebra.lift`. -/
 theorem lift_def
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (v : α → B) :
     lift hB v = (equationalCongruence K α).lift (Term.evalHom v) fun _ _ ht ↦ hB ht v := rfl
+
 /-- Evaluating `FreeAlgebra.lift hB v` on a quotient class `quotMk K α t` yields `t.realize v`. -/
 @[simp, grind =] theorem lift_quotMk
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (v : α → B) (t : L.Term α) : lift hB v (quotMk K α t) = t.realize v := rfl
+
 /-- Evaluating `FreeAlgebra.lift hB v` on a generator `iot K α a` yields `v a`. -/
 @[simp, grind =] theorem lift_iot
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (v : α → B) (a : α) : lift hB v (iot K α a) = v a := rfl
+
 /-- Pre-composing `FreeAlgebra.lift hB v` with `quotMk K α` yields `Term.evalHom v`. -/
 @[simp] theorem lift_comp_quotMk
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (v : α → B) : (lift hB v).comp (quotMk K α) = Term.evalHom v :=
   (equationalCongruence K α).lift_comp_quotMk _ _
+
 /-- Restricting `FreeAlgebra.lift hB v` along the generator map `iot K α` recovers `v`. -/
 @[simp] theorem lift_comp_iot
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
@@ -638,6 +663,7 @@ def liftEquiv
     (FreeAlgebra K α →[L] B) ≃ (α → B) :=
   ⟨fun ψ ↦ (ψ : FreeAlgebra K α → B) ∘ iot K α, lift hB,
     fun _ ↦ (lift_unique hB rfl).symm, fun _ ↦ rfl⟩
+
 /-- Definitional equality for `FreeAlgebra.liftEquiv`. -/
 theorem liftEquiv_def
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
@@ -645,11 +671,13 @@ theorem liftEquiv_def
     liftEquiv hB =
       ⟨fun ψ ↦ (ψ : FreeAlgebra K α → B) ∘ iot K α, lift hB,
         fun _ ↦ (lift_unique hB rfl).symm, fun _ ↦ rfl⟩ := rfl
+
 /-- Forward action of `FreeAlgebra.liftEquiv`: evaluates `ψ` on generator `iot K α a`. -/
 @[simp] theorem liftEquiv_apply
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
       equationalCongruence K α t₁ t₂ → SatisfiesEquation B t₁ t₂)
     (ψ : FreeAlgebra K α →[L] B) (a : α) : liftEquiv hB ψ a = ψ (iot K α a) := rfl
+
 /-- Inverse action of `FreeAlgebra.liftEquiv`: lifts a valuation `v` via `FreeAlgebra.lift hB v`. -/
 @[simp] theorem liftEquiv_symm_apply
     (hB : ∀ ⦃t₁ t₂ : L.Term α⦄,
@@ -662,15 +690,18 @@ end UniversalProperty
 def liftOfMem {K : Set (CategoryTheory.Bundled.{w} L.Structure)} {α : Type w'} {B : Type w}
     [L.Structure B] (hBK : CategoryTheory.Bundled.of (c := L.Structure) B ∈ K) (v : α → B) :
     FreeAlgebra K α →[L] B := lift (fun _ _ ht ↦ ht _ hBK) v
+
 /-- Definitional equality for `FreeAlgebra.liftOfMem`. -/
 theorem liftOfMem_def {K : Set (CategoryTheory.Bundled.{w} L.Structure)} {α : Type w'}
     {B : Type w} [L.Structure B] (hBK : CategoryTheory.Bundled.of (c := L.Structure) B ∈ K)
     (v : α → B) : liftOfMem hBK v = lift (fun _ _ ht ↦ ht _ hBK) v := rfl
+
 /-- Evaluating `FreeAlgebra.liftOfMem hBK v` on `quotMk K α t` yields `t.realize v`. -/
 @[simp, grind =] theorem liftOfMem_quotMk {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {α : Type w'} {B : Type w} [L.Structure B]
     (hBK : CategoryTheory.Bundled.of (c := L.Structure) B ∈ K) (v : α → B) (t : L.Term α) :
     liftOfMem hBK v (quotMk K α t) = t.realize v := rfl
+
 /-- Evaluating `FreeAlgebra.liftOfMem hBK v` on generator `iot K α a` yields `v a`. -/
 @[simp, grind =] theorem liftOfMem_iot {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {α : Type w'} {B : Type w} [L.Structure B]
@@ -752,17 +783,20 @@ noncomputable def residualHom (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     FreeAlgebra K α →[L] ∀ j : SeparatingIdx K α, separatingStruct K α j :=
   (equationalCongruence K α).lift (Hom.pi fun j ↦ Term.evalHom (separatingVal K α j))
     fun _ _ ht ↦ funext fun j ↦ ht _ (separatingStruct_mem K α j) (separatingVal K α j)
+
 /-- Definitional equality for `FreeAlgebra.residualHom`. -/
 theorem residualHom_def (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     residualHom K α =
       (equationalCongruence K α).lift (Hom.pi fun j ↦ Term.evalHom (separatingVal K α j))
         (fun _ _ ht ↦ funext fun j ↦
           ht _ (separatingStruct_mem K α j) (separatingVal K α j)) := rfl
+
 /-- Coordinate `j` of `residualHom K α (quotMk K α t)` evaluates `t` at `separatingVal K α j`. -/
 @[simp, grind =] theorem residualHom_quotMk_apply
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w')
     (t : L.Term α) (j : SeparatingIdx K α) :
     residualHom K α (quotMk K α t) j = t.realize (separatingVal K α j) := rfl
+
 /-- Coordinate `j` of `residualHom K α (iot K α a)` equals `separatingVal K α j a`. -/
 @[simp, grind =] theorem residualHom_iot_apply
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w')
@@ -786,17 +820,20 @@ noncomputable def residualEmbedding [L.IsAlgebraic]
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     FreeAlgebra K α ↪[L] ∀ j : SeparatingIdx K α, separatingStruct K α j :=
   Embedding.ofInjective (residualHom_injective K α)
+
 /-- The underlying `L`-homomorphism of `FreeAlgebra.residualEmbedding K α` is `residualHom K α`. -/
 theorem residualEmbedding_def [L.IsAlgebraic]
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w') :
     (residualEmbedding K α).toHom = residualHom K α :=
   Embedding.ofInjective_toHom _
+
 /-- Coordinate `j` of `residualEmbedding K α (quotMk K α t)` evaluates `t` at
 `separatingVal K α j`. -/
 @[simp, grind =] theorem residualEmbedding_quotMk_apply [L.IsAlgebraic]
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w')
     (t : L.Term α) (j : SeparatingIdx K α) :
     residualEmbedding K α (quotMk K α t) j = t.realize (separatingVal K α j) := rfl
+
 /-- Coordinate `j` of `residualEmbedding K α (iot K α a)` equals `separatingVal K α j a`. -/
 @[simp, grind =] theorem residualEmbedding_iot_apply [L.IsAlgebraic]
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) (α : Type w')
@@ -813,6 +850,7 @@ section RingWitnesses
 
 /-- Left-hand side `x₀ * x₁` of the multiplicative commutativity identity in `Language.ring`. -/
 def ringMulCommLHS : Language.ring.Term (Fin 2) := Term.var 0 * Term.var 1
+
 /-- Definitional equality for `ringMulCommLHS`. -/
 theorem ringMulCommLHS_def :
     ringMulCommLHS = (Term.var 0 * Term.var 1 : Language.ring.Term (Fin 2)) := rfl
@@ -820,6 +858,7 @@ theorem ringMulCommLHS_def :
 /-- Right-hand side `x₁ * x₀` of the multiplicative commutativity identity in
 `Language.ring`. -/
 def ringMulCommRHS : Language.ring.Term (Fin 2) := Term.var 1 * Term.var 0
+
 /-- Definitional equality for `ringMulCommRHS`. -/
 theorem ringMulCommRHS_def :
     ringMulCommRHS = (Term.var 1 * Term.var 0 : Language.ring.Term (Fin 2)) := rfl

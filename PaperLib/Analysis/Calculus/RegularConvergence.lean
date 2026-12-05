@@ -353,6 +353,7 @@ private lemma frobenius_two_sum_eq {D : ℕ}
   rw [← e.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   congr 3; ext m k; fin_cases m <;> rfl
+
 private lemma frobenius_three_sum_eq {D : ℕ}
     (M : ContinuousMultilinearMap ℝ (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin D)) F) :
     (∑ r : Fin 3 → Fin D, ‖M fun m ↦ EuclideanSpace.single (r m) 1‖ ^ 2) =
@@ -366,6 +367,7 @@ private lemma frobenius_three_sum_eq {D : ℕ}
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
   congr 3; ext m k; fin_cases m <;> rfl
+
 private lemma frobenius_two_coord_eq {D : ℕ} {f : EuclideanSpace ℝ (Fin D) → F}
     {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 2 f x) :
     Real.sqrt (∑ i : Fin D, ∑ j : Fin D,
@@ -376,6 +378,7 @@ private lemma frobenius_two_coord_eq {D : ℕ} {f : EuclideanSpace ℝ (Fin D) �
   have harg : (fun m : Fin [i, j].length ↦ EuclideanSpace.single ([i, j].get m) (1 : ℝ)) =
       ![EuclideanSpace.single i 1, EuclideanSpace.single j 1] := by ext m k; fin_cases m <;> rfl
   rw [harg]; rfl
+
 private lemma frobenius_three_coord_eq {D : ℕ} {f : EuclideanSpace ℝ (Fin D) → F}
     {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 3 f x) :
     Real.sqrt (∑ i : Fin D, ∑ j : Fin D, ∑ l : Fin D,
@@ -398,6 +401,7 @@ theorem norm_iteratedFDeriv_two_le_frobenius {D : ℕ} (f : EuclideanSpace ℝ (
     ‖iteratedFDeriv ℝ 2 f x‖ ≤ Real.sqrt (∑ i : Fin D, ∑ j : Fin D,
       ‖iteratedFDeriv ℝ 2 f x ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]‖ ^ 2) := by
   simpa only [frobenius_two_sum_eq] using (iteratedFDeriv ℝ 2 f x).norm_le_sqrt_sum_single
+
 /-- **Second-order Frobenius-to-operator bound on `ℝ^D`**. -/
 theorem frobenius_le_norm_iteratedFDeriv_two {D : ℕ} (f : EuclideanSpace ℝ (Fin D) → F)
     (x : EuclideanSpace ℝ (Fin D)) :
@@ -406,6 +410,7 @@ theorem frobenius_le_norm_iteratedFDeriv_two {D : ℕ} (f : EuclideanSpace ℝ (
       D * ‖iteratedFDeriv ℝ 2 f x‖ := by
   simpa only [frobenius_two_sum_eq, Real.sqrt_sq (Nat.cast_nonneg D)] using
     (iteratedFDeriv ℝ 2 f x).sqrt_sum_single_le_norm
+
 /-- **Third-order operator-to-Frobenius upper bound on `ℝ^D`**. -/
 theorem norm_iteratedFDeriv_three_le_frobenius {D : ℕ} (f : EuclideanSpace ℝ (Fin D) → F)
     (x : EuclideanSpace ℝ (Fin D)) :
@@ -414,6 +419,7 @@ theorem norm_iteratedFDeriv_three_le_frobenius {D : ℕ} (f : EuclideanSpace ℝ
         ![EuclideanSpace.single i 1, EuclideanSpace.single j 1,
           EuclideanSpace.single l 1]‖ ^ 2) := by
   simpa only [frobenius_three_sum_eq] using (iteratedFDeriv ℝ 3 f x).norm_le_sqrt_sum_single
+
 /-- **Third-order Frobenius-to-operator bound on `ℝ^D`**. -/
 theorem frobenius_le_norm_iteratedFDeriv_three {D : ℕ} (f : EuclideanSpace ℝ (Fin D) → F)
     (x : EuclideanSpace ℝ (Fin D)) :
@@ -423,24 +429,28 @@ theorem frobenius_le_norm_iteratedFDeriv_three {D : ℕ} (f : EuclideanSpace ℝ
           EuclideanSpace.single l 1]‖ ^ 2) ≤
       Real.sqrt ((D : ℝ) ^ 3) * ‖iteratedFDeriv ℝ 3 f x‖ := by
   simpa only [frobenius_three_sum_eq] using (iteratedFDeriv ℝ 3 f x).sqrt_sum_single_le_norm
+
 /-- Coordinate-partial-derivative form of `norm_iteratedFDeriv_two_le_frobenius` at a `C²` point. -/
 theorem norm_iteratedFDeriv_two_le_frobenius_coordinateDeriv {D : ℕ}
     {f : EuclideanSpace ℝ (Fin D) → F} {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 2 f x) :
     ‖iteratedFDeriv ℝ 2 f x‖ ≤
       Real.sqrt (∑ i : Fin D, ∑ j : Fin D, ‖TauCeti.coordinateDeriv [i, j] f x‖ ^ 2) :=
   frobenius_two_coord_eq hf ▸ norm_iteratedFDeriv_two_le_frobenius f x
+
 /-- Coordinate-partial-derivative form of `frobenius_le_norm_iteratedFDeriv_two` at a `C²` point. -/
 theorem frobenius_coordinateDeriv_le_norm_iteratedFDeriv_two {D : ℕ}
     {f : EuclideanSpace ℝ (Fin D) → F} {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 2 f x) :
     Real.sqrt (∑ i : Fin D, ∑ j : Fin D, ‖TauCeti.coordinateDeriv [i, j] f x‖ ^ 2) ≤
       D * ‖iteratedFDeriv ℝ 2 f x‖ :=
   frobenius_two_coord_eq hf ▸ frobenius_le_norm_iteratedFDeriv_two f x
+
 /-- Coordinate-partial-derivative form of `norm_iteratedFDeriv_three_le_frobenius`. -/
 theorem norm_iteratedFDeriv_three_le_frobenius_coordinateDeriv {D : ℕ}
     {f : EuclideanSpace ℝ (Fin D) → F} {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 3 f x) :
     ‖iteratedFDeriv ℝ 3 f x‖ ≤ Real.sqrt (∑ i : Fin D, ∑ j : Fin D, ∑ l : Fin D,
       ‖TauCeti.coordinateDeriv [i, j, l] f x‖ ^ 2) :=
   frobenius_three_coord_eq hf ▸ norm_iteratedFDeriv_three_le_frobenius f x
+
 /-- Coordinate-partial-derivative form of `frobenius_le_norm_iteratedFDeriv_three`. -/
 theorem frobenius_coordinateDeriv_le_norm_iteratedFDeriv_three {D : ℕ}
     {f : EuclideanSpace ℝ (Fin D) → F} {x : EuclideanSpace ℝ (Fin D)} (hf : ContDiffAt ℝ 3 f x) :
@@ -464,6 +474,7 @@ private lemma step_smul_mem_ball_of_le {V : Type*} [NormedAddCommGroup V] [Norme
       _ = r := div_mul_cancel₀ r (by positivity)
   exact ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hnorm,
     by simpa [Metric.mem_ball, dist_eq_norm, sub_eq_add_neg] using hnorm⟩
+
 private lemma norm_sub_fderiv_smul_le_of_ball {V F : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     {E : Set V} {u : V → F} {x d : V} {r h C : ℝ} (hE : IsOpen E) (hu : ContDiffOn ℝ 2 u E)
@@ -730,6 +741,7 @@ private lemma uniformlyBounded_of_equiLipschitzOn_of_bddAbove_at {V G : Type*}
     _ ≤ ‖h n x₀‖ + ‖h n x - h n x₀‖ := norm_add_le _ _
     _ ≤ B₀ + L * ‖x - x₀‖ := add_le_add (hB₀ ⟨n, rfl⟩) (hLip n x hx x₀ hx₀)
     _ ≤ B₀ + L * R := by gcongr
+
 private lemma tendstoUniformlyOn_compact_of_balls {V W : Type*} [PseudoMetricSpace V]
     [UniformSpace W] {K : Set V} (hK : IsCompact K) (r : ∀ x ∈ K, ℝ)
     (hr_pos : ∀ x (hx : x ∈ K), 0 < r x hx) {F_seq : ℕ → V → W} {G_lim : V → W}
@@ -859,12 +871,15 @@ end RegularConvergence
 
 section Witnesses
 private abbrev Planar2 := EuclideanSpace ℝ (Fin 2)
+
 private lemma norm_proj_zero_le_one : ‖(EuclideanSpace.proj (0 : Fin 2) : Planar2 →L[ℝ] ℝ)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
     simpa [EuclideanSpace.coe_proj] using PiLp.norm_apply_le v 0
+
 private lemma smul_smulRight_eq {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     (a : ℝ) (L : Planar2 →L[ℝ] ℝ) (M : W) : (a • L).smulRight M = a • L.smulRight M := by
   ext v; simp [mul_smul]
+
 private lemma norm_bilin_e0_le {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     (D : Planar2 →L[ℝ] Planar2 →L[ℝ] W) :
     ‖D (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1)‖ ≤ ‖D‖ := by
@@ -872,6 +887,7 @@ private lemma norm_bilin_e0_le {W : Type*} [NormedAddCommGroup W] [NormedSpace �
   have he0 : ‖e₀‖ = 1 := by simp [e₀, PiLp.norm_single]
   exact ((D e₀).le_opNorm e₀).trans ((mul_le_mul_of_nonneg_right (D.le_opNorm e₀)
     (norm_nonneg e₀)).trans_eq (by rw [he0]; ring))
+
 private lemma tendstoUniformlyOn_zero_of_norm_le {X W : Type*} [SeminormedAddCommGroup W]
     {S : Set X} {F_seq : ℕ → X → W} {a : ℕ → ℝ} (ha : Tendsto a atTop (𝓝 0))
     (hF : ∀ n, ∀ x ∈ S, ‖F_seq n x‖ ≤ a n) : TendstoUniformlyOn F_seq 0 atTop S := by
@@ -879,6 +895,7 @@ private lemma tendstoUniformlyOn_zero_of_norm_le {X W : Type*} [SeminormedAddCom
   filter_upwards [Metric.tendsto_nhds.mp ha ε hε] with n hn x hx
   rw [Pi.zero_apply, dist_zero_left]; rw [Real.dist_eq, sub_zero] at hn
   exact (hF n x hx).trans_lt (lt_of_le_of_lt (le_abs_self _) hn)
+
 private lemma fderiv_sin_proj_zero (c k : ℝ) :
     let L : Planar2 →L[ℝ] ℝ := EuclideanSpace.proj 0
     let φ : Planar2 → ℝ := fun x ↦ c * Real.sin (k * x 0)
@@ -913,6 +930,7 @@ private lemma fderiv_sin_proj_zero (c k : ℝ) :
       change -c * k ^ 3 * Real.cos (k * x 0) = -c * k ^ 2 * (Real.cos (k * x 0) * (k * 1)); ring
     exact (hd3.comp_hasFDerivAt x L.hasFDerivAt).smul_const (L.smulRight L)
   exact ⟨hf1, hf2, funext fun x ↦ (h3 x).fderiv⟩
+
 private lemma fderiv_three_norm_sq_eq_zero :
     fderiv ℝ (fderiv ℝ (fderiv ℝ (fun x : Planar2 ↦ ‖x‖ ^ 2))) = 0 := by
   let A : Planar2 →L[ℝ] Planar2 →L[ℝ] ℝ :=

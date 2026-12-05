@@ -116,13 +116,17 @@ variable {d : ℕ} {α : Type*}
 
 theorem shiftStep_def (i : Fin d) (k : ℤ) (u : (Fin d → ℤ) → α) :
     shiftStep i k u = fun n ↦ u (Function.update n i (n i + k)) := rfl
+
 theorem shiftFwd_def (i : Fin d) (u : (Fin d → ℤ) → α) : shiftFwd i u = shiftStep i 1 u := rfl
+
 theorem shiftBwd_def (i : Fin d) (u : (Fin d → ℤ) → α) : shiftBwd i u = shiftStep i (-1) u := rfl
 
 @[grind =] theorem shiftStep_apply (i : Fin d) (k : ℤ) (u : (Fin d → ℤ) → α)
     (n : Fin d → ℤ) : shiftStep i k u n = u (Function.update n i (n i + k)) := rfl
+
 @[grind =] theorem shiftFwd_apply (i : Fin d) (u : (Fin d → ℤ) → α) (n : Fin d → ℤ) :
     shiftFwd i u n = u (Function.update n i (n i + 1)) := rfl
+
 @[grind =] theorem shiftBwd_apply (i : Fin d) (u : (Fin d → ℤ) → α) (n : Fin d → ℤ) :
     shiftBwd i u n = u (Function.update n i (n i + -1)) := rfl
 
@@ -185,11 +189,13 @@ variable {d : ℕ} {α : Type*} [Sub α]
 
 theorem fwdDiff_def (i : Fin d) (u : (Fin d → ℤ) → α) :
     fwdDiff i u = fun n ↦ shiftFwd i u n - u n := rfl
+
 theorem bwdDiff_def (i : Fin d) (u : (Fin d → ℤ) → α) :
     bwdDiff i u = fun n ↦ u n - shiftBwd i u n := rfl
 
 @[grind =] theorem fwdDiff_apply (i : Fin d) (u : (Fin d → ℤ) → α) (n : Fin d → ℤ) :
     fwdDiff i u n = shiftFwd i u n - u n := rfl
+
 @[grind =] theorem bwdDiff_apply (i : Fin d) (u : (Fin d → ℤ) → α) (n : Fin d → ℤ) :
     bwdDiff i u n = u n - shiftBwd i u n := rfl
 
@@ -233,17 +239,22 @@ variable {d : ℕ} {α : Type*} [AddCommGroup α]
 theorem fwdDiff_add (i : Fin d) (u v : (Fin d → ℤ) → α) :
     fwdDiff i (u + v) = fwdDiff i u + fwdDiff i v := by
   ext n; simp only [fwdDiff_apply, Pi.add_apply, shiftFwd_apply]; abel
+
 theorem bwdDiff_add (i : Fin d) (u v : (Fin d → ℤ) → α) :
     bwdDiff i (u + v) = bwdDiff i u + bwdDiff i v := by
   ext n; simp only [bwdDiff_apply, Pi.add_apply, shiftBwd_apply]; abel
+
 theorem fwdDiff_sub (i : Fin d) (u v : (Fin d → ℤ) → α) :
     fwdDiff i (u - v) = fwdDiff i u - fwdDiff i v := by
   ext n; simp only [fwdDiff_apply, Pi.sub_apply, shiftFwd_apply]; abel
+
 theorem bwdDiff_sub (i : Fin d) (u v : (Fin d → ℤ) → α) :
     bwdDiff i (u - v) = bwdDiff i u - bwdDiff i v := by
   ext n; simp only [bwdDiff_apply, Pi.sub_apply, shiftBwd_apply]; abel
+
 theorem fwdDiff_neg (i : Fin d) (u : (Fin d → ℤ) → α) : fwdDiff i (-u) = -fwdDiff i u := by
   ext n; simp only [fwdDiff_apply, Pi.neg_apply, shiftFwd_apply]; abel
+
 theorem bwdDiff_neg (i : Fin d) (u : (Fin d → ℤ) → α) : bwdDiff i (-u) = -bwdDiff i u := by
   ext n; simp only [bwdDiff_apply, Pi.neg_apply, shiftBwd_apply]; abel
 
@@ -346,23 +357,28 @@ variable {d : ℕ} {K : Type*}
     (⟨f⟩ : DiscreteOneForm d K).coeff = f := rfl
 
 instance [Zero K] : Zero (DiscreteOneForm d K) := ⟨⟨0⟩⟩
+
 @[simp] theorem zero_coeff [Zero K] (i : Fin d) (n : Fin d → ℤ) :
     (0 : DiscreteOneForm d K).coeff i n = 0 := rfl
 
 instance [Add K] : Add (DiscreteOneForm d K) := ⟨fun α β ↦ ⟨α.coeff + β.coeff⟩⟩
+
 @[simp] theorem add_coeff [Add K] (α β : DiscreteOneForm d K) (i : Fin d) (n : Fin d → ℤ) :
     (α + β).coeff i n = α.coeff i n + β.coeff i n := rfl
 
 instance [Neg K] : Neg (DiscreteOneForm d K) := ⟨fun α ↦ ⟨-α.coeff⟩⟩
+
 @[simp] theorem neg_coeff [Neg K] (α : DiscreteOneForm d K) (i : Fin d) (n : Fin d → ℤ) :
     (-α).coeff i n = -α.coeff i n := rfl
 
 instance [Sub K] : Sub (DiscreteOneForm d K) := ⟨fun α β ↦ ⟨α.coeff - β.coeff⟩⟩
+
 @[simp] theorem sub_coeff [Sub K] (α β : DiscreteOneForm d K) (i : Fin d) (n : Fin d → ℤ) :
     (α - β).coeff i n = α.coeff i n - β.coeff i n := rfl
 
 instance {R : Type*} [SMul R K] : SMul R (DiscreteOneForm d K) :=
   ⟨fun c α ↦ ⟨c • α.coeff⟩⟩
+
 @[simp] theorem smul_coeff {R : Type*} [SMul R K] (c : R) (α : DiscreteOneForm d K)
     (i : Fin d) (n : Fin d → ℤ) : (c • α).coeff i n = c • α.coeff i n := rfl
 
@@ -440,6 +456,7 @@ components `(i, j, n) ↦ F i j n - F j i n`. -/
     (ofAntisymmetrize F).coeff i j n = F i j n - F j i n := rfl
 
 instance [AddCommGroup K] : Zero (DiscreteTwoForm d K) := ⟨⟨0, fun _ _ _ ↦ neg_zero.symm⟩⟩
+
 @[simp] theorem zero_coeff [AddCommGroup K] (i j : Fin d) (n : Fin d → ℤ) :
     (0 : DiscreteTwoForm d K).coeff i j n = 0 := rfl
 
@@ -447,11 +464,13 @@ instance [AddCommGroup K] : Add (DiscreteTwoForm d K) where
   add ω η := ⟨ω.coeff + η.coeff, fun i j n ↦ by
     change ω.coeff i j n + η.coeff i j n = -(ω.coeff j i n + η.coeff j i n)
     rw [ω.skew i j n, η.skew i j n, neg_add]⟩
+
 @[simp] theorem add_coeff [AddCommGroup K] (ω η : DiscreteTwoForm d K)
     (i j : Fin d) (n : Fin d → ℤ) : (ω + η).coeff i j n = ω.coeff i j n + η.coeff i j n := rfl
 
 instance [InvolutiveNeg K] : Neg (DiscreteTwoForm d K) where
   neg ω := ⟨-ω.coeff, fun i j n ↦ by change -ω.coeff i j n = -(-ω.coeff j i n); rw [ω.skew i j n]⟩
+
 @[simp] theorem neg_coeff [InvolutiveNeg K] (ω : DiscreteTwoForm d K)
     (i j : Fin d) (n : Fin d → ℤ) : (-ω).coeff i j n = -ω.coeff i j n := rfl
 
@@ -459,6 +478,7 @@ instance [AddCommGroup K] : Sub (DiscreteTwoForm d K) where
   sub ω η := ⟨ω.coeff - η.coeff, fun i j n ↦ by
     change ω.coeff i j n - η.coeff i j n = -(ω.coeff j i n - η.coeff j i n)
     rw [ω.skew i j n, η.skew i j n]; abel⟩
+
 @[simp] theorem sub_coeff [AddCommGroup K] (ω η : DiscreteTwoForm d K)
     (i j : Fin d) (n : Fin d → ℤ) : (ω - η).coeff i j n = ω.coeff i j n - η.coeff i j n := rfl
 
@@ -466,6 +486,7 @@ instance {R : Type*} [AddCommGroup K] [DistribSMul R K] :
     SMul R (DiscreteTwoForm d K) where
   smul c ω := ⟨c • ω.coeff, fun i j n ↦ by
     change c • ω.coeff i j n = -(c • ω.coeff j i n); rw [ω.skew i j n, smul_neg]⟩
+
 @[simp] theorem smul_coeff {R : Type*} [AddCommGroup K] [DistribSMul R K]
     (c : R) (ω : DiscreteTwoForm d K) (i j : Fin d) (n : Fin d → ℤ) :
     (c • ω).coeff i j n = c • ω.coeff i j n := rfl
@@ -683,15 +704,19 @@ variable {α : Type*}
 
 /-- Forward unit shift in the first coordinate on `ℤ → ℤ → α`. -/
 @[expose] def shift2P (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ u (m + 1) n
+
 /-- Forward unit shift in the second coordinate on `ℤ → ℤ → α`. -/
 @[expose] def shift2Q (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ u m (n + 1)
+
 /-- Backward unit shift in the first coordinate on `ℤ → ℤ → α`. -/
 @[expose] def shift2PInv (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ u (m - 1) n
+
 /-- Backward unit shift in the second coordinate on `ℤ → ℤ → α`. -/
 @[expose] def shift2QInv (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ u m (n - 1)
 
 /-- Forward difference operator in the first coordinate on `ℤ → ℤ → α`. -/
 @[expose] def fwdDiff2P [Sub α] (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ shift2P u m n - u m n
+
 /-- Forward difference operator in the second coordinate on `ℤ → ℤ → α`. -/
 @[expose] def fwdDiff2Q [Sub α] (u : ℤ → ℤ → α) : ℤ → ℤ → α := fun m n ↦ shift2Q u m n - u m n
 
@@ -700,24 +725,32 @@ section Lemmas2D
 variable (u : ℤ → ℤ → α)
 
 @[grind =] theorem shift2P_apply (m n : ℤ) : shift2P u m n = u (m + 1) n := rfl
+
 @[grind =] theorem shift2Q_apply (m n : ℤ) : shift2Q u m n = u m (n + 1) := rfl
+
 @[grind =] theorem shift2PInv_apply (m n : ℤ) : shift2PInv u m n = u (m - 1) n := rfl
+
 @[grind =] theorem shift2QInv_apply (m n : ℤ) : shift2QInv u m n = u m (n - 1) := rfl
 
 @[simp, grind =] theorem shift2P_shift2PInv : shift2P (shift2PInv u) = u := by
   ext; simp only [shift2P_apply, shift2PInv_apply, Int.add_sub_cancel]
+
 @[simp, grind =] theorem shift2PInv_shift2P : shift2PInv (shift2P u) = u := by
   ext; simp only [shift2PInv_apply, shift2P_apply, Int.sub_add_cancel]
+
 @[simp, grind =] theorem shift2Q_shift2QInv : shift2Q (shift2QInv u) = u := by
   ext; simp only [shift2Q_apply, shift2QInv_apply, Int.add_sub_cancel]
+
 @[simp, grind =] theorem shift2QInv_shift2Q : shift2QInv (shift2Q u) = u := by
   ext; simp only [shift2QInv_apply, shift2Q_apply, Int.sub_add_cancel]
 
 theorem shift2P_shift2Q : shift2P (shift2Q u) = shift2Q (shift2P u) := rfl
+
 theorem shift2P_shift2QInv : shift2P (shift2QInv u) = shift2QInv (shift2P u) := rfl
 
 @[grind =] theorem fwdDiff2P_apply [Sub α] (m n : ℤ) :
     fwdDiff2P u m n = shift2P u m n - u m n := rfl
+
 @[grind =] theorem fwdDiff2Q_apply [Sub α] (m n : ℤ) :
     fwdDiff2Q u m n = shift2Q u m n - u m n := rfl
 
@@ -737,24 +770,30 @@ variable {α : Type*}
 
 /-- Forward unit shift in the first coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3P (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u (l + 1) m n
+
 /-- Forward unit shift in the second coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3Q (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u l (m + 1) n
+
 /-- Forward unit shift in the third coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3R (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u l m (n + 1)
 
 /-- Backward unit shift in the first coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3PInv (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u (l - 1) m n
+
 /-- Backward unit shift in the second coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3QInv (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u l (m - 1) n
+
 /-- Backward unit shift in the third coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def shift3RInv (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α := fun l m n ↦ u l m (n - 1)
 
 /-- Forward difference operator in the first coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def fwdDiff3P [Sub α] (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α :=
   fun l m n ↦ shift3P u l m n - u l m n
+
 /-- Forward difference operator in the second coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def fwdDiff3Q [Sub α] (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α :=
   fun l m n ↦ shift3Q u l m n - u l m n
+
 /-- Forward difference operator in the third coordinate on `ℤ → ℤ → ℤ → α`. -/
 @[expose] def fwdDiff3R [Sub α] (u : ℤ → ℤ → ℤ → α) : ℤ → ℤ → ℤ → α :=
   fun l m n ↦ shift3R u l m n - u l m n
@@ -764,42 +803,58 @@ section Lemmas3D
 variable (u : ℤ → ℤ → ℤ → α)
 
 @[grind =] theorem shift3P_apply (l m n : ℤ) : shift3P u l m n = u (l + 1) m n := rfl
+
 @[grind =] theorem shift3Q_apply (l m n : ℤ) : shift3Q u l m n = u l (m + 1) n := rfl
+
 @[grind =] theorem shift3R_apply (l m n : ℤ) : shift3R u l m n = u l m (n + 1) := rfl
+
 @[grind =] theorem shift3PInv_apply (l m n : ℤ) : shift3PInv u l m n = u (l - 1) m n := rfl
+
 @[grind =] theorem shift3QInv_apply (l m n : ℤ) : shift3QInv u l m n = u l (m - 1) n := rfl
+
 @[grind =] theorem shift3RInv_apply (l m n : ℤ) : shift3RInv u l m n = u l m (n - 1) := rfl
 
 @[simp, grind =] theorem shift3P_shift3PInv : shift3P (shift3PInv u) = u := by
   ext; simp only [shift3P_apply, shift3PInv_apply, Int.add_sub_cancel]
+
 @[simp, grind =] theorem shift3PInv_shift3P : shift3PInv (shift3P u) = u := by
   ext; simp only [shift3PInv_apply, shift3P_apply, Int.sub_add_cancel]
+
 @[simp, grind =] theorem shift3Q_shift3QInv : shift3Q (shift3QInv u) = u := by
   ext; simp only [shift3Q_apply, shift3QInv_apply, Int.add_sub_cancel]
+
 @[simp, grind =] theorem shift3QInv_shift3Q : shift3QInv (shift3Q u) = u := by
   ext; simp only [shift3QInv_apply, shift3Q_apply, Int.sub_add_cancel]
+
 @[simp, grind =] theorem shift3R_shift3RInv : shift3R (shift3RInv u) = u := by
   ext; simp only [shift3R_apply, shift3RInv_apply, Int.add_sub_cancel]
+
 @[simp, grind =] theorem shift3RInv_shift3R : shift3RInv (shift3R u) = u := by
   ext; simp only [shift3RInv_apply, shift3R_apply, Int.sub_add_cancel]
 
 theorem shift3P_shift3Q : shift3P (shift3Q u) = shift3Q (shift3P u) := rfl
+
 theorem shift3P_shift3R : shift3P (shift3R u) = shift3R (shift3P u) := rfl
+
 theorem shift3Q_shift3R : shift3Q (shift3R u) = shift3R (shift3Q u) := rfl
 
 @[grind =] theorem fwdDiff3P_apply [Sub α] (l m n : ℤ) :
     fwdDiff3P u l m n = shift3P u l m n - u l m n := rfl
+
 @[grind =] theorem fwdDiff3Q_apply [Sub α] (l m n : ℤ) :
     fwdDiff3Q u l m n = shift3Q u l m n - u l m n := rfl
+
 @[grind =] theorem fwdDiff3R_apply [Sub α] (l m n : ℤ) :
     fwdDiff3R u l m n = shift3R u l m n - u l m n := rfl
 
 theorem fwdDiff3P_fwdDiff3Q [AddCommGroup α] :
     fwdDiff3P (fwdDiff3Q u) = fwdDiff3Q (fwdDiff3P u) := by
   ext l m n; simp only [fwdDiff3P_apply, fwdDiff3Q_apply, shift3P_apply, shift3Q_apply]; abel
+
 theorem fwdDiff3P_fwdDiff3R [AddCommGroup α] :
     fwdDiff3P (fwdDiff3R u) = fwdDiff3R (fwdDiff3P u) := by
   ext l m n; simp only [fwdDiff3P_apply, fwdDiff3R_apply, shift3P_apply, shift3R_apply]; abel
+
 theorem fwdDiff3Q_fwdDiff3R [AddCommGroup α] :
     fwdDiff3Q (fwdDiff3R u) = fwdDiff3R (fwdDiff3Q u) := by
   ext l m n; simp only [fwdDiff3Q_apply, fwdDiff3R_apply, shift3Q_apply, shift3R_apply]; abel

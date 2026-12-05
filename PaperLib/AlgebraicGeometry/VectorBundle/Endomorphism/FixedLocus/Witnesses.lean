@@ -54,37 +54,49 @@ section AffineLineWitnesses
 variable (k : Type u) [Field k]
 /-- The `k`-algebra endomorphism `T ↦ C c * T` of `k[X]` inducing scaling `μ_c` on `𝔸¹_k`. -/
 def polyScaleAlgHom (c : k) : k[X] →ₐ[k] k[X] := aeval (C c * X)
+
 /-- Definitional equation unfolding `polyScaleAlgHom k c` as `aeval (C c * X)`. -/
 theorem polyScaleAlgHom_def (c : k) : polyScaleAlgHom k c = aeval (C c * X) := by rfl
+
 /-- The scaling endomorphism `μ_c : Spec (.of k[X]) ⟶ Spec (.of k[X])` (`T ↦ c T`) on `𝔸¹_k`. -/
 def affineLineScaleEnd (c : k) : Spec (.of k[X]) ⟶ Spec (.of k[X]) :=
   Spec.map (CommRingCat.ofHom (polyScaleAlgHom k c).toRingHom)
+
 /-- Definitional equation unfolding `affineLineScaleEnd k c` via `Spec.map`. -/
 theorem affineLineScaleEnd_def (c : k) :
     affineLineScaleEnd k c = Spec.map (CommRingCat.ofHom (polyScaleAlgHom k c).toRingHom) := by rfl
+
 /-- The `k`-algebra endomorphism `T ↦ T + T ^ 2` of `k[X]` inducing `τ` on `𝔸¹_k`. -/
 def polyParabolicAlgHom : k[X] →ₐ[k] k[X] := aeval (X + X ^ 2)
+
 /-- Definitional equation unfolding `polyParabolicAlgHom k` as `aeval (X + X ^ 2)`. -/
 theorem polyParabolicAlgHom_def : polyParabolicAlgHom k = aeval (X + X ^ 2) := by rfl
+
 /-- The parabolic endomorphism `τ : Spec (.of k[X]) ⟶ Spec (.of k[X])` (`T ↦ T + T ^ 2`). -/
 def affineLineParabolicEnd : Spec (.of k[X]) ⟶ Spec (.of k[X]) :=
   Spec.map (CommRingCat.ofHom (polyParabolicAlgHom k).toRingHom)
+
 /-- Definitional equation unfolding `affineLineParabolicEnd k` via `Spec.map`. -/
 theorem affineLineParabolicEnd_def : affineLineParabolicEnd k =
     Spec.map (CommRingCat.ofHom (polyParabolicAlgHom k).toRingHom) := by rfl
+
 /-- Structure morphism `𝔸¹_k = Spec (.of k[X]) ⟶ Spec (.of k)`. -/
 def affineLineToSpec : Spec (.of k[X]) ⟶ Spec (.of k) :=
   Spec.map (CommRingCat.ofHom (algebraMap k k[X]))
+
 /-- Definitional equation unfolding `affineLineToSpec k` via `Spec.map`. -/
 theorem affineLineToSpec_def :
     affineLineToSpec k = Spec.map (CommRingCat.ofHom (algebraMap k k[X])) := by rfl
+
 /-- The origin `0 : Spec (.of k) ⟶ Spec (.of k[X])` on `𝔸¹_k` induced by evaluation at `0`. -/
 def affineLineOriginHom : Spec (.of k) ⟶ Spec (.of k[X]) :=
   Spec.map (CommRingCat.ofHom (aeval (0 : k) : k[X] →ₐ[k] k).toRingHom)
+
 /-- Definitional equation unfolding `affineLineOriginHom k` via `Spec.map`. -/
 theorem affineLineOriginHom_def :
     affineLineOriginHom k =
       Spec.map (CommRingCat.ofHom (aeval (0 : k) : k[X] →ₐ[k] k).toRingHom) := by rfl
+
 /-- The origin `affineLineOriginHom k` is a `k`-rational section of `affineLineToSpec k`. -/
 @[reassoc (attr := simp)] theorem affineLineOrigin_comp_toSpec :
     affineLineOriginHom k ≫ affineLineToSpec k = 𝟙 (Spec (.of k)) := by
@@ -92,11 +104,13 @@ theorem affineLineOriginHom_def :
   have h : (aeval (0 : k) : k[X] →ₐ[k] k).toRingHom.comp (algebraMap k k[X]) = RingHom.id k :=
     (AlgHom.comp_algebraMap (aeval (0 : k) : k[X] →ₐ[k] k)).trans Algebra.algebraMap_self
   rw [h]; exact Spec.map_id (CommRingCat.of k)
+
 /-- The scaling endomorphism `affineLineScaleEnd k c` commutes with `affineLineToSpec k`. -/
 @[reassoc (attr := simp)] theorem affineLineScaleEnd_comp_toSpec (c : k) :
     affineLineScaleEnd k c ≫ affineLineToSpec k = affineLineToSpec k := by
   rw [affineLineScaleEnd_def, affineLineToSpec_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (Spec.map ∘ CommRingCat.ofHom) (AlgHom.comp_algebraMap (polyScaleAlgHom k c))
+
 /-- The scaling endomorphism `affineLineScaleEnd k c` fixes the origin `affineLineOriginHom k`. -/
 @[reassoc (attr := simp)] theorem affineLineOrigin_comp_scaleEnd (c : k) :
     affineLineOriginHom k ≫ affineLineScaleEnd k c = affineLineOriginHom k := by
@@ -104,11 +118,13 @@ theorem affineLineOriginHom_def :
     ← CommRingCat.ofHom_comp]
   exact congrArg (Spec.map ∘ CommRingCat.ofHom ∘ AlgHom.toRingHom)
     (algHom_ext (by simp) : (aeval (0 : k)).comp (aeval (C c * X)) = aeval (0 : k))
+
 /-- The parabolic endomorphism `affineLineParabolicEnd k` commutes with `affineLineToSpec k`. -/
 @[reassoc (attr := simp)] theorem affineLineParabolicEnd_comp_toSpec :
     affineLineParabolicEnd k ≫ affineLineToSpec k = affineLineToSpec k := by
   rw [affineLineParabolicEnd_def, affineLineToSpec_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (Spec.map ∘ CommRingCat.ofHom) (AlgHom.comp_algebraMap (polyParabolicAlgHom k))
+
 /-- The parabolic endomorphism `affineLineParabolicEnd k` fixes `affineLineOriginHom k`. -/
 @[reassoc (attr := simp)] theorem affineLineOrigin_comp_parabolicEnd :
     affineLineOriginHom k ≫ affineLineParabolicEnd k = affineLineOriginHom k := by
@@ -117,9 +133,11 @@ theorem affineLineOriginHom_def :
   exact congrArg (Spec.map ∘ CommRingCat.ofHom ∘ AlgHom.toRingHom)
     (algHom_ext (by simp :
       ((aeval (0 : k) : k[X] →ₐ[k] k).comp (aeval (X + X ^ 2))) X = aeval (0 : k) X))
+
 private lemma locallyOfFiniteType_affineLineToSpec : LocallyOfFiniteType (affineLineToSpec k) := by
   rw [affineLineToSpec_def, HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType),
     CommRingCat.hom_ofHom, RingHom.finiteType_algebraMap]; infer_instance
+
 /-- For `c ≠ 1`, the difference ideal of `T ↦ C c * T` in `k[X]` is `Ideal.span {Polynomial.X}`. -/
 theorem diffIdeal_polyScale {c : k} (hc : c ≠ 1) :
     (polyScaleAlgHom k c).toRingHom.diffIdeal = Ideal.span {(X : k[X])} := by
@@ -141,6 +159,7 @@ theorem diffIdeal_polyScale {c : k} (hc : c ≠ 1) :
     have hX : (X : k[X]) = C (c - 1)⁻¹ * (C (c - 1) * X) := by
       rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ (sub_ne_zero.mpr hc), C_1, one_mul]
     rw [SetLike.mem_coe, hX]; exact Ideal.mul_mem_left _ _ hmem
+
 /-- Canonical `k`-algebra isomorphism `k[X] ⧸ Ideal.span {X} ≃ₐ[k] k`. -/
 def quotientSpanXAlgEquiv : (k[X] ⧸ Ideal.span {(X : k[X])}) ≃ₐ[k] k :=
   (Ideal.quotientEquivAlgOfEq k (by
@@ -148,6 +167,7 @@ def quotientSpanXAlgEquiv : (k[X] ⧸ Ideal.span {(X : k[X])}) ≃ₐ[k] k :=
     rw [coe_aeval_eq_eval, X_dvd_iff, coeff_zero_eq_eval_zero])).trans
     (Ideal.quotientKerAlgEquivOfRightInverse (f := (aeval (0 : k) : k[X] →ₐ[k] k))
       (g := Algebra.ofId k k[X]) fun r ↦ by simp)
+
 /-- For `c ≠ 1`, `(affineLineScaleEnd k c).fixedLocus` is isomorphic to `Spec (.of k)`. -/
 def affineLineScaleEndFixedLocusIsoSpec {c : k} (hc : c ≠ 1) :
     (affineLineScaleEnd k c).fixedLocus ≅ Spec (.of k) :=
@@ -156,6 +176,7 @@ def affineLineScaleEndFixedLocusIsoSpec {c : k} (hc : c ≠ 1) :
     Scheme.Spec.mapIso
       ((((Ideal.quotEquivOfEq (diffIdeal_polyScale k hc)).trans
         (quotientSpanXAlgEquiv k).toRingEquiv).symm).toCommRingCatIso).op
+
 /-- For `c ≠ 1`, `(affineLineScaleEnd k c).fixedLocus` is reduced, its coordinate quotient has
 `Module.finrank k = 1`, and `ker (1 - tangentEnd) = ⊥` at the origin. -/
 theorem isReduced_and_ker_tangentEnd_scaleEnd {c : k} (hc : c ≠ 1) :
@@ -181,6 +202,7 @@ theorem isReduced_and_ker_tangentEnd_scaleEnd {c : k} (hc : c ≠ 1) :
       (stalkClosedPointIso (.of k)).commRingCatIsoToRingEquiv
     exact IsLocalRing.isField_iff_maximalIdeal_eq.mp
       (MulEquiv.isField (Field.toIsField k) eStalk.toMulEquiv)
+
 private lemma poly_parabolic_pow_sub_mem :
     ∀ n : ℕ, (X + (X : k[X]) ^ 2) ^ n - X ^ n ∈ Ideal.span {((X : k[X]) ^ 2)}
   | 0 => by simp
@@ -190,6 +212,7 @@ private lemma poly_parabolic_pow_sub_mem :
     rw [hstep]
     exact add_mem (Ideal.mul_mem_right _ _ (poly_parabolic_pow_sub_mem n))
       (Ideal.mul_mem_left _ _ (Ideal.subset_span rfl))
+
 /-- The difference ideal of `T ↦ T + T ^ 2` in `k[X]` is `Ideal.span {Polynomial.X ^ 2}`. -/
 theorem diffIdeal_polyParabolic :
     (polyParabolicAlgHom k).toRingHom.diffIdeal = Ideal.span {(X ^ 2 : k[X])} := by
@@ -209,6 +232,7 @@ theorem diffIdeal_polyParabolic :
       rw [polyParabolicAlgHom_def]
       change (aeval (X + X ^ 2) : k[X] →ₐ[k] k[X]) X - X = X ^ 2; simp
     rwa [SetLike.mem_coe, ← heq]
+
 /-- `affineLineParabolicEnd k` has a unique `k`-rational fixed point (`affineLineOriginHom k`). -/
 theorem unique_rationalFixedPoint_affineLineParabolicEnd
     (p : Spec (.of k) ⟶ Spec (.of k[X]))
@@ -243,9 +267,11 @@ theorem unique_rationalFixedPoint_affineLineParabolicEnd
     rw [Equiv.symm_apply_apply]; apply Scheme.Hom.RationalPoint.ext
     rw [Scheme.Hom.rationalPointSpecEquivAlgHom_symm_apply_hom]; exact affineLineOriginHom_def k
   exact hψ0.trans hx₀.symm
+
 private lemma eqToIso_fixedLocus_inv_ι {Y : Scheme.{u}} {f₁ f₂ : Y ⟶ Y} (hf : f₁ = f₂) :
     (eqToIso (congrArg Scheme.Hom.fixedLocus hf)).inv ≫ f₁.fixedLocusι = f₂.fixedLocusι := by
   cases hf; exact Category.id_comp _
+
 /-- Canonical isomorphism
 `(affineLineParabolicEnd k).fixedLocus ≅ Spec (.of (k[X] ⧸ Ideal.span {X ^ 2}))`. -/
 def affineLineParabolicEndFixedLocusIso :
@@ -254,6 +280,7 @@ def affineLineParabolicEndFixedLocusIso :
     (Spec.fixedLocusIso (polyParabolicAlgHom k).toRingHom).symm ≪≫
     Scheme.Spec.mapIso
       (((Ideal.quotEquivOfEq (diffIdeal_polyParabolic k)).symm).toCommRingCatIso).op
+
 private lemma affineLineParabolicEndFixedLocusIso_inv_ι :
     (affineLineParabolicEndFixedLocusIso k).inv ≫ (affineLineParabolicEnd k).fixedLocusι =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {(X ^ 2 : k[X])}))) := by
@@ -264,12 +291,14 @@ private lemma affineLineParabolicEndFixedLocusIso_inv_ι :
       Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.mk (polyParabolicAlgHom k).toRingHom.diffIdeal)) = _
   rw [← Spec.map_comp]; rfl
+
 /-- The dual-number coordinate algebra `k[X] ⧸ Ideal.span {X ^ 2}` of `Fix(τ)` has `finrank = 2`. -/
 theorem finrank_quotient_span_X_sq :
     Module.finrank k (k[X] ⧸ Ideal.span {(X ^ 2 : k[X])}) = 2 := by
   have hne : (X ^ 2 : k[X]) ≠ 0 := pow_ne_zero 2 X_ne_zero
   change Module.finrank k (AdjoinRoot (X ^ 2 : k[X])) = 2
   rw [PowerBasis.finrank (AdjoinRoot.powerBasis hne), AdjoinRoot.powerBasis_dim, natDegree_X_pow]
+
 /-- The fixed-point scheme `(affineLineParabolicEnd k).fixedLocus` is not reduced. -/
 theorem not_isReduced_fixedLocus_affineLineParabolicEnd :
     ¬ IsReduced (affineLineParabolicEnd k).fixedLocus := by
@@ -282,6 +311,7 @@ theorem not_isReduced_fixedLocus_affineLineParabolicEnd :
       rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]; exact Ideal.subset_span rfl⟩
   rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at h0
   have hdeg := Polynomial.natDegree_le_of_dvd h0 X_ne_zero; simp at hdeg
+
 /-- The fixed-point scheme `(affineLineParabolicEnd k).fixedLocus` is an Artinian scheme. -/
 theorem isArtinianScheme_fixedLocus_affineLineParabolicEnd :
     IsArtinianScheme (affineLineParabolicEnd k).fixedLocus := by
@@ -295,6 +325,7 @@ theorem isArtinianScheme_fixedLocus_affineLineParabolicEnd :
   have : CompactSpace (affineLineParabolicEnd k).fixedLocus :=
     (affineLineParabolicEndFixedLocusIso k).hom.homeomorph.symm.compactSpace
   exact ⟨⟩
+
 private def globalSectionsAlgEquivOfIsoSpec {R : Type u} [CommRing R] [Algebra k R]
     {Z : Scheme.{u}} [Z.Over (Spec (.of k))] (e : Z ≅ Spec (.of R))
     (he : e.inv ≫ (Z ↘ Spec (.of k)) = Spec.map (CommRingCat.ofHom (algebraMap k R))) :
@@ -309,6 +340,7 @@ private def globalSectionsAlgEquivOfIsoSpec {R : Type u} [CommRing R] [Algebra k
       (e.inv.appTop ≫ (Scheme.ΓSpecIso (.of R)).hom) = CommRingCat.ofHom (algebraMap k R) := by
     rw [← Scheme.Hom.comp_appTop_assoc, he, Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc]
   exact ConcreteCategory.congr_hom happ c
+
 /-- `k`-algebra isomorphism `Γ(Fix(τ), ⊤) ≃ₐ[k] k[X] ⧸ Ideal.span {X ^ 2}`. -/
 def fixedLocusParabolicGlobalSectionsAlgEquiv :
     Γ((affineLineParabolicEnd k).fixedLocus, ⊤) ≃ₐ[k] k[X] ⧸ Ideal.span {(X ^ 2 : k[X])} :=
@@ -317,6 +349,7 @@ def fixedLocusParabolicGlobalSectionsAlgEquiv :
       (affineLineParabolicEnd k).fixedLocusι ≫ (Spec (.of k[X]) ↘ Spec (.of k)) = _
     rw [reassoc_of% (affineLineParabolicEndFixedLocusIso_inv_ι k), specOverSpec_over,
       ← Spec.map_comp, ← CommRingCat.ofHom_comp]
+
 private lemma isUnit_mk_quotient_span_X_sq_of_coeff_zero_ne {P : k[X]} (hp0 : P.coeff 0 ≠ 0) :
     IsUnit (Ideal.Quotient.mk (Ideal.span {(X ^ 2 : k[X])}) P) := by
   set c := P.coeff 0; obtain ⟨Q, hQ⟩ := X_dvd_iff.mpr (by simp [c] : (P - C c).coeff 0 = 0)
@@ -329,6 +362,7 @@ private lemma isUnit_mk_quotient_span_X_sq_of_coeff_zero_ne {P : k[X]} (hp0 : P.
   have hP : q P = q (C c) + q (P - C c) := by rw [← map_add, add_sub_cancel]
   rw [hP]; refine isUnit_iff_exists_inv.mpr ⟨q (C c⁻¹) * (1 - q (C c⁻¹) * q (P - C c)), ?_⟩
   linear_combination (1 - q (C c⁻¹) * q (P - C c)) * hcc - q (C c⁻¹) ^ 2 * hn2
+
 private lemma isLocalRing_quotient_span_X_sq :
     IsLocalRing (k[X] ⧸ Ideal.span {(X ^ 2 : k[X])}) := by
   let R := k[X] ⧸ Ideal.span {(X ^ 2 : k[X])}
@@ -345,6 +379,7 @@ private lemma isLocalRing_quotient_span_X_sq :
       exact ⟨Q ^ 2, by ring⟩
     exact Or.inr (isUnit_iff_exists_inv.mpr ⟨1 + Ideal.Quotient.mk _ P, by linear_combination -hsq⟩)
   · exact Or.inl (isUnit_mk_quotient_span_X_sq_of_coeff_zero_ne k hp0)
+
 private lemma maximalIdeal_quotient_span_X_sq :
     let _ := isLocalRing_quotient_span_X_sq k
     IsLocalRing.maximalIdeal (k[X] ⧸ Ideal.span {(X ^ 2 : k[X])}) =
@@ -360,6 +395,7 @@ private lemma maximalIdeal_quotient_span_X_sq :
     have hsq0 : (Ideal.Quotient.mk (Ideal.span {(X ^ 2 : k[X])}) X) ^ 2 = 0 := by
       rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]; exact Ideal.subset_span rfl
     exact (hu.pow 2).ne_zero hsq0
+
 private lemma finrank_cotangentSpace_quotient_span_X_sq :
     let _ := isLocalRing_quotient_span_X_sq k
     Module.finrank (IsLocalRing.ResidueField (k[X] ⧸ Ideal.span {(X ^ 2 : k[X])}))
@@ -375,6 +411,7 @@ private lemma finrank_cotangentSpace_quotient_span_X_sq :
     rw [← hbot, hmax]; exact Ideal.subset_span rfl
   rw [Ideal.mem_bot, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at hmem
   have hdeg := Polynomial.natDegree_le_of_dvd hmem X_ne_zero; simp at hdeg
+
 private lemma finrank_cotangentSpace_of_ringEquiv {R₁ R₂ : Type*} [CommRing R₁] [IsLocalRing R₁]
     [CommRing R₂] [IsLocalRing R₂] (e : R₁ ≃+* R₂) :
     Module.finrank (IsLocalRing.ResidueField R₁) (IsLocalRing.CotangentSpace R₁) =
@@ -412,6 +449,7 @@ private lemma finrank_cotangentSpace_of_ringEquiv {R₁ R₂ : Type*} [CommRing 
   have hrk := lift_rank_eq_of_equiv_equiv (IsLocalRing.ResidueField.mapEquiv e) eAdd
     (IsLocalRing.ResidueField.mapEquiv e).bijective hsmul
   rw [Module.finrank, Module.finrank, ← Cardinal.toNat_lift, hrk, Cardinal.toNat_lift]
+
 /-- `ZariskiTangentSpace` of `(affineLineParabolicEnd k).fixedLocus` at `0` has `finrank = 1`. -/
 theorem finrank_zariskiTangentSpace_fixedLocus_affineLineParabolicEnd :
     Module.finrank
@@ -444,6 +482,7 @@ theorem finrank_zariskiTangentSpace_fixedLocus_affineLineParabolicEnd :
       ((affineLineParabolicEnd k).fixedLocusι ≫ affineLineToSpec k)
   rw [Subspace.dual_finrank_eq, finrank_cotangentSpace_of_ringEquiv eStalk]
   exact finrank_cotangentSpace_quotient_span_X_sq k
+
 private lemma finrank_zariskiCotangentSpace_affineLineOrigin_le_one :
     Module.finrank
       (IsLocalRing.ResidueField
@@ -473,6 +512,7 @@ private lemma finrank_zariskiCotangentSpace_affineLineOrigin_le_one :
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal x.asIdeal R, hx, Ideal.map_span,
       Set.image_singleton]
   exact IsLocalRing.finrank_cotangentSpace_le_one_iff.mpr ⟨⟨algebraMap k[X] R X, hmax⟩⟩
+
 /-- At the origin of `𝔸¹_k`, `τ : T ↦ T + T ^ 2` induces the identity cotangent differential. -/
 @[simp] theorem cotangentEnd_affineLineParabolicEnd :
     (affineLineParabolicEnd k).cotangentEnd (affineLineOrigin_comp_toSpec k)
@@ -511,6 +551,7 @@ private lemma finrank_zariskiCotangentSpace_affineLineOrigin_le_one :
         ((Spec (.of k[X])).presheaf.stalk (affineLineOriginHom k (IsLocalRing.closedPoint k))))
       W = 0 := by omega
   exact (sub_eq_zero.mp (LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hr0))).symm
+
 /-- At the origin of `𝔸¹_k`, `τ : T ↦ T + T ^ 2` induces the identity tangent differential. -/
 @[simp] theorem tangentEnd_affineLineParabolicEnd :
     (affineLineParabolicEnd k).tangentEnd (affineLineOrigin_comp_toSpec k)

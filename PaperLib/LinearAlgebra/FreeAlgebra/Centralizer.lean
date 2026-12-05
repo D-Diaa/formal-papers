@@ -68,16 +68,19 @@ annihilated by some power of `(D : Module.End R A)`. -/
 /-- Definitional unfolding of `IsLocallyNilpotent`. -/
 theorem isLocallyNilpotent_def (D : derivationLieAlgebra R A) :
     IsLocallyNilpotent D = ∀ a : A, ∃ n : ℕ, ((D : Module.End R A) ^ n) a = 0 := (rfl)
+
 theorem isLocallyNilpotent_iff (D : derivationLieAlgebra R A) :
     IsLocallyNilpotent D ↔ ∀ a : A, ∃ n : ℕ, ((D : Module.End R A) ^ n) a = 0 := Iff.rfl
 
 /-- The zero derivation is locally nilpotent. -/
 @[simp] theorem isLocallyNilpotent_zero : IsLocallyNilpotent (0 : derivationLieAlgebra R A) :=
   fun _ ↦ ⟨1, by simp⟩
+
 /-- Negating a locally nilpotent derivation preserves local nilpotence. -/
 theorem IsLocallyNilpotent.neg {D : derivationLieAlgebra R A} (hD : IsLocallyNilpotent D) :
     IsLocallyNilpotent (-D) := fun a ↦ (hD a).imp fun n hn ↦ by
   change ((-(D : Module.End R A)) ^ n) a = 0; rwa [Module.End.neg_pow_apply_eq_zero_iff]
+
 /-- Scaling a locally nilpotent derivation by `r : R` preserves local nilpotence. -/
 theorem IsLocallyNilpotent.smul {D : derivationLieAlgebra R A} (hD : IsLocallyNilpotent D)
     (r : R) : IsLocallyNilpotent (r • D) := fun a ↦ (hD a).imp fun n hn ↦ by
@@ -224,15 +227,18 @@ a commutative `ℚ`-algebra `R` (including any characteristic-zero field `K`), a
 noncomputable def taylorExp (D : derivationLieAlgebra R A) (hD : IsLocallyNilpotent D) :
     A ≃ₐ[R] A :=
   let _ : Module ℚ A := Module.compHom A (algebraMap ℚ R); taylorExpOfRatModule D hD
+
 /-- When `[Module ℚ A]` is in scope, `taylorExp` agrees with `taylorExpOfRatModule`. -/
 theorem taylorExp_eq_taylorExpOfRatModule [Module ℚ A] (D : derivationLieAlgebra R A)
     (hD : IsLocallyNilpotent D) : taylorExp D hD = taylorExpOfRatModule D hD :=
   congrArg (fun m : Module ℚ A ↦ @taylorExpOfRatModule R A _ _ _ m D hD) (Subsingleton.elim _ _)
+
 /-- Underlying `R`-linear automorphism of `taylorExp` when `[Module ℚ A]` is present. -/
 @[simp] theorem taylorExp_toLinearEquiv [Module ℚ A] (D : derivationLieAlgebra R A)
     (hD : IsLocallyNilpotent D) :
     (taylorExp D hD).toLinearEquiv = Module.End.locallyNilpotentExp (D : Module.End R A) hD := by
   rw [taylorExp_eq_taylorExpOfRatModule, taylorExpOfRatModule_toLinearEquiv]
+
 /-- Finite Taylor expansion of `taylorExp D hD x` truncated at any `n` with `(D ^ n) x = 0`. -/
 theorem taylorExp_apply_eq_sum (D : derivationLieAlgebra R A) (hD : IsLocallyNilpotent D)
     {x : A} {n : ℕ} (hn : ((D : Module.End R A) ^ n) x = 0) :
@@ -240,6 +246,7 @@ theorem taylorExp_apply_eq_sum (D : derivationLieAlgebra R A) (hD : IsLocallyNil
       ∑ i ∈ Finset.range n, algebraMap ℚ R (i.factorial : ℚ)⁻¹ • ((D : Module.End R A) ^ i) x :=
   let _ : Module ℚ A := Module.compHom A (algebraMap ℚ R)
   Module.End.locallyNilpotentExp_apply_eq_sum (D : Module.End R A) hD hn
+
 /-- Finite Taylor expansion of `taylorExp D hD x` using `ℚ`-scalars when `[Module ℚ A]` holds. -/
 theorem taylorExp_apply_eq_sum_rat_smul [Module ℚ A] (D : derivationLieAlgebra R A)
     (hD : IsLocallyNilpotent D) {x : A} {n : ℕ} (hn : ((D : Module.End R A) ^ n) x = 0) :
@@ -247,6 +254,7 @@ theorem taylorExp_apply_eq_sum_rat_smul [Module ℚ A] (D : derivationLieAlgebra
       ∑ i ∈ Finset.range n, (i.factorial : ℚ)⁻¹ • ((D : Module.End R A) ^ i) x := by
   rw [taylorExp_eq_taylorExpOfRatModule]
   exact Module.End.locallyNilpotentExp_apply_eq_sum (D : Module.End R A) hD hn
+
 /-- The inverse of `taylorExp D hD` is `taylorExp (-D) hD.neg`. -/
 @[simp] theorem taylorExp_symm (D : derivationLieAlgebra R A) (hD : IsLocallyNilpotent D) :
     (taylorExp D hD).symm = taylorExp (-D) hD.neg := by
@@ -256,15 +264,18 @@ theorem taylorExp_apply_eq_sum_rat_smul [Module ℚ A] (D : derivationLieAlgebra
     (Module.End.neg_pow_apply_eq_zero_iff (D : Module.End R A) n x).mpr hn
   exact (Module.End.locallyNilpotentExp_symm_apply_eq_sum (D : Module.End R A) hD hn).trans
     (Module.End.locallyNilpotentExp_apply_eq_sum _ hD.neg hn').symm
+
 /-- The Taylor exponential of the zero derivation is `AlgEquiv.refl`. -/
 @[simp] theorem taylorExp_zero (hD : IsLocallyNilpotent (0 : derivationLieAlgebra R A)) :
     taylorExp (0 : derivationLieAlgebra R A) hD = AlgEquiv.refl := by
   ext x; rw [taylorExp_apply_eq_sum 0 hD (n := 1) (by simp)]; simp
+
 /-- Elements annihilated by `D` are fixed by `taylorExp D hD`. -/
 @[simp] theorem taylorExp_apply_of_apply_eq_zero (D : derivationLieAlgebra R A)
     (hD : IsLocallyNilpotent D) {x : A} (hx : (D : Module.End R A) x = 0) :
     taylorExp D hD x = x := by
   rw [taylorExp_apply_eq_sum D hD (n := 1) (by simpa using hx)]; simp
+
 /-- Quotient intertwining for `taylorExp` modulo a `D`-stable two-sided ideal `I`. -/
 theorem mk_taylorExp {I : Ideal A} [I.IsTwoSided]
     (D : TauCeti.stableDerivations R (I.restrictScalars R))
@@ -276,6 +287,7 @@ theorem mk_taylorExp {I : Ideal A} [I.IsTwoSided]
   let _ : Module ℚ (A ⧸ I) := Module.compHom (A ⧸ I) (algebraMap ℚ R)
   exact Module.End.map_locallyNilpotentExp ((D : derivationLieAlgebra R A) : Module.End R A) hD hQ
     (Ideal.Quotient.mk I) (fun y ↦ (TauCeti.derivationQuotientHom_apply_mk R I D y).symm) x
+
 /-- Over a characteristic-zero field `K`, `taylorExp D hD x` expands directly with `K`-scalars. -/
 theorem taylorExp_apply_eq_sum_field {K B : Type*} [Field K] [CharZero K] [Ring B] [Algebra K B]
     (D : derivationLieAlgebra K B) (hD : IsLocallyNilpotent D) {x : B} {n : ℕ}
@@ -335,18 +347,24 @@ variable (R) in
 /-- Finite word support of `u : FreeAlgebra R X` in `FreeAlgebra.basisFreeMonoid`. -/
 noncomputable def support (u : FreeAlgebra R X) : Finset (FreeMonoid X) :=
   ((basisFreeMonoid R X).repr u).support
+
 theorem support_def (u : FreeAlgebra R X) :
     support R u = ((basisFreeMonoid R X).repr u).support := (rfl)
+
 @[simp, grind =] theorem mem_support_iff {w : FreeMonoid X} {u : FreeAlgebra R X} :
     w ∈ support R u ↔ coeff R w u ≠ 0 := by
   rw [support_def, Finsupp.mem_support_iff, repr_basisFreeMonoid_apply]
+
 @[simp, grind =] theorem support_eq_empty_iff {u : FreeAlgebra R X} :
     support R u = ∅ ↔ u = 0 := by
   rw [Finset.eq_empty_iff_forall_notMem]; simp only [mem_support_iff, not_not, coeff_iff, map_zero]
+
 theorem support_nonempty_iff {u : FreeAlgebra R X} : (support R u).Nonempty ↔ u ≠ 0 := by
   rw [Finset.nonempty_iff_ne_empty, ne_eq, support_eq_empty_iff]
+
 @[simp, grind =] theorem support_zero : support R (0 : FreeAlgebra R X) = ∅ :=
   support_eq_empty_iff.mpr rfl
+
 /-- Word support of a nonzero scalar `algebraMap R (FreeAlgebra R X) r`. -/
 theorem support_algebraMap {r : R} (hr : r ≠ 0) :
     support R (algebraMap R (FreeAlgebra R X) r) = {1} := by
@@ -354,14 +372,17 @@ theorem support_algebraMap {r : R} (hr : r ≠ 0) :
     (by rwa [Finset.singleton_subset_iff, mem_support_iff, coeff_one_algebraMap])
   rw [mem_support_iff, coeff_algebraMap] at hw; rw [Finset.mem_singleton]
   by_contra hne; exact hw (by simp [show w.toList ≠ [] from fun hnil ↦ hne (FreeMonoid.ext hnil)])
+
 @[simp, grind =] theorem support_one [Nontrivial R] : support R (1 : FreeAlgebra R X) = {1} :=
   map_one (algebraMap R (FreeAlgebra R X)) ▸ support_algebraMap one_ne_zero
+
 @[simp, grind =] theorem support_ι [Nontrivial R] (x : X) :
     support R (ι R x) = {FreeMonoid.of x} := by
   refine Finset.Subset.antisymm (fun w hw ↦ ?_)
     (by rw [Finset.singleton_subset_iff, mem_support_iff, coeff_of_ι_self]; exact one_ne_zero)
   classical rw [mem_support_iff, coeff_ι] at hw; rw [Finset.mem_singleton]
   by_contra hne; exact hw (by simp [show w.toList ≠ [x] from fun hl ↦ hne (FreeMonoid.ext hl)])
+
 /-- Expansion of `u : FreeAlgebra R X` over its finite word support `support R u`. -/
 theorem sum_support_basisFreeMonoid (u : FreeAlgebra R X) :
     ∑ w ∈ support R u, coeff R w u • basisFreeMonoid R X w = u := by
@@ -378,53 +399,68 @@ variable (R) in
 /-- Length-lexicographic (`DegLex`) degree of `u : FreeAlgebra R X` (`⊥` at `0`). -/
 noncomputable def degLexDeg (u : FreeAlgebra R X) : WithBot (FreeMonoid.DegLex X) :=
   ((support R u).image FreeMonoid.toDegLex).max
+
 theorem degLexDeg_def (u : FreeAlgebra R X) :
     degLexDeg R u = ((support R u).image FreeMonoid.toDegLex).max := (rfl)
+
 @[simp, grind =] theorem degLexDeg_zero : degLexDeg R (0 : FreeAlgebra R X) = ⊥ := by
   simp [degLexDeg_def]
+
 @[simp, grind =] theorem degLexDeg_eq_bot_iff {u : FreeAlgebra R X} :
     degLexDeg R u = ⊥ ↔ u = 0 := by
   rw [degLexDeg_def, Finset.max_eq_bot, Finset.image_eq_empty, support_eq_empty_iff]
+
 variable (R) in
 /-- `DegLex`-leading word of `u : FreeAlgebra R X` (`1` when `u = 0`). -/
 noncomputable def leadingWord (u : FreeAlgebra R X) : FreeMonoid X :=
   FreeMonoid.ofDegLex ((degLexDeg R u).unbotD 1)
+
 theorem leadingWord_def (u : FreeAlgebra R X) :
     leadingWord R u = FreeMonoid.ofDegLex ((degLexDeg R u).unbotD 1) := (rfl)
+
 @[simp, grind =] theorem leadingWord_zero : leadingWord R (0 : FreeAlgebra R X) = 1 := by
   simp [leadingWord_def]
+
 variable (R) in
 /-- Leading coefficient `coeff R (leadingWord R u) u` of `u : FreeAlgebra R X`. -/
 noncomputable def leadingCoeff (u : FreeAlgebra R X) : R := coeff R (leadingWord R u) u
+
 theorem leadingCoeff_def (u : FreeAlgebra R X) :
     leadingCoeff R u = coeff R (leadingWord R u) u := (rfl)
+
 @[simp, grind =] theorem leadingCoeff_zero : leadingCoeff R (0 : FreeAlgebra R X) = 0 := map_zero _
+
 /-- When `u ≠ 0`, `degLexDeg R u` is the coercion of `FreeMonoid.toDegLex (leadingWord R u)`. -/
 theorem coe_toDegLex_leadingWord {u : FreeAlgebra R X} (hu : u ≠ 0) :
     (FreeMonoid.toDegLex (leadingWord R u) : WithBot (FreeMonoid.DegLex X)) = degLexDeg R u := by
   obtain ⟨m, hm⟩ := Finset.max_of_nonempty ((support_nonempty_iff.mpr hu).image FreeMonoid.toDegLex)
   rw [leadingWord_def, degLexDeg_def, hm]; simp
+
 theorem le_degLexDeg_of_mem_support {w : FreeMonoid X} {u : FreeAlgebra R X}
     (hw : w ∈ support R u) :
     (FreeMonoid.toDegLex w : WithBot (FreeMonoid.DegLex X)) ≤ degLexDeg R u :=
   Finset.le_max (Finset.mem_image_of_mem FreeMonoid.toDegLex hw)
+
 /-- When `u ≠ 0`, `leadingWord R u` belongs to `support R u`. -/
 theorem leadingWord_mem_support {u : FreeAlgebra R X} (hu : u ≠ 0) :
     leadingWord R u ∈ support R u := by
   rcases Finset.mem_image.mp (Finset.mem_of_max (coe_toDegLex_leadingWord hu).symm) with
     ⟨w, hw, hweq⟩
   rwa [← FreeMonoid.toDegLex.injective hweq]
+
 /-- Every word in `support R u` is `≤ leadingWord R u` in `FreeMonoid.DegLex X`. -/
 theorem toDegLex_le_toDegLex_leadingWord_of_mem_support {w : FreeMonoid X} {u : FreeAlgebra R X}
     (hw : w ∈ support R u) :
     FreeMonoid.toDegLex w ≤ FreeMonoid.toDegLex (leadingWord R u) :=
   WithBot.coe_le_coe.mp
     ((coe_toDegLex_leadingWord (support_nonempty_iff.mp ⟨w, hw⟩)) ▸ le_degLexDeg_of_mem_support hw)
+
 /-- Words strictly above `leadingWord R u` in `FreeMonoid.DegLex X` have zero coefficient in `u`. -/
 theorem coeff_eq_zero_of_toDegLex_leadingWord_lt {w : FreeMonoid X} {u : FreeAlgebra R X}
     (hw : FreeMonoid.toDegLex (leadingWord R u) < FreeMonoid.toDegLex w) : coeff R w u = 0 := by
   by_contra hne
   exact not_le_of_gt hw (toDegLex_le_toDegLex_leadingWord_of_mem_support (mem_support_iff.mpr hne))
+
 /-- `leadingWord R u` is the unique word in `support R u` dominating all supported words. -/
 theorem leadingWord_eq_of_mem_support {u : FreeAlgebra R X} {w : FreeMonoid X}
     (hw : w ∈ support R u)
@@ -433,23 +469,29 @@ theorem leadingWord_eq_of_mem_support {u : FreeAlgebra R X} {w : FreeMonoid X}
   FreeMonoid.toDegLex.injective (le_antisymm
     (hmax _ (leadingWord_mem_support (support_nonempty_iff.mp ⟨w, hw⟩)))
     (toDegLex_le_toDegLex_leadingWord_of_mem_support hw))
+
 theorem leadingCoeff_ne_zero {u : FreeAlgebra R X} (hu : u ≠ 0) : leadingCoeff R u ≠ 0 :=
   mem_support_iff.mp (leadingWord_mem_support hu)
+
 @[simp, grind =] theorem leadingCoeff_eq_zero_iff {u : FreeAlgebra R X} :
     leadingCoeff R u = 0 ↔ u = 0 :=
   ⟨fun h ↦ by_contra fun hu ↦ leadingCoeff_ne_zero hu h, fun h ↦ h ▸ leadingCoeff_zero⟩
+
 @[simp, grind =] theorem leadingWord_algebraMap (r : R) :
     leadingWord R (algebraMap R (FreeAlgebra R X) r) = 1 := by
   by_cases hr : r = 0
   · simp [hr]
   · refine leadingWord_eq_of_mem_support (by simp [support_algebraMap hr]) fun v hv ↦ ?_
     rw [support_algebraMap hr, Finset.mem_singleton] at hv; simp [hv]
+
 @[simp, grind =] theorem leadingWord_one : leadingWord R (1 : FreeAlgebra R X) = 1 := by
   simpa using leadingWord_algebraMap (R := R) (X := X) 1
+
 @[simp, grind =] theorem leadingWord_ι [Nontrivial R] (x : X) :
     leadingWord R (ι R x) = FreeMonoid.of x := by
   refine leadingWord_eq_of_mem_support (by simp) fun v hv ↦ ?_
   rw [support_ι, Finset.mem_singleton] at hv; simp [hv]
+
 /-- For every `u : FreeAlgebra R X`, `leadingWord R u = 1` holds iff `u ∈ ⊥`. -/
 theorem leadingWord_eq_one_iff {u : FreeAlgebra R X} :
     leadingWord R u = 1 ↔ u ∈ (⊥ : Subalgebra R (FreeAlgebra R X)) := by
@@ -503,6 +545,7 @@ theorem coeff_leadingWord_mul_leadingWord (u v : FreeAlgebra R X) :
               (degLex_mul_le_mul le_rfl hle2)
         rw [← map_mul, ← map_mul, hp] at hlt; exact lt_irrefl _ hlt
   · exact fun hnot ↦ False.elim (hnot (Finset.mem_mulAntidiagonal.mpr rfl))
+
 /-- Over a `NoZeroDivisors` semiring, `leadingWord R (u * v) = leadingWord R u * leadingWord R v`
 for nonzero `u, v`. -/
 theorem leadingWord_mul [NoZeroDivisors R] {u v : FreeAlgebra R X} (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -520,6 +563,7 @@ theorem leadingWord_mul [NoZeroDivisors R] {u v : FreeAlgebra R X} (hu : u ≠ 0
       (mem_support_iff.mpr (left_ne_zero_of_mul hp_ne)))
     (toDegLex_le_toDegLex_leadingWord_of_mem_support
       (mem_support_iff.mpr (right_ne_zero_of_mul hp_ne)))
+
 /-- Over a `NoZeroDivisors` semiring, `leadingCoeff R (u * v) = leadingCoeff R u * leadingCoeff R v`
 for nonzero `u, v`. -/
 theorem leadingCoeff_mul [NoZeroDivisors R] {u v : FreeAlgebra R X} (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -537,12 +581,14 @@ private lemma ne_zero_and_coeff_eq_zero_of_degLexDeg_lt {u v : FreeAlgebra R X}
   have hu : u ≠ 0 := by rintro rfl; rw [degLexDeg_zero] at h; exact not_lt_bot h
   exact ⟨hu, by_contra fun hne ↦ not_le_of_gt h
     ((coe_toDegLex_leadingWord hu) ▸ le_degLexDeg_of_mem_support (mem_support_iff.mpr hne))⟩
+
 /-- If `degLexDeg R v < degLexDeg R u`, then `u - v ≠ 0`. -/
 theorem sub_ne_zero_of_degLexDeg_lt {u v : FreeAlgebra R X}
     (h : degLexDeg R v < degLexDeg R u) : u - v ≠ 0 := by
   rcases ne_zero_and_coeff_eq_zero_of_degLexDeg_lt h with ⟨hu, hv0⟩
   intro hsub; have hc := congrArg (coeff R (leadingWord R u)) hsub
   rw [map_sub, hv0, sub_zero, map_zero] at hc; exact leadingCoeff_ne_zero hu hc
+
 /-- Strict `DegLex`-dominance for subtraction: `degLexDeg R v < degLexDeg R u` implies
 `leadingWord R (u - v) = leadingWord R u`. -/
 theorem leadingWord_sub_of_degLexDeg_lt {u v : FreeAlgebra R X}
@@ -557,6 +603,7 @@ theorem leadingWord_sub_of_degLexDeg_lt {u v : FreeAlgebra R X}
     exact WithBot.coe_le_coe.mp (le_of_lt (lt_of_le_of_lt (le_degLexDeg_of_mem_support hwv)
       (coe_toDegLex_leadingWord hu ▸ h)))
   · exact toDegLex_le_toDegLex_leadingWord_of_mem_support (mem_support_iff.mpr hwu)
+
 /-- Strict `DegLex`-dominance for leading coefficients: `degLexDeg R v < degLexDeg R u` implies
 `leadingCoeff R (u - v) = leadingCoeff R u`. -/
 theorem leadingCoeff_sub_of_degLexDeg_lt {u v : FreeAlgebra R X}
@@ -602,6 +649,7 @@ private lemma coeff_ofList_append_mul_ι [DecidableEq X] (a x : X) (l : List X)
     FreeMonoid.ext (List.reverse_reverse l)
   rw [← star_star (u * ι R x), coeff_star, star_mul, star_ι, hrev₁, coeff_ofList_cons_ι_mul,
     coeff_star, hrev₂]
+
 private lemma exists_append_ne_replicate {i : X} :
     ∀ {l : List X}, (∃ y ∈ l, y ≠ i) →
       ∃ (l₀ : List X) (z : X) (r : ℕ), z ≠ i ∧ l = l₀ ++ [z] ++ List.replicate r i := by
@@ -614,6 +662,7 @@ private lemma exists_append_ne_replicate {i : X} :
         fun h ↦ hyi (List.mem_singleton.mp h), hyi⟩
       exact ⟨l₀, z, r + 1, hzi, by rw [List.replicate_succ', ← List.append_assoc]⟩
     · exact ⟨init, a, 0, hai, by simp⟩
+
 /-- If `u : FreeAlgebra R X` commutes with `ι R i`, then `coeff R w u = 0` for every word `w`
 containing a letter `y ≠ i`. -/
 theorem coeff_eq_zero_of_commute_ι {i : X} {u : FreeAlgebra R X} (hu : Commute (ι R i) u)
@@ -641,6 +690,7 @@ theorem coeff_eq_zero_of_commute_ι {i : X} {u : FreeAlgebra R X} (hu : Commute 
   rw [show w = FreeMonoid.ofList (l₀ ++ [z] ++ List.replicate r i) by
     rw [← hlist, FreeMonoid.ofList_toList]]
   exact hrep r l₀ hzi
+
 /-- Over any commutative semiring `R` and alphabet `X`, `u : FreeAlgebra R X` commutes with `ι R i`
 if and only if `u ∈ Algebra.adjoin R {ι R i}`. -/
 theorem commute_ι_iff_mem_adjoin (i : X) (u : FreeAlgebra R X) :
@@ -658,6 +708,7 @@ theorem commute_ι_iff_mem_adjoin (i : X) (u : FreeAlgebra R X) :
     | algebraMap r => exact (Algebra.commutes r (ι R i)).symm
     | add _ _ _ _ hx hy => exact hx.add_right hy
     | mul _ _ _ _ hx hy => exact hx.mul_right hy
+
 /-- Bergman's centralizer theorem for a single generator: over any commutative semiring `R` and
 alphabet `X`, `Subalgebra.centralizer R {ι R i} = Algebra.adjoin R {ι R i}`. -/
 theorem centralizer_singleton_ι (i : X) :
@@ -666,6 +717,7 @@ theorem centralizer_singleton_ι (i : X) :
   ext u; rw [Subalgebra.mem_centralizer_iff]
   exact ⟨fun h ↦ (commute_ι_iff_mem_adjoin i u).mp (h (ι R i) rfl),
     fun h g hg ↦ (Set.mem_singleton_iff.mp hg) ▸ (commute_ι_iff_mem_adjoin i u).mpr h⟩
+
 /-- Evaluation `Polynomial.aeval (ι R i) : Polynomial R →ₐ[R] FreeAlgebra R X` is injective over
 every commutative semiring `R` and alphabet `X`. -/
 theorem aeval_ι_injective (i : X) :
@@ -674,14 +726,17 @@ theorem aeval_ι_injective (i : X) :
   have hcomp : φ.comp (Polynomial.aeval (ι R i) : Polynomial R →ₐ[R] FreeAlgebra R X) =
       AlgHom.id R (Polynomial R) := Polynomial.algHom_ext (by simp [φ])
   exact Function.LeftInverse.injective fun p ↦ AlgHom.congr_fun hcomp p
+
 /-- `Algebra.adjoin R {ι R i}` is canonically `R`-algebra isomorphic to `Polynomial R`. -/
 noncomputable def adjoinIotaAlgEquivPolynomial (i : X) :
     Polynomial R ≃ₐ[R] Algebra.adjoin R ({ι R i} : Set (FreeAlgebra R X)) :=
   (AlgEquiv.ofInjective (Polynomial.aeval (ι R i) : Polynomial R →ₐ[R] FreeAlgebra R X)
     (aeval_ι_injective i)).trans
     (Subalgebra.equivOfEq _ _ (Algebra.adjoin_singleton_eq_range_aeval R (ι R i)).symm)
+
 @[simp, grind =] theorem coe_adjoinIotaAlgEquivPolynomial_apply (i : X) (p : Polynomial R) :
     (adjoinIotaAlgEquivPolynomial i p : FreeAlgebra R X) = Polynomial.aeval (ι R i) p := (rfl)
+
 /-- Single-generator subalgebras generated by distinct letters intersect in `⊥`. -/
 theorem adjoin_ι_inf_adjoin_ι_eq_bot {i j : X} (hij : i ≠ j) :
     Algebra.adjoin R ({ι R i} : Set (FreeAlgebra R X)) ⊓
@@ -698,6 +753,7 @@ theorem adjoin_ι_inf_adjoin_ι_eq_bot {i j : X} (hij : i ≠ j) :
     by_cases hyi : y = i
     · simp [coeff_algebraMap, hw, coeff_eq_zero_of_commute_ι hcj hyw (hyi ▸ hij)]
     · simp [coeff_algebraMap, hw, coeff_eq_zero_of_commute_ι hci hyw hyi]
+
 /-- Over any commutative semiring `R` and nontrivial alphabet `X`, the center of `FreeAlgebra R X`
 is `⊥`. -/
 theorem center_eq_bot [Nontrivial X] : Subalgebra.center R (FreeAlgebra R X) = ⊥ := by
@@ -855,6 +911,7 @@ theorem isLocallyNilpotent_innerDerivation_iff {R X : Type*} [CommRing R] [IsDom
   · exact not_ln_of_replicate hw0 hab (hk' ▸ hrep) hln
   · obtain ⟨p, c, rest, hcb, hu_eq⟩ := exists_replicate_append_lt hub hrep
     exact not_ln_of_ne_replicate hw0 hcb hu_eq hln
+
 /-- Over a subsingleton alphabet `X`, `FreeAlgebra R X` is commutative and every inner derivation
 vanishes. -/
 theorem innerDerivation_eq_zero_of_subsingleton {R X : Type*} [CommRing R] [Subsingleton X]
@@ -872,6 +929,7 @@ theorem innerDerivation_eq_zero_of_subsingleton {R X : Type*} [CommRing R] [Subs
     exact Subalgebra.pow_mem _ (Algebra.self_mem_adjoin_singleton R (ι R x)) _
   | mul _ _ ihu ihv => rw [← mul_assoc, ihu, mul_assoc, ihv, ← mul_assoc]
   | add _ _ ihu ihv => rw [mul_add, add_mul, ihu, ihv]
+
 /-- On `FreeAlgebra ℚ Unit` (where `X` is not nontrivial), `innerDerivation ℚ (ι ℚ ())` is locally
 nilpotent even though `ι ℚ () ∉ ⊥`. -/
 theorem innerDerivation_ι_unit_isLocallyNilpotent_and_notMem_bot :
@@ -882,6 +940,7 @@ theorem innerDerivation_ι_unit_isLocallyNilpotent_and_notMem_bot :
       exact DerivationLieAlgebra.isLocallyNilpotent_zero,
     by rw [Algebra.mem_bot]; rintro ⟨r, hr⟩
        have hc := congrArg (coeff ℚ (FreeMonoid.of ())) hr; simp at hc⟩
+
 /-- On `FreeAlgebra ℚ (Fin 2)`, `TauCeti.innerDerivation ℚ (ι ℚ i)` is not locally nilpotent. -/
 theorem not_isLocallyNilpotent_innerDerivation_ι_fin_two (i : Fin 2) :
     ¬ DerivationLieAlgebra.IsLocallyNilpotent

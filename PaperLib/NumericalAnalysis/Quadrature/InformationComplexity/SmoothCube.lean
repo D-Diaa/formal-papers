@@ -536,7 +536,9 @@ instance instZero : Zero (ContDiffBoundedCube d) where
 
 @[simp, grind =] theorem zero_apply (x : Set.Icc (0 : Fin d → ℝ) 1) :
     (0 : ContDiffBoundedCube d) x = 0 := rfl
+
 @[simp] theorem coe_zero : ⇑(0 : ContDiffBoundedCube d) = 0 := rfl
+
 @[simp, grind =] theorem partialDeriv_zero_fun (α : MultiIndex d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (0 : ContDiffBoundedCube d).partialDeriv α x = 0 := by
   rw [partialDeriv_def, coe_zero, cubeExtend_zero, partialDerivWithin_zero_fun]
@@ -558,7 +560,9 @@ noncomputable instance instAdd : Add (ContDiffBoundedCube d) where
 
 @[simp, grind =] theorem add_apply (f g : ContDiffBoundedCube d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem coe_add (f g : ContDiffBoundedCube d) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp, grind =] theorem partialDeriv_add (f g : ContDiffBoundedCube d) (α : MultiIndex d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) :
     (f + g).partialDeriv α x = f.partialDeriv α x + g.partialDeriv α x := by
@@ -579,7 +583,9 @@ noncomputable instance instNeg : Neg (ContDiffBoundedCube d) where
 
 @[simp, grind =] theorem neg_apply (f : ContDiffBoundedCube d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (-f) x = -f x := rfl
+
 @[simp] theorem coe_neg (f : ContDiffBoundedCube d) : ⇑(-f) = -⇑f := rfl
+
 @[simp, grind =] theorem partialDeriv_neg (f : ContDiffBoundedCube d) (α : MultiIndex d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (-f).partialDeriv α x = -f.partialDeriv α x := by
   rw [partialDeriv_def, coe_neg, cubeExtend_neg,
@@ -602,7 +608,9 @@ noncomputable instance instSub : Sub (ContDiffBoundedCube d) where
 
 @[simp, grind =] theorem sub_apply (f g : ContDiffBoundedCube d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem coe_sub (f g : ContDiffBoundedCube d) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp, grind =] theorem partialDeriv_sub (f g : ContDiffBoundedCube d) (α : MultiIndex d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) :
     (f - g).partialDeriv α x = f.partialDeriv α x - g.partialDeriv α x := by
@@ -624,7 +632,9 @@ noncomputable instance instSMul : SMul ℝ (ContDiffBoundedCube d) where
 
 @[simp, grind =] theorem smul_apply (c : ℝ) (f : ContDiffBoundedCube d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (c • f) x = c * f x := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (f : ContDiffBoundedCube d) : ⇑(c • f) = c • ⇑f := rfl
+
 @[simp, grind =] theorem partialDeriv_smul (c : ℝ) (f : ContDiffBoundedCube d) (α : MultiIndex d)
     (x : Set.Icc (0 : Fin d → ℝ) 1) : (c • f).partialDeriv α x = c * f.partialDeriv α x := by
   rw [partialDeriv_def, coe_smul, cubeExtend_smul,

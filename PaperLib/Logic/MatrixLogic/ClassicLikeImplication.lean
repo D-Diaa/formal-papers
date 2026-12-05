@@ -56,12 +56,14 @@ def IsSetSetImplication (orTerm impTerm : L.Term (Fin 2)) (R : SetSetRelation L 
   ∀ (Γ : Set (L.Term P)) (φ ψ : L.Term P) (l : List (L.Term P)),
     R (insert φ Γ) (insert ψ {χ | χ ∈ l}) ↔
       R Γ {impTerm.applyBin φ (Term.disjList1 orTerm ψ l)}
+
 /-- Definitional expansion of `IsSetSetImplication`. -/
 theorem isSetSetImplication_def (orTerm impTerm : L.Term (Fin 2)) (R : SetSetRelation L P) :
     IsSetSetImplication orTerm impTerm R =
       ∀ (Γ : Set (L.Term P)) (φ ψ : L.Term P) (l : List (L.Term P)),
         R (insert φ Γ) (insert ψ {χ | χ ∈ l}) ↔
           R Γ {impTerm.applyBin φ (Term.disjList1 orTerm ψ l)} := by rfl
+
 /-- Characterization of `IsSetSetImplication`. -/
 @[simp, grind =]
 theorem isSetSetImplication_iff (orTerm impTerm : L.Term (Fin 2)) (R : SetSetRelation L P) :
@@ -82,11 +84,13 @@ theorem IsSetSetImplication.hasDedProp {orTerm impTerm : L.Term (Fin 2)} {R : Se
 def IsClassicLikeImplication (impTerm : L.Term (Fin 2)) (R : SetSetRelation L P) : Prop :=
   ∀ (Γ Δ : Set (L.Term P)) (φ ψ : L.Term P),
     R (insert φ Γ) (insert ψ Δ) ↔ R Γ (insert (impTerm.applyBin φ ψ) Δ)
+
 /-- Definitional expansion of `IsClassicLikeImplication`. -/
 theorem isClassicLikeImplication_def (impTerm : L.Term (Fin 2)) (R : SetSetRelation L P) :
     IsClassicLikeImplication impTerm R =
       ∀ (Γ Δ : Set (L.Term P)) (φ ψ : L.Term P),
         R (insert φ Γ) (insert ψ Δ) ↔ R Γ (insert (impTerm.applyBin φ ψ) Δ) := by rfl
+
 /-- Characterization of `IsClassicLikeImplication`. -/
 @[simp, grind =]
 theorem isClassicLikeImplication_iff (impTerm : L.Term (Fin 2)) (R : SetSetRelation L P) :
@@ -179,11 +183,13 @@ variable {A : Type w} [MultiStructure L A] [Nonempty A]
 def PNMatrix.SatisfiesWeakClassicImpCond (M : PNMatrix L A) (impSym : L.Functions 2) : Prop :=
   ∀ a b : A, MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designated ↔
     a ∉ M.designated ∨ b ∈ M.designated
+
 /-- Definitional expansion of `PNMatrix.SatisfiesWeakClassicImpCond`. -/
 theorem PNMatrix.satisfiesWeakClassicImpCond_def (M : PNMatrix L A) (impSym : L.Functions 2) :
     M.SatisfiesWeakClassicImpCond impSym =
       ∀ a b : A, MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designated ↔
         a ∉ M.designated ∨ b ∈ M.designated := by rfl
+
 /-- Characterization of `PNMatrix.SatisfiesWeakClassicImpCond`. -/
 @[simp, grind =]
 theorem PNMatrix.satisfiesWeakClassicImpCond_iff (M : PNMatrix L A) (impSym : L.Functions 2) :
@@ -198,6 +204,7 @@ def PNMatrix.SatisfiesClassicImpCond (M : PNMatrix L A) (impSym : L.Functions 2)
       MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designated) ∧
     (a ∈ M.designated ∧ b ∉ M.designated →
       MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designatedᶜ)
+
 /-- Definitional expansion of `PNMatrix.SatisfiesClassicImpCond`. -/
 theorem PNMatrix.satisfiesClassicImpCond_def (M : PNMatrix L A) (impSym : L.Functions 2) :
     M.SatisfiesClassicImpCond impSym =
@@ -206,6 +213,7 @@ theorem PNMatrix.satisfiesClassicImpCond_def (M : PNMatrix L A) (impSym : L.Func
           MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designated) ∧
         (a ∈ M.designated ∧ b ∉ M.designated →
           MultiStructure.multiFunMap impSym ![a, b] ⊆ M.designatedᶜ) := by rfl
+
 /-- Characterization of `PNMatrix.SatisfiesClassicImpCond`. -/
 @[simp, grind =]
 theorem PNMatrix.satisfiesClassicImpCond_iff (M : PNMatrix L A) (impSym : L.Functions 2) :
@@ -325,20 +333,24 @@ def impOnlyLang : Language.{0, 0} where
     | 2 => ImpOnlyOp
     | _ => PEmpty
   Relations _ := PEmpty
+
 /-- Definitional expansion of `impOnlyLang`. -/
 theorem impOnlyLang_def :
     impOnlyLang = ⟨fun | 2 => ImpOnlyOp | _ => PEmpty, fun _ ↦ PEmpty⟩ := by rfl
 
 /-- The unique binary implication symbol in `impOnlyLang`. -/
 def impOnlySym : impOnlyLang.Functions 2 := ImpOnlyOp.imp
+
 /-- Definitional expansion of `impOnlySym`. -/
 theorem impOnlySym_def : impOnlySym = (ImpOnlyOp.imp : impOnlyLang.Functions 2) := by rfl
 
 /-- The binary implication formula schema `impOnlySym (var 0) (var 1)` in `impOnlyLang`. -/
 def impOnlyTerm : impOnlyLang.Term (Fin 2) :=
   Term.func impOnlySym ![Term.var 0, Term.var 1]
+
 /-- Definitional expansion of `impOnlyTerm`. -/
 theorem impOnlyTerm_def : impOnlyTerm = Term.func impOnlySym ![Term.var 0, Term.var 1] := by rfl
+
 /-- Instantiation of `impOnlyTerm` at two formulas `φ, ψ`. -/
 @[simp, grind =]
 theorem impOnlyTerm_applyBin (φ ψ : impOnlyLang.Term P) :

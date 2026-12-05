@@ -60,19 +60,24 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 /-- Definitional unfolding of `valBall`. -/
 theorem valBall_def (n : ℤ) : valBall F n =
     {x : F | x = 0 ∨ WithZero.exp n ≤ TauCeti.normalizedValuationWithZero F x} := by rfl
+
 /-- Membership characterization for `valBall`. -/
 @[simp] theorem mem_valBall_iff {n : ℤ} {x : F} : x ∈ valBall F n ↔
     x = 0 ∨ WithZero.exp n ≤ TauCeti.normalizedValuationWithZero F x := by rfl
+
 private lemma one_lt_card_residueField_nnrat : (1 : ℚ≥0) < (Nat.card 𝓀[F] : ℚ≥0) := by
   have h : 1 < Nat.card 𝓀[F] := Nat.one_lt_iff_ne_zero_and_ne_one.mpr
     ⟨Nat.card_pos.ne', (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne'⟩
   exact_mod_cast h
+
 private lemma card_residueField_nnrat_ne_zero : (Nat.card 𝓀[F] : ℚ≥0) ≠ 0 :=
   (zero_lt_one.trans (one_lt_card_residueField_nnrat (F := F))).ne'
+
 private lemma mem_valBall_coe_iff {n : ℤ} (u : Fˣ) :
     (u : F) ∈ valBall F n ↔ n ≤ (TauCeti.normalizedValuation F u).toAdd := by
   rw [mem_valBall_iff, normalizedValuationWithZero_coe]
   simp only [u.ne_zero, false_or, WithZero.exp, WithZero.coe_le_coe]; rfl
+
 /-- Membership in `valBall F n` is equivalent to `|x| ≤ q ^ (-n)`. -/
 theorem mem_valBall_iff_normalizedAbsoluteValue_le {n : ℤ} {x : F} : x ∈ valBall F n ↔
     TauCeti.normalizedAbsoluteValue F x ≤ (Nat.card 𝓀[F] : ℚ≥0) ^ (-n) := by
@@ -82,28 +87,34 @@ theorem mem_valBall_iff_normalizedAbsoluteValue_le {n : ℤ} {x : F} : x ∈ val
     change (u : F) ∈ valBall F n ↔ normalizedAbsoluteValue F (u : F) ≤ _
     rw [mem_valBall_coe_iff, normalizedAbsoluteValue_coe,
       zpow_le_zpow_iff_right₀ (one_lt_card_residueField_nnrat (F := F)), neg_le_neg_iff]
+
 /-- Zero belongs to every valuation ball. -/
 theorem zero_mem_valBall (n : ℤ) : (0 : F) ∈ valBall F n := by exact Or.inl rfl
+
 /-- Every valuation ball is closed under addition. -/
 theorem add_mem_valBall {n : ℤ} {x y : F} (hx : x ∈ valBall F n) (hy : y ∈ valBall F n) :
     x + y ∈ valBall F n := by
   rw [mem_valBall_iff_normalizedAbsoluteValue_le] at hx hy ⊢
   exact (isNonarchimedean_normalizedAbsoluteValue x y).trans (max_le hx hy)
+
 /-- Every valuation ball is closed under negation. -/
 theorem neg_mem_valBall {n : ℤ} {x : F} (hx : x ∈ valBall F n) : -x ∈ valBall F n := by
   by_cases h0 : x = 0
   · subst h0; simp
   · let u : Fˣ := Units.mk0 x h0; change ((-u : Fˣ) : F) ∈ valBall F n
     rw [mem_valBall_coe_iff, normalizedValuation_neg]; exact (mem_valBall_coe_iff u).mp hx
+
 /-- Every valuation ball is closed under subtraction. -/
 theorem sub_mem_valBall {n : ℤ} {x y : F} (hx : x ∈ valBall F n) (hy : y ∈ valBall F n) :
     x - y ∈ valBall F n := by rw [sub_eq_add_neg]; exact add_mem_valBall hx (neg_mem_valBall hy)
+
 /-- Multiplication maps `valBall F m × valBall F n` into `valBall F (m + n)`. -/
 theorem mul_mem_valBall {m n : ℤ} {x y : F} (hx : x ∈ valBall F m) (hy : y ∈ valBall F n) :
     x * y ∈ valBall F (m + n) := by
   rw [mem_valBall_iff_normalizedAbsoluteValue_le] at hx hy ⊢
   rw [map_mul, neg_add, zpow_add₀ (card_residueField_nnrat_ne_zero (F := F))]
   exact mul_le_mul' hx hy
+
 /-- Valuation balls are antitone in the level parameter. -/
 theorem valBall_antitone {m n : ℤ} (h : m ≤ n) : valBall F n ⊆ valBall F m := fun _ hx ↦ by
   rw [mem_valBall_iff_normalizedAbsoluteValue_le] at hx ⊢
@@ -123,13 +134,16 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 /-- The underlying set of `valBallAddSubgroup F n` is `valBall F n`. -/
 @[simp] theorem coe_valBallAddSubgroup (n : ℤ) :
     (valBallAddSubgroup F n : Set F) = valBall F n := by rfl
+
 /-- Membership in `valBallAddSubgroup F n`. -/
 @[simp] theorem mem_valBallAddSubgroup_iff {n : ℤ} {x : F} :
     x ∈ valBallAddSubgroup F n ↔ x ∈ valBall F n := by rfl
+
 /-- The level-zero valuation ball is the ring of integers `𝒪[F]`. -/
 theorem valBall_zero : valBall F 0 = (𝒪[F] : Set F) := by
   ext x; rw [mem_valBall_iff_normalizedAbsoluteValue_le, neg_zero, zpow_zero]
   exact (mem_integer_iff_normalizedAbsoluteValue_le_one x).symm
+
 /-- Every valuation ball is a uniformizer-power translate of the ring of integers. -/
 theorem valBall_eq_smul_integer {ϖ : Fˣ} (hϖ : TauCeti.normalizedValuation F ϖ = .ofAdd 1)
     (n : ℤ) : valBall F n = ((ϖ ^ n : Fˣ) : F) • (𝒪[F] : Set F) := by
@@ -146,6 +160,7 @@ theorem valBall_eq_smul_integer {ϖ : Fˣ} (hϖ : TauCeti.normalizedValuation F 
       have hu : u = ϖ ^ n * Units.mk0 y hy0 := Units.ext (by simpa [u, smul_eq_mul] using hyx.symm)
       have hyn := (mem_integer_iff_toAdd_normalizedValuation_nonneg (Units.mk0 y hy0)).mp hy
       rw [hu, map_mul, normalizedValuation_zpow_of_eq_ofAdd_one hϖ n, toAdd_mul, toAdd_ofAdd]; omega
+
 /-- The image of the `k`-th power of the maximal ideal in `F` is `valBall F k`. -/
 theorem image_maximalIdeal_pow_eq_valBall (k : ℕ) :
     ((↑) : 𝒪[F] → F) '' ((𝓂[F] ^ k : Ideal 𝒪[F]) : Set 𝒪[F]) = valBall F k := by
@@ -154,32 +169,38 @@ theorem image_maximalIdeal_pow_eq_valBall (k : ℕ) :
   rw [hϖ_irr.image_maximalIdeal_pow_eq_smul k,
     valBall_eq_smul_integer ((isUniformizer_def π).mp hπ) (k : ℤ)]
   congr 1; rw [zpow_natCast, Units.val_pow_eq_pow_val, hϖ_eq]
+
 private lemma image_maximalIdeal_pow_zero :
     ((↑) : 𝒪[F] → F) '' ((𝓂[F] ^ (0 : ℕ) : Ideal 𝒪[F]) : Set 𝒪[F]) = (𝒪[F] : Set F) := by
   rw [image_maximalIdeal_pow_eq_valBall 0, Nat.cast_zero, valBall_zero]
+
 /-- Every valuation ball is open in `F`. -/
 theorem isOpen_valBall (n : ℤ) : IsOpen (valBall F n) := by
   obtain ⟨π, hπ⟩ := exists_isUniformizer (K := F)
   rw [valBall_eq_smul_integer ((isUniformizer_def π).mp hπ) n,
     ← image_maximalIdeal_pow_zero (F := F)]
   exact (isOpen_image_maximalIdeal_pow F 0).smul₀ (π ^ n).ne_zero
+
 /-- Every valuation ball is compact in `F`. -/
 theorem isCompact_valBall (n : ℤ) : IsCompact (valBall F n) := by
   obtain ⟨π, hπ⟩ := exists_isUniformizer (K := F)
   rw [valBall_eq_smul_integer ((isUniformizer_def π).mp hπ) n,
     ← image_maximalIdeal_pow_zero (F := F)]
   exact (isCompact_image_maximalIdeal_pow F 0).smul ((π ^ n : Fˣ) : F)
+
 /-- Every neighborhood of `0` in `F` contains a valuation ball `valBall F n`. -/
 theorem exists_valBall_subset_of_mem_nhds_zero {s : Set F} (hs : s ∈ 𝓝 (0 : F)) :
     ∃ n : ℤ, valBall F n ⊆ s := by
   obtain ⟨k, -, hk⟩ := (hasBasis_nhds_zero_maximalIdeal_pow F).mem_iff.mp hs
   exact ⟨(k : ℤ), by rwa [← image_maximalIdeal_pow_eq_valBall k]⟩
+
 /-- Every element of `F` lies in some valuation ball `valBall F n`. -/
 theorem exists_mem_valBall (x : F) : ∃ n : ℤ, x ∈ valBall F n := by
   by_cases hx : x = 0
   · exact ⟨0, hx ▸ zero_mem_valBall 0⟩
   · exact ⟨(normalizedValuation F (Units.mk0 x hx)).toAdd,
       (mem_valBall_coe_iff (Units.mk0 x hx)).mpr le_rfl⟩
+
 /-- Every valuation ball is nonempty. -/
 theorem valBall_nonempty (n : ℤ) : (valBall F n).Nonempty := ⟨0, zero_mem_valBall n⟩
 
@@ -240,6 +261,7 @@ noncomputable def integerPositiveCompacts (F : Type u) [Field F] [ValuativeRel F
   interior_nonempty' := by
     have hopen : IsOpen (𝒪[F] : Set F) := valBall_zero (F := F) ▸ isOpen_valBall 0
     rw [hopen.interior_eq]; exact ⟨0, zero_mem _⟩
+
 /-- The normalized additive Haar measure on `F`, giving `𝒪[F]` measure `1`. -/
 noncomputable def haarMeasure (F : Type u) [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] [MeasurableSpace F] [BorelSpace F] :
@@ -252,19 +274,24 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 /-- The underlying set of `integerPositiveCompacts F` is `(𝒪[F] : Set F)`. -/
 @[simp] theorem coe_integerPositiveCompacts :
     (integerPositiveCompacts F : Set F) = (𝒪[F] : Set F) := by rfl
+
 /-- Definitional unfolding of `haarMeasure`. -/
 theorem haarMeasure_def [MeasurableSpace F] [BorelSpace F] :
     haarMeasure F = MeasureTheory.Measure.addHaarMeasure (integerPositiveCompacts F) := by rfl
+
 /-- `haarMeasure F` is an additive Haar measure on `F`. -/
 theorem isAddHaarMeasure_haarMeasure [MeasurableSpace F] [BorelSpace F] :
     (haarMeasure F).IsAddHaarMeasure := by rw [haarMeasure_def]; infer_instance
+
 /-- Instance making `(haarMeasure F).IsAddHaarMeasure` available automatically. -/
 instance instIsAddHaarMeasureHaarMeasure [MeasurableSpace F] [BorelSpace F] :
     (haarMeasure F).IsAddHaarMeasure := isAddHaarMeasure_haarMeasure
+
 /-- The ring of integers `𝒪[F]` has Haar measure `1`. -/
 @[simp] theorem haarMeasure_integer [MeasurableSpace F] [BorelSpace F] :
     haarMeasure F (𝒪[F] : Set F) = 1 := by
   rw [haarMeasure_def, ← coe_integerPositiveCompacts]; exact Measure.addHaarMeasure_self
+
 private lemma ennreal_coe_nnrat_inv {q : ℚ≥0} (hq : q ≠ 0) :
     ((q⁻¹ : ℚ≥0) : ℝ≥0∞) = (q : ℝ≥0∞)⁻¹ := by
   rw [← ENNReal.coe_nnratCast, ← ENNReal.coe_nnratCast, NNRat.cast_inv,
@@ -345,6 +372,7 @@ theorem haarMeasure_valBall [MeasurableSpace F] [BorelSpace F] (n : ℤ) :
   congr 1; rw [← ENNReal.coe_nnratCast, NNRat.cast_zpow, NNRat.cast_natCast,
     ENNReal.coe_zpow (by exact_mod_cast (card_residueField_nnrat_ne_zero (F := F))) n,
     ENNReal.coe_natCast]
+
 private lemma haarMeasure_valBall_toReal_ne_zero [MeasurableSpace F] [BorelSpace F] (n : ℤ) :
     (haarMeasure F (valBall F n)).toReal ≠ 0 :=
   ENNReal.toReal_ne_zero.mpr
@@ -360,6 +388,7 @@ def schwartzSpace (V : Type*) [TopologicalSpace V] : Submodule ℂ (V → ℂ) w
   add_mem' := fun hf hg ↦ ⟨hf.1.add hg.1, hf.2.add hg.2⟩
   zero_mem' := ⟨IsLocallyConstant.const 0, HasCompactSupport.zero⟩
   smul_mem' := fun c _ hf ↦ ⟨hf.1.comp (c • ·), hf.2.smul_left⟩
+
 /-- Membership characterization for `schwartzSpace V`. -/
 @[simp] theorem mem_schwartzSpace_iff {V : Type*} [TopologicalSpace V] {f : V → ℂ} :
     f ∈ schwartzSpace V ↔ IsLocallyConstant f ∧ HasCompactSupport f := by rfl
@@ -372,10 +401,12 @@ def puncturedSchwartzSpace (V : Type*) [Zero V] [TopologicalSpace V] : Submodule
   zero_mem' := ⟨(schwartzSpace V).zero_mem, by simp⟩
   smul_mem' := fun c f hf ↦ ⟨(schwartzSpace V).smul_mem c hf.1, fun h0 ↦
     hf.2 (tsupport_smul_subset_right (fun _ : V ↦ c) f h0)⟩
+
 /-- Membership characterization for `puncturedSchwartzSpace V`. -/
 @[simp] theorem mem_puncturedSchwartzSpace_iff {V : Type*} [Zero V] [TopologicalSpace V]
     {f : V → ℂ} :
     f ∈ puncturedSchwartzSpace V ↔ f ∈ schwartzSpace V ∧ (0 : V) ∉ tsupport f := by rfl
+
 /-- A local Schwartz function belongs to `puncturedSchwartzSpace V` iff it vanishes at `0`. -/
 theorem mem_puncturedSchwartzSpace_iff_apply_zero {V : Type*} [Zero V] [TopologicalSpace V]
     {f : V → ℂ} (hf : f ∈ schwartzSpace V) : f ∈ puncturedSchwartzSpace V ↔ f 0 = 0 := by
@@ -383,6 +414,7 @@ theorem mem_puncturedSchwartzSpace_iff_apply_zero {V : Type*} [Zero V] [Topologi
   refine ⟨fun h ↦ by by_contra hne; exact h.2 (subset_tsupport f hne), fun h0 ↦ ⟨hf, fun hmem ↦ ?_⟩⟩
   have hsub : Function.support f ⊆ (f ⁻¹' ({0} : Set ℂ))ᶜ := fun _ hx hfx ↦ hx hfx
   exact closure_minimal hsub (hf.1 {0}).isClosed_compl hmem h0
+
 /-- The constant-valued indicator of a compact open set lies in `schwartzSpace V`. -/
 theorem schwartz_indicator_isCompact_isOpen {V : Type*} [TopologicalSpace V] [T2Space V]
     {U : Set V} (hKc : IsCompact U) (hUo : IsOpen U) (c : ℂ) :
@@ -405,6 +437,7 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 theorem schwartz_integrable [MeasurableSpace F] [BorelSpace F] {f : F → ℂ}
     (hf : f ∈ schwartzSpace F) : Integrable f (haarMeasure F) :=
   hf.1.continuous.integrable_of_hasCompactSupport hf.2
+
 /-- Every local Schwartz function on `F` vanishes outside some valuation ball `valBall F (-M)`. -/
 theorem schwartz_exists_support_bound {φ : F → ℂ} (hφ : φ ∈ schwartzSpace F) :
     ∃ M : ℤ, ∀ x : F, x ∉ valBall F (-M) → φ x = 0 := by
@@ -417,6 +450,7 @@ theorem schwartz_exists_support_bound {φ : F → ℂ} (hφ : φ ∈ schwartzSpa
   obtain ⟨n, hns, hxn⟩ := Set.mem_iUnion₂.mp (hs (subset_tsupport φ hne))
   have hle : n ≤ s.sup id := Finset.le_sup (f := id) hns
   exact hx (valBall_antitone (by omega) hxn)
+
 /-- Non-vacuity witness: the indicator of `𝒪[F]` is a nonzero element of `schwartzSpace F`. -/
 theorem exists_nonzero_mem_schwartzSpace : ∃ φ : F → ℂ, φ ∈ schwartzSpace F ∧ φ ≠ 0 :=
   ⟨(valBall F 0).indicator (fun _ ↦ (1 : ℂ)),
@@ -459,10 +493,12 @@ section Fourier1D
 def IsSmoothUnitaryChar {F : Type u} [AddMonoid F] [TopologicalSpace F]
     (ψ : AddChar F ℂ) : Prop :=
   Continuous ψ ∧ (∀ x : F, ‖ψ x‖ = 1) ∧ ∃ x : F, ψ x ≠ 1
+
 /-- Definitional unfolding of `IsSmoothUnitaryChar`. -/
 theorem isSmoothUnitaryChar_def {F : Type u} [AddMonoid F] [TopologicalSpace F]
     (ψ : AddChar F ℂ) :
     IsSmoothUnitaryChar ψ ↔ Continuous ψ ∧ (∀ x : F, ‖ψ x‖ = 1) ∧ ∃ x : F, ψ x ≠ 1 := by rfl
+
 private lemma eq_zero_of_eq_mul_char_neg {F : Type u} [AddCommGroup F] {ψ : AddChar F ℂ}
     {x : F} {w : ℂ} (hψ : ψ x ≠ 1) (h : w = ψ (-x) * w) : w = 0 := by
   have hne1 : ψ (-x) ≠ 1 := fun heq ↦ hψ <| by
@@ -537,12 +573,15 @@ theorem exists_conductor {ψ : AddChar F ℂ} (hψ : IsSmoothUnitaryChar ψ) :
 noncomputable def fourier1D [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ)
     (φ : F → ℂ) (y : F) : ℂ :=
   ∫ x : F, φ x * ψ (x * y) ∂(haarMeasure F)
+
 /-- Definitional unfolding of `fourier1D`. -/
 theorem fourier1D_def [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ) (φ : F → ℂ) (y : F) :
     fourier1D ψ φ y = ∫ x : F, φ x * ψ (x * y) ∂(haarMeasure F) := by rfl
+
 /-- The Fourier transform of `0` is `0`. -/
 @[simp] theorem fourier1D_zero [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ) (y : F) :
     fourier1D ψ 0 y = 0 := by simp [fourier1D_def]
+
 /-- Additivity of `fourier1D` on `schwartzSpace F`. -/
 theorem fourier1D_add [MeasurableSpace F] [BorelSpace F] {ψ : AddChar F ℂ}
     (hψ : IsSmoothUnitaryChar ψ) {φ₁ φ₂ : F → ℂ} (h₁ : φ₁ ∈ schwartzSpace F)
@@ -554,10 +593,12 @@ theorem fourier1D_add [MeasurableSpace F] [BorelSpace F] {ψ : AddChar F ℂ}
       (hψ.1.comp (continuous_id.mul continuous_const))).integrable_of_hasCompactSupport
         hφ.2.mul_right
   simp only [fourier1D_def, Pi.add_apply, add_mul]; exact integral_add (hint h₁) (hint h₂)
+
 /-- Scalar linearity of `fourier1D`. -/
 theorem fourier1D_smul [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ) (c : ℂ)
     (φ : F → ℂ) (y : F) : fourier1D ψ (c • φ) y = c * fourier1D ψ φ y := by
   simp only [fourier1D_def, Pi.smul_apply, smul_eq_mul, mul_assoc]; exact integral_const_mul c _
+
 /-- Translation equivariance of `fourier1D`. -/
 theorem fourier1D_translate [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ)
     (φ : F → ℂ) (b y : F) :
@@ -604,6 +645,7 @@ theorem fourier1D_dilate [MeasurableSpace F] [BorelSpace F] (ψ : AddChar F ℂ)
       (normalizedAbsoluteValue F (t : F) : ℝ)⁻¹ by
     rw [ENNReal.toReal_inv, ← ENNReal.coe_nnratCast, ENNReal.coe_toReal]; simp [NNRat.cast_def],
     Complex.ofReal_inv]
+
 private lemma exists_mem_valBall_mul_char_ne_one {ψ : AddChar F ℂ} {c m : ℤ}
     (hnt : ∃ z ∈ valBall F (c - 1), ψ z ≠ 1) {y : F} (hy : y ∉ valBall F (c - m)) :
     ∃ b ∈ valBall F m, ψ (b * y) ≠ 1 := by
@@ -650,6 +692,7 @@ private lemma fourier1D_indicator_valBall_of_mem [MeasurableSpace F] [BorelSpace
     · simp [hx, htriv (x * y) (by simpa [show m + (c - m) = c by ring] using mul_mem_valBall hx hy)]
     · simp [hx], integral_indicator (isOpen_valBall m).measurableSet, setIntegral_const]
   simp [Measure.real]
+
 private lemma fourier1D_indicator_valBall_of_notMem [MeasurableSpace F] [BorelSpace F]
     {ψ : AddChar F ℂ} {c : ℤ} (hnt : ∃ z ∈ valBall F (c - 1), ψ z ≠ 1)
     {m : ℤ} {y : F} (hy : y ∉ valBall F (c - m)) :
@@ -664,6 +707,7 @@ private lemma fourier1D_indicator_valBall_of_notMem [MeasurableSpace F] [BorelSp
           by_cases hx : x ∈ valBall F m <;> simp [hx, hiff]
     _ = ψ (-(b * y)) * fourier1D ψ ((valBall F m).indicator (fun _ ↦ (1 : ℂ))) y :=
           fourier1D_translate ψ _ b y
+
 private lemma fourier1D_indicator_vadd_valBall_of_mem [MeasurableSpace F] [BorelSpace F]
     {ψ : AddChar F ℂ} {c : ℤ} (htriv : ∀ x ∈ valBall F c, ψ x = 1)
     (a : F) {m : ℤ} {y : F} (hy : y ∈ valBall F (c - m)) :

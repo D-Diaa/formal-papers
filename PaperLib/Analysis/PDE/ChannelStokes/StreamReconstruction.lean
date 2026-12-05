@@ -28,8 +28,10 @@ namespace TauCeti.PDE.ChannelStokes
 open PaperLib.Analysis.PDE.ChannelStokes
 
 private abbrev μY : Measure ℝ := volume.restrict (Ioo (-1 : ℝ) 1)
+
 private abbrev μStrip : Measure (EuclideanSpace ℝ (Fin 2)) :=
   volume.restrict (channelStrip : Set (EuclideanSpace ℝ (Fin 2)))
+
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
 
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num

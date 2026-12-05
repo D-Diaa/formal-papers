@@ -291,7 +291,9 @@ theorem k3HodgeNumbers_def (p : ℤ) :
   rfl
 
 @[simp, grind =] theorem k3HodgeNumbers_zero : k3HodgeNumbers 0 = 1 := rfl
+
 @[simp, grind =] theorem k3HodgeNumbers_one : k3HodgeNumbers 1 = 20 := rfl
+
 @[simp, grind =] theorem k3HodgeNumbers_two : k3HodgeNumbers 2 = 1 := rfl
 
 /-- The weight-`2` K3 Hodge numbers vanish for `p < 0`. -/
@@ -325,6 +327,7 @@ theorem k3HodgeNumbers_symm (p : ℤ) : k3HodgeNumbers p = k3HodgeNumbers (2 - p
   symm := k3HodgeNumbers_symm
 
 @[simp, grind =] theorem k3HodgeType_weight : k3HodgeType.weight = 2 := rfl
+
 @[simp, grind =] theorem k3HodgeType_h (p : ℤ) : k3HodgeType.h p = k3HodgeNumbers p := rfl
 
 /-- The weight-`2` K3 Hodge type satisfies the effective support condition
@@ -364,11 +367,17 @@ theorem k3HodgeDiamond_def (p q : ℤ) :
   rfl
 
 @[simp, grind =] theorem k3HodgeDiamond_zero_zero : k3HodgeDiamond 0 0 = 1 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_two_zero : k3HodgeDiamond 2 0 = 1 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_one_one : k3HodgeDiamond 1 1 = 20 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_zero_two : k3HodgeDiamond 0 2 = 1 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_two_two : k3HodgeDiamond 2 2 = 1 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_one_zero : k3HodgeDiamond 1 0 = 0 := rfl
+
 @[simp, grind =] theorem k3HodgeDiamond_zero_one : k3HodgeDiamond 0 1 = 0 := rfl
 
 /-- On weight `p + q = 2`, the K3 Hodge diamond agrees with `k3HodgeNumbers p`. -/
@@ -406,9 +415,13 @@ theorem k3BettiNumber_def (k : ℤ) :
   rfl
 
 @[simp, grind =] theorem k3BettiNumber_zero : k3BettiNumber 0 = 1 := by decide
+
 @[simp, grind =] theorem k3BettiNumber_one : k3BettiNumber 1 = 0 := by decide
+
 @[simp, grind =] theorem k3BettiNumber_two : k3BettiNumber 2 = 22 := by decide
+
 @[simp, grind =] theorem k3BettiNumber_three : k3BettiNumber 3 = 0 := by decide
+
 @[simp, grind =] theorem k3BettiNumber_four : k3BettiNumber 4 = 1 := by decide
 
 /-- Poincaré duality `b_k = b_{4 - k}` for the K3 Betti numbers. -/

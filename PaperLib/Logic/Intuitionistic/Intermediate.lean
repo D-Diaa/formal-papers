@@ -47,10 +47,13 @@ namespace ULift
 /-- Heyting implication on `ULift.{v} α`, transferred along `ULift.up` / `ULift.down`. -/
 instance instHImp {α : Type u} [HImp α] : HImp (ULift.{v} α) where
   himp x y := ULift.up (x.down ⇨ y.down)
+
 @[simp] theorem up_himp {α : Type u} [HImp α] (a b : α) :
     ULift.up.{v} (a ⇨ b) = ULift.up a ⇨ ULift.up b := rfl
+
 @[simp] theorem down_himp {α : Type u} [HImp α] (a b : ULift.{v} α) :
     (a ⇨ b).down = a.down ⇨ b.down := rfl
+
 /-- Universe-lifted `HeytingAlgebra` on `ULift.{v} α`. -/
 instance instHeytingAlgebra {α : Type u} [HeytingAlgebra α] : HeytingAlgebra (ULift.{v} α) where
   le_himp_iff _ _ _ := le_himp_iff
@@ -66,8 +69,10 @@ section AlgebraicValidity
 /-- Algebraic validity of `φ : IntFormula P` in `H`: `φ.eval v = ⊤` for all `v : P → H`. -/
 def HeytingValid (H : Type*) [HeytingAlgebra H] {P : Type*} (φ : IntFormula P) : Prop :=
   ∀ v : P → H, φ.eval v = ⊤
+
 lemma heytingValid_def (H : Type*) [HeytingAlgebra H] {P : Type*} (φ : IntFormula P) :
     HeytingValid H φ = ∀ v : P → H, φ.eval v = ⊤ := rfl
+
 @[simp, grind =] lemma heytingValid_iff {H : Type*} [HeytingAlgebra H] {P : Type*}
     {φ : IntFormula P} : HeytingValid H φ ↔ ∀ v : P → H, φ.eval v = ⊤ := Iff.rfl
 
@@ -76,32 +81,41 @@ variable {P Q H A B : Type*} [HeytingAlgebra H] [HeytingAlgebra A] [HeytingAlgeb
 /-- Every formula is valid in a subsingleton (trivial) Heyting algebra. -/
 theorem of_subsingleton [Subsingleton H] (φ : IntFormula P) : HeytingValid H φ :=
   fun _ ↦ Subsingleton.elim _ _
+
 /-- Every intuitionistically provable formula is valid in every Heyting algebra. -/
 theorem of_intProvable {φ : IntFormula P} (h : IntProvable (∅ : Set (IntFormula P)) φ) :
     HeytingValid H φ := fun v ↦ h.eval_eq_top (IntFormula.modelsTheory_empty v)
+
 /-- Every classically provable formula is valid in every Boolean algebra. -/
 theorem of_classicIntProvable {C : Type*} [BooleanAlgebra C] {φ : IntFormula P}
     (h : ClassicIntProvable (∅ : Set (IntFormula P)) φ) : HeytingValid C φ :=
   fun v ↦ h.eval_eq_top (IntFormula.modelsTheory_empty v)
+
 /-- `IntFormula.top` is valid in every Heyting algebra. -/
 theorem top : HeytingValid H (IntFormula.top : IntFormula P) :=
   fun v ↦ IntFormula.eval_top v
+
 /-- Algebraic validity is closed under modus ponens. -/
 theorem mp {φ ψ : IntFormula P} (h₁ : HeytingValid H (φ.imp ψ)) (h₂ : HeytingValid H φ) :
     HeytingValid H ψ := fun v ↦ by have hi := h₁ v; rwa [IntFormula.eval_imp, h₂ v, top_himp] at hi
+
 /-- Algebraic validity is closed under uniform substitution `IntFormula.bind`. -/
 theorem bind {φ : IntFormula P} (h : HeytingValid H φ) (σ : P → IntFormula Q) :
     HeytingValid H (φ.bind σ) := fun v ↦ by rw [IntFormula.eval_bind]; exact h _
+
 /-- Algebraic validity is closed under variable renaming `IntFormula.map`. -/
 theorem map {φ : IntFormula P} (h : HeytingValid H φ) (f : P → Q) :
     HeytingValid H (φ.map f) := fun v ↦ by rw [IntFormula.eval_map]; exact h (v ∘ f)
+
 /-- Validity is reflected along injective Heyting homomorphisms. -/
 theorem of_injective {f : HeytingHom A B} (hf : Function.Injective f) {φ : IntFormula P}
     (h : HeytingValid B φ) : HeytingValid A φ := fun v ↦ hf <| by
   rw [HeytingHomClass.map_intFormula_eval, map_top]; exact h (f ∘ v)
+
 /-- Validity in `H` is inherited by every `HeytingSubalgebra H`. -/
 theorem subalgebra (S : HeytingSubalgebra H) {φ : IntFormula P} (h : HeytingValid H φ) :
     HeytingValid S φ := h.of_injective S.subtype_injective
+
 /-- Validity is preserved along surjective Heyting homomorphisms. -/
 theorem of_surjective {f : HeytingHom A B} (hf : Function.Surjective f) {φ : IntFormula P}
     (h : HeytingValid A φ) : HeytingValid B φ := fun v ↦ by
@@ -153,10 +167,13 @@ theorem IntFormula.heytingValid_iff_map_idxOf {P H : Type*} [DecidableEq P] [Hey
 /-- Algebraic validity of `φ : IntFormula P` across a class `C : Set HeytAlg.{0}`. -/
 def HeytingClassValid (C : Set HeytAlg.{0}) {P : Type*} (φ : IntFormula P) : Prop :=
   ∀ H ∈ C, HeytingValid H φ
+
 lemma heytingClassValid_def (C : Set HeytAlg.{0}) {P : Type*} (φ : IntFormula P) :
     HeytingClassValid C φ = ∀ H ∈ C, HeytingValid H φ := rfl
+
 @[simp, grind =] lemma heytingClassValid_iff {C : Set HeytAlg.{0}} {P : Type*} {φ : IntFormula P} :
     HeytingClassValid C φ ↔ ∀ H ∈ C, HeytingValid H φ := Iff.rfl
+
 /-- `HeytingClassValid` is antitone in the algebra class `C`. -/
 theorem HeytingClassValid.mono {C D : Set HeytAlg.{0}} (hCD : C ⊆ D) {P : Type*}
     {φ : IntFormula P} (h : HeytingClassValid D φ) : HeytingClassValid C φ :=
@@ -259,19 +276,27 @@ namespace IntermediateLogic
 instance instSetLike : SetLike IntermediateLogic (IntFormula ℕ) where
   coe L := L.carrier
   coe_injective L₁ L₂ h := by cases L₁; cases L₂; congr
+
 /-- Partial order on `IntermediateLogic` by inclusion. -/
 instance instPartialOrder : PartialOrder IntermediateLogic := .ofSetLike IntermediateLogic
 variable {L L₁ L₂ : IntermediateLogic} {φ ψ : IntFormula ℕ} {S T : Set (IntFormula ℕ)}
 @[ext] lemma ext (h : ∀ χ, χ ∈ L₁ ↔ χ ∈ L₂) : L₁ = L₂ := SetLike.ext h
+
 lemma coe_inj : (L₁ : Set (IntFormula ℕ)) = L₂ ↔ L₁ = L₂ := SetLike.coe_set_eq
+
 lemma intProvable_mem (L : IntermediateLogic) (h : IntProvable ∅ φ) : φ ∈ L := L.intProvable_mem' h
+
 lemma mp_mem (L : IntermediateLogic) (h₁ : φ.imp ψ ∈ L) (h₂ : φ ∈ L) : ψ ∈ L := L.mp_mem' h₁ h₂
+
 lemma bind_mem (L : IntermediateLogic) (h : φ ∈ L) (σ : ℕ → IntFormula ℕ) : φ.bind σ ∈ L :=
   L.bind_mem' h σ
+
 lemma map_mem (L : IntermediateLogic) (h : φ ∈ L) (f : ℕ → ℕ) : φ.map f ∈ L :=
   IntFormula.map_eq_bind f φ ▸ L.bind_mem h (IntFormula.var ∘ f)
+
 @[simp] lemma top_mem (L : IntermediateLogic) : (IntFormula.top : IntFormula ℕ) ∈ L :=
   L.intProvable_mem IntProvable.top
+
 /-- Intuitionistic provability from an intermediate logic `L` coincides with membership in `L`. -/
 @[simp, grind =] theorem intProvable_iff_mem (L : IntermediateLogic) :
     IntProvable (L : Set (IntFormula ℕ)) φ ↔ φ ∈ L := by
@@ -294,7 +319,9 @@ end IntermediateLogic
 def ipcLogic : IntermediateLogic :=
   ⟨{φ : IntFormula ℕ | IntProvable ∅ φ}, fun _ h ↦ h, fun _ _ h₁ h₂ ↦ .mp h₁ h₂,
     fun _ h σ ↦ by simpa using h.bind σ⟩
+
 lemma ipcLogic_def : (ipcLogic : Set (IntFormula ℕ)) = {φ | IntProvable ∅ φ} := rfl
+
 @[simp, grind =] lemma mem_ipcLogic_iff {φ : IntFormula ℕ} :
     φ ∈ ipcLogic ↔ IntProvable ∅ φ := Iff.rfl
 
@@ -302,9 +329,12 @@ lemma ipcLogic_def : (ipcLogic : Set (IntFormula ℕ)) = {φ | IntProvable ∅ �
 def cpcLogic : IntermediateLogic :=
   ⟨{φ : IntFormula ℕ | ClassicIntProvable ∅ φ}, fun _ h ↦ h.toClassic,
     fun _ _ h₁ h₂ ↦ .mp h₁ h₂, fun _ h σ ↦ by simpa using h.bind σ⟩
+
 lemma cpcLogic_def : (cpcLogic : Set (IntFormula ℕ)) = {φ | ClassicIntProvable ∅ φ} := rfl
+
 @[simp, grind =] lemma mem_cpcLogic_iff {φ : IntFormula ℕ} :
     φ ∈ cpcLogic ↔ ClassicIntProvable ∅ φ := Iff.rfl
+
 /-- Membership in `cpcLogic` is equivalent to algebraic validity in `Bool`. -/
 theorem mem_cpcLogic_iff_heytingValid_bool {φ : IntFormula ℕ} :
     φ ∈ cpcLogic ↔ HeytingValid Bool φ := (heytingValid_bool_iff_classicIntProvable φ).symm
@@ -313,14 +343,17 @@ namespace IntermediateLogic
 /-- The inconsistent superintuitionistic logic `⊤ = Set.univ`. -/
 instance instTop : Top IntermediateLogic :=
   ⟨⟨Set.univ, fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ ↦ trivial⟩⟩
+
 /-- The smallest intermediate logic `⊥ = ipcLogic`. -/
 instance instBot : Bot IntermediateLogic := ⟨ipcLogic⟩
+
 /-- Binary intersection of intermediate logics. -/
 instance instInf : Min IntermediateLogic where
   min L₁ L₂ := ⟨(L₁ : Set (IntFormula ℕ)) ∩ L₂,
     fun _ h ↦ ⟨L₁.intProvable_mem h, L₂.intProvable_mem h⟩,
     fun _ _ h₁ h₂ ↦ ⟨L₁.mp_mem h₁.1 h₂.1, L₂.mp_mem h₁.2 h₂.2⟩,
     fun _ h σ ↦ ⟨L₁.bind_mem h.1 σ, L₂.bind_mem h.2 σ⟩⟩
+
 /-- Arbitrary intersection of intermediate logics. -/
 instance instInfSet : InfSet IntermediateLogic where
   sInf 𝒮 := ⟨⋂ L ∈ 𝒮, (L : Set (IntFormula ℕ)),
@@ -328,19 +361,27 @@ instance instInfSet : InfSet IntermediateLogic where
     fun _ _ h₁ h₂ ↦ Set.mem_iInter₂.mpr fun L hL ↦
       L.mp_mem (Set.mem_iInter₂.mp h₁ L hL) (Set.mem_iInter₂.mp h₂ L hL),
     fun _ h σ ↦ Set.mem_iInter₂.mpr fun L hL ↦ L.bind_mem (Set.mem_iInter₂.mp h L hL) σ⟩
+
 /-- Inhabited instance on `IntermediateLogic` via `⊥ = ipcLogic`. -/
 instance instInhabited : Inhabited IntermediateLogic := ⟨⊥⟩
 section LatticeAPI
 variable {L L₁ L₂ : IntermediateLogic} {𝒮 : Set IntermediateLogic} {φ : IntFormula ℕ}
 @[simp, norm_cast] lemma coe_top : ((⊤ : IntermediateLogic) : Set (IntFormula ℕ)) = Set.univ := rfl
+
 lemma bot_eq_ipcLogic : (⊥ : IntermediateLogic) = ipcLogic := rfl
+
 @[simp, norm_cast] lemma coe_inf (L₁ L₂ : IntermediateLogic) :
     ((L₁ ⊓ L₂ : IntermediateLogic) : Set (IntFormula ℕ)) = (L₁ : Set (IntFormula ℕ)) ∩ L₂ := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set IntermediateLogic) :
     ((sInf 𝒮 : IntermediateLogic) : Set (IntFormula ℕ)) = ⋂ L ∈ 𝒮, (L : Set (IntFormula ℕ)) := rfl
+
 @[simp] lemma mem_top (φ : IntFormula ℕ) : φ ∈ (⊤ : IntermediateLogic) := trivial
+
 @[simp] lemma mem_bot : φ ∈ (⊥ : IntermediateLogic) ↔ IntProvable ∅ φ := Iff.rfl
+
 @[simp] lemma mem_inf : φ ∈ L₁ ⊓ L₂ ↔ φ ∈ L₁ ∧ φ ∈ L₂ := Iff.rfl
+
 @[simp] lemma mem_sInf : φ ∈ sInf 𝒮 ↔ ∀ L ∈ 𝒮, φ ∈ L := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
 end LatticeAPI
@@ -354,20 +395,27 @@ instance instCompleteLattice : CompleteLattice IntermediateLogic where
 
 /-- Consistency of an `IntermediateLogic`: falsum `IntFormula.bot` is not a theorem. -/
 def IsConsistent (L : IntermediateLogic) : Prop := IntFormula.bot ∉ L
+
 lemma isConsistent_def (L : IntermediateLogic) : L.IsConsistent = (IntFormula.bot ∉ L) := rfl
+
 @[simp, grind =] lemma isConsistent_iff {L : IntermediateLogic} :
     L.IsConsistent ↔ IntFormula.bot ∉ L := Iff.rfl
+
 /-- Explosion: if `IntFormula.bot ∈ L`, then `L = ⊤`. -/
 theorem eq_top_of_bot_mem {L : IntermediateLogic} (h : IntFormula.bot ∈ L) : L = ⊤ :=
   ext fun φ ↦ ⟨fun _ ↦ trivial, fun _ ↦ L.mp_mem (L.intProvable_mem (.axEFQ φ)) h⟩
+
 /-- An `IntermediateLogic` is consistent iff it is not `⊤`. -/
 theorem isConsistent_iff_ne_top {L : IntermediateLogic} : L.IsConsistent ↔ L ≠ ⊤ :=
   ⟨fun h ht ↦ h (ht ▸ mem_top .bot), fun hne hbot ↦ hne (eq_top_of_bot_mem hbot)⟩
+
 /-- `ipcLogic` is consistent. -/
 theorem isConsistent_ipcLogic : ipcLogic.IsConsistent := IntProvable.not_intProvable_empty_bot
+
 /-- `cpcLogic` is consistent. -/
 theorem isConsistent_cpcLogic : cpcLogic.IsConsistent :=
   ClassicIntProvable.not_classicIntProvable_empty_bot
+
 /-- The inconsistent logic `⊤` is not consistent. -/
 theorem not_isConsistent_top : ¬ (⊤ : IntermediateLogic).IsConsistent := fun h ↦ h (mem_top .bot)
 
@@ -377,14 +425,20 @@ section ClosureAPI
 variable {S T : Set (IntFormula ℕ)} {L : IntermediateLogic} {φ : IntFormula ℕ}
 lemma closure_def (S : Set (IntFormula ℕ)) :
     closure S = sInf {L : IntermediateLogic | S ⊆ L} := rfl
+
 lemma mem_closure : φ ∈ closure S ↔ ∀ ⦃L : IntermediateLogic⦄, S ⊆ L → φ ∈ L := mem_sInf
+
 @[simp] lemma subset_closure (S : Set (IntFormula ℕ)) : S ⊆ closure S :=
   fun _ hφ ↦ mem_closure.mpr fun _ hL ↦ hL hφ
+
 lemma mem_closure_of_mem (hφ : φ ∈ S) : φ ∈ closure S := subset_closure S hφ
+
 @[simp] theorem closure_le : closure S ≤ L ↔ S ⊆ L := ⟨(subset_closure S).trans, fun h ↦ sInf_le h⟩
+
 /-- `IntermediateLogic.closure` is monotone. -/
 theorem closure_mono (hST : S ⊆ T) : closure S ≤ closure T :=
   closure_le.mpr (hST.trans (subset_closure T))
+
 @[simp] theorem closure_coe (L : IntermediateLogic) : closure (L : Set (IntFormula ℕ)) = L :=
   le_antisymm (closure_le.mpr Set.Subset.rfl) (subset_closure L)
 end ClosureAPI
@@ -396,6 +450,7 @@ def gi : GaloisInsertion closure (↑) where
   gc _ _ := closure_le
   le_l_u L := subset_closure (L : Set (IntFormula ℕ))
   choice_eq s hs := SetLike.coe_injective (Set.Subset.antisymm hs (subset_closure s)).symm
+
 /-- Hilbert characterization of `IntermediateLogic.closure S` via substitution instances of `S`. -/
 theorem mem_closure_iff_intProvable (S : Set (IntFormula ℕ)) (χ : IntFormula ℕ) :
     χ ∈ closure S ↔
@@ -416,10 +471,13 @@ end IntermediateLogic
 def HeytAlg.logic (H : HeytAlg.{u}) : IntermediateLogic :=
   ⟨{φ : IntFormula ℕ | HeytingValid H φ}, fun _ h ↦ HeytingValid.of_intProvable h,
     fun _ _ h₁ h₂ ↦ h₁.mp h₂, fun _ h σ ↦ h.bind σ⟩
+
 lemma HeytAlg.logic_def (H : HeytAlg.{u}) :
     (H.logic : Set (IntFormula ℕ)) = {φ : IntFormula ℕ | HeytingValid H φ} := rfl
+
 @[simp, grind =] lemma HeytAlg.mem_logic_iff {H : HeytAlg.{u}} {φ : IntFormula ℕ} :
     φ ∈ H.logic ↔ HeytingValid H φ := Iff.rfl
+
 /-- The logic of `HeytAlg.of Bool` is `cpcLogic`. -/
 @[simp] theorem HeytAlg.logic_bool : (HeytAlg.of Bool).logic = cpcLogic :=
   IntermediateLogic.ext fun φ ↦ heytingValid_bool_iff_classicIntProvable φ
@@ -429,8 +487,10 @@ namespace HeytingClass
 def logic (C : Set HeytAlg.{0}) : IntermediateLogic :=
   ⟨{φ : IntFormula ℕ | HeytingClassValid C φ}, fun _ h _ _ ↦ HeytingValid.of_intProvable h,
     fun _ _ h₁ h₂ H hH ↦ (h₁ H hH).mp (h₂ H hH), fun _ h σ H hH ↦ (h H hH).bind σ⟩
+
 lemma logic_def (C : Set HeytAlg.{0}) :
     (logic C : Set (IntFormula ℕ)) = {φ : IntFormula ℕ | HeytingClassValid C φ} := rfl
+
 @[simp, grind =] lemma mem_logic_iff {C : Set HeytAlg.{0}} {φ : IntFormula ℕ} :
     φ ∈ logic C ↔ HeytingClassValid C φ := Iff.rfl
 end HeytingClass
@@ -478,11 +538,13 @@ def IsHeytingVariety (V : Set HeytAlg.{0}) : Prop :=
   (∀ ⦃A B : HeytAlg.{0}⦄ (f : HeytingHom A B), Function.Injective f → B ∈ V → A ∈ V) ∧
   (∀ ⦃A B : HeytAlg.{0}⦄ (f : HeytingHom A B), Function.Surjective f → A ∈ V → B ∈ V) ∧
   (∀ {ι : Type} (F : ι → HeytAlg.{0}), (∀ i, F i ∈ V) → HeytAlg.of (∀ i, F i) ∈ V)
+
 lemma isHeytingVariety_def (V : Set HeytAlg.{0}) : IsHeytingVariety V =
     ((∀ ⦃A B : HeytAlg.{0}⦄, A ∈ V → Nonempty (A ≃o B) → B ∈ V) ∧
      (∀ ⦃A B : HeytAlg.{0}⦄ (f : HeytingHom A B), Function.Injective f → B ∈ V → A ∈ V) ∧
      (∀ ⦃A B : HeytAlg.{0}⦄ (f : HeytingHom A B), Function.Surjective f → A ∈ V → B ∈ V) ∧
      (∀ {ι : Type} (F : ι → HeytAlg.{0}), (∀ i, F i ∈ V) → HeytAlg.of (∀ i, F i) ∈ V)) := rfl
+
 @[simp, grind =] lemma isHeytingVariety_iff {V : Set HeytAlg.{0}} : IsHeytingVariety V ↔
     (∀ ⦃A B : HeytAlg.{0}⦄, A ∈ V → Nonempty (A ≃o B) → B ∈ V) ∧
     (∀ ⦃A B : HeytAlg.{0}⦄ (f : HeytingHom A B), Function.Injective f → B ∈ V → A ∈ V) ∧
@@ -522,30 +584,42 @@ namespace HeytingVariety
 /-- Construct a `HeytingVariety` from a class and an `IsHeytingVariety` proof. -/
 def ofSet (s : Set HeytAlg.{0}) (hs : IsHeytingVariety s) : HeytingVariety :=
   ⟨s, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
+
 /-- `SetLike` instance on `HeytingVariety`. -/
 instance instSetLike : SetLike HeytingVariety HeytAlg.{0} where
   coe V := V.carrier
   coe_injective V₁ V₂ h := by cases V₁; cases V₂; congr
+
 /-- Partial order on `HeytingVariety` by class inclusion. -/
 instance instPartialOrder : PartialOrder HeytingVariety := .ofSetLike HeytingVariety
 section BasicAPI
 variable {V V₁ V₂ : HeytingVariety} {A B H : HeytAlg.{0}} {s : Set HeytAlg.{0}}
 @[ext] lemma ext (h : ∀ H, H ∈ V₁ ↔ H ∈ V₂) : V₁ = V₂ := SetLike.ext h
+
 lemma coe_inj : (V₁ : Set HeytAlg.{0}) = V₂ ↔ V₁ = V₂ := SetLike.coe_set_eq
+
 @[simp, norm_cast] lemma coe_ofSet (hs : IsHeytingVariety s) :
     (ofSet s hs : Set HeytAlg.{0}) = s := rfl
+
 @[simp] lemma mem_ofSet (hs : IsHeytingVariety s) : H ∈ ofSet s hs ↔ H ∈ s := Iff.rfl
+
 lemma isHeytingVariety (V : HeytingVariety) : IsHeytingVariety (V : Set HeytAlg.{0}) :=
   ⟨V.iso_mem', V.sub_mem', V.hom_mem', V.pi_mem'⟩
+
 lemma iso_mem (V : HeytingVariety) (hA : A ∈ V) (e : A ≃o B) : B ∈ V := V.iso_mem' hA ⟨e⟩
+
 lemma sub_mem (V : HeytingVariety) (f : HeytingHom A B) (hf : Function.Injective f) (hB : B ∈ V) :
     A ∈ V := V.sub_mem' f hf hB
+
 lemma subalgebra_mem (V : HeytingVariety) (S : HeytingSubalgebra A) (hA : A ∈ V) :
     HeytAlg.of S ∈ V := V.sub_mem S.subtype S.subtype_injective hA
+
 lemma hom_mem (V : HeytingVariety) (f : HeytingHom A B) (hf : Function.Surjective f) (hA : A ∈ V) :
     B ∈ V := V.hom_mem' f hf hA
+
 lemma quotient_mem (V : HeytingVariety) (F : Order.PFilter A) (hA : A ∈ V) :
     HeytAlg.of F.HeytingQuotient ∈ V := V.hom_mem F.heytingMk F.heytingMk_surjective hA
+
 lemma pi_mem (V : HeytingVariety) {ι : Type} (F : ι → HeytAlg.{0}) (hF : ∀ i, F i ∈ V) :
     HeytAlg.of (∀ i, F i) ∈ V := V.pi_mem' F hF
 end BasicAPI
@@ -560,6 +634,7 @@ theorem subsingleton_mem (V : HeytingVariety) (A : HeytAlg.{0}) [Subsingleton A]
 
 /-- The largest Heyting variety `⊤ = Set.univ` (all Heyting algebras). -/
 instance instTop : Top HeytingVariety := ⟨ofSet Set.univ isHeytingVariety_univ⟩
+
 /-- The trivial Heyting variety `⊥ = {A | Subsingleton A}`. -/
 instance instBot : Bot HeytingVariety where
   bot :=
@@ -570,6 +645,7 @@ instance instBot : Bot HeytingVariety where
         obtain ⟨a, rfl⟩ := hf x; obtain ⟨b, rfl⟩ := hf y
         exact congrArg _ (@Subsingleton.elim _ hA a b)⟩
       pi_mem' {_} _ hF := ⟨fun x y ↦ funext fun i ↦ @Subsingleton.elim _ (hF i) (x i) (y i)⟩ }
+
 /-- Binary intersection of Heyting varieties. -/
 instance instInf : Min HeytingVariety where
   min V₁ V₂ := ⟨(V₁ : Set HeytAlg.{0}) ∩ V₂,
@@ -577,6 +653,7 @@ instance instInf : Min HeytingVariety where
     fun _ _ f hf h ↦ ⟨V₁.sub_mem' f hf h.1, V₂.sub_mem' f hf h.2⟩,
     fun _ _ f hf h ↦ ⟨V₁.hom_mem' f hf h.1, V₂.hom_mem' f hf h.2⟩,
     fun F hF ↦ ⟨V₁.pi_mem' F fun i ↦ (hF i).1, V₂.pi_mem' F fun i ↦ (hF i).2⟩⟩
+
 /-- Arbitrary intersection of Heyting varieties. -/
 instance instInfSet : InfSet HeytingVariety where
   sInf 𝒮 := ⟨⋂ V ∈ 𝒮, (V : Set HeytAlg.{0}),
@@ -584,20 +661,28 @@ instance instInfSet : InfSet HeytingVariety where
     fun _ _ f hf h ↦ Set.mem_iInter₂.mpr fun V hV ↦ V.sub_mem' f hf (Set.mem_iInter₂.mp h V hV),
     fun _ _ f hf h ↦ Set.mem_iInter₂.mpr fun V hV ↦ V.hom_mem' f hf (Set.mem_iInter₂.mp h V hV),
     fun F hF ↦ Set.mem_iInter₂.mpr fun V hV ↦ V.pi_mem' F fun i ↦ Set.mem_iInter₂.mp (hF i) V hV⟩
+
 /-- Inhabited instance on `HeytingVariety` via `⊥`. -/
 instance instInhabited : Inhabited HeytingVariety := ⟨⊥⟩
 section LatticeAPI
 variable {V₁ V₂ : HeytingVariety} {𝒮 : Set HeytingVariety} {H : HeytAlg.{0}}
 @[simp, norm_cast] lemma coe_top : ((⊤ : HeytingVariety) : Set HeytAlg.{0}) = Set.univ := rfl
+
 @[simp, norm_cast] lemma coe_bot :
     ((⊥ : HeytingVariety) : Set HeytAlg.{0}) = {A : HeytAlg.{0} | Subsingleton A} := rfl
+
 @[simp, norm_cast] lemma coe_inf (V₁ V₂ : HeytingVariety) :
     ((V₁ ⊓ V₂ : HeytingVariety) : Set HeytAlg.{0}) = (V₁ : Set HeytAlg.{0}) ∩ V₂ := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set HeytingVariety) :
     ((sInf 𝒮 : HeytingVariety) : Set HeytAlg.{0}) = ⋂ V ∈ 𝒮, (V : Set HeytAlg.{0}) := rfl
+
 @[simp] lemma mem_top (H : HeytAlg.{0}) : H ∈ (⊤ : HeytingVariety) := trivial
+
 @[simp] lemma mem_bot : H ∈ (⊥ : HeytingVariety) ↔ Subsingleton H := Iff.rfl
+
 @[simp] lemma mem_inf : H ∈ V₁ ⊓ V₂ ↔ H ∈ V₁ ∧ H ∈ V₂ := Iff.rfl
+
 @[simp] lemma mem_sInf : H ∈ sInf 𝒮 ↔ ∀ V ∈ 𝒮, H ∈ V := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
 end LatticeAPI
@@ -614,14 +699,20 @@ def closure (C : Set HeytAlg.{0}) : HeytingVariety := sInf {V : HeytingVariety |
 section ClosureAPI
 variable {C D : Set HeytAlg.{0}} {V : HeytingVariety} {H : HeytAlg.{0}}
 lemma closure_def (C : Set HeytAlg.{0}) : closure C = sInf {V : HeytingVariety | C ⊆ V} := rfl
+
 lemma mem_closure : H ∈ closure C ↔ ∀ ⦃V : HeytingVariety⦄, C ⊆ V → H ∈ V := mem_sInf
+
 @[simp] lemma subset_closure (C : Set HeytAlg.{0}) : C ⊆ closure C :=
   fun _ hH ↦ mem_closure.mpr fun _ hV ↦ hV hH
+
 lemma mem_closure_of_mem (hH : H ∈ C) : H ∈ closure C := subset_closure C hH
+
 @[simp] theorem closure_le : closure C ≤ V ↔ C ⊆ V := ⟨(subset_closure C).trans, fun h ↦ sInf_le h⟩
+
 /-- `HeytingVariety.closure` is monotone. -/
 theorem closure_mono (hCD : C ⊆ D) : closure C ≤ closure D :=
   closure_le.mpr (hCD.trans (subset_closure D))
+
 @[simp] theorem closure_coe (V : HeytingVariety) : closure (V : Set HeytAlg.{0}) = V :=
   le_antisymm (closure_le.mpr Set.Subset.rfl) (subset_closure V)
 end ClosureAPI
@@ -643,10 +734,13 @@ def IntermediateLogic.toVariety (L : IntermediateLogic) : HeytingVariety where
   sub_mem' _ _ _ hf hB φ hφ := (hB φ hφ).of_injective hf
   hom_mem' _ _ _ hf hA φ hφ := (hA φ hφ).of_surjective hf
   pi_mem' {_} _ hF φ hφ := (heytingValid_pi_iff φ).mpr fun i ↦ hF i φ hφ
+
 lemma IntermediateLogic.toVariety_def (L : IntermediateLogic) :
     (L.toVariety : Set HeytAlg.{0}) = {H : HeytAlg.{0} | ∀ φ ∈ L, HeytingValid H φ} := rfl
+
 @[simp, grind =] lemma IntermediateLogic.mem_toVariety_iff {L : IntermediateLogic}
     {H : HeytAlg.{0}} : H ∈ L.toVariety ↔ ∀ φ ∈ L, HeytingValid H φ := Iff.rfl
+
 /-- `IntermediateLogic.toVariety` is antitone. -/
 theorem IntermediateLogic.toVariety_antitone : Antitone IntermediateLogic.toVariety :=
   fun _ _ hle _ hH φ hφ ↦ hH φ (hle hφ)
@@ -654,10 +748,13 @@ theorem IntermediateLogic.toVariety_antitone : Antitone IntermediateLogic.toVari
 /-- The intermediate logic validated by a Heyting variety `V`. -/
 def HeytingVariety.toLogic (V : HeytingVariety) : IntermediateLogic :=
   HeytingClass.logic (V : Set HeytAlg.{0})
+
 lemma HeytingVariety.toLogic_def (V : HeytingVariety) :
     V.toLogic = HeytingClass.logic (V : Set HeytAlg.{0}) := rfl
+
 @[simp, grind =] lemma HeytingVariety.mem_toLogic_iff {V : HeytingVariety} {φ : IntFormula ℕ} :
     φ ∈ V.toLogic ↔ HeytingClassValid V φ := Iff.rfl
+
 /-- `HeytingVariety.toLogic` is antitone. -/
 theorem HeytingVariety.toLogic_antitone : Antitone HeytingVariety.toLogic :=
   fun _ _ hle _ hφ H hH ↦ hφ H (hle hH)
@@ -727,22 +824,27 @@ def logicVarietyDualIso : IntermediateLogicᵒᵈ ≃o HeytingVariety where
       OrderDual.ofDual L₂ ≤ OrderDual.ofDual L₁
     refine ⟨fun h φ hφ ↦ ?_, fun h ↦ IntermediateLogic.toVariety_antitone h⟩
     rw [IntermediateLogic.mem_iff_heytingClassValid_toVariety] at hφ ⊢; exact hφ.mono h
+
 @[simp] lemma logicVarietyDualIso_apply (L : IntermediateLogicᵒᵈ) :
     logicVarietyDualIso L = (OrderDual.ofDual L).toVariety := rfl
+
 @[simp] lemma logicVarietyDualIso_symm_apply (V : HeytingVariety) :
     logicVarietyDualIso.symm V = OrderDual.toDual V.toLogic := rfl
 
 /-- The variety corresponding to `ipcLogic` is `⊤` (all Heyting algebras). -/
 @[simp] theorem toVariety_ipcLogic : ipcLogic.toVariety = ⊤ :=
   HeytingVariety.ext fun _ ↦ ⟨fun _ ↦ trivial, fun _ _ hφ ↦ HeytingValid.of_intProvable hφ⟩
+
 /-- The variety corresponding to `⊤` is `⊥` (subsingleton algebras). -/
 @[simp] theorem toVariety_top : (⊤ : IntermediateLogic).toVariety = ⊥ :=
   HeytingVariety.ext fun _ ↦
     ⟨fun hH ↦ subsingleton_of_bot_eq_top (hH .bot (IntermediateLogic.mem_top .bot) (fun _ ↦ ⊥)),
       fun hsub φ _ ↦ @HeytingValid.of_subsingleton _ _ _ hsub φ⟩
+
 /-- The logic of `⊤ : HeytingVariety` is `ipcLogic`. -/
 @[simp] theorem toLogic_top : (⊤ : HeytingVariety).toLogic = ipcLogic := by
   rw [← toVariety_ipcLogic, IntermediateLogic.toLogic_toVariety]
+
 /-- The logic of `⊥ : HeytingVariety` is `⊤`. -/
 @[simp] theorem toLogic_bot : (⊥ : HeytingVariety).toLogic = ⊤ := by
   rw [← toVariety_top, IntermediateLogic.toLogic_toVariety]
@@ -776,9 +878,11 @@ theorem HeytingVariety.closure_eq_toVariety_logic (C : Set HeytAlg.{0}) :
 image of a Heyting subalgebra of `B` ($A \in \mathbb{HS}(B)$). -/
 def HeytingHSLe (A B : Type*) [HeytingAlgebra A] [HeytingAlgebra B] : Prop :=
   ∃ (S : HeytingSubalgebra B) (f : HeytingHom S A), Function.Surjective f
+
 lemma heytingHSLe_def (A B : Type*) [HeytingAlgebra A] [HeytingAlgebra B] :
     HeytingHSLe A B =
       ∃ (S : HeytingSubalgebra B) (f : HeytingHom S A), Function.Surjective f := rfl
+
 @[simp, grind =] lemma heytingHSLe_iff {A B : Type*} [HeytingAlgebra A] [HeytingAlgebra B] :
     HeytingHSLe A B ↔ ∃ (S : HeytingSubalgebra B) (f : HeytingHom S A), Function.Surjective f :=
   Iff.rfl
@@ -793,6 +897,7 @@ variable {A B C : Type*} [HeytingAlgebra A] [HeytingAlgebra B] [HeytingAlgebra C
 /-- Every homomorphic image lies below its source in `HeytingHSLe`. -/
 theorem of_surjective {f : HeytingHom B A} (hf : Function.Surjective f) : HeytingHSLe A B :=
   ⟨⊤, f.comp (⊤ : HeytingSubalgebra B).subtype, fun a ↦ let ⟨b, hb⟩ := hf a; ⟨⟨b, trivial⟩, hb⟩⟩
+
 /-- Every algebra admitting an injective `HeytingHom` into `B` lies below `B` in `HeytingHSLe`. -/
 theorem of_injective {f : HeytingHom A B} (hf : Function.Injective f) : HeytingHSLe A B := by
   let e : A ≃o f.range :=
@@ -802,12 +907,15 @@ theorem of_injective {f : HeytingHom A B} (hf : Function.Injective f) : HeytingH
         change f x ≤ f y ↔ x ≤ y
         rw [← himp_eq_top_iff, ← map_himp, ← map_top f, hf.eq_iff, himp_eq_top_iff] }
   exact ⟨f.range, (e.symm : HeytingHom f.range A), e.symm.surjective⟩
+
 /-- Every `HeytingSubalgebra B` lies below `B` in `HeytingHSLe`. -/
 theorem of_subalgebra (S : HeytingSubalgebra B) : HeytingHSLe S B :=
   of_injective S.subtype_injective
+
 /-- Order-isomorphic Heyting algebras satisfy `HeytingHSLe`. -/
 theorem of_orderIso (e : A ≃o B) : HeytingHSLe A B :=
   of_surjective (f := (e.symm : HeytingHom B A)) e.symm.surjective
+
 /-- Closure under `S` on the left (`SH ⊆ HS`) via preimage subalgebra `T.comap g`. -/
 theorem of_subalgebra_surjective {g : HeytingHom B C} (hg : Function.Surjective g)
     (T : HeytingSubalgebra C) : HeytingHSLe T B :=
@@ -816,6 +924,7 @@ theorem of_subalgebra_surjective {g : HeytingHom B C} (hg : Function.Surjective 
       map_inf' := fun x y ↦ Subtype.ext (map_inf g x.1 y.1), map_bot' := Subtype.ext (map_bot g),
       map_himp' := fun x y ↦ Subtype.ext (map_himp g x.1 y.1) },
     fun ⟨c, hc⟩ ↦ let ⟨b, hb⟩ := hg c; ⟨⟨b, by simpa [hb] using hc⟩, Subtype.ext hb⟩⟩
+
 /-- Transitivity of `HeytingHSLe` (closure under both `H` and `S`). -/
 theorem trans (h₁ : HeytingHSLe A B) (h₂ : HeytingHSLe B C) : HeytingHSLe A C := by
   rcases h₁ with ⟨S₁, f₁, hf₁⟩; rcases h₂ with ⟨S₂, f₂, hf₂⟩
@@ -836,10 +945,12 @@ theorem trans (h₁ : HeytingHSLe A B) (h₂ : HeytingHSLe B C) : HeytingHSLe A 
       map_himp' := fun x y ↦ Subtype.ext (map_himp f₂ (⟨x.1, x.2.1⟩ : S₂) ⟨y.1, y.2.1⟩) }
   exact ⟨S, f₁.comp h, hf₁.comp fun ⟨b, hb⟩ ↦
     let ⟨x, hx⟩ := hf₂ b; ⟨⟨x.1, x.2, hx.symm ▸ hb⟩, Subtype.ext hx⟩⟩
+
 /-- `HeytingHSLe` preserves algebraic validity downward. -/
 theorem heytingValid (h : HeytingHSLe A B) {P : Type*} {φ : IntFormula P}
     (hv : HeytingValid B φ) : HeytingValid A φ :=
   let ⟨S, _, hf⟩ := h; (hv.subalgebra S).of_surjective hf
+
 /-- `HeytingHSLe A B` reverses algebraic logics: `(HeytAlg.of B).logic ≤ (HeytAlg.of A).logic`. -/
 theorem logic_le (h : HeytingHSLe A B) : (HeytAlg.of B).logic ≤ (HeytAlg.of A).logic :=
   fun _ hφ ↦ h.heytingValid hφ
@@ -877,12 +988,15 @@ def MedvedevFrame (n : ℕ) : Type := {s : Finset (Fin n) // s.Nonempty}
 
 namespace MedvedevFrame
 lemma medvedevFrame_def (n : ℕ) : MedvedevFrame n = {s : Finset (Fin n) // s.Nonempty} := rfl
+
 /-- Decidable equality on `MedvedevFrame n`. -/
 instance instDecidableEq (n : ℕ) : DecidableEq (MedvedevFrame n) :=
   inferInstanceAs (DecidableEq {s : Finset (Fin n) // s.Nonempty})
+
 /-- `Fintype` instance on `MedvedevFrame n`. -/
 instance instFintype (n : ℕ) : Fintype (MedvedevFrame n) :=
   inferInstanceAs (Fintype {s : Finset (Fin n) // s.Nonempty})
+
 /-- Reverse-inclusion partial order on `MedvedevFrame n`: `s ≤ t ↔ t.1 ⊆ s.1`. -/
 instance instPartialOrder (n : ℕ) : PartialOrder (MedvedevFrame n) where
   le s t := t.1 ⊆ s.1; lt s t := t.1 ⊂ s.1
@@ -895,36 +1009,49 @@ instance instPartialOrder (n : ℕ) : PartialOrder (MedvedevFrame n) where
 section Ops
 variable {n : ℕ}
 @[ext] lemma ext {s t : MedvedevFrame n} (h : s.1 = t.1) : s = t := Subtype.ext h
+
 @[simp, grind =] lemma le_iff {s t : MedvedevFrame n} : s ≤ t ↔ t.1 ⊆ s.1 := Iff.rfl
+
 @[simp, grind =] lemma lt_iff {s t : MedvedevFrame n} : s < t ↔ t.1 ⊂ s.1 := Iff.rfl
+
 /-- Union of two worlds in `MedvedevFrame n`, forming their greatest lower bound (`s ⊓ t`). -/
 def union (s t : MedvedevFrame n) : MedvedevFrame n :=
   ⟨s.1 ∪ t.1, s.2.mono Finset.subset_union_left⟩
+
 @[simp] lemma union_val (s t : MedvedevFrame n) : (union s t).1 = s.1 ∪ t.1 := rfl
+
 /-- Singleton world `{i}` in `MedvedevFrame n`. -/
 def singleton (i : Fin n) : MedvedevFrame n := ⟨{i}, Finset.singleton_nonempty i⟩
+
 @[simp] lemma singleton_val (i : Fin n) : (singleton i).1 = {i} := rfl
+
 @[grind =] lemma le_singleton_iff (s : MedvedevFrame n) (i : Fin n) :
     s ≤ singleton i ↔ i ∈ s.1 := Finset.singleton_subset_iff
+
 lemma isMax_singleton (i : Fin n) : IsMax (singleton i) := fun t ht ↦ by
   obtain ⟨j, hj⟩ := t.2; obtain rfl := Finset.mem_singleton.mp (ht hj)
   exact Finset.singleton_subset_iff.mpr hj
+
 /-- The maximal worlds of `MedvedevFrame n` are precisely the singletons `{i}`. -/
 theorem isMax_iff_exists_singleton {s : MedvedevFrame n} :
     IsMax s ↔ ∃ i : Fin n, s = singleton i := by
   refine ⟨fun hmax ↦ ?_, by rintro ⟨i, rfl⟩; exact isMax_singleton i⟩
   obtain ⟨i, hi⟩ := s.2
   exact ⟨i, le_antisymm ((le_singleton_iff s i).mpr hi) (hmax ((le_singleton_iff s i).mpr hi))⟩
+
 /-- Root (least) world `Finset.univ` of `MedvedevFrame n` for `0 < n`. -/
 def univ (hn : 0 < n) : MedvedevFrame n :=
   ⟨Finset.univ, Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn)⟩
+
 @[simp] lemma univ_val (hn : 0 < n) : (univ hn).1 = Finset.univ := rfl
+
 lemma univ_le (hn : 0 < n) (s : MedvedevFrame n) : univ hn ≤ s := Finset.subset_univ s.1
 end Ops
 /-- Meet-semilattice instance on `MedvedevFrame n`, with `s ⊓ t = union s t`. -/
 instance instSemilatticeInf (n : ℕ) : SemilatticeInf (MedvedevFrame n) where
   inf := union; inf_le_left _ _ := Finset.subset_union_left
   inf_le_right _ _ := Finset.subset_union_right; le_inf _ _ _ h₁ h₂ := Finset.union_subset h₁ h₂
+
 /-- `OrderBot` instance on `MedvedevFrame n` whenever `[NeZero n]`. -/
 instance instOrderBot (n : ℕ) [NeZero n] : OrderBot (MedvedevFrame n) where
   bot := univ (Nat.pos_of_ne_zero (NeZero.ne n)); bot_le := univ_le _
@@ -953,14 +1080,18 @@ end MedvedevFrame
 /-- Left-associated finite disjunction $\bigvee_{i \le k} f(i)$ of intuitionistic formulas. -/
 def IntFormula.bigOr {P : Type*} (f : ℕ → IntFormula P) : ℕ → IntFormula P
   | 0 => f 0 | k + 1 => (bigOr f k).or (f (k + 1))
+
 @[simp] lemma IntFormula.bigOr_zero {P : Type*} (f : ℕ → IntFormula P) :
     IntFormula.bigOr f 0 = f 0 := rfl
+
 @[simp] lemma IntFormula.bigOr_succ {P : Type*} (f : ℕ → IntFormula P) (k : ℕ) :
     IntFormula.bigOr f (k + 1) = (IntFormula.bigOr f k).or (f (k + 1)) := rfl
+
 @[simp] theorem IntFormula.bind_bigOr {P Q : Type*} (σ : P → IntFormula Q)
     (f : ℕ → IntFormula P) (k : ℕ) :
     (IntFormula.bigOr f k).bind σ = IntFormula.bigOr (fun i ↦ (f i).bind σ) k := by
   induction k with | zero => rfl | succ k ih => simp [ih]
+
 @[simp, grind =] theorem IntFormula.forces_bigOr_iff {P W : Type*} [Preorder W]
     (V : P → UpperSet W) (w : W) (f : ℕ → IntFormula P) (k : ℕ) :
     IntFormula.Forces V w (IntFormula.bigOr f k) ↔ ∃ i ≤ k, IntFormula.Forces V w (f i) := by
@@ -979,6 +1110,7 @@ $(\neg p_0 \to \bigvee_{i \le k} \neg p_{i+1}) \to
 def ndAxiom (k : ℕ) : IntFormula ℕ :=
   ((IntFormula.var 0).neg.imp (IntFormula.bigOr (fun i ↦ (IntFormula.var (i + 1)).neg) k)).imp
     (IntFormula.bigOr (fun i ↦ (IntFormula.var 0).neg.imp (IntFormula.var (i + 1)).neg) k)
+
 lemma ndAxiom_def (k : ℕ) : ndAxiom k =
     ((IntFormula.var 0).neg.imp (IntFormula.bigOr (fun i ↦ (IntFormula.var (i + 1)).neg) k)).imp
       (IntFormula.bigOr (fun i ↦ (IntFormula.var 0).neg.imp (IntFormula.var (i + 1)).neg) k) := rfl
@@ -989,6 +1121,7 @@ def kpAxiom : IntFormula ℕ :=
   ((IntFormula.var 0).neg.imp ((IntFormula.var 1).or (IntFormula.var 2))).imp
     (((IntFormula.var 0).neg.imp (IntFormula.var 1)).or
       ((IntFormula.var 0).neg.imp (IntFormula.var 2)))
+
 lemma kpAxiom_def : kpAxiom =
     ((IntFormula.var 0).neg.imp ((IntFormula.var 1).or (IntFormula.var 2))).imp
       (((IntFormula.var 0).neg.imp (IntFormula.var 1)).or
@@ -997,18 +1130,24 @@ lemma kpAxiom_def : kpAxiom =
 /-- The negative-disjunction intermediate logic $\mathtt{ND}$ generated by `{ndAxiom k | k ≥ 2}`. -/
 def ndLogic : IntermediateLogic :=
   IntermediateLogic.closure {φ : IntFormula ℕ | ∃ k ≥ 2, φ = ndAxiom k}
+
 lemma ndLogic_def :
     ndLogic = IntermediateLogic.closure {φ : IntFormula ℕ | ∃ k ≥ 2, φ = ndAxiom k} := rfl
+
 /-- The Kreisel–Putnam intermediate logic $\mathtt{KP}$ generated by `{kpAxiom}`. -/
 def kpLogic : IntermediateLogic := IntermediateLogic.closure {kpAxiom}
+
 lemma kpLogic_def : kpLogic = IntermediateLogic.closure {kpAxiom} := rfl
+
 /-- Medvedev's logic of finite problems $\mathtt{ML}$. -/
 def mlLogic : IntermediateLogic :=
   ⟨{φ : IntFormula ℕ | ∀ n > 0, IntFormula.KripkeValidOn (MedvedevFrame n) φ},
     fun _ h _ _ ↦ h.kripkeValidOn, fun _ _ h₁ h₂ n hn V w ↦ h₁ n hn V w le_rfl (h₂ n hn V w),
     fun _ h σ n hn ↦ (h n hn).bind σ⟩
+
 lemma mlLogic_def : (mlLogic : Set (IntFormula ℕ)) =
     {φ : IntFormula ℕ | ∀ n > 0, IntFormula.KripkeValidOn (MedvedevFrame n) φ} := rfl
+
 @[simp, grind =] lemma mem_mlLogic_iff {φ : IntFormula ℕ} :
     φ ∈ mlLogic ↔ ∀ n > 0, IntFormula.KripkeValidOn (MedvedevFrame n) φ := Iff.rfl
 
@@ -1125,12 +1264,15 @@ theorem cpcLogic_lt_top : cpcLogic < ⊤ :=
 
 section Separations
 private inductive Claw : Type | r | a | b | c deriving DecidableEq
+
 private def clawLe : Claw → Claw → Bool
   | .r, _ | .a, .a | .b, .b | .c, .c => true | _, _ => false
+
 private instance : PartialOrder Claw where
   le x y := clawLe x y = true; le_refl x := by cases x <;> rfl
   le_trans x y z h₁ h₂ := by cases x <;> cases y <;> cases z <;> simp_all [clawLe]
   le_antisymm x y h₁ h₂ := by cases x <;> cases y <;> simp_all [clawLe]
+
 private lemma claw_le_iff {x y : Claw} : x ≤ y ↔ clawLe x y = true := Iff.rfl
 
 /-- For every `k ≥ 1`, `ndAxiom k` fails on the 4-world claw poset, hence `∉ ipcLogic`. -/
@@ -1178,12 +1320,15 @@ theorem ipcLogic_lt_kpLogic : ipcLogic < kpLogic :=
   lt_of_lt_of_le ipcLogic_lt_ndLogic ndLogic_le_kpLogic
 
 private inductive FiveWorld : Type | r | a | b | c | d deriving DecidableEq
+
 private def fiveLe : FiveWorld → FiveWorld → Bool
   | .r, _ | .a, .a | .a, .c | .b, .b | .b, .c | .c, .c | .d, .d => true | _, _ => false
+
 private instance : PartialOrder FiveWorld where
   le x y := fiveLe x y = true; le_refl x := by cases x <;> rfl
   le_trans x y z h₁ h₂ := by cases x <;> cases y <;> cases z <;> simp_all [fiveLe]
   le_antisymm x y h₁ h₂ := by cases x <;> cases y <;> simp_all [fiveLe]
+
 private lemma fiveWorld_le_iff {x y : FiveWorld} : x ≤ y ↔ fiveLe x y = true := Iff.rfl
 
 private lemma fiveWorld_neg_abc {V : ℕ → UpperSet FiveWorld} (φ : IntFormula ℕ) :

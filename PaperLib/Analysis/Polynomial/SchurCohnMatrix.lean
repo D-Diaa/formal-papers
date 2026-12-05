@@ -38,12 +38,15 @@ open scoped Topology Matrix
 
 private def coeffGen {R : Type*} [Zero R] [One R] (n : ℕ) (a : Fin n → R) (k : ℕ) : R :=
   if hk0 : k = 0 then 1 else if hk : k ≤ n then a ⟨k - 1, by omega⟩ else 0
+
 private def upperGen {R : Type*} [Zero R] [One R] (n : ℕ) (a : Fin n → R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦ if i ≤ j then coeffGen n a (j.1 - i.1) else 0
+
 private def revGen {R : Type*} [Zero R] [One R] (n : ℕ) (a : Fin n → R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦ if i ≤ j then coeffGen n a (n - (j.1 - i.1)) else 0
+
 private def schurCohnGen {R : Type*} [CommRing R] (n : ℕ) (a : Fin n → R) :
     Matrix (Fin n) (Fin n) R := (upperGen n a)ᵀ * upperGen n a - (revGen n a)ᵀ * revGen n a
 
@@ -64,8 +67,10 @@ namespace Polynomial
 
 /-- Indexed coefficient sequence for the Schur–Cohn Toeplitz factors of `a : Fin n → ℝ`. -/
 noncomputable def schurCohnCoeff (n : ℕ) (a : Fin n → ℝ) (k : ℕ) : ℝ := coeffGen n a k
+
 theorem schurCohnCoeff_def (n : ℕ) (a : Fin n → ℝ) : schurCohnCoeff n a = fun k ↦
     if hk0 : k = 0 then 1 else if hk : k ≤ n then a ⟨k - 1, by omega⟩ else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnCoeff_apply (n : ℕ) (a : Fin n → ℝ) (k : ℕ) :
     schurCohnCoeff n a k =
       if hk0 : k = 0 then 1 else if hk : k ≤ n then a ⟨k - 1, by omega⟩ else 0 := by rfl
@@ -73,16 +78,20 @@ theorem schurCohnCoeff_def (n : ℕ) (a : Fin n → ℝ) : schurCohnCoeff n a = 
 /-- Upper triangular Toeplitz matrix `Θ(a)` associated with `a : Fin n → ℝ`. -/
 noncomputable def schurCohnUpperToeplitz (n : ℕ) (a : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   upperGen n a
+
 theorem schurCohnUpperToeplitz_def (n : ℕ) (a : Fin n → ℝ) : schurCohnUpperToeplitz n a =
     Matrix.of fun i j ↦ if i ≤ j then schurCohnCoeff n a (j.1 - i.1) else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnUpperToeplitz_apply (n : ℕ) (a : Fin n → ℝ) (i j : Fin n) :
     schurCohnUpperToeplitz n a i j = if i ≤ j then schurCohnCoeff n a (j.1 - i.1) else 0 := by rfl
 
 /-- Reversed upper triangular Toeplitz matrix `Θ̃(a)` associated with `a : Fin n → ℝ`. -/
 noncomputable def schurCohnRevToeplitz (n : ℕ) (a : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   revGen n a
+
 theorem schurCohnRevToeplitz_def (n : ℕ) (a : Fin n → ℝ) : schurCohnRevToeplitz n a =
     Matrix.of fun i j ↦ if i ≤ j then schurCohnCoeff n a (n - (j.1 - i.1)) else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnRevToeplitz_apply (n : ℕ) (a : Fin n → ℝ) (i j : Fin n) :
     schurCohnRevToeplitz n a i j =
       if i ≤ j then schurCohnCoeff n a (n - (j.1 - i.1)) else 0 := by rfl
@@ -90,9 +99,11 @@ theorem schurCohnRevToeplitz_def (n : ℕ) (a : Fin n → ℝ) : schurCohnRevToe
 /-- Real Schur–Cohn matrix `Ξ(a) = Θ(a)ᵀ * Θ(a) - Θ̃(a)ᵀ * Θ̃(a)`. -/
 noncomputable def schurCohnMatrix (n : ℕ) (a : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   schurCohnGen n a
+
 theorem schurCohnMatrix_def (n : ℕ) (a : Fin n → ℝ) : schurCohnMatrix n a =
     (schurCohnUpperToeplitz n a)ᵀ * schurCohnUpperToeplitz n a -
       (schurCohnRevToeplitz n a)ᵀ * schurCohnRevToeplitz n a := by rfl
+
 @[simp, grind =] theorem schurCohnMatrix_apply (n : ℕ) (a : Fin n → ℝ) (i j : Fin n) :
     schurCohnMatrix n a i j = ∑ r : Fin n,
       (schurCohnUpperToeplitz n a r i * schurCohnUpperToeplitz n a r j -
@@ -103,8 +114,10 @@ theorem schurCohnMatrix_def (n : ℕ) (a : Fin n → ℝ) : schurCohnMatrix n a 
 /-- Monic real polynomial `X^n + ∑ k, a k * X^(n - 1 - k)` associated with `a : Fin n → ℝ`. -/
 noncomputable def schurCohnRecipPoly (n : ℕ) (a : Fin n → ℝ) : ℝ[X] :=
   X ^ n + ∑ k : Fin n, C (a k) * X ^ (n - 1 - k.1)
+
 theorem schurCohnRecipPoly_def (n : ℕ) (a : Fin n → ℝ) :
     schurCohnRecipPoly n a = X ^ n + ∑ k : Fin n, C (a k) * X ^ (n - 1 - k.1) := by rfl
+
 @[simp, grind =] theorem aeval_schurCohnRecipPoly {A : Type*} [CommRing A] [Algebra ℝ A] (n : ℕ)
     (a : Fin n → ℝ) (z : A) : aeval z (schurCohnRecipPoly n a) =
       z ^ n + ∑ k : Fin n, algebraMap ℝ A (a k) * z ^ (n - 1 - k.1) := by
@@ -113,8 +126,10 @@ theorem schurCohnRecipPoly_def (n : ℕ) (a : Fin n → ℝ) :
 /-- Reciprocal polynomial `1 + ∑ k, a k * X^(k + 1)` associated with `a : Fin n → ℝ`. -/
 noncomputable def schurCohnAntiRecipPoly (n : ℕ) (a : Fin n → ℝ) : ℝ[X] :=
   1 + ∑ k : Fin n, C (a k) * X ^ (k.1 + 1)
+
 theorem schurCohnAntiRecipPoly_def (n : ℕ) (a : Fin n → ℝ) :
     schurCohnAntiRecipPoly n a = 1 + ∑ k : Fin n, C (a k) * X ^ (k.1 + 1) := by rfl
+
 @[simp, grind =] theorem aeval_schurCohnAntiRecipPoly {A : Type*} [CommRing A] [Algebra ℝ A]
     (n : ℕ) (a : Fin n → ℝ) (z : A) : aeval z (schurCohnAntiRecipPoly n a) =
       1 + ∑ k : Fin n, algebraMap ℝ A (a k) * z ^ (k.1 + 1) := by
@@ -123,8 +138,10 @@ theorem schurCohnAntiRecipPoly_def (n : ℕ) (a : Fin n → ℝ) :
 /-- Companion matrix of `schurCohnRecipPoly n a`. -/
 noncomputable def schurCohnCompanion (n : ℕ) (a : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i.1 + 1 = j.1 then 1 else if i.1 + 1 = n then -a (Fin.rev j) else 0
+
 theorem schurCohnCompanion_def (n : ℕ) (a : Fin n → ℝ) : schurCohnCompanion n a = Matrix.of
     fun i j ↦ if i.1 + 1 = j.1 then 1 else if i.1 + 1 = n then -a (Fin.rev j) else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnCompanion_apply (n : ℕ) (a : Fin n → ℝ) (i j : Fin n) :
     schurCohnCompanion n a i j =
       if i.1 + 1 = j.1 then 1 else if i.1 + 1 = n then -a (Fin.rev j) else 0 := by rfl
@@ -138,8 +155,10 @@ variable {σ : Type*}
 /-- Multivariate polynomial Schur–Cohn coefficient sequence. -/
 noncomputable def schurCohnPolyCoeff (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) (k : ℕ) :
     MvPolynomial σ ℝ := coeffGen n a k
+
 theorem schurCohnPolyCoeff_def (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) : schurCohnPolyCoeff n a =
     fun k ↦ if hk0 : k = 0 then 1 else if hk : k ≤ n then a ⟨k - 1, by omega⟩ else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnPolyCoeff_apply (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) (k : ℕ) :
     schurCohnPolyCoeff n a k =
       if hk0 : k = 0 then 1 else if hk : k ≤ n then a ⟨k - 1, by omega⟩ else 0 := by rfl
@@ -147,9 +166,11 @@ theorem schurCohnPolyCoeff_def (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) : s
 /-- Multivariate polynomial upper Toeplitz factor `Θ(a)` over `MvPolynomial σ ℝ`. -/
 noncomputable def schurCohnPolyUpperToeplitz (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) :
     Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ) := upperGen n a
+
 theorem schurCohnPolyUpperToeplitz_def (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) :
     schurCohnPolyUpperToeplitz n a =
       Matrix.of fun i j ↦ if i ≤ j then schurCohnPolyCoeff n a (j.1 - i.1) else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnPolyUpperToeplitz_apply (n : ℕ)
     (a : Fin n → MvPolynomial σ ℝ) (i j : Fin n) : schurCohnPolyUpperToeplitz n a i j =
       if i ≤ j then schurCohnPolyCoeff n a (j.1 - i.1) else 0 := by rfl
@@ -157,9 +178,11 @@ theorem schurCohnPolyUpperToeplitz_def (n : ℕ) (a : Fin n → MvPolynomial σ 
 /-- Multivariate polynomial reversed Toeplitz factor `Θ̃(a)` over `MvPolynomial σ ℝ`. -/
 noncomputable def schurCohnPolyRevToeplitz (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) :
     Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ) := revGen n a
+
 theorem schurCohnPolyRevToeplitz_def (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) :
     schurCohnPolyRevToeplitz n a = Matrix.of fun i j ↦
       if i ≤ j then schurCohnPolyCoeff n a (n - (j.1 - i.1)) else 0 := by rfl
+
 @[simp, grind =] theorem schurCohnPolyRevToeplitz_apply (n : ℕ)
     (a : Fin n → MvPolynomial σ ℝ) (i j : Fin n) : schurCohnPolyRevToeplitz n a i j =
       if i ≤ j then schurCohnPolyCoeff n a (n - (j.1 - i.1)) else 0 := by rfl
@@ -167,9 +190,11 @@ theorem schurCohnPolyRevToeplitz_def (n : ℕ) (a : Fin n → MvPolynomial σ �
 /-- Multivariate polynomial matrix version `Θ(a)ᵀ * Θ(a) - Θ̃(a)ᵀ * Θ̃(a)`. -/
 noncomputable def schurCohnPolyMatrix (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) :
     Matrix (Fin n) (Fin n) (MvPolynomial σ ℝ) := schurCohnGen n a
+
 theorem schurCohnPolyMatrix_def (n : ℕ) (a : Fin n → MvPolynomial σ ℝ) : schurCohnPolyMatrix n a =
     (schurCohnPolyUpperToeplitz n a)ᵀ * schurCohnPolyUpperToeplitz n a -
       (schurCohnPolyRevToeplitz n a)ᵀ * schurCohnPolyRevToeplitz n a := by rfl
+
 @[simp, grind =] theorem schurCohnPolyMatrix_apply (n : ℕ) (a : Fin n → MvPolynomial σ ℝ)
     (i j : Fin n) : schurCohnPolyMatrix n a i j = ∑ r : Fin n,
       (schurCohnPolyUpperToeplitz n a r i * schurCohnPolyUpperToeplitz n a r j -

@@ -228,9 +228,13 @@ noncomputable instance instModule [Fact (MemP1 p)] : Module ℝ (W1px p Ω) :=
   fast_instance% (w1pxSubmodule p Ω).module
 
 @[simp] lemma coe_zero [Fact (MemP1 p)] : ((0 : W1px p Ω).1 : TauCeti.W1p volume Ω 1) = 0 := rfl
+
 @[simp] lemma coe_neg [Fact (MemP1 p)] (u : W1px p Ω) : (-u).1 = -u.1 := rfl
+
 @[simp] lemma coe_add [Fact (MemP1 p)] (u v : W1px p Ω) : (u + v).1 = u.1 + v.1 := rfl
+
 @[simp] lemma coe_sub [Fact (MemP1 p)] (u v : W1px p Ω) : (u - v).1 = u.1 - v.1 := rfl
+
 @[simp] lemma coe_smul [Fact (MemP1 p)] (c : ℝ) (u : W1px p Ω) : (c • u).1 = c • u.1 := rfl
 
 /-- Luxemburg Sobolev norm instance on `W1px p Ω`. -/
@@ -511,6 +515,7 @@ variable {p : EuclideanSpace ℝ (Fin n) → ℝ}
   {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin n))} [Fact (MemP1 p)]
   {hΩ : volume (Ω : Set (EuclideanSpace ℝ (Fin n))) < ⊤}
 noncomputable example : NormedAddCommGroup (W1px0 p Ω hΩ) := inferInstance
+
 noncomputable example : NormedSpace ℝ (W1px0 p Ω hΩ) := inferInstance
 end Checks
 
@@ -549,6 +554,7 @@ noncomputable def coeL : W1px0 p Ω hΩ →L[ℝ] W1px p Ω :=
   (w1px0Submodule p Ω hΩ).subtypeL
 
 @[simp] lemma coeL_apply (u : W1px0 p Ω hΩ) : coeL u = u.1 := rfl
+
 /-- The inclusion `W1px0 p Ω hΩ → W1px p Ω` preserves norms. -/
 lemma norm_coe (u : W1px0 p Ω hΩ) : ‖u.1‖ = ‖u‖ := rfl
 

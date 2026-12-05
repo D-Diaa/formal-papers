@@ -71,30 +71,38 @@ theorem isPossibilityMeasure_def (P : Set Ω → ℝ) :
     IsPossibilityMeasure P ↔
       P ∅ = 0 ∧ P Set.univ = 1 ∧ ∀ A B : Set Ω, P (A ∪ B) = max (P A) (P B) :=
   ⟨fun h ↦ ⟨h.map_empty, h.map_univ, h.map_union⟩, fun ⟨h0, h1, hu⟩ ↦ ⟨h0, h1, hu⟩⟩
+
 /-- Logical characterization of `IsPossibilityMeasure` by its three defining axioms. -/
 @[simp, grind =] theorem isPossibilityMeasure_iff {P : Set Ω → ℝ} :
     IsPossibilityMeasure P ↔
       P ∅ = 0 ∧ P Set.univ = 1 ∧ ∀ A B : Set Ω, P (A ∪ B) = max (P A) (P B) :=
   isPossibilityMeasure_def P
+
 /-- An elementary possibility measure vanishes on `∅`. -/
 theorem IsPossibilityMeasure.empty {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) : P ∅ = 0 :=
   hP.map_empty
+
 /-- An elementary possibility measure assigns `1` to `Set.univ`. -/
 theorem IsPossibilityMeasure.univ {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) : P Set.univ = 1 :=
   hP.map_univ
+
 /-- Binary union maxitivity `P (A ∪ B) = max (P A) (P B)` for an elementary possibility measure. -/
 theorem IsPossibilityMeasure.union {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) (A B : Set Ω) :
     P (A ∪ B) = max (P A) (P B) := hP.map_union A B
+
 /-- Monotonicity of an elementary possibility measure deduced solely from binary maxitivity. -/
 theorem IsPossibilityMeasure.mono {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P)
     {A B : Set Ω} (h : A ⊆ B) : P A ≤ P B := by
   rw [← Set.union_eq_right.mpr h, hP.map_union]; exact le_max_left (P A) (P B)
+
 /-- Nonnegativity `0 ≤ P A` deduced from `P ∅ = 0` and monotonicity. -/
 theorem IsPossibilityMeasure.nonneg {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) (A : Set Ω) :
     0 ≤ P A := by rw [← hP.map_empty]; exact hP.mono (Set.empty_subset A)
+
 /-- Upper bound `P A ≤ 1` deduced from `P Set.univ = 1` and monotonicity. -/
 theorem IsPossibilityMeasure.le_one {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) (A : Set Ω) :
     P A ≤ 1 := by rw [← hP.map_univ]; exact hP.mono (Set.subset_univ A)
+
 /-- Every event possibility `P A` lies in the unit interval `[0, 1]`. -/
 theorem IsPossibilityMeasure.mem_Icc {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) (A : Set Ω) :
     P A ∈ Set.Icc 0 1 := ⟨hP.nonneg A, hP.le_one A⟩
@@ -121,6 +129,7 @@ theorem IsPossibilityMeasure.eq_one_or_compl_eq_one {P : Set Ω → ℝ}
 
 private lemma biUnion_cons_eq {ι : Type*} (a : ι) (t : Finset ι) (hat : a ∉ t) (f : ι → Set Ω) :
     (⋃ i ∈ Finset.cons a t hat, f i) = f a ∪ ⋃ i ∈ t, f i := by ext ω; simp
+
 private lemma biInter_cons_eq {ι : Type*} (a : ι) (t : Finset ι) (hat : a ∉ t) (f : ι → Set Ω) :
     (⋂ i ∈ Finset.cons a t hat, f i) = f a ∩ ⋂ i ∈ t, f i := by ext ω; simp
 
@@ -151,25 +160,33 @@ theorem IsPossibilityMeasure.comp_preimage {Ω' : Type*} {P : Set Ω → ℝ}
 
 /-- The conjugate **necessity** function `N(A) := 1 - P(Aᶜ)` associated with `P : Set Ω → ℝ`. -/
 def necessity (P : Set Ω → ℝ) (A : Set Ω) : ℝ := 1 - P Aᶜ
+
 /-- Function-level unfolding of `necessity P`. -/
 theorem necessity_def (P : Set Ω → ℝ) : necessity P = fun A ↦ 1 - P Aᶜ := rfl
+
 /-- Pointwise evaluation formula `necessity P A = 1 - P Aᶜ`. -/
 theorem necessity_apply (P : Set Ω → ℝ) (A : Set Ω) : necessity P A = 1 - P Aᶜ := rfl
+
 /-- Complement-duality sum identity `necessity P A + P Aᶜ = 1`. -/
 @[simp, grind =] theorem necessity_add_poss_compl (P : Set Ω → ℝ) (A : Set Ω) :
     necessity P A + P Aᶜ = 1 := sub_add_cancel 1 (P Aᶜ)
+
 /-- Involutive duality `1 - necessity P Aᶜ = P A` recovering `P` from its conjugate necessity. -/
 @[simp, grind =] theorem one_sub_necessity_compl (P : Set Ω → ℝ) (A : Set Ω) :
     1 - necessity P Aᶜ = P A := by rw [necessity_apply, compl_compl, sub_sub_cancel]
+
 /-- Applying `necessity` twice recovers the original set function `P`. -/
 @[simp, grind =] theorem necessity_necessity (P : Set Ω → ℝ) (A : Set Ω) :
     necessity (necessity P) A = P A := one_sub_necessity_compl P A
+
 /-- Preimage commutation `necessity (fun C ↦ P (T ⁻¹' C)) B = necessity P (T ⁻¹' B)`. -/
 theorem necessity_comp_preimage {Ω' : Type*} (P : Set Ω → ℝ) (T : Ω → Ω') (B : Set Ω') :
     necessity (fun C : Set Ω' ↦ P (T ⁻¹' C)) B = necessity P (T ⁻¹' B) := rfl
+
 /-- Under `IsPossibilityMeasure P`, the necessity of `∅` is `0`. -/
 @[simp, grind =] theorem necessity_empty (P : Set Ω → ℝ) [hP : IsPossibilityMeasure P] :
     necessity P ∅ = 0 := by rw [necessity_apply, Set.compl_empty, hP.map_univ, sub_self]
+
 /-- Under `IsPossibilityMeasure P`, the necessity of `Set.univ` is `1`. -/
 @[simp, grind =] theorem necessity_univ (P : Set Ω → ℝ) [hP : IsPossibilityMeasure P] :
     necessity P Set.univ = 1 := by rw [necessity_apply, Set.compl_univ, hP.map_empty, sub_zero]
@@ -203,15 +220,19 @@ theorem necessity_biInter_finset_eq_inf' {ι : Type*} {P : Set Ω → ℝ} [IsPo
 theorem necessity_mono {P : Set Ω → ℝ} [hP : IsPossibilityMeasure P]
     {A B : Set Ω} (h : A ⊆ B) : necessity P A ≤ necessity P B :=
   sub_le_sub_left (hP.mono (Set.compl_subset_compl.mpr h)) 1
+
 /-- Nonnegativity `0 ≤ necessity P A` under `IsPossibilityMeasure P`. -/
 theorem necessity_nonneg (P : Set Ω → ℝ) [hP : IsPossibilityMeasure P] (A : Set Ω) :
     0 ≤ necessity P A := sub_nonneg.mpr (hP.le_one Aᶜ)
+
 /-- Upper bound `necessity P A ≤ 1` under `IsPossibilityMeasure P`. -/
 theorem necessity_le_one (P : Set Ω → ℝ) [hP : IsPossibilityMeasure P] (A : Set Ω) :
     necessity P A ≤ 1 := sub_le_self 1 (hP.nonneg Aᶜ)
+
 /-- Every conjugate necessity value lies in `[0, 1]`. -/
 theorem necessity_mem_Icc (P : Set Ω → ℝ) [IsPossibilityMeasure P] (A : Set Ω) :
     necessity P A ∈ Set.Icc 0 1 := ⟨necessity_nonneg P A, necessity_le_one P A⟩
+
 /-- Complement minimum identity `min (necessity P A) (necessity P Aᶜ) = 0`. -/
 theorem necessity_min_compl_eq_zero {P : Set Ω → ℝ} [IsPossibilityMeasure P] (A : Set Ω) :
     min (necessity P A) (necessity P Aᶜ) = 0 := by
@@ -260,29 +281,36 @@ theorem isENNRealPossibilityMeasure_def (P : Set Ω → ℝ≥0∞) :
     IsENNRealPossibilityMeasure P ↔
       P ∅ = 0 ∧ P Set.univ = 1 ∧ ∀ A B : Set Ω, P (A ∪ B) = max (P A) (P B) :=
   ⟨fun h ↦ ⟨h.map_empty, h.map_univ, h.map_union⟩, fun ⟨h0, h1, hu⟩ ↦ ⟨h0, h1, hu⟩⟩
+
 /-- Logical characterization of `IsENNRealPossibilityMeasure` by its three defining axioms. -/
 @[simp, grind =] theorem isENNRealPossibilityMeasure_iff {P : Set Ω → ℝ≥0∞} :
     IsENNRealPossibilityMeasure P ↔
       P ∅ = 0 ∧ P Set.univ = 1 ∧ ∀ A B : Set Ω, P (A ∪ B) = max (P A) (P B) :=
   isENNRealPossibilityMeasure_def P
+
 /-- An `ℝ≥0∞`-valued possibility measure vanishes on `∅`. -/
 theorem IsENNRealPossibilityMeasure.empty {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) : P ∅ = 0 := hP.map_empty
+
 /-- An `ℝ≥0∞`-valued possibility measure assigns `1` to `Set.univ`. -/
 theorem IsENNRealPossibilityMeasure.univ {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) : P Set.univ = 1 := hP.map_univ
+
 /-- Binary union maxitivity for an `ℝ≥0∞`-valued possibility measure. -/
 theorem IsENNRealPossibilityMeasure.union {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) (A B : Set Ω) :
     P (A ∪ B) = max (P A) (P B) := hP.map_union A B
+
 /-- Monotonicity of an `ℝ≥0∞`-valued possibility measure. -/
 theorem IsENNRealPossibilityMeasure.mono {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) {A B : Set Ω} (h : A ⊆ B) : P A ≤ P B := by
   rw [← Set.union_eq_right.mpr h, hP.map_union]; exact le_max_left (P A) (P B)
+
 /-- Upper bound `P A ≤ 1` for an `ℝ≥0∞`-valued possibility measure. -/
 theorem IsENNRealPossibilityMeasure.le_one {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) (A : Set Ω) : P A ≤ 1 := by
   rw [← hP.map_univ]; exact hP.mono (Set.subset_univ A)
+
 /-- Every value of an `ℝ≥0∞`-valued possibility measure lies in `Set.Icc 0 1`. -/
 theorem IsENNRealPossibilityMeasure.mem_Icc {P : Set Ω → ℝ≥0∞}
     (hP : IsENNRealPossibilityMeasure P) (A : Set Ω) : P A ∈ Set.Icc 0 1 := ⟨zero_le, hP.le_one A⟩
@@ -351,6 +379,7 @@ theorem isFinitelyAdditiveProb_def (P : Set Ω → ℝ) :
         ∀ A B : Set Ω, Disjoint A B → P (A ∪ B) = P A + P B :=
   ⟨fun h ↦ ⟨h.map_empty, h.map_univ, h.map_nonneg, h.map_union_disjoint⟩,
     fun ⟨h0, h1, hn, hd⟩ ↦ ⟨h0, h1, hn, hd⟩⟩
+
 /-- Logical characterization of `IsFinitelyAdditiveProb` by its four axioms. -/
 @[simp, grind =] theorem isFinitelyAdditiveProb_iff {P : Set Ω → ℝ} :
     IsFinitelyAdditiveProb P ↔
@@ -444,10 +473,12 @@ instance instFunLike : FunLike (PossibilityMeasure Ω) (Set Ω) ℝ where
 /-- Pointwise extensionality for `PossibilityMeasure Ω`. -/
 @[ext] theorem ext {P Q : PossibilityMeasure Ω} (h : ∀ A : Set Ω, P A = Q A) : P = Q :=
   DFunLike.ext P Q h
+
 /-- Function coercion of an explicitly constructed `PossibilityMeasure`. -/
 @[simp, grind =] theorem coe_mk (f : Set Ω → ℝ) (h0 : f ∅ = 0) (h1 : f Set.univ = 1)
     (hu : ∀ A B : Set Ω, f (A ∪ B) = max (f A) (f B)) :
     ⇑(PossibilityMeasure.mk f h0 h1 hu) = f := rfl
+
 /-- Unfolding `toFun` to `DFunLike` coercion. -/
 @[simp] theorem toFun_eq_coe (P : PossibilityMeasure Ω) : P.toFun = P := rfl
 
@@ -459,32 +490,42 @@ instance instIsPossibilityMeasure (P : PossibilityMeasure Ω) : IsPossibilityMea
 @[simp, grind =] theorem _root_.ProbabilityTheory.IsPossibilityMeasure.toPossibilityMeasure_apply
     {P : Set Ω → ℝ} (hP : IsPossibilityMeasure P) (A : Set Ω) :
     hP.toPossibilityMeasure A = P A := rfl
+
 /-- A bundled possibility measure assigns `0` to `∅`. -/
 @[simp, grind =] theorem apply_empty (P : PossibilityMeasure Ω) : P ∅ = 0 := P.map_empty'
+
 /-- A bundled possibility measure assigns `1` to `Set.univ`. -/
 @[simp, grind =] theorem apply_univ (P : PossibilityMeasure Ω) : P Set.univ = 1 := P.map_univ'
+
 /-- Binary union maxitivity `P (A ∪ B) = max (P A) (P B)` for `P : PossibilityMeasure Ω`. -/
 @[simp, grind =] theorem apply_union (P : PossibilityMeasure Ω) (A B : Set Ω) :
     P (A ∪ B) = max (P A) (P B) := P.map_union' A B
+
 /-- Monotonicity of a bundled possibility measure. -/
 theorem mono (P : PossibilityMeasure Ω) {A B : Set Ω} (h : A ⊆ B) : P A ≤ P B :=
   (inferInstance : IsPossibilityMeasure P).mono h
+
 /-- Nonnegativity `0 ≤ P A` of a bundled possibility measure. -/
 theorem apply_nonneg (P : PossibilityMeasure Ω) (A : Set Ω) : 0 ≤ P A :=
   (inferInstance : IsPossibilityMeasure P).nonneg A
+
 /-- Upper bound `P A ≤ 1` of a bundled possibility measure. -/
 theorem apply_le_one (P : PossibilityMeasure Ω) (A : Set Ω) : P A ≤ 1 :=
   (inferInstance : IsPossibilityMeasure P).le_one A
+
 /-- Every value `P A` of a bundled possibility measure lies in `Set.Icc 0 1`. -/
 theorem apply_mem_Icc (P : PossibilityMeasure Ω) (A : Set Ω) : P A ∈ Set.Icc 0 1 :=
   (inferInstance : IsPossibilityMeasure P).mem_Icc A
+
 /-- Existence of a bundled possibility measure on `Ω` implies `Nonempty Ω`. -/
 theorem nonempty (P : PossibilityMeasure Ω) : Nonempty Ω :=
   (inferInstance : IsPossibilityMeasure P).nonempty
+
 /-- Dichotomy `P A = 1 ∨ P Aᶜ = 1` for a bundled possibility measure. -/
 theorem eq_one_or_compl_eq_one (P : PossibilityMeasure Ω) (A : Set Ω) :
     P A = 1 ∨ P Aᶜ = 1 :=
   (inferInstance : IsPossibilityMeasure P).eq_one_or_compl_eq_one A
+
 /-- Finite-union maxitivity over a `Finset` for a bundled possibility measure. -/
 theorem apply_biUnion_finset {ι : Type*} (P : PossibilityMeasure Ω)
     (s : Finset ι) (f : ι → Set Ω) :
@@ -496,17 +537,22 @@ theorem apply_biUnion_finset {ι : Type*} (P : PossibilityMeasure Ω)
 def map (T : Ω → Ω') (P : PossibilityMeasure Ω) : PossibilityMeasure Ω' :=
   (IsPossibilityMeasure.comp_preimage (inferInstance : IsPossibilityMeasure P) T)
     |>.toPossibilityMeasure
+
 /-- Function-level unfolding of `PossibilityMeasure.map`. -/
 theorem map_def (T : Ω → Ω') (P : PossibilityMeasure Ω) :
     ⇑(P.map T) = fun B : Set Ω' ↦ P (T ⁻¹' B) := rfl
+
 /-- Pointwise evaluation of `PossibilityMeasure.map`. -/
 @[simp, grind =] theorem map_apply (T : Ω → Ω') (P : PossibilityMeasure Ω) (B : Set Ω') :
     P.map T B = P (T ⁻¹' B) := rfl
+
 /-- Conjugate necessity commutes with `PossibilityMeasure.map` via preimages. -/
 @[simp, grind =] theorem necessity_map (T : Ω → Ω') (P : PossibilityMeasure Ω) (B : Set Ω') :
     necessity (P.map T) B = necessity P (T ⁻¹' B) := rfl
+
 /-- Pushing forward along `id` acts as the identity on `PossibilityMeasure Ω`. -/
 @[simp] theorem map_id (P : PossibilityMeasure Ω) : P.map id = P := by ext A; simp
+
 /-- Functoriality of `PossibilityMeasure.map` under function composition. -/
 theorem map_comp (S : Ω' → Ω'') (T : Ω → Ω') (P : PossibilityMeasure Ω) :
     (P.map T).map S = P.map (S ∘ T) := by ext C; simp [Set.preimage_comp]

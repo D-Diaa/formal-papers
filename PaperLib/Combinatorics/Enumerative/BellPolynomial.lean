@@ -62,8 +62,10 @@ def ordBellPoly : ℕ → ℕ → (ℕ → R) → R
 
 /-- Base value $\widehat{B}_{0, 0}(x) = 1$. -/
 @[simp] theorem ordBellPoly_zero_zero (x : ℕ → R) : ordBellPoly 0 0 x = 1 := rfl
+
 /-- Boundary vanishing $\widehat{B}_{n + 1, 0}(x) = 0$. -/
 @[simp] theorem ordBellPoly_succ_zero (n : ℕ) (x : ℕ → R) : ordBellPoly (n + 1) 0 x = 0 := rfl
+
 /-- Boundary vanishing $\widehat{B}_{0, k + 1}(x) = 0$. -/
 @[simp] theorem ordBellPoly_zero_succ (k : ℕ) (x : ℕ → R) : ordBellPoly 0 (k + 1) x = 0 := rfl
 
@@ -164,10 +166,13 @@ theorem map_ordBellPoly {S : Type*} [Semiring S] (f : R →+* S) (n k : ℕ) (x 
 
 /-- Concrete evaluation $\widehat{B}_{2, 1}(x) = x_2$. -/
 theorem ordBellPoly_two_one (x : ℕ → R) : ordBellPoly 2 1 x = x 2 := ordBellPoly_one (by decide) x
+
 /-- Concrete evaluation $\widehat{B}_{2, 2}(x) = x_1^2$. -/
 theorem ordBellPoly_two_two (x : ℕ → R) : ordBellPoly 2 2 x = x 1 ^ 2 := ordBellPoly_self 2 x
+
 /-- Concrete evaluation $\widehat{B}_{3, 1}(x) = x_3$. -/
 theorem ordBellPoly_three_one (x : ℕ → R) : ordBellPoly 3 1 x = x 3 := ordBellPoly_one (by decide) x
+
 /-- Concrete evaluation $\widehat{B}_{3, 3}(x) = x_1^3$. -/
 theorem ordBellPoly_three_three (x : ℕ → R) : ordBellPoly 3 3 x = x 1 ^ 3 := ordBellPoly_self 3 x
 
@@ -485,6 +490,7 @@ theorem expOrdBellPoly_def (n : ℕ) (x : ℕ → ℝ) (u : ℝ) :
 /-- Zeroth exponential-Bell polynomial: $Q_0(x; u) = 1$. -/
 @[simp] theorem expOrdBellPoly_zero (x : ℕ → ℝ) (u : ℝ) : expOrdBellPoly 0 x u = 1 := by
   simp [expOrdBellPoly]
+
 /-- First exponential-Bell polynomial: $Q_1(x; u) = u x_1$. -/
 @[simp] theorem expOrdBellPoly_one (x : ℕ → ℝ) (u : ℝ) : expOrdBellPoly 1 x u = u * x 1 := by
   rw [expOrdBellPoly, Finset.sum_range_succ, Finset.sum_range_one]; simp

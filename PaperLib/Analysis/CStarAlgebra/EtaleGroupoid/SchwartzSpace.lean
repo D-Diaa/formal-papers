@@ -71,6 +71,7 @@ theorem isLengthFunction_def (L : Quiver.Total G → ℝ) :
       (∀ γ : Quiver.Total G, L (ginv γ) = L γ) ∧
       (∀ (α β : Quiver.Total G) (h : α.left = β.right), L (gmul α β h) ≤ L α + L β) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
 /-- Logical equivalence for `IsLengthFunction`. -/
 theorem isLengthFunction_iff {L : Quiver.Total G → ℝ} :
     IsLengthFunction L ↔
@@ -78,9 +79,11 @@ theorem isLengthFunction_iff {L : Quiver.Total G → ℝ} :
       (∀ γ : Quiver.Total G, L (ginv γ) = L γ) ∧
       (∀ (α β : Quiver.Total G) (h : α.left = β.right), L (gmul α β h) ≤ L α + L β) :=
   isLengthFunction_def L
+
 /-- The zero function is a length function on any groupoid. -/
 theorem isLengthFunction_zero : IsLengthFunction (fun _ : Quiver.Total G ↦ (0 : ℝ)) :=
   ⟨fun _ ↦ le_rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ _ ↦ by norm_num⟩
+
 /-- Pointwise sum of two length functions is a length function. -/
 theorem IsLengthFunction.add {L₁ L₂ : Quiver.Total G → ℝ}
     (h₁ : IsLengthFunction L₁) (h₂ : IsLengthFunction L₂) :
@@ -89,6 +92,7 @@ theorem IsLengthFunction.add {L₁ L₂ : Quiver.Total G → ℝ}
   unit_zero x := by simp [h₁.unit_zero x, h₂.unit_zero x]
   symm γ := by simp [h₁.symm γ, h₂.symm γ]
   subadd α β h := by linarith [h₁.subadd α β h, h₂.subadd α β h]
+
 /-- Non-negative scalar multiple of a length function is a length function. -/
 theorem IsLengthFunction.smul {c : ℝ} (hc : 0 ≤ c) {L : Quiver.Total G → ℝ}
     (hL : IsLengthFunction L) :
@@ -101,27 +105,33 @@ theorem IsLengthFunction.smul {c : ℝ} (hc : 0 ≤ c) {L : Quiver.Total G → �
 /-- Polynomial weight $(1 + L(\gamma))^p$ associated to $L \colon G \to \mathbb{R}$ and
 $p \in \mathbb{N}$. -/
 def schwartzWeight (L : Quiver.Total G → ℝ) (p : ℕ) (γ : Quiver.Total G) : ℝ := (1 + L γ) ^ p
+
 omit [IsGroupoid G] in
 /-- Unapplied definitional formula for `schwartzWeight`. -/
 theorem schwartzWeight_def (L : Quiver.Total G → ℝ) (p : ℕ) :
     schwartzWeight L p = fun γ ↦ (1 + L γ) ^ p := by rfl
+
 omit [IsGroupoid G] in
 /-- Evaluation formula for `schwartzWeight`. -/
 @[simp] theorem schwartzWeight_apply (L : Quiver.Total G → ℝ) (p : ℕ) (γ : Quiver.Total G) :
     schwartzWeight L p γ = (1 + L γ) ^ p := by rfl
+
 omit [IsGroupoid G] in
 /-- Order-zero `schwartzWeight` is identically `1`. -/
 theorem schwartzWeight_zero (L : Quiver.Total G → ℝ) (γ : Quiver.Total G) :
     schwartzWeight L 0 γ = 1 := by simp [schwartzWeight_apply]
+
 omit [IsGroupoid G] in
 /-- Strict positivity of `schwartzWeight` when $L \ge 0$. -/
 theorem schwartzWeight_pos {L : Quiver.Total G → ℝ} (hL : ∀ γ, 0 ≤ L γ) (p : ℕ)
     (γ : Quiver.Total G) : 0 < schwartzWeight L p γ := by
   rw [schwartzWeight_apply]; exact pow_pos (by linarith [hL γ]) p
+
 /-- Value of `schwartzWeight` on units when $L$ is a length function. -/
 theorem IsLengthFunction.schwartzWeight_gunit {L : Quiver.Total G → ℝ}
     (hL : IsLengthFunction L) (p : ℕ) (x : G) :
     schwartzWeight L p (gunit x) = 1 := by simp [hL.unit_zero x]
+
 /-- Inversion symmetry of `schwartzWeight` when $L$ is a length function. -/
 theorem IsLengthFunction.schwartzWeight_ginv {L : Quiver.Total G → ℝ}
     (hL : IsLengthFunction L) (p : ℕ) (γ : Quiver.Total G) :
@@ -205,6 +215,7 @@ theorem schwartzNorm_def (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
 noncomputable def CompactlySupportedSection.schwartzNorm {E : Twist G}
     (L : Quiver.Total G → ℝ) (p : ℕ) (f : CompactlySupportedSection E) : ℝ :=
   EtaleGroupoid.schwartzNorm E L p f.toVanishingAtInfinitySection
+
 /-- Definitional formula for `CompactlySupportedSection.schwartzNorm`. -/
 theorem CompactlySupportedSection.schwartzNorm_def {E : Twist G}
     (L : Quiver.Total G → ℝ) (p : ℕ) (f : CompactlySupportedSection E) :
@@ -217,12 +228,14 @@ the $\|\cdot\|_{2,p,L}$-closure of $C_c(\Sigma; G)$ inside $C_0(\Sigma; G)$. -/
   {f : VanishingAtInfinitySection E | HasFiniteSchwartzNorm E L p f ∧
     ∀ ε > 0, ∃ g : CompactlySupportedSection E,
       schwartzNorm E L p (f - g.toVanishingAtInfinitySection) < ε}
+
 /-- Definitional formula for `SchwartzSobolevSpace`. -/
 theorem schwartzSobolevSpace_def (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ) :
     SchwartzSobolevSpace E L p =
       {f : VanishingAtInfinitySection E | HasFiniteSchwartzNorm E L p f ∧
         ∀ ε > 0, ∃ g : CompactlySupportedSection E,
           schwartzNorm E L p (f - g.toVanishingAtInfinitySection) < ε} := rfl
+
 /-- Membership characterization for `SchwartzSobolevSpace`. -/
 theorem mem_schwartzSobolevSpace_iff {E : Twist G} {L : Quiver.Total G → ℝ} {p : ℕ}
     {f : VanishingAtInfinitySection E} :
@@ -234,9 +247,11 @@ theorem mem_schwartzSobolevSpace_iff {E : Twist G} {L : Quiver.Total G → ℝ} 
 \subseteq C_0(\Sigma; G)$. -/
 @[expose] def SchwartzSpace (E : Twist G) (L : Quiver.Total G → ℝ) :
     Set (VanishingAtInfinitySection E) := ⋂ p : ℕ, SchwartzSobolevSpace E L p
+
 /-- Definitional formula for `SchwartzSpace`. -/
 theorem schwartzSpace_def (E : Twist G) (L : Quiver.Total G → ℝ) :
     SchwartzSpace E L = ⋂ p : ℕ, SchwartzSobolevSpace E L p := rfl
+
 /-- Membership characterization for `SchwartzSpace`. -/
 theorem mem_schwartzSpace_iff {E : Twist G} {L : Quiver.Total G → ℝ}
     {f : VanishingAtInfinitySection E} :
@@ -246,17 +261,21 @@ theorem mem_schwartzSpace_iff {E : Twist G} {L : Quiver.Total G → ℝ}
 theorem schwartzSourceSum_nonneg (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (f : VanishingAtInfinitySection E) (x : G) : 0 ≤ schwartzSourceSum E L p f x := by
   exact tsum_nonneg fun _ ↦ mul_nonneg (sq_nonneg _) (Even.pow_nonneg (even_two_mul p) _)
+
 /-- Non-negativity of `schwartzRangeSum`. -/
 theorem schwartzRangeSum_nonneg (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (f : VanishingAtInfinitySection E) (x : G) : 0 ≤ schwartzRangeSum E L p f x := by
   exact tsum_nonneg fun _ ↦ mul_nonneg (sq_nonneg _) (Even.pow_nonneg (even_two_mul p) _)
+
 /-- Non-negativity of `schwartzFiberNorm`. -/
 theorem schwartzFiberNorm_nonneg (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (f : VanishingAtInfinitySection E) (x : G) : 0 ≤ schwartzFiberNorm E L p f x := by
   exact Real.sqrt_nonneg _
+
 /-- Non-negativity of `schwartzNorm`. -/
 theorem schwartzNorm_nonneg (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (f : VanishingAtInfinitySection E) : 0 ≤ schwartzNorm E L p f := by exact Real.sqrt_nonneg _
+
 /-- Non-negativity of `CompactlySupportedSection.schwartzNorm`. -/
 theorem CompactlySupportedSection.schwartzNorm_nonneg {E : Twist G}
     (L : Quiver.Total G → ℝ) (p : ℕ) (f : CompactlySupportedSection E) :
@@ -266,9 +285,11 @@ theorem CompactlySupportedSection.schwartzNorm_nonneg {E : Twist G}
 /-- Vanishing of `schwartzSourceSum` at `0`. -/
 @[simp] theorem schwartzSourceSum_zero (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ) (x : G) :
     schwartzSourceSum E L p 0 x = 0 := by simp [schwartzSourceSum]
+
 /-- Vanishing of `schwartzRangeSum` at `0`. -/
 @[simp] theorem schwartzRangeSum_zero (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ) (x : G) :
     schwartzRangeSum E L p 0 x = 0 := by simp [schwartzRangeSum]
+
 /-- Vanishing of `schwartzFiberNorm` at `0`. -/
 @[simp] theorem schwartzFiberNorm_zero (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ) (x : G) :
     schwartzFiberNorm E L p 0 x = 0 := by simp [schwartzFiberNorm]
@@ -297,17 +318,20 @@ theorem schwartzNorm_le_of_forall_fiberNorm_le {E : Twist G} {L : Quiver.Total G
     schwartzNorm E L p 0 = 0 :=
   le_antisymm (schwartzNorm_le_of_forall_fiberNorm_le le_rfl fun _ ↦ by simp)
     (schwartzNorm_nonneg E L p 0)
+
 /-- Vanishing of `CompactlySupportedSection.schwartzNorm` at `0`. -/
 @[simp] theorem CompactlySupportedSection.schwartzNorm_zero (E : Twist G)
     (L : Quiver.Total G → ℝ) (p : ℕ) :
     (0 : CompactlySupportedSection E).schwartzNorm L p = 0 := by
   have h0 : (0 : CompactlySupportedSection E).toVanishingAtInfinitySection = 0 := by ext; rfl
   simp [CompactlySupportedSection.schwartzNorm_def, h0]
+
 /-- Symmetry of `schwartzNorm` under negation. -/
 @[simp] theorem schwartzNorm_neg (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (f : VanishingAtInfinitySection E) :
     schwartzNorm E L p (-f) = schwartzNorm E L p f := by
   simp [schwartzNorm, schwartzSourceSum, schwartzRangeSum]
+
 /-- The zero section has finite Schwartz norm. -/
 theorem hasFiniteSchwartzNorm_zero (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ) :
     HasFiniteSchwartzNorm E L p 0 :=
@@ -515,12 +539,14 @@ theorem hasFiniteSchwartzNorm_neg {L : Quiver.Total G → ℝ} {p : ℕ}
     {f : VanishingAtInfinitySection E} (hf : HasFiniteSchwartzNorm E L p f) :
     HasFiniteSchwartzNorm E L p (-f) := by
   simpa [HasFiniteSchwartzNorm, schwartzSourceSum, schwartzRangeSum] using hf
+
 /-- Closure of `HasFiniteSchwartzNorm` under subtraction. -/
 theorem hasFiniteSchwartzNorm_sub {L : Quiver.Total G → ℝ} {p : ℕ}
     {f g : VanishingAtInfinitySection E}
     (hf : HasFiniteSchwartzNorm E L p f) (hg : HasFiniteSchwartzNorm E L p g) :
     HasFiniteSchwartzNorm E L p (f - g) := by
   rw [sub_eq_add_neg]; exact hasFiniteSchwartzNorm_add hf (hasFiniteSchwartzNorm_neg hg)
+
 /-- Subadditivity of `schwartzNorm` on differences. -/
 theorem schwartzNorm_sub_le {L : Quiver.Total G → ℝ} {p : ℕ}
     {f g : VanishingAtInfinitySection E}
@@ -584,12 +610,14 @@ noncomputable def weightCompactSection (E : Twist G) (L : Quiver.Total G → ℝ
     (hLcont : Continuous L) (g : CompactlySupportedSection E) : CompactlySupportedSection E :=
   CompactlySupportedSection.smulRealContinuousMap
     ⟨schwartzWeight L p, (continuous_const.add hLcont).pow p⟩ g
+
 /-- Pointwise formula for `weightCompactSection`. -/
 @[simp] theorem weightCompactSection_apply (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (hLcont : Continuous L) (g : CompactlySupportedSection E) (γ : Quiver.Total G) :
     weightCompactSection E L p hLcont g γ = (((1 + L γ) ^ p : ℝ) : ℂ) • g γ := by
   rw [weightCompactSection, CompactlySupportedSection.smulRealContinuousMap_apply]
   change (schwartzWeight L p γ : ℂ) • g γ = _; rw [schwartzWeight_apply]
+
 /-- Support containment for `weightCompactSection`. -/
 theorem sectionSupport_weightCompactSection_subset (E : Twist G) (L : Quiver.Total G → ℝ) (p : ℕ)
     (hLcont : Continuous L) (g : CompactlySupportedSection E) :
@@ -606,12 +634,14 @@ noncomputable def unweightCompactSection (E : Twist G) (L : Quiver.Total G → �
   CompactlySupportedSection.smulRealContinuousMap
     ⟨fun γ ↦ ((1 + L γ) ^ p)⁻¹,
       hcont_pow.inv₀ fun γ ↦ (pow_pos (by linarith [hL γ]) p).ne'⟩ h
+
 /-- Pointwise formula for `unweightCompactSection`. -/
 @[simp] theorem unweightCompactSection_apply (E : Twist G) (L : Quiver.Total G → ℝ)
     (hL : ∀ γ : Quiver.Total G, 0 ≤ L γ) (p : ℕ) (hLcont : Continuous L)
     (h : CompactlySupportedSection E) (γ : Quiver.Total G) :
     unweightCompactSection E L hL p hLcont h γ = ((((1 + L γ) ^ p)⁻¹ : ℝ) : ℂ) • h γ := by
   exact CompactlySupportedSection.smulRealContinuousMap_apply _ h γ
+
 /-- Support containment for `unweightCompactSection`. -/
 theorem sectionSupport_unweightCompactSection_subset (E : Twist G) (L : Quiver.Total G → ℝ)
     (hL : ∀ γ : Quiver.Total G, 0 ≤ L γ) (p : ℕ) (hLcont : Continuous L)
@@ -686,11 +716,13 @@ theorem CompactlySupportedSection.mem_schwartzSobolevSpace {L : Quiver.Total G �
     (hLcont : Continuous L) (p : ℕ) (f : CompactlySupportedSection E) :
     f.toVanishingAtInfinitySection ∈ SchwartzSobolevSpace E L p :=
   ⟨f.hasFiniteSchwartzNorm hLcont p, fun _ hε ↦ ⟨f, by simpa using hε⟩⟩
+
 /-- Every compactly supported section belongs to `SchwartzSpace E L`. -/
 theorem CompactlySupportedSection.mem_schwartzSpace {L : Quiver.Total G → ℝ}
     (hLcont : Continuous L) (f : CompactlySupportedSection E) :
     f.toVanishingAtInfinitySection ∈ SchwartzSpace E L :=
   Set.mem_iInter.mpr fun p ↦ f.mem_schwartzSobolevSpace hLcont p
+
 /-- Antitonicity $H^{2,L,q}(\Sigma; G) \subseteq H^{2,L,p}(\Sigma; G)$ for $p \le q$. -/
 theorem schwartzSobolevSpace_antitone {L : Quiver.Total G → ℝ}
     (hL : ∀ γ : Quiver.Total G, 0 ≤ L γ) (hLcont : Continuous L) {p q : ℕ} (hpq : p ≤ q) :
@@ -699,6 +731,7 @@ theorem schwartzSobolevSpace_antitone {L : Quiver.Total G → ℝ}
     obtain ⟨g, hg⟩ := hf_approx ε hε
     exact ⟨g, (schwartzNorm_mono hL hpq
       (hasFiniteSchwartzNorm_sub hf_fin (g.hasFiniteSchwartzNorm hLcont q))).2.trans_lt hg⟩⟩
+
 /-- Equality $\bigcap_{p \in \mathbb{N}} H^{2,L,p}(\Sigma; G) =
 \bigcap_{p \ge 1} H^{2,L,p}(\Sigma; G)$ for any continuous non-negative $L$. -/
 theorem schwartzSpace_eq_biInter_pos {L : Quiver.Total G → ℝ}
@@ -875,10 +908,12 @@ such that $\|g\|_r \le c \|g\|_{2,p,L}$ for all $g \in C_c(\Sigma; G)$. -/
 @[expose] def HasRapidDecay (E : Twist G) (L : Quiver.Total G → ℝ) : Prop :=
   ∃ (c : ℝ) (p : ℕ), 0 < c ∧ 1 ≤ p ∧
     ∀ g : CompactlySupportedSection E, g.reducedNorm ≤ c * g.schwartzNorm L p
+
 /-- Definitional formula for `HasRapidDecay`. -/
 theorem hasRapidDecay_def (E : Twist G) (L : Quiver.Total G → ℝ) :
     HasRapidDecay E L ↔ ∃ (c : ℝ) (p : ℕ), 0 < c ∧ 1 ≤ p ∧
       ∀ g : CompactlySupportedSection E, g.reducedNorm ≤ c * g.schwartzNorm L p := Iff.rfl
+
 /-- Logical equivalence for `HasRapidDecay`. -/
 theorem hasRapidDecay_iff {E : Twist G} {L : Quiver.Total G → ℝ} :
     HasRapidDecay E L ↔ ∃ (c : ℝ) (p : ℕ), 0 < c ∧ 1 ≤ p ∧

@@ -38,10 +38,13 @@ universe u v u₁ v₁ w w'
 
 private lemma fin_snoc_default1 {α : Type*} (a : α) :
     Fin.snoc (default : Fin 0 → α) a = ![a] := by ext i; fin_cases i; rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
 

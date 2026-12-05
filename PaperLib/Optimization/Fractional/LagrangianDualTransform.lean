@@ -1293,9 +1293,13 @@ end BlockAscent
 section Witnesses
 
 private noncomputable def fin2QuadA (i : Fin 2) (x : ℝ) : ℝ := if i = 0 then 4 * x else 1 - x
+
 private noncomputable def fin2QuadB (i : Fin 2) (x : ℝ) : ℝ := if i = 0 then x + 1 else 2
+
 private noncomputable def fin2LogA (i : Fin 2) (x : ℝ) : ℝ := if i = 0 then 3 * x else 1 - x
+
 private noncomputable def fin2LogB (i : Fin 2) (x : ℝ) : ℝ := if i = 0 then 1 else 1 + x
+
 private noncomputable def fin2ChiStar (i : Fin 2) : ℝ := if i = 0 then 3 else 0
 
 private lemma sqrt_four : Real.sqrt 4 = 2 := by
@@ -1340,12 +1344,16 @@ private lemma fin2Log_isMaxOn :
       field_simp [hx1.ne']; ring]
 
 private lemma unitIcc_one : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+
 private lemma fin2QuadA_nonneg (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (i : Fin 2)
     (_ : i ∈ Finset.univ) : 0 ≤ fin2QuadA i x := (fin2Quad_pos hx i).1
+
 private lemma fin2QuadB_pos (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (i : Fin 2)
     (_ : i ∈ Finset.univ) : 0 < fin2QuadB i x := (fin2Quad_pos hx i).2
+
 private lemma fin2LogA_nonneg (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (i : Fin 2)
     (_ : i ∈ Finset.univ) : 0 ≤ fin2LogA i x := (fin2Log_pos hx i).1
+
 private lemma fin2LogB_pos (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) (i : Fin 2)
     (_ : i ∈ Finset.univ) : 0 < fin2LogB i x := (fin2Log_pos hx i).2
 

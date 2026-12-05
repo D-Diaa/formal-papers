@@ -109,9 +109,11 @@ namespace SatoGrassmannian
       inf_eq_right.mpr (TauCeti.LaurentSeries.lattice_antitone ha.le)
     rw [relDim_def, hinf, finrank_quotient_comap_eq_zero_of_le le_rfl,
       TauCeti.LaurentSeries.finrank_latticeQuotient, Module.finrank_self, mul_one]; omega
+
 /-- The basepoint $U_0 = K\llbracket X \rrbracket$ has Sato virtual dimension $0$. -/
 @[simp, grind =] theorem index_basePoint : (basePoint K).index = 0 := by
   rw [basePoint_def, index_ofLattice, neg_zero]
+
 /-- For every $W \in \mathrm{Gr}(K)$ and every $b \in \mathbb{Z}$, the quotient
 $W / (W \cap U_b)$ (and in particular $W / U_b$ when $U_b \subseteq W$) is finite-dimensional. -/
 theorem finiteDimensional_quotient_lattice (W : SatoGrassmannian K) (b : ℤ) :
@@ -122,6 +124,7 @@ theorem finiteDimensional_quotient_lattice (W : SatoGrassmannian K) (b : ℤ) :
     (Submodule.quotEquivOfEq
       ((W.toSubmodule ⊓ (ofLattice K b).toSubmodule).comap W.toSubmodule.subtype) _
       (by ext x; simp))
+
 /-- **Lattice-quotient index formula**: for every $W \in \mathrm{Gr}(K)$ and $b \in \mathbb{Z}$
 with $U_b \subseteq W$, $\mathrm{ind}(W) = \dim_K(W / U_b) - b$. -/
 theorem index_eq_finrank_quotient_sub (W : SatoGrassmannian K) {b : ℤ}
@@ -137,6 +140,7 @@ theorem index_eq_finrank_quotient_sub (W : SatoGrassmannian K) {b : ℤ}
   rw [index_ofLattice, sub_neg_eq_add, relDim_def, hinf, toSubmodule_ofLattice,
     finrank_quotient_comap_eq_zero_of_le le_rfl] at hrel
   omega
+
 private noncomputable def infPolarToQuotientLattice (W : SatoGrassmannian K) :
     ↥(W.toSubmodule ⊓ polarSubmodule K K) →ₗ[K]
       (W.toSubmodule ⧸
@@ -164,6 +168,7 @@ theorem finiteDimensional_inf_polarSubmodule (W : SatoGrassmannian K) :
   have hW_fin := W.isCommensurable_lattice_zero.1
   exact FiniteDimensional.of_injective (infPolarToQuotientLattice W)
     (injective_infPolarToQuotientLattice W)
+
 /-- For every $W \in \mathrm{Gr}(K)$, the cokernel $U_0 / \pi_+(W)$ of $\pi_+|_{W}$ is
 finite-dimensional over $K$. -/
 theorem finiteDimensional_quotient_map_integralProj (W : SatoGrassmannian K) :
@@ -177,6 +182,7 @@ theorem finiteDimensional_quotient_map_integralProj (W : SatoGrassmannian K) :
     ⟨x, hx.1, by rw [integralProj_def, tailCutoffProj_eq_self_of_mem K hx.2]⟩
   exact FiniteDimensional.of_surjective (Submodule.factor (Submodule.comap_mono hWU₀P))
     (Submodule.factor_surjective (Submodule.comap_mono hWU₀P))
+
 /-- **Fredholm integral-projection index formula**: for every $W \in \mathrm{Gr}(K)$,
 $\mathrm{ind}(W) = \dim_K(W \cap K((X))_-) - \dim_K(U_0 / \pi_+(W))$. -/
 theorem index_eq_fredholm_integralProj (W : SatoGrassmannian K) :
@@ -331,30 +337,36 @@ noncomputable def mulShift {f : K⸨X⸩} (hf : f ≠ 0) (W : SatoGrassmannian K
     SatoGrassmannian K where
   toSubmodule := W.toSubmodule.map (LinearMap.mulLeft K f)
   isSatoSubspace := W.isSatoSubspace.map_mulLeft hf
+
 /-- The underlying submodule of `W.mulShift hf` is the image of `W` under left multiplication by
 `f`. -/
 @[simp, grind =] theorem toSubmodule_mulShift {f : K⸨X⸩} (hf : f ≠ 0) (W : SatoGrassmannian K) :
     (W.mulShift hf).toSubmodule = W.toSubmodule.map (LinearMap.mulLeft K f) := rfl
+
 /-- A Laurent series `g` belongs to `W.mulShift hf` iff `g = f * w` for some `w ∈ W`. -/
 @[simp, grind =] theorem mem_mulShift_iff {f : K⸨X⸩} (hf : f ≠ 0) {W : SatoGrassmannian K}
     {g : K⸨X⸩} : g ∈ W.mulShift hf ↔ ∃ w ∈ W, f * w = g := by
   simp only [← mem_toSubmodule, toSubmodule_mulShift, Submodule.mem_map, LinearMap.mulLeft_apply]
+
 /-- Left multiplication by a nonzero Laurent series `f` shifts the lattice $U_a$ to
 $U_{a + \mathrm{ord}_{\mathbb{Z}}(f)}$. -/
 @[simp, grind =] theorem mulShift_ofLattice {f : K⸨X⸩} (hf : f ≠ 0) (a : ℤ) :
     (ofLattice K a).mulShift hf = ofLattice K (a + f.order) := by
   ext1
   rw [toSubmodule_mulShift, toSubmodule_ofLattice, toSubmodule_ofLattice, map_mulLeft_lattice hf]
+
 /-- Left multiplication by `1` acts trivially on `SatoGrassmannian K`. -/
 @[simp, grind =] theorem mulShift_one (W : SatoGrassmannian K) :
     W.mulShift (one_ne_zero : (1 : K⸨X⸩) ≠ 0) = W := by
   ext1; rw [toSubmodule_mulShift, LinearMap.mulLeft_one, Submodule.map_id]
+
 /-- Associativity `(f * g) · W = f · (g · W)` of Laurent multiplication shifts on `Gr(K)`. -/
 theorem mulShift_mul {f g : K⸨X⸩} (hf : f ≠ 0) (hg : g ≠ 0) (W : SatoGrassmannian K) :
     W.mulShift (mul_ne_zero hf hg) = (W.mulShift hg).mulShift hf := by
   ext1
   rw [toSubmodule_mulShift, toSubmodule_mulShift, toSubmodule_mulShift, LinearMap.mulLeft_mul,
     Submodule.map_comp]
+
 /-- **Laurent multiplication shift index formula**: for every $f \in K((X)) \setminus \{0\}$ and
 $W \in \mathrm{Gr}(K)$, $\mathrm{ind}(f \cdot W) = \mathrm{ind}(W) - \mathrm{ord}_{\mathbb{Z}}(f)$.
 -/
@@ -462,23 +474,28 @@ namespace SatoGrassmannian
 noncomputable def orthogonal (W : SatoGrassmannian K) : SatoGrassmannian K where
   toSubmodule := (TauCeti.LaurentSeries.residueForm K).orthogonal W.toSubmodule
   isSatoSubspace := W.isSatoSubspace.orthogonal
+
 /-- The underlying submodule of `W.orthogonal` is the residue-form orthogonal complement of
 `W.toSubmodule`. -/
 @[simp, grind =] theorem toSubmodule_orthogonal (W : SatoGrassmannian K) :
     W.orthogonal.toSubmodule =
       (TauCeti.LaurentSeries.residueForm K).orthogonal W.toSubmodule := rfl
+
 /-- A Laurent series `g` lies in `W.orthogonal` iff `residueForm K w g = 0` for all `w ∈ W`. -/
 @[simp, grind =] theorem mem_orthogonal_iff {W : SatoGrassmannian K} {g : K⸨X⸩} :
     g ∈ W.orthogonal ↔ ∀ w ∈ W, TauCeti.LaurentSeries.residueForm K w g = 0 := Iff.rfl
+
 /-- The residue-form orthogonal complement of the shifted lattice $U_a$ is $U_{-a}$. -/
 @[simp, grind =] theorem orthogonal_ofLattice (a : ℤ) :
     (ofLattice K a).orthogonal = ofLattice K (-a) := by
   ext1
   rw [toSubmodule_orthogonal, toSubmodule_ofLattice, toSubmodule_ofLattice,
     TauCeti.LaurentSeries.residueForm_orthogonal_lattice]
+
 /-- The basepoint $U_0 = K\llbracket X \rrbracket$ is self-orthogonal under `residueForm`. -/
 @[simp, grind =] theorem orthogonal_basePoint : (basePoint K).orthogonal = basePoint K := by
   rw [basePoint_def, orthogonal_ofLattice, neg_zero]
+
 /-- **Residue-form orthogonal index formula**: $\mathrm{ind}(W^\perp) = -\mathrm{ind}(W)$ for every
 $W \in \mathrm{Gr}(K)$. -/
 @[simp, grind =] theorem index_orthogonal (W : SatoGrassmannian K) :
@@ -494,6 +511,7 @@ $W \in \mathrm{Gr}(K)$. -/
             W.orthogonal.toSubmodule.subtype) : ℕ) : ℤ) = b - a := by
     rw [toSubmodule_orthogonal, hsum, Int.toNat_of_nonneg (by omega)]
   rw [Nat.cast_add] at hsumZ; omega
+
 /-- **Double-orthogonal involution** $(W^\perp)^\perp = W$ on `SatoGrassmannian K`. -/
 @[simp, grind =] theorem orthogonal_orthogonal (W : SatoGrassmannian K) :
     W.orthogonal.orthogonal = W := by
@@ -515,6 +533,7 @@ $W \in \mathrm{Gr}(K)$. -/
     Module.finrank_zero_iff.mp hzero
   exact le_antisymm
     (Submodule.comap_subtype_eq_top.mp (Submodule.Quotient.subsingleton_iff.mp hsub)) hle
+
 variable (K) in
 /-- Bundled involutive equivalence `SatoGrassmannian K ≃ SatoGrassmannian K` given by the
 residue-form orthogonal complement $W \mapsto W^\perp$. -/
@@ -523,11 +542,14 @@ noncomputable def orthogonalEquiv : SatoGrassmannian K ≃ SatoGrassmannian K wh
   invFun := orthogonal
   left_inv := orthogonal_orthogonal
   right_inv := orthogonal_orthogonal
+
 /-- Definitional unfolding of `orthogonalEquiv K` as `orthogonal`. -/
 lemma orthogonalEquiv_def : (orthogonalEquiv K : SatoGrassmannian K → _) = orthogonal := rfl
+
 /-- Evaluating `orthogonalEquiv K` at `W` yields `W.orthogonal`. -/
 @[simp, grind =] theorem orthogonalEquiv_apply (W : SatoGrassmannian K) :
     orthogonalEquiv K W = W.orthogonal := rfl
+
 /-- `orthogonalEquiv K` is its own inverse. -/
 @[simp, grind =] theorem orthogonalEquiv_symm : (orthogonalEquiv K).symm = orthogonalEquiv K := rfl
 

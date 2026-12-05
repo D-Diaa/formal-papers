@@ -57,51 +57,63 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
 noncomputable def measureGaussianArea (k : ℕ) (x₀ : E) (σ : ℝ) (μ : Measure E) : ℝ≥0∞ :=
   ENNReal.ofReal ((4 * Real.pi * σ) ^ (-(k : ℝ) / 2)) *
     ∫⁻ x, ENNReal.ofReal (gaussianVarifoldWeight x₀ σ x) ∂μ
+
 /-- Definitional unfolding of `MeasureTheory.measureGaussianArea`. -/
 theorem measureGaussianArea_def (k : ℕ) (x₀ : E) (σ : ℝ) (μ : Measure E) :
     measureGaussianArea k x₀ σ μ =
       ENNReal.ofReal ((4 * Real.pi * σ) ^ (-(k : ℝ) / 2)) *
         ∫⁻ x, ENNReal.ofReal (gaussianVarifoldWeight x₀ σ x) ∂μ := rfl
+
 /-- The Gaussian `k`-area functional of the zero measure is `0`. -/
 @[simp, grind =] theorem measureGaussianArea_zero (k : ℕ) (x₀ : E) (σ : ℝ) :
     measureGaussianArea k x₀ σ (0 : Measure E) = 0 := by simp [measureGaussianArea_def]
+
 /-- Additivity of `measureGaussianArea` in the measure argument. -/
 @[simp, grind =] theorem measureGaussianArea_add (k : ℕ) (x₀ : E) (σ : ℝ) (μ ν : Measure E) :
     measureGaussianArea k x₀ σ (μ + ν) =
       measureGaussianArea k x₀ σ μ + measureGaussianArea k x₀ σ ν := by
   simp only [measureGaussianArea_def, lintegral_add_measure, mul_add]
+
 /-- Positive homogeneity of `measureGaussianArea` under `ℝ≥0∞` scalar multiplication. -/
 @[simp, grind =] theorem measureGaussianArea_smul (k : ℕ) (x₀ : E) (σ : ℝ) (c : ℝ≥0∞)
     (μ : Measure E) :
     measureGaussianArea k x₀ σ (c • μ) = c * measureGaussianArea k x₀ σ μ := by
   simp only [measureGaussianArea_def, lintegral_smul_measure]; ring
+
 /-- Monotonicity of `measureGaussianArea` in the measure `μ`. -/
 theorem measureGaussianArea_mono {k : ℕ} {x₀ : E} {σ : ℝ} {μ ν : Measure E} (hμν : μ ≤ ν) :
     measureGaussianArea k x₀ σ μ ≤ measureGaussianArea k x₀ σ ν := by
   rw [measureGaussianArea_def, measureGaussianArea_def]; gcongr
+
 /-- Measure-level Colding–Minicozzi `k`-entropy `λ_k(μ) = sup_{x₀ ∈ E, σ > 0} F^k_{x₀, σ}(μ)`. -/
 noncomputable def measureEntropy (k : ℕ) (μ : Measure E) : ℝ≥0∞ :=
   ⨆ (x₀ : E) (σ : ℝ) (_ : 0 < σ), measureGaussianArea k x₀ σ μ
+
 /-- Definitional unfolding of `MeasureTheory.measureEntropy`. -/
 theorem measureEntropy_def (k : ℕ) (μ : Measure E) :
     measureEntropy k μ = ⨆ (x₀ : E) (σ : ℝ) (_ : 0 < σ), measureGaussianArea k x₀ σ μ := rfl
+
 /-- For `0 < σ`, `measureGaussianArea k x₀ σ μ` is bounded above by `measureEntropy k μ`. -/
 theorem measureGaussianArea_le_measureEntropy {k : ℕ} {x₀ : E} {σ : ℝ} (hσ : 0 < σ)
     (μ : Measure E) : measureGaussianArea k x₀ σ μ ≤ measureEntropy k μ :=
   le_iSup₂_of_le x₀ σ (le_iSup (fun _ : 0 < σ ↦ measureGaussianArea k x₀ σ μ) hσ)
+
 /-- The Colding–Minicozzi `k`-entropy of the zero measure is `0`. -/
 @[simp, grind =] theorem measureEntropy_zero (k : ℕ) :
     measureEntropy k (0 : Measure E) = 0 := by simp [measureEntropy_def]
+
 /-- Positive homogeneity of `measureEntropy` under `ℝ≥0∞` scalar multiplication. -/
 @[simp, grind =] theorem measureEntropy_smul (k : ℕ) (c : ℝ≥0∞) (μ : Measure E) :
     measureEntropy k (c • μ) = c * measureEntropy k μ := by
   simp only [measureEntropy_def, measureGaussianArea_smul]
   rw [ENNReal.mul_iSup]; congr 1; ext x₀; rw [ENNReal.mul_iSup]; congr 1; ext σ
   rw [ENNReal.mul_iSup]
+
 /-- Monotonicity of `measureEntropy` in the measure `μ`. -/
 theorem measureEntropy_mono {k : ℕ} {μ ν : Measure E} (hμν : μ ≤ ν) :
     measureEntropy k μ ≤ measureEntropy k ν :=
   iSup_mono fun _ ↦ iSup_mono fun _ ↦ iSup_mono fun _ ↦ measureGaussianArea_mono hμν
+
 /-- Subadditivity of `measureEntropy` under measure addition. -/
 theorem measureEntropy_add_le (k : ℕ) (μ ν : Measure E) :
     measureEntropy k (μ + ν) ≤ measureEntropy k μ + measureEntropy k ν := by
@@ -119,58 +131,71 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 noncomputable def gaussianAreaENNReal (k : ℕ) (x₀ : E) (σ : ℝ)
     (V : Measure (E × (E →L[ℝ] E))) : ℝ≥0∞ :=
   measureGaussianArea k x₀ σ (varifoldWeight k V)
+
 /-- Colding–Minicozzi entropy `λ_k(V) = λ_k(‖V‖)` of a `k`-varifold `V` in `ℝ≥0∞`. -/
 noncomputable def coldingMinicozziEntropy (k : ℕ) (V : Measure (E × (E →L[ℝ] E))) : ℝ≥0∞ :=
   measureEntropy k (varifoldWeight k V)
+
 /-- Definitional unfolding of `MeasureTheory.gaussianAreaENNReal`. -/
 theorem gaussianAreaENNReal_def (k : ℕ) (x₀ : E) (σ : ℝ) (V : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaENNReal k x₀ σ V = measureGaussianArea k x₀ σ (varifoldWeight k V) := rfl
+
 /-- Definitional unfolding of `MeasureTheory.coldingMinicozziEntropy`. -/
 theorem coldingMinicozziEntropy_def (k : ℕ) (V : Measure (E × (E →L[ℝ] E))) :
     coldingMinicozziEntropy k V = measureEntropy k (varifoldWeight k V) := rfl
+
 /-- The varifold Gaussian `k`-area functional of the zero varifold is `0`. -/
 @[simp, grind =] theorem gaussianAreaENNReal_zero (k : ℕ) (x₀ : E) (σ : ℝ) :
     gaussianAreaENNReal k x₀ σ (0 : Measure (E × (E →L[ℝ] E))) = 0 := by
   simp [gaussianAreaENNReal_def]
+
 /-- Additivity of `gaussianAreaENNReal` in the varifold argument. -/
 @[simp, grind =] theorem gaussianAreaENNReal_add (k : ℕ) (x₀ : E) (σ : ℝ)
     (V₁ V₂ : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaENNReal k x₀ σ (V₁ + V₂) =
       gaussianAreaENNReal k x₀ σ V₁ + gaussianAreaENNReal k x₀ σ V₂ := by
   simp [gaussianAreaENNReal_def]
+
 /-- Positive homogeneity of `gaussianAreaENNReal` under `ℝ≥0` scalar multiplication. -/
 @[simp, grind =] theorem gaussianAreaENNReal_smul (k : ℕ) (x₀ : E) (σ : ℝ) (c : ℝ≥0)
     (V : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaENNReal k x₀ σ (c • V) = (c : ℝ≥0∞) * gaussianAreaENNReal k x₀ σ V := by
   rw [gaussianAreaENNReal_def, varifoldWeight_smul, ENNReal.smul_def, measureGaussianArea_smul,
     gaussianAreaENNReal_def]
+
 private lemma varifoldWeight_mono {k : ℕ} {V₁ V₂ : Measure (E × (E →L[ℝ] E))} (hV : V₁ ≤ V₂) :
     varifoldWeight k V₁ ≤ varifoldWeight k V₂ :=
   Measure.le_iff.mpr fun s hs ↦ by
     rw [varifoldWeight_apply _ hs, varifoldWeight_apply _ hs]; exact hV _
+
 /-- Monotonicity of `gaussianAreaENNReal` in the varifold `V`. -/
 theorem gaussianAreaENNReal_mono {k : ℕ} {x₀ : E} {σ : ℝ} {V₁ V₂ : Measure (E × (E →L[ℝ] E))}
     (hV : V₁ ≤ V₂) : gaussianAreaENNReal k x₀ σ V₁ ≤ gaussianAreaENNReal k x₀ σ V₂ :=
   measureGaussianArea_mono (varifoldWeight_mono hV)
+
 /-- For `0 < σ`, `gaussianAreaENNReal k x₀ σ V ≤ coldingMinicozziEntropy k V`. -/
 theorem gaussianAreaENNReal_le_coldingMinicozziEntropy {k : ℕ} {x₀ : E} {σ : ℝ} (hσ : 0 < σ)
     (V : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaENNReal k x₀ σ V ≤ coldingMinicozziEntropy k V :=
   measureGaussianArea_le_measureEntropy hσ (varifoldWeight k V)
+
 /-- The Colding–Minicozzi `k`-entropy of the zero varifold is `0`. -/
 @[simp, grind =] theorem coldingMinicozziEntropy_zero (k : ℕ) :
     coldingMinicozziEntropy k (0 : Measure (E × (E →L[ℝ] E))) = 0 := by
   simp [coldingMinicozziEntropy_def]
+
 /-- Positive homogeneity of `coldingMinicozziEntropy` under `ℝ≥0` scalar multiplication. -/
 @[simp, grind =] theorem coldingMinicozziEntropy_smul (k : ℕ) (c : ℝ≥0)
     (V : Measure (E × (E →L[ℝ] E))) :
     coldingMinicozziEntropy k (c • V) = (c : ℝ≥0∞) * coldingMinicozziEntropy k V := by
   rw [coldingMinicozziEntropy_def, varifoldWeight_smul, ENNReal.smul_def, measureEntropy_smul,
     coldingMinicozziEntropy_def]
+
 /-- Monotonicity of `coldingMinicozziEntropy` in the varifold `V`. -/
 theorem coldingMinicozziEntropy_mono {k : ℕ} {V₁ V₂ : Measure (E × (E →L[ℝ] E))} (hV : V₁ ≤ V₂) :
     coldingMinicozziEntropy k V₁ ≤ coldingMinicozziEntropy k V₂ :=
   measureEntropy_mono (varifoldWeight_mono hV)
+
 /-- Bridge between `gaussianAreaENNReal` and `ENNReal.ofReal (gaussianAreaFunctional ...)`
 under `0 < σ` and integrability of `gaussianVarifoldWeight x₀ σ` against `varifoldWeight k V`. -/
 theorem gaussianAreaENNReal_eq_ofReal_gaussianAreaFunctional {k : ℕ} {x₀ : E} {σ : ℝ}
@@ -196,6 +221,7 @@ theorem measureGaussianArea_map_add (k : ℕ) (x₀ z₀ : E) (σ : ℝ) (μ : M
   congr 1
   refine lintegral_congr fun x ↦ ?_
   simp only [gaussianVarifoldWeight_apply, show x + z₀ - x₀ = x - (x₀ - z₀) by abel]
+
 /-- Translation invariance of `measureEntropy`. -/
 theorem measureEntropy_map_add (k : ℕ) (z₀ : E) (μ : Measure E) :
     measureEntropy k (μ.map (· + z₀)) = measureEntropy k μ := by
@@ -220,6 +246,7 @@ theorem measureGaussianArea_map_linearIsometryEquiv {F : Type*} [NormedAddCommGr
   have hnorm : ‖O x - y₀‖ = ‖x - O.symm y₀‖ := by
     nth_rw 1 [← O.apply_symm_apply y₀]; rw [← map_sub, O.norm_map]
   simp only [gaussianVarifoldWeight_apply, hnorm]
+
 /-- Linear isometry invariance of `measureEntropy`. -/
 theorem measureEntropy_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [MeasurableSpace F] [BorelSpace F] (k : ℕ) (O : E ≃ₗᵢ[ℝ] F)
@@ -231,6 +258,7 @@ theorem measureEntropy_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F
     (iSup_le fun x₀ ↦ iSup_le fun σ ↦ iSup_le fun hσ ↦ by
       simpa using (measureGaussianArea_map_linearIsometryEquiv k O (O x₀) σ μ).symm.trans_le
         (measureGaussianArea_le_measureEntropy hσ (μ.map O)))
+
 /-- Parabolic scaling law for `measureGaussianArea` (`0 < c`, `0 < σ`). -/
 theorem measureGaussianArea_smul_map_smul (k : ℕ) {c : ℝ} (hc : 0 < c) (x₀ : E) {σ : ℝ}
     (hσ : 0 < σ) (μ : Measure E) :
@@ -258,6 +286,7 @@ theorem measureGaussianArea_smul_map_smul (k : ℕ) {c : ℝ} (hc : 0 < c) (x₀
     ← mul_assoc, ← ENNReal.ofReal_mul (pow_nonneg hc.le k), mul_comm (c ^ k), hpref]
   congr 1
   exact lintegral_congr fun x ↦ by simp only [hwt]
+
 /-- Parabolic dilation invariance of `measureEntropy` (`0 < c`). -/
 theorem measureEntropy_smul_map_smul (k : ℕ) {c : ℝ} (hc : 0 < c) (μ : Measure E) :
     measureEntropy k (ENNReal.ofReal (c ^ k) • μ.map (c • ·)) = measureEntropy k μ := by
@@ -326,6 +355,7 @@ theorem measureGaussianArea_prod_volume (k ℓ : ℕ)
   simp_rw [lintegral_const_mul _ hm2]
   rw [lintegral_mul_const _ hm1, hlint_gauss, mul_comm (∫⁻ x, _ ∂μ), ← mul_assoc,
     ← ENNReal.ofReal_mul (Real.rpow_nonneg (by positivity) _), hpref]
+
 /-- Euclidean product stabilization of Colding–Minicozzi measure entropy:
 taking a product with Lebesgue volume on `EuclideanSpace ℝ (Fin ℓ)` leaves `measureEntropy`
 invariant when shifting dimension `k ↦ k + ℓ`. -/
@@ -355,6 +385,7 @@ private lemma integrable_gaussianVarifoldWeight_flatPlaneVarifold {k : ℕ} (W :
     rw [gaussianAreaFunctional_def, integral_undef hnot, mul_zero]
   rw [gaussianAreaFunctional_flatPlaneVarifold W hW x₀ hσ] at h0
   exact (Real.exp_pos _).ne' h0
+
 /-- Every flat `k`-plane varifold has Colding–Minicozzi `k`-entropy equal to `1`. -/
 theorem coldingMinicozziEntropy_flatPlaneVarifold {k : ℕ} (W : Submodule ℝ E)
     (hW : Module.finrank ℝ W = k) :
@@ -384,14 +415,17 @@ noncomputable def sphereEntropy (j : ℕ) : ℝ :=
   if j = 0 then 2
   else 2 * Real.sqrt Real.pi / Real.Gamma (((j : ℝ) + 1) / 2) *
     ((j : ℝ) / (2 * Real.exp 1)) ^ ((j : ℝ) / 2)
+
 /-- Definitional unfolding of `MeasureTheory.sphereEntropy`. -/
 theorem sphereEntropy_def (j : ℕ) :
     sphereEntropy j =
       if j = 0 then 2
       else 2 * Real.sqrt Real.pi / Real.Gamma (((j : ℝ) + 1) / 2) *
         ((j : ℝ) / (2 * Real.exp 1)) ^ ((j : ℝ) / 2) := rfl
+
 /-- In dimension `j = 0`, `sphereEntropy 0 = 2`. -/
 @[simp, grind =] theorem sphereEntropy_zero : sphereEntropy 0 = 2 := by simp [sphereEntropy_def]
+
 /-- Positivity `0 < sphereEntropy j` for every `j : ℕ`. -/
 theorem sphereEntropy_pos (j : ℕ) : 0 < sphereEntropy j := by
   rw [sphereEntropy_def]; split_ifs with hj
@@ -399,6 +433,7 @@ theorem sphereEntropy_pos (j : ℕ) : 0 < sphereEntropy j := by
   · have : (0 : ℝ) < j := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hj)
     have : 0 < Real.Gamma (((j : ℝ) + 1) / 2) := Real.Gamma_pos_of_pos (by positivity)
     positivity
+
 /-- Exact entropy of the circle `S^1`: `sphereEntropy 1 = √(2π / e)`. -/
 theorem sphereEntropy_one : sphereEntropy 1 = Real.sqrt (2 * Real.pi / Real.exp 1) := by
   rw [sphereEntropy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h one_ne_zero)]
@@ -409,6 +444,7 @@ theorem sphereEntropy_one : sphereEntropy 1 = Real.sqrt (2 * Real.pi / Real.exp 
       rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by positivity),
         Real.sqrt_sq (by norm_num)]]
   congr 1; ring
+
 /-- Exact entropy of the 2-sphere `S^2`: `sphereEntropy 2 = 4 / e`. -/
 theorem sphereEntropy_two : sphereEntropy 2 = 4 / Real.exp 1 := by
   rw [sphereEntropy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (by norm_num))]
@@ -419,21 +455,26 @@ theorem sphereEntropy_two : sphereEntropy 2 = 4 / Real.exp 1 := by
   have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   field_simp [hpi]
   ring
+
 /-- `sphereEntropy 1 < 2`. -/
 theorem sphereEntropy_one_lt_two : sphereEntropy 1 < 2 := by
   rw [sphereEntropy_one, Real.sqrt_lt' (by norm_num), div_lt_iff₀ (Real.exp_pos 1)]
   nlinarith [Real.pi_lt_d2, Real.exp_one_gt_d9]
+
 /-- `(3 : ℝ) / 2 < sphereEntropy 1`. -/
 theorem three_halves_lt_sphereEntropy_one : (3 : ℝ) / 2 < sphereEntropy 1 := by
   rw [sphereEntropy_one, Real.lt_sqrt (by norm_num), lt_div_iff₀ (Real.exp_pos 1)]
   nlinarith [Real.pi_gt_d2, Real.exp_one_lt_d9]
+
 /-- `sphereEntropy 2 < 3 / 2`. -/
 theorem sphereEntropy_two_lt_three_halves : sphereEntropy 2 < (3 : ℝ) / 2 := by
   rw [sphereEntropy_two, div_lt_iff₀ (Real.exp_pos 1)]
   nlinarith [Real.exp_one_gt_d9]
+
 private lemma stirlingSeq_pos_of_pos {n : ℕ} (hn : 1 ≤ n) : 0 < Stirling.stirlingSeq n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   exact Stirling.stirlingSeq'_pos m
+
 private lemma tendsto_log_stirlingSeq_sub (n : ℕ) :
     Tendsto (fun N : ℕ ↦
       Real.log (Stirling.stirlingSeq n) - Real.log (Stirling.stirlingSeq (n + N)))
@@ -442,10 +483,12 @@ private lemma tendsto_log_stirlingSeq_sub (n : ℕ) :
     ((Real.continuousAt_log (Real.sqrt_ne_zero'.mpr Real.pi_pos)).tendsto.comp
       (Stirling.tendsto_stirlingSeq_sqrt_pi.comp
         ((tendsto_add_atTop_nat n).congr fun _ ↦ add_comm _ _)))
+
 private lemma tendsto_inv_add_div_atTop {a b : ℝ} (ha : 0 < a) (k : ℕ) :
     Tendsto (fun N : ℕ ↦ a * ((k + N : ℕ) : ℝ) + b) atTop atTop :=
   ((tendsto_const_mul_atTop_of_pos ha).mpr ((tendsto_natCast_atTop_atTop (R := ℝ)).comp
     ((tendsto_add_atTop_nat k).congr fun _ ↦ add_comm _ _))).atTop_add tendsto_const_nhds
+
 private lemma log_stirlingSeq_sdiff_lower {k : ℕ} (hk : 1 ≤ k) :
     1 / (12 * (k : ℝ) + 1) - 1 / (12 * ((k + 1 : ℕ) : ℝ) + 1) <
       Real.log (Stirling.stirlingSeq k) - Real.log (Stirling.stirlingSeq (k + 1)) := by
@@ -465,6 +508,7 @@ private lemma log_stirlingSeq_sdiff_lower {k : ℕ} (hk : 1 ≤ k) :
     rw [div_sub_div _ _ h1.ne' h2.ne', div_lt_div_iff₀ (mul_pos h1 h2) h3]
     push_cast; nlinarith
   exact lt_of_lt_of_le hgap h0
+
 private lemma stirlingSeq_ratio_gt {n : ℕ} (hn : 1 ≤ n) :
     1 / (12 * (n : ℝ) + 1) < Real.log (Stirling.stirlingSeq n / Real.sqrt Real.pi) := by
   have h1 := log_stirlingSeq_sdiff_lower hn
@@ -492,6 +536,7 @@ private lemma stirlingSeq_ratio_gt {n : ℕ} (hn : 1 ≤ n) :
     (Eventually.of_forall htail)
   rw [Real.log_div (stirlingSeq_pos_of_pos hn).ne' (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
   linarith
+
 private lemma stirlingSeq_ratio_le {n : ℕ} (hn : 1 ≤ n) :
     Real.log (Stirling.stirlingSeq n / Real.sqrt Real.pi) ≤ 1 / (12 * (n : ℝ)) := by
   have hbound (N : ℕ) :
@@ -517,6 +562,7 @@ private lemma stirlingSeq_ratio_le {n : ℕ} (hn : 1 ≤ n) :
   rw [Real.log_div (stirlingSeq_pos_of_pos hn).ne' (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
   exact le_of_tendsto_of_tendsto (tendsto_log_stirlingSeq_sub n) hlim_rhs
     (Eventually.of_forall hbound)
+
 private lemma log_sphereEntropy_two_mul {m : ℕ} (hm : 1 ≤ m) :
     Real.log (sphereEntropy (2 * m)) =
       Real.log (Real.sqrt 2) + Real.log (Stirling.stirlingSeq m / Real.sqrt Real.pi) -
@@ -561,6 +607,7 @@ private lemma log_sphereEntropy_two_mul {m : ℕ} (hm : 1 ≤ m) :
     hlog2m, hlog2_2m, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow,
     Real.log_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   push_cast; ring
+
 private lemma log_sphereEntropy_two_mul_sub_one {m : ℕ} (hm : 1 ≤ m) :
     Real.log (sphereEntropy (2 * m - 1)) =
       Real.log (Real.sqrt 2) - Real.log (Stirling.stirlingSeq m / Real.sqrt Real.pi) + 1 / 2 -
@@ -592,10 +639,12 @@ private lemma log_sphereEntropy_two_mul_sub_one {m : ℕ} (hm : 1 ≤ m) :
     Real.log_div hm_pos.ne' (Real.exp_pos 1).ne', Real.log_exp,
     Real.log_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   push_cast; ring
+
 private lemma hasDerivAt_log_one_add {u : ℝ} (hu : 0 < u) :
     HasDerivAt (fun v : ℝ ↦ Real.log (1 + v)) (1 / (1 + u)) u := by
   simpa [Function.comp_def, one_div] using
     (Real.hasDerivAt_log (by linarith : (0 : ℝ) < 1 + u).ne').comp u ((hasDerivAt_id u).const_add 1)
+
 private lemma nonneg_on_Ici_of_hasDerivAt {g g' : ℝ → ℝ} (hcont : ContinuousOn g (Ici 0))
     (hderiv : ∀ u > 0, HasDerivAt g (g' u) u) (hnonneg : ∀ u > 0, 0 ≤ g' u)
     (h0 : g 0 = 0) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ g t := by
@@ -604,6 +653,7 @@ private lemma nonneg_on_Ici_of_hasDerivAt {g g' : ℝ → ℝ} (hcont : Continuo
       (fun u hu ↦ (hderiv u (by rw [interior_Ici] at hu; exact hu)).hasDerivWithinAt)
       (fun u hu ↦ hnonneg u (by rw [interior_Ici] at hu; exact hu))
   simpa [h0] using hmono (mem_Ici.mpr le_rfl) ht ht
+
 private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
     Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
   have hg := nonneg_on_Ici_of_hasDerivAt
@@ -623,6 +673,7 @@ private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
       positivity)
     (by simp) ht
   linarith
+
 private lemma quartic_le_log_one_add {t : ℝ} (ht : 0 ≤ t) :
     t - t ^ 2 / 2 + t ^ 3 / 3 - t ^ 4 / 4 ≤ Real.log (1 + t) := by
   have hg := nonneg_on_Ici_of_hasDerivAt
@@ -646,6 +697,7 @@ private lemma quartic_le_log_one_add {t : ℝ} (ht : 0 ≤ t) :
       positivity)
     (by simp) ht
   linarith
+
 private lemma sphereEntropy_two_mul_lt_pred {m : ℕ} (hm : 1 ≤ m) :
     sphereEntropy (2 * m) < sphereEntropy (2 * m - 1) := by
   by_cases hm1 : m = 1
@@ -680,6 +732,7 @@ private lemma sphereEntropy_two_mul_lt_pred {m : ℕ} (hm : 1 ≤ m) :
     linarith [div_pos (show 0 < 22 * (m : ℝ) ^ 2 - 33 * (m : ℝ) - 2 by nlinarith)
       (show 0 < 12 * (m : ℝ) * (24 * (m : ℝ) + 1) * (2 * (m : ℝ) - 1) ^ 2 by positivity)]
   linarith
+
 private lemma sphereEntropy_two_mul_add_one_lt {m : ℕ} (hm : 1 ≤ m) :
     sphereEntropy (2 * m + 1) < sphereEntropy (2 * m) := by
   have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm
@@ -721,6 +774,7 @@ private lemma sphereEntropy_two_mul_add_one_lt {m : ℕ} (hm : 1 ≤ m) :
       (show 0 < 24 * (m : ℝ) * (12 * (m : ℝ) + 1) * (12 * (m : ℝ) + 13) *
         (2 * (m : ℝ) + 1) ^ 3 by positivity)]
   linarith
+
 /-- Stone's step inequality: `sphereEntropy (j + 1) < sphereEntropy j` for every `1 ≤ j`. -/
 theorem sphereEntropy_succ_lt {j : ℕ} (hj : 1 ≤ j) :
     sphereEntropy (j + 1) < sphereEntropy j := by
@@ -730,6 +784,7 @@ theorem sphereEntropy_succ_lt {j : ℕ} (hj : 1 ≤ j) :
   · have hm : 1 ≤ m + 1 := by omega
     simpa [show 2 * m + 1 + 1 = 2 * (m + 1) by omega,
       show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using sphereEntropy_two_mul_lt_pred hm
+
 /-- Stone's strict monotonicity of sphere entropy on `{j : ℕ | 1 ≤ j}`. -/
 theorem strictAntiOn_sphereEntropy : StrictAntiOn sphereEntropy {j : ℕ | 1 ≤ j} := by
   intro a ha b hb hab
@@ -740,12 +795,14 @@ theorem strictAntiOn_sphereEntropy : StrictAntiOn sphereEntropy {j : ℕ | 1 ≤
     | succ d ih => exact (sphereEntropy_succ_lt (by omega : 1 ≤ a + d + 1)).trans ih
   obtain ⟨d, rfl⟩ : ∃ d, b = a + d + 1 := ⟨b - a - 1, by omega⟩
   exact hle d ha
+
 /-- Stone's strict monotonicity of `sphereEntropy` on all `ℕ`. -/
 theorem strictAnti_sphereEntropy : StrictAnti sphereEntropy := by
   refine strictAnti_nat_of_succ_lt fun j ↦ ?_
   cases j with
   | zero => simpa using sphereEntropy_one_lt_two
   | succ k => exact sphereEntropy_succ_lt (by omega)
+
 private lemma sqrt_two_lt_sphereEntropy_two_mul {m : ℕ} (hm : 1 ≤ m) :
     Real.sqrt 2 < sphereEntropy (2 * m) := by
   rw [← Real.log_lt_log_iff (Real.sqrt_pos.mpr (by norm_num)) (sphereEntropy_pos _),
@@ -759,12 +816,14 @@ private lemma sqrt_two_lt_sphereEntropy_two_mul {m : ℕ} (hm : 1 ≤ m) :
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith [show (1 : ℝ) ≤ m by exact_mod_cast hm]
   linarith
+
 /-- Strict lower bound `√2 < sphereEntropy j` for every `1 ≤ j`. -/
 theorem sqrt_two_lt_sphereEntropy {j : ℕ} (hj : 1 ≤ j) : Real.sqrt 2 < sphereEntropy j := by
   rcases Nat.even_or_odd j with ⟨m, rfl⟩ | ⟨m, rfl⟩
   · simpa [two_mul] using sqrt_two_lt_sphereEntropy_two_mul (by omega : 1 ≤ m)
   · exact (sqrt_two_lt_sphereEntropy_two_mul (by omega : 1 ≤ m + 1)).trans
       (strictAnti_sphereEntropy (by omega : 2 * m + 1 < 2 * (m + 1)))
+
 /-- Strict lower bound `1 < sphereEntropy j` for every `j : ℕ`. -/
 theorem one_lt_sphereEntropy (j : ℕ) : 1 < sphereEntropy j := by
   cases j with
@@ -783,6 +842,7 @@ section GenericShrinkers
 `EuclideanSpace ℝ (Fin (n + 1))`. -/
 def standardShrinkerCylinder (n j : ℕ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x | ∑ i : Fin (n + 1), (if i.val ≤ j then x i ^ 2 else 0) = 2 * (j : ℝ)}
+
 /-- A subset `S ⊆ EuclideanSpace ℝ (Fin (n + 1))` belongs to the class `S_n^{gen}` of generic
 self-shrinkers if it is isometric (via a linear isometry equivalence) to a standard cylinder
 `standardShrinkerCylinder n j` for some `1 ≤ j ≤ n`. -/
@@ -790,16 +850,19 @@ def IsGenericShrinkerSet (n : ℕ) (S : Set (EuclideanSpace ℝ (Fin (n + 1)))) 
   ∃ (j : ℕ), 1 ≤ j ∧ j ≤ n ∧
     ∃ O : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)),
       S = O '' standardShrinkerCylinder n j
+
 /-- Definitional unfolding of `MeasureTheory.standardShrinkerCylinder`. -/
 theorem standardShrinkerCylinder_def (n j : ℕ) :
     standardShrinkerCylinder n j =
       {x : EuclideanSpace ℝ (Fin (n + 1)) |
         ∑ i : Fin (n + 1), (if i.val ≤ j then x i ^ 2 else 0) = 2 * (j : ℝ)} := rfl
+
 /-- Membership criterion for `standardShrinkerCylinder n j`. -/
 @[simp, grind =] theorem mem_standardShrinkerCylinder_iff (n j : ℕ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) :
     x ∈ standardShrinkerCylinder n j ↔
       ∑ i : Fin (n + 1), (if i.val ≤ j then x i ^ 2 else 0) = 2 * (j : ℝ) := Iff.rfl
+
 /-- Every `standardShrinkerCylinder n j` is closed in `EuclideanSpace ℝ (Fin (n + 1))`. -/
 theorem isClosed_standardShrinkerCylinder (n j : ℕ) :
     IsClosed (standardShrinkerCylinder n j) := by
@@ -811,17 +874,20 @@ theorem isClosed_standardShrinkerCylinder (n j : ℕ) :
       funext fun x ↦ by simp [Finset.sum_filter]]
     fun_prop
   exact isClosed_singleton.preimage hcont
+
 /-- Characterization of `IsGenericShrinkerSet n S` via linear isometries of standard cylinders. -/
 @[simp, grind =] theorem isGenericShrinkerSet_iff (n : ℕ)
     (S : Set (EuclideanSpace ℝ (Fin (n + 1)))) :
     IsGenericShrinkerSet n S ↔ ∃ (j : ℕ), 1 ≤ j ∧ j ≤ n ∧
       ∃ O : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)),
         S = O '' standardShrinkerCylinder n j := Iff.rfl
+
 /-- Every standard shrinker cylinder `standardShrinkerCylinder n j` with `1 ≤ j ≤ n` is a
 generic self-shrinker set. -/
 theorem isGenericShrinkerSet_standardShrinkerCylinder {n j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) :
     IsGenericShrinkerSet n (standardShrinkerCylinder n j) :=
   ⟨j, hj1, hjn, LinearIsometryEquiv.refl ℝ _, by simp⟩
+
 /-- Closure of `IsGenericShrinkerSet n` under linear isometry equivalences. -/
 theorem IsGenericShrinkerSet.image_linearIsometryEquiv {n : ℕ}
     {S : Set (EuclideanSpace ℝ (Fin (n + 1)))} (hS : IsGenericShrinkerSet n S)
@@ -829,11 +895,13 @@ theorem IsGenericShrinkerSet.image_linearIsometryEquiv {n : ℕ}
     IsGenericShrinkerSet n (O '' S) := by
   rcases hS with ⟨j, hj1, hjn, O', rfl⟩
   exact ⟨j, hj1, hjn, O'.trans O, by ext y; simp⟩
+
 /-- Every generic self-shrinker set is topologically closed. -/
 theorem IsGenericShrinkerSet.isClosed {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hS : IsGenericShrinkerSet n S) : IsClosed S := by
   rcases hS with ⟨j, _, _, O, rfl⟩
   exact O.toHomeomorph.isClosed_image.mpr (isClosed_standardShrinkerCylinder n j)
+
 /-- The origin `0` does not lie on any generic self-shrinker set. -/
 theorem zero_notMem_of_isGenericShrinkerSet {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hS : IsGenericShrinkerSet n S) : (0 : EuclideanSpace ℝ (Fin (n + 1))) ∉ S := by
@@ -844,14 +912,17 @@ theorem zero_notMem_of_isGenericShrinkerSet {n : ℕ} {S : Set (EuclideanSpace �
   simp only [PiLp.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
     ite_self, Finset.sum_const_zero] at hx
   linarith [show (0 : ℝ) < 2 * (j : ℝ) by positivity]
+
 /-- Positive witness: `S^1(√2) × ℝ` in `ℝ^3` (`standardShrinkerCylinder 2 1`) is generic. -/
 theorem isGenericShrinkerSet_cylinder_two_one :
     IsGenericShrinkerSet 2 (standardShrinkerCylinder 2 1) :=
   isGenericShrinkerSet_standardShrinkerCylinder (by norm_num) (by norm_num)
+
 /-- Positive witness: `S^2(2)` in `ℝ^3` (`standardShrinkerCylinder 2 2`) is generic. -/
 theorem isGenericShrinkerSet_cylinder_two_two :
     IsGenericShrinkerSet 2 (standardShrinkerCylinder 2 2) :=
   isGenericShrinkerSet_standardShrinkerCylinder (by norm_num) (by norm_num)
+
 /-- Negative witness: any coordinate hyperplane `{x | x 0 = 0}` contains `0` and is therefore not
 a generic self-shrinker set. -/
 theorem not_isGenericShrinkerSet_hyperplane (n : ℕ) :

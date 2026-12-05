@@ -372,14 +372,17 @@ private def IsWalk {V : Type*} (adj : V → V → Prop) : List V → Prop
   | [] => False
   | [_] => True
   | u :: v :: t => adj u v ∧ IsWalk adj (v :: t)
+
 private def walkWeight {V : Type*} (w : V → V → ℤ) : List V → ℤ
   | [] => 0
   | [_] => 0
   | u :: v :: t => w u v + walkWeight w (v :: t)
+
 private def walkEdges {V : Type*} : List V → List (V × V)
   | [] => []
   | [_] => []
   | u :: v :: t => (u, v) :: walkEdges (v :: t)
+
 private lemma isWalk_append_cons {V : Type*} {adj : V → V → Prop} {p q : List V} {x : V} :
     IsWalk adj (p ++ x :: q) ↔ IsWalk adj (p ++ [x]) ∧ IsWalk adj (x :: q) := by
   induction p with
@@ -388,6 +391,7 @@ private lemma isWalk_append_cons {V : Type*} {adj : V → V → Prop} {p q : Lis
     | nil => simp [IsWalk]
     | cons b t' => simp only [List.cons_append, IsWalk, and_assoc]; rw [← List.cons_append,
         ← List.cons_append, ih]
+
 private lemma walkWeight_append_cons {V : Type*} {w : V → V → ℤ} {p q : List V} {x : V} :
     walkWeight w (p ++ x :: q) = walkWeight w (p ++ [x]) + walkWeight w (x :: q) := by
   induction p with
@@ -396,6 +400,7 @@ private lemma walkWeight_append_cons {V : Type*} {w : V → V → ℤ} {p q : Li
     | nil => simp [walkWeight]
     | cons b t' => simp only [List.cons_append, walkWeight, add_assoc]; rw [← List.cons_append,
         ← List.cons_append, ih]
+
 private lemma walkEdges_map_fst {V : Type*} (p : List V) (x : V) :
     (walkEdges (p ++ [x])).map Prod.fst = p := by
   induction p with
@@ -403,11 +408,13 @@ private lemma walkEdges_map_fst {V : Type*} (p : List V) (x : V) :
   | cons a t ih => cases t with
     | nil => simp [walkEdges]
     | cons b t' => simp only [List.cons_append, walkEdges, List.map_cons]; exact congrArg _ ih
+
 private lemma walkEdges_map_snd {V : Type*} (a : V) (t : List V) :
     (walkEdges (a :: t)).map Prod.snd = t := by
   induction t generalizing a with
   | nil => simp [walkEdges]
   | cons b t' ih => simp only [walkEdges, List.map_cons]; exact congrArg (b :: ·) (ih b)
+
 private lemma walkEdges_mem_adj {V : Type*} {adj : V → V → Prop} {p : List V}
     (hp : IsWalk adj p) {e : V × V} (he : e ∈ walkEdges p) : adj e.1 e.2 := by
   induction p with
@@ -415,6 +422,7 @@ private lemma walkEdges_mem_adj {V : Type*} {adj : V → V → Prop} {p : List V
   | cons u t ih => cases t with
     | nil => simp [walkEdges] at he
     | cons v t' => exact (List.mem_cons.mp he).elim (fun h ↦ h ▸ hp.1) (ih hp.2)
+
 private lemma walkWeight_eq_sum_walkEdges {V : Type*} (w : V → V → ℤ) (p : List V) :
     walkWeight w p = ((walkEdges p).map (fun e ↦ w e.1 e.2)).sum := by
   induction p with
@@ -422,6 +430,7 @@ private lemma walkWeight_eq_sum_walkEdges {V : Type*} (w : V → V → ℤ) (p :
   | cons u t ih => cases t with
     | nil => simp [walkWeight, walkEdges]
     | cons v t' => simp only [walkWeight, walkEdges, List.map_cons, List.sum_cons, ih]
+
 private lemma exists_dup_split {V : Type*} {l : List V} (h : ¬ l.Nodup) :
     ∃ a x b c, l = a ++ x :: b ++ x :: c := by
   induction l with
@@ -431,6 +440,7 @@ private lemma exists_dup_split {V : Type*} {l : List V} (h : ¬ l.Nodup) :
     by_cases hu : u ∈ t
     · obtain ⟨b, c, rfl⟩ := List.append_of_mem hu; exact ⟨[], u, b, c, by simp⟩
     · obtain ⟨a, x, b, c, rfl⟩ := ih (h hu); exact ⟨u :: a, x, b, c, by simp⟩
+
 private lemma walk_split_dup {V : Type*} {adj : V → V → Prop} {w : V → V → ℤ}
     {a b c : List V} {x : V} (hw : IsWalk adj (a ++ x :: b ++ x :: c)) :
     IsWalk adj (a ++ x :: c) ∧ IsWalk adj (x :: b ++ [x]) ∧
@@ -448,6 +458,7 @@ private lemma walk_split_dup {V : Type*} {adj : V → V → Prop} {w : V → V �
   have hs2 := walkWeight_append_cons (w := w) (p := x :: b) (x := x) (q := c)
   rw [List.cons_append] at hs2
   have hs3 := walkWeight_append_cons (w := w) (p := a) (x := x) (q := c); omega
+
 private lemma closed_walk_nonneg {V : Type*} {adj : V → V → Prop} {w : V → V → ℤ}
     (hsimple : ∀ v t, IsWalk adj (v :: t ++ [v]) → (v :: t).Nodup →
       0 ≤ walkWeight w (v :: t ++ [v])) :
@@ -479,6 +490,7 @@ private lemma closed_walk_nonneg {V : Type*} {adj : V → V → Prop} {w : V →
           simpa [List.append_assoc] using
             ih _ hlen2 v (a' ++ x :: c) rfl (by simpa [List.append_assoc] using hw2)
       rw [heq, hwt]; omega
+
 private lemma exists_nodup_walk_from {V : Type*} {adj : V → V → Prop} {w : V → V → ℤ}
     (hclosed : ∀ v t, IsWalk adj (v :: t ++ [v]) → 0 ≤ walkWeight w (v :: t ++ [v])) :
     ∀ n u (t : List V), t.length = n → IsWalk adj (u :: t) →
@@ -509,6 +521,7 @@ private lemma exists_nodup_walk_from {V : Type*} {adj : V → V → Prop} {w : V
         obtain ⟨t', ht', hnd', hle'⟩ := ih _ hl u (a' ++ x :: c) rfl (by simpa using hw_s)
         exact ⟨t', ht', hnd', by
           rw [hsplit, hwt]; simp only [List.cons_append] at hcyc ⊢; omega⟩
+
 private noncomputable def bfDist {V : Type*} [Fintype V] [DecidableEq V]
     (adj : V → V → Prop) [DecidableRel adj] (w : V → V → ℤ) : ℕ → V → ℤ
   | 0, _ => 0
@@ -516,11 +529,13 @@ private noncomputable def bfDist {V : Type*} [Fintype V] [DecidableEq V]
     (insert (bfDist adj w n u)
       ((Finset.univ.filter (fun v ↦ adj u v)).image (fun v ↦ w u v + bfDist adj w n v))).min'
       (Finset.insert_nonempty _ _)
+
 private lemma bfDist_succ_le_edge {V : Type*} [Fintype V] [DecidableEq V]
     (adj : V → V → Prop) [DecidableRel adj] (w : V → V → ℤ) (n : ℕ) {u v : V}
     (huv : adj u v) : bfDist adj w (n + 1) u ≤ w u v + bfDist adj w n v :=
   Finset.min'_le _ _ (Finset.mem_insert_of_mem
     (Finset.mem_image.mpr ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ v, huv⟩, rfl⟩))
+
 private lemma exists_walk_eq_bfDist {V : Type*} [Fintype V] [DecidableEq V]
     (adj : V → V → Prop) [DecidableRel adj] (w : V → V → ℤ) :
     ∀ n u, ∃ t : List V, IsWalk adj (u :: t) ∧ walkWeight w (u :: t) = bfDist adj w n u := by
@@ -535,6 +550,7 @@ private lemma exists_walk_eq_bfDist {V : Type*} [Fintype V] [DecidableEq V]
     · rcases Finset.mem_image.mp himg with ⟨v, hv, heq⟩
       obtain ⟨t, ht, hwt⟩ := ih v
       exact ⟨v :: t, ⟨(Finset.mem_filter.mp hv).2, ht⟩, by simp [bfDist, walkWeight, hwt, heq]⟩
+
 private lemma bfDist_le_walkWeight {V : Type*} [Fintype V] [DecidableEq V]
     (adj : V → V → Prop) [DecidableRel adj] (w : V → V → ℤ) :
     ∀ n u (t : List V), IsWalk adj (u :: t) → t.length ≤ n →
@@ -548,6 +564,7 @@ private lemma bfDist_le_walkWeight {V : Type*} [Fintype V] [DecidableEq V]
     | cons v t' =>
       have hih := ih v t' hw.2 (by simp at hlen; omega)
       exact (bfDist_succ_le_edge adj w n hw.1).trans (by simp [walkWeight]; linarith)
+
 private lemma exists_potential_of_no_neg_simple_cycle {V : Type*} [Finite V]
     (adj : V → V → Prop) (w : V → V → ℤ)
     (hsimple : ∀ v t, IsWalk adj (v :: t ++ [v]) → (v :: t).Nodup →
@@ -566,41 +583,53 @@ private lemma exists_potential_of_no_neg_simple_cycle {V : Type*} [Finite V]
   have := bfDist_succ_le_edge adj w N huv; dsimp only; omega
 
 private abbrev NetV (P : Type*) := Unit ⊕ Unit ⊕ P ⊕ P
+
 private def vSrc {P : Type*} : NetV P := Sum.inl ()
+
 private def vSnk {P : Type*} : NetV P := Sum.inr (Sum.inl ())
+
 private def vIn {P : Type*} (x : P) : NetV P := Sum.inr (Sum.inr (Sum.inl x))
+
 private def vOut {P : Type*} (x : P) : NetV P := Sum.inr (Sum.inr (Sum.inr x))
+
 private def isBaseEdge {P : Type*} [PartialOrder P] : NetV P → NetV P → Prop
   | Sum.inl (), Sum.inr (Sum.inr (Sum.inl _)) => True
   | Sum.inr (Sum.inr (Sum.inl x)), Sum.inr (Sum.inr (Sum.inr y)) => x = y
   | Sum.inr (Sum.inr (Sum.inr x)), Sum.inr (Sum.inr (Sum.inl y)) => x < y
   | Sum.inr (Sum.inr (Sum.inr _)), Sum.inr (Sum.inl ()) => True
   | _, _ => False
+
 private def baseCost {P : Type*} (k : ℕ) : NetV P → NetV P → ℤ
   | Sum.inl (), Sum.inr (Sum.inr (Sum.inl _)) => (k : ℤ)
   | Sum.inr (Sum.inr (Sum.inl _)), Sum.inr (Sum.inr (Sum.inr _)) => -1
   | _, _ => 0
+
 private lemma isBaseEdge_asymm {P : Type*} [PartialOrder P] {u v : NetV P}
     (h : isBaseEdge u v) : ¬ isBaseEdge v u := by
   rcases u with ⟨⟩ | ⟨⟩ | x | x <;> rcases v with ⟨⟩ | ⟨⟩ | y | y <;>
     simp only [isBaseEdge] at h ⊢ <;> try exact not_false
   · rintro hyx; subst h; exact lt_irrefl _ hyx
   · rintro rfl; exact lt_irrefl _ h
+
 private lemma isBaseEdge_ne_src_snk {P : Type*} [PartialOrder P] {u v : NetV P}
     (h : isBaseEdge u v) : ¬ ((u = vSrc ∧ v = vSnk) ∨ (u = vSnk ∧ v = vSrc)) := by
   rcases u with ⟨⟩ | ⟨⟩ | x | x <;> rcases v with ⟨⟩ | ⟨⟩ | y | y <;>
     simp [isBaseEdge, vSrc, vSnk] at h ⊢
+
 private def IsFlow {P : Type*} [PartialOrder P] [Fintype P] (f : NetV P → NetV P → Bool) : Prop :=
   (∀ u v, f u v = true → isBaseEdge u v) ∧
   (∀ v : NetV P, v ≠ vSrc → v ≠ vSnk →
     (∑ u : NetV P, if f u v = true then (1 : ℤ) else 0) =
       ∑ w : NetV P, if f v w = true then (1 : ℤ) else 0)
+
 private def flowObj {P : Type*} [Fintype P] (k : ℕ) (f : NetV P → NetV P → Bool) : ℤ :=
   ∑ u : NetV P, ∑ v : NetV P, if f u v = true then baseCost k u v else 0
+
 private def resArc {P : Type*} [PartialOrder P] (f : NetV P → NetV P → Bool)
     (u v : NetV P) : Prop :=
   (isBaseEdge u v ∧ f u v = false) ∨ (isBaseEdge v u ∧ f v u = true) ∨
     (u = vSrc ∧ v = vSnk) ∨ (u = vSnk ∧ v = vSrc)
+
 private noncomputable def resCost {P : Type*} [PartialOrder P] (k : ℕ) : NetV P → NetV P → ℤ :=
   fun u v ↦
     let := Classical.dec (isBaseEdge u v); let := Classical.dec (isBaseEdge v u)
@@ -633,6 +662,7 @@ private lemma simpleCycle_deg_eq {V : Type*} [Fintype V] [DecidableEq V]
   change (edges.map ((fun x : V ↦ if x = z then (1 : ℤ) else 0) ∘ Prod.snd)).sum =
     (edges.map ((fun x : V ↦ if x = z then (1 : ℤ) else 0) ∘ Prod.fst)).sum
   rw [← List.map_map, ← List.map_map, hsnd, hfst]; simp [List.map_append, add_comm]
+
 private lemma no_neg_simple_cycle_of_min_flow {P : Type*} [PartialOrder P] [Fintype P]
     {k : ℕ} {f : NetV P → NetV P → Bool} (hf : IsFlow f)
     (hmin : ∀ f' : NetV P → NetV P → Bool, IsFlow f' → flowObj k f ≤ flowObj k f')
@@ -722,6 +752,7 @@ private lemma no_neg_simple_cycle_of_min_flow {P : Type*} [PartialOrder P] [Fint
           rw [Finset.sum_ite_mem, Finset.univ_inter, walkWeight_eq_sum_walkEdges,
             List.sum_toFinset _ hedg_nd]
   have := hmin f' hf'_flow; linarith
+
 private lemma exists_opt_flow_and_potential {P : Type*} [PartialOrder P] [Fintype P] (k : ℕ) :
     ∃ (f : NetV P → NetV P → Bool) (π : NetV P → ℤ),
       IsFlow f ∧ π vSrc = 0 ∧ π vSnk = 0 ∧
@@ -742,6 +773,7 @@ private lemma exists_opt_flow_and_potential {P : Type*} [PartialOrder P] [Fintyp
   have : resCost k (vSnk (P := P)) vSrc = 0 := by simp [resCost, isBaseEdge, vSrc, vSnk]
   exact ⟨f, fun v ↦ π₀ v - π₀ vSrc, hf, sub_self _, by dsimp only; omega,
     fun u v huv ↦ by have := hπ₀ u v huv; linarith⟩
+
 private lemma flow_in_deg_eq {P : Type*} [PartialOrder P] [Fintype P]
     {f : NetV P → NetV P → Bool} (hf : IsFlow f) (x : P) :
     (∑ u : NetV P, if f u (vIn x) = true then (1 : ℤ) else 0) =
@@ -751,6 +783,7 @@ private lemma flow_in_deg_eq {P : Type*} [PartialOrder P] [Fintype P]
       have hbe := hf.1 _ _ h; rcases w with ⟨⟩ | ⟨⟩ | y | y <;> simp only [vIn, isBaseEdge] at hbe
       exact hw (congrArg vOut hbe.symm))
   · exact fun h ↦ False.elim (h (Finset.mem_univ _))
+
 private lemma flow_out_deg_eq {P : Type*} [PartialOrder P] [Fintype P]
     {f : NetV P → NetV P → Bool} (hf : IsFlow f) (x : P) :
     (∑ w : NetV P, if f (vOut x) w = true then (1 : ℤ) else 0) =
@@ -760,6 +793,7 @@ private lemma flow_out_deg_eq {P : Type*} [PartialOrder P] [Fintype P]
       have hbe := hf.1 _ _ h; rcases u with ⟨⟩ | ⟨⟩ | y | y <;> simp only [vOut, isBaseEdge] at hbe
       exact hu (congrArg vIn hbe))
   · exact fun h ↦ False.elim (h (Finset.mem_univ _))
+
 private lemma sum_ite_helpers {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
     ((∑ a : α, if p a then (1 : ℤ) else 0) ≤ 1 → ∀ {a b}, p a → p b → a = b) ∧
     ((∑ a : α, if p a then (1 : ℤ) else 0) = 1 → ∃ a, p a) ∧
@@ -781,6 +815,7 @@ private lemma sum_ite_helpers {α : Type*} [Fintype α] (p : α → Prop) [Decid
     fun a ha ↦ by
       simpa [ha] using Finset.single_le_sum (f := fun x : α ↦ if p x then (1 : ℤ) else 0)
         (fun _ _ ↦ by split_ifs <;> omega) (Finset.mem_univ a)⟩
+
 private lemma reflTransGen_comparable_of_fwd {α : Type*} {r : α → α → Prop}
     (hfwd : ∀ a b c, r a b → r a c → b = c) {s x y : α}
     (hx : Relation.ReflTransGen r s x) (hy : Relation.ReflTransGen r s y) :
@@ -791,6 +826,7 @@ private lemma reflTransGen_comparable_of_fwd {α : Type*} {r : α → α → Pro
     exact ih.elim (fun hay ↦ (Relation.ReflTransGen.cases_head hay).elim
       (fun h ↦ h ▸ Or.inr (.single hab)) fun ⟨_, had, hdy⟩ ↦ Or.inl ((hfwd a b _ hab had) ▸ hdy))
       fun hya ↦ Or.inr (hya.tail hab)
+
 private lemma reflTransGen_comparable_of_bwd {α : Type*} {r : α → α → Prop}
     (hbwd : ∀ a b c, r a c → r b c → a = b) {x y t : α}
     (hx : Relation.ReflTransGen r x t) (hy : Relation.ReflTransGen r y t) :
@@ -1198,6 +1234,7 @@ private lemma isChainPartition_pair {P : Type*} [LE P] [DecidableEq P]
       rcases hA with rfl | rfl <;> rcases hB with rfl | rfl <;>
         first | exact False.elim (hne rfl) | exact hdisj | exact hdisj.symm,
     fun x ↦ (hcov x).elim (fun hx ↦ ⟨C₁, by simp, hx⟩) (fun hx ↦ ⟨C₂, by simp, hx⟩)⟩
+
 private lemma isChainPartition_sum_linear (α β : Type*) [LinearOrder α] [LinearOrder β]
     [Fintype α] [Fintype β] [Nonempty α] [Nonempty β] :
     Order.IsChainPartition (α ⊕ β) {Finset.univ.image Sum.inl, Finset.univ.image Sum.inr} :=
@@ -1214,6 +1251,7 @@ private lemma isChainPartition_sum_linear (α β : Type*) [LinearOrder α] [Line
     (fun x ↦ by cases x with
       | inl a => exact Or.inl (Finset.mem_image.mpr ⟨a, Finset.mem_univ a, rfl⟩)
       | inr b => exact Or.inr (Finset.mem_image.mpr ⟨b, Finset.mem_univ b, rfl⟩))
+
 private lemma isAntichain_sum_pair {α β : Type*} [LE α] [LE β] [DecidableEq α] [DecidableEq β]
     (a : α) (b : β) :
     IsAntichain (· ≤ ·) (({Sum.inl a, Sum.inr b} : Finset (α ⊕ β)) : Set (α ⊕ β)) := by
@@ -1222,6 +1260,7 @@ private lemma isAntichain_sum_pair {α β : Type*} [LE α] [LE β] [DecidableEq 
     Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
     first | exact hne rfl | simp [Sum.le_def] at hle
+
 private lemma kFamilyMaxCard_eq_of_witness {P : Type*} [PartialOrder P] [Finite P]
     {k m : ℕ} {S : Finset P} {𝒞 : Finset (Finset P)}
     (hS : IsKFamily P k S) (hSc : S.card = m)
@@ -1231,6 +1270,7 @@ private lemma kFamilyMaxCard_eq_of_witness {P : Type*} [PartialOrder P] [Finite 
   · obtain ⟨S', hS', hS'_card⟩ := exists_isKFamily_card_eq_kFamilyMaxCard P k
     have := card_le_chainPartitionKSum_of_isKFamily hS' h𝒞; omega
   · have := card_le_kFamilyMaxCard hS; omega
+
 private lemma isKFamily_two_of_union_antichain {P : Type*} [PartialOrder P] [DecidableEq P]
     {A B : Finset P} (hA : IsAntichain (· ≤ ·) (A : Set P))
     (hB : IsAntichain (· ≤ ·) (B : Set P)) : IsKFamily P 2 (A ∪ B) := by

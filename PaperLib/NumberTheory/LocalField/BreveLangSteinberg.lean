@@ -73,6 +73,7 @@ private lemma isUnit_det_of_sub_one_mem {R m : Type*} [CommRing R] [IsLocalRing 
     rw [h0, Matrix.one_apply, Matrix.one_apply]; split_ifs <;> simp
   exact (residue_ne_zero_iff_isUnit M.det).mp
     (by rw [RingHom.map_det, hres, Matrix.det_one]; exact one_ne_zero)
+
 private noncomputable def liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (Xbar : GL m (ResidueField R)) : GL m R :=
   let liftM : m → m → R := fun i j ↦
@@ -84,16 +85,19 @@ private noncomputable def liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing 
         (residue_surjective (R := R) ((Xbar : Matrix m m (ResidueField R)) i j))
     change residue R (Matrix.of liftM).det ≠ 0
     rw [RingHom.map_det, hres]; exact det_ne_zero Xbar))
+
 private lemma map_liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (Xbar : GL m (ResidueField R)) :
     map (residue R) (liftGLResidue Xbar) = Xbar :=
   ext fun i j ↦ Classical.choose_spec
     (residue_surjective (R := R) ((Xbar : Matrix m m (ResidueField R)) i j))
+
 private lemma mat_mul_mem_ideal_pow {R m : Type*} [CommRing R] [Fintype m] (I : Ideal R)
     {k l : ℕ} (A B : Matrix m m R) (hA : ∀ i j, A i j ∈ I ^ k) (hB : ∀ i j, B i j ∈ I ^ l) :
     ∀ i j, (A * B) i j ∈ I ^ (k + l) := fun i j ↦ by
   rw [Matrix.mul_apply, pow_add]
   exact Submodule.sum_mem _ fun r _ ↦ Ideal.mul_mem_mul (hA i r) (hB r j)
+
 private lemma mul_sub_one_mem_pow {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (I : Ideal R) {n : ℕ} (hn : 1 ≤ n) (U W : GL m R)
     (hU : ∀ i j, ((U : Matrix m m R) - 1) i j ∈ I ^ n)
@@ -105,6 +109,7 @@ private lemma mul_sub_one_mem_pow {R m : Type*} [CommRing R] [Fintype m] [Decida
     Matrix.add_apply, Matrix.add_apply]
   exact Submodule.add_mem _ (Submodule.add_mem _ (hU i j) (hW i j))
     (Ideal.pow_le_pow_right (by omega) (mat_mul_mem_ideal_pow I _ _ hU hW i j))
+
 private lemma map_residue_coboundary_sub_one_mem {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (σ : R →+* R) (σbar : ResidueField R →+* ResidueField R)
     (hcomm : σbar.comp (residue R) = (residue R).comp σ)
@@ -130,11 +135,13 @@ private lemma frobenius_vle_iff (F : Type*) [Field F] [ValuativeRel F] [Topologi
       TauCeti.MaxUnramifiedCompletion.frobenius F y ↔ x ≤ᵥ y :=
   (TauCeti.MaxUnramifiedCompletion.frobenius F : Breve F →+* Breve F
     ).map_vle_map_iff_of_continuous continuous_frobenius x y
+
 private lemma frobenius_mem_integer {F : Type*} [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] {x : Breve F} (hx : x ∈ 𝒪[Breve F]) :
     TauCeti.MaxUnramifiedCompletion.frobenius F x ∈ 𝒪[Breve F] := by
   rw [Valuation.mem_integer_iff, ← (valuation (Breve F)).vle_one_iff] at hx ⊢
   simpa using (frobenius_vle_iff F x 1).mpr hx
+
 private lemma frobenius_symm_mem_integer {F : Type*} [Field F] [ValuativeRel F]
     [TopologicalSpace F] [IsNonarchimedeanLocalField F] {x : Breve F} (hx : x ∈ 𝒪[Breve F]) :
     (TauCeti.MaxUnramifiedCompletion.frobenius F).symm x ∈ 𝒪[Breve F] := by
@@ -170,6 +177,7 @@ theorem coe_breveFrobeniusIntegerEquiv_symm {F : Type*} [Field F] [ValuativeRel 
     [TopologicalSpace F] [IsNonarchimedeanLocalField F] (x : 𝒪[Breve F]) :
     ((breveFrobeniusIntegerEquiv F).symm x : Breve F) =
       (TauCeti.MaxUnramifiedCompletion.frobenius F).symm (x : Breve F) := by rfl
+
 private lemma maximalIdeal_breve_eq_span {F : Type*} [Field F] [ValuativeRel F]
     [TopologicalSpace F] [IsNonarchimedeanLocalField F]
     {π₀ : 𝒪[F]} (hπ₀ : Irreducible π₀) :
@@ -423,12 +431,14 @@ private lemma complete_henselian_lang_steinberg {B m : Type*} [Field B] [Valuati
     exact lt_of_le_of_lt ((hval_pow hmem).trans (pow_le_pow_right_of_le_one' hπ_lt.le (by omega)))
       hN
   exact tendsto_nhds_unique hlim₁ hlim₀
+
 private lemma lang_step_combine {G : Type*} [Group G] (φ : G →* G) (A X₀ Y : G)
     (hY : Y * (X₀ * A * (φ X₀)⁻¹) * (φ Y)⁻¹ = 1) : (Y * X₀)⁻¹ * φ (Y * X₀) = A := by
   have h1 : X₀ * A * (φ X₀)⁻¹ = Y⁻¹ * φ Y := by
     calc X₀ * A * (φ X₀)⁻¹ = Y⁻¹ * (Y * (X₀ * A * (φ X₀)⁻¹) * (φ Y)⁻¹) * φ Y := by group
       _ = Y⁻¹ * φ Y := by rw [hY, mul_one]
   rw [_root_.mul_inv_rev, map_mul, mul_assoc, ← mul_assoc Y⁻¹, ← h1]; group
+
 private lemma lang_steinberg_complete_dvr {B m 𝔽 : Type*} [Field B] [ValuativeRel B]
     [UniformSpace B] [IsUniformAddGroup B] [IsValuativeTopology B] [CompleteSpace B] [T2Space B]
     [MulArchimedean (ValueGroupWithZero B)] [IsLocalRing 𝒪[B]] [Fintype m] [DecidableEq m]
@@ -457,9 +467,11 @@ private lemma lang_steinberg_complete_dvr {B m 𝔽 : Type*} [Field B] [Valuativ
     hres_frob π hπ_ne hπ_span hσπ (X₀ * A * (map σ X₀)⁻¹)
     (map_residue_coboundary_sub_one_mem σ φ hres_comm A Xbar hXbar.symm)
   exact ⟨Y * X₀, lang_step_combine (map σ) A X₀ Y hY⟩
+
 private lemma ringEquiv_pow_apply {R : Type*} [Ring R] (e : R ≃+* R) (k : ℕ) (x : R) :
     (e ^ k) x = (e^[k]) x :=
   Nat.rec rfl (fun _ ih ↦ by rw [pow_succ', Function.iterate_succ_apply', ← ih]; rfl) k
+
 private lemma ringEquiv_pow_coe {O B : Type*} [CommRing O] [Ring B] (coe : O →+* B)
     (fO : O ≃+* O) (fB : B ≃+* B) (hcoe : ∀ x : O, coe (fO x) = fB (coe x))
     (r : ℕ) (x : O) :

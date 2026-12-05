@@ -48,54 +48,67 @@ namespace AddCommGroup
 /-- `A` is *$S$-divisible* if `n • ·` is surjective on `A` for all positive `n ∈ S`. -/
 def IsSetDivisible (S : Set ℕ) (A : Type*) [AddCommGroup A] : Prop :=
   ∀ n ∈ S, 0 < n → Function.Surjective (nsmulAddMonoidHom n : A →+ A)
+
 /-- Definitional unfolding of `AddCommGroup.IsSetDivisible`. -/
 lemma isSetDivisible_def (S : Set ℕ) (A : Type*) [AddCommGroup A] :
     IsSetDivisible S A = ∀ n ∈ S, 0 < n → Function.Surjective (nsmulAddMonoidHom n : A →+ A) := rfl
+
 /-- Elementwise characterization of `AddCommGroup.IsSetDivisible S A`. -/
 @[simp, grind =] theorem isSetDivisible_iff {S : Set ℕ} {A : Type*} [AddCommGroup A] :
     IsSetDivisible S A ↔ ∀ n ∈ S, 0 < n → ∀ x : A, ∃ y : A, n • y = x := by
   simp only [IsSetDivisible, Function.Surjective, nsmulAddMonoidHom_apply]
+
 /-- Every additive commutative group is `∅`-divisible. -/
 theorem isSetDivisible_empty (A : Type*) [AddCommGroup A] : IsSetDivisible ∅ A := by simp
+
 /-- Every additive commutative group is `{0}`-divisible. -/
 theorem isSetDivisible_singleton_zero (A : Type*) [AddCommGroup A] :
     IsSetDivisible {0} A := by simp
+
 /-- Antitonicity of `AddCommGroup.IsSetDivisible` in `S`. -/
 theorem IsSetDivisible.anti {S T : Set ℕ} {A : Type*} [AddCommGroup A]
     (hST : S ⊆ T) (hT : IsSetDivisible T A) : IsSetDivisible S A :=
   fun n hn hp ↦ hT n (hST hn) hp
+
 /-- `{n : ℕ | 0 < n}`-divisibility is equivalent to `PaperLib.AddCommGroup.IsDivisible`. -/
 @[grind =] theorem isSetDivisible_pos_iff_isDivisible (A : Type*) [AddCommGroup A] :
     IsSetDivisible {n : ℕ | 0 < n} A ↔ IsDivisible A := by
   rw [isSetDivisible_iff, isDivisible_iff]
   exact ⟨fun h x n hn ↦ h n hn hn x, fun h n _ hn x ↦ h x n hn⟩
+
 /-- `Set.univ`-divisibility is equivalent to `PaperLib.AddCommGroup.IsDivisible`. -/
 @[grind =] theorem isSetDivisible_univ_iff_isDivisible (A : Type*) [AddCommGroup A] :
     IsSetDivisible Set.univ A ↔ IsDivisible A := by
   rw [isSetDivisible_iff, isDivisible_iff]
   exact ⟨fun h x n hn ↦ h n trivial hn x, fun h n _ hn x ↦ h x n hn⟩
+
 /-- Every `PaperLib.AddCommGroup.IsDivisible` group is `S`-divisible for any `S : Set ℕ`. -/
 theorem IsDivisible.isSetDivisible (S : Set ℕ) (A : Type*) [AddCommGroup A] [hA : IsDivisible A] :
     IsSetDivisible S A := ((isSetDivisible_univ_iff_isDivisible A).mpr hA).anti (Set.subset_univ S)
+
 /-- `IsSetDivisible S` descends along surjective additive homomorphisms. -/
 theorem IsSetDivisible.of_surjective {S : Set ℕ} {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsSetDivisible S A) (f : A →+ B) (hf : Function.Surjective f) : IsSetDivisible S B := by
   rw [isSetDivisible_iff] at hA ⊢; intro n hn hp b; obtain ⟨a, rfl⟩ := hf b
   obtain ⟨a', rfl⟩ := hA n hn hp a; exact ⟨f a', (map_nsmul f n a').symm⟩
+
 /-- Quotients of `S`-divisible additive commutative groups are `S`-divisible. -/
 theorem IsSetDivisible.quotient {S : Set ℕ} {A : Type*} [AddCommGroup A]
     (hA : IsSetDivisible S A) (H : AddSubgroup A) : IsSetDivisible S (A ⧸ H) :=
   hA.of_surjective (QuotientAddGroup.mk' H) (QuotientAddGroup.mk'_surjective H)
+
 /-- Indexed products of `S`-divisible additive commutative groups are `S`-divisible. -/
 theorem IsSetDivisible.pi {S : Set ℕ} {ι : Type*} {A : ι → Type*} [∀ i, AddCommGroup (A i)]
     (hA : ∀ i, IsSetDivisible S (A i)) : IsSetDivisible S (∀ i, A i) := by
   rw [isSetDivisible_iff]; intro n hn hp x
   choose y hy using fun i ↦ isSetDivisible_iff.mp (hA i) n hn hp (x i); exact ⟨y, funext hy⟩
+
 /-- Binary products of `S`-divisible additive commutative groups are `S`-divisible. -/
 theorem IsSetDivisible.prod {S : Set ℕ} {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsSetDivisible S A) (hB : IsSetDivisible S B) : IsSetDivisible S (A × B) := by
   rw [isSetDivisible_iff] at hA hB ⊢; rintro n hn hp ⟨a, b⟩
   obtain ⟨a', rfl⟩ := hA n hn hp a; obtain ⟨b', rfl⟩ := hB n hn hp b; exact ⟨(a', b'), rfl⟩
+
 /-- Image `H.map f` of an `S`-divisible additive subgroup `H` is `S`-divisible. -/
 theorem IsSetDivisible.map {S : Set ℕ} {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     {H : AddSubgroup A} (hH : IsSetDivisible S H) (f : A →+ B) : IsSetDivisible S (H.map f) := by
@@ -104,6 +117,7 @@ theorem IsSetDivisible.map {S : Set ℕ} {A B : Type*} [AddCommGroup A] [AddComm
       map_zero' := Subtype.ext (map_zero f)
       map_add' := fun x y ↦ Subtype.ext (map_add f x.1 y.1) }
   exact hH.of_surjective g fun ⟨_, x, hx, hfx⟩ ↦ ⟨⟨x, hx⟩, Subtype.ext hfx⟩
+
 /-- Supremum `⨆ i, (D i).map (φ i)` of images of `S`-divisible subgroups is `S`-divisible. -/
 theorem IsSetDivisible.iSup_map {S : Set ℕ} {ι : Type*} {V : ι → Type*} {W : Type*}
     [∀ i, AddCommGroup (V i)] [AddCommGroup W] (φ : ∀ i, V i →+ W)
@@ -119,11 +133,13 @@ theorem IsSetDivisible.iSup_map {S : Set ℕ} {ι : Type*} {V : ι → Type*} {W
       (map_nsmul (φ i) n y).symm.trans (congrArg (fun t : D i ↦ φ i t.1) hyx)⟩
   · rintro _ _ ⟨z₁, hz₁, rfl⟩ ⟨z₂, hz₂, rfl⟩
     exact ⟨z₁ + z₂, Dsup.add_mem hz₁ hz₂, nsmul_add z₁ z₂ n⟩
+
 /-- Image `H.map f` of a divisible additive subgroup `H` is divisible. -/
 instance instIsDivisibleMap {A B : Type*} [AddCommGroup A] [AddCommGroup B] (H : AddSubgroup A)
     [PaperLib.AddCommGroup.IsDivisible H] (f : A →+ B) : PaperLib.AddCommGroup.IsDivisible (H.map
       f) :=
   (isSetDivisible_univ_iff_isDivisible _).mp ((IsDivisible.isSetDivisible Set.univ H).map f)
+
 /-- Supremum `⨆ i, (D i).map (φ i)` of images of divisible subgroups is divisible. -/
 instance instIsDivisibleISupMap {ι : Type*} {V : ι → Type*} {W : Type*} [∀ i, AddCommGroup (V i)]
     [AddCommGroup W] (φ : ∀ i, V i →+ W) (D : ∀ i, AddSubgroup (V i))
@@ -139,15 +155,18 @@ theorem AddMonoidHom.eq_zero_of_isSetDivisible_of_natCard_mem {S : Set ℕ} {D Q
     (hcard : Nat.card Q ∈ S) (f : D →+ Q) : f = 0 := by
   ext x; obtain ⟨y, rfl⟩ := AddCommGroup.isSetDivisible_iff.mp hD (Nat.card Q) hcard Nat.card_pos x
   rw [map_nsmul, card_nsmul_eq_zero', AddMonoidHom.zero_apply]
+
 /-- Every additive homomorphism from a divisible abelian group to a finite additive group is `0`. -/
 theorem AddMonoidHom.eq_zero_of_isDivisible_of_finite {D Q : Type*} [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [AddGroup Q] [Finite Q] (f : D →+ Q) : f = 0 :=
   f.eq_zero_of_isSetDivisible_of_natCard_mem
     (AddCommGroup.IsDivisible.isSetDivisible Set.univ D) trivial
+
 /-- `D →+ Q` is a subsingleton when `D` is divisible and `Q` is finite. -/
 theorem AddMonoidHom.subsingleton_of_isDivisible_of_finite (D Q : Type*) [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [AddCommGroup Q] [Finite Q] : Subsingleton (D →+ Q) :=
   ⟨fun f g ↦ (f.eq_zero_of_isDivisible_of_finite).trans (g.eq_zero_of_isDivisible_of_finite).symm⟩
+
 /-- Any `f : Multiplicative D →* Q` from `S`-divisible `D` to finite `Q` (`|Q| ∈ S`) is `1`. -/
 theorem MonoidHom.eq_one_of_isSetDivisible_of_natCard_mem {S : Set ℕ} {D Q : Type*}
     [AddCommGroup D] [Group Q] [Finite Q] (hD : AddCommGroup.IsSetDivisible S D)
@@ -156,12 +175,14 @@ theorem MonoidHom.eq_one_of_isSetDivisible_of_natCard_mem {S : Set ℕ} {D Q : T
     AddCommGroup.isSetDivisible_iff.mp hD (Nat.card Q) hcard Nat.card_pos (Multiplicative.toAdd x)
   have hx : x = Multiplicative.ofAdd y ^ Nat.card Q := by rw [← ofAdd_nsmul, hy, ofAdd_toAdd]
   rw [hx, map_pow, pow_card_eq_one', MonoidHom.one_apply]
+
 /-- Every homomorphism from `Multiplicative D` (`D` divisible) to a finite group is trivial. -/
 theorem MonoidHom.eq_one_of_isDivisible_of_finite {D Q : Type*} [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [Group Q] [Finite Q] (f : Multiplicative D →* Q) : f = 1
       :=
   f.eq_one_of_isSetDivisible_of_natCard_mem
     (AddCommGroup.IsDivisible.isSetDivisible Set.univ D) trivial
+
 /-- Every `f : Multiplicative D →* G` from `S`-divisible `D` into a profinite group `G` whose open
 normal quotients have order in `S` is trivial. -/
 theorem MonoidHom.eq_one_of_isSetDivisible_of_profinite {S : Set ℕ} {D G : Type*} [AddCommGroup D]
@@ -174,12 +195,14 @@ theorem MonoidHom.eq_one_of_isSetDivisible_of_profinite {S : Set ℕ} {D G : Typ
   have hq : (QuotientGroup.mk' U.toSubgroup).comp f = 1 :=
     MonoidHom.eq_one_of_isSetDivisible_of_natCard_mem hD (hG U) _
   exact (QuotientGroup.eq_one_iff (f x)).mp (DFunLike.congr_fun hq x)
+
 /-- Every homomorphism from `Multiplicative D` (`D` divisible) into a profinite group is `1`. -/
 theorem MonoidHom.eq_one_of_isDivisible_of_profinite {D G : Type*} [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [TotallyDisconnectedSpace G] (f : Multiplicative D →* G) : f = 1 :=
   f.eq_one_of_isSetDivisible_of_profinite
     (AddCommGroup.IsDivisible.isSetDivisible Set.univ D) (fun _ ↦ trivial)
+
 /-- Every `f : D →+ P` from `S`-divisible `D` into a profinite additive group `P` whose open normal
 quotients have order in `S` vanishes. -/
 theorem AddMonoidHom.eq_zero_of_isSetDivisible_of_profinite {S : Set ℕ} {D P : Type*}
@@ -189,6 +212,7 @@ theorem AddMonoidHom.eq_zero_of_isSetDivisible_of_profinite {S : Set ℕ} {D P :
       Nat.card (Multiplicative P ⧸ U.toSubgroup) ∈ S) (f : D →+ P) : f = 0 := by
   have hm := MonoidHom.eq_one_of_isSetDivisible_of_profinite hD hP (AddMonoidHom.toMultiplicative f)
   ext x; exact congrArg Multiplicative.toAdd (DFunLike.congr_fun hm (Multiplicative.ofAdd x))
+
 /-- Every additive homomorphism from a divisible group to a profinite additive group is `0`. -/
 theorem AddMonoidHom.eq_zero_of_isDivisible_of_profinite {D P : Type*} [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [AddGroup P] [TopologicalSpace P] [IsTopologicalAddGroup
@@ -196,6 +220,7 @@ theorem AddMonoidHom.eq_zero_of_isDivisible_of_profinite {D P : Type*} [AddCommG
     [CompactSpace P] [TotallyDisconnectedSpace P] (f : D →+ P) : f = 0 :=
   f.eq_zero_of_isSetDivisible_of_profinite
     (AddCommGroup.IsDivisible.isSetDivisible Set.univ D) (fun _ ↦ trivial)
+
 /-- `D →+ P` is a subsingleton when `D` is divisible and `P` is a profinite additive group. -/
 theorem AddMonoidHom.subsingleton_of_isDivisible_of_profinite (D P : Type*) [AddCommGroup D]
     [PaperLib.AddCommGroup.IsDivisible D] [AddCommGroup P] [TopologicalSpace P]
@@ -223,6 +248,7 @@ theorem le_of_isDivisible_of_nsmul_quotient_eq_zero {V : Type*} [AddCommGroup V]
   have hxy : m • y = x := congrArg Subtype.val hyx
   rw [← QuotientAddGroup.eq_zero_iff, ← hxy, QuotientAddGroup.mk_nsmul]
   exact hkill (QuotientAddGroup.mk y)
+
 /-- Two divisible subgroups of `V` whose quotients have positive exponents coincide. -/
 theorem eq_of_isDivisible_of_nsmul_quotient_eq_zero {V : Type*} [AddCommGroup V]
     {D₁ D₂ : AddSubgroup V} [h₁ : PaperLib.AddCommGroup.IsDivisible D₁] [h₂ :
@@ -231,6 +257,7 @@ theorem eq_of_isDivisible_of_nsmul_quotient_eq_zero {V : Type*} [AddCommGroup V]
     (hk₁ : ∀ q : V ⧸ D₁, m₁ • q = 0) (hk₂ : ∀ q : V ⧸ D₂, m₂ • q = 0) : D₁ = D₂ :=
   le_antisymm (le_of_isDivisible_of_nsmul_quotient_eq_zero hm₂ hk₂ D₁ h₁)
     (le_of_isDivisible_of_nsmul_quotient_eq_zero hm₁ hk₁ D₂ h₂)
+
 /-- Baer splitting and greatest-divisible-subgroup characterization when `V ⧸ D` has `m > 0`
 exponent. -/
 theorem divisibleSplitting_of_nsmul_quotient_eq_zero {V : Type*} [AddCommGroup V]
@@ -239,11 +266,13 @@ theorem divisibleSplitting_of_nsmul_quotient_eq_zero {V : Type*} [AddCommGroup V
     (∀ D' : AddSubgroup V, PaperLib.AddCommGroup.IsDivisible D' → D' ≤ D) ∧
       Nonempty (V ≃+ D × (V ⧸ D)) ∧ ∀ q : V ⧸ D, m • q = 0 :=
   ⟨le_of_isDivisible_of_nsmul_quotient_eq_zero hm hkill, ⟨D.divisibleProdQuotientEquiv⟩, hkill⟩
+
 /-- Baer splitting `V ≃+ D × (V ⧸ D)` when `D ≤ V` is divisible and `V ⧸ D` is torsion. -/
 theorem divisibleSplitting_of_isAddTorsion_quotient {V : Type*} [AddCommGroup V]
     (D : AddSubgroup V) [hD : PaperLib.AddCommGroup.IsDivisible D] (htor : IsAddTorsion (V ⧸ D)) :
     PaperLib.AddCommGroup.IsDivisible D ∧ IsAddTorsion (V ⧸ D) ∧ Nonempty (V ≃+ D × (V ⧸ D)) :=
   ⟨hD, htor, ⟨D.divisibleProdQuotientEquiv⟩⟩
+
 /-- Transfer of divisibility, bounded quotient exponent `n₁ * n₂`, and greatest divisible subgroup
 uniqueness along `f : A →+ B` when `n₁ • B ⊆ f.range` (`0 < n₁`) and `n₂ • A ⊆ D'` (`0 < n₂`). -/
 theorem isDivisible_and_maximal_map_of_nsmul_coker {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -259,6 +288,7 @@ theorem isDivisible_and_maximal_map_of_nsmul_coker {A B : Type*} [AddCommGroup A
     exact (QuotientAddGroup.eq_zero_iff _).mpr (hmem b)
   exact ⟨inferInstance, Nat.mul_pos hn₁ hn₂, hmem,
     le_of_isDivisible_of_nsmul_quotient_eq_zero (Nat.mul_pos hn₁ hn₂) hkill⟩
+
 /-- Transfer of divisibility and torsion quotient along `f : A →+ B` when `B ⧸ f.range` and
 `A ⧸ D'` are torsion. -/
 theorem isDivisible_and_isAddTorsion_map {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -281,23 +311,28 @@ def cokerMapLeft {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup
     (ψ' : X →+ Y) (ψ : Y →+ Z) : (Y ⧸ ψ'.range) →+ (Z ⧸ (ψ.comp ψ').range) :=
   QuotientAddGroup.lift ψ'.range ((QuotientAddGroup.mk' (ψ.comp ψ').range).comp ψ) <| by
     rintro _ ⟨x, rfl⟩; exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨x, rfl⟩
+
 /-- Evaluation of `AddMonoidHom.cokerMapLeft` on a coset `QuotientAddGroup.mk y`. -/
 @[simp, grind =] theorem cokerMapLeft_mk {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y]
     [AddCommGroup Z] (ψ' : X →+ Y) (ψ : Y →+ Z) (y : Y) :
     cokerMapLeft ψ' ψ (QuotientAddGroup.mk y) = QuotientAddGroup.mk (ψ y) := rfl
+
 /-- Canonical quotient homomorphism `(Z ⧸ (ψ.comp ψ').range) →+ (Z ⧸ ψ.range)`. -/
 def cokerMapRight {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
     (ψ' : X →+ Y) (ψ : Y →+ Z) : (Z ⧸ (ψ.comp ψ').range) →+ (Z ⧸ ψ.range) :=
   QuotientAddGroup.lift (ψ.comp ψ').range (QuotientAddGroup.mk' ψ.range) <| by
     rintro _ ⟨x, rfl⟩; exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨ψ' x, rfl⟩
+
 /-- Evaluation of `AddMonoidHom.cokerMapRight` on a coset `QuotientAddGroup.mk z`. -/
 @[simp, grind =] theorem cokerMapRight_mk {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y]
     [AddCommGroup Z] (ψ' : X →+ Y) (ψ : Y →+ Z) (z : Z) :
     cokerMapRight ψ' ψ (QuotientAddGroup.mk z) = QuotientAddGroup.mk z := rfl
+
 /-- `AddMonoidHom.cokerMapRight ψ' ψ` is surjective. -/
 theorem surjective_cokerMapRight {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
     (ψ' : X →+ Y) (ψ : Y →+ Z) : Function.Surjective (cokerMapRight ψ' ψ) := fun q ↦
   let ⟨z, hz⟩ := QuotientAddGroup.mk_surjective q; ⟨QuotientAddGroup.mk z, hz⟩
+
 /-- Exactness of `(Y ⧸ ψ'.range) →+ (Z ⧸ (ψ.comp ψ').range) →+ (Z ⧸ ψ.range)`. -/
 theorem exact_cokerMap {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
     (ψ' : X →+ Y) (ψ : Y →+ Z) : Function.Exact (cokerMapLeft ψ' ψ) (cokerMapRight ψ' ψ) := by
@@ -308,12 +343,14 @@ theorem exact_cokerMap {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCom
   rw [cokerMapLeft_mk, QuotientAddGroup.eq] at hq'; obtain ⟨x, hx⟩ := hq'
   have hzx : z - ψ y = ψ (ψ' x) := by rw [← AddMonoidHom.comp_apply, hx, sub_eq_add_neg, add_comm]
   exact ⟨y + ψ' x, by rw [map_add, ← hzx, add_sub_cancel]⟩
+
 /-- Bounded-exponent multiplication across `cokerMapLeft` and `cokerMapRight`. -/
 theorem nsmul_coker_comp_eq_zero {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
     (ψ' : X →+ Y) (ψ : Y →+ Z) {e₁ e₂ : ℕ} (h₁ : ∀ u : Y ⧸ ψ'.range, e₁ • u = 0)
     (h₂ : ∀ w : Z ⧸ ψ.range, e₂ • w = 0) (v : Z ⧸ (ψ.comp ψ').range) : (e₁ * e₂) • v = 0 := by
   obtain ⟨u, hu⟩ := (exact_cokerMap ψ' ψ (e₂ • v)).mp (by rw [map_nsmul, h₂])
   rw [mul_nsmul', ← hu, ← map_nsmul, h₁ u, map_zero]
+
 /-- Torsion permanence across `Z ⧸ (ψ.comp ψ').range` when `Y ⧸ ψ'.range` and `Z ⧸ ψ.range` are
 torsion. -/
 theorem isAddTorsion_coker_comp {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
@@ -355,24 +392,30 @@ namespace AddCommGroup
 /-- The image `n • A` of scalar multiplication by `n : ℕ` on an additive commutative group `A`. -/
 def nsmulRange (A : Type*) [AddCommGroup A] (n : ℕ) : AddSubgroup A :=
   (nsmulAddMonoidHom n : A →+ A).range
+
 /-- Definitional unfolding of `AddCommGroup.nsmulRange`. -/
 lemma nsmulRange_def (A : Type*) [AddCommGroup A] (n : ℕ) :
     nsmulRange A n = (nsmulAddMonoidHom n : A →+ A).range := rfl
+
 /-- Membership in `AddCommGroup.nsmulRange A n`. -/
 @[simp, grind =] theorem mem_nsmulRange_iff {A : Type*} [AddCommGroup A] {n : ℕ} {x : A} :
     x ∈ nsmulRange A n ↔ ∃ y : A, n • y = x := Iff.rfl
+
 /-- Inclusion `nsmulRange A n ≤ nsmulRange A m` whenever `m ∣ n`. -/
 theorem nsmulRange_le_of_dvd (A : Type*) [AddCommGroup A] {m n : ℕ} (h : m ∣ n) :
     nsmulRange A n ≤ nsmulRange A m := by
   rintro _ ⟨y, rfl⟩; obtain ⟨k, rfl⟩ := h; exact ⟨k • y, (mul_nsmul' y m k).symm⟩
+
 /-- Transition homomorphism `(A ⧸ nsmulRange A n) →+ (A ⧸ nsmulRange A m)` when `m ∣ n`. -/
 def modNsmulTransition (A : Type*) [AddCommGroup A] {m n : ℕ} (h : m ∣ n) :
     (A ⧸ nsmulRange A n) →+ (A ⧸ nsmulRange A m) :=
   QuotientAddGroup.map (nsmulRange A n) (nsmulRange A m) (AddMonoidHom.id A)
     ((nsmulRange A m).comap_id.symm ▸ nsmulRange_le_of_dvd A h)
+
 /-- Evaluation of `AddCommGroup.modNsmulTransition` on `QuotientAddGroup.mk a`. -/
 @[simp, grind =] theorem modNsmulTransition_mk (A : Type*) [AddCommGroup A] {m n : ℕ} (h : m ∣ n)
     (a : A) : modNsmulTransition A h (QuotientAddGroup.mk a) = QuotientAddGroup.mk a := rfl
+
 /-- Inverse limit `lim_{← s ∈ S} (A ⧸ sA)` along divisibility on a submonoid `S : Submonoid ℕ`. -/
 def ModNsmulInvLimit (A : Type*) [AddCommGroup A] (S : Submonoid ℕ) : AddSubgroup
     (∀ s : S, A ⧸ nsmulRange A (s : ℕ)) where
@@ -380,20 +423,24 @@ def ModNsmulInvLimit (A : Type*) [AddCommGroup A] (S : Submonoid ℕ) : AddSubgr
   zero_mem' _ _ h := map_zero (modNsmulTransition A h)
   add_mem' {x y} hx hy s t h := by rw [Pi.add_apply, map_add, hx h, hy h, Pi.add_apply]
   neg_mem' {x} hx s t h := by rw [Pi.neg_apply, map_neg, hx h, Pi.neg_apply]
+
 /-- Canonical homomorphism `A →+ ModNsmulInvLimit A S` sending `a ↦ (a mod sA)_{s ∈ S}`. -/
 def toModNsmulInvLimit (A : Type*) [AddCommGroup A] (S : Submonoid ℕ) :
     A →+ ModNsmulInvLimit A S where
   toFun a := ⟨fun _ ↦ QuotientAddGroup.mk a, fun _ _ _ ↦ rfl⟩
   map_zero' := Subtype.ext (funext fun _ ↦ QuotientAddGroup.mk_zero _)
   map_add' _ _ := Subtype.ext (funext fun _ ↦ rfl)
+
 /-- Coordinate evaluation of `AddCommGroup.toModNsmulInvLimit`. -/
 @[simp] theorem toModNsmulInvLimit_apply_coe (A : Type*) [AddCommGroup A] (S : Submonoid ℕ) (a : A)
     (s : S) : (toModNsmulInvLimit A S a).1 s = QuotientAddGroup.mk a := rfl
+
 /-- The kernel of `toModNsmulInvLimit A S` is `⨅ s : S, nsmulRange A s`. -/
 @[simp, grind =] theorem ker_toModNsmulInvLimit (A : Type*) [AddCommGroup A] (S : Submonoid ℕ) :
     (toModNsmulInvLimit A S).ker = ⨅ s : S, nsmulRange A (s : ℕ) := by
   ext x; simp only [AddMonoidHom.mem_ker, Subtype.ext_iff, funext_iff, toModNsmulInvLimit_apply_coe,
     AddSubgroup.coe_zero, Pi.zero_apply, QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_iInf]
+
 /-- **Jannsen--Saito's Inverse-Limit Divisibility Lemma**: if the `(m : ℕ)`-torsion of
 `ModNsmulInvLimit A S` (`m : S`) is finite, then every `x ∈ (toModNsmulInvLimit A S).ker` is
 `(m : ℕ)`-divisible inside `(toModNsmulInvLimit A S).ker`. -/
@@ -428,6 +475,7 @@ theorem exists_mem_ker_toModNsmulInvLimit_nsmul_eq {A : Type*} [AddCommGroup A] 
     exact ⟨(c : ℕ) • u N, by
       have hNval : (N : ℕ) = (sOf wN : ℕ) * (c : ℕ) := congrArg Subtype.val hc
       dsimp only [v]; rw [hNval, mul_nsmul' (u N) (sOf wN : ℕ) (c : ℕ)]⟩
+
 /-- If the `m`-torsion of `ModNsmulInvLimit A S` is finite for every `m ∈ S`, then
 `(toModNsmulInvLimit A S).ker` is `S`-divisible. -/
 theorem isSetDivisible_ker_toModNsmulInvLimit {A : Type*} [AddCommGroup A] {S : Submonoid ℕ}
@@ -436,6 +484,7 @@ theorem isSetDivisible_ker_toModNsmulInvLimit {A : Type*} [AddCommGroup A] {S : 
   rw [isSetDivisible_iff]; rintro n hn _ ⟨x, hx⟩
   obtain ⟨y, hy, hyx⟩ := exists_mem_ker_toModNsmulInvLimit_nsmul_eq ⟨n, hn⟩ (hfin ⟨n, hn⟩) hx
   exact ⟨⟨y, hy⟩, Subtype.ext hyx⟩
+
 /-- Comparison with an inverse system `(B s)_{s ∈ S}` via compatible injections
 `ι s : (A ⧸ nsmulRange A s) →+ B s`. -/
 theorem isSetDivisible_ker_of_injective_invSystem {A : Type*} [AddCommGroup A] {S : Submonoid ℕ}
@@ -457,6 +506,7 @@ theorem isSetDivisible_ker_of_injective_invSystem {A : Type*} [AddCommGroup A] {
         (∀ ⦃s t : S⦄ (h : (s : ℕ) ∣ (t : ℕ)), π h (y t) = y s) ∧ (m : ℕ) • y = 0}))
     fun z₁ z₂ h ↦ Subtype.ext (Subtype.ext (funext fun s ↦
       hι s (congrFun (congrArg Subtype.val h) s)))
+
 /-- Every divisible subgroup `D' ≤ A` lies in `(toModNsmulInvLimit A (Submonoid.pos ℕ)).ker`. -/
 theorem le_ker_toModNsmulInvLimit_pos_of_isDivisible {A : Type*} [AddCommGroup A]
     (D' : AddSubgroup A) (hD' : IsDivisible D') :
@@ -464,6 +514,7 @@ theorem le_ker_toModNsmulInvLimit_pos_of_isDivisible {A : Type*} [AddCommGroup A
   rw [ker_toModNsmulInvLimit]; intro x hx; rw [AddSubgroup.mem_iInf]; rintro ⟨n, hn⟩
   obtain ⟨⟨y, _⟩, hyx⟩ := (isDivisible_iff D').mp hD' ⟨x, hx⟩ n hn
   exact ⟨y, congrArg Subtype.val hyx⟩
+
 /-- For `S = Submonoid.pos ℕ`, finiteness of `m`-torsion of `ModNsmulInvLimit A (Submonoid.pos ℕ)`
 for all `m > 0` makes `(toModNsmulInvLimit A (Submonoid.pos ℕ)).ker` the greatest divisible
 subgroup of `A`. -/
@@ -502,6 +553,7 @@ theorem isSetDivisible_ker_left_of_comm_exact {S : Set ℕ} {K M N K' M' N' : Ty
     (by rw [← map_nsmul, hnm, (hex (i k)).mpr ⟨k, rfl⟩]))
   exact ⟨⟨k₀, hi' (by rw [map_zero]; exact (DFunLike.congr_fun hcomm₁ k₀).symm.trans hm)⟩,
     Subtype.ext (hi (by change i (n • k₀) = i k; rw [map_nsmul, hnm]))⟩
+
 /-- Specialization of `isSetDivisible_ker_left_of_comm_exact` when `β ∘ i = 0`. -/
 theorem isSetDivisible_of_comm_exact_zero {S : Set ℕ} {K M N M' N' : Type*}
     [AddCommGroup K] [AddCommGroup M] [AddCommGroup N] [AddCommGroup M'] [AddCommGroup N']
@@ -516,6 +568,7 @@ theorem isSetDivisible_of_comm_exact_zero {S : Set ℕ} {K M N M' N' : Type*}
   exact (isSetDivisible_ker_left_of_comm_exact hi hex (i' := (0 : PUnit.{1} →+ M'))
     (fun x y _ ↦ Subsingleton.elim x y) hβi hcomm hγ_tor hker).of_surjective
       e.toAddMonoidHom e.surjective
+
 /-- Induced cokernel exactness along a commutative diagram: given exact rows `A₁ →+ A₂ →+ A₃` and
 `0 → B₁ →+ B₂ →+ B₃` with injective `γ : A₃ →+ B₃`, the induced sequence
 `0 → B₁ ⧸ α.range →+ B₂ ⧸ β.range →+ B₃ ⧸ (γ.comp π₁).range` has injective first map and is exact
@@ -559,6 +612,7 @@ theorem injective_and_exact_coker_of_right_injective {A₁ A₂ A₃ B₁ B₂ B
     have hc : π₂ (β a₂) = (γ.comp π₁) a₂ := DFunLike.congr_fun hcomm₂ a₂
     refine ⟨a₂, ?_⟩
     rw [← hc, ha₂, map_add, map_neg, (hex₂ (i₂ b₁)).mpr ⟨b₁, rfl⟩, neg_zero, zero_add]
+
 /-- Left-exact finiteness of torsion: if `0 → X → Y → Z` is left exact and `torsion X`, `torsion Z`
 are finite, then `torsion Y` is finite. -/
 theorem finite_torsion_of_leftExact {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y]
@@ -580,6 +634,7 @@ theorem finite_torsion_of_leftExact {X Y Z : Type*} [AddCommGroup X] [AddCommGro
       ⟨n, hn, hf (by rw [map_nsmul, map_zero, hny])⟩)⟩, rfl⟩
   choose φ hφ using hker_le; exact Finite.of_injective φ fun z₁ z₂ hz ↦
     Subtype.ext (Subtype.ext ((hφ z₁).symm.trans ((congrArg (fun t ↦ f t.1) hz).trans (hφ z₂))))
+
 /-- If `f : V →+ P` has finite range and `torsion P` is finite, then `torsion (P ⧸ f.range)` is
 finite. -/
 theorem finite_torsion_quotient_of_finite_range {V P : Type*} [AddCommGroup V] [AddCommGroup P]
@@ -601,6 +656,7 @@ theorem finite_torsion_quotient_of_finite_range {V P : Type*} [AddCommGroup V] [
     ⟨Nat.card f.range * n, Nat.mul_pos Nat.card_pos hn, by
       rw [mul_nsmul']
       exact congrArg Subtype.val (card_nsmul_eq_zero' (x := (⟨n • p, hnp⟩ : f.range)))⟩⟩, rfl⟩
+
 /-- Divisible-kernel splitting for maps with finite range: if `f : V →+ P` has divisible kernel
 `f.ker` and finite range `f.range`, then `V ≃+ f.ker × f.range`. -/
 theorem divisible_prod_finite_of_finite_range {V P : Type*} [AddCommGroup V] [AddCommGroup P]
@@ -646,6 +702,7 @@ theorem CharacterModule.dual_exact {A B C : Type*} [AddCommGroup A] [AddCommGrou
     rw [hsymm, QuotientAddGroup.lift_mk] at hb; exact hb
   · rintro ⟨ψ, rfl⟩; refine DFunLike.ext _ _ fun a ↦ ?_
     change ψ (g (f a)) = 0; rw [(hex (f a)).mpr ⟨a, rfl⟩, map_zero]
+
 /-- `CharacterModule A` (`Hom(A, ℚ/ℤ)`) is finite if and only if `A` is finite. -/
 @[simp] theorem CharacterModule.finite_iff (A : Type*) [AddCommGroup A] :
     Finite (CharacterModule A) ↔ Finite A := by
@@ -658,22 +715,27 @@ namespace AddCommGroup
 /-- Discrete Pontryagin dual $\mathrm{Hom}(A, \mathbb{Q}/\mathbb{Z})$, defined transparently as
 `CharacterModule A`. -/
 abbrev PontryaginDual (A : Type*) [AddCommGroup A] : Type _ := CharacterModule A
+
 /-- Contravariant pullback `(f : A →+ B) ↦ CharacterModule.dual f.toIntLinearMap` on
 `PontryaginDual`. -/
 def PontryaginDual.precomp {A B : Type*} [AddCommGroup A] [AddCommGroup B] (f : A →+ B) :
     PontryaginDual B →+ PontryaginDual A :=
   (CharacterModule.dual f.toIntLinearMap).toAddMonoidHom
+
 /-- Pointwise evaluation of `PontryaginDual.precomp`. -/
 @[simp, grind =] theorem PontryaginDual.precomp_apply {A B : Type*} [AddCommGroup A]
     [AddCommGroup B] (f : A →+ B) (χ : PontryaginDual B) (a : A) : precomp f χ a = χ (f a) := rfl
+
 /-- `PontryaginDual.precomp f` is surjective if and only if `f` is injective. -/
 @[simp] theorem PontryaginDual.precomp_surjective_iff_injective {A B : Type*} [AddCommGroup A]
     [AddCommGroup B] (f : A →+ B) : Function.Surjective (precomp f) ↔ Function.Injective f :=
   CharacterModule.dual_surjective_iff_injective (f := f.toIntLinearMap)
+
 /-- `PontryaginDual.precomp f` is injective if and only if `f` is surjective. -/
 @[simp] theorem PontryaginDual.precomp_injective_iff_surjective {A B : Type*} [AddCommGroup A]
     [AddCommGroup B] (f : A →+ B) : Function.Injective (precomp f) ↔ Function.Surjective f :=
   CharacterModule.dual_injective_iff_surjective (f := f.toIntLinearMap)
+
 /-- Contravariant exactness of `PontryaginDual.precomp`. -/
 theorem PontryaginDual.exact_precomp {A B C : Type*} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] {f : A →+ B} {g : B →+ C} (hex : Function.Exact f g) :
@@ -690,16 +752,19 @@ def CommGroup.primeToPTorsion (G : Type*) [CommGroup G] (p : ℕ) : Subgroup G w
     (hx.2.mul_left hy.2).coprime_dvd_left
       ((Commute.all x y).orderOf_mul_dvd_lcm.trans (Nat.lcm_dvd_mul _ _))⟩
   inv_mem' {x} hx := ⟨hx.1.inv, by rw [orderOf_inv]; exact hx.2⟩
+
 /-- Definitional carrier of `CommGroup.primeToPTorsion`. -/
 @[to_additive /-- Definitional carrier of `AddCommGroup.primeToPTorsion`. -/]
 lemma CommGroup.primeToPTorsion_def (G : Type*) [CommGroup G] (p : ℕ) :
     (CommGroup.primeToPTorsion G p : Set G) =
       {g : G | IsOfFinOrder g ∧ Nat.Coprime (orderOf g) p} := rfl
+
 /-- Membership criterion for `CommGroup.primeToPTorsion`. -/
 @[to_additive (attr := simp, grind =)
   /-- Membership criterion for `AddCommGroup.primeToPTorsion`. -/]
 theorem CommGroup.mem_primeToPTorsion_iff {G : Type*} [CommGroup G] {p : ℕ} {g : G} :
     g ∈ CommGroup.primeToPTorsion G p ↔ IsOfFinOrder g ∧ Nat.Coprime (orderOf g) p := Iff.rfl
+
 /-- Characterization of `CommGroup.primeToPTorsion G p` via `∃ n > 0, Coprime n p ∧ g ^ n = 1`. -/
 @[to_additive
   /-- Characterization of `AddCommGroup.primeToPTorsion` via `∃ n > 0, Coprime n p ∧ n • a = 0`. -/]
@@ -708,12 +773,14 @@ theorem CommGroup.mem_primeToPTorsion_iff_exists_pow_eq_one {G : Type*} [CommGro
   ⟨fun ⟨hg, hcop⟩ ↦ ⟨orderOf g, hg.orderOf_pos, hcop, pow_orderOf_eq_one g⟩,
     fun ⟨n, hn, hcop, hgn⟩ ↦ ⟨isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, hgn⟩,
       hcop.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hgn)⟩⟩
+
 /-- At `p = 1`, `CommGroup.primeToPTorsion G 1` equals `CommGroup.torsion G`. -/
 @[to_additive (attr := simp, grind =)
   /-- At `p = 1`, `AddCommGroup.primeToPTorsion A 1` equals `AddCommGroup.torsion A`. -/]
 theorem CommGroup.primeToPTorsion_one (G : Type*) [CommGroup G] :
     CommGroup.primeToPTorsion G 1 = CommGroup.torsion G := by
   ext g; simp [CommGroup.mem_primeToPTorsion_iff, CommGroup.mem_torsion]
+
 /-- Short exactness of `1 → F → torsion U → torsion X → 1` along `1 → F → U → X → 1` when `F` is
 periodic (`IsMulTorsion F`). -/
 @[to_additive
@@ -741,6 +808,7 @@ theorem MonoidHom.exact_torsion_of_shortExact {F U X : Type*} [CommGroup F] [Com
   · rw [Subtype.ext_iff]
     exact ⟨fun hgu ↦ ((hex u).mp hgu).imp fun w hw ↦ Subtype.ext hw,
       fun ⟨w, hw⟩ ↦ (hex u).mpr ⟨w, congrArg Subtype.val hw⟩⟩
+
 /-- Equivalence `Finite (torsion U) ↔ Finite (torsion X)` along `1 → F → U → X → 1` (`Finite F`). -/
 @[to_additive
   /-- Equivalence `Finite (torsion U) ↔ Finite (torsion X)` along `0 → F → U → X → 0`. -/]
@@ -764,6 +832,7 @@ theorem MonoidHom.finite_torsion_iff_of_shortExact {F U X : Type*} [CommGroup F]
   have hfT : Finite fT.range := Finite.of_surjective fT.rangeRestrict fT.rangeRestrict_surjective
   rw [gT.finite_iff_finite_ker_range, hker, hrng, Subgroup.topEquiv.finite_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨hfT, h⟩⟩
+
 /-- Short exactness of prime-to-`p` torsion `1 → F → U{p'} → X{p'} → 1` along `1 → F → U → X → 1`
 when every element of `F` has finite order coprime to `p`. -/
 @[to_additive
@@ -796,6 +865,7 @@ theorem MonoidHom.exact_primeToPTorsion_of_shortExact {F U X : Type*} [CommGroup
   · rw [Subtype.ext_iff]
     exact ⟨fun hgu ↦ ((hex u).mp hgu).imp fun w hw ↦ Subtype.ext hw,
       fun ⟨w, hw⟩ ↦ (hex u).mpr ⟨w, congrArg Subtype.val hw⟩⟩
+
 /-- Equivalence `Finite (U{p'}) ↔ Finite (X{p'})` along `1 → F → U → X → 1` (`gcd(|F|, p) = 1`). -/
 @[to_additive
   /-- Equivalence `Finite (U{p'}) ↔ Finite (X{p'})` along `0 → F → U → X → 0`. -/]
@@ -825,6 +895,7 @@ theorem MonoidHom.finite_primeToPTorsion_iff_of_shortExact {F U X : Type*} [Comm
   have hfP : Finite fP.range := Finite.of_surjective fP.rangeRestrict fP.rangeRestrict_surjective
   rw [gP.finite_iff_finite_ker_range, hker, hrng, Subgroup.topEquiv.finite_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨hfP, h⟩⟩
+
 /-- Canonical additive decomposition `torsion A ≃+ primaryComponent A p × primeToPTorsion A p` for
 `p = 1 ∨ p.Prime`. -/
 noncomputable def AddCommGroup.torsionEquivPrimaryProdPrimeToP (A : Type*) [AddCommGroup A]
@@ -874,6 +945,7 @@ noncomputable def AddCommGroup.torsionEquivPrimaryProdPrimeToP (A : Type*) [AddC
       exact ⟨(⟨x₁, k, hx₁⟩, ⟨x₂, AddCommGroup.mem_primeToPTorsion_iff_exists_nsmul_eq_zero.mpr
         ⟨m, hm_pos, (hp'.coprime_iff_not_dvd.mpr hnd).symm, hx₂⟩⟩),
         Subtype.ext (AddGroup.coprimeSummandFst_add_coprimeSummandSnd x hcop)⟩
+
 /-- Canonical multiplicative decomposition
 `torsion G ≃* primaryComponent G p × primeToPTorsion G p` for `p = 1 ∨ p.Prime`. -/
 noncomputable def CommGroup.torsionEquivPrimaryProdPrimeToP (G : Type*) [CommGroup G]
@@ -917,6 +989,7 @@ noncomputable def CommGroup.torsionEquivPrimaryProdPrimeToP (G : Type*) [CommGro
       CommGroup.mem_primeToPTorsion_iff_exists_pow_eq_one.mpr
         ⟨n, hn, hc, by rw [← toMul_nsmul, hny, toMul_zero]⟩⟩),
       Subtype.ext (congrArg Additive.toMul hy)⟩
+
 /-- For `p = 1 ∨ p.Prime`, `torsion A` is finite iff `primaryComponent A p` and
 `primeToPTorsion A p` are both finite. -/
 theorem AddCommGroup.finite_torsion_iff_finite_primaryComponent_and_primeToPTorsion
@@ -927,6 +1000,7 @@ theorem AddCommGroup.finite_torsion_iff_finite_primaryComponent_and_primeToPTors
   exact ⟨fun h ↦ ⟨@Finite.of_injective _ _ h (fun a ↦ (a, 0)) fun _ _ h' ↦ (Prod.mk.inj h').1,
     @Finite.of_injective _ _ h (fun b ↦ (0, b)) fun _ _ h' ↦ (Prod.mk.inj h').2⟩,
     fun ⟨_, _⟩ ↦ inferInstance⟩
+
 /-- Multiplicative counterpart of
 `AddCommGroup.finite_torsion_iff_finite_primaryComponent_and_primeToPTorsion`. -/
 theorem CommGroup.finite_torsion_iff_finite_primaryComponent_and_primeToPTorsion
@@ -938,6 +1012,7 @@ theorem CommGroup.finite_torsion_iff_finite_primaryComponent_and_primeToPTorsion
   exact ⟨fun h ↦ ⟨@Finite.of_injective _ _ h (fun a ↦ (a, 1)) fun _ _ h' ↦ (Prod.mk.inj h').1,
     @Finite.of_injective _ _ h (fun b ↦ (1, b)) fun _ _ h' ↦ (Prod.mk.inj h').2⟩,
     fun ⟨_, _⟩ ↦ inferInstance⟩
+
 /-- Finite pigeonhole bijectivity: if `M` is finite, `f : H → M` is surjective, and some
 `g : H → M` is injective, then `H` is finite, `Nat.card H = Nat.card M`, and `f` is bijective. -/
 theorem Function.bijective_of_surjective_of_exists_injective {H M : Type*} [Finite M]
@@ -970,11 +1045,13 @@ noncomputable def homZModEquivCharacterModule (X : Type*) [AddCommGroup X] (n : 
     left_inv := fun φ ↦ by ext x; exact ZMod.toRatAddCircle_injective n (hspec _ x)
     right_inv := fun χ ↦ DFunLike.ext _ _ fun x ↦ hspec χ x
     map_add' := fun _ _ ↦ DFunLike.ext _ _ fun _ ↦ map_add (ZMod.toRatAddCircle n) _ _ }
+
 /-- For `[NeZero n]` and `n • X = 0`, `Nat.card (X →+ ZMod n) = Nat.card X`. -/
 theorem natCard_hom_zmod (X : Type*) [AddCommGroup X] (n : ℕ) [NeZero n]
     (hkill : ∀ x : X, n • x = 0) : Nat.card (X →+ ZMod n) = Nat.card X :=
   (Nat.card_congr (homZModEquivCharacterModule X n hkill).toEquiv).trans
     (TauCeti.natCard_characterModule X)
+
 /-- A doubly nondegenerate `CharacterModule`-valued (`AddCircle (1 : ℚ)`) pairing on finite abelian
 groups `A` and `B` is perfect on both sides and satisfies `Nat.card A = Nat.card B`. -/
 theorem bijective_of_injective_pairing_characterModule {A B : Type*} [AddCommGroup A]
@@ -998,6 +1075,7 @@ theorem bijective_of_injective_pairing_characterModule {A B : Type*} [AddCommGro
   refine ⟨(Fintype.bijective_iff_injective_and_card E).mpr ⟨hL, heq.trans hcB.symm⟩,
     (Fintype.bijective_iff_injective_and_card E.flip).mpr ⟨hR, heq.symm.trans hcA.symm⟩, ?_⟩
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, heq]
+
 /-- A doubly nondegenerate `ZMod n`-valued pairing on finite `n`-torsion abelian groups `A` and `B`
 (`[NeZero n]`) is perfect on both sides and satisfies `Nat.card A = Nat.card B`. -/
 theorem bijective_of_injective_pairing_zmod {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -1014,6 +1092,7 @@ theorem bijective_of_injective_pairing_zmod {A B : Type*} [AddCommGroup A] [AddC
   have hbR0 : Function.Bijective (eA ∘ E.flip) := by rw [hflip] at hbR; exact hbR
   exact ⟨(Function.Bijective.of_comp_iff' eB.bijective E).mp hbL0,
     (Function.Bijective.of_comp_iff' eA.bijective E.flip).mp hbR0, hcard⟩
+
 /-- Projection-formula transfer of `AddCircle (1 : ℚ)`-valued perfect pairings on finite
 `n`-torsion abelian groups along maps satisfying `gA (fA x) = d • x` and `gB (fB y) = d • y`
 with `Nat.Coprime d n`. -/
@@ -1039,6 +1118,7 @@ theorem bijective_pairing_of_projection_formula_characterModule {A₁ B₁ A₂ 
     have hdy : d • y = 0 := by rw [← hdB y, hfy, map_zero]
     exact AddSubgroup.mem_bot.mp (AddSubgroup.mem_of_nsmul_mem_of_coprime (H := ⊥) hdy (hB₂ y) hcop)
   exact bijective_of_injective_pairing_characterModule E₂ hinjL hinjR
+
 /-- Projection-formula transfer of `ZMod n`-valued perfect pairings on finite `n`-torsion abelian
 groups (`[NeZero n]`) along maps satisfying `gA (fA x) = d • x` and `gB (fB y) = d • y` with
 `Nat.Coprime d n`. -/
@@ -1098,6 +1178,7 @@ theorem AddMonoidHom.existsUnique_cokerLift_and_injective {X₁ X₂ C Y₁ Y₂
   refine ⟨ψbar, ⟨hcomp, hinj⟩, fun φ ⟨hφ, _⟩ ↦ ?_⟩
   ext c; obtain ⟨x₂, rfl⟩ := hp c
   exact (DFunLike.congr_fun hφ x₂).trans (DFunLike.congr_fun hcomp x₂).symm
+
 /-- Four-lemma injectivity criterion for a commuting square: if `ρ : C →+ E` and injective
 `θ : D →+ E` satisfy `ρ.comp p = θ.comp (q.comp ψ₂)` under the hypotheses of
 `AddMonoidHom.existsUnique_cokerLift_and_injective`, then `ρ` is injective. -/
@@ -1124,6 +1205,7 @@ theorem AddCommGroup.exists_nontrivial_isSetDivisible_two :
   refine ⟨ZMod 3, inferInstance, inferInstance, ?_⟩
   rw [AddCommGroup.isSetDivisible_iff]; rintro n rfl _ x
   exact ⟨2 • x, by rw [← mul_nsmul, nsmul_eq_mul, show ((4 : ℕ) : ZMod 3) = 1 from rfl, one_mul]⟩
+
 /-- Negative `[Nontrivial]` witness showing `{2}`-divisibility fails on `ZMod 2`. -/
 theorem AddCommGroup.exists_nontrivial_not_isSetDivisible_two :
     ∃ (A : Type) (_ : AddCommGroup A), Nontrivial A ∧ ¬ AddCommGroup.IsSetDivisible {2} A := by
@@ -1132,6 +1214,7 @@ theorem AddCommGroup.exists_nontrivial_not_isSetDivisible_two :
   have h0 : (2 : ℕ) • y = 0 := by
     rw [nsmul_eq_mul, show ((2 : ℕ) : ZMod 2) = 0 from rfl, zero_mul]
   exact one_ne_zero (hy.symm.trans h0)
+
 /-- Sharpness counterexample on `AddCircle (1 : ℚ)`: `⊥` is divisible and `AddCircle (1 : ℚ) ⧸ ⊥`
 is torsion, yet `⊥` is not the greatest divisible subgroup of `AddCircle (1 : ℚ)`. -/
 theorem AddCircle.not_maximal_divisible_bot_rat :
@@ -1151,6 +1234,7 @@ theorem AddCircle.not_maximal_divisible_bot_rat :
     have hord := AddCircle.addOrderOf_period_div_of_ne_zero (1 : ℚ) (n := 2) Nat.two_pos
     rw [Nat.cast_ofNat, h0, addOrderOf_zero] at hord; omega
   exact hne (AddSubgroup.mem_bot.mp (hle trivial))
+
 /-- Positive bounded-exponent witness on `ℚ × ZMod 6`: `(inl ℚ (ZMod 6)).range` is divisible, its
 quotient is annihilated by `6 > 0`, and it is the unique greatest divisible subgroup. -/
 theorem AddSubgroup.isDivisible_and_maximal_inl_range_rat_zmod :

@@ -48,12 +48,15 @@ namespace NumberTheory
 
 /-- Rectangular theta tail $\psi_{\mathrm{rect}}(r, t) = \psi(t r / \pi)$. -/
 def rectThetaTail (r t : ℝ) : ℝ := Real.riemannPsi (t * r / Real.pi)
+
 /-- Unapplied definitional equality for `NumberTheory.rectThetaTail`. -/
 theorem rectThetaTail_def :
     rectThetaTail = fun r t : ℝ ↦ Real.riemannPsi (t * r / Real.pi) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectThetaTail`. -/
 @[simp, grind =] theorem rectThetaTail_apply (r t : ℝ) :
     rectThetaTail r t = Real.riemannPsi (t * r / Real.pi) := by rfl
+
 /-- Nonnegativity of `rectThetaTail` for all real parameters. -/
 theorem rectThetaTail_nonneg (r t : ℝ) : 0 ≤ rectThetaTail r t := Real.riemannPsi_nonneg _
 
@@ -71,9 +74,11 @@ theorem rectThetaTail_eq_tsum (r t : ℝ) :
 
 /-- Rectangular Jacobi theta series $\vartheta_{\mathrm{rect}}(r, t) = \vartheta_3(t r / \pi)$. -/
 def rectThetaSeries (r t : ℝ) : ℝ := Real.jacobiTheta₃ (t * r / Real.pi)
+
 /-- Unapplied definitional equality for `NumberTheory.rectThetaSeries`. -/
 theorem rectThetaSeries_def :
     rectThetaSeries = fun r t : ℝ ↦ Real.jacobiTheta₃ (t * r / Real.pi) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectThetaSeries`. -/
 @[simp, grind =] theorem rectThetaSeries_apply (r t : ℝ) :
     rectThetaSeries r t = Real.jacobiTheta₃ (t * r / Real.pi) := by rfl
@@ -127,10 +132,12 @@ theorem rectThetaTail_mul_eq_poisson {r₁ r₂ t : ℝ} (hr₁ : 0 < r₁) (hr�
 /-- Full 2D rectangular Epstein lattice zeta series $Z_{r_1, r_2}(s)$. -/
 def rectEpsteinLatticeZeta (r₁ r₂ : ℝ) (s : ℂ) : ℂ := ∑' p : {p : ℤ × ℤ // p ≠ (0, 0)},
   ((r₁ * (p.1.1 : ℝ) ^ 2 + r₂ * (p.1.2 : ℝ) ^ 2 : ℝ) : ℂ) ^ (-s)
+
 /-- Unapplied definitional equality for `NumberTheory.rectEpsteinLatticeZeta`. -/
 theorem rectEpsteinLatticeZeta_def : rectEpsteinLatticeZeta = fun (r₁ r₂ : ℝ) (s : ℂ) ↦
     ∑' p : {p : ℤ × ℤ // p ≠ (0, 0)},
       ((r₁ * (p.1.1 : ℝ) ^ 2 + r₂ * (p.1.2 : ℝ) ^ 2 : ℝ) : ℂ) ^ (-s) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectEpsteinLatticeZeta`. -/
 @[grind =] theorem rectEpsteinLatticeZeta_apply (r₁ r₂ : ℝ) (s : ℂ) :
     rectEpsteinLatticeZeta r₁ r₂ s = ∑' p : {p : ℤ × ℤ // p ≠ (0, 0)},
@@ -139,10 +146,12 @@ theorem rectEpsteinLatticeZeta_def : rectEpsteinLatticeZeta = fun (r₁ r₂ : �
 /-- First-quadrant 2D rectangular Epstein zeta series $Z_{r_1, r_2}^+(s)$. -/
 def rectEpsteinQuadrantZeta (r₁ r₂ : ℝ) (s : ℂ) : ℂ := ∑' p : ℕ × ℕ,
   ((r₁ * ((p.1 + 1 : ℕ) : ℝ) ^ 2 + r₂ * ((p.2 + 1 : ℕ) : ℝ) ^ 2 : ℝ) : ℂ) ^ (-s)
+
 /-- Unapplied definitional equality for `NumberTheory.rectEpsteinQuadrantZeta`. -/
 theorem rectEpsteinQuadrantZeta_def : rectEpsteinQuadrantZeta = fun (r₁ r₂ : ℝ) (s : ℂ) ↦
     ∑' p : ℕ × ℕ,
       ((r₁ * ((p.1 + 1 : ℕ) : ℝ) ^ 2 + r₂ * ((p.2 + 1 : ℕ) : ℝ) ^ 2 : ℝ) : ℂ) ^ (-s) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectEpsteinQuadrantZeta`. -/
 @[grind =] theorem rectEpsteinQuadrantZeta_apply (r₁ r₂ : ℝ) (s : ℂ) :
     rectEpsteinQuadrantZeta r₁ r₂ s = ∑' p : ℕ × ℕ,
@@ -184,14 +193,19 @@ theorem summable_rectEpsteinQuadrantZeta {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (h
     rw [Complex.norm_cpow_eq_rpow_re_of_pos (quadrant_form_pos hr₁ hr₂ p), Complex.neg_re])
 
 private def nzInt (b : Bool) (n : ℕ) : ℤ := if b then (n + 1 : ℕ) else -((n + 1 : ℕ) : ℤ)
+
 private def sgnNat (z : ℤ) : Bool × ℕ :=
   if 0 < z then (true, (z - 1).toNat) else (false, (-z - 1).toNat)
+
 private lemma sgnNat_nzInt (b : Bool) (n : ℕ) : sgnNat (nzInt b n) = (b, n) := by
   cases b <;> simp [sgnNat, nzInt]
+
 private lemma nzInt_sgnNat {z : ℤ} (hz : z ≠ 0) : nzInt (sgnNat z).1 (sgnNat z).2 = z := by
   by_cases h : 0 < z <;> simp [sgnNat, nzInt, h]; omega
+
 private lemma nzInt_sq (b : Bool) (n : ℕ) :
     ((nzInt b n : ℤ) : ℝ) ^ 2 = ((n + 1 : ℕ) : ℝ) ^ 2 := by cases b <;> simp [nzInt]; ring
+
 private lemma nzInt_ne_zero (b) (n) : nzInt b n ≠ 0 := by cases b <;> (dsimp [nzInt]; omega)
 
 private def latticeEquiv :
@@ -374,9 +388,11 @@ theorem rectEpsteinLatticeZeta_eq_mellin {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (h
 
 /-- Symmetric two-variable theta kernel $\vartheta_3(v \alpha)\,\vartheta_3(v / \alpha)$. -/
 def rectTwoVarTheta (α v : ℝ) : ℝ := Real.jacobiTheta₃ (v * α) * Real.jacobiTheta₃ (v / α)
+
 /-- Unapplied definitional equality for `NumberTheory.rectTwoVarTheta`. -/
 theorem rectTwoVarTheta_def : rectTwoVarTheta = fun α v : ℝ ↦
     Real.jacobiTheta₃ (v * α) * Real.jacobiTheta₃ (v / α) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectTwoVarTheta`. -/
 @[simp, grind =] theorem rectTwoVarTheta_apply (α v : ℝ) :
     rectTwoVarTheta α v = Real.jacobiTheta₃ (v * α) * Real.jacobiTheta₃ (v / α) := by rfl
@@ -448,11 +464,13 @@ def completedRectEpsteinLatticeZeta (r₁ r₂ : ℝ) (s : ℂ) : ℂ :=
   (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ (s - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) +
   (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ ((1 - s) - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) -
   1 / s - 1 / (1 - s)
+
 /-- Unapplied definitional equality for `NumberTheory.completedRectEpsteinLatticeZeta`. -/
 theorem completedRectEpsteinLatticeZeta_def : completedRectEpsteinLatticeZeta = fun r₁ r₂ s ↦
   (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ (s - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) +
   (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ ((1 - s) - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) -
   1 / s - 1 / (1 - s) := by rfl
+
 /-- Evaluation formula for `NumberTheory.completedRectEpsteinLatticeZeta`. -/
 @[grind =] theorem completedRectEpsteinLatticeZeta_apply (r₁ r₂ : ℝ) (s : ℂ) :
   completedRectEpsteinLatticeZeta r₁ r₂ s = (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ (s - 1) *
@@ -638,12 +656,14 @@ def rectEpsteinLatticeZetaCont (r₁ r₂ : ℝ) (s : ℂ) : ℂ := (Real.pi : �
   ((r₁ * r₂ : ℝ) : ℂ) ^ (-s / 2) * (Complex.Gamma (s + 1))⁻¹ * (s * ((∫ v in Ioi (1 : ℝ),
     (v : ℂ) ^ (s - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) + (∫ v in Ioi (1 : ℝ),
     (v : ℂ) ^ ((1 - s) - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) - 1 / (1 - s)) - 1)
+
 /-- Unapplied definitional equality for `NumberTheory.rectEpsteinLatticeZetaCont`. -/
 theorem rectEpsteinLatticeZetaCont_def : rectEpsteinLatticeZetaCont = fun (r₁ r₂ : ℝ) (s : ℂ) ↦
     (Real.pi : ℂ) ^ s * ((r₁ * r₂ : ℝ) : ℂ) ^ (-s / 2) * (Complex.Gamma (s + 1))⁻¹ * (s *
       ((∫ v in Ioi (1 : ℝ), (v : ℂ) ^ (s - 1) * ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) +
         (∫ v in Ioi (1 : ℝ), (v : ℂ) ^ ((1 - s) - 1) *
           ((rectTwoVarTheta √(r₁ / r₂) v - 1 : ℝ) : ℂ)) - 1 / (1 - s)) - 1) := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectEpsteinLatticeZetaCont`. -/
 @[grind =] theorem rectEpsteinLatticeZetaCont_apply (r₁ r₂ : ℝ) (s : ℂ) :
     rectEpsteinLatticeZetaCont r₁ r₂ s = (Real.pi : ℂ) ^ s * ((r₁ * r₂ : ℝ) : ℂ) ^ (-s / 2) *
@@ -701,10 +721,12 @@ theorem differentiableOn_rectEpsteinLatticeZetaCont {r₁ r₂ : ℝ} (hr₁ : 0
 def rectEpsteinQuadrantZetaCont (r₁ r₂ : ℝ) (s : ℂ) : ℂ :=
   (rectEpsteinLatticeZetaCont r₁ r₂ s - 2 * (r₁ : ℂ) ^ (-s) * riemannZeta (2 * s) -
     2 * (r₂ : ℂ) ^ (-s) * riemannZeta (2 * s)) / 4
+
 /-- Unapplied definitional equality for `NumberTheory.rectEpsteinQuadrantZetaCont`. -/
 theorem rectEpsteinQuadrantZetaCont_def : rectEpsteinQuadrantZetaCont = fun (r₁ r₂ : ℝ) (s : ℂ) ↦
     (rectEpsteinLatticeZetaCont r₁ r₂ s - 2 * (r₁ : ℂ) ^ (-s) * riemannZeta (2 * s) -
       2 * (r₂ : ℂ) ^ (-s) * riemannZeta (2 * s)) / 4 := by rfl
+
 /-- Evaluation formula for `NumberTheory.rectEpsteinQuadrantZetaCont`. -/
 @[grind =] theorem rectEpsteinQuadrantZetaCont_apply (r₁ r₂ : ℝ) (s : ℂ) :
     rectEpsteinQuadrantZetaCont r₁ r₂ s = (rectEpsteinLatticeZetaCont r₁ r₂ s - 2 * (r₁ : ℂ) ^

@@ -18,19 +18,19 @@ import PaperLib.Analysis.NonlinearPotentialPDE.KHessianRegularize
 import PaperLib.Analysis.NonlinearPotentialPDE.NewtonMatrixAlgebra
 
 /-!
-# Barrier Comparison and Boundary Collar Continuity
+# Barrier Comparison and Collar Limit Lemmas
 
-Proves the boundary collar upper barrier `uSeq m ≤ vBar + A * (-Ψ)` on a neighborhood of
-`frontier Ω` via Gårding superadditivity and Piola integration by parts on smooth test functions
-`(max (V_j + A • Ψ_δ - 2σ - U_i) 0)^2`, and deduces
-`ContinuousNearBoundaryZero Ω (monotoneEnvelopeOn Ω uSeq)`.
+Provides analytic ingredients for barrier comparison arguments near the boundary:
+Gårding superadditivity of the elementary symmetric operator $S_k$, a smooth integration-by-parts
+comparison inequality against `(max (W - U) 0)^2` test functions, mollification of a strictly
+$k$-subharmonic defining function, and passage to the limit under uniform and vague convergence.
 
 ## Main declarations
 
 * `TauCeti.PDE.elemSymmMatrix_add_ge_add`
 * `TauCeti.PDE.smooth_test_diff_kHessianOp_le_zero`
 * `TauCeti.PDE.mollify_strict_kSubharmonic_defining`
-* `TauCeti.PDE.trudingerWang_boundaryCollarContinuity_proof`
+* `TauCeti.PDE.tendsto_integral_of_tendstoUniformlyOn_vaguely`
 -/
 
 public section

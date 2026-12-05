@@ -126,10 +126,12 @@ theorem Group.IsKazarinSolvableFactorSimple.finite {T : Type*} [Group T]
 theorem Group.isKazarinSolvableFactorSimple_alternatingGroup_fin_five :
     Group.IsKazarinSolvableFactorSimple (alternatingGroup (Fin 5)) :=
   ⟨.alternating 5 le_rfl, Or.inl rfl, ⟨MulEquiv.refl _⟩⟩
+
 /-- Positive witness: the Mathieu group $M_{11}$ lies in Kazarin's solvable-product list. -/
 theorem Group.isKazarinSolvableFactorSimple_sporadic_M11 :
     Group.IsKazarinSolvableFactorSimple TauCeti.SporadicName.M11.Group :=
   ⟨.sporadic .M11, trivial, ⟨MulEquiv.refl _⟩⟩
+
 /-- Negative witness: the infinite group $\mathrm{PSL}_2(\mathbb{Q})$ does not lie in Kazarin's
 list. -/
 theorem Group.not_isKazarinSolvableFactorSimple_psl_two_rat :
@@ -168,6 +170,7 @@ end LieTypeIndex
 
 /-- Whether a `ValidLieTypeIndex` belongs to an exceptional Lie-type family. -/
 def ValidLieTypeIndex.IsExceptional (d : ValidLieTypeIndex) : Prop := d.1.IsExceptional
+
 /-- Characterization unfolding `TauCeti.ValidLieTypeIndex.IsExceptional`. -/
 @[simp, grind =] theorem ValidLieTypeIndex.isExceptional_iff (d : ValidLieTypeIndex) :
     d.IsExceptional ↔ d.1.IsExceptional := Iff.rfl
@@ -214,10 +217,12 @@ theorem LieTypeIndex.IsHLSFactorizableExceptional.isExceptional {d : LieTypeInde
 /-- Hering–Liebeck–Saxl selector on `ValidLieTypeIndex`. -/
 def ValidLieTypeIndex.IsHLSFactorizableExceptional (d : ValidLieTypeIndex) : Prop :=
   d.1.IsHLSFactorizableExceptional
+
 /-- Characterization unfolding `TauCeti.ValidLieTypeIndex.IsHLSFactorizableExceptional`. -/
 @[simp, grind =] theorem ValidLieTypeIndex.isHLSFactorizableExceptional_iff
     (d : ValidLieTypeIndex) :
     d.IsHLSFactorizableExceptional ↔ d.1.IsHLSFactorizableExceptional := Iff.rfl
+
 /-- Every HLS-factorizable valid Lie-type index is exceptional. -/
 theorem ValidLieTypeIndex.IsHLSFactorizableExceptional.isExceptional {d : ValidLieTypeIndex}
     (h : d.IsHLSFactorizableExceptional) : d.IsExceptional :=
@@ -228,14 +233,17 @@ end TauCeti
 /-- Predicate asserting that $L$ is isomorphic to a finite exceptional Lie-type simple group. -/
 def Group.IsExceptionalLieTypeSimple (L : Type*) [Group L] : Prop :=
   ∃ d : TauCeti.ValidLieTypeIndex, d.IsExceptional ∧ Nonempty (L ≃* d.Group)
+
 /-- Characterization unfolding `Group.IsExceptionalLieTypeSimple`. -/
 @[grind =] theorem Group.isExceptionalLieTypeSimple_iff (L : Type*) [Group L] :
     Group.IsExceptionalLieTypeSimple L ↔
       ∃ d : TauCeti.ValidLieTypeIndex, d.IsExceptional ∧ Nonempty (L ≃* d.Group) := Iff.rfl
+
 /-- Isomorphism invariance of `Group.IsExceptionalLieTypeSimple`. -/
 theorem MulEquiv.isExceptionalLieTypeSimple_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     Group.IsExceptionalLieTypeSimple G ↔ Group.IsExceptionalLieTypeSimple H :=
   exists_congr fun _ ↦ and_congr_right' ⟨fun ⟨f⟩ ↦ ⟨e.symm.trans f⟩, fun ⟨f⟩ ↦ ⟨e.trans f⟩⟩
+
 /-- Every group satisfying `Group.IsExceptionalLieTypeSimple` is finite. -/
 theorem Group.IsExceptionalLieTypeSimple.finite {L : Type*} [Group L]
     (h : Group.IsExceptionalLieTypeSimple L) : Finite L :=
@@ -245,20 +253,24 @@ theorem Group.IsExceptionalLieTypeSimple.finite {L : Type*} [Group L]
 Lie-type simple group ($G_2(3^f)$, $G_2(4)$, $F_4(2^f)$, or ${}^2 E_6(2)$). -/
 def Group.IsHLSFactorizableExceptional (L : Type*) [Group L] : Prop :=
   ∃ d : TauCeti.ValidLieTypeIndex, d.IsHLSFactorizableExceptional ∧ Nonempty (L ≃* d.Group)
+
 /-- Characterization unfolding `Group.IsHLSFactorizableExceptional`. -/
 @[grind =] theorem Group.isHLSFactorizableExceptional_iff (L : Type*) [Group L] :
     Group.IsHLSFactorizableExceptional L ↔
       ∃ d : TauCeti.ValidLieTypeIndex,
         d.IsHLSFactorizableExceptional ∧ Nonempty (L ≃* d.Group) := Iff.rfl
+
 /-- Isomorphism invariance of `Group.IsHLSFactorizableExceptional`. -/
 theorem MulEquiv.isHLSFactorizableExceptional_iff {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) :
     Group.IsHLSFactorizableExceptional G ↔ Group.IsHLSFactorizableExceptional H :=
   exists_congr fun _ ↦ and_congr_right' ⟨fun ⟨f⟩ ↦ ⟨e.symm.trans f⟩, fun ⟨f⟩ ↦ ⟨e.trans f⟩⟩
+
 /-- Every HLS-factorizable simple group is an exceptional Lie-type simple group. -/
 theorem Group.IsHLSFactorizableExceptional.isExceptionalLieTypeSimple {L : Type*} [Group L]
     (h : Group.IsHLSFactorizableExceptional L) : Group.IsExceptionalLieTypeSimple L :=
   let ⟨d, hd, he⟩ := h; ⟨d, hd.isExceptional, he⟩
+
 /-- Every group satisfying `Group.IsHLSFactorizableExceptional` is finite. -/
 theorem Group.IsHLSFactorizableExceptional.finite {L : Type*} [Group L]
     (h : Group.IsHLSFactorizableExceptional L) : Finite L := h.isExceptionalLieTypeSimple.finite
@@ -269,6 +281,7 @@ theorem Group.isExceptionalLieTypeSimple_suzuki_one :
     Group.IsExceptionalLieTypeSimple
       (TauCeti.ValidLieTypeIndex.Group ⟨.suzuki 1, by simp [TauCeti.LieTypeIndex.valid_iff]⟩) :=
   ⟨⟨.suzuki 1, by simp [TauCeti.LieTypeIndex.valid_iff]⟩, trivial, ⟨MulEquiv.refl _⟩⟩
+
 /-- Negative witness: $\mathbb{Z}$ does not satisfy `Group.IsExceptionalLieTypeSimple`. -/
 theorem Group.not_isExceptionalLieTypeSimple_multiplicative_int :
     ¬ Group.IsExceptionalLieTypeSimple (Multiplicative ℤ) := fun h ↦

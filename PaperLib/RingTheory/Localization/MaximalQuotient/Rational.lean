@@ -154,9 +154,11 @@ this differs from Findlay--Lambek rationality relative to `M`. -/
 @[expose]
 def IsLambekDense (N : Submodule R M) : Prop :=
   ∀ (x : M) (c : R), c ≠ 0 → ∃ r : R, r • x ∈ N ∧ r * c ≠ 0
+
 /-- Definitional formula for `PaperLib.Submodule.IsLambekDense`. -/
 theorem isLambekDense_def (N : Submodule R M) :
     IsLambekDense N = ∀ (x : M) (c : R), c ≠ 0 → ∃ r : R, r • x ∈ N ∧ r * c ≠ 0 := rfl
+
 @[grind =] theorem isLambekDense_iff {N : Submodule R M} :
     IsLambekDense N ↔ ∀ (x : M) (c : R), c ≠ 0 → ∃ r : R, r • x ∈ N ∧ r * c ≠ 0 := Iff.rfl
 
@@ -233,16 +235,20 @@ its range `LinearMap.range f` is a Lambek-dense submodule of `B`. -/
 @[expose]
 def IsLambekDenseMono (f : A →ₗ[R] B) : Prop :=
   Function.Injective f ∧ Submodule.IsLambekDense (LinearMap.range f)
+
 /-- Definitional formula for `PaperLib.LinearMap.IsLambekDenseMono`. -/
 theorem isLambekDenseMono_def (f : A →ₗ[R] B) :
     IsLambekDenseMono f =
       (Function.Injective f ∧ Submodule.IsLambekDense (LinearMap.range f)) := rfl
+
 @[grind =] theorem isLambekDenseMono_iff {f : A →ₗ[R] B} :
     IsLambekDenseMono f ↔
       Function.Injective f ∧ Submodule.IsLambekDense (LinearMap.range f) := Iff.rfl
+
 /-- Every Lambek-dense monomorphism is injective. -/
 theorem IsLambekDenseMono.injective {f : A →ₗ[R] B} (hf : IsLambekDenseMono f) :
     Function.Injective f := hf.1
+
 /-- The range of a Lambek-dense monomorphism is a Lambek-dense submodule of its codomain. -/
 theorem IsLambekDenseMono.isLambekDense_range {f : A →ₗ[R] B} (hf : IsLambekDenseMono f) :
     Submodule.IsLambekDense (LinearMap.range f) := hf.2
@@ -674,9 +680,11 @@ section LambekPair
 @[expose]
 def lambekTorsionClass (R : Type u) [Ring R] : ObjectProperty (ModuleCat.{u} R) :=
   fun X ↦ Module.IsLambekTorsion R X
+
 /-- Definitional formula for `PaperLib.ModuleCat.lambekTorsionClass`. -/
 theorem lambekTorsionClass_def (R : Type u) [Ring R] (X : ModuleCat.{u} R) :
     lambekTorsionClass R X = Module.IsLambekTorsion R X := rfl
+
 @[simp, grind =] theorem mem_lambekTorsionClass_iff (R : Type u) [Ring R] (X : ModuleCat.{u} R) :
     lambekTorsionClass R X ↔ Module.IsLambekTorsion R X := Iff.rfl
 
@@ -685,9 +693,11 @@ theorem lambekTorsionClass_def (R : Type u) [Ring R] (X : ModuleCat.{u} R) :
 @[expose]
 def lambekTorsionFreeClass (R : Type u) [Ring R] : ObjectProperty (ModuleCat.{u} R) :=
   (lambekTorsionClass R).rightOrthogonal
+
 /-- Definitional formula for `PaperLib.ModuleCat.lambekTorsionFreeClass`. -/
 theorem lambekTorsionFreeClass_def (R : Type u) [Ring R] :
     lambekTorsionFreeClass R = (lambekTorsionClass R).rightOrthogonal := rfl
+
 @[grind =] theorem mem_lambekTorsionFreeClass_iff (R : Type u) [Ring R] (Y : ModuleCat.{u} R) :
     lambekTorsionFreeClass R Y ↔
       ∀ ⦃X : ModuleCat.{u} R⦄ (φ : X ⟶ Y), lambekTorsionClass R X → φ = 0 :=
@@ -697,10 +707,12 @@ theorem lambekTorsionFreeClass_def (R : Type u) [Ring R] :
 instance instIsClosedUnderSubobjectsLambekTorsionClass (R : Type u) [Ring R] :
     (lambekTorsionClass R).IsClosedUnderSubobjects where
   prop_of_mono {_ _} f hf hY := hY.of_injective ((ModuleCat.mono_iff_injective f).mp hf)
+
 /-- `lambekTorsionFreeClass R` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsLambekTorsionFreeClass (R : Type u) [Ring R] :
     (lambekTorsionFreeClass R).IsClosedUnderIsomorphisms := by
   rw [lambekTorsionFreeClass_def]; infer_instance
+
 /-- `lambekTorsionFreeClass R` is closed under monomorphic subobjects. -/
 instance instIsClosedUnderSubobjectsLambekTorsionFreeClass (R : Type u) [Ring R] :
     (lambekTorsionFreeClass R).IsClosedUnderSubobjects := by

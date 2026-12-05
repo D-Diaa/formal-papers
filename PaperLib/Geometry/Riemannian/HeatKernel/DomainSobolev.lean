@@ -88,22 +88,30 @@ def DomainSmoothCompact.mk (f : C^∞⟮I, M; ℝ⟯) (hsupp : HasCompactSupport
     u = v := DFunLike.ext u v h
 
 @[simp] theorem DomainSmoothCompact.coe_zero : ⇑(0 : DomainSmoothCompact I Ω) = 0 := (rfl)
+
 @[simp] theorem DomainSmoothCompact.coe_add (u v : DomainSmoothCompact I Ω) :
     ⇑(u + v) = ⇑u + ⇑v := (rfl)
+
 @[simp] theorem DomainSmoothCompact.coe_neg (u : DomainSmoothCompact I Ω) : ⇑(-u) = -⇑u := (rfl)
+
 @[simp] theorem DomainSmoothCompact.coe_sub (u v : DomainSmoothCompact I Ω) :
     ⇑(u - v) = ⇑u - ⇑v := (rfl)
+
 @[simp] theorem DomainSmoothCompact.coe_smul (c : ℝ) (u : DomainSmoothCompact I Ω) :
     ⇑(c • u) = c • ⇑u := (rfl)
+
 @[simp] theorem DomainSmoothCompact.coe_mk (f : C^∞⟮I, M; ℝ⟯) (hsupp) (htsupp) :
     ⇑(DomainSmoothCompact.mk (I := I) (Ω := Ω) f hsupp htsupp) = (f : M → ℝ) := (rfl)
 
 theorem DomainSmoothCompact.contMDiff (u : DomainSmoothCompact I Ω) :
     ContMDiff I 𝓘(ℝ) ∞ (u : M → ℝ) := u.1.contMDiff
+
 theorem DomainSmoothCompact.continuous (u : DomainSmoothCompact I Ω) :
     Continuous (u : M → ℝ) := u.contMDiff.continuous
+
 @[simp] theorem DomainSmoothCompact.hasCompactSupport (u : DomainSmoothCompact I Ω) :
     HasCompactSupport (u : M → ℝ) := u.2.1
+
 @[simp] theorem DomainSmoothCompact.tsupport_subset (u : DomainSmoothCompact I Ω) :
     tsupport (u : M → ℝ) ⊆ (Ω : Set M) := u.2.2
 
@@ -134,6 +142,7 @@ def PreDomainH10 (Ω : Opens M) : Type _ := DomainSmoothCompact I Ω
 
 instance (Ω : Opens M) : AddCommGroup (PreDomainH10 I Ω) :=
   inferInstanceAs (AddCommGroup (DomainSmoothCompact I Ω))
+
 instance (Ω : Opens M) : Module ℝ (PreDomainH10 I Ω) :=
   inferInstanceAs (Module ℝ (DomainSmoothCompact I Ω))
 
@@ -143,10 +152,12 @@ variable {I} {Ω : Opens M}
 
 /-- Identification of `DomainSmoothCompact I Ω` with `PreDomainH10 I Ω`. -/
 def toPre : DomainSmoothCompact I Ω ≃ₗ[ℝ] PreDomainH10 I Ω := LinearEquiv.refl ℝ _
+
 /-- Identification of `PreDomainH10 I Ω` with `DomainSmoothCompact I Ω`. -/
 def ofPre : PreDomainH10 I Ω ≃ₗ[ℝ] DomainSmoothCompact I Ω := toPre.symm
 
 @[simp] theorem toPre_ofPre (u : PreDomainH10 I Ω) : toPre (ofPre u) = u := (rfl)
+
 @[simp] theorem ofPre_toPre (u : DomainSmoothCompact I Ω) : ofPre (toPre u) = u := (rfl)
 
 variable [FiniteDimensional ℝ E] [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M]
@@ -199,6 +210,7 @@ abbrev preInner : PreInnerProductSpace.Core ℝ (PreDomainH10 I Ω) where
 
 instance : SeminormedAddCommGroup (PreDomainH10 I Ω) :=
   InnerProductSpace.Core.toSeminormedAddCommGroup (c := preInner)
+
 instance : InnerProductSpace ℝ (PreDomainH10 I Ω) := InnerProductSpace.ofCore preInner
 
 theorem inner_toPre (u v : DomainSmoothCompact I Ω) :
@@ -313,6 +325,7 @@ def dirichletForm : DomainH10 I Ω →L[ℝ] DomainH10 I Ω →L[ℝ] ℝ :=
   innerSL ℝ - (innerSL ℝ).bilinearComp (toLp (I := I) (Ω := Ω)) (toLp (I := I) (Ω := Ω))
 
 @[simp] theorem massForm_apply (w v : DomainH10 I Ω) : massForm w v = ⟪toLp w, toLp v⟫_ℝ := (rfl)
+
 @[simp] theorem dirichletForm_apply (w v : DomainH10 I Ω) :
     dirichletForm w v = ⟪w, v⟫_ℝ - ⟪toLp w, toLp v⟫_ℝ := (rfl)
 

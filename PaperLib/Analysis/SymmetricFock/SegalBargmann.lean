@@ -71,17 +71,21 @@ def mapPow₂ (T : H₁ →L[ℂ] H₂) : ∀ n : ℕ, TensorPow H₁ n →L[ℂ
   | 0 => ((zeroEquiv (H := H₁)).trans
       (zeroEquiv (H := H₂)).symm).toLinearIsometry.toContinuousLinearMap
   | m + 1 => liftSucc m ((succIncl m).toContinuousLinearMap ∘L TensorProduct.mapL T (mapPow₂ T m))
+
 @[simp] theorem mapPow₂_zero (T : H₁ →L[ℂ] H₂) :
     mapPow₂ T 0 = ((zeroEquiv (H := H₁)).trans
       (zeroEquiv (H := H₂)).symm).toLinearIsometry.toContinuousLinearMap := rfl
+
 @[simp] theorem mapPow₂_succ_tmul (T : H₁ →L[ℂ] H₂) (n : ℕ) (v : H₁) (ψ : TensorPow H₁ n) :
     mapPow₂ T (n + 1) (succIncl n (v ⊗ₜ[ℂ] ψ)) = succIncl n (T v ⊗ₜ[ℂ] mapPow₂ T n ψ) := by
   simp [mapPow₂]
+
 @[simp] theorem mapPow₂_purePow (T : H₁ →L[ℂ] H₂) (n : ℕ) (f : H₁) :
     mapPow₂ T n (purePow n f) = purePow n (T f) := by
   induction n with
   | zero => simp [purePow_zero]
   | succ m ih => rw [purePow_succ, mapPow₂_succ_tmul, ih, purePow_succ]
+
 /-- Operator-norm bound `‖mapPow₂ T n‖ ≤ ‖T‖ ^ n`. -/
 theorem norm_mapPow₂_le (T : H₁ →L[ℂ] H₂) (n : ℕ) : ‖mapPow₂ T n‖ ≤ ‖T‖ ^ n := by
   induction n with
@@ -92,11 +96,13 @@ theorem norm_mapPow₂_le (T : H₁ →L[ℂ] H₂) (n : ℕ) : ‖mapPow₂ T n
         (TensorProduct.norm_mapL_le T (mapPow₂ T m))
         (norm_nonneg (TensorProduct.mapL T (mapPow₂ T m))) zero_le_one).trans <| by
           rw [one_mul, pow_succ']; exact mul_le_mul_of_nonneg_left ih (norm_nonneg T)
+
 private theorem liftSucc_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
     (n : ℕ) (L₁ L₂ : (H₁ ⊗[ℂ] TensorPow H₁ n) →L[ℂ] F) :
     liftSucc n L₁ - liftSucc n L₂ = liftSucc n (L₁ - L₂) :=
   ContinuousLinearMap.ext fun z ↦ (denseRange_succIncl (H := H₁) n).induction_on z
     (isClosed_eq (by fun_prop) (by fun_prop)) fun _ ↦ by simp
+
 private theorem mapL_sub_mapL {E₁ E₂ G₁ G₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁] [NormedAddCommGroup E₂]
     [InnerProductSpace ℂ E₂] [NormedAddCommGroup G₁] [InnerProductSpace ℂ G₁]
@@ -111,6 +117,7 @@ private theorem mapL_sub_mapL {E₁ E₂ G₁ G₂ : Type*}
         rw [TensorProduct.mapL_add_left, add_sub_assoc, sub_add_cancel]
     _ = TensorProduct.mapL (S - T) A + TensorProduct.mapL T (A - B) := by
         rw [TensorProduct.mapL_add_right, add_sub_cancel_right]
+
 /-- Quantitative Lipschitz bound `‖mapPow₂ S n - mapPow₂ T n‖ ≤ n * r ^ (n - 1) * ‖S - T‖`. -/
 theorem norm_mapPow₂_sub_le (n : ℕ) (S T : H₁ →L[ℂ] H₂) {r : ℝ}
     (hr : 0 ≤ r) (hS : ‖S‖ ≤ r) (hT : ‖T‖ ≤ r) :
@@ -181,9 +188,11 @@ private theorem exists_hasFDerivAt_purePow_bound (j : ℕ) (z : H) :
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans <|
       (mul_le_mul (LinearIsometry.norm_toContinuousLinearMap_le _) hsum
         (ContinuousLinearMap.opNorm_nonneg _) zero_le_one).trans (by simp)
+
 /-- The pure tensor power map `purePow j : H → TensorPow H j` is Fréchet complex-differentiable. -/
 theorem differentiable_purePow (j : ℕ) : Differentiable ℂ (purePow (H := H) j) := fun z ↦
   (exists_hasFDerivAt_purePow_bound j z).choose_spec.1.differentiableAt
+
 /-- Operator-norm bound `‖fderiv ℂ (purePow j) z‖ ≤ j * ‖z‖ ^ (j - 1)` on `TensorPow H j`. -/
 theorem norm_fderiv_purePow_le (j : ℕ) (z : H) :
     ‖fderiv ℂ (purePow (H := H) j) z‖ ≤ j * ‖z‖ ^ (j - 1) := by
@@ -219,22 +228,28 @@ def symMap₂ (n : ℕ) (T : H₁ →L[ℂ] H₂) : SymSector H₁ n →L[ℂ] S
     fun ψ ↦ mapsTo_symSubmodule_semilinear (TensorPow.mapPow₂ T n)
       (fun f ↦ by rw [TensorPow.mapPow₂_purePow]; exact purePow_mem_symSubmodule n (T f))
       (ψ : TensorPow H₁ n) ψ.2
+
 /-- Unfolding lemma for `symMap₂ n T` on coercion to `TensorPow H₂ n`. -/
 theorem symMap₂_def (n : ℕ) (T : H₁ →L[ℂ] H₂) (ψ : SymSector H₁ n) :
     ((symMap₂ n T ψ : SymSector H₂ n) : TensorPow H₂ n) =
       TensorPow.mapPow₂ T n (ψ : TensorPow H₁ n) := rfl
+
 @[simp, grind =] theorem symMap₂_symPow (n : ℕ) (T : H₁ →L[ℂ] H₂) (f : H₁) :
     symMap₂ n T (symPow n f) = symPow n (T f) := by ext; exact TensorPow.mapPow₂_purePow T n f
+
 @[simp] theorem symMap₂_id (n : ℕ) :
     symMap₂ n (ContinuousLinearMap.id ℂ H₁) = ContinuousLinearMap.id ℂ (SymSector H₁ n) :=
   ext_symSector_clm fun _ ↦ by simp
+
 /-- Functorial composition law `symMap₂ n (S ∘L T) = symMap₂ n S ∘L symMap₂ n T`. -/
 theorem symMap₂_comp (n : ℕ) (S : H₂ →L[ℂ] H₃) (T : H₁ →L[ℂ] H₂) :
     symMap₂ n (S ∘L T) = symMap₂ n S ∘L symMap₂ n T := ext_symSector_clm fun _ ↦ by simp
+
 /-- Operator-norm bound `‖symMap₂ n T‖ ≤ ‖T‖ ^ n`. -/
 theorem norm_symMap₂_le (n : ℕ) (T : H₁ →L[ℂ] H₂) : ‖symMap₂ n T‖ ≤ ‖T‖ ^ n :=
   (ContinuousLinearMap.opNorm_le_bound (symMap₂ n T) (norm_nonneg (TensorPow.mapPow₂ T n)) fun ψ ↦
     (TensorPow.mapPow₂ T n).le_opNorm (ψ : TensorPow H₁ n)).trans (TensorPow.norm_mapPow₂_le T n)
+
 /-- Quantitative Lipschitz bound `‖symMap₂ n S - symMap₂ n T‖ ≤ n * r ^ (n - 1) * ‖S - T‖`. -/
 theorem norm_symMap₂_sub_le (n : ℕ) (S T : H₁ →L[ℂ] H₂) {r : ℝ}
     (hr : 0 ≤ r) (hS : ‖S‖ ≤ r) (hT : ‖T‖ ≤ r) :
@@ -243,25 +258,31 @@ theorem norm_symMap₂_sub_le (n : ℕ) (S T : H₁ →L[ℂ] H₂) {r : ℝ}
     (norm_nonneg (TensorPow.mapPow₂ S n - TensorPow.mapPow₂ T n)) fun ψ ↦
       (TensorPow.mapPow₂ S n - TensorPow.mapPow₂ T n).le_opNorm (ψ : TensorPow H₁ n)).trans
     (TensorPow.norm_mapPow₂_sub_le n S T hr hS hT)
+
 @[simp] theorem symMap₂_adjoint [CompleteSpace H₁] [CompleteSpace H₂]
     (n : ℕ) (T : H₁ →L[ℂ] H₂) : (symMap₂ n T).adjoint = symMap₂ n T.adjoint := by
   refine ext_symSector_clm fun f ↦ eq_of_inner_symPow_right fun g ↦ ?_
   rw [ContinuousLinearMap.adjoint_inner_left, symMap₂_symPow, symMap₂_symPow, inner_symPow,
     inner_symPow, ContinuousLinearMap.adjoint_inner_left]
+
 /-- Contraction second quantization $\Gamma(T) : \mathcal{F}_s(H_1) \to_L \mathcal{F}_s(H_2)$. -/
 def secondQuantContraction₂ (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1) : SymFock H₁ →L[ℂ] SymFock H₂ :=
   lp.mapCLM 2 (fun n ↦ symMap₂ n T) zero_le_one fun n ↦
     (norm_symMap₂_le n T).trans ((pow_le_pow_left₀ (norm_nonneg T) hT n).trans_eq (one_pow n))
+
 /-- Unfolding lemma for `secondQuantContraction₂ T hT`. -/
 theorem secondQuantContraction₂_def (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1) :
     secondQuantContraction₂ T hT = lp.mapCLM 2 (fun n ↦ symMap₂ n T) zero_le_one fun n ↦
       (norm_symMap₂_le n T).trans
         ((pow_le_pow_left₀ (norm_nonneg T) hT n).trans_eq (one_pow n)) := rfl
+
 @[simp, grind =] theorem secondQuantContraction₂_apply (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1)
     (Ψ : SymFock H₁) (n : ℕ) : secondQuantContraction₂ T hT Ψ n = symMap₂ n T (Ψ n) := rfl
+
 @[simp, grind =] theorem secondQuantContraction₂_expVec (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1) (f : H₁) :
     secondQuantContraction₂ T hT (expVec f) = expVec (T f) :=
   lp.ext (funext fun n ↦ by simp [secondQuantContraction₂_apply, expVec_apply, map_smul])
+
 @[simp, grind =] theorem secondQuantContraction₂_sectorIncl (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1)
     (n : ℕ) (ψ : SymSector H₁ n) :
     secondQuantContraction₂ T hT (sectorIncl n ψ) = sectorIncl n (symMap₂ n T ψ) :=
@@ -270,6 +291,7 @@ theorem secondQuantContraction₂_def (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ �
     · simp
     · rw [secondQuantContraction₂_apply, sectorIncl_apply_of_ne hmn, map_zero,
         sectorIncl_apply_of_ne hmn])
+
 /-- Contraction bound `‖secondQuantContraction₂ T hT‖ ≤ 1`. -/
 theorem norm_secondQuantContraction₂_le (T : H₁ →L[ℂ] H₂) (hT : ‖T‖ ≤ 1) :
     ‖secondQuantContraction₂ T hT‖ ≤ 1 := lp.norm_mapCLM_le 2 (fun n ↦ symMap₂ n T) zero_le_one _
@@ -288,13 +310,16 @@ instance instFiniteDimensionalTensorPow [FiniteDimensional ℂ H] (n : ℕ) :
       rw [← Set.range_eq_univ, ← e.isometry.isClosedEmbedding.isClosed_range.closure_eq]
       exact (TensorPow.denseRange_succIncl (H := H) m).closure_eq
     exact (LinearIsometryEquiv.ofSurjective e hsurj).toLinearEquiv.finiteDimensional
+
 /-- When `H` is finite-dimensional over `ℂ`, every `SymSector H n` is finite-dimensional. -/
 instance instFiniteDimensionalSymSector [FiniteDimensional ℂ H] (n : ℕ) :
     FiniteDimensional ℂ (SymSector H n) := inferInstance
+
 /-- Fréchet complex differentiability of the homogeneous polynomial `z ↦ ⟪ψ, symPow j z⟫_ℂ`. -/
 theorem differentiable_inner_symPow (j : ℕ) (ψ : SymSector H j) :
     Differentiable ℂ (fun z : H ↦ ⟪ψ, symPow j z⟫_ℂ) :=
   (innerSL ℂ (ψ : TensorPow H j)).differentiable.comp (TensorPow.differentiable_purePow j)
+
 /-- Fréchet derivative operator-norm bound for `z ↦ ⟪ψ, symPow j z⟫_ℂ`. -/
 theorem norm_fderiv_inner_symPow_le (j : ℕ) (ψ : SymSector H j) (z : H) :
     ‖fderiv ℂ (fun z : H ↦ ⟪ψ, symPow j z⟫_ℂ) z‖ ≤ j * ‖z‖ ^ (j - 1) * ‖ψ‖ := by
@@ -320,6 +345,7 @@ structure ConjHilbert (H : Type u) : Type u where
 
 namespace ConjHilbert
 @[simp] theorem toRaw_ofRaw {H : Type u} (x : H) : (ofRaw x).toRaw = x := rfl
+
 @[simp] theorem ofRaw_toRaw {H : Type u} (x : ConjHilbert H) : ofRaw x.toRaw = x := rfl
 section AddCommGroup
 variable {H : Type u} [AddCommGroup H]
@@ -335,9 +361,13 @@ instance instAddCommGroup : AddCommGroup (ConjHilbert H) where
   zsmul_zero' _ := ConjHilbert.ext (zero_zsmul _)
   zsmul_succ' _ _ := ConjHilbert.ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ConjHilbert.ext (SubNegMonoid.zsmul_neg' _ _)
+
 @[simp] theorem toRaw_zero : (0 : ConjHilbert H).toRaw = 0 := rfl
+
 @[simp] theorem toRaw_add (x y : ConjHilbert H) : (x + y).toRaw = x.toRaw + y.toRaw := rfl
+
 @[simp] theorem toRaw_neg (x : ConjHilbert H) : (-x).toRaw = -x.toRaw := rfl
+
 @[simp] theorem toRaw_sub (x y : ConjHilbert H) : (x - y).toRaw = x.toRaw - y.toRaw := rfl
 end AddCommGroup
 section NormedSpace
@@ -346,7 +376,9 @@ variable {H : Type u} [NormedAddCommGroup H]
 instance instNormedAddCommGroup : NormedAddCommGroup (ConjHilbert H) :=
   NormedAddCommGroup.induced (ConjHilbert H) H (AddMonoidHom.mk' toRaw fun _ _ ↦ rfl)
     fun _ _ ↦ ConjHilbert.ext
+
 @[simp] theorem norm_toRaw (x : ConjHilbert H) : ‖x.toRaw‖ = ‖x‖ := rfl
+
 /-- Completeness of `ConjHilbert H` whenever `H` is complete. -/
 instance instCompleteSpace [CompleteSpace H] : CompleteSpace (ConjHilbert H) :=
   (completeSpace_congr (UniformEquiv.mk ⟨toRaw, ofRaw, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -356,12 +388,15 @@ section Module
 variable [NormedSpace ℂ H]
 /-- Conjugate complex scalar action `(c • x).toRaw = conj c • x.toRaw` on `ConjHilbert H`. -/
 instance instSMulComplex : SMul ℂ (ConjHilbert H) := ⟨fun c x ↦ ⟨conj c • x.toRaw⟩⟩
+
 @[simp] theorem toRaw_smul (c : ℂ) (x : ConjHilbert H) : (c • x).toRaw = conj c • x.toRaw := rfl
+
 /-- Complex module structure on `ConjHilbert H`. -/
 instance instModuleComplex : Module ℂ (ConjHilbert H) where
   one_smul _ := ConjHilbert.ext (by simp); mul_smul _ _ _ := ConjHilbert.ext (by simp [mul_smul])
   smul_zero _ := ConjHilbert.ext (by simp); smul_add _ _ _ := ConjHilbert.ext (by simp [smul_add])
   add_smul _ _ _ := ConjHilbert.ext (by simp [add_smul]); zero_smul _ := ConjHilbert.ext (by simp)
+
 /-- Complex normed space structure on `ConjHilbert H`. -/
 instance instNormedSpaceComplex : NormedSpace ℂ (ConjHilbert H) where
   norm_smul_le c x := by
@@ -371,8 +406,10 @@ section InnerProduct
 variable [InnerProductSpace ℂ H]
 /-- Complex inner product `⟪x, y⟫_ℂ = ⟪y.toRaw, x.toRaw⟫_ℂ` on `ConjHilbert H`. -/
 instance instInnerComplex : Inner ℂ (ConjHilbert H) := ⟨fun x y ↦ ⟪y.toRaw, x.toRaw⟫_ℂ⟩
+
 /-- Unfolding lemma for the inner product on `ConjHilbert H`. -/
 theorem inner_def (x y : ConjHilbert H) : ⟪x, y⟫_ℂ = ⟪y.toRaw, x.toRaw⟫_ℂ := rfl
+
 /-- Complex inner product space structure on `ConjHilbert H`. -/
 instance instInnerProductSpaceComplex : InnerProductSpace ℂ (ConjHilbert H) where
   norm_sq_eq_re_inner x := norm_sq_eq_re_inner (𝕜 := ℂ) x.toRaw
@@ -393,27 +430,37 @@ def toConj : H ≃ₗᵢ⋆[ℂ] ConjHilbert H :=
   { toFun := ConjHilbert.ofRaw, invFun := ConjHilbert.toRaw, map_add' := fun _ _ ↦ rfl,
     map_smul' := fun _ _ ↦ ConjHilbert.ext (by simp), left_inv := fun _ ↦ rfl,
     right_inv := fun _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+
 /-- Unfolding lemma for `toConj`. -/
 theorem toConj_def (x : H) : toConj x = ConjHilbert.ofRaw x := rfl
+
 @[simp] theorem toRaw_toConj (x : H) : (toConj x).toRaw = x := rfl
+
 @[simp] theorem toConj_symm_apply (y : ConjHilbert H) : toConj.symm y = y.toRaw := rfl
+
 /-- Norm preservation `‖toConj x‖ = ‖x‖`. -/
 theorem norm_toConj (x : H) : ‖toConj x‖ = ‖x‖ := toConj.norm_map x
+
 @[simp, grind =] theorem inner_toConj (x y : H) : ⟪toConj x, toConj y⟫_ℂ = ⟪y, x⟫_ℂ := rfl
+
 private theorem inner_conjLIE {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂]
     (J : E₁ ≃ₗᵢ⋆[ℂ] E₂) (x y : E₁) : ⟪J x, J y⟫_ℂ = ⟪y, x⟫_ℂ := by
   let L : E₁ →ₗᵢ[ℂ] ConjHilbert E₂ := (toConj (H := E₂)).toLinearIsometry.comp J.toLinearIsometry
   simpa [L] using L.inner_map_map y x
+
 /-- Functorial action $\overline{T} : \overline{H_1} \to_L \overline{H_2}$ of $T$. -/
 def conjCLM (T : H₁ →L[ℂ] H₂) : ConjHilbert H₁ →L[ℂ] ConjHilbert H₂ :=
   ((toConj (H := H₂)).toContinuousLinearEquiv.toContinuousLinearMap.comp T).comp
     (toConj (H := H₁)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 /-- Unfolding lemma for `conjCLM T`. -/
 theorem conjCLM_def (T : H₁ →L[ℂ] H₂) (y : ConjHilbert H₁) :
     conjCLM T y = toConj (T (toConj.symm y)) := rfl
+
 @[simp, grind =]
 theorem conjCLM_toConj (T : H₁ →L[ℂ] H₂) (x : H₁) : conjCLM T (toConj x) = toConj (T x) := rfl
+
 @[simp] theorem norm_conjCLM (T : H₁ →L[ℂ] H₂) : ‖conjCLM T‖ = ‖T‖ :=
   le_antisymm
     (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) fun y ↦ by
@@ -421,32 +468,41 @@ theorem conjCLM_toConj (T : H₁ →L[ℂ] H₂) (x : H₁) : conjCLM T (toConj 
       exact (T.le_opNorm (toConj.symm y)).trans_eq (by rw [toConj.symm.norm_map]))
     (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (conjCLM T)) fun x ↦ by
       simpa only [conjCLM_toConj, toConj.norm_map] using (conjCLM T).le_opNorm (toConj x))
+
 @[simp] theorem conjCLM_id :
     conjCLM (ContinuousLinearMap.id ℂ H₁) = ContinuousLinearMap.id ℂ (ConjHilbert H₁) :=
   ContinuousLinearMap.ext fun y ↦ toConj.apply_symm_apply y
+
 /-- Functorial composition law `conjCLM (S ∘L T) = conjCLM S ∘L conjCLM T`. -/
 theorem conjCLM_comp (S : H₂ →L[ℂ] H₃) (T : H₁ →L[ℂ] H₂) :
     conjCLM (S ∘L T) = conjCLM S ∘L conjCLM T := ContinuousLinearMap.ext fun _ ↦ rfl
+
 @[simp] theorem conjCLM_adjoint [CompleteSpace H₁] [CompleteSpace H₂] (T : H₁ →L[ℂ] H₂) :
     (conjCLM T).adjoint = conjCLM T.adjoint := by
   refine ContinuousLinearMap.ext fun u ↦ ext_inner_right ℂ fun v ↦ ?_
   rw [← toConj.apply_symm_apply u, ← toConj.apply_symm_apply v,
     ContinuousLinearMap.adjoint_inner_left, conjCLM_toConj, conjCLM_toConj, inner_toConj,
     inner_toConj, ContinuousLinearMap.adjoint_inner_right]
+
 /-- Unitary action $\overline{U} : \overline{H_1} \simeq_{\ell i} \overline{H_2}$ of $U$. -/
 def conjLIE (U : H₁ ≃ₗᵢ[ℂ] H₂) : ConjHilbert H₁ ≃ₗᵢ[ℂ] ConjHilbert H₂ :=
   (toConj (H := H₁)).symm.trans (U.trans (toConj (H := H₂)))
+
 /-- Unfolding lemma for `conjLIE U`. -/
 theorem conjLIE_def (U : H₁ ≃ₗᵢ[ℂ] H₂) :
     conjLIE U = (toConj (H := H₁)).symm.trans (U.trans (toConj (H := H₂))) := rfl
+
 @[simp, grind =] theorem conjLIE_toConj (U : H₁ ≃ₗᵢ[ℂ] H₂) (x : H₁) :
     conjLIE U (toConj x) = toConj (U x) := by simp [conjLIE]
+
 @[simp] theorem conjLIE_symm (U : H₁ ≃ₗᵢ[ℂ] H₂) : (conjLIE U).symm = conjLIE U.symm := rfl
+
 /-- Complex conjugation on `ℂ` as a conjugate-linear isometric equivalence `ℂ ≃ₗᵢ⋆[ℂ] ℂ`. -/
 def conjComplexLIE : ℂ ≃ₗᵢ⋆[ℂ] ℂ :=
   { toFun := starRingEnd ℂ, invFun := starRingEnd ℂ, map_add' := map_add _,
     map_smul' := fun c z ↦ map_mul _ c z, left_inv := Complex.conj_conj,
     right_inv := Complex.conj_conj, norm_map' := Complex.norm_conj }
+
 /-- Semilinear algebraic tensor equivalence induced by two conjugate-linear isometries. -/
 def conjTensorCongr {E₁ E₂ F₁ F₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁] [NormedAddCommGroup E₂]
@@ -457,6 +513,7 @@ def conjTensorCongr {E₁ E₂ F₁ F₂ : Type*}
     (TensorProduct.map J₁.toLinearEquiv.toLinearMap J₂.toLinearEquiv.toLinearMap)
     (TensorProduct.map J₁.symm.toLinearEquiv.toLinearMap J₂.symm.toLinearEquiv.toLinearMap)
     (TensorProduct.ext' fun _ _ ↦ by simp) (TensorProduct.ext' fun _ _ ↦ by simp)
+
 private theorem norm_conjTensorCongr {E₁ E₂ F₁ F₂ : Type*}
     [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁] [NormedAddCommGroup E₂]
     [InnerProductSpace ℂ E₂] [NormedAddCommGroup F₁] [InnerProductSpace ℂ F₁]
@@ -474,6 +531,7 @@ private theorem norm_conjTensorCongr {E₁ E₂ F₁ F₂ : Type*}
       fun _ _ hx₁ hx₂ ↦ by rw [map_add, inner_add_left, inner_add_right, hx₁, hx₂]
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ),
     norm_sq_eq_re_inner (𝕜 := ℂ), hinner x x]
+
 /-- Canonical conjugate-linear isometric equivalence on completed $n$-fold tensor powers. -/
 def conjTensorPowEquiv : ∀ n : ℕ, TensorPow H n ≃ₗᵢ⋆[ℂ] TensorPow (ConjHilbert H) n
   | 0 => ((TensorPow.zeroEquiv (H := H)).trans conjComplexLIE).trans
@@ -486,6 +544,7 @@ def conjTensorPowEquiv : ∀ n : ℕ, TensorPow H n ≃ₗᵢ⋆[ℂ] TensorPow 
       fun x ↦ by
         simp only [LinearIsometry.coe_toLinearMap, LinearIsometry.norm_map]
         exact norm_conjTensorCongr _ _ x
+
 @[simp] theorem conjTensorPowEquiv_purePow (n : ℕ) (z : H) :
     conjTensorPowEquiv n (TensorPow.purePow n z) = TensorPow.purePow n (toConj z) := by
   induction n with
@@ -493,13 +552,16 @@ def conjTensorPowEquiv : ∀ n : ℕ, TensorPow H n ≃ₗᵢ⋆[ℂ] TensorPow 
   | succ m ih =>
     simp only [conjTensorPowEquiv, TensorPow.purePow_succ]
     erw [LinearEquiv.extendOfIsometry_eq]; rw [← ih]; rfl
+
 @[simp] theorem conjTensorPowEquiv_symm_purePow (n : ℕ) (w : ConjHilbert H) :
     (conjTensorPowEquiv n).symm (TensorPow.purePow n w) = TensorPow.purePow n (toConj.symm w) := by
   apply (conjTensorPowEquiv n).injective
   rw [LinearIsometryEquiv.apply_symm_apply, conjTensorPowEquiv_purePow, toConj.apply_symm_apply]
+
 @[simp] theorem inner_conjTensorPowEquiv (n : ℕ) (ψ φ : TensorPow H n) :
     ⟪conjTensorPowEquiv n ψ, conjTensorPowEquiv n φ⟫_ℂ = ⟪φ, ψ⟫_ℂ :=
   inner_conjLIE (conjTensorPowEquiv n) ψ φ
+
 /-- Canonical conjugate-linear isometric equivalence on symmetric $n$-particle sectors. -/
 def conjSymSectorEquiv (n : ℕ) : SymSector H n ≃ₗᵢ⋆[ℂ] SymSector (ConjHilbert H) n where
   toFun ψ := ⟨conjTensorPowEquiv n (ψ : TensorPow H n),
@@ -520,20 +582,25 @@ def conjSymSectorEquiv (n : ℕ) : SymSector H n ≃ₗᵢ⋆[ℂ] SymSector (Co
   left_inv _ := Subtype.ext ((conjTensorPowEquiv n).symm_apply_apply _)
   right_inv _ := Subtype.ext ((conjTensorPowEquiv n).apply_symm_apply _)
   norm_map' ψ := (conjTensorPowEquiv n).norm_map (ψ : TensorPow H n)
+
 /-- Unfolding lemma for `conjSymSectorEquiv n` on coercion to `TensorPow`. -/
 theorem conjSymSectorEquiv_def (n : ℕ) (ψ : SymSector H n) :
     ((conjSymSectorEquiv n ψ : SymSector (ConjHilbert H) n) : TensorPow (ConjHilbert H) n) =
       conjTensorPowEquiv n (ψ : TensorPow H n) := rfl
+
 @[simp, grind =] theorem conjSymSectorEquiv_symPow (n : ℕ) (z : H) :
     conjSymSectorEquiv n (symPow n z) = symPow n (toConj z) := by
   ext; exact conjTensorPowEquiv_purePow n z
+
 @[simp, grind =] theorem conjSymSectorEquiv_symm_symPow (n : ℕ) (w : ConjHilbert H) :
     (conjSymSectorEquiv n).symm (symPow n w) = symPow n (toConj.symm w) := by
   ext; exact conjTensorPowEquiv_symm_purePow n w
+
 /-- Inner-product reversal of `conjSymSectorEquiv n`. -/
 @[grind =] theorem inner_conjSymSectorEquiv (n : ℕ) (ψ φ : SymSector H n) :
     ⟪conjSymSectorEquiv n ψ, conjSymSectorEquiv n φ⟫_ℂ = ⟪φ, ψ⟫_ℂ :=
   inner_conjLIE (conjSymSectorEquiv n) ψ φ
+
 /-- Inner-product reversal of `(conjSymSectorEquiv n).symm`. -/
 theorem inner_conjSymSectorEquiv_symm (n : ℕ) (ψ φ : SymSector (ConjHilbert H) n) :
     ⟪(conjSymSectorEquiv n).symm ψ, (conjSymSectorEquiv n).symm φ⟫_ℂ = ⟪φ, ψ⟫_ℂ :=
@@ -556,7 +623,9 @@ section HilbertAndRKHS
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 @[simp] theorem toSymFock_ofSymFock (Φ : SymFock (ConjHilbert H)) :
     (ofSymFock Φ).toSymFock = Φ := rfl
+
 @[simp] theorem ofSymFock_toSymFock (f : SegalBargmann H) : ofSymFock f.toSymFock = f := rfl
+
 /-- Additive commutative group structure on `SegalBargmann H`. -/
 instance instAddCommGroup : AddCommGroup (SegalBargmann H) where
   add f g := ⟨f.toSymFock + g.toSymFock⟩; zero := ⟨0⟩; neg f := ⟨-f.toSymFock⟩
@@ -572,15 +641,18 @@ instance instAddCommGroup : AddCommGroup (SegalBargmann H) where
   zsmul_zero' _ := SegalBargmann.ext (zero_zsmul _)
   zsmul_succ' _ _ := SegalBargmann.ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := SegalBargmann.ext (SubNegMonoid.zsmul_neg' _ _)
+
 /-- Normed additive commutative group structure on `SegalBargmann H`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (SegalBargmann H) :=
   NormedAddCommGroup.induced (SegalBargmann H) (SymFock (ConjHilbert H))
     (AddMonoidHom.mk' toSymFock fun _ _ ↦ rfl) fun _ _ ↦ SegalBargmann.ext
+
 /-- Unconditional completeness of `SegalBargmann H` (inherited from `SymFock (ConjHilbert H)`). -/
 instance instCompleteSpace : CompleteSpace (SegalBargmann H) :=
   (completeSpace_congr (UniformEquiv.mk ⟨toSymFock, ofSymFock, fun _ ↦ rfl, fun _ ↦ rfl⟩
     uniformContinuous_comap (uniformContinuous_comap' uniformContinuous_id)).isUniformEmbedding).mpr
     inferInstance
+
 /-- Complex module structure on `SegalBargmann H`. -/
 instance instModuleComplex : Module ℂ (SegalBargmann H) where
   smul c f := ⟨c • f.toSymFock⟩; one_smul _ := SegalBargmann.ext (one_smul _ _)
@@ -589,34 +661,44 @@ instance instModuleComplex : Module ℂ (SegalBargmann H) where
   smul_add _ _ _ := SegalBargmann.ext (smul_add _ _ _)
   add_smul _ _ _ := SegalBargmann.ext (add_smul _ _ _)
   zero_smul _ := SegalBargmann.ext (zero_smul _ _)
+
 /-- Complex normed space structure on `SegalBargmann H`. -/
 instance instNormedSpaceComplex : NormedSpace ℂ (SegalBargmann H) where
   norm_smul_le c f := norm_smul_le c f.toSymFock
+
 /-- Complex inner product on `SegalBargmann H`. -/
 instance instInnerComplex : Inner ℂ (SegalBargmann H) := ⟨fun f g ↦ ⟪f.toSymFock, g.toSymFock⟫_ℂ⟩
+
 /-- Complex Hilbert space structure on `SegalBargmann H`. -/
 instance instInnerProductSpaceComplex : InnerProductSpace ℂ (SegalBargmann H) where
   norm_sq_eq_re_inner f := norm_sq_eq_re_inner (𝕜 := ℂ) f.toSymFock
   conj_inner_symm f g := inner_conj_symm f.toSymFock g.toSymFock
   add_left f g h := inner_add_left f.toSymFock g.toSymFock h.toSymFock
   smul_left f g c := inner_smul_left f.toSymFock g.toSymFock c
+
 /-- Canonical unitary equivalence $\mathcal{H}(H) \simeq_{\ell i} \mathcal{F}_s(\overline{H})$. -/
 def toSymFockLIE : SegalBargmann H ≃ₗᵢ[ℂ] SymFock (ConjHilbert H) :=
   { toFun := toSymFock, invFun := ofSymFock, map_add' := fun _ _ ↦ rfl,
     map_smul' := fun _ _ ↦ rfl, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     norm_map' := fun _ ↦ rfl }
+
 /-- Unfolding lemma for `toSymFockLIE`. -/
 theorem toSymFockLIE_def (f : SegalBargmann H) : toSymFockLIE f = f.toSymFock := rfl
+
 /-- Unfolding lemma for `toSymFockLIE.symm`. -/
 theorem toSymFockLIE_symm_def (Φ : SymFock (ConjHilbert H)) :
     toSymFockLIE.symm Φ = ofSymFock Φ := rfl
+
 @[simp] theorem toSymFockLIE_ofSymFock (Φ : SymFock (ConjHilbert H)) :
     toSymFockLIE (ofSymFock Φ) = Φ := rfl
+
 @[simp] theorem toSymFock_toSymFockLIE_symm (Φ : SymFock (ConjHilbert H)) :
     (toSymFockLIE.symm Φ).toSymFock = Φ := rfl
+
 /-- Every Segal–Bargmann space `SegalBargmann H` is nontrivial (`K_0 ≠ 0`). -/
 instance instNontrivial : Nontrivial (SegalBargmann H) :=
   ⟨⟨ofSymFock vacuum, 0, fun h ↦ vacuum_ne_zero (congrArg toSymFock h)⟩⟩
+
 /-- Reproducing kernel Hilbert space structure on `SegalBargmann H` via evaluation against
 exponential vectors `f z = ⟪expVec (toConj z), f.toSymFock⟫_ℂ`. -/
 instance instRKHS : RKHS ℂ (SegalBargmann H) H ℂ where
@@ -628,6 +710,7 @@ instance instRKHS : RKHS ℂ (SegalBargmann H) H ℂ where
     rw [toConj.apply_symm_apply] at hz
     simpa only [map_zero] using (inner_conj_symm (toSymFockLIE f) (expVec w)).symm.trans
       (congrArg conj hz)
+
 /-- Pointwise evaluation of `f : SegalBargmann H` at `z : H` as a coherent-vector inner product. -/
 theorem apply_eq_inner_expVec (f : SegalBargmann H) (z : H) :
     f z = ⟪expVec (toConj z), toSymFockLIE f⟫_ℂ := rfl
@@ -641,9 +724,11 @@ theorem scalarKer_eq (w : H) :
     rw [RKHS.inner_scalarKer_left, apply_eq_inner_expVec,
       ← toSymFockLIE.inner_map_map (toSymFockLIE.symm (expVec (toConj w))) f,
       LinearIsometryEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem toSymFockLIE_scalarKer (w : H) :
     toSymFockLIE (RKHS.scalarKer (SegalBargmann H) w) = expVec (toConj w) := by
   rw [scalarKer_eq, LinearIsometryEquiv.apply_symm_apply]
+
 @[simp] theorem kernel_apply_eq (z w : H) (c : ℂ) :
     RKHS.kernel (SegalBargmann H) z w c = c * Complex.exp ⟪w, z⟫_ℂ := by
   have h1 : RKHS.kernel (SegalBargmann H) z w 1 = Complex.exp ⟪w, z⟫_ℂ := by
@@ -651,26 +736,34 @@ theorem scalarKer_eq (w : H) :
       inner_toConj]
   conv_lhs => rw [← mul_one c, ← smul_eq_mul]
   rw [map_smul, h1, smul_eq_mul]
+
 @[simp high, grind =] theorem scalarKer_apply_eq (w z : H) :
     RKHS.scalarKer (SegalBargmann H) w z = Complex.exp ⟪w, z⟫_ℂ := by
   rw [apply_eq_inner_expVec, toSymFockLIE_scalarKer, inner_expVec, inner_toConj]
+
 @[simp high, grind =] theorem inner_scalarKer_scalarKer (z w : H) :
     ⟪RKHS.scalarKer (SegalBargmann H) z, RKHS.scalarKer (SegalBargmann H) w⟫_ℂ =
       Complex.exp ⟪w, z⟫_ℂ := by rw [RKHS.inner_scalarKer_left, scalarKer_apply_eq]
+
 @[simp, grind =] theorem norm_scalarKer (w : H) :
     ‖RKHS.scalarKer (SegalBargmann H) w‖ = Real.exp (‖w‖ ^ 2 / 2) := by
   rw [scalarKer_eq, LinearIsometryEquiv.norm_map, norm_expVec, toConj.norm_map]
+
 /-- Squared Hilbert norm `‖RKHS.scalarKer (SegalBargmann H) w‖ ^ 2 = Real.exp (‖w‖ ^ 2)`. -/
 theorem norm_sq_scalarKer (w : H) :
     ‖RKHS.scalarKer (SegalBargmann H) w‖ ^ 2 = Real.exp (‖w‖ ^ 2) := by
   rw [scalarKer_eq, LinearIsometryEquiv.norm_map, norm_sq_expVec, toConj.norm_map]
+
 @[simp] theorem scalarKer_ne_zero (w : H) : RKHS.scalarKer (SegalBargmann H) w ≠ 0 := fun h ↦
   expVec_ne_zero (toConj w) (by simpa [scalarKer_eq] using congrArg toSymFockLIE h)
+
 /-- Pointwise evaluation `RKHS.scalarKer (SegalBargmann H) 0 z = 1` of the kernel at `0`. -/
 theorem scalarKer_zero_apply (z : H) : RKHS.scalarKer (SegalBargmann H) 0 z = 1 := by
   rw [scalarKer_apply_eq, inner_zero_left, Complex.exp_zero]
+
 @[simp high] theorem norm_scalarKer_zero : ‖RKHS.scalarKer (SegalBargmann H) (0 : H)‖ = 1 := by
   rw [norm_scalarKer, norm_zero, sq, zero_mul, zero_div, Real.exp_zero]
+
 /-- The complex linear span of `{RKHS.scalarKer (SegalBargmann H) w | w ∈ H}` is norm-dense. -/
 theorem dense_span_range_scalarKer :
     Dense (Submodule.span ℂ (Set.range (RKHS.scalarKer (SegalBargmann H))) :
@@ -686,17 +779,20 @@ theorem dense_span_range_scalarKer :
     rw [hrange, ← Submodule.map_span]; ext x; exact Submodule.mem_map
   rw [hcoe]; exact toSymFockLIE.symm.surjective.denseRange.dense_image
     toSymFockLIE.symm.continuous dense_span_range_expVec
+
 /-- Elements of `SegalBargmann H` are determined by inner products with `scalarKer` on the left. -/
 theorem eq_of_forall_inner_scalarKer_left {f g : SegalBargmann H}
     (h : ∀ w : H,
       ⟪RKHS.scalarKer (SegalBargmann H) w, f⟫_ℂ = ⟪RKHS.scalarKer (SegalBargmann H) w, g⟫_ℂ) :
     f = g := RKHS.ext fun w ↦ by simpa only [RKHS.inner_scalarKer_left] using h w
+
 /-- Elements of `SegalBargmann H` are determined by inner products with `scalarKer` on the right. -/
 theorem eq_of_forall_inner_scalarKer_right {f g : SegalBargmann H}
     (h : ∀ w : H,
       ⟪f, RKHS.scalarKer (SegalBargmann H) w⟫_ℂ = ⟪g, RKHS.scalarKer (SegalBargmann H) w⟫_ℂ) :
     f = g := eq_of_forall_inner_scalarKer_left fun w ↦ by
   simpa only [inner_conj_symm] using congrArg conj (h w)
+
 /-- Continuous semilinear maps out of `SegalBargmann H` agree iff they agree on `scalarKer`. -/
 theorem hom_ext_scalarKer {𝕜₂ M : Type*} [Semiring 𝕜₂] {σ : ℂ →+* 𝕜₂}
     [AddCommMonoid M] [Module 𝕜₂ M] [TopologicalSpace M] [T2Space M]
@@ -707,23 +803,29 @@ theorem hom_ext_scalarKer {𝕜₂ M : Type*} [Semiring 𝕜₂] {σ : ℂ →+*
     (fun _ hx ↦ Submodule.span_induction (by rintro _ ⟨w, rfl⟩; exact h w) (by simp)
       (fun _ _ _ _ ha hb ↦ by simp [ha, hb]) (fun _ _ _ ha ↦ by simp [ha]) hx)
     F.continuous G.continuous (dense_span_range_scalarKer x)
+
 /-- Scalar-multiple formula for the normalized reproducing kernel `RKHS.normKerFun`. -/
 theorem normKerFun_eq_smul_scalarKer (w : H) :
     RKHS.normKerFun (SegalBargmann H) w =
       ((Real.exp (-(‖w‖ ^ 2 / 2)) : ℝ) : ℂ) • RKHS.scalarKer (SegalBargmann H) w := by
   rw [RKHS.normKerFun_eq_smul, norm_scalarKer, Real.exp_neg]; simp
+
 @[simp high] theorem norm_normKerFun_eq_one (w : H) : ‖RKHS.normKerFun (SegalBargmann H) w‖ = 1 :=
   RKHS.norm_normKerFun (scalarKer_ne_zero w)
+
 @[simp] theorem normKerFun_ne_zero (w : H) : RKHS.normKerFun (SegalBargmann H) w ≠ 0 := fun h ↦ by
   have hn := norm_normKerFun_eq_one w; rw [h, norm_zero] at hn; norm_num at hn
+
 @[simp, grind =] theorem normKerFun_apply_eq (w z : H) :
     RKHS.normKerFun (SegalBargmann H) w z =
       Complex.exp (⟪w, z⟫_ℂ - ((‖w‖ ^ 2 : ℝ) : ℂ) / 2) := by
   rw [normKerFun_eq_smul_scalarKer, RKHS.coe_smul, Pi.smul_apply, scalarKer_apply_eq, smul_eq_mul,
     Complex.ofReal_exp, ← Complex.exp_add]; congr 1; push_cast; ring
+
 @[simp] theorem normKerFun_zero :
     RKHS.normKerFun (SegalBargmann H) (0 : H) = RKHS.scalarKer (SegalBargmann H) 0 := by
   rw [normKerFun_eq_smul_scalarKer]; simp
+
 /-- Inner product of two normalized Segal–Bargmann kernels. -/
 theorem inner_normKerFun_normKerFun (z w : H) :
     ⟪RKHS.normKerFun (SegalBargmann H) z, RKHS.normKerFun (SegalBargmann H) w⟫_ℂ =
@@ -737,10 +839,12 @@ theorem inner_normKerFun_normKerFun (z w : H) :
 /-- The $j$-th symmetric-tensor Taylor coefficient $a_j \in H^{\vee j}$ of $f$. -/
 def coeff (f : SegalBargmann H) (j : ℕ) : SymSector H j :=
   (((Real.sqrt (j.factorial : ℝ))⁻¹ : ℝ) : ℂ) • (conjSymSectorEquiv j).symm (toSymFockLIE f j)
+
 /-- Unfolding lemma for `SegalBargmann.coeff`. -/
 theorem coeff_def (f : SegalBargmann H) (j : ℕ) :
     coeff f j = (((Real.sqrt (j.factorial : ℝ))⁻¹ : ℝ) : ℂ) •
       (conjSymSectorEquiv j).symm (toSymFockLIE f j) := rfl
+
 /-- Pointwise symmetric-tensor power-series expansion of `f : SegalBargmann H`. -/
 theorem hasSum_coeff_eval (f : SegalBargmann H) (z : H) :
     HasSum (fun j : ℕ ↦ ⟪coeff f j, symPow j z⟫_ℂ) (f z) := by
@@ -750,6 +854,7 @@ theorem hasSum_coeff_eval (f : SegalBargmann H) (z : H) :
     rw [expVec_apply, coeff_def, inner_smul_left, inner_smul_left, Complex.conj_ofReal,
       ← conjSymSectorEquiv_symPow, ← (conjSymSectorEquiv j).apply_symm_apply (toSymFockLIE f j),
       inner_conjSymSectorEquiv, LinearIsometryEquiv.symm_apply_apply]
+
 /-- Parseval factorial norm identity `‖f‖ ^ 2 = ∑' j, j! * ‖coeff f j‖ ^ 2`. -/
 theorem hasSum_factorial_norm_sq_coeff (f : SegalBargmann H) :
     HasSum (fun j : ℕ ↦ (j.factorial : ℝ) * ‖coeff f j‖ ^ 2) (‖f‖ ^ 2) := by
@@ -761,10 +866,12 @@ theorem hasSum_factorial_norm_sq_coeff (f : SegalBargmann H) :
   rw [coeff_def, norm_smul, Complex.norm_real,
     Real.norm_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _)), LinearIsometryEquiv.norm_map,
     mul_pow, inv_pow, Real.sq_sqrt hpos.le, mul_inv_cancel_left₀ hpos.ne']
+
 /-- Summability of `j ↦ j! * ‖coeff f j‖ ^ 2` for every `f : SegalBargmann H`. -/
 theorem summable_factorial_norm_sq_coeff (f : SegalBargmann H) :
     Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖coeff f j‖ ^ 2 :=
   (hasSum_factorial_norm_sq_coeff f).summable
+
 /-- Construct the element of `SegalBargmann H` with prescribed symmetric-tensor coefficients. -/
 def ofPowerSeries (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) : SegalBargmann H :=
@@ -774,6 +881,7 @@ def ofPowerSeries (a : ∀ j : ℕ, SymSector H j)
       have hpos : (0 : ℝ) < j.factorial := Nat.cast_pos.mpr j.factorial_pos
       rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
         LinearIsometryEquiv.norm_map, mul_pow, Real.sq_sqrt hpos.le]))
+
 /-- Unfolding lemma for `SegalBargmann.ofPowerSeries`. -/
 theorem ofPowerSeries_def (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) :
@@ -784,6 +892,7 @@ theorem ofPowerSeries_def (a : ∀ j : ℕ, SymSector H j)
         rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
           LinearIsometryEquiv.norm_map, mul_pow, Real.sq_sqrt hpos.le]) :=
   toSymFockLIE.apply_symm_apply _
+
 @[simp, grind =] theorem coeff_ofPowerSeries (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) (j : ℕ) :
     coeff (ofPowerSeries a ha) j = a j := by
@@ -791,6 +900,7 @@ theorem ofPowerSeries_def (a : ∀ j : ℕ, SymSector H j)
     exact_mod_cast (Real.sqrt_pos.mpr (Nat.cast_pos.mpr j.factorial_pos)).ne'
   rw [coeff_def, ofPowerSeries_def, mkFockVec_apply, map_smulₛₗ, Complex.conj_ofReal,
     LinearIsometryEquiv.symm_apply_apply, smul_smul]; push_cast; rw [inv_mul_cancel₀ hne, one_smul]
+
 @[simp, grind =] theorem ofPowerSeries_coeff (f : SegalBargmann H) :
     ofPowerSeries (coeff f) (summable_factorial_norm_sq_coeff f) = f := by
   apply toSymFockLIE.injective; rw [ofPowerSeries_def]; refine lp.ext (funext fun j ↦ ?_)
@@ -798,21 +908,25 @@ theorem ofPowerSeries_def (a : ∀ j : ℕ, SymSector H j)
     exact_mod_cast (Real.sqrt_pos.mpr (Nat.cast_pos.mpr j.factorial_pos)).ne'
   rw [mkFockVec_apply, coeff_def, map_smulₛₗ, Complex.conj_ofReal,
     LinearIsometryEquiv.apply_symm_apply, smul_smul]; push_cast; rw [mul_inv_cancel₀ hne, one_smul]
+
 /-- Pointwise series evaluation of `ofPowerSeries a ha`. -/
 theorem hasSum_ofPowerSeries_eval (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) (z : H) :
     HasSum (fun j : ℕ ↦ ⟪a j, symPow j z⟫_ℂ) (ofPowerSeries a ha z) := by
   simpa only [coeff_ofPowerSeries] using hasSum_coeff_eval (ofPowerSeries a ha) z
+
 /-- Factorial norm-squared `HasSum` identity for `ofPowerSeries a ha`. -/
 theorem hasSum_factorial_norm_sq_ofPowerSeries (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) :
     HasSum (fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) (‖ofPowerSeries a ha‖ ^ 2) := by
   simpa only [coeff_ofPowerSeries] using hasSum_factorial_norm_sq_coeff (ofPowerSeries a ha)
+
 /-- Squared Hilbert norm `‖ofPowerSeries a ha‖ ^ 2 = ∑' j, j! * ‖a j‖ ^ 2`. -/
 theorem norm_sq_ofPowerSeries (a : ∀ j : ℕ, SymSector H j)
     (ha : Summable fun j : ℕ ↦ (j.factorial : ℝ) * ‖a j‖ ^ 2) :
     ‖ofPowerSeries a ha‖ ^ 2 = ∑' j : ℕ, (j.factorial : ℝ) * ‖a j‖ ^ 2 :=
   (hasSum_factorial_norm_sq_ofPowerSeries a ha).tsum_eq.symm
+
 private theorem eq_zero_of_hasSum_real_pow {c : ℕ → ℂ} (hc_sum : Summable fun k : ℕ ↦ ‖c k‖)
     (hsum : ∀ t : ℝ, HasSum (fun k : ℕ ↦ c k * (t : ℂ) ^ k) 0) (m : ℕ) : c m = 0 := by
   induction m using Nat.strongRecOn with
@@ -851,6 +965,7 @@ private theorem eq_zero_of_hasSum_real_pow {c : ℕ → ℂ} (hc_sum : Summable 
     exact norm_le_zero_iff.mp <| le_of_tendsto_of_tendsto' tendsto_const_nhds htend fun k ↦
       hle (((k : ℝ) + 1)⁻¹) (by positivity)
         (inv_le_one_of_one_le₀ (by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]))
+
 /-- Uniqueness of symmetric-tensor power-series coefficients from pointwise evaluations. -/
 theorem eq_coeff_of_hasSum_eval {f : SegalBargmann H} {a : ∀ j : ℕ, SymSector H j}
     (h : ∀ z : H, HasSum (fun j : ℕ ↦ ⟪a j, symPow j z⟫_ℂ) (f z)) : a = coeff f := by
@@ -873,6 +988,7 @@ theorem eq_coeff_of_hasSum_eval {f : SegalBargmann H} {a : ∀ j : ℕ, SymSecto
       Complex.norm_real, Real.norm_of_nonneg zero_le_two] at hk
     rw [inv_pow, ← one_div]; exact (le_div_iff₀ (by positivity)).mpr hk.le
   exact eq_zero_of_hasSum_real_pow hc_sum hsum j
+
 /-- **Entireness**: every `f : SegalBargmann H` is Fréchet complex-differentiable on `H`. -/
 theorem differentiable (f : SegalBargmann H) : Differentiable ℂ (f : H → ℂ) := by
   intro z₀
@@ -923,27 +1039,34 @@ theorem differentiable (f : SegalBargmann H) : Differentiable ℂ (f : H → ℂ
 /-- Isometric embedding of $\overline{H}^{\vee n}$ into $\mathcal{H}(H)$. -/
 def sectorIncl (n : ℕ) : SymSector (ConjHilbert H) n →ₗᵢ[ℂ] SegalBargmann H :=
   toSymFockLIE.symm.toLinearIsometry.comp (PaperLib.SymmetricFock.sectorIncl n)
+
 /-- Unfolding lemma for `SegalBargmann.sectorIncl`. -/
 theorem sectorIncl_def (n : ℕ) :
     sectorIncl (H := H) n =
       toSymFockLIE.symm.toLinearIsometry.comp (PaperLib.SymmetricFock.sectorIncl n) := rfl
+
 @[simp, grind =] theorem toSymFockLIE_sectorIncl (n : ℕ) (ψ : SymSector (ConjHilbert H) n) :
     toSymFockLIE (sectorIncl n ψ) = PaperLib.SymmetricFock.sectorIncl n ψ :=
   toSymFockLIE.apply_symm_apply _
+
 /-- Degree-$1$ linear coordinate $\ell_w \in \mathcal{H}(H)$ ($z \mapsto \langle w, z \rangle$). -/
 def linearCoord (w : H) : SegalBargmann H :=
   toSymFockLIE.symm (PaperLib.SymmetricFock.sectorIncl 1 (symPow 1 (toConj w)))
+
 /-- Unfolding lemma for `SegalBargmann.linearCoord`. -/
 theorem linearCoord_def (w : H) :
     linearCoord w =
       toSymFockLIE.symm (PaperLib.SymmetricFock.sectorIncl 1 (symPow 1 (toConj w))) := rfl
+
 @[simp, grind =] theorem linearCoord_apply (w z : H) : linearCoord w z = ⟪w, z⟫_ℂ := by
   rw [apply_eq_inner_expVec, linearCoord_def, LinearIsometryEquiv.apply_symm_apply,
     inner_sectorIncl_right, expVec_apply, Nat.factorial_one, Nat.cast_one, Real.sqrt_one, inv_one,
     Complex.ofReal_one, one_smul, inner_symPow, pow_one, inner_toConj]
+
 @[simp, grind =] theorem norm_linearCoord (w : H) : ‖linearCoord w‖ = ‖w‖ := by
   rw [linearCoord_def, LinearIsometryEquiv.norm_map, norm_sectorIncl, norm_symPow, pow_one,
     toConj.norm_map]
+
 @[simp, grind =]
 theorem inner_linearCoord (u w : H) : ⟪linearCoord u, linearCoord w⟫_ℂ = ⟪w, u⟫_ℂ := by
   rw [linearCoord_def, linearCoord_def, LinearIsometryEquiv.inner_map_map, inner_sectorIncl_left,
@@ -954,6 +1077,7 @@ section ConcreteWitnesses
 theorem scalarKer_complex_one_one :
     RKHS.scalarKer (SegalBargmann ℂ) (1 : ℂ) (1 : ℂ) = Complex.exp 1 := by
   rw [scalarKer_apply_eq]; simp
+
 /-- Concrete non-vacuity check on `H = ℂ`: `linearCoord 1 ≠ scalarKer (SegalBargmann ℂ) 0`. -/
 theorem linearCoord_one_ne_scalarKer_zero :
     linearCoord (1 : ℂ) ≠ RKHS.scalarKer (SegalBargmann ℂ) (0 : ℂ) := fun h ↦ by

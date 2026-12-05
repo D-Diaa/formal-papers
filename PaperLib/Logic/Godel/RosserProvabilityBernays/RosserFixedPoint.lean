@@ -129,13 +129,17 @@ theorem isModalizedIn_def {P : Type*} [DecidableEq P] (p : P) (A : UnimodalFormu
 
 theorem isModalizedIn_iff {P : Type*} [DecidableEq P] {p : P} {A : UnimodalFormula P} :
     IsModalizedIn p A ↔ p ∉ A.unboxedVars := Iff.rfl
+
 @[simp] theorem isModalizedIn_var {P : Type*} [DecidableEq P] (p q : P) :
     IsModalizedIn p (.var q) ↔ p ≠ q := by simp [isModalizedIn_iff]
+
 @[simp] theorem isModalizedIn_imp {P : Type*} [DecidableEq P] (p : P) (φ ψ : UnimodalFormula P) :
     IsModalizedIn p (φ.imp ψ) ↔ IsModalizedIn p φ ∧ IsModalizedIn p ψ := by
   simp [isModalizedIn_iff, Finset.mem_union, not_or]
+
 @[simp] theorem isModalizedIn_box {P : Type*} [DecidableEq P] (p : P) (φ : UnimodalFormula P) :
     IsModalizedIn p (UnimodalFormula.box φ) := by simp [isModalizedIn_iff]
+
 @[simp] theorem isModalizedIn_neg {P : Type*} [DecidableEq P] (p : P) (φ : UnimodalFormula P) :
     IsModalizedIn p φ.neg ↔ IsModalizedIn p φ := by simp [isModalizedIn_iff]
 
@@ -150,14 +154,18 @@ theorem substVar_def {P : Type*} [DecidableEq P] (A : UnimodalFormula P) (p : P)
 
 @[simp] theorem substVar_var_self {P : Type*} [DecidableEq P] (p : P) (X : UnimodalFormula P) :
     substVar (.var p) p X = X := by simp [substVar]
+
 @[simp] theorem substVar_var_of_ne {P : Type*} [DecidableEq P] {p q : P} (h : q ≠ p)
     (X : UnimodalFormula P) : substVar (.var q) p X = .var q := by simp [substVar, h]
+
 @[simp] theorem substVar_imp {P : Type*} [DecidableEq P] (φ ψ : UnimodalFormula P) (p : P)
     (X : UnimodalFormula P) :
     substVar (φ.imp ψ) p X = (substVar φ p X).imp (substVar ψ p X) := by rfl
+
 @[simp] theorem substVar_box {P : Type*} [DecidableEq P] (φ : UnimodalFormula P) (p : P)
     (X : UnimodalFormula P) :
     substVar (UnimodalFormula.box φ) p X = UnimodalFormula.box (substVar φ p X) := by rfl
+
 @[simp] theorem substVar_neg {P : Type*} [DecidableEq P] (φ : UnimodalFormula P) (p : P)
     (X : UnimodalFormula P) : substVar φ.neg p X = (substVar φ p X).neg := by rfl
 
@@ -210,22 +218,29 @@ theorem substMap_def {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q)
 
 @[simp] theorem substMap_var {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q) (p : P) :
     substMap σ (.var p) = σ p := by rfl
+
 @[simp] theorem substMap_bot {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q) :
     substMap σ (.bot : UnimodalFormula P) = .bot := by rfl
+
 @[simp] theorem substMap_imp {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q)
     (φ ψ : UnimodalFormula P) :
     substMap σ (φ.imp ψ) = (substMap σ φ).imp (substMap σ ψ) := by rfl
+
 @[simp] theorem substMap_box {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q)
     (φ : UnimodalFormula P) :
     substMap σ (UnimodalFormula.box φ) = UnimodalFormula.box (substMap σ φ) := by rfl
+
 @[simp] theorem substMap_iff {P : Type*} {Q : Type*} (σ : P → UnimodalFormula Q)
     (φ ψ : UnimodalFormula P) :
     substMap σ (φ.iff ψ) = (substMap σ φ).iff (substMap σ ψ) := by
   rw [UnimodalFormula.iff_def, UnimodalFormula.iff_def, and_def, and_def]; simp [neg_def]
+
 @[simp] theorem substMap_var_id {P : Type*} (φ : UnimodalFormula P) : substMap .var φ = φ := by
   induction φ <;> simp [*]
+
 theorem substMap_eq_subst {P : Type*} (σ : P → UnimodalFormula P) (φ : UnimodalFormula P) :
     substMap σ φ = φ.subst σ := by induction φ <;> simp [*]
+
 theorem substMap_comp {P Q R : Type*} (τ : Q → UnimodalFormula R) (σ : P → UnimodalFormula Q)
     (φ : UnimodalFormula P) :
     substMap τ (substMap σ φ) = substMap (fun p ↦ substMap τ (σ p)) φ := by
@@ -994,9 +1009,11 @@ theorem realizeModal_def {L : Language.{u, v}} {P : Type*} (H : HilbertBernaysPr
 
 @[simp] theorem realizeModal_var {L : Language.{u, v}} {P : Type*} (H : HilbertBernaysProvability L)
     (val : P → L.Sentence) (p : P) : H.realizeModal val (.var p) = val p := by rfl
+
 @[simp] theorem realizeModal_imp {L : Language.{u, v}} {P : Type*} (H : HilbertBernaysProvability L)
     (val : P → L.Sentence) (φ ψ : UnimodalFormula P) :
     H.realizeModal val (φ.imp ψ) = (H.realizeModal val φ ⟹ H.realizeModal val ψ) := by rfl
+
 @[simp] theorem realizeModal_box {L : Language.{u, v}} {P : Type*} (H : HilbertBernaysProvability L)
     (val : P → L.Sentence) (φ : UnimodalFormula P) :
     H.realizeModal val (UnimodalFormula.box φ) = H.prov (H.realizeModal val φ) := by rfl
@@ -1221,10 +1238,12 @@ noncomputable def posPrfDelta0 (P : ArithTheoryPresentation) :
 theorem posPrfDelta0_def (P : ArithTheoryPresentation) : posPrfDelta0 P =
     (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory P.isOrderSigma1_provFormula).choose :=
   by rfl
+
 theorem isOrderDelta0_posPrfDelta0 (P : ArithTheoryPresentation) :
     (posPrfDelta0 P).IsOrderDelta0 :=
   (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory
     P.isOrderSigma1_provFormula).choose_spec.1
+
 theorem peanoTheory_models_provFormula_iff_posPrfDelta0 (P : ArithTheoryPresentation) :
     peanoTheory ⊨ᵇ BoundedFormula.alls (P.provFormula ⇔ ∃' (posPrfDelta0 P)) :=
   (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory
@@ -1237,6 +1256,7 @@ noncomputable def negProvFormula (P : ArithTheoryPresentation) :
 
 theorem negProvFormula_def (P : ArithTheoryPresentation) :
     negProvFormula P = ∃' (negCodeFormula ⊓ P.provFormula.substBound ![&1]) := by rfl
+
 theorem isOrderSigma1_negProvFormula (P : ArithTheoryPresentation) :
     (negProvFormula P).IsOrderSigma1 :=
   (isOrderDelta0_negCodeFormula.isOrderSigma1.inf (P.isOrderSigma1_provFormula.substBound _)).ex
@@ -1250,10 +1270,12 @@ noncomputable def negPrfDelta0 (P : ArithTheoryPresentation) :
 theorem negPrfDelta0_def (P : ArithTheoryPresentation) : negPrfDelta0 P =
     (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory
       (isOrderSigma1_negProvFormula P)).choose := by rfl
+
 theorem isOrderDelta0_negPrfDelta0 (P : ArithTheoryPresentation) :
     (negPrfDelta0 P).IsOrderDelta0 :=
   (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory
     (isOrderSigma1_negProvFormula P)).choose_spec.1
+
 theorem peanoTheory_models_negProvFormula_iff_negPrfDelta0 (P : ArithTheoryPresentation) :
     peanoTheory ⊨ᵇ BoundedFormula.alls (negProvFormula P ⇔ ∃' (negPrfDelta0 P)) :=
   (isOrderSigma1_exists_isOrderDelta0_of_models_peanoTheory
@@ -1422,6 +1444,7 @@ noncomputable def arithRosserProvability (P : ArithTheoryPresentation)
 
 @[simp] theorem arithRosserProvability_theory (P : ArithTheoryPresentation)
     (hsub : peanoTheory ⊆ P.theory) : (arithRosserProvability P hsub).theory = P.theory := by rfl
+
 @[simp] theorem arithRosserProvability_rosserProv (P : ArithTheoryPresentation)
     (hsub : peanoTheory ⊆ P.theory) (σ : Language.arithmetic.Sentence) :
     (arithRosserProvability P hsub).rosserProv σ =

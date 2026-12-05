@@ -65,26 +65,32 @@ variable {R : Type*} [CommSemiring R] {ι : Type*}
 /-- The locus $\mathcal{H}_* = \{h \in \prod_{i \in \iota} M_i \mid \forall i,\; h_i \neq 0\}$ of
 factor tuples with all slot entries nonzero. -/
 def NonzeroFactors (M : ι → Type*) [∀ i, Zero (M i)] : Set (∀ i, M i) := {h | ∀ i, h i ≠ 0}
+
 /-- Membership characterization of `PiTensorProduct.NonzeroFactors`. -/
 @[simp, grind =]
 theorem mem_nonzeroFactors_iff {M : ι → Type*} [∀ i, Zero (M i)] {h : ∀ i, M i} :
     h ∈ NonzeroFactors M ↔ ∀ i, h i ≠ 0 := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.NonzeroFactors`. -/
 theorem nonzeroFactors_def (M : ι → Type*) [∀ i, Zero (M i)] :
     NonzeroFactors M = {h | ∀ i, h i ≠ 0} := rfl
+
 variable (R) in
 /-- Segre scaling equivalence on factor tuples: `h` and `g` are equivalent over `R` if there exist
 scalars `μ : ι → R` with `∏ i, μ i = 1` and `h i = μ i • g i` for every `i : ι`. -/
 def SegreScaleEquiv [Fintype ι] {M : ι → Type*} [∀ i, SMul R (M i)] (h g : ∀ i, M i) : Prop :=
   ∃ μ : ι → R, (∏ i, μ i = 1) ∧ ∀ i, h i = μ i • g i
+
 /-- Logical characterization of `PiTensorProduct.SegreScaleEquiv`. -/
 @[grind =]
 theorem segreScaleEquiv_iff [Fintype ι] {M : ι → Type*} [∀ i, SMul R (M i)] {h g : ∀ i, M i} :
     SegreScaleEquiv R h g ↔ ∃ μ : ι → R, (∏ i, μ i = 1) ∧ ∀ i, h i = μ i • g i := Iff.rfl
+
 /-- Reflexivity of `PiTensorProduct.SegreScaleEquiv`. -/
 theorem SegreScaleEquiv.refl [Fintype ι] {M : ι → Type*} [∀ i, MulAction R (M i)]
     (h : ∀ i, M i) : SegreScaleEquiv R h h :=
   ⟨fun _ ↦ 1, by simp, fun i ↦ (one_smul R (h i)).symm⟩
+
 /-- Symmetry of `PiTensorProduct.SegreScaleEquiv` over any commutative semiring `R`, proved
 without division via complementary products `ν i = ∏ j ∈ Finset.univ.erase i, μ j`. -/
 theorem SegreScaleEquiv.symm [Fintype ι] {M : ι → Type*} [∀ i, MulAction R (M i)]
@@ -98,6 +104,7 @@ theorem SegreScaleEquiv.symm [Fintype ι] {M : ι → Type*} [∀ i, MulAction R
   calc ∏ i, ν i = (∏ i, ν i) * ∏ i, μ i := by rw [hprod, mul_one]
     _ = ∏ i, (ν i * μ i) := Finset.prod_mul_distrib.symm
     _ = 1 := by simp [hνμ]
+
 /-- Transitivity of `PiTensorProduct.SegreScaleEquiv`. -/
 theorem SegreScaleEquiv.trans [Fintype ι] {M : ι → Type*} [∀ i, MulAction R (M i)]
     {f g h : ∀ i, M i} (H₁ : SegreScaleEquiv R f g) (H₂ : SegreScaleEquiv R g h) :
@@ -112,14 +119,17 @@ variable (R) in
 def segreScaleSetoid [Fintype ι] (M : ι → Type*) [∀ i, MulAction R (M i)] : Setoid (∀ i, M i) where
   r := SegreScaleEquiv R
   iseqv := ⟨SegreScaleEquiv.refl, SegreScaleEquiv.symm, SegreScaleEquiv.trans⟩
+
 /-- Equivalence-relation characterization for `PiTensorProduct.segreScaleSetoid`. -/
 @[simp]
 theorem segreScaleSetoid_rel_iff [Fintype ι] {M : ι → Type*} [∀ i, MulAction R (M i)]
     {h g : ∀ i, M i} :
     (segreScaleSetoid R M).r h g ↔ SegreScaleEquiv R h g := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.segreScaleSetoid`. -/
 theorem segreScaleSetoid_def [Fintype ι] (M : ι → Type*) [∀ i, MulAction R (M i)] :
     (segreScaleSetoid R M).r = SegreScaleEquiv R := rfl
+
 /-- Segre scaling equivalent factor tuples have equal pure tensor products. -/
 theorem SegreScaleEquiv.tprod_eq [Fintype ι] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] {h g : ∀ i, M i}
@@ -132,59 +142,73 @@ variable (R) in
 /-- The affine Segre cone $\Sigma_1(R, M) = \mathrm{range}(\mathrm{tprod}\ R)$ of pure tensors. -/
 def segreCone (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] :
     Set (⨂[R] i, M i) := Set.range (tprod R)
+
 /-- Membership characterization of `PiTensorProduct.segreCone`. -/
 @[simp, grind =]
 theorem mem_segreCone_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     {T : ⨂[R] i, M i} :
     T ∈ segreCone R M ↔ ∃ h : ∀ i, M i, (⨂ₜ[R] i, h i) = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.segreCone`. -/
 theorem segreCone_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] :
     segreCone R M = Set.range (tprod R) := rfl
+
 variable (R) in
 /-- The punctured affine Segre cone $\Sigma_{1,*}(R, M) = \mathrm{tprod}(R)(\mathcal{H}_*)$. -/
 def puncturedSegreCone (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] :
     Set (⨂[R] i, M i) := tprod R '' NonzeroFactors M
+
 /-- Membership characterization of `PiTensorProduct.puncturedSegreCone`. -/
 @[simp, grind =]
 theorem mem_puncturedSegreCone_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {T : ⨂[R] i, M i} :
     T ∈ puncturedSegreCone R M ↔ ∃ h ∈ NonzeroFactors M, (⨂ₜ[R] i, h i) = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.puncturedSegreCone`. -/
 theorem puncturedSegreCone_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] : puncturedSegreCone R M = tprod R '' NonzeroFactors M := rfl
+
 variable (R) in
 /-- Predicate asserting that `T : ⨂[R] i, M i` is a sum of `r` pure tensors. -/
 def HasTensorRankAtMost (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (r : ℕ) (T : ⨂[R] i, M i) : Prop := ∃ f : Fin r → ∀ i, M i, ∑ a : Fin r, (⨂ₜ[R] i, f a i) = T
+
 /-- Logical characterization of `PiTensorProduct.HasTensorRankAtMost`. -/
 @[grind =]
 theorem hasTensorRankAtMost_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {r : ℕ} {T : ⨂[R] i, M i} :
     HasTensorRankAtMost R M r T ↔
       ∃ f : Fin r → ∀ i, M i, ∑ a : Fin r, (⨂ₜ[R] i, f a i) = T := Iff.rfl
+
 variable (R) in
 /-- The secant locus $\Sigma_r(R, M)$ of tensors of rank at most `r`. -/
 def sigmaLocus (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] (r : ℕ) :
     Set (⨂[R] i, M i) := {T | HasTensorRankAtMost R M r T}
+
 /-- Membership characterization of `PiTensorProduct.sigmaLocus`. -/
 @[simp, grind =]
 theorem mem_sigmaLocus_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     {r : ℕ} {T : ⨂[R] i, M i} : T ∈ sigmaLocus R M r ↔ HasTensorRankAtMost R M r T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.sigmaLocus`. -/
 theorem sigmaLocus_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (r : ℕ) : sigmaLocus R M r = {T | HasTensorRankAtMost R M r T} := rfl
+
 variable (R) in
 /-- The canonical polyadic (CP) tensor rank $\mathrm{rk}(T)$ of `T : ⨂[R] i, M i`. -/
 noncomputable def tensorRank (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (T : ⨂[R] i, M i) : ℕ := sInf {r : ℕ | HasTensorRankAtMost R M r T}
+
 /-- Unfolding definition of `PiTensorProduct.tensorRank`. -/
 theorem tensorRank_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (T : ⨂[R] i, M i) : tensorRank R M T = sInf {r : ℕ | HasTensorRankAtMost R M r T} := rfl
+
 /-- A tensor has rank at most `0` if and only if it equals `0`. -/
 @[simp high]
 theorem hasTensorRankAtMost_zero_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {T : ⨂[R] i, M i} : HasTensorRankAtMost R M 0 T ↔ T = 0 :=
   ⟨fun ⟨_, hf⟩ ↦ by simpa using hf.symm, fun h ↦ h ▸ ⟨Fin.elim0, by simp⟩⟩
+
 /-- The first secant locus `sigmaLocus R M 1` coincides with `PiTensorProduct.segreCone`. -/
 @[simp]
 theorem sigmaLocus_one_eq_segreCone (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
@@ -193,6 +217,7 @@ theorem sigmaLocus_one_eq_segreCone (M : ι → Type*) [∀ i, AddCommMonoid (M 
   simp only [mem_sigmaLocus_iff, hasTensorRankAtMost_iff, Fin.sum_univ_one, segreCone,
     Set.mem_range]
   exact ⟨fun ⟨f, hf⟩ ↦ ⟨f 0, hf⟩, fun ⟨m, hm⟩ ↦ ⟨fun _ ↦ m, hm⟩⟩
+
 /-- Over a nonempty index type, every tensor admits a finite pure-tensor decomposition. -/
 theorem exists_hasTensorRankAtMost [Nonempty ι] {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] (T : ⨂[R] i, M i) : ∃ r : ℕ, HasTensorRankAtMost R M r T := by
@@ -201,6 +226,7 @@ theorem exists_hasTensorRankAtMost [Nonempty ι] {M : ι → Type*} [∀ i, AddC
   refine PiTensorProduct.induction_on' T (fun c m ↦ ?_) (fun _ _ ⟨rx, fx, hfx⟩ ⟨ry, fy, hfy⟩ ↦ ?_)
   · exact ⟨1, fun _ ↦ Function.update m i₀ (c • m i₀), by simp [MultilinearMap.map_update_smul]⟩
   · exact ⟨rx + ry, Fin.addCases fx fy, by rw [Fin.sum_univ_add, ← hfx, ← hfy]; simp⟩
+
 /-- Monotonicity of `PiTensorProduct.HasTensorRankAtMost` in `r` over a nonempty index type. -/
 theorem HasTensorRankAtMost.mono [Nonempty ι] {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {r₁ r₂ : ℕ} (hr : r₁ ≤ r₂) {T : ⨂[R] i, M i}
@@ -221,6 +247,7 @@ theorem HasTensorRankAtMost.mono [Nonempty ι] {M : ι → Type*} [∀ i, AddCom
       (if h : (Fin.natAdd r₁ b).1 < r₁ then f ⟨(Fin.natAdd r₁ b).1, h⟩ else 0) i) = 0 :=
     Finset.sum_eq_zero fun _ _ ↦ by simp [hzero]
   rw [h1, h2, add_zero]
+
 /-- Over a nonempty index type, `tensorRank R M T ≤ r` holds iff `HasTensorRankAtMost R M r T`. -/
 theorem tensorRank_le_iff [Nonempty ι] {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {T : ⨂[R] i, M i} {r : ℕ} :
@@ -228,10 +255,12 @@ theorem tensorRank_le_iff [Nonempty ι] {M : ι → Type*} [∀ i, AddCommMonoid
   ⟨fun h ↦ HasTensorRankAtMost.mono h
     (Nat.sInf_mem (s := {k : ℕ | HasTensorRankAtMost R M k T}) (exists_hasTensorRankAtMost T)),
     fun h ↦ Nat.sInf_le h⟩
+
 /-- Over a nonempty index type, `T ∈ sigmaLocus R M r` holds iff `tensorRank R M T ≤ r`. -/
 theorem mem_sigmaLocus_iff_tensorRank_le [Nonempty ι] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] {r : ℕ} {T : ⨂[R] i, M i} :
     T ∈ sigmaLocus R M r ↔ tensorRank R M T ≤ r := tensorRank_le_iff.symm
+
 /-- Over a nonempty index type, `0` is the unique tensor of rank `0`. -/
 @[simp]
 theorem tensorRank_eq_zero_iff [Nonempty ι] {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
@@ -250,25 +279,30 @@ variable (R) in
 /-- The coordinate Segre map `P(h)_p = ∏ i, h i (p i)`. -/
 def coordSegreMap [Fintype ι] (κ : ι → Type*) (h : ∀ i, κ i → R) (p : ∀ i, κ i) : R :=
   ∏ i, h i (p i)
+
 /-- Application formula for `PiTensorProduct.coordSegreMap`. -/
 @[simp, grind =]
 theorem coordSegreMap_apply [Fintype ι] {κ : ι → Type*} (h : ∀ i, κ i → R) (p : ∀ i, κ i) :
     coordSegreMap R κ h p = ∏ i, h i (p i) := rfl
+
 /-- Unfolding definition of `PiTensorProduct.coordSegreMap`. -/
 theorem coordSegreMap_def [Fintype ι] (κ : ι → Type*) (h : ∀ i, κ i → R) :
     coordSegreMap R κ h = fun p ↦ ∏ i, h i (p i) := rfl
+
 /-- Over a nonempty index type, `coordSegreMap` maps the zero factor tuple `0` to `0`. -/
 @[simp, grind =]
 theorem coordSegreMap_zero [Fintype ι] [Nonempty ι] {κ : ι → Type*} :
     coordSegreMap R κ (0 : ∀ i, κ i → R) = 0 := by
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   exact funext fun _ ↦ Finset.prod_eq_zero (Finset.mem_univ i₀) rfl
+
 /-- `PiTensorProduct.piFunEquiv` sends the pure tensor `⨂ₜ[R] i, h i` to `coordSegreMap R κ h`. -/
 @[simp]
 theorem piFunEquiv_tprod_eq_coordSegreMap [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)]
     (h : ∀ i, κ i → R) :
     piFunEquiv (R := R) κ (⨂ₜ[R] i, h i) = coordSegreMap R κ h :=
   funext (piFunEquiv_tprod_apply κ h)
+
 /-- `(PiTensorProduct.piFunEquiv κ).symm` sends `coordSegreMap R κ h` back to `⨂ₜ[R] i, h i`. -/
 @[simp]
 theorem piFunEquiv_symm_coordSegreMap [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)]
@@ -280,42 +314,52 @@ variable (R) in
 /-- The coordinate Segre cone $\Sigma_1(\kappa) \subseteq (\prod_{i \in \iota} \kappa_i) \to R$. -/
 def coordSegreCone [Fintype ι] (κ : ι → Type*) : Set ((∀ i, κ i) → R) :=
   Set.range (coordSegreMap R κ)
+
 /-- Membership characterization of `PiTensorProduct.coordSegreCone`. -/
 @[simp, grind =]
 theorem mem_coordSegreCone_iff [Fintype ι] {κ : ι → Type*} {T : (∀ i, κ i) → R} :
     T ∈ coordSegreCone R κ ↔ ∃ h : ∀ i, κ i → R, coordSegreMap R κ h = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.coordSegreCone`. -/
 theorem coordSegreCone_def [Fintype ι] (κ : ι → Type*) :
     coordSegreCone R κ = Set.range (coordSegreMap R κ) := rfl
+
 /-- Over a nonempty index type, `0` belongs to `PiTensorProduct.coordSegreCone`. -/
 theorem zero_mem_coordSegreCone [Fintype ι] [Nonempty ι] {κ : ι → Type*} :
     (0 : (∀ i, κ i) → R) ∈ coordSegreCone R κ :=
   ⟨0, coordSegreMap_zero⟩
+
 variable (R) in
 /-- The punctured coordinate Segre cone $\Sigma_{1,*}(\kappa) = P(\mathcal{H}_*)$. -/
 def coordPuncturedSegre [Fintype ι] (κ : ι → Type*) : Set ((∀ i, κ i) → R) :=
   coordSegreMap R κ '' NonzeroFactors (fun i ↦ κ i → R)
+
 /-- Membership characterization of `PiTensorProduct.coordPuncturedSegre`. -/
 @[simp, grind =]
 theorem mem_coordPuncturedSegre_iff [Fintype ι] {κ : ι → Type*} {T : (∀ i, κ i) → R} :
     T ∈ coordPuncturedSegre R κ ↔
       ∃ h ∈ NonzeroFactors (fun i ↦ κ i → R), coordSegreMap R κ h = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.coordPuncturedSegre`. -/
 theorem coordPuncturedSegre_def [Fintype ι] (κ : ι → Type*) :
     coordPuncturedSegre R κ = coordSegreMap R κ '' NonzeroFactors (fun i ↦ κ i → R) := rfl
+
 variable (R) in
 /-- The coordinate secant locus $\Sigma_r(\kappa)$ of sums of `r` pure coordinate tensors. -/
 def coordSigmaLocus [Fintype ι] (κ : ι → Type*) (r : ℕ) : Set ((∀ i, κ i) → R) :=
   {T | ∃ f : Fin r → ∀ i, κ i → R, ∑ a : Fin r, coordSegreMap R κ (f a) = T}
+
 /-- Membership characterization of `PiTensorProduct.coordSigmaLocus`. -/
 @[simp, grind =]
 theorem mem_coordSigmaLocus_iff [Fintype ι] {κ : ι → Type*} {r : ℕ} {T : (∀ i, κ i) → R} :
     T ∈ coordSigmaLocus R κ r ↔
       ∃ f : Fin r → ∀ i, κ i → R, ∑ a : Fin r, coordSegreMap R κ (f a) = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.coordSigmaLocus`. -/
 theorem coordSigmaLocus_def [Fintype ι] (κ : ι → Type*) (r : ℕ) :
     coordSigmaLocus R κ r =
       {T | ∃ f : Fin r → ∀ i, κ i → R, ∑ a : Fin r, coordSegreMap R κ (f a) = T} := rfl
+
 /-- Characterization of `coordSigmaLocus R κ 2` as binary sums `P(x) + P(y)`. -/
 theorem mem_coordSigmaLocus_two_iff [Fintype ι] {κ : ι → Type*} {T : (∀ i, κ i) → R} :
     T ∈ coordSigmaLocus R κ 2 ↔
@@ -323,12 +367,14 @@ theorem mem_coordSigmaLocus_two_iff [Fintype ι] {κ : ι → Type*} {T : (∀ i
   simp only [coordSigmaLocus, mem_ofPred_eq, Fin.sum_univ_two]
   exact ⟨fun ⟨f, hf⟩ ↦ ⟨f 0, f 1, hf⟩,
     fun ⟨x, y, hxy⟩ ↦ ⟨fun a ↦ if a = 0 then x else y, by simpa using hxy⟩⟩
+
 /-- Inclusion of `coordSegreCone R κ` into `coordSigmaLocus R κ 2` over a nonempty index type. -/
 theorem coordSegreCone_subset_coordSigmaLocus_two [Fintype ι] [Nonempty ι] {κ : ι → Type*} :
     coordSegreCone R κ ⊆ coordSigmaLocus R κ 2 := by
   rintro _ ⟨h, rfl⟩
   rw [mem_coordSigmaLocus_two_iff]
   exact ⟨h, 0, by rw [coordSegreMap_zero, add_zero]⟩
+
 /-- Image of `PiTensorProduct.segreCone` under `PiTensorProduct.piFunEquiv`. -/
 @[simp]
 theorem image_piFunEquiv_segreCone [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)] :
@@ -336,6 +382,7 @@ theorem image_piFunEquiv_segreCone [Fintype ι] {κ : ι → Type*} [∀ i, Fini
   ext T
   simp only [segreCone, coordSegreCone, mem_image, Set.mem_range, exists_exists_eq_and]
   congr! with h; exact piFunEquiv_tprod_eq_coordSegreMap h
+
 /-- Image of `PiTensorProduct.puncturedSegreCone` under `PiTensorProduct.piFunEquiv`. -/
 @[simp]
 theorem image_piFunEquiv_puncturedSegreCone [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)] :
@@ -343,6 +390,7 @@ theorem image_piFunEquiv_puncturedSegreCone [Fintype ι] {κ : ι → Type*} [�
   ext T
   simp only [puncturedSegreCone, coordPuncturedSegre, mem_image, exists_exists_and_eq_and]
   congr! with h; exact piFunEquiv_tprod_eq_coordSegreMap h
+
 /-- Image of `PiTensorProduct.sigmaLocus` under `PiTensorProduct.piFunEquiv`. -/
 @[simp]
 theorem image_piFunEquiv_sigmaLocus [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)] (r : ℕ) :
@@ -350,10 +398,12 @@ theorem image_piFunEquiv_sigmaLocus [Fintype ι] {κ : ι → Type*} [∀ i, Fin
   ext T; constructor
   · rintro ⟨_, ⟨f, rfl⟩, rfl⟩; exact ⟨f, by simp [map_sum]⟩
   · rintro ⟨f, rfl⟩; exact ⟨∑ a, ⨂ₜ[R] i, f a i, ⟨f, rfl⟩, by simp [map_sum]⟩
+
 /-- The `R`-linear span of `PiTensorProduct.segreCone` is the entire indexed tensor product. -/
 @[simp]
 theorem span_segreCone_eq_top (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] :
     Submodule.span R (segreCone R M) = ⊤ := span_tprod_eq_top
+
 /-- The `R`-linear span of `PiTensorProduct.coordSegreCone` is the entire coordinate array space. -/
 @[simp]
 theorem span_coordSegreCone_eq_top [Fintype ι] (κ : ι → Type*) [∀ i, Finite (κ i)] :
@@ -403,12 +453,14 @@ theorem tprod_eq_tprod_iff_segreScaleEquiv [Fintype ι] {V : ι → Type*}
       rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ (hαg_ne j), one_mul, hψ_h]
     exact (mul_eq_zero.mp hmul).resolve_left (hαg_ne j)
   exact one_ne_zero (hβ.symm.trans hβ_sub)
+
 /-- Coordinate version of rank-one factor identifiability up to `SegreScaleEquiv` over a field. -/
 theorem coordSegreMap_eq_iff_segreScaleEquiv [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)]
     {h g : ∀ i, κ i → K} (hh : h ∈ NonzeroFactors (fun i ↦ κ i → K)) :
     coordSegreMap K κ h = coordSegreMap K κ g ↔ SegreScaleEquiv K h g := by
   rw [← piFunEquiv_tprod_eq_coordSegreMap, ← piFunEquiv_tprod_eq_coordSegreMap,
     (piFunEquiv (R := K) κ).injective.eq_iff, tprod_eq_tprod_iff_segreScaleEquiv hh]
+
 /-- Axial reconstruction formula for a pure coordinate tensor `P(g)` over a field `K` at any anchor
 `p₀` with `P(g) p₀ ≠ 0`. -/
 theorem coordSegreMap_eq_mul_prod_div [Fintype ι] [DecidableEq ι] {κ : ι → Type*}
@@ -430,6 +482,7 @@ theorem coordSegreMap_eq_mul_prod_div [Fintype ι] [DecidableEq ι] {κ : ι →
     exact mul_div_mul_right _ _ (Finset.prod_ne_zero_iff.mpr fun j _ ↦ hgj_ne j)
   simp_rw [hterm, Finset.prod_div_distrib]
   exact (mul_div_cancel₀ _ hne).symm
+
 /-- Over a field `K` and a finite index type `ι`, `puncturedSegreCone K V = segreCone K V \ {0}`. -/
 theorem puncturedSegreCone_eq_diff_zero [Finite ι] {V : ι → Type*}
     [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)] :
@@ -448,17 +501,20 @@ theorem puncturedSegreCone_eq_diff_zero [Finite ι] {V : ι → Type*}
       · subst hj; simpa using hi
       · simp [hj]
     exact hupd ▸ (tprod K).map_update_zero h i
+
 /-- Over a field `K`, `coordPuncturedSegre K κ = coordSegreCone K κ \ {0}`. -/
 theorem coordPuncturedSegre_eq_diff_zero [Fintype ι] {κ : ι → Type*} [∀ i, Finite (κ i)] :
     coordPuncturedSegre K κ = coordSegreCone K κ \ {0} := by
   rw [← image_piFunEquiv_puncturedSegreCone, puncturedSegreCone_eq_diff_zero,
     image_sdiff (piFunEquiv (R := K) κ).injective, image_piFunEquiv_segreCone]
   simp
+
 /-- Nonemptiness of `coordPuncturedSegre K κ` when every factor index type `κ i` is nonempty. -/
 theorem nonempty_coordPuncturedSegre [Fintype ι] (κ : ι → Type*) [∀ i, Nonempty (κ i)] :
     (coordPuncturedSegre K κ).Nonempty :=
   ⟨coordSegreMap K κ (fun _ _ ↦ 1), fun _ _ ↦ 1,
     fun i hi ↦ one_ne_zero (congrFun hi (Classical.arbitrary (κ i))), rfl⟩
+
 /-- Over a field `K` and a nonempty finite index type `ι`, `tensorRank K V T = 1` iff
 `T ∈ puncturedSegreCone K V`. -/
 theorem tensorRank_eq_one_iff [Finite ι] [Nonempty ι] {V : ι → Type*}
@@ -467,20 +523,25 @@ theorem tensorRank_eq_one_iff [Finite ι] [Nonempty ι] {V : ι → Type*}
   rw [puncturedSegreCone_eq_diff_zero, mem_sdiff, mem_singleton_iff, ← sigmaLocus_one_eq_segreCone,
     mem_sigmaLocus_iff_tensorRank_le, ← tensorRank_eq_zero_iff]
   omega
+
 /-- Continuous `ℝ`-linear equivalence between `(∀ i, κ i) → ℝ` and `EuclideanSpace ℝ (∀ i, κ i)`. -/
 noncomputable def euclideanCoordEquiv (κ : ι → Type*) :
     ((∀ i, κ i) → ℝ) ≃L[ℝ] EuclideanSpace ℝ (∀ i, κ i) := (EuclideanSpace.equiv (∀ i, κ i) ℝ).symm
+
 /-- Forward evaluation of `PiTensorProduct.euclideanCoordEquiv`. -/
 @[simp, grind =]
 theorem euclideanCoordEquiv_apply {κ : ι → Type*} (T : (∀ i, κ i) → ℝ) (p : ∀ i, κ i) :
     euclideanCoordEquiv κ T p = T p := rfl
+
 /-- Inverse evaluation of `PiTensorProduct.euclideanCoordEquiv`. -/
 @[simp, grind =]
 theorem euclideanCoordEquiv_symm_apply {κ : ι → Type*} (T : EuclideanSpace ℝ (∀ i, κ i))
     (p : ∀ i, κ i) : (euclideanCoordEquiv κ).symm T p = T p := rfl
+
 /-- Unfolding definition of `PiTensorProduct.euclideanCoordEquiv`. -/
 theorem euclideanCoordEquiv_def (κ : ι → Type*) :
     euclideanCoordEquiv κ = (EuclideanSpace.equiv (∀ i, κ i) ℝ).symm := rfl
+
 /-- Over a field `K`, the `K`-linear span of `coordPuncturedSegre K κ` equals the entire coordinate
 array space. -/
 @[simp]
@@ -502,28 +563,35 @@ section SegreAndRankTwoDimensions
 /-- Dimension $1 + \sum_{i \in \iota} (|\kappa_i| - 1)$ of the punctured Segre cone. -/
 def segreDim {ι : Type*} [Fintype ι] (κ : ι → Type*) [∀ i, Fintype (κ i)] : ℕ :=
   1 + ∑ i : ι, (Fintype.card (κ i) - 1)
+
 /-- Unfolding definition of `PiTensorProduct.segreDim`. -/
 theorem segreDim_def {ι : Type*} [Fintype ι] (κ : ι → Type*) [∀ i, Fintype (κ i)] :
     segreDim κ = 1 + ∑ i : ι, (Fintype.card (κ i) - 1) := rfl
+
 /-- For `K` factors of uniform size `S`, `segreDim` equals `K * (S - 1) + 1`. -/
 @[simp]
 theorem segreDim_const (K S : ℕ) : segreDim (fun _ : Fin K ↦ Fin S) = K * (S - 1) + 1 := by
   simp [segreDim, Nat.add_comm]
+
 /-- A multi-index `p` is axial relative to `p₀` if `p` differs from `p₀` in at most one slot. -/
 def IsAxialIndex {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, DecidableEq (κ i)]
     (p₀ p : ∀ i, κ i) : Prop := (Finset.univ.filter fun i ↦ p i ≠ p₀ i).card ≤ 1
+
 /-- Membership characterization of `PiTensorProduct.IsAxialIndex`. -/
 @[simp, grind =]
 theorem isAxialIndex_iff {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, DecidableEq (κ i)]
     {p₀ p : ∀ i, κ i} :
     IsAxialIndex p₀ p ↔ (Finset.univ.filter fun i ↦ p i ≠ p₀ i).card ≤ 1 := Iff.rfl
+
 /-- Decidability instance for `PiTensorProduct.IsAxialIndex`. -/
 instance instDecidablePredIsAxialIndex {ι : Type*} [Fintype ι] {κ : ι → Type*}
     [∀ i, DecidableEq (κ i)] (p₀ : ∀ i, κ i) : DecidablePred (IsAxialIndex p₀) :=
   fun _ ↦ inferInstanceAs (Decidable (_ ≤ 1))
+
 /-- Every anchor multi-index `p₀` is axial relative to itself. -/
 theorem isAxialIndex_self {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, DecidableEq (κ i)]
     (p₀ : ∀ i, κ i) : IsAxialIndex p₀ p₀ := by simp [IsAxialIndex]
+
 /-- Updating `p₀` in a single slot `i` yields an axial multi-index. -/
 theorem isAxialIndex_update {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι → Type*}
     [∀ i, DecidableEq (κ i)] (p₀ : ∀ i, κ i) (i : ι) (c : κ i) :
@@ -534,6 +602,7 @@ theorem isAxialIndex_update {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι 
   rw [Finset.mem_singleton]
   by_contra hne
   exact hj.2 (Function.update_of_ne hne c p₀)
+
 /-- Every axial multi-index either equals `p₀` or updates `p₀` at a single slot. -/
 theorem eq_or_exists_update_of_isAxialIndex {ι : Type*} [Fintype ι] [DecidableEq ι]
     {κ : ι → Type*} [∀ i, DecidableEq (κ i)] {p₀ p : ∀ i, κ i} (hp : IsAxialIndex p₀ p) :
@@ -549,6 +618,7 @@ theorem eq_or_exists_update_of_isAxialIndex {ι : Type*} [Fintype ι] [Decidable
       by_contra hj
       exact absurd hp (not_le.mpr
         (Finset.one_lt_card.mpr ⟨i, by simp [hi], j, by simp [hj], Ne.symm hji⟩))
+
 /-- The cardinality of the subtype of axial multi-indices around `p₀` equals `segreDim κ`. -/
 theorem card_axialIndex_eq_segreDim {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι → Type*}
     [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] (p₀ : ∀ i, κ i) :
@@ -588,6 +658,7 @@ theorem card_axialIndex_eq_segreDim {ι : Type*} [Fintype ι] [DecidableEq ι] {
     exact hci this.symm
   rw [hS, Finset.card_insert_of_notMem hp₀_notMem, Finset.card_biUnion hdisj]
   simp [B, segreDim, Nat.add_comm]
+
 /-- Ambient bound `segreDim κ ≤ ∏ i, Fintype.card (κ i)` when every factor index set is nonempty. -/
 theorem segreDim_le_prod_card {ι : Type*} [Fintype ι] {κ : ι → Type*}
     [∀ i, Fintype (κ i)] [∀ i, Nonempty (κ i)] :
@@ -596,29 +667,36 @@ theorem segreDim_le_prod_card {ι : Type*} [Fintype ι] {κ : ι → Type*}
   let p₀ : ∀ i, κ i := fun i ↦ Classical.arbitrary (κ i)
   rw [← card_axialIndex_eq_segreDim p₀, ← Fintype.card_pi]
   exact Fintype.card_subtype_le _
+
 /-- Expected smooth dimension of the rank-at-most-two secant locus $\Sigma_2(\kappa)$:
 `∑ i, 2 * (Fintype.card (κ i) - 1)` when `Fintype.card ι = 2`, and `2 * segreDim κ` otherwise. -/
 def rankTwoDim {ι : Type*} [Fintype ι] (κ : ι → Type*) [∀ i, Fintype (κ i)] : ℕ :=
   if Fintype.card ι = 2 then ∑ i : ι, 2 * (Fintype.card (κ i) - 1) else 2 * segreDim κ
+
 /-- Unfolding definition of `PiTensorProduct.rankTwoDim`. -/
 theorem rankTwoDim_def {ι : Type*} [Fintype ι] (κ : ι → Type*) [∀ i, Fintype (κ i)] :
     rankTwoDim κ =
       if Fintype.card ι = 2 then ∑ i : ι, 2 * (Fintype.card (κ i) - 1) else 2 * segreDim κ := rfl
+
 /-- Formula for `PiTensorProduct.rankTwoDim` when `Fintype.card ι = 2`. -/
 theorem rankTwoDim_of_card_eq_two {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (hι : Fintype.card ι = 2) : rankTwoDim κ = ∑ i : ι, 2 * (Fintype.card (κ i) - 1) := by
   simp [rankTwoDim, hι]
+
 /-- Formula for `PiTensorProduct.rankTwoDim` when `Fintype.card ι ≠ 2`. -/
 theorem rankTwoDim_of_card_ne_two {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (hι : Fintype.card ι ≠ 2) : rankTwoDim κ = 2 * segreDim κ := by simp [rankTwoDim, hι]
+
 /-- For `2` factors of uniform size `S`, `rankTwoDim` equals `4 * (S - 1)`. -/
 @[simp]
 theorem rankTwoDim_const_two (S : ℕ) : rankTwoDim (fun _ : Fin 2 ↦ Fin S) = 4 * (S - 1) := by
   simp [rankTwoDim]; omega
+
 /-- For `K ≠ 2` factors of uniform size `S`, `rankTwoDim` equals `2 * K * (S - 1) + 2`. -/
 theorem rankTwoDim_const_of_ne_two {K : ℕ} (hK : K ≠ 2) (S : ℕ) :
     rankTwoDim (fun _ : Fin K ↦ Fin S) = 2 * K * (S - 1) + 2 := by
   rw [rankTwoDim_of_card_ne_two (by simpa using hK), segreDim_const]; ring
+
 /-- Ambient dimension bound `rankTwoDim κ ≤ ∏ i, Fintype.card (κ i)` when `2 ≤ Fintype.card ι` and
 `2 ≤ Fintype.card (κ i)` for all `i : ι`. -/
 theorem rankTwoDim_le_prod_card {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, Fintype (κ i)]
@@ -684,11 +762,13 @@ theorem rankTwoDim_le_prod_card {ι : Type*} [Fintype ι] {κ : ι → Type*} [�
         rw [hkr, hk]; nlinarith
     have hfull := hind (Finset.univ \ T₃) disjoint_sdiff_self_right
     rwa [Finset.union_sdiff_of_subset (Finset.subset_univ _)] at hfull
+
 /-- Standard rank-two coordinate tensor $P(e_a) + P(e_b)$ associated to multi-indices
 `a b : ∀ i, κ i`. -/
 def stdRankTwo (R : Type*) [CommSemiring R] {ι : Type*} [Fintype ι] (κ : ι → Type*)
     [∀ i, DecidableEq (κ i)] (a b : ∀ i, κ i) : (∀ i, κ i) → R :=
   coordSegreMap R κ (fun i ↦ Pi.single (a i) 1) + coordSegreMap R κ (fun i ↦ Pi.single (b i) 1)
+
 /-- Coordinate evaluation formula for `PiTensorProduct.stdRankTwo`. -/
 @[simp, grind =]
 theorem stdRankTwo_apply {R : Type*} [CommSemiring R] {ι : Type*} [Fintype ι] {κ : ι → Type*}
@@ -696,6 +776,7 @@ theorem stdRankTwo_apply {R : Type*} [CommSemiring R] {ι : Type*} [Fintype ι] 
     stdRankTwo R κ a b p =
       (∏ i, Pi.single (M := fun _ ↦ R) (a i) 1 (p i)) +
         ∏ i, Pi.single (M := fun _ ↦ R) (b i) 1 (p i) := rfl
+
 /-- Unfolding definition of `PiTensorProduct.stdRankTwo`. -/
 theorem stdRankTwo_def (R : Type*) [CommSemiring R] {ι : Type*} [Fintype ι] (κ : ι → Type*)
     [∀ i, DecidableEq (κ i)] (a b : ∀ i, κ i) :
@@ -715,11 +796,13 @@ variable (R) in
 /-- Single-slot `R`-linear insertion `v ↦ ⨂ₜ[R] j, Function.update h i v j` along `h : ∀ i, M i`. -/
 def segreSlotLinear (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) (i : ι) : M i →ₗ[R] ⨂[R] j, M j := (tprod R).toLinearMap h i
+
 /-- Evaluation formula for `PiTensorProduct.segreSlotLinear`. -/
 @[simp, grind =]
 theorem segreSlotLinear_apply {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) (i : ι) (v : M i) :
     segreSlotLinear R M h i v = ⨂ₜ[R] j, Function.update h i v j := rfl
+
 /-- Unfolding definition of `PiTensorProduct.segreSlotLinear`. -/
 theorem segreSlotLinear_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) (i : ι) : segreSlotLinear R M h i = (tprod R).toLinearMap h i := rfl
@@ -731,30 +814,36 @@ variable (R) in
 def segreDifferential (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) : (∀ i, M i) →ₗ[R] ⨂[R] j, M j :=
   ∑ i : ι, (segreSlotLinear R M h i).comp (LinearMap.proj i)
+
 /-- Evaluation formula for `PiTensorProduct.segreDifferential`. -/
 @[simp, grind =]
 theorem segreDifferential_apply {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h w : ∀ i, M i) :
     segreDifferential R M h w = ∑ i : ι, ⨂ₜ[R] j, Function.update h i (w i) j := by
   simp [segreDifferential]
+
 /-- Unfolding definition of `PiTensorProduct.segreDifferential`. -/
 theorem segreDifferential_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) :
     segreDifferential R M h = ∑ i : ι, (segreSlotLinear R M h i).comp (LinearMap.proj i) := rfl
+
 variable (R) in
 /-- Terracini's algebraic tangent subspace $\widehat{T}_{P(h)} \Sigma_{1,*} = \mathrm{range}(dP_h)$
 inside `⨂[R] j, M j`. -/
 def segreTangentSubspace (M : ι → Type*) [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (h : ∀ i, M i) : Submodule R (⨂[R] j, M j) := LinearMap.range (segreDifferential R M h)
+
 /-- Membership characterization of `PiTensorProduct.segreTangentSubspace`. -/
 @[simp, grind =]
 theorem mem_segreTangentSubspace_iff {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] {h : ∀ i, M i} {T : ⨂[R] j, M j} :
     T ∈ segreTangentSubspace R M h ↔ ∃ w : ∀ i, M i, segreDifferential R M h w = T := Iff.rfl
+
 /-- Unfolding definition of `PiTensorProduct.segreTangentSubspace`. -/
 theorem segreTangentSubspace_def (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
     [∀ i, Module R (M i)] (h : ∀ i, M i) :
     segreTangentSubspace R M h = LinearMap.range (segreDifferential R M h) := rfl
+
 /-- Kernel of `PiTensorProduct.segreDifferential` at `h ∈ NonzeroFactors V` over a field `K`:
 `dP_h(w) = 0` iff `w i = μ i • h i` for scalars `μ : ι → K` summing to `0`. -/
 theorem mem_ker_segreDifferential_iff {K : Type*} [Field K] {V : ι → Type*}
@@ -804,6 +893,7 @@ theorem mem_ker_segreDifferential_iff {K : Type*} [Field K] {V : ι → Type*}
         rw [hμ i, (tprod K).map_update_smul h i (μ i) (h i), RingHom.id_apply,
           Function.update_eq_self]
     simp_rw [hterm, ← Finset.sum_smul, hsum, zero_smul]
+
 /-- Algebraic Terracini dimension formula over a field `K` and a nonempty finite index type `ι`:
 for `h ∈ NonzeroFactors V`, `Module.finrank K (segreTangentSubspace K V h) =
 1 + ∑ i : ι, (Module.finrank K (V i) - 1)`. -/
@@ -862,6 +952,7 @@ variable (R) in
 noncomputable def coordSegreDifferential (κ : ι → Type*) [∀ i, Finite (κ i)]
     (h : ∀ i, κ i → R) : (∀ i, κ i → R) →ₗ[R] ((∀ i, κ i) → R) :=
   (piFunEquiv (R := R) κ).toLinearMap.comp (segreDifferential R (fun i ↦ κ i → R) h)
+
 /-- Evaluation formula for `PiTensorProduct.coordSegreDifferential`. -/
 @[simp, grind =]
 theorem coordSegreDifferential_apply {κ : ι → Type*} [∀ i, Finite (κ i)]
@@ -869,6 +960,7 @@ theorem coordSegreDifferential_apply {κ : ι → Type*} [∀ i, Finite (κ i)]
     coordSegreDifferential R κ h w p =
       ∑ i : ι, coordSegreMap R κ (Function.update h i (w i)) p := by
   simp [coordSegreDifferential, map_sum]
+
 /-- Unfolding definition of `PiTensorProduct.coordSegreDifferential`. -/
 theorem coordSegreDifferential_def (κ : ι → Type*) [∀ i, Finite (κ i)] (h : ∀ i, κ i → R) :
     coordSegreDifferential R κ h =
@@ -885,11 +977,13 @@ theorem exists_nontrivial_nonzeroFactors :
     ∃ h : Fin 2 → Fin 2 → ℝ,
       Nontrivial (Fin 2 → Fin 2 → ℝ) ∧ h ∈ NonzeroFactors (fun _ : Fin 2 ↦ Fin 2 → ℝ) :=
   ⟨fun _ _ ↦ 1, inferInstance, fun _ h0 ↦ one_ne_zero (congrFun h0 0)⟩
+
 /-- Negative non-tautology witness on `Fin 2 → Fin 2 → ℝ` for `PiTensorProduct.NonzeroFactors`. -/
 theorem exists_nontrivial_not_nonzeroFactors :
     ∃ h : Fin 2 → Fin 2 → ℝ,
       Nontrivial (Fin 2 → Fin 2 → ℝ) ∧ h ∉ NonzeroFactors (fun _ : Fin 2 ↦ Fin 2 → ℝ) :=
   ⟨0, inferInstance, fun h0 ↦ h0 0 rfl⟩
+
 /-- Positive non-vacuity witness on `Fin 2 → ℝ` for `PiTensorProduct.SegreScaleEquiv` with distinct
 reciprocal-scaled tuples `(2, 1/2)` and `(1, 1)`. -/
 theorem exists_nontrivial_segreScaleEquiv :
@@ -902,6 +996,7 @@ theorem exists_nontrivial_segreScaleEquiv :
     have h0 := congrFun heq 0
     simp [h, g] at h0
   · simp [Fin.prod_univ_two, h]
+
 /-- Negative non-tautology witness on `Fin 2 → ℝ` for `PiTensorProduct.SegreScaleEquiv`. -/
 theorem exists_nontrivial_not_segreScaleEquiv :
     ∃ h g : Fin 2 → ℝ,
@@ -914,6 +1009,7 @@ theorem exists_nontrivial_not_segreScaleEquiv :
   have h1 : (1 : ℝ) = μ 1 := by simpa [h, g] using hμ 1
   rw [Fin.prod_univ_two, ← h0, ← h1] at hprod
   norm_num at hprod
+
 /-- Positive non-vacuity witness on `⨂[ℝ] _ : Fin 2, (Fin 2 → ℝ)` for
 `PiTensorProduct.HasTensorRankAtMost` at rank `1`. -/
 theorem exists_nontrivial_hasTensorRankAtMost_one :
@@ -923,6 +1019,7 @@ theorem exists_nontrivial_hasTensorRankAtMost_one :
   let T : ⨂[ℝ] _ : Fin 2, (Fin 2 → ℝ) := ⨂ₜ[ℝ] _ : Fin 2, fun _ : Fin 2 ↦ (1 : ℝ)
   have hT_ne : T ≠ 0 := tprod_ne_zero_pi_tensor_product fun _ h0 ↦ one_ne_zero (congrFun h0 0)
   exact ⟨T, ⟨⟨T, 0, hT_ne⟩⟩, hT_ne, ⟨fun _ _ _ ↦ 1, by simp [T]⟩⟩
+
 /-- Negative non-tautology witness for `PiTensorProduct.HasTensorRankAtMost` at rank `1`: the
 `2 × 2` identity tensor `e₀ ⊗ e₀ + e₁ ⊗ e₁` does not have tensor rank at most `1`. -/
 theorem exists_nontrivial_not_hasTensorRankAtMost_one :
@@ -955,6 +1052,7 @@ theorem exists_nontrivial_not_hasTensorRankAtMost_one :
   rcases mul_eq_zero.mp (by linarith : g 0 0 * g 1 1 = 0) with h | h
   · linarith [show g 0 0 * g 1 0 = 0 by rw [h, zero_mul]]
   · linarith [show g 0 1 * g 1 1 = 0 by rw [h, mul_zero]]
+
 /-- Positive non-vacuity witness on `Fin 2 → Fin 2` for `PiTensorProduct.IsAxialIndex` with distinct
 multi-indices `(0, 0)` and `(1, 0)`. -/
 theorem exists_nontrivial_isAxialIndex :
@@ -968,6 +1066,7 @@ theorem exists_nontrivial_isAxialIndex :
     simp [p, p₀] at h0
   · rw [isAxialIndex_iff]
     decide
+
 /-- Negative non-tautology witness on `Fin 2 → Fin 2` for `PiTensorProduct.IsAxialIndex` with
 `(0, 0)` and `(1, 1)`. -/
 theorem exists_nontrivial_not_isAxialIndex :

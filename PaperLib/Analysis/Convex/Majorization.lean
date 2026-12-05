@@ -82,7 +82,9 @@ def decSort (x : Fin n → α) : Fin n → α :=
   incSort x ∘ Fin.rev
 
 theorem incSort_def (x : Fin n → α) : incSort x = x ∘ Tuple.sort x := by rw [incSort]
+
 theorem decSort_def (x : Fin n → α) : decSort x = incSort x ∘ Fin.rev := by rw [decSort]
+
 theorem decSort_eq_incSort_rev (x : Fin n → α) : decSort x = incSort x ∘ Fin.rev := decSort_def x
 
 theorem decSort_eq_comp_sortDesc (x : Fin n → α) : decSort x = x ∘ Tuple.sortDesc x := by

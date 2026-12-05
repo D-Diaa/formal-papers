@@ -52,6 +52,7 @@ def normalizerInvConjAut (P : Subgroup G) {n : G}
 @[simp, grind =] theorem coe_normalizerInvConjAut_apply (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (u : P) :
     (normalizerInvConjAut P hn u : G) = n⁻¹ * (u : G) * n := rfl
+
 @[simp, grind =] theorem coe_normalizerInvConjAut_symm_apply (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (u : P) :
     ((normalizerInvConjAut P hn).symm u : G) = n * (u : G) * n⁻¹ := rfl
@@ -326,6 +327,7 @@ def resConjSymmIso (n : G) (X : Rep.{u} k G) :
 
 @[simp, grind =] theorem resConjSymmIso_hom_apply (n : G) (X : Rep.{u} k G) (x : X) :
     (resConjSymmIso n X).hom.hom x = X.ρ n x := rfl
+
 @[simp, grind =] theorem resConjSymmIso_inv_apply (n : G) (X : Rep.{u} k G) (x : X) :
     (resConjSymmIso n X).inv.hom x = X.ρ n⁻¹ x := rfl
 
@@ -338,6 +340,7 @@ abbrev normalizerConj (P : Subgroup G) {n : G}
 theorem normalizerConj_def (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (V : Rep.{u} k P) :
     normalizerConj P hn V = Rep.res (Subgroup.normalizerInvConjAut P hn).toMonoidHom V := rfl
+
 /-- `Rep.normalizerConj` preserves indecomposability in `Rep k P`. -/
 theorem indecomposable_normalizerConj_iff (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (V : Rep.{u} k P) :
@@ -383,6 +386,7 @@ def normalizerConjResIso (P : Subgroup G) {n : G}
 @[simp, grind =] theorem normalizerConjResIso_hom_apply (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (M : Rep.{u} k G) (m : M) :
     (normalizerConjResIso P hn M).hom.hom m = M.ρ n m := rfl
+
 @[simp, grind =] theorem normalizerConjResIso_inv_apply (P : Subgroup G) {n : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G)) (M : Rep.{u} k G) (m : M) :
     (normalizerConjResIso P hn M).inv.hom m = M.ρ n⁻¹ m := rfl
@@ -411,6 +415,7 @@ def IsGreenSource (P : Subgroup G) (M : Rep.{u} k G) (V : Rep.{u} k P) : Prop :=
 theorem isGreenSource_def (P : Subgroup G) (M : Rep.{u} k G) (V : Rep.{u} k P) :
     IsGreenSource P M V =
       (M.IsGreenVertex P ∧ Indecomposable V ∧ Nonempty (Retract M (Rep.ind P.subtype V))) := rfl
+
 @[simp, grind =] theorem isGreenSource_iff {P : Subgroup G} {M : Rep.{u} k G} {V : Rep.{u} k P} :
     IsGreenSource P M V ↔
       M.IsGreenVertex P ∧ Indecomposable V ∧ Nonempty (Retract M (Rep.ind P.subtype V)) := Iff.rfl
@@ -515,6 +520,7 @@ abbrev mackeyOffDiag (H N : Subgroup G) [Finite G] (V : Rep.{u} k H) : Rep.{u} k
 theorem mackeyOffDiag_def (H N : Subgroup G) [Finite G] (V : Rep.{u} k H) :
     mackeyOffDiag H N V = biproduct (Subtype.restrict (· ≠ DoubleCoset.mk N H (1 : G))
       fun d : DoubleCoset.Quotient (N : Set G) (H : Set G) ↦ Rep.mackeySummand H N d.out V) := rfl
+
 /-- **Mackey off-diagonal splitting**: for `Q ≤ N ≤ G` and `V : Rep k Q`, `Rep.res N (Rep.ind Q V)`
 splits into `Rep.ind (Q.subgroupOf N) V ⊞ Rep.mackeyOffDiag Q N V`. -/
 def resIndMackeyOffDiagIso {Q N : Subgroup G} [Finite G] (hQN : Q ≤ N) (V : Rep.{u} k Q) :

@@ -625,19 +625,25 @@ decreasing_by
 @[simp] theorem substSim_output (σ : Name → Name) (x y z : Name) :
     substSim σ (_root_.APCP.Proc.output x y z : Proc Name Label RecVar) =
       .output (σ x) (σ y) (σ z) := by rw [substSim]
+
 @[simp] theorem substSim_select (σ : Name → Name) (x z : Name) (l : Label) :
     substSim σ (_root_.APCP.Proc.select x z l : Proc Name Label RecVar) =
       .select (σ x) (σ z) l := by rw [substSim]
+
 @[simp] theorem substSim_par (σ : Name → Name) (P Q : Proc Name Label RecVar) :
     substSim σ (.par P Q) = .par (substSim σ P) (substSim σ Q) := by rw [substSim]
+
 @[simp] theorem substSim_nil (σ : Name → Name) :
     substSim σ (_root_.APCP.Proc.nil : Proc Name Label RecVar) = .nil := by rw [substSim]
+
 @[simp] theorem substSim_fwd (σ : Name → Name) (x y : Name) :
     substSim σ (_root_.APCP.Proc.fwd x y : Proc Name Label RecVar) =
       .fwd (σ x) (σ y) := by rw [substSim]
+
 @[simp] theorem substSim_recDef (σ : Name → Name) (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     substSim σ (.recDef X zs P) = .recDef X (zs.map σ) (substSim σ P) := by rw [substSim]
+
 @[simp] theorem substSim_recCall (σ : Name → Name) (X : RecVar) (args : List Name) :
     substSim σ (_root_.APCP.Proc.recCall X args : Proc Name Label RecVar) =
       .recCall X (args.map σ) := by rw [substSim]
@@ -906,8 +912,10 @@ theorem substListFn_def (news olds : List Name) (z : Name) :
 
 @[simp] theorem substListFn_nil_left (olds : List Name) (z : Name) :
     substListFn [] olds z = z := by rw [substListFn]
+
 @[simp] theorem substListFn_nil_right (news : List Name) (z : Name) :
     substListFn news [] z = z := by cases news <;> simp [substListFn]
+
 @[simp] theorem substListFn_cons (n : Name) (ns : List Name) (o : Name) (os : List Name)
     (z : Name) : substListFn (n :: ns) (o :: os) z =
       if z = o then n else substListFn ns os z := by rw [substListFn]
@@ -955,23 +963,29 @@ theorem substName_def (new old : Name) (P : Proc Name Label RecVar) :
     substName new old (_root_.APCP.Proc.output x y z : Proc Name Label RecVar) =
       .output (if x = old then new else x) (if y = old then new else y)
         (if z = old then new else z) := by simp [substName]
+
 @[simp] theorem substName_select (new old x z : Name) (l : Label) :
     substName new old (_root_.APCP.Proc.select x z l : Proc Name Label RecVar) =
       .select (if x = old then new else x) (if z = old then new else z) l := by
   simp [substName]
+
 @[simp] theorem substName_par (new old : Name) (P Q : Proc Name Label RecVar) :
     substName new old (.par P Q) =
       .par (substName new old P) (substName new old Q) := by simp [substName]
+
 @[simp] theorem substName_nil (new old : Name) :
     substName new old (_root_.APCP.Proc.nil : Proc Name Label RecVar) = .nil := by
   simp [substName]
+
 @[simp] theorem substName_fwd (new old x y : Name) :
     substName new old (_root_.APCP.Proc.fwd x y : Proc Name Label RecVar) =
       .fwd (if x = old then new else x) (if y = old then new else y) := by simp [substName]
+
 @[simp] theorem substName_recDef (new old : Name) (X : RecVar) (zs : List Name)
     (P : Proc Name Label RecVar) :
     substName new old (.recDef X zs P) = .recDef X
       (zs.map fun z ↦ if z = old then new else z) (substName new old P) := by simp [substName]
+
 @[simp] theorem substName_recCall (new old : Name) (X : RecVar) (args : List Name) :
     substName new old (_root_.APCP.Proc.recCall X args : Proc Name Label RecVar) =
       .recCall X (args.map fun z ↦ if z = old then new else z) := by simp [substName]
@@ -1091,23 +1105,29 @@ decreasing_by
     (body : Proc Name Label RecVar) (x y z : Name) :
     unfoldRec (_root_.APCP.Proc.output x y z : Proc Name Label RecVar) X params body =
       .output x y z := by rw [unfoldRec]
+
 @[simp] theorem unfoldRec_select (X : RecVar) (params : List Name)
     (body : Proc Name Label RecVar) (x z : Name) (l : Label) :
     unfoldRec (_root_.APCP.Proc.select x z l : Proc Name Label RecVar) X params body =
       .select x z l := by rw [unfoldRec]
+
 @[simp] theorem unfoldRec_par (X : RecVar) (params : List Name) (body : Proc Name Label RecVar)
     (P Q : Proc Name Label RecVar) : unfoldRec (.par P Q) X params body =
       .par (unfoldRec P X params body) (unfoldRec Q X params body) := by rw [unfoldRec]
+
 @[simp] theorem unfoldRec_nil (X : RecVar) (params : List Name) (body : Proc Name Label RecVar) :
     unfoldRec (_root_.APCP.Proc.nil : Proc Name Label RecVar) X params body = .nil := by
   rw [unfoldRec]
+
 @[simp] theorem unfoldRec_fwd (X : RecVar) (params : List Name) (body : Proc Name Label RecVar)
     (x y : Name) : unfoldRec (_root_.APCP.Proc.fwd x y : Proc Name Label RecVar) X params body =
       .fwd x y := by rw [unfoldRec]
+
 @[simp] theorem unfoldRec_recDef (X : RecVar) (params : List Name) (body : Proc Name Label RecVar)
     (Y : RecVar) (zs : List Name) (Q : Proc Name Label RecVar) :
     unfoldRec (.recDef Y zs Q) X params body = if Y = X then .recDef Y zs Q
       else .recDef Y zs (unfoldRec Q X params body) := by rw [unfoldRec]
+
 @[simp] theorem unfoldRec_recCall (X : RecVar) (params : List Name)
     (body : Proc Name Label RecVar) (Y : RecVar) (args : List Name) :
     unfoldRec (_root_.APCP.Proc.recCall Y args : Proc Name Label RecVar) X params body =

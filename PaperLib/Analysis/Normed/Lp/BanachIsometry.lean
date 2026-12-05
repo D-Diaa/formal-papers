@@ -305,9 +305,11 @@ def permSignAut (ι : Type*) : Equiv.Perm ι →* MulAut (ι → ℤˣ) where
 /-- Unfolding `permSignAut` on a sign family. -/
 theorem permSignAut_def (ι : Type*) (σ : Equiv.Perm ι) (ε : ι → ℤˣ) :
     permSignAut ι σ ε = fun j ↦ ε (σ⁻¹ j) := by rfl
+
 /-- Evaluation of `permSignAut` at a coordinate `j`. -/
 @[simp, grind =] theorem permSignAut_apply {ι : Type*} (σ : Equiv.Perm ι) (ε : ι → ℤˣ) (j : ι) :
     permSignAut ι σ ε j = ε (σ⁻¹ j) := by rfl
+
 /-- Evaluation of `(permSignAut ι σ).symm` at a coordinate `j`. -/
 @[simp, grind =] theorem permSignAut_symm_apply {ι : Type*} (σ : Equiv.Perm ι) (ε : ι → ℤˣ)
     (j : ι) : (permSignAut ι σ).symm ε j = ε (σ j) := by rfl
@@ -365,10 +367,12 @@ noncomputable def signedPermLinearIsometry (ε : ι → ℤˣ) (σ : Equiv.Perm 
 theorem signedPermLinearIsometry_def (ε : ι → ℤˣ) (σ : Equiv.Perm ι)
     (x : lp (fun _ : ι ↦ ℝ) p) :
     (signedPermLinearIsometry p ε σ x : ι → ℝ) = fun j ↦ (ε j : ℤ) • x (σ⁻¹ j) := by rfl
+
 /-- Coordinate evaluation of `signedPermLinearIsometry`. -/
 @[simp, grind =] theorem signedPermLinearIsometry_apply (ε : ι → ℤˣ) (σ : Equiv.Perm ι)
     (x : lp (fun _ : ι ↦ ℝ) p) (j : ι) :
     signedPermLinearIsometry p ε σ x j = (ε j : ℤ) • x (σ⁻¹ j) := by rfl
+
 /-- Coordinate evaluation of `(signedPermLinearIsometry p ε σ).symm`. -/
 @[simp, grind =] theorem signedPermLinearIsometry_symm_apply (ε : ι → ℤˣ) (σ : Equiv.Perm ι)
     (y : lp (fun _ : ι ↦ ℝ) p) (i : ι) :
@@ -408,6 +412,7 @@ noncomputable def signedPermHom (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
 theorem signedPermHom_def (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (g : (ι → ℤˣ) ⋊[permSignAut ι] Equiv.Perm ι) :
     signedPermHom ι p g = signedPermLinearIsometry p g.left g.right := by rfl
+
 /-- Evaluation of `signedPermHom` on a semidirect-product element. -/
 @[simp, grind =] theorem signedPermHom_apply {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (g : (ι → ℤˣ) ⋊[permSignAut ι] Equiv.Perm ι) :
@@ -556,10 +561,12 @@ noncomputable def banachLampertiEquiv (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤
 theorem banachLampertiEquiv_def (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp2 : p ≠ 2) :
     (banachLampertiEquiv ι p hp_top hp2 : _ → _) = signedPermHom ι p := by rfl
+
 /-- Evaluation of `banachLampertiEquiv` on a semidirect-product element. -/
 @[simp, grind =] theorem banachLampertiEquiv_apply {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp2 : p ≠ 2) (g : (ι → ℤˣ) ⋊[permSignAut ι] Equiv.Perm ι) :
     banachLampertiEquiv ι p hp_top hp2 g = signedPermLinearIsometry p g.left g.right := by rfl
+
 /-- Underlying `MonoidHom` of `banachLampertiEquiv`. -/
 @[grind =] theorem banachLampertiEquiv_toMonoidHom (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp2 : p ≠ 2) :
@@ -574,6 +581,7 @@ noncomputable def signLinearIsometryHom (ι : Type*) (p : ℝ≥0∞) [Fact (1 �
 /-- Unfolding `signLinearIsometryHom`. -/
 theorem signLinearIsometryHom_def (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     signLinearIsometryHom ι p = (signedPermHom ι p).comp SemidirectProduct.inl := by rfl
+
 /-- Evaluation of `signLinearIsometryHom` on a sign family `ε`. -/
 @[simp, grind =] theorem signLinearIsometryHom_apply {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (ε : ι → ℤˣ) : signLinearIsometryHom ι p ε = signedPermLinearIsometry p ε 1 := by rfl
@@ -587,6 +595,7 @@ noncomputable def permLinearIsometryHom (ι : Type*) (p : ℝ≥0∞) [Fact (1 �
 /-- Unfolding `permLinearIsometryHom`. -/
 theorem permLinearIsometryHom_def (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     permLinearIsometryHom ι p = (signedPermHom ι p).comp SemidirectProduct.inr := by rfl
+
 /-- Evaluation of `permLinearIsometryHom` on a permutation `σ`. -/
 @[simp, grind =] theorem permLinearIsometryHom_apply {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (σ : Equiv.Perm ι) : permLinearIsometryHom ι p σ = signedPermLinearIsometry p 1 σ := by rfl
@@ -603,12 +612,14 @@ theorem permProjHom_def (ι : Type*) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top :
     permProjHom ι p hp_top hp2 =
       SemidirectProduct.rightHom.comp (banachLampertiEquiv ι p hp_top hp2).symm.toMonoidHom := by
   rfl
+
 /-- `permProjHom` extracts the right coordinate along `banachLampertiEquiv`. -/
 @[grind =] theorem permProjHom_banachLampertiEquiv {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp2 : p ≠ 2) (g : (ι → ℤˣ) ⋊[permSignAut ι] Equiv.Perm ι) :
     permProjHom ι p hp_top hp2 (banachLampertiEquiv ι p hp_top hp2 g) = g.right := by
   rw [permProjHom_def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.symm_apply_apply, SemidirectProduct.rightHom_eq_right]
+
 /-- `permProjHom` recovers `σ` from `signedPermLinearIsometry p ε σ`. -/
 @[simp, grind =] theorem permProjHom_signedPermLinearIsometry {ι : Type*} (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp2 : p ≠ 2) (ε : ι → ℤˣ) (σ : Equiv.Perm ι) :
@@ -743,14 +754,17 @@ noncomputable def givensRotationLinearIsometry :
 @[simp, grind =] theorem givensRotationLinearIsometry_apply_zero (x : lp (fun _ : ℤ ↦ ℝ) 2) :
     givensRotationLinearIsometry x 0 = (Real.sqrt 2)⁻¹ * (x 0 - x 1) := by
   change givensLinearMap 1 x 0 = _; rw [givensLinearMap_apply_zero]; ring
+
 /-- Coordinate `1` formula for `givensRotationLinearIsometry`. -/
 @[simp, grind =] theorem givensRotationLinearIsometry_apply_one (x : lp (fun _ : ℤ ↦ ℝ) 2) :
     givensRotationLinearIsometry x 1 = (Real.sqrt 2)⁻¹ * (x 0 + x 1) := by
   change givensLinearMap 1 x 1 = _; rw [givensLinearMap_apply_one]; ring
+
 /-- Outside `{0, 1}`, `givensRotationLinearIsometry` acts as the identity. -/
 theorem givensRotationLinearIsometry_apply_of_ne (x : lp (fun _ : ℤ ↦ ℝ) 2)
     {k : ℤ} (hk0 : k ≠ 0) (hk1 : k ≠ 1) : givensRotationLinearIsometry x k = x k :=
   givensLinearMap_apply_of_ne 1 x hk0 hk1
+
 /-- Explicit coordinate formula for `givensRotationLinearIsometry`. -/
 theorem givensRotationLinearIsometry_def (x : lp (fun _ : ℤ ↦ ℝ) 2) (k : ℤ) :
     givensRotationLinearIsometry x k =

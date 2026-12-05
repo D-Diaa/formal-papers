@@ -81,8 +81,11 @@ theorem deformDenomProd_def {K : Type*} [Field K] {m : ℕ} (k : ℕ)
   unfold deformDenomProd; rfl
 
 private abbrev LaurentAlg (K : Type*) [Semiring K] (m : ℕ) := AddMonoidAlgebra K (Fin m → ℤ)
+
 private abbrev LaurentPS (K : Type*) [Semiring K] (m : ℕ) := PowerSeries (LaurentAlg K m)
+
 private abbrev PolyPS (K : Type*) [CommSemiring K] (m : ℕ) := MvPolynomial (Fin m) (PowerSeries K)
+
 private abbrev BiPoly (R : Type*) [CommSemiring R] (m : ℕ) :=
   MvPolynomial (Fin m) (MvPolynomial (Fin m) R)
 
@@ -518,6 +521,7 @@ private noncomputable def diagEval : BiPoly R m →+* MvPolynomial (Fin m) R :=
   MvPolynomial.eval₂Hom (RingHom.id _) MvPolynomial.X
 
 private lemma diagEval_C (f : MvPolynomial (Fin m) R) : diagEval (C f) = f := by simp [diagEval]
+
 private lemma diagEval_X (j : Fin m) : diagEval (X j : BiPoly R m) = X j := by simp [diagEval]
 
 private lemma diagEval_map_C (f : MvPolynomial (Fin m) R) : diagEval (MvPolynomial.map C f) = f :=

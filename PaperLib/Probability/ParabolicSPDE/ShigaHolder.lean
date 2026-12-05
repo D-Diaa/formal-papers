@@ -656,7 +656,7 @@ theorem shiga_conv_kernel_moment_bound
 
 end KernelConvolutionBound
 
-/-! ### Section 2: Spatial and Temporal `L^{26}` Grid Increment Bounds for `shigaDiscZ` -/
+/-! ### Section 2: Spatial `L^{26}` Grid Increment Bounds for `shigaDiscZ` -/
 
 section GridIncrements
 

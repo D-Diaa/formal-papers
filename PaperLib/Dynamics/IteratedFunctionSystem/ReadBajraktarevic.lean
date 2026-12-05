@@ -96,24 +96,30 @@ variable {ι X E : Type*}
 
 /-- The affine-vertical coupling $(u, z) \mapsto \alpha \cdot z + Q(u)$ on $X \times E$. -/
 def rbVerticalMap [Add E] [SMul ℝ E] (α : ℝ) (Q : X → E) (u : X) (z : E) : E := α • z + Q u
+
 lemma rbVerticalMap_def [Add E] [SMul ℝ E] (α : ℝ) (Q : X → E) :
     rbVerticalMap α Q = fun u z ↦ α • z + Q u := rfl
+
 @[simp, grind =] lemma rbVerticalMap_apply [Add E] [SMul ℝ E] (α : ℝ) (Q : X → E) (u : X) (z : E) :
     rbVerticalMap α Q u z = α • z + Q u := rfl
 
 /-- The affine-vertical skew-product map $w(u, z) := (L(u), \alpha \cdot z + Q(u))$. -/
 def rbSkewMap [Add E] [SMul ℝ E] (L : X → X) (α : ℝ) (Q : X → E) (p : X × E) : X × E :=
   (L p.1, rbVerticalMap α Q p.1 p.2)
+
 lemma rbSkewMap_def [Add E] [SMul ℝ E] (L : X → X) (α : ℝ) (Q : X → E) :
     rbSkewMap L α Q = fun p ↦ (L p.1, rbVerticalMap α Q p.1 p.2) := rfl
+
 @[simp, grind =] lemma rbSkewMap_apply [Add E] [SMul ℝ E] (L : X → X) (α : ℝ) (Q : X → E)
     (p : X × E) : rbSkewMap L α Q p = (L p.1, rbVerticalMap α Q p.1 p.2) := rfl
 
 /-- Local Read–Bajraktarević branch $(T_i f)(x) := \alpha \cdot f(L^{-1}(x)) + Q(L^{-1}(x))$. -/
 def rbBranch [Add E] [SMul ℝ E] (Linv : X → X) (α : ℝ) (Q : X → E) (f : X → E) (x : X) : E :=
   rbVerticalMap α Q (Linv x) (f (Linv x))
+
 lemma rbBranch_def [Add E] [SMul ℝ E] (Linv : X → X) (α : ℝ) (Q : X → E) (f : X → E) :
     rbBranch Linv α Q f = fun x ↦ rbVerticalMap α Q (Linv x) (f (Linv x)) := rfl
+
 @[simp, grind =] lemma rbBranch_apply [Add E] [SMul ℝ E] (Linv : X → X) (α : ℝ) (Q : X → E)
     (f : X → E) (x : X) :
     rbBranch Linv α Q f x = rbVerticalMap α Q (Linv x) (f (Linv x)) := rfl
@@ -123,6 +129,7 @@ lemma rbBranch_def [Add E] [SMul ℝ E] (Linv : X → X) (α : ℝ) (Q : X → E
 noncomputable def rbOperator [Add E] [SMul ℝ E] (D : Set X) (L Linv : ι → X → X) (α : ι → ℝ)
     (Q : ι → X → E) (f : X → E) (x : X) : E :=
   Set.piecewiseCover (fun i ↦ L i '' D) (fun i ↦ rbBranch (Linv i) (α i) (Q i) f) f x
+
 lemma rbOperator_def [Add E] [SMul ℝ E] (D : Set X) (L Linv : ι → X → X) (α : ι → ℝ)
     (Q : ι → X → E) (f : X → E) (x : X) :
     rbOperator D L Linv α Q f x =
@@ -130,8 +137,10 @@ lemma rbOperator_def [Add E] [SMul ℝ E] (D : Set X) (L Linv : ι → X → X) 
 
 /-- Strict vertical contractivity $|\alpha_i| < 1$ for every index $i \in \iota$. -/
 def IsRBVerticallyContractive (α : ι → ℝ) : Prop := ∀ i : ι, |α i| < 1
+
 lemma isRBVerticallyContractive_def (α : ι → ℝ) :
     IsRBVerticallyContractive α = ∀ i : ι, |α i| < 1 := rfl
+
 @[simp, grind =] lemma isRBVerticallyContractive_iff {α : ι → ℝ} :
     IsRBVerticallyContractive α ↔ ∀ i : ι, |α i| < 1 := Iff.rfl
 
@@ -143,10 +152,12 @@ lemma IsRBVerticallyContractive.abs_lt_one {α : ι → ℝ} (hα : IsRBVertical
 noncomputable def rbMaxScale [Finite ι] (α : ι → ℝ) : ℝ≥0 :=
   let : Fintype ι := Fintype.ofFinite ι
   Finset.univ.sup fun i : ι ↦ ⟨|α i|, abs_nonneg (α i)⟩
+
 lemma rbMaxScale_def [Finite ι] (α : ι → ℝ) :
     rbMaxScale α =
       let : Fintype ι := Fintype.ofFinite ι
       Finset.univ.sup fun i : ι ↦ ⟨|α i|, abs_nonneg (α i)⟩ := rfl
+
 @[simp] lemma rbMaxScale_of_isEmpty [IsEmpty ι] (α : ι → ℝ) : rbMaxScale α = 0 := by
   let : Fintype ι := Fintype.ofFinite ι
   change Finset.univ.sup (fun i : ι ↦ (⟨|α i|, abs_nonneg (α i)⟩ : ℝ≥0)) = 0
@@ -193,6 +204,7 @@ def IsRBCompatible (D : Set X) (L Linv : ι → X → X) (R : Set X) (z₀ : X �
     rbBranch (Linv i) (α i) (Q i) f x = rbBranch (Linv j) (α j) (Q j) f x) ∧
   (∀ f : X → E, (∀ p ∈ R, f p = z₀ p) → ∀ i : ι, ∀ p ∈ R, p ∈ L i '' D →
     rbBranch (Linv i) (α i) (Q i) f p = z₀ p)
+
 lemma isRBCompatible_def (D : Set X) (L Linv : ι → X → X) (R : Set X) (z₀ : X → E) (α : ι → ℝ)
     (Q : ι → X → E) :
     IsRBCompatible D L Linv R z₀ α Q =
@@ -205,6 +217,7 @@ lemma isRBCompatible_def (D : Set X) (L Linv : ι → X → X) (R : Set X) (z₀
           rbBranch (Linv i) (α i) (Q i) f x = rbBranch (Linv j) (α j) (Q j) f x) ∧
         (∀ f : X → E, (∀ p ∈ R, f p = z₀ p) → ∀ i : ι, ∀ p ∈ R, p ∈ L i '' D →
           rbBranch (Linv i) (α i) (Q i) f p = z₀ p)) := rfl
+
 @[simp, grind =] lemma isRBCompatible_iff {D : Set X} {L Linv : ι → X → X} {R : Set X}
     {z₀ : X → E} {α : ι → ℝ} {Q : ι → X → E} :
     IsRBCompatible D L Linv R z₀ α Q ↔
@@ -223,16 +236,21 @@ namespace IsRBCompatible
 variable {D : Set X} {L Linv : ι → X → X} {R : Set X} {z₀ : X → E} {α : ι → ℝ} {Q : ι → X → E}
 
 lemma domain_nonempty (h : IsRBCompatible D L Linv R z₀ α Q) : D.Nonempty := h.1
+
 lemma isCompact_domain (h : IsRBCompatible D L Linv R z₀ α Q) : IsCompact D := h.2.1
+
 lemma compactSpace_domain (h : IsRBCompatible D L Linv R z₀ α Q) : CompactSpace D :=
   isCompact_iff_compactSpace.mp h.isCompact_domain
+
 lemma interpSet_subset (h : IsRBCompatible D L Linv R z₀ α Q) : R ⊆ D := h.2.2.1
+
 lemma exists_continuousOn_interp (h : IsRBCompatible D L Linv R z₀ α Q) :
     ∃ f₀ : X → E, ContinuousOn f₀ D ∧ ∀ p ∈ R, f₀ p = z₀ p := h.2.2.2.1
 
 /-- Chosen map $X \to E$ continuous on $D$ and matching $z_0$ on $R$. -/
 noncomputable def interpFun (h : IsRBCompatible D L Linv R z₀ α Q) : X → E :=
   h.exists_continuousOn_interp.choose
+
 lemma interpFun_def (h : IsRBCompatible D L Linv R z₀ α Q) :
     h.interpFun = h.exists_continuousOn_interp.choose := rfl
 
@@ -253,16 +271,21 @@ lemma nonempty_index (h : IsRBCompatible D L Linv R z₀ α Q) : Nonempty ι := 
 
 lemma continuousOn_domainMap (h : IsRBCompatible D L Linv R z₀ α Q) (i : ι) :
     ContinuousOn (L i) D := h.2.2.2.2.2.1 i
+
 lemma continuousOn_domainInvMap (h : IsRBCompatible D L Linv R z₀ α Q) (i : ι) :
     ContinuousOn (Linv i) (L i '' D) := h.2.2.2.2.2.2.1 i
+
 lemma domainInvMap_domainMap (h : IsRBCompatible D L Linv R z₀ α Q) (i : ι) {u : X} (hu : u ∈ D) :
     Linv i (L i u) = u := h.2.2.2.2.2.2.2.1 i u hu
+
 lemma continuousOn_perturb (h : IsRBCompatible D L Linv R z₀ α Q) (i : ι) :
     ContinuousOn (Q i) D := h.2.2.2.2.2.2.2.2.1 i
+
 lemma branch_overlap (h : IsRBCompatible D L Linv R z₀ α Q) {f : X → E}
     (hf : ∀ p ∈ R, f p = z₀ p) {i j : ι} {x : X} (hi : x ∈ L i '' D) (hj : x ∈ L j '' D) :
     rbBranch (Linv i) (α i) (Q i) f x = rbBranch (Linv j) (α j) (Q j) f x :=
   h.2.2.2.2.2.2.2.2.2.1 f hf i j x hi hj
+
 lemma branch_interp (h : IsRBCompatible D L Linv R z₀ α Q) {f : X → E}
     (hf : ∀ p ∈ R, f p = z₀ p) {i : ι} {p : X} (hp : p ∈ R) (hi : p ∈ L i '' D) :
     rbBranch (Linv i) (α i) (Q i) f p = z₀ p :=
@@ -349,8 +372,10 @@ D,\, p \in R \implies f(p) = z_0(p)\}$ of bounded continuous functions on $D$ ma
 $R$. -/
 def rbInterpSpace (D R : Set X) (z₀ : X → E) : Set (D →ᵇ E) :=
   {f : D →ᵇ E | ∀ p : D, p.1 ∈ R → f p = z₀ p.1}
+
 lemma rbInterpSpace_def (D R : Set X) (z₀ : X → E) :
     rbInterpSpace D R z₀ = {f : D →ᵇ E | ∀ p : D, p.1 ∈ R → f p = z₀ p.1} := rfl
+
 @[simp, grind =] lemma mem_rbInterpSpace_iff {D R : Set X} {z₀ : X → E} {f : D →ᵇ E} :
     f ∈ rbInterpSpace D R z₀ ↔ ∀ p : D, p.1 ∈ R → f p = z₀ p.1 := Iff.rfl
 
@@ -358,11 +383,14 @@ lemma rbInterpSpace_def (D R : Set X) (z₀ : X → E) :
 noncomputable def rbExtendInterp (D : Set X) {R : Set X} (z₀ : X → E)
     (f : rbInterpSpace D R z₀) (x : X) : E := by
   classical exact if hx : x ∈ D then f.1 ⟨x, hx⟩ else z₀ x
+
 lemma rbExtendInterp_def (D : Set X) {R : Set X} (z₀ : X → E) (f : rbInterpSpace D R z₀) (x : X) :
     rbExtendInterp D z₀ f x =
       @dite E (x ∈ D) (Classical.propDecidable _) (fun hx ↦ f.1 ⟨x, hx⟩) (fun _ ↦ z₀ x) := rfl
+
 @[simp] lemma rbExtendInterp_of_mem {D R : Set X} {z₀ : X → E} (f : rbInterpSpace D R z₀) {x : X}
     (hx : x ∈ D) : rbExtendInterp D z₀ f x = f.1 ⟨x, hx⟩ := by classical simp [rbExtendInterp, hx]
+
 @[simp] lemma rbExtendInterp_of_notMem {D R : Set X} {z₀ : X → E} (f : rbInterpSpace D R z₀)
     {x : X} (hx : x ∉ D) : rbExtendInterp D z₀ f x = z₀ x := by classical simp [rbExtendInterp, hx]
 
@@ -440,6 +468,7 @@ noncomputable def restrictedOp (h : IsRBCompatible D L Linv R z₀ α Q)
       (h.continuousOn_rbOperator (continuousOn_rbExtendInterp f)
         (fun _ hp ↦ h.rbExtendInterp_interp f hp)).domRestrict⟩,
     fun _ hp ↦ h.rbOperator_interp (fun _ hq ↦ h.rbExtendInterp_interp f hq) hp⟩
+
 lemma restrictedOp_def (h : IsRBCompatible D L Linv R z₀ α Q) (f : rbInterpSpace D R z₀) :
     h.restrictedOp f =
       let : CompactSpace D := h.compactSpace_domain
@@ -448,6 +477,7 @@ lemma restrictedOp_def (h : IsRBCompatible D L Linv R z₀ α Q) (f : rbInterpSp
           (h.continuousOn_rbOperator (continuousOn_rbExtendInterp f)
             (fun _ hp ↦ h.rbExtendInterp_interp f hp)).domRestrict⟩,
         fun _ hp ↦ h.rbOperator_interp (fun _ hq ↦ h.rbExtendInterp_interp f hq) hp⟩ := rfl
+
 @[simp, grind =] lemma restrictedOp_apply (h : IsRBCompatible D L Linv R z₀ α Q)
     (f : rbInterpSpace D R z₀) (x : D) :
     (h.restrictedOp f).1 x = rbOperator D L Linv α Q (rbExtendInterp D z₀ f) x.1 := rfl
@@ -497,6 +527,7 @@ noncomputable def fixedPoint (h : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : rbInterpSpace D R z₀ :=
   let : Nonempty (rbInterpSpace D R z₀) := h.nonempty_rbInterpSpace
   ContractingWith.fixedPoint h.restrictedOp (h.contractingWith_restrictedOp hα)
+
 lemma fixedPoint_def (h : IsRBCompatible D L Linv R z₀ α Q) (hα : IsRBVerticallyContractive α) :
     h.fixedPoint hα =
       let : Nonempty (rbInterpSpace D R z₀) := h.nonempty_rbInterpSpace
@@ -521,8 +552,10 @@ theorem existsUnique_fixedPoint (h : IsRBCompatible D L Linv R z₀ α Q)
 noncomputable def fif (h : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : X → E :=
   rbExtendInterp D z₀ (h.fixedPoint hα)
+
 lemma fif_def (h : IsRBCompatible D L Linv R z₀ α Q) (hα : IsRBVerticallyContractive α) :
     h.fif hα = rbExtendInterp D z₀ (h.fixedPoint hα) := rfl
+
 @[simp, grind =] lemma fif_coe (h : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) (x : D) : h.fif hα x.1 = (h.fixedPoint hα).1 x :=
   rbExtendInterp_of_mem (h.fixedPoint hα) x.2
@@ -531,6 +564,7 @@ lemma fif_eq_fixedPoint (h : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) {x : X} (hx : x ∈ D) :
     h.fif hα x = (h.fixedPoint hα).1 ⟨x, hx⟩ :=
   rbExtendInterp_of_mem (h.fixedPoint hα) hx
+
 @[simp] lemma fif_of_notMem (h : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) {x : X} (hx : x ∉ D) : h.fif hα x = z₀ x :=
   rbExtendInterp_of_notMem (h.fixedPoint hα) hx
@@ -620,21 +654,27 @@ open Set
 
 /-- Two-branch affine subdomain maps $L_i(u) = \frac{1}{2} u + i$ ($i \in \{0, 1\}$) on $[0, 2]$. -/
 noncomputable def rbTwoBranchMap (i : Fin 2) (u : ℝ) : ℝ := (1 / 2 : ℝ) * u + (i : ℝ)
+
 lemma rbTwoBranchMap_def :
     rbTwoBranchMap = fun (i : Fin 2) (u : ℝ) ↦ (1 / 2 : ℝ) * u + (i : ℝ) := rfl
+
 @[simp, grind =] lemma rbTwoBranchMap_apply (i : Fin 2) (u : ℝ) :
     rbTwoBranchMap i u = (1 / 2 : ℝ) * u + (i : ℝ) := rfl
 
 /-- Inverse maps $L_i^{-1}(x) = 2(x - i)$ ($i \in \{0, 1\}$) for `Dynamics.rbTwoBranchMap`. -/
 def rbTwoBranchInvMap (i : Fin 2) (x : ℝ) : ℝ := 2 * (x - (i : ℝ))
+
 lemma rbTwoBranchInvMap_def :
     rbTwoBranchInvMap = fun (i : Fin 2) (x : ℝ) ↦ 2 * (x - (i : ℝ)) := rfl
+
 @[simp, grind =] lemma rbTwoBranchInvMap_apply (i : Fin 2) (x : ℝ) :
     rbTwoBranchInvMap i x = 2 * (x - (i : ℝ)) := rfl
 
 /-- Three-node interpolation locus $R = \{0, 1, 2\} \subseteq [0, 2]$. -/
 def rbTwoBranchInterpSet : Set ℝ := {p : ℝ | p = 0 ∨ p = 1 ∨ p = 2}
+
 lemma rbTwoBranchInterpSet_def : rbTwoBranchInterpSet = {p : ℝ | p = 0 ∨ p = 1 ∨ p = 2} := rfl
+
 @[simp, grind =] lemma mem_rbTwoBranchInterpSet_iff {p : ℝ} :
     p ∈ rbTwoBranchInterpSet ↔ p = 0 ∨ p = 1 ∨ p = 2 := Iff.rfl
 
@@ -782,9 +822,11 @@ variable {ι X E : Type*} [TopologicalSpace X] [T2Space X] [NormedAddCommGroup E
 noncomputable def fifGraph (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : Set (X × E) :=
   (fun u : X ↦ (u, hcompat.fif hα u)) '' D
+
 lemma fifGraph_def (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     hcompat.fifGraph hα = (fun u : X ↦ (u, hcompat.fif hα u)) '' D := rfl
+
 @[simp, grind =] lemma mem_fifGraph_iff (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) {p : X × E} :
     p ∈ hcompat.fifGraph hα ↔ ∃ u ∈ D, (u, hcompat.fif hα u) = p := mem_image _ _ _
@@ -820,10 +862,12 @@ theorem iUnion_rbSkewMap_fifGraph_eq (hcompat : IsRBCompatible D L Linv R z₀ �
 noncomputable def graphCompacts (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : NonemptyCompacts (X × E) :=
   ⟨⟨hcompat.fifGraph hα, hcompat.isCompact_fifGraph hα⟩, hcompat.nonempty_fifGraph hα⟩
+
 lemma graphCompacts_def (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     hcompat.graphCompacts hα =
       ⟨⟨hcompat.fifGraph hα, hcompat.isCompact_fifGraph hα⟩, hcompat.nonempty_fifGraph hα⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_graphCompacts (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     (hcompat.graphCompacts hα : Set (X × E)) = hcompat.fifGraph hα := rfl
@@ -888,9 +932,11 @@ end IsRBCompatible
 def rbWeightedSkewMap {X E : Type*} [Add E] [SMul ℝ E] (θ : ℝ) (L : X → X) (α : ℝ) (Q : X → E)
     (u : WeightedSkewProd X E θ) : WeightedSkewProd X E θ :=
   WeightedSkewProd.ofProd (rbSkewMap L α Q u.toProd)
+
 lemma rbWeightedSkewMap_def {X E : Type*} [Add E] [SMul ℝ E] (θ : ℝ) (L : X → X) (α : ℝ)
     (Q : X → E) :
     rbWeightedSkewMap θ L α Q = fun u ↦ WeightedSkewProd.ofProd (rbSkewMap L α Q u.toProd) := rfl
+
 @[simp, grind =] lemma rbWeightedSkewMap_apply {X E : Type*} [Add E] [SMul ℝ E] (θ : ℝ)
     (L : X → X) (α : ℝ) (Q : X → E) (u : WeightedSkewProd X E θ) :
     rbWeightedSkewMap θ L α Q u = WeightedSkewProd.ofProd (rbSkewMap L α Q u.toProd) := rfl
@@ -944,11 +990,13 @@ noncomputable def weightedGraphCompacts (hcompat : IsRBCompatible D L Linv R z�
     NonemptyCompacts (WeightedSkewProd X E θ) :=
   (hcompat.graphCompacts hα).map (WeightedSkewProd.homeomorphProd X E θ).symm
     (WeightedSkewProd.homeomorphProd X E θ).symm.continuous
+
 lemma weightedGraphCompacts_def (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) (θ : ℝ) [Fact (0 < θ)] :
     hcompat.weightedGraphCompacts hα θ =
       (hcompat.graphCompacts hα).map (WeightedSkewProd.homeomorphProd X E θ).symm
         (WeightedSkewProd.homeomorphProd X E θ).symm.continuous := rfl
+
 @[simp, norm_cast, grind =] lemma coe_weightedGraphCompacts
     (hcompat : IsRBCompatible D L Linv R z₀ α Q) (hα : IsRBVerticallyContractive α) (θ : ℝ)
     [Fact (0 < θ)] :

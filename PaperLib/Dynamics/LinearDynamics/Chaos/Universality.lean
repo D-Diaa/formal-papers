@@ -45,16 +45,20 @@ variable {ι X Y : Type*}
 dense in $Y$. -/
 def IsUniversalPoint [TopologicalSpace Y] (T : ι → X → Y) (x : X) : Prop :=
   Dense (range fun i : ι ↦ T i x)
+
 lemma isUniversalPoint_def [TopologicalSpace Y] (T : ι → X → Y) (x : X) :
     IsUniversalPoint T x = Dense (range fun i : ι ↦ T i x) := rfl
+
 @[simp, grind =]
 lemma isUniversalPoint_iff [TopologicalSpace Y] {T : ι → X → Y} {x : X} :
     IsUniversalPoint T x ↔ Dense (range fun i : ι ↦ T i x) := Iff.rfl
 
 /-- A family $T : \iota \to X \to Y$ is universal if it admits a universal point in $X$. -/
 def IsUniversalFamily [TopologicalSpace Y] (T : ι → X → Y) : Prop := ∃ x : X, IsUniversalPoint T x
+
 lemma isUniversalFamily_def [TopologicalSpace Y] (T : ι → X → Y) :
     IsUniversalFamily T = (∃ x : X, IsUniversalPoint T x) := rfl
+
 @[simp, grind =]
 lemma isUniversalFamily_iff [TopologicalSpace Y] {T : ι → X → Y} :
     IsUniversalFamily T ↔ ∃ x : X, IsUniversalPoint T x := Iff.rfl
@@ -65,15 +69,18 @@ def IsTopologicallyTransitiveFamily [TopologicalSpace X] [TopologicalSpace Y]
     (T : ι → X → Y) : Prop :=
   ∀ U : Set X, ∀ V : Set Y, IsOpen U → U.Nonempty → IsOpen V → V.Nonempty →
     ∃ i : ι, (T i '' U ∩ V).Nonempty
+
 lemma isTopologicallyTransitiveFamily_def [TopologicalSpace X] [TopologicalSpace Y]
     (T : ι → X → Y) : IsTopologicallyTransitiveFamily T =
       (∀ U : Set X, ∀ V : Set Y, IsOpen U → U.Nonempty → IsOpen V → V.Nonempty →
         ∃ i : ι, (T i '' U ∩ V).Nonempty) := rfl
+
 @[simp, grind =]
 lemma isTopologicallyTransitiveFamily_iff [TopologicalSpace X] [TopologicalSpace Y]
     {T : ι → X → Y} : IsTopologicallyTransitiveFamily T ↔
       ∀ U : Set X, ∀ V : Set Y, IsOpen U → U.Nonempty → IsOpen V → V.Nonempty →
         ∃ i : ι, (T i '' U ∩ V).Nonempty := Iff.rfl
+
 lemma isTopologicallyTransitiveFamily_iff_preimage [TopologicalSpace X] [TopologicalSpace Y]
     {T : ι → X → Y} : IsTopologicallyTransitiveFamily T ↔
       ∀ U : Set X, ∀ V : Set Y, IsOpen U → U.Nonempty → IsOpen V → V.Nonempty →
@@ -156,11 +163,14 @@ def inverseLimitSubmodule (T : X →L[𝕜] X) : Submodule 𝕜 (ℕ → X) wher
   zero_mem' := fun _ ↦ map_zero T
   add_mem' := fun ha hb n ↦ by rw [Pi.add_apply, Pi.add_apply, map_add, ha n, hb n]
   smul_mem' := fun c _ hu n ↦ by rw [Pi.smul_apply, Pi.smul_apply, map_smul, hu n]
+
 lemma inverseLimitSubmodule_def (T : X →L[𝕜] X) :
     (inverseLimitSubmodule T : Set (ℕ → X)) = {u : ℕ → X | ∀ n : ℕ, T (u (n + 1)) = u n} := rfl
+
 @[simp, grind =]
 lemma mem_inverseLimitSubmodule_iff {T : X →L[𝕜] X} {u : ℕ → X} :
     u ∈ inverseLimitSubmodule T ↔ ∀ n : ℕ, T (u (n + 1)) = u n := Iff.rfl
+
 lemma pow_apply_of_mem_inverseLimitSubmodule {T : X →L[𝕜] X} {u : ℕ → X}
     (hu : u ∈ inverseLimitSubmodule T) (j n : ℕ) : (T ^ j) (u (n + j)) = u n := by
   induction j with
@@ -192,10 +202,13 @@ def inverseLimitEquiv (T : X →L[𝕜] X) :
     T.continuous.comp ((continuous_apply (A := fun _ : ℕ ↦ X) n).comp continuous_subtype_val)) _
   continuous_invFun := Continuous.subtype_mk (continuous_pi fun n ↦
     (continuous_apply (A := fun _ : ℕ ↦ X) (n + 1)).comp continuous_subtype_val) _
+
 @[simp] lemma inverseLimitEquiv_apply_coe (T : X →L[𝕜] X) (u : inverseLimitSubmodule T) (n : ℕ) :
     (inverseLimitEquiv T u : ℕ → X) n = T ((u : ℕ → X) n) := rfl
+
 @[simp] lemma inverseLimitEquiv_symm_apply_coe (T : X →L[𝕜] X) (u : inverseLimitSubmodule T)
     (n : ℕ) : ((inverseLimitEquiv T).symm u : ℕ → X) n = (u : ℕ → X) (n + 1) := rfl
+
 @[simp] lemma inverseLimitEquiv_pow_apply_coe (T : X →L[𝕜] X) (m : ℕ)
     (u : inverseLimitSubmodule T) (n : ℕ) :
     (((inverseLimitEquiv T).toContinuousLinearMap ^ m) u : ℕ → X) n = (T ^ m) ((u : ℕ → X) n) := by
@@ -204,6 +217,7 @@ def inverseLimitEquiv (T : X →L[𝕜] X) :
   | succ m ih =>
     rw [pow_succ', mul_apply_eq_comp, ContinuousLinearEquiv.coe_coe, inverseLimitEquiv_apply_coe,
       ih, pow_succ', mul_apply_eq_comp]
+
 @[simp] lemma inverseLimitEquiv_symm_pow_apply_coe (T : X →L[𝕜] X) (m : ℕ)
     (u : inverseLimitSubmodule T) (n : ℕ) :
     (((inverseLimitEquiv T).symm.toContinuousLinearMap ^ m) u : ℕ → X) n = (u : ℕ → X) (n + m) := by
@@ -312,12 +326,14 @@ def SatisfiesHypercyclicityCriterion (T : X →L[𝕜] X) : Prop :=
     (∀ x ∈ X₀, Tendsto (fun k ↦ (T ^ n k) x) atTop (𝓝 0)) ∧
     (∀ y : Y₀, Tendsto (fun k ↦ S k y) atTop (𝓝 0)) ∧
     (∀ y : Y₀, Tendsto (fun k ↦ (T ^ n k) (S k y)) atTop (𝓝 (y : X)))
+
 lemma satisfiesHypercyclicityCriterion_def (T : X →L[𝕜] X) :
     SatisfiesHypercyclicityCriterion T =
       (∃ (X₀ Y₀ : Set X) (n : ℕ → ℕ) (S : ℕ → Y₀ → X), Dense X₀ ∧ Dense Y₀ ∧ StrictMono n ∧
         (∀ x ∈ X₀, Tendsto (fun k ↦ (T ^ n k) x) atTop (𝓝 0)) ∧
         (∀ y : Y₀, Tendsto (fun k ↦ S k y) atTop (𝓝 0)) ∧
         (∀ y : Y₀, Tendsto (fun k ↦ (T ^ n k) (S k y)) atTop (𝓝 (y : X)))) := rfl
+
 @[simp, grind =]
 lemma satisfiesHypercyclicityCriterion_iff {T : X →L[𝕜] X} :
     SatisfiesHypercyclicityCriterion T ↔
@@ -386,12 +402,14 @@ def SatisfiesGethnerShapiroCriterion (T : X →L[𝕜] X) : Prop :=
     (∀ x ∈ X₀, Tendsto (fun k ↦ (T ^ n k) x) atTop (𝓝 0)) ∧
     (∀ y : Y₀, Tendsto (fun k ↦ ((S^[n k] y) : X)) atTop (𝓝 0)) ∧
     (∀ y : Y₀, T (S y) = y)
+
 lemma satisfiesGethnerShapiroCriterion_def (T : X →L[𝕜] X) :
     SatisfiesGethnerShapiroCriterion T =
       (∃ (X₀ Y₀ : Set X) (n : ℕ → ℕ) (S : Y₀ → Y₀), Dense X₀ ∧ Dense Y₀ ∧ StrictMono n ∧
         (∀ x ∈ X₀, Tendsto (fun k ↦ (T ^ n k) x) atTop (𝓝 0)) ∧
         (∀ y : Y₀, Tendsto (fun k ↦ ((S^[n k] y) : X)) atTop (𝓝 0)) ∧
         (∀ y : Y₀, T (S y) = y)) := rfl
+
 @[simp, grind =]
 lemma satisfiesGethnerShapiroCriterion_iff {T : X →L[𝕜] X} :
     SatisfiesGethnerShapiroCriterion T ↔
@@ -666,6 +684,7 @@ end GethnerShapiroEquivalence
 section ComplexSequenceSpaceWitness
 private noncomputable def complexSeqLeftShift : (ℕ → ℂ) →L[ℂ] (ℕ → ℂ) :=
   ContinuousLinearMap.pi fun j ↦ ContinuousLinearMap.proj (j + 1)
+
 private lemma complexSeqLeftShift_pow_apply (k : ℕ) (x : ℕ → ℂ) (j : ℕ) :
     (complexSeqLeftShift ^ k) x j = x (j + k) := by
   induction k generalizing x j with
@@ -673,8 +692,10 @@ private lemma complexSeqLeftShift_pow_apply (k : ℕ) (x : ℕ → ℂ) (j : ℕ
   | succ k ih =>
     rw [clm_pow_apply_eq_iterate, Function.iterate_succ_apply, ← clm_pow_apply_eq_iterate, ih]
     simp [complexSeqLeftShift, Nat.add_assoc]
+
 private noncomputable def complexUnivRightShift (y : (univ : Set (ℕ → ℂ))) :
     (univ : Set (ℕ → ℂ)) := ⟨fun j ↦ if j = 0 then 0 else y.1 (j - 1), trivial⟩
+
 private lemma complexUnivRightShift_iterate_eq_zero :
     ∀ (k : ℕ) (y : (univ : Set (ℕ → ℂ))) {j : ℕ}, j < k →
       ((complexUnivRightShift^[k] y) : ℕ → ℂ) j = 0
@@ -684,6 +705,7 @@ private lemma complexUnivRightShift_iterate_eq_zero :
     · simp [complexUnivRightShift, hj0]
     · simp only [complexUnivRightShift, hj0, ↓reduceIte]
       exact complexUnivRightShift_iterate_eq_zero k y (by omega)
+
 private lemma satisfiesGethnerShapiroCriterion_complexSeqLeftShift :
     SatisfiesGethnerShapiroCriterion complexSeqLeftShift := by
   let X₀ : Set (ℕ → ℂ) := {x | ∃ N : ℕ, ∀ j ≥ N, x j = 0}

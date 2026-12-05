@@ -48,32 +48,39 @@ variable {K : Type*} [Field K]
 $\deg P$. -/
 lemma isRationalMapPair_one (P : K[X]) (hP : P ≠ 0) : IsRationalMapPair P.natDegree P 1 :=
   (isRationalMapPair_iff P.natDegree P 1).mpr ⟨Or.inl hP, by simp, isCoprime_one_right⟩
+
 /-- Canonical embedding of a nonzero polynomial $P \in K[X]$ as $[P : 1]_{\deg P} \in
 \mathrm{Rat}_{\deg P}(K)$. -/
 noncomputable def toRatMap (P : K[X]) (hP : P ≠ 0) : Dynamics.RatMap P.natDegree K :=
   Dynamics.RatMap.mkPair P 1 (P.isRationalMapPair_one hP)
+
 /-- Definitional unfolding of `Polynomial.toRatMap`. -/
 lemma toRatMap_def (P : K[X]) (hP : P ≠ 0) :
     P.toRatMap hP = Dynamics.RatMap.mkPair P 1 (P.isRationalMapPair_one hP) := rfl
+
 /-- Evaluating `P.toRatMap hP` at an affine point `P1.finite x` gives `P1.finite (P.eval x)`. -/
 @[simp, grind =] lemma evalP1_toRatMap_finite (P : K[X]) (hP : P ≠ 0) (x : K) :
     (P.toRatMap hP).evalP1 (P1.finite x) = P1.finite (P.eval x) := by
   rw [toRatMap_def, Dynamics.RatMap.evalP1_mkPair, evalP1_one_right_finite le_rfl]; simp
+
 /-- When $\deg P \ge 1$, `P.toRatMap hP` fixes $\infty \in \mathbb{P}^1(K)$. -/
 @[simp, grind =] lemma evalP1_toRatMap_infty {P : K[X]} (hP : P ≠ 0) (hd : 1 ≤ P.natDegree) :
     (P.toRatMap hP).evalP1 P1.infty = P1.infty := by
   have hc1 : (1 : K[X]).coeff P.natDegree = 0 := by rw [coeff_one]; exact ite_eq_right (by omega)
   rw [toRatMap_def, Dynamics.RatMap.evalP1_mkPair, evalP1_infty, Algebra.algebraMap_self,
     RingHom.id_apply, RingHom.id_apply, hc1, P1.mkHom_zero_right]
+
 /-- An affine point `P1.finite x` is fixed by `P.toRatMap hP` iff $P(x) = x$. -/
 @[grind =] lemma finite_mem_fixedPoints_toRatMap_iff (P : K[X]) (hP : P ≠ 0) (x : K) :
     P1.finite x ∈ (P.toRatMap hP).fixedPoints ↔ Function.IsFixedPt P.eval x := by
   rw [Dynamics.RatMap.mem_fixedPoints_iff, evalP1_toRatMap_finite, P1.finite_inj,
     Function.IsFixedPt]
+
 /-- When $\deg P \ge 1$, $\infty$ belongs to `(P.toRatMap hP).fixedPoints`. -/
 lemma infty_mem_fixedPoints_toRatMap {P : K[X]} (hP : P ≠ 0) (hd : 1 ≤ P.natDegree) :
     P1.infty ∈ (P.toRatMap hP).fixedPoints := by
   rw [Dynamics.RatMap.mem_fixedPoints_iff, evalP1_toRatMap_infty hP hd]
+
 /-- At an affine fixed point $x$ of $P$, the projective multiplier of `P.toRatMap hP` equals
 $P'(x)$. -/
 lemma projMultiplier_toRatMap_finite {P : K[X]} (hP : P ≠ 0) {x : K}
@@ -83,6 +90,7 @@ lemma projMultiplier_toRatMap_finite {P : K[X]} (hP : P ≠ 0) {x : K}
     (finite_mem_fixedPoints_toRatMap_iff P hP x).mpr hx
   rw [toRatMap_def] at hmem ⊢
   rw [Dynamics.RatMap.projMultiplier_mkPair_finite_of_mem hmem]; simp
+
 /-- When $\deg P \ge 2$, the projective multiplier of `P.toRatMap hP` at $\infty$ vanishes. -/
 lemma projMultiplier_toRatMap_infty {P : K[X]} (hP : P ≠ 0) (hd : 2 ≤ P.natDegree) :
     (P.toRatMap hP).projMultiplier P1.infty = 0 := by
@@ -103,6 +111,7 @@ private lemma homComp_succ_of_natDegree_le {d : ℕ} {p : R[X]} (hp : p.natDegre
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hi_le : i ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rw [show d + 1 - i = (d - i) + 1 by omega, pow_succ]; ring
+
 /-- Universal $\mathrm{GL}_2(R)$ transformation law for the affine fixed-point polynomial:
 $H_{g \star_d (p, q)}(X) = (\det g)\, \Phi_{d + 1}(H_{p, q}; L_{g^{-1}}(X), D_{g^{-1}}(X))$ whenever
 $\deg p, \deg q \le d$. -/
@@ -130,6 +139,7 @@ theorem fixedPtPoly_pairMobiusConj {d : ℕ} (g : GL (Fin 2) R) {p q : R[X]}
   rw [hhom, fixedPtPoly_def, pairMobiusConj_fst, pairMobiusConj_snd, hdet]; simp only [C_sub, C_mul]
   linear_combination -(C (g 1 0) * homComp d p A B + C (g 1 1) * homComp d q A B) * h1 +
     (C (g 0 0) * homComp d p A B + C (g 0 1) * homComp d q A B) * h2
+
 private lemma homComp_one_X_eq_reflect {m : ℕ} {r : R[X]} (hr : r.natDegree ≤ m) :
     homComp m r 1 X = reflect m r := by
   ext j; rw [homComp_def, finsetSum_coeff, coeff_reflect]
@@ -141,6 +151,7 @@ private lemma homComp_one_X_eq_reflect {m : ℕ} {r : R[X]} (hr : r.natDegree �
   · rw [revAt_eq_self_of_lt (by omega), coeff_eq_zero_of_natDegree_lt (hr.trans_lt (by omega))]
     exact Finset.sum_eq_zero fun i hi ↦ by
       have := Finset.mem_range.mp hi; simp [coeff_X_pow, show j ≠ m - i by omega]
+
 /-- Reflection identity $H_{\mathcal{R}_d(q), \mathcal{R}_d(p)} = -\mathcal{R}_{d + 1}(H_{p, q})$
 for pairs $(p, q)$ of degree at most $d$. -/
 lemma fixedPtPoly_reflect {d : ℕ} {p q : R[X]} (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
@@ -160,17 +171,21 @@ variable {K : Type*} [Field K]
 0$) associated to $(p, q) \in K[X]^2$ around $\infty \in \mathbb{P}^1(K)$. -/
 noncomputable def reciprocalChartMap (p q : K[X]) (z : K) : K := by
   classical exact if z = 0 then 0 else (p.eval z⁻¹ / q.eval z⁻¹)⁻¹
+
 /-- Definitional unfolding of `Polynomial.reciprocalChartMap`. -/
 lemma reciprocalChartMap_def (p q : K[X]) (z : K) :
     reciprocalChartMap p q z = by
       classical exact if z = 0 then 0 else (p.eval z⁻¹ / q.eval z⁻¹)⁻¹ := rfl
+
 /-- At the chart origin $0$, `Polynomial.reciprocalChartMap p q` evaluates to $0$. -/
 @[simp, grind =] lemma reciprocalChartMap_zero (p q : K[X]) :
     reciprocalChartMap p q (0 : K) = 0 := by rw [reciprocalChartMap_def]; simp
+
 /-- Away from $0$, `Polynomial.reciprocalChartMap p q z` equals `(p.eval z⁻¹ / q.eval z⁻¹)⁻¹`. -/
 lemma reciprocalChartMap_of_ne_zero (p q : K[X]) {z : K} (hz : z ≠ 0) :
     reciprocalChartMap p q z = (p.eval z⁻¹ / q.eval z⁻¹)⁻¹ := by
   rw [reciprocalChartMap_def]; classical exact ite_eq_right hz
+
 private lemma eval_reflect_eq_pow_mul_eval_inv {d : ℕ} {r : K[X]} (hr : r.natDegree ≤ d)
     {z : K} (hz : z ≠ 0) :
     (reflect d r).eval z = z ^ d * r.eval z⁻¹ := by
@@ -182,6 +197,7 @@ private lemma eval_reflect_eq_pow_mul_eval_inv {d : ℕ} {r : K[X]} (hr : r.natD
   rw [inv_pow, show z ^ d = z ^ i * z ^ (d - i) by rw [← pow_add, Nat.add_sub_of_le hi_le],
     ← mul_assoc]
   field_simp [pow_ne_zero i hz]
+
 /-- When $\infty \in \mathrm{Fix}([p : q]_d)$, `Polynomial.reciprocalChartMap p q` agrees pointwise
 with $z \mapsto \mathcal{R}_d(q)(z) / \mathcal{R}_d(p)(z)$ on all of $K$. -/
 theorem reciprocalChartMap_eq_eval_reflect_div {d : ℕ} {p q : K[X]} (h : IsRationalMapPair d p q)
@@ -207,21 +223,26 @@ satisfies $f(z) = z$, differentiability at $z$, and either $1 < \lVert f'(z) \rV
 $f'(z) = 1$. -/
 def IsWeaklyRepellingFixedPt (f : 𝕜 → 𝕜) (z : 𝕜) : Prop :=
   Function.IsFixedPt f z ∧ DifferentiableAt 𝕜 f z ∧ (1 < ‖deriv f z‖ ∨ deriv f z = 1)
+
 /-- Definitional unfolding of `Dynamics.IsWeaklyRepellingFixedPt`. -/
 lemma isWeaklyRepellingFixedPt_def (f : 𝕜 → 𝕜) (z : 𝕜) :
     IsWeaklyRepellingFixedPt f z =
       (Function.IsFixedPt f z ∧ DifferentiableAt 𝕜 f z ∧ (1 < ‖deriv f z‖ ∨ deriv f z = 1)) := rfl
+
 /-- Characterization of `Dynamics.IsWeaklyRepellingFixedPt`. -/
 @[simp, grind =] lemma isWeaklyRepellingFixedPt_iff {f : 𝕜 → 𝕜} {z : 𝕜} :
     IsWeaklyRepellingFixedPt f z ↔
       Function.IsFixedPt f z ∧ DifferentiableAt 𝕜 f z ∧ (1 < ‖deriv f z‖ ∨ deriv f z = 1) :=
   Iff.rfl
+
 /-- A weakly repelling fixed point $z$ of $f$ is fixed by $f$. -/
 lemma IsWeaklyRepellingFixedPt.isFixedPt {f : 𝕜 → 𝕜} {z : 𝕜} (h : IsWeaklyRepellingFixedPt f z) :
     Function.IsFixedPt f z := h.1
+
 /-- A weakly repelling fixed point $z$ of $f$ is a point of differentiability of $f$. -/
 lemma IsWeaklyRepellingFixedPt.differentiableAt {f : 𝕜 → 𝕜} {z : 𝕜}
     (h : IsWeaklyRepellingFixedPt f z) : DifferentiableAt 𝕜 f z := h.2.1
+
 /-- Every repelling fixed point of $f \colon \mathbb{K} \to \mathbb{K}$ is weakly repelling. -/
 lemma IsRepellingFixedPt.isWeaklyRepellingFixedPt {f : 𝕜 → 𝕜} {z : 𝕜}
     (h : IsRepellingFixedPt f z) : IsWeaklyRepellingFixedPt f z :=
@@ -237,27 +258,34 @@ by algebraic non-vanishing $H_{p, q}(X) = X q(X) - p(X) \neq 0$. -/
 def IsNotIdentity (f : RatMap d K) : Prop :=
   Quotient.liftOn f (fun pq ↦ fixedPtPoly pq.1.1 pq.1.2 ≠ 0) fun pq₁ _ ⟨u, hp, hq⟩ ↦
     propext (by simp [hp, hq, fixedPtPoly_C_mul, u.ne_zero])
+
 /-- Definitional unfolding of `Dynamics.RatMap.IsNotIdentity` on `mkPair p q h`. -/
 lemma isNotIdentity_def (p q : K[X]) (h : IsRationalMapPair d p q) :
     (mkPair p q h).IsNotIdentity = (fixedPtPoly p q ≠ 0) := rfl
+
 /-- Characterization of `Dynamics.RatMap.IsNotIdentity` on `mkPair p q h`. -/
 @[simp, grind =] lemma isNotIdentity_mkPair_iff {p q : K[X]} (h : IsRationalMapPair d p q) :
     (mkPair p q h).IsNotIdentity ↔ fixedPtPoly p q ≠ 0 := Iff.rfl
+
 /-- Every rational map $f \in \mathrm{Rat}_d(K)$ of degree $d \ge 2$ satisfies `IsNotIdentity`. -/
 theorem IsNotIdentity.of_two_le (hd : 2 ≤ d) (f : RatMap d K) : f.IsNotIdentity :=
   RatMap.induction_on f fun _ _ h ↦ h.fixedPtPoly_ne_zero hd
+
 /-- For a nonzero polynomial $P \in K[X]$, `P.toRatMap hP` is non-identity iff $P \neq X$. -/
 @[simp, grind =] lemma isNotIdentity_toRatMap_iff {P : K[X]} (hP : P ≠ 0) :
     (P.toRatMap hP).IsNotIdentity ↔ P ≠ X := by
   rw [toRatMap_def, isNotIdentity_mkPair_iff, fixedPtPoly_def, mul_one, sub_ne_zero, ne_comm]
+
 /-- If $P \in K[X]$ is nonzero and $P \neq X$, then `P.toRatMap hP` satisfies `IsNotIdentity`. -/
 lemma isNotIdentity_toRatMap {P : K[X]} (hP : P ≠ 0) (hPX : P ≠ X) :
     (P.toRatMap hP).IsNotIdentity :=
   (isNotIdentity_toRatMap_iff hP).mpr hPX
+
 /-- Every polynomial $P \in K[X]$ of degree $\deg P \ge 2$ embeds as a non-identity rational map. -/
 lemma isNotIdentity_toRatMap_of_two_le {P : K[X]} (hP : P ≠ 0) (hd : 2 ≤ P.natDegree) :
     (P.toRatMap hP).IsNotIdentity :=
   IsNotIdentity.of_two_le hd (P.toRatMap hP)
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `Dynamics.RatMap.IsNotIdentity` for $d \ge 1$. -/
 @[simp] theorem isNotIdentity_gl_smul_iff (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K) :
     (g • f).IsNotIdentity ↔ f.IsNotIdentity := by
@@ -273,10 +301,12 @@ lemma isNotIdentity_toRatMap_of_two_le {P : K[X]} (hP : P ≠ 0) (hd : 2 ≤ P.n
     · exact absurd (IsNotIdentity.of_two_le hd2 f₀) hf₀
   exact ⟨fun hg ↦ by_contra fun hf ↦ imp g f hf hg,
     fun hf ↦ by_contra fun hg ↦ imp g⁻¹ (g • f) hg (by rwa [inv_smul_smul])⟩
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `Dynamics.RatMap.IsNotIdentity` for $d \ge 1$. -/
 @[simp] theorem isNotIdentity_smul_iff (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) :
     (γ • f).IsNotIdentity ↔ f.IsNotIdentity :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ isNotIdentity_gl_smul_iff hd g f
+
 /-- Over any infinite field $K$ for $d \ge 1$, $f \in \mathrm{Rat}_d(K)$ satisfies `IsNotIdentity`
 if and only if there exists $z \in \mathbb{P}^1(K)$ with `f.evalP1 z ≠ z`. -/
 theorem isNotIdentity_iff_exists_evalP1_ne [Infinite K] (hd : 1 ≤ d) (f : RatMap d K) :
@@ -315,6 +345,7 @@ private lemma rootMultiplicity_C_mul {c : K} (hc : c ≠ 0) (H : K[X]) (x : K) :
     refine le_antisymm ?_ ?_
     · rw [rootMultiplicity_le_iff hcH, hu.dvd_mul_left, ← rootMultiplicity_le_iff hH]
     · rw [le_rootMultiplicity_iff hcH, hu.dvd_mul_left, ← le_rootMultiplicity_iff hH]
+
 /-- Projective fixed-point multiplicity $m(f, z) \in \mathbb{N}$ of $f = [p : q]_d \in
 \mathrm{Rat}_d(K)$ at $z \in \mathbb{P}^1(K)$, equal to $\mathrm{mult}_x(H_{p, q})$ at
 `P1.finite x` and $\mathrm{mult}_0(H_{\mathcal{R}_d(q), \mathcal{R}_d(p)})$ at `P1.infty`. -/
@@ -331,14 +362,17 @@ noncomputable def fixedPtMultiplicity (f : RatMap d K) (z : P1 K) : ℕ :=
         have hr (r : K[X]) : reflect d (C (u : K) * r) = C (u : K) * reflect d r := by
           ext j; simp [coeff_reflect]
         rw [hp, hq, hr, hr, fixedPtPoly_C_mul, rootMultiplicity_C_mul u.ne_zero]
+
 /-- Formula for `RatMap.fixedPtMultiplicity` of `[p : q]_d` at `P1.finite x`. -/
 @[simp, grind =] lemma fixedPtMultiplicity_mkPair_finite (p q : K[X]) (h : IsRationalMapPair d p q)
     (x : K) :
     (mkPair p q h).fixedPtMultiplicity (P1.finite x) = (fixedPtPoly p q).rootMultiplicity x := rfl
+
 /-- Formula for `RatMap.fixedPtMultiplicity` of `[p : q]_d` at `P1.infty`. -/
 @[simp, grind =] lemma fixedPtMultiplicity_mkPair_infty (p q : K[X]) (h : IsRationalMapPair d p q) :
     (mkPair p q h).fixedPtMultiplicity P1.infty =
       (fixedPtPoly (reflect d q) (reflect d p)).rootMultiplicity 0 := rfl
+
 /-- Conjugating $f \in \mathrm{Rat}_d(K)$ by `Dynamics.swapGL K` transports `fixedPtMultiplicity`
 at `P1.infty` to `P1.finite 0`. -/
 theorem fixedPtMultiplicity_swapGL_infty (f : RatMap d K) :
@@ -347,6 +381,7 @@ theorem fixedPtMultiplicity_swapGL_infty (f : RatMap d K) :
   have hpq := pairMobiusConj_swapGL h.natDegree_left_le h.natDegree_right_le
   rw [gl_smul_mkPair, fixedPtMultiplicity_mkPair_finite, fixedPtMultiplicity_mkPair_infty,
     congrArg Prod.fst hpq, congrArg Prod.snd hpq]
+
 /-- Degree-defect formula at $\infty$: whenever $H_{p, q} \neq 0$, the multiplicity of $[p : q]_d$
 at $\infty$ equals $(d + 1) - \deg H_{p, q}$. -/
 theorem fixedPtMultiplicity_mkPair_infty_eq_sub_natDegree {p q : K[X]}
@@ -369,15 +404,19 @@ theorem fixedPtMultiplicity_mkPair_infty_eq_sub_natDegree {p q : K[X]}
   · rw [le_rootMultiplicity_iff hne, C_0, sub_zero, X_pow_dvd_iff]
     intro i hi; rw [coeff_neg, neg_eq_zero, coeff_reflect, revAt_le (by omega)]
     exact coeff_eq_zero_of_natDegree_lt (by omega)
+
 /-- Predicate stating that $z \in \mathbb{P}^1(K)$ is a multiple fixed point ($m(f, z) \ge 2$) of
 $f \in \mathrm{Rat}_d(K)$. -/
 def IsMultipleFixedPt (f : RatMap d K) (z : P1 K) : Prop := 2 ≤ f.fixedPtMultiplicity z
+
 /-- Definitional unfolding of `Dynamics.RatMap.IsMultipleFixedPt`. -/
 lemma isMultipleFixedPt_def (f : RatMap d K) (z : P1 K) :
     f.IsMultipleFixedPt z = (2 ≤ f.fixedPtMultiplicity z) := rfl
+
 /-- Characterization of `Dynamics.RatMap.IsMultipleFixedPt`. -/
 @[simp, grind =] lemma isMultipleFixedPt_iff {f : RatMap d K} {z : P1 K} :
     f.IsMultipleFixedPt z ↔ 2 ≤ f.fixedPtMultiplicity z := Iff.rfl
+
 /-- For $d \ge 1$ and non-identity $f \in \mathrm{Rat}_d(K)$, $m(f, z) > 0$ iff
 $z \in \mathrm{Fix}(f)$. -/
 theorem fixedPtMultiplicity_pos_iff (hd : 1 ≤ d) {f : RatMap d K} (hf : f.IsNotIdentity)
@@ -394,11 +433,13 @@ theorem fixedPtMultiplicity_pos_iff (hd : 1 ≤ d) {f : RatMap d K} (hf : f.IsNo
     rw [← fixedPtMultiplicity_swapGL_infty,
       hfin ((isNotIdentity_gl_smul_iff hd (swapGL K) f).mpr hf),
       ← P1.swapGL_smul_infty, fixedPoints_gl_smul, Set.smul_mem_smul_set_iff]
+
 /-- For $d \ge 1$ and non-identity $f \in \mathrm{Rat}_d(K)$, $m(f, z) = 0$ iff
 $z \notin \mathrm{Fix}(f)$. -/
 theorem fixedPtMultiplicity_eq_zero_iff (hd : 1 ≤ d) {f : RatMap d K} (hf : f.IsNotIdentity)
     (z : P1 K) : f.fixedPtMultiplicity z = 0 ↔ z ∉ f.fixedPoints := by
   rw [← not_iff_not, ← ne_eq, ← Nat.pos_iff_ne_zero, fixedPtMultiplicity_pos_iff hd hf, not_not]
+
 /-- For $d \ge 1$ and non-identity $f \in \mathrm{Rat}_d(K)$, $m(f, z) = 1$ iff $z$ is a simple
 fixed point of $f$. -/
 theorem fixedPtMultiplicity_eq_one_iff (hd : 1 ≤ d) {f : RatMap d K} (hf : f.IsNotIdentity)
@@ -413,6 +454,7 @@ theorem fixedPtMultiplicity_eq_one_iff (hd : 1 ≤ d) {f : RatMap d K} (hf : f.I
     rw [← fixedPtMultiplicity_swapGL_infty,
       hfin ((isNotIdentity_gl_smul_iff hd (swapGL K) f).mpr hf),
       ← P1.swapGL_smul_infty, isSimpleFixedPt_gl_smul hd]
+
 /-- Every multiple fixed point of a non-identity rational map ($d \ge 1$) is precisely a fixed
 point with projective multiplier $1$. -/
 theorem isMultipleFixedPt_iff_projMultiplier_eq_one (hd : 1 ≤ d) {f : RatMap d K}
@@ -422,6 +464,7 @@ theorem isMultipleFixedPt_iff_projMultiplier_eq_one (hd : 1 ≤ d) {f : RatMap d
       0 < f.fixedPtMultiplicity z ∧ f.fixedPtMultiplicity z ≠ 1 := by omega
   rw [isMultipleFixedPt_iff, h2, fixedPtMultiplicity_pos_iff hd hf, ne_eq,
     fixedPtMultiplicity_eq_one_iff hd hf, isSimpleFixedPt_iff]; tauto
+
 private lemma eval_homComp_div_local {m : ℕ} {r A B : K[X]} (hr : r.natDegree ≤ m) {y : K}
     (hB : B.eval y ≠ 0) :
     (homComp m r A B).eval y = (B.eval y) ^ m * r.eval (A.eval y / B.eval y) := by
@@ -517,6 +560,7 @@ private lemma fixedPtMultiplicity_gl_smul_finite_finite (hd : 1 ≤ d) (g : GL (
     rw [gl_smul_mkPair] at hgf ⊢; rw [isNotIdentity_mkPair_iff, not_not] at hf hgf
     rw [fixedPtMultiplicity_mkPair_finite, fixedPtMultiplicity_mkPair_finite, hf, hgf,
       rootMultiplicity_zero, rootMultiplicity_zero]
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.fixedPtMultiplicity` for $d \ge 1$. -/
 @[simp] theorem fixedPtMultiplicity_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     (z : P1 K) : (g • f).fixedPtMultiplicity (g • z) = f.fixedPtMultiplicity z := by
@@ -542,18 +586,22 @@ private lemma fixedPtMultiplicity_gl_smul_finite_finite (hd : 1 ≤ d) (g : GL (
           rw [← mul_smul, hh₁]
       _ = P1.finite 0 := by rw [inv_smul_smul, mul_smul, hh₂]
   rw [← hact]; exact fixedPtMultiplicity_gl_smul_finite_finite hd (h₂ * g * h₁⁻¹) (h₁ • f) hpt
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.fixedPtMultiplicity` for $d \ge 1$. -/
 @[simp] theorem fixedPtMultiplicity_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).fixedPtMultiplicity (γ • z) = f.fixedPtMultiplicity z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ fixedPtMultiplicity_gl_smul hd g f z
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.IsMultipleFixedPt` for $d \ge 1$. -/
 theorem isMultipleFixedPt_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K) (z : P1 K) :
     (g • f).IsMultipleFixedPt (g • z) ↔ f.IsMultipleFixedPt z := by
   rw [isMultipleFixedPt_iff, isMultipleFixedPt_iff, fixedPtMultiplicity_gl_smul hd]
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.IsMultipleFixedPt` for $d \ge 1$. -/
 theorem isMultipleFixedPt_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).IsMultipleFixedPt (γ • z) ↔ f.IsMultipleFixedPt z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ isMultipleFixedPt_gl_smul hd g f z
+
 private lemma finite_and_ncard_fixedPoints_of_isNotIdentity {f : RatMap d K}
     (hf : f.IsNotIdentity) : f.fixedPoints.Finite ∧ f.fixedPoints.ncard ≤ d + 1 := by
   classical
@@ -610,11 +658,13 @@ $\mathbb{P}^1(K)$. -/
 theorem IsNotIdentity.finite_fixedPoints {f : RatMap d K} (hf : f.IsNotIdentity) :
     f.fixedPoints.Finite :=
   (finite_and_ncard_fixedPoints_of_isNotIdentity hf).1
+
 /-- Every non-identity rational map $f \in \mathrm{Rat}_d(K)$ has at most $d + 1$ fixed points in
 $\mathbb{P}^1(K)$. -/
 theorem IsNotIdentity.ncard_fixedPoints_le {f : RatMap d K} (hf : f.IsNotIdentity) :
     f.fixedPoints.ncard ≤ d + 1 :=
   (finite_and_ncard_fixedPoints_of_isNotIdentity hf).2
+
 /-- Beardon's exact fixed-point multiplicity count: over an algebraically closed field $K$ for
 $d \ge 1$, the multiplicities of any non-identity $f \in \mathrm{Rat}_d(K)$ sum over
 $\mathrm{Fix}(f)$ to $d + 1$. -/
@@ -669,31 +719,39 @@ variable {K : Type*} [Field K] {d : ℕ}
 $f \in \mathrm{Rat}_d(K)$ if $z \in \mathrm{Fix}(f)$ and $\lambda(f, z) = 0$. -/
 def IsSuperattractingFixedPt (f : RatMap d K) (z : P1 K) : Prop :=
   z ∈ f.fixedPoints ∧ f.projMultiplier z = 0
+
 /-- Definitional unfolding of `Dynamics.RatMap.IsSuperattractingFixedPt`. -/
 lemma isSuperattractingFixedPt_def (f : RatMap d K) (z : P1 K) :
     f.IsSuperattractingFixedPt z = (z ∈ f.fixedPoints ∧ f.projMultiplier z = 0) := rfl
+
 /-- Characterization of `Dynamics.RatMap.IsSuperattractingFixedPt`. -/
 @[simp, grind =] lemma isSuperattractingFixedPt_iff {f : RatMap d K} {z : P1 K} :
     f.IsSuperattractingFixedPt z ↔ z ∈ f.fixedPoints ∧ f.projMultiplier z = 0 := Iff.rfl
+
 /-- Every projective superattracting fixed point belongs to `f.fixedPoints`. -/
 lemma IsSuperattractingFixedPt.mem_fixedPoints {f : RatMap d K} {z : P1 K}
     (h : f.IsSuperattractingFixedPt z) : z ∈ f.fixedPoints := h.1
+
 /-- Every projective superattracting fixed point has `projMultiplier` equal to $0$. -/
 lemma IsSuperattractingFixedPt.projMultiplier_eq_zero {f : RatMap d K} {z : P1 K}
     (h : f.IsSuperattractingFixedPt z) : f.projMultiplier z = 0 := h.2
+
 /-- Every projective superattracting fixed point is automatically a simple fixed point. -/
 lemma IsSuperattractingFixedPt.isSimpleFixedPt {f : RatMap d K} {z : P1 K}
     (h : f.IsSuperattractingFixedPt z) : f.IsSimpleFixedPt z :=
   ⟨h.1, h.2 ▸ zero_ne_one⟩
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.IsSuperattractingFixedPt` for $d \ge 1$. -/
 theorem isSuperattractingFixedPt_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) K) (f : RatMap d K)
     (z : P1 K) : (g • f).IsSuperattractingFixedPt (g • z) ↔ f.IsSuperattractingFixedPt z := by
   rw [isSuperattractingFixedPt_iff, isSuperattractingFixedPt_iff, fixedPoints_gl_smul,
     Set.smul_mem_smul_set_iff, projMultiplier_gl_smul hd]
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.IsSuperattractingFixedPt` for $d \ge 1$. -/
 theorem isSuperattractingFixedPt_smul (hd : 1 ≤ d) (γ : PGL(2, K)) (f : RatMap d K) (z : P1 K) :
     (γ • f).IsSuperattractingFixedPt (γ • z) ↔ f.IsSuperattractingFixedPt z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ isSuperattractingFixedPt_gl_smul hd g f z
+
 /-- For every polynomial $P \in K[X]$ of degree $\deg P \ge 2$, $\infty \in \mathbb{P}^1(K)$ is a
 projective superattracting fixed point of `P.toRatMap hP`. -/
 theorem isSuperattractingFixedPt_toRatMap_infty {P : K[X]} (hP : P ≠ 0) (hd : 2 ≤ P.natDegree) :
@@ -709,25 +767,30 @@ $f \in \mathrm{Rat}_d(\mathbb{K})$ if $z \in \mathrm{Fix}(f)$ and either
 $1 < \lVert \lambda(f, z) \rVert$ or $\lambda(f, z) = 1$. -/
 def IsWeaklyRepellingFixedPt (f : RatMap d 𝕜) (z : P1 𝕜) : Prop :=
   z ∈ f.fixedPoints ∧ (1 < ‖f.projMultiplier z‖ ∨ f.projMultiplier z = 1)
+
 /-- Definitional unfolding of `Dynamics.RatMap.IsWeaklyRepellingFixedPt`. -/
 lemma isWeaklyRepellingFixedPt_def (f : RatMap d 𝕜) (z : P1 𝕜) :
     f.IsWeaklyRepellingFixedPt z =
       (z ∈ f.fixedPoints ∧ (1 < ‖f.projMultiplier z‖ ∨ f.projMultiplier z = 1)) := rfl
+
 /-- Characterization of `Dynamics.RatMap.IsWeaklyRepellingFixedPt`. -/
 @[simp, grind =] lemma isWeaklyRepellingFixedPt_iff {f : RatMap d 𝕜} {z : P1 𝕜} :
     f.IsWeaklyRepellingFixedPt z ↔
       z ∈ f.fixedPoints ∧ (1 < ‖f.projMultiplier z‖ ∨ f.projMultiplier z = 1) := Iff.rfl
+
 /-- $\mathrm{GL}_2(\mathbb{K})$-conjugacy invariance of `RatMap.IsWeaklyRepellingFixedPt` for
 $d \ge 1$. -/
 theorem isWeaklyRepellingFixedPt_gl_smul (hd : 1 ≤ d) (g : GL (Fin 2) 𝕜) (f : RatMap d 𝕜)
     (z : P1 𝕜) : (g • f).IsWeaklyRepellingFixedPt (g • z) ↔ f.IsWeaklyRepellingFixedPt z := by
   rw [isWeaklyRepellingFixedPt_iff, isWeaklyRepellingFixedPt_iff, fixedPoints_gl_smul,
     Set.smul_mem_smul_set_iff, projMultiplier_gl_smul hd]
+
 /-- $\mathrm{PGL}_2(\mathbb{K})$-conjugacy invariance of `RatMap.IsWeaklyRepellingFixedPt` for
 $d \ge 1$. -/
 theorem isWeaklyRepellingFixedPt_smul (hd : 1 ≤ d) (γ : PGL(2, 𝕜)) (f : RatMap d 𝕜) (z : P1 𝕜) :
     (γ • f).IsWeaklyRepellingFixedPt (γ • z) ↔ f.IsWeaklyRepellingFixedPt z :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ isWeaklyRepellingFixedPt_gl_smul hd g f z
+
 private lemma eval_right_ne_zero_of_differentiableAt_div (hd : 1 ≤ d) {p q : 𝕜[X]}
     (h : IsRationalMapPair d p q) {x : 𝕜}
     (hdif : DifferentiableAt 𝕜 (fun w : 𝕜 ↦ p.eval w / q.eval w) x) : q.eval x ≠ 0 := by
@@ -757,6 +820,7 @@ private lemma eval_right_ne_zero_of_differentiableAt_div (hd : 1 ≤ d) {p q : �
     (p.hasDerivAt x).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   have heq := tendsto_nhds_unique (ht1.congr' hmul_eq) ht2
   rw [hqx, mul_zero] at heq; exact hpx heq.symm
+
 /-- Affine-chart bridge ($d \ge 1$): `P1.finite x` is projectively superattracting for `[p : q]_d`
 iff $x$ is a superattracting fixed point of $w \mapsto p(w) / q(w)$. -/
 theorem isSuperattractingFixedPt_finite_iff (hd : 1 ≤ d) {p q : 𝕜[X]}
@@ -776,6 +840,7 @@ theorem isSuperattractingFixedPt_finite_iff (hd : 1 ≤ d) {p q : 𝕜[X]}
       rw [finite_mem_fixedPoints_mkPair_iff p q h x, eval_fixedPtPoly,
         (div_eq_iff hqx).mp hfix, sub_self]
     exact ⟨hx, (hasDerivAt_div_projMultiplier hx).deriv.symm.trans hd0⟩
+
 /-- Affine-chart bridge ($d \ge 1$): `P1.finite x` is projectively weakly repelling for `[p : q]_d`
 iff $x$ is a weakly repelling fixed point of $w \mapsto p(w) / q(w)$. -/
 theorem isWeaklyRepellingFixedPt_finite_iff (hd : 1 ≤ d) {p q : 𝕜[X]}
@@ -795,6 +860,7 @@ theorem isWeaklyRepellingFixedPt_finite_iff (hd : 1 ≤ d) {p q : 𝕜[X]}
       rw [finite_mem_fixedPoints_mkPair_iff p q h x, eval_fixedPtPoly,
         (div_eq_iff hqx).mp hfix, sub_self]
     exact ⟨hx, (hasDerivAt_div_projMultiplier hx).deriv ▸ hm⟩
+
 /-- Near $0 \in \mathbb{K}$, `Polynomial.reciprocalChartMap p q` agrees with
 $z \mapsto \mathcal{R}_d(q)(z) / \mathcal{R}_d(p)(z)$ when $\infty \in \mathrm{Fix}([p : q]_d)$. -/
 theorem eventuallyEq_reciprocalChartMap_nhds_zero {p q : 𝕜[X]} (h : IsRationalMapPair d p q)
@@ -802,6 +868,7 @@ theorem eventuallyEq_reciprocalChartMap_nhds_zero {p q : 𝕜[X]} (h : IsRationa
     Polynomial.reciprocalChartMap p q =ᶠ[𝓝 (0 : 𝕜)]
       fun z ↦ (reflect d q).eval z / (reflect d p).eval z :=
   Filter.Eventually.of_forall (reciprocalChartMap_eq_eval_reflect_div h hinf)
+
 /-- When $d \ge 1$ and $\infty \in \mathrm{Fix}([p : q]_d)$, `Polynomial.reciprocalChartMap p q`
 has derivative `(mkPair p q h).projMultiplier P1.infty` at $0$. -/
 theorem hasDerivAt_reciprocalChartMap_zero (hd : 1 ≤ d) {p q : 𝕜[X]} (h : IsRationalMapPair d p q)
@@ -826,6 +893,7 @@ open Polynomial
 degree-$1$ rational map failing `IsNotIdentity`. -/
 theorem not_isNotIdentity_X_toRatMap_rat : ¬ ((X : ℚ[X]).toRatMap X_ne_zero).IsNotIdentity := by
   simp
+
 /-- Positive and negative multiplicity and superattracting benchmark checks on `ratMapSq`
 ($[X^2 : 1]_2$ over $\mathbb{Q}$) at `P1.finite 0`, `P1.infty`, and `P1.finite 2`. -/
 theorem ratMapSq_multiplicity_and_classes :
@@ -856,6 +924,7 @@ theorem ratMapSq_multiplicity_and_classes :
   refine ⟨hni, hm0, by rw [RatMap.isMultipleFixedPt_iff, hm0]; decide, ⟨h0_fix, h0_mul⟩,
     hminf, by rw [RatMap.isMultipleFixedPt_iff, hminf]; decide, hsup_inf,
     (RatMap.fixedPtMultiplicity_eq_zero_iff (by decide) hni _).mpr hn2, fun h ↦ hn2 h.1⟩
+
 /-- Multiple fixed-point witness on `ratMapSqAddX` ($[X^2 + X : 1]_2$ over $\mathbb{Q}$):
 `P1.finite 0` has multiplicity $2$ (hence `IsMultipleFixedPt` and not superattracting), while
 `P1.infty` has multiplicity $1$ and is superattracting. -/
@@ -894,6 +963,7 @@ theorem ratMapSqAddX_multiplicity_and_classes :
     (RatMap.fixedPtMultiplicity_eq_one_iff (by decide) hni _).mpr hsup_inf.isSimpleFixedPt
   refine ⟨hm0, hm0_ge, fun hsup ↦ not_isSimpleFixedPt_ratMapSqAddX_zero hsup.isSimpleFixedPt,
     hminf, by rw [RatMap.isMultipleFixedPt_iff, hminf]; decide, hsup_inf⟩
+
 /-- Complex benchmark witness $P(X) = \mathrm{i} X + X^2 \in \mathbb{C}[X]$ at $0$: $0$ is a simple
 rationally indifferent fixed point with multiplier $\mathrm{i}$ ($\lVert \mathrm{i} \rVert = 1$,
 $\mathrm{i}^4 = 1$, $m = 1$), neither multiple nor weakly repelling, whereas $(X^2 : \mathbb{C}[X])$

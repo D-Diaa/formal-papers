@@ -78,6 +78,7 @@ namespace UltrafilterTreeSpace
 variable {U : List ℕ → Ultrafilter ℕ}
 
 @[simp] lemma node_mk (l : List ℕ) : (⟨l⟩ : UltrafilterTreeSpace U).node = l := rfl
+
 @[simp] lemma mk_node (x : UltrafilterTreeSpace U) : (⟨x.node⟩ : UltrafilterTreeSpace U) = x := rfl
 
 /-- Immediate-child constructor appending `a : ℕ` to `t`. -/

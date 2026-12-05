@@ -310,10 +310,13 @@ theorem ofRat_inv_equiv (q : BishopRat) (hq : Apart (ofRat q) 0) :
 
 /-- `HPow BishopReal Nat BishopReal` instance. -/
 instance : HPow BishopReal Nat BishopReal := ⟨pow⟩
+
 /-- Zero exponent `x ^ 0 = 1` structurally. -/
 @[simp] theorem pow_zero (x : BishopReal) : x ^ 0 = 1 := rfl
+
 /-- Successor exponent `x ^ (n + 1) = x ^ n * x` structurally. -/
 theorem pow_succ (x : BishopReal) (n : Nat) : x ^ (n + 1) = x ^ n * x := rfl
+
 /-- Exponent one `x ^ 1 ≈ x`. -/
 theorem pow_one_equiv (x : BishopReal) : x ^ 1 ≈ x := one_mul_equiv x
 

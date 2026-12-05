@@ -158,6 +158,7 @@ if every cell lies in a unique subdomain. -/
 @[expose]
 def IsAdaptedToSubdomains {ι : Type*} (Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∀ K : M.Cell, ∃! i : ι, M.cell K ⊆ Ωsub i
+
 @[grind =]
 theorem isAdaptedToSubdomains_iff {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))} :
     M.IsAdaptedToSubdomains Ωsub ↔ ∀ K : M.Cell, ∃! i : ι, M.cell K ⊆ Ωsub i := Iff.rfl
@@ -166,9 +167,11 @@ theorem isAdaptedToSubdomains_iff {ι : Type*} {Ωsub : ι → Set (EuclideanSpa
 @[expose]
 def subIdx {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))}
     (hadapt : M.IsAdaptedToSubdomains Ωsub) (K : M.Cell) : ι := (hadapt K).choose
+
 theorem cell_subset_subIdx {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))}
     (hadapt : M.IsAdaptedToSubdomains Ωsub) (K : M.Cell) :
     M.cell K ⊆ Ωsub (M.subIdx hadapt K) := (hadapt K).choose_spec.1
+
 theorem subIdx_eq_of_subset {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))}
     (hadapt : M.IsAdaptedToSubdomains Ωsub) {K : M.Cell} {i : ι} (hsub : M.cell K ⊆ Ωsub i) :
     M.subIdx hadapt K = i := ((hadapt K).choose_spec.2 i hsub).symm
@@ -241,6 +244,7 @@ theorem edgePerm_ext (lam : M.Cell → ℝ) {σ : M.Face} (hσ : σ ∉ M.intFac
 def subPerm {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))}
     (hadapt : M.IsAdaptedToSubdomains Ωsub) (lamSub : ι → ℝ) (K : M.Cell) : ℝ :=
   lamSub (M.subIdx hadapt K)
+
 theorem subPerm_def {ι : Type*} {Ωsub : ι → Set (EuclideanSpace ℝ (Fin d))}
     (hadapt : M.IsAdaptedToSubdomains Ωsub) (lamSub : ι → ℝ) (K : M.Cell) :
     M.subPerm hadapt lamSub K = lamSub (M.subIdx hadapt K) := rfl

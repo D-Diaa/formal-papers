@@ -86,11 +86,14 @@ def gluingSetoid : Setoid (V₁ ⊕ V₂) where
 
 @[simp] lemma gluingSetoid_inl_inl (a₁ a₂ : V₁) :
     (gluingSetoid φ).r (.inl a₁) (.inl a₂) ↔ a₁ = a₂ := Iff.rfl
+
 @[simp] lemma gluingSetoid_inr_inr (b₁ b₂ : V₂) :
     (gluingSetoid φ).r (.inr b₁) (.inr b₂) ↔ b₁ = b₂ := Iff.rfl
+
 @[simp] lemma gluingSetoid_inl_inr (a : V₁) (b : V₂) :
     (gluingSetoid φ).r (.inl a) (.inr b) ↔
       ∃ (ha : a ∈ S₁) (hb : b ∈ S₂), φ ⟨a, ha⟩ = ⟨b, hb⟩ := Iff.rfl
+
 @[simp] lemma gluingSetoid_inr_inl (b : V₂) (a : V₁) :
     (gluingSetoid φ).r (.inr b) (.inl a) ↔
       ∃ (ha : a ∈ S₁) (hb : b ∈ S₂), φ ⟨a, ha⟩ = ⟨b, hb⟩ := Iff.rfl
@@ -106,6 +109,7 @@ def gluingInl (a : V₁) : GluingVertex φ := Quotient.mk (gluingSetoid φ) (.in
 def gluingInr (b : V₂) : GluingVertex φ := Quotient.mk (gluingSetoid φ) (.inr b)
 
 lemma gluingInl_def (a : V₁) : gluingInl φ a = Quotient.mk (gluingSetoid φ) (.inl a) := rfl
+
 lemma gluingInr_def (b : V₂) : gluingInr φ b = Quotient.mk (gluingSetoid φ) (.inr b) := rfl
 
 theorem gluingInl_injective : Function.Injective (gluingInl φ) := fun _ _ h ↦
@@ -116,11 +120,14 @@ theorem gluingInr_injective : Function.Injective (gluingInr φ) := fun _ _ h ↦
 
 @[simp, grind =] lemma gluingInl_inj {a₁ a₂ : V₁} :
     gluingInl φ a₁ = gluingInl φ a₂ ↔ a₁ = a₂ := (gluingInl_injective φ).eq_iff
+
 @[simp, grind =] lemma gluingInr_inj {b₁ b₂ : V₂} :
     gluingInr φ b₁ = gluingInr φ b₂ ↔ b₁ = b₂ := (gluingInr_injective φ).eq_iff
+
 @[simp, grind =] lemma gluingInl_eq_gluingInr_iff {a : V₁} {b : V₂} :
     gluingInl φ a = gluingInr φ b ↔ ∃ (ha : a ∈ S₁) (hb : b ∈ S₂), φ ⟨a, ha⟩ = ⟨b, hb⟩ :=
   Quotient.eq (r := gluingSetoid φ)
+
 @[simp, grind =] lemma gluingInr_eq_gluingInl_iff {b : V₂} {a : V₁} :
     gluingInr φ b = gluingInl φ a ↔ ∃ (ha : a ∈ S₁) (hb : b ∈ S₂), φ ⟨a, ha⟩ = ⟨b, hb⟩ :=
   Quotient.eq (r := gluingSetoid φ)
@@ -224,6 +231,7 @@ def gluingInrEmb : B ↪g glue φ where
   map_rel_iff' := glue_adj_inr_inr φ _ _
 
 @[simp, grind =] lemma gluingInlEmb_apply (a : V₁) : gluingInlEmb φ a = gluingInl φ a := rfl
+
 @[simp, grind =] lemma gluingInrEmb_apply (b : V₂) : gluingInrEmb φ b = gluingInr φ b := rfl
 
 /-- Decomposition of the glued vertex type into `V₁` and the complement of `S₂` in `V₂`. -/
@@ -263,14 +271,18 @@ noncomputable def gluingVertexEquivSum : GluingVertex φ ≃ V₁ ⊕ {b : V₂ 
 
 @[simp, grind =] lemma gluingVertexEquivSum_inl (a : V₁) :
     gluingVertexEquivSum φ (gluingInl φ a) = .inl a := rfl
+
 @[simp, grind =] lemma gluingVertexEquivSum_inr_of_mem {b : V₂} (hb : b ∈ S₂) :
     gluingVertexEquivSum φ (gluingInr φ b) = .inl (φ.symm ⟨b, hb⟩).1 :=
   (Equiv.eq_symm_apply _).mp (gluingInr_apply_eq_gluingInl φ ⟨b, hb⟩)
+
 @[simp, grind =] lemma gluingVertexEquivSum_inr_of_notMem {b : V₂} (hb : b ∉ S₂) :
     gluingVertexEquivSum φ (gluingInr φ b) = .inr ⟨b, hb⟩ :=
   (Equiv.eq_symm_apply _).mp rfl
+
 @[simp, grind =] lemma gluingVertexEquivSum_symm_inl (a : V₁) :
     (gluingVertexEquivSum φ).symm (.inl a) = gluingInl φ a := rfl
+
 @[simp, grind =] lemma gluingVertexEquivSum_symm_inr (b : {b : V₂ // b ∉ S₂}) :
     (gluingVertexEquivSum φ).symm (.inr b) = gluingInr φ b.1 := rfl
 
@@ -345,8 +357,10 @@ def isoConj (γ : H ≃g G') : (G' ≃g G') ≃* (H ≃g H) where
 
 lemma isoConj_def (γ : H ≃g G') (f : G' ≃g G') :
     isoConj γ f = γ.trans (f.trans γ.symm) := rfl
+
 @[simp, grind =] lemma isoConj_apply (γ : H ≃g G') (f : G' ≃g G') (w : W) :
     isoConj γ f w = γ.symm (f (γ w)) := rfl
+
 @[simp, grind =] lemma isoConj_symm_apply (γ : H ≃g G') (g : H ≃g H) (x : V') :
     (isoConj γ).symm g x = γ (g (γ.symm x)) := rfl
 
@@ -384,8 +398,10 @@ def gluingIso (γ₁ : H ≃g A.induce S₁) (γ₂ : H ≃g B.induce S₂) (g :
 
 lemma gluingIso_def (γ₁ : H ≃g A.induce S₁) (γ₂ : H ≃g B.induce S₂) (g : H ≃g H) :
     gluingIso γ₁ γ₂ g = γ₁.symm.trans (g.trans γ₂) := rfl
+
 @[simp, grind =] lemma gluingIso_apply (γ₁ : H ≃g A.induce S₁) (γ₂ : H ≃g B.induce S₂)
     (g : H ≃g H) (x : S₁) : gluingIso γ₁ γ₂ g x = γ₂ (g (γ₁.symm x)) := rfl
+
 @[simp, grind =] lemma gluingIso_symm_apply (γ₁ : H ≃g A.induce S₁) (γ₂ : H ≃g B.induce S₂)
     (g : H ≃g H) (y : S₂) : (gluingIso γ₁ γ₂ g).symm y = γ₁ (g.symm (γ₂.symm y)) := rfl
 
@@ -507,6 +523,7 @@ def glueCongr : glue φ₁ ≃g glue φ₂ := by
 
 @[simp, grind =] lemma glueCongr_inl (a : V₁) :
     glueCongr α β hcompat (gluingInl φ₁ a) = gluingInl φ₂ (α.1 a) := rfl
+
 @[simp, grind =] lemma glueCongr_inr (b : V₂) :
     glueCongr α β hcompat (gluingInr φ₁ b) = gluingInr φ₂ (β.1 b) := rfl
 

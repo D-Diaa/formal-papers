@@ -51,6 +51,7 @@ variable (K : Type*) [Field K] [NumberField K]
 
 private abbrev idealSet (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) : Set (FiniteAdeleRing (𝓞 K) K) :=
   (finiteIdealSubgroup K I : Set (FiniteAdeleRing (𝓞 K) K))
+
 private abbrev cosetSet (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) (c : FiniteAdeleRing (𝓞 K) K) :
     Set (FiniteAdeleRing (𝓞 K) K) := c +ᵥ idealSet K I
 
@@ -58,28 +59,34 @@ variable {K}
 private lemma isCompact_cosetSet (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
     (c : FiniteAdeleRing (𝓞 K) K) : IsCompact (cosetSet K I c) :=
   (isCompact_finiteIdealSubgroup K I).image (continuous_const_vadd c)
+
 omit [NumberField K] in
 private lemma ringEquiv_mixedSpace_homeomorph_symm (u : mixedSpace K) :
     InfiniteAdeleRing.ringEquiv_mixedSpace K
       ((InfiniteAdeleRing.homeomorphMixedSpace K).symm u) = u := by
   rw [InfiniteAdeleRing.homeomorphMixedSpace_symm_apply, RingEquiv.apply_symm_apply]
+
 private lemma integral_adelicHaar_mul (f₁ : InfiniteAdeleRing K → ℂ)
     (f₂ : FiniteAdeleRing (𝓞 K) K → ℂ) :
     ∫ x : AdeleRing (𝓞 K) K, f₁ x.1 * f₂ x.2 ∂(adelicHaar K) =
       (∫ x₁, f₁ x₁ ∂(infAdeleHaar K)) * (∫ x₂, f₂ x₂ ∂(finAdeleHaar K)) :=
   integral_prod_mul (μ := infAdeleHaar K) (ν := finAdeleHaar K) f₁ f₂
+
 private lemma idele_snd_mul_inv (g : IdeleGroup (𝓞 K) K) :
     (g : AdeleRing (𝓞 K) K).2 * ((g⁻¹ : IdeleGroup (𝓞 K) K) : AdeleRing (𝓞 K) K).2 = 1 :=
   congrArg Prod.snd (Units.mul_inv g)
+
 private lemma adele_add_snd_mul (x g : AdeleRing (𝓞 K) K) (y : FiniteAdeleRing (𝓞 K) K) :
     let p : AdeleRing (𝓞 K) K := (x.1, x.2 + y)
     p * g = ((x * g).1, (x * g).2 + y * g.2) :=
   Prod.ext rfl (by change (x.2 + y) * g.2 = x.2 * g.2 + y * g.2; rw [add_mul])
+
 private lemma fractionalIdeal_le_of_finiteIdealSubgroup_subset
     {I J : (FractionalIdeal (𝓞 K)⁰ K)ˣ} (h : idealSet K I ⊆ idealSet K J) :
     (I : FractionalIdeal (𝓞 K)⁰ K) ≤ J := fun q hq ↦
   (algebraMap_mem_finiteIdealSubgroup_iff K q J).mp
     (h ((algebraMap_mem_finiteIdealSubgroup_iff K q I).mpr hq))
+
 /-- Product stability for fractional-ideal adele lattices: if `a ∈ finiteIdealSubgroup K A` and
 `b ∈ finiteIdealSubgroup K B`, then `a * b ∈ finiteIdealSubgroup K (A * B)`. -/
 theorem mul_mem_finiteIdealSubgroup {A B : (FractionalIdeal (𝓞 K)⁰ K)ˣ}
@@ -91,6 +98,7 @@ theorem mul_mem_finiteIdealSubgroup {A B : (FractionalIdeal (𝓞 K)⁰ K)ˣ}
     ((mem_finiteIdealSubgroup K).mp hb v)).trans_eq ?_
   rw [← WithZero.exp_add, ← neg_add, Units.val_mul,
     FractionalIdeal.count_mul K v A.ne_zero B.ne_zero]
+
 private lemma exists_common_level {I₁ J₁ I₂ J₂ : (FractionalIdeal (𝓞 K)⁰ K)ˣ}
     (h₁ : (I₁ : FractionalIdeal (𝓞 K)⁰ K) ≤ J₁) :
     ∃ I J : (FractionalIdeal (𝓞 K)⁰ K)ˣ, (I : FractionalIdeal (𝓞 K)⁰ K) ≤ J ∧
@@ -106,6 +114,7 @@ private lemma exists_common_level {I₁ J₁ I₂ J₂ : (FractionalIdeal (𝓞 
   exact ⟨I, J, (hII₁.trans h₁).trans hJ₁J, hII₁,
     fractionalIdeal_le_of_finiteIdealSubgroup_subset (hI.trans Set.inter_subset_right), hJ₁J,
     fractionalIdeal_le_of_finiteIdealSubgroup_subset (Set.subset_union_right.trans hJ)⟩
+
 private lemma norm_mul_le_mixedSpace_sb (a b : mixedSpace K) : ‖a * b‖ ≤ ‖a‖ * ‖b‖ := by
   rw [Prod.norm_def, max_le_iff]
   refine ⟨(pi_norm_le_iff_of_nonneg (by positivity)).mpr fun w ↦ ?_,
@@ -116,12 +125,14 @@ private lemma norm_mul_le_mixedSpace_sb (a b : mixedSpace K) : ‖a * b‖ ≤ �
   · rw [Prod.snd_mul, Pi.mul_apply, norm_mul]
     exact mul_le_mul ((norm_le_pi_norm a.2 w).trans (le_max_right _ _))
       ((norm_le_pi_norm b.2 w).trans (le_max_right _ _)) (norm_nonneg _) (norm_nonneg _)
+
 private def mixedMulRightCLE (u : (mixedSpace K)ˣ) : mixedSpace K ≃L[ℝ] mixedSpace K :=
   LinearEquiv.toContinuousLinearEquiv
     { toFun := fun x ↦ x * (u : mixedSpace K)
       invFun := fun x ↦ x * ((u⁻¹ : (mixedSpace K)ˣ) : mixedSpace K)
       map_add' := fun x y ↦ add_mul x y _, map_smul' := fun _ _ ↦ by simp
       left_inv := fun _ ↦ by simp [mul_assoc], right_inv := fun _ ↦ by simp [mul_assoc] }
+
 private lemma seminorm_comp_mixedMulRightCLE_le (u : (mixedSpace K)ˣ) (k n : ℕ)
     (h : 𝓢(mixedSpace K, ℂ)) :
     SchwartzMap.seminorm ℝ k n
@@ -359,6 +370,7 @@ private lemma mem_cosetSet_iff (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
   ⟨fun ⟨z, hz, hzx⟩ ↦ by
       rw [← hzx]; simpa only [vadd_eq_add, add_sub_cancel_left] using SetLike.mem_coe.mp hz,
     fun hx ↦ ⟨x - c, SetLike.mem_coe.mpr hx, by simp [vadd_eq_add]⟩⟩
+
 private lemma add_mem_cosetSet_iff {I : (FractionalIdeal (𝓞 K)⁰ K)ˣ}
     (c x : FiniteAdeleRing (𝓞 K) K) {y : FiniteAdeleRing (𝓞 K) K}
     (hy : y ∈ finiteIdealSubgroup K I) :
@@ -587,12 +599,14 @@ private lemma continuous_pureTensor (g : 𝓢(mixedSpace K, ℂ))
     funext (AdelicSchwartz.pureTensor_apply g I c)]
   exact (g.continuous.comp ((InfiniteAdeleRing.continuous_ringEquiv_mixedSpace K).comp
     continuous_fst)).mul ((hclopen.continuous_indicator continuous_const).comp continuous_snd)
+
 /-- Every global adelic Schwartz–Bruhat function is continuous. -/
 theorem AdelicSchwartz.continuous (f : AdelicSchwartz K) : Continuous f := by
   obtain ⟨I, J, h⟩ := f.exists_hasLevel; obtain ⟨R, -, -, -, hf⟩ := f.exists_finite_coset_decomp h
   rw [hf]
   exact Finset.sum_induction _ (fun h : AdelicSchwartz K ↦ Continuous h)
     (fun _ _ ha hb ↦ ha.add hb) continuous_const fun q _ ↦ continuous_pureTensor _ I _
+
 private lemma integrable_pureTensor (g : 𝓢(mixedSpace K, ℂ))
     (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) (c : FiniteAdeleRing (𝓞 K) K) :
     Integrable (AdelicSchwartz.pureTensor g I c) (adelicHaar K) := by
@@ -610,6 +624,7 @@ private lemma integrable_pureTensor (g : 𝓢(mixedSpace K, ℂ))
   rw [show (AdelicSchwartz.pureTensor g I c : AdeleRing (𝓞 K) K → ℂ) = _ from
     funext (AdelicSchwartz.pureTensor_apply g I c)]
   exact hinf.mul_prod hfin
+
 /-- Every global adelic Schwartz–Bruhat function is integrable with respect to `adelicHaar K`. -/
 theorem AdelicSchwartz.integrable (f : AdelicSchwartz K) : Integrable f (adelicHaar K) := by
   obtain ⟨I, J, h⟩ := f.exists_hasLevel; obtain ⟨R, -, -, -, hf⟩ := f.exists_finite_coset_decomp h
@@ -618,6 +633,7 @@ theorem AdelicSchwartz.integrable (f : AdelicSchwartz K) : Integrable f (adelicH
       I (algebraMap K (FiniteAdeleRing (𝓞 K) K) q))) = _ from
     funext (AdelicSchwartz.sum_apply R _)]
   exact integrable_finsetSum R fun q _ ↦ integrable_pureTensor _ I _
+
 /-- Integral of an elementary pure tensor with respect to `adelicHaar K`. -/
 theorem integral_pureTensor (g : 𝓢(mixedSpace K, ℂ))
     (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) (c : FiniteAdeleRing (𝓞 K) K) :
@@ -642,9 +658,11 @@ theorem integral_pureTensor (g : 𝓢(mixedSpace K, ℂ))
 private def ideleToMixedUnit : IdeleGroup (𝓞 K) K →* (mixedSpace K)ˣ :=
   (Units.map (InfiniteAdeleRing.ringEquiv_mixedSpace K).toMonoidHom).comp
     (Units.map (MonoidHom.fst (InfiniteAdeleRing K) (FiniteAdeleRing (𝓞 K) K)))
+
 private lemma coe_ideleToMixedUnit (g : IdeleGroup (𝓞 K) K) :
     (ideleToMixedUnit g : mixedSpace K) =
       InfiniteAdeleRing.ringEquiv_mixedSpace K (g : AdeleRing (𝓞 K) K).1 := rfl
+
 private lemma coe_ideleToMixedUnit_inv (g : IdeleGroup (𝓞 K) K) :
     (((ideleToMixedUnit g)⁻¹ : (mixedSpace K)ˣ) : mixedSpace K) =
       InfiniteAdeleRing.ringEquiv_mixedSpace K

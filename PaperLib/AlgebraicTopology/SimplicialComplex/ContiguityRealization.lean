@@ -56,8 +56,10 @@ variable {P : PreAbstractSimplicialComplex γ}
 
 theorem toPreAbstractSimplicialComplex_vertexComplex (K : PreAbstractSimplicialComplex α) :
     K.vertexComplex.toPreAbstractSimplicialComplex = K.comap Subtype.val := rfl
+
 @[simp, grind =] theorem mem_vertexComplex {σ : Finset K.vertices} :
     σ ∈ K.vertexComplex ↔ σ.image Subtype.val ∈ K := Iff.rfl
+
 /-- If `K` is finite, then `K.vertexComplex` has finitely many faces. -/
 theorem vertexComplex_faces_finite (hK : K.IsFinite) : K.vertexComplex.faces.Finite :=
   (isFinite_iff_faces_finite.mp hK).preimage (Finset.image_injective Subtype.val_injective).injOn
@@ -73,14 +75,17 @@ theorem vertexComplex_faces_finite (hK : K.IsFinite) : K.vertexComplex.faces.Fin
 
 @[simp] theorem SimplicialMap.onVertexComplex_apply [DecidableEq β] (f : SimplicialMap K L)
     (v : K.vertices) : f.onVertexComplex v = ⟨f v.1, f.map_mem_vertices v.2⟩ := rfl
+
 @[simp] theorem SimplicialMap.onVertexComplex_id (K : PreAbstractSimplicialComplex α) :
     (SimplicialMap.id K).onVertexComplex =
       SimplicialMap.id K.vertexComplex.toPreAbstractSimplicialComplex :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem SimplicialMap.onVertexComplex_comp [DecidableEq β] [DecidableEq γ]
     (g : SimplicialMap L P) (f : SimplicialMap K L) :
     (g.comp f).onVertexComplex = g.onVertexComplex.comp f.onVertexComplex :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem SimplicialMap.onVertexComplex_const [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β)
     (v : β) (hv : ({v} : Finset β) ∈ L) :
@@ -118,6 +123,7 @@ theorem IsStronglyCollapsible.vertexComplex (h : K.IsStronglyCollapsible) :
 @[simp] theorem coe_vertexComplexInclusion (K : AbstractSimplicialComplex α)
     {Ω : PreAbstractSimplicialComplex α} (hΩ : Ω ≤ K.toPreAbstractSimplicialComplex) :
     ⇑(vertexComplexInclusion K hΩ) = Subtype.val := rfl
+
 @[simp] theorem vertexComplexInclusion_apply (K : AbstractSimplicialComplex α)
     {Ω : PreAbstractSimplicialComplex α} (hΩ : Ω ≤ K.toPreAbstractSimplicialComplex)
     (v : Ω.vertices) : vertexComplexInclusion K hΩ v = v.1 := rfl
@@ -207,11 +213,13 @@ def subcomplexPolyhedronHomeomorph (hΩ : Ω ≤ K.toPreAbstractSimplicialComple
     ((subcomplexPolyhedronHomeomorph hΩ x : {z : Realization K // z.1.support ∈ Ω}) :
         Realization K) = (vertexComplexInclusion K hΩ).realizationMap x := by
   simp only [subcomplexPolyhedronHomeomorph, Homeomorph.homeomorph_mk_coe, Equiv.coe_fn_mk]
+
 @[simp] theorem subcomplexPolyhedronHomeomorph_symm_val (hΩ : Ω ≤ K.toPreAbstractSimplicialComplex)
     (z : {z : Realization K // z.1.support ∈ Ω}) :
     ((subcomplexPolyhedronHomeomorph hΩ).symm z).1 =
       Finsupp.comapDomain Subtype.val z.1.1 Subtype.val_injective.injOn := by
   unfold subcomplexPolyhedronHomeomorph; rfl
+
 /-- Composing `|(vertexComplexInclusion K hΩ)|` with `(subcomplexPolyhedronHomeomorph hΩ).symm`
 recovers the subtype inclusion into `Realization K`. -/
 @[simp] theorem vertexComplexInclusion_realizationMap_comp_symm
@@ -386,6 +394,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 @[simp, grind =] theorem mem_categoricalProd {K : AbstractSimplicialComplex α}
     {L : AbstractSimplicialComplex β} {σ : Finset (α × β)} :
     σ ∈ K.categoricalProd L ↔ σ.image Prod.fst ∈ K ∧ σ.image Prod.snd ∈ L := Iff.rfl
+
 @[simp] theorem toPreAbstractSimplicialComplex_categoricalProd
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
     (K.categoricalProd L).toPreAbstractSimplicialComplex =
@@ -418,6 +427,7 @@ def prodProjMap (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComple
     ((prodProjMap K L z).1 : α →₀ ℝ) = Finsupp.mapDomain Prod.fst z.1 :=
   SimplicialMap.realizationMap_val (K := K.categoricalProd L)
     (SimplicialMap.fst K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex) z
+
 @[simp] theorem prodProjMap_apply_snd_val (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) (z : Realization (K.categoricalProd L)) :
     ((prodProjMap K L z).2 : β →₀ ℝ) = Finsupp.mapDomain Prod.snd z.1 :=
@@ -488,6 +498,7 @@ def prodSectionMap (K : AbstractSimplicialComplex α) (L : AbstractSimplicialCom
     (x : Realization K) (y : Realization L) (a : α) (b : β) :
     (prodSectionMap K L hK (x, y) : (α × β) →₀ ℝ) (a, b) = x.1 a * y.1 b := by
   simp only [prodSectionMap, ContinuousMap.coe_mk, prodFinsupp, Finsupp.onFinset_apply]
+
 @[simp] theorem support_prodSectionMap (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) (hK : K.faces.Finite)
     (x : Realization K) (y : Realization L) :
@@ -530,6 +541,7 @@ theorem isOpen_preimage_openSimplicialNeighborhood (K : AbstractSimplicialComple
     IsOpen (prodSectionMap K L hK ⁻¹' (K.categoricalProd L).openSimplicialNeighborhood Ω) :=
   ((K.categoricalProd L).isOpen_openSimplicialNeighborhood Ω).preimage
     (prodSectionMap K L hK).continuous
+
 /-- Points of `|K| × |L|` whose `prodSectionMap` support lies in `Ω` belong to the open preimage. -/
 theorem setOf_support_mem_subset_preimage_openSimplicialNeighborhood
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) (hK : K.faces.Finite)

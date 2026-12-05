@@ -79,23 +79,29 @@ such that no two arcs `(u, v)` and `(x, y)` satisfy `c u = c y` and `c v = c x`.
 def IsOrientedColoring (D : Digraph V) (c : V → α) : Prop :=
   (∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
     ∀ ⦃u v x y : V⦄, D.Adj u v → D.Adj x y → c u = c y → c v ≠ c x
+
 lemma isOrientedColoring_def (D : Digraph V) (c : V → α) :
     D.IsOrientedColoring c =
       ((∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
         ∀ ⦃u v x y : V⦄, D.Adj u v → D.Adj x y → c u = c y → c v ≠ c x) := rfl
+
 @[grind =] theorem isOrientedColoring_iff {D : Digraph V} {c : V → α} :
     D.IsOrientedColoring c ↔
       (∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v) ∧
         ∀ ⦃u v x y : V⦄, D.Adj u v → D.Adj x y → c u = c y → c v ≠ c x := .rfl
+
 theorem IsOrientedColoring.ne_of_adj {D : Digraph V} {c : V → α} (hc : D.IsOrientedColoring c)
     {u v : V} (huv : D.Adj u v) : c u ≠ c v := hc.1 huv
+
 theorem IsOrientedColoring.ne_of_adj_of_eq {D : Digraph V} {c : V → α}
     (hc : D.IsOrientedColoring c) {u v x y : V} (huv : D.Adj u v) (hxy : D.Adj x y)
     (heq : c u = c y) : c v ≠ c x := hc.2 huv hxy heq
+
 /-- Any digraph admitting an oriented coloring is oriented (`IsOriented`). -/
 theorem IsOrientedColoring.isOriented {D : Digraph V} {c : V → α}
     (hc : D.IsOrientedColoring c) : D.IsOriented :=
   fun _ _ huv hvu ↦ hc.ne_of_adj_of_eq huv hvu rfl rfl
+
 theorem IsOrientedColoring.isLoopless {D : Digraph V} {c : V → α}
     (hc : D.IsOrientedColoring c) : D.IsLoopless := hc.isOriented.isLoopless
 
@@ -126,6 +132,7 @@ def IsOrientedColoring.toSimpleGraphColoring {D : Digraph V} {c : V → α}
     (hc : D.IsOrientedColoring c) : D.toSimpleGraphInclusive.Coloring α :=
   SimpleGraph.Coloring.mk c fun h ↦
     h.2.elim (fun huv ↦ hc.ne_of_adj huv) fun hvu ↦ (hc.ne_of_adj hvu).symm
+
 @[simp] theorem IsOrientedColoring.coe_toSimpleGraphColoring {D : Digraph V} {c : V → α}
     (hc : D.IsOrientedColoring c) : ⇑hc.toSimpleGraphColoring = c := rfl
 
@@ -176,32 +183,40 @@ theorem IsOrientedColoring.comp_injective {D : Digraph V} {c : V → α}
     D.IsOrientedColoring (f ∘ c) :=
   ⟨fun _ _ huv h ↦ hc.ne_of_adj huv (hf h),
     fun _ _ _ _ huv hxy heq h ↦ hc.ne_of_adj_of_eq huv hxy (hf heq) (hf h)⟩
+
 theorem IsOrientedColoring.comp_hom {D₁ : Digraph U} {D₂ : Digraph V} (φ : D₁.Hom D₂)
     {c : V → α} (hc : D₂.IsOrientedColoring c) : D₁.IsOrientedColoring (c ∘ φ) :=
   ⟨fun _ _ huv ↦ hc.ne_of_adj (φ.map_rel huv),
     fun _ _ _ _ huv hxy heq ↦ hc.ne_of_adj_of_eq (φ.map_rel huv) (φ.map_rel hxy) heq⟩
+
 theorem IsOrientedColoring.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {c : V → α}
     (hc : D₂.IsOrientedColoring c) : D₁.IsOrientedColoring c :=
   hc.comp_hom ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem IsOrientedColoring.induce {D : Digraph V} {c : V → α} (hc : D.IsOrientedColoring c)
     (S : Set V) : (D.induce S).IsOrientedColoring (fun x : S ↦ c x.1) :=
   hc.comp_hom ⟨Subtype.val, fun h ↦ induce_adj.mp h⟩
+
 theorem IsOrientedColoring.of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂)
     {c : V → α} (hc : D₂.IsOrientedColoring c) : D₁.IsOrientedColoring (c ∘ f) :=
   hc.comp_hom f.toHom
+
 theorem Iso.isOrientedColoring_comp {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {c : W → α}
     (hc : E.IsOrientedColoring c) : D.IsOrientedColoring (c ∘ φ) :=
   hc.comp_hom φ.toRelEmbedding.toRelHom
+
 theorem Iso.isOrientedColoring_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {c : W → α} :
     D.IsOrientedColoring (c ∘ φ) ↔ E.IsOrientedColoring c :=
   ⟨fun h ↦ by simpa [Function.comp_assoc] using h.comp_hom φ.symm.toRelEmbedding.toRelHom,
     φ.isOrientedColoring_comp⟩
+
 @[simp] theorem isOrientedColoring_reverse_iff {D : Digraph V} {c : V → α} :
     D.reverse.IsOrientedColoring c ↔ D.IsOrientedColoring c :=
   ⟨fun h ↦ ⟨fun _ _ huv ↦ (h.ne_of_adj huv).symm,
     fun _ _ _ _ huv hxy heq hvx ↦ h.ne_of_adj_of_eq hxy huv heq.symm hvx.symm⟩,
   fun h ↦ ⟨fun _ _ huv ↦ (h.ne_of_adj huv).symm,
     fun _ _ _ _ huv hxy heq hvx ↦ h.ne_of_adj_of_eq hxy huv heq.symm hvx.symm⟩⟩
+
 theorem IsOriented.isOrientedColoring_of_injective {D : Digraph V} (hD : D.IsOriented)
     {c : V → α} (hc : Injective c) : D.IsOrientedColoring c :=
   ⟨fun _ _ huv h ↦ hD.isLoopless.ne_of_adj huv (hc h),
@@ -209,27 +224,37 @@ theorem IsOriented.isOrientedColoring_of_injective {D : Digraph V} (hD : D.IsOri
 
 /-- A digraph `D` is `n`-oriented-colorable if it admits an oriented coloring with `Fin n`. -/
 def OrientedColorable (D : Digraph V) (n : ℕ) : Prop := ∃ c : V → Fin n, D.IsOrientedColoring c
+
 lemma orientedColorable_def (D : Digraph V) (n : ℕ) :
     D.OrientedColorable n = ∃ c : V → Fin n, D.IsOrientedColoring c := rfl
+
 @[grind =] theorem orientedColorable_iff {D : Digraph V} {n : ℕ} :
     D.OrientedColorable n ↔ ∃ c : V → Fin n, D.IsOrientedColoring c := .rfl
+
 theorem OrientedColorable.mono {D : Digraph V} {m n : ℕ} (h : D.OrientedColorable m)
     (hle : m ≤ n) : D.OrientedColorable n :=
   let ⟨c, hc⟩ := h; ⟨Fin.castLE hle ∘ c, hc.comp_injective (Fin.castLE_injective hle)⟩
+
 theorem OrientedColorable.isOriented {D : Digraph V} {n : ℕ} (h : D.OrientedColorable n) :
     D.IsOriented := let ⟨_, hc⟩ := h; hc.isOriented
+
 theorem OrientedColorable.isLoopless {D : Digraph V} {n : ℕ} (h : D.OrientedColorable n) :
     D.IsLoopless := h.isOriented.isLoopless
+
 theorem OrientedColorable.acyclicColorable {D : Digraph V} {n : ℕ}
     (h : D.OrientedColorable n) : D.AcyclicColorable n :=
   let ⟨c, hc⟩ := h; ⟨c, hc.isAcyclicColoring⟩
+
 theorem OrientedColorable.colorable_toSimpleGraphInclusive {D : Digraph V} {n : ℕ}
     (h : D.OrientedColorable n) : D.toSimpleGraphInclusive.Colorable n :=
   let ⟨_, hc⟩ := h; ⟨hc.toSimpleGraphColoring⟩
+
 theorem OrientedColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) :
     D.OrientedColorable n := ⟨isEmptyElim, ⟨fun u ↦ isEmptyElim u, fun u ↦ isEmptyElim u⟩⟩
+
 @[simp] theorem orientedColorable_zero_iff {D : Digraph V} :
     D.OrientedColorable 0 ↔ IsEmpty V := ⟨fun ⟨c, _⟩ ↦ Function.isEmpty c, fun _ ↦ .of_isEmpty D 0⟩
+
 @[simp] theorem orientedColorable_one_iff {D : Digraph V} : D.OrientedColorable 1 ↔ D = ⊥ :=
   ⟨fun ⟨c, hc⟩ ↦ Digraph.ext (funext₂ fun u v ↦ propext (iff_of_false
     (fun huv ↦ hc.ne_of_adj huv (Subsingleton.elim (c u) (c v))) id)),
@@ -257,19 +282,25 @@ theorem orientedColorable_two_iff_forall_not_twoDipath {D : Digraph V} :
 theorem OrientedColorable.of_hom {D₁ : Digraph U} {D₂ : Digraph V} (φ : D₁.Hom D₂) {n : ℕ}
     (h : D₂.OrientedColorable n) : D₁.OrientedColorable n :=
   let ⟨c, hc⟩ := h; ⟨c ∘ φ, hc.comp_hom φ⟩
+
 theorem OrientedColorable.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {n : ℕ}
     (h : D₂.OrientedColorable n) : D₁.OrientedColorable n :=
   h.of_hom ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem OrientedColorable.induce {D : Digraph V} {n : ℕ} (h : D.OrientedColorable n) (S : Set V) :
     (D.induce S).OrientedColorable n := let ⟨c, hc⟩ := h; ⟨fun x ↦ c x.1, hc.induce S⟩
+
 theorem OrientedColorable.of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂) {n : ℕ}
     (h : D₂.OrientedColorable n) : D₁.OrientedColorable n := h.of_hom f.toHom
+
 theorem Iso.orientedColorable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {n : ℕ} :
     D.OrientedColorable n ↔ E.OrientedColorable n :=
   ⟨fun h ↦ h.of_hom φ.symm.toRelEmbedding.toRelHom, fun h ↦ h.of_hom φ.toRelEmbedding.toRelHom⟩
+
 @[simp] theorem orientedColorable_reverse_iff {D : Digraph V} {n : ℕ} :
     D.reverse.OrientedColorable n ↔ D.OrientedColorable n := by
   simp only [orientedColorable_iff, isOrientedColoring_reverse_iff]
+
 /-- Every oriented digraph on a finite vertex type `V` is `(Nat.card V)`-oriented-colorable. -/
 theorem orientedColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsOriented) :
     D.OrientedColorable (Nat.card V) := by
@@ -277,6 +308,7 @@ theorem orientedColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsOriente
   let e : V ≃ Fin (Nat.card V) :=
     (Fintype.equivFin V).trans (finCongr Nat.card_eq_fintype_card.symm)
   exact ⟨e, hD.isOrientedColoring_of_injective e.injective⟩
+
 theorem IsOriented.orientedColorable_of_hom [Finite α] {D : Digraph V} {H : Digraph α}
     (hH : H.IsOriented) (φ : D.Hom H) : D.OrientedColorable (Nat.card α) :=
   (orientedColorable_of_finite hH).of_hom φ
@@ -332,26 +364,34 @@ theorem orientedColorable_sum {D₁ : Digraph U} {D₂ : Digraph W} {m n : ℕ}
 `D.OrientedColorable n`. -/
 noncomputable def orientedEchromaticNumber (D : Digraph V) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred D.OrientedColorable, (n : ℕ∞)
+
 lemma orientedEchromaticNumber_def (D : Digraph V) :
     D.orientedEchromaticNumber = ⨅ n ∈ Set.ofPred D.OrientedColorable, (n : ℕ∞) := rfl
+
 /-- The `ℕ`-valued oriented chromatic number of `D`, defined as `D.orientedEchromaticNumber.toNat`.
 -/
 noncomputable def orientedChromaticNumber (D : Digraph V) : ℕ := D.orientedEchromaticNumber.toNat
+
 lemma orientedChromaticNumber_def (D : Digraph V) :
     D.orientedChromaticNumber = D.orientedEchromaticNumber.toNat := rfl
+
 theorem le_orientedEchromaticNumber_iff_orientedColorable {D : Digraph V} {k : ℕ∞} :
     k ≤ D.orientedEchromaticNumber ↔ ∀ n : ℕ, D.OrientedColorable n → k ≤ (n : ℕ∞) := by
   simp [orientedEchromaticNumber]
+
 theorem OrientedColorable.orientedEchromaticNumber_le {D : Digraph V} {n : ℕ}
     (h : D.OrientedColorable n) : D.orientedEchromaticNumber ≤ n :=
   biInf_le (fun m : ℕ ↦ (m : ℕ∞)) h
+
 theorem OrientedColorable.orientedEchromaticNumber_eq_sInf {D : Digraph V} {n : ℕ}
     (h : D.OrientedColorable n) :
     D.orientedEchromaticNumber = (sInf {m : ℕ | D.OrientedColorable m} : ℕ) := by
   rw [ENat.natCast_sInf ⟨n, h⟩, orientedEchromaticNumber]
+
 theorem orientedEchromaticNumber_ne_top_iff {D : Digraph V} :
     D.orientedEchromaticNumber ≠ ⊤ ↔ ∃ n : ℕ, D.OrientedColorable n := by
   simp [orientedEchromaticNumber]
+
 theorem orientedEchromaticNumber_le_iff_orientedColorable {D : Digraph V} {n : ℕ} :
     D.orientedEchromaticNumber ≤ n ↔ D.OrientedColorable n := by
   refine ⟨fun h ↦ ?_, OrientedColorable.orientedEchromaticNumber_le⟩
@@ -359,43 +399,53 @@ theorem orientedEchromaticNumber_le_iff_orientedColorable {D : Digraph V} {n : �
     (lt_of_le_of_lt h (ENat.natCast_lt_top n)).ne
   rw [hm.orientedEchromaticNumber_eq_sInf, Nat.cast_le] at h
   exact (Nat.sInf_mem (s := {k : ℕ | D.OrientedColorable k}) ⟨m, hm⟩).mono h
+
 theorem orientedEchromaticNumber_eq_add_one_iff {D : Digraph V} {n : ℕ} :
     D.orientedEchromaticNumber = n + 1 ↔ D.OrientedColorable (n + 1) ∧ ¬ D.OrientedColorable n := by
   rw [eq_iff_le_not_lt, not_lt, ENat.add_one_le_iff (ENat.natCast_ne_top n), ← not_le,
     orientedEchromaticNumber_le_iff_orientedColorable, ← Nat.cast_add_one,
     orientedEchromaticNumber_le_iff_orientedColorable]
+
 theorem orientedColorable_orientedChromaticNumber_of_ne_top {D : Digraph V}
     (h : D.orientedEchromaticNumber ≠ ⊤) : D.OrientedColorable D.orientedChromaticNumber := by
   rw [← orientedEchromaticNumber_le_iff_orientedColorable, orientedChromaticNumber_def,
     ENat.natCast_toNat h]
+
 theorem orientedEchromaticNumber_eq_top_of_not_isOriented {D : Digraph V} (h : ¬ D.IsOriented) :
     D.orientedEchromaticNumber = ⊤ :=
   by_contra fun hne ↦ h (orientedEchromaticNumber_ne_top_iff.mp hne).choose_spec.isOriented
+
 theorem IsOriented.orientedEchromaticNumber_ne_top [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.orientedEchromaticNumber ≠ ⊤ :=
   orientedEchromaticNumber_ne_top_iff.mpr ⟨Nat.card V, orientedColorable_of_finite hD⟩
+
 theorem IsOriented.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber [Finite V]
     {D : Digraph V} (hD : D.IsOriented) :
     (D.orientedChromaticNumber : ℕ∞) = D.orientedEchromaticNumber :=
   ENat.natCast_toNat hD.orientedEchromaticNumber_ne_top
+
 theorem IsOriented.orientedChromaticNumber_le_iff_orientedColorable [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {n : ℕ} : D.orientedChromaticNumber ≤ n ↔ D.OrientedColorable n := by
   rw [← Nat.cast_le (α := ℕ∞), hD.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber,
     orientedEchromaticNumber_le_iff_orientedColorable]
+
 theorem IsOriented.le_orientedChromaticNumber_iff_orientedColorable [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {k : ℕ} :
     k ≤ D.orientedChromaticNumber ↔ ∀ n : ℕ, D.OrientedColorable n → k ≤ n := by
   rw [← Nat.cast_le (α := ℕ∞), hD.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber,
     le_orientedEchromaticNumber_iff_orientedColorable]
   simp only [Nat.cast_le]
+
 theorem IsOriented.orientedChromaticNumber_eq_add_one_iff [Finite V] {D : Digraph V}
     (hD : D.IsOriented) {n : ℕ} :
     D.orientedChromaticNumber = n + 1 ↔ D.OrientedColorable (n + 1) ∧ ¬ D.OrientedColorable n := by
   rw [← Nat.cast_inj (R := ℕ∞), hD.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber,
     Nat.cast_add_one, orientedEchromaticNumber_eq_add_one_iff]
+
 theorem IsOriented.orientedColorable_orientedChromaticNumber [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.OrientedColorable D.orientedChromaticNumber :=
   orientedColorable_orientedChromaticNumber_of_ne_top hD.orientedEchromaticNumber_ne_top
+
 theorem IsOriented.orientedChromaticNumber_le_card [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.orientedChromaticNumber ≤ Nat.card V :=
   hD.orientedChromaticNumber_le_iff_orientedColorable.mpr (orientedColorable_of_finite hD)
@@ -404,65 +454,83 @@ theorem orientedEchromaticNumber_le_of_hom {D₁ : Digraph U} {D₂ : Digraph V}
     D₁.orientedEchromaticNumber ≤ D₂.orientedEchromaticNumber :=
   le_orientedEchromaticNumber_iff_orientedColorable.mpr fun _ hn ↦
     orientedEchromaticNumber_le_iff_orientedColorable.mpr (hn.of_hom φ)
+
 theorem IsOriented.orientedChromaticNumber_le_of_hom [Finite U] [Finite V] {D₁ : Digraph U}
     {D₂ : Digraph V} (h₁ : D₁.IsOriented) (h₂ : D₂.IsOriented) (φ : D₁.Hom D₂) :
     D₁.orientedChromaticNumber ≤ D₂.orientedChromaticNumber := by
   have hle := orientedEchromaticNumber_le_of_hom φ
   rwa [← h₁.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber,
     ← h₂.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber, Nat.cast_le] at hle
+
 @[gcongr] theorem orientedEchromaticNumber_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₁.orientedEchromaticNumber ≤ D₂.orientedEchromaticNumber :=
   orientedEchromaticNumber_le_of_hom ⟨_root_.id, fun huv ↦ h huv⟩
+
 theorem IsOriented.orientedChromaticNumber_mono [Finite V] {D₁ D₂ : Digraph V}
     (h₂ : D₂.IsOriented) (hle : D₁ ≤ D₂) :
     D₁.orientedChromaticNumber ≤ D₂.orientedChromaticNumber :=
   (h₂.anti hle).orientedChromaticNumber_le_of_hom h₂ ⟨_root_.id, fun huv ↦ hle huv⟩
+
 theorem orientedEchromaticNumber_induce_le (D : Digraph V) (S : Set V) :
     (D.induce S).orientedEchromaticNumber ≤ D.orientedEchromaticNumber :=
   orientedEchromaticNumber_le_of_hom ⟨Subtype.val, fun huv ↦ induce_adj.mp huv⟩
+
 theorem IsOriented.orientedChromaticNumber_induce_le [Finite V] {D : Digraph V}
     (hD : D.IsOriented) (S : Set V) :
     (D.induce S).orientedChromaticNumber ≤ D.orientedChromaticNumber :=
   (hD.induce S).orientedChromaticNumber_le_of_hom hD ⟨Subtype.val, fun huv ↦ induce_adj.mp huv⟩
+
 theorem orientedEchromaticNumber_le_of_copy {D₁ : Digraph U} {D₂ : Digraph V} (f : D₁.Copy D₂) :
     D₁.orientedEchromaticNumber ≤ D₂.orientedEchromaticNumber :=
   orientedEchromaticNumber_le_of_hom f.toHom
+
 theorem IsOriented.orientedChromaticNumber_le_of_copy [Finite U] [Finite V] {D₁ : Digraph U}
     {D₂ : Digraph V} (h₁ : D₁.IsOriented) (h₂ : D₂.IsOriented) (f : D₁.Copy D₂) :
     D₁.orientedChromaticNumber ≤ D₂.orientedChromaticNumber :=
   h₁.orientedChromaticNumber_le_of_hom h₂ f.toHom
+
 theorem Iso.orientedEchromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.orientedEchromaticNumber = E.orientedEchromaticNumber := by
   simp only [orientedEchromaticNumber, Set.mem_ofPred_eq, φ.orientedColorable_iff]
+
 theorem Iso.orientedChromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.orientedChromaticNumber = E.orientedChromaticNumber :=
   congrArg ENat.toNat φ.orientedEchromaticNumber_eq
+
 @[simp] theorem orientedEchromaticNumber_reverse (D : Digraph V) :
     D.reverse.orientedEchromaticNumber = D.orientedEchromaticNumber := by
   simp only [orientedEchromaticNumber, Set.mem_ofPred_eq, orientedColorable_reverse_iff]
+
 @[simp] theorem orientedChromaticNumber_reverse (D : Digraph V) :
     D.reverse.orientedChromaticNumber = D.orientedChromaticNumber :=
   congrArg ENat.toNat (orientedEchromaticNumber_reverse D)
+
 @[simp] theorem orientedEchromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.orientedEchromaticNumber = 0 := nonpos_iff_eq_zero.mp <|
   (orientedEchromaticNumber_le_iff_orientedColorable (n := 0)).mpr
     (OrientedColorable.of_isEmpty D 0)
+
 @[simp] theorem orientedChromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.orientedChromaticNumber = 0 := by simp [orientedChromaticNumber]
+
 theorem orientedEchromaticNumber_bot [Nonempty V] : (⊥ : Digraph V).orientedEchromaticNumber = 1 :=
   (orientedEchromaticNumber_eq_add_one_iff (n := 0)).mpr
     ⟨orientedColorable_one_iff.mpr rfl, by simp⟩
+
 theorem orientedChromaticNumber_bot [Nonempty V] : (⊥ : Digraph V).orientedChromaticNumber = 1 := by
   simp [orientedChromaticNumber, orientedEchromaticNumber_bot]
+
 theorem echromaticNumber_le_orientedEchromaticNumber (D : Digraph V) :
     D.echromaticNumber ≤ D.orientedEchromaticNumber :=
   le_orientedEchromaticNumber_iff_orientedColorable.mpr fun _ hn ↦
     echromaticNumber_le_iff_acyclicColorable.mpr hn.acyclicColorable
+
 theorem IsOriented.chromaticNumber_le_orientedChromaticNumber [Finite V] {D : Digraph V}
     (hD : D.IsOriented) : D.chromaticNumber ≤ D.orientedChromaticNumber := by
   have hle := echromaticNumber_le_orientedEchromaticNumber D
   rwa [← natCast_chromaticNumber_eq_echromaticNumber hD.isLoopless,
     ← hD.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber, Nat.cast_le] at hle
+
 theorem chromaticNumber_toSimpleGraphInclusive_le_orientedEchromaticNumber (D : Digraph V) :
     D.toSimpleGraphInclusive.chromaticNumber ≤ D.orientedEchromaticNumber :=
   le_orientedEchromaticNumber_iff_orientedColorable.mpr fun _ hn ↦
@@ -478,6 +546,7 @@ theorem IsTournament.orientedChromaticNumber_eq_card [Fintype V] {T : Digraph V}
     have hinj : Injective c := fun u v heq ↦ by_contra fun hne ↦
       (hT.adj_or_adj hne).elim (fun h ↦ hc.ne_of_adj h heq) (fun h ↦ hc.ne_of_adj h heq.symm)
     simpa using Fintype.card_le_of_injective c hinj
+
 theorem IsTournament.orientedEchromaticNumber_eq_card [Fintype V] {T : Digraph V}
     (hT : T.IsTournament) : T.orientedEchromaticNumber = Fintype.card V := by
   rw [← hT.isOriented.natCast_orientedChromaticNumber_eq_orientedEchromaticNumber,
@@ -500,39 +569,49 @@ theorem exists_adj_of_ne_bot {D : Digraph V} (h : D ≠ ⊥) : ∃ u v : V, D.Ad
 `D.toSimpleGraphInclusive.maxDegree`. -/
 noncomputable def maxDegree [Fintype V] (D : Digraph V) : ℕ := by
   classical exact D.toSimpleGraphInclusive.maxDegree
+
 lemma maxDegree_def [Fintype V] (D : Digraph V) :
     D.maxDegree =
       let _ : DecidableRel D.toSimpleGraphInclusive.Adj := Classical.decRel _
       D.toSimpleGraphInclusive.maxDegree := rfl
+
 theorem maxDegree_eq_toSimpleGraphInclusive [Fintype V] (D : Digraph V)
     [DecidableRel D.toSimpleGraphInclusive.Adj] :
     D.maxDegree = D.toSimpleGraphInclusive.maxDegree := by
   rw [maxDegree_def]; dsimp only; convert rfl
+
 theorem degree_toSimpleGraphInclusive_le_maxDegree [Fintype V] (D : Digraph V)
     [DecidableRel D.toSimpleGraphInclusive.Adj] (v : V) :
     D.toSimpleGraphInclusive.degree v ≤ D.maxDegree := by
   rw [maxDegree_eq_toSimpleGraphInclusive]; exact D.toSimpleGraphInclusive.degree_le_maxDegree v
+
 theorem ncard_neighborSet_toSimpleGraphInclusive_le_maxDegree [Fintype V] (D : Digraph V) (v : V) :
     (D.toSimpleGraphInclusive.neighborSet v).ncard ≤ D.maxDegree := by
   classical rw [SimpleGraph.ncard_neighborSet]; exact D.degree_toSimpleGraphInclusive_le_maxDegree v
+
 theorem maxDegree_le_of_forall_degree_le [Fintype V] (D : Digraph V)
     [DecidableRel D.toSimpleGraphInclusive.Adj] {k : ℕ}
     (h : ∀ v : V, D.toSimpleGraphInclusive.degree v ≤ k) : D.maxDegree ≤ k := by
   rw [maxDegree_eq_toSimpleGraphInclusive]
   exact D.toSimpleGraphInclusive.maxDegree_le_of_forall_degree_le k h
+
 @[simp] theorem maxDegree_reverse [Fintype V] (D : Digraph V) :
     D.reverse.maxDegree = D.maxDegree := by
   classical simp only [maxDegree_eq_toSimpleGraphInclusive, toSimpleGraphInclusive_reverse]
+
 @[gcongr] theorem maxDegree_mono [Fintype V] {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₁.maxDegree ≤ D₂.maxDegree := by
   classical
   exact D₁.maxDegree_le_of_forall_degree_le fun v ↦
     (SimpleGraph.degree_le_of_le (v := v) (toSimpleGraphInclusive_mono h)).trans
       (D₂.degree_toSimpleGraphInclusive_le_maxDegree v)
+
 @[simp] theorem maxDegree_bot [Fintype V] : (⊥ : Digraph V).maxDegree = 0 := by
   classical simp [maxDegree_eq_toSimpleGraphInclusive]
+
 @[simp] theorem maxDegree_of_subsingleton [Fintype V] [Subsingleton V] (D : Digraph V) :
     D.maxDegree = 0 := by classical simp [maxDegree_eq_toSimpleGraphInclusive]
+
 theorem maxDegree_eq_zero_iff [Fintype V] {D : Digraph V} (hD : D.IsLoopless) :
     D.maxDegree = 0 ↔ D = ⊥ := by
   classical
@@ -541,11 +620,14 @@ theorem maxDegree_eq_zero_iff [Fintype V] {D : Digraph V} (hD : D.IsLoopless) :
     by rintro rfl; simp⟩
   have hadj : D.toSimpleGraphInclusive.Adj u v := ⟨hD.ne_of_adj huv, .inl huv⟩
   rwa [hbot] at hadj
+
 theorem maxDegree_pos_iff [Fintype V] {D : Digraph V} (hD : D.IsLoopless) :
     0 < D.maxDegree ↔ D ≠ ⊥ := Nat.pos_iff_ne_zero.trans (not_congr (D.maxDegree_eq_zero_iff hD))
+
 theorem IsOriented.maxDegree_pos_of_adj [Fintype V] {D : Digraph V} (hD : D.IsOriented)
     {u v : V} (huv : D.Adj u v) : 0 < D.maxDegree :=
   (D.maxDegree_pos_iff hD.isLoopless).mpr fun hbot ↦ by rw [hbot] at huv; exact huv
+
 theorem Iso.maxDegree_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.maxDegree = E.maxDegree := by
   classical

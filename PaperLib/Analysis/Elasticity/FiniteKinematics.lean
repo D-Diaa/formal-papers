@@ -71,14 +71,19 @@ variable {ι : Type*}
 
 /-- Kirchhoff stress tensor `τ = J • σ` from volume ratio `J` and Cauchy stress `σ`. -/
 def kirchhoffStress (J : ℝ) (σ : Matrix ι ι ℝ) : Matrix ι ι ℝ := J • σ
+
 theorem kirchhoffStress_def (J : ℝ) (σ : Matrix ι ι ℝ) : kirchhoffStress J σ = J • σ := by rfl
+
 @[simp, grind =] theorem kirchhoffStress_apply (J : ℝ) (σ : Matrix ι ι ℝ) (i j : ι) :
     kirchhoffStress J σ i j = J * σ i j := by rfl
+
 @[simp, grind =] theorem kirchhoffStress_one (σ : Matrix ι ι ℝ) :
     kirchhoffStress 1 σ = σ := by simp [kirchhoffStress_def]
+
 theorem kirchhoffStress_transpose (J : ℝ) (σ : Matrix ι ι ℝ) :
     kirchhoffStress J σᵀ = (kirchhoffStress J σ)ᵀ := by
   rw [kirchhoffStress_def, kirchhoffStress_def, transpose_smul]
+
 theorem isSymm_kirchhoffStress (J : ℝ) {σ : Matrix ι ι ℝ} (hσ : σ.IsSymm) :
     (kirchhoffStress J σ).IsSymm := by rw [IsSymm, ← kirchhoffStress_transpose, hσ.eq]
 
@@ -106,12 +111,16 @@ theorem cofactor_eq_det_smul_inv_transpose {F : Matrix ι ι ℝ} (hF : IsUnit F
 
 /-- Inverse right Cauchy–Green / Piola deformation tensor `B = F⁻¹ * F⁻¹ᵀ`. -/
 noncomputable def piolaDeformation (F : Matrix ι ι ℝ) : Matrix ι ι ℝ := F⁻¹ * F⁻¹ᵀ
+
 theorem piolaDeformation_def (F : Matrix ι ι ℝ) : piolaDeformation F = F⁻¹ * F⁻¹ᵀ := by rfl
+
 @[simp, grind =] theorem piolaDeformation_apply (F : Matrix ι ι ℝ) (i j : ι) :
     piolaDeformation F i j = ∑ k : ι, F⁻¹ i k * F⁻¹ j k := by
   simp only [piolaDeformation_def, Matrix.mul_apply, transpose_apply]
+
 @[simp, grind =] theorem piolaDeformation_one :
     piolaDeformation (1 : Matrix ι ι ℝ) = 1 := by simp [piolaDeformation_def]
+
 theorem isSymm_piolaDeformation (F : Matrix ι ι ℝ) : (piolaDeformation F).IsSymm := by
   rw [IsSymm, piolaDeformation_def, transpose_mul, transpose_transpose]
 
@@ -155,15 +164,19 @@ theorem piolaDeformation_mul_of_mem_orthogonalGroup {Q : Matrix ι ι ℝ}
 /-- First Piola–Kirchhoff stress tensor `P = J • σ * F⁻¹ᵀ`. -/
 noncomputable def piolaStress (F : Matrix ι ι ℝ) (J : ℝ) (σ : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   J • σ * F⁻¹ᵀ
+
 theorem piolaStress_def (F : Matrix ι ι ℝ) (J : ℝ) (σ : Matrix ι ι ℝ) :
     piolaStress F J σ = J • σ * F⁻¹ᵀ := by rfl
+
 @[simp, grind =] theorem piolaStress_apply (F : Matrix ι ι ℝ) (J : ℝ) (σ : Matrix ι ι ℝ)
     (i j : ι) : piolaStress F J σ i j = J * ∑ k : ι, σ i k * F⁻¹ j k := by
   simp only [piolaStress_def, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, transpose_apply,
     Finset.mul_sum, mul_assoc]
+
 @[simp, grind =] theorem piolaStress_one (J : ℝ) (σ : Matrix ι ι ℝ) :
     piolaStress (1 : Matrix ι ι ℝ) J σ = kirchhoffStress J σ := by
   simp [piolaStress_def, kirchhoffStress_def]
+
 /-- Cofactor factorization `piolaStress F F.det σ = σ * F.cofactor` for invertible `F`. -/
 theorem piolaStress_eq_mul_cofactor {F : Matrix ι ι ℝ} (hF : IsUnit F.det)
     (σ : Matrix ι ι ℝ) : piolaStress F F.det σ = σ * F.cofactor := by
@@ -172,18 +185,23 @@ theorem piolaStress_eq_mul_cofactor {F : Matrix ι ι ℝ} (hF : IsUnit F.det)
 
 /-- Second Piola–Kirchhoff stress tensor `S = F⁻¹ * τ * F⁻¹ᵀ` pulled back from Kirchhoff `τ`. -/
 noncomputable def secondPiolaKirchhoff (F τ : Matrix ι ι ℝ) : Matrix ι ι ℝ := F⁻¹ * τ * F⁻¹ᵀ
+
 theorem secondPiolaKirchhoff_def (F τ : Matrix ι ι ℝ) :
     secondPiolaKirchhoff F τ = F⁻¹ * τ * F⁻¹ᵀ := by rfl
+
 @[simp, grind =] theorem secondPiolaKirchhoff_apply (F τ : Matrix ι ι ℝ) (i j : ι) :
     secondPiolaKirchhoff F τ i j = ∑ k : ι, ∑ l : ι, F⁻¹ i k * τ k l * F⁻¹ j l := by
   simp only [secondPiolaKirchhoff_def, Matrix.mul_apply, transpose_apply, Finset.sum_mul]
   exact Finset.sum_comm
+
 @[simp, grind =] theorem secondPiolaKirchhoff_one (τ : Matrix ι ι ℝ) :
     secondPiolaKirchhoff (1 : Matrix ι ι ℝ) τ = τ := by simp [secondPiolaKirchhoff_def]
+
 theorem secondPiolaKirchhoff_transpose (F τ : Matrix ι ι ℝ) :
     (secondPiolaKirchhoff F τ)ᵀ = secondPiolaKirchhoff F τᵀ := by
   rw [secondPiolaKirchhoff_def, secondPiolaKirchhoff_def, transpose_mul, transpose_mul,
     transpose_transpose, Matrix.mul_assoc]
+
 theorem isSymm_secondPiolaKirchhoff (F : Matrix ι ι ℝ) {τ : Matrix ι ι ℝ} (hτ : τ.IsSymm) :
     (secondPiolaKirchhoff F τ).IsSymm := by rw [IsSymm, secondPiolaKirchhoff_transpose, hτ.eq]
 
@@ -244,6 +262,7 @@ variable {ι : Type*}
 noncomputable def matrixTransposeCLM : Matrix ι ι ℝ →L[ℝ] Matrix ι ι ℝ :=
   { toLinearMap := (Matrix.transposeLinearEquiv ι ι ℝ ℝ).toLinearMap
     cont := continuous_id.matrix_transpose }
+
 @[simp, grind =] theorem matrixTransposeCLM_apply (H : Matrix ι ι ℝ) :
     matrixTransposeCLM H = Hᵀ := by rfl
 
@@ -256,6 +275,7 @@ variable [Fintype ι]
 /-- Continuous linear map taking a matrix `H` to `H.trace`. -/
 noncomputable def matrixTraceCLM : Matrix ι ι ℝ →L[ℝ] ℝ :=
   { toLinearMap := Matrix.traceLinearMap ι ℝ ℝ, cont := continuous_id.matrix_trace }
+
 @[simp, grind =] theorem matrixTraceCLM_apply (H : Matrix ι ι ℝ) :
     matrixTraceCLM H = H.trace := by rfl
 
@@ -266,6 +286,7 @@ noncomputable def matrixMulLeftRightCLM (A B : Matrix ι ι ℝ) :
     map_add' := fun _ _ ↦ by rw [Matrix.mul_add, Matrix.add_mul]
     map_smul' := fun c H ↦ by simp [Matrix.mul_smul, Matrix.smul_mul]
     cont := (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const }
+
 @[simp, grind =] theorem matrixMulLeftRightCLM_apply (A B H : Matrix ι ι ℝ) :
     matrixMulLeftRightCLM A B H = A * H * B := by rfl
 
@@ -550,8 +571,10 @@ section Witnesses
 
 /-- Concrete simple-shear family `F(t) = [[1 + t, t], [0, 1]]` on `Fin 2`. -/
 def simpleShear2 (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1 + t, t], ![0, 1]]
+
 theorem simpleShear2_def (t : ℝ) :
     simpleShear2 t = Matrix.of ![![1 + t, t], ![0, 1]] := by rfl
+
 @[simp, grind =] theorem simpleShear2_apply (t : ℝ) (i j : Fin 2) :
     simpleShear2 t i j = (![![1 + t, t], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i j := by rfl
 

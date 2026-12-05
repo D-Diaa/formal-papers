@@ -824,12 +824,16 @@ instance : SMul ℝ (DiscreteAtomicHardy N p q s hadm) where
   smul c f := ⟨c • f.toFun, f.mem.const_smul c⟩
 
 @[simp] lemma coe_zero : ((0 : DiscreteAtomicHardy N p q s hadm) : (Fin N → ℤ) → ℝ) = 0 := rfl
+
 @[simp] lemma coe_add (f g : DiscreteAtomicHardy N p q s hadm) :
     ((f + g : DiscreteAtomicHardy N p q s hadm) : (Fin N → ℤ) → ℝ) = f + g := rfl
+
 @[simp] lemma coe_neg (f : DiscreteAtomicHardy N p q s hadm) :
     ((-f : DiscreteAtomicHardy N p q s hadm) : (Fin N → ℤ) → ℝ) = -f := rfl
+
 @[simp] lemma coe_sub (f g : DiscreteAtomicHardy N p q s hadm) :
     ((f - g : DiscreteAtomicHardy N p q s hadm) : (Fin N → ℤ) → ℝ) = f - g := rfl
+
 @[simp] lemma coe_smul (c : ℝ) (f : DiscreteAtomicHardy N p q s hadm) :
     ((c • f : DiscreteAtomicHardy N p q s hadm) : (Fin N → ℤ) → ℝ) = c • f := rfl
 

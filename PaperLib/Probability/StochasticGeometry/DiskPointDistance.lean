@@ -570,6 +570,7 @@ private noncomputable def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![a, b]
 
 private lemma vec2_zero (a b : ℝ) : vec2 a b 0 = a := rfl
+
 private lemma vec2_one (a b : ℝ) : vec2 a b 1 = b := rfl
 
 private lemma norm_sq_eq_coords (v : EuclideanSpace ℝ (Fin 2)) :

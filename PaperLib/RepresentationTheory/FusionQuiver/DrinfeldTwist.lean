@@ -310,6 +310,7 @@ namespace DrinfeldTwistDeform
 variable {R H : Type*} [CommRing R] [Ring H] [HopfAlgebra R H] (J : DrinfeldTwist R H)
 
 instance instRing : Ring (DrinfeldTwistDeform J) := inferInstanceAs (Ring H)
+
 instance instAlgebra : Algebra R (DrinfeldTwistDeform J) := inferInstanceAs (Algebra R H)
 
 /-- Canonical $R$-algebra isomorphism `DrinfeldTwistDeform J ≃ₐ[R] H`. -/

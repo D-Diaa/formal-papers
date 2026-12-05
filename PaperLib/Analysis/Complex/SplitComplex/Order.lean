@@ -74,73 +74,105 @@ def idempPlus (α : SplitComplex ℝ) : ℝ := α.re + α.im
 def idempMinus (α : SplitComplex ℝ) : ℝ := α.re - α.im
 
 lemma idempPlus_def (α : SplitComplex ℝ) : idempPlus α = α.re + α.im := by rfl
+
 lemma idempMinus_def (α : SplitComplex ℝ) : idempMinus α = α.re - α.im := by rfl
 
 @[simp, grind =] lemma idempPlus_mk (x y : ℝ) :
     idempPlus (⟨x, y⟩ : SplitComplex ℝ) = x + y := by rfl
+
 @[simp, grind =] lemma idempMinus_mk (x y : ℝ) :
     idempMinus (⟨x, y⟩ : SplitComplex ℝ) = x - y := by rfl
+
 @[simp] lemma idempPlus_zero : idempPlus (0 : SplitComplex ℝ) = 0 := by simp [idempPlus_def]
+
 @[simp] lemma idempMinus_zero : idempMinus (0 : SplitComplex ℝ) = 0 := by simp [idempMinus_def]
+
 @[simp] lemma idempPlus_one : idempPlus (1 : SplitComplex ℝ) = 1 := by simp [idempPlus_def]
+
 @[simp] lemma idempMinus_one : idempMinus (1 : SplitComplex ℝ) = 1 := by simp [idempMinus_def]
+
 @[simp] lemma idempPlus_add (a b : SplitComplex ℝ) :
     idempPlus (a + b) = idempPlus a + idempPlus b := by simp [idempPlus_def]; ring
+
 @[simp] lemma idempMinus_add (a b : SplitComplex ℝ) :
     idempMinus (a + b) = idempMinus a + idempMinus b := by simp [idempMinus_def]; ring
+
 @[simp] lemma idempPlus_neg (a : SplitComplex ℝ) : idempPlus (-a) = -idempPlus a := by
   simp [idempPlus_def]; ring
+
 @[simp] lemma idempMinus_neg (a : SplitComplex ℝ) : idempMinus (-a) = -idempMinus a := by
   simp [idempMinus_def]; ring
+
 @[simp] lemma idempPlus_sub (a b : SplitComplex ℝ) :
     idempPlus (a - b) = idempPlus a - idempPlus b := by simp [idempPlus_def]; ring
+
 @[simp] lemma idempMinus_sub (a b : SplitComplex ℝ) :
     idempMinus (a - b) = idempMinus a - idempMinus b := by simp [idempMinus_def]; ring
+
 @[simp] lemma idempPlus_mul (a b : SplitComplex ℝ) :
     idempPlus (a * b) = idempPlus a * idempPlus b := by simp [idempPlus_def]; ring
+
 @[simp] lemma idempMinus_mul (a b : SplitComplex ℝ) :
     idempMinus (a * b) = idempMinus a * idempMinus b := by simp [idempMinus_def]; ring
+
 @[simp] lemma idempPlus_pow (a : SplitComplex ℝ) (n : ℕ) :
     idempPlus (a ^ n) = idempPlus a ^ n := by
   induction n with
   | zero => simp
   | succ n ih => simp [pow_succ, ih]
+
 @[simp] lemma idempMinus_pow (a : SplitComplex ℝ) (n : ℕ) :
     idempMinus (a ^ n) = idempMinus a ^ n := by
   induction n with
   | zero => simp
   | succ n ih => simp [pow_succ, ih]
+
 @[simp] lemma idempPlus_smul (r : ℝ) (a : SplitComplex ℝ) :
     idempPlus (r • a) = r * idempPlus a := by simp [idempPlus_def]; ring
+
 @[simp] lemma idempMinus_smul (r : ℝ) (a : SplitComplex ℝ) :
     idempMinus (r • a) = r * idempMinus a := by simp [idempMinus_def]; ring
+
 @[simp] lemma idempPlus_algebraMap (r : ℝ) :
     idempPlus (algebraMap ℝ (SplitComplex ℝ) r) = r := by simp [idempPlus_def]
+
 @[simp] lemma idempMinus_algebraMap (r : ℝ) :
     idempMinus (algebraMap ℝ (SplitComplex ℝ) r) = r := by simp [idempMinus_def]
+
 @[simp] lemma idempPlus_natCast (n : ℕ) : idempPlus (n : SplitComplex ℝ) = n := by
   simpa using idempPlus_algebraMap (n : ℝ)
+
 @[simp] lemma idempMinus_natCast (n : ℕ) : idempMinus (n : SplitComplex ℝ) = n := by
   simpa using idempMinus_algebraMap (n : ℝ)
+
 @[simp] lemma idempPlus_intCast (n : ℤ) : idempPlus (n : SplitComplex ℝ) = n := by
   simpa using idempPlus_algebraMap (n : ℝ)
+
 @[simp] lemma idempMinus_intCast (n : ℤ) : idempMinus (n : SplitComplex ℝ) = n := by
   simpa using idempMinus_algebraMap (n : ℝ)
+
 @[simp] lemma idempPlus_star (a : SplitComplex ℝ) : idempPlus (star a) = idempMinus a := by
   simp [idempPlus_def, idempMinus_def]; ring
+
 @[simp] lemma idempMinus_star (a : SplitComplex ℝ) : idempMinus (star a) = idempPlus a := by
   simp [idempPlus_def, idempMinus_def]
+
 @[simp] lemma idempPlus_ePlus : idempPlus (ePlus : SplitComplex ℝ) = 1 := by
   simp [idempPlus_def]; norm_num
+
 @[simp] lemma idempMinus_ePlus : idempMinus (ePlus : SplitComplex ℝ) = 0 := by
   simp [idempMinus_def]
+
 @[simp] lemma idempPlus_eMinus : idempPlus (eMinus : SplitComplex ℝ) = 0 := by
   simp [idempPlus_def]
+
 @[simp] lemma idempMinus_eMinus : idempMinus (eMinus : SplitComplex ℝ) = 1 := by
   simp [idempMinus_def]; norm_num
+
 @[simp] lemma idempPlus_omega :
     idempPlus (QuadraticAlgebra.omega : SplitComplex ℝ) = 1 := by
   rw [idempPlus_def]; simp
+
 @[simp] lemma idempMinus_omega :
     idempMinus (QuadraticAlgebra.omega : SplitComplex ℝ) = -1 := by
   rw [idempMinus_def]; simp
@@ -248,7 +280,9 @@ lemma idempMaxNorm_def (α : SplitComplex ℝ) :
   le_max_of_le_left (abs_nonneg _)
 
 @[simp] lemma idempMaxNorm_zero : idempMaxNorm 0 = 0 := by simp [idempMaxNorm_def]
+
 @[simp] lemma idempMaxNorm_one : idempMaxNorm 1 = 1 := by simp [idempMaxNorm_def]
+
 @[simp] lemma idempMaxNorm_neg (α : SplitComplex ℝ) : idempMaxNorm (-α) = idempMaxNorm α := by
   simp [idempMaxNorm_def]
 
@@ -422,6 +456,7 @@ theorem nonneg_iff_abs_im_le_re {α : SplitComplex ℝ} : 0 ≤ α ↔ |α.im| �
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
 @[simp] lemma ePlus_nonneg : (0 : SplitComplex ℝ) ≤ ePlus := by simp [nonneg_iff]
+
 @[simp] lemma eMinus_nonneg : (0 : SplitComplex ℝ) ≤ eMinus := by simp [nonneg_iff]
 
 @[simp] lemma algebraMap_nonneg_iff {r : ℝ} :
@@ -496,6 +531,7 @@ lemma strictPos_smul_iff {r : ℝ} (hr : 0 < r) {a : SplitComplex ℝ} :
   simp [strictLt_iff, mul_pos_iff_of_pos_left hr]
 
 lemma not_strictPos_ePlus : ¬((0 : SplitComplex ℝ) ≺ ePlus) := by simp [strictLt_iff]
+
 lemma not_strictPos_eMinus : ¬((0 : SplitComplex ℝ) ≺ eMinus) := by simp [strictLt_iff]
 
 /-- Hyperbolically bounded above subsets of `SplitComplex ℝ`. -/
@@ -505,6 +541,7 @@ def IsDBoundedAbove (A : Set (SplitComplex ℝ)) : Prop := BddAbove A
 def IsDBoundedBelow (A : Set (SplitComplex ℝ)) : Prop := BddBelow A
 
 lemma isDBoundedAbove_def (A : Set (SplitComplex ℝ)) : IsDBoundedAbove A ↔ BddAbove A := Iff.rfl
+
 lemma isDBoundedBelow_def (A : Set (SplitComplex ℝ)) : IsDBoundedBelow A ↔ BddBelow A := Iff.rfl
 
 /-! ### 3. Hyperbolic modulus `habs`, `IsDBounded`, and Euclidean monotonicity -/
@@ -529,7 +566,9 @@ theorem habs_eq_sup_neg (α : SplitComplex ℝ) : habs α = α ⊔ (-α) :=
   ext_idempotent (by simp [abs_eq_max_neg]) (by simp [abs_eq_max_neg])
 
 @[simp] lemma habs_zero : habs 0 = 0 := ext_idempotent (by simp) (by simp)
+
 @[simp] lemma habs_one : habs 1 = 1 := ext_idempotent (by simp) (by simp)
+
 @[simp] lemma habs_neg (α : SplitComplex ℝ) : habs (-α) = habs α :=
   ext_idempotent (by simp [abs_neg]) (by simp [abs_neg])
 

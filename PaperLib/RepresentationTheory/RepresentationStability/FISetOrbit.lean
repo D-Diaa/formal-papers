@@ -56,27 +56,36 @@ variable (X : FISet.{u})
 /-- The type of $\mathfrak{S}_n$-orbits on degree $n$ of an $\mathrm{FI}$-set $X$. -/
 def orbitType (n : ℕ) : Type u :=
   Quotient (MulAction.orbitRel (Equiv.Perm (Fin n)) (X.obj n))
+
 lemma orbitType_def (n : ℕ) :
     X.orbitType n = Quotient (MulAction.orbitRel (Equiv.Perm (Fin n)) (X.obj n)) := rfl
+
 /-- The canonical projection $X_n \to X_n / \mathfrak{S}_n$. -/
 def orbitMk {n : ℕ} (x : X.obj n) : X.orbitType n :=
   Quotient.mk (MulAction.orbitRel (Equiv.Perm (Fin n)) (X.obj n)) x
+
 lemma orbitMk_def {n : ℕ} (x : X.obj n) :
     X.orbitMk x = Quotient.mk (MulAction.orbitRel (Equiv.Perm (Fin n)) (X.obj n)) x := rfl
+
 lemma orbitMk_eq_iff {n : ℕ} {x y : X.obj n} :
     X.orbitMk x = X.orbitMk y ↔ ∃ σ : Equiv.Perm (Fin n), σ • x = y := by
   refine ⟨fun h ↦ ?_, fun ⟨σ, hσ⟩ ↦ Quotient.sound ⟨σ⁻¹, show σ⁻¹ • y = x by
     rw [← hσ, inv_smul_smul]⟩⟩
   obtain ⟨σ, hσ⟩ := Quotient.exact (s := MulAction.orbitRel (Equiv.Perm (Fin n)) (X.obj n)) h
   exact ⟨σ⁻¹, by change σ • y = x at hσ; rw [← hσ, inv_smul_smul]⟩
+
 @[simp, grind =] lemma orbitMk_smul {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : X.obj n) :
     X.orbitMk (σ • x) = X.orbitMk x := X.orbitMk_eq_iff.mpr ⟨σ⁻¹, inv_smul_smul σ x⟩
+
 lemma orbitMk_surjective (n : ℕ) : Function.Surjective (X.orbitMk (n := n)) :=
   Quotient.mk_surjective
+
 lemma finite_orbitType (n : ℕ) [Finite (X.obj n)] : Finite (X.orbitType n) :=
   Finite.of_surjective X.orbitMk (X.orbitMk_surjective n)
+
 /-- The number of $\mathfrak{S}_n$-orbits in degree $n$ of $X$. -/
 noncomputable def orbitCount (n : ℕ) : ℕ := Nat.card (X.orbitType n)
+
 lemma orbitCount_def (n : ℕ) : X.orbitCount n = Nat.card (X.orbitType n) := rfl
 
 /-- The canonical transition map on orbits $X_m / \mathfrak{S}_m \to X_n / \mathfrak{S}_n$
@@ -88,33 +97,43 @@ def orbitMap {m n : ℕ} (h : m ≤ n) : X.orbitType m → X.orbitType n :=
     subst hσ
     obtain ⟨_, hτ⟩ := X.exists_perm_smul_castLEMap (σ.toEmbedding.trans (Fin.castLEEmb h))
     rw [castLEMap_def (h := h), ← map_perm_left, hτ x, orbitMk_smul, ← castLEMap_def]
+
 @[simp, grind =] lemma orbitMap_mk {m n : ℕ} (h : m ≤ n) (x : X.obj m) :
     X.orbitMap h (X.orbitMk x) = X.orbitMk (X.castLEMap h x) := rfl
+
 @[simp, grind =] lemma orbitMk_map {m n : ℕ} (f : Fin m ↪ Fin n) (x : X.obj m) :
     X.orbitMk (X.map f x) = X.orbitMap (Fin.le_of_embedding f) (X.orbitMk x) :=
   let ⟨_, hσ⟩ := X.exists_perm_smul_castLEMap f; by rw [hσ x, orbitMk_smul, orbitMap_mk]
+
 @[simp, grind =] lemma orbitMap_refl (n : ℕ) (q : X.orbitType n) : X.orbitMap (le_refl n) q = q :=
   let ⟨_, hx⟩ := X.orbitMk_surjective n q; hx ▸ by rw [orbitMap_mk, castLEMap_refl]
+
 @[simp, grind =] lemma orbitMap_trans {k m n : ℕ} (h₁ : k ≤ m) (h₂ : m ≤ n) (q : X.orbitType k) :
     X.orbitMap h₂ (X.orbitMap h₁ q) = X.orbitMap (h₁.trans h₂) q := by
   obtain ⟨_, rfl⟩ := X.orbitMk_surjective k q; rw [orbitMap_mk, orbitMap_mk, castLEMap_trans]; rfl
+
 /-- The one-step orbit transition map $X_n / \mathfrak{S}_n \to X_{n+1} / \mathfrak{S}_{n+1}$. -/
 def orbitStepMap (n : ℕ) : X.orbitType n → X.orbitType (n + 1) := X.orbitMap (Nat.le_succ n)
+
 lemma orbitStepMap_def (n : ℕ) : X.orbitStepMap n = X.orbitMap (Nat.le_succ n) := rfl
+
 @[simp, grind =] lemma orbitStepMap_mk (n : ℕ) (x : X.obj n) :
     X.orbitStepMap n (X.orbitMk x) = X.orbitMk (X.stepMap n x) := by
   rw [orbitStepMap_def, orbitMap_mk, castLEMap_succ]
+
 lemma orbitStepMap_surjective_of_isGeneratedInDegreeLE {X : FISet.{u}} {d : ℕ}
     (hgen : X.IsGeneratedInDegreeLE d) {n : ℕ} (hn : d ≤ n) :
     Function.Surjective (X.orbitStepMap n) := fun q ↦ by
   rw [isGeneratedInDegreeLE_iff_perm_stepMap_surjective] at hgen
   obtain ⟨y, rfl⟩ := X.orbitMk_surjective (n + 1) q; obtain ⟨_, x, rfl⟩ := hgen n hn y
   exact ⟨X.orbitMk x, by rw [orbitStepMap_mk, orbitMk_smul]⟩
+
 lemma orbitCount_succ_le_of_isGeneratedInDegreeLE {X : FISet.{u}} {d : ℕ}
     (hfin : X.IsFiniteDegree) (hgen : X.IsGeneratedInDegreeLE d) {n : ℕ} (hn : d ≤ n) :
     X.orbitCount (n + 1) ≤ X.orbitCount n := by
   have := hfin n; have := X.finite_orbitType n
   exact Nat.card_le_card_of_surjective _ (orbitStepMap_surjective_of_isGeneratedInDegreeLE hgen hn)
+
 private lemma exists_antitone_tail_const {d : ℕ} {c : ℕ → ℕ}
     (hstep : ∀ n ≥ d, c (n + 1) ≤ c n) : ∃ N ≥ d, ∀ n ≥ N, c n = c N := by
   classical
@@ -126,11 +145,13 @@ private lemma exists_antitone_tail_const {d : ℕ} {c : ℕ → ℕ}
   obtain ⟨N, hNd, hNc⟩ := Nat.find_spec hne
   exact ⟨N, hNd, fun n hn ↦ le_antisymm (hanti hNd hn)
     (hNc ▸ Nat.find_min' hne ⟨n, hNd.trans hn, rfl⟩)⟩
+
 /-- The orbit counts of a finitely generated $\mathrm{FI}$-set eventually stabilize. -/
 theorem exists_orbitCount_eventually_const {X : FISet.{u}} {d : ℕ}
     (hfin : X.IsFiniteDegree) (hgen : X.IsGeneratedInDegreeLE d) :
     ∃ N ≥ d, ∀ n ≥ N, X.orbitCount n = X.orbitCount N :=
   exists_antitone_tail_const fun _ hn ↦ orbitCount_succ_le_of_isGeneratedInDegreeLE hfin hgen hn
+
 /-- Once orbit counts stabilize above the generation degree, every orbit transition map on the
 tail is bijective. -/
 theorem orbitMap_bijective_of_orbitCount_const {X : FISet.{u}} {d N : ℕ}
@@ -165,14 +186,17 @@ def orbitComponent (X : FISet.{u}) (N : ℕ) (q : X.orbitType N) : FISubset X wh
   carrier n := {x : X.obj n | ∃ h : N ≤ n, X.orbitMap h q = X.orbitMk x}
   map_mem f := fun ⟨h, hq⟩ ↦
     ⟨h.trans (Fin.le_of_embedding f), by rw [orbitMk_map, ← hq, orbitMap_trans]⟩
+
 @[simp, grind =] lemma mem_orbitComponent_iff (X : FISet.{u}) (N : ℕ) (q : X.orbitType N) {n : ℕ}
     (x : X.obj n) :
     x ∈ (X.orbitComponent N q).carrier n ↔ ∃ h : N ≤ n, X.orbitMap h q = X.orbitMk x := Iff.rfl
+
 /-- Each orbit component is pretransitive under $\mathfrak{S}_n$ in every degree $n$. -/
 lemma isPretransitive_orbitComponent (X : FISet.{u}) (N : ℕ) (q : X.orbitType N) (n : ℕ) :
     MulAction.IsPretransitive (Equiv.Perm (Fin n)) ((X.orbitComponent N q).toFISet.obj n) :=
   ⟨fun x y ↦ let ⟨_, hqx⟩ := x.2; let ⟨_, hqy⟩ := y.2
     let ⟨σ, hσ⟩ := X.orbitMk_eq_iff.mp (hqx.symm.trans hqy); ⟨σ, Subtype.ext hσ⟩⟩
+
 /-- When the orbit transition maps from degree $N$ are bijective, $X$ is tail-isomorphic from
 degree $N$ to the disjoint union of its orbit components. -/
 noncomputable def orbitDecompositionTailIso (X : FISet.{u}) (N : ℕ)
@@ -183,20 +207,24 @@ noncomputable def orbitDecompositionTailIso (X : FISet.{u}) (N : ℕ)
       dsimp only at heq; subst heq; have hq := (hbij hn).1 (hq₁.trans hq₂.symm); subst hq; rfl,
      fun x ↦ let ⟨q, hq⟩ := (hbij hn).2 (X.orbitMk x); ⟨⟨q, x, hn, hq⟩, rfl⟩⟩
   naturality _ _ _ := rfl
+
 /-- Lifting an indexed family of tail isomorphisms to their `sigma` coproduct. -/
 def TailIsoFrom.sigmaCongr {ι : Type u} {N : ℕ} {F : ι → FISet.{v}} {G : ι → FISet.{w}}
     (e : ∀ i, TailIsoFrom N (F i) (G i)) : TailIsoFrom N (sigma F) (sigma G) :=
   ⟨fun hn ↦ Equiv.sigmaCongrRight fun i ↦ (e i).objEquiv hn,
    fun hm f ⟨i, x⟩ ↦ Sigma.ext rfl (heq_of_eq ((e i).naturality hm f x))⟩
+
 /-- Reindexing a `sigma` coproduct along a bijection of index types. -/
 def Iso.sigmaCongrLeft {ι : Type u} {κ : Type v} (e : ι ≃ κ) (F : κ → FISet.{w}) :
     Iso (sigma fun i ↦ F (e i)) (sigma F) :=
   ⟨fun n ↦ @Equiv.sigmaCongrLeft ι κ (fun k ↦ (F k).obj n) e, fun _ ⟨_, _⟩ ↦ rfl⟩
+
 /-- Lifting an indexed family of global isomorphisms to their `sigma` coproduct. -/
 def Iso.sigmaCongrRight {ι : Type u} {F : ι → FISet.{v}} {G : ι → FISet.{w}}
     (e : ∀ i, Iso (F i) (G i)) : Iso (sigma F) (sigma G) :=
   ⟨fun n ↦ Equiv.sigmaCongrRight fun i ↦ (e i).objEquiv n,
    fun f ⟨i, x⟩ ↦ Sigma.ext rfl (heq_of_eq ((e i).naturality f x))⟩
+
 /-- Every `quotientTuple d H` has a pretransitive $\mathfrak{S}_n$-action in every degree $n$. -/
 theorem isPretransitive_quotientTuple (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) (n : ℕ) :
     MulAction.IsPretransitive (Equiv.Perm (Fin n)) ((quotientTuple d H).obj n) :=
@@ -558,6 +586,7 @@ theorem _root_.FISubset.isFinitelyGenerated {X : FISet.{u}} (hX : X.IsFinitelyGe
       Sigma.ext rfl (heq_of_eq <| by
         change (quotientTuple (d i) (H i)).map g y = z; rw [map_perm_right]; exact hσ)
     rw [hmap, hp_eq]
+
 /-- Every ascending chain of $\mathrm{FI}$-subsets of a finitely generated $\mathrm{FI}$-set
 stabilizes. -/
 theorem exists_stabilizes_of_monotone {X : FISet.{u}} (hX : X.IsFinitelyGenerated)
@@ -602,14 +631,18 @@ for `quotientTuple d H`. -/
 noncomputable def quotientTupleCardPoly (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) :
     Polynomial ℚ :=
   C (1 / (Nat.card H : ℚ)) * descPochhammer ℚ d
+
 lemma quotientTupleCardPoly_def (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) :
     quotientTupleCardPoly d H = C (1 / (Nat.card H : ℚ)) * descPochhammer ℚ d := rfl
+
 private lemma card_subgroup_pos_rat {d : ℕ} (H : Subgroup (Equiv.Perm (Fin d))) :
     (0 : ℚ) < (Nat.card H : ℚ) := Nat.cast_pos.mpr (Nat.card_pos (α := H))
+
 @[simp, grind =] lemma quotientTupleCardPoly_eval_nat (d : ℕ)
     (H : Subgroup (Equiv.Perm (Fin d))) (n : ℕ) :
     (quotientTupleCardPoly d H).eval (n : ℚ) = (n.descFactorial d : ℚ) / (Nat.card H : ℚ) := by
   rw [quotientTupleCardPoly_def, eval_mul, eval_C, descPochhammer_eval_eq_descFactorial]; ring
+
 /-- For every $n \in \mathbb{N}$ (including $n < d$), the cardinality of `(quotientTuple d H).obj n`
 equals the evaluation of `quotientTupleCardPoly d H` at $n$. -/
 theorem natCard_quotientTuple_cast_eq_eval (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) (n : ℕ) :
@@ -618,24 +651,29 @@ theorem natCard_quotientTuple_cast_eq_eval (d : ℕ) (H : Subgroup (Equiv.Perm (
   have hmul : (Nat.card ((quotientTuple d H).obj n) : ℚ) * (Nat.card H : ℚ) =
       (n.descFactorial d : ℚ) := by exact_mod_cast natCard_quotientTuple_mul_card d H n
   exact (eq_div_iff (card_subgroup_pos_rat H).ne').mpr hmul
+
 lemma quotientTupleCardPoly_ne_zero (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) :
     quotientTupleCardPoly d H ≠ 0 := by
   rw [quotientTupleCardPoly_def]
   exact mul_ne_zero (C_ne_zero.mpr (div_ne_zero one_ne_zero (card_subgroup_pos_rat H).ne'))
     (monic_descPochhammer ℚ d).ne_zero
+
 @[simp, grind =] lemma quotientTupleCardPoly_natDegree (d : ℕ)
     (H : Subgroup (Equiv.Perm (Fin d))) : (quotientTupleCardPoly d H).natDegree = d := by
   rw [quotientTupleCardPoly_def,
     natDegree_C_mul (div_ne_zero one_ne_zero (card_subgroup_pos_rat H).ne'),
     descPochhammer_natDegree]
+
 @[simp, grind =] lemma quotientTupleCardPoly_leadingCoeff (d : ℕ)
     (H : Subgroup (Equiv.Perm (Fin d))) :
     (quotientTupleCardPoly d H).leadingCoeff = 1 / (Nat.card H : ℚ) := by
   rw [quotientTupleCardPoly_def, leadingCoeff_mul, leadingCoeff_C,
     (monic_descPochhammer ℚ d).leadingCoeff, mul_one]
+
 lemma quotientTupleCardPoly_coeff_self (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) :
     (quotientTupleCardPoly d H).coeff d = 1 / (Nat.card H : ℚ) := by
   rw [← quotientTupleCardPoly_leadingCoeff d H, leadingCoeff, quotientTupleCardPoly_natDegree]
+
 lemma quotientTupleCardPoly_coeff_of_gt (d : ℕ) (H : Subgroup (Equiv.Perm (Fin d))) {k : ℕ}
     (hk : d < k) : (quotientTupleCardPoly d H).coeff k = 0 :=
   coeff_eq_zero_of_natDegree_lt (by rw [quotientTupleCardPoly_natDegree]; exact hk)
@@ -688,14 +726,17 @@ theorem existsUnique_card_polynomial_of_isFinitelyGenerated {X : FISet.{u}}
 /-- The unique eventual cardinality polynomial of a finitely generated $\mathrm{FI}$-set $X$. -/
 noncomputable def cardPoly {X : FISet.{u}} (hX : X.IsFinitelyGenerated) : Polynomial ℚ :=
   Classical.choose (existsUnique_card_polynomial_of_isFinitelyGenerated hX).exists
+
 lemma cardPoly_spec {X : FISet.{u}} (hX : X.IsFinitelyGenerated) :
     ∃ N : ℕ, ∀ n ≥ N, (Nat.card (X.obj n) : ℚ) = (cardPoly hX).eval (n : ℚ) :=
   Classical.choose_spec (existsUnique_card_polynomial_of_isFinitelyGenerated hX).exists
+
 lemma cardPoly_eq {X : FISet.{u}} (hX : X.IsFinitelyGenerated) {P : Polynomial ℚ} {N : ℕ}
     (hP : ∀ n ≥ N, (Nat.card (X.obj n) : ℚ) = P.eval (n : ℚ)) : P = cardPoly hX :=
   let ⟨N₀, hN₀⟩ := cardPoly_spec hX
   polynomial_eq_of_eventually_eval_nat (N := max N N₀) fun n hn ↦
     (hP n ((le_max_left _ _).trans hn)).symm.trans (hN₀ n ((le_max_right _ _).trans hn))
+
 lemma cardPoly_congr_tailIsoFrom {X : FISet.{u}} {Y : FISet.{v}} {N : ℕ}
     (e : TailIsoFrom N X Y) (hX : X.IsFinitelyGenerated) (hY : Y.IsFinitelyGenerated) :
     cardPoly hX = cardPoly hY :=
@@ -816,6 +857,7 @@ def quotientTupleOneIso (H : Subgroup (Equiv.Perm (Fin 1))) : Iso (quotientTuple
     Quotient.ind fun _ ↦ congrArg (Quotient.mk _) (Function.Embedding.ext fun j ↦ by
       rw [Subsingleton.elim j 0]; rfl), fun _ ↦ rfl⟩,
    fun _ ↦ Quotient.ind fun _ ↦ rfl⟩
+
 /-- The symmetric group $\mathfrak{S}_2$ has only two subgroups: $\bot$ and $\top$. -/
 theorem subgroup_perm_fin_two_eq_bot_or_top (H : Subgroup (Equiv.Perm (Fin 2))) :
     H = ⊥ ∨ H = ⊤ := by
@@ -824,13 +866,16 @@ theorem subgroup_perm_fin_two_eq_bot_or_top (H : Subgroup (Equiv.Perm (Fin 2))) 
   · exact Or.inr (eq_top_iff.mpr fun σ _ ↦ (hall σ).elim (· ▸ H.one_mem) (· ▸ hswap))
   · exact Or.inl (eq_bot_iff.mpr fun σ hσ ↦
       (hall σ).elim (fun h ↦ h ▸ Subgroup.mem_bot.mpr rfl) (fun h ↦ (hswap (h ▸ hσ)).elim))
+
 /-- Converting a constant-indexed sigma coproduct into a product with `const`. -/
 def Iso.sigmaConst (α : Type u) (Y : FISet.{v}) : Iso (sigma fun _ : α ↦ Y) ((const α).prod Y) :=
   ⟨fun n ↦ Equiv.sigmaEquivProd α (Y.obj n), fun _ _ ↦ rfl⟩
+
 /-- Converting a constant-indexed sigma coproduct of `const PUnit` into `const α`. -/
 def Iso.sigmaConstUnit (α : Type u) : Iso (sigma fun _ : α ↦ const PUnit.{1}) (const α) :=
   ⟨fun _ ↦ ⟨fun p ↦ p.1, fun a ↦ ⟨a, PUnit.unit⟩, fun ⟨_, PUnit.unit⟩ ↦ rfl, fun _ ↦ rfl⟩,
    fun _ _ ↦ rfl⟩
+
 /-- Functoriality of `sum` on isomorphisms. -/
 def Iso.sumCongr {X₁ X₂ Y₁ Y₂ : FISet.{u}} (e₁ : Iso X₁ Y₁) (e₂ : Iso X₂ Y₂) :
     Iso (X₁.sum X₂) (Y₁.sum Y₂) :=
@@ -838,13 +883,16 @@ def Iso.sumCongr {X₁ X₂ Y₁ Y₂ : FISet.{u}} (e₁ : Iso X₁ Y₁) (e₂ 
    fun f s ↦ match s with
      | Sum.inl a => congrArg Sum.inl (e₁.naturality f a)
      | Sum.inr b => congrArg Sum.inr (e₂.naturality f b)⟩
+
 /-- Reindexing `const α × Y` along a bijection `α ≃ β`. -/
 def Iso.prodConstLeft {α β : Type u} (e : α ≃ β) (Y : FISet.{v}) :
     Iso ((const α).prod Y) ((const β).prod Y) :=
   ⟨fun _ ↦ Equiv.prodCongr e (Equiv.refl _), fun _ _ ↦ rfl⟩
+
 /-- Reindexing `const α` along a bijection `α ≃ β`. -/
 def Iso.constCongr {α β : Type u} (e : α ≃ β) : Iso (const α) (const β) :=
   ⟨fun _ ↦ e, fun _ _ ↦ rfl⟩
+
 /-- Splitting a `sigma` coproduct along a decidable predicate on the index type. -/
 def Iso.sigmaSplit {ι : Type u} (p : ι → Prop) [DecidablePred p] (F : ι → FISet.{v}) :
     Iso (sigma F)
@@ -865,12 +913,15 @@ def Iso.sigmaSplit {ι : Type u} (p : ι → Prop) [DecidablePred p] (F : ι →
 
 private def quotientTupleCast {d₁ d₂ : ℕ} (hd : d₁ = d₂) (H : Subgroup (Equiv.Perm (Fin d₁))) :
     Iso (quotientTuple d₁ H) (quotientTuple d₂ (hd ▸ H)) := by subst hd; exact Iso.refl _
+
 private def quotientTupleCon {d : ℕ} {H₁ H₂ : Subgroup (Equiv.Perm (Fin d))} (h : H₁ = H₂) :
     Iso (quotientTuple d H₁) (quotientTuple d H₂) := by subst h; exact Iso.refl _
+
 private noncomputable def sigmaToConstProd {ι : Type} [Finite ι] {F : ι → FISet.{0}} {Y : FISet.{0}}
     (e : ∀ i, Iso (F i) Y) : Iso (sigma F) ((const (Fin (Nat.card ι))).prod Y) :=
   ((Iso.sigmaCongrRight e).trans (Iso.sigmaConst ι Y)).trans
     (Iso.prodConstLeft (Finite.equivFin ι) Y)
+
 private noncomputable def sigmaToConst {ι : Type} [Finite ι] {F : ι → FISet.{0}}
     (e : ∀ i, Iso (F i) (const PUnit.{1})) : Iso (sigma F) (const (Fin (Nat.card ι))) :=
   ((Iso.sigmaCongrRight e).trans (Iso.sigmaConstUnit ι)).trans (Iso.constCongr (Finite.equivFin ι))
@@ -954,12 +1005,14 @@ section Witnesses
 /-- The cardinality polynomial of `fin` is $X$ (degree $1$). -/
 theorem cardPoly_fin : cardPoly isFinitelyGenerated_fin = X :=
   (cardPoly_eq isFinitelyGenerated_fin (N := 0) fun n _ ↦ by rw [natCard_fin, eval_X]).symm
+
 /-- The cardinality polynomial of `orderedTuple 2` is $X(X - 1)$ (degree $2$). -/
 theorem cardPoly_orderedTuple_two :
     cardPoly (isFinitelyGenerated_orderedTuple 2) = X * (X - 1) :=
   (cardPoly_eq (isFinitelyGenerated_orderedTuple 2) (N := 0) fun n _ ↦ by
     rw [natCard_orderedTuple, ← descPochhammer_eval_eq_descFactorial ℚ n 2,
       descPochhammer_succ_right, descPochhammer_one]; simp).symm
+
 /-- The cardinality polynomial of `powersetCard 2` is $\frac{1}{2} X(X - 1)$ (degree $2$). -/
 theorem cardPoly_powersetCard_two :
     cardPoly (isFinitelyGenerated_powersetCard 2) = C (1 / 2 : ℚ) * (X * (X - 1)) := by
@@ -972,12 +1025,14 @@ theorem cardPoly_powersetCard_two :
     rw [← descPochhammer_eval_eq_descFactorial ℚ n 2, descPochhammer_succ_right,
       descPochhammer_one]; simp
   simp only [eval_mul, eval_C, eval_sub, eval_X, eval_one]; linarith
+
 /-- The cardinality polynomial of `collapseAt k` is $1$ (degree $0$), even though `collapseAt k`
 is not injective. -/
 theorem cardPoly_collapseAt (k : ℕ) : cardPoly (isFinitelyGenerated_collapseAt k) = 1 :=
   (cardPoly_eq (isFinitelyGenerated_collapseAt k) (N := k + 1) fun n hn ↦ by
     have _ : Unique ((collapseAt k).obj n) := ⟨⟨⟨false, fun _ ↦ rfl⟩⟩, fun x ↦ Subtype.ext (x.2 hn)⟩
     rw [Nat.card_unique, Nat.cast_one, eval_one]).symm
+
 /-- `collapseAt k` has strictly $2$ $\mathfrak{S}_k$-orbits in degree $k$ and $1$ orbit in degree
 $k + 1$, witnessing strict orbit-count drop prior to stabilization. -/
 theorem orbitCount_collapseAt_self_and_succ (k : ℕ) :
@@ -997,6 +1052,7 @@ theorem orbitCount_collapseAt_self_and_succ (k : ℕ) :
     have _ : Unique ((collapseAt k).orbitType (k + 1)) :=
       ⟨⟨(collapseAt k).orbitMk default⟩, Quotient.ind fun _ ↦ congrArg _ (Subsingleton.elim _ _)⟩
     rw [orbitCount_def, Nat.card_unique]
+
 /-- The powerset $\mathrm{FI}$-set ($|X_n| = 2^n$) admits no eventual cardinality polynomial
 over $\mathbb{Q}$, witnessing that finite generation cannot be dropped in
 `existsUnique_card_polynomial_of_isFinitelyGenerated`. -/

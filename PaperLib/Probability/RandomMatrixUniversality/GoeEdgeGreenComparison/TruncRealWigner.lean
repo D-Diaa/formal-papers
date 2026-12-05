@@ -52,17 +52,21 @@ section RealSymmCoords
 /-- Reconstruct a complex-valued real-symmetric `N × N` matrix from upper-triangular real coords. -/
 def realSymmOfCoord {N : ℕ} (x : Fin N × Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   fun i j ↦ if i ≤ j then (x (i, j) : ℂ) else (x (j, i) : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.realSymmOfCoord`. -/
 theorem realSymmOfCoord_def {N : ℕ} (x : Fin N × Fin N → ℝ) :
     realSymmOfCoord x = fun i j ↦ if i ≤ j then (x (i, j) : ℂ) else (x (j, i) : ℂ) := (rfl)
+
 /-- Upper-triangular (including diagonal) entry of `ProbabilityTheory.realSymmOfCoord`. -/
 @[simp] theorem realSymmOfCoord_apply_of_le {N : ℕ} (x : Fin N × Fin N → ℝ) {i j : Fin N}
     (h : i ≤ j) : realSymmOfCoord x i j = (x (i, j) : ℂ) := by
   change (if i ≤ j then (x (i, j) : ℂ) else (x (j, i) : ℂ)) = _; simp [h]
+
 /-- Strictly lower-triangular entry of `ProbabilityTheory.realSymmOfCoord`. -/
 @[simp] theorem realSymmOfCoord_apply_of_gt {N : ℕ} (x : Fin N × Fin N → ℝ) {i j : Fin N}
     (h : j < i) : realSymmOfCoord x i j = (x (j, i) : ℂ) := by
   change (if i ≤ j then (x (i, j) : ℂ) else (x (j, i) : ℂ)) = _; simp [h.not_ge]
+
 /-- Every matrix reconstructed by `ProbabilityTheory.realSymmOfCoord` is Hermitian. -/
 theorem isHermitian_realSymmOfCoord {N : ℕ} (x : Fin N × Fin N → ℝ) :
     (realSymmOfCoord x).IsHermitian := by
@@ -70,6 +74,7 @@ theorem isHermitian_realSymmOfCoord {N : ℕ} (x : Fin N × Fin N → ℝ) :
   · rw [realSymmOfCoord_apply_of_gt x hij, realSymmOfCoord_apply_of_le x hij.le]; simp
   · rw [realSymmOfCoord_apply_of_le x le_rfl]; simp
   · rw [realSymmOfCoord_apply_of_le x hji.le, realSymmOfCoord_apply_of_gt x hji]; simp
+
 /-- Every random matrix family built via `realSymmOfCoord` belongs to `IsRealSymmetricEnsemble`. -/
 theorem isRealSymmetricEnsemble_realSymmOfCoord {Ω : Type*} {N : ℕ} (X : Ω → Fin N × Fin N → ℝ) :
     IsRealSymmetricEnsemble (fun ω ↦ realSymmOfCoord (X ω)) := by
@@ -78,27 +83,35 @@ theorem isRealSymmetricEnsemble_realSymmOfCoord {Ω : Type*} {N : ℕ} (X : Ω �
   · rw [realSymmOfCoord_apply_of_gt _ hji]; simp
 
 private def symmUpperIdx {N : ℕ} (i j : Fin N) : Fin N × Fin N := if i ≤ j then (i, j) else (j, i)
+
 private lemma symmUpperIdx_self {N : ℕ} (i : Fin N) : symmUpperIdx i i = (i, i) := by
   simp [symmUpperIdx]
+
 private lemma symmUpperIdx_ne_of_ne {N : ℕ} {i j : Fin N} (h : i ≠ j) :
     (symmUpperIdx i j).1 ≠ (symmUpperIdx i j).2 := by
   dsimp only [symmUpperIdx]; split_ifs; exacts [h, h.symm]
+
 private lemma realSymmOfCoord_eq_symmUpperIdx {N : ℕ} (x : Fin N × Fin N → ℝ) (i j : Fin N) :
     realSymmOfCoord x i j = (x (symmUpperIdx i j) : ℂ) := by
   rcases le_or_gt i j with hij | hji
   · rw [realSymmOfCoord_apply_of_le _ hij]; simp [symmUpperIdx, hij]
   · rw [realSymmOfCoord_apply_of_gt _ hji]; simp [symmUpperIdx, hji.not_ge]
+
 private lemma realSymmOfCoord_re {N : ℕ} (x : Fin N × Fin N → ℝ) (i j : Fin N) :
     (realSymmOfCoord x i j).re = x (symmUpperIdx i j) := by
   rw [realSymmOfCoord_eq_symmUpperIdx]; simp
+
 private lemma realSymmOfCoord_sub {N : ℕ} (x y : Fin N × Fin N → ℝ) :
     realSymmOfCoord x - realSymmOfCoord y = realSymmOfCoord (fun p ↦ x p - y p) := by
   ext i j; simp only [Matrix.sub_apply, realSymmOfCoord_eq_symmUpperIdx, Complex.ofReal_sub]
+
 private lemma ofReal_re_of_im_eq_zero {z : ℂ} (hz : z.im = 0) : (z.re : ℂ) = z := by
   apply Complex.ext <;> simp [hz]
+
 private lemma norm_eq_abs_re_of_im_eq_zero {z : ℂ} (hz : z.im = 0) : ‖z‖ = |z.re| := by
   conv_lhs => rw [← ofReal_re_of_im_eq_zero hz]
   rw [Complex.norm_real, Real.norm_eq_abs]
+
 private lemma realSymmOfCoord_re_of_isHermitian {N : ℕ} {M : Matrix (Fin N) (Fin N) ℂ}
     (hH : M.IsHermitian) (him : ∀ i j : Fin N, (M i j).im = 0) :
     realSymmOfCoord (fun p ↦ (M p.1 p.2).re) = M := by
@@ -109,9 +122,11 @@ private lemma realSymmOfCoord_re_of_isHermitian {N : ℕ} {M : Matrix (Fin N) (F
       simpa [Matrix.conjTranspose_apply] using (congr_fun (congr_fun hH i) j).symm
     rw [show (M j i).re = (M i j).re by simpa [Complex.star_def] using (congr_arg re hconj).symm]
     exact ofReal_re_of_im_eq_zero (him i j)
+
 private lemma norm_realSymmOfCoord_apply {N : ℕ} (x : Fin N × Fin N → ℝ) (i j : Fin N) :
     ‖realSymmOfCoord x i j‖ = |x (symmUpperIdx i j)| := by
   rw [realSymmOfCoord_eq_symmUpperIdx, Complex.norm_real, Real.norm_eq_abs]
+
 private lemma measurable_realSymmOfCoord_apply {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {X : Fin N × Fin N → Ω → ℝ} (hmeas : ∀ p : Fin N × Fin N, Measurable (X p)) (i j : Fin N) :
     Measurable fun ω ↦ realSymmOfCoord (fun p ↦ X p ω) i j := by
@@ -130,6 +145,7 @@ def truncRealCoord {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     then (H ω' p.1 p.2).re else 0
   let c := fun ω' ↦ raw ω' - ∫ ω'', raw ω'' ∂P
   if p.1 = p.2 then c ω else (Real.sqrt ((N : ℝ) * ∫ ω', (c ω') ^ 2 ∂P))⁻¹ * c ω
+
 /-- Definitional expansion of `ProbabilityTheory.truncRealCoord`. -/
 theorem truncRealCoord_def {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) (ω : Ω) :
@@ -138,18 +154,22 @@ theorem truncRealCoord_def {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
         then (H ω' p.1 p.2).re else 0
       let c := fun ω' ↦ raw ω' - ∫ ω'', raw ω'' ∂P
       if p.1 = p.2 then c ω else (Real.sqrt ((N : ℝ) * ∫ ω', (c ω') ^ 2 ∂P))⁻¹ * c ω := (rfl)
+
 /-- Truncated, recentered, and `N⁻¹` off-diagonal variance-normalized real Wigner matrix. -/
 def truncRealWignerMatrix {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (ω : Ω) : Matrix (Fin N) (Fin N) ℂ :=
   realSymmOfCoord (fun p ↦ truncRealCoord H P τ p ω)
+
 /-- Definitional expansion of `ProbabilityTheory.truncRealWignerMatrix`. -/
 theorem truncRealWignerMatrix_def {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (ω : Ω) :
     truncRealWignerMatrix H P τ ω = realSymmOfCoord (fun p ↦ truncRealCoord H P τ p ω) := (rfl)
+
 /-- `ProbabilityTheory.truncRealWignerMatrix` is pointwise Hermitian. -/
 theorem isHermitian_truncRealWignerMatrix {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (ω : Ω) :
     (truncRealWignerMatrix H P τ ω).IsHermitian := isHermitian_realSymmOfCoord _
+
 /-- `ProbabilityTheory.truncRealWignerMatrix` belongs to `IsRealSymmetricEnsemble`. -/
 theorem isRealSymmetricEnsemble_truncRealWignerMatrix {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) :
@@ -159,29 +179,37 @@ theorem isRealSymmetricEnsemble_truncRealWignerMatrix {Ω : Type*} [MeasurableSp
 private def rawRealTrunc {Ω : Type*} {N : ℕ} (H : Ω → Matrix (Fin N) (Fin N) ℂ) (τ : ℝ)
     (p : Fin N × Fin N) (ω : Ω) : ℝ :=
   if |(H ω p.1 p.2).re| ≤ (N : ℝ) ^ (-(1 : ℝ) / 2 + τ) then (H ω p.1 p.2).re else 0
+
 private lemma abs_rawRealTrunc_le {Ω : Type*} {N : ℕ} (H : Ω → Matrix (Fin N) (Fin N) ℂ) (τ : ℝ)
     (p : Fin N × Fin N) (ω : Ω) : |rawRealTrunc H τ p ω| ≤ (N : ℝ) ^ (-(1 : ℝ) / 2 + τ) := by
   unfold rawRealTrunc; split_ifs with hle
   exacts [hle, by simpa using Real.rpow_nonneg (Nat.cast_nonneg N) _]
+
 private def rawRealMean {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) : ℝ :=
   ∫ ω, rawRealTrunc H τ p ω ∂P
+
 private def rawRealVar {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) : ℝ :=
   ∫ ω, (rawRealTrunc H τ p ω - rawRealMean H P τ p) ^ 2 ∂P
+
 private def truncRealScale {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) : ℝ :=
   if p.1 = p.2 then 1 else (Real.sqrt ((N : ℝ) * rawRealVar H P τ p))⁻¹
+
 private lemma truncRealCoord_eq_scale_mul {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) (ω : Ω) :
     truncRealCoord H P τ p ω =
       truncRealScale H P τ p * (rawRealTrunc H τ p ω - rawRealMean H P τ p) := by
   rw [truncRealCoord_def]; dsimp only [truncRealScale, rawRealTrunc, rawRealMean, rawRealVar]
   split_ifs <;> simp
+
 private def realCoordTruncMap (L m s x : ℝ) : ℝ := s * ((if |x| ≤ L then x else 0) - m)
+
 private lemma measurable_realCoordTruncMap (L m s : ℝ) : Measurable (realCoordTruncMap L m s) :=
   measurable_const.mul ((Measurable.ite (measurableSet_le continuous_abs.measurable
     measurable_const) measurable_id measurable_const).sub measurable_const)
+
 private lemma measurable_truncRealCoord {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j)
     (P : Measure Ω) (τ : ℝ) (p : Fin N × Fin N) : Measurable (truncRealCoord H P τ p) := by
@@ -189,6 +217,7 @@ private lemma measurable_truncRealCoord {Ω : Type*} [MeasurableSpace Ω] {N : �
       (rawRealMean H P τ p) (truncRealScale H P τ p)) ∘ (fun ω ↦ (H ω p.1 p.2).re) from
     funext fun ω ↦ truncRealCoord_eq_scale_mul H P τ p ω]
   exact (measurable_realCoordTruncMap _ _ _).comp (Complex.measurable_re.comp (hmeas p.1 p.2))
+
 /-- Each entry of `truncRealWignerMatrix` is measurable whenever `H` is entrywise measurable. -/
 theorem measurable_truncRealWignerMatrix_apply {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j)
@@ -232,6 +261,7 @@ private lemma integral_sub_mean_sq_real {f : Ω → ℝ} (hf : Integrable f P)
       funext fun _ ↦ by ring, integral_add hsub (integrable_const _),
     integral_sub hf2 hlin, integral_const_mul, integral_const, probReal_univ (μ := P), one_smul]
   ring
+
 private lemma integrable_rawRealTrunc {H : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) (τ : ℝ) (p : Fin N × Fin N) :
     Integrable (rawRealTrunc H τ p) P := by
@@ -239,12 +269,14 @@ private lemma integrable_rawRealTrunc {H : Ω → Matrix (Fin N) (Fin N) ℂ}
   exact Integrable.of_bound (Measurable.ite (measurableSet_le (continuous_abs.measurable.comp hm)
       measurable_const) hm measurable_const).aestronglyMeasurable ((N : ℝ) ^ (-(1 : ℝ) / 2 + τ))
     (.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact abs_rawRealTrunc_le H τ p ω)
+
 private lemma integral_truncRealCoord_eq_zero {H : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) (τ : ℝ) (p : Fin N × Fin N) :
     ∫ ω, truncRealCoord H P τ p ω ∂P = 0 := by
   simp_rw [truncRealCoord_eq_scale_mul]
   rw [integral_const_mul, integral_sub (integrable_rawRealTrunc (P := P) hmeas τ p)
     (integrable_const _), integral_const, probReal_univ (μ := P), one_smul]; simp [rawRealMean]
+
 private lemma integral_sq_diag_truncRealCoord_le {H : Ω → Matrix (Fin N) (Fin N) ℂ} {c₂ : ℝ}
     (hW : IsStandardWignerMatrix H P c₂) (τ : ℝ) (i : Fin N) :
     ∫ ω, (truncRealCoord H P τ (i, i) ω) ^ 2 ∂P ≤ c₂ / (N : ℝ) := by
@@ -276,19 +308,23 @@ private lemma add_pow_le_two_pow_mul_add_real {a b : ℝ} (ha : 0 ≤ a) (hb : 0
       (by gcongr; linarith [pow_nonneg ha q])
   · exact ((pow_le_pow_left₀ (by linarith) (by linarith) q).trans_eq (mul_pow 2 a q)).trans
       (by gcongr; linarith [pow_nonneg hb q])
+
 private lemma inv_sqrt_mul_rpow_eq_real {N : ℕ} (hN : 1 ≤ N) (τ : ℝ) :
     (Real.sqrt N)⁻¹ * (N : ℝ) ^ τ = (N : ℝ) ^ (-(1 : ℝ) / 2 + τ) := by
   have h : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   rw [Real.sqrt_eq_rpow, ← Real.rpow_neg h.le, ← Real.rpow_add h]; congr 1; ring
+
 private lemma sqrt_mul_rpow_neg_half_add_real {N : ℕ} (hN : 1 ≤ N) (τ : ℝ) :
     Real.sqrt N * (N : ℝ) ^ (-(1 : ℝ) / 2 + τ) = (N : ℝ) ^ τ := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_add (Nat.cast_pos.mpr hN)]; congr 1; ring
+
 private lemma exists_nat_rpow_ge_real {C α : ℝ} (hC : 0 ≤ C) (hα : 0 < α) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → C ≤ (N : ℝ) ^ α := by
   obtain ⟨k, hk⟩ := exists_nat_gt (C ^ α⁻¹); refine ⟨max 1 k, le_max_left _ _, fun N hN ↦ ?_⟩
   have h := Real.rpow_le_rpow (Real.rpow_nonneg hC _)
     (hk.le.trans (Nat.cast_le.mpr ((le_max_right 1 k).trans hN))) hα.le
   rwa [← Real.rpow_mul hC, inv_mul_cancel₀ hα.ne', Real.rpow_one] at h
+
 private lemma l2_opNorm_le_card_mul_of_forall_norm_le_real {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
     {M : ℝ} (hM : 0 ≤ M) (hA : ∀ i j : Fin N, ‖A i j‖ ≤ M) : ‖A‖ ≤ (N : ℝ) * M := by
   rw [Matrix.l2_opNorm_def]
@@ -745,25 +781,30 @@ section InterpRealGoe
 def interpRealWignerGoe {Ω : Type*} {N : ℕ} (A : Ω → Matrix (Fin N) (Fin N) ℂ) (θ : ℝ)
     (p : Ω × (Fin N × Fin N → ℝ)) : Matrix (Fin N) (Fin N) ℂ :=
   Real.cos θ • A p.1 + Real.sin θ • gaussianEnsemble 1 N p.2
+
 /-- Definitional expansion of `ProbabilityTheory.interpRealWignerGoe`. -/
 theorem interpRealWignerGoe_def {Ω : Type*} {N : ℕ} (A : Ω → Matrix (Fin N) (Fin N) ℂ) (θ : ℝ)
     (p : Ω × (Fin N × Fin N → ℝ)) :
     interpRealWignerGoe A θ p = Real.cos θ • A p.1 + Real.sin θ • gaussianEnsemble 1 N p.2 := (rfl)
+
 /-- At `θ = 0`, `interpRealWignerGoe A 0` recovers `A`. -/
 @[simp] theorem interpRealWignerGoe_zero {Ω : Type*} {N : ℕ} (A : Ω → Matrix (Fin N) (Fin N) ℂ)
     (p : Ω × (Fin N × Fin N → ℝ)) : interpRealWignerGoe A 0 p = A p.1 := by
   simp [interpRealWignerGoe_def]
+
 /-- At `θ = π / 2`, `interpRealWignerGoe A (π / 2)` recovers `gaussianEnsemble 1 N`. -/
 @[simp] theorem interpRealWignerGoe_pi_div_two {Ω : Type*} {N : ℕ}
     (A : Ω → Matrix (Fin N) (Fin N) ℂ) (p : Ω × (Fin N × Fin N → ℝ)) :
     interpRealWignerGoe A (Real.pi / 2) p = gaussianEnsemble 1 N p.2 := by
   simp [interpRealWignerGoe_def]
+
 /-- `interpRealWignerGoe` is pointwise Hermitian whenever `A` is pointwise Hermitian. -/
 theorem isHermitian_interpRealWignerGoe {Ω : Type*} {N : ℕ} {A : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hA : ∀ ω, (A ω).IsHermitian) (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) :
     (interpRealWignerGoe A θ p).IsHermitian :=
   ((hA p.1).smul (by simp [IsSelfAdjoint])).add
     ((isHermitian_gaussianEnsemble 1 N p.2).smul (by simp [IsSelfAdjoint]))
+
 /-- `interpRealWignerGoe` belongs to `IsRealSymmetricEnsemble` whenever `A` does. -/
 theorem isRealSymmetricEnsemble_interpRealWignerGoe {Ω : Type*} {N : ℕ}
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} (hA : IsRealSymmetricEnsemble A) (θ : ℝ) :
@@ -775,6 +816,7 @@ theorem isRealSymmetricEnsemble_interpRealWignerGoe {Ω : Type*} {N : ℕ}
 
 private def goeCoordScale (N : ℕ) (p : Fin N × Fin N) : ℝ :=
   if p.1 = p.2 then (Real.sqrt N)⁻¹ * Real.sqrt 2 else (Real.sqrt N)⁻¹
+
 private lemma gaussianEnsemble_one_eq_realSymmOfCoord {N : ℕ} (g : Fin N × Fin N → ℝ) :
     gaussianEnsemble 1 N g = realSymmOfCoord (fun p ↦ goeCoordScale N p * g p) := by
   ext i j; rcases lt_trichotomy i j with hij | rfl | hji
@@ -784,10 +826,12 @@ private lemma gaussianEnsemble_one_eq_realSymmOfCoord {N : ℕ} (g : Fin N × Fi
     simp [goeCoordScale, mul_assoc]
   · rw [gaussianEnsemble_apply_of_gt_of_eq_one g rfl hji, realSymmOfCoord_apply_of_gt _ hji]
     simp [goeCoordScale, hji.ne]
+
 private lemma measurable_gaussianEnsemble_one_apply (N : ℕ) (i j : Fin N) :
     Measurable fun g : Fin N × Fin N → ℝ ↦ gaussianEnsemble 1 N g i j := by
   simp_rw [gaussianEnsemble_one_eq_realSymmOfCoord]
   exact measurable_realSymmOfCoord_apply (fun p ↦ measurable_const.mul (measurable_pi_apply p)) i j
+
 /-- Entrywise measurability of `ProbabilityTheory.interpRealWignerGoe`. -/
 theorem measurable_interpRealWignerGoe_apply {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ A ω i j)
@@ -796,6 +840,7 @@ theorem measurable_interpRealWignerGoe_apply {Ω : Type*} [MeasurableSpace Ω] {
   simp_rw [interpRealWignerGoe_def, Matrix.add_apply, Matrix.smul_apply]
   exact (((hmeas i j).comp measurable_fst).const_smul (Real.cos θ)).add
     (((measurable_gaussianEnsemble_one_apply N i j).comp measurable_snd).const_smul (Real.sin θ))
+
 private lemma interpRealWignerGoe_eq_realSymmOfCoord {Ω : Type*} {N : ℕ}
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} (hH : ∀ ω, (A ω).IsHermitian)
     (hsym : IsRealSymmetricEnsemble A) (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) :
@@ -807,6 +852,7 @@ private lemma interpRealWignerGoe_eq_realSymmOfCoord {Ω : Type*} {N : ℕ}
       gaussianEnsemble_one_eq_realSymmOfCoord]
   ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, realSymmOfCoord_eq_symmUpperIdx,
     Complex.real_smul]; push_cast; ring
+
 private lemma iIndepFun_upper_interpRealWignerGoe {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} [IsProbabilityMeasure P]
     (hH : ∀ ω, (A ω).IsHermitian) (hsym : IsRealSymmetricEnsemble A)
@@ -970,6 +1016,7 @@ theorem IsNormalizedTruncRealWigner.isAsymptoticWignerMatrix_interpRealWignerGoe
 `interpRealWignerGoe (truncRealWignerMatrix ...)` and GOE fallback matrices. -/
 def interpRealMomentSeq (μ : ℕ → ℝ) (q : ℕ) : ℝ :=
   2 ^ q * ((8 / 3 : ℝ) ^ q * (μ q + (μ 1) ^ q) + 2 * Real.exp 1 * Real.Gamma ((q : ℝ) + 1))
+
 /-- Definitional expansion of `ProbabilityTheory.interpRealMomentSeq`. -/
 theorem interpRealMomentSeq_def (μ : ℕ → ℝ) (q : ℕ) :
     interpRealMomentSeq μ q = 2 ^ q * ((8 / 3 : ℝ) ^ q * (μ q + (μ 1) ^ q) +
@@ -1128,13 +1175,16 @@ private lemma hasSubgaussianMGF_mono_real {Ω : Type*} [MeasurableSpace Ω] {μ 
   integrable_exp_mul := h.integrable_exp_mul
   mgf_le t := (h.mgf_le t).trans (Real.exp_le_exp.mpr (by
     have : (c₁ : ℝ) ≤ (c₂ : ℝ) := hle; nlinarith [sq_nonneg t]))
+
 private lemma hasSubgaussianMGF_id_stdGaussian :
     HasSubgaussianMGF (id : ℝ → ℝ) 1 (gaussianReal 0 1) where
   integrable_exp_mul t := by simpa using integrable_exp_mul_gaussianReal (μ := 0) (v := 1) t
   mgf_le t := by rw [mgf_gaussianReal (HasLaw.id (μ := gaussianReal 0 1)) t]; simp
+
 private def upperSingletonBlock {N : ℕ} (q : Fin N × Fin N) :
     Finset {p : Fin N × Fin N // p.1 ≤ p.2} :=
   if h : q.1 ≤ q.2 then {⟨q, h⟩} else ∅
+
 private lemma pairwise_disjoint_upperSingletonBlock {N : ℕ} :
     Pairwise (Disjoint on (upperSingletonBlock (N := N))) := by
   intro q₁ q₂ hne; rw [Function.onFun, Finset.disjoint_left]; intro u hu1 hu2
@@ -1144,6 +1194,7 @@ private lemma pairwise_disjoint_upperSingletonBlock {N : ℕ} :
   · exact (Finset.notMem_empty u hu2).elim
   · exact (Finset.notMem_empty u hu1).elim
   · exact (Finset.notMem_empty u hu1).elim
+
 private lemma iIndepFun_extend_upper_zero {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {P : Measure Ω} [IsProbabilityMeasure P] {Z : {p : Fin N × Fin N // p.1 ≤ p.2} → Ω → ℝ}
     (hZ_meas : ∀ u, Measurable (Z u)) (hind : iIndepFun Z P) :
@@ -1154,6 +1205,7 @@ private lemma iIndepFun_extend_upper_zero {Ω : Type*} [MeasurableSpace Ω] {N :
     dsimp only [ψ]; split_ifs; exacts [measurable_pi_apply _, measurable_const]
   exact ((iIndepFun.finsets_comp (fun u ↦ (hZ_meas u).aemeasurable) hind upperSingletonBlock
     pairwise_disjoint_upperSingletonBlock).comp ψ hψ_m).congr fun _ ↦ .of_forall fun _ ↦ rfl
+
 private lemma wignerRealCoord_eq_ite_re {N : ℕ} {M : Matrix (Fin N) (Fin N) ℂ}
     (him : ∀ i j : Fin N, (M i j).im = 0) (q : Fin N × Fin N) :
     wignerRealCoord M q = if q.1 ≤ q.2 then (M q.1 q.2).re else 0 := by
@@ -1161,6 +1213,7 @@ private lemma wignerRealCoord_eq_ite_re {N : ℕ} {M : Matrix (Fin N) (Fin N) �
   · simp [hij, hij.le]
   · simp
   · simp [hji.not_ge, wignerRealCoord_of_gt M hji, him j i]
+
 private lemma hasSubgaussianMGF_re_interpRealWignerGoe {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (hN : 1 ≤ N) {P : Measure Ω} [IsProbabilityMeasure P]
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} {τ : ℝ} (hτ : 0 < τ)

@@ -69,11 +69,14 @@ section LocalSimplicialLagrange
 /-- Reference principal lattice node `x̂_α = (α_0 / k, α_1 / k) ∈ Vec2` on `T̂` for `1 ≤ k`. -/
 def refLagrangeNode (k : ℕ) (_hk : 1 ≤ k) (α : MvPolynomial.PrincipalLattice 2 k) : Vec2 :=
   vec2 ((α.1 0 : ℝ) / k) ((α.1 1 : ℝ) / k)
+
 theorem refLagrangeNode_def (k : ℕ) (hk : 1 ≤ k) (α : MvPolynomial.PrincipalLattice 2 k) :
     refLagrangeNode k hk α = vec2 ((α.1 0 : ℝ) / k) ((α.1 1 : ℝ) / k) := by rfl
+
 @[simp, grind =] theorem refLagrangeNode_zero (k : ℕ) (hk : 1 ≤ k)
     (α : MvPolynomial.PrincipalLattice 2 k) :
     refLagrangeNode k hk α 0 = (α.1 0 : ℝ) / k := by simp [refLagrangeNode]
+
 @[simp, grind =] theorem refLagrangeNode_one (k : ℕ) (hk : 1 ≤ k)
     (α : MvPolynomial.PrincipalLattice 2 k) :
     refLagrangeNode k hk α 1 = (α.1 1 : ℝ) / k := by simp [refLagrangeNode]
@@ -108,22 +111,27 @@ def refLagrangeBasis (k : ℕ) (_hk : 1 ≤ k) (α : MvPolynomial.PrincipalLatti
   ⟨fun x : Vec2 ↦ MvPolynomial.eval x.ofLp (MvPolynomial.simplicialRefLagrange α),
     Module.mem_polyFunSubmodule_euclidean_iff.mpr ⟨MvPolynomial.simplicialRefLagrange α,
       MvPolynomial.simplicialRefLagrange_mem_restrictTotalDegree α, fun _ ↦ rfl⟩⟩
+
 theorem refLagrangeBasis_def (k : ℕ) (hk : 1 ≤ k) (α : MvPolynomial.PrincipalLattice 2 k) :
     (refLagrangeBasis k hk α : Vec2 → ℝ) = fun x : Vec2 ↦
       MvPolynomial.eval x.ofLp (MvPolynomial.simplicialRefLagrange α) := by rfl
+
 theorem refLagrangeBasis_apply (k : ℕ) (hk : 1 ≤ k)
     (α : MvPolynomial.PrincipalLattice 2 k) (x : Vec2) : (refLagrangeBasis k hk α : Vec2 → ℝ) x =
       MvPolynomial.eval x.ofLp (MvPolynomial.simplicialRefLagrange α) := by rfl
+
 @[simp, grind =] theorem refLagrangeBasis_apply_self (k : ℕ) (hk : 1 ≤ k)
     (α : MvPolynomial.PrincipalLattice 2 k) :
     (refLagrangeBasis k hk α : Vec2 → ℝ) (refLagrangeNode k hk α) = 1 := by
   rw [refLagrangeBasis_apply, ofLp_refLagrangeNode_eq_refSimplexNode,
     MvPolynomial.eval_simplicialRefLagrange_self]
+
 theorem refLagrangeBasis_apply_of_ne (k : ℕ) (hk : 1 ≤ k)
     {α β : MvPolynomial.PrincipalLattice 2 k} (h : α ≠ β) :
     (refLagrangeBasis k hk α : Vec2 → ℝ) (refLagrangeNode k hk β) = 0 := by
   rw [refLagrangeBasis_apply, ofLp_refLagrangeNode_eq_refSimplexNode]
   exact MvPolynomial.eval_simplicialRefLagrange_of_ne h
+
 theorem refLagrangeBasis_apply_refLagrangeNode (k : ℕ) (hk : 1 ≤ k)
     (α β : MvPolynomial.PrincipalLattice 2 k) :
     (refLagrangeBasis k hk α : Vec2 → ℝ) (refLagrangeNode k hk β) = if α = β then 1 else 0 := by
@@ -152,22 +160,28 @@ theorem eq_sum_refLagrangeBasis (k : ℕ) (hk : 1 ≤ k) {q : Vec2 → ℝ}
 /-- Affine pushforward Lagrange node `x_{T, α} = Φ_T(x̂_α)` on a planar triangle `T`. -/
 def triangleLagrangeNode (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (α : MvPolynomial.PrincipalLattice 2 k) : Vec2 := triangleChart T (refLagrangeNode k hk α)
+
 theorem triangleLagrangeNode_def (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (α : MvPolynomial.PrincipalLattice 2 k) :
     triangleLagrangeNode k hk T α = triangleChart T (refLagrangeNode k hk α) := by rfl
+
 @[simp] theorem triangleChart_refTriangle_apply (x : Vec2) : triangleChart refTriangle x = x := by
   rw [triangleChart_apply, refTriangle_points_zero, refTriangle_points_one,
     refTriangle_points_two]; ext i; fin_cases i <;> simp
+
 @[simp] theorem triangleChart_refTriangle_symm_apply (x : Vec2) :
     (triangleChart refTriangle).symm x = x := by apply (triangleChart refTriangle).injective; simp
+
 @[simp] theorem triangleLagrangeNode_refTriangle (k : ℕ) (hk : 1 ≤ k)
     (α : MvPolynomial.PrincipalLattice 2 k) : triangleLagrangeNode k hk refTriangle α =
       refLagrangeNode k hk α := by rw [triangleLagrangeNode_def, triangleChart_refTriangle_apply]
+
 theorem triangleLagrangeNode_mem_closedInterior (k : ℕ) (hk : 1 ≤ k)
     (T : Affine.Triangle ℝ Vec2) (α : MvPolynomial.PrincipalLattice 2 k) :
     triangleLagrangeNode k hk T α ∈ T.closedInterior := by
   rw [← triangleChart_image_refClosedPolyhedron T]
   exact ⟨refLagrangeNode k hk α, refLagrangeNode_mem_closedPolyhedron k hk α, rfl⟩
+
 theorem triangleLagrangeNode_injective (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2) :
     Function.Injective (triangleLagrangeNode k hk T) :=
   (triangleChart T).injective.comp (refLagrangeNode_injective k hk)
@@ -178,10 +192,12 @@ def triangleLagrangeInterp (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec
     Module.polyFunSubmodule Vec2 k :=
   ∑ α : MvPolynomial.PrincipalLattice 2 k, v (triangleLagrangeNode k hk T α) •
     compAffineEquivPolyEquiv (triangleChart T).symm k (refLagrangeBasis k hk α)
+
 theorem triangleLagrangeInterp_def (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (v : Vec2 → ℝ) : triangleLagrangeInterp k hk T v =
       ∑ α : MvPolynomial.PrincipalLattice 2 k, v (triangleLagrangeNode k hk T α) •
         compAffineEquivPolyEquiv (triangleChart T).symm k (refLagrangeBasis k hk α) := by rfl
+
 theorem triangleLagrangeInterp_apply (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (v : Vec2 → ℝ) (x : Vec2) : (triangleLagrangeInterp k hk T v : Vec2 → ℝ) x =
       ∑ α : MvPolynomial.PrincipalLattice 2 k, v (triangleLagrangeNode k hk T α) *
@@ -189,22 +205,27 @@ theorem triangleLagrangeInterp_apply (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triang
   rw [triangleLagrangeInterp_def, Submodule.coe_sum, Finset.sum_apply]; refine Finset.sum_congr
     rfl fun α _ ↦ by rw [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul,
       coe_compAffineEquivPolyEquiv_apply, Function.comp_apply]
+
 @[simp] theorem triangleLagrangeInterp_apply_node (k : ℕ) (hk : 1 ≤ k)
     (T : Affine.Triangle ℝ Vec2) (v : Vec2 → ℝ) (β : MvPolynomial.PrincipalLattice 2 k) :
     (triangleLagrangeInterp k hk T v : Vec2 → ℝ) (triangleLagrangeNode k hk T β) =
       v (triangleLagrangeNode k hk T β) := by
   classical rw [triangleLagrangeInterp_apply]; simp_rw [triangleLagrangeNode_def,
     AffineEquiv.symm_apply_apply, refLagrangeBasis_apply_refLagrangeNode]; simp
+
 @[simp] theorem triangleLagrangeInterp_zero (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2) :
     triangleLagrangeInterp k hk T 0 = 0 := by ext x; simp [triangleLagrangeInterp_apply]
+
 theorem triangleLagrangeInterp_add (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (v₁ v₂ : Vec2 → ℝ) : triangleLagrangeInterp k hk T (v₁ + v₂) =
       triangleLagrangeInterp k hk T v₁ + triangleLagrangeInterp k hk T v₂ := by
   ext x; simp [triangleLagrangeInterp_apply, add_mul, Finset.sum_add_distrib]
+
 theorem triangleLagrangeInterp_sub (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (v₁ v₂ : Vec2 → ℝ) : triangleLagrangeInterp k hk T (v₁ - v₂) =
       triangleLagrangeInterp k hk T v₁ - triangleLagrangeInterp k hk T v₂ := by
   ext x; simp [triangleLagrangeInterp_apply, sub_mul, Finset.sum_sub_distrib]
+
 theorem triangleLagrangeInterp_smul (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     (c : ℝ) (v : Vec2 → ℝ) : triangleLagrangeInterp k hk T (c • v) =
       c • triangleLagrangeInterp k hk T v := by
@@ -363,12 +384,14 @@ theorem eqOn_triangleEdge_triangleLagrangeInterp (k : ℕ) (hk : 1 ≤ k)
       (Polynomial.card_roots' P)); omega
   intro x hx; rw [triangleEdge_def, segment_eq_image] at hx; obtain ⟨t, _, rfl⟩ := hx
   exact sub_eq_zero.mp ((hP t).symm.trans (by rw [hP0, Polynomial.eval_zero]))
+
 theorem eqOn_triangleEdge_triangleLagrangeInterp_self (k : ℕ) (hk : 1 ≤ k)
     (T : Affine.Triangle ℝ Vec2) (i : Fin 3) {v₁ v₂ : Vec2 → ℝ}
     (hv : Set.EqOn v₁ v₂ (triangleEdge T i)) :
     Set.EqOn (triangleLagrangeInterp k hk T v₁ : Vec2 → ℝ)
       (triangleLagrangeInterp k hk T v₂ : Vec2 → ℝ) (triangleEdge T i) :=
   eqOn_triangleEdge_triangleLagrangeInterp k hk rfl hv
+
 theorem eqOn_zero_triangleEdge_triangleLagrangeInterp (k : ℕ) (hk : 1 ≤ k)
     (T : Affine.Triangle ℝ Vec2) (i : Fin 3) {v : Vec2 → ℝ}
     (hv : Set.EqOn v 0 (triangleEdge T i)) :
@@ -390,6 +413,7 @@ def triangleLagrangeInterpWkp (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ 
         (preimage_triangleChart_openTriangle T) 2 (lowerOrderN (openTriangleOpens T) hm u))
       ⟨refLagrangeNode k hk α, refLagrangeNode_mem_closedPolyhedron k hk α⟩ •
     compAffineEquivPolyEquiv (triangleChart T).symm k (refLagrangeBasis k hk α)
+
 theorem triangleLagrangeInterpWkp_def (k : ℕ) (hk : 1 ≤ k) (T : Affine.Triangle ℝ Vec2)
     {m : ℕ} (hm : 2 ≤ m) (u : TauCeti.Wkp volume (openTriangleOpens T) 2 m) :
     triangleLagrangeInterpWkp k hk T hm u = ∑ α : MvPolynomial.PrincipalLattice 2 k,
@@ -501,30 +525,40 @@ end LocalSimplicialLagrange
 /-! ### 2. Global Lagrange Interpolant and Conforming `H^1` / `H_0^1` Spaces -/
 section GlobalLagrangeAndConformingSpaces
 private abbrev H1 (Omega : Opens Vec2) := TauCeti.W1p volume Omega 2
+
 private abbrev Hm (Omega : Opens Vec2) (m : ℕ) := TauCeti.Wkp volume Omega 2 m
+
 private abbrev Mesh2 := Finset (Affine.Triangle ℝ Vec2)
+
 private abbrev Conf2 (Omega : Opens Vec2) (mesh : Mesh2) :=
   IsConformingTriangulation2D (Omega : Set Vec2) mesh
+
 private lemma openTri_sub {Omega : Opens Vec2} {mesh : Mesh2} (hconf : Conf2 Omega mesh)
     (hreg : IsRegularOpen (Omega : Set Vec2)) : ∀ T ∈ mesh, openTriangle T ⊆ (Omega : Set Vec2) :=
   fun _ hT ↦ openTriangle_subset_of_isConformingTriangulation2D hconf hreg hT
+
 private lemma isCompact_closure_of_isConformingTriangulation2D {Omega : Opens Vec2}
     {mesh : Mesh2} (hconf : Conf2 Omega mesh) : IsCompact (closure (Omega : Set Vec2)) :=
   hconf.1 ▸ mesh.isCompact_biUnion fun T _ ↦ T.isCompact_closedInterior
+
 private lemma isFiniteMeasure_restrict_of_isConformingTriangulation2D {Omega : Opens Vec2}
     {mesh : Mesh2} (hconf : Conf2 Omega mesh) :
     IsFiniteMeasure (volume.restrict (Omega : Set Vec2)) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact (measure_mono subset_closure).trans_lt
         (isCompact_closure_of_isConformingTriangulation2D hconf).measure_lt_top⟩
+
 private lemma isCompact_segment' (a b : Vec2) : IsCompact (segment ℝ a b) :=
   segment_eq_image ℝ a b ▸ isCompact_Icc.image (((continuous_const.sub continuous_id).smul
     continuous_const).add (continuous_id.smul continuous_const))
+
 private lemma triangleEdge_subset_closedInterior' (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleEdge T i ⊆ T.closedInterior := by
   rw [triangleEdge_def, ← T.convexHull_eq_closedInterior]; exact (convex_convexHull ℝ
     _).segment_subset (subset_convexHull ℝ _ ⟨i + 1, rfl⟩) (subset_convexHull ℝ _ ⟨i + 2, rfl⟩)
+
 private lemma edge_endpoints_ne (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     T.points (i + 1) ≠ T.points (i + 2) := T.independent.injective.ne (by fin_cases i <;> decide)
+
 private lemma exists_triangleEdge_of_points_ne' (T : Affine.Triangle ℝ Vec2) {a b : Fin 3}
     (hab : a ≠ b) : ∃ l : Fin 3, segment ℝ (T.points a) (T.points b) = triangleEdge T l := by
   fin_cases a <;> fin_cases b <;> try exact absurd rfl hab
@@ -534,6 +568,7 @@ private lemma exists_triangleEdge_of_points_ne' (T : Affine.Triangle ℝ Vec2) {
   · exact ⟨0, by rw [triangleEdge_def]; rfl⟩
   · exact ⟨1, by rw [triangleEdge_def]; rfl⟩
   · exact ⟨0, by rw [triangleEdge_def, segment_symm]; rfl⟩
+
 private lemma closedInterior_subset_closure_of_mem {Omega : Opens Vec2} {mesh : Mesh2}
     (hconf : Conf2 Omega mesh) {T : Affine.Triangle ℝ Vec2} (hT : T ∈ mesh) :
     T.closedInterior ⊆ closure (Omega : Set Vec2) := hconf.1 ▸ subset_biUnion_of_mem hT
@@ -544,6 +579,7 @@ def globalLagrangeInterp (k : ℕ) (hk : 1 ≤ k) (mesh : Finset (Affine.Triangl
     (v : Vec2 → ℝ) (x : Vec2) : ℝ := by
   classical exact if h : ∃ T ∈ mesh, x ∈ T.closedInterior then
     (triangleLagrangeInterp k hk h.choose v : Vec2 → ℝ) x else 0
+
 theorem globalLagrangeInterp_def (k : ℕ) (hk : 1 ≤ k) (mesh : Finset (Affine.Triangle ℝ Vec2))
     (v : Vec2 → ℝ) : globalLagrangeInterp k hk mesh v = fun x : Vec2 ↦ by
       classical exact if h : ∃ T ∈ mesh, x ∈ T.closedInterior then
@@ -649,12 +685,14 @@ def globalLagrangeInterpLp (k : ℕ) (hk : 1 ≤ k) (Omega : Opens Vec2)
     Lp ℝ 2 (volume.restrict (Omega : Set Vec2)) := by
   classical exact if h : IsConformingTriangulation2D (Omega : Set Vec2) mesh then
     (memLp_globalLagrangeInterp k hk h v).toLp (globalLagrangeInterp k hk mesh v) else 0
+
 theorem globalLagrangeInterpLp_ae_eq (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Vec2}
     {mesh : Finset (Affine.Triangle ℝ Vec2)}
     (hconf : IsConformingTriangulation2D (Omega : Set Vec2) mesh) (v : Vec2 → ℝ) :
     (globalLagrangeInterpLp k hk Omega mesh v : Vec2 → ℝ) =ᵐ[volume.restrict (Omega : Set Vec2)]
       globalLagrangeInterp k hk mesh v := by
   classical rw [globalLagrangeInterpLp, dite_eq_left hconf]; exact MemLp.coeFn_toLp _
+
 private lemma globalLagrangeInterpLp_ae_eq_triangle (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Vec2}
     {mesh : Mesh2} (hconf : Conf2 Omega mesh) (hreg : IsRegularOpen (Omega : Set Vec2))
     (v : Vec2 → ℝ) {T : Affine.Triangle ℝ Vec2} (hT : T ∈ mesh) :
@@ -694,9 +732,11 @@ theorem brokenPolyAt_globalLagrangeInterpLp (k : ℕ) (hk : 1 ≤ k) {Omega : Op
 def conformingLagrangeSpace (Omega : Opens Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2))
     (k : ℕ) : Submodule ℝ (TauCeti.W1p volume Omega 2) := (brokenPolySpace Omega mesh k).comap
     (TauCeti.W1p.valueL (mu := volume) (Omega := Omega) (p := 2)).toLinearMap
+
 theorem conformingLagrangeSpace_def (Omega : Opens Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2))
     (k : ℕ) : conformingLagrangeSpace Omega mesh k = (brokenPolySpace Omega mesh k).comap
       (TauCeti.W1p.valueL (mu := volume) (Omega := Omega) (p := 2)).toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_conformingLagrangeSpace_iff {Omega : Opens Vec2}
     {mesh : Finset (Affine.Triangle ℝ Vec2)} {k : ℕ} {v : TauCeti.W1p volume Omega 2} :
     v ∈ conformingLagrangeSpace Omega mesh k ↔
@@ -1225,10 +1265,12 @@ private lemma eqOn_zero_triangleEdge_of_mem_w1p0Submodule {Omega : Opens Vec2} {
 def conformingLagrangeZeroSpace (Omega : Opens Vec2) (mesh : Finset (Affine.Triangle ℝ Vec2))
     (k : ℕ) : Submodule ℝ (TauCeti.W1p0 volume Omega 2) := (conformingLagrangeSpace Omega
     mesh k).comap (TauCeti.w1p0Submodule volume Omega 2).subtypeL.toLinearMap
+
 theorem conformingLagrangeZeroSpace_def (Omega : Opens Vec2)
     (mesh : Finset (Affine.Triangle ℝ Vec2)) (k : ℕ) :
     conformingLagrangeZeroSpace Omega mesh k = (conformingLagrangeSpace Omega mesh k).comap
       (TauCeti.w1p0Submodule volume Omega 2).subtypeL.toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_conformingLagrangeZeroSpace_iff {Omega : Opens Vec2}
     {mesh : Finset (Affine.Triangle ℝ Vec2)} {k : ℕ} {v : TauCeti.W1p0 volume Omega 2} :
     v ∈ conformingLagrangeZeroSpace Omega mesh k ↔
@@ -1268,6 +1310,7 @@ def morreyExtFun {Omega : Opens Vec2} (hLip : IsLipschitzPlanarDomain Omega)
     (u : TauCeti.Wkp volume Omega 2 m) (x : Vec2) : ℝ := by
   classical exact if hx : x ∈ closure (Omega : Set Vec2) then
     morreyContinuousL hLip hOb (lowerOrderN Omega hm u) ⟨x, hx⟩ else 0
+
 theorem morreyExtFun_def {Omega : Opens Vec2} (hLip : IsLipschitzPlanarDomain Omega)
     (hOb : IsBounded (Omega : Set Vec2)) {m : ℕ} (hm : 2 ≤ m) (u : TauCeti.Wkp volume Omega 2 m) :
     morreyExtFun hLip hOb hm u = fun x : Vec2 ↦ by
@@ -1350,6 +1393,7 @@ def globalLagrangeInterpW1p (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Vec2}
     conformingLagrangeSpace Omega mesh k :=
   ⟨(exists_conforming_globalLagrangeInterpW1p k hk hconf hreg hLip hOb hm u).choose,
     (exists_conforming_globalLagrangeInterpW1p k hk hconf hreg hLip hOb hm u).choose_spec.1⟩
+
 theorem value_globalLagrangeInterpW1p (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Vec2}
     {mesh : Finset (Affine.Triangle ℝ Vec2)}
     (hconf : IsConformingTriangulation2D (Omega : Set Vec2) mesh)
@@ -1359,6 +1403,7 @@ theorem value_globalLagrangeInterpW1p (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Ve
         TauCeti.W1p volume Omega 2) =
       globalLagrangeInterpLp k hk Omega mesh (morreyExtFun hLip hOb hm u) :=
   (exists_conforming_globalLagrangeInterpW1p k hk hconf hreg hLip hOb hm u).choose_spec.2
+
 theorem brokenPolyAt_globalLagrangeInterpW1p (k : ℕ) (hk : 1 ≤ k) {Omega : Opens Vec2}
     {mesh : Finset (Affine.Triangle ℝ Vec2)}
     (hconf : IsConformingTriangulation2D (Omega : Set Vec2) mesh)

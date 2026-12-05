@@ -98,10 +98,12 @@ variable {P : Type u}
 /-- The root world of `K` lies below every world `w : K.World`. -/
 @[simp] theorem root_le (K : RootedKripkePoset.{u, v} P) (w : K.World) : K.root ≤ w :=
   K.root_le' w
+
 /-- Every world distinct from `K.root` lies strictly above `K.root`. -/
 theorem root_lt_of_ne (K : RootedKripkePoset.{u, v} P) {w : K.World} (hw : w ≠ K.root) :
     K.root < w :=
   lt_of_le_of_ne (K.root_le w) hw.symm
+
 /-- No world above a non-root world equals `K.root`. -/
 theorem ne_root_of_le (K : RootedKripkePoset.{u, v} P) {a b : K.World} (hab : a ≤ b)
     (ha : a ≠ K.root) : b ≠ K.root :=
@@ -110,36 +112,46 @@ theorem ne_root_of_le (K : RootedKripkePoset.{u, v} P) {a b : K.World} (hab : a 
 /-- Intuitionistic Kripke forcing at world `w` in `K`. -/
 def Forces (K : RootedKripkePoset.{u, v} P) (w : K.World) (φ : IntFormula P) : Prop :=
   IntFormula.Forces K.val w φ
+
 /-- Definitional unfolding of `RootedKripkePoset.Forces`. -/
 lemma forces_def (K : RootedKripkePoset.{u, v} P) (w : K.World) (φ : IntFormula P) :
     K.Forces w φ = IntFormula.Forces K.val w φ := rfl
+
 /-- Atomic forcing clause in `K`: `w` forces `var p` iff `w ∈ K.val p`. -/
 @[simp, grind =] lemma forces_var (K : RootedKripkePoset.{u, v} P) (w : K.World) (p : P) :
     K.Forces w (.var p) ↔ w ∈ K.val p := Iff.rfl
+
 /-- Falsum `bot` is never forced in `K`. -/
 @[simp] lemma forces_bot (K : RootedKripkePoset.{u, v} P) (w : K.World) : ¬ K.Forces w .bot := id
+
 /-- Conjunction forcing clause in `K`. -/
 @[simp, grind =] lemma forces_and (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ ψ : IntFormula P) : K.Forces w (φ.and ψ) ↔ K.Forces w φ ∧ K.Forces w ψ := Iff.rfl
+
 /-- Disjunction forcing clause in `K`. -/
 @[simp, grind =] lemma forces_or (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ ψ : IntFormula P) : K.Forces w (φ.or ψ) ↔ K.Forces w φ ∨ K.Forces w ψ := Iff.rfl
+
 /-- Implication forcing clause in `K`. -/
 @[simp, grind =] lemma forces_imp (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ ψ : IntFormula P) :
     K.Forces w (φ.imp ψ) ↔ ∀ ⦃u : K.World⦄, w ≤ u → K.Forces u φ → K.Forces u ψ := Iff.rfl
+
 /-- Verum `IntFormula.top` is forced at every world of `K`. -/
 @[simp] theorem forces_top (K : RootedKripkePoset.{u, v} P) (w : K.World) : K.Forces w .top :=
   IntFormula.forces_top K.val w
+
 /-- Negation forcing clause in `K`. -/
 @[simp, grind =] theorem forces_neg (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ : IntFormula P) : K.Forces w φ.neg ↔ ∀ ⦃u : K.World⦄, w ≤ u → ¬ K.Forces u φ :=
   IntFormula.forces_neg K.val w φ
+
 /-- Bi-implication forcing clause in `K`. -/
 @[simp, grind =] theorem forces_biimp (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ ψ : IntFormula P) :
     K.Forces w (φ.biimp ψ) ↔ ∀ ⦃u : K.World⦄, w ≤ u → (K.Forces u φ ↔ K.Forces u ψ) :=
   IntFormula.forces_biimp K.val w φ ψ
+
 /-- Persistence (heredity) of forcing in `K`. -/
 theorem Forces.mono {K : RootedKripkePoset.{u, v} P} {w u : K.World} {φ : IntFormula P}
     (hwu : w ≤ u) (h : K.Forces w φ) : K.Forces u φ := IntFormula.Forces.mono hwu h
@@ -147,13 +159,16 @@ theorem Forces.mono {K : RootedKripkePoset.{u, v} P} {w u : K.World} {φ : IntFo
 /-- Global validity of `φ` in `K`: every world of `K` forces `φ`. -/
 def Valid (K : RootedKripkePoset.{u, v} P) (φ : IntFormula P) : Prop :=
   IntFormula.ValidInKripke K.val φ
+
 /-- Definitional unfolding of `RootedKripkePoset.Valid`. -/
 lemma valid_def (K : RootedKripkePoset.{u, v} P) (φ : IntFormula P) :
     K.Valid φ = IntFormula.ValidInKripke K.val φ := rfl
+
 /-- On a rooted Kripke poset `K`, global validity of `φ` coincides with forcing at `K.root`. -/
 @[simp, grind =] theorem valid_iff_forces_root (K : RootedKripkePoset.{u, v} P)
     (φ : IntFormula P) : K.Valid φ ↔ K.Forces K.root φ :=
   ⟨fun h ↦ h K.root, fun h w ↦ h.mono (K.root_le w)⟩
+
 /-- Validity of `φ` in `K` gives forcing at every world `w : K.World`. -/
 theorem Valid.forces {K : RootedKripkePoset.{u, v} P} {φ : IntFormula P}
     (h : K.Valid φ) (w : K.World) : K.Forces w φ := h w
@@ -161,12 +176,15 @@ theorem Valid.forces {K : RootedKripkePoset.{u, v} P} {φ : IntFormula P}
 /-- Weak validity of `φ` in `K` ($K \Vdash^- \varphi$): every non-root world forces `φ`. -/
 def WeaklyValid (K : RootedKripkePoset.{u, v} P) (φ : IntFormula P) : Prop :=
   ∀ w : K.World, w ≠ K.root → K.Forces w φ
+
 /-- Definitional unfolding of `RootedKripkePoset.WeaklyValid`. -/
 lemma weaklyValid_def (K : RootedKripkePoset.{u, v} P) (φ : IntFormula P) :
     K.WeaklyValid φ = ∀ w : K.World, w ≠ K.root → K.Forces w φ := rfl
+
 /-- Characterization of `RootedKripkePoset.WeaklyValid`. -/
 @[grind =] theorem weaklyValid_iff {K : RootedKripkePoset.{u, v} P} {φ : IntFormula P} :
     K.WeaklyValid φ ↔ ∀ w : K.World, w ≠ K.root → K.Forces w φ := Iff.rfl
+
 /-- Global validity implies weak validity. -/
 theorem Valid.weaklyValid {K : RootedKripkePoset.{u, v} P} {φ : IntFormula P}
     (h : K.Valid φ) : K.WeaklyValid φ := fun w _ ↦ h w
@@ -177,26 +195,32 @@ def generated (K : RootedKripkePoset.{u, v} P) (w : K.World) : RootedKripkePoset
   root := ⟨w, le_rfl⟩
   root_le' u := u.2
   val p := UpperSet.comap ⟨Subtype.val, Subtype.mono_coe _⟩ (K.val p)
+
 /-- Underlying world of `(K.generated w).root` is `w`. -/
 @[simp, grind =] lemma generated_root_val (K : RootedKripkePoset.{u, v} P) (w : K.World) :
     (K.generated w).root.1 = w := rfl
+
 /-- Atomic valuation on `K.generated w` is the restriction of `K.val`. -/
 @[simp, grind =] lemma mem_generated_val_iff (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (u : (K.generated w).World) (p : P) : u ∈ (K.generated w).val p ↔ u.1 ∈ K.val p := Iff.rfl
+
 /-- Forcing in `K.generated w` coincides with forcing in `K`. -/
 @[simp, grind =] theorem forces_generated_iff (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (u : (K.generated w).World) (φ : IntFormula P) :
     (K.generated w).Forces u φ ↔ K.Forces u.1 φ :=
   IntFormula.forces_subtype_Ici_iff K.val w u φ
+
 /-- Validity of `φ` in `K.generated w` coincides with forcing `φ` at `w` in `K`. -/
 @[grind =] theorem valid_generated_iff (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (φ : IntFormula P) : (K.generated w).Valid φ ↔ K.Forces w φ := by
   rw [valid_iff_forces_root, forces_generated_iff, generated_root_val]
+
 /-- Weak validity of `φ` in `K` holds iff `φ` is valid in every proper generated submodel. -/
 theorem weaklyValid_iff_forall_valid_generated (K : RootedKripkePoset.{u, v} P)
     (φ : IntFormula P) :
     K.WeaklyValid φ ↔ ∀ w : K.World, w ≠ K.root → (K.generated w).Valid φ := by
   simp [weaklyValid_iff]
+
 /-- Every proper generated submodel `K.generated w` (`w ≠ K.root`) has strictly fewer worlds than
 `K`. -/
 theorem card_generated_lt_of_ne_root (K : RootedKripkePoset.{u, v} P) {w : K.World}
@@ -219,25 +243,30 @@ def pullback (K : RootedKripkePoset.{u, v} P) (σ : P → IntFormula P) :
   root := K.root
   root_le' := K.root_le'
   val p := IntFormula.forcingUpperSet K.val (σ p)
+
 /-- Atomic membership in `(K.pullback σ).val p` is forcing `σ p` in `K`. -/
 @[simp, grind =] lemma mem_pullback_val_iff (K : RootedKripkePoset.{u, v} P)
     (σ : P → IntFormula P) (w : K.World) (p : P) :
     w ∈ (K.pullback σ).val p ↔ K.Forces w (σ p) := Iff.rfl
+
 /-- Forcing `φ` in `K.pullback σ` coincides with forcing `φ.bind σ` in `K`. -/
 @[simp, grind =] theorem forces_pullback_iff (K : RootedKripkePoset.{u, v} P)
     (σ : P → IntFormula P) (w : K.World) (φ : IntFormula P) :
     (K.pullback σ).Forces w φ ↔ K.Forces w (φ.bind σ) :=
   (IntFormula.forces_bind σ K.val w φ).symm
+
 /-- Validity of `φ` in `K.pullback σ` coincides with validity of `φ.bind σ` in `K`. -/
 @[grind =] theorem valid_pullback_iff (K : RootedKripkePoset.{u, v} P)
     (σ : P → IntFormula P) (φ : IntFormula P) :
     (K.pullback σ).Valid φ ↔ K.Valid (φ.bind σ) := by
   rw [valid_iff_forces_root, valid_iff_forces_root]; exact forces_pullback_iff K σ K.root φ
+
 /-- Weak validity of `φ` in `K.pullback σ` coincides with weak validity of `φ.bind σ` in `K`. -/
 @[simp, grind =] theorem weaklyValid_pullback_iff (K : RootedKripkePoset.{u, v} P)
     (σ : P → IntFormula P) (φ : IntFormula P) :
     (K.pullback σ).WeaklyValid φ ↔ K.WeaklyValid (φ.bind σ) :=
   forall_congr' fun w ↦ imp_congr_right fun _ ↦ forces_pullback_iff K σ w φ
+
 /-- Generated submodels commute strictly with substitution pullback. -/
 theorem generated_pullback_eq (K : RootedKripkePoset.{u, v} P) (σ : P → IntFormula P)
     (w : K.World) : (K.pullback σ).generated w = (K.generated w).pullback σ := by
@@ -262,18 +291,21 @@ def withRootVal (K : RootedKripkePoset.{u, v} P) (S : Set P)
           · exact Or.inl ⟨hb, hp⟩
           · exact Or.inr ⟨hb, hS p hp b hb⟩
         · exact Or.inr ⟨K.ne_root_of_le hab ha, (K.val p).upper hab hval⟩ }
+
 /-- Atomic membership at the root of `K.withRootVal S hS` is membership in `S`. -/
 @[simp, grind =] theorem root_mem_withRootVal_iff (K : RootedKripkePoset.{u, v} P) (S : Set P)
     (hS : ∀ p ∈ S, ∀ w : K.World, w ≠ K.root → w ∈ K.val p) (p : P) :
     (K.withRootVal S hS).root ∈ (K.withRootVal S hS).val p ↔ p ∈ S := by
   change (K.root = K.root ∧ p ∈ S) ∨ (K.root ≠ K.root ∧ K.root ∈ K.val p) ↔ p ∈ S
   simp
+
 /-- Atomic membership at any non-root world of `K.withRootVal S hS` agrees with `K`. -/
 @[simp, grind =] theorem mem_withRootVal_iff_of_ne (K : RootedKripkePoset.{u, v} P) (S : Set P)
     (hS : ∀ p ∈ S, ∀ w : K.World, w ≠ K.root → w ∈ K.val p) {w : K.World} (hw : w ≠ K.root)
     (p : P) : (w : (K.withRootVal S hS).World) ∈ (K.withRootVal S hS).val p ↔ w ∈ K.val p := by
   change (w = K.root ∧ p ∈ S) ∨ (w ≠ K.root ∧ w ∈ K.val p) ↔ w ∈ K.val p
   simp [hw]
+
 /-- Proper generated submodels of `K.withRootVal S hS` coincide strictly with those of `K`. -/
 theorem generated_withRootVal_eq_of_ne (K : RootedKripkePoset.{u, v} P) (S : Set P)
     (hS : ∀ p ∈ S, ∀ w : K.World, w ≠ K.root → w ∈ K.val p) {w : K.World} (hw : w ≠ K.root) :
@@ -283,12 +315,14 @@ theorem generated_withRootVal_eq_of_ne (K : RootedKripkePoset.{u, v} P) (S : Set
   have hu : u.1 ≠ K.root := K.ne_root_of_le u.2 hw
   change (u.1 = K.root ∧ p ∈ S) ∨ (u.1 ≠ K.root ∧ u.1 ∈ K.val p) ↔ u.1 ∈ K.val p
   simp [hu]
+
 /-- Forcing at any non-root world of `K.withRootVal S hS` coincides with forcing in `K`. -/
 @[simp, grind =] theorem forces_withRootVal_iff_of_ne (K : RootedKripkePoset.{u, v} P) (S : Set P)
     (hS : ∀ p ∈ S, ∀ w : K.World, w ≠ K.root → w ∈ K.val p) {w : K.World} (hw : w ≠ K.root)
     (φ : IntFormula P) : (K.withRootVal S hS).Forces w φ ↔ K.Forces w φ := by
   rw [← valid_generated_iff (K.withRootVal S hS) w φ, generated_withRootVal_eq_of_ne K S hS hw,
     valid_generated_iff]
+
 /-- Weak validity in `K.withRootVal S hS` coincides with weak validity in `K`. -/
 @[simp, grind =] theorem weaklyValid_withRootVal_iff (K : RootedKripkePoset.{u, v} P) (S : Set P)
     (hS : ∀ p ∈ S, ∀ w : K.World, w ≠ K.root → w ∈ K.val p) (φ : IntFormula P) :
@@ -318,16 +352,19 @@ def coneSum {ι : Type v} [Finite ι] (M : ι → RootedKripkePoset.{u, v} P) :
             rcases b with ⟨j, u⟩
             rcases Order.AczelCone.inl_le_inl_iff_exists.mp hab with ⟨rfl, hwu⟩
             exact ((M i).val p).upper hwu ha }
+
 /-- No propositional variable holds at the fresh root of `RootedKripkePoset.coneSum M`. -/
 @[simp] theorem not_root_mem_coneSum_val {ι : Type v} [Finite ι]
     (M : ι → RootedKripkePoset.{u, v} P) (p : P) :
     (coneSum M).root ∉ (coneSum M).val p := id
+
 /-- Membership of a summand world `Order.AczelCone.inl i w` in `(coneSum M).val p` agrees with
 `(M i).val p`. -/
 @[simp, grind =] theorem inl_mem_coneSum_val_iff {ι : Type v} [Finite ι]
     (M : ι → RootedKripkePoset.{u, v} P) (i : ι) (w : (M i).World) (p : P) :
     (Order.AczelCone.inl (W := fun j ↦ (M j).World) i w : (coneSum M).World) ∈
       (coneSum M).val p ↔ w ∈ (M i).val p := Iff.rfl
+
 /-- Forcing at a summand world `Order.AczelCone.inl i w` of `coneSum M` coincides with forcing at
 `w` in `M i`. -/
 @[simp, grind =] theorem forces_coneSum_inl_iff {ι : Type v} [Finite ι]
@@ -340,6 +377,7 @@ def coneSum {ι : Type v} [Finite ι] (M : ι → RootedKripkePoset.{u, v} P) :
       (f : (M i).World →o Order.AczelCone (fun j ↦ (M j).World)) ((coneSum M).val p)) =
       (M i).val := by funext p; ext u; rfl
   exact (hval ▸ h).symm
+
 /-- Validity in the submodel of `coneSum M` generated by `Order.AczelCone.inl i w` coincides with
 forcing at `w` in `M i`. -/
 @[grind =] theorem valid_coneSum_generated_inl_iff {ι : Type v} [Finite ι]
@@ -350,6 +388,7 @@ forcing at `w` in `M i`. -/
   (valid_generated_iff (coneSum M)
       (Order.AczelCone.inl (W := fun j ↦ (M j).World) i w) φ).trans
     (forces_coneSum_inl_iff M i w φ)
+
 /-- Weak validity of `φ` in `coneSum M` holds iff `φ` is valid in every summand `M i`. -/
 theorem coneSum_weaklyValid_iff {ι : Type v} [Finite ι] (M : ι → RootedKripkePoset.{u, v} P)
     (φ : IntFormula P) : (coneSum M).WeaklyValid φ ↔ ∀ i : ι, (M i).Valid φ := by
@@ -386,21 +425,25 @@ order isomorphism between their frames preserving atomic valuations for all vari
 def IsEquivOn (X : Set P) (K₁ : RootedKripkePoset.{u, v} P)
     (K₂ : RootedKripkePoset.{u, w} P) : Prop :=
   ∃ e : K₁.World ≃o K₂.World, ∀ (w : K₁.World) (p : P), p ∈ X → (w ∈ K₁.val p ↔ e w ∈ K₂.val p)
+
 /-- Definitional unfolding of `RootedKripkePoset.IsEquivOn`. -/
 lemma isEquivOn_def (X : Set P) (K₁ : RootedKripkePoset.{u, v} P)
     (K₂ : RootedKripkePoset.{u, w} P) :
     IsEquivOn X K₁ K₂ =
       ∃ e : K₁.World ≃o K₂.World,
         ∀ (w : K₁.World) (p : P), p ∈ X → (w ∈ K₁.val p ↔ e w ∈ K₂.val p) := rfl
+
 /-- Reflexivity of `RootedKripkePoset.IsEquivOn X`. -/
 theorem IsEquivOn.refl (X : Set P) (K : RootedKripkePoset.{u, v} P) : K.IsEquivOn X K :=
   ⟨OrderIso.refl K.World, fun _ _ _ ↦ Iff.rfl⟩
+
 /-- Symmetry of `RootedKripkePoset.IsEquivOn X`. -/
 theorem IsEquivOn.symm {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.IsEquivOn X K₂) : K₂.IsEquivOn X K₁ := by
   rcases h with ⟨e, he⟩
   refine ⟨e.symm, fun w p hp ↦ ?_⟩
   simpa only [e.apply_symm_apply] using (he (e.symm w) p hp).symm
+
 /-- Transitivity of `RootedKripkePoset.IsEquivOn X`. -/
 theorem IsEquivOn.trans {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} {K₃ : RootedKripkePoset.{u, z} P}
@@ -412,25 +455,31 @@ theorem IsEquivOn.trans {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
 the valuation of every propositional variable. -/
 def KripkeIso (K₁ : RootedKripkePoset.{u, v} P) (K₂ : RootedKripkePoset.{u, w} P) : Prop :=
   IsEquivOn Set.univ K₁ K₂
+
 /-- Definitional unfolding of `RootedKripkePoset.KripkeIso`. -/
 lemma kripkeIso_def (K₁ : RootedKripkePoset.{u, v} P) (K₂ : RootedKripkePoset.{u, w} P) :
     K₁.KripkeIso K₂ = IsEquivOn Set.univ K₁ K₂ := rfl
+
 /-- Characterization of `RootedKripkePoset.KripkeIso`. -/
 @[grind =] theorem kripkeIso_iff {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} :
     K₁.KripkeIso K₂ ↔
       ∃ e : K₁.World ≃o K₂.World, ∀ (w : K₁.World) (p : P), w ∈ K₁.val p ↔ e w ∈ K₂.val p := by
   simp [kripkeIso_def, isEquivOn_def]
+
 /-- Reflexivity of `RootedKripkePoset.KripkeIso`. -/
 theorem KripkeIso.refl (K : RootedKripkePoset.{u, v} P) : K.KripkeIso K :=
   IsEquivOn.refl Set.univ K
+
 /-- Symmetry of `RootedKripkePoset.KripkeIso`. -/
 theorem KripkeIso.symm {K₁ : RootedKripkePoset.{u, v} P} {K₂ : RootedKripkePoset.{u, w} P}
     (h : K₁.KripkeIso K₂) : K₂.KripkeIso K₁ := IsEquivOn.symm h
+
 /-- Transitivity of `RootedKripkePoset.KripkeIso`. -/
 theorem KripkeIso.trans {K₁ : RootedKripkePoset.{u, v} P} {K₂ : RootedKripkePoset.{u, w} P}
     {K₃ : RootedKripkePoset.{u, z} P} (h₁₂ : K₁.KripkeIso K₂) (h₂₃ : K₂.KripkeIso K₃) :
     K₁.KripkeIso K₃ := IsEquivOn.trans h₁₂ h₂₃
+
 /-- Isomorphic rooted Kripke posets validate the exact same intuitionistic formulas. -/
 theorem KripkeIso.valid_iff {K₁ : RootedKripkePoset.{u, v} P} {K₂ : RootedKripkePoset.{u, w} P}
     (h : K₁.KripkeIso K₂) (φ : IntFormula P) : K₁.Valid φ ↔ K₂.Valid φ := by
@@ -440,6 +489,7 @@ theorem KripkeIso.valid_iff {K₁ : RootedKripkePoset.{u, v} P} {K₂ : RootedKr
   rw [valid_iff_forces_root, valid_iff_forces_root, ← orderIso_map_root e]
   have hf := IntFormula.forces_comap_iff e K₂.val K₁.root φ
   rw [hval] at hf; exact hf
+
 /-- Isomorphic rooted Kripke posets weakly validate the exact same intuitionistic formulas. -/
 theorem KripkeIso.weaklyValid_iff {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.KripkeIso K₂) (φ : IntFormula P) :
@@ -456,18 +506,21 @@ theorem KripkeIso.weaklyValid_iff {K₁ : RootedKripkePoset.{u, v} P}
   · have hne : e u ≠ K₂.root := fun heq ↦
       hu (e.injective (heq.trans (orderIso_map_root e).symm))
     exact (hforce u).mpr (hw (e u) hne)
+
 /-- `K.generated K.root` is Kripke-isomorphic to `K`. -/
 theorem generated_root_kripkeIso (K : RootedKripkePoset.{u, v} P) :
     (K.generated K.root).KripkeIso K :=
   kripkeIso_iff.mpr
     ⟨⟨⟨Subtype.val, fun w ↦ ⟨w, K.root_le w⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩, Iff.rfl⟩,
       fun _ _ ↦ Iff.rfl⟩
+
 /-- Iterated generated submodels satisfy `(K.generated w).generated u ≃ K.generated u.1`. -/
 theorem generated_generated_kripkeIso (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (u : (K.generated w).World) : ((K.generated w).generated u).KripkeIso (K.generated u.1) :=
   kripkeIso_iff.mpr
     ⟨⟨⟨fun x ↦ ⟨x.1.1, x.2⟩, fun y ↦ ⟨⟨y.1, u.2.trans y.2⟩, y.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
       Iff.rfl⟩, fun _ _ ↦ Iff.rfl⟩
+
 /-- The submodel of `coneSum M` generated by `Order.AczelCone.inl i w` is Kripke-isomorphic to
 `(M i).generated w`. -/
 theorem generated_coneSum_inl_kripkeIso {ι : Type v} [Finite ι]
@@ -508,6 +561,7 @@ def IsVariantOn (X : Set P) (K₁ : RootedKripkePoset.{u, v} P)
   ∃ e : K₁.World ≃o K₂.World,
     (∀ w : K₁.World, w ≠ K₁.root → ∀ p : P, w ∈ K₁.val p ↔ e w ∈ K₂.val p) ∧
     (∀ p ∈ X, K₁.root ∈ K₁.val p ↔ K₂.root ∈ K₂.val p)
+
 /-- Definitional unfolding of `RootedKripkePoset.IsVariantOn`. -/
 lemma isVariantOn_def (X : Set P) (K₁ : RootedKripkePoset.{u, v} P)
     (K₂ : RootedKripkePoset.{u, w} P) :
@@ -515,16 +569,20 @@ lemma isVariantOn_def (X : Set P) (K₁ : RootedKripkePoset.{u, v} P)
       ∃ e : K₁.World ≃o K₂.World,
         (∀ w : K₁.World, w ≠ K₁.root → ∀ p : P, w ∈ K₁.val p ↔ e w ∈ K₂.val p) ∧
         (∀ p ∈ X, K₁.root ∈ K₁.val p ↔ K₂.root ∈ K₂.val p) := rfl
+
 /-- An `∅`-variant of `K₂` (agreeing on the frame and all non-root worlds, with arbitrary root
 valuation). -/
 def IsVariant (K₁ : RootedKripkePoset.{u, v} P) (K₂ : RootedKripkePoset.{u, w} P) : Prop :=
   IsVariantOn ∅ K₁ K₂
+
 /-- Definitional unfolding of `RootedKripkePoset.IsVariant`. -/
 lemma isVariant_def (K₁ : RootedKripkePoset.{u, v} P) (K₂ : RootedKripkePoset.{u, w} P) :
     IsVariant K₁ K₂ = IsVariantOn ∅ K₁ K₂ := rfl
+
 /-- Reflexivity of `RootedKripkePoset.IsVariantOn X`. -/
 theorem IsVariantOn.refl (X : Set P) (K : RootedKripkePoset.{u, v} P) : K.IsVariantOn X K :=
   ⟨OrderIso.refl K.World, fun _ _ _ ↦ Iff.rfl, fun _ _ ↦ Iff.rfl⟩
+
 /-- Symmetry of `RootedKripkePoset.IsVariantOn X`. -/
 theorem IsVariantOn.symm {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.IsVariantOn X K₂) : K₂.IsVariantOn X K₁ := by
@@ -533,6 +591,7 @@ theorem IsVariantOn.symm {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
   have hne' : e.symm w ≠ K₁.root := fun heq ↦
     hw (by rw [← e.apply_symm_apply w, heq, orderIso_map_root e])
   simpa only [e.apply_symm_apply] using (hne (e.symm w) hne' p).symm
+
 /-- Transitivity of `RootedKripkePoset.IsVariantOn X`. -/
 theorem IsVariantOn.trans {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} {K₃ : RootedKripkePoset.{u, z} P}
@@ -542,11 +601,13 @@ theorem IsVariantOn.trans {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
   have hne2 : e₁ w ≠ K₂.root := fun heq ↦
     hw (e₁.injective (heq.trans (orderIso_map_root e₁).symm))
   exact (hne₁ w hw p).trans (hne₂ (e₁ w) hne2 p)
+
 /-- Antitonicity of `IsVariantOn` in the preserved variable set `X`. -/
 theorem IsVariantOn.mono {X Y : Set P} (hsub : Y ⊆ X) {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.IsVariantOn X K₂) : K₁.IsVariantOn Y K₂ := by
   rcases h with ⟨e, hne, hroot⟩
   exact ⟨e, hne, fun p hp ↦ hroot p (hsub hp)⟩
+
 /-- Every `X`-variant relation implies `X`-equivalence. -/
 theorem IsVariantOn.isEquivOn {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.IsVariantOn X K₂) : K₁.IsEquivOn X K₂ := by
@@ -555,6 +616,7 @@ theorem IsVariantOn.isEquivOn {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
   by_cases hw : w = K₁.root
   · subst hw; rw [orderIso_map_root e]; exact hroot p hp
   · exact hne w hw p
+
 /-- Updating `K`'s root valuation to `S` yields an `X`-variant whenever `S` agrees with `K.root`
 on `X`. -/
 theorem withRootVal_isVariantOn (K : RootedKripkePoset.{u, v} P) {X : Set P} (S : Set P)
@@ -564,6 +626,7 @@ theorem withRootVal_isVariantOn (K : RootedKripkePoset.{u, v} P) {X : Set P} (S 
   ⟨OrderIso.refl K.World,
     fun _ hw p ↦ (mem_withRootVal_iff_of_ne K S hS hw p).symm,
     fun p hp ↦ (hX p hp).symm.trans (root_mem_withRootVal_iff K S hS p).symm⟩
+
 /-- Every `X`-variant `K₂` of `K₁` is Kripke-isomorphic to a root-valuation update
 `K₁.withRootVal S hS` agreeing with `K₁.root` on `X`. -/
 theorem IsVariantOn.exists_withRootVal_iso {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
@@ -583,6 +646,7 @@ theorem IsVariantOn.exists_withRootVal_iso {X : Set P} {K₁ : RootedKripkePoset
     change (K₁.withRootVal S hS).root ∈ (K₁.withRootVal S hS).val p ↔ e K₁.root ∈ K₂.val p
     rw [h1, h2]; rfl
   · exact (mem_withRootVal_iff_of_ne K₁ S hS hw p).trans (hne w hw p)
+
 /-- `X`-variants weakly validate the exact same intuitionistic formulas. -/
 theorem IsVariantOn.weaklyValid_iff {X : Set P} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.IsVariantOn X K₂) (φ : IntFormula P) :
@@ -606,6 +670,7 @@ variable {P : Type u}
 theorem valid_of_empty {φ : IntFormula P} (h : IntProvable (∅ : Set (IntFormula P)) φ)
     (K : RootedKripkePoset.{u, v} P) : K.Valid φ :=
   h.kripkeValidOn K.val
+
 /-- Finite rooted Kripke completeness: `∅ ⊢_IPC φ` holds iff `φ` is valid in every finite rooted
 Kripke poset `K : RootedKripkePoset.{u, 0} P`. -/
 theorem empty_iff_forall_rootedKripkePoset_valid {φ : IntFormula P} :
@@ -619,6 +684,7 @@ theorem empty_iff_forall_rootedKripkePoset_valid {φ : IntFormula P} :
       root_le' := fun u ↦ u.2
       val := fun p ↦ UpperSet.comap ⟨Subtype.val, Subtype.mono_coe _⟩ (V p) }
   exact hnw ((IntFormula.forces_subtype_Ici_iff V w ⟨w, le_rfl⟩ φ).mp (hall K ⟨w, le_rfl⟩))
+
 /-- Finite rooted Kripke completeness for implication: `∅ ⊢_IPC φ → ψ` holds iff every finite
 rooted Kripke poset validating `φ` also validates `ψ`. -/
 theorem imp_iff_forall_rootedKripkePoset_valid {φ ψ : IntFormula P} :
@@ -628,6 +694,7 @@ theorem imp_iff_forall_rootedKripkePoset_valid {φ ψ : IntFormula P} :
   refine ⟨fun h K hφ ↦ (K.valid_iff_forces_root ψ).mpr (h K K.root le_rfl (hφ K.root)),
     fun h K ↦ (K.valid_iff_forces_root (φ.imp ψ)).mpr fun w _ hwφ ↦ ?_⟩
   exact (K.valid_generated_iff w ψ).mp (h (K.generated w) ((K.valid_generated_iff w φ).mpr hwφ))
+
 /-- Finite rooted Kripke completeness for bi-implication: `∅ ⊢_IPC φ ↔ ψ` holds iff `φ` and `ψ`
 have the exact same finite rooted Kripke models. -/
 theorem biimp_iff_forall_rootedKripkePoset_valid {φ ψ : IntFormula P} :
@@ -656,6 +723,7 @@ def BoundedBisim : ℕ → RootedKripkePoset.{u, v} P → RootedKripkePoset.{u, 
   | n + 1, K, K' =>
       (∀ w : K.World, ∃ w' : K'.World, (K.generated w).BoundedBisim n (K'.generated w')) ∧
       (∀ w' : K'.World, ∃ w : K.World, (K.generated w).BoundedBisim n (K'.generated w'))
+
 /-- Definitional unfolding of `RootedKripkePoset.BoundedBisim`. -/
 lemma boundedBisim_def (n : ℕ) (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
@@ -666,10 +734,12 @@ lemma boundedBisim_def (n : ℕ) (K : RootedKripkePoset.{u, v} P)
           (∀ w : K.World, ∃ w' : K'.World, (K.generated w).BoundedBisim m (K'.generated w')) ∧
           (∀ w' : K'.World, ∃ w : K.World, (K.generated w).BoundedBisim m (K'.generated w')) := by
   cases n <;> rfl
+
 /-- Base clause of `RootedKripkePoset.BoundedBisim` at depth `0`. -/
 @[simp, grind =] lemma boundedBisim_zero (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
     K.BoundedBisim 0 K' ↔ ∀ p : P, K.root ∈ K.val p ↔ K'.root ∈ K'.val p := Iff.rfl
+
 /-- Successor clause of `RootedKripkePoset.BoundedBisim` at depth `n + 1`. -/
 @[simp, grind =] lemma boundedBisim_succ (n : ℕ) (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
@@ -683,6 +753,7 @@ def BoundedSubBisim : ℕ → RootedKripkePoset.{u, v} P → RootedKripkePoset.{
   | 0, K, K' => ∀ p : P, K'.root ∈ K'.val p → K.root ∈ K.val p
   | n + 1, K, K' =>
       ∀ w : K.World, ∃ w' : K'.World, (K.generated w).BoundedBisim n (K'.generated w')
+
 /-- Definitional unfolding of `RootedKripkePoset.BoundedSubBisim`. -/
 lemma boundedSubBisim_def (n : ℕ) (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
@@ -692,10 +763,12 @@ lemma boundedSubBisim_def (n : ℕ) (K : RootedKripkePoset.{u, v} P)
       | m + 1 =>
           ∀ w : K.World, ∃ w' : K'.World, (K.generated w).BoundedBisim m (K'.generated w') := by
   cases n <;> rfl
+
 /-- Base clause of `RootedKripkePoset.BoundedSubBisim` at depth `0`. -/
 @[simp, grind =] lemma boundedSubBisim_zero (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
     K.BoundedSubBisim 0 K' ↔ ∀ p : P, K'.root ∈ K'.val p → K.root ∈ K.val p := Iff.rfl
+
 /-- Successor clause of `RootedKripkePoset.BoundedSubBisim` at depth `n + 1`. -/
 @[simp, grind =] lemma boundedSubBisim_succ (n : ℕ) (K : RootedKripkePoset.{u, v} P)
     (K' : RootedKripkePoset.{u, w} P) :
@@ -707,6 +780,7 @@ theorem BoundedBisim.refl (n : ℕ) (K : RootedKripkePoset.{u, v} P) : K.Bounded
   induction n generalizing K with
   | zero => intro p; rfl
   | succ n ih => exact ⟨fun w ↦ ⟨w, ih (K.generated w)⟩, fun w ↦ ⟨w, ih (K.generated w)⟩⟩
+
 /-- Symmetry of `RootedKripkePoset.BoundedBisim`. -/
 theorem BoundedBisim.symm {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedBisim n K') : K'.BoundedBisim n K := by
@@ -716,6 +790,7 @@ theorem BoundedBisim.symm {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     refine ⟨fun w' ↦ ?_, fun w ↦ ?_⟩
     · obtain ⟨w, hw⟩ := h.2 w'; exact ⟨w, ih hw⟩
     · obtain ⟨w', hw'⟩ := h.1 w; exact ⟨w', ih hw'⟩
+
 /-- Transitivity of `RootedKripkePoset.BoundedBisim`. -/
 theorem BoundedBisim.trans {n : ℕ} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} {K₃ : RootedKripkePoset.{u, z} P}
@@ -726,12 +801,14 @@ theorem BoundedBisim.trans {n : ℕ} {K₁ : RootedKripkePoset.{u, v} P}
     refine ⟨fun w₁ ↦ ?_, fun w₃ ↦ ?_⟩
     · obtain ⟨w₂, h₁⟩ := h₁₂.1 w₁; obtain ⟨w₃, h₂⟩ := h₂₃.1 w₂; exact ⟨w₃, ih h₁ h₂⟩
     · obtain ⟨w₂, h₂⟩ := h₂₃.2 w₃; obtain ⟨w₁, h₁⟩ := h₁₂.2 w₂; exact ⟨w₁, ih h₁ h₂⟩
+
 /-- Every depth-`n` bounded bisimulation is a depth-`n` bounded sub-bisimulation. -/
 theorem BoundedBisim.toSubBisim {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedBisim n K') : K.BoundedSubBisim n K' := by
   cases n with
   | zero => exact fun p hp ↦ (h p).mpr hp
   | succ _ => exact h.1
+
 /-- Depth-`n` bounded bisimulation is the symmetrization of depth-`n` bounded sub-bisimulation. -/
 theorem boundedBisim_iff_subBisim_and_subBisim {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} :
@@ -742,6 +819,7 @@ theorem boundedBisim_iff_subBisim_and_subBisim {n : ℕ} {K : RootedKripkePoset.
   | succ _ =>
     refine ⟨h₁, fun w' ↦ ?_⟩
     obtain ⟨w, hw⟩ := h₂ w'; exact ⟨w, hw.symm⟩
+
 /-- Decreasing depth along `BoundedBisim`: `K ⇌_{n+1} K'` implies `K ⇌_n K'`. -/
 theorem BoundedBisim.of_succ {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedBisim (n + 1) K') : K.BoundedBisim n K' := by
@@ -755,15 +833,18 @@ theorem BoundedBisim.of_succ {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     refine ⟨fun w ↦ ?_, fun w' ↦ ?_⟩
     · obtain ⟨w', hw'⟩ := h.1 w; exact ⟨w', ih hw'⟩
     · obtain ⟨w, hw⟩ := h.2 w'; exact ⟨w, ih hw⟩
+
 /-- Monotonicity of `BoundedBisim` under depth decrease `m ≤ n`. -/
 theorem BoundedBisim.of_le {m n : ℕ} (hmn : m ≤ n) {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedBisim n K') : K.BoundedBisim m K' := by
   induction hmn with
   | refl => exact h
   | step _ ih => exact ih h.of_succ
+
 /-- Reflexivity of `RootedKripkePoset.BoundedSubBisim`. -/
 theorem BoundedSubBisim.refl (n : ℕ) (K : RootedKripkePoset.{u, v} P) :
     K.BoundedSubBisim n K := (BoundedBisim.refl n K).toSubBisim
+
 /-- Transitivity of `RootedKripkePoset.BoundedSubBisim`. -/
 theorem BoundedSubBisim.trans {n : ℕ} {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} {K₃ : RootedKripkePoset.{u, z} P}
@@ -774,6 +855,7 @@ theorem BoundedSubBisim.trans {n : ℕ} {K₁ : RootedKripkePoset.{u, v} P}
   | succ _ =>
     intro w₁
     obtain ⟨w₂, h₁⟩ := h₁₂ w₁; obtain ⟨w₃, h₂⟩ := h₂₃ w₂; exact ⟨w₃, h₁.trans h₂⟩
+
 /-- Decreasing depth along `BoundedSubBisim`: `K ≤_{n+1} K'` implies `K ≤_n K'`. -/
 theorem BoundedSubBisim.of_succ {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedSubBisim (n + 1) K') :
@@ -783,6 +865,7 @@ theorem BoundedSubBisim.of_succ {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     intro p hp; obtain ⟨w', hw'⟩ := h K.root
     exact (hw' p).mpr ((K'.val p).upper (K'.root_le w') hp)
   | succ _ => intro w; obtain ⟨w', hw'⟩ := h w; exact ⟨w', hw'.of_succ⟩
+
 /-- Monotonicity of `BoundedSubBisim` under depth decrease `m ≤ n`. -/
 theorem BoundedSubBisim.of_le {m n : ℕ} (hmn : m ≤ n) {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedSubBisim n K') : K.BoundedSubBisim m K' := by
@@ -804,6 +887,7 @@ private lemma kripkeIso_generated_of_orderIso {K₁ : RootedKripkePoset.{u, v} P
       right_inv := fun u' ↦ Subtype.ext (e.apply_symm_apply u'.1)
       map_rel_iff' := fun {a b} ↦ e.map_rel_iff }
   exact ⟨e', fun u p ↦ he u.1 p⟩
+
 /-- Kripke-isomorphic rooted Kripke posets are depth-`n` bisimilar for every `n : ℕ`. -/
 theorem BoundedBisim.of_kripkeIso (n : ℕ) {K₁ : RootedKripkePoset.{u, v} P}
     {K₂ : RootedKripkePoset.{u, w} P} (h : K₁.KripkeIso K₂) : K₁.BoundedBisim n K₂ := by
@@ -816,10 +900,12 @@ theorem BoundedBisim.of_kripkeIso (n : ℕ) {K₁ : RootedKripkePoset.{u, v} P}
     refine ⟨fun w₁ ↦ ⟨e w₁, ih (kripkeIso_generated_of_orderIso e he w₁)⟩, fun w₂ ↦ ?_⟩
     refine ⟨e.symm w₂, ?_⟩
     simpa only [e.apply_symm_apply] using ih (kripkeIso_generated_of_orderIso e he (e.symm w₂))
+
 /-- Iterated generated submodels are depth-`n` bisimilar to the directly generated submodel. -/
 theorem BoundedBisim.generated_generated (n : ℕ) (K : RootedKripkePoset.{u, v} P) (w : K.World)
     (u : (K.generated w).World) : ((K.generated w).generated u).BoundedBisim n (K.generated u.1) :=
   BoundedBisim.of_kripkeIso n (generated_generated_kripkeIso K w u)
+
 /-- Every generated submodel `K.generated w` is depth-`n` sub-bisimilar to `K`. -/
 theorem boundedSubBisim_generated_self (n : ℕ) (K : RootedKripkePoset.{u, v} P) (w : K.World) :
     (K.generated w).BoundedSubBisim n K := by
@@ -838,6 +924,7 @@ variable {P : Type u}
 abbrev SigType (P : Type u) : ℕ → Type u
   | 0 => Set P
   | n + 1 => Set (SigType P n)
+
 /-- When `P` is finite, `SigType P n` is finite for every `n : ℕ`. -/
 instance instFiniteSigType [Finite P] : (n : ℕ) → Finite (SigType P n)
   | 0 => inferInstanceAs (Finite (Set P))
@@ -849,12 +936,15 @@ instance instFiniteSigType [Finite P] : (n : ℕ) → Finite (SigType P n)
 def sig : (n : ℕ) → RootedKripkePoset.{u, v} P → SigType P n
   | 0, K => {p : P | K.root ∈ K.val p}
   | n + 1, K => Set.range fun w : K.World ↦ (K.generated w).sig n
+
 /-- Depth-`0` signature of `K` is the set of atoms forced at `K.root`. -/
 @[simp, grind =] lemma sig_zero (K : RootedKripkePoset.{u, v} P) :
     K.sig 0 = {p : P | K.root ∈ K.val p} := rfl
+
 /-- Depth-`n + 1` signature of `K` is the set of depth-`n` signatures of generated submodels. -/
 @[simp, grind =] lemma sig_succ (n : ℕ) (K : RootedKripkePoset.{u, v} P) :
     K.sig (n + 1) = Set.range fun w : K.World ↦ (K.generated w).sig n := rfl
+
 /-- Two rooted Kripke posets are depth-`n` bisimilar iff they have identical depth-`n`
 signatures. -/
 theorem boundedBisim_iff_sig_eq {n : ℕ} {K : RootedKripkePoset.{u, v} P}
@@ -868,9 +958,11 @@ theorem boundedBisim_iff_sig_eq {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     · rintro ⟨w', rfl⟩; obtain ⟨w, hw⟩ := h₂ w'; exact ⟨w, ih.mp hw⟩
     · obtain ⟨w', hw'⟩ := (h ((K.generated w).sig n)).mp ⟨w, rfl⟩; exact ⟨w', ih.mpr hw'.symm⟩
     · obtain ⟨w, hw⟩ := (h ((K'.generated w').sig n)).mpr ⟨w', rfl⟩; exact ⟨w, ih.mpr hw⟩
+
 /-- Depth-`0` bounded sub-bisimulation `K ≤_0 K'` holds iff `K'.sig 0 ⊆ K.sig 0`. -/
 theorem boundedSubBisim_zero_iff_sig_subset {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} : K.BoundedSubBisim 0 K' ↔ K'.sig 0 ⊆ K.sig 0 := Iff.rfl
+
 /-- Depth-`n + 1` bounded sub-bisimulation `K ≤_{n + 1} K'` holds iff
 `K.sig (n + 1) ⊆ K'.sig (n + 1)`. -/
 theorem boundedSubBisim_succ_iff_sig_subset {n : ℕ} {K : RootedKripkePoset.{u, v} P}
@@ -879,6 +971,7 @@ theorem boundedSubBisim_succ_iff_sig_subset {n : ℕ} {K : RootedKripkePoset.{u,
   rw [boundedSubBisim_succ, sig_succ, sig_succ, Set.range_subset_iff]
   refine forall_congr' fun _ ↦ ?_
   simp only [Set.mem_range, boundedBisim_iff_sig_eq, eq_comm]
+
 /-- Over a finite variable type `P`, every class `𝒦` of finite rooted Kripke posets admits a
 finite set of depth-`n` bisimulation representatives inside `𝒦`. -/
 theorem exists_finset_boundedBisim_reps [Finite P] (n : ℕ)
@@ -966,12 +1059,14 @@ private theorem valid_of_boundedSubBisim_aux {φ : IntFormula P} :
         have h2 : (K.generated u).Valid φ₂ :=
           (K.valid_generated_iff u φ₂).mpr (hv u le_rfl ((K.valid_generated_iff u φ₁).mp h1))
         exact (K'.valid_generated_iff u' φ₂).mp ((ih₂ hd₂).2 hb.toSubBisim h2)
+
 /-- Depth-bounded preservation along bounded sub-bisimulation: if $K \le_n K'$ and `φ.impDepth ≤ n`,
 then validity of `φ` in `K'` implies validity of `φ` in `K`. -/
 theorem BoundedSubBisim.valid_of_impDepth_le {n : ℕ} {K : RootedKripkePoset.{u, v} P}
     {K' : RootedKripkePoset.{u, w} P} (h : K.BoundedSubBisim n K') {φ : IntFormula P}
     (hd : φ.impDepth ≤ n) (hvalid : K'.Valid φ) : K.Valid φ :=
   (valid_of_boundedSubBisim_aux hd).1 h hvalid
+
 /-- Depth-bounded invariance under bounded bisimulation: if $K \rightleftharpoons_n K'$ and
 `φ.impDepth ≤ n`, then `K` and `K'` agree on the validity of `φ`. -/
 theorem BoundedBisim.valid_iff_of_impDepth_le {n : ℕ} {K : RootedKripkePoset.{u, v} P}
@@ -991,9 +1086,11 @@ variable {P : Type u}
 submodels. -/
 def IsStable (𝒦 : Set (RootedKripkePoset.{u, v} P)) : Prop :=
   ∀ K ∈ 𝒦, ∀ w : K.World, K.generated w ∈ 𝒦
+
 /-- Definitional unfolding of `RootedKripkePoset.IsStable`. -/
 lemma isStable_def (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     IsStable 𝒦 = ∀ K ∈ 𝒦, ∀ w : K.World, K.generated w ∈ 𝒦 := rfl
+
 /-- Characterization of `RootedKripkePoset.IsStable`. -/
 @[grind =] theorem isStable_iff {𝒦 : Set (RootedKripkePoset.{u, v} P)} :
     IsStable 𝒦 ↔ ∀ K ∈ 𝒦, ∀ w : K.World, K.generated w ∈ 𝒦 := Iff.rfl
@@ -1002,10 +1099,12 @@ lemma isStable_def (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
 implies `K' ∈ 𝒦`. -/
 def IsDownwardClosed (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) : Prop :=
   ∀ K' : RootedKripkePoset.{u, v} P, ∀ K ∈ 𝒦, K'.BoundedSubBisim n K → K' ∈ 𝒦
+
 /-- Definitional unfolding of `RootedKripkePoset.IsDownwardClosed`. -/
 lemma isDownwardClosed_def (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     IsDownwardClosed n 𝒦 =
       ∀ K' : RootedKripkePoset.{u, v} P, ∀ K ∈ 𝒦, K'.BoundedSubBisim n K → K' ∈ 𝒦 := rfl
+
 /-- Characterization of `RootedKripkePoset.IsDownwardClosed`. -/
 @[grind =] theorem isDownwardClosed_iff {n : ℕ} {𝒦 : Set (RootedKripkePoset.{u, v} P)} :
     IsDownwardClosed n 𝒦 ↔
@@ -1016,27 +1115,34 @@ Kripke posets. -/
 def downwardClosure (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     Set (RootedKripkePoset.{u, v} P) :=
   {K | ∃ K' ∈ 𝒦, K.BoundedSubBisim n K'}
+
 /-- Definitional unfolding of `RootedKripkePoset.downwardClosure`. -/
 lemma downwardClosure_def (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     downwardClosure n 𝒦 = {K | ∃ K' ∈ 𝒦, K.BoundedSubBisim n K'} := rfl
+
 /-- Membership characterization for `RootedKripkePoset.downwardClosure`. -/
 @[simp, grind =] theorem mem_downwardClosure_iff {n : ℕ} {𝒦 : Set (RootedKripkePoset.{u, v} P)}
     {K : RootedKripkePoset.{u, v} P} :
     K ∈ downwardClosure n 𝒦 ↔ ∃ K' ∈ 𝒦, K.BoundedSubBisim n K' := Iff.rfl
+
 /-- Every `≤_n`-downward-closed class of finite rooted Kripke posets is stable. -/
 theorem IsDownwardClosed.isStable {n : ℕ} {𝒦 : Set (RootedKripkePoset.{u, v} P)}
     (h : IsDownwardClosed n 𝒦) : IsStable 𝒦 :=
   fun K hK w ↦ h (K.generated w) K hK (boundedSubBisim_generated_self n K w)
+
 /-- Every class `𝒦` is contained in its depth-`n` downward closure. -/
 theorem subset_downwardClosure (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     𝒦 ⊆ downwardClosure n 𝒦 := fun K hK ↦ ⟨K, hK, BoundedSubBisim.refl n K⟩
+
 /-- The depth-`n` downward closure `downwardClosure n 𝒦` is `≤_n`-downward closed. -/
 theorem isDownwardClosed_downwardClosure (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     IsDownwardClosed n (downwardClosure n 𝒦) := by
   rintro K' K ⟨K₀, hK₀, hKK₀⟩ hK'K; exact ⟨K₀, hK₀, hK'K.trans hKK₀⟩
+
 /-- The depth-`n` downward closure `downwardClosure n 𝒦` is stable. -/
 theorem isStable_downwardClosure (n : ℕ) (𝒦 : Set (RootedKripkePoset.{u, v} P)) :
     IsStable (downwardClosure n 𝒦) := (isDownwardClosed_downwardClosure n 𝒦).isStable
+
 /-- A class `𝒦` coincides with its depth-`n` downward closure iff `𝒦` is `≤_n`-downward closed. -/
 theorem downwardClosure_eq_self_iff {n : ℕ} {𝒦 : Set (RootedKripkePoset.{u, v} P)} :
     downwardClosure n 𝒦 = 𝒦 ↔ IsDownwardClosed n 𝒦 :=

@@ -67,25 +67,33 @@ theorem gfSize_def (φ : GFFormula L Var) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem gfSize_top : (.top : GFFormula L Var).gfSize = 1 := by rfl
+
 @[simp, grind =] theorem gfSize_rel {n : ℕ} (R : L.Relations n) (ts : Fin n → Var) :
     (rel R ts).gfSize = 1 := by rfl
+
 @[simp, grind =] theorem gfSize_not (φ : GFFormula L Var) : (not φ).gfSize = φ.gfSize + 1 := by
   rfl
+
 @[simp, grind =] theorem gfSize_and (φ ψ : GFFormula L Var) :
     (and φ ψ).gfSize = φ.gfSize + ψ.gfSize + 1 := by rfl
+
 @[simp, grind =] theorem gfSize_existsGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) : (existsGuarded Y G φ).gfSize = φ.gfSize + 2 := by rfl
 
 @[simp, grind =] theorem gfSize_bot : (bot : GFFormula L Var).gfSize = 2 := by rfl
+
 @[simp, grind =] theorem gfSize_or (φ ψ : GFFormula L Var) :
     (φ.or ψ).gfSize = φ.gfSize + ψ.gfSize + 4 := by
   rw [or_def]; simp only [gfSize_not, gfSize_and]; omega
+
 @[simp, grind =] theorem gfSize_imp (φ ψ : GFFormula L Var) :
     (φ.imp ψ).gfSize = φ.gfSize + ψ.gfSize + 3 := by
   rw [imp_def]; simp only [gfSize_not, gfSize_and]; omega
+
 @[simp, grind =] theorem gfSize_iff (φ ψ : GFFormula L Var) :
     (φ.iff ψ).gfSize = 2 * φ.gfSize + 2 * ψ.gfSize + 7 := by
   rw [iff_def]; simp only [gfSize_and, gfSize_imp]; omega
+
 @[simp, grind =] theorem gfSize_forallGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) : (forallGuarded Y G φ).gfSize = φ.gfSize + 4 := by
   rw [forallGuarded_def]; simp only [gfSize_not, gfSize_existsGuarded]
@@ -113,26 +121,34 @@ theorem gfQuantDepth_def (φ : GFFormula L Var) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem gfQuantDepth_top : (.top : GFFormula L Var).gfQuantDepth = 0 := by rfl
+
 @[simp, grind =] theorem gfQuantDepth_rel {n : ℕ} (R : L.Relations n) (ts : Fin n → Var) :
     (rel R ts).gfQuantDepth = 0 := by rfl
+
 @[simp, grind =] theorem gfQuantDepth_not (φ : GFFormula L Var) :
     (not φ).gfQuantDepth = φ.gfQuantDepth := by rfl
+
 @[simp, grind =] theorem gfQuantDepth_and (φ ψ : GFFormula L Var) :
     (and φ ψ).gfQuantDepth = max φ.gfQuantDepth ψ.gfQuantDepth := by rfl
+
 @[simp, grind =] theorem gfQuantDepth_existsGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) :
     (existsGuarded Y G φ).gfQuantDepth = φ.gfQuantDepth + 1 := by rfl
 
 @[simp, grind =] theorem gfQuantDepth_bot : (bot : GFFormula L Var).gfQuantDepth = 0 := by rfl
+
 @[simp, grind =] theorem gfQuantDepth_or (φ ψ : GFFormula L Var) :
     (φ.or ψ).gfQuantDepth = max φ.gfQuantDepth ψ.gfQuantDepth := by
   rw [or_def]; simp only [gfQuantDepth_not, gfQuantDepth_and]
+
 @[simp, grind =] theorem gfQuantDepth_imp (φ ψ : GFFormula L Var) :
     (φ.imp ψ).gfQuantDepth = max φ.gfQuantDepth ψ.gfQuantDepth := by
   rw [imp_def]; simp only [gfQuantDepth_not, gfQuantDepth_and]
+
 @[simp, grind =] theorem gfQuantDepth_iff (φ ψ : GFFormula L Var) :
     (φ.iff ψ).gfQuantDepth = max φ.gfQuantDepth ψ.gfQuantDepth := by
   rw [iff_def]; simp only [gfQuantDepth_and, gfQuantDepth_imp, max_comm, max_self]
+
 @[simp, grind =] theorem gfQuantDepth_forallGuarded (Y : Finset Var) (G : GFGuard L Var)
     (φ : GFFormula L Var) :
     (forallGuarded Y G φ).gfQuantDepth = φ.gfQuantDepth + 1 := by
@@ -216,13 +232,17 @@ theorem mapRel_def (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n) (φ : G
 
 @[simp, grind =] theorem mapRel_top (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n) :
     (.top : GFFormula L Var).mapRel f = .top := by rfl
+
 @[simp, grind =] theorem mapRel_rel (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     {n : ℕ} (R : L.Relations n) (ts : Fin n → Var) :
     (rel R ts).mapRel f = .rel (f R) ts := by rfl
+
 @[simp, grind =] theorem mapRel_not (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (φ : GFFormula L Var) : (not φ).mapRel f = .not (φ.mapRel f) := by rfl
+
 @[simp, grind =] theorem mapRel_and (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (φ ψ : GFFormula L Var) : (and φ ψ).mapRel f = .and (φ.mapRel f) (ψ.mapRel f) := by rfl
+
 @[simp, grind =] theorem mapRel_existsGuarded (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (Y : Finset Var) (G : GFGuard L Var) (φ : GFFormula L Var) :
     (existsGuarded Y G φ).mapRel f =
@@ -230,12 +250,16 @@ theorem mapRel_def (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n) (φ : G
 
 @[simp, grind =] theorem mapRel_bot (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n) :
     (bot : GFFormula L Var).mapRel f = bot := by rfl
+
 @[simp, grind =] theorem mapRel_or (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (φ ψ : GFFormula L Var) : (φ.or ψ).mapRel f = (φ.mapRel f).or (ψ.mapRel f) := by rfl
+
 @[simp, grind =] theorem mapRel_imp (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (φ ψ : GFFormula L Var) : (φ.imp ψ).mapRel f = (φ.mapRel f).imp (ψ.mapRel f) := by rfl
+
 @[simp, grind =] theorem mapRel_iff (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (φ ψ : GFFormula L Var) : (φ.iff ψ).mapRel f = (φ.mapRel f).iff (ψ.mapRel f) := by rfl
+
 @[simp, grind =] theorem mapRel_forallGuarded (f : ∀ {n : ℕ}, L.Relations n → L'.Relations n)
     (Y : Finset Var) (G : GFGuard L Var) (φ : GFFormula L Var) :
     (forallGuarded Y G φ).mapRel f =
@@ -327,7 +351,9 @@ folding `.and` with base `.top`. -/
 def gfBigAnd (l : List (GFFormula L Var)) : GFFormula L Var := l.foldr .and .top
 
 theorem gfBigAnd_def (l : List (GFFormula L Var)) : gfBigAnd l = l.foldr .and .top := by rfl
+
 @[simp, grind =] theorem gfBigAnd_nil : (gfBigAnd [] : GFFormula L Var) = .top := by rfl
+
 @[simp, grind =] theorem gfBigAnd_cons (φ : GFFormula L Var) (l : List (GFFormula L Var)) :
     gfBigAnd (φ :: l) = .and φ (gfBigAnd l) := by rfl
 

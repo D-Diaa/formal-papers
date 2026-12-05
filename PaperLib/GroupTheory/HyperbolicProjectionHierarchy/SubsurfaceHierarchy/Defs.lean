@@ -133,6 +133,7 @@ namespace TopologicalSpace
 /-- The fundamental annular Dehn twist $\tau(1)$ viewed as an element of `annulusTwistHom.range`. -/
 noncomputable def annulusTwistGen : annulusTwistHom.range :=
   annulusTwistHom.rangeRestrict (Multiplicative.ofAdd 1)
+
 /-- Definitional unfolding of `TopologicalSpace.annulusTwistGen`. -/
 theorem annulusTwistGen_def :
     annulusTwistGen = annulusTwistHom.rangeRestrict (Multiplicative.ofAdd 1) := rfl
@@ -150,9 +151,11 @@ theorem coe_annulusTwistGen :
 theorem annulusTwistGen_zpow (k : ℤ) :
     annulusTwistGen ^ k = annulusTwistHom.rangeRestrict (Multiplicative.ofAdd k) := by
   rw [annulusTwistGen_def, ← map_zpow, ← ofAdd_zsmul, smul_eq_mul, mul_one]
+
 private noncomputable def annulusTwistRangeMulEquiv :
     Multiplicative ℤ ≃* annulusTwistHom.range :=
   MonoidHom.ofInjective annulusTwistHom_injective
+
 private lemma image_singleton_annulusTwistRangeMulEquiv :
     annulusTwistRangeMulEquiv '' ({Multiplicative.ofAdd (1 : ℤ)} : Set (Multiplicative ℤ)) =
       {annulusTwistGen} := Set.image_singleton
@@ -189,6 +192,7 @@ theorem signedWordDist_annulusTwistGen (a b : ℤ) :
 /-- Coordinate equivalence `annulusTwistHom.range ≃ ℤ` sending `τ(a)` to `a`. -/
 noncomputable def annulusTwistRangeEquivInt : annulusTwistHom.range ≃ ℤ :=
   (MonoidHom.ofInjective annulusTwistHom_injective).symm.toEquiv.trans Multiplicative.toAdd
+
 /-- Definitional unfolding of `TopologicalSpace.annulusTwistRangeEquivInt`. -/
 theorem annulusTwistRangeEquivInt_def : annulusTwistRangeEquivInt =
     (MonoidHom.ofInjective annulusTwistHom_injective).symm.toEquiv.trans Multiplicative.toAdd := rfl
@@ -315,6 +319,7 @@ namespace SimpleGraph
 countable and `Γ` admits a Bowditch tight-geodesic family. -/
 def IsSubsurfaceCurveGraph {V : Type*} (Γ : SimpleGraph V) : Prop :=
   Countable V ∧ Γ.HasTightGeodesics
+
 /-- Definitional unfolding of `SimpleGraph.IsSubsurfaceCurveGraph`. -/
 theorem isSubsurfaceCurveGraph_def {V : Type*} (Γ : SimpleGraph V) :
     Γ.IsSubsurfaceCurveGraph = (Countable V ∧ Γ.HasTightGeodesics) := rfl
@@ -323,12 +328,15 @@ theorem isSubsurfaceCurveGraph_def {V : Type*} (Γ : SimpleGraph V) :
 tight-geodesic family. -/
 @[simp, grind =] theorem isSubsurfaceCurveGraph_iff {V : Type*} {Γ : SimpleGraph V} :
     Γ.IsSubsurfaceCurveGraph ↔ Countable V ∧ Γ.HasTightGeodesics := Iff.rfl
+
 /-- Vertex countability of a tight-geodesic subsurface curve graph. -/
 theorem IsSubsurfaceCurveGraph.countable {V : Type*} {Γ : SimpleGraph V}
     (h : Γ.IsSubsurfaceCurveGraph) : Countable V := h.1
+
 /-- Existence of a Bowditch tight-geodesic family on a subsurface curve graph. -/
 theorem IsSubsurfaceCurveGraph.hasTightGeodesics {V : Type*} {Γ : SimpleGraph V}
     (h : Γ.IsSubsurfaceCurveGraph) : Γ.HasTightGeodesics := h.2
+
 /-- Every tight-geodesic subsurface curve graph is connected. -/
 theorem IsSubsurfaceCurveGraph.connected {V : Type*} {Γ : SimpleGraph V}
     (h : Γ.IsSubsurfaceCurveGraph) : Γ.Connected := h.hasTightGeodesics.connected
@@ -339,9 +347,11 @@ theorem isSubsurfaceCurveGraph_iff_countable_connected_hasTightGeodesics {V : Ty
     Γ.IsSubsurfaceCurveGraph ↔ Countable V ∧ Γ.Connected ∧ Γ.HasTightGeodesics :=
   ⟨fun h ↦ ⟨h.countable, h.connected, h.hasTightGeodesics⟩,
     fun ⟨hc, _, ht⟩ ↦ ⟨hc, ht⟩⟩
+
 /-- Every tight-geodesic subsurface curve graph is Rips hyperbolic. -/
 theorem IsSubsurfaceCurveGraph.isRipsHyperbolic {V : Type*} {Γ : SimpleGraph V}
     (h : Γ.IsSubsurfaceCurveGraph) : Γ.IsRipsHyperbolic := h.hasTightGeodesics.isRipsHyperbolic
+
 /-- Shortest-walk Gromov hyperbolicity of any tight-geodesic subsurface curve graph `Γ`. -/
 theorem IsSubsurfaceCurveGraph.isGromovHyperbolic {V : Type*} {Γ : SimpleGraph V}
     (h : Γ.IsSubsurfaceCurveGraph) :
@@ -432,6 +442,7 @@ def IsOrientableSurfaceOfType (g b n : ℕ) (X : Type*) [TopologicalSpace X] : P
     Nonempty (X ≃ₜ ↥((δ '' (Set.univ ×ˢ
       (Subtype.val ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1)) ∪
       Set.range p)ᶜ : Set (frontier (TauCeti.handlebody g))))
+
 /-- Definitional unfolding of `TopologicalSpace.IsOrientableSurfaceOfType`. -/
 theorem isOrientableSurfaceOfType_def (g b n : ℕ) (X : Type*) [TopologicalSpace X] :
     IsOrientableSurfaceOfType g b n X =

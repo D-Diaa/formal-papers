@@ -10,27 +10,39 @@ public import PaperLib.Analysis.DiscreteHardySpace.Atoms
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Discrete Whitney Covering, Smooth Partition of Unity, and Weighted Polynomial Projection
+# Discrete Whitney Covering
 
-Provides the three geometric and analytic building blocks for the discrete Calderón–Zygmund
-atomic decomposition on `ℤ^n` (`n ≥ 1`):
+Constructs the discrete dyadic Whitney covering on `ℤ^n` (`n ≥ 1`) used in the discrete
+Calderón–Zygmund atomic decomposition, together with its neighbor structure and rescaled
+monomial helpers.
 
-1. **Discrete dyadic Whitney covering (`whitneyCubes`)**: for any finite set
-   `Ω : Finset (Fin n → ℤ)` and moment order `d : ℕ`, partitions a `1`-cube base-scale buffer
-   `bufferedSet d Ω ⊇ Ω` (with base scale `4 * (d + 1)`) into pairwise disjoint dyadic cubes
-   `Q = (q, s) ∈ whitneyCubes d Ω` satisfying `#bufferedSet d Ω ≤ (12 * (d + 1))^n * #Ω`,
-   distance to `Ωᶜ` comparable to side length `L(Q)`, and adjacent/nested level bounds
-   `|s₁ - s₂| ≤ 1`.
-2. **Globally smooth partition of unity (`whitneyWeight`)**: constructs `C^∞` weights
-   `η_Q : EuclideanSpace ℝ (Fin n) → ℝ` with `0 ≤ η_Q ≤ 1`, support inside
-   `c(Q) + (-5/8 L, 5/8 L)^n`,
-   `∑_{Q ∈ whitneyCubes d Ω} η_Q(j) = 1` on `Ω`, `∑ η_Q ≤ 1` everywhere, `η_Q ≥ c(n) > 0` on `Q`,
-   and uniform `C^N` derivative bounds `‖D^k η_Q(x)‖ ≤ C(n, N) * L(Q)^{-k}`.
-3. **Uniformly bounded weighted polynomial projection (`whitneyPolyProj`)**: for every
-   `Q ∈ whitneyCubes d Ω`, constructs a linear map sending any lattice function `h` to the
-   degree-`≤ d` polynomial `P = whitneyPolyProj d Ω Q h` such that `h - P * η_Q` has vanishing
-   moments of degree `≤ d` and `‖P(j)‖ ≤ C(n, d) * max_{|β| ≤ d} |(#Q)⁻¹ ∑ h(i) e_β^Q(i)|`
-   uniformly in `Ω` and `Q`.
+For any finite set `Ω : Finset (Fin n → ℤ)` and moment order `d : ℕ`, this file builds a `1`-cube
+base-scale buffer `bufferedSet d Ω ⊇ Ω` (with base scale `baseScale d = 4 * (d + 1)`) and covers
+it by pairwise disjoint dyadic cubes `Q = (q, s) ∈ whitneyCubes d Ω` satisfying volume bounds,
+proximity to `Ωᶜ`, nested/adjacent level bounds, and uniformly bounded neighbor counts.
+
+## Main definitions
+
+* `dyadicCube`, `dyadicSide`, `dyadicCenter`: discrete dyadic cubes, side lengths, and centers.
+* `bufferedBase`, `bufferedSet`: `1`-cube base-scale buffer containing `Ω`.
+* `whitneyCubes`, `isExtCube`: discrete Whitney covering of `bufferedSet d Ω` and exterior cubes.
+* `allNeighborCubes`: local neighbor cubes in `whitneyCubes d Ω` and exterior cubes.
+* `supportCenter`, `supportCube`: discrete symmetric cube around a dyadic cube's center.
+* `rescaledMonomial`, `polyIndexSet`: rescaled monomials and multi-indices of degree `≤ d`.
+
+## Main results
+
+* `subset_bufferedSet`, `card_bufferedSet_le`: `Ω ⊆ bufferedSet d Ω` and cardinality bound
+  `(bufferedSet d Ω).card ≤ (3 * baseScale d) ^ n * Ω.card`.
+* `whitneyCubes_disjoint`, `sum_card_whitneyCubes_le`: pairwise disjointness of Whitney cubes and
+  total cardinality bound.
+* `exists_outside_near_whitneyCube`: every Whitney cube has a lattice point outside `Ω` within
+  `ℓ^∞`-distance `10 * dyadicSide d Q.2` of its center.
+* `whitney_nested_level_le`: nested level comparison `Q₁.2 ≤ Q₂.2 + 1` when `(3/2)`-dilates meet.
+* `mem_allNeighborCubes_of_dilates_meet`, `card_allNeighborCubes_le`: cubes with intersecting
+  `(3/2)`-dilates belong to `allNeighborCubes`, which has cardinality at most `3 * 11 ^ n`.
+* `exists_cube_containing_point`: every point in `EuclideanSpace ℝ (Fin n)` lies in the closed box
+  of some Whitney or exterior cube.
 -/
 
 open scoped BigOperators ENNReal NNReal Topology

@@ -84,9 +84,13 @@ noncomputable instance instGroup : Group (StrongUnitary 𝕜 H) where
 noncomputable instance instInhabited : Inhabited (StrongUnitary 𝕜 H) := ⟨1⟩
 
 @[simp] theorem val_one : (1 : StrongUnitary 𝕜 H).val = 1 := rfl
+
 @[simp] theorem val_mul (U V : StrongUnitary 𝕜 H) : (U * V).val = U.val * V.val := rfl
+
 @[simp] theorem val_inv (U : StrongUnitary 𝕜 H) : U⁻¹.val = U.val⁻¹ := rfl
+
 @[simp] theorem coe_one : ((1 : StrongUnitary 𝕜 H) : H →L[𝕜] H) = 1 := rfl
+
 /-- Coercion of a product of `StrongUnitary` operators to a continuous linear map is composition. -/
 theorem coe_mul (U V : StrongUnitary 𝕜 H) :
     ((U * V : StrongUnitary 𝕜 H) : H →L[𝕜] H) = (U : H →L[𝕜] H) ∘L (V : H →L[𝕜] H) := rfl

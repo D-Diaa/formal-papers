@@ -95,9 +95,11 @@ theorem huberLoss_def (κ ν : ℝ) :
 
 @[simp, grind =] theorem huberLoss_of_abs_le {κ ν : ℝ} (h : |ν| ≤ κ) :
     huberLoss κ ν = (1 / 2) * ν ^ 2 := by simp only [huberLoss_def, h, ↓reduceIte]
+
 @[grind =] theorem huberLoss_of_lt_abs {κ ν : ℝ} (h : κ < |ν|) :
     huberLoss κ ν = κ * (|ν| - (1 / 2) * κ) := by
   simp only [huberLoss_def, not_le.mpr h, ↓reduceIte]
+
 @[simp] theorem huberLoss_zero_left (ν : ℝ) : huberLoss 0 ν = 0 := by
   rcases le_or_gt |ν| 0 with h | h
   · rw [huberLoss_of_abs_le h, abs_eq_zero.mp (le_antisymm h (abs_nonneg ν))]; ring
@@ -109,6 +111,7 @@ theorem huberLoss_zero_right {κ : ℝ} (hκ : 0 ≤ κ) : huberLoss κ 0 = 0 :=
 
 @[simp] theorem huberLoss_neg (κ ν : ℝ) : huberLoss κ (-ν) = huberLoss κ ν := by
   simp [huberLoss_def]
+
 @[simp] theorem huberLoss_abs (κ ν : ℝ) : huberLoss κ |ν| = huberLoss κ ν := by
   simp [huberLoss_def]
 
@@ -167,8 +170,10 @@ theorem huberDeriv_zero_right {κ : ℝ} (hκ : 0 ≤ κ) : huberDeriv κ 0 = 0 
 @[simp, grind =] theorem huberDeriv_of_abs_le {κ ν : ℝ} (h : |ν| ≤ κ) : huberDeriv κ ν = ν := by
   obtain ⟨h₁, h₂⟩ := abs_le.mp h
   rw [huberDeriv_def, max_eq_right h₁, min_eq_right h₂]
+
 theorem huberDeriv_of_le_neg {κ ν : ℝ} (hκ : 0 ≤ κ) (h : ν ≤ -κ) : huberDeriv κ ν = -κ := by
   rw [huberDeriv_def, max_eq_left h, min_eq_right (by linarith)]
+
 theorem huberDeriv_of_le {κ ν : ℝ} (hκ : 0 ≤ κ) (h : κ ≤ ν) : huberDeriv κ ν = κ := by
   rw [huberDeriv_def, max_eq_right (by linarith), min_eq_left h]
 
@@ -206,6 +211,7 @@ theorem quantileWeight_def (τ ν : ℝ) :
 
 @[grind =] theorem quantileWeight_of_neg {τ ν : ℝ} (h : ν < 0) : quantileWeight τ ν = |τ - 1| := by
   simp only [quantileWeight_def, h, ↓reduceIte]
+
 @[grind =] theorem quantileWeight_of_nonneg {τ ν : ℝ} (h : 0 ≤ ν) : quantileWeight τ ν = |τ| := by
   simp only [quantileWeight_def, not_lt.mpr h, ↓reduceIte, sub_zero]
 

@@ -217,12 +217,15 @@ x.seq (n + k)`. -/
 /-- Evaluating `x.shiftScale k` at `n` returns `x.seq (n + k)`. -/
 @[simp, grind =] theorem seq_shiftScale (x : BishopReal) (k n : Nat) :
     (x.shiftScale k).seq n = x.seq (n + k) := rfl
+
 /-- Shifting by `0` is the identity on `BishopReal`. -/
 @[simp] theorem shiftScale_zero (x : BishopReal) : x.shiftScale 0 = x := BishopReal.ext rfl
+
 /-- Composition of index shifts: `(x.shiftScale j).shiftScale k = x.shiftScale (j + k)`. -/
 theorem shiftScale_add (x : BishopReal) (j k : Nat) :
     (x.shiftScale j).shiftScale k = x.shiftScale (j + k) :=
   BishopReal.ext (funext fun _ ↦ congrArg x.seq (by omega))
+
 /-- Every shifted sequence `x.shiftScale k` is constructively equivalent to `x`. -/
 theorem shiftScale_equiv (x : BishopReal) (k : Nat) : x.shiftScale k ≈ x := fun n ↦
   BishopRat.le_trans (regular_of_ge (x := x) (Nat.le_add_right n k))
@@ -243,6 +246,7 @@ theorem shiftScale_equiv (x : BishopReal) (k : Nat) : x.shiftScale k ≈ x := fu
 
 /-- `Neg` instance on `BishopReal`. -/
 instance : Neg BishopReal := ⟨neg⟩
+
 /-- Evaluating `-x` at index `n` returns `-(x.seq n)`. -/
 @[simp, grind =] theorem seq_neg (x : BishopReal) (n : Nat) : (-x).seq n = -(x.seq n) := rfl
 
@@ -258,31 +262,40 @@ theorem neg_equiv_congr {x y : BishopReal} (h : x ≈ y) : -x ≈ -y := fun n �
 /-- Structural double negation `-(-x) = x` on `BishopReal`. -/
 @[simp] theorem neg_neg (x : BishopReal) : -(-x) = x :=
   BishopReal.ext (funext fun n ↦ BishopRat.neg_neg (x.seq n))
+
 /-- Structural negation of zero `-(0 : BishopReal) = 0`. -/
 @[simp] theorem neg_zero : -(0 : BishopReal) = 0 :=
   BishopReal.ext (funext fun _ ↦ BishopRat.neg_zero)
+
 /-- Negation of zero is equivalent to zero: `-(0 : BishopReal) ≈ 0`. -/
 theorem neg_zero_equiv : -(0 : BishopReal) ≈ 0 := equiv_of_eq neg_zero
+
 /-- Negation reverses strict inequality: `x < y → -y < -x`. -/
 theorem neg_lt_neg {x y : BishopReal} (h : x < y) : -y < -x := by
   rcases h with ⟨n, hn⟩
   exact ⟨n, BishopRat.lt_equiv_congr_right
     (BishopRat.equiv_symm (rat_neg_sub_neg_equiv (x.seq n) (y.seq n))) hn⟩
+
 /-- Negation reverses strict inequality as an equivalence: `-y < -x ↔ x < y`. -/
 theorem neg_lt_neg_iff (x y : BishopReal) : -y < -x ↔ x < y :=
   ⟨fun h ↦ by simpa only [neg_neg] using neg_lt_neg h, neg_lt_neg⟩
+
 /-- Negation reverses weak inequality: `x ≤ y → -y ≤ -x`. -/
 theorem neg_le_neg {x y : BishopReal} (h : x ≤ y) : -y ≤ -x := fun hxy ↦
   h ((neg_lt_neg_iff y x).mp hxy)
+
 /-- Negation reverses weak inequality as an equivalence: `-y ≤ -x ↔ x ≤ y`. -/
 theorem neg_le_neg_iff (x y : BishopReal) : -y ≤ -x ↔ x ≤ y :=
   ⟨fun h ↦ by simpa only [neg_neg] using neg_le_neg h, neg_le_neg⟩
+
 /-- `0 < -x ↔ x < 0` on `BishopReal`. -/
 theorem neg_pos_iff {x : BishopReal} : 0 < -x ↔ x < 0 := by
   simpa only [neg_zero] using neg_lt_neg_iff x 0
+
 /-- `0 ≤ -x ↔ x ≤ 0` on `BishopReal`. -/
 theorem neg_nonneg_iff {x : BishopReal} : 0 ≤ -x ↔ x ≤ 0 := by
   simpa only [neg_zero] using neg_le_neg_iff x 0
+
 /-- Rational embedding commutes structurally with negation: `ofRat (-q) = -ofRat q`. -/
 theorem ofRat_neg (q : BishopRat) : ofRat (-q) = -ofRat q := rfl
 
@@ -300,6 +313,7 @@ theorem ofRat_neg (q : BishopRat) : ofRat (-q) = -ofRat q := rfl
 
 /-- `Add` instance on `BishopReal`. -/
 instance : Add BishopReal := ⟨add⟩
+
 /-- Evaluating `x + y` at index `n` returns `x.seq (n + 1) + y.seq (n + 1)`. -/
 @[simp, grind =] theorem seq_add (x y : BishopReal) (n : Nat) :
     (x + y).seq n = x.seq (n + 1) + y.seq (n + 1) := rfl
@@ -316,12 +330,15 @@ theorem add_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y')
 /-- Left congruence of addition under `≈`. -/
 theorem add_equiv_congr_left {x x' y : BishopReal} (hx : x ≈ x') : x + y ≈ x' + y :=
   add_equiv_congr hx (equiv_refl y)
+
 /-- Right congruence of addition under `≈`. -/
 theorem add_equiv_congr_right {x y y' : BishopReal} (hy : y ≈ y') : x + y ≈ x + y' :=
   add_equiv_congr (equiv_refl x) hy
+
 /-- Structural commutativity of addition on `BishopReal`. -/
 theorem add_comm (x y : BishopReal) : x + y = y + x :=
   BishopReal.ext (funext fun n ↦ BishopRat.add_comm (x.seq (n + 1)) (y.seq (n + 1)))
+
 /-- Commutativity of addition modulo `≈`. -/
 theorem add_comm_equiv (x y : BishopReal) : x + y ≈ y + x := equiv_of_eq (add_comm x y)
 
@@ -362,45 +379,60 @@ theorem add_neg_cancel_equiv (x : BishopReal) : x + (-x) ≈ 0 := fun n ↦ by
 /-- Left additive inverse modulo `≈`: `-x + x ≈ 0`. -/
 theorem neg_add_cancel_equiv (x : BishopReal) : -x + x ≈ 0 :=
   equiv_trans (add_comm_equiv (-x) x) (add_neg_cancel_equiv x)
+
 /-- Negation distributes structurally over addition: `-(x + y) = -x + -y`. -/
 theorem neg_add (x y : BishopReal) : -(x + y) = -x + -y :=
   BishopReal.ext (funext fun n ↦ BishopRat.neg_add (x.seq (n + 1)) (y.seq (n + 1)))
+
 /-- Rational embedding preserves addition structurally: `ofRat (p + q) = ofRat p + ofRat q`. -/
 theorem ofRat_add (p q : BishopRat) : ofRat (p + q) = ofRat p + ofRat q := rfl
+
 /-- Rational embedding preserves addition modulo `≈`. -/
 theorem ofRat_add_equiv (p q : BishopRat) : ofRat (p + q) ≈ ofRat p + ofRat q :=
   equiv_of_eq (ofRat_add p q)
 
 /-- Constructive subtraction `x - y := x + (-y)` on `BishopReal`. -/
 @[expose] def sub (x y : BishopReal) : BishopReal := add x (neg y)
+
 /-- `Sub` instance on `BishopReal`. -/
 instance : Sub BishopReal := ⟨sub⟩
+
 /-- Subtraction equals addition of the negation definitionally. -/
 theorem sub_eq_add_neg (x y : BishopReal) : x - y = x + (-y) := rfl
+
 /-- Evaluating `x - y` at index `n` returns `x.seq (n + 1) - y.seq (n + 1)`. -/
 @[simp, grind =] theorem seq_sub (x y : BishopReal) (n : Nat) :
     (x - y).seq n = x.seq (n + 1) - y.seq (n + 1) := rfl
+
 /-- Bilateral congruence of subtraction under `≈`. -/
 theorem sub_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y') :
     x - y ≈ x' - y' := add_equiv_congr hx (neg_equiv_congr hy)
+
 /-- Left congruence of subtraction under `≈`. -/
 theorem sub_equiv_congr_left {x x' y : BishopReal} (hx : x ≈ x') : x - y ≈ x' - y :=
   sub_equiv_congr hx (equiv_refl y)
+
 /-- Right congruence of subtraction under `≈`. -/
 theorem sub_equiv_congr_right {x y y' : BishopReal} (hy : y ≈ y') : x - y ≈ x - y' :=
   sub_equiv_congr (equiv_refl x) hy
+
 /-- Self-subtraction modulo `≈`: `x - x ≈ 0`. -/
 theorem sub_self_equiv (x : BishopReal) : x - x ≈ 0 := add_neg_cancel_equiv x
+
 /-- Right subtraction by zero modulo `≈`: `x - 0 ≈ x`. -/
 theorem sub_zero_equiv (x : BishopReal) : x - 0 ≈ x := by
   rw [sub_eq_add_neg, neg_zero]; exact add_zero_equiv x
+
 /-- Left subtraction from zero modulo `≈`: `0 - x ≈ -x`. -/
 theorem zero_sub_equiv (x : BishopReal) : 0 - x ≈ -x := zero_add_equiv (-x)
+
 /-- Negation swaps subtraction arguments structurally: `-(x - y) = y - x`. -/
 theorem neg_sub (x y : BishopReal) : -(x - y) = y - x := by
   rw [sub_eq_add_neg, neg_add, neg_neg, add_comm, sub_eq_add_neg]
+
 /-- Rational embedding preserves subtraction structurally: `ofRat (p - q) = ofRat p - ofRat q`. -/
 theorem ofRat_sub (p q : BishopRat) : ofRat (p - q) = ofRat p - ofRat q := rfl
+
 /-- Rational embedding preserves subtraction modulo `≈`. -/
 theorem ofRat_sub_equiv (p q : BishopRat) : ofRat (p - q) ≈ ofRat p - ofRat q :=
   equiv_of_eq (ofRat_sub p q)
@@ -426,15 +458,20 @@ theorem abs_nonneg (x : BishopReal) : (0 : BishopReal) ≤ x.abs := by
 /-- Congruence of absolute value under `≈`. -/
 theorem abs_equiv_congr {x y : BishopReal} (h : x ≈ y) : x.abs ≈ y.abs := fun n ↦
   BishopRat.le_trans (BishopRat.abs_sub_abs_le_abs_sub (x.seq n) (y.seq n)) (h n)
+
 /-- Absolute value is structurally invariant under negation: `(-x).abs = x.abs`. -/
 @[simp] theorem abs_neg (x : BishopReal) : (-x).abs = x.abs :=
   BishopReal.ext (funext fun n ↦ BishopRat.abs_neg (x.seq n))
+
 /-- Absolute value of zero is zero structurally. -/
 @[simp] theorem abs_zero : (0 : BishopReal).abs = 0 := rfl
+
 /-- Absolute value of zero is equivalent to zero. -/
 theorem abs_zero_equiv : (0 : BishopReal).abs ≈ 0 := equiv_of_eq abs_zero
+
 /-- Absolute value of one is one structurally. -/
 @[simp] theorem abs_one : (1 : BishopReal).abs = 1 := rfl
+
 /-- Rational embedding commutes structurally with absolute value. -/
 theorem ofRat_abs (q : BishopRat) : ofRat q.abs = (ofRat q).abs := rfl
 
@@ -705,6 +742,7 @@ theorem mul_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y')
 /-- Left congruence of multiplication under `≈`. -/
 theorem mul_equiv_congr_left {x x' y : BishopReal} (hx : x ≈ x') : x * y ≈ x' * y :=
   mul_equiv_congr hx (equiv_refl y)
+
 /-- Right congruence of multiplication under `≈`. -/
 theorem mul_equiv_congr_right {x y y' : BishopReal} (hy : y ≈ y') : x * y ≈ x * y' :=
   mul_equiv_congr (equiv_refl x) hy
@@ -894,12 +932,15 @@ theorem add_mul_equiv (x y z : BishopReal) : (x + y) * z ≈ x * z + y * z :=
 /-- Left distributivity of multiplication over subtraction modulo `≈`. -/
 theorem mul_sub_equiv (x y z : BishopReal) : x * (y - z) ≈ x * y - x * z := by
   rw [sub_eq_add_neg, sub_eq_add_neg, ← mul_neg]; exact mul_add_equiv x y (-z)
+
 /-- Right distributivity of multiplication over subtraction modulo `≈`. -/
 theorem sub_mul_equiv (x y z : BishopReal) : (x - y) * z ≈ x * z - y * z := by
   rw [sub_eq_add_neg, sub_eq_add_neg, ← neg_mul]; exact add_mul_equiv x (-y) z
+
 /-- Rational embedding preserves multiplication structurally:
 `ofRat (p * q) = ofRat p * ofRat q`. -/
 theorem ofRat_mul (p q : BishopRat) : ofRat (p * q) = ofRat p * ofRat q := rfl
+
 /-- Rational embedding preserves multiplication modulo `≈`. -/
 theorem ofRat_mul_equiv (p q : BishopRat) : ofRat (p * q) ≈ ofRat p * ofRat q :=
   equiv_of_eq (ofRat_mul p q)
@@ -920,6 +961,7 @@ theorem add_le_add {a b c d : BishopReal} (hab : a ≤ b) (hcd : c ≤ d) : a + 
 /-- Addition preserves `≤` on the left. -/
 theorem add_le_add_left {b c : BishopReal} (h : b ≤ c) (a : BishopReal) : a + b ≤ a + c :=
   add_le_add (le_refl a) h
+
 /-- Addition preserves `≤` on the right. -/
 theorem add_le_add_right {a b : BishopReal} (h : a ≤ b) (c : BishopReal) : a + c ≤ b + c :=
   add_le_add h (le_refl c)
@@ -946,12 +988,15 @@ theorem add_lt_add_of_lt_of_le {a b c d : BishopReal} (hab : a < b) (hcd : c ≤
 /-- Mixed weak-strict monotonicity of addition: `a ≤ b → c < d → a + c < b + d`. -/
 theorem add_lt_add_of_le_of_lt {a b c d : BishopReal} (hab : a ≤ b) (hcd : c < d) :
     a + c < b + d := by rw [add_comm a c, add_comm b d]; exact add_lt_add_of_lt_of_le hcd hab
+
 /-- Addition preserves `<` on both sides. -/
 theorem add_lt_add {a b c d : BishopReal} (hab : a < b) (hcd : c < d) : a + c < b + d :=
   add_lt_add_of_lt_of_le hab (le_of_lt hcd)
+
 /-- Addition preserves `<` on the left. -/
 theorem add_lt_add_left {b c : BishopReal} (h : b < c) (a : BishopReal) : a + b < a + c :=
   add_lt_add_of_le_of_lt (le_refl a) h
+
 /-- Addition preserves `<` on the right. -/
 theorem add_lt_add_right {a b : BishopReal} (h : a < b) (c : BishopReal) : a + c < b + c :=
   add_lt_add_of_lt_of_le h (le_refl c)
@@ -981,9 +1026,11 @@ theorem add_lt_add_iff_right (a b c : BishopReal) : a + c < b + c ↔ a < b := b
 /-- Cancellation of left addition in `<`: `c + a < c + b ↔ a < b`. -/
 theorem add_lt_add_iff_left (a b c : BishopReal) : c + a < c + b ↔ a < b := by
   rw [add_comm c a, add_comm c b]; exact add_lt_add_iff_right a b c
+
 /-- Monotonicity of subtraction in `≤`: `a ≤ b → d ≤ c → a - c ≤ b - d`. -/
 theorem sub_le_sub {a b c d : BishopReal} (hab : a ≤ b) (hcd : d ≤ c) : a - c ≤ b - d :=
   add_le_add hab (neg_le_neg hcd)
+
 /-- Strict monotonicity of subtraction in `<`: `a < b → d < c → a - c < b - d`. -/
 theorem sub_lt_sub {a b c d : BishopReal} (hab : a < b) (hcd : d < c) : a - c < b - d :=
   add_lt_add hab (neg_lt_neg hcd)

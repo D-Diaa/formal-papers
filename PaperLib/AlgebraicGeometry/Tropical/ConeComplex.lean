@@ -62,20 +62,27 @@ section Orthant
 
 /-- Finite nonnegative orthant `ℝ≥0^E`. -/
 abbrev Orthant (E : Type*) : Type _ := E → ℝ≥0
+
 /-- Extended nonnegative orthant `ℝ≥0∞^E = (WithTop ℝ≥0)^E`. -/
 abbrev ExtendedOrthant (E : Type*) : Type _ := E → ℝ≥0∞
+
 /-- Open positive interior `{x : E → α | ∀ e, 0 < x e}`. -/
 def coneInterior (E α : Type*) [Zero α] [LT α] : Set (E → α) := {x | ∀ e, 0 < x e}
+
 /-- Open positive interior of `Orthant E`. -/
 abbrev OrthantInterior (E : Type*) : Set (Orthant E) := coneInterior E ℝ≥0
+
 /-- Extended positive interior of `ExtendedOrthant E`. -/
 abbrev ExtendedOrthantInterior (E : Type*) : Set (ExtendedOrthant E) := coneInterior E ℝ≥0∞
+
 /-- Definitional unfolding of `coneInterior`. -/
 theorem coneInterior_def (E α : Type*) [Zero α] [LT α] :
     coneInterior E α = {x : E → α | ∀ e, 0 < x e} := rfl
+
 /-- Membership characterization of `coneInterior`. -/
 @[simp, grind =] theorem mem_coneInterior {E α : Type*} [Zero α] [LT α] {x : E → α} :
     x ∈ coneInterior E α ↔ ∀ e, 0 < x e := Iff.rfl
+
 /-- For finite `E`, `coneInterior E α` is open in `E → α` under linear order topology. -/
 theorem isOpen_coneInterior {E α : Type*} [Finite E] [Zero α] [LinearOrder α]
     [TopologicalSpace α] [OrderClosedTopology α] : IsOpen (coneInterior E α) := by
@@ -86,23 +93,29 @@ theorem isOpen_coneInterior {E α : Type*} [Finite E] [Zero α] [LinearOrder α]
 def orthantToExtended (E : Type*) : C(Orthant E, ExtendedOrthant E) where
   toFun x e := (x e : ℝ≥0∞)
   continuous_toFun := continuous_pi fun e ↦ ENNReal.continuous_coe.comp (continuous_apply e)
+
 /-- Definitional unfolding of `orthantToExtended`. -/
 theorem orthantToExtended_def (E : Type*) (x : Orthant E) :
     orthantToExtended E x = fun e ↦ (x e : ℝ≥0∞) := rfl
+
 /-- Coordinate evaluation of `orthantToExtended`. -/
 @[simp, grind =] theorem orthantToExtended_apply {E : Type*} (x : Orthant E) (e : E) :
     orthantToExtended E x e = (x e : ℝ≥0∞) := rfl
+
 /-- `orthantToExtended E` is injective. -/
 theorem orthantToExtended_injective (E : Type*) : Function.Injective (orthantToExtended E) :=
   fun _ _ h ↦ funext fun e ↦ ENNReal.coe_injective (congrFun h e)
+
 /-- `orthantToExtended E` preserves and reflects interior membership. -/
 @[grind =] theorem orthantToExtended_mem_interior_iff {E : Type*} {x : Orthant E} :
     orthantToExtended E x ∈ ExtendedOrthantInterior E ↔ x ∈ OrthantInterior E :=
   forall_congr' fun _ ↦ by simp
+
 /-- For finite `E`, `orthantToExtended E` is an open topological embedding. -/
 theorem isOpenEmbedding_orthantToExtended {E : Type*} [Finite E] :
     IsOpenEmbedding (orthantToExtended E) :=
   IsOpenEmbedding.piMap (f := fun _ : E ↦ ((↑) : ℝ≥0 → ℝ≥0∞)) fun _ ↦ ENNReal.isOpenEmbedding_coe
+
 /-- `orthantToExtended E` has dense range in `ExtendedOrthant E`. -/
 theorem denseRange_orthantToExtended (E : Type*) : DenseRange (orthantToExtended E) :=
   DenseRange.piMap (f := fun _ : E ↦ ((↑) : ℝ≥0 → ℝ≥0∞)) fun _ z ↦ by
@@ -151,14 +164,17 @@ noncomputable def ennrealOrderIsoNonnegWithTopReal : ℝ≥0∞ ≃o Set.Icc (0 
         exact Subtype.mk_le_mk.mpr le_top
       | coe s =>
         simp [ennrealToNonnegWithTop, Subtype.mk_le_mk]
+
 /-- `ennrealOrderIsoNonnegWithTopReal` sends `(r : ℝ≥0)` to `((r : ℝ) : WithTop ℝ)`. -/
 @[simp, grind =] theorem coe_ennrealOrderIsoNonnegWithTopReal_coe (r : ℝ≥0) :
     (ennrealOrderIsoNonnegWithTopReal (r : ℝ≥0∞) : WithTop ℝ) = ((r : ℝ) : WithTop ℝ) := by
   simp [ennrealOrderIsoNonnegWithTopReal, ennrealToNonnegWithTop]
+
 /-- `ennrealOrderIsoNonnegWithTopReal` sends `⊤` to `⊤`. -/
 @[simp, grind =] theorem coe_ennrealOrderIsoNonnegWithTopReal_top :
     ((ennrealOrderIsoNonnegWithTopReal (⊤ : ℝ≥0∞) : Set.Icc (0 : WithTop ℝ) ⊤) : WithTop ℝ) =
       ⊤ := by simp [ennrealOrderIsoNonnegWithTopReal, ennrealToNonnegWithTop]
+
 /-- Homeomorphism `ℝ≥0∞ ≃ₜ Set.Icc (0 : WithTop ℝ) ⊤`. -/
 noncomputable def ennrealHomeomorphNonnegWithTopReal : ℝ≥0∞ ≃ₜ Set.Icc (0 : WithTop ℝ) ⊤ :=
   ennrealOrderIsoNonnegWithTopReal.toHomeomorph
@@ -217,12 +233,14 @@ noncomputable def extendedOrthantHomeomorphNonnegLocus (E : Type*) :
     ennrealHomeomorphNonnegWithTopReal.symm.continuous.comp <| Continuous.subtype_mk
       ((TauCeti.Toric.AffineExtendedTrop.continuous_eval (Finsupp.single e 1)).comp
         continuous_subtype_val) _
+
 /-- Evaluation of `extendedOrthantHomeomorphNonnegLocus x` at `Finsupp.single e 1`. -/
 @[simp, grind =] theorem extendedOrthantHomeomorphNonnegLocus_apply_single {E : Type*}
     (x : ExtendedOrthant E) (e : E) :
     (extendedOrthantHomeomorphNonnegLocus E x).1 (Finsupp.single e 1) =
       (ennrealOrderIsoNonnegWithTopReal (x e) : WithTop ℝ) := by
   change toWithTopMonoidHom x (Finsupp.single e 1) = _; simp [toWithTopMonoidHom]
+
 /-- Inverse coordinate evaluation of `extendedOrthantHomeomorphNonnegLocus`. -/
 @[simp, grind =] theorem extendedOrthantHomeomorphNonnegLocus_symm_apply {E : Type*}
     (y : TauCeti.Toric.AffineExtendedTrop.nonnegLocus (E →₀ ℕ)) (e : E) :
@@ -242,21 +260,26 @@ noncomputable def coneFaceMap [Zero α] [TopologicalSpace α] (ι : E' ↪ E) : 
     by_cases h : e ∈ Set.range ι
     · obtain ⟨e', rfl⟩ := h; simpa [ι.injective.extend_apply] using continuous_apply e'
     · simpa [Function.extend_apply' _ _ _ h] using continuous_const
+
 /-- Definitional unfolding of `coneFaceMap`. -/
 theorem coneFaceMap_def [Zero α] [TopologicalSpace α] (ι : E' ↪ E) (x : E' → α) :
     coneFaceMap ι x = Function.extend ι x (0 : E → α) := rfl
+
 /-- `coneFaceMap ι x` agrees with `x` on `Set.range ι`. -/
 @[simp, grind =] theorem coneFaceMap_apply_self [Zero α] [TopologicalSpace α]
     (ι : E' ↪ E) (x : E' → α) (e' : E') : coneFaceMap ι x (ι e') = x e' :=
   ι.injective.extend_apply x (0 : E → α) e'
+
 /-- `coneFaceMap ι x` vanishes outside `Set.range ι`. -/
 @[simp, grind =] theorem coneFaceMap_apply_of_notMem [Zero α] [TopologicalSpace α]
     (ι : E' ↪ E) (x : E' → α) {e : E} (he : e ∉ Set.range ι) : coneFaceMap ι x e = 0 :=
   Function.extend_apply' x (0 : E → α) e he
+
 /-- `coneFaceMap` along `Function.Embedding.refl` is the identity. -/
 @[simp, grind =] theorem coneFaceMap_id (E : Type*) [Zero α] [TopologicalSpace α] :
     coneFaceMap (α := α) (Function.Embedding.refl E) = ContinuousMap.id (E → α) := by
   ext x e; exact coneFaceMap_apply_self _ x e
+
 /-- Functoriality of `coneFaceMap` under composition of embeddings. -/
 @[simp, grind =] theorem coneFaceMap_comp [Zero α] [TopologicalSpace α]
     (ι₁ : E' ↪ E) (ι₂ : E ↪ E'') :
@@ -270,6 +293,7 @@ theorem coneFaceMap_def [Zero α] [TopologicalSpace α] (ι : E' ↪ E) (x : E' 
     · obtain ⟨e, rfl⟩ := h₂
       simp [show e ∉ Set.range ι₁ from fun ⟨e', he'⟩ ↦ h ⟨e', by simp [← he']⟩]
     · simp [h₂]
+
 /-- Membership in `Set.range (coneFaceMap ι)` is vanishing outside `Set.range ι`. -/
 theorem mem_range_coneFaceMap_iff [Zero α] [TopologicalSpace α] (ι : E' ↪ E) {y : E → α} :
     y ∈ Set.range (coneFaceMap ι) ↔ ∀ e, e ∉ Set.range ι → y e = 0 := by
@@ -277,6 +301,7 @@ theorem mem_range_coneFaceMap_iff [Zero α] [TopologicalSpace α] (ι : E' ↪ E
   ext e; by_cases h : e ∈ Set.range ι
   · obtain ⟨_, rfl⟩ := h; simp
   · simp [h, hy e h]
+
 /-- `coneFaceMap ι` is a closed topological embedding when `α` is `T2Space`. -/
 theorem isClosedEmbedding_coneFaceMap [Zero α] [TopologicalSpace α] [T2Space α] (ι : E' ↪ E) :
     IsClosedEmbedding (coneFaceMap (α := α) ι) := by
@@ -287,10 +312,12 @@ theorem isClosedEmbedding_coneFaceMap [Zero α] [TopologicalSpace α] [T2Space �
     ext y; simp only [Set.mem_iInter, Set.mem_ofPred_eq, Subtype.forall]
     exact mem_range_coneFaceMap_iff ι]
   exact isClosed_iInter fun e ↦ isClosed_eq (continuous_apply e.1) continuous_const
+
 /-- `coneFaceMap ι` is a closed map when `α` is `T2Space`. -/
 theorem isClosedMap_coneFaceMap [Zero α] [TopologicalSpace α] [T2Space α] (ι : E' ↪ E) :
     IsClosedMap (coneFaceMap (α := α) ι) :=
   (isClosedEmbedding_coneFaceMap ι).isClosedMap
+
 /-- `orthantToExtended` commutes with face inclusion maps. -/
 @[simp, grind =] theorem orthantToExtended_coneFaceMap (ι : E' ↪ E) (x : Orthant E') :
     orthantToExtended E (coneFaceMap ι x) = coneFaceMap ι (orthantToExtended E' x) := by
@@ -303,21 +330,26 @@ def coneScale [SMul ℝ≥0 α] [TopologicalSpace α] [ContinuousConstSMul ℝ�
     (c : E → ℝ≥0) : C(E → α, E → α) where
   toFun x e := c e • x e
   continuous_toFun := continuous_pi fun e ↦ (continuous_const_smul (c e)).comp (continuous_apply e)
+
 /-- Definitional unfolding of `coneScale`. -/
 theorem coneScale_def [SMul ℝ≥0 α] [TopologicalSpace α] [ContinuousConstSMul ℝ≥0 α]
     (c : E → ℝ≥0) (x : E → α) : coneScale c x = fun e ↦ c e • x e := rfl
+
 /-- Evaluation of `coneScale`. -/
 @[simp, grind =] theorem coneScale_apply [SMul ℝ≥0 α] [TopologicalSpace α]
     [ContinuousConstSMul ℝ≥0 α] (c : E → ℝ≥0) (x : E → α) (e : E) :
     coneScale c x e = c e • x e := rfl
+
 /-- `coneScale 1` is the identity map. -/
 @[simp, grind =] theorem coneScale_one (E : Type*) [MulAction ℝ≥0 α] [TopologicalSpace α]
     [ContinuousConstSMul ℝ≥0 α] :
     coneScale (α := α) (1 : E → ℝ≥0) = ContinuousMap.id (E → α) := by ext; simp
+
 /-- Composition of `coneScale` maps multiplies scaling weights. -/
 theorem coneScale_comp [MulAction ℝ≥0 α] [TopologicalSpace α] [ContinuousConstSMul ℝ≥0 α]
     (c₁ c₂ : E → ℝ≥0) : (coneScale (α := α) c₁).comp (coneScale c₂) = coneScale (c₁ * c₂) := by
   ext x e; simp [mul_smul]
+
 /-- Homeomorphism `(E → α) ≃ₜ (E → α)` for strictly positive coordinate scaling `c`. -/
 noncomputable def coneScaleHomeomorph [MulAction ℝ≥0 α] [TopologicalSpace α]
     [ContinuousConstSMul ℝ≥0 α] {c : E → ℝ≥0} (hc : ∀ e, 0 < c e) : (E → α) ≃ₜ (E → α) where
@@ -327,10 +359,12 @@ noncomputable def coneScaleHomeomorph [MulAction ℝ≥0 α] [TopologicalSpace �
   right_inv x := funext fun e ↦ by
     change c e • ((c e)⁻¹ • x e) = x e; rw [← mul_smul, mul_inv_cancel₀ (hc e).ne', one_smul]
   continuous_toFun := (coneScale c).continuous; continuous_invFun := (coneScale _).continuous
+
 /-- `orthantToExtended` commutes with coordinate scaling. -/
 @[simp, grind =] theorem orthantToExtended_coneScale (c : E → ℝ≥0) (x : Orthant E) :
     orthantToExtended E (coneScale c x) = coneScale c (orthantToExtended E x) := by
   ext e; simp [ENNReal.smul_def]
+
 /-- `coneScale` commutes with `coneFaceMap ι` when weights agree along `ι`. -/
 theorem coneFaceMap_coneScale [AddCommMonoid α] [DistribMulAction ℝ≥0 α] [TopologicalSpace α]
     [ContinuousConstSMul ℝ≥0 α] (ι : E' ↪ E) {c' : E' → ℝ≥0} {c : E → ℝ≥0}
@@ -371,14 +405,17 @@ variable {J : Type u} [Category.{v} J] (D : OrthantDiagram.{w, v, u} J)
 /-- Application of `D.edgeEmbed_id`. -/
 @[simp] theorem edgeEmbed_id_apply (j : J) (e : D.edge j) : D.edgeEmbed (𝟙 j) e = e := by
   rw [D.edgeEmbed_id]; rfl
+
 /-- Application of `D.edgeEmbed_comp`. -/
 @[simp] theorem edgeEmbed_comp_apply {j k l : J} (f : j ⟶ k) (g : k ⟶ l) (e : D.edge l) :
     D.edgeEmbed (f ≫ g) e = D.edgeEmbed f (D.edgeEmbed g e) := by rw [D.edgeEmbed_comp]; rfl
+
 /-- Coordinate bijection `D.edge k ≃ D.edge j` induced by an isomorphism `e : j ≅ k`. -/
 def edgeEquivOfIso {j k : J} (e : j ≅ k) : D.edge k ≃ D.edge j where
   toFun := D.edgeEmbed e.hom; invFun := D.edgeEmbed e.inv
   left_inv _ := by rw [← D.edgeEmbed_comp_apply, e.inv_hom_id, D.edgeEmbed_id_apply]
   right_inv _ := by rw [← D.edgeEmbed_comp_apply, e.hom_inv_id, D.edgeEmbed_id_apply]
+
 /-- Automorphism group representation `CategoryTheory.Aut j →* Equiv.Perm (D.edge j)`. -/
 def autToPerm (j : J) : CategoryTheory.Aut j →* Equiv.Perm (D.edge j) where
   toFun g := (D.edgeEquivOfIso g.asIso).symm
@@ -386,9 +423,11 @@ def autToPerm (j : J) : CategoryTheory.Aut j →* Equiv.Perm (D.edge j) where
   map_mul' g h := Equiv.ext fun x ↦ by
     change D.edgeEmbed (g * h).asIso.inv x = D.edgeEmbed g.asIso.inv (D.edgeEmbed h.asIso.inv x)
     rw [← D.edgeEmbed_comp_apply]; congr 1
+
 /-- Evaluation of `autToPerm`. -/
 @[simp, grind =] theorem autToPerm_apply (j : J) (g : CategoryTheory.Aut j) (e : D.edge j) :
     D.autToPerm j g e = D.edgeEmbed g.asIso.inv e := rfl
+
 /-- Left `Aut j`-action on `D.edge j → α` given by `g • x = fun e ↦ x (edgeEmbed g.hom e)`. -/
 @[instance_reducible] def autConeAction (j : J) (α : Type*) :
     MulAction (CategoryTheory.Aut j) (D.edge j → α) where
@@ -398,6 +437,7 @@ def autToPerm (j : J) : CategoryTheory.Aut j →* Equiv.Perm (D.edge j) where
     change x (D.edgeEmbed (g * h).asIso.hom e) =
       x (D.edgeEmbed h.asIso.hom (D.edgeEmbed g.asIso.hom e))
     rw [← D.edgeEmbed_comp_apply]; rfl
+
 /-- Left `Aut j`-action on `coneInterior (D.edge j) α`. -/
 @[instance_reducible] def autInteriorAction (j : J) (α : Type*) [Zero α] [LT α] :
     MulAction (CategoryTheory.Aut j) (coneInterior (D.edge j) α) where
@@ -412,13 +452,16 @@ private lemma autConeAction_eq_faceMap {α : Type*} [Zero α] [TopologicalSpace 
   conv_rhs => rw [show e = D.edgeEmbed g.asIso.inv (D.edgeEmbed g.asIso.hom e) by
     rw [← D.edgeEmbed_comp_apply, g.asIso.inv_hom_id, D.edgeEmbed_id_apply]]
   rw [coneFaceMap_apply_self]; rfl
+
 /-- Orbit equivalence relation of `CategoryTheory.Aut j` on `coneInterior (D.edge j) α`. -/
 def autOrbitRel (j : J) (α : Type*) [Zero α] [LT α] : Setoid (coneInterior (D.edge j) α) :=
   let _ := D.autInteriorAction j α
   MulAction.orbitRel (CategoryTheory.Aut j) (coneInterior (D.edge j) α)
+
 /-- Generating face-gluing relation on `Σ j : J, D.edge j → α`. -/
 def coneRel (α : Type*) [Zero α] [TopologicalSpace α] (p q : Σ j : J, D.edge j → α) : Prop :=
   ∃ f : q.1 ⟶ p.1, coneFaceMap (D.edgeEmbed f) p.2 = q.2
+
 /-- Equivalence relation generating the colimit `OrthantComplex D α`. -/
 def coneSetoid (α : Type*) [Zero α] [TopologicalSpace α] : Setoid (Σ j : J, D.edge j → α) :=
   Relation.EqvGen.setoid (D.coneRel α)
@@ -428,13 +471,16 @@ end OrthantDiagram
 /-- Generalized cone complex `colim (D.edge j → α)` over an `OrthantDiagram D`. -/
 def OrthantComplex {J : Type u} [Category.{v} J] (D : OrthantDiagram.{w, v, u} J)
     (α : Type*) [Zero α] [TopologicalSpace α] : Type _ := Quotient (D.coneSetoid α)
+
 /-- Quotient topology on `OrthantComplex D α`. -/
 noncomputable instance instTopologicalSpaceOrthantComplex {J : Type u} [Category.{v} J]
     (D : OrthantDiagram.{w, v, u} J) (α : Type*) [Zero α] [TopologicalSpace α] :
     TopologicalSpace (OrthantComplex D α) := instTopologicalSpaceQuotient
+
 /-- Generalized orthant cone complex `colim (Orthant (D.edge j))`. -/
 abbrev ConeComplex {J : Type u} [Category.{v} J] (D : OrthantDiagram.{w, v, u} J) : Type _ :=
   OrthantComplex D ℝ≥0
+
 /-- Generalized extended orthant cone complex `colim (ExtendedOrthant (D.edge j))`. -/
 abbrev ExtendedConeComplex {J : Type u} [Category.{v} J]
     (D : OrthantDiagram.{w, v, u} J) : Type _ := OrthantComplex D ℝ≥0∞
@@ -448,16 +494,20 @@ variable {J : Type u} [Category.{v} J] (D : OrthantDiagram.{w, v, u} J)
 noncomputable def chart (j : J) : C(D.edge j → α, OrthantComplex D α) where
   toFun x := Quotient.mk (D.coneSetoid α) ⟨j, x⟩
   continuous_toFun := continuous_quotient_mk'.comp continuous_sigmaMk
+
 /-- Definitional unfolding of `OrthantComplex.chart`. -/
 theorem chart_def (j : J) (x : D.edge j → α) :
     chart D j x = Quotient.mk (D.coneSetoid α) ⟨j, x⟩ := rfl
+
 /-- Every point of `OrthantComplex D α` lies in the image of some chart. -/
 theorem exists_chart_eq (p : OrthantComplex D α) : ∃ j x, chart D j x = p :=
   Quotient.inductionOn p fun ⟨j, x⟩ ↦ ⟨j, x, rfl⟩
+
 /-- `OrthantComplex D α` is empty iff `J` is empty. -/
 @[simp] theorem isEmpty_iff : IsEmpty (OrthantComplex D α) ↔ IsEmpty J :=
   Iff.intro (fun h ↦ ⟨fun j ↦ h.false (chart D j 0)⟩)
     (fun h ↦ ⟨fun p ↦ by obtain ⟨j, _, _⟩ := exists_chart_eq D p; exact h.false j⟩)
+
 /-- Compatibility of `OrthantComplex.chart` with face inclusion maps. -/
 @[simp, grind =] theorem chart_coneFaceMap {j k : J} (f : j ⟶ k) (x : D.edge k → α) :
     chart D j (coneFaceMap (D.edgeEmbed f) x) = chart D k x :=
@@ -481,6 +531,7 @@ noncomputable def toExtended : C(ConeComplex D, ExtendedConeComplex D) where
   continuous_toFun := Continuous.quotient_map' (continuous_sigma_iff.mpr fun j ↦
     (continuous_sigmaMk (σ := fun j : J ↦ ExtendedOrthant (D.edge j))).comp
       (orthantToExtended (D.edge j)).continuous) _
+
 /-- `toExtended` commutes with canonical charts. -/
 @[simp, grind =] theorem toExtended_chart (j : J) (x : Orthant (D.edge j)) :
     toExtended D (OrthantComplex.chart D j x) =
@@ -671,6 +722,7 @@ noncomputable def OrthantComplex.stratumMap (j : J) :
     rw [D.autConeAction_eq_faceMap j g y₂.1, OrthantComplex.chart_coneFaceMap]
   continuous_toFun :=
     Continuous.quotient_lift ((OrthantComplex.chart D j).continuous.comp continuous_subtype_val) _
+
 /-- Evaluation of `OrthantComplex.stratumMap`. -/
 @[simp, grind =] theorem OrthantComplex.stratumMap_mk (j : J) (y : coneInterior (D.edge j) α) :
     OrthantComplex.stratumMap D j (Quotient.mk (D.autOrbitRel j α) y) =
@@ -682,6 +734,7 @@ private noncomputable def transportInterior {j k : J} (φ : j ≅ k) (y : coneIn
     rw [show e = D.edgeEmbed φ.inv (D.edgeEmbed φ.hom e) by
       rw [← D.edgeEmbed_comp_apply, φ.inv_hom_id, D.edgeEmbed_id_apply], coneFaceMap_apply_self]
     exact y.2 _⟩
+
 /-- Stratum ranges in `OrthantComplex D α` depend only on the isomorphism class of `j`. -/
 theorem OrthantComplex.range_stratumMap_eq_of_iso {j k : J} (φ : j ≅ k) :
     Set.range (OrthantComplex.stratumMap D j (α := α)) =
@@ -1093,13 +1146,16 @@ noncomputable def map (Φ : ConeComplexHom D₁ D₂) :
 
 /-- Induced continuous map `ConeComplex D₁ → ConeComplex D₂`. -/
 noncomputable abbrev mapCone (Φ : ConeComplexHom D₁ D₂) : C(ConeComplex D₁, ConeComplex D₂) := Φ.map
+
 /-- Induced continuous map `ExtendedConeComplex D₁ → ExtendedConeComplex D₂`. -/
 noncomputable abbrev mapExtended (Φ : ConeComplexHom D₁ D₂) :
     C(ExtendedConeComplex D₁, ExtendedConeComplex D₂) := Φ.map
+
 /-- `Φ.map` commutes with charts. -/
 @[simp, grind =] theorem map_chart (Φ : ConeComplexHom D₁ D₂) (j : J₁) (x : D₁.edge j → α) :
     Φ.map (OrthantComplex.chart D₁ j x) =
       OrthantComplex.chart D₂ (Φ.toFunctor.obj j) (Φ.chartMap j x) := rfl
+
 /-- `ConeComplexHom.mapCone` commutes with `ConeComplex.toExtended`. -/
 @[simp, grind =] theorem toExtended_mapCone (Φ : ConeComplexHom D₁ D₂) (p : ConeComplex D₁) :
     ConeComplex.toExtended D₂ (Φ.mapCone p) = Φ.mapExtended (ConeComplex.toExtended D₁ p) := by
@@ -1109,6 +1165,7 @@ noncomputable abbrev mapExtended (Φ : ConeComplexHom D₁ D₂) :
     change ConeComplex.toExtended D₂ (Φ.map (OrthantComplex.chart D₁ j x)) =
       Φ.map (ConeComplex.toExtended D₁ (OrthantComplex.chart D₁ j x))
     simp [chartMap]
+
 /-- Identity `ConeComplexHom` induces the identity continuous map. -/
 @[simp, grind =] theorem map_id (D₁ : OrthantDiagram J₁) :
     (ConeComplexHom.id D₁).map (α := α) = ContinuousMap.id (OrthantComplex D₁ α) := by
@@ -1117,6 +1174,7 @@ noncomputable abbrev mapExtended (Φ : ConeComplexHom D₁ D₂) :
     obtain ⟨j, x⟩ := q
     change (ConeComplexHom.id D₁).map (OrthantComplex.chart D₁ j x) = OrthantComplex.chart D₁ j x
     simp [id, chartMap, coneScale_def]
+
 /-- Composition of `ConeComplexHom` induces composition of continuous maps. -/
 theorem map_comp (Ψ : ConeComplexHom D₂ D₃) (Φ : ConeComplexHom D₁ D₂) :
     (Ψ.comp Φ).map (α := α) = Ψ.map.comp Φ.map := by

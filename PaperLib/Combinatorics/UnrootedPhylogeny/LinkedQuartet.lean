@@ -1154,17 +1154,28 @@ private lemma fiveLeaf_side_12_step {x y : Fin 8}
   fin_cases x <;> fin_cases y <;> revert hadj <;> decide
 
 private lemma fiveLeaf_adj_01 : fiveLeafTree.Adj 0 1 := (fiveLeafTree_def 0 1).mpr (by decide)
+
 private lemma fiveLeaf_adj_10 : fiveLeafTree.Adj 1 0 := fiveLeaf_adj_01.symm
+
 private lemma fiveLeaf_adj_12 : fiveLeafTree.Adj 1 2 := (fiveLeafTree_def 1 2).mpr (by decide)
+
 private lemma fiveLeaf_adj_21 : fiveLeafTree.Adj 2 1 := fiveLeaf_adj_12.symm
+
 private lemma fiveLeaf_adj_03 : fiveLeafTree.Adj 0 3 := (fiveLeafTree_def 0 3).mpr (by decide)
+
 private lemma fiveLeaf_adj_30 : fiveLeafTree.Adj 3 0 := fiveLeaf_adj_03.symm
+
 private lemma fiveLeaf_adj_04 : fiveLeafTree.Adj 0 4 := (fiveLeafTree_def 0 4).mpr (by decide)
+
 private lemma fiveLeaf_adj_51 : fiveLeafTree.Adj 5 1 :=
   ((fiveLeafTree_def 1 5).mpr (by decide)).symm
+
 private lemma fiveLeaf_adj_15 : fiveLeafTree.Adj 1 5 := (fiveLeafTree_def 1 5).mpr (by decide)
+
 private lemma fiveLeaf_adj_26 : fiveLeafTree.Adj 2 6 := (fiveLeafTree_def 2 6).mpr (by decide)
+
 private lemma fiveLeaf_adj_62 : fiveLeafTree.Adj 6 2 := fiveLeaf_adj_26.symm
+
 private lemma fiveLeaf_adj_27 : fiveLeafTree.Adj 2 7 := (fiveLeafTree_def 2 7).mpr (by decide)
 
 private theorem fiveLeaf_distinguishesEdge_01 :

@@ -74,9 +74,11 @@ section CoreAndContinuation
 on `(0, ∞)` decaying to `0` at `+∞` with small-`t` asymptotic `c_neg1 * t⁻¹ + c_0`. -/
 noncomputable def heatSpectralZeta (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) (s : ℂ) : ℂ :=
   MeasureTheory.mellinGammaZeta θ c_neg1 c_0 0 s
+
 /-- Function-level unfolding equation for `heatSpectralZeta`. -/
 theorem heatSpectralZeta_def (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
     heatSpectralZeta θ c_neg1 c_0 = MeasureTheory.mellinGammaZeta θ c_neg1 c_0 0 := rfl
+
 /-- Pointwise evaluation equation for `heatSpectralZeta`. -/
 @[grind =] theorem heatSpectralZeta_apply (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) (s : ℂ) :
     heatSpectralZeta θ c_neg1 c_0 s = MeasureTheory.mellinGammaZeta θ c_neg1 c_0 0 s := rfl
@@ -84,9 +86,11 @@ theorem heatSpectralZeta_def (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
 /-- Regularized derivative `ζ'_θ(0)` of the heat-trace spectral zeta function at `s = 0`. -/
 noncomputable def heatZetaDerivZero (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) : ℂ :=
   MeasureTheory.mellinRegularizedIntegral θ c_neg1 c_0 0
+
 /-- Definitional unfolding of `heatZetaDerivZero`. -/
 theorem heatZetaDerivZero_def (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
     heatZetaDerivZero θ c_neg1 c_0 = MeasureTheory.mellinRegularizedIntegral θ c_neg1 c_0 0 := rfl
+
 /-- Explicit split-integral formula for `heatZetaDerivZero`. -/
 theorem heatZetaDerivZero_eq_integral (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
     heatZetaDerivZero θ c_neg1 c_0 =
@@ -98,6 +102,7 @@ theorem heatZetaDerivZero_eq_integral (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
 /-- Real-valued regularized spectral zeta derivative `ζ'_{θ,ℝ}(0)` for `θ : ℝ → ℝ`. -/
 noncomputable def realHeatZetaDerivZero (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) : ℝ :=
   (heatZetaDerivZero (fun t ↦ (θ t : ℂ)) c_neg1 c_0).re
+
 /-- Definitional unfolding of `realHeatZetaDerivZero`. -/
 theorem realHeatZetaDerivZero_def (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
     realHeatZetaDerivZero θ c_neg1 c_0 =
@@ -106,6 +111,7 @@ theorem realHeatZetaDerivZero_def (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
 /-- Zeta-regularized determinant `det'_ζ(θ, c_neg1, c_0) = exp(-ζ'_{θ,ℝ}(0))`. -/
 noncomputable def zetaRegDet (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) : ℝ :=
   Real.exp (-realHeatZetaDerivZero θ c_neg1 c_0)
+
 /-- Definitional unfolding of `zetaRegDet`. -/
 theorem zetaRegDet_def (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
     zetaRegDet θ c_neg1 c_0 = Real.exp (-realHeatZetaDerivZero θ c_neg1 c_0) := rfl
@@ -114,17 +120,21 @@ theorem zetaRegDet_def (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
 @[simp, grind =] theorem heatSpectralZeta_zero (θ : ℝ → ℂ) (c_neg1 c_0 : ℂ) :
     heatSpectralZeta θ c_neg1 c_0 0 = c_0 := by
   rw [heatSpectralZeta_apply, MeasureTheory.mellinGammaZeta_zero, sub_zero]
+
 /-- The zero heat trace has identically vanishing `heatSpectralZeta`. -/
 @[simp, grind =] theorem heatSpectralZeta_zero_fun (s : ℂ) : heatSpectralZeta 0 0 0 s = 0 := by
   rw [heatSpectralZeta_apply, MeasureTheory.mellinGammaZeta_zero_fun]
+
 /-- The zero heat trace has vanishing regularized derivative at `s = 0`. -/
 @[simp, grind =] theorem heatZetaDerivZero_zero : heatZetaDerivZero 0 0 0 = 0 := by
   rw [heatZetaDerivZero_def, MeasureTheory.mellinRegularizedIntegral_zero]
+
 /-- `heatSpectralZeta` depends on `θ` only through its restriction to `(0, ∞)`. -/
 theorem heatSpectralZeta_congr_Ioi {θ₁ θ₂ : ℝ → ℂ} (h : EqOn θ₁ θ₂ (Ioi 0))
     (c_neg1 c_0 : ℂ) (s : ℂ) :
     heatSpectralZeta θ₁ c_neg1 c_0 s = heatSpectralZeta θ₂ c_neg1 c_0 s :=
   MeasureTheory.mellinGammaZeta_congr_Ioi h c_neg1 c_0 0 s
+
 /-- `heatZetaDerivZero` depends on `θ` only through its restriction to `(0, ∞)`. -/
 theorem heatZetaDerivZero_congr_Ioi {θ₁ θ₂ : ℝ → ℂ} (h : EqOn θ₁ θ₂ (Ioi 0))
     (c_neg1 c_0 : ℂ) :
@@ -526,13 +536,16 @@ theorem realHeatZetaDerivZero_sum {ι : Type*} (I : Finset ι) (θ : ι → ℝ 
 
 /-- Strict positivity of the zeta-regularized determinant `zetaRegDet`. -/
 theorem zetaRegDet_pos (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) : 0 < zetaRegDet θ c_neg1 c_0 := Real.exp_pos _
+
 /-- Nonvanishing of `zetaRegDet`. -/
 theorem zetaRegDet_ne_zero (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) : zetaRegDet θ c_neg1 c_0 ≠ 0 :=
   (zetaRegDet_pos θ c_neg1 c_0).ne'
+
 /-- Logarithm of `zetaRegDet` recovers `-realHeatZetaDerivZero`. -/
 @[simp, grind =] theorem log_zetaRegDet (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
     Real.log (zetaRegDet θ c_neg1 c_0) = -realHeatZetaDerivZero θ c_neg1 c_0 := by
   rw [zetaRegDet_def, Real.log_exp]
+
 /-- Real scalar multiplication of a heat trace raises `zetaRegDet` to the `r`-th power. -/
 theorem zetaRegDet_const_mul (r : ℝ) (θ : ℝ → ℝ) (c_neg1 c_0 : ℝ) :
     zetaRegDet (fun t ↦ r * θ t) (r * c_neg1) (r * c_0) = zetaRegDet θ c_neg1 c_0 ^ r := by
@@ -635,14 +648,18 @@ section SingleModeAndFiniteSpectrum
 
 /-- Heat kernel `t ↦ exp(-μ * t)` of a single positive eigenvalue `μ > 0`. -/
 noncomputable def singleModeHeat (μ : ℝ) (t : ℝ) : ℝ := Real.exp (-μ * t)
+
 /-- Function-level unfolding of `singleModeHeat`. -/
 theorem singleModeHeat_def (μ : ℝ) : singleModeHeat μ = fun t ↦ Real.exp (-μ * t) := rfl
+
 /-- Pointwise evaluation of `singleModeHeat`. -/
 @[grind =] theorem singleModeHeat_apply (μ : ℝ) (t : ℝ) :
     singleModeHeat μ t = Real.exp (-μ * t) := rfl
+
 /-- Evaluation of `singleModeHeat` at `t = 0` equals `1`. -/
 @[simp] theorem singleModeHeat_at_zero (μ : ℝ) : singleModeHeat μ 0 = 1 := by
   simp [singleModeHeat_apply]
+
 /-- Scaling the eigenvalue by `a` equals dilating `t` by `a` in `singleModeHeat`. -/
 theorem singleModeHeat_mul (a μ t : ℝ) : singleModeHeat (a * μ) t = singleModeHeat μ (a * t) := by
   simp only [singleModeHeat_apply]
@@ -809,19 +826,24 @@ theorem heatSpectralZeta_singleMode {μ : ℝ} (hμ : 0 < μ) {s : ℂ} (hs : 0 
 /-- Heat trace `t ↦ ∑ i : Fin n, exp(-Λ i * t)` of a finite spectrum `Λ : Fin n → ℝ`. -/
 noncomputable def finiteSpectrumHeat (n : ℕ) (Λ : Fin n → ℝ) (t : ℝ) : ℝ :=
   ∑ i : Fin n, Real.exp (-Λ i * t)
+
 /-- Function-level unfolding of `finiteSpectrumHeat`. -/
 theorem finiteSpectrumHeat_def (n : ℕ) (Λ : Fin n → ℝ) :
     finiteSpectrumHeat n Λ = fun t ↦ ∑ i : Fin n, Real.exp (-Λ i * t) := rfl
+
 /-- Pointwise evaluation of `finiteSpectrumHeat`. -/
 @[grind =] theorem finiteSpectrumHeat_apply (n : ℕ) (Λ : Fin n → ℝ) (t : ℝ) :
     finiteSpectrumHeat n Λ t = ∑ i : Fin n, Real.exp (-Λ i * t) := rfl
+
 /-- Decomposition of `finiteSpectrumHeat` as a sum of `singleModeHeat` kernels. -/
 theorem finiteSpectrumHeat_eq_sum_singleMode (n : ℕ) (Λ : Fin n → ℝ) (t : ℝ) :
     finiteSpectrumHeat n Λ t = ∑ i : Fin n, singleModeHeat (Λ i) t := rfl
+
 /-- An empty spectrum (`n = 0`) has identically zero heat trace. -/
 @[simp] theorem finiteSpectrumHeat_zero_modes (Λ : Fin 0 → ℝ) : finiteSpectrumHeat 0 Λ = 0 := by
   ext t
   simp [finiteSpectrumHeat_apply]
+
 /-- Evaluation of `heatSpectralZeta` for `finiteSpectrumHeat n Λ` at `s = 0` equals `(n : ℂ)`. -/
 theorem heatSpectralZeta_finiteSpectrum_zero (n : ℕ) (Λ : Fin n → ℝ) :
     heatSpectralZeta (fun t ↦ (finiteSpectrumHeat n Λ t : ℂ)) 0 n 0 = n :=
@@ -1057,8 +1079,10 @@ section WeylPoleWitnessesAndSharpness
 /-- Infinite-dimensional Weyl-pole model heat trace `θ_Weyl(t) = (t⁻¹ + 1) * exp(-t)` on `(0, ∞)`
 (`c_neg1 = 1, c_0 = 0`). -/
 noncomputable def weylPoleHeat (t : ℝ) : ℝ := (t⁻¹ + 1) * Real.exp (-t)
+
 /-- Function-level unfolding of `weylPoleHeat`. -/
 theorem weylPoleHeat_def : weylPoleHeat = fun t ↦ (t⁻¹ + 1) * Real.exp (-t) := rfl
+
 /-- Pointwise evaluation of `weylPoleHeat`. -/
 @[grind =] theorem weylPoleHeat_apply (t : ℝ) :
     weylPoleHeat t = (t⁻¹ + 1) * Real.exp (-t) := rfl
@@ -1066,11 +1090,14 @@ theorem weylPoleHeat_def : weylPoleHeat = fun t ↦ (t⁻¹ + 1) * Real.exp (-t)
 /-- Shifted Weyl-pole model heat trace `θ̃_Weyl(t) = (t⁻¹ + 2) * exp(-t)` (`c_neg1 = 1, c_0 = 1`).
 -/
 noncomputable def shiftedWeylPoleHeat (t : ℝ) : ℝ := (t⁻¹ + 2) * Real.exp (-t)
+
 /-- Function-level unfolding of `shiftedWeylPoleHeat`. -/
 theorem shiftedWeylPoleHeat_def : shiftedWeylPoleHeat = fun t ↦ (t⁻¹ + 2) * Real.exp (-t) := rfl
+
 /-- Pointwise evaluation of `shiftedWeylPoleHeat`. -/
 @[grind =] theorem shiftedWeylPoleHeat_apply (t : ℝ) :
     shiftedWeylPoleHeat t = (t⁻¹ + 2) * Real.exp (-t) := rfl
+
 /-- Decomposition of `shiftedWeylPoleHeat` as `weylPoleHeat + singleModeHeat 1`. -/
 theorem shiftedWeylPoleHeat_eq_add :
     shiftedWeylPoleHeat = weylPoleHeat + singleModeHeat 1 := by

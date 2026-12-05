@@ -392,14 +392,19 @@ def beamModeCoeff (d : ℕ) (w : BeamL2Space d) (n : ℕ) : EuclideanSpace ℝ (
 
 @[simp, grind =] theorem beamModeCoeff_apply (d : ℕ) (w : BeamL2Space d) (n : ℕ) (i : Fin d) :
     beamModeCoeff d w n i = intervalNegOneOneSineBasis.repr (beamL2CoordL d i w) n := by rfl
+
 @[simp, grind =] theorem beamModeCoeff_zero (d : ℕ) (n : ℕ) :
     beamModeCoeff d (0 : BeamL2Space d) n = 0 := by ext i; simp
+
 @[simp, grind =] theorem beamModeCoeff_add (d : ℕ) (w₁ w₂ : BeamL2Space d) (n : ℕ) :
     beamModeCoeff d (w₁ + w₂) n = beamModeCoeff d w₁ n + beamModeCoeff d w₂ n := by ext i; simp
+
 @[simp, grind =] theorem beamModeCoeff_neg (d : ℕ) (w : BeamL2Space d) (n : ℕ) :
     beamModeCoeff d (-w) n = -beamModeCoeff d w n := by ext i; simp
+
 @[simp, grind =] theorem beamModeCoeff_sub (d : ℕ) (w₁ w₂ : BeamL2Space d) (n : ℕ) :
     beamModeCoeff d (w₁ - w₂) n = beamModeCoeff d w₁ n - beamModeCoeff d w₂ n := by ext i; simp
+
 @[simp, grind =] theorem beamModeCoeff_smul (d : ℕ) (c : ℝ) (w : BeamL2Space d) (n : ℕ) :
     beamModeCoeff d (c • w) n = c • beamModeCoeff d w n := by ext i; simp
 
@@ -805,11 +810,15 @@ instance instSMulReal : SMul ℝ (PinnedBeamEnergy A d) :=
     fun hA ↦ by rw [u.eq_zero_of_nonpos hA, smul_zero]⟩⟩
 
 @[simp, grind =] theorem toL2_zero : (0 : PinnedBeamEnergy A d).toL2 = 0 := by rfl
+
 @[simp, grind =] theorem toL2_add (u v : PinnedBeamEnergy A d) :
     (u + v).toL2 = u.toL2 + v.toL2 := by rfl
+
 @[simp, grind =] theorem toL2_neg (u : PinnedBeamEnergy A d) : (-u).toL2 = -u.toL2 := by rfl
+
 @[simp, grind =] theorem toL2_sub (u v : PinnedBeamEnergy A d) :
     (u - v).toL2 = u.toL2 - v.toL2 := by rfl
+
 @[simp, grind =] theorem toL2_smul (c : ℝ) (u : PinnedBeamEnergy A d) :
     (c • u).toL2 = c • u.toL2 := by rfl
 

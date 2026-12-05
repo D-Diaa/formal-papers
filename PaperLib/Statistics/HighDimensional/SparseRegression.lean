@@ -87,6 +87,7 @@ variable {J : Type*}
 
 /-- Active-set $\ell_1$ seminorm $\|v_S\|_1 = \sum_{j \in S} |v_j|$ over $S \subseteq J$. -/
 @[expose] noncomputable def vecL1NormOn (S : Finset J) (v : J → ℝ) : ℝ := ∑ j ∈ S, |v j|
+
 /-- Definitional unfolding of `PaperLib.Matrix.vecL1NormOn`. -/
 lemma vecL1NormOn_def (S : Finset J) (v : J → ℝ) : vecL1NormOn S v = ∑ j ∈ S, |v j| := rfl
 
@@ -353,6 +354,7 @@ variable {M J : Type*} [Fintype M]
 -/
 @[expose] noncomputable def empiricalGram (X : Matrix M J ℝ) : Matrix J J ℝ :=
   (1 / (Fintype.card M : ℝ)) • (Xᵀ * X)
+
 /-- Definitional unfolding of `PaperLib.Matrix.empiricalGram`. -/
 lemma empiricalGram_def (X : Matrix M J ℝ) :
     empiricalGram X = (1 / (Fintype.card M : ℝ)) • (Xᵀ * X) := rfl
@@ -696,6 +698,7 @@ theorem HasBoundedMutualCoherence.hasRestrictedEigenvalue {X : Matrix M J ℝ} {
       μ * ((1 + α) ^ 2 * S.card * vecL2NormSq Δ) :=
     mul_le_mul_of_nonneg_left (by linarith [vecL2NormSq_nonneg Δ]) hCoh.nonneg
   linarith
+
 private lemma empiricalNoiseInner_le_of_dual_bound {X : Matrix M J ℝ} {w : M → ℝ} {c : ℝ}
     (hDual : ∀ j : J, |(1 / (Fintype.card M : ℝ)) * ∑ i : M, w i * X i j| ≤ c) (Δ : J → ℝ) :
     (1 / (Fintype.card M : ℝ)) * ∑ i : M, w i * X.mulVec Δ i ≤ c * vecL1Norm Δ := by
@@ -720,6 +723,7 @@ section ConcreteDesignWitnesses
 $X = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 1 \end{pmatrix} \in \mathbb{R}^{2 \times 3}$. -/
 @[expose] def overparamDesign : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ (j = 1 ∨ j = 2)) then 1 else 0
+
 /-- Definitional unfolding of `PaperLib.Matrix.overparamDesign`. -/
 lemma overparamDesign_def :
     overparamDesign = Matrix.of fun (i : Fin 2) (j : Fin 3) ↦
@@ -781,6 +785,7 @@ theorem overparamDesign_hasRestrictedEigenvalue_singleton_zero (α : ℝ) :
   rw [overparamDesign_designNormSq, vecL2NormSq_def, Fin.sum_univ_three, div_mul_eq_mul_div,
     one_mul, div_le_iff₀ (by positivity : (0 : ℝ) < 2 * (1 + α ^ 2))]
   nlinarith [show 0 ≤ (1 + α ^ 2) * (Δ 1 + Δ 2) ^ 2 by positivity]
+
 private lemma overparamKernelVec_mem_cone_one {α : ℝ} (hα : 1 ≤ α) :
     overparamKernelVec ∈ compatibilityCone ({1} : Finset (Fin 3)) α := by
   rw [mem_compatibilityCone_iff, vecL1NormCompl_def, vecL1Norm_def, vecL1NormOn_def]
@@ -796,6 +801,7 @@ theorem not_overparamDesign_hasRestrictedEigenvalue_singleton_one {α κ : ℝ}
     simp [vecL2NormSq, Fin.sum_univ_three, overparamKernelVec]; norm_num
   rw [designNormSq_eq_zero_iff.mpr overparamDesign_mulVec_overparamKernelVec, h_l2] at h_ineq
   linarith
+
 /-- On $\{1\}$ with $\alpha \ge 1$, `overparamDesign` fails compatibility for all $\phi > 0$. -/
 lemma not_overparamDesign_hasCompatibilityCondition_singleton_one {α φ : ℝ}
     (hα : 1 ≤ α) (hφ : 0 < φ) : ¬ HasCompatibilityCondition overparamDesign {1} α φ := by
@@ -805,6 +811,7 @@ lemma not_overparamDesign_hasCompatibilityCondition_singleton_one {α φ : ℝ}
     simp [vecL1NormOn, overparamKernelVec]
   rw [designNormSq_eq_zero_iff.mpr overparamDesign_mulVec_overparamKernelVec, h_l1] at h_ineq
   linarith
+
 /-- `overparamDesign` fails the order-$2$ restricted isometry property for every $\delta < 1$. -/
 lemma not_overparamDesign_hasRestrictedIsometry_two {δ : ℝ} (hδ : δ < 1) :
     ¬ HasRestrictedIsometry overparamDesign 2 δ := by
@@ -816,11 +823,13 @@ lemma not_overparamDesign_hasRestrictedIsometry_two {δ : ℝ} (hδ : δ < 1) :
     simp [vecL2NormSq, Fin.sum_univ_three, overparamKernelVec]; norm_num
   rw [designNormSq_eq_zero_iff.mpr overparamDesign_mulVec_overparamKernelVec, h_l2] at h_lower
   linarith
+
 /-- `overparamDesign` fails unit-column bounded mutual coherence for every $\mu \in \mathbb{R}$. -/
 lemma not_overparamDesign_hasBoundedMutualCoherence (μ : ℝ) :
     ¬ HasBoundedMutualCoherence overparamDesign μ := fun hCoh ↦ by
   have h00 := hCoh.diag_eq_one 0
   simp [empiricalGram_apply, overparamDesign] at h00
+
 /-- The all-ones vector is not a Lasso minimizer for `overparamDesign` at $y = 0, \lambda = 1$. -/
 lemma not_overparamDesign_isLassoMinimizer_zero_one :
     ¬ IsLassoMinimizer overparamDesign 0 1 (fun _ ↦ 1) := fun hMin ↦ by
@@ -845,14 +854,17 @@ theorem hadamardTwo_hasBoundedMutualCoherence_zero :
   · fin_cases j <;> fin_cases k <;>
       [exact False.elim (hjk rfl); simp [empiricalGram_apply, Fin.sum_univ_two, hadamardTwo];
        simp [empiricalGram_apply, Fin.sum_univ_two, hadamardTwo]; exact False.elim (hjk rfl)]
+
 /-- `hadamardTwo` satisfies restricted isometry of every order $s$ with constant $\delta = 0$. -/
 lemma hadamardTwo_hasRestrictedIsometry_zero (s : ℕ) :
     HasRestrictedIsometry hadamardTwo s 0 := by
   simpa using hadamardTwo_hasBoundedMutualCoherence_zero.hasRestrictedIsometry s
+
 /-- `hadamardTwo` satisfies restricted eigenvalue curvature $\kappa = 1$ on every $(S, \alpha)$. -/
 lemma hadamardTwo_hasRestrictedEigenvalue_one (S : Finset (Fin 2)) (α : ℝ) :
     HasRestrictedEigenvalue hadamardTwo S α 1 := by
   simpa using hadamardTwo_hasBoundedMutualCoherence_zero.hasRestrictedEigenvalue S α
+
 /-- `hadamardTwo` satisfies the compatibility condition on every $(S, \alpha)$ with $\phi = 1$. -/
 lemma hadamardTwo_hasCompatibilityCondition_one (S : Finset (Fin 2)) (α : ℝ) :
     HasCompatibilityCondition hadamardTwo S α 1 :=

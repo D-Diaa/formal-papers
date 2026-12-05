@@ -95,9 +95,11 @@ variable {k : Type*} [CommRing k] {H : ℕ → Type*} [∀ n, AddCommGroup (H n)
 
 /-- Identity graded section homomorphism on `M`. -/
 def id : GradedSectionHom k H M M := ⟨fun _ ↦ LinearMap.id, fun _ _ _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of the identity graded section homomorphism `GradedSectionHom.id`. -/
 theorem id_def : (id : GradedSectionHom k H M M) = ⟨fun _ ↦ LinearMap.id, fun _ _ _ _ ↦ rfl⟩ := by
   rfl
+
 /-- Evaluation of the identity graded section homomorphism in degree `m`. -/
 @[simp, grind =] theorem id_hom_apply (m : ℤ) (x : M m) :
     (id : GradedSectionHom k H M M).hom m x = x := by rfl
@@ -106,19 +108,24 @@ theorem id_def : (id : GradedSectionHom k H M M) = ⟨fun _ ↦ LinearMap.id, fu
 def comp (Ψ : GradedSectionHom k H M₂ M₃) (Φ : GradedSectionHom k H M₁ M₂) :
     GradedSectionHom k H M₁ M₃ :=
   ⟨fun m ↦ (Ψ.hom m).comp (Φ.hom m), fun n m s x ↦ by simp [Φ.map_hmul, Ψ.map_hmul]⟩
+
 /-- Degree-wise unfolding of `GradedSectionHom.comp`. -/
 theorem comp_def (Ψ : GradedSectionHom k H M₂ M₃) (Φ : GradedSectionHom k H M₁ M₂) :
     (Ψ.comp Φ).hom = fun m ↦ (Ψ.hom m).comp (Φ.hom m) := by rfl
+
 /-- Evaluation of a composite graded section homomorphism in degree `m`. -/
 @[simp, grind =] theorem comp_hom_apply (Ψ : GradedSectionHom k H M₂ M₃)
     (Φ : GradedSectionHom k H M₁ M₂) (m : ℤ) (x : M₁ m) :
     (Ψ.comp Φ).hom m x = Ψ.hom m (Φ.hom m x) := by rfl
+
 /-- Left identity law for composition of graded section homomorphisms. -/
 @[simp, grind =] theorem id_comp (Φ : GradedSectionHom k H M₁ M₂) :
     (id : GradedSectionHom k H M₂ M₂).comp Φ = Φ := by ext m x; rfl
+
 /-- Right identity law for composition of graded section homomorphisms. -/
 @[simp, grind =] theorem comp_id (Φ : GradedSectionHom k H M₁ M₂) :
     Φ.comp (id : GradedSectionHom k H M₁ M₁) = Φ := by ext m x; rfl
+
 /-- Associativity of composition of graded section homomorphisms. -/
 theorem comp_assoc (Θ : GradedSectionHom k H M₃ F) (Ψ : GradedSectionHom k H M₂ M₃)
     (Φ : GradedSectionHom k H M₁ M₂) : (Θ.comp Ψ).comp Φ = Θ.comp (Ψ.comp Φ) := by ext m x; rfl
@@ -126,19 +133,24 @@ theorem comp_assoc (Θ : GradedSectionHom k H M₃ F) (Ψ : GradedSectionHom k H
 /-- Direct-sum `k`-linear map `(⨁ m, M m) →ₗ[k] (⨁ m, F m)` induced by `Φ`. -/
 def directSumMap (Φ : GradedSectionHom k H M F) : (⨁ m : ℤ, M m) →ₗ[k] (⨁ m : ℤ, F m) :=
   DirectSum.lmap Φ.hom
+
 /-- Definitional unfolding of `GradedSectionHom.directSumMap`. -/
 theorem directSumMap_def (Φ : GradedSectionHom k H M F) :
     Φ.directSumMap = DirectSum.lmap Φ.hom := by rfl
+
 /-- Degree-`m` component of `Φ.directSumMap x`. -/
 @[simp, grind =] theorem directSumMap_apply (Φ : GradedSectionHom k H M F) (x : ⨁ m : ℤ, M m)
     (m : ℤ) : Φ.directSumMap x m = Φ.hom m (x m) := by rfl
+
 /-- Action of `Φ.directSumMap` on a single homogeneous summand `DirectSum.lof`. -/
 @[simp, grind =] theorem directSumMap_lof (Φ : GradedSectionHom k H M F) (m : ℤ) (x : M m) :
     Φ.directSumMap (DirectSum.lof k ℤ M m x) = DirectSum.lof k ℤ F m (Φ.hom m x) :=
   DirectSum.lmap_lof Φ.hom m x
+
 /-- The direct-sum linear map of `GradedSectionHom.id` is `LinearMap.id`. -/
 @[simp, grind =] theorem directSumMap_id :
     (id : GradedSectionHom k H M M).directSumMap = LinearMap.id := DirectSum.lmap_id
+
 /-- `GradedSectionHom.directSumMap` preserves composition. -/
 @[simp, grind =] theorem directSumMap_comp (Ψ : GradedSectionHom k H M₂ M₃)
     (Φ : GradedSectionHom k H M₁ M₂) :
@@ -146,28 +158,36 @@ theorem directSumMap_def (Φ : GradedSectionHom k H M F) :
 
 /-- Zero graded section homomorphism. -/
 instance instZero : Zero (GradedSectionHom k H M F) := ⟨⟨0, fun _ _ _ _ ↦ by simp⟩⟩
+
 /-- Pointwise sum of graded section homomorphisms. -/
 instance instAdd : Add (GradedSectionHom k H M F) :=
   ⟨fun Φ Ψ ↦ ⟨Φ.hom + Ψ.hom, fun n m s x ↦ by simp [Φ.map_hmul, Ψ.map_hmul]⟩⟩
+
 /-- Pointwise negation of a graded section homomorphism. -/
 instance instNeg : Neg (GradedSectionHom k H M F) :=
   ⟨fun Φ ↦ ⟨-Φ.hom, fun n m s x ↦ by simp [Φ.map_hmul]⟩⟩
+
 /-- Pointwise difference of graded section homomorphisms. -/
 instance instSub : Sub (GradedSectionHom k H M F) :=
   ⟨fun Φ Ψ ↦ ⟨Φ.hom - Ψ.hom, fun n m s x ↦ by simp [Φ.map_hmul, Ψ.map_hmul]⟩⟩
+
 /-- Pointwise `ℕ`-action on graded section homomorphisms. -/
 instance instSMulNat : SMul ℕ (GradedSectionHom k H M F) :=
   ⟨fun r Φ ↦ ⟨r • Φ.hom, fun n m s x ↦ by simp [Φ.map_hmul]⟩⟩
+
 /-- Pointwise `ℤ`-action on graded section homomorphisms. -/
 instance instSMulInt : SMul ℤ (GradedSectionHom k H M F) :=
   ⟨fun r Φ ↦ ⟨r • Φ.hom, fun n m s x ↦ by simp [Φ.map_hmul]⟩⟩
+
 /-- Pointwise `k`-scalar action on graded section homomorphisms. -/
 instance instSMul : SMul k (GradedSectionHom k H M F) :=
   ⟨fun c Φ ↦ ⟨c • Φ.hom, fun n m s x ↦ by simp [Φ.map_hmul]⟩⟩
+
 /-- Pointwise additive commutative group structure on `GradedSectionHom k H M F`. -/
 instance instAddCommGroup : AddCommGroup (GradedSectionHom k H M F) :=
   Function.Injective.addCommGroup hom (fun _ _ ↦ GradedSectionHom.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Pointwise `k`-module structure on `GradedSectionHom k H M F`. -/
 instance instModule : Module k (GradedSectionHom k H M F) :=
   Function.Injective.module k ⟨⟨hom, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ GradedSectionHom.ext)
@@ -176,15 +196,19 @@ instance instModule : Module k (GradedSectionHom k H M F) :=
 /-- Degree-`m` evaluation of the zero graded section homomorphism. -/
 @[simp, grind =] theorem zero_hom_apply (m : ℤ) (x : M m) :
     (0 : GradedSectionHom k H M F).hom m x = 0 := by rfl
+
 /-- Degree-`m` evaluation of the sum of two graded section homomorphisms. -/
 @[simp, grind =] theorem add_hom_apply (Φ Ψ : GradedSectionHom k H M F) (m : ℤ) (x : M m) :
     (Φ + Ψ).hom m x = Φ.hom m x + Ψ.hom m x := by rfl
+
 /-- Degree-`m` evaluation of the negation of a graded section homomorphism. -/
 @[simp, grind =] theorem neg_hom_apply (Φ : GradedSectionHom k H M F) (m : ℤ) (x : M m) :
     (-Φ).hom m x = -Φ.hom m x := by rfl
+
 /-- Degree-`m` evaluation of the difference of two graded section homomorphisms. -/
 @[simp, grind =] theorem sub_hom_apply (Φ Ψ : GradedSectionHom k H M F) (m : ℤ) (x : M m) :
     (Φ - Ψ).hom m x = Φ.hom m x - Ψ.hom m x := by rfl
+
 /-- Degree-`m` evaluation of a scalar multiple of a graded section homomorphism. -/
 @[simp, grind =] theorem smul_hom_apply (c : k) (Φ : GradedSectionHom k H M F) (m : ℤ) (x : M m) :
     (c • Φ).hom m x = c • Φ.hom m x := by rfl
@@ -204,22 +228,27 @@ variable {k : Type*} [CommRing k] {H : ℕ → Type*} [∀ n, AddCommGroup (H n)
 /-- Underlying forward `GradedSectionHom` of a `GradedSectionEquiv`. -/
 def toHom (E : GradedSectionEquiv k H M F) : GradedSectionHom k H M F :=
   ⟨fun m ↦ (E.equiv m).toLinearMap, E.map_hmul⟩
+
 /-- Definitional unfolding of `GradedSectionEquiv.toHom`. -/
 theorem toHom_def (E : GradedSectionEquiv k H M F) :
     E.toHom = ⟨fun m ↦ (E.equiv m).toLinearMap, E.map_hmul⟩ := by rfl
+
 /-- Degree-`m` evaluation of `E.toHom`. -/
 @[simp, grind =] theorem toHom_hom_apply (E : GradedSectionEquiv k H M F) (m : ℤ) (x : M m) :
     E.toHom.hom m x = E.equiv m x := by rfl
 
 /-- Reflexive graded section equivalence on `M`. -/
 def refl : GradedSectionEquiv k H M M := ⟨fun _ ↦ LinearEquiv.refl k _, fun _ _ _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `GradedSectionEquiv.refl`. -/
 theorem refl_def :
     (refl : GradedSectionEquiv k H M M) = ⟨fun _ ↦ LinearEquiv.refl k _, fun _ _ _ _ ↦ rfl⟩ := by
   rfl
+
 /-- Degree-`m` evaluation of `GradedSectionEquiv.refl`. -/
 @[simp, grind =] theorem refl_equiv_apply (m : ℤ) (x : M m) :
     (refl : GradedSectionEquiv k H M M).equiv m x = x := by rfl
+
 /-- The underlying homomorphism of `GradedSectionEquiv.refl` is `GradedSectionHom.id`. -/
 @[simp, grind =] theorem refl_toHom :
     (refl : GradedSectionEquiv k H M M).toHom = GradedSectionHom.id := by ext m x; rfl
@@ -228,12 +257,15 @@ theorem refl_def :
 def symm (E : GradedSectionEquiv k H M F) : GradedSectionEquiv k H F M :=
   ⟨fun m ↦ (E.equiv m).symm, fun n m s y ↦ (E.equiv ((n : ℤ) + m)).injective <| by
     rw [LinearEquiv.apply_symm_apply, E.map_hmul, LinearEquiv.apply_symm_apply]⟩
+
 /-- Degree-wise unfolding of `GradedSectionEquiv.symm`. -/
 theorem symm_def (E : GradedSectionEquiv k H M F) : E.symm.equiv = fun m ↦ (E.equiv m).symm := by
   rfl
+
 /-- Degree-`m` evaluation of `E.symm`. -/
 @[simp, grind =] theorem symm_equiv_apply (E : GradedSectionEquiv k H M F) (m : ℤ) (y : F m) :
     E.symm.equiv m y = (E.equiv m).symm y := by rfl
+
 /-- Taking the inverse of a `GradedSectionEquiv` twice returns the original equivalence. -/
 @[simp, grind =] theorem symm_symm (E : GradedSectionEquiv k H M F) : E.symm.symm = E := by
   ext m x; rfl
@@ -242,21 +274,26 @@ theorem symm_def (E : GradedSectionEquiv k H M F) : E.symm.equiv = fun m ↦ (E.
 def trans (E₁ : GradedSectionEquiv k H M₁ M₂) (E₂ : GradedSectionEquiv k H M₂ M₃) :
     GradedSectionEquiv k H M₁ M₃ :=
   ⟨fun m ↦ (E₁.equiv m).trans (E₂.equiv m), fun n m s x ↦ by simp [E₁.map_hmul, E₂.map_hmul]⟩
+
 /-- Degree-wise unfolding of `GradedSectionEquiv.trans`. -/
 theorem trans_def (E₁ : GradedSectionEquiv k H M₁ M₂) (E₂ : GradedSectionEquiv k H M₂ M₃) :
     (E₁.trans E₂).equiv = fun m ↦ (E₁.equiv m).trans (E₂.equiv m) := by rfl
+
 /-- Degree-`m` evaluation of a composite `GradedSectionEquiv`. -/
 @[simp, grind =] theorem trans_equiv_apply (E₁ : GradedSectionEquiv k H M₁ M₂)
     (E₂ : GradedSectionEquiv k H M₂ M₃) (m : ℤ) (x : M₁ m) :
     (E₁.trans E₂).equiv m x = E₂.equiv m (E₁.equiv m x) := by rfl
+
 /-- `GradedSectionEquiv.toHom` sends `E₁.trans E₂` to `E₂.toHom.comp E₁.toHom`. -/
 @[simp, grind =] theorem trans_toHom (E₁ : GradedSectionEquiv k H M₁ M₂)
     (E₂ : GradedSectionEquiv k H M₂ M₃) : (E₁.trans E₂).toHom = E₂.toHom.comp E₁.toHom := by
   ext m x; rfl
+
 /-- Composing `E.symm.toHom` with `E.toHom` yields `GradedSectionHom.id`. -/
 @[simp, grind =] theorem symm_comp_toHom (E : GradedSectionEquiv k H M F) :
     E.symm.toHom.comp E.toHom = GradedSectionHom.id := by
   ext m x; exact (E.equiv m).symm_apply_apply x
+
 /-- Composing `E.toHom` with `E.symm.toHom` yields `GradedSectionHom.id`. -/
 @[simp, grind =] theorem toHom_comp_symm (E : GradedSectionEquiv k H M F) :
     E.toHom.comp E.symm.toHom = GradedSectionHom.id := by
@@ -269,16 +306,20 @@ def toDirectSumLinearEquiv (E : GradedSectionEquiv k H M F) : (⨁ m : ℤ, M m)
       rw [← GradedSectionHom.directSumMap_comp, toHom_comp_symm, GradedSectionHom.directSumMap_id])
     (by
       rw [← GradedSectionHom.directSumMap_comp, symm_comp_toHom, GradedSectionHom.directSumMap_id])
+
 /-- Underlying linear map of `E.toDirectSumLinearEquiv` equals `E.toHom.directSumMap`. -/
 theorem toDirectSumLinearEquiv_def (E : GradedSectionEquiv k H M F) :
     E.toDirectSumLinearEquiv.toLinearMap = E.toHom.directSumMap := by rfl
+
 /-- Degree-`m` component of `E.toDirectSumLinearEquiv x`. -/
 @[simp, grind =] theorem toDirectSumLinearEquiv_apply (E : GradedSectionEquiv k H M F)
     (x : ⨁ m : ℤ, M m) (m : ℤ) : E.toDirectSumLinearEquiv x m = E.equiv m (x m) := by rfl
+
 /-- Action of `E.toDirectSumLinearEquiv` on a homogeneous summand `DirectSum.lof`. -/
 @[simp, grind =] theorem toDirectSumLinearEquiv_lof (E : GradedSectionEquiv k H M F) (m : ℤ)
     (x : M m) : E.toDirectSumLinearEquiv (DirectSum.lof k ℤ M m x) =
       DirectSum.lof k ℤ F m (E.equiv m x) := E.toHom.directSumMap_lof m x
+
 /-- Inverse of `E.toDirectSumLinearEquiv` equals `E.symm.toDirectSumLinearEquiv`. -/
 @[simp, grind =] theorem toDirectSumLinearEquiv_symm (E : GradedSectionEquiv k H M F) :
     E.toDirectSumLinearEquiv.symm = E.symm.toDirectSumLinearEquiv := by rfl
@@ -293,6 +334,7 @@ variable (k : Type*) [CommRing k] (H : ℕ → Type*) [∀ n, AddCommGroup (H n)
 def IsHighDegreeTorsionFree (N₀ : ℤ) : Prop :=
   ∀ (m : ℤ) (x : M m), (∀ n : ℕ, N₀ ≤ (n : ℤ) + m → ∀ s : H n,
     GradedSectionAction.hmul (k := k) (H := H) n m s x = 0) → x = 0
+
 /-- Characterization of `IsHighDegreeTorsionFree k H M N₀` by its defining implication. -/
 @[grind =] theorem isHighDegreeTorsionFree_iff {N₀ : ℤ} :
     IsHighDegreeTorsionFree k H M N₀ ↔ ∀ (m : ℤ) (x : M m),
@@ -303,6 +345,7 @@ def IsHighDegreeTorsionFree (N₀ : ℤ) : Prop :=
 def IsIrrelevantTorsionFree : Prop :=
   ∀ (m : ℤ) (x : M m) (n₀ : ℕ), 0 < n₀ →
     (∀ n ≥ n₀, ∀ s : H n, GradedSectionAction.hmul (k := k) (H := H) n m s x = 0) → x = 0
+
 /-- Characterization of `IsIrrelevantTorsionFree k H M` by its defining implication. -/
 @[grind =] theorem isIrrelevantTorsionFree_iff : IsIrrelevantTorsionFree k H M ↔
     ∀ (m : ℤ) (x : M m) (n₀ : ℕ), 0 < n₀ →
@@ -322,6 +365,7 @@ def IsIrrelevantClosed (Φ : GradedSectionHom k H M F) : Prop :=
   ∀ (m : ℤ) (y : F m) (n₀ : ℕ), 0 < n₀ →
     (∀ n ≥ n₀, ∀ s : H n, GradedSectionAction.hmul (k := k) (H := H) n m s y ∈
       LinearMap.range (Φ.hom ((n : ℤ) + m))) → y ∈ LinearMap.range (Φ.hom m)
+
 /-- Characterization of `Φ.IsIrrelevantClosed` by its defining range condition. -/
 @[grind =] theorem isIrrelevantClosed_iff {Φ : GradedSectionHom k H M F} :
     Φ.IsIrrelevantClosed ↔ ∀ (m : ℤ) (y : F m) (n₀ : ℕ), 0 < n₀ →
@@ -331,6 +375,7 @@ def IsIrrelevantClosed (Φ : GradedSectionHom k H M F) : Prop :=
 /-- **Asymptotic isomorphism** predicate (`Φ.hom m` bijective for all `m ≥ m₀`). -/
 def IsAsymptoticIso (Φ : GradedSectionHom k H M F) : Prop :=
   ∃ m₀ : ℤ, ∀ m ≥ m₀, Function.Bijective (Φ.hom m)
+
 /-- Characterization of `Φ.IsAsymptoticIso` as eventual degree-wise bijectivity. -/
 @[grind =] theorem isAsymptoticIso_iff {Φ : GradedSectionHom k H M F} :
     Φ.IsAsymptoticIso ↔ ∃ m₀ : ℤ, ∀ m ≥ m₀, Function.Bijective (Φ.hom m) := Iff.rfl
@@ -338,6 +383,7 @@ def IsAsymptoticIso (Φ : GradedSectionHom k H M F) : Prop :=
 /-- **Saturated section homomorphism** (`S_+`-torsion-free source, `S_+`-closed, asymptotic iso). -/
 def IsSaturatedHom (Φ : GradedSectionHom k H M F) : Prop :=
   IsIrrelevantTorsionFree k H M ∧ Φ.IsIrrelevantClosed ∧ Φ.IsAsymptoticIso
+
 /-- Characterization of `Φ.IsSaturatedHom` as torsion-free source, closed, and asymptotic iso. -/
 @[grind =] theorem isSaturatedHom_iff {Φ : GradedSectionHom k H M F} :
     Φ.IsSaturatedHom ↔ IsIrrelevantTorsionFree k H M ∧ Φ.IsIrrelevantClosed ∧ Φ.IsAsymptoticIso :=
@@ -422,13 +468,16 @@ theorem bijective_hom {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) 
 noncomputable def toEquiv {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) :
     GradedSectionEquiv k H M F :=
   ⟨fun m ↦ LinearEquiv.ofBijective (Φ.hom m) (hΦ.bijective_hom m), Φ.map_hmul⟩
+
 /-- Definitional unfolding of `IsSaturatedHom.toEquiv`. -/
 theorem toEquiv_def {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) :
     hΦ.toEquiv = ⟨fun m ↦ LinearEquiv.ofBijective (Φ.hom m) (hΦ.bijective_hom m), Φ.map_hmul⟩ := by
   rfl
+
 /-- The underlying homomorphism of `hΦ.toEquiv` recovers `Φ`. -/
 @[simp, grind =] theorem toEquiv_toHom {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) :
     hΦ.toEquiv.toHom = Φ := by ext m x; rfl
+
 /-- Degree-`m` evaluation of `hΦ.toEquiv` agrees with `Φ.hom m`. -/
 @[simp, grind =] theorem toEquiv_equiv_apply {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom)
     (m : ℤ) (x : M m) : hΦ.toEquiv.equiv m x = Φ.hom m x := by rfl
@@ -436,6 +485,7 @@ theorem toEquiv_def {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) :
 /-- Direct-sum `k`-linear equivalence `(⨁ m, M m) ≃ₗ[k] (⨁ m, F m)` induced by `hΦ`. -/
 noncomputable def toDirectSumLinearEquiv {Φ : GradedSectionHom k H M F} (hΦ : Φ.IsSaturatedHom) :
     (⨁ m : ℤ, M m) ≃ₗ[k] (⨁ m : ℤ, F m) := hΦ.toEquiv.toDirectSumLinearEquiv
+
 /-- Action of `hΦ.toDirectSumLinearEquiv` on a homogeneous summand `DirectSum.lof`. -/
 @[simp, grind =] theorem toDirectSumLinearEquiv_lof {Φ : GradedSectionHom k H M F}
     (hΦ : Φ.IsSaturatedHom) (m : ℤ) (x : M m) :
@@ -450,10 +500,12 @@ theorem isIrrelevantTorsionFree_target {Φ : GradedSectionHom k H M F} (hΦ : Φ
 noncomputable def intertwiningEquiv {Φ₁ : GradedSectionHom k H M₁ F}
     {Φ₂ : GradedSectionHom k H M₂ F} (hΦ₁ : Φ₁.IsSaturatedHom) (hΦ₂ : Φ₂.IsSaturatedHom) :
     GradedSectionEquiv k H M₁ M₂ := hΦ₁.toEquiv.trans hΦ₂.toEquiv.symm
+
 /-- Definitional unfolding of `IsSaturatedHom.intertwiningEquiv`. -/
 theorem intertwiningEquiv_def {Φ₁ : GradedSectionHom k H M₁ F}
     {Φ₂ : GradedSectionHom k H M₂ F} (hΦ₁ : Φ₁.IsSaturatedHom) (hΦ₂ : Φ₂.IsSaturatedHom) :
     intertwiningEquiv hΦ₁ hΦ₂ = hΦ₁.toEquiv.trans hΦ₂.toEquiv.symm := by rfl
+
 /-- Degree-`m` evaluation of `intertwiningEquiv hΦ₁ hΦ₂`. -/
 @[simp, grind =] theorem intertwiningEquiv_equiv_apply {Φ₁ : GradedSectionHom k H M₁ F}
     {Φ₂ : GradedSectionHom k H M₂ F} (hΦ₁ : Φ₁.IsSaturatedHom) (hΦ₂ : Φ₂.IsSaturatedHom)
@@ -461,6 +513,7 @@ theorem intertwiningEquiv_def {Φ₁ : GradedSectionHom k H M₁ F}
     (intertwiningEquiv hΦ₁ hΦ₂).equiv m x = (hΦ₂.toEquiv.equiv m).symm (Φ₁.hom m x) := by
   rw [intertwiningEquiv_def, GradedSectionEquiv.trans_equiv_apply,
     GradedSectionEquiv.symm_equiv_apply, toEquiv_equiv_apply]
+
 /-- `intertwiningEquiv hΦ₁ hΦ₂` intertwines `Φ₁` and `Φ₂`. -/
 @[simp, grind =] theorem comp_intertwiningEquiv_toHom {Φ₁ : GradedSectionHom k H M₁ F}
     {Φ₂ : GradedSectionHom k H M₂ F} (hΦ₁ : Φ₁.IsSaturatedHom) (hΦ₂ : Φ₂.IsSaturatedHom) :
@@ -494,13 +547,16 @@ variable {k : Type*} [CommRing k]
 and `A n = ⊤` for all sufficiently large `n : ℕ`. -/
 def IsAsymptoticallyFull {H : ℕ → Type*} [∀ n, AddCommGroup (H n)] [∀ n, Module k (H n)]
     (A : ∀ n : ℕ, Submodule k (H n)) : Prop := A 0 = ⊤ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, A n = ⊤
+
 /-- Characterization of `IsAsymptoticallyFull A` as fullness in degree `0` and large degrees. -/
 @[grind =] theorem isAsymptoticallyFull_iff {H : ℕ → Type*} [∀ n, AddCommGroup (H n)]
     [∀ n, Module k (H n)] {A : ∀ n : ℕ, Submodule k (H n)} :
     IsAsymptoticallyFull A ↔ A 0 = ⊤ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, A n = ⊤ := Iff.rfl
+
 /-- Positive witness: `n ↦ ⊤` is asymptotically full. -/
 theorem IsAsymptoticallyFull.top (H : ℕ → Type*) [∀ n, AddCommGroup (H n)] [∀ n, Module k (H n)] :
     IsAsymptoticallyFull (fun n : ℕ ↦ (⊤ : Submodule k (H n))) := ⟨rfl, 0, fun _ _ ↦ rfl⟩
+
 /-- Negative witness: when `H 0` is nontrivial, `n ↦ ⊥` is not asymptotically full. -/
 theorem not_isAsymptoticallyFull_bot (H : ℕ → Type*) [∀ n, AddCommGroup (H n)]
     [∀ n, Module k (H n)] [Nontrivial (H 0)] :
@@ -512,15 +568,18 @@ is **root-closed** if `((DirectSum.of H n x) ^ m) (m * n) ∈ A (m * n)` (`m > 0
 def IsRootClosed {H : ℕ → Type*} [∀ n, AddCommGroup (H n)] [GCommRing H] [∀ n, Module k (H n)]
     (A : ∀ n : ℕ, Submodule k (H n)) : Prop :=
   ∀ (n m : ℕ), 0 < m → ∀ x : H n, ((DirectSum.of H n x) ^ m) (m * n) ∈ A (m * n) → x ∈ A n
+
 /-- Characterization of `IsRootClosed A` by membership descent from positive powers. -/
 @[grind =] theorem isRootClosed_iff {H : ℕ → Type*} [∀ n, AddCommGroup (H n)] [GCommRing H]
     [∀ n, Module k (H n)] {A : ∀ n : ℕ, Submodule k (H n)} : IsRootClosed A ↔
       ∀ (n m : ℕ), 0 < m → ∀ x : H n, ((DirectSum.of H n x) ^ m) (m * n) ∈ A (m * n) → x ∈ A n :=
   Iff.rfl
+
 /-- Positive witness: `n ↦ ⊤` is root-closed. -/
 theorem IsRootClosed.top (H : ℕ → Type*) [∀ n, AddCommGroup (H n)] [GCommRing H]
     [∀ n, Module k (H n)] : IsRootClosed (fun n : ℕ ↦ (⊤ : Submodule k (H n))) :=
   fun _ _ _ _ _ ↦ Submodule.mem_top
+
 /-- Negative witness: when `H 1` is nontrivial, omitting degree `1` violates `IsRootClosed`. -/
 theorem not_isRootClosed_ite_one_bot (H : ℕ → Type*) [∀ n, AddCommGroup (H n)] [GCommRing H]
     [∀ n, Module k (H n)] [Nontrivial (H 1)] :
@@ -647,12 +706,15 @@ class IsUnitalGradedSectionAction (k : Type*) [CommRing k]
 @[expose] def GradedNatExt (H : ℕ → Type u) : ℤ → Type u
   | Int.ofNat n => H n
   | Int.negSucc _ => PUnit
+
 /-- Value of `GradedNatExt H` on `Int.ofNat n`. -/
 @[grind =] theorem GradedNatExt_ofNat (H : ℕ → Type u) (n : ℕ) :
     GradedNatExt H (Int.ofNat n) = H n := rfl
+
 /-- Value of `GradedNatExt H` on a nonnegative integer `(n : ℤ)`. -/
 @[simp, grind =] theorem GradedNatExt_natCast (H : ℕ → Type u) (n : ℕ) :
     GradedNatExt H (n : ℤ) = H n := rfl
+
 /-- Value of `GradedNatExt H` on a negative integer `Int.negSucc n`. -/
 @[simp, grind =] theorem GradedNatExt_negSucc (H : ℕ → Type u) (n : ℕ) :
     GradedNatExt H (Int.negSucc n) = PUnit := rfl
@@ -662,11 +724,13 @@ instance instAddCommGroupGradedNatExt {H : ℕ → Type u} [∀ n, AddCommGroup 
     ∀ m : ℤ, AddCommGroup (GradedNatExt H m)
   | Int.ofNat n => inferInstanceAs (AddCommGroup (H n))
   | Int.negSucc _ => inferInstanceAs (AddCommGroup PUnit)
+
 /-- `k`-module structure on `GradedNatExt H m`. -/
 instance instModuleGradedNatExt {k : Type*} [CommRing k] {H : ℕ → Type u}
     [∀ n, AddCommGroup (H n)] [∀ n, Module k (H n)] : ∀ m : ℤ, Module k (GradedNatExt H m)
   | Int.ofNat n => inferInstanceAs (Module k (H n))
   | Int.negSucc _ => inferInstanceAs (Module k PUnit)
+
 /-- Negative pieces of `GradedNatExt H` are subsingletons. -/
 instance instSubsingletonGradedNatExtNegSucc {H : ℕ → Type u} (n : ℕ) :
     Subsingleton (GradedNatExt H (Int.negSucc n)) := inferInstanceAs (Subsingleton PUnit)
@@ -682,6 +746,7 @@ private lemma zero_heq {F : ℤ → Type*} [∀ m, Zero (F m)] {z₁ z₂ : ℤ}
 
 /-- Shifted `ℤ`-graded family `M[-d]` (`m ↦ M (m - d)`). -/
 abbrev GradedShift (M : ℤ → Type u) (d m : ℤ) : Type u := M (m - d)
+
 /-- Definitional unfolding of `GradedShift M d m`. -/
 theorem GradedShift_def (M : ℤ → Type u) (d m : ℤ) : GradedShift M d m = M (m - d) := rfl
 
@@ -971,6 +1036,7 @@ def GradedSectionHom.lof [inst : DecidableEq J] (j : J) :
     GradedSectionHom k H (M j) (fun m : ℤ ↦ ⨁ i : J, M i m) :=
   ⟨fun m ↦ DirectSum.lof k J (fun i ↦ M i m) j, fun n m s x ↦
     (DirectSum.lmap_lof (fun _ ↦ GradedSectionAction.hmul (k := k) (H := H) n m s) j x).symm⟩
+
 /-- Degree-`m` evaluation of the single-summand inclusion `GradedSectionHom.lof`. -/
 @[simp, grind =] theorem GradedSectionHom.lof_hom_apply [inst : DecidableEq J] (j : J) (m : ℤ)
     (x : M j m) :
@@ -1055,6 +1121,7 @@ namespace DirectSum
 section TruncationAndSkyscraper
 /-- Truncated graded family `M_{\ge m₀}` (`m ↦ PLift (m₀ ≤ m) → M m`). -/
 abbrev GradedTruncGe (M : ℤ → Type u) (m₀ m : ℤ) : Type u := PLift (m₀ ≤ m) → M m
+
 /-- Definitional unfolding of `GradedTruncGe M m₀ m`. -/
 theorem GradedTruncGe_def (M : ℤ → Type u) (m₀ m : ℤ) :
     GradedTruncGe M m₀ m = (PLift (m₀ ≤ m) → M m) := rfl
@@ -1125,6 +1192,7 @@ end TruncGeAPI
 
 /-- Constant `ℕ`-graded family `n ↦ k` modeling the polynomial section ring `k[T]` (`k T^n ≅ k`). -/
 abbrev ConstGrade (k : Type u) : ℕ → Type u := fun _ ↦ k
+
 /-- Degree-`0` skyscraper graded module family over `k[T]` (`PLift (m = 0) → k`). -/
 abbrev SkyscraperZero (k : Type u) (m : ℤ) : Type u := PLift (m = 0) → k
 

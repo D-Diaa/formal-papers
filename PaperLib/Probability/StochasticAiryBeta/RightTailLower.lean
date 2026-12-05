@@ -718,7 +718,9 @@ private lemma airyEval_solitonTrial_of_ge {R lam : ℝ} (hR : 0 < R) (hlam : 0 <
   · rfl
 
 private def solitonI2 (R : ℝ) : ℝ := ∫ z in (-R)..R, solitonShape R z ^ 2
+
 private def solitonID (R : ℝ) : ℝ := ∫ z in (-R)..R, (Real.tanh z * (Real.cosh z)⁻¹) ^ 2
+
 private def solitonI4 (R : ℝ) : ℝ := ∫ z in (-R)..R, solitonShape R z ^ 4
 
 private lemma solitonID_eq (R : ℝ) : solitonID R = (2 / 3 : ℝ) * Real.tanh R ^ 3 := by

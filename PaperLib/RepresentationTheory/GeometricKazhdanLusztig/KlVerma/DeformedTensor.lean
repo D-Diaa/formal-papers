@@ -475,14 +475,21 @@ variable {K : Type} [Field K]
 noncomputable def tmul (m : M) (e : E) : DeformedTensor K M E := ⟨m ⊗ₜ[K] e⟩
 
 noncomputable instance : Zero (DeformedTensor K M E) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (DeformedTensor K M E) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 noncomputable instance : Neg (DeformedTensor K M E) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 noncomputable instance : Sub (DeformedTensor K M E) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
 
 @[simp] theorem val_zero : (0 : DeformedTensor K M E).val = 0 := rfl
+
 @[simp] theorem val_add (x y : DeformedTensor K M E) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : DeformedTensor K M E) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : DeformedTensor K M E) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_tmul (m : M) (e : E) : (tmul (K := K) m e).val = m ⊗ₜ[K] e := rfl
 
 noncomputable instance instAddCommGroup : AddCommGroup (DeformedTensor K M E) where

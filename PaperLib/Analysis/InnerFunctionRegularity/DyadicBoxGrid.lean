@@ -90,16 +90,23 @@ instance : Countable GarnettDyadicBox :=
   garnettCarlesonTopHalf b.angleLeft b.width
 
 lemma width_def (b : GarnettDyadicBox) : b.width = 2 * Real.pi / (32 * (2 : ℝ) ^ b.depth) := rfl
+
 lemma angleLeft_def (b : GarnettDyadicBox) : b.angleLeft = (b.idx : ℝ) * b.width := rfl
+
 lemma angleRight_def (b : GarnettDyadicBox) :
     b.angleRight = ((b.idx : ℝ) + 1) * b.width := rfl
+
 lemma radLo_def (b : GarnettDyadicBox) : b.radLo = 1 - b.width := rfl
+
 lemma radHi_def (b : GarnettDyadicBox) : b.radHi = 1 - b.width / 2 := rfl
+
 lemma center_def (b : GarnettDyadicBox) :
     b.center = ((1 - 3 * b.width / 4 : ℝ) : ℂ) *
       Complex.exp (((b.angleLeft + b.width / 2 : ℝ) : ℂ) * Complex.I) := rfl
+
 lemma square_def (b : GarnettDyadicBox) :
     b.square = garnettCarlesonSquare b.angleLeft b.width := rfl
+
 lemma topHalf_def (b : GarnettDyadicBox) :
     b.topHalf = garnettCarlesonTopHalf b.angleLeft b.width := rfl
 
@@ -207,11 +214,16 @@ lemma topHalf_subset_square (b : GarnettDyadicBox) : b.topHalf ⊆ b.square :=
     exact Nat.div_lt_of_lt_mul (by linarith)
 
 @[simp] lemma leftChild_depth (b : GarnettDyadicBox) : b.leftChild.depth = b.depth + 1 := rfl
+
 @[simp] lemma leftChild_idx (b : GarnettDyadicBox) : b.leftChild.idx = 2 * b.idx := rfl
+
 @[simp] lemma rightChild_depth (b : GarnettDyadicBox) : b.rightChild.depth = b.depth + 1 := rfl
+
 @[simp] lemma rightChild_idx (b : GarnettDyadicBox) : b.rightChild.idx = 2 * b.idx + 1 := rfl
+
 @[simp] lemma parent_depth (b : GarnettDyadicBox) (hb : 0 < b.depth) :
     (b.parent hb).depth = b.depth - 1 := rfl
+
 @[simp] lemma parent_idx (b : GarnettDyadicBox) (hb : 0 < b.depth) :
     (b.parent hb).idx = b.idx / 2 := rfl
 

@@ -53,16 +53,25 @@ namespace Int
 def ceilHalf (k : ℤ) : ℤ := -((-k) / 2)
 
 lemma ceilHalf_def (k : ℤ) : ceilHalf k = -((-k) / 2) := rfl
+
 @[simp, grind =] lemma ceilHalf_zero : ceilHalf 0 = 0 := rfl
+
 @[simp, grind =] lemma ceilHalf_one : ceilHalf 1 = 1 := rfl
+
 @[simp, grind =] lemma ceilHalf_neg_one : ceilHalf (-1) = 0 := rfl
+
 @[simp, grind =] lemma ceilHalf_two : ceilHalf 2 = 1 := rfl
+
 @[simp, grind =] lemma ceilHalf_neg_two : ceilHalf (-2) = -1 := rfl
+
 @[simp, grind =] lemma ceilHalf_natCast (n : ℕ) : ceilHalf (n : ℤ) = ((n + 1) / 2 : ℕ) := by
   rw [ceilHalf_def]; omega
+
 @[simp, grind =] lemma ceilHalf_neg_sub_one (k : ℤ) : ceilHalf (-k - 1) = -ceilHalf k := by
   rw [ceilHalf_def, ceilHalf_def]; omega
+
 lemma ceilHalf_two_mul (k : ℤ) : ceilHalf (2 * k) = k := by rw [ceilHalf_def]; omega
+
 lemma ceilHalf_two_mul_add_one (k : ℤ) : ceilHalf (2 * k + 1) = k + 1 := by rw [ceilHalf_def]; omega
 
 /-- Involution sign invariance $(-1)^{\lceil (-k - 1) / 2 \rceil} = (-1)^{\lceil k / 2 \rceil}$. -/
@@ -140,18 +149,23 @@ variable {R : Type*} [CommRing R]
 
 private lemma two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
   Nat.mul_div_cancel' (even_iff_two_dvd.mp (Nat.even_mul_succ_self n))
+
 private lemma two_mul_tri_pred (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
   rcases n with _ | m
   · rfl
   · rw [Nat.add_sub_cancel, Nat.mul_comm (m + 1) m]; exact two_mul_tri m
+
 private lemma le_tri (k : ℕ) : k ≤ k * (k + 1) / 2 := by
   have := two_mul_tri k; rcases k with _ | _ <;> [simp; nlinarith]
+
 private lemma coeff_eq_of_X_pow_dvd_sub {f g : R⟦X⟧} {n : ℕ} (h : X ^ (n + 1) ∣ f - g) :
     coeff n f = coeff n g := by
   have h0 := X_pow_dvd_iff.mp h n (Nat.lt_succ_self n); rwa [map_sub, sub_eq_zero] at h0
+
 private lemma cc_prod_sub {q : R⟦X⟧} (hq : constantCoeff q = 0) (m : ℕ) :
     constantCoeff (∏ i ∈ Finset.range m, (1 - q ^ (i + 1))) = 1 := by
   rw [map_prod]; exact Finset.prod_eq_one fun i _ ↦ by simp [hq]
+
 private lemma cc_prod_add {q : R⟦X⟧} (hq : constantCoeff q = 0) (m : ℕ) :
     constantCoeff (∏ i ∈ Finset.range m, (1 + q ^ (i + 1))) = 1 := by
   rw [map_prod]; exact Finset.prod_eq_one fun i _ ↦ by simp [hq]
@@ -170,11 +184,13 @@ private lemma dvd_one_add_X_pow {c : ℕ} (hc : c ≠ 0) (b : ℕ) :
   ⟨d + 1, fun i hi ↦ by
     have := Nat.le_mul_of_pos_left i (Nat.pos_of_ne_zero hc)
     rw [add_sub_cancel_left]; exact pow_dvd_pow (X : R⟦X⟧) (by omega)⟩
+
 private lemma dvd_one_sub_X_pow {c : ℕ} (hc : c ≠ 0) (b : ℕ) :
     ∀ d, ∃ B, ∀ i, B ≤ i → X ^ (d + 1) ∣ (1 - (X : R⟦X⟧) ^ (c * i + b)) - 1 := fun d ↦
   ⟨d + 1, fun i hi ↦ by
     have := Nat.le_mul_of_pos_left i (Nat.pos_of_ne_zero hc)
     rw [sub_sub_cancel_left]; exact dvd_neg.mpr (pow_dvd_pow (X : R⟦X⟧) (by omega))⟩
+
 private lemma dvd_one_sub_neg_X_pow :
     ∀ d, ∃ B, ∀ i, B ≤ i → X ^ (d + 1) ∣ (1 - (-X : R⟦X⟧) ^ (i + 1)) - 1 := fun d ↦
   ⟨d + 1, fun i hi ↦ by
@@ -435,9 +451,11 @@ variable (R : Type*) [Semiring R]
 
 private lemma isSquare_nat_iff_sqrt_sq (n : ℕ) : IsSquare n ↔ Nat.sqrt n ^ 2 = n :=
   ⟨fun ⟨m, hm⟩ ↦ by rw [hm, Nat.sqrt_eq, sq], fun h ↦ ⟨Nat.sqrt n, by rw [← sq]; exact h.symm⟩⟩
+
 private lemma tri_injective : Function.Injective fun k : ℕ ↦ k * (k + 1) / 2 :=
   (strictMono_nat_of_lt_succ fun k ↦ by
     have h1 := two_mul_tri k; have h2 := two_mul_tri (k + 1); nlinarith).injective
+
 private lemma sqrt_eight_mul_tri_add_one (k : ℕ) :
     (Nat.sqrt (8 * (k * (k + 1) / 2) + 1) - 1) / 2 = k := by
   have he : 8 * (k * (k + 1) / 2) + 1 = (2 * k + 1) * (2 * k + 1) := by
@@ -447,25 +465,33 @@ private lemma sqrt_eight_mul_tri_add_one (k : ℕ) :
 /-- Ramanujan's theta function $\varphi(X) = \sum_{k \in \mathbb{Z}} X^{k^2}$. -/
 noncomputable def ramanujanPhi : R⟦X⟧ :=
   mk fun n ↦ if n = 0 then 1 else if Nat.sqrt n ^ 2 = n then 2 else 0
+
 lemma ramanujanPhi_def :
     ramanujanPhi R = mk fun n ↦ if n = 0 then 1 else if Nat.sqrt n ^ 2 = n then 2 else 0 := rfl
+
 lemma coeff_ramanujanPhi (n : ℕ) :
     coeff n (ramanujanPhi R) = if n = 0 then 1 else if Nat.sqrt n ^ 2 = n then 2 else 0 :=
   coeff_mk n _
+
 @[simp, grind =] lemma coeff_ramanujanPhi_zero : coeff 0 (ramanujanPhi R) = 1 := by
   rw [coeff_ramanujanPhi]; simp
+
 @[simp, grind =] lemma constantCoeff_ramanujanPhi : constantCoeff (ramanujanPhi R) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_ramanujanPhi_zero]
+
 lemma coeff_ramanujanPhi_sq {m : ℕ} (hm : m ≠ 0) : coeff (m ^ 2) (ramanujanPhi R) = 2 := by
   rw [coeff_ramanujanPhi, show Nat.sqrt (m ^ 2) ^ 2 = m ^ 2 by
     rw [show m ^ 2 = m * m from sq m, Nat.sqrt_eq, sq]]
   simp only [pow_ne_zero 2 hm, ↓reduceIte]
+
 lemma coeff_ramanujanPhi_eq_zero {n : ℕ} (hn : ¬ IsSquare n) : coeff n (ramanujanPhi R) = 0 := by
   rw [coeff_ramanujanPhi]; simp only [show n ≠ 0 from fun h ↦ hn (h ▸ ⟨0, rfl⟩),
     show Nat.sqrt n ^ 2 ≠ n from fun h ↦ hn ((isSquare_nat_iff_sqrt_sq n).mpr h), ↓reduceIte]
+
 lemma coeff_ramanujanPhi_eq_ite_isSquare [DecidablePred (IsSquare : ℕ → Prop)] (n : ℕ) :
     coeff n (ramanujanPhi R) = if n = 0 then 1 else if IsSquare n then 2 else 0 := by
   rw [coeff_ramanujanPhi]; simp only [isSquare_nat_iff_sqrt_sq]
+
 lemma coeff_ramanujanPhi_eq_ite_exists [DecidablePred fun n : ℕ ↦ ∃ m > 0, m ^ 2 = n] (n : ℕ) :
     coeff n (ramanujanPhi R) = if n = 0 then 1 else if ∃ m > 0, m ^ 2 = n then 2 else 0 := by
   rw [coeff_ramanujanPhi]; split_ifs with h0 h1 h2 h3
@@ -479,15 +505,20 @@ lemma coeff_ramanujanPhi_eq_ite_exists [DecidablePred fun n : ℕ ↦ ∃ m > 0,
 /-- Ramanujan's theta function $\psi(X) = \sum_{k = 0}^{\infty} X^{k(k+1)/2}$. -/
 noncomputable def ramanujanPsi : R⟦X⟧ :=
   mk fun n ↦ let k := (Nat.sqrt (8 * n + 1) - 1) / 2; if k * (k + 1) / 2 = n then 1 else 0
+
 lemma ramanujanPsi_def : ramanujanPsi R = mk fun n ↦
     let k := (Nat.sqrt (8 * n + 1) - 1) / 2; if k * (k + 1) / 2 = n then 1 else 0 := rfl
+
 lemma coeff_ramanujanPsi (n : ℕ) : coeff n (ramanujanPsi R) =
     let k := (Nat.sqrt (8 * n + 1) - 1) / 2; if k * (k + 1) / 2 = n then 1 else 0 := coeff_mk n _
+
 @[simp, grind =] lemma coeff_ramanujanPsi_tri (k : ℕ) :
     coeff (k * (k + 1) / 2) (ramanujanPsi R) = 1 := by
   rw [coeff_ramanujanPsi]; dsimp only; rw [sqrt_eight_mul_tri_add_one]; simp
+
 @[simp, grind =] lemma constantCoeff_ramanujanPsi : constantCoeff (ramanujanPsi R) = 1 := by
   simpa using coeff_ramanujanPsi_tri R 0
+
 lemma coeff_ramanujanPsi_eq_zero {n : ℕ} (hn : ∀ k : ℕ, k * (k + 1) / 2 ≠ n) :
     coeff n (ramanujanPsi R) = 0 := by
   rw [coeff_ramanujanPsi]; dsimp only; simp only [hn, ↓reduceIte]
@@ -502,41 +533,52 @@ variable (R : Type*) [CommRing R]
 noncomputable def signedTriangularSeries : R⟦X⟧ :=
   mk fun n ↦ let k := (Nat.sqrt (8 * n + 1) - 1) / 2
     if k * (k + 1) / 2 = n then ((Int.ceilHalf (k : ℤ)).negOnePow : R) else 0
+
 lemma signedTriangularSeries_def :
     signedTriangularSeries R = mk fun n ↦ let k := (Nat.sqrt (8 * n + 1) - 1) / 2
       if k * (k + 1) / 2 = n then ((Int.ceilHalf (k : ℤ)).negOnePow : R) else 0 := rfl
+
 lemma coeff_signedTriangularSeries (n : ℕ) :
     coeff n (signedTriangularSeries R) = let k := (Nat.sqrt (8 * n + 1) - 1) / 2
       if k * (k + 1) / 2 = n then ((Int.ceilHalf (k : ℤ)).negOnePow : R) else 0 := coeff_mk n _
+
 @[simp, grind =] lemma coeff_signedTriangularSeries_tri (k : ℕ) :
     coeff (k * (k + 1) / 2) (signedTriangularSeries R) = (Int.ceilHalf (k : ℤ)).negOnePow := by
   rw [coeff_signedTriangularSeries]; dsimp only; rw [sqrt_eight_mul_tri_add_one]; simp
+
 @[simp, grind =] lemma constantCoeff_signedTriangularSeries :
     constantCoeff (signedTriangularSeries R) = 1 := by
   simpa using coeff_signedTriangularSeries_tri R 0
+
 lemma coeff_signedTriangularSeries_eq_zero {n : ℕ} (hn : ∀ k : ℕ, k * (k + 1) / 2 ≠ n) :
     coeff n (signedTriangularSeries R) = 0 := by
   rw [coeff_signedTriangularSeries]; dsimp only; simp only [hn, ↓reduceIte]
 
 /-- Signed pentagonal series $\sum_{k \in \mathbb{Z}} (-1)^{\lceil k / 2 \rceil} X^{k(3k+1)/2}$. -/
 noncomputable def signedPentagonalSeries : R⟦X⟧ := rescale (-1) (pentagonalSeries R)
+
 lemma signedPentagonalSeries_def :
     signedPentagonalSeries R = rescale (-1) (pentagonalSeries R) := rfl
+
 lemma coeff_signedPentagonalSeries (n : ℕ) :
     coeff n (signedPentagonalSeries R) = (-1 : R) ^ n * coeff n (pentagonalSeries R) :=
   coeff_rescale _ (-1) n
+
 @[simp, grind =] lemma coeff_signedPentagonalSeries_pentagonal (k : ℤ) :
     coeff (pentagonal k) (signedPentagonalSeries R) = (Int.ceilHalf (-k)).negOnePow := by
   rw [coeff_signedPentagonalSeries, coeff_pentagonalSeries_pentagonal,
     Int.negOnePow_ceilHalf_neg_eq_negOnePow_mul_pentagonal, Units.val_mul, Int.cast_mul,
     Int.coe_negOnePow, Int.coe_negOnePow, Int.natAbs_natCast, mul_comm]
+
 lemma coeff_signedPentagonalSeries_pentagonal_neg (k : ℤ) :
     coeff (pentagonal (-k)) (signedPentagonalSeries R) = (Int.ceilHalf k).negOnePow := by
   rw [coeff_signedPentagonalSeries_pentagonal, neg_neg]
+
 @[simp, grind =] lemma constantCoeff_signedPentagonalSeries :
     constantCoeff (signedPentagonalSeries R) = 1 := by
   rw [signedPentagonalSeries_def, ← coeff_zero_eq_constantCoeff_apply, coeff_rescale, pow_zero,
     one_mul, coeff_zero_eq_constantCoeff_apply, constantCoeff_pentagonalSeries]
+
 lemma coeff_signedPentagonalSeries_eq_zero {n : ℕ} (h : n ∉ Set.range pentagonal) :
     coeff n (signedPentagonalSeries R) = 0 := by
   rw [coeff_signedPentagonalSeries, coeff_pentagonalSeries_eq_zero R h, mul_zero]
@@ -570,6 +612,7 @@ private lemma hasSum_of_injective_coeff {R ι : Type*} [Semiring R] [Topological
   simpa [monomial_eq_C_mul_X_pow] using f.hasSum_of_monomials_self
 
 private def intToTriIndex : ℤ → ℕ | Int.ofNat n => 2 * n | Int.negSucc n => 2 * n + 1
+
 private def intEquivNatTri : ℤ ≃ ℕ where
   toFun := intToTriIndex
   invFun n := if n % 2 = 0 then Int.ofNat (n / 2) else Int.negSucc (n / 2)
@@ -581,6 +624,7 @@ private def intEquivNatTri : ℤ ≃ ℕ where
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
     · simp [intToTriIndex]
     · simp [intToTriIndex, show (2 * m + 1) % 2 = 1 by omega, show (2 * m + 1) / 2 = m by omega]
+
 private lemma tri_intToTriIndex (k : ℤ) :
     intToTriIndex k * (intToTriIndex k + 1) / 2 = (2 * k ^ 2 + k).toNat := by
   have ht := two_mul_tri (intToTriIndex k); cases k with
@@ -592,6 +636,7 @@ private lemma tri_intToTriIndex (k : ℤ) :
     simp only [intToTriIndex] at ht ⊢
     rw [show 2 * (Int.negSucc n) ^ 2 + Int.negSucc n = (((2 * n + 1) * (n + 1) : ℕ) : ℤ) by
       rw [Int.negSucc_eq]; push_cast; ring, Int.toNat_natCast]; linarith
+
 private lemma negOnePow_ceilHalf_intToTriIndex (k : ℤ) :
     (Int.ceilHalf (intToTriIndex k : ℤ)).negOnePow = k.negOnePow := by
   cases k with

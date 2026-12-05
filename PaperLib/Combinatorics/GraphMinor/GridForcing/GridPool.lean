@@ -5,17 +5,17 @@ public import PaperLib.Combinatorics.GraphMinor.GridForcing.GridPairFlow
 /-!
 # Stage 3c (Part 1): Super-Cluster Merge Pool, Absorption, and Bridge Unification
 
-This module implements the complete Stage 3 merge-and-absorption loop:
+This module defines the Stage 3 merge pool state, absorption transitions, and bridge unification:
 - `mergeDepthCap`, `mergeCoeff`, `mergeM`, `mergeNMax`, `mergeKMax`: non-circular
   depth-wise vertex count recurrence and hop-length truncation threshold.
-- `MergePool`: pool of pairwise-disjoint `SuperCluster`s indexed by root keys `I ⊆ Finset V`,
+- `MergePool`: pool of pairwise-disjoint `SuperCluster`s indexed by active root keys `I`,
   carrying frozen bridge domains, historical demand `histDem`, Case-2 usage counts `case2Uses`,
   recorded Case-2 bridge edges `bridgeEdges`, and directed `stepFlow`s for all merge edges.
-- `MergePool.init`, `MergePool.absorbOne`, `MergePool.absorbMax`, `MergePool.mergeStep`:
-  exact invariant-preserving transitions.
-- `exists_clusterPath_with_boundedFlows`: well-founded loop termination extracting a simple
-  path `P` of `≥ D + 2` good clusters together with `clusterCap`-respecting bounded-hop
-  step-flows along `P` where every small cluster appears in at most `16 * 2 ^ t + 1` step-flows.
+- `MergePool.init`, `MergePool.absorbOne`, `MergePool.exists_absorbMax`: pool initialization and
+  invariant-preserving absorption of `3/4`-connected small clusters.
+- `MergePool.exists_unifiedBridge`: unified oriented bridge step from `exists_merge_bridge`
+  (Case 1 or Case 2), producing an oriented pair `(r₁, r₂)`, bridge flow `F`, Case-2 bridge
+  set `X`, demand increment `Δhist`, and updated `frozen'` map.
 -/
 
 open scoped Finset

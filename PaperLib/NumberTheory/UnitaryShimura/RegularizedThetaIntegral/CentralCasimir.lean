@@ -270,11 +270,15 @@ theorem iteratedCasimirPoly_def (ℓ : ℤ) (roots : List ℂ) (s : ℂ) :
 
 @[simp] theorem shiftedCasimirOp_zero (ℓ : ℤ) (α : ℂ) (τ : ℍ) :
     shiftedCasimirOp ℓ α 0 τ = 0 := by simp [shiftedCasimirOp_def]
+
 @[simp] theorem iteratedCasimirPoly_nil (ℓ : ℤ) (s : ℂ) : iteratedCasimirPoly ℓ [] s = 1 := rfl
+
 @[simp] theorem iteratedCasimirPoly_cons (ℓ : ℤ) (α : ℂ) (roots : List ℂ) (s : ℂ) :
     iteratedCasimirPoly ℓ (α :: roots) s =
       (casimirPolynomial ℓ s - casimirPolynomial ℓ α) * iteratedCasimirPoly ℓ roots s := rfl
+
 @[simp] theorem iteratedCasimirOp_nil (ℓ : ℤ) (F : ℍ → ℂ) : iteratedCasimirOp ℓ [] F = F := rfl
+
 @[simp] theorem iteratedCasimirOp_cons (ℓ : ℤ) (α : ℂ) (roots : List ℂ) (F : ℍ → ℂ) :
     iteratedCasimirOp ℓ (α :: roots) F = shiftedCasimirOp ℓ α (iteratedCasimirOp ℓ roots F) := rfl
 
@@ -469,10 +473,13 @@ instance (n : ℕ) : FunLike (SymmetricCapelliSymbol n) (Fin n → ℂ) ℂ wher
 
 @[ext] theorem ext {n : ℕ} {P Q : SymmetricCapelliSymbol n}
     (h : ∀ v : Fin n → ℂ, P v = Q v) : P = Q := DFunLike.ext P Q h
+
 @[simp] theorem coe_mk (n : ℕ) (f : (Fin n → ℂ) → ℂ) (hp hs) :
     ((⟨f, hp, hs⟩ : SymmetricCapelliSymbol n) : (Fin n → ℂ) → ℂ) = f := rfl
+
 theorem perm_invariant {n : ℕ} (P : SymmetricCapelliSymbol n)
     (σ : Equiv.Perm (Fin n)) (v : Fin n → ℂ) : P (v ∘ σ) = P v := P.perm_invariant' σ v
+
 theorem sign_invariant {n : ℕ} (P : SymmetricCapelliSymbol n) (j : Fin n) (v : Fin n → ℂ) :
     P (Function.update v j (-v j)) = P v := P.sign_invariant' j v
 
@@ -498,51 +505,69 @@ private lemma neg_coords_on_invariant {n : ℕ} (P : SymmetricCapelliSymbol n)
     P (-v) = P v := by simpa [Pi.neg_def] using neg_coords_on_invariant P Finset.univ v
 
 instance (n : ℕ) : Zero (SymmetricCapelliSymbol n) := ⟨⟨0, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 instance (n : ℕ) : One (SymmetricCapelliSymbol n) := ⟨⟨1, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 instance (n : ℕ) : NatCast (SymmetricCapelliSymbol n) :=
   ⟨fun m ↦ ⟨fun _ ↦ (m : ℂ), fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 instance (n : ℕ) : IntCast (SymmetricCapelliSymbol n) :=
   ⟨fun m ↦ ⟨fun _ ↦ (m : ℂ), fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 instance (n : ℕ) : Add (SymmetricCapelliSymbol n) :=
   ⟨fun P Q ↦ ⟨⇑P + ⇑Q,
     fun σ v ↦ congrArg₂ (· + ·) (P.perm_invariant σ v) (Q.perm_invariant σ v),
     fun j v ↦ congrArg₂ (· + ·) (P.sign_invariant j v) (Q.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : Neg (SymmetricCapelliSymbol n) :=
   ⟨fun P ↦ ⟨-⇑P, fun σ v ↦ congrArg Neg.neg (P.perm_invariant σ v),
     fun j v ↦ congrArg Neg.neg (P.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : Sub (SymmetricCapelliSymbol n) :=
   ⟨fun P Q ↦ ⟨⇑P - ⇑Q,
     fun σ v ↦ congrArg₂ (· - ·) (P.perm_invariant σ v) (Q.perm_invariant σ v),
     fun j v ↦ congrArg₂ (· - ·) (P.sign_invariant j v) (Q.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : Mul (SymmetricCapelliSymbol n) :=
   ⟨fun P Q ↦ ⟨⇑P * ⇑Q,
     fun σ v ↦ congrArg₂ (· * ·) (P.perm_invariant σ v) (Q.perm_invariant σ v),
     fun j v ↦ congrArg₂ (· * ·) (P.sign_invariant j v) (Q.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : SMul ℕ (SymmetricCapelliSymbol n) :=
   ⟨fun k P ↦ ⟨k • ⇑P, fun σ v ↦ congrArg (k • ·) (P.perm_invariant σ v),
     fun j v ↦ congrArg (k • ·) (P.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : SMul ℤ (SymmetricCapelliSymbol n) :=
   ⟨fun k P ↦ ⟨k • ⇑P, fun σ v ↦ congrArg (k • ·) (P.perm_invariant σ v),
     fun j v ↦ congrArg (k • ·) (P.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : Pow (SymmetricCapelliSymbol n) ℕ :=
   ⟨fun P k ↦ ⟨(⇑P) ^ k, fun σ v ↦ congrArg (· ^ k) (P.perm_invariant σ v),
     fun j v ↦ congrArg (· ^ k) (P.sign_invariant j v)⟩⟩
+
 instance (n : ℕ) : SMul ℂ (SymmetricCapelliSymbol n) :=
   ⟨fun c P ↦ ⟨c • ⇑P, fun σ v ↦ congrArg (c * ·) (P.perm_invariant σ v),
     fun j v ↦ congrArg (c * ·) (P.sign_invariant j v)⟩⟩
 
 @[simp] theorem zero_apply (n : ℕ) (v : Fin n → ℂ) : (0 : SymmetricCapelliSymbol n) v = 0 := rfl
+
 @[simp] theorem one_apply (n : ℕ) (v : Fin n → ℂ) : (1 : SymmetricCapelliSymbol n) v = 1 := rfl
+
 @[simp] theorem add_apply {n : ℕ} (P Q : SymmetricCapelliSymbol n) (v : Fin n → ℂ) :
     (P + Q) v = P v + Q v := rfl
+
 @[simp] theorem neg_apply {n : ℕ} (P : SymmetricCapelliSymbol n) (v : Fin n → ℂ) :
     (-P) v = -P v := rfl
+
 @[simp] theorem sub_apply {n : ℕ} (P Q : SymmetricCapelliSymbol n) (v : Fin n → ℂ) :
     (P - Q) v = P v - Q v := rfl
+
 @[simp] theorem mul_apply {n : ℕ} (P Q : SymmetricCapelliSymbol n) (v : Fin n → ℂ) :
     (P * Q) v = P v * Q v := rfl
+
 @[simp] theorem pow_apply {n : ℕ} (P : SymmetricCapelliSymbol n) (k : ℕ) (v : Fin n → ℂ) :
     (P ^ k) v = P v ^ k := rfl
+
 @[simp] theorem smul_apply {n : ℕ} (c : ℂ) (P : SymmetricCapelliSymbol n) (v : Fin n → ℂ) :
     (c • P) v = c * P v := rfl
 
@@ -730,38 +755,55 @@ instance (k : ℕ) : FunLike (UnitaryCenterSymbol k) (Fin k → ℂ) ℂ where
 
 @[ext] theorem ext {k : ℕ} {Z W : UnitaryCenterSymbol k}
     (h : ∀ X : Fin k → ℂ, Z X = W X) : Z = W := DFunLike.ext Z W h
+
 @[simp] theorem coe_mk (k : ℕ) (f : (Fin k → ℂ) → ℂ) (hp) :
     ((⟨f, hp⟩ : UnitaryCenterSymbol k) : (Fin k → ℂ) → ℂ) = f := rfl
+
 theorem perm_invariant {k : ℕ} (Z : UnitaryCenterSymbol k)
     (σ : Equiv.Perm (Fin k)) (X : Fin k → ℂ) : Z (X ∘ σ) = Z X := Z.perm_invariant' σ X
 
 instance (k : ℕ) : Zero (UnitaryCenterSymbol k) := ⟨⟨0, fun _ _ ↦ rfl⟩⟩
+
 instance (k : ℕ) : One (UnitaryCenterSymbol k) := ⟨⟨1, fun _ _ ↦ rfl⟩⟩
+
 instance (k : ℕ) : NatCast (UnitaryCenterSymbol k) := ⟨fun m ↦ ⟨fun _ ↦ (m : ℂ), fun _ _ ↦ rfl⟩⟩
+
 instance (k : ℕ) : IntCast (UnitaryCenterSymbol k) := ⟨fun m ↦ ⟨fun _ ↦ (m : ℂ), fun _ _ ↦ rfl⟩⟩
+
 instance (k : ℕ) : Add (UnitaryCenterSymbol k) :=
   ⟨fun Z W ↦ ⟨⇑Z + ⇑W, fun σ X ↦ congrArg₂ (· + ·) (Z.perm_invariant σ X) (W.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : Neg (UnitaryCenterSymbol k) :=
   ⟨fun Z ↦ ⟨-⇑Z, fun σ X ↦ congrArg Neg.neg (Z.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : Sub (UnitaryCenterSymbol k) :=
   ⟨fun Z W ↦ ⟨⇑Z - ⇑W, fun σ X ↦ congrArg₂ (· - ·) (Z.perm_invariant σ X) (W.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : Mul (UnitaryCenterSymbol k) :=
   ⟨fun Z W ↦ ⟨⇑Z * ⇑W, fun σ X ↦ congrArg₂ (· * ·) (Z.perm_invariant σ X) (W.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : SMul ℕ (UnitaryCenterSymbol k) :=
   ⟨fun r Z ↦ ⟨r • ⇑Z, fun σ X ↦ congrArg (r • ·) (Z.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : SMul ℤ (UnitaryCenterSymbol k) :=
   ⟨fun r Z ↦ ⟨r • ⇑Z, fun σ X ↦ congrArg (r • ·) (Z.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : Pow (UnitaryCenterSymbol k) ℕ :=
   ⟨fun Z r ↦ ⟨(⇑Z) ^ r, fun σ X ↦ congrArg (· ^ r) (Z.perm_invariant σ X)⟩⟩
+
 instance (k : ℕ) : SMul ℂ (UnitaryCenterSymbol k) :=
   ⟨fun c Z ↦ ⟨c • ⇑Z, fun σ X ↦ congrArg (c * ·) (Z.perm_invariant σ X)⟩⟩
 
 @[simp] theorem zero_apply (k : ℕ) (X : Fin k → ℂ) : (0 : UnitaryCenterSymbol k) X = 0 := rfl
+
 @[simp] theorem one_apply (k : ℕ) (X : Fin k → ℂ) : (1 : UnitaryCenterSymbol k) X = 1 := rfl
+
 @[simp] theorem add_apply {k : ℕ} (Z W : UnitaryCenterSymbol k) (X : Fin k → ℂ) :
     (Z + W) X = Z X + W X := rfl
+
 @[simp] theorem mul_apply {k : ℕ} (Z W : UnitaryCenterSymbol k) (X : Fin k → ℂ) :
     (Z * W) X = Z X * W X := rfl
+
 @[simp] theorem smul_apply {k : ℕ} (c : ℂ) (Z : UnitaryCenterSymbol k) (X : Fin k → ℂ) :
     (c • Z) X = c * Z X := rfl
 

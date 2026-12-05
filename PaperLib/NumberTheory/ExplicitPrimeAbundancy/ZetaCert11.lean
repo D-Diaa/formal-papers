@@ -14,8 +14,11 @@ Pure-`Nat` kernel-verified sign-change certificate block 11 for `hardyZ` on
 namespace ExplicitPrimeAbundancy
 
 private def lf (m t a n : ℕ) (b : Bool) : CertTree := .leaf m t a n b
+
 private def nd2 (x y : CertTree) : CertTree := .node x y
+
 private def nd3 (x y z : CertTree) : CertTree := .node (.node x y) z
+
 private def nd4 (w x y z : CertTree) : CertTree := .node (.node w x) (.node y z)
 
 private def certTree11a : CertTree :=

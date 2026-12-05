@@ -91,10 +91,13 @@ def equivSum (α : Type*) : ConcreteCycle α ≃ α ⊕ {c : Equiv.Perm α // c.
 
 @[simp, grind =] theorem equivSum_singleton (x : α) :
     equivSum α (.singleton x) = Sum.inl x := by rfl
+
 @[simp, grind =] theorem equivSum_ofIsCycle (c : Equiv.Perm α) (hc : c.IsCycle) :
     equivSum α (.ofIsCycle c hc) = Sum.inr ⟨c, hc⟩ := by rfl
+
 @[simp, grind =] theorem equivSum_symm_inl (x : α) :
     (equivSum α).symm (Sum.inl x) = .singleton x := by rfl
+
 @[simp, grind =] theorem equivSum_symm_inr (c : {c : Equiv.Perm α // c.IsCycle}) :
     (equivSum α).symm (Sum.inr c) = .ofIsCycle c.1 c.2 := by rfl
 
@@ -111,7 +114,9 @@ def toPerm (b : ConcreteCycle α) : Equiv.Perm α :=
 
 theorem toPerm_def (b : ConcreteCycle α) :
     b.toPerm = match b with | .singleton _ => 1 | .ofIsCycle c _ => c := by rfl
+
 @[simp, grind =] theorem toPerm_singleton (x : α) : (singleton x).toPerm = 1 := by rfl
+
 @[simp, grind =] theorem toPerm_ofIsCycle (c : Equiv.Perm α) (hc : c.IsCycle) :
     (ofIsCycle c hc).toPerm = c := by rfl
 
@@ -126,7 +131,9 @@ def support (b : ConcreteCycle α) : Finset α :=
 
 theorem support_def (b : ConcreteCycle α) :
     b.support = match b with | .singleton x => {x} | .ofIsCycle c _ => c.support := by rfl
+
 @[simp, grind =] theorem support_singleton (x : α) : (singleton x).support = {x} := by rfl
+
 @[simp, grind =] theorem support_ofIsCycle (c : Equiv.Perm α) (hc : c.IsCycle) :
     (ofIsCycle c hc).support = c.support := by rfl
 
@@ -303,9 +310,11 @@ def permsWithCycles (α : Type*) [Fintype α] [DecidableEq α] (k : ℕ) : Finse
 theorem permsWithCycles_def (α : Type*) [Fintype α] [DecidableEq α] (k : ℕ) :
     permsWithCycles α k = Finset.univ.filter (fun π : Equiv.Perm α ↦ TauCeti.orbitCount π = k) := by
   ext π; simp [permsWithCycles]
+
 @[simp, grind =] theorem mem_permsWithCycles_iff {α : Type*} [Fintype α] [DecidableEq α] {k : ℕ}
     {π : Equiv.Perm α} : π ∈ permsWithCycles α k ↔ TauCeti.orbitCount π = k := by
   simp only [permsWithCycles_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 theorem mem_permsWithCycles_iff_card_concreteCycles {α : Type*} [Fintype α] [DecidableEq α] {k : ℕ}
     {π : Equiv.Perm α} : π ∈ permsWithCycles α k ↔ #(concreteCycles π) = k := by
   simp [permsWithCycles]
@@ -573,6 +582,7 @@ def IsCycleIntersecting (𝒜 : Finset (Equiv.Perm α)) : Prop :=
 theorem isCycleIntersecting_def (𝒜 : Finset (Equiv.Perm α)) :
     IsCycleIntersecting 𝒜 =
       (∀ π₁ ∈ 𝒜, ∀ π₂ ∈ 𝒜, (concreteCycles π₁ ∩ concreteCycles π₂).Nonempty) := by rfl
+
 @[grind =] theorem isCycleIntersecting_iff {𝒜 : Finset (Equiv.Perm α)} :
     IsCycleIntersecting 𝒜 ↔
       ∀ π₁ ∈ 𝒜, ∀ π₂ ∈ 𝒜, (concreteCycles π₁ ∩ concreteCycles π₂).Nonempty := Iff.rfl
@@ -584,18 +594,23 @@ def IsPermMatching (H 𝒜 : Finset (Equiv.Perm α)) : Prop :=
 
 theorem isPermMatching_def (H 𝒜 : Finset (Equiv.Perm α)) :
     IsPermMatching H 𝒜 ↔ H ⊆ 𝒜 ∧ (H : Set (Equiv.Perm α)).PairwiseDisjoint concreteCycles := Iff.rfl
+
 theorem isPermMatching_iff {H 𝒜 : Finset (Equiv.Perm α)} :
     IsPermMatching H 𝒜 ↔
       H ⊆ 𝒜 ∧ ∀ π₁ ∈ H, ∀ π₂ ∈ H, π₁ ≠ π₂ →
         _root_.Disjoint (concreteCycles π₁) (concreteCycles π₂) :=
   Iff.rfl
+
 @[simp] theorem isPermMatching_empty_left (𝒜 : Finset (Equiv.Perm α)) : IsPermMatching ∅ 𝒜 := by
   rw [isPermMatching_def, Finset.coe_empty]
   exact ⟨Finset.empty_subset 𝒜, Set.pairwiseDisjoint_empty⟩
+
 @[simp] theorem isPermMatching_singleton_iff {π : Equiv.Perm α} {𝒜 : Finset (Equiv.Perm α)} :
     IsPermMatching {π} 𝒜 ↔ π ∈ 𝒜 := by simp [isPermMatching_def, Set.pairwiseDisjoint_singleton]
+
 theorem IsPermMatching.mono_right {H 𝒜 ℬ : Finset (Equiv.Perm α)}
     (hH : IsPermMatching H 𝒜) (h𝒜ℬ : 𝒜 ⊆ ℬ) : IsPermMatching H ℬ := ⟨hH.1.trans h𝒜ℬ, hH.2⟩
+
 theorem IsPermMatching.subset {H' H 𝒜 : Finset (Equiv.Perm α)}
     (hH : IsPermMatching H 𝒜) (hH' : H' ⊆ H) : IsPermMatching H' 𝒜 :=
   ⟨hH'.trans hH.1, hH.2.subset hH'⟩

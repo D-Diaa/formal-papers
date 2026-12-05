@@ -50,19 +50,24 @@ def bowenDist (T : X → X) : ℕ → X → X → ℝ
   | 0, _, _ => 0
   | n + 1, x, y => (Finset.univ : Finset (Fin (n + 1))).sup' Finset.univ_nonempty fun k ↦
       dist (T^[(k : ℕ)] x) (T^[(k : ℕ)] y)
+
 /-- Definitional unfolding of `bowenDist`. -/
 lemma bowenDist_def (T : X → X) (n : ℕ) (x y : X) : bowenDist T n x y = match n with
   | 0 => 0
   | m + 1 => (Finset.univ : Finset (Fin (m + 1))).sup' Finset.univ_nonempty fun k ↦
       dist (T^[(k : ℕ)] x) (T^[(k : ℕ)] y) := by cases n <;> rfl
+
 /-- At horizon `0`, the Bowen dynamical distance is `0`. -/
 @[simp, grind =] lemma bowenDist_zero (T : X → X) (x y : X) : bowenDist T 0 x y = 0 := rfl
+
 /-- At horizon `n + 1`, the Bowen dynamical distance is the maximum iterate distance on `0..n`. -/
 @[simp, grind =] lemma bowenDist_succ (T : X → X) (n : ℕ) (x y : X) :
     bowenDist T (n + 1) x y = (Finset.univ : Finset (Fin (n + 1))).sup' Finset.univ_nonempty
       fun k ↦ dist (T^[(k : ℕ)] x) (T^[(k : ℕ)] y) := rfl
+
 /-- At horizon `1`, the Bowen dynamical distance equals `dist x y`. -/
 lemma bowenDist_one (T : X → X) (x y : X) : bowenDist T 1 x y = dist x y := by simp
+
 private lemma dist_iterate_le_bowenDist {T : X → X} {n k : ℕ} (hk : k < n) (x y : X) :
     dist (T^[k] x) (T^[k] y) ≤ bowenDist T n x y := by
   cases n with
@@ -70,12 +75,14 @@ private lemma dist_iterate_le_bowenDist {T : X → X} {n k : ℕ} (hk : k < n) (
   | succ m =>
     exact Finset.le_sup' (fun j : Fin (m + 1) ↦ dist (T^[(j : ℕ)] x) (T^[(j : ℕ)] y))
       (Finset.mem_univ ⟨k, hk⟩)
+
 private lemma bowenDist_le_iff {T : X → X} {n : ℕ} (hn : 1 ≤ n) {x y : X} {r : ℝ} :
     bowenDist T n x y ≤ r ↔ ∀ k < n, dist (T^[k] x) (T^[k] y) ≤ r := by
   cases n with
   | zero => omega
   | succ m => rw [bowenDist_succ, Finset.sup'_le_iff]
               exact ⟨fun h k hk ↦ h ⟨k, hk⟩ (Finset.mem_univ _), fun h j _ ↦ h j.1 j.2⟩
+
 private lemma bowenDist_lt_iff {T : X → X} {n : ℕ} (hn : 1 ≤ n) {x y : X} {r : ℝ} :
     bowenDist T n x y < r ↔ ∀ k < n, dist (T^[k] x) (T^[k] y) < r := by
   cases n with
@@ -85,29 +92,37 @@ private lemma bowenDist_lt_iff {T : X → X} {n : ℕ} (hn : 1 ≤ n) {x y : X} 
 
 /-- Open metric entourage `{(x, y) : X × X | dist x y < ε}` of radius `ε : ℝ`. -/
 def metricEntourage (ε : ℝ) : SetRel X X := {p : X × X | dist p.1 p.2 < ε}
+
 /-- Definitional unfolding of `metricEntourage`. -/
 lemma metricEntourage_def (ε : ℝ) :
     (metricEntourage ε : SetRel X X) = {p : X × X | dist p.1 p.2 < ε} := rfl
+
 /-- Membership characterization for `metricEntourage ε`. -/
 @[simp, grind =] lemma mem_metricEntourage_iff {ε : ℝ} {p : X × X} :
     p ∈ metricEntourage ε ↔ dist p.1 p.2 < ε := Iff.rfl
+
 /-- Symmetry of the open metric entourage `metricEntourage ε`. -/
 instance instIsSymmMetricEntourage (ε : ℝ) : (metricEntourage (X := X) ε).IsSymm where
   symm _ _ h := by rwa [mem_metricEntourage_iff, dist_comm]
+
 private lemma metricEntourage_mem_uniformity {ε : ℝ} (hε : 0 < ε) :
     metricEntourage (X := X) ε ∈ 𝓤 X := Metric.mem_uniformity_dist.mpr ⟨ε, hε, fun {_ _} h ↦ h⟩
+
 private lemma metricEntourage_mono {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     metricEntourage (X := X) ε₁ ⊆ metricEntourage ε₂ := fun _ hp ↦ lt_of_lt_of_le hp h
 
 /-- Open Bowen dynamical ball `{y | ∀ k < n, dist (T^[k] y) (T^[k] x) < ε}`. -/
 def bowenBall (T : X → X) (n : ℕ) (x : X) (ε : ℝ) : Set X :=
   {y : X | ∀ k < n, dist (T^[k] y) (T^[k] x) < ε}
+
 /-- Definitional unfolding of `bowenBall`. -/
 lemma bowenBall_def (T : X → X) (n : ℕ) (x : X) (ε : ℝ) :
     bowenBall T n x ε = {y : X | ∀ k < n, dist (T^[k] y) (T^[k] x) < ε} := rfl
+
 /-- Membership characterization for `bowenBall T n x ε`. -/
 @[simp, grind =] lemma mem_bowenBall_iff {T : X → X} {n : ℕ} {x y : X} {ε : ℝ} :
     y ∈ bowenBall T n x ε ↔ ∀ k < n, dist (T^[k] y) (T^[k] x) < ε := Iff.rfl
+
 /-- At horizon `0`, every open Bowen dynamical ball equals `Set.univ`. -/
 @[simp] lemma bowenBall_zero (T : X → X) (x : X) (ε : ℝ) : bowenBall T 0 x ε = Set.univ := by
   ext; simp
@@ -123,9 +138,11 @@ theorem bowenBall_eq_dynEntourage_ball (T : X → X) (n : ℕ) (x : X) (ε : ℝ
 
 /-- Closed Bowen dynamical ball `{y | bowenDist T n y x ≤ ε}`. -/
 def bowenClosedBall (T : X → X) (n : ℕ) (x : X) (ε : ℝ) : Set X := {y : X | bowenDist T n y x ≤ ε}
+
 /-- Definitional unfolding of `bowenClosedBall`. -/
 lemma bowenClosedBall_def (T : X → X) (n : ℕ) (x : X) (ε : ℝ) :
     bowenClosedBall T n x ε = {y : X | bowenDist T n y x ≤ ε} := rfl
+
 /-- Membership characterization for `bowenClosedBall T n x ε`. -/
 @[simp, grind =] lemma mem_bowenClosedBall_iff {T : X → X} {n : ℕ} {x y : X} {ε : ℝ} :
     y ∈ bowenClosedBall T n x ε ↔ bowenDist T n y x ≤ ε := Iff.rfl
@@ -133,12 +150,15 @@ lemma bowenClosedBall_def (T : X → X) (n : ℕ) (x : X) (ε : ℝ) :
 /-- External `(n, ε)`-spanning predicate: every `y ∈ F` lies in `bowenBall T n x ε` for `x ∈ s`. -/
 def IsMetricSpanning (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) (s : Set X) : Prop :=
   ∀ y ∈ F, ∃ x ∈ s, y ∈ bowenBall T n x ε
+
 /-- Definitional unfolding of `IsMetricSpanning`. -/
 lemma isMetricSpanning_def (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) (s : Set X) :
     IsMetricSpanning T F n ε s = (∀ y ∈ F, ∃ x ∈ s, y ∈ bowenBall T n x ε) := rfl
+
 /-- Characterization of external `(n, ε)`-spanning sets. -/
 @[simp, grind =] lemma isMetricSpanning_iff {T : X → X} {F : Set X} {n : ℕ} {ε : ℝ} {s : Set X} :
     IsMetricSpanning T F n ε s ↔ ∀ y ∈ F, ∃ x ∈ s, y ∈ bowenBall T n x ε := Iff.rfl
+
 private lemma isMetricSpanning_iff_isDynCoverOf {T : X → X} {F : Set X} {n : ℕ} {ε : ℝ}
     {s : Set X} : IsMetricSpanning T F n ε s ↔ IsDynCoverOf T F (metricEntourage ε) n s := by
   refine forall₂_congr fun _ _ ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦ ?_
@@ -147,9 +167,11 @@ private lemma isMetricSpanning_iff_isDynCoverOf {T : X → X} {F : Set X} {n : �
 /-- Minimal cardinality in `ℕ∞` of a finite external `(n, ε)`-spanning set for `F` in `X`. -/
 noncomputable def metricSpanMincard (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) : ℕ∞ :=
   ⨅ (s : Finset X) (_ : IsMetricSpanning T F n ε s), (s.card : ℕ∞)
+
 /-- Definitional unfolding of `metricSpanMincard`. -/
 lemma metricSpanMincard_def (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) : metricSpanMincard T F n ε =
     ⨅ (s : Finset X) (_ : IsMetricSpanning T F n ε s), (s.card : ℕ∞) := rfl
+
 private lemma IsMetricSpanning.metricSpanMincard_le_card {T : X → X} {F : Set X} {n : ℕ} {ε : ℝ}
     {s : Finset X} (h : IsMetricSpanning T F n ε s) : metricSpanMincard T F n ε ≤ s.card :=
   iInf₂_le s h
@@ -157,10 +179,12 @@ private lemma IsMetricSpanning.metricSpanMincard_le_card {T : X → X} {F : Set 
 /-- `(n, ε)`-separated predicate: `s ⊆ F` and distinct points separate by `≥ ε` before `n`. -/
 def IsMetricSeparated (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) (s : Set X) : Prop :=
   s ⊆ F ∧ s.Pairwise fun x y ↦ ∃ k < n, ε ≤ dist (T^[k] x) (T^[k] y)
+
 /-- Definitional unfolding of `IsMetricSeparated`. -/
 lemma isMetricSeparated_def (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) (s : Set X) :
     IsMetricSeparated T F n ε s =
       (s ⊆ F ∧ s.Pairwise fun x y ↦ ∃ k < n, ε ≤ dist (T^[k] x) (T^[k] y)) := rfl
+
 /-- Characterization of `(n, ε)`-separated subsets of `F`. -/
 @[simp, grind =] lemma isMetricSeparated_iff {T : X → X} {F : Set X} {n : ℕ} {ε : ℝ} {s : Set X} :
     IsMetricSeparated T F n ε s ↔
@@ -183,16 +207,20 @@ theorem card_le_one_of_isMetricSeparated_zero {T : X → X} {F : Set X} {ε : �
 /-- Maximal cardinality in `ℕ∞` of a finite `(n, ε)`-separated subset of `F`. -/
 noncomputable def metricSepMaxcard (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) : ℕ∞ :=
   ⨆ (s : Finset X) (_ : IsMetricSeparated T F n ε s), (s.card : ℕ∞)
+
 /-- Definitional unfolding of `metricSepMaxcard`. -/
 lemma metricSepMaxcard_def (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) : metricSepMaxcard T F n ε =
     ⨆ (s : Finset X) (_ : IsMetricSeparated T F n ε s), (s.card : ℕ∞) := rfl
+
 private lemma IsMetricSeparated.card_le_metricSepMaxcard {T : X → X} {F : Set X} {n : ℕ} {ε : ℝ}
     {s : Finset X} (h : IsMetricSeparated T F n ε s) : (s.card : ℕ∞) ≤ metricSepMaxcard T F n ε :=
   le_iSup₂ (f := fun (s : Finset X) (_ : IsMetricSeparated T F n ε s) ↦ (s.card : ℕ∞)) s h
+
 private lemma metricSepMaxcard_monotone_time (T : X → X) (F : Set X) (ε : ℝ) :
     Monotone fun n : ℕ ↦ metricSepMaxcard T F n ε := fun _ _ hmn ↦ biSup_mono fun _ hs ↦
   ⟨hs.1, fun _ hx _ hy hne ↦
     let ⟨k, hk, hdist⟩ := hs.2 hx hy hne; ⟨k, lt_of_lt_of_le hk hmn, hdist⟩⟩
+
 private lemma metricSepMaxcard_antitone (T : X → X) (F : Set X) (n : ℕ) :
     Antitone fun ε : ℝ ↦ metricSepMaxcard T F n ε := fun _ _ hε ↦ biSup_mono fun _ hs ↦
   ⟨hs.1, fun _ hx _ hy hne ↦ let ⟨k, hk, hdist⟩ := hs.2 hx hy hne; ⟨k, hk, hε.trans hdist⟩⟩
@@ -268,6 +296,7 @@ theorem bowenDist_monotone_time (T : X → X) (x y : X) : Monotone fun n : ℕ �
 theorem metricSpanMincard_eq_coverMincard (T : X → X) (F : Set X) (n : ℕ) (ε : ℝ) :
     metricSpanMincard T F n ε = coverMincard T F (metricEntourage ε) n := by
   simp only [metricSpanMincard_def, coverMincard, isMetricSpanning_iff_isDynCoverOf]
+
 private lemma metricSpanMincard_antitone (T : X → X) (F : Set X) (n : ℕ) :
     Antitone fun ε : ℝ ↦ metricSpanMincard T F n ε := fun _ _ hε ↦ by
   dsimp only; rw [metricSpanMincard_eq_coverMincard, metricSpanMincard_eq_coverMincard]
@@ -417,6 +446,7 @@ private lemma dist_iterate_le_of_dist_le {T : X → X} {G : Set X} (hG : MapsTo 
   | k + 1, x, hx, y, hy => (hnonexp _ (hG.iterate k hx) _ (hG.iterate k hy)).trans
       (dist_iterate_le_of_dist_le hG hnonexp k x hx y hy) |> fun h ↦ by
         simpa only [Function.iterate_succ_apply'] using h
+
 private lemma dist_iterate_le_pow_mul_of_lipschitzOnWith {T : X → X} {G : Set X} {L : ℝ≥0}
     (hG : MapsTo T G G) (hlip : LipschitzOnWith L T G) :
     ∀ k : ℕ, ∀ x ∈ G, ∀ y ∈ G, dist (T^[k] x) (T^[k] y) ≤ (L : ℝ) ^ k * dist x y
@@ -529,6 +559,7 @@ private lemma exists_internal_cover_rpow_of_hasFiniteUpperBoxDim {F : Set X}
     rw [← Real.log_rpow hr0] at hlog_lt
     exact ((Real.log_lt_log_iff (Nat.cast_pos.mpr hpos)
       (Real.rpow_pos_of_pos hr0 _)).mp hlog_lt).le
+
 private lemma coverEntropy_le_alpha_mul_log_of_gt {T : X → X} {F G : Set X} {L : ℝ≥0}
     (hL : 1 < L) (hFG : F ⊆ G) (hG : MapsTo T G G) (hlip : LipschitzOnWith L T G)
     (hF : Metric.HasFiniteUpperBoxDim F) {α : ℝ} (hα : Metric.realUpperBoxDim F < α) :
@@ -602,6 +633,7 @@ theorem coverEntropy_le_upperBoxDim_mul_log {T : X → X} {F G : Set X} {L : ℝ
       ((lt_div_iff₀ hlog_pos).mpr (EReal.coe_lt_coe_iff.mp hq_gt))
     rw [hlog_eq, ← EReal.coe_mul, div_mul_cancel₀ q hlog_pos.ne'] at hle
     exact hle.not_gt hq_lt
+
 private lemma hasFiniteUpperBoxDim_of_isBounded_pi {d : ℕ} {F : Set (Fin d → ℝ)}
     (hF : IsBounded F) : Metric.HasFiniteUpperBoxDim F ∧ Metric.realUpperBoxDim F ≤ d := by
   rcases hF.subset_closedBall 0 with ⟨R, hFR⟩; let R' : ℝ := max R 0

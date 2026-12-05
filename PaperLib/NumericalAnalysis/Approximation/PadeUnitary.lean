@@ -89,7 +89,9 @@ theorem eval_mapConj_ofReal (p : ℂ[X]) (x : ℝ) :
   rw [eval_mapConj, Complex.star_def, Complex.conj_ofReal, ← Complex.star_def]
 
 @[simp, grind =] theorem mapConj_mapConj (p : ℂ[X]) : mapConj (mapConj p) = p := by ext k; simp
+
 @[simp, grind =] theorem mapConj_zero : mapConj (0 : ℂ[X]) = 0 := by simp [mapConj_def]
+
 @[simp, grind =] theorem mapConj_one : mapConj (1 : ℂ[X]) = 1 := by simp [mapConj_def]
 
 /-- `Polynomial.mapConj` preserves addition. -/
@@ -108,6 +110,7 @@ theorem mapConj_mul (p q : ℂ[X]) : mapConj (p * q) = mapConj p * mapConj q := 
 theorem mapConj_smul (c : ℂ) (p : ℂ[X]) : mapConj (c • p) = star c • mapConj p := by ext k; simp
 
 @[simp, grind =] theorem mapConj_C (c : ℂ) : mapConj (C c) = C (star c) := by simp [mapConj_def]
+
 @[simp, grind =] theorem mapConj_X : mapConj (X : ℂ[X]) = X := by simp [mapConj_def]
 
 @[simp, grind =] theorem mapConj_eq_zero_iff {p : ℂ[X]} : mapConj p = 0 ↔ p = 0 :=
@@ -139,6 +142,7 @@ theorem mapConj_def (f : ℂ⟦X⟧) : mapConj f = PowerSeries.mk fun k ↦ star
     (mapConj f).coeff k = star (f.coeff k) := by simp [mapConj_def]
 
 @[simp, grind =] theorem mapConj_mapConj (f : ℂ⟦X⟧) : mapConj (mapConj f) = f := by ext k; simp
+
 @[simp, grind =] theorem mapConj_zero : mapConj (0 : ℂ⟦X⟧) = 0 := by ext k; simp
 
 @[simp, grind =] theorem mapConj_one : mapConj (1 : ℂ⟦X⟧) = 1 := by

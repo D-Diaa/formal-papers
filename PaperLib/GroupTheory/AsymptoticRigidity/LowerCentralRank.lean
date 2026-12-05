@@ -92,15 +92,18 @@ $\mathrm{rk}_0(A) = \dim_{\mathbb{Q}}(\mathbb{Q} \otimes_{\mathbb{Z}} A)$ of an 
 commutative group `A`. -/
 @[expose] noncomputable def torsionFreeRank (A : Type*) [AddCommGroup A] : ℕ :=
   Module.finrank ℚ (ℚ ⊗[ℤ] A)
+
 /-- Definitional unfolding of `PaperLib.AddCommGroup.torsionFreeRank`. -/
 theorem torsionFreeRank_def (A : Type*) [AddCommGroup A] :
     torsionFreeRank A = Module.finrank ℚ (ℚ ⊗[ℤ] A) := by
   rw [torsionFreeRank]
+
 /-- Additive group isomorphism invariance of `PaperLib.AddCommGroup.torsionFreeRank`. -/
 theorem torsionFreeRank_congr {A B : Type*} [AddCommGroup A] [AddCommGroup B] (e : A ≃+ B) :
     torsionFreeRank A = torsionFreeRank B :=
   LinearEquiv.finrank_eq
     (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl ℚ ℚ) e.toIntLinearEquiv)
+
 /-- If `A` is a torsion additive commutative group (`IsAddTorsion`), then $\mathbb{Q}
 \otimes_{\mathbb{Z}} A$ is a subsingleton. -/
 theorem subsingleton_ratTensor_of_isAddTorsion {A : Type*} [AddCommGroup A]
@@ -113,15 +116,18 @@ theorem subsingleton_ratTensor_of_isAddTorsion {A : Type*} [AddCommGroup A]
     _ = ((n : ℤ) • (q / (n : ℚ))) ⊗ₜ[ℤ] a := by simp [zsmul_eq_mul, mul_comm]
     _ = (q / (n : ℚ)) ⊗ₜ[ℤ] ((n : ℤ) • a) := TensorProduct.smul_tmul (n : ℤ) _ a
     _ = 0 := by rw [natCast_zsmul, hna, TensorProduct.tmul_zero]
+
 /-- Every torsion abelian group `A` satisfies $\mathrm{rk}_0(A) = 0$. -/
 theorem torsionFreeRank_eq_zero_of_isAddTorsion {A : Type*} [AddCommGroup A]
     (htor : IsAddTorsion A) : torsionFreeRank A = 0 := by
   have : Subsingleton (ℚ ⊗[ℤ] A) := subsingleton_ratTensor_of_isAddTorsion htor
   exact Module.finrank_zero_of_subsingleton
+
 /-- Every finite abelian group `A` has torsion-free rank `0`. -/
 @[simp] theorem torsionFreeRank_eq_zero_of_finite (A : Type*) [AddCommGroup A] [Finite A] :
     torsionFreeRank A = 0 :=
   torsionFreeRank_eq_zero_of_isAddTorsion isAddTorsion_of_finite
+
 /-- Taking the direct product with a finite abelian group preserves
 `PaperLib.AddCommGroup.torsionFreeRank`. -/
 theorem torsionFreeRank_prod_of_finite_right (A B : Type*) [AddCommGroup A] [AddCommGroup B]
@@ -133,6 +139,7 @@ theorem torsionFreeRank_prod_of_finite_right (A B : Type*) [AddCommGroup A] [Add
       invFun := fun x ↦ (x, 0), left_inv := fun ⟨_, y⟩ ↦ Prod.ext rfl (Subsingleton.elim 0 y)
       right_inv := fun _ ↦ rfl }
   exact LinearEquiv.finrank_eq ((TensorProduct.prodRight ℤ ℚ ℚ A B).trans e₂)
+
 private def finSuccSplitLinearEquiv (r : ℕ) :
     (Fin (r + 1) → ℤ) ≃ₗ[ℤ] (ℤ × (Fin r → ℤ)) where
   toFun f := (f 0, Fin.tail f)
@@ -141,10 +148,13 @@ private def finSuccSplitLinearEquiv (r : ℕ) :
   invFun p := Fin.cons p.1 p.2
   left_inv f := Fin.cons_self_tail f
   right_inv := fun ⟨_, _⟩ ↦ by simp
+
 private theorem finSuccSplitLinearEquiv_apply (r : ℕ) (f : Fin (r + 1) → ℤ) :
     finSuccSplitLinearEquiv r f = (f 0, Fin.tail f) := rfl
+
 private theorem finSuccSplitLinearEquiv_symm_apply (r : ℕ) (p : ℤ × (Fin r → ℤ)) :
     (finSuccSplitLinearEquiv r).symm p = Fin.cons p.1 p.2 := rfl
+
 /-- Canonical $\mathbb{Q}$-linear isomorphism
 $\mathbb{Q} \otimes_{\mathbb{Z}} \mathbb{Z}^r \simeq_{\mathbb{Q}} \mathbb{Q}^r$. -/
 noncomputable def ratTensorFinIntEquiv : (r : ℕ) → (ℚ ⊗[ℤ] (Fin r → ℤ)) ≃ₗ[ℚ] (Fin r → ℚ)
@@ -166,6 +176,7 @@ noncomputable def ratTensorFinIntEquiv : (r : ℕ) → (ℚ ⊗[ℤ] (Fin r → 
       (TensorProduct.prodRight ℤ ℚ ℚ ℤ (Fin r → ℤ))).trans
       (((TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ).prodCongr
         (ratTensorFinIntEquiv r)).trans mergeQ)
+
 /-- Coordinate evaluation of `PaperLib.AddCommGroup.ratTensorFinIntEquiv` on a pure tensor. -/
 @[simp] theorem ratTensorFinIntEquiv_tmul_apply (r : ℕ) (q : ℚ) (f : Fin r → ℤ) (i : Fin r) :
     ratTensorFinIntEquiv r (q ⊗ₜ[ℤ] f) i = q * (f i : ℚ) := by
@@ -176,13 +187,16 @@ noncomputable def ratTensorFinIntEquiv : (r : ℕ) → (ℚ ⊗[ℤ] (Fin r → 
     · simp [ratTensorFinIntEquiv, finSuccSplitLinearEquiv_apply, mul_comm]
     · rw [show f j.succ = Fin.tail f j from rfl]
       simpa [ratTensorFinIntEquiv, finSuccSplitLinearEquiv_apply] using ih (Fin.tail f) j
+
 /-- The free abelian group $\mathbb{Z}^r$ has rational torsion-free rank `r`. -/
 @[simp] theorem torsionFreeRank_pi_int (r : ℕ) : torsionFreeRank (Fin r → ℤ) = r := by
   rw [torsionFreeRank_def, LinearEquiv.finrank_eq (ratTensorFinIntEquiv r), Module.finrank_fin_fun]
+
 /-- The infinite cyclic group $\mathbb{Z}$ has rational torsion-free rank `1`. -/
 @[simp] theorem torsionFreeRank_int : torsionFreeRank ℤ = 1 := by
   rw [torsionFreeRank_def, LinearEquiv.finrank_eq (TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ),
     Module.finrank_self]
+
 /-- If $f \colon A \to+ B$ is injective and every $m \cdot b$ ($m > 0$) lies in the image of $f$,
 then $A$ and $B$ have the same rational torsion-free rank. -/
 theorem torsionFreeRank_eq_of_injective_of_nsmul_mem {A B : Type*} [AddCommGroup A] [AddCommGroup B]
@@ -236,18 +250,22 @@ $\mathrm{rk}_0(Q) = \dim_{\mathbb{Q}}(\mathbb{Q} \otimes_{\mathbb{Z}} \mathrm{Ad
 commutative group `Q`. -/
 @[expose] noncomputable def mulTorsionFreeRank (Q : Type*) [CommGroup Q] : ℕ :=
   AddCommGroup.torsionFreeRank (Additive Q)
+
 /-- Definitional unfolding of `PaperLib.Group.mulTorsionFreeRank`. -/
 theorem mulTorsionFreeRank_def (Q : Type*) [CommGroup Q] :
     mulTorsionFreeRank Q = Module.finrank ℚ (ℚ ⊗[ℤ] Additive Q) := by
   rw [mulTorsionFreeRank, AddCommGroup.torsionFreeRank_def]
+
 /-- Group isomorphism invariance of `PaperLib.Group.mulTorsionFreeRank`. -/
 theorem mulTorsionFreeRank_congr {Q₁ Q₂ : Type*} [CommGroup Q₁] [CommGroup Q₂] (e : Q₁ ≃* Q₂) :
     mulTorsionFreeRank Q₁ = mulTorsionFreeRank Q₂ :=
   AddCommGroup.torsionFreeRank_congr (MulEquiv.toAdditive e)
+
 /-- Every finite commutative group `Q` has multiplicative torsion-free rank `0`. -/
 @[simp] theorem mulTorsionFreeRank_eq_zero_of_finite (Q : Type*) [CommGroup Q] [Finite Q] :
     mulTorsionFreeRank Q = 0 :=
   AddCommGroup.torsionFreeRank_eq_zero_of_finite (Additive Q)
+
 /-- The $r$-fold product of `Multiplicative ℤ` over `Fin r` has multiplicative torsion-free rank
 `r`. -/
 @[simp] theorem mulTorsionFreeRank_pi_multiplicative_int (r : ℕ) :
@@ -257,11 +275,13 @@ theorem mulTorsionFreeRank_congr {Q₁ Q₂ : Type*} [CommGroup Q₁] [CommGroup
       ((AddEquiv.additiveMultiplicative ℤ).arrowCongr (Equiv.refl (Fin r)))
   rw [mulTorsionFreeRank, AddCommGroup.torsionFreeRank_congr e,
     AddCommGroup.torsionFreeRank_pi_int]
+
 /-- The infinite cyclic group `Multiplicative ℤ` has multiplicative torsion-free rank `1`. -/
 @[simp] theorem mulTorsionFreeRank_multiplicative_int :
     mulTorsionFreeRank (Multiplicative ℤ) = 1 := by
   rw [mulTorsionFreeRank, AddCommGroup.torsionFreeRank_congr (AddEquiv.additiveMultiplicative ℤ),
     AddCommGroup.torsionFreeRank_int]
+
 /-- An injective homomorphism $\varphi \colon H \to^* Q$ between commutative groups whose cokernel
 $Q / \mathrm{im}(\varphi)$ is finite preserves `PaperLib.Group.mulTorsionFreeRank`. -/
 theorem mulTorsionFreeRank_eq_of_injective_of_finite_quotient {H Q : Type*} [CommGroup H]
@@ -274,6 +294,7 @@ theorem mulTorsionFreeRank_eq_of_injective_of_finite_quotient {H Q : Type*} [Com
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]; exact pow_card_eq_one'
   rcases hmem with ⟨a, ha⟩
   exact ⟨Additive.ofMul a, Additive.toMul.injective (by simpa [toMul_nsmul] using ha)⟩
+
 /-- Structure theorem calibrated by `PaperLib.Group.mulTorsionFreeRank`: every finitely generated
 commutative group `Q` decomposes as $\mathbb{Z}^{\mathrm{rk}_0(Q)} \times T$ for a finite
 commutative group `T` in `Type`. -/
@@ -298,6 +319,7 @@ theorem exists_mulEquiv_pi_int_prod_finite (Q : Type*) [CommGroup Q] [Group.FG Q
       (Fin (mulTorsionFreeRank Q) → Multiplicative ℤ) := MulEquiv.piMultiplicative fun _ ↦ ℤ
   exact ⟨T, inferInstance, inferInstance, ⟨(MulEquiv.toAdditive.symm f_pi).trans
     ((MulEquiv.prodMultiplicative _ _).trans (g_free.prodCongr (MulEquiv.refl T)))⟩⟩
+
 /-- A finitely generated commutative group `Q` is finite iff
 `PaperLib.Group.mulTorsionFreeRank Q = 0`. -/
 theorem finite_iff_mulTorsionFreeRank_eq_zero (Q : Type*) [CommGroup Q] [Group.FG Q] :
@@ -305,6 +327,7 @@ theorem finite_iff_mulTorsionFreeRank_eq_zero (Q : Type*) [CommGroup Q] [Group.F
   refine ⟨fun _ ↦ mulTorsionFreeRank_eq_zero_of_finite Q, fun h0 ↦ ?_⟩
   obtain ⟨T, _, _, ⟨e⟩⟩ := exists_mulEquiv_pi_int_prod_finite Q
   rw [h0] at e; exact Finite.of_equiv _ e.symm.toEquiv
+
 /-- Every finitely generated commutative group of bounded positive exponent $m > 0$ is finite. -/
 theorem finite_of_forall_pow_eq_one_of_commGroup {Q : Type*} [CommGroup Q] [Group.FG Q] {m : ℕ}
     (hm : 0 < m) (hexp : ∀ x : Q, x ^ m = 1) : Finite Q :=
@@ -329,6 +352,7 @@ namespace Group
 abbrev LowerCentralFactor (G : Type*) [Group G] (k : ℕ) : Type _ :=
   ↥(lowerCentralSeriesOne G k) ⧸
     (lowerCentralSeriesOne G (k + 1)).subgroupOf (lowerCentralSeriesOne G k)
+
 /-- Canonical commutative group structure on $\gamma_k(G) / \gamma_{k+1}(G)$. -/
 @[instance_reducible]
 scoped instance commGroupLowerCentralFactor (G : Type*) [Group G] (k : ℕ) :
@@ -351,14 +375,17 @@ scoped instance commGroupLowerCentralFactor (G : Type*) [Group G] (k : ℕ) :
   (e.subgroupMap (lowerCentralSeriesOne G k)).trans
     (MulEquiv.subgroupCongr (map_lowerCentralSeriesOne_eq_of_surjective (f := e.toMonoidHom)
       e.surjective k))
+
 /-- Underlying value of `PaperLib.Group.lowerCentralSubgroupEquiv` under coercion to `H`. -/
 @[simp] theorem coe_lowerCentralSubgroupEquiv_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (k : ℕ) (x : ↥(lowerCentralSeriesOne G k)) : ↑(lowerCentralSubgroupEquiv e k x) = e x := rfl
+
 /-- The inverse of `PaperLib.Group.lowerCentralSubgroupEquiv e k` is
 `PaperLib.Group.lowerCentralSubgroupEquiv e.symm k`. -/
 @[simp] theorem lowerCentralSubgroupEquiv_symm {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (k : ℕ) : (lowerCentralSubgroupEquiv e k).symm = lowerCentralSubgroupEquiv e.symm k := by
   ext x : 1; refine (lowerCentralSubgroupEquiv e k).symm_apply_eq.mpr ?_; ext; simp
+
 /-- Functorial isomorphism $\gamma_k(G)/\gamma_{k+1}(G) \simeq^* \gamma_k(H)/\gamma_{k+1}(H)$
 induced by $e \colon G \simeq^* H$. -/
 def LowerCentralFactor.mapEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (k : ℕ) :
@@ -377,12 +404,14 @@ def LowerCentralFactor.mapEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
         rw [← heq, ← hmap_succ]; exact ⟨x, hx1, rfl⟩
       · intro hy1; rw [← hmap_succ] at hy1; rcases hy1 with ⟨x, hx1, rfl⟩
         exact ⟨⟨x, lowerCentralSeriesOne_antitone G (Nat.le_succ k) hx1⟩, hx1, Subtype.ext rfl⟩
+
 /-- Evaluation of `PaperLib.Group.LowerCentralFactor.mapEquiv` on a coset representative. -/
 theorem LowerCentralFactor.mapEquiv_mk {G H : Type*} [Group G] [Group H] (e : G ≃* H) (k : ℕ)
     (x : ↥(lowerCentralSeriesOne G k)) :
     LowerCentralFactor.mapEquiv e k (QuotientGroup.mk x) =
       QuotientGroup.mk (lowerCentralSubgroupEquiv e k x) := by
   rw [LowerCentralFactor.mapEquiv]; rfl
+
 /-- The inverse of `PaperLib.Group.LowerCentralFactor.mapEquiv e k` is
 `PaperLib.Group.LowerCentralFactor.mapEquiv e.symm k`. -/
 @[simp] theorem LowerCentralFactor.mapEquiv_symm {G H : Type*} [Group G] [Group H] (e : G ≃* H)
@@ -391,44 +420,54 @@ theorem LowerCentralFactor.mapEquiv_mk {G H : Type*} [Group G] [Group H] (e : G 
     (LowerCentralFactor.mapEquiv e k).symm_apply_eq.mpr ?_
   rw [LowerCentralFactor.mapEquiv_mk, LowerCentralFactor.mapEquiv_mk,
     ← lowerCentralSubgroupEquiv_symm, MulEquiv.apply_symm_apply]
+
 /-- The rational torsion-free rank $\mathrm{rk}_0(\gamma_k(G) / \gamma_{k+1}(G))$ of the $k$-th
 lower central series factor of `G`. -/
 @[expose] noncomputable def lowerCentralFactorRank (G : Type*) [Group G] (k : ℕ) : ℕ :=
   mulTorsionFreeRank (LowerCentralFactor G k)
+
 /-- Definitional unfolding of `PaperLib.Group.lowerCentralFactorRank`. -/
 theorem lowerCentralFactorRank_def (G : Type*) [Group G] (k : ℕ) :
     lowerCentralFactorRank G k = mulTorsionFreeRank (LowerCentralFactor G k) := by
   rw [lowerCentralFactorRank]
+
 /-- Group isomorphism invariance of `PaperLib.Group.lowerCentralFactorRank`. -/
 theorem lowerCentralFactorRank_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (k : ℕ) :
     lowerCentralFactorRank G k = lowerCentralFactorRank H k :=
   mulTorsionFreeRank_congr (LowerCentralFactor.mapEquiv e k)
+
 /-- If $\gamma_k(G) = \bot$, then `PaperLib.Group.lowerCentralFactorRank G k = 0`. -/
 theorem lowerCentralFactorRank_eq_zero_of_eq_bot {G : Type*} [Group G] {k : ℕ}
     (hbot : lowerCentralSeriesOne G k = ⊥) : lowerCentralFactorRank G k = 0 := by
   have : Subsingleton ↥(lowerCentralSeriesOne G k) := by rw [hbot]; infer_instance
   have : Finite (LowerCentralFactor G k) := inferInstance
   exact mulTorsionFreeRank_eq_zero_of_finite (LowerCentralFactor G k)
+
 /-- The step-$s$ Bass–Guivarc'h homogeneous rank sum
 $D_{\mathrm{BG}}(G, s) = \sum_{k=1}^s k \cdot \mathrm{rk}_0(\gamma_k(G) / \gamma_{k+1}(G))$. -/
 noncomputable def bassGuivarchStepSum (G : Type*) [Group G] (s : ℕ) : ℕ :=
   ∑ k ∈ Finset.Icc 1 s, k * lowerCentralFactorRank G k
+
 /-- Definitional unfolding of `PaperLib.Group.bassGuivarchStepSum`. -/
 theorem bassGuivarchStepSum_def (G : Type*) [Group G] (s : ℕ) :
     bassGuivarchStepSum G s = ∑ k ∈ Finset.Icc 1 s, k * lowerCentralFactorRank G k := by
   rw [bassGuivarchStepSum]
+
 /-- Intrinsic Bass–Guivarc'h degree $D_{\mathrm{BG}}(G)$ of a group `G`, evaluated at its
 nilpotency class `Group.nilpotencyClass G`. -/
 noncomputable def bassGuivarchNilpotentDegree (G : Type*) [Group G] : ℕ :=
   bassGuivarchStepSum G (Group.nilpotencyClass G)
+
 /-- Definitional unfolding of `PaperLib.Group.bassGuivarchNilpotentDegree`. -/
 theorem bassGuivarchNilpotentDegree_def (G : Type*) [Group G] :
     bassGuivarchNilpotentDegree G = bassGuivarchStepSum G (Group.nilpotencyClass G) := by
   rw [bassGuivarchNilpotentDegree]
+
 /-- Group isomorphism invariance of `PaperLib.Group.bassGuivarchStepSum`. -/
 theorem bassGuivarchStepSum_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (s : ℕ) :
     bassGuivarchStepSum G s = bassGuivarchStepSum H s :=
   Finset.sum_congr rfl fun k _ ↦ by rw [lowerCentralFactorRank_congr e k]
+
 /-- Step-independence of `PaperLib.Group.bassGuivarchStepSum` for step-`s` and step-`t` nilpotent
 `G`. -/
 theorem bassGuivarchStepSum_eq_of_isNilpotentOfStep {G : Type*} [Group G] {s t : ℕ}
@@ -443,6 +482,7 @@ theorem bassGuivarchStepSum_eq_of_isNilpotentOfStep {G : Type*} [Group G] {s t :
   rcases le_total s t with hst | hts
   · exact heq s t hst hs
   · exact (heq t s hts ht).symm
+
 /-- Whenever `G` is nilpotent of step at most `s`, `PaperLib.Group.bassGuivarchStepSum G s` agrees
 with `PaperLib.Group.bassGuivarchNilpotentDegree G`. -/
 theorem bassGuivarchStepSum_eq_bassGuivarchNilpotentDegree {G : Type*} [Group G] {s : ℕ}
@@ -451,15 +491,18 @@ theorem bassGuivarchStepSum_eq_bassGuivarchNilpotentDegree {G : Type*} [Group G]
   exact bassGuivarchStepSum_eq_of_isNilpotentOfStep hs
     ((isNilpotentOfStep_iff_lowerCentralSeries_eq_bot G (Group.nilpotencyClass G)).mpr
       Subgroup.lowerCentralSeries_nilpotencyClass)
+
 /-- Every finite group `G` has Bass–Guivarc'h step sum `0` for every $s \in \mathbb{N}$. -/
 @[simp] theorem bassGuivarchStepSum_eq_zero_of_finite (G : Type*) [Group G] [Finite G] (s : ℕ) :
     bassGuivarchStepSum G s = 0 :=
   Finset.sum_eq_zero fun k _ ↦ by
     rw [lowerCentralFactorRank_def, mulTorsionFreeRank_eq_zero_of_finite, mul_zero]
+
 /-- Every finite group `G` has Bass–Guivarc'h nilpotent degree `0`. -/
 @[simp] theorem bassGuivarchNilpotentDegree_eq_zero_of_finite (G : Type*) [Group G] [Finite G] :
     bassGuivarchNilpotentDegree G = 0 :=
   bassGuivarchStepSum_eq_zero_of_finite G (Group.nilpotencyClass G)
+
 /-- For a commutative group `G`, $\gamma_1(G) / \gamma_2(G)$ is canonically isomorphic to `G`. -/
 noncomputable def lowerCentralFactorOneEquivOfCommGroup (G : Type*) [CommGroup G] :
     LowerCentralFactor G 1 ≃* G :=
@@ -471,12 +514,14 @@ noncomputable def lowerCentralFactorOneEquivOfCommGroup (G : Type*) [CommGroup G
         Subgroup.coe_subtype])).trans
     (QuotientGroup.quotientKerEquivOfSurjective (lowerCentralSeriesOne G 1).subtype
       fun g ↦ ⟨⟨g, mem_lowerCentralSeriesOne_one g⟩, rfl⟩)
+
 /-- Evaluation of `PaperLib.Group.lowerCentralFactorOneEquivOfCommGroup` on a coset
 representative. -/
 theorem lowerCentralFactorOneEquivOfCommGroup_mk {G : Type*} [CommGroup G]
     (x : ↥(lowerCentralSeriesOne G 1)) :
     lowerCentralFactorOneEquivOfCommGroup G (QuotientGroup.mk x) = ↑x := by
   rw [lowerCentralFactorOneEquivOfCommGroup]; rfl
+
 /-- Inverse evaluation of `PaperLib.Group.lowerCentralFactorOneEquivOfCommGroup` on an element of
 `G`. -/
 @[simp] theorem lowerCentralFactorOneEquivOfCommGroup_symm_apply {G : Type*} [CommGroup G]
@@ -484,28 +529,33 @@ theorem lowerCentralFactorOneEquivOfCommGroup_mk {G : Type*} [CommGroup G]
     (lowerCentralFactorOneEquivOfCommGroup G).symm g =
       QuotientGroup.mk ⟨g, mem_lowerCentralSeriesOne_one g⟩ :=
   (lowerCentralFactorOneEquivOfCommGroup G).symm_apply_eq.mpr rfl
+
 /-- For any commutative group `G`, `bassGuivarchStepSum G 1 = mulTorsionFreeRank G`. -/
 theorem bassGuivarchStepSum_one_of_commGroup (G : Type*) [CommGroup G] :
     bassGuivarchStepSum G 1 = mulTorsionFreeRank G := by
   rw [bassGuivarchStepSum_def, Finset.Icc_self, Finset.sum_singleton, one_mul,
     lowerCentralFactorRank_def,
     mulTorsionFreeRank_congr (lowerCentralFactorOneEquivOfCommGroup G)]
+
 /-- `Fin r → Multiplicative ℤ` has step-`1` Bass–Guivarc'h sum `r`. -/
 @[simp] theorem bassGuivarchStepSum_pi_multiplicative_int (r : ℕ) :
     bassGuivarchStepSum (Fin r → Multiplicative ℤ) 1 = r := by
   rw [bassGuivarchStepSum_one_of_commGroup, mulTorsionFreeRank_pi_multiplicative_int]
+
 /-- `Fin r → Multiplicative ℤ` has Bass–Guivarc'h nilpotent degree `r`. -/
 @[simp] theorem bassGuivarchNilpotentDegree_pi_multiplicative_int (r : ℕ) :
     bassGuivarchNilpotentDegree (Fin r → Multiplicative ℤ) = r := by
   rw [← bassGuivarchStepSum_eq_bassGuivarchNilpotentDegree
       (isNilpotentOfStep_one_of_commGroup (Fin r → Multiplicative ℤ)),
     bassGuivarchStepSum_pi_multiplicative_int]
+
 /-- `Multiplicative ℤ` has Bass–Guivarc'h nilpotent degree `1`. -/
 @[simp] theorem bassGuivarchNilpotentDegree_multiplicative_int :
     bassGuivarchNilpotentDegree (Multiplicative ℤ) = 1 := by
   rw [← bassGuivarchStepSum_eq_bassGuivarchNilpotentDegree
       (isNilpotentOfStep_one_of_commGroup (Multiplicative ℤ)),
     bassGuivarchStepSum_one_of_commGroup, mulTorsionFreeRank_multiplicative_int]
+
 /-- First lower central factor rank of `TauCeti.HeisenbergGroup ℤ` equals `2`. -/
 @[simp] theorem lowerCentralFactorRank_heisenbergGroup_int_one :
     lowerCentralFactorRank (TauCeti.HeisenbergGroup ℤ) 1 = 2 := by
@@ -535,6 +585,7 @@ theorem bassGuivarchStepSum_one_of_commGroup (G : Type*) [CommGroup G] :
       ((QuotientGroup.quotientMulEquivOfEq hker).trans
         (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)),
     mulTorsionFreeRank_pi_multiplicative_int]
+
 /-- Second lower central factor rank of `TauCeti.HeisenbergGroup ℤ` equals `1`. -/
 @[simp] theorem lowerCentralFactorRank_heisenbergGroup_int_two :
     lowerCentralFactorRank (TauCeti.HeisenbergGroup ℤ) 2 = 1 := by
@@ -563,6 +614,7 @@ theorem bassGuivarchStepSum_one_of_commGroup (G : Type*) [CommGroup G] :
       ((QuotientGroup.quotientMulEquivOfEq hker).trans
         (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)),
     mulTorsionFreeRank_multiplicative_int]
+
 /-- Non-abelian step-`2` witness: `TauCeti.HeisenbergGroup ℤ` has step-`2` Bass–Guivarc'h sum
 $1 \cdot 2 + 2 \cdot 1 = 4$. -/
 @[simp] theorem bassGuivarchStepSum_heisenbergGroup_int :
@@ -570,6 +622,7 @@ $1 \cdot 2 + 2 \cdot 1 = 4$. -/
   rw [bassGuivarchStepSum_def, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide,
     Finset.sum_pair (by decide), lowerCentralFactorRank_heisenbergGroup_int_one,
     lowerCentralFactorRank_heisenbergGroup_int_two]
+
 /-- Non-abelian step-`2` witness: `TauCeti.HeisenbergGroup ℤ` has Bass–Guivarc'h degree `4`. -/
 @[simp] theorem bassGuivarchNilpotentDegree_heisenbergGroup_int :
     bassGuivarchNilpotentDegree (TauCeti.HeisenbergGroup ℤ) = 4 := by
@@ -595,6 +648,7 @@ theorem comm_mem_lowerCentralSeriesOne_succ {k : ℕ} (a : G) {y : G}
   have hle := commutator_lowerCentralSeriesOne_le G 1 k
   rw [Nat.add_comm 1 k] at hle
   exact hle (Subgroup.commutator_mem_commutator (mem_lowerCentralSeriesOne_one a) hy)
+
 /-- Right-multiplicativity of $[a, -]$ modulo $\gamma_{k+2}(G)$ on elements of $\gamma_k(G)$
 ($k \ge 1$). -/
 theorem comm_mul_right_rel_lowerCentralSeriesOne {k : ℕ} (hk : 1 ≤ k) (a : G) {y₁ y₂ : G}
@@ -607,6 +661,7 @@ theorem comm_mul_right_rel_lowerCentralSeriesOne {k : ℕ} (hk : 1 ≤ k) (a : G
   rw [show 1 + (k + 1) = k + 2 by omega] at hle
   exact hle (Subgroup.commutator_mem_commutator (lowerCentralSeriesOne_antitone G hk hy₁)
     (inv_mem (comm_mem_lowerCentralSeriesOne_succ a hy₂)))
+
 /-- Left-multiplicativity of $[-, y]$ modulo $\gamma_{k+2}(G)$ for $y \in \gamma_k(G)$. -/
 theorem comm_mul_left_rel_lowerCentralSeriesOne {k : ℕ} (a₁ a₂ : G) {y : G}
     (hy : y ∈ lowerCentralSeriesOne G k) :
@@ -620,6 +675,7 @@ theorem comm_mul_left_rel_lowerCentralSeriesOne {k : ℕ} (a₁ a₂ : G) {y : G
   exact (instNormalLowerCentralSeriesOne G (k + 2)).conj_mem _
     (hle (Subgroup.commutator_mem_commutator (mem_lowerCentralSeriesOne_one a₁)
       (inv_mem (comm_mem_lowerCentralSeriesOne_succ a₂ hy)))) (⁅a₁, y⁆)⁻¹
+
 /-- Right-hand commutator homomorphism
 $\gamma_k(G)/\gamma_{k+1}(G) \to \gamma_{k+1}(G)/\gamma_{k+2}(G)$ induced by $y \mapsto [a, y]$ for
 fixed $a \in G$ and $k \ge 1$. -/
@@ -641,6 +697,7 @@ def lowerCentralRightHom {k : ℕ} (hk : 1 ≤ k) (a : G) :
       rw [Subgroup.mem_subgroupOf] at hy ⊢
       rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one, mul_one]
       exact inv_mem (comm_mem_lowerCentralSeriesOne_succ a hy))
+
 /-- Evaluation of `PaperLib.Group.lowerCentralRightHom` on a coset representative. -/
 theorem lowerCentralRightHom_mk {k : ℕ} (hk : 1 ≤ k) (a : G) (y : ↥(lowerCentralSeriesOne G k)) :
     lowerCentralRightHom hk a (QuotientGroup.mk y) =
@@ -675,6 +732,7 @@ def lowerCentralPairing {k : ℕ} (hk : 1 ≤ k) :
       have hle := commutator_lowerCentralSeriesOne_le G 2 k
       rw [Nat.add_comm 2 k] at hle
       exact inv_mem (hle (Subgroup.commutator_mem_commutator hx y.2)))
+
 /-- Evaluation of `PaperLib.Group.lowerCentralPairing` on coset representatives. -/
 theorem lowerCentralPairing_mk_mk {k : ℕ} (hk : 1 ≤ k) (x : ↥(lowerCentralSeriesOne G 1))
     (y : ↥(lowerCentralSeriesOne G k)) :
@@ -682,6 +740,7 @@ theorem lowerCentralPairing_mk_mk {k : ℕ} (hk : 1 ≤ k) (x : ↥(lowerCentral
       QuotientGroup.mk ⟨⁅x.1, y.1⁆, comm_mem_lowerCentralSeriesOne_succ x.1 y.2⟩ :=
   (DFunLike.congr_fun (QuotientGroup.lift_mk _ _ x) (QuotientGroup.mk y)).trans
     (lowerCentralRightHom_mk hk x.1 y)
+
 /-- Self-pairing vanishing $B(u, u) = 1$ for $u \in G / \gamma_2(G)$ under
 `PaperLib.Group.lowerCentralPairing`. -/
 @[simp] theorem lowerCentralPairing_one_self (u : LowerCentralFactor G 1) :
@@ -691,6 +750,7 @@ theorem lowerCentralPairing_mk_mk {k : ℕ} (hk : 1 ≤ k) (x : ↥(lowerCentral
       show (⟨⁅x.1, x.1⁆, comm_mem_lowerCentralSeriesOne_succ x.1 x.2⟩ :
           ↥(lowerCentralSeriesOne G 2)) = 1 from Subtype.ext (commutatorElement_self x.1),
       QuotientGroup.mk_one]
+
 /-- The subgroup generated by all commutator pairing values $B(u, v)$ equals the full factor
 $\gamma_{k+1}(G) / \gamma_{k+2}(G)$ ($k \ge 1$). -/
 theorem closure_range_lowerCentralPairing {k : ℕ} (hk : 1 ≤ k) :
@@ -757,6 +817,7 @@ theorem fg_lowerCentralFactor : ∀ {k : ℕ}, 1 ≤ k → Group.FG (LowerCentra
           (Finset.mem_image.mpr ⟨(s₁, s₂), Finset.mem_product.mpr ⟨hs₁, hs₂⟩, rfl⟩))) trivial
     exact (show (⊤ : Subgroup (LowerCentralFactor G 1)) ≤ H.comap ((MonoidHom.eval v).comp B) by
       rw [← hS₁, Subgroup.closure_le]; exact hv_fixed) trivial
+
 /-- If `G` is finitely generated and every pairing value $B(u, v) \in
 \gamma_{k+1}(G)/\gamma_{k+2}(G)$ has exponent dividing $m > 0$, then
 $\gamma_{k+1}(G)/\gamma_{k+2}(G)$ is finite. -/
@@ -770,6 +831,7 @@ theorem finite_lowerCentralFactor_succ_of_forall_pow_eq_one {k m : ℕ} (hk : 1 
     rw [← closure_range_lowerCentralPairing hk, Subgroup.closure_le]
     rintro _ ⟨u, v, rfl⟩; exact hgen u v
   exact finite_of_forall_pow_eq_one_of_commGroup hm fun w ↦ htop trivial
+
 /-- If `G` is finitely generated and $\gamma_k(G) / \gamma_{k+1}(G)$ is finite ($k \ge 1$), then
 $\gamma_{k+1}(G) / \gamma_{k+2}(G)$ is also finite. -/
 theorem finite_lowerCentralFactor_succ_of_finite {k : ℕ} (hk : 1 ≤ k)
@@ -777,6 +839,7 @@ theorem finite_lowerCentralFactor_succ_of_finite {k : ℕ} (hk : 1 ≤ k)
   finite_lowerCentralFactor_succ_of_forall_pow_eq_one hk
     (Nat.card_pos (α := LowerCentralFactor G k)) fun _ _ ↦ by
       rw [← map_pow, pow_card_eq_one', map_one]
+
 /-- If `G` is finitely generated and $\gamma_j(G) / \gamma_{j+1}(G)$ is finite ($1 \le j \le k$),
 then $\gamma_k(G) / \gamma_{k+1}(G)$ is finite. -/
 theorem finite_lowerCentralFactor_of_ge {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k)
@@ -784,6 +847,7 @@ theorem finite_lowerCentralFactor_of_ge {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ 
   induction k, hjk using Nat.le_induction with
   | base => exact hfin
   | succ n hjn _ => exact finite_lowerCentralFactor_succ_of_finite (hj.trans hjn)
+
 /-- If `G` is finitely generated and $\mathrm{rk}_0(G / \gamma_2(G)) \le 1$, then
 $\gamma_2(G) / \gamma_3(G)$ is finite because $[z, z] = 1$ kills the infinite cyclic summand of
 $G / \gamma_2(G)$ under `PaperLib.Group.lowerCentralPairing`. -/
@@ -871,6 +935,7 @@ theorem finite_lowerCentralSeriesOne_of_forall_finite_factor {j s : ℕ}
         have : Finite (↥(lowerCentralSeriesOne G k) ⧸ K) := hfac k hjk
         exact Finite.of_subgroup_quotient K
     exact hind (s + 1 - j) j le_rfl (by omega)
+
 /-- Any finitely generated step-`s` nilpotent group with `bassGuivarchStepSum G s = 0` is finite. -/
 theorem finite_of_isNilpotentOfStep_of_bassGuivarchStepSum_eq_zero [Group.FG G] {s : ℕ}
     (hs : IsNilpotentOfStep G s) (hsum : bassGuivarchStepSum G s = 0) : Finite G := by
@@ -888,6 +953,7 @@ theorem finite_of_isNilpotentOfStep_of_bassGuivarchStepSum_eq_zero [Group.FG G] 
       finite_lowerCentralFactor_of_ge le_rfl hk hfin1
   rw [lowerCentralSeriesOne_one] at hfin_top
   exact Finite.of_equiv _ Subgroup.topEquiv.toEquiv
+
 /-- Sharp low-degree commutator finiteness: if `G` is finitely generated, nilpotent of step at most
 `s`, and satisfies `PaperLib.Group.bassGuivarchStepSum G s ≤ 3`, then $\gamma_2(G)$ is finite.
 (Sharp at $D = 4$ by `TauCeti.HeisenbergGroup ℤ`.) -/
@@ -913,6 +979,7 @@ theorem finite_lowerCentralSeriesOne_two_of_bassGuivarchStepSum_le_three [Group.
       exact (finite_iff_mulTorsionFreeRank_eq_zero (LowerCentralFactor G 2)).mpr hrk_two_zero
   exact finite_lowerCentralSeriesOne_of_forall_finite_factor ht fun k hk ↦
     finite_lowerCentralFactor_of_ge (by decide) hk hfin2
+
 /-- If `G` is finitely generated, nilpotent of step at most `s`, and satisfies
 `PaperLib.Group.bassGuivarchStepSum G s ≤ 2`, then the derived subgroup $\gamma_2(G)$ is
 finite. -/
@@ -920,6 +987,7 @@ theorem finite_lowerCentralSeriesOne_two_of_bassGuivarchStepSum_le_two [Group.FG
     (hs : IsNilpotentOfStep G s) (hsum : bassGuivarchStepSum G s ≤ 2) :
     Finite ↥(lowerCentralSeriesOne G 2) :=
   finite_lowerCentralSeriesOne_two_of_bassGuivarchStepSum_le_three hs (hsum.trans (by decide))
+
 /-- Whenever `G` is nilpotent of step at most `s` and $\gamma_2(G)$ is finite, every higher lower
 central factor has rank `0`, so $r_1(G) = D_{\mathrm{BG}}(G, s)$. -/
 theorem lowerCentralFactorRank_one_eq_bassGuivarchStepSum_of_finite_lowerCentralSeriesOne_two
@@ -942,6 +1010,7 @@ theorem lowerCentralFactorRank_one_eq_bassGuivarchStepSum_of_finite_lowerCentral
       have : Finite (LowerCentralFactor G k) := inferInstance
       rw [lowerCentralFactorRank_def, mulTorsionFreeRank_eq_zero_of_finite, mul_zero]
   rw [herase, add_zero]
+
 /-- For a finitely generated step-`s` nilpotent group with
 `PaperLib.Group.bassGuivarchStepSum G s ≤ 3`,
 `PaperLib.Group.lowerCentralFactorRank G 1 = PaperLib.Group.bassGuivarchStepSum G s`. -/
@@ -950,6 +1019,7 @@ theorem lowerCentralFactorRank_one_eq_bassGuivarchStepSum_of_le_three [Group.FG 
     lowerCentralFactorRank G 1 = bassGuivarchStepSum G s :=
   lowerCentralFactorRank_one_eq_bassGuivarchStepSum_of_finite_lowerCentralSeriesOne_two hs
     (finite_lowerCentralSeriesOne_two_of_bassGuivarchStepSum_le_three hs hsum)
+
 /-- Sharpness witness at $D = 4$: the derived subgroup $\gamma_2(\mathrm{Heis}(\mathbb{Z}))$ of
 the integer Heisenberg group is infinite, even though $D_{\mathrm{BG}}(\mathrm{Heis}(\mathbb{Z}))
 = 4$. -/
@@ -961,6 +1031,7 @@ theorem infinite_lowerCentralSeriesOne_two_heisenbergGroup_int :
       (⟨⟨0, 0, n⟩, h2.symm ▸ TauCeti.HeisenbergGroup.mem_zAxis_iff.mpr ⟨rfl, rfl⟩⟩ :
         ↥(lowerCentralSeriesOne (TauCeti.HeisenbergGroup ℤ) 2))) fun _ _ h ↦
     congrArg (fun x : ↥(lowerCentralSeriesOne (TauCeti.HeisenbergGroup ℤ) 2) ↦ x.1.z) h
+
 /-- Central commutator conjugation identity $x^k y x^{-k} = [x, y]^k y$ when $[x, y] \in Z(H)$. -/
 theorem pow_conj_eq_comm_pow_mul_of_mem_center {H : Type*} [Group H] {x y : H}
     (hc : ⁅x, y⁆ ∈ Subgroup.center H) : ∀ k : ℕ, x ^ k * y * (x ^ k)⁻¹ = ⁅x, y⁆ ^ k * y
@@ -974,6 +1045,7 @@ theorem pow_conj_eq_comm_pow_mul_of_mem_center {H : Type*} [Group H] {x y : H}
       _ = ⁅x, y⁆ ^ (k + 1) * y := by
             rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by simp [commutatorElement_def, mul_assoc],
               ← mul_assoc, ← pow_succ]
+
 /-- If `H` is finitely generated and every commutator $[x, y]$ lies in $Z(H)$ with $[x, y]^m = 1$
 ($m > 0$), then $Z(H)$ has finite index in `H`. -/
 theorem finiteIndex_center_of_comm_mem_center_and_pow_eq_one {H : Type*} [Group H] [Group.FG H]
@@ -1045,6 +1117,7 @@ private lemma rank_eq_lowerCentralFactorRank_one_of_finiteIndex_mulEquiv_pi_int
       instCommH (commGroupLowerCentralFactor G 1) φ hφ_inj hfin_quot,
     @mulTorsionFreeRank_congr H (Fin r → Multiplicative ℤ) instCommH inferInstance eH,
     mulTorsionFreeRank_pi_multiplicative_int]
+
 /-- Every finitely generated group `G` whose derived subgroup $\gamma_2(G)$ is finite contains a
 finite-index subgroup $H \le G$ isomorphic to $\mathbb{Z}^{r_1(G)}$
 (`Fin (lowerCentralFactorRank G 1) → Multiplicative ℤ`). -/
@@ -1097,6 +1170,7 @@ theorem exists_finiteIndex_mulEquiv_pi_int_of_finite_lowerCentralSeriesOne_two [
   have hr_eq : r = lowerCentralFactorRank G 1 :=
     rank_eq_lowerCentralFactorRank_one_of_finiteIndex_mulEquiv_pi_int hfin2 eH
   exact ⟨H, hH_fi, ⟨hr_eq ▸ eH⟩⟩
+
 /-- Sharp low-degree virtual free-abelian splitting: every finitely generated step-`s` nilpotent
 group with `PaperLib.Group.bassGuivarchStepSum G s ≤ 3` contains a finite-index subgroup isomorphic
 to $\mathbb{Z}^{D_{\mathrm{BG}}(G, s)}$. -/

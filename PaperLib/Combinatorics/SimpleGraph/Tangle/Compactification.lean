@@ -86,11 +86,14 @@ def tangleCompElim {α : Sort*} (f : G.OneComplex → α) (g : G.InfTangle → �
     G.TangleCompactification → α := Sum.elim f g
 
 lemma tangleCompactification_def : G.TangleCompactification = (G.OneComplex ⊕ G.InfTangle) := rfl
+
 lemma tangleCompInl_def (x : G.OneComplex) : G.tangleCompInl x = Sum.inl x := rfl
+
 lemma tangleCompInr_def (τ : G.InfTangle) : G.tangleCompInr τ = Sum.inr τ := rfl
 
 @[simp, grind =] theorem tangleCompElim_inl {α : Sort*} (f : G.OneComplex → α)
     (g : G.InfTangle → α) (x : G.OneComplex) : G.tangleCompElim f g (G.tangleCompInl x) = f x := rfl
+
 @[simp, grind =] theorem tangleCompElim_inr {α : Sort*} (f : G.OneComplex → α)
     (g : G.InfTangle → α) (τ : G.InfTangle) : G.tangleCompElim f g (G.tangleCompInr τ) = g τ := rfl
 
@@ -109,14 +112,19 @@ theorem tangleCompInr_injective : Function.Injective G.tangleCompInr := Sum.inr_
 
 @[simp, grind =] theorem tangleCompInl_inj {x y : G.OneComplex} :
     G.tangleCompInl x = G.tangleCompInl y ↔ x = y := G.tangleCompInl_injective.eq_iff
+
 @[simp, grind =] theorem tangleCompInr_inj {τ₁ τ₂ : G.InfTangle} :
     G.tangleCompInr τ₁ = G.tangleCompInr τ₂ ↔ τ₁ = τ₂ := G.tangleCompInr_injective.eq_iff
+
 @[simp] theorem tangleCompInl_ne_tangleCompInr {x : G.OneComplex} {τ : G.InfTangle} :
     G.tangleCompInl x ≠ G.tangleCompInr τ := Sum.inl_ne_inr
+
 @[simp] theorem tangleCompInr_ne_tangleCompInl {τ : G.InfTangle} {x : G.OneComplex} :
     G.tangleCompInr τ ≠ G.tangleCompInl x := Sum.inr_ne_inl
+
 @[simp] theorem preimage_tangleCompInl_image_tangleCompInl (s : Set G.OneComplex) :
     G.tangleCompInl ⁻¹' (G.tangleCompInl '' s) = s := G.tangleCompInl_injective.preimage_image s
+
 @[simp] theorem preimage_tangleCompInr_image_tangleCompInl (s : Set G.OneComplex) :
     G.tangleCompInr ⁻¹' (G.tangleCompInl '' s) = ∅ := by ext τ; simp
 
@@ -309,17 +317,21 @@ lemma tangleCompBasicOpen_def (X : Finset V) (𝒞 : Set (G.ComponentCompl (X : 
     {𝒞 : Set (G.ComponentCompl (X : Set V))} {x : G.OneComplex} :
     G.tangleCompInl x ∈ G.tangleCompBasicOpen X 𝒞 ↔ x ∈ G.oneComplexTangleRegion X 𝒞 := by
   simp [tangleCompBasicOpen_def]
+
 @[simp, grind =] theorem tangleCompInr_mem_tangleCompBasicOpen_iff {X : Finset V}
     {𝒞 : Set (G.ComponentCompl (X : Set V))} {τ : G.InfTangle} :
     G.tangleCompInr τ ∈ G.tangleCompBasicOpen X 𝒞 ↔ 𝒞 ∈ G.tangleUltrafilter τ X := by
   simp [tangleCompBasicOpen_def]
+
 @[simp] theorem preimage_tangleCompInl_tangleCompBasicOpen (X : Finset V)
     (𝒞 : Set (G.ComponentCompl (X : Set V))) :
     G.tangleCompInl ⁻¹' G.tangleCompBasicOpen X 𝒞 = G.oneComplexTangleRegion X 𝒞 := by ext x; simp
+
 @[simp] theorem preimage_tangleCompInr_tangleCompBasicOpen (X : Finset V)
     (𝒞 : Set (G.ComponentCompl (X : Set V))) :
     G.tangleCompInr ⁻¹' G.tangleCompBasicOpen X 𝒞 =
       {τ : G.InfTangle | 𝒞 ∈ G.tangleUltrafilter τ X} := by ext τ; simp
+
 @[simp] theorem tangleCompBasicOpen_empty (X : Finset V) : G.tangleCompBasicOpen X ∅ = ∅ := by
   ext z; induction z using G.tangleComp_ind with
   | hl x => simp
@@ -751,11 +763,14 @@ def endCompElim {α : Sort*} (f : G.OneComplex → α) (g : G.GraphEnd → α) :
     G.EndCompactification → α := Sum.elim f g
 
 lemma endCompactification_def : G.EndCompactification = (G.OneComplex ⊕ G.GraphEnd) := rfl
+
 lemma endCompInl_def (x : G.OneComplex) : G.endCompInl x = Sum.inl x := rfl
+
 lemma endCompInr_def (ω : G.GraphEnd) : G.endCompInr ω = Sum.inr ω := rfl
 
 @[simp, grind =] theorem endCompElim_inl {α : Sort*} (f : G.OneComplex → α) (g : G.GraphEnd → α)
     (x : G.OneComplex) : G.endCompElim f g (G.endCompInl x) = f x := rfl
+
 @[simp, grind =] theorem endCompElim_inr {α : Sort*} (f : G.OneComplex → α) (g : G.GraphEnd → α)
     (ω : G.GraphEnd) : G.endCompElim f g (G.endCompInr ω) = g ω := rfl
 
@@ -774,12 +789,16 @@ theorem endCompInr_injective : Function.Injective G.endCompInr := Sum.inr_inject
 
 @[simp, grind =] theorem endCompInl_inj {x y : G.OneComplex} :
     G.endCompInl x = G.endCompInl y ↔ x = y := G.endCompInl_injective.eq_iff
+
 @[simp, grind =] theorem endCompInr_inj {ω₁ ω₂ : G.GraphEnd} :
     G.endCompInr ω₁ = G.endCompInr ω₂ ↔ ω₁ = ω₂ := G.endCompInr_injective.eq_iff
+
 @[simp] theorem endCompInl_ne_endCompInr {x : G.OneComplex} {ω : G.GraphEnd} :
     G.endCompInl x ≠ G.endCompInr ω := Sum.inl_ne_inr
+
 @[simp] theorem endCompInr_ne_endCompInl {ω : G.GraphEnd} {x : G.OneComplex} :
     G.endCompInr ω ≠ G.endCompInl x := Sum.inr_ne_inl
+
 @[simp] theorem preimage_endCompInl_image_endCompInl (s : Set G.OneComplex) :
     G.endCompInl ⁻¹' (G.endCompInl '' s) = s := G.endCompInl_injective.preimage_image s
 
@@ -797,6 +816,7 @@ lemma endCompBasicOpen_def (X : Finset V) (C : G.ComponentCompl (X : Set V)) :
     {C : G.ComponentCompl (X : Set V)} {x : G.OneComplex} :
     G.endCompInl x ∈ G.endCompBasicOpen X C ↔ x ∈ G.oneComplexTangleRegion X {C} := by
   simp [endCompBasicOpen_def]
+
 @[simp, grind =] theorem endCompInr_mem_endCompBasicOpen_iff {X : Finset V}
     {C : G.ComponentCompl (X : Set V)} {ω : G.GraphEnd} :
     G.endCompInr ω ∈ G.endCompBasicOpen X C ↔ ω.endComponent X.finite_toSet = C := by
@@ -922,6 +942,7 @@ def endCompToTangleComp : G.EndCompactification → G.TangleCompactification :=
 
 @[simp, grind =] theorem endCompToTangleComp_inl (x : G.OneComplex) :
     G.endCompToTangleComp (G.endCompInl x) = G.tangleCompInl x := rfl
+
 @[simp, grind =] theorem endCompToTangleComp_inr (ω : G.GraphEnd) :
     G.endCompToTangleComp (G.endCompInr ω) = G.tangleCompInr (G.endTangle ω) := rfl
 
@@ -968,6 +989,7 @@ def endHomeomorphInfTangleOfLocallyFinite
 @[simp, grind =] theorem endHomeomorphInfTangleOfLocallyFinite_apply
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (ω : G.GraphEnd) :
     G.endHomeomorphInfTangleOfLocallyFinite hloc hconn ω = G.endTangle ω := rfl
+
 @[simp, grind =] theorem endHomeomorphInfTangleOfLocallyFinite_symm_endTangle
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (ω : G.GraphEnd) :
     (G.endHomeomorphInfTangleOfLocallyFinite hloc hconn).symm (G.endTangle ω) = ω :=
@@ -1023,14 +1045,17 @@ def tangleCompHomeomorphEndCompOfLocallyFinite
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (x : G.OneComplex) :
     G.tangleCompHomeomorphEndCompOfLocallyFinite hloc hconn (G.tangleCompInl x) =
       G.endCompInl x := rfl
+
 @[simp, grind =] theorem tangleCompHomeomorphEndCompOfLocallyFinite_inr
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (τ : G.InfTangle) :
     G.tangleCompHomeomorphEndCompOfLocallyFinite hloc hconn (G.tangleCompInr τ) =
       G.endCompInr ((G.endHomeomorphInfTangleOfLocallyFinite hloc hconn).symm τ) := rfl
+
 @[simp, grind =] theorem tangleCompHomeomorphEndCompOfLocallyFinite_symm_inl
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (x : G.OneComplex) :
     (G.tangleCompHomeomorphEndCompOfLocallyFinite hloc hconn).symm (G.endCompInl x) =
       G.tangleCompInl x := rfl
+
 @[simp, grind =] theorem tangleCompHomeomorphEndCompOfLocallyFinite_symm_inr
     (hloc : ∀ v : V, (G.neighborSet v).Finite) (hconn : G.Connected) (ω : G.GraphEnd) :
     (G.tangleCompHomeomorphEndCompOfLocallyFinite hloc hconn).symm (G.endCompInr ω) =

@@ -509,16 +509,23 @@ def toMultiset {α : Type*} : LeftistHeap α → Multiset α
   | .leaf => 0 | .node _ _ x l r => x ::ₘ (l.toMultiset + r.toMultiset)
 
 @[simp, grind =] lemma rank_leaf {α : Type*} : (leaf : LeftistHeap α).rank = 0 := by rfl
+
 @[simp, grind =] lemma rank_node {α : Type*} (r s : ℕ) (x : α) (l rC : LeftistHeap α) :
     (node r s x l rC).rank = r := by rfl
+
 @[simp, grind =] lemma size_leaf {α : Type*} : (leaf : LeftistHeap α).size = 0 := by rfl
+
 @[simp, grind =] lemma size_node {α : Type*} (r s : ℕ) (x : α) (l rC : LeftistHeap α) :
     (node r s x l rC).size = s := by rfl
+
 @[simp, grind =] lemma head?_leaf {α : Type*} : (leaf : LeftistHeap α).head? = none := by rfl
+
 @[simp, grind =] lemma head?_node {α : Type*} (r s : ℕ) (x : α) (l rC : LeftistHeap α) :
     (node r s x l rC).head? = some x := by rfl
+
 @[simp, grind =] lemma toMultiset_leaf {α : Type*} :
     (leaf : LeftistHeap α).toMultiset = 0 := by rfl
+
 @[simp, grind =] lemma toMultiset_node {α : Type*} (r s : ℕ) (x : α) (l rC : LeftistHeap α) :
     (node r s x l rC).toMultiset = x ::ₘ (l.toMultiset + rC.toMultiset) := by rfl
 
@@ -529,7 +536,9 @@ def singleton {α : Type*} (x : α) : LeftistHeap α := .node 1 1 x .leaf .leaf
 lemma singleton_def {α : Type*} (x : α) : singleton x = node 1 1 x .leaf .leaf := by rfl
 
 @[simp, grind =] lemma rank_singleton {α : Type*} (x : α) : (singleton x).rank = 1 := by rfl
+
 @[simp, grind =] lemma size_singleton {α : Type*} (x : α) : (singleton x).size = 1 := by rfl
+
 @[simp, grind =] lemma toMultiset_singleton {α : Type*} (x : α) :
     (singleton x).toMultiset = {x} := by simp [singleton_def]
 
@@ -558,6 +567,7 @@ def IsLeftist {α : Type*} : LeftistHeap α → Prop
 
 @[simp, grind =] lemma isLeftist_leaf {α : Type*} :
     (leaf : LeftistHeap α).IsLeftist ↔ True := by rfl
+
 @[simp, grind =] lemma isLeftist_node {α : Type*} (r s : ℕ) (x : α) (l rC : LeftistHeap α) :
     (node r s x l rC).IsLeftist ↔ r = rC.rank + 1 ∧ s = l.size + rC.size + 1 ∧
       rC.rank ≤ l.rank ∧ l.IsLeftist ∧ rC.IsLeftist := by rfl
@@ -570,11 +580,13 @@ def IsMinHeap {α : Type*} [LE α] : LeftistHeap α → Prop
 
 @[simp, grind =] lemma isMinHeap_leaf {α : Type*} [LE α] :
     (leaf : LeftistHeap α).IsMinHeap ↔ True := by rfl
+
 @[simp, grind =] lemma isMinHeap_node {α : Type*} [LE α] (r s : ℕ) (x : α)
     (l rC : LeftistHeap α) : (node r s x l rC).IsMinHeap ↔ (∀ y ∈ l.toMultiset, x ≤ y) ∧
       (∀ y ∈ rC.toMultiset, x ≤ y) ∧ l.IsMinHeap ∧ rC.IsMinHeap := by rfl
 
 lemma isLeftist_singleton {α : Type*} (x : α) : (singleton x).IsLeftist := by simp [singleton_def]
+
 lemma isMinHeap_singleton {α : Type*} [LE α] (x : α) : (singleton x).IsMinHeap := by
   simp [singleton_def]
 
@@ -640,6 +652,7 @@ lemma merge_def {α : Type*} [LE α] [DecidableLE α] (h₁ h₂ : LeftistHeap �
 
 @[simp, grind =] lemma mergeWithCost_leaf_left {α : Type*} [LE α] [DecidableLE α]
     (h : LeftistHeap α) : mergeWithCost .leaf h = (h, 1) := by rw [mergeWithCost]
+
 @[simp, grind =] lemma mergeWithCost_leaf_right {α : Type*} [LE α] [DecidableLE α]
     (h : LeftistHeap α) : mergeWithCost h .leaf = (h, 1) := by cases h <;> rw [mergeWithCost]
 
@@ -766,6 +779,7 @@ lemma deleteMin_def {α : Type*} [LE α] [DecidableLE α] (h : LeftistHeap α) :
 
 @[simp, grind =] lemma deleteMinWithCost_leaf {α : Type*} [LE α] [DecidableLE α] :
     (deleteMinWithCost (.leaf : LeftistHeap α)) = ((none, .leaf), 1) := by rfl
+
 @[simp, grind =] lemma deleteMinWithCost_node {α : Type*} [LE α] [DecidableLE α] (r s : ℕ)
     (x : α) (l rC : LeftistHeap α) : deleteMinWithCost (.node r s x l rC) =
       let res := mergeWithCost l rC; ((some x, res.1), res.2 + 1) := by rfl
@@ -818,25 +832,30 @@ section Witnesses
 
 /-- Concrete `4 × 2` cost matrix where greedy column minima overload cluster `1`. -/
 def finFourTwoCost : Fin 4 → Fin 2 → ℤ := ![ ![0, 10], ![2, 0], ![4, 0], ![6, 0] ]
+
 @[simp] lemma finFourTwoCost_apply (i : Fin 4) (k : Fin 2) :
     finFourTwoCost i k = ![ ![0, 10], ![2, 0], ![4, 0], ![6, 0] ] i k := by rfl
 
 /-- Balanced target cluster capacities `![2, 2]` on `Fin 4 → Fin 2`. -/
 def finFourTwoCap : Fin 2 → ℕ := ![2, 2]
+
 @[simp] lemma finFourTwoCap_apply (k : Fin 2) : finFourTwoCap k = ![2, 2] k := by rfl
 
 /-- Optimal balanced assignment `![0, 0, 1, 1]` of total cost `2`. -/
 def finFourTwoOptAssign : Fin 4 → Fin 2 := ![0, 0, 1, 1]
+
 @[simp] lemma finFourTwoOptAssign_apply (i : Fin 4) :
     finFourTwoOptAssign i = ![0, 0, 1, 1] i := by rfl
 
 /-- Nontrivial reduced-cost potentials `![3, 0]` certifying optimality of `finFourTwoOptAssign`. -/
 def finFourTwoOptPotentials : Fin 2 → ℤ := ![3, 0]
+
 @[simp] lemma finFourTwoOptPotentials_apply (k : Fin 2) :
     finFourTwoOptPotentials k = ![3, 0] k := by rfl
 
 /-- Feasible but suboptimal balanced assignment `![0, 1, 0, 1]` of total cost `4 > 2`. -/
 def finFourTwoSuboptAssign : Fin 4 → Fin 2 := ![0, 1, 0, 1]
+
 @[simp] lemma finFourTwoSuboptAssign_apply (i : Fin 4) :
     finFourTwoSuboptAssign i = ![0, 1, 0, 1] i := by rfl
 

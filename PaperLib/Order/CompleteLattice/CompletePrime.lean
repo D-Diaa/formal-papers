@@ -647,9 +647,13 @@ end Order
 section CompletePrimeWitnesses
 
 private lemma pentagon_not_le_a_of_b : PentagonN5.supFun .b .a ≠ .a := by decide
+
 private lemma pentagon_not_le_c_of_b : PentagonN5.supFun .b .c ≠ .c := by decide
+
 private lemma pentagon_not_le_bot_of_a : PentagonN5.supFun .a .bot ≠ .bot := by decide
+
 private lemma pentagon_not_le_bot_of_c : PentagonN5.supFun .c .bot ≠ .bot := by decide
+
 private lemma pentagon_sup_ac : PentagonN5.a ⊔ PentagonN5.c = PentagonN5.top := by decide
 
 private noncomputable def pentagonSup (S : Set PentagonN5) : PentagonN5 := by

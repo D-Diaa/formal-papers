@@ -75,9 +75,11 @@ variable {α β : Type*}
 def IsFractionalPower (w : List α) (p : ℕ) : Prop :=
   ∃ (x y : List α) (m : ℕ), x ≠ [] ∧ x.length = p ∧ 1 ≤ m ∧ y <+: x ∧
     w = (List.replicate m x).flatten ++ y
+
 lemma isFractionalPower_def (w : List α) (p : ℕ) : IsFractionalPower w p =
     (∃ (x y : List α) (m : ℕ), x ≠ [] ∧ x.length = p ∧ 1 ≤ m ∧ y <+: x ∧
       w = (List.replicate m x).flatten ++ y) := rfl
+
 @[simp, grind =] lemma isFractionalPower_iff {w : List α} {p : ℕ} : IsFractionalPower w p ↔
     ∃ (x y : List α) (m : ℕ), x ≠ [] ∧ x.length = p ∧ 1 ≤ m ∧ y <+: x ∧
       w = (List.replicate m x).flatten ++ y := Iff.rfl
@@ -139,21 +141,28 @@ theorem isFractionalPower_iff_hasBoundedPeriod {w : List α} {p : ℕ} :
 
 lemma IsFractionalPower.pos {w : List α} {p : ℕ} (h : IsFractionalPower w p) : 0 < p :=
   (isFractionalPower_iff_hasBoundedPeriod.mp h).pos
+
 lemma IsFractionalPower.le_length {w : List α} {p : ℕ} (h : IsFractionalPower w p) :
     p ≤ w.length := (isFractionalPower_iff_hasBoundedPeriod.mp h).le_length
+
 lemma IsFractionalPower.ne_nil {w : List α} {p : ℕ} (h : IsFractionalPower w p) : w ≠ [] :=
   ne_nil_of_length_pos (h.pos.trans_le h.le_length)
+
 lemma not_isFractionalPower_nil (p : ℕ) : ¬ IsFractionalPower ([] : List α) p :=
   fun h ↦ h.ne_nil rfl
+
 lemma isFractionalPower_length {w : List α} (hw : w ≠ []) : IsFractionalPower w w.length :=
   isFractionalPower_iff_hasBoundedPeriod.mpr (hasBoundedPeriod_length (length_pos_of_ne_nil hw))
+
 instance instDecidableIsFractionalPower [DecidableEq α] (w : List α) (p : ℕ) :
     Decidable (IsFractionalPower w p) :=
   decidable_of_iff _ isFractionalPower_iff_hasBoundedPeriod.symm
 
 /-- The repetition tail `w.drop p` of a word `w` with respect to period `p`. -/
 def repetitionTail (w : List α) (p : ℕ) : List α := w.drop p
+
 lemma repetitionTail_def (w : List α) (p : ℕ) : repetitionTail w p = w.drop p := rfl
+
 @[simp, grind =] lemma length_repetitionTail (w : List α) (p : ℕ) :
     (repetitionTail w p).length = w.length - p := length_drop
 
@@ -161,9 +170,11 @@ lemma repetitionTail_def (w : List α) (p : ℕ) : repetitionTail w p = w.drop p
 fractional power of period `p` with `|u| / p ≥ β`. -/
 def IsPowerFreeWord (β : ℝ) (w : List α) : Prop :=
   ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p → ¬ (β ≤ (u.length : ℝ) / (p : ℝ))
+
 lemma isPowerFreeWord_def (β : ℝ) (w : List α) : IsPowerFreeWord β w =
     (∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       ¬ (β ≤ (u.length : ℝ) / (p : ℝ))) := rfl
+
 @[simp, grind =] lemma isPowerFreeWord_iff {β : ℝ} {w : List α} : IsPowerFreeWord β w ↔
     ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       ¬ (β ≤ (u.length : ℝ) / (p : ℝ)) := Iff.rfl
@@ -172,9 +183,11 @@ lemma isPowerFreeWord_def (β : ℝ) (w : List α) : IsPowerFreeWord β w =
 is a fractional power of period `p` with `|u| / p > β`. -/
 def IsStrictPowerFreeWord (β : ℝ) (w : List α) : Prop :=
   ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p → ¬ (β < (u.length : ℝ) / (p : ℝ))
+
 lemma isStrictPowerFreeWord_def (β : ℝ) (w : List α) : IsStrictPowerFreeWord β w =
     (∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       ¬ (β < (u.length : ℝ) / (p : ℝ))) := rfl
+
 @[simp, grind =] lemma isStrictPowerFreeWord_iff {β : ℝ} {w : List α} :
     IsStrictPowerFreeWord β w ↔ ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       ¬ (β < (u.length : ℝ) / (p : ℝ)) := Iff.rfl
@@ -184,9 +197,11 @@ of period `p` with repetition tail length `≤ t` and `|u| / p ≥ β`. -/
 def IsBoundedTailPowerFreeWord (t : ℕ) (β : ℝ) (w : List α) : Prop :=
   ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
     (repetitionTail u p).length ≤ t → ¬ (β ≤ (u.length : ℝ) / (p : ℝ))
+
 lemma isBoundedTailPowerFreeWord_def (t : ℕ) (β : ℝ) (w : List α) :
     IsBoundedTailPowerFreeWord t β w = (∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       (repetitionTail u p).length ≤ t → ¬ (β ≤ (u.length : ℝ) / (p : ℝ))) := rfl
+
 @[simp, grind =] lemma isBoundedTailPowerFreeWord_iff {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailPowerFreeWord t β w ↔ ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
       (repetitionTail u p).length ≤ t → ¬ (β ≤ (u.length : ℝ) / (p : ℝ)) := Iff.rfl
@@ -196,10 +211,12 @@ of period `p` with repetition tail length `≤ t` and `|u| / p > β`. -/
 def IsBoundedTailStrictPowerFreeWord (t : ℕ) (β : ℝ) (w : List α) : Prop :=
   ∀ u : List α, u <:+: w → ∀ p : ℕ, IsFractionalPower u p →
     (repetitionTail u p).length ≤ t → ¬ (β < (u.length : ℝ) / (p : ℝ))
+
 lemma isBoundedTailStrictPowerFreeWord_def (t : ℕ) (β : ℝ) (w : List α) :
     IsBoundedTailStrictPowerFreeWord t β w = (∀ u : List α, u <:+: w → ∀ p : ℕ,
       IsFractionalPower u p → (repetitionTail u p).length ≤ t →
       ¬ (β < (u.length : ℝ) / (p : ℝ))) := rfl
+
 @[simp, grind =] lemma isBoundedTailStrictPowerFreeWord_iff {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailStrictPowerFreeWord t β w ↔ ∀ u : List α, u <:+: w → ∀ p : ℕ,
       IsFractionalPower u p → (repetitionTail u p).length ≤ t →
@@ -208,16 +225,19 @@ lemma isBoundedTailStrictPowerFreeWord_def (t : ℕ) (β : ℝ) (w : List α) :
 theorem isPowerFreeWord_iff_hasBoundedPeriod {β : ℝ} {w : List α} : IsPowerFreeWord β w ↔
     ∀ u : List α, u <:+: w → ∀ p : ℕ, HasBoundedPeriod u p → ¬ (β ≤ (u.length : ℝ) / (p : ℝ)) := by
   simp only [isPowerFreeWord_iff, isFractionalPower_iff_hasBoundedPeriod]
+
 theorem isStrictPowerFreeWord_iff_hasBoundedPeriod {β : ℝ} {w : List α} :
     IsStrictPowerFreeWord β w ↔
       ∀ u : List α, u <:+: w → ∀ p : ℕ, HasBoundedPeriod u p →
         ¬ (β < (u.length : ℝ) / (p : ℝ)) := by
   simp only [isStrictPowerFreeWord_iff, isFractionalPower_iff_hasBoundedPeriod]
+
 theorem isBoundedTailPowerFreeWord_iff_hasBoundedPeriod {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailPowerFreeWord t β w ↔ ∀ u : List α, u <:+: w → ∀ p : ℕ, HasBoundedPeriod u p →
       u.length - p ≤ t → ¬ (β ≤ (u.length : ℝ) / (p : ℝ)) := by
   simp only [isBoundedTailPowerFreeWord_iff, isFractionalPower_iff_hasBoundedPeriod,
     length_repetitionTail]
+
 theorem isBoundedTailStrictPowerFreeWord_iff_hasBoundedPeriod {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailStrictPowerFreeWord t β w ↔ ∀ u : List α, u <:+: w → ∀ p : ℕ,
       HasBoundedPeriod u p → u.length - p ≤ t → ¬ (β < (u.length : ℝ) / (p : ℝ)) := by
@@ -231,6 +251,7 @@ private lemma nat_div_sub_one_le_div_iff {n a b : ℕ} (hn : 1 < n) (hb : 0 < b)
   rw [hsub, div_le_div_iff₀ (by exact_mod_cast Nat.sub_pos_of_lt hn) (by exact_mod_cast hb),
     mul_comm (a : ℝ)]
   norm_cast
+
 private lemma nat_div_sub_one_lt_div_iff {n a b : ℕ} (hn : 1 < n) (hb : 0 < b) :
     (n : ℝ) / ((n : ℝ) - 1) < (a : ℝ) / (b : ℝ) ↔ n * b < (n - 1) * a := by
   have hsub : (n : ℝ) - 1 = ((n - 1 : ℕ) : ℝ) := by
@@ -341,11 +362,14 @@ theorem isStrictPowerFreeWord_two_iff_isOverlapFreeWord {w : List α} :
 
 lemma isPowerFreeWord_nil (β : ℝ) : IsPowerFreeWord β ([] : List α) := fun _ hu p hp ↦
   absurd (infix_nil.mp hu ▸ hp) (not_isFractionalPower_nil p)
+
 lemma isStrictPowerFreeWord_nil (β : ℝ) : IsStrictPowerFreeWord β ([] : List α) :=
   fun _ hu p hp ↦ absurd (infix_nil.mp hu ▸ hp) (not_isFractionalPower_nil p)
+
 lemma isBoundedTailPowerFreeWord_nil (t : ℕ) (β : ℝ) :
     IsBoundedTailPowerFreeWord t β ([] : List α) := fun _ hu p hp _ ↦
   absurd (infix_nil.mp hu ▸ hp) (not_isFractionalPower_nil p)
+
 lemma isBoundedTailStrictPowerFreeWord_nil (t : ℕ) (β : ℝ) :
     IsBoundedTailStrictPowerFreeWord t β ([] : List α) := fun _ hu p hp _ ↦
   absurd (infix_nil.mp hu ▸ hp) (not_isFractionalPower_nil p)
@@ -367,31 +391,42 @@ lemma isStrictPowerFreeWord_singleton {β : ℝ} (hβ : 1 ≤ β) (a : α) :
 
 lemma IsPowerFreeWord.of_infix {β : ℝ} {u w : List α} (hw : IsPowerFreeWord β w)
     (h : u <:+: w) : IsPowerFreeWord β u := fun v hv ↦ hw v (hv.trans h)
+
 lemma IsPowerFreeWord.of_prefix {β : ℝ} {u w : List α} (hw : IsPowerFreeWord β w)
     (h : u <+: w) : IsPowerFreeWord β u := hw.of_infix h.isInfix
+
 lemma IsPowerFreeWord.of_suffix {β : ℝ} {u w : List α} (hw : IsPowerFreeWord β w)
     (h : u <:+ w) : IsPowerFreeWord β u := hw.of_infix h.isInfix
+
 lemma IsStrictPowerFreeWord.of_infix {β : ℝ} {u w : List α} (hw : IsStrictPowerFreeWord β w)
     (h : u <:+: w) : IsStrictPowerFreeWord β u := fun v hv ↦ hw v (hv.trans h)
+
 lemma IsStrictPowerFreeWord.of_prefix {β : ℝ} {u w : List α} (hw : IsStrictPowerFreeWord β w)
     (h : u <+: w) : IsStrictPowerFreeWord β u := hw.of_infix h.isInfix
+
 lemma IsStrictPowerFreeWord.of_suffix {β : ℝ} {u w : List α} (hw : IsStrictPowerFreeWord β w)
     (h : u <:+ w) : IsStrictPowerFreeWord β u := hw.of_infix h.isInfix
+
 lemma IsBoundedTailPowerFreeWord.of_infix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailPowerFreeWord t β w) (h : u <:+: w) :
     IsBoundedTailPowerFreeWord t β u := fun v hv ↦ hw v (hv.trans h)
+
 lemma IsBoundedTailPowerFreeWord.of_prefix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailPowerFreeWord t β w) (h : u <+: w) :
     IsBoundedTailPowerFreeWord t β u := hw.of_infix h.isInfix
+
 lemma IsBoundedTailPowerFreeWord.of_suffix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailPowerFreeWord t β w) (h : u <:+ w) :
     IsBoundedTailPowerFreeWord t β u := hw.of_infix h.isInfix
+
 lemma IsBoundedTailStrictPowerFreeWord.of_infix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailStrictPowerFreeWord t β w) (h : u <:+: w) :
     IsBoundedTailStrictPowerFreeWord t β u := fun v hv ↦ hw v (hv.trans h)
+
 lemma IsBoundedTailStrictPowerFreeWord.of_prefix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailStrictPowerFreeWord t β w) (h : u <+: w) :
     IsBoundedTailStrictPowerFreeWord t β u := hw.of_infix h.isInfix
+
 lemma IsBoundedTailStrictPowerFreeWord.of_suffix {t : ℕ} {β : ℝ} {u w : List α}
     (hw : IsBoundedTailStrictPowerFreeWord t β w) (h : u <:+ w) :
     IsBoundedTailStrictPowerFreeWord t β u := hw.of_infix h.isInfix
@@ -406,17 +441,21 @@ lemma IsPowerFreeWord.reverse {β : ℝ} {w : List α} (hw : IsPowerFreeWord β 
   simpa only [length_reverse] using hw u.reverse
     (by simpa only [reverse_reverse] using reverse_infix.mpr hu) p
     (isFractionalPower_reverse_iff.mpr hp)
+
 lemma isPowerFreeWord_reverse_iff {β : ℝ} {w : List α} :
     IsPowerFreeWord β w.reverse ↔ IsPowerFreeWord β w :=
   ⟨fun h ↦ by simpa only [reverse_reverse] using h.reverse, IsPowerFreeWord.reverse⟩
+
 lemma IsStrictPowerFreeWord.reverse {β : ℝ} {w : List α} (hw : IsStrictPowerFreeWord β w) :
     IsStrictPowerFreeWord β w.reverse := fun u hu p hp ↦ by
   simpa only [length_reverse] using hw u.reverse
     (by simpa only [reverse_reverse] using reverse_infix.mpr hu) p
     (isFractionalPower_reverse_iff.mpr hp)
+
 lemma isStrictPowerFreeWord_reverse_iff {β : ℝ} {w : List α} :
     IsStrictPowerFreeWord β w.reverse ↔ IsStrictPowerFreeWord β w :=
   ⟨fun h ↦ by simpa only [reverse_reverse] using h.reverse, IsStrictPowerFreeWord.reverse⟩
+
 lemma IsBoundedTailPowerFreeWord.reverse {t : ℕ} {β : ℝ} {w : List α}
     (hw : IsBoundedTailPowerFreeWord t β w) : IsBoundedTailPowerFreeWord t β w.reverse :=
   fun u hu p hp ht ↦ by
@@ -424,9 +463,11 @@ lemma IsBoundedTailPowerFreeWord.reverse {t : ℕ} {β : ℝ} {w : List α}
       (by simpa only [reverse_reverse] using reverse_infix.mpr hu) p
       (isFractionalPower_reverse_iff.mpr hp)
       (by simpa only [length_repetitionTail, length_reverse] using ht)
+
 lemma isBoundedTailPowerFreeWord_reverse_iff {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailPowerFreeWord t β w.reverse ↔ IsBoundedTailPowerFreeWord t β w :=
   ⟨fun h ↦ by simpa only [reverse_reverse] using h.reverse, IsBoundedTailPowerFreeWord.reverse⟩
+
 lemma IsBoundedTailStrictPowerFreeWord.reverse {t : ℕ} {β : ℝ} {w : List α}
     (hw : IsBoundedTailStrictPowerFreeWord t β w) :
     IsBoundedTailStrictPowerFreeWord t β w.reverse := fun u hu p hp ht ↦ by
@@ -434,6 +475,7 @@ lemma IsBoundedTailStrictPowerFreeWord.reverse {t : ℕ} {β : ℝ} {w : List α
     (by simpa only [reverse_reverse] using reverse_infix.mpr hu) p
     (isFractionalPower_reverse_iff.mpr hp)
     (by simpa only [length_repetitionTail, length_reverse] using ht)
+
 lemma isBoundedTailStrictPowerFreeWord_reverse_iff {t : ℕ} {β : ℝ} {w : List α} :
     IsBoundedTailStrictPowerFreeWord t β w.reverse ↔ IsBoundedTailStrictPowerFreeWord t β w :=
   ⟨fun h ↦ by simpa only [reverse_reverse] using h.reverse,
@@ -444,6 +486,7 @@ private lemma hasBoundedPeriod_map_iff_of_injective {f : α → β} (hf : Functi
   simp only [hasBoundedPeriod_iff_getElem, length_map, getElem_map]
   exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun i hi ↦ hf (h3 i hi)⟩,
     fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun i hi ↦ congrArg f (h3 i hi)⟩⟩
+
 private lemma isFractionalPower_map_iff_of_injective {f : α → β} (hf : Function.Injective f)
     {u : List α} {p : ℕ} : IsFractionalPower (u.map f) p ↔ IsFractionalPower u p := by
   simp only [isFractionalPower_iff_hasBoundedPeriod, hasBoundedPeriod_map_iff_of_injective hf]
@@ -455,6 +498,7 @@ theorem isPowerFreeWord_map_iff_of_injective {f : α → β} (hf : Function.Inje
       ((isFractionalPower_map_iff_of_injective hf).mpr hp)
   · obtain ⟨v, hvw, rfl⟩ := infix_map_iff.mp hu
     simpa only [length_map] using h v hvw p ((isFractionalPower_map_iff_of_injective hf).mp hp)
+
 theorem isStrictPowerFreeWord_map_iff_of_injective {f : α → β} (hf : Function.Injective f)
     {γ : ℝ} {w : List α} : IsStrictPowerFreeWord γ (w.map f) ↔ IsStrictPowerFreeWord γ w := by
   refine ⟨fun h u hu p hp ↦ ?_, fun h u hu p hp ↦ ?_⟩
@@ -462,6 +506,7 @@ theorem isStrictPowerFreeWord_map_iff_of_injective {f : α → β} (hf : Functio
       ((isFractionalPower_map_iff_of_injective hf).mpr hp)
   · obtain ⟨v, hvw, rfl⟩ := infix_map_iff.mp hu
     simpa only [length_map] using h v hvw p ((isFractionalPower_map_iff_of_injective hf).mp hp)
+
 theorem isBoundedTailPowerFreeWord_map_iff_of_injective {f : α → β} (hf : Function.Injective f)
     {t : ℕ} {γ : ℝ} {w : List α} :
     IsBoundedTailPowerFreeWord t γ (w.map f) ↔ IsBoundedTailPowerFreeWord t γ w := by
@@ -472,6 +517,7 @@ theorem isBoundedTailPowerFreeWord_map_iff_of_injective {f : α → β} (hf : Fu
   · obtain ⟨v, hvw, rfl⟩ := infix_map_iff.mp hu
     simpa only [length_map] using h v hvw p ((isFractionalPower_map_iff_of_injective hf).mp hp)
       (by simpa only [length_repetitionTail, length_map] using ht)
+
 theorem isBoundedTailStrictPowerFreeWord_map_iff_of_injective {f : α → β}
     (hf : Function.Injective f) {t : ℕ} {γ : ℝ} {w : List α} :
     IsBoundedTailStrictPowerFreeWord t γ (w.map f) ↔ IsBoundedTailStrictPowerFreeWord t γ w := by
@@ -486,31 +532,40 @@ theorem isBoundedTailStrictPowerFreeWord_map_iff_of_injective {f : α → β}
 lemma IsPowerFreeWord.mono {β₁ β₂ : ℝ} (hβ : β₁ ≤ β₂) {w : List α}
     (hw : IsPowerFreeWord β₁ w) : IsPowerFreeWord β₂ w :=
   fun u hu p hp hle ↦ hw u hu p hp (hβ.trans hle)
+
 lemma IsStrictPowerFreeWord.mono {β₁ β₂ : ℝ} (hβ : β₁ ≤ β₂) {w : List α}
     (hw : IsStrictPowerFreeWord β₁ w) : IsStrictPowerFreeWord β₂ w :=
   fun u hu p hp hlt ↦ hw u hu p hp (hβ.trans_lt hlt)
+
 lemma IsPowerFreeWord.isStrictPowerFreeWord {β : ℝ} {w : List α}
     (hw : IsPowerFreeWord β w) : IsStrictPowerFreeWord β w :=
   fun u hu p hp hlt ↦ hw u hu p hp hlt.le
+
 lemma IsStrictPowerFreeWord.isPowerFreeWord_of_lt {β₁ β₂ : ℝ} (hβ : β₁ < β₂) {w : List α}
     (hw : IsStrictPowerFreeWord β₁ w) : IsPowerFreeWord β₂ w :=
   fun u hu p hp hle ↦ hw u hu p hp (hβ.trans_le hle)
+
 lemma IsPowerFreeWord.isBoundedTailPowerFreeWord {β : ℝ} {w : List α}
     (hw : IsPowerFreeWord β w) (t : ℕ) : IsBoundedTailPowerFreeWord t β w :=
   fun u hu p hp _ ↦ hw u hu p hp
+
 lemma IsStrictPowerFreeWord.isBoundedTailStrictPowerFreeWord {β : ℝ} {w : List α}
     (hw : IsStrictPowerFreeWord β w) (t : ℕ) : IsBoundedTailStrictPowerFreeWord t β w :=
   fun u hu p hp _ ↦ hw u hu p hp
+
 lemma IsBoundedTailPowerFreeWord.mono {t₁ t₂ : ℕ} {β₁ β₂ : ℝ} (ht : t₂ ≤ t₁) (hβ : β₁ ≤ β₂)
     {w : List α} (hw : IsBoundedTailPowerFreeWord t₁ β₁ w) : IsBoundedTailPowerFreeWord t₂ β₂ w :=
   fun u hu p hp htu hle ↦ hw u hu p hp (htu.trans ht) (hβ.trans hle)
+
 lemma IsBoundedTailStrictPowerFreeWord.mono {t₁ t₂ : ℕ} {β₁ β₂ : ℝ} (ht : t₂ ≤ t₁) (hβ : β₁ ≤ β₂)
     {w : List α} (hw : IsBoundedTailStrictPowerFreeWord t₁ β₁ w) :
     IsBoundedTailStrictPowerFreeWord t₂ β₂ w :=
   fun u hu p hp htu hlt ↦ hw u hu p hp (htu.trans ht) (hβ.trans_lt hlt)
+
 lemma IsBoundedTailPowerFreeWord.isBoundedTailStrictPowerFreeWord {t : ℕ} {β : ℝ} {w : List α}
     (hw : IsBoundedTailPowerFreeWord t β w) : IsBoundedTailStrictPowerFreeWord t β w :=
   fun u hu p hp ht hlt ↦ hw u hu p hp ht hlt.le
+
 lemma IsBoundedTailStrictPowerFreeWord.isBoundedTailPowerFreeWord_of_lt {t : ℕ} {β₁ β₂ : ℝ}
     (hβ : β₁ < β₂) {w : List α} (hw : IsBoundedTailStrictPowerFreeWord t β₁ w) :
     IsBoundedTailPowerFreeWord t β₂ w :=
@@ -566,17 +621,22 @@ variable {α β : Type*}
 
 /-- A language `L : Language α` is factorial if `w ∈ L` and `u <:+: w` imply `u ∈ L`. -/
 def IsFactorial (L : Language α) : Prop := ∀ ⦃u w : List α⦄, w ∈ L → u <:+: w → u ∈ L
+
 lemma isFactorial_def (L : Language α) :
     IsFactorial L = (∀ ⦃u w : List α⦄, w ∈ L → u <:+: w → u ∈ L) := rfl
+
 @[simp, grind =] lemma isFactorial_iff {L : Language α} :
     IsFactorial L ↔ ∀ ⦃u w : List α⦄, w ∈ L → u <:+: w → u ∈ L := Iff.rfl
 
 lemma IsFactorial.mem_of_prefix {L : Language α} (hL : L.IsFactorial) {u w : List α}
     (hu : u <+: w) (hw : w ∈ L) : u ∈ L := hL hw hu.isInfix
+
 lemma IsFactorial.mem_of_suffix {L : Language α} (hL : L.IsFactorial) {u w : List α}
     (hu : u <:+ w) (hw : w ∈ L) : u ∈ L := hL hw hu.isInfix
+
 lemma IsFactorial.nil_mem_of_mem {L : Language α} (hL : L.IsFactorial) {w : List α}
     (hw : w ∈ L) : [] ∈ L := hL hw List.nil_infix
+
 lemma IsFactorial.map {L : Language α} (hL : L.IsFactorial) (f : α → β) :
     (L.map f).IsFactorial := by
   rintro u _ ⟨w, hw, rfl⟩ hu; obtain ⟨v, hvw, rfl⟩ := List.infix_map_iff.mp hu
@@ -585,6 +645,7 @@ lemma IsFactorial.map {L : Language α} (hL : L.IsFactorial) (f : α → β) :
 /-- The number `c_L(n)` of words of length `n` in `L : Language α`. -/
 noncomputable def countOfLength (L : Language α) (n : ℕ) : ℕ :=
   Nat.card { w : List α // w ∈ L ∧ w.length = n }
+
 lemma countOfLength_def (L : Language α) (n : ℕ) :
     L.countOfLength n = Nat.card { w : List α // w ∈ L ∧ w.length = n } := rfl
 
@@ -664,6 +725,7 @@ theorem countOfLength_eq_card_filter_wordsOfLength [Fintype α] [DecidableEq α]
 /-- The exponential growth rate `lim_{n → ∞} c_L(n)^(1/n)` of a language `L : Language α`. -/
 noncomputable def growthRate (L : Language α) : ℝ :=
   Filter.limUnder Filter.atTop (fun n : ℕ ↦ (L.countOfLength n : ℝ) ^ (n : ℝ)⁻¹)
+
 lemma growthRate_def (L : Language α) : L.growthRate =
     Filter.limUnder Filter.atTop (fun n : ℕ ↦ (L.countOfLength n : ℝ) ^ (n : ℝ)⁻¹) := rfl
 
@@ -786,78 +848,103 @@ variable {α β : Type*}
 
 /-- The language of `γ`-free finite words over `α`. -/
 def powerFree (α : Type*) (γ : ℝ) : Language α := { w | List.IsPowerFreeWord γ w }
+
 lemma powerFree_def (α : Type*) (γ : ℝ) :
     powerFree α γ = { w | List.IsPowerFreeWord γ w } := rfl
+
 @[simp, grind =] lemma mem_powerFree_iff {γ : ℝ} {w : List α} :
     w ∈ powerFree α γ ↔ List.IsPowerFreeWord γ w := Iff.rfl
 
 /-- The language of `γ^+`-free finite words over `α`. -/
 def strictPowerFree (α : Type*) (γ : ℝ) : Language α := { w | List.IsStrictPowerFreeWord γ w }
+
 lemma strictPowerFree_def (α : Type*) (γ : ℝ) :
     strictPowerFree α γ = { w | List.IsStrictPowerFreeWord γ w } := rfl
+
 @[simp, grind =] lemma mem_strictPowerFree_iff {γ : ℝ} {w : List α} :
     w ∈ strictPowerFree α γ ↔ List.IsStrictPowerFreeWord γ w := Iff.rfl
 
 /-- The language of `t`-tail-bounded `γ`-free finite words over `α`. -/
 def boundedTailPowerFree (α : Type*) (t : ℕ) (γ : ℝ) : Language α :=
   { w | List.IsBoundedTailPowerFreeWord t γ w }
+
 lemma boundedTailPowerFree_def (α : Type*) (t : ℕ) (γ : ℝ) :
     boundedTailPowerFree α t γ = { w | List.IsBoundedTailPowerFreeWord t γ w } := rfl
+
 @[simp, grind =] lemma mem_boundedTailPowerFree_iff {t : ℕ} {γ : ℝ} {w : List α} :
     w ∈ boundedTailPowerFree α t γ ↔ List.IsBoundedTailPowerFreeWord t γ w := Iff.rfl
 
 /-- The language of `t`-tail-bounded `γ^+`-free finite words over `α`. -/
 def boundedTailStrictPowerFree (α : Type*) (t : ℕ) (γ : ℝ) : Language α :=
   { w | List.IsBoundedTailStrictPowerFreeWord t γ w }
+
 lemma boundedTailStrictPowerFree_def (α : Type*) (t : ℕ) (γ : ℝ) :
     boundedTailStrictPowerFree α t γ = { w | List.IsBoundedTailStrictPowerFreeWord t γ w } := rfl
+
 @[simp, grind =] lemma mem_boundedTailStrictPowerFree_iff {t : ℕ} {γ : ℝ} {w : List α} :
     w ∈ boundedTailStrictPowerFree α t γ ↔ List.IsBoundedTailStrictPowerFreeWord t γ w := Iff.rfl
 
 lemma isFactorial_powerFree (α : Type*) (γ : ℝ) : (powerFree α γ).IsFactorial :=
   fun _ _ hw hu ↦ hw.of_infix hu
+
 lemma isFactorial_strictPowerFree (α : Type*) (γ : ℝ) : (strictPowerFree α γ).IsFactorial :=
   fun _ _ hw hu ↦ hw.of_infix hu
+
 lemma isFactorial_boundedTailPowerFree (α : Type*) (t : ℕ) (γ : ℝ) :
     (boundedTailPowerFree α t γ).IsFactorial := fun _ _ hw hu ↦ hw.of_infix hu
+
 lemma isFactorial_boundedTailStrictPowerFree (α : Type*) (t : ℕ) (γ : ℝ) :
     (boundedTailStrictPowerFree α t γ).IsFactorial := fun _ _ hw hu ↦ hw.of_infix hu
+
 lemma nil_mem_powerFree (α : Type*) (γ : ℝ) : [] ∈ powerFree α γ := List.isPowerFreeWord_nil γ
+
 lemma nil_mem_strictPowerFree (α : Type*) (γ : ℝ) : [] ∈ strictPowerFree α γ :=
   List.isStrictPowerFreeWord_nil γ
+
 lemma nil_mem_boundedTailPowerFree (α : Type*) (t : ℕ) (γ : ℝ) :
     [] ∈ boundedTailPowerFree α t γ := List.isBoundedTailPowerFreeWord_nil t γ
+
 lemma nil_mem_boundedTailStrictPowerFree (α : Type*) (t : ℕ) (γ : ℝ) :
     [] ∈ boundedTailStrictPowerFree α t γ := List.isBoundedTailStrictPowerFreeWord_nil t γ
 
 /-- Canonical exponential growth rate `α(k, γ)` of `γ`-free words over `k` letters. -/
 noncomputable def powerFreeGrowthRate (k : ℕ) (γ : ℝ) : ℝ := (powerFree (Fin k) γ).growthRate
+
 lemma powerFreeGrowthRate_def (k : ℕ) (γ : ℝ) :
     powerFreeGrowthRate k γ = (powerFree (Fin k) γ).growthRate := rfl
+
 /-- Canonical exponential growth rate `α(k, γ^+)` of `γ^+`-free words over `k` letters. -/
 noncomputable def strictPowerFreeGrowthRate (k : ℕ) (γ : ℝ) : ℝ :=
   (strictPowerFree (Fin k) γ).growthRate
+
 lemma strictPowerFreeGrowthRate_def (k : ℕ) (γ : ℝ) :
     strictPowerFreeGrowthRate k γ = (strictPowerFree (Fin k) γ).growthRate := rfl
+
 /-- Canonical growth rate `α'_t(k, γ)` of `t`-tail-bounded `γ`-free words over `k` letters. -/
 noncomputable def boundedTailPowerFreeGrowthRate (k t : ℕ) (γ : ℝ) : ℝ :=
   (boundedTailPowerFree (Fin k) t γ).growthRate
+
 lemma boundedTailPowerFreeGrowthRate_def (k t : ℕ) (γ : ℝ) :
     boundedTailPowerFreeGrowthRate k t γ = (boundedTailPowerFree (Fin k) t γ).growthRate := rfl
+
 /-- Canonical growth rate `α'_t(k, γ^+)` of `t`-tail-bounded `γ^+`-free words over `k` letters. -/
 noncomputable def boundedTailStrictPowerFreeGrowthRate (k t : ℕ) (γ : ℝ) : ℝ :=
   (boundedTailStrictPowerFree (Fin k) t γ).growthRate
+
 lemma boundedTailStrictPowerFreeGrowthRate_def (k t : ℕ) (γ : ℝ) :
     boundedTailStrictPowerFreeGrowthRate k t γ =
       (boundedTailStrictPowerFree (Fin k) t γ).growthRate := rfl
 
 lemma powerFreeGrowthRate_nonneg (k : ℕ) (γ : ℝ) : 0 ≤ powerFreeGrowthRate k γ :=
   (isFactorial_powerFree (Fin k) γ).growthRate_nonneg
+
 lemma strictPowerFreeGrowthRate_nonneg (k : ℕ) (γ : ℝ) : 0 ≤ strictPowerFreeGrowthRate k γ :=
   (isFactorial_strictPowerFree (Fin k) γ).growthRate_nonneg
+
 lemma boundedTailPowerFreeGrowthRate_nonneg (k t : ℕ) (γ : ℝ) :
     0 ≤ boundedTailPowerFreeGrowthRate k t γ :=
   (isFactorial_boundedTailPowerFree (Fin k) t γ).growthRate_nonneg
+
 lemma boundedTailStrictPowerFreeGrowthRate_nonneg (k t : ℕ) (γ : ℝ) :
     0 ≤ boundedTailStrictPowerFreeGrowthRate k t γ :=
   (isFactorial_boundedTailStrictPowerFree (Fin k) t γ).growthRate_nonneg
@@ -867,6 +954,7 @@ lemma powerFree_map_equiv (e : α ≃ β) (γ : ℝ) : (powerFree α γ).map e =
   exact ⟨fun ⟨w, hw, h⟩ ↦ h ▸ (List.isPowerFreeWord_map_iff_of_injective e.injective).mpr hw,
     fun hu ↦ ⟨u.map e.symm, (List.isPowerFreeWord_map_iff_of_injective e.symm.injective).mpr hu,
       by simp [List.map_map, Function.comp_def]⟩⟩
+
 lemma strictPowerFree_map_equiv (e : α ≃ β) (γ : ℝ) :
     (strictPowerFree α γ).map e = strictPowerFree β γ := by
   ext u
@@ -874,6 +962,7 @@ lemma strictPowerFree_map_equiv (e : α ≃ β) (γ : ℝ) :
     fun hu ↦ ⟨u.map e.symm,
       (List.isStrictPowerFreeWord_map_iff_of_injective e.symm.injective).mpr hu,
       by simp [List.map_map, Function.comp_def]⟩⟩
+
 lemma boundedTailPowerFree_map_equiv (e : α ≃ β) (t : ℕ) (γ : ℝ) :
     (boundedTailPowerFree α t γ).map e = boundedTailPowerFree β t γ := by
   ext u
@@ -882,6 +971,7 @@ lemma boundedTailPowerFree_map_equiv (e : α ≃ β) (t : ℕ) (γ : ℝ) :
     fun hu ↦ ⟨u.map e.symm,
       (List.isBoundedTailPowerFreeWord_map_iff_of_injective e.symm.injective).mpr hu,
       by simp [List.map_map, Function.comp_def]⟩⟩
+
 lemma boundedTailStrictPowerFree_map_equiv (e : α ≃ β) (t : ℕ) (γ : ℝ) :
     (boundedTailStrictPowerFree α t γ).map e = boundedTailStrictPowerFree β t γ := by
   ext u
@@ -895,37 +985,44 @@ theorem powerFree_countOfLength_eq_of_card_eq [Fintype α] {k : ℕ} (hk : Finty
     (γ : ℝ) (n : ℕ) : (powerFree α γ).countOfLength n = (powerFree (Fin k) γ).countOfLength n := by
   let e := Fintype.equivFinOfCardEq hk
   rw [← powerFree_map_equiv e γ, countOfLength_map_equiv e]
+
 theorem powerFree_growthRate_eq_of_card_eq [Fintype α] {k : ℕ} (hk : Fintype.card α = k)
     (γ : ℝ) : (powerFree α γ).growthRate = powerFreeGrowthRate k γ := by
   let e := Fintype.equivFinOfCardEq hk
   rw [powerFreeGrowthRate_def, ← powerFree_map_equiv e γ, growthRate_map_equiv e]
+
 theorem strictPowerFree_countOfLength_eq_of_card_eq [Fintype α] {k : ℕ} (hk : Fintype.card α = k)
     (γ : ℝ) (n : ℕ) :
     (strictPowerFree α γ).countOfLength n = (strictPowerFree (Fin k) γ).countOfLength n := by
   let e := Fintype.equivFinOfCardEq hk
   rw [← strictPowerFree_map_equiv e γ, countOfLength_map_equiv e]
+
 theorem strictPowerFree_growthRate_eq_of_card_eq [Fintype α] {k : ℕ} (hk : Fintype.card α = k)
     (γ : ℝ) : (strictPowerFree α γ).growthRate = strictPowerFreeGrowthRate k γ := by
   let e := Fintype.equivFinOfCardEq hk
   rw [strictPowerFreeGrowthRate_def, ← strictPowerFree_map_equiv e γ, growthRate_map_equiv e]
+
 theorem boundedTailPowerFree_countOfLength_eq_of_card_eq [Fintype α] {k : ℕ}
     (hk : Fintype.card α = k) (t : ℕ) (γ : ℝ) (n : ℕ) :
     (boundedTailPowerFree α t γ).countOfLength n =
       (boundedTailPowerFree (Fin k) t γ).countOfLength n := by
   let e := Fintype.equivFinOfCardEq hk
   rw [← boundedTailPowerFree_map_equiv e t γ, countOfLength_map_equiv e]
+
 theorem boundedTailPowerFree_growthRate_eq_of_card_eq [Fintype α] {k : ℕ}
     (hk : Fintype.card α = k) (t : ℕ) (γ : ℝ) :
     (boundedTailPowerFree α t γ).growthRate = boundedTailPowerFreeGrowthRate k t γ := by
   let e := Fintype.equivFinOfCardEq hk
   rw [boundedTailPowerFreeGrowthRate_def, ← boundedTailPowerFree_map_equiv e t γ,
     growthRate_map_equiv e]
+
 theorem boundedTailStrictPowerFree_countOfLength_eq_of_card_eq [Fintype α] {k : ℕ}
     (hk : Fintype.card α = k) (t : ℕ) (γ : ℝ) (n : ℕ) :
     (boundedTailStrictPowerFree α t γ).countOfLength n =
       (boundedTailStrictPowerFree (Fin k) t γ).countOfLength n := by
   let e := Fintype.equivFinOfCardEq hk
   rw [← boundedTailStrictPowerFree_map_equiv e t γ, countOfLength_map_equiv e]
+
 theorem boundedTailStrictPowerFree_growthRate_eq_of_card_eq [Fintype α] {k : ℕ}
     (hk : Fintype.card α = k) (t : ℕ) (γ : ℝ) :
     (boundedTailStrictPowerFree α t γ).growthRate = boundedTailStrictPowerFreeGrowthRate k t γ := by
@@ -935,19 +1032,24 @@ theorem boundedTailStrictPowerFree_growthRate_eq_of_card_eq [Fintype α] {k : �
 
 private lemma card_coe_finset_Icc_one (k : ℕ) : Fintype.card ↥(Finset.Icc 1 k) = k := by
   rw [Fintype.card_coe, Nat.card_Icc]; omega
+
 theorem powerFree_countOfLength_Icc (k : ℕ) (γ : ℝ) (n : ℕ) :
     (powerFree ↥(Finset.Icc 1 k) γ).countOfLength n = (powerFree (Fin k) γ).countOfLength n :=
   powerFree_countOfLength_eq_of_card_eq (card_coe_finset_Icc_one k) γ n
+
 theorem powerFree_growthRate_Icc (k : ℕ) (γ : ℝ) :
     (powerFree ↥(Finset.Icc 1 k) γ).growthRate = powerFreeGrowthRate k γ :=
   powerFree_growthRate_eq_of_card_eq (card_coe_finset_Icc_one k) γ
+
 theorem strictPowerFree_growthRate_Icc (k : ℕ) (γ : ℝ) :
     (strictPowerFree ↥(Finset.Icc 1 k) γ).growthRate = strictPowerFreeGrowthRate k γ :=
   strictPowerFree_growthRate_eq_of_card_eq (card_coe_finset_Icc_one k) γ
+
 theorem boundedTailPowerFree_growthRate_Icc (k t : ℕ) (γ : ℝ) :
     (boundedTailPowerFree ↥(Finset.Icc 1 k) t γ).growthRate =
       boundedTailPowerFreeGrowthRate k t γ :=
   boundedTailPowerFree_growthRate_eq_of_card_eq (card_coe_finset_Icc_one k) t γ
+
 theorem boundedTailStrictPowerFree_growthRate_Icc (k t : ℕ) (γ : ℝ) :
     (boundedTailStrictPowerFree ↥(Finset.Icc 1 k) t γ).growthRate =
       boundedTailStrictPowerFreeGrowthRate k t γ :=
@@ -957,51 +1059,62 @@ theorem powerFreeGrowthRate_mono_right {k : ℕ} {γ₁ γ₂ : ℝ} (hγ : γ�
     powerFreeGrowthRate k γ₁ ≤ powerFreeGrowthRate k γ₂ :=
   (isFactorial_powerFree (Fin k) γ₁).growthRate_mono (isFactorial_powerFree (Fin k) γ₂)
     fun _ hw ↦ hw.mono hγ
+
 theorem strictPowerFreeGrowthRate_mono_right {k : ℕ} {γ₁ γ₂ : ℝ} (hγ : γ₁ ≤ γ₂) :
     strictPowerFreeGrowthRate k γ₁ ≤ strictPowerFreeGrowthRate k γ₂ :=
   (isFactorial_strictPowerFree (Fin k) γ₁).growthRate_mono
     (isFactorial_strictPowerFree (Fin k) γ₂) fun _ hw ↦ hw.mono hγ
+
 theorem powerFreeGrowthRate_le_strictPowerFreeGrowthRate (k : ℕ) (γ : ℝ) :
     powerFreeGrowthRate k γ ≤ strictPowerFreeGrowthRate k γ :=
   (isFactorial_powerFree (Fin k) γ).growthRate_mono (isFactorial_strictPowerFree (Fin k) γ)
     fun _ hw ↦ hw.isStrictPowerFreeWord
+
 theorem strictPowerFreeGrowthRate_le_powerFreeGrowthRate_of_lt {k : ℕ} {γ₁ γ₂ : ℝ}
     (hγ : γ₁ < γ₂) : strictPowerFreeGrowthRate k γ₁ ≤ powerFreeGrowthRate k γ₂ :=
   (isFactorial_strictPowerFree (Fin k) γ₁).growthRate_mono (isFactorial_powerFree (Fin k) γ₂)
     fun _ hw ↦ hw.isPowerFreeWord_of_lt hγ
+
 theorem powerFreeGrowthRate_le_boundedTailPowerFreeGrowthRate (k t : ℕ) (γ : ℝ) :
     powerFreeGrowthRate k γ ≤ boundedTailPowerFreeGrowthRate k t γ :=
   (isFactorial_powerFree (Fin k) γ).growthRate_mono
     (isFactorial_boundedTailPowerFree (Fin k) t γ) fun _ hw ↦ hw.isBoundedTailPowerFreeWord t
+
 theorem strictPowerFreeGrowthRate_le_boundedTailStrictPowerFreeGrowthRate (k t : ℕ) (γ : ℝ) :
     strictPowerFreeGrowthRate k γ ≤ boundedTailStrictPowerFreeGrowthRate k t γ :=
   (isFactorial_strictPowerFree (Fin k) γ).growthRate_mono
     (isFactorial_boundedTailStrictPowerFree (Fin k) t γ)
     fun _ hw ↦ hw.isBoundedTailStrictPowerFreeWord t
+
 theorem boundedTailPowerFreeGrowthRate_antitone_tail {k t₁ t₂ : ℕ} {γ : ℝ} (ht : t₂ ≤ t₁) :
     boundedTailPowerFreeGrowthRate k t₁ γ ≤ boundedTailPowerFreeGrowthRate k t₂ γ :=
   (isFactorial_boundedTailPowerFree (Fin k) t₁ γ).growthRate_mono
     (isFactorial_boundedTailPowerFree (Fin k) t₂ γ) fun _ hw ↦ hw.mono ht le_rfl
+
 theorem boundedTailStrictPowerFreeGrowthRate_antitone_tail {k t₁ t₂ : ℕ} {γ : ℝ}
     (ht : t₂ ≤ t₁) :
     boundedTailStrictPowerFreeGrowthRate k t₁ γ ≤ boundedTailStrictPowerFreeGrowthRate k t₂ γ :=
   (isFactorial_boundedTailStrictPowerFree (Fin k) t₁ γ).growthRate_mono
     (isFactorial_boundedTailStrictPowerFree (Fin k) t₂ γ) fun _ hw ↦ hw.mono ht le_rfl
+
 theorem boundedTailPowerFreeGrowthRate_mono_right {k t : ℕ} {γ₁ γ₂ : ℝ} (hγ : γ₁ ≤ γ₂) :
     boundedTailPowerFreeGrowthRate k t γ₁ ≤ boundedTailPowerFreeGrowthRate k t γ₂ :=
   (isFactorial_boundedTailPowerFree (Fin k) t γ₁).growthRate_mono
     (isFactorial_boundedTailPowerFree (Fin k) t γ₂) fun _ hw ↦ hw.mono le_rfl hγ
+
 theorem boundedTailStrictPowerFreeGrowthRate_mono_right {k t : ℕ} {γ₁ γ₂ : ℝ} (hγ : γ₁ ≤ γ₂) :
     boundedTailStrictPowerFreeGrowthRate k t γ₁ ≤
       boundedTailStrictPowerFreeGrowthRate k t γ₂ :=
   (isFactorial_boundedTailStrictPowerFree (Fin k) t γ₁).growthRate_mono
     (isFactorial_boundedTailStrictPowerFree (Fin k) t γ₂) fun _ hw ↦ hw.mono le_rfl hγ
+
 theorem boundedTailPowerFreeGrowthRate_le_boundedTailStrictPowerFreeGrowthRate
     (k t : ℕ) (γ : ℝ) :
     boundedTailPowerFreeGrowthRate k t γ ≤ boundedTailStrictPowerFreeGrowthRate k t γ :=
   (isFactorial_boundedTailPowerFree (Fin k) t γ).growthRate_mono
     (isFactorial_boundedTailStrictPowerFree (Fin k) t γ)
     fun _ hw ↦ hw.isBoundedTailStrictPowerFreeWord
+
 theorem boundedTailStrictPowerFreeGrowthRate_le_boundedTailPowerFreeGrowthRate_of_lt
     {k t : ℕ} {γ₁ γ₂ : ℝ} (hγ : γ₁ < γ₂) :
     boundedTailStrictPowerFreeGrowthRate k t γ₁ ≤ boundedTailPowerFreeGrowthRate k t γ₂ :=

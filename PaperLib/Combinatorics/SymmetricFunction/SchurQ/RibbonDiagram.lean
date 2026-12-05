@@ -34,45 +34,63 @@ open Finset
 section Operations
 /-- Single cell diagram `{(0, 0)}`. -/
 def singleCell : Finset (ℕ × ℕ) := {(0, 0)}
+
 theorem singleCell_def : singleCell = {(0, 0)} := rfl
+
 /-- Single horizontal row of `n` cells `{(0, 0), ..., (0, n - 1)}`. -/
 def rowCells (n : ℕ) : Finset (ℕ × ℕ) := (range n).image (0, ·)
+
 theorem rowCells_def (n : ℕ) : rowCells n = (range n).image (0, ·) := rfl
+
 @[simp] theorem rowCells_zero : rowCells 0 = ∅ := by simp [rowCells]
+
 @[simp] theorem rowCells_one : rowCells 1 = singleCell := by simp [rowCells, singleCell]
+
 @[simp] theorem mem_rowCells {n : ℕ} {p : ℕ × ℕ} : p ∈ rowCells n ↔ p.1 = 0 ∧ p.2 < n := by
   simp only [rowCells, mem_image, mem_range, Prod.ext_iff]
   exact ⟨fun ⟨_, hk, h1, h2⟩ ↦ ⟨h1.symm, h2 ▸ hk⟩, fun ⟨h1, h2⟩ ↦ ⟨p.2, h2, h1.symm, rfl⟩⟩
+
 @[simp] theorem card_rowCells (n : ℕ) : (rowCells n).card = n := by
   rw [rowCells, card_image_of_injective _ fun _ _ h ↦ (Prod.mk.inj h).2, card_range]
+
 @[simp] theorem rowCells_nonempty_iff {n : ℕ} : (rowCells n).Nonempty ↔ 0 < n := by
   rw [← card_pos, card_rowCells]
+
 @[simp] theorem minRow_rowCells (n : ℕ) : minRow (rowCells n) = 0 :=
   n.eq_zero_or_pos.elim (fun h ↦ by simp [h]) fun hn ↦
     minRow_eq_of_bounds (fun _ _ ↦ Nat.zero_le _) ⟨(0, 0), mem_rowCells.mpr ⟨rfl, hn⟩, rfl⟩
+
 @[simp] theorem maxRow_rowCells (n : ℕ) : maxRow (rowCells n) = 0 :=
   n.eq_zero_or_pos.elim (fun h ↦ by simp [h]) fun hn ↦ maxRow_eq_of_bounds
     (fun _ h ↦ (mem_rowCells.mp h).1.le) ⟨(0, 0), mem_rowCells.mpr ⟨rfl, hn⟩, rfl⟩
+
 @[simp] theorem minCol_rowCells (n : ℕ) : minCol (rowCells n) = 0 :=
   n.eq_zero_or_pos.elim (fun h ↦ by simp [h]) fun hn ↦
     minCol_eq_of_bounds (fun _ _ ↦ Nat.zero_le _) ⟨(0, 0), mem_rowCells.mpr ⟨rfl, hn⟩, rfl⟩
+
 @[simp] theorem maxCol_rowCells (n : ℕ) : maxCol (rowCells n) = n - 1 :=
   n.eq_zero_or_pos.elim (fun h ↦ by simp [h]) fun hn ↦ maxCol_eq_of_bounds
     (fun _ h ↦ Nat.le_sub_one_of_lt (mem_rowCells.mp h).2)
     ⟨(0, n - 1), mem_rowCells.mpr ⟨rfl, by omega⟩, rfl⟩
+
 @[simp] theorem numRows_rowCells {n : ℕ} (hn : 0 < n) : numRows (rowCells n) = 1 := by
   rw [numRows_eq_of_nonempty (rowCells_nonempty_iff.mpr hn), maxRow_rowCells, minRow_rowCells]
+
 @[simp] theorem numCols_rowCells (n : ℕ) : numCols (rowCells n) = n := by
   rcases n.eq_zero_or_pos with rfl | hn; · simp
   rw [numCols_eq_of_nonempty (rowCells_nonempty_iff.mpr hn), maxCol_rowCells, minCol_rowCells]
   omega
+
 @[simp] theorem normalizeCells_rowCells (n : ℕ) : IsNormalized (rowCells n) :=
   isNormalized_iff.mpr ⟨minRow_rowCells n, minCol_rowCells n⟩
+
 @[simp] theorem isSkewDiagram_rowCells (n : ℕ) : IsSkewDiagram (rowCells n) :=
   fun _ h1 _ h3 _ _ _ _ _ ↦ by rw [mem_rowCells] at h1 h3 ⊢; omega
+
 private lemma flattenIntList_singleton_nat {n : ℕ} (hn : 0 < n) :
     NSym.flattenIntList [(n : ℤ)] = [Nat.toPNat n hn] := by
   rw [NSym.flattenIntList_cons_pos (by omega : (0 : ℤ) < n), NSym.flattenIntList_nil]; rfl
+
 @[simp] theorem diagramRowLens_rowCells (a : ℕ+) : diagramRowLens (rowCells a.val) = [a] := by
   have hrc : rowCount (rowCells a.val) 0 = a.val := by
     rw [rowCount_def, filter_true_of_mem fun _ hp ↦ (mem_rowCells.mp hp).1, card_rowCells]
@@ -83,11 +101,15 @@ private lemma flattenIntList_singleton_nat {n : ℕ} (hn : 0 < n) :
 /-- Antipodal ($180^\circ$) rotation of a cell set `D` inside its bounding box. -/
 def antipodalCells (D : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   D.image fun p ↦ (maxRow D - p.1, maxCol D - p.2)
+
 theorem antipodalCells_def (D : Finset (ℕ × ℕ)) :
     antipodalCells D = D.image fun p ↦ (maxRow D - p.1, maxCol D - p.2) := rfl
+
 @[simp] theorem antipodalCells_empty : antipodalCells ∅ = ∅ := by simp [antipodalCells]
+
 @[simp] theorem antipodalCells_nonempty_iff {D : Finset (ℕ × ℕ)} :
     (antipodalCells D).Nonempty ↔ D.Nonempty := image_nonempty
+
 theorem mem_antipodalCells {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} : p ∈ antipodalCells D ↔
     p.1 ≤ maxRow D ∧ p.2 ≤ maxCol D ∧ (maxRow D - p.1, maxCol D - p.2) ∈ D := by
   simp only [antipodalCells, mem_image, Prod.ext_iff]
@@ -100,16 +122,19 @@ variable (D : Finset (ℕ × ℕ))
   card_image_of_injOn fun _ h1 _ h2 he ↦ by
     have := le_maxRow h1; have := le_maxCol h1; have := le_maxRow h2; have := le_maxCol h2
     have := congrArg Prod.fst he; have := congrArg Prod.snd he; exact Prod.ext (by omega) (by omega)
+
 theorem transposeCells_antipodalCells :
     transposeCells (antipodalCells D) = antipodalCells (transposeCells D) := by
   ext ⟨i, j⟩; simp only [mem_transposeCells, mem_antipodalCells, maxRow_transposeCells,
     maxCol_transposeCells, Prod.swap_prod_mk]; tauto
+
 @[simp] theorem minRow_antipodalCells : minRow (antipodalCells D) = 0 := by
   rcases D.eq_empty_or_nonempty with rfl | hne; · simp
   obtain ⟨q, hq, hqr⟩ := exists_mem_maxRow hne
   exact minRow_eq_of_bounds (fun _ _ ↦ Nat.zero_le _) ⟨(0, maxCol D - q.2), mem_antipodalCells.mpr
     ⟨Nat.zero_le _, Nat.sub_le _ _,
       by have := le_maxCol hq; rwa [Nat.sub_zero, Nat.sub_sub_self this, ← hqr]⟩, rfl⟩
+
 @[simp] theorem maxRow_antipodalCells : maxRow (antipodalCells D) = maxRow D - minRow D := by
   rcases D.eq_empty_or_nonempty with rfl | hne; · simp
   obtain ⟨q, hq, hqr⟩ := exists_mem_minRow hne
@@ -118,20 +143,26 @@ theorem transposeCells_antipodalCells :
   · have := minRow_le_maxRow D; have := le_maxCol hq
     exact mem_antipodalCells.mpr ⟨Nat.sub_le _ _, Nat.sub_le _ _,
       by rw [Nat.sub_sub_self this, Nat.sub_sub_self ‹_ ≤ _›, ← hqr]; exact hq⟩
+
 @[simp] theorem minCol_antipodalCells : minCol (antipodalCells D) = 0 := by
   rw [← minRow_transposeCells, transposeCells_antipodalCells, minRow_antipodalCells]
+
 @[simp] theorem maxCol_antipodalCells : maxCol (antipodalCells D) = maxCol D - minCol D := by
   rw [← maxRow_transposeCells, transposeCells_antipodalCells, maxRow_antipodalCells,
     maxRow_transposeCells, minRow_transposeCells]
+
 @[simp] theorem numRows_antipodalCells : numRows (antipodalCells D) = numRows D := by
   rcases D.eq_empty_or_nonempty with rfl | h; · simp
   rw [numRows_eq_of_nonempty (antipodalCells_nonempty_iff.mpr h), numRows_eq_of_nonempty h,
     maxRow_antipodalCells, minRow_antipodalCells]; omega
+
 @[simp] theorem numCols_antipodalCells : numCols (antipodalCells D) = numCols D := by
   rw [← numRows_transposeCells, transposeCells_antipodalCells, numRows_antipodalCells,
     numRows_transposeCells]
+
 @[simp] theorem normalizeCells_antipodalCells : IsNormalized (antipodalCells D) :=
   isNormalized_iff.mpr ⟨minRow_antipodalCells D, minCol_antipodalCells D⟩
+
 @[simp] theorem antipodalCells_normalizeCells :
     antipodalCells (normalizeCells D) = antipodalCells D := by
   rcases D.eq_empty_or_nonempty with rfl | h; · simp
@@ -142,6 +173,7 @@ theorem transposeCells_antipodalCells :
   · convert hm using 1; exact Prod.ext (by omega) (by omega)
   · have := minRow_le hm; have := minCol_le hm
     exact ⟨by omega, by omega, by convert hm using 1; exact Prod.ext (by omega) (by omega)⟩
+
 @[simp] theorem antipodalCells_antipodalCells :
     antipodalCells (antipodalCells D) = normalizeCells D := by
   rcases D.eq_empty_or_nonempty with rfl | h; · simp
@@ -153,6 +185,7 @@ theorem transposeCells_antipodalCells :
   have := le_maxRow hm; have := le_maxCol hm
   exact ⟨by omega, by omega, by omega, by omega,
     by convert hm using 1; exact Prod.ext (by omega) (by omega)⟩
+
 theorem isSkewDiagram_antipodalCells (hD : IsSkewDiagram D) : IsSkewDiagram (antipodalCells D) :=
   fun _ h1 _ h3 _ _ _ _ _ ↦ by
     rcases mem_antipodalCells.mp h1 with ⟨_, _, h1'⟩
@@ -169,33 +202,41 @@ def joinCells (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) : Finset (ℕ × �
   if D₁ = ∅ then normalizeCells D₂ else if D₂ = ∅ then normalizeCells D₁ else
     shiftCells 0 (numCols D₂ - dc) (normalizeCells D₁) ∪
       shiftCells (numRows D₁ - dr) 0 (normalizeCells D₂)
+
 theorem joinCells_def (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) :
     joinCells dr dc D₁ D₂ = if D₁ = ∅ then normalizeCells D₂ else if D₂ = ∅ then normalizeCells D₁
       else shiftCells 0 (numCols D₂ - dc) (normalizeCells D₁) ∪
         shiftCells (numRows D₁ - dr) 0 (normalizeCells D₂) := rfl
+
 @[simp] theorem joinCells_empty_left (dr dc : ℕ) (D : Finset (ℕ × ℕ)) :
     joinCells dr dc ∅ D = normalizeCells D := by simp [joinCells]
+
 @[simp] theorem joinCells_empty_right (dr dc : ℕ) (D : Finset (ℕ × ℕ)) :
     joinCells dr dc D ∅ = normalizeCells D := by
   rcases D.eq_empty_or_nonempty with rfl | h <;> [simp [joinCells]; simp [joinCells, h.ne_empty]]
+
 theorem joinCells_of_nonempty {dr dc : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) : joinCells dr dc D₁ D₂ =
     shiftCells 0 (numCols D₂ - dc) (normalizeCells D₁) ∪
       shiftCells (numRows D₁ - dr) 0 (normalizeCells D₂) := by
   simp [joinCells, h1.ne_empty, h2.ne_empty]
+
 @[simp] theorem joinCells_normalize_left (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) :
     joinCells dr dc (normalizeCells D₁) D₂ = joinCells dr dc D₁ D₂ := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
   rcases D₂.eq_empty_or_nonempty with rfl | h2 <;> [simp; simp [joinCells_of_nonempty, h1, h2]]
+
 @[simp] theorem joinCells_normalize_right (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) :
     joinCells dr dc D₁ (normalizeCells D₂) = joinCells dr dc D₁ D₂ := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
   rcases D₂.eq_empty_or_nonempty with rfl | h2 <;> [simp; simp [joinCells_of_nonempty, h1, h2]]
+
 @[simp] theorem joinCells_nonempty_iff {dr dc : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} :
     (joinCells dr dc D₁ D₂).Nonempty ↔ D₁.Nonempty ∨ D₂.Nonempty := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
   rcases D₂.eq_empty_or_nonempty with rfl | h2 <;>
     [simp [h1]; simp [joinCells_of_nonempty, h1, h2]]
+
 theorem transposeCells_joinCells (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) :
     transposeCells (joinCells dr dc D₁ D₂) =
       joinCells dc dr (transposeCells D₂) (transposeCells D₁) := by
@@ -205,6 +246,7 @@ theorem transposeCells_joinCells (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ))
     (transposeCells_nonempty_iff.mpr h1), transposeCells_union, union_comm,
     transposeCells_shiftCells, transposeCells_shiftCells, transposeCells_normalizeCells,
     transposeCells_normalizeCells, numRows_transposeCells, numCols_transposeCells]
+
 theorem disjoint_joinCells {dr dc : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h : dr = 0 ∨ dc = 0)
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     Disjoint (shiftCells 0 (numCols D₂ - dc) (normalizeCells D₁))
@@ -216,12 +258,14 @@ theorem disjoint_joinCells {dr dc : ℕ} {D₁ D₂ : Finset (ℕ × ℕ)} (h : 
     have := le_maxCol hb; rw [maxCol_normalizeCells] at this
     rw [numRows_eq_of_nonempty h1] at hb1; rw [numCols_eq_of_nonempty h2] at ha2
     rcases h with rfl | rfl <;> omega
+
 theorem card_joinCells {dr dc : ℕ} (h : dr = 0 ∨ dc = 0) (D₁ D₂ : Finset (ℕ × ℕ)) :
     (joinCells dr dc D₁ D₂).card = D₁.card + D₂.card := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
   rcases D₂.eq_empty_or_nonempty with rfl | h2; · simp
   rw [joinCells_of_nonempty h1 h2, card_union_of_disjoint (disjoint_joinCells h h1 h2),
     card_shiftCells, card_shiftCells, card_normalizeCells, card_normalizeCells]
+
 theorem minRow_joinCells {dr dc : ℕ} (D₁ D₂ : Finset (ℕ × ℕ)) :
     minRow (joinCells dr dc D₁ D₂) = 0 := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
@@ -231,12 +275,15 @@ theorem minRow_joinCells {dr dc : ℕ} (D₁ D₂ : Finset (ℕ × ℕ)) :
   exact minRow_eq_of_bounds (fun _ _ ↦ Nat.zero_le _) ⟨(q.1, q.2 + (numCols D₂ - dc)), by
     rw [joinCells_of_nonempty h1 h2]; exact mem_union_left _ (mem_shiftCells.mpr ⟨q, hq, rfl, rfl⟩),
     hqr⟩
+
 theorem minCol_joinCells {dr dc : ℕ} (D₁ D₂ : Finset (ℕ × ℕ)) :
     minCol (joinCells dr dc D₁ D₂) = 0 := by
   rw [← minRow_transposeCells, transposeCells_joinCells, minRow_joinCells]
+
 @[simp] theorem normalizeCells_joinCells (dr dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ)) :
     IsNormalized (joinCells dr dc D₁ D₂) :=
   isNormalized_iff.mpr ⟨minRow_joinCells D₁ D₂, minCol_joinCells D₁ D₂⟩
+
 theorem maxRow_joinCells {dr dc : ℕ} (hdr : dr ≤ 1) {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     maxRow (joinCells dr dc D₁ D₂) = numRows D₁ + numRows D₂ - dr - 1 := by
@@ -248,24 +295,28 @@ theorem maxRow_joinCells {dr dc : ℕ} (hdr : dr ≤ 1) {D₁ D₂ : Finset (ℕ
     rcases hp with hp | hp <;> rcases mem_shiftCells.mp hp with ⟨a, ha, _, _⟩ <;>
       (have := le_maxRow ha; rw [maxRow_normalizeCells] at this; omega)
   · rw [joinCells_of_nonempty h1 h2]; exact mem_union_right _ (mem_shiftCells.mpr ⟨q, hq, rfl, rfl⟩)
+
 theorem maxCol_joinCells {dr dc : ℕ} (hdc : dc ≤ 1) {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     maxCol (joinCells dr dc D₁ D₂) = numCols D₁ + numCols D₂ - dc - 1 := by
   rw [← maxRow_transposeCells, transposeCells_joinCells,
     maxRow_joinCells hdc (transposeCells_nonempty_iff.mpr h2) (transposeCells_nonempty_iff.mpr h1),
     numRows_transposeCells, numRows_transposeCells]; omega
+
 theorem numRows_joinCells {dr dc : ℕ} (hdr : dr ≤ 1) {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     numRows (joinCells dr dc D₁ D₂) = numRows D₁ + numRows D₂ - dr := by
   have := numRows_pos h1; have := numRows_pos h2
   rw [numRows_eq_of_nonempty (joinCells_nonempty_iff.mpr (.inl h1)),
     maxRow_joinCells hdr h1 h2, minRow_joinCells]; omega
+
 theorem numCols_joinCells {dr dc : ℕ} (hdc : dc ≤ 1) {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     numCols (joinCells dr dc D₁ D₂) = numCols D₁ + numCols D₂ - dc := by
   rw [← numRows_transposeCells, transposeCells_joinCells,
     numRows_joinCells hdc (transposeCells_nonempty_iff.mpr h2) (transposeCells_nonempty_iff.mpr h1),
     numRows_transposeCells, numRows_transposeCells]; omega
+
 private lemma isSkewDiagram_joinCells_zero_row {dc : ℕ} (hdc : dc ≤ 1) {D₁ D₂ : Finset (ℕ × ℕ)}
     (h1 : IsSkewDiagram D₁) (h2 : IsSkewDiagram D₂) : IsSkewDiagram (joinCells 0 dc D₁ D₂) := by
   rcases D₁.eq_empty_or_nonempty with rfl | hne1; · simpa using isSkewDiagram_normalizeCells h2
@@ -291,6 +342,7 @@ private lemma isSkewDiagram_joinCells_zero_row {dc : ℕ} (hdc : dc ≤ 1) {D₁
   · rcases mem_shiftCells.mp h1b with ⟨_, _, _, _⟩; rcases mem_shiftCells.mp h3a with ⟨a, ha, _, _⟩
     have := le_maxRow ha; rw [maxRow_normalizeCells] at this; omega
   · exact mem_union_right _ (isSkewDiagram_shiftCells hB p₁ h1b p₃ h3b p₂ hr1 hr2 hc1 hc2)
+
 /-- Block-join preserves `IsSkewDiagram` for `(dr, dc) ∈ {(0, 0), (0, 1), (1, 0)}`. -/
 theorem isSkewDiagram_joinCells {dr dc : ℕ} (h : (dr = 0 ∧ dc ≤ 1) ∨ (dr = 1 ∧ dc = 0))
     {D₁ D₂ : Finset (ℕ × ℕ)} (h1 : IsSkewDiagram D₁) (h2 : IsSkewDiagram D₂) :
@@ -300,6 +352,7 @@ theorem isSkewDiagram_joinCells {dr dc : ℕ} (h : (dr = 0 ∧ dc ≤ 1) ∨ (dr
   · rw [← transposeCells_transposeCells (joinCells 1 0 D₁ D₂), transposeCells_joinCells]
     exact isSkewDiagram_transposeCells (isSkewDiagram_joinCells_zero_row le_rfl
       (isSkewDiagram_transposeCells h2) (isSkewDiagram_transposeCells h1))
+
 /-- Mutual associativity of `joinCells` for nonempty diagrams when row and column overlaps are at
 most `1`. -/
 theorem joinCells_assoc_of_nonempty {r₁ c₁ r₂ c₂ : ℕ} (hr1 : r₁ ≤ 1) (hc1 : c₁ ≤ 1)
@@ -315,6 +368,7 @@ theorem joinCells_assoc_of_nonempty {r₁ c₁ r₂ c₂ : ℕ} (hr1 : r₁ ≤ 
     shiftCells_shiftCells, shiftCells_shiftCells, union_assoc]
   simp only [zero_add, add_zero]; congr 1; · congr 1; omega
   · congr 1; congr 1; omega
+
 private lemma antipodalCells_shift_iff {A : Finset (ℕ × ℕ)} {mr mc r c r' c' i j : ℕ}
     (hr : r' + (maxRow A - minRow A + r) = mr) (hc : c' + (maxCol A - minCol A + c) = mc) :
     (i ≤ mr ∧ j ≤ mc ∧ (mr - i, mc - j) ∈ shiftCells r c (normalizeCells A)) ↔
@@ -328,6 +382,7 @@ private lemma antipodalCells_shift_iff {A : Finset (ℕ × ℕ)} {mr mc r c r' c
   · have := minRow_le hq; have := minCol_le hq
     exact ⟨by omega, by omega, (maxRow A - q.1 - minRow A, maxCol A - q.2 - minCol A),
       by convert hq using 1; exact Prod.ext (by omega) (by omega), by dsimp; omega, by dsimp; omega⟩
+
 /-- Antipodal rotation reverses arguments of `joinCells` when `dr, dc ≤ 1`. -/
 theorem antipodalCells_joinCells {dr dc : ℕ} (hdr : dr ≤ 1) (hdc : dc ≤ 1)
     (D₁ D₂ : Finset (ℕ × ℕ)) : antipodalCells (joinCells dr dc D₁ D₂) =
@@ -343,18 +398,23 @@ theorem antipodalCells_joinCells {dr dc : ℕ} (hdr : dr ≤ 1) (hdc : dc ≤ 1)
     and_or_left, and_or_left, or_comm]
   exact or_congr (antipodalCells_shift_iff (by omega) (by omega))
     (antipodalCells_shift_iff (by omega) (by omega))
+
 /-- Disjoint union `D₁ ⊕ D₂`: `D₁` strictly north-east of `D₂`. -/
 abbrev disjointUnionCells (D₁ D₂ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := joinCells 0 0 D₁ D₂
+
 /-- Concatenation `D₁ · D₂`: `D₁` moved one column west from `D₁ ⊕ D₂`. -/
 abbrev concatCells (D₁ D₂ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := joinCells 0 1 D₁ D₂
+
 /-- Near concatenation `D₁ ⊙ D₂`: `D₁` moved one row south from `D₁ ⊕ D₂`. -/
 abbrev nearConcatCells (D₁ D₂ : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) := joinCells 1 0 D₁ D₂
+
 private lemma joinCells_assoc_mid {r₁ c₁ r₂ c₂ : ℕ} (hr1 : r₁ ≤ 1) (hc1 : c₁ ≤ 1) (hr2 : r₂ ≤ 1)
     (hc2 : c₂ ≤ 1) {D₁ D₂ D₃ : Finset (ℕ × ℕ)} (h2 : D₂.Nonempty) :
     joinCells r₂ c₂ (joinCells r₁ c₁ D₁ D₂) D₃ = joinCells r₁ c₁ D₁ (joinCells r₂ c₂ D₂ D₃) := by
   rcases D₁.eq_empty_or_nonempty with rfl | h1; · simp
   rcases D₃.eq_empty_or_nonempty with rfl | h3; · simp
   exact joinCells_assoc_of_nonempty hr1 hc1 hr2 hc2 h1 h2 h3
+
 private lemma joinCells_assoc_same {r c : ℕ} (hr : r ≤ 1) (hc : c ≤ 1) (D₁ D₂ D₃ : Finset (ℕ × ℕ)) :
     joinCells r c (joinCells r c D₁ D₂) D₃ = joinCells r c D₁ (joinCells r c D₂ D₃) :=
   D₂.eq_empty_or_nonempty.elim (fun h ↦ by simp [h]) (joinCells_assoc_mid hr hc hr hc)
@@ -363,46 +423,62 @@ variable (D₁ D₂ D₃ : Finset (ℕ × ℕ))
 theorem isSkewDiagram_disjointUnionCells {D₁ D₂} (h1 : IsSkewDiagram D₁) (h2 : IsSkewDiagram D₂) :
     IsSkewDiagram (disjointUnionCells D₁ D₂) :=
   isSkewDiagram_joinCells (.inl ⟨rfl, Nat.zero_le _⟩) h1 h2
+
 theorem isSkewDiagram_concatCells {D₁ D₂} (h1 : IsSkewDiagram D₁) (h2 : IsSkewDiagram D₂) :
     IsSkewDiagram (concatCells D₁ D₂) := isSkewDiagram_joinCells (.inl ⟨rfl, le_rfl⟩) h1 h2
+
 theorem isSkewDiagram_nearConcatCells {D₁ D₂} (h1 : IsSkewDiagram D₁) (h2 : IsSkewDiagram D₂) :
     IsSkewDiagram (nearConcatCells D₁ D₂) := isSkewDiagram_joinCells (.inr ⟨rfl, rfl⟩) h1 h2
+
 theorem card_disjointUnionCells : (disjointUnionCells D₁ D₂).card = D₁.card + D₂.card :=
   card_joinCells (.inl rfl) D₁ D₂
+
 theorem card_concatCells : (concatCells D₁ D₂).card = D₁.card + D₂.card :=
   card_joinCells (.inl rfl) D₁ D₂
+
 theorem card_nearConcatCells : (nearConcatCells D₁ D₂).card = D₁.card + D₂.card :=
   card_joinCells (.inr rfl) D₁ D₂
+
 theorem transposeCells_disjointUnionCells : transposeCells (disjointUnionCells D₁ D₂) =
     disjointUnionCells (transposeCells D₂) (transposeCells D₁) := transposeCells_joinCells 0 0 D₁ D₂
+
 theorem transposeCells_concatCells : transposeCells (concatCells D₁ D₂) =
     nearConcatCells (transposeCells D₂) (transposeCells D₁) := transposeCells_joinCells 0 1 D₁ D₂
+
 theorem transposeCells_nearConcatCells : transposeCells (nearConcatCells D₁ D₂) =
     concatCells (transposeCells D₂) (transposeCells D₁) := transposeCells_joinCells 1 0 D₁ D₂
+
 theorem antipodalCells_disjointUnionCells : antipodalCells (disjointUnionCells D₁ D₂) =
     disjointUnionCells (antipodalCells D₂) (antipodalCells D₁) :=
   antipodalCells_joinCells (Nat.zero_le _) (Nat.zero_le _) D₁ D₂
+
 theorem antipodalCells_concatCells : antipodalCells (concatCells D₁ D₂) =
     concatCells (antipodalCells D₂) (antipodalCells D₁) :=
   antipodalCells_joinCells (Nat.zero_le _) le_rfl D₁ D₂
+
 theorem antipodalCells_nearConcatCells : antipodalCells (nearConcatCells D₁ D₂) =
     nearConcatCells (antipodalCells D₂) (antipodalCells D₁) :=
   antipodalCells_joinCells le_rfl (Nat.zero_le _) D₁ D₂
+
 /-- Disjoint union `⊕` of diagrams is associative. -/
 theorem disjointUnionCells_assoc : disjointUnionCells (disjointUnionCells D₁ D₂) D₃ =
     disjointUnionCells D₁ (disjointUnionCells D₂ D₃) :=
   joinCells_assoc_same (Nat.zero_le _) (Nat.zero_le _) D₁ D₂ D₃
+
 /-- Concatenation `·` of diagrams is associative. -/
 theorem concatCells_assoc : concatCells (concatCells D₁ D₂) D₃ =
     concatCells D₁ (concatCells D₂ D₃) := joinCells_assoc_same (Nat.zero_le _) le_rfl D₁ D₂ D₃
+
 /-- Near concatenation `⊙` of diagrams is associative. -/
 theorem nearConcatCells_assoc : nearConcatCells (nearConcatCells D₁ D₂) D₃ =
     nearConcatCells D₁ (nearConcatCells D₂ D₃) :=
   joinCells_assoc_same le_rfl (Nat.zero_le _) D₁ D₂ D₃
+
 /-- Mutual associativity `(D₁ · D₂) ⊙ D₃ = D₁ · (D₂ ⊙ D₃)` when `D₂` is nonempty. -/
 theorem concatCells_nearConcatCells_assoc {D₁ D₂ D₃} (h2 : D₂.Nonempty) :
     nearConcatCells (concatCells D₁ D₂) D₃ = concatCells D₁ (nearConcatCells D₂ D₃) :=
   joinCells_assoc_mid (Nat.zero_le _) le_rfl le_rfl (Nat.zero_le _) h2
+
 /-- Mutual associativity `(D₁ ⊙ D₂) · D₃ = D₁ ⊙ (D₂ · D₃)` when `D₂` is nonempty. -/
 theorem nearConcatCells_concatCells_assoc {D₁ D₂ D₃} (h2 : D₂.Nonempty) :
     concatCells (nearConcatCells D₁ D₂) D₃ = nearConcatCells D₁ (concatCells D₂ D₃) :=
@@ -440,12 +516,15 @@ theorem diagramRowLens_joinCells_zero (dc : ℕ) (D₁ D₂ : Finset (ℕ × ℕ
   change NSym.flattenIntList _ ++ NSym.flattenIntList _ = _
   rw [hL, hR, ← diagramRowLens_def (normalizeCells D₁), ← diagramRowLens_def (normalizeCells D₂)]
   simp
+
 @[simp] theorem diagramRowLens_disjointUnionCells (D₁ D₂ : Finset (ℕ × ℕ)) :
     diagramRowLens (disjointUnionCells D₁ D₂) = diagramRowLens D₁ ++ diagramRowLens D₂ :=
   diagramRowLens_joinCells_zero 0 D₁ D₂
+
 @[simp] theorem diagramRowLens_concatCells (D₁ D₂ : Finset (ℕ × ℕ)) :
     diagramRowLens (concatCells D₁ D₂) = diagramRowLens D₁ ++ diagramRowLens D₂ :=
   diagramRowLens_joinCells_zero 1 D₁ D₂
+
 @[simp] theorem nearConcatCells_rowCells (a b : ℕ) :
     nearConcatCells (rowCells a) (rowCells b) = rowCells (a + b) := by
   rcases a.eq_zero_or_pos with rfl | ha; · simp
@@ -467,9 +546,11 @@ and south-west subsets `A, B` occupying strictly separated rows and columns. -/
 def IsConnectedDiagram (D : Finset (ℕ × ℕ)) : Prop :=
   D.Nonempty ∧ ¬ ∃ A B : Finset (ℕ × ℕ), A.Nonempty ∧ B.Nonempty ∧ D = A ∪ B ∧
     ∀ a ∈ A, ∀ b ∈ B, a.1 < b.1 ∧ b.2 < a.2
+
 theorem isConnectedDiagram_def (D : Finset (ℕ × ℕ)) :
     IsConnectedDiagram D ↔ D.Nonempty ∧ ¬ ∃ A B : Finset (ℕ × ℕ),
       A.Nonempty ∧ B.Nonempty ∧ D = A ∪ B ∧ ∀ a ∈ A, ∀ b ∈ B, a.1 < b.1 ∧ b.2 < a.2 := Iff.rfl
+
 theorem not_isConnectedDiagram_disjointUnionCells (h1 : D₁.Nonempty) (h2 : D₂.Nonempty) :
     ¬ IsConnectedDiagram (disjointUnionCells D₁ D₂) := fun ⟨_, hno⟩ ↦
   hno ⟨shiftCells 0 (numCols D₂) (normalizeCells D₁), shiftCells (numRows D₁) 0 (normalizeCells D₂),
@@ -481,6 +562,7 @@ theorem not_isConnectedDiagram_disjointUnionCells (h1 : D₁.Nonempty) (h2 : D�
       have := le_maxCol hy; rw [maxCol_normalizeCells] at this
       have := numRows_eq_of_nonempty h1; have := numCols_eq_of_nonempty h2
       exact ⟨by omega, by omega⟩⟩
+
 /-- A nonempty skew diagram is connected iff every adjacent row pair shares a column. -/
 theorem isConnectedDiagram_iff_rowOverlap (hD : IsSkewDiagram D) (hne : D.Nonempty) :
     IsConnectedDiagram D ↔
@@ -504,11 +586,14 @@ theorem isConnectedDiagram_iff_rowOverlap (hD : IsSkewDiagram D) (hne : D.Nonemp
     have h2B : (maxRow A + 1, j) ∈ B := (mem_union.mp (hU ▸ hj2)).elim
       (fun h2 ↦ by have := le_maxRow h2; omega) id
     exact lt_irrefl j (hsep _ h1A _ h2B).2
+
 /-- A *ribbon* (border strip / rim hook) is a connected skew diagram with no `2 × 2` block. -/
 def IsRibbon (D : Finset (ℕ × ℕ)) : Prop :=
   IsSkewDiagram D ∧ IsConnectedDiagram D ∧ ¬ ContainsTwoByTwo D
+
 theorem isRibbon_def :
     IsRibbon D ↔ IsSkewDiagram D ∧ IsConnectedDiagram D ∧ ¬ ContainsTwoByTwo D := Iff.rfl
+
 theorem isRibbon_normalizeCells (h : IsRibbon D) : IsRibbon (normalizeCells D) := by
   have hsk := isSkewDiagram_normalizeCells h.1
   refine ⟨hsk, (isConnectedDiagram_iff_rowOverlap hsk (normalizeCells_nonempty_iff.mpr
@@ -522,6 +607,7 @@ theorem isRibbon_normalizeCells (h : IsRibbon D) : IsRibbon (normalizeCells D) :
   · obtain ⟨i, j, h1, h4⟩ := (containsTwoByTwo_iff_diag hsk).mp h2
     exact (containsTwoByTwo_iff_diag h.1).mpr ⟨i + minRow D, j + minCol D,
       mem_normalizeCells.mp h1, by simpa [Nat.add_right_comm] using mem_normalizeCells.mp h4⟩
+
 /-- Bridge between `SchurQ.IsRibbon (skewCells inner outer)` and `YoungDiagram.IsRimHook`. -/
 theorem isRibbon_skewCells_iff_isRimHook {inner outer : YoungDiagram} (hle : inner ≤ outer) :
     IsRibbon (skewCells inner outer) ↔ outer.IsRimHook inner := by
@@ -561,6 +647,7 @@ theorem isRibbon_skewCells_iff_isRimHook {inner outer : YoungDiagram} (hle : inn
         by simp [YoungDiagram.mem_iff_lt_rowLen]⟩, mem_skewCells.mpr (hr.mem_succ_rowLen hi hi1)⟩
     · obtain ⟨_, _, h1, h4⟩ := (containsTwoByTwo_iff_diag hsk).mp h2
       rw [mem_skewCells] at h1 h4; exact h4.2 (hr.mem_succ_succ_of_notMem h1.1 h1.2 h4.1)
+
 /-- Canonical rim-hook characterization of ribbons via `innerOfCells` and `outerOfCells`. -/
 theorem isRibbon_iff_isRimHook :
     IsRibbon D ↔ IsSkewDiagram D ∧ (outerOfCells D).IsRimHook (innerOfCells D) :=
@@ -569,36 +656,48 @@ theorem isRibbon_iff_isRimHook :
     fun ⟨hsk, hr⟩ ↦ by
       rw [← skewCells_innerOfCells_outerOfCells hsk]
       exact (isRibbon_skewCells_iff_isRimHook (innerOfCells_le_outerOfCells D)).mpr hr⟩
+
 theorem isRibbon_rowCells {n : ℕ} (hn : 0 < n) : IsRibbon (rowCells n) :=
   ⟨isSkewDiagram_rowCells n, (isConnectedDiagram_iff_rowOverlap (isSkewDiagram_rowCells n)
     (rowCells_nonempty_iff.mpr hn)).mpr fun _ _ hhi ↦ by rw [maxRow_rowCells] at hhi; omega,
     fun h2 ↦ by
       obtain ⟨_, _, h1, h4⟩ := (containsTwoByTwo_iff_diag (isSkewDiagram_rowCells n)).mp h2
       rw [mem_rowCells] at h1 h4; omega⟩
+
 /-- Canonical normalized ribbon diagram associated to a strong composition `α : List ℕ+`. -/
 def ribbonOfComp : List ℕ+ → Finset (ℕ × ℕ)
   | [] => ∅ | a :: α => concatCells (rowCells a.val) (ribbonOfComp α)
+
 /-- Strong composition of a ribbon (alias of `diagramRowLens`). -/
 abbrev compOfRibbon (D : Finset (ℕ × ℕ)) : List ℕ+ := diagramRowLens D
+
 @[simp] theorem ribbonOfComp_nil : ribbonOfComp [] = ∅ := rfl
+
 theorem ribbonOfComp_cons (a : ℕ+) (α : List ℕ+) :
     ribbonOfComp (a :: α) = concatCells (rowCells a.val) (ribbonOfComp α) := rfl
+
 @[simp] theorem ribbonOfComp_singleton (a : ℕ+) : ribbonOfComp [a] = rowCells a.val := by
   simp [ribbonOfComp]
+
 @[simp] theorem normalizeCells_ribbonOfComp : ∀ α : List ℕ+, IsNormalized (ribbonOfComp α)
   | [] => normalizeCells_empty | _ :: _ => normalizeCells_joinCells 0 1 _ _
+
 @[simp] theorem ribbonOfComp_nonempty_iff : ∀ {α : List ℕ+}, (ribbonOfComp α).Nonempty ↔ α ≠ []
   | [] => by simp | a :: _ => by simp [ribbonOfComp, a.pos]
+
 @[simp] theorem card_ribbonOfComp : ∀ α : List ℕ+, (ribbonOfComp α).card = NSym.compWeight α
   | [] => rfl | a :: α => by rw [ribbonOfComp, card_concatCells, card_rowCells,
       card_ribbonOfComp α, NSym.compWeight_cons]
+
 theorem ribbonOfComp_append : ∀ α β : List ℕ+,
     ribbonOfComp (α ++ β) = concatCells (ribbonOfComp α) (ribbonOfComp β)
   | [], _ => by simp | a :: α, β => by rw [List.cons_append, ribbonOfComp,
       ribbonOfComp_append α β, ribbonOfComp, concatCells_assoc]
+
 private lemma nearConcat_cons_cons (a b : ℕ+) (t β : List ℕ+) :
     NSym.nearConcat (a :: b :: t) β = a :: NSym.nearConcat (b :: t) β := by
   rw [NSym.nearConcat_def, NSym.nearConcat_def]; rfl
+
 theorem ribbonOfComp_nearConcat : ∀ α β : List ℕ+,
     ribbonOfComp (NSym.nearConcat α β) = nearConcatCells (ribbonOfComp α) (ribbonOfComp β)
   | [], _ => by simp | [_], [] => by simp
@@ -609,18 +708,23 @@ theorem ribbonOfComp_nearConcat : ∀ α β : List ℕ+,
     rw [nearConcat_cons_cons, ribbonOfComp, ribbonOfComp_nearConcat (b :: t) β,
       ← concatCells_nearConcatCells_assoc (ribbonOfComp_nonempty_iff.mpr (List.cons_ne_nil b t))]
     rfl
+
 @[simp] theorem compOfRibbon_ribbonOfComp : ∀ α : List ℕ+, compOfRibbon (ribbonOfComp α) = α
   | [] => by simp | a :: α => by simp [ribbonOfComp, compOfRibbon_ribbonOfComp α]
+
 theorem ribbonOfComp_injective : Function.Injective ribbonOfComp := fun _ _ h ↦ by
   simpa using congrArg compOfRibbon h
+
 theorem ribbonOfComp_reverse : ∀ α : List ℕ+,
     ribbonOfComp α.reverse = antipodalCells (ribbonOfComp α)
   | [] => by simp | a :: α => by rw [List.reverse_cons, ribbonOfComp_append, ribbonOfComp_reverse α,
       ribbonOfComp_singleton, ribbonOfComp, antipodalCells_concatCells, antipodalCells_rowCells]
+
 private lemma compOfRibbon_ne_nil (hne : D.Nonempty) : compOfRibbon D ≠ [] := fun h0 ↦ by
   have := compWeight_diagramRowLens D
   rw [show diagramRowLens D = [] from h0, NSym.compWeight_nil] at this
   exact (card_pos.mpr hne).ne' this.symm
+
 private lemma isRibbon_concat_rowCells {a : ℕ} (ha : 0 < a) (hBn : IsNormalized D)
     (hB : IsRibbon D) : IsRibbon (concatCells (rowCells a) D) := by
   have hsk := isSkewDiagram_concatCells (isSkewDiagram_rowCells a) hB.1
@@ -653,10 +757,12 @@ private lemma isRibbon_concat_rowCells {a : ℕ} (ha : 0 < a) (hBn : IsNormalize
     · rw [mem_rowCells] at hy; omega
     · exact hB.2.2 ((containsTwoByTwo_iff_diag hB.1).mpr ⟨x.1, x.2, hx,
         by convert hy using 1; exact Prod.ext (by omega) (by omega)⟩)
+
 theorem isRibbon_ribbonOfComp : ∀ {α : List ℕ+}, α ≠ [] → IsRibbon (ribbonOfComp α)
   | [], h => absurd rfl h | [a], _ => by simpa using isRibbon_rowCells a.pos
   | a :: b :: t, _ => isRibbon_concat_rowCells a.pos (normalizeCells_ribbonOfComp (b :: t))
       (isRibbon_ribbonOfComp (List.cons_ne_nil b t))
+
 /-- Every ribbon is uniquely recovered (up to normalization) from its row lengths `compOfRibbon`. -/
 theorem ribbonOfComp_compOfRibbon (h : IsRibbon D) :
     ribbonOfComp (compOfRibbon D) = normalizeCells D := by
@@ -736,6 +842,7 @@ theorem ribbonOfComp_compOfRibbon (h : IsRibbon D) :
       rw [hN_eq, compOfRibbon, diagramRowLens_concatCells,
         show maxCol N - j₀ + 1 = a.val from rfl, diagramRowLens_rowCells, ribbonOfComp_append,
         ribbonOfComp_singleton, hih]
+
 theorem isRibbon_concatCells (h1 : IsRibbon D₁) (h2 : IsRibbon D₂) :
     IsRibbon (concatCells D₁ D₂) := by
   simp only [concatCells]
@@ -743,9 +850,11 @@ theorem isRibbon_concatCells (h1 : IsRibbon D₁) (h2 : IsRibbon D₂) :
     ← ribbonOfComp_compOfRibbon h2]
   change IsRibbon (concatCells _ _); rw [← ribbonOfComp_append]
   exact isRibbon_ribbonOfComp (List.append_ne_nil_of_left_ne_nil (compOfRibbon_ne_nil h1.2.1.1) _)
+
 theorem isRibbon_antipodalCells (h : IsRibbon D) : IsRibbon (antipodalCells D) := by
   rw [← antipodalCells_normalizeCells D, ← ribbonOfComp_compOfRibbon h, ← ribbonOfComp_reverse]
   exact isRibbon_ribbonOfComp (List.reverse_ne_nil_iff.mpr (compOfRibbon_ne_nil h.2.1.1))
+
 theorem isRibbon_transposeCells (h : IsRibbon D) : IsRibbon (transposeCells D) :=
   ⟨isSkewDiagram_transposeCells h.1, ⟨transposeCells_nonempty_iff.mpr h.2.1.1,
     fun ⟨A, B, hA, hB, hU, hsep⟩ ↦ h.2.1.2 ⟨transposeCells B, transposeCells A,
@@ -765,52 +874,69 @@ variable (D : Finset (ℕ × ℕ)) (α β γ : List ℕ+)
 /-- Iterated near-concatenation `D^{⊙ n}` (`∅` for `n = 0`). -/
 def nearConcatPow : ℕ → Finset (ℕ × ℕ) → Finset (ℕ × ℕ)
   | 0, _ => ∅ | n + 1, D => nearConcatCells D (nearConcatPow n D)
+
 @[simp] theorem nearConcatPow_zero : nearConcatPow 0 D = ∅ := rfl
+
 theorem nearConcatPow_succ (n : ℕ) :
     nearConcatPow (n + 1) D = nearConcatCells D (nearConcatPow n D) := rfl
+
 @[simp] theorem nearConcatPow_one : nearConcatPow 1 D = normalizeCells D := by simp [nearConcatPow]
+
 @[simp] theorem nearConcatPow_empty : ∀ n : ℕ, nearConcatPow n ∅ = ∅
   | 0 => rfl | n + 1 => by simp [nearConcatPow, nearConcatPow_empty n]
+
 @[simp] theorem nearConcatPow_singleCell : ∀ n : ℕ, nearConcatPow n singleCell = rowCells n
   | 0 => by simp | n + 1 => by rw [nearConcatPow, nearConcatPow_singleCell n, ← rowCells_one,
       nearConcatCells_rowCells, Nat.add_comm]
+
 @[simp] theorem nearConcatPow_nonempty_iff {n : ℕ} {D : Finset (ℕ × ℕ)} :
     (nearConcatPow n D).Nonempty ↔ 0 < n ∧ D.Nonempty := by
   induction n with | zero => simp | succ n ih =>
     simp only [nearConcatPow, joinCells_nonempty_iff, ih]; rcases n with _ | n <;> simp
+
 theorem nearConcatPow_add : ∀ m n (D : Finset (ℕ × ℕ)),
     nearConcatPow (m + n) D = nearConcatCells (nearConcatPow m D) (nearConcatPow n D)
   | 0, n, _ => by rcases n with _ | n <;> simp [nearConcatPow]
   | m + 1, n, D => by rw [Nat.succ_add, nearConcatPow, nearConcatPow_add m n D, nearConcatPow,
       nearConcatCells_assoc]
+
 theorem antipodalCells_nearConcatPow : ∀ n (D : Finset (ℕ × ℕ)),
     antipodalCells (nearConcatPow n D) = nearConcatPow n (antipodalCells D)
   | 0, _ => by simp
   | n + 1, D => by
       simpa [nearConcatPow, antipodalCells_nearConcatCells, antipodalCells_nearConcatPow n D,
         nearConcatPow_one] using (nearConcatPow_add n 1 (antipodalCells D)).symm
+
 /-- Composition `α ∘ D` of a strong composition `α` with a diagram `D`. -/
 def compOfDiagrams : List ℕ+ → Finset (ℕ × ℕ) → Finset (ℕ × ℕ)
   | [], _ => ∅ | a :: α, D => concatCells (nearConcatPow a.val D) (compOfDiagrams α D)
+
 @[simp] theorem compOfDiagrams_nil : compOfDiagrams [] D = ∅ := rfl
+
 theorem compOfDiagrams_cons (a : ℕ+) (α : List ℕ+) :
     compOfDiagrams (a :: α) D = concatCells (nearConcatPow a.val D) (compOfDiagrams α D) := rfl
+
 @[simp] theorem compOfDiagrams_empty : ∀ α : List ℕ+, compOfDiagrams α ∅ = ∅
   | [] => rfl | _ :: α => by simp [compOfDiagrams, compOfDiagrams_empty α]
+
 @[simp] theorem normalizeCells_compOfDiagrams : ∀ (α : List ℕ+) (D : Finset (ℕ × ℕ)),
     IsNormalized (compOfDiagrams α D)
   | [], _ => normalizeCells_empty | _ :: _, _ => normalizeCells_joinCells 0 1 _ _
+
 @[simp] theorem compOfDiagrams_nonempty_iff : ∀ {α : List ℕ+} {D : Finset (ℕ × ℕ)},
     (compOfDiagrams α D).Nonempty ↔ α ≠ [] ∧ D.Nonempty
   | [], _ => by simp | a :: _, _ => by simp [compOfDiagrams, a.pos, compOfDiagrams_nonempty_iff]
+
 @[simp] theorem compOfDiagrams_singleCell :
     ∀ α : List ℕ+, compOfDiagrams α singleCell = ribbonOfComp α
   | [] => rfl | _ :: α => by rw [compOfDiagrams, nearConcatPow_singleCell,
       compOfDiagrams_singleCell α, ribbonOfComp]
+
 theorem compOfDiagrams_append : ∀ (α β : List ℕ+) (D : Finset (ℕ × ℕ)),
     compOfDiagrams (α ++ β) D = concatCells (compOfDiagrams α D) (compOfDiagrams β D)
   | [], _, _ => by simp | _ :: α, β, D => by rw [List.cons_append, compOfDiagrams,
       compOfDiagrams_append α β D, compOfDiagrams, concatCells_assoc]
+
 theorem compOfDiagrams_nearConcat : ∀ (α β : List ℕ+) (D : Finset (ℕ × ℕ)),
     compOfDiagrams (NSym.nearConcat α β) D =
       nearConcatCells (compOfDiagrams α D) (compOfDiagrams β D)
@@ -827,92 +953,121 @@ theorem compOfDiagrams_nearConcat : ∀ (α β : List ℕ+) (D : Finset (ℕ × 
     rw [nearConcat_cons_cons, compOfDiagrams, compOfDiagrams_nearConcat (b :: t) β D,
       ← concatCells_nearConcatCells_assoc
         (compOfDiagrams_nonempty_iff.mpr ⟨List.cons_ne_nil b t, hD⟩)]; rfl
+
 theorem antipodalCells_compOfDiagrams : ∀ (α : List ℕ+) (D : Finset (ℕ × ℕ)),
     antipodalCells (compOfDiagrams α D) = compOfDiagrams α.reverse (antipodalCells D)
   | [], _ => by simp | _ :: α, D => by
     rw [List.reverse_cons, compOfDiagrams_append, compOfDiagrams, antipodalCells_concatCells,
       antipodalCells_compOfDiagrams α D, antipodalCells_nearConcatPow]; simp [compOfDiagrams]
+
 private lemma transposeCells_nearConcatPow : ∀ n (D : Finset (ℕ × ℕ)),
     transposeCells (nearConcatPow n D) = compOfDiagrams (List.replicate n 1) (transposeCells D)
   | 0, _ => by simp | n + 1, D => by
     rw [nearConcatPow, transposeCells_nearConcatCells, transposeCells_nearConcatPow n D,
       List.replicate_succ', compOfDiagrams_append]; simp [compOfDiagrams]
+
 /-- Conjugate of a strong composition (`ribbonOfComp (compTranspose α)` is transposed). -/
 def compTranspose : List ℕ+ → List ℕ+
   | [] => [] | a :: α => NSym.nearConcat (compTranspose α) (List.replicate a.val 1)
+
 @[simp] theorem compTranspose_nil : compTranspose [] = [] := rfl
+
 theorem compTranspose_cons (a : ℕ+) :
     compTranspose (a :: α) = NSym.nearConcat (compTranspose α) (List.replicate a.val 1) := rfl
+
 @[simp] theorem compTranspose_singleton (a : ℕ+) :
     compTranspose [a] = List.replicate a.val 1 := by
   rw [compTranspose_cons, compTranspose_nil, NSym.nearConcat_nil_left]
+
 theorem compTranspose_cons_cons (a b : ℕ+) (t : List ℕ+) :
     compTranspose (a :: b :: t) =
       NSym.nearConcat (compTranspose (b :: t)) (List.replicate a.val 1) := rfl
+
 theorem transposeCells_compOfDiagrams : ∀ (α : List ℕ+) (D : Finset (ℕ × ℕ)),
     transposeCells (compOfDiagrams α D) = compOfDiagrams (compTranspose α) (transposeCells D)
   | [], _ => by simp [compTranspose] | _ :: α, D => by
     rw [compOfDiagrams, transposeCells_concatCells, transposeCells_compOfDiagrams α D,
       transposeCells_nearConcatPow, compTranspose, compOfDiagrams_nearConcat]
+
 theorem ribbonOfComp_compTranspose :
     ribbonOfComp (compTranspose α) = transposeCells (ribbonOfComp α) := by
   have h1 : transposeCells singleCell = singleCell := by ext ⟨i, j⟩; simp [singleCell]; tauto
   rw [← compOfDiagrams_singleCell, ← compOfDiagrams_singleCell, transposeCells_compOfDiagrams, h1]
+
 @[simp] theorem compTranspose_compTranspose : compTranspose (compTranspose α) = α :=
   ribbonOfComp_injective (by rw [ribbonOfComp_compTranspose, ribbonOfComp_compTranspose,
     transposeCells_transposeCells])
+
 @[simp] theorem compTranspose_replicate_one (a : ℕ+) :
     compTranspose (List.replicate a.val (1 : ℕ+)) = [a] := by
   rw [← compTranspose_singleton a, compTranspose_compTranspose]
+
 theorem compTranspose_ne_nil {α : List ℕ+} (hα : α ≠ []) : compTranspose α ≠ [] := fun h ↦
   hα (by rw [← compTranspose_compTranspose α, h, compTranspose_nil])
+
 @[simp] theorem compTranspose_eq_nil_iff {α : List ℕ+} : compTranspose α = [] ↔ α = [] :=
   ⟨fun h ↦ by_contra fun hne ↦ compTranspose_ne_nil hne h, fun h ↦ by rw [h, compTranspose_nil]⟩
+
 theorem compTranspose_injective : Function.Injective compTranspose :=
   Function.Involutive.injective compTranspose_compTranspose
+
 @[simp] theorem compWeight_compTranspose (α : List ℕ+) :
     NSym.compWeight (compTranspose α) = NSym.compWeight α := by
   rw [← card_ribbonOfComp, ribbonOfComp_compTranspose, card_transposeCells, card_ribbonOfComp]
+
 theorem compTranspose_reverse : compTranspose α.reverse = (compTranspose α).reverse :=
   ribbonOfComp_injective (by rw [ribbonOfComp_compTranspose, ribbonOfComp_reverse,
     ribbonOfComp_reverse, ribbonOfComp_compTranspose, transposeCells_antipodalCells])
+
 theorem compTranspose_append :
     compTranspose (α ++ β) = NSym.nearConcat (compTranspose β) (compTranspose α) :=
   ribbonOfComp_injective (by rw [ribbonOfComp_compTranspose, ribbonOfComp_append,
     transposeCells_concatCells, ribbonOfComp_nearConcat, ribbonOfComp_compTranspose,
     ribbonOfComp_compTranspose])
+
 theorem compTranspose_nearConcat :
     compTranspose (NSym.nearConcat α β) = compTranspose β ++ compTranspose α :=
   ribbonOfComp_injective (by rw [ribbonOfComp_compTranspose, ribbonOfComp_nearConcat,
     transposeCells_nearConcatCells, ribbonOfComp_append, ribbonOfComp_compTranspose,
     ribbonOfComp_compTranspose])
+
 theorem compTranspose_add_cons (a b : ℕ+) (t : List ℕ+) :
     compTranspose ((a + b) :: t) = compTranspose (b :: t) ++ List.replicate a.val 1 := by
   rw [← NSym.nearConcat_singleton_cons, compTranspose_nearConcat, compTranspose_singleton]
+
 /-- Iterated near-concatenation `β^{⊙ n}` on strong compositions. -/
 def nearConcatCompPow : ℕ → List ℕ+ → List ℕ+
   | 0, _ => [] | n + 1, β => NSym.nearConcat β (nearConcatCompPow n β)
+
 @[simp] theorem nearConcatCompPow_zero : nearConcatCompPow 0 β = [] := rfl
+
 theorem nearConcatCompPow_succ (n : ℕ) :
     nearConcatCompPow (n + 1) β = NSym.nearConcat β (nearConcatCompPow n β) := rfl
+
 /-- Composition `α ∘ β` of two strong compositions (`ribbonOfComp (α ∘ β) = α ∘ ribbonOfComp β`). -/
 def compOfComps : List ℕ+ → List ℕ+ → List ℕ+
   | [], _ => [] | a :: α, β => nearConcatCompPow a.val β ++ compOfComps α β
+
 @[simp] theorem compOfComps_nil : compOfComps [] β = [] := rfl
+
 theorem compOfComps_cons (a : ℕ+) :
     compOfComps (a :: α) β = nearConcatCompPow a.val β ++ compOfComps α β := rfl
+
 private lemma compOfDiagrams_nearConcatCompPow : ∀ n (β : List ℕ+) (D : Finset (ℕ × ℕ)),
     compOfDiagrams (nearConcatCompPow n β) D = nearConcatPow n (compOfDiagrams β D)
   | 0, _, _ => rfl | n + 1, β, D => by rw [nearConcatCompPow, compOfDiagrams_nearConcat,
       compOfDiagrams_nearConcatCompPow n β D, nearConcatPow]
+
 /-- Associativity `(α ∘ β) ∘ D = α ∘ (β ∘ D)` for composition with a diagram. -/
 theorem compOfDiagrams_assoc : ∀ (α β : List ℕ+) (D : Finset (ℕ × ℕ)),
     compOfDiagrams (compOfComps α β) D = compOfDiagrams α (compOfDiagrams β D)
   | [], _, _ => rfl | _ :: α, β, D => by rw [compOfComps, compOfDiagrams_append,
       compOfDiagrams_nearConcatCompPow, compOfDiagrams_assoc α β D, compOfDiagrams]
+
 theorem ribbonOfComp_compOfComps :
     ribbonOfComp (compOfComps α β) = compOfDiagrams α (ribbonOfComp β) := by
   rw [← compOfDiagrams_singleCell, compOfDiagrams_assoc, compOfDiagrams_singleCell]
+
 /-- Associativity `(α ∘ β) ∘ γ = α ∘ (β ∘ γ)` of composition on strong compositions. -/
 theorem compOfComps_assoc : compOfComps (compOfComps α β) γ = compOfComps α (compOfComps β γ) :=
   ribbonOfComp_injective (by simp only [ribbonOfComp_compOfComps, compOfDiagrams_assoc])
@@ -924,20 +1079,25 @@ section Witnesses
 theorem witness_ribbon_2121 :
     (ribbonOfComp [2, 1, 2, 1]).card = 6 ∧ IsRibbon (ribbonOfComp [2, 1, 2, 1]) :=
   ⟨by simp, isRibbon_ribbonOfComp (by simp)⟩
+
 /-- Positive witness: transpose of `[3, 1]` is `[2, 1, 1]` and `compOfComps [2, 1] [2] = [4, 2]`. -/
 theorem witness_compTranspose_31 :
     compTranspose [3, 1] = [2, 1, 1] ∧ compOfComps [2, 1] [2] = [4, 2] := ⟨rfl, rfl⟩
+
 /-- Positive and negative witnesses for `ContainsTwoByTwo` (`2 × 2` square vs `rowCells 2`). -/
 theorem witness_containsTwoByTwo_pos_neg :
     ContainsTwoByTwo {(0, 0), (0, 1), (1, 0), (1, 1)} ∧ ¬ ContainsTwoByTwo (rowCells 2) :=
   ⟨⟨0, 0, by simp, by simp, by simp, by simp⟩, (isRibbon_rowCells (by decide)).2.2⟩
+
 /-- Negative witness for `IsRibbon`: the `2 × 2` square is connected and convex but not a ribbon. -/
 theorem witness_twoByTwo_not_isRibbon : ¬ IsRibbon {(0, 0), (0, 1), (1, 0), (1, 1)} :=
   fun h ↦ h.2.2 witness_containsTwoByTwo_pos_neg.1
+
 /-- Negative witness: `disjointUnionCells` of two nonempty ribbons is NOT connected. -/
 theorem witness_disjointUnion_not_connected :
     ¬ IsConnectedDiagram (disjointUnionCells singleCell singleCell) :=
   not_isConnectedDiagram_disjointUnionCells (by simp [singleCell]) (by simp [singleCell])
+
 /-- Sharpness witness for mutual associativity: `D₂.Nonempty` is required. -/
 theorem witness_mutual_assoc_sharp : nearConcatCells (concatCells singleCell ∅) singleCell ≠
     concatCells singleCell (nearConcatCells ∅ singleCell) := by decide

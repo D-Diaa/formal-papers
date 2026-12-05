@@ -66,25 +66,32 @@ $B_{\nu, n}(t_1, t_2, \dots) = \frac{\nu!}{n!}\,\widehat{B}_{\nu, n}(t_1 / 1!, t
 over $\mathbb{Q}$. -/
 noncomputable def expBellPoly (ν n : ℕ) (t : ℕ → ℚ) : ℚ :=
   (ν.factorial : ℚ) / (n.factorial : ℚ) * ordBellPoly ν n (fun l ↦ t l / (l.factorial : ℚ))
+
 /-- Definitional equation for `PaperLib.Combinatorics.expBellPoly`. -/
 theorem expBellPoly_def (ν n : ℕ) (t : ℕ → ℚ) :
     expBellPoly ν n t =
       (ν.factorial : ℚ) / (n.factorial : ℚ) *
         ordBellPoly ν n (fun l ↦ t l / (l.factorial : ℚ)) := by rfl
+
 /-- Base value of the exponential partial Bell polynomial at `ν = 0, n = 0`: $B_{0, 0}(t) = 1$. -/
 theorem expBellPoly_zero_zero (t : ℕ → ℚ) : expBellPoly 0 0 t = 1 := by simp [expBellPoly]
+
 @[simp, grind =]
 theorem expBellPoly_succ_zero (ν : ℕ) (t : ℕ → ℚ) : expBellPoly (ν + 1) 0 t = 0 := by
   simp [expBellPoly]
+
 @[simp, grind =]
 theorem expBellPoly_zero_succ (n : ℕ) (t : ℕ → ℚ) : expBellPoly 0 (n + 1) t = 0 := by
   simp [expBellPoly]
+
 /-- Vanishing above the diagonal: $B_{\nu, n}(t) = 0$ whenever $\nu < n$. -/
 theorem expBellPoly_eq_zero_of_lt {ν n : ℕ} (h : ν < n) (t : ℕ → ℚ) : expBellPoly ν n t = 0 := by
   rw [expBellPoly_def, ordBellPoly_eq_zero_of_lt h, mul_zero]
+
 @[simp, grind =]
 theorem expBellPoly_self (n : ℕ) (t : ℕ → ℚ) : expBellPoly n n t = t 1 ^ n := by
   rw [expBellPoly_def, div_self (by positivity), one_mul, ordBellPoly_self]; simp
+
 /-- Support congruence: $B_{\nu, n}(t)$ depends only on $t_1, \dots, t_\nu$. -/
 theorem expBellPoly_congr {ν n : ℕ} {t₁ t₂ : ℕ → ℚ} (h : ∀ l, 1 ≤ l → l ≤ ν → t₁ l = t₂ l) :
     expBellPoly ν n t₁ = expBellPoly ν n t₂ := by
@@ -148,32 +155,40 @@ section BackwardDifferences
 /-- The backward difference operator $(\nabla_h f)(x) = f(x) - f(x - h)$ on $\mathbb{Z} \to M$. -/
 def backwardDiff {M : Type*} [AddCommGroup M] (h : ℤ) (f : ℤ → M) (x : ℤ) : M :=
   f x - f (x - h)
+
 /-- Definitional equation for `PaperLib.Combinatorics.backwardDiff`. -/
 theorem backwardDiff_def {M : Type*} [AddCommGroup M] (h : ℤ) (f : ℤ → M) (x : ℤ) :
     backwardDiff h f x = f x - f (x - h) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.Combinatorics.backwardDiff`. -/
 @[simp, grind =]
 theorem backwardDiff_apply {M : Type*} [AddCommGroup M] (h : ℤ) (f : ℤ → M) (x : ℤ) :
     backwardDiff h f x = f x - f (x - h) := by rfl
+
 /-- Commutativity of backward difference operators:
 $\nabla_{h_1} \nabla_{h_2} = \nabla_{h_2} \nabla_{h_1}$. -/
 theorem backwardDiff_comm {M : Type*} [AddCommGroup M] (h₁ h₂ : ℤ) (f : ℤ → M) :
     backwardDiff h₁ (backwardDiff h₂ f) = backwardDiff h₂ (backwardDiff h₁ f) := by
   funext x; simp only [backwardDiff_apply]; rw [sub_right_comm x h₁ h₂]; abel
+
 /-- Vanishing of the zero-step backward difference: $\nabla_0 f = 0$. -/
 theorem backwardDiff_zero_step {M : Type*} [AddCommGroup M] (f : ℤ → M) (x : ℤ) :
     backwardDiff 0 f x = 0 := by simp [backwardDiff_apply]
+
 /-- Vanishing of the backward difference on constant functions. -/
 theorem backwardDiff_const {M : Type*} [AddCommGroup M] (h : ℤ) (c : M) (x : ℤ) :
     backwardDiff h (fun _ ↦ c) x = 0 := by simp [backwardDiff_apply]
+
 /-- Additivity of `backwardDiff`. -/
 theorem backwardDiff_add {M : Type*} [AddCommGroup M] (h : ℤ) (f g : ℤ → M) (x : ℤ) :
     backwardDiff h (fun z ↦ f z + g z) x = backwardDiff h f x + backwardDiff h g x := by
   simp only [backwardDiff_apply]; abel
+
 /-- Subtractivity of `backwardDiff`. -/
 theorem backwardDiff_sub {M : Type*} [AddCommGroup M] (h : ℤ) (f g : ℤ → M) (x : ℤ) :
     backwardDiff h (fun z ↦ f z - g z) x = backwardDiff h f x - backwardDiff h g x := by
   simp only [backwardDiff_apply]; abel
+
 /-- Compatibility of `backwardDiff` with integer scalar multiplication. -/
 theorem backwardDiff_zsmul {M : Type*} [AddCommGroup M] (h c : ℤ) (f : ℤ → M) (x : ℤ) :
     backwardDiff h (fun z ↦ c • f z) x = c • backwardDiff h f x := by
@@ -184,10 +199,12 @@ $(\nabla_t f)(x) = \sum_{I \subseteq t} (-1)^{|I|} f\!\left(x - \sum_{i \in I} h
 def finsetBackwardDiff {ι : Type*} {M : Type*} [AddCommGroup M] (t : Finset ι) (h : ι → ℤ)
     (f : ℤ → M) (x : ℤ) : M :=
   ∑ I ∈ t.powerset, (-1 : ℤ) ^ #I • f (x - ∑ i ∈ I, h i)
+
 /-- Definitional equation for `PaperLib.Combinatorics.finsetBackwardDiff`. -/
 theorem finsetBackwardDiff_def {ι : Type*} {M : Type*} [AddCommGroup M] (t : Finset ι)
     (h : ι → ℤ) (f : ℤ → M) (x : ℤ) :
     finsetBackwardDiff t h f x = ∑ I ∈ t.powerset, (-1 : ℤ) ^ #I • f (x - ∑ i ∈ I, h i) := by rfl
+
 @[simp, grind =]
 theorem finsetBackwardDiff_empty {ι : Type*} {M : Type*} [AddCommGroup M] (h : ι → ℤ)
     (f : ℤ → M) (x : ℤ) : finsetBackwardDiff (∅ : Finset ι) h f x = f x := by
@@ -223,6 +240,7 @@ theorem finsetBackwardDiff_insert {ι : Type*} [DecidableEq ι] {M : Type*} [Add
 def iteratedBackwardDiff {ι : Type*} [Fintype ι] {M : Type*} [AddCommGroup M] (h : ι → ℤ)
     (f : ℤ → M) (x : ℤ) : M :=
   finsetBackwardDiff Finset.univ h f x
+
 /-- Definitional equation for `PaperLib.Combinatorics.iteratedBackwardDiff`. -/
 theorem iteratedBackwardDiff_def {ι : Type*} [Fintype ι] {M : Type*} [AddCommGroup M]
     (h : ι → ℤ) (f : ℤ → M) (x : ℤ) :
@@ -362,6 +380,7 @@ section PolynomialConvention
 /-- Discrete box spline base function $B_n(x) = \binom{x + n - 1}{n - 1}_{\mathrm{elem}}$. -/
 def boxSplineBase (n : ℕ) (x : ℤ) : ℤ :=
   elemChoose (x + ((n - 1 : ℕ) : ℤ)) (n - 1)
+
 /-- Definitional equation for `PaperLib.Combinatorics.boxSplineBase`. -/
 theorem boxSplineBase_def (n : ℕ) (x : ℤ) :
     boxSplineBase n x = elemChoose (x + ((n - 1 : ℕ) : ℤ)) (n - 1) := by rfl

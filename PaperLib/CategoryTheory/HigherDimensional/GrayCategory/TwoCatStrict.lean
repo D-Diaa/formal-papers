@@ -162,6 +162,7 @@ def toOplax {F G : TwoFunctor C D} (α : StrictTwoTrans F G) : OplaxTwoTrans F G
 
 @[simp] lemma toOplax_app {F G : TwoFunctor C D} (α : StrictTwoTrans F G) (A : C) :
     α.toOplax.app A = α.app A := rfl
+
 @[simp] lemma toOplax_nat {F G : TwoFunctor C D} (α : StrictTwoTrans F G) {A B : C} (f : A ⟶ B) :
     α.toOplax.nat f = eqToHom (α.nat_eq f) := rfl
 
@@ -271,12 +272,15 @@ def whiskerRight {F F' : TwoFunctor C D} (α : StrictTwoTrans F F') (H : TwoFunc
 
 @[simp] lemma id_app (F : TwoFunctor C D) (A : C) :
     (StrictTwoTrans.id F).app A = 𝟙 (F.obj A) := rfl
+
 @[simp] lemma vcomp_app {F G H : TwoFunctor C D}
     (α : StrictTwoTrans F G) (β : StrictTwoTrans G H) (A : C) :
     (α.vcomp β).app A = α.app A ≫ β.app A := rfl
+
 @[simp] lemma whiskerLeft_app (F : TwoFunctor C D) {G G' : TwoFunctor D E}
     (β : StrictTwoTrans G G') (A : C) :
     (StrictTwoTrans.whiskerLeft F β).app A = β.app (F.obj A) := rfl
+
 @[simp] lemma whiskerRight_app {F F' : TwoFunctor C D}
     (α : StrictTwoTrans F F') (H : TwoFunctor D E) (A : C) :
     (StrictTwoTrans.whiskerRight α H).app A = H.map (α.app A) := rfl
@@ -475,6 +479,7 @@ instance instCategoryTwoCatStrict : Category.{u} TwoCatStrict.{u} where
 
 @[simp] lemma id_toTwoFunctor (C : TwoCatStrict.{u}) :
     (𝟙 C : C ⟶ C).toTwoFunctor = 𝟙 C.toTwoCat := rfl
+
 @[simp] lemma comp_toTwoFunctor {C D E : TwoCatStrict.{u}} (F : C ⟶ D) (G : D ⟶ E) :
     (F ≫ G).toTwoFunctor = F.toTwoFunctor ≫ G.toTwoFunctor := rfl
 
@@ -517,8 +522,10 @@ instance instCategoryCell {C D : TwoCatStrict.{u}} (F G : C ⟶ D) : Category.{u
 
 @[simp] lemma id₃_app {C D : TwoCatStrict.{u}} {F G : C ⟶ D} (α : F ⟶ G) (A : C.toTwoCat) :
     (𝟙 α : α ⟶ α).app A = 𝟙 (α.app A) := rfl
+
 @[simp] lemma comp₃_app {C D : TwoCatStrict.{u}} {F G : C ⟶ D} {α β γ : F ⟶ G}
     (Γ : α ⟶ β) (Δ : β ⟶ γ) (A : C.toTwoCat) : (Γ ≫ Δ).app A = Γ.app A ≫ Δ.app A := rfl
+
 @[simp] lemma eqToHom₃_app {C D : TwoCatStrict.{u}} {F G : C ⟶ D} {α β : F ⟶ G}
     (h : α = β) (A : C.toTwoCat) :
     (eqToHom h : α ⟶ β).app A = eqToHom (congrArg (fun τ : F ⟶ G => τ.app A) h) := by
@@ -565,6 +572,7 @@ instance instSesquicategoryTwoCatStrict : Sesquicategory.{u, u} TwoCatStrict.{u}
 
 @[simp] lemma whiskerLeft_twoCatStrict_app {C D E : TwoCatStrict.{u}} (F : C ⟶ D) {G G' : D ⟶ E}
     (β : G ⟶ G') (A : C.toTwoCat) : (F ◁₂ β).app A = β.app (F.toTwoFunctor.obj A) := rfl
+
 @[simp] lemma whiskerRight_twoCatStrict_app {C D E : TwoCatStrict.{u}} {F F' : C ⟶ D}
     (α : F ⟶ F') (H : D ⟶ E) (A : C.toTwoCat) :
     (α ▷₂ H).app A = H.toTwoFunctor.map (α.app A) := rfl
@@ -669,10 +677,12 @@ instance instBoxCategoryTwoCatStrict : BoxCategory.{u, u, u} TwoCatStrict.{u} wh
 @[simp] lemma hComp₃_twoCatStrict_app {C D : TwoCatStrict.{u}} {F G H : C ⟶ D}
     {α α' : F ⟶ G} {β β' : G ⟶ H} (Γ : α ⟶ α') (Δ : β ⟶ β') (A : C.toTwoCat) :
     (Γ ·₃ Δ).app A = Γ.app A ·₂ Δ.app A := StrictTwoTrans.hComp₃_app Γ Δ A
+
 @[simp] lemma whiskerLeft₃_twoCatStrict_app {C D E : TwoCatStrict.{u}} (F : C ⟶ D) {G G' : D ⟶ E}
     {β β' : G ⟶ G'} (Φ : β ⟶ β') (A : C.toTwoCat) :
     (F ◁₃ Φ).app A = Φ.app (F.toTwoFunctor.obj A) :=
   StrictTwoTrans.modWhiskerLeft_app F.toTwoFunctor Φ A
+
 @[simp] lemma whiskerRight₃_twoCatStrict_app {C D E : TwoCatStrict.{u}} {F F' : C ⟶ D}
     {α α' : F ⟶ F'} (Γ : α ⟶ α') (H : D ⟶ E) (A : C.toTwoCat) :
     (Γ ▷₃ H).app A = H.toTwoFunctor.map₂ (Γ.app A) :=

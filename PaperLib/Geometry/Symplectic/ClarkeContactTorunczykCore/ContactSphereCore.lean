@@ -239,10 +239,12 @@ theorem coe_southPoleS3 :
     (southPoleS3 : EuclideanSpace ℂ (Fin 2)) = WithLp.toLp 2 ![(0 : ℂ), (-1 : ℂ)] := by rfl
 
 private def cscW (p : ℝ × ℝ × ℝ) : ℂ := (p.1 : ℂ) + (p.2.1 : ℂ) * Complex.I
+
 private def cscZeta (p : ℝ × ℝ × ℝ) : ℂ :=
   ((1 + (p.1 ^ 2 + p.2.1 ^ 2) / 4 : ℝ) : ℂ) + ((p.1 * p.2.1 / 2 - p.2.2 : ℝ) : ℂ) * Complex.I
 
 private theorem re_ofReal_add_mul_I (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).re = a := by simp
+
 private theorem im_ofReal_add_mul_I (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).im = b := by simp
 
 /-- Conformal factor denominator `‖ζ(x, y, z)‖² ≥ 1` of the Cayley–Heisenberg map. -/
@@ -269,6 +271,7 @@ private def cscPairToC2 : (ℂ × ℂ) →L[ℝ] EuclideanSpace ℂ (Fin 2) :=
       map_smul' _ _ := by ext i; fin_cases i <;> rfl }
 
 @[simp] private theorem cscPairToC2_zero (q : ℂ × ℂ) : cscPairToC2 q 0 = q.1 := rfl
+
 @[simp] private theorem cscPairToC2_one (q : ℂ × ℂ) : cscPairToC2 q 1 = q.2 := rfl
 
 private def cscAmbient (p : ℝ × ℝ × ℝ) : EuclideanSpace ℂ (Fin 2) :=
@@ -299,10 +302,13 @@ def cayleyHeisenbergEmbedding (p : ℝ × ℝ × ℝ) : sphere (0 : EuclideanSpa
     nlinarith [norm_cscAmbient_sq p, norm_nonneg (cscAmbient p)]⟩
 
 private def cscDx : (ℝ × ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+
 private def cscDy : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+
 private def cscDz : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+
 private def cscImCLM : ℝ →L[ℝ] ℂ := (ContinuousLinearMap.id ℝ ℝ).smulRight Complex.I
 
 @[simp] private theorem cscImCLM_apply (r : ℝ) : cscImCLM r = (r : ℂ) * Complex.I := by

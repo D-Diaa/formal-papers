@@ -688,12 +688,16 @@ private lemma joinedIn_isotropicCone_of_norm_inner_eq {n : Type*} [Fintype n] [D
 section FinThreeReduced
 
 private def ayP (N : Matrix (Fin 3) (Fin 3) ℂ) (z₁ z₂ : ℂ) : ℂ := N 0 1 * z₁ + N 0 2 * z₂
+
 private def ayQ (N : Matrix (Fin 3) (Fin 3) ℂ) (z₁ z₂ : ℂ) : ℂ :=
   N 1 0 * star z₁ + N 2 0 * star z₂
+
 private def ayR (N : Matrix (Fin 3) (Fin 3) ℂ) (z₁ z₂ : ℂ) : ℂ :=
   star z₁ * N 1 1 * z₁ + star z₁ * N 1 2 * z₂ + star z₂ * N 2 1 * z₁ + star z₂ * N 2 2 * z₂
+
 private def ayDelta (N : Matrix (Fin 3) (Fin 3) ℂ) (z₁ z₂ : ℂ) : ℝ :=
   ‖ayQ N z₁ z₂‖ ^ 2 - ‖ayP N z₁ z₂‖ ^ 2
+
 private def ayCurve (N : Matrix (Fin 3) (Fin 3) ℂ) (z₁ z₂ : ℂ) : EuclideanSpace ℂ (Fin 3) :=
   !₂[ayP N z₁ z₂ * star (ayR N z₁ z₂) - star (ayQ N z₁ z₂) * ayR N z₁ z₂,
     (ayDelta N z₁ z₂ : ℂ) * z₁, (ayDelta N z₁ z₂ : ℂ) * z₂]

@@ -81,13 +81,16 @@ structure ParahoricIwahoriDecomposition (P : Subgroup G) (π : P →* M) where
   /-- Opposite unipotent factor `K^- ≤ K`. -/ KNeg : Subgroup G
   KNeg_le : KNeg ≤ K.toSubgroup
   factor_eq : ∀ k ∈ K, ∃ n ∈ KPos, ∃ m ∈ KM, ∃ y ∈ KNeg, k = (n : G) * (m : G) * y
+
 /-- The projected compact Levi subgroup `K_M = π(K^M) ≤ M`. -/
 @[expose] def ParahoricIwahoriDecomposition.leviSubgroup {P : Subgroup G} {π : P →* M}
     (D : ParahoricIwahoriDecomposition P π) : Subgroup M := D.KM.map π
+
 /-- Membership characterization for `ParahoricIwahoriDecomposition.leviSubgroup`. -/
 @[grind =] theorem ParahoricIwahoriDecomposition.mem_leviSubgroup_iff {P : Subgroup G} {π : P →* M}
     (D : ParahoricIwahoriDecomposition P π) {m : M} :
     m ∈ D.leviSubgroup ↔ ∃ p ∈ D.KM, π p = m := Subgroup.mem_map
+
 /-- A contracting central Levi element `a ∈ P` for `ParahoricIwahoriDecomposition`. -/
 structure ContractingLeviElement {P : Subgroup G} {π : P →* M}
     (D : ParahoricIwahoriDecomposition P π) where
@@ -104,6 +107,7 @@ variable {P : Subgroup G} {π : P →* M}
 private def unipConjHom (p : P) : unipotentRad P π →* unipotentRad P π :=
   ⟨⟨fun n ↦ ⟨(p : G) * (n : G) * (p : G)⁻¹, conj_mem_unipotentRad p n.2⟩,
     Subtype.ext (by simp)⟩, fun _ _ ↦ Subtype.ext (by simp [mul_assoc])⟩
+
 omit [TopologicalSpace G] in
 private lemma unipConjHom_inv (p : P) (n : unipotentRad P π) :
     unipConjHom p (unipConjHom p⁻¹ n) = n :=
@@ -111,6 +115,7 @@ private lemma unipConjHom_inv (p : P) (n : unipotentRad P π) :
 variable [IsTopologicalGroup G]
 private lemma continuous_unipConjHom (p : P) : Continuous (unipConjHom (π := π) p) :=
   Continuous.subtype_mk ((continuous_const.mul continuous_subtype_val).mul continuous_const) _
+
 private lemma isCompact_comap_unipConjHom (p : P) (A : OpenSubgroup (unipotentRad P π))
     (hA : IsCompact (A : Set (unipotentRad P π))) :
     IsCompact ((A.comap (unipConjHom p) (continuous_unipConjHom p)) : Set (unipotentRad P π)) :=
@@ -125,15 +130,18 @@ variable {D : ParahoricIwahoriDecomposition P π} (C : ContractingLeviElement D)
 /-- The `r`-th expanded compact open unipotent subgroup `a⁻ʳ K^+ aʳ` inside `unipotentRad P π`. -/
 noncomputable def ContractingLeviElement.expandedUnip (r : ℕ) : OpenSubgroup (unipotentRad P π) :=
   D.KPos.comap (unipConjHom (C.elem ^ r)) (continuous_unipConjHom (C.elem ^ r))
+
 /-- Membership characterization for `ContractingLeviElement.expandedUnip`. -/
 @[simp, grind =] theorem ContractingLeviElement.mem_expandedUnip_iff (r : ℕ)
     (n : unipotentRad P π) : n ∈ C.expandedUnip r ↔
       (⟨((C.elem ^ r : P) : G) * (n : G) * (((C.elem ^ r : P) : G))⁻¹,
         conj_mem_unipotentRad (C.elem ^ r) n.2⟩ : unipotentRad P π) ∈ D.KPos := Iff.rfl
+
 /-- Every expanded unipotent subgroup `C.expandedUnip r` is compact. -/
 theorem ContractingLeviElement.isCompact_expandedUnip (r : ℕ) :
     IsCompact (C.expandedUnip r : Set (unipotentRad P π)) :=
   isCompact_comap_unipConjHom (C.elem ^ r) D.KPos D.isCompact_KPos
+
 /-- The expanded unipotent subgroups `C.expandedUnip r` are monotone increasing in `r`. -/
 theorem ContractingLeviElement.expandedUnip_mono {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) :
     C.expandedUnip r₁ ≤ C.expandedUnip r₂ := by
@@ -142,6 +150,7 @@ theorem ContractingLeviElement.expandedUnip_mono {r₁ r₂ : ℕ} (h : r₁ ≤
     rw [show unipConjHom (π := π) (C.elem ^ (m + 1)) n = unipConjHom C.elem
       (unipConjHom (C.elem ^ m) n) from Subtype.ext (by simp [unipConjHom, pow_succ', mul_assoc])]
     exact C.contract_KPos _ hn
+
 /-- The expanded unipotent subgroups `C.expandedUnip r` cover all of `unipotentRad P π`. -/
 theorem ContractingLeviElement.iUnion_expandedUnip :
     (⋃ r : ℕ, (C.expandedUnip r : Set (unipotentRad P π))) = Set.univ := by
@@ -178,11 +187,13 @@ variable (D : ParahoricIwahoriDecomposition P π) (hπ : Function.Surjective π)
       have hfix : ρ (m : G) v.1 = v.1 := v.2 ⟨(m : G), D.KM_le m hm⟩
       rw [jacquet_apply_mk, hδ m hm, inv_one, one_smul, hfix]⟩,
     fun _ _ ↦ Subtype.ext (map_add _ _ _)⟩, fun _ _ ↦ Subtype.ext (map_smul _ _ _)⟩
+
 /-- Evaluation of `parahoricJacquetMap` on a `K`-invariant vector. -/
 @[simp, grind =] theorem coe_parahoricJacquetMap_apply (ρ : Representation k G V)
     (v : invariants (ρ.comp D.K.toSubgroup.subtype)) :
     (parahoricJacquetMap D hπ δ hδ ρ v : Coinvariants (ρ.comp (unipotentRad P π).subtype)) =
       Coinvariants.mk (ρ.comp (unipotentRad P π).subtype) v.1 := rfl
+
 /-- Naturality of `parahoricJacquetMap` with respect to `G`-intertwining maps. -/
 theorem parahoricJacquetMap_natural {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂}
     (f : IntertwiningMap ρ₁ ρ₂) : (parahoricJacquetMap D hπ δ hδ ρ₂).comp
@@ -199,6 +210,7 @@ variable (D : ParahoricIwahoriDecomposition P π) (C : ContractingLeviElement D)
   ⟨⟨fun v ↦ ⟨smoothAverage ρ hρ D.K D.isCompact_K (ρ (C.elem : G) v.1),
       smoothAverage_mem_invariants ρ hρ D.K D.isCompact_K _⟩,
     fun _ _ ↦ Subtype.ext (by simp [map_add])⟩, fun _ _ ↦ Subtype.ext (by simp [map_smul])⟩
+
 /-- `contractingHeckeOp` reduces to unipotent averaging over `K^+`. -/
 theorem contractingHeckeOp_apply_eq_smoothAverage_KPos {ρ : Representation k G V} (hρ : ρ.IsSmooth)
     (v : invariants (ρ.comp D.K.toSubgroup.subtype)) :
@@ -210,6 +222,7 @@ theorem contractingHeckeOp_apply_eq_smoothAverage_KPos {ρ : Representation k G 
   · rw [← mul_apply_eq_comp, ← map_mul,
       show y * (C.elem : G) = (C.elem : G) * ((C.elem : G)⁻¹ * y * (C.elem : G)) by group,
       map_mul, mul_apply_eq_comp]; exact congrArg _ (v.2 ⟨_, D.KNeg_le (C.contract_KNeg y hy)⟩)
+
 /-- Compatibility of `parahoricJacquetMap` with `contractingHeckeOp`. -/
 theorem parahoricJacquetMap_contractingHeckeOp (hπ : Function.Surjective π) (δ : M →* kˣ)
     (hδ : ∀ m ∈ D.KM, δ (π m) = 1) {ρ : Representation k G V} (hρ : ρ.IsSmooth)
@@ -237,6 +250,7 @@ private lemma coinvariantsKer_le_comap_conj (ρ : Representation k G V) (p : P)
     map_mul, mul_apply_eq_comp]
   exact Coinvariants.sub_mem_ker (ρ := (ρ.comp (unipotentRad P π).subtype).comp B.subtype)
     ⟨unipConjHom p x.1, hAB x.1 x.2⟩ (ρ (p : G) w)
+
 private lemma ρ_apply_smoothAverage_comap {ρ : Representation k G V} (hρ : ρ.IsSmooth) (p : P)
     (A : OpenSubgroup (unipotentRad P π)) (hA : IsCompact (A : Set (unipotentRad P π))) (v : V) :
     ρ (p : G) (smoothAverage (ρ.comp (unipotentRad P π).subtype) (hρ.comp_subtype _)
@@ -306,6 +320,7 @@ theorem parahoricJacquetMap_eq_zero_iff_exists_pow_eq_zero
       (g := ρ (((C.elem ^ r : P) : G))⁻¹) fun x ↦ by
       rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
       (by rw [← contractingHeckeOp_pow_apply D C hρ r v, hpow, map_zero]; rfl)⟩
+
 /-- **Moy--Prasad Depth-Zero Jacquet Injectivity**: injective `U_a` gives injective `pr_K`. -/
 theorem moyPrasad_depthZero_jacquet_injective
     (hU : Function.Injective (contractingHeckeOp D C hρ)) :
@@ -325,18 +340,22 @@ variable {k G M V V₁ V₂ : Type*} [CommRing k] [Group G] [Group M]
 @[expose] def parahoricGeneratedSubmodule (K : Subgroup G) (ρ : Representation k G V) :
     Submodule k V :=
   Submodule.span k {w : V | ∃ g : G, ∃ v ∈ invariants (ρ.comp K.subtype), w = ρ g v}
+
 /-- `parahoricGeneratedSubmodule K ρ` is stable under the `G`-action. -/
 theorem act_mem_parahoricGeneratedSubmodule (K : Subgroup G) (ρ : Representation k G V) (g : G)
     {v : V} (hv : v ∈ parahoricGeneratedSubmodule K ρ) : ρ g v ∈ parahoricGeneratedSubmodule K ρ :=
   (show parahoricGeneratedSubmodule K ρ ≤ (parahoricGeneratedSubmodule K ρ).comap (ρ g) by
     rw [parahoricGeneratedSubmodule, Submodule.span_le]; rintro _ ⟨h, w, hw, rfl⟩
     exact Submodule.subset_span ⟨g * h, w, hw, by rw [map_mul, mul_apply_eq_comp]⟩) hv
+
 /-- Predicate asserting that `ρ` is generated by its `K`-invariants. -/
 @[expose] def IsParahoricGenerated (K : Subgroup G) (ρ : Representation k G V) : Prop :=
   parahoricGeneratedSubmodule K ρ = ⊤
+
 /-- Characterization of `IsParahoricGenerated` as `parahoricGeneratedSubmodule K ρ = ⊤`. -/
 @[simp] theorem isParahoricGenerated_iff (K : Subgroup G) (ρ : Representation k G V) :
     IsParahoricGenerated K ρ ↔ parahoricGeneratedSubmodule K ρ = ⊤ := Iff.rfl
+
 /-- A `G`-intertwining map out of a `K`-generated rep vanishes iff it vanishes on `V^K`. -/
 theorem eq_zero_of_invariantsMap_eq_zero_of_isParahoricGenerated {K : Subgroup G}
     {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂} (hgen : IsParahoricGenerated K ρ₁)
@@ -347,6 +366,7 @@ theorem eq_zero_of_invariantsMap_eq_zero_of_isParahoricGenerated {K : Subgroup G
   rintro _ ⟨g, w, hw, rfl⟩; rw [IntertwiningMap.isIntertwining _ _ f, show f w = 0 by
     simpa [IntertwiningMap.coe_invariantsMap_apply] using congrArg (fun m ↦ (m ⟨w, hw⟩ : V₂)) hf,
     map_zero]
+
 /-- **Normal-Iwasawa Preservation of Depth-Zero Generation**. -/
 theorem isParahoricGenerated_jacquet_of_normal_iwasawa {P K₀ K₁ : Subgroup G} {π : P →* M}
     (hπ : Function.Surjective π) (δ : M →* kˣ) (hIwasawa : ∀ g : G, ∃ p ∈ P, ∃ x ∈ K₀, g = p * x)
@@ -436,16 +456,19 @@ variable (K : OpenSubgroup G) (hK : IsCompact (K : Set G)) {ρ : Representation 
   zero_mem' _ := by rw [map_zero, map_zero]
   add_mem' hx hy g := by rw [map_add, map_add, hx g, hy g, add_zero]
   smul_mem' _ _ hx g := by rw [map_smul, map_smul, hx g, smul_zero]
+
 /-- `parahoricAnnihilatedSubmodule K hK hρ` is stable under the `G`-action. -/
 theorem act_mem_parahoricAnnihilatedSubmodule (g : G) {v : V}
     (hv : v ∈ parahoricAnnihilatedSubmodule K hK hρ) :
     ρ g v ∈ parahoricAnnihilatedSubmodule K hK hρ := fun h ↦ by
   rw [show ρ h (ρ g v) = ρ (h * g) v by rw [map_mul, mul_apply_eq_comp]]; exact hv (h * g)
+
 /-- Every `K`-invariant vector in `parahoricAnnihilatedSubmodule K hK hρ` vanishes. -/
 theorem eq_zero_of_mem_invariants_and_parahoricAnnihilated {v : V}
     (hinv : v ∈ invariants (ρ.comp K.toSubgroup.subtype))
     (hann : v ∈ parahoricAnnihilatedSubmodule K hK hρ) : v = 0 := by
   simpa [smoothAverage_eq_self_of_mem ρ hρ K hK hinv] using hann 1
+
 /-- **Bernstein-Block Disjointness**: block-closure implies `V_gen(K) ⊓ V_ann(K) = ⊥`. -/
 theorem disjoint_parahoricGenerated_parahoricAnnihilated
     (hsub : ∀ W : Submodule k V, (∀ g : G, ∀ w ∈ W, ρ g w ∈ W) →
@@ -476,6 +499,7 @@ theorem jacquetMap_eq_zero_iff_of_isParahoricGenerated {P : Subgroup G} {π : P 
         rw [IntertwiningMap.coe_invariantsMap_apply, IntertwiningMap.coe_res, hfJ]; rfl),
     fun h ↦ by subst h; exact IntertwiningMap.ext (Coinvariants.hom_ext (LinearMap.ext fun v ↦ by
       simp [IntertwiningMap.jacquetMap_mk]))⟩
+
 /-- **Exactness of Jacquet Restriction on Depth-Zero Blocks**. -/
 theorem parahoricBlock_exact_jacquet {P : Subgroup G} {π : P →* M}
     (D : ParahoricIwahoriDecomposition P π) (C : ContractingLeviElement D)
@@ -492,6 +516,7 @@ section GLStandardParabolic
 variable {R : Type*} [CommRing R] {n r : ℕ}
 private def diagBlockMat (b : Fin n → Fin r) (M : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin n) (Fin n) R := Matrix.of fun i j ↦ if b i = b j then M i j else 0
+
 private lemma diagBlockMat_mul (b : Fin n → Fin r) {A B : Matrix (Fin n) (Fin n) R}
     (hA : A.BlockTriangular b) (hB : B.BlockTriangular b) :
     diagBlockMat b (A * B) = diagBlockMat b A * diagBlockMat b B := by
@@ -504,6 +529,7 @@ private lemma diagBlockMat_mul (b : Fin n → Fin r) {A B : Matrix (Fin n) (Fin 
       · rw [hA hgt, zero_mul]
   · symm; refine Finset.sum_eq_zero fun l _ ↦ ?_
     split_ifs with h1 h2 <;> [exact (hij (h1.trans h2)).elim; simp; simp; simp]
+
 private lemma diagBlockMat_one (b : Fin n → Fin r) :
     diagBlockMat b (1 : Matrix (Fin n) (Fin n) R) = 1 := by
   ext i j; simp only [diagBlockMat, Matrix.of_apply, Matrix.one_apply]; split_ifs <;> simp_all
@@ -516,6 +542,7 @@ variable (R)
   mul_mem' hg hh := by simpa only [Set.mem_ofPred_eq, Units.val_mul] using hg.mul hh
   inv_mem' hg := by simpa only [Set.mem_ofPred_eq, Matrix.coe_units_inv] using
     Matrix.blockTriangular_inv_of_blockTriangular hg
+
 /-- The standard block-diagonal Levi subgroup `M_b ≤ GL_n(R)`. -/
 @[expose] def glStandardLevi (b : Fin n → Fin r) : Subgroup (GL (Fin n) R) where
   carrier := {g | ∀ i j, b i ≠ b j → (g : Matrix (Fin n) (Fin n) R) i j = 0}
@@ -529,6 +556,7 @@ variable (R)
         (OrderDual.toDual ∘ b) from fun _ _ h ↦ hg _ _ (ne_of_lt h)) hlt
     · exact Matrix.blockTriangular_inv_of_blockTriangular
         (show (_ : Matrix _ _ R).BlockTriangular b from fun _ _ h ↦ hg _ _ (ne_of_gt h)) hgt
+
 /-- Surjective block-diagonal Levi projection `π_b : P_b →* M_b`. -/
 @[expose] def glStandardLeviProj (b : Fin n → Fin r) :
     glStandardParabolic R b →* glStandardLevi R b where
@@ -542,10 +570,12 @@ variable (R)
          Units.val_one, diagBlockMat_one]⟩, fun _ _ hij ↦ by simp [hij]⟩
   map_one' := by exact Subtype.ext (Units.ext (diagBlockMat_one b))
   map_mul' g h := by exact Subtype.ext (Units.ext (diagBlockMat_mul b g.2 h.2))
+
 /-- Entrywise evaluation of `glStandardLeviProj R b`. -/
 theorem coe_glStandardLeviProj_apply (b : Fin n → Fin r) (g : glStandardParabolic R b)
     (i j : Fin n) : ((glStandardLeviProj R b g).1 : Matrix (Fin n) (Fin n) R) i j =
       if b i = b j then (g.1 : Matrix (Fin n) (Fin n) R) i j else 0 := rfl
+
 /-- The Levi projection `glStandardLeviProj R b` is surjective. -/
 theorem glStandardLeviProj_surjective (b : Fin n → Fin r) :
     Function.Surjective (glStandardLeviProj R b) := fun m ↦
@@ -575,10 +605,12 @@ private noncomputable def glResidueMap (n : ℕ) :
     integralSubgroup (Fin n) 𝒪[F] →* GL (Fin n) (𝒪[F] ⧸ 𝓂[F]) :=
   (Matrix.GeneralLinearGroup.map (Ideal.Quotient.mk 𝓂[F])).comp
     (equivIntegralSubgroup (Fin n) 𝒪[F]).symm.toMonoidHom
+
 private lemma eq_of_ref {b : Fin n → Fin r} {b₀ : Fin n → Fin r₀}
     (href : ∀ i j, b i < b j → b₀ i < b₀ j) {i j : Fin n} (h : b₀ i = b₀ j) : b i = b j := by
   rcases lt_trichotomy (b i) (b j) with h1 | h1 | h1
   exacts [(ne_of_lt (href i j h1) h).elim, h1, (ne_of_gt (href j i h1) h).elim]
+
 private lemma exists_pow_uniformizer_mul_mem_integer {π : Fˣ}
     (hπ : TauCeti.IsUniformizer (K := F) π) (x : F) : ∃ m : ℕ, ((π : F) ^ m) * x ∈ 𝒪[F] := by
   obtain ⟨ϖ, hϖ, hϖeq⟩ := (TauCeti.isUniformizer_iff_exists_irreducible (K := F) π).mp hπ
@@ -597,6 +629,7 @@ private lemma exists_pow_uniformizer_mul_mem_integer {π : Fˣ}
       have h := congrArg ((((u'⁻¹ : 𝒪[F]ˣ) : 𝒪[F]) : F) * ·) hmul
       rwa [← mul_assoc, ← Subring.coe_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
         Subring.coe_one, one_mul, mul_one] at h).symm ▸ ((u'⁻¹ : 𝒪[F]ˣ) : 𝒪[F]).2⟩
+
 variable (F) in
 private lemma isOpen_maximalIdeal_image : IsOpen (((↑) : 𝒪[F] → F) '' (𝓂[F] : Set 𝒪[F])) := by
   obtain ⟨π, hπ⟩ := TauCeti.exists_isUniformizer (K := F)
@@ -608,6 +641,7 @@ private lemma isOpen_maximalIdeal_image : IsOpen (((↑) : 𝒪[F] → F) '' (�
       fun ⟨z, hz, hx⟩ ↦ ⟨ϖ * ⟨z, hz⟩, ⟨⟨z, hz⟩, rfl⟩, by rw [← hx, Subring.coe_mul, hϖeq]⟩⟩]
   exact (Homeomorph.mulLeft₀ (π : F) π.ne_zero).isOpenMap _
     (Valuation.isOpen_integer (v := valuation F))
+
 private lemma glResidueMap_entry_eq_iff (g : integralSubgroup (Fin n) 𝒪[F]) (i j : Fin n)
     (c : 𝒪[F]) : ((glResidueMap F n g : Matrix (Fin n) (Fin n) (𝒪[F] ⧸ 𝓂[F])) i j =
       Ideal.Quotient.mk 𝓂[F] c) ↔ (g.1 : Matrix (Fin n) (Fin n) F) i j - (c : F) ∈
@@ -618,12 +652,14 @@ private lemma glResidueMap_entry_eq_iff (g : integralSubgroup (Fin n) 𝒪[F]) (
   exact ⟨fun hm ↦ ⟨_, hm, by rw [AddSubgroupClass.coe_sub, hk0]⟩, fun ⟨y, hy, hyval⟩ ↦
     (Subtype.ext (by rw [AddSubgroupClass.coe_sub, hk0, hyval]) :
       (k0 : Matrix _ _ 𝒪[F]) i j - c = y) ▸ hy⟩
+
 private lemma glResidueMap_entry_eq_one_iff (g : integralSubgroup (Fin n) 𝒪[F]) (i j : Fin n) :
     ((glResidueMap F n g : Matrix (Fin n) (Fin n) (𝒪[F] ⧸ 𝓂[F])) i j =
       (1 : Matrix (Fin n) (Fin n) (𝒪[F] ⧸ 𝓂[F])) i j) ↔ (g.1 : Matrix (Fin n) (Fin n) F) i j -
         (1 : Matrix (Fin n) (Fin n) F) i j ∈ ((↑) : 𝒪[F] → F) '' (𝓂[F] : Set 𝒪[F]) := by
   by_cases hij : i = j <;> [simpa [Matrix.one_apply, hij] using glResidueMap_entry_eq_iff g i j 1;
     simpa [Matrix.one_apply, hij] using glResidueMap_entry_eq_iff g i j 0]
+
 private lemma isOpen_comap_glResidueMap (H : Subgroup (GL (Fin n) (𝒪[F] ⧸ 𝓂[F]))) :
     IsOpen (((H.comap (glResidueMap F n)).map (integralSubgroup (Fin n) 𝒪[F]).subtype :
       Subgroup (GL (Fin n) F)) : Set (GL (Fin n) F)) := by
@@ -652,6 +688,7 @@ variable (F)
       (Ideal.Quotient.mk 𝓂[F])).comp (equivIntegralSubgroup (Fin n) 𝒪[F]).symm.toMonoidHom)).map
     (integralSubgroup (Fin n) 𝒪[F]).subtype,
     by exact isOpen_comap_glResidueMap (glStandardParabolic (𝒪[F] ⧸ 𝓂[F]) b)⟩
+
 /-- Pro-`p` unipotent radical `𝒫_{b,+} ◁ 𝒫_b` of `glStandardParahoric F b`. -/
 @[expose] noncomputable def glStandardParahoricProP (b : Fin n → Fin r) :
     OpenSubgroup (GL (Fin n) F) := ⟨((unipotentRad (glStandardParabolic (𝒪[F] ⧸ 𝓂[F]) b)
@@ -660,14 +697,18 @@ variable (F)
     (integralSubgroup (Fin n) 𝒪[F]).subtype,
     by exact isOpen_comap_glResidueMap (unipotentRad (glStandardParabolic (𝒪[F] ⧸ 𝓂[F]) b)
       (glStandardLeviProj (𝒪[F] ⧸ 𝓂[F]) b))⟩
+
 /-- Standard pro-`p` Iwahori subgroup `I_+` of `GL_n(F)`. -/
 @[expose] noncomputable def glProPIwahori (n : ℕ) : OpenSubgroup (GL (Fin n) F) :=
   glStandardParahoricProP F (id : Fin n → Fin n)
+
 /-- Definitional characterization of `glProPIwahori F n`. -/
 theorem glProPIwahori_def (n : ℕ) : glProPIwahori F n = glStandardParahoricProP F id := rfl
+
 /-- Depth-zero level-1 principal congruence subgroup `K_1 = 1 + 𝓂[F] M_n(𝒪[F])` of `GL_n(F)`. -/
 @[expose] noncomputable def glLevelOneCongruence (n : ℕ) : OpenSubgroup (GL (Fin n) F) :=
   glStandardParahoricProP F (fun _ : Fin n ↦ (0 : Fin 1))
+
 /-- Definitional characterization of `glLevelOneCongruence F n`. -/
 theorem glLevelOneCongruence_def (n : ℕ) :
     glLevelOneCongruence F n = glStandardParahoricProP F (fun _ : Fin n ↦ (0 : Fin 1)) := rfl
@@ -680,15 +721,18 @@ theorem mem_glStandardParahoric_iff {b : Fin n → Fin r} {g : GL (Fin n) F} :
     simpa using (glResidueMap_entry_eq_iff ⟨g', hg'⟩ i j 0).mp (hred hlt)⟩,
     fun ⟨hg, hlo⟩ ↦ ⟨⟨g, hg⟩, fun i j hlt ↦
       (glResidueMap_entry_eq_iff ⟨g, hg⟩ i j 0).mpr (by simpa using hlo i j hlt), rfl⟩⟩
+
 /-- `glStandardParahoric F b` is contained in `GL_n(𝒪[F])`. -/
 theorem glStandardParahoric_le_integralSubgroup (b : Fin n → Fin r) :
     (glStandardParahoric F b).toSubgroup ≤ integralSubgroup (Fin n) 𝒪[F] :=
   fun _ h ↦ (mem_glStandardParahoric_iff.mp h).1
+
 /-- Every standard parahoric subgroup `glStandardParahoric F b` is compact. -/
 theorem isCompact_glStandardParahoric (b : Fin n → Fin r) :
     IsCompact (glStandardParahoric F b : Set (GL (Fin n) F)) :=
   (isCompact_integralSubgroup n).of_isClosed_subset
     (glStandardParahoric F b).isClosed (glStandardParahoric_le_integralSubgroup b)
+
 /-- Entrywise membership characterization for `glStandardParahoricProP F b`. -/
 theorem mem_glStandardParahoricProP_iff {b : Fin n → Fin r} {g : GL (Fin n) F} :
     g ∈ glStandardParahoricProP F b ↔ g ∈ integralSubgroup (Fin n) 𝒪[F] ∧ (∀ i j, b j < b i →
@@ -702,20 +746,24 @@ theorem mem_glStandardParahoricProP_iff {b : Fin n → Fin r} {g : GL (Fin n) F}
     fun ⟨hg, hlo, hdiag⟩ ↦ ⟨⟨g, hg⟩, mem_unipotentRad_glStandardParabolic_iff.mpr
       ⟨fun i j hlt ↦ (glResidueMap_entry_eq_iff ⟨g, hg⟩ i j 0).mpr (by simpa using hlo i j hlt),
         fun i j heq ↦ (glResidueMap_entry_eq_one_iff ⟨g, hg⟩ i j).mpr (hdiag i j heq)⟩, rfl⟩⟩
+
 /-- `glStandardParahoricProP F b` is contained in `GL_n(𝒪[F])`. -/
 theorem glStandardParahoricProP_le_integralSubgroup (b : Fin n → Fin r) :
     (glStandardParahoricProP F b).toSubgroup ≤ integralSubgroup (Fin n) 𝒪[F] :=
   fun _ h ↦ (mem_glStandardParahoricProP_iff.mp h).1
+
 /-- Every pro-`p` radical `glStandardParahoricProP F b` lies inside `glStandardParahoric F b`. -/
 theorem glStandardParahoricProP_le_glStandardParahoric (b : Fin n → Fin r) :
     (glStandardParahoricProP F b).toSubgroup ≤ (glStandardParahoric F b).toSubgroup :=
   fun _ h ↦ mem_glStandardParahoric_iff.mpr
     ⟨(mem_glStandardParahoricProP_iff.mp h).1, (mem_glStandardParahoricProP_iff.mp h).2.1⟩
+
 /-- Every standard parahoric pro-`p` radical `glStandardParahoricProP F b` is compact. -/
 theorem isCompact_glStandardParahoricProP (b : Fin n → Fin r) :
     IsCompact (glStandardParahoricProP F b : Set (GL (Fin n) F)) :=
   (isCompact_integralSubgroup n).of_isClosed_subset
     (glStandardParahoricProP F b).isClosed (glStandardParahoricProP_le_integralSubgroup b)
+
 /-- `glLevelOneCongruence F n` is normal in `GL_n(𝒪[F])`. -/
 theorem glLevelOneCongruence_normal (n : ℕ) {k g : GL (Fin n) F}
     (hk : k ∈ integralSubgroup (Fin n) 𝒪[F]) (hg : g ∈ glLevelOneCongruence F n) :
@@ -728,6 +776,7 @@ theorem glLevelOneCongruence_normal (n : ℕ) {k g : GL (Fin n) F}
       ⟨k, hk⟩ * ⟨g', hg'⟩ * ⟨k, hk⟩⁻¹ := Subtype.ext rfl
   change glResidueMap F n _ ∈ unipotentRad _ _
   rw [hconj, map_mul, map_mul, map_inv, h1, mul_one, mul_inv_cancel]; exact one_mem _
+
 private lemma mem_glStandardParahoricProP_of_unip_int {b : Fin n → Fin r} {b₀ : Fin n → Fin r₀}
     (href : ∀ i j, b i < b j → b₀ i < b₀ j) {u : GL (Fin n) F}
     (hu : u ∈ unipotentRad (glStandardParabolic F b) (glStandardLeviProj F b))
@@ -739,6 +788,7 @@ private lemma mem_glStandardParahoricProP_of_unip_int {b : Fin n → Fin r} {b�
         (Matrix.one_apply_ne (fun h ↦ ne_of_gt hlt (congrArg b₀ h)))).symm
     · exact (lt_asymm hlt (href i j h1)).elim⟩,
     fun i j heq ↦ ⟨0, Ideal.zero_mem _, by rw [hudiag i j (eq_of_ref href heq), sub_self]; rfl⟩⟩
+
 private lemma exists_localRing_block_udl {R : Type*} [CommRing R] [IsLocalRing R]
     {r : ℕ} : ∀ {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → Fin r) (g : GL ι R),
     (∀ i j, b j < b i → (g : Matrix ι ι R) i j ∈ IsLocalRing.maximalIdeal R) →
@@ -842,8 +892,10 @@ private lemma exists_localRing_block_udl {R : Type*} [CommRing R] [IsLocalRing R
                    exact Ideal.zero_mem _, fun h ↦ (lt_irrefl _ (hff ▸ h)).elim,
         fun _ ↦ by simp [Ybl, e, Matrix.one_apply, Subtype.val_inj],
         fun h ↦ (lt_irrefl _ (hff ▸ h)).elim⟩
+
 private lemma fin_rev_lt {x y : Fin r} : x.rev < y.rev ↔ y < x := by
   simp only [Fin.lt_def, Fin.val_rev]; omega
+
 private lemma fin_rev_eq {x y : Fin r} : x.rev = y.rev ↔ x = y := by
   simp only [Fin.ext_iff, Fin.val_rev]; omega
 section
@@ -924,19 +976,23 @@ variable (b : Fin n → Fin r) (b₀ : Fin n → Fin r₀) (href : ∀ i j, b i 
       ⟨hm_levi, hm_K⟩, lift y₀, ⟨hy_K, hy_neg⟩, by
         change k' = lift n₀ * lift m₀ * lift y₀
         rw [show k' = lift k₀ by simp [lift, k₀], hk₀eq, map_mul, map_mul]⟩
+
 /-- Ambient subgroup projection of `glStandardParahoricProPIwahoriDecomposition`. -/
 theorem glStandardParahoricProPIwahoriDecomposition_K :
     (glStandardParahoricProPIwahoriDecomposition (F := F) b b₀ href).K =
       glStandardParahoricProP F b₀ := rfl
+
 /-- Positive unipotent factor of `glStandardParahoricProPIwahoriDecomposition`. -/
 theorem glStandardParahoricProPIwahoriDecomposition_KPos :
     (glStandardParahoricProPIwahoriDecomposition (F := F) b b₀ href).KPos =
       (glStandardParahoricProP F b₀).comap (unipotentRad (glStandardParabolic F b)
         (glStandardLeviProj F b)).subtype continuous_subtype_val := rfl
+
 /-- Levi factor of `glStandardParahoricProPIwahoriDecomposition`. -/
 theorem glStandardParahoricProPIwahoriDecomposition_KM :
     (glStandardParahoricProPIwahoriDecomposition (F := F) b b₀ href).KM = (glStandardLevi F b ⊓
       (glStandardParahoricProP F b₀).toSubgroup).subgroupOf (glStandardParabolic F b) := rfl
+
 /-- Opposite unipotent factor of `glStandardParahoricProPIwahoriDecomposition`. -/
 theorem glStandardParahoricProPIwahoriDecomposition_KNeg :
     (glStandardParahoricProPIwahoriDecomposition (F := F) b b₀ href).KNeg =
@@ -957,6 +1013,7 @@ private lemma diagGL_conj_entry (b : Fin n → Fin r) (π : Fˣ) (m : ℤ) (X : 
   congr 1; rw [← Units.val_mul]; congr 1
   change (π ^ (-(b i : ℤ))) ^ m * ((π ^ (-(b j : ℤ))) ^ m)⁻¹ = _
   rw [← _root_.zpow_mul, ← _root_.zpow_mul, ← _root_.zpow_neg, ← _root_.zpow_add]; congr 1; ring
+
 private lemma diagGL_pow_conj_unip_mem_integral (b : Fin n → Fin r) {π : Fˣ}
     (hπ : TauCeti.IsUniformizer (K := F) π) (m : ℕ) {u : GL (Fin n) F}
     (hu : u ∈ unipotentRad (glStandardParabolic F b) (glStandardLeviProj F b))
@@ -985,10 +1042,12 @@ private lemma diagGL_pow_conj_unip_mem_integral (b : Fin n → Fin r) {π : Fˣ}
   refine mem_integralSubgroup_iff.mpr ⟨h1 hu hk₁, fun i j ↦ ?_⟩
   rw [show (a ^ m * u * (a ^ m)⁻¹)⁻¹ = a ^ m * u⁻¹ * (a ^ m)⁻¹ by group]
   exact h1 (inv_mem hu) hk₂ i j
+
 omit [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
 private lemma diagGL_mem_glStandardParabolic (b : Fin n → Fin r) (π : Fˣ) :
     TauCeti.diagGL (fun i ↦ π ^ (-(b i : ℤ))) ∈ glStandardParabolic F b := fun i j hlt ↦ by
   rw [TauCeti.diagGL_coe]; exact Matrix.diagonal_apply_ne _ (fun h ↦ ne_of_gt hlt (congrArg b h))
+
 private lemma diagGL_conj_unip_one_mem_integral (b : Fin n → Fin r) {π : Fˣ}
     (hπ : TauCeti.IsUniformizer (K := F) π) {u : GL (Fin n) F}
     (hu : u ∈ unipotentRad (glStandardParabolic F b) (glStandardLeviProj F b))
@@ -1055,6 +1114,7 @@ variable (b : Fin n → Fin r) (b₀ : Fin n → Fin r₀) (href : ∀ i j, b i 
       (diagGL_pow_conj_unip_mem_integral b hπ m u.2
         (fun p ↦ ⟨k₁ p, (Finset.le_sup (Finset.mem_univ p)).trans (le_max_left _ _), hk₁ p⟩)
         (fun p ↦ ⟨k₂ p, (Finset.le_sup (Finset.mem_univ p)).trans (le_max_right _ _), hk₂ p⟩))
+
 /-- Underlying element of `glStandardParahoricProPContractingElement`. -/
 theorem glStandardParahoricProPContractingElement_elem :
     ((glStandardParahoricProPContractingElement (F := F) b b₀ href hπ).elem : GL (Fin n) F) =
@@ -1103,6 +1163,7 @@ theorem gl_parahoricProP_jacquet_injective (hU : Function.Injective (contracting
       (glStandardParahoricProPIwahoriDecomposition (F := F) b b₀ href)
       (glStandardLeviProj_surjective F b) δ hδ ρ) :=
   moyPrasad_depthZero_jacquet_injective _ _ _ δ hδ hρ hU
+
 include hδ in
 /-- **Frobenius Principal-Series Embedding for Parahoric-Supported Irreducible Representations**. -/
 theorem gl_parahoricProP_frobenius_embedding [hIrr : ρ.IsIrreducible]
@@ -1157,7 +1218,9 @@ theorem gl2_padicTwo_proPIwahori_trivial_jacquet_bijective :
         | h x => exact ⟨⟨x, fun _ ↦ rfl⟩, rfl⟩⟩,
     by rw [LinearEquiv.finrank_eq (LinearEquiv.ofTop _ (Submodule.eq_top_iff'.mpr fun _ _ ↦ rfl)),
       Module.finrank_self]⟩
+
 private def DyadicAffine : Type := ℤ × ℚ_[2]
+
 private noncomputable instance : Group DyadicAffine where
   mul g h := (g.1 + h.1, g.2 + (2 : ℚ_[2]) ^ g.1 * h.2)
   one := (0, 0); inv g := (-g.1, -((2 : ℚ_[2]) ^ (-g.1) * g.2))
@@ -1169,8 +1232,10 @@ private noncomputable instance : Group DyadicAffine where
   mul_one a := Prod.ext (add_zero _) (by change a.2 + (2 : ℚ_[2]) ^ a.1 * 0 = a.2; simp)
   inv_mul_cancel a := Prod.ext (neg_add_cancel _) <| by
     change -((2 : ℚ_[2]) ^ (-a.1) * a.2) + (2 : ℚ_[2]) ^ (-a.1) * a.2 = 0; exact neg_add_cancel _
+
 private noncomputable instance : TopologicalSpace DyadicAffine :=
   inferInstanceAs (TopologicalSpace (ℤ × ℚ_[2]))
+
 private noncomputable instance : IsTopologicalGroup DyadicAffine where
   continuous_mul := ((continuous_of_discreteTopology (f := fun p : ℤ × ℤ ↦ p.1 + p.2)).comp
       ((continuous_fst.comp continuous_fst).prodMk (continuous_fst.comp continuous_snd))).prodMk
@@ -1180,6 +1245,7 @@ private noncomputable instance : IsTopologicalGroup DyadicAffine where
   continuous_inv := ((continuous_of_discreteTopology (f := fun k : ℤ ↦ -k)).comp
     continuous_fst).prodMk ((((continuous_of_discreteTopology
       (f := fun k : ℤ ↦ (2 : ℚ_[2]) ^ (-k))).comp continuous_fst).mul continuous_snd).neg)
+
 /-- **Drop-One Sharpness (Dropping `Injective U_a`)**: on `ℤ ⋉ ℚ_[2]` acting on `c-Ind_K^G 1`,
 both `U_a` and `parahoricJacquetMap` fail to be injective. -/
 theorem exists_noninjective_parahoricJacquetMap_of_noninjective_contractingHeckeOp :
@@ -1288,6 +1354,7 @@ theorem exists_noninjective_parahoricJacquetMap_of_noninjective_contractingHecke
     ⊤, π, hπ, D, C, Q →₀ ℚ, inferInstance, inferInstance, ρ, hρ,
     fun hU ↦ hnot_inj (moyPrasad_depthZero_jacquet_injective D C hπ 1 (fun _ _ ↦ rfl) hρ hU),
     hnot_inj⟩
+
 /-- **Drop-One Sharpness (Block-Closure)**: on `B_2(ℚ)`, `V` is `K`-generated yet
 `V_gen ⊓ V_ann ≠ ⊥`. -/
 theorem exists_parahoricGenerated_inf_annihilated_ne_bot :

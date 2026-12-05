@@ -55,82 +55,104 @@ section SlabsAndRectangles
 
 /-- Closed vertical slab $S_x(a) = \{(x, y) \in \mathbb{R} \times \mathbb{R} : |x| \le a\}$. -/
 def planarVerticalBand (a : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.1| ≤ a}
+
 /-- Definitional unfolding of `MeasureTheory.planarVerticalBand`. -/
 lemma planarVerticalBand_def (a : ℝ) : planarVerticalBand a = {xy : ℝ × ℝ | |xy.1| ≤ a} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarVerticalBand`. -/
 @[simp, grind =] theorem mem_planarVerticalBand_iff {a : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarVerticalBand a ↔ |xy.1| ≤ a := Iff.rfl
 
 /-- Closed horizontal slab $S_y(b) = \{(x, y) \in \mathbb{R} \times \mathbb{R} : |y| \le b\}$. -/
 def planarHorizontalBand (b : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.2| ≤ b}
+
 /-- Definitional unfolding of `MeasureTheory.planarHorizontalBand`. -/
 lemma planarHorizontalBand_def (b : ℝ) : planarHorizontalBand b = {xy : ℝ × ℝ | |xy.2| ≤ b} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarHorizontalBand`. -/
 @[simp, grind =] theorem mem_planarHorizontalBand_iff {b : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarHorizontalBand b ↔ |xy.2| ≤ b := Iff.rfl
 
 /-- Open vertical slab $S_x^\circ(a) = \{(x, y) \in \mathbb{R} \times \mathbb{R} : |x| < a\}$. -/
 def planarOpenVerticalBand (a : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.1| < a}
+
 /-- Definitional unfolding of `MeasureTheory.planarOpenVerticalBand`. -/
 lemma planarOpenVerticalBand_def (a : ℝ) :
     planarOpenVerticalBand a = {xy : ℝ × ℝ | |xy.1| < a} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarOpenVerticalBand`. -/
 @[simp, grind =] theorem mem_planarOpenVerticalBand_iff {a : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarOpenVerticalBand a ↔ |xy.1| < a := Iff.rfl
+
 /-- `planarOpenVerticalBand a` is open in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isOpen_planarOpenVerticalBand (a : ℝ) : IsOpen (planarOpenVerticalBand a) :=
   isOpen_lt (by fun_prop) continuous_const
+
 /-- `planarOpenVerticalBand a` is Borel measurable in $\mathbb{R} \times \mathbb{R}$. -/
 theorem measurableSet_planarOpenVerticalBand (a : ℝ) :
     MeasurableSet (planarOpenVerticalBand a) := (isOpen_planarOpenVerticalBand a).measurableSet
 
 /-- Open horizontal slab $S_y^\circ(b) = \{(x, y) \in \mathbb{R} \times \mathbb{R} : |y| < b\}$. -/
 def planarOpenHorizontalBand (b : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.2| < b}
+
 /-- Definitional unfolding of `MeasureTheory.planarOpenHorizontalBand`. -/
 lemma planarOpenHorizontalBand_def (b : ℝ) :
     planarOpenHorizontalBand b = {xy : ℝ × ℝ | |xy.2| < b} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarOpenHorizontalBand`. -/
 @[simp, grind =] theorem mem_planarOpenHorizontalBand_iff {b : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarOpenHorizontalBand b ↔ |xy.2| < b := Iff.rfl
+
 /-- `planarOpenHorizontalBand b` is open in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isOpen_planarOpenHorizontalBand (b : ℝ) : IsOpen (planarOpenHorizontalBand b) :=
   isOpen_lt (by fun_prop) continuous_const
+
 /-- `planarOpenHorizontalBand b` is Borel measurable in $\mathbb{R} \times \mathbb{R}$. -/
 theorem measurableSet_planarOpenHorizontalBand (b : ℝ) :
     MeasurableSet (planarOpenHorizontalBand b) := (isOpen_planarOpenHorizontalBand b).measurableSet
 
 /-- Centered closed planar rectangle $Q_{a, b} = \{|x| \le a \land |y| \le b\}$. -/
 def planarCenteredRect (a b : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.1| ≤ a ∧ |xy.2| ≤ b}
+
 /-- Definitional unfolding of `MeasureTheory.planarCenteredRect`. -/
 lemma planarCenteredRect_def (a b : ℝ) :
     planarCenteredRect a b = {xy : ℝ × ℝ | |xy.1| ≤ a ∧ |xy.2| ≤ b} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarCenteredRect`. -/
 @[simp, grind =] theorem mem_planarCenteredRect_iff {a b : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarCenteredRect a b ↔ |xy.1| ≤ a ∧ |xy.2| ≤ b := Iff.rfl
+
 /-- Decomposition `planarCenteredRect a b = planarVerticalBand a ∩ planarHorizontalBand b`. -/
 theorem planarCenteredRect_eq_inter_bands (a b : ℝ) :
     planarCenteredRect a b = planarVerticalBand a ∩ planarHorizontalBand b := rfl
+
 /-- Product-interval representation `planarCenteredRect a b = [-a, a] ×ˢ [-b, b]`. -/
 theorem planarCenteredRect_eq_prod (a b : ℝ) :
     planarCenteredRect a b = Set.Icc (-a) a ×ˢ Set.Icc (-b) b := by
   ext ⟨x, y⟩; simp only [mem_planarCenteredRect_iff, Set.mem_prod, Set.mem_Icc, abs_le]
+
 /-- `planarCenteredRect a b` is compact in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isCompact_planarCenteredRect (a b : ℝ) : IsCompact (planarCenteredRect a b) := by
   rw [planarCenteredRect_eq_prod]; exact isCompact_Icc.prod isCompact_Icc
+
 /-- `planarCenteredRect a b` is closed in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isClosed_planarCenteredRect (a b : ℝ) : IsClosed (planarCenteredRect a b) :=
   (isCompact_planarCenteredRect a b).isClosed
+
 /-- `planarCenteredRect a b` is Borel measurable in $\mathbb{R} \times \mathbb{R}$. -/
 theorem measurableSet_planarCenteredRect (a b : ℝ) : MeasurableSet (planarCenteredRect a b) :=
   (isClosed_planarCenteredRect a b).measurableSet
+
 /-- `planarCenteredRect a b` is convex over $\mathbb{R}$. -/
 theorem convex_planarCenteredRect (a b : ℝ) : Convex ℝ (planarCenteredRect a b) := by
   rw [planarCenteredRect_eq_prod]; exact (convex_Icc (-a) a).prod (convex_Icc (-b) b)
+
 /-- The constant attenuation indicator on `planarCenteredRect a b` has compact support. -/
 theorem hasCompactSupport_indicator_planarCenteredRect (a b δ : ℝ) :
     HasCompactSupport (Set.indicator (planarCenteredRect a b) (fun _ ↦ δ)) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_planarCenteredRect a b)
     Set.support_indicator_subset
+
 /-- Real Lebesgue volume $\mathrm{vol}_{\mathbb{R}}(Q_{a, b}) = 4 a b$ for $a \ge 0$, $b \ge 0$. -/
 theorem volume_real_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     volume.real (planarCenteredRect a b) = 4 * a * b := by
@@ -138,17 +160,20 @@ theorem volume_real_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     ENNReal.toReal_mul, ← Measure.real_def, ← Measure.real_def,
     Real.volume_real_Icc_of_le (by linarith : -a ≤ a),
     Real.volume_real_Icc_of_le (by linarith : -b ≤ b)]; ring
+
 /-- Lebesgue volume $\mathrm{vol}(Q_{a, b}) = 4 a b$ for $a \ge 0$ and $b \ge 0$. -/
 theorem volume_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     volume (planarCenteredRect a b) = ENNReal.ofReal (4 * a * b) := by
   rw [← ENNReal.ofReal_toReal (isCompact_planarCenteredRect a b).measure_lt_top.ne,
     ← Measure.real_def, volume_real_planarCenteredRect ha hb]
+
 /-- For $a \ge 0$, $b \ge 0$, the constant indicator on `planarCenteredRect a b` is integrable. -/
 theorem integrable_indicator_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (δ : ℝ) :
     Integrable (Set.indicator (planarCenteredRect a b) (fun _ ↦ δ)) volume := by
   rw [integrable_indicator_iff (measurableSet_planarCenteredRect a b)]
   refine integrableOn_const (hs := ?_)
   rw [volume_planarCenteredRect ha hb]; exact ENNReal.ofReal_lt_top.ne
+
 /-- Planar integral $\int \mathbf{1}_{Q_{a, b}} \delta = 4 \delta a b$ for $a \ge 0$, $b \ge 0$. -/
 theorem integral_indicator_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (δ : ℝ) :
     (∫ xy : ℝ × ℝ, Set.indicator (planarCenteredRect a b) (fun _ ↦ δ) xy) = 4 * δ * a * b := by
@@ -157,34 +182,43 @@ theorem integral_indicator_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a) (hb : 0
 
 /-- Centered open planar rectangle $Q_{a, b}^{\circ} = \{|x| < a \land |y| < b\}$. -/
 def planarCenteredOpenRect (a b : ℝ) : Set (ℝ × ℝ) := {xy : ℝ × ℝ | |xy.1| < a ∧ |xy.2| < b}
+
 /-- Definitional unfolding of `MeasureTheory.planarCenteredOpenRect`. -/
 lemma planarCenteredOpenRect_def (a b : ℝ) :
     planarCenteredOpenRect a b = {xy : ℝ × ℝ | |xy.1| < a ∧ |xy.2| < b} := rfl
+
 /-- Membership characterization for `MeasureTheory.planarCenteredOpenRect`. -/
 @[simp, grind =] theorem mem_planarCenteredOpenRect_iff {a b : ℝ} {xy : ℝ × ℝ} :
     xy ∈ planarCenteredOpenRect a b ↔ |xy.1| < a ∧ |xy.2| < b := Iff.rfl
+
 /-- Decomposition `planarCenteredOpenRect a b = planarOpenVerticalBand a ∩
 planarOpenHorizontalBand b`. -/
 theorem planarCenteredOpenRect_eq_inter_bands (a b : ℝ) :
     planarCenteredOpenRect a b = planarOpenVerticalBand a ∩ planarOpenHorizontalBand b := rfl
+
 /-- Product-interval representation `planarCenteredOpenRect a b = (-a, a) ×ˢ (-b, b)`. -/
 theorem planarCenteredOpenRect_eq_prod (a b : ℝ) :
     planarCenteredOpenRect a b = Set.Ioo (-a) a ×ˢ Set.Ioo (-b) b := by
   ext ⟨x, y⟩; simp only [mem_planarCenteredOpenRect_iff, Set.mem_prod, Set.mem_Ioo, abs_lt]
+
 /-- `planarCenteredOpenRect a b` is open in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isOpen_planarCenteredOpenRect (a b : ℝ) : IsOpen (planarCenteredOpenRect a b) := by
   rw [planarCenteredOpenRect_eq_prod]; exact isOpen_Ioo.prod isOpen_Ioo
+
 /-- `planarCenteredOpenRect a b` is Borel measurable in $\mathbb{R} \times \mathbb{R}$. -/
 theorem measurableSet_planarCenteredOpenRect (a b : ℝ) :
     MeasurableSet (planarCenteredOpenRect a b) := (isOpen_planarCenteredOpenRect a b).measurableSet
+
 /-- `planarCenteredOpenRect a b` is convex over $\mathbb{R}$. -/
 theorem convex_planarCenteredOpenRect (a b : ℝ) : Convex ℝ (planarCenteredOpenRect a b) := by
   rw [planarCenteredOpenRect_eq_prod]; exact (convex_Ioo (-a) a).prod (convex_Ioo (-b) b)
+
 /-- For $a > 0$, $b > 0$, `closure (planarCenteredOpenRect a b) = planarCenteredRect a b`. -/
 theorem closure_planarCenteredOpenRect {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     closure (planarCenteredOpenRect a b) = planarCenteredRect a b := by
   rw [planarCenteredOpenRect_eq_prod, planarCenteredRect_eq_prod, closure_prod_eq,
     closure_Ioo (by linarith : -a ≠ a), closure_Ioo (by linarith : -b ≠ b)]
+
 /-- Constant indicator on `planarCenteredOpenRect a b` is Lebesgue integrable on
 $\mathbb{R} \times \mathbb{R}$. -/
 theorem integrable_indicator_planarCenteredOpenRect (a b δ : ℝ) :
@@ -244,6 +278,7 @@ theorem preimage_planarRadonLinePoint_planarVerticalBand_of_sin_ne_zero {θ : �
         (p * Real.cos θ / Real.sin θ + a / |Real.sin θ|) := by
   ext s; simp only [Set.mem_ofPred_eq, mem_planarVerticalBand_iff, planarRadonLinePoint_fst,
     abs_planarRadonLinePoint_fst_eq hsin, abs_sub_mul_le_iff_mem_Icc (abs_pos.mpr hsin)]
+
 /-- Oblique vertical open-slab line preimage ($\sin\theta \ne 0$). -/
 theorem preimage_planarRadonLinePoint_planarOpenVerticalBand_of_sin_ne_zero {θ : ℝ}
     (hsin : Real.sin θ ≠ 0) (a p : ℝ) :
@@ -252,6 +287,7 @@ theorem preimage_planarRadonLinePoint_planarOpenVerticalBand_of_sin_ne_zero {θ 
         (p * Real.cos θ / Real.sin θ + a / |Real.sin θ|) := by
   ext s; simp only [Set.mem_ofPred_eq, mem_planarOpenVerticalBand_iff, planarRadonLinePoint_fst,
     abs_planarRadonLinePoint_fst_eq hsin, abs_sub_mul_lt_iff_mem_Ioo (abs_pos.mpr hsin)]
+
 /-- Parallel vertical closed-slab line preimage ($\sin\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarVerticalBand_of_sin_eq_zero {θ : ℝ}
     (hsin : Real.sin θ = 0) (a p : ℝ) :
@@ -260,6 +296,7 @@ theorem preimage_planarRadonLinePoint_planarVerticalBand_of_sin_eq_zero {θ : �
   ext s; simp only [Set.mem_ofPred_eq, mem_planarVerticalBand_iff, planarRadonLinePoint_fst, hsin,
     mul_zero, sub_zero, abs_mul, abs_cos_eq_one_of_sin_eq_zero hsin, mul_one]
   by_cases hp : |p| ≤ a <;> simp [hp]
+
 /-- Parallel vertical open-slab line preimage ($\sin\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarOpenVerticalBand_of_sin_eq_zero {θ : ℝ}
     (hsin : Real.sin θ = 0) (a p : ℝ) :
@@ -277,6 +314,7 @@ theorem preimage_planarRadonLinePoint_planarHorizontalBand_of_cos_ne_zero {θ : 
         (-p * Real.sin θ / Real.cos θ + b / |Real.cos θ|) := by
   ext s; simp only [Set.mem_ofPred_eq, mem_planarHorizontalBand_iff, planarRadonLinePoint_snd,
     abs_planarRadonLinePoint_snd_eq hcos, abs_sub_mul_le_iff_mem_Icc (abs_pos.mpr hcos)]
+
 /-- Oblique horizontal open-slab line preimage ($\cos\theta \ne 0$). -/
 theorem preimage_planarRadonLinePoint_planarOpenHorizontalBand_of_cos_ne_zero {θ : ℝ}
     (hcos : Real.cos θ ≠ 0) (b p : ℝ) :
@@ -285,6 +323,7 @@ theorem preimage_planarRadonLinePoint_planarOpenHorizontalBand_of_cos_ne_zero {�
         (-p * Real.sin θ / Real.cos θ + b / |Real.cos θ|) := by
   ext s; simp only [Set.mem_ofPred_eq, mem_planarOpenHorizontalBand_iff, planarRadonLinePoint_snd,
     abs_planarRadonLinePoint_snd_eq hcos, abs_sub_mul_lt_iff_mem_Ioo (abs_pos.mpr hcos)]
+
 /-- Parallel horizontal closed-slab line preimage ($\cos\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarHorizontalBand_of_cos_eq_zero {θ : ℝ}
     (hcos : Real.cos θ = 0) (b p : ℝ) :
@@ -293,6 +332,7 @@ theorem preimage_planarRadonLinePoint_planarHorizontalBand_of_cos_eq_zero {θ : 
   ext s; simp only [Set.mem_ofPred_eq, mem_planarHorizontalBand_iff, planarRadonLinePoint_snd, hcos,
     mul_zero, add_zero, abs_mul, abs_sin_eq_one_of_cos_eq_zero hcos, mul_one]
   by_cases hp : |p| ≤ b <;> simp [hp]
+
 /-- Parallel horizontal open-slab line preimage ($\cos\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarOpenHorizontalBand_of_cos_eq_zero {θ : ℝ}
     (hcos : Real.cos θ = 0) (b p : ℝ) :
@@ -310,11 +350,13 @@ section EntryExitAndRectanglePreimages
 noncomputable def planarRectObliqueEntryParam (a b θ p : ℝ) : ℝ :=
   max (p * Real.cos θ / Real.sin θ - a / |Real.sin θ|)
     (-p * Real.sin θ / Real.cos θ - b / |Real.cos θ|)
+
 /-- Function-level unfolding of `MeasureTheory.planarRectObliqueEntryParam`. -/
 lemma planarRectObliqueEntryParam_def (a b θ : ℝ) :
     planarRectObliqueEntryParam a b θ = fun p : ℝ ↦
       max (p * Real.cos θ / Real.sin θ - a / |Real.sin θ|)
         (-p * Real.sin θ / Real.cos θ - b / |Real.cos θ|) := rfl
+
 /-- Pointwise evaluation of `MeasureTheory.planarRectObliqueEntryParam`. -/
 @[simp, grind =] theorem planarRectObliqueEntryParam_apply (a b θ p : ℝ) :
     planarRectObliqueEntryParam a b θ p =
@@ -325,11 +367,13 @@ lemma planarRectObliqueEntryParam_def (a b θ : ℝ) :
 noncomputable def planarRectObliqueExitParam (a b θ p : ℝ) : ℝ :=
   min (p * Real.cos θ / Real.sin θ + a / |Real.sin θ|)
     (-p * Real.sin θ / Real.cos θ + b / |Real.cos θ|)
+
 /-- Function-level unfolding of `MeasureTheory.planarRectObliqueExitParam`. -/
 lemma planarRectObliqueExitParam_def (a b θ : ℝ) :
     planarRectObliqueExitParam a b θ = fun p : ℝ ↦
       min (p * Real.cos θ / Real.sin θ + a / |Real.sin θ|)
         (-p * Real.sin θ / Real.cos θ + b / |Real.cos θ|) := rfl
+
 /-- Pointwise evaluation of `MeasureTheory.planarRectObliqueExitParam`. -/
 @[simp, grind =] theorem planarRectObliqueExitParam_apply (a b θ p : ℝ) :
     planarRectObliqueExitParam a b θ p =
@@ -346,6 +390,7 @@ theorem preimage_planarRadonLinePoint_planarCenteredRect_of_ne_zero {θ : ℝ}
       {s : ℝ | planarRadonLinePoint θ p s ∈ planarHorizontalBand b} = _
   rw [preimage_planarRadonLinePoint_planarVerticalBand_of_sin_ne_zero hsin,
     preimage_planarRadonLinePoint_planarHorizontalBand_of_cos_ne_zero hcos, Set.Icc_inter_Icc]; rfl
+
 /-- Unconditional oblique open-rectangle line preimage ($\sin\theta \ne 0$, $\cos\theta \ne 0$). -/
 theorem preimage_planarRadonLinePoint_planarCenteredOpenRect_of_ne_zero {θ : ℝ}
     (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0) (a b p : ℝ) :
@@ -369,6 +414,7 @@ theorem preimage_planarRadonLinePoint_planarCenteredRect_of_sin_eq_zero {θ : �
       (cos_ne_zero_of_sin_eq_zero hsin)]
   simp only [hsin, mul_zero, zero_div, abs_cos_eq_one_of_sin_eq_zero hsin, div_one, zero_sub,
     zero_add]; split_ifs <;> simp
+
 /-- Axis-parallel closed-rectangle line preimage ($\cos\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarCenteredRect_of_cos_eq_zero {θ : ℝ}
     (hcos : Real.cos θ = 0) (a b p : ℝ) :
@@ -381,6 +427,7 @@ theorem preimage_planarRadonLinePoint_planarCenteredRect_of_cos_eq_zero {θ : �
     preimage_planarRadonLinePoint_planarHorizontalBand_of_cos_eq_zero hcos]
   simp only [hcos, mul_zero, zero_div, abs_sin_eq_one_of_cos_eq_zero hcos, div_one, zero_sub,
     zero_add]; split_ifs <;> simp
+
 /-- Axis-parallel open-rectangle line preimage ($\sin\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarCenteredOpenRect_of_sin_eq_zero {θ : ℝ}
     (hsin : Real.sin θ = 0) (a b p : ℝ) :
@@ -393,6 +440,7 @@ theorem preimage_planarRadonLinePoint_planarCenteredOpenRect_of_sin_eq_zero {θ 
       (cos_ne_zero_of_sin_eq_zero hsin)]
   simp only [hsin, mul_zero, zero_div, abs_cos_eq_one_of_sin_eq_zero hsin, div_one, zero_sub,
     zero_add]; split_ifs <;> simp
+
 /-- Axis-parallel open-rectangle line preimage ($\cos\theta = 0$). -/
 theorem preimage_planarRadonLinePoint_planarCenteredOpenRect_of_cos_eq_zero {θ : ℝ}
     (hcos : Real.cos θ = 0) (a b p : ℝ) :
@@ -488,6 +536,7 @@ theorem nonempty_preimage_planarCenteredRect_iff {a b : ℝ} (ha : 0 ≤ a) (hb 
       · simp only [Set.not_nonempty_empty, hp]
     · rw [preimage_planarRadonLinePoint_planarCenteredRect_of_ne_zero hsin hcos, Set.nonempty_Icc,
         planarRectObliqueEntryParam_le_exitParam_iff ha hb hsin hcos p]
+
 /-- Empty-slice characterization across all angles ($a \ge 0$, $b \ge 0$). -/
 theorem preimage_planarCenteredRect_eq_empty_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (θ p : ℝ) :
     {s : ℝ | planarRadonLinePoint θ p s ∈ planarCenteredRect a b} = ∅ ↔
@@ -519,6 +568,7 @@ noncomputable def planarRectEntryParam (a b θ t : ℝ) : ℝ :=
     let hi := min (t * Real.cos θ / Real.sin θ + a / |Real.sin θ|)
       (-t * Real.sin θ / Real.cos θ + b / |Real.cos θ|)
     if lo ≤ hi then lo else 0
+
 /-- Definitional unfolding of `MeasureTheory.planarRectEntryParam`. -/
 lemma planarRectEntryParam_def (a b θ t : ℝ) :
     planarRectEntryParam a b θ t =
@@ -542,6 +592,7 @@ noncomputable def planarRectExitParam (a b θ t : ℝ) : ℝ :=
     let hi := min (t * Real.cos θ / Real.sin θ + a / |Real.sin θ|)
       (-t * Real.sin θ / Real.cos θ + b / |Real.cos θ|)
     if lo ≤ hi then hi else 0
+
 /-- Definitional unfolding of `MeasureTheory.planarRectExitParam`. -/
 lemma planarRectExitParam_def (a b θ t : ℝ) :
     planarRectExitParam a b θ t =
@@ -557,6 +608,7 @@ lemma planarRectExitParam_def (a b θ t : ℝ) :
 /-- At angle $\theta = 0$, `planarRectEntryParam` equals $-b$ for $|t| \le a$ and $0$ otherwise. -/
 @[simp, grind =] theorem planarRectEntryParam_zero (a b t : ℝ) :
     planarRectEntryParam a b 0 t = if |t| ≤ a then -b else 0 := by simp [planarRectEntryParam_def]
+
 /-- At angle $\theta = 0$, `planarRectExitParam` equals $b$ for $|t| \le a$ and $0$ otherwise. -/
 @[simp, grind =] theorem planarRectExitParam_zero (a b t : ℝ) :
     planarRectExitParam a b 0 t = if |t| ≤ a then b else 0 := by simp [planarRectExitParam_def]
@@ -572,6 +624,7 @@ theorem planarRectEntryParam_of_ne_zero {θ : ℝ} (hsin : Real.sin θ ≠ 0) (h
   rw [planarRectEntryParam_def]
   simp only [hsin, hcos, ↓reduceIte, planarRectObliqueEntryParam_apply,
     planarRectObliqueExitParam_apply]; rfl
+
 /-- Oblique-angle `if`-formula for `planarRectExitParam` ($\sin\theta \ne 0$, $\cos\theta \ne 0$).
 -/
 theorem planarRectExitParam_of_ne_zero {θ : ℝ} (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0)
@@ -583,6 +636,7 @@ theorem planarRectExitParam_of_ne_zero {θ : ℝ} (hsin : Real.sin θ ≠ 0) (hc
   rw [planarRectExitParam_def]
   simp only [hsin, hcos, ↓reduceIte, planarRectObliqueEntryParam_apply,
     planarRectObliqueExitParam_apply]; rfl
+
 /-- `planarRectEntryParam = planarRectObliqueEntryParam` when $\sin\theta \ne 0$,
 $\cos\theta \ne 0$, and $s_{\mathrm{in}} \le s_{\mathrm{out}}$. -/
 theorem planarRectEntryParam_eq_oblique_of_le {a b θ p : ℝ} (hsin : Real.sin θ ≠ 0)
@@ -590,6 +644,7 @@ theorem planarRectEntryParam_eq_oblique_of_le {a b θ p : ℝ} (hsin : Real.sin 
     (hle : planarRectObliqueEntryParam a b θ p ≤ planarRectObliqueExitParam a b θ p) :
     planarRectEntryParam a b θ p = planarRectObliqueEntryParam a b θ p := by
   rw [planarRectEntryParam_of_ne_zero hsin hcos]; simp only [hle, ↓reduceIte]
+
 /-- `planarRectExitParam = planarRectObliqueExitParam` when $\sin\theta \ne 0$,
 $\cos\theta \ne 0$, and $s_{\mathrm{in}} \le s_{\mathrm{out}}$. -/
 theorem planarRectExitParam_eq_oblique_of_le {a b θ p : ℝ} (hsin : Real.sin θ ≠ 0)
@@ -597,6 +652,7 @@ theorem planarRectExitParam_eq_oblique_of_le {a b θ p : ℝ} (hsin : Real.sin �
     (hle : planarRectObliqueEntryParam a b θ p ≤ planarRectObliqueExitParam a b θ p) :
     planarRectExitParam a b θ p = planarRectObliqueExitParam a b θ p := by
   rw [planarRectExitParam_of_ne_zero hsin hcos]; simp only [hle, ↓reduceIte]
+
 /-- `planarRectEntryParam = 0` when $\sin\theta \ne 0$, $\cos\theta \ne 0$, and
 $s_{\mathrm{out}} < s_{\mathrm{in}}$. -/
 theorem planarRectEntryParam_eq_zero_of_lt_oblique {a b θ p : ℝ} (hsin : Real.sin θ ≠ 0)
@@ -604,6 +660,7 @@ theorem planarRectEntryParam_eq_zero_of_lt_oblique {a b θ p : ℝ} (hsin : Real
     (hlt : planarRectObliqueExitParam a b θ p < planarRectObliqueEntryParam a b θ p) :
     planarRectEntryParam a b θ p = 0 := by
   rw [planarRectEntryParam_of_ne_zero hsin hcos]; simp only [not_le_of_gt hlt, ↓reduceIte]
+
 /-- `planarRectExitParam = 0` when $\sin\theta \ne 0$, $\cos\theta \ne 0$, and
 $s_{\mathrm{out}} < s_{\mathrm{in}}$. -/
 theorem planarRectExitParam_eq_zero_of_lt_oblique {a b θ p : ℝ} (hsin : Real.sin θ ≠ 0)
@@ -611,6 +668,7 @@ theorem planarRectExitParam_eq_zero_of_lt_oblique {a b θ p : ℝ} (hsin : Real.
     (hlt : planarRectObliqueExitParam a b θ p < planarRectObliqueEntryParam a b θ p) :
     planarRectExitParam a b θ p = 0 := by
   rw [planarRectExitParam_of_ne_zero hsin hcos]; simp only [not_le_of_gt hlt, ↓reduceIte]
+
 /-- Clamped-to-unclamped chord difference ($\sin\theta \ne 0$, $\cos\theta \ne 0$). -/
 theorem planarRectExitParam_sub_planarRectEntryParam_eq_max_oblique {θ : ℝ}
     (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0) (a b p : ℝ) :
@@ -620,6 +678,7 @@ theorem planarRectExitParam_sub_planarRectEntryParam_eq_max_oblique {θ : ℝ}
   split_ifs with hle
   · exact (max_eq_right (sub_nonneg.mpr hle)).symm
   · rw [sub_self]; exact (max_eq_left (by linarith)).symm
+
 /-- Explicit piecewise closed-form chord length for generic angles ($\sin\theta \ne 0$,
 $\cos\theta \ne 0$). -/
 theorem planarRectExitParam_sub_planarRectEntryParam_of_ne_zero {θ : ℝ}
@@ -636,6 +695,7 @@ theorem planarRectEntryParam_le_planarRectExitParam {a b : ℝ} (ha : 0 ≤ a) (
     (θ t : ℝ) :
     planarRectEntryParam a b θ t ≤ planarRectExitParam a b θ t := by
   rw [planarRectEntryParam_def, planarRectExitParam_def]; dsimp only; split_ifs <;> linarith
+
 /-- Nonempty slice preimage equals `[planarRectEntryParam, planarRectExitParam]`. -/
 theorem preimage_planarRadonLinePoint_planarCenteredRect_of_nonempty {a b θ t : ℝ}
     (hne : {s : ℝ | planarRadonLinePoint θ t s ∈ planarCenteredRect a b}.Nonempty) :
@@ -657,6 +717,7 @@ theorem preimage_planarRadonLinePoint_planarCenteredRect_of_nonempty {a b θ t :
       have hle := Set.nonempty_Icc.mp hne
       rw [planarRectEntryParam_eq_oblique_of_le hsin hcos hle,
         planarRectExitParam_eq_oblique_of_le hsin hcos hle]
+
 /-- When the slice preimage is nonempty, $\gamma_{\theta, t}(\mathrm{planarRectEntryParam}) \in
 Q_{a, b}$. -/
 theorem planarRadonLinePoint_planarRectEntryParam_mem {a b θ t : ℝ}
@@ -668,6 +729,7 @@ theorem planarRadonLinePoint_planarRectEntryParam_mem {a b θ t : ℝ}
   rw [preimage_planarRadonLinePoint_planarCenteredRect_of_nonempty ⟨s₀, hs₀⟩]
   exact ⟨le_rfl, planarRectEntryParam_le_planarRectExitParam
     ((abs_nonneg _).trans hs₀.1) ((abs_nonneg _).trans hs₀.2) θ t⟩
+
 /-- When the slice preimage is nonempty, $\gamma_{\theta, t}(\mathrm{planarRectExitParam}) \in
 Q_{a, b}$. -/
 theorem planarRadonLinePoint_planarRectExitParam_mem {a b θ t : ℝ}
@@ -679,6 +741,7 @@ theorem planarRadonLinePoint_planarRectExitParam_mem {a b θ t : ℝ}
   rw [preimage_planarRadonLinePoint_planarCenteredRect_of_nonempty ⟨s₀, hs₀⟩]
   exact ⟨planarRectEntryParam_le_planarRectExitParam
     ((abs_nonneg _).trans hs₀.1) ((abs_nonneg _).trans hs₀.2) θ t, le_rfl⟩
+
 /-- Both `planarRectEntryParam` and `planarRectExitParam` vanish when the line misses $Q_{a, b}$
 ($a, b \ge 0$). -/
 theorem planarRectParams_eq_zero_of_preimage_eq_empty {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -706,11 +769,13 @@ theorem planarRectParams_eq_zero_of_preimage_eq_empty {a b : ℝ} (ha : 0 ≤ a)
         exact Set.not_nonempty_empty (hemp ▸ Set.nonempty_Icc.mpr (not_lt.mp hge))
       exact ⟨planarRectEntryParam_eq_zero_of_lt_oblique hsin hcos hlt,
         planarRectExitParam_eq_zero_of_lt_oblique hsin hcos hlt⟩
+
 /-- Entry parameter vanishes when the line misses `planarCenteredRect a b` ($a, b \ge 0$). -/
 theorem planarRectEntryParam_eq_zero_of_preimage_eq_empty {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     {θ t : ℝ} (hemp : {s : ℝ | planarRadonLinePoint θ t s ∈ planarCenteredRect a b} = ∅) :
     planarRectEntryParam a b θ t = 0 :=
   (planarRectParams_eq_zero_of_preimage_eq_empty ha hb hemp).1
+
 /-- Exit parameter vanishes when the line misses `planarCenteredRect a b` ($a, b \ge 0$). -/
 theorem planarRectExitParam_eq_zero_of_preimage_eq_empty {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     {θ t : ℝ} (hemp : {s : ℝ | planarRadonLinePoint θ t s ∈ planarCenteredRect a b} = ∅) :
@@ -785,6 +850,7 @@ theorem planarRadonTransform_indicator_planarCenteredRect {a b : ℝ} (ha : 0 �
   · exact planarRadonTransform_indicator_of_preimage_eq_Icc δ
       (preimage_planarRadonLinePoint_planarCenteredRect_of_nonempty hne)
       (planarRectEntryParam_le_planarRectExitParam ha hb θ t)
+
 /-- Vertical axis-parallel Radon branch ($\sin\theta = 0$, $b \ge 0$). -/
 theorem planarRadonTransform_indicator_planarCenteredRect_of_sin_eq_zero {b : ℝ} (hb : 0 ≤ b)
     {θ : ℝ} (hsin : Real.sin θ = 0) (a δ p : ℝ) :
@@ -794,6 +860,7 @@ theorem planarRadonTransform_indicator_planarCenteredRect_of_sin_eq_zero {b : �
   split_ifs at hpre ⊢ with hp
   · rw [planarRadonTransform_indicator_of_preimage_eq_Icc δ hpre (by linarith : -b ≤ b)]; ring
   · exact planarRadonTransform_indicator_of_preimage_eq_empty δ hpre
+
 /-- Horizontal axis-parallel Radon branch ($\cos\theta = 0$, $a \ge 0$). -/
 theorem planarRadonTransform_indicator_planarCenteredRect_of_cos_eq_zero {a : ℝ} (ha : 0 ≤ a)
     {θ : ℝ} (hcos : Real.cos θ = 0) (b δ p : ℝ) :
@@ -803,6 +870,7 @@ theorem planarRadonTransform_indicator_planarCenteredRect_of_cos_eq_zero {a : �
   split_ifs at hpre ⊢ with hp
   · rw [planarRadonTransform_indicator_of_preimage_eq_Icc δ hpre (by linarith : -a ≤ a)]; ring
   · exact planarRadonTransform_indicator_of_preimage_eq_empty δ hpre
+
 /-- Oblique-angle Radon branch ($\sin\theta \ne 0$, $\cos\theta \ne 0$). -/
 theorem planarRadonTransform_indicator_planarCenteredRect_of_oblique {θ : ℝ}
     (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0) (a b δ p : ℝ) :
@@ -810,6 +878,7 @@ theorem planarRadonTransform_indicator_planarCenteredRect_of_oblique {θ : ℝ}
       δ * max 0 (planarRectObliqueExitParam a b θ p - planarRectObliqueEntryParam a b θ p) :=
   planarRadonTransform_indicator_of_preimage_eq_Icc_max δ
     (preimage_planarRadonLinePoint_planarCenteredRect_of_ne_zero hsin hcos a b p)
+
 /-- Generic-angle closed-form Radon transform of `planarCenteredRect a b` ($a, b \ge 0$). -/
 theorem planarRadonTransform_indicator_planarCenteredRect_of_ne_zero {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) {θ : ℝ} (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0) (δ t : ℝ) :
@@ -819,12 +888,14 @@ theorem planarRadonTransform_indicator_planarCenteredRect_of_ne_zero {a b : ℝ}
           ((a * |Real.cos θ| + b * |Real.sin θ| - |t|) / (|Real.sin θ| * |Real.cos θ|))) := by
   rw [planarRadonTransform_indicator_planarCenteredRect ha hb δ θ t,
     planarRectExitParam_sub_planarRectEntryParam_of_ne_zero hsin hcos a b t]
+
 /-- Outside-support Radon branch ($a|\cos\theta| + b|\sin\theta| < |p|$). -/
 theorem planarRadonTransform_indicator_planarCenteredRect_of_gt_support {a b θ p : ℝ}
     (hp : a * |Real.cos θ| + b * |Real.sin θ| < |p|) (δ : ℝ) :
     planarRadonTransform (Set.indicator (planarCenteredRect a b) (fun _ ↦ δ)) θ p = 0 :=
   planarRadonTransform_indicator_of_preimage_eq_empty δ
     (preimage_planarCenteredRect_eq_empty_of_gt_support hp)
+
 /-- Integrating the Radon transform over $t \in \mathbb{R}$ recovers $4 \delta a b$ ($a, b \ge 0$).
 -/
 theorem integral_planarRadonTransform_indicator_planarCenteredRect {a b : ℝ} (ha : 0 ≤ a)
@@ -842,6 +913,7 @@ theorem planarRadonTransform_indicator_planarCenteredOpenRect {θ : ℝ}
   rw [planarRadonTransform_indicator_of_preimage_eq_Ioo_max δ
       (preimage_planarRadonLinePoint_planarCenteredOpenRect_of_ne_zero hsin hcos a b t),
     planarRadonTransform_indicator_planarCenteredRect_of_oblique hsin hcos a b δ t]
+
 /-- Closed-form Radon transform of `planarCenteredOpenRect a b` ($a, b \ge 0$, oblique $\theta$). -/
 theorem planarRadonTransform_indicator_planarCenteredOpenRect_eq_mul_sub {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) {θ : ℝ} (hsin : Real.sin θ ≠ 0) (hcos : Real.cos θ ≠ 0) (δ t : ℝ) :
@@ -849,6 +921,7 @@ theorem planarRadonTransform_indicator_planarCenteredOpenRect_eq_mul_sub {a b : 
       δ * (planarRectExitParam a b θ t - planarRectEntryParam a b θ t) := by
   rw [planarRadonTransform_indicator_planarCenteredOpenRect hsin hcos a b δ t,
     planarRadonTransform_indicator_planarCenteredRect ha hb δ θ t]
+
 /-- Sharpness of $\sin\theta \ne 0$ in `planarRadonTransform_indicator_planarCenteredOpenRect`
 along $\theta = 0$, $t = a$. -/
 theorem planarRadonTransform_indicator_planarCenteredOpenRect_zero_ne {a b δ : ℝ} (ha : 0 < a)
@@ -870,6 +943,7 @@ theorem planarRadonTransform_indicator_planarCenteredOpenRect_zero_ne {a b δ : 
     simp only [hle, ↓reduceIte]
   rw [hopen, hclosed]
   exact (mul_ne_zero (mul_ne_zero two_ne_zero hb.ne') hδ).symm
+
 /-- Roto-translated rectangle Radon evaluation under `planarRotoTranslate`. -/
 theorem planarRadonTransform_indicator_preimage_planarRotoTranslate_planarCenteredRect
     (a b x₀ y₀ φ δ θ p : ℝ) :

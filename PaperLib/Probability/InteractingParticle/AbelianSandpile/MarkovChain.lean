@@ -57,10 +57,13 @@ variable {V : Type*}
 
 /-- Dhar's burning vector `v ↦ G.mult (some v) none` recording edges to the sink `none`. -/
 def burningVector (G : SandpileGraph V) : V → ℕ := fun v ↦ G.mult (some v) none
+
 theorem burningVector_def (G : SandpileGraph V) :
     G.burningVector = fun v ↦ G.mult (some v) none := by rfl
+
 @[simp, grind =] theorem burningVector_apply (G : SandpileGraph V) (v : V) :
     G.burningVector v = G.mult (some v) none := by rfl
+
 private lemma exists_prefix_first_mem {S : Finset V} : ∀ {l : List V}, (∃ u ∈ S, u ∈ l) →
       ∃ (l₁ : List V) (v : V) (l₂ : List V), l = l₁ ++ v :: l₂ ∧ v ∈ S ∧ ∀ w ∈ S, w ∉ l₁
   | [], ⟨_, _, hmem⟩ => nomatch hmem
@@ -72,10 +75,12 @@ private lemma exists_prefix_first_mem {S : Finset V} : ∀ {l : List V}, (∃ u 
         ((List.mem_cons.mp hum).elim (fun h ↦ (ha (h ▸ huS)).elim) (⟨u, huS, ·⟩))
       exact ⟨a :: l₁, v, l₂, rfl, hvS, fun w hwS hm ↦
         (List.mem_cons.mp hm).elim (fun h ↦ ha (h ▸ hwS)) (hdisj w hwS)⟩
+
 private lemma finset_sum_measure_apply {α : Type*} [MeasurableSpace α] (s : Finset V)
     (f : V → Measure α) (A : Set α) : (∑ v ∈ s, f v) A = ∑ v ∈ s, f v A := by
   classical
   exact Finset.induction_on s (by simp) fun a s ha ih ↦ by simp [Finset.sum_insert ha, ih]
+
 private lemma le_sum_ite_of_mem {α : Type*} (s : Finset α) {f : α → ℝ} (hf : ∀ x ∈ s, 0 ≤ f x)
     {a : α} (ha : a ∈ s) {P : α → Prop} [DecidablePred P] (hP : P a) :
     f a ≤ ∑ x ∈ s, if P x then f x else 0 := by
@@ -91,38 +96,50 @@ variable {V : Type*} [Fintype V]
 theorem burningVector_cast_eq_reducedLapMatrix_mulVec_one [DecidableEq V] (G : SandpileGraph V) :
     (fun v ↦ (G.burningVector v : ℤ)) = G.reducedLapMatrix *ᵥ 1 :=
   funext fun v ↦ (G.reducedLapMatrix_mulVec_one v).symm
+
 /-- Abelian sandpile addition `(σ + τ)°` on stable configurations `G.StableConfig`. -/
 noncomputable def sandpileAdd (G : SandpileGraph V) (σ τ : G.StableConfig) : G.StableConfig := by
   classical exact G.stabilize (fun v ↦ σ.1 v + τ.1 v)
+
 theorem sandpileAdd_def [DecidableEq V] (G : SandpileGraph V) (σ τ : G.StableConfig) :
     G.sandpileAdd σ τ = G.stabilize (fun v ↦ σ.1 v + τ.1 v) := by dsimp [sandpileAdd]; congr!
+
 /-- Commutativity of sandpile addition on `G.StableConfig`. -/
 theorem sandpileAdd_comm (G : SandpileGraph V) (σ τ : G.StableConfig) :
     G.sandpileAdd σ τ = G.sandpileAdd τ σ := by
   classical simp only [sandpileAdd_def, Nat.add_comm]
+
 /-- Associativity of sandpile addition on `G.StableConfig`. -/
 theorem sandpileAdd_assoc (G : SandpileGraph V) (σ τ ρ : G.StableConfig) :
     G.sandpileAdd (G.sandpileAdd σ τ) ρ = G.sandpileAdd σ (G.sandpileAdd τ ρ) := by
   classical
   rw [sandpileAdd_def, sandpileAdd_def, G.stabilize_add_left,
     sandpileAdd_def, sandpileAdd_def, G.stabilize_add_right]; simp only [Nat.add_assoc]
+
 /-- The all-zero stable configuration on `G` (neutral element for `sandpileAdd`). -/
 def zeroConfig (G : SandpileGraph V) : G.StableConfig := ⟨0, fun v ↦ G.deg_some_pos v⟩
+
 theorem zeroConfig_def (G : SandpileGraph V) :
     G.zeroConfig = ⟨0, fun v ↦ G.deg_some_pos v⟩ := by rfl
+
 @[simp, grind =] theorem zeroConfig_val_apply (G : SandpileGraph V) (v : V) :
     G.zeroConfig.1 v = 0 := by rfl
+
 @[simp, grind =] theorem sandpileAdd_zeroConfig (G : SandpileGraph V) (σ : G.StableConfig) :
     G.sandpileAdd σ G.zeroConfig = σ := by
   classical simp [sandpileAdd_def, zeroConfig_def, G.stabilize_coe]
+
 @[simp, grind =] theorem zeroConfig_sandpileAdd (G : SandpileGraph V) (σ : G.StableConfig) :
     G.sandpileAdd G.zeroConfig σ = σ := by rw [sandpileAdd_comm, sandpileAdd_zeroConfig]
+
 /-- Single-particle addition operator `a_v(σ) = (σ + δ_v)°` on `G.StableConfig`. -/
 noncomputable def addParticle (G : SandpileGraph V) (v : V) (σ : G.StableConfig) :
     G.StableConfig := by classical exact G.stabilize (fun w ↦ σ.1 w + (Pi.single v 1 : V → ℕ) w)
+
 theorem addParticle_def [DecidableEq V] (G : SandpileGraph V) (v : V) (σ : G.StableConfig) :
     G.addParticle v σ = G.stabilize (fun w ↦ σ.1 w + (Pi.single v 1 : V → ℕ) w) := by
   dsimp [addParticle]; congr!
+
 /-- Any two vertex particle-addition operators commute on `G.StableConfig`. -/
 theorem addParticle_comm (G : SandpileGraph V) (u v : V) (σ : G.StableConfig) :
     G.addParticle u (G.addParticle v σ) = G.addParticle v (G.addParticle u σ) := by
@@ -130,6 +147,7 @@ theorem addParticle_comm (G : SandpileGraph V) (u v : V) (σ : G.StableConfig) :
   rw [G.addParticle_def, G.addParticle_def, G.stabilize_add_left,
     G.addParticle_def, G.addParticle_def, G.stabilize_add_left]
   exact congrArg G.stabilize (funext fun _ ↦ Nat.add_right_comm _ _ _)
+
 /-- Iterating `addParticle` along a list `l : List V` stabilizes `σ + l.count`. -/
 theorem foldl_addParticle_eq_stabilize [DecidableEq V] (G : SandpileGraph V) (σ : G.StableConfig)
     (l : List V) :
@@ -145,12 +163,15 @@ theorem foldl_addParticle_eq_stabilize [DecidableEq V] (G : SandpileGraph V) (σ
 /-- Sandpile reachability: `η` is reachable from `σ` by sequentially adding particles. -/
 def SandpileReachable (G : SandpileGraph V) (σ η : G.StableConfig) : Prop :=
   ∃ l : List V, l.foldl (fun acc v ↦ G.addParticle v acc) σ = η
+
 theorem sandpileReachable_def (G : SandpileGraph V) (σ η : G.StableConfig) :
     G.SandpileReachable σ η =
       (∃ l : List V, l.foldl (fun acc v ↦ G.addParticle v acc) σ = η) := by rfl
+
 theorem sandpileReachable_iff (G : SandpileGraph V) (σ η : G.StableConfig) :
     G.SandpileReachable σ η ↔
       ∃ l : List V, l.foldl (fun acc v ↦ G.addParticle v acc) σ = η := by rfl
+
 /-- `η` is sandpile-reachable from `σ` if and only if `η = (σ + τ)°` for some `τ : V → ℕ`. -/
 theorem sandpileReachable_iff_exists_stabilize [DecidableEq V] (G : SandpileGraph V)
     (σ η : G.StableConfig) :
@@ -165,20 +186,25 @@ theorem sandpileReachable_iff_exists_stabilize [DecidableEq V] (G : SandpileGrap
         · simp [List.count_replicate, Ne.symm hw, hw]⟩
   obtain ⟨l, hl⟩ := hex Finset.univ
   exact ⟨l, by rw [G.foldl_addParticle_eq_stabilize]; congr 1; ext w; simpa using hl w⟩
+
 @[simp] theorem sandpileReachable_refl (G : SandpileGraph V) (σ : G.StableConfig) :
     G.SandpileReachable σ σ := ⟨[], rfl⟩
+
 /-- Transitivity of `SandpileReachable`. -/
 theorem SandpileReachable.trans {G : SandpileGraph V} {σ η ρ : G.StableConfig}
     (h₁ : G.SandpileReachable σ η) (h₂ : G.SandpileReachable η ρ) : G.SandpileReachable σ ρ := by
   rcases h₁ with ⟨l₁, rfl⟩; rcases h₂ with ⟨l₂, rfl⟩; exact ⟨l₁ ++ l₂, List.foldl_append⟩
+
 /-- Adding a single particle at `v` yields a configuration reachable from `σ`. -/
 theorem sandpileReachable_addParticle (G : SandpileGraph V) (v : V) (σ : G.StableConfig) :
     G.SandpileReachable σ (G.addParticle v σ) := ⟨[v], rfl⟩
+
 /-- `G.sandpileAdd σ τ` is sandpile-reachable from `σ`. -/
 theorem sandpileReachable_sandpileAdd_right (G : SandpileGraph V) (σ τ : G.StableConfig) :
     G.SandpileReachable σ (G.sandpileAdd σ τ) := by
   classical
   exact (G.sandpileReachable_iff_exists_stabilize σ _).mpr ⟨τ.1, (G.sandpileAdd_def σ τ).symm⟩
+
 /-- Any pointwise dominating stable configuration `η ≥ σ` is sandpile-reachable from `σ`. -/
 theorem sandpileReachable_of_le (G : SandpileGraph V) {σ η : G.StableConfig}
     (h : ∀ v : V, σ.1 v ≤ η.1 v) : G.SandpileReachable σ η := by
@@ -186,6 +212,7 @@ theorem sandpileReachable_of_le (G : SandpileGraph V) {σ η : G.StableConfig}
   refine (G.sandpileReachable_iff_exists_stabilize σ η).mpr ⟨fun v ↦ η.1 v - σ.1 v, ?_⟩
   rw [show (fun v ↦ σ.1 v + (η.1 v - σ.1 v)) = η.1 from funext fun v ↦ Nat.add_sub_of_le (h v),
     G.stabilize_coe]
+
 /-- The maximal stable configuration `G.maxConfig` is reachable from every stable state. -/
 @[simp] theorem sandpileReachable_maxConfig (G : SandpileGraph V) (σ : G.StableConfig) :
     G.SandpileReachable σ G.maxConfig :=
@@ -194,49 +221,64 @@ theorem sandpileReachable_of_le (G : SandpileGraph V) {σ η : G.StableConfig}
 /-- A stable configuration `η` is recurrent if it is reachable from every stable configuration. -/
 def IsRecurrentConfig (G : SandpileGraph V) (η : G.StableConfig) : Prop :=
   ∀ σ : G.StableConfig, G.SandpileReachable σ η
+
 theorem isRecurrentConfig_def (G : SandpileGraph V) (η : G.StableConfig) :
     G.IsRecurrentConfig η = (∀ σ : G.StableConfig, G.SandpileReachable σ η) := by rfl
+
 theorem isRecurrentConfig_iff (G : SandpileGraph V) (η : G.StableConfig) :
     G.IsRecurrentConfig η ↔ ∀ σ : G.StableConfig, G.SandpileReachable σ η := by rfl
+
 /-- `η` is recurrent if and only if `η` is reachable from `G.maxConfig`. -/
 theorem isRecurrentConfig_iff_sandpileReachable_maxConfig (G : SandpileGraph V)
     (η : G.StableConfig) : G.IsRecurrentConfig η ↔ G.SandpileReachable G.maxConfig η :=
   ⟨fun h ↦ h G.maxConfig, fun h σ ↦ (G.sandpileReachable_maxConfig σ).trans h⟩
+
 /-- `G.maxConfig` is always recurrent. -/
 @[simp] theorem maxConfig_isRecurrentConfig (G : SandpileGraph V) :
     G.IsRecurrentConfig G.maxConfig := G.sandpileReachable_maxConfig
+
 /-- Any configuration reachable from a recurrent configuration is itself recurrent. -/
 theorem IsRecurrentConfig.of_sandpileReachable {G : SandpileGraph V} {η ρ : G.StableConfig}
     (hη : G.IsRecurrentConfig η) (h : G.SandpileReachable η ρ) : G.IsRecurrentConfig ρ :=
   fun σ ↦ (hη σ).trans h
+
 /-- Adding a particle to a recurrent configuration preserves recurrence. -/
 theorem IsRecurrentConfig.addParticle {G : SandpileGraph V} {η : G.StableConfig}
     (hη : G.IsRecurrentConfig η) (v : V) : G.IsRecurrentConfig (G.addParticle v η) :=
   hη.of_sandpileReachable (G.sandpileReachable_addParticle v η)
+
 /-- Recurrent configurations form an ideal under `sandpileAdd` on the right. -/
 theorem IsRecurrentConfig.sandpileAdd_right {G : SandpileGraph V} {η : G.StableConfig}
     (hη : G.IsRecurrentConfig η) (τ : G.StableConfig) : G.IsRecurrentConfig (G.sandpileAdd η τ) :=
   hη.of_sandpileReachable (G.sandpileReachable_sandpileAdd_right η τ)
+
 /-- Recurrent configurations form an ideal under `sandpileAdd` on the left. -/
 theorem IsRecurrentConfig.sandpileAdd_left {G : SandpileGraph V} (σ : G.StableConfig)
     {η : G.StableConfig} (hη : G.IsRecurrentConfig η) : G.IsRecurrentConfig (G.sandpileAdd σ η) :=
   G.sandpileAdd_comm η σ ▸ hη.sandpileAdd_right σ
+
 /-- Classical decidability of `G.IsRecurrentConfig`. -/
 noncomputable instance instDecidablePredIsRecurrentConfig (G : SandpileGraph V) :
     DecidablePred G.IsRecurrentConfig := Classical.decPred G.IsRecurrentConfig
+
 /-- The subtype of recurrent stable sandpile configurations on `G`. -/
 abbrev RecurrentConfig (G : SandpileGraph V) : Type _ :=
   {η : G.StableConfig // G.IsRecurrentConfig η}
+
 /-- Finite-type instance on `G.RecurrentConfig`. -/
 noncomputable instance instFintypeRecurrentConfig [DecidableEq V] (G : SandpileGraph V) :
     Fintype G.RecurrentConfig := Subtype.fintype G.IsRecurrentConfig
+
 /-- `G.maxConfig` bundled as an element of `G.RecurrentConfig`. -/
 def maxRecurrentConfig (G : SandpileGraph V) : G.RecurrentConfig :=
   ⟨G.maxConfig, G.maxConfig_isRecurrentConfig⟩
+
 theorem maxRecurrentConfig_def (G : SandpileGraph V) :
     G.maxRecurrentConfig = ⟨G.maxConfig, G.maxConfig_isRecurrentConfig⟩ := by rfl
+
 @[simp, grind =] theorem maxRecurrentConfig_val (G : SandpileGraph V) :
     G.maxRecurrentConfig.1 = G.maxConfig := by rfl
+
 /-- `G.RecurrentConfig` is inhabited by `G.maxRecurrentConfig`. -/
 instance instInhabitedRecurrentConfig (G : SandpileGraph V) : Inhabited G.RecurrentConfig :=
   ⟨G.maxRecurrentConfig⟩
@@ -261,15 +303,19 @@ private lemma exists_mulVec_ge [DecidableEq V] (G : SandpileGraph V) (b : V → 
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ v)
     have hb : b v ≤ (K : ℤ) := by omega
     have hu₀v := hu₀ v; nlinarith
+
 /-- A stable configuration `η` satisfies Dhar's burning test if `(η + b_G)° = η`. -/
 def IsBurningConfig (G : SandpileGraph V) (η : G.StableConfig) : Prop := by
   classical exact G.stabilize (fun v ↦ η.1 v + G.burningVector v) = η
+
 theorem isBurningConfig_def [DecidableEq V] (G : SandpileGraph V) (η : G.StableConfig) :
     G.IsBurningConfig η = (G.stabilize (fun v ↦ η.1 v + G.burningVector v) = η) := by
   dsimp [IsBurningConfig]; congr!
+
 theorem isBurningConfig_iff [DecidableEq V] (G : SandpileGraph V) (η : G.StableConfig) :
     G.IsBurningConfig η ↔ G.stabilize (fun v ↦ η.1 v + G.burningVector v) = η := by
   rw [isBurningConfig_def]
+
 /-- Dhar's one-wave burning criterion: `η` is burning iff `odometer (η + b_G) = 1`. -/
 theorem isBurningConfig_iff_odometer_eq_one [DecidableEq V] (G : SandpileGraph V)
     (η : G.StableConfig) :
@@ -289,6 +335,7 @@ theorem isBurningConfig_iff_odometer_eq_one [DecidableEq V] (G : SandpileGraph V
   · intro hodom; apply Subtype.ext; ext v; have hv := hrel v
     rw [show (fun w ↦ (G.odometer σ w : ℤ)) = 1 by ext w; rw [congrFun hodom w]; rfl] at hv
     exact Nat.cast_injective (by linarith : ((G.stabilize σ).1 v : ℤ) = (η.1 v : ℤ))
+
 /-- The maximal stable configuration `G.maxConfig` satisfies Dhar's burning test. -/
 @[simp] theorem maxConfig_isBurningConfig (G : SandpileGraph V) :
     G.IsBurningConfig G.maxConfig := by
@@ -311,6 +358,7 @@ theorem isBurningConfig_iff_odometer_eq_one [DecidableEq V] (G : SandpileGraph V
           Matrix.mulVec_sub, Pi.sub_apply, hb]; omega
     intro v; have hv := G.nonneg_of_reducedLapMatrix_mulVec_nonneg hnn v; omega
   ext v; exact le_antisymm (hle1 v) (hge1 v)
+
 private lemma eq_zero_of_isBurningConfig_of_add_mulVec_eq [DecidableEq V] (G : SandpileGraph V)
     {η η' : G.StableConfig} (hη : G.IsBurningConfig η) {d : V → ℕ} (heq : ∀ v : V, (η'.1 v : ℤ) =
       (η.1 v : ℤ) + (G.reducedLapMatrix *ᵥ (fun w ↦ (d w : ℤ))) v) : d = 0 := by
@@ -375,6 +423,7 @@ private lemma eq_zero_of_isBurningConfig_of_add_mulVec_eq [DecidableEq V] (G : S
     nlinarith [mul_le_mul_of_nonneg_right hdeg_le (by omega : 0 ≤ (M : ℤ) - 1)]
   have hη'_stab : (η'.1 v : ℤ) < (G.deg (some v) : ℤ) := by exact_mod_cast η'.2 v
   linarith [heq v]
+
 /-- Dhar's stabilization theorem (odometer): for burning `η` and `Δ̃ w ≥ 0`,
 `odometer (η + Δ̃ w) = w`. -/
 theorem dhar_odometer_eq [DecidableEq V] (G : SandpileGraph V) {η : G.StableConfig}
@@ -404,6 +453,7 @@ theorem dhar_odometer_eq [DecidableEq V] (G : SandpileGraph V) {η : G.StableCon
   have hd0 : d = 0 := G.eq_zero_of_isBurningConfig_of_add_mulVec_eq hη hd_eq
   change G.odometer (fun v ↦ η.1 v + τ v) = w
   ext u; have hdu : d u = 0 := congrFun hd0 u; have hmu := hm_le u; dsimp [d] at hdu; omega
+
 /-- Dhar's stabilization theorem (state): for burning `η` and `Δ̃ w ≥ 0`, `(η + Δ̃ w)° = η`. -/
 theorem dhar_stabilize_eq [DecidableEq V] (G : SandpileGraph V) {η : G.StableConfig}
     (hη : G.IsBurningConfig η)
@@ -415,6 +465,7 @@ theorem dhar_stabilize_eq [DecidableEq V] (G : SandpileGraph V) {η : G.StableCo
   push_cast at hcast; rw [Int.toNat_of_nonneg (hw v)] at hcast
   exact Nat.cast_injective
     (by linarith : ((G.stabilize (fun u ↦ η.1 u + τ u)).1 v : ℤ) = (η.1 v : ℤ))
+
 /-- Equivalence of recurrence and Dhar's burning criterion on `G`. -/
 theorem isRecurrentConfig_iff_isBurningConfig (G : SandpileGraph V) (η : G.StableConfig) :
     G.IsRecurrentConfig η ↔ G.IsBurningConfig η := by
@@ -450,6 +501,7 @@ private lemma quotient_mk_stabilize_add [DecidableEq V] (G : SandpileGraph V) (�
   change G.reducedLapMatrix *ᵥ _ = _; rw [Matrix.mulVec_neg]; ext v
   have hcast := G.stabilize_cast_eq (fun x ↦ σ x + τ x) v
   push_cast at hcast; simp only [Pi.neg_apply, Pi.sub_apply, Pi.add_apply]; linarith
+
 private lemma quotient_mk_bijective [DecidableEq V] (G : SandpileGraph V) :
     Function.Bijective (fun η : G.RecurrentConfig ↦
       (Submodule.Quotient.mk (fun v ↦ (η.1.1 v : ℤ)) :
@@ -492,6 +544,7 @@ private lemma quotient_mk_bijective [DecidableEq V] (G : SandpileGraph V) :
       Int.toNat_of_nonneg (by linarith [hw_ge v])
     change _ = ((G.stabilize fun x ↦ G.maxConfig.1 x + τ x).1 v : ℤ) - z v
     simp only [Pi.sub_apply]; push_cast at hcast; rw [hτv] at hcast; linarith
+
 private lemma quotient_mk_sandpileAdd [DecidableEq V] (G : SandpileGraph V)
     (η₁ η₂ : G.RecurrentConfig) :
     (Submodule.Quotient.mk (fun v ↦ ((G.sandpileAdd η₁.1 η₂.1).1 v : ℤ)) :
@@ -499,19 +552,23 @@ private lemma quotient_mk_sandpileAdd [DecidableEq V] (G : SandpileGraph V)
       Submodule.Quotient.mk (fun v ↦ (η₁.1.1 v : ℤ)) +
         Submodule.Quotient.mk (fun v ↦ (η₂.1.1 v : ℤ)) := by
   rw [G.sandpileAdd_def]; exact G.quotient_mk_stabilize_add η₁.1.1 η₂.1.1
+
 /-- Identity element of the sandpile group `G.RecurrentConfig`. -/
 noncomputable def recurrentZero (G : SandpileGraph V) : G.RecurrentConfig := by
   classical exact (Equiv.ofBijective _ G.quotient_mk_bijective).symm 0
+
 /-- Group inverse in the sandpile group `G.RecurrentConfig`. -/
 noncomputable def recurrentNeg (G : SandpileGraph V) (η : G.RecurrentConfig) :
     G.RecurrentConfig := by
   classical let e := Equiv.ofBijective _ G.quotient_mk_bijective; exact e.symm (-e η)
+
 private lemma quotient_mk_recurrentZero [inst : DecidableEq V] (G : SandpileGraph V) :
     (Submodule.Quotient.mk (fun v ↦ (G.recurrentZero.1.1 v : ℤ)) :
       (V → ℤ) ⧸ LinearMap.range G.reducedLapMatrix.mulVecLin) = 0 := by
   cases Subsingleton.elim inst (Classical.decEq V); classical
   change Equiv.ofBijective _ G.quotient_mk_bijective G.recurrentZero = 0
   dsimp [recurrentZero]; exact (Equiv.ofBijective _ G.quotient_mk_bijective).apply_symm_apply 0
+
 private lemma quotient_mk_recurrentNeg [inst : DecidableEq V] (G : SandpileGraph V)
     (η : G.RecurrentConfig) : (Submodule.Quotient.mk (fun v ↦ ((G.recurrentNeg η).1.1 v : ℤ)) :
       (V → ℤ) ⧸ LinearMap.range G.reducedLapMatrix.mulVecLin) =
@@ -520,15 +577,19 @@ private lemma quotient_mk_recurrentNeg [inst : DecidableEq V] (G : SandpileGraph
   change Equiv.ofBijective _ G.quotient_mk_bijective (G.recurrentNeg η) =
     -(Equiv.ofBijective _ G.quotient_mk_bijective η)
   dsimp [recurrentNeg]; exact (Equiv.ofBijective _ G.quotient_mk_bijective).apply_symm_apply _
+
 /-- Zero instance on `G.RecurrentConfig`. -/
 noncomputable instance instZeroRecurrentConfig (G : SandpileGraph V) : Zero G.RecurrentConfig :=
   ⟨G.recurrentZero⟩
+
 /-- Addition instance on `G.RecurrentConfig` via `G.sandpileAdd`. -/
 noncomputable instance instAddRecurrentConfig (G : SandpileGraph V) : Add G.RecurrentConfig :=
   ⟨fun a b ↦ ⟨G.sandpileAdd a.1 b.1, a.2.sandpileAdd_right b.1⟩⟩
+
 /-- Negation instance on `G.RecurrentConfig`. -/
 noncomputable instance instNegRecurrentConfig (G : SandpileGraph V) : Neg G.RecurrentConfig :=
   ⟨G.recurrentNeg⟩
+
 /-- The sandpile group structure on `G.RecurrentConfig`, with addition `G.sandpileAdd`. -/
 noncomputable instance instAddCommGroupRecurrentConfig (G : SandpileGraph V) :
     AddCommGroup G.RecurrentConfig where
@@ -557,25 +618,30 @@ noncomputable instance instAddCommGroupRecurrentConfig (G : SandpileGraph V) :
       Submodule.Quotient.mk (fun v ↦ (G.recurrentZero.1.1 v : ℤ))
     rw [G.quotient_mk_sandpileAdd (G.recurrentNeg a) a, G.quotient_mk_recurrentNeg,
       G.quotient_mk_recurrentZero, neg_add_cancel]
+
 @[simp, grind =] theorem recurrentConfig_coe_add (G : SandpileGraph V)
     (η₁ η₂ : G.RecurrentConfig) : (η₁ + η₂).1 = G.sandpileAdd η₁.1 η₂.1 := by rfl
+
 /-- Explicit additive group isomorphism between the sandpile group `G.RecurrentConfig` and the
 integer Laplacian cokernel `(V → ℤ) ⧸ LinearMap.range G.reducedLapMatrix.mulVecLin`. -/
 noncomputable def recurrentConfigAddEquivQuotient [DecidableEq V] (G : SandpileGraph V) :
     G.RecurrentConfig ≃+ ((V → ℤ) ⧸ LinearMap.range G.reducedLapMatrix.mulVecLin) :=
   { Equiv.ofBijective (fun η : G.RecurrentConfig ↦ Submodule.Quotient.mk (fun v ↦ (η.1.1 v : ℤ)))
       G.quotient_mk_bijective with map_add' := fun η₁ η₂ ↦ G.quotient_mk_sandpileAdd η₁ η₂ }
+
 @[simp, grind =] theorem recurrentConfigAddEquivQuotient_apply [DecidableEq V]
     (G : SandpileGraph V) (η : G.RecurrentConfig) :
     G.recurrentConfigAddEquivQuotient η = (Submodule.Quotient.mk (fun v ↦ (η.1.1 v : ℤ)) :
       (V → ℤ) ⧸ LinearMap.range G.reducedLapMatrix.mulVecLin) := by
   dsimp [recurrentConfigAddEquivQuotient]
+
 /-- Characterization of `G.recurrentZero` via `G.recurrentConfigAddEquivQuotient`. -/
 theorem recurrentZero_def [DecidableEq V] (G : SandpileGraph V) :
     G.recurrentZero = G.recurrentConfigAddEquivQuotient.symm 0 := by
   apply G.recurrentConfigAddEquivQuotient.injective
   rw [AddEquiv.apply_symm_apply, recurrentConfigAddEquivQuotient_apply]
   exact G.quotient_mk_recurrentZero
+
 /-- Characterization of `G.recurrentNeg` via `G.recurrentConfigAddEquivQuotient`. -/
 theorem recurrentNeg_def [DecidableEq V] (G : SandpileGraph V) (η : G.RecurrentConfig) :
     G.recurrentNeg η =
@@ -584,6 +650,7 @@ theorem recurrentNeg_def [DecidableEq V] (G : SandpileGraph V) (η : G.Recurrent
   rw [AddEquiv.apply_symm_apply, recurrentConfigAddEquivQuotient_apply,
     recurrentConfigAddEquivQuotient_apply]
   exact G.quotient_mk_recurrentNeg η
+
 /-- Single-particle addition `G.addParticle v` restricts to a bijection on `G.RecurrentConfig`. -/
 noncomputable def addParticleRecurrentEquiv (G : SandpileGraph V) (v : V) :
     G.RecurrentConfig ≃ G.RecurrentConfig := by
@@ -604,9 +671,11 @@ noncomputable def addParticleRecurrentEquiv (G : SandpileGraph V) (v : V) :
           right_inv := fun η ↦ G.recurrentConfigAddEquivQuotient.injective (by
             rw [himg (η - g_v), map_sub, G.recurrentConfigAddEquivQuotient.apply_symm_apply,
               sub_add_cancel]) }
+
 @[simp, grind =] theorem addParticleRecurrentEquiv_apply_val (G : SandpileGraph V) (v : V)
     (η : G.RecurrentConfig) : (G.addParticleRecurrentEquiv v η).1 = G.addParticle v η.1 := by
   dsimp [addParticleRecurrentEquiv]
+
 private lemma sum_recurrentConfig_addParticle_ite [DecidableEq V] {α : Type*} [AddCommMonoid α]
     (G : SandpileGraph V) (v : V) (η : G.RecurrentConfig) (f : G.RecurrentConfig → α) :
     (∑ ξ : G.RecurrentConfig, if G.addParticle v ξ.1 = η.1 then f ξ else 0) =
@@ -618,6 +687,7 @@ private lemma sum_recurrentConfig_addParticle_ite [DecidableEq V] {α : Type*} [
         ⟨fun h ↦ (Equiv.eq_symm_apply _).mpr (Subtype.ext h),
           fun h ↦ congrArg Subtype.val ((Equiv.eq_symm_apply _).mp h)⟩]
   rw [heq, Finset.sum_ite_eq']; simp
+
 private lemma sum_stableConfig_eq_sum_recurrentConfig [DecidableEq V] {α : Type*}
     [AddCommMonoid α] (G : SandpileGraph V) (f : G.StableConfig → α)
     (hf : ∀ σ, ¬ G.IsRecurrentConfig σ → f σ = 0) :
@@ -626,9 +696,11 @@ private lemma sum_stableConfig_eq_sum_recurrentConfig [DecidableEq V] {α : Type
     Finset.sum_eq_zero (s := (Finset.univ.filter G.IsRecurrentConfig)ᶜ)
       (fun σ hσ ↦ hf σ (by simpa using hσ)), add_zero]
   exact Finset.sum_subtype _ (p := G.IsRecurrentConfig) (fun _ ↦ by simp) f
+
 /-- The number of recurrent configurations on `G` is strictly positive. -/
 theorem card_recurrentConfig_pos [DecidableEq V] (G : SandpileGraph V) :
     0 < Fintype.card G.RecurrentConfig := Fintype.card_pos
+
 /-- Sandpile Group Cardinality Formula: `Fintype.card G.RecurrentConfig = |det(Δ̃)|`. -/
 theorem card_recurrentConfig [DecidableEq V] (G : SandpileGraph V) :
     Fintype.card G.RecurrentConfig = G.reducedLapMatrix.det.natAbs := by
@@ -646,12 +718,15 @@ variable {V : Type*} [Fintype V]
 noncomputable def markovKernel (G : SandpileGraph V) : Kernel G.StableConfig G.StableConfig :=
   Kernel.ofFunOfCountable fun σ ↦
     (Fintype.card V : ℝ≥0∞)⁻¹ • ∑ v : V, Measure.dirac (G.addParticle v σ)
+
 theorem markovKernel_def (G : SandpileGraph V) : G.markovKernel = Kernel.ofFunOfCountable fun σ ↦
       (Fintype.card V : ℝ≥0∞)⁻¹ • ∑ v : V, Measure.dirac (G.addParticle v σ) := by rfl
+
 @[simp, grind =] theorem markovKernel_apply (G : SandpileGraph V) (σ : G.StableConfig) :
     G.markovKernel σ =
       (Fintype.card V : ℝ≥0∞)⁻¹ • ∑ v : V, Measure.dirac (G.addParticle v σ) := by
   dsimp [markovKernel]; rfl
+
 /-- Singleton transition mass of `G.markovKernel`. -/
 theorem markovKernel_apply_singleton (G : SandpileGraph V) (σ τ : G.StableConfig) :
     G.markovKernel σ {τ} =
@@ -660,6 +735,7 @@ theorem markovKernel_apply_singleton (G : SandpileGraph V) (σ τ : G.StableConf
   congr 1; refine Finset.sum_congr rfl fun v _ ↦ ?_
   rw [Measure.dirac_apply' _ (measurableSet_singleton τ)]
   by_cases h : G.addParticle v σ = τ <;> simp [h]
+
 /-- When `V` is nonempty, `G.markovKernel` is a Markov kernel on `G.StableConfig`. -/
 instance instIsMarkovKernelMarkovKernel (G : SandpileGraph V) [Nonempty V] :
     IsMarkovKernel G.markovKernel := by
@@ -673,14 +749,17 @@ instance instIsMarkovKernelMarkovKernel (G : SandpileGraph V) [Nonempty V] :
 /-- Canonical stationary probability law of `G.markovKernel`, uniform on `G.IsRecurrentConfig`. -/
 noncomputable def stationaryMeasure (G : SandpileGraph V) : Measure G.StableConfig :=
   _root_.ProbabilityTheory.uniformOn {η : G.StableConfig | G.IsRecurrentConfig η}
+
 theorem stationaryMeasure_def (G : SandpileGraph V) : G.stationaryMeasure =
       _root_.ProbabilityTheory.uniformOn {η : G.StableConfig | G.IsRecurrentConfig η} := by rfl
+
 /-- `G.stationaryMeasure` is a probability measure on `G.StableConfig`. -/
 instance instIsProbabilityMeasureStationaryMeasure (G : SandpileGraph V) :
     IsProbabilityMeasure G.stationaryMeasure := by
   classical
   rw [stationaryMeasure_def]; exact _root_.ProbabilityTheory.isProbabilityMeasure_uniformOn
     (Set.toFinite _) ⟨G.maxConfig, G.maxConfig_isRecurrentConfig⟩
+
 /-- Explicit `ℝ≥0∞`-evaluation of `G.stationaryMeasure A` on `A : Set G.StableConfig`. -/
 theorem stationaryMeasure_apply [DecidableEq V] (G : SandpileGraph V) (A : Set G.StableConfig)
     [DecidablePred (· ∈ A)] : G.stationaryMeasure A =
@@ -696,6 +775,7 @@ theorem stationaryMeasure_apply [DecidableEq V] (G : SandpileGraph V) (A : Set G
   have hmap : (Finset.univ.filter fun η : G.RecurrentConfig ↦ η.1 ∈ A).map
       ⟨Subtype.val, Subtype.val_injective⟩ = s ∩ t := by ext σ; simp [s, t, and_comm]
   rw [← hmap, Finset.card_map, Fintype.card_subtype G.IsRecurrentConfig]
+
 /-- Explicit `ℝ`-evaluation of `(G.stationaryMeasure).real A` on `A : Set G.StableConfig`. -/
 @[simp, grind =] theorem stationaryMeasure_real_apply [DecidableEq V] (G : SandpileGraph V)
     (A : Set G.StableConfig) [DecidablePred (· ∈ A)] : (G.stationaryMeasure).real A =
@@ -703,6 +783,7 @@ theorem stationaryMeasure_apply [DecidableEq V] (G : SandpileGraph V) (A : Set G
         (Fintype.card G.RecurrentConfig : ℝ) := by
   rw [Measure.real, G.stationaryMeasure_apply A,
     ENNReal.toReal_div, ENNReal.toReal_natCast, ENNReal.toReal_natCast]
+
 /-- Singleton mass of `G.stationaryMeasure` in `ℝ≥0∞`. -/
 theorem stationaryMeasure_apply_singleton [DecidableEq V] (G : SandpileGraph V)
     (σ : G.StableConfig) : G.stationaryMeasure {σ} =
@@ -713,6 +794,7 @@ theorem stationaryMeasure_apply_singleton [DecidableEq V] (G : SandpileGraph V)
       Finset.card_eq_zero.mpr (Finset.filter_eq_empty_iff.mpr fun η _ h ↦
         hσ ((Set.mem_singleton_iff.mp h) ▸ η.2))
     rw [h0]; simp
+
 /-- Stationarity: `G.stationaryMeasure` is invariant under `G.markovKernel`. -/
 theorem markovKernel_invariant_stationaryMeasure (G : SandpileGraph V) [Nonempty V] :
     G.markovKernel.Invariant G.stationaryMeasure := by
@@ -746,6 +828,7 @@ theorem markovKernel_invariant_stationaryMeasure (G : SandpileGraph V) [Nonempty
       Finset.sum_eq_zero fun v _ ↦ by
         simp [show G.addParticle v η.1 ≠ τ from fun he ↦ hτ (he ▸ η.2.addParticle v)]
     simp [hz]
+
 private lemma invariant_real_step [DecidableEq V] (G : SandpileGraph V) [Nonempty V]
     {π : Measure G.StableConfig} [IsFiniteMeasure π] (hπ : G.markovKernel.Invariant π)
     (τ : G.StableConfig) : π.real {τ} = (Fintype.card V : ℝ)⁻¹ *
@@ -765,6 +848,7 @@ private lemma invariant_real_step [DecidableEq V] (G : SandpileGraph V) [Nonempt
   rw [hrew]
   simp_rw [← mul_assoc, mul_comm (π.real _) (Fintype.card V : ℝ)⁻¹, mul_assoc, ← Finset.mul_sum]
   congr 1; simp_rw [Finset.mul_sum, mul_boole]; exact Finset.sum_comm
+
 private lemma invariant_real_eq_zero_of_not_recurrent (G : SandpileGraph V) [Nonempty V]
     {π : Measure G.StableConfig} [IsFiniteMeasure π] (hπ : G.markovKernel.Invariant π)
     {σ₀ : G.StableConfig} (hσ₀ : ¬ G.IsRecurrentConfig σ₀) : π.real {σ₀} = 0 := by
@@ -824,6 +908,7 @@ private lemma invariant_real_eq_zero_of_not_recurrent (G : SandpileGraph V) [Non
     linarith
   rw [mul_add, inv_mul_cancel_left₀ (ne_of_gt hcardV_pos)] at hsum_R
   linarith [mul_pos (inv_pos.mpr hcardV_pos) hpos_compl]
+
 /-- Uniqueness of stationary probability measure: every probability measure on `G.StableConfig`
 invariant under `G.markovKernel` equals `G.stationaryMeasure`. -/
 theorem eq_stationaryMeasure_of_invariant (G : SandpileGraph V) [Nonempty V]
@@ -890,11 +975,13 @@ section Fin2Benchmark
 theorem triangleSandpileGraph_card_stableConfig :
     Fintype.card triangleSandpileGraph.StableConfig = 4 := by
   rw [triangleSandpileGraph.card_stableConfig]; decide
+
 /-- `triangleSandpileGraph` has `3` recurrent configurations (`det Δ̃ = 3`). -/
 theorem triangleSandpileGraph_card_recurrentConfig :
     Fintype.card triangleSandpileGraph.RecurrentConfig = 3 := by
   rw [triangleSandpileGraph.card_recurrentConfig, show triangleSandpileGraph.reducedLapMatrix.det =
     3 by rw [Matrix.det_fin_two]; simp [triangleSandpileGraph_def]]; rfl
+
 /-- Explicit classification of all `4` stable states on `triangleSandpileGraph`:
 `![1, 1]`, `![1, 0]`, and `![0, 1]` are recurrent (each with stationary probability `1 / 3`),
 whereas `![0, 0]` is transient (with stationary probability `0`). -/

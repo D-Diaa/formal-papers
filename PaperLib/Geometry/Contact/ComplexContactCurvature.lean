@@ -80,15 +80,22 @@ private def dualCurv : ComplexAlmostContactMetricStructure I M where
   inner_G_right := S.inner_H_right
 
 private theorem dualCurv_J (x : M) (w : TangentSpace I x) : S.dualCurv.J x w = -S.J x w := rfl
+
 private theorem dualCurv_G (x : M) (w : TangentSpace I x) : S.dualCurv.G x w = S.H x w := rfl
+
 private theorem dualCurv_U (x : M) : S.dualCurv.U x = S.V x := rfl
+
 private theorem dualCurv_V (x : M) : S.dualCurv.V x = S.U x := by
   rw [V_def, dualCurv_J, dualCurv_U, neg_neg, S.J_V]
+
 private theorem dualCurv_H (x : M) (w : TangentSpace I x) : S.dualCurv.H x w = S.G x w := by
   rw [H_def, LinearMap.comp_apply, dualCurv_G, dualCurv_J, map_neg, S.H_J, neg_neg]
+
 private theorem dualCurv_u (x : M) (w : TangentSpace I x) : S.dualCurv.u x w = S.v x w := rfl
+
 private theorem dualCurv_v (x : M) (w : TangentSpace I x) : S.dualCurv.v x w = S.u x w := by
   rw [v_def, dualCurv_V, S.u_def]
+
 private theorem dualCurv_isHorizontal {x : M} {w : TangentSpace I x} :
     S.dualCurv.IsHorizontal x w ↔ S.IsHorizontal x w := by
   rw [isHorizontal_iff, isHorizontal_iff, dualCurv_u, dualCurv_v, and_comm]

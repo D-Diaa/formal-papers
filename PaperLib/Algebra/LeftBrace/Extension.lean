@@ -48,24 +48,32 @@ variable {A : Type*} [LeftBrace A]
 
 private lemma sigma_zero_left (b : A) : sigma (0 : A) b = b := by
   rw [sigma_apply, ← one_eq_zero, inv_one, lambda_one_apply]
+
 private lemma sigma_zero_right (a : A) : sigma a (0 : A) = 0 := by rw [sigma_apply, map_zero]
+
 /-- In any left brace $A$, $\sigma_a(b + c) = \sigma_a(b) + \sigma_a(c)$. -/
 theorem sigma_add_right (a b c : A) : sigma a (b + c) = sigma a b + sigma a c := by
   rw [sigma_apply, sigma_apply, sigma_apply, map_add]
+
 private lemma sigma_mul (a b c : A) : sigma (a * b) c = sigma b (sigma a c) := by
   rw [sigma_apply, sigma_apply, sigma_apply, mul_inv_rev, lambda_mul_apply]
+
 /-- In any left brace $A$, $\sigma_{a + b}(c) = \sigma_{\sigma_a(b)}(\sigma_a(c))$. -/
 theorem sigma_add_left (a b c : A) : sigma (a + b) c = sigma (sigma a b) (sigma a c) := by
   rw [add_eq_mul_lambda_inv, ← sigma_apply, sigma_mul]
+
 /-- In any left brace $A$, $\lambda_a(\sigma_a(b)) = b$. -/
 theorem lambda_sigma (a b : A) : lambda a (sigma a b) = b := by
   rw [sigma_apply, apply_lambda_inv_self]
+
 /-- In any left brace $A$, $\sigma_a(\lambda_a(b)) = b$. -/
 theorem sigma_lambda (a b : A) : sigma a (lambda a b) = b := by
   rw [sigma_apply, lambda_inv_self_apply]
+
 private lemma mem_socle_iff_sigma_apply {a : A} : a ∈ socle A ↔ ∀ b : A, sigma a b = b :=
   ⟨fun ha b ↦ by rw [sigma_apply]; exact mem_socle_iff_lambda_apply.mp (inv_mem ha) b,
     fun h ↦ by rw [← inv_inv a]; exact inv_mem (mem_socle_iff_lambda_apply.mpr h)⟩
+
 private lemma hom_map_sigma {B : Type*} [LeftBrace B] (f : LeftBraceHom A B) (a b : A) :
     f (sigma a b) = sigma (f a) (f b) := f.toCycleSetHom.map_sigma a b
 
@@ -150,8 +158,10 @@ section ExtensionActions
 $\blackdiamond : H \to I \to I$ and $\Yleft : I \to H \to I$. -/
 def extRightAction {H I : Type*} [Sub I] (bd : H → I → I) (yl : I → H → I) (y : I) (h : H) : I :=
   bd h (y - yl y h)
+
 theorem extRightAction_def {H I : Type*} [Sub I] (bd : H → I → I) (yl : I → H → I) :
     extRightAction bd yl = fun y h ↦ bd h (y - yl y h) := rfl
+
 @[simp, grind =]
 theorem extRightAction_apply {H I : Type*} [Sub I] (bd : H → I → I) (yl : I → H → I)
     (y : I) (h : H) : extRightAction bd yl y h = bd h (y - yl y h) := rfl
@@ -188,46 +198,72 @@ variable (hAct : IsExtensionAction H I bd yl)
 include hAct
 
 theorem bd_mul (l h : H) (y : I) : bd (l * h) y = bd h (bd l y) := hAct.2.1.1 l h y
+
 theorem bd_add (h : H) (y z : I) : bd h (y + z) = bd h y + bd h z := hAct.2.1.2.1 h y z
+
 theorem bd_zero_left (y : I) : bd 0 y = y := hAct.2.1.2.2 y
+
 theorem bd_inv_apply (h : H) (y : I) : bd h⁻¹ (bd h y) = y := by
   rw [← hAct.bd_mul, mul_inv_cancel, one_eq_zero, hAct.bd_zero_left]
+
 theorem bd_apply_inv (h : H) (y : I) : bd h (bd h⁻¹ y) = y := by
   rw [← hAct.bd_mul, inv_mul_cancel, one_eq_zero, hAct.bd_zero_left]
+
 private def bdE (h : H) : I ≃+ I :=
   ⟨⟨bd h, bd h⁻¹, hAct.bd_inv_apply h, hAct.bd_apply_inv h⟩, hAct.bd_add h⟩
+
 theorem bd_bijective (h : H) : Function.Bijective (bd h) := (hAct.bdE h).bijective
+
 theorem bd_zero_right (h : H) : bd h 0 = 0 := map_zero (hAct.bdE h)
+
 theorem bd_neg (h : H) (y : I) : bd h (-y) = -bd h y := map_neg (hAct.bdE h) y
+
 theorem bd_sub (h : H) (y z : I) : bd h (y - z) = bd h y - bd h z := map_sub (hAct.bdE h) y z
+
 theorem bd_nsmul (h : H) (n : ℕ) (y : I) : bd h (n • y) = n • bd h y := map_nsmul (hAct.bdE h) n y
+
 theorem bd_zsmul (h : H) (n : ℤ) (y : I) : bd h (n • y) = n • bd h y := map_zsmul (hAct.bdE h) n y
+
 theorem bd_add_left (h l : H) (y : I) : bd (h + l) y = bd (sigma h l) (bd h y) := by
   rw [add_eq_mul_lambda_inv, ← sigma_apply, hAct.bd_mul]
+
 theorem yl_add_right (y : I) (h l : H) : yl y (h + l) = yl y h + yl y l :=
   sub_right_inj.mp (show (y + y) - yl y (h + l) = (y + y) - (yl y h + yl y l) by
     calc (y + y) - yl y (h + l) = (y - yl y (h + l)) + y := by abel
       _ = (y - yl y h) + (y - yl y l) := hAct.2.2.1 y h l
       _ = _ := by abel)
+
 theorem yl_add_left (y z : I) (h : H) : yl (y + z) h = yl y h + yl z h :=
   sub_right_inj.mp (((hAct.bd_bijective h).1
     ((hAct.1.2.1 y z h).trans (hAct.bd_add h (y - yl y h) (z - yl z h)).symm)).trans (by abel))
+
 private def ylL (h : H) : I →+ I :=
   AddMonoidHom.mk' (fun y ↦ yl y h) (fun y z ↦ hAct.yl_add_left y z h)
+
 private def ylR (y : I) : H →+ I :=
   AddMonoidHom.mk' (fun h ↦ yl y h) (fun h l ↦ hAct.yl_add_right y h l)
+
 theorem yl_zero_left (h : H) : yl 0 h = 0 := map_zero (hAct.ylL h)
+
 theorem yl_zero_right (y : I) : yl y 0 = 0 := map_zero (hAct.ylR y)
+
 theorem yl_neg_left (y : I) (h : H) : yl (-y) h = -yl y h := map_neg (hAct.ylL h) y
+
 theorem yl_neg_right (y : I) (h : H) : yl y (-h) = -yl y h := map_neg (hAct.ylR y) h
+
 theorem yl_sub_left (y z : I) (h : H) : yl (y - z) h = yl y h - yl z h := map_sub (hAct.ylL h) y z
+
 theorem yl_sub_right (y : I) (h l : H) : yl y (h - l) = yl y h - yl y l := map_sub (hAct.ylR y) h l
+
 theorem yl_nsmul_left (n : ℕ) (y : I) (h : H) : yl (n • y) h = n • yl y h :=
   map_nsmul (hAct.ylL h) n y
+
 theorem yl_nsmul_right (y : I) (n : ℕ) (h : H) : yl y (n • h) = n • yl y h :=
   map_nsmul (hAct.ylR y) n h
+
 theorem yl_zsmul_left (n : ℤ) (y : I) (h : H) : yl (n • y) h = n • yl y h :=
   map_zsmul (hAct.ylL h) n y
+
 theorem yl_zsmul_right (y : I) (n : ℤ) (h : H) : yl y (n • h) = n • yl y h :=
   map_zsmul (hAct.ylR y) n h
 
@@ -319,9 +355,11 @@ theorem π_ι (E : Extension I H) (y : I) : E.π (E.ι y) = 0 :=
 /-- Equivalence of extensions via a left brace homomorphism commuting with $\iota$ and $\pi$. -/
 def Equiv (E₁ E₂ : Extension I H) : Prop :=
   ∃ φ : LeftBraceHom E₁.carrier E₂.carrier, φ.comp E₁.ι = E₂.ι ∧ E₂.π.comp φ = E₁.π
+
 theorem equiv_def (E₁ E₂ : Extension I H) :
     Equiv E₁ E₂ =
       (∃ φ : LeftBraceHom E₁.carrier E₂.carrier, φ.comp E₁.ι = E₂.ι ∧ E₂.π.comp φ = E₁.π) := rfl
+
 @[simp, grind =]
 theorem equiv_iff {E₁ E₂ : Extension I H} :
     Equiv E₁ E₂ ↔
@@ -346,11 +384,13 @@ noncomputable def leftBraceEquivOfHom {E₁ E₂ : Extension I H}
     (φ : LeftBraceHom E₁.carrier E₂.carrier) (hι : φ.comp E₁.ι = E₂.ι)
     (hπ : E₂.π.comp φ = E₁.π) : LeftBraceEquiv E₁.carrier E₂.carrier :=
   ⟨⟨_root_.Equiv.ofBijective φ (bijective_of_hom φ hι hπ), map_add φ⟩, map_mul φ⟩
+
 theorem leftBraceEquivOfHom_def {E₁ E₂ : Extension I H}
     (φ : LeftBraceHom E₁.carrier E₂.carrier) (hι : φ.comp E₁.ι = E₂.ι)
     (hπ : E₂.π.comp φ = E₁.π) :
     leftBraceEquivOfHom φ hι hπ =
       ⟨⟨_root_.Equiv.ofBijective φ (bijective_of_hom φ hι hπ), map_add φ⟩, map_mul φ⟩ := rfl
+
 @[simp, grind =]
 theorem leftBraceEquivOfHom_apply {E₁ E₂ : Extension I H}
     (φ : LeftBraceHom E₁.carrier E₂.carrier) (hι : φ.comp E₁.ι = E₂.ι)
@@ -385,12 +425,14 @@ private lemma sigma_ι_ι (E : Extension (TrivialLeftBrace I) H) (y z : TrivialL
     sigma (E.ι y) (E.ι z) = E.ι z := by
   rw [← hom_map_sigma E.ι, (isTrivial_iff_forall_sigma_eq (TrivialLeftBrace I)).mp
     TrivialLeftBrace.isTrivial]
+
 private lemma sigma_add_ι_left (E : Extension (TrivialLeftBrace I) H) (b : E.carrier)
     (u y : TrivialLeftBrace I) : sigma (b + E.ι u) (E.ι y) = sigma b (E.ι y) := by
   have hmem : ∀ w, sigma b (E.ι w) ∈ Set.range E.ι := fun w ↦
     (E.range_ι_eq_ker_π _).mp (by rw [hom_map_sigma E.π, E.π_ι, sigma_zero_right])
   rw [sigma_add_left]; rcases hmem u with ⟨w₁, hw₁⟩; rcases hmem y with ⟨w₂, hw₂⟩
   rw [← hw₁, ← hw₂, sigma_ι_ι]
+
 private lemma sigma_add_ι_right (E : Extension (TrivialLeftBrace I) H) (b : E.carrier)
     (u y : TrivialLeftBrace I) : sigma (E.ι y) (b + E.ι u) - (b + E.ι u) = sigma (E.ι y) b - b := by
   rw [sigma_add_right, sigma_ι_ι]; abel
@@ -402,6 +444,7 @@ def InducesActions (E : Extension (TrivialLeftBrace I) H)
     (∀ h y, E.ι (TrivialLeftBrace.ofAdd (bd h y)) = sigma (s h) (E.ι (TrivialLeftBrace.ofAdd y))) ∧
     (∀ y h, E.ι (TrivialLeftBrace.ofAdd (yl y h)) =
       sigma (E.ι (TrivialLeftBrace.ofAdd y)) (s h) - s h)
+
 theorem inducesActions_def (E : Extension (TrivialLeftBrace I) H)
     (bd : H → I → I) (yl : I → H → I) :
     E.InducesActions bd yl =
@@ -525,6 +568,7 @@ $H$ by `TrivialLeftBrace` $I$ inducing $(\blackdiamond, \Yleft)$. -/
 def ExtWithActions (H I : Type u) [LeftBrace H] [AddCommGroup I]
     (bd : H → I → I) (yl : I → H → I) : Type (u + 1) :=
   _root_.Quotient (extWithActionsSetoid H I bd yl)
+
 theorem extWithActions_def (H I : Type u) [LeftBrace H] [AddCommGroup I]
     (bd : H → I → I) (yl : I → H → I) :
     ExtWithActions H I bd yl = _root_.Quotient (extWithActionsSetoid H I bd yl) := rfl
@@ -536,13 +580,16 @@ variable {H I : Type u} [LeftBrace H] [AddCommGroup I] {bd : H → I → I} {yl 
 /-- Canonical quotient map into `LeftBrace.ExtWithActions`. -/
 def mk (E : Extension (TrivialLeftBrace I) H) (hInd : E.InducesActions bd yl) :
     ExtWithActions H I bd yl := _root_.Quotient.mk (extWithActionsSetoid H I bd yl) ⟨E, hInd⟩
+
 theorem mk_def (E : Extension (TrivialLeftBrace I) H) (hInd : E.InducesActions bd yl) :
     ExtWithActions.mk E hInd = _root_.Quotient.mk (extWithActionsSetoid H I bd yl) ⟨E, hInd⟩ := rfl
+
 @[simp, grind =]
 theorem mk_eq_mk_iff {E₁ E₂ : Extension (TrivialLeftBrace I) H}
     {h₁ : E₁.InducesActions bd yl} {h₂ : E₂.InducesActions bd yl} :
     ExtWithActions.mk E₁ h₁ = ExtWithActions.mk E₂ h₂ ↔ E₁.Equiv E₂ :=
   _root_.Quotient.eq (r := extWithActionsSetoid H I bd yl)
+
 /-- Induction principle for `LeftBrace.ExtWithActions`. -/
 theorem ind {motive : ExtWithActions H I bd yl → Prop}
     (h : ∀ (E : Extension (TrivialLeftBrace I) H) (hInd : E.InducesActions bd yl),
@@ -565,6 +612,7 @@ def IsCrossedProdCocycle {H I : Type*} [LeftBrace H] [AddCommGroup I]
   (∀ h l m, f (h + l) m + yl (bd (h + l) (β h l)) (sigma (h + l) m) =
     bd (sigma h l) (f h m) + f (sigma h l) (sigma h m) +
       yl (bd (sigma h l) (f h l)) (sigma (sigma h l) (sigma h m)))
+
 theorem isCrossedProdCocycle_def {H I : Type*} [LeftBrace H] [AddCommGroup I]
     (bd : H → I → I) (yl : I → H → I) (β f : H → H → I) :
     IsCrossedProdCocycle bd yl β f =
@@ -574,6 +622,7 @@ theorem isCrossedProdCocycle_def {H I : Type*} [LeftBrace H] [AddCommGroup I]
       (∀ h l m, f (h + l) m + yl (bd (h + l) (β h l)) (sigma (h + l) m) =
         bd (sigma h l) (f h m) + f (sigma h l) (sigma h m) +
           yl (bd (sigma h l) (f h l)) (sigma (sigma h l) (sigma h m)))) := rfl
+
 @[simp, grind =]
 theorem isCrossedProdCocycle_iff {H I : Type*} [LeftBrace H] [AddCommGroup I]
     (bd : H → I → I) (yl : I → H → I) (β f : H → H → I) :
@@ -593,11 +642,16 @@ variable (hCoc : IsCrossedProdCocycle bd yl β f)
 include hCoc
 
 theorem beta_assoc (h l m : H) : β h l + β (h + l) m = β l m + β h (l + m) := hCoc.1 h l m
+
 theorem beta_zero_right (h : H) : β h 0 = 0 := hCoc.2.1.1 h
+
 theorem beta_zero_left (h : H) : β 0 h = 0 := hCoc.2.1.2 h
+
 theorem beta_comm (h l : H) : β h l = β l h := hCoc.2.2.1 h l
+
 theorem eq_add (h l m : H) :
     bd h (β l m) + f h (l + m) = f h l + f h m + β (sigma h l) (sigma h m) := hCoc.2.2.2.1 h l m
+
 theorem eq_sigma (h l m : H) :
     f (h + l) m + yl (bd (h + l) (β h l)) (sigma (h + l) m) =
       bd (sigma h l) (f h m) + f (sigma h l) (sigma h m) +
@@ -638,11 +692,14 @@ variable {H I : Type*} [LeftBrace H] [AddCommGroup I]
 /-- Crossed-product addition $(y, h) + (z, l) = (y + z + \beta(h, l), h + l)$. -/
 def addOp (a b : CrossedProd bd yl β f) : CrossedProd bd yl β f :=
   ⟨a.fst + b.fst + β a.snd b.snd, a.snd + b.snd⟩
+
 theorem addOp_def (a b : CrossedProd bd yl β f) :
     addOp a b = ⟨a.fst + b.fst + β a.snd b.snd, a.snd + b.snd⟩ := rfl
+
 @[simp, grind =]
 theorem addOp_fst (a b : CrossedProd bd yl β f) :
     (addOp a b).fst = a.fst + b.fst + β a.snd b.snd := rfl
+
 @[simp, grind =]
 theorem addOp_snd (a b : CrossedProd bd yl β f) : (addOp a b).snd = a.snd + b.snd := rfl
 
@@ -651,13 +708,16 @@ $(y, h) \cdot (z, l) = (h \blackdiamond z + f(h, l) + (h \blackdiamond y) \Yleft
 \sigma_h(l))$. -/
 def sigmaOp (a b : CrossedProd bd yl β f) : CrossedProd bd yl β f :=
   ⟨bd a.snd b.fst + f a.snd b.snd + yl (bd a.snd a.fst) (sigma a.snd b.snd), sigma a.snd b.snd⟩
+
 theorem sigmaOp_def (a b : CrossedProd bd yl β f) :
     sigmaOp a b = ⟨bd a.snd b.fst + f a.snd b.snd + yl (bd a.snd a.fst) (sigma a.snd b.snd),
       sigma a.snd b.snd⟩ := rfl
+
 @[simp, grind =]
 theorem sigmaOp_fst (a b : CrossedProd bd yl β f) :
     (sigmaOp a b).fst =
       bd a.snd b.fst + f a.snd b.snd + yl (bd a.snd a.fst) (sigma a.snd b.snd) := rfl
+
 @[simp, grind =]
 theorem sigmaOp_snd (a b : CrossedProd bd yl β f) : (sigmaOp a b).snd = sigma a.snd b.snd := rfl
 
@@ -793,14 +853,17 @@ def toExtension (hAct : IsExtensionAction H I bd yl)
 theorem toExtension_carrier (hAct : IsExtensionAction H I bd yl)
     (hCoc : IsCrossedProdCocycle bd yl β f) :
     (toExtension hAct hCoc).carrier = CrossedProd bd yl β f := rfl
+
 @[simp, grind =]
 theorem toExtension_ι_apply (hAct : IsExtensionAction H I bd yl)
     (hCoc : IsCrossedProdCocycle bd yl β f) (y : TrivialLeftBrace I) :
     (toExtension hAct hCoc).ι y = (⟨y.toAdd, 0⟩ : CrossedProd bd yl β f) := rfl
+
 @[simp, grind =]
 theorem toExtension_π_apply (hAct : IsExtensionAction H I bd yl)
     (hCoc : IsCrossedProdCocycle bd yl β f) (a : CrossedProd bd yl β f) :
     (toExtension hAct hCoc).π a = a.snd := rfl
+
 theorem toExtension_sigma (hAct : IsExtensionAction H I bd yl)
     (hCoc : IsCrossedProdCocycle bd yl β f) (a b : (toExtension hAct hCoc).carrier) :
     sigma a b = sigmaOp a b := leftBrace_sigma_apply hAct hCoc a b

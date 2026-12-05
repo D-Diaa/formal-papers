@@ -110,6 +110,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasShi
 /-- A triangle `T` is a **split triangle** if it is distinguished and its connecting morphism
 `T.mor₃` vanishes. -/
 @[expose] def IsSplitTriangle (T : Triangle C) : Prop := T ∈ distTriang C ∧ T.mor₃ = 0
+
 /-- Definitional unfolding of `IsSplitTriangle`. -/
 theorem isSplitTriangle_def (T : Triangle C) :
     IsSplitTriangle T ↔ T ∈ distTriang C ∧ T.mor₃ = 0 := Iff.rfl
@@ -117,8 +118,10 @@ theorem isSplitTriangle_def (T : Triangle C) :
 /-- A triangle is split iff it is distinguished and its connecting morphism vanishes. -/
 @[grind =] theorem isSplitTriangle_iff (T : Triangle C) :
     IsSplitTriangle T ↔ T ∈ distTriang C ∧ T.mor₃ = 0 := Iff.rfl
+
 lemma IsSplitTriangle.distinguished {T : Triangle C} (h : IsSplitTriangle T) :
     T ∈ distTriang C := h.1
+
 lemma IsSplitTriangle.mor₃_eq_zero {T : Triangle C} (h : IsSplitTriangle T) : T.mor₃ = 0 := h.2
 
 /-- Five equivalent characterizations of a split distinguished triangle. -/
@@ -144,19 +147,26 @@ theorem isSplitTriangle_tfae {T : Triangle C} (hT : T ∈ distTriang C) :
 
 lemma isSplitTriangle_iff_mor₃_eq_zero {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitTriangle T ↔ T.mor₃ = 0 := (isSplitTriangle_tfae hT).out 1 4
+
 lemma isSplitTriangle_iff_isSplitMono_mor₁ {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitTriangle T ↔ IsSplitMono T.mor₁ := (isSplitTriangle_tfae hT).out 1 2
+
 lemma isSplitTriangle_iff_isSplitEpi_mor₂ {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitTriangle T ↔ IsSplitEpi T.mor₂ := (isSplitTriangle_tfae hT).out 1 3
+
 lemma isSplitTriangle_iff_nonempty_iso_binaryBiproduct {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitTriangle T ↔ Nonempty (T ≅ binaryBiproductTriangle T.obj₁ T.obj₃) :=
   (isSplitTriangle_tfae hT).out 1 5
+
 lemma isSplitMono_mor₁_iff_isSplitEpi_mor₂ {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitMono T.mor₁ ↔ IsSplitEpi T.mor₂ := (isSplitTriangle_tfae hT).out 2 3
+
 lemma isSplitMono_mor₁_iff_mor₃_eq_zero {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitMono T.mor₁ ↔ T.mor₃ = 0 := (isSplitTriangle_tfae hT).out 2 4
+
 lemma isSplitEpi_mor₂_iff_mor₃_eq_zero {T : Triangle C} (hT : T ∈ distTriang C) :
     IsSplitEpi T.mor₂ ↔ T.mor₃ = 0 := (isSplitTriangle_tfae hT).out 3 4
+
 lemma mor₃_eq_zero_iff_nonempty_iso_binaryBiproduct {T : Triangle C} (hT : T ∈ distTriang C) :
     T.mor₃ = 0 ↔ Nonempty (T ≅ binaryBiproductTriangle T.obj₁ T.obj₃) :=
   (isSplitTriangle_tfae hT).out 4 5
@@ -164,19 +174,25 @@ lemma mor₃_eq_zero_iff_nonempty_iso_binaryBiproduct {T : Triangle C} (hT : T �
 variable (C) in
 /-- The set of all split distinguished triangles in `C`. -/
 def splitTriangles : Set (Triangle C) := {T | IsSplitTriangle T}
+
 @[simp] lemma mem_splitTriangles_iff (T : Triangle C) :
     T ∈ splitTriangles C ↔ IsSplitTriangle T := Iff.rfl
+
 lemma contractibleTriangle_mem_splitTriangles (X : C) :
     contractibleTriangle X ∈ splitTriangles C := ⟨contractible_distinguished X, rfl⟩
+
 lemma contractible₁_mem_splitTriangles (X : C) :
     Triangle.mk (0 : 0 ⟶ X) (𝟙 X) 0 ∈ splitTriangles C := ⟨contractible_distinguished₁ X, rfl⟩
+
 lemma binaryBiproductTriangle_mem_splitTriangles (X₁ X₂ : C) :
     binaryBiproductTriangle X₁ X₂ ∈ splitTriangles C :=
   ⟨binaryBiproductTriangle_distinguished X₁ X₂, rfl⟩
+
 lemma IsSplitTriangle.of_iso {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂) (h : IsSplitTriangle T₁) :
     IsSplitTriangle T₂ :=
   ⟨isomorphic_distinguished _ h.1 _ e.symm, (IsIso.comp_right_eq_zero _
     ((shiftFunctor C (1 : ℤ)).map e.inv.hom₁)).mp (by rw [e.inv.comm₃, h.2, comp_zero])⟩
+
 lemma IsSplitTriangle.shift {T : Triangle C} (h : IsSplitTriangle T) (n : ℤ) :
     IsSplitTriangle ((Triangle.shiftFunctor C n).obj T) :=
   ⟨Triangle.shift_distinguished T h.1 n, by
@@ -326,20 +342,24 @@ theorem exists_cobaseChange [IsTriangulated C] {A B Z D : C}
 /-- A class of triangles is closed under triangle isomorphisms. -/
 def IsTriangleIsoClosed (ξ : Set (Triangle C)) : Prop :=
   ∀ ⦃T₁ T₂ : Triangle C⦄, T₁ ∈ ξ → (T₁ ≅ T₂) → T₂ ∈ ξ
+
 /-- A class of triangles is closed under base change along morphisms into the third vertex. -/
 def IsBaseChangeClosed (ξ : Set (Triangle C)) : Prop :=
   ∀ ⦃A B Z E : C⦄ ⦃f : A ⟶ B⦄ ⦃g : B ⟶ Z⦄ ⦃h : Z ⟶ A⟦(1 : ℤ)⟧⦄ (ε : E ⟶ Z),
     Triangle.mk f g h ∈ ξ → ∀ d : BaseChangeDiagram f g h ε, Triangle.mk d.f' d.g' (ε ≫ h) ∈ ξ
+
 /-- A class of triangles is closed under cobase change along morphisms out of the first vertex. -/
 def IsCobaseChangeClosed (ξ : Set (Triangle C)) : Prop :=
   ∀ ⦃A B Z D : C⦄ ⦃f : A ⟶ B⦄ ⦃g : B ⟶ Z⦄ ⦃h : Z ⟶ A⟦(1 : ℤ)⟧⦄ (α : A ⟶ D),
     Triangle.mk f g h ∈ ξ → ∀ d : CobaseChangeDiagram f g h α,
       Triangle.mk d.f' d.g' (h ≫ α⟦(1 : ℤ)⟧') ∈ ξ
+
 /-- A class of triangles is saturated under base change. -/
 def IsBaseChangeSaturated (ξ : Set (Triangle C)) : Prop :=
   ∀ ⦃A B Z E : C⦄ ⦃f : A ⟶ B⦄ ⦃g : B ⟶ Z⦄ ⦃h : Z ⟶ A⟦(1 : ℤ)⟧⦄ ⦃ε : E ⟶ Z⦄,
     Triangle.mk f g h ∈ distTriang C → ∀ d : BaseChangeDiagram f g h ε,
       Triangle.mk d.δ ε d.ζ ∈ ξ → Triangle.mk d.f' d.g' (ε ≫ h) ∈ ξ → Triangle.mk f g h ∈ ξ
+
 /-- A class of triangles is saturated under cobase change. -/
 def IsCobaseChangeSaturated (ξ : Set (Triangle C)) : Prop :=
   ∀ ⦃A B Z D : C⦄ ⦃f : A ⟶ B⦄ ⦃g : B ⟶ Z⦄ ⦃h : Z ⟶ A⟦(1 : ℤ)⟧⦄ ⦃α : A ⟶ D⦄,
@@ -432,55 +452,71 @@ instance instSetLike : SetLike (ProperClass C) (Triangle C) where
 /-- Two proper classes with the same triangles are equal. -/
 @[ext] theorem ext {ξ₁ ξ₂ : ProperClass C} (h : ∀ T : Triangle C, T ∈ ξ₁ ↔ T ∈ ξ₂) :
     ξ₁ = ξ₂ := SetLike.ext h
+
 lemma distinguished (ξ : ProperClass C) {T : Triangle C} (h : T ∈ ξ) : T ∈ distTriang C :=
   ξ.distinguished' h
+
 lemma mem_of_iso (ξ : ProperClass C) {T₁ T₂ : Triangle C} (h : T₁ ∈ ξ) (e : T₁ ≅ T₂) :
     T₂ ∈ ξ := ξ.iso_closed' h e
+
 lemma mem_iff_of_iso (ξ : ProperClass C) {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂) :
     T₁ ∈ ξ ↔ T₂ ∈ ξ := ⟨fun h ↦ ξ.mem_of_iso h e, fun h ↦ ξ.mem_of_iso h e.symm⟩
+
 lemma mem_of_mor₁_eq (ξ : ProperClass C) {A B Z₁ Z₂ : C} {f₁ f₂ : A ⟶ B} {g₁ : B ⟶ Z₁}
     {h₁ : Z₁ ⟶ A⟦(1 : ℤ)⟧} {g₂ : B ⟶ Z₂} {h₂ : Z₂ ⟶ A⟦(1 : ℤ)⟧}
     (hmem : Triangle.mk f₁ g₁ h₁ ∈ ξ) (hdist : Triangle.mk f₂ g₂ h₂ ∈ distTriang C)
     (hmor : f₁ = f₂) : Triangle.mk f₂ g₂ h₂ ∈ ξ :=
   PaperLib.CategoryTheory.Triangulated.mem_of_mor₁_eq ξ.distinguished' ξ.iso_closed'
     hmem hdist hmor
+
 lemma mem_of_mor₂_eq (ξ : ProperClass C) {A₁ A₂ B Z : C} {f₁ : A₁ ⟶ B} {g₁ g₂ : B ⟶ Z}
     {h₁ : Z ⟶ A₁⟦(1 : ℤ)⟧} {f₂ : A₂ ⟶ B} {h₂ : Z ⟶ A₂⟦(1 : ℤ)⟧}
     (hmem : Triangle.mk f₁ g₁ h₁ ∈ ξ) (hdist : Triangle.mk f₂ g₂ h₂ ∈ distTriang C)
     (hmor : g₁ = g₂) : Triangle.mk f₂ g₂ h₂ ∈ ξ :=
   PaperLib.CategoryTheory.Triangulated.mem_of_mor₂_eq ξ.distinguished' ξ.iso_closed'
     hmem hdist hmor
+
 lemma mem_of_mor₃_eq (ξ : ProperClass C) {A B₁ B₂ Z : C} {f₁ : A ⟶ B₁} {g₁ : B₁ ⟶ Z}
     {h₁ h₂ : Z ⟶ A⟦(1 : ℤ)⟧} {f₂ : A ⟶ B₂} {g₂ : B₂ ⟶ Z}
     (hmem : Triangle.mk f₁ g₁ h₁ ∈ ξ) (hdist : Triangle.mk f₂ g₂ h₂ ∈ distTriang C)
     (hmor : h₁ = h₂) : Triangle.mk f₂ g₂ h₂ ∈ ξ :=
   PaperLib.CategoryTheory.Triangulated.mem_of_mor₃_eq ξ.distinguished' ξ.iso_closed'
     hmem hdist hmor
+
 lemma split_mem (ξ : ProperClass C) {T : Triangle C} (h : IsSplitTriangle T) : T ∈ ξ :=
   ξ.split_le' h
+
 lemma contractible_mem (ξ : ProperClass C) (X : C) : contractibleTriangle X ∈ ξ :=
   ξ.split_mem (contractibleTriangle_mem_splitTriangles X)
+
 lemma contractible₁_mem (ξ : ProperClass C) (X : C) :
     Triangle.mk (0 : 0 ⟶ X) (𝟙 X) 0 ∈ ξ := ξ.split_mem (contractible₁_mem_splitTriangles X)
+
 lemma binaryBiproduct_mem (ξ : ProperClass C) (X₁ X₂ : C) :
     binaryBiproductTriangle X₁ X₂ ∈ ξ :=
   ξ.split_mem (binaryBiproductTriangle_mem_splitTriangles X₁ X₂)
+
 lemma biproduct_mem (ξ : ProperClass C) {T₁ T₂ : Triangle C} (h₁ : T₁ ∈ ξ) (h₂ : T₂ ∈ ξ) :
     biproductTriangle T₁ T₂ ∈ ξ := ξ.biproduct_mem' h₁ h₂
+
 lemma shift_mem (ξ : ProperClass C) {T : Triangle C} (n : ℤ) (h : T ∈ ξ) :
     (Triangle.shiftFunctor C n).obj T ∈ ξ := ξ.shift_mem' n h
+
 lemma shift_mem_iff (ξ : ProperClass C) (T : Triangle C) (n : ℤ) :
     (Triangle.shiftFunctor C n).obj T ∈ ξ ↔ T ∈ ξ :=
   ⟨fun h ↦ ξ.mem_of_iso (ξ.shift_mem (-n) h) ((shiftEquiv (Triangle C) n).unitIso.symm.app T),
    ξ.shift_mem n⟩
+
 lemma baseChange_mem (ξ : ProperClass C) {A B Z E : C} {f : A ⟶ B} {g : B ⟶ Z}
     {h : Z ⟶ A⟦(1 : ℤ)⟧} (ε : E ⟶ Z) (hmem : Triangle.mk f g h ∈ ξ)
     (d : BaseChangeDiagram f g h ε) : Triangle.mk d.f' d.g' (ε ≫ h) ∈ ξ :=
   ξ.baseChange_mem' ε hmem d
+
 lemma cobaseChange_mem (ξ : ProperClass C) {A B Z D : C} {f : A ⟶ B} {g : B ⟶ Z}
     {h : Z ⟶ A⟦(1 : ℤ)⟧} (α : A ⟶ D) (hmem : Triangle.mk f g h ∈ ξ)
     (d : CobaseChangeDiagram f g h α) : Triangle.mk d.f' d.g' (h ≫ α⟦(1 : ℤ)⟧') ∈ ξ :=
   ξ.cobaseChange_mem' α hmem d
+
 lemma saturated (ξ : ProperClass C) {A B Z E : C} {f : A ⟶ B} {g : B ⟶ Z}
     {h : Z ⟶ A⟦(1 : ℤ)⟧} {ε : E ⟶ Z} (hT : Triangle.mk f g h ∈ distTriang C)
     (d : BaseChangeDiagram f g h ε) (hright : Triangle.mk d.δ ε d.ζ ∈ ξ)
@@ -496,6 +532,7 @@ theorem cobaseChange_saturated [IsTriangulated C] (ξ : ProperClass C) :
 /-- Inclusion partial order on proper classes of triangles in `C`. -/
 instance : PartialOrder (ProperClass C) :=
   PartialOrder.lift (fun ξ : ProperClass C ↦ (ξ : Set (Triangle C))) SetLike.coe_injective
+
 lemma le_def {ξ₁ ξ₂ : ProperClass C} : ξ₁ ≤ ξ₂ ↔ ∀ T : Triangle C, T ∈ ξ₁ → T ∈ ξ₂ := Iff.rfl
 
 variable (C) in
@@ -538,15 +575,22 @@ variable (C) in
 instance instOrderBot : OrderBot (ProperClass C) where
   bot := split C
   bot_le ξ _ h := ξ.split_mem ((mem_splitTriangles_iff _).mp h)
+
 /-- `ProperClass.all C` is the top proper class. -/
 instance instOrderTop : OrderTop (ProperClass C) where
   top := all C
   le_top ξ _ h := ξ.distinguished h
+
 @[simp] lemma coe_bot : ((⊥ : ProperClass C) : Set (Triangle C)) = splitTriangles C := rfl
+
 lemma mem_bot_iff (T : Triangle C) : T ∈ (⊥ : ProperClass C) ↔ IsSplitTriangle T := Iff.rfl
+
 lemma split_le (ξ : ProperClass C) : split C ≤ ξ := bot_le
+
 @[simp] lemma coe_top : ((⊤ : ProperClass C) : Set (Triangle C)) = distTriang C := rfl
+
 lemma mem_top_iff (T : Triangle C) : T ∈ (⊤ : ProperClass C) ↔ T ∈ distTriang C := Iff.rfl
+
 lemma le_all (ξ : ProperClass C) : ξ ≤ all C := le_top
 
 end ProperClass
@@ -768,6 +812,7 @@ object satisfying `𝒳`. -/
 
 lemma IsContravariantHomExact.mono {𝒳 𝒴 : ObjectProperty C} (hXY : 𝒳 ≤ 𝒴) {T : Triangle C}
     (h : IsContravariantHomExact 𝒴 T) : IsContravariantHomExact 𝒳 T := fun _ hX ↦ h (hXY _ hX)
+
 lemma IsCovariantHomExact.mono {𝒳 𝒴 : ObjectProperty C} (hXY : 𝒳 ≤ 𝒴) {T : Triangle C}
     (h : IsCovariantHomExact 𝒴 T) : IsCovariantHomExact 𝒳 T := fun _ hX ↦ h (hXY _ hX)
 
@@ -812,11 +857,14 @@ lemma IsCovariantHomExactAt.of_iso {X : C} {T₁ T₂ : Triangle C} (e : T₁ �
 
 lemma IsContravariantHomExact.of_iso {𝒳 : ObjectProperty C} {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂)
     (h : IsContravariantHomExact 𝒳 T₁) : IsContravariantHomExact 𝒳 T₂ := fun _ hX ↦ (h hX).of_iso e
+
 lemma isContravariantHomExact_iff_of_iso {𝒳 : ObjectProperty C} {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂) :
     IsContravariantHomExact 𝒳 T₁ ↔ IsContravariantHomExact 𝒳 T₂ :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 lemma IsCovariantHomExact.of_iso {𝒳 : ObjectProperty C} {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂)
     (h : IsCovariantHomExact 𝒳 T₁) : IsCovariantHomExact 𝒳 T₂ := fun _ hX ↦ (h hX).of_iso e
+
 lemma isCovariantHomExact_iff_of_iso {𝒳 : ObjectProperty C} {T₁ T₂ : Triangle C} (e : T₁ ≅ T₂) :
     IsCovariantHomExact 𝒳 T₁ ↔ IsCovariantHomExact 𝒳 T₂ :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
@@ -1025,15 +1073,20 @@ instance instIsStableUnderRetractsInjective (ξ : ProperClass C) :
 
 lemma projective_of_isZero (ξ : ProperClass C) {Z : C} (hZ : IsZero Z) : ξ.projective Z :=
   (ξ.projective_iff_mor₃_comp_zero Z).mpr fun _ _ _ ↦ hZ.eq_of_src _ _
+
 lemma injective_of_isZero (ξ : ProperClass C) {Z : C} (hZ : IsZero Z) : ξ.injective Z :=
   (ξ.injective_iff_comp_mor₃_zero Z).mpr fun _ _ _ ↦ hZ.eq_of_tgt _ _
+
 lemma zero_mem_projective (ξ : ProperClass C) : ξ.projective (0 : C) :=
   ξ.projective_of_isZero (isZero_zero C)
+
 lemma zero_mem_injective (ξ : ProperClass C) : ξ.injective (0 : C) :=
   ξ.injective_of_isZero (isZero_zero C)
+
 /-- `ξ.projective` contains the zero object of `C`. -/
 instance instContainsZeroProjective (ξ : ProperClass C) : ξ.projective.ContainsZero where
   exists_zero := ⟨0, isZero_zero C, ξ.zero_mem_projective⟩
+
 /-- `ξ.injective` contains the zero object of `C`. -/
 instance instContainsZeroInjective (ξ : ProperClass C) : ξ.injective.ContainsZero where
   exists_zero := ⟨0, isZero_zero C, ξ.zero_mem_injective⟩
@@ -1054,6 +1107,7 @@ lemma biprod_mem_injective (ξ : ProperClass C) {I₁ I₂ : C}
 
 lemma projective_of_retract (ξ : ProperClass C) {P Q : C} (r : Retract P Q)
     (hQ : ξ.projective Q) : ξ.projective P := ξ.projective.prop_of_retract r hQ
+
 lemma injective_of_retract (ξ : ProperClass C) {I J : C} (r : Retract I J)
     (hJ : ξ.injective J) : ξ.injective I := ξ.injective.prop_of_retract r hJ
 
@@ -1087,6 +1141,7 @@ class HasEnoughInjectives (ξ : ProperClass C) : Prop where
 lemma projective_split : (split C).projective = ⊤ := by
   ext P; exact iff_true_intro <| ((split C).projective_iff_mor₃_comp_zero P).mpr fun _ hT _ ↦ by
     rw [hT.2, comp_zero]
+
 /-- For the split proper class, every object is `split`-injective. -/
 lemma injective_split : (split C).injective = ⊤ := by
   ext I; exact iff_true_intro <| ((split C).injective_iff_comp_mor₃_zero I).mpr fun _ hT _ ↦ by
@@ -1096,6 +1151,7 @@ lemma injective_split : (split C).injective = ⊤ := by
 instance instHasEnoughProjectivesSplit : (split C).HasEnoughProjectives where
   exists_triangle X := ⟨X, 0, 𝟙 X, 0, 0, contractible₁_mem_splitTriangles X, by
     rw [projective_split]; trivial⟩
+
 /-- `ProperClass.split C` always has enough `split`-injectives. -/
 instance instHasEnoughInjectivesSplit : (split C).HasEnoughInjectives where
   exists_triangle X := ⟨X, 0, 𝟙 X, 0, 0, contractibleTriangle_mem_splitTriangles X, by

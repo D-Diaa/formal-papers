@@ -80,6 +80,7 @@ theorem isDomain_of_ne_zero {a : R} (ha : a ≠ 0) : IsDomain (NodeAlgebra R a) 
       have h1 : (β.comp φ) x = (β.comp φ) y := by simp [hxy]
       rwa [hβφ, IsScalarTower.coe_toAlgHom'] at h1
   exact hinj.isDomain φ.toRingHom
+
 /-- For `π ≠ 0` in an integral domain `R` and `n : ℕ`, `NodeAlgebra R (π ^ n)` is a domain. -/
 theorem isDomain_pow {π : R} (hπ : π ≠ 0) (n : ℕ) : IsDomain (NodeAlgebra R (π ^ n)) :=
   isDomain_of_ne_zero (pow_ne_zero n hπ)
@@ -118,6 +119,7 @@ theorem originIdeal_eq_map_comap_maximalIdeal {π : R} (hπ : Irreducible π) (a
       rw [← hr, ← map_mul]; simp [← MvPolynomial.algebraMap_eq]
     rw [← sub_add_cancel p (MvPolynomial.C (MvPolynomial.constantCoeff p)), map_add, hC]
     exact add_mem (hvars hX) ((originIdeal π a).mul_mem_left _ (algebraMap_mem_originIdeal π a))
+
 /-- Over a DVR `R` with uniformizer `π` and `1 ≤ n`, `originIdeal π (π ^ n)` is maximal. -/
 theorem isMaximal_originIdeal_pow {π : R} (hπ : Irreducible π) {n : ℕ} (hn : 1 ≤ n) :
     (originIdeal π (π ^ n)).IsMaximal := by
@@ -135,6 +137,7 @@ theorem isIntegral_spec_nodeAlgebra_of_ne_zero {a : R} (ha : a ≠ 0) :
     IsIntegral (Spec (.of (NodeAlgebra R a))) :=
   have := isDomain_of_ne_zero ha
   (affine_isIntegral_iff (.of (NodeAlgebra R a))).mpr inferInstance
+
 /-- For `π ≠ 0` in a domain `R` and `n : ℕ`, `Spec (.of (NodeAlgebra R (π ^ n)))` is integral. -/
 theorem isIntegral_spec_nodeAlgebra_pow {π : R} (hπ : π ≠ 0) (n : ℕ) :
     IsIntegral (Spec (.of (NodeAlgebra R (π ^ n)))) :=
@@ -146,22 +149,27 @@ variable [IsDiscreteValuationRing R] {π : R}
 theorem isRegular_spec_nodeAlgebra_pow_iff (hπ : Irreducible π) (n : ℕ) :
     IsRegular (Spec (.of (NodeAlgebra R (π ^ n)))) ↔ n ≤ 1 :=
   (isRegular_Spec_iff (.of (NodeAlgebra R (π ^ n)))).trans (isRegularRing_pow_iff hπ n)
+
 /-- The closed origin point `o_n = V(π, x, y)` of `Spec (.of (NodeAlgebra R (π ^ n)))` (`1 ≤ n`). -/
 noncomputable def nodeOriginPoint (hπ : Irreducible π) {n : ℕ} (hn : 1 ≤ n) :
     Spec (.of (NodeAlgebra R (π ^ n))) :=
   (⟨originIdeal π (π ^ n), (isMaximal_originIdeal_pow hπ hn).isPrime⟩ :
     PrimeSpectrum (NodeAlgebra R (π ^ n)))
+
 /-- Definitional unfolding of `nodeOriginPoint hπ hn`. -/
 theorem nodeOriginPoint_def (hπ : Irreducible π) {n : ℕ} (hn : 1 ≤ n) : nodeOriginPoint hπ hn =
     (⟨originIdeal π (π ^ n), (isMaximal_originIdeal_pow hπ hn).isPrime⟩ : PrimeSpectrum _) := rfl
+
 /-- The underlying prime ideal of `nodeOriginPoint hπ hn` is `originIdeal π (π ^ n)`. -/
 @[simp, grind =] theorem asIdeal_nodeOriginPoint (hπ : Irreducible π) {n : ℕ} (hn : 1 ≤ n) :
     (nodeOriginPoint hπ hn).asIdeal = originIdeal π (π ^ n) := rfl
+
 /-- For `1 ≤ n`, `{nodeOriginPoint hπ hn}` is closed in `Spec (.of (NodeAlgebra R (π ^ n)))`. -/
 theorem isClosed_singleton_nodeOriginPoint (hπ : Irreducible π) {n : ℕ} (hn : 1 ≤ n) :
     IsClosed ({nodeOriginPoint hπ hn} : Set (Spec (.of (NodeAlgebra R (π ^ n))))) :=
   (PrimeSpectrum.isClosed_singleton_iff_isMaximal (nodeOriginPoint hπ hn)).mpr
     (isMaximal_originIdeal_pow hπ hn)
+
 /-- On `Spec (.of (NodeAlgebra R (π ^ n)))` (`1 ≤ n`), `D(x) ∪ D(y) = {nodeOriginPoint hπ hn}ᶜ`. -/
 theorem coe_iSup_basicOpen_coord_eq_compl_nodeOriginPoint (hπ : Irreducible π) {n : ℕ}
     (hn : 1 ≤ n) : ((⨆ i, PrimeSpectrum.basicOpen (coord (π ^ n) i) :
@@ -180,6 +188,7 @@ theorem coe_iSup_basicOpen_coord_eq_compl_nodeOriginPoint (hπ : Irreducible π)
     have hle : originIdeal π (π ^ n) ≤ p.asIdeal := originIdeal_def π _ ▸ Ideal.span_le.mpr
       (by rintro _ (rfl | rfl | rfl) <;> [exact hπP; exact hall 0; exact hall 1])
     exact ((isMaximal_originIdeal_pow hπ hn).eq_of_le p.isPrime.ne_top hle).symm
+
 /-- For `2 ≤ n`, `(Spec (.of (NodeAlgebra R (π ^ n)))).regularLocusᶜ = {nodeOriginPoint hπ _}`. -/
 theorem compl_regularLocus_spec_nodeAlgebra_pow (hπ : Irreducible π) {n : ℕ} (hn : 2 ≤ n) :
     (Spec (.of (NodeAlgebra R (π ^ n)))).regularLocusᶜ = {nodeOriginPoint hπ (by omega)} := by
@@ -189,6 +198,7 @@ theorem compl_regularLocus_spec_nodeAlgebra_pow (hπ : Irreducible π) {n : ℕ}
     isRegularLocalRing_localization_iff_ne hπ hn p.asIdeal, not_ne_iff,
     ← originIdeal_eq_map_comap_maximalIdeal hπ (π ^ n), Set.mem_singleton_iff]
   exact ⟨fun h ↦ PrimeSpectrum.ext h, fun h ↦ congrArg PrimeSpectrum.asIdeal h⟩
+
 /-- For `2 ≤ n`, the regular locus of `Spec (.of (NodeAlgebra R (π ^ n)))` equals `D(x) ∪ D(y)`. -/
 theorem regularLocus_spec_nodeAlgebra_pow (hπ : Irreducible π) {n : ℕ} (hn : 2 ≤ n) :
     (Spec (.of (NodeAlgebra R (π ^ n)))).regularLocus =
@@ -196,6 +206,7 @@ theorem regularLocus_spec_nodeAlgebra_pow (hπ : Irreducible π) {n : ℕ} (hn :
         (Spec (.of (NodeAlgebra R (π ^ n)))).Opens) : Set _) := by
   rw [coe_iSup_basicOpen_coord_eq_compl_nodeOriginPoint hπ (by omega),
     ← compl_regularLocus_spec_nodeAlgebra_pow hπ hn, compl_compl]
+
 /-- For every `n : ℕ`, `(Spec (.of (NodeAlgebra R (π ^ n)))).regularLocus` is Zariski open. -/
 theorem isOpen_regularLocus_spec_nodeAlgebra_pow (hπ : Irreducible π) (n : ℕ) :
     IsOpen (Spec (.of (NodeAlgebra R (π ^ n)))).regularLocus := by
@@ -230,11 +241,13 @@ private noncomputable def projIdealSheafIso {A : Type u} [CommRing A] (I : Ideal
               Category.id_comp])
         (by rw [Category.assoc, C.blowupLift_blowupToBase, projReesAlgebraLift_toSpecZero]
             exact hCart₂) }
+
 private lemma projIdealSheafIso_hom_blowupToBase {A : Type u} [CommRing A] (I : Ideal A) :
     (projIdealSheafIso I).hom ≫ (Scheme.IdealSheafData.ofIdealTop
       (I.map (Scheme.ΓSpecIso (.of A)).inv.hom)).blowupToBase =
       Proj.toSpecZero (grade I) ≫ Spec.map (gradeZeroEquiv I).toCommRingCatIso.hom :=
   Scheme.IdealSheafData.blowupLift_blowupToBase _ _ _
+
 private lemma disjoint_support_ofIdealTop_of_disjoint_zeroLocus {A : Type u} [CommRing A]
     {I : Ideal A} {U : (Spec (.of A)).Opens}
     (hdisj : Disjoint (α := Set (PrimeSpectrum A)) (U : Set (Spec (.of A)))
@@ -258,6 +271,7 @@ private lemma disjoint_support_ofIdealTop_of_disjoint_zeroLocus {A : Type u} [Co
   refine Set.disjoint_left.mp hdisj hpU fun r hr ↦ ?_
   change Ideal.Quotient.mk I r ∈ z.asIdeal
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr hr]; exact z.asIdeal.zero_mem
+
 private lemma isModification_originIdeal_blowup {R : Type u} [CommRing R] [IsDomain R] {π b : R}
     (hb : b ≠ 0) :
     IsModification (Proj.toSpecZero (grade (originIdeal π b)) ≫
@@ -296,34 +310,42 @@ noncomputable def nodeOriginBlowupMulProj (π a : R) :
     Proj (grade (originIdeal π (π ^ 2 * a))) ⟶ Spec (.of (NodeAlgebra R (π ^ 2 * a))) :=
   Proj.toSpecZero (grade (originIdeal π (π ^ 2 * a))) ≫
     Spec.map (gradeZeroEquiv (originIdeal π (π ^ 2 * a))).toCommRingCatIso.hom
+
 /-- Definitional unfolding of `nodeOriginBlowupMulProj π a`. -/
 theorem nodeOriginBlowupMulProj_def (π a : R) : nodeOriginBlowupMulProj π a =
     Proj.toSpecZero (grade (originIdeal π (π ^ 2 * a))) ≫
       Spec.map (gradeZeroEquiv (originIdeal π (π ^ 2 * a))).toCommRingCatIso.hom := rfl
+
 /-- Affine Rees blowup projection `β_n` of `x y = π ^ (n + 2)` along `(π, x, y)`. -/
 noncomputable def nodeOriginBlowupProj (π : R) (n : ℕ) :
     Proj (grade (originIdeal π (π ^ (n + 2)))) ⟶ Spec (.of (NodeAlgebra R (π ^ (n + 2)))) :=
   Proj.toSpecZero (grade (originIdeal π (π ^ (n + 2)))) ≫
     Spec.map (gradeZeroEquiv (originIdeal π (π ^ (n + 2)))).toCommRingCatIso.hom
+
 /-- Definitional unfolding of `nodeOriginBlowupProj π n`. -/
 theorem nodeOriginBlowupProj_def (π : R) (n : ℕ) : nodeOriginBlowupProj π n =
     Proj.toSpecZero (grade (originIdeal π (π ^ (n + 2)))) ≫
       Spec.map (gradeZeroEquiv (originIdeal π (π ^ (n + 2)))).toCommRingCatIso.hom := rfl
+
 /-- `nodeOriginBlowupMulProj π a` followed by `Spec (algebraMap R _)` is `blowupToSpec π a`. -/
 @[reassoc (attr := simp)]
 theorem nodeOriginBlowupMulProj_comp_spec_algebraMap (π a : R) : nodeOriginBlowupMulProj π a ≫
     Spec.map (CommRingCat.ofHom (algebraMap R _)) = blowupToSpec π a := by
   rw [blowupToSpec_def, nodeOriginBlowupMulProj_def, Category.assoc]
+
 /-- `nodeOriginBlowupMulProj π a` is proper over any commutative ring `R`. -/
 instance isProper_nodeOriginBlowupMulProj (π a : R) : IsProper (nodeOriginBlowupMulProj π a) :=
   isProper_blowup π (π ^ 2 * a)
+
 /-- `nodeOriginBlowupProj π n` is proper over any commutative ring `R`. -/
 instance isProper_nodeOriginBlowupProj (π : R) (n : ℕ) : IsProper (nodeOriginBlowupProj π n) :=
   isProper_blowup π (π ^ (n + 2))
+
 /-- Over a domain `R` with `π ≠ 0` and `a ≠ 0`, `nodeOriginBlowupMulProj π a` is a modification. -/
 theorem isModification_nodeOriginBlowupMulProj [IsDomain R] {π a : R} (hπ : π ≠ 0) (ha : a ≠ 0) :
     IsModification (nodeOriginBlowupMulProj π a) :=
   isModification_originIdeal_blowup (mul_ne_zero (pow_ne_zero 2 hπ) ha)
+
 /-- Over a domain `R` with `π ≠ 0`, `nodeOriginBlowupProj π n` is a modification. -/
 theorem isModification_nodeOriginBlowupProj [IsDomain R] {π : R} (hπ : π ≠ 0) (n : ℕ) :
     IsModification (nodeOriginBlowupProj π n) :=
@@ -339,10 +361,12 @@ theorem isIso_morphismRestrict_of_subset_regularLocus_nodeOriginBlowupProj (hπ 
   IsZariskiLocalAtTarget.restrict_of_le (MorphismProperty.isomorphisms Scheme)
     (isIso_morphismRestrict_iSup_basicOpen_coord π (π ^ (n + 2)))
     (hW.trans_eq (regularLocus_spec_nodeAlgebra_pow hπ (by omega)))
+
 /-- The coordinate charts `Spec (.of (NodeAlgebra R π))` of the origin blowup are regular. -/
 theorem isRegular_spec_nodeAlgebra_uniformizer (hπ : Irreducible π) :
     IsRegular (Spec (.of (NodeAlgebra R π))) := by
   have h1 := (isRegular_spec_nodeAlgebra_pow_iff hπ 1).mpr le_rfl; rwa [pow_one] at h1
+
 /-- `Proj (grade (originIdeal π (π ^ (n + 2))))` is regular iff `n ≤ 1`. -/
 theorem isRegular_proj_originIdeal_iff (hπ : Irreducible π) (n : ℕ) :
     IsRegular (Proj (grade (originIdeal π (π ^ (n + 2))))) ↔ n ≤ 1 := by
@@ -354,6 +378,7 @@ theorem isRegular_proj_originIdeal_iff (hπ : Irreducible π) (n : ℕ) :
   rw [isRegular_iff_forall_stalk]
   exact ⟨fun ⟨_, h⟩ ↦ (isRegularLocalRing_stalk_blowup_iff n hπ).mp h,
     fun hn ↦ ⟨inferInstance, (isRegularLocalRing_stalk_blowup_iff n hπ).mpr hn⟩⟩
+
 /-- `nodeOriginBlowupProj π n` is a strong resolution iff `n ≤ 1`. -/
 theorem isStrongResolution_nodeOriginBlowupProj_iff (hπ : Irreducible π) (n : ℕ) :
     IsStrongResolution (nodeOriginBlowupProj π n) ↔ n ≤ 1 := by
@@ -361,14 +386,17 @@ theorem isStrongResolution_nodeOriginBlowupProj_iff (hπ : Irreducible π) (n : 
   exact ⟨fun ⟨⟨_, hn⟩, _⟩ ↦ hn, fun hn ↦
     ⟨⟨isModification_nodeOriginBlowupProj hπ.ne_zero n, hn⟩, fun _ hW ↦
       isIso_morphismRestrict_of_subset_regularLocus_nodeOriginBlowupProj hπ n hW⟩⟩
+
 /-- `nodeOriginBlowupProj π 0` is a strong resolution of `x y = π ^ 2`. -/
 theorem isStrongResolution_nodeOriginBlowupProj_zero (hπ : Irreducible π) :
     IsStrongResolution (nodeOriginBlowupProj π 0) :=
   (isStrongResolution_nodeOriginBlowupProj_iff hπ 0).mpr (Nat.zero_le 1)
+
 /-- `nodeOriginBlowupProj π 1` is a strong resolution of `x y = π ^ 3`. -/
 theorem isStrongResolution_nodeOriginBlowupProj_one (hπ : Irreducible π) :
     IsStrongResolution (nodeOriginBlowupProj π 1) :=
   (isStrongResolution_nodeOriginBlowupProj_iff hπ 1).mpr le_rfl
+
 /-- For `2 ≤ n`, `(Proj (grade (originIdeal π (π ^ 2 * π ^ n)))).regularLocusᶜ` is the base-chart
 origin singleton `{blowupBaseChartOrigin hπ0 ha}`. -/
 theorem compl_regularLocus_proj_originIdeal (hπ : Irreducible π) {n : ℕ} (hn : 2 ≤ n)
@@ -388,9 +416,11 @@ inductive IsBlowupTower : ℕ → ∀ {Y X : Scheme.{u}}, (Y ⟶ X) → Prop
   | succ {k : ℕ} {Y X : Scheme.{u}} (C : X.IdealSheafData) (g : Y ⟶ C.blowup)
       [IsModification C.blowupToBase] (hg : IsBlowupTower k g) :
       IsBlowupTower (k + 1) (g ≫ C.blowupToBase)
+
 /-- A morphism `f : Y ⟶ X` is a `0`-step blowup tower if and only if `f` is an isomorphism. -/
 @[simp, grind =] theorem isBlowupTower_zero_iff {Y X : Scheme.{u}} (f : Y ⟶ X) :
     IsBlowupTower 0 f ↔ IsIso f := ⟨fun h ↦ by cases h; infer_instance, fun _ ↦ .zero f⟩
+
 /-- A morphism `f : Y ⟶ X` is a `(k + 1)`-step blowup tower if and only if it factors as a
 `k`-step blowup tower `g : Y ⟶ C.blowup` followed by a modification blowup `C.blowupToBase`. -/
 @[grind =] theorem isBlowupTower_succ_iff {k : ℕ} {Y X : Scheme.{u}} (f : Y ⟶ X) :
@@ -399,20 +429,24 @@ inductive IsBlowupTower : ℕ → ∀ {Y X : Scheme.{u}}, (Y ⟶ X) → Prop
         IsModification C.blowupToBase ∧ IsBlowupTower k g ∧ f = g ≫ C.blowupToBase := by
   refine ⟨fun h ↦ ?_, fun ⟨C, g, hmod, hg, hfg⟩ ↦ hfg ▸ @IsBlowupTower.succ _ _ _ C g hmod hg⟩
   cases h with | succ C g hg => exact ⟨C, g, inferInstance, hg, rfl⟩
+
 /-- The identity morphism `𝟙 X` is a `0`-step blowup tower on any scheme `X`. -/
 theorem IsBlowupTower.id (X : Scheme.{u}) : IsBlowupTower 0 (𝟙 X) := .zero (𝟙 X)
+
 /-- Every morphism in `IsBlowupTower k f` is a proper birational modification. -/
 theorem IsBlowupTower.isModification {k : ℕ} {Y X : Scheme.{u}} {f : Y ⟶ X}
     (hf : IsBlowupTower k f) : IsModification f := by
   induction hf with
   | zero _ => infer_instance
   | succ _ g _ ih => have : IsModification g := ih; infer_instance
+
 /-- Precomposing a `k`-step blowup tower with a source isomorphism preserves `IsBlowupTower k`. -/
 theorem IsBlowupTower.comp_iso_left {k : ℕ} {Z Y X : Scheme.{u}} (e : Z ⟶ Y) [IsIso e]
     {f : Y ⟶ X} (hf : IsBlowupTower k f) : IsBlowupTower k (e ≫ f) := by
   induction hf generalizing Z with
   | zero f => exact .zero (e ≫ f)
   | succ C g _ ih => rw [← Category.assoc]; exact .succ C (e ≫ g) (ih e)
+
 private noncomputable def blowupComapInvIso {X Z : Scheme.{u}} (C : X.IdealSheafData)
     (e : X ⟶ Z) [IsIso e] : C.blowup ≅ (C.comap (inv e)).blowup := by
   let C' : Z.IdealSheafData := C.comap (inv e)
@@ -442,10 +476,12 @@ private noncomputable def blowupComapInvIso {X Z : Scheme.{u}} (C : X.IdealSheaf
               reassoc_of% (C.blowupLift_blowupToBase (C'.blowupToBase ≫ inv e) hCart₂),
               IsIso.inv_hom_id, Category.comp_id]
             exact C'.isEffectiveCartier_comap_blowupToBase) }
+
 private lemma blowupComapInvIso_hom_blowupToBase {X Z : Scheme.{u}} (C : X.IdealSheafData)
     (e : X ⟶ Z) [IsIso e] :
     (blowupComapInvIso C e).hom ≫ (C.comap (inv e)).blowupToBase = C.blowupToBase ≫ e :=
   Scheme.IdealSheafData.blowupLift_blowupToBase _ _ _
+
 /-- Postcomposing a `k`-step blowup tower with a target isomorphism preserves `IsBlowupTower k`. -/
 theorem IsBlowupTower.comp_iso_right {k : ℕ} {Y X Z : Scheme.{u}} {f : Y ⟶ X}
     (hf : IsBlowupTower k f) (e : X ⟶ Z) [IsIso e] : IsBlowupTower k (f ≫ e) := by
@@ -460,6 +496,7 @@ theorem IsBlowupTower.comp_iso_right {k : ℕ} {Y X Z : Scheme.{u}} {f : Y ⟶ X
       rw [h1]; infer_instance
     rw [Category.assoc, ← hcomm, ← Category.assoc]
     exact .succ C' (g ≫ (blowupComapInvIso C e).hom) (ih (blowupComapInvIso C e).hom)
+
 /-- Composing `k`-step and `m`-step blowup towers yields a `(k + m)`-step blowup tower. -/
 theorem IsBlowupTower.comp {k m : ℕ} {Z Y X : Scheme.{u}} {g : Z ⟶ Y} {f : Y ⟶ X}
     (hg : IsBlowupTower k g) (hf : IsBlowupTower m f) :
@@ -467,10 +504,12 @@ theorem IsBlowupTower.comp {k m : ℕ} {Z Y X : Scheme.{u}} {g : Z ⟶ Y} {f : Y
   induction hf generalizing Z k with
   | zero f => rw [Nat.add_zero]; exact hg.comp_iso_right f
   | succ C h _ ih => rw [← Category.assoc, ← Nat.add_assoc]; exact .succ C (g ≫ h) (ih hg)
+
 /-- Any single modification blowup `C.blowupToBase` is a `1`-step blowup tower. -/
 theorem isBlowupTower_one_blowupToBase {X : Scheme.{u}} (C : X.IdealSheafData)
     [IsModification C.blowupToBase] : IsBlowupTower 1 C.blowupToBase := by
   simpa only [Category.id_comp] using IsBlowupTower.succ C (𝟙 C.blowup) (.zero (𝟙 C.blowup))
+
 private lemma isBlowupTower_one_originIdeal {R : Type u} [CommRing R] [IsDomain R] {π b : R}
     (hb : b ≠ 0) :
     IsBlowupTower 1 (Proj.toSpecZero (grade (originIdeal π b)) ≫
@@ -486,10 +525,12 @@ private lemma isBlowupTower_one_originIdeal {R : Type u} [CommRing R] [IsDomain 
   have : IsModification C.blowupToBase := by rw [← hinv]; infer_instance
   rw [← projIdealSheafIso_hom_blowupToBase]
   exact .succ C (projIdealSheafIso (originIdeal π b)).hom (.zero _)
+
 /-- Over a domain `R` (`π ≠ 0`, `a ≠ 0`), `nodeOriginBlowupMulProj π a` has `IsBlowupTower 1`. -/
 theorem isBlowupTower_one_nodeOriginBlowupMulProj {R : Type u} [CommRing R] [IsDomain R] {π a : R}
     (hπ : π ≠ 0) (ha : a ≠ 0) : IsBlowupTower 1 (nodeOriginBlowupMulProj π a) :=
   isBlowupTower_one_originIdeal (mul_ne_zero (pow_ne_zero 2 hπ) ha)
+
 /-- Over a domain `R` with `π ≠ 0`, `nodeOriginBlowupProj π n` has `IsBlowupTower 1`. -/
 theorem isBlowupTower_one_nodeOriginBlowupProj {R : Type u} [CommRing R] [IsDomain R] {π : R}
     (hπ : π ≠ 0) (n : ℕ) : IsBlowupTower 1 (nodeOriginBlowupProj π n) :=
@@ -502,11 +543,13 @@ private inductive IsBlowupTowerAway :
       (hdisj : Disjoint (U : Set X) (C.support : Set X)) [IsModification C.blowupToBase]
       (hg : IsBlowupTowerAway k (C.blowupToBase ⁻¹ᵁ U) g) :
       IsBlowupTowerAway (k + 1) U (g ≫ C.blowupToBase)
+
 private lemma IsBlowupTowerAway.toIsBlowupTower {k : ℕ} {Y X : Scheme.{u}} {U : X.Opens}
     {f : Y ⟶ X} (h : IsBlowupTowerAway k U f) : IsBlowupTower k f := by
   induction h with
   | zero _ f => exact .zero f
   | succ _ C g _ _ ih => exact .succ C g ih
+
 private lemma IsBlowupTowerAway.isIso_morphismRestrict {k : ℕ} {Y X : Scheme.{u}} {U : X.Opens}
     {f : Y ⟶ X} (h : IsBlowupTowerAway k U f) : IsIso (f ∣_ U) := by
   induction h with
@@ -514,6 +557,7 @@ private lemma IsBlowupTowerAway.isIso_morphismRestrict {k : ℕ} {Y X : Scheme.{
   | succ U C _ hdisj _ ih =>
     rw [morphismRestrict_comp]
     exact IsIso.comp_isIso' ih (C.isIso_blowupToBase_restrict_of_disjoint_support hdisj)
+
 private lemma IsBlowupTowerAway.comp_iso_right_of_le {k : ℕ} {Z X₀ : Scheme.{u}} {V₀ : X₀.Opens}
     {h : Z ⟶ X₀} (hh : IsBlowupTowerAway k V₀ h) {W₀ : Scheme.{u}} {U₀ : W₀.Opens}
     (e : X₀ ⟶ W₀) [IsIso e] (hle : e ⁻¹ᵁ U₀ ≤ V₀) : IsBlowupTowerAway k U₀ (h ≫ e) := by
@@ -537,6 +581,7 @@ private lemma IsBlowupTowerAway.comp_iso_right_of_le {k : ℕ} {Z X₀ : Scheme.
     rw [Category.assoc, ← hcomm, ← Category.assoc]
     exact .succ U₀ C₁' (g₁ ≫ (blowupComapInvIso C₁ e).hom) hdisj₁'
       (ih (blowupComapInvIso C₁ e).hom hle₁)
+
 private lemma IsBlowupTowerAway.exists_extension {k : ℕ} {U B Y : Scheme.{u}}
     (j : U ⟶ B) [IsOpenImmersion j] [IsLocallyNoetherian B] [IrreducibleSpace B]
     (V : B.Opens) [Nonempty V] (hcov : j.opensRange ⊔ V = ⊤)
@@ -581,11 +626,13 @@ theorem isStrongResolution_id_spec_nodeAlgebra_pow_of_le_one (hπ : Irreducible 
     (hn : n ≤ 1) : IsStrongResolution (𝟙 (Spec (.of (NodeAlgebra R (π ^ n))))) :=
   have := (isRegular_spec_nodeAlgebra_pow_iff hπ n).mpr hn
   IsStrongResolution.of_isIso (𝟙 _)
+
 private def HasBlowupTowerNodalAux (a : R) (k : ℕ) : Prop :=
   ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of (NodeAlgebra R a))), IsRegular Y ∧
     IsBlowupTowerAway k
       (⨆ i, PrimeSpectrum.basicOpen (coord a i) : (Spec (.of (NodeAlgebra R a))).Opens) f ∧
     AtWorstNodalOfRelativeDimensionOne (f ≫ Spec.map (CommRingCat.ofHom (algebraMap R _)))
+
 private lemma hasBlowupTowerNodalAux_step (hπ : Irreducible π) {a : R} {k : ℕ} (ha_ne : a ≠ 0)
     (h : HasBlowupTowerNodalAux a k) : HasBlowupTowerNodalAux (π ^ 2 * a) (k + 1) := by
   obtain ⟨Y, f, hregY, hf, hnodal⟩ := h
@@ -665,6 +712,7 @@ private lemma hasBlowupTowerNodalAux_step (hπ : Irreducible π) {a : R} {k : �
       rw [Scheme.Hom.isoOpensRange_hom_ι_assoc, ← hpb.w_assoc, blowupBaseChartι_blowupToSpec]
       exact hnodal
   exact ⟨Y', f' ≫ nodeOriginBlowupMulProj π a, hregY', hcomp_mul, hnodal_mul⟩
+
 private lemma hasBlowupTowerNodalAux_pow (hπ : Irreducible π) :
     ∀ n : ℕ, HasBlowupTowerNodalAux (π ^ n) (n / 2)
   | 0 => have := (isRegular_spec_nodeAlgebra_pow_iff hπ 0).mpr (Nat.zero_le 1)
@@ -677,6 +725,7 @@ private lemma hasBlowupTowerNodalAux_pow (hπ : Irreducible π) :
     rw [pow_add, mul_comm, Nat.add_div_right n two_pos]
     exact hasBlowupTowerNodalAux_step hπ (pow_ne_zero n hπ.ne_zero)
       (hasBlowupTowerNodalAux_pow hπ n)
+
 /-- Every `Spec (.of (NodeAlgebra R (π ^ n)))` admits an `⌊n / 2⌋`-step blowup strong resolution
 that remains at worst nodal of relative dimension one over `Spec (.of R)`. -/
 theorem exists_nodal_strongResolution_nodeAlgebra_pow (hπ : Irreducible π) (n : ℕ) :
@@ -697,6 +746,7 @@ theorem exists_nodal_strongResolution_nodeAlgebra_pow (hπ : Irreducible π) (n 
           IsZariskiLocalAtTarget.restrict_of_le (MorphismProperty.isomorphisms Scheme)
             hf.isIso_morphismRestrict
             (hW.trans_eq (regularLocus_spec_nodeAlgebra_pow hπ (by omega))) }
+
 /-- **Iterated Origin-Blowup Strong Resolution of $A_{n-1}$ Double Points**: every
 `Spec (.of (NodeAlgebra R (π ^ n)))` admits an `⌊n / 2⌋`-step blowup strong resolution. -/
 theorem exists_blowupTower_strongResolution_nodeAlgebra_pow (hπ : Irreducible π) (n : ℕ) :
@@ -704,6 +754,7 @@ theorem exists_blowupTower_strongResolution_nodeAlgebra_pow (hπ : Irreducible �
       IsStrongResolution f ∧ IsBlowupTower (n / 2) f :=
   let ⟨Y, f, hf, htower, _⟩ := exists_nodal_strongResolution_nodeAlgebra_pow hπ n
   ⟨Y, f, hf, htower⟩
+
 /-- Every `Spec (.of (NodeAlgebra R (π ^ n)))` admits a strong resolution of singularities. -/
 theorem admitsStrongResolution_spec_nodeAlgebra_pow (hπ : Irreducible π) (n : ℕ) :
     AdmitsStrongResolution (Spec (.of (NodeAlgebra R (π ^ n)))) :=
@@ -718,38 +769,47 @@ section Witnesses
 scoped instance instIsDiscreteValuationRingRatPolyLocX : IsDiscreteValuationRing ratPolyLocX := by
   rw [TauCeti.IsRegularLocalRing.isDiscreteValuationRing_iff_ringKrullDim_eq_one,
     ← IsRegularLocalRing.spanFinrank_maximalIdeal, spanFinrank_maximalIdeal_ratPolyLocX]; rfl
+
 /-- The canonical uniformizer `T := algebraMap ℚ[X] ratPolyLocX Polynomial.X` of `ratPolyLocX`. -/
 noncomputable def ratPolyUniformizer : ratPolyLocX := algebraMap ℚ[X] ratPolyLocX Polynomial.X
+
 /-- Definitional unfolding of `ratPolyUniformizer` as `algebraMap ℚ[X] ratPolyLocX Polynomial.X`. -/
 theorem ratPolyUniformizer_def :
     ratPolyUniformizer = algebraMap ℚ[X] ratPolyLocX Polynomial.X := rfl
+
 /-- `ratPolyUniformizer` is an irreducible element (uniformizer) of `ratPolyLocX`. -/
 theorem irreducible_ratPolyUniformizer : Irreducible ratPolyUniformizer := by
   rw [IsDiscreteValuationRing.irreducible_iff_uniformizer]
   refine Localization.AtPrime.map_eq_maximalIdeal.symm.trans ?_
   exact (congrArg (Ideal.map (algebraMap ℚ[X] ratPolyLocX)) ratPolyOriginPrime_def).trans <| by
     rw [Ideal.map_span, Set.image_singleton, ratPolyUniformizer_def]
+
 /-- Over `ℚ[T]_{(T)}`, a single origin blowup strongly resolves `x y = T ^ 2`. -/
 theorem isStrongResolution_nodeOriginBlowupProj_ratPolyUniformizer_zero :
     IsStrongResolution (nodeOriginBlowupProj ratPolyUniformizer 0) :=
   isStrongResolution_nodeOriginBlowupProj_zero irreducible_ratPolyUniformizer
+
 /-- Over `ℚ[T]_{(T)}`, a single origin blowup strongly resolves `x y = T ^ 3`. -/
 theorem isStrongResolution_nodeOriginBlowupProj_ratPolyUniformizer_one :
     IsStrongResolution (nodeOriginBlowupProj ratPolyUniformizer 1) :=
   isStrongResolution_nodeOriginBlowupProj_one irreducible_ratPolyUniformizer
+
 /-- Over `ℚ[T]_{(T)}`, the thickness-`4` nodal scheme `x y = T ^ 4` is not regular. -/
 theorem not_isRegular_spec_nodeAlgebra_ratPolyUniformizer_four :
     ¬ IsRegular (Spec (.of (NodeAlgebra ratPolyLocX (ratPolyUniformizer ^ 4)))) := by
   rw [isRegular_spec_nodeAlgebra_pow_iff irreducible_ratPolyUniformizer 4]; omega
+
 /-- Over `ℚ[T]_{(T)}`, the single origin blowup of `x y = T ^ 4` is not a regular scheme. -/
 theorem not_isRegular_proj_originIdeal_ratPolyUniformizer_four :
     ¬ IsRegular (Proj (grade (originIdeal ratPolyUniformizer (ratPolyUniformizer ^ 4)))) := by
   change ¬ IsRegular (Proj (grade (originIdeal ratPolyUniformizer (ratPolyUniformizer ^ (2 + 2)))))
   rw [isRegular_proj_originIdeal_iff irreducible_ratPolyUniformizer 2]; omega
+
 /-- Over `ℚ[T]_{(T)}`, a single origin blowup does not resolve `x y = T ^ 4`. -/
 theorem not_isStrongResolution_nodeOriginBlowupProj_ratPolyUniformizer_two :
     ¬ IsStrongResolution (nodeOriginBlowupProj ratPolyUniformizer 2) := by
   rw [isStrongResolution_nodeOriginBlowupProj_iff irreducible_ratPolyUniformizer 2]; omega
+
 /-- On the blowup of `x y = T ^ 2 * T ^ 2`, the stalk at `blowupBaseChartOrigin` is non-regular. -/
 theorem not_isRegularLocalRing_stalk_blowupBaseChartOrigin_ratPolyUniformizer_four :
     ¬ IsRegularLocalRing ((Proj (grade (originIdeal ratPolyUniformizer
@@ -759,6 +819,7 @@ theorem not_isRegularLocalRing_stalk_blowupBaseChartOrigin_ratPolyUniformizer_fo
         (Ideal.pow_mem_of_mem _ irreducible_ratPolyUniformizer.not_isUnit 2 two_pos))) := by
   rw [isRegularLocalRing_stalk_blowupBaseChartOrigin_iff irreducible_ratPolyUniformizer]
   omega
+
 private lemma nontrivial_spec_nodeAlgebra_ratPolyUniformizer_pow {n : ℕ} (hn : 1 ≤ n) :
     Nontrivial (Spec (.of (NodeAlgebra ratPolyLocX (ratPolyUniformizer ^ n)))) := by
   have : IsDomain (NodeAlgebra ratPolyLocX (ratPolyUniformizer ^ n)) :=
@@ -773,10 +834,12 @@ private lemma nontrivial_spec_nodeAlgebra_ratPolyUniformizer_pow {n : ℕ} (hn :
     mem_nonZeroDivisors_iff_ne_zero.mp (coord_mem_nonZeroDivisors
       (mem_nonZeroDivisors_of_ne_zero (pow_ne_zero n irreducible_ratPolyUniformizer.ne_zero)) 0)
   exact hc0 (Ideal.mem_bot.mp (hId.symm ▸ coord_mem_originIdeal _ _ 0))
+
 /-- `Spec (.of (NodeAlgebra ratPolyLocX (ratPolyUniformizer ^ 4)))` is nontrivial. -/
 scoped instance instNontrivialSpecNodeAlgebraRatPolyUniformizerFour :
     Nontrivial (Spec (.of (NodeAlgebra ratPolyLocX (ratPolyUniformizer ^ 4)))) :=
   nontrivial_spec_nodeAlgebra_ratPolyUniformizer_pow (by omega)
+
 /-- `x y = T ^ 4` over `ℚ[T]_{(T)}` is nontrivial, non-regular, unresolved in `1` step, and resolved
 in `2` blowup steps. -/
 theorem exists_two_step_blowupTower_strongResolution_ratPolyUniformizer_four :
@@ -788,6 +851,7 @@ theorem exists_two_step_blowupTower_strongResolution_ratPolyUniformizer_four :
   ⟨inferInstance, not_isRegular_spec_nodeAlgebra_ratPolyUniformizer_four,
     not_isStrongResolution_nodeOriginBlowupProj_ratPolyUniformizer_two,
     exists_blowupTower_strongResolution_nodeAlgebra_pow irreducible_ratPolyUniformizer 4⟩
+
 /-- Positive nontrivial witness: a `1`-step blowup tower that is not a `0`-step blowup tower. -/
 theorem exists_nontrivial_isBlowupTower_one_not_zero :
     ∃ (Y X : Scheme.{0}) (f : Y ⟶ X),
@@ -805,6 +869,7 @@ theorem exists_nontrivial_isBlowupTower_one_not_zero :
   have : IsRegular X := IsStrongResolution.isRegular_of_isIso f
   exact ((isRegular_spec_nodeAlgebra_pow_iff irreducible_ratPolyUniformizer 2).mp this).not_gt
     (by omega)
+
 /-- Negative nontrivial witness: `affineLinePuncturedRatι` is not a `k`-step blowup tower. -/
 theorem exists_nontrivial_not_isBlowupTower :
     ∃ (Y X : Scheme.{0}) (f : Y ⟶ X),

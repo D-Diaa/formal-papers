@@ -115,12 +115,16 @@ theorem map_def :
 
 @[simp, grind =]
 theorem map_inl (x : X) : map u v w hf hg (inl f g x) = inl f' g' (v x) := (rfl)
+
 @[simp, grind =]
 theorem map_inr (y : Y) : map u v w hf hg (inr f g y) = inr f' g' (w y) := (rfl)
+
 @[simp, grind =]
 theorem map_mkCyl (p : I × A) : map u v w hf hg (mkCyl f g p) = mkCyl f' g' (p.1, u p.2) := (rfl)
+
 @[simp, grind =]
 theorem map_comp_inl : (map u v w hf hg).comp (inl f g) = (inl f' g').comp v := (rfl)
+
 @[simp, grind =]
 theorem map_comp_inr : (map u v w hf hg).comp (inr f g) = (inr f' g').comp w := (rfl)
 
@@ -256,16 +260,22 @@ private lemma comp_homotopic_id_of_toFun_comp (e : X ≃ₕ Y) {g : C(Y, X)}
     (ContinuousMap.Homotopic.refl e.toFun)).trans e.left_inv
 
 private def quarterReparam (t : I) : I := Set.projIcc (0 : ℝ) 1 zero_le_one (4 * (t : ℝ) - 1)
+
 private lemma continuous_quarterReparam : Continuous quarterReparam :=
   continuous_projIcc.comp ((continuous_const.mul continuous_subtype_val).sub continuous_const)
+
 private lemma quarterReparam_zero : quarterReparam 0 = 0 :=
   Set.projIcc_of_le_left zero_le_one (by norm_num)
+
 private lemma quarterReparam_one : quarterReparam 1 = 1 :=
   Set.projIcc_of_right_le zero_le_one (by norm_num)
+
 private lemma quarterReparam_of_le {t : I} (ht : (t : ℝ) ≤ 1 / 4) : quarterReparam t = 0 :=
   Set.projIcc_of_le_left zero_le_one (by linarith)
+
 private lemma quarterReparam_of_ge {t : I} (ht : 1 / 2 ≤ (t : ℝ)) : quarterReparam t = 1 :=
   Set.projIcc_of_right_le zero_le_one (by linarith)
+
 private lemma quarterReparam_mid {t : I} (h1 : 1 / 4 ≤ (t : ℝ)) (h2 : (t : ℝ) ≤ 1 / 2) :
     (quarterReparam t : ℝ) = 4 * (t : ℝ) - 1 :=
   congrArg Subtype.val (Set.projIcc_of_mem zero_le_one ⟨by linarith, by linarith⟩)
@@ -488,9 +498,11 @@ def homotopyEquivLeft (f : C(A, X)) (g : C(A, Y)) (v : X ≃ₕ X') :
 @[simp, grind =]
 theorem homotopyEquivLeft_inl (f : C(A, X)) (g : C(A, Y)) (v : X ≃ₕ X') (x : X) :
     homotopyEquivLeft f g v (inl f g x) = inl (v.toFun.comp f) g (v x) := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivLeft_inr (f : C(A, X)) (g : C(A, Y)) (v : X ≃ₕ X') (y : Y) :
     homotopyEquivLeft f g v (inr f g y) = inr (v.toFun.comp f) g y := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivLeft_mkCyl (f : C(A, X)) (g : C(A, Y)) (v : X ≃ₕ X') (p : I × A) :
     homotopyEquivLeft f g v (mkCyl f g p) = mkCyl (v.toFun.comp f) g p := (rfl)
@@ -505,6 +517,7 @@ def homotopyEquivRight (f : C(A, X)) (g : C(A, Y)) (w : Y ≃ₕ Y') :
 @[simp, grind =]
 theorem homotopyEquivRight_inl (f : C(A, X)) (g : C(A, Y)) (w : Y ≃ₕ Y') (x : X) :
     homotopyEquivRight f g w (inl f g x) = inl f (w.toFun.comp g) x := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivRight_inr (f : C(A, X)) (g : C(A, Y)) (w : Y ≃ₕ Y') (y : Y) :
     homotopyEquivRight f g w (inr f g y) = inr f (w.toFun.comp g) (w y) := (rfl)
@@ -640,9 +653,11 @@ def homotopyEquivMid (f' : C(A', X')) (g' : C(A', Y')) (u : A ≃ₕ A') :
 @[simp, grind =]
 theorem homotopyEquivMid_inl (f' : C(A', X')) (g' : C(A', Y')) (u : A ≃ₕ A') (x : X') :
     homotopyEquivMid f' g' u (inl (f'.comp u.toFun) (g'.comp u.toFun) x) = inl f' g' x := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivMid_inr (f' : C(A', X')) (g' : C(A', Y')) (u : A ≃ₕ A') (y : Y') :
     homotopyEquivMid f' g' u (inr (f'.comp u.toFun) (g'.comp u.toFun) y) = inr f' g' y := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivMid_mkCyl (f' : C(A', X')) (g' : C(A', Y')) (u : A ≃ₕ A') (p : I × A) :
     homotopyEquivMid f' g' u (mkCyl (f'.comp u.toFun) (g'.comp u.toFun) p) =
@@ -667,12 +682,15 @@ def homotopyEquivOfEquiv : HomotopyPushout f g ≃ₕ HomotopyPushout f' g' :=
 @[simp, grind =]
 theorem homotopyEquivOfEquiv_inl (x : X) :
     homotopyEquivOfEquiv u v w H₁ H₂ (inl f g x) = inl f' g' (v x) := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivOfEquiv_inr (y : Y) :
     homotopyEquivOfEquiv u v w H₁ H₂ (inr f g y) = inr f' g' (w y) := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivOfEquiv_comp_inl :
     (homotopyEquivOfEquiv u v w H₁ H₂).toFun.comp (inl f g) = (inl f' g').comp v.toFun := (rfl)
+
 @[simp, grind =]
 theorem homotopyEquivOfEquiv_comp_inr :
     (homotopyEquivOfEquiv u v w H₁ H₂).toFun.comp (inr f g) = (inr f' g').comp w.toFun := (rfl)
@@ -805,6 +823,7 @@ def homotopyEquivLeftOfRightEquiv (f : C(A, X)) (g : A ≃ₕ Y) : X ≃ₕ Homo
 @[simp, grind =]
 theorem homotopyEquivLeftOfRightEquiv_toFun (f : C(A, X)) (g : A ≃ₕ Y) :
     (homotopyEquivLeftOfRightEquiv f g).toFun = inl f g.toFun := (rfl)
+
 @[grind =]
 theorem homotopyEquivLeftOfRightEquiv_apply (f : C(A, X)) (g : A ≃ₕ Y) (x : X) :
     homotopyEquivLeftOfRightEquiv f g x = inl f g.toFun x := (rfl)
@@ -823,6 +842,7 @@ def homotopyEquivRightOfLeftEquiv (f : A ≃ₕ X) (g : C(A, Y)) : Y ≃ₕ Homo
 @[simp, grind =]
 theorem homotopyEquivRightOfLeftEquiv_toFun (f : A ≃ₕ X) (g : C(A, Y)) :
     (homotopyEquivRightOfLeftEquiv f g).toFun = inr f.toFun g := (rfl)
+
 @[grind =]
 theorem homotopyEquivRightOfLeftEquiv_apply (f : A ≃ₕ X) (g : C(A, Y)) (y : Y) :
     homotopyEquivRightOfLeftEquiv f g y = inr f.toFun g y := (rfl)
@@ -925,10 +945,12 @@ def fromMappingCylinderRight (f : C(A, X)) (g : C(A, Y)) :
 theorem fromMappingCylinderRight_mkCyl (f : C(A, X)) (g : C(A, Y)) (p : I × A) :
     fromMappingCylinderRight f g (TauCeti.MappingCylinder.mkCyl g p) = mkCyl f g p :=
   TauCeti.MappingCylinder.lift_mkCyl mkCyl_one p
+
 @[simp, grind =]
 theorem fromMappingCylinderRight_mkBase (f : C(A, X)) (g : C(A, Y)) (y : Y) :
     fromMappingCylinderRight f g (TauCeti.MappingCylinder.mkBase g y) = inr f g y :=
   TauCeti.MappingCylinder.lift_mkBase mkCyl_one y
+
 @[grind =]
 theorem fromMappingCylinderRight_incl (f : C(A, X)) (g : C(A, Y)) (a : A) :
     fromMappingCylinderRight f g (TauCeti.MappingCylinder.incl g a) = inl f g (f a) := by
@@ -990,15 +1012,19 @@ def toPushout (h : IsPushout f g j k) : C(HomotopyPushout f.hom g.hom, P) :=
 @[simp, grind =]
 theorem toPushout_inl (h : IsPushout f g j k) (x : X) :
     toPushout h (inl f.hom g.hom x) = j x := (rfl)
+
 @[simp, grind =]
 theorem toPushout_inr (h : IsPushout f g j k) (y : Y) :
     toPushout h (inr f.hom g.hom y) = k y := (rfl)
+
 @[simp, grind =]
 theorem toPushout_mkCyl (h : IsPushout f g j k) (p : I × A) :
     toPushout h (mkCyl f.hom g.hom p) = j (f p.2) := (rfl)
+
 @[simp, grind =]
 theorem toPushout_comp_inl (h : IsPushout f g j k) :
     (toPushout h).comp (inl f.hom g.hom) = j.hom := (rfl)
+
 @[simp, grind =]
 theorem toPushout_comp_inr (h : IsPushout f g j k) :
     (toPushout h).comp (inr f.hom g.hom) = k.hom := (rfl)
@@ -1044,10 +1070,12 @@ def homotopyEquivPushoutOfLeft (h : IsPushout f g j k) (hf : IsEmbedding f)
 theorem homotopyEquivPushoutOfLeft_toFun (h : IsPushout f g j k) (hf : IsEmbedding f)
     (hfA : TauCeti.HasHomotopyExtensionProperty (range f)) :
     (homotopyEquivPushoutOfLeft h hf hfA).toFun = toPushout h := (rfl)
+
 @[grind =]
 theorem homotopyEquivPushoutOfLeft_comp_inl (h : IsPushout f g j k) (hf : IsEmbedding f)
     (hfA : TauCeti.HasHomotopyExtensionProperty (range f)) :
     (homotopyEquivPushoutOfLeft h hf hfA).toFun.comp (inl f.hom g.hom) = j.hom := (rfl)
+
 @[grind =]
 theorem homotopyEquivPushoutOfLeft_comp_inr (h : IsPushout f g j k) (hf : IsEmbedding f)
     (hfA : TauCeti.HasHomotopyExtensionProperty (range f)) :
@@ -1081,10 +1109,12 @@ def homotopyEquivPushoutOfRight (h : IsPushout f g j k) (hg : IsEmbedding g)
 theorem homotopyEquivPushoutOfRight_toFun (h : IsPushout f g j k) (hg : IsEmbedding g)
     (hgA : TauCeti.HasHomotopyExtensionProperty (range g)) :
     (homotopyEquivPushoutOfRight h hg hgA).toFun = toPushout h := (rfl)
+
 @[grind =]
 theorem homotopyEquivPushoutOfRight_comp_inl (h : IsPushout f g j k) (hg : IsEmbedding g)
     (hgA : TauCeti.HasHomotopyExtensionProperty (range g)) :
     (homotopyEquivPushoutOfRight h hg hgA).toFun.comp (inl f.hom g.hom) = j.hom := (rfl)
+
 @[grind =]
 theorem homotopyEquivPushoutOfRight_comp_inr (h : IsPushout f g j k) (hg : IsEmbedding g)
     (hgA : TauCeti.HasHomotopyExtensionProperty (range g)) :

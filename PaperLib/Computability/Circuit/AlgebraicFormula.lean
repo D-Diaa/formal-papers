@@ -91,10 +91,13 @@ def leafSize : AlgebraicFormula F σ → ℕ
 
 @[simp, grind =] theorem leafSize_const (c : F) :
     (const c : AlgebraicFormula F σ).leafSize = 1 := by rfl
+
 @[simp, grind =] theorem leafSize_var (x : σ) :
     (var x : AlgebraicFormula F σ).leafSize = 1 := by rfl
+
 @[simp, grind =] theorem leafSize_add (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := by rfl
+
 @[simp, grind =] theorem leafSize_mul (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := by rfl
 
@@ -113,10 +116,13 @@ def formalDegree : AlgebraicFormula F σ → ℕ
 
 @[simp, grind =] theorem formalDegree_const (c : F) :
     (const c : AlgebraicFormula F σ).formalDegree = 1 := by rfl
+
 @[simp, grind =] theorem formalDegree_var (x : σ) :
     (var x : AlgebraicFormula F σ).formalDegree = 1 := by rfl
+
 @[simp, grind =] theorem formalDegree_add (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).formalDegree = max φ₁.formalDegree φ₂.formalDegree := by rfl
+
 @[simp, grind =] theorem formalDegree_mul (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).formalDegree = φ₁.formalDegree + φ₂.formalDegree := by rfl
 
@@ -152,10 +158,13 @@ def eval [Semiring F] (φ : AlgebraicFormula F σ) (v : σ → F) : F :=
 
 @[simp, grind =] theorem eval_const [Semiring F] (c : F) (v : σ → F) :
     (const c : AlgebraicFormula F σ).eval v = c := by rfl
+
 @[simp, grind =] theorem eval_var [Semiring F] (x : σ) (v : σ → F) :
     (var x : AlgebraicFormula F σ).eval v = v x := by rfl
+
 @[simp, grind =] theorem eval_add [Semiring F] (φ₁ φ₂ : AlgebraicFormula F σ) (v : σ → F) :
     (φ₁.add φ₂).eval v = φ₁.eval v + φ₂.eval v := by rfl
+
 @[simp, grind =] theorem eval_mul [Semiring F] (φ₁ φ₂ : AlgebraicFormula F σ) (v : σ → F) :
     (φ₁.mul φ₂).eval v = φ₁.eval v * φ₂.eval v := by rfl
 
@@ -172,10 +181,13 @@ noncomputable def toMvPolynomial [CommSemiring F] : AlgebraicFormula F σ → Mv
 
 @[simp, grind =] theorem toMvPolynomial_const [CommSemiring F] (c : F) :
     (const c : AlgebraicFormula F σ).toMvPolynomial = MvPolynomial.C c := by rfl
+
 @[simp, grind =] theorem toMvPolynomial_var [CommSemiring F] (x : σ) :
     (var x : AlgebraicFormula F σ).toMvPolynomial = MvPolynomial.X x := by rfl
+
 @[simp, grind =] theorem toMvPolynomial_add [CommSemiring F] (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).toMvPolynomial = φ₁.toMvPolynomial + φ₂.toMvPolynomial := by rfl
+
 @[simp, grind =] theorem toMvPolynomial_mul [CommSemiring F] (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).toMvPolynomial = φ₁.toMvPolynomial * φ₂.toMvPolynomial := by rfl
 
@@ -217,22 +229,31 @@ def rename (f : σ → τ) : AlgebraicFormula F σ → AlgebraicFormula F τ
 
 @[simp, grind =] theorem rename_const (f : σ → τ) (c : F) :
     (const c : AlgebraicFormula F σ).rename f = .const c := by rfl
+
 @[simp, grind =] theorem rename_var (f : σ → τ) (x : σ) :
     (var x : AlgebraicFormula F σ).rename f = .var (f x) := by rfl
+
 @[simp, grind =] theorem rename_add (f : σ → τ) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).rename f = (φ₁.rename f).add (φ₂.rename f) := by rfl
+
 @[simp, grind =] theorem rename_mul (f : σ → τ) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).rename f = (φ₁.rename f).mul (φ₂.rename f) := by rfl
+
 @[simp, grind =] theorem rename_id (φ : AlgebraicFormula F σ) : φ.rename id = φ := by
   induction φ <;> simp [*]
+
 @[simp, grind =] theorem rename_comp (g : τ → υ) (f : σ → τ) (φ : AlgebraicFormula F σ) :
     (φ.rename f).rename g = φ.rename (g ∘ f) := by induction φ <;> simp [*]
+
 @[simp, grind =] theorem leafSize_rename (f : σ → τ) (φ : AlgebraicFormula F σ) :
     (φ.rename f).leafSize = φ.leafSize := by induction φ <;> simp [*]
+
 @[simp, grind =] theorem formalDegree_rename (f : σ → τ) (φ : AlgebraicFormula F σ) :
     (φ.rename f).formalDegree = φ.formalDegree := by induction φ <;> simp [*]
+
 @[simp, grind =] theorem eval_rename [Semiring F] (f : σ → τ) (φ : AlgebraicFormula F σ)
     (v : τ → F) : (φ.rename f).eval v = φ.eval (v ∘ f) := by induction φ <;> simp [*]
+
 @[simp, grind =] theorem toMvPolynomial_rename [CommSemiring F] (f : σ → τ)
     (φ : AlgebraicFormula F σ) :
     (φ.rename f).toMvPolynomial = MvPolynomial.rename f φ.toMvPolynomial := by
@@ -255,18 +276,23 @@ theorem partialEval_var (a : σ → Option F) (x : σ) :
 
 @[simp] theorem partialEval_var_none {a : σ → Option F} {x : σ} (hx : a x = none) :
     (var x : AlgebraicFormula F σ).partialEval a = .var x := by simp [partialEval_var, hx]
+
 @[simp] theorem partialEval_var_some {a : σ → Option F} {x : σ} {c : F} (hx : a x = some c) :
     (var x : AlgebraicFormula F σ).partialEval a = .const c := by simp [partialEval_var, hx]
+
 @[simp, grind =] theorem partialEval_add (a : σ → Option F) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).partialEval a = (φ₁.partialEval a).add (φ₂.partialEval a) := by rfl
+
 @[simp, grind =] theorem partialEval_mul (a : σ → Option F) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).partialEval a = (φ₁.partialEval a).mul (φ₂.partialEval a) := by rfl
+
 @[simp, grind =] theorem leafSize_partialEval (a : σ → Option F) (φ : AlgebraicFormula F σ) :
     (φ.partialEval a).leafSize = φ.leafSize := by
   induction φ with
   | const _ => rfl
   | var x => cases hx : a x <;> simp [hx]
   | add _ _ ih₁ ih₂ | mul _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 @[simp, grind =] theorem formalDegree_partialEval (a : σ → Option F) (φ : AlgebraicFormula F σ) :
     (φ.partialEval a).formalDegree = φ.formalDegree := by
   induction φ with
@@ -295,12 +321,16 @@ def subst (g : σ → AlgebraicFormula F τ) : AlgebraicFormula F σ → Algebra
 
 @[simp, grind =] theorem subst_const (g : σ → AlgebraicFormula F τ) (c : F) :
     (const c : AlgebraicFormula F σ).subst g = .const c := by rfl
+
 @[simp, grind =] theorem subst_var (g : σ → AlgebraicFormula F τ) (x : σ) :
     (var x : AlgebraicFormula F σ).subst g = g x := by rfl
+
 @[simp, grind =] theorem subst_add (g : σ → AlgebraicFormula F τ) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.add φ₂).subst g = (φ₁.subst g).add (φ₂.subst g) := by rfl
+
 @[simp, grind =] theorem subst_mul (g : σ → AlgebraicFormula F τ) (φ₁ φ₂ : AlgebraicFormula F σ) :
     (φ₁.mul φ₂).subst g = (φ₁.subst g).mul (φ₂.subst g) := by rfl
+
 @[simp, grind =] theorem eval_subst [Semiring F] (g : σ → AlgebraicFormula F τ)
     (φ : AlgebraicFormula F σ) (v : τ → F) :
     (φ.subst g).eval v = φ.eval (fun x ↦ (g x).eval v) := by induction φ <;> simp [*]
@@ -346,6 +376,7 @@ def sumFin [Zero F] : {k : ℕ} → (Fin k → AlgebraicFormula F σ) → Algebr
 
 @[simp, grind =] theorem sumFin_zero [Zero F] (Q : Fin 0 → AlgebraicFormula F σ) :
     sumFin Q = .const 0 := by rfl
+
 @[simp, grind =] theorem sumFin_one [Zero F] (Q : Fin 1 → AlgebraicFormula F σ) :
     sumFin Q = Q 0 := by rfl
 
@@ -412,6 +443,7 @@ noncomputable def varSet : AlgebraicFormula F σ → Finset σ
 
 @[simp, grind =] theorem varSet_const (c : F) :
     (const c : AlgebraicFormula F σ).varSet = ∅ := by rfl
+
 @[simp, grind =] theorem varSet_var (x : σ) :
     (var x : AlgebraicFormula F σ).varSet = {x} := by rfl
 

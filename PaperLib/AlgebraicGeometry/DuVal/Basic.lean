@@ -74,12 +74,16 @@ theorem toDynkinType_def (t : AffineDynkinType) :
 
 /-- The finite Dynkin type of affine `A n` is `DynkinType.A n`. -/
 @[simp] theorem toDynkinType_A (n : ℕ) : (A n).toDynkinType = .A n := (rfl)
+
 /-- The finite Dynkin type of affine `D n` is `DynkinType.D n`. -/
 @[simp] theorem toDynkinType_D (n : ℕ) : (D n).toDynkinType = .D n := (rfl)
+
 /-- The finite Dynkin type of affine `E6` is `DynkinType.E6`. -/
 @[simp] theorem toDynkinType_E6 : E6.toDynkinType = .E6 := (rfl)
+
 /-- The finite Dynkin type of affine `E7` is `DynkinType.E7`. -/
 @[simp] theorem toDynkinType_E7 : E7.toDynkinType = .E7 := (rfl)
+
 /-- The finite Dynkin type of affine `E8` is `DynkinType.E8`. -/
 @[simp] theorem toDynkinType_E8 : E8.toDynkinType = .E8 := (rfl)
 
@@ -129,12 +133,16 @@ theorem coxeterNumber_def (t : AffineDynkinType) :
 
 /-- The Coxeter number of `A n` is `n + 1`. -/
 @[simp] theorem coxeterNumber_A (n : ℕ) : (A n).coxeterNumber = n + 1 := (rfl)
+
 /-- The Coxeter number of `D n` is `2 * n - 2`. -/
 @[simp] theorem coxeterNumber_D (n : ℕ) : (D n).coxeterNumber = 2 * n - 2 := (rfl)
+
 /-- The Coxeter number of `E6` is `12`. -/
 @[simp] theorem coxeterNumber_E6 : E6.coxeterNumber = 12 := (rfl)
+
 /-- The Coxeter number of `E7` is `18`. -/
 @[simp] theorem coxeterNumber_E7 : E7.coxeterNumber = 18 := (rfl)
+
 /-- The Coxeter number of `E8` is `30`. -/
 @[simp] theorem coxeterNumber_E8 : E8.coxeterNumber = 30 := (rfl)
 
@@ -208,12 +216,16 @@ theorem duValPoly_def (t : TauCeti.AffineDynkinType) :
 
 /-- Formula for `duValPoly R (.A n)`. -/
 theorem duValPoly_A (n : ℕ) : duValPoly R (.A n) = X 0 ^ 2 + X 1 ^ 2 + X 2 ^ (n + 1) := (rfl)
+
 /-- Formula for `duValPoly R (.D n)`. -/
 theorem duValPoly_D (n : ℕ) : duValPoly R (.D n) = X 0 ^ 2 + X 1 ^ 2 * X 2 + X 2 ^ (n - 1) := (rfl)
+
 /-- Formula for `duValPoly R .E6`. -/
 theorem duValPoly_E6 : duValPoly R .E6 = X 0 ^ 2 + X 1 ^ 3 + X 2 ^ 4 := (rfl)
+
 /-- Formula for `duValPoly R .E7`. -/
 theorem duValPoly_E7 : duValPoly R .E7 = X 0 ^ 2 + X 1 ^ 3 + X 1 * X 2 ^ 3 := (rfl)
+
 /-- Formula for `duValPoly R .E8`. -/
 theorem duValPoly_E8 : duValPoly R .E8 = X 0 ^ 2 + X 1 ^ 3 + X 2 ^ 5 := (rfl)
 
@@ -226,17 +238,21 @@ theorem duValPoly_E8 : duValPoly R .E8 = X 0 ^ 2 + X 1 ^ 3 + X 2 ^ 5 := (rfl)
 @[simp] theorem eval_duValPoly_A (n : ℕ) (v : Fin 3 → R) :
     MvPolynomial.eval v (duValPoly R (.A n)) = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ (n + 1) := by
   simp [duValPoly_A]
+
 /-- Evaluation of the `D n` Du Val polynomial at `v : Fin 3 → R`. -/
 @[simp] theorem eval_duValPoly_D (n : ℕ) (v : Fin 3 → R) :
     MvPolynomial.eval v (duValPoly R (.D n)) = v 0 ^ 2 + v 1 ^ 2 * v 2 + v 2 ^ (n - 1) := by
   simp [duValPoly_D]
+
 /-- Evaluation of the `E6` Du Val polynomial at `v : Fin 3 → R`. -/
 @[simp] theorem eval_duValPoly_E6 (v : Fin 3 → R) :
     MvPolynomial.eval v (duValPoly R .E6) = v 0 ^ 2 + v 1 ^ 3 + v 2 ^ 4 := by simp [duValPoly_E6]
+
 /-- Evaluation of the `E7` Du Val polynomial at `v : Fin 3 → R`. -/
 @[simp] theorem eval_duValPoly_E7 (v : Fin 3 → R) :
     MvPolynomial.eval v (duValPoly R .E7) = v 0 ^ 2 + v 1 ^ 3 + v 1 * v 2 ^ 3 := by
   simp [duValPoly_E7]
+
 /-- Evaluation of the `E8` Du Val polynomial at `v : Fin 3 → R`. -/
 @[simp] theorem eval_duValPoly_E8 (v : Fin 3 → R) :
     MvPolynomial.eval v (duValPoly R .E8) = v 0 ^ 2 + v 1 ^ 3 + v 2 ^ 5 := by simp [duValPoly_E8]
@@ -258,43 +274,53 @@ theorem eval_zero_duValPoly {t : TauCeti.AffineDynkinType} (ht : t.Valid) :
 @[simp] theorem pderiv_zero_duValPoly (t : TauCeti.AffineDynkinType) :
     MvPolynomial.pderiv (0 : Fin 3) (duValPoly R t) = 2 * X 0 := by
   cases t <;> simp [duValPoly_A, duValPoly_D, duValPoly_E6, duValPoly_E7, duValPoly_E8]
+
 /-- The partial derivative of `duValPoly R (.A n)` with respect to `X 1` is `2 * X 1`. -/
 @[simp] theorem pderiv_one_duValPoly_A (n : ℕ) :
     MvPolynomial.pderiv (1 : Fin 3) (duValPoly R (.A n)) = 2 * X 1 := by simp [duValPoly_A]
+
 /-- The partial derivative of `duValPoly R (.D n)` with respect to `X 1` is `2 * X 1 * X 2`. -/
 @[simp] theorem pderiv_one_duValPoly_D (n : ℕ) :
     MvPolynomial.pderiv (1 : Fin 3) (duValPoly R (.D n)) = 2 * X 1 * X 2 := by
   simp [duValPoly_D, mul_comm]
+
 /-- The partial derivative of `duValPoly R .E6` with respect to `X 1` is `3 * X 1 ^ 2`. -/
 @[simp] theorem pderiv_one_duValPoly_E6 :
     MvPolynomial.pderiv (1 : Fin 3) (duValPoly R .E6) = 3 * X 1 ^ 2 := by simp [duValPoly_E6]
+
 /-- The partial derivative of `duValPoly R .E7` with respect to `X 1` is
 `3 * X 1 ^ 2 + X 2 ^ 3`. -/
 @[simp] theorem pderiv_one_duValPoly_E7 :
     MvPolynomial.pderiv (1 : Fin 3) (duValPoly R .E7) = 3 * X 1 ^ 2 + X 2 ^ 3 := by
   simp [duValPoly_E7]
+
 /-- The partial derivative of `duValPoly R .E8` with respect to `X 1` is `3 * X 1 ^ 2`. -/
 @[simp] theorem pderiv_one_duValPoly_E8 :
     MvPolynomial.pderiv (1 : Fin 3) (duValPoly R .E8) = 3 * X 1 ^ 2 := by simp [duValPoly_E8]
+
 /-- The partial derivative of `duValPoly R (.A n)` with respect to `X 2` is `(n + 1) * X 2 ^ n`. -/
 @[simp] theorem pderiv_two_duValPoly_A (n : ℕ) :
     MvPolynomial.pderiv (2 : Fin 3) (duValPoly R (.A n)) =
       ((n + 1 : ℕ) : MvPolynomial (Fin 3) R) * X 2 ^ n := by simp [duValPoly_A]
+
 /-- The partial derivative of `duValPoly R (.D n)` with respect to `X 2` is
 `X 1 ^ 2 + (n - 1) * X 2 ^ (n - 2)`. -/
 @[simp] theorem pderiv_two_duValPoly_D (n : ℕ) :
     MvPolynomial.pderiv (2 : Fin 3) (duValPoly R (.D n)) =
       X 1 ^ 2 + ((n - 1 : ℕ) : MvPolynomial (Fin 3) R) * X 2 ^ (n - 2) := by
   simp [duValPoly_D, Nat.sub_sub]
+
 /-- The partial derivative of `duValPoly R .E6` with respect to `X 2` is `4 * X 2 ^ 3`. -/
 @[simp] theorem pderiv_two_duValPoly_E6 :
     MvPolynomial.pderiv (2 : Fin 3) (duValPoly R .E6) = 4 * X 2 ^ 3 := by simp [duValPoly_E6]
+
 /-- The partial derivative of `duValPoly R .E7` with respect to `X 2` is `3 * X 1 * X 2 ^ 2`. -/
 @[simp] theorem pderiv_two_duValPoly_E7 :
     MvPolynomial.pderiv (2 : Fin 3) (duValPoly R .E7) = 3 * X 1 * X 2 ^ 2 := by
   simp only [duValPoly_E7, map_add, Derivation.leibniz, Derivation.leibniz_pow, pderiv_X_self,
     pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 2), pderiv_X_of_ne (by decide : (1 : Fin 3) ≠ 2)]
   ring
+
 /-- The partial derivative of `duValPoly R .E8` with respect to `X 2` is `5 * X 2 ^ 4`. -/
 @[simp] theorem pderiv_two_duValPoly_E8 :
     MvPolynomial.pderiv (2 : Fin 3) (duValPoly R .E8) = 5 * X 2 ^ 4 := by simp [duValPoly_E8]
@@ -411,12 +437,16 @@ theorem duValWeights_def (t : TauCeti.AffineDynkinType) :
 
 /-- Weight vector of `A n`. -/
 @[simp] theorem duValWeights_A (n : ℕ) : duValWeights (.A n) = ![n + 1, n + 1, 2] := (rfl)
+
 /-- Weight vector of `D n`. -/
 @[simp] theorem duValWeights_D (n : ℕ) : duValWeights (.D n) = ![n - 1, n - 2, 2] := (rfl)
+
 /-- Weight vector of `E6`. -/
 @[simp] theorem duValWeights_E6 : duValWeights .E6 = ![6, 4, 3] := (rfl)
+
 /-- Weight vector of `E7`. -/
 @[simp] theorem duValWeights_E7 : duValWeights .E7 = ![9, 6, 4] := (rfl)
+
 /-- Weight vector of `E8`. -/
 @[simp] theorem duValWeights_E8 : duValWeights .E8 = ![15, 10, 6] := (rfl)
 
@@ -436,12 +466,16 @@ theorem duValWeightedDeg_def (t : TauCeti.AffineDynkinType) :
 
 /-- Weighted degree of `A n`. -/
 @[simp] theorem duValWeightedDeg_A (n : ℕ) : duValWeightedDeg (.A n) = 2 * (n + 1) := (rfl)
+
 /-- Weighted degree of `D n`. -/
 @[simp] theorem duValWeightedDeg_D (n : ℕ) : duValWeightedDeg (.D n) = 2 * (n - 1) := (rfl)
+
 /-- Weighted degree of `E6`. -/
 @[simp] theorem duValWeightedDeg_E6 : duValWeightedDeg .E6 = 12 := (rfl)
+
 /-- Weighted degree of `E7`. -/
 @[simp] theorem duValWeightedDeg_E7 : duValWeightedDeg .E7 = 18 := (rfl)
+
 /-- Weighted degree of `E8`. -/
 @[simp] theorem duValWeightedDeg_E8 : duValWeightedDeg .E8 = 30 := (rfl)
 

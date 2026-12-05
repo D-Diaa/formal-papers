@@ -59,8 +59,10 @@ inductive EnvelopingSuperRel : TensorAlgebra R L → TensorAlgebra R L → Prop
 
 instance : Inhabited (EnvelopingSuperalgebra R ℒ) :=
   inferInstanceAs (Inhabited (RingQuot (EnvelopingSuperRel R ℒ)))
+
 instance : Ring (EnvelopingSuperalgebra R ℒ) :=
   inferInstanceAs (Ring (RingQuot (EnvelopingSuperRel R ℒ)))
+
 instance : Algebra R (EnvelopingSuperalgebra R ℒ) :=
   inferInstanceAs (Algebra R (RingQuot (EnvelopingSuperRel R ℒ)))
 

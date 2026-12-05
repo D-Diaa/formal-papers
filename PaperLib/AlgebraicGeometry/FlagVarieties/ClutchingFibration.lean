@@ -54,10 +54,13 @@ inductive TwoChartBaseRel : D₀ ⊕ D₀ → D₀ ⊕ D₀ → Prop
 
 /-- Two-chart glued base space obtained by gluing two copies of `D₀` along `A` via `invA`. -/
 abbrev TwoChartBase : Type _ := Quot (TwoChartBaseRel invA)
+
 /-- Inclusion of the `0`-chart into `TwoChartBase invA`. -/
 def twoChartBaseInl (z : D₀) : TwoChartBase invA := Quot.mk _ (Sum.inl z)
+
 /-- Inclusion of the `∞`-chart into `TwoChartBase invA`. -/
 def twoChartBaseInr (z : D₀) : TwoChartBase invA := Quot.mk _ (Sum.inr z)
+
 /-- Overlap gluing identity in `TwoChartBase invA`. -/
 theorem twoChartBase_glue (z : A) : twoChartBaseInl invA z.1 = twoChartBaseInr invA (invA z).1 :=
   Quot.sound (TwoChartBaseRel.glue z)
@@ -98,14 +101,17 @@ variable {D₀ G H Y : Type*} {A : Set D₀} [Group G] [Group H] [MulAction H Y]
 /-- `0`-chart inclusion into `UniversalClutching`. -/
 def universalClutchingInl (z : D₀) (φ : G) (y : Y) : UniversalClutching invA evalA Y :=
   Quot.mk _ (Sum.inl (z, φ, y))
+
 /-- `∞`-chart inclusion into `UniversalClutching`. -/
 def universalClutchingInr (z : D₀) (φ : G) (y : Y) : UniversalClutching invA evalA Y :=
   Quot.mk _ (Sum.inr (z, φ, y))
+
 /-- Overlap gluing identity in `UniversalClutching`. -/
 theorem universalClutching_glue (z : A) (φ : G) (y : Y) :
     universalClutchingInl invA evalA z.1 φ y =
       universalClutchingInr invA evalA (invA z).1 φ (evalA φ z • y) :=
   Quot.sound (UniversalClutchingRel.glue z φ y)
+
 /-- Projection `UniversalClutching → TwoChartBase × G` forgetting the `Y`-fiber. -/
 def universalClutchingProj : UniversalClutching invA evalA Y → TwoChartBase invA × G :=
   Quot.lift
@@ -113,9 +119,11 @@ def universalClutchingProj : UniversalClutching invA evalA Y → TwoChartBase in
       | Sum.inl (z, φ, _) => (twoChartBaseInl invA z, φ)
       | Sum.inr (z, φ, _) => (twoChartBaseInr invA z, φ))
     (by rintro _ _ ⟨z, φ, _⟩; exact Prod.ext (twoChartBase_glue invA z) rfl)
+
 @[simp, grind =] lemma universalClutchingProj_inl (z : D₀) (φ : G) (y : Y) :
     universalClutchingProj invA evalA (universalClutchingInl invA evalA z φ y) =
       (twoChartBaseInl invA z, φ) := rfl
+
 @[simp, grind =] lemma universalClutchingProj_inr (z : D₀) (φ : G) (y : Y) :
     universalClutchingProj invA evalA (universalClutchingInr invA evalA z φ y) =
       (twoChartBaseInr invA z, φ) := rfl
@@ -136,14 +144,17 @@ def universalClutchingRightAct (p : UniversalClutching invA evalA Y) (ψ : G₀)
       rintro _ _ ⟨z, φ, y⟩; dsimp only
       rw [universalClutching_glue invA evalA z (φ * ψ.1) ((eval0 ψ z.1)⁻¹ • y)]
       congr 1; rw [← mul_smul, map_mul, Pi.mul_apply, ← heval0 ψ z, mul_inv_cancel_right])
+
 @[simp, grind =] lemma universalClutchingRightAct_inl (z : D₀) (φ : G) (y : Y) (ψ : G₀) :
     universalClutchingRightAct invA evalA eval0 heval0
         (universalClutchingInl invA evalA z φ y) ψ =
       universalClutchingInl invA evalA z (φ * ψ.1) ((eval0 ψ z)⁻¹ • y) := rfl
+
 @[simp, grind =] lemma universalClutchingRightAct_inr (z : D₀) (φ : G) (y : Y) (ψ : G₀) :
     universalClutchingRightAct invA evalA eval0 heval0
         (universalClutchingInr invA evalA z φ y) ψ =
       universalClutchingInr invA evalA z (φ * ψ.1) y := rfl
+
 /-- Identity law for the right `G₀`-action on `UniversalClutching`. -/
 @[simp] theorem universalClutchingRightAct_one (p : UniversalClutching invA evalA Y) :
     universalClutchingRightAct invA evalA eval0 heval0 p 1 = p :=
@@ -151,6 +162,7 @@ def universalClutchingRightAct (p : UniversalClutching invA evalA Y) (ψ : G₀)
     rcases s with ⟨z, φ, y⟩ | ⟨z, φ, y⟩
     · change universalClutchingInl invA evalA z (φ * 1) ((eval0 1 z)⁻¹ • y) = _; simp; rfl
     · change universalClutchingInr invA evalA z (φ * 1) y = _; simp; rfl
+
 /-- Right-action associativity law on `UniversalClutching`. -/
 theorem universalClutchingRightAct_mul (p : UniversalClutching invA evalA Y) (ψ₁ ψ₂ : G₀) :
     universalClutchingRightAct invA evalA eval0 heval0
@@ -164,6 +176,7 @@ theorem universalClutchingRightAct_mul (p : UniversalClutching invA evalA Y) (ψ
       rw [mul_assoc, ← mul_smul, map_mul, Pi.mul_apply, mul_inv_rev]
     · change universalClutchingInr invA evalA z ((φ * ψ₁.1) * ψ₂.1) y =
         universalClutchingInr invA evalA z (φ * (ψ₁.1 * ψ₂.1)) y; rw [mul_assoc]
+
 /-- Orbit equivalence relation on `UniversalClutching` induced by the right `G₀`-action. -/
 def clutchingQuotientSetoid : Setoid (UniversalClutching invA evalA Y) where
   r p q := ∃ ψ : G₀, universalClutchingRightAct invA evalA eval0 heval0 p ψ = q
@@ -172,17 +185,21 @@ def clutchingQuotientSetoid : Setoid (UniversalClutching invA evalA Y) where
      fun ⟨ψ, h⟩ ↦ ⟨ψ⁻¹, by
        rw [← h, universalClutchingRightAct_mul, mul_inv_cancel, universalClutchingRightAct_one]⟩,
      fun ⟨ψ₁, h₁⟩ ⟨ψ₂, h₂⟩ ↦ ⟨ψ₁ * ψ₂, by rw [← universalClutchingRightAct_mul, h₁, h₂]⟩⟩
+
 /-- `0`-chart inclusion into `PreClutchingFiber`. -/
 def preClutchingFiberInl (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     PreClutchingFiber invA evalA Y G₀ x := Quot.mk _ (Sum.inl (z, ψ, y))
+
 /-- `∞`-chart inclusion into `PreClutchingFiber`. -/
 def preClutchingFiberInr (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     PreClutchingFiber invA evalA Y G₀ x := Quot.mk _ (Sum.inr (z, ψ, y))
+
 /-- Overlap gluing identity in `PreClutchingFiber`. -/
 theorem preClutchingFiber_glue (x : G) (z : A) (ψ : G₀) (y : Y) :
     preClutchingFiberInl invA evalA x z.1 ψ y =
       preClutchingFiberInr invA evalA x (invA z).1 ψ (evalA (x * ψ.1) z • y) :=
   Quot.sound (PreClutchingFiberRel.glue z ψ y)
+
 /-- Right `G₀`-action on `PreClutchingFiber` over `x G₀`. -/
 def preClutchingFiberRightAct (x : G) (p : PreClutchingFiber invA evalA Y G₀ x) (η : G₀) :
     PreClutchingFiber invA evalA Y G₀ x :=
@@ -195,12 +212,14 @@ def preClutchingFiberRightAct (x : G) (p : PreClutchingFiber invA evalA Y G₀ x
       rw [preClutchingFiber_glue invA evalA x z (ψ * η) ((eval0 η z.1)⁻¹ • y)]
       congr 1; rw [← mul_smul, Subgroup.coe_mul, ← mul_assoc, map_mul, Pi.mul_apply, ← heval0 η z,
         mul_inv_cancel_right])
+
 @[simp] theorem preClutchingFiberRightAct_one (x : G) (p : PreClutchingFiber invA evalA Y G₀ x) :
     preClutchingFiberRightAct invA evalA eval0 heval0 x p 1 = p :=
   Quot.inductionOn p fun s ↦ by
     rcases s with ⟨z, ψ, y⟩ | ⟨z, ψ, y⟩
     · change preClutchingFiberInl invA evalA x z (ψ * 1) ((eval0 1 z)⁻¹ • y) = _; simp; rfl
     · change preClutchingFiberInr invA evalA x z (ψ * 1) y = _; simp; rfl
+
 theorem preClutchingFiberRightAct_mul (x : G) (p : PreClutchingFiber invA evalA Y G₀ x)
     (η₁ η₂ : G₀) :
     preClutchingFiberRightAct invA evalA eval0 heval0 x
@@ -214,6 +233,7 @@ theorem preClutchingFiberRightAct_mul (x : G) (p : PreClutchingFiber invA evalA 
       rw [mul_assoc, ← mul_smul, map_mul, Pi.mul_apply, mul_inv_rev]
     · change preClutchingFiberInr invA evalA x z ((ψ * η₁) * η₂) y =
         preClutchingFiberInr invA evalA x z (ψ * (η₁ * η₂)) y; rw [mul_assoc]
+
 /-- Right `G₀`-orbit equivalence relation on `PreClutchingFiber`. -/
 def clutchingFiberSetoid (x : G) : Setoid (PreClutchingFiber invA evalA Y G₀ x) where
   r p q := ∃ η : G₀, preClutchingFiberRightAct invA evalA eval0 heval0 x p η = q
@@ -248,6 +268,7 @@ variable {D₀ G H Y : Type*} {A : Set D₀} [Group G] [Group H] [MulAction H Y]
 /-- Quotient projection `UniversalClutching → ClutchingQuotient`. -/
 def clutchingQuotientMk (p : UniversalClutching invA evalA Y) :
     ClutchingQuotient invA evalA eval0 heval0 Y := Quotient.mk _ p
+
 /-- Right `G₀`-invariance of `clutchingQuotientMk`. -/
 @[simp] theorem clutchingQuotientMk_rightAct (p : UniversalClutching invA evalA Y) (ψ : G₀) :
     clutchingQuotientMk invA evalA eval0 heval0
@@ -256,6 +277,7 @@ def clutchingQuotientMk (p : UniversalClutching invA evalA Y) :
   change Quotient.mk _ _ = Quotient.mk _ _
   exact (@Quotient.sound _ (clutchingQuotientSetoid (Y := Y) invA evalA eval0 heval0) _ _
     ⟨ψ, rfl⟩).symm
+
 /-- Induced projection `ClutchingQuotient → TwoChartBase × (G ⧸ G₀)`. -/
 def clutchingQuotientProj :
     ClutchingQuotient invA evalA eval0 heval0 Y → TwoChartBase invA × (G ⧸ G₀) :=
@@ -267,10 +289,12 @@ def clutchingQuotientProj :
       rcases s with ⟨z, φ, y⟩ | ⟨z, φ, y⟩ <;>
         exact Prod.ext rfl (QuotientGroup.eq.mpr (by
           change φ⁻¹ * (φ * ψ.1) ∈ G₀; rw [← mul_assoc, inv_mul_cancel, one_mul]; exact ψ.2)))
+
 @[simp, grind =] lemma clutchingQuotientProj_mk_inl (z : D₀) (φ : G) (y : Y) :
     clutchingQuotientProj invA evalA eval0 heval0
         (clutchingQuotientMk invA evalA eval0 heval0 (universalClutchingInl invA evalA z φ y)) =
       (twoChartBaseInl invA z, QuotientGroup.mk φ) := rfl
+
 @[simp, grind =] lemma clutchingQuotientProj_mk_inr (z : D₀) (φ : G) (y : Y) :
     clutchingQuotientProj invA evalA eval0 heval0
         (clutchingQuotientMk invA evalA eval0 heval0 (universalClutchingInr invA evalA z φ y)) =
@@ -293,14 +317,17 @@ def universalClutchingLeftAct (ψ : GInf) (p : UniversalClutching invA evalA Y) 
       rintro _ _ ⟨z, φ, y⟩; dsimp only
       rw [universalClutching_glue invA evalA z (ψ.1 * φ) y]
       congr 1; rw [← mul_smul, map_mul, Pi.mul_apply, hevalInf ψ (invA z), hinv z])
+
 @[simp, grind =] lemma universalClutchingLeftAct_inl (ψ : GInf) (z : D₀) (φ : G) (y : Y) :
     universalClutchingLeftAct invA evalA evalInf hinv hevalInf ψ
         (universalClutchingInl invA evalA z φ y) =
       universalClutchingInl invA evalA z (ψ.1 * φ) y := rfl
+
 @[simp, grind =] lemma universalClutchingLeftAct_inr (ψ : GInf) (z : D₀) (φ : G) (y : Y) :
     universalClutchingLeftAct invA evalA evalInf hinv hevalInf ψ
         (universalClutchingInr invA evalA z φ y) =
       universalClutchingInr invA evalA z (ψ.1 * φ) (evalInf ψ z • y) := rfl
+
 /-- Identity law for the left `GInf`-action on `UniversalClutching`. -/
 @[simp] theorem universalClutchingLeftAct_one (p : UniversalClutching invA evalA Y) :
     universalClutchingLeftAct invA evalA evalInf hinv hevalInf 1 p = p :=
@@ -308,6 +335,7 @@ def universalClutchingLeftAct (ψ : GInf) (p : UniversalClutching invA evalA Y) 
     rcases s with ⟨z, φ, y⟩ | ⟨z, φ, y⟩
     · change universalClutchingInl invA evalA z (1 * φ) y = _; simp; rfl
     · change universalClutchingInr invA evalA z (1 * φ) (evalInf 1 z • y) = _; simp; rfl
+
 /-- Left-action associativity law on `UniversalClutching`. -/
 theorem universalClutchingLeftAct_mul (ψ₁ ψ₂ : GInf) (p : UniversalClutching invA evalA Y) :
     universalClutchingLeftAct invA evalA evalInf hinv hevalInf ψ₁
@@ -321,6 +349,7 @@ theorem universalClutchingLeftAct_mul (ψ₁ ψ₂ : GInf) (p : UniversalClutchi
           (evalInf ψ₁ z • (evalInf ψ₂ z • y)) =
         universalClutchingInr invA evalA z ((ψ₁.1 * ψ₂.1) * φ) (evalInf (ψ₁ * ψ₂) z • y)
       rw [mul_assoc, ← mul_smul, map_mul, Pi.mul_apply]
+
 /-- The left `GInf`-action and right `G₀`-action on `UniversalClutching` commute. -/
 theorem universalClutchingLeftAct_rightAct_comm (ψInf : GInf)
     (p : UniversalClutching invA evalA Y) (ψ₀ : G₀) :
@@ -336,6 +365,7 @@ theorem universalClutchingLeftAct_rightAct_comm (ψInf : GInf)
     · change universalClutchingInr invA evalA z (ψInf.1 * (φ * ψ₀.1)) (evalInf ψInf z • y) =
         universalClutchingInr invA evalA z ((ψInf.1 * φ) * ψ₀.1) (evalInf ψInf z • y)
       rw [mul_assoc]
+
 /-- Descended left `GInf`-action on `ClutchingQuotient`. -/
 def clutchingQuotientLeftAct (ψ : GInf) (q : ClutchingQuotient invA evalA eval0 heval0 Y) :
     ClutchingQuotient invA evalA eval0 heval0 Y :=
@@ -346,16 +376,19 @@ def clutchingQuotientLeftAct (ψ : GInf) (q : ClutchingQuotient invA evalA eval0
       rintro p₁ p₂ ⟨η, rfl⟩
       exact Quotient.sound ⟨η, (universalClutchingLeftAct_rightAct_comm invA evalA eval0 heval0
         evalInf hinv hevalInf ψ p₁ η).symm⟩)
+
 @[simp, grind =] lemma clutchingQuotientLeftAct_mk (ψ : GInf)
     (p : UniversalClutching invA evalA Y) :
     clutchingQuotientLeftAct invA evalA eval0 heval0 evalInf hinv hevalInf ψ
         (clutchingQuotientMk invA evalA eval0 heval0 p) =
       clutchingQuotientMk invA evalA eval0 heval0
         (universalClutchingLeftAct invA evalA evalInf hinv hevalInf ψ p) := rfl
+
 @[simp] theorem clutchingQuotientLeftAct_one (q : ClutchingQuotient invA evalA eval0 heval0 Y) :
     clutchingQuotientLeftAct invA evalA eval0 heval0 evalInf hinv hevalInf 1 q = q :=
   Quotient.inductionOn q fun p ↦ congrArg (clutchingQuotientMk invA evalA eval0 heval0)
     (universalClutchingLeftAct_one invA evalA evalInf hinv hevalInf p)
+
 theorem clutchingQuotientLeftAct_mul (ψ₁ ψ₂ : GInf)
     (q : ClutchingQuotient invA evalA eval0 heval0 Y) :
     clutchingQuotientLeftAct invA evalA eval0 heval0 evalInf hinv hevalInf ψ₁
@@ -363,6 +396,7 @@ theorem clutchingQuotientLeftAct_mul (ψ₁ ψ₂ : GInf)
       clutchingQuotientLeftAct invA evalA eval0 heval0 evalInf hinv hevalInf (ψ₁ * ψ₂) q :=
   Quotient.inductionOn q fun p ↦ congrArg (clutchingQuotientMk invA evalA eval0 heval0)
     (universalClutchingLeftAct_mul invA evalA evalInf hinv hevalInf ψ₁ ψ₂ p)
+
 /-- `GInf`-equivariance of `clutchingQuotientProj`. -/
 theorem clutchingQuotientProj_leftAct (ψ : GInf) (q : ClutchingQuotient invA evalA eval0 heval0 Y) :
     clutchingQuotientProj invA evalA eval0 heval0
@@ -376,10 +410,12 @@ end LeftAction
 def clutchingFiberInl (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     ClutchingFiber invA evalA eval0 heval0 Y x :=
   Quotient.mk _ (preClutchingFiberInl invA evalA x z ψ y)
+
 /-- `∞`-chart inclusion into `ClutchingFiber`. -/
 def clutchingFiberInr (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     ClutchingFiber invA evalA eval0 heval0 Y x :=
   Quotient.mk _ (preClutchingFiberInr invA evalA x z ψ y)
+
 /-- Overlap gluing identity in `ClutchingFiber`. -/
 theorem clutchingFiber_glue (x : G) (z : A) (ψ : G₀) (y : Y) :
     clutchingFiberInl invA evalA eval0 heval0 x z.1 ψ y =
@@ -394,18 +430,23 @@ variable {D₀ H : Type*} {A : Set D₀} (invA : A → A) (g : A → H)
 inductive TwoChartFiberRel {Y : Type*} [SMul H Y] :
     (D₀ × Y) ⊕ (D₀ × Y) → (D₀ × Y) ⊕ (D₀ × Y) → Prop
   | glue (z : A) (y : Y) : TwoChartFiberRel (Sum.inl (z.1, y)) (Sum.inr ((invA z).1, g z • y))
+
 /-- Explicit two-chart clutching bundle `(D₀ × Y) ∪ (D₀ × Y) / (z, y) ~ (invA z, g z • y)`. -/
 abbrev TwoChartFiber (Y : Type*) [SMul H Y] : Type _ := Quot (TwoChartFiberRel (Y := Y) invA g)
+
 /-- `0`-chart inclusion into `TwoChartFiber`. -/
 def twoChartFiberInl {Y : Type*} [SMul H Y] (z : D₀) (y : Y) : TwoChartFiber invA g Y :=
   Quot.mk _ (Sum.inl (z, y))
+
 /-- `∞`-chart inclusion into `TwoChartFiber`. -/
 def twoChartFiberInr {Y : Type*} [SMul H Y] (z : D₀) (y : Y) : TwoChartFiber invA g Y :=
   Quot.mk _ (Sum.inr (z, y))
+
 /-- Overlap gluing identity in `TwoChartFiber`. -/
 theorem twoChartFiber_glue {Y : Type*} [SMul H Y] (z : A) (y : Y) :
     twoChartFiberInl invA g z.1 y = twoChartFiberInr invA g (invA z).1 (g z • y) :=
   Quot.sound (TwoChartFiberRel.glue z y)
+
 /-- Constant section `z ↦ (z, y₀)` of `TwoChartFiber invA g Y` for a fixed point `y₀`. -/
 def twoChartFiberFixedSection {Y : Type*} [SMul H Y] (y₀ : Y) (hfix : ∀ z : A, g z • y₀ = y₀) :
     TwoChartBase invA → TwoChartFiber invA g Y :=
@@ -466,18 +507,22 @@ def clutchingFiberEquivTwoChart (x : G) :
     rcases s with ⟨z, y⟩ | ⟨z, y⟩
     · change twoChartFiberInl invA (evalA x) z (eval0 1 z • y) = _; simp; rfl
     · rfl
+
 @[simp, grind =] lemma clutchingFiberEquivTwoChart_inl (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     clutchingFiberEquivTwoChart invA evalA eval0 heval0 x
         (clutchingFiberInl invA evalA eval0 heval0 x z ψ y) =
       twoChartFiberInl invA (evalA x) z (eval0 ψ z • y) := rfl
+
 @[simp, grind =] lemma clutchingFiberEquivTwoChart_inr (x : G) (z : D₀) (ψ : G₀) (y : Y) :
     clutchingFiberEquivTwoChart invA evalA eval0 heval0 x
         (clutchingFiberInr invA evalA eval0 heval0 x z ψ y) =
       twoChartFiberInr invA (evalA x) z y := rfl
+
 @[simp, grind =] lemma clutchingFiberEquivTwoChart_symm_inl (x : G) (z : D₀) (y : Y) :
     (clutchingFiberEquivTwoChart invA evalA eval0 heval0 x).symm
         (twoChartFiberInl invA (evalA x) z y) =
       clutchingFiberInl invA evalA eval0 heval0 x z 1 y := rfl
+
 @[simp, grind =] lemma clutchingFiberEquivTwoChart_symm_inr (x : G) (z : D₀) (y : Y) :
     (clutchingFiberEquivTwoChart invA evalA eval0 heval0 x).symm
         (twoChartFiberInr invA (evalA x) z y) =
@@ -512,6 +557,7 @@ theorem eq_univ_of_isOpen_of_fixedPoints_subset {T X : Type*} [Group T] [Topolog
 theorem addFixedPoints_int_eq_empty : AddAction.fixedPoints ℤ ℤ = ∅ := by
   ext x; simp only [AddAction.mem_fixedPoints, vadd_eq_add, mem_empty_iff_false, iff_false]
   intro h; have h1 := h 1; omega
+
 /-- Sharpness witness for `eq_univ_of_isOpen_of_addFixedPoints_subset` on `ℤ` acting on `ℤ` by
 translation under any topology `τ`: `V = ∅` is open, `ℤ`-invariant, and contains all fixed points,
 yet `V ≠ Set.univ`. -/
@@ -519,6 +565,7 @@ theorem borelOpenness_sharpness_int (τ : TopologicalSpace ℤ) :
     @IsOpen ℤ τ ∅ ∧ (∀ t : ℤ, ∀ x ∈ (∅ : Set ℤ), t +ᵥ x ∈ (∅ : Set ℤ)) ∧
       AddAction.fixedPoints ℤ ℤ ⊆ (∅ : Set ℤ) ∧ (∅ : Set ℤ) ≠ Set.univ :=
   ⟨@isOpen_empty ℤ τ, fun _ _ hx ↦ hx.elim, by rw [addFixedPoints_int_eq_empty], Set.empty_ne_univ⟩
+
 /-- Multiplicative sharpness witness on `Multiplicative ℤ` acting on itself by left
 multiplication. -/
 theorem borelOpenness_sharpness_multiplicativeInt (τ : TopologicalSpace (Multiplicative ℤ)) :
@@ -531,6 +578,7 @@ theorem borelOpenness_sharpness_multiplicativeInt (τ : TopologicalSpace (Multip
   intro x hx
   have hadd := congrArg Multiplicative.toAdd (hx (Multiplicative.ofAdd 1))
   rw [smul_eq_mul, toAdd_mul, toAdd_ofAdd] at hadd; omega
+
 /-- Closed-point topology on `Option (Fin 2)` in which every nonempty closed set contains `none`. -/
 @[instance_reducible] def closedNoneTop : TopologicalSpace (Option (Fin 2)) where
   IsOpen s := (none : Option (Fin 2)) ∈ s → s = Set.univ
@@ -538,11 +586,13 @@ theorem borelOpenness_sharpness_multiplicativeInt (τ : TopologicalSpace (Multip
   isOpen_inter _ _ hs ht h := by rw [hs h.1, ht h.2, Set.univ_inter]
   isOpen_sUnion _ hS := fun ⟨t, htS, h0t⟩ ↦
     Set.eq_univ_of_univ_subset (hS t htS h0t ▸ Set.subset_sUnion_of_mem htS)
+
 /-- `Equiv.Perm (Fin 2)`-action on `Option (Fin 2)` fixing `none` and permuting `some i`. -/
 @[instance_reducible] def perm2OptionAction : MulAction (Equiv.Perm (Fin 2)) (Option (Fin 2)) where
   smul σ x := Option.map σ x
   one_smul x := congrFun Option.map_id x
   mul_smul σ τ x := (Option.map_map σ τ x).symm
+
 /-- Nontrivial positive witness for `eq_univ_of_isOpen_of_fixedPoints_subset` on `Option (Fin 2)`
 where `fixedPoints = {none} ≠ Set.univ`. -/
 theorem borelOpenness_optionFin2_witness :
@@ -575,10 +625,13 @@ section ClutchingWitness
 
 /-- Nonzero integers `A = {z : ℤ | z ≠ 0}` as an overlap subset of `ℤ`. -/
 def nonzeroIntSet : Set ℤ := {z : ℤ | z ≠ 0}
+
 /-- Sign-negation involution on `nonzeroIntSet`. -/
 def negNonzeroInt (z : nonzeroIntSet) : nonzeroIntSet := ⟨-z.1, neg_ne_zero.mpr z.2⟩
+
 @[simp] lemma negNonzeroInt_invol (z : nonzeroIntSet) : negNonzeroInt (negNonzeroInt z) = z :=
   Subtype.ext (neg_neg z.1)
+
 /-- Evaluation homomorphism `(a, b) ↦ (z ↦ a * b^(s * z))` on `ℤ` into `Multiplicative ℤ`. -/
 def witnessEvalHom (s : ℤ) :
     (Multiplicative ℤ × Multiplicative ℤ) →* (ℤ → Multiplicative ℤ) where
@@ -586,20 +639,25 @@ def witnessEvalHom (s : ℤ) :
   map_one' := funext fun _ ↦ by simp
   map_mul' _ _ := funext fun _ ↦ by
     simp only [Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, mul_zpow]; ac_rfl
+
 /-- Annulus evaluation `(a, b) ↦ (z ↦ a * b^z)` on `nonzeroIntSet` into `Multiplicative ℤ`. -/
 def witnessEvalA : (Multiplicative ℤ × Multiplicative ℤ) →* (nonzeroIntSet → Multiplicative ℤ) where
   toFun p z := witnessEvalHom 1 p z.1
   map_one' := funext fun z ↦ congrFun (map_one (witnessEvalHom 1)) z.1
   map_mul' p q := funext fun z ↦ congrFun (map_mul (witnessEvalHom 1) p q) z.1
+
 /-- `0`-chart evaluation `(a, b) ↦ (z ↦ a * b^z)` on `ℤ` for `G₀ = ⊤`. -/
 def witnessEval0 : (⊤ : Subgroup (Multiplicative ℤ × Multiplicative ℤ)) →* (ℤ → Multiplicative ℤ) :=
   (witnessEvalHom 1).comp (⊤ : Subgroup _).subtype
+
 /-- `∞`-chart evaluation `(a, b) ↦ (z ↦ a * b^(-z))` on `ℤ` for `GInf = ⊤`. -/
 def witnessEvalInf :
     (⊤ : Subgroup (Multiplicative ℤ × Multiplicative ℤ)) →* (ℤ → Multiplicative ℤ) :=
   (witnessEvalHom (-1)).comp (⊤ : Subgroup _).subtype
+
 lemma witnessEval0_eq (g : (⊤ : Subgroup (Multiplicative ℤ × Multiplicative ℤ)))
     (z : nonzeroIntSet) : witnessEval0 g z.1 = witnessEvalA g.1 z := rfl
+
 lemma witnessEvalInf_eq (g : (⊤ : Subgroup (Multiplicative ℤ × Multiplicative ℤ)))
     (z : nonzeroIntSet) : witnessEvalInf g z.1 = witnessEvalA g.1 (negNonzeroInt z) := by
   simp [witnessEvalInf, witnessEvalA, witnessEvalHom, negNonzeroInt]
@@ -666,14 +724,19 @@ variable {ι R M N : Type*} [CommRing R] [CharZero R]
 /-- Exact integer pairing `α(μ) ∈ ℤ` between a root `α : ι` and a coroot lattice element
 `μ : P.corootSpan ℤ`, defined via Mathlib's `RootPairing.root'In ℤ`. -/
 noncomputable def corootIntPair (α : ι) (μ : P.corootSpan ℤ) : ℤ := P.root'In ℤ α μ
+
 lemma corootIntPair_def (α : ι) (μ : P.corootSpan ℤ) :
     P.corootIntPair α μ = P.root'In ℤ α μ := rfl
+
 @[simp, grind =] theorem intCast_corootIntPair (α : ι) (μ : P.corootSpan ℤ) :
     (P.corootIntPair α μ : R) = P.root' α μ.1 := P.algebraMap_root'In_apply ℤ α μ
+
 @[simp] theorem corootIntPair_corootSpanMem (α β : ι) :
     P.corootIntPair α (P.corootSpanMem ℤ β) = P.pairingIn ℤ α β := rfl
+
 @[simp] theorem corootIntPair_neg_coroot (α : ι) (μ : P.corootSpan ℤ) :
     P.corootIntPair α (-μ) = -P.corootIntPair α μ := map_neg (P.root'In ℤ α) μ
+
 @[simp] theorem corootIntPair_reflectionPerm_self (α : ι) (μ : P.corootSpan ℤ) :
     P.corootIntPair (P.reflectionPerm α α) μ = -P.corootIntPair α μ := by
   apply Int.cast_injective (α := R)
@@ -697,15 +760,18 @@ noncomputable def kOrbitModeSubmodule (μ : P.corootSpan ℤ) :
     Submodule R (LoopQuotientMode P μ →₀ R) :=
   Submodule.span R ((fun p : LoopQuotientMode P μ ↦ Finsupp.single p (1 : R)) ''
     {p : LoopQuotientMode P μ | 0 < p.1.2})
+
 lemma kOrbitModeSubmodule_def (μ : P.corootSpan ℤ) :
     kOrbitModeSubmodule R P μ =
       Submodule.span R ((fun p : LoopQuotientMode P μ ↦ Finsupp.single p (1 : R)) ''
         {p : LoopQuotientMode P μ | 0 < p.1.2}) := rfl
+
 lemma single_mem_kOrbitModeSubmodule {μ : P.corootSpan ℤ} {p : LoopQuotientMode P μ}
     (hp : 0 < p.1.2) (r : R) : Finsupp.single p r ∈ kOrbitModeSubmodule R P μ := by
   have h1 : Finsupp.single p r = r • Finsupp.single p (1 : R) := by
     rw [Finsupp.smul_single, smul_eq_mul, mul_one]
   rw [h1]; exact Submodule.smul_mem _ r (Submodule.subset_span ⟨p, hp, rfl⟩)
+
 /-- `kOrbitModeSubmodule R P μ` coincides with `Finsupp.supported R R {p | 0 < p.1.2}`. -/
 theorem kOrbitModeSubmodule_eq_supported (μ : P.corootSpan ℤ) :
     kOrbitModeSubmodule R P μ =
@@ -715,6 +781,7 @@ theorem kOrbitModeSubmodule_eq_supported (μ : P.corootSpan ℤ) :
     rintro _ ⟨p, hp, rfl⟩; exact Finsupp.single_mem_supported R (1 : R) hp
   · intro f hf; rw [← Finsupp.sum_single f]
     exact Submodule.sum_mem _ fun p hp ↦ single_mem_kOrbitModeSubmodule R P (hf hp) (f p)
+
 @[simp, grind =] theorem mem_kOrbitModeSubmodule_iff {μ : P.corootSpan ℤ}
     {f : LoopQuotientMode P μ →₀ R} :
     f ∈ kOrbitModeSubmodule R P μ ↔ ∀ p ∈ f.support, 0 < p.1.2 := by
@@ -734,12 +801,14 @@ noncomputable def verticalTangentRoots (J : Set b.support) (v : b.ParabolicCoset
     Finset ι :=
   (Set.toFinite
     {α : ι | P.weylGroupToPerm v.1⁻¹ (P.reflectionPerm α α) ∈ b.unipotentRadicalRoots J}).toFinset
+
 lemma verticalTangentRoots_def (J : Set b.support) (v : b.ParabolicCosetRep J) :
     verticalTangentRoots P b J v =
       (Set.toFinite
         {α : ι |
           P.weylGroupToPerm v.1⁻¹ (P.reflectionPerm α α) ∈ b.unipotentRadicalRoots J}).toFinset :=
   rfl
+
 @[simp, grind =] theorem mem_verticalTangentRoots_iff {J : Set b.support}
     {v : b.ParabolicCosetRep J} {α : ι} :
     α ∈ verticalTangentRoots P b J v ↔
@@ -775,19 +844,24 @@ variable (J : Set b.support) (v : b.ParabolicCosetRep J) (μ : P.corootSpan ℤ)
 /-- Integer weight function `α ↦ α(μ)` on `verticalTangentRoots P b J v`. -/
 noncomputable def verticalTangentWeight : verticalTangentRoots P b J v → ℤ :=
   fun α ↦ P.corootIntPair α.1 μ
+
 lemma verticalTangentWeight_def :
     verticalTangentWeight P b J v μ = fun α ↦ P.corootIntPair α.1 μ := rfl
+
 @[simp, grind =] lemma verticalTangentWeight_apply (α : verticalTangentRoots P b J v) :
     verticalTangentWeight P b J v μ α = P.corootIntPair α.1 μ := rfl
+
 /-- Diagonal two-chart Laurent transition bundle modeling $u_{\mu, v}^* T^v \simeq
 \bigoplus_{\alpha \in -v(R^+ \setminus R_J^+)} \mathcal{O}_{\mathbb{P}^1}(-\alpha(\mu))$. -/
 noncomputable def verticalTangentBundle :
     AlgebraicGeometry.LaurentBundle.posChartSubmodule R (verticalTangentRoots P b J v →₀ R) →ₗ[R]
       AlgebraicGeometry.LaurentBundle.LaurentModule (verticalTangentRoots P b J v →₀ R) :=
   AlgebraicGeometry.LaurentBundle.diagonalTransition R (verticalTangentWeight P b J v μ)
+
 lemma verticalTangentBundle_def :
     verticalTangentBundle P b J v μ =
       AlgebraicGeometry.LaurentBundle.diagonalTransition R (verticalTangentWeight P b J v μ) := rfl
+
 /-- First cohomology rank of `verticalTangentBundle P b J v μ` equals the number of positive
 obstruction modes `(α, k)` with `0 < k < α(μ)`. -/
 theorem finrank_laurentH1_verticalTangentBundle :
@@ -796,10 +870,12 @@ theorem finrank_laurentH1_verticalTangentBundle :
         (AlgebraicGeometry.LaurentBundle.LaurentObstructionIdx (verticalTangentWeight P b J v μ)) :=
   AlgebraicGeometry.LaurentBundle.finrank_laurentH1_diagonalTransition R
     (verticalTangentWeight P b J v μ)
+
 /-- First Chern number $c_1(u_{\mu, v}^* T^v) = -\sum_{\alpha \in -v(R^+ \setminus R_J^+)}
 \alpha(\mu)$ of the vertical tangent bundle along `u_{μ, v}`. -/
 noncomputable def verticalTangentFirstChern : ℤ :=
   -∑ α ∈ verticalTangentRoots P b J v, P.corootIntPair α μ
+
 lemma verticalTangentFirstChern_def :
     verticalTangentFirstChern P b J v μ =
       -∑ α ∈ verticalTangentRoots P b J v, P.corootIntPair α μ := rfl
@@ -858,10 +934,12 @@ variable [IsDomain R] [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 noncomputable def sectionClassOfTInvariant (J : Set b.support) (v : b.ParabolicCosetRep J)
     (μ : P.corootSpan ℤ) : b.CorootQuotient J :=
   b.corootQuotientMk J ⟨P.coweightAct v.1⁻¹ μ.1, P.coweightAct_mem_corootSpan v.1⁻¹ μ.2⟩
+
 lemma sectionClassOfTInvariant_def (J : Set b.support) (v : b.ParabolicCosetRep J)
     (μ : P.corootSpan ℤ) :
     b.sectionClassOfTInvariant J v μ =
       b.corootQuotientMk J ⟨P.coweightAct v.1⁻¹ μ.1, P.coweightAct_mem_corootSpan v.1⁻¹ μ.2⟩ := rfl
+
 /-- Uniqueness of `sectionClassOfTInvariant` via pairings with all `b.CorootQuotient J →ₗ[ℤ] ℤ`. -/
 theorem sectionClassOfTInvariant_unique (J : Set b.support) (v : b.ParabolicCosetRep J)
     (μ : P.corootSpan ℤ) {c : b.CorootQuotient J}
@@ -870,6 +948,7 @@ theorem sectionClassOfTInvariant_unique (J : Set b.support) (v : b.ParabolicCose
         ⟨P.coweightAct v.1⁻¹ μ.1, P.coweightAct_mem_corootSpan v.1⁻¹ μ.2⟩)) :
     c = b.sectionClassOfTInvariant J v μ :=
   b.corootQuotient_eq_of_forall_linearMap_int J hρ
+
 /-- Parabolic coset reduction of `sectionClassOfTInvariant`: when `w⁻¹ * v ∈ W_J`, the section
 class of `u_{w(λ), v}` equals `λ + Q_J^∨`. -/
 theorem sectionClassOfTInvariant_coweightAct_eq_of_mem_parabolic {J : Set b.support}
@@ -960,13 +1039,16 @@ induced by a tangent differential `Df : V₂ →ₗ[R] (LoopQuotientMode P μ �
 noncomputable def clutchingTangentExt (Df : V₂ →ₗ[R] (LoopQuotientMode P μ →₀ R)) :
     V₂ →ₗ[R] AlgebraicGeometry.LaurentBundle.LaurentModule (verticalTangentRoots P b J v →₀ R) :=
   (loopModeToVerticalLaurent P b J v μ).comp Df
+
 lemma clutchingTangentExt_def (Df : V₂ →ₗ[R] (LoopQuotientMode P μ →₀ R)) :
     clutchingTangentExt P b J v μ Df = (loopModeToVerticalLaurent P b J v μ).comp Df := rfl
+
 @[simp, grind =] lemma clutchingTangentExt_apply (Df : V₂ →ₗ[R] (LoopQuotientMode P μ →₀ R))
     (ζ : V₂) (m : ℤ) (α : verticalTangentRoots P b J v) :
     clutchingTangentExt P b J v μ Df ζ m α =
       if hm : m < P.corootIntPair α.1 μ then Df ζ ⟨(α.1, m), hm⟩ else 0 :=
   loopModeToVerticalLaurent_apply P b J v μ (Df ζ) m α
+
 @[simp] lemma clutchingTangentExt_zero :
     clutchingTangentExt P b J v μ (0 : V₂ →ₗ[R] (LoopQuotientMode P μ →₀ R)) = 0 := by
   ext ζ m α; simp
@@ -1037,9 +1119,11 @@ noncomputable def kOrbitExtension :
     kOrbitModeSubmodule R P μ →ₗ[R]
       AlgebraicGeometry.LaurentBundle.LaurentModule (verticalTangentRoots P b J v →₀ R) :=
   clutchingTangentExt P b J v μ (kOrbitModeSubmodule R P μ).subtype
+
 lemma kOrbitExtension_def :
     kOrbitExtension P b J v μ =
       clutchingTangentExt P b J v μ (kOrbitModeSubmodule R P μ).subtype := rfl
+
 /-- First cohomology vanishes for the canonical $\mathcal{K}$-orbit clutching tangent extension. -/
 theorem subsingleton_laurentH1_kOrbitExtension :
     Subsingleton

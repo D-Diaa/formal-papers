@@ -695,8 +695,11 @@ private def msHigh : List (ℕ × ℕ × ℕ × ℕ) :=
    (716545, 750000, 57788, 135277)]
 
 private theorem msSmall_chain_ok : checkChain 59 952 msSmall = true := rfl
+
 private theorem msLow1_chain_ok : checkChain 952 24584 msLow1 = true := rfl
+
 private theorem msLow2_chain_ok : checkChain 24584 304919 msLow2 = true := rfl
+
 private theorem msHigh_chain_ok : checkChain 304919 750000 msHigh = true := rfl
 
 private theorem msSmall_pi_ok :

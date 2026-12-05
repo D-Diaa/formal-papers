@@ -43,64 +43,86 @@ open Finset
 
 /-- Unnormalized discrete `L¹` norm `∑ x, |f x|` of a real-valued function on `ZMod p`. -/
 noncomputable def zmodL1Norm {p : ℕ} [NeZero p] (f : ZMod p → ℝ) : ℝ := ∑ x : ZMod p, |f x|
+
 /-- Definitional unfolding of `zmodL1Norm`. -/
 lemma zmodL1Norm_def {p : ℕ} [NeZero p] (f : ZMod p → ℝ) : zmodL1Norm f = ∑ x : ZMod p, |f x| := rfl
+
 /-- Unnormalized discrete `L²` norm `√(∑ x, (f x) ^ 2)` of a real-valued function on `ZMod p`. -/
 noncomputable def zmodL2Norm {p : ℕ} [NeZero p] (f : ZMod p → ℝ) : ℝ := √(∑ x : ZMod p, (f x) ^ 2)
+
 /-- Definitional unfolding of `zmodL2Norm`. -/
 lemma zmodL2Norm_def {p : ℕ} [NeZero p] (f : ZMod p → ℝ) :
     zmodL2Norm f = √(∑ x : ZMod p, (f x) ^ 2) := rfl
+
 /-- Discrete additive convolution `(f * g)(x) = ∑ y, f y * g (x - y)` on `ZMod p`. -/
 noncomputable def zmodConv {p : ℕ} [NeZero p] (f g : ZMod p → ℝ) (x : ZMod p) : ℝ :=
   ∑ y : ZMod p, f y * g (x - y)
+
 /-- Definitional unfolding of `zmodConv`. -/
 lemma zmodConv_def {p : ℕ} [NeZero p] (f g : ZMod p → ℝ) (x : ZMod p) :
     zmodConv f g x = ∑ y : ZMod p, f y * g (x - y) := rfl
+
 /-- Real-valued `{0, 1}` indicator function of a finset `A ⊆ ZMod p`. -/
 def zmodIndicator {p : ℕ} (A : Finset (ZMod p)) (x : ZMod p) : ℝ := if x ∈ A then 1 else 0
+
 /-- Definitional unfolding of `zmodIndicator`. -/
 lemma zmodIndicator_def {p : ℕ} (A : Finset (ZMod p)) (x : ZMod p) :
     zmodIndicator A x = if x ∈ A then 1 else 0 := rfl
+
 /-- Multiplicative dilation `{b * a | a ∈ A}` of a finset `A ⊆ ZMod p` by `b : ZMod p`. -/
 def zmodDilateSet {p : ℕ} (b : ZMod p) (A : Finset (ZMod p)) : Finset (ZMod p) := A.image (b * ·)
+
 /-- Definitional unfolding of `zmodDilateSet`. -/
 lemma zmodDilateSet_def {p : ℕ} (b : ZMod p) (A : Finset (ZMod p)) :
     zmodDilateSet b A = A.image (b * ·) := rfl
+
 /-- Pushforward dilation `(ρ_b μ)(x) = ∑_{b * y = x} μ(y)` of a function `μ : ZMod p → ℝ`. -/
 noncomputable def zmodDilateMeasure {p : ℕ} [NeZero p] (b : ZMod p) (μ : ZMod p → ℝ)
     (x : ZMod p) : ℝ := ∑ y : ZMod p, if b * y = x then μ y else 0
+
 /-- Definitional unfolding of `zmodDilateMeasure`. -/
 lemma zmodDilateMeasure_def {p : ℕ} [NeZero p] (b : ZMod p) (μ : ZMod p → ℝ) (x : ZMod p) :
     zmodDilateMeasure b μ x = ∑ y : ZMod p, if b * y = x then μ y else 0 := rfl
+
 /-- A function `μ : ZMod p → ℝ` is a probability measure when it is nonnegative with sum `1`. -/
 def IsZModProbMeasure {p : ℕ} [NeZero p] (μ : ZMod p → ℝ) : Prop :=
   (∀ x, 0 ≤ μ x) ∧ ∑ x : ZMod p, μ x = 1
+
 /-- Definitional unfolding of `IsZModProbMeasure`. -/
 lemma isZModProbMeasure_def {p : ℕ} [NeZero p] (μ : ZMod p → ℝ) :
     IsZModProbMeasure μ ↔ (∀ x, 0 ≤ μ x) ∧ ∑ x : ZMod p, μ x = 1 := Iff.rfl
+
 /-- The `L¹` norm of the zero function on `ZMod p` vanishes. -/
 @[simp] lemma zmodL1Norm_zero {p : ℕ} [NeZero p] : zmodL1Norm (0 : ZMod p → ℝ) = 0 := by
   simp [zmodL1Norm_def]
+
 /-- The `L²` norm of the zero function on `ZMod p` vanishes. -/
 @[simp] lemma zmodL2Norm_zero {p : ℕ} [NeZero p] : zmodL2Norm (0 : ZMod p → ℝ) = 0 := by
   simp [zmodL2Norm_def]
+
 /-- The indicator function of the empty finset in `ZMod p` vanishes everywhere. -/
 @[simp] lemma zmodIndicator_empty {p : ℕ} (x : ZMod p) :
     zmodIndicator (∅ : Finset (ZMod p)) x = 0 := by simp [zmodIndicator_def]
+
 /-- Dilating the empty finset in `ZMod p` yields the empty finset. -/
 @[simp] lemma zmodDilateSet_empty {p : ℕ} (b : ZMod p) :
     zmodDilateSet b (∅ : Finset (ZMod p)) = ∅ := by simp [zmodDilateSet_def]
+
 /-- Membership characterization for `zmodDilateSet`. -/
 @[simp] lemma mem_zmodDilateSet_iff {p : ℕ} {b : ZMod p} {A : Finset (ZMod p)} {x : ZMod p} :
     x ∈ zmodDilateSet b A ↔ ∃ a ∈ A, b * a = x := by simp [zmodDilateSet_def]
+
 private lemma zmodL1Norm_nonneg {p : ℕ} [NeZero p] (f : ZMod p → ℝ) : 0 ≤ zmodL1Norm f :=
   sum_nonneg fun x _ ↦ abs_nonneg (f x)
+
 /-- Nonnegativity of `zmodL2Norm`. -/
 lemma zmodL2Norm_nonneg {p : ℕ} [NeZero p] (f : ZMod p → ℝ) : 0 ≤ zmodL2Norm f :=
   Real.sqrt_nonneg _
+
 private lemma zmodL2Norm_sq {p : ℕ} [NeZero p] (f : ZMod p → ℝ) :
     (zmodL2Norm f) ^ 2 = ∑ x : ZMod p, (f x) ^ 2 :=
   Real.sq_sqrt (sum_nonneg fun x _ ↦ sq_nonneg (f x))
+
 private lemma zmodConv_comm {p : ℕ} [NeZero p] (f g : ZMod p → ℝ) :
     zmodConv f g = zmodConv g f := by
   funext x; simp only [zmodConv_def]
@@ -134,6 +156,7 @@ theorem zmodL2Norm_zmodConv_le_l1_mul_l2 {p : ℕ} [NeZero p] (f g : ZMod p → 
 theorem zmodL2Norm_zmodConv_le_l2_mul_l1 {p : ℕ} [NeZero p] (f g : ZMod p → ℝ) :
     zmodL2Norm (zmodConv f g) ≤ zmodL2Norm f * zmodL1Norm g := by
   rw [zmodConv_comm, mul_comm]; exact zmodL2Norm_zmodConv_le_l1_mul_l2 g f
+
 private lemma zmodDilateMeasure_apply_of_ne_zero {p : ℕ} [Fact p.Prime] {b : ZMod p}
     (hb : b ≠ 0) (μ : ZMod p → ℝ) (x : ZMod p) : zmodDilateMeasure b μ x = μ (b⁻¹ * x) := by
   have heq : ∀ y : ZMod p, (b * y = x) ↔ (y = b⁻¹ * x) := fun y ↦
@@ -145,11 +168,13 @@ theorem zmodL1Norm_zmodDilateMeasure {p : ℕ} [Fact p.Prime] {b : ZMod p} (hb :
     (μ : ZMod p → ℝ) : zmodL1Norm (zmodDilateMeasure b μ) = zmodL1Norm μ := by
   simp only [zmodL1Norm_def, zmodDilateMeasure_apply_of_ne_zero hb]
   exact Fintype.sum_equiv (Equiv.mulLeft₀ b⁻¹ (inv_ne_zero hb)) _ _ fun _ ↦ rfl
+
 /-- Nonzero dilation preserves `zmodL2Norm` over `ZMod p` for prime `p`. -/
 theorem zmodL2Norm_zmodDilateMeasure {p : ℕ} [Fact p.Prime] {b : ZMod p} (hb : b ≠ 0)
     (μ : ZMod p → ℝ) : zmodL2Norm (zmodDilateMeasure b μ) = zmodL2Norm μ := by
   simp only [zmodL2Norm_def, zmodDilateMeasure_apply_of_ne_zero hb]
   exact congrArg Real.sqrt (Fintype.sum_equiv (Equiv.mulLeft₀ b⁻¹ (inv_ne_zero hb)) _ _ fun _ ↦ rfl)
+
 /-- The squared `L²` norm of the convolution of two indicator functions on `ZMod p` equals their
 additive energy `Finset.addEnergy A B`. -/
 theorem zmodL2Norm_zmodConv_zmodIndicator_sq {p : ℕ} [NeZero p] (A B : Finset (ZMod p)) :
@@ -175,21 +200,28 @@ theorem zmodL2Norm_zmodConv_zmodIndicator_sq {p : ℕ} [NeZero p] (A B : Finset 
 
 /-- Explicit prime-field dilation additive energy saving exponent `1 / 6`. -/
 noncomputable def bourgainExp : ℝ := 1 / 6
+
 /-- Definitional unfolding of `bourgainExp`. -/
 lemma bourgainExp_def : bourgainExp = 1 / 6 := rfl
+
 /-- The explicit saving exponent `bourgainExp` is strictly positive. -/
 lemma bourgainExp_pos : 0 < bourgainExp := by rw [bourgainExp_def]; norm_num
+
 private lemma rpow_mul_rpow_eq {x : ℝ} (hx : 0 < x) {a b : ℝ} (c : ℝ) (hab : a + b = c) :
     x ^ a * x ^ b = x ^ c := by rw [← Real.rpow_add hx, hab]
+
 private lemma pow_mul_rpow_eq {x : ℝ} (hx : 0 < x) (n : ℕ) {b : ℝ} (c : ℝ)
     (hnb : (n : ℝ) + b = c) : x ^ n * x ^ b = x ^ c := by
   rw [← Real.rpow_natCast x n, ← Real.rpow_add hx, hnb]
+
 private lemma rpow_sq_eq {x : ℝ} (hx : 0 ≤ x) (a c : ℝ) (h : a * 2 = c) :
     (x ^ a) ^ 2 = x ^ c := by rw [← Real.rpow_natCast, ← Real.rpow_mul hx]; push_cast; rw [h]
+
 private lemma div_rpow_neg_eq {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (r : ℝ) :
     (x / y) ^ (-r) = y ^ r * x ^ (-r) := by
   rw [div_eq_mul_inv, Real.mul_rpow hx.le (inv_nonneg.mpr hy.le), Real.inv_rpow hy.le,
     ← Real.rpow_neg hy.le, neg_neg, mul_comm]
+
 private lemma sum_le_of_subset_card_le {α : Type*} {m : ℕ} (hm : 0 < m) (f : α → ℝ) {u v : ℝ}
     (S : Finset α) (hsub : ∀ T ⊆ S, #T ≤ m → ∑ x ∈ T, f x ≤ u * (#T : ℝ) + v) :
     ∑ x ∈ S, f x ≤ u * (#S : ℝ) + ((#S / m + 1 : ℕ) : ℝ) * v := by
@@ -207,13 +239,18 @@ private lemma sum_le_of_subset_card_le {α : Type*} {m : ℕ} (hm : 0 < m) (f : 
       have hcast : (#S : ℝ) = (#(S \ T) : ℝ) + (#T : ℝ) := by
         exact_mod_cast (card_sdiff_add_card_eq_card hTS).symm
       rw [← sum_sdiff hTS, hcast, hdiv]; push_cast at hih ⊢; linarith [hsub T hTS hTm.le]
+
 private def diffMult {p : ℕ} (A : Finset (ZMod p)) (d : ZMod p) : ℕ := #(A.filter fun y ↦ y + d ∈ A)
+
 private lemma diffMult_def {p : ℕ} (A : Finset (ZMod p)) (d : ZMod p) :
     diffMult A d = #(A.filter fun y ↦ y + d ∈ A) := rfl
+
 private lemma diffMult_zero {p : ℕ} (A : Finset (ZMod p)) : diffMult A 0 = #A := by
   simp [diffMult_def]
+
 private lemma diffMult_le_card {p : ℕ} (A : Finset (ZMod p)) (d : ZMod p) : diffMult A d ≤ #A :=
   card_filter_le _ _
+
 private lemma sum_diffMult_eq_card_sq {p : ℕ} [NeZero p] (A : Finset (ZMod p)) :
     ∑ d : ZMod p, diffMult A d = #A ^ 2 := by
   simp_rw [diffMult_def, card_filter]; rw [sum_comm]
@@ -221,11 +258,13 @@ private lemma sum_diffMult_eq_card_sq {p : ℕ} [NeZero p] (A : Finset (ZMod p))
     (Fintype.sum_equiv (Equiv.addLeft y) _ _ fun _ ↦ rfl).trans
       (by rw [sum_ite_mem univ A fun _ ↦ 1, univ_inter, sum_const, smul_eq_mul, mul_one])
   rw [sum_congr rfl fun y _ ↦ hrow y, sum_const, smul_eq_mul, sq]
+
 private lemma sum_diffMult_sq_le_card_cube {p : ℕ} [NeZero p] (A : Finset (ZMod p)) :
     ∑ d : ZMod p, (diffMult A d) ^ 2 ≤ #A ^ 3 :=
   (sum_congr rfl fun _ _ ↦ sq _).trans_le
     ((sum_le_sum fun d _ ↦ Nat.mul_le_mul_right _ (diffMult_le_card A d)).trans_eq
       (by rw [← mul_sum, sum_diffMult_eq_card_sq]; ring))
+
 private lemma diffMult_zmodDilateSet {p : ℕ} [Fact p.Prime] (A : Finset (ZMod p)) {b : ZMod p}
     (hb : b ≠ 0) (d : ZMod p) : diffMult (zmodDilateSet b A) d = diffMult A (b⁻¹ * d) := by
   simp only [diffMult_def, card_filter, zmodDilateSet_def]
@@ -235,6 +274,7 @@ private lemma diffMult_zmodDilateSet {p : ℕ} [Fact p.Prime] (A : Finset (ZMod 
                 rwa [← inv_mul_cancel_left₀ hb a, hba, mul_add, inv_mul_cancel_left₀ hb] at ha,
      fun h ↦ mem_image.mpr ⟨y + b⁻¹ * d, h, by rw [mul_add, mul_inv_cancel_left₀ hb]⟩⟩
   simp [hiff]
+
 private lemma addEnergy_eq_sum_diffMult_mul {p : ℕ} [NeZero p] (A B : Finset (ZMod p)) :
     Finset.addEnergy A B = ∑ d : ZMod p, diffMult A d * diffMult B d := by
   have heq_pair : ∀ (d : ZMod p) (S : Finset (ZMod p)),
@@ -261,10 +301,13 @@ private lemma addEnergy_eq_sum_diffMult_mul {p : ℕ} [NeZero p] (A B : Finset (
   simp only [mem_filter, mem_product, and_assoc]
   exact ⟨fun ⟨hx, hy, hu, hv, h1, h2⟩ ↦ ⟨hx, hy, h2, hu, hv, by linear_combination -h1 + h2⟩,
     fun ⟨hx, hy, h1, hu, hv, h2⟩ ↦ ⟨hx, hy, hu, hv, by linear_combination h1 - h2, h1⟩⟩
+
 private def dilateQuadCount {p : ℕ} (A B : Finset (ZMod p)) (d : ZMod p) : ℕ :=
   ∑ b ∈ B, diffMult A (b⁻¹ * d)
+
 private lemma dilateQuadCount_def {p : ℕ} (A B : Finset (ZMod p)) (d : ZMod p) :
     dilateQuadCount A B d = ∑ b ∈ B, diffMult A (b⁻¹ * d) := rfl
+
 private lemma sum_addEnergy_dilate_eq_sum_mul {p : ℕ} [Fact p.Prime]
     (A B : Finset (ZMod p)) (h0B : (0 : ZMod p) ∉ B) :
     ∑ b ∈ B, Finset.addEnergy A (zmodDilateSet b A) =
@@ -275,6 +318,7 @@ private lemma sum_addEnergy_dilate_eq_sum_mul {p : ℕ} [Fact p.Prime]
     exact sum_congr rfl fun d _ ↦ by rw [diffMult_zmodDilateSet A (ne_of_mem_of_not_mem hb h0B)]
   rw [sum_congr rfl hper_b, sum_comm]; exact sum_congr rfl fun d _ ↦ by
     rw [← mul_sum, dilateQuadCount_def]
+
 private lemma dilateQuadCount_zero_and_sum {p : ℕ} [Fact p.Prime]
     (A B : Finset (ZMod p)) (h0B : (0 : ZMod p) ∉ B) :
     dilateQuadCount A B 0 = #B * #A ∧ ∑ d : ZMod p, dilateQuadCount A B d = #B * #A ^ 2 := by
@@ -284,15 +328,19 @@ private lemma dilateQuadCount_zero_and_sum {p : ℕ} [Fact p.Prime]
     (Fintype.sum_equiv (Equiv.mulLeft₀ b⁻¹ (inv_ne_zero (ne_of_mem_of_not_mem hb h0B)))
       _ _ fun _ ↦ rfl).trans (sum_diffMult_eq_card_sq A)
   rw [sum_congr rfl hfib, sum_const, smul_eq_mul]
+
 private def dilateLines {p : ℕ} (A B : Finset (ZMod p)) :
     Finset (FiniteFieldIncidence.AffineLine (ZMod p)) :=
   (B ×ˢ A).image fun ba ↦ FiniteFieldIncidence.AffineLine.nonVertical ba.1⁻¹ ba.2
+
 private lemma dilateLines_def {p : ℕ} (A B : Finset (ZMod p)) : dilateLines A B =
     (B ×ˢ A).image fun ba ↦ FiniteFieldIncidence.AffineLine.nonVertical ba.1⁻¹ ba.2 := rfl
+
 private lemma card_dilateLines {p : ℕ} [Fact p.Prime] (A B : Finset (ZMod p)) :
     #(dilateLines A B) = #B * #A := by
   rw [dilateLines_def, card_image_of_injective, card_product]
   intro u v h; injection h with h1 h2; exact Prod.ext (inv_injective h1) h2
+
 private lemma sum_dilateQuadCount_subset_eq_incidences {p : ℕ} [Fact p.Prime]
     (A B D : Finset (ZMod p)) : ∑ d ∈ D, dilateQuadCount A B d =
       FiniteFieldIncidence.pointLineIncidences (D ×ˢ A) (dilateLines A B) := by
@@ -318,6 +366,7 @@ private lemma sum_dilateQuadCount_subset_eq_incidences {p : ℕ} [Fact p.Prime]
     rw [sum_congr rfl hline]; simp_rw [card_filter]; rw [sum_comm]
     exact sum_congr rfl fun d _ ↦ by rw [← card_filter, diffMult_def]
   · intro u _ v _ h; injection h with h1 h2; exact Prod.ext (inv_injective h1) h2
+
 private lemma exists_dilateQuadCount_subset_bound :
     ∃ C_sdz : ℝ, 0 < C_sdz ∧ ∀ (p : ℕ) [Fact p.Prime] (A B D : Finset (ZMod p)), 0 < #A →
       (∑ d ∈ D, (dilateQuadCount A B d : ℝ)) ≤
@@ -413,6 +462,7 @@ private lemma exists_dilateQuadCount_subset_bound :
                 rpow_mul_rpow_eq hq (-(1 / 2)) (by norm_num), hp2_c, ha2, mul_one]))
     nlinarith [show 0 ≤ d ^ (3 / 4 : ℝ) * (a ^ (5 / 4 : ℝ) * b ^ (3 / 4 : ℝ)) by positivity,
       show 0 ≤ d * a by positivity]
+
 private lemma dyadic_geom_bounds {T aR : ℝ} (N : ℕ) (hT : 0 < T) (haR : 0 ≤ aR) :
     (∑ j ∈ (range N).filter (fun j ↦ (2 : ℝ) ^ j * T < aR), (2 : ℝ) ^ (j + 1) * T ≤ 4 * aR) ∧
       (∑ j ∈ range N, ((2 : ℝ) ^ j) ^ (-(1 / 2 : ℝ)) ≤ 4) := by
@@ -441,12 +491,15 @@ private lemma dyadic_geom_bounds {T aR : ℝ} (N : ℕ) (hT : 0 < T) (haR : 0 �
           Real.rpow_mul zero_le_two, Real.rpow_natCast]).trans_le
         ((sum_le_sum fun j _ ↦ pow_le_pow_left₀ (by positivity) hbase j).trans_eq (hgeom N))
     linarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4) N]
+
 private noncomputable def dyadicShell {p : ℕ} [NeZero p] (A : Finset (ZMod p)) (T₀ : ℝ) (j : ℕ) :
     Finset (ZMod p) := (univ.erase 0).filter fun d ↦
   (2 : ℝ) ^ j * T₀ < (diffMult A d : ℝ) ∧ (diffMult A d : ℝ) ≤ (2 : ℝ) ^ (j + 1) * T₀
+
 private lemma dyadicShell_def {p : ℕ} [NeZero p] (A : Finset (ZMod p)) (T₀ : ℝ) (j : ℕ) :
     dyadicShell A T₀ j = (univ.erase 0).filter fun d ↦
       (2 : ℝ) ^ j * T₀ < (diffMult A d : ℝ) ∧ (diffMult A d : ℝ) ≤ (2 : ℝ) ^ (j + 1) * T₀ := rfl
+
 private lemma dyadicShell_high_sum_le {p : ℕ} [Fact p.Prime] (A B : Finset (ZMod p))
     {T₀ K u34 u1 u0 : ℝ} (hT₀_pos : 0 < T₀) (hApos_nat : 0 < #A)
     (hpow_p : ∀ d : ZMod p, (diffMult A d : ℝ) ≤ (2 : ℝ) ^ p * T₀)
@@ -667,6 +720,7 @@ theorem exists_dilation_addEnergy_sum_bound :
 private lemma zmodL1Norm_of_isZModProbMeasure {p : ℕ} [NeZero p] {μ : ZMod p → ℝ}
     (hμ : IsZModProbMeasure μ) : zmodL1Norm μ = 1 :=
   (sum_congr rfl fun x _ ↦ abs_of_nonneg (hμ.1 x)).trans hμ.2
+
 private lemma zmodL2Norm_pos_and_le_one {p : ℕ} [NeZero p] {μ : ZMod p → ℝ}
     (hμ : IsZModProbMeasure μ) : 0 < zmodL2Norm μ ∧ zmodL2Norm μ ≤ 1 := by
   have hsq_le : ∑ x : ZMod p, (μ x) ^ 2 ≤ 1 :=
@@ -677,16 +731,19 @@ private lemma zmodL2Norm_pos_and_le_one {p : ℕ} [NeZero p] {μ : ZMod p → �
   have hall0 := (sum_eq_zero_iff_of_nonneg fun x _ ↦ sq_nonneg (μ x)).mp
     (by rw [← zmodL2Norm_sq, ← h0, zero_pow two_ne_zero])
   linarith [hμ.2, sum_eq_zero fun x hx ↦ sq_eq_zero_iff.mp (hall0 x hx)]
+
 private lemma self_le_rpow_of_mem_unit {t r : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     (hr0 : 0 < r) (hr1 : r ≤ 1) : t ≤ t ^ r := by
   rcases eq_or_lt_of_le ht0 with rfl | ht_pos
   · rw [Real.zero_rpow hr0.ne']
   · exact (Real.rpow_one t).symm.trans_le (Real.rpow_le_rpow_of_exponent_ge ht_pos ht1 hr1)
+
 private lemma rpow_three_sum_le {u v w r : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w)
     (hr : 0 ≤ r) : u ^ r + v ^ r + w ^ r ≤ 3 * (u + v + w) ^ r := by
   linarith [Real.rpow_le_rpow hu (by linarith : u ≤ u + v + w) hr,
     Real.rpow_le_rpow hv (by linarith : v ≤ u + v + w) hr,
     Real.rpow_le_rpow hw (by linarith : w ≤ u + v + w) hr]
+
 private lemma rpow_succ_sub_le {k : ℕ} {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
     (k + 1 : ℝ) ^ α - (k : ℝ) ^ α ≤ (k + 1 : ℝ) ^ (α - 1) := by
   let m : ℝ := (k : ℝ) + 1; have hm_pos : 0 < m := by positivity
@@ -698,6 +755,7 @@ private lemma rpow_succ_sub_le {k : ℕ} {α : ℝ} (hα0 : 0 < α) (hα1 : α �
     mul_div_cancel₀ _ (by positivity), show 1 - (k : ℝ) / m = m⁻¹ by
       field_simp [hm_pos.ne']; dsimp only [m]; ring,
     ← Real.rpow_neg_one m, ← Real.rpow_add hm_pos, sub_eq_add_neg] at hmul
+
 private lemma rpow_neg_bourgainExp_le_diff (k : ℕ) : (k + 1 : ℝ) ^ (-bourgainExp) ≤
       (6 / 5 : ℝ) * ((k + 1 : ℝ) ^ (1 - bourgainExp) - (k : ℝ) ^ (1 - bourgainExp)) := by
   rw [bourgainExp_def]; let m : ℝ := (k : ℝ) + 1; have hm_pos : 0 < m := by positivity
@@ -722,6 +780,7 @@ private lemma rpow_neg_bourgainExp_le_diff (k : ℕ) : (k + 1 : ℝ) ^ (-bourgai
     rw [Real.div_rpow (Nat.cast_nonneg k) hm_pos.le, mul_sub, mul_one,
       mul_div_cancel₀ _ (by positivity)]
   dsimp only [m] at hlhs hrhs hmul; linarith
+
 private lemma sum_antitone_mul_le_of_prefix_le (n : ℕ) (W F G : ℕ → ℝ) (hWn : W n = 0)
     (hW_anti : ∀ k < n, W (k + 1) ≤ W k) (hG0 : G 0 = 0)
     (hpref : ∀ k < n, ∑ i ∈ range (k + 1), F i ≤ G (k + 1)) :
@@ -738,6 +797,7 @@ private lemma sum_antitone_mul_le_of_prefix_le (n : ℕ) (W F G : ℕ → ℝ) (
     zero_mul, add_zero, add_zero]
   exact sum_le_sum fun k hk ↦ mul_le_mul_of_nonneg_left (hpref k (mem_range.mp hk))
     (sub_nonneg.mpr (hW_anti k (mem_range.mp hk)))
+
 private lemma exists_subset_indicator_conv_l2_sum_bound :
     ∃ C_sub : ℝ, 0 < C_sub ∧ ∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)),
       A.Nonempty → (0 : ZMod p) ∉ B →
@@ -813,6 +873,7 @@ private lemma exists_subset_indicator_conv_l2_sum_bound :
     nlinarith [show 0 ≤ √C₀ * a ^ (3 / 2 : ℝ) * a ^ (bourgainExp / 2) *
         q ^ (-(bourgainExp / 2)) * (#B : ℝ) by positivity,
       show 0 ≤ √C₀ * a ^ (3 / 2 : ℝ) * (#B : ℝ) ^ (1 - bourgainExp / 2) by positivity]
+
 private lemma sum_weighted_rpow_neg_half_le (n : ℕ) (W : ℕ → ℝ) {L2 : ℝ} (hL2_pos : 0 < L2)
     (hW_nn : ∀ k, 0 ≤ W k) (hW_sum : ∑ k ∈ range n, W k ≤ 1)
     (hW_sq : ∑ k ∈ range n, (W k) ^ 2 ≤ L2 ^ 2) :
@@ -869,6 +930,7 @@ private lemma sum_weighted_rpow_neg_half_le (n : ℕ) (W : ℕ → ℝ) {L2 : �
   have hhead := Real.sqrt_le_sqrt hprod_le
   rw [Real.sqrt_sq (sum_nonneg fun k _ ↦ mul_nonneg (hW_nn k) (by positivity)),
     Real.sqrt_sq (by positivity)] at hhead; rw [hsplit]; linarith
+
 private lemma exists_erase_zero_rearrangement {p : ℕ} [NeZero p] {lam : ZMod p → ℝ}
     (hlam : IsZModProbMeasure lam) (f_val : ZMod p → ℝ) :
     let n := #(univ.erase (0 : ZMod p))
@@ -1007,18 +1069,22 @@ private lemma zmodL2Norm_add_le {p : ℕ} [NeZero p] (f g : ZMod p → ℝ) :
       (zmodL2Norm f) ^ 2 + 2 * (zmodL2Norm f * zmodL2Norm g) + (zmodL2Norm g) ^ 2 by ring]
   rw [zmodL2Norm_def, ← Real.sqrt_sq (add_nonneg (zmodL2Norm_nonneg f) (zmodL2Norm_nonneg g))]
   exact Real.sqrt_le_sqrt hsq
+
 private lemma zmodL2Norm_add5_le {p : ℕ} [NeZero p] (f₁ f₂ f₃ f₄ f₅ : ZMod p → ℝ) :
     zmodL2Norm (f₁ + f₂ + f₃ + f₄ + f₅) ≤
       zmodL2Norm f₁ + zmodL2Norm f₂ + zmodL2Norm f₃ + zmodL2Norm f₄ + zmodL2Norm f₅ := by
   linarith [zmodL2Norm_add_le (f₁ + f₂ + f₃ + f₄) f₅, zmodL2Norm_add_le (f₁ + f₂ + f₃) f₄,
     zmodL2Norm_add_le (f₁ + f₂) f₃, zmodL2Norm_add_le f₁ f₂]
+
 private lemma zmodL2Norm_mono_of_nonneg {p : ℕ} [NeZero p] {f g : ZMod p → ℝ}
     (hf : ∀ x, 0 ≤ f x) (hfg : ∀ x, f x ≤ g x) : zmodL2Norm f ≤ zmodL2Norm g :=
   Real.sqrt_le_sqrt (sum_le_sum fun x _ ↦ pow_le_pow_left₀ (hf x) (hfg x) 2)
+
 /-- Positive homogeneity of `zmodL2Norm` under nonnegative scalar multiplication. -/
 lemma zmodL2Norm_const_mul_of_nonneg {p : ℕ} [NeZero p] {c : ℝ} (hc : 0 ≤ c)
     (f : ZMod p → ℝ) : zmodL2Norm (fun x ↦ c * f x) = c * zmodL2Norm f := by
   simp_rw [zmodL2Norm_def, mul_pow, ← mul_sum]; rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc]
+
 private lemma rpow_add_le_add_rpow {x y r : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hr0 : 0 < r) (hr1 : r ≤ 1) : (x + y) ^ r ≤ x ^ r + y ^ r := by
   rcases eq_or_lt_of_le (add_nonneg hx hy) with h0 | hpos
@@ -1032,6 +1098,7 @@ private lemma rpow_add_le_add_rpow {x y r : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     have hmul := mul_le_mul_of_nonneg_left hsum (Real.rpow_nonneg hpos.le r)
     rwa [mul_one, mul_add, Real.div_rpow hx hpos.le, Real.div_rpow hy hpos.le,
       mul_div_cancel₀ _ (by positivity), mul_div_cancel₀ _ (by positivity)] at hmul
+
 private lemma prob_dilation_mid_algebra {C₁ u v q a D : ℝ}
     (hC₁ : 0 < C₁) (hu : 0 < u) (hv : 0 < v) (hq : 0 < q) (ha : 0 ≤ a) (hD1 : 1 ≤ D)
     (ha_le : a ≤ v ^ (-2 : ℝ) * D ^ 2) :
@@ -1098,6 +1165,7 @@ private lemma prob_dilation_mid_algebra {C₁ u v q a D : ℝ}
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsub1 hC₁.le)
         (show 0 ≤ a ^ (3 / 2 : ℝ) by positivity)) (sq_nonneg (v ^ 2 * D))
     nlinarith [mul_le_mul_of_nonneg_left (add_le_add (add_le_add ht1 ht2) ht3) hC₁.le]
+
 private lemma exists_levelSet_truncation_decomp {p : ℕ} [Fact p.Prime] {μ : ZMod p → ℝ}
     (hμ : IsZModProbMeasure μ) {D : ℝ} (hD1 : 1 ≤ D) :
     ∃ (A_mid : Finset (ZMod p)) (μ_mid : ZMod p → ℝ),

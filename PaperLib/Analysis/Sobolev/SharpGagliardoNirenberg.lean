@@ -75,6 +75,7 @@ def interpExp (N : ℕ) (p : ℝ) : ℝ := (N : ℝ) * (p - 2) / (2 * p)
 theorem interpExp_def (N : ℕ) (p : ℝ) : interpExp N p = (N : ℝ) * (p - 2) / (2 * p) := by rfl
 
 @[simp, grind =] theorem interpExp_zero_left (p : ℝ) : interpExp 0 p = 0 := by simp [interpExp]
+
 @[simp, grind =] theorem interpExp_two_right (N : ℕ) : interpExp N 2 = 0 := by simp [interpExp]
 
 /-- For every energy-subcritical pair $(N, p)$, $\delta(N, p) > 0$. -/

@@ -403,8 +403,11 @@ theorem isOptimalOutcome_def (o : SolverOutcome) :
     IsOptimalOutcome o ↔ ∃ t : ℝ, o = .optimal t := Iff.rfl
 
 theorem isOptimalOutcome_optimal (t : ℝ) : IsOptimalOutcome (.optimal t) := ⟨t, rfl⟩
+
 theorem not_isOptimalOutcome_timeout : ¬ IsOptimalOutcome .timeout := by simp
+
 theorem not_isOptimalOutcome_error : ¬ IsOptimalOutcome .error := by simp
+
 theorem not_isOptimalOutcome_notRun : ¬ IsOptimalOutcome .notRun := by simp
 
 /-- Non-vacuity witness on `Fin 2`: a two-entry solver outcome family whose entries are all

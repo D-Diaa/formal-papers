@@ -58,10 +58,13 @@ private def recStepCoeff (a b : ℕ → ℝ) (m : ℕ) (r : ℤ) : ℝ :=
 
 private lemma recStepCoeff_neg_one (a b : ℕ → ℝ) (m : ℕ) :
     recStepCoeff a b m (-1) = if m = 0 then 0 else a m := by simp [recStepCoeff]
+
 private lemma recStepCoeff_zero (a b : ℕ → ℝ) (m : ℕ) :
     recStepCoeff a b m 0 = b m := by simp [recStepCoeff]
+
 private lemma recStepCoeff_one (a b : ℕ → ℝ) (m : ℕ) :
     recStepCoeff a b m 1 = a (m + 1) := by simp [recStepCoeff]
+
 private lemma recStepCoeff_of_abs_gt_one (a b : ℕ → ℝ) (m : ℕ) {r : ℤ}
     (hr : r ∉ ({-1, 0, 1} : Finset ℤ)) : recStepCoeff a b m r = 0 := by
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hr

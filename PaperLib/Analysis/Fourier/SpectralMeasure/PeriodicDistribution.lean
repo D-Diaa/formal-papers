@@ -124,6 +124,7 @@ private noncomputable def zmultiplesEquiv {p : ℝ} (hp : 0 < p) : ℤ ≃ AddSu
   Equiv.ofBijective (fun m : ℤ ↦ ⟨(m : ℝ) * p, m, zsmul_eq_mul p m⟩)
     ⟨fun _ _ h ↦ Int.cast_injective (mul_right_cancel₀ hp.ne' (Subtype.ext_iff.mp h)),
       fun ⟨_, m, rfl⟩ ↦ ⟨m, Subtype.ext (zsmul_eq_mul p m).symm⟩⟩
+
 private lemma lintegral_eq_tsum_Ico {p : ℝ} (hp : 0 < p) (f : ℝ → ℝ≥0∞) :
     ∫⁻ x : ℝ, f x = ∑' m : ℤ, ∫⁻ x in Ico 0 p, f (x + (m : ℝ) * p) := by
   have : VAddInvariantMeasure (AddSubgroup.zmultiples p) ℝ volume :=
@@ -132,6 +133,7 @@ private lemma lintegral_eq_tsum_Ico {p : ℝ} (hp : 0 < p) (f : ℝ → ℝ≥0�
     (((zmultiplesEquiv hp).tsum_eq _).symm.trans (tsum_congr fun m ↦ ?_))
   rw [zero_add, Measure.restrict_congr_set Ioc_ae_eq_Icc, Measure.restrict_congr_set Ico_ae_eq_Icc]
   exact lintegral_congr_ae (ae_of_all _ fun x ↦ by change f ((m : ℝ) * p + x) = _; rw [add_comm])
+
 private lemma integral_eq_tsum_Ico {p : ℝ} (hp : 0 < p) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f volume) :
     ∫ x : ℝ, f x = ∑' m : ℤ, ∫ x in Ico 0 p, f (x + (m : ℝ) * p) := by
@@ -141,11 +143,13 @@ private lemma integral_eq_tsum_Ico {p : ℝ} (hp : 0 < p) {E : Type*} [NormedAdd
     (((zmultiplesEquiv hp).tsum_eq _).symm.trans (tsum_congr fun m ↦ ?_))
   rw [zero_add, Measure.restrict_congr_set Ioc_ae_eq_Icc, Measure.restrict_congr_set Ico_ae_eq_Icc]
   exact integral_congr_ae (ae_of_all _ fun x ↦ by change f ((m : ℝ) * p + x) = _; rw [add_comm])
+
 private lemma inv_one_add_add_sq_le {p x : ℝ} (hx0 : 0 ≤ x) (hxp : x ≤ p) (m : ℤ) :
     (1 + (x + (m : ℝ) * p) ^ 2)⁻¹ ≤ (2 + 2 * p ^ 2) * (1 + ((m : ℝ) * p) ^ 2)⁻¹ := by
   rw [inv_eq_one_div, inv_eq_one_div, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [sq_nonneg (x + (m : ℝ) * p + x), sq_nonneg (x + (m : ℝ) * p),
     show x ^ 2 ≤ p ^ 2 by nlinarith]
+
 private lemma summable_inv_one_add_int_mul_sq {p : ℝ} (hp : 0 < p) :
     Summable fun m : ℤ ↦ (1 + ((m : ℝ) * p) ^ 2)⁻¹ := by
   have hdom := (Real.summable_abs_int_rpow one_lt_two).mul_left (p⁻¹ ^ 2)
@@ -162,8 +166,10 @@ private lemma summable_inv_one_add_int_mul_sq {p : ℝ} (hp : 0 < p) :
     rw [mul_pow, sq_abs, ← mul_pow]; linarith
   rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hm_abs.le, Real.rpow_natCast]
   exact (inv_anti₀ (by positivity) hmp).trans_eq (by rw [mul_pow, mul_inv, mul_comm, inv_pow])
+
 private lemma continuous_inv_one_add_sq_complex : Continuous fun x : ℝ ↦ ((1 + x ^ 2 : ℝ) : ℂ)⁻¹ :=
   Continuous.inv₀ (by fun_prop) fun _ ↦ Complex.ofReal_ne_zero.mpr (by positivity)
+
 private lemma integrable_mul_inv_one_add_sq_aux {p : ℝ} (hp : 0 < p) {g : ℝ → ℝ}
     (hg_meas : AEStronglyMeasurable g volume)
     (hae : ∀ m : ℤ, (fun x ↦ g (x + (m : ℝ) * p)) =ᵐ[volume] g)
@@ -190,6 +196,7 @@ private lemma integrable_mul_inv_one_add_sq_aux {p : ℝ} (hp : 0 < p) {g : ℝ 
   rw [ENNReal.tsum_mul_right, ← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity)
     ((summable_inv_one_add_int_mul_sq hp).mul_left (2 + 2 * p ^ 2))]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg_Ico.2
+
 private lemma one_add_sq_mul_norm_schwartz_le (φ : 𝓢(ℝ, ℂ)) (x : ℝ) :
     (1 + x ^ 2) * ‖φ x‖ ≤ SchwartzMap.seminorm ℝ 0 0 φ + SchwartzMap.seminorm ℝ 2 0 φ := by
   have h0 := φ.norm_le_seminorm ℝ x
@@ -591,8 +598,10 @@ private noncomputable def schwartzSubLeft (g : 𝓢(ℝ, ℂ)) (t : ℝ) : 𝓢(
     (Isometry.antilipschitzWith fun x y ↦ by
       simp only [edist_dist, dist_eq_norm, Real.norm_eq_abs,
         show t - x - (t - y) = -(x - y) by ring, abs_neg]) g
+
 private lemma schwartzSubLeft_apply (g : 𝓢(ℝ, ℂ)) (t ξ : ℝ) :
     schwartzSubLeft g t ξ = g (t - ξ) := rfl
+
 private lemma fourier_schwartzSubLeft_apply (g : 𝓢(ℝ, ℂ)) (t x : ℝ) :
     (𝓕 (schwartzSubLeft g t)) x = Complex.exp (↑(-2 * π * x * t) * I) * (𝓕⁻ g) x := by
   change 𝓕 (schwartzSubLeft g t : ℝ → ℂ) x = Complex.exp (↑(-2 * π * x * t) * I) * (𝓕⁻ g) x
@@ -715,6 +724,7 @@ theorem memLp_two_halfPeriodIndicator_Icc :
     (Measurable.indicator (measurable_const : Measurable fun _ : ℝ ↦ (1 : ℂ))
       hmeas).aestronglyMeasurable 1 (ae_of_all _ fun x ↦ ?_)
   rw [halfPeriodIndicator_apply]; exact (norm_indicator_le_norm_self _ x).trans (by simp)
+
 private lemma fourier_indicator_halfPeriodIndicator_zero :
     𝓕 ((Icc 0 2).indicator halfPeriodIndicator) 0 = 1 := by
   rw [← fourier_indicator_Ico_eq_fourier_indicator_Icc]

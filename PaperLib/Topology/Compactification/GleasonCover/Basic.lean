@@ -233,6 +233,7 @@ section RegularOpenBridges
 variable {X : Type*} [TopologicalSpace X]
 
 @[simp] lemma RegularOpen.ofSet_empty : RegularOpen.ofSet (∅ : Set X) = ⊥ := by ext x; simp
+
 @[simp] lemma RegularOpen.ofSet_univ : RegularOpen.ofSet (Set.univ : Set X) = ⊤ := by ext x; simp
 
 /-- For any `s : Set X`, `closure (RegularOpen.ofSet s : Set X) ⊆ closure s`. -/
@@ -612,12 +613,16 @@ def RegularOpen.mapHomeomorph (e : X ≃ₜ Y) : RegularOpen X ≃o RegularOpen 
 
 @[simp, grind =] lemma RegularOpen.coe_mapHomeomorph (e : X ≃ₜ Y) (U : RegularOpen X) :
     ((RegularOpen.mapHomeomorph e U : RegularOpen Y) : Set Y) = e.symm ⁻¹' (U : Set X) := rfl
+
 @[simp, grind =] lemma RegularOpen.mem_mapHomeomorph_iff {e : X ≃ₜ Y} {U : RegularOpen X} {y : Y} :
     y ∈ RegularOpen.mapHomeomorph e U ↔ e.symm y ∈ U := Iff.rfl
+
 @[simp] lemma RegularOpen.mapHomeomorph_refl :
     RegularOpen.mapHomeomorph (Homeomorph.refl X) = OrderIso.refl (RegularOpen X) := by ext; rfl
+
 @[simp] lemma RegularOpen.mapHomeomorph_symm (e : X ≃ₜ Y) :
     (RegularOpen.mapHomeomorph e).symm = RegularOpen.mapHomeomorph e.symm := rfl
+
 @[simp] lemma RegularOpen.mapHomeomorph_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     RegularOpen.mapHomeomorph (e₁.trans e₂) =
       (RegularOpen.mapHomeomorph e₁).trans (RegularOpen.mapHomeomorph e₂) := by ext; rfl
@@ -629,13 +634,17 @@ def GleasonCover.mapHomeomorph (e : X ≃ₜ Y) : GleasonCover X ≃ₜ GleasonC
 @[simp, grind =] lemma GleasonCover.mem_mapHomeomorph_iff {e : X ≃ₜ Y} {p : GleasonCover X}
     {V : RegularOpen Y} :
     V ∈ GleasonCover.mapHomeomorph e p ↔ RegularOpen.mapHomeomorph e.symm V ∈ p := Iff.rfl
+
 @[simp] lemma GleasonCover.mapHomeomorph_refl :
     GleasonCover.mapHomeomorph (Homeomorph.refl X) = Homeomorph.refl (GleasonCover X) := by ext; rfl
+
 @[simp] lemma GleasonCover.mapHomeomorph_symm (e : X ≃ₜ Y) :
     (GleasonCover.mapHomeomorph e).symm = GleasonCover.mapHomeomorph e.symm := rfl
+
 @[simp] lemma GleasonCover.mapHomeomorph_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     GleasonCover.mapHomeomorph (e₁.trans e₂) =
       (GleasonCover.mapHomeomorph e₁).trans (GleasonCover.mapHomeomorph e₂) := by ext; rfl
+
 @[simp] lemma GleasonCover.preimage_basicSet_mapHomeomorph (e : X ≃ₜ Y) (V : RegularOpen Y) :
     GleasonCover.mapHomeomorph e ⁻¹' StoneSpectrum.basicSet V =
       StoneSpectrum.basicSet (RegularOpen.mapHomeomorph e.symm V) := rfl

@@ -102,16 +102,21 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 `[α, β]_M ≤ ϕ`, either `α ≤ ϕ` or `β ≤ ϕ`. -/
 def IsPrime (ϕ : L.Congruence M) : Prop :=
   ϕ ≠ ⊤ ∧ ∀ α β : L.Congruence M, α.commutator β ≤ ϕ → α ≤ ϕ ∨ β ≤ ϕ
+
 /-- Definitional unfolding of `Congruence.IsPrime`. -/
 theorem isPrime_def (ϕ : L.Congruence M) :
     ϕ.IsPrime = (ϕ ≠ ⊤ ∧ ∀ α β : L.Congruence M, α.commutator β ≤ ϕ → α ≤ ϕ ∨ β ≤ ϕ) := rfl
+
 @[grind =] theorem isPrime_iff {ϕ : L.Congruence M} :
     ϕ.IsPrime ↔ ϕ ≠ ⊤ ∧ ∀ α β : L.Congruence M, α.commutator β ≤ ϕ → α ≤ ϕ ∨ β ≤ ϕ := Iff.rfl
+
 /-- Every prime congruence is proper (`ϕ ≠ ⊤`). -/
 theorem IsPrime.ne_top {ϕ : L.Congruence M} (hϕ : ϕ.IsPrime) : ϕ ≠ ⊤ := hϕ.1
+
 /-- Primality elimination: if `ϕ` is prime and `[α, β]_M ≤ ϕ`, then `α ≤ ϕ` or `β ≤ ϕ`. -/
 theorem IsPrime.le_or_le {ϕ α β : L.Congruence M} (hϕ : ϕ.IsPrime) (h : α.commutator β ≤ ϕ) :
     α ≤ ϕ ∨ β ≤ ϕ := hϕ.2 α β h
+
 @[simp] theorem not_isPrime_top : ¬ (⊤ : L.Congruence M).IsPrime := fun h ↦ h.1 rfl
 
 end PrimeDef
@@ -120,9 +125,11 @@ end Congruence
 /-- The set `Spec(M) ⊆ Con_L(M)` of all prime congruences of an `L`-structure `M`. -/
 def primeSpectrumSet (L : Language.{u, v}) (M : Type w) [L.Structure M] : Set (L.Congruence M) :=
   {ϕ | ϕ.IsPrime}
+
 /-- Definitional unfolding of `primeSpectrumSet L M`. -/
 theorem primeSpectrumSet_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     primeSpectrumSet L M = {ϕ | ϕ.IsPrime} := rfl
+
 @[simp, grind =] theorem mem_primeSpectrumSet_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {ϕ : L.Congruence M} : ϕ ∈ primeSpectrumSet L M ↔ ϕ.IsPrime := Iff.rfl
 
@@ -130,6 +137,7 @@ theorem primeSpectrumSet_def (L : Language.{u, v}) (M : Type w) [L.Structure M] 
 equipped with the congruence-inclusion partial order. -/
 def PrimeSpectrum (L : Language.{u, v}) (M : Type w) [L.Structure M] : Type w :=
   {ϕ : L.Congruence M // ϕ.IsPrime}
+
 /-- Definitional unfolding of `L.PrimeSpectrum M` as the subtype of prime congruences. -/
 theorem primeSpectrum_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     L.PrimeSpectrum M = {ϕ : L.Congruence M // ϕ.IsPrime} := rfl
@@ -140,19 +148,26 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 
 /-- Underlying congruence in `L.Congruence M` of a point of `L.PrimeSpectrum M`. -/
 @[coe] def toCongruence (p : L.PrimeSpectrum M) : L.Congruence M := p.1
+
 /-- Definitional unfolding of `PrimeSpectrum.toCongruence`. -/
 theorem toCongruence_def (p : L.PrimeSpectrum M) : p.toCongruence = p.1 := rfl
+
 /-- Canonical coercion from `L.PrimeSpectrum M` to `L.Congruence M`. -/
 instance instCoeOut : CoeOut (L.PrimeSpectrum M) (L.Congruence M) := ⟨toCongruence⟩
+
 /-- Coercion from `L.PrimeSpectrum M` to `L.Congruence M` is injective. -/
 theorem coe_injective : Function.Injective ((↑) : L.PrimeSpectrum M → L.Congruence M) :=
   fun _ _ h ↦ Subtype.ext h
+
 @[ext] theorem ext {p q : L.PrimeSpectrum M}
     (h : (p : L.Congruence M) = (q : L.Congruence M)) : p = q := Subtype.ext h
+
 @[simp, norm_cast] theorem coe_mk (ϕ : L.Congruence M) (hϕ : ϕ.IsPrime) :
     ((⟨ϕ, hϕ⟩ : L.PrimeSpectrum M) : L.Congruence M) = ϕ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_inj {p q : L.PrimeSpectrum M} :
     (p : L.Congruence M) = (q : L.Congruence M) ↔ p = q := Subtype.ext_iff.symm
+
 @[simp] theorem coe_isPrime (p : L.PrimeSpectrum M) : (p : L.Congruence M).IsPrime := p.2
 
 /-- Partial order on `L.PrimeSpectrum M` induced by inclusion of congruences. -/
@@ -166,6 +181,7 @@ instance instPartialOrder : PartialOrder (L.PrimeSpectrum M) where
 
 @[simp, norm_cast, grind =] theorem coe_le_coe {p q : L.PrimeSpectrum M} :
     (p : L.Congruence M) ≤ (q : L.Congruence M) ↔ p ≤ q := Iff.rfl
+
 @[simp, norm_cast, grind =] theorem coe_lt_coe {p q : L.PrimeSpectrum M} :
     (p : L.Congruence M) < (q : L.Congruence M) ↔ p < q := Iff.rfl
 
@@ -180,16 +196,21 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 congruences under inclusion. -/
 def IsMinimalPrime (ϕ : L.Congruence M) : Prop :=
   ϕ.IsPrime ∧ ∀ ψ : L.Congruence M, ψ.IsPrime → ψ ≤ ϕ → ϕ ≤ ψ
+
 /-- Definitional unfolding of `Congruence.IsMinimalPrime`. -/
 theorem isMinimalPrime_def (ϕ : L.Congruence M) :
     ϕ.IsMinimalPrime = (ϕ.IsPrime ∧ ∀ ψ : L.Congruence M, ψ.IsPrime → ψ ≤ ϕ → ϕ ≤ ψ) := rfl
+
 @[grind =] theorem isMinimalPrime_iff {ϕ : L.Congruence M} :
     ϕ.IsMinimalPrime ↔ ϕ.IsPrime ∧ ∀ ψ : L.Congruence M, ψ.IsPrime → ψ ≤ ϕ → ϕ ≤ ψ := Iff.rfl
+
 /-- Every minimal prime congruence is prime. -/
 theorem IsMinimalPrime.isPrime {ϕ : L.Congruence M} (hϕ : ϕ.IsMinimalPrime) : ϕ.IsPrime := hϕ.1
+
 /-- Any prime congruence below a minimal prime congruence equals it. -/
 theorem IsMinimalPrime.eq_of_le {ϕ ψ : L.Congruence M} (hϕ : ϕ.IsMinimalPrime) (hψ : ψ.IsPrime)
     (hle : ψ ≤ ϕ) : ψ = ϕ := le_antisymm hle (hϕ.2 ψ hψ hle)
+
 /-- `ϕ.IsMinimalPrime` is equivalent to `Minimal (· ∈ primeSpectrumSet L M) ϕ`. -/
 theorem isMinimalPrime_iff_minimal {ϕ : L.Congruence M} :
     ϕ.IsMinimalPrime ↔ Minimal (· ∈ primeSpectrumSet L M) ϕ := Iff.rfl

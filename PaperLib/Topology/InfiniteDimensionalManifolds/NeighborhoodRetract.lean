@@ -69,16 +69,21 @@ def toFinsuppEquiv : BoundedLipschitzFree Y ≃ (Y →₀ ℝ) :=
 
 noncomputable instance : AddCommGroup (BoundedLipschitzFree Y) :=
   fast_instance% toFinsuppEquiv.addCommGroup
+
 noncomputable instance : Module ℝ (BoundedLipschitzFree Y) :=
   fast_instance% toFinsuppEquiv.addEquiv.module ℝ
 
 @[simp, grind =] lemma toFinsupp_zero : (0 : BoundedLipschitzFree Y).toFinsupp = 0 := rfl
+
 @[simp, grind =] lemma toFinsupp_add (μ ν : BoundedLipschitzFree Y) :
     (μ + ν).toFinsupp = μ.toFinsupp + ν.toFinsupp := rfl
+
 @[simp, grind =] lemma toFinsupp_neg (μ : BoundedLipschitzFree Y) :
     (-μ).toFinsupp = -μ.toFinsupp := rfl
+
 @[simp, grind =] lemma toFinsupp_sub (μ ν : BoundedLipschitzFree Y) :
     (μ - ν).toFinsupp = μ.toFinsupp - ν.toFinsupp := rfl
+
 @[simp, grind =] lemma toFinsupp_smul (c : ℝ) (μ : BoundedLipschitzFree Y) :
     (c • μ).toFinsupp = c • μ.toFinsupp := rfl
 
@@ -88,22 +93,28 @@ noncomputable def pair (μ : BoundedLipschitzFree Y) (f : Y → ℝ) : ℝ :=
 
 lemma pair_def (μ : BoundedLipschitzFree Y) (f : Y → ℝ) :
     μ.pair f = μ.toFinsupp.sum (fun y c ↦ c * f y) := rfl
+
 @[simp, grind =] lemma pair_zero (f : Y → ℝ) : (0 : BoundedLipschitzFree Y).pair f = 0 := by
   simp [pair_def]
+
 @[simp, grind =] lemma pair_add (μ ν : BoundedLipschitzFree Y) (f : Y → ℝ) :
     (μ + ν).pair f = μ.pair f + ν.pair f :=
   Finsupp.sum_add_index' (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)
+
 @[simp, grind =] lemma pair_neg (μ : BoundedLipschitzFree Y) (f : Y → ℝ) :
     (-μ).pair f = -μ.pair f := by
   rw [pair_def, pair_def, toFinsupp_neg, Finsupp.sum_neg_index (fun _ ↦ zero_mul _)]
   simp [Finsupp.sum, neg_mul, Finset.sum_neg_distrib]
+
 @[simp, grind =] lemma pair_sub (μ ν : BoundedLipschitzFree Y) (f : Y → ℝ) :
     (μ - ν).pair f = μ.pair f - ν.pair f := by
   rw [sub_eq_add_neg, pair_add, pair_neg, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma pair_smul (c : ℝ) (μ : BoundedLipschitzFree Y) (f : Y → ℝ) :
     (c • μ).pair f = c * μ.pair f := by
   rw [pair_def, pair_def, toFinsupp_smul, Finsupp.sum_smul_index (fun _ ↦ zero_mul _)]
   simp [Finsupp.sum, mul_assoc, Finset.mul_sum]
+
 @[simp, grind =] lemma pair_single (x : Y) (c : ℝ) (f : Y → ℝ) :
     (ofFinsupp (Finsupp.single x c)).pair f = c * f x := by simp [pair_def]
 
@@ -204,8 +215,10 @@ noncomputable instance : NormedAddCommGroup (BoundedLipschitzFree Y) :=
   blAddGroupNorm.toNormedAddCommGroup
 
 lemma norm_def (μ : BoundedLipschitzFree Y) : ‖μ‖ = sSup μ.normSet := rfl
+
 lemma abs_pair_le_norm (μ : BoundedLipschitzFree Y) {f : Y → ℝ}
     (hl : LipschitzWith 1 f) (hb : ∀ y, |f y| ≤ 1) : |μ.pair f| ≤ ‖μ‖ := μ.abs_pair_le_blNorm hl hb
+
 lemma norm_le_iff {μ : BoundedLipschitzFree Y} {C : ℝ} (hC : 0 ≤ C) :
     ‖μ‖ ≤ C ↔ ∀ f : Y → ℝ, LipschitzWith 1 f → (∀ y, |f y| ≤ 1) → |μ.pair f| ≤ C := blNorm_le_iff hC
 
@@ -233,8 +246,10 @@ noncomputable def boundedLipschitzEmbedding {Y : Type u} (x : Y) : BoundedLipsch
 
 lemma boundedLipschitzEmbedding_def {Y : Type u} (x : Y) :
     boundedLipschitzEmbedding x = BoundedLipschitzFree.ofFinsupp (Finsupp.single x 1) := rfl
+
 @[simp, grind =] lemma toFinsupp_boundedLipschitzEmbedding {Y : Type u} (x : Y) :
     (boundedLipschitzEmbedding x).toFinsupp = Finsupp.single x 1 := rfl
+
 @[simp, grind =] theorem norm_boundedLipschitzEmbedding {Y : Type u} [MetricSpace Y] (x : Y) :
     ‖boundedLipschitzEmbedding x‖ = 1 := by simp [boundedLipschitzEmbedding_def]
 

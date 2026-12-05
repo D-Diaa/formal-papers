@@ -400,15 +400,19 @@ namespace HasLipschitzHessian
 
 /-- Nonnegativity of `ρ`. -/
 theorem nonneg {ρ : ℝ} {f : E → ℝ} (h : HasLipschitzHessian ρ f) : 0 ≤ ρ := h.1
+
 /-- Global Fréchet differentiability of `f`. -/
 theorem differentiable {ρ : ℝ} {f : E → ℝ} (h : HasLipschitzHessian ρ f) :
     Differentiable ℝ f := h.2.1
+
 /-- Global Fréchet differentiability of `gradient f`. -/
 theorem differentiable_gradient {ρ : ℝ} {f : E → ℝ} (h : HasLipschitzHessian ρ f) :
     Differentiable ℝ (gradient f) := h.2.2.1
+
 /-- Global `ρ`-Lipschitzness of `hessianOperator f`. -/
 theorem lipschitz_hessian {ρ : ℝ} {f : E → ℝ} (h : HasLipschitzHessian ρ f) (x y : E) :
     ‖hessianOperator f x - hessianOperator f y‖ ≤ ρ * ‖x - y‖ := h.2.2.2 x y
+
 /-- Global `ρ`-Lipschitzness of `fderiv ℝ (gradient f)`. -/
 theorem lipschitz_fderiv_gradient {ρ : ℝ} {f : E → ℝ} (h : HasLipschitzHessian ρ f) (x y : E) :
     ‖fderiv ℝ (gradient f) x - fderiv ℝ (gradient f) y‖ ≤ ρ * ‖x - y‖ := by

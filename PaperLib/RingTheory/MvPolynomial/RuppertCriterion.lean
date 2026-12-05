@@ -129,6 +129,7 @@ noncomputable def bidegExp (i j : ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 i + Finsupp.single 1 j
 
 @[simp, grind =] lemma bidegExp_apply_zero (i j : ℕ) : bidegExp i j 0 = i := by simp [bidegExp]
+
 @[simp, grind =] lemma bidegExp_apply_one (i j : ℕ) : bidegExp i j 1 = j := by simp [bidegExp]
 
 /-- Every exponent tuple `s : Fin 2 →₀ ℕ` equals `bidegExp (s 0) (s 1)`. -/

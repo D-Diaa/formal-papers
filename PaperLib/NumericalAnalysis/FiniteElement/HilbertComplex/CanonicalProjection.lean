@@ -77,12 +77,14 @@ defined by $\Pi_h w = P_{\mathfrak{Z}^k_h} w + R_{k, h}(P_{\mathfrak{B}^{k+1}_h}
   termZ + (discretePoincareLiftL hcl hp hstep hπ).comp
     (((projDiscreteExactL d V₀ hB_cl).comp (graphApplyL d)).codRestrict
       (discreteExactSubmodule d V₀) fun w ↦ projDiscreteExactL_mem d V₀ hB_cl (graphApplyL d w))
+
 /-- First-coordinate formula for `canonicalProjL`. -/
 theorem graphFstL_canonicalProjL (w : graphL2 d) : graphFstL d (canonicalProjL hcl hp hstep hπ w) =
     projDiscreteCocycleL d V₀ hcl hstep.isClosed_dom (graphFstL d w) +
       graphFstL d (discretePoincareLiftL hcl hp hstep hπ
         ⟨projDiscreteExactL d V₀ (isClosed_discreteExactSubmodule hcl hp hstep hπ)
           (graphApplyL d w), projDiscreteExactL_mem _ _ _ _⟩) := rfl
+
 /-- Discrete exact-range commuting: `d (Π_h w) = P_{B_h} (d w)`. -/
 @[grind =] theorem graphApplyL_canonicalProjL (w : graphL2 d) :
     graphApplyL d (canonicalProjL hcl hp hstep hπ w) =
@@ -96,12 +98,14 @@ theorem graphFstL_canonicalProjL (w : graphL2 d) : graphFstL d (canonicalProjL h
           (graphApplyL d w), projDiscreteExactL_mem _ _ _ _⟩) := rfl
   rw [h1, coe_mem_ker_iff.mp (projDiscreteCocycleL_mem d V₀ hcl hstep.isClosed_dom _).1, zero_add,
     graphApplyL_discretePoincareLiftL]
+
 /-- `canonicalProjL` lands in `V₀`. -/
 lemma graphFstL_canonicalProjL_mem (w : graphL2 d) :
     graphFstL d (canonicalProjL hcl hp hstep hπ w) ∈ V₀ := by
   rw [graphFstL_canonicalProjL]
   exact V₀.add_mem (projDiscreteCocycleL_mem _ _ _ _ _).2
     (graphFstL_discretePoincareLiftL_mem hcl hp hstep hπ _).2
+
 /-- Cocycle-projection invariance: `P_{Z_h}(Π_h w) = P_{Z_h} w`. -/
 theorem projDiscreteCocycleL_canonicalProjL (w : graphL2 d) :
     projDiscreteCocycleL d V₀ hcl hstep.isClosed_dom
@@ -118,6 +122,7 @@ theorem projDiscreteCocycleL_canonicalProjL (w : graphL2 d) :
       (graphFstL d (discretePoincareLiftL hcl hp hstep hπ _)) = 0 from
       projSubspaceL_eq_zero_of_mem_orthogonal _
         (graphFstL_discretePoincareLiftL_mem hcl hp hstep hπ _).1, add_zero]
+
 /-- Variational differential orthogonality: `⟪d(Π_h w), d v_h⟫ = ⟪d w, d v_h⟫` for `v_h ∈ V₀`. -/
 theorem inner_graphApplyL_canonicalProjL (w : graphL2 d) {v_h : W₀} (hv : v_h ∈ V₀) :
     ⟪graphApplyL d (canonicalProjL hcl hp hstep hπ w), d ⟨v_h, hstep.le_domain hv⟩⟫_ℝ =
@@ -128,6 +133,7 @@ theorem inner_graphApplyL_canonicalProjL (w : graphL2 d) {v_h : W₀} (hv : v_h 
       (isClosed_discreteExactSubmodule hcl hp hstep hπ) (graphApplyL d w))
     (d ⟨v_h, hstep.le_domain hv⟩) (mem_discreteExactSubmodule.mpr ⟨_, hv, rfl⟩)
   rw [real_inner_comm, inner_sub_left, sub_eq_zero] at horth; exact horth.symm
+
 /-- Unique variational characterization of `canonicalProjL`. -/
 theorem canonicalProjL_unique {w u : graphL2 d} (huV : graphFstL d u ∈ V₀)
     (huZ : projDiscreteCocycleL d V₀ hcl hstep.isClosed_dom (graphFstL d u) =
@@ -165,15 +171,18 @@ theorem canonicalProjL_unique {w u : graphL2 d} (huV : graphFstL d u ∈ V₀)
   refine Subtype.ext (WithLp.ofLp_injective 2 (Prod.ext hfst ?_))
   change graphApplyL d u = graphApplyL d (canonicalProjL hcl hp hstep hπ w)
   rw [hdu, graphApplyL_canonicalProjL]
+
 /-- Projection property on the discrete subspace: `Π_h v_h = v_h`. -/
 theorem canonicalProjL_of_mem {w : graphL2 d} (hw : graphFstL d w ∈ V₀) :
     canonicalProjL hcl hp hstep hπ w = w :=
   (canonicalProjL_unique hcl hp hstep hπ hw rfl fun _ _ ↦ rfl).symm
+
 /-- Idempotence `Π_h (Π_h w) = Π_h w`. -/
 @[simp] theorem canonicalProjL_idem (w : graphL2 d) :
     canonicalProjL hcl hp hstep hπ (canonicalProjL hcl hp hstep hπ w) =
       canonicalProjL hcl hp hstep hπ w :=
   canonicalProjL_of_mem hcl hp hstep hπ (graphFstL_canonicalProjL_mem hcl hp hstep hπ w)
+
 /-- Uniform $V$-norm boundedness of `canonicalProjL`. -/
 theorem norm_canonicalProjL_le (w : graphL2 d) :
     ‖canonicalProjL hcl hp hstep hπ w‖ ≤ Real.sqrt (1 + c_P ^ 2 * ‖π₀‖ ^ 2) * ‖w‖ := by
@@ -343,6 +352,7 @@ theorem norm_graphFstL_sub_canonicalProjL_le (hdense : Dense (d.domain : Set W�
   have h12 : ∀ a b c : W₀, ‖a + b + c‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ := fun a b c ↦
     by linarith [norm_add_le (a + b) c, norm_add_le a b]
   exact (h12 _ _ _).trans (by linarith)
+
 /-- **Superconvergent inner-product duality bound** (detailed 3-term form). -/
 theorem abs_inner_sub_canonicalProjL_le_detailed (hdense : Dense (d.domain : Set W₀))
     (w v : graphL2 d) :
@@ -457,6 +467,7 @@ theorem abs_inner_sub_canonicalProjL_le_detailed (hdense : Dense (d.domain : Set
   have h12 : ∀ a b c : ℝ, |a + (b + c)| ≤ |a| + |b| + |c| := fun a b c ↦
     (abs_add_le a (b + c)).trans (by linarith [abs_add_le b c])
   exact (h12 _ _ _).trans (by linarith)
+
 /-- **Superconvergent inner-product duality bound** (simplified 2-term form). -/
 theorem abs_inner_sub_canonicalProjL_le (hdense : Dense (d.domain : Set W₀)) (w v : graphL2 d) :
     let η₀ := coexactConsistencyConst d hcl hdense hp π₀ π₁

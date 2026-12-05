@@ -21,17 +21,14 @@ import TauCeti.MeasureTheory.Function.SimpleFunc.Dense
 /-!
 # Beurling `L^p` Interpolation and Compact-Support Beltrami Solutions
 
-This module establishes the (under standard Lean axioms) analytic core of the planar Measurable
-Riemann Mapping Theorem:
+This module establishes the analytic core of the planar Measurable Riemann Mapping Theorem:
 1. Riesz–Thorin interpolation between `‖beurlingL2 ℂ‖ ≤ 1` and the `L^4` Mihlin–Hörmander bound,
    yielding `p ∈ (2, 4)` with `k * ‖beurlingLp p‖ < 1` for every `0 ≤ k < 1`.
 2. Contraction fixed-point solution of `h = μ + μ * B_p h` in `L^p(ℂ)` for compactly supported
-   measurable `μ` with `‖μ‖_∞ ≤ k < 1`, global Morrey `(1 - 2/p)`-Hölder continuity of
-   `f(w) = w + T h(w)`, decay `f(w) - w → 0` at infinity, weak derivatives `∂̄f = h`,
-   `∂f = 1 + B_p h`, and uniform convergence `f_n → f` on `ℂ` under a.e. convergence `μ_n → μ`.
-3. Smooth compact-support Beltrami solutions are global `C¹` orientation-preserving diffeomorphisms
-   of `ℂ` whose inverses solve the inverse compact-support Beltrami equation with uniform Morrey
-   estimates.
+   measurable `μ` with `‖μ‖_∞ ≤ k < 1`, global Morrey `(1 - 2/p)`-Hölder continuity of `T h`
+   (yielding continuity of `f(w) = w + T h(w)`), decay `f(w) - w → 0` at infinity, weak
+   derivatives `∂̄f = h` and `∂f = 1 + B_p h`, holomorphicity of `f` outside the support disc,
+   and uniform convergence `f_n → f` on `ℂ` under a.e. convergence `μ_n → μ`.
 -/
 
 @[expose] public section

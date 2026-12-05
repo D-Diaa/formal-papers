@@ -62,45 +62,64 @@ section ModuleStructure
 variable {R : Type*}
 
 instance instZero [Zero R] : Zero (GL11 R) := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance instAdd [Add R] : Add (GL11 R) :=
   ⟨fun x y ↦ ⟨x.n + y.n, x.h + y.h, x.qPlus + y.qPlus, x.qMinus + y.qMinus⟩⟩
+
 instance instNeg [Neg R] : Neg (GL11 R) :=
   ⟨fun x ↦ ⟨-x.n, -x.h, -x.qPlus, -x.qMinus⟩⟩
+
 instance instSub [Sub R] : Sub (GL11 R) :=
   ⟨fun x y ↦ ⟨x.n - y.n, x.h - y.h, x.qPlus - y.qPlus, x.qMinus - y.qMinus⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (GL11 R) :=
   ⟨fun c x ↦ ⟨c • x.n, c • x.h, c • x.qPlus, c • x.qMinus⟩⟩
 
 @[simp, grind =] theorem zero_n [Zero R] : (0 : GL11 R).n = 0 := rfl
+
 @[simp, grind =] theorem zero_h [Zero R] : (0 : GL11 R).h = 0 := rfl
+
 @[simp, grind =] theorem zero_qPlus [Zero R] : (0 : GL11 R).qPlus = 0 := rfl
+
 @[simp, grind =] theorem zero_qMinus [Zero R] : (0 : GL11 R).qMinus = 0 := rfl
 
 @[simp, grind =] theorem add_n [Add R] (x y : GL11 R) : (x + y).n = x.n + y.n := rfl
+
 @[simp, grind =] theorem add_h [Add R] (x y : GL11 R) : (x + y).h = x.h + y.h := rfl
+
 @[simp, grind =] theorem add_qPlus [Add R] (x y : GL11 R) :
     (x + y).qPlus = x.qPlus + y.qPlus := rfl
+
 @[simp, grind =] theorem add_qMinus [Add R] (x y : GL11 R) :
     (x + y).qMinus = x.qMinus + y.qMinus := rfl
 
 @[simp, grind =] theorem neg_n [Neg R] (x : GL11 R) : (-x).n = -x.n := rfl
+
 @[simp, grind =] theorem neg_h [Neg R] (x : GL11 R) : (-x).h = -x.h := rfl
+
 @[simp, grind =] theorem neg_qPlus [Neg R] (x : GL11 R) : (-x).qPlus = -x.qPlus := rfl
+
 @[simp, grind =] theorem neg_qMinus [Neg R] (x : GL11 R) : (-x).qMinus = -x.qMinus := rfl
 
 @[simp, grind =] theorem sub_n [Sub R] (x y : GL11 R) : (x - y).n = x.n - y.n := rfl
+
 @[simp, grind =] theorem sub_h [Sub R] (x y : GL11 R) : (x - y).h = x.h - y.h := rfl
+
 @[simp, grind =] theorem sub_qPlus [Sub R] (x y : GL11 R) :
     (x - y).qPlus = x.qPlus - y.qPlus := rfl
+
 @[simp, grind =] theorem sub_qMinus [Sub R] (x y : GL11 R) :
     (x - y).qMinus = x.qMinus - y.qMinus := rfl
 
 @[simp, grind =] theorem smul_n {S : Type*} [SMul S R] (c : S) (x : GL11 R) :
     (c • x).n = c • x.n := rfl
+
 @[simp, grind =] theorem smul_h {S : Type*} [SMul S R] (c : S) (x : GL11 R) :
     (c • x).h = c • x.h := rfl
+
 @[simp, grind =] theorem smul_qPlus {S : Type*} [SMul S R] (c : S) (x : GL11 R) :
     (c • x).qPlus = c • x.qPlus := rfl
+
 @[simp, grind =] theorem smul_qMinus {S : Type*} [SMul S R] (c : S) (x : GL11 R) :
     (c • x).qMinus = c • x.qMinus := rfl
 
@@ -140,31 +159,46 @@ variable (R : Type*) [Semiring R]
 
 /-- The even grading generator `N` with `[N, Q^±] = ±Q^±`. -/
 def N : GL11 R := ⟨1, 0, 0, 0⟩
+
 /-- The even central generator `H = [Q^+, Q^-]_+`. -/
 def H : GL11 R := ⟨0, 1, 0, 0⟩
+
 /-- The odd raising generator `Q^+`. -/
 def QPlus : GL11 R := ⟨0, 0, 1, 0⟩
+
 /-- The odd lowering generator `Q^-`. -/
 def QMinus : GL11 R := ⟨0, 0, 0, 1⟩
 
 @[simp, grind =] theorem N_n : (N R).n = 1 := rfl
+
 @[simp, grind =] theorem N_h : (N R).h = 0 := rfl
+
 @[simp, grind =] theorem N_qPlus : (N R).qPlus = 0 := rfl
+
 @[simp, grind =] theorem N_qMinus : (N R).qMinus = 0 := rfl
 
 @[simp, grind =] theorem H_n : (H R).n = 0 := rfl
+
 @[simp, grind =] theorem H_h : (H R).h = 1 := rfl
+
 @[simp, grind =] theorem H_qPlus : (H R).qPlus = 0 := rfl
+
 @[simp, grind =] theorem H_qMinus : (H R).qMinus = 0 := rfl
 
 @[simp, grind =] theorem QPlus_n : (QPlus R).n = 0 := rfl
+
 @[simp, grind =] theorem QPlus_h : (QPlus R).h = 0 := rfl
+
 @[simp, grind =] theorem QPlus_qPlus : (QPlus R).qPlus = 1 := rfl
+
 @[simp, grind =] theorem QPlus_qMinus : (QPlus R).qMinus = 0 := rfl
 
 @[simp, grind =] theorem QMinus_n : (QMinus R).n = 0 := rfl
+
 @[simp, grind =] theorem QMinus_h : (QMinus R).h = 0 := rfl
+
 @[simp, grind =] theorem QMinus_qPlus : (QMinus R).qPlus = 0 := rfl
+
 @[simp, grind =] theorem QMinus_qMinus : (QMinus R).qMinus = 1 := rfl
 
 /-- Canonical basis decomposition of any `x : GL11 R`. -/
@@ -210,8 +244,11 @@ theorem grading_def (R : Type*) [CommRing R] (d : ZMod 2) :
     x ∈ grading R 1 ↔ x.n = 0 ∧ x.h = 0 := by simp [grading_def]
 
 theorem N_mem_zero (R : Type*) [CommRing R] : N R ∈ grading R 0 := by simp
+
 theorem H_mem_zero (R : Type*) [CommRing R] : H R ∈ grading R 0 := by simp
+
 theorem QPlus_mem_one (R : Type*) [CommRing R] : QPlus R ∈ grading R 1 := by simp
+
 theorem QMinus_mem_one (R : Type*) [CommRing R] : QMinus R ∈ grading R 1 := by simp
 
 /-- Computable `DirectSum.Decomposition` for `GL11.grading R`. -/
@@ -392,6 +429,7 @@ variable {R : Type*}
 def block11Parity : Fin 1 ⊕ Fin 1 → ZMod 2 := Sum.elim (fun _ ↦ 0) (fun _ ↦ 1)
 
 @[simp, grind =] theorem block11Parity_inl (i : Fin 1) : block11Parity (Sum.inl i) = 0 := rfl
+
 @[simp, grind =] theorem block11Parity_inr (i : Fin 1) : block11Parity (Sum.inr i) = 1 := rfl
 
 section RepMatrix
@@ -416,10 +454,13 @@ theorem repMatrix_def (a e : R) (x : GL11 R) :
 
 @[simp, grind =] theorem repMatrix_inl_inl (a e : R) (x : GL11 R) (i j : Fin 1) :
     repMatrix a e x (Sum.inl i) (Sum.inl j) = a * x.n + e * x.h := rfl
+
 @[simp, grind =] theorem repMatrix_inl_inr (a e : R) (x : GL11 R) (i j : Fin 1) :
     repMatrix a e x (Sum.inl i) (Sum.inr j) = x.qPlus := rfl
+
 @[simp, grind =] theorem repMatrix_inr_inl (a e : R) (x : GL11 R) (i j : Fin 1) :
     repMatrix a e x (Sum.inr i) (Sum.inl j) = e * x.qMinus := rfl
+
 @[simp, grind =] theorem repMatrix_inr_inr (a e : R) (x : GL11 R) (i j : Fin 1) :
     repMatrix a e x (Sum.inr i) (Sum.inr j) = (a - 1) * x.n + e * x.h := rfl
 
@@ -561,11 +602,16 @@ def tauHalf (e : R) [Invertible (2 : R)] (x y : GL11 R) : R :=
   rw [tauHalf, tau_eq, mul_invOf_self]; ring
 
 theorem tauHalf_N_N (e : R) [Invertible (2 : R)] : tauHalf e (N R) (N R) = 0 := by simp
+
 theorem tauHalf_N_H (e : R) [Invertible (2 : R)] : tauHalf e (N R) (H R) = e := by simp
+
 theorem tauHalf_H_N (e : R) [Invertible (2 : R)] : tauHalf e (H R) (N R) = e := by simp
+
 theorem tauHalf_H_H (e : R) [Invertible (2 : R)] : tauHalf e (H R) (H R) = 0 := by simp
+
 theorem tauHalf_QPlus_QMinus (e : R) [Invertible (2 : R)] :
     tauHalf e (QPlus R) (QMinus R) = e := by simp
+
 theorem tauHalf_QMinus_QPlus (e : R) [Invertible (2 : R)] :
     tauHalf e (QMinus R) (QPlus R) = -e := by simp
 

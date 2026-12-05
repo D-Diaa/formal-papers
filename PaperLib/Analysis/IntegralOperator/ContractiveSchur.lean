@@ -68,19 +68,23 @@ private theorem ae_aemeasurable_row [SFinite ν] {K : α → β → ℝ≥0∞}
     (hK : AEMeasurable (uncurry K) (μ.prod ν)) : ∀ᵐ x ∂μ, AEMeasurable (K x) ν :=
   (Measure.ae_ae_of_ae_prod hK.ae_eq_mk).mono fun _ hx ↦
     (hK.measurable_mk.comp measurable_prodMk_left).aemeasurable.congr (hx.mono fun _ ↦ Eq.symm)
+
 private theorem ae_aemeasurable_col [SFinite μ] [SFinite ν] {K : α → β → ℝ≥0∞}
     (hK : AEMeasurable (uncurry K) (μ.prod ν)) : ∀ᵐ y ∂ν, AEMeasurable (fun x ↦ K x y) μ :=
   (Measure.ae_ae_of_ae_prod ((Measure.measurePreserving_swap (μ := ν)
     (ν := μ)).quasiMeasurePreserving.ae hK.ae_eq_mk)).mono fun _ hy ↦
     (hK.measurable_mk.comp measurable_prodMk_right).aemeasurable.congr (hy.mono fun _ ↦ Eq.symm)
+
 private theorem aemeasurable_col_lintegral [SFinite μ] [SFinite ν] {K : α → β → ℝ≥0∞}
     (hK : AEMeasurable (uncurry K) (μ.prod ν)) : AEMeasurable (fun y ↦ ∫⁻ x, K x y ∂μ) ν :=
   (hK.comp_quasiMeasurePreserving
     (Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving).lintegral_prod_right'
+
 private theorem eLpNorm_const_one_top_le (ν : Measure β) :
     eLpNorm (fun _ : β ↦ (1 : ℝ≥0∞)) ∞ ν ≤ 1 := by
   rw [eLpNorm_exponent_top aestronglyMeasurable_const]
   exact eLpNormEssSup_le_of_ae_eNorm_bound (.of_forall fun _ ↦ by simp)
+
 private theorem eLpNorm_mul_const_ennreal_le {f : α → ℝ≥0∞} (hf : AEMeasurable f μ)
     (q c : ℝ≥0∞) : eLpNorm (fun x ↦ f x * c) q μ ≤ eLpNorm f q μ * c := by
   rcases eq_or_ne q 0 with rfl | hq0
@@ -134,6 +138,7 @@ private theorem sinnamon_kernel_split {a b c : ℝ≥0∞} {q q' : ℝ} (hq : 0 
   calc a * b = (a ^ (1 / q') * a ^ (1 / q)) * b * (c ^ (1 / q') * c⁻¹ ^ (1 / q')) := by
         rw [ha, hc, mul_one]
     _ = (a ^ (1 / q') * c ^ (1 / q')) * (a ^ (1 / q) * b * c⁻¹ ^ (1 / q')) := by ring
+
 private theorem rpow_sub_one_mul_inv_rpow_sub_one {c : ℝ≥0∞} {p q : ℝ}
     (hq : 1 < q) (hqp : q ≤ p) (hc0 : 0 < c) (hctop : c ≠ ∞) :
     c ^ (p - 1) * c⁻¹ ^ (q - 1) = c ^ (p - q) := by
@@ -141,6 +146,7 @@ private theorem rpow_sub_one_mul_inv_rpow_sub_one {c : ℝ≥0∞} {p q : ℝ}
   rw [← sub_add_sub_cancel p q 1, ENNReal.rpow_add_of_nonneg _ _ (sub_nonneg.2 hqp) hq1, mul_assoc,
     ← ENNReal.mul_rpow_of_nonneg _ _ hq1, ENNReal.mul_inv_cancel hc0.ne' hctop, ENNReal.one_rpow,
     mul_one]
+
 private theorem lintegral_rpow_lintegral_mul_le_sinnamon_aux
     {K : α → β → ℝ≥0∞} (hK : AEMeasurable (uncurry K) (μ.prod ν)) {p q : ℝ} (hq : 1 < q)
     (hqp : q ≤ p) {u : β → ℝ≥0∞} (hu : AEMeasurable u ν) (hu_pos : ∀ᵐ y ∂ν, 0 < u y)
@@ -676,12 +682,14 @@ private theorem lintegral_indicator_unitIcc_const (c : ℝ≥0∞) :
     ∫⁻ y : ℝ, (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ c) y ∂volume = c := by
   rw [lintegral_indicator_const measurableSet_Icc, Real.volume_Icc, sub_zero, ENNReal.ofReal_one,
     mul_one]
+
 private theorem pairwise_disjoint_unitIoc :
     Pairwise (Disjoint on fun n : ℕ ↦ Set.Ioc (n : ℝ) ((n : ℝ) + 1)) := by
   intro m n hmn; rw [Function.onFun, Set.disjoint_iff]; rintro x ⟨hxm, hxn⟩
   rcases lt_or_gt_of_ne hmn with hlt | hgt
   · linarith [hxm.2, hxn.1, (show (m : ℝ) + 1 ≤ n by exact_mod_cast Nat.succ_le_of_lt hlt)]
   · linarith [hxn.2, hxm.1, (show (n : ℝ) + 1 ≤ m by exact_mod_cast Nat.succ_le_of_lt hgt)]
+
 private theorem tsum_indicator_unitIoc_eq {f : ℕ → ℝ≥0∞} {x : ℝ} {n₀ : ℕ}
     (hn₀ : x ∈ Set.Ioc (n₀ : ℝ) ((n₀ : ℝ) + 1)) :
     (∑' n : ℕ, (Set.Ioc (n : ℝ) ((n : ℝ) + 1)).indicator (fun _ ↦ f n) x) = f n₀ := by
@@ -690,6 +698,7 @@ private theorem tsum_indicator_unitIoc_eq {f : ℕ → ℝ≥0∞} {x : ℝ} {n�
   · intro n hn
     simp [Set.indicator_of_notMem fun hxn ↦
       Set.disjoint_left.1 (pairwise_disjoint_unitIoc hn) hxn hn₀]
+
 /-- **Positive contractive Schur witness** on `(ℝ, volume)` for `(p, q) = (3, 2)`. -/
 theorem contractiveSchur_indicator_unitIcc_witness :
     let μ : Measure ℝ := volume

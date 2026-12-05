@@ -59,18 +59,22 @@ variable {Λ : ∀ i : ι, H →L[𝕜] K i} {A B A' B' : ℝ}
 and, for every `f : H`, `i ↦ ‖Λ i f‖ ^ 2` is summable with sum at most `B * ‖f‖ ^ 2`. -/
 def IsGBesselWithBound (Λ : ∀ i : ι, H →L[𝕜] K i) (B : ℝ) : Prop :=
   0 ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧ (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2
+
 /-- Definitional equation for `InnerProductSpace.IsGBesselWithBound`. -/
 theorem isGBesselWithBound_def (Λ : ∀ i : ι, H →L[𝕜] K i) (B : ℝ) : IsGBesselWithBound Λ B =
     (0 ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧ (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGBesselWithBound`. -/
 @[simp, grind =] theorem isGBesselWithBound_iff : IsGBesselWithBound Λ B ↔
     0 ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧ (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2 := by rfl
 
 /-- Nonnegativity of the upper bound `B` for a `B`-g-Bessel family. -/
 theorem IsGBesselWithBound.nonneg (hΛ : IsGBesselWithBound Λ B) : 0 ≤ B := hΛ.1
+
 /-- Summability of `i ↦ ‖Λ i f‖ ^ 2` for a `B`-g-Bessel family. -/
 theorem IsGBesselWithBound.summable (hΛ : IsGBesselWithBound Λ B) (f : H) :
     Summable (fun i ↦ ‖Λ i f‖ ^ 2) := (hΛ.2 f).1
+
 /-- Upper Bessel inequality `(∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2`. -/
 theorem IsGBesselWithBound.tsum_le (hΛ : IsGBesselWithBound Λ B) (f : H) :
     (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2 := (hΛ.2 f).2
@@ -105,13 +109,17 @@ theorem IsGBesselWithBound.opNorm_le (hΛ : IsGBesselWithBound Λ B) (i : ι) :
 /-- A fiberwise operator family `Λ : ∀ i : ι, H →L[𝕜] K i` is a g-Bessel family if it admits some
 g-Bessel bound `B`. -/
 def IsGBessel (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := ∃ B, IsGBesselWithBound Λ B
+
 /-- Definitional equation for `InnerProductSpace.IsGBessel`. -/
 theorem isGBessel_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGBessel Λ = ∃ B, IsGBesselWithBound Λ B := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGBessel`. -/
 @[simp, grind =] theorem isGBessel_iff : IsGBessel Λ ↔ ∃ B, IsGBesselWithBound Λ B := by rfl
+
 /-- Any `B`-g-Bessel family is a g-Bessel family. -/
 theorem IsGBesselWithBound.isGBessel (hΛ : IsGBesselWithBound Λ B) : IsGBessel Λ := ⟨B, hΛ⟩
+
 /-- Summability of `i ↦ ‖Λ i f‖ ^ 2` for any g-Bessel family. -/
 theorem IsGBessel.summable (hΛ : IsGBessel Λ) (f : H) : Summable (fun i ↦ ‖Λ i f‖ ^ 2) :=
   let ⟨_, hB⟩ := hΛ; hB.summable f
@@ -121,10 +129,12 @@ and, for every `f : H`, `i ↦ ‖Λ i f‖ ^ 2` is summable with sum in `[A * �
 def IsGFrameWithBounds (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) : Prop :=
   0 < A ∧ A ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧
     A * ‖f‖ ^ 2 ≤ (∑' i, ‖Λ i f‖ ^ 2) ∧ (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2
+
 /-- Definitional equation for `InnerProductSpace.IsGFrameWithBounds`. -/
 theorem isGFrameWithBounds_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) :
     IsGFrameWithBounds Λ A B = (0 < A ∧ A ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧
       A * ‖f‖ ^ 2 ≤ (∑' i, ‖Λ i f‖ ^ 2) ∧ (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGFrameWithBounds`. -/
 @[simp, grind =] theorem isGFrameWithBounds_iff :
     IsGFrameWithBounds Λ A B ↔ 0 < A ∧ A ≤ B ∧ ∀ f : H, Summable (fun i ↦ ‖Λ i f‖ ^ 2) ∧
@@ -132,23 +142,30 @@ theorem isGFrameWithBounds_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) :
 
 /-- Positivity of the lower g-frame bound `A`. -/
 theorem IsGFrameWithBounds.lower_pos (hΛ : IsGFrameWithBounds Λ A B) : 0 < A := hΛ.1
+
 /-- Ordering `A ≤ B` between the lower and upper g-frame bounds. -/
 theorem IsGFrameWithBounds.le (hΛ : IsGFrameWithBounds Λ A B) : A ≤ B := hΛ.2.1
+
 /-- Positivity of the upper g-frame bound `B`. -/
 theorem IsGFrameWithBounds.upper_pos (hΛ : IsGFrameWithBounds Λ A B) : 0 < B :=
   hΛ.1.trans_le hΛ.2.1
+
 /-- Summability of `i ↦ ‖Λ i f‖ ^ 2` for an `(A, B)`-g-frame. -/
 theorem IsGFrameWithBounds.summable (hΛ : IsGFrameWithBounds Λ A B) (f : H) :
     Summable (fun i ↦ ‖Λ i f‖ ^ 2) := (hΛ.2.2 f).1
+
 /-- Lower g-frame inequality `A * ‖f‖ ^ 2 ≤ ∑' i, ‖Λ i f‖ ^ 2`. -/
 theorem IsGFrameWithBounds.lower_le (hΛ : IsGFrameWithBounds Λ A B) (f : H) :
     A * ‖f‖ ^ 2 ≤ ∑' i, ‖Λ i f‖ ^ 2 := (hΛ.2.2 f).2.1
+
 /-- Upper g-frame inequality `(∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2`. -/
 theorem IsGFrameWithBounds.le_upper (hΛ : IsGFrameWithBounds Λ A B) (f : H) :
     (∑' i, ‖Λ i f‖ ^ 2) ≤ B * ‖f‖ ^ 2 := (hΛ.2.2 f).2.2
+
 /-- Every `(A, B)`-g-frame is a `B`-g-Bessel family. -/
 theorem IsGFrameWithBounds.isGBesselWithBound (hΛ : IsGFrameWithBounds Λ A B) :
     IsGBesselWithBound Λ B := ⟨hΛ.upper_pos.le, fun f ↦ ⟨hΛ.summable f, hΛ.le_upper f⟩⟩
+
 /-- Every `(A, B)`-g-frame is a g-Bessel family. -/
 theorem IsGFrameWithBounds.isGBessel (hΛ : IsGFrameWithBounds Λ A B) : IsGBessel Λ :=
   hΛ.isGBesselWithBound.isGBessel
@@ -164,27 +181,35 @@ theorem IsGFrameWithBounds.mono (hΛ : IsGFrameWithBounds Λ A B) (hA' : 0 < A')
 /-- A fiberwise operator family `Λ : ∀ i : ι, H →L[𝕜] K i` is a g-frame if it admits positive
 lower and upper g-frame bounds `0 < A ≤ B`. -/
 def IsGFrame (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := ∃ A B, IsGFrameWithBounds Λ A B
+
 /-- Definitional equation for `InnerProductSpace.IsGFrame`. -/
 theorem isGFrame_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGFrame Λ = ∃ A B, IsGFrameWithBounds Λ A B := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGFrame`. -/
 @[simp, grind =] theorem isGFrame_iff : IsGFrame Λ ↔ ∃ A B, IsGFrameWithBounds Λ A B := by rfl
+
 /-- Any `(A, B)`-g-frame is a g-frame. -/
 theorem IsGFrameWithBounds.isGFrame (hΛ : IsGFrameWithBounds Λ A B) : IsGFrame Λ := ⟨A, B, hΛ⟩
+
 /-- Every g-frame is a g-Bessel family. -/
 theorem IsGFrame.isGBessel (hΛ : IsGFrame Λ) : IsGBessel Λ := let ⟨_, _, hAB⟩ := hΛ; hAB.isGBessel
 
 /-- An `A`-tight g-frame is an `(A, A)`-g-frame. -/
 def IsTightGFrameWithBound (Λ : ∀ i : ι, H →L[𝕜] K i) (A : ℝ) : Prop := IsGFrameWithBounds Λ A A
+
 /-- Definitional equation for `InnerProductSpace.IsTightGFrameWithBound`. -/
 theorem isTightGFrameWithBound_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A : ℝ) :
     IsTightGFrameWithBound Λ A = IsGFrameWithBounds Λ A A := by rfl
+
 /-- Characterization of `InnerProductSpace.IsTightGFrameWithBound`. -/
 @[simp, grind =] theorem isTightGFrameWithBound_iff :
     IsTightGFrameWithBound Λ A ↔ IsGFrameWithBounds Λ A A := by rfl
+
 /-- Exact energy identity `(∑' i, ‖Λ i f‖ ^ 2) = A * ‖f‖ ^ 2` for an `A`-tight g-frame. -/
 theorem IsTightGFrameWithBound.tsum_eq (hΛ : IsTightGFrameWithBound Λ A) (f : H) :
     (∑' i, ‖Λ i f‖ ^ 2) = A * ‖f‖ ^ 2 := le_antisymm (hΛ.le_upper f) (hΛ.lower_le f)
+
 /-- Every `A`-tight g-frame is a g-frame. -/
 theorem IsTightGFrameWithBound.isGFrame (hΛ : IsTightGFrameWithBound Λ A) : IsGFrame Λ :=
   IsGFrameWithBounds.isGFrame hΛ
@@ -192,35 +217,45 @@ theorem IsTightGFrameWithBound.isGFrame (hΛ : IsTightGFrameWithBound Λ A) : Is
 /-- A fiberwise operator family `Λ` is a tight g-frame if it is an `A`-tight g-frame for some
 `A > 0`. -/
 def IsTightGFrame (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := ∃ A, IsTightGFrameWithBound Λ A
+
 /-- Definitional equation for `InnerProductSpace.IsTightGFrame`. -/
 theorem isTightGFrame_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsTightGFrame Λ = ∃ A, IsTightGFrameWithBound Λ A := by rfl
+
 /-- Characterization of `InnerProductSpace.IsTightGFrame`. -/
 @[simp, grind =] theorem isTightGFrame_iff : IsTightGFrame Λ ↔ ∃ A, IsTightGFrameWithBound Λ A := by
   rfl
+
 /-- Every `A`-tight g-frame is a tight g-frame. -/
 theorem IsTightGFrameWithBound.isTightGFrame (hΛ : IsTightGFrameWithBound Λ A) : IsTightGFrame Λ :=
   ⟨A, hΛ⟩
+
 /-- Every tight g-frame is a g-frame. -/
 theorem IsTightGFrame.isGFrame (hΛ : IsTightGFrame Λ) : IsGFrame Λ :=
   let ⟨_, hA⟩ := hΛ; hA.isGFrame
 
 /-- A Parseval g-frame is a `(1, 1)`-g-frame. -/
 def IsParsevalGFrame (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := IsGFrameWithBounds Λ 1 1
+
 /-- Definitional equation for `InnerProductSpace.IsParsevalGFrame`. -/
 theorem isParsevalGFrame_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsParsevalGFrame Λ = IsGFrameWithBounds Λ 1 1 := by rfl
+
 /-- Characterization of `InnerProductSpace.IsParsevalGFrame`. -/
 @[simp, grind =] theorem isParsevalGFrame_iff :
     IsParsevalGFrame Λ ↔ IsGFrameWithBounds Λ 1 1 := by rfl
+
 /-- Parseval energy identity `(∑' i, ‖Λ i f‖ ^ 2) = ‖f‖ ^ 2` for a Parseval g-frame. -/
 theorem IsParsevalGFrame.tsum_eq (hΛ : IsParsevalGFrame Λ) (f : H) :
     (∑' i, ‖Λ i f‖ ^ 2) = ‖f‖ ^ 2 := by simpa using IsTightGFrameWithBound.tsum_eq hΛ f
+
 /-- Every Parseval g-frame is a `1`-tight g-frame. -/
 theorem IsParsevalGFrame.isTightGFrameWithBound (hΛ : IsParsevalGFrame Λ) :
     IsTightGFrameWithBound Λ 1 := hΛ
+
 /-- Every Parseval g-frame is a tight g-frame. -/
 theorem IsParsevalGFrame.isTightGFrame (hΛ : IsParsevalGFrame Λ) : IsTightGFrame Λ := ⟨1, hΛ⟩
+
 /-- Every Parseval g-frame is a g-frame. -/
 theorem IsParsevalGFrame.isGFrame (hΛ : IsParsevalGFrame Λ) : IsGFrame Λ :=
   IsGFrameWithBounds.isGFrame hΛ
@@ -228,9 +263,11 @@ theorem IsParsevalGFrame.isGFrame (hΛ : IsParsevalGFrame Λ) : IsGFrame Λ :=
 /-- A fiberwise operator family `Λ : ∀ i : ι, H →L[𝕜] K i` is g-complete if the joint kernel
 `{f : H | ∀ i, Λ i f = 0}` is trivial. -/
 def IsGComplete (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := ∀ f : H, (∀ i, Λ i f = 0) → f = 0
+
 /-- Definitional equation for `InnerProductSpace.IsGComplete`. -/
 theorem isGComplete_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGComplete Λ = ∀ f : H, (∀ i, Λ i f = 0) → f = 0 := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGComplete`. -/
 @[simp, grind =] theorem isGComplete_iff :
     IsGComplete Λ ↔ ∀ f : H, (∀ i, Λ i f = 0) → f = 0 := by rfl
@@ -270,11 +307,13 @@ linearly independent if every finite sum `∑ i ∈ s, (Λ i).adjoint (g i) = 0`
 all `i ∈ s`. -/
 def IsGFinitelyLinearIndependent (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop :=
   ∀ (s : Finset ι) (g : ∀ i, K i), (∑ i ∈ s, (Λ i).adjoint (g i)) = 0 → ∀ i ∈ s, g i = 0
+
 /-- Definitional equation for `InnerProductSpace.IsGFinitelyLinearIndependent`. -/
 theorem isGFinitelyLinearIndependent_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGFinitelyLinearIndependent Λ =
       ∀ (s : Finset ι) (g : ∀ i, K i), (∑ i ∈ s, (Λ i).adjoint (g i)) = 0 → ∀ i ∈ s, g i = 0 := by
   rfl
+
 /-- Characterization of `InnerProductSpace.IsGFinitelyLinearIndependent`. -/
 @[simp, grind =] theorem isGFinitelyLinearIndependent_iff :
     IsGFinitelyLinearIndependent Λ ↔
@@ -288,11 +327,13 @@ def IsGRieszSequenceWithBounds (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) :
   0 < A ∧ A ≤ B ∧ ∀ (s : Finset ι) (g : ∀ i, K i),
     A * (∑ i ∈ s, ‖g i‖ ^ 2) ≤ ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 ∧
       ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 ≤ B * (∑ i ∈ s, ‖g i‖ ^ 2)
+
 /-- Definitional equation for `InnerProductSpace.IsGRieszSequenceWithBounds`. -/
 theorem isGRieszSequenceWithBounds_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) :
     IsGRieszSequenceWithBounds Λ A B = (0 < A ∧ A ≤ B ∧ ∀ (s : Finset ι) (g : ∀ i, K i),
       A * (∑ i ∈ s, ‖g i‖ ^ 2) ≤ ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 ∧
         ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 ≤ B * (∑ i ∈ s, ‖g i‖ ^ 2)) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGRieszSequenceWithBounds`. -/
 @[simp, grind =] theorem isGRieszSequenceWithBounds_iff :
     IsGRieszSequenceWithBounds Λ A B ↔ 0 < A ∧ A ≤ B ∧ ∀ (s : Finset ι) (g : ∀ i, K i),
@@ -301,14 +342,18 @@ theorem isGRieszSequenceWithBounds_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A B 
 
 /-- Positivity of the lower g-Riesz sequence bound `A`. -/
 theorem IsGRieszSequenceWithBounds.lower_pos (hΛ : IsGRieszSequenceWithBounds Λ A B) : 0 < A := hΛ.1
+
 /-- Ordering `A ≤ B` between the lower and upper g-Riesz sequence bounds. -/
 theorem IsGRieszSequenceWithBounds.le (hΛ : IsGRieszSequenceWithBounds Λ A B) : A ≤ B := hΛ.2.1
+
 /-- Positivity of the upper g-Riesz sequence bound `B`. -/
 theorem IsGRieszSequenceWithBounds.upper_pos (hΛ : IsGRieszSequenceWithBounds Λ A B) : 0 < B :=
   hΛ.1.trans_le hΛ.2.1
+
 /-- Lower finite adjoint synthesis bound for an `(A, B)`-g-Riesz sequence. -/
 theorem IsGRieszSequenceWithBounds.lower_le (hΛ : IsGRieszSequenceWithBounds Λ A B) (s : Finset ι)
     (g : ∀ i, K i) : A * (∑ i ∈ s, ‖g i‖ ^ 2) ≤ ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 := (hΛ.2.2 s g).1
+
 /-- Upper finite adjoint synthesis bound for an `(A, B)`-g-Riesz sequence. -/
 theorem IsGRieszSequenceWithBounds.le_upper (hΛ : IsGRieszSequenceWithBounds Λ A B) (s : Finset ι)
     (g : ∀ i, K i) : ‖∑ i ∈ s, (Λ i).adjoint (g i)‖ ^ 2 ≤ B * (∑ i ∈ s, ‖g i‖ ^ 2) := (hΛ.2.2 s g).2
@@ -316,12 +361,15 @@ theorem IsGRieszSequenceWithBounds.le_upper (hΛ : IsGRieszSequenceWithBounds Λ
 /-- A fiberwise operator family `Λ` is a g-Riesz sequence if it admits g-Riesz sequence bounds
 `0 < A ≤ B`. -/
 def IsGRieszSequence (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := ∃ A B, IsGRieszSequenceWithBounds Λ A B
+
 /-- Definitional equation for `InnerProductSpace.IsGRieszSequence`. -/
 theorem isGRieszSequence_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGRieszSequence Λ = ∃ A B, IsGRieszSequenceWithBounds Λ A B := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGRieszSequence`. -/
 @[simp, grind =] theorem isGRieszSequence_iff :
     IsGRieszSequence Λ ↔ ∃ A B, IsGRieszSequenceWithBounds Λ A B := by rfl
+
 /-- Every `(A, B)`-g-Riesz sequence is a g-Riesz sequence. -/
 theorem IsGRieszSequenceWithBounds.isGRieszSequence (hΛ : IsGRieszSequenceWithBounds Λ A B) :
     IsGRieszSequence Λ := ⟨A, B, hΛ⟩
@@ -372,9 +420,11 @@ theorem IsGRieszSequenceWithBounds.isGBesselWithBound (hΛ : IsGRieszSequenceWit
 /-- Every `(A, B)`-g-Riesz sequence is a g-Bessel family. -/
 theorem IsGRieszSequenceWithBounds.isGBessel (hΛ : IsGRieszSequenceWithBounds Λ A B) :
     IsGBessel Λ := hΛ.isGBesselWithBound.isGBessel
+
 /-- Every g-Riesz sequence is a g-Bessel family. -/
 theorem IsGRieszSequence.isGBessel (hΛ : IsGRieszSequence Λ) : IsGBessel Λ :=
   let ⟨_, _, hAB⟩ := hΛ; hAB.isGBessel
+
 /-- Every g-Riesz sequence is g-finitely linearly independent. -/
 theorem IsGRieszSequence.isGFinitelyLinearIndependent (hΛ : IsGRieszSequence Λ) :
     IsGFinitelyLinearIndependent Λ := let ⟨_, _, hAB⟩ := hΛ; hAB.isGFinitelyLinearIndependent
@@ -382,18 +432,22 @@ theorem IsGRieszSequence.isGFinitelyLinearIndependent (hΛ : IsGRieszSequence Λ
 /-- An `(A, B)`-g-Riesz basis is a g-complete `(A, B)`-g-Riesz sequence. -/
 def IsGRieszBasisWithBounds (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) : Prop :=
   IsGComplete Λ ∧ IsGRieszSequenceWithBounds Λ A B
+
 /-- Definitional equation for `InnerProductSpace.IsGRieszBasisWithBounds`. -/
 theorem isGRieszBasisWithBounds_def (Λ : ∀ i : ι, H →L[𝕜] K i) (A B : ℝ) :
     IsGRieszBasisWithBounds Λ A B = (IsGComplete Λ ∧ IsGRieszSequenceWithBounds Λ A B) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGRieszBasisWithBounds`. -/
 @[simp, grind =] theorem isGRieszBasisWithBounds_iff :
     IsGRieszBasisWithBounds Λ A B ↔ IsGComplete Λ ∧ IsGRieszSequenceWithBounds Λ A B := by rfl
 
 /-- A g-Riesz basis is a g-complete g-Riesz sequence. -/
 def IsGRieszBasis (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop := IsGComplete Λ ∧ IsGRieszSequence Λ
+
 /-- Definitional equation for `InnerProductSpace.IsGRieszBasis`. -/
 theorem isGRieszBasis_def (Λ : ∀ i : ι, H →L[𝕜] K i) :
     IsGRieszBasis Λ = (IsGComplete Λ ∧ IsGRieszSequence Λ) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGRieszBasis`. -/
 @[simp, grind =] theorem isGRieszBasis_iff :
     IsGRieszBasis Λ ↔ IsGComplete Λ ∧ IsGRieszSequence Λ := by rfl
@@ -407,14 +461,18 @@ theorem isGRieszBasis_iff_exists_bounds :
 /-- Every `(A, B)`-g-Riesz basis is g-complete. -/
 theorem IsGRieszBasisWithBounds.isGComplete (hΛ : IsGRieszBasisWithBounds Λ A B) :
     IsGComplete Λ := hΛ.1
+
 /-- Every `(A, B)`-g-Riesz basis is an `(A, B)`-g-Riesz sequence. -/
 theorem IsGRieszBasisWithBounds.isGRieszSequenceWithBounds (hΛ : IsGRieszBasisWithBounds Λ A B) :
     IsGRieszSequenceWithBounds Λ A B := hΛ.2
+
 /-- Every `(A, B)`-g-Riesz basis is a g-Riesz basis. -/
 theorem IsGRieszBasisWithBounds.isGRieszBasis (hΛ : IsGRieszBasisWithBounds Λ A B) :
     IsGRieszBasis Λ := ⟨hΛ.1, hΛ.2.isGRieszSequence⟩
+
 /-- Every g-Riesz basis is g-complete. -/
 theorem IsGRieszBasis.isGComplete (hΛ : IsGRieszBasis Λ) : IsGComplete Λ := hΛ.1
+
 /-- Every g-Riesz basis is a g-Riesz sequence. -/
 theorem IsGRieszBasis.isGRieszSequence (hΛ : IsGRieszBasis Λ) : IsGRieszSequence Λ := hΛ.2
 
@@ -425,11 +483,13 @@ def IsGOrthonormalBasis (Λ : ∀ i : ι, H →L[𝕜] K i) : Prop :=
   (∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Λ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
     (∀ (i j : ι), i ≠ j → ∀ (x : K i) (y : K j), ⟪(Λ i).adjoint x, (Λ j).adjoint y⟫_𝕜 = 0) ∧
     ∀ f : H, HasSum (fun i ↦ ‖Λ i f‖ ^ 2) (‖f‖ ^ 2)
+
 /-- Definitional equation for `InnerProductSpace.IsGOrthonormalBasis`. -/
 theorem isGOrthonormalBasis_def (Λ : ∀ i : ι, H →L[𝕜] K i) : IsGOrthonormalBasis Λ =
     ((∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Λ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
       (∀ (i j : ι), i ≠ j → ∀ (x : K i) (y : K j), ⟪(Λ i).adjoint x, (Λ j).adjoint y⟫_𝕜 = 0) ∧
       ∀ f : H, HasSum (fun i ↦ ‖Λ i f‖ ^ 2) (‖f‖ ^ 2)) := by rfl
+
 /-- Characterization of `InnerProductSpace.IsGOrthonormalBasis`. -/
 @[simp, grind =] theorem isGOrthonormalBasis_iff : IsGOrthonormalBasis Λ ↔
     (∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Λ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
@@ -460,6 +520,7 @@ theorem IsGOrthonormalBasis.isParsevalGFrame (hΛ : IsGOrthonormalBasis Λ) : Is
 /-- Every g-orthonormal basis is a g-frame. -/
 theorem IsGOrthonormalBasis.isGFrame (hΛ : IsGOrthonormalBasis Λ) : IsGFrame Λ :=
   hΛ.isParsevalGFrame.isGFrame
+
 /-- Every g-orthonormal basis is g-complete. -/
 theorem IsGOrthonormalBasis.isGComplete (hΛ : IsGOrthonormalBasis Λ) : IsGComplete Λ :=
   hΛ.isGFrame.isGComplete
@@ -485,6 +546,7 @@ theorem IsGOrthonormalBasis.isGRieszSequenceWithBounds (hΛ : IsGOrthonormalBasi
 /-- Every g-orthonormal basis is a `(1, 1)`-g-Riesz basis. -/
 theorem IsGOrthonormalBasis.isGRieszBasisWithBounds (hΛ : IsGOrthonormalBasis Λ) :
     IsGRieszBasisWithBounds Λ 1 1 := ⟨hΛ.isGComplete, hΛ.isGRieszSequenceWithBounds⟩
+
 /-- Every g-orthonormal basis is a g-Riesz basis. -/
 theorem IsGOrthonormalBasis.isGRieszBasis (hΛ : IsGOrthonormalBasis Λ) : IsGRieszBasis Λ :=
   hΛ.isGRieszBasisWithBounds.isGRieszBasis
@@ -504,11 +566,13 @@ for `i ≠ j`. -/
 def IsGBiorthonormal (Λ Θ : ∀ i : ι, H →L[𝕜] K i) : Prop :=
   (∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Θ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
     ∀ (i j : ι), i ≠ j → ∀ (x : K i) (y : K j), ⟪(Λ i).adjoint x, (Θ j).adjoint y⟫_𝕜 = 0
+
 /-- Definitional equation for `InnerProductSpace.IsGBiorthonormal`. -/
 theorem isGBiorthonormal_def (Λ Θ : ∀ i : ι, H →L[𝕜] K i) : IsGBiorthonormal Λ Θ =
     ((∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Θ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
       ∀ (i j : ι), i ≠ j → ∀ (x : K i) (y : K j), ⟪(Λ i).adjoint x, (Θ j).adjoint y⟫_𝕜 = 0) := by
   rfl
+
 /-- Characterization of `InnerProductSpace.IsGBiorthonormal`. -/
 @[simp, grind =] theorem isGBiorthonormal_iff : IsGBiorthonormal Λ Θ ↔
     (∀ (i : ι) (x y : K i), ⟪(Λ i).adjoint x, (Θ i).adjoint y⟫_𝕜 = ⟪x, y⟫_𝕜) ∧
@@ -694,12 +758,15 @@ theorem lpFiberInclusion_apply_ne (i : ι) (x : K i) {j : ι} (hji : j ≠ i) :
 the Hilbert direct sum `lp K 2` by composing each fiber operator with `lpFiberInclusion`. -/
 noncomputable def directSumGFamily (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) : H →L[𝕜] lp K 2 :=
   (lpFiberInclusion 𝕜 K i).toContinuousLinearMap.comp (Λ i)
+
 /-- Definitional equation for `InnerProductSpace.directSumGFamily`. -/
 theorem directSumGFamily_def (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) :
     directSumGFamily Λ i = (lpFiberInclusion 𝕜 K i).toContinuousLinearMap.comp (Λ i) := by rfl
+
 /-- Pointwise evaluation of `directSumGFamily`. -/
 @[simp, grind =] theorem directSumGFamily_apply (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) (f : H) :
     directSumGFamily Λ i f = lpFiberInclusion 𝕜 K i (Λ i f) := by rfl
+
 /-- Norm preservation `‖directSumGFamily Λ i f‖ = ‖Λ i f‖`. -/
 theorem norm_directSumGFamily_apply (Λ : ∀ i : ι, H →L[𝕜] K i) (i : ι) (f : H) :
     ‖directSumGFamily Λ i f‖ = ‖Λ i f‖ := (lpFiberInclusion 𝕜 K i).norm_map (Λ i f)
@@ -730,12 +797,15 @@ variable {f : ι → H} {A B : ℝ}
 variable (𝕜) in
 /-- Scalar-valued g-family `i ↦ innerSL 𝕜 (f i)` associated with a vector family `f : ι → H`. -/
 noncomputable def scalarGFamily (f : ι → H) (i : ι) : H →L[𝕜] 𝕜 := innerSL 𝕜 (f i)
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.scalarGFamily`. -/
 theorem scalarGFamily_def (f : ι → H) (i : ι) : scalarGFamily 𝕜 f i = innerSL 𝕜 (f i) := by rfl
+
 /-- Pointwise evaluation `scalarGFamily 𝕜 f i x = ⟪f i, x⟫_𝕜`. -/
 @[simp, grind =] theorem scalarGFamily_apply (f : ι → H) (i : ι) (x : H) :
     scalarGFamily 𝕜 f i x = ⟪f i, x⟫_𝕜 := by rfl
+
 /-- Norm identity `‖scalarGFamily 𝕜 f i x‖ = ‖⟪f i, x⟫_𝕜‖`. -/
 theorem norm_scalarGFamily_apply (f : ι → H) (i : ι) (x : H) :
     ‖scalarGFamily 𝕜 f i x‖ = ‖⟪f i, x⟫_𝕜‖ := by rfl

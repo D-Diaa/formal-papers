@@ -62,49 +62,67 @@ namespace SegmentGraph
 
 /-- The ambient start endpoint `G.pos (G.src e)` of edge `e`. -/
 def startPt (G : SegmentGraph V EId E) (e : EId) : E := G.pos (G.src e)
+
 /-- Definitional unfolding of `SegmentGraph.startPt`. -/
 theorem startPt_def (G : SegmentGraph V EId E) (e : EId) :
     G.startPt e = G.pos (G.src e) := rfl
+
 @[simp, grind =] theorem startPt_mk (pos : V → E) (src dst : EId → V) (e : EId) :
     (⟨pos, src, dst⟩ : SegmentGraph V EId E).startPt e = pos (src e) := rfl
 
 /-- The ambient target endpoint `G.pos (G.dst e)` of edge `e`. -/
 def endPt (G : SegmentGraph V EId E) (e : EId) : E := G.pos (G.dst e)
+
 /-- Definitional unfolding of `SegmentGraph.endPt`. -/
 theorem endPt_def (G : SegmentGraph V EId E) (e : EId) :
     G.endPt e = G.pos (G.dst e) := rfl
+
 @[simp, grind =] theorem endPt_mk (pos : V → E) (src dst : EId → V) (e : EId) :
     (⟨pos, src, dst⟩ : SegmentGraph V EId E).endPt e = pos (dst e) := rfl
 
 /-- Reversing the orientation of every edge in `G` by swapping `src` and `dst`. -/
 def reverse (G : SegmentGraph V EId E) : SegmentGraph V EId E := ⟨G.pos, G.dst, G.src⟩
+
 /-- Definitional unfolding of `SegmentGraph.reverse`. -/
 theorem reverse_def (G : SegmentGraph V EId E) : G.reverse = ⟨G.pos, G.dst, G.src⟩ := rfl
+
 @[simp, grind =] theorem reverse_pos (G : SegmentGraph V EId E) : G.reverse.pos = G.pos := rfl
+
 @[simp, grind =] theorem reverse_src (G : SegmentGraph V EId E) : G.reverse.src = G.dst := rfl
+
 @[simp, grind =] theorem reverse_dst (G : SegmentGraph V EId E) : G.reverse.dst = G.src := rfl
+
 @[simp, grind =] theorem startPt_reverse (G : SegmentGraph V EId E) (e : EId) :
     G.reverse.startPt e = G.endPt e := rfl
+
 @[simp, grind =] theorem endPt_reverse (G : SegmentGraph V EId E) (e : EId) :
     G.reverse.endPt e = G.startPt e := rfl
+
 @[simp, grind =] theorem reverse_reverse (G : SegmentGraph V EId E) : G.reverse.reverse = G := rfl
 
 /-- Mapping the vertex positions of a segment graph along `f : E → E'`. -/
 def map (f : E → E') (G : SegmentGraph V EId E) : SegmentGraph V EId E' :=
   ⟨f ∘ G.pos, G.src, G.dst⟩
+
 /-- Definitional unfolding of `SegmentGraph.map`. -/
 theorem map_def (f : E → E') (G : SegmentGraph V EId E) :
     G.map f = ⟨f ∘ G.pos, G.src, G.dst⟩ := rfl
+
 @[simp, grind =] theorem map_pos (f : E → E') (G : SegmentGraph V EId E) :
     (G.map f).pos = f ∘ G.pos := rfl
+
 @[simp, grind =] theorem map_src (f : E → E') (G : SegmentGraph V EId E) :
     (G.map f).src = G.src := rfl
+
 @[simp, grind =] theorem map_dst (f : E → E') (G : SegmentGraph V EId E) :
     (G.map f).dst = G.dst := rfl
+
 @[simp, grind =] theorem startPt_map (f : E → E') (G : SegmentGraph V EId E) (e : EId) :
     (G.map f).startPt e = f (G.startPt e) := rfl
+
 @[simp, grind =] theorem endPt_map (f : E → E') (G : SegmentGraph V EId E) (e : EId) :
     (G.map f).endPt e = f (G.endPt e) := rfl
+
 @[simp, grind =] theorem map_id (G : SegmentGraph V EId E) : G.map id = G := rfl
 
 /-- Mapping a segment graph by `g ∘ f` agrees with successive mapping by `f` then `g`. -/
@@ -124,17 +142,22 @@ variable {V EId E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Affine parameterization `t ↦ AffineMap.lineMap (G.startPt e) (G.endPt e) t` along `e`. -/
 def edgePoint (G : SegmentGraph V EId E) (e : EId) (t : ℝ) : E :=
   AffineMap.lineMap (G.startPt e) (G.endPt e) t
+
 /-- Definitional unfolding of `SegmentGraph.edgePoint`. -/
 theorem edgePoint_def (G : SegmentGraph V EId E) (e : EId) (t : ℝ) :
     G.edgePoint e t = AffineMap.lineMap (G.startPt e) (G.endPt e) t := rfl
+
 /-- Explicit convex-combination formula `(1 - t) • G.startPt e + t • G.endPt e`. -/
 theorem edgePoint_apply (G : SegmentGraph V EId E) (e : EId) (t : ℝ) :
     G.edgePoint e t = (1 - t) • G.startPt e + t • G.endPt e :=
   AffineMap.lineMap_apply_module (G.startPt e) (G.endPt e) t
+
 @[simp, grind =] theorem edgePoint_zero (G : SegmentGraph V EId E) (e : EId) :
     G.edgePoint e 0 = G.startPt e := AffineMap.lineMap_apply_zero (G.startPt e) (G.endPt e)
+
 @[simp, grind =] theorem edgePoint_one (G : SegmentGraph V EId E) (e : EId) :
     G.edgePoint e 1 = G.endPt e := AffineMap.lineMap_apply_one (G.startPt e) (G.endPt e)
+
 @[simp, grind =] theorem edgePoint_reverse (G : SegmentGraph V EId E) (e : EId) (t : ℝ) :
     G.reverse.edgePoint e t = G.edgePoint e (1 - t) := by
   rw [edgePoint_def, startPt_reverse, endPt_reverse, ← AffineMap.lineMap_apply_one_sub,
@@ -143,13 +166,16 @@ theorem edgePoint_apply (G : SegmentGraph V EId E) (e : EId) (t : ℝ) :
 /-- The closed line segment in `E` spanned by edge `e` of `G`. -/
 def edgeSegment (G : SegmentGraph V EId E) (e : EId) : Set E :=
   segment ℝ (G.startPt e) (G.endPt e)
+
 /-- Definitional unfolding of `SegmentGraph.edgeSegment`. -/
 theorem edgeSegment_def (G : SegmentGraph V EId E) (e : EId) :
     G.edgeSegment e = segment ℝ (G.startPt e) (G.endPt e) := rfl
+
 @[simp, grind =] theorem mem_edgeSegment_iff (G : SegmentGraph V EId E) (e : EId) {x : E} :
     x ∈ G.edgeSegment e ↔ ∃ t ∈ Set.Icc (0 : ℝ) 1, G.edgePoint e t = x := by
   rw [edgeSegment_def, segment_eq_image_lineMap, Set.mem_image]
   rfl
+
 @[simp, grind =] theorem edgeSegment_reverse (G : SegmentGraph V EId E) (e : EId) :
     G.reverse.edgeSegment e = G.edgeSegment e := by
   rw [edgeSegment_def, startPt_reverse, endPt_reverse, segment_symm, ← edgeSegment_def]
@@ -172,6 +198,7 @@ variable {V EId E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] 
 @[simp, grind =] theorem edgePoint_map (f : E →ᵃ[ℝ] E') (G : SegmentGraph V EId E) (e : EId)
     (t : ℝ) : (G.map f).edgePoint e t = f (G.edgePoint e t) := by
   rw [edgePoint_def, startPt_map, endPt_map, ← f.apply_lineMap, ← edgePoint_def]
+
 @[simp, grind =] theorem edgeSegment_map (f : E →ᵃ[ℝ] E') (G : SegmentGraph V EId E) (e : EId) :
     (G.map f).edgeSegment e = f '' G.edgeSegment e := by
   rw [edgeSegment_def, startPt_map, endPt_map, ← image_segment, ← edgeSegment_def]
@@ -183,30 +210,40 @@ section Metric
 variable {V EId E : Type*} [PseudoMetricSpace E]
 /-- The metric length `dist (G.startPt e) (G.endPt e)` of edge `e` in a segment graph. -/
 def edgeLength (G : SegmentGraph V EId E) (e : EId) : ℝ := dist (G.startPt e) (G.endPt e)
+
 /-- Definitional unfolding of `SegmentGraph.edgeLength`. -/
 theorem edgeLength_def (G : SegmentGraph V EId E) (e : EId) :
     G.edgeLength e = dist (G.startPt e) (G.endPt e) := rfl
+
 /-- Every edge length is nonnegative. -/
 theorem edgeLength_nonneg (G : SegmentGraph V EId E) (e : EId) : 0 ≤ G.edgeLength e := dist_nonneg
+
 @[simp, grind =] theorem edgeLength_reverse (G : SegmentGraph V EId E) (e : EId) :
     G.reverse.edgeLength e = G.edgeLength e := by
   rw [edgeLength_def, startPt_reverse, endPt_reverse, dist_comm, ← edgeLength_def]
+
 @[simp, grind =] theorem edgeLength_map_isometry {E' : Type*} [PseudoMetricSpace E'] {f : E → E'}
     (hf : Isometry f) (G : SegmentGraph V EId E) (e : EId) :
     (G.map f).edgeLength e = G.edgeLength e := by
   rw [edgeLength_def, startPt_map, endPt_map, hf.dist_eq, ← edgeLength_def]
+
 /-- Total edge length `∑ e : EId, G.edgeLength e` of a finite-edge segment graph. -/
 def totalLength [Fintype EId] (G : SegmentGraph V EId E) : ℝ := ∑ e : EId, G.edgeLength e
+
 /-- Definitional unfolding of `SegmentGraph.totalLength`. -/
 theorem totalLength_def [Fintype EId] (G : SegmentGraph V EId E) :
     G.totalLength = ∑ e : EId, G.edgeLength e := rfl
+
 /-- Total edge length of any finite-edge segment graph is nonnegative. -/
 theorem totalLength_nonneg [Fintype EId] (G : SegmentGraph V EId E) : 0 ≤ G.totalLength :=
   Finset.sum_nonneg fun e _ ↦ G.edgeLength_nonneg e
+
 @[simp, grind =] theorem totalLength_empty [Fintype EId] [IsEmpty EId]
     (G : SegmentGraph V EId E) : G.totalLength = 0 := by simp [totalLength_def]
+
 @[simp, grind =] theorem totalLength_reverse [Fintype EId] (G : SegmentGraph V EId E) :
     G.reverse.totalLength = G.totalLength := by simp only [totalLength_def, edgeLength_reverse]
+
 @[simp, grind =] theorem totalLength_map_isometry {E' : Type*} [PseudoMetricSpace E'] [Fintype EId]
     {f : E → E'} (hf : Isometry f) (G : SegmentGraph V EId E) :
     (G.map f).totalLength = G.totalLength := by
@@ -217,6 +254,7 @@ section MetricSpace
 variable {V EId E : Type*} [MetricSpace E]
 @[simp, grind =] theorem edgeLength_eq_zero_iff (G : SegmentGraph V EId E) (e : EId) :
     G.edgeLength e = 0 ↔ G.startPt e = G.endPt e := dist_eq_zero
+
 /-- In a metric space, an edge has strictly positive length iff its endpoints are distinct. -/
 theorem edgeLength_pos_iff (G : SegmentGraph V EId E) (e : EId) :
     0 < G.edgeLength e ↔ G.startPt e ≠ G.endPt e := dist_pos
@@ -228,6 +266,7 @@ variable {V EId E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 theorem dist_edgePoint_edgePoint_eq (G : SegmentGraph V EId E) (e : EId) (ρ lam : ℝ) :
     dist (G.edgePoint e ρ) (G.edgePoint e lam) = |ρ - lam| * G.edgeLength e := by
   rw [edgePoint_def, edgePoint_def, dist_lineMap_lineMap, Real.dist_eq, edgeLength_def]
+
 /-- For `ρ, lam ∈ [0, 1]`, `dist (G.edgePoint e ρ) (G.edgePoint e lam) ≤ G.edgeLength e`. -/
 theorem dist_edgePoint_le_edgeLength (G : SegmentGraph V EId E) (e : EId) {ρ lam : ℝ}
     (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) (hlam : lam ∈ Set.Icc (0 : ℝ) 1) :
@@ -236,6 +275,7 @@ theorem dist_edgePoint_le_edgeLength (G : SegmentGraph V EId E) (e : EId) {ρ la
   refine mul_le_of_le_one_left (G.edgeLength_nonneg e) ?_
   rw [abs_sub_le_iff]
   constructor <;> linarith [hρ.1, hρ.2, hlam.1, hlam.2]
+
 /-- Splitting an edge at `t ∈ [0, 1]` partitions its metric length additively. -/
 theorem dist_startPt_edgePoint_add_dist_edgePoint_endPt (G : SegmentGraph V EId E) (e : EId)
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
@@ -249,6 +289,7 @@ theorem dist_startPt_edgePoint_add_dist_edgePoint_endPt (G : SegmentGraph V EId 
     exact heq
   rw [h1, h2]
   ring
+
 @[simp, grind =] theorem diam_edgeSegment (G : SegmentGraph V EId E) (e : EId) :
     Metric.diam (G.edgeSegment e) = G.edgeLength e := by
   rw [edgeSegment_def, ← convexHull_pair, convexHull_diam, Metric.diam_pair, edgeLength_def]
@@ -262,48 +303,61 @@ variable {E : Type*} [PseudoMetricSpace E]
 /-- Maximum pairwise distance between `(B₁, C₁)` and `(B₂, C₂)`. -/
 def endpointDistMax (B₁ C₁ B₂ C₂ : E) : ℝ :=
   max (max (dist B₁ C₂) (dist B₁ B₂)) (max (dist C₁ B₂) (dist C₁ C₂))
+
 /-- Definitional unfolding of `EuclideanGeometry.endpointDistMax`. -/
 theorem endpointDistMax_def (B₁ C₁ B₂ C₂ : E) :
     endpointDistMax B₁ C₁ B₂ C₂ =
       max (max (dist B₁ C₂) (dist B₁ B₂)) (max (dist C₁ B₂) (dist C₁ C₂)) := rfl
+
 @[simp, grind =] theorem endpointDistMax_le_iff (B₁ C₁ B₂ C₂ : E) (r : ℝ) :
     endpointDistMax B₁ C₁ B₂ C₂ ≤ r ↔
       dist B₁ C₂ ≤ r ∧ dist B₁ B₂ ≤ r ∧ dist C₁ B₂ ≤ r ∧ dist C₁ C₂ ≤ r := by
   simp only [endpointDistMax_def, max_le_iff, and_assoc]
+
 @[simp, grind =] theorem endpointDistMax_same (x y : E) :
     endpointDistMax x x y y = dist x y := by simp only [endpointDistMax_def, max_self]
+
 @[simp, grind =] theorem endpointDistMax_self (x y : E) :
     endpointDistMax x y x y = dist x y := by
   simp only [endpointDistMax_def, dist_self, dist_comm y x, max_eq_left dist_nonneg, max_self]
+
 /-- Symmetry of `EuclideanGeometry.endpointDistMax` when swapping the two endpoint pairs. -/
 theorem endpointDistMax_comm (B₁ C₁ B₂ C₂ : E) :
     endpointDistMax B₁ C₁ B₂ C₂ = endpointDistMax B₂ C₂ B₁ C₁ := by
   rw [endpointDistMax_def, endpointDistMax_def, dist_comm B₁ C₂, dist_comm B₁ B₂,
     dist_comm C₁ B₂, dist_comm C₁ C₂]
   ac_rfl
+
 /-- `EuclideanGeometry.endpointDistMax` is always nonnegative. -/
 theorem endpointDistMax_nonneg (B₁ C₁ B₂ C₂ : E) : 0 ≤ endpointDistMax B₁ C₁ B₂ C₂ :=
   le_max_of_le_left (le_max_of_le_left dist_nonneg)
+
 /-- Minimum pairwise distance between `(B₁, C₁)` and `(B₂, C₂)`. -/
 def endpointDistMin (B₁ C₁ B₂ C₂ : E) : ℝ :=
   min (min (dist B₁ C₂) (dist B₁ B₂)) (min (dist C₁ B₂) (dist C₁ C₂))
+
 /-- Definitional unfolding of `EuclideanGeometry.endpointDistMin`. -/
 theorem endpointDistMin_def (B₁ C₁ B₂ C₂ : E) :
     endpointDistMin B₁ C₁ B₂ C₂ =
       min (min (dist B₁ C₂) (dist B₁ B₂)) (min (dist C₁ B₂) (dist C₁ C₂)) := rfl
+
 @[simp, grind =] theorem le_endpointDistMin_iff (r : ℝ) (B₁ C₁ B₂ C₂ : E) :
     r ≤ endpointDistMin B₁ C₁ B₂ C₂ ↔
       r ≤ dist B₁ C₂ ∧ r ≤ dist B₁ B₂ ∧ r ≤ dist C₁ B₂ ∧ r ≤ dist C₁ C₂ := by
   simp only [endpointDistMin_def, le_min_iff, and_assoc]
+
 @[simp, grind =] theorem endpointDistMin_same (x y : E) :
     endpointDistMin x x y y = dist x y := by simp only [endpointDistMin_def, min_self]
+
 @[simp, grind =] theorem endpointDistMin_self (x y : E) :
     endpointDistMin x y x y = 0 := by
   simp only [endpointDistMin_def, dist_self, dist_comm y x, min_eq_right dist_nonneg, min_self]
+
 /-- `EuclideanGeometry.endpointDistMin` is always nonnegative. -/
 theorem endpointDistMin_nonneg (B₁ C₁ B₂ C₂ : E) : 0 ≤ endpointDistMin B₁ C₁ B₂ C₂ := by
   simp only [le_endpointDistMin_iff]
   exact ⟨dist_nonneg, dist_nonneg, dist_nonneg, dist_nonneg⟩
+
 /-- Endpoint-minimum distance never exceeds endpoint-maximum distance. -/
 theorem endpointDistMin_le_endpointDistMax (B₁ C₁ B₂ C₂ : E) :
     endpointDistMin B₁ C₁ B₂ C₂ ≤ endpointDistMax B₁ C₁ B₂ C₂ :=
@@ -395,13 +449,17 @@ def chainLength : List E → ℝ
   | [] => 0
   | [_] => 0
   | x :: y :: xs => dist x y + chainLength (y :: xs)
+
 /-- Definitional unfolding of `EuclideanGeometry.chainLength`. -/
 theorem chainLength_def (xs : List E) :
     chainLength xs = match xs with
       | [] => 0 | [_] => 0 | x :: y :: rest => dist x y + chainLength (y :: rest) := by
   cases xs with | nil => rfl | cons x rest => cases rest <;> rfl
+
 @[simp, grind =] theorem chainLength_nil : chainLength ([] : List E) = 0 := rfl
+
 @[simp, grind =] theorem chainLength_singleton (x : E) : chainLength [x] = 0 := rfl
+
 @[simp, grind =] theorem chainLength_cons_cons (x y : E) (xs : List E) :
     chainLength (x :: y :: xs) = dist x y + chainLength (y :: xs) := rfl
 
@@ -499,13 +557,17 @@ theorem dist_le_chainLength (a : E) (xs : List E) (b : E) :
 def tourLength : List E → ℝ
   | [] => 0
   | x :: xs => chainLength (x :: xs ++ [x])
+
 /-- Definitional unfolding of `EuclideanGeometry.tourLength`. -/
 theorem tourLength_def (xs : List E) :
     tourLength xs = match xs with | [] => 0 | x :: rest => chainLength (x :: rest ++ [x]) := by
   cases xs <;> rfl
+
 @[simp, grind =] theorem tourLength_nil : tourLength ([] : List E) = 0 := rfl
+
 @[simp, grind =] theorem tourLength_singleton (x : E) : tourLength [x] = 0 := by
   simp [tourLength_def]
+
 @[simp, grind =] theorem tourLength_cons_cons (x y : E) (xs : List E) :
     tourLength (x :: y :: xs) = dist x y + chainLength (y :: xs ++ [x]) := rfl
 
@@ -603,10 +665,13 @@ noncomputable def unitSquareCycleGraph :
 /-- Definitional unfolding of `EuclideanGeometry.unitSquareCycleGraph`. -/
 theorem unitSquareCycleGraph_def :
     unitSquareCycleGraph = ⟨![!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]], id, finRotate 4⟩ := rfl
+
 @[simp, grind =] theorem unitSquareCycleGraph_pos (i : Fin 4) :
     unitSquareCycleGraph.pos i = ![!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]] i := rfl
+
 @[simp, grind =] theorem unitSquareCycleGraph_src (i : Fin 4) :
     unitSquareCycleGraph.src i = i := rfl
+
 @[simp, grind =] theorem unitSquareCycleGraph_dst (i : Fin 4) :
     unitSquareCycleGraph.dst i = finRotate 4 i := rfl
 
@@ -680,10 +745,13 @@ noncomputable def crossingSegmentGraph :
 theorem crossingSegmentGraph_def :
     crossingSegmentGraph =
       ⟨![!₂[0, 0], !₂[2, 2], !₂[0, 2], !₂[2, 0]], ![0, 2], ![1, 3]⟩ := rfl
+
 @[simp, grind =] theorem crossingSegmentGraph_pos (i : Fin 4) :
     crossingSegmentGraph.pos i = ![!₂[0, 0], !₂[2, 2], !₂[0, 2], !₂[2, 0]] i := rfl
+
 @[simp, grind =] theorem crossingSegmentGraph_src (i : Fin 2) :
     crossingSegmentGraph.src i = ![0, 2] i := rfl
+
 @[simp, grind =] theorem crossingSegmentGraph_dst (i : Fin 2) :
     crossingSegmentGraph.dst i = ![1, 3] i := rfl
 

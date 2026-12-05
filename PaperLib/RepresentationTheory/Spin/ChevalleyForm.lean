@@ -58,6 +58,7 @@ theorem contractLeft_star_mul (d : Module.Dual K M) (s t : ExteriorAlgebra K M) 
       contractLeft_ι_mul]
     simp only [reverse.map_mul, reverse_ι, map_sub, map_smul, mul_sub, sub_mul, mul_smul_comm,
       smul_mul_assoc, mul_assoc]; abel
+
 /-- **Graded Leibniz rule for interior contraction against reversal**. -/
 theorem contractLeft_reverse_mul (d : Module.Dual K M) (s t : ExteriorAlgebra K M) :
     contractLeft (Q := (0 : QuadraticForm K M)) d (reverse s * t) =
@@ -81,6 +82,7 @@ private lemma reverse_exteriorAlgebra_basis [LinearOrder ι] (b : Module.Basis �
   have hortho : (S.sort.map b).Pairwise (0 : QuadraticForm K M).IsOrtho :=
     List.pairwise_iff_getElem.mpr fun _ _ _ _ _ ↦ by simp [QuadraticMap.IsOrtho]
   simpa using reverse_prod_map_ι_of_pairwise_isOrtho hortho
+
 private lemma star_exteriorAlgebra_basis [LinearOrder ι] (b : Module.Basis ι K M) (S : Finset ι) :
     star (b.ExteriorAlgebra S) = (-1 : K) ^ (S.card + 1).choose 2 • b.ExteriorAlgebra S := by
   rw [star_def, TauCeti.ExteriorAlgebra.involute_basis, map_smul, reverse_exteriorAlgebra_basis,
@@ -97,6 +99,7 @@ private lemma topIntegral_comp_eq_smul
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, smul_eq_mul, hL S, map_smul]
   by_cases hS : S = Finset.univ; · subst hS; simp
   · rw [b.topIntegral_basis_of_ne hS, mul_zero, mul_zero]
+
 /-- **Top-degree annihilation of interior contractions**: `b.topIntegral` vanishes on `ι_d ω`. -/
 @[simp, grind =] theorem topIntegral_contractLeft (d : Module.Dual K M)
     (ω : _root_.ExteriorAlgebra K M) :
@@ -115,22 +118,26 @@ private lemma topIntegral_comp_eq_smul
     exact b.topIntegral_eq_zero_of_mem_exteriorPower_lt
       (TauCeti.ExteriorAlgebra.contractLeft_mem_exteriorPower d hmem)
       (by have := S.card_le_univ; omega)
+
 /-- **Top-degree sign under grade involution**: `∫_b (involute ω) = (-1)^|ι| * ∫_b ω`. -/
 @[simp, grind =] theorem topIntegral_involute (ω : _root_.ExteriorAlgebra K M) :
     b.topIntegral (involute (Q := (0 : QuadraticForm K M)) ω) =
       (-1 : K) ^ Fintype.card ι * b.topIntegral ω := by
   simpa using b.topIntegral_comp_eq_smul (involute (Q := (0 : QuadraticForm K M))).toLinearMap
     (fun S ↦ (-1 : K) ^ S.card) (TauCeti.ExteriorAlgebra.involute_basis b) ω
+
 /-- **Top-degree sign under reversal**: `∫_b (reverse ω) = (-1)^(|ι|.choose 2) * ∫_b ω`. -/
 @[simp, grind =] theorem topIntegral_reverse (ω : _root_.ExteriorAlgebra K M) :
     b.topIntegral (reverse (Q := (0 : QuadraticForm K M)) ω) =
       (-1 : K) ^ (Fintype.card ι).choose 2 * b.topIntegral ω := by
   simpa using b.topIntegral_comp_eq_smul (reverse (Q := (0 : QuadraticForm K M)))
     (fun S ↦ (-1 : K) ^ S.card.choose 2) b.reverse_exteriorAlgebra_basis ω
+
 /-- **Top-degree sign under Clifford conjugation** (additive exponent form). -/
 theorem topIntegral_star_eq_add (ω : _root_.ExteriorAlgebra K M) : b.topIntegral (star ω) =
     (-1 : K) ^ ((Fintype.card ι).choose 2 + Fintype.card ι) * b.topIntegral ω := by
   rw [star_def, b.topIntegral_reverse, b.topIntegral_involute, ← mul_assoc, ← pow_add]
+
 /-- **Top-degree sign under Clifford conjugation** (`(|ι| + 1).choose 2` exponent form). -/
 @[simp, grind =] theorem topIntegral_star (ω : _root_.ExteriorAlgebra K M) :
     b.topIntegral (star ω) = (-1 : K) ^ (Fintype.card ι + 1).choose 2 * b.topIntegral ω := by
@@ -146,24 +153,31 @@ variable {K V ι : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 /-- The **Chevalley reverse spinor bilinear form** `β^rev_b` on `ExteriorAlgebra K P.W`. -/
 noncomputable def chevalleyRevForm : LinearMap.BilinForm K (ExteriorAlgebra K P.W) :=
   LinearMap.llcomp K _ _ K b.topIntegral ∘ₗ LinearMap.mul K _ ∘ₗ reverse
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyRevForm`. -/
 theorem chevalleyRevForm_def : P.chevalleyRevForm b =
     LinearMap.llcomp K _ _ K b.topIntegral ∘ₗ LinearMap.mul K _ ∘ₗ reverse := (rfl)
+
 /-- Evaluation formula `P.chevalleyRevForm b s t = b.topIntegral (reverse s * t)`. -/
 @[simp, grind =] theorem chevalleyRevForm_apply (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b s t = b.topIntegral (reverse s * t) := (rfl)
+
 /-- The **Chevalley star spinor bilinear form** `β^⋆_b` on `ExteriorAlgebra K P.W`. -/
 noncomputable def chevalleyStarForm : LinearMap.BilinForm K (ExteriorAlgebra K P.W) :=
   (P.chevalleyRevForm b) ∘ₗ involute.toLinearMap
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyStarForm`. -/
 theorem chevalleyStarForm_def :
     P.chevalleyStarForm b = (P.chevalleyRevForm b) ∘ₗ involute.toLinearMap := (rfl)
+
 /-- Evaluation formula `P.chevalleyStarForm b s t = b.topIntegral (star s * t)`. -/
 @[simp, grind =] theorem chevalleyStarForm_apply (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b s t = b.topIntegral (star s * t) := (rfl)
+
 /-- `chevalleyStarForm` equals `chevalleyRevForm` precomposed on the left with `involute`. -/
 theorem chevalleyStarForm_eq_chevalleyRevForm_involute (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b s t = P.chevalleyRevForm b (involute s) t := (rfl)
+
 /-- **Creation summand adjointness for `chevalleyRevForm`**: `P.wedge x` is self-adjoint. -/
 theorem chevalleyRevForm_wedge_left (x : P.W) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b (P.wedge x s) t = P.chevalleyRevForm b s (P.wedge x t) := by
@@ -171,6 +185,7 @@ theorem chevalleyRevForm_wedge_left (x : P.W) (s t : ExteriorAlgebra K P.W) :
   change b.topIntegral (reverse (CliffordAlgebra.ι _ x * s) * t) =
     b.topIntegral (reverse s * (CliffordAlgebra.ι _ x * t))
   rw [reverse.map_mul, reverse_ι, mul_assoc]
+
 /-- **Creation summand skew-adjointness for `chevalleyStarForm`**: `P.wedge x` is skew-adjoint. -/
 theorem chevalleyStarForm_wedge_left (x : P.W) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b (P.wedge x s) t = -P.chevalleyStarForm b s (P.wedge x t) := by
@@ -178,12 +193,14 @@ theorem chevalleyStarForm_wedge_left (x : P.W) (s t : ExteriorAlgebra K P.W) :
   change b.topIntegral (star (CliffordAlgebra.ι _ x * s) * t) =
     -b.topIntegral (star s * (CliffordAlgebra.ι _ x * t))
   rw [star_mul, star_ι, mul_neg, neg_mul, mul_assoc, map_neg]
+
 /-- **Annihilation summand adjointness for `chevalleyRevForm`**: `P.contract y` is self-adjoint. -/
 theorem chevalleyRevForm_contract_left (y : P.W') (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b (P.contract y s) t = P.chevalleyRevForm b s (P.contract y t) := by
   have h0 := b.topIntegral_contractLeft (P.pairingEquiv y) (star s * t)
   rw [_root_.ExteriorAlgebra.contractLeft_star_mul, map_sub, sub_eq_zero] at h0
   simpa only [P.contract_apply, chevalleyRevForm_apply] using h0.symm
+
 /-- **Annihilation summand skew-adjointness for `chevalleyStarForm`**. -/
 theorem chevalleyStarForm_contract_left (y : P.W') (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b (P.contract y s) t = -P.chevalleyStarForm b s (P.contract y t) := by
@@ -191,6 +208,7 @@ theorem chevalleyStarForm_contract_left (y : P.W') (s t : ExteriorAlgebra K P.W)
   rw [_root_.ExteriorAlgebra.contractLeft_reverse_mul, map_add, add_comm] at h0
   exact eq_neg_of_add_eq_zero_left
     (by simpa only [P.contract_apply, chevalleyStarForm_apply] using h0)
+
 /-- **Orthogonal-line transposition for `chevalleyRevForm`** with sign `(-1) ^ Fintype.card ι`. -/
 theorem chevalleyRevForm_lineOperator_left (z : P.line) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b (P.lineOperator z s) t =
@@ -200,6 +218,7 @@ theorem chevalleyRevForm_lineOperator_left (z : P.line) (s t : ExteriorAlgebra K
   have hinv : reverse (involute s) * t = involute (reverse s * involute t) := by
     rw [map_mul, involute_involute, reverse_involute]
   rw [hinv, b.topIntegral_involute]; ring
+
 /-- **Orthogonal-line transposition for `chevalleyStarForm`** with sign `(-1) ^ Fintype.card ι`. -/
 theorem chevalleyStarForm_lineOperator_left (z : P.line) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b (P.lineOperator z s) t =
@@ -208,6 +227,7 @@ theorem chevalleyStarForm_lineOperator_left (z : P.line) (s t : ExteriorAlgebra 
     chevalleyStarForm_eq_chevalleyRevForm_involute, P.lineOperator_apply, map_smul,
     involute_involute, ← P.chevalleyRevForm_lineOperator_left b z (involute s) t,
     P.lineOperator_apply, involute_involute]
+
 private lemma cliffordOperator_transp {B : LinearMap.BilinForm K (ExteriorAlgebra K P.W)} {ε : K}
     (hw : ∀ x s t, B (P.wedge x s) t = ε * B s (P.wedge x t))
     (hc : ∀ y s t, B (P.contract y s) t = ε * B s (P.contract y t))
@@ -217,8 +237,10 @@ private lemma cliffordOperator_transp {B : LinearMap.BilinForm K (ExteriorAlgebr
   obtain ⟨⟨⟨x, y⟩, z⟩, rfl⟩ := P.decompositionEquiv.surjective v
   simp only [P.decompositionEquiv_apply, map_add, P.cliffordOperator_coe_W,
     P.cliffordOperator_coe_W', P.cliffordOperator_coe_line, LinearMap.add_apply, hw, hc, hl]; ring
+
 private lemma line_zero_of_bot (hline : P.line = ⊥) (z : P.line) : z = 0 :=
   Subtype.ext ((Submodule.mem_bot K).mp (hline ▸ z.2))
+
 /-- **Global Clifford reversal transposition for `chevalleyRevForm`** (`P.line = ⊥` or even). -/
 theorem chevalleyRevForm_spinAction_left (h : P.line = ⊥ ∨ Even (Fintype.card ι))
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
@@ -237,18 +259,21 @@ theorem chevalleyRevForm_spinAction_left (h : P.line = ⊥ ∨ Even (Fintype.car
   | mul a₁ a₂ ih₁ ih₂ =>
     rw [map_mul, mul_apply_eq_comp, ih₁, ih₂, reverse.map_mul, map_mul, mul_apply_eq_comp]
   | add a₁ a₂ ih₁ ih₂ => simp only [map_add, LinearMap.add_apply, ih₁, ih₂]
+
 /-- Global Clifford reversal transposition for `chevalleyRevForm` when `P.line = ⊥`. -/
 theorem chevalleyRevForm_spinAction_left_of_line_eq_bot (hline : P.line = ⊥)
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b (spinAction Q P a s) t =
       P.chevalleyRevForm b s (spinAction Q P (reverse a) t) :=
   P.chevalleyRevForm_spinAction_left b (Or.inl hline) a s t
+
 /-- Global Clifford reversal transposition for `chevalleyRevForm` when `Fintype.card ι` is even. -/
 theorem chevalleyRevForm_spinAction_left_of_even (heven : Even (Fintype.card ι))
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyRevForm b (spinAction Q P a s) t =
       P.chevalleyRevForm b s (spinAction Q P (reverse a) t) :=
   P.chevalleyRevForm_spinAction_left b (Or.inr heven) a s t
+
 /-- **Global Clifford star transposition for `chevalleyStarForm`** (`P.line = ⊥` or odd). -/
 theorem chevalleyStarForm_spinAction_left (h : P.line = ⊥ ∨ Odd (Fintype.card ι))
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
@@ -267,30 +292,35 @@ theorem chevalleyStarForm_spinAction_left (h : P.line = ⊥ ∨ Odd (Fintype.car
   | mul a₁ a₂ ih₁ ih₂ =>
     rw [map_mul, mul_apply_eq_comp, ih₁, ih₂, star_mul, map_mul, mul_apply_eq_comp]
   | add a₁ a₂ ih₁ ih₂ => simp only [star_add, map_add, LinearMap.add_apply, ih₁, ih₂]
+
 /-- Global Clifford star transposition for `chevalleyStarForm` when `P.line = ⊥`. -/
 theorem chevalleyStarForm_spinAction_left_of_line_eq_bot (hline : P.line = ⊥)
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b (spinAction Q P a s) t =
       P.chevalleyStarForm b s (spinAction Q P (star a) t) :=
   P.chevalleyStarForm_spinAction_left b (Or.inl hline) a s t
+
 /-- Global Clifford star transposition for `chevalleyStarForm` when `Fintype.card ι` is odd. -/
 theorem chevalleyStarForm_spinAction_left_of_odd (hodd : Odd (Fintype.card ι))
     (a : CliffordAlgebra Q) (s t : ExteriorAlgebra K P.W) :
     P.chevalleyStarForm b (spinAction Q P a s) t =
       P.chevalleyStarForm b s (spinAction Q P (star a) t) :=
   P.chevalleyStarForm_spinAction_left b (Or.inr hodd) a s t
+
 /-- **Pin invariance of `chevalleyStarForm`** when `P.line = ⊥` or `Fintype.card ι` is odd. -/
 theorem isInvariantForm_pinRep_chevalleyStarForm (h : P.line = ⊥ ∨ Odd (Fintype.card ι)) :
     TauCeti.Representation.IsInvariantForm (pinRep Q P) (P.chevalleyStarForm b) := by
   rw [TauCeti.Representation.isInvariantForm_iff]; intro g s t
   rw [pinRep_apply, P.chevalleyStarForm_spinAction_left b h, ← mul_apply_eq_comp, ← map_mul,
     pinGroup.coe_star_mul_self g, map_one, one_apply_eq_self]
+
 /-- **Spin invariance of `chevalleyStarForm`** when `P.line = ⊥` or `Fintype.card ι` is odd. -/
 theorem isInvariantForm_spinRep_chevalleyStarForm (h : P.line = ⊥ ∨ Odd (Fintype.card ι)) :
     TauCeti.Representation.IsInvariantForm (spinRep Q P) (P.chevalleyStarForm b) := by
   rw [TauCeti.Representation.isInvariantForm_iff]; intro g s t
   simpa only [pinRep_apply, spinRep_apply, coe_spinToPin_apply] using
     (P.isInvariantForm_pinRep_chevalleyStarForm b h).apply (spinToPin Q g) s t
+
 /-- **Spin invariance of `chevalleyRevForm`** when `P.line = ⊥` or `Fintype.card ι` is even. -/
 theorem isInvariantForm_spinRep_chevalleyRevForm (h : P.line = ⊥ ∨ Even (Fintype.card ι)) :
     TauCeti.Representation.IsInvariantForm (spinRep Q P) (P.chevalleyRevForm b) := by
@@ -299,30 +329,36 @@ theorem isInvariantForm_spinRep_chevalleyRevForm (h : P.line = ⊥ ∨ Even (Fin
     rw [star_def, spinGroup.involute_eq g.2]
   rw [spinRep_apply, P.chevalleyRevForm_spinAction_left b h, ← mul_apply_eq_comp, ← map_mul,
     hrev, spinGroup.coe_star_mul_self g, map_one, one_apply_eq_self]
+
 private lemma sign_smul_topIntegral_compl_sq (k : ℕ) (S : Finset ι) :
     (b.topIntegral (((-1 : K) ^ k • b.ExteriorAlgebra S) * b.ExteriorAlgebra Sᶜ)) ^ 2 = 1 := by
   rw [smul_mul_assoc, map_smul, smul_eq_mul, mul_pow, ← pow_mul, mul_comm _ 2, pow_mul, neg_one_sq,
     one_pow, one_mul, b.topIntegral_basis_mul_compl_sq]
+
 /-- **Off-complement vanishing of `chevalleyRevForm`** on exterior basis vectors. -/
 theorem chevalleyRevForm_basis_eq_zero_of_ne_compl {S T : Finset ι} (hT : T ≠ Sᶜ) :
     P.chevalleyRevForm b (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0 := by
   rw [chevalleyRevForm_apply, b.reverse_exteriorAlgebra_basis, smul_mul_assoc, map_smul,
     b.topIntegral_basis_mul_eq_zero_of_ne_compl hT, smul_zero]
+
 /-- **Off-complement vanishing of `chevalleyStarForm`** on exterior basis vectors. -/
 theorem chevalleyStarForm_basis_eq_zero_of_ne_compl {S T : Finset ι} (hT : T ≠ Sᶜ) :
     P.chevalleyStarForm b (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0 := by
   rw [chevalleyStarForm_apply, b.star_exteriorAlgebra_basis, smul_mul_assoc, map_smul,
     b.topIntegral_basis_mul_eq_zero_of_ne_compl hT, smul_zero]
+
 /-- **Unimodular complementary square of `chevalleyRevForm`** on exterior basis vectors. -/
 theorem chevalleyRevForm_basis_compl_sq (S : Finset ι) :
     (P.chevalleyRevForm b (b.ExteriorAlgebra S) (b.ExteriorAlgebra Sᶜ)) ^ 2 = 1 := by
   rw [chevalleyRevForm_apply, b.reverse_exteriorAlgebra_basis]
   exact sign_smul_topIntegral_compl_sq P b _ S
+
 /-- **Unimodular complementary square of `chevalleyStarForm`** on exterior basis vectors. -/
 theorem chevalleyStarForm_basis_compl_sq (S : Finset ι) :
     (P.chevalleyStarForm b (b.ExteriorAlgebra S) (b.ExteriorAlgebra Sᶜ)) ^ 2 = 1 := by
   rw [chevalleyStarForm_apply, b.star_exteriorAlgebra_basis]
   exact sign_smul_topIntegral_compl_sq P b _ S
+
 private lemma isPerfPair_of_antidiagonal_basis
     (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W))
     (hoff : ∀ S T : Finset ι, T ≠ Sᶜ → B (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0)
@@ -364,65 +400,80 @@ private lemma isPerfPair_of_antidiagonal_basis
       ⟨invMap, LinearMap.congr_fun hcomp_left, LinearMap.congr_fun hcomp_right⟩
   refine ⟨aux B hoff hsq, aux B.flip (fun S T hT ↦ hoff T S fun h ↦ hT (by rw [h, compl_compl]))
     (fun S ↦ by simpa [LinearMap.flip_apply, compl_compl] using hsq Sᶜ)⟩
+
 /-- **Unconditional perfect-pairing nondegeneracy of `chevalleyRevForm`**. -/
 instance isPerfPair_chevalleyRevForm : (P.chevalleyRevForm b).IsPerfPair :=
   isPerfPair_of_antidiagonal_basis P b _ (fun _ _ ↦ P.chevalleyRevForm_basis_eq_zero_of_ne_compl b)
     (P.chevalleyRevForm_basis_compl_sq b)
+
 /-- **Unconditional perfect-pairing nondegeneracy of `chevalleyStarForm`**. -/
 instance isPerfPair_chevalleyStarForm : (P.chevalleyStarForm b).IsPerfPair :=
   isPerfPair_of_antidiagonal_basis P b _ (fun _ _ ↦ P.chevalleyStarForm_basis_eq_zero_of_ne_compl b)
     (P.chevalleyStarForm_basis_compl_sq b)
+
 /-- **Argument-exchange sign law for `chevalleyRevForm`**. -/
 theorem chevalleyRevForm_swap (s t : ExteriorAlgebra K P.W) : P.chevalleyRevForm b t s =
     (-1 : K) ^ (Fintype.card ι).choose 2 * P.chevalleyRevForm b s t := by
   have htop := b.topIntegral_reverse (reverse (Q := (0 : QuadraticForm K P.W)) s * t)
   rwa [reverse.map_mul, reverse_reverse] at htop
+
 /-- **Argument-exchange sign law for `chevalleyStarForm`**. -/
 theorem chevalleyStarForm_swap (s t : ExteriorAlgebra K P.W) : P.chevalleyStarForm b t s =
     (-1 : K) ^ (Fintype.card ι + 1).choose 2 * P.chevalleyStarForm b s t := by
   have htop := b.topIntegral_star (star s * t); rwa [star_mul, star_star] at htop
+
 private lemma isAlt_of_neg_swap {M : Type*} [AddCommGroup M] [Module K M] [Invertible (2 : K)]
     {B : LinearMap.BilinForm K M} (hneg : ∀ s t, B t s = -B s t) : B.IsAlt := fun s ↦ by
   have htwo : (2 : K) * B s s = 0 := by linear_combination hneg s s
   simpa using congrArg ((⅟(2 : K)) * ·) htwo
+
 /-- `P.chevalleyRevForm b` is symmetric whenever `(Fintype.card ι).choose 2` is even. -/
 theorem isSymm_chevalleyRevForm_of_even_choose_two (heven : Even ((Fintype.card ι).choose 2)) :
     (P.chevalleyRevForm b).IsSymm :=
   ⟨fun s t ↦ by rw [P.chevalleyRevForm_swap b t s, heven.neg_one_pow, one_mul]⟩
+
 /-- `P.chevalleyRevForm b` is skew-symmetric whenever `(Fintype.card ι).choose 2` is odd. -/
 theorem neg_chevalleyRevForm_of_odd_choose_two (hodd : Odd ((Fintype.card ι).choose 2))
     (s t : ExteriorAlgebra K P.W) : P.chevalleyRevForm b t s = -P.chevalleyRevForm b s t := by
   rw [P.chevalleyRevForm_swap b s t, hodd.neg_one_pow, neg_one_mul]
+
 /-- `P.chevalleyRevForm b` is alternating when `2` is invertible and `|ι|.choose 2` is odd. -/
 theorem isAlt_chevalleyRevForm_of_odd_choose_two [Invertible (2 : K)]
     (hodd : Odd ((Fintype.card ι).choose 2)) : (P.chevalleyRevForm b).IsAlt :=
   isAlt_of_neg_swap (P.neg_chevalleyRevForm_of_odd_choose_two b hodd)
+
 /-- `P.chevalleyStarForm b` is symmetric whenever `(Fintype.card ι + 1).choose 2` is even. -/
 theorem isSymm_chevalleyStarForm_of_even_choose_two
     (heven : Even ((Fintype.card ι + 1).choose 2)) : (P.chevalleyStarForm b).IsSymm :=
   ⟨fun s t ↦ by rw [P.chevalleyStarForm_swap b t s, heven.neg_one_pow, one_mul]⟩
+
 /-- `P.chevalleyStarForm b` is skew-symmetric whenever `(Fintype.card ι + 1).choose 2` is odd. -/
 theorem neg_chevalleyStarForm_of_odd_choose_two (hodd : Odd ((Fintype.card ι + 1).choose 2))
     (s t : ExteriorAlgebra K P.W) : P.chevalleyStarForm b t s = -P.chevalleyStarForm b s t := by
   rw [P.chevalleyStarForm_swap b s t, hodd.neg_one_pow, neg_one_mul]
+
 /-- `P.chevalleyStarForm b` is alternating when `2` is invertible and `(|ι|+1).choose 2` is odd. -/
 theorem isAlt_chevalleyStarForm_of_odd_choose_two [Invertible (2 : K)]
     (hodd : Odd ((Fintype.card ι + 1).choose 2)) : (P.chevalleyStarForm b).IsAlt :=
   isAlt_of_neg_swap (P.neg_chevalleyStarForm_of_odd_choose_two b hodd)
+
 /-- **Explicit Spin contragredient self-duality via `chevalleyRevForm`** (`P.line = ⊥` or even). -/
 noncomputable def spinRepEquivDualOfEven (h : P.line = ⊥ ∨ Even (Fintype.card ι)) :
     (spinRep Q P).Equiv (spinRep Q P).dual :=
   PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair
     (P.isInvariantForm_spinRep_chevalleyRevForm b h)
+
 /-- Evaluation of `P.spinRepEquivDualOfEven b h` recovers `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem spinRepEquivDualOfEven_apply (h : P.line = ⊥ ∨ Even (Fintype.card ι))
     (s t : ExteriorAlgebra K P.W) : P.spinRepEquivDualOfEven b h s t = P.chevalleyRevForm b s t :=
   PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair_apply _ s t
+
 /-- **Explicit Spin contragredient self-duality via `chevalleyStarForm`** (`P.line = ⊥` or odd). -/
 noncomputable def spinRepEquivDualOfOdd (h : P.line = ⊥ ∨ Odd (Fintype.card ι)) :
     (spinRep Q P).Equiv (spinRep Q P).dual :=
   PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair
     (P.isInvariantForm_spinRep_chevalleyStarForm b h)
+
 /-- Evaluation of `P.spinRepEquivDualOfOdd b h` recovers `P.chevalleyStarForm b`. -/
 @[simp, grind =] theorem spinRepEquivDualOfOdd_apply (h : P.line = ⊥ ∨ Odd (Fintype.card ι))
     (s t : ExteriorAlgebra K P.W) : P.spinRepEquivDualOfOdd b h s t = P.chevalleyStarForm b s t :=
@@ -447,10 +498,12 @@ private lemma mod_four_zero_or_one_iff_even_choose_two (r : ℕ) :
     have hstep : (k + 1).choose 2 = k + k.choose 2 := by
       rw [Nat.choose_succ_succ, Nat.choose_one_right]
     rw [hstep]; omega
+
 /-- **Modulo-`4` characterization of `r.choose 2` parity**. -/
 theorem card_mod_four_eq_zero_or_one_iff_even_choose_two (ι : Type*) [Fintype ι] :
     (Fintype.card ι % 4 = 0 ∨ Fintype.card ι % 4 = 1) ↔ Even ((Fintype.card ι).choose 2) :=
   mod_four_zero_or_one_iff_even_choose_two (Fintype.card ι)
+
 /-- **Modulo-`4` characterization of `(r + 1).choose 2` parity**. -/
 theorem card_mod_four_eq_zero_or_three_iff_even_succ_choose_two (ι : Type*) [Fintype ι] :
     (Fintype.card ι % 4 = 0 ∨ Fintype.card ι % 4 = 3) ↔ Even ((Fintype.card ι + 1).choose 2) := by
@@ -509,6 +562,7 @@ private lemma evenOdd_vanish_of_antidiagonal (B : LinearMap.BilinForm K (Exterio
     by_contra fun hne ↦ hcT ((b.mem_evenOdd_iff_exteriorAlgebra_repr_eq_zero.mp ht) T hne)
   rw [hB S T (fun h ↦ hcard (by rw [← S.card_add_card_compl, Nat.cast_add, hSi, ← h, hTj])),
     mul_zero, mul_zero]
+
 private lemma chiral_vanish_of_even (heven : Even (Fintype.card ι))
     (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W))
     (hB : ∀ S T : Finset ι, T ≠ Sᶜ → B (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0) :
@@ -519,30 +573,35 @@ private lemma chiral_vanish_of_even (heven : Even (Fintype.card ι))
       ((mem_spinPlus P).mp hs) ((mem_spinMinus P).mp ht),
     fun _ hs _ ht ↦ evenOdd_vanish_of_antidiagonal P b B hB (by rw [hz]; decide)
       ((mem_spinMinus P).mp hs) ((mem_spinPlus P).mp ht)⟩
+
 /-- When `Fintype.card ι` is even, `P.chevalleyRevForm b` vanishes on `spinPlus × spinMinus`. -/
 theorem chevalleyRevForm_eq_zero_of_even_of_mem_spinPlus_of_mem_spinMinus
     (heven : Even (Fintype.card ι)) {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinPlus Q P)
     (ht : t ∈ spinMinus Q P) : P.chevalleyRevForm b s t = 0 :=
   (chiral_vanish_of_even P b heven _ (fun _ _ ↦ P.chevalleyRevForm_basis_eq_zero_of_ne_compl b)).1
     s hs t ht
+
 /-- When `Fintype.card ι` is even, `P.chevalleyRevForm b` vanishes on `spinMinus × spinPlus`. -/
 theorem chevalleyRevForm_eq_zero_of_even_of_mem_spinMinus_of_mem_spinPlus
     (heven : Even (Fintype.card ι)) {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinMinus Q P)
     (ht : t ∈ spinPlus Q P) : P.chevalleyRevForm b s t = 0 :=
   (chiral_vanish_of_even P b heven _ (fun _ _ ↦ P.chevalleyRevForm_basis_eq_zero_of_ne_compl b)).2
     s hs t ht
+
 /-- When `Fintype.card ι` is even, `P.chevalleyStarForm b` vanishes on `spinPlus × spinMinus`. -/
 theorem chevalleyStarForm_eq_zero_of_even_of_mem_spinPlus_of_mem_spinMinus
     (heven : Even (Fintype.card ι)) {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinPlus Q P)
     (ht : t ∈ spinMinus Q P) : P.chevalleyStarForm b s t = 0 :=
   (chiral_vanish_of_even P b heven _ (fun _ _ ↦ P.chevalleyStarForm_basis_eq_zero_of_ne_compl b)).1
     s hs t ht
+
 /-- When `Fintype.card ι` is even, `P.chevalleyStarForm b` vanishes on `spinMinus × spinPlus`. -/
 theorem chevalleyStarForm_eq_zero_of_even_of_mem_spinMinus_of_mem_spinPlus
     (heven : Even (Fintype.card ι)) {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinMinus Q P)
     (ht : t ∈ spinPlus Q P) : P.chevalleyStarForm b s t = 0 :=
   (chiral_vanish_of_even P b heven _ (fun _ _ ↦ P.chevalleyStarForm_basis_eq_zero_of_ne_compl b)).2
     s hs t ht
+
 private lemma isPerfPair_diag_of_antidiagonal (heven : Even (Fintype.card ι))
     (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W)) [B.IsPerfPair]
     (hB : ∀ S T : Finset ι, T ≠ Sᶜ → B (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0) :
@@ -553,46 +612,55 @@ private lemma isPerfPair_diag_of_antidiagonal (heven : Even (Fintype.card ι))
       (isCompl_spinPlus_spinMinus P) hpm hmp,
     isPerfPair_compl₁₂_of_isCompl B (isCompl_spinPlus_spinMinus P).symm
       (isCompl_spinPlus_spinMinus P).symm hmp hpm⟩
+
 /-- `(P.chevalleyRevForm b).restrict (spinPlus Q P)` is perfect when `|ι|` is even. -/
 theorem isPerfPair_restrict_spinPlus_chevalleyRevForm (heven : Even (Fintype.card ι)) :
     ((P.chevalleyRevForm b).restrict (spinPlus Q P)).IsPerfPair :=
   (isPerfPair_diag_of_antidiagonal P b heven _ fun _ _ ↦
     P.chevalleyRevForm_basis_eq_zero_of_ne_compl b).1
+
 /-- `(P.chevalleyRevForm b).restrict (spinMinus Q P)` is perfect when `|ι|` is even. -/
 theorem isPerfPair_restrict_spinMinus_chevalleyRevForm (heven : Even (Fintype.card ι)) :
     ((P.chevalleyRevForm b).restrict (spinMinus Q P)).IsPerfPair :=
   (isPerfPair_diag_of_antidiagonal P b heven _ fun _ _ ↦
     P.chevalleyRevForm_basis_eq_zero_of_ne_compl b).2
+
 /-- `(P.chevalleyStarForm b).restrict (spinPlus Q P)` is perfect when `|ι|` is even. -/
 theorem isPerfPair_restrict_spinPlus_chevalleyStarForm (heven : Even (Fintype.card ι)) :
     ((P.chevalleyStarForm b).restrict (spinPlus Q P)).IsPerfPair :=
   (isPerfPair_diag_of_antidiagonal P b heven _ fun _ _ ↦
     P.chevalleyStarForm_basis_eq_zero_of_ne_compl b).1
+
 /-- `(P.chevalleyStarForm b).restrict (spinMinus Q P)` is perfect when `|ι|` is even. -/
 theorem isPerfPair_restrict_spinMinus_chevalleyStarForm (heven : Even (Fintype.card ι)) :
     ((P.chevalleyStarForm b).restrict (spinMinus Q P)).IsPerfPair :=
   (isPerfPair_diag_of_antidiagonal P b heven _ fun _ _ ↦
     P.chevalleyStarForm_basis_eq_zero_of_ne_compl b).2
+
 /-- `(P.chevalleyRevForm b).restrict (spinPlusSubrep P hline).toSubmodule` is Spin-invariant. -/
 theorem isInvariantForm_spinPlusSubrep_chevalleyRevForm (hline : P.line = ⊥) :
     TauCeti.Representation.IsInvariantForm (spinPlusSubrep P hline).toRepresentation
       ((P.chevalleyRevForm b).restrict (spinPlusSubrep P hline).toSubmodule) :=
   (P.isInvariantForm_spinRep_chevalleyRevForm b (Or.inl hline)).restrict _
+
 /-- `(P.chevalleyRevForm b).restrict (spinMinusSubrep P hline).toSubmodule` is Spin-invariant. -/
 theorem isInvariantForm_spinMinusSubrep_chevalleyRevForm (hline : P.line = ⊥) :
     TauCeti.Representation.IsInvariantForm (spinMinusSubrep P hline).toRepresentation
       ((P.chevalleyRevForm b).restrict (spinMinusSubrep P hline).toSubmodule) :=
   (P.isInvariantForm_spinRep_chevalleyRevForm b (Or.inl hline)).restrict _
+
 /-- `(P.chevalleyStarForm b).restrict (spinPlusSubrep P hline).toSubmodule` is Spin-invariant. -/
 theorem isInvariantForm_spinPlusSubrep_chevalleyStarForm (hline : P.line = ⊥) :
     TauCeti.Representation.IsInvariantForm (spinPlusSubrep P hline).toRepresentation
       ((P.chevalleyStarForm b).restrict (spinPlusSubrep P hline).toSubmodule) :=
   (P.isInvariantForm_spinRep_chevalleyStarForm b (Or.inl hline)).restrict _
+
 /-- `(P.chevalleyStarForm b).restrict (spinMinusSubrep P hline).toSubmodule` is Spin-invariant. -/
 theorem isInvariantForm_spinMinusSubrep_chevalleyStarForm (hline : P.line = ⊥) :
     TauCeti.Representation.IsInvariantForm (spinMinusSubrep P hline).toRepresentation
       ((P.chevalleyStarForm b).restrict (spinMinusSubrep P hline).toSubmodule) :=
   (P.isInvariantForm_spinRep_chevalleyStarForm b (Or.inl hline)).restrict _
+
 private lemma equivDual_restrict_apply {W : Subrepresentation (spinRep Q P)}
     (hInv : TauCeti.Representation.IsInvariantForm W.toRepresentation
       ((P.chevalleyRevForm b).restrict W.toSubmodule))
@@ -601,6 +669,7 @@ private lemma equivDual_restrict_apply {W : Subrepresentation (spinRep Q P)}
       P.chevalleyRevForm b s t := by
   have h := PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair_apply hInv s t
   rwa [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at h
+
 /-- **Even-rank positive half-spin self-duality** over any commutative ring `K`. -/
 noncomputable def spinPlusSubrepEquivDualOfEven (hline : P.line = ⊥)
     (heven : Even (Fintype.card ι)) : (spinPlusSubrep P hline).toRepresentation.Equiv
@@ -609,6 +678,7 @@ noncomputable def spinPlusSubrepEquivDualOfEven (hline : P.line = ⊥)
     rw [toSubmodule_spinPlusSubrep]; exact P.isPerfPair_restrict_spinPlus_chevalleyRevForm b heven
   exact PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair
     (P.isInvariantForm_spinPlusSubrep_chevalleyRevForm b hline)
+
 /-- Evaluation of `P.spinPlusSubrepEquivDualOfEven b hline heven` yields `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem spinPlusSubrepEquivDualOfEven_apply (hline : P.line = ⊥)
     (heven : Even (Fintype.card ι)) (s t : (spinPlusSubrep P hline).toSubmodule) :
@@ -616,6 +686,7 @@ noncomputable def spinPlusSubrepEquivDualOfEven (hline : P.line = ⊥)
   let _ : ((P.chevalleyRevForm b).restrict (spinPlusSubrep P hline).toSubmodule).IsPerfPair := by
     rw [toSubmodule_spinPlusSubrep]; exact P.isPerfPair_restrict_spinPlus_chevalleyRevForm b heven
   exact equivDual_restrict_apply P b (P.isInvariantForm_spinPlusSubrep_chevalleyRevForm b hline) s t
+
 /-- **Even-rank negative half-spin self-duality** over any commutative ring `K`. -/
 noncomputable def spinMinusSubrepEquivDualOfEven (hline : P.line = ⊥)
     (heven : Even (Fintype.card ι)) : (spinMinusSubrep P hline).toRepresentation.Equiv
@@ -624,6 +695,7 @@ noncomputable def spinMinusSubrepEquivDualOfEven (hline : P.line = ⊥)
     rw [toSubmodule_spinMinusSubrep]; exact P.isPerfPair_restrict_spinMinus_chevalleyRevForm b heven
   exact PaperLib.Representation.IsInvariantForm.equivDualOfIsPerfPair
     (P.isInvariantForm_spinMinusSubrep_chevalleyRevForm b hline)
+
 /-- Evaluation of `P.spinMinusSubrepEquivDualOfEven b hline heven` yields `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem spinMinusSubrepEquivDualOfEven_apply (hline : P.line = ⊥)
     (heven : Even (Fintype.card ι)) (s t : (spinMinusSubrep P hline).toSubmodule) :
@@ -632,6 +704,7 @@ noncomputable def spinMinusSubrepEquivDualOfEven (hline : P.line = ⊥)
     rw [toSubmodule_spinMinusSubrep]; exact P.isPerfPair_restrict_spinMinus_chevalleyRevForm b heven
   exact equivDual_restrict_apply P b (P.isInvariantForm_spinMinusSubrep_chevalleyRevForm b hline)
     s t
+
 private lemma chiral_vanish_of_odd (hodd : Odd (Fintype.card ι))
     (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W))
     (hB : ∀ S T : Finset ι, T ≠ Sᶜ → B (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0) :
@@ -642,95 +715,113 @@ private lemma chiral_vanish_of_odd (hodd : Odd (Fintype.card ι))
       ((mem_spinPlus P).mp hs) ((mem_spinPlus P).mp ht),
     fun _ hs _ ht ↦ evenOdd_vanish_of_antidiagonal P b B hB (by rw [hz]; decide)
       ((mem_spinMinus P).mp hs) ((mem_spinMinus P).mp ht)⟩
+
 /-- When `Fintype.card ι` is odd, `P.chevalleyRevForm b` vanishes on `spinPlus × spinPlus`. -/
 theorem chevalleyRevForm_eq_zero_of_odd_of_mem_spinPlus (hodd : Odd (Fintype.card ι))
     {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinPlus Q P) (ht : t ∈ spinPlus Q P) :
     P.chevalleyRevForm b s t = 0 :=
   (chiral_vanish_of_odd P b hodd _
     (fun _ _ hT ↦ P.chevalleyRevForm_basis_eq_zero_of_ne_compl b hT)).1 s hs t ht
+
 /-- When `Fintype.card ι` is odd, `P.chevalleyRevForm b` vanishes on `spinMinus × spinMinus`. -/
 theorem chevalleyRevForm_eq_zero_of_odd_of_mem_spinMinus (hodd : Odd (Fintype.card ι))
     {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinMinus Q P) (ht : t ∈ spinMinus Q P) :
     P.chevalleyRevForm b s t = 0 :=
   (chiral_vanish_of_odd P b hodd _
     (fun _ _ hT ↦ P.chevalleyRevForm_basis_eq_zero_of_ne_compl b hT)).2 s hs t ht
+
 /-- When `Fintype.card ι` is odd, `P.chevalleyStarForm b` vanishes on `spinPlus × spinPlus`. -/
 theorem chevalleyStarForm_eq_zero_of_odd_of_mem_spinPlus (hodd : Odd (Fintype.card ι))
     {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinPlus Q P) (ht : t ∈ spinPlus Q P) :
     P.chevalleyStarForm b s t = 0 :=
   (chiral_vanish_of_odd P b hodd _
     (fun _ _ hT ↦ P.chevalleyStarForm_basis_eq_zero_of_ne_compl b hT)).1 s hs t ht
+
 /-- When `Fintype.card ι` is odd, `P.chevalleyStarForm b` vanishes on `spinMinus × spinMinus`. -/
 theorem chevalleyStarForm_eq_zero_of_odd_of_mem_spinMinus (hodd : Odd (Fintype.card ι))
     {s t : ExteriorAlgebra K P.W} (hs : s ∈ spinMinus Q P) (ht : t ∈ spinMinus Q P) :
     P.chevalleyStarForm b s t = 0 :=
   (chiral_vanish_of_odd P b hodd _
     (fun _ _ hT ↦ P.chevalleyStarForm_basis_eq_zero_of_ne_compl b hT)).2 s hs t ht
+
 private lemma compl₁₂_subrep_apply (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W))
     (U W : Subrepresentation (spinRep Q P)) (u : U.toSubmodule) (w : W.toSubmodule) :
     B.compl₁₂ U.subtype.toLinearMap W.subtype.toLinearMap u w = B u w := by
   rw [LinearMap.compl₁₂_apply, Subrepresentation.toLinearMap_subtype,
     Subrepresentation.toLinearMap_subtype, Submodule.coe_subtype, Submodule.coe_subtype]
+
 /-- The off-diagonal `S⁺ × S⁻ → K` pairing restricting `P.chevalleyRevForm b`. -/
 noncomputable def chevalleyRevPlusMinusPairing (hline : P.line = ⊥) :
     (spinPlusSubrep P hline).toSubmodule →ₗ[K] (spinMinusSubrep P hline).toSubmodule →ₗ[K] K :=
   (P.chevalleyRevForm b).compl₁₂ (spinPlusSubrep P hline).subtype.toLinearMap
     (spinMinusSubrep P hline).subtype.toLinearMap
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyRevPlusMinusPairing`. -/
 theorem chevalleyRevPlusMinusPairing_def (hline : P.line = ⊥) :
     P.chevalleyRevPlusMinusPairing b hline = (P.chevalleyRevForm b).compl₁₂
       (spinPlusSubrep P hline).subtype.toLinearMap
       (spinMinusSubrep P hline).subtype.toLinearMap := (rfl)
+
 /-- Evaluation of `P.chevalleyRevPlusMinusPairing b hline` agrees with `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem chevalleyRevPlusMinusPairing_apply (hline : P.line = ⊥)
     (s : (spinPlusSubrep P hline).toSubmodule) (t : (spinMinusSubrep P hline).toSubmodule) :
     P.chevalleyRevPlusMinusPairing b hline s t = P.chevalleyRevForm b s t :=
   compl₁₂_subrep_apply P _ _ _ s t
+
 /-- The off-diagonal `S⁻ × S⁺ → K` pairing restricting `P.chevalleyRevForm b`. -/
 noncomputable def chevalleyRevMinusPlusPairing (hline : P.line = ⊥) :
     (spinMinusSubrep P hline).toSubmodule →ₗ[K] (spinPlusSubrep P hline).toSubmodule →ₗ[K] K :=
   (P.chevalleyRevForm b).compl₁₂ (spinMinusSubrep P hline).subtype.toLinearMap
     (spinPlusSubrep P hline).subtype.toLinearMap
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyRevMinusPlusPairing`. -/
 theorem chevalleyRevMinusPlusPairing_def (hline : P.line = ⊥) :
     P.chevalleyRevMinusPlusPairing b hline = (P.chevalleyRevForm b).compl₁₂
       (spinMinusSubrep P hline).subtype.toLinearMap
       (spinPlusSubrep P hline).subtype.toLinearMap := (rfl)
+
 /-- Evaluation of `P.chevalleyRevMinusPlusPairing b hline` agrees with `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem chevalleyRevMinusPlusPairing_apply (hline : P.line = ⊥)
     (s : (spinMinusSubrep P hline).toSubmodule) (t : (spinPlusSubrep P hline).toSubmodule) :
     P.chevalleyRevMinusPlusPairing b hline s t = P.chevalleyRevForm b s t :=
   compl₁₂_subrep_apply P _ _ _ s t
+
 /-- The off-diagonal `S⁺ × S⁻ → K` pairing restricting `P.chevalleyStarForm b`. -/
 noncomputable def chevalleyStarPlusMinusPairing (hline : P.line = ⊥) :
     (spinPlusSubrep P hline).toSubmodule →ₗ[K] (spinMinusSubrep P hline).toSubmodule →ₗ[K] K :=
   (P.chevalleyStarForm b).compl₁₂ (spinPlusSubrep P hline).subtype.toLinearMap
     (spinMinusSubrep P hline).subtype.toLinearMap
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyStarPlusMinusPairing`. -/
 theorem chevalleyStarPlusMinusPairing_def (hline : P.line = ⊥) :
     P.chevalleyStarPlusMinusPairing b hline = (P.chevalleyStarForm b).compl₁₂
       (spinPlusSubrep P hline).subtype.toLinearMap
       (spinMinusSubrep P hline).subtype.toLinearMap := (rfl)
+
 /-- Evaluation of `P.chevalleyStarPlusMinusPairing b hline` agrees with `P.chevalleyStarForm b`. -/
 @[simp, grind =] theorem chevalleyStarPlusMinusPairing_apply (hline : P.line = ⊥)
     (s : (spinPlusSubrep P hline).toSubmodule) (t : (spinMinusSubrep P hline).toSubmodule) :
     P.chevalleyStarPlusMinusPairing b hline s t = P.chevalleyStarForm b s t :=
   compl₁₂_subrep_apply P _ _ _ s t
+
 /-- The off-diagonal `S⁻ × S⁺ → K` pairing restricting `P.chevalleyStarForm b`. -/
 noncomputable def chevalleyStarMinusPlusPairing (hline : P.line = ⊥) :
     (spinMinusSubrep P hline).toSubmodule →ₗ[K] (spinPlusSubrep P hline).toSubmodule →ₗ[K] K :=
   (P.chevalleyStarForm b).compl₁₂ (spinMinusSubrep P hline).subtype.toLinearMap
     (spinPlusSubrep P hline).subtype.toLinearMap
+
 /-- Defining equation of `TauCeti.SpinPolarizationData.chevalleyStarMinusPlusPairing`. -/
 theorem chevalleyStarMinusPlusPairing_def (hline : P.line = ⊥) :
     P.chevalleyStarMinusPlusPairing b hline = (P.chevalleyStarForm b).compl₁₂
       (spinMinusSubrep P hline).subtype.toLinearMap
       (spinPlusSubrep P hline).subtype.toLinearMap := (rfl)
+
 /-- Evaluation of `P.chevalleyStarMinusPlusPairing b hline` agrees with `P.chevalleyStarForm b`. -/
 @[simp, grind =] theorem chevalleyStarMinusPlusPairing_apply (hline : P.line = ⊥)
     (s : (spinMinusSubrep P hline).toSubmodule) (t : (spinPlusSubrep P hline).toSubmodule) :
     P.chevalleyStarMinusPlusPairing b hline s t = P.chevalleyStarForm b s t :=
   compl₁₂_subrep_apply P _ _ _ s t
+
 private lemma isPerfPair_offDiag_of_antidiagonal (hline : P.line = ⊥) (hodd : Odd (Fintype.card ι))
     (B : LinearMap.BilinForm K (ExteriorAlgebra K P.W)) [B.IsPerfPair]
     (hB : ∀ S T : Finset ι, T ≠ Sᶜ → B (b.ExteriorAlgebra S) (b.ExteriorAlgebra T) = 0) :
@@ -751,58 +842,69 @@ private lemma isPerfPair_offDiag_of_antidiagonal (hline : P.line = ⊥) (hodd : 
   simp only [Subrepresentation.toLinearMap_subtype]
   exact ⟨isPerfPair_compl₁₂_of_isCompl B hU hU.symm h1 h2,
     isPerfPair_compl₁₂_of_isCompl B hU.symm hU h2 h1⟩
+
 /-- `P.chevalleyRevPlusMinusPairing b hline` is perfect when `Fintype.card ι` is odd. -/
 theorem isPerfPair_chevalleyRevPlusMinusPairing (hline : P.line = ⊥) (hodd : Odd (Fintype.card ι)) :
     (P.chevalleyRevPlusMinusPairing b hline).IsPerfPair :=
   (isPerfPair_offDiag_of_antidiagonal P b hline hodd _ fun _ _ ↦
     P.chevalleyRevForm_basis_eq_zero_of_ne_compl b).1
+
 /-- `P.chevalleyRevMinusPlusPairing b hline` is perfect when `Fintype.card ι` is odd. -/
 theorem isPerfPair_chevalleyRevMinusPlusPairing (hline : P.line = ⊥) (hodd : Odd (Fintype.card ι)) :
     (P.chevalleyRevMinusPlusPairing b hline).IsPerfPair :=
   (isPerfPair_offDiag_of_antidiagonal P b hline hodd _ fun _ _ ↦
     P.chevalleyRevForm_basis_eq_zero_of_ne_compl b).2
+
 /-- `P.chevalleyStarPlusMinusPairing b hline` is perfect when `Fintype.card ι` is odd. -/
 theorem isPerfPair_chevalleyStarPlusMinusPairing (hline : P.line = ⊥)
     (hodd : Odd (Fintype.card ι)) : (P.chevalleyStarPlusMinusPairing b hline).IsPerfPair :=
   (isPerfPair_offDiag_of_antidiagonal P b hline hodd _ fun _ _ ↦
     P.chevalleyStarForm_basis_eq_zero_of_ne_compl b).1
+
 /-- `P.chevalleyStarMinusPlusPairing b hline` is perfect when `Fintype.card ι` is odd. -/
 theorem isPerfPair_chevalleyStarMinusPlusPairing (hline : P.line = ⊥)
     (hodd : Odd (Fintype.card ι)) : (P.chevalleyStarMinusPlusPairing b hline).IsPerfPair :=
   (isPerfPair_offDiag_of_antidiagonal P b hline hodd _ fun _ _ ↦
     P.chevalleyStarForm_basis_eq_zero_of_ne_compl b).2
+
 private lemma isInvariantPairing_compl₁₂ {B : LinearMap.BilinForm K (ExteriorAlgebra K P.W)}
     (hB : TauCeti.Representation.IsInvariantForm (spinRep Q P) B)
     (U W : Subrepresentation (spinRep Q P)) :
     PaperLib.Representation.IsInvariantPairing U.toRepresentation W.toRepresentation
       (B.compl₁₂ U.subtype.toLinearMap W.subtype.toLinearMap) :=
   (PaperLib.Representation.isInvariantPairing_self_iff.mpr hB).compl₁₂ U.subtype W.subtype
+
 /-- `P.chevalleyRevMinusPlusPairing b hline` is `(spinMinusSubrep, spinPlusSubrep)`-invariant. -/
 theorem isInvariantPairing_chevalleyRevMinusPlusPairing (hline : P.line = ⊥) :
     PaperLib.Representation.IsInvariantPairing (spinMinusSubrep P hline).toRepresentation
       (spinPlusSubrep P hline).toRepresentation (P.chevalleyRevMinusPlusPairing b hline) :=
   isInvariantPairing_compl₁₂ P (P.isInvariantForm_spinRep_chevalleyRevForm b (Or.inl hline)) _ _
+
 /-- `P.chevalleyRevPlusMinusPairing b hline` is `(spinPlusSubrep, spinMinusSubrep)`-invariant. -/
 theorem isInvariantPairing_chevalleyRevPlusMinusPairing (hline : P.line = ⊥) :
     PaperLib.Representation.IsInvariantPairing (spinPlusSubrep P hline).toRepresentation
       (spinMinusSubrep P hline).toRepresentation (P.chevalleyRevPlusMinusPairing b hline) :=
   isInvariantPairing_compl₁₂ P (P.isInvariantForm_spinRep_chevalleyRevForm b (Or.inl hline)) _ _
+
 /-- `P.chevalleyStarMinusPlusPairing b hline` is `(spinMinusSubrep, spinPlusSubrep)`-invariant. -/
 theorem isInvariantPairing_chevalleyStarMinusPlusPairing (hline : P.line = ⊥) :
     PaperLib.Representation.IsInvariantPairing (spinMinusSubrep P hline).toRepresentation
       (spinPlusSubrep P hline).toRepresentation (P.chevalleyStarMinusPlusPairing b hline) :=
   isInvariantPairing_compl₁₂ P (P.isInvariantForm_spinRep_chevalleyStarForm b (Or.inl hline)) _ _
+
 /-- `P.chevalleyStarPlusMinusPairing b hline` is `(spinPlusSubrep, spinMinusSubrep)`-invariant. -/
 theorem isInvariantPairing_chevalleyStarPlusMinusPairing (hline : P.line = ⊥) :
     PaperLib.Representation.IsInvariantPairing (spinPlusSubrep P hline).toRepresentation
       (spinMinusSubrep P hline).toRepresentation (P.chevalleyStarPlusMinusPairing b hline) :=
   isInvariantPairing_compl₁₂ P (P.isInvariantForm_spinRep_chevalleyStarForm b (Or.inl hline)) _ _
+
 /-- **Odd-rank half-spin contragredient cross-duality (`S⁻ ≃ (S⁺)∨`)** over any `CommRing K`. -/
 noncomputable def spinMinusSubrepEquivDualOfOdd (hline : P.line = ⊥) (hodd : Odd (Fintype.card ι)) :
     (spinMinusSubrep P hline).toRepresentation.Equiv
       (spinPlusSubrep P hline).toRepresentation.dual := by
   let _ := P.isPerfPair_chevalleyRevMinusPlusPairing b hline hodd
   exact (P.isInvariantPairing_chevalleyRevMinusPlusPairing b hline).equivDual
+
 /-- Evaluation of `P.spinMinusSubrepEquivDualOfOdd b hline hodd` recovers `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem spinMinusSubrepEquivDualOfOdd_apply (hline : P.line = ⊥)
     (hodd : Odd (Fintype.card ι)) (s : (spinMinusSubrep P hline).toSubmodule)
@@ -812,12 +914,14 @@ noncomputable def spinMinusSubrepEquivDualOfOdd (hline : P.line = ⊥) (hodd : O
   exact (PaperLib.Representation.IsInvariantPairing.equivDual_apply
     (P.isInvariantPairing_chevalleyRevMinusPlusPairing b hline) s t).trans
     (P.chevalleyRevMinusPlusPairing_apply b hline s t)
+
 /-- **Odd-rank half-spin contragredient cross-duality (`S⁺ ≃ (S⁻)∨`)** over any `CommRing K`. -/
 noncomputable def spinPlusSubrepEquivDualOfOdd (hline : P.line = ⊥) (hodd : Odd (Fintype.card ι)) :
     (spinPlusSubrep P hline).toRepresentation.Equiv
       (spinMinusSubrep P hline).toRepresentation.dual := by
   let _ := P.isPerfPair_chevalleyRevPlusMinusPairing b hline hodd
   exact (P.isInvariantPairing_chevalleyRevPlusMinusPairing b hline).equivDual
+
 /-- Evaluation of `P.spinPlusSubrepEquivDualOfOdd b hline hodd` recovers `P.chevalleyRevForm b`. -/
 @[simp, grind =] theorem spinPlusSubrepEquivDualOfOdd_apply (hline : P.line = ⊥)
     (hodd : Odd (Fintype.card ι)) (s : (spinPlusSubrep P hline).toSubmodule)
@@ -850,6 +954,7 @@ theorem isEmpty_spinPlusSubrep_equiv_dual_of_odd (hline : P.line = ⊥)
       (spinPlusSubrep P hline).toRepresentation.dual) :=
   ⟨fun ePlus ↦ (isEmpty_equiv_chiral_of_basis P b hline).false
     (ePlus.trans (P.spinMinusSubrepEquivDualOfOdd b hline hodd).symm)⟩
+
 include b in
 /-- **Odd-rank negative half-spin non-self-duality** over separably closed fields (`2 ≠ 0`). -/
 theorem isEmpty_spinMinusSubrep_equiv_dual_of_odd (hline : P.line = ⊥)
@@ -884,6 +989,7 @@ theorem chevalleyForms_splitEvenPolarization_two_witness :
   have hzero := TauCeti.BilinForm.eq_zero_of_isSymm_of_isAlt (IsRegular.of_ne_zero two_ne_zero).left
     hsymm (P.isAlt_chevalleyRevForm_of_odd_choose_two b hoddRev)
   exact one_ne_zero (hval.symm.trans (DFunLike.congr_fun (DFunLike.congr_fun hzero 1) _))
+
 /-- Concrete odd-rank (`r = 3`, `Spin₆`) witness on `splitEvenPolarization ℚ 3`. -/
 theorem chevalleyForms_splitEvenPolarization_three_witness :
     let P := splitEvenPolarization ℚ 3; let b := splitEvenBasis ℚ 3
@@ -905,6 +1011,7 @@ theorem chevalleyForms_splitEvenPolarization_three_witness :
     P.isInvariantForm_pinRep_chevalleyStarForm b (Or.inr hodd),
     fun _ hs _ ht ↦ P.chevalleyRevForm_eq_zero_of_odd_of_mem_spinPlus b hodd hs ht,
     ⟨P.spinMinusSubrepEquivDualOfOdd b _ hodd⟩, ⟨P.spinPlusSubrepEquivDualOfOdd b _ hodd⟩⟩
+
 /-- Concrete odd-ambient-dimension (`dim V = 5`, `r = 2`, `Spin₅`) witness over `ℚ`. -/
 theorem chevalleyForms_splitOddPolarization_two_witness :
     let P := splitOddPolarization ℚ 2; let b := splitOddBasis ℚ 2

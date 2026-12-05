@@ -100,30 +100,38 @@ variable {L : Language.{u, v}}
 /-- A class `K` of bundled `L`-structures is an *algebra class* (in the classical universal-algebra
 sense requiring nonempty carriers) if every `A ∈ K` is `Nonempty`. -/
 @[expose] def IsAlgebraClass (K : Set (Bundled.{w} L.Structure)) : Prop := ∀ A ∈ K, Nonempty A
+
 /-- Definitional equality for `IsAlgebraClass`. -/
 theorem isAlgebraClass_def (K : Set (Bundled.{w} L.Structure)) :
     IsAlgebraClass K = ∀ A ∈ K, Nonempty A := rfl
+
 /-- Pointwise characterization of `IsAlgebraClass K`. -/
 @[grind =] theorem isAlgebraClass_iff {K : Set (Bundled.{w} L.Structure)} :
     IsAlgebraClass K ↔ ∀ A ∈ K, Nonempty A := Iff.rfl
+
 /-- The empty class vacuously satisfies `IsAlgebraClass`. -/
 @[simp] theorem isAlgebraClass_empty : IsAlgebraClass (∅ : Set (Bundled.{w} L.Structure)) :=
   fun _ h ↦ False.elim h
+
 /-- A singleton class `{A}` satisfies `IsAlgebraClass` iff `Nonempty A`. -/
 @[simp] theorem isAlgebraClass_singleton {A : Bundled.{w} L.Structure} :
     IsAlgebraClass ({A} : Set (Bundled.{w} L.Structure)) ↔ Nonempty A := by simp [IsAlgebraClass]
+
 /-- `IsAlgebraClass` is downward closed under class inclusion. -/
 theorem IsAlgebraClass.mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂)
     (hK₂ : IsAlgebraClass K₂) : IsAlgebraClass K₁ := fun A hA ↦ hK₂ A (h hA)
+
 /-- Over a language with at least one constant symbol, every class of `L`-structures is an algebra
 class because constant interpretations inhabit every carrier. -/
 theorem isAlgebraClass_of_nonempty_constants [Nonempty L.Constants]
     (K : Set (Bundled.{w} L.Structure)) : IsAlgebraClass K :=
   fun A _ ↦ ⟨(Classical.arbitrary L.Constants : A)⟩
+
 /-- Homomorphic images of nonempty structures are nonempty: `IsAlgebraClass` is preserved by
 `classH`. -/
 theorem IsAlgebraClass.classH {K : Set (Bundled.{w} L.Structure)} (hK : IsAlgebraClass K) :
     IsAlgebraClass (classH K) := fun _ ⟨A, hA, f, _⟩ ↦ (hK A hA).map f
+
 /-- Indexed direct products of nonempty structures are nonempty (even over an empty index type):
 `IsAlgebraClass` is preserved by `classP`. -/
 theorem IsAlgebraClass.classP {K : Set (Bundled.{w} L.Structure)} (hK : IsAlgebraClass K) :
@@ -153,30 +161,39 @@ theorem prod_mem_classP {K : Set (Bundled.{w} L.Structure)} {A₁ A₂ : Bundled
 embed into some `A ∈ K`. -/
 @[expose] def algClassS (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   {B : Bundled.{w} L.Structure | Nonempty B ∧ B ∈ classS K}
+
 /-- Definitional equality for `algClassS`. -/
 theorem algClassS_def (K : Set (Bundled.{w} L.Structure)) :
     algClassS K = {B : Bundled.{w} L.Structure | Nonempty B ∧ B ∈ classS K} := rfl
+
 /-- Membership characterization for `algClassS K`. -/
 @[simp, grind =] theorem mem_algClassS_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} : B ∈ algClassS K ↔ Nonempty B ∧ B ∈ classS K := Iff.rfl
+
 /-- Every member of `algClassS K` belongs to `classS K`. -/
 theorem algClassS_subset_classS (K : Set (Bundled.{w} L.Structure)) :
     algClassS K ⊆ classS K := fun _ h ↦ h.2
+
 /-- `algClassS K` is always an algebra class of nonempty structures. -/
 theorem isAlgebraClass_algClassS (K : Set (Bundled.{w} L.Structure)) :
     IsAlgebraClass (algClassS K) := fun _ h ↦ h.1
+
 /-- `algClassS` of the empty class is empty. -/
 @[simp] theorem algClassS_empty : algClassS (∅ : Set (Bundled.{w} L.Structure)) = ∅ := by ext; simp
+
 /-- `algClassS` is extensive on any nonempty algebra class `K`. -/
 theorem subset_algClassS {K : Set (Bundled.{w} L.Structure)} (hK : IsAlgebraClass K) :
     K ⊆ algClassS K := fun A hA ↦ ⟨hK A hA, subset_classS K hA⟩
+
 /-- `algClassS` is monotone with respect to class inclusion. -/
 theorem algClassS_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     algClassS K₁ ⊆ algClassS K₂ := fun _ ⟨hne, hS⟩ ↦ ⟨hne, classS_mono h hS⟩
+
 /-- `algClassS K` is closed under `L`-isomorphisms. -/
 theorem mem_algClassS_of_equiv {K : Set (Bundled.{w} L.Structure)}
     {A B : Bundled.{w} L.Structure} (hA : A ∈ algClassS K) (e : A ≃[L] B) : B ∈ algClassS K :=
   ⟨hA.1.map e, mem_classS_of_equiv hA.2 e⟩
+
 /-- `algClassS` is idempotent: `algClassS (algClassS K) = algClassS K`. -/
 @[simp] theorem algClassS_idem (K : Set (Bundled.{w} L.Structure)) :
     algClassS (algClassS K) = algClassS K := by
@@ -222,54 +239,67 @@ theorem algClassS_classH_subset (K : Set (Bundled.{w} L.Structure)) :
 `Nonempty`. -/
 @[expose] def algVariety (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   {B ∈ classHSP K | Nonempty B}
+
 /-- Definitional equality for `algVariety`. -/
 theorem algVariety_def (K : Set (Bundled.{w} L.Structure)) :
     algVariety K = {B ∈ classHSP K | Nonempty B} := rfl
+
 /-- Membership characterization for `algVariety K`. -/
 @[simp, grind =] theorem mem_algVariety_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} : B ∈ algVariety K ↔ B ∈ classHSP K ∧ Nonempty B := Iff.rfl
+
 /-- Every member of `algVariety K` lies in `classHSP K`. -/
 theorem algVariety_subset_classHSP (K : Set (Bundled.{w} L.Structure)) :
     algVariety K ⊆ classHSP K := fun _ h ↦ h.1
+
 /-- `algVariety K` is always an algebra class of nonempty structures. -/
 theorem isAlgebraClass_algVariety (K : Set (Bundled.{w} L.Structure)) :
     IsAlgebraClass (algVariety K) := fun _ h ↦ h.2
+
 /-- Every nonempty algebra class `K` is contained in `algVariety K`. -/
 theorem subset_algVariety {K : Set (Bundled.{w} L.Structure)} (hK : IsAlgebraClass K) :
     K ⊆ algVariety K := fun A hA ↦ ⟨subset_classHSP K hA, hK A hA⟩
+
 /-- `algVariety` is monotone with respect to class inclusion. -/
 theorem algVariety_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     algVariety K₁ ⊆ algVariety K₂ := fun _ ⟨hHSP, hne⟩ ↦ ⟨classHSP_mono h hHSP, hne⟩
+
 /-- `algVariety K` is closed under `L`-isomorphisms. -/
 theorem mem_algVariety_of_equiv {K : Set (Bundled.{w} L.Structure)}
     {A B : Bundled.{w} L.Structure} (hA : A ∈ algVariety K) (e : A ≃[L] B) : B ∈ algVariety K :=
   ⟨mem_classHSP_of_equiv hA.1 e, hA.2.map e⟩
+
 /-- `algVariety K` is closed under homomorphic images `classH`. -/
 theorem classH_algVariety_subset (K : Set (Bundled.{w} L.Structure)) :
     classH (algVariety K) ⊆ algVariety K := fun B hB ↦ by
   refine ⟨?_, (isAlgebraClass_algVariety K).classH B hB⟩
   simpa only [classH_classHSP] using classH_mono (algVariety_subset_classHSP K) hB
+
 /-- `algVariety K` is closed under nonempty substructures `algClassS`. -/
 theorem algClassS_algVariety_subset (K : Set (Bundled.{w} L.Structure)) :
     algClassS (algVariety K) ⊆ algVariety K := fun _ ⟨hne, hS⟩ ↦ by
   refine ⟨?_, hne⟩
   simpa only [classS_classHSP] using classS_mono (algVariety_subset_classHSP K) hS
+
 /-- `algVariety K` is closed under indexed direct products `classP`. -/
 theorem classP_algVariety_subset (K : Set (Bundled.{w} L.Structure)) :
     classP (algVariety K) ⊆ algVariety K := fun B hB ↦ by
   refine ⟨?_, (isAlgebraClass_algVariety K).classP B hB⟩
   simpa only [classP_classHSP] using classP_mono (algVariety_subset_classHSP K) hB
+
 /-- `algVariety` is idempotent: `algVariety (algVariety K) = algVariety K`. -/
 @[simp] theorem algVariety_idem (K : Set (Bundled.{w} L.Structure)) :
     algVariety (algVariety K) = algVariety K := by
   refine Set.Subset.antisymm (fun _ ⟨hHSP, hne⟩ ↦ ⟨?_, hne⟩)
     (subset_algVariety (isAlgebraClass_algVariety K))
   simpa only [classHSP_idem] using classHSP_mono (algVariety_subset_classHSP K) hHSP
+
 /-- Every indexed direct product of members of `algVariety K` belongs to `algVariety K`. -/
 theorem pi_mem_algVariety {K : Set (Bundled.{w} L.Structure)} {ι : Type w}
     {A : ι → Bundled.{w} L.Structure} (hA : ∀ i, A i ∈ algVariety K) :
     Bundled.of (c := L.Structure) (∀ i, A i) ∈ algVariety K :=
   classP_algVariety_subset K (pi_mem_classP hA)
+
 /-- Binary direct products of members of `algVariety K` belong to `algVariety K`. -/
 theorem prod_mem_algVariety {K : Set (Bundled.{w} L.Structure)}
     {A₁ A₂ : Bundled.{w} L.Structure} (h₁ : A₁ ∈ algVariety K) (h₂ : A₂ ∈ algVariety K) :
@@ -306,41 +336,51 @@ namespace Variety
 `V : L.Variety`. -/
 @[expose] def algClass (V : L.Variety) : Set (Bundled.{w} L.Structure) :=
   {B ∈ modelsFinEquations.{u, v, w} V.equations | Nonempty B}
+
 /-- Definitional equality for `Variety.algClass`. -/
 theorem algClass_def (V : L.Variety) :
     algClass V = {B ∈ modelsFinEquations.{u, v, w} V.equations | Nonempty B} := rfl
+
 /-- Membership characterization for `Variety.algClass`. -/
 @[simp, grind =] theorem mem_algClass_iff {V : L.Variety} {B : Bundled.{w} L.Structure} :
     B ∈ algClass V ↔ B ∈ modelsFinEquations V.equations ∧ Nonempty B := Iff.rfl
+
 /-- `B ∈ Variety.algClass V` iff `V.Models B` and `Nonempty B`. -/
 theorem mem_algClass_iff_models {V : L.Variety} {B : Bundled.{w} L.Structure} :
     B ∈ algClass V ↔ V.Models B ∧ Nonempty B := Iff.rfl
+
 /-- `Variety.algClass V` is contained in `modelsFinEquations V.equations`. -/
 theorem algClass_subset_modelsFinEquations (V : L.Variety) :
     (algClass V : Set (Bundled.{w} L.Structure)) ⊆ modelsFinEquations V.equations := fun _ h ↦ h.1
+
 /-- `Variety.algClass V` is an algebra class of nonempty structures. -/
 theorem isAlgebraClass_algClass (V : L.Variety) :
     IsAlgebraClass (algClass V : Set (Bundled.{w} L.Structure)) := fun _ h ↦ h.2
+
 /-- `Variety.algClass V` is closed under homomorphic images `classH`. -/
 theorem classH_algClass_subset (V : L.Variety) :
     classH (algClass V : Set (Bundled.{w} L.Structure)) ⊆ algClass V :=
   fun B hB ↦ ⟨classH_subset_modelsFinEquations (algClass_subset_modelsFinEquations V) hB,
     (isAlgebraClass_algClass V).classH B hB⟩
+
 /-- `Variety.algClass V` is closed under nonempty substructures `algClassS`. -/
 theorem algClassS_algClass_subset (V : L.Variety) :
     algClassS (algClass V : Set (Bundled.{w} L.Structure)) ⊆ algClass V :=
   fun _ ⟨hne, hS⟩ ↦
     ⟨classS_subset_modelsFinEquations (algClass_subset_modelsFinEquations V) hS, hne⟩
+
 /-- `Variety.algClass V` is closed under indexed direct products `classP`. -/
 theorem classP_algClass_subset (V : L.Variety) :
     classP (algClass V : Set (Bundled.{w} L.Structure)) ⊆ algClass V :=
   fun B hB ↦ ⟨classP_subset_modelsFinEquations (algClass_subset_modelsFinEquations V) hB,
     (isAlgebraClass_algClass V).classP B hB⟩
+
 /-- Binary direct products of members of `Variety.algClass V` belong to `Variety.algClass V`. -/
 theorem prod_mem_algClass {V : L.Variety} {A₁ A₂ : Bundled.{w} L.Structure}
     (h₁ : A₁ ∈ algClass V) (h₂ : A₂ ∈ algClass V) :
     Bundled.of (c := L.Structure) (A₁ × A₂) ∈ algClass V :=
   classP_algClass_subset V (prod_mem_classP h₁ h₂)
+
 /-- Over a language with at least one constant symbol, `Variety.algClass V` coincides with
 `modelsFinEquations V.equations`. -/
 theorem algClass_eq_modelsFinEquations [Nonempty L.Constants] (V : L.Variety) :
@@ -376,17 +416,20 @@ variable {L : Language.{u, v}}
   {B : Bundled.{w} L.Structure |
     ∃ (ι : Type w) (u : Ultrafilter ι) (A : ι → Bundled.{w} L.Structure),
       (∀ i, A i ∈ K) ∧ Nonempty (B ≃[L] (u : Filter ι).Product (fun i ↦ A i))}
+
 /-- Definitional equality for `classPu`. -/
 theorem classPu_def (K : Set (Bundled.{w} L.Structure)) :
     classPu K = {B : Bundled.{w} L.Structure |
       ∃ (ι : Type w) (u : Ultrafilter ι) (A : ι → Bundled.{w} L.Structure),
         (∀ i, A i ∈ K) ∧ Nonempty (B ≃[L] (u : Filter ι).Product (fun i ↦ A i))} := rfl
+
 /-- Membership characterization for `classPu K`. -/
 @[grind =] theorem mem_classPu_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} :
     B ∈ classPu K ↔
       ∃ (ι : Type w) (u : Ultrafilter ι) (A : ι → Bundled.{w} L.Structure),
         (∀ i, A i ∈ K) ∧ Nonempty (B ≃[L] (u : Filter ι).Product (fun i ↦ A i)) := Iff.rfl
+
 /-- Every ultraproduct `(u : Filter ι).Product (fun i ↦ A i)` of members of `K` (`ι : Type w`)
 lies in `classPu K`. -/
 theorem ultraproduct_mem_classPu {K : Set (Bundled.{w} L.Structure)} {ι : Type w}
@@ -408,6 +451,7 @@ theorem ultraproduct_mem_classPu {K : Set (Bundled.{w} L.Structure)} {ι : Type 
     erw [ReducedProduct.relMap_cast (L := L) (M := fun _ : ι ↦ M) (F := (u : Filter ι)) r
       (fun j _ ↦ x j)]
     exact eventually_const
+
 /-- Applying `ultraproductDiagEmbedding L M u` to `m : M` yields the constant equivalence class
 `fun _ ↦ m`. -/
 @[simp, grind =] theorem ultraproductDiagEmbedding_apply (L : Language.{u, v}) (M : Type w)
@@ -432,13 +476,16 @@ theorem ultraproduct_mem_classPu {K : Set (Bundled.{w} L.Structure)} {ι : Type 
 theorem subset_classPu (K : Set (Bundled.{w} L.Structure)) : K ⊆ classPu K :=
   fun A hA ↦ ⟨PUnit.{w + 1}, pure PUnit.unit, fun _ ↦ A, fun _ ↦ hA,
     ⟨ultraproductPureEquiv L A PUnit.unit⟩⟩
+
 /-- `classPu` is monotone with respect to class inclusion. -/
 theorem classPu_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     classPu K₁ ⊆ classPu K₂ := fun _ ⟨ι, u, A, hA, e⟩ ↦ ⟨ι, u, A, fun i ↦ h (hA i), e⟩
+
 /-- `classPu K` is closed under `L`-isomorphisms. -/
 theorem mem_classPu_of_equiv {K : Set (Bundled.{w} L.Structure)}
     {A B : Bundled.{w} L.Structure} (hA : A ∈ classPu K) (e : A ≃[L] B) : B ∈ classPu K :=
   let ⟨ι, u, F, hF, ⟨g⟩⟩ := hA; ⟨ι, u, F, hF, ⟨g.comp e.symm⟩⟩
+
 /-- Membership in `classPu K` is invariant under `L`-isomorphisms. -/
 theorem mem_classPu_congr {K : Set (Bundled.{w} L.Structure)} {A B : Bundled.{w} L.Structure}
     (e : A ≃[L] B) : A ∈ classPu K ↔ B ∈ classPu K :=
@@ -452,25 +499,30 @@ theorem classPu_subset_classH_classP (K : Set (Bundled.{w} L.Structure)) :
   exact ⟨Bundled.of (c := L.Structure) (∀ i, A i), pi_mem_classP hA,
     e.symm.toHom.comp (ReducedProduct.mk L (fun i ↦ A i) (u : Filter ι)),
     e.symm.surjective.comp (ReducedProduct.mk_surjective L (fun i ↦ A i) (u : Filter ι))⟩
+
 /-- Every ultraproduct of members of `K` lies in `classHSP K`. -/
 theorem classPu_subset_classHSP (K : Set (Bundled.{w} L.Structure)) :
     classPu K ⊆ classHSP K :=
   (classPu_subset_classH_classP K).trans (classH_mono (subset_classS (classP K)))
+
 /-- Ultraproducts of nonempty structures are nonempty: `classPu` preserves `IsAlgebraClass`. -/
 theorem isAlgebraClass_classPu {K : Set (Bundled.{w} L.Structure)} (hK : IsAlgebraClass K) :
     IsAlgebraClass (classPu K) :=
   (hK.classP.classH).mono (classPu_subset_classH_classP K)
+
 /-- Ultraproducts preserve satisfaction of finitary equational theories. -/
 theorem classPu_subset_modelsFinEquations {K : Set (Bundled.{w} L.Structure)}
     {E : Set L.FinEquation} (h : K ⊆ modelsFinEquations E) :
     classPu K ⊆ modelsFinEquations E :=
   (classPu_subset_classH_classP K).trans
     (classH_subset_modelsFinEquations (classP_subset_modelsFinEquations h))
+
 /-- `algVariety K` is closed under ultraproducts `classPu`. -/
 theorem classPu_algVariety_subset (K : Set (Bundled.{w} L.Structure)) :
     classPu (algVariety K) ⊆ algVariety K :=
   (classPu_subset_classH_classP (algVariety K)).trans
     ((classH_mono (classP_algVariety_subset K)).trans (classH_algVariety_subset K))
+
 /-- For any syntactic variety `V : L.Variety`, `Variety.algClass V` is closed under ultraproducts
 `classPu`. -/
 theorem Variety.classPu_algClass_subset (V : L.Variety) :
@@ -503,6 +555,7 @@ theorem ultraproductDiagEmbedding_surjective (L : Language.{u, v}) (M : Type w) 
     ⟨(ultraproductDiagEmbedding L M u).injective, ultraproductDiagEmbedding_surjective L M u⟩
   map_fun' := (ultraproductDiagEmbedding L M u).map_fun'
   map_rel' := (ultraproductDiagEmbedding L M u).map_rel'
+
 /-- Definitional equality for the underlying equivalence of `ultraproductEquivOfFinite`. -/
 theorem ultraproductEquivOfFinite_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     [Finite M] {ι : Type*} (u : Ultrafilter ι) :
@@ -510,12 +563,14 @@ theorem ultraproductEquivOfFinite_def (L : Language.{u, v}) (M : Type w) [L.Stru
       _root_.Equiv.ofBijective (ultraproductDiagEmbedding L M u)
         ⟨(ultraproductDiagEmbedding L M u).injective,
           ultraproductDiagEmbedding_surjective L M u⟩ := rfl
+
 /-- Applying `ultraproductEquivOfFinite L M u` to `m : M` returns the equivalence class of
 `fun _ ↦ m`. -/
 @[simp, grind =] theorem ultraproductEquivOfFinite_apply (L : Language.{u, v}) (M : Type w)
     [L.Structure M] [Finite M] {ι : Type*} (u : Ultrafilter ι) (m : M) :
     ultraproductEquivOfFinite L M u m =
       ((fun _ : ι ↦ m) : (u : Filter ι).Product (fun _ : ι ↦ M)) := rfl
+
 /-- Left-inverse cancellation of `(ultraproductEquivOfFinite L M u).symm` on constant classes. -/
 @[simp] theorem ultraproductEquivOfFinite_symm_cast (L : Language.{u, v}) (M : Type w)
     [L.Structure M] [Finite M] {ι : Type*} (u : Ultrafilter ι) (m : M) :
@@ -534,6 +589,7 @@ theorem classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
   have hEq : F = fun _ ↦ A := funext hF
   subst hEq
   exact ⟨(ultraproductEquivOfFinite L A u).symm.comp eB⟩
+
 /-- For a finite bundled `L`-structure `A`, `classS (classPu {A}) = classS {A}`. -/
 @[simp] theorem classS_classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
     classS (classPu {A}) = classS {A} := by
@@ -542,15 +598,18 @@ theorem classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
   rw [classPu_singleton_of_finite] at hB
   obtain ⟨eBA⟩ := hB
   exact ⟨A, rfl, ⟨eBA.toEmbedding.comp eCB⟩⟩
+
 /-- For a finite bundled `L`-structure `A`, `algClassS (classPu {A}) = algClassS {A}`. -/
 @[simp] theorem algClassS_classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
     algClassS (classPu {A}) = algClassS {A} := by
   ext C; rw [mem_algClassS_iff, mem_algClassS_iff, classS_classPu_singleton_of_finite]
+
 /-- For a finite bundled `L`-structure `A`,
 `classH (algClassS (classPu {A})) = classH (algClassS {A})`. -/
 theorem classH_algClassS_classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
     classH (algClassS (classPu {A})) = classH (algClassS {A}) := by
   rw [algClassS_classPu_singleton_of_finite]
+
 /-- For a finite bundled `L`-structure `A`,
 `classH (classS (classPu {A})) = classH (classS {A})`. -/
 theorem classH_classS_classPu_singleton_of_finite (A : Bundled.{w} L.Structure) [Finite A] :
@@ -581,17 +640,21 @@ private lemma orderIso_infIrred_iff {α β : Type*} [SemilatticeInf α] [Semilat
 @[expose] def IsFinitelySubdirectlyIrreducible (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     Prop :=
   InfIrred (⊥ : L.Congruence M)
+
 /-- Definitional equality for `IsFinitelySubdirectlyIrreducible`. -/
 theorem isFinitelySubdirectlyIrreducible_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsFinitelySubdirectlyIrreducible L M = InfIrred (⊥ : L.Congruence M) := rfl
+
 /-- Unfolding characterization of `IsFinitelySubdirectlyIrreducible L M`. -/
 @[simp, grind =] theorem isFinitelySubdirectlyIrreducible_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] :
     IsFinitelySubdirectlyIrreducible L M ↔ InfIrred (⊥ : L.Congruence M) := Iff.rfl
+
 /-- Every finitely subdirectly irreducible `L`-structure has a nontrivial carrier. -/
 theorem IsFinitelySubdirectlyIrreducible.nontrivial {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (h : IsFinitelySubdirectlyIrreducible L M) : Nontrivial M :=
   (Congruence.bot_ne_top_iff (L := L)).mp h.ne_top
+
 /-- An `L`-structure `M` is finitely subdirectly irreducible if and only if `M` is nontrivial and
 for all congruences `c₁, c₂ : L.Congruence M`, `c₁ ⊓ c₂ = ⊥` implies `c₁ = ⊥` or `c₂ = ⊥`. -/
 theorem isFinitelySubdirectlyIrreducible_iff_nontrivial_and_inf_eq_bot {L : Language.{u, v}}
@@ -600,11 +663,13 @@ theorem isFinitelySubdirectlyIrreducible_iff_nontrivial_and_inf_eq_bot {L : Lang
       Nontrivial M ∧ ∀ c₁ c₂ : L.Congruence M, c₁ ⊓ c₂ = ⊥ → c₁ = ⊥ ∨ c₂ = ⊥ := by
   rw [isFinitelySubdirectlyIrreducible_iff, InfIrred, isMax_iff_eq_top, ← ne_eq,
     Congruence.bot_ne_top_iff]
+
 /-- Every subdirectly irreducible `L`-structure is finitely subdirectly irreducible. -/
 theorem IsSubdirectlyIrreducible.isFinitelySubdirectlyIrreducible {L : Language.{u, v}}
     {M : Type w} [L.Structure M] (h : IsSubdirectlyIrreducible L M) :
     IsFinitelySubdirectlyIrreducible L M :=
   (isSubdirectlyIrreducible_iff.mp h).infIrred
+
 /-- Every simple `L`-structure is finitely subdirectly irreducible. -/
 theorem IsSimpleStructure.isFinitelySubdirectlyIrreducible {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (h : IsSimpleStructure L M) :
@@ -714,21 +779,27 @@ variable {L : Language.{u, v}}
 /-- Subclass operator `FSI(K)` selecting the finitely subdirectly irreducible members of `K`. -/
 @[expose] def classFSI (K : Set (Bundled.{w} L.Structure)) : Set (Bundled.{w} L.Structure) :=
   {B ∈ K | IsFinitelySubdirectlyIrreducible L B}
+
 /-- Definitional equality for `classFSI`. -/
 theorem classFSI_def (K : Set (Bundled.{w} L.Structure)) :
     classFSI K = {B ∈ K | IsFinitelySubdirectlyIrreducible L B} := rfl
+
 /-- Membership characterization for `classFSI K`. -/
 @[simp, grind =] theorem mem_classFSI_iff {K : Set (Bundled.{w} L.Structure)}
     {B : Bundled.{w} L.Structure} :
     B ∈ classFSI K ↔ B ∈ K ∧ IsFinitelySubdirectlyIrreducible L B := Iff.rfl
+
 /-- `classFSI K` is a subclass of `K`. -/
 theorem classFSI_subset (K : Set (Bundled.{w} L.Structure)) : classFSI K ⊆ K := fun _ h ↦ h.1
+
 /-- `classFSI` is monotone with respect to class inclusion. -/
 theorem classFSI_mono {K₁ K₂ : Set (Bundled.{w} L.Structure)} (h : K₁ ⊆ K₂) :
     classFSI K₁ ⊆ classFSI K₂ := fun _ ⟨hK, hFSI⟩ ↦ ⟨h hK, hFSI⟩
+
 /-- `classFSI` is idempotent: `classFSI (classFSI K) = classFSI K`. -/
 @[simp] theorem classFSI_idem (K : Set (Bundled.{w} L.Structure)) :
     classFSI (classFSI K) = classFSI K := by ext; simp
+
 /-- Every member of `classFSI K` is nontrivial and hence nonempty (`IsAlgebraClass`). -/
 theorem isAlgebraClass_classFSI (K : Set (Bundled.{w} L.Structure)) :
     IsAlgebraClass (classFSI K) := fun _ h ↦ h.2.nontrivial.to_nonempty

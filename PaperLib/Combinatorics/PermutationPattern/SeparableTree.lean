@@ -88,18 +88,27 @@ def labels : SignedBinTree → List ℕ
   | .node lab _ l r => lab :: (l.labels ++ r.labels)
 
 @[simp, grind =] theorem internalCount_leaf : leaf.internalCount = 0 := rfl
+
 @[simp, grind =] theorem internalCount_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).internalCount = 1 + l.internalCount + r.internalCount := rfl
+
 @[simp, grind =] theorem leafCount_leaf : leaf.leafCount = 1 := rfl
+
 @[simp, grind =] theorem leafCount_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).leafCount = l.leafCount + r.leafCount := rfl
+
 @[simp, grind =] theorem plusCount_leaf : leaf.plusCount = 0 := rfl
+
 @[simp, grind =] theorem plusCount_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).plusCount = (if s then 1 else 0) + l.plusCount + r.plusCount := rfl
+
 @[simp, grind =] theorem minusCount_leaf : leaf.minusCount = 0 := rfl
+
 @[simp, grind =] theorem minusCount_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).minusCount = (if s then 0 else 1) + l.minusCount + r.minusCount := rfl
+
 @[simp, grind =] theorem labels_leaf : leaf.labels = [] := rfl
+
 @[simp, grind =] theorem labels_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).labels = lab :: (l.labels ++ r.labels) := rfl
 
@@ -143,6 +152,7 @@ def IsHeapOrdered : SignedBinTree → Prop
       l.IsHeapOrdered ∧ r.IsHeapOrdered ∧ (∀ x ∈ l.labels, lab < x) ∧ (∀ x ∈ r.labels, lab < x)
 
 @[simp, grind =] theorem isHeapOrdered_leaf : leaf.IsHeapOrdered ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isHeapOrdered_node (lab : ℕ) (s : Bool) (l r : SignedBinTree) :
     (node lab s l r).IsHeapOrdered ↔
       l.IsHeapOrdered ∧ r.IsHeapOrdered ∧
@@ -164,8 +174,10 @@ def evalPerm : SignedBinTree → PatternPerm
   | .node _ false l r => l.evalPerm.skewSum r.evalPerm
 
 @[simp, grind =] theorem evalPerm_leaf : leaf.evalPerm = PatternPerm.perm1 := rfl
+
 @[simp, grind =] theorem evalPerm_node_true (lab : ℕ) (l r : SignedBinTree) :
     (node lab true l r).evalPerm = l.evalPerm.directSum r.evalPerm := rfl
+
 @[simp, grind =] theorem evalPerm_node_false (lab : ℕ) (l r : SignedBinTree) :
     (node lab false l r).evalPerm = l.evalPerm.skewSum r.evalPerm := rfl
 

@@ -8,11 +8,17 @@ module
 public import PaperLib.Analysis.BanachUniversality.DavieSpace
 
 /-!
-# Rademacher and Cauchy Trace Bounds for Davie's Space
+# Rademacher Bounds for Davie's Space
 
-Proves the uniform average Rademacher upper bound
-`(2 ^ d k)⁻¹ * ∑ ε, ‖rademacherSum (davieU α k) ε‖ ≤ 10 * (d k)^(1 / α.1)`
-and the uniform Cauchy trace decay bound for operators on `davieZ α` (`α ∈ (3, 4)`).
+Proves average Rademacher upper bounds for `ℓ_p^L` vectors and for the block vectors
+`davieU α k` in Davie's space (`α : DavieParam`).
+
+## Main results
+
+- `NormedSpace.JohnsonSzankowski.piLp_rademacher_avg_le`: average Rademacher `ℓ_p^L` norm bound
+  `3 * L ^ (1 / p)` for `1 ≤ p ≤ 4` when each coordinate vector has `ℓ_2` norm at most `1`.
+- `NormedSpace.JohnsonSzankowski.davieU_rademacher_avg_le`: uniform average Rademacher bound
+  `(2 ^ d k)⁻¹ * ∑ ε, ‖rademacherSum (davieU α k) ε‖ ≤ 10 * (d k) ^ (1 / α.1)`.
 -/
 
 @[expose] public section

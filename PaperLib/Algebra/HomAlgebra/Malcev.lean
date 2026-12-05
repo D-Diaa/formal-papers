@@ -188,6 +188,7 @@ def zero : HomBracketAlgebra R M where
   bracket_self _ := rfl
 
 @[simp, grind =] theorem zero_twist (x : M) : (HomBracketAlgebra.zero R M).twist x = x := rfl
+
 @[simp, grind =] theorem zero_bracket (x y : M) :
     (HomBracketAlgebra.zero R M).bracket x y = 0 := rfl
 
@@ -383,6 +384,7 @@ def ofLieAlgebra : HomBracketAlgebra R L where
   bracket_self := lie_self
 
 @[simp, grind =] theorem ofLieAlgebra_twist (x : L) : (ofLieAlgebra R L).twist x = x := rfl
+
 @[simp, grind =] theorem ofLieAlgebra_bracket (x y : L) :
     (ofLieAlgebra R L).bracket x y = ⁅x, y⁆ := rfl
 
@@ -413,6 +415,7 @@ def ofMalcevAlgebra : HomBracketAlgebra R M where
   bracket_self := MalcevRing.lie_self
 
 @[simp, grind =] theorem ofMalcevAlgebra_twist (x : M) : (ofMalcevAlgebra R M).twist x = x := rfl
+
 @[simp, grind =] theorem ofMalcevAlgebra_bracket (x y : M) :
     (ofMalcevAlgebra R M).bracket x y = ⁅x, y⁆ := rfl
 
@@ -455,6 +458,7 @@ def ofCommutator : HomBracketAlgebra R A where
   bracket_self x := sub_self (x * x)
 
 @[simp, grind =] theorem ofCommutator_twist (x : A) : (ofCommutator R A).twist x = x := rfl
+
 @[simp, grind =] theorem ofCommutator_bracket (x y : A) :
     (ofCommutator R A).bracket x y = x * y - y * x := rfl
 
@@ -749,11 +753,15 @@ instance : FunLike (HomBracketHom H₁ H₂) M N where
 
 @[simp] theorem map_add (f : HomBracketHom H₁ H₂) (x y : M) :
     f (x + y) = f x + f y := f.toLinearMap.map_add x y
+
 @[simp] theorem map_zero (f : HomBracketHom H₁ H₂) : f 0 = 0 := f.toLinearMap.map_zero
+
 @[simp] theorem map_neg (f : HomBracketHom H₁ H₂) (x : M) : f (-x) = -f x :=
   f.toLinearMap.map_neg x
+
 @[simp] theorem map_sub (f : HomBracketHom H₁ H₂) (x y : M) :
     f (x - y) = f x - f y := f.toLinearMap.map_sub x y
+
 @[simp] theorem map_smul (f : HomBracketHom H₁ H₂) (r : R) (x : M) :
     f (r • x) = r • f x := f.toLinearMap.map_smul r x
 
@@ -784,6 +792,7 @@ def comp (g : HomBracketHom H₂ H₃) (f : HomBracketHom H₁ H₂) : HomBracke
     (g.comp f) x = g (f x) := rfl
 
 @[simp] theorem comp_id (f : HomBracketHom H₁ H₂) : f.comp (HomBracketHom.id H₁) = f := rfl
+
 @[simp] theorem id_comp (f : HomBracketHom H₁ H₂) : (HomBracketHom.id H₂).comp f = f := rfl
 
 /-- Associativity of composition of Hom-bracket morphisms. -/
@@ -956,27 +965,33 @@ variable {R : Type u}
 
 /-- Zero element of `SagleMalcev4 R`. -/
 instance instZero [Zero R] : Zero (SagleMalcev4 R) := ⟨⟨0⟩⟩
+
 @[simp, grind =] theorem zero_coord [Zero R] (i : Fin 4) : (0 : SagleMalcev4 R).coord i = 0 := rfl
+
 /-- Inhabited instance on `SagleMalcev4 R`. -/
 instance instInhabited [Zero R] : Inhabited (SagleMalcev4 R) := ⟨0⟩
 
 /-- Coordinatewise addition on `SagleMalcev4 R`. -/
 instance instAdd [Add R] : Add (SagleMalcev4 R) := ⟨fun x y ↦ ⟨x.coord + y.coord⟩⟩
+
 @[simp, grind =] theorem add_coord [Add R] (x y : SagleMalcev4 R) (i : Fin 4) :
     (x + y).coord i = x.coord i + y.coord i := rfl
 
 /-- Coordinatewise negation on `SagleMalcev4 R`. -/
 instance instNeg [Neg R] : Neg (SagleMalcev4 R) := ⟨fun x ↦ ⟨-x.coord⟩⟩
+
 @[simp, grind =] theorem neg_coord [Neg R] (x : SagleMalcev4 R) (i : Fin 4) :
     (-x).coord i = -x.coord i := rfl
 
 /-- Coordinatewise subtraction on `SagleMalcev4 R`. -/
 instance instSub [Sub R] : Sub (SagleMalcev4 R) := ⟨fun x y ↦ ⟨x.coord - y.coord⟩⟩
+
 @[simp, grind =] theorem sub_coord [Sub R] (x y : SagleMalcev4 R) (i : Fin 4) :
     (x - y).coord i = x.coord i - y.coord i := rfl
 
 /-- Coordinatewise scalar action on `SagleMalcev4 R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (SagleMalcev4 R) := ⟨fun s x ↦ ⟨s • x.coord⟩⟩
+
 @[simp, grind =] theorem smul_coord {S : Type*} [SMul S R] (s : S) (x : SagleMalcev4 R)
     (i : Fin 4) : (s • x).coord i = s • x.coord i := rfl
 
@@ -1074,10 +1089,13 @@ def sagleMalcev4Twist : SagleMalcev4 ℚ →ₗ[ℚ] SagleMalcev4 ℚ where
 
 @[simp, grind =] theorem sagleMalcev4Twist_coord_zero (x : SagleMalcev4 ℚ) :
     (sagleMalcev4Twist x).coord 0 = -x.coord 0 := rfl
+
 @[simp, grind =] theorem sagleMalcev4Twist_coord_one (x : SagleMalcev4 ℚ) :
     (sagleMalcev4Twist x).coord 1 = 2 * x.coord 1 := rfl
+
 @[simp, grind =] theorem sagleMalcev4Twist_coord_two (x : SagleMalcev4 ℚ) :
     (sagleMalcev4Twist x).coord 2 = x.coord 2 := rfl
+
 @[simp, grind =] theorem sagleMalcev4Twist_coord_three (x : SagleMalcev4 ℚ) :
     (sagleMalcev4Twist x).coord 3 = x.coord 3 := rfl
 

@@ -409,14 +409,17 @@ theorem integrable_ornsteinUhlenbeckDriftOp_mul_ouGaussian {n : ℕ}
 /-! #### Coordinate Gaussian Product Measure Bridge -/
 private noncomputable def ouPiMeasure (n : ℕ) : Measure (Fin n → ℝ) :=
   Measure.pi fun _ : Fin n ↦ ProbabilityTheory.gaussianReal 0 2
+
 private instance instIsProbabilityMeasureOuPi (n : ℕ) :
     IsProbabilityMeasure (ouPiMeasure n) := by unfold ouPiMeasure; infer_instance
+
 private theorem gaussianPDFReal_zero_two (t : ℝ) :
     gaussianPDFReal 0 2 t = (4 * Real.pi) ^ (-(1 : ℝ) / 2) * Real.exp (-t ^ 2 / 4) := by
   rw [gaussianPDFReal_def]; dsimp only
   have h2 : (2 : ℝ) * Real.pi * ((2 : ℝ≥0) : ℝ) = 4 * Real.pi := by push_cast; ring
   have h4 : (2 : ℝ) * ((2 : ℝ≥0) : ℝ) = 4 := by push_cast; norm_num
   rw [sub_zero, h2, h4, Real.sqrt_eq_rpow, ← Real.rpow_neg (by positivity)]; congr 2; ring
+
 private theorem prod_gaussianPDFReal_zero_two {n : ℕ} (x : Fin n → ℝ) :
     (∏ i : Fin n, gaussianPDFReal 0 2 (x i)) =
       TauCeti.PDE.ouGaussian n (WithLp.toLp 2 x) := by
@@ -429,6 +432,7 @@ private theorem prod_gaussianPDFReal_zero_two {n : ℕ} (x : Fin n → ℝ) :
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ← Real.exp_sum, hconst, TauCeti.PDE.ouGaussian_def, hnorm, ← Finset.sum_div,
     Finset.sum_neg_distrib, neg_div]
+
 private theorem ouPiMeasure_eq_withDensity (n : ℕ) :
     ouPiMeasure n = (volume : Measure (Fin n → ℝ)).withDensity
       fun x ↦ ENNReal.ofReal (TauCeti.PDE.ouGaussian n (WithLp.toLp 2 x)) := by
@@ -448,11 +452,13 @@ private theorem ouPiMeasure_eq_withDensity (n : ℕ) :
   dsimp only
   rw [← ENNReal.ofReal_prod_of_nonneg fun i _ ↦ gaussianPDFReal_nonneg 0 2 (x i),
     prod_gaussianPDFReal_zero_two]
+
 private theorem measurable_ofReal_ouGaussian_toLp (n : ℕ) :
     Measurable (fun x : Fin n → ℝ ↦
       ENNReal.ofReal (TauCeti.PDE.ouGaussian n (WithLp.toLp 2 x))) :=
   ((TauCeti.PDE.contDiff_ouGaussian (k := ⊤) n).continuous.measurable.comp
     (PiLp.continuous_toLp 2 (fun _ : Fin n ↦ ℝ)).measurable).ennreal_ofReal
+
 private theorem integrable_ouPiMeasure_iff {n : ℕ} {F : EuclideanSpace ℝ (Fin n) → ℝ} :
     Integrable (fun x : Fin n → ℝ ↦ F (WithLp.toLp 2 x)) (ouPiMeasure n) ↔
       Integrable (fun y : EuclideanSpace ℝ (Fin n) ↦ F y * TauCeti.PDE.ouGaussian n y) volume := by
@@ -464,6 +470,7 @@ private theorem integrable_ouPiMeasure_iff {n : ℕ} {F : EuclideanSpace ℝ (Fi
   exact integrable_congr (Filter.Eventually.of_forall fun x ↦ by
     dsimp only [Function.comp_apply, MeasurableEquiv.coe_toLp, smul_eq_mul]
     rw [ENNReal.toReal_ofReal (TauCeti.PDE.ouGaussian_pos n (WithLp.toLp 2 x)).le, mul_comm])
+
 private theorem integral_mul_ouGaussian_eq_ouPiMeasure {n : ℕ}
     (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     ∫ y : EuclideanSpace ℝ (Fin n), F y * TauCeti.PDE.ouGaussian n y =
@@ -477,6 +484,7 @@ private theorem integral_mul_ouGaussian_eq_ouPiMeasure {n : ℕ}
   exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
     dsimp only [Function.comp_apply, MeasurableEquiv.coe_toLp, smul_eq_mul]
     rw [ENNReal.toReal_ofReal (TauCeti.PDE.ouGaussian_pos n (WithLp.toLp 2 x)).le, mul_comm])
+
 private theorem integral_sum_univ {α ι : Type*} [MeasurableSpace α] [Fintype ι]
     (μ : Measure α) {f : ι → α → ℝ} (hf : ∀ i, Integrable (f i) μ) :
     ∫ x, (∑ i : ι, f i x) ∂μ = ∑ i : ι, ∫ x, f i x ∂μ := by
@@ -499,35 +507,44 @@ private theorem fderiv_dir_eq {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     fderiv ℝ (fun z ↦ fderiv ℝ u z v) y w = fderiv ℝ (fderiv ℝ u) y w v := by
   have h : (fun z ↦ fderiv ℝ u z v) = (ContinuousLinearMap.apply ℝ ℝ v) ∘ fderiv ℝ u := rfl
   rw [h, ((ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp y (hdf y).hasFDerivAt).fderiv]; rfl
+
 private noncomputable def coordLine {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Function.update x i t)
+
 private theorem coordLine_eq_add_smul {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     coordLine x i t = WithLp.toLp 2 x + (t - x i) • EuclideanSpace.basisFun (Fin n) ℝ i := by
   ext j; simp only [coordLine, PiLp.add_apply, PiLp.smul_apply, PiLp.toLp_apply, smul_eq_mul,
     EuclideanSpace.basisFun_apply]
   by_cases hji : j = i <;> simp [hji]
+
 private theorem coordLine_self {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     coordLine x i (x i) = WithLp.toLp 2 x := by simp [coordLine]
+
 private theorem coordLine_update {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (s t : ℝ) :
     coordLine (Function.update x i s) i t = coordLine x i t := by simp [coordLine]
+
 private theorem hasDerivAt_coordLine {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     HasDerivAt (coordLine x i) (EuclideanSpace.basisFun (Fin n) ℝ i) t := by
   rw [funext (coordLine_eq_add_smul x i)]
   simpa using (((hasDerivAt_id t).sub_const (x i)).smul_const
     (EuclideanSpace.basisFun (Fin n) ℝ i)).const_add (WithLp.toLp 2 x)
+
 private theorem continuous_coordLine {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     Continuous (coordLine x i) :=
   Differentiable.continuous fun t ↦ (hasDerivAt_coordLine x i t).differentiableAt
+
 private theorem hasDerivAt_comp_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : Differentiable ℝ u) (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     HasDerivAt (fun s ↦ u (coordLine x i s))
       (fderiv ℝ u (coordLine x i t) (EuclideanSpace.basisFun (Fin n) ℝ i)) t :=
   (hu (coordLine x i t)).hasFDerivAt.comp_hasDerivAt t (hasDerivAt_coordLine x i t)
+
 private theorem deriv_comp_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : Differentiable ℝ u) (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     deriv (fun s ↦ u (coordLine x i s)) t =
       ⟪∇ u (coordLine x i t), EuclideanSpace.basisFun (Fin n) ℝ i⟫_ℝ := by
   rw [(hasDerivAt_comp_coordLine hu x i t).deriv, inner_gradient_left]
+
 private theorem deriv_deriv_comp_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : ContDiff ℝ 2 u) (x : Fin n → ℝ) (i : Fin n) (t : ℝ) :
     deriv (deriv (fun s ↦ u (coordLine x i s))) t =
@@ -543,6 +560,7 @@ private theorem deriv_deriv_comp_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fi
       funext fun s ↦ (hasDerivAt_comp_coordLine hdu x i s).deriv]
   exact (((hd_dir (coordLine x i t)).hasFDerivAt.comp_hasDerivAt t
     (hasDerivAt_coordLine x i t)).deriv).trans (fderiv_dir_eq hdf _ _ _)
+
 private theorem laplacian_eq_sum_deriv_deriv_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : ContDiff ℝ 2 u) (x : Fin n → ℝ) :
     Δ u (WithLp.toLp 2 x) = ∑ i : Fin n, deriv (deriv (fun s ↦ u (coordLine x i s))) (x i) := by
@@ -552,6 +570,7 @@ private theorem laplacian_eq_sum_deriv_deriv_coordLine {n : ℕ} {u : EuclideanS
     (hdf (WithLp.toLp 2 x))]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [deriv_deriv_comp_coordLine hu x i (x i), coordLine_self, fderiv_dir_eq hdf]
+
 private theorem inner_toLp_gradient_eq_sum_coordLine {n : ℕ} {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : Differentiable ℝ u) (x : Fin n → ℝ) :
     ⟪(WithLp.toLp 2 x : EuclideanSpace ℝ (Fin n)), ∇ u (WithLp.toLp 2 x)⟫_ℝ =
@@ -561,6 +580,7 @@ private theorem inner_toLp_gradient_eq_sum_coordLine {n : ℕ} {u : EuclideanSpa
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [deriv_comp_coordLine hu x i (x i), coordLine_self, real_inner_comm (∇ u (WithLp.toLp 2 x))]
   congr 1; simp [PiLp.inner_apply]
+
 private theorem inner_gradient_eq_sum_coordLine {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : Differentiable ℝ u) (hv : Differentiable ℝ v) (x : Fin n → ℝ) :
     ⟪∇ u (WithLp.toLp 2 x), ∇ v (WithLp.toLp 2 x)⟫_ℝ =
@@ -1052,6 +1072,7 @@ theorem contDiff_mvRescaledHermite {n : ℕ} (α : Fin n → ℕ) {k : WithTop �
       simpa [Finset.prod_insert hi] using ((contDiff_rescaledHermite (α i)).comp
         (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).contDiff).mul ih
   simpa [mvRescaledHermite_def] using hprod Finset.univ
+
 private theorem hasModerateGaussianGrowth_rescaledHermite_coord {n : ℕ} (m : ℕ) (i : Fin n) :
     HasModerateGaussianGrowth (fun y : EuclideanSpace ℝ (Fin n) ↦ rescaledHermite m (y i)) := by
   have hyi : HasModerateGaussianGrowth (fun y : EuclideanSpace ℝ (Fin n) ↦ y i) :=
@@ -1067,6 +1088,7 @@ theorem hasModerateGaussianGrowth_mvRescaledHermite {n : ℕ} (α : Fin n → �
     HasModerateGaussianGrowth (mvRescaledHermite α) := by
   simpa [mvRescaledHermite_apply] using HasModerateGaussianGrowth.finset_prod Finset.univ fun i _ ↦
     hasModerateGaussianGrowth_rescaledHermite_coord (α i) i
+
 private theorem mvRescaledHermite_coordLine {n : ℕ} (α : Fin n → ℕ) (x : Fin n → ℝ)
     (i : Fin n) (t : ℝ) :
     mvRescaledHermite α (coordLine x i t) =
@@ -1074,6 +1096,7 @@ private theorem mvRescaledHermite_coordLine {n : ℕ} (α : Fin n → ℕ) (x : 
   rw [mvRescaledHermite_apply, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
   congr 1; · simp [coordLine]
   · exact Finset.prod_congr rfl fun j hj ↦ by simp [coordLine, Finset.ne_of_mem_erase hj]
+
 private theorem inner_gradient_mvRescaledHermite_basisFun {n : ℕ} (α : Fin n → ℕ)
     (y : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     ⟪∇ (mvRescaledHermite α) y, EuclideanSpace.basisFun (Fin n) ℝ i⟫_ℝ =

@@ -54,10 +54,13 @@ section MatrixComplexification
 
 private lemma quat_re_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := map_sum (QuaternionAlgebra.reₗ (-1) 0 (-1)) f s
+
 private lemma quat_imI_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).imI = ∑ i ∈ s, (f i).imI := map_sum (QuaternionAlgebra.imIₗ (-1) 0 (-1)) f s
+
 private lemma quat_imJ_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).imJ = ∑ i ∈ s, (f i).imJ := map_sum (QuaternionAlgebra.imJₗ (-1) 0 (-1)) f s
+
 private lemma quat_imK_sum {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).imK = ∑ i ∈ s, (f i).imK := map_sum (QuaternionAlgebra.imKₗ (-1) 0 (-1)) f s
 
@@ -68,6 +71,7 @@ def quatMatrixUpper {p m : Type*} (M : Matrix p m ℍ[ℝ]) : Matrix p m ℂ :=
 
 theorem quatMatrixUpper_def {p m : Type*} (M : Matrix p m ℍ[ℝ]) :
     quatMatrixUpper M = Matrix.of fun i j ↦ ⟨(M i j).re, (M i j).imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatMatrixUpper_apply {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) : quatMatrixUpper M i j = ⟨(M i j).re, (M i j).imI⟩ := (rfl)
 
@@ -78,6 +82,7 @@ def quatMatrixLower {p m : Type*} (M : Matrix p m ℍ[ℝ]) : Matrix p m ℂ :=
 
 theorem quatMatrixLower_def {p m : Type*} (M : Matrix p m ℍ[ℝ]) :
     quatMatrixLower M = Matrix.of fun i j ↦ ⟨(M i j).imJ, -(M i j).imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatMatrixLower_apply {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) : quatMatrixLower M i j = ⟨(M i j).imJ, -(M i j).imK⟩ := (rfl)
 
@@ -100,32 +105,41 @@ theorem quatMatrixToComplex_def {p m : Type*} (M : Matrix p m ℍ[ℝ]) :
 @[simp, grind =] theorem quatMatrixToComplex_apply_inl_inl {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) :
     quatMatrixToComplex M (Sum.inl i) (Sum.inl j) = ⟨(M i j).re, (M i j).imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatMatrixToComplex_apply_inl_inr {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) :
     quatMatrixToComplex M (Sum.inl i) (Sum.inr j) = ⟨-(M i j).imJ, -(M i j).imK⟩ := by
   simp [quatMatrixToComplex_def, Complex.ext_iff]
+
 @[simp, grind =] theorem quatMatrixToComplex_apply_inr_inl {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) :
     quatMatrixToComplex M (Sum.inr i) (Sum.inl j) = ⟨(M i j).imJ, -(M i j).imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatMatrixToComplex_apply_inr_inr {p m : Type*} (M : Matrix p m ℍ[ℝ])
     (i : p) (j : m) :
     quatMatrixToComplex M (Sum.inr i) (Sum.inr j) = ⟨(M i j).re, -(M i j).imI⟩ := by
   simp [quatMatrixToComplex_def, Complex.ext_iff]
+
 @[simp, grind =] theorem quatMatrixToComplex_zero {p m : Type*} :
     quatMatrixToComplex (0 : Matrix p m ℍ[ℝ]) = 0 := by
   ext (i | i) (j | j) <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatMatrixToComplex_one {p : Type*} [DecidableEq p] :
     quatMatrixToComplex (1 : Matrix p p ℍ[ℝ]) = 1 := by
   ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [Matrix.one_apply, hij, Complex.ext_iff]
+
 @[simp, grind =] theorem quatMatrixToComplex_add {p m : Type*} (M N : Matrix p m ℍ[ℝ]) :
     quatMatrixToComplex (M + N) = quatMatrixToComplex M + quatMatrixToComplex N := by
   ext (i | i) (j | j) <;> refine Complex.ext ?_ ?_ <;> simp <;> ring
+
 @[simp, grind =] theorem quatMatrixToComplex_sub {p m : Type*} (M N : Matrix p m ℍ[ℝ]) :
     quatMatrixToComplex (M - N) = quatMatrixToComplex M - quatMatrixToComplex N := by
   ext (i | i) (j | j) <;> refine Complex.ext ?_ ?_ <;> simp <;> ring
+
 @[simp, grind =] theorem quatMatrixToComplex_neg {p m : Type*} (M : Matrix p m ℍ[ℝ]) :
     quatMatrixToComplex (-M) = -quatMatrixToComplex M := by
   ext (i | i) (j | j) <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatMatrixToComplex_smul_real {p m : Type*} (r : ℝ)
     (M : Matrix p m ℍ[ℝ]) : quatMatrixToComplex (r • M) = r • quatMatrixToComplex M := by
   ext (i | i) (j | j) <;> simp [Complex.ext_iff]
@@ -159,9 +173,11 @@ theorem quatMatrixToComplex_injective {p m : Type*} :
 
 @[simp, grind =] theorem quatMatrixToComplex_inj {p m : Type*} {M N : Matrix p m ℍ[ℝ]} :
     quatMatrixToComplex M = quatMatrixToComplex N ↔ M = N := quatMatrixToComplex_injective.eq_iff
+
 @[simp, grind =] theorem quatMatrixToComplex_eq_zero_iff {p m : Type*} {M : Matrix p m ℍ[ℝ]} :
     quatMatrixToComplex M = 0 ↔ M = 0 := by
   rw [← quatMatrixToComplex_zero, quatMatrixToComplex_inj]
+
 @[simp, grind =] theorem quatMatrixToComplex_eq_one_iff {p : Type*} [DecidableEq p]
     {M : Matrix p p ℍ[ℝ]} :
     quatMatrixToComplex M = 1 ↔ M = 1 := by rw [← quatMatrixToComplex_one, quatMatrixToComplex_inj]
@@ -173,24 +189,32 @@ def quatSympJ (p : Type*) [DecidableEq p] : Matrix (p ⊕ p) (p ⊕ p) ℂ :=
 
 theorem quatSympJ_def (p : Type*) [DecidableEq p] :
     quatSympJ p = Matrix.fromBlocks 0 1 (-1) 0 := (rfl)
+
 theorem quatSympJ_eq_neg_J (p : Type*) [DecidableEq p] : quatSympJ p = -Matrix.J p ℂ := by
   rw [quatSympJ_def, Matrix.J, Matrix.fromBlocks_neg, neg_zero, neg_neg]
+
 @[simp, grind =] theorem quatSympJ_apply_inl_inl {p : Type*} [DecidableEq p] (i j : p) :
     quatSympJ p (Sum.inl i) (Sum.inl j) = 0 := (rfl)
+
 @[simp, grind =] theorem quatSympJ_apply_inl_inr {p : Type*} [DecidableEq p] (i j : p) :
     quatSympJ p (Sum.inl i) (Sum.inr j) = if i = j then 1 else 0 := (rfl)
+
 @[simp, grind =] theorem quatSympJ_apply_inr_inl {p : Type*} [DecidableEq p] (i j : p) :
     quatSympJ p (Sum.inr i) (Sum.inl j) = if i = j then -1 else 0 := by
   rw [quatSympJ_def, Matrix.fromBlocks_apply₂₁, Matrix.neg_apply, Matrix.one_apply]
   split_ifs <;> simp
+
 @[simp, grind =] theorem quatSympJ_apply_inr_inr {p : Type*} [DecidableEq p] (i j : p) :
     quatSympJ p (Sum.inr i) (Sum.inr j) = 0 := (rfl)
+
 @[simp, grind =] theorem quatSympJ_transpose (p : Type*) [DecidableEq p] :
     (quatSympJ p)ᵀ = -quatSympJ p := by
   rw [quatSympJ_def, Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]; simp
+
 @[simp, grind =] theorem quatSympJ_conjTranspose (p : Type*) [DecidableEq p] :
     (quatSympJ p)ᴴ = -quatSympJ p := by
   rw [quatSympJ_def, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_neg]; simp
+
 @[simp, grind =] theorem quatSympJ_mul_self (p : Type*) [DecidableEq p] [Fintype p] :
     quatSympJ p * quatSympJ p = -1 := by
   rw [quatSympJ_def, Matrix.fromBlocks_multiply]
@@ -252,34 +276,46 @@ theorem quatToComplexMatrix_def (q : ℍ[ℝ]) :
     quatToComplexMatrix q = Matrix.of fun i j ↦ match i, j with
       | ⟨0, _⟩, ⟨0, _⟩ => ⟨q.re, q.imI⟩   | ⟨0, _⟩, ⟨1, _⟩ => ⟨-q.imJ, -q.imK⟩
       | ⟨1, _⟩, ⟨0, _⟩ => ⟨q.imJ, -q.imK⟩ | ⟨1, _⟩, ⟨1, _⟩ => ⟨q.re, -q.imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatToComplexMatrix_apply_zero_zero (q : ℍ[ℝ]) :
     quatToComplexMatrix q 0 0 = ⟨q.re, q.imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatToComplexMatrix_apply_zero_one (q : ℍ[ℝ]) :
     quatToComplexMatrix q 0 1 = ⟨-q.imJ, -q.imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatToComplexMatrix_apply_one_zero (q : ℍ[ℝ]) :
     quatToComplexMatrix q 1 0 = ⟨q.imJ, -q.imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatToComplexMatrix_apply_one_one (q : ℍ[ℝ]) :
     quatToComplexMatrix q 1 1 = ⟨q.re, -q.imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatToComplexMatrix_zero : quatToComplexMatrix (0 : ℍ[ℝ]) = 0 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatToComplexMatrix_one : quatToComplexMatrix (1 : ℍ[ℝ]) = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatToComplexMatrix_add (p q : ℍ[ℝ]) :
     quatToComplexMatrix (p + q) = quatToComplexMatrix p + quatToComplexMatrix q := by
   ext i j; fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;> simp <;> ring
+
 @[simp, grind =] theorem quatToComplexMatrix_sub (p q : ℍ[ℝ]) :
     quatToComplexMatrix (p - q) = quatToComplexMatrix p - quatToComplexMatrix q := by
   ext i j; fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;> simp <;> ring
+
 @[simp, grind =] theorem quatToComplexMatrix_neg (q : ℍ[ℝ]) :
     quatToComplexMatrix (-q) = -quatToComplexMatrix q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatToComplexMatrix_smul_real (r : ℝ) (q : ℍ[ℝ]) :
     quatToComplexMatrix (r • q) = r • quatToComplexMatrix q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.ext_iff]
+
 @[simp, grind =] theorem quatToComplexMatrix_mul (p q : ℍ[ℝ]) :
     quatToComplexMatrix (p * q) = quatToComplexMatrix p * quatToComplexMatrix q := by
   ext i j; fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 @[simp, grind =] theorem quatToComplexMatrix_star (q : ℍ[ℝ]) :
     quatToComplexMatrix (star q) = (quatToComplexMatrix q)ᴴ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply, Complex.ext_iff]
@@ -363,12 +399,15 @@ theorem quatComplexCoord_def (n : ℕ) (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) :
 @[simp, grind =] theorem quatComplexCoord_apply_inl_zero {n : ℕ}
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) :
     quatComplexCoord n q (Sum.inl i, 0) = ⟨(q i).re, (q i).imI⟩ := (rfl)
+
 @[simp, grind =] theorem quatComplexCoord_apply_inl_one {n : ℕ}
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) :
     quatComplexCoord n q (Sum.inl i, 1) = ⟨-(q i).imJ, -(q i).imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatComplexCoord_apply_inr_zero {n : ℕ}
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) :
     quatComplexCoord n q (Sum.inr i, 0) = ⟨(q i).imJ, -(q i).imK⟩ := (rfl)
+
 @[simp, grind =] theorem quatComplexCoord_apply_inr_one {n : ℕ}
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) :
     quatComplexCoord n q (Sum.inr i, 1) = ⟨(q i).re, -(q i).imI⟩ := (rfl)
@@ -432,8 +471,11 @@ $\varepsilon = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$. -/
 def sympSign2 (A' B' : Fin 2) : ℂ := if A' = B' then 0 else if A' = 0 then 1 else -1
 
 @[simp, grind =] theorem sympSign2_zero_zero : sympSign2 0 0 = 0 := by simp [sympSign2]
+
 @[simp, grind =] theorem sympSign2_zero_one : sympSign2 0 1 = 1 := by simp [sympSign2]
+
 @[simp, grind =] theorem sympSign2_one_zero : sympSign2 1 0 = -1 := by simp [sympSign2]
+
 @[simp, grind =] theorem sympSign2_one_one : sympSign2 1 1 = 0 := by simp [sympSign2]
 
 private lemma ofReal_norm_sq_eq_sum {n : ℕ} (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) :
@@ -506,14 +548,17 @@ theorem quatWirtinger_apply_inl_zero {n : ℕ} (f : (PiLp 2 fun _ : Fin n ↦ �
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) : quatWirtinger f q (Sum.inl i) 0 =
       (1 / 2 : ℂ) * (fderiv ℝ f q (quatRealBasis n (0, i)) -
         Complex.I * fderiv ℝ f q (quatRealBasis n (1, i))) := (rfl)
+
 theorem quatWirtinger_apply_inl_one {n : ℕ} (f : (PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) → ℂ)
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) : quatWirtinger f q (Sum.inl i) 1 =
       (1 / 2 : ℂ) * (-fderiv ℝ f q (quatRealBasis n (2, i)) +
         Complex.I * fderiv ℝ f q (quatRealBasis n (3, i))) := (rfl)
+
 theorem quatWirtinger_apply_inr_zero {n : ℕ} (f : (PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) → ℂ)
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) : quatWirtinger f q (Sum.inr i) 0 =
       (1 / 2 : ℂ) * (fderiv ℝ f q (quatRealBasis n (2, i)) +
         Complex.I * fderiv ℝ f q (quatRealBasis n (3, i))) := (rfl)
+
 theorem quatWirtinger_apply_inr_one {n : ℕ} (f : (PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) → ℂ)
     (q : PiLp 2 fun _ : Fin n ↦ ℍ[ℝ]) (i : Fin n) : quatWirtinger f q (Sum.inr i) 1 =
       (1 / 2 : ℂ) * (fderiv ℝ f q (quatRealBasis n (0, i)) +

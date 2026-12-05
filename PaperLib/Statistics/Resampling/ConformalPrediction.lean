@@ -35,28 +35,36 @@ variable {Z F G M : Type*} {m : ℕ}
 
 /-- A training rule `A : (Fin m → Z) → F` is permutation-symmetric if `A (z ∘ σ) = A z`. -/
 def IsPermSymmetric (A : (Fin m → Z) → F) : Prop := ∀ (σ : Equiv.Perm (Fin m)) z, A (z ∘ σ) = A z
+
 /-- Definitional equation for `IsPermSymmetric`. -/
 theorem isPermSymmetric_def (A : (Fin m → Z) → F) :
     IsPermSymmetric A = ∀ (σ : Equiv.Perm (Fin m)) (z : Fin m → Z), A (z ∘ σ) = A z := rfl
+
 /-- Characterization of `IsPermSymmetric A` via permutations of `Fin m`. -/
 @[simp, grind =] theorem isPermSymmetric_iff {A : (Fin m → Z) → F} :
     IsPermSymmetric A ↔ ∀ (σ : Equiv.Perm (Fin m)) (z : Fin m → Z), A (z ∘ σ) = A z := Iff.rfl
+
 /-- Apply permutation symmetry to a sample reindexed by `σ : Equiv.Perm (Fin m)`. -/
 theorem IsPermSymmetric.comp_perm {A : (Fin m → Z) → F} (hA : IsPermSymmetric A)
     (σ : Equiv.Perm (Fin m)) (z : Fin m → Z) : A (z ∘ σ) = A z := hA σ z
+
 /-- Invariance of a permutation-symmetric rule under `DomMulAct (Equiv.Perm (Fin m))`. -/
 theorem IsPermSymmetric.domMulAct_smul {A : (Fin m → Z) → F} (hA : IsPermSymmetric A)
     (g : DomMulAct (Equiv.Perm (Fin m))) (z : Fin m → Z) : A (g • z) = A z := hA _ z
+
 /-- Constant training rules are permutation-symmetric. -/
 theorem isPermSymmetric_const (f : F) : IsPermSymmetric (fun _ : Fin m → Z ↦ f) :=
   fun _ _ ↦ rfl
+
 /-- Post-composition preserves permutation symmetry. -/
 theorem IsPermSymmetric.comp {A : (Fin m → Z) → F} (hA : IsPermSymmetric A) (g : F → G) :
     IsPermSymmetric (g ∘ A) := fun σ z ↦ congrArg g (hA σ z)
+
 /-- Coordinatewise sums into an additive commutative monoid are permutation-symmetric. -/
 theorem isPermSymmetric_sum [AddCommMonoid M] (φ : Z → M) :
     IsPermSymmetric (fun z : Fin m → Z ↦ ∑ i : Fin m, φ (z i)) :=
   fun σ z ↦ Equiv.sum_comp σ fun i ↦ φ (z i)
+
 /-- Joint law of a finite exchangeable family is `DomMulAct (Equiv.Perm (Fin m))`-invariant. -/
 theorem isGroupInvariantLaw_domMulAct_map_of_exchangeableFamily {Ω α : Type*} {m : ℕ}
     [MeasurableSpace Ω] [MeasurableSpace α] {μ : Measure Ω} {Z : Fin m → Ω → α}
@@ -81,6 +89,7 @@ private lemma measurable_card_filter_fin {α : Type*} [MeasurableSpace α] {k : 
     fun a ↦ ∑ i : Fin k, if P a i then 1 else 0 by ext a; simp [Finset.sum_boole]]
   exact Finset.measurable_sum Finset.univ fun i _ ↦
     Measurable.ite (hP i) measurable_const measurable_const
+
 private lemma measurableSet_injective_fin {α : Type*} [MeasurableSpace α] {k : ℕ}
     {f : Fin k → α → ℝ} (hf : ∀ j : Fin k, Measurable (f j)) :
     MeasurableSet {a : α | Function.Injective fun j : Fin k ↦ f j a} := by
@@ -90,6 +99,7 @@ private lemma measurableSet_injective_fin {α : Type*} [MeasurableSpace α] {k :
     exact ⟨fun h i j hij heq ↦ hij (h heq), fun h i j heq ↦ by_contra fun hij ↦ h i j hij heq⟩]
   exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun j ↦ MeasurableSet.iInter fun _ ↦
     (measurableSet_eq_fun (hf i) (hf j)).compl
+
 private lemma perm_swap_integral_eq {α : Type*} {k : ℕ} [MeasurableSpace α]
     {P : Measure (Fin (k + 1) → α)} [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (k + 1)))) P)
@@ -109,6 +119,7 @@ private lemma perm_swap_integral_eq {α : Type*} {k : ℕ} [MeasurableSpace α]
         (integral_finsetSum Finset.univ fun i _ ↦
           (integrable_const (1 : ℝ)).indicator (hE.preimage (hΦm i))).symm
     _ = _ := by congr 1; ext z; simp [Φ, Set.indicator_apply, Finset.sum_boole]; rfl
+
 private lemma measureReal_le_of_perm_bound {α : Type*} {k : ℕ} [MeasurableSpace α]
     {P : Measure (Fin (k + 1) → α)} [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (k + 1)))) P)
@@ -130,6 +141,7 @@ private lemma measureReal_le_of_perm_bound {α : Type*} {k : ℕ} [MeasurableSpa
   have hle := integral_mono hint (integrable_const K) hpt
   rw [← perm_swap_integral_eq hP hE, integral_const, probReal_univ, one_smul] at hle
   rw [le_div_iff₀ (by positivity), mul_comm]; exact hle
+
 private lemma measureReal_eq_of_perm_ae_eq {α : Type*} {k : ℕ} [MeasurableSpace α]
     {P : Measure (Fin (k + 1) → α)} [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (k + 1)))) P)
@@ -139,6 +151,7 @@ private lemma measureReal_eq_of_perm_ae_eq {α : Type*} {k : ℕ} [MeasurableSpa
     P.real E = K / ((k + 1 : ℕ) : ℝ) := by
   rw [eq_div_iff (by positivity), mul_comm, perm_swap_integral_eq hP hE, integral_congr_ae hae,
     integral_const, probReal_univ, one_smul]
+
 private lemma card_upper_rank_le_natFloor {k : ℕ} (r : Fin (k + 1) → ℝ) {α : ℝ} (hα : 0 ≤ α) :
     (by classical exact (Finset.univ.filter fun i : Fin (k + 1) ↦ ((Finset.univ.filter fun j :
       Fin (k + 1) ↦ r i ≤ r j).card : ℝ) / ((k + 1 : ℕ) : ℝ) ≤ α).card) ≤
@@ -152,6 +165,7 @@ private lemma card_upper_rank_le_natFloor {k : ℕ} (r : Fin (k + 1) → ℝ) {�
   · obtain ⟨i₀, hi₀S, hi₀⟩ := S.exists_min_image r hS
     exact (Nat.cast_le.2 (Finset.card_le_card fun j hj ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _,
       hi₀ j hj⟩)).trans ((div_le_iff₀ hpos).1 (Finset.mem_filter.1 hi₀S).2)
+
 private lemma card_upper_rank_gt_of_injective {k : ℕ} {r : Fin (k + 1) → ℝ}
     (hr : Function.Injective r) {α : ℝ} (hα0 : 0 ≤ α) :
     (by classical exact (Finset.univ.filter fun i : Fin (k + 1) ↦ α < ((Finset.univ.filter fun j :
@@ -186,23 +200,28 @@ private lemma card_upper_rank_gt_of_injective {k : ℕ} {r : Fin (k + 1) → ℝ
     (Fin.ext h)) (fun q hq ↦ ⟨e.symm ⟨q, lt_of_lt_of_le (Finset.mem_range.1 hq) (Nat.sub_le _ _)⟩,
     Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa using Finset.mem_range.1 hq⟩, by simp⟩)).trans
     (Finset.card_range _)
+
 private lemma snoc_init_last {α : Type*} {n : ℕ} (Z : Fin (n + 1) → α) :
     Fin.snoc (fun i : Fin n ↦ Z i.castSucc) (Z (Fin.last n)) = Z :=
   funext fun j ↦ Fin.lastCases (by simp [Fin.snoc_last]) (fun i ↦ by simp [Fin.snoc_castSucc]) j
+
 private lemma isProbabilityMeasure_map_of_ae {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {f : Ω → α} (hf : AEMeasurable f μ) :
     IsProbabilityMeasure (μ.map f) :=
   ⟨by rw [Measure.map_apply_of_aemeasurable hf MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
 private lemma measureReal_map_setOf {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     {μ : Measure Ω} {f : Ω → α} (hf : AEMeasurable f μ) {P : α → Prop}
     (hP : MeasurableSet {a : α | P a}) : (μ.map f).real {a : α | P a} = μ.real {ω | P (f ω)} := by
   rw [Measure.real, Measure.real, Measure.map_apply_of_aemeasurable hf hP]; rfl
+
 private lemma measureReal_prefixLaw_setOf {Ω α : Type*} {k : ℕ} [MeasurableSpace Ω]
     [MeasurableSpace α] {μ : Measure Ω} {Z : ℕ → Ω → α} (hZ : ∀ j : Fin k, AEMeasurable (Z j.val) μ)
     {P : (Fin k → α) → Prop} (hP : MeasurableSet {z : Fin k → α | P z}) :
     (TauCeti.Probability.prefixLaw μ Z k).real {z | P z} = μ.real {ω | P (fun j ↦ Z j.val ω)} := by
   rw [TauCeti.Probability.prefixLaw_def, TauCeti.Probability.blockLaw_def]
   exact measureReal_map_setOf (AEMeasurable.of_eval hZ) hP
+
 private lemma isProbabilityMeasure_prefixLaw_of_ae {Ω α : Type*} {k : ℕ} [MeasurableSpace Ω]
     [MeasurableSpace α] (μ : Measure Ω) [IsProbabilityMeasure μ] {Z : ℕ → Ω → α}
     (hZ : ∀ j : Fin k, AEMeasurable (Z j.val) μ) :
@@ -220,29 +239,36 @@ variable (s : Y → U → ℝ) (A : (Fin (n + 1) → X × Y) → (X → U)) (D :
 /-- Augmented full conformal nonconformity score on `Fin.snoc D (x_new, y)`. -/
 def fullConformalScore (y : Y) (j : Fin (n + 1)) : ℝ :=
   let Z : Fin (n + 1) → X × Y := Fin.snoc D (x_new, y); s (Z j).2 (A Z (Z j).1)
+
 /-- Definitional equation for `fullConformalScore`. -/
 theorem fullConformalScore_def (y : Y) (j : Fin (n + 1)) : fullConformalScore s A D x_new y j =
     let Z : Fin (n + 1) → X × Y := Fin.snoc D (x_new, y); s (Z j).2 (A Z (Z j).1) := rfl
+
 /-- Evaluation of `fullConformalScore` at a training index `i.castSucc`. -/
 @[simp, grind =] theorem fullConformalScore_castSucc (y : Y) (i : Fin n) :
     fullConformalScore s A D x_new y i.castSucc =
       s (D i).2 (A (Fin.snoc D (x_new, y)) (D i).1) := by simp [fullConformalScore_def]
+
 /-- Evaluation of `fullConformalScore` at the terminal test index `Fin.last n`. -/
 @[simp, grind =] theorem fullConformalScore_last (y : Y) :
     fullConformalScore s A D x_new y (Fin.last n) = s y (A (Fin.snoc D (x_new, y)) x_new) := by
   simp [fullConformalScore_def]
+
 /-- On `(fun i ↦ Z i.castSucc, Z (Fin.last n))`, `fullConformalScore` equals direct evaluation. -/
 theorem fullConformalScore_init_last (Z : Fin (n + 1) → X × Y) (j : Fin (n + 1)) :
     fullConformalScore s A (fun i : Fin n ↦ Z i.castSucc) (Z (Fin.last n)).1 (Z (Fin.last n)).2 j =
       s (Z j).2 (A Z (Z j).1) := by rw [fullConformalScore_def]; dsimp only; rw [snoc_init_last Z]
+
 /-- Full conformal $p$-value `(1 + #{i : R_n ≤ R_i}) / (n + 1)`. -/
 noncomputable def fullConformalPValue (y : Y) : ℝ := by
   classical exact ((1 : ℝ) + ((Finset.univ.filter fun i : Fin n ↦ fullConformalScore s A D x_new y
     (Fin.last n) ≤ fullConformalScore s A D x_new y i.castSucc).card : ℝ)) / ((n + 1 : ℕ) : ℝ)
+
 /-- Definitional equation for `fullConformalPValue`. -/
 theorem fullConformalPValue_def (y : Y) : fullConformalPValue s A D x_new y = (by classical exact
     ((1 : ℝ) + ((Finset.univ.filter fun i : Fin n ↦ fullConformalScore s A D x_new y (Fin.last n) ≤
       fullConformalScore s A D x_new y i.castSucc).card : ℝ)) / ((n + 1 : ℕ) : ℝ)) := rfl
+
 /-- Full-index rank form of `fullConformalPValue` over `j : Fin (n + 1)`. -/
 theorem fullConformalPValue_eq_card_univ_div (y : Y) : fullConformalPValue s A D x_new y = (by
     classical exact ((Finset.univ.filter fun j : Fin (n + 1) ↦ fullConformalScore s A D x_new y
@@ -250,58 +276,72 @@ theorem fullConformalPValue_eq_card_univ_div (y : Y) : fullConformalPValue s A D
   classical rw [fullConformalPValue_def]; congr 1
   rw [Finset.card_filter, Finset.card_filter, Fin.sum_univ_castSucc,
     ite_eq_left_iff.mpr fun h ↦ (h le_rfl).elim, Nat.cast_add, Nat.cast_one, add_comm]
+
 /-- Scaled identity `(n + 1) * fullConformalPValue = #{j : R_n ≤ R_j}`. -/
 theorem mul_fullConformalPValue_eq_card (y : Y) : ((n + 1 : ℕ) : ℝ) *
     fullConformalPValue s A D x_new y = (by classical exact ((Finset.univ.filter fun j : Fin (n + 1)
       ↦ fullConformalScore s A D x_new y (Fin.last n) ≤
         fullConformalScore s A D x_new y j).card : ℝ)) := by
   rw [fullConformalPValue_eq_card_univ_div, mul_div_cancel₀ _ (by positivity)]
+
 /-- Lower bound `(n + 1)⁻¹ ≤ fullConformalPValue`. -/
 theorem one_div_le_fullConformalPValue (y : Y) :
     1 / ((n + 1 : ℕ) : ℝ) ≤ fullConformalPValue s A D x_new y := by
   classical rw [fullConformalPValue_def]
   exact div_le_div_of_nonneg_right (le_add_of_nonneg_right (Nat.cast_nonneg _)) (by positivity)
+
 /-- `fullConformalPValue` is strictly positive. -/
 theorem fullConformalPValue_pos (y : Y) : 0 < fullConformalPValue s A D x_new y :=
   lt_of_lt_of_le (by positivity) (one_div_le_fullConformalPValue s A D x_new y)
+
 /-- `fullConformalPValue` is nonnegative. -/
 theorem fullConformalPValue_nonneg (y : Y) : 0 ≤ fullConformalPValue s A D x_new y :=
   (fullConformalPValue_pos ..).le
+
 /-- Upper bound `fullConformalPValue ≤ 1`. -/
 theorem fullConformalPValue_le_one (y : Y) : fullConformalPValue s A D x_new y ≤ 1 := by
   classical rw [fullConformalPValue_eq_card_univ_div, div_le_one (by positivity)]
   exact_mod_cast (by simpa [Fintype.card_fin] using
     Finset.card_filter_le (Finset.univ : Finset (Fin (n + 1))) _ : _ ≤ n + 1)
+
 /-- For a constant score, `fullConformalPValue` equals `1`. -/
 @[simp] theorem fullConformalPValue_const_score (c : ℝ) (y : Y) :
     fullConformalPValue (fun _ _ ↦ c) A D x_new y = 1 := by
   classical rw [fullConformalPValue_eq_card_univ_div]
   simp only [fullConformalScore_def, le_refl, Finset.filter_true, Finset.card_univ,
     Fintype.card_fin]; exact div_self (by positivity)
+
 /-- Full conformal prediction region `{y : Y | α < fullConformalPValue s A D x_new y}`. -/
 def fullConformalRegion (α : ℝ) : Set Y := {y : Y | α < fullConformalPValue s A D x_new y}
+
 /-- Definitional equation for `fullConformalRegion`. -/
 theorem fullConformalRegion_def (α : ℝ) :
     fullConformalRegion s A D x_new α = {y : Y | α < fullConformalPValue s A D x_new y} := rfl
+
 /-- Membership characterization for `fullConformalRegion`. -/
 @[simp, grind =] theorem mem_fullConformalRegion_iff (α : ℝ) (y : Y) :
     y ∈ fullConformalRegion s A D x_new α ↔ α < fullConformalPValue s A D x_new y := Iff.rfl
+
 /-- For `α ≤ 0`, `fullConformalRegion` is `Set.univ`. -/
 theorem fullConformalRegion_of_nonpos {α : ℝ} (hα : α ≤ 0) :
     fullConformalRegion s A D x_new α = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ lt_of_le_of_lt hα (fullConformalPValue_pos ..)
+
 /-- For `1 ≤ α`, `fullConformalRegion` is empty. -/
 theorem fullConformalRegion_of_one_le {α : ℝ} (hα : 1 ≤ α) :
     fullConformalRegion s A D x_new α = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ ↦ not_lt_of_ge ((fullConformalPValue_le_one ..).trans hα)
+
 /-- Full conformal prediction regions are antitone in `α`. -/
 theorem fullConformalRegion_anti : Antitone (fullConformalRegion s A D x_new) :=
   fun _ _ h _ hy ↦ lt_of_le_of_lt h hy
+
 private lemma fullConformalPValue_init_last (Z : Fin (n + 1) → X × Y) :
     fullConformalPValue s A (fun i : Fin n ↦ Z i.castSucc) (Z (Fin.last n)).1 (Z (Fin.last n)).2 =
       (by classical exact ((Finset.univ.filter fun j : Fin (n + 1) ↦ s (Z (Fin.last n)).2
         (A Z (Z (Fin.last n)).1) ≤ s (Z j).2 (A Z (Z j).1)).card : ℝ) / ((n + 1 : ℕ) : ℝ)) := by
   classical rw [fullConformalPValue_eq_card_univ_div]; simp_rw [fullConformalScore_init_last]
+
 private lemma fullConformalPValue_comp_swap {s : Y → U → ℝ} {A : (Fin (n + 1) → X × Y) → (X → U)}
     (hA : IsPermSymmetric A) (Z : Fin (n + 1) → X × Y) (k : Fin (n + 1)) :
     let Z' := Z ∘ Equiv.swap k (Fin.last n)
@@ -330,6 +370,7 @@ theorem measurable_fullConformalScore_of_uncurry [MeasurableSpace U]
     (j : Fin (n + 1)) : Measurable fun Z : Fin (n + 1) → X × Y ↦ s (Z j).2 (A Z (Z j).1) :=
   hs.comp ((measurable_snd.comp (measurable_pi_apply j)).prodMk
     (hA.comp (measurable_id.prodMk (measurable_fst.comp (measurable_pi_apply j)))))
+
 private lemma measurable_fullConformalPValue_eval
     (hscore : ∀ j : Fin (n + 1), Measurable fun Z : Fin (n + 1) → X × Y ↦
       s (Z j).2 (A Z (Z j).1)) : Measurable fun Z : Fin (n + 1) → X × Y ↦ fullConformalPValue s A
@@ -337,11 +378,13 @@ private lemma measurable_fullConformalPValue_eval
   classical simp_rw [fullConformalPValue_init_last]
   exact ((measurable_from_top (f := (Nat.cast : ℕ → ℝ))).comp (measurable_card_filter_fin fun j ↦
     measurableSet_le (hscore (Fin.last n)) (hscore j))).div_const _
+
 private lemma measurableSet_fullConformal_mem (hscore : ∀ j : Fin (n + 1),
     Measurable fun Z : Fin (n + 1) → X × Y ↦ s (Z j).2 (A Z (Z j).1)) (α : ℝ) :
     MeasurableSet {Z : Fin (n + 1) → X × Y | (Z (Fin.last n)).2 ∈ fullConformalRegion s A
       (fun i : Fin n ↦ Z i.castSucc) (Z (Fin.last n)).1 α} :=
   measurableSet_lt measurable_const (measurable_fullConformalPValue_eval hscore)
+
 /-- Grid lower coverage `1 - ⌊α * (n + 1)⌋₊ / (n + 1)` of full conformal prediction. -/
 theorem measureReal_mem_fullConformalRegion_ge_sub_div_natFloor [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n + 1)))) P) (hA : IsPermSymmetric A)
@@ -364,6 +407,7 @@ theorem measureReal_mem_fullConformalRegion_ge_sub_div_natFloor [IsProbabilityMe
       change fullConformalPValue _ _ _ _ _ ≤ α ↔ _; rw [fullConformalPValue_comp_swap hA Z k]]
     exact_mod_cast card_upper_rank_le_natFloor (fun j ↦ s (Z j).2 (A Z (Z j).1)) hα
   rw [hcompl, probReal_compl_eq_one_sub hE]; linarith
+
 /-- Distribution-free finite-sample lower coverage `1 - α` of full conformal prediction. -/
 theorem measureReal_mem_fullConformalRegion_ge [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n + 1)))) P) (hA : IsPermSymmetric A)
@@ -374,6 +418,7 @@ theorem measureReal_mem_fullConformalRegion_ge [IsProbabilityMeasure P]
   have hfl : (⌊α * ((n + 1 : ℕ) : ℝ)⌋₊ : ℝ) / ((n + 1 : ℕ) : ℝ) ≤ α :=
     (div_le_iff₀ hpos).2 (Nat.floor_le (mul_nonneg hα hpos.le))
   linarith [measureReal_mem_fullConformalRegion_ge_sub_div_natFloor hP hA hscore hα]
+
 /-- Exchangeable-family lower coverage corollary for full conformal prediction. -/
 theorem measureReal_mem_fullConformalRegion_ge_of_exchangeableFamily [IsProbabilityMeasure μ]
     {Z : Fin (n + 1) → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableFamily μ Z)
@@ -385,6 +430,7 @@ theorem measureReal_mem_fullConformalRegion_ge_of_exchangeableFamily [IsProbabil
   rw [← measureReal_map_setOf hmap (measurableSet_fullConformal_mem hscore α)]
   exact measureReal_mem_fullConformalRegion_ge
     (isGroupInvariantLaw_domMulAct_map_of_exchangeableFamily hexch hZ) hA hscore hα
+
 /-- Prefix-law lower coverage corollary for a sequence satisfying `ExchangeableAt μ Z (n + 1)`. -/
 theorem measureReal_mem_fullConformalRegion_ge_of_exchangeable [IsProbabilityMeasure μ]
     {Z : ℕ → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableAt μ Z (n + 1))
@@ -396,6 +442,7 @@ theorem measureReal_mem_fullConformalRegion_ge_of_exchangeable [IsProbabilityMea
   exact (measureReal_mem_fullConformalRegion_ge (isGroupInvariantLaw_domMulAct_prefixLaw hexch hZ)
     hA hscore hα).trans_eq (measureReal_prefixLaw_setOf hZ (measurableSet_fullConformal_mem hscore
       α))
+
 /-- Exact distinct-score calibration of full conformal prediction for `α ∈ [0, 1]`. -/
 theorem measureReal_mem_fullConformalRegion_eq [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n + 1)))) P) (hA : IsPermSymmetric A)
@@ -418,6 +465,7 @@ theorem measureReal_mem_fullConformalRegion_eq [IsProbabilityMeasure P]
       change α < fullConformalPValue _ _ _ _ _ ↔ _; rw [fullConformalPValue_comp_swap hA Z k]]
     exact_mod_cast card_upper_rank_gt_of_injective hZ hα0
   rw [hEq, Nat.cast_sub hm_le, sub_div, div_self hpos.ne']
+
 /-- Distinct-score upper coverage bound `1 - α + (n + 1)⁻¹` for full conformal prediction. -/
 theorem measureReal_mem_fullConformalRegion_le [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n + 1)))) P) (hA : IsPermSymmetric A)
@@ -436,6 +484,7 @@ theorem measureReal_mem_fullConformalRegion_le [IsProbabilityMeasure P]
   · have : (0 : ℝ) < 1 / ((n + 1 : ℕ) : ℝ) := by positivity
     linarith [measureReal_le_one (μ := P) (s := {Z : Fin (n + 1) → X × Y | (Z (Fin.last n)).2 ∈
       fullConformalRegion s A (fun i : Fin n ↦ Z i.castSucc) (Z (Fin.last n)).1 α})]
+
 /-- Exchangeable-family distinct-score upper coverage corollary for full conformal prediction. -/
 theorem measureReal_mem_fullConformalRegion_le_of_exchangeableFamily [IsProbabilityMeasure μ]
     {Z : Fin (n + 1) → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableFamily μ Z)
@@ -450,6 +499,7 @@ theorem measureReal_mem_fullConformalRegion_le_of_exchangeableFamily [IsProbabil
   exact measureReal_mem_fullConformalRegion_le
     (isGroupInvariantLaw_domMulAct_map_of_exchangeableFamily hexch hZ) hA hscore
     ((ae_map_iff hmap (measurableSet_injective_fin hscore)).2 hinj) hα1
+
 /-- Prefix-law distinct-score upper coverage corollary for `ExchangeableAt μ Z (n + 1)`. -/
 theorem measureReal_mem_fullConformalRegion_le_of_exchangeable [IsProbabilityMeasure μ]
     {Z : ℕ → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableAt μ Z (n + 1))
@@ -478,33 +528,42 @@ variable (s : Y → U → ℝ) (f_hat : X → U) (D_cal : Fin n_cal → X × Y) 
 noncomputable def splitConformalPValue (y : Y) : ℝ := by
   classical exact ((1 : ℝ) + ((Finset.univ.filter fun i : Fin n_cal ↦
     s y (f_hat x_new) ≤ s (D_cal i).2 (f_hat (D_cal i).1)).card : ℝ)) / ((n_cal + 1 : ℕ) : ℝ)
+
 /-- Definitional equation for `splitConformalPValue`. -/
 theorem splitConformalPValue_def (y : Y) : splitConformalPValue s f_hat D_cal x_new y = (by
     classical exact ((1 : ℝ) + ((Finset.univ.filter fun i : Fin n_cal ↦ s y (f_hat x_new) ≤
       s (D_cal i).2 (f_hat (D_cal i).1)).card : ℝ)) / ((n_cal + 1 : ℕ) : ℝ)) := rfl
+
 /-- Split conformal $p$-values equal constant-learner full conformal $p$-values. -/
 theorem splitConformalPValue_eq_fullConformalPValue (y : Y) : splitConformalPValue s f_hat D_cal
     x_new y = fullConformalPValue s (fun _ : Fin (n_cal + 1) → X × Y ↦ f_hat) D_cal x_new y := by
   classical simp [splitConformalPValue_def, fullConformalPValue_def]
+
 /-- Lower bound `(n_cal + 1)⁻¹ ≤ splitConformalPValue`. -/
 theorem one_div_le_splitConformalPValue (y : Y) : 1 / ((n_cal + 1 : ℕ) : ℝ) ≤
     splitConformalPValue s f_hat D_cal x_new y :=
   (splitConformalPValue_eq_fullConformalPValue ..).symm ▸ one_div_le_fullConformalPValue ..
+
 /-- `splitConformalPValue` is strictly positive. -/
 theorem splitConformalPValue_pos (y : Y) : 0 < splitConformalPValue s f_hat D_cal x_new y :=
   (splitConformalPValue_eq_fullConformalPValue ..).symm ▸ fullConformalPValue_pos ..
+
 /-- Upper bound `splitConformalPValue ≤ 1`. -/
 theorem splitConformalPValue_le_one (y : Y) : splitConformalPValue s f_hat D_cal x_new y ≤ 1 :=
   (splitConformalPValue_eq_fullConformalPValue ..).symm ▸ fullConformalPValue_le_one ..
+
 /-- Split (inductive) conformal prediction region `{y | α < splitConformalPValue ... y}`. -/
 def splitConformalRegion (α : ℝ) : Set Y := {y : Y | α < splitConformalPValue s f_hat D_cal x_new y}
+
 /-- Definitional equation for `splitConformalRegion`. -/
 theorem splitConformalRegion_def (α : ℝ) : splitConformalRegion s f_hat D_cal x_new α =
     {y : Y | α < splitConformalPValue s f_hat D_cal x_new y} := rfl
+
 /-- Membership characterization for `splitConformalRegion`. -/
 @[simp, grind =] theorem mem_splitConformalRegion_iff (α : ℝ) (y : Y) :
     y ∈ splitConformalRegion s f_hat D_cal x_new α ↔
       α < splitConformalPValue s f_hat D_cal x_new y := Iff.rfl
+
 /-- Split conformal regions equal constant-learner full conformal regions. -/
 theorem splitConformalRegion_eq_fullConformalRegion (α : ℝ) : splitConformalRegion s f_hat D_cal
     x_new α = fullConformalRegion s (fun _ : Fin (n_cal + 1) → X × Y ↦ f_hat) D_cal x_new α := by
@@ -525,6 +584,7 @@ theorem measureReal_mem_splitConformalRegion_ge_sub_div_natFloor [IsProbabilityM
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_ge_sub_div_natFloor hP (isPermSymmetric_const _)
     (fun j ↦ hscore.comp (measurable_pi_apply j)) hα
+
 /-- Distribution-free finite-sample lower coverage `1 - α` of split conformal prediction. -/
 theorem measureReal_mem_splitConformalRegion_ge [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n_cal + 1)))) P)
@@ -534,6 +594,7 @@ theorem measureReal_mem_splitConformalRegion_ge [IsProbabilityMeasure P]
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_ge hP (isPermSymmetric_const _)
     (fun j ↦ hscore.comp (measurable_pi_apply j)) hα
+
 /-- Exact distinct-score calibration of split conformal prediction for `α ∈ [0, 1]`. -/
 theorem measureReal_mem_splitConformalRegion_eq [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n_cal + 1)))) P)
@@ -546,6 +607,7 @@ theorem measureReal_mem_splitConformalRegion_eq [IsProbabilityMeasure P]
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_eq hP (isPermSymmetric_const _)
     (fun j ↦ hscore.comp (measurable_pi_apply j)) hinj hα0 hα1
+
 /-- Distinct-score upper coverage `1 - α + (n_cal + 1)⁻¹` of split conformal prediction. -/
 theorem measureReal_mem_splitConformalRegion_le [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin (n_cal + 1)))) P)
@@ -557,6 +619,7 @@ theorem measureReal_mem_splitConformalRegion_le [IsProbabilityMeasure P]
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_le hP (isPermSymmetric_const _)
     (fun j ↦ hscore.comp (measurable_pi_apply j)) hinj hα1
+
 /-- Exchangeable-family lower coverage corollary for split conformal prediction. -/
 theorem measureReal_mem_splitConformalRegion_ge_of_exchangeableFamily [IsProbabilityMeasure μ]
     {Z : Fin (n_cal + 1) → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableFamily μ Z)
@@ -567,6 +630,7 @@ theorem measureReal_mem_splitConformalRegion_ge_of_exchangeableFamily [IsProbabi
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_ge_of_exchangeableFamily hexch hZ
     (isPermSymmetric_const _) (fun j ↦ hscore.comp (measurable_pi_apply j)) hα
+
 /-- Exchangeable-family distinct-score upper coverage corollary for split conformal prediction. -/
 theorem measureReal_mem_splitConformalRegion_le_of_exchangeableFamily [IsProbabilityMeasure μ]
     {Z : Fin (n_cal + 1) → Ω → X × Y} (hexch : TauCeti.Probability.ExchangeableFamily μ Z)
@@ -579,6 +643,7 @@ theorem measureReal_mem_splitConformalRegion_le_of_exchangeableFamily [IsProbabi
   simp_rw [splitConformalRegion_eq_fullConformalRegion]
   exact measureReal_mem_fullConformalRegion_le_of_exchangeableFamily hexch hZ
     (isPermSymmetric_const _) (fun j ↦ hscore.comp (measurable_pi_apply j)) hinj hα1
+
 private lemma measurableSet_splitConformal_joint {A_train : T → X → U}
     (hscore : Measurable fun p : T × (X × Y) ↦ s p.2.2 (A_train p.1 p.2.1)) (α : ℝ) :
     MeasurableSet {p : T × (Fin (n_cal + 1) → X × Y) | (p.2 (Fin.last n_cal)).2 ∈
@@ -591,12 +656,14 @@ private lemma measurableSet_splitConformal_joint {A_train : T → X → U}
   exact measurableSet_lt measurable_const ((measurable_const.add ((measurable_from_top
     (f := (Nat.cast : ℕ → ℝ))).comp (measurable_card_filter_fin fun i ↦
       measurableSet_le (hc (Fin.last n_cal)) (hc i.castSucc)))).div_const _)
+
 private lemma measurableSet_splitConformal_injective {A_train : T → X → U}
     (hscore : Measurable fun p : T × (X × Y) ↦ s p.2.2 (A_train p.1 p.2.1)) :
     MeasurableSet {p : T × (Fin (n_cal + 1) → X × Y) | Function.Injective fun j : Fin (n_cal + 1) ↦
       s (p.2 j).2 (A_train p.1 (p.2 j).1)} :=
   measurableSet_injective_fin (α := T × (Fin (n_cal + 1) → X × Y)) fun j ↦
     hscore.comp (measurable_fst.prodMk ((measurable_pi_apply j).comp measurable_snd))
+
 private lemma prod_measureReal_setOf_eq_integral {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] {μ : Measure α} {ν : Measure β} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {P : α → β → Prop} (hP : MeasurableSet {p : α × β | P p.1 p.2}) :
@@ -608,6 +675,7 @@ private lemma prod_measureReal_setOf_eq_integral {α β : Type*} [MeasurableSpac
     rw [Real.norm_of_nonneg measureReal_nonneg]; exact measureReal_le_one)⟩
   rw [Measure.real, Measure.prod_apply hP, ← integral_toReal (measurable_measure_prodMk_left
     hP).aemeasurable (Filter.Eventually.of_forall fun _ ↦ measure_lt_top ν _)]; rfl
+
 /-- Joint training–calibration–test lower coverage (product law) for split conformal prediction. -/
 theorem measureReal_prod_mem_splitConformalRegion_ge {A_train : T → X → U} {P_train : Measure T}
     [IsProbabilityMeasure P_train] {P_cal : Measure (Fin (n_cal + 1) → X × Y)}
@@ -624,6 +692,7 @@ theorem measureReal_prod_mem_splitConformalRegion_ge {A_train : T → X → U} {
   rw [hton, show 1 - α = ∫ _ : T, (1 - α) ∂P_train by rw [integral_const, probReal_univ, one_smul]]
   exact integral_mono (integrable_const _) hint fun d ↦ measureReal_mem_splitConformalRegion_ge
     hP_cal (hscore.comp (measurable_const.prodMk measurable_id)) hα
+
 /-- Joint training–calibration–test upper coverage (product law) for split conformal prediction. -/
 theorem measureReal_prod_mem_splitConformalRegion_le {A_train : T → X → U} {P_train : Measure T}
     [IsProbabilityMeasure P_train] {P_cal : Measure (Fin (n_cal + 1) → X × Y)}
@@ -645,6 +714,7 @@ theorem measureReal_prod_mem_splitConformalRegion_le {A_train : T → X → U} {
     (measurableSet_splitConformal_injective hscore)).1 hinj).mono fun d hd ↦
       measureReal_mem_splitConformalRegion_le hP_cal
         (hscore.comp (measurable_const.prodMk measurable_id)) hd hα1)
+
 /-- Joint training–calibration–test lower coverage under `IndepFun` for split conformal. -/
 theorem measureReal_indepFun_mem_splitConformalRegion_ge [IsProbabilityMeasure μ]
     {D_train : Ω → T} (hD : AEMeasurable D_train μ) {Z_cal : Fin (n_cal + 1) → Ω → X × Y}
@@ -661,6 +731,7 @@ theorem measureReal_indepFun_mem_splitConformalRegion_ge [IsProbabilityMeasure �
     hindep.map_prod_eq_prod_map_map hD hZm]
   exact measureReal_prod_mem_splitConformalRegion_ge
     (isGroupInvariantLaw_domMulAct_map_of_exchangeableFamily hexch hZ) hscore hα
+
 /-- Joint training–calibration–test upper coverage under `IndepFun` with distinct scores. -/
 theorem measureReal_indepFun_mem_splitConformalRegion_le [IsProbabilityMeasure μ]
     {D_train : Ω → T} (hD : AEMeasurable D_train μ) {Z_cal : Fin (n_cal + 1) → Ω → X × Y}
@@ -687,20 +758,25 @@ end SplitConformalCoverage
 section Witnesses
 /-- Non-symmetric first-coordinate memorization rule `D ↦ (fun _ ↦ (D 0).2)`. -/
 def firstSamplePredictor {k : ℕ} (D : Fin (k + 1) → ℝ × ℝ) (_ : ℝ) : ℝ := (D 0).2
+
 /-- Definitional equation for `firstSamplePredictor`. -/
 theorem firstSamplePredictor_def {k : ℕ} (D : Fin (k + 1) → ℝ × ℝ) (x : ℝ) :
     firstSamplePredictor D x = (D 0).2 := rfl
+
 /-- Pointwise evaluation of `firstSamplePredictor`. -/
 @[simp, grind =] theorem firstSamplePredictor_apply {k : ℕ} (D : Fin (k + 1) → ℝ × ℝ) (x : ℝ) :
     firstSamplePredictor D x = (D 0).2 := rfl
+
 /-- For `k + 2 ≥ 2`, `firstSamplePredictor` is not permutation-symmetric. -/
 theorem not_isPermSymmetric_firstSamplePredictor {k : ℕ} :
     ¬ IsPermSymmetric (firstSamplePredictor (k := k + 1)) := fun h ↦ by
   simpa using congrFun (h (Equiv.swap 0 1) (Function.update (fun _ ↦ (0, 0)) 0 (0, 1))) 0
+
 private lemma uniformMeasure_zero_one_singleton (c : ℝ) :
     TauCeti.Probability.uniformMeasure 0 1 {c} = 0 := by
   rw [TauCeti.Probability.uniformMeasure_apply,
     measure_mono_null Set.inter_subset_left Real.volume_singleton, mul_zero]
+
 private lemma uniformProd_pair_null {S : Set ((ℝ × ℝ) × (ℝ × ℝ))} (hS : MeasurableSet S)
     (hsec : ∀ a : ℝ × ℝ, ∀ x' : ℝ,
       TauCeti.Probability.uniformMeasure 0 1 {y : ℝ | (a, (x', y)) ∈ S} = 0) :
@@ -710,6 +786,7 @@ private lemma uniformProd_pair_null {S : Set ((ℝ × ℝ) × (ℝ × ℝ))} (hS
   refine lintegral_eq_zero_of_ae_eq_zero (Filter.Eventually.of_forall fun a ↦ ?_)
   change μ₀ (Prod.mk a ⁻¹' S) = 0; rw [Measure.prod_apply (measurable_prodMk_left hS)]
   exact lintegral_eq_zero_of_ae_eq_zero (Filter.Eventually.of_forall fun x' ↦ hsec a x')
+
 /-- Exact distinct-score calibration witness on product uniform data with `|y - x|`. -/
 theorem conformalUniformAbsResidual_exact_coverage (n : ℕ) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     let μ₀ := (TauCeti.Probability.uniformMeasure 0 1).prod (TauCeti.Probability.uniformMeasure 0 1)
@@ -751,6 +828,7 @@ theorem conformalUniformAbsResidual_exact_coverage (n : ℕ) {α : ℝ} (hα0 : 
   exact ⟨measureReal_mem_splitConformalRegion_eq hP hs hinj hα0 hα1,
     measureReal_mem_splitConformalRegion_ge hP hs hα0,
     measureReal_mem_splitConformalRegion_le hP hs hinj hα1⟩
+
 /-- Sharpness of permutation symmetry: `firstSamplePredictor` gives exact coverage `0` at `1/2`. -/
 theorem fullConformal_firstSamplePredictor_coverage_eq_zero :
     let μ₀ := (TauCeti.Probability.uniformMeasure 0 1).prod (TauCeti.Probability.uniformMeasure 0 1)
@@ -775,6 +853,7 @@ theorem fullConformal_firstSamplePredictor_coverage_eq_zero :
   rw [Measure.real, measure_mono_null hsub (((MeasureTheory.measurePreserving_piFinTwo
     (fun _ : Fin 2 ↦ μ₀)).measure_preimage hS.nullMeasurableSet).trans (uniformProd_pair_null hS
       fun a _ ↦ uniformMeasure_zero_one_singleton a.2)), ENNReal.toReal_zero]
+
 /-- Negative witness: non-symmetric rule violates `1 - α` coverage on exchangeable data. -/
 theorem exists_not_isPermSymmetric_fullConformal_coverage_lt :
     ∃ (P : Measure (Fin 2 → ℝ × ℝ)) (_ : IsProbabilityMeasure P)

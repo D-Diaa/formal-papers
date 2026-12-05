@@ -64,29 +64,37 @@ variable {R : Type*} [Semiring R] [Preorder R]
 def CoeffDom (A B : R⟦X⟧) : Prop := ∀ n : ℕ, B.coeff n ≤ A.coeff n
 
 theorem coeffDom_def (A B : R⟦X⟧) : CoeffDom A B = ∀ n : ℕ, B.coeff n ≤ A.coeff n := by rfl
+
 @[grind =] theorem coeffDom_iff {A B : R⟦X⟧} : CoeffDom A B ↔ ∀ n : ℕ, B.coeff n ≤ A.coeff n := by
   rfl
+
 @[simp] theorem coeffDom_refl (A : R⟦X⟧) : CoeffDom A A := fun _ ↦ le_rfl
 
 /-- Transitivity of `PowerSeries.CoeffDom`. -/
 theorem CoeffDom.trans {A B C : R⟦X⟧} (hAB : CoeffDom A B) (hBC : CoeffDom B C) :
     CoeffDom A C := fun n ↦ (hBC n).trans (hAB n)
+
 theorem coeffDom_zero_iff {A : R⟦X⟧} : CoeffDom A 0 ↔ ∀ n : ℕ, 0 ≤ A.coeff n := by
   simp [coeffDom_iff]
+
 @[simp, grind =] theorem coeffDom_C_iff {r s : R} : CoeffDom (C r) (C s) ↔ s ≤ r := by
   rw [coeffDom_iff]; refine ⟨fun h ↦ by simpa using h 0, fun h n ↦ ?_⟩
   cases n <;> [simpa using h; simp]
+
 /-- Every monomial $X^k$ coefficientwise dominates `0` when $0 \le 1$. -/
 theorem coeffDom_X_pow [ZeroLEOneClass R] (k : ℕ) : CoeffDom ((X : R⟦X⟧) ^ k) 0 := fun n ↦ by
   rw [map_zero, coeff_X_pow]; split_ifs <;> [exact zero_le_one; exact le_rfl]
+
 /-- The constant series `1` coefficientwise dominates `0` when $0 \le 1$. -/
 theorem coeffDom_one [ZeroLEOneClass R] : CoeffDom (1 : R⟦X⟧) 0 := by
   simpa using coeffDom_X_pow (R := R) 0
+
 @[simp, grind =] theorem coeffDom_X_pow_mul_iff (k : ℕ) {A B : R⟦X⟧} :
     CoeffDom (X ^ k * A) (X ^ k * B) ↔ CoeffDom A B := by
   rw [coeffDom_iff, coeffDom_iff]
   refine ⟨fun h n ↦ by simpa [coeff_X_pow_mul] using h (n + k), fun h m ↦ ?_⟩
   rw [coeff_X_pow_mul', coeff_X_pow_mul']; split_ifs <;> [exact h (m - k); exact le_rfl]
+
 /-- `PowerSeries.expand` preserves `CoeffDom`. -/
 theorem coeffDom_expand {S : Type*} [CommRing S] [Preorder S] (p : ℕ) (hp : p ≠ 0)
     {A B : S⟦X⟧} (h : CoeffDom A B) : CoeffDom (expand p hp A) (expand p hp B) := fun n ↦ by
@@ -106,10 +114,13 @@ variable {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedAddMonoid R]
 theorem CoeffDom.add {A₁ A₂ B₁ B₂ : R⟦X⟧} (h₁ : CoeffDom A₁ B₁) (h₂ : CoeffDom A₂ B₂) :
     CoeffDom (A₁ + A₂) (B₁ + B₂) :=
   fun n ↦ by simpa only [map_add] using add_le_add (h₁ n) (h₂ n)
+
 theorem coeffDom_add_of_nonneg_left {A B C : R⟦X⟧} (hAB : CoeffDom A B) (hC : CoeffDom C 0) :
     CoeffDom (C + A) B := by simpa using CoeffDom.add hC hAB
+
 theorem coeffDom_add_of_nonneg_right {A B C : R⟦X⟧} (hAB : CoeffDom A B) (hC : CoeffDom C 0) :
     CoeffDom (A + C) B := by simpa using CoeffDom.add hAB hC
+
 /-- Finite sums preserve `PowerSeries.CoeffDom`. -/
 theorem coeffDom_sum {ι : Type*} (s : Finset ι) {f g : ι → R⟦X⟧}
     (h : ∀ i ∈ s, CoeffDom (f i) (g i)) : CoeffDom (∑ i ∈ s, f i) (∑ i ∈ s, g i) := fun n ↦ by
@@ -127,11 +138,13 @@ theorem CoeffDom.mul_left_of_nonneg {C A B : R⟦X⟧} (hC : CoeffDom C 0) (hAB 
     CoeffDom (C * A) (C * B) := fun n ↦ by
   rw [coeff_mul, coeff_mul]
   exact Finset.sum_le_sum fun p _ ↦ mul_le_mul_of_nonneg_left (hAB p.2) (by simpa using hC p.1)
+
 /-- Multiplication on the right by a nonnegative-coefficient power series preserves `CoeffDom`. -/
 theorem CoeffDom.mul_right_of_nonneg {A B C : R⟦X⟧} (hAB : CoeffDom A B) (hC : CoeffDom C 0) :
     CoeffDom (A * C) (B * C) := fun n ↦ by
   rw [coeff_mul, coeff_mul]
   exact Finset.sum_le_sum fun p _ ↦ mul_le_mul_of_nonneg_right (hAB p.1) (by simpa using hC p.2)
+
 /-- Product of two nonnegative-coefficient power series has nonnegative coefficients. -/
 theorem CoeffDom.mul_nonneg {A B : R⟦X⟧} (hA : CoeffDom A 0) (hB : CoeffDom B 0) :
     CoeffDom (A * B) 0 := by simpa using hA.mul_left_of_nonneg hB
@@ -219,12 +232,16 @@ theorem intQBinom_of_nonneg_of_le (q : R) {m n : ℤ} (hn : 0 ≤ n) (hmn : n �
 
 @[simp, grind =] theorem intQBinom_eq_zero_of_neg_right (q : R) {m n : ℤ} (hn : n < 0) :
     intQBinom q m n = 0 := by rw [intQBinom_def, ite_eq_right (by omega)]
+
 @[simp, grind =] theorem intQBinom_eq_zero_of_lt (q : R) {m n : ℤ} (hmn : m < n) :
     intQBinom q m n = 0 := by rw [intQBinom_def, ite_eq_right (by omega)]
+
 @[simp, grind =] theorem intQBinom_eq_zero_of_neg_left (q : R) {m n : ℤ} (hm : m < 0) :
     intQBinom q m n = 0 := by rw [intQBinom_def, ite_eq_right (by omega)]
+
 @[simp, grind =] theorem intQBinom_zero_right_of_nonneg (q : R) {m : ℤ} (hm : 0 ≤ m) :
     intQBinom q m 0 = 1 := by simp [intQBinom_def, hm]
+
 @[simp, grind =] theorem intQBinom_self_of_nonneg (q : R) {m : ℤ} (hm : 0 ≤ m) :
     intQBinom q m m = 1 := by simp [intQBinom_def, hm]
 
@@ -315,6 +332,7 @@ theorem coeffDom_qInt_nonneg {q : R⟦X⟧} (hq : CoeffDom q 0) (n : ℕ) :
   | succ n ih =>
     rw [QAnalogue.qInt_succ]; exact coeffDom_add_of_nonneg_right ih
       (by simpa using coeffDom_prod_nonneg (Finset.range n) (f := fun _ ↦ q) fun _ _ ↦ hq)
+
 /-- Nonnegativity of `QAnalogue.qBinom q m n` when `CoeffDom q 0`. -/
 theorem coeffDom_qBinom_nonneg {q : R⟦X⟧} (hq : CoeffDom q 0) (m n : ℕ) :
     CoeffDom (QAnalogue.qBinom q m n) 0 := by
@@ -328,6 +346,7 @@ theorem coeffDom_qBinom_nonneg {q : R⟦X⟧} (hq : CoeffDom q 0) (m n : ℕ) :
       have hpow : CoeffDom (q ^ (n + 1)) 0 := by
         simpa using coeffDom_prod_nonneg (Finset.range (n + 1)) (f := fun _ ↦ q) fun _ _ ↦ hq
       exact coeffDom_add_of_nonneg_left (ih n) (hpow.mul_nonneg (ih (n + 1)))
+
 /-- Nonnegativity of `QAnalogue.intQBinom q m n` when `CoeffDom q 0`. -/
 theorem coeffDom_intQBinom_nonneg {q : R⟦X⟧} (hq : CoeffDom q 0) (m n : ℤ) :
     CoeffDom (QAnalogue.intQBinom q m n) 0 := by
@@ -347,6 +366,7 @@ noncomputable def qPochhammerInt (c : K) (d s : ℕ) (N : ℤ) : K⟦X⟧ :=
     Ring.inverse (∏ j ∈ Finset.range (-N).toNat,
       (1 - C c * X ^ ((d : ℤ) + (N + j) * (s : ℤ)).toNat))
   else 0
+
 theorem qPochhammerInt_def (c : K) (d s : ℕ) (N : ℤ) :
     qPochhammerInt c d s N =
       if 0 ≤ N then QAnalogue.qPochhammer (C c * X ^ d) (X ^ s) N.toNat
@@ -354,14 +374,18 @@ theorem qPochhammerInt_def (c : K) (d s : ℕ) (N : ℤ) :
         Ring.inverse (∏ j ∈ Finset.range (-N).toNat,
           (1 - C c * X ^ ((d : ℤ) + (N + j) * (s : ℤ)).toNat))
       else 0 := by rfl
+
 @[simp, grind =] theorem qPochhammerInt_natCast (c : K) (d s : ℕ) (n : ℕ) :
     qPochhammerInt c d s (n : ℤ) = QAnalogue.qPochhammer (C c * X ^ d) (X ^ s) n := by
   simp [qPochhammerInt_def]
+
 @[simp, grind =] theorem qPochhammerInt_zero (c : K) (d s : ℕ) :
     qPochhammerInt c d s 0 = 1 := by simpa using qPochhammerInt_natCast c d s 0
+
 theorem qPochhammerInt_of_nonneg (c : K) (d s : ℕ) {N : ℤ} (hN : 0 ≤ N) :
     qPochhammerInt c d s N = QAnalogue.qPochhammer (C c * X ^ d) (X ^ s) N.toNat := by
   simp [qPochhammerInt_def, hN]
+
 theorem qPochhammerInt_of_neg (c : K) (d s : ℕ) {N : ℤ} (hN : N < 0)
     (hd : 0 ≤ (d : ℤ) + N * (s : ℤ)) :
     qPochhammerInt c d s N =
@@ -474,6 +498,7 @@ theorem coeff_qPochhammerInfSeries (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) (n : 
     coeff n (qPochhammerInfSeries a s) =
       coeff n (QAnalogue.qPochhammer a (X ^ s) (n + 1)) := by
   rw [qPochhammerInfSeries_def, ite_eq_right (by omega), coeff_mk]
+
 theorem coeff_qPochhammerInfSeries_eq_of_lt (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) {n M : ℕ}
     (hM : n < M) :
     coeff n (qPochhammerInfSeries a s) = coeff n (QAnalogue.qPochhammer a (X ^ s) M) := by
@@ -483,21 +508,26 @@ theorem coeff_qPochhammerInfSeries_eq_of_lt (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤
   rw [sub_sub_cancel_left, ← pow_mul]
   have hle : n + 1 ≤ s * i := (by omega : n + 1 ≤ 1 * i).trans (Nat.mul_le_mul_right i hs)
   exact dvd_neg.mpr (dvd_mul_of_dvd_right (pow_dvd_pow (X : R⟦X⟧) hle) a)
+
 theorem X_pow_dvd_qPochhammerInfSeries_sub (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) {n M : ℕ}
     (hM : n < M) :
     X ^ (n + 1) ∣ qPochhammerInfSeries a s - QAnalogue.qPochhammer a (X ^ s) M := by
   rw [X_pow_dvd_iff]; intro k hk
   rw [map_sub, coeff_qPochhammerInfSeries_eq_of_lt a s hs (M := M) (by omega), sub_self]
+
 @[simp, grind =] theorem constantCoeff_qPochhammerInfSeries (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) :
     constantCoeff (qPochhammerInfSeries a s) = 1 - constantCoeff a := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_qPochhammerInfSeries a s hs,
     QAnalogue.qPochhammer_one, coeff_zero_eq_constantCoeff, map_sub, map_one]
+
 theorem constantCoeff_qPochhammerInfSeries_of_eq_zero {a : R⟦X⟧} (ha : constantCoeff a = 0)
     (s : ℕ) (hs : 1 ≤ s) : constantCoeff (qPochhammerInfSeries a s) = 1 := by
   rw [constantCoeff_qPochhammerInfSeries a s hs, ha, sub_zero]
+
 @[simp, grind =] theorem qPochhammerInfSeries_zero_left (s : ℕ) (hs : 1 ≤ s) :
     qPochhammerInfSeries (0 : R⟦X⟧) s = 1 := by
   ext n; rw [coeff_qPochhammerInfSeries _ s hs, QAnalogue.qPochhammer_def]; simp
+
 /-- Ring homomorphisms commute with `qPochhammerInfSeries`. -/
 theorem map_qPochhammerInfSeries {S : Type*} [CommRing S] (φ : R →+* S)
     (a : R⟦X⟧) (s : ℕ) :
@@ -516,26 +546,32 @@ theorem hasProd_qPochhammerInfSeries [TopologicalSpace R] (a : R⟦X⟧) (s : �
     rw [map_pow, constantCoeff_X, zero_pow (by omega)]
   simpa [qPochhammerInfSeries_def, show s ≠ 0 by omega, QAnalogue.qPochhammer_def] using
     hasProd_one_sub_mul_pow a hq
+
 theorem multipliable_qPochhammerInfSeries [TopologicalSpace R] (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) :
     Multipliable fun k : ℕ ↦ 1 - a * (X ^ s) ^ k :=
   (hasProd_qPochhammerInfSeries a s hs).multipliable
+
 theorem qPochhammerInfSeries_eq_tprod [TopologicalSpace R] [T2Space R]
     (a : R⟦X⟧) (s : ℕ) (hs : 1 ≤ s) :
     qPochhammerInfSeries a s = ∏' k : ℕ, (1 - a * (X ^ s) ^ k) :=
   (hasProd_qPochhammerInfSeries a s hs).tprod_eq.symm
+
 /-- Unit invertibility of `qPochhammerInfSeries a s` when `constantCoeff a = 0` and `1 ≤ s`. -/
 theorem isUnit_qPochhammerInfSeries {a : R⟦X⟧} (ha : constantCoeff a = 0) (s : ℕ) (hs : 1 ≤ s) :
     IsUnit (qPochhammerInfSeries a s) := by
   rw [isUnit_iff_constantCoeff, constantCoeff_qPochhammerInfSeries_of_eq_zero ha s hs]
   exact isUnit_one
+
 theorem mul_invOfUnit_qPochhammerInfSeries {a : R⟦X⟧} (ha : constantCoeff a = 0)
     (s : ℕ) (hs : 1 ≤ s) :
     qPochhammerInfSeries a s * (qPochhammerInfSeries a s).invOfUnit 1 = 1 :=
   mul_invOfUnit _ 1 (constantCoeff_qPochhammerInfSeries_of_eq_zero ha s hs)
+
 theorem invOfUnit_mul_qPochhammerInfSeries {a : R⟦X⟧} (ha : constantCoeff a = 0)
     (s : ℕ) (hs : 1 ≤ s) :
     (qPochhammerInfSeries a s).invOfUnit 1 * qPochhammerInfSeries a s = 1 :=
   invOfUnit_mul _ 1 (constantCoeff_qPochhammerInfSeries_of_eq_zero ha s hs)
+
 private lemma coeff_eq_of_X_pow_dvd_sub {f g : R⟦X⟧} {n : ℕ} (h : X ^ (n + 1) ∣ f - g) :
     coeff n f = coeff n g := by
   have h0 := X_pow_dvd_iff.mp h n (Nat.lt_succ_self n); rwa [map_sub, sub_eq_zero] at h0

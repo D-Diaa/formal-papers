@@ -89,7 +89,9 @@ def univIoc : ClosedBoundeds (Set.Ioc (0 : ℝ) 1) :=
 
 /-- Definitional unfolding of `Metric.ClosedBoundeds.univIoc`. -/
 lemma univIoc_def : (univIoc : Set (Set.Ioc (0 : ℝ) 1)) = Set.univ := rfl
+
 @[simp, grind =] lemma coe_univIoc : (univIoc : Set (Set.Ioc (0 : ℝ) 1)) = Set.univ := rfl
+
 @[simp] lemma mem_univIoc (x : Set.Ioc (0 : ℝ) 1) : x ∈ univIoc := trivial
 
 /-- The ambient set `Set.univ` is not compact in `Set.Ioc (0 : ℝ) 1`. -/
@@ -225,8 +227,10 @@ noncomputable def iocApprox (n : ℕ) : NonemptyCompacts (Set.Ioc (0 : ℝ) 1) :
 /-- Definitional unfolding of the carrier of `NonemptyCompacts.iocApprox`. -/
 lemma iocApprox_def (n : ℕ) : (iocApprox n : Set (Set.Ioc (0 : ℝ) 1)) =
     {y : Set.Ioc (0 : ℝ) 1 | 1 / ((n : ℝ) + 2) ≤ (y : ℝ)} := rfl
+
 @[simp, grind =] lemma coe_iocApprox (n : ℕ) : (iocApprox n : Set (Set.Ioc (0 : ℝ) 1)) =
     {y : Set.Ioc (0 : ℝ) 1 | 1 / ((n : ℝ) + 2) ≤ (y : ℝ)} := rfl
+
 @[simp, grind =] lemma mem_iocApprox_iff {n : ℕ} {y : Set.Ioc (0 : ℝ) 1} :
     y ∈ iocApprox n ↔ 1 / ((n : ℝ) + 2) ≤ (y : ℝ) := Iff.rfl
 
@@ -292,20 +296,25 @@ def toClosedBoundedsIsometryEquiv (X : Type*) [MetricSpace X] [CompactSpace X] :
 lemma toClosedBoundedsIsometryEquiv_def (X : Type*) [MetricSpace X] [CompactSpace X] :
     (toClosedBoundedsIsometryEquiv X : NonemptyCompacts X → Metric.ClosedBoundeds X) =
       toClosedBoundeds := rfl
+
 @[simp, grind =] lemma toClosedBoundedsIsometryEquiv_apply {X : Type*} [MetricSpace X]
     [CompactSpace X] (K : NonemptyCompacts X) :
     toClosedBoundedsIsometryEquiv X K = K.toClosedBoundeds := rfl
+
 @[simp, grind =] lemma toClosedBoundedsIsometryEquiv_symm_apply {X : Type*} [MetricSpace X]
     [CompactSpace X] (K : NonemptyCompacts X) :
     (toClosedBoundedsIsometryEquiv X).symm K.toClosedBoundeds = K :=
   (toClosedBoundedsIsometryEquiv X).symm_apply_apply K
+
 @[simp, grind =] lemma toClosedBoundeds_toClosedBoundedsIsometryEquiv_symm {X : Type*}
     [MetricSpace X] [CompactSpace X] (s : Metric.ClosedBoundeds X) :
     ((toClosedBoundedsIsometryEquiv X).symm s).toClosedBoundeds = s :=
   (toClosedBoundedsIsometryEquiv X).apply_symm_apply s
+
 @[simp, grind =] lemma coe_toClosedBoundedsIsometryEquiv_symm_apply {X : Type*} [MetricSpace X]
     [CompactSpace X] (s : Metric.ClosedBoundeds X) :
     (((toClosedBoundedsIsometryEquiv X).symm s : NonemptyCompacts X) : Set X) = s := rfl
+
 @[simp, grind =] lemma mem_toClosedBoundedsIsometryEquiv_symm_apply {X : Type*} [MetricSpace X]
     [CompactSpace X] {s : Metric.ClosedBoundeds X} {x : X} :
     x ∈ (toClosedBoundedsIsometryEquiv X).symm s ↔ x ∈ s := Iff.rfl
@@ -826,8 +835,11 @@ noncomputable def ostrowskiMisindexedOrbit : ℕ → ℝ
 lemma ostrowskiMisindexedOrbit_def (n : ℕ) :
     ostrowskiMisindexedOrbit n = match n with | 0 => 0 | 1 => 10 | m + 2 => 5 / (2 : ℝ) ^ m := by
   cases n with | zero => rfl | succ k => cases k <;> rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedOrbit_zero : ostrowskiMisindexedOrbit 0 = 0 := rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedOrbit_one : ostrowskiMisindexedOrbit 1 = 10 := rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedOrbit_add_two (m : ℕ) :
     ostrowskiMisindexedOrbit (m + 2) = 5 / (2 : ℝ) ^ m := rfl
 
@@ -840,8 +852,11 @@ noncomputable def ostrowskiMisindexedError : ℕ → ℝ
 lemma ostrowskiMisindexedError_def (n : ℕ) : ostrowskiMisindexedError n =
     match n with | 0 => 0 | 1 => 10 | m + 2 => 1 / (10 * ((m : ℝ) + 1)) := by
   cases n with | zero => rfl | succ k => cases k <;> rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedError_zero : ostrowskiMisindexedError 0 = 0 := rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedError_one : ostrowskiMisindexedError 1 = 10 := rfl
+
 @[simp, grind =] lemma ostrowskiMisindexedError_add_two (m : ℕ) :
     ostrowskiMisindexedError (m + 2) = 1 / (10 * ((m : ℝ) + 1)) := rfl
 

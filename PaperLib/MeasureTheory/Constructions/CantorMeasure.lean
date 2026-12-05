@@ -50,13 +50,17 @@ section CantorDimension
 
 /-- The Hausdorff dimension $\gamma = \log 2 / \log 3$ of the middle-thirds Cantor set. -/
 noncomputable def cantorDim : ℝ := Real.log 2 / Real.log 3
+
 /-- Definitional unfolding of `MeasureTheory.cantorDim`. -/
 theorem cantorDim_def : cantorDim = Real.log 2 / Real.log 3 := rfl
+
 /-- The Cantor dimension is strictly positive: $0 < \log 2 / \log 3$. -/
 theorem cantorDim_pos : 0 < cantorDim :=
   div_pos (Real.log_pos one_lt_two) (Real.log_pos (by norm_num))
+
 /-- The Cantor dimension is nonnegative. -/
 theorem cantorDim_nonneg : 0 ≤ cantorDim := cantorDim_pos.le
+
 /-- The Cantor dimension is strictly less than $1$: $\log 2 / \log 3 < 1$. -/
 theorem cantorDim_lt_one : cantorDim < 1 :=
   (div_lt_one (Real.log_pos (by norm_num))).mpr (Real.log_lt_log two_pos (by norm_num))
@@ -92,18 +96,22 @@ section CantorCylinders
 $w : \mathrm{Fin}\ n \to \mathrm{Bool}$. -/
 noncomputable def cantorWordVal {n : ℕ} (w : Fin n → Bool) : ℝ :=
   ∑ i : Fin n, (if w i then (2 : ℝ) else 0) / (3 : ℝ) ^ (i.1 + 1)
+
 /-- Definitional unfolding of `MeasureTheory.cantorWordVal`. -/
 theorem cantorWordVal_def {n : ℕ} (w : Fin n → Bool) :
     cantorWordVal w = ∑ i : Fin n, (if w i then (2 : ℝ) else 0) / (3 : ℝ) ^ (i.1 + 1) := rfl
+
 @[simp, grind =] theorem cantorWordVal_zero (w : Fin 0 → Bool) : cantorWordVal w = 0 := by
   simp [cantorWordVal]
 
 /-- Closed ternary cylinder $I_w = [\mathrm{val}(w), \mathrm{val}(w) + 3^{-n}]$ of level $n$. -/
 noncomputable def cantorCylinder {n : ℕ} (w : Fin n → Bool) : Set ℝ :=
   Set.Icc (cantorWordVal w) (cantorWordVal w + ((3 : ℝ) ^ n)⁻¹)
+
 /-- Definitional unfolding of `MeasureTheory.cantorCylinder`. -/
 theorem cantorCylinder_def {n : ℕ} (w : Fin n → Bool) :
     cantorCylinder w = Set.Icc (cantorWordVal w) (cantorWordVal w + ((3 : ℝ) ^ n)⁻¹) := rfl
+
 @[simp, grind =] theorem cantorCylinder_zero (w : Fin 0 → Bool) :
     cantorCylinder w = Set.Icc 0 1 := by simp [cantorCylinder]
 

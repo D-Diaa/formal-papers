@@ -103,6 +103,7 @@ def diamondClosureOperator : ClosureOperator A where
 /-- Pointwise action of `ModalAlgebra.diamondClosureOperator A` is `ModalAlgebra.diamond`. -/
 @[simp, grind =] lemma diamondClosureOperator_apply (a : A) :
     diamondClosureOperator A a = diamond a := rfl
+
 /-- An element `a : A` is closed for `diamondClosureOperator A` iff `diamond a = a`. -/
 @[simp, grind =] lemma diamondClosureOperator_isClosed_iff {a : A} :
     (diamondClosureOperator A).IsClosed a ↔ diamond a = a :=
@@ -312,10 +313,13 @@ theorem isOpenElem (a : OpenElem A) : IsOpenElem (a : A) := a.prop
 
 /-- Necessity fixes the underlying element of every `a : OpenElem A`. -/
 @[simp, grind =] lemma box_coe (a : OpenElem A) : box (a : A) = a := a.prop
+
 /-- Coercing `OpenElem.mk a ha` back to `A` returns `a`. -/
 @[simp, norm_cast] lemma coe_mk (a : A) (ha : IsOpenElem a) : (mk a ha : A) = a := rfl
+
 /-- Reconstructing an `OpenElem A` from its underlying value and proof yields itself. -/
 @[simp] lemma mk_coe (a : OpenElem A) : mk (a : A) a.prop = a := rfl
+
 /-- Injectivity of the coercion `OpenElem A → A` in `↔` form. -/
 @[simp, norm_cast, grind =] lemma coe_inj {a b : OpenElem A} : (a : A) = b ↔ a = b :=
   val_injective.eq_iff
@@ -325,19 +329,23 @@ instance instPartialOrder : PartialOrder (OpenElem A) := PartialOrder.lift val v
 
 /-- Order on `ModalAlgebra.OpenElem A` is inherited from `A`. -/
 @[simp, norm_cast, grind =] lemma coe_le_coe {a b : OpenElem A} : (a : A) ≤ b ↔ a ≤ b := Iff.rfl
+
 /-- Strict order on `ModalAlgebra.OpenElem A` is inherited from `A`. -/
 @[simp, norm_cast, grind =] lemma coe_lt_coe {a b : OpenElem A} : (a : A) < b ↔ a < b := Iff.rfl
 
 /-- Top element `⊤` of `ModalAlgebra.OpenElem A`. -/
 instance instTop : Top (OpenElem A) where top := mk ⊤ isOpenElem_top
+
 /-- Default `Inhabited` instance on `ModalAlgebra.OpenElem A` via `⊤`. -/
 instance instInhabited : Inhabited (OpenElem A) := ⟨⊤⟩
+
 /-- Binary meet `a ⊓ b` on `ModalAlgebra.OpenElem A`. -/
 instance instInf : Min (OpenElem A) where
   min a b := mk ((a : A) ⊓ b) (a.isOpenElem.inf b.isOpenElem)
 
 /-- Coercion of `⊤ : OpenElem A` to `A` is `⊤`. -/
 @[simp, norm_cast, grind =] lemma coe_top : ((⊤ : OpenElem A) : A) = ⊤ := rfl
+
 /-- Coercion of `a ⊓ b : OpenElem A` to `A` is `(a : A) ⊓ b`. -/
 @[simp, norm_cast, grind =] lemma coe_inf (a b : OpenElem A) :
     ((a ⊓ b : OpenElem A) : A) = (a : A) ⊓ b := rfl
@@ -350,13 +358,16 @@ variable {A : Type*} [ModalAlgebra A] [IsInteriorAlgebra A]
 
 /-- Bottom element `⊥` of `ModalAlgebra.OpenElem A` in an interior algebra. -/
 instance instBot : Bot (OpenElem A) where bot := mk ⊥ isOpenElem_bot
+
 /-- Binary join `a ⊔ b` on `ModalAlgebra.OpenElem A` in an interior algebra. -/
 instance instSup : Max (OpenElem A) where
   max a b := mk ((a : A) ⊔ b) (a.isOpenElem.sup b.isOpenElem)
+
 /-- McKinsey–Tarski Heyting implication $a \Rightarrow_{\mathcal{O}(A)} b \coloneqq
 \Box(a^{\mathrm{c}} \sqcup b)$ on `ModalAlgebra.OpenElem A`. -/
 instance instHImp : HImp (OpenElem A) where
   himp a b := mk (box ((a : A)ᶜ ⊔ b)) (isOpenElem_box _)
+
 /-- Pseudocomplement $\neg_{\mathcal{O}(A)} a \coloneqq \Box(a^{\mathrm{c}})$ on
 `ModalAlgebra.OpenElem A`. -/
 instance instCompl : Compl (OpenElem A) where
@@ -364,9 +375,11 @@ instance instCompl : Compl (OpenElem A) where
 
 /-- Coercion of `⊥ : OpenElem A` to `A` is `⊥`. -/
 @[simp, norm_cast, grind =] lemma coe_bot : ((⊥ : OpenElem A) : A) = ⊥ := rfl
+
 /-- Coercion of `a ⊔ b : OpenElem A` to `A` is `(a : A) ⊔ b`. -/
 @[simp, norm_cast, grind =] lemma coe_sup (a b : OpenElem A) :
     ((a ⊔ b : OpenElem A) : A) = (a : A) ⊔ b := rfl
+
 /-- Coercion of Heyting implication `a ⇨ b : OpenElem A` to `A` is `box ((a : A)ᶜ ⊔ b)`. -/
 @[simp, norm_cast, grind =] lemma coe_himp (a b : OpenElem A) :
     ((a ⇨ b : OpenElem A) : A) = box ((a : A)ᶜ ⊔ b) := rfl
@@ -422,16 +435,21 @@ theorem toOpenElem_def (a : A) : toOpenElem a = OpenElem.mk (box a) (isOpenElem_
 /-- Underlying element of `ModalAlgebra.toOpenElem a` in `A` is `box a`. -/
 @[simp, norm_cast, grind =] lemma coe_toOpenElem (a : A) :
     ((toOpenElem a : OpenElem A) : A) = box a := rfl
+
 /-- Applying `ModalAlgebra.toOpenElem` to a coerced `a : OpenElem A` returns `a`. -/
 @[simp, grind =] lemma toOpenElem_coe (a : OpenElem A) : toOpenElem (a : A) = a :=
   OpenElem.ext a.box_coe
+
 /-- `ModalAlgebra.toOpenElem` sends `⊤` to `⊤`. -/
 @[simp, grind =] lemma toOpenElem_top : toOpenElem (⊤ : A) = ⊤ := OpenElem.ext box_top
+
 /-- `ModalAlgebra.toOpenElem` sends `⊥` to `⊥`. -/
 @[simp, grind =] lemma toOpenElem_bot : toOpenElem (⊥ : A) = ⊥ := OpenElem.ext box_bot
+
 /-- `ModalAlgebra.toOpenElem` preserves binary meets `⊓`. -/
 @[simp, grind =] lemma toOpenElem_inf (a b : A) :
     toOpenElem (a ⊓ b) = toOpenElem a ⊓ toOpenElem b := OpenElem.ext (box_inf a b)
+
 /-- `ModalAlgebra.toOpenElem` absorbs an outer `box`. -/
 @[simp, grind =] lemma toOpenElem_box (a : A) : toOpenElem (box a) = toOpenElem a :=
   OpenElem.ext (box_box a)
@@ -557,16 +575,20 @@ def openElemOrderIso (e : ModalEquiv A B) :
 @[simp, norm_cast, grind =] lemma coe_openElemOrderIso_apply (e : ModalEquiv A B)
     (a : ModalAlgebra.OpenElem A) :
     ((e.openElemOrderIso a : ModalAlgebra.OpenElem B) : B) = e (a : A) := rfl
+
 /-- `ModalEquiv.openElemOrderIso` commutes with `symm`. -/
 @[simp, grind =] lemma openElemOrderIso_symm (e : ModalEquiv A B) :
     e.openElemOrderIso.symm = e.symm.openElemOrderIso := rfl
+
 /-- Underlying element of `e.openElemOrderIso.symm b` in `A` is `e.symm (b : B)`. -/
 @[norm_cast, grind =] lemma coe_openElemOrderIso_symm_apply (e : ModalEquiv A B)
     (b : ModalAlgebra.OpenElem B) :
     ((e.openElemOrderIso.symm b : ModalAlgebra.OpenElem A) : A) = e.symm (b : B) := rfl
+
 /-- `ModalEquiv.openElemOrderIso` sends `ModalEquiv.refl A` to `OrderIso.refl`. -/
 @[simp, grind =] lemma openElemOrderIso_refl :
     (ModalEquiv.refl A).openElemOrderIso = OrderIso.refl (ModalAlgebra.OpenElem A) := rfl
+
 /-- `ModalEquiv.openElemOrderIso` preserves composition `ModalEquiv.trans`. -/
 @[simp, grind =] lemma openElemOrderIso_trans (e₁ : ModalEquiv A B) (e₂ : ModalEquiv B C) :
     (e₁.trans e₂).openElemOrderIso = e₁.openElemOrderIso.trans e₂.openElemOrderIso := rfl

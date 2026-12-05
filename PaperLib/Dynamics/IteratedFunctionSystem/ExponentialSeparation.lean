@@ -39,11 +39,14 @@ namespace MeasureTheory
 /-- The $k$-th dyadic interval $[k \cdot 2^{-m}, (k + 1) \cdot 2^{-m})$ at scale $2^{-m}$. -/
 noncomputable def dyadicInterval (m : ℕ) (k : ℤ) : Set ℝ :=
   Set.Ico ((k : ℝ) * (2 : ℝ)⁻¹ ^ m) (((k : ℝ) + 1) * (2 : ℝ)⁻¹ ^ m)
+
 lemma dyadicInterval_def (m : ℕ) (k : ℤ) :
     dyadicInterval m k = Set.Ico ((k : ℝ) * (2 : ℝ)⁻¹ ^ m) (((k : ℝ) + 1) * (2 : ℝ)⁻¹ ^ m) := rfl
+
 @[simp, grind =] lemma mem_dyadicInterval_iff {m : ℕ} {k : ℤ} {x : ℝ} :
     x ∈ dyadicInterval m k ↔ (k : ℝ) * (2 : ℝ)⁻¹ ^ m ≤ x ∧ x < ((k : ℝ) + 1) * (2 : ℝ)⁻¹ ^ m :=
   Iff.rfl
+
 /-- Every dyadic interval is Borel measurable. -/
 lemma measurableSet_dyadicInterval (m : ℕ) (k : ℤ) : MeasurableSet (dyadicInterval m k) :=
   measurableSet_Ico
@@ -71,6 +74,7 @@ theorem iUnion_dyadicInterval (m : ℕ) : (⋃ k : ℤ, dyadicInterval m k) = Se
 /-- The level-$m$ dyadic $L^q$-moment sum $\sum_{k \in \mathbb{Z}} \mu(I_{m, k})^q$. -/
 noncomputable def dyadicLqSum (μ : Measure ℝ) (q : ℝ) (m : ℕ) : ℝ≥0∞ :=
   ∑' k : ℤ, (μ (dyadicInterval m k)) ^ q
+
 lemma dyadicLqSum_def (μ : Measure ℝ) (q : ℝ) (m : ℕ) :
     dyadicLqSum μ q m = ∑' k : ℤ, (μ (dyadicInterval m k)) ^ q := rfl
 
@@ -88,6 +92,7 @@ noncomputable def lqDim (μ : Measure ℝ) (q : ℝ) : ℝ≥0∞ :=
   Filter.liminf (fun m : ℕ ↦
     ENNReal.ofReal (-Real.log (dyadicLqSum μ q m).toReal / ((q - 1) * (m : ℝ) * Real.log 2)))
     Filter.atTop
+
 lemma lqDim_def (μ : Measure ℝ) (q : ℝ) :
     lqDim μ q = Filter.liminf (fun m : ℕ ↦
       ENNReal.ofReal (-Real.log (dyadicLqSum μ q m).toReal / ((q - 1) * (m : ℝ) * Real.log 2)))
@@ -106,18 +111,24 @@ the branch images $w_i(K)$ are pairwise disjoint. -/
 def SatisfiesSSC [TopologicalSpace X] (w : ι → X → X) (K : Set X) : Prop :=
   IsCompact K ∧ K.Nonempty ∧ (⋃ i : ι, w i '' K) = K ∧
     Pairwise fun i j : ι ↦ Disjoint (w i '' K) (w j '' K)
+
 lemma satisfiesSSC_def [TopologicalSpace X] (w : ι → X → X) (K : Set X) :
     SatisfiesSSC w K = (IsCompact K ∧ K.Nonempty ∧ (⋃ i : ι, w i '' K) = K ∧
       Pairwise fun i j : ι ↦ Disjoint (w i '' K) (w j '' K)) := rfl
+
 @[simp, grind =] lemma satisfiesSSC_iff [TopologicalSpace X] {w : ι → X → X} {K : Set X} :
     SatisfiesSSC w K ↔ IsCompact K ∧ K.Nonempty ∧ (⋃ i : ι, w i '' K) = K ∧
       Pairwise fun i j : ι ↦ Disjoint (w i '' K) (w j '' K) := Iff.rfl
+
 lemma SatisfiesSSC.isCompact [TopologicalSpace X] {w : ι → X → X} {K : Set X}
     (h : SatisfiesSSC w K) : IsCompact K := h.1
+
 lemma SatisfiesSSC.nonempty [TopologicalSpace X] {w : ι → X → X} {K : Set X}
     (h : SatisfiesSSC w K) : K.Nonempty := h.2.1
+
 lemma SatisfiesSSC.iUnion_image_eq [TopologicalSpace X] {w : ι → X → X} {K : Set X}
     (h : SatisfiesSSC w K) : (⋃ i : ι, w i '' K) = K := h.2.2.1
+
 lemma SatisfiesSSC.pairwise_disjoint [TopologicalSpace X] {w : ι → X → X} {K : Set X}
     (h : SatisfiesSSC w K) : Pairwise fun i j : ι ↦ Disjoint (w i '' K) (w j '' K) := h.2.2.2
 end StrongSeparationCondition
@@ -128,7 +139,9 @@ variable {ι : Type*}
 
 /-- The one-dimensional affine similarity IFS $f_i(x) = r_i x + t_i$ on $\mathbb{R}$. -/
 def affineSimIFS (r t : ι → ℝ) (i : ι) (x : ℝ) : ℝ := r i * x + t i
+
 lemma affineSimIFS_def (r t : ι → ℝ) : affineSimIFS r t = fun i x ↦ r i * x + t i := rfl
+
 @[simp, grind =] lemma affineSimIFS_apply (r t : ι → ℝ) (i : ι) (x : ℝ) :
     affineSimIFS r t i x = r i * x + t i := rfl
 
@@ -167,6 +180,7 @@ theorem dist_wordMap_affineSimIFS (r t : ι → ℝ) (w : Word ι) (x y : ℝ) :
 $\pi(\omega) = \sum_{n = 0}^{\infty} t_{\omega_n} \prod_{k < n} r_{\omega_k}$. -/
 noncomputable def affineSimCodingMap (r t : ι → ℝ) (ω : ℕ → ι) : ℝ :=
   ∑' n : ℕ, t (ω n) * ∏ k ∈ Finset.range n, r (ω k)
+
 lemma affineSimCodingMap_def (r t : ι → ℝ) (ω : ℕ → ι) :
     affineSimCodingMap r t ω = ∑' n : ℕ, t (ω n) * ∏ k ∈ Finset.range n, r (ω k) := rfl
 
@@ -415,6 +429,7 @@ theorem not_satisfiesSSC_halfContractionIFS (K : Set ℝ) : ¬ SatisfiesSSC half
 /-- Positive existential witness for `Dynamics.SatisfiesSSC` on $\mathbb{R}$. -/
 theorem exists_satisfiesSSC : ∃ (w : Fin 2 → ℝ → ℝ) (K : Set ℝ), SatisfiesSSC w K :=
   ⟨_, _, satisfiesSSC_cantorIFS⟩
+
 /-- Negative existential witness for `Dynamics.SatisfiesSSC` on $\mathbb{R}$. -/
 theorem exists_not_satisfiesSSC : ∃ (w : Fin 2 → ℝ → ℝ) (K : Set ℝ), ¬ SatisfiesSSC w K :=
   ⟨halfContractionIFS, Set.Icc 0 2, not_satisfiesSSC_halfContractionIFS (Set.Icc 0 2)⟩
@@ -431,6 +446,7 @@ noncomputable def similarityDim [Fintype ι] (r : ι → ℝ) : ℝ := by
   exact if h : (Finset.univ : Finset ι).Nonempty ∧ (∀ i, 0 < r i) ∧ (∀ i, r i < 1) then
     (existsUnique_similarityPressure_eq_one h.1 (fun i _ ↦ h.2.1 i) (fun i _ ↦ h.2.2 i)).choose
   else 0
+
 lemma similarityDim_def [Fintype ι] (r : ι → ℝ) :
     similarityDim r = by
       classical
@@ -496,13 +512,16 @@ otherwise. -/
 noncomputable def wordSepDist (r t : ι → ℝ) (u v : Word ι) : ℝ≥0∞ := by
   classical exact if wordProd r u = wordProd r v then
     ENNReal.ofReal |wordMap (affineSimIFS r t) u 0 - wordMap (affineSimIFS r t) v 0| else ⊤
+
 lemma wordSepDist_def (r t : ι → ℝ) (u v : Word ι) :
     wordSepDist r t u v = by
       classical exact if wordProd r u = wordProd r v then
         ENNReal.ofReal |wordMap (affineSimIFS r t) u 0 - wordMap (affineSimIFS r t) v 0|
       else ⊤ := rfl
+
 @[simp, grind =] lemma wordSepDist_self (r t : ι → ℝ) (u : Word ι) : wordSepDist r t u u = 0 := by
   classical simp [wordSepDist_def]
+
 lemma wordSepDist_comm (r t : ι → ℝ) (u v : Word ι) :
     wordSepDist r t u v = wordSepDist r t v u := by
   classical simp only [wordSepDist_def, eq_comm, abs_sub_comm]
@@ -511,10 +530,12 @@ lemma wordSepDist_comm (r t : ι → ℝ) (u v : Word ι) :
 noncomputable def escSeparation (r t : ι → ℝ) (n : ℕ) : ℝ≥0∞ :=
   ⨅ (u : Word ι) (_ : u.length = n) (v : Word ι) (_ : v.length = n) (_ : u ≠ v),
     wordSepDist r t u v
+
 lemma escSeparation_def (r t : ι → ℝ) (n : ℕ) :
     escSeparation r t n =
       ⨅ (u : Word ι) (_ : u.length = n) (v : Word ι) (_ : v.length = n) (_ : u ≠ v),
         wordSepDist r t u v := rfl
+
 lemma escSeparation_le_wordSepDist {r t : ι → ℝ} {n : ℕ} {u v : Word ι}
     (hu : u.length = n) (hv : v.length = n) (hne : u ≠ v) :
     escSeparation r t n ≤ wordSepDist r t u v :=
@@ -523,9 +544,11 @@ lemma escSeparation_le_wordSepDist {r t : ι → ℝ} {n : ℕ} {u v : Word ι}
 /-- Hochman's Exponential Separation Condition (ESC): $\Delta_n \ge C^n$ infinitely often. -/
 def SatisfiesESC (r t : ι → ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, ∃ n ≥ N, ENNReal.ofReal (C ^ n) ≤ escSeparation r t n
+
 lemma satisfiesESC_def (r t : ι → ℝ) :
     SatisfiesESC r t = (∃ C : ℝ, 0 < C ∧
       ∀ N : ℕ, ∃ n ≥ N, ENNReal.ofReal (C ^ n) ≤ escSeparation r t n) := rfl
+
 @[simp, grind =] lemma satisfiesESC_iff {r t : ι → ℝ} :
     SatisfiesESC r t ↔ ∃ C : ℝ, 0 < C ∧
       ∀ N : ℕ, ∃ n ≥ N, ENNReal.ofReal (C ^ n) ≤ escSeparation r t n := Iff.rfl
@@ -535,10 +558,12 @@ $f_u(0) = f_v(0)$. -/
 def HasExactOverlap (r t : ι → ℝ) : Prop :=
   ∃ (n : ℕ) (u v : Word ι), 1 ≤ n ∧ u.length = n ∧ v.length = n ∧ u ≠ v ∧
     wordProd r u = wordProd r v ∧ wordMap (affineSimIFS r t) u 0 = wordMap (affineSimIFS r t) v 0
+
 lemma hasExactOverlap_def (r t : ι → ℝ) :
     HasExactOverlap r t = (∃ (n : ℕ) (u v : Word ι), 1 ≤ n ∧ u.length = n ∧ v.length = n ∧
       u ≠ v ∧ wordProd r u = wordProd r v ∧
       wordMap (affineSimIFS r t) u 0 = wordMap (affineSimIFS r t) v 0) := rfl
+
 @[simp, grind =] lemma hasExactOverlap_iff {r t : ι → ℝ} :
     HasExactOverlap r t ↔ ∃ (n : ℕ) (u v : Word ι), 1 ≤ n ∧ u.length = n ∧ v.length = n ∧
       u ≠ v ∧ wordProd r u = wordProd r v ∧
@@ -573,21 +598,27 @@ $\mu = \sum_i p_i (f_i)_* \mu$. -/
 def IsAffineSelfSimilarMeasure [Fintype ι] (r t p : ι → ℝ) (μ : Measure ℝ) : Prop :=
   IsProbabilityMeasure μ ∧ (∀ i, 0 < p i) ∧ (∑ i, p i = 1) ∧
     μ = ∑ i : ι, ENNReal.ofReal (p i) • μ.map (affineSimIFS r t i)
+
 lemma isAffineSelfSimilarMeasure_def [Fintype ι] (r t p : ι → ℝ) (μ : Measure ℝ) :
     IsAffineSelfSimilarMeasure r t p μ =
       (IsProbabilityMeasure μ ∧ (∀ i, 0 < p i) ∧ (∑ i, p i = 1) ∧
         μ = ∑ i : ι, ENNReal.ofReal (p i) • μ.map (affineSimIFS r t i)) := rfl
+
 @[simp, grind =] lemma isAffineSelfSimilarMeasure_iff [Fintype ι] {r t p : ι → ℝ} {μ : Measure ℝ} :
     IsAffineSelfSimilarMeasure r t p μ ↔
       IsProbabilityMeasure μ ∧ (∀ i, 0 < p i) ∧ (∑ i, p i = 1) ∧
         μ = ∑ i : ι, ENNReal.ofReal (p i) • μ.map (affineSimIFS r t i) := Iff.rfl
+
 lemma IsAffineSelfSimilarMeasure.isProbabilityMeasure [Fintype ι]
     {r t p : ι → ℝ} {μ : Measure ℝ} (h : IsAffineSelfSimilarMeasure r t p μ) :
     IsProbabilityMeasure μ := h.1
+
 lemma IsAffineSelfSimilarMeasure.pos [Fintype ι] {r t p : ι → ℝ} {μ : Measure ℝ}
     (h : IsAffineSelfSimilarMeasure r t p μ) (i : ι) : 0 < p i := h.2.1 i
+
 lemma IsAffineSelfSimilarMeasure.sum_eq_one [Fintype ι] {r t p : ι → ℝ} {μ : Measure ℝ}
     (h : IsAffineSelfSimilarMeasure r t p μ) : ∑ i, p i = 1 := h.2.2.1
+
 lemma IsAffineSelfSimilarMeasure.eq_sum_map [Fintype ι] {r t p : ι → ℝ} {μ : Measure ℝ}
     (h : IsAffineSelfSimilarMeasure r t p μ) :
     μ = ∑ i : ι, ENNReal.ofReal (p i) • μ.map (affineSimIFS r t i) := h.2.2.2
@@ -596,6 +627,7 @@ lemma IsAffineSelfSimilarMeasure.eq_sum_map [Fintype ι] {r t p : ι → ℝ} {�
 noncomputable def bernoulliSymMeasure [Fintype ι] [MeasurableSpace ι] (p : ι → ℝ) :
     Measure (ℕ → ι) :=
   Measure.infinitePi fun _ : ℕ ↦ ∑ i : ι, ENNReal.ofReal (p i) • Measure.dirac i
+
 lemma bernoulliSymMeasure_def [Fintype ι] [MeasurableSpace ι] (p : ι → ℝ) :
     bernoulliSymMeasure p =
       Measure.infinitePi fun _ : ℕ ↦ ∑ i : ι, ENNReal.ofReal (p i) • Measure.dirac i := rfl
@@ -604,6 +636,7 @@ lemma bernoulliSymMeasure_def [Fintype ι] [MeasurableSpace ι] (p : ι → ℝ)
 noncomputable def bernoulliSelfSimilarMeasure [Fintype ι] [MeasurableSpace ι]
     (r t p : ι → ℝ) : Measure ℝ :=
   (bernoulliSymMeasure p).map (affineSimCodingMap r t)
+
 lemma bernoulliSelfSimilarMeasure_def [Fintype ι] [MeasurableSpace ι] (r t p : ι → ℝ) :
     bernoulliSelfSimilarMeasure r t p = (bernoulliSymMeasure p).map (affineSimCodingMap r t) := rfl
 
@@ -806,6 +839,7 @@ noncomputable def shmerkinTau [Fintype ι] (r p : ι → ℝ) (q : ℝ) : ℝ :=
     let _ : Nonempty ι := h.1
     (existsUnique_shmerkinTau h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2).choose
   else 0
+
 lemma shmerkinTau_def [Fintype ι] (r p : ι → ℝ) (q : ℝ) :
     shmerkinTau r p q = by
       classical
@@ -869,10 +903,14 @@ theorem shmerkinTau_of_similarityWeights [Fintype ι] [Nonempty ι] {r p : ι �
 
 /-- The 3-branch homogeneous translation family $(0, u, 1 - \rho)$ on $\mathrm{Fin}\,3$. -/
 def threeBranchTrans (ρ u : ℝ) : Fin 3 → ℝ | 0 => 0 | 1 => u | 2 => 1 - ρ
+
 lemma threeBranchTrans_def (ρ u : ℝ) :
     threeBranchTrans ρ u = fun i : Fin 3 ↦ match i with | 0 => 0 | 1 => u | 2 => 1 - ρ := rfl
+
 @[simp, grind =] lemma threeBranchTrans_zero (ρ u : ℝ) : threeBranchTrans ρ u 0 = 0 := rfl
+
 @[simp, grind =] lemma threeBranchTrans_one (ρ u : ℝ) : threeBranchTrans ρ u 1 = u := rfl
+
 @[simp, grind =] lemma threeBranchTrans_two (ρ u : ℝ) : threeBranchTrans ρ u 2 = 1 - ρ := rfl
 end SelfSimilarMeasuresAndTau
 

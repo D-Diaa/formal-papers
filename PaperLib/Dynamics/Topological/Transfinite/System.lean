@@ -42,8 +42,10 @@ variable {X : Type*}
 continuous and `seq` converges finitely to `f`. -/
 def IsTransfiniteSystem [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X) : Prop :=
   Continuous f ∧ IsFinitelyConvergent seq f
+
 lemma isTransfiniteSystem_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X) :
     IsTransfiniteSystem seq f = (Continuous f ∧ IsFinitelyConvergent seq f) := by rfl
+
 @[simp] lemma isTransfiniteSystem_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X} :
     IsTransfiniteSystem seq f ↔ Continuous f ∧ IsFinitelyConvergent seq f := by rfl
 
@@ -64,8 +66,10 @@ lemma isTransfiniteSystem_const [TopologicalSpace X] (c : X) :
 /-- A sequence `seq : ℕ → X → X` is *sequentially continuous* if every `seq n` is continuous. -/
 def IsSeqContinuousSeq [TopologicalSpace X] (seq : ℕ → X → X) : Prop :=
   ∀ n : ℕ, Continuous (seq n)
+
 lemma isSeqContinuousSeq_def [TopologicalSpace X] (seq : ℕ → X → X) :
     IsSeqContinuousSeq seq = ∀ n : ℕ, Continuous (seq n) := by rfl
+
 @[simp] lemma isSeqContinuousSeq_iff [TopologicalSpace X] {seq : ℕ → X → X} :
     IsSeqContinuousSeq seq ↔ ∀ n : ℕ, Continuous (seq n) := by rfl
 
@@ -73,8 +77,10 @@ lemma isSeqContinuousSeq_def [TopologicalSpace X] (seq : ℕ → X → X) :
 large `n`. -/
 def IsFiniteTransfiniteSeq (seq : ℕ → X → X) (f : X → X) : Prop :=
   ∃ N : ℕ, ∀ n : ℕ, N ≤ n → seq n = f
+
 lemma isFiniteTransfiniteSeq_def (seq : ℕ → X → X) (f : X → X) :
     IsFiniteTransfiniteSeq seq f = (∃ N : ℕ, ∀ n : ℕ, N ≤ n → seq n = f) := by rfl
+
 @[simp] lemma isFiniteTransfiniteSeq_iff {seq : ℕ → X → X} {f : X → X} :
     IsFiniteTransfiniteSeq seq f ↔ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → seq n = f := by rfl
 
@@ -169,10 +175,12 @@ def IsOpenTransfiniteOrbitUpTo (seq : ℕ → X → X) (f : X → X) (μ : Ordin
     Prop :=
   ∀ α β : Ordinal.{0}, α < β → β < μ → ∀ y z : X,
     transfiniteIterate seq f α x = some y → transfiniteIterate seq f β x = some z → y ≠ z
+
 lemma isOpenTransfiniteOrbitUpTo_def (seq : ℕ → X → X) (f : X → X) (μ : Ordinal.{0}) (x : X) :
     IsOpenTransfiniteOrbitUpTo seq f μ x = (∀ α β : Ordinal.{0}, α < β → β < μ → ∀ y z : X,
       transfiniteIterate seq f α x = some y →
       transfiniteIterate seq f β x = some z → y ≠ z) := by rfl
+
 @[simp] lemma isOpenTransfiniteOrbitUpTo_iff {seq : ℕ → X → X} {f : X → X} {μ : Ordinal.{0}}
     {x : X} : IsOpenTransfiniteOrbitUpTo seq f μ x ↔
       ∀ α β : Ordinal.{0}, α < β → β < μ → ∀ y z : X,
@@ -188,9 +196,11 @@ lemma IsOpenTransfiniteOrbitUpTo.mono {seq : ℕ → X → X} {f : X → X} {μ�
 /-- The transfinite orbit of `x` is *open* if it is `μ`-open for every `μ < ω₁`. -/
 def IsOpenTransfiniteOrbit (seq : ℕ → X → X) (f : X → X) (x : X) : Prop :=
   ∀ μ : Ordinal.{0}, μ < ω₁ → IsOpenTransfiniteOrbitUpTo seq f μ x
+
 lemma isOpenTransfiniteOrbit_def (seq : ℕ → X → X) (f : X → X) (x : X) :
     IsOpenTransfiniteOrbit seq f x =
       (∀ μ : Ordinal.{0}, μ < ω₁ → IsOpenTransfiniteOrbitUpTo seq f μ x) := by rfl
+
 @[simp] lemma isOpenTransfiniteOrbit_iff {seq : ℕ → X → X} {f : X → X} {x : X} :
     IsOpenTransfiniteOrbit seq f x ↔
       ∀ μ : Ordinal.{0}, μ < ω₁ → IsOpenTransfiniteOrbitUpTo seq f μ x := by rfl
@@ -227,9 +237,11 @@ ordinal `≥ ω` such that `{f}^β(x) = some x`. -/
 def IsTransfiniteCycleAt (seq : ℕ → X → X) (f : X → X) (x : X) (β : Ordinal.{0}) : Prop :=
   ω ≤ β ∧ β < ω₁ ∧ transfiniteIterate seq f β x = some x ∧
     ∀ η : Ordinal.{0}, ω ≤ η → η < β → transfiniteIterate seq f η x ≠ some x
+
 lemma isTransfiniteCycleAt_def (seq : ℕ → X → X) (f : X → X) (x : X) (β : Ordinal.{0}) :
     IsTransfiniteCycleAt seq f x β = (ω ≤ β ∧ β < ω₁ ∧ transfiniteIterate seq f β x = some x ∧
       ∀ η : Ordinal.{0}, ω ≤ η → η < β → transfiniteIterate seq f η x ≠ some x) := by rfl
+
 @[simp] lemma isTransfiniteCycleAt_iff {seq : ℕ → X → X} {f : X → X} {x : X} {β : Ordinal.{0}} :
     IsTransfiniteCycleAt seq f x β ↔ ω ≤ β ∧ β < ω₁ ∧ transfiniteIterate seq f β x = some x ∧
       ∀ η : Ordinal.{0}, ω ≤ η → η < β → transfiniteIterate seq f η x ≠ some x := by rfl
@@ -247,8 +259,10 @@ theorem IsTransfiniteCycleAt.unique_order {seq : ℕ → X → X} {f : X → X} 
 `insert x (transfiniteOrbitPrefix seq f β x)`. -/
 def transfiniteCycleSet (seq : ℕ → X → X) (f : X → X) (β : Ordinal.{0}) (x : X) : Set X :=
   insert x (transfiniteOrbitPrefix seq f β x)
+
 lemma transfiniteCycleSet_def (seq : ℕ → X → X) (f : X → X) (β : Ordinal.{0}) (x : X) :
     transfiniteCycleSet seq f β x = insert x (transfiniteOrbitPrefix seq f β x) := by rfl
+
 @[simp] lemma mem_transfiniteCycleSet_iff {seq : ℕ → X → X} {f : X → X} {β : Ordinal.{0}}
     {x y : X} :
     y ∈ transfiniteCycleSet seq f β x ↔ y = x ∨ y ∈ transfiniteOrbitPrefix seq f β x := by rfl
@@ -277,9 +291,11 @@ theorem mem_transfiniteCycleSet_iff_le {seq : ℕ → X → X} {f : X → X} {β
 `IsTransfiniteCycleAt seq f x β` and `C = transfiniteCycleSet seq f β x`. -/
 def IsTransfiniteCycle (seq : ℕ → X → X) (f : X → X) (C : Set X) (β : Ordinal.{0}) : Prop :=
   ∃ x : X, IsTransfiniteCycleAt seq f x β ∧ C = transfiniteCycleSet seq f β x
+
 lemma isTransfiniteCycle_def (seq : ℕ → X → X) (f : X → X) (C : Set X) (β : Ordinal.{0}) :
     IsTransfiniteCycle seq f C β =
       (∃ x : X, IsTransfiniteCycleAt seq f x β ∧ C = transfiniteCycleSet seq f β x) := by rfl
+
 @[simp] lemma isTransfiniteCycle_iff {seq : ℕ → X → X} {f : X → X} {C : Set X} {β : Ordinal.{0}} :
     IsTransfiniteCycle seq f C β ↔
       ∃ x : X, IsTransfiniteCycleAt seq f x β ∧ C = transfiniteCycleSet seq f β x := by rfl
@@ -289,10 +305,12 @@ which `C` is a transfinite cycle of `x`-order `η`. -/
 def IsLeastOrderTransfiniteCycle (seq : ℕ → X → X) (f : X → X) (C : Set X) (β : Ordinal.{0}) :
     Prop :=
   IsTransfiniteCycle seq f C β ∧ ∀ η : Ordinal.{0}, IsTransfiniteCycle seq f C η → β ≤ η
+
 lemma isLeastOrderTransfiniteCycle_def (seq : ℕ → X → X) (f : X → X) (C : Set X)
     (β : Ordinal.{0}) : IsLeastOrderTransfiniteCycle seq f C β =
       (IsTransfiniteCycle seq f C β ∧
         ∀ η : Ordinal.{0}, IsTransfiniteCycle seq f C η → β ≤ η) := by rfl
+
 @[simp] lemma isLeastOrderTransfiniteCycle_iff {seq : ℕ → X → X} {f : X → X} {C : Set X}
     {β : Ordinal.{0}} : IsLeastOrderTransfiniteCycle seq f C β ↔
       IsTransfiniteCycle seq f C β ∧
@@ -322,6 +340,7 @@ variable {X : Type*}
 /-- The ordinal degree `D(X, {f})` of a transfinite system: `⨆ x : X, D(x)`. -/
 noncomputable def systemDegree (seq : ℕ → X → X) (f : X → X) : Ordinal.{0} :=
   ⨆ x : X, pointDegree seq f x
+
 lemma systemDegree_def (seq : ℕ → X → X) (f : X → X) :
     systemDegree seq f = ⨆ x : X, pointDegree seq f x := by rfl
 
@@ -398,8 +417,10 @@ private lemma transfiniteIterate_isSome_of_le_uncond {seq : ℕ → X → X} {f 
 noncomputable def transfiniteRestriction (seq : ℕ → X → X) (f : X → X) (β : Ordinal.{0}) :
     transfiniteDomain seq f (β + 1) → X :=
   fun x ↦ (transfiniteIterate seq f β x.1).getD x.1
+
 lemma transfiniteRestriction_def (seq : ℕ → X → X) (f : X → X) (β : Ordinal.{0}) :
     transfiniteRestriction seq f β = fun x ↦ (transfiniteIterate seq f β x.1).getD x.1 := by rfl
+
 lemma transfiniteRestriction_apply (seq : ℕ → X → X) (f : X → X) (β : Ordinal.{0})
     (x : transfiniteDomain seq f (β + 1)) :
     transfiniteRestriction seq f β x = (transfiniteIterate seq f β x.1).getD x.1 := by rfl
@@ -451,10 +472,12 @@ def IsTransfiniteContinuousAt [TopologicalSpace X] (seq : ℕ → X → X) (f : 
     (μ : Ordinal.{0}) (x : X) : Prop :=
   ∀ β : Ordinal.{0}, β < μ → ∀ hx : x ∈ transfiniteDomain seq f (β + 1),
     ContinuousAt (transfiniteRestriction seq f β) ⟨x, hx⟩
+
 lemma isTransfiniteContinuousAt_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) (x : X) : IsTransfiniteContinuousAt seq f μ x =
       (∀ β : Ordinal.{0}, β < μ → ∀ hx : x ∈ transfiniteDomain seq f (β + 1),
         ContinuousAt (transfiniteRestriction seq f β) ⟨x, hx⟩) := by rfl
+
 @[simp] lemma isTransfiniteContinuousAt_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} {x : X} : IsTransfiniteContinuousAt seq f μ x ↔
       ∀ β : Ordinal.{0}, β < μ → ∀ hx : x ∈ transfiniteDomain seq f (β + 1),
@@ -464,9 +487,11 @@ lemma isTransfiniteContinuousAt_def [TopologicalSpace X] (seq : ℕ → X → X)
 def IsTransfiniteClosedSet [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X) (μ : Ordinal.{0})
     (S : Set X) : Prop :=
   ∀ β : Ordinal.{0}, β < μ → IsClosed (transfiniteImage seq f β (closure S))
+
 lemma isTransfiniteClosedSet_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) (S : Set X) : IsTransfiniteClosedSet seq f μ S =
       (∀ β : Ordinal.{0}, β < μ → IsClosed (transfiniteImage seq f β (closure S))) := by rfl
+
 @[simp] lemma isTransfiniteClosedSet_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} {S : Set X} : IsTransfiniteClosedSet seq f μ S ↔
       ∀ β : Ordinal.{0}, β < μ → IsClosed (transfiniteImage seq f β (closure S)) := by rfl
@@ -476,9 +501,11 @@ lemma isTransfiniteClosedSet_def [TopologicalSpace X] (seq : ℕ → X → X) (f
 def IsTransfiniteRegular [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop :=
   μ ≤ systemDegree seq f ∧ ∀ β : Ordinal.{0}, β < μ → Continuous (transfiniteRestriction seq f β)
+
 lemma isTransfiniteRegular_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteRegular seq f μ = (μ ≤ systemDegree seq f ∧
       ∀ β : Ordinal.{0}, β < μ → Continuous (transfiniteRestriction seq f β)) := by rfl
+
 @[simp] lemma isTransfiniteRegular_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteRegular seq f μ ↔ (μ ≤ systemDegree seq f ∧
       ∀ β : Ordinal.{0}, β < μ → Continuous (transfiniteRestriction seq f β)) := by rfl
@@ -494,9 +521,11 @@ theorem IsTransfiniteRegular.isTransfiniteContinuousAt [TopologicalSpace X] {seq
 def IsTransfiniteClosedMap [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop :=
   ∀ β : Ordinal.{0}, β < μ → IsClosedMap (transfiniteRestriction seq f β)
+
 lemma isTransfiniteClosedMap_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteClosedMap seq f μ =
       (∀ β : Ordinal.{0}, β < μ → IsClosedMap (transfiniteRestriction seq f β)) := by rfl
+
 @[simp] lemma isTransfiniteClosedMap_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteClosedMap seq f μ ↔
       ∀ β : Ordinal.{0}, β < μ → IsClosedMap (transfiniteRestriction seq f β) := by rfl
@@ -524,9 +553,11 @@ theorem isTransfiniteClosedMap_iff_forall_isTransfiniteClosedSet [TopologicalSpa
 /-- A sequence `(seq, f)` is *`μ`-normal* if it is both `μ`-regular and `μ`-closed. -/
 def IsTransfiniteNormal [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop := IsTransfiniteRegular seq f μ ∧ IsTransfiniteClosedMap seq f μ
+
 lemma isTransfiniteNormal_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteNormal seq f μ =
       (IsTransfiniteRegular seq f μ ∧ IsTransfiniteClosedMap seq f μ) := by rfl
+
 @[simp] lemma isTransfiniteNormal_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteNormal seq f μ ↔
       IsTransfiniteRegular seq f μ ∧ IsTransfiniteClosedMap seq f μ := by rfl
@@ -536,9 +567,11 @@ is a Baire space. -/
 def IsTransfiniteStarRegular [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop :=
   IsTransfiniteRegular seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)
+
 lemma isTransfiniteStarRegular_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteStarRegular seq f μ =
       (IsTransfiniteRegular seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)) := by rfl
+
 @[simp] lemma isTransfiniteStarRegular_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteStarRegular seq f μ ↔
       IsTransfiniteRegular seq f μ ∧ BaireSpace (transfiniteDomain seq f μ) := by rfl
@@ -548,9 +581,11 @@ a Baire space. -/
 def IsTransfiniteStarClosed [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop :=
   IsTransfiniteClosedMap seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)
+
 lemma isTransfiniteStarClosed_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteStarClosed seq f μ =
       (IsTransfiniteClosedMap seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)) := by rfl
+
 @[simp] lemma isTransfiniteStarClosed_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteStarClosed seq f μ ↔
       IsTransfiniteClosedMap seq f μ ∧ BaireSpace (transfiniteDomain seq f μ) := by rfl
@@ -560,9 +595,11 @@ a Baire space. -/
 def IsTransfiniteStarNormal [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : Prop :=
   IsTransfiniteNormal seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)
+
 lemma isTransfiniteStarNormal_def [TopologicalSpace X] (seq : ℕ → X → X) (f : X → X)
     (μ : Ordinal.{0}) : IsTransfiniteStarNormal seq f μ =
       (IsTransfiniteNormal seq f μ ∧ BaireSpace (transfiniteDomain seq f μ)) := by rfl
+
 @[simp] lemma isTransfiniteStarNormal_iff [TopologicalSpace X] {seq : ℕ → X → X} {f : X → X}
     {μ : Ordinal.{0}} : IsTransfiniteStarNormal seq f μ ↔
       IsTransfiniteNormal seq f μ ∧ BaireSpace (transfiniteDomain seq f μ) := by rfl

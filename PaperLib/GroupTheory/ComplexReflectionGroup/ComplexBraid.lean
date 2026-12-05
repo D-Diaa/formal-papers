@@ -57,6 +57,7 @@ private lemma mem_and_mem_of_add_smul_mem {K E : Type*} [DivisionRing K] [AddCom
       rw [sub_smul]; simpa [add_sub_add_left_eq_sub] using p.sub_mem h₁ h₂
     simpa [smul_smul, inv_mul_cancel₀ (sub_ne_zero.mpr hc)] using p.smul_mem (c₁ - c₂)⁻¹ hsub
   exact ⟨hd, by simpa using p.sub_mem h₁ (p.smul_mem c₁ hd)⟩
+
 private lemma exists_notMem_biUnion_of_ne_top {K E : Type*} [DivisionRing K] [Infinite K]
     [AddCommGroup E] [Module K E] {S : Set (Submodule K E)} (hfin : S.Finite)
     (hproper : ∀ p ∈ S, p ≠ ⊤) : ∃ v : E, ∀ p ∈ S, v ∉ p := by
@@ -77,6 +78,7 @@ private lemma exists_notMem_biUnion_of_ne_top {K E : Type*} [DivisionRing K] [In
     exact ⟨x + c • d, fun p hp ↦ (Set.mem_insert_iff.mp hp).elim
       (fun heq hmem ↦ hc (Or.inl (heq ▸ hmem)))
       (fun hpT hmem ↦ hc (Or.inr (Set.mem_biUnion hpT hmem)))⟩
+
 private lemma joinedIn_compl_finite_zero_one {F : Set ℂ} (hF : F.Finite)
     (h0 : (0 : ℂ) ∉ F) (h1 : (1 : ℂ) ∉ F) : JoinedIn Fᶜ (0 : ℂ) (1 : ℂ) := by
   obtain ⟨r, hr⟩ := (hF.image (fun z : ℂ ↦ z.im / (z.re * (1 - z.re)))).infinite_compl.nonempty
@@ -93,6 +95,7 @@ private lemma joinedIn_compl_finite_zero_one {F : Set ℂ} (hF : F.Finite)
       have hre : (γ t).re = (t : ℝ) := by simp [γ]
       have him : (γ t).im = r * ((t : ℝ) * (1 - (t : ℝ))) := by simp [γ, mul_assoc]
       dsimp only; rw [hre, him, mul_div_cancel_right₀ r ht]⟩
+
 private lemma fundamentalGroupMulEquivOfPath_trans {X : Type*} [TopologicalSpace X]
     {a b c : X} (p : Path a b) (q : Path b c) :
     FundamentalGroup.fundamentalGroupMulEquivOfPath (p.trans q) =
@@ -105,6 +108,7 @@ private lemma fundamentalGroupMulEquivOfPath_trans {X : Type*} [TopologicalSpace
         ((Groupoid.isoEquivHom (FundamentalGroupoid.mk b)
           (FundamentalGroupoid.mk c)).symm ⟦q⟧) := Iso.ext (Path.Homotopic.Quotient.mk_trans p q)
   exact (congr_arg (fun α ↦ α.conj g) h).trans (Iso.trans_conj _ _ g)
+
 private lemma fundamentalGroupMulEquivOfPath_symm {X : Type*} [TopologicalSpace X]
     {a b : X} (p : Path a b) :
     (FundamentalGroup.fundamentalGroupMulEquivOfPath p).symm =
@@ -124,10 +128,13 @@ section HyperplaneComplement
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] (W : Subgroup (V ≃ₗ[ℂ] V))
 /-- The hyperplane arrangement complement $X(W) = V \setminus \bigcup_{H \in \mathcal{A}(W)} H$. -/
 def hyperplaneComplement : Set V := {v : V | ∀ H ∈ W.reflectingHyperplanes, v ∉ H}
+
 theorem hyperplaneComplement_def :
     W.hyperplaneComplement = {v : V | ∀ H ∈ W.reflectingHyperplanes, v ∉ H} := rfl
+
 @[simp, grind =] theorem mem_hyperplaneComplement_iff {W : Subgroup (V ≃ₗ[ℂ] V)} {v : V} :
     v ∈ W.hyperplaneComplement ↔ ∀ H ∈ W.reflectingHyperplanes, v ∉ H := Iff.rfl
+
 /-- Action of $w \in W$ on $V$ preserves membership in `W.hyperplaneComplement`. -/
 @[grind =] theorem smul_mem_hyperplaneComplement_iff (w : W) (v : V) :
     w • v ∈ W.hyperplaneComplement ↔ v ∈ W.hyperplaneComplement := by
@@ -136,42 +143,54 @@ theorem hyperplaneComplement_def :
   have hmem : w.1⁻¹ (w.1 v) ∈ H.map w.1⁻¹.toLinearMap := ⟨w.1 v, hwv, rfl⟩
   exact hv (H.map w.1⁻¹.toLinearMap) (W.map_mem_reflectingHyperplanes (W.inv_mem w.2) hH)
     (by simpa using hmem)
+
 /-- Restricted group action of $W$ on $X(W)$. -/
 instance instMulActionHyperplaneComplement : MulAction W W.hyperplaneComplement where
   smul w x := ⟨w • x.1, (W.smul_mem_hyperplaneComplement_iff w x.1).mpr x.2⟩
   one_smul x := Subtype.ext (one_smul W x.1)
   mul_smul g h x := Subtype.ext (mul_smul g h x.1)
+
 /-- On finite-dimensional $V$, $W$ acts continuously on $X(W)$. -/
 instance instContinuousConstSMulHyperplaneComplement [FiniteDimensional ℂ V] :
     ContinuousConstSMul W W.hyperplaneComplement :=
   ⟨fun w ↦ Continuous.subtype_mk
     (w.1.toLinearMap.continuous_of_finiteDimensional.comp continuous_subtype_val) _⟩
+
 /-- The orbit quotient space $X(W)/W$. -/
 def orbitComplement : Type _ := MulAction.orbitRel.Quotient W W.hyperplaneComplement
+
 /-- Quotient topology on `W.orbitComplement`. -/
 instance instTopologicalSpaceOrbitComplement : TopologicalSpace W.orbitComplement :=
   inferInstanceAs (TopologicalSpace (MulAction.orbitRel.Quotient W W.hyperplaneComplement))
+
 /-- Canonical quotient projection $q_W : X(W) \to X(W)/W$. -/
 def orbitComplementMk : W.hyperplaneComplement → W.orbitComplement := Quotient.mk _
+
 theorem continuous_orbitComplementMk : Continuous W.orbitComplementMk := continuous_quot_mk
+
 @[simp] theorem orbitComplementMk_smul (w : W) (x : W.hyperplaneComplement) :
     W.orbitComplementMk (w • x) = W.orbitComplementMk x := Quotient.sound ⟨w, rfl⟩
+
 theorem isOpenQuotientMap_orbitComplementMk [ContinuousConstSMul W W.hyperplaneComplement] :
     IsOpenQuotientMap W.orbitComplementMk := MulAction.isOpenQuotientMap_quotientMk
 section FiniteGroup
 variable [Finite W]
 theorem finite_reflectingHyperplanes : W.reflectingHyperplanes.Finite := by
   rw [W.reflectingHyperplanes_eq_linearRepresentation]; exact Finset.finite_toSet _
+
 /-- For finite $W \le \mathrm{GL}_{\mathbb{C}}(V)$, $X(W)$ is nonempty. -/
 theorem nonempty_hyperplaneComplement : W.hyperplaneComplement.Nonempty :=
   exists_notMem_biUnion_of_ne_top W.finite_reflectingHyperplanes
     fun _ hH htop ↦ W.top_notMem_reflectingHyperplanes (htop ▸ hH)
+
 /-- Nonemptiness of `W.hyperplaneComplement` for finite $W$. -/
 instance instNonemptyHyperplaneComplement : Nonempty W.hyperplaneComplement :=
   W.nonempty_hyperplaneComplement.to_subtype
+
 /-- Nonemptiness of `W.orbitComplement` for finite $W$. -/
 instance instNonemptyOrbitComplement : Nonempty W.orbitComplement :=
   ⟨W.orbitComplementMk (Classical.arbitrary W.hyperplaneComplement)⟩
+
 /-- On finite-dimensional $V$, $X(W)$ is open in $V$ for finite $W$. -/
 theorem isOpen_hyperplaneComplement [FiniteDimensional ℂ V] : IsOpen W.hyperplaneComplement := by
   have heq : W.hyperplaneComplement = (⋃ H ∈ W.reflectingHyperplanes, (H : Set V))ᶜ := by
@@ -179,6 +198,7 @@ theorem isOpen_hyperplaneComplement [FiniteDimensional ℂ V] : IsOpen W.hyperpl
       SetLike.mem_coe, not_exists]
   rw [heq]; exact (W.finite_reflectingHyperplanes.isClosed_biUnion
     fun H _ ↦ H.isClosed_of_finiteDimensional).isOpen_compl
+
 /-- For finite $W \le \mathrm{GL}_{\mathbb{C}}(V)$, $X(W)$ is path-connected. -/
 theorem isPathConnected_hyperplaneComplement : IsPathConnected W.hyperplaneComplement := by
   classical
@@ -198,9 +218,11 @@ theorem isPathConnected_hyperplaneComplement : IsPathConnected W.hyperplaneCompl
   exact ⟨⟨⟨fun t ↦ φ (γ t),
       (continuous_const.add (continuous_id.smul continuous_const)).comp γ.continuous⟩,
     by simp [φ], by simp [φ]⟩, fun t H hH hmem ↦ hγ t (Set.mem_biUnion hH hmem)⟩
+
 /-- Path-connected space structure on `W.hyperplaneComplement` for finite $W$. -/
 instance instPathConnectedSpaceHyperplaneComplement : PathConnectedSpace W.hyperplaneComplement :=
   isPathConnected_iff_pathConnectedSpace.mp W.isPathConnected_hyperplaneComplement
+
 /-- For finite $W \le \mathrm{GL}_{\mathbb{C}}(V)$, $X(W)/W$ is path-connected. -/
 instance instPathConnectedSpaceOrbitComplement : PathConnectedSpace W.orbitComplement :=
   Quotient.instPathConnectedSpace
@@ -222,24 +244,29 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 /-- The complex braid group $B(W, x_0) = \pi_1(X(W)/W, \bar{x}_0)$. -/
 abbrev ComplexBraidGroup (W : Subgroup (V ≃ₗ[ℂ] V)) (x₀ : W.hyperplaneComplement) : Type _ :=
   FundamentalGroup W.orbitComplement (W.orbitComplementMk x₀)
+
 /-- Basepoint-change isomorphism $B(W, x_0) \simeq_* B(W, x_1)$ along $p : x_0 \leadsto x_1$. -/
 noncomputable def complexBraidMulEquivOfPath {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ : W.hyperplaneComplement} (p : Path x₀ x₁) :
     ComplexBraidGroup W x₀ ≃* ComplexBraidGroup W x₁ :=
   FundamentalGroup.fundamentalGroupMulEquivOfPath (p.map W.continuous_orbitComplementMk)
+
 @[simp] theorem complexBraidMulEquivOfPath_refl {W : Subgroup (V ≃ₗ[ℂ] V)}
     (x₀ : W.hyperplaneComplement) :
     complexBraidMulEquivOfPath (Path.refl x₀) = MulEquiv.refl (ComplexBraidGroup W x₀) := by
   ext g : 1; exact Iso.refl_conj g
+
 theorem complexBraidMulEquivOfPath_trans {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ x₂ : W.hyperplaneComplement} (p : Path x₀ x₁) (q : Path x₁ x₂) :
     complexBraidMulEquivOfPath (p.trans q) =
       (complexBraidMulEquivOfPath p).trans (complexBraidMulEquivOfPath q) := by
   simp only [complexBraidMulEquivOfPath, Path.map_trans, fundamentalGroupMulEquivOfPath_trans]
+
 @[simp] theorem complexBraidMulEquivOfPath_symm {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ : W.hyperplaneComplement} (p : Path x₀ x₁) :
     (complexBraidMulEquivOfPath p).symm = complexBraidMulEquivOfPath p.symm := by
   simp only [complexBraidMulEquivOfPath, fundamentalGroupMulEquivOfPath_symm, Path.map_symm]
+
 /-- Basepoint-change isomorphism $B(W, x_0) \simeq_* B(W, x_1)$ for finite $W$. -/
 noncomputable def complexBraidMulEquiv (W : Subgroup (V ≃ₗ[ℂ] V)) [Finite W]
     (x₀ x₁ : W.hyperplaneComplement) : ComplexBraidGroup W x₀ ≃* ComplexBraidGroup W x₁ :=
@@ -265,9 +292,11 @@ def hyperplaneStabilizer (W : Subgroup (V ≃ₗ[ℂ] V)) (H : Submodule ℂ V) 
   inv_mem' {g} := fun ⟨hgW, hgH⟩ ↦
     ⟨W.inv_mem hgW, fun x hx ↦ LinearMap.mem_fixedSubmodule_iff.mpr <| by
       simpa using congr_arg g.symm (LinearMap.mem_fixedSubmodule_iff.mp (hgH hx)).symm⟩
+
 @[simp, grind =] theorem mem_hyperplaneStabilizer_iff {W : Subgroup (V ≃ₗ[ℂ] V)}
     {H : Submodule ℂ V} {w : V ≃ₗ[ℂ] V} :
     w ∈ W.hyperplaneStabilizer H ↔ w ∈ W ∧ H ≤ (w : V →ₗ[ℂ] V).fixedSubmodule := Iff.rfl
+
 /-- Conjugation by $w \in W$ maps $W_H$ onto $W_{w(H)}$. -/
 theorem map_conj_hyperplaneStabilizer {W : Subgroup (V ≃ₗ[ℂ] V)} {w : V ≃ₗ[ℂ] V} (hw : w ∈ W)
     (H : Submodule ℂ V) :
@@ -287,35 +316,44 @@ theorem map_conj_hyperplaneStabilizer {W : Subgroup (V ≃ₗ[ℂ] V)} {w : V �
     have hgwx : g (w x) = w x :=
       LinearMap.mem_fixedSubmodule_iff.mp (hgH (Submodule.mem_map_of_mem hx))
     change w.symm (g (w x)) = x; rw [hgwx, w.symm_apply_apply]
+
 /-- Distinguished reflection: $s \in \mathcal{R}(W)$ of finite order with $\langle s \rangle =
 W_{V^s}$ and $\det(s) = e^{2\pi i / \mathrm{ord}(s)}$. -/
 def IsDistinguishedReflection (W : Subgroup (V ≃ₗ[ℂ] V)) (s : V ≃ₗ[ℂ] V) : Prop :=
   s ∈ W.reflections ∧ IsOfFinOrder s ∧
     Subgroup.zpowers s = W.hyperplaneStabilizer (s : V →ₗ[ℂ] V).fixedSubmodule ∧
     LinearMap.det (s : V →ₗ[ℂ] V) = ComplexReflectionGroup.primRootComplex (orderOf s)
+
 @[grind =] theorem isDistinguishedReflection_iff {W : Subgroup (V ≃ₗ[ℂ] V)} {s : V ≃ₗ[ℂ] V} :
     W.IsDistinguishedReflection s ↔ s ∈ W.reflections ∧ IsOfFinOrder s ∧
       Subgroup.zpowers s = W.hyperplaneStabilizer (s : V →ₗ[ℂ] V).fixedSubmodule ∧
       LinearMap.det (s : V →ₗ[ℂ] V) = ComplexReflectionGroup.primRootComplex (orderOf s) := Iff.rfl
+
 /-- The set $\mathcal{R}^*(W)$ of distinguished reflections of $W$. -/
 def distinguishedReflections (W : Subgroup (V ≃ₗ[ℂ] V)) : Set (V ≃ₗ[ℂ] V) :=
   {s | W.IsDistinguishedReflection s}
+
 @[simp, grind =] theorem mem_distinguishedReflections_iff {W : Subgroup (V ≃ₗ[ℂ] V)}
     {s : V ≃ₗ[ℂ] V} : s ∈ W.distinguishedReflections ↔ W.IsDistinguishedReflection s := Iff.rfl
 
 namespace IsDistinguishedReflection
 variable {W : Subgroup (V ≃ₗ[ℂ] V)} {s : V ≃ₗ[ℂ] V}
 theorem mem (hs : W.IsDistinguishedReflection s) : s ∈ W := (mem_reflections_iff.mp hs.1).1
+
 theorem isReflection (hs : W.IsDistinguishedReflection s) : s.IsReflection :=
   (mem_reflections_iff.mp hs.1).2
+
 theorem zpowers_eq (hs : W.IsDistinguishedReflection s) :
     Subgroup.zpowers s = W.hyperplaneStabilizer (s : V →ₗ[ℂ] V).fixedSubmodule := hs.2.2.1
+
 theorem det_eq (hs : W.IsDistinguishedReflection s) :
     LinearMap.det (s : V →ₗ[ℂ] V) = ComplexReflectionGroup.primRootComplex (orderOf s) := hs.2.2.2
+
 /-- Every distinguished reflection has multiplicative order at least $2$. -/
 theorem two_le_orderOf (hs : W.IsDistinguishedReflection s) : 2 ≤ orderOf s := by
   have := hs.2.1.orderOf_pos
   have : orderOf s ≠ 1 := fun h1 ↦ hs.isReflection.ne_one (orderOf_eq_one_iff.mp h1); omega
+
 /-- Existence of $s \in \mathcal{R}^*(W)$ forces $\dim_{\mathbb{C}} V < \infty$. -/
 theorem finiteDimensional (hs : W.IsDistinguishedReflection s) : FiniteDimensional ℂ V := by
   have h2 := hs.two_le_orderOf
@@ -325,6 +363,7 @@ theorem finiteDimensional (hs : W.IsDistinguishedReflection s) : FiniteDimension
   · rcases H with ⟨_, ⟨b⟩⟩; exact Module.Finite.of_basis b
   · classical exact False.elim <| hdet_ne <|
       LinearMap.det_cases (P := (· = 1)) (s : V →ₗ[ℂ] V) (fun t b ↦ False.elim (H ⟨t, ⟨b⟩⟩)) rfl
+
 /-- For $s \in \mathcal{R}^*(W)$, $V = V^s \oplus \mathrm{im}(\mathrm{id}_V - s)$. -/
 theorem isCompl_fixedSubmodule_range (hs : W.IsDistinguishedReflection s) :
     IsCompl (s : V →ₗ[ℂ] V).fixedSubmodule (LinearMap.range (LinearMap.id - s.toLinearMap)) := by
@@ -352,6 +391,7 @@ theorem isCompl_fixedSubmodule_range (hs : W.IsDistinguishedReflection s) :
   have hker := s.fixedSubmodule_eq_ker_id_sub ▸
     LinearMap.finrank_range_add_finrank_ker (LinearMap.id - s.toLinearMap)
   change Module.finrank ℂ L + Module.finrank ℂ H = Module.finrank ℂ V at hker; omega
+
 /-- Action of $s \in \mathcal{R}^*(W)$ on $\mathrm{im}(\mathrm{id}_V - s)$ by
 $e^{2\pi i / o(s)}$. -/
 theorem apply_eq_primRootComplex_smul (hs : W.IsDistinguishedReflection s) {y : V}
@@ -378,6 +418,7 @@ theorem apply_eq_primRootComplex_smul (hs : W.IsDistinguishedReflection s) {y : 
     rw [LinearEquiv.symm_symm, hprod, LinearMap.det_prodMap, LinearMap.det_id, one_mul,
       LinearMap.det_smul, LinearMap.det_id, mul_one, hL_fin1, pow_one] at hconj; exact hconj.symm
   rw [← hdet_c.symm.trans hs.det_eq]; exact hs_on_L ⟨y, hy⟩
+
 /-- Conjugation by $w \in W$ preserves `IsDistinguishedReflection`. -/
 theorem conj (hs : W.IsDistinguishedReflection s) {w : V ≃ₗ[ℂ] V} (hw : w ∈ W) :
     W.IsDistinguishedReflection (w * s * w⁻¹) := by
@@ -407,11 +448,13 @@ noncomputable def hyperplaneStabilizerDetHom (H : Submodule ℂ V) :
       congr_arg Subtype.val (pow_card_eq_one' (G := W.hyperplaneStabilizer H) (x := g)), map_one]⟩
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp
+
 /-- Finiteness of `W.hyperplaneStabilizer H` for finite $W$. -/
 instance instFiniteHyperplaneStabilizer [Finite W] (H : Submodule ℂ V) :
     Finite (W.hyperplaneStabilizer H) :=
   Finite.of_injective (Subgroup.inclusion (fun _ hw ↦ hw.1 :
     W.hyperplaneStabilizer H ≤ W)) (Subgroup.inclusion_injective _)
+
 /-- For $H \in \mathcal{A}(W)$, $|W_H| \ge 2$. -/
 theorem two_le_natCard_hyperplaneStabilizer [Finite W] {H : Submodule ℂ V}
     (hH : H ∈ W.reflectingHyperplanes) : 2 ≤ Nat.card (W.hyperplaneStabilizer H) := by
@@ -446,16 +489,19 @@ theorem bijective_hyperplaneStabilizerDetHom {H : Submodule ℂ V}
         (fun x hx ↦ LinearMap.mem_fixedSubmodule_iff.mp (g.2.2 hx))
         hdet1 (Nat.cast_ne_zero.mpr (by omega)) hpow1
   exact (Nat.bijective_iff_injective_and_card _).mpr ⟨hinj, (Complex.card_rootsOfUnity m).symm⟩
+
 /-- Determinant isomorphism $\det|_{W_H} : W_H \simeq_* \mu_{|W_H|}(\mathbb{C})$. -/
 noncomputable def hyperplaneStabilizerDetMulEquiv {H : Submodule ℂ V}
     (hH : H ∈ W.reflectingHyperplanes) :
     W.hyperplaneStabilizer H ≃* rootsOfUnity (Nat.card (W.hyperplaneStabilizer H)) ℂ :=
   MulEquiv.ofBijective (W.hyperplaneStabilizerDetHom H) (W.bijective_hyperplaneStabilizerDetHom hH)
+
 @[simp] theorem coe_hyperplaneStabilizerDetMulEquiv_apply {H : Submodule ℂ V}
     (hH : H ∈ W.reflectingHyperplanes) (g : W.hyperplaneStabilizer H) :
     (((W.hyperplaneStabilizerDetMulEquiv hH g :
         rootsOfUnity (Nat.card (W.hyperplaneStabilizer H)) ℂ) : ℂˣ) : ℂ) =
       LinearMap.det (g.1 : V →ₗ[ℂ] V) := LinearEquiv.coe_det g.1
+
 /-- Every $H \in \mathcal{A}(W)$ admits a unique $s \in \mathcal{R}^*(W)$ with $V^s = H$. -/
 theorem existsUnique_isDistinguishedReflection_of_mem_reflectingHyperplanes
     {H : Submodule ℂ V} (hH : H ∈ W.reflectingHyperplanes) :
@@ -510,6 +556,7 @@ theorem existsUnique_isDistinguishedReflection_of_mem_reflectingHyperplanes
       ComplexReflectionGroup.primRootComplex m
     rw [coe_hyperplaneStabilizerDetMulEquiv_apply, hs'.det_eq, hs'_ord]
   exact congr_arg Subtype.val (e.injective (hdet_eq.trans (e.apply_symm_apply ζ).symm))
+
 /-- For every $H \in \mathcal{A}(W)$ of finite $W$ on finite-dimensional $V$, $W_H$ is cyclic. -/
 theorem isCyclic_hyperplaneStabilizer {H : Submodule ℂ V} (hH : H ∈ W.reflectingHyperplanes) :
     IsCyclic (W.hyperplaneStabilizer H) := by
@@ -542,6 +589,7 @@ theorem mem_hyperplaneComplement_add_smul_of_tubular {s : V ≃ₗ[ℂ] V}
       (Submodule.smul_mem _ z hy_perp)
     exact (smul_eq_zero.mp hzero).elim hz_ne hy_perp_ne
   · exact hdisk z hz_le H' hH' hne hmem
+
 /-- Every point along the $1/\mathrm{ord}(s)$-turn meridian around $V^s$ lies in $X(W)$. -/
 theorem mem_hyperplaneComplement_meridian {s : V ≃ₗ[ℂ] V}
     (hs : s ∈ W.distinguishedReflections) {y_H y_perp : V}
@@ -556,6 +604,7 @@ theorem mem_hyperplaneComplement_meridian {s : V ≃ₗ[ℂ] V}
       rw [show 2 * Real.pi * Complex.I * ((t : ℝ) : ℂ) / (orderOf s : ℂ) =
         ((2 * Real.pi * (t : ℝ) / (orderOf s : ℝ) : ℝ) : ℂ) * Complex.I by push_cast; ring,
         Complex.norm_exp_ofReal_mul_I])
+
 /-- Projected $1/\mathrm{ord}(s)$-turn meridian loop in $X(W)/W$ around $V^s$. -/
 noncomputable def meridianLoop {s : V ≃ₗ[ℂ] V} (hs : s ∈ W.distinguishedReflections)
     {y_H y_perp : V} (hy_H : y_H ∈ (s : V →ₗ[ℂ] V).fixedSubmodule)
@@ -592,6 +641,7 @@ noncomputable def meridianLoop {s : V ≃ₗ[ℂ] V} (hs : s ∈ W.distinguished
         Complex.exp (2 * Real.pi * Complex.I * ((1 : unitInterval) : ℝ) / (orderOf s : ℂ)) • y_perp
       rw [map_add, hy_H', hs'.apply_eq_primRootComplex_smul hy_perp, hexp]
     rw [← hsmul, orbitComplementMk_smul]
+
 /-- Braided reflection predicate in $B(W, x_0)$ associated to $s \in \mathcal{R}^*(W)$. -/
 def IsBraidedReflection (x₀ : W.hyperplaneComplement) (s : V ≃ₗ[ℂ] V)
     (σ : ComplexReflectionGroup.ComplexBraidGroup W x₀) : Prop :=
@@ -605,6 +655,7 @@ def IsBraidedReflection (x₀ : W.hyperplaneComplement) (s : V ≃ₗ[ℂ] V)
     σ = (ComplexReflectionGroup.complexBraidMulEquivOfPath γ).symm
       (FundamentalGroup.fromPath
         (Path.Homotopic.Quotient.mk (W.meridianLoop hs hy_H hy_perp hy_perp_ne hdisk)))
+
 private lemma isBraidedReflection_of_path {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ : W.hyperplaneComplement} (p : Path x₀ x₁) {s : V ≃ₗ[ℂ] V}
     {σ : ComplexReflectionGroup.ComplexBraidGroup W x₀} (hσ : W.IsBraidedReflection x₀ s σ) :
@@ -615,6 +666,7 @@ private lemma isBraidedReflection_of_path {W : Subgroup (V ≃ₗ[ℂ] V)}
   rw [MulEquiv.apply_symm_apply, ComplexReflectionGroup.complexBraidMulEquivOfPath_trans,
     MulEquiv.trans_apply, ← ComplexReflectionGroup.complexBraidMulEquivOfPath_symm,
     MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
+
 /-- Basepoint-change maps braided reflections bijectively along paths in $X(W)$. -/
 theorem isBraidedReflection_complexBraidMulEquivOfPath_iff {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ : W.hyperplaneComplement} (p : Path x₀ x₁) {s : V ≃ₗ[ℂ] V}
@@ -624,6 +676,7 @@ theorem isBraidedReflection_complexBraidMulEquivOfPath_iff {W : Subgroup (V ≃�
   ⟨fun h ↦ by
     simpa [← ComplexReflectionGroup.complexBraidMulEquivOfPath_symm] using
       isBraidedReflection_of_path p.symm h, isBraidedReflection_of_path p⟩
+
 /-- For finite $W$, every $x_0 \in X(W)$ and $s \in \mathcal{R}^*(W)$ admit a braided reflection. -/
 theorem exists_isBraidedReflection [Finite W] (x₀ : W.hyperplaneComplement) {s : V ≃ₗ[ℂ] V}
     (hs : s ∈ W.distinguishedReflections) :
@@ -688,32 +741,40 @@ def distinguishedConjSetoid (W : Subgroup (V ≃ₗ[ℂ] V)) : Setoid W.distingu
              symm := fun ⟨w, hw, h⟩ ↦ ⟨w⁻¹, W.inv_mem hw, by rw [← h]; group⟩
              trans := fun ⟨w₁, hw₁, h₁⟩ ⟨w₂, hw₂, h₂⟩ ↦
                ⟨w₂ * w₁, W.mul_mem hw₂ hw₁, by rw [← h₂, ← h₁]; group⟩ }
+
 /-- Quotient $\mathcal{C}^*(W) = \mathcal{R}^*(W) / {\sim_W}$ of distinguished reflections. -/
 def DistinguishedConjClass (W : Subgroup (V ≃ₗ[ℂ] V)) : Type _ :=
   Quotient (distinguishedConjSetoid W)
+
 /-- Quotient constructor $\mathcal{R}^*(W) \to \mathcal{C}^*(W)$. -/
 def DistinguishedConjClass.mk {W : Subgroup (V ≃ₗ[ℂ] V)} (s : W.distinguishedReflections) :
     DistinguishedConjClass W := Quotient.mk (distinguishedConjSetoid W) s
+
 /-- Common multiplicative order $o(c)$ of $c = [s] \in \mathcal{C}^*(W)$. -/
 noncomputable def DistinguishedConjClass.order {W : Subgroup (V ≃ₗ[ℂ] V)} :
     DistinguishedConjClass W → ℕ :=
   Quotient.lift (fun s : W.distinguishedReflections ↦ orderOf s.1)
     fun s _ ⟨w, _, h⟩ ↦ by rw [← h]; exact ((MulAut.conj w).orderOf_eq s.1).symm
+
 @[simp, grind =] theorem DistinguishedConjClass.order_mk {W : Subgroup (V ≃ₗ[ℂ] V)}
     (s : W.distinguishedReflections) : (DistinguishedConjClass.mk s).order = orderOf s.1 := rfl
+
 /-- Every $c \in \mathcal{C}^*(W)$ satisfies $2 \le o(c)$. -/
 theorem DistinguishedConjClass.two_le_order {W : Subgroup (V ≃ₗ[ℂ] V)}
     (c : DistinguishedConjClass W) : 2 ≤ c.order :=
   Quotient.inductionOn c fun s ↦ s.2.two_le_orderOf
+
 private lemma sigma_order_mk_eq {W : Subgroup (V ≃ₗ[ℂ] V)} {c₁ c₂ : DistinguishedConjClass W}
     (hc : c₁ = c₂) {j : ℕ} (hj₁ : j < c₁.order) (hj₂ : j < c₂.order) :
     (⟨c₁, ⟨j, hj₁⟩⟩ : Σ c : DistinguishedConjClass W, Fin c.order) = ⟨c₂, ⟨j, hj₂⟩⟩ := by
   subst hc; rfl
+
 /-- Multiplicative submonoid generated by $\{a_{c, 0}\}_{c \in \mathcal{C}^*(W)}$. -/
 noncomputable def bmrZeroSubmonoid (W : Subgroup (V ≃ₗ[ℂ] V)) :
     Submonoid (MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ) :=
   Submonoid.closure {MvPolynomial.X ⟨c, ⟨0, Nat.lt_of_lt_of_le (by decide) c.two_le_order⟩⟩ |
     c : DistinguishedConjClass W}
+
 private lemma zero_notMem_bmrZeroSubmonoid (W : Subgroup (V ≃ₗ[ℂ] V)) :
     (0 : MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ) ∉ bmrZeroSubmonoid W := by
   suffices hne : ∀ p ∈ bmrZeroSubmonoid W, p ≠ 0 from fun h0 ↦ hne 0 h0 rfl
@@ -721,24 +782,30 @@ private lemma zero_notMem_bmrZeroSubmonoid (W : Subgroup (V ≃ₗ[ℂ] V)) :
   | mem _ hx => rcases hx with ⟨_, rfl⟩; exact MvPolynomial.X_ne_zero _
   | one => exact one_ne_zero
   | mul _ _ _ _ ihx ihy => exact mul_ne_zero ihx ihy
+
 /-- The Broué–Malle–Rouquier generic Laurent-polynomial parameter ring $R(W)$. -/
 noncomputable def BMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) : Type _ :=
   Localization (bmrZeroSubmonoid W)
+
 /-- Commutative ring structure on `BMRGenericRing W`. -/
 noncomputable instance instCommRingBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
     CommRing (BMRGenericRing W) := inferInstanceAs (CommRing (Localization (bmrZeroSubmonoid W)))
+
 /-- Inhabited instance on `BMRGenericRing W`. -/
 noncomputable instance instInhabitedBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
     Inhabited (BMRGenericRing W) := ⟨0⟩
+
 /-- Polynomial algebra structure on `BMRGenericRing W`. -/
 noncomputable instance instAlgebraMvPolynomialBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
     Algebra (MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ) (BMRGenericRing W) :=
   inferInstanceAs (Algebra (MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ)
     (Localization (bmrZeroSubmonoid W)))
+
 /-- Localization structure of `BMRGenericRing W` at `bmrZeroSubmonoid W`. -/
 instance instIsLocalizationBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
     IsLocalization (bmrZeroSubmonoid W) (BMRGenericRing W) :=
   inferInstanceAs (IsLocalization (bmrZeroSubmonoid W) (Localization (bmrZeroSubmonoid W)))
+
 /-- `BMRGenericRing W` is nontrivial for every $W \le \mathrm{GL}_{\mathbb{C}}(V)$. -/
 instance instNontrivialBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
     Nontrivial (BMRGenericRing W) := by
@@ -749,16 +816,19 @@ instance instNontrivialBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) :
       (BMRGenericRing W) 1 := by rw [map_zero, map_one]; exact h01
   obtain ⟨m, hm⟩ := (IsLocalization.eq_iff_exists (bmrZeroSubmonoid W) (BMRGenericRing W)).mp heq
   rw [mul_zero, mul_one] at hm; exact zero_notMem_bmrZeroSubmonoid W (hm ▸ m.2)
+
 /-- `BMRGenericRing W` is an integral domain for every $W \le \mathrm{GL}_{\mathbb{C}}(V)$. -/
 instance instIsDomainBMRGenericRing (W : Subgroup (V ≃ₗ[ℂ] V)) : IsDomain (BMRGenericRing W) :=
   let _ : NoZeroDivisors (BMRGenericRing W) :=
     IsLocalization.noZeroDivisors (S := BMRGenericRing W) (bmrZeroSubmonoid W)
   NoZeroDivisors.to_isDomain (BMRGenericRing W)
+
 /-- Generic parameter $a_{s, i} \in R(W)$ for $s \in \mathcal{R}^*(W)$ and $i < \mathrm{ord}(s)$. -/
 noncomputable def bmrParam (W : Subgroup (V ≃ₗ[ℂ] V)) (s : W.distinguishedReflections)
     (i : Fin (orderOf s.1)) : BMRGenericRing W :=
   algebraMap (MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ) (BMRGenericRing W)
     (MvPolynomial.X ⟨DistinguishedConjClass.mk s, i⟩)
+
 /-- $W$-conjugate distinguished reflections share equal parameters $a_{s, i} = a_{s', i}$. -/
 theorem bmrParam_conj {W : Subgroup (V ≃ₗ[ℂ] V)} {s s' : W.distinguishedReflections}
     {w : V ≃ₗ[ℂ] V} (hw : w ∈ W) (hconj : w * s.1 * w⁻¹ = s'.1) {j : ℕ}
@@ -767,6 +837,7 @@ theorem bmrParam_conj {W : Subgroup (V ≃ₗ[ℂ] V)} {s s' : W.distinguishedRe
   congr_arg
     (algebraMap (MvPolynomial (Σ c : DistinguishedConjClass W, Fin c.order) ℤ) (BMRGenericRing W))
     (congr_arg MvPolynomial.X (sigma_order_mk_eq (Quotient.sound ⟨w, hw, hconj⟩) hj hj'))
+
 /-- For every $s \in \mathcal{R}^*(W)$, $a_{s, 0}$ is invertible in `BMRGenericRing W`. -/
 theorem isUnit_bmrParam_zero (W : Subgroup (V ≃ₗ[ℂ] V)) (s : W.distinguishedReflections) :
     IsUnit (bmrParam W s ⟨0, Nat.lt_of_lt_of_le (by decide) s.2.two_le_orderOf⟩) := by
@@ -774,6 +845,7 @@ theorem isUnit_bmrParam_zero (W : Subgroup (V ≃ₗ[ℂ] V)) (s : W.distinguish
     ⟨0, Nat.lt_of_lt_of_le (by decide) s.2.two_le_orderOf⟩⟩,
     Submonoid.subset_closure ⟨DistinguishedConjClass.mk s, rfl⟩⟩
   exact IsLocalization.map_units (BMRGenericRing W) x₀
+
 /-- Defining deformed order relations of $\mathcal{H}(W, x_0)$ on $R(W)[B(W, x_0)]$. -/
 inductive BMRHeckeRel (W : Subgroup (V ≃ₗ[ℂ] V)) (x₀ : W.hyperplaneComplement) :
     MonoidAlgebra (BMRGenericRing W) (ComplexBraidGroup W x₀) →
@@ -786,6 +858,7 @@ inductive BMRHeckeRel (W : Subgroup (V ≃ₗ[ℂ] V)) (x₀ : W.hyperplaneCompl
           algebraMap (BMRGenericRing W)
             (MonoidAlgebra (BMRGenericRing W) (ComplexBraidGroup W x₀)) (bmrParam W s i) *
             MonoidAlgebra.of (BMRGenericRing W) (ComplexBraidGroup W x₀) σ ^ (i : ℕ))
+
 /-- The Broué–Malle–Rouquier generic Hecke algebra $\mathcal{H}(W, x_0)$ based at $x_0 \in X(W)$. -/
 noncomputable def BMRHeckeAlgebra (W : Subgroup (V ≃ₗ[ℂ] V)) (x₀ : W.hyperplaneComplement) :
     Type _ := RingQuot (BMRHeckeRel W x₀)
@@ -796,45 +869,56 @@ variable {W : Subgroup (V ≃ₗ[ℂ] V)} {x₀ : W.hyperplaneComplement}
 /-- Ring structure on `BMRHeckeAlgebra W x₀`. -/
 noncomputable instance instRing : Ring (BMRHeckeAlgebra W x₀) :=
   inferInstanceAs (Ring (RingQuot (BMRHeckeRel W x₀)))
+
 /-- Inhabited instance on `BMRHeckeAlgebra W x₀`. -/
 noncomputable instance instInhabited : Inhabited (BMRHeckeAlgebra W x₀) :=
   inferInstanceAs (Inhabited (RingQuot (BMRHeckeRel W x₀)))
+
 /-- Algebra structure on `BMRHeckeAlgebra W x₀` over any commutative semiring under $R(W)$. -/
 noncomputable instance (priority := 900) instAlgebra' {S : Type*} [CommSemiring S]
     [Algebra S (BMRGenericRing W)] : Algebra S (BMRHeckeAlgebra W x₀) :=
   inferInstanceAs (Algebra S (RingQuot (BMRHeckeRel W x₀)))
+
 /-- Canonical `BMRGenericRing W`-algebra structure on `BMRHeckeAlgebra W x₀`. -/
 noncomputable instance instAlgebra : Algebra (BMRGenericRing W) (BMRHeckeAlgebra W x₀) :=
   inferInstance
+
 /-- Scalar tower compatibility for `BMRHeckeAlgebra W x₀`. -/
 instance instIsScalarTower {S T : Type*} [CommSemiring S] [CommSemiring T] [SMul S T]
     [Algebra S (BMRGenericRing W)] [Algebra T (BMRGenericRing W)]
     [IsScalarTower S T (BMRGenericRing W)] : IsScalarTower S T (BMRHeckeAlgebra W x₀) :=
   inferInstanceAs (IsScalarTower S T (RingQuot (BMRHeckeRel W x₀)))
+
 /-- Commuting scalar actions on `BMRHeckeAlgebra W x₀`. -/
 instance instSMulCommClass {S T : Type*} [CommSemiring S] [CommSemiring T]
     [Algebra S (BMRGenericRing W)] [Algebra T (BMRGenericRing W)] :
     SMulCommClass S T (BMRHeckeAlgebra W x₀) :=
   inferInstanceAs (SMulCommClass S T (RingQuot (BMRHeckeRel W x₀)))
+
 variable (W x₀) in
 /-- Canonical quotient $R(W)$-algebra homomorphism $R(W)[B(W, x_0)] \to \mathcal{H}(W, x_0)$. -/
 noncomputable def mkAlgHom :
     MonoidAlgebra (BMRGenericRing W) (ComplexBraidGroup W x₀) →ₐ[BMRGenericRing W]
       BMRHeckeAlgebra W x₀ := RingQuot.mkAlgHom (BMRGenericRing W) (BMRHeckeRel W x₀)
+
 variable (W x₀) in
 theorem mkAlgHom_surjective : Function.Surjective (mkAlgHom W x₀) :=
   RingQuot.mkAlgHom_surjective (BMRGenericRing W) (BMRHeckeRel W x₀)
+
 theorem mkAlgHom_rel {x y : MonoidAlgebra (BMRGenericRing W) (ComplexBraidGroup W x₀)}
     (h : BMRHeckeRel W x₀ x y) : mkAlgHom W x₀ x = mkAlgHom W x₀ y :=
   RingQuot.mkAlgHom_rel (BMRGenericRing W) h
+
 variable (W x₀) in
 /-- Canonical multiplicative homomorphism $B(W, x_0) \to^* \mathcal{H}(W, x_0)$. -/
 noncomputable def ofBraid : ComplexBraidGroup W x₀ →* BMRHeckeAlgebra W x₀ :=
   (mkAlgHom W x₀).toMonoidHom.comp (MonoidAlgebra.of (BMRGenericRing W) (ComplexBraidGroup W x₀))
+
 variable (W x₀) in
 @[simp, grind =] theorem mkAlgHom_of (σ : ComplexBraidGroup W x₀) :
     mkAlgHom W x₀ (MonoidAlgebra.of (BMRGenericRing W) (ComplexBraidGroup W x₀) σ) =
       ofBraid W x₀ σ := rfl
+
 /-- Deformed order relation in `BMRHeckeAlgebra W x₀` for any braided reflection $\sigma$. -/
 theorem ofBraid_pow_orderOf (s : W.distinguishedReflections) {σ : ComplexBraidGroup W x₀}
     (hσ : W.IsBraidedReflection x₀ s.1 σ) :
@@ -843,6 +927,7 @@ theorem ofBraid_pow_orderOf (s : W.distinguishedReflections) {σ : ComplexBraidG
         ofBraid W x₀ σ ^ (i : ℕ) := by
   simpa only [map_pow, map_sum, map_mul, AlgHom.commutes, mkAlgHom_of] using
     mkAlgHom_rel (BMRHeckeRel.order_rel s σ hσ)
+
 /-- Universal property of `BMRHeckeAlgebra W x₀` out of $B(W, x_0)$. -/
 noncomputable def lift {A : Type*} [Semiring A] [Algebra (BMRGenericRing W) A]
     (f : ComplexBraidGroup W x₀ →* A)
@@ -855,6 +940,7 @@ noncomputable def lift {A : Type*} [Semiring A] [Algebra (BMRGenericRing W) A]
       rintro _ _ ⟨s, σ, hσ⟩
       simpa only [map_pow, map_sum, map_mul, AlgHom.commutes, MonoidAlgebra.lift_of] using
         hrel s σ hσ⟩
+
 @[simp, grind =] theorem lift_ofBraid {A : Type*} [Semiring A] [Algebra (BMRGenericRing W) A]
     (f : ComplexBraidGroup W x₀ →* A)
     (hrel : ∀ (s : W.distinguishedReflections) (σ : ComplexBraidGroup W x₀),
@@ -862,6 +948,7 @@ noncomputable def lift {A : Type*} [Semiring A] [Algebra (BMRGenericRing W) A]
         algebraMap (BMRGenericRing W) A (bmrParam W s i) * f σ ^ (i : ℕ))
     (σ : ComplexBraidGroup W x₀) : lift f hrel (ofBraid W x₀ σ) = f σ :=
   (RingQuot.liftAlgHom_mkAlgHom_apply (BMRGenericRing W) _ _ _).trans (MonoidAlgebra.lift_of f σ)
+
 /-- $R(W)$-algebra homomorphisms out of `BMRHeckeAlgebra W x₀` are determined on `ofBraid W x₀`. -/
 @[ext high] theorem hom_ext {A : Type*} [Semiring A] [Algebra (BMRGenericRing W) A]
     {F G : BMRHeckeAlgebra W x₀ →ₐ[BMRGenericRing W] A}
@@ -885,11 +972,13 @@ noncomputable def bmrHeckeAlgEquivOfPath {W : Subgroup (V ≃ₗ[ℂ] V)}
   AlgEquiv.ofAlgHom (fwd p) (fwd p.symm)
     (by ext σ; simp [fwd, ← complexBraidMulEquivOfPath_symm])
     (by ext σ; simp [fwd, ← complexBraidMulEquivOfPath_symm])
+
 @[simp] theorem bmrHeckeAlgEquivOfPath_ofBraid {W : Subgroup (V ≃ₗ[ℂ] V)}
     {x₀ x₁ : W.hyperplaneComplement} (p : Path x₀ x₁) (σ : ComplexBraidGroup W x₀) :
     bmrHeckeAlgEquivOfPath p (BMRHeckeAlgebra.ofBraid W x₀ σ) =
       BMRHeckeAlgebra.ofBraid W x₁ (complexBraidMulEquivOfPath p σ) :=
   BMRHeckeAlgebra.lift_ofBraid _ _ σ
+
 /-- Basepoint-change $R(W)$-algebra isomorphism for finite $W \le \mathrm{GL}_{\mathbb{C}}(V)$. -/
 noncomputable def bmrHeckeAlgEquiv (W : Subgroup (V ≃ₗ[ℂ] V)) [Finite W]
     (x₀ x₁ : W.hyperplaneComplement) :
@@ -911,6 +1000,7 @@ theorem natCard_imprimitiveGroupG1_complex {m n : ℕ} (hm : 1 ≤ m) :
     Nat.card_congr eProd, Nat.card_prod, Nat.card_fun, Complex.card_rootsOfUnity m,
     Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin,
     Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)), Fintype.card_perm, Fintype.card_fin]
+
 /-- For $1 \le d$, $1 \le e$, and $1 \le n$, $|G(de, e, n)| = d^n e^{n-1} n!$. -/
 theorem natCard_imprimitiveGroupG_complex {d e n : ℕ} (hd : 1 ≤ d) (he : 1 ≤ e) (hn : 1 ≤ n) :
     Nat.card (imprimitiveGroupG ℂ (Fin n) d e) = d ^ n * e ^ (n - 1) * n.factorial := by
@@ -968,6 +1058,7 @@ theorem distinguishedReflections_eq_empty_of_reflectingHyperplanes_eq_empty
     W.distinguishedReflections = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun s hs ↦
     Set.eq_empty_iff_forall_notMem.mp h (s : V →ₗ[ℂ] V).fixedSubmodule ⟨s, hs.1, rfl⟩
+
 /-- When $\mathcal{A}(W) = \emptyset$ and $W$ acts continuously on $X(W)$, $X(W)/W$ is
 contractible. -/
 theorem contractibleSpace_orbitComplement_of_continuousConstSMul {W : Subgroup (V ≃ₗ[ℂ] V)}
@@ -996,11 +1087,13 @@ theorem contractibleSpace_orbitComplement_of_continuousConstSMul {W : Subgroup (
       map_one_left := fun q ↦ Quotient.inductionOn q fun x ↦ by
         change W.orbitComplementMk ⟨((1 : ℝ) - 1) • x.1, hmem _⟩ = W.orbitComplementMk ⟨0, hmem 0⟩
         congr 1; apply Subtype.ext; simp }⟩⟩
+
 /-- On finite-dimensional $V$, if $\mathcal{A}(W) = \emptyset$, then $X(W)/W$ is contractible. -/
 theorem contractibleSpace_orbitComplement_of_reflectingHyperplanes_eq_empty
     [FiniteDimensional ℂ V] {W : Subgroup (V ≃ₗ[ℂ] V)} (hA : W.reflectingHyperplanes = ∅) :
     ContractibleSpace W.orbitComplement :=
   contractibleSpace_orbitComplement_of_continuousConstSMul hA
+
 /-- For $\bot \le \mathrm{GL}_{\mathbb{C}}(V)$, $X(\bot)/\bot$ is contractible. -/
 instance instContractibleSpaceOrbitComplementBot :
     ContractibleSpace (⊥ : Subgroup (V ≃ₗ[ℂ] V)).orbitComplement :=
@@ -1034,6 +1127,7 @@ noncomputable def bmrGenericRingEquivIntOfReflectingHyperplanesEqEmpty
     (Int.castRingHom (BMRGenericRing W)) (RingHom.ext_int _ _) <| by
       apply IsLocalization.ringHom_ext (bmrZeroSubmonoid W)
       exact MvPolynomial.ringHom_ext' (RingHom.ext_int _ _) fun i ↦ isEmptyElim i
+
 /-- When $\mathcal{A}(W) = \emptyset$ and $B(W, x_0)$ is subsingleton,
 $\mathcal{H}(W, x_0) \simeq_{\mathrm{Alg}_{R(W)}} R(W)$. -/
 noncomputable def bmrHeckeAlgEquivGenericRing {W : Subgroup (V ≃ₗ[ℂ] V)}
@@ -1054,6 +1148,7 @@ noncomputable def bmrHeckeAlgEquivGenericRing {W : Subgroup (V ≃ₗ[ℂ] V)}
           BMRHeckeAlgebra.ofBraid W x₀ σ
         rw [BMRHeckeAlgebra.lift_ofBraid]; rfl)).trans
       (MonoidAlgebra.uniqueAlgEquiv (BMRGenericRing W) (ComplexBraidGroup W x₀))
+
 /-- On finite-dimensional $V$, if $\mathcal{A}(W) = \emptyset$, then
 $\mathcal{H}(W, x_0) \simeq_{\mathrm{Alg}_{R(W)}} R(W)$. -/
 noncomputable def bmrHeckeAlgEquivGenericRingOfReflectingHyperplanesEqEmpty [FiniteDimensional ℂ V]
@@ -1062,11 +1157,13 @@ noncomputable def bmrHeckeAlgEquivGenericRingOfReflectingHyperplanesEqEmpty [Fin
     BMRHeckeAlgebra W x₀ ≃ₐ[BMRGenericRing W] BMRGenericRing W :=
   have := Subgroup.contractibleSpace_orbitComplement_of_reflectingHyperplanes_eq_empty hA
   bmrHeckeAlgEquivGenericRing hA x₀
+
 /-- For $W = \bot$, $\mathcal{H}(\bot, x_0) \simeq_{\mathrm{Alg}_{R(\bot)}} R(\bot)$. -/
 noncomputable def bmrHeckeAlgEquivBot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).hyperplaneComplement) :
     BMRHeckeAlgebra (⊥ : Subgroup (V ≃ₗ[ℂ] V)) x₀ ≃ₐ[BMRGenericRing (⊥ : Subgroup (V ≃ₗ[ℂ] V))]
       BMRGenericRing (⊥ : Subgroup (V ≃ₗ[ℂ] V)) :=
   bmrHeckeAlgEquivGenericRing Subgroup.reflectingHyperplanes_bot x₀
+
 /-- Standard Lean axioms base case: `BMRHeckeAlgebra ⊥ x₀` admits an explicit $\bot$-indexed
 $R(\bot)$-basis. -/
 noncomputable def bmrHeckeBasisBot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).hyperplaneComplement) :
@@ -1074,11 +1171,13 @@ noncomputable def bmrHeckeBasisBot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).hy
       (BMRHeckeAlgebra (⊥ : Subgroup (V ≃ₗ[ℂ] V)) x₀) :=
   (Module.Basis.singleton (⊥ : Subgroup (V ≃ₗ[ℂ] V))
     (BMRGenericRing (⊥ : Subgroup (V ≃ₗ[ℂ] V)))).map (bmrHeckeAlgEquivBot x₀).symm.toLinearEquiv
+
 /-- Standard Lean axioms base case: `BMRHeckeAlgebra ⊥ x₀` is a free $R(\bot)$-module. -/
 theorem free_bmrHeckeAlgebra_bot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).hyperplaneComplement) :
     Module.Free (BMRGenericRing (⊥ : Subgroup (V ≃ₗ[ℂ] V)))
       (BMRHeckeAlgebra (⊥ : Subgroup (V ≃ₗ[ℂ] V)) x₀) :=
   Module.Free.of_basis (bmrHeckeBasisBot x₀)
+
 /-- Standard Lean axioms base case:
 $\mathrm{rk}_{R(\bot)}\, \mathcal{H}(\bot, x_0) = |\bot| = 1$. -/
 theorem finrank_bmrHeckeAlgebra_bot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).hyperplaneComplement) :
@@ -1086,19 +1185,23 @@ theorem finrank_bmrHeckeAlgebra_bot (x₀ : (⊥ : Subgroup (V ≃ₗ[ℂ] V)).h
       (BMRHeckeAlgebra (⊥ : Subgroup (V ≃ₗ[ℂ] V)) x₀) =
       Nat.card (⊥ : Subgroup (V ≃ₗ[ℂ] V)) := by
   rw [Module.finrank_eq_card_basis (bmrHeckeBasisBot x₀), Fintype.card_unique, Nat.card_unique]
+
 /-- Central inversion subgroup $\langle -\mathrm{id}_{\mathbb{C}^2} \rangle \le
 \mathrm{GL}_2(\mathbb{C})$. -/
 abbrev centralInversionSubgroup : Subgroup ((Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)) :=
   Subgroup.zpowers (scalarLinearEquiv ℂ (Fin 2 → ℂ) (-1 : ℂˣ))
+
 /-- $\langle -\mathrm{id}_{\mathbb{C}^2} \rangle \le \mathrm{GL}_2(\mathbb{C})$ has order $2$. -/
 theorem natCard_zpowers_scalarLinearEquiv_neg_one : Nat.card centralInversionSubgroup = 2 := by
   rw [Nat.card_zpowers]; refine orderOf_eq_prime ?_ fun h1 ↦ ?_
   · rw [sq, ← map_mul, show (-1 : ℂˣ) * (-1 : ℂˣ) = 1 by ext; norm_num, map_one]
   · have hval := congr_fun (LinearEquiv.congr_fun h1 ![1, 0]) 0
     norm_num [scalarLinearEquiv_apply] at hval
+
 /-- Finiteness of $\langle -\mathrm{id}_{\mathbb{C}^2} \rangle \le \mathrm{GL}_2(\mathbb{C})$. -/
 instance instFiniteZpowersScalarLinearEquivNegOne : Finite centralInversionSubgroup :=
   Nat.finite_of_card_ne_zero (by rw [natCard_zpowers_scalarLinearEquiv_neg_one]; decide)
+
 private lemma reflections_centralInversionSubgroup :
     centralInversionSubgroup.reflections = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.mpr fun g hg ↦ ?_
@@ -1106,6 +1209,7 @@ private lemma reflections_centralInversionSubgroup :
   rcases Subgroup.mem_zpowers_iff.mp hgW with ⟨k, rfl⟩; rw [← map_zpow] at hgRefl
   exact not_isReflection_scalarLinearEquiv_of_one_lt_finrank
     (by rw [Module.finrank_pi, Fintype.card_fin]; decide) ((-1 : ℂˣ) ^ k) hgRefl
+
 /-- $\langle -\mathrm{id}_{\mathbb{C}^2} \rangle \le \mathrm{GL}_2(\mathbb{C})$ is not a reflection
 group. -/
 theorem not_isReflectionGroup_zpowers_scalarLinearEquiv_neg_one :
@@ -1117,6 +1221,7 @@ theorem not_isReflectionGroup_zpowers_scalarLinearEquiv_neg_one :
     Subgroup.mem_bot.mp (hbot ▸ Subgroup.mem_zpowers _)
   have hval := congr_fun (LinearEquiv.congr_fun h1 ![1, 0]) 0
   norm_num [scalarLinearEquiv_apply] at hval
+
 /-- For $W = \langle -\mathrm{id}_{\mathbb{C}^2} \rangle$, $\mathrm{rk}_{R(W)}\, \mathcal{H}(W, x_0)
 = 1$. -/
 theorem finrank_bmrHeckeAlgebra_zpowers_scalarLinearEquiv_neg_one
@@ -1128,6 +1233,7 @@ theorem finrank_bmrHeckeAlgebra_zpowers_scalarLinearEquiv_neg_one
       Set.eq_empty_iff_forall_notMem.mp reflections_centralInversionSubgroup s hs
   rw [(bmrHeckeAlgEquivGenericRingOfReflectingHyperplanesEqEmpty hA x₀).toLinearEquiv.finrank_eq,
     Module.finrank_self]
+
 /-- Sharpness: $\mathrm{rk}_{R(W)}\, \mathcal{H}(W, x_0) \neq |W|$ for
 $W = \langle -\mathrm{id}_{\mathbb{C}^2} \rangle$. -/
 theorem finrank_bmrHeckeAlgebra_ne_natCard_zpowers_scalarLinearEquiv_neg_one
@@ -1136,6 +1242,7 @@ theorem finrank_bmrHeckeAlgebra_ne_natCard_zpowers_scalarLinearEquiv_neg_one
       (BMRHeckeAlgebra centralInversionSubgroup x₀) ≠ Nat.card centralInversionSubgroup := by
   rw [finrank_bmrHeckeAlgebra_zpowers_scalarLinearEquiv_neg_one,
     natCard_zpowers_scalarLinearEquiv_neg_one]; decide
+
 /-- Sharpness: $\mathcal{H}(W, x_0)$ has no $W$-indexed basis for
 $W = \langle -\mathrm{id}_{\mathbb{C}^2} \rangle$. -/
 theorem not_nonempty_basis_bmrHeckeAlgebra_zpowers_scalarLinearEquiv_neg_one

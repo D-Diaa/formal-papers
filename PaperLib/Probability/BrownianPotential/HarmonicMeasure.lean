@@ -51,34 +51,40 @@ lemma continuousOn_stablePathEval_two (d : ℕ) (ω : StablePathSpace d) :
     continuous_real_toNNReal).continuousOn).congr fun t ht ↦ by
       have hnn : (⟨t, ht⟩ : ℝ≥0) = Real.toNNReal t := Subtype.ext (Real.coe_toNNReal t ht).symm
       rw [stablePathEval_two_of_nonneg d ht ω, hnn]; rfl
+
 /-- Measurability of the stopped state $\omega \mapsto X_{\tau_D(\omega)}(\omega)$. -/
 theorem measurable_stablePathEval_stableExitTime (d : ℕ) (α : ℝ)
     (D : Set (EuclideanSpace ℝ (Fin d))) :
     Measurable (fun ω ↦ stablePathEval d α (stableExitTime d α D ω).toReal ω) :=
   (measurable_uncurry_stablePathEval d α).comp
     (((measurable_stableExitTime d α D).ennreal_toReal).prodMk measurable_id)
+
 /-- **Brownian harmonic measure** $\omega_D^x$ on $\mathbb{R}^d$, defined as the pushforward of
 `(stablePathMeasure d 2 x).restrict {ω | stableExitTime d 2 D ω < ⊤}` under stopped evaluation. -/
 noncomputable def brownianHarmonicMeasure (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : Measure (EuclideanSpace ℝ (Fin d)) :=
   ((stablePathMeasure d 2 x).restrict {ω | stableExitTime d 2 D ω < ⊤}).map
     (fun ω ↦ stablePathEval d 2 (stableExitTime d 2 D ω).toReal ω)
+
 /-- Explicit definitional unfolding of `ProbabilityTheory.brownianHarmonicMeasure`. -/
 theorem brownianHarmonicMeasure_def (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) :
     brownianHarmonicMeasure d D x =
       ((stablePathMeasure d 2 x).restrict {ω | stableExitTime d 2 D ω < ⊤}).map
         (fun ω ↦ stablePathEval d 2 (stableExitTime d 2 D ω).toReal ω) := rfl
+
 /-- `brownianHarmonicMeasure d D x` is always a finite measure. -/
 instance instIsFiniteMeasureBrownianHarmonicMeasure (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : IsFiniteMeasure (brownianHarmonicMeasure d D x) := by
   rw [brownianHarmonicMeasure_def]; exact Measure.isFiniteMeasure_map _ _
+
 /-- Total mass of `brownianHarmonicMeasure d D x` is at most $1$. -/
 theorem brownianHarmonicMeasure_univ_le_one (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : brownianHarmonicMeasure d D x univ ≤ 1 := by
   rw [brownianHarmonicMeasure_def, Measure.map_apply (measurable_stablePathEval_stableExitTime
     d 2 D) MeasurableSet.univ, preimage_univ, Measure.restrict_apply_univ]
   exact prob_le_one
+
 /-- On a bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), `brownianHarmonicMeasure d D x`
 is the unrestricted pushforward of `stablePathMeasure d 2 x`. -/
 theorem brownianHarmonicMeasure_eq_map_of_isBounded {d : ℕ} (hd : 1 ≤ d)
@@ -88,6 +94,7 @@ theorem brownianHarmonicMeasure_eq_map_of_isBounded {d : ℕ} (hd : 1 ≤ d)
       (fun ω ↦ stablePathEval d 2 (stableExitTime d 2 D ω).toReal ω) := by
   rw [brownianHarmonicMeasure_def,
     Measure.restrict_eq_self_of_ae_mem (stableExitTime_lt_top_ae hd zero_lt_two le_rfl hD hbdd x)]
+
 /-- On a bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), `brownianHarmonicMeasure d D x`
 is a probability measure. -/
 theorem brownianHarmonicMeasure_isProbabilityMeasure {d : ℕ} (hd : 1 ≤ d)
@@ -96,6 +103,7 @@ theorem brownianHarmonicMeasure_isProbabilityMeasure {d : ℕ} (hd : 1 ≤ d)
   rw [brownianHarmonicMeasure_eq_map_of_isBounded hd hD hbdd x]
   exact ⟨by rw [Measure.map_apply (measurable_stablePathEval_stableExitTime d 2 D)
     MeasurableSet.univ, preimage_univ, measure_univ]⟩
+
 /-- For Brownian motion starting at $x \in D$ in an open set $D \subseteq \mathbb{R}^d$, almost
 surely whenever $\tau_D(\omega) < \infty$, $X_{\tau_D}(\omega) \in \mathrm{frontier}\,D$. -/
 theorem stableExitTime_ae_eval_mem_frontier {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
@@ -131,6 +139,7 @@ theorem stableExitTime_ae_eval_mem_frontier {d : ℕ} {D : Set (EuclideanSpace �
   have hlt_enn : ENNReal.ofReal (s n) < stableExitTime d 2 D ω := by
     rw [← ENNReal.ofReal_toReal hlt.ne]; exact (ENNReal.ofReal_lt_ofReal_iff ht₀_pos).mpr (hs_lt n)
   exact (hle.trans_lt (htrue ▸ hlt_enn)).false
+
 /-- For $x \in D$ in an open set $D$, `brownianHarmonicMeasure d D x` assigns measure $0$ to
 $(\mathrm{frontier}\,D)^c$. -/
 theorem brownianHarmonicMeasure_compl_frontier_eq_zero {d : ℕ}
@@ -144,10 +153,12 @@ theorem brownianHarmonicMeasure_compl_frontier_eq_zero {d : ℕ}
   exact measure_mono_null (t := {ω | ¬ (stableExitTime d 2 D ω < ⊤ →
     stablePathEval d 2 (stableExitTime d 2 D ω).toReal ω ∈ frontier D)})
     (fun _ ⟨h1, h2⟩ h3 ↦ h1 (h3 h2)) (ae_iff.mp (stableExitTime_ae_eval_mem_frontier hD hx))
+
 lemma ae_mem_frontier_brownianHarmonicMeasure {d : ℕ}
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ D) : ∀ᵐ z ∂(brownianHarmonicMeasure d D x), z ∈ frontier D :=
   ae_iff.mpr (brownianHarmonicMeasure_compl_frontier_eq_zero hD hx)
+
 /-- On a bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), $\omega_D^x(\partial D) = 1$ for
 every $x \in D$. -/
 theorem brownianHarmonicMeasure_frontier_eq_one {d : ℕ} (hd : 1 ≤ d)
@@ -158,19 +169,23 @@ theorem brownianHarmonicMeasure_frontier_eq_one {d : ℕ} (hd : 1 ≤ d)
   have h := measure_add_measure_compl (s := frontier D) (μ := brownianHarmonicMeasure d D x)
     isClosed_frontier.measurableSet
   rwa [brownianHarmonicMeasure_compl_frontier_eq_zero hD hx, add_zero, measure_univ] at h
+
 /-- **Stochastic Dirichlet operator** $(H_D f)(x) = \int f(z)\,\mathrm{d}\omega_D^x(z)$. -/
 noncomputable def brownianHarmonicOp (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ z, f z ∂(brownianHarmonicMeasure d D x)
+
 /-- Explicit definitional unfolding of `ProbabilityTheory.brownianHarmonicOp`. -/
 theorem brownianHarmonicOp_def (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     brownianHarmonicOp d D f = fun x ↦ ∫ z, f z ∂(brownianHarmonicMeasure d D x) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.brownianHarmonicOp`. -/
 @[simp, grind =]
 theorem brownianHarmonicOp_apply (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     brownianHarmonicOp d D f x = ∫ z, f z ∂(brownianHarmonicMeasure d D x) := rfl
+
 /-- Unfolding `brownianHarmonicOp d D f x` to a set integral over `{τ_D < ⊤}` for measurable `f`. -/
 theorem brownianHarmonicOp_eq_setIntegral {d : ℕ} (D : Set (EuclideanSpace ℝ (Fin d)))
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : Measurable f) (x : EuclideanSpace ℝ (Fin d)) :
@@ -179,6 +194,7 @@ theorem brownianHarmonicOp_eq_setIntegral {d : ℕ} (D : Set (EuclideanSpace ℝ
   rw [brownianHarmonicOp_apply, brownianHarmonicMeasure_def,
     integral_map (measurable_stablePathEval_stableExitTime d 2 D).aemeasurable
       hf.aestronglyMeasurable]
+
 /-- On a bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), `brownianHarmonicOp d D f x`
 equals $\mathbb{E}^x[f(X_{\tau_D})]$. -/
 theorem brownianHarmonicOp_eq_integral_of_isBounded {d : ℕ} (hd : 1 ≤ d)
@@ -189,23 +205,27 @@ theorem brownianHarmonicOp_eq_integral_of_isBounded {d : ℕ} (hd : 1 ≤ d)
   rw [brownianHarmonicOp_apply, brownianHarmonicMeasure_eq_map_of_isBounded hd hD hbdd x,
     integral_map (measurable_stablePathEval_stableExitTime d 2 D).aemeasurable
       hf.aestronglyMeasurable]
+
 /-- Frontier congruence for `brownianHarmonicOp` at $x \in D$. -/
 theorem brownianHarmonicOp_congr_frontier {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     (hD : IsOpen D) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ D)
     {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ} (hf : EqOn f₁ f₂ (frontier D)) :
     brownianHarmonicOp d D f₁ x = brownianHarmonicOp d D f₂ x :=
   integral_congr_ae ((ae_mem_frontier_brownianHarmonicMeasure hD hx).mono fun _ hz ↦ hf hz)
+
 /-- On a bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), `brownianHarmonicOp` reproduces
 constants. -/
 theorem brownianHarmonicOp_const_of_isBounded {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : brownianHarmonicOp d D (fun _ ↦ c) x = c := by
   have := brownianHarmonicMeasure_isProbabilityMeasure hd hD hbdd x; simp [brownianHarmonicOp_apply]
+
 /-- Nonnegativity of `brownianHarmonicOp` when $f \ge 0$ on $\mathrm{frontier}\,D$ ($x \in D$). -/
 theorem brownianHarmonicOp_nonneg {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ D) {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : ∀ z ∈ frontier D, 0 ≤ f z) : 0 ≤ brownianHarmonicOp d D f x :=
   integral_nonneg_of_ae ((ae_mem_frontier_brownianHarmonicMeasure hD hx).mono hf)
+
 /-- Monotonicity of `brownianHarmonicOp` for integrable data ordered on $\mathrm{frontier}\,D$. -/
 theorem brownianHarmonicOp_mono {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ D) {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -214,6 +234,7 @@ theorem brownianHarmonicOp_mono {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     (hle : ∀ z ∈ frontier D, f₁ z ≤ f₂ z) :
     brownianHarmonicOp d D f₁ x ≤ brownianHarmonicOp d D f₂ x :=
   integral_mono_ae hf₁ hf₂ ((ae_mem_frontier_brownianHarmonicMeasure hD hx).mono hle)
+
 /-- Additivity of `brownianHarmonicOp` for $\omega_D^x$-integrable functions. -/
 theorem brownianHarmonicOp_add {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     {x : EuclideanSpace ℝ (Fin d)} {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -221,6 +242,7 @@ theorem brownianHarmonicOp_add {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     (hf₂ : Integrable f₂ (brownianHarmonicMeasure d D x)) :
     brownianHarmonicOp d D (f₁ + f₂) x =
       brownianHarmonicOp d D f₁ x + brownianHarmonicOp d D f₂ x := integral_add hf₁ hf₂
+
 /-- Subtraction of `brownianHarmonicOp` for $\omega_D^x$-integrable functions. -/
 theorem brownianHarmonicOp_sub {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     {x : EuclideanSpace ℝ (Fin d)} {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -228,11 +250,13 @@ theorem brownianHarmonicOp_sub {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))}
     (hf₂ : Integrable f₂ (brownianHarmonicMeasure d D x)) :
     brownianHarmonicOp d D (f₁ - f₂) x =
       brownianHarmonicOp d D f₁ x - brownianHarmonicOp d D f₂ x := integral_sub hf₁ hf₂
+
 /-- Scalar multiplication of `brownianHarmonicOp`. -/
 theorem brownianHarmonicOp_const_mul (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d))) (c : ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     brownianHarmonicOp d D (fun z ↦ c * f z) x = c * brownianHarmonicOp d D f x :=
   integral_const_mul c f
+
 /-- $L^\infty(\partial D)$ contraction bound $|(H_D f)(x)| \le M$ for $x \in D$. -/
 theorem abs_brownianHarmonicOp_le {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ D) {f : EuclideanSpace ℝ (Fin d) → ℝ} {M : ℝ}
@@ -251,6 +275,7 @@ theorem abs_brownianHarmonicOp_le {d : ℕ} {D : Set (EuclideanSpace ℝ (Fin d)
 
 /-! ### 2. Canonical Wiener Path Bridge and Stopped Harmonic Reproduction -/
 private def wienerCoord (d : ℕ) (i : Fin d) (t : ℝ≥0) (w : Fin d → C(ℝ≥0, ℝ)) : ℝ := w i t
+
 private lemma isIndepBrownian_wienerCoord (d : ℕ) :
     IsIndepBrownian (wienerCoord d) (wienerMeasureD d) := by
   refine ⟨⟨inferInstance, fun i ↦ ?_, ?_⟩, fun i ↦ Eventually.of_forall fun w ↦ (w i).continuous⟩
@@ -260,11 +285,14 @@ private lemma isIndepBrownian_wienerCoord (d : ℕ) :
   · rw [wienerMeasureD_def]
     exact (iIndepFun_pi fun _ ↦ aemeasurable_id).comp (fun _ (f : C(ℝ≥0, ℝ)) t ↦ f t)
       (fun _ ↦ Measurable.of_eval fun t ↦ ContinuousMap.measurable_eval t)
+
 private def wienerEmbed (d : ℕ) (x : EuclideanSpace ℝ (Fin d))
     (w : Fin d → C(ℝ≥0, ℝ)) : StablePathSpace d := (x, (w, 0))
+
 private lemma measurable_wienerEmbed (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     Measurable (wienerEmbed d x) :=
   measurable_const.prodMk (measurable_id.prodMk measurable_const)
+
 private lemma map_wienerEmbed_eq_stablePathMeasure (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     (wienerMeasureD d).map (wienerEmbed d x) = stablePathMeasure d 2 x := by
   ext S hS
@@ -277,14 +305,17 @@ private lemma map_wienerEmbed_eq_stablePathMeasure (d : ℕ) (x : EuclideanSpace
     rw [Measure.dirac_apply' 0 ((hS.preimage measurable_prodMk_left).preimage
       measurable_prodMk_left)]; rfl
   simp_rw [h1]; rw [lintegral_indicator_one (hS.preimage (measurable_wienerEmbed d x))]
+
 private lemma measurePreserving_wienerEmbed (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     MeasurePreserving (wienerEmbed d x) (wienerMeasureD d) (stablePathMeasure d 2 x) :=
   ⟨measurable_wienerEmbed d x, map_wienerEmbed_eq_stablePathMeasure d x⟩
+
 private lemma stablePathEval_wienerEmbed (d : ℕ) (x : EuclideanSpace ℝ (Fin d))
     (t : ℝ≥0) (w : Fin d → C(ℝ≥0, ℝ)) :
     stablePathEval d 2 (t : ℝ) (wienerEmbed d x w) =
       euclideanDisplacedProcess x (wienerCoord d) t w := by
   rw [stablePathEval_two_of_nonneg d t.coe_nonneg]; rfl
+
 private lemma trueExitTime_wienerEmbed_eq_firstExitTime (d : ℕ) (x : EuclideanSpace ℝ (Fin d))
     (U : Set (EuclideanSpace ℝ (Fin d))) (w : Fin d → C(ℝ≥0, ℝ)) :
     trueExitTime d 2 U (wienerEmbed d x w) =
@@ -296,12 +327,14 @@ private lemma trueExitTime_wienerEmbed_eq_firstExitTime (d : ℕ) (x : Euclidean
   · rintro ⟨u, rfl, hnot⟩
     exact ⟨(u : ℝ), u.coe_nonneg, ENNReal.ofReal_coe_nnreal.symm,
       by rwa [stablePathEval_wienerEmbed d x u w]⟩
+
 private lemma trueExitTime_wienerEmbed_toReal (d : ℕ) (x : EuclideanSpace ℝ (Fin d))
     (U : Set (EuclideanSpace ℝ (Fin d))) (w : Fin d → C(ℝ≥0, ℝ)) :
     (trueExitTime d 2 U (wienerEmbed d x w)).toReal =
       (((firstExitTime (euclideanDisplacedProcess x (wienerCoord d)) U w).untopD 0 : ℝ≥0) : ℝ) := by
   rw [trueExitTime_wienerEmbed_eq_firstExitTime]
   cases firstExitTime (euclideanDisplacedProcess x (wienerCoord d)) U w <;> rfl
+
 /-- **Stopped harmonic reproduction**: on a bounded open set $V \subseteq \mathbb{R}^d$ ($d \ge
 1$), for every $z \in V$ and every $u$ harmonic near $\overline{V}$, $(H_V u)(z) = u(z)$. -/
 theorem brownianHarmonicOp_eq_self_of_harmonicOnNhd_closure {d : ℕ} (hd : 1 ≤ d)
@@ -531,6 +564,7 @@ private lemma integral_firstExitTime_ball_eq {d : ℕ} (hd : 1 ≤ d)
     tendsto_nhds_unique (hlim_X.sub (hlim_τ.const_mul (d : ℝ)))
       ((tendsto_const_nhds (x := ‖x‖ ^ 2)).congr fun H ↦ (hstep_H H).symm)
   rw [eq_div_iff (Nat.cast_ne_zero.mpr (by omega) : (d : ℝ) ≠ 0)]; linarith
+
 private lemma ae_stableExitTime_wienerEmbed_toReal {d : ℕ}
     {U : Set (EuclideanSpace ℝ (Fin d))} (hU : IsOpen U) (x : EuclideanSpace ℝ (Fin d)) :
     (fun w ↦ (stableExitTime d 2 U (wienerEmbed d x w)).toReal) =ᵐ[wienerMeasureD d]
@@ -539,6 +573,7 @@ private lemma ae_stableExitTime_wienerEmbed_toReal {d : ℕ}
   ((measurePreserving_wienerEmbed d x).quasiMeasurePreserving.ae
     (stableExitTime_ae_eq_trueExitTime zero_lt_two le_rfl hU x)).mono fun _ hw ↦ by
       dsimp only; rw [hw, trueExitTime_wienerEmbed_toReal]
+
 /-- **Exact ball mean exit time** (origin-centered): for $d \ge 1$, $R > 0$, and $x \in B(0, R)$,
 $\mathbb{E}^x[\tau_{B(0, R)}] = (R^2 - \|x\|^2) / d$. -/
 theorem integral_stableExitTime_ball {d : ℕ} (hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)
@@ -551,6 +586,7 @@ theorem integral_stableExitTime_ball {d : ℕ} (hd : 1 ≤ d) {R : ℝ} (hR : 0 
       (measurable_wienerEmbed d x).aemeasurable
       (measurable_stableExitTime d 2 (ball 0 R)).ennreal_toReal.aestronglyMeasurable,
     integral_congr_ae (ae_stableExitTime_wienerEmbed_toReal isOpen_ball x), hint_eq]
+
 /-- Integrability of `(stableExitTime d 2 (ball 0 R) ω).toReal` under `stablePathMeasure d 2 x`. -/
 theorem integrable_stableExitTime_toReal_ball {d : ℕ} (hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -565,6 +601,7 @@ theorem integrable_stableExitTime_toReal_ball {d : ℕ} (hd : 1 ≤ d) {R : ℝ}
   · exact (integrable_zero _ _ _).congr
       ((stableExitTime_eq_zero_of_notMem_ae zero_lt_two le_rfl isOpen_ball hx).mono fun ω hω ↦ by
         change 0 = (stableExitTime d 2 (ball 0 R) ω).toReal; rw [hω, ENNReal.toReal_zero])
+
 /-- Exact ball mean exit time for $B(c, R)$ ($d \ge 1$, $R > 0$, $x \in B(c, R)$):
 $\mathbb{E}^x[\tau_{B(c, R)}] = (R^2 - \|x - c\|^2) / d$. -/
 theorem integral_stableExitTime_ball_center {d : ℕ} (hd : 1 ≤ d)
@@ -594,6 +631,7 @@ theorem integral_stableExitTime_ball_center {d : ℕ} (hd : 1 ≤ d)
   rw [show euclideanDisplacedProcess x (wienerCoord d) r w - c =
     euclideanDisplacedProcess (x - c) (wienerCoord d) r w by
       ext i; simp [euclideanDisplacedProcess_apply]; ring]
+
 /-- For any bounded open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$) and $x \in \mathbb{R}^d$,
 `(stableExitTime d 2 D ω).toReal` is integrable under `stablePathMeasure d 2 x`. -/
 theorem integrable_stableExitTime_toReal_of_isBounded {d : ℕ} (hd : 1 ≤ d)
@@ -609,6 +647,7 @@ theorem integrable_stableExitTime_toReal_of_isBounded {d : ℕ} (hd : 1 ≤ d)
   filter_upwards [stableExitTime_ae_mono zero_lt_two le_rfl hD isOpen_ball hsub x,
     stableExitTime_lt_top_ae hd zero_lt_two le_rfl isOpen_ball isBounded_ball x] with ω hle hlt
   rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]; exact ENNReal.toReal_mono hlt.ne hle
+
 /-- **Bounded-domain mean exit time bound**: if $D \subseteq B(0, R)$ is open ($d \ge 1$, $R > 0$)
 and $x \in D$, then $\mathbb{E}^x[\tau_D] \le (R^2 - \|x\|^2) / d$. -/
 theorem integral_stableExitTime_le_of_subset_ball {d : ℕ} (hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)
@@ -623,6 +662,7 @@ theorem integral_stableExitTime_le_of_subset_ball {d : ℕ} (hd : 1 ≤ d) {R : 
   filter_upwards [stableExitTime_ae_mono zero_lt_two le_rfl hD isOpen_ball hsub x,
     stableExitTime_lt_top_ae hd zero_lt_two le_rfl isOpen_ball isBounded_ball x] with ω hle hlt
   exact ENNReal.toReal_mono hlt.ne hle
+
 /-- Uniform domain mean exit bound $\mathbb{E}^x[\tau_D] \le R^2 / d$ for open $D \subseteq B(0,
 R)$ ($d \ge 1$, $R > 0$) and any $x \in \mathbb{R}^d$. -/
 theorem integral_stableExitTime_le_sq_div_dim {d : ℕ} (hd : 1 ≤ d) {R : ℝ} (hR : 0 < R)

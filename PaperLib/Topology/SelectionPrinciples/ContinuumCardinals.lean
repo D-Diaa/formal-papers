@@ -180,18 +180,23 @@ theorem dominatingNumber_eq_sInf_forall_le :
     exact (csInf_le (OrderBot.bddBelow S) ⟨range patch, hpatch, rfl⟩).trans hcard_le
 
 private def monoEnv (f : ℕ → ℕ) (n : ℕ) : ℕ := (Finset.range (n + 1)).sup f
+
 private lemma monotone_monoEnv (f : ℕ → ℕ) : Monotone (monoEnv f) :=
   fun _ _ hmn ↦ Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hmn))
+
 private lemma le_monoEnv (f : ℕ → ℕ) (n : ℕ) : f n ≤ monoEnv f n :=
   Finset.le_sup (f := f) (Finset.mem_range.mpr (Nat.lt_succ_self n))
 
 private def strictMajorant (g₀ : ℕ → ℕ) : ℕ → ℕ
   | 0 => max (g₀ 0) 1
   | n + 1 => max (g₀ (n + 1)) (strictMajorant g₀ n + 1)
+
 private lemma le_strictMajorant (g₀ : ℕ → ℕ) (n : ℕ) : g₀ n ≤ strictMajorant g₀ n := by
   cases n <;> exact le_max_left _ _
+
 private lemma strictMono_strictMajorant (g₀ : ℕ → ℕ) : StrictMono (strictMajorant g₀) :=
   strictMono_nat_of_lt_succ fun _ ↦ Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _)
+
 private lemma lt_strictMajorant (g₀ : ℕ → ℕ) (n : ℕ) : n < strictMajorant g₀ n := by
   induction n with
   | zero => exact Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _)
@@ -241,8 +246,10 @@ end DominatingNumber
 section MartinsAxiomBelow
 /-- **Martin's Axiom below `lam`**: `Cardinal.MartinsAxiom κ` holds for every `κ < lam`. -/
 def MartinsAxiomBelow (lam : Cardinal.{u}) : Prop := ∀ κ : Cardinal.{u}, κ < lam → MartinsAxiom κ
+
 theorem martinsAxiomBelow_def (lam : Cardinal.{u}) :
     MartinsAxiomBelow lam = (∀ κ : Cardinal.{u}, κ < lam → MartinsAxiom κ) := by rfl
+
 @[simp, grind =]
 theorem martinsAxiomBelow_iff {lam : Cardinal.{u}} :
     MartinsAxiomBelow lam ↔ ∀ κ : Cardinal.{u}, κ < lam → MartinsAxiom κ := by rfl
@@ -280,17 +287,20 @@ end MartinsAxiomBelow
 section CovMeager
 private def meagreCoverCards (X : Type*) [TopologicalSpace X] : Set Cardinal :=
   {#𝒰 | (𝒰 : Set (Set X)) (_ : (∀ M ∈ 𝒰, IsMeagre M) ∧ ⋃₀ 𝒰 = Set.univ)}
+
 private lemma nonempty_meagreCoverCards (X : Type*) [TopologicalSpace X] [T1Space X]
     [PerfectSpace X] : (meagreCoverCards X).Nonempty :=
   ⟨#(range fun x : X ↦ ({x} : Set X)), range fun x : X ↦ ({x} : Set X),
     ⟨by rintro _ ⟨x, rfl⟩; exact (countable_singleton x).isMeagre,
       eq_univ_of_forall fun x ↦ mem_sUnion.mpr ⟨{x}, ⟨x, rfl⟩, rfl⟩⟩, rfl⟩
+
 private lemma aleph0_lt_of_mem_meagreCoverCards {X : Type*} [TopologicalSpace X] [BaireSpace X]
     [Nonempty X] {κ : Cardinal} (hκ : κ ∈ meagreCoverCards X) : ℵ₀ < κ := by
   obtain ⟨𝒰, ⟨hM, hcov⟩, rfl⟩ := hκ; by_contra! hle
   have huniv : IsMeagre (Set.univ : Set X) := by
     rw [← hcov, sUnion_eq_biUnion]; exact isMeagre_biUnion (le_aleph0_iff_set_countable.mp hle) hM
   exact not_isMeagre_of_isOpen isOpen_univ univ_nonempty huniv
+
 private lemma lt_sInf_meagreCoverCards_iff {X : Type u} [TopologicalSpace X]
     (hne : (meagreCoverCards X).Nonempty) {κ : Cardinal.{u}} :
     κ < sInf (meagreCoverCards X) ↔
@@ -300,6 +310,7 @@ private lemma lt_sInf_meagreCoverCards_iff {X : Type u} [TopologicalSpace X]
     fun h ↦ by_contra fun hle ↦ ?_⟩
   obtain ⟨𝒰, ⟨hM, hcov⟩, hcard⟩ := csInf_mem hne
   exact h 𝒰 (hcard ▸ le_of_not_gt hle) hM hcov
+
 private lemma meagreCoverCards_eq_of_homeomorph {X Y : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] (e : X ≃ₜ Y) : meagreCoverCards X = meagreCoverCards Y := by
   have hsub : ∀ {A B : Type u} [TopologicalSpace A] [TopologicalSpace B] (f : A ≃ₜ B),
@@ -437,6 +448,7 @@ private lemma perfectSpace_cantor : PerfectSpace (ℕ → Bool) where
     · have hiN : i ≠ N := ne_of_lt (Nat.lt_succ_of_le (Finset.le_sup (f := id) hi))
       simpa [y, hiN] using (hu i hi).2
     · have hN := congrFun hxy N; cases h : x N <;> simp [y, h] at hN
+
 private lemma countable_eventually_const_bool (b : Bool) :
     {x : ℕ → Bool | ∃ m : ℕ, ∀ n ≥ m, x n = b}.Countable := by
   have heq : {x : ℕ → Bool | ∃ m : ℕ, ∀ n ≥ m, x n = b} =
@@ -446,11 +458,14 @@ private lemma countable_eventually_const_bool (b : Bool) :
   rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy; ext n
   exact if hlt : n < m then congrFun hxy ⟨n, hlt⟩ else (hx n (le_of_not_gt hlt)).trans
     (hy n (le_of_not_gt hlt)).symm
+
 private def nonConstCantor : Set (ℕ → Bool) :=
   {x | (∀ m, ∃ n ≥ m, x n = true) ∧ (∀ m, ∃ n ≥ m, x n = false)}
+
 private lemma countable_compl_infinitelyManyTrue : Descriptive.infinitelyManyTrueᶜ.Countable :=
   (countable_eventually_const_bool false).mono fun x hx ↦ by
     rw [mem_compl_iff, Descriptive.mem_infinitelyManyTrue_iff] at hx; push Not at hx; simpa using hx
+
 private lemma countable_compl_nonConstCantor :
     (nonConstCantorᶜ : Set (ℕ → Bool)).Countable := by
   refine ((countable_eventually_const_bool false).union
@@ -459,12 +474,15 @@ private lemma countable_compl_nonConstCantor :
   rcases hx with h1 | h2
   · push Not at h1; exact Or.inl (by simpa using h1)
   · push Not at h2; exact Or.inr (by simpa using h2)
+
 private noncomputable def binaryEval (x : ℕ → Bool) : ℝ := (1 / 2 : ℝ) * cantorFunction (1 / 2) x
+
 private lemma continuous_binaryEval : Continuous binaryEval :=
   continuous_const.mul <| continuous_tsum
     (fun n ↦ (continuous_of_discreteTopology (f := fun b : Bool ↦ cond b ((1 / 2 : ℝ) ^ n) 0)).comp
       (continuous_apply n))
     summable_geometric_two (fun n x ↦ by cases h : x n <;> simp [cantorFunctionAux, h])
+
 private lemma binaryEval_headTail (b : Bool) (x : ℕ → Bool) :
     binaryEval (PiNat.headTail (b, x)) =
       (if b then (1 / 2 : ℝ) else 0) + (1 / 2 : ℝ) * binaryEval x := by
@@ -472,22 +490,27 @@ private lemma binaryEval_headTail (b : Bool) (x : ℕ → Bool) :
   simp only [PiNat.headTail_zero, PiNat.headTail_succ]; cases b
   · simp
   · simp; ring
+
 private lemma binaryEval_shift_decomp (x : ℕ → Bool) :
     binaryEval x = (if x 0 then (1 / 2 : ℝ) else 0) + (1 / 2 : ℝ) * binaryEval (PiNat.shift x) := by
   conv_lhs => rw [← PiNat.headTail_zero_shift x]
   exact binaryEval_headTail (x 0) (PiNat.shift x)
+
 private lemma shift_mem_nonConstCantor {x : ℕ → Bool} (hx : x ∈ nonConstCantor) :
     PiNat.shift x ∈ nonConstCantor :=
   ⟨fun m ↦ let ⟨n, hn, hxn⟩ := hx.1 (m + 1)
     ⟨n - 1, by omega, by simpa [Nat.sub_add_cancel (by omega : 1 ≤ n)] using hxn⟩,
    fun m ↦ let ⟨n, hn, hxn⟩ := hx.2 (m + 1)
     ⟨n - 1, by omega, by simpa [Nat.sub_add_cancel (by omega : 1 ≤ n)] using hxn⟩⟩
+
 private lemma binaryEval_const_false : binaryEval (fun _ ↦ false) = 0 := by
   simp [binaryEval, cantorFunction, cantorFunctionAux]
+
 private lemma binaryEval_const_true : binaryEval (fun _ ↦ true) = 1 := by
   have hfun : cantorFunctionAux (1 / 2) (fun _ : ℕ ↦ true) = fun n : ℕ ↦ (1 / 2 : ℝ) ^ n := by
     ext n; simp [cantorFunctionAux]
   rw [binaryEval, cantorFunction, hfun, tsum_geometric_two]; norm_num
+
 private lemma binaryEval_mem_Icc (x : ℕ → Bool) : binaryEval x ∈ Icc (0 : ℝ) 1 := by
   have hc0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
   have hc1 : (1 / 2 : ℝ) < 1 := by norm_num
@@ -495,6 +518,7 @@ private lemma binaryEval_mem_Icc (x : ℕ → Bool) : binaryEval x ∈ Icc (0 : 
       (cantorFunction_le hc0 hc1 fun _ h ↦ False.elim (by simp at h)) hc0,
     binaryEval_const_true ▸ mul_le_mul_of_nonneg_left
       (cantorFunction_le hc0 hc1 fun _ _ ↦ rfl) hc0⟩
+
 private lemma binaryEval_mem_Ioo_of_nonConstCantor {x : ℕ → Bool} (hx : x ∈ nonConstCantor) :
     binaryEval x ∈ Ioo (0 : ℝ) 1 := by
   have hc0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
@@ -509,18 +533,22 @@ private lemma binaryEval_mem_Ioo_of_nonConstCantor {x : ℕ → Bool} (hx : x �
   rw [cantorFunction, cantorFunction, hfun]
   exact hsum.tsum_lt_tsum (i := n) (fun k ↦ by cases hk : x k <;> simp [hk])
     (by simp [hxn]) summable_geometric_two
+
 private noncomputable def dyadicLeft : List Bool → ℝ
   | [] => 0
   | false :: w => (1 / 2 : ℝ) * dyadicLeft w
   | true :: w => 1 / 2 + (1 / 2 : ℝ) * dyadicLeft w
+
 private noncomputable def dyadicRight : List Bool → ℝ
   | [] => 1
   | false :: w => (1 / 2 : ℝ) * dyadicRight w
   | true :: w => 1 / 2 + (1 / 2 : ℝ) * dyadicRight w
+
 private lemma dyadicLeft_nonneg (w : List Bool) : 0 ≤ dyadicLeft w := by
   induction w with
   | nil => simp [dyadicLeft]
   | cons b w ih => cases b <;> simp [dyadicLeft] <;> linarith
+
 private lemma dyadicRight_le_one (w : List Bool) : dyadicRight w ≤ 1 := by
   induction w with
   | nil => simp [dyadicRight]
@@ -590,8 +618,10 @@ private noncomputable def iooZeroOneOrderIsoNegOneOne : Ioo (0 : ℝ) 1 ≃o Ioo
   right_inv y := Subtype.ext (by ring)
   map_rel_iff' := fun {a b} ↦ by
     change 2 * a.1 - 1 ≤ 2 * b.1 - 1 ↔ a.1 ≤ b.1; constructor <;> intro h <;> linarith
+
 private noncomputable def iooZeroOneHomeomorphReal : Ioo (0 : ℝ) 1 ≃ₜ ℝ :=
   (iooZeroOneOrderIsoNegOneOne.trans (orderIsoIooNegOneOne ℝ).symm).toHomeomorph
+
 private noncomputable def nonConstCantorToReal (x : nonConstCantor) : ℝ :=
   iooZeroOneHomeomorphReal ⟨binaryEval x.1, binaryEval_mem_Ioo_of_nonConstCantor x.2⟩
 
@@ -703,10 +733,12 @@ private noncomputable def greedyChain {P : Type u} [Preorder P] (e : ℕ → P)
     [DecidableRel (· ≤ · : P → P → Prop)] (α : ℕ → ℕ) : ℕ → P
   | 0 => e (α 0)
   | k + 1 => if e (α (k + 1)) ≤ greedyChain e α k then e (α (k + 1)) else greedyChain e α k
+
 private lemma antitone_greedyChain {P : Type u} [Preorder P] (e : ℕ → P)
     [DecidableRel (· ≤ · : P → P → Prop)] (α : ℕ → ℕ) : Antitone (greedyChain e α) :=
   antitone_nat_of_succ_le fun k ↦ by
     dsimp only [greedyChain]; split_ifs with h; exacts [h, le_rfl]
+
 private lemma greedyChain_congr {P : Type u} [Preorder P] (e : ℕ → P)
     [DecidableRel (· ≤ · : P → P → Prop)] {α β : ℕ → ℕ} {k : ℕ}
     (h : ∀ i ≤ k, α i = β i) : greedyChain e α k = greedyChain e β k := by
@@ -779,11 +811,14 @@ section MartinsAxiomBounds
 
 private structure CantorWordPoset : Type where
   val : List Bool
+
 private instance : Preorder CantorWordPoset where
   le t s := s.val <+: t.val
   le_refl s := List.prefix_refl s.val
   le_trans _ _ _ h₁ h₂ := h₂.trans h₁
+
 private instance : Nonempty CantorWordPoset := ⟨⟨[]⟩⟩
+
 private instance : Countable CantorWordPoset :=
   Function.Injective.countable (f := CantorWordPoset.val) fun ⟨_⟩ ⟨_⟩ h ↦ congrArg _ h
 

@@ -33,39 +33,49 @@ open scoped DirectSum ComplexOrder Matrix
 /-! ### 1. Punctured Polydiscs and Universal Covering Coordinates -/
 /-- The punctured open unit disc `Δ* = {q ∈ ℂ | 0 < ‖q‖ < 1}`. -/
 @[expose] def puncturedUnitDisc : Set ℂ := {q : ℂ | 0 < ‖q‖ ∧ ‖q‖ < 1}
+
 /-- The punctured polydisc `(Δ*)^r ⊆ ℂ^r`. -/
 @[expose] def puncturedPolydisc (r : ℕ) : Set (Fin r → ℂ) := {q | ∀ j, q j ∈ puncturedUnitDisc}
+
 /-- The product of upper half-planes `ℍ^r = {z ∈ ℂ^r | ∀ j, 0 < (z j).im}`. -/
 @[expose] def upperHalfPolydisc (r : ℕ) : Set (Fin r → ℂ) := {z | ∀ j, 0 < (z j).im}
+
 /-- The universal covering map `ℍ^r → (Δ*)^r`, `z ↦ (exp (2πi z_j))_j`. -/
 @[expose] noncomputable def polydiscCover (r : ℕ) (z : Fin r → ℂ) (j : Fin r) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * z j)
+
 /-- Norm of a covering coordinate: `‖exp (2πi z_j)‖ = exp (-2π Im(z_j))`. -/
 theorem norm_polydiscCover (r : ℕ) (z : Fin r → ℂ) (j : Fin r) : ‖polydiscCover r z j‖ =
     Real.exp (-2 * Real.pi * (z j).im) := by
   rw [polydiscCover, Complex.norm_exp]; congr 1; simp [Complex.mul_re, Complex.mul_im]
+
 /-- Logarithmic norm of a covering coordinate: `-log ‖exp (2πi z_j)‖ = 2π Im(z_j)`. -/
 theorem neg_log_norm_polydiscCover (r : ℕ) (z : Fin r → ℂ) (j : Fin r) :
     -Real.log ‖polydiscCover r z j‖ = 2 * Real.pi * (z j).im := by
   rw [norm_polydiscCover, Real.log_exp]; ring
+
 /-- Recovering `Im(z_j)` from `q_j = exp (2πi z_j)`. -/
 theorem im_eq_neg_log_norm_polydiscCover_div (r : ℕ) (z : Fin r → ℂ) (j : Fin r) :
     (z j).im = -Real.log ‖polydiscCover r z j‖ / (2 * Real.pi) := by
   rw [neg_log_norm_polydiscCover, mul_div_cancel_left₀ _ (by positivity)]
+
 /-- For any `q ∈ Δ*`, `-log ‖q‖ > 0`. -/
 theorem neg_log_norm_pos_of_mem_puncturedUnitDisc {q : ℂ} (hq : q ∈ puncturedUnitDisc) :
     0 < -Real.log ‖q‖ := neg_pos.mpr (Real.log_neg hq.1 hq.2)
+
 /-- The universal cover sends `ℍ^r` into `(Δ*)^r`. -/
 theorem polydiscCover_mem {r : ℕ} {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r) :
     polydiscCover r z ∈ puncturedPolydisc r := fun j ↦ by
   rw [puncturedUnitDisc, Set.mem_ofPred_eq, norm_polydiscCover]
   exact ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos, hz j])⟩
+
 /-- `ℤ^r`-periodicity of `polydiscCover`. -/
 theorem polydiscCover_add_int (r : ℕ) (z : Fin r → ℂ) (m : Fin r → ℤ) :
     polydiscCover r (fun j ↦ z j + (m j : ℂ)) = polydiscCover r z := by
   ext j; simp only [polydiscCover, mul_add, Complex.exp_add]
   rw [show 2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) = (m j : ℂ) * (2 * Real.pi * Complex.I) by
     ring, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
 /-- Surjectivity of `polydiscCover` from `ℍ^r` onto `(Δ*)^r`. -/
 theorem exists_polydiscCover_eq {r : ℕ} {q : Fin r → ℂ} (hq : q ∈ puncturedPolydisc r) :
     ∃ z ∈ upperHalfPolydisc r, polydiscCover r z = q := by
@@ -78,6 +88,7 @@ theorem exists_polydiscCover_eq {r : ℕ} {q : Fin r → ℂ} (hq : q ∈ punctu
       div_pos (neg_log_norm_pos_of_mem_puncturedUnitDisc (hq j)) (by positivity : 0 < 2 * Real.pi)
   · rw [polydiscCover, mul_div_cancel₀ _ (by simp [Real.pi_ne_zero, Complex.I_ne_zero]),
       Complex.exp_log (norm_pos_iff.mp (hq j).1)]
+
 private theorem sqrt_zpow_sq_eq {r : ℕ} {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (a : Fin r → ℤ) : (∏ j : Fin r, (Real.sqrt (z j).im) ^ (a j)) ^ 2 =
       ∏ j : Fin r, (-Real.log ‖polydiscCover r z j‖ / (2 * Real.pi)) ^ (a j) :=
@@ -99,16 +110,20 @@ variable [Module ℚ Vℂ]
 /-- The exponential operator `exp(∑ j, z_j N_j)` of a multivariable nilpotent orbit. -/
 @[expose] noncomputable def nilpotentOrbitExp (N : Fin r → Module.End ℂ Vℂ) (z : Fin r → ℂ) :
     Module.End ℂ Vℂ := IsNilpotent.exp (∑ j : Fin r, z j • N j)
+
 /-- The nilpotent orbit filtration `ψ(z)^p = exp(∑ j, z_j N_j) (F^p)`. -/
 @[expose] noncomputable def nilpotentOrbitFiltration (F : ℤ → Submodule ℂ Vℂ)
     (N : Fin r → Module.End ℂ Vℂ) (z : Fin r → ℂ) (p : ℤ) : Submodule ℂ Vℂ :=
   (F p).map (nilpotentOrbitExp N z)
+
 /-- The Deligne canonical-extension section `ṽ(z) = exp(∑ j, z_j N_j) v` of a flat vector `v`. -/
 @[expose] noncomputable def canonicalSection (N : Fin r → Module.End ℂ Vℂ) (z : Fin r → ℂ)
     (v : Vℂ) : Vℂ := nilpotentOrbitExp N z v
+
 /-- `nilpotentOrbitExp N 0 = 1`. -/
 @[simp] theorem nilpotentOrbitExp_zero (N : Fin r → Module.End ℂ Vℂ) :
     nilpotentOrbitExp N 0 = 1 := by simp [nilpotentOrbitExp]
+
 /-- Multiplicativity `exp(∑ (z + w)_j N_j) = exp(∑ z_j N_j) * exp(∑ w_j N_j)`. -/
 theorem nilpotentOrbitExp_add {N : Fin r → Module.End ℂ Vℂ} (hN : ∀ j, IsNilpotent (N j))
     (hcomm : ∀ j k, Commute (N j) (N k)) (z w : Fin r → ℂ) :
@@ -118,6 +133,7 @@ theorem nilpotentOrbitExp_add {N : Fin r → Module.End ℂ Vℂ} (hN : ∀ j, I
     IsNilpotent.exp_add_of_commute (Commute.sum_left _ _ _ fun j _ ↦
       Commute.sum_right _ _ _ fun k _ ↦ (hcomm j k).smul_left (z j) |>.smul_right (w k))
       (isNilpotent_sum_smul hN hcomm z) (isNilpotent_sum_smul hN hcomm w)]; rfl
+
 /-- `nilpotentOrbitExp N z` bundled as a `ℂ`-linear automorphism with inverse `exp(-∑ z_j N_j)`. -/
 @[expose] noncomputable def nilpotentOrbitExpEquiv {N : Fin r → Module.End ℂ Vℂ}
     (hN : ∀ j, IsNilpotent (N j)) (hcomm : ∀ j k, Commute (N j) (N k)) (z : Fin r → ℂ) :
@@ -126,6 +142,7 @@ theorem nilpotentOrbitExp_add {N : Fin r → Module.End ℂ Vℂ} (hN : ∀ j, I
         nilpotentOrbitExp_zero]; rfl)
   (by rw [← Module.End.mul_eq_comp, ← nilpotentOrbitExp_add hN hcomm, neg_add_cancel,
         nilpotentOrbitExp_zero]; rfl)
+
 /-- Monodromy transformation of a nilpotent orbit: `ψ(z + e_j) = exp(N_j) · ψ(z)`. -/
 theorem nilpotentOrbitFiltration_monodromy (F : ℤ → Submodule ℂ Vℂ) {N : Fin r → Module.End ℂ Vℂ}
     (hN : ∀ j, IsNilpotent (N j)) (hcomm : ∀ j k, Commute (N j) (N k)) (z : Fin r → ℂ)
@@ -137,6 +154,7 @@ theorem nilpotentOrbitFiltration_monodromy (F : ℤ → Submodule ℂ Vℂ) {N :
 variable [IsScalarTower ℚ ℂ Vℂ]
 private theorem qinv_smul_eq (k : ℕ) (u : Vℂ) :
     (k.factorial : ℚ)⁻¹ • u = (algebraMap ℚ ℂ (k.factorial : ℚ)⁻¹) • u := (algebraMap_smul ..).symm
+
 /-- If each `N_j` commutes with `latticeConj hℂ`, then `exp(∑ x_j N_j)` is real for `x : ℝ^r`. -/
 theorem commute_nilpotentOrbitExp_latticeConj_of_real {N : Fin r → Module.End ℂ Vℂ}
     (hN : ∀ j, IsNilpotent (N j)) (hcomm : ∀ j k, Commute (N j) (N k))
@@ -156,6 +174,7 @@ theorem commute_nilpotentOrbitExp_latticeConj_of_real {N : Fin r → Module.End 
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [qinv_smul_eq, qinv_smul_eq, map_smulₛₗ, show starRingEnd ℂ (algebraMap ℚ ℂ
       (k.factorial : ℚ)⁻¹) = algebraMap ℚ ℂ (k.factorial : ℚ)⁻¹ by simp]
+
 /-- If each `N_j` is `B`-skew-adjoint, then `nilpotentOrbitExp N z` preserves `B` for all `z`. -/
 theorem bilinForm_nilpotentOrbitExp {B : LinearMap.BilinForm ℂ Vℂ} {N : Fin r → Module.End ℂ Vℂ}
     (hN : ∀ j, IsNilpotent (N j)) (hcomm : ∀ j k, Commute (N j) (N k))
@@ -186,6 +205,7 @@ variable {n : ℤ} {hs : HodgeStructure hℂ n}
 @[expose] noncomputable def hodgeStructurePushforward (hs : HodgeStructure hℂ n) (g : Vℂ ≃ₗ[ℂ] Vℂ)
     (hg : ∀ x, g (latticeConj hℂ x) = latticeConj hℂ (g x)) : HodgeStructure hℂ n :=
   hs.comap g.symm fun x ↦ g.injective <| by simpa using (hg (g.symm x)).symm
+
 /-- The Hodge filtration of `hodgeStructurePushforward hs g hg` is `p ↦ (hs.F p).map g`. -/
 theorem hodgeStructurePushforward_F (hs : HodgeStructure hℂ n) (g : Vℂ ≃ₗ[ℂ] Vℂ)
     (hg : ∀ x, g (latticeConj hℂ x) = latticeConj hℂ (g x)) (p : ℤ) :
@@ -210,6 +230,7 @@ variable (hQ : ∀ x y, P.Q (g x) (g y) = P.Q x y)
         rw [← hQs]; exact P.isPolarization.orthogonal p _ hx _ hy, fun p x hx hx0 ↦ by
       rw [hodgeStructurePushforward, HodgeStructureOn.comap_piece] at hx
       simpa [← hgc, hQs] using P.isPolarization.positive p (g.symm x) hx (by simpa using hx0)⟩⟩
+
 /-- Exact transport of the Hodge Hermitian form under a real `Q`-isometry. -/
 theorem polarizationPushforward_hodgeForm (u v : Vℂ) :
     (polarizationPushforward P g hg hQ).hodgeForm u v = P.hodgeForm (g.symm u) (g.symm v) := by
@@ -220,19 +241,24 @@ theorem polarizationPushforward_hodgeForm (u v : Vℂ) :
     ← Polarization.Q_def, hodgeStructurePushforward, HodgeStructureOn.weilOperator_comap]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm, hgc]
   simpa [g.apply_symm_apply] using hQ (hs.weilOperator (latticeConj hℂ (g.symm u))) (g.symm v)
+
 /-- The real-valued squared Hodge norm `‖v‖_P² = Re(h_P(v, v))`. -/
 @[expose] noncomputable def hodgeNormSq (v : Vℂ) : ℝ := (P.hodgeForm v v).re
+
 /-- `hodgeNormSq P v ≥ 0`. -/
 theorem hodgeNormSq_nonneg (v : Vℂ) : 0 ≤ hodgeNormSq P v :=
   (Complex.le_def.mp (P.hodgeForm_self_nonneg v)).1
+
 /-- `hodgeNormSq P v > 0` for every nonzero `v`. -/
 theorem hodgeNormSq_pos {v : Vℂ} (hv : v ≠ 0) : 0 < hodgeNormSq P v :=
   (Complex.lt_def.mp (P.hodgeForm_self_pos hv)).1
+
 /-- Scaling law: `‖c • v‖_P² = ‖c‖² * ‖v‖_P²`. -/
 theorem hodgeNormSq_smul (c : ℂ) (v : Vℂ) : hodgeNormSq P (c • v) = ‖c‖ ^ 2 * hodgeNormSq P v := by
   rw [hodgeNormSq, map_smul, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul,
     ← mul_assoc, show c * starRingEnd ℂ c = ((‖c‖ ^ 2 : ℝ) : ℂ) by
       rw [Complex.mul_conj, Complex.normSq_eq_norm_sq], Complex.re_ofReal_mul]; rfl
+
 /-- Exact transport of the squared Hodge norm under a real `Q`-isometry. -/
 theorem polarizationPushforward_hodgeNormSq (v : Vℂ) :
     hodgeNormSq (polarizationPushforward P g hg hQ) v = hodgeNormSq P (g.symm v) :=
@@ -243,17 +269,21 @@ end Pushforward
 /-- Joint integer multi-weight eigenspace `V_a = ⋂_j ker(Y_j - a_j · id)` for `a : Fin r → ℤ`. -/
 @[expose] def jointWeightEigenspace (Y : Fin r → Module.End ℂ Vℂ) (a : Fin r → ℤ) :
     Submodule ℂ Vℂ := ⨅ j : Fin r, Module.End.eigenspace (Y j) (a j : ℂ)
+
 /-- Membership criterion for `jointWeightEigenspace`. -/
 theorem mem_jointWeightEigenspace_iff {Y : Fin r → Module.End ℂ Vℂ} {a : Fin r → ℤ} {v : Vℂ} :
     v ∈ jointWeightEigenspace Y a ↔ ∀ j, Y j v = (a j : ℂ) • v := by simp [jointWeightEigenspace]
+
 /-- Predicate that `Vℂ` is spanned by the joint integer weight eigenspaces of `Y`. -/
 @[expose] def IsJointWeightSplit (Y : Fin r → Module.End ℂ Vℂ) : Prop :=
   ⨆ a : Fin r → ℤ, jointWeightEigenspace Y a = ⊤
+
 private theorem eq_of_jointWeightSplit {Y : Fin r → Module.End ℂ Vℂ} (hsplit : IsJointWeightSplit Y)
     {W : Type*} [AddCommGroup W] [Module ℂ W] {σ : ℂ →+* ℂ} {f g : Vℂ →ₛₗ[σ] W}
     (h : ∀ a u, u ∈ jointWeightEigenspace Y a → f u = g u) : f = g := by
   rw [← sub_eq_zero, ← LinearMap.ker_eq_top, eq_top_iff, ← hsplit]
   exact iSup_le fun a u hu ↦ LinearMap.mem_ker.mpr (sub_eq_zero.mpr (h a u hu))
+
 private theorem jointWeight_mem_of_sum_mem {Y : Fin r → Module.End ℂ Vℂ} {U : Submodule ℂ Vℂ}
     (hU : ∀ j, U.map (Y j) ≤ U) : ∀ (t : Finset (Fin r → ℤ)) (f : (Fin r → ℤ) → Vℂ),
       (∀ c ∈ t, f c ∈ jointWeightEigenspace Y c) → (∑ c ∈ t, f c) ∈ U → ∀ a ∈ t, f a ∈ U := by
@@ -275,6 +305,7 @@ private theorem jointWeight_mem_of_sum_mem {Y : Fin r → Module.End ℂ Vℂ} {
         inv_mul_cancel₀ (by exact_mod_cast sub_ne_zero.mpr hj), one_smul] at hsm
     (Finset.mem_insert.mp ha).elim (fun h ↦ h ▸ by
       rw [Finset.sum_insert hb] at hmem; simpa using U.sub_mem hmem (Submodule.sum_mem U ht)) (ht a)
+
 /-- Independence of joint integer weight eigenspaces over `ℂ`. -/
 theorem iSupIndep_jointWeightEigenspace (Y : Fin r → Module.End ℂ Vℂ) :
     iSupIndep (jointWeightEigenspace Y) := by
@@ -296,6 +327,7 @@ theorem iSupIndep_jointWeightEigenspace (Y : Fin r → Module.End ℂ Vℂ) :
                      · simp [f, show c ≠ a from fun h ↦ hat (h ▸ hct)])
       (by rw [Finset.sum_insert hat, hsum]; simp [f]) a (Finset.mem_insert_self _ _)
   exact (Submodule.mem_bot ℂ).mpr (neg_eq_zero.mp ((Submodule.mem_bot ℂ).mp hneg))
+
 /-- Internal direct sum `Vℂ = ⨁ a, V_a` for a jointly weight-split family `Y`. -/
 theorem isInternal_jointWeightEigenspace {Y : Fin r → Module.End ℂ Vℂ}
     (hsplit : IsJointWeightSplit Y) : DirectSum.IsInternal (jointWeightEigenspace Y) :=
@@ -305,6 +337,7 @@ section SplitOps
 variable (Y : Fin r → Module.End ℂ Vℂ) (hsplit : IsJointWeightSplit Y)
 private noncomputable abbrev jointWeightEquiv := LinearEquiv.ofBijective
   (DirectSum.coeLinearMap (jointWeightEigenspace Y)) (isInternal_jointWeightEigenspace hsplit)
+
 private theorem jointWeightEquiv_symm_of_mem {a : Fin r → ℤ} {v : Vℂ}
     (hv : v ∈ jointWeightEigenspace Y a) : (LinearEquiv.ofBijective (DirectSum.coeLinearMap
       (jointWeightEigenspace Y)) (isInternal_jointWeightEigenspace hsplit)).symm v =
@@ -312,15 +345,18 @@ private theorem jointWeightEquiv_symm_of_mem {a : Fin r → ℤ} {v : Vℂ}
   (jointWeightEquiv Y hsplit).injective <| by
     rw [(jointWeightEquiv Y hsplit).apply_symm_apply]; symm
     change DirectSum.coeLinearMap _ (DirectSum.of _ a ⟨v, hv⟩) = v; simp [DirectSum.coeLinearMap_of]
+
 /-- The canonical projection `π_a : Vℂ →ₗ[ℂ] Vℂ` onto `V_a`. -/
 @[expose] noncomputable def jointWeightProj (a : Fin r → ℤ) : Module.End ℂ Vℂ :=
   (jointWeightEigenspace Y a).subtype ∘ₗ DirectSum.component ℂ (Fin r → ℤ)
     (fun b ↦ ↥(jointWeightEigenspace Y b)) a ∘ₗ (LinearEquiv.ofBijective (DirectSum.coeLinearMap
       (jointWeightEigenspace Y)) (isInternal_jointWeightEigenspace hsplit)).symm.toLinearMap
+
 /-- `jointWeightProj Y hsplit a v` lies in `jointWeightEigenspace Y a`. -/
 theorem jointWeightProj_mem (a : Fin r → ℤ) (v : Vℂ) :
     jointWeightProj Y hsplit a v ∈ jointWeightEigenspace Y a :=
   (DirectSum.component ℂ (Fin r → ℤ) (fun b ↦ ↥(jointWeightEigenspace Y b)) a _).2
+
 /-- On `v ∈ V_b`, `jointWeightProj` acts as `v` if `b = a` and `0` otherwise. -/
 theorem jointWeightProj_apply_of_mem (a b : Fin r → ℤ) {v : Vℂ} (hv : v ∈ jointWeightEigenspace Y b)
     : jointWeightProj Y hsplit a v = if b = a then v else 0 := by
@@ -329,23 +365,27 @@ theorem jointWeightProj_apply_of_mem (a b : Fin r → ℤ) {v : Vℂ} (hv : v �
   change (DirectSum.component ℂ (Fin r → ℤ) (fun c ↦ ↥(jointWeightEigenspace Y c)) a
     (DirectSum.lof ℂ (Fin r → ℤ) (fun c ↦ ↥(jointWeightEigenspace Y c)) b ⟨v, hv⟩)).1 = _
   rw [DirectSum.component.of]; split_ifs with h <;> [subst h; skip] <;> rfl
+
 /-- The multivariable scaling operator `g(y)` acting on `V_a` by `∏_j (√(y_j))^(-a_j)`. -/
 @[expose] noncomputable def multiWeightScale (y : Fin r → ℝ) : Module.End ℂ Vℂ :=
   DirectSum.toModule ℂ (Fin r → ℤ) Vℂ (fun a ↦ (((∏ j : Fin r, (Real.sqrt (y j)) ^ (-a j) : ℝ) : ℂ)
     • (jointWeightEigenspace Y a).subtype)) ∘ₗ (LinearEquiv.ofBijective (DirectSum.coeLinearMap
       (jointWeightEigenspace Y)) (isInternal_jointWeightEigenspace hsplit)).symm.toLinearMap
+
 /-- Action of `multiWeightScale` on a joint eigenvector `v ∈ V_a`. -/
 theorem multiWeightScale_apply_of_mem (y : Fin r → ℝ) {a : Fin r → ℤ} {v : Vℂ}
     (hv : v ∈ jointWeightEigenspace Y a) : multiWeightScale Y hsplit y v =
       ((∏ j : Fin r, (Real.sqrt (y j)) ^ (-a j) : ℝ) : ℂ) • v := by
   simp only [multiWeightScale, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     jointWeightEquiv_symm_of_mem Y hsplit hv]; rw [DirectSum.toModule_lof]; rfl
+
 /-- Inverse scaling `g(y⁻¹)` on `y ∈ ℝ_{>0}^r` acts on `V_a` by `∏_j (√(y_j))^(a_j)`. -/
 theorem multiWeightScale_inv_apply_of_mem {y : Fin r → ℝ} (hy : ∀ j, 0 < y j) {a : Fin r → ℤ}
     {v : Vℂ} (hv : v ∈ jointWeightEigenspace Y a) : multiWeightScale Y hsplit (fun j ↦ (y j)⁻¹) v =
       ((∏ j : Fin r, (Real.sqrt (y j)) ^ (a j) : ℝ) : ℂ) • v := by
   rw [multiWeightScale_apply_of_mem Y hsplit _ hv]; congr 2; exact Finset.prod_congr rfl fun j _ ↦
     let _ := hy j; by rw [Real.sqrt_inv, inv_zpow, zpow_neg, inv_inv]
+
 private theorem multiWeightScale_comp_id {y₁ y₂ : Fin r → ℝ}
     (h12 : ∀ j, Real.sqrt (y₁ j) * Real.sqrt (y₂ j) = 1) :
     multiWeightScale Y hsplit y₁ ∘ₗ multiWeightScale Y hsplit y₂ = LinearMap.id :=
@@ -355,6 +395,7 @@ private theorem multiWeightScale_comp_id {y₁ y₂ : Fin r → ℝ}
       multiWeightScale_apply_of_mem Y hsplit y₁ hu, smul_smul, ← Complex.ofReal_mul,
       ← Finset.prod_mul_distrib, Finset.prod_eq_one fun j _ ↦ by
         rw [← mul_zpow, mul_comm, h12 j, one_zpow], Complex.ofReal_one, one_smul]
+
 /-- `multiWeightScale` bundled as a `ℂ`-linear automorphism for `y ∈ ℝ_{>0}^r`. -/
 @[expose] noncomputable def multiWeightScaleEquiv {y : Fin r → ℝ} (hy : ∀ j, 0 < y j) :
     Vℂ ≃ₗ[ℂ] Vℂ := LinearEquiv.ofLinearMap (multiWeightScale Y hsplit y)
@@ -377,6 +418,7 @@ theorem commute_multiWeightScale_latticeConj {Y : Fin r → Module.End ℂ Vℂ}
     rw [multiWeightScale_apply_of_mem Y hsplit y (mem_jointWeightEigenspace_iff.mpr fun j ↦ by
         rw [hYreal j u, mem_jointWeightEigenspace_iff.mp hu j, map_smulₛₗ, map_intCast]),
       multiWeightScale_apply_of_mem Y hsplit y hu, map_smulₛₗ, Complex.conj_ofReal]) v
+
 /-- If each `Y_j` is `B`-skew-adjoint, then `multiWeightScale Y hsplit y` preserves `B`. -/
 theorem bilinForm_multiWeightScale {B : LinearMap.BilinForm ℂ Vℂ} {Y : Fin r → Module.End ℂ Vℂ}
     (hsplit : IsJointWeightSplit Y) (hYskew : ∀ j, IsSkewAdjoint B (Y j))
@@ -397,6 +439,7 @@ theorem bilinForm_multiWeightScale {B : LinearMap.BilinForm ℂ Vℂ} {Y : Fin r
         rw [mem_jointWeightEigenspace_iff.mp hx j, mem_jointWeightEigenspace_iff.mp hw j, map_smul,
           LinearMap.smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← add_mul] at hsk
         rw [(mul_eq_zero.mp hsk).resolve_left (by exact_mod_cast hj), mul_zero, mul_zero]) u) v
+
 /-- Conjugation law `g(y) ∘ N_k = y_k · N_k ∘ g(y)` for commuting `sl₂`-triples. -/
 theorem multiWeightScale_comp_N {t : Fin r → EndTriple ℂ Vℂ} (ht : ∀ j, IsSl2Triple (t j))
     (hcomm : ∀ j k, j ≠ k → CommuteTriples (t j) (t k))
@@ -420,6 +463,7 @@ theorem multiWeightScale_comp_N {t : Fin r → EndTriple ℂ Vℂ} (ht : ∀ j, 
     simp only [↓reduceIte]; rw [show -(a k - 2) = (2 : ℤ) + (-a k) by ring,
       zpow_add₀ (Real.sqrt_ne_zero'.mpr (hy k)), show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl,
       zpow_natCast, Real.sq_sqrt (le_of_lt (hy k))]
+
 /-- Exponential conjugation `g(y) ∘ exp(i ∑ N_k) = exp(i ∑ y_k N_k) ∘ g(y)`. -/
 theorem multiWeightScale_comp_exp_I [Module ℚ Vℂ] {t : Fin r → EndTriple ℂ Vℂ}
     (ht : ∀ j, IsSl2Triple (t j)) (hcomm : ∀ j k, j ≠ k → CommuteTriples (t j) (t k))
@@ -437,6 +481,7 @@ theorem multiWeightScale_comp_exp_I [Module ℚ Vℂ] {t : Fin r → EndTriple �
         have hk := DFunLike.congr_fun (multiWeightScale_comp_N ht hcomm hsplit hy k) v
         simp only [LinearMap.comp_apply, LinearMap.smul_apply] at hk
         rw [hk, smul_smul, mul_comm])).symm
+
 /-- Any subspace `U` stabilized by every `Y_j` is preserved by `multiWeightScale Y hsplit y`. -/
 theorem map_multiWeightScale_eq_self {Y : Fin r → Module.End ℂ Vℂ}
     (hsplit : IsJointWeightSplit Y) {U : Submodule ℂ Vℂ} (hU : ∀ j, U.map (Y j) ≤ U)
@@ -455,7 +500,9 @@ theorem map_multiWeightScale_eq_self {Y : Fin r → Module.End ℂ Vℂ}
   exact le_antisymm (hle y) fun u hu ↦ ⟨multiWeightScale Y hsplit (fun j ↦ (y j)⁻¹) u,
     hle _ ⟨u, hu, rfl⟩, by simpa [multiWeightScaleEquiv] using
       (multiWeightScaleEquiv Y hsplit hy).apply_symm_apply u⟩
+
 /-! ### 4. Schmid's Nilpotent Orbit Polarization and Metric Asymptotics -/
+
 /-- Explicit predicate for a polarized `sl₂`-orbit datum `(P₀, (N_j, Y_j, N_j⁺)_j)`. -/
 @[expose] def IsPolarizedSl2Orbit {n : ℤ} {hs₀ : HodgeStructure hℂ n}
     (P₀ : Polarization hℂ hs₀) (t : Fin r → EndTriple ℂ Vℂ) : Prop :=
@@ -464,12 +511,14 @@ theorem map_multiWeightScale_eq_self {Y : Fin r → Module.End ℂ Vℂ}
   (∀ j x, (t j).N (latticeConj hℂ x) = latticeConj hℂ ((t j).N x)) ∧
   (∀ j x, (t j).Y (latticeConj hℂ x) = latticeConj hℂ ((t j).Y x)) ∧
   (∀ j, IsSkewAdjoint P₀.Q (t j).N) ∧ (∀ j, IsSkewAdjoint P₀.Q (t j).Y)
+
 /-- A 1-variable weight-split endomorphism `Y` yields a `Fin 1`-indexed joint weight splitting. -/
 theorem isJointWeightSplit_of_isWeightSplit {Y : Module.End ℂ Vℂ} {w : ℤ}
     (hsplit : IsWeightSplit Y w) : IsJointWeightSplit (fun _ : Fin 1 ↦ Y) := by
   rw [IsJointWeightSplit, eq_top_iff, ← hsplit]
   exact iSup_le fun k ↦ le_iSup_of_le (fun _ ↦ k - w) fun v hv ↦
     mem_jointWeightEigenspace_iff.mpr fun _ ↦ mem_weightEigenspace_iff.mp hv
+
 /-- Any single real `Q`-skew-adjoint weight-split `sl₂`-triple yields a 1-variable orbit datum. -/
 theorem isPolarizedSl2Orbit_one [FiniteDimensional ℂ Vℂ] {n w : ℤ} {hs₀ : HodgeStructure hℂ n}
     (P₀ : Polarization hℂ hs₀) {t : EndTriple ℂ Vℂ} (ht : IsSl2Triple t)
@@ -480,6 +529,7 @@ theorem isPolarizedSl2Orbit_one [FiniteDimensional ℂ Vℂ] {n w : ℤ} {hs₀ 
   ⟨fun _ ↦ ht, fun _ ↦ ht.isNilpotent_N hsplit, fun j k h ↦ (h (Subsingleton.elim j k)).elim,
     isJointWeightSplit_of_isWeightSplit hsplit, fun _ ↦ hNreal, fun _ ↦ hYreal,
     fun _ ↦ hNskew, fun _ ↦ hYskew⟩
+
 private theorem exists_active_jointWeights [FiniteDimensional ℂ Vℂ]
     (Y : Fin r → Module.End ℂ Vℂ) (hsplit : IsJointWeightSplit Y) :
     ∃ S : Finset (Fin r → ℤ), ∀ v : Vℂ, v = ∑ a ∈ S, jointWeightProj Y hsplit a v := by
@@ -495,6 +545,7 @@ private theorem exists_active_jointWeights [FiniteDimensional ℂ Vℂ]
     · intro a _ ha; change ((e.symm (b i) a : ↥(jointWeightEigenspace Y a)) : Vℂ) = 0
       rw [DFinsupp.notMem_support_iff.mp ha]; rfl : (LinearMap.id : Vℂ →ₗ[ℂ] Vℂ) =
       ∑ a ∈ (Finset.univ.biUnion fun i ↦ (e.symm (b i)).support), jointWeightProj Y hsplit a) v
+
 /-- Characterization of `W(N, w)_{w + a}` via joint weight projections `π_b` of an `sl₂`-triple. -/
 theorem mem_monodromyWeightFiltration_iff_jointWeightProj [FiniteDimensional ℂ Vℂ]
     {t : EndTriple ℂ Vℂ} (ht : IsSl2Triple t) {w : ℤ} (hsplit : IsWeightSplit t.Y w)
@@ -519,6 +570,7 @@ theorem mem_monodromyWeightFiltration_iff_jointWeightProj [FiniteDimensional ℂ
           mem_jointWeightEigenspace_iff.mp (jointWeightProj_mem _ hj c v) 0)
     · rw [show c = fun _ ↦ c 0 from funext fun j ↦ by rw [Fin.eq_zero j], hvan (c 0) (by omega)]
       exact Submodule.zero_mem _
+
 private theorem hodgeNormSq_sum_le {ι : Type*} {n : ℤ} {hs₀ : HodgeStructure hℂ n}
     (P₀ : Polarization hℂ hs₀) (s : Finset ι) (f : ι → Vℂ) :
     hodgeNormSq P₀ (∑ k ∈ s, f k) ≤ (2 ^ s.card : ℝ) * ∑ k ∈ s, hodgeNormSq P₀ (f k) := by
@@ -531,6 +583,7 @@ private theorem hodgeNormSq_sum_le {ι : Type*} {n : ℤ} {hs₀ : HodgeStructur
         Complex.add_re, Complex.sub_re]; ring
     nlinarith [hodgeNormSq_nonneg P₀ (f a - ∑ k ∈ s, f k), hodgeNormSq_nonneg P₀ (f a),
       (one_le_pow₀ (by norm_num) : (1 : ℝ) ≤ 2 ^ s.card)]
+
 private theorem exists_hermitian_weight_equiv [FiniteDimensional ℂ Vℂ] {n : ℤ}
     {hs₀ : HodgeStructure hℂ n} (P₀ : Polarization hℂ hs₀) {Y : Fin r → Module.End ℂ Vℂ}
     (hsplit : IsJointWeightSplit Y) {S : Finset (Fin r → ℤ)}
@@ -594,6 +647,7 @@ private theorem exists_hermitian_weight_equiv [FiniteDimensional ℂ Vℂ] {n : 
           simp only [q₂, x, LinearEquiv.symm_apply_apply]]
       exact ⟨(le_div_iff₀ (hq₂ hx)).mp (hrat ▸ hmin hyK),
         (div_le_iff₀ (hq₂ hx)).mp (hrat ▸ hmax hyK)⟩
+
 private theorem sum_hodgeNormSq_multiWeightScale_inv {n : ℤ} {hs₀ : HodgeStructure hℂ n}
     (P₀ : Polarization hℂ hs₀) {Y : Fin r → Module.End ℂ Vℂ} (hsplit : IsJointWeightSplit Y)
     (L : Vℂ ≃ₗ[ℂ] Vℂ) (S : Finset (Fin r → ℤ)) {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
@@ -613,10 +667,12 @@ private theorem sum_hodgeNormSq_multiWeightScale_inv {n : ℤ} {hs₀ : HodgeStr
           jointWeightProj_apply_of_mem Y hsplit a b hu]; split_ifs with hba <;>
           [subst hba; simp]; rfl) v,
     map_smul, hodgeNormSq_smul, Complex.norm_real, Real.norm_eq_abs, sq_abs, sqrt_zpow_sq_eq hz]
+
 private theorem commute_N_of_orbit {n : ℤ} {hs₀ : HodgeStructure hℂ n}
     {P₀ : Polarization hℂ hs₀} {t : Fin r → EndTriple ℂ Vℂ} (horb : IsPolarizedSl2Orbit P₀ t)
     (j k : Fin r) : Commute (t j).N (t k).N :=
   if h : j = k then h ▸ .refl _ else (horb.2.2.1 j k h).1
+
 private theorem one_var_weight_extract [FiniteDimensional ℂ Vℂ] {w : ℤ} {t : EndTriple ℂ Vℂ}
     (ht : IsSl2Triple t) (hsplit : IsWeightSplit t.Y w) {S : Finset (Fin 1 → ℤ)}
     (hS : ∀ u, u = ∑ c ∈ S, jointWeightProj (fun _ : Fin 1 ↦ t.Y)
@@ -637,6 +693,7 @@ private theorem one_var_weight_extract [FiniteDimensional ℂ Vℂ] {w : ℤ} {t
   rw [map_sum] at h0; exact h0.trans <| Finset.sum_eq_zero fun c hc ↦ by
     rw [jointWeightProj_apply_of_mem _ hj _ _ (jointWeightProj_mem _ hj c v)]
     simp [show c ≠ (fun _ : Fin 1 ↦ a) from fun h ↦ hnot (h ▸ hc)]
+
 private theorem one_var_zpow_sum_bounds {S : Finset (Fin 1 → ℤ)} {g : (Fin 1 → ℤ) → ℝ}
     (hg : ∀ b, 0 ≤ g b) {a : ℤ} (ha : (fun _ : Fin 1 ↦ a) ∈ S)
     (hvan : ∀ b : ℤ, a < b → g (fun _ ↦ b) = 0) {z : Fin 1 → ℂ} (hz : 1 ≤ (z 0).im) :
@@ -669,6 +726,7 @@ variable (P₀ : Polarization hℂ hs₀) (t : Fin r → EndTriple ℂ Vℂ) (ho
     Vℂ ≃ₗ[ℂ] Vℂ := (multiWeightScaleEquiv (fun j ↦ (t j).Y) horb.2.2.2.1 hz).trans
   (nilpotentOrbitExpEquiv horb.2.1 (fun j k ↦ if h : j = k then h ▸ .refl _ else
     (horb.2.2.1 j k h).1) (fun j ↦ ((z j).re : ℂ)))
+
 /-- Exact pullback of `canonicalSection N z v` under `(orbitRealIsometry z)⁻¹`. -/
 theorem orbitRealIsometry_symm_canonicalSection {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (v : Vℂ) : (orbitRealIsometry P₀ t horb z hz).symm (canonicalSection (fun j ↦ (t j).N) z v) =
@@ -695,11 +753,13 @@ private theorem orbitRealIsometry_conj {z : Fin r → ℂ} (hz : z ∈ upperHalf
   rw [commute_multiWeightScale_latticeConj horb.2.2.2.1 horb.2.2.2.2.2.1 hz,
     commute_nilpotentOrbitExp_latticeConj_of_real horb.2.1 (commute_N_of_orbit horb)
       horb.2.2.2.2.1]; rfl
+
 /-- The pure Hodge structure `ψ(z)` along a polarized `sl₂`-orbit for `z ∈ ℍ^r`. -/
 @[expose] noncomputable def nilpotentOrbitHodgeStructure (z : Fin r → ℂ)
     (hz : z ∈ upperHalfPolydisc r) : HodgeStructure hℂ n :=
   hodgeStructurePushforward hs₀ (orbitRealIsometry P₀ t horb z hz)
     (by exact orbitRealIsometry_conj P₀ t horb hz)
+
 /-- The filtration of `nilpotentOrbitHodgeStructure` equals `exp(∑ z_j N_j) Flim^p`. -/
 theorem nilpotentOrbitHodgeStructure_F (Flim : ℤ → Submodule ℂ Vℂ)
     (hF₀ : ∀ p, hs₀.F p = nilpotentOrbitFiltration Flim (fun j ↦ (t j).N) (fun _ ↦ Complex.I) p)
@@ -719,17 +779,20 @@ theorem nilpotentOrbitHodgeStructure_F (Flim : ℤ → Submodule ℂ Vℂ)
       rw [← Module.End.mul_eq_comp, ← nilpotentOrbitExp_add horb.2.1 (commute_N_of_orbit horb)]
       exact congrArg _ (funext fun j ↦ by simp [Complex.re_add_im]),
     Submodule.map_comp, map_multiWeightScale_eq_self horb.2.2.2.1 (hFlimY p) hz]
+
 private theorem orbitRealIsometry_Q {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r) (x y : Vℂ) :
     P₀.Q (orbitRealIsometry P₀ t horb z hz x) (orbitRealIsometry P₀ t horb z hz y) = P₀.Q x y :=
   (bilinForm_nilpotentOrbitExp horb.2.1 (commute_N_of_orbit horb) horb.2.2.2.2.2.2.1
     (fun j ↦ ((z j).re : ℂ)) _ _).trans
     (bilinForm_multiWeightScale horb.2.2.2.1 horb.2.2.2.2.2.2.2 hz x y)
+
 /-- The transported polarization `P(z)` along a polarized `sl₂`-orbit for `z ∈ ℍ^r`. -/
 @[expose] noncomputable def nilpotentOrbitPolarization (z : Fin r → ℂ)
     (hz : z ∈ upperHalfPolydisc r) :
     Polarization hℂ (nilpotentOrbitHodgeStructure P₀ t horb z hz) :=
   polarizationPushforward P₀ (orbitRealIsometry P₀ t horb z hz)
     (by exact orbitRealIsometry_conj P₀ t horb hz) (by exact orbitRealIsometry_Q P₀ t horb hz)
+
 /-- Flat-section Hodge norm formula: `‖v‖_{P(z)}² = ‖g(y)⁻¹ exp(-∑ x_j N_j) v‖_{P₀}²`. -/
 theorem nilpotentOrbitPolarization_hodgeNormSq_flat {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (v : Vℂ) : hodgeNormSq (nilpotentOrbitPolarization P₀ t horb z hz) v =
@@ -737,6 +800,7 @@ theorem nilpotentOrbitPolarization_hodgeNormSq_flat {z : Fin r → ℂ} (hz : z 
         (nilpotentOrbitExp (fun j ↦ (t j).N) (fun j ↦ -((z j).re : ℂ)) v)) := by
   dsimp only [nilpotentOrbitPolarization, nilpotentOrbitHodgeStructure]
   rw [polarizationPushforward_hodgeNormSq]; rfl
+
 /-- Canonical-section Hodge norm formula (independent of `Re(z)`). -/
 theorem nilpotentOrbitPolarization_hodgeNormSq_canonical {z : Fin r → ℂ}
     (hz : z ∈ upperHalfPolydisc r) (v : Vℂ) :
@@ -746,6 +810,7 @@ theorem nilpotentOrbitPolarization_hodgeNormSq_canonical {z : Fin r → ℂ}
         (multiWeightScale (fun j ↦ (t j).Y) horb.2.2.2.1 (fun j ↦ ((z j).im)⁻¹) v)) := by
   dsimp only [nilpotentOrbitPolarization, nilpotentOrbitHodgeStructure]
   rw [polarizationPushforward_hodgeNormSq, orbitRealIsometry_symm_canonicalSection P₀ t horb hz v]
+
 /-- Exact logarithmic norm formula on a pure joint weight eigenvector `v ∈ V_a`. -/
 theorem hodgeNormSq_canonicalSection_of_mem_jointWeight {z : Fin r → ℂ}
     (hz : z ∈ upperHalfPolydisc r) {a : Fin r → ℤ} {v : Vℂ}
@@ -758,6 +823,7 @@ theorem hodgeNormSq_canonicalSection_of_mem_jointWeight {z : Fin r → ℂ}
     multiWeightScale_inv_apply_of_mem _ horb.2.2.2.1 hz hv, canonicalSection, map_smul,
     ← canonicalSection, hodgeNormSq_smul, Complex.norm_real, Real.norm_eq_abs, sq_abs,
     sqrt_zpow_sq_eq hz]
+
 /-- **Multivariable Schmid Nilpotent Orbit Metric Asymptotics** on `(Δ*)^r`. -/
 theorem schmid_canonicalSection_normSq_bounds_polydisc [FiniteDimensional ℂ Vℂ] :
     ∃ (S : Finset (Fin r → ℤ)) (c C : ℝ), 0 < c ∧ c ≤ C ∧
@@ -823,6 +889,7 @@ theorem schmid_canonicalSection_normSq_asymptotics {a : ℤ} {v : Vℂ}
       (le_trans (mul_le_mul_of_nonneg_left slo (le_of_lt hc₀)) hlo),
     le_trans (le_trans hhi (mul_le_mul_of_nonneg_left shi (by linarith)))
       (le_of_eq (by dsimp only [κ]; ring))⟩
+
 /-- **1-Variable Schmid Nilpotent Orbit Metric Asymptotics (Flat Section in a Vertical Strip)**. -/
 theorem schmid_flatSection_normSq_asymptotics {a : ℤ} {v : Vℂ}
     (hv_mem : v ∈ monodromyWeightFiltration t.N (ht.isNilpotent_N hsplit) w (w + a))
@@ -903,6 +970,7 @@ theorem schmid_flatSection_normSq_asymptotics {a : ℤ} {v : Vℂ}
       (le_of_eq (by dsimp only [κ]; ring))) (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hB _ hre) (by linarith))
           (le_of_lt hκ)) (zpow_nonneg (by rw [neg_log_norm_polydiscCover]; positivity) _))⟩
+
 /-- **PVHS Quasi-Isometric Metric Transfer**: quasi-isometric metrics inherit `(-log ‖q‖)^a`. -/
 theorem pvhs_metric_asymptotics_of_quasiIsometric (h : (Fin 1 → ℂ) → Vℂ → ℝ) {c₁ c₂ : ℝ}
     (hc₁ : 0 < c₁) (hqi : ∀ (z : Fin 1 → ℂ) (hz : 1 ≤ (z 0).im) (u : Vℂ),
@@ -940,6 +1008,7 @@ end OrbitExp
 /-! ### 5. Hodge Determinant Bundles and Logarithmic Growth Exponents -/
 /-- The logarithmic growth exponent `∑_i a_{i,j}` of a weight-adapted Hodge determinant frame. -/
 @[expose] def hodgeDetLogExponent {d : ℕ} (a : Fin d → Fin r → ℤ) (j : Fin r) : ℤ := ∑ i, a i j
+
 /-- On a `Y`-invariant subspace `U` with weight-adapted basis `b`, `hodgeDetLogExponent = tr`. -/
 theorem hodgeDetLogExponent_eq_trace {d : ℕ} {Y : Fin r → Module.End ℂ Vℂ} {U : Submodule ℂ Vℂ}
     (hU : ∀ j, U.map (Y j) ≤ U) (b : Module.Basis (Fin d) ℂ U) (a : Fin d → Fin r → ℤ)
@@ -952,6 +1021,7 @@ theorem hodgeDetLogExponent_eq_trace {d : ℕ} {Y : Fin r → Module.End ℂ V�
       show (Y j).restrict (fun x hx ↦ hU j ⟨x, hx, rfl⟩) (b i) = (a i j : ℂ) • b i from
         Subtype.ext (mem_jointWeightEigenspace_iff.mp (hb i) j),
       map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+
 /-- On a weight-adapted basis of `Vℂ`, any `sl₂`-triple has total determinant exponent `0`. -/
 theorem totalDet_logExponent_eq_zero {d : ℕ} {t : Fin r → EndTriple ℂ Vℂ}
     (ht : ∀ j, IsSl2Triple (t j)) (b : Module.Basis (Fin d) ℂ Vℂ) (a : Fin d → Fin r → ℤ)
@@ -963,6 +1033,7 @@ theorem totalDet_logExponent_eq_zero {d : ℕ} {t : Fin r → EndTriple ℂ Vℂ
       rw [Matrix.diag_apply, LinearMap.toMatrix_apply, mem_jointWeightEigenspace_iff.mp (hb i) j,
         map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   exact_mod_cast htr.trans (ht j).trace_Y_eq_zero
+
 private theorem prod_zpow_eq_zpow_sum {ι : Type*} (s : Finset ι) {x : ℝ} (hx : x ≠ 0)
     (f : ι → ℤ) : (∏ i ∈ s, x ^ (f i)) = x ^ (∑ i ∈ s, f i) := by
   classical
@@ -974,11 +1045,13 @@ variable [Module ℚ Vℂ] {d : ℕ} {w : ℤ} {hs : HodgeStructure hℂ w}
 @[expose] noncomputable def canonicalGramMatrix (P : Polarization hℂ hs)
     (N : Fin r → Module.End ℂ Vℂ) (z : Fin r → ℂ) (e : Fin d → Vℂ) : Matrix (Fin d) (Fin d) ℂ :=
   fun i k ↦ P.hodgeForm (canonicalSection N z (e i)) (canonicalSection N z (e k))
+
 /-- `canonicalGramMatrix P N z e` is Hermitian. -/
 theorem canonicalGramMatrix_isHermitian (P : Polarization hℂ hs) (N : Fin r → Module.End ℂ Vℂ)
     (z : Fin r → ℂ) (e : Fin d → Vℂ) : (canonicalGramMatrix P N z e).IsHermitian := by
   ext i k; simpa [canonicalGramMatrix, Matrix.conjTranspose_apply] using
     P.isSymm_hodgeForm.eq (canonicalSection N z (e k)) (canonicalSection N z (e i))
+
 /-- For a `ℂ`-linearly independent frame `e`, `canonicalGramMatrix` is positive definite. -/
 theorem canonicalGramMatrix_posDef (P : Polarization hℂ hs) {N : Fin r → Module.End ℂ Vℂ}
     (hN : ∀ j, IsNilpotent (N j)) (hcomm : ∀ j k, Commute (N j) (N k)) (z : Fin r → ℂ)
@@ -1016,6 +1089,7 @@ theorem canonicalGramMatrix_eq_diagonal_mul {z : Fin r → ℂ} (hz : z ∈ uppe
     multiWeightScale_inv_apply_of_mem _ horb.2.2.2.1 hz (he k)]
   simp only [canonicalSection, map_smul, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul,
     Complex.conj_ofReal]; ring
+
 /-- **Exact Logarithmic Determinant Formula**: `det G(z) = det G₀ ∏(-log ‖q_j‖ / 2π)^{∑ a_{ij}}`. -/
 theorem det_canonicalGramMatrix_eq {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r) (e : Fin d → Vℂ)
     (a : Fin d → Fin r → ℤ) (he : ∀ i, e i ∈ jointWeightEigenspace (fun j ↦ (t j).Y) (a i)) :
@@ -1029,6 +1103,7 @@ theorem det_canonicalGramMatrix_eq {z : Fin r → ℂ} (hz : z ∈ upperHalfPoly
     Finset.prod_congr rfl fun i _ ↦ sqrt_zpow_sq_eq hz (a i), Finset.prod_comm, Complex.ofReal_prod]
   exact Finset.prod_congr rfl fun j _ ↦ congrArg Complex.ofReal <| prod_zpow_eq_zpow_sum Finset.univ
     (by rw [← im_eq_neg_log_norm_polydiscCover_div]; exact ne_of_gt (hz j)) _
+
 /-- **Total Hodge Volume Constancy**: on a weight-adapted basis of `Vℂ`, `det G(z)` is constant. -/
 theorem det_canonicalGramMatrix_total_const {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (b : Module.Basis (Fin d) ℂ Vℂ) (a : Fin d → Fin r → ℤ)
@@ -1037,6 +1112,7 @@ theorem det_canonicalGramMatrix_total_const {z : Fin r → ℂ} (hz : z ∈ uppe
       (canonicalGramMatrix P₀ (fun j ↦ (t j).N) (fun _ ↦ Complex.I) b).det := by
   rw [det_canonicalGramMatrix_eq P₀ t horb hz b a hb, Finset.prod_eq_one fun j _ ↦ by
     rw [totalDet_logExponent_eq_zero horb.1 b a hb j, zpow_zero, Complex.ofReal_one], mul_one]
+
 /-- **Griffiths Determinant Bundle Growth Formula**: product of level determinants over `p ∈ S`. -/
 theorem det_griffiths_product_eq {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r) (S : Finset ℤ)
     (d : ℤ → ℕ) (e : ∀ p : ℤ, Fin (d p) → Vℂ) (a : ∀ p : ℤ, Fin (d p) → Fin r → ℤ)
@@ -1068,21 +1144,25 @@ end OrbitTheory
    ⟨⟨fun x ↦ fun | Sum.inl _ => 0 | Sum.inr i => if i = j then x (Sum.inl j) else 0,
       fun _ _ ↦ by ext i; rcases i with i | i <;> simp [ite_add_zero]⟩,
     fun _ _ ↦ by ext i; rcases i with i | i <;> simp⟩⟩
+
 /-- Limiting Hodge filtration `F_∞` (`F_∞^1 = {x | ∀ j, x (inl j) = 0}`) of weight `1`. -/
 @[expose] def standardWeightOneLimitFiltration (r : ℕ) (p : ℤ) :
     Submodule ℂ (StandardWeightOne.ComplexSpace (Fin r)) := if p ≤ 0 then ⊤ else if p = 1 then
   { carrier := {x | ∀ j, x (Sum.inl j) = 0}, add_mem' := fun hx hy j ↦ by simp [hx j, hy j],
     zero_mem' := fun _ ↦ rfl, smul_mem' := fun _ _ hx j ↦ by simp [hx j] } else ⊥
+
 private theorem standardWeightOneJ_mulVec (r : ℕ) (x : StandardWeightOne.ComplexSpace (Fin r)) :
     (Matrix.J (Fin r) ℂ) *ᵥ x = fun | Sum.inl i => -x (Sum.inr i) | Sum.inr i => x (Sum.inl i) := by
   ext i; rcases i with i | i <;> simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.J,
     Matrix.one_apply]
+
 private theorem standardWeightOneQ_apply (r : ℕ) (x y : StandardWeightOne.ComplexSpace (Fin r)) :
     (StandardWeightOne.polarization (Fin r)).Q x y =
       ∑ j : Fin r, (x (Sum.inr j) * y (Sum.inl j) - x (Sum.inl j) * y (Sum.inr j)) := by
   rw [StandardWeightOne.polarization_Q, Matrix.toBilin'_apply', standardWeightOneJ_mulVec]
   simp only [dotProduct, Fintype.sum_sum_type, mul_neg, Finset.sum_neg_distrib, sub_eq_add_neg]
   rw [add_comm, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
+
 private theorem standardWeightOneHodgeForm (r : ℕ) (u v : StandardWeightOne.ComplexSpace (Fin r)) :
     (StandardWeightOne.polarization (Fin r)).hodgeForm u v = ∑ j : Fin r,
       (star (u (Sum.inl j)) * v (Sum.inl j) + star (u (Sum.inr j)) * v (Sum.inr j)) := by
@@ -1090,6 +1170,7 @@ private theorem standardWeightOneHodgeForm (r : ℕ) (u v : StandardWeightOne.Co
     StandardWeightOne.hodgeStructure_weilOperator, StandardWeightOne.latticeConj_apply,
     Matrix.toLin'_apply, standardWeightOneJ_mulVec]
   exact Finset.sum_congr rfl fun j _ ↦ by simp [sub_neg_eq_add]
+
 private theorem standardWeightOneExp_apply (r : ℕ) (z : Fin r → ℂ)
     (x : StandardWeightOne.ComplexSpace (Fin r)) :
     nilpotentOrbitExp (fun j ↦ (standardWeightOneSl2Triple r j).N) z x =
@@ -1101,6 +1182,7 @@ private theorem standardWeightOneExp_apply (r : ℕ) (z : Fin r → ℂ)
     LinearMap.sum_apply, Finset.sum_range_succ, Finset.sum_range_one]
   ext i; rcases i with i | i <;> simp [standardWeightOneSl2Triple, pow_zero, pow_one,
     LinearMap.sum_apply, LinearMap.smul_apply, Finset.sum_ite_eq]
+
 private theorem standardWeightOne_eL_mem (r : ℕ) (k : Fin r) : Pi.single (Sum.inl k) (1 : ℂ) ∈
     jointWeightEigenspace (fun j ↦ (standardWeightOneSl2Triple r j).Y) (Pi.single k (-1)) :=
   mem_jointWeightEigenspace_iff.mpr fun j ↦ funext fun i ↦ by
@@ -1109,6 +1191,7 @@ private theorem standardWeightOne_eL_mem (r : ℕ) (k : Fin r) : Pi.single (Sum.
         smul_eq_mul, Pi.single_apply, Sum.inl.injEq, Int.cast_ite, Int.cast_neg, Int.cast_one,
         Int.cast_zero]; split_ifs <;> simp_all
     · simp [standardWeightOneSl2Triple, Pi.single_apply]
+
 private theorem standardWeightOne_eR_mem (r : ℕ) (k : Fin r) : Pi.single (Sum.inr k) (1 : ℂ) ∈
     jointWeightEigenspace (fun j ↦ (standardWeightOneSl2Triple r j).Y) (Pi.single k 1) :=
   mem_jointWeightEigenspace_iff.mpr fun j ↦ funext fun i ↦ by
@@ -1117,6 +1200,7 @@ private theorem standardWeightOne_eR_mem (r : ℕ) (k : Fin r) : Pi.single (Sum.
     · simp only [standardWeightOneSl2Triple, LinearMap.coe_mk, AddHom.coe_mk, Pi.smul_apply,
         smul_eq_mul, Pi.single_apply, Sum.inr.injEq, Int.cast_ite, Int.cast_one, Int.cast_zero]
       split_ifs <;> simp_all
+
 /-- `standardWeightOneSl2Triple r` is a valid multivariable `IsPolarizedSl2Orbit` datum. -/
 theorem standardWeightOneSl2Orbit_valid (r : ℕ) : IsPolarizedSl2Orbit
     (StandardWeightOne.polarization (Fin r)) (standardWeightOneSl2Triple r) := by
@@ -1151,6 +1235,7 @@ theorem standardWeightOneSl2Orbit_valid (r : ℕ) : IsPolarizedSl2Orbit
      exact Finset.sum_eq_zero fun k _ ↦ by
        simp only [standardWeightOneSl2Triple, LinearMap.coe_mk, AddHom.coe_mk]
        split_ifs with h <;> (try subst h) <;> ring)
+
 private theorem standardWeightOne_F_eq (r : ℕ) {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (p : ℤ) : (nilpotentOrbitHodgeStructure (StandardWeightOne.polarization (Fin r))
         (standardWeightOneSl2Triple r) (standardWeightOneSl2Orbit_valid r) z hz).F p =
@@ -1182,6 +1267,7 @@ private theorem standardWeightOne_F_eq (r : ℕ) {z : Fin r → ℂ} (hz : z ∈
       simp only [standardWeightOneSl2Triple, LinearMap.coe_mk, AddHom.coe_mk]
       split_ifs <;> [rw [hx' j, neg_zero]; rfl]
     · simp) hz p
+
 private theorem standardWeightOne_canNorm_eR (r : ℕ) {z : Fin r → ℂ} (hz : z ∈ upperHalfPolydisc r)
     (k : Fin r) : hodgeNormSq (nilpotentOrbitPolarization (StandardWeightOne.polarization (Fin r))
         (standardWeightOneSl2Triple r) (standardWeightOneSl2Orbit_valid r) z hz)
@@ -1196,6 +1282,7 @@ private theorem standardWeightOne_canNorm_eR (r : ℕ) {z : Fin r → ℂ} (hz :
     ← Finset.mul_prod_erase _ _ (Finset.mem_univ k), Finset.prod_eq_one fun j hj ↦ by
       simp [Finset.ne_of_mem_erase hj], mul_one, Pi.single_eq_same, zpow_one,
     ← im_eq_neg_log_norm_polydiscCover_div]; ring
+
 /-- **Ground Realization 1 (Elliptic Curve over `Δ*`, `r = 1`, `w = 1`, rank `2`)**. -/
 theorem ellipticNilpotentOrbit_exact : ∀ (z : ℂ) (hz : 0 < z.im),
     let t := standardWeightOneSl2Triple 1; let horb := standardWeightOneSl2Orbit_valid 1
@@ -1252,6 +1339,7 @@ theorem ellipticNilpotentOrbit_exact : ∀ (z : ℂ) (hz : 0 < z.im),
          zpow_zero, Complex.ofReal_one, mul_one, Matrix.det_fin_two]
        simp [canonicalGramMatrix, eL, eR, standardWeightOneHodgeForm, canonicalSection,
          standardWeightOneExp_apply]⟩
+
 /-- **Ground Realization 2 (Abelian Surface over `(Δ*)²`, `r = 2`, `w = 1`, rank `4`)**. -/
 theorem abelianSurfaceNilpotentOrbit_exact :
     let t := standardWeightOneSl2Triple 2; CommuteTriples (t 0) (t 1) ∧
@@ -1306,6 +1394,7 @@ theorem abelianSurfaceNilpotentOrbit_exact :
           canonicalSection, standardWeightOneExp_apply, Fin.sum_univ_two, finSumFinEquiv]
       all_goals norm_num, Matrix.det_fromBlocks_zero₁₂, Matrix.det_fin_two]; simp [A]; norm_num
   exact ⟨standardWeightOne_F_eq 2 hz, standardWeightOne_canNorm_eR 2 hz, hdetF1, hdetTot⟩
+
 /-- **Sharpness 1**: weight-`0` flat section `e_L` has no positive lower bound on `Im(z) ≥ 1`. -/
 theorem not_lower_bounded_elliptic_weightZero_flat : ∀ c : ℝ, 0 < c → ∃ (z : ℂ) (hz : 1 ≤ z.im),
     hodgeNormSq (nilpotentOrbitPolarization (StandardWeightOne.polarization (Fin 1))
@@ -1316,6 +1405,7 @@ theorem not_lower_bounded_elliptic_weightZero_flat : ∀ c : ℝ, 0 < c → ∃ 
   rw [(ellipticNilpotentOrbit_exact _ (by simpa using lt_of_lt_of_le zero_lt_one hy1)).2.1]
   simpa using (inv_lt_comm₀ (lt_of_lt_of_le zero_lt_one hy1) hc).mpr
     (lt_of_lt_of_le (by linarith) (le_max_right _ _))
+
 /-- **Sharpness 2**: without `|Re(z)| ≤ M`, flat `‖e_R‖²` blows up while `‖ẽ_R(z)‖² = 2`. -/
 theorem not_upper_bounded_elliptic_flat_unrestricted_re : ∀ C : ℝ, 0 < C →
     ∃ (z : ℂ) (hz : z.im = 1), C * (-Real.log ‖polydiscCover 1 (fun _ ↦ z) 0‖) <
@@ -1335,6 +1425,7 @@ theorem not_upper_bounded_elliptic_flat_unrestricted_re : ∀ C : ℝ, 0 < C →
     neg_log_norm_polydiscCover, hzim, mul_one]
   nlinarith [Real.pi_pos, show (0 : ℝ) < x by dsimp [x]; positivity,
     show C * (2 * Real.pi) < x ^ 2 by nlinarith [Real.pi_pos]]
+
 /-- **Sharpness 3**: for `y ≤ 0`, `v = exp(i y N) e_R` violates Hodge–Riemann positivity. -/
 theorem not_hodgeRiemann_pos_elliptic_nonpos_im : ∀ y : ℝ, y ≤ 0 →
     let v := canonicalSection (fun j ↦ (standardWeightOneSl2Triple 1 j).N)

@@ -188,13 +188,16 @@ lemma EffectiveMono.uniq {X Y W : C} (f : X ⟶ Y) [EffectiveMono f]
 /-- Typeclass instance transferring `EffectiveEpi f` to `EffectiveMono f.op`. -/
 instance instEffectiveMonoOp {X Y : C} (f : Y ⟶ X) [hf : EffectiveEpi f] : EffectiveMono f.op :=
   (effectiveMono_op_iff f).mpr hf
+
 /-- Typeclass instance transferring `EffectiveMono f` to `EffectiveEpi f.op`. -/
 scoped instance instEffectiveEpiOp {X Y : C} (f : X ⟶ Y) [hf : EffectiveMono f] :
     EffectiveEpi f.op :=
   (effectiveEpi_op_iff f).mpr hf
+
 /-- Typeclass instance transferring `EffectiveEpi f` in `Cᵒᵖ` to `EffectiveMono f.unop` in `C`. -/
 instance instEffectiveMonoUnop {X Y : Cᵒᵖ} (f : Y ⟶ X) [hf : EffectiveEpi f] :
     EffectiveMono f.unop := (effectiveMono_unop_iff f).mpr hf
+
 /-- Typeclass instance transferring `EffectiveMono f` in `Cᵒᵖ` to `EffectiveEpi f.unop` in `C`. -/
 scoped instance instEffectiveEpiUnop {X Y : Cᵒᵖ} (f : X ⟶ Y) [hf : EffectiveMono f] :
     EffectiveEpi f.unop := (effectiveEpi_unop_iff f).mpr hf
@@ -321,14 +324,17 @@ theorem RetractArrow.effectiveMono {A B C' D' : C} {f : A ⟶ B} {g : C' ⟶ D'}
 theorem EffectiveEpi.of_arrowIso {A B C' D' : C} {f : A ⟶ B} {g : C' ⟶ D'}
     (e : Arrow.mk f ≅ Arrow.mk g) [EffectiveEpi f] : EffectiveEpi g :=
   RetractArrow.effectiveEpi e.symm.retract
+
 /-- Isomorphic arrows in `Arrow C` are simultaneously effective epimorphisms. -/
 theorem effectiveEpi_iff_of_arrowIso {A B C' D' : C} {f : A ⟶ B} {g : C' ⟶ D'}
     (e : Arrow.mk f ≅ Arrow.mk g) : EffectiveEpi f ↔ EffectiveEpi g :=
   ⟨fun _ ↦ EffectiveEpi.of_arrowIso e, fun _ ↦ EffectiveEpi.of_arrowIso e.symm⟩
+
 /-- Effective monomorphisms are preserved along isomorphisms in `Arrow C`. -/
 theorem EffectiveMono.of_arrowIso {A B C' D' : C} {f : A ⟶ B} {g : C' ⟶ D'}
     (e : Arrow.mk f ≅ Arrow.mk g) [EffectiveMono f] : EffectiveMono g :=
   RetractArrow.effectiveMono e.symm.retract
+
 /-- Isomorphic arrows in `Arrow C` are simultaneously effective monomorphisms. -/
 theorem effectiveMono_iff_of_arrowIso {A B C' D' : C} {f : A ⟶ B} {g : C' ⟶ D'}
     (e : Arrow.mk f ≅ Arrow.mk g) : EffectiveMono f ↔ EffectiveMono g :=
@@ -463,12 +469,15 @@ section Definitions
 /-- The `MorphismProperty C` satisfied by effective epimorphisms in `C`. -/
 @[expose] def effectiveEpimorphisms (C : Type*) [Category* C] : MorphismProperty C :=
   fun _ _ f ↦ EffectiveEpi f
+
 /-- The `MorphismProperty C` satisfied by effective monomorphisms in `C`. -/
 @[expose] def effectiveMonomorphisms (C : Type*) [Category* C] : MorphismProperty C :=
   fun _ _ f ↦ EffectiveMono f
+
 /-- Definitional unfolding lemma for `effectiveEpimorphisms`. -/
 lemma effectiveEpimorphisms_def (C : Type*) [Category* C] :
     effectiveEpimorphisms C = fun _ _ f ↦ EffectiveEpi f := rfl
+
 /-- Definitional unfolding lemma for `effectiveMonomorphisms`. -/
 lemma effectiveMonomorphisms_def (C : Type*) [Category* C] :
     effectiveMonomorphisms C = fun _ _ f ↦ EffectiveMono f := rfl
@@ -532,22 +541,27 @@ theorem effectiveMonomorphisms.infer_property {X Y : C} (f : X ⟶ Y) [hf : Effe
 instance instContainsIdentitiesEffectiveEpimorphisms :
     (effectiveEpimorphisms C).ContainsIdentities where
   id_mem X := effectiveEpimorphisms.infer_property (𝟙 X)
+
 /-- `effectiveMonomorphisms C` contains all identity morphisms. -/
 instance instContainsIdentitiesEffectiveMonomorphisms :
     (effectiveMonomorphisms C).ContainsIdentities where
   id_mem X := effectiveMonomorphisms.infer_property (𝟙 X)
+
 /-- `effectiveEpimorphisms C` is stable under retracts in `Arrow C`. -/
 instance instIsStableUnderRetractsEffectiveEpimorphisms :
     (effectiveEpimorphisms C).IsStableUnderRetracts where
   of_retract h (_ : EffectiveEpi _) := RetractArrow.effectiveEpi h
+
 /-- `effectiveMonomorphisms C` is stable under retracts in `Arrow C`. -/
 instance instIsStableUnderRetractsEffectiveMonomorphisms :
     (effectiveMonomorphisms C).IsStableUnderRetracts where
   of_retract h (_ : EffectiveMono _) := RetractArrow.effectiveMono h
+
 /-- `effectiveEpimorphisms C` is stable under cobase change along pushouts. -/
 instance instIsStableUnderCobaseChangeEffectiveEpimorphisms :
     (effectiveEpimorphisms C).IsStableUnderCobaseChange where
   of_isPushout h (_ : EffectiveEpi _) := IsPushout.effectiveEpi h
+
 /-- `effectiveMonomorphisms C` is stable under base change along pullbacks. -/
 instance instIsStableUnderBaseChangeEffectiveMonomorphisms :
     (effectiveMonomorphisms C).IsStableUnderBaseChange where
@@ -628,26 +642,33 @@ instance instIsStableUnderProductsEffectiveMonomorphisms :
 /-- Every regular epimorphism is an effective epimorphism. -/
 theorem regularEpi_le_effectiveEpimorphisms : regularEpi C ≤ effectiveEpimorphisms C :=
   fun _ _ f (_ : IsRegularEpi f) ↦ effectiveEpimorphisms.infer_property f
+
 /-- Every effective epimorphism is a strong epimorphism. -/
 theorem effectiveEpimorphisms_le_strongEpimorphisms :
     effectiveEpimorphisms C ≤ strongEpimorphisms C :=
   fun _ _ f (_ : EffectiveEpi f) ↦ strongEpimorphisms.infer_property f
+
 /-- Every effective epimorphism is an epimorphism. -/
 theorem effectiveEpimorphisms_le_epimorphisms : effectiveEpimorphisms C ≤ epimorphisms C :=
   effectiveEpimorphisms_le_strongEpimorphisms.trans strongEpimorphisms_le_epimorphisms
+
 /-- Every isomorphism is an effective epimorphism. -/
 theorem isomorphisms_le_effectiveEpimorphisms : isomorphisms C ≤ effectiveEpimorphisms C :=
   isomorphisms_le_of_containsIdentities (effectiveEpimorphisms C)
+
 /-- Every regular monomorphism is an effective monomorphism. -/
 theorem regularMono_le_effectiveMonomorphisms : regularMono C ≤ effectiveMonomorphisms C :=
   fun _ _ f (_ : IsRegularMono f) ↦ effectiveMonomorphisms.infer_property f
+
 /-- Every effective monomorphism is a strong monomorphism. -/
 theorem effectiveMonomorphisms_le_strongMonomorphisms :
     effectiveMonomorphisms C ≤ strongMonomorphisms C :=
   fun _ _ f (_ : EffectiveMono f) ↦ strongMonomorphisms.infer_property f
+
 /-- Every effective monomorphism is a monomorphism. -/
 theorem effectiveMonomorphisms_le_monomorphisms : effectiveMonomorphisms C ≤ monomorphisms C :=
   effectiveMonomorphisms_le_strongMonomorphisms.trans strongMonomorphisms_le_monomorphisms
+
 /-- Every isomorphism is an effective monomorphism. -/
 theorem isomorphisms_le_effectiveMonomorphisms : isomorphisms C ≤ effectiveMonomorphisms C :=
   isomorphisms_le_of_containsIdentities (effectiveMonomorphisms C)
@@ -735,14 +756,19 @@ section WitnessesAndSeparation
 
 private instance instNontrivialULiftFin2 : Nontrivial (ULift.{u} (Fin 2)) :=
   ⟨⟨ULift.up 0, ULift.up 1, fun h ↦ absurd (congrArg Fin.val (ULift.up.inj h)) (by decide)⟩⟩
+
 private instance instNontrivialULiftFin3 : Nontrivial (ULift.{u} (Fin 3)) :=
   ⟨⟨ULift.up 0, ULift.up 1, fun h ↦ absurd (congrArg Fin.val (ULift.up.inj h)) (by decide)⟩⟩
+
 private def uliftFin3ToFin2 : ULift.{u} (Fin 3) ⟶ ULift.{u} (Fin 2) :=
   TypeCat.ofHom fun x ↦ ULift.up (if x.down.val = 0 then 0 else 1)
+
 private def uliftFin2ToFin3 : ULift.{u} (Fin 2) ⟶ ULift.{u} (Fin 3) :=
   TypeCat.ofHom fun x ↦ ULift.up ⟨x.down.val, by omega⟩
+
 private def uliftFin3Retraction : ULift.{u} (Fin 3) ⟶ ULift.{u} (Fin 2) :=
   TypeCat.ofHom fun y ↦ ULift.up (if hy : y.down.val < 2 then ⟨y.down.val, hy⟩ else 0)
+
 private def uliftFin2Const : ULift.{u} (Fin 2) ⟶ ULift.{u} (Fin 2) :=
   TypeCat.ofHom fun _ ↦ ULift.up 0
 

@@ -21,8 +21,8 @@ This file constructs the Cordier–Lurie rigidification functor
 `rigidification : SSet.{u} ⥤ EnrichedCat.{u, u + 1, u} SSet.{u}` as the left Kan extension of the
 cosimplicial simplicial-thickening object `⦋n⦌ ↦ ℭ[Δ^n]` along the Yoneda embedding, proves it is
 left adjoint to `CategoryTheory.simplicialNerveFunctor.{u, u}`, identifies the rigidification of
-standard simplices, inner horns, and boundaries, and establishes the lifting properties required for
-the Quillen adjunction between the Joyal and Bergner model structures.
+standard simplices and inner horns, and expresses the rigidified inner horn inclusions as pushouts
+of the corresponding hom-object inclusions `twoObjCatFunctor.map (TauCeti.hornPaths ⊥ ⊤ ⟨i⟩).ι`.
 -/
 
 public section

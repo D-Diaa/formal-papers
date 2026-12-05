@@ -43,25 +43,30 @@ section LocalFourierDef
 $(\mathcal{F}_{\psi, \mu} f)(y) = \int_K f(x)\,\psi(x y)\,d\mu(x)$. -/
 @[expose] noncomputable def nonArchFourier {K : Type*} [CommRing K] [MeasurableSpace K]
     (ψ : AddChar K ℂ) (μ : Measure K) (f : K → ℂ) (y : K) : ℂ := ∫ x : K, f x * ψ (x * y) ∂μ
+
 /-- Defining formula for `nonArchFourier`. -/
 theorem nonArchFourier_def {K : Type*} [CommRing K] [MeasurableSpace K]
     (ψ : AddChar K ℂ) (μ : Measure K) (f : K → ℂ) (y : K) :
     nonArchFourier ψ μ f y = ∫ x : K, f x * ψ (x * y) ∂μ := rfl
+
 /-- The local Fourier transform of the zero function is zero. -/
 @[simp] theorem nonArchFourier_zero {K : Type*} [CommRing K] [MeasurableSpace K]
     (ψ : AddChar K ℂ) (μ : Measure K) :
     nonArchFourier ψ μ (0 : K → ℂ) = 0 := by
   ext y; simp [nonArchFourier_def]
+
 /-- Scaling linearity of `nonArchFourier`. -/
 @[simp] theorem nonArchFourier_smul {K : Type*} [CommRing K] [MeasurableSpace K]
     (ψ : AddChar K ℂ) (μ : Measure K) (c : ℂ) (f : K → ℂ) :
     nonArchFourier ψ μ (c • f) = c • nonArchFourier ψ μ f := by
   ext y; simp [nonArchFourier_def, mul_assoc, integral_const_mul]
+
 /-- Self-duality of an additive Haar measure $\mu$ on $K$ with respect to $\psi$. -/
 @[expose] def IsSelfDualAddHaar {K : Type*} [CommRing K] [TopologicalSpace K] [MeasurableSpace K]
     (ψ : AddChar K ℂ) (μ : Measure K) : Prop :=
   μ.IsAddHaarMeasure ∧
     ∀ f ∈ localSchwartz K, ∀ x : K, nonArchFourier ψ μ (nonArchFourier ψ μ f) x = f (-x)
+
 /-- Fourier inversion on $C_c^\infty(K)$ for a self-dual Haar measure:
 $\mathcal{F}_{\psi, \mu}(\mathcal{F}_{\psi, \mu} f)(x) = f(-x)$. -/
 theorem nonArchFourier_nonArchFourier {K : Type*} [CommRing K] [TopologicalSpace K]
@@ -77,12 +82,14 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 $\psi$ on $K$. -/
 noncomputable def addCharConductor (ψ : AddChar K ℂ) : ℤ := by
   classical exact if hψ : IsSmoothUnitaryAddChar ψ then Classical.choose hψ.exists_conductor else 0
+
 /-- Specification of `addCharConductor`: $\psi|_{B_K(c)} = 1$ and $\psi|_{B_K(c - 1)} \ne 1$. -/
 theorem addCharConductor_spec {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ) :
     (∀ x ∈ valuationBall K (addCharConductor ψ), ψ x = 1) ∧
       ∃ x₀ ∈ valuationBall K (addCharConductor ψ - 1), ψ x₀ ≠ 1 := by
   classical
   simpa only [addCharConductor, hψ, ↓reduceDIte] using Classical.choose_spec hψ.exists_conductor
+
 /-- Uniqueness of the conductor of a smooth nontrivial unitary additive character. -/
 theorem addCharConductor_eq_of_spec {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ)
     {c : ℤ} (h1 : ∀ x ∈ valuationBall K c, ψ x = 1)
@@ -94,20 +101,25 @@ theorem addCharConductor_eq_of_spec {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryA
 
 private noncomputable def charConductorIndex (χ : PontryaginDual Kˣ) : ℕ := by
   classical exact Nat.find (exists_unitFiltration_le_ker χ)
+
 private lemma charConductorIndex_inv (χ : PontryaginDual Kˣ) :
     charConductorIndex χ⁻¹ = charConductorIndex χ := by
   classical exact Nat.find_congr' (fun {_} ↦ forall₂_congr fun u _ ↦ by
     rw [PontryaginDual.inv_apply, inv_eq_one])
+
 private noncomputable def ramifiedTestFn (χ : PontryaginDual Kˣ) : K → ℂ :=
   (Units.val '' (unitFiltration K (charConductorIndex χ) : Set Kˣ)).indicator 1
+
 private lemma ramifiedTestFn_inv (χ : PontryaginDual Kˣ) :
     ramifiedTestFn χ⁻¹ = ramifiedTestFn χ := by simp only [ramifiedTestFn, charConductorIndex_inv]
+
 private lemma ramifiedTestFn_mem_localSchwartz (χ : PontryaginDual Kˣ) :
     ramifiedTestFn χ ∈ localSchwartz K :=
   localSchwartz_indicator_isCompact_isOpen
     ((isCompact_unitFiltration (charConductorIndex χ)).image Units.continuous_val)
     ((IsOpenUnits.isOpenEmbedding_unitsVal (M := K)).isOpenMap _
       (isOpen_unitFiltration (charConductorIndex χ))) 1
+
 omit [ValuativeRel K] [IsNonarchimedeanLocalField K] in
 private lemma coe_char_neg_one_sq (χ : PontryaginDual Kˣ) : (χ (-1) : ℂ) * (χ (-1) : ℂ) = 1 := by
   rw [← Circle.coe_mul, ← map_mul, show (-1 : Kˣ) * (-1 : Kˣ) = 1 by simp, map_one, Circle.coe_one]
@@ -118,6 +130,7 @@ variable [MeasurableSpace K] [BorelSpace K]
 /-- Canonical self-dual additive Haar measure $\mu = q^{c/2}\,\mu_K$ attached to $\psi$. -/
 noncomputable def selfDualAddHaar (ψ : AddChar K ℂ) : Measure K :=
   (Real.toNNReal (Real.sqrt ((Nat.card 𝓀[K] : ℝ) ^ (addCharConductor ψ))) : ℝ≥0∞) • localAddHaar K
+
 /-- `selfDualAddHaar ψ` is an additive Haar measure on $K$. -/
 instance instIsAddHaarMeasureSelfDualAddHaar (ψ : AddChar K ℂ) :
     (selfDualAddHaar ψ).IsAddHaarMeasure := by
@@ -125,6 +138,7 @@ instance instIsAddHaarMeasureSelfDualAddHaar (ψ : AddChar K ℂ) :
   have hpos : 0 < Real.sqrt ((Nat.card 𝓀[K] : ℝ) ^ (addCharConductor ψ)) :=
     Real.sqrt_pos.mpr (zpow_pos (Nat.cast_pos.mpr Nat.card_pos) _)
   have hcoe := Real.coe_toNNReal _ hpos.le; rw [h0, NNReal.coe_zero] at hcoe; exact hpos.ne hcoe
+
 /-- Volume of $\mathcal{O}_K$ under `selfDualAddHaar ψ`. -/
 theorem selfDualAddHaar_real_integer (ψ : AddChar K ℂ) :
     (selfDualAddHaar ψ).real (𝒪[K] : Set K) =
@@ -287,6 +301,7 @@ theorem isSelfDualAddHaar_selfDualAddHaar {ψ : AddChar K ℂ} (hψ : IsSmoothUn
     IsSelfDualAddHaar ψ (selfDualAddHaar ψ) := by
   obtain ⟨μ, hμ, _⟩ := exists_selfDual_via_poonenTate hψ
   rwa [eq_selfDualAddHaar_of_isSelfDualAddHaar hψ hμ] at hμ
+
 /-- Existence of a self-dual additive Haar measure on $K$ for $\psi$. -/
 theorem exists_isSelfDualAddHaar {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ) :
     ∃ μ : Measure K, IsSelfDualAddHaar ψ μ :=
@@ -1024,6 +1039,7 @@ variable (p : ℕ) [Fact p.Prime]
 theorem nonArchEulerFactor_padic_one (s : ℂ) :
     nonArchEulerFactor (K := ℚ_[p]) 1 s = (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [nonArchEulerFactor_one, localEulerFactor_padic]
+
 /-- On $\mathbb{Q}_p$ for $\mathrm{Re}(s) > 0$,
 $Z_p(\mathbf{1}_{\mathcal{O}_{\mathbb{Q}_p}}, 1, s) = (1 - p^{-s})^{-1}$. -/
 theorem nonArchZetaIntegral_padic_one [MeasurableSpace ℚ_[p]ˣ] [BorelSpace ℚ_[p]ˣ]
@@ -1032,6 +1048,7 @@ theorem nonArchZetaIntegral_padic_one [MeasurableSpace ℚ_[p]ˣ] [BorelSpace �
       (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [nonArchZetaIntegral_indicator_integer_of_isUnramified isUnramifiedLocalChar_one hs,
     nonArchEulerFactor_padic_one]
+
 /-- On $\mathbb{Q}_p$, `nonArchZetaDivEuler ((𝒪[ℚ_[p]] : Set ℚ_[p]).indicator 1) 1 s = 1`. -/
 theorem nonArchZetaDivEuler_padic_one [MeasurableSpace ℚ_[p]ˣ] [BorelSpace ℚ_[p]ˣ] (s : ℂ) :
     nonArchZetaDivEuler ((𝒪[ℚ_[p]] : Set ℚ_[p]).indicator 1) (1 : PontryaginDual ℚ_[p]ˣ) s = 1 :=

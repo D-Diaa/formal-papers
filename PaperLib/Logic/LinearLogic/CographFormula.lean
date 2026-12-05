@@ -153,9 +153,12 @@ variable {L : Type u}
   | tens φ ψ => par (neg inv φ) (neg inv ψ)
 
 @[simp] theorem neg_unit (inv : L → L) : (unit : CographFormula L).neg inv = unit := rfl
+
 @[simp] theorem neg_atom (inv : L → L) (l : L) : (atom l).neg inv = atom (inv l) := rfl
+
 @[simp] theorem neg_par (inv : L → L) (φ ψ : CographFormula L) :
     (par φ ψ).neg inv = tens (φ.neg inv) (ψ.neg inv) := rfl
+
 @[simp] theorem neg_tens (inv : L → L) (φ ψ : CographFormula L) :
     (tens φ ψ).neg inv = par (φ.neg inv) (ψ.neg inv) := rfl
 
@@ -176,9 +179,12 @@ theorem neg_neg {inv : L → L} (hinv : Function.Involutive inv) (φ : CographFo
   | tens φ ψ => φ.IsUnitFree ∧ ψ.IsUnitFree
 
 @[simp] theorem isUnitFree_unit : ¬ (unit : CographFormula L).IsUnitFree := id
+
 @[simp] theorem isUnitFree_atom (l : L) : (atom l).IsUnitFree := trivial
+
 @[simp] theorem isUnitFree_par (φ ψ : CographFormula L) :
     (par φ ψ).IsUnitFree ↔ φ.IsUnitFree ∧ ψ.IsUnitFree := Iff.rfl
+
 @[simp] theorem isUnitFree_tens (φ ψ : CographFormula L) :
     (tens φ ψ).IsUnitFree ↔ φ.IsUnitFree ∧ ψ.IsUnitFree := Iff.rfl
 
@@ -199,9 +205,12 @@ theorem neg_neg {inv : L → L} (hinv : Function.Involutive inv) (φ : CographFo
   | tens φ ψ => φ.atomCount + ψ.atomCount
 
 @[simp] theorem atomCount_unit : (unit : CographFormula L).atomCount = 0 := rfl
+
 @[simp] theorem atomCount_atom (l : L) : (atom l).atomCount = 1 := rfl
+
 @[simp] theorem atomCount_par (φ ψ : CographFormula L) :
     (par φ ψ).atomCount = φ.atomCount + ψ.atomCount := rfl
+
 @[simp] theorem atomCount_tens (φ ψ : CographFormula L) :
     (tens φ ψ).atomCount = φ.atomCount + ψ.atomCount := rfl
 
@@ -300,9 +309,12 @@ end Equiv
 
 @[simp] theorem toGraph_unit : (unit : CographFormula L).toGraph = FinVertexLabeledGraph.empty :=
   rfl
+
 @[simp] theorem toGraph_atom (l : L) : (atom l).toGraph = FinVertexLabeledGraph.single l := rfl
+
 @[simp] theorem toGraph_par (φ ψ : CographFormula L) :
     (par φ ψ).toGraph = φ.toGraph.par ψ.toGraph := rfl
+
 @[simp] theorem toGraph_tens (φ ψ : CographFormula L) :
     (tens φ ψ).toGraph = φ.toGraph.tens ψ.toGraph := rfl
 

@@ -47,62 +47,80 @@ open ArithmeticFunction
 /-- The finite set $\mathbb{P}(z) := \{p \in \mathbb{N} : p \text{ prime},\, p < z\}$ of rational
 primes strictly less than $z$. -/
 noncomputable def primesLt (z : ℝ) : Finset ℕ := Nat.primesBelow ⌈z⌉₊
+
 /-- Unfolding of `Nat.primesLt` to `Nat.primesBelow ⌈z⌉₊`. -/
 @[grind =] theorem primesLt_eq_primesBelow (z : ℝ) : primesLt z = Nat.primesBelow ⌈z⌉₊ := rfl
+
 /-- Identification of `Nat.primesLt z` with `Nat.primesLE (⌈z⌉₊ - 1)`. -/
 @[grind =] theorem primesLt_eq_primesLE (z : ℝ) : primesLt z = Nat.primesLE (⌈z⌉₊ - 1) := by
   rw [primesLt_eq_primesBelow, Nat.primesBelow_eq_primesLE_sub_one]
+
 /-- Membership characterization for `Nat.primesLt`. -/
 @[simp, grind =] theorem mem_primesLt {z : ℝ} {p : ℕ} : p ∈ primesLt z ↔ p.Prime ∧ (p : ℝ) < z := by
   rw [primesLt_eq_primesBelow, Nat.mem_primesBelow, Nat.lt_ceil, and_comm]
+
 /-- At a natural number threshold $n$, `Nat.primesLt` agrees with `Nat.primesBelow`. -/
 @[simp, grind =] theorem primesLt_natCast (n : ℕ) : primesLt (n : ℝ) = Nat.primesBelow n := by
   rw [primesLt_eq_primesBelow, Nat.ceil_natCast]
+
 /-- At threshold $n + 1$, `Nat.primesLt` agrees with `Nat.primesLE n`. -/
 @[simp, grind =] theorem primesLt_natCast_add_one (n : ℕ) :
     primesLt ((n : ℝ) + 1) = Nat.primesLE n := by
   rw [primesLt_eq_primesBelow, ← Nat.cast_add_one, Nat.ceil_natCast, Nat.primesLE]
+
 /-- For $z \le 2$, `Nat.primesLt z` is empty. -/
 theorem primesLt_eq_empty_of_le_two {z : ℝ} (hz : z ≤ 2) : primesLt z = ∅ := by
   ext p; simp only [mem_primesLt, Finset.notMem_empty, iff_false, not_and]
   intro hp; have h2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   linarith
+
 /-- The real-indexed primorial $P(z) := \prod_{p \in \mathbb{P}(z)} p$ of all primes $< z$. -/
 noncomputable def primorialLt (z : ℝ) : ℕ := ∏ p ∈ primesLt z, p
+
 /-- Unfolding of `Nat.primorialLt` as the product over `Nat.primesLt`. -/
 @[grind =] theorem primorialLt_eq_prod_primesLt (z : ℝ) : primorialLt z = ∏ p ∈ primesLt z, p := rfl
+
 /-- Representation of `Nat.primorialLt` via `Nat.primesBelow ⌈z⌉₊`. -/
 @[grind =] theorem primorialLt_eq_prod_primesBelow (z : ℝ) :
     primorialLt z = ∏ p ∈ Nat.primesBelow ⌈z⌉₊, p := rfl
+
 /-- Agreement of `Nat.primorialLt z` with `primorial (⌈z⌉₊ - 1)`. -/
 @[grind =] theorem primorialLt_eq_primorial (z : ℝ) : primorialLt z = primorial (⌈z⌉₊ - 1) := by
   rw [primorialLt_eq_prod_primesBelow, Nat.primesBelow_eq_primesLE_sub_one,
     primorial_eq_prod_primesLE]
+
 /-- At a natural number threshold $n$, `Nat.primorialLt` is the product over `Nat.primesBelow n`. -/
 @[simp, grind =] theorem primorialLt_natCast (n : ℕ) :
     primorialLt (n : ℝ) = ∏ p ∈ Nat.primesBelow n, p := by
   rw [primorialLt_eq_prod_primesLt, primesLt_natCast]
+
 /-- At threshold $n + 1$, `Nat.primorialLt` equals `primorial n`. -/
 @[simp, grind =] theorem primorialLt_natCast_add_one (n : ℕ) :
     primorialLt ((n : ℝ) + 1) = primorial n := by
   rw [primorialLt_eq_prod_primesLt, primesLt_natCast_add_one, primorial_eq_prod_primesLE]
+
 /-- Bridge from `Nat.siftingPrimes ∅ z` to `Nat.primesLt`. -/
 theorem siftingPrimes_empty_eq_primesLt (z : ℝ) :
     siftingPrimes ∅ z = primesLt ((⌊z⌋₊ : ℝ) + 1) := by
   rw [siftingPrimes_empty, primesLt_natCast_add_one]
+
 /-- Bridge from `Nat.siftingPrimeProd ∅ z` to `Nat.primorialLt`. -/
 theorem siftingPrimeProd_empty_eq_primorialLt (z : ℝ) :
     siftingPrimeProd ∅ z = primorialLt ((⌊z⌋₊ : ℝ) + 1) := by
   rw [siftingPrimeProd_empty, primorialLt_natCast_add_one]
+
 /-- Strict positivity $P(z) > 0$ for every $z \in \mathbb{R}$. -/
 @[simp] theorem primorialLt_pos (z : ℝ) : 0 < primorialLt z :=
   Finset.prod_pos fun _ hp ↦ (mem_primesLt.mp hp).1.pos
+
 /-- Non-vanishing $P(z) \ne 0$ for every $z \in \mathbb{R}$. -/
 @[simp] theorem primorialLt_ne_zero (z : ℝ) : primorialLt z ≠ 0 := (primorialLt_pos z).ne'
+
 /-- Squarefreeness of `Nat.primorialLt z` for every $z \in \mathbb{R}$. -/
 theorem squarefree_primorialLt (z : ℝ) : Squarefree (primorialLt z) := by
   rw [primorialLt_eq_primorial, ← Nat.floor_natCast (R := ℝ) (⌈z⌉₊ - 1), ← siftingPrimeProd_empty]
   exact squarefree_siftingPrimeProd ∅ _
+
 /-- Divisibility into `Nat.primorialLt z` is equivalent to squarefreeness and prime factors $< z$.
 -/
 theorem dvd_primorialLt_iff {z : ℝ} {d : ℕ} :
@@ -115,6 +133,7 @@ theorem dvd_primorialLt_iff {z : ℝ} {d : ℕ} :
   · rw [← Nat.prod_primeFactors_of_squarefree hsq, primorialLt_eq_prod_primesLt]
     refine Finset.prod_dvd_prod_of_subset d.primeFactors (primesLt z) id fun p hp ↦ ?_
     rw [Nat.mem_primeFactors] at hp; exact mem_primesLt.mpr ⟨hp.1, hprimes p hp.1 hp.2.1⟩
+
 /-- Coprimality to `Nat.primorialLt z` holds iff every prime divisor $p \mid a$ satisfies
 $z \le p$. -/
 theorem coprime_primorialLt_iff {z : ℝ} {a : ℕ} :
@@ -132,19 +151,23 @@ namespace Finset
 /-- The sifted counting function $S(M, z)$ counting elements $n \in M$ coprime to $P(z)$. -/
 noncomputable def siftedCount (M : Finset ℕ) (z : ℝ) : ℕ :=
   (M.filter fun n : ℕ ↦ n.Coprime (Nat.primorialLt z)).card
+
 /-- Cardinality representation of `Finset.siftedCount`. -/
 @[simp, grind =] theorem siftedCount_eq_card_filter_coprime (M : Finset ℕ) (z : ℝ) :
     siftedCount M z = (M.filter fun n : ℕ ↦ n.Coprime (Nat.primorialLt z)).card := rfl
+
 /-- Characterization of `Finset.siftedCount` via prime divisors $p \ge z$. -/
 theorem siftedCount_eq_card_filter_prime_dvd (M : Finset ℕ) (z : ℝ)
     [DecidablePred fun n : ℕ ↦ ∀ p : ℕ, p.Prime → p ∣ n → z ≤ (p : ℝ)] :
     siftedCount M z = (M.filter fun n : ℕ ↦ ∀ p : ℕ, p.Prime → p ∣ n → z ≤ (p : ℝ)).card := by
   rw [siftedCount_eq_card_filter_coprime]; congr 1; ext n
   simp only [Finset.mem_filter, Nat.coprime_primorialLt_iff]
+
 /-- Bridge identifying `Finset.siftedCount` with unit-weight `Finset.siftedSum`. -/
 theorem siftedCount_eq_siftedSum_one (M : Finset ℕ) (z : ℝ) :
     (siftedCount M z : ℝ) = M.siftedSum (fun _ ↦ 1) (Nat.gcd · (Nat.primorialLt z)) := by
   rw [siftedCount_eq_card_filter_coprime, siftedSum_one]
+
 /-- Summability of `Set.indicator` on any `Finset ℕ`. -/
 theorem summable_indicator (M : Finset ℕ) (w : ℕ → ℝ) : Summable ((M : Set ℕ).indicator w) :=
   summable_of_ne_finset_zero (s := M) fun _ hn ↦
@@ -158,10 +181,12 @@ open ArithmeticFunction
 /-- The weighted sifted series $S(w, z) := \sum_{a > 0,\, \gcd(a, P(z)) = 1} w(a)$. -/
 noncomputable def primorialSiftedSeries (w : ℕ → ℝ) (z : ℝ) : ℝ :=
   ∑' a : ℕ, if 0 < a ∧ a.Coprime (primorialLt z) then w a else 0
+
 /-- Unfolding of `Nat.primorialSiftedSeries` as an infinite series over `ℕ`. -/
 @[simp, grind =] theorem primorialSiftedSeries_eq_tsum (w : ℕ → ℝ) (z : ℝ) :
     primorialSiftedSeries w z = ∑' a : ℕ, if 0 < a ∧ a.Coprime (primorialLt z) then w a else 0 :=
   rfl
+
 /-- Finite-support bridge from `Nat.primorialSiftedSeries` to `Finset.siftedSum`. -/
 theorem primorialSiftedSeries_eq_siftedSum_of_support {M : Finset ℕ} (hM : ∀ n ∈ M, 0 < n)
     {w : ℕ → ℝ} (hw : ∀ a : ℕ, 0 < a → a ∉ M → w a = 0) (z : ℝ) :
@@ -172,6 +197,7 @@ theorem primorialSiftedSeries_eq_siftedSum_of_support {M : Finset ℕ} (hM : ∀
   · intro a ha; split_ifs with h
     · exact hw a h.1 ha
     · rfl
+
 /-- `Set.indicator` bridge from `Nat.primorialSiftedSeries` to `Finset.siftedSum`. -/
 theorem primorialSiftedSeries_indicator_eq_siftedSum {M : Finset ℕ} (hM : ∀ n ∈ M, 0 < n)
     (w : ℕ → ℝ) (z : ℝ) :
@@ -182,17 +208,20 @@ theorem primorialSiftedSeries_indicator_eq_siftedSum {M : Finset ℕ} (hM : ∀ 
     Finset.siftedSum_def]
   exact Finset.sum_congr rfl fun a ha ↦
     Set.indicator_of_mem (Finset.mem_coe.mpr (Finset.mem_of_mem_filter a ha)) w
+
 /-- Interval `Set.indicator` bridge to `Nat.siftedSeqSum` on `Finset.Icc 1 N`. -/
 theorem primorialSiftedSeries_indicator_Icc_eq_siftedSeqSum (w : ℕ → ℝ) (N : ℕ) (z : ℝ) :
     primorialSiftedSeries ((Finset.Icc 1 N : Set ℕ).indicator w) z =
       siftedSeqSum w N (primorialLt z) :=
   (primorialSiftedSeries_indicator_eq_siftedSum (fun _ hn ↦ (Finset.mem_Icc.mp hn).1) w z).trans
     (siftedSeqSum_eq_siftedSum w N (primorialLt z)).symm
+
 /-- Unit `Set.indicator` bridge from `Nat.primorialSiftedSeries` to `Finset.siftedCount`. -/
 theorem primorialSiftedSeries_indicator_one {M : Finset ℕ} (hM : ∀ n ∈ M, 0 < n) (z : ℝ) :
     primorialSiftedSeries ((M : Set ℕ).indicator 1) z = (M.siftedCount z : ℝ) :=
   (primorialSiftedSeries_indicator_eq_siftedSum hM 1 z).trans
     (M.siftedCount_eq_siftedSum_one z).symm
+
 /-- Möbius indicator identity $\sum_{d \mid P(z),\, d \mid b} \mu(d) = \mathbf{1}_{\gcd(b,
 P(z))=1}$. -/
 theorem sum_divisors_primorialLt_dvd_moebius (z : ℝ) (b : ℕ) :
@@ -205,21 +234,25 @@ theorem sum_divisors_primorialLt_dvd_moebius (z : ℝ) (b : ℕ) :
     ext d; simp only [Finset.mem_filter, Nat.mem_divisors, Nat.dvd_gcd_iff]
     exact ⟨fun ⟨⟨h1, _⟩, h2⟩ ↦ ⟨⟨h2, h1⟩, hgpos⟩, fun ⟨⟨h2, h1⟩, _⟩ ↦ ⟨⟨h1, hpz⟩, h2⟩⟩
   rw [hfilter]; simpa [Nat.Coprime] using sum_divisors_moebiusSieveWeight (b.gcd (primorialLt z))
+
 /-- Summability of the coprimality-sifted summand for summable $w$. -/
 theorem summable_primorialSiftedSeries_term {w : ℕ → ℝ} (hw : Summable w) (z : ℝ) :
     Summable (fun a : ℕ ↦ if 0 < a ∧ a.Coprime (primorialLt z) then w a else 0) :=
   (hw.indicator {a | 0 < a ∧ a.Coprime (primorialLt z)}).congr fun _ ↦ Set.indicator_apply _ _ _
+
 private lemma primorialSiftedSeries_term_eq (w : ℕ → ℝ) (z : ℝ) :
     (fun a : ℕ ↦ if 0 < a ∧ a.Coprime (primorialLt z) then w a else 0) =
       (fun b : ℕ ↦ if 0 < b then
         w b * ∑ d ∈ (primorialLt z).divisors.filter (fun d ↦ d ∣ b), (moebius d : ℝ) else 0) := by
   funext b; rw [sum_divisors_primorialLt_dvd_moebius]
   by_cases hb : 0 < b <;> by_cases hcop : b.Coprime (primorialLt z) <;> simp [hb, hcop]
+
 /-- Summability of the Möbius-weighted divisor summand for summable $w$. -/
 theorem summable_mul_sum_divisors_primorialLt_moebius {w : ℕ → ℝ} (hw : Summable w) (z : ℝ) :
     Summable (fun b : ℕ ↦ if 0 < b then
       w b * ∑ d ∈ (primorialLt z).divisors.filter (fun d ↦ d ∣ b), (moebius d : ℝ) else 0) :=
   primorialSiftedSeries_term_eq w z ▸ summable_primorialSiftedSeries_term hw z
+
 /-- Series expansion $S(w, z) = \sum_{b > 0} w(b) \sum_{d \mid P(z),\, d \mid b} \mu(d)$. -/
 theorem primorialSiftedSeries_eq_tsum_sum_moebius {w : ℕ → ℝ} (hw : Summable w) (z : ℝ) :
     primorialSiftedSeries w z = ∑' b : ℕ, if 0 < b then
@@ -229,17 +262,21 @@ theorem primorialSiftedSeries_eq_tsum_sum_moebius {w : ℕ → ℝ} (hw : Summab
       (primorialSiftedSeries w z) :=
     primorialSiftedSeries_term_eq w z ▸ (summable_primorialSiftedSeries_term hw z).hasSum
   exact hhas.tsum_eq.symm
+
 /-- Summability of $b \mapsto w(b)\mathbf{1}_{b > 0,\, d \mid b}$ for summable $w$. -/
 theorem summable_ite_pos_and_dvd {w : ℕ → ℝ} (hw : Summable w) (d : ℕ) :
     Summable (fun b : ℕ ↦ if 0 < b ∧ d ∣ b then w b else 0) :=
   (hw.indicator {b | 0 < b ∧ d ∣ b}).congr fun _ ↦ Set.indicator_apply _ _ _
+
 /-- Summability of $a \mapsto w(a d)$ for summable $w$ and $d \ne 0$. -/
 theorem summable_mul_right {w : ℕ → ℝ} (hw : Summable w) {d : ℕ} (hd : d ≠ 0) :
     Summable (fun a : ℕ ↦ w (a * d)) := hw.comp_injective (mul_left_injective₀ hd)
+
 /-- Summability of $a \mapsto w(a d)\mathbf{1}_{a > 0}$ for summable $w$ and $d \ne 0$. -/
 theorem summable_ite_pos_mul_right {w : ℕ → ℝ} (hw : Summable w) {d : ℕ} (hd : d ≠ 0) :
     Summable (fun a : ℕ ↦ if 0 < a then w (a * d) else 0) :=
   ((summable_mul_right hw hd).indicator {a | 0 < a}).congr fun _ ↦ Set.indicator_apply _ _ _
+
 /-- Re-indexing $\sum_{b > 0,\, d \mid b} w(b) = \sum_{a > 0} w(a d)$ for $d \ne 0$. -/
 theorem tsum_dvd_eq_tsum_mul {w : ℕ → ℝ} (hw : Summable w) {d : ℕ} (hd : d ≠ 0) :
     (∑' b : ℕ, if 0 < b ∧ d ∣ b then w b else 0) =
@@ -252,6 +289,7 @@ theorem tsum_dvd_eq_tsum_mul {w : ℕ → ℝ} (hw : Summable w) {d : ℕ} (hd :
   refine ((Function.Injective.hasSum_iff (mul_left_injective₀ hd) ?_).mp hhas).tsum_eq
   intro b hb; simp only [f, ite_eq_right_iff]; rintro ⟨_, k, rfl⟩
   exact False.elim (hb ⟨k, mul_comm k d⟩)
+
 /-- Möbius divisor expansion $S(w, z) = \sum_{d \mid P(z)} \mu(d) \sum_{a > 0} w(a d)$. -/
 theorem primorialSiftedSeries_eq_sum_divisors_moebius {w : ℕ → ℝ} (hw : Summable w) (z : ℝ) :
     primorialSiftedSeries w z = ∑ d ∈ (primorialLt z).divisors,
@@ -268,10 +306,12 @@ theorem primorialSiftedSeries_eq_sum_divisors_moebius {w : ℕ → ℝ} (hw : Su
   rw [Summable.tsum_finsetSum fun d _ ↦ Summable.mul_left _ (summable_ite_pos_and_dvd hw d)]
   exact Finset.sum_congr rfl fun d hd ↦ by
     rw [tsum_mul_left, tsum_dvd_eq_tsum_mul hw (Nat.pos_of_mem_divisors hd).ne']
+
 /-- Monotonicity of coprimality to `Nat.primorialLt`: $z_1 \le z_2$ transfers coprimality down. -/
 theorem coprime_primorialLt_of_le {z₁ z₂ : ℝ} (hz : z₁ ≤ z₂) {a : ℕ}
     (ha : a.Coprime (primorialLt z₂)) : a.Coprime (primorialLt z₁) := by
   rw [coprime_primorialLt_iff] at ha ⊢; exact fun p hp hpa ↦ hz.trans (ha p hp hpa)
+
 /-- Least-prime-factor interval criterion for $\gcd(a, P(z_1)) = 1$ and $\gcd(a, P(z_2)) > 1$. -/
 theorem minFac_mem_Ico_iff_coprime_primorialLt {z₁ z₂ : ℝ} {a : ℕ} (ha : 2 ≤ a) :
     (a.Coprime (primorialLt z₁) ∧ ¬ a.Coprime (primorialLt z₂)) ↔
@@ -284,6 +324,7 @@ theorem minFac_mem_Ico_iff_coprime_primorialLt {z₁ z₂ : ℝ} {a : ℕ} (ha :
   push Not at hnc2; rcases hnc2 with ⟨p, hp, hpa, hpz2⟩
   exact ⟨hc1 a.minFac hm_prime (Nat.minFac_dvd a),
     (show (a.minFac : ℝ) ≤ p by exact_mod_cast Nat.minFac_le_of_dvd hp.two_le hpa).trans_lt hpz2⟩
+
 /-- Factorization criterion $p_{\min}(a) = p \iff \exists b > 0,\, a = p b \wedge \gcd(b,
 P(p))=1$. -/
 theorem minFac_eq_prime_iff_coprime_primorialLt {p a : ℕ} (hp : p.Prime) (ha : 2 ≤ a) :
@@ -302,13 +343,16 @@ theorem minFac_eq_prime_iff_coprime_primorialLt {p a : ℕ} (hp : p.Prime) (ha :
     rcases hm_prime.dvd_mul.mp (Nat.minFac_dvd (p * b)) with hmp | hmb
     · exact ((Nat.dvd_prime hp).mp hmp).resolve_left hm_prime.ne_one
     · exact le_antisymm hm_le (by exact_mod_cast (coprime_primorialLt_iff.mp hcop) _ hm_prime hmb)
+
 /-- Summability of $b \mapsto w(d b)$ for summable $w$ and $d \ne 0$. -/
 theorem summable_mul_left {w : ℕ → ℝ} (hw : Summable w) {d : ℕ} (hd : d ≠ 0) :
     Summable (fun b : ℕ ↦ w (d * b)) := hw.comp_injective (mul_right_injective₀ hd)
+
 /-- Summability of $a \mapsto w(a)\mathbf{1}_{a \ge 2,\, p_{\min}(a) = p}$ for summable $w$. -/
 theorem summable_ite_two_le_and_minFac_eq {w : ℕ → ℝ} (hw : Summable w) (p : ℕ) :
     Summable (fun a : ℕ ↦ if 2 ≤ a ∧ a.minFac = p then w a else 0) :=
   (hw.indicator {a | 2 ≤ a ∧ a.minFac = p}).congr fun _ ↦ Set.indicator_apply _ _ _
+
 /-- Least-prime-factor fiber identity $\sum_{a \ge 2,\, p_{\min}(a)=p} w(a) = S(b \mapsto w(pb),
 p)$. -/
 theorem tsum_minFac_eq_primorialSiftedSeries {w : ℕ → ℝ} (hw : Summable w) {p : ℕ} (hp : p.Prime) :
@@ -330,6 +374,7 @@ theorem tsum_minFac_eq_primorialSiftedSeries {w : ℕ → ℝ} (hw : Summable w)
   refine ((Function.Injective.hasSum_iff (mul_right_injective₀ hp.ne_zero) ?_).mp hhas).tsum_eq
   intro a ha; simp only [f, ite_eq_right_iff]; rintro ⟨_, hmin⟩
   rcases hmin ▸ Nat.minFac_dvd a with ⟨b, rfl⟩; exact False.elim (ha ⟨b, rfl⟩)
+
 /-- Least-prime-factor partition of $S(w, z_1) - S(w, z_2)$ for $z_1 \le z_2$. -/
 theorem primorialSiftedSeries_sub_eq_sum_minFac {w : ℕ → ℝ} (hw : Summable w)
     {z₁ z₂ : ℝ} (hz : z₁ ≤ z₂) :
@@ -364,6 +409,7 @@ theorem primorialSiftedSeries_sub_eq_sum_minFac {w : ℕ → ℝ} (hw : Summable
     · rcases (by omega : a = 0 ∨ a = 1) with rfl | rfl <;> simp
   simp_rw [hterm]
   exact Summable.tsum_finsetSum fun p _ ↦ summable_ite_two_le_and_minFac_eq hw p
+
 /-- Classical weighted Buchstab identity: for $z_1 \le z_2$ and summable $w$,
 $S(w, z_1) = S(w, z_2) + \sum_{z_1 \le p < z_2} S(b \mapsto w(p b), p)$. -/
 theorem primorialSiftedSeries_eq_add_sum_primorialSiftedSeries {w : ℕ → ℝ} (hw : Summable w)
@@ -404,9 +450,11 @@ open ArithmeticFunction
 -/
 noncomputable def buchstabSieveDelta (ω ω' : ℕ → ℝ) (d : ℕ) : ℝ :=
   ∑' a : ℕ, if 0 < a then ω (a * d) - ω' (a * d) else 0
+
 /-- Pointwise evaluation of `Nat.buchstabSieveDelta`. -/
 @[simp, grind =] theorem buchstabSieveDelta_apply (ω ω' : ℕ → ℝ) (d : ℕ) :
     buchstabSieveDelta ω ω' d = ∑' a : ℕ, if 0 < a then ω (a * d) - ω' (a * d) else 0 := rfl
+
 /-- Summability of the `Nat.buchstabSieveDelta` summand for summable $\omega, \omega'$ and
 $d \ne 0$. -/
 theorem summable_buchstabSieveDelta_term {ω ω' : ℕ → ℝ} (hω : Summable ω) (hω' : Summable ω')
@@ -417,6 +465,7 @@ theorem summable_buchstabSieveDelta_term {ω ω' : ℕ → ℝ} (hω : Summable 
       (fun a : ℕ ↦ if 0 < a then ω (a * d) - ω' (a * d) else 0) := by
     funext a; split_ifs <;> ring
   exact heq ▸ (summable_ite_pos_mul_right hω hd).sub (summable_ite_pos_mul_right hω' hd)
+
 /-- Splitting of `Nat.buchstabSieveDelta` as a difference of multiple series for $d \ne 0$. -/
 theorem buchstabSieveDelta_eq_sub {ω ω' : ℕ → ℝ} (hω : Summable ω) (hω' : Summable ω')
     {d : ℕ} (hd : d ≠ 0) :
@@ -426,26 +475,31 @@ theorem buchstabSieveDelta_eq_sub {ω ω' : ℕ → ℝ} (hω : Summable ω) (h�
   rw [buchstabSieveDelta_apply,
     ← (summable_ite_pos_mul_right hω hd).tsum_sub (summable_ite_pos_mul_right hω' hd)]
   congr 1 with a; split_ifs <;> ring
+
 /-- Type I divisor sum $S^\sharp := \sum_{d \mid P(z),\, d < M} \mu(d)\Delta(\omega, \omega'; d)$.
 -/
 noncomputable def buchstabSharpSum (ω ω' : ℕ → ℝ) (z M : ℝ) : ℝ :=
   ∑ d ∈ (primorialLt z).divisors.filter (fun d : ℕ ↦ (d : ℝ) < M),
     (moebius d : ℝ) * buchstabSieveDelta ω ω' d
+
 /-- Pointwise evaluation of `Nat.buchstabSharpSum`. -/
 @[simp, grind =] theorem buchstabSharpSum_apply (ω ω' : ℕ → ℝ) (z M : ℝ) :
     buchstabSharpSum ω ω' z M =
       ∑ d ∈ (primorialLt z).divisors.filter (fun d : ℕ ↦ (d : ℝ) < M),
         (moebius d : ℝ) * buchstabSieveDelta ω ω' d := rfl
+
 /-- Type II divisor sum $S^\flat := \sum_{d \mid P(z),\, d \ge M} \mu(d)\Delta(\omega, \omega';
 d)$. -/
 noncomputable def buchstabFlatSum (ω ω' : ℕ → ℝ) (z M : ℝ) : ℝ :=
   ∑ d ∈ (primorialLt z).divisors.filter (fun d : ℕ ↦ M ≤ (d : ℝ)),
     (moebius d : ℝ) * buchstabSieveDelta ω ω' d
+
 /-- Pointwise evaluation of `Nat.buchstabFlatSum`. -/
 @[simp, grind =] theorem buchstabFlatSum_apply (ω ω' : ℕ → ℝ) (z M : ℝ) :
     buchstabFlatSum ω ω' z M =
       ∑ d ∈ (primorialLt z).divisors.filter (fun d : ℕ ↦ M ≤ (d : ℝ)),
         (moebius d : ℝ) * buchstabSieveDelta ω ω' d := rfl
+
 /-- Type I and Type II sifted-difference decomposition $S(\omega, z) - S(\omega', z) = S^\sharp +
 S^\flat$. -/
 theorem primorialSiftedSeries_sub_eq_buchstabSharpSum_add_buchstabFlatSum {ω ω' : ℕ → ℝ}

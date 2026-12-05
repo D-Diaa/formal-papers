@@ -446,8 +446,10 @@ private noncomputable def gerstWitnessPiece (R : Type u) [CommRing R] :
 
 private lemma mem_gerstWitnessPiece_zero {R : Type u} [CommRing R]
     {x : TrivSqZeroExt R[X] R[X]} : x ∈ gerstWitnessPiece R 0 ↔ x.snd = 0 := Iff.rfl
+
 private lemma mem_gerstWitnessPiece_one {R : Type u} [CommRing R]
     {x : TrivSqZeroExt R[X] R[X]} : x ∈ gerstWitnessPiece R 1 ↔ x.fst = 0 := Iff.rfl
+
 private lemma gerstWitnessPiece_eq_bot {R : Type u} [CommRing R] {p : ℤ}
     (hp0 : p ≠ 0) (hp1 : p ≠ 1) : gerstWitnessPiece R p = ⊥ := by
   unfold gerstWitnessPiece; split

@@ -70,20 +70,24 @@ def IsOrthogonalArray {D α : Type*} (c d lam : ℕ) (A : Fin c → D → α) : 
   ∀ (f : Fin d ↪ Fin c) (v : Fin d → α),
     Finite {col : D // ∀ k : Fin d, A (f k) col = v k} ∧
       Nat.card {col : D // ∀ k : Fin d, A (f k) col = v k} = lam
+
 lemma isOrthogonalArray_def {D α : Type*} (c d lam : ℕ) (A : Fin c → D → α) :
     IsOrthogonalArray c d lam A = ∀ (f : Fin d ↪ Fin c) (v : Fin d → α),
       Finite {col : D // ∀ k : Fin d, A (f k) col = v k} ∧
         Nat.card {col : D // ∀ k : Fin d, A (f k) col = v k} = lam := rfl
+
 @[simp, grind =] lemma isOrthogonalArray_iff {D α : Type*} {c d lam : ℕ} {A : Fin c → D → α} :
     IsOrthogonalArray c d lam A ↔ ∀ (f : Fin d ↪ Fin c) (v : Fin d → α),
       Finite {col : D // ∀ k : Fin d, A (f k) col = v k} ∧
         Nat.card {col : D // ∀ k : Fin d, A (f k) col = v k} = lam := Iff.rfl
+
 /-- On `[Finite D]`, `IsOrthogonalArray` reduces to `Nat.card {col // ...} = lam`. -/
 theorem isOrthogonalArray_iff_of_finite {D α : Type*} [Finite D] {c d lam : ℕ}
     {A : Fin c → D → α} :
     IsOrthogonalArray c d lam A ↔ ∀ (f : Fin d ↪ Fin c) (v : Fin d → α),
       Nat.card {col : D // ∀ k : Fin d, A (f k) col = v k} = lam :=
   ⟨fun h f v ↦ (h f v).2, fun h f v ↦ ⟨Subtype.finite, h f v⟩⟩
+
 /-- Decidable `Finset.filter` characterization of `IsOrthogonalArray` over `[Fintype D]`. -/
 theorem isOrthogonalArray_iff_card_filter {D α : Type*} [Fintype D] [DecidableEq α] {c d lam : ℕ}
     {A : Fin c → D → α} :
@@ -92,6 +96,7 @@ theorem isOrthogonalArray_iff_card_filter {D α : Type*} [Fintype D] [DecidableE
   rw [isOrthogonalArray_iff_of_finite]
   exact forall_congr' fun _ ↦ forall_congr' fun _ ↦ by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+
 /-- Counting identity: when `d ≤ c`, `Fintype.card D = lam * Fintype.card α ^ d`. -/
 theorem IsOrthogonalArray.card_eq {D α : Type*} [Fintype D] [Fintype α] {c d lam : ℕ}
     {A : Fin c → D → α} (hdc : d ≤ c) (hA : IsOrthogonalArray c d lam A) :
@@ -110,6 +115,7 @@ theorem IsOrthogonalArray.card_eq {D α : Type*} [Fintype D] [Fintype α] {c d l
     _ = ∑ _ : Fin d → α, lam := Finset.sum_congr rfl fun v _ ↦ hfib v
     _ = Fintype.card (Fin d → α) * lam := by simp
     _ = lam * Fintype.card α ^ d := by rw [Fintype.card_fun, Fintype.card_fin, mul_comm]
+
 /-- `Nat.card` size formula on `[Finite D] [Finite α]` with `d ≤ c`. -/
 theorem IsOrthogonalArray.nat_card_eq {D α : Type*} [Finite D] [Finite α] {c d lam : ℕ}
     {A : Fin c → D → α} (hdc : d ≤ c) (hA : IsOrthogonalArray c d lam A) :
@@ -123,6 +129,7 @@ end MatrixOrthogonalArray
 
 /-- Distinctness `(0 : Fin (q + 2)) ≠ 1` of the first two constraint indices. -/
 theorem fin_zero_ne_one {q : ℕ} : (0 : Fin (q + 2)) ≠ 1 := Fin.ne_of_val_ne (by simp)
+
 private lemma fin_one_eq_mk (q : ℕ) :
     (1 : Fin (q + 2)) = ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ q)⟩ := by ext; simp
 
@@ -150,19 +157,25 @@ variable {q m n : ℕ} (A : OrthogonalArray2.{u} q n)
 
 /-- Every coordinate level `A.X i` of an `OrthogonalArray2` is finite. -/
 instance instFiniteLevel (i : Fin (q + 2)) : Finite (A.X i) := A.finite_level i
+
 /-- Canonical bijection `A.S ≃ A.X i × A.X j` induced by distinct coordinates `i ≠ j`. -/
 noncomputable def pairEquiv {i j : Fin (q + 2)} (hij : i ≠ j) : A.S ≃ A.X i × A.X j :=
   Equiv.ofBijective (fun s ↦ (A.π i s, A.π j s)) (A.pair_bijective hij)
+
 lemma pairEquiv_def {i j : Fin (q + 2)} (hij : i ≠ j) :
     A.pairEquiv hij = Equiv.ofBijective (fun s ↦ (A.π i s, A.π j s)) (A.pair_bijective hij) := rfl
+
 @[simp, grind =] lemma pairEquiv_apply {i j : Fin (q + 2)} (hij : i ≠ j) (s : A.S) :
     A.pairEquiv hij s = (A.π i s, A.π j s) := rfl
+
 @[simp, grind =] lemma π_fst_pairEquiv_symm {i j : Fin (q + 2)} (hij : i ≠ j) (p : A.X i × A.X j) :
     A.π i ((A.pairEquiv hij).symm p) = p.1 :=
   congrArg Prod.fst ((A.pairEquiv hij).apply_symm_apply p)
+
 @[simp, grind =] lemma π_snd_pairEquiv_symm {i j : Fin (q + 2)} (hij : i ≠ j) (p : A.X i × A.X j) :
     A.π j ((A.pairEquiv hij).symm p) = p.2 :=
   congrArg Prod.snd ((A.pairEquiv hij).apply_symm_apply p)
+
 @[simp, grind =] lemma pairEquiv_symm_π {i j : Fin (q + 2)} (hij : i ≠ j) (s : A.S) :
     (A.pairEquiv hij).symm (A.π i s, A.π j s) = s := (A.pairEquiv hij).symm_apply_apply s
 
@@ -172,6 +185,7 @@ private lemma pairEquiv_symm_swap {i j : Fin (q + 2)} (hij : i ≠ j) (x : A.X i
     rw [Equiv.apply_symm_apply]
     exact Prod.ext (A.π_snd_pairEquiv_symm hij.symm (y, x)).symm
       (A.π_fst_pairEquiv_symm hij.symm (y, x)).symm
+
 private lemma bijective_π_pairEquiv_symm_right {i j k : Fin (q + 2)} (hij : i ≠ j) (hik : i ≠ k)
     (x : A.X i) : Function.Bijective (fun y : A.X j ↦ A.π k ((A.pairEquiv hij).symm (x, y))) := by
   refine Function.bijective_iff_has_inverse.mpr
@@ -182,6 +196,7 @@ private lemma bijective_π_pairEquiv_symm_right {i j k : Fin (q + 2)} (hij : i �
   · dsimp only; set t := (A.pairEquiv hik).symm (x, z)
     have hx : x = A.π i t := (A.π_fst_pairEquiv_symm hik (x, z)).symm
     rw [hx, A.pairEquiv_symm_π hij, A.π_snd_pairEquiv_symm hik]
+
 private lemma bijective_π_pairEquiv_symm_left {i j k : Fin (q + 2)} (hij : i ≠ j) (hjk : j ≠ k)
     (y : A.X j) : Function.Bijective (fun x : A.X i ↦ A.π k ((A.pairEquiv hij).symm (x, y))) := by
   have hswap : (fun x ↦ A.π k ((A.pairEquiv hij).symm (x, y))) =
@@ -192,16 +207,20 @@ private lemma bijective_π_pairEquiv_symm_left {i j k : Fin (q + 2)} (hij : i �
 /-- The run set `A.S` of an `OrthogonalArray2` is finite. -/
 instance instFiniteS : Finite A.S :=
   Finite.of_equiv (A.X 0 × A.X 1) (A.pairEquiv fin_zero_ne_one).symm
+
 /-- The run set `A.S` of an `OrthogonalArray2 q n` has cardinality `n ^ 2`. -/
 theorem nat_card_S : Nat.card A.S = n ^ 2 := by
   rw [Nat.card_congr (A.pairEquiv fin_zero_ne_one), Nat.card_prod, A.card_level 0, A.card_level 1,
     sq]
+
 /-- Every level set `A.X i` of an `OrthogonalArray2 q n` with `0 < n` is nonempty. -/
 theorem nonempty_level (hn : 0 < n) (i : Fin (q + 2)) : Nonempty (A.X i) :=
   (Nat.card_pos_iff.mp (by rw [A.card_level i]; exact hn)).1
+
 /-- The run set `A.S` of an `OrthogonalArray2 q n` with `0 < n` is nonempty. -/
 theorem nonempty_S (hn : 0 < n) : Nonempty A.S :=
   (Nat.card_pos_iff.mp (by rw [A.nat_card_S]; exact pow_pos hn 2)).1
+
 /-- Every coordinate projection `A.π i : A.S → A.X i` is surjective. -/
 theorem π_surjective (i : Fin (q + 2)) : Function.Surjective (A.π i) := fun x ↦ by
   have hne_i : Nonempty (A.X i) := ⟨x⟩
@@ -213,14 +232,19 @@ theorem π_surjective (i : Fin (q + 2)) : Function.Surjective (A.π i) := fun x 
     · exact hi
   obtain ⟨y⟩ := A.nonempty_level hn j
   exact ⟨(A.pairEquiv hij).symm (x, y), A.π_fst_pairEquiv_symm hij (x, y)⟩
+
 /-- Embedding of `A.S` into `∀ i : Fin (q + 2), A.X i` via `A.π`. -/
 def tupleEmbed (s : A.S) (i : Fin (q + 2)) : A.X i := A.π i s
+
 lemma tupleEmbed_def (s : A.S) (i : Fin (q + 2)) : A.tupleEmbed s i = A.π i s := rfl
+
 @[simp, grind =] lemma tupleEmbed_apply (s : A.S) (i : Fin (q + 2)) :
     A.tupleEmbed s i = A.π i s := rfl
+
 /-- The joint projection map `A.tupleEmbed : A.S → ∀ i, A.X i` is injective. -/
 theorem tupleEmbed_injective : Function.Injective A.tupleEmbed := fun _ _ h ↦
   (A.pair_bijective fin_zero_ne_one).injective (Prod.ext (congrFun h 0) (congrFun h 1))
+
 /-- Transporting levels via `e : ∀ i, A.X i ≃ α` produces an `IsOrthogonalArray (q + 2) 2 1`. -/
 theorem isOrthogonalArray_of_equiv {α : Type*} (e : ∀ i : Fin (q + 2), A.X i ≃ α) :
     IsOrthogonalArray (q + 2) 2 1 (fun i s ↦ e i (A.π i s)) := by
@@ -233,6 +257,7 @@ theorem isOrthogonalArray_of_equiv {α : Type*} (e : ∀ i : Fin (q + 2), A.X i 
   let huniq : Unique {s : A.S // ∀ k : Fin 2, e (f k) (A.π (f k) s) = v k} :=
     ⟨⟨⟨s₀, (hs₀ s₀).mpr rfl⟩⟩, fun ⟨s, hs⟩ ↦ Subtype.ext ((hs₀ s).mp hs)⟩
   exact Nat.card_unique
+
 /-- Binary direct product of `(q + 2)-OA(m)` and `(q + 2)-OA(n)` into `(q + 2)-OA(m * n)`. -/
 def prod (A : OrthogonalArray2.{u} q m) (B : OrthogonalArray2.{u} q n) :
     OrthogonalArray2.{u} q (m * n) where
@@ -244,11 +269,14 @@ def prod (A : OrthogonalArray2.{u} q m) (B : OrthogonalArray2.{u} q n) :
   pair_bijective {i j} hij :=
     (Equiv.prodProdProdComm (A.X i) (B.X i) (A.X j) (B.X j)).symm.bijective.comp
       ((A.pair_bijective hij).prodMap (B.pair_bijective hij))
+
 lemma prod_def (A : OrthogonalArray2.{u} q m) (B : OrthogonalArray2.{u} q n) :
     A.prod B = ⟨A.S × B.S, fun i ↦ A.X i × B.X i, fun i p ↦ (A.π i p.1, B.π i p.2),
       (A.prod B).finite_level, (A.prod B).card_level, (A.prod B).pair_bijective⟩ := rfl
+
 @[simp, grind =] lemma prod_π (A : OrthogonalArray2.{u} q m) (B : OrthogonalArray2.{u} q n)
     (i : Fin (q + 2)) (p : A.S × B.S) : (A.prod B).π i p = (A.π i p.1, B.π i p.2) := rfl
+
 /-- Finite indexed product of `(q + 2)-OA(n k)` across `k : ι` into `(q + 2)-OA(∏ k, n k)`. -/
 def pi {ι : Type u} [Fintype ι] {n : ι → ℕ}
     (F : ∀ k : ι, OrthogonalArray2.{u} q (n k)) : OrthogonalArray2.{u} q (∏ k, n k) where
@@ -265,9 +293,11 @@ def pi {ι : Type u} [Fintype ι] {n : ι → ℕ}
     ((Equiv.piCongrRight fun k ↦ (F k).pairEquiv hij).trans
       ⟨fun f ↦ (fun k ↦ (f k).1, fun k ↦ (f k).2), fun p k ↦ (p.1 k, p.2 k),
         fun _ ↦ rfl, fun _ ↦ rfl⟩).bijective
+
 lemma pi_def {ι : Type u} [Fintype ι] {n : ι → ℕ} (F : ∀ k : ι, OrthogonalArray2.{u} q (n k)) :
     pi F = ⟨∀ k : ι, (F k).S, fun i ↦ ∀ k : ι, (F k).X i, fun i s k ↦ (F k).π i (s k),
       (pi F).finite_level, (pi F).card_level, (pi F).pair_bijective⟩ := rfl
+
 @[simp, grind =] lemma pi_π {ι : Type u} [Fintype ι] {n : ι → ℕ}
     (F : ∀ k : ι, OrthogonalArray2.{u} q (n k)) (i : Fin (q + 2)) (s : ∀ k : ι, (F k).S)
     (k : ι) : (pi F).π i s k = (F k).π i (s k) := rfl
@@ -299,33 +329,47 @@ variable {A : OrthogonalArray2.{u} q n} {B : OrthogonalArray2.{v} q n}
 /-- Identity isotopism on an `OrthogonalArray2`. -/
 def refl (A : OrthogonalArray2.{u} q n) : A.Isotopism A :=
   ⟨Equiv.refl A.S, fun _ ↦ Equiv.refl _, fun _ _ ↦ rfl⟩
+
 lemma refl_def (A : OrthogonalArray2.{u} q n) :
     refl A = ⟨Equiv.refl A.S, fun _ ↦ Equiv.refl _, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp] lemma refl_σ (A : OrthogonalArray2.{u} q n) : (refl A).σ = Equiv.refl A.S := rfl
+
 @[simp] lemma refl_σX (A : OrthogonalArray2.{u} q n) (i : Fin (q + 2)) :
     (refl A).σX i = Equiv.refl (A.X i) := rfl
+
 /-- Inverse of an isotopism `φ : A.Isotopism B`. -/
 def symm (φ : A.Isotopism B) : B.Isotopism A :=
   ⟨φ.σ.symm, fun i ↦ (φ.σX i).symm,
     fun i s ↦ by rw [Equiv.eq_symm_apply, ← φ.comm, φ.σ.apply_symm_apply]⟩
+
 lemma symm_def (φ : A.Isotopism B) :
     φ.symm = ⟨φ.σ.symm, fun i ↦ (φ.σX i).symm, φ.symm.comm⟩ := rfl
+
 @[simp] lemma symm_σ (φ : A.Isotopism B) : φ.symm.σ = φ.σ.symm := rfl
+
 @[simp] lemma symm_σX (φ : A.Isotopism B) (i : Fin (q + 2)) : φ.symm.σX i = (φ.σX i).symm := rfl
+
 @[simp] lemma symm_symm (φ : A.Isotopism B) : φ.symm.symm = φ := rfl
+
 /-- Composition of isotopisms in diagram order (`(φ.trans ψ).σ s = ψ.σ (φ.σ s)`). -/
 def trans (φ : A.Isotopism B) (ψ : B.Isotopism C) : A.Isotopism C :=
   ⟨φ.σ.trans ψ.σ, fun i ↦ (φ.σX i).trans (ψ.σX i), fun i s ↦ by simp [ψ.comm, φ.comm]⟩
+
 lemma trans_def (φ : A.Isotopism B) (ψ : B.Isotopism C) :
     φ.trans ψ = ⟨φ.σ.trans ψ.σ, fun i ↦ (φ.σX i).trans (ψ.σX i), (φ.trans ψ).comm⟩ := rfl
+
 @[simp] lemma trans_σ (φ : A.Isotopism B) (ψ : B.Isotopism C) :
     (φ.trans ψ).σ = φ.σ.trans ψ.σ := rfl
+
 @[simp] lemma trans_σX (φ : A.Isotopism B) (ψ : B.Isotopism C) (i : Fin (q + 2)) :
     (φ.trans ψ).σX i = (φ.σX i).trans (ψ.σX i) := rfl
+
 /-- An isotopism `φ : A.Isotopism B` is uniquely determined by `φ.σ` (for all `n : ℕ`). -/
 theorem ext_σ {φ ψ : A.Isotopism B} (h : φ.σ = ψ.σ) : φ = ψ :=
   Isotopism.ext h <| funext fun i ↦ Equiv.ext fun x ↦ by
     obtain ⟨s₀, rfl⟩ := A.π_surjective i x; rw [← φ.comm, h, ψ.comm]
+
 /-- An isotopism `φ : A.Isotopism B` is uniquely determined by `φ.σX i` and `φ.σX j` (`i ≠ j`). -/
 theorem ext_pair {φ ψ : A.Isotopism B} {i j : Fin (q + 2)} (hij : i ≠ j) (hi : φ.σX i = ψ.σX i)
     (hj : φ.σX j = ψ.σX j) : φ = ψ := by
@@ -337,24 +381,31 @@ end Isotopism
 /-- Two orthogonal arrays `A` and `B` are isotopic when `A.Isotopism B` is nonempty. -/
 def Isotopic (A : OrthogonalArray2.{u} q n) (B : OrthogonalArray2.{v} q n) : Prop :=
   Nonempty (A.Isotopism B)
+
 lemma isotopic_def (A : OrthogonalArray2.{u} q n) (B : OrthogonalArray2.{v} q n) :
     A.Isotopic B = Nonempty (A.Isotopism B) := rfl
+
 @[simp, grind =] lemma isotopic_iff {A : OrthogonalArray2.{u} q n} {B : OrthogonalArray2.{v} q n} :
     A.Isotopic B ↔ Nonempty (A.Isotopism B) := Iff.rfl
+
 /-- Isotopy of orthogonal arrays is reflexive. -/
 theorem Isotopic.refl (A : OrthogonalArray2.{u} q n) : A.Isotopic A :=
   ⟨OrthogonalArray2.Isotopism.refl A⟩
+
 /-- Isotopy of orthogonal arrays is symmetric. -/
 theorem Isotopic.symm {A : OrthogonalArray2.{u} q n} {B : OrthogonalArray2.{v} q n}
     (h : A.Isotopic B) : B.Isotopic A := h.map OrthogonalArray2.Isotopism.symm
+
 /-- Isotopy of orthogonal arrays is transitive. -/
 theorem Isotopic.trans {A : OrthogonalArray2.{u} q n} {B : OrthogonalArray2.{v} q n}
     {C : OrthogonalArray2.{w} q n} (hAB : A.Isotopic B) (hBC : B.Isotopic C) : A.Isotopic C :=
   Nonempty.map2 OrthogonalArray2.Isotopism.trans hAB hBC
+
 /-- `OrthogonalArray2.Isotopic` is an equivalence relation on `OrthogonalArray2.{u} q n`. -/
 theorem isotopic_equivalence (q n : ℕ) :
     Equivalence (OrthogonalArray2.Isotopic.{u, u} (q := q) (n := n)) :=
   ⟨Isotopic.refl, Isotopic.symm, Isotopic.trans⟩
+
 /-- The setoid of `OrthogonalArray2.{u} q n` up to isotopy. -/
 def isotopicSetoid (q n : ℕ) : Setoid (OrthogonalArray2.{u} q n) :=
   ⟨OrthogonalArray2.Isotopic, OrthogonalArray2.isotopic_equivalence q n⟩
@@ -374,9 +425,11 @@ def Autotopy (A : OrthogonalArray2.{u} q n) : Subgroup (∀ i : Fin (q + 2), Equ
     calc
       ⇑F.symm '' Set.range A.tupleEmbed = ⇑F.symm '' (⇑F '' Set.range A.tupleEmbed) := by rw [hF]
       _ = Set.range A.tupleEmbed := F.symm_image_image _
+
 lemma autotopy_def (A : OrthogonalArray2.{u} q n) :
     (A.Autotopy : Set (∀ i : Fin (q + 2), Equiv.Perm (A.X i))) =
       {σ | (fun t i ↦ σ i (t i)) '' Set.range A.tupleEmbed = Set.range A.tupleEmbed} := rfl
+
 /-- `σ ∈ A.Autotopy` iff every run `s : A.S` maps coordinatewise to some run `s' : A.S`. -/
 theorem mem_autotopy_iff {A : OrthogonalArray2.{u} q n}
     {σ : ∀ i : Fin (q + 2), Equiv.Perm (A.X i)} :
@@ -411,13 +464,16 @@ noncomputable instance instMulActionAutotopyS : MulAction A.Autotopy A.S where
     have h2 := ((mem_autotopy_iff.mp g₂.2 s).choose_spec i).symm
     have h1 := ((mem_autotopy_iff.mp g₁.2 (mem_autotopy_iff.mp g₂.2 s).choose).choose_spec i).symm
     exact h12.trans ((congrArg (g₁.1 i) h2.symm).trans h1.symm)
+
 /-- Equivariance of every projection `A.π i` under the left action of `A.Autotopy` on `A.S`. -/
 @[simp, grind =] theorem π_smul (g : A.Autotopy) (s : A.S) (i : Fin (q + 2)) :
     A.π i (g • s) = (g : ∀ k, Equiv.Perm (A.X k)) i (A.π i s) :=
   ((mem_autotopy_iff.mp g.2 s).choose_spec i).symm
+
 /-- Equivariance of `A.tupleEmbed` under the left action of `A.Autotopy` on `A.S`. -/
 @[grind =] lemma tupleEmbed_smul (g : A.Autotopy) (s : A.S) (i : Fin (q + 2)) :
     A.tupleEmbed (g • s) i = (g : ∀ k, Equiv.Perm (A.X k)) i (A.tupleEmbed s i) := A.π_smul g s i
+
 /-- Canonical equivalence between `A.Autotopy` and self-isotopisms `A.Isotopism A`
 (sending `g₁ * g₂` to `(e g₂).trans (e g₁)` since `Isotopism.trans` uses diagram order). -/
 noncomputable def autotopyEquivSelfIsotopism : A.Autotopy ≃ A.Isotopism A where
@@ -426,23 +482,30 @@ noncomputable def autotopyEquivSelfIsotopism : A.Autotopy ≃ A.Isotopism A wher
   invFun φ := ⟨φ.σX, mem_autotopy_iff.mpr fun s ↦ ⟨φ.σ s, fun i ↦ (φ.comm i s).symm⟩⟩
   left_inv _ := by ext; rfl
   right_inv _ := OrthogonalArray2.Isotopism.ext_pair fin_zero_ne_one rfl rfl
+
 @[simp] lemma autotopyEquivSelfIsotopism_σX (g : A.Autotopy) (i : Fin (q + 2)) :
     (A.autotopyEquivSelfIsotopism g).σX i = (g : ∀ k, Equiv.Perm (A.X k)) i := rfl
+
 @[simp, grind =] lemma autotopyEquivSelfIsotopism_σ_apply (g : A.Autotopy) (s : A.S) :
     (A.autotopyEquivSelfIsotopism g).σ s = g • s := rfl
+
 @[simp] lemma autotopyEquivSelfIsotopism_symm_coe (φ : A.Isotopism A) (i : Fin (q + 2)) :
     ((A.autotopyEquivSelfIsotopism.symm φ : A.Autotopy) : ∀ k, Equiv.Perm (A.X k)) i = φ.σX i := rfl
+
 @[simp, grind =] lemma autotopyEquivSelfIsotopism_symm_smul (φ : A.Isotopism A) (s : A.S) :
     A.autotopyEquivSelfIsotopism.symm φ • s = φ.σ s :=
   Equiv.congr_fun (congrArg Isotopism.σ (A.autotopyEquivSelfIsotopism.apply_symm_apply φ)) s
+
 @[simp] lemma autotopyEquivSelfIsotopism_one :
     A.autotopyEquivSelfIsotopism 1 = OrthogonalArray2.Isotopism.refl A :=
   OrthogonalArray2.Isotopism.ext_pair fin_zero_ne_one rfl rfl
+
 /-- Multiplication in `A.Autotopy` corresponds to reversed `Isotopism.trans` composition. -/
 theorem autotopyEquivSelfIsotopism_mul (g₁ g₂ : A.Autotopy) :
     A.autotopyEquivSelfIsotopism (g₁ * g₂) =
       (A.autotopyEquivSelfIsotopism g₂).trans (A.autotopyEquivSelfIsotopism g₁) :=
   OrthogonalArray2.Isotopism.ext_pair fin_zero_ne_one (by ext; rfl) (by ext; rfl)
+
 /-- Restricting elements of `A.Autotopy` to any distinct pair `i ≠ j` is injective. -/
 theorem pair_restrict_injective {i j : Fin (q + 2)} (hij : i ≠ j) :
     Function.Injective (fun g : A.Autotopy ↦
@@ -475,16 +538,20 @@ noncomputable def autotopyMulEquiv : A.Autotopy ≃* B.Autotopy where
     change φ.σX i (g₁.1 i (g₂.1 i ((φ.σX i).symm y))) =
       φ.σX i (g₁.1 i ((φ.σX i).symm (φ.σX i (g₂.1 i ((φ.σX i).symm y)))))
     rw [(φ.σX i).symm_apply_apply]
+
 @[simp, grind =] lemma autotopyMulEquiv_apply (g : A.Autotopy) (i : Fin (q + 2)) (y : B.X i) :
     (φ.autotopyMulEquiv g : ∀ k, Equiv.Perm (B.X k)) i y =
       φ.σX i ((g : ∀ k, Equiv.Perm (A.X k)) i ((φ.σX i).symm y)) := rfl
+
 @[simp] lemma autotopyMulEquiv_symm : φ.autotopyMulEquiv.symm = φ.symm.autotopyMulEquiv :=
   MulEquiv.ext fun _ ↦ Subtype.ext <| funext fun _ ↦ Equiv.ext fun _ ↦ rfl
+
 /-- Intertwining of `φ.σX i` with the coordinate actions of `A.Autotopy` and `B.Autotopy`. -/
 @[grind =] theorem σX_autotopy_apply (g : A.Autotopy) (i : Fin (q + 2)) (x : A.X i) :
     (φ.autotopyMulEquiv g : ∀ k, Equiv.Perm (B.X k)) i (φ.σX i x) =
       φ.σX i ((g : ∀ k, Equiv.Perm (A.X k)) i x) := by
   rw [autotopyMulEquiv_apply, (φ.σX i).symm_apply_apply]
+
 /-- Equivariance `φ.σ (g • s) = φ.autotopyMulEquiv g • φ.σ s` on runs. -/
 @[simp, grind =] theorem σ_smul (g : A.Autotopy) (s : A.S) :
     φ.σ (g • s) = φ.autotopyMulEquiv g • φ.σ s := by
@@ -539,8 +606,10 @@ variable {q n : ℕ}
 
 /-- Finiteness instance for `M.R`. -/
 instance instFiniteRow (M : HetMOLS.{u} q n) : Finite M.R := M.finite_row
+
 /-- Finiteness instance for `M.C`. -/
 instance instFiniteCol (M : HetMOLS.{u} q n) : Finite M.C := M.finite_col
+
 /-- Finiteness instance for `M.Sym k`. -/
 instance instFiniteSym (M : HetMOLS.{u} q n) (k : Fin q) : Finite (M.Sym k) := M.finite_sym k
 
@@ -561,10 +630,12 @@ namespace Isotopism
 /-- Identity isotopism of a heterogeneous MOLS family. -/
 def refl (M : HetMOLS.{u} q n) : M.Isotopism M :=
   ⟨Equiv.refl M.R, Equiv.refl M.C, fun _ ↦ Equiv.refl _, fun _ _ _ ↦ rfl⟩
+
 /-- Inverse of an isotopism of heterogeneous MOLS families. -/
 def symm {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} (φ : M₁.Isotopism M₂) : M₂.Isotopism M₁ :=
   ⟨φ.rowEquiv.symm, φ.colEquiv.symm, fun k ↦ (φ.symEquiv k).symm, fun k r c ↦ by
     rw [Equiv.symm_apply_eq, φ.map_apply, φ.rowEquiv.apply_symm_apply, φ.colEquiv.apply_symm_apply]⟩
+
 /-- Composition of isotopisms of heterogeneous MOLS families in diagram order. -/
 def trans {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} {M₃ : HetMOLS.{w} q n}
     (φ : M₁.Isotopism M₂) (ψ : M₂.Isotopism M₃) : M₁.Isotopism M₃ :=
@@ -575,32 +646,42 @@ end Isotopism
 /-- Two heterogeneous MOLS families `M₁` and `M₂` are isotopic when `M₁.Isotopism M₂` is
 nonempty. -/
 def Isotopic (M₁ : HetMOLS.{u} q n) (M₂ : HetMOLS.{v} q n) : Prop := Nonempty (M₁.Isotopism M₂)
+
 lemma isotopic_def (M₁ : HetMOLS.{u} q n) (M₂ : HetMOLS.{v} q n) :
     M₁.Isotopic M₂ = Nonempty (M₁.Isotopism M₂) := rfl
+
 @[simp, grind =] lemma isotopic_iff {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} :
     M₁.Isotopic M₂ ↔ Nonempty (M₁.Isotopism M₂) := Iff.rfl
+
 /-- `HetMOLS.Isotopic` is reflexive. -/
 theorem Isotopic.refl (M : HetMOLS.{u} q n) : M.Isotopic M := ⟨HetMOLS.Isotopism.refl M⟩
+
 /-- `HetMOLS.Isotopic` is symmetric. -/
 theorem Isotopic.symm {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} (h : M₁.Isotopic M₂) :
     M₂.Isotopic M₁ := h.map HetMOLS.Isotopism.symm
+
 /-- `HetMOLS.Isotopic` is transitive. -/
 theorem Isotopic.trans {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} {M₃ : HetMOLS.{w} q n}
     (h₁₂ : M₁.Isotopic M₂) (h₂₃ : M₂.Isotopic M₃) : M₁.Isotopic M₃ :=
   Nonempty.map2 HetMOLS.Isotopism.trans h₁₂ h₂₃
+
 /-- `HetMOLS.Isotopic` is an equivalence relation on `HetMOLS.{u} q n`. -/
 theorem isotopic_equivalence (q n : ℕ) : Equivalence (HetMOLS.Isotopic.{u, u} (q := q) (n := n)) :=
   ⟨Isotopic.refl, Isotopic.symm, Isotopic.trans⟩
+
 /-- The setoid of `HetMOLS.{u} q n` up to isotopy. -/
 def isotopicSetoid (q n : ℕ) : Setoid (HetMOLS.{u} q n) :=
   ⟨HetMOLS.Isotopic, HetMOLS.isotopic_equivalence q n⟩
+
 /-- Coordinate level family `(R, C, Sym 0, ..., Sym (q - 1))` of `M : HetMOLS q n`. -/
 def levelType (M : HetMOLS.{u} q n) : Fin (q + 2) → Type u
   | ⟨0, _⟩ => M.R | ⟨1, _⟩ => M.C | ⟨k + 2, hk⟩ => M.Sym ⟨k, Nat.lt_of_add_lt_add_right hk⟩
+
 /-- Coordinate projection family on `M.R × M.C` associated to `M : HetMOLS q n`. -/
 def levelProj (M : HetMOLS.{u} q n) : ∀ i : Fin (q + 2), (M.R × M.C) → M.levelType i
   | ⟨0, _⟩, p => p.1 | ⟨1, _⟩, p => p.2
   | ⟨k + 2, hk⟩, p => M.L ⟨k, Nat.lt_of_add_lt_add_right hk⟩ p.1 p.2
+
 private lemma bijective_levelProj_lt (M : HetMOLS.{u} q n) {i j : Fin (q + 2)} (hlt : i < j) :
     Function.Bijective (fun p : M.R × M.C ↦ (M.levelProj i p, M.levelProj j p)) := by
   rcases i with ⟨iv, hi⟩; rcases j with ⟨jv, hj⟩; change iv < jv at hlt
@@ -621,6 +702,7 @@ private lemma bijective_levelProj_lt (M : HetMOLS.{u} q n) {i j : Fin (q + 2)} (
       fun ⟨c, s⟩ ↦ Prod.ext rfl ((colEq c).apply_symm_apply s)⟩
   | k + 2, l + 2 =>
     exact M.orthogonal fun h ↦ by have hv := congrArg Fin.val h; simp at hv; omega
+
 /-- Convert `M : HetMOLS q n` into `M.toOA : OrthogonalArray2 q n` on `S = M.R × M.C`. -/
 def toOA (M : HetMOLS.{u} q n) : OrthogonalArray2.{u} q n where
   S := M.R × M.C
@@ -637,11 +719,15 @@ def toOA (M : HetMOLS.{u} q n) : OrthogonalArray2.{u} q n where
     · exact M.bijective_levelProj_lt hlt
     · exact (hij rfl).elim
     · exact (Equiv.prodComm _ _).bijective.comp (M.bijective_levelProj_lt hgt)
+
 @[simp, grind =] lemma toOA_π_zero (M : HetMOLS.{u} q n) (p : M.R × M.C) : M.toOA.π 0 p = p.1 := rfl
+
 @[simp, grind =] lemma toOA_π_one (M : HetMOLS.{u} q n) (p : M.R × M.C) :
     M.toOA.π 1 p = p.2 := rfl
+
 @[simp, grind =] lemma toOA_π_addNat (M : HetMOLS.{u} q n) (k : Fin q) (p : M.R × M.C) :
     M.toOA.π (k.addNat 2) p = M.L k p.1 p.2 := rfl
+
 /-- Bundle a homogeneous mutually orthogonal family `L : Fin q → LatinSquare α` as `HetMOLS q n`. -/
 def ofMOLS {α : Type u} [Finite α] (hcard : Nat.card α = n) (L : Fin q → LatinSquare α)
     (hL : AreMutuallyOrthogonal L) : HetMOLS.{u} q n :=
@@ -679,6 +765,7 @@ noncomputable def toHetMOLS : HetMOLS.{u} q n where
   orthogonal {k l} hkl :=
     ((A.pairEquiv (i := 0) (j := ⟨1, by omega⟩) (Fin.ne_of_val_ne (by simp))).symm.trans
       (A.pairEquiv fun h ↦ hkl (Fin.ext (by simpa using congrArg Fin.val h)))).bijective
+
 /-- `toHetMOLS` is a strict left inverse to `HetMOLS.toOA`. -/
 @[simp] theorem toHetMOLS_toOA (M : HetMOLS.{u} q n) : M.toOA.toHetMOLS = M := by
   rcases M with ⟨R, C, Sym, L, fr, fc, fs, cr, cc, cs, rb, cb, orth⟩
@@ -688,6 +775,7 @@ noncomputable def toHetMOLS : HetMOLS.{u} q n where
     ((HetMOLS.toOA ⟨R, C, Sym, L, fr, fc, fs, cr, cc, cs, rb, cb, orth⟩).pairEquiv _).injective
       (by rw [Equiv.apply_symm_apply]; rfl)
   exact congrArg₂ (L k) (congrArg Prod.fst hsymm) (congrArg Prod.snd hsymm)
+
 /-- Canonical isotopism from `A.toHetMOLS.toOA` to `A`. -/
 noncomputable def isotopismToHetMOLS : A.toHetMOLS.toOA.Isotopism A where
   σ := (A.pairEquiv (i := 0) (j := ⟨1, by omega⟩) (Fin.ne_of_val_ne (by simp))).symm
@@ -696,6 +784,7 @@ noncomputable def isotopismToHetMOLS : A.toHetMOLS.toOA.Isotopism A where
     | ⟨0, _⟩, p => A.π_fst_pairEquiv_symm _ p
     | ⟨1, _⟩, p => A.π_snd_pairEquiv_symm _ p
     | ⟨_ + 2, _⟩, _ => rfl
+
 /-- Every `OrthogonalArray2 q n` is canonically isotopic to `A.toHetMOLS.toOA`. -/
 theorem isotopic_toHetMOLS_toOA : A.toHetMOLS.toOA.Isotopic A := ⟨A.isotopismToHetMOLS⟩
 
@@ -717,11 +806,15 @@ def ofMOLS : OrthogonalArray2.{u} q n where
   pair_bijective {i j} hij := by
     rcases i with ⟨_ | _ | _, _⟩ <;> rcases j with ⟨_ | _ | _, _⟩ <;>
       exact (HetMOLS.ofMOLS hcard L hL).toOA.pair_bijective hij
+
 lemma ofMOLS_def : ofMOLS hcard L hL = ⟨α × α, fun _ ↦ α, (ofMOLS hcard L hL).π,
     fun _ ↦ inferInstance, fun _ ↦ hcard, (ofMOLS hcard L hL).pair_bijective⟩ := rfl
+
 @[simp, grind =] lemma ofMOLS_π_zero (p : α × α) : (ofMOLS hcard L hL).π 0 p = p.1 := rfl
+
 @[simp, grind =] lemma ofMOLS_π_one (p : α × α) :
     (ofMOLS hcard L hL).π 1 p = p.2 := by rw [fin_one_eq_mk]; rfl
+
 @[simp, grind =] lemma ofMOLS_π_addNat (k : Fin q) (p : α × α) :
     (ofMOLS hcard L hL).π (k.addNat 2) p = L k p.1 p.2 := rfl
 end OfMOLS
@@ -743,19 +836,23 @@ noncomputable def toMOLS {α : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i) (
       (bijective_π_pairEquiv_symm_left A fin_zero_ne_one
         (Fin.ne_of_val_ne (by rw [fin_one_eq_mk]; dsimp only [Fin.val_addNat]; omega))
         (φ 1 y)).comp (φ 0).bijective
+
 lemma toMOLS_def {α : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i) (k : Fin q) :
     A.toMOLS φ k = ⟨fun x y ↦ (φ (k.addNat 2)).symm
       (A.π (k.addNat 2) ((A.pairEquiv fin_zero_ne_one).symm (φ 0 x, φ 1 y))),
       (A.toMOLS φ k).row_bijective, (A.toMOLS φ k).col_bijective⟩ := rfl
+
 @[simp, grind =] lemma toMOLS_apply {α : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i) (k : Fin q)
     (x y : α) : A.toMOLS φ k x y = (φ (k.addNat 2)).symm
       (A.π (k.addNat 2) ((A.pairEquiv fin_zero_ne_one).symm (φ 0 x, φ 1 y))) := rfl
+
 /-- The Latin squares `A.toMOLS φ : Fin q → LatinSquare α` are mutually orthogonal. -/
 theorem areMutuallyOrthogonal_toMOLS {α : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i) :
     AreMutuallyOrthogonal (A.toMOLS φ) := fun k l hkl ↦
   ((((φ 0).prodCongr (φ 1)).trans (A.pairEquiv fin_zero_ne_one).symm).trans
     ((A.pairEquiv fun h ↦ hkl (Fin.ext (by simpa using congrArg Fin.val h))).trans
       ((φ (k.addNat 2)).symm.prodCongr (φ (l.addNat 2)).symm))).bijective
+
 /-- Reconstructing `ofMOLS` from `A.toMOLS φ` yields an orthogonal array isotopic to `A` via `φ`. -/
 noncomputable def isotopismOfMOLSToMOLS {α : Type u} [Finite α] (hcard : Nat.card α = n)
     (φ : ∀ i : Fin (q + 2), α ≃ A.X i) :
@@ -772,11 +869,13 @@ noncomputable def isotopismOfMOLSToMOLS {α : Type u} [Finite α] (hcard : Nat.c
       change A.π (idx.addNat 2) ((A.pairEquiv fin_zero_ne_one).symm (φ 0 p.1, φ 1 p.2)) =
         φ (idx.addNat 2) (A.toMOLS φ idx p.1 p.2)
       rw [toMOLS_apply, (φ (idx.addNat 2)).apply_symm_apply]
+
 /-- `ofMOLS` applied to `A.toMOLS φ` is isotopic to `A`. -/
 theorem isotopic_ofMOLS_toMOLS {α : Type u} [Finite α] (hcard : Nat.card α = n)
     (φ : ∀ i : Fin (q + 2), α ≃ A.X i) :
     (ofMOLS hcard (A.toMOLS φ) (A.areMutuallyOrthogonal_toMOLS φ)).Isotopic A :=
   ⟨A.isotopismOfMOLSToMOLS hcard φ⟩
+
 /-- Extracting `toMOLS` from `ofMOLS hcard L hL` along identity enumerations recovers `L`. -/
 @[simp] theorem toMOLS_ofMOLS_refl {α : Type u} [Finite α] (hcard : Nat.card α = n)
     (L : Fin q → LatinSquare α) (hL : AreMutuallyOrthogonal L) :
@@ -786,12 +885,14 @@ theorem isotopic_ofMOLS_toMOLS {α : Type u} [Finite α] (hcard : Nat.card α = 
     ((ofMOLS hcard L hL).pairEquiv fin_zero_ne_one).injective
       (by rw [Equiv.apply_symm_apply]; exact Prod.ext rfl (ofMOLS_π_one hcard L hL (x, y)).symm)
   exact congrArg ((ofMOLS hcard L hL).π (k.addNat 2)) hsymm
+
 /-- Changing enumerations from `φ` to `ψ` gives an explicit `LatinSquare.Isotopism` on `toMOLS`. -/
 noncomputable def isotopismToMOLS {α β : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i)
     (ψ : ∀ i : Fin (q + 2), β ≃ A.X i) (k : Fin q) :
     LatinSquare.Isotopism (A.toMOLS φ k) (A.toMOLS ψ k) :=
   ⟨(φ 0).trans (ψ 0).symm, (φ 1).trans (ψ 1).symm, (φ (k.addNat 2)).trans (ψ (k.addNat 2)).symm,
     fun _ _ ↦ by simp⟩
+
 /-- Changing level enumerations `φ` to `ψ` preserves the isotopy class of `A.toMOLS φ k`. -/
 theorem isotopic_toMOLS {α β : Type*} (φ : ∀ i : Fin (q + 2), α ≃ A.X i)
     (ψ : ∀ i : Fin (q + 2), β ≃ A.X i) (k : Fin q) :
@@ -824,6 +925,7 @@ noncomputable def isotopismEquiv {q n : ℕ} (M₁ : HetMOLS.{u} q n) (M₂ : He
   right_inv _ :=
     OrthogonalArray2.Isotopism.ext_pair (i := 0) (j := ⟨1, by omega⟩)
       (Fin.ne_of_val_ne (by simp)) rfl rfl
+
 /-- Two heterogeneous MOLS families are isotopic iff their associated orthogonal arrays are. -/
 theorem isotopic_iff_toOA_isotopic {q n : ℕ} {M₁ : HetMOLS.{u} q n} {M₂ : HetMOLS.{v} q n} :
     M₁.Isotopic M₂ ↔ M₁.toOA.Isotopic M₂.toOA := Equiv.nonempty_congr (isotopismEquiv M₁ M₂)
@@ -836,6 +938,7 @@ theorem OrthogonalArray2.isotopic_toHetMOLS_iff {q n : ℕ} {A₁ : OrthogonalAr
   rw [HetMOLS.isotopic_iff_toOA_isotopic]
   exact ⟨fun h ↦ A₁.isotopic_toHetMOLS_toOA.symm.trans (h.trans A₂.isotopic_toHetMOLS_toOA),
     fun h ↦ A₁.isotopic_toHetMOLS_toOA.trans (h.trans A₂.isotopic_toHetMOLS_toOA.symm)⟩
+
 /-- Exact equivalence between isotopy classes of `HetMOLS q n` and `OrthogonalArray2 q n`. -/
 noncomputable def hetMOLSQuotientEquiv (q n : ℕ) :
     Quotient (HetMOLS.isotopicSetoid.{u} q n) ≃
@@ -855,44 +958,56 @@ section MaxMOLSAndMacNeish
 
 /-- The set of cardinalities `q : ℕ` admitting `q` mutually orthogonal Latin squares on `Fin n`. -/
 def molsSet (n : ℕ) : Set ℕ := {q : ℕ | ∃ F : Fin q → LatinSquare (Fin n), AreMutuallyOrthogonal F}
+
 lemma molsSet_def (n : ℕ) :
     molsSet n = {q : ℕ | ∃ F : Fin q → LatinSquare (Fin n), AreMutuallyOrthogonal F} := rfl
+
 @[simp, grind =] lemma mem_molsSet_iff {n q : ℕ} :
     q ∈ molsSet n ↔ ∃ F : Fin q → LatinSquare (Fin n), AreMutuallyOrthogonal F := Iff.rfl
+
 private lemma nonempty_molsSet (n : ℕ) : (molsSet n).Nonempty := ⟨0, Fin.elim0, fun i ↦ i.elim0⟩
+
 /-- Maximum number `N(n)` of mutually orthogonal Latin squares of order `n` (`2 ≤ n`). -/
 noncomputable def maxMOLS (n : ℕ) : ℕ :=
   sSup {q : ℕ | ∃ F : Fin q → LatinSquare (Fin n), AreMutuallyOrthogonal F}
+
 lemma maxMOLS_def (n : ℕ) :
     maxMOLS n = sSup {q : ℕ | ∃ F : Fin q → LatinSquare (Fin n), AreMutuallyOrthogonal F} := rfl
+
 private lemma le_sub_one_of_mem_molsSet {n q : ℕ} (hn : 2 ≤ n) (hq : q ∈ molsSet n) :
     q ≤ n - 1 := by
   obtain ⟨F, hF⟩ := hq
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   have hle := card_add_one_le_of_areMutuallyOrthogonal hF
   rw [Fintype.card_fin, Fintype.card_fin] at hle; omega
+
 /-- For `2 ≤ n`, `molsSet n` is bounded above (by `n - 1`). -/
 theorem bddAbove_molsSet {n : ℕ} (hn : 2 ≤ n) : BddAbove (molsSet n) :=
   ⟨n - 1, fun _ hq ↦ le_sub_one_of_mem_molsSet hn hq⟩
+
 /-- For `2 ≤ n`, `maxMOLS n ≤ n - 1`. -/
 theorem maxMOLS_le_sub_one {n : ℕ} (hn : 2 ≤ n) : maxMOLS n ≤ n - 1 := by
   rw [maxMOLS_def, ← molsSet_def]
   exact csSup_le (nonempty_molsSet n) fun _ hq ↦ le_sub_one_of_mem_molsSet hn hq
+
 /-- Any mutually orthogonal `q`-tuple on `Fin n` (`2 ≤ n`) satisfies `q ≤ maxMOLS n`. -/
 theorem le_maxMOLS_of_areMutuallyOrthogonal {n q : ℕ} (hn : 2 ≤ n)
     {F : Fin q → LatinSquare (Fin n)} (hF : AreMutuallyOrthogonal F) : q ≤ maxMOLS n := by
   rw [maxMOLS_def, ← molsSet_def]; exact le_csSup (bddAbove_molsSet hn) ⟨F, hF⟩
+
 /-- For `2 ≤ n`, `maxMOLS n` is attained by a mutually orthogonal family on `Fin n`. -/
 theorem exists_areMutuallyOrthogonal_maxMOLS {n : ℕ} (hn : 2 ≤ n) :
     ∃ F : Fin (maxMOLS n) → LatinSquare (Fin n), AreMutuallyOrthogonal F := by
   rw [← mem_molsSet_iff, maxMOLS_def, ← molsSet_def]
   exact Nat.sSup_mem (nonempty_molsSet n) (bddAbove_molsSet hn)
+
 /-- For `2 ≤ n`, `q` mutually orthogonal Latin squares of order `n` exist iff `q ≤ maxMOLS n`. -/
 theorem mem_molsSet_iff_le_maxMOLS {n q : ℕ} (hn : 2 ≤ n) :
     q ∈ molsSet n ↔ q ≤ maxMOLS n := by
   refine ⟨fun ⟨F, hF⟩ ↦ le_maxMOLS_of_areMutuallyOrthogonal hn hF, fun hle ↦ ?_⟩
   obtain ⟨F, hF⟩ := exists_areMutuallyOrthogonal_maxMOLS hn
   exact ⟨fun k ↦ F (Fin.castLE hle k), fun _ _ hij ↦ hF ((Fin.castLE_injective hle).ne hij)⟩
+
 /-- Every prime-power order `p ^ k` (`p` prime, `k ≠ 0`) attains `maxMOLS (p ^ k) = p ^ k - 1`. -/
 theorem maxMOLS_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     maxMOLS (p ^ k) = p ^ k - 1 := by
@@ -900,9 +1015,11 @@ theorem maxMOLS_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     (Nat.pow_le_pow_right hp.pos (Nat.pos_of_ne_zero hk))
   obtain ⟨F, hF⟩ := existsCompleteMOLS_of_prime_pow hp hk
   exact le_antisymm (maxMOLS_le_sub_one hpk) (le_maxMOLS_of_areMutuallyOrthogonal hpk hF)
+
 /-- At order `2`, `maxMOLS 2 = 1` (single Latin squares exist, orthogonal pairs do not). -/
 @[simp] theorem maxMOLS_two : maxMOLS 2 = 1 := by
   simpa using maxMOLS_prime_pow Nat.prime_two one_ne_zero
+
 /-- Bose–Shrikhande binary product inequality: for `2 ≤ m, n`,
 `min (maxMOLS m) (maxMOLS n) ≤ maxMOLS (m * n)`. -/
 theorem min_maxMOLS_le_maxMOLS_mul {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
@@ -914,6 +1031,7 @@ theorem min_maxMOLS_le_maxMOLS_mul {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
   have hmn : 2 ≤ m * n := (by decide : 2 ≤ 2 * 2).trans (Nat.mul_le_mul hm hn)
   exact le_maxMOLS_of_areMutuallyOrthogonal hmn
     (P.areMutuallyOrthogonal_toMOLS fun _ ↦ finProdFinEquiv.symm)
+
 /-- Bose–Shrikhande finite-product inequality: for nonempty `s` with `2 ≤ m i` on `s`,
 `s.inf' hs (fun i ↦ maxMOLS (m i)) ≤ maxMOLS (∏ i ∈ s, m i)`. -/
 theorem le_maxMOLS_prod {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {m : ι → ℕ}
@@ -930,24 +1048,29 @@ theorem le_maxMOLS_prod {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {m : ι �
     rw [Finset.inf'_cons, Finset.prod_cons]
     exact (min_le_min_left (maxMOLS (m a)) (ih hmt)).trans
       (min_maxMOLS_le_maxMOLS_mul hma hprod_two)
+
 /-- MacNeish's arithmetic lower-bound function
 `f(n) = min_{p ∈ n.primeFactors} (p ^ (n.factorization p)) - 1` for `2 ≤ n` (`0` for `n ≤ 1`). -/
 noncomputable def macneishBound (n : ℕ) : ℕ :=
   if h : n.primeFactors.Nonempty then
     (n.primeFactors.image (fun p ↦ p ^ (n.factorization p))).min' (h.image _) - 1
   else 0
+
 lemma macneishBound_def (n : ℕ) :
     macneishBound n = if h : n.primeFactors.Nonempty then
       (n.primeFactors.image (fun p ↦ p ^ (n.factorization p))).min' (h.image _) - 1 else 0 := rfl
+
 /-- Every integer `n ≥ 2` has a nonempty `Finset` of prime factors `n.primeFactors`. -/
 theorem primeFactors_nonempty_of_two_le {n : ℕ} (hn : 2 ≤ n) : n.primeFactors.Nonempty :=
   ⟨n.minFac, Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime (by omega), Nat.minFac_dvd n, by omega⟩⟩
+
 /-- For every prime factor `p ∈ n.primeFactors`, `macneishBound n ≤ p ^ (n.factorization p) - 1`. -/
 theorem macneishBound_le_pow_sub_one {n p : ℕ} (hp : p ∈ n.primeFactors) :
     macneishBound n ≤ p ^ (n.factorization p) - 1 := by
   have hne : n.primeFactors.Nonempty := ⟨p, hp⟩
   simp only [macneishBound_def, hne, ↓reduceDIte]
   exact Nat.sub_le_sub_right (Finset.min'_le _ _ (Finset.mem_image_of_mem _ hp)) 1
+
 /-- For `2 ≤ n`, `macneishBound n` is attained at some prime factor `p ∈ n.primeFactors`. -/
 theorem exists_primeFactor_macneishBound_eq {n : ℕ} (hn : 2 ≤ n) :
     ∃ p ∈ n.primeFactors, macneishBound n = p ^ (n.factorization p) - 1 := by
@@ -955,6 +1078,7 @@ theorem exists_primeFactor_macneishBound_eq {n : ℕ} (hn : 2 ≤ n) :
   obtain ⟨p, hp, hpeq⟩ := Finset.mem_image.mp
     (Finset.min'_mem (n.primeFactors.image (fun p ↦ p ^ (n.factorization p))) (hne.image _))
   exact ⟨p, hp, by simp only [macneishBound_def, hne, ↓reduceDIte, hpeq]⟩
+
 /-- MacNeish–Mann lower bound: for every `2 ≤ n`, `macneishBound n ≤ maxMOLS n`. -/
 theorem macneishBound_le_maxMOLS {n : ℕ} (hn : 2 ≤ n) :
     macneishBound n ≤ maxMOLS n := by
@@ -975,6 +1099,7 @@ theorem macneishBound_le_maxMOLS {n : ℕ} (hn : 2 ≤ n) :
       exact macneishBound_le_pow_sub_one hp
     _ ≤ maxMOLS (∏ p ∈ n.primeFactors, p ^ (n.factorization p)) := le_maxMOLS_prod hne hp_two
     _ = maxMOLS n := by rw [hprod_eq]
+
 /-- Explicit evaluation `macneishBound 105 = 2` (`105 = 3 * 5 * 7`, so `min {3, 5, 7} - 1 = 2`). -/
 theorem macneishBound_105 : macneishBound 105 = 2 := by
   have hprime3 : Nat.Prime 3 := by decide

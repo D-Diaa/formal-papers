@@ -767,6 +767,7 @@ theorem IsNegLowerOrthantDep.le_prod_cdf_of_stochasticallyLe {ι : Type*} [Finty
 /-! ### 5. Nontrivial Witnesses -/
 
 private def diagBoolFinThree (b : Bool) : Fin 3 → ℝ := fun _ ↦ if b then 1 else 0
+
 private def antitheticBoolFinTwo (b : Bool) : Fin 2 → ℝ := if b then ![1, 0] else ![0, 1]
 
 private lemma monotone_diagBoolFinThree : Monotone diagBoolFinThree := by

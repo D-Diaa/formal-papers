@@ -1107,7 +1107,7 @@ theorem mv_riesz_bernstein_ineq {d : ℕ} {deg : Fin d → ℕ} (hdeg : ∀ r, 0
           rw [sum_mvFejerRieszWeight hdeg, one_mul]
   exact mul_le_mul_of_nonneg_left hsum (Finset.prod_nonneg fun r _ => Nat.cast_nonneg _)
 
-/-! ### Section 5: Jointly $\mathbb{F}_2$-Independent Blocks and Block-Structured Riesz–Bernstein -/
+/-! ### Section 5: Jointly $\mathbb{F}_2$-Independent Blocks -/
 
 /-- The $\mathbb{F}_2$-valued indicator vector of a coordinate block $B \subseteq \mathrm{Fin}\,
     n$. -/

@@ -59,6 +59,7 @@ theorem inv_ne_zero {I : FractionalIdeal R⁰ K} (hI : I ≠ 0) : I⁻¹ ≠ 0 :
   intro h0
   rw [h0, mem_zero_iff] at hden
   exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors I.den.2 hden
+
 /-- The dual $I^{-1}$ of a fractional ideal $I$ equals $0$ if and only if $I = 0$. -/
 @[simp, grind =] theorem inv_eq_zero_iff {I : FractionalIdeal R⁰ K} : I⁻¹ = 0 ↔ I = 0 :=
   ⟨fun h ↦ by_contra fun hI ↦ inv_ne_zero hI h, fun h ↦ by rw [h, inv_zero' K]⟩
@@ -126,14 +127,18 @@ variable (R K) in
 /-- Function-level unfolding of `FractionalIdeal.vClosure` as $I \mapsto (I^{-1})^{-1}$. -/
 theorem vClosure_def :
     (vClosure R K : FractionalIdeal R⁰ K → FractionalIdeal R⁰ K) = fun I ↦ (I⁻¹)⁻¹ := by rfl
+
 /-- Applying `FractionalIdeal.vClosure` evaluates to the double dual $(I^{-1})^{-1}$. -/
 @[simp, grind =] theorem vClosure_apply (I : FractionalIdeal R⁰ K) : vClosure R K I = (I⁻¹)⁻¹ := by
   rfl
+
 /-- The $v$-closure of the zero fractional ideal is $0$. -/
 @[grind =] theorem vClosure_zero : vClosure R K 0 = 0 := by
   rw [vClosure_apply, inv_zero' K, inv_zero' K]
+
 /-- The $v$-closure of the unit fractional ideal $1$ is $1$. -/
 @[grind =] theorem vClosure_one : vClosure R K 1 = 1 := by simp
+
 /-- Every principal fractional ideal $(x)$ is fixed by $v$-closure. -/
 @[grind =] theorem vClosure_spanSingleton (x : K) :
     vClosure R K (spanSingleton R⁰ x) = spanSingleton R⁰ x := by simp [spanSingleton_inv]
@@ -143,8 +148,10 @@ theorem vClosure_spanSingleton_mul (x : K) (I : FractionalIdeal R⁰ K) :
     vClosure R K (spanSingleton R⁰ x * I) = spanSingleton R⁰ x * vClosure R K I := by
   rw [vClosure_apply, spanSingleton_mul_inv_distrib, spanSingleton_mul_inv_distrib, inv_inv,
     vClosure_apply]
+
 /-- Every dual fractional ideal $I^{-1}$ is fixed by $v$-closure. -/
 @[grind =] theorem vClosure_inv (I : FractionalIdeal R⁰ K) : vClosure R K I⁻¹ = I⁻¹ := by simp
+
 /-- Dualizing the $v$-closure of $I$ recovers $I^{-1}$. -/
 @[grind =] theorem inv_vClosure (I : FractionalIdeal R⁰ K) : (vClosure R K I)⁻¹ = I⁻¹ := by simp
 
@@ -175,19 +182,25 @@ theorem mem_vClosure_iff_forall_le_spanSingleton {I : FractionalIdeal R⁰ K} (h
 
 /-- A fractional ideal $I$ is *divisorial* (or $v$-closed) if $(I^{-1})^{-1} = I$. -/
 def IsDivisorial (I : FractionalIdeal R⁰ K) : Prop := (I⁻¹)⁻¹ = I
+
 /-- Unfolding characterization of `FractionalIdeal.IsDivisorial`. -/
 theorem isDivisorial_def (I : FractionalIdeal R⁰ K) : IsDivisorial I ↔ (I⁻¹)⁻¹ = I := Iff.rfl
+
 /-- Simp characterization of `FractionalIdeal.IsDivisorial` as $(I^{-1})^{-1} = I$. -/
 @[simp, grind =] theorem isDivisorial_iff {I : FractionalIdeal R⁰ K} :
     IsDivisorial I ↔ (I⁻¹)⁻¹ = I := Iff.rfl
+
 /-- Characterization of `FractionalIdeal.IsDivisorial` via `vClosure R K I = I`. -/
 theorem isDivisorial_iff_vClosure_eq {I : FractionalIdeal R⁰ K} :
     IsDivisorial I ↔ vClosure R K I = I := by simp [isDivisorial_iff]
+
 /-- The zero fractional ideal is divisorial. -/
 theorem isDivisorial_zero : IsDivisorial (0 : FractionalIdeal R⁰ K) := by
   rw [isDivisorial_iff, inv_zero' K, inv_zero' K]
+
 /-- The unit fractional ideal $1$ is divisorial. -/
 theorem isDivisorial_one : IsDivisorial (1 : FractionalIdeal R⁰ K) := by simp
+
 /-- Every dual fractional ideal $I^{-1}$ is divisorial. -/
 theorem isDivisorial_inv (I : FractionalIdeal R⁰ K) : IsDivisorial I⁻¹ := by simp
 
@@ -212,6 +225,7 @@ theorem isDivisorial_div {I J : FractionalIdeal R⁰ K} (hI : IsDivisorial I) (h
   rw [le_div_iff_mul_le hJ]
   exact (inv_inv_mul_le (I / J) J).trans
     ((inv_inv_mono ((le_div_iff_mul_le hJ).mp le_rfl)).trans_eq hI)
+
 /-- Every principal fractional ideal $(x)$ is divisorial. -/
 theorem isDivisorial_spanSingleton (x : K) : IsDivisorial (spanSingleton R⁰ x) := by
   simp [spanSingleton_inv]
@@ -322,27 +336,36 @@ theorem map_mul_left (I J : FractionalIdeal R⁰ K) : s (s I * J) = s (I * J) :=
     have hmul : spanSingleton R⁰ b * I ≤ J * I := by gcongr; exact spanSingleton_le_iff_mem.mpr hb
     exact s.mono (hmul.trans_eq (mul_comm J I))
   rw [mul_comm a b]; exact hb_le (mul_mem_mul (mem_spanSingleton_self R⁰ b) ha)
+
 /-- Right star-absorption for fractional ideal multiplication: `s (I * s J) = s (I * J)`. -/
 theorem map_mul_right (I J : FractionalIdeal R⁰ K) :
     s (I * s J) = s (I * J) := by rw [mul_comm, s.map_mul_left, mul_comm]
+
 /-- Two-sided star-absorption for fractional ideal multiplication: `s (s I * s J) = s (I * J)`. -/
 theorem map_mul (I J : FractionalIdeal R⁰ K) :
     s (s I * s J) = s (I * J) := by rw [s.map_mul_left, s.map_mul_right]
+
 /-- Left star-absorption for fractional ideal suprema: `s (s I ⊔ J) = s (I ⊔ J)`. -/
 theorem map_sup_left (I J : FractionalIdeal R⁰ K) :
     s (s I ⊔ J) = s (I ⊔ J) := s.toClosureOperator.closure_sup_closure_left I J
+
 /-- Right star-absorption for fractional ideal suprema: `s (I ⊔ s J) = s (I ⊔ J)`. -/
 theorem map_sup_right (I J : FractionalIdeal R⁰ K) :
     s (I ⊔ s J) = s (I ⊔ J) := s.toClosureOperator.closure_sup_closure_right I J
+
 /-- Two-sided star-absorption for fractional ideal suprema: `s (s I ⊔ s J) = s (I ⊔ J)`. -/
 theorem map_sup (I J : FractionalIdeal R⁰ K) :
     s (s I ⊔ s J) = s (I ⊔ J) := s.toClosureOperator.closure_sup_closure I J
+
 /-- Left star-absorption for fractional ideal addition: `s (s I + J) = s (I + J)`. -/
 theorem map_add_left (I J : FractionalIdeal R⁰ K) : s (s I + J) = s (I + J) := s.map_sup_left I J
+
 /-- Right star-absorption for fractional ideal addition: `s (I + s J) = s (I + J)`. -/
 theorem map_add_right (I J : FractionalIdeal R⁰ K) : s (I + s J) = s (I + J) := s.map_sup_right I J
+
 /-- Two-sided star-absorption for fractional ideal addition: `s (s I + s J) = s (I + J)`. -/
 theorem map_add (I J : FractionalIdeal R⁰ K) : s (s I + s J) = s (I + J) := s.map_sup I J
+
 /-- Star closure of a binary intersection is contained in the intersection of star closures. -/
 theorem map_inf_le (I J : FractionalIdeal R⁰ K) :
     s (I ⊓ J) ≤ s I ⊓ s J := s.toClosureOperator.closure_inf_le I J
@@ -390,6 +413,7 @@ theorem isClosed_div {I : FractionalIdeal R⁰ K} (hI : s I = I) (J : Fractional
 /-- Every dual fractional ideal $I^{-1}$ is closed under every star operation `s`. -/
 @[simp, grind =] theorem isClosed_inv (I : FractionalIdeal R⁰ K) : s I⁻¹ = I⁻¹ := by
   rw [inv_eq]; exact s.isClosed_div s.map_one I
+
 /-- Every star operation is bounded above by the divisorial closure: `s I ≤ (I⁻¹)⁻¹`. -/
 theorem le_vClosure (I : FractionalIdeal R⁰ K) : s I ≤ (I⁻¹)⁻¹ :=
   (s.mono (le_inv_inv I)).trans_eq (s.isClosed_inv I⁻¹)
@@ -401,9 +425,11 @@ theorem le_vClosure (I : FractionalIdeal R⁰ K) : s I ≤ (I⁻¹)⁻¹ :=
   · have hsI : s I ≠ 0 := mt s.map_eq_zero_iff.mp hI
     refine le_antisymm (inv_anti_mono hI (s.le_self I)) ?_
     simpa only [inv_inv_inv] using inv_anti_mono hsI (s.le_vClosure I)
+
 /-- Taking double duals absorbs any star operation: `((s I)⁻¹)⁻¹ = (I⁻¹)⁻¹`. -/
 @[grind =] theorem vClosure_map (I : FractionalIdeal R⁰ K) :
     ((s I)⁻¹)⁻¹ = (I⁻¹)⁻¹ := by rw [s.inv_map]
+
 /-- Every invertible fractional ideal (`IsUnit I`) is closed under every star operation. -/
 theorem isClosed_of_isUnit {I : FractionalIdeal R⁰ K} (hI : IsUnit I) : s I = I :=
   le_antisymm ((s.le_vClosure I).trans_eq hI.isDivisorial) (s.le_self I)
@@ -421,6 +447,7 @@ variable (R K : Type*) [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
   toClosureOperator := ClosureOperator.id (FractionalIdeal R⁰ K)
   map_one' := rfl
   map_spanSingleton_mul' _ _ := rfl
+
 /-- Definitional characterization of `dStarOperation R K` as the identity map. -/
 theorem dStarOperation_def :
     (dStarOperation R K : FractionalIdeal R⁰ K → FractionalIdeal R⁰ K) = id := by rfl
@@ -580,6 +607,7 @@ generated fractional subideal $J \le I$. -/
 theorem mem_finitary_iff {s : StarOperation R K} {I : FractionalIdeal R⁰ K} {x : K} :
     x ∈ s.finitary I ↔ ∃ J : FractionalIdeal R⁰ K, J ≤ I ∧ (J : Submodule R K).FG ∧ x ∈ s J :=
   mem_finitarySubmodule_iff
+
 /-- The finitary companion `s.finitary` is bounded above by `s`. -/
 theorem finitary_le (s : StarOperation R K) : s.finitary ≤ s := fun I ↦ finitarySubmodule_le s I
 
@@ -681,9 +709,11 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 
 /-- A fractional ideal $I$ is *star-invertible* with respect to $s$ if $s(I I^{-1}) = 1$. -/
 def IsStarInvertible (s : StarOperation R K) (I : FractionalIdeal R⁰ K) : Prop := s (I * I⁻¹) = 1
+
 /-- Unfolding characterization of `StarOperation.IsStarInvertible`. -/
 theorem isStarInvertible_def (s : StarOperation R K) (I : FractionalIdeal R⁰ K) :
     s.IsStarInvertible I ↔ s (I * I⁻¹) = 1 := Iff.rfl
+
 /-- Simp characterization of `StarOperation.IsStarInvertible` as `s (I * I⁻¹) = 1`. -/
 @[simp, grind =] theorem isStarInvertible_iff {s : StarOperation R K} {I : FractionalIdeal R⁰ K} :
     s.IsStarInvertible I ↔ s (I * I⁻¹) = 1 := Iff.rfl
@@ -892,6 +922,7 @@ theorem intPolyTwoXIdeal_ne_top : intPolyTwoXIdeal ≠ ⊤ := by
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X,
     mul_zero, add_zero, Polynomial.eval_one] at heval
   omega
+
 /-- The fractional ideal `intPolyTwoX` is distinct from $1$. -/
 theorem intPolyTwoX_ne_one : intPolyTwoX ≠ 1 := by
   rw [intPolyTwoX_def, ne_eq, coeIdeal_eq_one, Ideal.one_eq_top]; exact intPolyTwoXIdeal_ne_top
@@ -928,9 +959,11 @@ theorem tStarOperation_intPolyTwoX :
     tStarOperation (Polynomial ℤ) (FractionRing (Polynomial ℤ)) intPolyTwoX = 1 := by
   rw [intPolyTwoX_def, intPolyTwoXIdeal_def]
   exact tStarOperation_coeIdeal_span_pair_eq_one two_ne_zero_intPoly isRelPrime_two_X_intPoly
+
 /-- Negative divisoriality witness: $(2, X) \subset \mathbb{Z}[X]$ is not divisorial. -/
 theorem not_isDivisorial_intPolyTwoX : ¬ IsDivisorial intPolyTwoX := by
   rw [isDivisorial_iff_vClosure_eq, vClosure_intPolyTwoX]; exact intPolyTwoX_ne_one.symm
+
 /-- Negative $t$-closedness witness: $(2, X) \subset \mathbb{Z}[X]$ is not $t$-closed. -/
 theorem not_isTClosed_intPolyTwoX : ¬ IsTClosed intPolyTwoX := by
   rw [isTClosed_iff, tStarOperation_intPolyTwoX]; exact intPolyTwoX_ne_one.symm

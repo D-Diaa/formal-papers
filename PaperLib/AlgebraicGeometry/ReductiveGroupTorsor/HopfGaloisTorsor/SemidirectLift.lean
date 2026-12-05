@@ -64,10 +64,12 @@ def cocycleToSemidirectHom (τ : G →ₜ* AutGroup Γ)
     (c : NonabelianH1.Cocycle G (TwistedGroup Γ τ)) (σ : G) :
     (cocycleToSemidirectHom τ c σ).left = TwistedGroup.mulEquiv Γ τ (c σ) := by
   simp [cocycleToSemidirectHom]
+
 @[simp, grind =] theorem right_cocycleToSemidirectHom (τ : G →ₜ* AutGroup Γ)
     (c : NonabelianH1.Cocycle G (TwistedGroup Γ τ)) (σ : G) :
     (cocycleToSemidirectHom τ c σ).right = τ σ := by
   simp [cocycleToSemidirectHom]
+
 @[simp] theorem rightHom_comp_cocycleToSemidirectHom (τ : G →ₜ* AutGroup Γ)
     (c : NonabelianH1.Cocycle G (TwistedGroup Γ τ)) :
     (AutSemidirect.rightHom Γ).comp (cocycleToSemidirectHom τ c) = τ :=

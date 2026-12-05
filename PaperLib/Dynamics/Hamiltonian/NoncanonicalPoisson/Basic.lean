@@ -73,8 +73,10 @@ variable {n : ℕ}
 @[expose]
 noncomputable def partialDeriv (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i 1)
+
 theorem partialDeriv_def (i : Fin n) (f : (Fin n → ℝ) → ℝ) :
     partialDeriv i f = fun x ↦ fderiv ℝ f x (Pi.single i 1) := by rfl
+
 @[simp, grind =] theorem partialDeriv_apply (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     partialDeriv i f x = fderiv ℝ f x (Pi.single i 1) := by rfl
 
@@ -204,8 +206,10 @@ variable {n : ℕ}
 @[expose]
 noncomputable def grad (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ partialDeriv i f x
+
 theorem grad_def (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     grad f x = fun i ↦ partialDeriv i f x := by rfl
+
 @[simp, grind =] theorem grad_apply (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (i : Fin n) :
     grad f x i = partialDeriv i f x := by rfl
 
@@ -290,8 +294,10 @@ theorem grad_comp_vec {d m : ℕ} {g : (Fin m → ℝ) → ℝ}
 noncomputable def coordJacobianMatrix (φ : (Fin n → ℝ) → Fin n → ℝ) (x : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ partialDeriv j (fun y ↦ φ y i) x
+
 theorem coordJacobianMatrix_def (φ : (Fin n → ℝ) → Fin n → ℝ) (x : Fin n → ℝ) :
     coordJacobianMatrix φ x = Matrix.of fun i j ↦ partialDeriv j (fun y ↦ φ y i) x := by rfl
+
 @[simp, grind =] theorem coordJacobianMatrix_apply (φ : (Fin n → ℝ) → Fin n → ℝ)
     (x : Fin n → ℝ) (i j : Fin n) :
     coordJacobianMatrix φ x i j = partialDeriv j (fun y ↦ φ y i) x := by rfl
@@ -317,6 +323,7 @@ $\sum_i \partial_i v_i(x)$. -/
 @[expose]
 noncomputable def divergence (v : (Fin n → ℝ) → Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, partialDeriv i (fun y ↦ v y i) x
+
 theorem divergence_def (v : (Fin n → ℝ) → Fin n → ℝ) (x : Fin n → ℝ) :
     divergence v x = ∑ i : Fin n, partialDeriv i (fun y ↦ v y i) x := by rfl
 
@@ -412,8 +419,10 @@ variable {n : ℕ} (J : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
 @[expose]
 noncomputable def noncanonicalHamiltonianVec (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   (J x).mulVec (grad H x)
+
 theorem noncanonicalHamiltonianVec_def (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     noncanonicalHamiltonianVec J H x = (J x).mulVec (grad H x) := by rfl
+
 @[simp, grind =] theorem noncanonicalHamiltonianVec_apply (H : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) (i : Fin n) :
     noncanonicalHamiltonianVec J H x i = ((J x).mulVec (grad H x)) i := by rfl
@@ -422,9 +431,11 @@ theorem noncanonicalHamiltonianVec_def (H : (Fin n → ℝ) → ℝ) (x : Fin n 
 @[expose]
 noncomputable def hamiltonianLieDeriv (H F : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   dotProduct (grad F x) (noncanonicalHamiltonianVec J H x)
+
 theorem hamiltonianLieDeriv_def (H F : (Fin n → ℝ) → ℝ) :
     hamiltonianLieDeriv J H F =
       fun x ↦ dotProduct (grad F x) (noncanonicalHamiltonianVec J H x) := by rfl
+
 theorem hamiltonianLieDeriv_apply (H F : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     hamiltonianLieDeriv J H F x = dotProduct (grad F x) (noncanonicalHamiltonianVec J H x) := by rfl
 
@@ -432,8 +443,10 @@ theorem hamiltonianLieDeriv_apply (H F : (Fin n → ℝ) → ℝ) (x : Fin n →
 @[expose]
 noncomputable def noncanonicalBracket (f g : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   dotProduct (grad f x) ((J x).mulVec (grad g x))
+
 theorem noncanonicalBracket_def (f g : (Fin n → ℝ) → ℝ) :
     noncanonicalBracket J f g = fun x ↦ dotProduct (grad f x) ((J x).mulVec (grad g x)) := by rfl
+
 theorem noncanonicalBracket_apply (f g : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     noncanonicalBracket J f g x = dotProduct (grad f x) ((J x).mulVec (grad g x)) := by rfl
 
@@ -444,8 +457,10 @@ theorem hamiltonianLieDeriv_eq_noncanonicalBracket (H F : (Fin n → ℝ) → �
 /-- Predicate stating that `J` is pointwise skew-symmetric: $J(x)^\top = -J(x)$. -/
 @[expose]
 def IsSkewSymmetricOperatorField : Prop := ∀ x, (J x).transpose = -J x
+
 theorem isSkewSymmetricOperatorField_def :
     IsSkewSymmetricOperatorField J = (∀ x, (J x).transpose = -J x) := by rfl
+
 @[grind =] theorem isSkewSymmetricOperatorField_iff :
     IsSkewSymmetricOperatorField J ↔ ∀ x, (J x).transpose = -J x := by rfl
 
@@ -455,11 +470,13 @@ noncomputable def jacobiator (f g h : (Fin n → ℝ) → ℝ) (x : Fin n → �
   noncanonicalBracket J f (noncanonicalBracket J g h) x +
     noncanonicalBracket J g (noncanonicalBracket J h f) x +
     noncanonicalBracket J h (noncanonicalBracket J f g) x
+
 theorem jacobiator_def (f g h : (Fin n → ℝ) → ℝ) :
     jacobiator J f g h = fun x ↦
       noncanonicalBracket J f (noncanonicalBracket J g h) x +
         noncanonicalBracket J g (noncanonicalBracket J h f) x +
         noncanonicalBracket J h (noncanonicalBracket J f g) x := by rfl
+
 theorem jacobiator_apply (f g h : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     jacobiator J f g h x =
       noncanonicalBracket J f (noncanonicalBracket J g h) x +
@@ -471,10 +488,12 @@ theorem jacobiator_apply (f g h : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
 def SatisfiesJacobiIdentity : Prop :=
   ∀ f g h : (Fin n → ℝ) → ℝ,
     ContDiff ℝ 2 f → ContDiff ℝ 2 g → ContDiff ℝ 2 h → ∀ x, jacobiator J f g h x = 0
+
 theorem satisfiesJacobiIdentity_def :
     SatisfiesJacobiIdentity J =
       (∀ f g h : (Fin n → ℝ) → ℝ,
         ContDiff ℝ 2 f → ContDiff ℝ 2 g → ContDiff ℝ 2 h → ∀ x, jacobiator J f g h x = 0) := by rfl
+
 @[grind =] theorem satisfiesJacobiIdentity_iff :
     SatisfiesJacobiIdentity J ↔
       ∀ f g h : (Fin n → ℝ) → ℝ,
@@ -483,17 +502,21 @@ theorem satisfiesJacobiIdentity_def :
 /-- Predicate stating that `J` is a Poisson operator field (skew-symmetric + Jacobi identity). -/
 @[expose]
 def IsPoissonOperatorField : Prop := IsSkewSymmetricOperatorField J ∧ SatisfiesJacobiIdentity J
+
 theorem isPoissonOperatorField_def :
     IsPoissonOperatorField J = (IsSkewSymmetricOperatorField J ∧ SatisfiesJacobiIdentity J) := by
   rfl
+
 @[simp, grind =] theorem isPoissonOperatorField_iff :
     IsPoissonOperatorField J ↔ IsSkewSymmetricOperatorField J ∧ SatisfiesJacobiIdentity J := by rfl
 
 /-- Predicate stating that `ξ` lies pointwise in the kernel of `J`: $J(x)\,\xi(x) = 0$. -/
 @[expose]
 def IsKernelField (ξ : (Fin n → ℝ) → Fin n → ℝ) : Prop := ∀ x, (J x).mulVec (ξ x) = 0
+
 theorem isKernelField_def (ξ : (Fin n → ℝ) → Fin n → ℝ) :
     IsKernelField J ξ = (∀ x, (J x).mulVec (ξ x) = 0) := by rfl
+
 @[grind =] theorem isKernelField_iff {ξ : (Fin n → ℝ) → Fin n → ℝ} :
     IsKernelField J ξ ↔ ∀ x, (J x).mulVec (ξ x) = 0 := by rfl
 
@@ -501,9 +524,11 @@ theorem isKernelField_def (ξ : (Fin n → ℝ) → Fin n → ℝ) :
 @[expose]
 def IsCasimirInvariant (C : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ), noncanonicalBracket J C H x = 0
+
 theorem isCasimirInvariant_def (C : (Fin n → ℝ) → ℝ) :
     IsCasimirInvariant J C =
       (∀ (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ), noncanonicalBracket J C H x = 0) := by rfl
+
 @[grind =] theorem isCasimirInvariant_iff {C : (Fin n → ℝ) → ℝ} :
     IsCasimirInvariant J C ↔
       ∀ (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ), noncanonicalBracket J C H x = 0 := by rfl
@@ -518,8 +543,10 @@ variable {n : ℕ}
 @[expose]
 def IsInvariantMeasureDensity (v : (Fin n → ℝ) → Fin n → ℝ) (I : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ x, divergence (fun y ↦ I y • v y) x = 0
+
 theorem isInvariantMeasureDensity_def (v : (Fin n → ℝ) → Fin n → ℝ) (I : (Fin n → ℝ) → ℝ) :
     IsInvariantMeasureDensity v I = (∀ x, divergence (fun y ↦ I y • v y) x = 0) := by rfl
+
 @[grind =] theorem isInvariantMeasureDensity_iff {v : (Fin n → ℝ) → Fin n → ℝ}
     {I : (Fin n → ℝ) → ℝ} :
     IsInvariantMeasureDensity v I ↔ ∀ x, divergence (fun y ↦ I y • v y) x = 0 := by rfl
@@ -750,9 +777,11 @@ constructed via `Matrix.of` for module-system compatibility. -/
 @[expose]
 def stdSymplecticMatrix2D : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
 theorem stdSymplecticMatrix2D_def :
     stdSymplecticMatrix2D =
       Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by rfl
+
 @[simp, grind =] theorem stdSymplecticMatrix2D_apply (i j : Fin 2) :
     stdSymplecticMatrix2D i j =
       if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by rfl
@@ -812,10 +841,13 @@ theorem exists_isSkewSymmetricOperatorField_not_satisfiesJacobiIdentity :
 
 private def rank2Skew3D : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
 private lemma rank2Skew3D_transpose : rank2Skew3D.transpose = -rank2Skew3D := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [rank2Skew3D]
+
 private lemma rank2Skew3D_ne_zero : rank2Skew3D ≠ 0 := fun h ↦ by
   have h10 := congrFun (congrFun h 1) 0; simp [rank2Skew3D] at h10
+
 private lemma rank2Skew3D_mulVec_single_two : rank2Skew3D.mulVec (Pi.single 2 1) = 0 := by
   ext i; fin_cases i <;> simp [rank2Skew3D, Matrix.mulVec, dotProduct]
 

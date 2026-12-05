@@ -53,14 +53,22 @@ open scoped AlgebraicGeometry.Scheme ZeroObject _root_.Polynomial TensorProduct 
 universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev crH := @CommRingCat.ofHom.{u}
+
 private abbrev ptEt := @Scheme.pointSmallEtale.{u}
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback Ab.{u}
+
 private local instance instHasExtEtaleTsenDim (X : Scheme.{u}) : HasExt.{u} (EtSh.{u} X) :=
   inferInstance
+
 private def pullbackIsoCohAddEquiv {X₁ X₂ Y : Scheme.{u}} (f₁ : X₁ ⟶ Y) (f₂ : X₂ ⟶ Y)
     (e : X₁ ≅ X₂) (he : e.hom ≫ f₂ = f₁) (F : EtSh.{u} Y) (q : ℕ) :
     ((eB f₁).obj F).H q ≃+ ((eB f₂).obj F).H q :=
@@ -89,6 +97,7 @@ private lemma continuous_restrictScalars_gal {K E L : Type u} [Field K] [Field E
     · rw [IsScalarTower.algebraMap_apply K E L]; exact IntermediateField.algebraMap_mem _ _
     · exact IntermediateField.subset_adjoin E _ hz
   exact fun y hy ↦ hg y (hle hy)
+
 private lemma galConj_continuous {K L₁ L₂ : Type u} [Field K] [Field L₁] [Field L₂]
     [Algebra K L₁] [Algebra K L₂] [Algebra.IsAlgebraic K L₂]
     (e : L₁ ≃ₐ[K] L₂) : Continuous (fun σ : Gal(L₂/K) ↦ (e.trans σ).trans e.symm) := by
@@ -117,6 +126,7 @@ private lemma galConj_continuous {K L₁ L₂ : Type u} [Field K] [Field L₁] [
     · change e.symm (σ (e z)) = z
       rw [hσ _ (IntermediateField.subset_adjoin K _ ⟨z, hz, rfl⟩), e.symm_apply_apply]
   exact hle hy
+
 /-- Purely inseparable invariance of the absolute Galois group: if `E / K` is purely inseparable,
 then `G_E ≃ₜ* G_K` as topological groups. -/
 @[expose] def absoluteGaloisGroupEquivOfIsPurelyInseparable {K E : Type u} [Field K] [Field E]
@@ -153,6 +163,7 @@ then `G_E ≃ₜ* G_K` as topological groups. -/
       continuous_invFun := by exact galConj_continuous eA.symm }
   (TauCeti.separableClosureRestrictEquiv E ΩE).symm.trans
     ((e1.trans e2).trans (TauCeti.separableClosureRestrictEquiv K (AlgebraicClosure K)))
+
 open TauCeti.ContinuousCohomology in
 private lemma cdAt_congr {p : ℕ} {G H : Type u} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H] (e : G ≃ₜ* H) :
@@ -174,6 +185,7 @@ private lemma cdAt_congr {p : ℕ} {G H : Type u} [Group G] [TopologicalSpace G]
       exact subsingleton_continuousCohomology_ofDiscreteModule_of_continuousMulEquiv f
         (LinearEquiv.refl ℤ M) (fun _ _ ↦ by simp [MulAction.compHom_smul_def]) i
   exact (hle e).antisymm (hle e.symm)
+
 /-- **Algebraic permanence of cohomological dimension**: if `E / K` is algebraic, then
 `cd_ℓ(G_E) ≤ cd_ℓ(G_K)` for every `ℓ : ℕ`. -/
 theorem cohomologicalDimensionAt_le_of_isAlgebraic {K E : Type u} [Field K] [Field E]
@@ -187,6 +199,7 @@ theorem cohomologicalDimensionAt_le_of_isAlgebraic {K E : Type u} [Field K] [Fie
   rw [cdAt_congr (TauCeti.absoluteGaloisGroupEquivFixingSubgroup K S σ)]
   exact TauCeti.cohomologicalDimensionAt_le_of_isClosed
     (InfiniteGalois.fixingSubgroup_isClosed σ.fieldRange)
+
 /-- Functorial ring homomorphism `K(X) →+* L(X)` induced by a field extension `L / K`. -/
 @[expose] def ratFuncMapRingHom (K L : Type u) [Field K] [Field L] [Algebra K L] :
     RatFunc K →+* RatFunc L :=
@@ -194,11 +207,13 @@ theorem cohomologicalDimensionAt_le_of_isAlgebraic {K E : Type u} [Field K] [Fie
     (RatFunc L) (Polynomial.mapRingHom (algebraMap K L)) fun p hp ↦
       mem_nonZeroDivisors_of_ne_zero fun h0 ↦ nonZeroDivisors.ne_zero hp
         (Polynomial.map_injective (algebraMap K L) (algebraMap K L).injective (by simpa using h0))
+
 private lemma ratFuncMapRingHom_algebraMap (K L : Type u) [Field K] [Field L] [Algebra K L]
     (p : K[X]) :
     ratFuncMapRingHom K L (algebraMap K[X] (RatFunc K) p) =
       algebraMap L[X] (RatFunc L) (p.map (algebraMap K L)) :=
   IsLocalization.map_eq _ p
+
 private lemma polyEquivTensor'_monomial (K L : Type u) [CommRing K] [CommRing L] [Algebra K L]
     (n : ℕ) (a : L) :
     _root_.polyEquivTensor' K L (Polynomial.monomial n a) = a ⊗ₜ[K] Polynomial.monomial n 1 :=
@@ -206,6 +221,7 @@ private lemma polyEquivTensor'_monomial (K L : Type u) [CommRing K] [CommRing L]
     rw [AlgEquiv.symm_apply_apply, _root_.coe_polyEquivTensor'_symm,
       _root_.polyEquivTensor_symm_apply_tmul_eq_smul, Polynomial.smul_eq_C_mul,
       Polynomial.map_monomial, map_one, Polynomial.C_mul_monomial, mul_one])
+
 /-- For an algebraic field extension `L / K`, `L ⊗_K K(X) ≃ₐ[L] L(X)`. -/
 @[expose] def ratFuncTensorAlgEquiv (K L : Type u) [Field K] [Field L] [Algebra K L]
     [Algebra.IsAlgebraic K L] : L ⊗[K] RatFunc K ≃ₐ[L] RatFunc L :=
@@ -323,11 +339,13 @@ private lemma polyEquivTensor'_monomial (K L : Type u) [CommRing K] [CommRing L]
       symm; rw [Subtype.coe_mk, ← hqE, ← hφE qE, ← hpE, ← hφE pE, ← map_mul, ← map_mul]
       change φ (imgE (pe * qe⁻¹ * qe)) = φ (imgE pe); rw [mul_assoc, inv_mul_cancel₀ hqe0, mul_one]
     exact ⟨hinj, hsurj⟩)
+
 /-- `ratFuncTensorAlgEquiv` sends `a ⊗ₜ 1` to `algebraMap L (RatFunc L) a`. -/
 @[simp] theorem ratFuncTensorAlgEquiv_tmul_one (K L : Type u) [Field K] [Field L] [Algebra K L]
     [Algebra.IsAlgebraic K L] (a : L) :
     ratFuncTensorAlgEquiv K L (a ⊗ₜ[K] 1) = algebraMap L (RatFunc L) a :=
   (ratFuncTensorAlgEquiv K L).commutes a
+
 /-- Purely inseparable extensions remain purely inseparable after adjoining an indeterminate. -/
 theorem isPurelyInseparable_ratFunc_of_isPurelyInseparable {K E : Type u} [Field K] [Field E]
     [Algebra K E] [IsPurelyInseparable K E] :
@@ -377,23 +395,29 @@ theorem isPurelyInseparable_ratFunc_of_isPurelyInseparable {K E : Type u} [Field
     ⟨d₁, mem_nonZeroDivisors_of_ne_zero hd₁0⟩).trans ?_
   rw [← IsLocalization.mk'_pow]; apply IsLocalization.mk'_eq_iff_eq.mpr
   simp only [Polynomial.coe_mapRingHom, ← hp₁, ← hd₁, SubmonoidClass.coe_pow]
+
 private lemma topRepHom_map_nsmul {R G : Type*} [Ring R] [TopologicalSpace R] [Monoid G]
     {A B : TopRep R G} (f : A ⟶ B) (n : ℕ) (x : A.V) : f.hom (n • x) = n • f.hom x :=
   map_nsmul f.hom.toContinuousLinearMap n x
+
 private lemma topRepHom_map_zero {R G : Type*} [Ring R] [TopologicalSpace R] [Monoid G]
     {A B : TopRep R G} (f : A ⟶ B) : f.hom 0 = 0 := map_zero f.hom.toContinuousLinearMap
+
 private lemma nsmul_id_apply {A : AddCommGrpCat.{u}} (n : ℕ) (x : A) : (n • 𝟙 A) x = n • x := by
   induction n with
   | zero => rw [zero_smul, zero_smul]; rfl
   | succ k ih => rw [add_smul, one_smul, add_smul, one_smul]; exact congrArg (· + x) ih
+
 private lemma nsmul_eq_zero_of_nsmul_id_eq_zero {A : AddCommGrpCat.{u}} {n : ℕ}
     (h : n • 𝟙 A = 0) (x : A) : n • x = 0 := by rw [← nsmul_id_apply n x, h]; rfl
+
 private lemma nsmul_galoisStalk_eq_zero {L : Type u} [Field L] {F : EtSh.{u} (Spec (.of L))}
     {n : ℕ} (hF : IsNTorsionSheaf n F) (x : galoisStalk L (SeparableClosure L) F) : n • x = 0 := by
   let Φ := ptEt (specGeomPoint L (SeparableClosure L))
   let x' : (Φ.presheafFiber (A := Ab.{u})).obj F.obj := x; change n • x' = 0
   obtain ⟨U, u, s, rfl⟩ := Φ.toPresheafFiber_jointly_surjective x'
   rw [← map_nsmul, hF U s, map_zero]
+
 private lemma sheafFiber_map_nsmul_id {L : Type u} [Field L] (F : EtSh.{u} (Spec (.of L))) (n : ℕ)
     (x : galoisStalk L (SeparableClosure L) F) :
     ((ptEt (specGeomPoint L (SeparableClosure L))).sheafFiber (A := Ab.{u})).map (n • 𝟙 F) x =
@@ -406,12 +430,14 @@ private lemma sheafFiber_map_nsmul_id {L : Type u} [Field L] (F : EtSh.{u} (Spec
   simp only [ConcreteCategory.comp_apply] at hnat
   refine hnat.trans ?_; change Φ.toPresheafFiber U u F.obj ((n • 𝟙 (F.obj.obj (op U))) s) = _
   rw [nsmul_id_apply, map_nsmul]
+
 private lemma sheafFiber_map_zero {L : Type u} [Field L] (F : EtSh.{u} (Spec (.of L)))
     (x : galoisStalk L (SeparableClosure L) F) :
     ((ptEt (specGeomPoint L (SeparableClosure L))).sheafFiber (A := Ab.{u})).map (0 : F ⟶ F) x =
       0 := by
   have h0 : (0 : F ⟶ F) = 0 • 𝟙 F := (zero_smul ℕ (𝟙 F)).symm
   rw [h0, sheafFiber_map_nsmul_id, zero_smul]; rfl
+
 private def discreteRepOfModule {G : Type u} [Group G] [TopologicalSpace G]
     (M : Type u) [AddCommGroup M] [TopologicalSpace M] [DiscreteTopology M]
     [DistribMulAction G M] [ContinuousSMul G M] : TauCeti.DiscreteRep.{0, u, u} ℤ G :=
@@ -422,6 +448,7 @@ private def discreteRepOfModule {G : Type u} [Group G] [TopologicalSpace G]
       cases n with
       | ofNat k => simpa only [Int.ofNat_eq_natCast, natCast_zsmul] using hnat k
       | negSucc k => simpa only [negSucc_zsmul, smul_neg] using congrArg Neg.neg (hnat (k + 1))⟩ }
+
 private def counitTopRepIso (L : Type u) [Field L] (M : Type u) [AddCommGroup M]
     [TopologicalSpace M] [DiscreteTopology M] [DistribMulAction (TauCeti.AbsoluteGaloisGroup L) M]
     [ContinuousSMul (TauCeti.AbsoluteGaloisGroup L) M] :
@@ -435,6 +462,7 @@ private def counitTopRepIso (L : Type u) [Field L] (M : Type u) [AddCommGroup M]
       ← smallEtaleSheafEquivDiscreteRep_inverse]; rfl)) ≪≫
     (smallEtaleSheafEquivDiscreteRep L (SeparableClosure L)).counitIso.app Mrep
   exact ((ObjectProperty.ι _).mapIso ((TauCeti.toSmoothDiscrete ℤ G).mapIso eC0)) ≪≫ Iso.refl _
+
 private lemma specSheaf_hom_ext_of_stalk {L : Type u} [Field L]
     {F G : EtSh.{u} (Spec (.of L))} {φ ψ : F ⟶ G}
     (h : ∀ x : galoisStalk L (SeparableClosure L) F,
@@ -452,6 +480,7 @@ private lemma specSheaf_hom_ext_of_stalk {L : Type u} [Field L]
   apply TopRep.hom_ext; ext x
   exact (galoisTopRepMap_comp_iso_apply L (SeparableClosure L) φ x).trans
     ((h x).trans (galoisTopRepMap_comp_iso_apply L (SeparableClosure L) ψ x).symm)
+
 private def etaleCohEquivDiscreteContCoh (L : Type u) [Field L] (F : EtSh.{u} (Spec (.of L)))
     (q : ℕ) : F.H q ≃+ continuousCohomology q (TauCeti.ofDiscreteModule ℤ
       (TauCeti.AbsoluteGaloisGroup L) (galoisStalk L (SeparableClosure L) F)) :=
@@ -460,6 +489,7 @@ private def etaleCohEquivDiscreteContCoh (L : Type u) [Field L] (F : EtSh.{u} (S
       (G := TauCeti.AbsoluteGaloisGroup L) q).mapIso
       (galoisTopRepIsoOfDiscreteModule L (SeparableClosure L) F)
       ).toContinuousLinearEquiv.toLinearEquiv.toAddEquiv)
+
 private def contCohIsoOfCounit (L : Type u) [Field L] (M : Type u) [AddCommGroup M]
     [TopologicalSpace M] [DiscreteTopology M] [DistribMulAction (TauCeti.AbsoluteGaloisGroup L) M]
     [ContinuousSMul (TauCeti.AbsoluteGaloisGroup L) M] (q : ℕ) :
@@ -469,6 +499,7 @@ private def contCohIsoOfCounit (L : Type u) [Field L] (M : Type u) [AddCommGroup
     (((TauCeti.ContinuousCohomology.continuousCohomologyFunctor (R := ℤ)
       (G := TauCeti.AbsoluteGaloisGroup L) q).mapIso (counitTopRepIso L M)
       ).toContinuousLinearEquiv.toLinearEquiv.toAddEquiv)
+
 /-- **Unconditional transcendence step for cohomological dimension**: for any field `K` and prime
 `ℓ` invertible in `K`, `cd_ℓ(G_{K(X)}) ≤ cd_ℓ(G_K) + 1`. -/
 theorem cohomologicalDimensionAt_ratFunc_le_add_one (K : Type u) [Field K] {ℓ : ℕ}
@@ -564,6 +595,7 @@ theorem cohomologicalDimensionAt_ratFunc_le_add_one (K : Type u) [Field K] {ℓ 
             ).mp hcdK) _ (fun x ↦ ⟨k, hRq_tor x⟩) p (by omega)
         exact (etaleCohEquivDiscreteContCoh K Rq p).injective.subsingleton
     exact (contCohIsoOfCounit (RatFunc K) M (r + 1 + 1)).symm.injective.subsingleton
+
 private lemma trdeg_le_pred_of_adjoin_transc {F L : Type u} [Field F] [Field L] [Algebra F L]
     {s : ℕ} {x : L} (hx : Transcendental F x) (htr : Algebra.trdeg F L ≤ ((s + 1 : ℕ) : Cardinal)) :
     Algebra.trdeg F⟮x⟯ L ≤ (s : Cardinal) := by
@@ -575,6 +607,7 @@ private lemma trdeg_le_pred_of_adjoin_transc {F L : Type u} [Field F] [Field L] 
   rw [hk] at hsum ⊢
   exact Nat.cast_le.mpr (by have := Nat.cast_le.mp (show ((1 + k : ℕ) : Cardinal) ≤
     ((s + 1 : ℕ) : Cardinal) by simpa [Nat.cast_add] using hsum); omega)
+
 /-- **Relative Tsen–Lang cohomological dimension bound**: if `Algebra.trdeg K L ≤ d` and `ℓ` is a
 prime invertible in `K`, then `cd_ℓ(G_L) ≤ cd_ℓ(G_K) + d`. -/
 theorem cohomologicalDimensionAt_le_of_trdeg_le {L : Type u} [Field L] :
@@ -602,6 +635,7 @@ theorem cohomologicalDimensionAt_le_of_trdeg_le {L : Type u} [Field L] :
         (trdeg_le_pred_of_adjoin_transc hx htr) hℓE
       rw [Nat.cast_add, Nat.cast_one, add_comm (d : ENat) 1, ← add_assoc]
       exact hL.trans (add_le_add_left hE d)
+
 /-- Over a separably closed field `Ω`, any field extension `K / Ω` of transcendence degree `≤ d`
 satisfies `cd_ℓ(G_K) ≤ d` for every prime `ℓ` invertible in `Ω`. -/
 theorem cohomologicalDimensionAt_le_of_isSepClosed_trdeg_le {Ω K : Type u} [Field Ω]
@@ -616,6 +650,7 @@ theorem cohomologicalDimensionAt_le_of_isSepClosed_trdeg_le {Ω K : Type u} [Fie
       ((etaleSheafOfDiscreteRep Ω (SeparableClosure Ω)).obj (discreteRepOfModule M)) q'
     exact (contCohIsoOfCounit Ω M (q' + 1)).symm.injective.subsingleton
   simpa using (cohomologicalDimensionAt_le_of_trdeg_le d htr hℓ).trans (add_le_add_left h0 d)
+
 private lemma eq_zero_of_nsmul_eq_zero_of_primaryComponent_bot {A : Type*} [AddCommGroup A] :
     ∀ n : ℕ, n ≠ 0 → ∀ x : A, n • x = 0 →
       (∀ p : ℕ, p.Prime → p ∣ n → AddCommGroup.primaryComponent A p = ⊥) → x = 0 := fun n ↦ by
@@ -637,6 +672,7 @@ private lemma eq_zero_of_nsmul_eq_zero_of_primaryComponent_bot {A : Type*} [AddC
           ⟨b, by rw [smul_smul, ← hcard, hnx]⟩
         rwa [hprim p hp hpdvd, AddSubgroup.mem_bot] at hmem
       exact ih c hc_lt hc0 x hcx fun q hq hqc ↦ hprim q hq (hqc.trans (hcard ▸ dvd_mul_left c _))
+
 /-- **Tsen–Lang generic-point small-étale vanishing**: over a separably closed field `Ω`, for any
 field extension `K / Ω` with `Algebra.trdeg Ω K ≤ d`, `l` invertible in `Ω`, and `l`-torsion
 `F` on `(Spec K)_ét`, `H^q_ét(Spec K, F) = 0` for all `q > d`. -/
@@ -674,6 +710,7 @@ theorem subsingleton_smallEtaleH_spec_field_of_trdeg_le {Ω K : Type u} [Field �
     rw [map_zero]; exact eq_zero_of_nsmul_eq_zero_of_primaryComponent_bot l hl0 (e x)
       (by rw [← map_nsmul, hlH x, map_zero]) hprim
   exact hsub (etaleCohEquivDiscreteContCoh K F q)
+
 /-- **Generic-point vanishing for function fields of finite-type `Ω`-domains**: for a finite-type
 domain `A` over a separably closed field `Ω` with `ringKrullDim A ≤ d` and fraction field `K`,
 `H^q_ét(Spec K, F) = 0` for every `l`-torsion sheaf `F` (`IsUnit (l : Ω)`) and `q > d`. -/
@@ -719,6 +756,7 @@ theorem artin_semiPerversity_higherDirectImage {U S : Scheme.{u}} (π : U ⟶ S)
     Subsingleton (((π.smallEtaleHigherDirectImage q).obj F).H p) :=
   if hq2 : 2 ≤ q then Sheaf.subsingleton_H_of_isZero (hfib q hq2) p
   else hbase _ (isNTorsionSheaf_higherDirectImage π q hF) p (by omega)
+
 /-- **Artin affine vanishing step**: under `artin_semiPerversity_higherDirectImage`, `H^n(U, F) = 0`
 for all `n > d_S + 1`. -/
 theorem artin_affine_vanishing_step {U S : Scheme.{u}} (π : U ⟶ S) {l dS : ℕ}
@@ -729,6 +767,7 @@ theorem artin_affine_vanishing_step {U S : Scheme.{u}} (π : U ⟶ S) {l dS : �
     {n : ℕ} (hn : dS + 1 < n) : Subsingleton (F.H n) :=
   subsingleton_smallEtaleH_of_forall_higherDirectImage π n F fun _ _ hpq ↦
     artin_semiPerversity_higherDirectImage π F hF hfib hbase (hpq.symm ▸ hn)
+
 /-- **Support-dimension semi-perversity** (SGA 4 XIV §3.1): if each `R^q π_* F` is supported on
 closed `i_q : Z_q ↪ S` with `H^p(Z_q, i_q^* R^q π_* F) = 0` (`p + q > d`), then `H^n(U, F) = 0`. -/
 theorem artin_semiPerversity_of_closedSupport {U S : Scheme.{u}} (π : U ⟶ S) {d : ℕ}
@@ -748,11 +787,14 @@ theorem artin_semiPerversity_of_closedSupport {U S : Scheme.{u}} (π : U ⟶ S) 
       |>.subsingleton
   exact ⟨hterm, fun n hn ↦ subsingleton_smallEtaleH_of_forall_higherDirectImage π n F
     fun _ _ hpq ↦ hterm _ _ (hpq.symm ▸ hn)⟩
+
 private abbrev Qbar : Type := AlgebraicClosure ℚ
+
 /-- **Ground realization (`Spec Qbar`)**: `H^{q+1}_ét(Spec (AlgebraicClosure ℚ), μ_2) = 0`. -/
 theorem ground_spec_algClosed_acyclicity (q : ℕ) :
     Subsingleton (((Spec (.of (AlgebraicClosure ℚ))).smallEtaleMu 2).H (q + 1)) :=
   subsingleton_H_succ_spec_of_isSepClosed Qbar ((Spec (.of Qbar)).smallEtaleMu 2) q
+
 /-- **Ground realization (finite double cover `t ↦ t^2` on `𝔸¹_{Qbar}`)**: the morphism
 `Spec Qbar[X] ⟶ Spec Qbar[X]` induced by `X ↦ X^2` is finite, has vanishing higher direct images
 `R^{q+1} f_* F = 0`, and induces `H^n(Spec Qbar[X], F) ≃+ H^n(Spec Qbar[X], f_* F)`. -/
@@ -792,6 +834,7 @@ theorem ground_finite_doubleCover_cohomology :
   have hf : IsFinite f := (IsFinite.SpecMap_iff _).mpr hfin_mod
   exact ⟨hf, fun F q n ↦ ⟨isZero_higherDirectImage_succ_of_isFinite f F q,
     ⟨(finitePushforwardCohomologyAddEquiv f F n).symm⟩⟩⟩
+
 /-- **Ground realization (`𝔸¹ \ {0} ↪ 𝔸¹` localization exact sequence)**: for the complementary open
 `j : Spec Qbar[X, X⁻¹] ↪ Spec Qbar[X]` and closed `i : Spec Qbar ↪ Spec Qbar[X]` at `0`,
 `0 → j_! j^* F → F → i_* i^* F → 0` is short exact for every abelian sheaf `F`. -/
@@ -825,6 +868,7 @@ theorem ground_puncturedAffineLine_localization_exact :
         rw [hker, Ideal.span_singleton_le_iff_mem])
     rw [hj_iff, hi_iff]
   exact ⟨hj, hi, hcompl, fun F ↦ shortExact_openClosedLocalizationShortComplex j i hcompl F⟩
+
 /-- **Sharpness (proper non-finite `ℙ¹_{Qbar} ⟶ Spec Qbar` has `R² ≠ 0`)**: dropping `IsFinite` to
 `IsProper` in SGA 4 VIII §5.5 fails: `H²_ét(ℙ¹_{Qbar}, μ_2)` is nontrivial and `R² π_* μ_2 ≠ 0`. -/
 theorem sharpness_nonFinite_projectiveLine_higherDirectImage_two_ne_zero :
@@ -862,6 +906,7 @@ theorem sharpness_nonFinite_projectiveLine_higherDirectImage_two_ne_zero :
           | exact Sheaf.subsingleton_H_of_isZero hzero 0
           | exact subsingleton_H_succ_spec_of_isSepClosed Qbar _ 0
           | exact subsingleton_H_succ_spec_of_isSepClosed Qbar _ 1)).elim c 0⟩
+
 private lemma not_exists_sq_eq_X_in_etale_localRing (k : Type) [Field k] (B : Type) [CommRing B]
     [Algebra k[X] B] [Algebra.Etale k[X] B] [Algebra k[X] k] (pt : B →ₐ[k[X]] k)
     (hpt0 : algebraMap k[X] k = Polynomial.evalRingHom (0 : k)) :
@@ -959,6 +1004,7 @@ private lemma not_exists_sq_eq_X_in_etale_localRing (k : Type) [Field k] (B : Ty
       (t ^ (2 * r - (2 * m + 1) - 1) * w ^ 2)
       (by rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel (by omega)]; exact h1))
       (hmax ▸ Ideal.subset_span rfl)
+
 /-- **Sharpness (`j_*` fails exactness vs exact `j_!`)**: for `j : 𝔸¹_{Qbar} \ {0} ↪ 𝔸¹_{Qbar}` and
 the Kummer sequence `S` (`n = 2`), `j_! S` is short exact whereas `j_* S` is not short exact. -/
 theorem sharpness_openPushforward_not_exact_vs_extendByZero :

@@ -80,12 +80,14 @@ lemma isInducedSubdivisionModelWith_def (H : SimpleGraph W) (G : SimpleGraph V)
 theorem IsInducedSubdivisionModelWith.injective {H : SimpleGraph W} {G : SimpleGraph V}
     {L : Sym2 W → ℕ → Prop} {f : W → V} (hf : IsInducedSubdivisionModelWith H G L f) :
     Function.Injective f := hf.1
+
 /-- Every induced subdivision model forgets to a topological minor model. -/
 theorem IsInducedSubdivisionModelWith.isTopologicalMinorModel {H : SimpleGraph W}
     {G : SimpleGraph V} {L : Sym2 W → ℕ → Prop} {f : W → V}
     (hf : IsInducedSubdivisionModelWith H G L f) : IsTopologicalMinorModel H G f := by
   rw [isTopologicalMinorModel_iff]; rcases hf with ⟨hinj, P, h1, h2, _, h3, h4, _⟩
   exact ⟨hinj, P, h1, h2, h3, h4⟩
+
 /-- Weakening `L` preserves `SimpleGraph.IsInducedSubdivisionModelWith`. -/
 theorem IsInducedSubdivisionModelWith.mono_len {H : SimpleGraph W} {G : SimpleGraph V}
     {L₁ L₂ : Sym2 W → ℕ → Prop} {f : W → V} (hf : IsInducedSubdivisionModelWith H G L₁ f)
@@ -205,136 +207,173 @@ theorem IsInducedSubdivisionModelWith.of_unsymmetrized {H : SimpleGraph W} {G : 
 /-- `H` embeds as an **induced subdivision** of `G` with edge-length constraint `L`. -/
 def IsInducedSubdivisionWith (H : SimpleGraph W) (G : SimpleGraph V) (L : Sym2 W → ℕ → Prop) :
     Prop := ∃ f : W → V, IsInducedSubdivisionModelWith H G L f
+
 /-- Definitional expansion of `SimpleGraph.IsInducedSubdivisionWith`. -/
 lemma isInducedSubdivisionWith_def (H : SimpleGraph W) (G : SimpleGraph V) (L : Sym2 W → ℕ → Prop) :
     IsInducedSubdivisionWith H G L = ∃ f : W → V, IsInducedSubdivisionModelWith H G L f := rfl
+
 /-- Characterization of `SimpleGraph.IsInducedSubdivisionWith`. -/
 @[simp, grind =] lemma isInducedSubdivisionWith_iff (H : SimpleGraph W) (G : SimpleGraph V)
     (L : Sym2 W → ℕ → Prop) :
     IsInducedSubdivisionWith H G L ↔ ∃ f : W → V, IsInducedSubdivisionModelWith H G L f := Iff.rfl
+
 /-- Any constrained induced subdivision is a topological minor. -/
 theorem IsInducedSubdivisionWith.isTopologicalMinor {H : SimpleGraph W} {G : SimpleGraph V}
     {L : Sym2 W → ℕ → Prop} (h : IsInducedSubdivisionWith H G L) : IsTopologicalMinor H G :=
   let ⟨f, hf⟩ := h; ⟨f, hf.isTopologicalMinorModel⟩
+
 /-- Weakening `L` preserves `SimpleGraph.IsInducedSubdivisionWith`. -/
 theorem IsInducedSubdivisionWith.mono_len {H : SimpleGraph W} {G : SimpleGraph V}
     {L₁ L₂ : Sym2 W → ℕ → Prop} (h : IsInducedSubdivisionWith H G L₁)
     (hL : ∀ e n, L₁ e n → L₂ e n) : IsInducedSubdivisionWith H G L₂ :=
   let ⟨f, hf⟩ := h; ⟨f, hf.mono_len hL⟩
+
 /-- `H` is an **induced subdivision** of `G`. -/
 def IsInducedSubdivision (H : SimpleGraph W) (G : SimpleGraph V) : Prop :=
   IsInducedSubdivisionWith H G (fun _ _ ↦ True)
+
 /-- Definitional expansion of `SimpleGraph.IsInducedSubdivision`. -/
 lemma isInducedSubdivision_def (H : SimpleGraph W) (G : SimpleGraph V) :
     IsInducedSubdivision H G = IsInducedSubdivisionWith H G (fun _ _ ↦ True) := rfl
+
 /-- Characterization of `SimpleGraph.IsInducedSubdivision`. -/
 @[grind =] lemma isInducedSubdivision_iff (H : SimpleGraph W) (G : SimpleGraph V) :
     IsInducedSubdivision H G ↔ IsInducedSubdivisionWith H G (fun _ _ ↦ True) := Iff.rfl
+
 /-- Every induced subdivision is a topological minor. -/
 theorem IsInducedSubdivision.isTopologicalMinor {H : SimpleGraph W} {G : SimpleGraph V}
     (h : IsInducedSubdivision H G) : IsTopologicalMinor H G :=
   IsInducedSubdivisionWith.isTopologicalMinor h
+
 /-- Every induced subdivision is a graph minor. -/
 theorem IsInducedSubdivision.isMinor {H : SimpleGraph W} {G : SimpleGraph V}
     (h : IsInducedSubdivision H G) : IsMinor H G := h.isTopologicalMinor.isMinor
+
 /-- `G` is **induced-`H`-subdivision-free** if `H` is not an induced subdivision of `G`. -/
 def IsInducedSubdivisionFree (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ¬ IsInducedSubdivision H G
+
 /-- Definitional expansion of `SimpleGraph.IsInducedSubdivisionFree`. -/
 lemma isInducedSubdivisionFree_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsInducedSubdivisionFree H = ¬ IsInducedSubdivision H G := rfl
+
 /-- Characterization of `SimpleGraph.IsInducedSubdivisionFree`. -/
 @[simp, grind =] lemma isInducedSubdivisionFree_iff (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsInducedSubdivisionFree H ↔ ¬ IsInducedSubdivision H G := Iff.rfl
+
 /-- `H` embeds as a **`(p, q)`-bounded induced subdivision** of `G` (`p ≤ len ≤ q`). -/
 def IsBoundedInducedSubdivision (H : SimpleGraph W) (G : SimpleGraph V) (p q : ℝ) : Prop :=
   IsInducedSubdivisionWith H G (fun _ n ↦ p ≤ (n : ℝ) ∧ (n : ℝ) ≤ q)
+
 /-- Definitional expansion of `SimpleGraph.IsBoundedInducedSubdivision`. -/
 lemma isBoundedInducedSubdivision_def (H : SimpleGraph W) (G : SimpleGraph V) (p q : ℝ) :
     IsBoundedInducedSubdivision H G p q =
       IsInducedSubdivisionWith H G (fun _ n ↦ p ≤ (n : ℝ) ∧ (n : ℝ) ≤ q) := rfl
+
 /-- Characterization of `SimpleGraph.IsBoundedInducedSubdivision`. -/
 @[grind =] lemma isBoundedInducedSubdivision_iff (H : SimpleGraph W) (G : SimpleGraph V)
     (p q : ℝ) : IsBoundedInducedSubdivision H G p q ↔
       IsInducedSubdivisionWith H G (fun _ n ↦ p ≤ (n : ℝ) ∧ (n : ℝ) ≤ q) := Iff.rfl
+
 /-- Every bounded induced subdivision forgets to an unrestricted induced subdivision. -/
 theorem IsBoundedInducedSubdivision.isInducedSubdivision {H : SimpleGraph W} {G : SimpleGraph V}
     {p q : ℝ} (h : IsBoundedInducedSubdivision H G p q) : IsInducedSubdivision H G :=
   IsInducedSubdivisionWith.mono_len h fun _ _ _ ↦ trivial
+
 /-- Every bounded induced subdivision is a topological minor. -/
 theorem IsBoundedInducedSubdivision.isTopologicalMinor {H : SimpleGraph W} {G : SimpleGraph V}
     {p q : ℝ} (h : IsBoundedInducedSubdivision H G p q) : IsTopologicalMinor H G :=
   h.isInducedSubdivision.isTopologicalMinor
+
 /-- Every bounded induced subdivision is a graph minor. -/
 theorem IsBoundedInducedSubdivision.isMinor {H : SimpleGraph W} {G : SimpleGraph V} {p q : ℝ}
     (h : IsBoundedInducedSubdivision H G p q) : IsMinor H G := h.isInducedSubdivision.isMinor
+
 /-- Widening `[p₁, q₁] ⊆ [p₂, q₂]` preserves `SimpleGraph.IsBoundedInducedSubdivision`. -/
 theorem IsBoundedInducedSubdivision.mono {H : SimpleGraph W} {G : SimpleGraph V} {p₁ p₂ q₁ q₂ : ℝ}
     (h : IsBoundedInducedSubdivision H G p₁ q₁) (hp : p₂ ≤ p₁) (hq : q₁ ≤ q₂) :
     IsBoundedInducedSubdivision H G p₂ q₂ :=
   IsInducedSubdivisionWith.mono_len h fun _ _ ⟨h1, h2⟩ ↦ ⟨hp.trans h1, h2.trans hq⟩
+
 /-- `G` is **`(p, q)`-bounded induced-`H`-subdivision-free**. -/
 def IsBoundedInducedSubdivisionFree (G : SimpleGraph V) (H : SimpleGraph W) (p q : ℝ) : Prop :=
   ¬ IsBoundedInducedSubdivision H G p q
+
 /-- Definitional expansion of `SimpleGraph.IsBoundedInducedSubdivisionFree`. -/
 lemma isBoundedInducedSubdivisionFree_def (G : SimpleGraph V) (H : SimpleGraph W) (p q : ℝ) :
     G.IsBoundedInducedSubdivisionFree H p q = ¬ IsBoundedInducedSubdivision H G p q := rfl
+
 /-- Characterization of `SimpleGraph.IsBoundedInducedSubdivisionFree`. -/
 @[simp, grind =] lemma isBoundedInducedSubdivisionFree_iff (G : SimpleGraph V)
     (H : SimpleGraph W) (p q : ℝ) :
     G.IsBoundedInducedSubdivisionFree H p q ↔ ¬ IsBoundedInducedSubdivision H G p q := Iff.rfl
+
 /-- Excluding induced subdivisions excludes `(p, q)`-bounded induced subdivisions. -/
 theorem IsInducedSubdivisionFree.isBoundedInducedSubdivisionFree {G : SimpleGraph V}
     {H : SimpleGraph W} (h : G.IsInducedSubdivisionFree H) (p q : ℝ) :
     G.IsBoundedInducedSubdivisionFree H p q := fun hbd ↦ h hbd.isInducedSubdivision
+
 /-- Shrinking `[p₁, q₁] ⊆ [p₂, q₂]` preserves `SimpleGraph.IsBoundedInducedSubdivisionFree`. -/
 theorem IsBoundedInducedSubdivisionFree.mono {G : SimpleGraph V} {H : SimpleGraph W}
     {p₁ p₂ q₁ q₂ : ℝ} (h : G.IsBoundedInducedSubdivisionFree H p₂ q₂) (hp : p₂ ≤ p₁)
     (hq : q₁ ≤ q₂) : G.IsBoundedInducedSubdivisionFree H p₁ q₁ := fun hbd ↦ h (hbd.mono hp hq)
+
 /-- `H` embeds as a **`T`-relative induced subdivision** (`(H, T)`-induced subdivision) of `G`. -/
 def IsRelInducedSubdivision (H T : SimpleGraph W) (G : SimpleGraph V) : Prop :=
   IsInducedSubdivisionWith H G (fun e n ↦ e ∈ T.edgeSet → n = 1)
+
 /-- Definitional expansion of `SimpleGraph.IsRelInducedSubdivision`. -/
 lemma isRelInducedSubdivision_def (H T : SimpleGraph W) (G : SimpleGraph V) :
     IsRelInducedSubdivision H T G =
       IsInducedSubdivisionWith H G (fun e n ↦ e ∈ T.edgeSet → n = 1) := rfl
+
 /-- Characterization of `SimpleGraph.IsRelInducedSubdivision`. -/
 @[grind =] lemma isRelInducedSubdivision_iff (H T : SimpleGraph W) (G : SimpleGraph V) :
     IsRelInducedSubdivision H T G ↔
       IsInducedSubdivisionWith H G (fun e n ↦ e ∈ T.edgeSet → n = 1) := Iff.rfl
+
 /-- Every relative induced subdivision forgets to an unrestricted induced subdivision. -/
 theorem IsRelInducedSubdivision.isInducedSubdivision {H T : SimpleGraph W} {G : SimpleGraph V}
     (h : IsRelInducedSubdivision H T G) : IsInducedSubdivision H G :=
   IsInducedSubdivisionWith.mono_len h fun _ _ _ ↦ trivial
+
 /-- Every relative induced subdivision is a topological minor. -/
 theorem IsRelInducedSubdivision.isTopologicalMinor {H T : SimpleGraph W} {G : SimpleGraph V}
     (h : IsRelInducedSubdivision H T G) : IsTopologicalMinor H G :=
   h.isInducedSubdivision.isTopologicalMinor
+
 /-- Every relative induced subdivision is a graph minor. -/
 theorem IsRelInducedSubdivision.isMinor {H T : SimpleGraph W} {G : SimpleGraph V}
     (h : IsRelInducedSubdivision H T G) : IsMinor H G := h.isInducedSubdivision.isMinor
+
 /-- Weakening `T₂ ≤ T₁` preserves `SimpleGraph.IsRelInducedSubdivision`. -/
 theorem IsRelInducedSubdivision.mono_rel {H T₁ T₂ : SimpleGraph W} {G : SimpleGraph V}
     (h : IsRelInducedSubdivision H T₁ G) (hT : T₂ ≤ T₁) : IsRelInducedSubdivision H T₂ G :=
   IsInducedSubdivisionWith.mono_len h fun _ _ hn he ↦ hn (edgeSet_mono hT he)
+
 /-- `G` is **relative induced-`(H, T)`-subdivision-free**. -/
 def IsRelInducedSubdivisionFree (G : SimpleGraph V) (H T : SimpleGraph W) : Prop :=
   ¬ IsRelInducedSubdivision H T G
+
 /-- Definitional expansion of `SimpleGraph.IsRelInducedSubdivisionFree`. -/
 lemma isRelInducedSubdivisionFree_def (G : SimpleGraph V) (H T : SimpleGraph W) :
     G.IsRelInducedSubdivisionFree H T = ¬ IsRelInducedSubdivision H T G := rfl
+
 /-- Characterization of `SimpleGraph.IsRelInducedSubdivisionFree`. -/
 @[simp, grind =] lemma isRelInducedSubdivisionFree_iff (G : SimpleGraph V) (H T : SimpleGraph W) :
     G.IsRelInducedSubdivisionFree H T ↔ ¬ IsRelInducedSubdivision H T G := Iff.rfl
+
 /-- Excluding induced subdivisions excludes relative induced subdivisions. -/
 theorem IsInducedSubdivisionFree.isRelInducedSubdivisionFree {G : SimpleGraph V}
     {H : SimpleGraph W} (h : G.IsInducedSubdivisionFree H) (T : SimpleGraph W) :
     G.IsRelInducedSubdivisionFree H T := fun hrel ↦ h hrel.isInducedSubdivision
+
 /-- Relative induced subdivision with `T = ⊥` coincides with `SimpleGraph.IsInducedSubdivision`. -/
 theorem isInducedSubdivision_iff_isRelInducedSubdivision_bot (H : SimpleGraph W)
     (G : SimpleGraph V) : IsInducedSubdivision H G ↔ IsRelInducedSubdivision H ⊥ G :=
   ⟨fun h ↦ IsInducedSubdivisionWith.mono_len h fun _ _ _ he ↦ by simp at he,
     IsRelInducedSubdivision.isInducedSubdivision⟩
+
 /-- `IsInducedSubdivisionFree` coincides with `⊥`-relative induced subdivision freeness. -/
 theorem isInducedSubdivisionFree_iff_isRelInducedSubdivisionFree_bot (G : SimpleGraph V)
     (H : SimpleGraph W) : G.IsInducedSubdivisionFree H ↔ G.IsRelInducedSubdivisionFree H ⊥ := by
@@ -380,87 +419,107 @@ theorem IsInducedSubdivisionModelWith.of_embedding {H : SimpleGraph W} {G₁ : S
 theorem IsInducedSubdivisionWith.of_embedding {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} {L : Sym2 W → ℕ → Prop} (h : IsInducedSubdivisionWith H G₁ L)
     (e : G₁ ↪g G₂) : IsInducedSubdivisionWith H G₂ L := let ⟨f, hf⟩ := h; ⟨e ∘ f, hf.of_embedding e⟩
+
 /-- Lifting `IsInducedSubdivisionWith` from `G.induce s` to `G`. -/
 theorem IsInducedSubdivisionWith.induce {H : SimpleGraph W} {G : SimpleGraph V}
     {L : Sym2 W → ℕ → Prop} {s : Set V} (h : IsInducedSubdivisionWith H (G.induce s) L) :
     IsInducedSubdivisionWith H G L := h.of_embedding (Embedding.induce s)
+
 /-- Host-isomorphism invariance of `IsInducedSubdivisionWith`. -/
 theorem Iso.isInducedSubdivisionWith_congr_right {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} {L : Sym2 W → ℕ → Prop} (e : G₁ ≃g G₂) :
     IsInducedSubdivisionWith H G₁ L ↔ IsInducedSubdivisionWith H G₂ L :=
   ⟨fun h ↦ h.of_embedding e.toEmbedding, fun h ↦ h.of_embedding e.symm.toEmbedding⟩
+
 /-- Transporting `IsInducedSubdivision` along `G₁ ↪g G₂`. -/
 theorem IsInducedSubdivision.of_embedding {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} (h : IsInducedSubdivision H G₁) (e : G₁ ↪g G₂) :
     IsInducedSubdivision H G₂ := IsInducedSubdivisionWith.of_embedding h e
+
 /-- Lifting `IsInducedSubdivision` from `G.induce s` to `G`. -/
 theorem IsInducedSubdivision.induce {H : SimpleGraph W} {G : SimpleGraph V} {s : Set V}
     (h : IsInducedSubdivision H (G.induce s)) : IsInducedSubdivision H G :=
   h.of_embedding (Embedding.induce s)
+
 /-- Hereditary closure of `IsInducedSubdivisionFree` along `G₁ ↪g G₂`. -/
 theorem IsInducedSubdivisionFree.of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H : SimpleGraph W} (hG₂ : G₂.IsInducedSubdivisionFree H) (e : G₁ ↪g G₂) :
     G₁.IsInducedSubdivisionFree H := fun h ↦ hG₂ (h.of_embedding e)
+
 /-- Hereditary closure of `IsInducedSubdivisionFree` to induced subgraphs. -/
 theorem IsInducedSubdivisionFree.induce {G : SimpleGraph V} {H : SimpleGraph W}
     (hG : G.IsInducedSubdivisionFree H) (s : Set V) : (G.induce s).IsInducedSubdivisionFree H :=
   hG.of_embedding (Embedding.induce s)
+
 /-- Host-isomorphism invariance of `IsInducedSubdivision`. -/
 theorem Iso.isInducedSubdivision_congr_right {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) : IsInducedSubdivision H G₁ ↔ IsInducedSubdivision H G₂ :=
   Iso.isInducedSubdivisionWith_congr_right e
+
 /-- Host-isomorphism invariance of `IsInducedSubdivisionFree`. -/
 theorem Iso.isInducedSubdivisionFree_congr_right {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H : SimpleGraph W} (e : G₁ ≃g G₂) :
     G₁.IsInducedSubdivisionFree H ↔ G₂.IsInducedSubdivisionFree H :=
   (Iso.isInducedSubdivision_congr_right e).not
+
 /-- Transporting `IsBoundedInducedSubdivision` along `G₁ ↪g G₂`. -/
 theorem IsBoundedInducedSubdivision.of_embedding {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} {p q : ℝ} (h : IsBoundedInducedSubdivision H G₁ p q) (e : G₁ ↪g G₂) :
     IsBoundedInducedSubdivision H G₂ p q := IsInducedSubdivisionWith.of_embedding h e
+
 /-- Lifting `IsBoundedInducedSubdivision` from `G.induce s` to `G`. -/
 theorem IsBoundedInducedSubdivision.induce {H : SimpleGraph W} {G : SimpleGraph V} {s : Set V}
     {p q : ℝ} (h : IsBoundedInducedSubdivision H (G.induce s) p q) :
     IsBoundedInducedSubdivision H G p q := h.of_embedding (Embedding.induce s)
+
 /-- Hereditary closure of `IsBoundedInducedSubdivisionFree` along `G₁ ↪g G₂`. -/
 theorem IsBoundedInducedSubdivisionFree.of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H : SimpleGraph W} {p q : ℝ} (hG₂ : G₂.IsBoundedInducedSubdivisionFree H p q) (e : G₁ ↪g G₂) :
     G₁.IsBoundedInducedSubdivisionFree H p q := fun h ↦ hG₂ (h.of_embedding e)
+
 /-- Hereditary closure of `IsBoundedInducedSubdivisionFree` to induced subgraphs. -/
 theorem IsBoundedInducedSubdivisionFree.induce {G : SimpleGraph V} {H : SimpleGraph W} {p q : ℝ}
     (hG : G.IsBoundedInducedSubdivisionFree H p q) (s : Set V) :
     (G.induce s).IsBoundedInducedSubdivisionFree H p q := hG.of_embedding (Embedding.induce s)
+
 /-- Host-isomorphism invariance of `IsBoundedInducedSubdivision`. -/
 theorem Iso.isBoundedInducedSubdivision_congr_right {H : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} {p q : ℝ} (e : G₁ ≃g G₂) :
     IsBoundedInducedSubdivision H G₁ p q ↔ IsBoundedInducedSubdivision H G₂ p q :=
   Iso.isInducedSubdivisionWith_congr_right e
+
 /-- Host-isomorphism invariance of `IsBoundedInducedSubdivisionFree`. -/
 theorem Iso.isBoundedInducedSubdivisionFree_congr_right {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} {H : SimpleGraph W} {p q : ℝ} (e : G₁ ≃g G₂) :
     G₁.IsBoundedInducedSubdivisionFree H p q ↔ G₂.IsBoundedInducedSubdivisionFree H p q :=
   (Iso.isBoundedInducedSubdivision_congr_right e).not
+
 /-- Transporting `IsRelInducedSubdivision` along `G₁ ↪g G₂`. -/
 theorem IsRelInducedSubdivision.of_embedding {H T : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} (h : IsRelInducedSubdivision H T G₁) (e : G₁ ↪g G₂) :
     IsRelInducedSubdivision H T G₂ := IsInducedSubdivisionWith.of_embedding h e
+
 /-- Lifting `IsRelInducedSubdivision` from `G.induce s` to `G`. -/
 theorem IsRelInducedSubdivision.induce {H T : SimpleGraph W} {G : SimpleGraph V} {s : Set V}
     (h : IsRelInducedSubdivision H T (G.induce s)) : IsRelInducedSubdivision H T G :=
   h.of_embedding (Embedding.induce s)
+
 /-- Hereditary closure of `IsRelInducedSubdivisionFree` along `G₁ ↪g G₂`. -/
 theorem IsRelInducedSubdivisionFree.of_embedding {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H T : SimpleGraph W} (hG₂ : G₂.IsRelInducedSubdivisionFree H T) (e : G₁ ↪g G₂) :
     G₁.IsRelInducedSubdivisionFree H T := fun h ↦ hG₂ (h.of_embedding e)
+
 /-- Hereditary closure of `IsRelInducedSubdivisionFree` to induced subgraphs. -/
 theorem IsRelInducedSubdivisionFree.induce {G : SimpleGraph V} {H T : SimpleGraph W}
     (hG : G.IsRelInducedSubdivisionFree H T) (s : Set V) :
     (G.induce s).IsRelInducedSubdivisionFree H T := hG.of_embedding (Embedding.induce s)
+
 /-- Host-isomorphism invariance of `IsRelInducedSubdivision`. -/
 theorem Iso.isRelInducedSubdivision_congr_right {H T : SimpleGraph W} {G₁ : SimpleGraph V₁}
     {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂) :
     IsRelInducedSubdivision H T G₁ ↔ IsRelInducedSubdivision H T G₂ :=
   Iso.isInducedSubdivisionWith_congr_right e
+
 /-- Host-isomorphism invariance of `IsRelInducedSubdivisionFree`. -/
 theorem Iso.isRelInducedSubdivisionFree_congr_right {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H T : SimpleGraph W} (e : G₁ ≃g G₂) :
@@ -543,77 +602,93 @@ theorem IsInducedSubdivisionWith.of_copy {H₁ : SimpleGraph W₁} {H₂ : Simpl
       ∀ n : ℕ, L s(c u, c v) n → 2 ≤ n) :
     IsInducedSubdivisionWith H₁ G (fun e n ↦ L (Sym2.map c e) n) :=
   let ⟨f, hf⟩ := h; ⟨f ∘ c, hf.of_copy c hL⟩
+
 /-- Pulling `IsBoundedInducedSubdivision` back along `c : Copy H₁ H₂` whenever `2 ≤ p`. -/
 theorem IsBoundedInducedSubdivision.of_copy {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} {p q : ℝ} (h : IsBoundedInducedSubdivision H₂ G p q) (c : Copy H₁ H₂)
     (hp : 2 ≤ p) : IsBoundedInducedSubdivision H₁ G p q :=
   IsInducedSubdivisionWith.of_copy h c fun _ _ _ _ _ hn ↦ by exact_mod_cast hp.trans hn.1
+
 /-- Pushing `IsBoundedInducedSubdivisionFree` forward along `c : Copy H₁ H₂` when `2 ≤ p`. -/
 theorem IsBoundedInducedSubdivisionFree.of_copy {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {p q : ℝ} (h : G.IsBoundedInducedSubdivisionFree H₁ p q)
     (c : Copy H₁ H₂) (hp : 2 ≤ p) : G.IsBoundedInducedSubdivisionFree H₂ p q :=
   fun h₂ ↦ h (h₂.of_copy c hp)
+
 /-- Pulling an induced subdivision model back along `e : H₁ ↪g H₂`. -/
 theorem IsInducedSubdivisionModelWith.of_embedding_graph {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {G : SimpleGraph V} {L : Sym2 W₂ → ℕ → Prop} {f : W₂ → V}
     (hf : IsInducedSubdivisionModelWith H₂ G L f) (e : H₁ ↪g H₂) :
     IsInducedSubdivisionModelWith H₁ G (fun e₁ n ↦ L (Sym2.map e e₁) n) (f ∘ e) :=
   hf.of_copy e.toCopy fun _ _ hadj₂ hnot₁ ↦ False.elim (hnot₁ (e.map_adj_iff.mp hadj₂))
+
 /-- Pulling `IsInducedSubdivisionWith` back along `e : H₁ ↪g H₂`. -/
 theorem IsInducedSubdivisionWith.of_embedding_graph {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} {L : Sym2 W₂ → ℕ → Prop} (h : IsInducedSubdivisionWith H₂ G L)
     (e : H₁ ↪g H₂) : IsInducedSubdivisionWith H₁ G (fun e₁ n ↦ L (Sym2.map e e₁) n) :=
   let ⟨f, hf⟩ := h; ⟨f ∘ e, hf.of_embedding_graph e⟩
+
 /-- Pulling `IsInducedSubdivision` back along `e : H₁ ↪g H₂`. -/
 theorem IsInducedSubdivision.of_embedding_graph {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} (h : IsInducedSubdivision H₂ G) (e : H₁ ↪g H₂) :
     IsInducedSubdivision H₁ G := IsInducedSubdivisionWith.of_embedding_graph h e
+
 /-- Monotonicity of `IsInducedSubdivision` under `⊴` in the pattern graph. -/
 theorem IsInducedSubdivision.mono_left {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} (h₁₂ : H₁ ⊴ H₂) (h : IsInducedSubdivision H₂ G) :
     IsInducedSubdivision H₁ G := let ⟨e⟩ := h₁₂; h.of_embedding_graph e
+
 /-- Monotonicity of `IsInducedSubdivisionFree` under `⊴` in the pattern graph. -/
 theorem IsInducedSubdivisionFree.mono_right {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} (hG : G.IsInducedSubdivisionFree H₁) (h : H₁ ⊴ H₂) :
     G.IsInducedSubdivisionFree H₂ := fun h₂ ↦ hG (h₂.mono_left h)
+
 /-- Pulling `IsBoundedInducedSubdivision` back along `e : H₁ ↪g H₂`. -/
 theorem IsBoundedInducedSubdivision.of_embedding_graph {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {G : SimpleGraph V} {p q : ℝ}
     (h : IsBoundedInducedSubdivision H₂ G p q) (e : H₁ ↪g H₂) :
     IsBoundedInducedSubdivision H₁ G p q := IsInducedSubdivisionWith.of_embedding_graph h e
+
 /-- Monotonicity of `IsBoundedInducedSubdivision` under `⊴` in the pattern graph. -/
 theorem IsBoundedInducedSubdivision.mono_left {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} {p q : ℝ} (h₁₂ : H₁ ⊴ H₂) (h : IsBoundedInducedSubdivision H₂ G p q) :
     IsBoundedInducedSubdivision H₁ G p q := let ⟨e⟩ := h₁₂; h.of_embedding_graph e
+
 /-- Monotonicity of `IsBoundedInducedSubdivisionFree` under `⊴` in the pattern graph. -/
 theorem IsBoundedInducedSubdivisionFree.mono_right {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {p q : ℝ} (hG : G.IsBoundedInducedSubdivisionFree H₁ p q)
     (h : H₁ ⊴ H₂) : G.IsBoundedInducedSubdivisionFree H₂ p q := fun h₂ ↦ hG (h₂.mono_left h)
+
 /-- Pulling `IsRelInducedSubdivision` back along `e : H₁ ↪g H₂`. -/
 theorem IsRelInducedSubdivision.of_embedding_graph {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {T : SimpleGraph W₂} {G : SimpleGraph V} (h : IsRelInducedSubdivision H₂ T G)
     (e : H₁ ↪g H₂) : IsRelInducedSubdivision H₁ (T.comap e) G :=
   IsInducedSubdivisionWith.mono_len (IsInducedSubdivisionWith.of_embedding_graph h e)
     fun e₁ _ hn he₁ ↦ hn <| by induction e₁ using Sym2.ind with | _ u v => exact he₁
+
 /-- Pattern-isomorphism invariance of `IsInducedSubdivision`. -/
 theorem Iso.isInducedSubdivision_congr_left {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} (e : H₁ ≃g H₂) : IsInducedSubdivision H₁ G ↔ IsInducedSubdivision H₂ G :=
   ⟨fun h ↦ h.of_embedding_graph e.symm.toEmbedding, fun h ↦ h.of_embedding_graph e.toEmbedding⟩
+
 /-- Pattern-isomorphism invariance of `IsInducedSubdivisionFree`. -/
 theorem Iso.isInducedSubdivisionFree_congr_left {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} (e : H₁ ≃g H₂) :
     G.IsInducedSubdivisionFree H₁ ↔ G.IsInducedSubdivisionFree H₂ :=
   (Iso.isInducedSubdivision_congr_left e).not
+
 /-- Pattern-isomorphism invariance of `IsBoundedInducedSubdivision`. -/
 theorem Iso.isBoundedInducedSubdivision_congr_left {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {G : SimpleGraph V} {p q : ℝ} (e : H₁ ≃g H₂) :
     IsBoundedInducedSubdivision H₁ G p q ↔ IsBoundedInducedSubdivision H₂ G p q :=
   ⟨fun h ↦ h.of_embedding_graph e.symm.toEmbedding, fun h ↦ h.of_embedding_graph e.toEmbedding⟩
+
 /-- Pattern-isomorphism invariance of `IsBoundedInducedSubdivisionFree`. -/
 theorem Iso.isBoundedInducedSubdivisionFree_congr_left {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {p q : ℝ} (e : H₁ ≃g H₂) :
     G.IsBoundedInducedSubdivisionFree H₁ p q ↔ G.IsBoundedInducedSubdivisionFree H₂ p q :=
   (Iso.isBoundedInducedSubdivision_congr_left e).not
+
 /-- Pattern-isomorphism invariance of `IsRelInducedSubdivision`. -/
 theorem Iso.isRelInducedSubdivision_congr_left {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     {T₁ : SimpleGraph W₁} {T₂ : SimpleGraph W₂} {G : SimpleGraph V} (e : H₁ ≃g H₂)
@@ -623,6 +698,7 @@ theorem Iso.isRelInducedSubdivision_congr_left {H₁ : SimpleGraph W₁} {H₂ :
   have hT₂ : T₁.comap e.symm.toEmbedding = T₂ := by ext u v; simpa using hT (e.symm u) (e.symm v)
   exact ⟨fun h ↦ by simpa only [hT₂] using h.of_embedding_graph e.symm.toEmbedding,
     fun h ↦ by simpa only [hT₁] using h.of_embedding_graph e.toEmbedding⟩
+
 /-- Pattern-isomorphism invariance of `IsRelInducedSubdivisionFree`. -/
 theorem Iso.isRelInducedSubdivisionFree_congr_left {G : SimpleGraph V} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {T₁ : SimpleGraph W₁} {T₂ : SimpleGraph W₂} (e : H₁ ≃g H₂)
@@ -651,19 +727,24 @@ theorem Embedding.isInducedSubdivisionModelWith {H : SimpleGraph W} {G : SimpleG
 theorem Embedding.isInducedSubdivisionWith {H : SimpleGraph W} {G : SimpleGraph V}
     {L : Sym2 W → ℕ → Prop} (e : H ↪g G) (hL : ∀ ⦃u v : W⦄, H.Adj u v → L s(u, v) 1) :
     IsInducedSubdivisionWith H G L := ⟨e, e.isInducedSubdivisionModelWith hL⟩
+
 /-- `H ⊴ G` implies `IsInducedSubdivisionWith` whenever `L` accepts length `1`. -/
 theorem IsIndContained.isInducedSubdivisionWith {H : SimpleGraph W} {G : SimpleGraph V}
     {L : Sym2 W → ℕ → Prop} (h : H ⊴ G) (hL : ∀ ⦃u v : W⦄, H.Adj u v → L s(u, v) 1) :
     IsInducedSubdivisionWith H G L := let ⟨e⟩ := h; e.isInducedSubdivisionWith hL
+
 /-- Every induced embedding `e : H ↪g G` exhibits `H` as an induced subdivision of `G`. -/
 theorem Embedding.isInducedSubdivision {H : SimpleGraph W} {G : SimpleGraph V} (e : H ↪g G) :
     IsInducedSubdivision H G := e.isInducedSubdivisionWith fun _ _ _ ↦ trivial
+
 /-- Induced containment `H ⊴ G` implies `IsInducedSubdivision H G`. -/
 theorem IsIndContained.isInducedSubdivision {H : SimpleGraph W} {G : SimpleGraph V} (h : H ⊴ G) :
     IsInducedSubdivision H G := let ⟨e⟩ := h; e.isInducedSubdivision
+
 /-- Reflexivity of `SimpleGraph.IsInducedSubdivision`. -/
 @[refl] theorem IsInducedSubdivision.refl (G : SimpleGraph V) : IsInducedSubdivision G G :=
   Embedding.refl.isInducedSubdivision
+
 /-- Any empty-vertex pattern embeds as a constrained induced subdivision of any graph `G`. -/
 theorem IsInducedSubdivisionWith.of_isEmpty [IsEmpty W] (H : SimpleGraph W) (G : SimpleGraph V)
     (L : Sym2 W → ℕ → Prop) : IsInducedSubdivisionWith H G L :=
@@ -671,6 +752,7 @@ theorem IsInducedSubdivisionWith.of_isEmpty [IsEmpty W] (H : SimpleGraph W) (G :
     fun {u} ↦ isEmptyElim u, fun {u} ↦ isEmptyElim u, fun {u} ↦ isEmptyElim u,
     fun {u₁} ↦ isEmptyElim u₁, fun _ _ hx _ _ ↦ hx.elim (fun ⟨w, _⟩ ↦ isEmptyElim w)
       fun ⟨u, _⟩ ↦ isEmptyElim u⟩
+
 /-- Any subsingleton-vertex pattern embeds as a constrained induced subdivision (`Nonempty V`). -/
 theorem IsInducedSubdivisionWith.of_subsingleton [Subsingleton W] [Nonempty V]
     (H : SimpleGraph W) (G : SimpleGraph V) (L : Sym2 W → ℕ → Prop) :
@@ -682,31 +764,39 @@ theorem IsInducedSubdivisionWith.of_subsingleton [Subsingleton W] [Nonempty V]
     fun _ _ h ↦ (na h).elim, fun _ _ _ _ h ↦ (na h).elim, ?_⟩
   rintro _ _ (⟨u, rfl⟩ | ⟨_, _, h, _⟩) (⟨v, rfl⟩ | ⟨_, _, h, _⟩) hadj
   exacts [absurd rfl hadj.ne, (na h).elim, (na h).elim, (na h).elim]
+
 /-- Any subsingleton-vertex pattern embeds as an induced subdivision when `Nonempty V`. -/
 theorem IsInducedSubdivision.of_subsingleton [Subsingleton W] [Nonempty V]
     (H : SimpleGraph W) (G : SimpleGraph V) : IsInducedSubdivision H G :=
   IsInducedSubdivisionWith.of_subsingleton H G _
+
 /-- Any subsingleton-vertex pattern embeds as a `(p, q)`-bounded induced subdivision. -/
 theorem IsBoundedInducedSubdivision.of_subsingleton [Subsingleton W] [Nonempty V]
     (H : SimpleGraph W) (G : SimpleGraph V) (p q : ℝ) : IsBoundedInducedSubdivision H G p q :=
   IsInducedSubdivisionWith.of_subsingleton H G _
+
 /-- Every induced embedding `e : H ↪g G` yields `IsRelInducedSubdivision H T G`. -/
 theorem Embedding.isRelInducedSubdivision {H T : SimpleGraph W} {G : SimpleGraph V}
     (e : H ↪g G) : IsRelInducedSubdivision H T G := e.isInducedSubdivisionWith fun _ _ _ _ ↦ rfl
+
 /-- `H ⊴ G` implies `IsRelInducedSubdivision H T G`. -/
 theorem IsIndContained.isRelInducedSubdivision {H T : SimpleGraph W} {G : SimpleGraph V}
     (h : H ⊴ G) : IsRelInducedSubdivision H T G := let ⟨e⟩ := h; e.isRelInducedSubdivision
+
 /-- Reflexivity of `SimpleGraph.IsRelInducedSubdivision`. -/
 theorem IsRelInducedSubdivision.refl (G T : SimpleGraph V) : IsRelInducedSubdivision G T G :=
   Embedding.refl.isRelInducedSubdivision
+
 /-- Every induced embedding `e : H ↪g G` yields `IsBoundedInducedSubdivision` when `p ≤ 1 ≤ q`. -/
 theorem Embedding.isBoundedInducedSubdivision {H : SimpleGraph W} {G : SimpleGraph V}
     {p q : ℝ} (e : H ↪g G) (hp : p ≤ 1) (hq : 1 ≤ q) : IsBoundedInducedSubdivision H G p q :=
   e.isInducedSubdivisionWith fun _ _ _ ↦ ⟨by simpa using hp, by simpa using hq⟩
+
 /-- `H ⊴ G` implies `IsBoundedInducedSubdivision` when `p ≤ 1 ≤ q`. -/
 theorem IsIndContained.isBoundedInducedSubdivision {H : SimpleGraph W} {G : SimpleGraph V}
     {p q : ℝ} (h : H ⊴ G) (hp : p ≤ 1) (hq : 1 ≤ q) : IsBoundedInducedSubdivision H G p q :=
   let ⟨e⟩ := h; e.isBoundedInducedSubdivision hp hq
+
 /-- Reflexivity of `SimpleGraph.IsBoundedInducedSubdivision` for `p ≤ 1 ≤ q`. -/
 theorem IsBoundedInducedSubdivision.refl (G : SimpleGraph V) {p q : ℝ} (hp : p ≤ 1) (hq : 1 ≤ q) :
     IsBoundedInducedSubdivision G G p q := Embedding.refl.isBoundedInducedSubdivision hp hq
@@ -716,11 +806,13 @@ private def expandWalk {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     ∀ {u v : W}, H.Walk u v → G.Walk (g u) (g v)
   | _, _, .nil => .nil
   | _, _, .cons h p => (Q h).append (expandWalk Q p)
+
 private lemma expandWalk_append {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     (Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)) : ∀ {u v w : W} (p : H.Walk u v)
       (q : H.Walk v w), expandWalk Q (p.append q) = (expandWalk Q p).append (expandWalk Q q)
   | _, _, _, .nil, _ => by simp [expandWalk]
   | _, _, _, .cons h p, q => by simp [expandWalk, expandWalk_append Q p q, Walk.append_assoc]
+
 private lemma expandWalk_reverse {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     {Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)}
     (hQ_symm : ∀ ⦃u v : W⦄ (h : H.Adj u v), Q h.symm = (Q h).reverse) :
@@ -729,6 +821,7 @@ private lemma expandWalk_reverse {H : SimpleGraph W} {G : SimpleGraph V} {g : W 
   | _, _, .cons h p => by
     rw [Walk.reverse_cons, expandWalk_append, expandWalk, expandWalk, Walk.append_nil,
       hQ_symm h, expandWalk_reverse hQ_symm p, ← Walk.reverse_append, expandWalk]
+
 private lemma mem_support_expandWalk {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     {Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)}
     (hQ_symm : ∀ ⦃u v : W⦄ (h : H.Adj u v), Q h.symm = (Q h).reverse) :
@@ -745,6 +838,7 @@ private lemma mem_support_expandWalk {H : SimpleGraph W} {G : SimpleGraph V} {g 
     · rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [.inl hz,
         .inl (by rwa [hQ_symm h, Walk.support_reverse, List.mem_reverse] at hz)]
     · exact .inr (.inr ⟨a, b, hab, he', hz⟩)
+
 private lemma mem_edges_expandWalk_of_mem {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     {Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)}
     (hQ_symm : ∀ ⦃u v : W⦄ (h : H.Adj u v), Q h.symm = (Q h).reverse) :
@@ -757,6 +851,7 @@ private lemma mem_edges_expandWalk_of_mem {H : SimpleGraph W} {G : SimpleGraph V
     · left; rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       exacts [heQ, by rwa [hQ_symm _, Walk.edges_reverse, List.mem_reverse] at heQ]
     · exact .inr (mem_edges_expandWalk_of_mem hQ_symm p hab hp heQ)
+
 private lemma length_expandWalk_nodup {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     (Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)) : ∀ {u v : W} (p : H.Walk u v),
       ∃ pairs : List (Sym2 W × ℕ), pairs.map Prod.fst = p.edges ∧ pairs.length = p.length ∧
@@ -768,6 +863,7 @@ private lemma length_expandWalk_nodup {H : SimpleGraph W} {G : SimpleGraph V} {g
     refine ⟨(s(u, w), (Q h).length) :: pairs, by simp [hfst], by simp [hlen],
       by simp [expandWalk, hsum], fun x hx ↦ (List.mem_cons.mp hx).elim
         (fun e ↦ ⟨u, w, h, e⟩) (hmem x)⟩
+
 private lemma isPath_expandWalk {H : SimpleGraph W} {G : SimpleGraph V} {g : W → V}
     (hg : Function.Injective g) {Q : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (g u) (g v)}
     (hQ_symm : ∀ ⦃u v : W⦄ (h : H.Adj u v), Q h.symm = (Q h).reverse)
@@ -919,6 +1015,7 @@ theorem IsInducedSubdivisionModelWith.comp_with_nodup {F : SimpleGraph U} {H : S
   exact hL h (P h).length pairs (pos_length_of_ne (P h) (hf_inj.ne h.ne)) (hP_len h) hlen
     (hfst ▸ (hP_path h).isTrail.edges_nodup) fun x hx ↦ by
       obtain ⟨a, b, hab, rfl⟩ := hmem x hx; exact ⟨hab, hQ_len hab⟩
+
 /-- General composition of induced subdivision models via `expandWalk`. -/
 theorem IsInducedSubdivisionModelWith.comp_with {F : SimpleGraph U} {H : SimpleGraph W}
     {G : SimpleGraph V} {L₁ : Sym2 U → ℕ → Prop} {L₂ : Sym2 W → ℕ → Prop}
@@ -930,6 +1027,7 @@ theorem IsInducedSubdivisionModelWith.comp_with {F : SimpleGraph U} {H : SimpleG
   hf.comp_with_nodup hg fun _ _ h k pairs hk hL₁ hlen _ hmem ↦
     hL h k (pairs.map Prod.snd) hk hL₁ (by simpa using hlen) fun l hl ↦ by
       obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hl; exact ⟨x.1, (hmem x hx).1, (hmem x hx).2⟩
+
 /-- Composition of unrestricted induced subdivision models. -/
 theorem IsInducedSubdivisionModelWith.comp {F : SimpleGraph U} {H : SimpleGraph W}
     {G : SimpleGraph V} {f : U → W} {g : W → V}
@@ -937,10 +1035,12 @@ theorem IsInducedSubdivisionModelWith.comp {F : SimpleGraph U} {H : SimpleGraph 
     (hg : IsInducedSubdivisionModelWith H G (fun _ _ ↦ True) g) :
     IsInducedSubdivisionModelWith F G (fun _ _ ↦ True) (g ∘ f) :=
   hf.comp_with hg fun _ _ _ _ _ _ _ _ _ ↦ trivial
+
 /-- Transitivity of `SimpleGraph.IsInducedSubdivision`. -/
 @[trans] theorem IsInducedSubdivision.trans {F : SimpleGraph U} {H : SimpleGraph W}
     {G : SimpleGraph V} (hFH : IsInducedSubdivision F H) (hHG : IsInducedSubdivision H G) :
     IsInducedSubdivision F G := let ⟨f, hf⟩ := hFH; let ⟨g, hg⟩ := hHG; ⟨g ∘ f, hf.comp hg⟩
+
 /-- Composition of bounded induced subdivisions (`0 ≤ p₂`): `(p₁, q₁)` then `(p₂, q₂)` yields
 `(p₁ * p₂, q₁ * q₂)`. -/
 theorem IsBoundedInducedSubdivision.trans {F : SimpleGraph U} {H : SimpleGraph W}

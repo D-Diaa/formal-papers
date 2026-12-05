@@ -104,6 +104,7 @@ theorem IsMonodromy.pow (hN : ρ.IsMonodromy χ N) (r : ℕ) : ρ.IsMonodromy (�
 /-- The monodromy operator of a Weil–Deligne representation is nilpotent. -/
 theorem IsWeilDeligne.isNilpotent (h : ρ.IsWeilDeligne χ N) : IsNilpotent N :=
   (isWeilDeligne_iff.mp h).1
+
 /-- Projection from `IsWeilDeligne` to `IsMonodromy`. -/
 theorem IsWeilDeligne.isMonodromy (h : ρ.IsWeilDeligne χ N) : ρ.IsMonodromy χ N :=
   (isWeilDeligne_iff.mp h).2
@@ -173,6 +174,7 @@ variable {χ : W →* kˣ} {ρ : Representation k W V} {N : Module.End k V}
 /-- The underlying representation of a smooth Weil–Deligne representation is smooth. -/
 theorem IsSmoothWeilDeligne.isSmooth (h : ρ.IsSmoothWeilDeligne χ N) : ρ.IsSmooth :=
   (isSmoothWeilDeligne_iff.mp h).1
+
 /-- Projection from `IsSmoothWeilDeligne` to `IsWeilDeligne`. -/
 theorem IsSmoothWeilDeligne.isWeilDeligne (h : ρ.IsSmoothWeilDeligne χ N) : ρ.IsWeilDeligne χ N :=
   (isSmoothWeilDeligne_iff.mp h).2
@@ -638,6 +640,7 @@ def steinbergRep : Representation ℚ (Multiplicative ℤ) (Fin 2 → ℚ) where
 
 @[simp, grind =] theorem steinbergRep_apply_zero (w : Multiplicative ℤ) (x : Fin 2 → ℚ) :
     steinbergRep w x 0 = (2 : ℚ) ^ w.toAdd * x 0 := by rfl
+
 @[simp, grind =] theorem steinbergRep_apply_one (w : Multiplicative ℤ) (x : Fin 2 → ℚ) :
     steinbergRep w x 1 = x 1 := by rfl
 
@@ -650,6 +653,7 @@ def steinbergMonodromy : Module.End ℚ (Fin 2 → ℚ) where
 
 @[simp, grind =] theorem steinbergMonodromy_apply_zero (x : Fin 2 → ℚ) :
     steinbergMonodromy x 0 = x 1 := by rfl
+
 @[simp, grind =] theorem steinbergMonodromy_apply_one (x : Fin 2 → ℚ) :
     steinbergMonodromy x 1 = 0 := by rfl
 

@@ -107,19 +107,27 @@ section Basic
 variable {D : Type*} (C : ChamberComplex D)
 
 @[simp, grind =] theorem s₀_apply_s₀ (d : D) : C.s₀ (C.s₀ d) = d := C.s₀_involutive d
+
 @[simp, grind =] theorem s₁_apply_s₁ (d : D) : C.s₁ (C.s₁ d) = d := C.s₁_involutive d
+
 @[simp, grind =] theorem s₂_apply_s₂ (d : D) : C.s₂ (C.s₂ d) = d := C.s₂_involutive d
 
 @[simp, grind =] theorem s₀_mul_s₀ : C.s₀ * C.s₀ = 1 := Equiv.ext C.s₀_apply_s₀
+
 @[simp, grind =] theorem s₁_mul_s₁ : C.s₁ * C.s₁ = 1 := Equiv.ext C.s₁_apply_s₁
+
 @[simp, grind =] theorem s₂_mul_s₂ : C.s₂ * C.s₂ = 1 := Equiv.ext C.s₂_apply_s₂
 
 @[simp, grind =] theorem s₀_inv : C.s₀⁻¹ = C.s₀ := inv_eq_of_mul_eq_one_right C.s₀_mul_s₀
+
 @[simp, grind =] theorem s₁_inv : C.s₁⁻¹ = C.s₁ := inv_eq_of_mul_eq_one_right C.s₁_mul_s₁
+
 @[simp, grind =] theorem s₂_inv : C.s₂⁻¹ = C.s₂ := inv_eq_of_mul_eq_one_right C.s₂_mul_s₂
 
 @[simp, grind =] theorem s₀_symm : C.s₀.symm = C.s₀ := C.s₀_inv
+
 @[simp, grind =] theorem s₁_symm : C.s₁.symm = C.s₁ := C.s₁_inv
+
 @[simp, grind =] theorem s₂_symm : C.s₂.symm = C.s₂ := C.s₂_inv
 
 @[simp, grind =]
@@ -158,13 +166,17 @@ def vertexOrbit (d : D) : Set D := MulAction.orbit C.vertexGroup d
 
 theorem tileOrbit_def (d : D) : C.tileOrbit d = MulAction.orbit C.tileGroup d := by
   unfold tileOrbit; rfl
+
 theorem edgeOrbit_def (d : D) : C.edgeOrbit d = MulAction.orbit C.edgeGroup d := by
   unfold edgeOrbit; rfl
+
 theorem vertexOrbit_def (d : D) : C.vertexOrbit d = MulAction.orbit C.vertexGroup d := by
   unfold vertexOrbit; rfl
 
 theorem mem_tileOrbit_self (d : D) : d ∈ C.tileOrbit d := MulAction.mem_orbit_self d
+
 theorem mem_edgeOrbit_self (d : D) : d ∈ C.edgeOrbit d := MulAction.mem_orbit_self d
+
 theorem mem_vertexOrbit_self (d : D) : d ∈ C.vertexOrbit d := MulAction.mem_orbit_self d
 
 /-- Every edge orbit has at most four chambers, explicitly `{d, s₀ d, s₂ d, s₀ (s₂ d)}`. -/
@@ -237,7 +249,9 @@ def IsBoundary₁ (d : D) : Prop := C.s₁ d = d
 def IsMirror (d : D) : Prop := C.s₂ d = d
 
 @[simp, grind =] theorem isBoundary₀_iff {d : D} : C.IsBoundary₀ d ↔ C.s₀ d = d := Iff.rfl
+
 @[simp, grind =] theorem isBoundary₁_iff {d : D} : C.IsBoundary₁ d ↔ C.s₁ d = d := Iff.rfl
+
 @[simp, grind =] theorem isMirror_iff {d : D} : C.IsMirror d ↔ C.s₂ d = d := Iff.rfl
 
 end Basic
@@ -269,8 +283,10 @@ instance instFunLike : FunLike (ChamberHom C₁ C₂) D₁ D₂ where
 
 @[simp, grind =] theorem map_s₀ (f : ChamberHom C₁ C₂) (d : D₁) :
     f (C₁.s₀ d) = C₂.s₀ (f d) := f.map_s₀' d
+
 @[simp, grind =] theorem map_s₁ (f : ChamberHom C₁ C₂) (d : D₁) :
     f (C₁.s₁ d) = C₂.s₁ (f d) := f.map_s₁' d
+
 @[simp, grind =] theorem map_s₂ (f : ChamberHom C₁ C₂) (d : D₁) :
     f (C₁.s₂ d) = C₂.s₂ (f d) := f.map_s₂' d
 
@@ -290,6 +306,7 @@ instance instFunLike : FunLike (ChamberHom C₁ C₂) D₁ D₂ where
 
 @[simp, grind =] theorem id_apply (C : ChamberComplex D₁) (d : D₁) :
     ChamberHom.id C d = d := rfl
+
 @[simp, grind =] theorem comp_apply (g : ChamberHom C₂ C₃) (f : ChamberHom C₁ C₂) (d : D₁) :
     g.comp f d = g (f d) := rfl
 
@@ -327,8 +344,10 @@ theorem ext {e₁ e₂ : ChamberEquiv C₁ C₂} (h : ∀ d, e₁ d = e₂ d) : 
 
 @[simp, grind =] theorem map_s₀ (e : ChamberEquiv C₁ C₂) (d : D₁) :
     e (C₁.s₀ d) = C₂.s₀ (e d) := e.map_s₀' d
+
 @[simp, grind =] theorem map_s₁ (e : ChamberEquiv C₁ C₂) (d : D₁) :
     e (C₁.s₁ d) = C₂.s₁ (e d) := e.map_s₁' d
+
 @[simp, grind =] theorem map_s₂ (e : ChamberEquiv C₁ C₂) (d : D₁) :
     e (C₁.s₂ d) = C₂.s₂ (e d) := e.map_s₂' d
 
@@ -371,10 +390,13 @@ theorem ext {e₁ e₂ : ChamberEquiv C₁ C₂} (h : ∀ d, e₁ d = e₂ d) : 
 
 @[simp, grind =] theorem refl_apply (C : ChamberComplex D₁) (d : D₁) :
     ChamberEquiv.refl C d = d := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : ChamberEquiv C₁ C₂) (d : D₁) :
     e.symm (e d) = d := e.left_inv d
+
 @[simp, grind =] theorem apply_symm_apply (e : ChamberEquiv C₁ C₂) (d : D₂) :
     e (e.symm d) = d := e.right_inv d
+
 @[simp, grind =] theorem trans_apply (e₁ : ChamberEquiv C₁ C₂) (e₂ : ChamberEquiv C₂ C₃)
     (d : D₁) : (e₁.trans e₂) d = e₂ (e₁ d) := rfl
 
@@ -592,12 +614,16 @@ theorem ext {e₁ e₂ : DelaneyEquiv 𝒟₁ 𝒟₂} (h : ∀ d, e₁ d = e₂
 
 @[simp, grind =] theorem map_s₀ (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     e (𝒟₁.s₀ d) = 𝒟₂.s₀ (e d) := e.toChamberEquiv.map_s₀ d
+
 @[simp, grind =] theorem map_s₁ (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     e (𝒟₁.s₁ d) = 𝒟₂.s₁ (e d) := e.toChamberEquiv.map_s₁ d
+
 @[simp, grind =] theorem map_s₂ (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     e (𝒟₁.s₂ d) = 𝒟₂.s₂ (e d) := e.toChamberEquiv.map_s₂ d
+
 @[simp, grind =] theorem map_m₀₁ (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     𝒟₂.m₀₁ (e d) = 𝒟₁.m₀₁ d := e.map_m₀₁' d
+
 @[simp, grind =] theorem map_m₁₂ (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     𝒟₂.m₁₂ (e d) = 𝒟₁.m₁₂ d := e.map_m₁₂' d
 
@@ -627,10 +653,13 @@ theorem ext {e₁ e₂ : DelaneyEquiv 𝒟₁ 𝒟₂} (h : ∀ d, e₁ d = e₂
 
 @[simp, grind =] theorem refl_apply (𝒟 : DelaneySymbol D₁) (d : D₁) :
     DelaneyEquiv.refl 𝒟 d = d := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₁) :
     e.symm (e d) = d := e.left_inv d
+
 @[simp, grind =] theorem apply_symm_apply (e : DelaneyEquiv 𝒟₁ 𝒟₂) (d : D₂) :
     e (e.symm d) = d := e.right_inv d
+
 @[simp, grind =] theorem trans_apply (e₁ : DelaneyEquiv 𝒟₁ 𝒟₂) (e₂ : DelaneyEquiv 𝒟₂ 𝒟₃)
     (d : D₁) : (e₁.trans e₂) d = e₂ (e₁ d) := rfl
 

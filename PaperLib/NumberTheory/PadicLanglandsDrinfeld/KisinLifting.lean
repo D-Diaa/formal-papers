@@ -42,14 +42,19 @@ section Ad0Instances
 variable {G k : Type*} [Group G] [CommRing k] {ρ₀ : G →* GL (Fin 2) k}
 
 instance : Zero (Ad0Rep ρ₀) := ⟨⟨0, Matrix.trace_zero _ _⟩⟩
+
 instance : Add (Ad0Rep ρ₀) :=
   ⟨fun X Y ↦ ⟨X.val + Y.val, by rw [Matrix.trace_add, X.trace_eq_zero, Y.trace_eq_zero, add_zero]⟩⟩
+
 instance : Neg (Ad0Rep ρ₀) :=
   ⟨fun X ↦ ⟨-X.val, by rw [Matrix.trace_neg, X.trace_eq_zero, neg_zero]⟩⟩
+
 instance : Sub (Ad0Rep ρ₀) :=
   ⟨fun X Y ↦ ⟨X.val - Y.val, by rw [Matrix.trace_sub, X.trace_eq_zero, Y.trace_eq_zero, sub_zero]⟩⟩
+
 instance : SMul ℕ (Ad0Rep ρ₀) :=
   ⟨fun n X ↦ ⟨n • X.val, by rw [Matrix.trace_smul, X.trace_eq_zero, smul_zero]⟩⟩
+
 instance : SMul ℤ (Ad0Rep ρ₀) :=
   ⟨fun n X ↦ ⟨n • X.val, by rw [Matrix.trace_smul, X.trace_eq_zero, smul_zero]⟩⟩
 
@@ -58,8 +63,11 @@ instance : AddCommGroup (Ad0Rep ρ₀) :=
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp] lemma Ad0Rep.val_zero : (0 : Ad0Rep ρ₀).val = 0 := rfl
+
 @[simp] lemma Ad0Rep.val_add (X Y : Ad0Rep ρ₀) : (X + Y).val = X.val + Y.val := rfl
+
 @[simp] lemma Ad0Rep.val_sub (X Y : Ad0Rep ρ₀) : (X - Y).val = X.val - Y.val := rfl
+
 @[simp] lemma Ad0Rep.val_neg (X : Ad0Rep ρ₀) : (-X).val = -X.val := rfl
 
 instance : Module k (Ad0Rep ρ₀) where
@@ -101,7 +109,9 @@ instance : SMulCommClass G k (Ad0Rep ρ₀) :=
     simp only [Ad0Rep.val_smul_group, Ad0Rep.val_smul_ring, Matrix.mul_smul, Matrix.smul_mul])⟩
 
 instance : TopologicalSpace (Ad0Rep ρ₀) := ⊥
+
 instance : DiscreteTopology (Ad0Rep ρ₀) := ⟨rfl⟩
+
 instance : IsTopologicalAddGroup (Ad0Rep ρ₀) := inferInstance
 
 instance [Finite k] : Finite (Ad0Rep ρ₀) :=

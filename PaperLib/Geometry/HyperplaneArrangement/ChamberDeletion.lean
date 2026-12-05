@@ -70,14 +70,17 @@ theorem restrictPoint_eq_mk {H H' : ℙ K (Dual K V)} (hne : H' ≠ H) :
 theorem rep_ne_zero_of_mem_centralComplement {A : Finset (ℙ K (Dual K V))}
     {H : ℙ K (Dual K V)} (hH : H ∈ A) {x : V} (hx : x ∈ centralComplement A) : H.rep x ≠ 0 :=
   mem_hyperplane_iff_rep.not.mp (hx H hH)
+
 theorem smul_mem_centralComplement {A : Finset (ℙ K (Dual K V))} {s : K} (hs : s ≠ 0) {x : V}
     (hx : x ∈ centralComplement A) : s • x ∈ centralComplement A := fun H hH hm ↦ by
   rw [mem_hyperplane_iff_rep, map_smul, smul_eq_mul, mul_eq_zero] at hm
   exact hm.elim hs (rep_ne_zero_of_mem_centralComplement hH hx)
+
 theorem smul_mem_centralComplement_iff {A : Finset (ℙ K (Dual K V))} {s : K}
     (hs : s ≠ 0) {x : V} : s • x ∈ centralComplement A ↔ x ∈ centralComplement A :=
   ⟨fun h ↦ by simpa [inv_smul_smul₀ hs] using smul_mem_centralComplement (inv_ne_zero hs) h,
     smul_mem_centralComplement hs⟩
+
 theorem mem_centralComplement_erase_of_restrictCentral [DecidableEq (ℙ K (Dual K V))]
     {A : Finset (ℙ K (Dual K V))} {H₀ : ℙ K (Dual K V)} {x₀ : ↥(hyperplane H₀)}
     (hx₀ : x₀ ∈ centralComplement (restrictCentral A H₀)) :
@@ -85,6 +88,7 @@ theorem mem_centralComplement_erase_of_restrictCentral [DecidableEq (ℙ K (Dual
   obtain ⟨hne, hHA⟩ := Finset.mem_erase.mp hH
   exact hx₀ (restrictPoint hne) (mem_restrictCentral_iff.mpr ⟨H, hHA, hne, rfl⟩)
     (by simpa [hyperplane_restrictPoint] using hm)
+
 theorem mem_centralComplement_restrictCentral_of_mem [DecidableEq (ℙ K (Dual K V))]
     {A : Finset (ℙ K (Dual K V))} {H₀ : ℙ K (Dual K V)} {x₀ : V}
     (hx₀A : x₀ ∈ centralComplement (A.erase H₀)) (hx₀H : x₀ ∈ hyperplane H₀) :
@@ -109,28 +113,37 @@ theorem add_smul_mem_centralComplement [DecidableEq (ℙ K (Dual K V))] [Decidab
 /-- The reciprocal-product function `x ↦ ∏ H ∈ S, (H.rep x)⁻¹` on `centralComplement A`. -/
 noncomputable def aomotoGen (A S : Finset (ℙ K (Dual K V))) : centralComplement A → K :=
   fun x ↦ ∏ H ∈ S, (H.rep x.1)⁻¹
+
 lemma aomotoGen_def (A S : Finset (ℙ K (Dual K V))) :
     aomotoGen A S = fun x ↦ ∏ H ∈ S, (H.rep x.1)⁻¹ := by rfl
+
 @[simp, grind =] theorem aomotoGen_apply (A S : Finset (ℙ K (Dual K V)))
     (x : centralComplement A) : aomotoGen A S x = ∏ H ∈ S, (H.rep x.1)⁻¹ := by rfl
+
 @[simp] theorem aomotoGen_empty (A : Finset (ℙ K (Dual K V))) : aomotoGen A ∅ = 1 := by ext x; simp
+
 @[simp] theorem aomotoGen_singleton (A : Finset (ℙ K (Dual K V))) (H : ℙ K (Dual K V)) :
     aomotoGen A {H} = fun x ↦ (H.rep x.1)⁻¹ := by ext x; simp
+
 theorem aomotoGen_insert [DecidableEq (ℙ K (Dual K V))] (A S : Finset (ℙ K (Dual K V)))
     {H : ℙ K (Dual K V)} (hH : H ∉ S) :
     aomotoGen A (insert H S) = fun x ↦ (H.rep x.1)⁻¹ * aomotoGen A S x := by
   ext x; simp [Finset.prod_insert hH]
+
 theorem aomotoGen_smul (A S : Finset (ℙ K (Dual K V))) {s : K} (hs : s ≠ 0)
     (x : centralComplement A) :
     aomotoGen A S ⟨s • x.1, smul_mem_centralComplement hs x.2⟩ =
       s ^ (-(S.card : ℤ)) * aomotoGen A S x := by
   simp only [aomotoGen_apply, map_smul, smul_eq_mul, mul_inv, Finset.prod_mul_distrib,
     Finset.prod_const, inv_pow, zpow_neg, zpow_natCast]
+
 /-- The reciprocal-product function `x ↦ ∏ j ∈ S, (α j x)⁻¹` associated with `α : ι → Dual K V`. -/
 def aomotoGenOfForm {ι : Type*} (α : ι → Dual K V) (S : Finset ι) (x : V) : K :=
   ∏ j ∈ S, (α j x)⁻¹
+
 lemma aomotoGenOfForm_def {ι : Type*} (α : ι → Dual K V) (S : Finset ι) :
     aomotoGenOfForm α S = fun x ↦ ∏ j ∈ S, (α j x)⁻¹ := by rfl
+
 @[simp, grind =] theorem aomotoGenOfForm_apply {ι : Type*} (α : ι → Dual K V) (S : Finset ι)
     (x : V) : aomotoGenOfForm α S x = ∏ j ∈ S, (α j x)⁻¹ := by rfl
 
@@ -141,19 +154,23 @@ noncomputable def aomotoSpace (A : Finset (ℙ K (Dual K V))) :
     Submodule K (centralComplement A → K) :=
   Submodule.span K { f : centralComplement A → K |
     ∃ S ⊆ A, LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep) ∧ f = aomotoGen A S }
+
 lemma aomotoSpace_def (A : Finset (ℙ K (Dual K V))) :
     aomotoSpace A = Submodule.span K { f : centralComplement A → K |
       ∃ S ⊆ A, LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep) ∧
         f = aomotoGen A S } := by rfl
+
 /-- Every generator `aomotoGen A S` for a linearly independent `S ⊆ A` lies in `aomotoSpace A`. -/
 theorem aomotoGen_mem_aomotoSpace {A S : Finset (ℙ K (Dual K V))} (hS : S ⊆ A)
     (hli : LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep)) :
     aomotoGen A S ∈ aomotoSpace A := Submodule.subset_span ⟨S, hS, hli, rfl⟩
+
 /-- The constant function `1` belongs to `aomotoSpace A`. -/
 theorem one_mem_aomotoSpace (A : Finset (ℙ K (Dual K V))) :
     (1 : centralComplement A → K) ∈ aomotoSpace A := by
   simpa using aomotoGen_mem_aomotoSpace (A := A) (S := ∅) (Finset.empty_subset A)
     linearIndependent_empty_type
+
 /-- For every `H ∈ A`, the single-hyperplane reciprocal `x ↦ (H.rep x)⁻¹` lies in
 `aomotoSpace A`. -/
 theorem inv_mem_aomotoSpace {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)} (hH : H ∈ A) :
@@ -327,6 +344,7 @@ theorem exists_mem_hyperplane_mem_centralComplement_erase [Field K] [Infinite K]
   refine ⟨y₀.1, y₀.2, fun H hHA hne hm ↦ hy₀ (restrictPoint hne)
     (mem_restrictCentral_iff.mpr ⟨H, hHA, hne, rfl⟩) ?_⟩
   simpa [hyperplane_restrictPoint] using hm
+
 /-- Set-level variant of `exists_mem_hyperplane_mem_centralComplement_erase` using `A.erase H₀`. -/
 theorem exists_mem_hyperplane_inter_centralComplement_erase [Field K] [Infinite K]
     [AddCommGroup V] [Module K V] [DecidableEq (ℙ K (Dual K V))]
@@ -396,6 +414,7 @@ variable {K V : Type*} [Field K] [LinearOrder K] [AddCommGroup V] [Module K V]
 /-- A chamber `G : Chamber A` is *split* by `H₀` when `G` intersects `hyperplane H₀`. -/
 def IsSplitBy (H₀ : ℙ K (Dual K V)) {A : Finset (ℙ K (Dual K V))} (G : Chamber A) : Prop :=
   ∃ x₀ ∈ G, x₀ ∈ hyperplane H₀
+
 lemma isSplitBy_def (H₀ : ℙ K (Dual K V)) {A : Finset (ℙ K (Dual K V))} (G : Chamber A) :
     IsSplitBy H₀ G ↔ ∃ x₀ ∈ G, x₀ ∈ hyperplane H₀ := by rfl
 end ChamberDef
@@ -602,15 +621,19 @@ def IsCircuit (C : Finset (ℙ K (Dual K V))) : Prop :=
   ¬ LinearIndependent K (fun H : C ↦ (H : ℙ K (Dual K V)).rep) ∧
   ∀ ⦃S : Finset (ℙ K (Dual K V))⦄, S ⊂ C →
     LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep)
+
 lemma isCircuit_def (C : Finset (ℙ K (Dual K V))) :
     IsCircuit C ↔ ¬ LinearIndependent K (fun H : C ↦ (H : ℙ K (Dual K V)).rep) ∧
       ∀ ⦃S : Finset (ℙ K (Dual K V))⦄, S ⊂ C →
         LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep) := by rfl
+
 theorem IsCircuit.not_linearIndependent {C : Finset (ℙ K (Dual K V))} (hC : IsCircuit C) :
     ¬ LinearIndependent K (fun H : C ↦ (H : ℙ K (Dual K V)).rep) := ((isCircuit_def C).mp hC).1
+
 theorem IsCircuit.linearIndependent_of_ssubset {C : Finset (ℙ K (Dual K V))} (hC : IsCircuit C)
     {S : Finset (ℙ K (Dual K V))} (hSC : S ⊂ C) :
     LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep) := ((isCircuit_def C).mp hC).2 hSC
+
 theorem isCircuit_iff_erase [DecidableEq (ℙ K (Dual K V))] {C : Finset (ℙ K (Dual K V))} :
     IsCircuit C ↔ ¬ LinearIndependent K (fun H : C ↦ (H : ℙ K (Dual K V)).rep) ∧
       ∀ H ∈ C, LinearIndependent K (fun J : C.erase H ↦ (J : ℙ K (Dual K V)).rep) := by
@@ -619,14 +642,17 @@ theorem isCircuit_iff_erase [DecidableEq (ℙ K (Dual K V))] {C : Finset (ℙ K 
   obtain ⟨H, hHC, hHS⟩ := Finset.exists_of_ssubset hS
   exact (h H hHC).comp (fun x : S ↦ ⟨x.1, Finset.subset_erase.mpr ⟨hS.subset, hHS⟩ x.2⟩)
     (fun _ _ heq ↦ Subtype.ext (congrArg (fun z : C.erase H ↦ z.1) heq))
+
 theorem IsCircuit.nonempty {C : Finset (ℙ K (Dual K V))} (hC : IsCircuit C) : C.Nonempty :=
   Finset.nonempty_iff_ne_empty.mpr fun h0 ↦ hC.1 (by subst h0; exact linearIndependent_empty_type)
+
 theorem IsCircuit.two_le_card {C : Finset (ℙ K (Dual K V))} (hC : IsCircuit C) : 2 ≤ C.card := by
   by_contra hlt
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (by omega : C.card ≤ 1) with h0 | h1
   · rw [Finset.card_eq_zero] at h0; subst h0; exact hC.1 linearIndependent_empty_type
   · obtain ⟨H, rfl⟩ := Finset.card_eq_one.mp h1
     exact hC.1 (linearIndependent_unique_iff.mpr (by simp [Projectivization.rep_ne_zero]))
+
 theorem exists_circuit_subset_of_not_linearIndependent {S : Finset (ℙ K (Dual K V))}
     (h : ¬ LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep)) :
     ∃ C ⊆ S, IsCircuit C := by
@@ -640,6 +666,7 @@ theorem exists_circuit_subset_of_not_linearIndependent {S : Finset (ℙ K (Dual 
   exact absurd (hCmin T (Finset.mem_filter.mpr
     ⟨Finset.mem_powerset.mpr (hTC.subset.trans (Finset.mem_powerset.mp hCS)), hTdep⟩))
     (not_le_of_gt (Finset.card_lt_card hTC))
+
 theorem IsCircuit.exists_relation {C : Finset (ℙ K (Dual K V))} (hC : IsCircuit C) :
     ∃ c : ℙ K (Dual K V) → K, (∀ H ∈ C, c H ≠ 0) ∧ ∑ H ∈ C, c H • H.rep = 0 := by
   classical
@@ -666,30 +693,37 @@ with respect to `ord`. -/
 noncomputable def brokenCircuit (ord : LinearOrder (ℙ K (Dual K V)))
     {C : Finset (ℙ K (Dual K V))} (hC : C.Nonempty) : Finset (ℙ K (Dual K V)) :=
   @Finset.erase _ ord.toDecidableEq C (@Finset.min' _ ord C hC)
+
 lemma brokenCircuit_def (ord : LinearOrder (ℙ K (Dual K V)))
     {C : Finset (ℙ K (Dual K V))} (hC : C.Nonempty) :
     brokenCircuit ord hC = @Finset.erase _ ord.toDecidableEq C (@Finset.min' _ ord C hC) := by rfl
+
 /-- Predicate that `B` is a broken circuit of `A` with respect to `ord`. -/
 def IsBrokenCircuit (ord : LinearOrder (ℙ K (Dual K V))) (A B : Finset (ℙ K (Dual K V))) : Prop :=
   ∃ C ⊆ A, ∃ hC : IsCircuit C, B = brokenCircuit ord hC.nonempty
+
 lemma isBrokenCircuit_def (ord : LinearOrder (ℙ K (Dual K V))) (A B : Finset (ℙ K (Dual K V))) :
     IsBrokenCircuit ord A B ↔ ∃ C ⊆ A, ∃ hC : IsCircuit C, B = brokenCircuit ord hC.nonempty := by
   rfl
+
 /-- The finite set of *no-broken-circuit (NBC)* subsets of `A` relative to `ord`. -/
 noncomputable def nbcSets (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V))) :
     Finset (Finset (ℙ K (Dual K V))) := by
   classical exact A.powerset.filter fun S ↦
     ∀ C ⊆ A, ∀ hC : IsCircuit C, ¬ brokenCircuit ord hC.nonempty ⊆ S
+
 lemma nbcSets_def (ord : LinearOrder (ℙ K (Dual K V))) (A : Finset (ℙ K (Dual K V)))
     [DecidablePred fun S ↦ ∀ C ⊆ A, ∀ hC : IsCircuit C, ¬ brokenCircuit ord hC.nonempty ⊆ S] :
     nbcSets ord A = A.powerset.filter fun S ↦
       ∀ C ⊆ A, ∀ hC : IsCircuit C, ¬ brokenCircuit ord hC.nonempty ⊆ S := by
   classical ext S; simp [nbcSets]
+
 @[simp, grind =] theorem mem_nbcSets_iff (ord : LinearOrder (ℙ K (Dual K V)))
     {A S : Finset (ℙ K (Dual K V))} :
     S ∈ nbcSets ord A ↔
       S ⊆ A ∧ ∀ C ⊆ A, ∀ hC : IsCircuit C, ¬ brokenCircuit ord hC.nonempty ⊆ S := by
   classical simp [nbcSets]
+
 theorem linearIndependent_of_mem_nbcSets {ord : LinearOrder (ℙ K (Dual K V))}
     {A S : Finset (ℙ K (Dual K V))} (hS : S ∈ nbcSets ord A) :
     LinearIndependent K (fun H : S ↦ (H : ℙ K (Dual K V)).rep) := by
@@ -697,12 +731,14 @@ theorem linearIndependent_of_mem_nbcSets {ord : LinearOrder (ℙ K (Dual K V))}
   obtain ⟨hSA, hnbc⟩ := (mem_nbcSets_iff ord).mp hS; by_contra hdep
   obtain ⟨C, hCS, hC⟩ := exists_circuit_subset_of_not_linearIndependent hdep
   exact hnbc C (hCS.trans hSA) hC ((Finset.erase_subset _ _).trans hCS)
+
 theorem nbcSets_subset_of_subset {ord : LinearOrder (ℙ K (Dual K V))}
     {A S T : Finset (ℙ K (Dual K V))} (hTS : T ⊆ S) (hS : S ∈ nbcSets ord A) :
     T ∈ nbcSets ord A := by
   obtain ⟨hSA, hnbc⟩ := (mem_nbcSets_iff ord).mp hS
   exact (mem_nbcSets_iff ord).mpr
     ⟨hTS.trans hSA, fun C hCA hC hsub ↦ hnbc C hCA hC (hsub.trans hTS)⟩
+
 @[simp] theorem nbcSets_empty (ord : LinearOrder (ℙ K (Dual K V))) :
     nbcSets ord (∅ : Finset (ℙ K (Dual K V))) = {∅} := by
   ext S; simp only [mem_nbcSets_iff, Finset.subset_empty, Finset.mem_singleton]
@@ -879,6 +915,7 @@ theorem finiteDimensional_aomotoSpace (A : Finset (ℙ K (Dual K V))) :
   let ord : LinearOrder (ℙ K (Dual K V)) := linearOrderOfSTO WellOrderingRel
   rw [← span_aomotoGen_nbcSets_eq_aomotoSpace ord A]
   exact Module.Finite.span_of_finite K ((Finset.finite_toSet (nbcSets ord A)).image _)
+
 instance instModuleFiniteAomotoSpace (A : Finset (ℙ K (Dual K V))) :
     Module.Finite K (aomotoSpace A) := finiteDimensional_aomotoSpace A
 

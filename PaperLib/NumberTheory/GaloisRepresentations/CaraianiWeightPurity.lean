@@ -512,6 +512,7 @@ theorem jordanFiltrationStep_map_shift {K : Type*} [Field K] (m : ℕ) (r : ℤ)
     simp only [jordanBasisWeight] at hj ⊢
     omega
   · simp only [h, ↓reduceDIte]
+
 private lemma jordanFiltration_quotient_eq_zero_iff {K : Type*} [Field K] {m : ℕ} {r : ℤ}
     (x : jordanFiltrationStep K m r) :
     (Submodule.Quotient.mk x : jordanFiltrationStep K m r ⧸
@@ -631,6 +632,7 @@ theorem WeilWeightScale.wt_inv {K : Type*} [Field K] (S : WeilWeightScale K) (a 
 @[scoped simp]
 theorem WeilWeightScale.wt_qUnit {K : Type*} [Field K] (S : WeilWeightScale K) :
     S.wt S.qUnit = 2 := S.wt_q
+
 private lemma WeilWeightScale.wt_pow {K : Type*} [Field K] (S : WeilWeightScale K) (a : Kˣ) :
     ∀ n : ℕ, S.wt (a ^ n) = (n : ℤ) * S.wt a
   | 0 => by
@@ -640,11 +642,13 @@ private lemma WeilWeightScale.wt_pow {K : Type*} [Field K] (S : WeilWeightScale 
     rw [pow_succ', S.wt_mul, S.wt_pow a n]
     push_cast
     ring
+
 /-- Weight of `qUnit ^ n * a` shifts `S.wt a` upward by `2 * n`. -/
 theorem WeilWeightScale.wt_qUnit_pow_mul {K : Type*} [Field K] (S : WeilWeightScale K) (n : ℕ)
     (a : Kˣ) : S.wt (S.qUnit ^ n * a) = 2 * (n : ℤ) + S.wt a := by
   rw [S.wt_mul, S.wt_pow, S.wt_qUnit]
   ring
+
 /-- Canonical `p`-adic Weil weight scale on `ℚ` (`qUnit = p` and `wt u = 2 * padicValRat p u`). -/
 noncomputable def padicWeilWeightScale (p : ℕ) [Fact (Nat.Prime p)] : WeilWeightScale ℚ where
   qUnit := Units.mk0 (p : ℚ) (Nat.cast_ne_zero.mpr (Fact.out : Nat.Prime p).ne_zero)
@@ -658,8 +662,10 @@ noncomputable def padicWeilWeightScale (p : ℕ) [Fact (Nat.Prime p)] : WeilWeig
     change 2 * padicValRat p (p : ℚ) = 2
     rw [padicValRat.self (Fact.out : Nat.Prime p).one_lt]
     ring
+
 /-- Concrete `2`-adic Weil weight scale on `ℚ` with `qUnit = 2`, `wt 2 = 2`, and `wt 1 = 0`. -/
 noncomputable def twoPowerScale : WeilWeightScale ℚ := @padicWeilWeightScale 2 ⟨Nat.prime_two⟩
+
 @[scoped simp]
 theorem twoPowerScale_qUnit_val : (twoPowerScale.qUnit : ℚ) = 2 := rfl
 
@@ -668,9 +674,11 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- Local Weil-Deligne commutation relation `Φ ∘ N = q • (N ∘ Φ)`. -/
 def IsFrobeniusMonodromyPair (S : WeilWeightScale K) (Φ N : V →ₗ[K] V) : Prop :=
   Φ.comp N = (S.qUnit : K) • (N.comp Φ)
+
 private lemma IsFrobeniusMonodromyPair.apply_eq {S : WeilWeightScale K} {Φ N : V →ₗ[K] V}
     (hΦN : IsFrobeniusMonodromyPair S Φ N) (v : V) : Φ (N v) = (S.qUnit : K) • N (Φ v) :=
   LinearMap.congr_fun hΦN v
+
 /-- Every Frobenius-monodromy pair `(Φ, N)` with `N ∘ N = 0` leaves `twoStepMonodromyFiltration`
 invariant under `Φ`. -/
 theorem IsFrobeniusMonodromyPair.twoStep_invariant {S : WeilWeightScale K} {Φ N : V →ₗ[K] V}
@@ -710,12 +718,14 @@ theorem monodromy_shifts_eigenweight_by_two (S : WeilWeightScale K) (Φ N : V �
 /-- The Frobenius Weil-weight `w` subspace of `V`, as the supremum of weight-`w` `Φ`-eigenspaces. -/
 def weightSubspace (S : WeilWeightScale K) (Φ : V →ₗ[K] V) (w : ℤ) : Submodule K V :=
   ⨆ (α : Kˣ) (_ : S.wt α = w), Module.End.eigenspace Φ (α : K)
+
 /-- Any `Φ`-eigenvector of eigenvalue `α : Kˣ` with `S.wt α = w` lies in `weightSubspace S Φ w`. -/
 theorem mem_weightSubspace_of_eigenvector (S : WeilWeightScale K) (Φ : V →ₗ[K] V)
     {α : Kˣ} {w : ℤ} (hwt : S.wt α = w) {v : V} (hv : Φ v = (α : K) • v) :
     v ∈ weightSubspace S Φ w :=
   Submodule.mem_iSup_of_mem α
     (Submodule.mem_iSup_of_mem hwt (Module.End.mem_eigenspace_iff.mpr hv))
+
 private lemma eq_zero_of_sum_eigenvectors_ne_eigenvalue :
     ∀ (n : ℕ) (Φ : V →ₗ[K] V) (u : V) (lam : K) (μ : Fin n → K) (x : Fin n → V),
       u = ∑ i : Fin n, x i → Φ u = lam • u →
@@ -859,8 +869,10 @@ theorem PureJordanDecomposition.intertwine_monodromy_pow {S : WeilWeightScale K}
 private def blockSingle {B : ℕ} {L : Fin B → ℕ} (b : Fin B) (j : Fin (L b)) (c : K) :
     (b' : Fin B) → Fin (L b') → K :=
   fun b' j' ↦ if hb : b' = b then if hb ▸ j' = j then c else 0 else 0
+
 private lemma blockSingle_self {B : ℕ} {L : Fin B → ℕ} (b : Fin B) (j : Fin (L b)) (c : K) :
     blockSingle b j c b j = c := by simp [blockSingle]
+
 private lemma blockSingle_of_ne {B : ℕ} {L : Fin B → ℕ} {b b' : Fin B}
     {j : Fin (L b)} {j' : Fin (L b')} (c : K)
     (hne : (⟨b', j'⟩ : (x : Fin B) × Fin (L x)) ≠ ⟨b, j⟩) : blockSingle b j c b' j' = 0 := by
@@ -870,6 +882,7 @@ private lemma blockSingle_of_ne {B : ℕ} {L : Fin B → ℕ} {b b' : Fin B}
     have hj : j' ≠ j := fun h ↦ hne (congrArg (Sigma.mk b') h)
     simp only [↓reduceDIte, hj, ↓reduceIte]
   · simp only [hb, ↓reduceDIte]
+
 private lemma sum_blockSingle_eq {B : ℕ} {L : Fin B → ℕ} (f : (b : Fin B) → Fin (L b) → K) :
     (∑ p : (b : Fin B) × Fin (L b), blockSingle p.1 p.2 (f p.1 p.2)) = f := by
   ext b j
@@ -878,6 +891,7 @@ private lemma sum_blockSingle_eq {B : ℕ} {L : Fin B → ℕ} (f : (b : Fin B) 
   · exact blockSingle_self b j (f b j)
   · exact fun p _ hp ↦ blockSingle_of_ne (f p.1 p.2) hp.symm
   · exact fun hnot ↦ absurd (Finset.mem_univ _) hnot
+
 private def sigmaSubtypeEquiv {α : Type*} {β : α → Type*} (P : (a : α) × β a → Prop) :
     {p : (a : α) × β a // P p} ≃ (a : α) × {b : β a // P ⟨a, b⟩} where
   toFun p := ⟨p.1.1, ⟨p.1.2, p.2⟩⟩
@@ -1021,6 +1035,7 @@ private lemma card_block_weight_indicator (m : ℕ) (w : ℤ) (r : ℕ) :
     refine Fintype.card_eq_zero_iff.mpr ⟨fun ⟨j, hj⟩ ↦ ?_⟩
     have := j.2
     omega
+
 private lemma indicator_step_two {m : ℕ} (hm : 0 < m) (r : ℕ) :
     (if r + 1 ≤ m ∧ (m - 1 - r) % 2 = 0 then 1 else 0) =
       (if (r + 2) + 1 ≤ m ∧ (m - 1 - (r + 2)) % 2 = 0 then 1 else 0) +
@@ -1060,6 +1075,7 @@ theorem PureJordanDecomposition.finrank_weightSubspace_sub_step_two {S : WeilWei
     exact Finset.sum_congr rfl fun b _ ↦ indicator_step_two (D.blockLen_pos b) r
   rw [hsplit, Nat.add_sub_cancel_left, Fintype.card_subtype]
   simp
+
 private lemma sum_sub_k_eq_sum_block_counts {B : ℕ} (L : Fin B → ℕ) (k M : ℕ)
     (hM : ∀ b : Fin B, L b < M) :
     (∑ b : Fin B, (L b - k)) =
@@ -1148,6 +1164,7 @@ theorem zeroMonodromyFiltration_invariant {K V : Type*} [Field K] [AddCommGroup 
 /-- Concrete Steinberg Frobenius `Φ = diag(2, 1)` on `Fin 2 → ℚ`. -/
 def steinbergFrobenius : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) :=
   Matrix.toLin' (Matrix.of ![![(2 : ℚ), 0], ![0, 1]])
+
 private lemma steinbergFrobenius_apply (v : Fin 2 → ℚ) :
     steinbergFrobenius v = ![2 * v 0, v 1] := by
   ext i
@@ -1158,6 +1175,7 @@ private lemma steinbergFrobenius_apply (v : Fin 2 → ℚ) :
 /-- Concrete Steinberg monodromy operator `N = ![![0, 1], ![0, 0]]` on `Fin 2 → ℚ`. -/
 def steinbergMonodromyOperator : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) :=
   Matrix.toLin' (Matrix.of ![![(0 : ℚ), 1], ![0, 0]])
+
 private lemma steinbergMonodromy_apply (v : Fin 2 → ℚ) :
     steinbergMonodromyOperator v = ![v 1, 0] := by
   ext i
@@ -1212,6 +1230,7 @@ noncomputable def steinbergPureJordanDecomposition :
     fin_cases j
     · simp [twoPowerScale_qUnit_val]
     · simp
+
 private lemma steinberg_range_and_ker (w : Fin 2 → ℚ) :
     (w ∈ LinearMap.range steinbergMonodromyOperator ↔ w 1 = 0) ∧
       (w ∈ LinearMap.ker steinbergMonodromyOperator ↔ w 1 = 0) := by
@@ -1232,6 +1251,7 @@ private lemma steinberg_range_and_ker (w : Fin 2 → ℚ) :
     fin_cases j
     · rfl
     · rfl
+
 private lemma steinberg_zero_graded_eig {v : Fin 2 → ℚ} {u : ℚˣ} (hv : v ≠ 0)
     (hΦ : steinbergFrobenius v = (u : ℚ) • v) :
     let M0 := zeroMonodromyFiltration ℚ (Fin 2 → ℚ)
@@ -1409,13 +1429,16 @@ end SharpnessCounterexamples
 def ratSteinbergTwoFiltration :
     MonodromyFiltration ℚ (Fin 2 → ℚ) steinbergMonodromyOperator :=
   twoStepMonodromyFiltration steinbergMonodromyOperator steinbergMonodromy_properties.2.1
+
 /-- Concrete rank-three Jordan-chain monodromy filtration on `Fin 3 → ℚ`. -/
 def ratJordanThreeFiltration :
     MonodromyFiltration ℚ (Fin 3 → ℚ) (monodromyJordanShift ℚ 3) :=
   jordanChainMonodromyFiltration ℚ 3
+
 /-- Concrete `3`-adic Weil weight scale on `ℚ` with `qUnit = 3` and `wt(3) = 2`. -/
 noncomputable def threePowerScale : WeilWeightScale ℚ :=
   @padicWeilWeightScale 3 ⟨by decide⟩
+
 /-- Concrete rank-three weight-`0` unramified `PureJordanDecomposition` on `Fin 3 → ℚ`. -/
 noncomputable def unramifiedThreePureDecomposition :
     PureJordanDecomposition ℚ (Fin 3 → ℚ) twoPowerScale LinearMap.id 0 0 where

@@ -1047,9 +1047,12 @@ theorem hyperbolicGammaSymm_half {ω₁ ω₂ : ℂ} (h : (ω₁ / ω₂).im ≠
   linarith [show 0 < (g x).re from hxu.2, show (g x).re < 0 from hxv.2]
 
 private theorem star_I_eq : star (Complex.I : ℂ) = -Complex.I := by simp
+
 private theorem star_ofReal_eq (r : ℝ) : star (r : ℂ) = r := by simp
+
 private theorem star_exp_eq (w : ℂ) : star (Complex.exp w) = Complex.exp (star w) :=
   (Complex.exp_conj w).symm
+
 private theorem star_sin_eq (w : ℂ) : star (Complex.sin w) = Complex.sin (star w) :=
   (Complex.sin_conj w).symm
 

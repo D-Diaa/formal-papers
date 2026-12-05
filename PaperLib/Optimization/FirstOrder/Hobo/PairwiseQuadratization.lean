@@ -73,6 +73,7 @@ variable {V : Type*} [Fintype V]
 /-- Total excess multilinear degree potential `∑_{2 < |S|, c S ≠ 0} (|S| - 2)`. -/
 noncomputable def excessDegWeight (c : Finset V → ℝ) : ℕ := by
   classical exact ∑ S : Finset V, if 2 < S.card ∧ c S ≠ 0 then S.card - 2 else 0
+
 /-- Definitional expansion of `excessDegWeight`. -/
 theorem excessDegWeight_def [DecidableEq ℝ] (c : Finset V → ℝ) :
     excessDegWeight c = ∑ S : Finset V, if 2 < S.card ∧ c S ≠ 0 then S.card - 2 else 0 := by
@@ -111,11 +112,13 @@ def pairwiseSubstTerm {V : Type*} [DecidableEq V] (u v : V) (S : Finset V) :
   if u ∈ S ∧ v ∈ S ∧ 2 < S.card then
     insert none (((S.erase u).erase v).map ⟨Option.some, Option.some_injective V⟩)
   else S.map ⟨Option.some, Option.some_injective V⟩
+
 /-- Definitional expansion of `pairwiseSubstTerm`. -/
 theorem pairwiseSubstTerm_def {V : Type*} [DecidableEq V] (u v : V) (S : Finset V) :
     pairwiseSubstTerm u v S = if u ∈ S ∧ v ∈ S ∧ 2 < S.card then
       insert none (((S.erase u).erase v).map ⟨Option.some, Option.some_injective V⟩)
     else S.map ⟨Option.some, Option.some_injective V⟩ := by rfl
+
 /-- Applied expansion of `pairwiseSubstTerm`. -/
 @[grind =] lemma pairwiseSubstTerm_apply {V : Type*} [DecidableEq V] (u v : V)
     (S : Finset V) : pairwiseSubstTerm u v S = if u ∈ S ∧ v ∈ S ∧ 2 < S.card then
@@ -293,6 +296,7 @@ private lemma isMin_step_iff {V W : Type*} [Fintype V] [Fintype W]
 noncomputable def pairwiseSubstCoeffs {V : Type*} [Fintype V] [DecidableEq V] (u v : V)
     (c : Finset V → ℝ) (T : Finset (Option V)) : ℝ :=
   ∑ S ∈ Finset.univ.filter (fun S ↦ pairwiseSubstTerm u v S = T), c S
+
 /-- Definitional expansion of `pairwiseSubstCoeffs`. -/
 theorem pairwiseSubstCoeffs_def {V : Type*} [Fintype V] [DecidableEq V] (u v : V)
     (c : Finset V → ℝ) (T : Finset (Option V)) : pairwiseSubstCoeffs u v c T =
@@ -316,6 +320,7 @@ def rosenbergPairCoeffs {V : Type*} [DecidableEq V] (u v : V) (M : ℝ)
     (T : Finset (Option V)) : ℝ :=
   (if T = {some u, some v} then M else 0) + (if T = {some u, none} then -2 * M else 0) +
     (if T = {some v, none} then -2 * M else 0) + (if T = {none} then 3 * M else 0)
+
 /-- Definitional expansion of `rosenbergPairCoeffs`. -/
 theorem rosenbergPairCoeffs_def {V : Type*} [DecidableEq V] (u v : V) (M : ℝ)
     (T : Finset (Option V)) : rosenbergPairCoeffs u v M T =
@@ -346,10 +351,12 @@ theorem evalPseudoBoolean_rosenbergPairCoeffs {V : Type*} [Fintype V] [Decidable
 noncomputable def pairwiseBooleanStepCoeffs {V : Type*} [Fintype V] [DecidableEq V]
     (u v : V) (M : ℝ) (c : Finset V → ℝ) : Finset (Option V) → ℝ :=
   pairwiseSubstCoeffs u v c + rosenbergPairCoeffs u v M
+
 /-- Definitional expansion of `pairwiseBooleanStepCoeffs`. -/
 theorem pairwiseBooleanStepCoeffs_def {V : Type*} [Fintype V] [DecidableEq V] (u v : V)
     (M : ℝ) (c : Finset V → ℝ) : pairwiseBooleanStepCoeffs u v M c =
       pairwiseSubstCoeffs u v c + rosenbergPairCoeffs u v M := by rfl
+
 /-- Applied expansion of `pairwiseBooleanStepCoeffs`. -/
 @[grind =] lemma pairwiseBooleanStepCoeffs_apply {V : Type*} [Fintype V] [DecidableEq V]
     (u v : V) (M : ℝ) (c : Finset V → ℝ) (T : Finset (Option V)) :
@@ -456,10 +463,12 @@ section IsingPairwisePenalty
 /-- Quadratic two-ancilla Ising spin conjunction penalty on `(xu, xv, y, d) ∈ {-1, 1}^4`. -/
 def isingPairPenalty (xu xv y d : ℝ) : ℝ :=
   4 + xu + xv - y - 2 * d + xu * xv - xu * y - xv * y - 2 * xu * d - 2 * xv * d + 2 * y * d
+
 /-- Definitional expansion of `isingPairPenalty`. -/
 theorem isingPairPenalty_def (xu xv y d : ℝ) : isingPairPenalty xu xv y d =
     4 + xu + xv - y - 2 * d + xu * xv - xu * y - xv * y - 2 * xu * d - 2 * xv * d +
       2 * y * d := by rfl
+
 /-- Applied expansion of `isingPairPenalty`. -/
 @[grind =] lemma isingPairPenalty_apply (xu xv y d : ℝ) : isingPairPenalty xu xv y d =
     4 + xu + xv - y - 2 * d + xu * xv - xu * y - xv * y - 2 * xu * d - 2 * xv * d +
@@ -468,6 +477,7 @@ theorem isingPairPenalty_def (xu xv y d : ℝ) : isingPairPenalty xu xv y d =
 /-- Witness spin `d ∈ {-1, 1}` paired with `(xu, xv)` to attain `isingPairPenalty = 0`. -/
 noncomputable def isingPairWitnessD (xu xv : ℝ) : ℝ := by
   classical exact if xu = -1 ∧ xv = -1 then -1 else 1
+
 /-- Definitional expansion of `isingPairWitnessD`. -/
 theorem isingPairWitnessD_def [DecidableEq ℝ] (xu xv : ℝ) :
     isingPairWitnessD xu xv = if xu = -1 ∧ xv = -1 then -1 else 1 := by
@@ -527,6 +537,7 @@ def isingPairCoeffs {V : Type*} [DecidableEq V] (u v : V) (M : ℝ)
   (if T = {some (some u), some (some v)} then M else 0) +
   (if T = {some (some u), some none} then -2 * M else 0) +
   (if T = {some (some v), some none} then -2 * M else 0)
+
 /-- Definitional expansion of `isingPairCoeffs`. -/
 theorem isingPairCoeffs_def {V : Type*} [DecidableEq V] (u v : V) (M : ℝ)
     (T : Finset (Option (Option V))) : isingPairCoeffs u v M T =
@@ -570,6 +581,7 @@ noncomputable def isingSubstCoeffs {V : Type*} [Fintype V] [DecidableEq V] (u v 
     (J : Finset V → ℝ) (T : Finset (Option (Option V))) : ℝ :=
   ∑ S ∈ Finset.univ.filter (fun S ↦ (pairwiseSubstTerm u v S).map
     ⟨Option.map Option.some, Option.map_injective (Option.some_injective V)⟩ = T), J S
+
 /-- Definitional expansion of `isingSubstCoeffs`. -/
 theorem isingSubstCoeffs_def {V : Type*} [Fintype V] [DecidableEq V] (u v : V)
     (J : Finset V → ℝ) (T : Finset (Option (Option V))) : isingSubstCoeffs u v J T =
@@ -588,10 +600,12 @@ private lemma isingSubstCoeffs_eq_mapped {V : Type*} [Fintype V] [DecidableEq V]
 noncomputable def pairwiseIsingStepCoeffs {V : Type*} [Fintype V] [DecidableEq V]
     (u v : V) (M : ℝ) (J : Finset V → ℝ) : Finset (Option (Option V)) → ℝ :=
   isingSubstCoeffs u v J + isingPairCoeffs u v M
+
 /-- Definitional expansion of `pairwiseIsingStepCoeffs`. -/
 theorem pairwiseIsingStepCoeffs_def {V : Type*} [Fintype V] [DecidableEq V] (u v : V)
     (M : ℝ) (J : Finset V → ℝ) :
     pairwiseIsingStepCoeffs u v M J = isingSubstCoeffs u v J + isingPairCoeffs u v M := by rfl
+
 /-- Applied expansion of `pairwiseIsingStepCoeffs`. -/
 @[grind =] lemma pairwiseIsingStepCoeffs_apply {V : Type*} [Fintype V] [DecidableEq V]
     (u v : V) (M : ℝ) (J : Finset V → ℝ) (T : Finset (Option (Option V))) :
@@ -716,6 +730,7 @@ section IteratedQuadratization
 
 private def mapCoeffs {α β : Type*} (e : α ≃ β) (c : Finset α → ℝ)
     (T : Finset β) : ℝ := c (T.map e.symm.toEmbedding)
+
 private lemma sum_finset_map_equiv {α β M : Type*} [Fintype α] [Fintype β] [AddCommMonoid M]
     (e : α ≃ β) (g : Finset β → M) :
     (∑ T : Finset β, g T) = ∑ S : Finset α, g (S.map e.toEmbedding) := by
@@ -723,29 +738,36 @@ private lemma sum_finset_map_equiv {α β M : Type*} [Fintype α] [Fintype β] [
     (fun _ _ _ _ h ↦ Finset.map_injective e.toEmbedding h)
     (fun T _ ↦ ⟨T.map e.symm.toEmbedding, Finset.mem_univ _, by ext b; simp⟩)
     (fun _ _ ↦ rfl)).symm
+
 private lemma map_equiv_symm_map {α β : Type*} (e : α ≃ β) (S : Finset α) :
     (S.map e.toEmbedding).map e.symm.toEmbedding = S := by ext a; simp
+
 private lemma evalPseudoBoolean_mapCoeffs {α β : Type*} [Fintype α] [Fintype β]
     (e : α ≃ β) (c : Finset α → ℝ) (y : β → ℝ) :
     evalPseudoBoolean (mapCoeffs e c) y = evalPseudoBoolean c (y ∘ e) := by
   classical rw [evalPseudoBoolean_def, sum_finset_map_equiv e, evalPseudoBoolean_def]
   exact Finset.sum_congr rfl fun S _ ↦ by
     rw [mapCoeffs, map_equiv_symm_map, Finset.prod_map]; rfl
+
 private lemma excessDegWeight_mapCoeffs {α β : Type*} [Fintype α] [Fintype β]
     (e : α ≃ β) (c : Finset α → ℝ) : excessDegWeight (mapCoeffs e c) = excessDegWeight c := by
   classical rw [excessDegWeight_def, sum_finset_map_equiv e, excessDegWeight_def]
   exact Finset.sum_congr rfl fun S _ ↦ by rw [mapCoeffs, map_equiv_symm_map, Finset.card_map]
+
 private lemma forall_comp_equiv_iff {α β : Type*} (e : α ≃ β) (P : ℝ → Prop) (y : β → ℝ) :
     (∀ a, P ((y ∘ e) a)) ↔ ∀ b, P (y b) :=
   ⟨fun h b ↦ e.apply_symm_apply b ▸ h (e.symm b), fun h a ↦ h (e a)⟩
+
 private lemma isBinaryVec_comp_equiv {α β : Type*} (e : α ≃ β) (y : β → ℝ) :
     IsBinaryVec (y ∘ e) ↔ IsBinaryVec y := by
   rw [isBinaryVec_iff, isBinaryVec_iff]
   exact forall_comp_equiv_iff e (fun t : ℝ ↦ t = 0 ∨ t = 1) y
+
 private lemma isIsingSpinVec_comp_equiv {α β : Type*} (e : α ≃ β) (w : β → ℝ) :
     IsIsingSpinVec (w ∘ e) ↔ IsIsingSpinVec w := by
   rw [isIsingSpinVec_iff, isIsingSpinVec_iff]
   exact forall_comp_equiv_iff e (fun t : ℝ ↦ t = 1 ∨ t = -1) w
+
 private lemma isMin_mapCoeffs_iff.{u} {α β : Type u} [Fintype α] [Fintype β]
     (e : α ≃ β) (P : ∀ {W : Type u}, (W → ℝ) → Prop)
     (hP : ∀ {X Y : Type u} (f : X ≃ Y) (z : Y → ℝ), P (z ∘ f) ↔ P z)
@@ -758,6 +780,7 @@ private lemma isMin_mapCoeffs_iff.{u} {α β : Type u} [Fintype α] [Fintype β]
       h (x' ∘ e.symm) ((hP e.symm x').mpr hx')
   · rw [evalPseudoBoolean_mapCoeffs, evalPseudoBoolean_mapCoeffs]
     exact h (y' ∘ e) ((hP e y').mpr hy')
+
 private def QuadStepWitness.{u} (P : ∀ {W : Type u}, (W → ℝ) → Prop)
     {V W : Type u} [Fintype V] [Fintype W] (c : Finset V → ℝ) (c' : Finset W → ℝ)
     (proj : V → W) (lift : (V → ℝ) → (W → ℝ)) : Prop :=
@@ -767,6 +790,7 @@ private def QuadStepWitness.{u} (P : ∀ {W : Type u}, (W → ℝ) → Prop)
   (∀ y, (P y ∧ ∀ y', P y' → evalPseudoBoolean c' y ≤ evalPseudoBoolean c' y') ↔
     (P (y ∘ proj) ∧ ∀ x', P x' → evalPseudoBoolean c (y ∘ proj) ≤ evalPseudoBoolean c x') ∧
     y = lift (y ∘ proj))
+
 private lemma quadStepWitness_comp_equiv.{u} (P : ∀ {W : Type u}, (W → ℝ) → Prop)
     (hP_eq : ∀ {α β : Type u} (e : α ≃ β) (y : β → ℝ), P (y ∘ e) ↔ P y)
     {V W₀ : Type u} {B : Type} [Fintype V] [Fintype W₀] [Fintype B]
@@ -785,6 +809,7 @@ private lemma quadStepWitness_comp_equiv.{u} (P : ∀ {W : Type u}, (W → ℝ) 
       rw [isMin_mapCoeffs_iff e₀ P hP_eq c₀ y, hmin, hcp]; exact and_congr_right fun _ ↦
         ⟨fun he ↦ by ext p; simpa using congrFun he (e₀.symm p),
          fun he ↦ by ext o; simpa using congrFun he (e₀ o)⟩⟩
+
 private lemma exists_pairwiseQuadratized_gen.{u} (m : ℕ) (anc : ℕ → Type)
     [∀ k, Fintype (anc k)] (h0 : IsEmpty (anc 0)) (hsucc : ∀ k, Fin m ⊕ anc k ≃ anc (k + 1))
     (P : ∀ {W : Type u}, (W → ℝ) → Prop)
@@ -848,11 +873,13 @@ private lemma exists_pairwiseQuadratized_gen.{u} (m : ℕ) (anc : ℕ → Type)
   have h2 : IsLeast (evalPseudoBoolean c '' {x | P x}) (evalPseudoBoolean c xs) :=
     ⟨⟨xs, hxP, rfl⟩, by rintro _ ⟨x, hx, rfl⟩; exact hxle x hx⟩
   exact ⟨k, c', lift, hk, hbd, hw, by rw [h1.csInf_eq, h2.csInf_eq]⟩
+
 private def optionEquivSumFinOne (V : Type*) : Option V ≃ V ⊕ Fin 1 where
   toFun | some v => Sum.inl v | none => Sum.inr 0
   invFun | Sum.inl v => some v | Sum.inr _ => none
   left_inv | some _ => rfl | none => rfl
   right_inv | Sum.inl _ => rfl | Sum.inr j => congrArg Sum.inr (Subsingleton.elim 0 j)
+
 private def optionOptionEquivSumFinTwo (V : Type*) : Option (Option V) ≃ V ⊕ Fin 2 where
   toFun | some (some v) => Sum.inl v | none => Sum.inr 0 | some none => Sum.inr 1
   invFun | Sum.inl v => some (some v) | Sum.inr ⟨0, _⟩ => none | Sum.inr ⟨1, _⟩ => some none
@@ -974,14 +1001,18 @@ end IteratedQuadratization
 section QuarticBenchmarks
 
 private lemma zero_ne_one_fin4 : (0 : Fin 4) ≠ 1 := by decide
+
 /-- Degree-4 monomial `x 0 * x 1 * x 2 * x 3` on `Fin 4`. -/
 def quarticFin4Coeffs (S : Finset (Fin 4)) : ℝ := if S = Finset.univ then 1 else 0
+
 /-- Definitional expansion of `quarticFin4Coeffs`. -/
 theorem quarticFin4Coeffs_def (S : Finset (Fin 4)) :
     quarticFin4Coeffs S = if S = Finset.univ then 1 else 0 := by rfl
+
 /-- Applied expansion of `quarticFin4Coeffs`. -/
 @[grind =] lemma quarticFin4Coeffs_apply (S : Finset (Fin 4)) :
     quarticFin4Coeffs S = if S = Finset.univ then 1 else 0 := by rfl
+
 private lemma evalPseudoBoolean_univ_fin4 (a : ℝ) (x : Fin 4 → ℝ) :
     evalPseudoBoolean (tc Finset.univ a) x = a * (x 0 * x 1 * x 2 * x 3) := by
   rw [evalPseudoBoolean_ite_eq]; simp [Fin.prod_univ_four]
@@ -996,6 +1027,7 @@ theorem excessDegWeight_quarticFin4Coeffs : excessDegWeight quarticFin4Coeffs = 
   rw [excessDegWeight_def, Finset.sum_eq_single Finset.univ
     (fun _ _ h ↦ by simp [quarticFin4Coeffs_apply, h]) (by simp)]
   simp [quarticFin4Coeffs_apply]
+
 private lemma sum_abs_quartic_lt {c : Finset (Fin 4) → ℝ} {a : ℝ} (ha : |a| = 1)
     (hc : ∀ S : Finset (Fin 4), c S = if S = Finset.univ then a else 0) :
     (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin 4) ↦
@@ -1007,10 +1039,12 @@ private lemma sum_abs_quartic_lt {c : Finset (Fin 4) → ℝ} {a : ℝ} (ha : |a
   have hsum : (∑ S : Finset (Fin 4), |c S|) = 1 := (Finset.sum_eq_single Finset.univ
     (fun _ _ h ↦ by simp [hc, h]) (by simp)).trans (by simp [hc, ha])
   linarith
+
 private lemma pairwiseSubstTerm_quarticFin4 :
     pairwiseSubstTerm (0 : Fin 4) 1 Finset.univ = {none, some 2, some 3} := by
   rw [pairwiseSubstTerm_def, ite_eq_left_iff.mpr (by decide)]
   ext (_ | i) <;> [simp; (fin_cases i <;> simp)]
+
 private lemma excessDegWeight_quarticFin4_step {W : Type*} [Fintype W] [DecidableEq W]
     (f : Option (Fin 4) ↪ W) {p : Finset W → ℝ} (hp : IsOrderBounded 2 p) :
     excessDegWeight (mappedSubstCoeffs f (0 : Fin 4) 1 quarticFin4Coeffs + p) = 1 := by
@@ -1058,6 +1092,7 @@ theorem isOrderBounded_two_twoStep_quarticFin4 :
       rw [pairwiseBooleanStepCoeffs_apply, hsub,
         isOrderBounded_two_rosenbergPairCoeffs 0 1 2 _ (by decide)]; norm_num⟩
   omega
+
 private lemma binary_prod_four_bounds {x : Fin 4 → ℝ} (hx : IsBinaryVec x) :
     0 ≤ x 0 * x 1 * x 2 * x 3 ∧ x 0 * x 1 * x 2 * x 3 ≤ 1 := by
   have b := (isBinaryVec_iff x).mp hx
@@ -1085,9 +1120,11 @@ theorem isHOBOMinSol_pairwiseBooleanStep_quarticFin4_iff (y : Option (Fin 4) →
 
 /-- Negated degree-4 monomial `- x 0 * x 1 * x 2 * x 3` on `Fin 4`. -/
 def negQuarticFin4Coeffs (S : Finset (Fin 4)) : ℝ := if S = Finset.univ then -1 else 0
+
 /-- Definitional expansion of `negQuarticFin4Coeffs`. -/
 theorem negQuarticFin4Coeffs_def (S : Finset (Fin 4)) :
     negQuarticFin4Coeffs S = if S = Finset.univ then -1 else 0 := by rfl
+
 /-- Applied expansion of `negQuarticFin4Coeffs`. -/
 @[grind =] lemma negQuarticFin4Coeffs_apply (S : Finset (Fin 4)) :
     negQuarticFin4Coeffs S = if S = Finset.univ then -1 else 0 := by rfl

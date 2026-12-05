@@ -78,6 +78,7 @@ private def swapSlice {V : Type*} [DecidableEq V] {k : ℕ} (S : {s : Finset V /
     have hb' : b ∉ S.1.erase a := fun h ↦ hb (mem_of_mem_erase h)
     have hpos : 1 ≤ k := S.2 ▸ card_pos.mpr ⟨a, ha⟩
     rw [card_insert_of_notMem hb', card_erase_of_mem ha, S.2]; omega⟩
+
 private lemma adj_swapSlice {V : Type*} [DecidableEq V] {k : ℕ}
     (S : {s : Finset V // s.card = k}) {a b : V} (ha : a ∈ S.1) (hb : b ∉ S.1) :
     (johnsonGraph V k).Adj S (swapSlice S ha hb) := by
@@ -87,6 +88,7 @@ private lemma adj_swapSlice {V : Type*} [DecidableEq V] {k : ℕ}
     exact ⟨fun ⟨hxS, hx⟩ ↦ ⟨hx.elim (fun hxb ↦ absurd (hxb ▸ hxS) hb) And.left, hxS⟩,
       fun ⟨hne, hxS⟩ ↦ ⟨hxS, Or.inr ⟨hne, hxS⟩⟩⟩
   change #(S.1 ∩ insert b (S.1.erase a)) + 1 = k; rw [hinter, card_erase_of_mem ha, S.2]; omega
+
 private lemma reachable_johnsonGraph {V : Type*} [DecidableEq V] {k : ℕ}
     (S T : {s : Finset V // s.card = k}) : (johnsonGraph V k).Reachable S T := by
   suffices ∀ m : ℕ, ∀ S : {s : Finset V // s.card = k},
@@ -109,6 +111,7 @@ private lemma reachable_johnsonGraph {V : Type*} [DecidableEq V] {k : ℕ}
         fun ⟨hne, hxS, hxT⟩ ↦ ⟨Or.inr ⟨hne, hxS⟩, hxT⟩⟩
     exact (adj_swapSlice S haS hbS).reachable.trans
       (ih _ (by rw [hsdiff, card_erase_of_mem ha, hm]; rfl))
+
 private lemma card_commonNeighbors_eq {W : Type*} [Fintype W] [DecidableEq W]
     (G : SimpleGraph W) [DecidableRel G.Adj] (x y : W) :
     Fintype.card (G.commonNeighbors x y) = #(G.neighborFinset x ∩ G.neighborFinset y) := by
@@ -164,11 +167,13 @@ theorem isRegularOfDegree_johnsonGraph (k : ℕ) :
     · by_cases hxS : x ∈ S.1
       · exact Or.inr ⟨fun hxa ↦ (mem_sdiff.mp ha').2 (hxa ▸ hxT), hxS⟩
       · exact Or.inl (mem_singleton.mp (hb ▸ mem_sdiff.mpr ⟨hxT, hxS⟩))
+
 private lemma connected_johnsonGraph_aux {k : ℕ} (hkn : k ≤ Fintype.card V) :
     (johnsonGraph V k).Connected := by
   have : Nonempty {s : Finset V // s.card = k} :=
     Fintype.card_pos_iff.mp (card_finset_card_eq (V := V) k ▸ Nat.choose_pos hkn)
   exact ⟨reachable_johnsonGraph⟩
+
 /-- When `2 ≤ Fintype.card V`, the triangular graph `johnsonGraph V 2` is strongly regular with
 parameters `((Fintype.card V).choose 2, 2 * (Fintype.card V - 2), Fintype.card V - 2, 4)`. -/
 theorem isSRGWith_johnsonGraph_two (h2 : 2 ≤ Fintype.card V) :
@@ -307,38 +312,47 @@ end RegularityAndSRG
 
 /-- The Johnson eigenvalue sequence `λ_ℓ(n, k) = (k - ℓ)_+ * (n - k - ℓ)_+ - ℓ` in `ℝ`. -/
 def johnsonEigenvalue (n k ℓ : ℕ) : ℝ := ((k - ℓ : ℕ) : ℝ) * ((n - k - ℓ : ℕ) : ℝ) - (ℓ : ℝ)
+
 theorem johnsonEigenvalue_def (n k ℓ : ℕ) :
     johnsonEigenvalue n k ℓ = ((k - ℓ : ℕ) : ℝ) * ((n - k - ℓ : ℕ) : ℝ) - (ℓ : ℝ) := rfl
+
 /-- Untruncated polynomial form of `johnsonEigenvalue n k ℓ` when `ℓ ≤ k` and `2 * k ≤ n`. -/
 theorem johnsonEigenvalue_eq_of_le {n k ℓ : ℕ} (hℓk : ℓ ≤ k) (h2k : 2 * k ≤ n) :
     johnsonEigenvalue n k ℓ = ((k : ℝ) - (ℓ : ℝ)) * ((n : ℝ) - (k : ℝ) - (ℓ : ℝ)) - (ℓ : ℝ) := by
   rw [johnsonEigenvalue_def, Nat.cast_sub hℓk, Nat.cast_sub (by omega : ℓ ≤ n - k),
     Nat.cast_sub (by omega : k ≤ n)]
+
 @[simp, grind =] theorem johnsonEigenvalue_zero (n k : ℕ) :
     johnsonEigenvalue n k 0 = (k : ℝ) * ((n - k : ℕ) : ℝ) := by simp [johnsonEigenvalue_def]
+
 /-- Real-cast form `johnsonEigenvalue n k 0 = k * (n - k)` when `k ≤ n`. -/
 theorem johnsonEigenvalue_zero_of_le {n k : ℕ} (hkn : k ≤ n) :
     johnsonEigenvalue n k 0 = (k : ℝ) * ((n : ℝ) - (k : ℝ)) := by
   rw [johnsonEigenvalue_zero, Nat.cast_sub hkn]
+
 @[simp, grind =] theorem johnsonEigenvalue_self (n k : ℕ) :
     johnsonEigenvalue n k k = -(k : ℝ) := by simp [johnsonEigenvalue_def]
+
 /-- Step difference `johnsonEigenvalue n k ℓ - johnsonEigenvalue n k (ℓ + 1) = n - 2 * ℓ`
 (`ℓ < k`, `2 * k ≤ n`). -/
 theorem johnsonEigenvalue_sub_succ {n k ℓ : ℕ} (hℓk : ℓ < k) (h2k : 2 * k ≤ n) :
     johnsonEigenvalue n k ℓ - johnsonEigenvalue n k (ℓ + 1) = (n : ℝ) - 2 * (ℓ : ℝ) := by
   rw [johnsonEigenvalue_eq_of_le hℓk.le h2k, johnsonEigenvalue_eq_of_le (by omega) h2k]
   push_cast; ring
+
 /-- Strict step decrease `λ_{ℓ + 1}(n, k) < λ_ℓ(n, k)` for `ℓ < k` and `2 * k ≤ n`. -/
 theorem johnsonEigenvalue_succ_lt {n k ℓ : ℕ} (hℓk : ℓ < k) (h2k : 2 * k ≤ n) :
     johnsonEigenvalue n k (ℓ + 1) < johnsonEigenvalue n k ℓ := by
   have hlt : (2 : ℝ) * (ℓ : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 2 * ℓ < n)
   linarith [johnsonEigenvalue_sub_succ hℓk h2k]
+
 /-- Difference from the principal eigenvalue: `λ_0(n, k) - λ_ℓ(n, k) = ℓ * (n - ℓ + 1)`
 (`ℓ ≤ k`, `k + ℓ ≤ n`). -/
 theorem johnsonEigenvalue_zero_sub {n k ℓ : ℕ} (hℓk : ℓ ≤ k) (hkl : k + ℓ ≤ n) :
     johnsonEigenvalue n k 0 - johnsonEigenvalue n k ℓ = (ℓ : ℝ) * ((n : ℝ) - (ℓ : ℝ) + 1) := by
   rw [johnsonEigenvalue_zero_of_le (by omega), johnsonEigenvalue_def, Nat.cast_sub hℓk,
     Nat.cast_sub (by omega : ℓ ≤ n - k), Nat.cast_sub (by omega : k ≤ n)]; ring
+
 /-- When `2 * k ≤ n`, `johnsonEigenvalue n k` is strictly antitone on `Set.Iic k`. -/
 theorem strictAntiOn_johnsonEigenvalue {n k : ℕ} (h2k : 2 * k ≤ n) :
     StrictAntiOn (johnsonEigenvalue n k) (Set.Iic k) := by
@@ -347,6 +361,7 @@ theorem strictAntiOn_johnsonEigenvalue {n k : ℕ} (h2k : 2 * k ≤ n) :
   have hab' : (a : ℝ) < (b : ℝ) := Nat.cast_lt.mpr hab
   have hsum : (a : ℝ) + (b : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : a + b < n)
   nlinarith
+
 /-- When `2 * k ≤ n`, `johnsonEigenvalue n k` is injective on `{0, ..., k}`. -/
 theorem johnsonEigenvalue_injective_of_le {n k a b : ℕ} (h2k : 2 * k ≤ n) (ha : a ≤ k)
     (hb : b ≤ k) (heq : johnsonEigenvalue n k a = johnsonEigenvalue n k b) : a = b :=
@@ -355,9 +370,12 @@ theorem johnsonEigenvalue_injective_of_le {n k a b : ℕ} (h2k : 2 * k ≤ n) (h
 /-- The Johnson multiplicity sequence `m_0(n) = 1` and `m_ℓ(n) = C(n, ℓ) - C(n, ℓ - 1)` (`1 ≤ ℓ`).
 -/
 def johnsonMultiplicity (n ℓ : ℕ) : ℕ := if ℓ = 0 then 1 else n.choose ℓ - n.choose (ℓ - 1)
+
 theorem johnsonMultiplicity_def (n ℓ : ℕ) :
     johnsonMultiplicity n ℓ = if ℓ = 0 then 1 else n.choose ℓ - n.choose (ℓ - 1) := rfl
+
 @[simp, grind =] theorem johnsonMultiplicity_zero (n : ℕ) : johnsonMultiplicity n 0 = 1 := rfl
+
 @[simp, grind =] theorem johnsonMultiplicity_succ (n ℓ : ℕ) :
     johnsonMultiplicity n (ℓ + 1) = n.choose (ℓ + 1) - n.choose ℓ := rfl
 
@@ -365,12 +383,15 @@ private lemma choose_le_choose_succ {n m : ℕ} (h : 2 * (m + 1) ≤ n + 1) :
     n.choose m ≤ n.choose (m + 1) :=
   Nat.le_of_mul_le_mul_right
     (Nat.choose_succ_right_eq n m ▸ Nat.mul_le_mul_left _ (by omega)) (Nat.succ_pos m)
+
 private lemma choose_lt_choose_succ {n m : ℕ} (h : 2 * (m + 1) ≤ n) :
     n.choose m < n.choose (m + 1) := (Nat.mul_lt_mul_right (Nat.succ_pos m)).mp <|
   Nat.choose_succ_right_eq n m ▸ Nat.mul_lt_mul_of_pos_left (by omega) (Nat.choose_pos (by omega))
+
 /-- Whenever `2 * ℓ ≤ n`, `johnsonMultiplicity n ℓ` is strictly positive. -/
 theorem johnsonMultiplicity_pos {n ℓ : ℕ} (h2ℓ : 2 * ℓ ≤ n) : 0 < johnsonMultiplicity n ℓ := by
   cases ℓ with | zero => simp | succ m => exact Nat.sub_pos_of_lt (choose_lt_choose_succ h2ℓ)
+
 /-- Telescoping sum `∑ ℓ ∈ range (k + 1), johnsonMultiplicity n ℓ = n.choose k` (`2 * k ≤ n + 1`).
 -/
 theorem sum_johnsonMultiplicity {n k : ℕ} (h : 2 * k ≤ n + 1) :
@@ -380,6 +401,7 @@ theorem sum_johnsonMultiplicity {n k : ℕ} (h : 2 * k ≤ n + 1) :
   | succ m ih =>
     rw [Finset.sum_range_succ, ih (by omega), johnsonMultiplicity_succ]
     exact Nat.add_sub_of_le (choose_le_choose_succ h)
+
 /-- Closed-form factorial ratio for `(johnsonMultiplicity n ℓ : ℝ)` when `2 * ℓ ≤ n`. -/
 theorem johnsonMultiplicity_cast_eq_div {n ℓ : ℕ} (h2ℓ : 2 * ℓ ≤ n) :
     (johnsonMultiplicity n ℓ : ℝ) =
@@ -453,6 +475,7 @@ theorem inclOpAdj_inclOp_sub_one_apply {k : ℕ} (hk : 1 ≤ k) (v : Johnson.Spa
         simp only [hadj, hTS, ↓reduceIte, Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero, zero_mul,
           add_zero]
   simp_rw [hsplit, Finset.sum_add_distrib]; simp
+
 /-- Operator Gram-inclusion identity (`1 ≤ k`):
 `toEuclideanLin (adjMatrix ℝ) + k • id = Johnson.inclOpAdj (k - 1) k ∘ₗ Johnson.inclOp (k - 1) k`.
 -/
@@ -462,6 +485,7 @@ theorem toEuclideanLin_adjMatrix_johnsonGraph_add_smul_id {k : ℕ} (hk : 1 ≤ 
   ext v S
   have h := congrArg (fun x : Johnson.Space V k ↦ x S) (inclOpAdj_inclOp_sub_one_apply hk v)
   simpa [Matrix.toLpLin_apply] using h.symm
+
 /-- Every `v ∈ Johnson.harmonicSubspace V k ℓ` (`2 * k ≤ Fintype.card V`, `ℓ ≤ k`) is an
 eigenvector of `(johnsonGraph V k).adjMatrix ℝ` with eigenvalue `johnsonEigenvalue |V| k ℓ`. -/
 theorem adjMatrix_johnsonGraph_mulVec_of_mem_harmonicSubspace {k ℓ : ℕ}
@@ -526,6 +550,7 @@ private lemma smul_harmonicProj_eq_zero_of_mem_adjEuclideanEigenspace {k : ℕ}
     (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hnorm.symm j
       (Finset.mem_range.mpr (Nat.lt_succ_of_le hjk))
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp hj0)
+
 /-- When `2 * k ≤ Fintype.card V` and `ℓ ≤ k`, the Euclidean `λ_ℓ(n, k)`-eigenspace of
 `johnsonGraph V k` coincides with `Johnson.harmonicSubspace V k ℓ`. -/
 theorem adjEuclideanEigenspace_johnsonGraph_eq_harmonicSubspace {k ℓ : ℕ}
@@ -545,6 +570,7 @@ theorem adjEuclideanEigenspace_johnsonGraph_eq_harmonicSubspace {k ℓ : ℕ}
       sub_ne_zero.mpr fun heq ↦ hjℓ (johnsonEigenvalue_injective_of_le h2k hjk hℓk heq)
     exact (smul_eq_zero.mp hsmul).resolve_left hne
   · exact fun hnot ↦ absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hℓk)) hnot
+
 /-- When `2 * k ≤ Fintype.card V` and `ℓ ≤ k`, `toEuclideanLin` of the `ℓ`-th spectral projection
 of `johnsonGraph V k` equals `Johnson.harmonicProj k ℓ`. -/
 theorem toEuclideanLin_spectralProj_johnsonGraph_eq_harmonicProj {k ℓ : ℕ}
@@ -571,6 +597,7 @@ private lemma eq_zero_of_inclOpAdj_eq_zero_of_ker {k j : ℕ} (h2k : 2 * k ≤ F
     exact_mod_cast Nat.choose_pos (by omega)
   exact (smul_eq_zero.mp hstep.symm).resolve_left
     (mul_ne_zero hpos.ne' (pow_ne_zero j (by norm_num)))
+
 /-- When `2 * k ≤ Fintype.card V` and `ℓ ≤ k`, `Johnson.inclOpAdj ℓ k` is injective. -/
 theorem injective_inclOpAdj_of_two_mul_le {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype.card V)
     (hℓk : ℓ ≤ k) : Function.Injective (Johnson.inclOpAdj (α := V) ℓ k) := by
@@ -615,12 +642,14 @@ theorem injective_inclOpAdj_of_two_mul_le {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype
         ((smul_eq_zero.mp hWT_fj).resolve_left hpos.ne')
       rw [hzf, hz0, map_zero]
   rw [hfy, Finset.sum_eq_zero hfj_zero]
+
 /-- Dimension `finrank ℝ (Johnson.inclSubspace V k ℓ) = C(|V|, ℓ)` (`2 * k ≤ |V|`, `ℓ ≤ k`). -/
 theorem finrank_inclSubspace_eq_choose {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
     Module.finrank ℝ (Johnson.inclSubspace V k ℓ) = (Fintype.card V).choose ℓ := by
   rw [Johnson.inclSubspace_def,
     LinearMap.finrank_range_of_inj (injective_inclOpAdj_of_two_mul_le h2k hℓk),
     finrank_euclideanSpace, Johnson.card_slice]
+
 /-- Dimension of `Johnson.harmonicSubspace V k ℓ` equals `johnsonMultiplicity |V| ℓ` (`2 * k ≤ |V|`,
 `ℓ ≤ k`). -/
 theorem finrank_harmonicSubspace_eq_johnsonMultiplicity {k ℓ : ℕ}
@@ -651,10 +680,12 @@ theorem finrank_harmonicSubspace_eq_johnsonMultiplicity {k ℓ : ℕ}
     rw [hsup, hinf, finrank_bot, add_zero, finrank_inclSubspace_eq_choose h2k hℓk,
       finrank_inclSubspace_eq_choose h2k (by omega)] at hdim
     rw [johnsonMultiplicity_succ]; omega
+
 /-- Strict positivity of `finrank ℝ (Johnson.harmonicSubspace V k ℓ)` (`2 * k ≤ |V|`, `ℓ ≤ k`). -/
 theorem finrank_harmonicSubspace_pos {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
     0 < Module.finrank ℝ (Johnson.harmonicSubspace V k ℓ) :=
   finrank_harmonicSubspace_eq_johnsonMultiplicity h2k hℓk ▸ johnsonMultiplicity_pos (by omega)
+
 /-- Geometric multiplicity of `johnsonEigenvalue |V| k ℓ` (`2 * k ≤ Fintype.card V`, `ℓ ≤ k`). -/
 theorem finrank_adjEuclideanEigenspace_johnsonGraph_eq {k ℓ : ℕ}
     (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
@@ -663,12 +694,14 @@ theorem finrank_adjEuclideanEigenspace_johnsonGraph_eq {k ℓ : ℕ}
       johnsonMultiplicity (Fintype.card V) ℓ := by
   rw [adjEuclideanEigenspace_johnsonGraph_eq_harmonicSubspace h2k hℓk,
     finrank_harmonicSubspace_eq_johnsonMultiplicity h2k hℓk]
+
 /-- Positivity of geometric multiplicity of `johnsonEigenvalue |V| k ℓ` (`2 * k ≤ |V|`, `ℓ ≤ k`). -/
 theorem finrank_adjEuclideanEigenspace_johnsonGraph_pos {k ℓ : ℕ}
     (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
     0 < Module.finrank ℝ
       ((johnsonGraph V k).adjEuclideanEigenspace (johnsonEigenvalue (Fintype.card V) k ℓ)) :=
   finrank_adjEuclideanEigenspace_johnsonGraph_eq h2k hℓk ▸ johnsonMultiplicity_pos (by omega)
+
 /-- Algebraic multiplicity of `johnsonEigenvalue |V| k ℓ` (`2 * k ≤ Fintype.card V`, `ℓ ≤ k`). -/
 theorem eigenvalueMultiplicity_johnsonGraph_eq {k ℓ : ℕ}
     (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
@@ -676,11 +709,13 @@ theorem eigenvalueMultiplicity_johnsonGraph_eq {k ℓ : ℕ}
       johnsonMultiplicity (Fintype.card V) ℓ := by
   rw [← (johnsonGraph V k).finrank_adjEuclideanEigenspace_eq_eigenvalueMultiplicity,
     finrank_adjEuclideanEigenspace_johnsonGraph_eq h2k hℓk]
+
 /-- Positivity of algebraic multiplicity of `johnsonEigenvalue |V| k ℓ` (`2 * k ≤ |V|`, `ℓ ≤ k`). -/
 theorem eigenvalueMultiplicity_johnsonGraph_pos {k ℓ : ℕ}
     (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
     0 < (johnsonGraph V k).eigenvalueMultiplicity (johnsonEigenvalue (Fintype.card V) k ℓ) :=
   eigenvalueMultiplicity_johnsonGraph_eq h2k hℓk ▸ johnsonMultiplicity_pos (by omega)
+
 /-- Root count of `johnsonEigenvalue |V| k ℓ` in `charpoly` (`2 * k ≤ |V|`, `ℓ ≤ k`). -/
 theorem count_roots_charpoly_johnsonGraph_eq {k ℓ : ℕ}
     (h2k : 2 * k ≤ Fintype.card V) (hℓk : ℓ ≤ k) :
@@ -689,6 +724,7 @@ theorem count_roots_charpoly_johnsonGraph_eq {k ℓ : ℕ}
       johnsonMultiplicity (Fintype.card V) ℓ := by
   rw [← (johnsonGraph V k).finrank_adjEuclideanEigenspace_eq_count_roots,
     finrank_adjEuclideanEigenspace_johnsonGraph_eq h2k hℓk]
+
 /-- When `2 * k ≤ Fintype.card V`, `(johnsonGraph V k).adjEuclideanEigenspace θ` is nontrivial iff
 `θ = johnsonEigenvalue (Fintype.card V) k ℓ` for some `ℓ ≤ k`. -/
 theorem adjEuclideanEigenspace_johnsonGraph_ne_bot_iff {k : ℕ} (h2k : 2 * k ≤ Fintype.card V)
@@ -704,6 +740,7 @@ theorem adjEuclideanEigenspace_johnsonGraph_ne_bot_iff {k : ℕ} (h2k : 2 * k �
     exact (smul_eq_zero.mp hsmul).resolve_left (sub_ne_zero.mpr (hnot j hjk).symm)
   · have hpos := hθ ▸ finrank_adjEuclideanEigenspace_johnsonGraph_pos h2k hℓk
     rw [hbot, finrank_bot] at hpos; exact lt_irrefl 0 hpos
+
 /-- Characterization of `(johnsonGraph V k).spectrumMultiset` when `2 * k ≤ Fintype.card V`. -/
 theorem mem_spectrumMultiset_johnsonGraph_iff {k : ℕ} (h2k : 2 * k ≤ Fintype.card V) (θ : ℝ) :
     θ ∈ (johnsonGraph V k).spectrumMultiset ↔
@@ -752,6 +789,7 @@ theorem norm_sq_spectralProj_johnsonGraph_single (k ℓ : ℕ) (w : {s : Finset 
       (johnsonGraph V k).spectralProj (johnsonEigenvalue (Fintype.card V) k ℓ) w w := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply,
     (johnsonGraph V k).spectralProj_diag_eq_dotProduct]; rfl
+
 /-- When `2 * k ≤ Fintype.card V` and `ℓ ≤ k`, `(E_ℓ)_{w, w} = m_ℓ(|V|) / C(|V|, k)`. -/
 theorem spectralProj_johnsonGraph_diag_eq_div {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype.card V)
     (hℓk : ℓ ≤ k) (w : {s : Finset V // s.card = k}) :
@@ -769,6 +807,7 @@ theorem spectralProj_johnsonGraph_diag_eq_div {k ℓ : ℕ} (h2k : 2 * k ≤ Fin
   have hpos : (0 : ℝ) < ((Fintype.card V).choose k : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega)
   rw [eq_div_iff hpos.ne', mul_comm, htr]
+
 /-- Closed-form factorial formula (real-cast numerator) for `(E_ℓ)_{w, w}` (`2 * k ≤ |V|`, `ℓ ≤ k`).
 -/
 theorem spectralProj_johnsonGraph_diag_eq_factorial_real {k ℓ : ℕ}
@@ -786,6 +825,7 @@ theorem spectralProj_johnsonGraph_diag_eq_factorial_real {k ℓ : ℕ}
   have hℓ : (ℓ.factorial : ℝ) ≠ 0 := by positivity
   have hnℓ : ((Fintype.card V - ℓ + 1).factorial : ℝ) ≠ 0 := by positivity
   field_simp [hn, hk, hnk, hℓ, hnℓ]
+
 /-- Closed-form factorial formula (`ℕ`-cast numerator) for `(E_ℓ)_{w, w}` (`2 * k ≤ |V|`, `ℓ ≤ k`).
 -/
 theorem spectralProj_johnsonGraph_diag_eq_factorial {k ℓ : ℕ}
@@ -796,6 +836,7 @@ theorem spectralProj_johnsonGraph_diag_eq_factorial {k ℓ : ℕ}
         ((ℓ.factorial : ℝ) * ((Fintype.card V - ℓ + 1).factorial : ℝ)) := by
   rw [spectralProj_johnsonGraph_diag_eq_factorial_real h2k hℓk w, Nat.cast_add, Nat.cast_one,
     Nat.cast_sub (by omega : 2 * ℓ ≤ Fintype.card V), Nat.cast_mul, Nat.cast_ofNat]
+
 /-- Strict positivity of `(E_ℓ)_{w, w}` when `2 * k ≤ Fintype.card V` and `ℓ ≤ k`. -/
 theorem spectralProj_johnsonGraph_diag_pos {k ℓ : ℕ} (h2k : 2 * k ≤ Fintype.card V)
     (hℓk : ℓ ≤ k) (w : {s : Finset V // s.card = k}) :
@@ -803,6 +844,7 @@ theorem spectralProj_johnsonGraph_diag_pos {k ℓ : ℕ} (h2k : 2 * k ≤ Fintyp
   spectralProj_johnsonGraph_diag_eq_div h2k hℓk w ▸
     div_pos (Nat.cast_pos.mpr (johnsonMultiplicity_pos (by omega)))
       (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
+
 /-- At level `ℓ = 0`, every entry `(E_0)_{u, v}` equals `((Fintype.card V).choose k)⁻¹`. -/
 theorem spectralProj_johnsonGraph_zero_apply {k : ℕ} (u v : {s : Finset V // s.card = k}) :
     (johnsonGraph V k).spectralProj (johnsonEigenvalue (Fintype.card V) k 0) u v =
@@ -841,12 +883,15 @@ section ConcreteWitnesses
 /-- Principal eigenvalue `λ_0(4, 2) = 4` of `johnsonGraph (Fin 4) 2`. -/
 theorem johnsonEigenvalue_four_two_zero : johnsonEigenvalue 4 2 0 = 4 := by
   norm_num [johnsonEigenvalue_def]
+
 /-- Middle eigenvalue `λ_1(4, 2) = 0` of `johnsonGraph (Fin 4) 2`. -/
 theorem johnsonEigenvalue_four_two_one : johnsonEigenvalue 4 2 1 = 0 := by
   norm_num [johnsonEigenvalue_def]
+
 /-- Smallest eigenvalue `λ_2(4, 2) = -2` of `johnsonGraph (Fin 4) 2`. -/
 theorem johnsonEigenvalue_four_two_two : johnsonEigenvalue 4 2 2 = -2 := by
   norm_num [johnsonEigenvalue_def]
+
 /-- Exact multiplicities `(1, 3, 2)` of `(4, 0, -2)` on `johnsonGraph (Fin 4) 2`. -/
 theorem eigenvalueMultiplicity_johnsonGraph_fin_four_two :
     (johnsonGraph (Fin 4) 2).eigenvalueMultiplicity 4 = 1 ∧
@@ -859,6 +904,7 @@ theorem eigenvalueMultiplicity_johnsonGraph_fin_four_two :
   rw [Fintype.card_fin, johnsonEigenvalue_four_two_one] at h1
   rw [Fintype.card_fin, johnsonEigenvalue_four_two_two] at h2
   exact ⟨h0.trans (by decide), h1.trans (by decide), h2.trans (by decide)⟩
+
 /-- Exact spectrum set `{4, 0, -2}` of `johnsonGraph (Fin 4) 2`. -/
 theorem mem_spectrumMultiset_johnsonGraph_fin_four_two_iff (θ : ℝ) :
     θ ∈ (johnsonGraph (Fin 4) 2).spectrumMultiset ↔ θ = 4 ∨ θ = 0 ∨ θ = -2 := by
@@ -872,6 +918,7 @@ theorem mem_spectrumMultiset_johnsonGraph_fin_four_two_iff (θ : ℝ) :
     · exact ⟨0, by decide, johnsonEigenvalue_four_two_zero.symm⟩
     · exact ⟨1, by decide, johnsonEigenvalue_four_two_one.symm⟩
     · exact ⟨2, by decide, johnsonEigenvalue_four_two_two.symm⟩
+
 /-- Exact diagonal spectral-projection weights `(1/6, 1/2, 1/3)` on `johnsonGraph (Fin 4) 2`. -/
 theorem spectralProj_johnsonGraph_fin_four_two_diag (w : {s : Finset (Fin 4) // s.card = 2}) :
     (johnsonGraph (Fin 4) 2).spectralProj 4 w w = 1 / 6 ∧
@@ -888,6 +935,7 @@ theorem spectralProj_johnsonGraph_fin_four_two_diag (w : {s : Finset (Fin 4) // 
   rw [Fintype.card_fin, johnsonEigenvalue_four_two_two] at h2
   refine ⟨h0.trans ?_, h1.trans ?_, h2.trans ?_⟩ <;>
     norm_num [johnsonMultiplicity_def, hc2, hc1, hc0]
+
 /-- Sharpness of `2 * k ≤ Fintype.card V` in `finrank_harmonicSubspace_pos`: on `Fin 3` with
 `k = 2`, `Johnson.harmonicSubspace (Fin 3) 2 2` is zero-dimensional. -/
 theorem finrank_harmonicSubspace_fin_three_two_two :
@@ -914,12 +962,15 @@ theorem finrank_harmonicSubspace_fin_three_two_two :
   have hbot : Johnson.harmonicSubspace (Fin 3) 2 2 = ⊥ := by
     rw [Johnson.harmonicSubspace_succ, htop, Submodule.top_orthogonal_eq_bot, inf_bot_eq]
   rw [hbot, finrank_bot]
+
 /-- Boundary multiplicity witness: `johnsonMultiplicity 3 2 = 0`. -/
 theorem johnsonMultiplicity_three_two : johnsonMultiplicity 3 2 = 0 := by decide
+
 /-- Truncation boundary witness for `johnsonEigenvalue_zero_sub` at `(n, k, ℓ) = (4, 3, 2)`. -/
 theorem johnsonEigenvalue_zero_sub_counterexample :
     johnsonEigenvalue 4 3 0 - johnsonEigenvalue 4 3 2 = 5 ∧
       (2 : ℝ) * ((4 : ℝ) - (2 : ℝ) + 1) = 6 := by norm_num [johnsonEigenvalue_def]
+
 /-- Truncation boundary witness for `sum_johnsonMultiplicity` at `(n, k) = (2, 2)`. -/
 theorem sum_johnsonMultiplicity_counterexample :
     ∑ ℓ ∈ Finset.range 3, johnsonMultiplicity 2 ℓ = 2 ∧ Nat.choose 2 2 = 1 := by decide

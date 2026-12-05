@@ -113,25 +113,31 @@ theorem isGenEpsilonPoisson_iff {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : 
 /-- `ε`-commutativity `M x y = ε • M y x` from `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.mul_comm_eps {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenEpsilonPoisson ε M B D) (x y : A) : M x y = ε • M y x := h.1 x y
+
 /-- `ε`-associativity `M (M x y) z = ε • M x (M y z)` from
 `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.mul_assoc_eps {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenEpsilonPoisson ε M B D) (x y z : A) : M (M x y) z = ε • M x (M y z) := h.2.1 x y z
+
 /-- `(-ε)`-commutativity `B x y = -(ε • B y x)` from `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.bracket_comm_neg_eps {ε : R} {M B : A →ₗ[R] A →ₗ[R] A}
     {D : A →ₗ[R] A} (h : IsGenEpsilonPoisson ε M B D) (x y : A) :
     B x y = -(ε • B y x) := h.2.2.1 x y
+
 /-- Cyclic Jacobi identity `B (B x y) z + B (B y z) x + B (B z x) y = 0` from
 `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.bracket_jacobi {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenEpsilonPoisson ε M B D) (x y z : A) :
     B (B x y) z + B (B y z) x + B (B z x) y = 0 := h.2.2.2.1 x y z
+
 /-- Bilinear derivation property of `D` for `M` from `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.isBilDeriv_mul {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenEpsilonPoisson ε M B D) : IsBilDeriv M D := h.2.2.2.2.1
+
 /-- Bilinear derivation property of `D` for `B` from `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.isBilDeriv_bracket {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenEpsilonPoisson ε M B D) : IsBilDeriv B D := h.2.2.2.2.2.1
+
 /-- Generalized `ε`-Poisson compatibility identity from
 `PaperLib.LinearMap.IsGenEpsilonPoisson`. -/
 theorem IsGenEpsilonPoisson.compat {ε : R} {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
@@ -222,15 +228,19 @@ theorem isGenMockPoisson_iff {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] 
 `PaperLib.LinearMap.IsGenMockPoisson`. -/
 theorem IsGenMockPoisson.isAntiCommAntiAssoc {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenMockPoisson M B D) : IsAntiCommAntiAssoc M := (isGenMockPoisson_iff.mp h).1
+
 /-- Mock-Lie bracket property of `B` from `PaperLib.LinearMap.IsGenMockPoisson`. -/
 theorem IsGenMockPoisson.isMockLieBracket {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenMockPoisson M B D) : IsMockLieBracket B := (isGenMockPoisson_iff.mp h).2.1
+
 /-- Bilinear derivation property of `D` for `M` from `PaperLib.LinearMap.IsGenMockPoisson`. -/
 theorem IsGenMockPoisson.isBilDeriv_mul {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenMockPoisson M B D) : IsBilDeriv M D := (isGenMockPoisson_iff.mp h).2.2.1
+
 /-- Bilinear derivation property of `D` for `B` from `PaperLib.LinearMap.IsGenMockPoisson`. -/
 theorem IsGenMockPoisson.isBilDeriv_bracket {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenMockPoisson M B D) : IsBilDeriv B D := (isGenMockPoisson_iff.mp h).2.2.2.1
+
 /-- Generalized mock-Poisson compatibility identity from `PaperLib.LinearMap.IsGenMockPoisson`. -/
 theorem IsGenMockPoisson.compat {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenMockPoisson M B D) (x y z : A) :
@@ -282,16 +292,20 @@ theorem isMockPoisson_iff {M B : A →ₗ[R] A →ₗ[R] A} :
 /-- Anti-commutativity and anti-associativity of `M` from `PaperLib.LinearMap.IsMockPoisson`. -/
 theorem IsMockPoisson.isAntiCommAntiAssoc {M B : A →ₗ[R] A →ₗ[R] A}
     (h : IsMockPoisson M B) : IsAntiCommAntiAssoc M := (isMockPoisson_iff.mp h).1
+
 /-- Mock-Lie bracket property of `B` from `PaperLib.LinearMap.IsMockPoisson`. -/
 theorem IsMockPoisson.isMockLieBracket {M B : A →ₗ[R] A →ₗ[R] A}
     (h : IsMockPoisson M B) : IsMockLieBracket B := (isMockPoisson_iff.mp h).2.1
+
 /-- Mock-Poisson compatibility identity `B (M x y) z = -M x (B y z) - M (B x z) y`. -/
 theorem IsMockPoisson.compat {M B : A →ₗ[R] A →ₗ[R] A} (h : IsMockPoisson M B) (x y z : A) :
     B (M x y) z = -M x (B y z) - M (B x z) y := (isMockPoisson_iff.mp h).2.2 x y z
+
 /-- Every mock-Poisson structure `(M, B)` gives a generalized mock-Poisson structure `(M, B, 0)`.
 -/
 theorem IsMockPoisson.isGenMockPoisson_zero {M B : A →ₗ[R] A →ₗ[R] A}
     (h : IsMockPoisson M B) : IsGenMockPoisson M B 0 := h
+
 /-- The zero pair `(0, 0)` is mock-Poisson. -/
 theorem isMockPoisson_zero :
     IsMockPoisson (0 : A →ₗ[R] A →ₗ[R] A) (0 : A →ₗ[R] A →ₗ[R] A) :=
@@ -347,26 +361,33 @@ theorem isGenPoisson_iff {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A} :
 /-- Commutativity `M x y = M y x` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.mul_comm {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) (x y : A) : M x y = M y x := (isGenPoisson_iff.mp h).1 x y
+
 /-- Associativity `M.IsAssociative` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.isAssociative {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) : M.IsAssociative := (isGenPoisson_iff.mp h).2.1
+
 /-- Associativity `M (M x y) z = M x (M y z)` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.mul_assoc {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) (x y z : A) : M (M x y) z = M x (M y z) := h.isAssociative x y z
+
 /-- Skew-symmetry `B x y = -B y x` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.bracket_skew {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) (x y : A) : B x y = -B y x := (isGenPoisson_iff.mp h).2.2.1 x y
+
 /-- Cyclic Jacobi identity `B (B x y) z + B (B y z) x + B (B z x) y = 0` from
 `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.bracket_jacobi {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) (x y z : A) :
     B (B x y) z + B (B y z) x + B (B z x) y = 0 := (isGenPoisson_iff.mp h).2.2.2.1 x y z
+
 /-- Bilinear derivation property of `D` for `M` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.isBilDeriv_mul {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) : IsBilDeriv M D := (isGenPoisson_iff.mp h).2.2.2.2.1
+
 /-- Bilinear derivation property of `D` for `B` from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.isBilDeriv_bracket {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) : IsBilDeriv B D := (isGenPoisson_iff.mp h).2.2.2.2.2.1
+
 /-- Generalized Poisson compatibility identity from `PaperLib.LinearMap.IsGenPoisson`. -/
 theorem IsGenPoisson.compat {M B : A →ₗ[R] A →ₗ[R] A} {D : A →ₗ[R] A}
     (h : IsGenPoisson M B D) (x y z : A) :
@@ -406,9 +427,11 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 a bilinear product `M` and endomorphism `D`. -/
 def derivCommBracket (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A :=
   M.comp D - (M.flip.comp D).flip
+
 /-- Definitional unfolding of `PaperLib.LinearMap.derivCommBracket`. -/
 theorem derivCommBracket_def (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) :
     derivCommBracket M D = M.comp D - (M.flip.comp D).flip := by rfl
+
 /-- Evaluation of `PaperLib.LinearMap.derivCommBracket`:
 `derivCommBracket M D x y = M (D x) y - M x (D y)`. -/
 @[simp, grind =]
@@ -470,9 +493,11 @@ theorem isGenPoisson_derivCommBracket {M : A →ₗ[R] A →ₗ[R] A} {D : A →
 endomorphism `D`. -/
 def antiDerivBracket (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A :=
   M.comp D + (M.comp D).flip
+
 /-- Definitional unfolding of `PaperLib.LinearMap.antiDerivBracket`. -/
 theorem antiDerivBracket_def (M : A →ₗ[R] A →ₗ[R] A) (D : A →ₗ[R] A) :
     antiDerivBracket M D = M.comp D + (M.comp D).flip := by rfl
+
 /-- Evaluation of `PaperLib.LinearMap.antiDerivBracket`:
 `antiDerivBracket M D x y = M (D x) y + M (D y) x`. -/
 @[simp, grind =]

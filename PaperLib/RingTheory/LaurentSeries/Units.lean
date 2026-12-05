@@ -67,29 +67,36 @@ noncomputable def singleUnit (n : ℤ) : R⸨X⸩ˣ where
   inv := single (-n) 1
   val_inv := by rw [single_mul_single, add_neg_cancel, one_mul, single_zero_one]
   inv_val := by rw [single_mul_single, neg_add_cancel, one_mul, single_zero_one]
+
 /-- The underlying Laurent series of `singleUnit R n` is `single n 1`. -/
 @[simp, grind =] theorem val_singleUnit (n : ℤ) : ((singleUnit R n : R⸨X⸩ˣ) : R⸨X⸩) = single n 1 :=
   by rfl
+
 /-- The inverse of the monomial unit `X^n` is `X^{-n}`. -/
 @[simp, grind =] theorem inv_singleUnit (n : ℤ) : (singleUnit R n)⁻¹ = singleUnit R (-n) := by
   apply Units.ext; rfl
+
 /-- The degree-`0` monomial unit `singleUnit R 0` is `1`. -/
 @[simp, grind =] theorem singleUnit_zero : singleUnit R 0 = 1 := by ext; simp
+
 /-- Addition of exponents corresponds to multiplication of monomial units. -/
 theorem singleUnit_add (m n : ℤ) : singleUnit R (m + n) = singleUnit R m * singleUnit R n := by
   ext; simp [single_mul_single]
+
 /-- Natural-number powers of `singleUnit R m` scale the exponent by `k`. -/
 @[simp, grind =] theorem singleUnit_pow (m : ℤ) (k : ℕ) :
     singleUnit R m ^ k = singleUnit R (k * m) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, ih, ← singleUnit_add]; congr 1; push_cast; ring
+
 /-- Integer powers of `singleUnit R m` scale the exponent by `k`. -/
 @[simp, grind =] theorem singleUnit_zpow (m k : ℤ) : singleUnit R m ^ k = singleUnit R (k * m) := by
   cases k with
   | ofNat k => simp
   | negSucc k =>
     rw [zpow_negSucc, singleUnit_pow, inv_singleUnit, Int.negSucc_eq]; congr 1; push_cast; ring
+
 /-- Over a nontrivial semiring, `singleUnit R : ℤ → R⸨X⸩ˣ` is injective. -/
 theorem singleUnit_injective [Nontrivial R] : Function.Injective (singleUnit R) := fun m n h ↦ by
   by_contra hmn
@@ -99,12 +106,15 @@ variable {R}
 /-- Constant embedding `Rˣ →* R⸨X⸩ˣ` induced by `HahnSeries.C : R →+* R⸨X⸩`. -/
 noncomputable def constUnit : Rˣ →* R⸨X⸩ˣ :=
   Units.map (HahnSeries.C : R →+* R⸨X⸩).toMonoidHom
+
 /-- Definitional unfolding of `constUnit c` via `Units.map HahnSeries.C`. -/
 theorem constUnit_def (c : Rˣ) :
     constUnit c = Units.map (HahnSeries.C : R →+* R⸨X⸩).toMonoidHom c := by rfl
+
 /-- The underlying Laurent series of `constUnit c` is `single 0 c`. -/
 @[simp, grind =] theorem val_constUnit (c : Rˣ) :
     ((constUnit c : R⸨X⸩ˣ) : R⸨X⸩) = single 0 (c : R) := by rfl
+
 variable (R) in
 /-- The constant unit homomorphism `constUnit : Rˣ →* R⸨X⸩ˣ` is injective. -/
 theorem constUnit_injective : Function.Injective (constUnit (R := R)) := fun _ _ h ↦ by
@@ -119,13 +129,17 @@ theorem constUnit_eq_map_algebraMap {R : Type*} [CommSemiring R] (c : Rˣ) :
 section Sufficiency
 variable {R : Type*} [CommRing R]
 private noncomputable def posTrunc (f : R⸨X⸩) : R⟦X⟧ := PowerSeries.mk fun k ↦ f.coeff k
+
 private theorem constantCoeff_posTrunc (f : R⸨X⸩) :
     PowerSeries.constantCoeff (posTrunc f) = f.coeff 0 := by simp [posTrunc]
+
 private theorem coeff_sub_posTrunc_of_nonneg (f : R⸨X⸩) {m : ℤ} (hm : 0 ≤ m) :
     (f - (posTrunc f : R⸨X⸩)).coeff m = 0 := by
   simp [posTrunc, PowerSeries.coeff_coe, show ¬m < 0 by omega, Int.natAbs_of_nonneg hm]
+
 private theorem coeff_sub_posTrunc_of_neg (f : R⸨X⸩) {m : ℤ} (hm : m < 0) :
     (f - (posTrunc f : R⸨X⸩)).coeff m = f.coeff m := by simp [posTrunc, PowerSeries.coeff_coe, hm]
+
 /-- A Laurent series whose coefficients vanish at nonnegative exponents and are nilpotent at
 negative exponents is nilpotent in `R⸨X⸩`. -/
 theorem isNilpotent_of_forall_nonneg_coeff_eq_zero {p : R⸨X⸩}
@@ -135,6 +149,7 @@ theorem isNilpotent_of_forall_nonneg_coeff_eq_zero {p : R⸨X⸩}
   refine Commute.isNilpotent_sum (fun m hm ↦ ?_) (fun _ _ _ _ ↦ Commute.all _ _)
   obtain ⟨k, hk⟩ := hnil m (Finset.mem_Ico.mp hm).2
   exact ⟨k, by rw [single_pow, hk, single_eq_zero]⟩
+
 /-- Over any commutative ring `R`, if `f : R⸨X⸩` has a unit coefficient at exponent `n` and
 nilpotent coefficients strictly below `n`, then `f` is a unit in `R⸨X⸩`. -/
 theorem isUnit_of_isUnit_coeff_of_forall_lt_isNilpotent {f : R⸨X⸩} {n : ℤ}
@@ -159,33 +174,41 @@ section PrimeOrder
 variable {R : Type*} [CommRing R]
 private instance instIsDomainQuotientPrime (p : PrimeSpectrum R) : IsDomain (R ⧸ p.asIdeal) :=
   let _ := p.isPrime; Ideal.Quotient.isDomain p.asIdeal
+
 /-- Minimal exponent of `u : R⸨X⸩ˣ` modulo `p : PrimeSpectrum R` in `(R ⧸ p.asIdeal)⸨X⸩`. -/
 noncomputable def primeOrder (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) : ℤ :=
   (HahnSeries.mapRingHom (Ideal.Quotient.mk p.asIdeal) (u : R⸨X⸩)).order
+
 /-- Definitional unfolding of `primeOrder u p` as the Hahn-series order modulo `p.asIdeal`. -/
 theorem primeOrder_def (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     primeOrder u p = (HahnSeries.mapRingHom (Ideal.Quotient.mk p.asIdeal) (u : R⸨X⸩)).order := by
   rfl
+
 private theorem mapRingHom_quotient_isUnit (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     IsUnit (HahnSeries.mapRingHom (Ideal.Quotient.mk p.asIdeal) (u : R⸨X⸩)) :=
   u.isUnit.map (HahnSeries.mapRingHom (Ideal.Quotient.mk p.asIdeal))
+
 private theorem mapRingHom_quotient_ne_zero (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     HahnSeries.mapRingHom (Ideal.Quotient.mk p.asIdeal) (u : R⸨X⸩) ≠ 0 :=
   (mapRingHom_quotient_isUnit u p).ne_zero
+
 /-- Modulo `p.asIdeal`, the coefficient of `u` at `primeOrder u p` is a unit of `R ⧸ p.asIdeal`. -/
 theorem isUnit_quotient_mk_coeff_primeOrder (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     IsUnit (Ideal.Quotient.mk p.asIdeal ((u : R⸨X⸩).coeff (primeOrder u p))) := by
   have hu := HahnSeries.isUnit_iff.mp (mapRingHom_quotient_isUnit u p)
   rwa [HahnSeries.leadingCoeff_eq, HahnSeries.coeff_mapRingHom] at hu
+
 /-- The coefficient of `u` at `primeOrder u p` does not belong to `p.asIdeal`. -/
 theorem coeff_primeOrder_notMem (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     (u : R⸨X⸩).coeff (primeOrder u p) ∉ p.asIdeal :=
   Ideal.Quotient.eq_zero_iff_mem.not.mp (isUnit_quotient_mk_coeff_primeOrder u p).ne_zero
+
 /-- Every coefficient of `u` strictly below `primeOrder u p` lies in `p.asIdeal`. -/
 theorem coeff_mem_of_lt_primeOrder (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) {m : ℤ}
     (hm : m < primeOrder u p) : (u : R⸨X⸩).coeff m ∈ p.asIdeal := by
   rw [← Ideal.Quotient.eq_zero_iff_mem, ← HahnSeries.coeff_mapRingHom]
   exact HahnSeries.coeff_eq_zero_of_lt_order hm
+
 /-- Pointwise characterization of `primeOrder u p = n` modulo `p.asIdeal`. -/
 theorem primeOrder_eq_iff (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) (n : ℤ) :
     primeOrder u p = n ↔
@@ -194,6 +217,7 @@ theorem primeOrder_eq_iff (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) (n : ℤ) :
     fun ⟨hn, hlt⟩ ↦ by_contra fun hne ↦ ?_⟩
   exact (lt_or_gt_of_ne hne).elim (fun h ↦ coeff_primeOrder_notMem u p (hlt _ h))
     (fun h ↦ hn (coeff_mem_of_lt_primeOrder u p h))
+
 /-- Unique minimal-exponent characterization of a Laurent unit modulo any prime ideal `p`. -/
 theorem existsUnique_isUnit_quotient_coeff_forall_lt_mem (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     ∃! n : ℤ, IsUnit (Ideal.Quotient.mk p.asIdeal ((u : R⸨X⸩).coeff n)) ∧
@@ -202,35 +226,42 @@ theorem existsUnique_isUnit_quotient_coeff_forall_lt_mem (u : R⸨X⸩ˣ) (p : P
     ⟨isUnit_quotient_mk_coeff_primeOrder u p, fun _ hm ↦ coeff_mem_of_lt_primeOrder u p hm⟩,
     fun n ⟨hu, hlt⟩ ↦
       ((primeOrder_eq_iff u p n).mpr ⟨Ideal.Quotient.eq_zero_iff_mem.not.mp hu.ne_zero, hlt⟩).symm⟩
+
 /-- The prime order of `1 : R⸨X⸩ˣ` at every prime `p` is `0`. -/
 @[simp, grind =] theorem primeOrder_one (p : PrimeSpectrum R) : primeOrder (1 : R⸨X⸩ˣ) p = 0 := by
   simp [primeOrder]
+
 /-- Prime order converts multiplication of Laurent units into addition in `ℤ`. -/
 @[simp, grind =] theorem primeOrder_mul (u v : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     primeOrder (u * v) p = primeOrder u p + primeOrder v p := by
   rw [primeOrder_def, Units.val_mul, map_mul,
     HahnSeries.order_mul (mapRingHom_quotient_ne_zero u p) (mapRingHom_quotient_ne_zero v p)]; rfl
+
 /-- Prime order negates under inversion in `R⸨X⸩ˣ`. -/
 @[simp, grind =] theorem primeOrder_inv (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     primeOrder u⁻¹ p = -primeOrder u p := by
   have h := primeOrder_mul u u⁻¹ p; rw [mul_inv_cancel, primeOrder_one] at h; omega
+
 /-- Prime order of a natural-number power scales by the exponent. -/
 @[simp, grind =] theorem primeOrder_pow (u : R⸨X⸩ˣ) (k : ℕ) (p : PrimeSpectrum R) :
     primeOrder (u ^ k) p = k * primeOrder u p := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, primeOrder_mul, ih]; push_cast; ring
+
 /-- Prime order of an integer power scales by the exponent. -/
 @[simp, grind =] theorem primeOrder_zpow (u : R⸨X⸩ˣ) (k : ℤ) (p : PrimeSpectrum R) :
     primeOrder (u ^ k) p = k * primeOrder u p := by
   cases k with
   | ofNat k => simp
   | negSucc k => rw [zpow_negSucc, primeOrder_inv, primeOrder_pow, Int.negSucc_eq]; push_cast; ring
+
 /-- The prime order of the monomial unit `X^n` at every prime `p` is `n`. -/
 @[simp, grind =] theorem primeOrder_singleUnit (n : ℤ) (p : PrimeSpectrum R) :
     primeOrder (singleUnit R n) p = n :=
   (primeOrder_eq_iff (singleUnit R n) p n).mpr
     ⟨by simp [p.isPrime.one_notMem], fun _ hm ↦ by simp [coeff_single_of_ne hm.ne]⟩
+
 /-- The prime order of a constant unit `c : Rˣ` at every prime `p` is `0`. -/
 @[simp, grind =] theorem primeOrder_constUnit (c : Rˣ) (p : PrimeSpectrum R) :
     primeOrder (constUnit c) p = 0 :=
@@ -238,6 +269,7 @@ theorem existsUnique_isUnit_quotient_coeff_forall_lt_mem (u : R⸨X⸩ˣ) (p : P
     ⟨by rw [val_constUnit, coeff_single_same, ← Ideal.Quotient.eq_zero_iff_mem]
         exact (c.isUnit.map (Ideal.Quotient.mk p.asIdeal)).ne_zero,
       fun _ hm ↦ by simp [coeff_single_of_ne hm.ne]⟩
+
 private theorem isOpen_primeOrder_le (u : R⸨X⸩ˣ) (n : ℤ) :
     IsOpen {p : PrimeSpectrum R | primeOrder u p ≤ n} := by
   have heq : {p : PrimeSpectrum R | primeOrder u p ≤ n} =
@@ -251,6 +283,7 @@ private theorem isOpen_primeOrder_le (u : R⸨X⸩ˣ) (n : ℤ) :
       fun ⟨m, ⟨_, hmn⟩, hm⟩ ↦ le_of_not_gt fun hlt ↦
         hm (coeff_mem_of_lt_primeOrder u p (hmn.trans_lt hlt))⟩
   exact heq ▸ isOpen_biUnion fun _ _ ↦ PrimeSpectrum.isOpen_basicOpen
+
 private theorem isOpen_primeOrder_eq (u : R⸨X⸩ˣ) (n : ℤ) :
     IsOpen {p : PrimeSpectrum R | primeOrder u p = n} := by
   have hge : IsOpen {p : PrimeSpectrum R | n ≤ primeOrder u p} := by
@@ -258,6 +291,7 @@ private theorem isOpen_primeOrder_eq (u : R⸨X⸩ˣ) (n : ℤ) :
     ext p; simp only [Set.mem_ofPred_eq, primeOrder_inv]; omega
   convert (isOpen_primeOrder_le u n).inter hge using 1
   ext p; simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]; omega
+
 /-- Every level set `{p : PrimeSpectrum R | primeOrder u p = n}` is clopen in `PrimeSpectrum R`. -/
 theorem isClopen_primeOrder_eq (u : R⸨X⸩ˣ) (n : ℤ) :
     IsClopen {p : PrimeSpectrum R | primeOrder u p = n} := by
@@ -267,12 +301,14 @@ theorem isClopen_primeOrder_eq (u : R⸨X⸩ˣ) (n : ℤ) :
   · exact fun p _ ↦ (eq_or_ne (primeOrder u p) n).imp id fun h ↦ Set.mem_iUnion.mpr ⟨⟨_, h⟩, rfl⟩
   · rw [Set.disjoint_left]
     exact fun _ hn hp ↦ let ⟨m, hm⟩ := Set.mem_iUnion.mp hp; m.2 (hm.symm.trans hn)
+
 /-- The clopen loci `{p | primeOrder u p = n}` are pairwise disjoint as `n` ranges over `ℤ`. -/
 theorem pairwise_disjoint_primeOrder_eq (u : R⸨X⸩ˣ) :
     Pairwise fun m n : ℤ ↦
       Disjoint {p : PrimeSpectrum R | primeOrder u p = m}
         {p : PrimeSpectrum R | primeOrder u p = n} :=
   fun _ _ hmn ↦ Set.disjoint_left.mpr fun _ hm hn ↦ hmn (hm.symm.trans hn)
+
 /-- The clopen loci `{p | primeOrder u p = n}` cover `PrimeSpectrum R`. -/
 theorem iUnion_primeOrder_eq (u : R⸨X⸩ˣ) :
     (⋃ n : ℤ, {p : PrimeSpectrum R | primeOrder u p = n}) = Set.univ := by ext; simp
@@ -286,6 +322,7 @@ theorem primeOrder_eq_primeOrder (u : R⸨X⸩ˣ) (p q : PrimeSpectrum R) :
   have huniv := (isClopen_primeOrder_eq u (primeOrder u p)).eq_univ ⟨p, rfl⟩
   have hq : q ∈ {r : PrimeSpectrum R | primeOrder u r = primeOrder u p} := huniv ▸ Set.mem_univ q
   exact hq.symm
+
 private theorem isUnit_and_forall_lt_isNilpotent_primeOrder (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     IsUnit ((u : R⸨X⸩).coeff (primeOrder u p)) ∧
       ∀ m < primeOrder u p, IsNilpotent ((u : R⸨X⸩).coeff m) := by
@@ -295,6 +332,7 @@ private theorem isUnit_and_forall_lt_isNilpotent_primeOrder (u : R⸨X⸩ˣ) (p 
     PrimeSpectrum.zeroLocus_span]
   exact Set.eq_empty_iff_forall_notMem.mpr fun q hq ↦
     coeff_primeOrder_notMem u q (primeOrder_eq_primeOrder u p q ▸ hq (Set.mem_singleton _))
+
 /-- **Preconnected-Spectrum Laurent Unit Theorem**: when `PrimeSpectrum R` is preconnected, `f` is
 a unit in `R⸨X⸩` iff some `f.coeff n` is a unit and `f.coeff m` is nilpotent for every `m < n`. -/
 theorem isUnit_iff_exists_isUnit_coeff_forall_lt_isNilpotent {f : R⸨X⸩} :
@@ -327,22 +365,28 @@ theorem existsUnique_isUnit_coeff_forall_lt_isNilpotent (u : R⸨X⸩ˣ) :
   obtain ⟨n, hu, hnil⟩ := isUnit_iff_exists_isUnit_coeff_forall_lt_isNilpotent.mp u.isUnit
   exact ⟨n, ⟨hu, hnil⟩, fun _ ⟨hum, hnilm⟩ ↦
     eq_of_isUnit_coeff_of_forall_lt_isNilpotent hum hnilm hu hnil⟩
+
 /-- Winding number `ν(u) ∈ ℤ` of `u : R⸨X⸩ˣ` over a commutative ring with connected spectrum. -/
 noncomputable def windingNumber (u : R⸨X⸩ˣ) : ℤ := primeOrder u (Classical.choice inferInstance)
+
 /-- Definitional unfolding of `windingNumber u` via `primeOrder`. -/
 theorem windingNumber_def (u : R⸨X⸩ˣ) :
     windingNumber u = primeOrder u (Classical.choice inferInstance) := by rfl
+
 /-- Over a ring with connected spectrum, `primeOrder u p` equals `windingNumber u` at every `p`. -/
 @[simp, grind =] theorem primeOrder_eq_windingNumber (u : R⸨X⸩ˣ) (p : PrimeSpectrum R) :
     primeOrder u p = windingNumber u :=
   primeOrder_eq_primeOrder u p (Classical.choice inferInstance)
+
 /-- The coefficient of `u` at `windingNumber u` is a unit of `R`. -/
 theorem isUnit_coeff_windingNumber (u : R⸨X⸩ˣ) : IsUnit ((u : R⸨X⸩).coeff (windingNumber u)) :=
   (isUnit_and_forall_lt_isNilpotent_primeOrder u (Classical.choice inferInstance)).1
+
 /-- Every coefficient of `u` strictly below `windingNumber u` is nilpotent in `R`. -/
 theorem isNilpotent_coeff_of_lt_windingNumber (u : R⸨X⸩ˣ) {m : ℤ} (hm : m < windingNumber u) :
     IsNilpotent ((u : R⸨X⸩).coeff m) :=
   (isUnit_and_forall_lt_isNilpotent_primeOrder u (Classical.choice inferInstance)).2 m hm
+
 /-- Characterization of `windingNumber u = n` by invertibility at `n` and nilpotency below `n`. -/
 theorem windingNumber_eq_iff (u : R⸨X⸩ˣ) (n : ℤ) :
     windingNumber u = n ↔
@@ -352,26 +396,34 @@ theorem windingNumber_eq_iff (u : R⸨X⸩ˣ) (n : ℤ) :
     fun _ hm ↦ isNilpotent_coeff_of_lt_windingNumber u hm⟩, fun ⟨hu, hnil⟩ ↦ ?_⟩
   exact eq_of_isUnit_coeff_of_forall_lt_isNilpotent
     (isUnit_coeff_windingNumber u) (fun _ hm ↦ isNilpotent_coeff_of_lt_windingNumber u hm) hu hnil
+
 /-- The winding number of `1 : R⸨X⸩ˣ` is `0`. -/
 @[simp, grind =] theorem windingNumber_one : windingNumber (1 : R⸨X⸩ˣ) = 0 := primeOrder_one _
+
 /-- Winding number converts multiplication of Laurent units into addition in `ℤ`. -/
 @[simp, grind =] theorem windingNumber_mul (u v : R⸨X⸩ˣ) :
     windingNumber (u * v) = windingNumber u + windingNumber v := primeOrder_mul u v _
+
 /-- Winding number negates under inversion in `R⸨X⸩ˣ`. -/
 @[simp, grind =] theorem windingNumber_inv (u : R⸨X⸩ˣ) :
     windingNumber u⁻¹ = -windingNumber u := primeOrder_inv u _
+
 /-- Winding number of a natural-number power scales by the exponent. -/
 @[simp, grind =] theorem windingNumber_pow (u : R⸨X⸩ˣ) (k : ℕ) :
     windingNumber (u ^ k) = k * windingNumber u := primeOrder_pow u k _
+
 /-- Winding number of an integer power scales by the exponent. -/
 @[simp, grind =] theorem windingNumber_zpow (u : R⸨X⸩ˣ) (k : ℤ) :
     windingNumber (u ^ k) = k * windingNumber u := primeOrder_zpow u k _
+
 /-- The winding number of the monomial unit `X^n` is `n`. -/
 @[simp, grind =] theorem windingNumber_singleUnit (n : ℤ) :
     windingNumber (singleUnit R n) = n := primeOrder_singleUnit n _
+
 /-- The winding number of a constant unit `c : Rˣ` is `0`. -/
 @[simp, grind =] theorem windingNumber_constUnit (c : Rˣ) :
     windingNumber (constUnit c) = 0 := primeOrder_constUnit c _
+
 /-- Every unit coerced from `R⟦X⟧ˣ` has winding number `0`. -/
 @[simp, grind =] theorem windingNumber_ofPowerSeries_units (g : R⟦X⟧ˣ) :
     windingNumber (Units.map (HahnSeries.ofPowerSeries ℤ R : R⟦X⟧ →* R⸨X⸩) g) = 0 := by
@@ -380,18 +432,22 @@ theorem windingNumber_eq_iff (u : R⸨X⸩ˣ) (n : ℤ) :
         PowerSeries.constantCoeff (g : R⟦X⟧) := by simpa using coeff_coe_powerSeries (g : R⟦X⟧) 0
     exact h0 ▸ PowerSeries.isUnit_iff_constantCoeff.mp g.isUnit
   · simp [PowerSeries.coeff_coe, hm, IsNilpotent.zero]
+
 /-- The winding number bundled as a group homomorphism `R⸨X⸩ˣ →* Multiplicative ℤ`. -/
 noncomputable def windingNumberHom : R⸨X⸩ˣ →* Multiplicative ℤ where
   toFun u := Multiplicative.ofAdd (windingNumber u)
   map_one' := by rw [windingNumber_one, ofAdd_zero]
   map_mul' u v := by rw [windingNumber_mul, ofAdd_add]
+
 /-- Evaluating `windingNumberHom` at `u` returns `Multiplicative.ofAdd (windingNumber u)`. -/
 @[simp, grind =] theorem windingNumberHom_apply (u : R⸨X⸩ˣ) :
     windingNumberHom u = Multiplicative.ofAdd (windingNumber u) := by rfl
+
 variable (R) in
 /-- Surjectivity of `windingNumber : R⸨X⸩ˣ → ℤ` via monomial units `singleUnit R n`. -/
 theorem windingNumber_surjective : Function.Surjective (windingNumber (R := R)) :=
   fun n ↦ ⟨singleUnit R n, windingNumber_singleUnit n⟩
+
 variable (R) in
 /-- Surjectivity of the bundled homomorphism `windingNumberHom : R⸨X⸩ˣ →* Multiplicative ℤ`. -/
 theorem windingNumberHom_surjective : Function.Surjective (windingNumberHom (R := R)) :=
@@ -406,6 +462,7 @@ theorem windingNumber_eq_order_of_isReduced {R : Type*} [CommRing R] [IsReduced 
   exact (le_antisymm (HahnSeries.order_le_of_coeff_ne_zero (isUnit_coeff_windingNumber u).ne_zero)
     (le_of_not_gt fun hlt ↦ (HahnSeries.coeff_order_eq_zero.not.mpr u.isUnit.ne_zero)
       (isNilpotent_coeff_of_lt_windingNumber u hlt).eq_zero)).symm
+
 /-- Over an integral domain `R`, `windingNumber u` equals `(u : R⸨X⸩).order`. -/
 theorem windingNumber_eq_order {R : Type*} [CommRing R] [IsDomain R] (u : R⸨X⸩ˣ) :
     windingNumber u = (u : R⸨X⸩).order := windingNumber_eq_order_of_isReduced u
@@ -413,6 +470,7 @@ theorem windingNumber_eq_order {R : Type*} [CommRing R] [IsDomain R] (u : R⸨X�
 section SeparatingWitnesses
 private theorem dualNumber_eps_ne_zero : (DualNumber.eps : DualNumber ℤ) ≠ 0 := fun h ↦ by
   simpa using congrArg TrivSqZeroExt.snd h
+
 /-- Over `DualNumber ℤ`, the Laurent series `1 + ε X⁻¹` is a unit in `(DualNumber ℤ)⸨X⸩`. -/
 theorem isUnit_one_add_single_neg_one_eps :
     IsUnit (1 + single (-1) (DualNumber.eps : DualNumber ℤ) : (DualNumber ℤ)⸨X⸩) := by
@@ -424,6 +482,7 @@ theorem isUnit_one_add_single_neg_one_eps :
         (1 - single (-1) (DualNumber.eps : DualNumber ℤ))
       = 1 - single (-1) DualNumber.eps * single (-1) DualNumber.eps := by ring
     _ = 1 := by rw [hsq, sub_zero]
+
 /-- The dual-number unit `1 + ε X⁻¹` has Hahn-series order `-1`. -/
 theorem order_one_add_single_neg_one_eps :
     (1 + single (-1) (DualNumber.eps : DualNumber ℤ) : (DualNumber ℤ)⸨X⸩).order = -1 := by
@@ -433,6 +492,7 @@ theorem order_one_add_single_neg_one_eps :
   have hne : f ≠ 0 := fun h0 ↦ hf_ne (by simp [h0])
   exact HahnSeries.coeff_order_eq_zero.not.mpr hne
     (by simp [f, show f.order ≠ 0 by omega, coeff_single_of_ne (show f.order ≠ -1 by omega)])
+
 /-- Leading coefficient of `1 + ε X⁻¹` in `(DualNumber ℤ)⸨X⸩` is not a unit in `DualNumber ℤ`. -/
 theorem not_isUnit_leadingCoeff_one_add_single_neg_one_eps :
     ¬ IsUnit
@@ -442,6 +502,7 @@ theorem not_isUnit_leadingCoeff_one_add_single_neg_one_eps :
       DualNumber.eps by simp]
   have _ : Nontrivial (DualNumber ℤ) := ⟨⟨DualNumber.eps, 0, dualNumber_eps_ne_zero⟩⟩
   exact fun hu ↦ hu.not_isNilpotent ⟨2, DualNumber.eps_pow_two⟩
+
 /-- Over `ℤ × ℤ`, `(1, 0) X + (0, 1) X⁻¹` is a unit in `(ℤ × ℤ)⸨X⸩`. -/
 theorem isUnit_prod_int_witness :
     IsUnit (single 1 ((1, 0) : ℤ × ℤ) + single (-1) (0, 1) : (ℤ × ℤ)⸨X⸩) := by
@@ -449,6 +510,7 @@ theorem isUnit_prod_int_witness :
   rw [add_mul, mul_add, mul_add, single_mul_single, single_mul_single, single_mul_single,
     single_mul_single]
   ext n <;> (by_cases hn : n = 0 <;> simp [hn, Prod.mk_zero_zero])
+
 /-- Every coefficient of `(1, 0) X + (0, 1) X⁻¹` in `(ℤ × ℤ)⸨X⸩` fails to be a unit in `ℤ × ℤ`. -/
 theorem forall_not_isUnit_coeff_prod_int_witness (n : ℤ) :
     ¬ IsUnit ((single 1 ((1, 0) : ℤ × ℤ) + single (-1) (0, 1) : (ℤ × ℤ)⸨X⸩).coeff n) := by
@@ -466,6 +528,7 @@ private theorem val_inv_eq_of_mul_eq_one {u : R⸨X⸩ˣ} {x : R⸨X⸩} (h : (u
   calc ((u⁻¹ : R⸨X⸩ˣ) : R⸨X⸩) = ↑u⁻¹ * ((u : R⸨X⸩) * x) := by rw [h, mul_one]
     _ = (↑u⁻¹ * ↑u) * x := by ring
     _ = x := by rw [Units.inv_mul, one_mul]
+
 private theorem exists_powerSeries_of_forall_neg_eq_zero {f : R⸨X⸩}
     (hneg : ∀ m < 0, f.coeff m = 0) (h0 : f.coeff 0 = 1) :
     ∃ g : R⟦X⟧, PowerSeries.constantCoeff g = 1 ∧ (g : R⸨X⸩) = f := by
@@ -473,6 +536,7 @@ private theorem exists_powerSeries_of_forall_neg_eq_zero {f : R⸨X⸩}
   have hc : (g : R⸨X⸩).coeff 0 = PowerSeries.constantCoeff g := by
     simpa using coeff_coe_powerSeries g 0
   exact ⟨g, hc.symm.trans (hg.symm ▸ h0), hg⟩
+
 private theorem isPosPrincipal_of_powerSeries {g : R⟦X⟧} {f : R⸨X⸩}
     (hg0 : PowerSeries.constantCoeff g = 1) (hg : (g : R⸨X⸩) = f) :
     (∀ m < 0, f.coeff m = 0) ∧ f.coeff 0 = 1 := by
@@ -480,6 +544,7 @@ private theorem isPosPrincipal_of_powerSeries {g : R⟦X⟧} {f : R⸨X⸩}
   have hc : (g : R⸨X⸩).coeff 0 = PowerSeries.constantCoeff g := by
     simpa using coeff_coe_powerSeries g 0
   rw [← hg, hc, hg0]
+
 variable (R) in
 /-- Principal power-series unit subgroup `U₁⁺(R) ≤ R⸨X⸩ˣ` (`[X^0] u = 1`, vanishing for `m < 0`). -/
 noncomputable def posPrincipalUnits : Subgroup R⸨X⸩ˣ where
@@ -496,16 +561,19 @@ noncomputable def posPrincipalUnits : Subgroup R⸨X⸩ˣ where
       (val_inv_eq_of_mul_eq_one <| by
         rw [← hg, ← PowerSeries.coe_mul, PowerSeries.mul_invOfUnit g 1 (by simpa using hg0),
           PowerSeries.coe_one]).symm
+
 /-- Membership in `posPrincipalUnits R` holds iff all negative coefficients vanish and the constant
 coefficient equals `1`. -/
 @[simp, grind =] theorem mem_posPrincipalUnits_iff {u : R⸨X⸩ˣ} :
     u ∈ posPrincipalUnits R ↔
       (∀ m < 0, (u : R⸨X⸩).coeff m = 0) ∧ (u : R⸨X⸩).coeff 0 = 1 := by rfl
+
 /-- A unit lies in `posPrincipalUnits R` iff coerced from `g : R⟦X⟧` with constant term `1`. -/
 theorem mem_posPrincipalUnits_iff_exists_powerSeries {u : R⸨X⸩ˣ} :
     u ∈ posPrincipalUnits R ↔ ∃ g : R⟦X⟧, PowerSeries.constantCoeff g = 1 ∧ (g : R⸨X⸩) = u :=
   ⟨fun ⟨hneg, h0⟩ ↦ exists_powerSeries_of_forall_neg_eq_zero hneg h0,
     fun ⟨_, hg0, hg⟩ ↦ isPosPrincipal_of_powerSeries hg0 hg⟩
+
 /-- Constructor building an element of `posPrincipalUnits R` from `g : R⟦X⟧` with constant
 coefficient `1`. -/
 noncomputable def mkPosPrincipalUnit (g : R⟦X⟧) (hg : PowerSeries.constantCoeff g = 1) :
@@ -516,11 +584,14 @@ noncomputable def mkPosPrincipalUnit (g : R⟦X⟧) (hg : PowerSeries.constantCo
     by rw [← PowerSeries.coe_mul, PowerSeries.invOfUnit_mul g 1 (by simpa using hg),
       PowerSeries.coe_one]⟩,
     mem_posPrincipalUnits_iff_exists_powerSeries.mpr ⟨g, hg, rfl⟩⟩
+
 /-- The underlying Laurent series of `mkPosPrincipalUnit g hg` is `(g : R⸨X⸩)`. -/
 @[simp, grind =] theorem val_mkPosPrincipalUnit (g : R⟦X⟧) (hg : PowerSeries.constantCoeff g = 1) :
     (((mkPosPrincipalUnit g hg : posPrincipalUnits R) : R⸨X⸩ˣ) : R⸨X⸩) = g := by rfl
+
 private def IsPolarNilpotent (p : R⸨X⸩) : Prop :=
   (∀ m ≥ 0, p.coeff m = 0) ∧ ∀ m < 0, IsNilpotent (p.coeff m)
+
 private def polarNilpotentSubring : NonUnitalSubring R⸨X⸩ where
   carrier := {p | IsPolarNilpotent p}
   zero_mem' := ⟨fun _ _ ↦ coeff_zero, fun _ _ ↦ IsNilpotent.zero⟩
@@ -539,16 +610,19 @@ private def polarNilpotentSubring : NonUnitalSubring R⸨X⸩ where
       by_cases hi : 0 ≤ ij.1
       · rw [hp.1 ij.1 hi, zero_mul]; exact IsNilpotent.zero
       · exact (Commute.all _ _).isNilpotent_mul_right (hp.2 ij.1 (by omega))⟩
+
 private theorem pow_succ_mem_polarNilpotent {p : R⸨X⸩} (hp : p ∈ polarNilpotentSubring) (k : ℕ) :
     p ^ (k + 1) ∈ polarNilpotentSubring := by
   induction k with
   | zero => simpa using hp
   | succ k ih => rw [_root_.pow_succ]; exact polarNilpotentSubring.mul_mem ih hp
+
 private theorem one_sub_mul_one_add_geom_sum (x : R⸨X⸩) (M : ℕ) :
     (1 - x) * (1 + ∑ j ∈ Finset.range M, x ^ (j + 1)) = 1 - x ^ (M + 1) := by
   induction M with
   | zero => simp
   | succ M ih => rw [Finset.sum_range_succ, ← add_assoc, mul_add, ih]; ring
+
 private theorem exists_polarNilpotent_inv {p : R⸨X⸩} (hp : IsPolarNilpotent p) :
     ∃ q : R⸨X⸩, IsPolarNilpotent q ∧ (1 + p) * (1 + q) = 1 ∧ (1 + q) * (1 + p) = 1 := by
   obtain ⟨M, hM⟩ := isNilpotent_neg_iff.mpr (isNilpotent_of_forall_nonneg_coeff_eq_zero hp.1 hp.2)
@@ -559,12 +633,14 @@ private theorem exists_polarNilpotent_inv {p : R⸨X⸩} (hp : IsPolarNilpotent 
   exact ⟨q, polarNilpotentSubring.sum_mem fun j _ ↦
     pow_succ_mem_polarNilpotent (polarNilpotentSubring.neg_mem hp) j, hmul,
     mul_comm (1 + p) (1 + q) ▸ hmul⟩
+
 private theorem isPolarNilpotent_sub_one_iff {u : R⸨X⸩} :
     IsPolarNilpotent (u - 1) ↔
       (∀ m ≥ 0, (u - 1).coeff m = 0) ∧ ∀ m < 0, IsNilpotent (u.coeff m) := by
   refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun m hm ↦ ?_⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, fun m hm ↦ ?_⟩⟩ <;>
     (have hc : (u - 1).coeff m = u.coeff m := by simp [hm.ne]
      simpa [hc] using h2 m hm)
+
 variable (R) in
 /-- Principal polar nilpotent unit subgroup `U₁⁻(R) ≤ R⸨X⸩ˣ`, consisting of Laurent units `u` such
 that `u - 1` vanishes at nonnegative exponents and `u` has nilpotent negative coefficients. -/
@@ -587,12 +663,14 @@ noncomputable def negNilpotentUnits : Subgroup R⸨X⸩ˣ where
     have hinv : ((u⁻¹ : R⸨X⸩ˣ) : R⸨X⸩) = 1 + q :=
       val_inv_eq_of_mul_eq_one (by simpa [add_sub_cancel] using hmul)
     simpa [hinv] using hq
+
 /-- Membership in `negNilpotentUnits R` holds iff `u - 1` vanishes at nonnegative exponents and
 `u` has nilpotent coefficients at all negative exponents. -/
 @[simp, grind =] theorem mem_negNilpotentUnits_iff {u : R⸨X⸩ˣ} :
     u ∈ negNilpotentUnits R ↔
       (∀ m ≥ 0, ((u : R⸨X⸩) - 1).coeff m = 0) ∧
         ∀ m < 0, IsNilpotent ((u : R⸨X⸩).coeff m) := by rfl
+
 /-- Constructor building `1 + p ∈ negNilpotentUnits R` from a polar nilpotent series `p : R⸨X⸩`. -/
 noncomputable def mkNegNilpotentUnit (p : R⸨X⸩)
     (hp_nonneg : ∀ m ≥ 0, p.coeff m = 0) (hp_nil : ∀ m < 0, IsNilpotent (p.coeff m)) :
@@ -602,19 +680,23 @@ noncomputable def mkNegNilpotentUnit (p : R⸨X⸩)
     (Classical.choose_spec (exists_polarNilpotent_inv hp)).2.1,
     (Classical.choose_spec (exists_polarNilpotent_inv hp)).2.2⟩,
     isPolarNilpotent_sub_one_iff.mp (by simpa using hp)⟩
+
 /-- The underlying Laurent series of `mkNegNilpotentUnit p hp_nonneg hp_nil` is `1 + p`. -/
 @[simp, grind =] theorem val_mkNegNilpotentUnit (p : R⸨X⸩)
     (hp_nonneg : ∀ m ≥ 0, p.coeff m = 0) (hp_nil : ∀ m < 0, IsNilpotent (p.coeff m)) :
     (((mkNegNilpotentUnit p hp_nonneg hp_nil : negNilpotentUnits R) : R⸨X⸩ˣ) : R⸨X⸩) = 1 + p := by
   rfl
+
 /-- Every unit in `negNilpotentUnits R` has constant coefficient `1`. -/
 theorem coeff_zero_of_mem_negNilpotentUnits {u : R⸨X⸩ˣ} (hu : u ∈ negNilpotentUnits R) :
     (u : R⸨X⸩).coeff 0 = 1 := by
   have h0 := hu.1 0 le_rfl; rw [coeff_sub] at h0; simpa using sub_eq_zero.mp h0
+
 /-- Every unit in `negNilpotentUnits R` has vanishing coefficients at positive exponents. -/
 theorem coeff_of_pos_of_mem_negNilpotentUnits {u : R⸨X⸩ˣ} (hu : u ∈ negNilpotentUnits R)
     {m : ℤ} (hm : 0 < m) : (u : R⸨X⸩).coeff m = 0 := by
   have hm0 := hu.1 m hm.le; rw [coeff_sub] at hm0; simpa [hm.ne'] using sub_eq_zero.mp hm0
+
 private theorem eq_one_of_mem_negNilpotentUnits_of_forall_neg_eq_zero {u : R⸨X⸩ˣ}
     (hu : u ∈ negNilpotentUnits R) (hneg : ∀ m < 0, (u : R⸨X⸩).coeff m = 0) : u = 1 := by
   ext m
@@ -622,6 +704,7 @@ private theorem eq_one_of_mem_negNilpotentUnits_of_forall_neg_eq_zero {u : R⸨X
   · simp [hneg m hm, hm.ne]
   · simp [coeff_zero_of_mem_negNilpotentUnits hu]
   · simp [coeff_of_pos_of_mem_negNilpotentUnits hu hm, hm.ne']
+
 /-- Over any commutative ring `R`, `negNilpotentUnits R ⊓ posPrincipalUnits R = ⊥`. -/
 theorem inf_negNilpotentUnits_posPrincipalUnits :
     negNilpotentUnits R ⊓ posPrincipalUnits R = ⊥ :=
@@ -633,12 +716,15 @@ section Dlog
 variable {R : Type*} [CommRing R]
 /-- Formal logarithmic derivative `dlog u = (D u) * u⁻¹` of a Laurent series unit `u : R⸨X⸩ˣ`. -/
 noncomputable def dlog (u : R⸨X⸩ˣ) : R⸨X⸩ := derivative R (u : R⸨X⸩) * ↑(u⁻¹)
+
 /-- Definitional formula `dlog u = derivative R u * u⁻¹`. -/
 theorem dlog_def (u : R⸨X⸩ˣ) : dlog u = derivative R (u : R⸨X⸩) * ↑(u⁻¹) := by rfl
+
 /-- The logarithmic derivative of `1 : R⸨X⸩ˣ` is `0`. -/
 @[simp, grind =] theorem dlog_one : dlog (1 : R⸨X⸩ˣ) = 0 := by
   rw [dlog_def, inv_one, Units.val_one, mul_one, ← single_zero_one, derivative_apply,
     hasseDeriv_single]; simp
+
 /-- Logarithmic derivative converts multiplication in `R⸨X⸩ˣ` into addition in `R⸨X⸩`. -/
 @[simp, grind =] theorem dlog_mul (u v : R⸨X⸩ˣ) : dlog (u * v) = dlog u + dlog v := by
   calc dlog (u * v)
@@ -649,35 +735,43 @@ theorem dlog_def (u : R⸨X⸩ˣ) : dlog u = derivative R (u : R⸨X⸩) * ↑(u
           ((u : R⸨X⸩) * ↑(u⁻¹)) * (derivative R (v : R⸨X⸩) * ↑(v⁻¹)) := by ring
     _ = dlog u + dlog v := by
         rw [Units.mul_inv, Units.mul_inv, mul_one, one_mul, dlog_def, dlog_def]
+
 /-- Formal logarithmic derivative bundled as an additive homomorphism `Additive R⸨X⸩ˣ →+ R⸨X⸩`. -/
 noncomputable def dlogAddHom : Additive R⸨X⸩ˣ →+ R⸨X⸩ where
   toFun x := dlog (Additive.toMul x)
   map_zero' := dlog_one
   map_add' x y := dlog_mul (Additive.toMul x) (Additive.toMul y)
+
 /-- Evaluating `dlogAddHom x` applies `dlog` to `Additive.toMul x`. -/
 @[simp, grind =] theorem dlogAddHom_apply (x : Additive R⸨X⸩ˣ) :
     dlogAddHom x = dlog (Additive.toMul x) := by rfl
+
 /-- The logarithmic derivative negates under inversion in `R⸨X⸩ˣ`. -/
 @[simp, grind =] theorem dlog_inv (u : R⸨X⸩ˣ) : dlog u⁻¹ = -dlog u :=
   eq_neg_of_add_eq_zero_left (by rw [← dlog_mul, inv_mul_cancel, dlog_one])
+
 /-- The logarithmic derivative of `u ^ k` (`k : ℕ`) is `k • dlog u`. -/
 @[simp, grind =] theorem dlog_pow (u : R⸨X⸩ˣ) (k : ℕ) : dlog (u ^ k) = k • dlog u := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, dlog_mul, ih, succ_nsmul]
+
 /-- The logarithmic derivative of `u ^ k` (`k : ℤ`) is `k • dlog u`. -/
 @[simp, grind =] theorem dlog_zpow (u : R⸨X⸩ˣ) (k : ℤ) : dlog (u ^ k) = k • dlog u := by
   cases k with
   | ofNat k => simp
   | negSucc k => rw [zpow_negSucc, dlog_inv, dlog_pow, negSucc_zsmul]
+
 /-- The logarithmic derivative of the monomial unit `X^n` is `n X⁻¹`. -/
 @[simp, grind =] theorem dlog_singleUnit (n : ℤ) : dlog (singleUnit R n) = single (-1) (n : R) := by
   have hexp : n - (1 : ℕ) + -n = -1 := by omega
   rw [dlog_def, inv_singleUnit, val_singleUnit, val_singleUnit, derivative_apply,
     hasseDeriv_single, Ring.choose_one_right, zsmul_one, single_mul_single, mul_one, hexp]
+
 /-- The logarithmic derivative of a constant unit `c : Rˣ` vanishes. -/
 @[simp, grind =] theorem dlog_constUnit (c : Rˣ) : dlog (constUnit c) = 0 := by
   rw [dlog_def, val_constUnit, derivative_apply, hasseDeriv_single]; simp
+
 /-- The residue `[X⁻¹] dlog u` vanishes for every `u ∈ posPrincipalUnits R`. -/
 theorem coeff_neg_one_dlog_posPrincipalUnits {u : R⸨X⸩ˣ} (hu : u ∈ posPrincipalUnits R) :
     (dlog u).coeff (-1) = 0 := by
@@ -685,9 +779,11 @@ theorem coeff_neg_one_dlog_posPrincipalUnits {u : R⸨X⸩ˣ} (hu : u ∈ posPri
   obtain ⟨h, -, hh⟩ := mem_posPrincipalUnits_iff_exists_powerSeries.mp (inv_mem hu)
   rw [dlog_def, ← hg, ← hh, ← PowerSeries.coe_derivative, ← PowerSeries.coe_mul,
     PowerSeries.coeff_coe]; simp
+
 /-- The residue `[X⁻¹] dlog u` vanishes for any `u : posPrincipalUnits R`. -/
 @[simp, grind =] theorem coeff_neg_one_dlog_coe_posPrincipalUnits (u : posPrincipalUnits R) :
     (dlog (u : R⸨X⸩ˣ)).coeff (-1) = 0 := coeff_neg_one_dlog_posPrincipalUnits u.2
+
 /-- The residue `[X⁻¹] dlog u` vanishes in every characteristic for `u ∈ negNilpotentUnits R`. -/
 theorem coeff_neg_one_dlog_negNilpotentUnits {u : R⸨X⸩ˣ} (hu : u ∈ negNilpotentUnits R) :
     (dlog u).coeff (-1) = 0 := by
@@ -701,6 +797,7 @@ theorem coeff_neg_one_dlog_negNilpotentUnits {u : R⸨X⸩ˣ} (hu : u ∈ negNil
       · rw [coeff_of_pos_of_mem_negNilpotentUnits hu (by omega), smul_zero]
     rw [hder, zero_mul]
   · rw [coeff_of_pos_of_mem_negNilpotentUnits (inv_mem hu) (by omega), mul_zero]
+
 /-- The residue `[X⁻¹] dlog u` vanishes in every characteristic for `u : negNilpotentUnits R`. -/
 @[simp, grind =] theorem coeff_neg_one_dlog_coe_negNilpotentUnits (u : negNilpotentUnits R) :
     (dlog (u : R⸨X⸩ˣ)).coeff (-1) = 0 := coeff_neg_one_dlog_negNilpotentUnits u.2
@@ -721,17 +818,21 @@ variable {R : Type*} [CommRing R] [ConnectedSpace (PrimeSpectrum R)]
 theorem windingNumber_of_mem_posPrincipalUnits {u : R⸨X⸩ˣ}
     (hu : u ∈ posPrincipalUnits R) : windingNumber u = 0 :=
   (windingNumber_eq_iff u 0).mpr ⟨hu.2 ▸ isUnit_one, fun m hm ↦ hu.1 m hm ▸ IsNilpotent.zero⟩
+
 /-- Any `u : posPrincipalUnits R` has winding number `0`. -/
 @[simp, grind =] theorem windingNumber_coe_posPrincipalUnits (u : posPrincipalUnits R) :
     windingNumber (u : R⸨X⸩ˣ) = 0 := windingNumber_of_mem_posPrincipalUnits u.2
+
 /-- Every unit in `negNilpotentUnits R` has winding number `0`. -/
 theorem windingNumber_of_mem_negNilpotentUnits {u : R⸨X⸩ˣ}
     (hu : u ∈ negNilpotentUnits R) : windingNumber u = 0 :=
   (windingNumber_eq_iff u 0).mpr
     ⟨coeff_zero_of_mem_negNilpotentUnits hu ▸ isUnit_one, fun m hm ↦ hu.2 m hm⟩
+
 /-- Any `u : negNilpotentUnits R` has winding number `0`. -/
 @[simp, grind =] theorem windingNumber_coe_negNilpotentUnits (u : negNilpotentUnits R) :
     windingNumber (u : R⸨X⸩ˣ) = 0 := windingNumber_of_mem_negNilpotentUnits u.2
+
 private theorem birkhoffMulHom_injective : Function.Injective (birkhoffMulHom R) := by
   rw [injective_iff_map_eq_one]
   rintro ⟨uNeg, n, c, uPos⟩ h
@@ -758,6 +859,7 @@ private theorem birkhoffMulHom_injective : Function.Injective (birkhoffMulHom R)
     simpa [coeff_single_mul, uPos.2.2] using congrArg (fun u : R⸨X⸩ˣ ↦ (u : R⸨X⸩).coeff 0) h
   subst hc_one; simp only [map_one, one_mul] at h
   exact Prod.ext rfl (Prod.ext rfl (Prod.ext rfl (Subtype.ext h)))
+
 private theorem polar_kill_step {J : Ideal R} (hJ_nil : J ≤ nilradical R) {h : R⸨X⸩ˣ}
     (hh0 : windingNumber h = 0) (hhJ : ∀ m < 0, (h : R⸨X⸩).coeff m ∈ J) :
     ∃ d : negNilpotentUnits R,
@@ -803,6 +905,7 @@ private theorem polar_kill_step {J : Ideal R} (hJ_nil : J ≤ nilradical R) {h :
   rw [hprod, coeff_add, coeff_add, PowerSeries.coeff_coe, ite_eq_left hm,
     show r.coeff m = 0 by simp [r, PowerSeries.coeff_coe, hm], zero_add, zero_add, coeff_mul, sq]
   exact Submodule.sum_mem (J * J) fun ij _ ↦ Ideal.mul_mem_mul (hδ_all ij.1) (hp_all ij.2)
+
 private theorem exists_negNilpotentUnit_mul_mem_pow {I : Ideal R} (hI_nil : I ≤ nilradical R)
     {g : R⸨X⸩ˣ} (hg0 : windingNumber g = 0) (hgI : ∀ m < 0, (g : R⸨X⸩).coeff m ∈ I) :
     ∀ s : ℕ, ∃ w : negNilpotentUnits R,
@@ -817,6 +920,7 @@ private theorem exists_negNilpotentUnit_mul_mem_pow {I : Ideal R} (hI_nil : I �
     have hle : (I ^ (s + 1)) ^ 2 ≤ I ^ (s + 2) := by
       rw [← pow_mul]; exact Ideal.pow_le_pow_right (by omega)
     simpa [Subgroup.coe_mul, mul_assoc] using hle (hdI m hm)
+
 private theorem birkhoffMulHom_surjective : Function.Surjective (birkhoffMulHom R) := by
   classical
   intro u
@@ -857,6 +961,7 @@ private theorem birkhoffMulHom_surjective : Function.Surjective (birkhoffMulHom 
     _ = u := by
         rw [inv_mul_cancel, ← map_mul, mul_inv_cancel, map_one, ← singleUnit_add,
           add_neg_cancel, singleUnit_zero, one_mul, one_mul, one_mul]
+
 variable (R) in
 /-- **Unconditional Four-Factor Birkhoff Group Isomorphism**: over any commutative ring `R` with
 connected prime spectrum, multiplication gives a canonical isomorphism
@@ -864,94 +969,118 @@ connected prime spectrum, multiplication gives a canonical isomorphism
 noncomputable def birkhoffDecompMulEquiv :
     negNilpotentUnits R × Multiplicative ℤ × Rˣ × posPrincipalUnits R ≃* R⸨X⸩ˣ :=
   MulEquiv.ofBijective (birkhoffMulHom R) ⟨birkhoffMulHom_injective, birkhoffMulHom_surjective⟩
+
 /-- Evaluating `birkhoffDecompMulEquiv R` multiplies the four Birkhoff factors. -/
 @[simp, grind =] theorem birkhoffDecompMulEquiv_apply
     (x : negNilpotentUnits R × Multiplicative ℤ × Rˣ × posPrincipalUnits R) :
     birkhoffDecompMulEquiv R x =
       (x.1 : R⸨X⸩ˣ) * singleUnit R (Multiplicative.toAdd x.2.1) *
         constUnit x.2.2.1 * (x.2.2.2 : R⸨X⸩ˣ) := by rfl
+
 /-- Polar nilpotent unit projection `R⸨X⸩ˣ →* negNilpotentUnits R` of the Birkhoff decomposition. -/
 noncomputable def birkhoffNeg : R⸨X⸩ˣ →* negNilpotentUnits R :=
   (MonoidHom.fst _ _).comp (birkhoffDecompMulEquiv R).symm.toMonoidHom
+
 /-- Constant unit projection `R⸨X⸩ˣ →* Rˣ` of the Birkhoff decomposition. -/
 noncomputable def birkhoffConst : R⸨X⸩ˣ →* Rˣ :=
   (MonoidHom.fst _ _).comp ((MonoidHom.snd _ _).comp
     ((MonoidHom.snd _ _).comp (birkhoffDecompMulEquiv R).symm.toMonoidHom))
+
 /-- Principal power-series unit projection `R⸨X⸩ˣ →* posPrincipalUnits R`. -/
 noncomputable def birkhoffPos : R⸨X⸩ˣ →* posPrincipalUnits R :=
   (MonoidHom.snd _ _).comp ((MonoidHom.snd _ _).comp
     ((MonoidHom.snd _ _).comp (birkhoffDecompMulEquiv R).symm.toMonoidHom))
+
 /-- Definitional unfolding of `birkhoffNeg u` as the first component of
 `(birkhoffDecompMulEquiv R).symm u`. -/
 theorem birkhoffNeg_def (u : R⸨X⸩ˣ) : birkhoffNeg u = ((birkhoffDecompMulEquiv R).symm u).1 := by
   rfl
+
 /-- Definitional unfolding of `birkhoffConst u` as the third component of
 `(birkhoffDecompMulEquiv R).symm u`. -/
 theorem birkhoffConst_def (u : R⸨X⸩ˣ) :
     birkhoffConst u = ((birkhoffDecompMulEquiv R).symm u).2.2.1 := by rfl
+
 /-- Definitional unfolding of `birkhoffPos u` as the fourth component of
 `(birkhoffDecompMulEquiv R).symm u`. -/
 theorem birkhoffPos_def (u : R⸨X⸩ˣ) :
     birkhoffPos u = ((birkhoffDecompMulEquiv R).symm u).2.2.2 := by rfl
+
 private theorem snd_fst_birkhoffDecompMulEquiv_symm (u : R⸨X⸩ˣ) :
     ((birkhoffDecompMulEquiv R).symm u).2.1 = windingNumberHom u := by
   apply Multiplicative.toAdd.injective
   have h := congrArg windingNumber ((birkhoffDecompMulEquiv R).apply_symm_apply u)
   rw [birkhoffDecompMulEquiv_apply] at h; simpa using h
+
 /-- Evaluating `(birkhoffDecompMulEquiv R).symm u` yields the tuple of Birkhoff projections. -/
 @[simp, grind =] theorem birkhoffDecompMulEquiv_symm_apply (u : R⸨X⸩ˣ) :
     (birkhoffDecompMulEquiv R).symm u =
       (birkhoffNeg u, windingNumberHom u, birkhoffConst u, birkhoffPos u) := by
   ext <;> simp [birkhoffNeg_def, birkhoffConst_def, birkhoffPos_def,
     snd_fst_birkhoffDecompMulEquiv_symm]
+
 /-- Canonical four-factor Birkhoff factorization identity `u = u₋ · X^{ν(u)} · c · u₊`. -/
 theorem birkhoff_factorization (u : R⸨X⸩ˣ) :
     (birkhoffNeg u : R⸨X⸩ˣ) * singleUnit R (windingNumber u) *
       constUnit (birkhoffConst u) * (birkhoffPos u : R⸨X⸩ˣ) = u := by
   have h := (birkhoffDecompMulEquiv R).apply_symm_apply u
   rwa [birkhoffDecompMulEquiv_symm_apply, birkhoffDecompMulEquiv_apply] at h
+
 private theorem birkhoff_proj_eq (u : negNilpotentUnits R) (n : ℤ) (c : Rˣ)
     (v : posPrincipalUnits R) :
     let w := (u : R⸨X⸩ˣ) * singleUnit R n * constUnit c * (v : R⸨X⸩ˣ)
     birkhoffNeg w = u ∧ birkhoffConst w = c ∧ birkhoffPos w = v := by
   have h := (birkhoffDecompMulEquiv R).symm_apply_apply (u, Multiplicative.ofAdd n, c, v)
   exact ⟨congrArg Prod.fst h, congrArg (fun x ↦ x.2.2.1) h, congrArg (fun x ↦ x.2.2.2) h⟩
+
 /-- `birkhoffNeg` fixes every polar nilpotent unit `u : negNilpotentUnits R`. -/
 @[simp, grind =] theorem birkhoffNeg_coe_negNilpotentUnits (u : negNilpotentUnits R) :
     birkhoffNeg (u : R⸨X⸩ˣ) = u := by simpa using (birkhoff_proj_eq u 0 1 1).1
+
 /-- `birkhoffConst` sends every polar nilpotent unit to `1`. -/
 @[simp, grind =] theorem birkhoffConst_coe_negNilpotentUnits (u : negNilpotentUnits R) :
     birkhoffConst (u : R⸨X⸩ˣ) = 1 := by simpa using (birkhoff_proj_eq u 0 1 1).2.1
+
 /-- `birkhoffPos` sends every polar nilpotent unit to `1`. -/
 @[simp, grind =] theorem birkhoffPos_coe_negNilpotentUnits (u : negNilpotentUnits R) :
     birkhoffPos (u : R⸨X⸩ˣ) = 1 := by simpa using (birkhoff_proj_eq u 0 1 1).2.2
+
 /-- `birkhoffNeg` sends every monomial unit `X^n` to `1`. -/
 @[simp, grind =] theorem birkhoffNeg_singleUnit (n : ℤ) : birkhoffNeg (singleUnit R n) = 1 := by
   simpa using (birkhoff_proj_eq (R := R) 1 n 1 1).1
+
 /-- `birkhoffConst` sends every monomial unit `X^n` to `1`. -/
 @[simp, grind =] theorem birkhoffConst_singleUnit (n : ℤ) :
     birkhoffConst (singleUnit R n) = 1 := by simpa using (birkhoff_proj_eq (R := R) 1 n 1 1).2.1
+
 /-- `birkhoffPos` sends every monomial unit `X^n` to `1`. -/
 @[simp, grind =] theorem birkhoffPos_singleUnit (n : ℤ) : birkhoffPos (singleUnit R n) = 1 := by
   simpa using (birkhoff_proj_eq (R := R) 1 n 1 1).2.2
+
 /-- `birkhoffNeg` sends every constant unit `c : Rˣ` to `1`. -/
 @[simp, grind =] theorem birkhoffNeg_constUnit (c : Rˣ) : birkhoffNeg (constUnit c) = 1 := by
   simpa using (birkhoff_proj_eq 1 0 c 1).1
+
 /-- `birkhoffConst` recovers `c` on the constant unit `constUnit c`. -/
 @[simp, grind =] theorem birkhoffConst_constUnit (c : Rˣ) : birkhoffConst (constUnit c) = c := by
   simpa using (birkhoff_proj_eq 1 0 c 1).2.1
+
 /-- `birkhoffPos` sends every constant unit `c : Rˣ` to `1`. -/
 @[simp, grind =] theorem birkhoffPos_constUnit (c : Rˣ) : birkhoffPos (constUnit c) = 1 := by
   simpa using (birkhoff_proj_eq 1 0 c 1).2.2
+
 /-- `birkhoffNeg` sends every principal power-series unit to `1`. -/
 @[simp, grind =] theorem birkhoffNeg_coe_posPrincipalUnits (u : posPrincipalUnits R) :
     birkhoffNeg (u : R⸨X⸩ˣ) = 1 := by simpa using (birkhoff_proj_eq 1 0 1 u).1
+
 /-- `birkhoffConst` sends every principal power-series unit to `1`. -/
 @[simp, grind =] theorem birkhoffConst_coe_posPrincipalUnits (u : posPrincipalUnits R) :
     birkhoffConst (u : R⸨X⸩ˣ) = 1 := by simpa using (birkhoff_proj_eq 1 0 1 u).2.1
+
 /-- `birkhoffPos` fixes every principal power-series unit `u : posPrincipalUnits R`. -/
 @[simp, grind =] theorem birkhoffPos_coe_posPrincipalUnits (u : posPrincipalUnits R) :
     birkhoffPos (u : R⸨X⸩ˣ) = u := by simpa using (birkhoff_proj_eq 1 0 1 u).2.2
+
 /-- **Characteristic-Free Residue Formula for `dlog`**: over any commutative ring `R` with connected
 prime spectrum, `[X⁻¹] dlog u = (windingNumber u : R)` in every characteristic. -/
 @[simp, grind =] theorem coeff_neg_one_dlog (u : R⸨X⸩ˣ) :
@@ -968,6 +1097,7 @@ theorem negNilpotentUnits_eq_bot (R : Type*) [CommRing R] [IsReduced R] :
     negNilpotentUnits R = ⊥ :=
   eq_bot_iff.mpr fun _ hu ↦ Subgroup.mem_bot.mpr
     (eq_one_of_mem_negNilpotentUnits_of_forall_neg_eq_zero hu fun m hm ↦ (hu.2 m hm).eq_zero)
+
 /-- Over a reduced commutative ring `R`, `negNilpotentUnits R` is a subsingleton. -/
 instance instSubsingletonNegNilpotentUnits {R : Type*} [CommRing R] [IsReduced R] :
     Subsingleton (negNilpotentUnits R) where
@@ -975,6 +1105,7 @@ instance instSubsingletonNegNilpotentUnits {R : Type*} [CommRing R] [IsReduced R
     have hu : u.1 ∈ (⊥ : Subgroup R⸨X⸩ˣ) := negNilpotentUnits_eq_bot R ▸ u.2
     have hv : v.1 ∈ (⊥ : Subgroup R⸨X⸩ˣ) := negNilpotentUnits_eq_bot R ▸ v.2
     exact Subtype.ext ((Subgroup.mem_bot.mp hu).trans (Subgroup.mem_bot.mp hv).symm)
+
 /-- **Reduced Three-Factor Birkhoff Group Isomorphism**: over a reduced commutative ring `R` with
 connected prime spectrum, `(n, c, u₊) ↦ Xⁿ · c · u₊` gives a canonical isomorphism
 `Multiplicative ℤ × Rˣ × posPrincipalUnits R ≃* R⸨X⸩ˣ`. -/
@@ -990,11 +1121,13 @@ noncomputable def reducedBirkhoffMulEquiv (R : Type*) [CommRing R] [IsReduced R]
   map_mul' x y := by
     simp only [Prod.fst_mul, Prod.snd_mul, toAdd_mul, singleUnit_add, map_mul, Subgroup.coe_mul]
     ac_rfl
+
 /-- Evaluating `reducedBirkhoffMulEquiv R` multiplies the three reduced Birkhoff factors. -/
 @[simp, grind =] theorem reducedBirkhoffMulEquiv_apply {R : Type*} [CommRing R] [IsReduced R]
     [ConnectedSpace (PrimeSpectrum R)] (x : Multiplicative ℤ × Rˣ × posPrincipalUnits R) :
     reducedBirkhoffMulEquiv R x =
       singleUnit R (Multiplicative.toAdd x.1) * constUnit x.2.1 * (x.2.2 : R⸨X⸩ˣ) := by rfl
+
 /-- Evaluating `(reducedBirkhoffMulEquiv R).symm u` yields the three Birkhoff projections. -/
 @[simp, grind =] theorem reducedBirkhoffMulEquiv_symm_apply {R : Type*} [CommRing R] [IsReduced R]
     [ConnectedSpace (PrimeSpectrum R)] (u : R⸨X⸩ˣ) :
@@ -1010,6 +1143,7 @@ theorem nontrivial_posPrincipalUnits_int :
     fun ⟨_, h0⟩ ↦ by simp at h0⟩
   have hc := congrArg (fun v : posPrincipalUnits ℤ ↦ ((v : ℤ⸨X⸩ˣ) : ℤ⸨X⸩).coeff 1) h
   simp [PowerSeries.coe_add, PowerSeries.coe_one] at hc
+
 /-- Over `DualNumber ℤ`, `negNilpotentUnits (DualNumber ℤ)` is nontrivial (`1 + ε X⁻¹ ≠ 1`). -/
 theorem nontrivial_negNilpotentUnits_dualNumber_int :
     Nontrivial (negNilpotentUnits (DualNumber ℤ)) := by

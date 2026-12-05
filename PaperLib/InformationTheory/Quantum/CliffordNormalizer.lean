@@ -151,10 +151,15 @@ private lemma eq_zero_or_one_zmod2 (z : ZMod 2) : z = 0 ∨ z = 1 := by
   · exact absurd hn (Nat.not_lt.mpr (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le n))))
 
 private lemma zmod2_ne_01 : (0 : ZMod 2) ≠ 1 := by decide
+
 private lemma zmod2_ne_10 : (1 : ZMod 2) ≠ 0 := by decide
+
 private lemma zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+
 private lemma zmod2_val_1 : (1 : ZMod 2).val = 1 := rfl
+
 private lemma zmod4_val_1 : (1 : ZMod 4).val = 1 := rfl
+
 private lemma zmod4_val_2 : (2 : ZMod 4).val = 2 := rfl
 
 private lemma inv_sqrt2_sq :

@@ -188,6 +188,7 @@ lemma isQuadFree_iff {S K : Set X} :
     IsQuadFree S K ↔ IsClosed K ∧ Convex ℝ K ∧ Disjoint (interior K) S := Iff.rfl
 
 theorem IsQuadFree.isClosed {S K : Set X} (h : IsQuadFree S K) : IsClosed K := h.1
+
 theorem IsQuadFree.convex {S K : Set X} (h : IsQuadFree S K) : Convex ℝ K := h.2.1
 
 theorem IsQuadFree.disjoint_interior {S K : Set X} (h : IsQuadFree S K) :

@@ -213,6 +213,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] {Q : Type*}
 variable (tower : CmAbelianExtensionTower G Q)
 
 instance instNormal (S : Finset Q) : (tower.subgroup S).Normal := tower.normal S
+
 instance instFiniteIndex (S : Finset Q) : (tower.subgroup S).FiniteIndex := tower.finiteIndex S
 
 /-- Relative subgroup `U(S₂)` inside `U(S₁)` for `S₁ ⊆ S₂`. -/
@@ -1316,19 +1317,29 @@ end SelmerAnnihilationBounds
 section NonDegenerateWitness
 
 private abbrev CmWitnessG : Type := Multiplicative (ZMod 2 × ZMod 3)
+
 private local instance instTopCmW : TopologicalSpace CmWitnessG := ⊥
+
 private local instance instDiscCmW : DiscreteTopology CmWitnessG := ⟨rfl⟩
+
 private local instance instTopGrpCmW : IsTopologicalGroup CmWitnessG := {}
+
 private local instance instTopZ2 : TopologicalSpace (ZMod 2) := ⊥
+
 private local instance instDiscZ2 : DiscreteTopology (ZMod 2) := ⟨rfl⟩
+
 private local instance instTopAddZ2 : IsTopologicalAddGroup (ZMod 2) := {}
+
 private local instance instTrivActZ2 : DistribMulAction CmWitnessG (ZMod 2) :=
   { smul := fun _ x ↦ x, one_smul := fun _ ↦ rfl, mul_smul := fun _ _ _ ↦ rfl,
     smul_zero := fun _ ↦ rfl, smul_add := fun _ _ _ ↦ rfl }
+
 private local instance instContSmulZ2 : ContinuousSMul CmWitnessG (ZMod 2) :=
   ⟨continuous_of_discreteTopology⟩
+
 private local instance instContConstZ2 : ContinuousConstSMul (ZMod 2) (ZMod 2) :=
   ⟨fun _ ↦ continuous_of_discreteTopology⟩
+
 private local instance instCommZ2 : SMulCommClass CmWitnessG (ZMod 2) (ZMod 2) := ⟨fun _ _ _ ↦ rfl⟩
 
 private def cmWitnessConjAut : CmWitnessG ≃ₜ* CmWitnessG where

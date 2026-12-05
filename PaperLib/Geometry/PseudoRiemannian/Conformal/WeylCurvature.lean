@@ -385,11 +385,13 @@ def riemannTensor (x : M) :
   LinearMap.mk₂ ℝ (fun u v ↦ (g x).toBilinForm.compLeft (cov.curvatureTensor x u v))
     (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
     (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
+
 theorem riemannTensor_def (x : M) :
     g.riemannTensor cov x =
       LinearMap.mk₂ ℝ (fun u v ↦ (g x).toBilinForm.compLeft (cov.curvatureTensor x u v))
         (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
         (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp) := by rfl
+
 @[simp, grind =] theorem riemannTensor_apply (x : M) (u v w z : TangentSpace I x) :
     g.riemannTensor cov x u v w z = g x (cov.curvatureTensor x u v w) z := by rfl
 
@@ -459,18 +461,21 @@ def schoutenTensor (x : M) : LinearMap.BilinForm ℝ (TangentSpace I x) :=
     (cov.ricciTensor x -
       (g.scalarCurvature cov x / (2 * ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 1))) •
         (g x).toBilinForm)
+
 theorem schoutenTensor_def (x : M) :
     g.schoutenTensor cov x =
       ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)⁻¹ •
         (cov.ricciTensor x -
           (g.scalarCurvature cov x / (2 * ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 1))) •
             (g x).toBilinForm) := by rfl
+
 @[simp, grind =] theorem schoutenTensor_apply (x : M) (u v : TangentSpace I x) :
     g.schoutenTensor cov x u v =
       ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)⁻¹ *
         (cov.ricciTensor x u v -
           (g.scalarCurvature cov x / (2 * ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 1))) *
             g x u v) := by rfl
+
 @[simp] theorem schoutenTensor_eq_zero_of_curvatureTensor_eq_zero (x : M)
     (h : cov.curvatureTensor x = 0) : g.schoutenTensor cov x = 0 := by
   ext u v; simp [cov.ricciTensor_eq_zero_of_curvatureTensor_eq_zero x h,
@@ -532,13 +537,16 @@ def weylTensor (x : M) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ :=
   g.riemannTensor cov x - kulkarniNomizu (g.schoutenTensor cov x) (g x).toBilinForm
+
 theorem weylTensor_def (x : M) :
     g.weylTensor cov x =
       g.riemannTensor cov x - kulkarniNomizu (g.schoutenTensor cov x) (g x).toBilinForm := by rfl
+
 @[simp, grind =] theorem weylTensor_apply (x : M) (u v w z : TangentSpace I x) :
     g.weylTensor cov x u v w z =
       g.riemannTensor cov x u v w z -
         kulkarniNomizu (g.schoutenTensor cov x) (g x).toBilinForm u v w z := by rfl
+
 @[simp] theorem weylTensor_eq_zero_of_curvatureTensor_eq_zero (x : M)
     (h : cov.curvatureTensor x = 0) : g.weylTensor cov x = 0 := by ext u v w z; simp [h]
 
@@ -619,9 +627,11 @@ def weylEndo (x : M) :
   (g.weylTensor cov x).compr₂
     (LinearMap.llcomp ℝ (TangentSpace I x) (Module.Dual ℝ (TangentSpace I x)) (TangentSpace I x)
       ((g x).toBilinForm.metricSharp (g.nondegenerate x)).toLinearMap)
+
 theorem weylEndo_def (x : M) (u v w : TangentSpace I x) :
     g.weylEndo cov x u v w =
       (g x).toBilinForm.metricSharp (g.nondegenerate x) (g.weylTensor cov x u v w) := by rfl
+
 @[simp, grind =] theorem apply_weylEndo_eq_weylTensor (x : M) (u v w z : TangentSpace I x) :
     g x (g.weylEndo cov x u v w) z = g.weylTensor cov x u v w z := by
   rw [weylEndo_def]; exact LinearMap.BilinForm.apply_metricSharp_apply
@@ -693,6 +703,7 @@ theorem contMDiffAt_weylEndo_apply {σ τ ρ : Π x : M, TangentSpace I x} {x : 
 def derivSchoutenTensor (x : M) :
     TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   cov.derivBilinearTensor (fun y ↦ (g.schoutenTensor cov y).toContinuousBilinearMap) x
+
 theorem derivSchoutenTensor_def (x : M) :
     g.derivSchoutenTensor cov x =
       cov.derivBilinearTensor (fun y ↦ (g.schoutenTensor cov y).toContinuousBilinearMap) x := by rfl
@@ -743,6 +754,7 @@ def cottonTensor (x : M) :
       (ContinuousLinearMap.toLinearMap₁₂ (g.derivSchoutenTensor cov x u)).flip v)
     (fun _ _ _ ↦ by ext; simp; ring) (fun _ _ _ ↦ by ext; simp; ring)
     (fun _ _ _ ↦ by ext; simp; ring) (fun _ _ _ ↦ by ext; simp; ring)
+
 theorem cottonTensor_def (x : M) :
     g.cottonTensor cov x =
       LinearMap.mk₂ ℝ
@@ -750,6 +762,7 @@ theorem cottonTensor_def (x : M) :
           (ContinuousLinearMap.toLinearMap₁₂ (g.derivSchoutenTensor cov x u)).flip v)
         (fun _ _ _ ↦ by ext; simp; ring) (fun _ _ _ ↦ by ext; simp; ring)
         (fun _ _ _ ↦ by ext; simp; ring) (fun _ _ _ ↦ by ext; simp; ring) := by rfl
+
 @[simp, grind =] theorem cottonTensor_apply (x : M) (u v w : TangentSpace I x) :
     g.cottonTensor cov x u v w =
       g.derivSchoutenTensor cov x u v w - g.derivSchoutenTensor cov x u w v := by rfl
@@ -1162,10 +1175,12 @@ def IsEinsteinWith (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
     [ContMDiffCovariantDerivative cov ∞] (c : ℝ) : Prop :=
   ∀ x : M, cov.ricciTensor x = c • (g x).toBilinForm
+
 theorem isEinsteinWith_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
     [ContMDiffCovariantDerivative cov ∞] (c : ℝ) :
     g.IsEinsteinWith cov c ↔ ∀ x : M, cov.ricciTensor x = c • (g x).toBilinForm := Iff.rfl
+
 @[simp, grind =] theorem isEinsteinWith_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
     [ContMDiffCovariantDerivative cov ∞] (c : ℝ) :
@@ -1175,10 +1190,13 @@ theorem isEinsteinWith_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
 `Ric = c g` for some constant `c : ℝ`. -/
 def IsEinstein (g : ContMDiffNondegenerateMetric (I := I) (M := M)) : Prop :=
   ∃ c : ℝ, g.IsEinsteinWith g.leviCivitaConnection c
+
 theorem isEinstein_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g.IsEinstein ↔ ∃ c : ℝ, g.IsEinsteinWith g.leviCivitaConnection c := Iff.rfl
+
 @[simp, grind =] theorem isEinstein_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g.IsEinstein ↔ ∃ c : ℝ, g.IsEinsteinWith g.leviCivitaConnection c := Iff.rfl
+
 /-- `IsEinsteinWith g.leviCivitaConnection c` witnesses `g.IsEinstein`. -/
 theorem IsEinsteinWith.isEinstein {g : ContMDiffNondegenerateMetric (I := I) (M := M)} {c : ℝ}
     (h : g.IsEinsteinWith g.leviCivitaConnection c) : g.IsEinstein := ⟨c, h⟩

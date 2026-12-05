@@ -78,40 +78,64 @@ namespace ComplexW12
 
 /-- Assemble an element of `ComplexW12 μ Ω` from its real and imaginary parts. -/
 def ofPair (u v : TauCeti.W1p μ Ω 2) : ComplexW12 μ Ω := ⟨WithLp.toLp 2 (u, v)⟩
+
 /-- The real part of an element of `ComplexW12 μ Ω`. -/
 def re (u : ComplexW12 μ Ω) : TauCeti.W1p μ Ω 2 := WithLp.fst u.toPair
+
 /-- The imaginary part of an element of `ComplexW12 μ Ω`. -/
 def im (u : ComplexW12 μ Ω) : TauCeti.W1p μ Ω 2 := WithLp.snd u.toPair
 
 theorem ofPair_def (u v : TauCeti.W1p μ Ω 2) : ofPair u v = ⟨WithLp.toLp 2 (u, v)⟩ := (rfl)
+
 theorem re_def (u : ComplexW12 μ Ω) : u.re = WithLp.fst u.toPair := (rfl)
+
 theorem im_def (u : ComplexW12 μ Ω) : u.im = WithLp.snd u.toPair := (rfl)
+
 @[simp] theorem re_ofPair (u v : TauCeti.W1p μ Ω 2) : (ofPair u v).re = u := (rfl)
+
 @[simp] theorem im_ofPair (u v : TauCeti.W1p μ Ω 2) : (ofPair u v).im = v := (rfl)
+
 @[simp] theorem ofPair_re_im (u : ComplexW12 μ Ω) : ofPair u.re u.im = u := by
   ext; exact (WithLp.ext_iff _).2 (Prod.ext rfl rfl)
+
 @[ext] theorem ext_re_im {u v : ComplexW12 μ Ω}
     (hre : u.re = v.re) (him : u.im = v.im) : u = v := by
   ext; exact (WithLp.ext_iff _).2 (Prod.ext hre him)
 
 instance : Zero (ComplexW12 μ Ω) := ⟨⟨0⟩⟩
+
 instance : Add (ComplexW12 μ Ω) := ⟨fun u v ↦ ⟨u.toPair + v.toPair⟩⟩
+
 instance : Neg (ComplexW12 μ Ω) := ⟨fun u ↦ ⟨-u.toPair⟩⟩
+
 instance : Sub (ComplexW12 μ Ω) := ⟨fun u v ↦ ⟨u.toPair - v.toPair⟩⟩
+
 instance : SMul ℕ (ComplexW12 μ Ω) := ⟨fun n u ↦ ⟨n • u.toPair⟩⟩
+
 instance : SMul ℤ (ComplexW12 μ Ω) := ⟨fun n u ↦ ⟨n • u.toPair⟩⟩
 
 @[simp] theorem toPair_zero : (0 : ComplexW12 μ Ω).toPair = 0 := (rfl)
+
 @[simp] theorem toPair_add (u v : ComplexW12 μ Ω) : (u + v).toPair = u.toPair + v.toPair := (rfl)
+
 @[simp] theorem toPair_neg (u : ComplexW12 μ Ω) : (-u).toPair = -u.toPair := (rfl)
+
 @[simp] theorem toPair_sub (u v : ComplexW12 μ Ω) : (u - v).toPair = u.toPair - v.toPair := (rfl)
+
 @[simp] theorem re_zero : (0 : ComplexW12 μ Ω).re = 0 := (rfl)
+
 @[simp] theorem im_zero : (0 : ComplexW12 μ Ω).im = 0 := (rfl)
+
 @[simp] theorem re_add (u v : ComplexW12 μ Ω) : (u + v).re = u.re + v.re := (rfl)
+
 @[simp] theorem im_add (u v : ComplexW12 μ Ω) : (u + v).im = u.im + v.im := (rfl)
+
 @[simp] theorem re_neg (u : ComplexW12 μ Ω) : (-u).re = -u.re := (rfl)
+
 @[simp] theorem im_neg (u : ComplexW12 μ Ω) : (-u).im = -u.im := (rfl)
+
 @[simp] theorem re_sub (u v : ComplexW12 μ Ω) : (u - v).re = u.re - v.re := (rfl)
+
 @[simp] theorem im_sub (u v : ComplexW12 μ Ω) : (u - v).im = u.im - v.im := (rfl)
 
 instance : AddCommGroup (ComplexW12 μ Ω) :=
@@ -126,6 +150,7 @@ instance : NormedAddCommGroup (ComplexW12 μ Ω) :=
     (fun _ _ h ↦ ComplexW12.ext h)
 
 theorem norm_eq_toPair (u : ComplexW12 μ Ω) : ‖u‖ = ‖u.toPair‖ := (rfl)
+
 /-- The squared norm of `u : ComplexW12 μ Ω` is `‖u.re‖² + ‖u.im‖²`. -/
 theorem norm_sq_eq (u : ComplexW12 μ Ω) : ‖u‖ ^ 2 = ‖u.re‖ ^ 2 + ‖u.im‖ ^ 2 := by
   simpa [norm_eq_toPair, re_def, im_def] using WithLp.prod_norm_sq_eq_of_L2 u.toPair
@@ -136,6 +161,7 @@ instance : SMul ℂ (ComplexW12 μ Ω) :=
 
 @[simp] theorem re_smul (c : ℂ) (u : ComplexW12 μ Ω) :
     (c • u).re = c.re • u.re - c.im • u.im := (rfl)
+
 @[simp] theorem im_smul (c : ℂ) (u : ComplexW12 μ Ω) :
     (c • u).im = c.im • u.re + c.re • u.im := (rfl)
 
@@ -152,6 +178,7 @@ instance : Module ℂ (ComplexW12 μ Ω) where
 
 @[simp] theorem re_real_smul (r : ℝ) (u : ComplexW12 μ Ω) : (r • u).re = r • u.re := by
   simp [← Complex.coe_smul]
+
 @[simp] theorem im_real_smul (r : ℝ) (u : ComplexW12 μ Ω) : (r • u).im = r • u.im := by
   simp [← Complex.coe_smul]
 
@@ -179,6 +206,7 @@ instance : InnerProductSpace ℂ (ComplexW12 μ Ω) where
 
 @[simp] theorem re_inner (u v : ComplexW12 μ Ω) :
     (⟪u, v⟫_ℂ).re = ⟪u.re, v.re⟫_ℝ + ⟪u.im, v.im⟫_ℝ := (rfl)
+
 @[simp] theorem im_inner (u v : ComplexW12 μ Ω) :
     (⟪u, v⟫_ℂ).im = ⟪u.re, v.im⟫_ℝ - ⟪u.im, v.re⟫_ℝ := (rfl)
 
@@ -189,30 +217,40 @@ def toPairₗᵢ : ComplexW12 μ Ω ≃ₗᵢ[ℝ] WithLp 2 (TauCeti.W1p μ Ω 2
   left_inv _ := rfl; right_inv _ := rfl; norm_map' _ := rfl
 
 @[simp] theorem toPairₗᵢ_apply (u : ComplexW12 μ Ω) : toPairₗᵢ u = u.toPair := (rfl)
+
 @[simp] theorem toPairₗᵢ_symm_apply (p : WithLp 2 (TauCeti.W1p μ Ω 2 × TauCeti.W1p μ Ω 2)) :
     toPairₗᵢ.symm p = ⟨p⟩ := (rfl)
+
 instance [CompleteSpace E] : CompleteSpace (ComplexW12 μ Ω) :=
   (toPairₗᵢ (μ := μ) (Ω := Ω)).toIsometryEquiv.completeSpace
+
 theorem norm_re_le (u : ComplexW12 μ Ω) : ‖u.re‖ ≤ ‖u‖ := WithLp.norm_fst_le (x := u.toPair)
+
 theorem norm_im_le (u : ComplexW12 μ Ω) : ‖u.im‖ ≤ ‖u‖ := WithLp.norm_snd_le (x := u.toPair)
 
 /-- The real-part projection `ComplexW12 μ Ω →L[ℝ] TauCeti.W1p μ Ω 2`. -/
 def rePart : ComplexW12 μ Ω →L[ℝ] TauCeti.W1p μ Ω 2 :=
   LinearMap.mkContinuous ⟨⟨ComplexW12.re, re_add⟩, re_real_smul⟩ 1
     (fun u ↦ by simpa only [LinearMap.coe_mk, AddHom.coe_mk, one_mul] using norm_re_le u)
+
 /-- The imaginary-part projection `ComplexW12 μ Ω →L[ℝ] TauCeti.W1p μ Ω 2`. -/
 def imPart : ComplexW12 μ Ω →L[ℝ] TauCeti.W1p μ Ω 2 :=
   LinearMap.mkContinuous ⟨⟨ComplexW12.im, im_add⟩, im_real_smul⟩ 1
     (fun u ↦ by simpa only [LinearMap.coe_mk, AddHom.coe_mk, one_mul] using norm_im_le u)
+
 @[simp] theorem rePart_apply (u : ComplexW12 μ Ω) : rePart u = u.re := (rfl)
+
 @[simp] theorem imPart_apply (u : ComplexW12 μ Ω) : imPart u = u.im := (rfl)
 
 /-- The weak gradient of the real part as a continuous real-linear map into `L²(Ω; E)`. -/
 def reGrad : ComplexW12 μ Ω →L[ℝ] Lp E 2 (μ.restrict Ω) := TauCeti.W1p.gradientL.comp rePart
+
 /-- The weak gradient of the imaginary part as a continuous real-linear map into `L²(Ω; E)`. -/
 def imGrad : ComplexW12 μ Ω →L[ℝ] Lp E 2 (μ.restrict Ω) := TauCeti.W1p.gradientL.comp imPart
+
 @[simp] theorem reGrad_apply (u : ComplexW12 μ Ω) : reGrad u = TauCeti.W1p.gradient u.re := by
   simp [reGrad]
+
 @[simp] theorem imGrad_apply (u : ComplexW12 μ Ω) : imGrad u = TauCeti.W1p.gradient u.im := by
   simp [imGrad]
 
@@ -223,10 +261,14 @@ def ofRealW1p : TauCeti.W1p μ Ω 2 →L[ℝ] ComplexW12 μ Ω :=
     (fun u ↦ by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, one_mul]
       rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq]; simp)
+
 @[simp] theorem re_ofRealW1p (u : TauCeti.W1p μ Ω 2) : (ofRealW1p u).re = u := (rfl)
+
 @[simp] theorem im_ofRealW1p (u : TauCeti.W1p μ Ω 2) : (ofRealW1p u).im = 0 := (rfl)
+
 @[simp] theorem norm_ofRealW1p (u : TauCeti.W1p μ Ω 2) : ‖ofRealW1p u‖ = ‖u‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq]; simp
+
 theorem ofRealW1p_re_add_I_smul_im (u : ComplexW12 μ Ω) :
     ofRealW1p u.re + Complex.I • ofRealW1p u.im = u := by ext <;> simp
 
@@ -335,20 +377,25 @@ theorem toLp_injective : Function.Injective (toLp (μ := μ) (Ω := Ω)) := by
 def ofTestFunction (μ : Measure E) [μ.IsAddHaarMeasure] (Ω : Opens E) :
     𝓓(Ω, ℝ) →ₗ[ℝ] ComplexW12 μ Ω :=
   ofRealW1p.toLinearMap.comp (TauCeti.W1p.ofTestFunctionₗ μ Ω 2)
+
 @[simp] theorem re_ofTestFunction (φ : 𝓓(Ω, ℝ)) :
     (ofTestFunction μ Ω φ).re = TauCeti.W1p.ofTestFunctionₗ μ Ω 2 φ := (rfl)
+
 @[simp] theorem im_ofTestFunction (φ : 𝓓(Ω, ℝ)) : (ofTestFunction μ Ω φ).im = 0 := (rfl)
 
 /-- Embedding of pairs of real test functions `(φ, ψ)` into `ComplexW12 μ Ω` as `φ + i ψ`. -/
 def ofComplexTestFunction (μ : Measure E) [μ.IsAddHaarMeasure] (Ω : Opens E)
     (p : 𝓓(Ω, ℝ) × 𝓓(Ω, ℝ)) : ComplexW12 μ Ω :=
   ofPair (TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.1) (TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.2)
+
 theorem ofComplexTestFunction_def (p : 𝓓(Ω, ℝ) × 𝓓(Ω, ℝ)) :
     ofComplexTestFunction μ Ω p =
       ofPair (TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.1) (TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.2) :=
   (rfl)
+
 @[simp] theorem re_ofComplexTestFunction (p : 𝓓(Ω, ℝ) × 𝓓(Ω, ℝ)) :
     (ofComplexTestFunction μ Ω p).re = TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.1 := (rfl)
+
 @[simp] theorem im_ofComplexTestFunction (p : 𝓓(Ω, ℝ) × 𝓓(Ω, ℝ)) :
     (ofComplexTestFunction μ Ω p).im = TauCeti.W1p.ofTestFunctionₗ μ Ω 2 p.2 := (rfl)
 
@@ -511,17 +558,22 @@ def magneticForm (A : E → E) (u v : ComplexW12 μ Ω) : ℂ :=
 theorem magGradRe_def (A : E → E) (u : ComplexW12 μ Ω) (x : E) :
     magGradRe A u x = ComplexW12.reGrad u x + TauCeti.W1p.value (ComplexW12.imPart u) x • A x :=
   (rfl)
+
 theorem magGradIm_def (A : E → E) (u : ComplexW12 μ Ω) (x : E) :
     magGradIm A u x = ComplexW12.imGrad u x - TauCeti.W1p.value (ComplexW12.rePart u) x • A x :=
   (rfl)
+
 theorem magneticGradNormSq_def (A : E → E) (u : ComplexW12 μ Ω) (x : E) :
     magneticGradNormSq A u x = ‖magGradRe A u x‖ ^ 2 + ‖magGradIm A u x‖ ^ 2 := (rfl)
+
 theorem magneticGradInner_def (A : E → E) (u v : ComplexW12 μ Ω) (x : E) :
     magneticGradInner A u v x =
       ⟨⟪magGradRe A u x, magGradRe A v x⟫_ℝ + ⟪magGradIm A u x, magGradIm A v x⟫_ℝ,
         ⟪magGradRe A u x, magGradIm A v x⟫_ℝ - ⟪magGradIm A u x, magGradRe A v x⟫_ℝ⟩ := (rfl)
+
 theorem magneticEnergy_def (A : E → E) (u : ComplexW12 μ Ω) :
     magneticEnergy A u = ∫ x, magneticGradNormSq A u x ∂(μ.restrict Ω) := (rfl)
+
 theorem magneticForm_def (A : E → E) (u v : ComplexW12 μ Ω) :
     magneticForm A u v = ∫ x, magneticGradInner A u v x ∂(μ.restrict Ω) := (rfl)
 

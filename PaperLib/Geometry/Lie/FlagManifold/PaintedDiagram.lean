@@ -209,9 +209,12 @@ variable {I : Type*} [Fintype I]
 def rootHeight (α : I → ℤ) : ℤ := ∑ i, α i
 
 lemma rootHeight_def (α : I → ℤ) : rootHeight α = ∑ i, α i := by rfl
+
 @[simp, grind =] lemma rootHeight_zero : rootHeight (0 : I → ℤ) = 0 := by simp [rootHeight]
+
 lemma rootHeight_add (α β : I → ℤ) : rootHeight (α + β) = rootHeight α + rootHeight β := by
   simp [rootHeight, Finset.sum_add_distrib]
+
 lemma rootHeight_neg (α : I → ℤ) : rootHeight (-α) = -rootHeight α := by
   simp [rootHeight, Finset.sum_neg_distrib]
 
@@ -220,8 +223,10 @@ with `rootHeight α` on positive roots. -/
 def natRootHeight (α : I → ℤ) : ℕ := ∑ i, (α i).natAbs
 
 lemma natRootHeight_def (α : I → ℤ) : natRootHeight α = ∑ i, (α i).natAbs := by rfl
+
 @[simp, grind =] lemma natRootHeight_zero : natRootHeight (0 : I → ℤ) = 0 := by
   simp [natRootHeight]
+
 @[simp] lemma natRootHeight_neg (α : I → ℤ) : natRootHeight (-α) = natRootHeight α := by
   simp [natRootHeight]
 
@@ -272,10 +277,13 @@ theorem isPositiveRootCoeff_and_natRootHeight_eq_one_iff (α : I → ℤ) :
 def whiteNodes (B : Finset I) : Finset I := Finset.univ \ B
 
 lemma whiteNodes_def (B : Finset I) : whiteNodes B = Finset.univ \ B := by rfl
+
 @[simp, grind =] lemma mem_whiteNodes (B : Finset I) (i : I) : i ∈ whiteNodes B ↔ i ∉ B := by
   simp [whiteNodes]
+
 lemma disjoint_whiteNodes_blackNodes (B : Finset I) : Disjoint (whiteNodes B) B :=
   Finset.sdiff_disjoint
+
 lemma whiteNodes_union_blackNodes (B : Finset I) : whiteNodes B ∪ B = Finset.univ := by
   ext i; simp [whiteNodes]
 
@@ -433,16 +441,19 @@ def posBlackRootSet (R : Set (I → ℤ)) (B : Finset I) : Set (I → ℤ) :=
 
 lemma blackRootSet_def (R : Set (I → ℤ)) (B : Finset I) :
     blackRootSet R B = {α ∈ R | IsBlackRoot B α} := by rfl
+
 @[simp, grind =] lemma mem_blackRootSet (R : Set (I → ℤ)) (B : Finset I) (α : I → ℤ) :
     α ∈ blackRootSet R B ↔ α ∈ R ∧ IsBlackRoot B α := Iff.rfl
 
 lemma posRootSet_def (R : Set (I → ℤ)) :
     posRootSet R = {α ∈ R | IsPositiveRootCoeff α} := by rfl
+
 @[simp, grind =] lemma mem_posRootSet (R : Set (I → ℤ)) (α : I → ℤ) :
     α ∈ posRootSet R ↔ α ∈ R ∧ IsPositiveRootCoeff α := Iff.rfl
 
 lemma posBlackRootSet_def (R : Set (I → ℤ)) (B : Finset I) :
     posBlackRootSet R B = blackRootSet R B ∩ posRootSet R := by rfl
+
 @[simp, grind =] lemma mem_posBlackRootSet (R : Set (I → ℤ)) (B : Finset I) (α : I → ℤ) :
     α ∈ posBlackRootSet R B ↔ α ∈ R ∧ IsBlackRoot B α ∧ IsPositiveRootCoeff α := by
   simp [posBlackRootSet, blackRootSet, posRootSet, and_assoc, and_left_comm]
@@ -487,16 +498,21 @@ space $E$. -/
 noncomputable def corootCoeff (α ξ : E) : ℝ := 2 * inner ℝ ξ α / ‖α‖ ^ 2
 
 lemma corootCoeff_def (α ξ : E) : corootCoeff α ξ = 2 * inner ℝ ξ α / ‖α‖ ^ 2 := by rfl
+
 @[simp, grind =] lemma corootCoeff_zero_left (ξ : E) : corootCoeff (0 : E) ξ = 0 := by
   simp [corootCoeff]
+
 @[simp, grind =] lemma corootCoeff_zero_right (α : E) : corootCoeff α (0 : E) = 0 := by
   simp [corootCoeff]
+
 lemma corootCoeff_add_right (α ξ₁ ξ₂ : E) :
     corootCoeff α (ξ₁ + ξ₂) = corootCoeff α ξ₁ + corootCoeff α ξ₂ := by
   simp only [corootCoeff, inner_add_left]; ring
+
 lemma corootCoeff_smul_right (α : E) (c : ℝ) (ξ : E) :
     corootCoeff α (c • ξ) = c * corootCoeff α ξ := by
   simp only [corootCoeff, real_inner_smul_left]; ring
+
 lemma corootCoeff_sum_right {ι : Type*} (α : E) (s : Finset ι) (f : ι → E) :
     corootCoeff α (∑ i ∈ s, f i) = ∑ i ∈ s, corootCoeff α (f i) := by
   simp only [corootCoeff, sum_inner, Finset.mul_sum, Finset.sum_div]
@@ -545,11 +561,14 @@ def weightCombination (ϖ : I_M → E) (c : I_M → ℝ) : E := ∑ i, c i • �
 
 lemma weightCombination_def (ϖ : I_M → E) (c : I_M → ℝ) :
     weightCombination ϖ c = ∑ i, c i • ϖ i := by rfl
+
 @[simp, grind =] lemma weightCombination_zero (ϖ : I_M → E) : weightCombination ϖ 0 = 0 := by
   simp [weightCombination]
+
 lemma weightCombination_add (ϖ : I_M → E) (c₁ c₂ : I_M → ℝ) :
     weightCombination ϖ (c₁ + c₂) = weightCombination ϖ c₁ + weightCombination ϖ c₂ := by
   simp [weightCombination, add_smul, Finset.sum_add_distrib]
+
 lemma weightCombination_smul (ϖ : I_M → E) (t : ℝ) (c : I_M → ℝ) :
     weightCombination ϖ (t • c) = t • weightCombination ϖ c := by
   simp [weightCombination, mul_smul, Finset.smul_sum]
@@ -762,10 +781,13 @@ def leadingPrincipalMinor (h : k ≤ n) (A : Matrix (Fin n) (Fin n) R) : R :=
 
 lemma leadingPrincipalMinor_def (h : k ≤ n) (A : Matrix (Fin n) (Fin n) R) :
     leadingPrincipalMinor h A = (leadingPrincipalSubmatrix h A).det := by rfl
+
 @[simp] lemma leadingPrincipalMinor_one (h : k ≤ n) :
     leadingPrincipalMinor h (1 : Matrix (Fin n) (Fin n) R) = 1 := by simp [leadingPrincipalMinor]
+
 @[simp] lemma leadingPrincipalMinor_transpose (h : k ≤ n) (A : Matrix (Fin n) (Fin n) R) :
     leadingPrincipalMinor h Aᵀ = leadingPrincipalMinor h A := by simp [leadingPrincipalMinor]
+
 @[simp] lemma leadingPrincipalMinor_conjTranspose [StarRing R] (h : k ≤ n)
     (A : Matrix (Fin n) (Fin n) R) :
     leadingPrincipalMinor h Aᴴ = star (leadingPrincipalMinor h A) := by

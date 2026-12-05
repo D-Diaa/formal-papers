@@ -94,20 +94,28 @@ noncomputable def arithTargetInterp : StarTargetInterp arithGroundCarrier ArithT
 
 @[simp] lemma arithTargetInterp_defaultGroundVal_nat :
     arithTargetInterp.defaultGroundVal .nat = (0 : ℕ) := rfl
+
 @[simp] lemma arithTargetInterp_defaultGroundVal_bool :
     arithTargetInterp.defaultGroundVal .bool = true := rfl
+
 @[simp] lemma arithTargetInterp_constVal_zero : arithTargetInterp.constVal .zero = (0 : ℕ) := rfl
+
 @[simp] lemma arithTargetInterp_constVal_succ : arithTargetInterp.constVal .succ = Nat.succ := rfl
+
 @[simp] lemma arithTargetInterp_constVal_natMax :
     arithTargetInterp.constVal .natMax = NonemptyFinSet.natMax := rfl
+
 @[simp] lemma arithTargetInterp_constVal_recConst (σ : StarType ArithGround) :
     arithTargetInterp.constVal (.recConst σ) = fun (n : ℕ) (w : σ.eval arithGroundCarrier)
       (f : ℕ → σ.eval arithGroundCarrier → σ.eval arithGroundCarrier) ↦
       Nat.rec (motive := fun _ ↦ σ.eval arithGroundCarrier) w f n := rfl
+
 @[simp] lemma arithTargetInterp_constVal_boolZero :
     arithTargetInterp.constVal .boolZero = true := rfl
+
 @[simp] lemma arithTargetInterp_constVal_boolOne :
     arithTargetInterp.constVal .boolOne = false := rfl
+
 @[simp] lemma arithTargetInterp_constVal_condConst (σ : StarType ArithGround) :
     arithTargetInterp.constVal (.condConst σ) = fun (b : Bool) (x y : σ.eval arithGroundCarrier) ↦
       if b then x else y := rfl

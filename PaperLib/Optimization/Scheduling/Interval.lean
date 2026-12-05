@@ -134,8 +134,11 @@ def point (t : ℝ) : TimeInterval := ⟨t, t, le_rfl⟩
 lemma point_def (t : ℝ) : point t = ⟨t, t, le_rfl⟩ := rfl
 
 @[simp, grind =] lemma start_point (t : ℝ) : (point t).start = t := rfl
+
 @[simp, grind =] lemma finish_point (t : ℝ) : (point t).finish = t := rfl
+
 @[simp, grind =] lemma duration_point (t : ℝ) : (point t).duration = 0 := sub_self t
+
 @[simp, grind =] lemma toIco_point (t : ℝ) : (point t).toIco = ∅ := Set.Ico_self t
 
 /-- Right-endpoint contraction keeping `I.start` fixed with reduced duration `d ∈ [0, duration]`. -/
@@ -175,6 +178,7 @@ lemma presenceOf_def (iv : Option TimeInterval) :
     presenceOf iv = match iv with | none => 0 | some _ => 1 := rfl
 
 @[simp, grind =] lemma presenceOf_none : presenceOf none = 0 := rfl
+
 @[simp, grind =] lemma presenceOf_some (I : TimeInterval) : presenceOf (some I) = 1 := rfl
 
 /-- `presenceOf iv` never exceeds `1`. -/

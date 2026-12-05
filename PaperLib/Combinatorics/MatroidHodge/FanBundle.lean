@@ -46,25 +46,41 @@ section RingStruct
 variable {A : Type*} [CommRing A] {q : A}
 
 instance : Zero (QuadExt A q) := ⟨⟨0, 0⟩⟩
+
 instance : One (QuadExt A q) := ⟨⟨1, 0⟩⟩
+
 instance : Add (QuadExt A q) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 instance : Neg (QuadExt A q) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 instance : Sub (QuadExt A q) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 instance : Mul (QuadExt A q) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst + q * (x.snd * y.snd), x.fst * y.snd + x.snd * y.fst⟩⟩
 
 @[simp] lemma zero_fst : (0 : QuadExt A q).fst = 0 := rfl
+
 @[simp] lemma zero_snd : (0 : QuadExt A q).snd = 0 := rfl
+
 @[simp] lemma one_fst : (1 : QuadExt A q).fst = 1 := rfl
+
 @[simp] lemma one_snd : (1 : QuadExt A q).snd = 0 := rfl
+
 @[simp] lemma add_fst (x y : QuadExt A q) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] lemma add_snd (x y : QuadExt A q) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] lemma neg_fst (x : QuadExt A q) : (-x).fst = -x.fst := rfl
+
 @[simp] lemma neg_snd (x : QuadExt A q) : (-x).snd = -x.snd := rfl
+
 @[simp] lemma sub_fst (x y : QuadExt A q) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] lemma sub_snd (x y : QuadExt A q) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] lemma mul_fst (x y : QuadExt A q) :
     (x * y).fst = x.fst * y.fst + q * (x.snd * y.snd) := rfl
+
 @[simp] lemma mul_snd (x y : QuadExt A q) :
     (x * y).snd = x.fst * y.snd + x.snd * y.fst := rfl
 
@@ -104,6 +120,7 @@ instance : CommRing (QuadExt A q) where
 def gen (q : A) : QuadExt A q := ⟨0, 1⟩
 
 @[simp] lemma gen_fst : (gen q).fst = 0 := rfl
+
 @[simp] lemma gen_snd : (gen q).snd = 1 := rfl
 
 end RingStruct
@@ -114,6 +131,7 @@ variable {A : Type*} [CommRing A] [Algebra ℝ A] {q : A}
 instance : SMul ℝ (QuadExt A q) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
 
 @[simp] lemma smul_fst (r : ℝ) (x : QuadExt A q) : (r • x).fst = r • x.fst := rfl
+
 @[simp] lemma smul_snd (r : ℝ) (x : QuadExt A q) : (r • x).snd = r • x.snd := rfl
 
 instance : Algebra ℝ (QuadExt A q) where
@@ -142,6 +160,7 @@ def baseHom (q : A) : A →ₐ[ℝ] QuadExt A q where
   commutes' _ := rfl
 
 @[simp] lemma baseHom_fst (a : A) : (baseHom q a).fst = a := rfl
+
 @[simp] lemma baseHom_snd (a : A) : (baseHom q a).snd = 0 := rfl
 
 lemma gen_sq : gen q * gen q = baseHom q q := by

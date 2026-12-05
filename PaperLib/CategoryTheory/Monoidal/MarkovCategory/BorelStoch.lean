@@ -147,20 +147,26 @@ noncomputable instance instCategory : LargeCategory BorelStoch.{u} where
 /-- The underlying kernel of any morphism `f : X ⟶ Y` in `BorelStoch` is a Markov kernel. -/
 instance instIsMarkovKernelHom {X Y : BorelStoch.{u}} (f : X ⟶ Y) : IsMarkovKernel f.hom :=
   f.isMarkov
+
 @[ext] theorem hom_ext {X Y : BorelStoch.{u}} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g := Hom.ext h
+
 /-- Bundle a Markov kernel `κ : Kernel X.obj Y.obj` as a morphism `X ⟶ Y` in `BorelStoch`. -/
 @[expose] def ofKernel {X Y : BorelStoch.{u}} (κ : Kernel X.obj Y.obj) [IsMarkovKernel κ] :
     X ⟶ Y :=
   { hom := κ }
+
 @[simp] theorem ofKernel_hom {X Y : BorelStoch.{u}} (κ : Kernel X.obj Y.obj) [IsMarkovKernel κ] :
     (ofKernel (X := X) (Y := Y) κ).hom = κ := rfl
 
 /-- Bundle a measurable function `g : X.obj → Y.obj` as a deterministic morphism `X ⟶ Y`. -/
 @[expose] noncomputable def ofMeasurable {X Y : BorelStoch.{u}} (g : X.obj → Y.obj)
     (hg : Measurable g) : X ⟶ Y := ofKernel (Kernel.deterministic g hg)
+
 @[simp] theorem ofMeasurable_hom {X Y : BorelStoch.{u}} (g : X.obj → Y.obj) (hg : Measurable g) :
     (ofMeasurable (X := X) (Y := Y) g hg).hom = Kernel.deterministic g hg := rfl
+
 @[simp] theorem id_hom (X : BorelStoch.{u}) : (𝟙 X : X ⟶ X).hom = Kernel.id := rfl
+
 @[simp] theorem comp_hom {X Y Z : BorelStoch.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom ∘ₖ f.hom := rfl
 
@@ -227,24 +233,34 @@ noncomputable instance instMonoidalCategory : MonoidalCategory BorelStoch.{u} wh
       Kernel.deterministic_comp_deterministic]; rfl
 
 @[simp] theorem tensorObj_obj (X Y : BorelStoch.{u}) : (X ⊗ Y).obj = (X.obj × Y.obj) := rfl
+
 @[simp] theorem tensorUnit_obj : (𝟙_ BorelStoch.{u}).obj = PUnit.{u + 1} := rfl
+
 @[simp] theorem whiskerLeft_hom (X : BorelStoch.{u}) {Y₁ Y₂ : BorelStoch.{u}} (f : Y₁ ⟶ Y₂) :
     (X ◁ f).hom = Kernel.id ∥ₖ f.hom := rfl
+
 @[simp] theorem whiskerRight_hom {X₁ X₂ : BorelStoch.{u}} (f : X₁ ⟶ X₂) (Y : BorelStoch.{u}) :
     (f ▷ Y).hom = f.hom ∥ₖ Kernel.id := rfl
+
 @[simp] theorem tensorHom_hom {X₁ Y₁ X₂ Y₂ : BorelStoch.{u}} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).hom = f.hom ∥ₖ g.hom := rfl
+
 @[simp] theorem associator_hom_hom (X Y Z : BorelStoch.{u}) : (α_ X Y Z).hom.hom =
     Kernel.deterministic MeasurableEquiv.prodAssoc (MeasurableEquiv.measurable _) := rfl
+
 @[simp] theorem associator_inv_hom (X Y Z : BorelStoch.{u}) : (α_ X Y Z).inv.hom =
     Kernel.deterministic MeasurableEquiv.prodAssoc.symm (MeasurableEquiv.measurable _) := rfl
+
 @[simp] theorem leftUnitor_hom_hom (X : BorelStoch.{u}) :
     (λ_ X).hom.hom = Kernel.deterministic _root_.Prod.snd measurable_snd := rfl
+
 @[simp] theorem leftUnitor_inv_hom (X : BorelStoch.{u}) : (λ_ X).inv.hom =
     Kernel.deterministic (fun x : X.obj ↦ (PUnit.unit, x))
       (measurable_const.prodMk measurable_id) := rfl
+
 @[simp] theorem rightUnitor_hom_hom (X : BorelStoch.{u}) :
     (ρ_ X).hom.hom = Kernel.deterministic _root_.Prod.fst measurable_fst := rfl
+
 @[simp] theorem rightUnitor_inv_hom (X : BorelStoch.{u}) : (ρ_ X).inv.hom =
     Kernel.deterministic (fun x : X.obj ↦ (x, PUnit.unit))
       (measurable_id.prodMk measurable_const) := rfl
@@ -270,6 +286,7 @@ noncomputable instance instSymmetricCategory : SymmetricCategory BorelStoch.{u} 
 
 @[simp] theorem braiding_hom_hom (X Y : BorelStoch.{u}) :
     (β_ X Y).hom.hom = Kernel.swap X.obj Y.obj := rfl
+
 @[simp] theorem braiding_inv_hom (X Y : BorelStoch.{u}) :
     (β_ X Y).inv.hom = Kernel.swap Y.obj X.obj := rfl
 
@@ -289,6 +306,7 @@ noncomputable instance instComonObj (X : BorelStoch.{u}) : ComonObj X where
       Kernel.deterministic_comp_deterministic]; rfl
 
 @[simp] theorem counit_hom (X : BorelStoch.{u}) : (ε[X]).hom = Kernel.discard X.obj := rfl
+
 @[simp] theorem comul_hom (X : BorelStoch.{u}) : (Δ[X]).hom = Kernel.copy X.obj := rfl
 
 /-- Copy-discard category structure on `BorelStoch`. -/
@@ -534,9 +552,12 @@ noncomputable instance instRepresentableMarkovCategoryBorelStoch :
 namespace BorelStoch
 @[simp] theorem distObj_eq (X : BorelStoch.{u}) :
     distObj X = BorelStoch.of (ProbabilityMeasure X.obj) := rfl
+
 @[simp] theorem distObj_obj (X : BorelStoch.{u}) : (distObj X).obj = ProbabilityMeasure X.obj := rfl
+
 @[simp] theorem samp_hom (X : BorelStoch.{u}) :
     (samp X).hom = TauCeti.Probability.samplingKernel X.obj := rfl
+
 @[simp] theorem detLift_hom {A X : BorelStoch.{u}} (f : A ⟶ X) :
     (detLift f).hom =
       Kernel.deterministic f.hom.probabilityMeasure f.hom.measurable_probabilityMeasure := rfl
@@ -544,12 +565,15 @@ namespace BorelStoch
 /-- View `f.hom` for `f : A ⟶ X ⊗ Y` directly as `Kernel A.obj (X.obj × Y.obj)`. -/
 @[expose] def prodHom {A X Y : BorelStoch.{u}} (f : A ⟶ X ⊗ Y) :
     Kernel A.obj (X.obj × Y.obj) := f.hom
+
 /-- `prodHom f` is a Markov kernel. -/
 instance instIsMarkovProdHom {A X Y : BorelStoch.{u}} (f : A ⟶ X ⊗ Y) :
     IsMarkovKernel (prodHom f) := f.isMarkov
+
 /-- Bundle `κ : Kernel (X.obj × A.obj) Y.obj` as a morphism `X ⊗ A ⟶ Y` in `BorelStoch`. -/
 @[expose] def ofDomProdKernel {X A Y : BorelStoch.{u}} (κ : Kernel (X.obj × A.obj) Y.obj)
     [h : IsMarkovKernel κ] : X ⊗ A ⟶ Y := { hom := κ, isMarkov := h }
+
 /-- The unique morphism `A ⟶ W` in `BorelStoch` out of an empty carrier `A.obj`. -/
 @[expose] noncomputable def emptyHom (A W : BorelStoch.{u}) [IsEmpty A.obj] : A ⟶ W :=
   ofKernel { toFun := fun a ↦ isEmptyElim a

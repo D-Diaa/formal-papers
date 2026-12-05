@@ -73,6 +73,7 @@ def EquationalEntails (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ : Set (L.Term Var × L.Term Var)) (e : L.Term Var × L.Term Var) : Prop :=
   ∀ A ∈ K, ∀ v : Var → A,
     (∀ p ∈ E₀, p.1.realize v = p.2.realize v) → e.1.realize v = e.2.realize v
+
 /-- Definitional equality for `EquationalEntails`. -/
 theorem equationalEntails_def (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ : Set (L.Term Var × L.Term Var)) (e : L.Term Var × L.Term Var) :
@@ -90,6 +91,7 @@ variable {K K₁ K₂ : Set (CategoryTheory.Bundled.{w} L.Structure)}
     EquationalEntails K E₀ e ↔
       ∀ A ∈ K, ∀ v : Var → A,
         (∀ p ∈ E₀, p.1.realize v = p.2.realize v) → e.1.realize v = e.2.realize v := Iff.rfl
+
 /-- Homomorphism characterization of `EquationalEntails` via `L.Term Var →[L] A`. -/
 theorem equationalEntails_iff_hom :
     EquationalEntails K E₀ e ↔
@@ -102,28 +104,35 @@ theorem equationalEntails_iff_hom :
       fun p hp ↦ by simpa [← Term.evalHom_apply, ← h_eq] using hE p hp
     rw [h_eq, Term.evalHom_apply, Term.evalHom_apply]; exact hK A hA _ hv
   · exact hhom A hA (Term.evalHom v) hv
+
 /-- Empty-premise equational consequence reduces to `equationalCongruence K Var`. -/
 theorem equationalEntails_empty_iff :
     EquationalEntails K ∅ (φ, ψ) ↔ equationalCongruence K Var φ ψ := by
   rw [equationalEntails_iff, equationalCongruence_rel]
   exact forall₂_congr fun _ _ ↦ ⟨fun h v ↦ h v fun _ hp ↦ False.elim hp, fun h v _ ↦ h v⟩
+
 /-- Premise reflexivity of `EquationalEntails`: `e ∈ E₀` implies `EquationalEntails K E₀ e`. -/
 theorem mem_equationalEntails (h : e ∈ E₀) : EquationalEntails K E₀ e := fun _ _ _ hv ↦ hv e h
+
 /-- Identity reflexivity of `EquationalEntails`: every pair `(φ, φ)` is equationally entailed. -/
 @[simp, grind ←] theorem equationalEntails_refl (φ : L.Term Var) :
     EquationalEntails K E₀ (φ, φ) := fun _ _ _ _ ↦ rfl
+
 /-- Symmetry of equality in `EquationalEntails`: `(φ, ψ)` entails `(ψ, φ)`. -/
 theorem equationalEntails_symm (h : EquationalEntails K E₀ (φ, ψ)) :
     EquationalEntails K E₀ (ψ, φ) := fun A hA v hv ↦ (h A hA v hv).symm
+
 /-- Transitivity of equality in `EquationalEntails`: `(φ, ψ)` and `(ψ, χ)` entail `(φ, χ)`. -/
 theorem equationalEntails_trans (h₁ : EquationalEntails K E₀ (φ, ψ))
     (h₂ : EquationalEntails K E₀ (ψ, χ)) : EquationalEntails K E₀ (φ, χ) :=
   fun A hA v hv ↦ (h₁ A hA v hv).trans (h₂ A hA v hv)
+
 /-- Operation congruence of `EquationalEntails` under any `f : L.Functions n`. -/
 theorem equationalEntails_func {n : ℕ} (f : L.Functions n) {ts₁ ts₂ : Fin n → L.Term Var}
     (h : ∀ i, EquationalEntails K E₀ (ts₁ i, ts₂ i)) :
     EquationalEntails K E₀ (Term.func f ts₁, Term.func f ts₂) :=
   fun A hA v hv ↦ congrArg (Structure.funMap f) (funext fun i ↦ h i A hA v hv)
+
 /-- Uniform substitution invariance of `EquationalEntails` along `s : Var → L.Term Var'`. -/
 theorem equationalEntails_subst (s : Var → L.Term Var') (h : EquationalEntails K E₀ e) :
     EquationalEntails K ((fun p ↦ (p.1.subst s, p.2.subst s)) '' E₀)
@@ -134,6 +143,7 @@ theorem equationalEntails_subst (s : Var → L.Term Var') (h : EquationalEntails
     simpa only [Term.realize_subst] using
       hv (p.1.subst s, p.2.subst s) (Set.mem_image_of_mem _ hp)
   simpa only [Term.realize_subst] using h A hA (fun x ↦ (s x).realize v) hv'
+
 /-- Term-homomorphism invariance of `EquationalEntails` along `σ : L.Term Var →[L] L.Term Var'`. -/
 theorem equationalEntails_subst_hom (σ : L.Term Var →[L] L.Term Var')
     (h : EquationalEntails K E₀ e) :
@@ -148,9 +158,11 @@ theorem equationalEntails_subst_hom (σ : L.Term Var →[L] L.Term Var')
          p.2.subst ((σ : L.Term Var → L.Term Var') ∘ Term.var))) '' E₀ :=
     Set.image_congr fun p _ ↦ Prod.ext (happ p.1) (happ p.2)
   rw [himg, happ e.1, happ e.2]; exact equationalEntails_subst _ h
+
 /-- Monotonicity of `EquationalEntails` in the premise set `E₀ ⊆ E₁`. -/
 theorem equationalEntails_mono (hE : E₀ ⊆ E₁) (h : EquationalEntails K E₀ e) :
     EquationalEntails K E₁ e := fun A hA v hv ↦ h A hA v fun p hp ↦ hv p (hE hp)
+
 /-- Antitonicity of `EquationalEntails` in the algebra class `K₁ ⊆ K₂`. -/
 theorem equationalEntails_anti (hK : K₁ ⊆ K₂) (h : EquationalEntails K₂ E₀ e) :
     EquationalEntails K₁ E₀ e := fun A hA ↦ h A (hK hA)
@@ -160,6 +172,7 @@ end SingleConsequence
 /-- Set-valued equational consequence `E₀ ⊨_K E`, holding when `E₀ ⊨_K e` for every `e ∈ E`. -/
 def EquationalEntailsSet (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ E : Set (L.Term Var × L.Term Var)) : Prop := ∀ e ∈ E, EquationalEntails K E₀ e
+
 /-- Definitional equality for `EquationalEntailsSet`. -/
 theorem equationalEntailsSet_def (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ E : Set (L.Term Var × L.Term Var)) :
@@ -173,49 +186,61 @@ variable {K K₁ K₂ : Set (CategoryTheory.Bundled.{w} L.Structure)}
 /-- Pointwise characterization of `EquationalEntailsSet`. -/
 @[simp, grind =] theorem equationalEntailsSet_iff :
     EquationalEntailsSet K E₀ E ↔ ∀ e ∈ E, EquationalEntails K E₀ e := Iff.rfl
+
 /-- Set equational consequence of a singleton `{e}` reduces to `EquationalEntails K E₀ e`. -/
 theorem equationalEntailsSet_singleton :
     EquationalEntailsSet K E₀ {e} ↔ EquationalEntails K E₀ e := by simp
+
 /-- Every equation set `E₀` vacuously entails the empty equation set `∅`. -/
 theorem equationalEntailsSet_empty (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ : Set (L.Term Var × L.Term Var)) : EquationalEntailsSet K E₀ ∅ :=
   fun _ he ↦ False.elim he
+
 /-- Set equational consequence of `insert e E` splits into a conjunction. -/
 theorem equationalEntailsSet_insert :
     EquationalEntailsSet K E₀ (insert e E) ↔
       EquationalEntails K E₀ e ∧ EquationalEntailsSet K E₀ E := by simp
+
 /-- Set equational consequence of `E₁ ∪ E₂` splits into a conjunction. -/
 theorem equationalEntailsSet_union :
     EquationalEntailsSet K E₀ (E₁ ∪ E₂) ↔
       EquationalEntailsSet K E₀ E₁ ∧ EquationalEntailsSet K E₀ E₂ := by simp [or_imp, forall_and]
+
 /-- Set equational consequence of `⋃ i, S i` holds iff it holds for every index `i`. -/
 theorem equationalEntailsSet_iUnion {ι : Sort*} {S : ι → Set (L.Term Var × L.Term Var)} :
     EquationalEntailsSet K E₀ (⋃ i, S i) ↔ ∀ i, EquationalEntailsSet K E₀ (S i) := by
   simp only [equationalEntailsSet_iff, Set.mem_iUnion]
   exact ⟨fun h i e he ↦ h e ⟨i, he⟩, fun h e ⟨i, he⟩ ↦ h i e he⟩
+
 /-- Set equational consequence of `⋃ x ∈ I, S x` holds iff it holds for every `x ∈ I`. -/
 theorem equationalEntailsSet_biUnion {α : Type*} {I : Set α}
     {S : α → Set (L.Term Var × L.Term Var)} :
     EquationalEntailsSet K E₀ (⋃ x ∈ I, S x) ↔ ∀ x ∈ I, EquationalEntailsSet K E₀ (S x) := by
   simp only [equationalEntailsSet_iff, Set.mem_iUnion, exists_prop]
   exact ⟨fun h x hx e he ↦ h e ⟨x, hx, he⟩, fun h e ⟨x, hx, he⟩ ↦ h x hx e he⟩
+
 /-- Reflexivity of set equational consequence: `EquationalEntailsSet K E₀ E₀`. -/
 theorem equationalEntailsSet_self (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₀ : Set (L.Term Var × L.Term Var)) : EquationalEntailsSet K E₀ E₀ :=
   fun _ he ↦ mem_equationalEntails he
+
 /-- Cut for equational consequence: `E₀ ⊨_K E` and `E ⊨_K e` imply `E₀ ⊨_K e`. -/
 theorem equationalEntails_cut (h₁ : EquationalEntailsSet K E₀ E) (h₂ : EquationalEntails K E e) :
     EquationalEntails K E₀ e := fun A hA v hv ↦ h₂ A hA v fun p hp ↦ h₁ p hp A hA v hv
+
 /-- Transitivity of `EquationalEntailsSet`. -/
 theorem equationalEntailsSet_trans (h₁ : EquationalEntailsSet K E₁ E₂)
     (h₂ : EquationalEntailsSet K E₂ E₃) : EquationalEntailsSet K E₁ E₃ :=
   fun _ he ↦ equationalEntails_cut h₁ (h₂ _ he)
+
 /-- Monotonicity of `EquationalEntailsSet` in the premise set `E₀ ⊆ E₁`. -/
 theorem equationalEntailsSet_mono (hE : E₀ ⊆ E₁) (h : EquationalEntailsSet K E₀ E) :
     EquationalEntailsSet K E₁ E := fun e he ↦ equationalEntails_mono hE (h e he)
+
 /-- Antitonicity of `EquationalEntailsSet` in the algebra class `K₁ ⊆ K₂`. -/
 theorem equationalEntailsSet_anti (hK : K₁ ⊆ K₂) (h : EquationalEntailsSet K₂ E₀ E) :
     EquationalEntailsSet K₁ E₀ E := fun e he ↦ equationalEntails_anti hK (h e he)
+
 /-- Uniform substitution invariance of `EquationalEntailsSet` along `s : Var → L.Term Var'`. -/
 theorem equationalEntailsSet_subst (s : Var → L.Term Var') (h : EquationalEntailsSet K E₀ E) :
     EquationalEntailsSet K ((fun p ↦ (p.1.subst s, p.2.subst s)) '' E₀)
@@ -228,6 +253,7 @@ end SetConsequence
 def EquationalEquiv (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₁ E₂ : Set (L.Term Var × L.Term Var)) : Prop :=
   EquationalEntailsSet K E₁ E₂ ∧ EquationalEntailsSet K E₂ E₁
+
 /-- Definitional equality for `EquationalEquiv`. -/
 theorem equationalEquiv_def (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E₁ E₂ : Set (L.Term Var × L.Term Var)) :
@@ -243,36 +269,45 @@ variable {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
 @[grind =] theorem equationalEquiv_iff :
     EquationalEquiv K E₁ E₂ ↔
       EquationalEntailsSet K E₁ E₂ ∧ EquationalEntailsSet K E₂ E₁ := Iff.rfl
+
 /-- `EquationalEquiv K` is reflexive. -/
 @[refl] theorem EquationalEquiv.refl (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E : Set (L.Term Var × L.Term Var)) : EquationalEquiv K E E :=
   ⟨equationalEntailsSet_self K E, equationalEntailsSet_self K E⟩
+
 @[simp] theorem equationalEquiv_self (K : Set (CategoryTheory.Bundled.{w} L.Structure))
     (E : Set (L.Term Var × L.Term Var)) : EquationalEquiv K E E := EquationalEquiv.refl K E
+
 /-- `EquationalEquiv K` is symmetric. -/
 @[symm] theorem EquationalEquiv.symm (h : EquationalEquiv K E₁ E₂) : EquationalEquiv K E₂ E₁ :=
   ⟨h.2, h.1⟩
+
 /-- Symmetry of `EquationalEquiv K` as a logical equivalence. -/
 theorem equationalEquiv_comm : EquationalEquiv K E₁ E₂ ↔ EquationalEquiv K E₂ E₁ :=
   ⟨EquationalEquiv.symm, EquationalEquiv.symm⟩
+
 /-- `EquationalEquiv K` is transitive. -/
 theorem EquationalEquiv.trans (h₁ : EquationalEquiv K E₁ E₂) (h₂ : EquationalEquiv K E₂ E₃) :
     EquationalEquiv K E₁ E₃ :=
   ⟨equationalEntailsSet_trans h₁.1 h₂.1, equationalEntailsSet_trans h₂.2 h₁.2⟩
+
 /-- `EquationalEquiv K` is an equivalence relation on sets of `L`-equations over `Var`. -/
 theorem EquationalEquiv.equivalence (K : Set (CategoryTheory.Bundled.{w} L.Structure)) :
     Equivalence (EquationalEquiv (Var := Var) K) :=
   ⟨EquationalEquiv.refl K, EquationalEquiv.symm, EquationalEquiv.trans⟩
+
 /-- Equationally equivalent premise sets entail the exact same single equations over `K`. -/
 theorem EquationalEquiv.equationalEntails_congr_left (h : EquationalEquiv K E₁ E₂)
     (e : L.Term Var × L.Term Var) : EquationalEntails K E₁ e ↔ EquationalEntails K E₂ e :=
   ⟨equationalEntails_cut h.2, equationalEntails_cut h.1⟩
+
 /-- Equationally equivalent premise and target sets have equivalent `EquationalEntailsSet`. -/
 theorem EquationalEquiv.equationalEntailsSet_congr
     (hE : EquationalEquiv K E₁ E₂) (hF : EquationalEquiv K F₁ F₂) :
     EquationalEntailsSet K E₁ F₁ ↔ EquationalEntailsSet K E₂ F₂ :=
   ⟨fun h ↦ equationalEntailsSet_trans hE.2 (equationalEntailsSet_trans h hF.1),
    fun h ↦ equationalEntailsSet_trans hE.1 (equationalEntailsSet_trans h hF.2)⟩
+
 /-- Binary unions preserve `EquationalEquiv K`. -/
 theorem EquationalEquiv.union (hE : EquationalEquiv K E₁ E₂) (hF : EquationalEquiv K F₁ F₂) :
     EquationalEquiv K (E₁ ∪ F₁) (E₂ ∪ F₂) :=
@@ -280,6 +315,7 @@ theorem EquationalEquiv.union (hE : EquationalEquiv K E₁ E₂) (hF : Equationa
       equationalEntailsSet_mono Set.subset_union_right hF.1⟩,
    equationalEntailsSet_union.mpr ⟨equationalEntailsSet_mono Set.subset_union_left hE.2,
       equationalEntailsSet_mono Set.subset_union_right hF.2⟩⟩
+
 /-- Bounded indexed unions preserve `EquationalEquiv K`. -/
 theorem EquationalEquiv.biUnion {α : Type*} {I : Set α}
     {S₁ S₂ : α → Set (L.Term Var × L.Term Var)}
@@ -289,6 +325,7 @@ theorem EquationalEquiv.biUnion {α : Type*} {I : Set α}
       equationalEntailsSet_mono (Set.subset_biUnion_of_mem hx) (h x hx).1,
    equationalEntailsSet_biUnion.mpr fun x hx ↦
       equationalEntailsSet_mono (Set.subset_biUnion_of_mem hx) (h x hx).2⟩
+
 /-- Uniform substitution preserves `EquationalEquiv K`. -/
 theorem EquationalEquiv.subst (s : Var → L.Term Var') (h : EquationalEquiv K E₁ E₂) :
     EquationalEquiv K ((fun p ↦ (p.1.subst s, p.2.subst s)) '' E₁)
@@ -306,6 +343,7 @@ theorem EquationalEquiv.subst (s : Var → L.Term Var') (h : EquationalEquiv K E
   rw [← HomClass.realize_term emb, ← HomClass.realize_term emb]
   refine hK A hA (emb ∘ v) fun p hp ↦ ?_
   rw [HomClass.realize_term emb, HomClass.realize_term emb, hv p hp]
+
 /-- Equational consequence is invariant under `classP` (indexed direct products up to
 isomorphism). -/
 @[simp, grind =] theorem equationalEntails_classP_iff :
@@ -320,25 +358,32 @@ isomorphism). -/
   have hpi := congr_fun (congrArg iso (hv p hp)) i
   rwa [← HomClass.realize_term iso, ← HomClass.realize_term iso,
     Term.realize_pi_apply, Term.realize_pi_apply] at hpi
+
 /-- Equational consequence is invariant under the quasivariety operator `classS (classP K)`. -/
 @[grind =] theorem equationalEntails_classS_classP_iff :
     EquationalEntails (classS (classP K)) E₀ e ↔ EquationalEntails K E₀ e := by
   rw [equationalEntails_classS_iff, equationalEntails_classP_iff]
+
 /-- Set equational consequence is invariant under `classS`. -/
 theorem equationalEntailsSet_classS_iff :
     EquationalEntailsSet (classS K) E₀ E ↔ EquationalEntailsSet K E₀ E := by simp
+
 /-- Set equational consequence is invariant under `classP`. -/
 theorem equationalEntailsSet_classP_iff :
     EquationalEntailsSet (classP K) E₀ E ↔ EquationalEntailsSet K E₀ E := by simp
+
 /-- Set equational consequence is invariant under `classS (classP K)`. -/
 theorem equationalEntailsSet_classS_classP_iff :
     EquationalEntailsSet (classS (classP K)) E₀ E ↔ EquationalEntailsSet K E₀ E := by simp
+
 /-- Mutual equational equivalence is invariant under `classS`. -/
 @[simp, grind =] theorem equationalEquiv_classS_iff :
     EquationalEquiv (classS K) E₁ E₂ ↔ EquationalEquiv K E₁ E₂ := by simp [EquationalEquiv]
+
 /-- Mutual equational equivalence is invariant under `classP`. -/
 @[simp, grind =] theorem equationalEquiv_classP_iff :
     EquationalEquiv (classP K) E₁ E₂ ↔ EquationalEquiv K E₁ E₂ := by simp [EquationalEquiv]
+
 /-- Mutual equational equivalence is invariant under `classS (classP K)`. -/
 @[grind =] theorem equationalEquiv_classS_classP_iff :
     EquationalEquiv (classS (classP K)) E₁ E₂ ↔ EquationalEquiv K E₁ E₂ := by
@@ -359,27 +404,34 @@ formula `φ : L.Term Var`. -/
 def tauSubst (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (φ : L.Term Var) :
     Set (L.Term Var × L.Term Var) :=
   (fun p ↦ (substSingle p.1 φ, substSingle p.2 φ)) '' τ
+
 /-- Definitional equality for `tauSubst`. -/
 theorem tauSubst_def (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (φ : L.Term Var) :
     tauSubst τ φ = (fun p ↦ (substSingle p.1 φ, substSingle p.2 φ)) '' τ := rfl
+
 @[simp, grind =] theorem mem_tauSubst {τ : Set (L.Term (Fin 1) × L.Term (Fin 1))} {φ : L.Term Var}
     {e : L.Term Var × L.Term Var} :
     e ∈ tauSubst τ φ ↔ ∃ p ∈ τ, (substSingle p.1 φ, substSingle p.2 φ) = e := Iff.rfl
+
 @[simp] theorem tauSubst_empty (φ : L.Term Var) :
     tauSubst (∅ : Set (L.Term (Fin 1) × L.Term (Fin 1))) φ = ∅ := by ext; simp
+
 /-- `tauSubst` on a singleton `{p}` produces `{(substSingle p.1 φ, substSingle p.2 φ)}`. -/
 @[simp] theorem tauSubst_singleton (p : L.Term (Fin 1) × L.Term (Fin 1)) (φ : L.Term Var) :
     tauSubst {p} φ = {(substSingle p.1 φ, substSingle p.2 φ)} := by simp [tauSubst_def]
+
 /-- Uniform term substitution commutes with `tauSubst`. -/
 @[simp] theorem image_subst_tauSubst (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (φ : L.Term Var)
     (s : Var → L.Term Var') :
     (fun e : L.Term Var × L.Term Var ↦ (e.1.subst s, e.2.subst s)) '' tauSubst τ φ =
       tauSubst τ (φ.subst s) := by ext ⟨u, w⟩; simp
+
 /-- Term-algebra homomorphisms commute with `tauSubst`. -/
 @[simp] theorem image_hom_tauSubst (σ : L.Term Var →[L] L.Term Var')
     (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (φ : L.Term Var) :
     (fun e : L.Term Var × L.Term Var ↦ (σ e.1, σ e.2)) '' tauSubst τ φ = tauSubst τ (σ φ) := by
   ext ⟨u, w⟩; simp
+
 /-- Realizing all equations of `tauSubst τ φ` under `v : Var → A` is equivalent to equalizing all
 defining pairs `p ∈ τ` at `![φ.realize v]`. -/
 theorem forall_realize_tauSubst_iff {A : Type w} [L.Structure A]
@@ -393,29 +445,37 @@ theorem forall_realize_tauSubst_iff {A : Type w} [L.Structure A]
 /-- Formula-set equation transformer `τ(Γ) = ⋃ γ ∈ Γ, τ(γ)`. -/
 def tauSubstSet (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (Γ : Set (L.Term Var)) :
     Set (L.Term Var × L.Term Var) := ⋃ γ ∈ Γ, tauSubst τ γ
+
 /-- Definitional equality for `tauSubstSet`. -/
 theorem tauSubstSet_def (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (Γ : Set (L.Term Var)) :
     tauSubstSet τ Γ = ⋃ γ ∈ Γ, tauSubst τ γ := rfl
+
 @[simp, grind =] theorem mem_tauSubstSet {τ : Set (L.Term (Fin 1) × L.Term (Fin 1))}
     {Γ : Set (L.Term Var)} {e : L.Term Var × L.Term Var} :
     e ∈ tauSubstSet τ Γ ↔ ∃ γ ∈ Γ, e ∈ tauSubst τ γ := by simp [tauSubstSet_def]
+
 @[simp] theorem tauSubstSet_empty (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) :
     tauSubstSet τ (∅ : Set (L.Term Var)) = ∅ := by simp [tauSubstSet_def]
+
 @[simp] theorem tauSubstSet_singleton (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     (φ : L.Term Var) : tauSubstSet τ {φ} = tauSubst τ φ := by simp [tauSubstSet_def]
+
 /-- `tauSubstSet` distributes over `insert`. -/
 theorem tauSubstSet_insert (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (φ : L.Term Var)
     (Γ : Set (L.Term Var)) : tauSubstSet τ (insert φ Γ) = tauSubst τ φ ∪ tauSubstSet τ Γ := by
   simp [tauSubstSet_def]
+
 /-- `tauSubstSet` distributes over binary unions. -/
 theorem tauSubstSet_union (τ : Set (L.Term (Fin 1) × L.Term (Fin 1))) (Γ Δ : Set (L.Term Var)) :
     tauSubstSet τ (Γ ∪ Δ) = tauSubstSet τ Γ ∪ tauSubstSet τ Δ := by
   ext e; simp [or_and_right, exists_or]
+
 /-- `tauSubstSet` distributes over arbitrary indexed unions. -/
 theorem tauSubstSet_iUnion {ι : Sort*} (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     (Γ : ι → Set (L.Term Var)) : tauSubstSet τ (⋃ i, Γ i) = ⋃ i, tauSubstSet τ (Γ i) := by
   ext e; simp only [mem_tauSubstSet, Set.mem_iUnion]
   exact ⟨fun ⟨γ, ⟨i, hγ⟩, he⟩ ↦ ⟨i, γ, hγ, he⟩, fun ⟨i, γ, hγ, he⟩ ↦ ⟨γ, ⟨i, hγ⟩, he⟩⟩
+
 /-- `tauSubstSet` distributes over bounded unions. -/
 theorem tauSubstSet_biUnion {α : Type*} (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     (S : Set α) (Γ : α → Set (L.Term Var)) :
@@ -423,10 +483,12 @@ theorem tauSubstSet_biUnion {α : Type*} (τ : Set (L.Term (Fin 1) × L.Term (Fi
   ext e; simp only [mem_tauSubstSet, Set.mem_iUnion, exists_prop]
   exact ⟨fun ⟨γ, ⟨x, hx, hγ⟩, he⟩ ↦ ⟨x, hx, γ, hγ, he⟩,
     fun ⟨x, hx, γ, hγ, he⟩ ↦ ⟨γ, ⟨x, hx, hγ⟩, he⟩⟩
+
 /-- `tauSubstSet τ` is monotone in the formula set `Γ`. -/
 theorem tauSubstSet_mono (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     {Γ Δ : Set (L.Term Var)} (h : Γ ⊆ Δ) : tauSubstSet τ Γ ⊆ tauSubstSet τ Δ :=
   Set.biUnion_mono h fun _ _ ↦ Set.Subset.rfl
+
 /-- Uniform term substitution commutes with `tauSubstSet`. -/
 @[simp] theorem image_subst_tauSubstSet (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     (Γ : Set (L.Term Var)) (s : Var → L.Term Var') :
@@ -439,6 +501,7 @@ theorem tauSubstSet_mono (τ : Set (L.Term (Fin 1) × L.Term (Fin 1)))
     exact ⟨γ.subst s, ⟨γ, hγ, rfl⟩, δ, ε, hτ, by simp, by simp⟩
   · rintro ⟨_, ⟨γ, hγ, rfl⟩, δ, ε, hτ, rfl, rfl⟩
     exact ⟨substSingle δ γ, substSingle ε γ, ⟨γ, hγ, ⟨δ, ε, hτ, rfl, rfl⟩⟩, by simp, by simp⟩
+
 /-- Realizing all equations of `tauSubstSet τ Γ` under `v : Var → A` holds iff every `γ ∈ Γ`
 satisfies all defining equations of `τ` at `![γ.realize v]`. -/
 theorem forall_realize_tauSubstSet_iff {A : Type w} [L.Structure A]
@@ -453,25 +516,32 @@ theorem forall_realize_tauSubstSet_iff {A : Type w} [L.Structure A]
 at an equation `e = (e.1, e.2)`. -/
 def rhoSubst (ρ : Set (L.Term (Fin 2))) (e : L.Term Var × L.Term Var) : Set (L.Term Var) :=
   substPairSet ρ e.1 e.2
+
 /-- Definitional equality for `rhoSubst`. -/
 theorem rhoSubst_def (ρ : Set (L.Term (Fin 2))) (e : L.Term Var × L.Term Var) :
     rhoSubst ρ e = substPairSet ρ e.1 e.2 := rfl
+
 @[simp, grind =] theorem mem_rhoSubst {ρ : Set (L.Term (Fin 2))}
     {e : L.Term Var × L.Term Var} {χ : L.Term Var} :
     χ ∈ rhoSubst ρ e ↔ ∃ α ∈ ρ, substPair α e.1 e.2 = χ := Iff.rfl
+
 @[simp] theorem rhoSubst_empty (e : L.Term Var × L.Term Var) :
     rhoSubst (∅ : Set (L.Term (Fin 2))) e = ∅ := by ext; simp
+
 /-- `rhoSubst` on a singleton `{α}` produces `{substPair α e.1 e.2}`. -/
 @[simp] theorem rhoSubst_singleton (α : L.Term (Fin 2)) (e : L.Term Var × L.Term Var) :
     rhoSubst {α} e = {substPair α e.1 e.2} := substPairSet_singleton α e.1 e.2
+
 /-- Uniform term substitution commutes with `rhoSubst`. -/
 @[simp] theorem image_subst_rhoSubst (ρ : Set (L.Term (Fin 2))) (e : L.Term Var × L.Term Var)
     (s : Var → L.Term Var') :
     (fun χ ↦ χ.subst s) '' rhoSubst ρ e = rhoSubst ρ (e.1.subst s, e.2.subst s) :=
   image_subst_substPairSet ρ e.1 e.2 s
+
 /-- Term-algebra homomorphisms commute with `rhoSubst`. -/
 @[simp] theorem image_hom_rhoSubst (σ : L.Term Var →[L] L.Term Var') (ρ : Set (L.Term (Fin 2)))
     (e : L.Term Var × L.Term Var) : σ '' rhoSubst ρ e = rhoSubst ρ (σ e.1, σ e.2) := by ext; simp
+
 /-- Every formula in `rhoSubst ρ e` realizes into `G` under `v` iff `α.realize ![e.1.realize v,
 e.2.realize v] ∈ G` for every `α ∈ ρ`. -/
 theorem forall_realize_mem_rhoSubst_iff {A : Type w} [L.Structure A] (ρ : Set (L.Term (Fin 2)))
@@ -482,30 +552,38 @@ theorem forall_realize_mem_rhoSubst_iff {A : Type w} [L.Structure A] (ρ : Set (
 /-- Equation-set formula transformer `ρ(E) = ⋃ e ∈ E, ρ(e)`. -/
 def rhoSubstSet (ρ : Set (L.Term (Fin 2))) (E : Set (L.Term Var × L.Term Var)) :
     Set (L.Term Var) := ⋃ e ∈ E, rhoSubst ρ e
+
 /-- Definitional equality for `rhoSubstSet`. -/
 theorem rhoSubstSet_def (ρ : Set (L.Term (Fin 2))) (E : Set (L.Term Var × L.Term Var)) :
     rhoSubstSet ρ E = ⋃ e ∈ E, rhoSubst ρ e := rfl
+
 @[simp, grind =] theorem mem_rhoSubstSet {ρ : Set (L.Term (Fin 2))}
     {E : Set (L.Term Var × L.Term Var)} {χ : L.Term Var} :
     χ ∈ rhoSubstSet ρ E ↔ ∃ e ∈ E, χ ∈ rhoSubst ρ e := by simp [rhoSubstSet_def]
+
 @[simp] theorem rhoSubstSet_empty (ρ : Set (L.Term (Fin 2))) :
     rhoSubstSet ρ (∅ : Set (L.Term Var × L.Term Var)) = ∅ := by simp [rhoSubstSet_def]
+
 @[simp] theorem rhoSubstSet_singleton (ρ : Set (L.Term (Fin 2))) (e : L.Term Var × L.Term Var) :
     rhoSubstSet ρ {e} = rhoSubst ρ e := by simp [rhoSubstSet_def]
+
 /-- `rhoSubstSet` distributes over `insert`. -/
 theorem rhoSubstSet_insert (ρ : Set (L.Term (Fin 2))) (e : L.Term Var × L.Term Var)
     (E : Set (L.Term Var × L.Term Var)) :
     rhoSubstSet ρ (insert e E) = rhoSubst ρ e ∪ rhoSubstSet ρ E := by simp [rhoSubstSet_def]
+
 /-- `rhoSubstSet` distributes over binary unions. -/
 theorem rhoSubstSet_union (ρ : Set (L.Term (Fin 2))) (E₁ E₂ : Set (L.Term Var × L.Term Var)) :
     rhoSubstSet ρ (E₁ ∪ E₂) = rhoSubstSet ρ E₁ ∪ rhoSubstSet ρ E₂ := by
   ext χ; simp [or_and_right, exists_or]
+
 /-- `rhoSubstSet` distributes over arbitrary indexed unions. -/
 theorem rhoSubstSet_iUnion {ι : Sort*} (ρ : Set (L.Term (Fin 2)))
     (E : ι → Set (L.Term Var × L.Term Var)) :
     rhoSubstSet ρ (⋃ i, E i) = ⋃ i, rhoSubstSet ρ (E i) := by
   ext χ; simp only [mem_rhoSubstSet, Set.mem_iUnion]
   exact ⟨fun ⟨e, ⟨i, he⟩, hχ⟩ ↦ ⟨i, e, he, hχ⟩, fun ⟨i, e, he, hχ⟩ ↦ ⟨e, ⟨i, he⟩, hχ⟩⟩
+
 /-- `rhoSubstSet` distributes over bounded unions. -/
 theorem rhoSubstSet_biUnion {α : Type*} (ρ : Set (L.Term (Fin 2))) (S : Set α)
     (E : α → Set (L.Term Var × L.Term Var)) :
@@ -513,14 +591,17 @@ theorem rhoSubstSet_biUnion {α : Type*} (ρ : Set (L.Term (Fin 2))) (S : Set α
   ext χ; simp only [mem_rhoSubstSet, Set.mem_iUnion, exists_prop]
   exact ⟨fun ⟨e, ⟨x, hx, he⟩, hχ⟩ ↦ ⟨x, hx, e, he, hχ⟩,
     fun ⟨x, hx, e, he, hχ⟩ ↦ ⟨e, ⟨x, hx, he⟩, hχ⟩⟩
+
 /-- `rhoSubstSet` on `Set.range f` equals the indexed union `⋃ i, rhoSubst ρ (f i)`. -/
 theorem rhoSubstSet_range {ι : Sort*} (ρ : Set (L.Term (Fin 2)))
     (f : ι → L.Term Var × L.Term Var) : rhoSubstSet ρ (Set.range f) = ⋃ i, rhoSubst ρ (f i) := by
   rw [rhoSubstSet_def, Set.biUnion_range]
+
 /-- `rhoSubstSet ρ` is monotone in the equation set `E`. -/
 theorem rhoSubstSet_mono (ρ : Set (L.Term (Fin 2)))
     {E₁ E₂ : Set (L.Term Var × L.Term Var)} (h : E₁ ⊆ E₂) :
     rhoSubstSet ρ E₁ ⊆ rhoSubstSet ρ E₂ := Set.biUnion_mono h fun _ _ ↦ Set.Subset.rfl
+
 /-- Uniform term substitution commutes with `rhoSubstSet`. -/
 @[simp] theorem image_subst_rhoSubstSet (ρ : Set (L.Term (Fin 2)))
     (E : Set (L.Term Var × L.Term Var)) (s : Var → L.Term Var') :
@@ -552,6 +633,7 @@ def IsAlgebraizableWith (Λ : L.VarSententialLogic.{u, v, uV} Var)
   (∀ (Γ : Set (L.Term Var)) (φ : L.Term Var),
       Λ.Entails Γ φ ↔ EquationalEntailsSet K (tauSubstSet τ Γ) (tauSubst τ φ)) ∧
     ∀ φ ψ : L.Term Var, EquationalEquiv K {(φ, ψ)} (tauSubstSet τ (rhoSubst ρ (φ, ψ)))
+
 /-- Definitional equality for `VarSententialLogic.IsAlgebraizableWith`. -/
 theorem isAlgebraizableWith_def (Λ : L.VarSententialLogic.{u, v, uV} Var)
     (K : Set (CategoryTheory.Bundled.{w} L.Structure))
@@ -560,6 +642,7 @@ theorem isAlgebraizableWith_def (Λ : L.VarSententialLogic.{u, v, uV} Var)
       ((∀ (Γ : Set (L.Term Var)) (φ : L.Term Var),
           Λ.Entails Γ φ ↔ EquationalEntailsSet K (tauSubstSet τ Γ) (tauSubst τ φ)) ∧
         ∀ φ ψ : L.Term Var, EquationalEquiv K {(φ, ψ)} (tauSubstSet τ (rhoSubst ρ (φ, ψ)))) := rfl
+
 @[grind =] theorem isAlgebraizableWith_iff {Λ : L.VarSententialLogic.{u, v, uV} Var}
     {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {τ : Set (L.Term (Fin 1) × L.Term (Fin 1))} {ρ : Set (L.Term (Fin 2))} :
@@ -568,12 +651,14 @@ theorem isAlgebraizableWith_def (Λ : L.VarSententialLogic.{u, v, uV} Var)
           Λ.Entails Γ φ ↔ EquationalEntailsSet K (tauSubstSet τ Γ) (tauSubst τ φ)) ∧
         ∀ φ ψ : L.Term Var, EquationalEquiv K {(φ, ψ)} (tauSubstSet τ (rhoSubst ρ (φ, ψ))) :=
   Iff.rfl
+
 /-- Condition `(Alg1)` of `IsAlgebraizableWith`: `Γ ⊢_Λ φ ↔ τ(Γ) ⊨_K τ(φ)`. -/
 theorem IsAlgebraizableWith.alg1 {Λ : L.VarSententialLogic.{u, v, uV} Var}
     {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
     {τ : Set (L.Term (Fin 1) × L.Term (Fin 1))} {ρ : Set (L.Term (Fin 2))}
     (h : Λ.IsAlgebraizableWith K τ ρ) (Γ : Set (L.Term Var)) (φ : L.Term Var) :
     Λ.Entails Γ φ ↔ EquationalEntailsSet K (tauSubstSet τ Γ) (tauSubst τ φ) := h.1 Γ φ
+
 /-- Condition `(Alg2)` of `IsAlgebraizableWith`: `{(φ, ψ)} ≡_K τ(ρ(φ, ψ))`. -/
 theorem IsAlgebraizableWith.alg2 {Λ : L.VarSententialLogic.{u, v, uV} Var}
     {K : Set (CategoryTheory.Bundled.{w} L.Structure)}
@@ -587,12 +672,14 @@ def IsAlgebraizable (Λ : L.VarSententialLogic.{u, v, uV} Var)
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) : Prop :=
   ∃ (τ : Finset (L.Term (Fin 1) × L.Term (Fin 1))) (ρ : Finset (L.Term (Fin 2))),
     Λ.IsAlgebraizableWith K (↑τ) (↑ρ)
+
 /-- Definitional equality for `VarSententialLogic.IsAlgebraizable`. -/
 theorem isAlgebraizable_def (Λ : L.VarSententialLogic.{u, v, uV} Var)
     (K : Set (CategoryTheory.Bundled.{w} L.Structure)) :
     Λ.IsAlgebraizable K =
       ∃ (τ : Finset (L.Term (Fin 1) × L.Term (Fin 1))) (ρ : Finset (L.Term (Fin 2))),
         Λ.IsAlgebraizableWith K (↑τ) (↑ρ) := rfl
+
 @[grind =] theorem isAlgebraizable_iff {Λ : L.VarSententialLogic.{u, v, uV} Var}
     {K : Set (CategoryTheory.Bundled.{w} L.Structure)} :
     Λ.IsAlgebraizable K ↔
@@ -611,30 +698,37 @@ variable {L : Language.{u, v}} {Var : Type uV} {Λ : L.VarSententialLogic.{u, v,
 @[simp, grind =] theorem isAlgebraizableWith_classS_iff :
     Λ.IsAlgebraizableWith (classS K) τ ρ ↔ Λ.IsAlgebraizableWith K τ ρ := by
   simp [IsAlgebraizableWith]
+
 /-- `IsAlgebraizableWith` is invariant under `classP`. -/
 @[simp, grind =] theorem isAlgebraizableWith_classP_iff :
     Λ.IsAlgebraizableWith (classP K) τ ρ ↔ Λ.IsAlgebraizableWith K τ ρ := by
   simp [IsAlgebraizableWith]
+
 /-- `IsAlgebraizableWith` is invariant under the quasivariety operator `classS (classP K)`. -/
 @[grind =] theorem isAlgebraizableWith_classS_classP_iff :
     Λ.IsAlgebraizableWith (classS (classP K)) τ ρ ↔ Λ.IsAlgebraizableWith K τ ρ := by
   rw [isAlgebraizableWith_classS_iff, isAlgebraizableWith_classP_iff]
+
 /-- `IsAlgebraizable` is invariant under `classS`. -/
 @[simp, grind =] theorem isAlgebraizable_classS_iff :
     Λ.IsAlgebraizable (classS K) ↔ Λ.IsAlgebraizable K := by simp [IsAlgebraizable]
+
 /-- `IsAlgebraizable` is invariant under `classP`. -/
 @[simp, grind =] theorem isAlgebraizable_classP_iff :
     Λ.IsAlgebraizable (classP K) ↔ Λ.IsAlgebraizable K := by simp [IsAlgebraizable]
+
 /-- `IsAlgebraizable` is invariant under the quasivariety operator `classS (classP K)`. -/
 @[grind =] theorem isAlgebraizable_classS_classP_iff :
     Λ.IsAlgebraizable (classS (classP K)) ↔ Λ.IsAlgebraizable K := by
   rw [isAlgebraizable_classS_iff, isAlgebraizable_classP_iff]
+
 /-- Set-to-set version of `(Alg1)`: `Γ ⊢_Λ Φ ↔ τ(Γ) ⊨_K τ(Φ)`. -/
 theorem IsAlgebraizableWith.entailsSet_iff (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (Γ Φ : Set (L.Term Var)) :
     Λ.EntailsSet Γ Φ ↔ EquationalEntailsSet K (tauSubstSet τ Γ) (tauSubstSet τ Φ) := by
   rw [VarSententialLogic.entailsSet_iff, tauSubstSet_def τ Φ, equationalEntailsSet_biUnion]
   exact forall₂_congr fun φ _ ↦ hAlg.alg1 Γ φ
+
 /-- Equation-set version of `(Alg2)`: `E₀ ≡_K τ(ρ(E₀))` for every equation set `E₀`. -/
 theorem IsAlgebraizableWith.equationalEquiv_tauSubstSet_rhoSubstSet
     (hAlg : Λ.IsAlgebraizableWith K τ ρ) (E₀ : Set (L.Term Var × L.Term Var)) :
@@ -643,6 +737,7 @@ theorem IsAlgebraizableWith.equationalEquiv_tauSubstSet_rhoSubstSet
   conv_lhs => rw [hU]
   rw [rhoSubstSet_def, tauSubstSet_biUnion]
   exact EquationalEquiv.biUnion fun ⟨φ, ψ⟩ _ ↦ hAlg.alg2 φ ψ
+
 /-- Dual equational-to-sentential equivalence: `E₀ ⊨_K e ↔ ρ(E₀) ⊢_Λ ρ(e)`. -/
 theorem IsAlgebraizableWith.equationalEntails_iff (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (E₀ : Set (L.Term Var × L.Term Var)) (e : L.Term Var × L.Term Var) :
@@ -650,12 +745,14 @@ theorem IsAlgebraizableWith.equationalEntails_iff (hAlg : Λ.IsAlgebraizableWith
   rw [hAlg.entailsSet_iff, ← equationalEntailsSet_singleton]
   exact (hAlg.equationalEquiv_tauSubstSet_rhoSubstSet E₀).equationalEntailsSet_congr
     (hAlg.alg2 e.1 e.2)
+
 /-- Set-valued dual equational-to-sentential equivalence: `E₀ ⊨_K E ↔ ρ(E₀) ⊢_Λ ρ(E)`. -/
 theorem IsAlgebraizableWith.equationalEntailsSet_iff (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (E₀ E : Set (L.Term Var × L.Term Var)) :
     EquationalEntailsSet K E₀ E ↔ Λ.EntailsSet (rhoSubstSet ρ E₀) (rhoSubstSet ρ E) := by
   rw [_root_.FirstOrder.Language.equationalEntailsSet_iff, rhoSubstSet_def ρ E, entailsSet_biUnion]
   exact forall₂_congr fun e _ ↦ hAlg.equationalEntails_iff E₀ e
+
 /-- Dual round-trip interderivability `{φ} ⊣⊢_Λ ρ(τ(φ))` for every formula `φ`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_tau (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (φ : L.Term Var) :
@@ -665,6 +762,7 @@ theorem IsAlgebraizableWith.entailsSet_rho_tau (hAlg : Λ.IsAlgebraizableWith K 
   refine ⟨?_, ?_⟩
   · rw [hAlg.entailsSet_iff, tauSubstSet_singleton]; exact hEq.1
   · rw [entailsSet_singleton, hAlg.alg1]; exact hEq.2
+
 /-- Set-level round-trip interderivability `Γ ⊣⊢_Λ ρ(τ(Γ))` for every formula set `Γ`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_tau_set (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (Γ : Set (L.Term Var)) :
@@ -672,6 +770,7 @@ theorem IsAlgebraizableWith.entailsSet_rho_tau_set (hAlg : Λ.IsAlgebraizableWit
       Λ.EntailsSet (rhoSubstSet ρ (tauSubstSet τ Γ)) Γ := by
   have hEq := hAlg.equationalEquiv_tauSubstSet_rhoSubstSet (tauSubstSet τ Γ)
   rw [hAlg.entailsSet_iff, hAlg.entailsSet_iff]; exact hEq
+
 /-- Every nontrivial logic algebraizable with respect to `K` requires a nontrivial structure in
 `K`. -/
 theorem IsAlgebraizableWith.exists_nontrivial_of_isNontrivial
@@ -683,21 +782,25 @@ theorem IsAlgebraizableWith.exists_nontrivial_of_isNontrivial
   rw [_root_.FirstOrder.Language.equationalEntails_iff] at hne; push Not at hne
   rcases hne with ⟨A, hA, v, _, hv⟩
   exact ⟨A, hA, ⟨e.1.realize v, e.2.realize v, hv⟩⟩
+
 /-- Syntactic reflexivity of `ρ`: `∅ ⊢_Λ ρ(φ, φ)` for every formula `φ`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_self (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (φ : L.Term Var) : Λ.EntailsSet ∅ (rhoSubst ρ (φ, φ)) := by
   simpa using (hAlg.equationalEntails_iff ∅ (φ, φ)).mp (equationalEntails_refl φ)
+
 /-- Every binary equivalence formula `α ∈ ρ` instantiated diagonally at `(φ, φ)` is a theorem of
 `Λ`. -/
 theorem IsAlgebraizableWith.isTheorem_substPair_self (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (φ : L.Term Var) : ∀ α ∈ ρ, Λ.IsTheorem (substPair α φ φ) :=
   fun α hα ↦ hAlg.entailsSet_rho_self φ (substPair α φ φ) ⟨α, hα, rfl⟩
+
 /-- Syntactic symmetry of `ρ`: `ρ(φ, ψ) ⊢_Λ ρ(ψ, φ)` for all formulas `φ, ψ`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_symm (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (φ ψ : L.Term Var) : Λ.EntailsSet (rhoSubst ρ (φ, ψ)) (rhoSubst ρ (ψ, φ)) := by
   have hsym : EquationalEntails K {(φ, ψ)} (ψ, φ) :=
     equationalEntails_symm (mem_equationalEntails (Set.mem_singleton (φ, ψ)))
   simpa using (hAlg.equationalEntails_iff {(φ, ψ)} (ψ, φ)).mp hsym
+
 /-- Syntactic transitivity of `ρ`: `ρ(φ, ψ) ∪ ρ(ψ, χ) ⊢_Λ ρ(φ, χ)` for all formulas `φ, ψ, χ`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_trans (hAlg : Λ.IsAlgebraizableWith K τ ρ)
     (φ ψ χ : L.Term Var) :
@@ -706,6 +809,7 @@ theorem IsAlgebraizableWith.entailsSet_rho_trans (hAlg : Λ.IsAlgebraizableWith 
     equationalEntails_trans (mem_equationalEntails (Set.mem_insert (φ, ψ) {(ψ, χ)}))
       (mem_equationalEntails (Set.mem_insert_of_mem (φ, ψ) (Set.mem_singleton (ψ, χ))))
   simpa [rhoSubstSet_insert] using (hAlg.equationalEntails_iff {(φ, ψ), (ψ, χ)} (φ, χ)).mp htr
+
 /-- Syntactic operation congruence of `ρ`: `⋃ i, ρ(ts₁ i, ts₂ i) ⊢_Λ ρ(f(ts₁), f(ts₂))` for every
 `n`-ary function symbol `f : L.Functions n` and tuples `ts₁, ts₂ : Fin n → L.Term Var`. -/
 theorem IsAlgebraizableWith.entailsSet_rho_func (hAlg : Λ.IsAlgebraizableWith K τ ρ)
@@ -718,6 +822,7 @@ theorem IsAlgebraizableWith.entailsSet_rho_func (hAlg : Λ.IsAlgebraizableWith K
   simpa [rhoSubstSet_range] using
     (hAlg.equationalEntails_iff (Set.range fun i : Fin n ↦ (ts₁ i, ts₂ i))
       (Term.func f ts₁, Term.func f ts₂)).mp hcong
+
 /-- Syntactic detachment (generalized modus ponens) of `ρ`: `{φ} ∪ ρ(φ, ψ) ⊢_Λ ψ` for all
 formulas `φ, ψ`. -/
 theorem IsAlgebraizableWith.entails_of_rho (hAlg : Λ.IsAlgebraizableWith K τ ρ)
@@ -752,6 +857,7 @@ theorem IsAlgebraizableWith.rho_self_mem_of_isLogicFilter
   let x₀ : Var := Infinite.natEmbedding Var 0
   have hthm := hAlg.isTheorem_substPair_self (Term.var x₀) α hα
   simpa using isLogicFilter_iff.mp hG hthm (fun _ ↦ b) fun _ h ↦ False.elim h
+
 /-- Symmetry of `ρ` on any `Λ`-filter `G`: if `α.realize ![a, b] ∈ G` for all `α ∈ ρ`, then
 `α.realize ![b, a] ∈ G` for all `α ∈ ρ`. -/
 theorem IsAlgebraizableWith.rho_symm_of_isLogicFilter
@@ -767,6 +873,7 @@ theorem IsAlgebraizableWith.rho_symm_of_isLogicFilter
   have hprem : ∀ γ ∈ rhoSubst ρ (Term.var (emb 0), Term.var (emb 1)), γ.realize v ∈ G := by
     rintro _ ⟨β, hβ, rfl⟩; simpa [hv₀, hv₁] using hab β hβ
   simpa [hv₀, hv₁] using isLogicFilter_iff.mp hG hent v hprem
+
 /-- Transitivity of `ρ` on any `Λ`-filter `G`. -/
 theorem IsAlgebraizableWith.rho_trans_of_isLogicFilter
     (hAlg : Λ.IsAlgebraizableWith K τ ρ) (hG : Λ.IsLogicFilter G) {a b c : B}
@@ -786,6 +893,7 @@ theorem IsAlgebraizableWith.rho_trans_of_isLogicFilter
     · simpa [hv₀, hv₁] using hab β hβ
     · simpa [hv₁, hv₂] using hbc β hβ
   simpa [hv₀, hv₂] using isLogicFilter_iff.mp hG hent v hprem
+
 /-- Operation congruence of `ρ` on any `Λ`-filter `G` under every `f : L.Functions n`. -/
 theorem IsAlgebraizableWith.rho_funMap_of_isLogicFilter
     (hAlg : Λ.IsAlgebraizableWith K τ ρ) (hG : Λ.IsLogicFilter G)
@@ -827,6 +935,7 @@ theorem IsAlgebraizableWith.rho_funMap_of_isLogicFilter
     have hfy : (Term.func f ts₂).realize v = Structure.funMap f y :=
       congrArg (Structure.funMap f) (funext hv₂)
     simpa [hfx, hfy] using isLogicFilter_iff.mp hG hent v hprem
+
 /-- Detachment (compatibility) of `ρ` on any `Λ`-filter `G`: `a ∈ G` and
 `∀ α ∈ ρ, α.realize ![a, b] ∈ G` imply `b ∈ G`. -/
 theorem IsAlgebraizableWith.rho_detachment_of_isLogicFilter
@@ -844,6 +953,7 @@ theorem IsAlgebraizableWith.rho_detachment_of_isLogicFilter
     · simpa [hv₀] using ha
     · simpa [hv₀, hv₁] using hab β hβ
   simpa [hv₁] using isLogicFilter_iff.mp hG hent v hprem
+
 /-- Filter round-trip characterization via `τ` and `ρ`: on any `Λ`-filter `G`, `a ∈ G` iff
 `α.realize ![p.1.realize ![a], p.2.realize (![a])] ∈ G` for all `p ∈ τ` and `α ∈ ρ`. -/
 theorem IsAlgebraizableWith.mem_of_isLogicFilter_iff_tau_rho
@@ -876,13 +986,16 @@ def IsAlgebraizableWith.rhoCongruence
          fun hab ↦ hAlg.rho_symm_of_isLogicFilter hG hab,
          fun hab hbc ↦ hAlg.rho_trans_of_isLogicFilter hG hab hbc⟩ }
   fun_equiv' := fun {_} f {_ _} hxy ↦ hAlg.rho_funMap_of_isLogicFilter hG f hxy
+
 /-- Definitional equality for the underlying relation of `IsAlgebraizableWith.rhoCongruence`. -/
 theorem IsAlgebraizableWith.rhoCongruence_def
     (hAlg : Λ.IsAlgebraizableWith K τ ρ) (hG : Λ.IsLogicFilter G) :
     (hAlg.rhoCongruence hG : B → B → Prop) = fun a b ↦ ∀ α ∈ ρ, α.realize ![a, b] ∈ G := rfl
+
 @[simp, grind =] theorem IsAlgebraizableWith.rhoCongruence_rel
     (hAlg : Λ.IsAlgebraizableWith K τ ρ) (hG : Λ.IsLogicFilter G) {a b : B} :
     hAlg.rhoCongruence hG a b ↔ ∀ α ∈ ρ, α.realize ![a, b] ∈ G := Iff.rfl
+
 /-- Compatibility of `rhoCongruence` with `G`: related elements simultaneously belong or fail to
 belong to `G`. -/
 theorem IsAlgebraizableWith.rhoCongruence_mem_iff
@@ -955,6 +1068,7 @@ theorem isAlgebraizableWith_boolClassicalLogic (Var : Type uV) :
   · rw [equationalEntailsSet_singleton]; intro A hA v hv
     rcases Set.mem_singleton_iff.mp hA with rfl
     exact (hρ_iff φ ψ v).mp hv
+
 /-- Classical propositional logic `boolClassicalMatrix.logic Var` is finitarily algebraizable in
 the sense of Blok and Pigozzi with respect to `{Bundled.of Bool}`. -/
 theorem isAlgebraizable_boolClassicalLogic (Var : Type uV) :
@@ -964,6 +1078,7 @@ theorem isAlgebraizable_boolClassicalLogic (Var : Type uV) :
   refine ⟨{(Term.var 0, classicalOr (Term.var 0) (classicalNeg (Term.var 0)))},
     {classicalImp (Term.var 0) (Term.var 1), classicalImp (Term.var 1) (Term.var 0)}, ?_⟩
   simpa using isAlgebraizableWith_boolClassicalLogic Var
+
 /-- Classical propositional logic `boolClassicalMatrix.logic Var` is algebraizable with respect to
 the Boolean quasivariety `classS (classP {Bundled.of Bool})` via the same transformers. -/
 theorem isAlgebraizableWith_boolClassicalLogic_quasivariety (Var : Type uV) :
@@ -973,18 +1088,21 @@ theorem isAlgebraizableWith_boolClassicalLogic_quasivariety (Var : Type uV) :
       {classicalImp (Term.var 0) (Term.var 1), classicalImp (Term.var 1) (Term.var 0)} :=
   VarSententialLogic.isAlgebraizableWith_classS_classP_iff.mpr
     (isAlgebraizableWith_boolClassicalLogic Var)
+
 /-- Classical propositional logic `boolClassicalMatrix.logic Var` is finitarily algebraizable with
 respect to `classS (classP {Bundled.of Bool})`. -/
 theorem isAlgebraizable_boolClassicalLogic_quasivariety (Var : Type uV) :
     (boolClassicalMatrix.logic Var).IsAlgebraizable
       (classS (classP {CategoryTheory.Bundled.of (c := classicalPropLang.Structure) Bool})) :=
   VarSententialLogic.isAlgebraizable_classS_classP_iff.mpr (isAlgebraizable_boolClassicalLogic Var)
+
 /-- Classical propositional logic over `ℕ` is finitarily algebraizable with respect to
 `{Bundled.of Bool}`. -/
 theorem isAlgebraizable_boolClassicalLogic_nat :
     (boolClassicalMatrix.logic ℕ).IsAlgebraizable
       {CategoryTheory.Bundled.of (c := classicalPropLang.Structure) Bool} :=
   isAlgebraizable_boolClassicalLogic ℕ
+
 /-- Over any nonempty variable type `Var`, `boolClassicalMatrix.logic Var` is not algebraizable
 with respect to the trivial one-element algebra `{Bundled.of PUnit}`. -/
 theorem not_isAlgebraizable_boolClassicalLogic_punit {Var : Type uV} [Nonempty Var] :

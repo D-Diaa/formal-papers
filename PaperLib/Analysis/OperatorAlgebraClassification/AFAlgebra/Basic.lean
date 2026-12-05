@@ -53,9 +53,11 @@ abbrev BratteliStage (B : Order.BratteliDiagram) (n : ℕ) : Type :=
 def bratteliStep (B : Order.BratteliDiagram) (k : ℕ) :
     BratteliStage B k →⋆ₐ[ℂ] BratteliStage B (k + 1) :=
   CStarMatrix.bratteliMultiMatrixHom (B.mult k) fun _ ↦ rfl
+
 /-- Definitional unfolding of `CStarAlgebra.bratteliStep`. -/
 lemma bratteliStep_def (B : Order.BratteliDiagram) (k : ℕ) :
     bratteliStep B k = CStarMatrix.bratteliMultiMatrixHom (B.mult k) (fun _ ↦ rfl) := rfl
+
 /-- Coordinatewise evaluation of `CStarAlgebra.bratteliStep`. -/
 @[simp, grind =] lemma bratteliStep_apply (B : Order.BratteliDiagram) (k : ℕ)
     (x : BratteliStage B k) (i : Fin (B.rank (k + 1))) :
@@ -74,9 +76,11 @@ def bratteliConnect (B : Order.BratteliDiagram) :
 @[simp] lemma bratteliConnect_refl (B : Order.BratteliDiagram) (m : ℕ) :
     bratteliConnect B (le_refl m) = StarAlgHom.id ℂ (BratteliStage B m) := by
   cases m <;> simp [bratteliConnect]
+
 /-- One-step connecting Bratteli homomorphism equals `bratteliStep B k`. -/
 @[simp] lemma bratteliConnect_succ (B : Order.BratteliDiagram) (k : ℕ) :
     bratteliConnect B (Nat.le_succ k) = bratteliStep B k := by ext x i; simp [bratteliConnect]
+
 /-- Functoriality of Bratteli connecting homomorphisms under composition. -/
 lemma bratteliConnect_trans (B : Order.BratteliDiagram) {m n k : ℕ} (hmn : m ≤ n) (hnk : n ≤ k) :
     (bratteliConnect B hnk).comp (bratteliConnect B hmn) = bratteliConnect B (hmn.trans hnk) := by
@@ -89,6 +93,7 @@ lemma bratteliConnect_trans (B : Order.BratteliDiagram) {m n k : ℕ} (hmn : m �
       have hmk' : m ≠ k + 1 := by omega
       simp only [bratteliConnect, hnk', ↓reduceDIte, hmk']
       exact StarAlgHom.ext fun x ↦ congrArg (bratteliStep B k) (DFunLike.congr_fun (ih hmn hle) x)
+
 /-- Evaluation form of `CStarAlgebra.bratteliConnect_trans`. -/
 @[simp] lemma bratteliConnect_apply_bratteliConnect (B : Order.BratteliDiagram) {m n k : ℕ}
     (hmn : m ≤ n) (hnk : n ≤ k) (x : BratteliStage B m) :
@@ -100,6 +105,7 @@ instance instDirectedSystemBratteliConnect (B : Order.BratteliDiagram) :
     DirectedSystem (BratteliStage B) (fun _ _ h ↦ ⇑(bratteliConnect B h)) where
   map_self _ x := by simp [bratteliConnect_refl]
   map_map _ _ _ h₁ h₂ x := bratteliConnect_apply_bratteliConnect B h₁ h₂ x
+
 /-- Every Bratteli connecting homomorphism is contractive. -/
 theorem norm_bratteliConnect_le (B : Order.BratteliDiagram) {m n : ℕ} (hmn : m ≤ n)
     (x : BratteliStage B m) : ‖bratteliConnect B hmn x‖ ≤ ‖x‖ :=
@@ -119,6 +125,7 @@ theorem bratteliStep_injective {B : Order.BratteliDiagram} {k : ℕ}
     Matrix.blockDiagonal' (fun q : (Σ j' : Fin (B.rank k), Fin (B.mult k i j')) ↦
       CStarMatrix.ofMatrix.symm (y q.1)) (e.symm (e ⟨p, a⟩)) (e.symm (e ⟨p, b⟩)) at hab
   simpa [p, Matrix.blockDiagonal'_apply_eq] using hab
+
 /-- If every column of `B.mult k` has a positive entry, then `bratteliStep B k` is an isometry. -/
 theorem bratteliStep_isometry {B : Order.BratteliDiagram} {k : ℕ}
     (hcol : ∀ j : Fin (B.rank k), ∃ i : Fin (B.rank (k + 1)), 1 ≤ B.mult k i j) :
@@ -138,6 +145,7 @@ theorem bratteliConnect_injective {B : Order.BratteliDiagram}
     · have hle : m ≤ n := Nat.le_of_lt_succ (lt_of_le_of_ne hmn h)
       rw [← bratteliConnect_trans B hle (Nat.le_succ n), bratteliConnect_succ]
       exact (bratteliStep_injective (hcol n)).comp (ih hle)
+
 /-- If no multiplicity matrix has a zero column, every `bratteliConnect B hmn` is an isometry. -/
 theorem bratteliConnect_isometry {B : Order.BratteliDiagram}
     (hcol : ∀ (k : ℕ) (j : Fin (B.rank k)), ∃ i : Fin (B.rank (k + 1)), 1 ≤ B.mult k i j)
@@ -159,12 +167,15 @@ abbrev BratteliAlgLimit (B : Order.BratteliDiagram) : Type :=
 /-- Asymptotic $C^*$-seminorm `⨅ k ≥ n, ‖bratteliConnect B h x‖` on stage `n` of `B`. -/
 def bratteliStageSeminorm (B : Order.BratteliDiagram) {n : ℕ} (x : BratteliStage B n) : ℝ :=
   ⨅ k : {k : ℕ // n ≤ k}, ‖bratteliConnect B k.2 x‖
+
 /-- Definitional unfolding of `CStarAlgebra.bratteliStageSeminorm`. -/
 lemma bratteliStageSeminorm_def (B : Order.BratteliDiagram) {n : ℕ} (x : BratteliStage B n) :
     bratteliStageSeminorm B x = ⨅ k : {k : ℕ // n ≤ k}, ‖bratteliConnect B k.2 x‖ := rfl
+
 private lemma bddBelow_stageNorm (B : Order.BratteliDiagram) {n : ℕ} (x : BratteliStage B n) :
     BddBelow (Set.range fun k : {k : ℕ // n ≤ k} ↦ ‖bratteliConnect B k.2 x‖) :=
   ⟨0, by rintro _ ⟨_, rfl⟩; exact norm_nonneg _⟩
+
 /-- The asymptotic seminorm is bounded above by the stage operator norm. -/
 lemma bratteliStageSeminorm_le_norm (B : Order.BratteliDiagram) {n : ℕ} (x : BratteliStage B n) :
     bratteliStageSeminorm B x ≤ ‖x‖ := by
@@ -193,6 +204,7 @@ private lemma tendsto_stageNormSeq (B : Order.BratteliDiagram) {n : ℕ} (x : Br
   tendsto_nhds_unique (tendsto_stageNormSeq B (bratteliConnect B hmn x)) <|
     (tendsto_stageNormSeq B x).congr' <|
       eventually_atTop.mpr ⟨n, fun _ hnk ↦ by simp [hnk, hmn.trans hnk]⟩
+
 /-- The asymptotic seminorm of `0` vanishes. -/
 lemma bratteliStageSeminorm_zero (B : Order.BratteliDiagram) (n : ℕ) :
     bratteliStageSeminorm B (0 : BratteliStage B n) = 0 :=
@@ -206,6 +218,7 @@ def ofStage (B : Order.BratteliDiagram) (n : ℕ) :
     BratteliStage B n →⋆ₐ[ℂ] BratteliAlgLimit B where
   __ := DirectLimit.Algebra.of (BratteliStage B) (fun _ _ h ↦ bratteliConnect B h) n
   map_star' _ := rfl
+
 /-- Stage inclusions commute with Bratteli connecting homomorphisms. -/
 @[simp] lemma ofStage_connect (B : Order.BratteliDiagram) {m n : ℕ} (hmn : m ≤ n)
     (x : BratteliStage B m) : ofStage B n (bratteliConnect B hmn x) = ofStage B m x :=
@@ -232,9 +245,11 @@ def addGroupSeminorm (B : Order.BratteliDiagram) : AddGroupSeminorm (BratteliAlg
 instance instSeminormedAddCommGroup (B : Order.BratteliDiagram) :
     SeminormedAddCommGroup (BratteliAlgLimit B) :=
   @AddGroupSeminorm.toSeminormedAddCommGroup (BratteliAlgLimit B) _ (addGroupSeminorm B)
+
 /-- Norm of a stage element in `BratteliAlgLimit B` equals its asymptotic seminorm. -/
 @[simp] lemma norm_ofStage (B : Order.BratteliDiagram) (n : ℕ) (x : BratteliStage B n) :
     ‖ofStage B n x‖ = bratteliStageSeminorm B x := rfl
+
 /-- Seminormed ring structure on `BratteliAlgLimit B`. -/
 instance instSeminormedRing (B : Order.BratteliDiagram) :
     SeminormedRing (BratteliAlgLimit B) where
@@ -245,6 +260,7 @@ instance instSeminormedRing (B : Order.BratteliDiagram) :
     exact le_of_tendsto_of_tendsto (tendsto_stageNormSeq B (a * b))
       ((tendsto_stageNormSeq B a).mul (tendsto_stageNormSeq B b)) <|
       eventually_atTop.mpr ⟨n, fun _ h ↦ by simp [h, norm_mul_le]⟩
+
 /-- Complex normed space structure on `BratteliAlgLimit B`. -/
 instance instNormedSpace (B : Order.BratteliDiagram) : NormedSpace ℂ (BratteliAlgLimit B) where
   __ : Module ℂ (BratteliAlgLimit B) := inferInstance
@@ -253,11 +269,13 @@ instance instNormedSpace (B : Order.BratteliDiagram) : NormedSpace ℂ (Bratteli
     exact (tendsto_nhds_unique (tendsto_stageNormSeq B (c • a)) <|
       ((tendsto_stageNormSeq B a).const_mul ‖c‖).congr' <|
         eventually_atTop.mpr ⟨n, fun _ h ↦ by simp [h, norm_smul]⟩).le
+
 /-- Uniform continuity of scalar multiplication by constants on `BratteliAlgLimit B`. -/
 instance instUniformContinuousConstSMul (B : Order.BratteliDiagram) :
     UniformContinuousConstSMul ℂ (BratteliAlgLimit B) where
   uniformContinuous_const_smul c := (LipschitzWith.of_dist_le_mul (K := ‖c‖₊) fun x y ↦ by
     rw [dist_eq_norm, dist_eq_norm, ← smul_sub]; exact norm_smul_le c (x - y)).uniformContinuous
+
 /-- Isometric star operation on `BratteliAlgLimit B`. -/
 instance instNormedStarGroup (B : Order.BratteliDiagram) :
     NormedStarGroup (BratteliAlgLimit B) where
@@ -266,6 +284,7 @@ instance instNormedStarGroup (B : Order.BratteliDiagram) :
     exact (tendsto_nhds_unique (tendsto_stageNormSeq B (star a)) <|
       (tendsto_stageNormSeq B a).congr' <|
         eventually_atTop.mpr ⟨n, fun _ h ↦ by simp [h, map_star]⟩).le
+
 /-- The asymptotic seminorm on `BratteliAlgLimit B` satisfies the $C^*$-identity. -/
 lemma norm_star_mul_self (B : Order.BratteliDiagram) (x : BratteliAlgLimit B) :
     ‖star x * x‖ = ‖x‖ * ‖x‖ := by
@@ -294,10 +313,12 @@ instance instNormedAlgebraBratteliAFAlgebra (B : Order.BratteliDiagram) :
     NormedAlgebra ℂ (BratteliAFAlgebra B) where
   __ : Algebra ℂ (BratteliAFAlgebra B) := inferInstance
   norm_smul_le := norm_smul_le
+
 /-- $C^*$-ring structure on `BratteliAFAlgebra B`. -/
 instance instCStarRingBratteliAFAlgebra (B : Order.BratteliDiagram) :
     CStarRing (BratteliAFAlgebra B) :=
   Completion.cstarRing fun x ↦ (BratteliAlgLimit.norm_star_mul_self B x).ge
+
 /-- Complex $*$-module structure on `BratteliAFAlgebra B`. -/
 instance instStarModuleBratteliAFAlgebra (B : Order.BratteliDiagram) :
     StarModule ℂ (BratteliAFAlgebra B) where
@@ -309,12 +330,15 @@ instance instStarModuleBratteliAFAlgebra (B : Order.BratteliDiagram) :
     | ih a =>
       rw [← Completion.coe_smul, ← Completion.coe_star, ← Completion.coe_star,
         ← Completion.coe_smul, star_smul]
+
 /-- Unital complex $C^*$-algebra structure on `BratteliAFAlgebra B`. -/
 instance instCStarAlgebraBratteliAFAlgebra (B : Order.BratteliDiagram) :
     CStarAlgebra (BratteliAFAlgebra B) where
+
 /-- Spectral partial order on `BratteliAFAlgebra B`. -/
 instance instPartialOrderBratteliAFAlgebra (B : Order.BratteliDiagram) :
     PartialOrder (BratteliAFAlgebra B) := CStarAlgebra.spectralOrder (BratteliAFAlgebra B)
+
 /-- Spectral star-ordered ring structure on `BratteliAFAlgebra B`. -/
 instance instStarOrderedRingBratteliAFAlgebra (B : Order.BratteliDiagram) :
     StarOrderedRing (BratteliAFAlgebra B) := CStarAlgebra.spectralOrderedRing (BratteliAFAlgebra B)
@@ -331,6 +355,7 @@ private lemma completion_ext_un {B : Order.BratteliDiagram} {Y : Type*} [Uniform
     exact isClosed_eq (Completion.continuous_extension.comp h1)
       (h2.comp Completion.continuous_extension)
   | ih u => rw [hfg u, Completion.extension_coe hf]
+
 private lemma completion_ext_bin {B : Order.BratteliDiagram} {Y : Type*} [UniformSpace Y]
     [T2Space Y] [CompleteSpace Y] {f : BratteliAlgLimit B → Y} (hf : UniformContinuous f)
     {op₁ : BratteliAFAlgebra B → BratteliAFAlgebra B → BratteliAFAlgebra B} {op₂ : Y → Y → Y}
@@ -358,19 +383,23 @@ def bratteliEmbed (B : Order.BratteliDiagram) (n : ℕ) :
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, map_smul, map_one,
       Completion.coe_smul, Completion.coe_one (α := BratteliAlgLimit B)]
   map_star' _ := by rw [map_star]; exact Completion.coe_star _
+
 /-- Definitional unfolding of `CStarAlgebra.bratteliEmbed`. -/
 lemma bratteliEmbed_def (B : Order.BratteliDiagram) (n : ℕ) (x : BratteliStage B n) :
     bratteliEmbed B n x = (BratteliAlgLimit.ofStage B n x : BratteliAFAlgebra B) := rfl
+
 /-- Stage embeddings commute with the Bratteli connecting homomorphisms. -/
 @[simp, grind =] lemma bratteliEmbed_bratteliConnect (B : Order.BratteliDiagram) {m n : ℕ}
     (hmn : m ≤ n) (x : BratteliStage B m) :
     bratteliEmbed B n (bratteliConnect B hmn x) = bratteliEmbed B m x :=
   congrArg ((↑) : BratteliAlgLimit B → BratteliAFAlgebra B)
     (BratteliAlgLimit.ofStage_connect B hmn x)
+
 /-- Norm formula for a stage element inside `BratteliAFAlgebra B`. -/
 lemma norm_bratteliEmbed (B : Order.BratteliDiagram) (n : ℕ) (x : BratteliStage B n) :
     ‖bratteliEmbed B n x‖ = ⨅ k : {k : ℕ // n ≤ k}, ‖bratteliConnect B k.2 x‖ :=
   Completion.norm_coe (BratteliAlgLimit.ofStage B n x)
+
 /-- Every stage embedding `bratteliEmbed B n` is contractive. -/
 lemma norm_bratteliEmbed_le (B : Order.BratteliDiagram) (n : ℕ) (x : BratteliStage B n) :
     ‖bratteliEmbed B n x‖ ≤ ‖x‖ :=
@@ -386,6 +415,7 @@ theorem bratteliEmbed_isometry {B : Order.BratteliDiagram}
     NonUnitalStarAlgHom.norm_map (bratteliConnect B k.2).toNonUnitalStarAlgHom
       (bratteliConnect_injective hcol k.2) x
   have : Nonempty {k : ℕ // n ≤ k} := ⟨⟨n, le_rfl⟩⟩; simp_rw [hconst, ciInf_const]
+
 /-- If no multiplicity matrix has a zero column, every `bratteliEmbed B n` is injective. -/
 theorem bratteliEmbed_injective {B : Order.BratteliDiagram}
     (hcol : ∀ (k : ℕ) (j : Fin (B.rank k)), ∃ i : Fin (B.rank (k + 1)), 1 ≤ B.mult k i j)
@@ -400,6 +430,7 @@ theorem dense_iUnion_range_bratteliEmbed (B : Order.BratteliDiagram) :
     exact ⟨fun ⟨n, x, hx⟩ ↦ ⟨BratteliAlgLimit.ofStage B n x, hx⟩,
       fun ⟨w, hw⟩ ↦ by obtain ⟨n, x, rfl⟩ := DirectLimit.exists_eq_mk _ w; exact ⟨n, x, hw⟩⟩]
   exact Completion.denseRange_coe
+
 /-- `(BratteliStage B, bratteliConnect B, BratteliAFAlgebra B, bratteliEmbed B)` is a canonical
 $C^*$-inductive limit cocone in the sense of `PaperLib.CStarAlgebra.IsInductiveLimitCocone`. -/
 theorem isInductiveLimitCocone_bratteliAFAlgebra (B : Order.BratteliDiagram) :
@@ -432,6 +463,7 @@ theorem nontrivial_bratteliAFAlgebra_iff (B : Order.BratteliDiagram) :
       rw [← map_one (bratteliEmbed B 0), norm_bratteliEmbed]
       have : Nonempty {k : ℕ // 0 ≤ k} := ⟨⟨0, le_rfl⟩⟩; simp [hnorm1]
     exact ⟨⟨1, 0, fun h10 ↦ by rw [h10, norm_zero] at h1; norm_num at h1⟩⟩
+
 /-- Every unital Bratteli diagram with nonempty stages yields a nontrivial `BratteliAFAlgebra B`. -/
 theorem nontrivial_bratteliAFAlgebra_of_isUnital {B : Order.BratteliDiagram} (hB : B.IsUnital)
     (hr : ∀ k : ℕ, 0 < B.rank k) : Nontrivial (BratteliAFAlgebra B) :=
@@ -445,6 +477,7 @@ theorem bratteliAFAlgebra_hom_ext {B : Order.BratteliDiagram} {A : Type*} [CStar
   induction z using Completion.induction_on with
   | hp => exact isClosed_eq (map_continuous ψ₁) (map_continuous ψ₂)
   | ih w => obtain ⟨n, x, rfl⟩ := DirectLimit.exists_eq_mk _ w; exact h n x
+
 /-- Non-unital $*$-homomorphisms out of `BratteliAFAlgebra B` are uniquely determined on stages. -/
 theorem bratteliAFAlgebra_nonUnitalHom_ext {B : Order.BratteliDiagram} {A : Type*}
     [NonUnitalCStarAlgebra A] {ψ₁ ψ₂ : BratteliAFAlgebra B →⋆ₙₐ[ℂ] A}
@@ -465,6 +498,7 @@ def bratteliAlgLift : BratteliAlgLimit B →⋆ₐ[ℂ] A where
     (fun n ↦ (φ n).toAlgHom) (fun _ _ h x ↦ hφ h x)
   map_star' := DirectLimit.lift_star (f := fun _ _ h ↦ bratteliConnect B h) φ
     fun _ _ h x ↦ (hφ h x).symm
+
 private lemma lipschitzWith_bratteliAlgLift : LipschitzWith 1 (bratteliAlgLift B φ hφ) := by
   refine LipschitzWith.of_dist_le_mul <| DirectLimit.induction₂ _ fun m a b ↦ ?_
   rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← map_sub, DirectLimit.sub_def]
@@ -501,15 +535,18 @@ def bratteliLift : BratteliAFAlgebra B →⋆ₐ[ℂ] A :=
       have huc := (lipschitzWith_bratteliAlgLift B φ hφ).uniformContinuous
       exact completion_ext_un huc continuous_star continuous_star
         (fun _ ↦ by rw [← Completion.coe_star, Completion.extension_coe huc, map_star]) x }
+
 /-- Evaluation of `bratteliLift` on a stage embedding recovers `φ n`. -/
 @[simp, grind =] lemma bratteliLift_bratteliEmbed (n : ℕ) (x : BratteliStage B n) :
     bratteliLift B φ hφ (bratteliEmbed B n x) = φ n x :=
   Completion.extension_coe (lipschitzWith_bratteliAlgLift B φ hφ).uniformContinuous
     (BratteliAlgLimit.ofStage B n x)
+
 /-- Composition of `bratteliLift` with `bratteliEmbed B n` equals `φ n`. -/
 lemma bratteliLift_comp_bratteliEmbed (n : ℕ) :
     (bratteliLift B φ hφ).comp (bratteliEmbed B n) = φ n :=
   StarAlgHom.ext fun x ↦ bratteliLift_bratteliEmbed B φ hφ n x
+
 include hφ in
 /-- Existence and uniqueness of the universal extension `BratteliAFAlgebra B →⋆ₐ[ℂ] A`. -/
 theorem existsUnique_bratteliLift :
@@ -540,6 +577,7 @@ private lemma trace_bratteliRowHom {m : ℕ} (row c : Fin m → ℕ) {B : ℕ}
     _ = ∑ j : Fin m, (row j : ℂ) * ∑ l : Fin (c j), CStarMatrix.ofMatrix.symm (x j) l l :=
         Finset.sum_congr rfl fun j _ ↦ by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; rfl
+
 private lemma trace_nonneg_of_nonneg {k : ℕ} {M : CStarMatrix (Fin k) (Fin k) ℂ} (hM : 0 ≤ M) :
     0 ≤ (CStarMatrix.ofMatrix.symm M).trace := by
   obtain ⟨R, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hM
@@ -586,6 +624,7 @@ def stageTraceOfWeight (k : ℕ) : BratteliStage B k →ₚ[ℂ] ℂ :=
     fun x hx ↦ by
       exact Finset.sum_nonneg fun i _ ↦
         mul_nonneg (Complex.nonneg_iff.mpr ⟨w.2.1 k i, rfl⟩) (trace_nonneg_of_nonneg (hx i))
+
 private lemma stageTraceOfWeight_isTracialState (k : ℕ) :
     (stageTraceOfWeight w k).IsTracialState :=
   ⟨by change ∑ i : Fin (B.rank k), (w.1 k i : ℂ) *
@@ -597,6 +636,7 @@ private lemma stageTraceOfWeight_isTracialState (k : ℕ) :
        ∑ i, (w.1 k i : ℂ) *
          (CStarMatrix.ofMatrix.symm (y i) * CStarMatrix.ofMatrix.symm (x i)).trace
      exact Finset.sum_congr rfl fun i _ ↦ congrArg _ (Matrix.trace_mul_comm _ _)⟩
+
 private lemma stageTraceOfWeight_connect {m n : ℕ} (hmn : m ≤ n) (x : BratteliStage B m) :
     stageTraceOfWeight w n (bratteliConnect B hmn x) = stageTraceOfWeight w m x := by
   have hstep : ∀ (k : ℕ) (a : BratteliStage B k),
@@ -627,6 +667,7 @@ def algTraceOfWeight : BratteliAlgLimit B →ₗ[ℂ] ℂ :=
   DirectLimit.Module.lift ℂ ℕ (BratteliStage B) (fun _ _ h ↦ bratteliConnect B h)
     (fun k ↦ (stageTraceOfWeight w k).toLinearMap)
     (fun _ _ h x ↦ by exact stageTraceOfWeight_connect w h x)
+
 private lemma lipschitzWith_algTraceOfWeight : LipschitzWith 1 (algTraceOfWeight w) := by
   refine LipschitzWith.of_dist_le_mul <| DirectLimit.induction₂ _ fun m a b ↦ ?_
   rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, ← map_sub, DirectLimit.sub_def]
@@ -690,6 +731,7 @@ def tracialStateOfWeightSeq : TracialStateSpace (BratteliAFAlgebra B) :=
          rw [← Completion.coe_mul, ← Completion.coe_mul, DirectLimit.mul_def, DirectLimit.mul_def,
            Completion.extension_coe huc, Completion.extension_coe huc]
          exact (stageTraceOfWeight_isTracialState w k).map_mul_comm a b⟩
+
 /-- Evaluating `tracialStateOfWeightSeq w` on an embedded stage element recovers the weighted
 matrix trace sum. -/
 @[simp, grind =] lemma tracialStateOfWeightSeq_apply_embed (k : ℕ) (x : BratteliStage B k) :
@@ -704,6 +746,7 @@ end WeightToTrace
 def bratteliMinProj {B : Order.BratteliDiagram} (hB : B.IsUnital) (k : ℕ)
     (i : Fin (B.rank k)) : BratteliStage B k :=
   Pi.single i (CStarMatrix.stdBasis ⟨0, B.one_le_stageDim hB k i⟩ ⟨0, B.one_le_stageDim hB k i⟩)
+
 /-- Every `bratteliMinProj hB k i` is a $*$-projection in `BratteliStage B k`. -/
 lemma isStarProjection_bratteliMinProj {B : Order.BratteliDiagram} (hB : B.IsUnital) (k : ℕ)
     (i : Fin (B.rank k)) : IsStarProjection (bratteliMinProj hB k i) :=
@@ -715,6 +758,7 @@ lemma isStarProjection_bratteliMinProj {B : Order.BratteliDiagram} (hB : B.IsUni
      by_cases h : j = i
      · subst h; simp [bratteliMinProj, CStarMatrix.star_stdBasis]
      · simp [bratteliMinProj, h]⟩
+
 private lemma trace_bratteliMinProj {B : Order.BratteliDiagram} (hB : B.IsUnital) (k : ℕ)
     (i j : Fin (B.rank k)) :
     (CStarMatrix.ofMatrix.symm (bratteliMinProj hB k i j)).trace = if j = i then 1 else 0 := by
@@ -725,6 +769,7 @@ private lemma trace_bratteliMinProj {B : Order.BratteliDiagram} (hB : B.IsUnital
     simp [bratteliMinProj]
   · simp only [hji, ↓reduceIte, bratteliMinProj, Pi.single_eq_of_ne hji]
     change (0 : Matrix (Fin (B.stageDim k j)) (Fin (B.stageDim k j)) ℂ).trace = 0; simp
+
 private lemma trace_bratteliStep_minProj {B : Order.BratteliDiagram} (hB : B.IsUnital) (k : ℕ)
     (i : Fin (B.rank (k + 1))) (j : Fin (B.rank k)) :
     (CStarMatrix.ofMatrix.symm (bratteliStep B k (bratteliMinProj hB k j) i)).trace =
@@ -781,6 +826,7 @@ private def pullbackStageTrace {B : Order.BratteliDiagram}
       rw [show x = star y * y from funext hy]
       change 0 ≤ τ.toPositiveLinearMap (bratteliEmbed B k (star y * y))
       rw [map_mul, map_star]; exact τ.toPositiveLinearMap.map_nonneg (star_mul_self_nonneg _)
+
 private lemma pullbackStageTrace_mul_comm {B : Order.BratteliDiagram}
     (τ : TracialStateSpace (BratteliAFAlgebra B)) (k : ℕ) (x y : BratteliStage B k) :
     pullbackStageTrace τ k (x * y) = pullbackStageTrace τ k (y * x) := by
@@ -852,12 +898,14 @@ def tracialStateSpaceEquivWeightSeq {B : Order.BratteliDiagram} (hB : B.IsUnital
     rw [TracialStateSpace.toPositiveLinearMap_apply, tracialStateOfWeightSeq_apply_embed]
     simp only [trace_bratteliMinProj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte, Complex.ofReal_re]
+
 /-- Forward evaluation of `tracialStateSpaceEquivWeightSeq hB` at stage `k` and vertex `i`. -/
 @[simp, grind =] lemma tracialStateSpaceEquivWeightSeq_apply {B : Order.BratteliDiagram}
     (hB : B.IsUnital) (τ : TracialStateSpace (BratteliAFAlgebra B)) (k : ℕ) (i : Fin (B.rank k)) :
     (tracialStateSpaceEquivWeightSeq hB τ).1 k i =
       ((τ : WeakDual ℂ (BratteliAFAlgebra B)) (bratteliEmbed B k (bratteliMinProj hB k i))).re :=
   congrArg Complex.re (TracialStateSpace.toPositiveLinearMap_apply τ _)
+
 /-- Inverse evaluation of `tracialStateSpaceEquivWeightSeq hB` on an embedded stage element. -/
 @[simp, grind =] lemma tracialStateSpaceEquivWeightSeq_symm_apply_embed {B : Order.BratteliDiagram}
     (hB : B.IsUnital) (w : Order.SimplicialWeightSeq B.rank B.intMult B.intInitDim) (k : ℕ)
@@ -872,6 +920,7 @@ is in canonical bijection with `Order.DimensionState B.orderUnit`. -/
 def tracialStateSpaceEquivDimensionState {B : Order.BratteliDiagram} (hB : B.IsUnital) :
     TracialStateSpace (BratteliAFAlgebra B) ≃ Order.DimensionState B.orderUnit :=
   (tracialStateSpaceEquivWeightSeq hB).trans B.dimensionStateEquivWeightSeq.symm
+
 /-- Evaluation of `tracialStateSpaceEquivDimensionState hB τ` on a stage-`k` basis generator. -/
 @[simp, grind =] lemma tracialStateSpaceEquivDimensionState_apply_single
     {B : Order.BratteliDiagram} (hB : B.IsUnital)
@@ -882,16 +931,19 @@ def tracialStateSpaceEquivDimensionState {B : Order.BratteliDiagram} (hB : B.IsU
   rw [B.dimensionStateEquivWeightSeq_symm_apply,
     Finset.sum_eq_single i (fun _ _ hji ↦ by simp [Pi.single_eq_of_ne hji]) (by simp)]
   simp
+
 /-- Subsingleton tracial state space $\iff$ subsingleton dimension state space. -/
 theorem subsingleton_tracialStateSpace_iff {B : Order.BratteliDiagram} (hB : B.IsUnital) :
     Subsingleton (TracialStateSpace (BratteliAFAlgebra B)) ↔
       Subsingleton (Order.DimensionState B.orderUnit) :=
   (tracialStateSpaceEquivDimensionState hB).subsingleton_congr
+
 /-- Nonempty tracial state space $\iff$ nonempty dimension state space. -/
 theorem nonempty_tracialStateSpace_iff {B : Order.BratteliDiagram} (hB : B.IsUnital) :
     Nonempty (TracialStateSpace (BratteliAFAlgebra B)) ↔
       Nonempty (Order.DimensionState B.orderUnit) :=
   (tracialStateSpaceEquivDimensionState hB).nonempty_congr
+
 /-- `BratteliAFAlgebra B` admits a unique tracial state iff `(B.DimensionGroup, B.orderUnit)`
 admits a unique dimension state. -/
 theorem nonempty_unique_tracialStateSpace_iff {B : Order.BratteliDiagram} (hB : B.IsUnital) :
@@ -906,6 +958,7 @@ instance instNontrivialStationaryAllOnesAFAlgebra :
     Nontrivial (BratteliAFAlgebra Order.stationaryAllOnesBratteli) :=
   nontrivial_bratteliAFAlgebra_of_isUnital Order.isUnital_stationaryAllOnesBratteli fun _ ↦
     Nat.zero_lt_two
+
 /-- Positive witness: `BratteliAFAlgebra Order.stationaryAllOnesBratteli` admits a unique tracial
 state (with weight sequence `w k i = (1 / 2) ^ (k + 1)`). -/
 instance instUniqueTracialStateSpaceStationaryAllOnes :
@@ -948,6 +1001,7 @@ instance instNontrivialDecoupledDyadicAFAlgebra :
     Nontrivial (BratteliAFAlgebra Order.decoupledDyadicBratteli) :=
   nontrivial_bratteliAFAlgebra_of_isUnital Order.isUnital_decoupledDyadicBratteli fun _ ↦
     Nat.zero_lt_two
+
 private def decoupledWeightSeq (idx : ℕ) (hidx : idx = 0 ∨ idx = 1) :
     Order.SimplicialWeightSeq Order.decoupledDyadicBratteli.rank
       Order.decoupledDyadicBratteli.intMult Order.decoupledDyadicBratteli.intInitDim :=
@@ -961,6 +1015,7 @@ private def decoupledWeightSeq (idx : ℕ) (hidx : idx = 0 ∨ idx = 1) :
       rcases hidx with rfl | rfl <;> fin_cases i <;> norm_num <;> exact h2pow,
     by change ∑ j : Fin 2, (if j.1 = idx then (1 / 2 : ℝ) ^ 0 else 0) * (((1 : ℕ) : ℤ) : ℝ) = 1
        rw [Fin.sum_univ_two]; rcases hidx with rfl | rfl <;> norm_num⟩⟩
+
 /-- Negative uniqueness witness: `BratteliAFAlgebra Order.decoupledDyadicBratteli` admits two
 distinct tracial states. -/
 theorem exists_ne_tracialStateSpace_decoupledDyadic :
@@ -971,6 +1026,7 @@ theorem exists_ne_tracialStateSpace_decoupledDyadic :
   have hw := congrArg (fun w : Order.SimplicialWeightSeq _ _ _ ↦ w.1 0 ⟨0, Nat.zero_lt_two⟩)
     (e.symm.injective h)
   change (1 / 2 : ℝ) ^ 0 = 0 at hw; norm_num at hw
+
 /-- `TracialStateSpace (BratteliAFAlgebra Order.decoupledDyadicBratteli)` is not a subsingleton. -/
 theorem not_subsingleton_tracialStateSpace_decoupledDyadic :
     ¬ Subsingleton (TracialStateSpace (BratteliAFAlgebra Order.decoupledDyadicBratteli)) := by

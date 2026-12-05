@@ -77,20 +77,30 @@ theorem coeff_single_ne {α β : W} (h : α ≠ β) (f : M) :
   Finsupp.single_eq_of_ne h.symm
 
 instance : Zero (ShiftAlgebra R W M T) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (ShiftAlgebra R W M T) := ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 noncomputable instance : Neg (ShiftAlgebra R W M T) := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 noncomputable instance : Sub (ShiftAlgebra R W M T) := ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 noncomputable instance : SMul ℕ (ShiftAlgebra R W M T) := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 noncomputable instance : SMul ℤ (ShiftAlgebra R W M T) := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 noncomputable instance : SMul R (ShiftAlgebra R W M T) := ⟨fun r x ↦ ⟨r • x.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_zero : (0 : ShiftAlgebra R W M T).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add (x y : ShiftAlgebra R W M T) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_neg (x : ShiftAlgebra R W M T) :
     (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_sub (x y : ShiftAlgebra R W M T) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_smul (r : R) (x : ShiftAlgebra R W M T) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
 
@@ -143,8 +153,10 @@ theorem single_smul (r : R) (α : W) (f : M) :
   ext β; simp [single_def]
 
 @[simp, grind =] theorem coeff_zero (α : W) : (0 : ShiftAlgebra R W M T).coeff α = 0 := rfl
+
 @[simp, grind =] theorem coeff_add (x y : ShiftAlgebra R W M T) (α : W) :
     (x + y).coeff α = x.coeff α + y.coeff α := rfl
+
 @[simp, grind =] theorem coeff_smul (r : R) (x : ShiftAlgebra R W M T) (α : W) :
     (r • x).coeff α = r • x.coeff α := rfl
 

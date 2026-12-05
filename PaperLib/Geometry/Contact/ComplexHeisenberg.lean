@@ -73,14 +73,19 @@ def toEuc : ComplexHeisenberg ≃ EuclideanSpace ℝ (Fin 6) := Equiv.refl _
 
 /-- Topology of `ComplexHeisenberg`, inherited from `EuclideanSpace ℝ (Fin 6)`. -/
 instance : TopologicalSpace ComplexHeisenberg := inferInstanceAs (TopologicalSpace E6)
+
 /-- `ComplexHeisenberg` is Hausdorff. -/
 instance : T2Space ComplexHeisenberg := inferInstanceAs (T2Space E6)
+
 /-- `ComplexHeisenberg` is contractible, with the topology of `EuclideanSpace ℝ (Fin 6)`. -/
 instance : ContractibleSpace ComplexHeisenberg := inferInstanceAs (ContractibleSpace E6)
+
 /-- `ComplexHeisenberg` is nontrivial. -/
 instance : Nontrivial ComplexHeisenberg := inferInstanceAs (Nontrivial E6)
+
 /-- Global Euclidean chart on `ComplexHeisenberg`. -/
 instance : ChartedSpace E6 ComplexHeisenberg := inferInstanceAs (ChartedSpace E6 E6)
+
 /-- Real analytic manifold structure on `ComplexHeisenberg`. -/
 instance : IsManifold I6 ω ComplexHeisenberg := inferInstanceAs (IsManifold I6 ω E6)
 
@@ -90,46 +95,77 @@ def mk (x₁ y₁ x₂ y₂ x₃ y₃ : ℝ) : ComplexHeisenberg :=
 
 /-- The real coordinate `x₁ = Re z₁`. -/
 def x1 (p : ComplexHeisenberg) : ℝ := toEuc p 0
+
 /-- The real coordinate `y₁ = Im z₁`. -/
 def y1 (p : ComplexHeisenberg) : ℝ := toEuc p 1
+
 /-- The real coordinate `x₂ = Re z₂`. -/
 def x2 (p : ComplexHeisenberg) : ℝ := toEuc p 2
+
 /-- The real coordinate `y₂ = Im z₂`. -/
 def y2 (p : ComplexHeisenberg) : ℝ := toEuc p 3
+
 /-- The real coordinate `x₃ = Re z₃`. -/
 def x3 (p : ComplexHeisenberg) : ℝ := toEuc p 4
+
 /-- The real coordinate `y₃ = Im z₃`. -/
 def y3 (p : ComplexHeisenberg) : ℝ := toEuc p 5
+
 /-- The complex coordinate `z₁ = x₁ + i y₁`. -/
 def z1 (p : ComplexHeisenberg) : ℂ := ⟨p.x1, p.y1⟩
+
 /-- The complex coordinate `z₂ = x₂ + i y₂`. -/
 def z2 (p : ComplexHeisenberg) : ℂ := ⟨p.x2, p.y2⟩
+
 /-- The complex coordinate `z₃ = x₃ + i y₃`. -/
 def z3 (p : ComplexHeisenberg) : ℂ := ⟨p.x3, p.y3⟩
 
 @[simp] theorem x1_mk (a b c d e f : ℝ) : (mk a b c d e f).x1 = a := (rfl)
+
 @[simp] theorem y1_mk (a b c d e f : ℝ) : (mk a b c d e f).y1 = b := (rfl)
+
 @[simp] theorem x2_mk (a b c d e f : ℝ) : (mk a b c d e f).x2 = c := (rfl)
+
 @[simp] theorem y2_mk (a b c d e f : ℝ) : (mk a b c d e f).y2 = d := (rfl)
+
 @[simp] theorem x3_mk (a b c d e f : ℝ) : (mk a b c d e f).x3 = e := (rfl)
+
 @[simp] theorem y3_mk (a b c d e f : ℝ) : (mk a b c d e f).y3 = f := (rfl)
+
 @[simp] theorem x1_toEuc_symm (r : E6) : (toEuc.symm r).x1 = r 0 := (rfl)
+
 @[simp] theorem y1_toEuc_symm (r : E6) : (toEuc.symm r).y1 = r 1 := (rfl)
+
 @[simp] theorem x2_toEuc_symm (r : E6) : (toEuc.symm r).x2 = r 2 := (rfl)
+
 @[simp] theorem y2_toEuc_symm (r : E6) : (toEuc.symm r).y2 = r 3 := (rfl)
+
 @[simp] theorem x3_toEuc_symm (r : E6) : (toEuc.symm r).x3 = r 4 := (rfl)
+
 @[simp] theorem y3_toEuc_symm (r : E6) : (toEuc.symm r).y3 = r 5 := (rfl)
+
 @[simp] theorem toEuc_apply_zero (p : ComplexHeisenberg) : toEuc p 0 = p.x1 := (rfl)
+
 @[simp] theorem toEuc_apply_one (p : ComplexHeisenberg) : toEuc p 1 = p.y1 := (rfl)
+
 @[simp] theorem toEuc_apply_two (p : ComplexHeisenberg) : toEuc p 2 = p.x2 := (rfl)
+
 @[simp] theorem toEuc_apply_three (p : ComplexHeisenberg) : toEuc p 3 = p.y2 := (rfl)
+
 @[simp] theorem toEuc_apply_four (p : ComplexHeisenberg) : toEuc p 4 = p.x3 := (rfl)
+
 @[simp] theorem toEuc_apply_five (p : ComplexHeisenberg) : toEuc p 5 = p.y3 := (rfl)
+
 @[simp] theorem z1_re (p : ComplexHeisenberg) : p.z1.re = p.x1 := (rfl)
+
 @[simp] theorem z1_im (p : ComplexHeisenberg) : p.z1.im = p.y1 := (rfl)
+
 @[simp] theorem z2_re (p : ComplexHeisenberg) : p.z2.re = p.x2 := (rfl)
+
 @[simp] theorem z2_im (p : ComplexHeisenberg) : p.z2.im = p.y2 := (rfl)
+
 @[simp] theorem z3_re (p : ComplexHeisenberg) : p.z3.re = p.x3 := (rfl)
+
 @[simp] theorem z3_im (p : ComplexHeisenberg) : p.z3.im = p.y3 := (rfl)
 
 /-- A point of `ComplexHeisenberg` is determined by its six real coordinates. -/
@@ -148,6 +184,7 @@ def toEucDiffeomorph : ComplexHeisenberg ≃ₘ⟮I6, I6⟯ E6 where
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toEucDiffeomorph : ⇑toEucDiffeomorph = toEuc := (rfl)
+
 @[simp] theorem coe_toEucDiffeomorph_symm : ⇑toEucDiffeomorph.symm = toEuc.symm := (rfl)
 
 /-! ### Group and Lie-group structure -/
@@ -166,25 +203,42 @@ instance : Inv ComplexHeisenberg :=
     (-p.x3 + p.x2 * p.x1 - p.y2 * p.y1) (-p.y3 + p.x2 * p.y1 + p.y2 * p.x1)⟩
 
 @[simp] theorem x1_mul (p q : ComplexHeisenberg) : (p * q).x1 = p.x1 + q.x1 := (rfl)
+
 @[simp] theorem y1_mul (p q : ComplexHeisenberg) : (p * q).y1 = p.y1 + q.y1 := (rfl)
+
 @[simp] theorem x2_mul (p q : ComplexHeisenberg) : (p * q).x2 = p.x2 + q.x2 := (rfl)
+
 @[simp] theorem y2_mul (p q : ComplexHeisenberg) : (p * q).y2 = p.y2 + q.y2 := (rfl)
+
 @[simp] theorem x3_mul (p q : ComplexHeisenberg) :
     (p * q).x3 = p.x3 + q.x3 + p.x2 * q.x1 - p.y2 * q.y1 := (rfl)
+
 @[simp] theorem y3_mul (p q : ComplexHeisenberg) :
     (p * q).y3 = p.y3 + q.y3 + p.x2 * q.y1 + p.y2 * q.x1 := (rfl)
+
 @[simp] theorem x1_one : (1 : ComplexHeisenberg).x1 = 0 := (rfl)
+
 @[simp] theorem y1_one : (1 : ComplexHeisenberg).y1 = 0 := (rfl)
+
 @[simp] theorem x2_one : (1 : ComplexHeisenberg).x2 = 0 := (rfl)
+
 @[simp] theorem y2_one : (1 : ComplexHeisenberg).y2 = 0 := (rfl)
+
 @[simp] theorem x3_one : (1 : ComplexHeisenberg).x3 = 0 := (rfl)
+
 @[simp] theorem y3_one : (1 : ComplexHeisenberg).y3 = 0 := (rfl)
+
 @[simp] theorem x1_inv (p : ComplexHeisenberg) : p⁻¹.x1 = -p.x1 := (rfl)
+
 @[simp] theorem y1_inv (p : ComplexHeisenberg) : p⁻¹.y1 = -p.y1 := (rfl)
+
 @[simp] theorem x2_inv (p : ComplexHeisenberg) : p⁻¹.x2 = -p.x2 := (rfl)
+
 @[simp] theorem y2_inv (p : ComplexHeisenberg) : p⁻¹.y2 = -p.y2 := (rfl)
+
 @[simp] theorem x3_inv (p : ComplexHeisenberg) :
     p⁻¹.x3 = -p.x3 + p.x2 * p.x1 - p.y2 * p.y1 := (rfl)
+
 @[simp] theorem y3_inv (p : ComplexHeisenberg) :
     p⁻¹.y3 = -p.y3 + p.x2 * p.y1 + p.y2 * p.x1 := (rfl)
 
@@ -209,18 +263,26 @@ def toHeisenberg : ComplexHeisenberg ≃* HeisenbergGroup ℂ where
     · apply Complex.ext <;> simp <;> ring
 
 @[simp] theorem toHeisenberg_x (p : ComplexHeisenberg) : (toHeisenberg p).x = p.z2 := (rfl)
+
 @[simp] theorem toHeisenberg_y (p : ComplexHeisenberg) : (toHeisenberg p).y = p.z1 := (rfl)
+
 @[simp] theorem toHeisenberg_z (p : ComplexHeisenberg) : (toHeisenberg p).z = p.z3 := (rfl)
+
 @[simp] theorem toHeisenberg_symm_x1 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).x1 = h.y.re := (rfl)
+
 @[simp] theorem toHeisenberg_symm_y1 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).y1 = h.y.im := (rfl)
+
 @[simp] theorem toHeisenberg_symm_x2 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).x2 = h.x.re := (rfl)
+
 @[simp] theorem toHeisenberg_symm_y2 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).y2 = h.x.im := (rfl)
+
 @[simp] theorem toHeisenberg_symm_x3 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).x3 = h.z.re := (rfl)
+
 @[simp] theorem toHeisenberg_symm_y3 (h : HeisenbergGroup ℂ) :
     (toHeisenberg.symm h).y3 = h.z.im := (rfl)
 
@@ -279,19 +341,24 @@ def coframe (k : Fin 6) (p : ComplexHeisenberg) : TangentSpace I6 p →L[ℝ] �
 @[simp] theorem coframe_zero_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 0 p v = (1 / 2 : ℝ) * tangentSpaceCastModel I6 p v 0 := by
   simp [coframe, coframeModel, proj]
+
 @[simp] theorem coframe_one_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 1 p v = (1 / 2 : ℝ) * tangentSpaceCastModel I6 p v 1 := by
   simp [coframe, coframeModel, proj]
+
 @[simp] theorem coframe_two_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 2 p v = (1 / 2 : ℝ) * tangentSpaceCastModel I6 p v 2 := by
   simp [coframe, coframeModel, proj]
+
 @[simp] theorem coframe_three_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 3 p v = (1 / 2 : ℝ) * tangentSpaceCastModel I6 p v 3 := by
   simp [coframe, coframeModel, proj]
+
 @[simp] theorem coframe_four_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 4 p v = (1 / 2 : ℝ) * (tangentSpaceCastModel I6 p v 4 -
       p.x2 * tangentSpaceCastModel I6 p v 0 + p.y2 * tangentSpaceCastModel I6 p v 1) := by
   simp [coframe, coframeModel, proj]; ring
+
 @[simp] theorem coframe_five_apply (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe 5 p v = (1 / 2 : ℝ) * (tangentSpaceCastModel I6 p v 5 -
       p.y2 * tangentSpaceCastModel I6 p v 0 - p.x2 * tangentSpaceCastModel I6 p v 1) := by
@@ -412,14 +479,19 @@ private def linearPart (p : ComplexHeisenberg) : E6 →L[ℝ] E6 :=
 
 private theorem linearPart_apply_zero (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 0 = v 0 := by simp [linearPart]
+
 private theorem linearPart_apply_one (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 1 = v 1 := by simp [linearPart]
+
 private theorem linearPart_apply_two (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 2 = v 2 := by simp [linearPart]
+
 private theorem linearPart_apply_three (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 3 = v 3 := by simp [linearPart]
+
 private theorem linearPart_apply_four (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 4 = v 4 + p.x2 * v 0 - p.y2 * v 1 := by simp [linearPart, proj]; ring
+
 private theorem linearPart_apply_five (p : ComplexHeisenberg) (v : E6) :
     linearPart p v 5 = v 5 + p.y2 * v 0 + p.x2 * v 1 := by simp [linearPart, proj]; ring
 
@@ -518,18 +590,23 @@ theorem tangentSpaceCastModel_leftInvariant (a : E6) (p : ComplexHeisenberg) :
 @[simp] theorem tangentSpaceCastModel_leftInvariant_zero (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 0 = a 0 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_zero]
+
 @[simp] theorem tangentSpaceCastModel_leftInvariant_one (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 1 = a 1 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_one]
+
 @[simp] theorem tangentSpaceCastModel_leftInvariant_two (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 2 = a 2 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_two]
+
 @[simp] theorem tangentSpaceCastModel_leftInvariant_three (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 3 = a 3 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_three]
+
 @[simp] theorem tangentSpaceCastModel_leftInvariant_four (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 4 = a 4 + p.x2 * a 0 - p.y2 * a 1 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_four]
+
 @[simp] theorem tangentSpaceCastModel_leftInvariant_five (a : E6) (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (leftInvariant a p) 5 = a 5 + p.y2 * a 0 + p.x2 * a 1 := by
   rw [tangentSpaceCastModel_leftInvariant_eq, linearPart_apply_five]
@@ -537,11 +614,13 @@ theorem tangentSpaceCastModel_leftInvariant (a : E6) (p : ComplexHeisenberg) :
 @[simp] theorem leftInvariant_zero (p : ComplexHeisenberg) : leftInvariant 0 p = 0 := by
   apply (tangentSpaceCastModel I6 p).injective
   rw [tangentSpaceCastModel_leftInvariant_eq, map_zero, map_zero]
+
 @[simp] theorem leftInvariant_neg (a : E6) (p : ComplexHeisenberg) :
     leftInvariant (-a) p = -(leftInvariant a p) := by
   apply (tangentSpaceCastModel I6 p).injective
   rw [tangentSpaceCastModel_leftInvariant_eq, map_neg, map_neg,
     tangentSpaceCastModel_leftInvariant_eq]
+
 @[simp] theorem leftInvariant_smul (c : ℝ) (a : E6) (p : ComplexHeisenberg) :
     leftInvariant (c • a) p = c • leftInvariant a p := by
   apply (tangentSpaceCastModel I6 p).injective
@@ -595,27 +674,37 @@ def frame (k : Fin 6) (p : ComplexHeisenberg) : TangentSpace I6 p :=
 
 /-- The frame vector field `e₁ = 2(∂/∂x₁ + x₂ ∂/∂x₃ + y₂ ∂/∂y₃)`. -/
 def e1 (p : ComplexHeisenberg) : TangentSpace I6 p := frame 0 p
+
 /-- The frame vector field `e₁* = 2(∂/∂y₁ - y₂ ∂/∂x₃ + x₂ ∂/∂y₃)`. -/
 def e1s (p : ComplexHeisenberg) : TangentSpace I6 p := frame 1 p
+
 /-- The frame vector field `e₂ = 2 ∂/∂x₂`. -/
 def e2 (p : ComplexHeisenberg) : TangentSpace I6 p := frame 2 p
+
 /-- The frame vector field `e₂* = 2 ∂/∂y₂`. -/
 def e2s (p : ComplexHeisenberg) : TangentSpace I6 p := frame 3 p
+
 /-- The frame vector field `e₃ = 2 ∂/∂x₃`. -/
 def e3 (p : ComplexHeisenberg) : TangentSpace I6 p := frame 4 p
+
 /-- The frame vector field `e₃* = 2 ∂/∂y₃`. -/
 def e3s (p : ComplexHeisenberg) : TangentSpace I6 p := frame 5 p
 
 /-- The zeroth frame field is `e₁`. -/
 theorem frame_zero_eq_e1 : frame 0 = e1 := (rfl)
+
 /-- The first frame field is `e₁*`. -/
 theorem frame_one_eq_e1s : frame 1 = e1s := (rfl)
+
 /-- The second frame field is `e₂`. -/
 theorem frame_two_eq_e2 : frame 2 = e2 := (rfl)
+
 /-- The third frame field is `e₂*`. -/
 theorem frame_three_eq_e2s : frame 3 = e2s := (rfl)
+
 /-- The fourth frame field is `e₃`. -/
 theorem frame_four_eq_e3 : frame 4 = e3 := (rfl)
+
 /-- The fifth frame field is `e₃*`. -/
 theorem frame_five_eq_e3s : frame 5 = e3s := (rfl)
 
@@ -623,22 +712,27 @@ theorem frame_five_eq_e3s : frame 5 = e3s := (rfl)
 theorem tangentSpaceCastModel_e1 (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e1 p) = WithLp.toLp 2 ![2, 0, 0, 0, 2 * p.x2, 2 * p.y2] := by
   ext i; fin_cases i <;> simp [e1, frame]
+
 /-- Explicit coordinate expression `e₁*(p) = (0, 2, 0, 0, -2 y₂, 2 x₂)`. -/
 theorem tangentSpaceCastModel_e1s (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e1s p) = WithLp.toLp 2 ![0, 2, 0, 0, -2 * p.y2, 2 * p.x2] := by
   ext i; fin_cases i <;> simp [e1s, frame]
+
 /-- Explicit coordinate expression `e₂(p) = (0, 0, 2, 0, 0, 0)`. -/
 theorem tangentSpaceCastModel_e2 (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e2 p) = WithLp.toLp 2 ![0, 0, 2, 0, 0, 0] := by
   ext i; fin_cases i <;> simp [e2, frame]
+
 /-- Explicit coordinate expression `e₂*(p) = (0, 0, 0, 2, 0, 0)`. -/
 theorem tangentSpaceCastModel_e2s (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e2s p) = WithLp.toLp 2 ![0, 0, 0, 2, 0, 0] := by
   ext i; fin_cases i <;> simp [e2s, frame]
+
 /-- Explicit coordinate expression `e₃(p) = (0, 0, 0, 0, 2, 0)`. -/
 theorem tangentSpaceCastModel_e3 (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e3 p) = WithLp.toLp 2 ![0, 0, 0, 0, 2, 0] := by
   ext i; fin_cases i <;> simp [e3, frame]
+
 /-- Explicit coordinate expression `e₃*(p) = (0, 0, 0, 0, 0, 2)`. -/
 theorem tangentSpaceCastModel_e3s (p : ComplexHeisenberg) :
     tangentSpaceCastModel I6 p (e3s p) = WithLp.toLp 2 ![0, 0, 0, 0, 0, 2] := by
@@ -698,11 +792,16 @@ def bracketCoeff (a b : E6) : E6 :=
     a 3 * b 0 - a 0 * b 3 + a 2 * b 1 - a 1 * b 2]
 
 @[simp] theorem bracketCoeff_zero (a b : E6) : bracketCoeff a b 0 = 0 := (rfl)
+
 @[simp] theorem bracketCoeff_one (a b : E6) : bracketCoeff a b 1 = 0 := (rfl)
+
 @[simp] theorem bracketCoeff_two (a b : E6) : bracketCoeff a b 2 = 0 := (rfl)
+
 @[simp] theorem bracketCoeff_three (a b : E6) : bracketCoeff a b 3 = 0 := (rfl)
+
 @[simp] theorem bracketCoeff_four (a b : E6) :
     bracketCoeff a b 4 = a 2 * b 0 - a 0 * b 2 + a 1 * b 3 - a 3 * b 1 := (rfl)
+
 @[simp] theorem bracketCoeff_five (a b : E6) :
     bracketCoeff a b 5 = a 3 * b 0 - a 0 * b 3 + a 2 * b 1 - a 1 * b 2 := (rfl)
 
@@ -759,16 +858,22 @@ theorem mlieBracket_frame (i j : Fin 6) (p : ComplexHeisenberg) :
 
 @[simp] theorem mlieBracket_e1_e2 (p : ComplexHeisenberg) :
     mlieBracket I6 e1 e2 p = (-2 : ℝ) • e3 p := mlieBracket_frame 0 2 p
+
 @[simp] theorem mlieBracket_e1_e2s (p : ComplexHeisenberg) :
     mlieBracket I6 e1 e2s p = (-2 : ℝ) • e3s p := mlieBracket_frame 0 3 p
+
 @[simp] theorem mlieBracket_e1s_e2 (p : ComplexHeisenberg) :
     mlieBracket I6 e1s e2 p = (-2 : ℝ) • e3s p := mlieBracket_frame 1 2 p
+
 @[simp] theorem mlieBracket_e1s_e2s (p : ComplexHeisenberg) :
     mlieBracket I6 e1s e2s p = (2 : ℝ) • e3 p := mlieBracket_frame 1 3 p
+
 @[simp] theorem mlieBracket_e1_e1s (p : ComplexHeisenberg) :
     mlieBracket I6 e1 e1s p = 0 := mlieBracket_frame 0 1 p
+
 @[simp] theorem mlieBracket_e2_e2s (p : ComplexHeisenberg) :
     mlieBracket I6 e2 e2s p = 0 := mlieBracket_frame 2 3 p
+
 @[simp] theorem mlieBracket_e3_e3s (p : ComplexHeisenberg) :
     mlieBracket I6 e3 e3s p = 0 := mlieBracket_frame 4 5 p
 
@@ -789,14 +894,19 @@ def connCoeff (a b : E6) : E6 :=
 
 @[simp] theorem connCoeff_zero (a b : E6) :
     connCoeff a b 0 = -(a 2 * b 4 + b 2 * a 4 + a 3 * b 5 + b 3 * a 5) / 2 := (rfl)
+
 @[simp] theorem connCoeff_one (a b : E6) :
     connCoeff a b 1 = (a 3 * b 4 + b 3 * a 4 - a 2 * b 5 - b 2 * a 5) / 2 := (rfl)
+
 @[simp] theorem connCoeff_two (a b : E6) :
     connCoeff a b 2 = (a 0 * b 4 + b 0 * a 4 + a 1 * b 5 + b 1 * a 5) / 2 := (rfl)
+
 @[simp] theorem connCoeff_three (a b : E6) :
     connCoeff a b 3 = (-a 1 * b 4 - b 1 * a 4 + a 0 * b 5 + b 0 * a 5) / 2 := (rfl)
+
 @[simp] theorem connCoeff_four (a b : E6) :
     connCoeff a b 4 = (a 2 * b 0 - a 0 * b 2 + a 1 * b 3 - a 3 * b 1) / 2 := (rfl)
+
 @[simp] theorem connCoeff_five (a b : E6) :
     connCoeff a b 5 = (a 3 * b 0 - a 0 * b 3 + a 2 * b 1 - a 1 * b 2) / 2 := (rfl)
 
@@ -864,26 +974,37 @@ theorem leviCivitaConnection_frame (i j : Fin 6) (p : ComplexHeisenberg) :
 
 @[simp] theorem leviCivitaConnection_e2_e3 (p : ComplexHeisenberg) :
     ∇ e3 p (e2 p) = -e1 p := leviCivitaConnection_frame 2 4 p
+
 @[simp] theorem leviCivitaConnection_e2s_e3s (p : ComplexHeisenberg) :
     ∇ e3s p (e2s p) = -e1 p := leviCivitaConnection_frame 3 5 p
+
 @[simp] theorem leviCivitaConnection_e2s_e3 (p : ComplexHeisenberg) :
     ∇ e3 p (e2s p) = e1s p := leviCivitaConnection_frame 3 4 p
+
 @[simp] theorem leviCivitaConnection_e2_e3s (p : ComplexHeisenberg) :
     ∇ e3s p (e2 p) = -e1s p := leviCivitaConnection_frame 2 5 p
+
 @[simp] theorem leviCivitaConnection_e1_e3 (p : ComplexHeisenberg) :
     ∇ e3 p (e1 p) = e2 p := leviCivitaConnection_frame 0 4 p
+
 @[simp] theorem leviCivitaConnection_e1s_e3s (p : ComplexHeisenberg) :
     ∇ e3s p (e1s p) = e2 p := leviCivitaConnection_frame 1 5 p
+
 @[simp] theorem leviCivitaConnection_e1_e3s (p : ComplexHeisenberg) :
     ∇ e3s p (e1 p) = e2s p := leviCivitaConnection_frame 0 5 p
+
 @[simp] theorem leviCivitaConnection_e1s_e3 (p : ComplexHeisenberg) :
     ∇ e3 p (e1s p) = -e2s p := leviCivitaConnection_frame 1 4 p
+
 @[simp] theorem leviCivitaConnection_e1_e2 (p : ComplexHeisenberg) :
     ∇ e2 p (e1 p) = -e3 p := leviCivitaConnection_frame 0 2 p
+
 @[simp] theorem leviCivitaConnection_e1s_e2s (p : ComplexHeisenberg) :
     ∇ e2s p (e1s p) = e3 p := leviCivitaConnection_frame 1 3 p
+
 @[simp] theorem leviCivitaConnection_e1_e2s (p : ComplexHeisenberg) :
     ∇ e2s p (e1 p) = -e3s p := leviCivitaConnection_frame 0 3 p
+
 @[simp] theorem leviCivitaConnection_e1s_e2 (p : ComplexHeisenberg) :
     ∇ e2 p (e1s p) = -e3s p := leviCivitaConnection_frame 1 2 p
 

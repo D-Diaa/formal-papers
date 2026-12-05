@@ -50,30 +50,37 @@ specification $\pi$. -/
 @[expose] noncomputable def dobrushinInterdependenceMatrix
     (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) : Matrix I I ℝ :=
   Matrix.of fun i j ↦ dobrushinEntry π i j
+
 /-- Definitional unfolding of `dobrushinInterdependenceMatrix`. -/
 theorem dobrushinInterdependenceMatrix_def (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) :
     dobrushinInterdependenceMatrix π = Matrix.of fun i j ↦ dobrushinEntry π i j := rfl
+
 /-- Entrywise evaluation of `dobrushinInterdependenceMatrix`. -/
 @[simp, grind =]
 theorem dobrushinInterdependenceMatrix_apply (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (i j : I) :
     dobrushinInterdependenceMatrix π i j = dobrushinEntry π i j := rfl
+
 /-- Every entry of `dobrushinInterdependenceMatrix π` is nonnegative. -/
 theorem dobrushinInterdependenceMatrix_nonneg (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (i j : I) :
     0 ≤ dobrushinInterdependenceMatrix π i j := dobrushinEntry_nonneg π i j
+
 /-- Every entry of `dobrushinInterdependenceMatrix π` is at most $1$ for Markov kernels. -/
 theorem dobrushinInterdependenceMatrix_le_one (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     [∀ i, IsMarkovKernel (π i)] (i j : I) :
     dobrushinInterdependenceMatrix π i j ≤ 1 := dobrushinEntry_le_one π i j
+
 /-- Diagonal vanishing for boundary-only single-site kernels. -/
 theorem dobrushinInterdependenceMatrix_diag {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
     (hπ : IsBoundaryOnlySiteKernel π) (i : I) :
     dobrushinInterdependenceMatrix π i i = 0 := dobrushinEntry_self_eq_zero hπ i
+
 /-- Single-site conditional total-variation sensitivity bound via
 `dobrushinInterdependenceMatrix`. -/
 theorem probTvDist_le_dobrushinInterdependenceMatrix (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     [∀ i, IsMarkovKernel (π i)] (i j : I) {η ζ : ∀ k, Ξ k} (heq : ∀ k, k ≠ j → η k = ζ k) :
     probTvDist (π i η) (π i ζ) ≤ dobrushinInterdependenceMatrix π i j :=
   probTvDist_le_dobrushinEntry π i j heq
+
 /-- Characterization of `SatisfiesDobrushin` via `dobrushinInterdependenceMatrix`. -/
 theorem satisfiesDobrushin_iff_dobrushinInterdependenceMatrix
     (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) :
@@ -95,15 +102,18 @@ noncomputable def siteCondKernel (μ : (∀ i, Ξ i) → ℝ) (hμ : ∀ z, 0 < 
     rw [← Set.univ_pi_singleton]; exact MeasurableSet.univ_pi fun k ↦ measurableSet_singleton (f k)⟩
   let _ : DiscreteMeasurableSpace (∀ k, Ξ k) := ⟨fun s ↦ s.to_countable.measurableSet⟩
   Kernel.mk (fun z ↦ (isProbDist_siteCondDist hμ i z).toPMF.toMeasure) Measurable.of_discrete
+
 /-- Pointwise evaluation of `siteCondKernel`. -/
 @[simp, grind =]
 theorem siteCondKernel_apply (μ : (∀ i, Ξ i) → ℝ) (hμ : ∀ z, 0 < μ z) (i : I) (z : ∀ k, Ξ k) :
     siteCondKernel μ hμ i z = (isProbDist_siteCondDist hμ i z).toPMF.toMeasure := by
   rw [siteCondKernel]; rfl
+
 /-- Each `siteCondKernel μ hμ i` is a Markov kernel. -/
 instance instIsMarkovKernelSiteCondKernel (μ : (∀ i, Ξ i) → ℝ) (hμ : ∀ z, 0 < μ z) (i : I) :
     IsMarkovKernel (siteCondKernel μ hμ i) :=
   ⟨fun z ↦ by rw [siteCondKernel_apply]; exact PMF.toMeasure.isProbabilityMeasure _⟩
+
 /-- `siteCondKernel μ hμ` is a boundary-only single-site kernel family. -/
 theorem isBoundaryOnlySiteKernel_siteCondKernel (μ : (∀ i, Ξ i) → ℝ) (hμ : ∀ z, 0 < μ z) :
     IsBoundaryOnlySiteKernel (siteCondKernel μ hμ) := fun i η ζ heq ↦ by
@@ -163,6 +173,7 @@ theorem finProdCoupling_apply (μ ν : S → ℝ) (p : S × S) :
 /-- Diagonal identity coupling $(x, y) \mapsto \mathbf{1}_{x = y} \mu(x)$ of $\mu$ with itself. -/
 @[expose] def finDiagCoupling [DecidableEq S] (μ : S → ℝ) (p : S × S) : ℝ :=
   if p.1 = p.2 then μ p.1 else 0
+
 /-- Entrywise evaluation of `finDiagCoupling`. -/
 @[simp, grind =]
 theorem finDiagCoupling_apply [DecidableEq S] (μ : S → ℝ) (p : S × S) :
@@ -177,10 +188,12 @@ $\mu, \nu : S \to \mathbb{R}$ is pointwise nonnegative with row sums $\mu$ and c
 -/
 @[expose] def IsFiniteCoupling (γ : S × S → ℝ) (μ ν : S → ℝ) : Prop :=
   (∀ p, 0 ≤ γ p) ∧ (∀ x : S, ∑ y : S, γ (x, y) = μ x) ∧ (∀ y : S, ∑ x : S, γ (x, y) = ν y)
+
 /-- Definitional unfolding of `IsFiniteCoupling`. -/
 theorem isFiniteCoupling_def (γ : S × S → ℝ) (μ ν : S → ℝ) :
     IsFiniteCoupling γ μ ν = ((∀ p, 0 ≤ γ p) ∧ (∀ x : S, ∑ y : S, γ (x, y) = μ x) ∧
       (∀ y : S, ∑ x : S, γ (x, y) = ν y)) := rfl
+
 /-- Characterization of `IsFiniteCoupling`. -/
 @[simp, grind =]
 theorem isFiniteCoupling_iff {γ : S × S → ℝ} {μ ν : S → ℝ} :
@@ -189,8 +202,10 @@ theorem isFiniteCoupling_iff {γ : S × S → ℝ} {μ ν : S → ℝ} :
 
 lemma IsFiniteCoupling.nonneg {γ : S × S → ℝ} {μ ν : S → ℝ}
     (hγ : IsFiniteCoupling γ μ ν) (p : S × S) : 0 ≤ γ p := hγ.1 p
+
 lemma IsFiniteCoupling.sum_snd {γ : S × S → ℝ} {μ ν : S → ℝ}
     (hγ : IsFiniteCoupling γ μ ν) (x : S) : ∑ y : S, γ (x, y) = μ x := hγ.2.1 x
+
 lemma IsFiniteCoupling.sum_fst {γ : S × S → ℝ} {μ ν : S → ℝ}
     (hγ : IsFiniteCoupling γ μ ν) (y : S) : ∑ x : S, γ (x, y) = ν y := hγ.2.2 y
 
@@ -225,11 +240,13 @@ $\min(\mu(x), \nu(x))$ on the diagonal $(x, x)$ and coupling residual mass indep
 @[expose] noncomputable def finMaximalCoupling [DecidableEq S] (μ ν : S → ℝ) (p : S × S) : ℝ :=
   (if p.1 = p.2 then min (μ p.1) (ν p.1) else 0) +
     (μ p.1 - min (μ p.1) (ν p.1)) * (ν p.2 - min (μ p.2) (ν p.2)) / tvDistVec μ ν
+
 /-- Entrywise evaluation of `finMaximalCoupling`. -/
 @[simp, grind =]
 theorem finMaximalCoupling_apply [DecidableEq S] (μ ν : S → ℝ) (p : S × S) :
     finMaximalCoupling μ ν p = (if p.1 = p.2 then min (μ p.1) (ν p.1) else 0) +
       (μ p.1 - min (μ p.1) (ν p.1)) * (ν p.2 - min (μ p.2) (ν p.2)) / tvDistVec μ ν := rfl
+
 /-- Diagonal evaluation of `finMaximalCoupling`. -/
 theorem finMaximalCoupling_diag [DecidableEq S] (μ ν : S → ℝ) (x : S) :
     finMaximalCoupling μ ν (x, x) = min (μ x) (ν x) := by
@@ -286,6 +303,7 @@ theorem sum_offDiag_finMaximalCoupling [DecidableEq S] {μ ν : S → ℝ}
 $\rho$ to $\nu$) over the intermediate state $y \in S$. -/
 @[expose] noncomputable def finGlueCoupling (γ₁ γ₂ : S × S → ℝ) (ρ : S → ℝ) (p : S × S) : ℝ :=
   ∑ y : S, if ρ y = 0 then 0 else γ₁ (p.1, y) * γ₂ (y, p.2) / ρ y
+
 /-- Entrywise evaluation of `finGlueCoupling`. -/
 @[simp, grind =]
 theorem finGlueCoupling_apply (γ₁ γ₂ : S × S → ℝ) (ρ : S → ℝ) (p : S × S) :
@@ -336,15 +354,18 @@ $\Omega = \prod_{i \in I} \Xi_i$. -/
 @[expose] noncomputable def hammingWasserstein1 (μ ν : (∀ i, Ξ i) → ℝ) : ℝ :=
   sInf {c : ℝ | ∃ γ : (∀ i, Ξ i) × (∀ i, Ξ i) → ℝ,
     IsFiniteCoupling γ μ ν ∧ c = ∑ p, γ p * (hammingDist p.1 p.2 : ℝ)}
+
 /-- Definitional unfolding of `hammingWasserstein1`. -/
 theorem hammingWasserstein1_def (μ ν : (∀ i, Ξ i) → ℝ) :
     hammingWasserstein1 μ ν = sInf {c : ℝ | ∃ γ : (∀ i, Ξ i) × (∀ i, Ξ i) → ℝ,
       IsFiniteCoupling γ μ ν ∧ c = ∑ p, γ p * (hammingDist p.1 p.2 : ℝ)} := rfl
+
 private lemma hammingWasserstein1_bddBelow (μ ν : (∀ i, Ξ i) → ℝ) :
     BddBelow {c : ℝ | ∃ γ : (∀ i, Ξ i) × (∀ i, Ξ i) → ℝ,
       IsFiniteCoupling γ μ ν ∧ c = ∑ p, γ p * (hammingDist p.1 p.2 : ℝ)} :=
   ⟨0, fun _ ⟨_, hγ, hc⟩ ↦ hc ▸ Finset.sum_nonneg fun p _ ↦
     mul_nonneg (hγ.nonneg p) (Nat.cast_nonneg _)⟩
+
 private lemma hammingWasserstein1_nonempty {μ ν : (∀ i, Ξ i) → ℝ}
     (hμ : IsProbDist μ) (hν : IsProbDist ν) :
     {c : ℝ | ∃ γ : (∀ i, Ξ i) × (∀ i, Ξ i) → ℝ,
@@ -356,10 +377,12 @@ theorem hammingWasserstein1_le_of_isFiniteCoupling {γ : (∀ i, Ξ i) × (∀ i
     {μ ν : (∀ i, Ξ i) → ℝ} (hγ : IsFiniteCoupling γ μ ν) :
     hammingWasserstein1 μ ν ≤ ∑ p, γ p * (hammingDist p.1 p.2 : ℝ) :=
   csInf_le (hammingWasserstein1_bddBelow μ ν) ⟨γ, hγ, rfl⟩
+
 /-- Nonnegativity $0 \le W_1(\mu, \nu)$. -/
 theorem hammingWasserstein1_nonneg (μ ν : (∀ i, Ξ i) → ℝ) : 0 ≤ hammingWasserstein1 μ ν :=
   Real.sInf_nonneg fun _ ⟨_, hγ, hc⟩ ↦ hc ▸ Finset.sum_nonneg fun p _ ↦
     mul_nonneg (hγ.nonneg p) (Nat.cast_nonneg _)
+
 /-- Reflexivity $W_1(\mu, \mu) = 0$ whenever $\mu \ge 0$. -/
 @[simp]
 theorem hammingWasserstein1_self {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 ≤ μ z) :
@@ -368,6 +391,7 @@ theorem hammingWasserstein1_self {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 �
       (isFiniteCoupling_finDiagCoupling hμ)).trans_eq
     (Finset.sum_eq_zero fun p _ ↦ by by_cases h : p.1 = p.2 <;> simp [finDiagCoupling, h]))
     (hammingWasserstein1_nonneg μ μ)
+
 /-- Symmetry $W_1(\mu, \nu) = W_1(\nu, \mu)$. -/
 theorem hammingWasserstein1_comm (μ ν : (∀ i, Ξ i) → ℝ) :
     hammingWasserstein1 μ ν = hammingWasserstein1 ν μ := by
@@ -378,6 +402,7 @@ theorem hammingWasserstein1_comm (μ ν : (∀ i, Ξ i) → ℝ) :
       rw [← Equiv.sum_comp (Equiv.prodComm (∀ i, Ξ i) (∀ i, Ξ i))] <;>
       exact Finset.sum_congr rfl fun ⟨x, y⟩ _ ↦ by simp [hammingDist_comm]
   rw [hammingWasserstein1_def, hammingWasserstein1_def, hset]
+
 /-- Diameter bound: for probability distributions $\mu, \nu$, $W_1(\mu, \nu) \le |I|$. -/
 theorem hammingWasserstein1_le_card {μ ν : (∀ i, Ξ i) → ℝ}
     (hμ : IsProbDist μ) (hν : IsProbDist ν) : hammingWasserstein1 μ ν ≤ (Fintype.card I : ℝ) := by
@@ -386,6 +411,7 @@ theorem hammingWasserstein1_le_card {μ ν : (∀ i, Ξ i) → ℝ}
     ((Finset.sum_le_sum fun p _ ↦ mul_le_mul_of_nonneg_left
       (Nat.cast_le.mpr hammingDist_le_card_fintype) (hγ.nonneg p)).trans_eq ?_)
   rw [← Finset.sum_mul, (hγ.isProbDist hμ).sum_eq_one, one_mul]
+
 /-- Total-variation domination: for probability distributions $\mu, \nu$,
 $d_{\mathrm{TV}}(\mu, \nu) \le W_1(\mu, \nu)$. -/
 theorem tvDistVec_le_hammingWasserstein1 {μ ν : (∀ i, Ξ i) → ℝ}
@@ -404,6 +430,7 @@ theorem tvDistVec_le_hammingWasserstein1 {μ ν : (∀ i, Ξ i) → ℝ}
           (show (1 : ℝ) ≤ (hammingDist p.1 p.2 : ℝ) by exact_mod_cast hammingDist_pos.mpr h)
           (hγ.nonneg p)
   linarith [one_sub_sum_min_eq_tvDistVec hμ hν]
+
 /-- Definiteness of `hammingWasserstein1`: for probability distributions $\mu, \nu$,
 $W_1(\mu, \nu) = 0 \iff \mu = \nu$. -/
 theorem hammingWasserstein1_eq_zero_iff {μ ν : (∀ i, Ξ i) → ℝ}
@@ -613,12 +640,14 @@ private lemma pow_eq_zero_of_lt_dist {I : Type*} [Fintype I] [DecidableEq I]
     · rw [pow_eq_zero_of_lt_dist d hd_self hd_tri C hC_range n i k
         (by have := hd_tri i k j; omega), zero_mul]
     · push Not at h1; rw [hC_range k j h1, mul_zero]
+
 private lemma pow_nonneg_entry {I : Type*} [Fintype I] [DecidableEq I]
     {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) : ∀ (n : ℕ) (i j : I), 0 ≤ (C ^ n) i j
   | 0, i, j => by by_cases hij : i = j <;> simp [hij]
   | n + 1, i, j => by
     rw [pow_succ, Matrix.mul_apply]
     exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (pow_nonneg_entry hC n i k) (hC k j)
+
 private lemma sum_pow_row_le_entry {I : Type*} [Fintype I] [DecidableEq I]
     {C : Matrix I I ℝ} (hC : ∀ i j, 0 ≤ C i j) {α : ℝ}
     (hrow : ∀ i, ∑ j, C i j ≤ α) : ∀ (n : ℕ) (i : I), ∑ j, (C ^ n) i j ≤ α ^ n
@@ -702,6 +731,7 @@ private lemma sum_update_ite [Fintype I] (z : ∀ k, Ξ k) (i : I) (f : (∀ k, 
   rw [← Finset.sum_filter, show (Finset.univ.filter fun y : ∀ k, Ξ k ↦
       ∃ v : Ξ i, y = Function.update z i v) = Finset.univ.image (fun v ↦ Function.update z i v)
       by ext y; simp [eq_comm], Finset.sum_image (fun _ _ _ _ h ↦ by simpa using congrFun h i)]
+
 private lemma sum_glauber_marginal [Fintype I] {μ : (∀ i, Ξ i) → ℝ} (i : I) (σ τ x : ∀ k, Ξ k)
     (g : Ξ i × Ξ i → ℝ) (hg : ∀ u, ∑ v, g (u, v) = siteCondDist μ i σ u) :
     ∑ y : ∀ k, Ξ k, (if (∃ w, x = Function.update σ i w) ∧ (∃ v, y = Function.update τ i v) then
@@ -717,6 +747,7 @@ private lemma sum_glauber_marginal [Fintype I] {μ : (∀ i, Ξ i) → ℝ} (i :
   · simp_rw [show ∀ y, (if (∃ w, x = Function.update σ i w) ∧ (∃ v, y = Function.update τ i v)
         then g (x i, y i) else 0) = 0 from fun _ ↦ by simp [hx], Finset.sum_const_zero]
     by_contra hne; exact hx (exists_update_of_heatBathSite_ne_zero μ (Ne.symm hne))
+
 private noncomputable def glauberSiteCoupling
     (μ : (∀ i, Ξ i) → ℝ) (σ τ : ∀ i, Ξ i) (i j : I) (q : Ξ i × Ξ i) : ℝ :=
   if i = j then (if q.1 = q.2 then siteCondDist μ i σ q.1 else 0)
@@ -1338,6 +1369,7 @@ theorem isingPressure_convex_highTemp_decay {V : Type*} [Fintype V] (β : ℝ) :
      isingSpinCov_singleton_exp_decay d hd1 hd2 β hJs hJd hJr h hα0 hα1 hrow i j⟩
 
 private abbrev fin2Cfg (a b : Bool) : Fin 2 → Bool := fun i ↦ if i = 0 then a else b
+
 private lemma fin2Bool_sum_eq (inst : Fintype (Fin 2 → Bool)) (f : (Fin 2 → Bool) → ℝ) :
     @Finset.sum (Fin 2 → Bool) ℝ _ (@Finset.univ (Fin 2 → Bool) inst) f =
       f (fin2Cfg true true) + f (fin2Cfg true false) +
@@ -1348,6 +1380,7 @@ private lemma fin2Bool_sum_eq (inst : Fintype (Fin 2 → Bool)) (f : (Fin 2 → 
      fun ⟨_, _⟩ ↦ by ext <;> rfl, fun ω ↦ funext fun i ↦ by fin_cases i <;> rfl⟩
   rw [(Equiv.sum_comp e f).symm, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool,
     Fintype.sum_bool]; dsimp [e]; ring
+
 private lemma isingSpinCov_fin_two_eq (J : Matrix (Fin 2) (Fin 2) ℝ) (hJ_symm : J.IsSymm)
     (hJ_diag : ∀ v, J v v = 0) (h : Fin 2 → ℝ) :
     isingPartition 1 J h ^ 2 * isingSpinCov 1 J h {0} {1} =

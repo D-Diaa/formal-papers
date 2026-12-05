@@ -509,6 +509,7 @@ end CartanBaseCases
 section OneDimOkaCoherence
 
 private abbrev holoC := holomorphicLocallyRingedSpace ℂ ℂ
+
 private abbrev holoCRing := (holomorphicLocallyRingedSpace ℂ ℂ).ringCatSheaf
 
 private lemma analyticAt_holomorphic_section (U : Opens ℂ) (s : holoC.presheaf.obj (op U))
@@ -975,6 +976,7 @@ end OneDimOkaCoherence
 section ProjectiveLineSharpness
 
 private abbrev p1An := ofManifold (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))
+
 private abbrev p1AffineOpen (i : Fin 2) : Opens (ℙ ℂ (Fin 2 → ℂ)) :=
   ⟨Projectivization.affineOpen i, Projectivization.isOpen_affineOpen i⟩
 

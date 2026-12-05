@@ -112,12 +112,15 @@ private lemma sum_telescope_monotone_weight {κ : Type*} (S : Finset κ) (deg : 
 
 private def linComb {ι : Type*} (t : ℝ) (a b : ι → ℝ) (v : ι) : ℝ :=
   (1 - t) * a v + t * b v
+
 private lemma linComb_nonneg {ι : Type*} {t : unitInterval} {a b : ι → ℝ}
     (ha : ∀ v, 0 ≤ a v) (hb : ∀ v, 0 ≤ b v) (v : ι) : 0 ≤ linComb t a b v :=
   add_nonneg (mul_nonneg (sub_nonneg.mpr t.2.2) (ha v)) (mul_nonneg t.2.1 (hb v))
+
 private lemma sum_linComb {ι : Type*} (s : Finset ι) (t : ℝ) (a b : ι → ℝ) :
     ∑ v ∈ s, linComb t a b v = (1 - t) * (∑ v ∈ s, a v) + t * (∑ v ∈ s, b v) := by
   simp only [linComb, Finset.sum_add_distrib, ← Finset.mul_sum]
+
 private lemma continuous_linComb {ι X : Type*} [TopologicalSpace X] {a b : X → ι → ℝ}
     (ha : ∀ v, Continuous (fun x ↦ a x v))
     (hb : ∀ v, Continuous (fun x ↦ b x v)) (v : ι) :
@@ -161,6 +164,7 @@ private def combSphereProj {ι : Type*} [Finite ι] (K : AbstractSimplicialCompl
 
 private abbrev CombSub {ι : Type*} (K : AbstractSimplicialComplex ι) (σ : Finset ι) :=
   K.restrict (K.combSphereVertices σ)
+
 private abbrev CombSD {ι : Type*} (K : AbstractSimplicialComplex ι) (σ : Finset ι) :=
   AbstractSimplicialComplex.Realization
     (TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision

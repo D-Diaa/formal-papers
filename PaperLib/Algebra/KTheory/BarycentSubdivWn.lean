@@ -109,13 +109,16 @@ theorem isWellRoundedCfg_iff (E : Type*) [Semiring E] {n : ℕ} (cfg : Finset (F
 /-- Every well-rounded configuration excludes the zero vector. -/
 theorem isWellRoundedCfg_zero_notMem {E : Type*} [Semiring E] {n : ℕ}
     {cfg : Finset (Fin n → E)} (h : IsWellRoundedCfg E cfg) : (0 : Fin n → E) ∉ cfg := h.1
+
 /-- Every well-rounded configuration is nonempty. -/
 theorem isWellRoundedCfg_nonempty {E : Type*} [Semiring E] {n : ℕ}
     {cfg : Finset (Fin n → E)} (h : IsWellRoundedCfg E cfg) : cfg.Nonempty := h.2.1
+
 /-- Every well-rounded configuration spans the full module `Fin n → E`. -/
 theorem isWellRoundedCfg_span_eq_top {E : Type*} [Semiring E] {n : ℕ}
     {cfg : Finset (Fin n → E)} (h : IsWellRoundedCfg E cfg) :
     Submodule.span E (cfg : Set (Fin n → E)) = ⊤ := h.2.2
+
 /-- Every well-rounded configuration has cardinality at least `1`. -/
 theorem isWellRoundedCfg_one_le_card {E : Type*} [Semiring E] {n : ℕ}
     {cfg : Finset (Fin n → E)} (h : IsWellRoundedCfg E cfg) : 1 ≤ cfg.card :=
@@ -158,6 +161,7 @@ def glLinRep (R E : Type*) [CommRing R] [CommRing E] [Algebra R E] (n : ℕ) :
 @[scoped simp] theorem glLinRep_apply (R E : Type*) [CommRing R] [CommRing E] [Algebra R E]
     (n : ℕ) (g : Matrix.GeneralLinearGroup (Fin n) R) (v : Fin n → E) :
     glLinRep R E n g v = Matrix.mulVec (g.val.map (algebraMap R E)) v := rfl
+
 /-- The identity matrix acts as the identity linear equivalence under `glLinRep`. -/
 @[scoped simp] theorem glLinRep_one (R E : Type*) [CommRing R] [CommRing E] [Algebra R E] (n : ℕ) :
     glLinRep R E n 1 = 1 := map_one (glLinRep R E n)
@@ -194,12 +198,15 @@ theorem mem_actCfg_iff (ρ : G →* (V ≃ₗ[E] V)) (g : G) (cfg : Finset V) (v
 /-- `actCfg` preserves the empty configuration. -/
 @[scoped simp] theorem actCfg_empty (ρ : G →* (V ≃ₗ[E] V)) (g : G) : actCfg ρ g ∅ = ∅ :=
   Finset.image_empty (ρ g)
+
 /-- `actCfg` on a singleton configuration applies `ρ g` to its sole vector. -/
 @[scoped simp] theorem actCfg_singleton (ρ : G →* (V ≃ₗ[E] V)) (g : G) (v : V) :
     actCfg ρ g {v} = {ρ g v} := Finset.image_singleton (ρ g) v
+
 /-- `actCfg` commutes with `insert`. -/
 theorem actCfg_insert (ρ : G →* (V ≃ₗ[E] V)) (g : G) (v : V) (cfg : Finset V) :
     actCfg ρ g (insert v cfg) = insert (ρ g v) (actCfg ρ g cfg) := Finset.image_insert (ρ g) v cfg
+
 /-- `actCfg` distributes over finite unions. -/
 theorem actCfg_union (ρ : G →* (V ≃ₗ[E] V)) (g : G) (cfg₁ cfg₂ : Finset V) :
     actCfg ρ g (cfg₁ ∪ cfg₂) = actCfg ρ g cfg₁ ∪ actCfg ρ g cfg₂ := Finset.image_union cfg₁ cfg₂
@@ -222,6 +229,7 @@ theorem actCfg_mul (ρ : G →* (V ≃ₗ[E] V)) (g₁ g₂ : G) (cfg : Finset V
 /-- Left inverse cancellation for `actCfg`. -/
 @[scoped simp] theorem actCfg_inv_cancel_left (ρ : G →* (V ≃ₗ[E] V)) (g : G) (cfg : Finset V) :
     actCfg ρ g⁻¹ (actCfg ρ g cfg) = cfg := by rw [← actCfg_mul, inv_mul_cancel, actCfg_one]
+
 /-- Right inverse cancellation for `actCfg`. -/
 @[scoped simp] theorem actCfg_inv_cancel_right (ρ : G →* (V ≃ₗ[E] V)) (g : G) (cfg : Finset V) :
     actCfg ρ g (actCfg ρ g⁻¹ cfg) = cfg := by rw [← actCfg_mul, mul_inv_cancel, actCfg_one]
@@ -339,14 +347,17 @@ theorem isStrictCfgChain_pair {V : Type*} (c₁ c₂ : Finset V) (h : c₁ ⊂ c
 /-- Every strict configuration chain has length at least `1`. -/
 theorem isStrictCfgChain_one_le_length {V : Type*} {chain : List (Finset V)}
     (h : IsStrictCfgChain chain) : 1 ≤ chain.length := List.length_pos_iff.mpr h.1
+
 /-- Strict cardinality monotonicity along any strict configuration chain. -/
 theorem isStrictCfgChain_pairwise_card_lt {V : Type*} {chain : List (Finset V)}
     (h : IsStrictCfgChain chain) : List.Pairwise (· < ·) (chain.map Finset.card) :=
   List.pairwise_map.mpr (h.2.imp fun hss ↦ Finset.card_lt_card hss)
+
 /-- Distinct vertices in a strict configuration chain have pairwise distinct cardinalities. -/
 theorem isStrictCfgChain_nodup_cards {V : Type*} {chain : List (Finset V)}
     (h : IsStrictCfgChain chain) : (chain.map Finset.card).Nodup :=
   (isStrictCfgChain_pairwise_card_lt h).imp ne_of_lt
+
 /-- All vertices in a strict configuration chain are pairwise distinct (`chain.Nodup`). -/
 theorem isStrictCfgChain_nodup {V : Type*} {chain : List (Finset V)}
     (h : IsStrictCfgChain chain) : chain.Nodup :=
@@ -380,8 +391,10 @@ def chainDim {V : Type*} : List (Finset V) → ℕ
 
 /-- Simplicial dimension of the empty list is `0`. -/
 @[scoped simp] theorem chainDim_nil {V : Type*} : chainDim ([] : List (Finset V)) = 0 := rfl
+
 /-- Simplicial dimension of a singleton `0`-simplex `[cfg]` is `0`. -/
 @[scoped simp] theorem chainDim_singleton {V : Type*} (cfg : Finset V) : chainDim [cfg] = 0 := rfl
+
 /-- Simplicial dimension steps up by `1` upon prepending to a nonempty chain. -/
 @[scoped simp] theorem chainDim_cons_cons {V : Type*} (c₁ c₂ : Finset V) (tail : List (Finset V)) :
     chainDim (c₁ :: c₂ :: tail) = chainDim (c₂ :: tail) + 1 := rfl
@@ -457,6 +470,7 @@ def faceDelete {V : Type*} (chain : List (Finset V)) (i : ℕ) : List (Finset V)
 /-- Deleting the `0`-th vertex drops the head of a nonempty chain. -/
 @[scoped simp] theorem faceDelete_zero_cons {V : Type*} (c : Finset V) (tail : List (Finset V)) :
     faceDelete (c :: tail) 0 = tail := rfl
+
 /-- Deleting vertex `i + 1` preserves the head and deletes vertex `i` of the tail. -/
 @[scoped simp] theorem faceDelete_succ_cons {V : Type*} (c : Finset V) (tail : List (Finset V))
     (i : ℕ) : faceDelete (c :: tail) (i + 1) = c :: faceDelete tail i := rfl
@@ -546,10 +560,12 @@ def actChain (ρ : G →* (V ≃ₗ[E] V)) (g : G) (chain : List (Finset V)) : L
 /-- `actChain` on the empty list. -/
 @[scoped simp] theorem actChain_nil (ρ : G →* (V ≃ₗ[E] V)) (g : G) :
     actChain ρ g ([] : List (Finset V)) = [] := rfl
+
 /-- `actChain` on a `cons` cell applies `actCfg ρ g` to the head and recurses on the tail. -/
 @[scoped simp] theorem actChain_cons (ρ : G →* (V ≃ₗ[E] V)) (g : G) (c : Finset V)
     (tail : List (Finset V)) :
     actChain ρ g (c :: tail) = actCfg ρ g c :: actChain ρ g tail := rfl
+
 /-- `actChain` preserves chain length. -/
 @[scoped simp] theorem length_actChain (ρ : G →* (V ≃ₗ[E] V)) (g : G) (chain : List (Finset V)) :
     (actChain ρ g chain).length = chain.length := List.length_map (actCfg ρ g)
@@ -619,9 +635,11 @@ theorem isPointwiseChainStabilizer_iff_actChain_eq (ρ : G →* (V ≃ₗ[E] V))
 /-- The identity element `1 : G` stabilizes every chain setwise. -/
 theorem isSetwiseChainStabilizer_one (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) :
     IsSetwiseChainStabilizer ρ 1 chain := by rw [IsSetwiseChainStabilizer, actChain_one]
+
 /-- The identity element `1 : G` stabilizes every chain pointwise. -/
 theorem isPointwiseChainStabilizer_one (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) :
     IsPointwiseChainStabilizer ρ 1 chain := fun c _ ↦ actCfg_one ρ c
+
 /-- Pointwise stabilization implies setwise stabilization on any chain. -/
 theorem isPointwiseChainStabilizer_toSetwise {ρ : G →* (V ≃ₗ[E] V)} {g : G}
     {chain : List (Finset V)} (h : IsPointwiseChainStabilizer ρ g chain) :
@@ -642,12 +660,14 @@ theorem pointwise_of_setwise_strict (ρ : G →* (V ≃ₗ[E] V)) {g : G} {chain
     (hchain : IsStrictCfgChain chain) (hset : IsSetwiseChainStabilizer ρ g chain) :
     IsPointwiseChainStabilizer ρ g chain :=
   pointwise_of_mem_strict ρ hchain ((isSetwiseChainStabilizer_iff_mem ρ g chain).mp hset)
+
 /-- Setwise stabilization on a strict configuration chain gives `actChain ρ g chain = chain`. -/
 theorem actChain_eq_self_of_setwise_strict (ρ : G →* (V ≃ₗ[E] V)) {g : G}
     {chain : List (Finset V)} (hchain : IsStrictCfgChain chain)
     (hset : IsSetwiseChainStabilizer ρ g chain) : actChain ρ g chain = chain :=
   (isPointwiseChainStabilizer_iff_actChain_eq ρ g chain).mp
     (pointwise_of_setwise_strict ρ hchain hset)
+
 /-- Equivalence of setwise and pointwise simplex stabilization for strict configuration chains. -/
 theorem isSetwiseChainStabilizer_iff_pointwise_of_strict (ρ : G →* (V ≃ₗ[E] V)) (g : G)
     {chain : List (Finset V)} (hchain : IsStrictCfgChain chain) :
@@ -664,9 +684,11 @@ def cfgStabilizer (ρ : G →* (V ≃ₗ[E] V)) (c : Finset V) : Subgroup G wher
   inv_mem' {g} hg := by
     change actCfg ρ g⁻¹ c = c
     simpa using (congrArg (actCfg ρ g⁻¹) hg).symm
+
 /-- Membership in `cfgStabilizer ρ c`. -/
 @[scoped simp] theorem mem_cfgStabilizer_iff (ρ : G →* (V ≃ₗ[E] V)) (c : Finset V) (g : G) :
     g ∈ cfgStabilizer ρ c ↔ actCfg ρ g c = c := Iff.rfl
+
 /-- Agreement between `cfgStabilizer ρ c` and `MulAction.stabilizer G c` under `cfgMulAction ρ`. -/
 theorem cfgStabilizer_eq_mulAction_stabilizer (ρ : G →* (V ≃ₗ[E] V)) (c : Finset V) :
     cfgStabilizer ρ c = @MulAction.stabilizer G (Finset V) _ (cfgMulAction ρ) c := rfl
@@ -690,38 +712,45 @@ def setwiseChainStabilizer (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V
     have hcancel : actChain ρ g⁻¹ (actChain ρ g chain) = chain := by
       rw [← actChain_mul, inv_mul_cancel, actChain_one]
     rwa [hcancel, eq_comm] at hmap
+
 /-- Membership in `setwiseChainStabilizer ρ chain`. -/
 @[scoped simp] theorem mem_setwiseChainStabilizer_iff (ρ : G →* (V ≃ₗ[E] V))
     (chain : List (Finset V)) (g : G) :
     g ∈ setwiseChainStabilizer ρ chain ↔ IsSetwiseChainStabilizer ρ g chain := Iff.rfl
+
 /-- Pointwise cell-stabilizer subgroup of `chain` in `G`. -/
 def pointwiseChainStabilizer (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) : Subgroup G where
   carrier := {g | IsPointwiseChainStabilizer ρ g chain}
   one_mem' := isPointwiseChainStabilizer_one ρ chain
   mul_mem' {g₁ g₂} h₁ h₂ c hc := by rw [actCfg_mul, h₂ c hc, h₁ c hc]
   inv_mem' {g} hg c hc := by simpa using (congrArg (actCfg ρ g⁻¹) (hg c hc)).symm
+
 /-- Membership in `pointwiseChainStabilizer ρ chain`. -/
 @[scoped simp] theorem mem_pointwiseChainStabilizer_iff (ρ : G →* (V ≃ₗ[E] V))
     (chain : List (Finset V)) (g : G) :
     g ∈ pointwiseChainStabilizer ρ chain ↔ IsPointwiseChainStabilizer ρ g chain := Iff.rfl
+
 /-- The pointwise stabilizer subgroup equals `chain.toFinset.inf (cfgStabilizer ρ)`. -/
 theorem pointwiseChainStabilizer_eq_inf (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) :
     pointwiseChainStabilizer ρ chain = chain.toFinset.inf (cfgStabilizer ρ) := by
   ext g
   rw [bsw_mem_finset_inf_subgroup, mem_pointwiseChainStabilizer_iff]
   simp only [IsPointwiseChainStabilizer, List.mem_toFinset, mem_cfgStabilizer_iff]
+
 /-- Equality of setwise and pointwise cell-stabilizer subgroups for strict chains. -/
 theorem setwiseChainStabilizer_eq_pointwise_of_strict (ρ : G →* (V ≃ₗ[E] V))
     {chain : List (Finset V)} (hchain : IsStrictCfgChain chain) :
     setwiseChainStabilizer ρ chain = pointwiseChainStabilizer ρ chain := by
   ext g
   exact isSetwiseChainStabilizer_iff_pointwise_of_strict ρ g hchain
+
 /-- **Exact Stabilizer Intersection Formula** (`cfgStabilizer` form): the setwise cell stabilizer
 of any strict chain in $W'_N$ equals the intersection of its vertex stabilizers. -/
 theorem setwiseChainStabilizer_eq_inf_of_strict (ρ : G →* (V ≃ₗ[E] V))
     {chain : List (Finset V)} (hchain : IsStrictCfgChain chain) :
     setwiseChainStabilizer ρ chain = chain.toFinset.inf (cfgStabilizer ρ) := by
   rw [setwiseChainStabilizer_eq_pointwise_of_strict ρ hchain, pointwiseChainStabilizer_eq_inf]
+
 /-- **Exact Stabilizer Intersection Formula** (`MulAction.stabilizer` form): the setwise cell
 stabilizer of any strict chain equals `chain.toFinset.inf` of `MulAction.stabilizer G c`. -/
 theorem setwiseChainStabilizer_eq_inf_mulAction_stabilizer (ρ : G →* (V ≃ₗ[E] V))
@@ -741,17 +770,20 @@ def chainVertexPerm (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) (g :
       ((setwiseChainStabilizer ρ chain).inv_mem hg) x.1 (List.mem_toFinset.mp x.2))⟩
   left_inv x := Subtype.ext (actCfg_inv_cancel_left ρ g x.1)
   right_inv x := Subtype.ext (actCfg_inv_cancel_right ρ g x.1)
+
 /-- Orientation character (`Equiv.Perm.sign` in `ℤˣ`) induced on `{c // c ∈ chain.toFinset}` by an
 element `g : G` stabilizing `chain` setwise. -/
 def chainOrientationSign (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) (g : G)
     (hg : IsSetwiseChainStabilizer ρ g chain) : ℤˣ :=
   Equiv.Perm.sign (chainVertexPerm ρ chain g hg)
+
 /-- The identity element `1 : G` induces the identity vertex permutation. -/
 @[scoped simp] theorem chainVertexPerm_one (ρ : G →* (V ≃ₗ[E] V)) (chain : List (Finset V)) :
     chainVertexPerm ρ chain 1 (isSetwiseChainStabilizer_one ρ chain) = 1 := by
   apply Equiv.ext
   intro x
   exact Subtype.ext (actCfg_one ρ x.1)
+
 /-- **Trivial Vertex Permutation on Strict Chains**: every element `g` in the setwise stabilizer
 of a strict configuration chain induces `1 : Equiv.Perm {c // c ∈ chain.toFinset}`. -/
 theorem chainVertexPerm_eq_one_of_strict (ρ : G →* (V ≃ₗ[E] V)) {chain : List (Finset V)}
@@ -761,6 +793,7 @@ theorem chainVertexPerm_eq_one_of_strict (ρ : G →* (V ≃ₗ[E] V)) {chain : 
   apply Equiv.ext
   intro x
   exact Subtype.ext (hpt x.1 (List.mem_toFinset.mp x.2))
+
 /-- **Trivial Orientation Character Theorem** (Brown Ch. VII Lemma 7.4 & Soule Section 2): for
 every strict configuration chain in $W'_N$ and every `g` in its setwise stabilizer, the induced
 orientation sign in `ℤˣ` is identically `1`. -/
@@ -768,6 +801,7 @@ theorem chainOrientationSign_eq_one_of_strict (ρ : G →* (V ≃ₗ[E] V)) {cha
     (hchain : IsStrictCfgChain chain) (g : G) (hg : IsSetwiseChainStabilizer ρ g chain) :
     chainOrientationSign ρ chain g hg = 1 := by
   rw [chainOrientationSign, chainVertexPerm_eq_one_of_strict ρ hchain g hg, map_one]
+
 /-- Index-level permutation rigidity: any index permutation `σ : Equiv.Perm (Fin chain.length)`
 intertwining `actCfg ρ g` on a strict configuration chain is `1` and has sign `1 : ℤˣ`. -/
 theorem indexPerm_eq_one_and_sign_eq_one_of_strict (ρ : G →* (V ≃ₗ[E] V))
@@ -792,6 +826,7 @@ end ChainStabilizers
 /-- Finset of strictly increasing `(k + 1)`-element chains `(Fin (k + 1) → α)` drawn from `s`. -/
 def strictElemFlags {α : Type*} [LinearOrder α] (s : Finset α) (k : ℕ) :
     Finset (Fin (k + 1) → α) := (Fintype.piFinset fun _ : Fin (k + 1) ↦ s).filter StrictMono
+
 /-- Count of strictly increasing `(k + 1)`-element chains in `s` is at most `s.card ^ (k + 1)`. -/
 theorem card_strictElemFlags_le {α : Type*} [LinearOrder α] (s : Finset α) (k : ℕ) :
     (strictElemFlags s k).card ≤ s.card ^ (k + 1) := by
@@ -799,11 +834,13 @@ theorem card_strictElemFlags_le {α : Type*} [LinearOrder α] (s : Finset α) (k
     (strictElemFlags s k).card
       ≤ (Fintype.piFinset fun _ : Fin (k + 1) ↦ s).card := Finset.card_filter_le _ _
     _ = s.card ^ (k + 1) := by rw [Fintype.card_piFinset_const]
+
 /-- Finset of strict subset flags `f : Fin (k + 1) → Finset V` inside `s.powerset`. -/
 def strictTupleFlags {V : Type*} [DecidableEq V] (s : Finset V) (k : ℕ) :
     Finset (Fin (k + 1) → Finset V) :=
   (Fintype.piFinset fun _ : Fin (k + 1) ↦ s.powerset).filter
     fun f ↦ ∀ i j : Fin (k + 1), i < j → f i ⊂ f j
+
 /-- Every strict `(k + 1)`-step subset flag inside `s` has count bounded by `(2 ^ s.card)^(k+1)`. -/
 theorem card_strictTupleFlags_le {V : Type*} [DecidableEq V] (s : Finset V) (k : ℕ) :
     (strictTupleFlags s k).card ≤ (2 ^ s.card) ^ (k + 1) := by
@@ -816,12 +853,14 @@ theorem card_strictTupleFlags_le {V : Type*} [DecidableEq V] (s : Finset V) (k :
 `{σ(0), ..., σ(i)}`. -/
 def permPrefixFlag {k : ℕ} (σ : Equiv.Perm (Fin (k + 1))) (i : Fin (k + 1)) :
     Finset (Fin (k + 1)) := (Finset.univ.filter (· ≤ i)).image σ
+
 /-- Membership in `permPrefixFlag σ i` is characterized by `σ.symm x ≤ i`. -/
 @[scoped simp] theorem mem_permPrefixFlag_iff {k : ℕ} (σ : Equiv.Perm (Fin (k + 1)))
     (i x : Fin (k + 1)) : x ∈ permPrefixFlag σ i ↔ σ.symm x ≤ i := by
   simp only [permPrefixFlag, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨fun ⟨j, hj, hxj⟩ ↦ hxj ▸ by simpa using hj,
     fun hx ↦ ⟨σ.symm x, hx, σ.apply_symm_apply x⟩⟩
+
 /-- Each prefix `permPrefixFlag σ i` is strictly monotone in `i : Fin (k + 1)`. -/
 theorem strictMono_permPrefixFlag {k : ℕ} (σ : Equiv.Perm (Fin (k + 1))) :
     ∀ i j : Fin (k + 1), i < j → permPrefixFlag σ i ⊂ permPrefixFlag σ j := by
@@ -833,6 +872,7 @@ theorem strictMono_permPrefixFlag {k : ℕ} (σ : Equiv.Perm (Fin (k + 1))) :
   · have hmem : σ j ∈ permPrefixFlag σ j := by rw [mem_permPrefixFlag_iff, σ.symm_apply_apply]
     rw [← heq, mem_permPrefixFlag_iff, σ.symm_apply_apply] at hmem
     exact not_lt_of_ge hmem hij
+
 /-- Distinct permutations of `Fin (k + 1)` determine distinct maximal barycentric prefix flags. -/
 theorem permPrefixFlag_injective (k : ℕ) : Function.Injective (permPrefixFlag (k := k)) := by
   intro σ₁ σ₂ h
@@ -847,6 +887,7 @@ theorem permPrefixFlag_injective (k : ℕ) : Function.Injective (permPrefixFlag 
 /-- The `(k + 1)!` maximal barycentric flags of the standard `k`-simplex on `Fin (k + 1)`. -/
 def simplexBaryFlags (k : ℕ) : Finset (Fin (k + 1) → Finset (Fin (k + 1))) :=
   Finset.univ.image (permPrefixFlag (k := k))
+
 /-- Every maximal simplex barycentric flag is a strict subset flag in `Finset.univ`. -/
 theorem simplexBaryFlags_subset_strictTupleFlags (k : ℕ) :
     simplexBaryFlags k ⊆ strictTupleFlags (Finset.univ : Finset (Fin (k + 1))) k := by
@@ -854,19 +895,23 @@ theorem simplexBaryFlags_subset_strictTupleFlags (k : ℕ) :
   rcases Finset.mem_image.mp hf with ⟨σ, _, rfl⟩
   simp only [strictTupleFlags, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_powerset]
   exact ⟨fun _ ↦ Finset.subset_univ _, strictMono_permPrefixFlag σ⟩
+
 /-- Exact factorial flag count: a `k`-simplex has `(k + 1)!` maximal barycentric flags. -/
 @[scoped simp] theorem card_simplexBaryFlags (k : ℕ) :
     (simplexBaryFlags k).card = Nat.factorial (k + 1) := by
   rw [simplexBaryFlags, Finset.card_image_of_injective _ (permPrefixFlag_injective k),
     Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+
 /-- Concrete `dim`-fold product of maximal `k`-simplex barycentric flags, modeling local cell
 subdivisions of dimension `dim` in Soule--Ash's factorial spine estimate. -/
 def productBaryFlags (dim k : ℕ) : Finset (Fin dim → Fin (k + 1) → Finset (Fin (k + 1))) :=
   Fintype.piFinset fun _ : Fin dim ↦ simplexBaryFlags k
+
 /-- Exact local factorial power identity `(productBaryFlags dim k).card = ((k + 1)!) ^ dim`. -/
 @[scoped simp] theorem card_productBaryFlags (dim k : ℕ) :
     (productBaryFlags dim k).card = (Nat.factorial (k + 1)) ^ dim := by
   rw [productBaryFlags, Fintype.card_piFinset_const, card_simplexBaryFlags]
+
 /-- Local per-cell barycentric bound: any subset `S ⊆ productBaryFlags dim k` mapped into a
 simplex type `β` produces at most `((k + 1)!) ^ dim` simplices. -/
 theorem card_image_subset_productBaryFlags_le {β : Type*} [DecidableEq β]
@@ -881,15 +926,18 @@ theorem card_image_subset_productBaryFlags_le {β : Type*} [DecidableEq β]
 
 /-- Explicit Soule--Ash factorial subdivision upper bound `((k + 1)!) ^ dim * cellCount`. -/
 def factorialSubdivBound (dim k cellCount : ℕ) : ℕ := (Nat.factorial (k + 1)) ^ dim * cellCount
+
 /-- Positivity of the local factorial factor `1 ≤ ((k + 1)!) ^ dim` and single-cell bound. -/
 theorem one_le_factorial_pow (dim k : ℕ) :
     1 ≤ (Nat.factorial (k + 1)) ^ dim ∧ 1 ≤ factorialSubdivBound dim k 1 := by
   have hpos := Nat.one_le_pow dim (Nat.factorial (k + 1)) (Nat.factorial_pos (k + 1))
   exact ⟨hpos, by simpa [factorialSubdivBound] using hpos⟩
+
 /-- Monotonicity of `factorialSubdivBound dim k cellCount` in ambient dimension `dim`. -/
 theorem factorialSubdivBound_mono_dim {dim₁ dim₂ : ℕ} (hdim : dim₁ ≤ dim₂) (k cellCount : ℕ) :
     factorialSubdivBound dim₁ k cellCount ≤ factorialSubdivBound dim₂ k cellCount :=
   Nat.mul_le_mul_right cellCount (Nat.pow_le_pow_right (Nat.factorial_pos (k + 1)) hdim)
+
 /-- Exact `k = 0` specialization: `(1!) ^ dim * cellCount = cellCount`. -/
 @[scoped simp] theorem factorialSubdivBound_zero (dim cellCount : ℕ) :
     factorialSubdivBound dim 0 cellCount = cellCount := by simp [factorialSubdivBound]
@@ -962,13 +1010,16 @@ private theorem bsw_gl2_act_vec (g : Matrix.GeneralLinearGroup (Fin 2) ℤ) (x y
 
 /-- Minimal-vector configuration `sqCfg2` of the square lattice $\mathbb{Z}^2$ in `Fin 2 → ℚ`. -/
 def sqCfg2 : Finset (Fin 2 → ℚ) := {![1, 0], ![-1, 0], ![0, 1], ![0, -1]}
+
 /-- Minimal-vector configuration `hexCfg2` of the hexagonal perfect form in `Fin 2 → ℚ`. -/
 def hexCfg2 : Finset (Fin 2 → ℚ) := {![1, 0], ![-1, 0], ![0, 1], ![0, -1], ![1, 1], ![-1, -1]}
 
 /-- Cardinality of `sqCfg2` is `4`. -/
 theorem sqCfg2_card : sqCfg2.card = 4 := by decide
+
 /-- Cardinality of `hexCfg2` is `6`. -/
 theorem hexCfg2_card : hexCfg2.card = 6 := by decide
+
 /-- Strict inclusion `sqCfg2 ⊂ hexCfg2` in the well-rounded poset of `ℚ²`. -/
 theorem sqCfg2_ssubset_hexCfg2 : sqCfg2 ⊂ hexCfg2 := by decide
 
@@ -990,9 +1041,11 @@ theorem isWellRoundedCfg_hexCfg2 : IsWellRoundedCfg ℚ hexCfg2 :=
 
 /-- Canonical `1`-simplex `[sqCfg2, hexCfg2]` of the barycentric spine $W'_2(\mathbb{Q})$. -/
 def w2BaryEdge : List (Finset (Fin 2 → ℚ)) := [sqCfg2, hexCfg2]
+
 /-- `w2BaryEdge` is a strict configuration chain in `Fin 2 → ℚ`. -/
 theorem isStrictCfgChain_w2BaryEdge : IsStrictCfgChain w2BaryEdge :=
   isStrictCfgChain_pair sqCfg2 hexCfg2 sqCfg2_ssubset_hexCfg2
+
 /-- Cardinality profile `[4, 6]` and simplicial dimension `1` of `w2BaryEdge`. -/
 theorem w2BaryEdge_cards_and_dim :
     w2BaryEdge.map Finset.card = [4, 6] ∧ chainDim w2BaryEdge = 1 :=
@@ -1001,6 +1054,7 @@ theorem w2BaryEdge_cards_and_dim :
 /-- Central negation involution `-I₂ ∈ GL₂(ℤ)`. -/
 def negOneGL2 : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
   ⟨Matrix.of ![![-1, 0], ![0, -1]], Matrix.of ![![-1, 0], ![0, -1]], by decide, by decide⟩
+
 /-- Coordinate-swap reflection `[[0, 1], [1, 0]] ∈ GL₂(ℤ)`. -/
 def swapGL2 : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
   ⟨Matrix.of ![![0, 1], ![1, 0]], Matrix.of ![![0, 1], ![1, 0]], by decide, by decide⟩
@@ -1092,10 +1146,13 @@ theorem swapGL2_mem_chainStabilizers_and_sign_one :
 /-- Octahedral minimal-vector configuration `octCfg3` in `Fin 3 → ℚ` of cardinality `6`. -/
 def octCfg3 : Finset (Fin 3 → ℚ) :=
   {![1, 0, 0], ![-1, 0, 0], ![0, 1, 0], ![0, -1, 0], ![0, 0, 1], ![0, 0, -1]}
+
 /-- Intermediate `3`-dimensional configuration `cuboctPartialCfg3` of cardinality `8`. -/
 def cuboctPartialCfg3 : Finset (Fin 3 → ℚ) := octCfg3 ∪ {![1, 1, 0], ![-1, -1, 0]}
+
 /-- Extended `3`-dimensional configuration `cuboctFullCfg3` of cardinality `10`. -/
 def cuboctFullCfg3 : Finset (Fin 3 → ℚ) := cuboctPartialCfg3 ∪ {![0, 1, 1], ![0, -1, -1]}
+
 /-- Explicit `2`-simplex flag `w3BaryTriangle` in `Fin 3 → ℚ` with cardinalities `6 < 8 < 10`. -/
 def w3BaryTriangle : List (Finset (Fin 3 → ℚ)) := [octCfg3, cuboctPartialCfg3, cuboctFullCfg3]
 
@@ -1124,6 +1181,7 @@ theorem isWellRoundedCfg_octCfg3 : IsWellRoundedCfg ℚ octCfg3 := by
 /-- `cuboctPartialCfg3` is a well-rounded configuration in `Fin 3 → ℚ`. -/
 theorem isWellRoundedCfg_cuboctPartialCfg3 : IsWellRoundedCfg ℚ cuboctPartialCfg3 :=
   isWellRoundedCfg_mono isWellRoundedCfg_octCfg3 Finset.subset_union_left (by decide)
+
 /-- `cuboctFullCfg3` is a well-rounded configuration in `Fin 3 → ℚ`. -/
 theorem isWellRoundedCfg_cuboctFullCfg3 : IsWellRoundedCfg ℚ cuboctFullCfg3 :=
   isWellRoundedCfg_mono isWellRoundedCfg_cuboctPartialCfg3 Finset.subset_union_left (by decide)
@@ -1180,8 +1238,10 @@ theorem ground_strictTupleFlags_fin2 :
 
 /-- Opposite-diagonal hexagonal configuration `hexCfg2B` in `Fin 2 → ℚ` of cardinality `6`. -/
 def hexCfg2B : Finset (Fin 2 → ℚ) := {![1, 0], ![-1, 0], ![0, 1], ![0, -1], ![1, -1], ![-1, 1]}
+
 /-- Unsubdivided `1`-cell pairing `[hexCfg2, hexCfg2B]` of equal-cardinality configurations. -/
 def unsubdivHexEdge2 : List (Finset (Fin 2 → ℚ)) := [hexCfg2, hexCfg2B]
+
 /-- Diagonal coordinate reflection `diag(1, -1) ∈ GL₂(ℤ)`. -/
 def diagNegGL2 : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
   ⟨Matrix.of ![![1, 0], ![0, -1]], Matrix.of ![![1, 0], ![0, -1]], by decide, by decide⟩
@@ -1275,6 +1335,7 @@ theorem chainOrientationSign_diagNegGL2_unsubdivHexEdge2 :
 
 /-- Degenerate repeated chain `[sqCfg2, sqCfg2]` of length `2`. -/
 def repeatedSqChain2 : List (Finset (Fin 2 → ℚ)) := [sqCfg2, sqCfg2]
+
 /-- Positive profile of `repeatedSqChain2`: length `2`, cards `[4, 4]`, and swap invariance. -/
 theorem repeatedSqChain2_entries_and_swap :
     repeatedSqChain2.length = 2 ∧ repeatedSqChain2.map Finset.card = [4, 4] ∧
@@ -1285,6 +1346,7 @@ theorem repeatedSqChain2_entries_and_swap :
   fin_cases i
   · simp [repeatedSqChain2]
   · simp [repeatedSqChain2]
+
 /-- **Sharpness 2 (Non-Strict Chain Swap)**: `repeatedSqChain2` fails `IsStrictCfgChain` and
 admits the transposition `Equiv.swap (0 : Fin 2) 1` of sign `-1`. -/
 theorem repeatedSqChain2_swap_sharpness :
@@ -1297,10 +1359,12 @@ theorem repeatedSqChain2_swap_sharpness :
 
 /-- Collinear nonzero configuration `{![1, 0], ![-1, 0]}` in `Fin 2 → ℚ`. -/
 def collinearCfg2 : Finset (Fin 2 → ℚ) := {![1, 0], ![-1, 0]}
+
 /-- `collinearCfg2` has cardinality `2`, is nonempty, and lies inside `sqCfg2`. -/
 theorem collinearCfg2_card_and_subset :
     collinearCfg2.card = 2 ∧ collinearCfg2.Nonempty ∧ collinearCfg2 ⊆ sqCfg2 :=
   ⟨by decide, ⟨![1, 0], by decide⟩, by decide⟩
+
 /-- **Sharpness 3a (Collinear Deficiency in `ℚ²`)**: `collinearCfg2` excludes `0`, yet its
 `ℚ`-span omits `![0, 1]` and fails `IsWellRoundedCfg`. -/
 theorem collinearCfg2_not_wellRounded :
@@ -1326,11 +1390,13 @@ theorem collinearCfg2_not_wellRounded :
 /-- Coplanar `4`-vector configuration `{±e₀, ±e₁}` inside `Fin 3 → ℚ`, whose cardinality `4`
 exceeds the ambient dimension `3` while failing full-dimensional span. -/
 def coplanarCfg3 : Finset (Fin 3 → ℚ) := {![1, 0, 0], ![-1, 0, 0], ![0, 1, 0], ![0, -1, 0]}
+
 /-- `coplanarCfg3` has cardinality `4 ≥ 3`, is nonempty, and lies inside `octCfg3`. -/
 theorem coplanarCfg3_card_and_subset :
     coplanarCfg3.card = 4 ∧ 3 ≤ coplanarCfg3.card ∧
     coplanarCfg3.Nonempty ∧ coplanarCfg3 ⊆ octCfg3 :=
   ⟨by decide, by decide, ⟨![1, 0, 0], by decide⟩, by decide⟩
+
 /-- **Sharpness 3b (Coplanar Deficiency in `ℚ³` Even With `n ≤ card`)**: `coplanarCfg3` excludes
 `0` yet fails `IsWellRoundedCfg` because its `ℚ`-span lies in `x₂ = 0`. -/
 theorem coplanarCfg3_not_wellRounded :
@@ -1357,6 +1423,7 @@ theorem coplanarCfg3_not_wellRounded :
 
 /-- Intermediate `5`-vector well-rounded configuration `midCfg2` in `Fin 2 → ℚ`. -/
 def midCfg2 : Finset (Fin 2 → ℚ) := {![1, 0], ![-1, 0], ![0, 1], ![0, -1], ![1, 1]}
+
 /-- `2`-simplex strict flag `w2FlagChain = [sqCfg2, midCfg2, hexCfg2]` in `Fin 2 → ℚ`. -/
 def w2FlagChain : List (Finset (Fin 2 → ℚ)) := [sqCfg2, midCfg2, hexCfg2]
 

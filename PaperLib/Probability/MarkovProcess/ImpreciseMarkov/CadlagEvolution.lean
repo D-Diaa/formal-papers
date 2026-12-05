@@ -55,21 +55,28 @@ structure IsStochasticCocycle {X : Type*} [Fintype X] [DecidableEq X]
 
 private abbrev DyadicTime : Type :=
   { q : ℝ≥0 // ∃ m k : ℕ, (q : ℝ) = (m : ℝ) * (2⁻¹ : ℝ) ^ k }
+
 private noncomputable def mkDyadic (m k : ℕ) : DyadicTime :=
   ⟨Real.toNNReal ((m : ℝ) * (2⁻¹ : ℝ) ^ k), m, k, Real.coe_toNNReal _ (by positivity)⟩
+
 private lemma coe_mkDyadic (m k : ℕ) : ((mkDyadic m k).1 : ℝ) = (m : ℝ) * (2⁻¹ : ℝ) ^ k :=
   Real.coe_toNNReal _ (by positivity)
+
 private lemma mkDyadic_double (m k : ℕ) : mkDyadic (2 * m) (k + 1) = mkDyadic m k := by
   apply Subtype.ext; apply NNReal.eq; rw [coe_mkDyadic, coe_mkDyadic]; push_cast; ring
+
 private lemma mkDyadic_strictMono (k : ℕ) : StrictMono (fun m : ℕ ↦ mkDyadic m k) := by
   intro a b hab; refine NNReal.coe_lt_coe.mp ?_; rw [coe_mkDyadic, coe_mkDyadic]
   exact mul_lt_mul_of_pos_right (Nat.cast_lt.mpr hab) (by positivity)
+
 private lemma two_pow_mul_inv_pow (m : ℕ) (x : ℝ) : (2 : ℝ) ^ m * x * (2⁻¹ : ℝ) ^ m = x := by
   rw [mul_right_comm, ← mul_pow, mul_inv_cancel₀ two_ne_zero, one_pow, one_mul]
+
 private def cocycleChain {X : Type*} (W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ) :
     ℝ≥0 → X → List (ℝ≥0 × X) → ℝ
   | _, _, [] => 1
   | s, x, (t, y) :: rest => W s t x y * cocycleChain W t y rest
+
 private lemma cocycleChain_nonneg {X : Type*} [Fintype X] [DecidableEq X]
     {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W) :
     ∀ {s : ℝ≥0} {x : X} {ps : List (ℝ≥0 × X)},
@@ -79,6 +86,7 @@ private lemma cocycleChain_nonneg {X : Type*} [Fintype X] [DecidableEq X]
     rw [List.map_cons, List.pairwise_cons] at hp
     exact mul_nonneg ((hW.isStochasticMatrix (hs (t, y) List.mem_cons_self)).nonneg x y)
       (cocycleChain_nonneg hW (fun p hp' ↦ hp.1 p.1 (List.mem_map_of_mem hp')) hp.2)
+
 private lemma sum_cocycleChain_insert {X : Type*} [Fintype X] [DecidableEq X]
     {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W) :
     ∀ {s t₀ : ℝ≥0} {x : X} {ps₁ ps₂ : List (ℝ≥0 × X)},
@@ -96,9 +104,11 @@ private lemma sum_cocycleChain_insert {X : Type*} [Fintype X] [DecidableEq X]
     rw [sum_cocycleChain_insert hW (h₁_t₀ (r, v) List.mem_cons_self)
       (fun p hp ↦ hp₁.1 p.1 (List.mem_map_of_mem hp))
       (fun p hp ↦ h₁_t₀ p (List.mem_cons_of_mem _ hp)) ht₀_₂ hp₁.2]
+
 private lemma finset_sort_pairwise_lt {α : Type*} [LinearOrder α] (I : Finset α) :
     (I.sort (· ≤ ·)).Pairwise (· < ·) :=
   (I.pairwise_sort (· ≤ ·)).imp₂ (fun _ _ hle hne ↦ lt_of_le_of_ne hle hne) (I.sort_nodup (· ≤ ·))
+
 private lemma sort_insert_split {α : Type*} [LinearOrder α] [DecidableEq α] (I : Finset α) {a : α}
     (ha : a ∉ I) :
     ∃ L₁ L₂ : List α, I.sort (· ≤ ·) = L₁ ++ L₂ ∧ (insert a I).sort (· ≤ ·) = L₁ ++ a :: L₂ ∧
@@ -124,11 +134,13 @@ private lemma sort_insert_split {α : Type*} [LinearOrder α] [DecidableEq α] (
     fun x hx ↦ (h1 x hx).le, fun x hx ↦ (h2 x hx).le⟩
   rw [Finset.mem_sort, Finset.mem_insert, ← Finset.mem_sort (r := (· ≤ ·)),
     List.mem_append, List.mem_cons]; change x = a ∨ x ∈ L ↔ _; rw [hmemL]; tauto
+
 private noncomputable def dyadicWeight {X : Type*} [Fintype X] (x₀ : X) (ν₀ : X → ℝ)
     (W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ) (J : Finset DyadicTime) (z : ∀ _ : J, X) : ℝ := by
   classical
   exact ∑ x : X, ν₀ x * cocycleChain W 0 x
     ((J.sort (· ≤ ·)).map fun q ↦ (q.1, if hq : q ∈ J then z ⟨q, hq⟩ else x₀))
+
 private lemma dyadicWeight_nonneg {X : Type*} [Fintype X] [DecidableEq X] {x₀ : X} {ν₀ : X → ℝ}
     (hν_nn : ∀ x, 0 ≤ ν₀ x) {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W)
     (J : Finset DyadicTime) (z : ∀ _ : J, X) : 0 ≤ dyadicWeight x₀ ν₀ W J z := by
@@ -136,6 +148,7 @@ private lemma dyadicWeight_nonneg {X : Type*} [Fintype X] [DecidableEq X] {x₀ 
   refine Finset.sum_nonneg fun x _ ↦ mul_nonneg (hν_nn x) (cocycleChain_nonneg hW
     (fun _ _ ↦ zero_le) ?_)
   rw [List.map_map]; exact (J.pairwise_sort (· ≤ ·)).map _ fun _ _ hab ↦ hab
+
 private lemma sum_dyadicWeight_insert {X : Type*} [Fintype X] [DecidableEq X] (x₀ : X)
     (ν₀ : X → ℝ) {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W)
     (I : Finset DyadicTime) {a : DyadicTime} (ha : a ∉ I) (z₀ : ∀ _ : I, X) :
@@ -179,16 +192,19 @@ private lemma sum_dyadicWeight_insert {X : Type*} [Fintype X] [DecidableEq X] (x
     (by intro p hp; obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp; exact h1 q hq)
     (by intro p hp; obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp; exact h2 q hq) hp₁,
     hI, List.map_append]
+
 private noncomputable def dyadicMarginal {X : Type*} [Fintype X] [MeasurableSpace X]
     (x₀ : X) (ν₀ : X → ℝ) (W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ)
     (J : Finset DyadicTime) : Measure (∀ _ : J, X) :=
   ∑ z : ∀ _ : J, X, ENNReal.ofReal (dyadicWeight x₀ ν₀ W J z) • Measure.dirac z
+
 private lemma finset_sum_measure_apply {ι α : Type*} [MeasurableSpace α] (s : Finset ι)
     (μ : ι → Measure α) (S : Set α) : (∑ i ∈ s, μ i) S = ∑ i ∈ s, μ i S := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, add_apply, Finset.sum_insert ha, ih]
+
 private lemma isProjectiveMeasureFamily_dyadicMarginal {X : Type*} [Fintype X] [DecidableEq X]
     [MeasurableSpace X] (x₀ : X) {ν₀ : X → ℝ} (hν_nn : ∀ x, 0 ≤ ν₀ x)
     {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W) :
@@ -251,6 +267,7 @@ private lemma isProjectiveMeasureFamily_dyadicMarginal {X : Type*} [Fintype X] [
   intro J I hIJ
   rw [hcongr (Finset.union_sdiff_of_subset hIJ).symm hIJ Finset.subset_union_left]
   exact hunion I (J \ I) Finset.disjoint_sdiff
+
 private lemma isProbabilityMeasure_dyadicMarginal {X : Type*} [Fintype X] [DecidableEq X]
     [MeasurableSpace X] (x₀ : X) {ν₀ : X → ℝ} (hν_nn : ∀ x, 0 ≤ ν₀ x)
     (hν_sum : ∑ x, ν₀ x = 1) {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W)
@@ -267,6 +284,7 @@ private lemma isProbabilityMeasure_dyadicMarginal {X : Type*} [Fintype X] [Decid
         (Measurable.of_eval fun q ↦ measurable_pi_apply (⟨q.1, Finset.empty_subset J q.2⟩ : J))
         MeasurableSet.univ]; simp
     rw [← hmap, ← hP, hempty]
+
 private lemma cocycleChain_ofFn {X : Type*} (W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ) :
     ∀ (n : ℕ) (s : ℝ≥0) (x : X) (d : Fin (n + 1) → ℝ≥0) (xs : Fin (n + 1) → X),
       cocycleChain W s x (List.ofFn fun j : Fin (n + 1) ↦ (d j, xs j)) =
@@ -276,6 +294,7 @@ private lemma cocycleChain_ofFn {X : Type*} (W : ℝ≥0 → ℝ≥0 → Matrix 
     rw [List.ofFn_succ, cocycleChain, cocycleChain_ofFn W n (d 0) (xs 0) (fun j ↦ d j.succ)
       (fun j ↦ xs j.succ), Fin.prod_univ_succ]
     simp only [Fin.castSucc_zero, Fin.succ_zero_eq_one]; rfl
+
 private lemma dyadicProjectiveLimit_strictMono_real {X : Type*} [Fintype X] [DecidableEq X]
     [MeasurableSpace X] [DiscreteMeasurableSpace X] (x₀ : X) {ν₀ : X → ℝ} (hν_nn : ∀ x, 0 ≤ ν₀ x)
     (hν_sum : ∑ x, ν₀ x = 1) {W : ℝ≥0 → ℝ≥0 → Matrix X X ℝ} (hW : IsStochasticCocycle W) :
@@ -324,9 +343,11 @@ private lemma dyadicProjectiveLimit_strictMono_real {X : Type*} [Fintype X] [Dec
       fun j : Fin (n + 1) ↦ ((d j).1, xs j) :=
     funext fun j ↦ by simp only [Function.comp_apply, hj_mem j, ↓reduceDIte, hz₀_val]
   rw [hfn]; simp only [cocycleChain_ofFn, ← mul_assoc, ← Finset.sum_mul]
+
 private noncomputable def dyadicJumpCount {X : Type*} [DecidableEq X] (N k : ℕ)
     (Y : DyadicTime → X) : ℕ :=
   ∑ i ∈ Finset.range (N * 2 ^ k), if Y (mkDyadic i k) = Y (mkDyadic (i + 1) k) then 0 else 1
+
 private lemma dyadicJumpCount_mono_level {X : Type*} [DecidableEq X] (N k : ℕ)
     (Y : DyadicTime → X) : dyadicJumpCount N k Y ≤ dyadicJumpCount N (k + 1) Y := by
   have hpair : ∀ (m : ℕ) (f : ℕ → ℕ),
@@ -346,6 +367,7 @@ private lemma dyadicJumpCount_mono_level {X : Type*} [DecidableEq X] (N k : ℕ)
   by_cases h1 : Y (mkDyadic i k) = Y (mkDyadic (i + 1) k) <;>
     by_cases h2 : Y (mkDyadic i k) = Y (mkDyadic (2 * i + 1) (k + 1)) <;>
     by_cases h3 : Y (mkDyadic (2 * i + 1) (k + 1)) = Y (mkDyadic (i + 1) k) <;> simp_all
+
 private lemma measurableSet_dyadicEq {X : Type*} [Finite X] [MeasurableSpace X]
     [DiscreteMeasurableSpace X] (q₁ q₂ : DyadicTime) :
     MeasurableSet {Y : DyadicTime → X | Y q₁ = Y q₂} := by
@@ -358,14 +380,17 @@ private lemma measurableSet_dyadicEq {X : Type*} [Finite X] [MeasurableSpace X]
   rw [heq]; exact Finset.measurableSet_biUnion _ fun x _ ↦
     ((MeasurableSet.singleton x).preimage (measurable_pi_apply q₁)).inter
       ((MeasurableSet.singleton x).preimage (measurable_pi_apply q₂))
+
 private lemma dyadicJumpCount_measurable {X : Type*} [Finite X] [DecidableEq X] [MeasurableSpace X]
     [DiscreteMeasurableSpace X] (N k : ℕ) :
     Measurable (fun Y : DyadicTime → X ↦ (dyadicJumpCount N k Y : ℝ≥0∞)) :=
   measurable_from_top.comp (Finset.measurable_sum _ fun i _ ↦
     Measurable.ite (measurableSet_dyadicEq (mkDyadic i k) (mkDyadic (i + 1) k))
       measurable_const measurable_const)
+
 private def goodDyadicEvent {X : Type*} [DecidableEq X] : Set (DyadicTime → X) :=
   {Y | ∀ N : ℕ, ∃ M : ℕ, ∀ k : ℕ, dyadicJumpCount N k Y ≤ M}
+
 private lemma measurableSet_goodDyadicEvent {X : Type*} [Finite X] [DecidableEq X]
     [MeasurableSpace X] [DiscreteMeasurableSpace X] :
     MeasurableSet (goodDyadicEvent (X := X)) := by
@@ -374,11 +399,13 @@ private lemma measurableSet_goodDyadicEvent {X : Type*} [Finite X] [DecidableEq 
     ext Y; simp [goodDyadicEvent]
   rw [heq]; exact MeasurableSet.iInter fun N ↦ MeasurableSet.iUnion fun M ↦ MeasurableSet.iInter
     fun k ↦ measurableSet_le (dyadicJumpCount_measurable N k) measurable_const
+
 private lemma two_pow_sub_mul_inv_pow {a b : ℕ} (hab : a ≤ b) :
     (2 : ℝ) ^ (b - a) * (2⁻¹ : ℝ) ^ b = (2⁻¹ : ℝ) ^ a := by
   let d : ℕ := b - a; have hb : b = d + a := (Nat.sub_add_cancel hab).symm
   change (2 : ℝ) ^ d * (2⁻¹ : ℝ) ^ b = (2⁻¹ : ℝ) ^ a
   rw [hb, pow_add, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ two_ne_zero, one_pow, one_mul]
+
 private lemma no_alternating_dyadic_chain {X : Type*} [DecidableEq X] {Y : DyadicTime → X}
     {N M : ℕ} (hM : ∀ k : ℕ, dyadicJumpCount N k Y ≤ M)
     (q : Fin (M + 2) → DyadicTime) (hq_mono : StrictMono q)
@@ -445,14 +472,17 @@ private lemma no_alternating_dyadic_chain {X : Type*} [DecidableEq X] {Y : Dyadi
   have hcard_eq : S_jump.card = dyadicJumpCount N K Y := by
     simp [S_jump, dyadicJumpCount, Finset.card_filter]
   exact (Nat.lt_succ_self M).not_ge (hcard_le.trans (hcard_eq ▸ hM K))
+
 private noncomputable def dyadicRightApprox (m : ℕ) (t : ℝ≥0) : DyadicTime :=
   mkDyadic (⌊(2 : ℝ) ^ m * (t : ℝ)⌋₊ + 1) m
+
 private lemma dyadicRightApprox_gt (m : ℕ) (t : ℝ≥0) : t < (dyadicRightApprox m t).1 := by
   rw [← NNReal.coe_lt_coe, dyadicRightApprox, coe_mkDyadic]
   have hlt : (2 : ℝ) ^ m * (t : ℝ) < ((⌊(2 : ℝ) ^ m * (t : ℝ)⌋₊ + 1 : ℕ) : ℝ) := by
     push_cast; exact Nat.lt_floor_add_one _
   have hm := mul_lt_mul_of_pos_right hlt (show 0 < (2⁻¹ : ℝ) ^ m by positivity)
   rwa [two_pow_mul_inv_pow] at hm
+
 private lemma dyadicRightApprox_le (m : ℕ) (t : ℝ≥0) :
     ((dyadicRightApprox m t).1 : ℝ) ≤ (t : ℝ) + (2⁻¹ : ℝ) ^ m := by
   rw [dyadicRightApprox, coe_mkDyadic]
@@ -461,6 +491,7 @@ private lemma dyadicRightApprox_le (m : ℕ) (t : ℝ≥0) :
     (by push_cast; linarith : ((⌊(2 : ℝ) ^ m * (t : ℝ)⌋₊ + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ m * (t : ℝ) + 1)
     (show 0 ≤ (2⁻¹ : ℝ) ^ m by positivity)
   rwa [add_mul, one_mul, two_pow_mul_inv_pow] at hm
+
 private lemma goodDyadic_right_const {X : Type*} [DecidableEq X] {Y : DyadicTime → X}
     (hY : Y ∈ goodDyadicEvent) (t : ℝ≥0) :
     ∃ δ : ℝ≥0, 0 < δ ∧ ∃ x : X, ∀ q : DyadicTime, t < q.1 → q.1 < t + δ → Y q = x := by
@@ -489,6 +520,7 @@ private lemma goodDyadic_right_const {X : Type*} [DecidableEq X] {Y : DyadicTime
       have hsub : M + 1 - r.castSucc.1 = (M + 1 - r.succ.1) + 1 := by
         simp [Fin.val_castSucc, Fin.val_succ]; omega
       rw [hsub]; exact hseq_neq _)
+
 private lemma goodDyadic_left_const {X : Type*} [DecidableEq X] {Y : DyadicTime → X}
     (hY : Y ∈ goodDyadicEvent) {t : ℝ≥0} (ht : 0 < t) :
     ∃ δ : ℝ≥0, 0 < δ ∧ δ ≤ t ∧ ∃ x : X, ∀ q : DyadicTime, t - δ < q.1 → q.1 < t → Y q = x := by
@@ -511,12 +543,14 @@ private lemma goodDyadic_left_const {X : Type*} [DecidableEq X] {Y : DyadicTime 
   exact no_alternating_dyadic_chain hM (fun r ↦ (seq r.1).1)
     (fun _ _ hr ↦ hseq_mono hr) (fun r ↦ (seq r.1).2.le.trans ht_le)
     (fun r ↦ by simpa [Fin.val_castSucc, Fin.val_succ] using hseq_neq r.1)
+
 private noncomputable def cadlagMod {X : Type*} [DecidableEq X] (x₀ : X) (Y : DyadicTime → X)
     (t : ℝ≥0) : X := by
   classical
   exact if Y ∈ goodDyadicEvent then
     (if h : ∃ x : X, ∀ᶠ m in atTop, Y (dyadicRightApprox m t) = x then Classical.choose h else x₀)
   else x₀
+
 private lemma cadlagMod_eq_of_eventually {X : Type*} [DecidableEq X] (x₀ : X) {Y : DyadicTime → X}
     (hY : Y ∈ goodDyadicEvent) {t : ℝ≥0} {x : X}
     (hev : ∀ᶠ m in atTop, Y (dyadicRightApprox m t) = x) : cadlagMod x₀ Y t = x := by
@@ -524,12 +558,14 @@ private lemma cadlagMod_eq_of_eventually {X : Type*} [DecidableEq X] (x₀ : X) 
   have hex : ∃ z : X, ∀ᶠ m in atTop, Y (dyadicRightApprox m t) = z := ⟨x, hev⟩
   simp only [cadlagMod, hY, ↓reduceIte, hex, ↓reduceDIte]
   obtain ⟨m, hm⟩ := (Classical.choose_spec hex).and hev |>.exists; exact hm.1.symm.trans hm.2
+
 private lemma eventually_dyadicRightApprox_lt {s b : ℝ≥0} (hsb : s < b) :
     ∀ᶠ m in atTop, (dyadicRightApprox m s).1 < b := by
   have hpos : 0 < (b : ℝ) - (s : ℝ) := sub_pos.mpr (NNReal.coe_lt_coe.mpr hsb)
   filter_upwards [(tendsto_order.mp (tendsto_pow_atTop_nhds_zero_of_lt_one
     (by positivity : (0 : ℝ) ≤ 2⁻¹) (by norm_num))).2 _ hpos] with m hm
   exact NNReal.coe_lt_coe.mp ((dyadicRightApprox_le m s).trans_lt (by linarith))
+
 private lemma isCadlag_cadlagMod {X : Type*} [DecidableEq X] [TopologicalSpace X] (x₀ : X)
     (Y : DyadicTime → X) : IsCadlag (cadlagMod x₀ Y) := by
   classical
@@ -555,6 +591,7 @@ private lemma isCadlag_cadlagMod {X : Type*} [DecidableEq X] [TopologicalSpace X
           fun m hm ↦ hxL _ (lt_trans hs.1 (dyadicRightApprox_gt m s)) hm)).symm
   · have hconst : cadlagMod x₀ Y = fun _ ↦ x₀ := by ext t; simp [cadlagMod, hY]
     rw [hconst]; exact ⟨fun _ ↦ continuousWithinAt_const, fun _ ↦ ⟨x₀, tendsto_const_nhds⟩⟩
+
 private lemma measurable_cadlagMod {X : Type*} [Finite X] [DecidableEq X] [TopologicalSpace X]
     [MeasurableSpace X] [DiscreteMeasurableSpace X] (x₀ : X) :
     Measurable (fun Y : DyadicTime → X ↦
@@ -1006,6 +1043,7 @@ theorem isStochasticCocycle_exp_flipGeneratorFinTwo :
     IsStochasticCocycle
       (fun s t : ℝ≥0 ↦ NormedSpace.exp (((t : ℝ) - (s : ℝ)) • Matrix.flipGeneratorFinTwo)) :=
   isStochasticCocycle_exp_generator Matrix.isMarkovGenerator_flipGeneratorFinTwo
+
 /-- Non-vacuity witness for `exists_cadlag_measure_exp_generator` on `Fin 2`: starting at `0`, the
 càdlàg path law of `Matrix.flipGeneratorFinTwo` assigns strictly positive probability to
 `{ω | ω 0 = 0 ∧ ω 1 = 1}`. -/
@@ -1042,10 +1080,12 @@ theorem exists_cadlag_measure_flipGeneratorFinTwo :
   have hterm : 0 < Real.exp (-(1 * 1)) * ((1 * 1) / ((1 : ℕ).factorial : ℝ)) *
       swapMatrixFinTwo 0 1 := by simp [swapMatrixFinTwo_apply, Real.exp_pos]
   exact hterm.trans_le hle
+
 /-- Discontinuous rank-one projection cocycle on `Fin 2`: identity at `s = t` and projection onto
 state `0` for `s ≠ t`. -/
 noncomputable def discontinuousProjCocycleFinTwo (s t : ℝ≥0) : Matrix (Fin 2) (Fin 2) ℝ :=
   if s = t then 1 else Matrix.of fun _ j ↦ if j = 0 then 1 else 0
+
 /-- Sharpness of continuity and linear holding bounds in `IsStochasticCocycle`:
 `discontinuousProjCocycleFinTwo` satisfies `W s s = 1`, row-stochasticity, and `W r s * W s t =
 W r t` for all `r ≤ s ≤ t`, yet fails `IsStochasticCocycle`. -/

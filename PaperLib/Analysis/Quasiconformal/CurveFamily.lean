@@ -45,18 +45,23 @@ variable {X : Type*}
 
 /-- The affine reparameterization $\gamma_{[a, b]}(t) = \gamma((1 - t)a + tb)$ via `lineMap`. -/
 noncomputable def affineSubcurve (γ : ℝ → X) (a b t : ℝ) : X := γ (AffineMap.lineMap a b t)
+
 /-- Pointwise evaluation of `Metric.affineSubcurve`. -/
 @[simp, grind =] lemma affineSubcurve_apply (γ : ℝ → X) (a b t : ℝ) :
     affineSubcurve γ a b t = γ (AffineMap.lineMap a b t) := rfl
+
 /-- The affine subcurve on $[0, 1]$ recovers $\gamma$. -/
 @[simp] lemma affineSubcurve_zero_one (γ : ℝ → X) : affineSubcurve γ 0 1 = γ := by
   ext t; simp [AffineMap.lineMap_apply_ring']
+
 /-- A degenerate affine subcurve with equal endpoints is constant at $\gamma(a)$. -/
 @[simp] lemma affineSubcurve_same (γ : ℝ → X) (a : ℝ) : affineSubcurve γ a a = fun _ ↦ γ a := by
   ext t; simp
+
 /-- Orientation reversal via $a = 1, b = 0$ satisfies $\gamma_{[1, 0]}(t) = \gamma(1 - t)$. -/
 lemma affineSubcurve_one_zero (γ : ℝ → X) (t : ℝ) : affineSubcurve γ 1 0 t = γ (1 - t) :=
   congrArg γ (by simp [AffineMap.lineMap_apply_ring']; ring)
+
 /-- Iterated affine subcurves compose via `AffineMap.lineMap` on the endpoint parameters. -/
 lemma affineSubcurve_affineSubcurve (γ : ℝ → X) (a₁ b₁ a₂ b₂ : ℝ) :
     affineSubcurve (affineSubcurve γ a₁ b₁) a₂ b₂ =
@@ -66,16 +71,20 @@ lemma affineSubcurve_affineSubcurve (γ : ℝ → X) (a₁ b₁ a₂ b₂ : ℝ)
 /-- Curve family minorization ($\Gamma_1 > \Gamma_2$) via affine subcurves on $[0, 1]$. -/
 def CurveFamilyMinorized (Γ₁ Γ₂ : Set (ℝ → X)) : Prop :=
   ∀ γ ∈ Γ₁, ∃ a ∈ Icc (0 : ℝ) 1, ∃ b ∈ Icc (0 : ℝ) 1, affineSubcurve γ a b ∈ Γ₂
+
 /-- Definitional equation for `Metric.CurveFamilyMinorized`. -/
 lemma curveFamilyMinorized_def (Γ₁ Γ₂ : Set (ℝ → X)) : CurveFamilyMinorized Γ₁ Γ₂ =
     ∀ γ ∈ Γ₁, ∃ a ∈ Icc (0 : ℝ) 1, ∃ b ∈ Icc (0 : ℝ) 1, affineSubcurve γ a b ∈ Γ₂ := rfl
+
 /-- Characterization of `Metric.CurveFamilyMinorized`. -/
 @[simp, grind =] lemma curveFamilyMinorized_iff {Γ₁ Γ₂ : Set (ℝ → X)} :
     CurveFamilyMinorized Γ₁ Γ₂ ↔
       ∀ γ ∈ Γ₁, ∃ a ∈ Icc (0 : ℝ) 1, ∃ b ∈ Icc (0 : ℝ) 1, affineSubcurve γ a b ∈ Γ₂ := Iff.rfl
+
 /-- Curve family minorization is reflexive. -/
 lemma CurveFamilyMinorized.refl (Γ : Set (ℝ → X)) : CurveFamilyMinorized Γ Γ := fun γ hγ ↦
   ⟨0, ⟨le_rfl, zero_le_one⟩, 1, ⟨zero_le_one, le_rfl⟩, (affineSubcurve_zero_one γ).symm ▸ hγ⟩
+
 /-- Curve family minorization is transitive. -/
 lemma CurveFamilyMinorized.trans {Γ₁ Γ₂ Γ₃ : Set (ℝ → X)} (h₁₂ : CurveFamilyMinorized Γ₁ Γ₂)
     (h₂₃ : CurveFamilyMinorized Γ₂ Γ₃) : CurveFamilyMinorized Γ₁ Γ₃ := fun γ hγ ↦ by
@@ -84,6 +93,7 @@ lemma CurveFamilyMinorized.trans {Γ₁ Γ₂ Γ₃ : Set (ℝ → X)} (h₁₂ 
   rw [affineSubcurve_affineSubcurve] at hsub₂
   exact ⟨AffineMap.lineMap a₁ b₁ a₂, (convex_Icc (0 : ℝ) 1).lineMap_mem ha₁ hb₁ ha₂,
     AffineMap.lineMap a₁ b₁ b₂, (convex_Icc (0 : ℝ) 1).lineMap_mem ha₁ hb₁ hb₂, hsub₂⟩
+
 /-- Every subset $\Gamma_1 \subseteq \Gamma_2$ is minorized by $\Gamma_2$. -/
 lemma curveFamilyMinorized_of_subset {Γ₁ Γ₂ : Set (ℝ → X)} (h : Γ₁ ⊆ Γ₂) :
     CurveFamilyMinorized Γ₁ Γ₂ := fun γ hγ ↦
@@ -96,22 +106,27 @@ variable {X : Type*} [TopologicalSpace X]
 /-- The family $\Gamma(E, F, D)$ of curves continuous on $[0, 1]$ joining $E$ to $F$ inside $D$. -/
 def connectingCurves (E F D : Set X) : Set (ℝ → X) :=
   {γ | ContinuousOn γ (Icc 0 1) ∧ γ 0 ∈ E ∧ γ 1 ∈ F ∧ ∀ t ∈ Ioo (0 : ℝ) 1, γ t ∈ D}
+
 /-- Definitional equation for `Metric.connectingCurves`. -/
 lemma connectingCurves_def (E F D : Set X) : connectingCurves E F D =
     {γ | ContinuousOn γ (Icc 0 1) ∧ γ 0 ∈ E ∧ γ 1 ∈ F ∧ ∀ t ∈ Ioo (0 : ℝ) 1, γ t ∈ D} := rfl
+
 /-- Membership characterization for `Metric.connectingCurves`. -/
 @[simp, grind =] lemma mem_connectingCurves_iff {E F D : Set X} {γ : ℝ → X} :
     γ ∈ connectingCurves E F D ↔
       ContinuousOn γ (Icc 0 1) ∧ γ 0 ∈ E ∧ γ 1 ∈ F ∧ ∀ t ∈ Ioo (0 : ℝ) 1, γ t ∈ D := Iff.rfl
+
 /-- Inclusion monotonicity of `Metric.connectingCurves` in all three set arguments. -/
 lemma connectingCurves_mono {E₁ E₂ F₁ F₂ D₁ D₂ : Set X} (hE : E₁ ⊆ E₂) (hF : F₁ ⊆ F₂)
     (hD : D₁ ⊆ D₂) : connectingCurves E₁ F₁ D₁ ⊆ connectingCurves E₂ F₂ D₂ :=
   fun _ ⟨hc, h0, h1, hint⟩ ↦ ⟨hc, hE h0, hF h1, fun t ht ↦ hD (hint t ht)⟩
+
 /-- Enlarging $E, F, D$ minorizes $\Gamma(E_1, F_1, D_1)$ by $\Gamma(E_2, F_2, D_2)$. -/
 theorem curveFamilyMinorized_connectingCurves_mono {E₁ E₂ F₁ F₂ D₁ D₂ : Set X} (hE : E₁ ⊆ E₂)
     (hF : F₁ ⊆ F₂) (hD : D₁ ⊆ D₂) :
     CurveFamilyMinorized (connectingCurves E₁ F₁ D₁) (connectingCurves E₂ F₂ D₂) :=
   curveFamilyMinorized_of_subset (connectingCurves_mono hE hF hD)
+
 /-- Reversing orientation via $a = 1, b = 0$ minorizes $\Gamma(E, F, D)$ by $\Gamma(F, E, D)$. -/
 theorem curveFamilyMinorized_connectingCurves_symm (E F D : Set X) :
     CurveFamilyMinorized (connectingCurves E F D) (connectingCurves F E D) :=
@@ -158,20 +173,25 @@ theorem curveFamilyMinorized_connectingCurves_exit {E F D A : Set X} (hA : IsOpe
   (curveFamilyMinorized_connectingCurves_symm E F D).trans <|
     (curveFamilyMinorized_connectingCurves_entrance hA hFA hEA).trans <|
       curveFamilyMinorized_connectingCurves_symm (frontier A) E (A ∩ D)
+
 /-- On $\mathbb{R}$, the identity map belongs to $\Gamma(\{0\}, \{1\}, (0, 1))$. -/
 theorem id_mem_connectingCurves_zero_one :
     (id : ℝ → ℝ) ∈ connectingCurves {(0 : ℝ)} {1} (Ioo 0 1) :=
   ⟨continuous_id.continuousOn, rfl, rfl, fun _ ht ↦ ht⟩
+
 /-- On $\mathbb{R}$, the constant curve $0$ does not belong to $\Gamma(\{0\}, \{1\}, (0, 1))$. -/
 theorem const_zero_not_mem_connectingCurves_zero_one :
     (fun _ : ℝ ↦ (0 : ℝ)) ∉ connectingCurves {(0 : ℝ)} {1} (Ioo 0 1) := fun h ↦ zero_ne_one h.2.2.1
+
 /-- Nontrivial positive witness on $\mathbb{R}$ for `Metric.connectingCurves`. -/
 theorem exists_mem_connectingCurves_real :
     ∃ γ, γ ∈ connectingCurves {(0 : ℝ)} {1} (Ioo 0 1) := ⟨id, id_mem_connectingCurves_zero_one⟩
+
 /-- Nontrivial negative witness on $\mathbb{R}$ for `Metric.connectingCurves`. -/
 theorem exists_not_mem_connectingCurves_real :
     ∃ γ, γ ∉ connectingCurves {(0 : ℝ)} {1} (Ioo 0 1) :=
   ⟨fun _ ↦ 0, const_zero_not_mem_connectingCurves_zero_one⟩
+
 /-- On $\mathbb{R}$, $\Gamma(\{0\}, \{1\}, (0, 1)) > \Gamma(\{1/2\}, \{1\}, (1/2, 1))$. -/
 theorem curveFamilyMinorized_zero_one_half_one :
     CurveFamilyMinorized (connectingCurves {(0 : ℝ)} {1} (Ioo 0 1))
@@ -183,6 +203,7 @@ theorem curveFamilyMinorized_zero_one_half_one :
     ext x; simp only [mem_inter_iff, mem_Ioi, mem_Ioo]
     exact ⟨fun ⟨h1, _, h2⟩ ↦ ⟨h1, h2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, by linarith, h2⟩⟩
   rwa [frontier_Ioi, hinter] at hent
+
 /-- On $\mathbb{R}$, $\Gamma(\{1/2\}, \{1\}, (1/2, 1)) \not> \Gamma(\{0\}, \{1\}, (0, 1))$. -/
 theorem not_curveFamilyMinorized_half_one_zero_one :
     ¬ CurveFamilyMinorized (connectingCurves {(1 / 2 : ℝ)} {1} (Ioo (1 / 2) 1))
@@ -194,6 +215,7 @@ theorem not_curveFamilyMinorized_half_one_zero_one :
   rintro hmin; obtain ⟨a, ha, _, _, hsub⟩ := hmin η hη
   have ha0 : (1 + a) / 2 = 0 := by simpa [η] using hsub.2.1
   linarith [ha.1]
+
 /-- Nontrivial positive witness on $\mathbb{R}$ for `Metric.CurveFamilyMinorized`. -/
 theorem exists_curveFamilyMinorized_real :
     ∃ Γ₁ Γ₂ : Set (ℝ → ℝ), Γ₁.Nonempty ∧ Γ₁ ≠ Γ₂ ∧ CurveFamilyMinorized Γ₁ Γ₂ :=
@@ -201,6 +223,7 @@ theorem exists_curveFamilyMinorized_real :
     ⟨id, id_mem_connectingCurves_zero_one⟩, fun heq ↦ by
       have h0 := (heq ▸ id_mem_connectingCurves_zero_one).2.1; norm_num [mem_singleton_iff] at h0,
     curveFamilyMinorized_zero_one_half_one⟩
+
 /-- Nontrivial negative witness on $\mathbb{R}$ for `Metric.CurveFamilyMinorized`. -/
 theorem exists_not_curveFamilyMinorized_real :
     ∃ Γ₁ Γ₂ : Set (ℝ → ℝ), Γ₁.Nonempty ∧ Γ₂.Nonempty ∧ ¬ CurveFamilyMinorized Γ₁ Γ₂ :=
@@ -217,12 +240,15 @@ variable {X : Type*} [PseudoEMetricSpace X] {γ : ℝ → X}
 variation on $[0, 1]$. -/
 def IsRectifiableCurve (γ : ℝ → X) : Prop :=
   ContinuousOn γ (Icc 0 1) ∧ BoundedVariationOn γ (Icc 0 1)
+
 /-- Definitional equation for `Metric.IsRectifiableCurve`. -/
 lemma isRectifiableCurve_def (γ : ℝ → X) :
     IsRectifiableCurve γ = (ContinuousOn γ (Icc 0 1) ∧ BoundedVariationOn γ (Icc 0 1)) := rfl
+
 /-- Characterization of `Metric.IsRectifiableCurve`. -/
 @[simp, grind =] lemma isRectifiableCurve_iff :
     IsRectifiableCurve γ ↔ ContinuousOn γ (Icc 0 1) ∧ BoundedVariationOn γ (Icc 0 1) := Iff.rfl
+
 /-- Rectifiability on $[0, 1]$ depends only on the values of $\gamma$ on $[0, 1]$. -/
 theorem isRectifiableCurve_congr {γ₁ γ₂ : ℝ → X} (heq : EqOn γ₁ γ₂ (Icc 0 1)) :
     IsRectifiableCurve γ₁ ↔ IsRectifiableCurve γ₂ := by
@@ -230,15 +256,18 @@ theorem isRectifiableCurve_congr {γ₁ γ₂ : ℝ → X} (heq : EqOn γ₁ γ�
   refine ⟨fun ⟨hc, hbv⟩ ↦ ⟨hc.congr heq.symm, ?_⟩, fun ⟨hc, hbv⟩ ↦ ⟨hc.congr heq, ?_⟩⟩
   · rwa [BoundedVariationOn, ← eVariationOn.eq_of_eqOn heq]
   · rwa [BoundedVariationOn, eVariationOn.eq_of_eqOn heq]
+
 /-- Cumulative variation $t \mapsto V_{[0, t]}(\gamma)$ is monotone nondecreasing on $[0, 1]$. -/
 theorem IsRectifiableCurve.monotoneOn_variationOnFromTo (hγ : IsRectifiableCurve γ) :
     MonotoneOn (variationOnFromTo γ (Icc 0 1) 0) (Icc 0 1) :=
   variationOnFromTo.monotoneOn hγ.2.locallyBoundedVariationOn ⟨le_rfl, zero_le_one⟩
+
 /-- Cumulative variation $t \mapsto V_{[0, t]}(\gamma)$ is continuous on $[0, 1]$. -/
 theorem IsRectifiableCurve.continuousOn_variationOnFromTo (hγ : IsRectifiableCurve γ) :
     ContinuousOn (variationOnFromTo γ (Icc 0 1) 0) (Icc 0 1) :=
   fun t ht ↦ (hγ.2.locallyBoundedVariationOn.continuousWithinAt_variationOnFromTo_iff
     ⟨le_rfl, zero_le_one⟩ ht).mpr (hγ.1 t ht)
+
 /-- Composing a rectifiable curve with a continuous monotone self-map of $[0, 1]$ is rectifiable. -/
 theorem IsRectifiableCurve.comp_monotoneOn (hγ : IsRectifiableCurve γ) {ψ : ℝ → ℝ}
     (hψ : ContinuousOn ψ (Icc 0 1)) (hψm : MonotoneOn ψ (Icc 0 1))
@@ -246,6 +275,7 @@ theorem IsRectifiableCurve.comp_monotoneOn (hγ : IsRectifiableCurve γ) {ψ : �
   ⟨hγ.1.comp hψ hmaps, by
     rw [BoundedVariationOn, eVariationOn.comp_eq_of_monotoneOn γ ψ hψm]
     exact ne_top_of_le_ne_top hγ.2 (eVariationOn.mono γ hmaps.image_subset)⟩
+
 /-- Composing a rectifiable curve with a continuous antitone self-map of $[0, 1]$ is rectifiable. -/
 theorem IsRectifiableCurve.comp_antitoneOn (hγ : IsRectifiableCurve γ) {ψ : ℝ → ℝ}
     (hψ : ContinuousOn ψ (Icc 0 1)) (hψm : AntitoneOn ψ (Icc 0 1))
@@ -286,15 +316,18 @@ theorem IsRectifiableCurve.affineSubcurve (hγ : IsRectifiableCurve γ) {a b : �
       ((convex_Icc (0 : ℝ) 1).mapsTo_lineMap ha hb), by
     rw [BoundedVariationOn, eVariationOn_affineSubcurve_eq]
     exact ne_top_of_le_ne_top hγ.2 (eVariationOn.mono γ (uIcc_subset_Icc ha hb))⟩
+
 /-- The identity map on $\mathbb{R}$ is a rectifiable curve on $[0, 1]$. -/
 theorem isRectifiableCurve_id_real : IsRectifiableCurve (id : ℝ → ℝ) :=
   ⟨continuous_id.continuousOn, by
     simpa only [uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1)] using
       (LipschitzWith.id.lipschitzOnWith.absolutelyContinuousOnInterval (a := 0)
         (b := 1)).boundedVariationOn⟩
+
 /-- Nontrivial positive witness on $\mathbb{R}$ for `Metric.IsRectifiableCurve`. -/
 theorem exists_isRectifiableCurve_real : ∃ γ : ℝ → ℝ, IsRectifiableCurve γ :=
   ⟨id, isRectifiableCurve_id_real⟩
+
 /-- Nontrivial negative witness on $\mathbb{R}$ for `Metric.IsRectifiableCurve`. -/
 theorem exists_not_isRectifiableCurve_real : ∃ γ : ℝ → ℝ, ¬ IsRectifiableCurve γ := by
   let γ₀ : ℝ → ℝ := Set.indicator {(1 : ℝ)} (fun _ ↦ (1 : ℝ)); refine ⟨γ₀, fun ⟨hcont, _⟩ ↦ ?_⟩
@@ -310,27 +343,32 @@ variable {X : Type*} [MetricSpace X] {γ : ℝ → X}
 theorem IsRectifiableCurve.image_variationOnFromTo_Icc (hγ : IsRectifiableCurve γ) :
     variationOnFromTo γ (Icc 0 1) 0 '' Icc 0 1 = Icc 0 (eVariationOn γ (Icc 0 1)).toReal :=
   hγ.2.image_variationOnFromTo_Icc hγ.1 zero_le_one
+
 /-- Uniqueness of arc-length factorization on $[0, \ell(\gamma)]$. -/
 theorem IsRectifiableCurve.eqOn_naturalParameterization {g : ℝ → X} (hγ : IsRectifiableCurve γ)
     (hg : EqOn (g ∘ variationOnFromTo γ (Icc 0 1) 0) γ (Icc 0 1)) :
     EqOn g (naturalParameterization γ (Icc 0 1) 0) (Icc 0 (eVariationOn γ (Icc 0 1)).toReal) :=
   hγ.2.eqOn_naturalParameterization hγ.1 zero_le_one hg
+
 /-- Evaluating the natural parameterization at $V_{[0, t]}(\gamma)$ ($t \in [0, 1]$) gives
 $\gamma(t)$. -/
 theorem IsRectifiableCurve.naturalParameterization_variationOnFromTo (hγ : IsRectifiableCurve γ)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     naturalParameterization γ (Icc 0 1) 0 (variationOnFromTo γ (Icc 0 1) 0 t) = γ t :=
   hγ.2.locallyBoundedVariationOn.naturalParameterization_variationOnFromTo ⟨le_rfl, zero_le_one⟩ ht
+
 /-- The natural parameterization of a rectifiable curve has unit speed on $[0, \ell(\gamma)]$. -/
 theorem IsRectifiableCurve.hasUnitSpeedOn_naturalParameterization (hγ : IsRectifiableCurve γ) :
     HasUnitSpeedOn (naturalParameterization γ (Icc 0 1) 0)
       (Icc 0 (eVariationOn γ (Icc 0 1)).toReal) :=
   hγ.2.hasUnitSpeedOn_naturalParameterization hγ.1 zero_le_one
+
 /-- The natural parameterization of a rectifiable curve is $1$-Lipschitz on $[0, \ell(\gamma)]$. -/
 theorem IsRectifiableCurve.lipschitzOnWith_naturalParameterization (hγ : IsRectifiableCurve γ) :
     LipschitzOnWith 1 (naturalParameterization γ (Icc 0 1) 0)
       (Icc 0 (eVariationOn γ (Icc 0 1)).toReal) :=
   hγ.hasUnitSpeedOn_naturalParameterization.lipschitzOnWith
+
 /-- Every $s \in (0, \ell(\gamma))$ has an interior preimage $t \in (0, 1)$ with
 $\gamma^\circ(s) = \gamma(t)$. -/
 theorem IsRectifiableCurve.exists_mem_Ioo_naturalParameterization_eq (hγ : IsRectifiableCurve γ)
@@ -367,11 +405,13 @@ noncomputable def curveELIntegral (ρ : X → ℝ≥0∞) (γ : ℝ → X) : ℝ
   @ite _ (Metric.IsRectifiableCurve γ) (Classical.propDecidable _)
     (∫⁻ s in Icc (0 : ℝ) (eVariationOn γ (Icc 0 1)).toReal,
       ρ (naturalParameterization γ (Icc 0 1) 0 s)) 0
+
 /-- Definitional equation for `MeasureTheory.curveELIntegral`. -/
 lemma curveELIntegral_def (ρ : X → ℝ≥0∞) (γ : ℝ → X) :
     curveELIntegral ρ γ = @ite _ (Metric.IsRectifiableCurve γ) (Classical.propDecidable _)
       (∫⁻ s in Icc (0 : ℝ) (eVariationOn γ (Icc 0 1)).toReal,
         ρ (naturalParameterization γ (Icc 0 1) 0 s)) 0 := rfl
+
 /-- Along a rectifiable curve, `curveELIntegral` integrates $\rho \circ \gamma^\circ$ over
 $[0, \ell(\gamma)]$. -/
 theorem curveELIntegral_of_isRectifiableCurve {γ : ℝ → X} (hγ : Metric.IsRectifiableCurve γ)
@@ -379,16 +419,19 @@ theorem curveELIntegral_of_isRectifiableCurve {γ : ℝ → X} (hγ : Metric.IsR
       ∫⁻ s in Icc (0 : ℝ) (eVariationOn γ (Icc 0 1)).toReal,
         ρ (naturalParameterization γ (Icc 0 1) 0 s) :=
   ite_eq_left (h := Classical.propDecidable _) hγ
+
 /-- Dot-notation alias for `MeasureTheory.curveELIntegral_of_isRectifiableCurve`. -/
 theorem _root_.Metric.IsRectifiableCurve.curveELIntegral_eq (hγ : IsRectifiableCurve γ)
     (ρ : X → ℝ≥0∞) : curveELIntegral ρ γ =
       ∫⁻ s in Icc (0 : ℝ) (eVariationOn γ (Icc 0 1)).toReal,
         ρ (naturalParameterization γ (Icc 0 1) 0 s) :=
   curveELIntegral_of_isRectifiableCurve hγ ρ
+
 /-- Along a non-rectifiable curve on $[0, 1]$, `MeasureTheory.curveELIntegral` vanishes. -/
 @[grind =] theorem curveELIntegral_of_not_isRectifiableCurve {γ : ℝ → X}
     (hγ : ¬ Metric.IsRectifiableCurve γ) (ρ : X → ℝ≥0∞) : curveELIntegral ρ γ = 0 :=
   ite_eq_right (h := Classical.propDecidable _) hγ
+
 /-- `MeasureTheory.curveELIntegral` depends only on the values of $\gamma$ on $[0, 1]$. -/
 theorem curveELIntegral_congr (ρ : X → ℝ≥0∞) {γ₁ γ₂ : ℝ → X} (heq : EqOn γ₁ γ₂ (Icc 0 1)) :
     curveELIntegral ρ γ₁ = curveELIntegral ρ γ₂ := by
@@ -408,6 +451,7 @@ theorem curveELIntegral_congr (ρ : X → ℝ≥0∞) {γ₁ γ₂ : ℝ → X} 
   · have hγ₂ : ¬ IsRectifiableCurve γ₂ := fun h ↦ hγ₁ ((isRectifiableCurve_congr heq).mpr h)
     rw [curveELIntegral_of_not_isRectifiableCurve hγ₁,
       curveELIntegral_of_not_isRectifiableCurve hγ₂]
+
 /-- Pointwise monotonicity of `MeasureTheory.curveELIntegral` in the density $\rho$. -/
 theorem curveELIntegral_mono {ρ₁ ρ₂ : X → ℝ≥0∞} (h : ρ₁ ≤ ρ₂) (γ : ℝ → X) :
     curveELIntegral ρ₁ γ ≤ curveELIntegral ρ₂ γ := by
@@ -415,13 +459,16 @@ theorem curveELIntegral_mono {ρ₁ ρ₂ : X → ℝ≥0∞} (h : ρ₁ ≤ ρ�
   · rw [hγ.curveELIntegral_eq, hγ.curveELIntegral_eq]
     exact setLIntegral_mono' measurableSet_Icc fun _ _ ↦ h _
   · simp [curveELIntegral_of_not_isRectifiableCurve hγ]
+
 /-- Integrating the zero density along any curve gives $0$. -/
 @[simp] theorem curveELIntegral_zero (γ : ℝ → X) : curveELIntegral 0 γ = 0 := by
   classical simp [curveELIntegral_def]
+
 /-- Along a rectifiable curve, integrating a constant $c$ gives $c \cdot \ell(\gamma)$. -/
 theorem curveELIntegral_const {γ : ℝ → X} (hγ : IsRectifiableCurve γ) (c : ℝ≥0∞) :
     curveELIntegral (fun _ ↦ c) γ = c * ENNReal.ofReal (eVariationOn γ (Icc 0 1)).toReal := by
   simp [hγ.curveELIntegral_eq, Real.volume_Icc]
+
 /-- Scaling a density by a finite constant $c \ne \top$ scales `curveELIntegral` by $c$. -/
 theorem curveELIntegral_const_mul {c : ℝ≥0∞} (hc : c ≠ ⊤) (ρ : X → ℝ≥0∞) (γ : ℝ → X) :
     curveELIntegral (fun x ↦ c * ρ x) γ = c * curveELIntegral ρ γ := by
@@ -495,9 +542,11 @@ theorem _root_.Metric.IsRectifiableCurve.curveELIntegral_comp_of_antitoneOn
 $\gamma$ is not rectifiable on $[0, 1]$. -/
 noncomputable def curveLIntegral (ρ : X → ℝ) (γ : ℝ → X) : ℝ≥0∞ :=
   curveELIntegral (fun x ↦ ENNReal.ofReal (ρ x)) γ
+
 /-- Reduction of `MeasureTheory.curveLIntegral` to `MeasureTheory.curveELIntegral`. -/
 @[simp, grind =] lemma curveLIntegral_apply (ρ : X → ℝ) (γ : ℝ → X) :
     curveLIntegral ρ γ = curveELIntegral (fun x ↦ ENNReal.ofReal (ρ x)) γ := rfl
+
 /-- Subcurve formula for `MeasureTheory.curveELIntegral` on $[0, 1]$. -/
 theorem _root_.Metric.IsRectifiableCurve.curveELIntegral_affineSubcurve_eq
     (hγ : IsRectifiableCurve γ) (ρ : X → ℝ≥0∞) {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
@@ -571,6 +620,7 @@ theorem _root_.Metric.IsRectifiableCurve.curveLIntegral_affineSubcurve_eq
           (variationOnFromTo γ (Icc 0 1) 0 (max a b)),
         ENNReal.ofReal (ρ (naturalParameterization γ (Icc 0 1) 0 s)) :=
   hγ.curveELIntegral_affineSubcurve_eq (fun x ↦ ENNReal.ofReal (ρ x)) ha hb
+
 /-- Subcurve monotonicity for real-density arc-length line integrals on a metric space. -/
 theorem _root_.Metric.IsRectifiableCurve.curveLIntegral_affineSubcurve_le
     (hγ : IsRectifiableCurve γ) (ρ : X → ℝ) {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
@@ -678,6 +728,7 @@ theorem curveELIntegral_eq_of_absolutelyContinuousOnInterval
     curveELIntegral ρ γ = ∫⁻ t in Icc (0 : ℝ) 1, ρ (γ t) * ENNReal.ofReal ‖deriv γ t‖ :=
   ((isRectifiableCurve_of_absolutelyContinuousOnInterval hγ).curveELIntegral_eq ρ).trans
     (lintegral_naturalParameterization_eq_of_absolutelyContinuousOnInterval zero_le_one hγ ρ)
+
 /-- Parametric formula for `MeasureTheory.curveLIntegral` along an absolutely continuous curve. -/
 theorem curveLIntegral_eq_of_absolutelyContinuousOnInterval
     (hγ : AbsolutelyContinuousOnInterval γ 0 1) (ρ : EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -722,6 +773,7 @@ theorem curveELIntegral_eq_of_differentiableOn (hcont : ContinuousOn γ (Icc 0 1
     curveELIntegral ρ γ = ∫⁻ t in Icc 0 1, ρ (γ t) * ENNReal.ofReal ‖deriv γ t‖ :=
   curveELIntegral_eq_of_absolutelyContinuousOnInterval
     (absolutelyContinuousOnInterval_of_differentiableOn hcont hdiff hlen) ρ
+
 /-- Parametric formula for `MeasureTheory.curveLIntegral` under interior differentiability. -/
 theorem curveLIntegral_eq_of_differentiableOn (hcont : ContinuousOn γ (Icc 0 1))
     (hdiff : ∀ t ∈ Ioo 0 1, DifferentiableAt ℝ γ t)
@@ -794,6 +846,7 @@ theorem curveLIntegral_affineSubcurve_eq_of_differentiableOn (hcont : Continuous
       ∫⁻ s in uIcc a b, ENNReal.ofReal (ρ (γ s)) * ENNReal.ofReal ‖deriv γ s‖ :=
   curveELIntegral_affineSubcurve_eq_of_differentiableOn hcont hdiff hlen
     (fun x ↦ ENNReal.ofReal (ρ x))
+
 /-- Bridge to `TauCeti.densityLength` when $\rho \ge 0$ along $\gamma$ on $\mathrm{uIcc}(a, b)$. -/
 theorem curveLIntegral_affineSubcurve_eq_ofReal_densityLength (hcont : ContinuousOn γ (uIcc a b))
     (hdiff : ∀ s ∈ uIoo a b, DifferentiableAt ℝ γ s)

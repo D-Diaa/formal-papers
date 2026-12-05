@@ -70,40 +70,53 @@ namespace ExtendedDihedralGroup
 
 section SignAction
 private lemma zmod4_cases : ∀ j : ZMod 4, j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide
+
 private lemma step_add_even_iff : ∀ j₁ j₂ : ZMod 4,
     (j₁ + j₂ = 0 ∨ j₁ + j₂ = 2) ↔ ((j₁ = 0 ∨ j₁ = 2) ↔ (j₂ = 0 ∨ j₂ = 2)) := by decide
+
 private lemma step_neg_even_iff : ∀ j : ZMod 4, (-j = 0 ∨ -j = 2) ↔ (j = 0 ∨ j = 2) := by
   decide
 
 /-- Conjugation sign action of `ZMod 4` on `ZMod m`: `0` and `2` act trivially while `1` and `3`
 act by additive negation. -/
 def signAct {m : ℕ} (j : ZMod 4) (x : ZMod m) : ZMod m := if j = 0 ∨ j = 2 then x else -x
+
 /-- Definitional expansion of `ExtendedDihedralGroup.signAct`. -/
 theorem signAct_def {m : ℕ} (j : ZMod 4) (x : ZMod m) :
     signAct j x = if j = 0 ∨ j = 2 then x else -x := rfl
+
 @[simp, grind =] theorem signAct_zero {m : ℕ} (x : ZMod m) : signAct 0 x = x := rfl
+
 @[simp, grind =] theorem signAct_one {m : ℕ} (x : ZMod m) : signAct 1 x = -x :=
   by rw [signAct_def, ite_eq_right (by decide)]
+
 @[simp, grind =] theorem signAct_two {m : ℕ} (x : ZMod m) : signAct 2 x = x := rfl
+
 @[simp, grind =] theorem signAct_three {m : ℕ} (x : ZMod m) : signAct 3 x = -x :=
   by rw [signAct_def, ite_eq_right (by decide)]
+
 @[simp, grind =] theorem signAct_zero_right {m : ℕ} (j : ZMod 4) : signAct j (0 : ZMod m) = 0 := by
   by_cases h : j = 0 ∨ j = 2 <;> simp [signAct_def, h]
+
 /-- `signAct j` distributes over addition in `ZMod m`. -/
 theorem signAct_add {m : ℕ} (j : ZMod 4) (x y : ZMod m) :
     signAct j (x + y) = signAct j x + signAct j y := by
   by_cases h : j = 0 ∨ j = 2 <;> simp [signAct_def, h, add_comm]
+
 /-- `signAct j` commutes with negation in `ZMod m`. -/
 theorem signAct_neg {m : ℕ} (j : ZMod 4) (x : ZMod m) : signAct j (-x) = -signAct j x := by
   by_cases h : j = 0 ∨ j = 2 <;> simp [signAct_def, h]
+
 /-- `signAct` is a monoid action of additive `ZMod 4` on `ZMod m`. -/
 theorem signAct_add_left {m : ℕ} (j₁ j₂ : ZMod 4) (x : ZMod m) :
     signAct (j₁ + j₂) x = signAct j₁ (signAct j₂ x) := by
   simp only [signAct_def, step_add_even_iff]
   by_cases h₁ : j₁ = 0 ∨ j₁ = 2 <;> by_cases h₂ : j₂ = 0 ∨ j₂ = 2 <;> simp [h₁, h₂]
+
 /-- Negating the `ZMod 4` exponent leaves `signAct` unchanged. -/
 theorem signAct_neg_left {m : ℕ} (j : ZMod 4) (x : ZMod m) : signAct (-j) x = signAct j x := by
   simp only [signAct_def, step_neg_even_iff]
+
 @[simp, grind =] theorem signAct_self {m : ℕ} (j : ZMod 4) (x : ZMod m) :
     signAct j (signAct j x) = x := by by_cases h : j = 0 ∨ j = 2 <;> simp [signAct_def, h]
 end SignAction
@@ -114,12 +127,16 @@ variable {m : ℕ}
 /-- Multiplication on `ExtendedDihedralGroup m`. -/
 instance : Mul (ExtendedDihedralGroup m) where
   mul x y := ⟨x.rotExp + signAct x.stepExp y.rotExp, x.stepExp + y.stepExp⟩
+
 /-- Identity element `(0, 0)` of `ExtendedDihedralGroup m`. -/
 instance : One (ExtendedDihedralGroup m) where one := ⟨0, 0⟩
+
 /-- Inversion on `ExtendedDihedralGroup m`. -/
 instance : Inv (ExtendedDihedralGroup m) where inv x := ⟨-signAct x.stepExp x.rotExp, -x.stepExp⟩
+
 /-- Default element `1` of `ExtendedDihedralGroup m`. -/
 instance : Inhabited (ExtendedDihedralGroup m) := ⟨1⟩
+
 /-- The group structure on `ExtendedDihedralGroup m`. -/
 instance : Group (ExtendedDihedralGroup m) where
   mul_assoc x y z := by
@@ -141,44 +158,63 @@ instance : Group (ExtendedDihedralGroup m) where
     · change -signAct x.stepExp x.rotExp + signAct (-x.stepExp) x.rotExp = 0
       rw [signAct_neg_left, neg_add_cancel]
     · exact neg_add_cancel x.stepExp
+
 /-- Unfolding formula for the identity `1` of `ExtendedDihedralGroup m`. -/
 theorem one_def (m : ℕ) : (1 : ExtendedDihedralGroup m) = ⟨0, 0⟩ := rfl
+
 /-- Unfolding formula for multiplication in `ExtendedDihedralGroup m`. -/
 theorem mul_def (x y : ExtendedDihedralGroup m) :
     x * y = ⟨x.rotExp + signAct x.stepExp y.rotExp, x.stepExp + y.stepExp⟩ := rfl
+
 /-- Unfolding formula for inversion in `ExtendedDihedralGroup m`. -/
 theorem inv_def (x : ExtendedDihedralGroup m) :
     x⁻¹ = ⟨-signAct x.stepExp x.rotExp, -x.stepExp⟩ := rfl
+
 @[simp, grind =] theorem mk_zero_zero : (⟨0, 0⟩ : ExtendedDihedralGroup m) = 1 := rfl
+
 @[simp, grind =] theorem rotExp_one : (1 : ExtendedDihedralGroup m).rotExp = 0 := rfl
+
 @[simp, grind =] theorem stepExp_one : (1 : ExtendedDihedralGroup m).stepExp = 0 := rfl
+
 @[simp, grind =] theorem mk_mul_mk (i₁ i₂ : ZMod m) (j₁ j₂ : ZMod 4) :
     (⟨i₁, j₁⟩ : ExtendedDihedralGroup m) * ⟨i₂, j₂⟩ = ⟨i₁ + signAct j₁ i₂, j₁ + j₂⟩ := rfl
+
 @[simp, grind =] theorem rotExp_mul (x y : ExtendedDihedralGroup m) :
     (x * y).rotExp = x.rotExp + signAct x.stepExp y.rotExp := rfl
+
 @[simp, grind =] theorem stepExp_mul (x y : ExtendedDihedralGroup m) :
     (x * y).stepExp = x.stepExp + y.stepExp := rfl
+
 @[simp, grind =] theorem inv_mk (i : ZMod m) (j : ZMod 4) :
     (⟨i, j⟩ : ExtendedDihedralGroup m)⁻¹ = ⟨-signAct j i, -j⟩ := rfl
+
 @[simp, grind =] theorem rotExp_inv (x : ExtendedDihedralGroup m) :
     (x⁻¹).rotExp = -signAct x.stepExp x.rotExp := rfl
+
 @[simp, grind =] theorem stepExp_inv (x : ExtendedDihedralGroup m) :
     (x⁻¹).stepExp = -x.stepExp := rfl
+
 /-- Underlying coordinate equivalence between `ExtendedDihedralGroup m` and `ZMod m × ZMod 4`. -/
 @[simps] def equivProd (m : ℕ) : ExtendedDihedralGroup m ≃ ZMod m × ZMod 4 where
   toFun x := (x.rotExp, x.stepExp); invFun p := ⟨p.1, p.2⟩; left_inv _ := rfl; right_inv _ := rfl
+
 /-- `Fintype` instance on `ExtendedDihedralGroup m` when `m ≠ 0`. -/
 instance [NeZero m] : Fintype (ExtendedDihedralGroup m) := Fintype.ofEquiv _ (equivProd m).symm
+
 /-- `Finite` instance on `ExtendedDihedralGroup m` when `m ≠ 0`. -/
 instance [NeZero m] : Finite (ExtendedDihedralGroup m) := inferInstance
+
 /-- `ExtendedDihedralGroup 0` is infinite. -/
 instance : Infinite (ExtendedDihedralGroup 0) := (equivProd 0).symm.infinite_iff.mp inferInstance
+
 /-- `ExtendedDihedralGroup m` is nontrivial for every `m : ℕ`. -/
 instance : Nontrivial (ExtendedDihedralGroup m) :=
   ⟨⟨⟨0, 0⟩, ⟨0, 1⟩, fun h ↦ by have h' : (0 : ZMod 4) = 1 := congrArg stepExp h; revert h'; decide⟩⟩
+
 /-- For `m ≠ 0`, `ExtendedDihedralGroup m` has `4 * m` elements. -/
 theorem card [NeZero m] : Fintype.card (ExtendedDihedralGroup m) = 4 * m := by
   rw [← Fintype.card_eq.mpr ⟨(equivProd m).symm⟩, Fintype.card_prod, ZMod.card, ZMod.card, mul_comm]
+
 /-- For every `m : ℕ`, `Nat.card (ExtendedDihedralGroup m) = 4 * m` (taking `0` at `m = 0`). -/
 theorem nat_card (m : ℕ) : Nat.card (ExtendedDihedralGroup m) = 4 * m := by
   cases m <;> simp [Nat.card_eq_zero_of_infinite, Nat.card_eq_fintype_card, card]
@@ -187,27 +223,38 @@ end GroupInstance
 section GeneratorsAndSubgroups
 /-- Canonical generator `a = (1, 0)` of the normal cyclic subgroup of `ExtendedDihedralGroup m`. -/
 def a (m : ℕ) : ExtendedDihedralGroup m := ⟨1, 0⟩
+
 /-- Unfolding formula for `ExtendedDihedralGroup.a`. -/
 theorem a_def (m : ℕ) : a m = ⟨1, 0⟩ := rfl
+
 @[simp, grind =] theorem rotExp_a (m : ℕ) : (a m).rotExp = 1 := rfl
+
 @[simp, grind =] theorem stepExp_a (m : ℕ) : (a m).stepExp = 0 := rfl
+
 /-- Canonical generator `b = (0, 1)` of order `4` in `ExtendedDihedralGroup m`. -/
 def b (m : ℕ) : ExtendedDihedralGroup m := ⟨0, 1⟩
+
 /-- Unfolding formula for `ExtendedDihedralGroup.b`. -/
 theorem b_def (m : ℕ) : b m = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem rotExp_b (m : ℕ) : (b m).rotExp = 0 := rfl
+
 @[simp, grind =] theorem stepExp_b (m : ℕ) : (b m).stepExp = 1 := rfl
+
 @[simp, grind =] theorem a_pow (m k : ℕ) : (a m) ^ k = ⟨k, 0⟩ := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [pow_succ, ih, a_def, mk_mul_mk, signAct_zero, add_zero, Nat.cast_add, Nat.cast_one]
+
 @[simp, grind =] theorem a_zpow (m : ℕ) (k : ℤ) : (a m) ^ k = ⟨k, 0⟩ := by
   cases k with
   | ofNat k => simp
   | negSucc k => rw [zpow_negSucc, a_pow, inv_mk, signAct_zero, neg_zero, Int.cast_negSucc]
+
 /-- The generator `a m` satisfies `(a m) ^ m = 1`. -/
 theorem a_pow_self (m : ℕ) : (a m) ^ m = 1 := by rw [a_pow, ZMod.natCast_self, mk_zero_zero]
+
 /-- The generator `a m` has order `m` in `ExtendedDihedralGroup m`. -/
 @[simp] theorem orderOf_a (m : ℕ) : orderOf (a m) = m := by
   rcases eq_zero_or_neZero m with rfl | hm
@@ -220,53 +267,69 @@ theorem a_pow_self (m : ℕ) : (a m) ^ m = 1 := by rw [a_pow, ZMod.natCast_self,
     change ((orderOf (a m) : ℕ) : ZMod m) = 0 at hr
     rw [← ZMod.val_eq_zero, ZMod.val_natCast, Nat.mod_eq_of_lt hlt] at hr
     exact absurd hr.symm (orderOf_pos (a m)).ne
+
 @[simp, grind =] theorem b_pow (m k : ℕ) : (b m) ^ k = ⟨0, k⟩ := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [pow_succ, ih, b_def, mk_mul_mk, signAct_zero_right, zero_add, Nat.cast_add, Nat.cast_one]
+
 @[simp, grind =] theorem b_zpow (m : ℕ) (k : ℤ) : (b m) ^ k = ⟨0, k⟩ := by
   cases k with
   | ofNat k => simp
   | negSucc k => rw [zpow_negSucc, b_pow, inv_mk, signAct_zero_right, neg_zero, Int.cast_negSucc]
+
 /-- The generator `b m` satisfies `(b m) ^ 4 = 1`. -/
 theorem b_pow_four (m : ℕ) : (b m) ^ 4 = 1 := by rw [b_pow]; rfl
+
 /-- Explicit coordinates of `(b m) ^ 2`. -/
 theorem b_sq (m : ℕ) : (b m) ^ 2 = ⟨0, 2⟩ := by rw [b_pow]; rfl
+
 /-- The generator `b m` has order `4` in `ExtendedDihedralGroup m`. -/
 @[simp] theorem orderOf_b (m : ℕ) : orderOf (b m) = 4 := by
   change _ = 2 ^ 2; have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine orderOf_eq_prime_pow (fun h ↦ ?_) (b_pow_four m)
   rw [pow_one, b_sq, one_def] at h
   have h' : (2 : ZMod 4) = 0 := congrArg stepExp h; revert h'; decide
+
 /-- The central element `(b m) ^ 2` has order `2` in `ExtendedDihedralGroup m`. -/
 @[grind =] theorem orderOf_b_sq (m : ℕ) : orderOf ((b m) ^ 2) = 2 := by
   refine orderOf_eq_prime (by rw [← pow_mul, b_pow_four]) fun h ↦ ?_
   rw [b_sq, one_def] at h; have h' : (2 : ZMod 4) = 0 := congrArg stepExp h; revert h'; decide
+
 /-- Conjugating `a m` by `b m` inverts `a m`: `(b m)⁻¹ * a m * b m = (a m)⁻¹`. -/
 theorem b_inv_mul_a_mul_b (m : ℕ) : (b m)⁻¹ * a m * b m = (a m)⁻¹ := by
   ext <;> simp [signAct_neg_left]
+
 /-- Conjugating `a m` by `(b m)⁻¹` inverts `a m`: `b m * a m * (b m)⁻¹ = (a m)⁻¹`. -/
 theorem b_mul_a_mul_b_inv (m : ℕ) : b m * a m * (b m)⁻¹ = (a m)⁻¹ := by ext <;> simp
+
 /-- The square `(b m) ^ 2` lies in the center of `ExtendedDihedralGroup m`. -/
 theorem mem_center_b_sq (m : ℕ) : (b m) ^ 2 ∈ Subgroup.center (ExtendedDihedralGroup m) := by
   rw [Subgroup.mem_center_iff]; intro ⟨i, j⟩; rw [b_sq]; ext <;> simp [add_comm]
+
 /-- The normal cyclic rotation subgroup `⟨a m⟩ ≤ ExtendedDihedralGroup m`. -/
 def rotSubgroup (m : ℕ) : Subgroup (ExtendedDihedralGroup m) := Subgroup.zpowers (a m)
+
 /-- Definitional expansion of `ExtendedDihedralGroup.rotSubgroup`. -/
 theorem rotSubgroup_def (m : ℕ) : rotSubgroup m = Subgroup.zpowers (a m) := rfl
+
 @[simp, grind =] theorem mem_rotSubgroup_iff {m : ℕ} {g : ExtendedDihedralGroup m} :
     g ∈ rotSubgroup m ↔ g.stepExp = 0 :=
   ⟨fun ⟨k, hk⟩ ↦ by subst hk; simp, fun hg ↦ ⟨ZMod.cast g.rotExp, by ext <;> simp [hg]⟩⟩
+
 /-- `rotSubgroup m` is normal in `ExtendedDihedralGroup m`. -/
 instance instNormalRotSubgroup (m : ℕ) : (rotSubgroup m).Normal where
   conj_mem n hn g := by rw [mem_rotSubgroup_iff] at hn ⊢; simp [hn]
+
 /-- The normal cyclic subgroup `rotSubgroup m` has natural-number cardinality `m`. -/
 theorem natCard_rotSubgroup (m : ℕ) : Nat.card (rotSubgroup m) = m := by
   rw [rotSubgroup, Nat.card_zpowers, orderOf_a]
+
 @[simp, grind =] theorem mem_zpowers_b_iff {m : ℕ} {g : ExtendedDihedralGroup m} :
     g ∈ Subgroup.zpowers (b m) ↔ g.rotExp = 0 :=
   ⟨fun ⟨k, hk⟩ ↦ by subst hk; simp, fun hg ↦ ⟨ZMod.cast g.stepExp, by ext <;> simp [hg]⟩⟩
+
 /-- `rotSubgroup m` and `Subgroup.zpowers (b m)` are complementary subgroups of
 `ExtendedDihedralGroup m`. -/
 theorem isComplement'_rotSubgroup_zpowers_b (m : ℕ) :
@@ -277,6 +340,7 @@ theorem isComplement'_rotSubgroup_zpowers_b (m : ℕ) :
   · rw [mem_rotSubgroup_iff] at hg1; rw [mem_zpowers_b_iff] at hg2; ext <;> simp [hg1, hg2]
   · refine ⟨⟨g.rotExp, 0⟩, mem_rotSubgroup_iff.mpr rfl, ⟨0, g.stepExp⟩,
       mem_zpowers_b_iff.mpr rfl, ?_⟩; ext <;> simp
+
 /-- The canonical generators `a m` and `b m` generate `ExtendedDihedralGroup m`. -/
 theorem closure_a_b (m : ℕ) :
     Subgroup.closure ({a m, b m} : Set (ExtendedDihedralGroup m)) = ⊤ := by
@@ -291,18 +355,23 @@ section CentralQuotient
 /-- The central order-`2` subgroup `⟨b^2⟩ ≤ ExtendedDihedralGroup m`. -/
 def centerTwoSubgroup (m : ℕ) : Subgroup (ExtendedDihedralGroup m) :=
   Subgroup.zpowers ((b m) ^ 2)
+
 /-- Definitional expansion of `ExtendedDihedralGroup.centerTwoSubgroup`. -/
 theorem centerTwoSubgroup_def (m : ℕ) :
     centerTwoSubgroup m = Subgroup.zpowers ((b m) ^ 2) := rfl
+
 @[simp, grind =] theorem mem_centerTwoSubgroup_iff {m : ℕ} {g : ExtendedDihedralGroup m} :
     g ∈ centerTwoSubgroup m ↔ g = 1 ∨ g = (b m) ^ 2 :=
   Subgroup.mem_zpowers_iff_of_orderOf_eq_two (orderOf_b_sq m)
+
 /-- `centerTwoSubgroup m` is normal in `ExtendedDihedralGroup m`. -/
 instance instNormalCenterTwoSubgroup (m : ℕ) : (centerTwoSubgroup m).Normal :=
   Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr (mem_center_b_sq m))
+
 /-- The central subgroup `centerTwoSubgroup m` has cardinality `2`. -/
 theorem natCard_centerTwoSubgroup (m : ℕ) : Nat.card (centerTwoSubgroup m) = 2 := by
   rw [centerTwoSubgroup, Nat.card_zpowers, orderOf_b_sq]
+
 /-- Canonical central quotient homomorphism `ExtendedDihedralGroup m →* DihedralGroup m`,
 sending `a ↦ r 1` and `b ↦ sr 0`. -/
 def toDihedralHom (m : ℕ) : ExtendedDihedralGroup m →* DihedralGroup m where
@@ -322,21 +391,27 @@ def toDihedralHom (m : ℕ) : ExtendedDihedralGroup m →* DihedralGroup m where
         DihedralGroup.sr_mul_r]; congr 1; ring
     · rw [ite_eq_left ((step_add_even_iff j₁ j₂).mpr (iff_of_false h₁ h₂)), ite_eq_right h₁,
         ite_eq_right h₂, signAct_def, ite_eq_right h₁, DihedralGroup.sr_mul_sr]; congr 1; ring
+
 /-- Definitional expansion of `ExtendedDihedralGroup.toDihedralHom`. -/
 theorem toDihedralHom_def (m : ℕ) (g : ExtendedDihedralGroup m) :
     toDihedralHom m g = if g.stepExp = 0 ∨ g.stepExp = 2 then DihedralGroup.r g.rotExp
       else DihedralGroup.sr (-g.rotExp) := rfl
+
 @[simp, grind =] theorem toDihedralHom_mk (m : ℕ) (i : ZMod m) (j : ZMod 4) :
     toDihedralHom m ⟨i, j⟩ =
       if j = 0 ∨ j = 2 then DihedralGroup.r i else DihedralGroup.sr (-i) := rfl
+
 @[simp, grind =] theorem toDihedralHom_a (m : ℕ) : toDihedralHom m (a m) = DihedralGroup.r 1 := rfl
+
 @[simp, grind =] theorem toDihedralHom_b (m : ℕ) : toDihedralHom m (b m) = DihedralGroup.sr 0 := by
   rw [b_def, toDihedralHom_mk, ite_eq_right (by decide), neg_zero]
+
 /-- The central quotient homomorphism `toDihedralHom m` is surjective. -/
 theorem toDihedralHom_surjective (m : ℕ) : Function.Surjective (toDihedralHom m) := by
   rintro (i | i)
   · exact ⟨⟨i, 0⟩, by rw [toDihedralHom_mk, ite_eq_left (by decide)]⟩
   · exact ⟨⟨-i, 1⟩, by rw [toDihedralHom_mk, ite_eq_right (by decide), neg_neg]⟩
+
 /-- The kernel of `toDihedralHom m` is `centerTwoSubgroup m = ⟨b^2⟩`. -/
 theorem ker_toDihedralHom (m : ℕ) : (toDihedralHom m).ker = centerTwoSubgroup m := by
   ext ⟨i, j⟩; rw [MonoidHom.mem_ker, toDihedralHom_mk, mem_centerTwoSubgroup_iff, b_sq]
@@ -348,6 +423,7 @@ theorem ker_toDihedralHom (m : ℕ) : (toDihedralHom m).ker = centerTwoSubgroup 
   · rw [ite_eq_right hj, DihedralGroup.one_def, ← mk_zero_zero,
       ExtendedDihedralGroup.mk.injEq, ExtendedDihedralGroup.mk.injEq]
     rcases not_or.mp hj with ⟨h0, h2⟩; simp [h0, h2]
+
 /-- Central quotient isomorphism
 `ExtendedDihedralGroup m ⧸ centerTwoSubgroup m ≃* DihedralGroup m`. -/
 def quotientCenterTwoMulEquivDihedral (m : ℕ) :
@@ -359,6 +435,7 @@ def quotientCenterTwoMulEquivDihedral (m : ℕ) :
         rintro (i | i)
         · rw [toDihedralHom_mk, ite_eq_left (by decide)]
         · rw [toDihedralHom_mk, ite_eq_right (by decide), neg_neg]))
+
 @[simp, grind =] theorem quotientCenterTwoMulEquivDihedral_mk (m : ℕ)
     (g : ExtendedDihedralGroup m) :
     quotientCenterTwoMulEquivDihedral m (QuotientGroup.mk g) = toDihedralHom m g := rfl
@@ -368,6 +445,7 @@ section Recognition
 private lemma pow_mod_eq_pow {G : Type*} [Monoid G] {x : G} {m : ℕ} (hx : x ^ m = 1) (k : ℕ) :
     x ^ (k % m) = x ^ k := by
   conv_rhs => rw [← Nat.div_add_mod k m]; rw [pow_add, pow_mul, hx, one_pow, one_mul]
+
 private lemma pow_mul_pow_conj {G : Type*} [Group G] {m : ℕ} [NeZero m] {x y : G}
     (hx : x ^ m = 1) (hconj : y⁻¹ * x * y = x⁻¹) (j : ZMod 4) (i : ZMod m) :
     y ^ j.val * x ^ i.val = x ^ (signAct j i).val * y ^ j.val := by
@@ -412,14 +490,17 @@ def liftHom {m : ℕ} [NeZero m] {G : Type*} [Group G] (x y : G)
       _ = x ^ i₁.val * (y ^ j₁.val * x ^ i₂.val) * y ^ j₂.val := by
           rw [pow_mul_pow_conj hx hconj j₁ i₂]
       _ = (x ^ i₁.val * y ^ j₁.val) * (x ^ i₂.val * y ^ j₂.val) := by group
+
 @[simp, grind =] theorem liftHom_mk {m : ℕ} [NeZero m] {G : Type*} [Group G] (x y : G)
     (hx : x ^ m = 1) (hy : y ^ 4 = 1) (hconj : y⁻¹ * x * y = x⁻¹) (i : ZMod m) (j : ZMod 4) :
     liftHom x y hx hy hconj ⟨i, j⟩ = x ^ i.val * y ^ j.val := rfl
+
 @[simp, grind =] theorem liftHom_a {m : ℕ} [NeZero m] {G : Type*} [Group G] (x y : G)
     (hx : x ^ m = 1) (hy : y ^ 4 = 1) (hconj : y⁻¹ * x * y = x⁻¹) :
     liftHom x y hx hy hconj (a m) = x := by
   rw [a_def, liftHom_mk, show (0 : ZMod 4).val = 0 from rfl, pow_zero, mul_one,
     ZMod.val_one_eq_one_mod, pow_mod_eq_pow hx, pow_one]
+
 @[simp, grind =] theorem liftHom_b {m : ℕ} [NeZero m] {G : Type*} [Group G] (x y : G)
     (hx : x ^ m = 1) (hy : y ^ 4 = 1) (hconj : y⁻¹ * x * y = x⁻¹) :
     liftHom x y hx hy hconj (b m) = y := by
@@ -461,8 +542,10 @@ variable {m : ℕ} [NeZero m] {G : Type*} [Group G] [Finite G] {N : Subgroup G} 
     mulEquivOfSemidirect x y hN hx hy hcompl hconj g =
       liftHom x y (hx ▸ pow_orderOf_eq_one x) (hy ▸ pow_orderOf_eq_one y) hconj g :=
   MulEquiv.ofBijective_apply _ _ g
+
 @[grind =] theorem mulEquivOfSemidirect_a :
     mulEquivOfSemidirect x y hN hx hy hcompl hconj (a m) = x := by simp
+
 @[grind =] theorem mulEquivOfSemidirect_b :
     mulEquivOfSemidirect x y hN hx hy hcompl hconj (b m) = y := by simp
 end SemidirectSimp
@@ -508,6 +591,7 @@ variable {m : ℕ} {G : Type*} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
   change TauCeti.dihedralHom _ _ _ (r i) = _
   rw [TauCeti.dihedralHom_r,
     show y * (y * x) = x by rw [← mul_assoc, ← sq, ← hy, pow_orderOf_eq_one, one_mul]]
+
 @[simp, grind =] theorem mulEquivOfSemidirect_sr (i : ZMod m) :
     mulEquivOfSemidirect x y hN hx hy hcompl hconj (sr i) = y * x ^ (ZMod.cast i : ℤ) := by
   change TauCeti.dihedralHom _ _ _ (sr i) = _
@@ -577,17 +661,20 @@ def IsCoprimeIndecomposable (G : Type*) [Group G] : Prop :=
   Nontrivial G ∧
     ∀ H K : Subgroup G, Nat.Coprime (Nat.card H) (Nat.card K) →
       (∀ h ∈ H, ∀ k ∈ K, Commute h k) → H ⊓ K = ⊥ → H ⊔ K = ⊤ → H = ⊥ ∨ K = ⊥
+
 /-- Definitional expansion of `Group.IsCoprimeIndecomposable`. -/
 theorem isCoprimeIndecomposable_def (G : Type*) [Group G] :
     IsCoprimeIndecomposable G =
       (Nontrivial G ∧
         ∀ H K : Subgroup G, Nat.Coprime (Nat.card H) (Nat.card K) →
           (∀ h ∈ H, ∀ k ∈ K, Commute h k) → H ⊓ K = ⊥ → H ⊔ K = ⊤ → H = ⊥ ∨ K = ⊥) := rfl
+
 @[simp, grind =] theorem isCoprimeIndecomposable_iff (G : Type*) [Group G] :
     IsCoprimeIndecomposable G ↔
       Nontrivial G ∧
         ∀ H K : Subgroup G, Nat.Coprime (Nat.card H) (Nat.card K) →
           (∀ h ∈ H, ∀ k ∈ K, Commute h k) → H ⊓ K = ⊥ → H ⊔ K = ⊤ → H = ⊥ ∨ K = ⊥ := Iff.rfl
+
 /-- Every coprime-indecomposable group is nontrivial. -/
 theorem IsCoprimeIndecomposable.nontrivial {G : Type*} [Group G]
     (hG : IsCoprimeIndecomposable G) : Nontrivial G := hG.1
@@ -609,6 +696,7 @@ private lemma isCoprimeIndecomposable_of_mulEquiv {G H : Type*} [Group G] [Group
       (by rw [← oIso.map_sup, hsup, oIso.map_top]) with h0 | h0
   · exact Or.inl (oIso.injective (h0.trans oIso.map_bot.symm))
   · exact Or.inr (oIso.injective (h0.trans oIso.map_bot.symm))
+
 /-- Coprime indecomposability is invariant under multiplicative group isomorphisms. -/
 theorem isCoprimeIndecomposable_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     Group.IsCoprimeIndecomposable G ↔ Group.IsCoprimeIndecomposable H :=
@@ -856,10 +944,12 @@ private lemma isMulCommutative_of_card_three {A : Type*} [Group A] (hA : Nat.car
     IsMulCommutative A := by
   have : Finite A := Nat.finite_of_card_ne_zero (by omega); have : Fact (Nat.Prime 3) := ⟨by decide⟩
   exact (@isCyclic_of_prime_card A _ 3 _ hA).isMulCommutative
+
 private lemma isMulCommutative_of_card_four {B : Type*} [Group B] (hB : Nat.card B = 4) :
     IsMulCommutative B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [hB]; decide)
+
 private lemma coprime_mul_eq_twelve {a b : ℕ} (ha : 1 < a) (hb : 1 < b)
     (hcop : Nat.Coprime a b) (hmul : a * b = 12) : (a = 3 ∧ b = 4) ∨ (a = 4 ∧ b = 3) := by
   by_cases h2a : 2 ∣ a

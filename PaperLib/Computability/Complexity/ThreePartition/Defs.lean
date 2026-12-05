@@ -51,8 +51,10 @@ namespace Computability
 
 /-- Strong $\mathrm{NP}$-hardness of `L : Set α` relative to a unary encoding `eu`. -/
 def IsStronglyNPHard {α υΓ : Type} (eu : α → List υΓ) (L : Set α) : Prop := IsNPHard eu L
+
 lemma isStronglyNPHard_def {α υΓ : Type} (eu : α → List υΓ) (L : Set α) :
     IsStronglyNPHard eu L = IsNPHard eu L := rfl
+
 @[simp, grind =] lemma isStronglyNPHard_iff {α υΓ : Type} {eu : α → List υΓ} {L : Set α} :
     IsStronglyNPHard eu L ↔ IsNPHard eu L := Iff.rfl
 
@@ -60,16 +62,20 @@ lemma isStronglyNPHard_def {α υΓ : Type} (eu : α → List υΓ) (L : Set α)
 encoding `eu`: `InNP eb L ∧ IsNPHard eu L`. -/
 def IsStronglyNPComplete {α βΓ υΓ : Type} (eb : α → List βΓ) (eu : α → List υΓ) (L : Set α) :
     Prop := InNP eb L ∧ IsNPHard eu L
+
 lemma isStronglyNPComplete_def {α βΓ υΓ : Type} (eb : α → List βΓ) (eu : α → List υΓ) (L : Set α) :
     IsStronglyNPComplete eb eu L = (InNP eb L ∧ IsNPHard eu L) := rfl
+
 @[simp, grind =] lemma isStronglyNPComplete_iff {α βΓ υΓ : Type} {eb : α → List βΓ}
     {eu : α → List υΓ} {L : Set α} :
     IsStronglyNPComplete eb eu L ↔ InNP eb L ∧ IsNPHard eu L := Iff.rfl
 
 theorem IsStronglyNPComplete.inNP_binary {α βΓ υΓ : Type} {eb : α → List βΓ} {eu : α → List υΓ}
     {L : Set α} (h : IsStronglyNPComplete eb eu L) : InNP eb L := h.1
+
 theorem IsStronglyNPComplete.isNPHard_unary {α βΓ υΓ : Type} {eb : α → List βΓ}
     {eu : α → List υΓ} {L : Set α} (h : IsStronglyNPComplete eb eu L) : IsNPHard eu L := h.2
+
 theorem IsStronglyNPComplete.isStronglyNPHard {α βΓ υΓ : Type} {eb : α → List βΓ}
     {eu : α → List υΓ} {L : Set α} (h : IsStronglyNPComplete eb eu L) :
     IsStronglyNPHard eu L := h.2
@@ -144,32 +150,41 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma pnat [Finite αΓ] (n : ℕ) :
     ComputableInPolyTime ea unaryUnit (fun _ ↦ n) := computableInPolyTime_const ea unaryUnit n
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
@@ -178,11 +193,15 @@ end LocalCombinators
 
 /-- Prefix-free unary bit-string encoding of `List ℕ` concatenating `encodeUnaryNat` tokens. -/
 def encodeUnaryNatList (ds : List ℕ) : List Bool := ds.flatMap encodeUnaryNat
+
 lemma encodeUnaryNatList_def (ds : List ℕ) :
     encodeUnaryNatList ds = ds.flatMap encodeUnaryNat := rfl
+
 @[simp, grind =] lemma encodeUnaryNatList_nil : encodeUnaryNatList [] = [] := rfl
+
 @[simp, grind =] lemma encodeUnaryNatList_cons (d : ℕ) (ds : List ℕ) :
     encodeUnaryNatList (d :: ds) = encodeUnaryNat d ++ encodeUnaryNatList ds := rfl
+
 @[simp, grind =] lemma encodeUnaryNatList_append (ds₁ ds₂ : List ℕ) :
     encodeUnaryNatList (ds₁ ++ ds₂) = encodeUnaryNatList ds₁ ++ encodeUnaryNatList ds₂ := by
   simp [encodeUnaryNatList]
@@ -303,6 +322,7 @@ a target triple sum `bound` ($B$), and an item-weight list `items` ($a_0, \dots,
 namespace ThreePartitionInstance
 /-- Flattened natural-number list representation `m :: B :: items` of `I`. -/
 def toNatList (I : ThreePartitionInstance) : List ℕ := I.numTriples :: I.bound :: I.items
+
 lemma toNatList_def (I : ThreePartitionInstance) :
     I.toNatList = I.numTriples :: I.bound :: I.items := rfl
 
@@ -317,14 +337,17 @@ def IsWellFormed (I : ThreePartitionInstance) : Prop :=
   I.items.length = 3 * I.numTriples ∧
     (∀ a ∈ I.items, 0 < a ∧ I.bound < 4 * a ∧ 2 * a < I.bound) ∧
     I.items.sum = I.numTriples * I.bound
+
 lemma isWellFormed_def (I : ThreePartitionInstance) :
     I.IsWellFormed = (I.items.length = 3 * I.numTriples ∧
       (∀ a ∈ I.items, 0 < a ∧ I.bound < 4 * a ∧ 2 * a < I.bound) ∧
       I.items.sum = I.numTriples * I.bound) := rfl
+
 @[simp, grind =] lemma isWellFormed_iff {I : ThreePartitionInstance} :
     I.IsWellFormed ↔ I.items.length = 3 * I.numTriples ∧
       (∀ a ∈ I.items, 0 < a ∧ I.bound < 4 * a ∧ 2 * a < I.bound) ∧
       I.items.sum = I.numTriples * I.bound := Iff.rfl
+
 instance instDecidableIsWellFormed (I : ThreePartitionInstance) : Decidable I.IsWellFormed :=
   inferInstanceAs (Decidable (I.items.length = 3 * I.numTriples ∧
     (∀ a ∈ I.items, 0 < a ∧ I.bound < 4 * a ∧ 2 * a < I.bound) ∧
@@ -354,15 +377,18 @@ def IsSolution (I : ThreePartitionInstance) (g : Fin I.items.length → Fin I.nu
   ∀ j : Fin I.numTriples,
     (Finset.univ.filter (fun i ↦ g i = j)).card = 3 ∧
       ∑ i ∈ Finset.univ.filter (fun i ↦ g i = j), I.items[i.1] = I.bound
+
 lemma isSolution_def (I : ThreePartitionInstance) (g : Fin I.items.length → Fin I.numTriples) :
     I.IsSolution g = ∀ j : Fin I.numTriples,
       (Finset.univ.filter (fun i ↦ g i = j)).card = 3 ∧
         ∑ i ∈ Finset.univ.filter (fun i ↦ g i = j), I.items[i.1] = I.bound := rfl
+
 @[simp, grind =] lemma isSolution_iff {I : ThreePartitionInstance}
     {g : Fin I.items.length → Fin I.numTriples} :
     I.IsSolution g ↔ ∀ j : Fin I.numTriples,
       (Finset.univ.filter (fun i ↦ g i = j)).card = 3 ∧
         ∑ i ∈ Finset.univ.filter (fun i ↦ g i = j), I.items[i.1] = I.bound := Iff.rfl
+
 instance instDecidableIsSolution (I : ThreePartitionInstance)
     (g : Fin I.items.length → Fin I.numTriples) : Decidable (I.IsSolution g) :=
   inferInstanceAs (Decidable (∀ j : Fin I.numTriples,
@@ -372,10 +398,13 @@ instance instDecidableIsSolution (I : ThreePartitionInstance)
 /-- Existence of a $3$-partition solution for `I`. -/
 def HasThreePartition (I : ThreePartitionInstance) : Prop :=
   ∃ g : Fin I.items.length → Fin I.numTriples, I.IsSolution g
+
 lemma hasThreePartition_def (I : ThreePartitionInstance) :
     I.HasThreePartition = ∃ g : Fin I.items.length → Fin I.numTriples, I.IsSolution g := rfl
+
 @[simp, grind =] lemma hasThreePartition_iff {I : ThreePartitionInstance} :
     I.HasThreePartition ↔ ∃ g : Fin I.items.length → Fin I.numTriples, I.IsSolution g := Iff.rfl
+
 instance instDecidableHasThreePartition (I : ThreePartitionInstance) :
     Decidable I.HasThreePartition :=
   inferInstanceAs (Decidable (∃ g : Fin I.items.length → Fin I.numTriples, I.IsSolution g))
@@ -411,17 +440,20 @@ end ThreePartitionInstance
 /-- Prefix-free unary encoding of a `ThreePartitionInstance`. -/
 def encodeUnaryThreePartition (I : ThreePartitionInstance) : List Bool :=
   encodeUnaryNatList I.toNatList
+
 lemma encodeUnaryThreePartition_def (I : ThreePartitionInstance) :
     encodeUnaryThreePartition I = encodeUnaryNatList I.toNatList := rfl
 
 /-- Compact binary encoding of a `ThreePartitionInstance`. -/
 def encodeBinaryThreePartition (I : ThreePartitionInstance) : List Bool :=
   encodeBinaryNatList I.toNatList
+
 lemma encodeBinaryThreePartition_def (I : ThreePartitionInstance) :
     encodeBinaryThreePartition I = encodeBinaryNatList I.toNatList := rfl
 
 theorem encodeUnaryThreePartition_injective : Function.Injective encodeUnaryThreePartition :=
   encodeUnaryNatList_injective.comp ThreePartitionInstance.toNatList_injective
+
 theorem encodeBinaryThreePartition_injective : Function.Injective encodeBinaryThreePartition :=
   encodeBinaryNatList_injective.comp ThreePartitionInstance.toNatList_injective
 
@@ -437,19 +469,23 @@ theorem computableInPolyTime_unaryToBinary_threePartition :
 $3$-partition. -/
 def threePartitionLanguage : Set ThreePartitionInstance :=
   {I | I.IsWellFormed ∧ I.HasThreePartition}
+
 lemma threePartitionLanguage_def :
     threePartitionLanguage =
       {I : ThreePartitionInstance | I.IsWellFormed ∧ I.HasThreePartition} := rfl
+
 @[simp, grind =] lemma mem_threePartitionLanguage_iff {I : ThreePartitionInstance} :
     I ∈ threePartitionLanguage ↔ I.IsWellFormed ∧ I.HasThreePartition := Iff.rfl
 
 /-- Concrete positive $3$-Partition witness: `m = 2`, `B = 12`, `items = [4, 4, 4, 4, 4, 4]`. -/
 def yesWitnessThreePartition : ThreePartitionInstance := ⟨2, 12, [4, 4, 4, 4, 4, 4]⟩
+
 /-- Concrete negative well-formed $3$-Partition witness: `m = 2`, `B = 15`,
 `items = [4, 4, 6, 6, 4, 6]`. -/
 def noWitnessThreePartition : ThreePartitionInstance := ⟨2, 15, [4, 4, 6, 6, 4, 6]⟩
 
 theorem yesWitnessThreePartition_isWellFormed : yesWitnessThreePartition.IsWellFormed := by decide
+
 theorem noWitnessThreePartition_isWellFormed : noWitnessThreePartition.IsWellFormed := by decide
 
 theorem yesWitnessThreePartition_mem : yesWitnessThreePartition ∈ threePartitionLanguage := by

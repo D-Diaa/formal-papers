@@ -26,7 +26,7 @@ import subprocess
 import sys
 
 HEADER_KW_RE = re.compile(r"(?:prelude|module)\b")
-IMPORT_HDR_RE = re.compile(r"(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s+")
+IMPORT_HDR_RE = re.compile(r"(?:(?:public|private)\s+)?(?:meta\s+)?import(?:\s+all)?\s+")
 HEADER_MOD_RE = re.compile(
     r"(?:«[^»\r\n]+»|[^\W\d][\w']*)(?:\.(?:«[^»\r\n]+»|[^\W\d][\w']*))*"
 )
@@ -51,15 +51,45 @@ def rel_from_module_name(mod_name: str) -> str:
   return "/".join(module_segments(mod_name)) + ".lean"
 
 
+def is_standalone_paper(repo_root: Path) -> bool:
+  """Returns True when `repo_root` is a standalone `Papers/<id>` work package."""
+  if (repo_root / "scripts/pre_commit.py").is_file():
+    return False
+  return (repo_root / "Papers").is_dir() or (
+      (repo_root / "formalization.yaml").is_file()
+      and not (repo_root / "PaperLib").is_dir()
+      and not (repo_root / "PaperLib.lean").is_file()
+  )
+
+
+def is_project_lean(rel: str, *, standalone: bool = False) -> bool:
+  """Returns True when repo-relative `rel` is a project `.lean` source file."""
+  if not rel.endswith(".lean"):
+    return False
+  if standalone:
+    return not rel.startswith(".")
+  return rel == "PaperLib.lean" or rel.startswith("PaperLib/")
+
+
 def collect_project_lean_files(repo_root: Path) -> list[str]:
+  if is_standalone_paper(repo_root):
+    out: list[str] = []
+    for child in sorted(repo_root.iterdir()):
+      if child.name.startswith("."):
+        continue
+      if child.is_file() and child.suffix == ".lean":
+        out.append(child.name)
+      elif child.is_dir():
+        out.extend(p.relative_to(repo_root).as_posix() for p in sorted(child.rglob("*.lean")))
+    return sorted(set(out))
   out = ["PaperLib.lean"] if (repo_root / "PaperLib.lean").is_file() else []
   if (base := repo_root / "PaperLib").is_dir():
     out.extend(p.relative_to(repo_root).as_posix() for p in sorted(base.rglob("*.lean")))
   return sorted(set(out))
 
 
-def extract_header_imports(text: str) -> list[str]:
-  """Scans only the Lean 4 module header (skipping comments) for imported modules."""
+def _scan_header_imports(text: str) -> tuple[list[str], bool]:
+  """Returns `(imports, hit_body)` scanning only the Lean 4 module header."""
   i, n, imports = 0, len(text), []
   while i < n:
     while i < n and text[i].isspace():
@@ -74,7 +104,7 @@ def extract_header_imports(text: str) -> list[str]:
       while i < n and depth:
         nxt_open, nxt_close = text.find("/-", i), text.find("-/", i)
         if nxt_close < 0:
-          return imports
+          return imports, False
         depth, i = (depth + 1, nxt_open + 2) if 0 <= nxt_open < nxt_close else (depth - 1, nxt_close + 2)
     elif m_kw := HEADER_KW_RE.match(text, i):
       i = m_kw.end()
@@ -90,21 +120,42 @@ def extract_header_imports(text: str) -> list[str]:
       blk, line_c = raw_line.find("/-"), raw_line.find("--")
       i = i + blk if blk >= 0 and (line_c < 0 or blk < line_c) else end + 1
     else:
-      break
-  return imports
+      return imports, (n - i) > 32
+  return imports, False
 
 
-def _sparse_skipped_lean(repo_root: Path) -> set[str]:
+def extract_header_imports(text: str) -> list[str]:
+  """Scans only the Lean 4 module header (skipping comments) for imported modules."""
+  return _scan_header_imports(text)[0]
+
+
+def _read_file_header_imports(path: Path, *, prefix_bytes: int = 8192) -> list[str]:
+  try:
+    with path.open("rb") as fh:
+      head = fh.read(prefix_bytes)
+      if len(head) < prefix_bytes:
+        return extract_header_imports(head.decode("utf-8", errors="replace"))
+      imports, hit_body = _scan_header_imports(head.decode("utf-8", errors="replace"))
+      if hit_body:
+        return imports
+      raw = head + fh.read()
+  except OSError:
+    return []
+  return extract_header_imports(raw.decode("utf-8", errors="replace"))
+
+
+def _sparse_skipped_lean(repo_root: Path, *, standalone: bool = False) -> set[str]:
   if not (repo_root / ".git").exists():
     return set()
   cfg = subprocess.run(
-      ["git", "-C", str(repo_root), "config", "--bool", "core.sparseCheckout"],
+      ["git", "--no-optional-locks", "-C", str(repo_root), "config", "--bool", "core.sparseCheckout"],
       capture_output=True, text=True, check=False,
   )
   if cfg.returncode != 0 or cfg.stdout.strip().lower() != "true":
     return set()
+  root_dir = "Papers" if standalone else "PaperLib"
   ls = subprocess.run(
-      ["git", "-C", str(repo_root), "ls-files", "-t", "-z", "--", "PaperLib"],
+      ["git", "--no-optional-locks", "-C", str(repo_root), "ls-files", "-t", "-z", "--", root_dir],
       capture_output=True, text=True, check=False,
   )
   if ls.returncode != 0:
@@ -116,24 +167,32 @@ def _scan_project_imports(
     repo_root: Path,
 ) -> tuple[set[str], dict[str, list[str]], dict[str, set[str]], list[str]]:
   """Single-pass scan returning `(file_set, fwd_deps, rev_importers, layer_errors)`."""
+  standalone = is_standalone_paper(repo_root)
+  local_root = "Papers" if standalone else "PaperLib"
   files = collect_project_lean_files(repo_root)
-  file_set, skipped = set(files), _sparse_skipped_lean(repo_root)
+  file_set = set(files)
+  skipped = _sparse_skipped_lean(repo_root, standalone=standalone)
   fwd: dict[str, list[str]] = {}
   rev: dict[str, set[str]] = defaultdict(set)
   errors: list[str] = []
+  paper_ids: set[str] = set()
 
   for rel in files:
-    try:
-      txt = (repo_root / rel).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-      txt = ""
+    if standalone:
+      parts = rel.split("/")
+      if len(parts) < 3 or parts[0] != "Papers":
+        errors.append(f"{rel}: standalone paper module must live under `Papers/<work_id>/`")
+      else:
+        paper_ids.add(parts[1])
     deps: set[str] = set()
-    for target_mod in extract_header_imports(txt):
+    for target_mod in _read_file_header_imports(repo_root / rel):
       segs = module_segments(target_mod)
       if not segs or segs[0] not in ("PaperLib", "Papers"):
         continue
-      if segs[0] == "Papers":
+      if not standalone and segs[0] == "Papers":
         errors.append(f"{rel}: upward layer violation importing lower-layer module `{target_mod}`")
+      elif segs[0] != local_root:
+        continue
       elif any(not s or "/" in s or "\\" in s or s in (".", "..") for s in segs):
         errors.append(f"{rel}: invalid module path segment in import `{target_mod}`")
       elif (imp_rel := "/".join(segs) + ".lean") == rel:
@@ -144,6 +203,9 @@ def _scan_project_imports(
       elif imp_rel not in skipped:
         errors.append(f"{rel}: missing imported module `{target_mod}` (`{imp_rel}` not found)")
     fwd[rel] = sorted(deps)
+  if len(paper_ids) > 1:
+    joined = ", ".join(f"Papers/{pid}" for pid in sorted(paper_ids))
+    errors.append(f"Papers/: standalone work package spans multiple roots ({joined})")
   return file_set, fwd, rev, errors
 
 
@@ -174,6 +236,117 @@ def _detect_cycles(fwd: dict[str, list[str]]) -> list[str]:
   return errors
 
 
+def _validate_hub_file_imports(
+    repo_root: Path,
+    rel: str,
+    raw_imports: list[str],
+    *,
+    skipped: set[str],
+) -> tuple[list[str], list[str]]:
+  """Validates one hub file's `PaperLib`/`Papers` imports and returns `(deps, errors)`."""
+  deps: set[str] = set()
+  errors: list[str] = []
+  for target_mod in raw_imports:
+    segs = module_segments(target_mod)
+    if not segs or segs[0] not in ("PaperLib", "Papers"):
+      continue
+    if segs[0] == "Papers":
+      errors.append(f"{rel}: upward layer violation importing lower-layer module `{target_mod}`")
+    elif any(not s or "/" in s or "\\" in s or s in (".", "..") for s in segs):
+      errors.append(f"{rel}: invalid module path segment in import `{target_mod}`")
+    elif (imp_rel := "/".join(segs) + ".lean") == rel:
+      errors.append(f"{rel}: self-import `{target_mod}`")
+    elif (repo_root / imp_rel).is_file():
+      deps.add(imp_rel)
+    elif imp_rel not in skipped:
+      errors.append(f"{rel}: missing imported module `{target_mod}` (`{imp_rel}` not found)")
+  return sorted(deps), errors
+
+
+def _git_grep_importers(repo_root: Path, modules: list[str]) -> list[str] | None:
+  """Returns candidate hub `.lean` files mentioning any module in `modules` (`None` on error)."""
+  pathspecs = [p for p in ("PaperLib", "PaperLib.lean") if (repo_root / p).exists()]
+  if not modules or not pathspecs:
+    return []
+  patterns = "".join(f"{m}\n" for m in modules)
+  res = subprocess.run(
+      [
+          "git", "--no-optional-locks", "-C", str(repo_root),
+          "grep", "-l", "-I", "-F", "--untracked", "-z", "-f", "-", "--", *pathspecs,
+      ],
+      input=patterns,
+      capture_output=True,
+      text=True,
+      check=False,
+  )
+  if res.returncode == 1:
+    return []
+  if res.returncode != 0:
+    return None
+  return [
+      p for p in res.stdout.split("\0")
+      if p and p.endswith(".lean") and (repo_root / p).is_file()
+  ]
+
+
+def incremental_hub_dag_and_cone(
+    repo_root: Path,
+    *,
+    present_lean: list[str],
+    added_lean: set[str] | frozenset[str],
+    deleted_lean: list[str],
+) -> tuple[list[str], list[str]] | None:
+  """Computes `(dag_errors, sorted_cone_rels)` in O(cone) instead of scanning all `PaperLib/`."""
+  present = {p for p in present_lean if (repo_root / p).is_file()}
+  deleted = set(deleted_lean)
+  existing_changed = (present - set(added_lean)) | deleted
+  header_cache: dict[str, list[str]] = {}
+
+  def headers(rel: str) -> list[str]:
+    if rel not in header_cache:
+      header_cache[rel] = _read_file_header_imports(repo_root / rel)
+    return header_cache[rel]
+
+  cone = set(present)
+  if existing_changed:
+    if not (repo_root / ".git").exists():
+      return None
+    visited_targets = set(existing_changed)
+    frontier = sorted(existing_changed)
+    while frontier:
+      frontier_set = set(frontier)
+      candidates = _git_grep_importers(
+          repo_root, [module_name_from_rel(r) for r in frontier]
+      )
+      if candidates is None:
+        return None
+      nxt: list[str] = []
+      for cand in candidates:
+        for mod in headers(cand):
+          segs = module_segments(mod)
+          if segs and segs[0] == "PaperLib" and ("/".join(segs) + ".lean") in frontier_set:
+            cone.add(cand)
+            if cand not in visited_targets:
+              visited_targets.add(cand)
+              nxt.append(cand)
+            break
+      frontier = sorted(nxt)
+
+  skipped = _sparse_skipped_lean(repo_root, standalone=False)
+  fwd: dict[str, list[str]] = {}
+  errors: list[str] = []
+  for rel in sorted(cone):
+    deps, file_errs = _validate_hub_file_imports(
+        repo_root, rel, headers(rel), skipped=skipped
+    )
+    errors.extend(file_errs)
+    fwd[rel] = [d for d in deps if d in cone]
+  errors.extend(_detect_cycles(fwd))
+  if errors:
+    return errors, []
+  return [], sorted(cone)
+
+
 def verify_import_dag(repo_root: Path) -> list[str]:
   _, fwd, _, errors = _scan_project_imports(repo_root)
   return [*errors, *_detect_cycles(fwd)]
@@ -193,8 +366,9 @@ def _reverse_cone_from_graph(
 
 
 def changed_files_since(repo_root: Path, diff_base: str) -> tuple[list[str], bool, bool]:
+  standalone = is_standalone_paper(repo_root)
   res = subprocess.run(
-      ["git", "-C", str(repo_root), "diff", "--name-status", diff_base, "HEAD"],
+      ["git", "--no-optional-locks", "-C", str(repo_root), "diff", "--relative", "--name-status", diff_base, "HEAD"],
       capture_output=True, text=True, check=True,
   )
   changed: set[str] = set()
@@ -204,7 +378,7 @@ def changed_files_since(repo_root: Path, diff_base: str) -> tuple[list[str], boo
       continue
     for rel in parts[1:]:
       config_touched |= rel in BUILD_CONFIG_FILES
-      if rel.endswith(".lean") and (rel == "PaperLib.lean" or rel.startswith("PaperLib/")):
+      if is_project_lean(rel, standalone=standalone):
         if parts[0].startswith("D"):
           deleted_lean = True
         elif (repo_root / rel).is_file():
@@ -229,9 +403,12 @@ def run_build_and_lint(
     print("reverse_cone_ci: no PaperLib modules require compilation.")
     return
 
+  standalone = is_standalone_paper(repo_root)
   compile_targets = list(targets)
+  meta_root = repo_root / ".lake/packages/PaperLib" if standalone else repo_root
   if (
-      (repo_root / "PaperLib/Meta/Linters.lean").is_file()
+      (meta_root / "PaperLib/Meta/Linters.lean").is_file()
+      and not (meta_root / ".lake/build/lib/lean/PaperLib/Meta/Linters.olean").is_file()
       and "PaperLib.Meta.Linters" not in compile_targets
   ):
     compile_targets.insert(0, "PaperLib.Meta.Linters")
@@ -240,8 +417,16 @@ def run_build_and_lint(
 
   if not (lint_targets := [t for t in targets if not t.startswith("PaperLib.Meta") and t != "PaperLib"]):
     return
-  linter_bin = repo_root / ".lake/build/bin/runLinter"
-  if linter_bin.is_file() and os.access(linter_bin, os.X_OK):
+  linter_roots = (repo_root, meta_root) if standalone else (repo_root,)
+  linter_bin = next(
+      (
+          cand
+          for base in linter_roots
+          if (cand := base / ".lake/build/bin/runLinter").is_file() and os.access(cand, os.X_OK)
+      ),
+      None,
+  )
+  if linter_bin is not None:
     fast_nw = ["--fast-no-workspace"] if b"--fast-no-workspace" in linter_bin.read_bytes() else []
     base_cmd = ["lake", "env", str(linter_bin), "--no-build", *fast_nw]
   else:
@@ -279,7 +464,10 @@ def main() -> None:
     seeds.extend(diff_files)
 
   if config_touched or (deleted_lean and not seeds):
-    targets = ["PaperLib"] if (repo_root / "PaperLib.lean").is_file() else []
+    if is_standalone_paper(repo_root):
+      targets = [module_name_from_rel(rel) for rel in sorted(file_set)]
+    else:
+      targets = ["PaperLib"] if (repo_root / "PaperLib.lean").is_file() else []
   else:
     targets = [
         module_name_from_rel(rel)

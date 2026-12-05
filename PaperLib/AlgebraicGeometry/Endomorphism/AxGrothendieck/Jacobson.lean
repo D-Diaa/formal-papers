@@ -149,6 +149,7 @@ private lemma finite_primeSpectrum_of_finiteType_field_natCard_le
     simp [FiniteField.pow_card]
   exact ⟨⟨q.asIdeal.map (Ideal.Quotient.mk J), Ideal.isPrime_map_quotientMk_of_isPrime hJq⟩,
     PrimeSpectrum.ext (Ideal.comap_map_mk hJq)⟩
+
 private lemma residueField_open_chart_equiv {A : Type u} [CommRing A] {X : Scheme.{u}}
     (g : Spec (.of A) ⟶ X) [IsOpenImmersion g] (u : Spec (.of A)) [u.asIdeal.IsMaximal] :
     Nonempty ((A ⧸ u.asIdeal) ≃ X.residueField (g u)) :=
@@ -157,6 +158,7 @@ private lemma residueField_open_chart_equiv {A : Type u} [CommRing A] {X : Schem
     (Equiv.ofBijective (g.residueFieldMap u).hom
       ((g.residueDegree_eq_one_iff u).mp
         (g.residueDegree_eq_one_of_surjectiveOnStalks u))).symm⟩
+
 private lemma isMaximal_of_openImmersion_closedPoint {A : Type u} [CommRing A] {X : Scheme.{u}}
     (g : Spec (.of A) ⟶ X) [IsOpenImmersion g] {u : Spec (.of A)} (hx : g u ∈ closedPoints X) :
     u.asIdeal.IsMaximal := by
@@ -165,6 +167,7 @@ private lemma isMaximal_of_openImmersion_closedPoint {A : Type u} [CommRing A] {
       ⟨fun hz ↦ g.isOpenEmbedding.injective hz, fun hz ↦ congrArg g hz⟩
     rw [← hpre]; exact (mem_closedPoints_iff.mp hx).preimage g.continuous
   exact (PrimeSpectrum.isClosed_singleton_iff_isMaximal u).mp hcl
+
 private lemma finite_residueField_of_closedPoint_over_jacobson
     {R : Type u} [CommRing R] [IsJacobsonRing R]
     (hfin : ∀ (𝔪 : Ideal R) [𝔪.IsMaximal], Finite (R ⧸ 𝔪))
@@ -177,6 +180,7 @@ private lemma finite_residueField_of_closedPoint_over_jacobson
   have : Finite (A ⧸ u.asIdeal) := Ideal.finite_quotient_of_finiteType hfin u.asIdeal
   obtain ⟨e⟩ := residueField_open_chart_equiv g u
   exact Finite.of_equiv (A ⧸ u.asIdeal) e
+
 private lemma finite_fiber_closedPoints_natCard_le
     {R : Type u} [CommRing R]
     (hfin : ∀ (𝔪 : Ideal R) [𝔪.IsMaximal], Finite (R ⧸ 𝔪))

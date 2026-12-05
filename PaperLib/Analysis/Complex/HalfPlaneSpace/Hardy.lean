@@ -189,33 +189,41 @@ theorem isHalfPlaneHardyTwo_iff {f : ℂ → ℂ} :
 /-- Holomorphicity on `UpperHalfPlane.upperHalfPlaneSet` for `IsHalfPlaneHardyTwo`. -/
 theorem IsHalfPlaneHardyTwo.differentiableOn {f : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f) :
     DifferentiableOn ℂ f UpperHalfPlane.upperHalfPlaneSet := hf.1
+
 /-- Finiteness of `halfPlaneHardyTwoENormSq` for `IsHalfPlaneHardyTwo`. -/
 theorem IsHalfPlaneHardyTwo.halfPlaneHardyTwoENormSq_lt_top {f : ℂ → ℂ}
     (hf : IsHalfPlaneHardyTwo f) : halfPlaneHardyTwoENormSq f < ⊤ := hf.2
+
 /-- `IsHalfPlaneHardyTwo` is invariant under congruence on `UpperHalfPlane.upperHalfPlaneSet`. -/
 theorem IsHalfPlaneHardyTwo.congr {f g : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f)
     (h : Set.EqOn f g UpperHalfPlane.upperHalfPlaneSet) : IsHalfPlaneHardyTwo g :=
   ⟨hf.1.congr fun _ hz ↦ (h hz).symm, (halfPlaneHardyTwoENormSq_congr_on_uhp h) ▸ hf.2⟩
+
 /-- The zero function belongs to `IsHalfPlaneHardyTwo`. -/
 theorem isHalfPlaneHardyTwo_zero : IsHalfPlaneHardyTwo (0 : ℂ → ℂ) :=
   ⟨differentiableOn_const 0, by simp⟩
+
 /-- `IsHalfPlaneHardyTwo` is closed under addition. -/
 theorem IsHalfPlaneHardyTwo.add {f g : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f)
     (hg : IsHalfPlaneHardyTwo g) : IsHalfPlaneHardyTwo (f + g) :=
   ⟨hf.1.add hg.1, (halfPlaneHardyTwoENormSq_add_le_four hf.1).trans_lt (ENNReal.add_lt_top.mpr
     ⟨ENNReal.mul_lt_top (by norm_num) hf.2, ENNReal.mul_lt_top (by norm_num) hg.2⟩)⟩
+
 /-- `IsHalfPlaneHardyTwo` is closed under negation. -/
 theorem IsHalfPlaneHardyTwo.neg {f : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f) :
     IsHalfPlaneHardyTwo (-f) := ⟨hf.1.neg, by simpa using hf.2⟩
+
 /-- `IsHalfPlaneHardyTwo` is closed under subtraction. -/
 theorem IsHalfPlaneHardyTwo.sub {f g : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f)
     (hg : IsHalfPlaneHardyTwo g) : IsHalfPlaneHardyTwo (f - g) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- `IsHalfPlaneHardyTwo` is closed under complex scalar multiplication. -/
 theorem IsHalfPlaneHardyTwo.smul (c : ℂ) {f : ℂ → ℂ} (hf : IsHalfPlaneHardyTwo f) :
     IsHalfPlaneHardyTwo (c • f) := by
   refine ⟨hf.1.const_smul c, ?_⟩; rw [halfPlaneHardyTwoENormSq_const_smul]
   exact ENNReal.mul_lt_top (ENNReal.pow_lt_top eNorm_lt_top) hf.2
+
 /-- Non-membership witness: the constant function `1` does not belong to `IsHalfPlaneHardyTwo`. -/
 theorem not_isHalfPlaneHardyTwo_const_one : ¬ IsHalfPlaneHardyTwo (fun _ : ℂ ↦ (1 : ℂ)) := by
   intro h; have hle := lintegral_slice_le_halfPlaneHardyTwoENormSq (fun _ : ℂ ↦ (1 : ℂ)) one_pos
@@ -278,20 +286,25 @@ theorem ext_on_uhp {f g : HalfPlaneHardyTwoSpace}
 /-- Every element of `HalfPlaneHardyTwoSpace` is holomorphic on `upperHalfPlaneSet`. -/
 theorem differentiableOn (f : HalfPlaneHardyTwoSpace) :
     DifferentiableOn ℂ f UpperHalfPlane.upperHalfPlaneSet := f.differentiableOn'
+
 /-- Every element of `HalfPlaneHardyTwoSpace` is analytic on `UpperHalfPlane.upperHalfPlaneSet`. -/
 theorem analyticOnNhd (f : HalfPlaneHardyTwoSpace) :
     AnalyticOnNhd ℂ f UpperHalfPlane.upperHalfPlaneSet :=
   f.differentiableOn.analyticOnNhd UpperHalfPlane.isOpen_upperHalfPlaneSet
+
 /-- Every element of `HalfPlaneHardyTwoSpace` is analytic at points of `upperHalfPlaneSet`. -/
 theorem analyticAt (f : HalfPlaneHardyTwoSpace) {z : ℂ}
     (hz : z ∈ UpperHalfPlane.upperHalfPlaneSet) : AnalyticAt ℂ f z :=
   f.analyticOnNhd z hz
+
 /-- Every element of `HalfPlaneHardyTwoSpace` is continuous on `upperHalfPlaneSet`. -/
 theorem continuousOn (f : HalfPlaneHardyTwoSpace) :
     ContinuousOn f UpperHalfPlane.upperHalfPlaneSet := f.differentiableOn.continuousOn
+
 /-- Every element of `HalfPlaneHardyTwoSpace` has finite `halfPlaneHardyTwoENormSq`. -/
 theorem halfPlaneHardyTwoENormSq_lt_top (f : HalfPlaneHardyTwoSpace) :
     halfPlaneHardyTwoENormSq f < ⊤ := f.hardyBound'
+
 /-- Every element of `HalfPlaneHardyTwoSpace` satisfies `IsHalfPlaneHardyTwo`. -/
 theorem isHalfPlaneHardyTwo (f : HalfPlaneHardyTwoSpace) : IsHalfPlaneHardyTwo f :=
   ⟨f.differentiableOn, f.halfPlaneHardyTwoENormSq_lt_top⟩
@@ -389,13 +402,18 @@ noncomputable instance instSMulReal : SMul ℝ HalfPlaneHardyTwoSpace where
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top eNorm_lt_top) f.halfPlaneHardyTwoENormSq_lt_top⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : HalfPlaneHardyTwoSpace) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : HalfPlaneHardyTwoSpace) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : HalfPlaneHardyTwoSpace) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : HalfPlaneHardyTwoSpace) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : HalfPlaneHardyTwoSpace) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : HalfPlaneHardyTwoSpace) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := by change r • f z = _; rw [Complex.real_smul]
 

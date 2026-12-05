@@ -769,6 +769,7 @@ theorem mahlerDerivation_mellinNabla (f : A⟦X⟧) :
     mul_one, mellinNabla_apply]
 
 @[simp] theorem mellinDelta_zero (f : A⟦X⟧) : mellinDelta A 0 f = f := by rfl
+
 theorem mellinDelta_succ (h : ℕ) (f : A⟦X⟧) :
     mellinDelta A (h + 1) f = mellinNabla A (mellinDelta A h f) - (h : A) • mellinDelta A h f := by
   simp [mellinDelta]

@@ -55,6 +55,7 @@ section SimonsConeSet
 in `EuclideanSpace ℝ (Fin (2 * m))`. -/
 def simonsCone (m : ℕ) : Set (EuclideanSpace ℝ (Fin (2 * m))) :=
   {z | (∑ i : Fin m, z ⟨i.val, by omega⟩ ^ 2) = ∑ j : Fin m, z ⟨m + j.val, by omega⟩ ^ 2}
+
 /-- Unfolding identity for `TauCeti.simonsCone`. -/
 theorem simonsCone_def (m : ℕ) :
     simonsCone m =
@@ -118,6 +119,7 @@ section SimonsConeGraph
 
 private noncomputable def simonsCoordProj {k : ℕ} (i : Fin (2 * k + 1)) :
     EuclideanSpace ℝ (Fin (2 * k + 1)) →L[ℝ] ℝ := EuclideanSpace.proj i
+
 private theorem simonsCoordProj_apply {k : ℕ} (i : Fin (2 * k + 1))
     (z : EuclideanSpace ℝ (Fin (2 * k + 1))) : simonsCoordProj i z = z i := rfl
 
@@ -140,6 +142,7 @@ private theorem sum_fin_two_mul_add_one {k : ℕ} (f : Fin (2 * k + 1) → ℝ) 
 /-- The positive quadratic form `P_k(z) = ∑_{i < k+1} z_i²` on `ℝ^{2k+1}`. -/
 def simonsConePosSq (k : ℕ) (z : EuclideanSpace ℝ (Fin (2 * k + 1))) : ℝ :=
   ∑ i : Fin (k + 1), z ⟨i.val, by omega⟩ ^ 2
+
 /-- Unfolding identity for `TauCeti.simonsConePosSq` as a function on `ℝ^{2k+1}`. -/
 theorem simonsConePosSq_def (k : ℕ) :
     simonsConePosSq k = fun z ↦ ∑ i : Fin (k + 1), z ⟨i.val, by omega⟩ ^ 2 := by rfl
@@ -171,29 +174,37 @@ private theorem sum_ite_lt_succ {k : ℕ} (f g : Fin (2 * k + 1) → ℝ) :
 private theorem simonsConePosSq_eq_sum_ite {k : ℕ} (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConePosSq k z = ∑ i : Fin (2 * k + 1), if i.val < k + 1 then z i ^ 2 else 0 := by
   rw [sum_ite_lt_succ]; simp
+
 private theorem simonsConeNegSq_eq_sum_ite {k : ℕ} (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConeNegSq k z = ∑ i : Fin (2 * k + 1), if i.val < k + 1 then 0 else z i ^ 2 := by
   rw [sum_ite_lt_succ]; simp
+
 private theorem contDiff_simonsConePosSq {k : ℕ} {r : WithTop ℕ∞} :
     ContDiff ℝ r (simonsConePosSq k) :=
   ContDiff.sum fun i _ ↦ (simonsCoordProj (k := k) ⟨i.val, by omega⟩).contDiff.pow 2
+
 private theorem contDiff_simonsConeNegSq {k : ℕ} {r : WithTop ℕ∞} :
     ContDiff ℝ r (simonsConeNegSq k) :=
   ContDiff.sum fun j _ ↦ (simonsCoordProj (k := k) ⟨k + 1 + j.val, by omega⟩).contDiff.pow 2
+
 private theorem simonsConePosSq_smul {k : ℕ} (t : ℝ) (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConePosSq k (t • z) = t ^ 2 * simonsConePosSq k z := by
   simp only [simonsConePosSq_apply, PiLp.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+
 private theorem simonsConeNegSq_smul {k : ℕ} (t : ℝ) (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConeNegSq k (t • z) = t ^ 2 * simonsConeNegSq k z := by
   simp only [simonsConeNegSq_apply, PiLp.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+
 private theorem simonsConePosSq_add_negSq {k : ℕ} (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConePosSq k z + simonsConeNegSq k z = ‖z‖ ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, sum_fin_two_mul_add_one (fun i ↦ z i ^ 2),
     simonsConePosSq_apply, simonsConeNegSq_apply]
+
 private theorem simonsConePosSq_single_zero (k : ℕ) :
     simonsConePosSq k (EuclideanSpace.single (0 : Fin (2 * k + 1)) (1 : ℝ)) = 1 := by
   rw [simonsConePosSq_eq_sum_ite, Finset.sum_eq_single (0 : Fin (2 * k + 1))]
     <;> simp +contextual
+
 private theorem simonsConeNegSq_single_zero (k : ℕ) :
     simonsConeNegSq k (EuclideanSpace.single (0 : Fin (2 * k + 1)) (1 : ℝ)) = 0 := by
   rw [simonsConeNegSq_eq_sum_ite]
@@ -256,6 +267,7 @@ theorem simonsConeGraphFun_def (k : ℕ) :
 @[simp, grind =] theorem simonsConeGraphFun_apply (k : ℕ)
     (z : EuclideanSpace ℝ (Fin (2 * k + 1))) :
     simonsConeGraphFun k z = √(simonsConePosSq k z - simonsConeNegSq k z) := by rfl
+
 private theorem simonsConeGraphFun_single_zero (k : ℕ) :
     simonsConeGraphFun k (EuclideanSpace.single (0 : Fin (2 * k + 1)) (1 : ℝ)) = 1 := by
   rw [simonsConeGraphFun_apply, simonsConePosSq_single_zero, simonsConeNegSq_single_zero]; norm_num
@@ -545,6 +557,7 @@ private theorem gradient_simonsConeGraphFun_single_zero (k : ℕ) :
     simonsConeGraphFun_single_zero, div_one]
   simp only [PiLp.ofLp_single, Pi.single_apply]
   split_ifs with h1 h2 h2 <;> first | rfl | simp | (subst h2; exact absurd (Nat.zero_lt_succ k) h1)
+
 private theorem graphAreaElement_simonsConeGraphFun_single_zero (k : ℕ) :
     graphAreaElement (simonsConeGraphFun k) (EuclideanSpace.single 0 1) = √2 := by
   rw [graphAreaElement_simonsConeGraphFun (single_zero_mem_simonsConeGraphDomain k),

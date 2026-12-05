@@ -667,6 +667,7 @@ theorem isHermitianLCD_repetitionCode_iff {K ι : Type*} [Field K] [Finite K] [F
     simp [ha0]
 
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive Euclidean LCD witness: the `[2, 1]_3` repetition code over `𝔽_3` is Euclidean

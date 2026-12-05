@@ -53,29 +53,36 @@ section Helpers
 private lemma circle_funext_coe {E : Type*} {g h : UnitAddCircle → E}
     (hc : ∀ x : ℝ, g (x : UnitAddCircle) = h (x : UnitAddCircle)) : g = h :=
   funext fun p ↦ by induction p using QuotientAddGroup.induction_on with | H x => exact hc x
+
 private lemma integrable_circle {E : Type*} [NormedAddCommGroup E]
     (f : UnitAddCircle → UnitAddCircle) {g : UnitAddCircle → E} (hg : Continuous g) :
     Integrable g (expandingCircleMME f) :=
   have := isProbabilityMeasure_expandingCircleMME f
   hg.integrable_of_hasCompactSupport (.of_compactSpace g)
+
 private lemma integral_circle_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (f : UnitAddCircle → UnitAddCircle) (c : E) :
     ∫ _ : UnitAddCircle, c ∂(expandingCircleMME f) = c := by
   have := isProbabilityMeasure_expandingCircleMME f; simp
+
 private lemma expandingDeg_ne_zero {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) : (expandingDeg f : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr (by have := hf.two_le_expandingDeg; omega)
+
 private lemma exp_dist_ge_one (f : UnitAddCircle → UnitAddCircle) :
     1 ≤ Real.exp (expandingDistortionConst f) :=
   Real.one_le_exp (expandingDistortionConst_nonneg f)
+
 private lemma const_eq_smul_one (c : ℂ) :
     CircleC1ComplexMap.const c = c • (1 : CircleC1ComplexMap) :=
   CircleC1ComplexMap.ext_apply fun _ ↦ by simp
+
 private lemma contraction_ball_bound {E : Type*} [NormedAddCommGroup E] (F : E → E) {x : E}
     {C : ℝ} (hF : dist (F x) (F 0) ≤ (1 / 2 : ℝ) * dist x 0) (h0 : ‖F 0‖ ≤ C) :
     ‖F x‖ ≤ (1 / 2 : ℝ) * ‖x‖ + C := by
   rw [dist_eq_norm, dist_zero_right] at hF
   have h := norm_add_le (F x - F 0) (F 0); rw [sub_add_cancel] at h; linarith
+
 private noncomputable def halfContractionPt {E : Type*} [NormedAddCommGroup E]
     [CompleteSpace E] {S : Set E} (hS : IsClosed S) (h0 : (0 : E) ∈ S) (F : E → E)
     (hmap : Set.MapsTo F S S)
@@ -89,11 +96,14 @@ private noncomputable def halfContractionPt {E : Type*} [NormedAddCommGroup E]
   have hfp := ContractingWith.efixedPoint_isFixedPt' hS.isComplete hmap K h0 (edist_ne_top _ _)
   have hbd := contraction_ball_bound F (hdist _ hm _ h0) le_rfl; rw [hfp] at hbd
   exact ⟨w, hm, hfp, by dsimp only [w]; linarith⟩
+
 private noncomputable def phaseCExp (η : CircleC1VectorField) (t : ℝ) : CircleC1ComplexMap :=
   CircleC1ComplexMap.cexp ((Complex.I * t) • CircleC1ComplexMap.ofReal η)
+
 private noncomputable def idSubProj (f : UnitAddCircle → UnitAddCircle) :
     CircleC1ComplexMap →L[ℂ] CircleC1ComplexMap :=
   ContinuousLinearMap.id ℂ CircleC1ComplexMap - expandingSpectralProjComplex f
+
 private noncomputable def mmeFunctionalCLM (f : UnitAddCircle → UnitAddCircle) :
     CircleC1ComplexMap →L[ℂ] ℂ := LinearMap.mkContinuous
   { toFun := fun φ ↦ ∫ p : UnitAddCircle, φ.toCircle p ∂(expandingCircleMME f)
@@ -108,15 +118,18 @@ private noncomputable def mmeFunctionalCLM (f : UnitAddCircle → UnitAddCircle)
   1 fun φ ↦ (norm_integral_le_integral_norm _).trans ((integral_mono
     (integrable_circle f φ.continuous_toCircle).norm (integrable_circle f continuous_const)
     φ.norm_toCircle_le_norm).trans_eq ((integral_circle_const f ‖φ‖).trans (one_mul _).symm))
+
 private lemma mmeFunctionalCLM_apply_le (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : ‖mmeFunctionalCLM f φ‖ ≤ ‖φ‖ :=
   ((mmeFunctionalCLM f).le_opNorm φ).trans
     (mul_le_of_le_one_left (norm_nonneg _) (LinearMap.mkContinuous_norm_le _ zero_le_one _))
+
 private lemma mmeFunctionalCLM_one (f : UnitAddCircle → UnitAddCircle) :
     mmeFunctionalCLM f 1 = 1 := by
   change ∫ p, (1 : CircleC1ComplexMap).toCircle p ∂(expandingCircleMME f) = 1
   rw [show (1 : CircleC1ComplexMap).toCircle = fun _ ↦ (1 : ℂ) from circle_funext_coe fun _ ↦ by
     simp, integral_circle_const]
+
 private lemma mmeFunctionalCLM_expandingTransferOpComplex {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) : mmeFunctionalCLM f
       (((expandingDeg f : ℂ)⁻¹) • expandingTransferOpComplex f φ) = mmeFunctionalCLM f φ := by
@@ -126,17 +139,20 @@ private lemma mmeFunctionalCLM_expandingTransferOpComplex {f : UnitAddCircle →
     (expandingDeg f : ℂ)⁻¹ * (expandingTransferOpComplex f φ).toCircle p from circle_funext_coe
       fun _ ↦ by simp, integral_const_mul, integral_expandingTransferOpComplex hf, ← mul_assoc,
     inv_mul_cancel₀ (expandingDeg_ne_zero hf), one_mul]
+
 private lemma expandingSpectralProjComplex_eq_zero {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {φ : CircleC1ComplexMap} (hφ : mmeFunctionalCLM f φ = 0) :
     expandingSpectralProjComplex f φ = 0 := by
   rw [expandingSpectralProjComplex_apply hf]
   change CircleC1ComplexMap.const (mmeFunctionalCLM f φ) = 0
   rw [hφ, ← CircleC1ComplexMap.zero_eq_const]
+
 private lemma clm_pow_apply {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (T : E →L[𝕜] E) (n : ℕ) (x : E) : (T ^ n) x = T^[n] x := by
   induction n with | zero => rfl | succ n ih =>
     rw [pow_succ', ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ih,
       Function.iterate_succ_apply']
+
 private lemma norm_idSubProj_apply_le (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : ‖idSubProj f φ‖ ≤ 2 * ‖φ‖ := by
   rw [idSubProj, sub_apply, ContinuousLinearMap.coe_id', id_eq]
@@ -148,6 +164,7 @@ private lemma norm_idSubProj_apply_le (f : UnitAddCircle → UnitAddCircle)
       norm_sub_le φ (CircleC1ComplexMap.const (mmeFunctionalCLM f φ))]
   · rw [expandingSpectralProjComplex_of_not_isExpandingCircleMap hf, zero_apply, sub_zero]
     linarith [norm_nonneg φ]
+
 private lemma expandingSpectralRemComplex_iterate_sub_proj {f : UnitAddCircle → UnitAddCircle}
     {n : ℕ} (hn : 1 ≤ n) (φ : CircleC1ComplexMap) :
     (expandingSpectralRemComplex f)^[n] (φ - expandingSpectralProjComplex f φ) =
@@ -169,12 +186,14 @@ section TwistedTransferOp
 private noncomputable def normalizedTransferOp (f : UnitAddCircle → UnitAddCircle) :
     CircleC1ComplexMap →L[ℂ] CircleC1ComplexMap :=
   ((expandingDeg f : ℂ)⁻¹) • expandingTransferOpComplex f
+
 private lemma normalizedTransferOp_iterate_eq (f : UnitAddCircle → UnitAddCircle) (n : ℕ)
     (φ : CircleC1ComplexMap) : (normalizedTransferOp f)^[n] φ =
       ((expandingDeg f : ℂ)⁻¹ ^ n) • (expandingTransferOpComplex f)^[n] φ := by
   induction n with | zero => simp | succ n ih =>
     rw [Function.iterate_succ_apply', ih, normalizedTransferOp, smul_apply, map_smul, smul_smul,
       Function.iterate_succ_apply', ← pow_succ']
+
 private lemma opNorm_normalizedTransferOp_le (f : UnitAddCircle → UnitAddCircle) :
     ‖normalizedTransferOp f‖ ≤ 1 + Real.exp (expandingDistortionConst f) := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun φ ↦ ?_
@@ -198,6 +217,7 @@ noncomputable def twistedTransferOp (f : UnitAddCircle → UnitAddCircle)
   @dite _ (IsExpandingCircleMap 2 f) (Classical.propDecidable _)
     (fun _ ↦ ((expandingDeg f : ℂ)⁻¹) • (expandingTransferOpComplex f).comp
       (ContinuousLinearMap.mul ℂ CircleC1ComplexMap (phaseCExp η t))) (fun _ ↦ 0)
+
 /-- Definitional equality for `Dynamics.twistedTransferOp`. -/
 lemma twistedTransferOp_def (f : UnitAddCircle → UnitAddCircle) (η : CircleC1VectorField)
     (t : ℝ) : twistedTransferOp f η t = @dite _ (IsExpandingCircleMap 2 f)
@@ -205,16 +225,19 @@ lemma twistedTransferOp_def (f : UnitAddCircle → UnitAddCircle) (η : CircleC1
         (expandingTransferOpComplex f).comp (ContinuousLinearMap.mul ℂ CircleC1ComplexMap
           (CircleC1ComplexMap.cexp ((Complex.I * t) • CircleC1ComplexMap.ofReal η))))
       (fun _ ↦ 0) := by rw [twistedTransferOp]; rfl
+
 /-- On any map that is not $C^2$ expanding, `twistedTransferOp f η t = 0`. -/
 theorem twistedTransferOp_of_not_isExpandingCircleMap {f : UnitAddCircle → UnitAddCircle}
     (hf : ¬ IsExpandingCircleMap 2 f) (η : CircleC1VectorField) (t : ℝ) :
     twistedTransferOp f η t = 0 := by rw [twistedTransferOp_def, dite_eq_right hf]
+
 /-- Map-level evaluation of `twistedTransferOp f η t` on `CircleC1ComplexMap`. -/
 theorem twistedTransferOp_apply_map {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) (t : ℝ) (φ : CircleC1ComplexMap) :
     twistedTransferOp f η t φ = ((expandingDeg f : ℂ)⁻¹) • expandingTransferOpComplex f
       (CircleC1ComplexMap.cexp ((Complex.I * t) • CircleC1ComplexMap.ofReal η) * φ) := by
   rw [twistedTransferOp_def, dite_eq_left hf]; rfl
+
 /-- Pointwise evaluation of `Dynamics.twistedTransferOp f η t`. -/
 theorem twistedTransferOp_apply {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) (t : ℝ)
@@ -226,6 +249,7 @@ theorem twistedTransferOp_apply {f : UnitAddCircle → UnitAddCircle}
     expandingTransferOpComplex_apply hf]
   exact congrArg _ <| Finset.sum_congr rfl fun j _ ↦ by
     simp [CircleC1ComplexMap.mul_apply, CircleC1ComplexMap.cexp_apply, mul_assoc]
+
 /-- At $t = 0$, `twistedTransferOp f η 0` equals `K⁻¹ • expandingTransferOpComplex f`. -/
 @[simp] theorem twistedTransferOp_zero (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) :
@@ -278,6 +302,7 @@ theorem twistedTransferOp_iterate_apply {f : UnitAddCircle → UnitAddCircle}
       congr 2; push_cast; ring
     · exact Fintype.sum_equiv ((Equiv.prodComm _ _).trans (finProdFinEquiv.trans
         (finCongr (pow_succ (expandingDeg f) n).symm))) _ _ fun _ ↦ rfl
+
 /-- Iterated circle-fiber representation of `((twistedTransferOp f η t)^[n] φ).toCircle p`. -/
 theorem twistedTransferOp_iterate_toCircle {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) (t : ℝ) (n : ℕ)
@@ -289,6 +314,7 @@ theorem twistedTransferOp_iterate_toCircle {f : UnitAddCircle → UnitAddCircle}
   rw [CircleC1ComplexMap.toCircle_coe, twistedTransferOp_iterate_apply hf,
     sum_preimage_iterate_singleton_eq hf (isCircleMapLift_circleMapLift hf.continuous) n x]
   exact congrArg _ <| Finset.sum_congr rfl fun j _ ↦ by rw [CircleC1ComplexMap.toCircle_coe]
+
 /-- Specialized circle-fiber representation for `((twistedTransferOp f η t)^[n] 1).toCircle p`. -/
 theorem twistedTransferOp_iterate_one_toCircle {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) (t : ℝ) (n : ℕ)
@@ -299,22 +325,26 @@ theorem twistedTransferOp_iterate_one_toCircle {f : UnitAddCircle → UnitAddCir
   have h1 : ∀ y : UnitAddCircle, (1 : CircleC1ComplexMap).toCircle y = 1 := fun y ↦
     QuotientAddGroup.induction_on y fun _ ↦ by simp
   simpa [h1] using twistedTransferOp_iterate_toCircle hf η t n 1 p
+
 /-- First-order perturbation coefficient $L_0(\eta \cdot \varphi)$ in operator norm. -/
 noncomputable def twistedTransferOpDeriv (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) : CircleC1ComplexMap →L[ℂ] CircleC1ComplexMap :=
   (normalizedTransferOp f).comp
     (ContinuousLinearMap.mul ℂ CircleC1ComplexMap (CircleC1ComplexMap.ofReal η))
+
 /-- Evaluation of `Dynamics.twistedTransferOpDeriv`. -/
 theorem twistedTransferOpDeriv_apply (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (φ : CircleC1ComplexMap) : twistedTransferOpDeriv f η φ =
       twistedTransferOp f η 0 (CircleC1ComplexMap.ofReal η * φ) := by
   rw [twistedTransferOpDeriv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
     twistedTransferOp_zero]; rfl
+
 /-- Second-order perturbation coefficient $L_0(\eta^2 \cdot \varphi)$ in operator norm. -/
 noncomputable def twistedTransferOpSecondDeriv (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) : CircleC1ComplexMap →L[ℂ] CircleC1ComplexMap :=
   (normalizedTransferOp f).comp
     (ContinuousLinearMap.mul ℂ CircleC1ComplexMap (CircleC1ComplexMap.ofReal η ^ 2))
+
 /-- Evaluation of `Dynamics.twistedTransferOpSecondDeriv`. -/
 theorem twistedTransferOpSecondDeriv_apply (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (φ : CircleC1ComplexMap) : twistedTransferOpSecondDeriv f η φ =
@@ -339,6 +369,7 @@ private lemma opNorm_twistedTransferOp_sub_comp_mul_le {f : UnitAddCircle → Un
   linarith [((normalizedTransferOp f).le_opNorm ((phaseCExp η t - ψ) * φ)).trans ((mul_le_mul
     (opNorm_normalizedTransferOp_le f) (norm_mul_le _ φ) (norm_nonneg _) (by positivity)).trans_eq
     (mul_assoc _ _ _).symm)]
+
 private lemma twistedTransferOp_taylor_not_exp {f : UnitAddCircle → UnitAddCircle}
     (hf : ¬ IsExpandingCircleMap 2 f) (η : CircleC1VectorField) : twistedTransferOp f η 0 = 0 ∧
       twistedTransferOpDeriv f η = 0 ∧ twistedTransferOpSecondDeriv f η = 0 := by
@@ -360,6 +391,7 @@ theorem norm_twistedTransferOp_le (f : UnitAddCircle → UnitAddCircle)
         (opNorm_normalizedTransferOp_le f) (CircleC1ComplexMap.cexp_ofReal_norm_le t η)
         (norm_nonneg _) (by positivity))
   · rw [twistedTransferOp_of_not_isExpandingCircleMap hf, norm_zero]; positivity
+
 /-- Lipschitz-in-$t$ bound $\|\hat{\mathcal{L}}_{t, \eta} - \hat{\mathcal{L}}_{0, \eta}\| \le
 (1 + e^{D(f)})\|\eta\||t|$. -/
 theorem norm_twistedTransferOp_sub_zero_le (f : UnitAddCircle → UnitAddCircle)
@@ -371,6 +403,7 @@ theorem norm_twistedTransferOp_sub_zero_le (f : UnitAddCircle → UnitAddCircle)
         (CircleC1ComplexMap.cexp_taylor_zero_bound t η) (by positivity))]
   · rw [twistedTransferOp_of_not_isExpandingCircleMap hf,
       (twistedTransferOp_taylor_not_exp hf η).1, sub_self, norm_zero]; positivity
+
 /-- First-order Taylor remainder bound for `twistedTransferOp` in operator norm. -/
 theorem norm_twistedTransferOp_taylor_one_le (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) :
@@ -387,6 +420,7 @@ theorem norm_twistedTransferOp_taylor_one_le (f : UnitAddCircle → UnitAddCircl
     rw [twistedTransferOp_of_not_isExpandingCircleMap hf, h0, h1, smul_zero, add_zero, sub_self,
       norm_zero]
     positivity
+
 /-- Second-order Taylor remainder bound for `twistedTransferOp` in operator norm. -/
 theorem norm_twistedTransferOp_taylor_two_le (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) :
@@ -415,37 +449,44 @@ section NormalizedResolvent
 noncomputable def normalizedTransferRem (f : UnitAddCircle → UnitAddCircle) :
     CircleC1ComplexMap →L[ℂ] CircleC1ComplexMap :=
   ((expandingDeg f : ℂ)⁻¹) • expandingSpectralRemComplex f
+
 /-- Definitional equality for `Dynamics.normalizedTransferRem`. -/
 lemma normalizedTransferRem_def (f : UnitAddCircle → UnitAddCircle) :
     normalizedTransferRem f = ((expandingDeg f : ℂ)⁻¹) • expandingSpectralRemComplex f := by
   rw [normalizedTransferRem]
+
 /-- Evaluation of `Dynamics.normalizedTransferRem f`. -/
 theorem normalizedTransferRem_apply (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : normalizedTransferRem f φ =
       ((expandingDeg f : ℂ)⁻¹) • expandingSpectralRemComplex f φ := by
   rw [normalizedTransferRem_def, smul_apply]
+
 /-- On any map that is not $C^2$ expanding, `normalizedTransferRem f = 0`. -/
 theorem normalizedTransferRem_of_not_isExpandingCircleMap {f : UnitAddCircle → UnitAddCircle}
     (hf : ¬ IsExpandingCircleMap 2 f) : normalizedTransferRem f = 0 := by
   ext φ; simp [normalizedTransferRem_apply, expandingSpectralRemComplex_apply,
     expandingTransferOpComplex_of_not_isExpandingCircleMap hf,
     expandingSpectralProjComplex_of_not_isExpandingCircleMap hf]
+
 /-- Iterates of `normalizedTransferRem f` equal $K^{-n} Q_{f, \mathbb{C}}^n$. -/
 theorem normalizedTransferRem_iterate_eq (f : UnitAddCircle → UnitAddCircle) (n : ℕ)
     (φ : CircleC1ComplexMap) : (normalizedTransferRem f)^[n] φ =
       ((expandingDeg f : ℂ)⁻¹ ^ n) • (expandingSpectralRemComplex f)^[n] φ := by
   induction n with | zero => simp | succ n ih => rw [Function.iterate_succ_apply', ih,
     normalizedTransferRem_apply, map_smul, smul_smul, Function.iterate_succ_apply', ← pow_succ']
+
 /-- Annihilation of $1$ by `normalizedTransferRem f`. -/
 theorem normalizedTransferRem_one (f : UnitAddCircle → UnitAddCircle) :
     normalizedTransferRem f 1 = 0 := by
   rw [normalizedTransferRem_apply, expandingSpectralRemComplex_one, smul_zero]
+
 /-- Orthogonality $\Pi_{f, \mathbb{C}}(Q_0 \varphi) = 0$. -/
 theorem expandingSpectralProjComplex_comp_normalizedTransferRem
     (f : UnitAddCircle → UnitAddCircle) (φ : CircleC1ComplexMap) :
     expandingSpectralProjComplex f (normalizedTransferRem f φ) = 0 := by
   rw [normalizedTransferRem_apply, map_smul,
     expandingSpectralProjComplex_comp_expandingSpectralRemComplex, smul_zero]
+
 /-- Spectral decomposition $L_0 = \Pi_{f, \mathbb{C}} + Q_0$ on `CircleC1ComplexMap`. -/
 theorem twistedTransferOp_zero_eq_proj_add_rem (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (φ : CircleC1ComplexMap) :
@@ -457,6 +498,7 @@ theorem twistedTransferOp_zero_eq_proj_add_rem (f : UnitAddCircle → UnitAddCir
   · simp [expandingTransferOpComplex_of_not_isExpandingCircleMap hf,
       expandingSpectralRemComplex_apply,
       expandingSpectralProjComplex_of_not_isExpandingCircleMap hf]
+
 /-- Exponential decay $\|Q_0^n \varphi\|_1 \le 2 e^{D(f)} K^{-n} \|\varphi\|_1$. -/
 theorem norm_normalizedTransferRem_iterate_le (f : UnitAddCircle → UnitAddCircle) (n : ℕ)
     (φ : CircleC1ComplexMap) : ‖(normalizedTransferRem f)^[n] φ‖ ≤
@@ -464,6 +506,7 @@ theorem norm_normalizedTransferRem_iterate_le (f : UnitAddCircle → UnitAddCirc
   rw [normalizedTransferRem_iterate_eq, norm_smul, norm_pow, norm_inv, Complex.norm_natCast]
   have h := norm_inv_deg_pow_smul_expandingSpectralRemComplex_iterate_le f n φ
   rwa [norm_smul, Real.norm_of_nonneg (by positivity)] at h
+
 /-- Operator-norm exponential decay $\|Q_0^n\| \le 2 e^{D(f)} K^{-n}$. -/
 theorem opNorm_normalizedTransferRem_pow_le (f : UnitAddCircle → UnitAddCircle) (n : ℕ) :
     ‖(normalizedTransferRem f) ^ n‖ ≤
@@ -479,6 +522,7 @@ private lemma summable_normalizedTransferRem_norm_succ {f : UnitAddCircle → Un
     (2 * Real.exp (expandingDistortionConst f) * (expandingDeg f : ℝ)⁻¹)).mul_right
     ‖φ‖).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun k ↦ by
       simpa [pow_succ', mul_assoc] using norm_normalizedTransferRem_iterate_le f (k + 1) φ
+
 private lemma tsum_norm_normalizedTransferRem_succ_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) :
     ∑' k : ℕ, ‖(normalizedTransferRem f)^[k + 1] φ‖ ≤
@@ -495,12 +539,14 @@ private lemma tsum_norm_normalizedTransferRem_succ_le {f : UnitAddCircle → Uni
     rw [← div_eq_mul_inv, div_le_one (sub_pos.mpr hinv)]; linarith [inv_anti₀ (by norm_num) hK]
   exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hgeom (by positivity))
     (norm_nonneg φ)).trans_eq (by ring)
+
 private lemma normalizedTransferRem_iterate_sub_proj (f : UnitAddCircle → UnitAddCircle)
     {k : ℕ} (hk : 1 ≤ k) (φ : CircleC1ComplexMap) :
     (normalizedTransferRem f)^[k] (φ - expandingSpectralProjComplex f φ) =
       (normalizedTransferRem f)^[k] φ := by
   rw [normalizedTransferRem_iterate_eq, expandingSpectralRemComplex_iterate_sub_proj hk,
     ← normalizedTransferRem_iterate_eq]
+
 private lemma summable_normalizedTransferRem_sub_proj {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) : Summable (fun n : ℕ ↦
       (normalizedTransferRem f)^[n] (φ - expandingSpectralProjComplex f φ)) := by
@@ -536,11 +582,13 @@ noncomputable def normalizedTransferRemResolvent (f : UnitAddCircle → UnitAddC
         have hexp := exp_dist_ge_one f
         nlinarith [norm_nonneg φ, (norm_add_le (φ - expandingSpectralProjComplex f φ) _).trans
           (add_le_add (norm_idSubProj_apply_le f φ) htail)]) (fun _ ↦ 0)
+
 /-- On any map that is not $C^2$ expanding, `normalizedTransferRemResolvent f = 0`. -/
 theorem normalizedTransferRemResolvent_of_not_isExpandingCircleMap
     {f : UnitAddCircle → UnitAddCircle} (hf : ¬ IsExpandingCircleMap 2 f) :
     normalizedTransferRemResolvent f = 0 := by
   rw [normalizedTransferRemResolvent, dite_eq_right hf]
+
 /-- Series evaluation of `Dynamics.normalizedTransferRemResolvent f` for $C^2$ expanding $f$. -/
 theorem normalizedTransferRemResolvent_apply {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) :
@@ -549,6 +597,7 @@ theorem normalizedTransferRemResolvent_apply {f : UnitAddCircle → UnitAddCircl
   rw [normalizedTransferRemResolvent, dite_eq_left hf]
   change ∑' n : ℕ, (normalizedTransferRem f)^[n] (φ - expandingSpectralProjComplex f φ) = _
   simp_rw [normalizedTransferRem_iterate_eq]
+
 /-- Definitional characterization of `Dynamics.normalizedTransferRemResolvent`. -/
 lemma normalizedTransferRemResolvent_def (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : normalizedTransferRemResolvent f φ =
@@ -560,6 +609,7 @@ lemma normalizedTransferRemResolvent_def (f : UnitAddCircle → UnitAddCircle)
   · rw [dite_eq_left hf, normalizedTransferRemResolvent_apply hf]
   · rw [dite_eq_right hf, normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf,
       zero_apply]
+
 /-- Annihilation of $1$ by `normalizedTransferRemResolvent f`. -/
 @[simp] theorem normalizedTransferRemResolvent_one (f : UnitAddCircle → UnitAddCircle) :
     normalizedTransferRemResolvent f 1 = 0 := by
@@ -567,6 +617,7 @@ lemma normalizedTransferRemResolvent_def (f : UnitAddCircle → UnitAddCircle)
   · rw [normalizedTransferRemResolvent_apply hf, CircleC1ComplexMap.one_eq_const,
       expandingSpectralProjComplex_const hf, sub_self]; simp
   · rw [normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf, zero_apply]
+
 /-- Orthogonality $\Pi_{f, \mathbb{C}}(R_0 \varphi) = 0$. -/
 theorem expandingSpectralProjComplex_comp_normalizedTransferRemResolvent
     (f : UnitAddCircle → UnitAddCircle) (φ : CircleC1ComplexMap) :
@@ -581,6 +632,7 @@ theorem expandingSpectralProjComplex_comp_normalizedTransferRemResolvent
       rw [expandingSpectralRemComplex_iterate_sub_proj hn, Function.iterate_succ_apply',
         expandingSpectralProjComplex_comp_expandingSpectralRemComplex, smul_zero]
   · rw [normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf, zero_apply, map_zero]
+
 /-- Zero-mean property $\int_{\mathbb{S}} \overline{R_0 \varphi}\, d\mu_f = 0$. -/
 theorem integral_normalizedTransferRemResolvent (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : ∫ p : UnitAddCircle,
@@ -592,6 +644,7 @@ theorem integral_normalizedTransferRemResolvent (f : UnitAddCircle → UnitAddCi
   · rw [normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf, zero_apply, show
       (0 : CircleC1ComplexMap).toCircle = fun _ ↦ (0 : ℂ) from circle_funext_coe fun _ ↦ by simp,
       integral_zero]
+
 /-- Operator-norm bound $\|R_0\| \le 4 e^{D(f)}$. -/
 theorem opNorm_normalizedTransferRemResolvent_le (f : UnitAddCircle → UnitAddCircle) :
     ‖normalizedTransferRemResolvent f‖ ≤ 4 * Real.exp (expandingDistortionConst f) := by
@@ -599,12 +652,14 @@ theorem opNorm_normalizedTransferRemResolvent_le (f : UnitAddCircle → UnitAddC
   · rw [normalizedTransferRemResolvent, dite_eq_left hf]
     exact LinearMap.mkContinuous_norm_le _ (by positivity) _
   · rw [normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf, norm_zero]; positivity
+
 /-- Pointwise norm bound $\|R_0 \varphi\|_1 \le 4 e^{D(f)} \|\varphi\|_1$. -/
 theorem norm_normalizedTransferRemResolvent_apply_le (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) :
     ‖normalizedTransferRemResolvent f φ‖ ≤ 4 * Real.exp (expandingDistortionConst f) * ‖φ‖ :=
   ((normalizedTransferRemResolvent f).le_opNorm φ).trans
     (mul_le_mul_of_nonneg_right (opNorm_normalizedTransferRemResolvent_le f) (norm_nonneg φ))
+
 /-- Right-resolvent identity $(I - Q_0)(R_0 \varphi) = \varphi - \Pi_{f, \mathbb{C}} \varphi$. -/
 theorem id_sub_normalizedTransferRem_comp_resolvent {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) :
@@ -619,6 +674,7 @@ theorem id_sub_normalizedTransferRem_comp_resolvent {f : UnitAddCircle → UnitA
     simp_rw [← Function.iterate_succ_apply' (normalizedTransferRem f)]
     have hsplit := hs.tsum_eq_zero_add
     rw [Function.iterate_zero_apply] at hsplit; rw [hsplit, add_sub_cancel_left], sub_sub_cancel]
+
 /-- Commutation $R_0(Q_0 \varphi) = Q_0(R_0 \varphi)$ on `CircleC1ComplexMap`. -/
 theorem normalizedTransferRemResolvent_comp_rem (f : UnitAddCircle → UnitAddCircle)
     (φ : CircleC1ComplexMap) : normalizedTransferRemResolvent f (normalizedTransferRem f φ) =
@@ -634,6 +690,7 @@ theorem normalizedTransferRemResolvent_comp_rem (f : UnitAddCircle → UnitAddCi
     exact tsum_congr fun n ↦ by
       rw [← hsub, ← Function.iterate_succ_apply, Function.iterate_succ_apply']
   · simp [normalizedTransferRemResolvent_of_not_isExpandingCircleMap hf]
+
 /-- Left-resolvent identity $R_0((I - Q_0)\varphi) = \varphi - \Pi_{f, \mathbb{C}} \varphi$. -/
 theorem resolvent_comp_id_sub_normalizedTransferRem {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (φ : CircleC1ComplexMap) :
@@ -653,9 +710,11 @@ section DecayRadius
 guaranteeing $2 e^{D(f)} K^{-m} \le 1 / 4$. -/
 noncomputable def twistedDecayStep (f : UnitAddCircle → UnitAddCircle) : ℕ :=
   Nat.log (max (expandingDeg f) 2) ⌈8 * Real.exp (expandingDistortionConst f)⌉₊ + 1
+
 /-- Lower bound `1 ≤ twistedDecayStep f`. -/
 theorem one_le_twistedDecayStep (f : UnitAddCircle → UnitAddCircle) : 1 ≤ twistedDecayStep f :=
   Nat.le_add_left 1 _
+
 /-- At step $m = \mathrm{twistedDecayStep}\ f$, $2 e^{D(f)} K^{-m} \le 1 / 4$. -/
 theorem twistedDecayStep_bound {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) : 2 * Real.exp (expandingDistortionConst f) *
@@ -668,14 +727,17 @@ theorem twistedDecayStep_bound {f : UnitAddCircle → UnitAddCircle}
   rw [inv_pow]
   exact (mul_inv_le_iff₀ (pow_pos (by exact_mod_cast (by omega : 0 < expandingDeg f)) _)).mpr
     (by linarith [(Nat.le_ceil _).trans hlt.le])
+
 /-- Geometric decay rate $\xi = 2^{-1 / m} \in (0, 1)$ per step of `twistedSpectralRem`. -/
 noncomputable def twistedDecayRate (f : UnitAddCircle → UnitAddCircle) : ℝ :=
   (2 : ℝ) ^ (-(twistedDecayStep f : ℝ)⁻¹)
+
 /-- The decay rate `twistedDecayRate f` lies strictly inside $(0, 1)$. -/
 theorem twistedDecayRate_mem_Ioo (f : UnitAddCircle → UnitAddCircle) :
     twistedDecayRate f ∈ Set.Ioo 0 1 :=
   ⟨Real.rpow_pos_of_pos (by norm_num) _, Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
     (neg_lt_zero.mpr (inv_pos.mpr (by exact_mod_cast one_le_twistedDecayStep f)))⟩
+
 /-- Raising `twistedDecayRate f` to `twistedDecayStep f` equals $1 / 2$. -/
 theorem twistedDecayRate_pow_decayStep (f : UnitAddCircle → UnitAddCircle) :
     twistedDecayRate f ^ twistedDecayStep f = 1 / 2 := by
@@ -684,6 +746,7 @@ theorem twistedDecayRate_pow_decayStep (f : UnitAddCircle → UnitAddCircle) :
   rw [twistedDecayRate, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
     show -(twistedDecayStep f : ℝ)⁻¹ * (twistedDecayStep f : ℝ) = -1 by field_simp,
     Real.rpow_neg_one, one_div]
+
 /-- Explicit closed-form perturbation radius $\delta(f, \eta) > 0$ on $|t| \le \delta(f, \eta)$,
 and $0$ if $f$ is not $C^2$ expanding. -/
 noncomputable def twistedPerturbRadius (f : UnitAddCircle → UnitAddCircle)
@@ -691,6 +754,7 @@ noncomputable def twistedPerturbRadius (f : UnitAddCircle → UnitAddCircle)
   @dite _ (IsExpandingCircleMap 2 f) (Classical.propDecidable _)
     (fun _ ↦ (1024 * (twistedDecayStep f : ℝ) * (2 * Real.exp (expandingDistortionConst f) + 1) ^
       twistedDecayStep f * Real.exp (expandingDistortionConst f) ^ 2 * (‖η‖ + 1))⁻¹) (fun _ ↦ 0)
+
 /-- Definitional equality for `Dynamics.twistedPerturbRadius`. -/
 lemma twistedPerturbRadius_def (f : UnitAddCircle → UnitAddCircle) (η : CircleC1VectorField) :
     twistedPerturbRadius f η = @dite _ (IsExpandingCircleMap 2 f) (Classical.propDecidable _)
@@ -698,6 +762,7 @@ lemma twistedPerturbRadius_def (f : UnitAddCircle → UnitAddCircle) (η : Circl
         (2 * Real.exp (expandingDistortionConst f) + 1) ^ twistedDecayStep f *
         Real.exp (expandingDistortionConst f) ^ 2 * (‖η‖ + 1))⁻¹) (fun _ ↦ 0) := by
   rw [twistedPerturbRadius]
+
 /-- Evaluation of `Dynamics.twistedPerturbRadius` for a $C^2$ expanding circle map. -/
 theorem twistedPerturbRadius_apply {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) :
@@ -705,10 +770,12 @@ theorem twistedPerturbRadius_apply {f : UnitAddCircle → UnitAddCircle}
       (2 * Real.exp (expandingDistortionConst f) + 1) ^ twistedDecayStep f *
       Real.exp (expandingDistortionConst f) ^ 2 * (‖η‖ + 1))⁻¹ := by
   rw [twistedPerturbRadius_def, dite_eq_left hf]
+
 /-- On any map that is not $C^2$ expanding, `twistedPerturbRadius f η = 0`. -/
 theorem twistedPerturbRadius_of_not_isExpandingCircleMap {f : UnitAddCircle → UnitAddCircle}
     (hf : ¬ IsExpandingCircleMap 2 f) (η : CircleC1VectorField) :
     twistedPerturbRadius f η = 0 := by rw [twistedPerturbRadius_def, dite_eq_right hf]
+
 /-- Positivity of `twistedPerturbRadius f η` for any $C^2$ expanding circle map $f$. -/
 theorem twistedPerturbRadius_pos {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) : 0 < twistedPerturbRadius f η := by
@@ -716,6 +783,7 @@ theorem twistedPerturbRadius_pos {f : UnitAddCircle → UnitAddCircle}
   have hm : (0 : ℝ) < twistedDecayStep f := by exact_mod_cast one_le_twistedDecayStep f
   have hnorm : 0 < ‖η‖ + 1 := by linarith [norm_nonneg η]
   positivity
+
 /-- Nonnegativity of `twistedPerturbRadius f η`. -/
 theorem twistedPerturbRadius_nonneg (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) : 0 ≤ twistedPerturbRadius f η := by
@@ -735,6 +803,7 @@ private lemma radius_scaled_norm_le {f : UnitAddCircle → UnitAddCircle}
   exact (by nlinarith [abs_nonneg t, (by positivity : 0 ≤ (m : ℝ) * (2 * E + 1) ^ m * E ^ 2)] :
     1024 * (m : ℝ) * (2 * E + 1) ^ m * E ^ 2 * ‖η‖ * |t| ≤ d * |t|).trans
     ((mul_le_mul_of_nonneg_left ht hd.le).trans_eq (mul_inv_cancel₀ hd.ne'))
+
 private lemma radius_quad_norm_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) :
@@ -745,6 +814,7 @@ private lemma radius_quad_norm_le {f : UnitAddCircle → UnitAddCircle}
       (one_le_pow₀ (by linarith))
   exact (le_mul_of_one_le_right (by positivity) hmul).trans
     (by linarith [radius_scaled_norm_le hf ht])
+
 private lemma radius_half_le {f : UnitAddCircle → UnitAddCircle} (hf : IsExpandingCircleMap 2 f)
     {η : CircleC1VectorField} {t c : ℝ} (ht : |t| ≤ twistedPerturbRadius f η)
     (hc : c ≤ 512 * Real.exp (expandingDistortionConst f) ^ 2) : c * ‖η‖ * |t| ≤ 1 / 2 := by
@@ -757,17 +827,22 @@ section PerturbedEigenpair
 
 private noncomputable def zeroMeanBall (f : UnitAddCircle → UnitAddCircle) :
     Set CircleC1ComplexMap := Metric.closedBall 0 1 ∩ (mmeFunctionalCLM f) ⁻¹' {0}
+
 private lemma isClosed_zeroMeanBall (f : UnitAddCircle → UnitAddCircle) :
     IsClosed (zeroMeanBall f) :=
   Metric.isClosed_closedBall.inter (isClosed_singleton.preimage (mmeFunctionalCLM f).continuous)
+
 private lemma zero_mem_zeroMeanBall (f : UnitAddCircle → UnitAddCircle) :
     (0 : CircleC1ComplexMap) ∈ zeroMeanBall f := ⟨Metric.mem_closedBall_self zero_le_one, by simp⟩
+
 private noncomputable def kappaMap (f : UnitAddCircle → UnitAddCircle) (η : CircleC1VectorField)
     (t : ℝ) (w : CircleC1ComplexMap) : ℂ := mmeFunctionalCLM f (phaseCExp η t * (1 + w))
+
 private noncomputable def eigenPhiMap (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) (w : CircleC1ComplexMap) : CircleC1ComplexMap :=
   normalizedTransferRemResolvent f ((1 - kappaMap f η t w) • w +
     idSubProj f ((twistedTransferOp f η t - twistedTransferOp f η 0) (1 + w)))
+
 private lemma norm_one_sub_kappaMap_le (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) {w : CircleC1ComplexMap} (hw : w ∈ zeroMeanBall f) :
     ‖1 - kappaMap f η t w‖ ≤ 2 * ‖η‖ * |t| := by
@@ -780,6 +855,7 @@ private lemma norm_one_sub_kappaMap_le (f : UnitAddCircle → UnitAddCircle)
   exact ((mmeFunctionalCLM_apply_le f _).trans (norm_mul_le _ _)).trans ((mul_le_mul
     (CircleC1ComplexMap.cexp_taylor_zero_bound t η) h2 (norm_nonneg _) (by positivity)).trans_eq
     (by ring))
+
 private lemma norm_eigenPhiMap_zero_le (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) : ‖eigenPhiMap f η t 0‖ ≤
       8 * Real.exp (expandingDistortionConst f) * (1 + Real.exp (expandingDistortionConst f)) *
@@ -792,6 +868,7 @@ private lemma norm_eigenPhiMap_zero_le (f : UnitAddCircle → UnitAddCircle)
       (idSubProj f ((twistedTransferOp f η t - twistedTransferOp f η 0) 1)),
     norm_idSubProj_apply_le f ((twistedTransferOp f η t - twistedTransferOp f η 0) 1),
     hD.trans (norm_twistedTransferOp_sub_zero_le f η t)]
+
 private lemma eigenPhiMap_dist_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) {w₁ w₂ : CircleC1ComplexMap} (hw₁ : w₁ ∈ zeroMeanBall f)
@@ -833,6 +910,7 @@ private lemma eigenPhiMap_dist_le {f : UnitAddCircle → UnitAddCircle}
   rw [dist_eq_norm, dist_eq_norm, hdiff]
   nlinarith [norm_nonneg (w₁ - w₂), (norm_normalizedTransferRemResolvent_apply_le f _).trans
     (mul_le_mul_of_nonneg_left htri (by positivity))]
+
 private lemma eigenPhiMap_mapsTo {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) :
@@ -844,11 +922,13 @@ private lemma eigenPhiMap_mapsTo {f : UnitAddCircle → UnitAddCircle}
     (zero_mem_zeroMeanBall f)) (norm_eigenPhiMap_zero_le f η t)
   have hw1 : ‖w‖ ≤ 1 := by simpa [zeroMeanBall, dist_zero_right] using hw.1
   rw [Metric.mem_closedBall, dist_zero_right]; linarith
+
 private noncomputable def eigenFixedPt {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) : CircleC1ComplexMap :=
   (halfContractionPt (isClosed_zeroMeanBall f) (zero_mem_zeroMeanBall f) (eigenPhiMap f η t)
     (eigenPhiMap_mapsTo hf η ht) fun _ hw₁ _ hw₂ ↦ eigenPhiMap_dist_le hf η ht hw₁ hw₂).1
+
 private lemma eigenFixedPt_spec {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) : eigenFixedPt hf η ht ∈ zeroMeanBall f ∧
@@ -859,6 +939,7 @@ private lemma eigenFixedPt_spec {f : UnitAddCircle → UnitAddCircle}
     (eigenPhiMap f η t) (eigenPhiMap_mapsTo hf η ht) fun _ hw₁ _ hw₂ ↦
       eigenPhiMap_dist_le hf η ht hw₁ hw₂).2
   exact ⟨hm, hfp, hle.trans (by linarith [norm_eigenPhiMap_zero_le f η t])⟩
+
 private lemma norm_eigenFixedPt_sq_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) :
@@ -873,16 +954,19 @@ noncomputable def twistedEigenfunction (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) : CircleC1ComplexMap :=
   @dite _ (IsExpandingCircleMap 2 f ∧ |t| ≤ twistedPerturbRadius f η)
     (Classical.propDecidable _) (fun h ↦ 1 + eigenFixedPt h.1 η h.2) (fun _ ↦ 0)
+
 /-- Leading eigenvalue $\kappa_{f, \eta}(t) \in \mathbb{C}$ on $|t| \le \delta(f, \eta)$, and $0$
 otherwise. -/
 noncomputable def twistedEigenvalue (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) (t : ℝ) : ℂ :=
   @dite _ (IsExpandingCircleMap 2 f ∧ |t| ≤ twistedPerturbRadius f η)
     (Classical.propDecidable _) (fun h ↦ kappaMap f η t (eigenFixedPt h.1 η h.2)) (fun _ ↦ 0)
+
 private lemma twistedEigenfunction_eq {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) :
     twistedEigenfunction f η t = 1 + eigenFixedPt hf η ht := dite_eq_left ⟨hf, ht⟩
+
 private lemma twistedEigenvalue_eq {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) :
@@ -895,6 +979,7 @@ theorem twistedEigenvalue_eq_integral {f : UnitAddCircle → UnitAddCircle}
       (CircleC1ComplexMap.cexp ((Complex.I * t) • CircleC1ComplexMap.ofReal η) *
         twistedEigenfunction f η t).toCircle p ∂(expandingCircleMME f) := by
   rw [twistedEigenvalue_eq hf η ht, twistedEigenfunction_eq hf η ht]; rfl
+
 /-- Mean zero normalization $\int_{\mathbb{S}} (v_t - 1)\, d\mu_f = 0$. -/
 theorem integral_twistedEigenfunction_sub_one {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
@@ -902,6 +987,7 @@ theorem integral_twistedEigenfunction_sub_one {f : UnitAddCircle → UnitAddCirc
     ∫ p : UnitAddCircle, (twistedEigenfunction f η t - 1).toCircle p ∂(expandingCircleMME f) =
       0 := by
   rw [twistedEigenfunction_eq hf η ht, add_sub_cancel_left]; exact (eigenFixedPt_spec hf η ht).1.2
+
 /-- Normalization $\int_{\mathbb{S}} v_t\, d\mu_f = 1$. -/
 theorem integral_twistedEigenfunction {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
@@ -909,6 +995,7 @@ theorem integral_twistedEigenfunction {f : UnitAddCircle → UnitAddCircle}
     ∫ p : UnitAddCircle, (twistedEigenfunction f η t).toCircle p ∂(expandingCircleMME f) = 1 := by
   rw [twistedEigenfunction_eq hf η ht]; change mmeFunctionalCLM f (1 + eigenFixedPt hf η ht) = 1
   rw [map_add, mmeFunctionalCLM_one, (eigenFixedPt_spec hf η ht).1.2, add_zero]
+
 /-- Eigenvalue equation $\hat{\mathcal{L}}_{t, \eta}(v_t) = \kappa(t) \cdot v_t$. -/
 theorem twistedTransferOp_twistedEigenfunction {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
@@ -950,6 +1037,7 @@ theorem twistedTransferOp_twistedEigenfunction {f : UnitAddCircle → UnitAddCir
   rw [show twistedTransferOp f η t v = twistedTransferOp f η 0 v +
       (twistedTransferOp f η t v - twistedTransferOp f η 0 v) by abel, hdiff, hL0v]
   simp only [sub_smul, one_smul, smul_add]; abel
+
 /-- At $t = 0$, `twistedEigenfunction f η 0 = 1`. -/
 theorem twistedEigenfunction_zero {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) :
@@ -958,6 +1046,7 @@ theorem twistedEigenfunction_zero {f : UnitAddCircle → UnitAddCircle}
     rw [abs_zero]; exact twistedPerturbRadius_nonneg f η
   rw [twistedEigenfunction_eq hf η ht, show eigenFixedPt hf η ht = 0 from
     norm_le_zero_iff.mp (by simpa using (eigenFixedPt_spec hf η ht).2.2), add_zero]
+
 /-- At $t = 0$, `twistedEigenvalue f η 0 = 1`. -/
 theorem twistedEigenvalue_zero {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) :
@@ -968,6 +1057,7 @@ theorem twistedEigenvalue_zero {f : UnitAddCircle → UnitAddCircle}
   rw [twistedEigenfunction_zero hf, twistedTransferOp_zero, smul_apply,
     mmeFunctionalCLM_expandingTransferOpComplex hf, map_smul, mmeFunctionalCLM_one, smul_eq_mul,
     mul_one] at h0; exact h0.symm
+
 /-- First-order eigenfunction bound $\|v_t - 1\|_1 \le 16 e^{D}(1 + e^{D})\|\eta\||t|$. -/
 theorem norm_twistedEigenfunction_sub_one_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
@@ -975,12 +1065,14 @@ theorem norm_twistedEigenfunction_sub_one_le {f : UnitAddCircle → UnitAddCircl
     ‖twistedEigenfunction f η t - 1‖ ≤ 16 * Real.exp (expandingDistortionConst f) *
       (1 + Real.exp (expandingDistortionConst f)) * ‖η‖ * |t| := by
   rw [twistedEigenfunction_eq hf η ht, add_sub_cancel_left]; exact (eigenFixedPt_spec hf η ht).2.2
+
 /-- Eigenvalue perturbation bound $\|\kappa(t) - 1\| \le 2 \|\eta\| |t|$. -/
 theorem norm_twistedEigenvalue_sub_one_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) : ‖twistedEigenvalue f η t - 1‖ ≤ 2 * ‖η‖ * |t| := by
   rw [twistedEigenvalue_eq hf η ht, norm_sub_rev]
   exact norm_one_sub_kappaMap_le f η t (eigenFixedPt_spec hf η ht).1
+
 /-- Upper bound $\|\kappa(t)\| \le 1 + 2 \|\eta\| |t|$. -/
 theorem norm_twistedEigenvalue_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField} {t : ℝ}
@@ -999,6 +1091,7 @@ private lemma mmeFunctionalCLM_ofReal_pow (f : UnitAddCircle → UnitAddCircle)
   rw [show (CircleC1ComplexMap.ofReal η ^ k).toCircle = fun p ↦ ((η.toCircle p ^ k : ℝ) : ℂ)
     from circle_funext_coe fun _ ↦ by simp [CircleC1ComplexMap.toCircle_coe]]
   exact integral_ofReal
+
 private lemma integral_mul_iterate_eq_mmeFunctionalCLM {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) {η : CircleC1VectorField}
     (hη : ∫ p : UnitAddCircle, η.toCircle p ∂(expandingCircleMME f) = 0) (j : ℕ) :
@@ -1045,12 +1138,14 @@ theorem summable_correlation_of_integral_eq_zero {f : UnitAddCircle → UnitAddC
 private noncomputable def wEta (f : UnitAddCircle → UnitAddCircle)
     (η : CircleC1VectorField) : CircleC1ComplexMap :=
   normalizedTransferRemResolvent f (normalizedTransferRem f (CircleC1ComplexMap.ofReal η))
+
 private lemma wEta_eq_tsum {f : UnitAddCircle → UnitAddCircle} (hf : IsExpandingCircleMap 2 f)
     (η : CircleC1VectorField) :
     wEta f η = ∑' j : ℕ, (normalizedTransferRem f)^[j + 1] (CircleC1ComplexMap.ofReal η) := by
   rw [wEta, normalizedTransferRemResolvent_apply hf,
     expandingSpectralProjComplex_comp_normalizedTransferRem, sub_zero]
   simp_rw [← normalizedTransferRem_iterate_eq]; rfl
+
 private lemma norm_eigenFixedPt_sub_smul_wEta_le {f : UnitAddCircle → UnitAddCircle}
     (hf : IsExpandingCircleMap 2 f) (η : CircleC1VectorField) {t : ℝ}
     (ht : |t| ≤ twistedPerturbRadius f η) : ‖eigenFixedPt hf η ht - (Complex.I * t) • wEta f η‖ ≤
@@ -1201,6 +1296,7 @@ theorem integral_sinTwoPi_circleMulMap_two :
       simpa using (hasDerivAt_id x).const_mul (2 * Real.pi))).neg.div_const
       (2 * Real.pi)).congr_deriv (by field_simp [Real.pi_ne_zero])]
   simp [Real.cos_two_pi]
+
 /-- Variance witness $\int_{\mathbb{S}} \sin^2(2\pi x)\, d\mu = 1 / 2$ for `circleMulMap 2`. -/
 theorem integral_sinTwoPi_sq_circleMulMap_two :
     ∫ p : UnitAddCircle, (CircleC1VectorField.sinTwoPi.toCircle p) ^ 2
@@ -1216,6 +1312,7 @@ theorem integral_sinTwoPi_sq_circleMulMap_two :
       (8 * Real.pi))).congr_deriv (by field_simp [Real.pi_ne_zero]; ring)]
   simp [show Real.sin (4 * Real.pi) = 0 by
     rw [show (4 : ℝ) * Real.pi = ((4 : ℕ) : ℝ) * Real.pi by norm_num]; exact Real.sin_nat_mul_pi 4]
+
 /-- Vanishing autocorrelations of `CircleC1VectorField.sinTwoPi` under `circleMulMap 2`. -/
 theorem integral_sinTwoPi_mul_iterate_circleMulMap_two (j : ℕ) :
     ∫ p : UnitAddCircle, CircleC1VectorField.sinTwoPi.toCircle p *
@@ -1233,10 +1330,12 @@ theorem integral_sinTwoPi_mul_iterate_circleMulMap_two (j : ℕ) :
   have h := integral_mul_iterate_eq_mmeFunctionalCLM hf integral_sinTwoPi_circleMulMap_two j
   rwa [Function.iterate_succ_apply, hq, Function.iterate_fixed (map_zero _) j, zero_mul,
     map_zero, Complex.ofReal_eq_zero] at h
+
 /-- Strictly positive perturbation radius for `circleMulMap 2` and `sinTwoPi`. -/
 theorem twistedPerturbRadius_circleMulMap_sinTwoPi_pos :
     0 < twistedPerturbRadius (circleMulMap 2) CircleC1VectorField.sinTwoPi :=
   twistedPerturbRadius_pos (isExpandingCircleMap_two_circleMulMap le_rfl) _
+
 /-- Explicit Green--Kubo quadratic asymptotic $\kappa(t) = 1 - t^2 / 4 + O(|t|^3)$ for
 `circleMulMap 2` and `sinTwoPi`. -/
 theorem norm_twistedEigenvalue_circleMulMap_sinTwoPi_quadratic_le :
@@ -1258,9 +1357,11 @@ noncomputable def sinCosCenteredSinTwoPi : CircleC1VectorField :=
   CircleC1VectorField.sinTwoPi - CircleC1VectorField.const
     (∫ p : UnitAddCircle, CircleC1VectorField.sinTwoPi.toCircle p
       ∂(expandingCircleMME sinCosExpandingMap))
+
 /-- Non-vanishing of `Dynamics.sinCosCenteredSinTwoPi`. -/
 theorem sinCosCenteredSinTwoPi_ne_zero : sinCosCenteredSinTwoPi ≠ 0 := fun hz ↦
   CircleC1VectorField.sinTwoPi_ne_const _ (sub_eq_zero.mp hz)
+
 /-- Zero-mean normalization $\int_{\mathbb{S}} \mathrm{sinCosCenteredSinTwoPi}\,
 d\mu_{f_{\mathrm{sc}}} = 0$. -/
 theorem integral_sinCosCenteredSinTwoPi :
@@ -1273,10 +1374,12 @@ theorem integral_sinCosCenteredSinTwoPi :
         CircleC1VectorField.sub_apply, CircleC1VectorField.const_apply],
     integral_sub (integrable_circle _ CircleC1VectorField.sinTwoPi.continuous_toCircle)
       (integrable_circle _ continuous_const), integral_circle_const, sub_self]
+
 /-- Perturbation radius positivity for `sinCosExpandingMap` and `sinCosCenteredSinTwoPi`. -/
 theorem twistedPerturbRadius_sinCosCenteredSinTwoPi_pos :
     0 < twistedPerturbRadius sinCosExpandingMap sinCosCenteredSinTwoPi :=
   twistedPerturbRadius_pos isExpandingCircleMap_two_sinCosExpandingMap _
+
 /-- Green--Kubo quadratic expansion of `twistedEigenvalue` on the real-analytic map
 `sinCosExpandingMap`. -/
 theorem norm_twistedEigenvalue_sinCos_quadratic_le :

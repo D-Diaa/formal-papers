@@ -137,7 +137,9 @@ theorem isTrivialModule_def (M : Set V) : IsTrivialModule M = (M = Set.univ ∨ 
 
 @[simp] theorem isTrivialModule_empty : IsTrivialModule (∅ : Set V) :=
   Or.inr Set.subsingleton_empty
+
 @[simp] theorem isTrivialModule_univ : IsTrivialModule (Set.univ : Set V) := Or.inl rfl
+
 @[simp] theorem isTrivialModule_singleton (v : V) : IsTrivialModule ({v} : Set V) :=
   Or.inr Set.subsingleton_singleton
 
@@ -195,10 +197,13 @@ theorem join_def (G : SimpleGraph V) (H : SimpleGraph W) :
 
 @[simp, grind =] theorem join_adj_inl {u v : V} :
     (G.join H).Adj (Sum.inl u) (Sum.inl v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem join_adj_inr {u v : W} :
     (G.join H).Adj (Sum.inr u) (Sum.inr v) ↔ H.Adj u v := Iff.rfl
+
 @[simp, grind .] theorem join_adj_inl_inr (u : V) (w : W) :
     (G.join H).Adj (Sum.inl u) (Sum.inr w) := trivial
+
 @[simp, grind .] theorem join_adj_inr_inl (w : W) (u : V) :
     (G.join H).Adj (Sum.inr w) (Sum.inl u) := trivial
 
@@ -237,6 +242,7 @@ def Embedding.join (f : G ↪g G') (g : H ↪g H') : G.join H ↪g G'.join H' :=
 
 @[simp] theorem Embedding.join_apply_inl (f : G ↪g G') (g : H ↪g H') (u : V) :
     Embedding.join f g (Sum.inl u) = Sum.inl (f u) := rfl
+
 @[simp] theorem Embedding.join_apply_inr (f : G ↪g G') (g : H ↪g H') (w : W) :
     Embedding.join f g (Sum.inr w) = Sum.inr (g w) := rfl
 
@@ -246,8 +252,10 @@ def Iso.joinComm : G.join H ≃g H.join G :=
 
 @[simp] theorem Iso.joinComm_apply_inl (u : V) :
     (Iso.joinComm : G.join H ≃g H.join G) (Sum.inl u) = Sum.inr u := rfl
+
 @[simp] theorem Iso.joinComm_apply_inr (w : W) :
     (Iso.joinComm : G.join H ≃g H.join G) (Sum.inr w) = Sum.inl w := rfl
+
 @[simp] theorem Iso.joinComm_symm :
     (Iso.joinComm : G.join H ≃g H.join G).symm = Iso.joinComm := by ext (u | w) <;> rfl
 
@@ -258,15 +266,20 @@ def Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K) :=
 
 @[simp] theorem Iso.joinAssoc_apply_inl_inl (u : V) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)) (.inl (.inl u)) = .inl u := rfl
+
 @[simp] theorem Iso.joinAssoc_apply_inl_inr (w : W) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)) (.inl (.inr w)) = .inr (.inl w) := rfl
+
 @[simp] theorem Iso.joinAssoc_apply_inr (z : U) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)) (.inr z) = .inr (.inr z) := rfl
+
 @[simp] theorem Iso.joinAssoc_symm_apply_inl (u : V) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)).symm (.inl u) = .inl (.inl u) := rfl
+
 @[simp] theorem Iso.joinAssoc_symm_apply_inr_inl (w : W) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)).symm (.inr (.inl w)) =
       .inl (.inr w) := rfl
+
 @[simp] theorem Iso.joinAssoc_symm_apply_inr_inr (z : U) :
     (Iso.joinAssoc : (G.join H).join K ≃g G.join (H.join K)).symm (.inr (.inr z)) = .inr z := rfl
 
@@ -277,8 +290,10 @@ def Iso.joinCongr (f : G ≃g G') (g : H ≃g H') : G.join H ≃g G'.join H' :=
 
 @[simp] theorem Iso.joinCongr_apply_inl (f : G ≃g G') (g : H ≃g H') (u : V) :
     Iso.joinCongr f g (Sum.inl u) = Sum.inl (f u) := rfl
+
 @[simp] theorem Iso.joinCongr_apply_inr (f : G ≃g G') (g : H ≃g H') (w : W) :
     Iso.joinCongr f g (Sum.inr w) = Sum.inr (g w) := rfl
+
 @[simp] theorem Iso.joinCongr_symm (f : G ≃g G') (g : H ≃g H') :
     (Iso.joinCongr f g).symm = Iso.joinCongr f.symm g.symm := by ext (u | w) <;> rfl
 
@@ -299,8 +314,10 @@ theorem IsTrivialModule.isModule {M : Set V} (hM : IsTrivialModule M) : G.IsModu
   hM.elim (fun h ↦ h ▸ fun x hx ↦ (hx (Set.mem_univ x)).elim) isModule_of_subsingleton
 
 @[simp] theorem isModule_empty (G : SimpleGraph V) : G.IsModule ∅ := isTrivialModule_empty.isModule
+
 @[simp] theorem isModule_univ (G : SimpleGraph V) : G.IsModule Set.univ :=
   isTrivialModule_univ.isModule
+
 @[simp] theorem isModule_singleton (G : SimpleGraph V) (v : V) : G.IsModule {v} :=
   (isTrivialModule_singleton v).isModule
 
@@ -473,6 +490,7 @@ theorem IsModule.sum_inr {M : Set W} (hM : H.IsModule M) : (G ⊕g H).IsModule (
     have hx' : (Sum.inl x : V ⊕ W) ∉ Sum.inl '' M :=
       fun ⟨z, hz, hzx⟩ ↦ hx (Sum.inl_injective hzx ▸ hz)
     simpa only [sum_adj_inl] using h hx' ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩, IsModule.sum_inl⟩
+
 @[simp] theorem isModule_sum_inr_iff {M : Set W} :
     (G ⊕g H).IsModule (Sum.inr '' M) ↔ H.IsModule M :=
   ⟨fun h x hx u v hu hv ↦ by
@@ -499,6 +517,7 @@ theorem IsModule.join_inr {M : Set W} (hM : H.IsModule M) : (G.join H).IsModule 
 @[simp] theorem isModule_join_inl_iff {M : Set V} :
     (G.join H).IsModule (Sum.inl '' M) ↔ G.IsModule M := by
   rw [← isModule_compl, compl_join_eq_sum_compl, isModule_sum_inl_iff, isModule_compl]
+
 @[simp] theorem isModule_join_inr_iff {M : Set W} :
     (G.join H).IsModule (Sum.inr '' M) ↔ H.IsModule M := by
   rw [← isModule_compl, compl_join_eq_sum_compl, isModule_sum_inr_iff, isModule_compl]
@@ -639,6 +658,7 @@ theorem subst_adj {Q : SimpleGraph I} {H : ∀ i : I, SimpleGraph (W i)} {x y : 
 
 @[simp] theorem subst_adj_mk_same {Q : SimpleGraph I} {H : ∀ i : I, SimpleGraph (W i)} {i : I}
     {u v : W i} : (Q.subst H).Adj ⟨i, u⟩ ⟨i, v⟩ ↔ (H i).Adj u v := by simp [subst_adj]
+
 @[simp] theorem subst_adj_mk_of_ne {Q : SimpleGraph I} {H : ∀ i : I, SimpleGraph (W i)} {i j : I}
     (hij : i ≠ j) {u : W i} {v : W j} : (Q.subst H).Adj ⟨i, u⟩ ⟨j, v⟩ ↔ Q.Adj i j := by
   simp [subst_adj, hij]
@@ -755,6 +775,7 @@ noncomputable def IsModularPartition.substIso (hP : G.IsModularPartition P) :
 
 @[simp] theorem IsModularPartition.substIso_apply (hP : G.IsModularPartition P)
     (x : Σ i : I, P i) : hP.substIso x = x.2.1 := rfl
+
 @[simp] theorem IsModularPartition.substIso_symm_snd_coe (hP : G.IsModularPartition P) (v : V) :
     ((hP.substIso.symm v).2 : V) = v := rfl
 
@@ -822,13 +843,21 @@ theorem pathGraphFourComplIso_apply (i : Fin 4) :
 /-- Explicit evaluation formula for `SimpleGraph.pathGraphFourComplIso.symm`. -/
 theorem pathGraphFourComplIso_symm_apply (i : Fin 4) :
     pathGraphFourComplIso.symm i = match i with | 0 => 2 | 1 => 0 | 2 => 3 | 3 => 1 := rfl
+
 @[simp] theorem pathGraphFourComplIso_apply_zero : pathGraphFourComplIso 0 = 1 := rfl
+
 @[simp] theorem pathGraphFourComplIso_apply_one : pathGraphFourComplIso 1 = 3 := rfl
+
 @[simp] theorem pathGraphFourComplIso_apply_two : pathGraphFourComplIso 2 = 0 := rfl
+
 @[simp] theorem pathGraphFourComplIso_apply_three : pathGraphFourComplIso 3 = 2 := rfl
+
 @[simp] theorem pathGraphFourComplIso_symm_apply_zero : pathGraphFourComplIso.symm 0 = 2 := rfl
+
 @[simp] theorem pathGraphFourComplIso_symm_apply_one : pathGraphFourComplIso.symm 1 = 0 := rfl
+
 @[simp] theorem pathGraphFourComplIso_symm_apply_two : pathGraphFourComplIso.symm 2 = 3 := rfl
+
 @[simp] theorem pathGraphFourComplIso_symm_apply_three : pathGraphFourComplIso.symm 3 = 1 := rfl
 
 /-- The `4`-vertex path graph `pathGraph 4` is prime. -/

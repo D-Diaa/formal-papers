@@ -43,16 +43,20 @@ def castEquiv (C : ℤ → Type*) [∀ n, AddCommGroup (C n)] [∀ n, Module R (
 
 @[simp] theorem castEquiv_rfl (C : ℤ → Type*) [∀ n, AddCommGroup (C n)] [∀ n, Module R (C n)]
     (m : ℤ) (x : C m) : castEquiv (R := R) C rfl x = x := rfl
+
 @[simp] theorem castEquiv_symm (C : ℤ → Type*) [∀ n, AddCommGroup (C n)] [∀ n, Module R (C n)]
     {m n : ℤ} (h : m = n) :
     (castEquiv (R := R) C h).symm = castEquiv (R := R) C h.symm := by subst h; rfl
+
 @[simp] theorem castEquiv_trans (C : ℤ → Type*) [∀ n, AddCommGroup (C n)] [∀ n, Module R (C n)]
     {k m n : ℤ} (h₁ : k = m) (h₂ : m = n) (x : C k) :
     castEquiv (R := R) C h₂ (castEquiv (R := R) C h₁ x) =
       castEquiv (R := R) C (h₁.trans h₂) x := by subst h₁; subst h₂; rfl
+
 @[simp] theorem castEquiv_const (X : Type*) [AddCommGroup X] [Module R X]
     {m n : ℤ} (h : m = n) (x : X) :
     castEquiv (R := R) (fun _ ↦ X) h x = x := by subst h; rfl
+
 /-- Commutation of `castEquiv` with action by an integer unit `u : ℤˣ`. -/
 theorem castEquiv_units_smul (C : ℤ → Type*) [∀ n, AddCommGroup (C n)]
     [∀ n, Module R (C n)] {m n : ℤ} (h : m = n) (u : ℤˣ) (x : C m) :
@@ -84,6 +88,7 @@ variable [∀ n, AddCommGroup (C n)] [∀ n, Module R (C n)]
 
 @[simp] theorem castEquiv_obj_fst {m n : ℤ} (h : m = n) (x : Obj A C m) :
     (castEquiv (R := R) (Obj A C) h x).1 = castEquiv (R := R) A h x.1 := by subst h; rfl
+
 @[simp] theorem castEquiv_obj_snd {m n : ℤ} (h : m = n) (x : Obj A C m) :
     (castEquiv (R := R) (Obj A C) h x).2 =
       castEquiv (R := R) C (congrArg (· - 1) h) x.2 := by subst h; rfl
@@ -106,12 +111,15 @@ def inlC (A C : ℤ → Type*) [∀ n, AddCommGroup (A n)] [∀ n, Module R (A n
   LinearMap.inr R (A n) (C (n - 1))
 
 @[simp] theorem proj_apply (n : ℤ) (x : Obj A C n) : proj (R := R) A C n x = x.1 := rfl
+
 @[simp] theorem inlC_apply (n : ℤ) (c : C (n - 1)) : inlC (R := R) A C n c = (0, c) := rfl
+
 @[simp] theorem proj_inlC (n : ℤ) (c : C (n - 1)) :
     proj (R := R) A C n (inlC (R := R) A C n c) = 0 := rfl
 
 theorem inlC_injective (n : ℤ) : Function.Injective (inlC (R := R) A C n) :=
   fun _ _ h ↦ congrArg Prod.snd h
+
 theorem proj_surjective (n : ℤ) : Function.Surjective (proj (R := R) A C n) :=
   fun a ↦ ⟨(a, 0), rfl⟩
 
@@ -140,6 +148,7 @@ def diff (n : ℤ) : Obj A C n →ₗ[R] Obj A C (n + 1) where
     · simp only [Prod.smul_fst, Prod.smul_snd, map_smul, map_sub, smul_sub, RingHom.id_apply]
 
 @[simp] theorem diff_fst (n : ℤ) (x : Obj A C n) : (diff dA dC f g n x).1 = dA n x.1 := rfl
+
 @[simp] theorem diff_snd (n : ℤ) (x : Obj A C n) :
     (diff dA dC f g n x).2 =
       castEquiv (R := R) C (add_sub_cancel_right n 1).symm
@@ -319,8 +328,10 @@ def weight (α : R) (f g : ∀ n, A n →ₗ[R] C n) (n : ℤ) : A n →ₗ[R] C
 
 @[simp] theorem weight_apply (α : R) (f g : ∀ n, A n →ₗ[R] C n) (n : ℤ) (a : A n) :
     weight α f g n a = α • f n a + (1 - α) • g n a := rfl
+
 @[simp] theorem weight_zero (f g : ∀ n, A n →ₗ[R] C n) (n : ℤ) :
     weight (0 : R) f g n = g n := by ext a; simp
+
 @[simp] theorem weight_one (f g : ∀ n, A n →ₗ[R] C n) (n : ℤ) :
     weight (1 : R) f g n = f n := by ext a; simp
 
@@ -385,6 +396,7 @@ def cup (α : R) (f₁ g₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (f₂ g₂ : ∀ n
 @[simp] theorem cup_fst (α : R) (f₁ g₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (f₂ g₂ : ∀ n, A₂ n →ₗ[R] C₂ n)
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     (cup cupA cupC α f₁ g₁ f₂ g₂ p q x y).1 = cupA p q x.1 y.1 := rfl
+
 @[simp] theorem cup_snd (α : R) (f₁ g₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (f₂ g₂ : ∀ n, A₂ n →ₗ[R] C₂ n)
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     (cup cupA cupC α f₁ g₁ f₂ g₂ p q x y).2 =
@@ -432,11 +444,13 @@ theorem cupZeroLeft_proj (f₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (f₂ : ∀ n, 
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     cupZeroLeft (A₂ := A₂) (C₂ := C₂) cupA cupC f₁ p q (proj (R := R) A₁ C₁ p x) y =
       cup cupA cupC (0 : R) f₁ (fun _ ↦ 0) f₂ (fun _ ↦ 0) p q x y := by ext <;> simp
+
 /-- Compatibility of `cupOneRight` along `proj` with `cup 1` when `g₁ = g₂ = 0`. -/
 theorem cupOneRight_proj (f₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (f₂ : ∀ n, A₂ n →ₗ[R] C₂ n)
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     cupOneRight (A₁ := A₁) (C₁ := C₁) cupA cupC f₂ p q x (proj (R := R) A₂ C₂ q y) =
       cup cupA cupC (1 : R) f₁ (fun _ ↦ 0) f₂ (fun _ ↦ 0) p q x y := by ext <;> simp
+
 /-- Action of `cupZeroLeft` on an `inlC` fiber element. -/
 theorem cupZeroLeft_inlC (f₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (p q : ℤ)
     (a₁ : A₁ p) (c₂ : C₂ (q - 1)) :
@@ -444,6 +458,7 @@ theorem cupZeroLeft_inlC (f₁ : ∀ n, A₁ n →ₗ[R] C₁ n) (p q : ℤ)
       inlC (R := R) A₃ C₃ (p + q)
         (p.negOnePow • castEquiv (R := R) C₃ (by omega : p + (q - 1) = p + q - 1)
           (cupC p (q - 1) (f₁ p a₁) c₂)) := by ext <;> simp
+
 /-- Action of `cupOneRight` on an `inlC` fiber element. -/
 theorem cupOneRight_inlC (f₂ : ∀ n, A₂ n →ₗ[R] C₂ n) (p q : ℤ)
     (c₁ : C₁ (p - 1)) (a₂ : A₂ q) :
@@ -469,6 +484,7 @@ def cupHomotopy (cupC : ∀ p q, C₁ p →ₗ[R] C₂ q →ₗ[R] C₃ (p + q))
 @[simp] theorem cupHomotopy_fst (cupC : ∀ p q, C₁ p →ₗ[R] C₂ q →ₗ[R] C₃ (p + q))
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     (cupHomotopy (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) cupC p q x y).1 = 0 := rfl
+
 @[simp] theorem cupHomotopy_snd (cupC : ∀ p q, C₁ p →ₗ[R] C₂ q →ₗ[R] C₃ (p + q))
     (p q : ℤ) (x : Obj A₁ C₁ p) (y : Obj A₂ C₂ q) :
     (cupHomotopy (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) cupC p q x y).2 =

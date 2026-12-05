@@ -481,6 +481,7 @@ theorem ae_slice_pressure_poisson_unitBall {u : Spacetime3 → Vec3} {π : Space
 /-! ### Unit-ball local energy inequality -/
 
 private def unitSpatialBump : ContDiffBump (0 : Vec3) := ⟨1 / 2, 3 / 4, by norm_num, by norm_num⟩
+
 private def unitTemporalBump : ContDiffBump (0 : ℝ) := ⟨1 / 4, 3 / 4, by norm_num, by norm_num⟩
 
 private lemma exists_unitSpatialBump_bounds :

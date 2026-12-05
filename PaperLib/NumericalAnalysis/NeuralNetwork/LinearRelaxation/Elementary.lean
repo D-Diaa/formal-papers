@@ -475,6 +475,7 @@ private lemma wid_ofMonotone_lipschitz_le {f : ℝ → ℝ} (hf : Monotone f)
   ⟨Max.max I.lo J.lo, Max.max I.hi J.hi, max_le_max I.le J.le⟩
 
 @[simp, grind =] lemma max_lo (I J : RealInterval) : (max I J).lo = Max.max I.lo J.lo := rfl
+
 @[simp, grind =] lemma max_hi (I J : RealInterval) : (max I J).hi = Max.max I.hi J.hi := rfl
 
 /-- Soundness of real interval maximum. -/
@@ -495,6 +496,7 @@ theorem wid_max_le (I J : RealInterval) : (max I J).wid ≤ Max.max I.wid J.wid 
   ⟨Min.min I.lo J.lo, Min.min I.hi J.hi, min_le_min I.le J.le⟩
 
 @[simp, grind =] lemma min_lo (I J : RealInterval) : (min I J).lo = Min.min I.lo J.lo := rfl
+
 @[simp, grind =] lemma min_hi (I J : RealInterval) : (min I J).hi = Min.min I.hi J.hi := rfl
 
 /-- Soundness of real interval minimum. -/
@@ -518,6 +520,7 @@ theorem wid_min_le (I J : RealInterval) : (min I J).wid ≤ Max.max I.wid J.wid 
   ofMonotone Real.exp Real.exp_monotone I
 
 @[simp, grind =] lemma exp_lo (I : RealInterval) : (exp I).lo = Real.exp I.lo := rfl
+
 @[simp, grind =] lemma exp_hi (I : RealInterval) : (exp I).hi = Real.exp I.hi := rfl
 
 /-- Soundness of real interval exponential. -/
@@ -529,6 +532,7 @@ theorem mem_exp {I : RealInterval} {x : ℝ} (hx : I.mem x) : (exp I).mem (Real.
   ofMonotone Real.sigmoid Real.sigmoid_monotone I
 
 @[simp, grind =] lemma sigmoid_lo (I : RealInterval) : (sigmoid I).lo = Real.sigmoid I.lo := rfl
+
 @[simp, grind =] lemma sigmoid_hi (I : RealInterval) : (sigmoid I).hi = Real.sigmoid I.hi := rfl
 
 /-- Soundness of real interval logistic sigmoid. -/
@@ -541,6 +545,7 @@ theorem mem_sigmoid {I : RealInterval} {x : ℝ} (hx : I.mem x) :
   ofMonotone Real.tanh (by exact Real.tanh_strictMono.monotone) I
 
 @[simp, grind =] lemma tanh_lo (I : RealInterval) : (tanh I).lo = Real.tanh I.lo := rfl
+
 @[simp, grind =] lemma tanh_hi (I : RealInterval) : (tanh I).hi = Real.tanh I.hi := rfl
 
 /-- Soundness of real interval hyperbolic tangent. -/
@@ -553,6 +558,7 @@ theorem mem_tanh {I : RealInterval} {x : ℝ} (hx : I.mem x) : (tanh I).mem (Rea
 
 @[simp, grind =] lemma relu_lo (I : RealInterval) :
     (relu I).lo = _root_.NeuralNetwork.relu I.lo := rfl
+
 @[simp, grind =] lemma relu_hi (I : RealInterval) :
     (relu I).hi = _root_.NeuralNetwork.relu I.hi := rfl
 
@@ -572,6 +578,7 @@ theorem wid_relu_le (I : RealInterval) : (relu I).wid ≤ I.wid :=
 
 @[simp, grind =] lemma hardTanh_lo (I : RealInterval) :
     (hardTanh I).lo = PaperLib.NeuralNetwork.hardTanh I.lo := rfl
+
 @[simp, grind =] lemma hardTanh_hi (I : RealInterval) :
     (hardTanh I).hi = PaperLib.NeuralNetwork.hardTanh I.hi := rfl
 
@@ -591,6 +598,7 @@ theorem wid_hardTanh_le (I : RealInterval) : (hardTanh I).wid ≤ I.wid :=
 
 @[simp, grind =] lemma logLog_lo (I : RealInterval) :
     (logLog I).lo = PaperLib.NeuralNetwork.logLog I.lo := rfl
+
 @[simp, grind =] lemma logLog_hi (I : RealInterval) :
     (logLog I).hi = PaperLib.NeuralNetwork.logLog I.hi := rfl
 

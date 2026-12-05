@@ -128,14 +128,19 @@ section SmoothCutoffAndComp
 
 private noncomputable def smoothCutoff (m : ℕ) (t : ℝ) : ℝ :=
   Real.smoothTransition (((m : ℝ) + 1) * t)
+
 private theorem contDiff_smoothCutoff (m : ℕ) : ContDiff ℝ 1 (smoothCutoff m) :=
   Real.smoothTransition.contDiff.comp (contDiff_const.mul contDiff_id)
+
 private theorem smoothCutoff_zero (m : ℕ) : smoothCutoff m 0 = 0 :=
   Real.smoothTransition.zero_of_nonpos (by simp)
+
 private theorem smoothCutoff_nonneg (m : ℕ) (t : ℝ) : 0 ≤ smoothCutoff m t :=
   Real.smoothTransition.nonneg _
+
 private theorem smoothCutoff_le_one (m : ℕ) (t : ℝ) : smoothCutoff m t ≤ 1 :=
   Real.smoothTransition.le_one _
+
 private theorem deriv_smoothCutoff_nonneg (m : ℕ) (t : ℝ) : 0 ≤ deriv (smoothCutoff m) t :=
   Monotone.deriv_nonneg fun _ _ hxy ↦
     Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left hxy (by positivity))

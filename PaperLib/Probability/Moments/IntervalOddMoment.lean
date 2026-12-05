@@ -383,8 +383,10 @@ lemma oneTwoZeroSeq_def (n : ℕ) :
 
 /-- The zeroth term of `oneTwoZeroSeq` equals $1$. -/
 @[simp, grind =] theorem oneTwoZeroSeq_zero : oneTwoZeroSeq 0 = 1 := rfl
+
 /-- The first term of `oneTwoZeroSeq` equals $2$. -/
 @[simp, grind =] theorem oneTwoZeroSeq_one : oneTwoZeroSeq 1 = 2 := rfl
+
 /-- Every term of `oneTwoZeroSeq` at index $n + 2$ vanishes. -/
 @[simp, grind =] theorem oneTwoZeroSeq_add_two (n : ℕ) : oneTwoZeroSeq (n + 2) = 0 := rfl
 
@@ -446,8 +448,10 @@ lemma oneNegOneZeroSeq_def (n : ℕ) :
 
 /-- The zeroth term of `oneNegOneZeroSeq` equals $1$. -/
 @[simp, grind =] theorem oneNegOneZeroSeq_zero : oneNegOneZeroSeq 0 = 1 := rfl
+
 /-- The first term of `oneNegOneZeroSeq` equals $-1$. -/
 @[simp, grind =] theorem oneNegOneZeroSeq_one : oneNegOneZeroSeq 1 = -1 := rfl
+
 /-- Every term of `oneNegOneZeroSeq` at index $n + 2$ vanishes. -/
 @[simp, grind =] theorem oneNegOneZeroSeq_add_two (n : ℕ) : oneNegOneZeroSeq (n + 2) = 0 := rfl
 

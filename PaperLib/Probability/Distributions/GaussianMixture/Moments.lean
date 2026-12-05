@@ -93,8 +93,10 @@ variable {κ ι : Type*} [Fintype κ]
 /-- Weighted mean vector $\bar{z} = \sum_{i \in \kappa} w_i z_i$ on `EuclideanSpace ℝ ι`. -/
 def gaussianMixtureMean (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ i : κ, w i • z i
+
 theorem gaussianMixtureMean_def (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι) :
     gaussianMixtureMean w z = ∑ i : κ, w i • z i := by rfl
+
 @[simp, grind =] theorem gaussianMixtureMean_apply (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι)
     (j : ι) : gaussianMixtureMean w z j = ∑ i : κ, w i * z i j := by simp [gaussianMixtureMean_def]
 
@@ -122,10 +124,12 @@ def gaussianMixtureCov (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι) (R : 
     Matrix ι ι ℝ :=
   ∑ i : κ, w i • (R i + Matrix.vecMulVec (z i - gaussianMixtureMean w z).ofLp
     (z i - gaussianMixtureMean w z).ofLp)
+
 theorem gaussianMixtureCov_def (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι) (R : κ → Matrix ι ι ℝ) :
     gaussianMixtureCov w z R = ∑ i : κ, w i • (R i +
       Matrix.vecMulVec (z i - gaussianMixtureMean w z).ofLp
         (z i - gaussianMixtureMean w z).ofLp) := by rfl
+
 @[simp, grind =] theorem gaussianMixtureCov_apply (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι)
     (R : κ → Matrix ι ι ℝ) (j k : ι) :
     gaussianMixtureCov w z R j k = ∑ i : κ, w i * (R i j k +
@@ -240,9 +244,11 @@ variable {κ ι : Type*} [Fintype κ] [Fintype ι] [DecidableEq ι]
 multivariate Gaussian Borel measures on `EuclideanSpace ℝ ι`. -/
 def finiteGaussianMixture (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι) (R : κ → Matrix ι ι ℝ) :
     Measure (EuclideanSpace ℝ ι) := ∑ i : κ, ENNReal.ofReal (w i) • multivariateGaussian (z i) (R i)
+
 theorem finiteGaussianMixture_def (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι)
     (R : κ → Matrix ι ι ℝ) : finiteGaussianMixture w z R =
       ∑ i : κ, ENNReal.ofReal (w i) • multivariateGaussian (z i) (R i) := by rfl
+
 @[simp, grind =] theorem finiteGaussianMixture_apply (w : κ → ℝ) (z : κ → EuclideanSpace ℝ ι)
     (R : κ → Matrix ι ι ℝ) (s : Set (EuclideanSpace ℝ ι)) : finiteGaussianMixture w z R s =
       ∑ i : κ, ENNReal.ofReal (w i) * multivariateGaussian (z i) (R i) s := by
@@ -382,8 +388,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Mahalanobis validation gate (ellipsoid)** `{z | mahalanobisSq x₀ S z ≤ γ}`. -/
 def mahalanobisEllipsoid (x₀ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (γ : ℝ) :
     Set (EuclideanSpace ℝ ι) := {z | mahalanobisSq x₀ S z ≤ γ}
+
 theorem mahalanobisEllipsoid_def (x₀ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (γ : ℝ) :
     mahalanobisEllipsoid x₀ S γ = {z | mahalanobisSq x₀ S z ≤ γ} := by rfl
+
 @[simp, grind =] theorem mem_mahalanobisEllipsoid_iff {x₀ z : EuclideanSpace ℝ ι}
     {S : Matrix ι ι ℝ} {γ : ℝ} :
     z ∈ mahalanobisEllipsoid x₀ S γ ↔ mahalanobisSq x₀ S z ≤ γ := Iff.rfl
@@ -619,9 +627,11 @@ $\beta_i = \mathcal{N}(z_i; x_0, R_i) / \sum_{j \in \kappa} \mathcal{N}(z_j; x_0
 def gaussianAssocWeights (x₀ : EuclideanSpace ℝ ι) (R : κ → Matrix ι ι ℝ)
     (z : κ → EuclideanSpace ℝ ι) : κ → ℝ :=
   normalizeWeights (fun i ↦ multivariateGaussianPDFReal x₀ (R i) (z i))
+
 theorem gaussianAssocWeights_def (x₀ : EuclideanSpace ℝ ι) (R : κ → Matrix ι ι ℝ)
     (z : κ → EuclideanSpace ℝ ι) : gaussianAssocWeights x₀ R z =
       normalizeWeights (fun i ↦ multivariateGaussianPDFReal x₀ (R i) (z i)) := by rfl
+
 @[simp, grind =] theorem gaussianAssocWeights_apply (x₀ : EuclideanSpace ℝ ι)
     (R : κ → Matrix ι ι ℝ) (z : κ → EuclideanSpace ℝ ι) (i : κ) :
     gaussianAssocWeights x₀ R z i = multivariateGaussianPDFReal x₀ (R i) (z i) /

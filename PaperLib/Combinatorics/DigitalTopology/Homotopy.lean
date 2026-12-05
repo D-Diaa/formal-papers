@@ -103,14 +103,18 @@ variable {f g h : DigitalMap G H} {m m₁ m₂ : ℕ} {x₀ : V} {y₀ : W}
     ⇑(mk pos toFun h0 hlast @htime @hspace) = toFun := rfl
 
 @[simp] theorem apply_zero (F : DigitalHomotopy G H f g m) (x : V) : F x 0 = f x := F.map_zero' x
+
 @[simp] theorem apply_last (F : DigitalHomotopy G H f g m) (x : V) :
     F x (Fin.last m) = g x := F.map_last' x
+
 /-- Time-adjacent evaluations along a `DigitalHomotopy` are `AdjOrEq` in `H`. -/
 theorem adj_time (F : DigitalHomotopy G H f g m) (x : V) {t₀ t₁ : Fin (m + 1)}
     (ht : (pathGraph (m + 1)).Adj t₀ t₁) : H.AdjOrEq (F x t₀) (F x t₁) := F.adj_time' x ht
+
 /-- Space-adjacent evaluations at a fixed time along a `DigitalHomotopy` are `AdjOrEq` in `H`. -/
 theorem adj_space (F : DigitalHomotopy G H f g m) (t : Fin (m + 1)) {x₀ x₁ : V}
     (hx : G.Adj x₀ x₁) : H.AdjOrEq (F x₀ t) (F x₁ t) := F.adj_space' t hx
+
 /-- Reflexively space-adjacent evaluations at a fixed time along a `DigitalHomotopy` are
 `AdjOrEq`. -/
 theorem adj_space_of_adjOrEq (F : DigitalHomotopy G H f g m) (t : Fin (m + 1)) {x₀ x₁ : V}
@@ -125,8 +129,10 @@ def atTime (F : DigitalHomotopy G H f g m) (t : Fin (m + 1)) : DigitalMap G H :=
 
 @[simp] theorem atTime_apply (F : DigitalHomotopy G H f g m) (t : Fin (m + 1)) (x : V) :
     F.atTime t x = F x t := rfl
+
 @[simp] theorem atTime_zero (F : DigitalHomotopy G H f g m) : F.atTime 0 = f :=
   DigitalMap.ext fun x ↦ F.apply_zero x
+
 @[simp] theorem atTime_last (F : DigitalHomotopy G H f g m) : F.atTime (Fin.last m) = g :=
   DigitalMap.ext fun x ↦ F.apply_last x
 
@@ -144,10 +150,13 @@ def IsPointed (F : DigitalHomotopy G H f g m) (x₀ : V) (y₀ : W) : Prop :=
 
 theorem isPointed_def (F : DigitalHomotopy G H f g m) (x₀ : V) (y₀ : W) :
     F.IsPointed x₀ y₀ = ∀ t : Fin (m + 1), F x₀ t = y₀ := rfl
+
 @[simp, grind =] theorem isPointed_iff {F : DigitalHomotopy G H f g m} :
     F.IsPointed x₀ y₀ ↔ ∀ t : Fin (m + 1), F x₀ t = y₀ := Iff.rfl
+
 theorem IsPointed.map_zero {F : DigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     f x₀ = y₀ := (F.apply_zero x₀).symm.trans (hp 0)
+
 theorem IsPointed.map_last {F : DigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     g x₀ = y₀ := (F.apply_last x₀).symm.trans (hp (Fin.last m))
 
@@ -158,6 +167,7 @@ def refl (f : DigitalMap G H) : DigitalHomotopy G H f f 1 where
   adj_space' := fun _ {_ _} hx ↦ f.map_adjOrEq hx
 
 @[simp] theorem refl_apply (f : DigitalMap G H) (x : V) (t : Fin 2) : refl f x t = f x := rfl
+
 theorem IsPointed.refl (hf : f x₀ = y₀) : (refl f).IsPointed x₀ y₀ := fun _ ↦ hf
 
 /-- Time-reversal of a `DigitalHomotopy` from `f` to `g`. -/
@@ -171,8 +181,10 @@ def symm (F : DigitalHomotopy G H f g m) : DigitalHomotopy G H g f m where
 
 @[simp] theorem symm_apply (F : DigitalHomotopy G H f g m) (x : V) (t : Fin (m + 1)) :
     F.symm x t = F x t.rev := rfl
+
 @[simp] theorem symm_symm (F : DigitalHomotopy G H f g m) : F.symm.symm = F :=
   ext fun x t ↦ by simp only [symm_apply, Fin.rev_rev]
+
 theorem IsPointed.symm {F : DigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     F.symm.IsPointed x₀ y₀ := fun t ↦ hp t.rev
 
@@ -197,10 +209,12 @@ theorem trans_apply_le (F₁ : DigitalHomotopy G H f g m₁) (F₂ : DigitalHomo
     (x : V) {t : Fin (m₁ + m₂ + 1)} (ht : t.1 ≤ m₁) :
     (F₁.trans F₂) x t = F₁ x ⟨t.1, Nat.lt_succ_of_le ht⟩ :=
   (F₁.atPoint x).concat_apply_le (F₂.atPoint x) ht
+
 theorem trans_apply_ge (F₁ : DigitalHomotopy G H f g m₁) (F₂ : DigitalHomotopy G H g h m₂)
     (x : V) {t : Fin (m₁ + m₂ + 1)} (ht : m₁ ≤ t.1) :
     (F₁.trans F₂) x t = F₂ x ⟨t.1 - m₁, by omega⟩ :=
   (F₁.atPoint x).concat_apply_ge (F₂.atPoint x) ht
+
 theorem IsPointed.trans {F₁ : DigitalHomotopy G H f g m₁} {F₂ : DigitalHomotopy G H g h m₂}
     (h₁ : F₁.IsPointed x₀ y₀) (h₂ : F₂.IsPointed x₀ y₀) : (F₁.trans F₂).IsPointed x₀ y₀ := by
   intro t; by_cases ht : t.1 ≤ m₁
@@ -218,6 +232,7 @@ def compLeft (F : DigitalHomotopy G H f g m) (k : DigitalMap H K) :
 
 @[simp] theorem compLeft_apply (F : DigitalHomotopy G H f g m) (k : DigitalMap H K) (x : V)
     (t : Fin (m + 1)) : F.compLeft k x t = k (F x t) := rfl
+
 theorem IsPointed.compLeft {F : DigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀)
     (k : DigitalMap H K) : (F.compLeft k).IsPointed x₀ (k y₀) := fun t ↦ congrArg k (hp t)
 
@@ -232,6 +247,7 @@ def compRight (F : DigitalHomotopy G H f g m) (j : DigitalMap K G) :
 
 @[simp] theorem compRight_apply (F : DigitalHomotopy G H f g m) (j : DigitalMap K G) (u : U)
     (t : Fin (m + 1)) : F.compRight j u t = F (j u) t := rfl
+
 theorem IsPointed.compRight {F : DigitalHomotopy G H f g m} {j : DigitalMap K G} {u₀ : U}
     (hp : F.IsPointed (j u₀) y₀) : (F.compRight j).IsPointed u₀ y₀ := fun t ↦ hp t
 
@@ -255,8 +271,10 @@ def ofOneStep (hstep : ∀ x : V, H.AdjOrEq (f x) (g x)) : DigitalHomotopy G H f
 
 @[simp] theorem ofOneStep_apply_zero (hstep : ∀ x : V, H.AdjOrEq (f x) (g x)) (x : V) :
     ofOneStep hstep x 0 = f x := rfl
+
 @[simp] theorem ofOneStep_apply_one (hstep : ∀ x : V, H.AdjOrEq (f x) (g x)) (x : V) :
     ofOneStep hstep x 1 = g x := rfl
+
 theorem IsPointed.ofOneStep {hstep : ∀ x : V, H.AdjOrEq (f x) (g x)}
     (hf : f x₀ = y₀) (hg : g x₀ = y₀) : (ofOneStep hstep).IsPointed x₀ y₀ := by
   intro t; fin_cases t <;> assumption
@@ -304,8 +322,10 @@ variable {f g h : DigitalMap G H} {m m₁ m₂ : ℕ} {x₀ : V} {y₀ : W}
 
 @[simp] theorem apply_zero (F : StrongDigitalHomotopy G H f g m) (x : V) : F x 0 = f x :=
   F.map_zero' x
+
 @[simp] theorem apply_last (F : StrongDigitalHomotopy G H f g m) (x : V) :
     F x (Fin.last m) = g x := F.map_last' x
+
 /-- Simultaneous `AdjOrEq` in space and time maps to `H.AdjOrEq` under a
 `StrongDigitalHomotopy`. -/
 theorem adj_strong (F : StrongDigitalHomotopy G H f g m) {x₀ x₁ : V} {t₀ t₁ : Fin (m + 1)}
@@ -328,8 +348,10 @@ def atTime (F : StrongDigitalHomotopy G H f g m) (t : Fin (m + 1)) : DigitalMap 
 
 @[simp] theorem atTime_apply (F : StrongDigitalHomotopy G H f g m) (t : Fin (m + 1)) (x : V) :
     F.atTime t x = F x t := rfl
+
 @[simp] theorem atTime_zero (F : StrongDigitalHomotopy G H f g m) : F.atTime 0 = f :=
   F.toDigitalHomotopy.atTime_zero
+
 @[simp] theorem atTime_last (F : StrongDigitalHomotopy G H f g m) : F.atTime (Fin.last m) = g :=
   F.toDigitalHomotopy.atTime_last
 
@@ -359,12 +381,16 @@ def IsPointed (F : StrongDigitalHomotopy G H f g m) (x₀ : V) (y₀ : W) : Prop
 
 theorem isPointed_def (F : StrongDigitalHomotopy G H f g m) (x₀ : V) (y₀ : W) :
     F.IsPointed x₀ y₀ = ∀ t : Fin (m + 1), F x₀ t = y₀ := rfl
+
 @[simp, grind =] theorem isPointed_iff {F : StrongDigitalHomotopy G H f g m} :
     F.IsPointed x₀ y₀ ↔ ∀ t : Fin (m + 1), F x₀ t = y₀ := Iff.rfl
+
 theorem isPointed_toDigitalHomotopy {F : StrongDigitalHomotopy G H f g m} :
     F.toDigitalHomotopy.IsPointed x₀ y₀ ↔ F.IsPointed x₀ y₀ := Iff.rfl
+
 theorem IsPointed.map_zero {F : StrongDigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     f x₀ = y₀ := (F.apply_zero x₀).symm.trans (hp 0)
+
 theorem IsPointed.map_last {F : StrongDigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     g x₀ = y₀ := (F.apply_last x₀).symm.trans (hp (Fin.last m))
 
@@ -374,6 +400,7 @@ def refl (f : DigitalMap G H) : StrongDigitalHomotopy G H f f 1 where
   adj_strong' hx _ := f.map_adjOrEq_of_adjOrEq hx
 
 @[simp] theorem refl_apply (f : DigitalMap G H) (x : V) (t : Fin 2) : refl f x t = f x := rfl
+
 theorem IsPointed.refl (hf : f x₀ = y₀) : (refl f).IsPointed x₀ y₀ := fun _ ↦ hf
 
 /-- Time-reversal of a `StrongDigitalHomotopy` from `f` to `g`. -/
@@ -387,8 +414,10 @@ def symm (F : StrongDigitalHomotopy G H f g m) : StrongDigitalHomotopy G H g f m
 
 @[simp] theorem symm_apply (F : StrongDigitalHomotopy G H f g m) (x : V) (t : Fin (m + 1)) :
     F.symm x t = F x t.rev := rfl
+
 @[simp] theorem symm_symm (F : StrongDigitalHomotopy G H f g m) : F.symm.symm = F :=
   ext fun x t ↦ by simp only [symm_apply, Fin.rev_rev]
+
 theorem IsPointed.symm {F : StrongDigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀) :
     F.symm.IsPointed x₀ y₀ := fun t ↦ hp t.rev
 
@@ -415,10 +444,12 @@ theorem trans_apply_le (F₁ : StrongDigitalHomotopy G H f g m₁)
     (F₂ : StrongDigitalHomotopy G H g h m₂) (x : V) {t : Fin (m₁ + m₂ + 1)} (ht : t.1 ≤ m₁) :
     (F₁.trans F₂) x t = F₁ x ⟨t.1, Nat.lt_succ_of_le ht⟩ :=
   (F₁.atPoint x).concat_apply_le (F₂.atPoint x) ht
+
 theorem trans_apply_ge (F₁ : StrongDigitalHomotopy G H f g m₁)
     (F₂ : StrongDigitalHomotopy G H g h m₂) (x : V) {t : Fin (m₁ + m₂ + 1)} (ht : m₁ ≤ t.1) :
     (F₁.trans F₂) x t = F₂ x ⟨t.1 - m₁, by omega⟩ :=
   (F₁.atPoint x).concat_apply_ge (F₂.atPoint x) ht
+
 theorem IsPointed.trans {F₁ : StrongDigitalHomotopy G H f g m₁}
     {F₂ : StrongDigitalHomotopy G H g h m₂} (h₁ : F₁.IsPointed x₀ y₀) (h₂ : F₂.IsPointed x₀ y₀) :
     (F₁.trans F₂).IsPointed x₀ y₀ := by
@@ -436,6 +467,7 @@ def compLeft (F : StrongDigitalHomotopy G H f g m) (k : DigitalMap H K) :
 
 @[simp] theorem compLeft_apply (F : StrongDigitalHomotopy G H f g m) (k : DigitalMap H K)
     (x : V) (t : Fin (m + 1)) : F.compLeft k x t = k (F x t) := rfl
+
 theorem IsPointed.compLeft {F : StrongDigitalHomotopy G H f g m} (hp : F.IsPointed x₀ y₀)
     (k : DigitalMap H K) : (F.compLeft k).IsPointed x₀ (k y₀) := fun t ↦ congrArg k (hp t)
 
@@ -449,6 +481,7 @@ def compRight (F : StrongDigitalHomotopy G H f g m) (j : DigitalMap K G) :
 
 @[simp] theorem compRight_apply (F : StrongDigitalHomotopy G H f g m) (j : DigitalMap K G)
     (u : U) (t : Fin (m + 1)) : F.compRight j u t = F (j u) t := rfl
+
 theorem IsPointed.compRight {F : StrongDigitalHomotopy G H f g m} {j : DigitalMap K G} {u₀ : U}
     (hp : F.IsPointed (j u₀) y₀) : (F.compRight j).IsPointed u₀ y₀ := fun t ↦ hp t
 
@@ -471,23 +504,31 @@ def DigitalHomotopic {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 theorem digitalHomotopic_def (f g : DigitalMap G H) :
     DigitalHomotopic f g = ∃ m : ℕ, Nonempty (DigitalHomotopy G H f g m) := rfl
+
 @[grind =] theorem digitalHomotopic_iff :
     DigitalHomotopic f g ↔ ∃ m : ℕ, Nonempty (DigitalHomotopy G H f g m) := Iff.rfl
+
 @[refl] theorem DigitalHomotopic.refl (f : DigitalMap G H) : DigitalHomotopic f f :=
   ⟨1, ⟨DigitalHomotopy.refl f⟩⟩
+
 @[symm] theorem DigitalHomotopic.symm (hp : DigitalHomotopic f g) : DigitalHomotopic g f :=
   let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.symm⟩⟩
+
 @[trans] theorem DigitalHomotopic.trans (h₁ : DigitalHomotopic f g) (h₂ : DigitalHomotopic g h) :
     DigitalHomotopic f h :=
   let ⟨m₁, ⟨F₁⟩⟩ := h₁; let ⟨m₂, ⟨F₂⟩⟩ := h₂; ⟨m₁ + m₂, ⟨F₁.trans F₂⟩⟩
+
 /-- `DigitalHomotopic` is an equivalence relation on `DigitalMap G H`. -/
 theorem equivalence_digitalHomotopic (G : SimpleGraph V) (H : SimpleGraph W) :
     Equivalence (DigitalHomotopic (G := G) (H := H)) :=
   ⟨DigitalHomotopic.refl, fun hp ↦ hp.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 theorem DigitalHomotopic.compLeft (hp : DigitalHomotopic f g) (k : DigitalMap H K) :
     DigitalHomotopic (k.comp f) (k.comp g) := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.compLeft k⟩⟩
+
 theorem DigitalHomotopic.compRight (hp : DigitalHomotopic f g) (j : DigitalMap K G) :
     DigitalHomotopic (f.comp j) (g.comp j) := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.compRight j⟩⟩
+
 theorem DigitalHomotopic.comp {g₀ g₁ : DigitalMap H K} {f₀ f₁ : DigitalMap G H}
     (hg : DigitalHomotopic g₀ g₁) (hf : DigitalHomotopic f₀ f₁) :
     DigitalHomotopic (g₀.comp f₀) (g₁.comp f₁) := (hg.compRight f₀).trans (hf.compLeft g₁)
@@ -499,23 +540,31 @@ def StrongDigitalHomotopic {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 theorem strongDigitalHomotopic_def (f g : DigitalMap G H) :
     StrongDigitalHomotopic f g = ∃ m : ℕ, Nonempty (StrongDigitalHomotopy G H f g m) := rfl
+
 @[grind =] theorem strongDigitalHomotopic_iff :
     StrongDigitalHomotopic f g ↔ ∃ m : ℕ, Nonempty (StrongDigitalHomotopy G H f g m) := Iff.rfl
+
 @[refl] theorem StrongDigitalHomotopic.refl (f : DigitalMap G H) : StrongDigitalHomotopic f f :=
   ⟨1, ⟨StrongDigitalHomotopy.refl f⟩⟩
+
 @[symm] theorem StrongDigitalHomotopic.symm (hp : StrongDigitalHomotopic f g) :
     StrongDigitalHomotopic g f := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.symm⟩⟩
+
 @[trans] theorem StrongDigitalHomotopic.trans (h₁ : StrongDigitalHomotopic f g)
     (h₂ : StrongDigitalHomotopic g h) : StrongDigitalHomotopic f h :=
   let ⟨m₁, ⟨F₁⟩⟩ := h₁; let ⟨m₂, ⟨F₂⟩⟩ := h₂; ⟨m₁ + m₂, ⟨F₁.trans F₂⟩⟩
+
 /-- `StrongDigitalHomotopic` is an equivalence relation on `DigitalMap G H`. -/
 theorem equivalence_strongDigitalHomotopic (G : SimpleGraph V) (H : SimpleGraph W) :
     Equivalence (StrongDigitalHomotopic (G := G) (H := H)) :=
   ⟨StrongDigitalHomotopic.refl, fun hp ↦ hp.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 theorem StrongDigitalHomotopic.compLeft (hp : StrongDigitalHomotopic f g) (k : DigitalMap H K) :
     StrongDigitalHomotopic (k.comp f) (k.comp g) := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.compLeft k⟩⟩
+
 theorem StrongDigitalHomotopic.compRight (hp : StrongDigitalHomotopic f g) (j : DigitalMap K G) :
     StrongDigitalHomotopic (f.comp j) (g.comp j) := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.compRight j⟩⟩
+
 theorem StrongDigitalHomotopic.comp {g₀ g₁ : DigitalMap H K} {f₀ f₁ : DigitalMap G H}
     (hg : StrongDigitalHomotopic g₀ g₁) (hf : StrongDigitalHomotopic f₀ f₁) :
     StrongDigitalHomotopic (g₀.comp f₀) (g₁.comp f₁) := (hg.compRight f₀).trans (hf.compLeft g₁)
@@ -529,27 +578,36 @@ def PointedDigitalHomotopic {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W
 theorem pointedDigitalHomotopic_def (x₀ : V) (y₀ : W) (f g : DigitalMap G H) :
     PointedDigitalHomotopic x₀ y₀ f g =
       ∃ m : ℕ, ∃ F : DigitalHomotopy G H f g m, F.IsPointed x₀ y₀ := rfl
+
 @[grind =] theorem pointedDigitalHomotopic_iff :
     PointedDigitalHomotopic x₀ y₀ f g ↔
       ∃ m : ℕ, ∃ F : DigitalHomotopy G H f g m, F.IsPointed x₀ y₀ := Iff.rfl
+
 theorem PointedDigitalHomotopic.map_basepoint_fst (hp : PointedDigitalHomotopic x₀ y₀ f g) :
     f x₀ = y₀ := let ⟨_, _, hF⟩ := hp; hF.map_zero
+
 theorem PointedDigitalHomotopic.map_basepoint_snd (hp : PointedDigitalHomotopic x₀ y₀ f g) :
     g x₀ = y₀ := let ⟨_, _, hF⟩ := hp; hF.map_last
+
 theorem PointedDigitalHomotopic.refl (hf : f x₀ = y₀) : PointedDigitalHomotopic x₀ y₀ f f :=
   ⟨1, DigitalHomotopy.refl f, DigitalHomotopy.IsPointed.refl hf⟩
+
 @[symm] theorem PointedDigitalHomotopic.symm (hp : PointedDigitalHomotopic x₀ y₀ f g) :
     PointedDigitalHomotopic x₀ y₀ g f := let ⟨m, F, hF⟩ := hp; ⟨m, F.symm, hF.symm⟩
+
 @[trans] theorem PointedDigitalHomotopic.trans (h₁ : PointedDigitalHomotopic x₀ y₀ f g)
     (h₂ : PointedDigitalHomotopic x₀ y₀ g h) : PointedDigitalHomotopic x₀ y₀ f h :=
   let ⟨m₁, F₁, hF₁⟩ := h₁; let ⟨m₂, F₂, hF₂⟩ := h₂; ⟨m₁ + m₂, F₁.trans F₂, hF₁.trans hF₂⟩
+
 theorem PointedDigitalHomotopic.compLeft (hp : PointedDigitalHomotopic x₀ y₀ f g)
     (k : DigitalMap H K) : PointedDigitalHomotopic x₀ (k y₀) (k.comp f) (k.comp g) :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.compLeft k, hF.compLeft k⟩
+
 theorem PointedDigitalHomotopic.compRight {u₀ : U} (hp : PointedDigitalHomotopic x₀ y₀ f g)
     {j : DigitalMap K G} (hj : j u₀ = x₀) :
     PointedDigitalHomotopic u₀ y₀ (f.comp j) (g.comp j) :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.compRight j, (hj ▸ hF).compRight⟩
+
 theorem PointedDigitalHomotopic.comp {z₀ : U} {g₀ g₁ : DigitalMap H K} {f₀ f₁ : DigitalMap G H}
     (hg : PointedDigitalHomotopic y₀ z₀ g₀ g₁) (hf : PointedDigitalHomotopic x₀ y₀ f₀ f₁) :
     PointedDigitalHomotopic x₀ z₀ (g₀.comp f₀) (g₁.comp f₁) :=
@@ -565,30 +623,39 @@ def PointedStrongDigitalHomotopic {V W : Type*} {G : SimpleGraph V} {H : SimpleG
 theorem pointedStrongDigitalHomotopic_def (x₀ : V) (y₀ : W) (f g : DigitalMap G H) :
     PointedStrongDigitalHomotopic x₀ y₀ f g =
       ∃ m : ℕ, ∃ F : StrongDigitalHomotopy G H f g m, F.IsPointed x₀ y₀ := rfl
+
 @[grind =] theorem pointedStrongDigitalHomotopic_iff :
     PointedStrongDigitalHomotopic x₀ y₀ f g ↔
       ∃ m : ℕ, ∃ F : StrongDigitalHomotopy G H f g m, F.IsPointed x₀ y₀ := Iff.rfl
+
 theorem PointedStrongDigitalHomotopic.map_basepoint_fst
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) : f x₀ = y₀ := let ⟨_, _, hF⟩ := hp; hF.map_zero
+
 theorem PointedStrongDigitalHomotopic.map_basepoint_snd
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) : g x₀ = y₀ := let ⟨_, _, hF⟩ := hp; hF.map_last
+
 theorem PointedStrongDigitalHomotopic.refl (hf : f x₀ = y₀) :
     PointedStrongDigitalHomotopic x₀ y₀ f f :=
   ⟨1, StrongDigitalHomotopy.refl f, StrongDigitalHomotopy.IsPointed.refl hf⟩
+
 @[symm] theorem PointedStrongDigitalHomotopic.symm
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) : PointedStrongDigitalHomotopic x₀ y₀ g f :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.symm, hF.symm⟩
+
 @[trans] theorem PointedStrongDigitalHomotopic.trans
     (h₁ : PointedStrongDigitalHomotopic x₀ y₀ f g)
     (h₂ : PointedStrongDigitalHomotopic x₀ y₀ g h) : PointedStrongDigitalHomotopic x₀ y₀ f h :=
   let ⟨m₁, F₁, hF₁⟩ := h₁; let ⟨m₂, F₂, hF₂⟩ := h₂; ⟨m₁ + m₂, F₁.trans F₂, hF₁.trans hF₂⟩
+
 theorem PointedStrongDigitalHomotopic.compLeft (hp : PointedStrongDigitalHomotopic x₀ y₀ f g)
     (k : DigitalMap H K) : PointedStrongDigitalHomotopic x₀ (k y₀) (k.comp f) (k.comp g) :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.compLeft k, hF.compLeft k⟩
+
 theorem PointedStrongDigitalHomotopic.compRight {u₀ : U}
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) {j : DigitalMap K G} (hj : j u₀ = x₀) :
     PointedStrongDigitalHomotopic u₀ y₀ (f.comp j) (g.comp j) :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.compRight j, (hj ▸ hF).compRight⟩
+
 theorem PointedStrongDigitalHomotopic.comp {z₀ : U} {g₀ g₁ : DigitalMap H K}
     {f₀ f₁ : DigitalMap G H} (hg : PointedStrongDigitalHomotopic y₀ z₀ g₀ g₁)
     (hf : PointedStrongDigitalHomotopic x₀ y₀ f₀ f₁) :
@@ -597,11 +664,14 @@ theorem PointedStrongDigitalHomotopic.comp {z₀ : U} {g₀ g₁ : DigitalMap H 
 
 theorem StrongDigitalHomotopic.digitalHomotopic (hp : StrongDigitalHomotopic f g) :
     DigitalHomotopic f g := let ⟨m, ⟨F⟩⟩ := hp; ⟨m, ⟨F.toDigitalHomotopy⟩⟩
+
 theorem PointedStrongDigitalHomotopic.pointedDigitalHomotopic
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) : PointedDigitalHomotopic x₀ y₀ f g :=
   let ⟨m, F, hF⟩ := hp; ⟨m, F.toDigitalHomotopy, hF⟩
+
 theorem PointedDigitalHomotopic.digitalHomotopic (hp : PointedDigitalHomotopic x₀ y₀ f g) :
     DigitalHomotopic f g := let ⟨m, F, _⟩ := hp; ⟨m, ⟨F⟩⟩
+
 theorem PointedStrongDigitalHomotopic.strongDigitalHomotopic
     (hp : PointedStrongDigitalHomotopic x₀ y₀ f g) : StrongDigitalHomotopic f g :=
   let ⟨m, F, _⟩ := hp; ⟨m, ⟨F⟩⟩
@@ -638,19 +708,24 @@ theorem isDigitalHomotopyEquiv_def (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsDigitalHomotopyEquiv H = ∃ (f : DigitalMap G H) (g : DigitalMap H G),
       DigitalHomotopic (g.comp f) (DigitalMap.id G) ∧
       DigitalHomotopic (f.comp g) (DigitalMap.id H) := rfl
+
 @[grind =] theorem isDigitalHomotopyEquiv_iff :
     G.IsDigitalHomotopyEquiv H ↔ ∃ (f : DigitalMap G H) (g : DigitalMap H G),
       DigitalHomotopic (g.comp f) (DigitalMap.id G) ∧
       DigitalHomotopic (f.comp g) (DigitalMap.id H) := Iff.rfl
+
 @[refl] theorem IsDigitalHomotopyEquiv.refl (G : SimpleGraph V) : G.IsDigitalHomotopyEquiv G :=
   ⟨DigitalMap.id G, DigitalMap.id G, DigitalHomotopic.refl _, DigitalHomotopic.refl _⟩
+
 @[symm] theorem IsDigitalHomotopyEquiv.symm (h : G.IsDigitalHomotopyEquiv H) :
     H.IsDigitalHomotopyEquiv G := let ⟨f, g, hL, hR⟩ := h; ⟨g, f, hR, hL⟩
+
 @[trans] theorem IsDigitalHomotopyEquiv.trans (h₁ : G.IsDigitalHomotopyEquiv H)
     (h₂ : H.IsDigitalHomotopyEquiv K) : G.IsDigitalHomotopyEquiv K :=
   let ⟨f₁, g₁, hL₁, hR₁⟩ := h₁; let ⟨f₂, g₂, hL₂, hR₂⟩ := h₂
   ⟨f₂.comp f₁, g₁.comp g₂, ((hL₂.compLeft g₁).compRight f₁).trans hL₁,
     ((hR₁.compLeft f₂).compRight g₂).trans hR₂⟩
+
 /-- Every graph isomorphism induces a digital homotopy equivalence. -/
 theorem Iso.isDigitalHomotopyEquiv (e : G ≃g H) : G.IsDigitalHomotopyEquiv H :=
   ⟨e.toDigitalMap, e.symm.toDigitalMap,
@@ -671,23 +746,29 @@ theorem isStrongDigitalHomotopyEquiv_def (G : SimpleGraph V) (H : SimpleGraph W)
     G.IsStrongDigitalHomotopyEquiv H = ∃ (f : DigitalMap G H) (g : DigitalMap H G),
       StrongDigitalHomotopic (g.comp f) (DigitalMap.id G) ∧
       StrongDigitalHomotopic (f.comp g) (DigitalMap.id H) := rfl
+
 @[grind =] theorem isStrongDigitalHomotopyEquiv_iff :
     G.IsStrongDigitalHomotopyEquiv H ↔ ∃ (f : DigitalMap G H) (g : DigitalMap H G),
       StrongDigitalHomotopic (g.comp f) (DigitalMap.id G) ∧
       StrongDigitalHomotopic (f.comp g) (DigitalMap.id H) := Iff.rfl
+
 @[refl] theorem IsStrongDigitalHomotopyEquiv.refl (G : SimpleGraph V) :
     G.IsStrongDigitalHomotopyEquiv G :=
   ⟨DigitalMap.id G, DigitalMap.id G, StrongDigitalHomotopic.refl _, StrongDigitalHomotopic.refl _⟩
+
 @[symm] theorem IsStrongDigitalHomotopyEquiv.symm (h : G.IsStrongDigitalHomotopyEquiv H) :
     H.IsStrongDigitalHomotopyEquiv G := let ⟨f, g, hL, hR⟩ := h; ⟨g, f, hR, hL⟩
+
 @[trans] theorem IsStrongDigitalHomotopyEquiv.trans (h₁ : G.IsStrongDigitalHomotopyEquiv H)
     (h₂ : H.IsStrongDigitalHomotopyEquiv K) : G.IsStrongDigitalHomotopyEquiv K :=
   let ⟨f₁, g₁, hL₁, hR₁⟩ := h₁; let ⟨f₂, g₂, hL₂, hR₂⟩ := h₂
   ⟨f₂.comp f₁, g₁.comp g₂, ((hL₂.compLeft g₁).compRight f₁).trans hL₁,
     ((hR₁.compLeft f₂).compRight g₂).trans hR₂⟩
+
 theorem IsStrongDigitalHomotopyEquiv.isDigitalHomotopyEquiv
     (h : G.IsStrongDigitalHomotopyEquiv H) : G.IsDigitalHomotopyEquiv H :=
   let ⟨f, g, hL, hR⟩ := h; ⟨f, g, hL.digitalHomotopic, hR.digitalHomotopic⟩
+
 /-- Every graph isomorphism induces a strong digital homotopy equivalence. -/
 theorem Iso.isStrongDigitalHomotopyEquiv (e : G ≃g H) : G.IsStrongDigitalHomotopyEquiv H :=
   ⟨e.toDigitalMap, e.symm.toDigitalMap,
@@ -711,18 +792,22 @@ theorem isPointedDigitalHomotopyEquiv_def (G : SimpleGraph V) (H : SimpleGraph W
       ∃ (f : DigitalMap G H) (g : DigitalMap H G), f x₀ = y₀ ∧ g y₀ = x₀ ∧
         PointedDigitalHomotopic x₀ x₀ (g.comp f) (DigitalMap.id G) ∧
         PointedDigitalHomotopic y₀ y₀ (f.comp g) (DigitalMap.id H) := rfl
+
 @[grind =] theorem isPointedDigitalHomotopyEquiv_iff :
     G.IsPointedDigitalHomotopyEquiv H x₀ y₀ ↔
       ∃ (f : DigitalMap G H) (g : DigitalMap H G), f x₀ = y₀ ∧ g y₀ = x₀ ∧
         PointedDigitalHomotopic x₀ x₀ (g.comp f) (DigitalMap.id G) ∧
         PointedDigitalHomotopic y₀ y₀ (f.comp g) (DigitalMap.id H) := Iff.rfl
+
 theorem IsPointedDigitalHomotopyEquiv.refl (G : SimpleGraph V) (x₀ : V) :
     G.IsPointedDigitalHomotopyEquiv G x₀ x₀ :=
   ⟨DigitalMap.id G, DigitalMap.id G, rfl, rfl,
     PointedDigitalHomotopic.refl rfl, PointedDigitalHomotopic.refl rfl⟩
+
 @[symm] theorem IsPointedDigitalHomotopyEquiv.symm (h : G.IsPointedDigitalHomotopyEquiv H x₀ y₀) :
     H.IsPointedDigitalHomotopyEquiv G y₀ x₀ :=
   let ⟨f, g, hf, hg, hL, hR⟩ := h; ⟨g, f, hg, hf, hR, hL⟩
+
 @[trans] theorem IsPointedDigitalHomotopyEquiv.trans (h₁ : G.IsPointedDigitalHomotopyEquiv H x₀ y₀)
     (h₂ : H.IsPointedDigitalHomotopyEquiv K y₀ z₀) : G.IsPointedDigitalHomotopyEquiv K x₀ z₀ :=
   let ⟨f₁, g₁, hf₁, hg₁, hL₁, hR₁⟩ := h₁; let ⟨f₂, g₂, hf₂, hg₂, hL₂, hR₂⟩ := h₂
@@ -730,6 +815,7 @@ theorem IsPointedDigitalHomotopyEquiv.refl (G : SimpleGraph V) (x₀ : V) :
     by simp only [DigitalMap.comp_apply, hg₂, hg₁],
     (hg₁ ▸ (hL₂.compRight hf₁).compLeft g₁).trans hL₁,
     (hf₂ ▸ (hR₁.compRight hg₂).compLeft f₂).trans hR₂⟩
+
 theorem IsPointedDigitalHomotopyEquiv.isDigitalHomotopyEquiv
     (h : G.IsPointedDigitalHomotopyEquiv H x₀ y₀) : G.IsDigitalHomotopyEquiv H :=
   let ⟨f, g, _, _, hL, hR⟩ := h; ⟨f, g, hL.digitalHomotopic, hR.digitalHomotopic⟩
@@ -750,19 +836,23 @@ theorem isPointedStrongDigitalHomotopyEquiv_def (G : SimpleGraph V) (H : SimpleG
       ∃ (f : DigitalMap G H) (g : DigitalMap H G), f x₀ = y₀ ∧ g y₀ = x₀ ∧
         PointedStrongDigitalHomotopic x₀ x₀ (g.comp f) (DigitalMap.id G) ∧
         PointedStrongDigitalHomotopic y₀ y₀ (f.comp g) (DigitalMap.id H) := rfl
+
 @[grind =] theorem isPointedStrongDigitalHomotopyEquiv_iff :
     G.IsPointedStrongDigitalHomotopyEquiv H x₀ y₀ ↔
       ∃ (f : DigitalMap G H) (g : DigitalMap H G), f x₀ = y₀ ∧ g y₀ = x₀ ∧
         PointedStrongDigitalHomotopic x₀ x₀ (g.comp f) (DigitalMap.id G) ∧
         PointedStrongDigitalHomotopic y₀ y₀ (f.comp g) (DigitalMap.id H) := Iff.rfl
+
 theorem IsPointedStrongDigitalHomotopyEquiv.refl (G : SimpleGraph V) (x₀ : V) :
     G.IsPointedStrongDigitalHomotopyEquiv G x₀ x₀ :=
   ⟨DigitalMap.id G, DigitalMap.id G, rfl, rfl,
     PointedStrongDigitalHomotopic.refl rfl, PointedStrongDigitalHomotopic.refl rfl⟩
+
 @[symm] theorem IsPointedStrongDigitalHomotopyEquiv.symm
     (h : G.IsPointedStrongDigitalHomotopyEquiv H x₀ y₀) :
     H.IsPointedStrongDigitalHomotopyEquiv G y₀ x₀ :=
   let ⟨f, g, hf, hg, hL, hR⟩ := h; ⟨g, f, hg, hf, hR, hL⟩
+
 @[trans] theorem IsPointedStrongDigitalHomotopyEquiv.trans
     (h₁ : G.IsPointedStrongDigitalHomotopyEquiv H x₀ y₀)
     (h₂ : H.IsPointedStrongDigitalHomotopyEquiv K y₀ z₀) :
@@ -772,11 +862,13 @@ theorem IsPointedStrongDigitalHomotopyEquiv.refl (G : SimpleGraph V) (x₀ : V) 
     by simp only [DigitalMap.comp_apply, hg₂, hg₁],
     (hg₁ ▸ (hL₂.compRight hf₁).compLeft g₁).trans hL₁,
     (hf₂ ▸ (hR₁.compRight hg₂).compLeft f₂).trans hR₂⟩
+
 theorem IsPointedStrongDigitalHomotopyEquiv.isPointedDigitalHomotopyEquiv
     (h : G.IsPointedStrongDigitalHomotopyEquiv H x₀ y₀) :
     G.IsPointedDigitalHomotopyEquiv H x₀ y₀ :=
   let ⟨f, g, hf, hg, hL, hR⟩ := h
   ⟨f, g, hf, hg, hL.pointedDigitalHomotopic, hR.pointedDigitalHomotopic⟩
+
 theorem IsPointedStrongDigitalHomotopyEquiv.isStrongDigitalHomotopyEquiv
     (h : G.IsPointedStrongDigitalHomotopyEquiv H x₀ y₀) : G.IsStrongDigitalHomotopyEquiv H :=
   let ⟨f, g, _, _, hL, hR⟩ := h; ⟨f, g, hL.strongDigitalHomotopic, hR.strongDigitalHomotopic⟩
@@ -795,6 +887,7 @@ def IsDigitalContractible {V : Type*} (G : SimpleGraph V) : Prop :=
 theorem isDigitalContractible_def (G : SimpleGraph V) :
     G.IsDigitalContractible =
       ∃ c : V, DigitalHomotopic (DigitalMap.id G) (DigitalMap.const G G c) := rfl
+
 @[grind =] theorem isDigitalContractible_iff :
     G.IsDigitalContractible ↔
       ∃ c : V, DigitalHomotopic (DigitalMap.id G) (DigitalMap.const G G c) := Iff.rfl
@@ -807,6 +900,7 @@ def IsStrongDigitalContractible {V : Type*} (G : SimpleGraph V) : Prop :=
 theorem isStrongDigitalContractible_def (G : SimpleGraph V) :
     G.IsStrongDigitalContractible =
       ∃ c : V, StrongDigitalHomotopic (DigitalMap.id G) (DigitalMap.const G G c) := rfl
+
 @[grind =] theorem isStrongDigitalContractible_iff :
     G.IsStrongDigitalContractible ↔
       ∃ c : V, StrongDigitalHomotopic (DigitalMap.id G) (DigitalMap.const G G c) := Iff.rfl
@@ -819,6 +913,7 @@ def IsPointedDigitalContractible {V : Type*} (G : SimpleGraph V) (x₀ : V) : Pr
 theorem isPointedDigitalContractible_def (G : SimpleGraph V) (x₀ : V) :
     G.IsPointedDigitalContractible x₀ =
       PointedDigitalHomotopic x₀ x₀ (DigitalMap.id G) (DigitalMap.const G G x₀) := rfl
+
 @[grind =] theorem isPointedDigitalContractible_iff :
     G.IsPointedDigitalContractible x₀ ↔
       PointedDigitalHomotopic x₀ x₀ (DigitalMap.id G) (DigitalMap.const G G x₀) := Iff.rfl
@@ -831,17 +926,21 @@ def IsPointedStrongDigitalContractible {V : Type*} (G : SimpleGraph V) (x₀ : V
 theorem isPointedStrongDigitalContractible_def (G : SimpleGraph V) (x₀ : V) :
     G.IsPointedStrongDigitalContractible x₀ =
       PointedStrongDigitalHomotopic x₀ x₀ (DigitalMap.id G) (DigitalMap.const G G x₀) := rfl
+
 @[grind =] theorem isPointedStrongDigitalContractible_iff :
     G.IsPointedStrongDigitalContractible x₀ ↔
       PointedStrongDigitalHomotopic x₀ x₀ (DigitalMap.id G) (DigitalMap.const G G x₀) := Iff.rfl
 
 theorem IsStrongDigitalContractible.isDigitalContractible (h : G.IsStrongDigitalContractible) :
     G.IsDigitalContractible := let ⟨c, hc⟩ := h; ⟨c, hc.digitalHomotopic⟩
+
 theorem IsPointedDigitalContractible.isDigitalContractible
     (h : G.IsPointedDigitalContractible x₀) : G.IsDigitalContractible := ⟨x₀, h.digitalHomotopic⟩
+
 theorem IsPointedStrongDigitalContractible.isPointedDigitalContractible
     (h : G.IsPointedStrongDigitalContractible x₀) : G.IsPointedDigitalContractible x₀ :=
   h.pointedDigitalHomotopic
+
 theorem IsPointedStrongDigitalContractible.isStrongDigitalContractible
     (h : G.IsPointedStrongDigitalContractible x₀) : G.IsStrongDigitalContractible :=
   ⟨x₀, h.strongDigitalHomotopic⟩
@@ -969,6 +1068,7 @@ theorem isDigitalDeformRetraction_def (G : SimpleGraph V) (Y : Set V)
     (r : DigitalMap G (G.induce Y)) :
     G.IsDigitalDeformRetraction Y r = (G.IsDigitalRetraction Y r ∧
       DigitalHomotopic (DigitalMap.id G) ((DigitalMap.subtypeVal G Y).comp r)) := rfl
+
 @[grind =] theorem isDigitalDeformRetraction_iff :
     G.IsDigitalDeformRetraction Y r ↔ G.IsDigitalRetraction Y r ∧
       DigitalHomotopic (DigitalMap.id G) ((DigitalMap.subtypeVal G Y).comp r) := Iff.rfl
@@ -985,6 +1085,7 @@ theorem isStrongHtpyDeformRetraction_def (G : SimpleGraph V) (Y : Set V)
     (r : DigitalMap G (G.induce Y)) :
     G.IsStrongHtpyDeformRetraction Y r = (G.IsDigitalRetraction Y r ∧
       StrongDigitalHomotopic (DigitalMap.id G) ((DigitalMap.subtypeVal G Y).comp r)) := rfl
+
 @[grind =] theorem isStrongHtpyDeformRetraction_iff :
     G.IsStrongHtpyDeformRetraction Y r ↔ G.IsDigitalRetraction Y r ∧
       StrongDigitalHomotopic (DigitalMap.id G) ((DigitalMap.subtypeVal G Y).comp r) := Iff.rfl
@@ -1003,10 +1104,12 @@ theorem isFixedDeformRetraction_def (G : SimpleGraph V) (Y : Set V)
     G.IsFixedDeformRetraction Y r = (G.IsDigitalRetraction Y r ∧
       ∃ (m : ℕ) (F : DigitalHomotopy G G (DigitalMap.id G)
         ((DigitalMap.subtypeVal G Y).comp r) m), ∀ y ∈ Y, F.IsPointed y y) := rfl
+
 @[grind =] theorem isFixedDeformRetraction_iff :
     G.IsFixedDeformRetraction Y r ↔ G.IsDigitalRetraction Y r ∧
       ∃ (m : ℕ) (F : DigitalHomotopy G G (DigitalMap.id G)
         ((DigitalMap.subtypeVal G Y).comp r) m), ∀ y ∈ Y, F.IsPointed y y := Iff.rfl
+
 /-- Any homotopy from `id G` to `(subtypeVal G Y).comp r` fixing `Y` pointwise witnesses
 `IsFixedDeformRetraction`. -/
 theorem IsFixedDeformRetraction.of_homotopy {m : ℕ}
@@ -1028,10 +1131,12 @@ theorem isStrongFixedDeformRetraction_def (G : SimpleGraph V) (Y : Set V)
     G.IsStrongFixedDeformRetraction Y r = (G.IsDigitalRetraction Y r ∧
       ∃ (m : ℕ) (F : StrongDigitalHomotopy G G (DigitalMap.id G)
         ((DigitalMap.subtypeVal G Y).comp r) m), ∀ y ∈ Y, F.IsPointed y y) := rfl
+
 @[grind =] theorem isStrongFixedDeformRetraction_iff :
     G.IsStrongFixedDeformRetraction Y r ↔ G.IsDigitalRetraction Y r ∧
       ∃ (m : ℕ) (F : StrongDigitalHomotopy G G (DigitalMap.id G)
         ((DigitalMap.subtypeVal G Y).comp r) m), ∀ y ∈ Y, F.IsPointed y y := Iff.rfl
+
 /-- Any strong homotopy from `id G` to `(subtypeVal G Y).comp r` fixing `Y` pointwise witnesses
 `IsStrongFixedDeformRetraction`. -/
 theorem IsStrongFixedDeformRetraction.of_homotopy {m : ℕ}
@@ -1041,16 +1146,21 @@ theorem IsStrongFixedDeformRetraction.of_homotopy {m : ℕ}
 
 theorem IsDigitalDeformRetraction.isDigitalRetraction (h : G.IsDigitalDeformRetraction Y r) :
     G.IsDigitalRetraction Y r := h.1
+
 theorem IsDigitalDeformRetraction.isDigitalRetract (h : G.IsDigitalDeformRetraction Y r) :
     G.IsDigitalRetract Y := h.1.isDigitalRetract
+
 theorem IsStrongHtpyDeformRetraction.isDigitalDeformRetraction
     (h : G.IsStrongHtpyDeformRetraction Y r) : G.IsDigitalDeformRetraction Y r :=
   ⟨h.1, h.2.digitalHomotopic⟩
+
 theorem IsFixedDeformRetraction.isDigitalDeformRetraction (h : G.IsFixedDeformRetraction Y r) :
     G.IsDigitalDeformRetraction Y r := let ⟨hr, m, F, _⟩ := h; ⟨hr, ⟨m, ⟨F⟩⟩⟩
+
 theorem IsStrongFixedDeformRetraction.isFixedDeformRetraction
     (h : G.IsStrongFixedDeformRetraction Y r) : G.IsFixedDeformRetraction Y r :=
   let ⟨hr, m, F, hfix⟩ := h; ⟨hr, m, F.toDigitalHomotopy, hfix⟩
+
 theorem IsStrongFixedDeformRetraction.isStrongHtpyDeformRetraction
     (h : G.IsStrongFixedDeformRetraction Y r) : G.IsStrongHtpyDeformRetraction Y r :=
   let ⟨hr, m, F, _⟩ := h; ⟨hr, ⟨m, ⟨F⟩⟩⟩

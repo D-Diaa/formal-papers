@@ -198,8 +198,10 @@ section Mesh3D
 
 /-- The three local vertex indices of a tetrahedron distinct from `i : Fin 4`. -/
 @[expose] def oppositeFaceIndices3D (i : Fin 4) : Finset (Fin 4) := Finset.univ.erase i
+
 theorem oppositeFaceIndices3D_def (i : Fin 4) :
     oppositeFaceIndices3D i = Finset.univ.erase i := by rfl
+
 @[simp, grind =] theorem mem_oppositeFaceIndices3D {i x : Fin 4} :
     x ∈ oppositeFaceIndices3D i ↔ x ≠ i := by simp [oppositeFaceIndices3D_def]
 
@@ -247,14 +249,17 @@ variable {V E B : Type*} [Fintype V] [Fintype E] [Fintype B] [DecidableEq V]
 /-- Local vertex coordinate tuple of tetrahedron `e`. -/
 noncomputable def elemCoords (M : TetrahedralMesh3D V E B) (e : E) :
     Fin 4 → EuclideanSpace ℝ (Fin 3) := fun i ↦ M.coord (M.elem e i)
+
 theorem elemCoords_def (M : TetrahedralMesh3D V E B) (e : E) :
     M.elemCoords e = fun i ↦ M.coord (M.elem e i) := by rfl
+
 @[simp, grind =] theorem elemCoords_apply (M : TetrahedralMesh3D V E B) (e : E) (i : Fin 4) :
     M.elemCoords e i = M.coord (M.elem e i) := by rfl
 
 /-- Outward directed-area vector $\mathbf{n}_B$ of boundary triangle `b`. -/
 noncomputable def bdryNormal (M : TetrahedralMesh3D V E B) (b : B) : EuclideanSpace ℝ (Fin 3) :=
   triNormal3D (M.coord (M.bdry b 0)) (M.coord (M.bdry b 1)) (M.coord (M.bdry b 2))
+
 theorem bdryNormal_def (M : TetrahedralMesh3D V E B) (b : B) :
     M.bdryNormal b =
       triNormal3D (M.coord (M.bdry b 0)) (M.coord (M.bdry b 1)) (M.coord (M.bdry b 2)) := by rfl
@@ -262,14 +267,17 @@ theorem bdryNormal_def (M : TetrahedralMesh3D V E B) (b : B) :
 /-- Signed volume $V_E$ of tetrahedron `e`. -/
 noncomputable def elemVolume (M : TetrahedralMesh3D V E B) (e : E) : ℝ :=
   signedVolume3D (M.elemCoords e)
+
 theorem elemVolume_def (M : TetrahedralMesh3D V E B) (e : E) :
     M.elemVolume e = signedVolume3D (M.elemCoords e) := by rfl
 
 /-- Unordered $3$-element vertex set $\mathcal{V}_B$ of boundary triangle `b`. -/
 def bdryVerts (M : TetrahedralMesh3D V E B) (b : B) : Finset V :=
   {M.bdry b 0, M.bdry b 1, M.bdry b 2}
+
 theorem bdryVerts_def (M : TetrahedralMesh3D V E B) (b : B) :
     M.bdryVerts b = {M.bdry b 0, M.bdry b 1, M.bdry b 2} := by rfl
+
 @[simp, grind =] theorem mem_bdryVerts_iff (M : TetrahedralMesh3D V E B) (b : B) {v : V} :
     v ∈ M.bdryVerts b ↔ v = M.bdry b 0 ∨ v = M.bdry b 1 ∨ v = M.bdry b 2 := by simp [bdryVerts_def]
 
@@ -284,15 +292,19 @@ theorem bdryVerts_card (M : TetrahedralMesh3D V E B) (b : B) : (M.bdryVerts b).c
 vertex set of any boundary triangle). -/
 def IsInteriorEdge (M : TetrahedralMesh3D V E B) (j k : V) : Prop :=
   ∀ b : B, ¬({j, k} ⊆ M.bdryVerts b)
+
 theorem isInteriorEdge_def (M : TetrahedralMesh3D V E B) (j k : V) :
     M.IsInteriorEdge j k = (∀ b : B, ¬({j, k} ⊆ M.bdryVerts b)) := by rfl
+
 @[simp, grind =] theorem isInteriorEdge_iff (M : TetrahedralMesh3D V E B) (j k : V) :
     M.IsInteriorEdge j k ↔ ∀ b : B, ¬({j, k} ⊆ M.bdryVerts b) := Iff.rfl
 
 /-- Predicate stating that vertex `j` is an interior node (not in any boundary triangle). -/
 def IsInteriorNode (M : TetrahedralMesh3D V E B) (j : V) : Prop := ∀ b : B, j ∉ M.bdryVerts b
+
 theorem isInteriorNode_def (M : TetrahedralMesh3D V E B) (j : V) :
     M.IsInteriorNode j = (∀ b : B, j ∉ M.bdryVerts b) := by rfl
+
 @[simp, grind =] theorem isInteriorNode_iff (M : TetrahedralMesh3D V E B) (j : V) :
     M.IsInteriorNode j ↔ ∀ b : B, j ∉ M.bdryVerts b := Iff.rfl
 
@@ -305,6 +317,7 @@ noncomputable def lumpedNormalTrad (M : TetrahedralMesh3D V E B) (j k : V) :
     EuclideanSpace ℝ (Fin 3) :=
   ∑ e : E, ∑ a : Fin 4, ∑ c : Fin 4,
     if M.elem e a = j ∧ M.elem e c = k then dualFaceNormal3D (M.elemCoords e) a c else 0
+
 theorem lumpedNormalTrad_def (M : TetrahedralMesh3D V E B) (j k : V) :
     M.lumpedNormalTrad j k =
       ∑ e : E, ∑ a : Fin 4, ∑ c : Fin 4,
@@ -326,6 +339,7 @@ noncomputable def lumpedNormalInt (M : TetrahedralMesh3D V E B) (j k : V) :
     EuclideanSpace ℝ (Fin 3) :=
   ((6 : ℝ)⁻¹) • ∑ e : E, ∑ a : Fin 4, ∑ c : Fin 4,
     if M.elem e a = j ∧ M.elem e c = k ∧ a ≠ c then faceNormal3D (M.elemCoords e) a else 0
+
 theorem lumpedNormalInt_def (M : TetrahedralMesh3D V E B) (j k : V) :
     M.lumpedNormalInt j k =
       ((6 : ℝ)⁻¹) • ∑ e : E, ∑ a : Fin 4, ∑ c : Fin 4,
@@ -349,6 +363,7 @@ $\mathbf{n}_{jk}^{\mathrm{bdry}} = \frac{1}{12} \sum_{B \ni \{j, k\}} \mathbf{n}
 noncomputable def lumpedNormalBoundary (M : TetrahedralMesh3D V E B) (j k : V) :
     EuclideanSpace ℝ (Fin 3) :=
   ((12 : ℝ)⁻¹) • ∑ b : B, if ({j, k} : Finset V) ⊆ M.bdryVerts b then M.bdryNormal b else 0
+
 theorem lumpedNormalBoundary_def (M : TetrahedralMesh3D V E B) (j k : V) :
     M.lumpedNormalBoundary j k =
       ((12 : ℝ)⁻¹) • ∑ b : B,
@@ -360,6 +375,7 @@ $\mathbf{n}_{jk}^{\mathrm{eff}} = \mathbf{n}_{jk}^{\mathrm{int}} + \mathbf{n}_{j
     + \frac{1}{12}\sum_{B \ni \{j, k\}} \mathbf{n}_B$. -/
 noncomputable def lumpedNormalEff (M : TetrahedralMesh3D V E B) (j k : V) :
     EuclideanSpace ℝ (Fin 3) := M.lumpedNormalInt j k + M.lumpedNormalBoundary j k
+
 theorem lumpedNormalEff_def (M : TetrahedralMesh3D V E B) (j k : V) :
     M.lumpedNormalEff j k = M.lumpedNormalInt j k + M.lumpedNormalBoundary j k := by rfl
 
@@ -368,6 +384,7 @@ $V_j^{\mathrm{edge}} = \frac{1}{6}\sum_{k \in V} (x_k - x_j) \cdot \mathbf{n}_{j
 -/
 noncomputable def dualVolumeEdge (M : TetrahedralMesh3D V E B) (j : V) : ℝ :=
   ((6 : ℝ)⁻¹) * ∑ k : V, ⟪M.coord k - M.coord j, M.lumpedNormalTrad j k⟫
+
 theorem dualVolumeEdge_def (M : TetrahedralMesh3D V E B) (j : V) :
     M.dualVolumeEdge j =
       ((6 : ℝ)⁻¹) * ∑ k : V, ⟪M.coord k - M.coord j, M.lumpedNormalTrad j k⟫ := by rfl
@@ -375,6 +392,7 @@ theorem dualVolumeEdge_def (M : TetrahedralMesh3D V E B) (j : V) :
 /-- Element-based nodal median-dual volume $V_j^{\mathrm{elm}} = \frac{1}{4}\sum_{E \ni j} V_E$. -/
 noncomputable def dualVolumeElm (M : TetrahedralMesh3D V E B) (j : V) : ℝ :=
   ((4 : ℝ)⁻¹) * ∑ e : E, ∑ a : Fin 4, if M.elem e a = j then M.elemVolume e else 0
+
 theorem dualVolumeElm_def (M : TetrahedralMesh3D V E B) (j : V) :
     M.dualVolumeElm j =
       ((4 : ℝ)⁻¹) * ∑ e : E, ∑ a : Fin 4, if M.elem e a = j then M.elemVolume e else 0 := by rfl
@@ -390,6 +408,7 @@ noncomputable def bdryLinearQuadFlux (M : TetrahedralMesh3D V E B)
       ⟪(6 / 8 : ℝ) • F (M.coord j) + (1 / 8 : ℝ) • ∑ v ∈ (M.bdryVerts b).erase j, F (M.coord v),
         ((3 : ℝ)⁻¹) • M.bdryNormal b⟫
     else 0
+
 theorem bdryLinearQuadFlux_def (M : TetrahedralMesh3D V E B)
     (F : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (j : V) :
     M.bdryLinearQuadFlux F j =

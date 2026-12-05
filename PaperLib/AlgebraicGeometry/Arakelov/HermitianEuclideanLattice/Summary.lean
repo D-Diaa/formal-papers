@@ -164,6 +164,7 @@ theorem eucArakelovDegree_polarDualLattice (L : Submodule ℤ E) [DiscreteTopolo
     ZLattice.eucArakelovDegree (ZLattice.polarDualLattice L) = -ZLattice.eucArakelovDegree L := by
   rw [ZLattice.eucArakelovDegree_def, ZLattice.polarDualLattice_neg_log_covolume L,
     ZLattice.eucArakelovDegree_def, neg_neg]
+
 /-- **Polar-dual anti-symmetry of Euclidean Arakelov slope**. -/
 @[simp]
 theorem eucArakelovSlope_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology L]
@@ -171,6 +172,7 @@ theorem eucArakelovSlope_polarDualLattice (L : Submodule ℤ E) [DiscreteTopolog
     ZLattice.eucArakelovSlope (ZLattice.polarDualLattice L) = -ZLattice.eucArakelovSlope L := by
   rw [ZLattice.eucArakelovSlope_def, eucArakelovDegree_polarDualLattice L, neg_div,
     ← ZLattice.eucArakelovSlope_def]
+
 /-- **Polar-dual inversion of exponential volume norm**. -/
 @[simp]
 theorem eucArakelovNorm_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology L]
@@ -178,17 +180,20 @@ theorem eucArakelovNorm_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology
     ZLattice.eucArakelovNorm (ZLattice.polarDualLattice L) = (ZLattice.eucArakelovNorm L)⁻¹ := by
   rw [ZLattice.eucArakelovNorm_def, eucArakelovDegree_polarDualLattice L, Real.exp_neg,
     ← ZLattice.eucArakelovNorm_def]
+
 /-- **Degree sum cancellation** between a full Euclidean lattice and its polar dual. -/
 theorem eucArakelovDegree_add_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     ZLattice.eucArakelovDegree L + ZLattice.eucArakelovDegree (ZLattice.polarDualLattice L) =
       0 := by
   rw [eucArakelovDegree_polarDualLattice L, add_neg_cancel]
+
 /-- **Slope sum cancellation** between a full Euclidean lattice and its polar dual. -/
 theorem eucArakelovSlope_add_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     ZLattice.eucArakelovSlope L + ZLattice.eucArakelovSlope (ZLattice.polarDualLattice L) = 0 := by
   rw [eucArakelovSlope_polarDualLattice L, add_neg_cancel]
+
 /-- **Exponential volume norm reciprocity** between `L` and `polarDualLattice L`. -/
 theorem eucArakelovNorm_mul_polarDualLattice (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
@@ -212,6 +217,7 @@ theorem arakelovFirstMin_eq_polarDualUnitBall_successiveMin (L : Submodule ℤ E
     ext x
     simp [ConvexBody.coe_closedBall]
   rw [ZLattice.arakelovFirstMin_eq_successiveMin L hE, hball]
+
 /-- **Gillet–Soulé transference in `arakelovFirstMin` form** (`0 < finrank ℝ E`). -/
 theorem one_le_arakelovFirstMin_mul_last_polarDual (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E) :
@@ -220,6 +226,7 @@ theorem one_le_arakelovFirstMin_mul_last_polarDual (L : Submodule ℤ E) [Discre
         ⟨Module.finrank ℝ E - 1, Nat.sub_lt hE zero_lt_one⟩ := by
   rw [arakelovFirstMin_eq_polarDualUnitBall_successiveMin L hE]
   exact ZLattice.polarDualLattice_transference L hE
+
 /-- **Rank-one first-minimum reciprocity**: `arakelovFirstMin L * arakelovFirstMin L^∨ = 1`. -/
 theorem arakelovFirstMin_mul_polarDual_rank_one (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (h1 : Module.finrank ℝ E = 1) :
@@ -231,6 +238,7 @@ theorem arakelovFirstMin_mul_polarDual_rank_one (L : Submodule ℤ E) [DiscreteT
   rw [arakelovFirstMin_eq_polarDualUnitBall_successiveMin L hpos,
     arakelovFirstMin_eq_polarDualUnitBall_successiveMin (ZLattice.polarDualLattice L) hpos]
   exact ZLattice.polarDualLattice_rank_one_reciprocity L h1
+
 /-- **Rank-one primal-or-dual unit-ball non-vanishing**: when `finrank ℝ E = 1`, either `L` or
 `polarDualLattice L` has a nonzero vector in the unit closed ball. -/
 theorem rank_one_exists_nonzero_smallBall_or_polarDual (L : Submodule ℤ E) [DiscreteTopology L]
@@ -252,6 +260,7 @@ theorem rank_one_exists_nonzero_smallBall_or_polarDual (L : Submodule ℤ E) [Di
   · obtain ⟨y, hyD, hy0, hnorm⟩ :=
       ZLattice.blichfeldt_exists_mem_norm_eq_firstMin (ZLattice.polarDualLattice L) hpos
     exact Or.inr ⟨y, ZLattice.arakelovSmallBall_mem_iff.mpr ⟨hyD, hnorm.le.trans hD1⟩, hy0⟩
+
 /-- **Rank-one primal-or-dual unit-ball cardinality bound** (`3 ≤ max ncard`). -/
 theorem rank_one_three_le_max_ncard_smallBall_polarDual (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (h1 : Module.finrank ℝ E = 1) :
@@ -310,6 +319,7 @@ theorem measureReal_ball_eq_closedBall {R : ℝ} (hR : 0 < R) :
     (Measure.addHaar_ball_of_pos volume (0 : E) hR).trans
       (Measure.addHaar_closedBall volume (0 : E) hR.le).symm
   rw [measureReal_def, measureReal_def, hmeas]
+
 /-- **Blichfeldt multiplicity lower bound at radius `R > 0` in Euclidean Arakelov degree form**. -/
 theorem blichfeldt_ncard_smallBall_ge_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] {R : ℝ} (hR : 0 < R) :
@@ -325,6 +335,7 @@ theorem blichfeldt_ncard_smallBall_ge_of_eucArakelovDegree (L : Submodule ℤ E)
           Real.exp (ZLattice.eucArakelovDegree L) := by
     rw [Real.exp_neg, div_mul_eq_div_div, div_inv_eq_mul]
   rwa [hexp] at hbl
+
 /-- **Blichfeldt unit-ball lower bound in terms of `ZLattice.eucArakelovDegree`**. -/
 theorem blichfeldt_ncard_smallBall_one_ge_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -332,6 +343,7 @@ theorem blichfeldt_ncard_smallBall_one_ge_of_eucArakelovDegree (L : Submodule �
         Real.exp (ZLattice.eucArakelovDegree L) ≤
       ((ZLattice.arakelovSmallBall L 1).ncard : ℝ) :=
   blichfeldt_ncard_smallBall_ge_of_eucArakelovDegree L zero_lt_one
+
 /-- **Davenport–Henk–Minkowski small-ball upper bound at radius `R > 0` via Arakelov degree**. -/
 theorem blichfeldtCovolume_ncard_smallBall_le_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E) {R : ℝ} (hR : 0 < R) :
@@ -354,6 +366,7 @@ theorem blichfeldtCovolume_ncard_smallBall_le_of_eucArakelovDegree (L : Submodul
       ZLattice.eucArakelovCovolume_eq_exp_neg_degree L, Real.exp_neg, div_mul_eq_div_div,
       div_inv_eq_mul]
   rwa [hrhs] at hcov
+
 /-- **Davenport–Henk–Minkowski unit-ball upper bound via `ZLattice.eucArakelovDegree`**. -/
 theorem blichfeldtCovolume_ncard_smallBall_one_le_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E) :
@@ -363,6 +376,7 @@ theorem blichfeldtCovolume_ncard_smallBall_one_le_of_eucArakelovDegree (L : Subm
           ((Module.finrank ℝ E).factorial * volume.real (Metric.ball (0 : E) 1) /
             (2 : ℝ) ^ Module.finrank ℝ E * Real.exp (ZLattice.eucArakelovDegree L)) :=
   blichfeldtCovolume_ncard_smallBall_le_of_eucArakelovDegree L hE zero_lt_one
+
 /-- **Minkowski non-vanishing criterion via `ZLattice.eucArakelovDegree`**. -/
 theorem minkowski_exists_nonzero_smallBall_one_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E)
@@ -375,6 +389,7 @@ theorem minkowski_exists_nonzero_smallBall_one_of_eucArakelovDegree (L : Submodu
   obtain ⟨v, hv, hv0, _⟩ :=
     ZLattice.blichfeldtMinkowski_exists_nonzero_of_le L volume hE zero_le_one hmul
   exact ⟨v, hv, hv0⟩
+
 /-- **Minkowski cardinality criterion via `ZLattice.eucArakelovDegree`** (`3 ≤ ncard`). -/
 theorem minkowski_three_le_ncard_smallBall_one_of_eucArakelovDegree (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E)
@@ -395,20 +410,25 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- **Discrete Euclidean small-ball $h^0$ invariant** `log ((arakelovSmallBall L R).ncard : ℝ)`. -/
 noncomputable def euclideanBallH0 (L : Submodule ℤ E) (R : ℝ) : ℝ :=
   Real.log ((ZLattice.arakelovSmallBall L R).ncard : ℝ)
+
 /-- Definitional unfolding of `euclideanBallH0`. -/
 theorem euclideanBallH0_def (L : Submodule ℤ E) (R : ℝ) :
     euclideanBallH0 L R = Real.log ((ZLattice.arakelovSmallBall L R).ncard : ℝ) := rfl
+
 /-- **Continuous Euclidean Gaussian theta $h^0$ invariant** `log (∑' x : L, exp (-π ‖x‖^2))`. -/
 noncomputable def euclideanThetaH0 (L : Submodule ℤ E) : ℝ :=
   Real.log (∑' x : L, Real.exp (-Real.pi * ‖(x : E)‖ ^ 2))
+
 /-- Definitional unfolding of `euclideanThetaH0`. -/
 theorem euclideanThetaH0_def (L : Submodule ℤ E) :
     euclideanThetaH0 L = Real.log (∑' x : L, Real.exp (-Real.pi * ‖(x : E)‖ ^ 2)) := rfl
+
 /-- At radius `0`, `euclideanBallH0 L 0 = 0`. -/
 @[simp]
 theorem euclideanBallH0_zero (L : Submodule ℤ E) : euclideanBallH0 L 0 = 0 := by
   rw [euclideanBallH0_def, ZLattice.arakelovSmallBall_zero, Set.ncard_singleton, Nat.cast_one,
     Real.log_one]
+
 /-- For the zero submodule `⊥`, `euclideanThetaH0 ⊥ = 0`. -/
 @[simp]
 theorem euclideanThetaH0_bot : euclideanThetaH0 (⊥ : Submodule ℤ E) = 0 := by
@@ -424,6 +444,7 @@ end EuclideanH0Defs
 noncomputable def splitSectionH0 {K : Type*} [Field K] [NumberField K] {r : ℕ}
     (E : NumberField.HermitianSplitSheaf K r) : ℝ :=
   Real.log (Nat.card E.globalSections : ℝ)
+
 /-- Definitional unfolding of `splitSectionH0`. -/
 theorem splitSectionH0_def {K : Type*} [Field K] [NumberField K] {r : ℕ}
     (E : NumberField.HermitianSplitSheaf K r) :
@@ -469,6 +490,7 @@ theorem euclideanBallH0_nonneg (L : Submodule ℤ E) [DiscreteTopology L] {R : �
       ⟨0, ZLattice.arakelovSmallBall_zero_mem L hR⟩
   rw [euclideanBallH0_def]
   exact Real.log_nonneg (by exact_mod_cast h1)
+
 /-- Monotonicity of `euclideanBallH0 L R` in `R` for `0 ≤ R₁ ≤ R₂`. -/
 theorem euclideanBallH0_mono (L : Submodule ℤ E) [DiscreteTopology L] {R₁ R₂ : ℝ}
     (hR₁ : 0 ≤ R₁) (hR : R₁ ≤ R₂) :
@@ -480,6 +502,7 @@ theorem euclideanBallH0_mono (L : Submodule ℤ E) [DiscreteTopology L] {R₁ R�
     (ZLattice.finite_arakelovSmallBall L R₂)
   rw [euclideanBallH0_def, euclideanBallH0_def]
   exact Real.log_le_log hpos (by exact_mod_cast hle)
+
 /-- **Sub-minimum vanishing equivalence**: for `0 ≤ R`, `euclideanBallH0 L R = 0 ↔ R < λ₁(L)`. -/
 theorem euclideanBallH0_eq_zero_iff (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (hE : 0 < Module.finrank ℝ E) {R : ℝ} (hR : 0 ≤ R) :
@@ -501,6 +524,7 @@ theorem euclideanBallH0_eq_zero_iff (L : Submodule ℤ E) [DiscreteTopology L] [
     · linarith
   rw [hlog_iff]
   exact ZLattice.arakelovSmallBall_ncard_eq_one_iff L hE hR
+
 /-- Above the first minimum (`arakelovFirstMin L ≤ R`), `log 3 ≤ euclideanBallH0 L R`. -/
 theorem log_three_le_euclideanBallH0_of_firstMin_le (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (hE : 0 < Module.finrank ℝ E) {R : ℝ} (hR : ZLattice.arakelovFirstMin L ≤ R) :
@@ -510,12 +534,14 @@ theorem log_three_le_euclideanBallH0_of_firstMin_le (L : Submodule ℤ E) [Discr
     ⟨x, ZLattice.arakelovSmallBall_mem_iff.mpr ⟨hxL, hnorm.le.trans hR⟩, hx0⟩
   rw [euclideanBallH0_def]
   exact Real.log_le_log (by norm_num) (by exact_mod_cast h3)
+
 /-- Nonnegativity `0 ≤ euclideanThetaH0 L` for any discrete `ℤ`-submodule `L ⊆ E`. -/
 theorem euclideanThetaH0_nonneg (L : Submodule ℤ E) [DiscreteTopology L] :
     0 ≤ euclideanThetaH0 L := by
   rw [euclideanThetaH0_def]
   simpa only [Submodule.norm_coe] using
     Real.log_nonneg (ZLattice.gsShell_one_le_tsum_exp_neg_pi_norm_sq L)
+
 /-- **Lower Gillet–Soulé comparison**: `euclideanBallH0 L 1 - π ≤ euclideanThetaH0 L`. -/
 theorem euclideanBallH0_one_sub_pi_le_euclideanThetaH0 (L : Submodule ℤ E) [DiscreteTopology L] :
     euclideanBallH0 L 1 - Real.pi ≤ euclideanThetaH0 L := by
@@ -530,6 +556,7 @@ theorem euclideanBallH0_one_sub_pi_le_euclideanThetaH0 (L : Submodule ℤ E) [Di
   simpa only [Submodule.norm_coe] using (by linarith :
     Real.log ((ZLattice.arakelovSmallBall L 1).ncard : ℝ) - Real.pi ≤
       Real.log (∑' x : L, Real.exp (-Real.pi * ‖x‖ ^ 2)))
+
 /-- **Upper Gillet–Soulé comparison**: `euclideanThetaH0 L ≤ euclideanBallH0 L 1 + c_n`. -/
 theorem euclideanThetaH0_le_euclideanBallH0_one_add_gsShellLogOffset (L : Submodule ℤ E)
     [DiscreteTopology L] :
@@ -552,6 +579,7 @@ theorem euclideanThetaH0_le_euclideanBallH0_one_add_gsShellLogOffset (L : Submod
     Real.log (∑' x : L, Real.exp (-Real.pi * ‖x‖ ^ 2)) ≤
       Real.log ((ZLattice.arakelovSmallBall L 1).ncard : ℝ) +
         ZLattice.gsShellLogOffset (Module.finrank ℝ E))
+
 /-- **Gillet–Soulé two-sided Euclidean comparison** (Gillet–Soulé 1991, Lemma 2 & Theorem 1). -/
 theorem abs_euclideanThetaH0_sub_euclideanBallH0_one_le (L : Submodule ℤ E) [DiscreteTopology L] :
     |euclideanThetaH0 L - euclideanBallH0 L 1| ≤
@@ -559,6 +587,7 @@ theorem abs_euclideanThetaH0_sub_euclideanBallH0_one_le (L : Submodule ℤ E) [D
   have h := ZLattice.gsShell_abs_log_tsum_sub_log_ncard_closedBall_le L
   rw [← ZLattice.arakelovSmallBall_def, ← euclideanBallH0_def] at h
   simpa only [euclideanThetaH0_def, Submodule.norm_coe] using h
+
 /-- **Radius-`R` Gillet–Soulé comparison via homothety** (`0 < R`). -/
 theorem abs_euclideanThetaH0_inv_smul_sub_euclideanBallH0_le (L : Submodule ℤ E)
     [DiscreteTopology L] {R : ℝ} (hR : 0 < R) :
@@ -669,6 +698,7 @@ theorem canonicalDualBundle_globalSections_of_forall_two_mul_genus_lt {r : ℕ}
   have hsi : s i ∈ (ArakelovDivisor.canonicalDivisor K - E.lineSummands i).globalSections := hs i
   rwa [ArakelovDivisor.vanishing_canonicalDivisor_sub_globalSections_of_two_mul_arakelovGenus_lt
     (h i), Set.mem_singleton_iff] at hsi
+
 /-- **Serre canonical-dual vanishing for split semistable bundles** (set form). -/
 theorem canonicalDualBundle_globalSections_of_two_mul_genus_lt {r : ℕ}
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -678,6 +708,7 @@ theorem canonicalDualBundle_globalSections_of_two_mul_genus_lt {r : ℕ}
   intro i
   rw [(NumberField.HermitianSplitSheaf.isSplitSemistable_iff_degree_eq_arakelovSlope E).mp hss i]
   exact hμ
+
 /-- **Serre canonical-dual vanishing for split semistable bundles** (cardinality form). -/
 theorem natCard_canonicalDualBundle_of_two_mul_genus_lt {r : ℕ}
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -685,6 +716,7 @@ theorem natCard_canonicalDualBundle_of_two_mul_genus_lt {r : ℕ}
     Nat.card E.canonicalDualBundle.globalSections = 1 := by
   rw [canonicalDualBundle_globalSections_of_two_mul_genus_lt hss hμ]
   simp
+
 /-- **Serre canonical-dual vanishing for split semistable bundles** (`splitSectionH0` form). -/
 theorem splitSectionH0_canonicalDualBundle_of_two_mul_genus_lt {r : ℕ}
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -692,12 +724,14 @@ theorem splitSectionH0_canonicalDualBundle_of_two_mul_genus_lt {r : ℕ}
     splitSectionH0 E.canonicalDualBundle = 0 :=
   (splitSectionH0_eq_zero_iff E.canonicalDualBundle).mpr
     (canonicalDualBundle_globalSections_of_two_mul_genus_lt hss hμ)
+
 /-- In positive rank `[NeZero r]`, `E.arakelovDegree = 0` forces `E.arakelovSlope = 0`. -/
 theorem arakelovSlope_eq_zero_of_arakelovDegree_eq_zero {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hdeg : E.arakelovDegree = 0) :
     E.arakelovSlope = 0 := by
   have hr : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne r)
   exact (mul_eq_zero.mp (E.mul_arakelovSlope.trans hdeg)).resolve_left hr
+
 /-- **Degree-zero split-semistable summand rigidity**: every summand has degree `0`. -/
 theorem degree_lineSummands_eq_zero_of_semistable_deg_zero {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -705,6 +739,7 @@ theorem degree_lineSummands_eq_zero_of_semistable_deg_zero {r : ℕ} [NeZero r]
     (E.lineSummands i).degree = 0 := by
   rw [(NumberField.HermitianSplitSheaf.isSplitSemistable_iff_degree_eq_arakelovSlope E).mp hss i]
   exact arakelovSlope_eq_zero_of_arakelovDegree_eq_zero hdeg
+
 /-- **Coordinate principality rigidity at degree zero**: any `s ∈ E.globalSections` with `s i ≠ 0`
 forces `ArakelovClassGroup.mk (E.lineSummands i) = 0`. -/
 theorem mk_lineSummands_eq_zero_of_mem_globalSections {r : ℕ} [NeZero r]
@@ -714,6 +749,7 @@ theorem mk_lineSummands_eq_zero_of_mem_globalSections {r : ℕ} [NeZero r]
     ArakelovClassGroup.mk (E.lineSummands i) = 0 :=
   ArakelovDivisor.degreeZero_mk_eq_zero_of_mem_globalSections
     (degree_lineSummands_eq_zero_of_semistable_deg_zero hss hdeg i) (hs i) hsi
+
 /-- **Coordinate archimedean norm saturation at degree zero** (`archNormAt w (s i) = 1`). -/
 theorem archNormAt_eq_one_of_mem_globalSections_of_semistable_deg_zero {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -722,6 +758,7 @@ theorem archNormAt_eq_one_of_mem_globalSections_of_semistable_deg_zero {r : ℕ}
     (E.lineSummands i).archNormAt w (s i) = 1 :=
   ArakelovDivisor.degreeZero_archNormAt_eq_one
     (degree_lineSummands_eq_zero_of_semistable_deg_zero hss hdeg i) (hs i) hsi w
+
 /-- **Degree-zero split-semistable torsion-unit upper bound** (`torsionOrder` form). -/
 theorem natCard_globalSections_le_torsionOrder_pow {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -736,6 +773,7 @@ theorem natCard_globalSections_le_torsionOrder_pow {r : ℕ} [NeZero r]
           (degree_lineSummands_eq_zero_of_semistable_deg_zero hss hdeg i)
     _ = (NumberField.Units.torsionOrder K + 1) ^ r := by
         rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 /-- **Degree-zero split-semistable torsion-unit upper bound** (`Fintype.card` form). -/
 theorem natCard_globalSections_le_card_torsion_pow {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -745,6 +783,7 @@ theorem natCard_globalSections_le_card_torsion_pow {r : ℕ} [NeZero r]
     Nat.card_eq_fintype_card
   rw [← htor]
   exact natCard_globalSections_le_torsionOrder_pow hss hdeg
+
 /-- Logarithmic degree-zero split-semistable bound on `splitSectionH0 E`. -/
 theorem splitSectionH0_le_mul_log_torsionOrder_of_semistable_deg_zero {r : ℕ} [NeZero r]
     {E : NumberField.HermitianSplitSheaf K r} (hss : E.IsSplitSemistable)
@@ -757,6 +796,7 @@ theorem splitSectionH0_le_mul_log_torsionOrder_of_semistable_deg_zero {r : ℕ} 
     exact_mod_cast natCard_globalSections_le_torsionOrder_pow hss hdeg
   rw [splitSectionH0_def, ← Real.log_pow]
   exact Real.log_le_log hpos hle
+
 /-- **Principal summand saturation** (`torsionOrder` form). -/
 theorem natCard_globalSections_eq_torsionOrder_pow_of_mk_zero {r : ℕ}
     {E : NumberField.HermitianSplitSheaf K r}
@@ -769,6 +809,7 @@ theorem natCard_globalSections_eq_torsionOrder_pow_of_mk_zero {r : ℕ}
     rw [ArakelovDivisor.degreeZero_natCard_globalSections_of_mk_eq_zero (hprin i)]
     exact ArakelovDivisor.degreeZero_zero_natCard_globalSections_eq_torsionOrder_add_one
   rw [hcongr, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 /-- **Principal summand saturation** (`Fintype.card` form). -/
 theorem natCard_globalSections_eq_card_torsion_pow_of_mk_zero {r : ℕ}
     {E : NumberField.HermitianSplitSheaf K r}
@@ -856,10 +897,12 @@ theorem eucArakelovStdLattice_eq_blichfeldtStdLattice (n : ℕ) :
     ZLattice.eucArakelovStdLattice n = ZLattice.blichfeldtStdLattice n := by
   rw [ZLattice.eucArakelovStdLattice_eq_span_basisFun, ZLattice.blichfeldtStdLattice_def,
     OrthonormalBasis.coe_toBasis]
+
 /-- Identification `ZLattice.eucArakelovTwoStdLattice n = (2 : ℝ) • blichfeldtStdLattice n`. -/
 theorem eucArakelovTwoStdLattice_eq_two_smul_blichfeldtStdLattice (n : ℕ) :
     ZLattice.eucArakelovTwoStdLattice n = (2 : ℝ) • ZLattice.blichfeldtStdLattice n := by
   rw [ZLattice.eucArakelovTwoStdLattice_eq_two_smul, eucArakelovStdLattice_eq_blichfeldtStdLattice]
+
 /-- **Concrete evaluation of `euclideanBallH0` on `ℤ^n`**: `log (2 * n + 1)`. -/
 @[simp]
 theorem euclideanBallH0_eucArakelovStdLattice_one (n : ℕ) :
@@ -868,11 +911,13 @@ theorem euclideanBallH0_eucArakelovStdLattice_one (n : ℕ) :
     ZLattice.blichfeldt_ncard_stdLattice_one]
   push_cast
   rfl
+
 /-- Dimension-`1` evaluation `euclideanBallH0 (eucArakelovStdLattice 1) 1 = log 3`. -/
 theorem euclideanBallH0_eucArakelovStdLattice_dim_one :
     euclideanBallH0 (ZLattice.eucArakelovStdLattice 1) 1 = Real.log 3 := by
   rw [euclideanBallH0_eucArakelovStdLattice_one]
   norm_num
+
 /-- **Concrete evaluation of `euclideanBallH0` on `2ℤ^n`**: identically `0` in every dimension. -/
 @[simp]
 theorem euclideanBallH0_eucArakelovTwoStdLattice_one (n : ℕ) :
@@ -928,6 +973,7 @@ theorem euclideanThetaH0_eucArakelovStdLattice_pos {n : ℕ} (hn : 1 ≤ n) :
   · intro h0
     have heval := congrArg (fun u : EuclideanSpace ℝ (Fin n) ↦ u ⟨0, hn⟩) h0
     simp at heval
+
 /-- Concrete Gillet–Soulé theta approximation bound on `eucArakelovStdLattice n`. -/
 theorem abs_euclideanThetaH0_eucArakelovStdLattice_sub_log_le (n : ℕ) :
     |euclideanThetaH0 (ZLattice.eucArakelovStdLattice n) - Real.log (2 * (n : ℝ) + 1)| ≤
@@ -936,6 +982,7 @@ theorem abs_euclideanThetaH0_eucArakelovStdLattice_sub_log_le (n : ℕ) :
     ZLattice.eucArakelovStdLattice_discreteTopology n
   have h := abs_euclideanThetaH0_sub_euclideanBallH0_one_le (ZLattice.eucArakelovStdLattice n)
   rwa [euclideanBallH0_eucArakelovStdLattice_one, finrank_euclideanSpace_fin] at h
+
 /-- Strict positivity `0 < euclideanThetaH0 (eucArakelovTwoStdLattice n)` when `1 ≤ n`. -/
 theorem euclideanThetaH0_eucArakelovTwoStdLattice_pos {n : ℕ} (hn : 1 ≤ n) :
     0 < euclideanThetaH0 (ZLattice.eucArakelovTwoStdLattice n) := by
@@ -949,6 +996,7 @@ theorem euclideanThetaH0_eucArakelovTwoStdLattice_pos {n : ℕ} (hn : 1 ≤ n) :
   · intro h0
     have heval := congrArg (fun u : EuclideanSpace ℝ (Fin n) ↦ u ⟨0, hn⟩) h0
     simp at heval
+
 /-- Upper bound `euclideanThetaH0 (eucArakelovTwoStdLattice n) ≤ gsShellLogOffset n`. -/
 theorem euclideanThetaH0_eucArakelovTwoStdLattice_le (n : ℕ) :
     euclideanThetaH0 (ZLattice.eucArakelovTwoStdLattice n) ≤ ZLattice.gsShellLogOffset n := by
@@ -1010,6 +1058,7 @@ theorem splitSectionH0_negOneRatBundle :
     splitSectionH0 NumberField.HermitianSplitSheaf.negOneRatBundle = 0 :=
   (splitSectionH0_eq_zero_iff _).mpr
     NumberField.HermitianSplitSheaf.globalSections_negOneRatBundle
+
 /-- **Exact cardinality on `semistablePrincipalRatBundle`**: `9 = (w_ℚ + 1) ^ 2`. -/
 theorem natCard_semistablePrincipalRatBundle_globalSections :
     Nat.card NumberField.HermitianSplitSheaf.semistablePrincipalRatBundle.globalSections = 9 := by
@@ -1022,6 +1071,7 @@ theorem natCard_semistablePrincipalRatBundle_globalSections :
   rw [natCard_globalSections_eq_torsionOrder_pow_of_mk_zero hprin,
     NumberField.Units.torsionOrder_eq_two_of_odd_finrank (by simp)]
   norm_num
+
 /-- Concrete evaluation `splitSectionH0 semistablePrincipalRatBundle = log 9`. -/
 @[simp]
 theorem splitSectionH0_semistablePrincipalRatBundle :
@@ -1087,6 +1137,7 @@ theorem unstableBalancedRatBundle_exists_coord_ne_zero_mk_ne_zero :
       InfinitePlace.sum_mult_eq, Module.finrank_self]
     norm_num
   linarith
+
 /-- **Failure of the degree-zero torsion-unit upper bound without `IsSplitSemistable`**: some
 balanced degree-`0` rank-`2` bundle over `ℚ` satisfies `17 ≤ Nat.card E.globalSections` (`> 9`). -/
 theorem exists_balanced_rat_bundle_natCard_gt_torsion_bound :
@@ -1146,6 +1197,7 @@ theorem exists_balanced_rat_bundle_natCard_gt_torsion_bound :
   refine ⟨E, hdegE, hμE, hnot_ss, ?_, h17_E⟩
   rw [htor_rat]
   omega
+
 /-- **Exact cardinality on the rank-`r` trivial bundle over `CyclotomicField 5 ℚ`** (`11 ^ r`). -/
 theorem natCard_trivialBundle_cyclotomic_five (r : ℕ) :
     Nat.card
@@ -1161,6 +1213,7 @@ theorem natCard_trivialBundle_cyclotomic_five (r : ℕ) :
   rw [IsCyclotomicExtension.Rat.torsionOrder_eq (n := 5) (K := CyclotomicField 5 ℚ)]
   have hnot : ¬ Even (5 : ℕ) := by decide
   simp [hnot]
+
 /-- **Concrete rank-`r` split-semistable degree-zero vanishing witness over `ℚ(ζ₅)`**. -/
 theorem cyclotomic_five_exists_semistable_degree_zero_vanishing (r : ℕ) [NeZero r] :
     ∃ E : NumberField.HermitianSplitSheaf (CyclotomicField 5 ℚ) r,

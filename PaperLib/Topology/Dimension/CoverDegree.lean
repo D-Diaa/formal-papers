@@ -45,18 +45,24 @@ variable {X Y : Type*}
 /-- A finite family $\mathcal{V}$ refines $\mathcal{U}$ if every $V \in \mathcal{V}$ is contained
 in some $U \in \mathcal{U}$. -/
 def Refines (𝒱 𝒰 : Finset (Set X)) : Prop := ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U
+
 theorem refines_def (𝒱 𝒰 : Finset (Set X)) : Refines 𝒱 𝒰 = (∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U) := rfl
+
 @[simp, grind =] theorem refines_iff {𝒱 𝒰 : Finset (Set X)} :
     Refines 𝒱 𝒰 ↔ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U := Iff.rfl
+
 /-- Reflexivity of `TopologicalSpace.Refines`. -/
 theorem Refines.refl (𝒰 : Finset (Set X)) : Refines 𝒰 𝒰 := fun U hU ↦ ⟨U, hU, Subset.rfl⟩
+
 /-- Transitivity of `TopologicalSpace.Refines`. -/
 theorem Refines.trans {𝒲 𝒱 𝒰 : Finset (Set X)} (h₁ : Refines 𝒲 𝒱) (h₂ : Refines 𝒱 𝒰) :
     Refines 𝒲 𝒰 := fun W hW ↦
   let ⟨V, hV, hWV⟩ := h₁ W hW; let ⟨U, hU, hVU⟩ := h₂ V hV; ⟨U, hU, hWV.trans hVU⟩
+
 /-- Any subfamily of $\mathcal{U}$ refines $\mathcal{U}$. -/
 theorem Refines.of_subset {𝒱 𝒰 : Finset (Set X)} (h : 𝒱 ⊆ 𝒰) : Refines 𝒱 𝒰 :=
   fun V hV ↦ ⟨V, h hV, Subset.rfl⟩
+
 /-- The empty collection refines every finite collection. -/
 theorem refines_empty_left (𝒰 : Finset (Set X)) : Refines ∅ 𝒰 :=
   fun _ h ↦ False.elim (Finset.notMem_empty _ h)
@@ -64,28 +70,35 @@ theorem refines_empty_left (𝒰 : Finset (Set X)) : Refines ∅ 𝒰 :=
 /-- Image of a finite family of subsets of $X$ under $f : X \to Y$. -/
 noncomputable def coverImage (f : X → Y) (𝒰 : Finset (Set X)) : Finset (Set Y) :=
   let := Classical.decEq (Set Y); 𝒰.image fun U ↦ f '' U
+
 theorem coverImage_def (f : X → Y) (𝒰 : Finset (Set X)) :
     coverImage f 𝒰 = let := Classical.decEq (Set Y); 𝒰.image fun U ↦ f '' U := rfl
+
 @[simp, grind =] theorem mem_coverImage_iff {f : X → Y} {𝒰 : Finset (Set X)} {V : Set Y} :
     V ∈ coverImage f 𝒰 ↔ ∃ U ∈ 𝒰, f '' U = V := by classical simp [coverImage_def]
 
 /-- Preimage of a finite family of subsets of $Y$ under $f : X \to Y$. -/
 noncomputable def coverPreimage (f : X → Y) (𝒱 : Finset (Set Y)) : Finset (Set X) :=
   let := Classical.decEq (Set X); 𝒱.image fun V ↦ f ⁻¹' V
+
 theorem coverPreimage_def (f : X → Y) (𝒱 : Finset (Set Y)) :
     coverPreimage f 𝒱 = let := Classical.decEq (Set X); 𝒱.image fun V ↦ f ⁻¹' V := rfl
+
 @[simp, grind =] theorem mem_coverPreimage_iff {f : X → Y} {𝒱 : Finset (Set Y)} {U : Set X} :
     U ∈ coverPreimage f 𝒱 ↔ ∃ V ∈ 𝒱, f ⁻¹' V = U := by classical simp [coverPreimage_def]
+
 /-- Preimage preserves refinement. -/
 theorem coverPreimage_refines {f : X → Y} {𝒲 𝒱 : Finset (Set Y)} (h : Refines 𝒲 𝒱) :
     Refines (coverPreimage f 𝒲) (coverPreimage f 𝒱) := fun U hU ↦ by
   obtain ⟨W, hW, rfl⟩ := mem_coverPreimage_iff.mp hU; obtain ⟨V, hV, hWV⟩ := h W hW
   exact ⟨f ⁻¹' V, mem_coverPreimage_iff.mpr ⟨V, hV, rfl⟩, preimage_mono hWV⟩
+
 /-- Preimage of an open family under a continuous map is open. -/
 theorem isOpen_mem_coverPreimage [TopologicalSpace X] [TopologicalSpace Y] {f : X → Y}
     (hf : Continuous f) {𝒱 : Finset (Set Y)} (h𝒱 : ∀ V ∈ 𝒱, IsOpen V) :
     ∀ U ∈ coverPreimage f 𝒱, IsOpen U := fun U hU ↦ by
   obtain ⟨V, hV, rfl⟩ := mem_coverPreimage_iff.mp hU; exact (h𝒱 V hV).preimage hf
+
 /-- Preimage of a cover of $Y$ covers $X$. -/
 theorem biUnion_coverPreimage_eq_univ {f : X → Y} {𝒱 : Finset (Set Y)}
     (h𝒱 : (⋃ V ∈ 𝒱, V) = univ) : (⋃ U ∈ coverPreimage f 𝒱, U) = univ :=
@@ -97,24 +110,29 @@ theorem biUnion_coverPreimage_eq_univ {f : X → Y} {𝒱 : Finset (Set Y)}
 \mathcal{V}\}$. -/
 noncomputable def coverJoin (𝒰 𝒱 : Finset (Set X)) : Finset (Set X) :=
   let := Classical.decEq (Set X); (𝒰 ×ˢ 𝒱).image fun p ↦ p.1 ∩ p.2
+
 theorem coverJoin_def (𝒰 𝒱 : Finset (Set X)) :
     coverJoin 𝒰 𝒱 = let := Classical.decEq (Set X); (𝒰 ×ˢ 𝒱).image fun p ↦ p.1 ∩ p.2 := rfl
+
 @[simp, grind =] theorem mem_coverJoin_iff {𝒰 𝒱 : Finset (Set X)} {W : Set X} :
     W ∈ coverJoin 𝒰 𝒱 ↔ ∃ U ∈ 𝒰, ∃ V ∈ 𝒱, U ∩ V = W := by
   classical
   simp only [coverJoin_def, Finset.mem_image, Finset.mem_product, Prod.exists]
   exact ⟨fun ⟨U, V, ⟨hU, hV⟩, h⟩ ↦ ⟨U, hU, V, hV, h⟩,
     fun ⟨U, hU, V, hV, h⟩ ↦ ⟨U, V, ⟨hU, hV⟩, h⟩⟩
+
 /-- Every member of `coverJoin 𝒰 𝒱` built from open families is open. -/
 theorem isOpen_mem_coverJoin [TopologicalSpace X] {𝒰 𝒱 : Finset (Set X)}
     (h𝒰 : ∀ U ∈ 𝒰, IsOpen U) (h𝒱 : ∀ V ∈ 𝒱, IsOpen V) : ∀ W ∈ coverJoin 𝒰 𝒱, IsOpen W :=
   fun W hW ↦ by
     obtain ⟨U, hU, V, hV, rfl⟩ := mem_coverJoin_iff.mp hW; exact (h𝒰 U hU).inter (h𝒱 V hV)
+
 /-- Every member of `coverJoin 𝒰 𝒱` built from closed families is closed. -/
 theorem isClosed_mem_coverJoin [TopologicalSpace X] {𝒰 𝒱 : Finset (Set X)}
     (h𝒰 : ∀ U ∈ 𝒰, IsClosed U) (h𝒱 : ∀ V ∈ 𝒱, IsClosed V) : ∀ W ∈ coverJoin 𝒰 𝒱, IsClosed W :=
   fun W hW ↦ by
     obtain ⟨U, hU, V, hV, rfl⟩ := mem_coverJoin_iff.mp hW; exact (h𝒰 U hU).inter (h𝒱 V hV)
+
 /-- The binary join of two covers of $X$ covers $X$. -/
 theorem biUnion_coverJoin_eq_univ {𝒰 𝒱 : Finset (Set X)} (h𝒰 : (⋃ U ∈ 𝒰, U) = univ)
     (h𝒱 : (⋃ V ∈ 𝒱, V) = univ) : (⋃ W ∈ coverJoin 𝒰 𝒱, W) = univ :=
@@ -122,17 +140,21 @@ theorem biUnion_coverJoin_eq_univ {𝒰 𝒱 : Finset (Set X)} (h𝒰 : (⋃ U �
     obtain ⟨U, hU, hxU⟩ := mem_iUnion₂.mp (h𝒰 ▸ mem_univ x)
     obtain ⟨V, hV, hxV⟩ := mem_iUnion₂.mp (h𝒱 ▸ mem_univ x)
     exact mem_iUnion₂.mpr ⟨U ∩ V, mem_coverJoin_iff.mpr ⟨U, hU, V, hV, rfl⟩, hxU, hxV⟩
+
 /-- `coverJoin 𝒰 𝒱` refines $\mathcal{U}$. -/
 theorem coverJoin_refines_left (𝒰 𝒱 : Finset (Set X)) : Refines (coverJoin 𝒰 𝒱) 𝒰 := fun W hW ↦ by
   obtain ⟨U, hU, _, _, rfl⟩ := mem_coverJoin_iff.mp hW; exact ⟨U, hU, inter_subset_left⟩
+
 /-- `coverJoin 𝒰 𝒱` refines $\mathcal{V}$. -/
 theorem coverJoin_refines_right (𝒰 𝒱 : Finset (Set X)) : Refines (coverJoin 𝒰 𝒱) 𝒱 := fun W hW ↦ by
   obtain ⟨_, _, V, hV, rfl⟩ := mem_coverJoin_iff.mp hW; exact ⟨V, hV, inter_subset_right⟩
+
 /-- Commutativity of `TopologicalSpace.coverJoin`. -/
 theorem coverJoin_comm (𝒰 𝒱 : Finset (Set X)) : coverJoin 𝒰 𝒱 = coverJoin 𝒱 𝒰 := by
   ext W; simp only [mem_coverJoin_iff]
   exact ⟨fun ⟨U, hU, V, hV, h⟩ ↦ ⟨V, hV, U, hU, inter_comm V U ▸ h⟩,
     fun ⟨V, hV, U, hU, h⟩ ↦ ⟨U, hU, V, hV, inter_comm U V ▸ h⟩⟩
+
 /-- Refinement monotonicity of `TopologicalSpace.coverJoin`. -/
 theorem coverJoin_refines_of_refines {𝒰₁ 𝒰₂ 𝒱₁ 𝒱₂ : Finset (Set X)} (h𝒰 : Refines 𝒰₁ 𝒰₂)
     (h𝒱 : Refines 𝒱₁ 𝒱₂) : Refines (coverJoin 𝒰₁ 𝒱₁) (coverJoin 𝒰₂ 𝒱₂) := fun W hW ↦ by
@@ -145,19 +167,23 @@ noncomputable def finsetCoverJoin {ι : Type*} (s : Finset ι) (𝒰 : ι → Fi
     Finset (Set X) :=
   let := Classical.decEq (Set X); let := Classical.decEq ι
   (Fintype.piFinset fun i : s ↦ 𝒰 i.1).image fun f ↦ ⋂ i : s, f i
+
 theorem finsetCoverJoin_def {ι : Type*} (s : Finset ι) (𝒰 : ι → Finset (Set X)) :
     finsetCoverJoin s 𝒰 = let := Classical.decEq (Set X); let := Classical.decEq ι
       (Fintype.piFinset fun i : s ↦ 𝒰 i.1).image fun f ↦ ⋂ i : s, f i := rfl
+
 @[simp, grind =] theorem mem_finsetCoverJoin_iff {ι : Type*} {s : Finset ι}
     {𝒰 : ι → Finset (Set X)} {W : Set X} :
     W ∈ finsetCoverJoin s 𝒰 ↔ ∃ f : s → Set X, (∀ i : s, f i ∈ 𝒰 i.1) ∧ (⋂ i : s, f i) = W := by
   classical simp only [finsetCoverJoin_def, Finset.mem_image, Fintype.mem_piFinset]
+
 @[simp] theorem finsetCoverJoin_empty {ι : Type*} (𝒰 : ι → Finset (Set X)) :
     finsetCoverJoin (∅ : Finset ι) 𝒰 = {univ} := by
   ext W; simp only [mem_finsetCoverJoin_iff, Finset.mem_singleton]
   exact ⟨fun ⟨_, _, h⟩ ↦ h.symm.trans (by simp), fun h ↦
     ⟨fun i ↦ False.elim (Finset.notMem_empty i.1 i.2),
       fun i ↦ False.elim (Finset.notMem_empty i.1 i.2), by simp [h]⟩⟩
+
 /-- Inserting a fresh index into `finsetCoverJoin` equals a binary `coverJoin`. -/
 theorem finsetCoverJoin_insert {ι : Type*} [DecidableEq ι] {a : ι} {s : Finset ι} (ha : a ∉ s)
     (𝒰 : ι → Finset (Set X)) :
@@ -183,18 +209,21 @@ theorem finsetCoverJoin_insert {ι : Type*} [DecidableEq ι] {a : ι} {s : Finse
       have hne : i ≠ a := fun h ↦ ha (h ▸ hi); simpa [g, hne] using hx i (Or.inr hi)⟩,
       fun ⟨hxU, hxs⟩ i hi ↦ hi.elim (fun h ↦ by subst h; simpa [g] using hxU) fun hs ↦ by
         have hne : i ≠ a := fun h ↦ ha (h ▸ hs); simpa [g, hne] using hxs i hs⟩
+
 /-- Every member of `finsetCoverJoin s 𝒰` built from open families is open. -/
 theorem isOpen_mem_finsetCoverJoin [TopologicalSpace X] {ι : Type*} {s : Finset ι}
     {𝒰 : ι → Finset (Set X)} (h𝒰 : ∀ i ∈ s, ∀ U ∈ 𝒰 i, IsOpen U) :
     ∀ W ∈ finsetCoverJoin s 𝒰, IsOpen W := fun W hW ↦ by
   obtain ⟨f, hf, rfl⟩ := mem_finsetCoverJoin_iff.mp hW
   exact isOpen_iInter_of_finite fun i ↦ h𝒰 i.1 i.2 _ (hf i)
+
 /-- Every member of `finsetCoverJoin s 𝒰` built from closed families is closed. -/
 theorem isClosed_mem_finsetCoverJoin [TopologicalSpace X] {ι : Type*} {s : Finset ι}
     {𝒰 : ι → Finset (Set X)} (h𝒰 : ∀ i ∈ s, ∀ F ∈ 𝒰 i, IsClosed F) :
     ∀ W ∈ finsetCoverJoin s 𝒰, IsClosed W := fun W hW ↦ by
   obtain ⟨f, hf, rfl⟩ := mem_finsetCoverJoin_iff.mp hW
   exact isClosed_iInter fun i ↦ h𝒰 i.1 i.2 _ (hf i)
+
 /-- If each $\mathcal{U}_i$ ($i \in s$) covers $X$, then `finsetCoverJoin s 𝒰` covers $X$. -/
 theorem biUnion_finsetCoverJoin_eq_univ {ι : Type*} {s : Finset ι} {𝒰 : ι → Finset (Set X)}
     (h𝒰 : ∀ i ∈ s, (⋃ U ∈ 𝒰 i, U) = univ) : (⋃ W ∈ finsetCoverJoin s 𝒰, W) = univ :=
@@ -204,11 +233,13 @@ theorem biUnion_finsetCoverJoin_eq_univ {ι : Type*} {s : Finset ι} {𝒰 : ι 
     choose f hfU hfx using hex
     exact mem_iUnion₂.mpr ⟨⋂ i : s, f i, mem_finsetCoverJoin_iff.mpr ⟨f, hfU, rfl⟩,
       mem_iInter.mpr hfx⟩
+
 /-- For every $i \in s$, `finsetCoverJoin s 𝒰` refines $\mathcal{U}_i$. -/
 theorem finsetCoverJoin_refines {ι : Type*} {s : Finset ι} {𝒰 : ι → Finset (Set X)}
     {i : ι} (hi : i ∈ s) : Refines (finsetCoverJoin s 𝒰) (𝒰 i) := fun W hW ↦ by
   obtain ⟨f, hf, rfl⟩ := mem_finsetCoverJoin_iff.mp hW
   exact ⟨f ⟨i, hi⟩, hf ⟨i, hi⟩, iInter_subset f ⟨i, hi⟩⟩
+
 /-- Enlarging the index set refines the indexed cover join. -/
 theorem finsetCoverJoin_subset_refines {ι : Type*} {s t : Finset ι} (hst : s ⊆ t)
     (𝒰 : ι → Finset (Set X)) : Refines (finsetCoverJoin t 𝒰) (finsetCoverJoin s 𝒰) :=
@@ -234,20 +265,25 @@ private lemma finset_ncard_equivFin (𝒱 : Finset (Set X)) (x : X) :
 noncomputable def coverPly (𝒰 : Finset (Set X)) : ℕ :=
   let := Classical.propDecidable
   sSup (Set.range fun x : X ↦ (𝒰.filter fun U ↦ x ∈ U).card)
+
 theorem coverPly_def (𝒰 : Finset (Set X)) :
     coverPly 𝒰 = let := Classical.propDecidable
       sSup (Set.range fun x : X ↦ (𝒰.filter fun U ↦ x ∈ U).card) := rfl
+
 private lemma filter_card_eq_ncard (𝒰 : Finset (Set X)) (x : X)
     [DecidablePred fun U : Set X ↦ x ∈ U] :
     (𝒰.filter fun U ↦ x ∈ U).card = {U : Set X | U ∈ 𝒰 ∧ x ∈ U}.ncard := by
   have hfin : {U : Set X | U ∈ 𝒰 ∧ x ∈ U}.Finite := 𝒰.finite_toSet.subset fun _ h ↦ h.1
   rw [Set.ncard_eq_toFinset_card _ hfin]; congr 1; ext U; simp
+
 private lemma bddAbove_coverPly_range (𝒰 : Finset (Set X)) :
     let := Classical.propDecidable
     BddAbove (Set.range fun x : X ↦ (𝒰.filter fun U ↦ x ∈ U).card) := by
   classical exact ⟨𝒰.card, by rintro _ ⟨x, rfl⟩; exact Finset.card_filter_le 𝒰 _⟩
+
 @[simp, grind =] theorem coverPly_empty_space [IsEmpty X] (𝒰 : Finset (Set X)) :
     coverPly 𝒰 = 0 := by classical dsimp [coverPly]; rw [Set.range_eq_empty, csSup_empty]; rfl
+
 /-- `coverPly 𝒰 ≤ m` iff every point belongs to at most $m$ members of $\mathcal{U}$. -/
 theorem coverPly_le_iff {𝒰 : Finset (Set X)} {m : ℕ} :
     coverPly 𝒰 ≤ m ↔ ∀ x : X, {U : Set X | U ∈ 𝒰 ∧ x ∈ U}.ncard ≤ m := by
@@ -258,20 +294,24 @@ theorem coverPly_le_iff {𝒰 : Finset (Set X)} {m : ℕ} :
   · simp
   · exact csSup_le (Set.range_nonempty _) fun _ ⟨x, hx⟩ ↦
       hx ▸ (filter_card_eq_ncard 𝒰 x).trans_le (h x)
+
 @[simp, grind =] theorem coverPly_empty : coverPly (∅ : Finset (Set X)) = 0 :=
   Nat.eq_zero_of_le_zero (coverPly_le_iff.mpr fun _ ↦ by simp)
+
 /-- Subset monotonicity of `TopologicalSpace.coverPly`. -/
 theorem coverPly_mono {𝒰 𝒱 : Finset (Set X)} (h : 𝒰 ⊆ 𝒱) : coverPly 𝒰 ≤ coverPly 𝒱 :=
   coverPly_le_iff.mpr fun x ↦
     (Set.ncard_le_ncard (s := {U : Set X | U ∈ 𝒰 ∧ x ∈ U}) (t := {U : Set X | U ∈ 𝒱 ∧ x ∈ U})
       (fun _ hU ↦ ⟨h hU.1, hU.2⟩) (𝒱.finite_toSet.subset fun _ hU ↦ hU.1)).trans
       (coverPly_le_iff.mp le_rfl x)
+
 /-- Every cover of a nonempty space has ply at least $1$. -/
 theorem one_le_coverPly [Nonempty X] {𝒰 : Finset (Set X)} (h𝒰 : (⋃ U ∈ 𝒰, U) = univ) :
     1 ≤ coverPly 𝒰 := by
   obtain ⟨x⟩ := ‹Nonempty X›; obtain ⟨U, hU, hxU⟩ := mem_iUnion₂.mp (h𝒰 ▸ mem_univ x)
   have hfin : {V : Set X | V ∈ 𝒰 ∧ x ∈ V}.Finite := 𝒰.finite_toSet.subset fun _ h ↦ h.1
   exact ((Set.ncard_pos hfin).mpr ⟨U, hU, hxU⟩).trans_le (coverPly_le_iff.mp le_rfl x)
+
 /-- Pulling back a finite collection does not increase its ply. -/
 theorem coverPly_coverPreimage_le (f : X → Y) (𝒱 : Finset (Set Y)) :
     coverPly (coverPreimage f 𝒱) ≤ coverPly 𝒱 := by
@@ -286,26 +326,34 @@ theorem coverPly_coverPreimage_le (f : X → Y) (𝒱 : Finset (Set Y)) :
 
 /-- The *order* $\mathrm{ord}(\mathcal{U}) = \mathrm{ply}(\mathcal{U}) - 1$. -/
 noncomputable def coverOrd (𝒰 : Finset (Set X)) : ℕ := coverPly 𝒰 - 1
+
 theorem coverOrd_def (𝒰 : Finset (Set X)) : coverOrd 𝒰 = coverPly 𝒰 - 1 := rfl
+
 @[simp, grind =] theorem coverOrd_empty_space [IsEmpty X] (𝒰 : Finset (Set X)) :
     coverOrd 𝒰 = 0 := by simp [coverOrd_def]
+
 @[simp, grind =] theorem coverOrd_empty : coverOrd (∅ : Finset (Set X)) = 0 := by
   simp [coverOrd_def]
+
 /-- `coverOrd 𝒰 ≤ n` iff every point belongs to at most $n + 1$ members of $\mathcal{U}$. -/
 theorem coverOrd_le_iff {𝒰 : Finset (Set X)} {n : ℕ} :
     coverOrd 𝒰 ≤ n ↔ ∀ x : X, {U : Set X | U ∈ 𝒰 ∧ x ∈ U}.ncard ≤ n + 1 := by
   rw [coverOrd_def, Nat.sub_le_iff_le_add, coverPly_le_iff]
+
 /-- Subset monotonicity of `TopologicalSpace.coverOrd`. -/
 theorem coverOrd_mono {𝒰 𝒱 : Finset (Set X)} (h : 𝒰 ⊆ 𝒱) : coverOrd 𝒰 ≤ coverOrd 𝒱 :=
   Nat.sub_le_sub_right (coverPly_mono h) 1
+
 /-- For a cover of a nonempty space, `coverOrd 𝒰 + 1 = coverPly 𝒰`. -/
 theorem coverOrd_add_one_eq_coverPly [Nonempty X] {𝒰 : Finset (Set X)}
     (h𝒰 : (⋃ U ∈ 𝒰, U) = univ) : coverOrd 𝒰 + 1 = coverPly 𝒰 :=
   Nat.sub_add_cancel (one_le_coverPly h𝒰)
+
 @[simp] theorem coverOrd_singleton_univ : coverOrd ({univ} : Finset (Set X)) = 0 :=
   Nat.eq_zero_of_le_zero <| coverOrd_le_iff.mpr fun x ↦
     (Set.ncard_le_ncard (s := {U : Set X | U ∈ ({univ} : Finset (Set X)) ∧ x ∈ U})
       (fun _ hU ↦ Finset.mem_singleton.mp hU.1) (finite_singleton _)).trans (by simp)
+
 /-- Pulling back a finite collection does not increase its order. -/
 theorem coverOrd_coverPreimage_le (f : X → Y) (𝒱 : Finset (Set Y)) :
     coverOrd (coverPreimage f 𝒱) ≤ coverOrd 𝒱 :=
@@ -319,17 +367,21 @@ variable [TopologicalSpace X] [TopologicalSpace Y]
 noncomputable def coverDeg (𝒰 : Finset (Set X)) : ℕ :=
   sInf {n : ℕ | ∃ 𝒱 : Finset (Set X), (∀ V ∈ 𝒱, IsOpen V) ∧ (⋃ V ∈ 𝒱, V) = univ ∧
     Refines 𝒱 𝒰 ∧ coverOrd 𝒱 ≤ n}
+
 theorem coverDeg_def (𝒰 : Finset (Set X)) :
     coverDeg 𝒰 = sInf {n : ℕ | ∃ 𝒱 : Finset (Set X), (∀ V ∈ 𝒱, IsOpen V) ∧
       (⋃ V ∈ 𝒱, V) = univ ∧ Refines 𝒱 𝒰 ∧ coverOrd 𝒱 ≤ n} := rfl
+
 private lemma coverDeg_set_nonempty {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen U)
     (h𝒰c : (⋃ U ∈ 𝒰, U) = univ) :
     {n : ℕ | ∃ 𝒱 : Finset (Set X), (∀ V ∈ 𝒱, IsOpen V) ∧ (⋃ V ∈ 𝒱, V) = univ ∧
       Refines 𝒱 𝒰 ∧ coverOrd 𝒱 ≤ n}.Nonempty :=
   ⟨coverOrd 𝒰, 𝒰, h𝒰o, h𝒰c, Refines.refl 𝒰, le_rfl⟩
+
 @[simp, grind =] theorem coverDeg_of_isEmpty [IsEmpty X] (𝒰 : Finset (Set X)) : coverDeg 𝒰 = 0 :=
   Nat.eq_zero_of_le_zero <| Nat.sInf_le ⟨∅, fun _ h ↦ False.elim (Finset.notMem_empty _ h),
     eq_univ_of_forall ‹IsEmpty X›.elim, refines_empty_left 𝒰, by simp⟩
+
 /-- For a finite open cover $\mathcal{U}$, `coverDeg 𝒰 ≤ n` iff $\mathcal{U}$ admits a finite open
 refinement of order at most $n$. -/
 theorem coverDeg_le_iff {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen U)
@@ -338,6 +390,7 @@ theorem coverDeg_le_iff {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen
       (⋃ V ∈ 𝒱, V) = univ ∧ Refines 𝒱 𝒰 ∧ coverOrd 𝒱 ≤ n :=
   ⟨fun h ↦ let ⟨𝒱, h1, h2, h3, h4⟩ := Nat.sInf_mem (coverDeg_set_nonempty h𝒰o h𝒰c)
     ⟨𝒱, h1, h2, h3, h4.trans h⟩, fun h ↦ Nat.sInf_le h⟩
+
 /-- Every finite open cover admits a finite open refinement achieving `coverDeg 𝒰`. -/
 theorem exists_refinement_coverOrd_eq_coverDeg {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen U)
     (h𝒰c : (⋃ U ∈ 𝒰, U) = univ) :
@@ -345,18 +398,22 @@ theorem exists_refinement_coverOrd_eq_coverDeg {𝒰 : Finset (Set X)} (h𝒰o :
       Refines 𝒱 𝒰 ∧ coverOrd 𝒱 = coverDeg 𝒰 :=
   let ⟨𝒱, h1, h2, h3, h4⟩ := Nat.sInf_mem (coverDeg_set_nonempty h𝒰o h𝒰c)
   ⟨𝒱, h1, h2, h3, le_antisymm h4 (Nat.sInf_le ⟨𝒱, h1, h2, h3, le_rfl⟩)⟩
+
 /-- The degree of a finite open cover is at most its order. -/
 theorem coverDeg_le_coverOrd {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen U)
     (h𝒰c : (⋃ U ∈ 𝒰, U) = univ) : coverDeg 𝒰 ≤ coverOrd 𝒰 :=
   Nat.sInf_le ⟨𝒰, h𝒰o, h𝒰c, Refines.refl 𝒰, le_rfl⟩
+
 /-- Refinement monotonicity of `TopologicalSpace.coverDeg`. -/
 theorem coverDeg_mono_refinement {𝒱 𝒰 : Finset (Set X)} (h𝒱o : ∀ V ∈ 𝒱, IsOpen V)
     (h𝒱c : (⋃ V ∈ 𝒱, V) = univ) (href : Refines 𝒱 𝒰) : coverDeg 𝒰 ≤ coverDeg 𝒱 :=
   let ⟨𝒲, h1, h2, h3, h4⟩ := Nat.sInf_mem (coverDeg_set_nonempty h𝒱o h𝒱c)
   Nat.sInf_le ⟨𝒲, h1, h2, h3.trans href, h4⟩
+
 @[simp] theorem coverDeg_singleton_univ : coverDeg ({univ} : Finset (Set X)) = 0 :=
   Nat.eq_zero_of_le_zero <| (coverDeg_le_coverOrd (by simp) (by simp)).trans_eq
     coverOrd_singleton_univ
+
 /-- Pulling back a finite open cover along a continuous map does not increase `coverDeg`. -/
 theorem coverDeg_coverPreimage_le {f : X → Y} (hf : Continuous f) {𝒱 : Finset (Set Y)}
     (h𝒱o : ∀ V ∈ 𝒱, IsOpen V) (h𝒱c : (⋃ V ∈ 𝒱, V) = univ) :
@@ -365,6 +422,7 @@ theorem coverDeg_coverPreimage_le {f : X → Y} (hf : Continuous f) {𝒱 : Fins
   exact Nat.sInf_le ⟨coverPreimage f 𝒲, isOpen_mem_coverPreimage hf h𝒲o,
     biUnion_coverPreimage_eq_univ h𝒲c, coverPreimage_refines h𝒲ref,
     (coverOrd_coverPreimage_le f 𝒲).trans_eq h𝒲ord⟩
+
 /-- Homeomorphism invariance of `coverDeg` under `coverPreimage`. -/
 protected theorem _root_.Homeomorph.coverDeg_coverPreimage (e : X ≃ₜ Y) (𝒱 : Finset (Set Y)) :
     coverDeg (coverPreimage e 𝒱) = coverDeg 𝒱 := by
@@ -382,6 +440,7 @@ protected theorem _root_.Homeomorph.coverDeg_coverPreimage (e : X ≃ₜ Y) (�
     obtain ⟨V, hV, rfl⟩ := mem_coverPreimage_iff.mp hU'
     exact ⟨V, hV, fun y hy ↦ by simpa using hUU' hy⟩
   rw [coverDeg_def, coverDeg_def, heq]
+
 /-- Homeomorphism invariance of `coverDeg` under `coverImage`. -/
 protected theorem _root_.Homeomorph.coverDeg_coverImage (e : X ≃ₜ Y) (𝒰 : Finset (Set X)) :
     coverDeg (coverImage e 𝒰) = coverDeg 𝒰 := by
@@ -390,6 +449,7 @@ protected theorem _root_.Homeomorph.coverDeg_coverImage (e : X ≃ₜ Y) (𝒰 :
     exact ⟨fun ⟨U, hU, h⟩ ↦ ⟨U, hU, by rwa [← e.image_eq_preimage_symm]⟩,
       fun ⟨U, hU, h⟩ ↦ ⟨U, hU, by rwa [e.image_eq_preimage_symm]⟩⟩
   rw [himg, e.symm.coverDeg_coverPreimage]
+
 /-- If `HasCoveringDimLE X d`, then every finite open cover of $X$ has degree at most $d$. -/
 theorem coverDeg_le_of_hasCoveringDimLE {d : ℕ} (hdim : HasCoveringDimLE X d)
     {𝒰 : Finset (Set X)} (h𝒰o : ∀ U ∈ 𝒰, IsOpen U) (h𝒰c : (⋃ U ∈ 𝒰, U) = univ) :
@@ -414,6 +474,7 @@ theorem coverDeg_le_of_hasCoveringDimLE {d : ℕ} (hdim : HasCoveringDimLE X d)
     rintro W ⟨hW, hxW⟩; obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hW; exact ⟨i, hxW, rfl⟩
   exact (Set.ncard_le_ncard hsub ((toFinite _).image V)).trans
     ((Set.ncard_image_le (toFinite _)).trans (hVk x))
+
 /-- `HasCoveringDimLE X d` holds iff every finite open cover of $X$ has `coverDeg ≤ d`. -/
 theorem hasCoveringDimLE_iff_forall_coverDeg_le {d : ℕ} :
     HasCoveringDimLE X d ↔
@@ -436,6 +497,7 @@ theorem hasCoveringDimLE_iff_forall_coverDeg_le {d : ℕ} :
       obtain ⟨V, hV, hxV⟩ := mem_iUnion₂.mp (h𝒱c ▸ mem_univ x)
       exact mem_iUnion.mpr ⟨e ⟨V, hV⟩, by simpa using hxV⟩)
     (fun x ↦ (finset_ncard_equivFin 𝒱 x).trans_le (coverOrd_le_iff.mp h𝒱ord x))
+
 /-- **Disjoint open decomposition of `coverDeg`**: if pairwise disjoint open sets $(D_i)_{i \in s}$
 cover $X$, then `coverDeg 𝒰` equals the supremum of the degrees on the subspaces $D_i$. -/
 theorem coverDeg_eq_sup_of_pairwiseDisjoint_isOpen {ι : Type*} (s : Finset ι) {D : ι → Set X}
@@ -482,6 +544,7 @@ theorem coverDeg_eq_sup_of_pairwiseDisjoint_isOpen {ι : Type*} (s : Finset ι) 
     (𝒱 j₀).finite_toSet.subset fun _ h ↦ h.1
   exact (Set.ncard_le_ncard hsub (hfin.image _)).trans
     ((Set.ncard_image_le hfin).trans (coverOrd_le_iff.mp (h𝒱ord j₀) ⟨x, hxi₀⟩))
+
 /-- Ambient-cover corollary of `coverDeg_eq_sup_of_pairwiseDisjoint_isOpen`. -/
 theorem coverDeg_le_sup_of_pairwiseDisjoint_isOpen {ι : Type*} (s : Finset ι) {D : ι → Set X}
     (hDo : ∀ i ∈ s, IsOpen (D i)) (hDdisj : (s : Set ι).PairwiseDisjoint D)
@@ -596,13 +659,16 @@ def IsCoverCompatible {X P : Type*} [TopologicalSpace P] (α : Finset (Set X))
     (f : X → P) : Prop :=
   ∃ β : Finset (Set P), (∀ V ∈ β, IsOpen V) ∧ (⋃ V ∈ β, V) = univ ∧
     ∀ V ∈ β, ∃ U ∈ α, f ⁻¹' V ⊆ U
+
 theorem isCoverCompatible_def {X P : Type*} [TopologicalSpace P] (α : Finset (Set X)) (f : X → P) :
     IsCoverCompatible α f = (∃ β : Finset (Set P), (∀ V ∈ β, IsOpen V) ∧ (⋃ V ∈ β, V) = univ ∧
       ∀ V ∈ β, ∃ U ∈ α, f ⁻¹' V ⊆ U) := rfl
+
 theorem isCoverCompatible_iff {X P : Type*} [TopologicalSpace P] {α : Finset (Set X)}
     {f : X → P} :
     IsCoverCompatible α f ↔ ∃ β : Finset (Set P), (∀ V ∈ β, IsOpen V) ∧ (⋃ V ∈ β, V) = univ ∧
       ∀ V ∈ β, ∃ U ∈ α, f ⁻¹' V ⊆ U := Iff.rfl
+
 /-- Reformulation of `IsCoverCompatible` via `Refines` and `coverPreimage`. -/
 theorem isCoverCompatible_iff_refines_coverPreimage {X P : Type*} [TopologicalSpace P]
     {α : Finset (Set X)} {f : X → P} :
@@ -611,6 +677,7 @@ theorem isCoverCompatible_iff_refines_coverPreimage {X P : Type*} [TopologicalSp
   exists_congr fun β ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     ⟨fun h U hU ↦ by obtain ⟨V, hV, rfl⟩ := mem_coverPreimage_iff.mp hU; exact h V hV,
       fun h V hV ↦ h (f ⁻¹' V) (mem_coverPreimage_iff.mpr ⟨V, hV, rfl⟩)⟩
+
 /-- Compatibility passes to coarser covers. -/
 theorem IsCoverCompatible.of_refines {X P : Type*} [TopologicalSpace P]
     {α₁ α₂ : Finset (Set X)} {f : X → P} (hf : IsCoverCompatible α₁ f) (href : Refines α₁ α₂) :
@@ -618,6 +685,7 @@ theorem IsCoverCompatible.of_refines {X P : Type*} [TopologicalSpace P]
   let ⟨β, hβo, hβc, hβref⟩ := hf
   ⟨β, hβo, hβc, fun V hV ↦ let ⟨U₁, hU₁, h1⟩ := hβref V hV; let ⟨U₂, hU₂, h2⟩ := href U₁ hU₁
     ⟨U₂, hU₂, h1.trans h2⟩⟩
+
 /-- Pairing an $\alpha$-compatible map and a $\gamma$-compatible map is
 $(\alpha \vee \gamma)$-compatible. -/
 theorem IsCoverCompatible.prod {X P Q : Type*} [TopologicalSpace P] [TopologicalSpace Q]
@@ -639,6 +707,7 @@ theorem IsCoverCompatible.prod {X P Q : Type*} [TopologicalSpace P] [Topological
       obtain ⟨U₂, hU₂, h2⟩ := hβ₂ref V₂ (Finset.mem_product.mp hV).2
       exact ⟨U₁ ∩ U₂, mem_coverJoin_iff.mpr ⟨U₁, hU₁, U₂, hU₂, rfl⟩,
         fun _ ⟨hx1, hx2⟩ ↦ ⟨h1 hx1, h2 hx2⟩⟩⟩
+
 /-- On a compact space $X$ and Hausdorff space $P$, a continuous map $f : X \to P$ is compatible
 with a finite open family $\alpha$ iff every point fiber $f^{-1}(\{p\})$ lies in some member of
 $\alpha$. -/
@@ -665,14 +734,18 @@ section SimplexSkeleton
 noncomputable def simplexSkeleton (r l : ℕ) : Set (EuclideanSpace ℝ (Fin r)) :=
   ⋃ (s : Finset (Fin r)) (_ : s.card ≤ l + 1),
     convexHull ℝ ((fun i : Fin r ↦ EuclideanSpace.single i (1 : ℝ)) '' (s : Set (Fin r)))
+
 theorem simplexSkeleton_def (r l : ℕ) :
     simplexSkeleton r l = ⋃ (s : Finset (Fin r)) (_ : s.card ≤ l + 1),
       convexHull ℝ ((fun i : Fin r ↦ EuclideanSpace.single i (1 : ℝ)) '' (s : Set (Fin r))) := rfl
+
 private noncomputable abbrev stdFace (r : ℕ) (s : Finset (Fin r)) :
     Set (EuclideanSpace ℝ (Fin r)) :=
   convexHull ℝ ((fun i : Fin r ↦ EuclideanSpace.single i (1 : ℝ)) '' (s : Set (Fin r)))
+
 private lemma isCompact_stdFace (r : ℕ) (s : Finset (Fin r)) : IsCompact (stdFace r s) :=
   (s.finite_toSet.image _).isCompact_convexHull ℝ
+
 private lemma stdFace_coords {r : ℕ} {s : Finset (Fin r)} {y : EuclideanSpace ℝ (Fin r)}
     (hy : y ∈ stdFace r s) :
     (∀ i : Fin r, 0 ≤ y i) ∧ (∑ i : Fin r, y i = 1) ∧ ∀ i : Fin r, i ∉ s → y i = 0 := by
@@ -693,9 +766,11 @@ private lemma stdFace_coords {r : ℕ} {s : Finset (Fin r)} {y : EuclideanSpace 
     · change (Pi.single i₀ (1 : ℝ) : Fin r → ℝ) i = 0
       have hne : i ≠ i₀ := fun h ↦ hi (h ▸ hi₀); simp [hne]
   exact convexHull_min hsub hC_conv hy
+
 /-- Every `EuclideanSpace.simplexSkeleton r l` is compact. -/
 theorem isCompact_simplexSkeleton (r l : ℕ) : IsCompact (simplexSkeleton r l) :=
   isCompact_iUnion fun s ↦ isCompact_iUnion fun _ ↦ isCompact_stdFace r s
+
 private lemma exists_isClosedEmbedding_unitCube_of_stdFace {r l : ℕ} {s : Finset (Fin r)}
     (hs : s.card ≤ l + 1) :
     ∃ (m : ℕ) (_ : m ≤ l) (π : stdFace r s → Icc (0 : Fin m → ℝ) 1), IsClosedEmbedding π := by
@@ -733,6 +808,7 @@ private lemma exists_isClosedEmbedding_unitCube_of_stdFace {r l : ℕ} {s : Fins
           linarith
       · rw [(stdFace_coords y₁.2).2.2 i hi, (stdFace_coords y₂.2).2.2 i hi]
     exact ⟨m, by omega, π, hπ_cont.isClosedEmbedding hπ_inj⟩
+
 private noncomputable def unitCubeProdHomeomorph (m₁ m₂ : ℕ) :
     (Icc (0 : Fin m₁ → ℝ) 1 × Icc (0 : Fin m₂ → ℝ) 1) ≃ₜ Icc (0 : Fin (m₁ + m₂) → ℝ) 1 where
   toFun p := ⟨Fin.append p.1.1 p.2.1,
@@ -754,6 +830,7 @@ private noncomputable def unitCubeProdHomeomorph (m₁ m₂ : ℕ) :
     Continuous.prodMk
       ((continuous_pi fun j ↦ (continuous_apply (Fin.castAdd m₂ j)).comp hc).subtype_mk _)
       ((continuous_pi fun j ↦ (continuous_apply (Fin.natAdd m₁ j)).comp hc).subtype_mk _)
+
 /-- `EuclideanSpace.simplexSkeleton r l` has Lebesgue covering dimension at most $l$. -/
 theorem hasCoveringDimLE_simplexSkeleton (r l : ℕ) : HasCoveringDimLE (simplexSkeleton r l) l := by
   let ι := {s : Finset (Fin r) // s.card ≤ l + 1}
@@ -766,6 +843,7 @@ theorem hasCoveringDimLE_simplexSkeleton (r l : ℕ) : HasCoveringDimLE (simplex
   obtain ⟨m, hml, π, hπ⟩ := exists_isClosedEmbedding_unitCube_of_stdFace s.2
   exact ((Set.subtypePreimageHomeomorph hsub).hasCoveringDimLE l).mpr
     ((hπ.hasCoveringDimLE (hasCoveringDimLE_unitCube_pi m)).mono hml)
+
 /-- The product of an $l_1$-skeleton and an $l_2$-skeleton has covering dimension at most
 $l_1 + l_2$. -/
 theorem hasCoveringDimLE_simplexSkeleton_prod (r₁ l₁ r₂ l₂ : ℕ) :
@@ -791,6 +869,7 @@ theorem hasCoveringDimLE_simplexSkeleton_prod (r₁ l₁ r₂ l₂ : ℕ) :
     (unitCubeProdHomeomorph m₁ m₂).isClosedEmbedding.comp (hπ₁.prodMap hπ₂)
   exact (e_prod.hasCoveringDimLE (l₁ + l₂)).mpr
     ((hemb.hasCoveringDimLE (hasCoveringDimLE_unitCube_pi (m₁ + m₂))).mono (Nat.add_le_add hm₁ hm₂))
+
 private lemma exists_pos_coord_of_mem_simplexSkeleton {r l : ℕ} {y : EuclideanSpace ℝ (Fin r)}
     (hy : y ∈ simplexSkeleton r l) : ∃ i : Fin r, 0 < y i := by
   obtain ⟨s, _, hys⟩ := mem_iUnion₂.mp hy; have ⟨hnn, hsum, _⟩ := stdFace_coords hys
@@ -832,6 +911,7 @@ private lemma exists_nerveMap_simplexSkeleton {X : Type*} [PseudoMetricSpace X]
   refine ⟨r, f, (Metric.continuous_openCoverNerveMap hVo hVc p).subtype_mk hmem, fun i ↦ ?_⟩
   obtain ⟨U, hU, hVU⟩ := h𝒱ref (V i) (e.symm i).2
   exact ⟨U, hU, fun x hx ↦ hVU ((Metric.openCoverPartition_pos_iff hVo hVc).mp (hf_coord x i ▸ hx))⟩
+
 private lemma isCoverCompatible_of_nerveMap {X : Type*} {r l : ℕ} {α : Finset (Set X)}
     {f : X → EuclideanSpace.simplexSkeleton r l}
     (hsub : ∀ i : Fin r, ∃ U ∈ α, {x : X | 0 < (f x).1 i} ⊆ U) : IsCoverCompatible α f := by
@@ -844,6 +924,7 @@ private lemma isCoverCompatible_of_nerveMap {X : Type*} {r l : ℕ} {α : Finset
       obtain ⟨i, hi⟩ := EuclideanSpace.exists_pos_coord_of_mem_simplexSkeleton y.2
       exact mem_iUnion₂.mpr ⟨{z | 0 < z.1 i}, Finset.mem_image_of_mem _ (Finset.mem_univ i), hi⟩,
     fun W hW ↦ by obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hW; exact hsub i⟩
+
 private lemma coverDeg_le_of_isCoverCompatible {X P : Type*} [TopologicalSpace X]
     [TopologicalSpace P] {α : Finset (Set X)} {l : ℕ} (hP : HasCoveringDimLE P l)
     {f : X → P} (hf : Continuous f) (hcomp : IsCoverCompatible α f) : coverDeg α ≤ l := by
@@ -1014,6 +1095,7 @@ theorem TopologicalSpace.coverDeg_bool_pair_eq_zero :
   Nat.eq_zero_of_le_zero <| TopologicalSpace.coverDeg_le_of_hasCoveringDimLE
     hasCoveringDimLE_bool_zero (fun _ _ ↦ isOpen_discrete _)
     (eq_univ_of_forall fun b ↦ by cases b <;> simp)
+
 private lemma hasCoveringDimLE_unitInterval_one : HasCoveringDimLE unitInterval 1 := by
   let e : unitInterval ≃ₜ Icc (0 : Fin 1 → ℝ) 1 :=
     { toFun := fun x ↦ ⟨fun _ ↦ x.1, fun _ ↦ x.2.1, fun _ ↦ x.2.2⟩
@@ -1023,6 +1105,7 @@ private lemma hasCoveringDimLE_unitInterval_one : HasCoveringDimLE unitInterval 
       continuous_toFun := (continuous_pi fun _ ↦ continuous_subtype_val).subtype_mk _
       continuous_invFun := ((continuous_apply 0).comp continuous_subtype_val).subtype_mk _ }
   exact (e.hasCoveringDimLE 1).mpr (hasCoveringDimLE_unitCube_pi 1)
+
 /-- Nontrivial cover-degree witness on `unitInterval`: $\{[0, 3/4), (1/4, 1]\}$ has degree $1$. -/
 theorem TopologicalSpace.coverDeg_unitInterval_pair_eq_one :
     TopologicalSpace.coverDeg

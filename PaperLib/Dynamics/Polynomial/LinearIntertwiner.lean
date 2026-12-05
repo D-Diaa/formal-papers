@@ -41,8 +41,10 @@ variable {R : Type*} [Semiring R]
 
 /-- A polynomial $p \in R[X]$ is a monomial polynomial if $p = C(c) X^n$ for some $c, n$. -/
 def IsMonomialPoly (p : R[X]) : Prop := ∃ c : R, ∃ n : ℕ, p = C c * X ^ n
+
 lemma isMonomialPoly_def (p : R[X]) :
     p.IsMonomialPoly = (∃ c : R, ∃ n : ℕ, p = C c * X ^ n) := rfl
+
 @[simp, grind =] theorem isMonomialPoly_iff (p : R[X]) :
     p.IsMonomialPoly ↔ ∃ c : R, ∃ n : ℕ, p = C c * X ^ n := Iff.rfl
 
@@ -95,7 +97,9 @@ theorem exists_not_isMonomialPoly [Nontrivial R] : ∃ p : R[X], ¬ p.IsMonomial
 
 /-- A polynomial $p \in R[X]$ is a monic monomial polynomial if $p = X^n$ for some $n$. -/
 def IsMonicMonomialPoly (p : R[X]) : Prop := ∃ n : ℕ, p = X ^ n
+
 lemma isMonicMonomialPoly_def (p : R[X]) : p.IsMonicMonomialPoly = (∃ n : ℕ, p = X ^ n) := rfl
+
 @[simp, grind =] theorem isMonicMonomialPoly_iff (p : R[X]) :
     p.IsMonicMonomialPoly ↔ ∃ n : ℕ, p = X ^ n := Iff.rfl
 
@@ -127,10 +131,12 @@ theorem exists_not_isMonicMonomialPoly [Nontrivial R] : ∃ p : R[X], ¬ p.IsMon
 polynomial for some linear $u, v \in R[X]$ ($\mathrm{natDegree}(u) = \mathrm{natDegree}(v) = 1$). -/
 def IsLinearlyMonomial (p : R[X]) : Prop :=
   ∃ u v : R[X], u.natDegree = 1 ∧ v.natDegree = 1 ∧ IsMonomialPoly ((u.comp p).comp v)
+
 lemma isLinearlyMonomial_def (p : R[X]) :
     p.IsLinearlyMonomial =
       (∃ u v : R[X], u.natDegree = 1 ∧ v.natDegree = 1 ∧ IsMonomialPoly ((u.comp p).comp v)) :=
   rfl
+
 @[simp, grind =] theorem isLinearlyMonomial_iff (p : R[X]) :
     p.IsLinearlyMonomial ↔
       ∃ u v : R[X], u.natDegree = 1 ∧ v.natDegree = 1 ∧ IsMonomialPoly ((u.comp p).comp v) :=
@@ -270,17 +276,20 @@ variable {K : Type*} [Field K]
 /-- The Tschirnhaus shift $-P_{d - 1} / (d \cdot \mathrm{lc}(P))$. -/
 noncomputable def depressShift (P : K[X]) : K :=
   -P.coeff (P.natDegree - 1) / (P.natDegree * P.leadingCoeff)
+
 lemma depressShift_def (P : K[X]) :
     P.depressShift = -P.coeff (P.natDegree - 1) / (P.natDegree * P.leadingCoeff) := rfl
 
 /-- The constant shift $-P(\mathrm{depressShift}(P))$. -/
 noncomputable def depressConst (P : K[X]) : K := -(P.eval P.depressShift)
+
 lemma depressConst_def (P : K[X]) : P.depressConst = -(P.eval P.depressShift) := rfl
 
 /-- The Tschirnhaus depressed normal form
 $P(X + \mathrm{depressShift}(P)) + C(\mathrm{depressConst}(P))$. -/
 noncomputable def depressNorm (P : K[X]) : K[X] :=
   P.comp (X + C P.depressShift) + C P.depressConst
+
 lemma depressNorm_def (P : K[X]) :
     P.depressNorm = P.comp (X + C P.depressShift) + C P.depressConst := rfl
 

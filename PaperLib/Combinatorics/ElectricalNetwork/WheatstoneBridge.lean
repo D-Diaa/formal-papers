@@ -81,14 +81,18 @@ def wheatstoneBridge (z₁ z₂ z₃ z₄ zL : K) : ImpedanceNetwork (Fin 4) (Fi
 
 @[simp, grind =] theorem wheatstoneBridge_source (z₁ z₂ z₃ z₄ zL : K) :
     (wheatstoneBridge z₁ z₂ z₃ z₄ zL).source = 0 := by rfl
+
 @[simp, grind =] theorem wheatstoneBridge_sink (z₁ z₂ z₃ z₄ zL : K) :
     (wheatstoneBridge z₁ z₂ z₃ z₄ zL).sink = 3 := by rfl
+
 @[simp, grind =] theorem wheatstoneBridge_src (z₁ z₂ z₃ z₄ zL : K) (e : Fin 5) :
     (wheatstoneBridge z₁ z₂ z₃ z₄ zL).src e =
       match e with | 0 => 0 | 1 => 0 | 2 => 1 | 3 => 2 | 4 => 1 := by fin_cases e <;> rfl
+
 @[simp, grind =] theorem wheatstoneBridge_dst (z₁ z₂ z₃ z₄ zL : K) (e : Fin 5) :
     (wheatstoneBridge z₁ z₂ z₃ z₄ zL).dst e =
       match e with | 0 => 1 | 1 => 2 | 2 => 3 | 3 => 3 | 4 => 2 := by fin_cases e <;> rfl
+
 @[simp, grind =] theorem wheatstoneBridge_imp (z₁ z₂ z₃ z₄ zL : K) (e : Fin 5) :
     (wheatstoneBridge z₁ z₂ z₃ z₄ zL).imp e =
       match e with | 0 => z₁ | 1 => z₂ | 2 => z₃ | 3 => z₄ | 4 => zL := by fin_cases e <;> rfl

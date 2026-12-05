@@ -73,10 +73,13 @@ namespace Set
 length `n : ℕ`. -/
 def IsThickNat (S : Set ℕ) : Prop :=
   ∀ n : ℕ, ∃ a : ℕ, Set.Ico a (a + n) ⊆ S
+
 lemma isThickNat_def (S : Set ℕ) :
     S.IsThickNat = (∀ n : ℕ, ∃ a : ℕ, Set.Ico a (a + n) ⊆ S) := rfl
+
 @[simp, grind =] lemma isThickNat_iff {S : Set ℕ} :
     S.IsThickNat ↔ ∀ n : ℕ, ∃ a : ℕ, Set.Ico a (a + n) ⊆ S := Iff.rfl
+
 lemma IsThickNat.mono {S T : Set ℕ} (hS : S.IsThickNat) (hST : S ⊆ T) : T.IsThickNat :=
   fun n ↦ let ⟨a, ha⟩ := hS n; ⟨a, ha.trans hST⟩
 
@@ -151,13 +154,16 @@ invariant fail thickness on gapped block subspaces (`not_even_odd_asymptotic_lit
 noncomputable def literalOsc (e : Module.Basis ℕ F E) (v : E) : ℕ :=
   (@Finset.filter ℕ (fun i ↦ e.repr v i ≠ e.repr v (i + 1)) (Classical.decPred _)
     (supp e v)).card
+
 lemma literalOsc_def (e : Module.Basis ℕ F E) (v : E) :
     literalOsc e v =
       (@Finset.filter ℕ (fun i ↦ e.repr v i ≠ e.repr v (i + 1)) (Classical.decPred _)
         (supp e v)).card := rfl
+
 lemma literalOsc_eq_card_filter [DecidableEq F] (e : Module.Basis ℕ F E) (v : E) :
     literalOsc e v = ((supp e v).filter (fun i ↦ e.repr v i ≠ e.repr v (i + 1))).card := by
   rw [literalOsc_def]; convert rfl
+
 @[simp, grind =] lemma literalOsc_zero (e : Module.Basis ℕ F E) : literalOsc e 0 = 0 := by
   simp [literalOsc_def]
 
@@ -169,19 +175,23 @@ lemma literalOsc_eq_card_filter [DecidableEq F] (e : Module.Basis ℕ F E) (v : 
   congr 1; ext i
   simp only [Finset.mem_filter, map_smul, Finsupp.smul_apply, smul_eq_mul, ne_eq,
     mul_eq_mul_left_iff, hc, or_false]
+
 @[simp, grind =] lemma literalOsc_neg (e : Module.Basis ℕ F E) (v : E) :
     literalOsc e (-v) = literalOsc e v := by
   rw [← neg_one_smul F v, literalOsc_smul e (neg_ne_zero.mpr one_ne_zero)]
+
 @[simp, grind =] lemma literalOsc_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     literalOsc e (e n) = 1 := by
   classical
   rw [literalOsc_eq_card_filter, supp_basis]
   simp [Finset.filter_singleton]
+
 lemma literalOsc_le_card_supp (e : Module.Basis ℕ F E) (v : E) :
     literalOsc e v ≤ (supp e v).card := by
   classical
   rw [literalOsc_eq_card_filter]
   exact Finset.card_filter_le _ _
+
 lemma literalOsc_eq_card_supp_of_forall_add_one_notMem {e : Module.Basis ℕ F E} {v : E}
     (h : ∀ i ∈ supp e v, i + 1 ∉ supp e v) : literalOsc e v = (supp e v).card := by
   classical
@@ -196,28 +206,36 @@ lemma literalOsc_eq_card_supp_of_forall_add_one_notMem {e : Module.Basis ℕ F E
 /-- First nonzero coordinate coefficient of a nonzero vector `v : E` with respect to `e`. -/
 noncomputable def firstCoeff (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) : F :=
   e.repr v (suppMin e v hv)
+
 lemma firstCoeff_def (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     firstCoeff e v hv = e.repr v (suppMin e v hv) := rfl
+
 lemma firstCoeff_ne_zero (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) :
     firstCoeff e v hv ≠ 0 := mem_supp_iff.mp (suppMin_mem e hv)
+
 @[simp, grind =] lemma firstCoeff_smul (e : Module.Basis ℕ F E) {c : F} (hc : c ≠ 0) {v : E}
     (hv : v ≠ 0) (hcv : c • v ≠ 0 := smul_ne_zero hc hv) :
     firstCoeff e (c • v) hcv = c * firstCoeff e v hv := by
   simp [firstCoeff_def, suppMin_smul e hc hv]
+
 @[simp, grind =] lemma firstCoeff_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     firstCoeff e (e n) (basis_ne_zero e n) = 1 := by simp [firstCoeff_def]
 
 /-- Last nonzero coordinate coefficient of a nonzero vector `v : E` with respect to `e`. -/
 noncomputable def lastCoeff (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) : F :=
   e.repr v (suppMax e v hv)
+
 lemma lastCoeff_def (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     lastCoeff e v hv = e.repr v (suppMax e v hv) := rfl
+
 lemma lastCoeff_ne_zero (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) :
     lastCoeff e v hv ≠ 0 := mem_supp_iff.mp (suppMax_mem e hv)
+
 @[simp, grind =] lemma lastCoeff_smul (e : Module.Basis ℕ F E) {c : F} (hc : c ≠ 0) {v : E}
     (hv : v ≠ 0) (hcv : c • v ≠ 0 := smul_ne_zero hc hv) :
     lastCoeff e (c • v) hcv = c * lastCoeff e v hv := by
   simp [lastCoeff_def, suppMax_smul e hc hv]
+
 @[simp, grind =] lemma lastCoeff_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     lastCoeff e (e n) (basis_ne_zero e n) = 1 := by simp [lastCoeff_def]
 
@@ -371,10 +389,12 @@ lemma supportOsc_eq_card_range [DecidableEq F] (e : Module.Basis ℕ F E) (v : E
 @[simp, grind =] lemma supportOsc_zero (e : Module.Basis ℕ F E) : supportOsc e 0 = 0 := by
   classical
   rw [supportOsc_eq_adjCount, supp_zero, Finset.sort_empty, adjCount]
+
 @[simp, grind =] lemma supportOsc_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     supportOsc e (e n) = 0 := by
   classical
   rw [supportOsc_eq_adjCount, supp_basis, Finset.sort_singleton, adjCount]
+
 lemma supportOsc_eq_zero_of_card_supp_le_one {e : Module.Basis ℕ F E} {v : E}
     (hcard : (supp e v).card ≤ 1) : supportOsc e v = 0 := by
   classical
@@ -730,24 +750,32 @@ theorem isThickNat_image_supportOsc (e : Module.Basis ℕ F E)
 /-- The set of nonzero vectors in `E` with even `supportOsc` with respect to `e`. -/
 def evenSupportOscSet (e : Module.Basis ℕ F E) : Set E :=
   {v : E | v ≠ 0 ∧ Even (supportOsc e v)}
+
 lemma evenSupportOscSet_def (e : Module.Basis ℕ F E) :
     evenSupportOscSet e = {v : E | v ≠ 0 ∧ Even (supportOsc e v)} := rfl
+
 @[simp, grind =] lemma mem_evenSupportOscSet_iff {e : Module.Basis ℕ F E} {v : E} :
     v ∈ evenSupportOscSet e ↔ v ≠ 0 ∧ Even (supportOsc e v) := Iff.rfl
+
 @[grind .] lemma zero_notMem_evenSupportOscSet (e : Module.Basis ℕ F E) :
     (0 : E) ∉ evenSupportOscSet e := fun h ↦ h.1 rfl
+
 lemma evenSupportOscSet_subset_compl_zero (e : Module.Basis ℕ F E) :
     evenSupportOscSet e ⊆ ({0}ᶜ : Set E) := fun _ hv h0 ↦ hv.1 h0
 
 /-- The set of nonzero vectors in `E` with odd `supportOsc` with respect to `e`. -/
 def oddSupportOscSet (e : Module.Basis ℕ F E) : Set E :=
   {v : E | v ≠ 0 ∧ Odd (supportOsc e v)}
+
 lemma oddSupportOscSet_def (e : Module.Basis ℕ F E) :
     oddSupportOscSet e = {v : E | v ≠ 0 ∧ Odd (supportOsc e v)} := rfl
+
 @[simp, grind =] lemma mem_oddSupportOscSet_iff {e : Module.Basis ℕ F E} {v : E} :
     v ∈ oddSupportOscSet e ↔ v ≠ 0 ∧ Odd (supportOsc e v) := Iff.rfl
+
 @[grind .] lemma zero_notMem_oddSupportOscSet (e : Module.Basis ℕ F E) :
     (0 : E) ∉ oddSupportOscSet e := fun h ↦ h.1 rfl
+
 lemma oddSupportOscSet_subset_compl_zero (e : Module.Basis ℕ F E) :
     oddSupportOscSet e ⊆ ({0}ᶜ : Set E) := fun _ hv h0 ↦ hv.1 h0
 

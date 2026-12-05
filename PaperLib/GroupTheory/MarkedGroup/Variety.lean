@@ -116,6 +116,7 @@ variable {n : ℕ}
 `C` depends only on the isomorphism class of `M.Carrier`. -/
 def IsInvariantUnderMarkingChange (C : Set (MarkedGroup n)) : Prop :=
   ∀ ⦃G H : MarkedGroup n⦄, Nonempty (G.Carrier ≃* H.Carrier) → (G ∈ C ↔ H ∈ C)
+
 /-- Equivalence characterization of `IsInvariantUnderMarkingChange`. -/
 @[simp, grind =]
 theorem isInvariantUnderMarkingChange_iff {C : Set (MarkedGroup n)} :
@@ -167,6 +168,7 @@ theorem IsDefinedByIdentities.qvarMarkedGroups_eq {C : Set (MarkedGroup n)}
 /-- A class `C : Set (MarkedGroup n)` is a variety of marked groups if `C = resClass C` and `C` is
 defined by group identities. -/
 def IsVariety (C : Set (MarkedGroup n)) : Prop := C = resClass C ∧ IsDefinedByIdentities C
+
 /-- Equivalence characterization of `IsVariety`. -/
 @[simp, grind =]
 theorem isVariety_iff {C : Set (MarkedGroup n)} :
@@ -327,6 +329,7 @@ section ConcreteVarietiesAndTorsionFree
 /-- The variety of abelian `n`-marked groups defined by `FreeGroup.commutatorWord`. -/
 def abelianMarkings (n : ℕ) : Set (MarkedGroup n) :=
   {G : MarkedGroup n | Group.SatisfiesIdentity G.Carrier FreeGroup.commutatorWord}
+
 /-- Membership characterization of `abelianMarkings n` via commutativity of `G.Carrier`. -/
 @[simp, grind =]
 theorem mem_abelianMarkings_iff {n : ℕ} {G : MarkedGroup n} :

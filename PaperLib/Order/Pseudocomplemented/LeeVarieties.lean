@@ -62,12 +62,16 @@ open FirstOrder.Language
 
 instance instDistribLattice (n : ℕ) : DistribLattice (LeeAlgebra n) :=
   inferInstanceAs (DistribLattice (WithTop (Finset (Fin n))))
+
 instance instBoundedOrder (n : ℕ) : BoundedOrder (LeeAlgebra n) :=
   inferInstanceAs (BoundedOrder (WithTop (Finset (Fin n))))
+
 instance instFintype (n : ℕ) : Fintype (LeeAlgebra n) :=
   inferInstanceAs (Fintype (Option (Finset (Fin n))))
+
 instance instDecidableEq (n : ℕ) : DecidableEq (LeeAlgebra n) :=
   inferInstanceAs (DecidableEq (WithTop (Finset (Fin n))))
+
 instance instNontrivial (n : ℕ) : Nontrivial (LeeAlgebra n) :=
   inferInstanceAs (Nontrivial (WithTop (Finset (Fin n))))
 
@@ -84,22 +88,31 @@ protected def recTopCoe {n : ℕ} {motive : LeeAlgebra n → Sort*}
 @[simp] theorem recTopCoe_top {n : ℕ} {motive : LeeAlgebra n → Sort*}
     (top : motive ⊤) (coe : ∀ s : Finset (Fin n), motive (ofFinset s)) :
     LeeAlgebra.recTopCoe top coe ⊤ = top := rfl
+
 @[simp] theorem recTopCoe_ofFinset {n : ℕ} {motive : LeeAlgebra n → Sort*}
     (top : motive ⊤) (coe : ∀ s : Finset (Fin n), motive (ofFinset s)) (s : Finset (Fin n)) :
     LeeAlgebra.recTopCoe top coe (ofFinset s) = coe s := rfl
+
 @[simp, grind =] theorem ofFinset_empty (n : ℕ) : ofFinset (∅ : Finset (Fin n)) = ⊥ := rfl
+
 @[simp, grind =] theorem ofFinset_inj {n : ℕ} {s t : Finset (Fin n)} :
     ofFinset s = ofFinset t ↔ s = t := WithTop.coe_inj
+
 @[simp, grind =] theorem ofFinset_le_ofFinset {n : ℕ} {s t : Finset (Fin n)} :
     ofFinset s ≤ ofFinset t ↔ s ⊆ t := WithTop.coe_le_coe
+
 @[simp, grind =] theorem ofFinset_lt_ofFinset {n : ℕ} {s t : Finset (Fin n)} :
     ofFinset s < ofFinset t ↔ s ⊂ t := WithTop.coe_lt_coe
+
 @[simp] theorem ofFinset_ne_top {n : ℕ} (s : Finset (Fin n)) : ofFinset s ≠ ⊤ :=
   WithTop.coe_ne_top
+
 @[simp] theorem top_ne_ofFinset {n : ℕ} (s : Finset (Fin n)) : (⊤ : LeeAlgebra n) ≠ ofFinset s :=
   WithTop.top_ne_coe
+
 @[simp, grind =] theorem ofFinset_sup {n : ℕ} (s t : Finset (Fin n)) :
     ofFinset (s ∪ t) = ofFinset s ⊔ ofFinset t := rfl
+
 @[simp, grind =] theorem ofFinset_inf {n : ℕ} (s t : Finset (Fin n)) :
     ofFinset (s ∩ t) = ofFinset s ⊓ ofFinset t := rfl
 
@@ -116,11 +129,14 @@ instance instCompl (n : ℕ) : Compl (LeeAlgebra n) where
 
 theorem compl_ofFinset {n : ℕ} (s : Finset (Fin n)) :
     (ofFinset s)ᶜ = if s = ∅ then ⊤ else ofFinset sᶜ := rfl
+
 theorem compl_top (n : ℕ) : (⊤ : LeeAlgebra n)ᶜ = ⊥ := rfl
+
 theorem compl_bot (n : ℕ) : (⊥ : LeeAlgebra n)ᶜ = ⊤ := rfl
 
 @[simp] theorem compl_ofFinset_of_ne_empty {n : ℕ} {s : Finset (Fin n)} (hs : s ≠ ∅) :
     (ofFinset s)ᶜ = ofFinset sᶜ := ite_eq_right fun h ↦ absurd h hs
+
 theorem compl_singleton {n : ℕ} (i : Fin n) :
     (ofFinset ({i} : Finset (Fin n)))ᶜ = ofFinset ({i}ᶜ) :=
   compl_ofFinset_of_ne_empty (Finset.singleton_ne_empty i)
@@ -309,6 +325,7 @@ private lemma realizes_leeEquation_succ {A : Type*} [ComplPseudocomplementedLatt
 
 /-- The $n$-th Lee variety $\mathcal{P}_n$ over `pAlgLanguage`. -/
 def leeVariety (n : ℕ) : pAlgLanguage.Variety := ⟨insert (leeEquation n) pAlgVariety.equations⟩
+
 theorem leeVariety_def (n : ℕ) :
     leeVariety n = ⟨insert (leeEquation n) pAlgVariety.equations⟩ := rfl
 
@@ -320,9 +337,11 @@ theorem leeVariety_def (n : ℕ) :
 /-- The bundled model class $\mathcal{P}_n$ in universe `w` cut out by `leeVariety n`. -/
 def leeVarietyClass (n : ℕ) : Set (Bundled.{w} pAlgLanguage.Structure) :=
   {B : Bundled.{w} pAlgLanguage.Structure | (leeVariety n).Models B}
+
 theorem leeVarietyClass_def (n : ℕ) :
     leeVarietyClass.{w} n = {B : Bundled.{w} pAlgLanguage.Structure | (leeVariety n).Models B} :=
   rfl
+
 @[simp, grind =] theorem mem_leeVarietyClass_iff (n : ℕ) (B : Bundled.{w} pAlgLanguage.Structure) :
     B ∈ leeVarietyClass.{w} n ↔ (leeVariety n).Models B := Iff.rfl
 

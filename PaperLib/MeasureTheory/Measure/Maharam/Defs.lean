@@ -89,11 +89,14 @@ instance instPartialOrder : PartialOrder (SigmaSubalgebra μ) :=
 /-- Extensionality for `MeasureAlgebra.SigmaSubalgebra`. -/
 @[ext] theorem ext {B₁ B₂ : SigmaSubalgebra μ} (h : ∀ a, a ∈ B₁ ↔ a ∈ B₂) : B₁ = B₂ :=
   SetLike.ext h
+
 /-- Every $\sigma$-subalgebra contains $\top$. -/
 @[simp] theorem top_mem (B : SigmaSubalgebra μ) : (⊤ : MeasureAlgebra μ) ∈ B := B.top_mem'
+
 /-- Every $\sigma$-subalgebra is closed under Boolean complementation. -/
 theorem compl_mem {B : SigmaSubalgebra μ} {a : MeasureAlgebra μ} (ha : a ∈ B) : aᶜ ∈ B :=
   B.compl_mem' ha
+
 /-- Every $\sigma$-subalgebra contains $\bot = \top^{\mathrm{c}}$. -/
 @[simp] theorem bot_mem (B : SigmaSubalgebra μ) : (⊥ : MeasureAlgebra μ) ∈ B :=
   compl_top (α := MeasureAlgebra μ) ▸ B.compl_mem B.top_mem
@@ -130,9 +133,11 @@ theorem inf_mem {B : SigmaSubalgebra μ} {a b : MeasureAlgebra μ} (ha : a ∈ B
     a ⊓ b ∈ B := by
   rw [← compl_compl (a ⊓ b), compl_inf]
   exact B.compl_mem (B.sup_mem (B.compl_mem ha) (B.compl_mem hb))
+
 /-- Every $\sigma$-subalgebra is closed under Boolean difference. -/
 theorem sdiff_mem {B : SigmaSubalgebra μ} {a b : MeasureAlgebra μ} (ha : a ∈ B) (hb : b ∈ B) :
     a \ b ∈ B := by rw [_root_.sdiff_eq]; exact B.inf_mem ha (B.compl_mem hb)
+
 /-- Every $\sigma$-subalgebra is closed under Boolean symmetric difference. -/
 theorem symmDiff_mem {B : SigmaSubalgebra μ} {a b : MeasureAlgebra μ} (ha : a ∈ B) (hb : b ∈ B) :
     a ∆ b ∈ B := B.sup_mem (B.sdiff_mem ha hb) (B.sdiff_mem hb ha)
@@ -174,12 +179,15 @@ instance instCompleteLattice : CompleteLattice (SigmaSubalgebra μ) :=
 
 /-- Every element belongs to `⊤ : SigmaSubalgebra μ`. -/
 @[simp] theorem mem_top (a : MeasureAlgebra μ) : a ∈ (⊤ : SigmaSubalgebra μ) := mem_univ a
+
 /-- The bottom $\sigma$-subalgebra consists precisely of `⊥` and `⊤`. -/
 @[simp, grind =] theorem mem_bot_iff {a : MeasureAlgebra μ} :
     a ∈ (⊥ : SigmaSubalgebra μ) ↔ a = ⊥ ∨ a = ⊤ := Iff.rfl
+
 /-- Membership in `B₁ ⊓ B₂`. -/
 @[simp, grind =] theorem mem_inf_iff {B₁ B₂ : SigmaSubalgebra μ} {a : MeasureAlgebra μ} :
     a ∈ B₁ ⊓ B₂ ↔ a ∈ B₁ ∧ a ∈ B₂ := Iff.rfl
+
 /-- Membership in `sInf ℬ`. -/
 @[grind =] theorem mem_sInf_iff {ℬ : Set (SigmaSubalgebra μ)} {a : MeasureAlgebra μ} :
     a ∈ sInf ℬ ↔ ∀ B ∈ ℬ, a ∈ B := mem_iInter₂
@@ -189,27 +197,33 @@ end SigmaSubalgebra
 /-- The smallest $\sigma$-subalgebra of `MeasureAlgebra μ` containing `S`. -/
 def sigmaSubalgebraGenerated {μ : Measure X} (S : Set (MeasureAlgebra μ)) : SigmaSubalgebra μ :=
   sInf {B : SigmaSubalgebra μ | S ⊆ B}
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MeasureAlgebra.sigmaSubalgebraGenerated`. -/
 theorem sigmaSubalgebraGenerated_def {μ : Measure X} (S : Set (MeasureAlgebra μ)) :
     sigmaSubalgebraGenerated S = sInf {B : SigmaSubalgebra μ | S ⊆ B} := by rfl
+
 /-- `S` is contained in `sigmaSubalgebraGenerated S`. -/
 theorem subset_sigmaSubalgebraGenerated {μ : Measure X} (S : Set (MeasureAlgebra μ)) :
     S ⊆ sigmaSubalgebraGenerated S :=
   fun _ ha ↦ SigmaSubalgebra.mem_sInf_iff.mpr fun _ hB ↦ hB ha
+
 /-- Galois property: `sigmaSubalgebraGenerated S ≤ B` holds if and only if `S ⊆ B`. -/
 @[simp, grind =] theorem sigmaSubalgebraGenerated_le_iff {μ : Measure X}
     {S : Set (MeasureAlgebra μ)} {B : SigmaSubalgebra μ} :
     sigmaSubalgebraGenerated S ≤ B ↔ S ⊆ B :=
   ⟨(subset_sigmaSubalgebraGenerated S).trans,
    fun h ↦ sInf_le (s := {C : SigmaSubalgebra μ | S ⊆ C}) h⟩
+
 /-- Monotonicity of `sigmaSubalgebraGenerated`. -/
 theorem sigmaSubalgebraGenerated_mono {μ : Measure X} {S T : Set (MeasureAlgebra μ)}
     (hST : S ⊆ T) : sigmaSubalgebraGenerated S ≤ sigmaSubalgebraGenerated T :=
   sigmaSubalgebraGenerated_le_iff.mpr (hST.trans (subset_sigmaSubalgebraGenerated T))
+
 /-- The empty set generates the bottom $\sigma$-subalgebra `⊥`. -/
 @[simp] theorem sigmaSubalgebraGenerated_empty (μ : Measure X) :
     sigmaSubalgebraGenerated (∅ : Set (MeasureAlgebra μ)) = ⊥ :=
   le_bot_iff.mp (sigmaSubalgebraGenerated_le_iff.mpr (empty_subset _))
+
 /-- `Set.univ` generates the top $\sigma$-subalgebra `⊤`. -/
 @[simp] theorem sigmaSubalgebraGenerated_univ (μ : Measure X) :
     sigmaSubalgebraGenerated (Set.univ : Set (MeasureAlgebra μ)) = ⊤ :=
@@ -227,15 +241,19 @@ theorem sigmaSubalgebraGenerated_mono {μ : Measure X} {S T : Set (MeasureAlgebr
 $\sigma$-subalgebra containing `S` is `⊤`. -/
 def IsSigmaGenerating {μ : Measure X} (S : Set (MeasureAlgebra μ)) : Prop :=
   sigmaSubalgebraGenerated S = ⊤
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MeasureAlgebra.IsSigmaGenerating`. -/
 theorem isSigmaGenerating_def {μ : Measure X} (S : Set (MeasureAlgebra μ)) :
     IsSigmaGenerating S ↔ sigmaSubalgebraGenerated S = ⊤ := Iff.rfl
+
 /-- Simp characterization of `IsSigmaGenerating`. -/
 @[simp, grind =] theorem isSigmaGenerating_iff {μ : Measure X} {S : Set (MeasureAlgebra μ)} :
     IsSigmaGenerating S ↔ sigmaSubalgebraGenerated S = ⊤ := Iff.rfl
+
 /-- `Set.univ` always $\sigma$-generates `MeasureAlgebra μ`. -/
 theorem isSigmaGenerating_univ {μ : Measure X} :
     IsSigmaGenerating (Set.univ : Set (MeasureAlgebra μ)) := sigmaSubalgebraGenerated_univ μ
+
 /-- Supersets of $\sigma$-generating families are $\sigma$-generating. -/
 theorem IsSigmaGenerating.mono {μ : Measure X} {S T : Set (MeasureAlgebra μ)}
     (hS : IsSigmaGenerating S) (hST : S ⊆ T) : IsSigmaGenerating T :=
@@ -280,14 +298,17 @@ instance instNonemptyIsSigmaGeneratingSubtype (μ : Measure X) :
 $\sigma$-generating subset of `MeasureAlgebra μ`. -/
 noncomputable def maharamType (μ : Measure X) : Cardinal.{u} :=
   ⨅ (S : {S : Set (MeasureAlgebra μ) // MeasureAlgebra.IsSigmaGenerating S}), #S.1
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MeasureAlgebra.maharamType`. -/
 theorem maharamType_def (μ : Measure X) :
     maharamType μ =
       ⨅ (S : {S : Set (MeasureAlgebra μ) // MeasureAlgebra.IsSigmaGenerating S}), #S.1 := by rfl
+
 /-- Any $\sigma$-generating subset `S` bounds `maharamType μ` from above by `#S`. -/
 theorem maharamType_le_of_isSigmaGenerating {μ : Measure X} {S : Set (MeasureAlgebra μ)}
     (hS : IsSigmaGenerating S) : maharamType μ ≤ #S :=
   ciInf_le (OrderBot.bddBelow _) (⟨S, hS⟩ : {T : Set (MeasureAlgebra μ) // IsSigmaGenerating T})
+
 /-- Attainment of the Maharam type by a minimal $\sigma$-generating set `S`. -/
 theorem exists_isSigmaGenerating_card_eq_maharamType (μ : Measure X) :
     ∃ S : Set (MeasureAlgebra μ), IsSigmaGenerating S ∧ #S = maharamType μ :=
@@ -297,31 +318,38 @@ theorem exists_isSigmaGenerating_card_eq_maharamType (μ : Measure X) :
 
 /-- Normalized trace (conditional) measure $\mu_A := \mu(A)^{-1} (\mu \restriction A)$ on $A$. -/
 noncomputable def condMeasure (μ : Measure X) (A : Set X) : Measure X := (μ A)⁻¹ • μ.restrict A
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MeasureAlgebra.condMeasure`. -/
 theorem condMeasure_def (μ : Measure X) (A : Set X) :
     condMeasure μ A = (μ A)⁻¹ • μ.restrict A := by rfl
+
 /-- Evaluation of `condMeasure μ A` on a measurable set `B`. -/
 @[simp, grind =] theorem condMeasure_apply (μ : Measure X) (A : Set X) {B : Set X}
     (hB : MeasurableSet B) : condMeasure μ A B = (μ A)⁻¹ * μ (B ∩ A) := by
   rw [condMeasure_def, smul_apply, smul_eq_mul, Measure.restrict_apply hB]
+
 /-- Conditioning on a $\mu$-null set yields the zero measure. -/
 theorem condMeasure_eq_zero_of_measure_eq_zero {μ : Measure X} {A : Set X} (h0 : μ A = 0) :
     condMeasure μ A = 0 := by
   ext B hB; simp [condMeasure_apply μ A hB, measure_mono_null inter_subset_right h0]
+
 /-- Whenever $\mu(A) \ne 0$ and $\mu(A) \ne \infty$, `condMeasure μ A` is a probability measure. -/
 theorem isProbabilityMeasure_condMeasure {μ : Measure X} {A : Set X} (h0 : μ A ≠ 0)
     (htop : μ A ≠ ∞) : IsProbabilityMeasure (condMeasure μ A) :=
   ⟨by rw [condMeasure_apply μ A .univ, univ_inter, ENNReal.inv_mul_cancel h0 htop]⟩
+
 /-- For a finite measure $\mu$ and $\mu(A) \ne 0$, `condMeasure μ A` is a probability measure. -/
 theorem isProbabilityMeasure_condMeasure_of_isFiniteMeasure {μ : Measure X} [IsFiniteMeasure μ]
     {A : Set X} (h0 : μ A ≠ 0) : IsProbabilityMeasure (condMeasure μ A) :=
   isProbabilityMeasure_condMeasure h0 (measure_ne_top μ A)
+
 /-- Conditioning a finite measure on any set yields a finite measure. -/
 instance instIsFiniteMeasureCondMeasure {μ : Measure X} [IsFiniteMeasure μ] (A : Set X) :
     IsFiniteMeasure (condMeasure μ A) := by
   by_cases h0 : μ A = 0
   · rw [condMeasure_eq_zero_of_measure_eq_zero h0]; infer_instance
   · have := isProbabilityMeasure_condMeasure_of_isFiniteMeasure h0; infer_instance
+
 /-- Conditioning an atomless measure on any measurable set preserves atomlessness. -/
 theorem isAtomless_condMeasure {μ : Measure X} [IsAtomless μ] {A : Set X}
     (hA : MeasurableSet A) : IsAtomless (condMeasure μ A) := by
@@ -423,6 +451,7 @@ noncomputable def principalIdealOrderIso {μ : Measure X} {A : Set X}
     (hle : MeasureAlgebra.mk μ B hB ≤ MeasureAlgebra.mk μ A hA) :
     principalIdealOrderIso hA hAfin ⟨MeasureAlgebra.mk μ B hB, hle⟩ =
       MeasureAlgebra.mk (condMeasure μ A) B hB := by rfl
+
 /-- Inverse action of `principalIdealOrderIso` on `[C]`. -/
 @[simp, grind =] theorem principalIdealOrderIso_symm_apply_mk {μ : Measure X} {A C : Set X}
     (hA : MeasurableSet A) (hAfin : μ A ≠ ∞) (hC : MeasurableSet C) :
@@ -449,23 +478,28 @@ def IsHomogeneous (μ : Measure X) : Prop :=
   (∃ a : MeasureAlgebra μ, a ≠ ⊥) ∧
     ∀ ⦃A : Set X⦄, MeasurableSet A → μ A ≠ 0 →
       MeasureAlgebra.maharamType (MeasureAlgebra.condMeasure μ A) = MeasureAlgebra.maharamType μ
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.MeasureAlgebra.IsHomogeneous`. -/
 theorem isHomogeneous_def (μ : Measure X) :
     IsHomogeneous μ ↔ (∃ a : MeasureAlgebra μ, a ≠ ⊥) ∧
       ∀ ⦃A : Set X⦄, MeasurableSet A → μ A ≠ 0 →
         maharamType (condMeasure μ A) = maharamType μ := Iff.rfl
+
 /-- Equivalence characterization of `MeasureAlgebra.IsHomogeneous`. -/
 @[grind =] theorem isHomogeneous_iff {μ : Measure X} :
     IsHomogeneous μ ↔ (∃ a : MeasureAlgebra μ, a ≠ ⊥) ∧
       ∀ ⦃A : Set X⦄, MeasurableSet A → μ A ≠ 0 →
         maharamType (condMeasure μ A) = maharamType μ := Iff.rfl
+
 /-- Nonzero witness extracted from `MeasureAlgebra.IsHomogeneous`. -/
 theorem IsHomogeneous.exists_ne_bot {μ : Measure X} (h : IsHomogeneous μ) :
     ∃ a : MeasureAlgebra μ, a ≠ ⊥ := h.1
+
 /-- Conditional Maharam-type constancy extracted from `MeasureAlgebra.IsHomogeneous`. -/
 theorem IsHomogeneous.maharamType_condMeasure_eq {μ : Measure X} (h : IsHomogeneous μ)
     {A : Set X} (hA : MeasurableSet A) (hA0 : μ A ≠ 0) :
     maharamType (condMeasure μ A) = maharamType μ := h.2 hA hA0
+
 /-- For `[NeZero μ]`, homogeneity simplifies to constancy of `maharamType` on positive sets. -/
 theorem isHomogeneous_iff_of_neZero {μ : Measure X} [NeZero μ] :
     IsHomogeneous μ ↔
@@ -593,41 +627,52 @@ instance instOrderIsoClass :
 
 /-- Extensionality for `MeasureAlgebra.Iso`. -/
 @[ext] theorem ext {e₁ e₂ : Iso μ ν} (h : ∀ a, e₁ a = e₂ a) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- `Iso` preserves `⊤`. -/
 theorem map_top (e : Iso μ ν) : e ⊤ = ⊤ := top_unique (e.toOrderIso.symm_apply_le.mp le_top)
+
 /-- `Iso` preserves `⊥`. -/
 theorem map_bot (e : Iso μ ν) : e ⊥ = ⊥ := bot_unique (e.toOrderIso.le_symm_apply.mp bot_le)
+
 /-- `Iso` preserves binary joins. -/
 theorem map_sup (e : Iso μ ν) (a b : MeasureAlgebra μ) : e (a ⊔ b) = e a ⊔ e b :=
   le_antisymm (e.toOrderIso.le_symm_apply.mp (sup_le (e.toOrderIso.le_symm_apply.mpr le_sup_left)
     (e.toOrderIso.le_symm_apply.mpr le_sup_right)))
     (sup_le (e.toOrderIso.monotone le_sup_left) (e.toOrderIso.monotone le_sup_right))
+
 /-- `Iso` preserves binary meets. -/
 theorem map_inf (e : Iso μ ν) (a b : MeasureAlgebra μ) : e (a ⊓ b) = e a ⊓ e b :=
   le_antisymm (le_inf (e.toOrderIso.monotone inf_le_left) (e.toOrderIso.monotone inf_le_right))
     (e.toOrderIso.symm_apply_le.mp (le_inf (e.toOrderIso.symm_apply_le.mpr inf_le_left)
       (e.toOrderIso.symm_apply_le.mpr inf_le_right)))
+
 /-- `Iso` preserves Boolean complements. -/
 theorem map_compl (e : Iso μ ν) (a : MeasureAlgebra μ) : e aᶜ = (e a)ᶜ := map_compl' e.toOrderIso a
+
 /-- `Iso` preserves Boolean difference. -/
 theorem map_sdiff (e : Iso μ ν) (a b : MeasureAlgebra μ) : e (a \ b) = e a \ e b := by
   rw [_root_.sdiff_eq, _root_.sdiff_eq, e.map_inf, e.map_compl]
+
 /-- `Iso` preserves Boolean symmetric difference. -/
 @[grind =] theorem map_symmDiff (e : Iso μ ν) (a b : MeasureAlgebra μ) :
     e (a ∆ b) = e a ∆ e b := _root_.map_symmDiff e a b
+
 /-- `Iso` commutes with countable suprema `cSup`. -/
 @[simp, grind =] theorem map_cSup (e : Iso μ ν) {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) :
     e (MeasureAlgebra.cSup f) = MeasureAlgebra.cSup (fun i ↦ e (f i)) :=
   orderIso_map_cSup e.toRelIso f
+
 /-- `Iso` commutes with countable infima `cInf`. -/
 @[simp, grind =] theorem map_cInf (e : Iso μ ν) {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) :
     e (MeasureAlgebra.cInf f) = MeasureAlgebra.cInf (fun i ↦ e (f i)) :=
   orderIso_map_cInf e.toRelIso f
+
 /-- `Iso` preserves the measure valuation `MeasureAlgebra.measure`. -/
 @[simp, grind =] theorem map_measure (e : Iso μ ν) (a : MeasureAlgebra μ) :
     (e a).measure = a.measure := e.map_measure' a
+
 /-- `Iso` preserves `dist` on finite measure algebras. -/
 @[simp, grind =] theorem dist_map [IsFiniteMeasure μ] [IsFiniteMeasure ν] (e : Iso μ ν)
     (a b : MeasureAlgebra μ) : dist (e a) (e b) = dist a b := by
@@ -635,15 +680,19 @@ theorem map_sdiff (e : Iso μ ν) (a b : MeasureAlgebra μ) : e (a \ b) = e a \ 
 
 /-- Identity measure algebra isomorphism. -/
 def refl (μ : Measure X) : Iso μ μ := ⟨OrderIso.refl (MeasureAlgebra μ), fun _ ↦ rfl⟩
+
 /-- Evaluation of `Iso.refl`. -/
 @[simp, grind =] theorem refl_apply (a : MeasureAlgebra μ) : Iso.refl μ a = a := by rfl
+
 /-- Inverse of a measure algebra isomorphism. -/
 def symm (e : Iso μ ν) : Iso ν μ :=
   ⟨e.toRelIso.symm, fun b ↦ (e.map_measure (e.toRelIso.symm b)).symm.trans
     (congrArg MeasureAlgebra.measure (e.toRelIso.apply_symm_apply b))⟩
+
 /-- Left inverse law for `Iso.symm`. -/
 @[simp, grind =] theorem symm_apply_apply (e : Iso μ ν) (a : MeasureAlgebra μ) :
     e.symm (e a) = a := e.toRelIso.symm_apply_apply a
+
 /-- Right inverse law for `Iso.symm`. -/
 @[simp, grind =] theorem apply_symm_apply (e : Iso μ ν) (b : MeasureAlgebra ν) :
     e (e.symm b) = b := e.toRelIso.apply_symm_apply b
@@ -750,11 +799,13 @@ def trans {X : Type u} {Y : Type v} {W : Type w}
     [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace W]
     {μ : Measure X} {ν : Measure Y} {κ : Measure W} (e₁ : Iso μ ν) (e₂ : Iso ν κ) : Iso μ κ :=
   ⟨e₁.toRelIso.trans e₂.toRelIso, fun a ↦ (e₂.map_measure (e₁ a)).trans (e₁.map_measure a)⟩
+
 /-- Evaluation of `Iso.trans`. -/
 @[simp, grind =] theorem trans_apply {X : Type u} {Y : Type v} {W : Type w}
     [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace W]
     {μ : Measure X} {ν : Measure Y} {κ : Measure W} (e₁ : Iso μ ν) (e₂ : Iso ν κ)
     (a : MeasureAlgebra μ) : e₁.trans e₂ a = e₂ (e₁ a) := by rfl
+
 /-- Same-universe invariance of `maharamType` under `MeasureAlgebra.Iso`. -/
 theorem maharamType_eq {X Y : Type u} [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} {ν : Measure Y} (e : Iso μ ν) : maharamType μ = maharamType ν :=

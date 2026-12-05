@@ -147,20 +147,26 @@ private def tensorStar (hS : PaperLib.Submodule.IsOperatorSystem S) : (S ⊗[ℂ
 
 private lemma tensorStar_tmul (hS : PaperLib.Submodule.IsOperatorSystem S) (s : S) (b : B) :
     tensorStar hS (s ⊗ₜ[ℂ] b) = (⟨star (s : A), hS.star_mem s.2⟩ : S) ⊗ₜ[ℂ] star b := rfl
+
 private lemma tensorStar_zero (hS : PaperLib.Submodule.IsOperatorSystem S) :
     tensorStar hS (0 : S ⊗[ℂ] B) = 0 := congrArg ConjVec.val (map_zero _)
+
 private lemma tensorStar_add (hS : PaperLib.Submodule.IsOperatorSystem S) (x y : S ⊗[ℂ] B) :
     tensorStar hS (x + y) = tensorStar hS x + tensorStar hS y :=
       congrArg ConjVec.val (map_add _ x y)
+
 private lemma tensorStar_smul (hS : PaperLib.Submodule.IsOperatorSystem S) (c : ℂ) (x : S ⊗[ℂ] B) :
     tensorStar hS (c • x) = star c • tensorStar hS x := congrArg ConjVec.val (map_smul _ c x)
+
 private lemma tensorStar_neg (hS : PaperLib.Submodule.IsOperatorSystem S) (x : S ⊗[ℂ] B) :
     tensorStar hS (-x) = -tensorStar hS x := by
   rw [← neg_one_smul ℂ x, tensorStar_smul, star_neg, star_one]
   exact neg_one_smul ℂ (tensorStar hS x)
+
 private lemma tensorStar_sub (hS : PaperLib.Submodule.IsOperatorSystem S) (x y : S ⊗[ℂ] B) :
     tensorStar hS (x - y) = tensorStar hS x - tensorStar hS y := by
   rw [sub_eq_add_neg, tensorStar_add, tensorStar_neg, sub_eq_add_neg]
+
 private lemma tensorStar_sum {ι : Type*} (hS : PaperLib.Submodule.IsOperatorSystem S) (t : Finset ι)
     (f : ι → S ⊗[ℂ] B) :
     tensorStar hS (∑ i ∈ t, f i) = ∑ i ∈ t, tensorStar hS (f i) := by
@@ -168,6 +174,7 @@ private lemma tensorStar_sum {ι : Type*} (hS : PaperLib.Submodule.IsOperatorSys
   induction t using Finset.induction_on with
   | empty => simp [tensorStar_zero]
   | insert a t ha ih => rw [Finset.sum_insert ha, tensorStar_add, ih, Finset.sum_insert ha]
+
 private lemma tensorStar_involutive (hS : PaperLib.Submodule.IsOperatorSystem S) (z : S ⊗[ℂ] B) :
     tensorStar hS (tensorStar hS z) = z := by
   induction z using TensorProduct.inductionOn with
@@ -181,26 +188,33 @@ private lemma tensorStar_involutive (hS : PaperLib.Submodule.IsOperatorSystem S)
 private def matStar (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ}
     (X : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B) :=
   CStarMatrix.ofMatrix (Matrix.of fun i j ↦ tensorStar hS (X j i))
+
 private lemma matStar_apply (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ}
     (X : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) (i j : Fin n) :
     matStar hS X i j = tensorStar hS (X j i) := rfl
+
 private lemma matStar_zero (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ} :
     matStar hS (0 : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) = 0 := by
   ext i j; simp [matStar_apply, tensorStar_zero]
+
 private lemma matStar_add (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ}
     (X Y : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) :
     matStar hS (X + Y) = matStar hS X + matStar hS Y := by
       ext i j; simp [matStar_apply, tensorStar_add]
+
 private lemma matStar_smul (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ} (c : ℂ)
     (X : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) :
     matStar hS (c • X) = star c • matStar hS X := by ext i j; simp [matStar_apply, tensorStar_smul]
+
 private lemma matStar_sub (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ}
     (X Y : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) :
     matStar hS (X - Y) = matStar hS X - matStar hS Y := by
       ext i j; simp [matStar_apply, tensorStar_sub]
+
 private lemma matStar_involutive (hS : PaperLib.Submodule.IsOperatorSystem S) {n : ℕ}
     (X : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) :
     matStar hS (matStar hS X) = X := by ext i j; simp [matStar_apply, tensorStar_involutive]
+
 private lemma matStar_opSysTensorUnit (hS : PaperLib.Submodule.IsOperatorSystem S) (n : ℕ) :
     matStar hS (opSysTensorUnit S hS B n) = opSysTensorUnit S hS B n := by
   ext i j; rw [matStar_apply, opSysTensorUnit_apply, opSysTensorUnit_apply]

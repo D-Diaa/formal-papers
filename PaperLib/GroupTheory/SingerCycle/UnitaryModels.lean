@@ -32,6 +32,7 @@ namespace SingerCycle
 
 private lemma ringEquiv_mul_apply {R : Type*} [Ring R] (e₁ e₂ : R ≃+* R) (x : R) :
     (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 private lemma fin_eq_of_pow_eq {G : Type*} [Group G] {φ : G} {n : ℕ} (hord : orderOf φ = n)
     {i j : Fin n} (heq : φ ^ i.1 = φ ^ j.1) : i = j := Fin.ext <| by
   have hdvd : (orderOf φ : ℤ) ∣ (i.1 : ℤ) - j.1 := orderOf_dvd_iff_zpow_eq_one.mpr <| by
@@ -54,6 +55,7 @@ def oddUnitarySingerUnit : Subgroup Lˣ where
   inv_mem' {a} ha := by
     change ((a⁻¹ : Lˣ) : L) ^ _ = 1; change (a : L) ^ _ = 1 at ha
     rw [Units.val_inv_eq_inv_val, inv_pow, ha, inv_one]
+
 @[simp, grind =]
 theorem mem_oddUnitarySingerUnit_iff {a : Lˣ} :
     a ∈ oddUnitarySingerUnit E L ↔
@@ -72,10 +74,12 @@ private lemma odd_qFrob_algebraMap (hn : Odd (Module.finrank E L)) (c : E) :
   | succ k ih =>
     rw [show 2 * (k + 1) + 1 = 2 + (2 * k + 1) by ring, pow_add, ringEquiv_mul_apply, ih, sq,
       ringEquiv_mul_apply, qFrobEquiv_algebraMap, qFrobEquiv_algebraMap, star_star]
+
 private lemma odd_qFrob_involutive (x : L) :
     (qFrobEquiv E L ^ Module.finrank E L) ((qFrobEquiv E L ^ Module.finrank E L) x) = x := by
   rw [← ringEquiv_mul_apply, ← pow_add, ← two_mul, qFrobEquiv_pow_apply, ← natCard_L_eq E L]
   let _ := Fintype.ofFinite L; rw [Nat.card_eq_fintype_card]; exact FiniteField.pow_card x
+
 private lemma odd_trace_qFrob (hn : Odd (Module.finrank E L)) (x : L) :
     Algebra.trace E L ((qFrobEquiv E L ^ Module.finrank E L) x) = star (Algebra.trace E L x) := by
   obtain ⟨k, hk⟩ := hn; rw [hk]; clear hk
@@ -104,12 +108,14 @@ theorem oddUnitaryForm_apply (hn : Odd (Module.finrank E L)) (u v : L) :
       Algebra.trace E L (u * v ^ (Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)) ^
         Module.finrank E L)) := by
   simp only [oddUnitaryForm, LinearMap.coe_mk, AddHom.coe_mk, qFrobEquiv_pow_apply]
+
 /-- `oddUnitaryForm E L hn` is Hermitian-symmetric. -/
 theorem oddUnitaryForm_isSymm (hn : Odd (Module.finrank E L)) :
     (oddUnitaryForm E L hn).flip.IsSymm := ⟨fun u v ↦ by
   simp only [LinearMap.flip_apply, starRingEnd_apply, oddUnitaryForm_apply,
     ← qFrobEquiv_pow_apply E L]
   rw [← odd_trace_qFrob E L hn, map_mul, odd_qFrob_involutive E L u, mul_comm]⟩
+
 /-- `oddUnitaryForm E L hn` is left-separating. -/
 theorem oddUnitaryForm_separatingLeft (hn : Odd (Module.finrank E L)) :
     (oddUnitaryForm E L hn).SeparatingLeft := fun u hu ↦ by
@@ -119,6 +125,7 @@ theorem oddUnitaryForm_separatingLeft (hn : Odd (Module.finrank E L)) :
   rw [oddUnitaryForm_apply, ← qFrobEquiv_pow_apply E L, odd_qFrob_involutive E L,
     mul_inv_cancel_left₀ hu0, hw] at hv
   exact one_ne_zero hv
+
 /-- `oddUnitaryForm E L hn` is nondegenerate. -/
 theorem oddUnitaryForm_nondegenerate (hn : Odd (Module.finrank E L)) :
     (oddUnitaryForm E L hn).Nondegenerate :=
@@ -180,10 +187,12 @@ noncomputable def oddUnitarySingerHom (hn : Odd (Module.finrank E L)) :
             ((a.1 : L) * (a.1 : L) ^ qn) * (u * v ^ qn) by ring, ha, one_mul]⟩
   map_one' := by ext v; simp
   map_mul' _ _ := by ext v; simp [mul_assoc]
+
 @[simp, grind =]
 theorem oddUnitarySingerHom_apply (hn : Odd (Module.finrank E L))
     (a : oddUnitarySingerUnit E L) (v : L) :
     (oddUnitarySingerHom E L hn a).1 v = (a.1 : L) * v := rfl
+
 /-- `oddUnitarySingerHom E L hn` is injective. -/
 theorem oddUnitarySingerHom_injective (hn : Odd (Module.finrank E L)) :
     Function.Injective (oddUnitarySingerHom E L hn) := fun _ _ h ↦
@@ -193,8 +202,10 @@ theorem oddUnitarySingerHom_injective (hn : Odd (Module.finrank E L)) :
 noncomputable def oddUnitarySinger (hn : Odd (Module.finrank E L)) :
     Subgroup (hermitianUnitarySubgroup (oddUnitaryForm E L hn)) :=
   (oddUnitarySingerHom E L hn).range
+
 lemma oddUnitarySinger_def (hn : Odd (Module.finrank E L)) :
     oddUnitarySinger E L hn = (oddUnitarySingerHom E L hn).range := rfl
+
 @[simp, grind =]
 theorem mem_oddUnitarySinger_iff {hn : Odd (Module.finrank E L)}
     {g : hermitianUnitarySubgroup (oddUnitaryForm E L hn)} :
@@ -238,11 +249,13 @@ noncomputable def oddUnitaryFrob (hn : Odd (Module.finrank E L)) :
       AlgEquiv.toLinearEquiv_apply, qSqFrobAlgEquiv_apply, qSqFrobAlgEquiv_apply, ← pow_mul,
       mul_comm (Nat.card _ ^ 2), pow_mul, ← mul_pow, ← qFrobEquiv_pow_apply E L 2, pow_two,
       ringEquiv_mul_apply, trace_qFrobEquiv, trace_qFrobEquiv, star_star]⟩
+
 @[simp, grind =]
 theorem oddUnitaryFrob_apply (hn : Odd (Module.finrank E L)) (v : L) :
     (oddUnitaryFrob E L hn).1 v =
       v ^ (Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)) ^ 2) :=
   qSqFrobAlgEquiv_apply E L v
+
 theorem oddUnitaryFrob_pow_apply (hn : Odd (Module.finrank E L)) (k : ℕ) (v : L) :
     ((oddUnitaryFrob E L hn).1 ^ k) v =
       v ^ (Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)) ^ (2 * k)) := by
@@ -288,6 +301,7 @@ private lemma oddUnitaryFrob_pow_mul_singer (hn : Odd (Module.finrank E L)) (s :
 noncomputable def oddUnitarySingerNormalizer (hn : Odd (Module.finrank E L)) :
     Subgroup (hermitianUnitarySubgroup (oddUnitaryForm E L hn)) :=
   oddUnitarySinger E L hn ⊔ Subgroup.zpowers (oddUnitaryFrob E L hn)
+
 lemma oddUnitarySingerNormalizer_def (hn : Odd (Module.finrank E L)) :
     oddUnitarySingerNormalizer E L hn =
       oddUnitarySinger E L hn ⊔ Subgroup.zpowers (oddUnitaryFrob E L hn) := rfl
@@ -451,18 +465,24 @@ variable {E L : Type*}
 
 /-- Additive commutative monoid structure transported from `L`. -/
 instance [AddCommMonoid L] : AddCommMonoid (ConjSpace E L) := inferInstanceAs (AddCommMonoid L)
+
 /-- Additive commutative group structure transported from `L`. -/
 instance [AddCommGroup L] : AddCommGroup (ConjSpace E L) := inferInstanceAs (AddCommGroup L)
+
 /-- Finiteness transported from `L`. -/
 instance [Finite L] : Finite (ConjSpace E L) := inferInstanceAs (Finite L)
+
 /-- The canonical additive equivalence `L ≃+ ConjSpace E L`. -/
 def toConj (E L : Type*) [AddCommMonoid L] : L ≃+ ConjSpace E L := AddEquiv.refl L
+
 /-- Star-twisted scalar multiplication `c • v := toConj ((star c) • toConj.symm v)`. -/
 instance [Star E] [AddCommMonoid L] [SMul E L] : SMul E (ConjSpace E L) :=
   ⟨fun c v ↦ toConj E L ((star c) • (toConj E L).symm v)⟩
+
 @[simp, grind =]
 theorem symm_toConj_smul [Star E] [AddCommMonoid L] [SMul E L] (c : E) (x : ConjSpace E L) :
     (toConj E L).symm (c • x) = star c • (toConj E L).symm x := rfl
+
 @[simp, grind =]
 theorem toConj_smul [InvolutiveStar E] [AddCommMonoid L] [SMul E L] (c : E) (x : L) :
     toConj E L (c • x) = star c • toConj E L x :=
@@ -494,14 +514,17 @@ noncomputable def basisOfBasis {ι : Type*} [Fintype ι] [Field E] [StarRing E]
           _ = _ := by rw [map_sum]; exact Finset.sum_congr rfl fun i _ ↦ toConj_smul _ _
       rw [hx]; exact Submodule.sum_mem _ fun i _ ↦
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
+
 @[simp]
 theorem basisOfBasis_apply {ι : Type*} [Fintype ι] [Field E] [StarRing E]
     [AddCommGroup L] [Module E L] (b : Module.Basis ι E L) (i : ι) :
     basisOfBasis b i = toConj E L (b i) := Module.Basis.mk_apply _ _ i
+
 /-- Finite-dimensionality of `ConjSpace E L` inherited from `L`. -/
 instance [Field E] [StarRing E] [AddCommGroup L] [Module E L] [FiniteDimensional E L] :
     FiniteDimensional E (ConjSpace E L) :=
   Module.Finite.of_basis (basisOfBasis (Module.finBasis E L))
+
 @[simp]
 theorem finrank_eq [Field E] [StarRing E] [AddCommGroup L] [Module E L] [FiniteDimensional E L] :
     Module.finrank E (ConjSpace E L) = Module.finrank E L := by
@@ -529,6 +552,7 @@ noncomputable def evenUnitaryForm :
     ext v; simp only [Prod.smul_fst, Prod.smul_snd, ConjSpace.symm_toConj_smul, LinearMap.coe_mk,
       AddHom.coe_mk, LinearMap.smul_apply, smul_mul_assoc, mul_smul_comm, map_smul, smul_eq_mul,
       star_mul', star_star, RingHom.id_apply]; ring
+
 @[simp, grind =]
 theorem evenUnitaryForm_apply (u v : L × ConjSpace E L) :
     evenUnitaryForm E L u v = Algebra.trace E L (u.1 * (ConjSpace.toConj E L).symm v.2) +
@@ -568,11 +592,13 @@ noncomputable def evenUnitarySingerHom :
     · simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Units.val_mul, mul_inv_rev,
         Subgroup.coe_mul, mul_apply_eq_comp, AddEquiv.symm_apply_apply]
       congr 1; ring
+
 @[simp, grind =]
 theorem evenUnitarySingerHom_apply (a : Lˣ) (u : L × ConjSpace E L) :
     (evenUnitarySingerHom E L a).1 u =
       ((a : L) * u.1,
         ConjSpace.toConj E L (((a⁻¹ : Lˣ) : L) * (ConjSpace.toConj E L).symm u.2)) := rfl
+
 /-- `evenUnitarySingerHom E L` is injective. -/
 theorem evenUnitarySingerHom_injective : Function.Injective (evenUnitarySingerHom E L) :=
   fun _ _ h ↦ Units.ext (by
@@ -581,7 +607,9 @@ theorem evenUnitarySingerHom_injective : Function.Injective (evenUnitarySingerHo
 /-- The even-degree unitary Singer cycle `Sin_{2m}^-(q)`. -/
 noncomputable def evenUnitarySinger : Subgroup (hermitianUnitarySubgroup (evenUnitaryForm E L)) :=
   (evenUnitarySingerHom E L).range
+
 lemma evenUnitarySinger_def : evenUnitarySinger E L = (evenUnitarySingerHom E L).range := rfl
+
 @[simp, grind =]
 theorem mem_evenUnitarySinger_iff {g : hermitianUnitarySubgroup (evenUnitaryForm E L)} :
     g ∈ evenUnitarySinger E L ↔ ∃ a : Lˣ, evenUnitarySingerHom E L a = g := Iff.rfl
@@ -615,6 +643,7 @@ theorem evenUnitaryForm_separatingLeft [Finite L] : (evenUnitaryForm E L).Separa
     by_contra h0; have h := hu (w * ((ConjSpace.toConj E L).symm u.2)⁻¹, 0)
     simp [mul_assoc, inv_mul_cancel₀ h0, hw] at h
   exact Prod.ext hu1 ((ConjSpace.toConj E L).symm.injective (by simpa using hu2))
+
 /-- `evenUnitaryForm E L` is nondegenerate for finite `L`. -/
 theorem evenUnitaryForm_nondegenerate [Finite L] : (evenUnitaryForm E L).Nondegenerate :=
   ⟨evenUnitaryForm_separatingLeft E L, fun v hv ↦ evenUnitaryForm_separatingLeft E L v
@@ -650,12 +679,14 @@ noncomputable def evenUnitaryFrob : hermitianUnitarySubgroup (evenUnitaryForm E 
       simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, evenUnitaryForm_apply,
         AddEquiv.symm_apply_apply, ← map_mul, trace_qFrobEquiv, star_star]
       rw [mul_comm v.1, mul_comm u.1, add_comm]⟩
+
 @[simp, grind =]
 theorem evenUnitaryFrob_apply (u : L × ConjSpace E L) :
     (evenUnitaryFrob E L).1 u =
       (((ConjSpace.toConj E L).symm u.2) ^ Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)),
         ConjSpace.toConj E L (u.1 ^ Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)))) :=
   Prod.ext (qFrobEquiv_apply E L _) (congrArg (ConjSpace.toConj E L) (qFrobEquiv_apply E L _))
+
 theorem evenUnitaryFrob_pow_two_mul_apply (k : ℕ) (u : L × ConjSpace E L) :
     ((evenUnitaryFrob E L).1 ^ (2 * k)) u =
       (u.1 ^ (Nat.card ((starRingEnd E).eqLocusField (RingHom.id E)) ^ (2 * k)),
@@ -668,6 +699,7 @@ theorem evenUnitaryFrob_pow_two_mul_apply (k : ℕ) (u : L × ConjSpace E L) :
       mul_apply_eq_comp, ih]
     simp only [evenUnitaryFrob_apply, AddEquiv.symm_apply_apply, ← pow_mul]
     exact Prod.ext (by rw [← pow_succ, ← pow_succ]) (congrArg _ (by rw [← pow_succ, ← pow_succ]))
+
 theorem evenUnitaryFrob_pow_two_mul_add_one_apply (k : ℕ) (u : L × ConjSpace E L) :
     ((evenUnitaryFrob E L).1 ^ (2 * k + 1)) u =
       (((ConjSpace.toConj E L).symm u.2) ^
@@ -741,6 +773,7 @@ private lemma evenUnitaryFrob_pow_mul_singer (s : ℕ) (a : Lˣ) :
 noncomputable def evenUnitarySingerNormalizer :
     Subgroup (hermitianUnitarySubgroup (evenUnitaryForm E L)) :=
   evenUnitarySinger E L ⊔ Subgroup.zpowers (evenUnitaryFrob E L)
+
 lemma evenUnitarySingerNormalizer_def :
     evenUnitarySingerNormalizer E L =
       evenUnitarySinger E L ⊔ Subgroup.zpowers (evenUnitaryFrob E L) := rfl

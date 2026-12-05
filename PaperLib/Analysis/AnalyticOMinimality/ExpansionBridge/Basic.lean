@@ -41,9 +41,11 @@ namespace Real.OMinimalStructure
 definable on `Fin n → ℝ` in `D`. -/
 def IsExpansion (D : Real.OMinimalStructure) (F : Real.FunctionFamily) : Prop :=
   ∀ {n : ℕ} {f : (Fin n → ℝ) → ℝ}, f ∈ F n → D.IsDefinableFun Set.univ f
+
 lemma isExpansion_def (D : Real.OMinimalStructure) (F : Real.FunctionFamily) :
     D.IsExpansion F =
       (∀ {n : ℕ} {f : (Fin n → ℝ) → ℝ}, f ∈ F n → D.IsDefinableFun Set.univ f) := rfl
+
 @[simp, grind =] lemma isExpansion_iff {D : Real.OMinimalStructure} {F : Real.FunctionFamily} :
     D.IsExpansion F ↔
       ∀ {n : ℕ} {f : (Fin n → ℝ) → ℝ}, f ∈ F n → D.IsDefinableFun Set.univ f := Iff.rfl
@@ -155,6 +157,7 @@ def toOMinimalStructureOfRealExpansion {F : Real.FunctionFamily}
     {F : Real.FunctionFamily} (h : (realExpansion F).IsOMinimal ℝ) {n : ℕ} {S : Set (Fin n → ℝ)} :
     S ∈ (toOMinimalStructureOfRealExpansion h).definableSets n ↔
       (Set.univ : Set ℝ).Definable (realExpansion F) S := Iff.rfl
+
 lemma toOMinimalStructureOfRealExpansion_isDefinable_iff {F : Real.FunctionFamily}
     (h : (realExpansion F).IsOMinimal ℝ) {n : ℕ} {S : Set (Fin n → ℝ)} :
     (toOMinimalStructureOfRealExpansion h).IsDefinable S ↔

@@ -64,9 +64,11 @@ theorem closedNewtonCotesRule_three :
 theorem weightNorm_closedNewtonCotesRule_three :
     (closedNewtonCotesRule 3).weightNorm = 1 := by
   rw [closedNewtonCotesRule_three, UnitRule.weightNorm_apply, Fin.sum_univ_four]; norm_num
+
 /-- All four weights of the closed Newton–Cotes (`Simpson 3/8`) rule are strictly positive. -/
 theorem isPositive_closedNewtonCotesRule_three : (closedNewtonCotesRule 3).IsPositive := by
   rw [closedNewtonCotesRule_three, UnitRule.isPositive_iff]; intro j; fin_cases j <;> norm_num
+
 /-- Sharpness of cubic exactness for `closedNewtonCotesRule 3`: not exact of degree `4`. -/
 theorem not_isExactOfDegree_four_closedNewtonCotesRule_three :
     ¬ (closedNewtonCotesRule 3).IsExactOfDegree 4 := by
@@ -124,40 +126,60 @@ lemma kuttaThreeEighths_def : kuttaThreeEighths =
 @[simp, grind =] lemma kuttaThreeEighths_matrix_of_le {i j : Fin 4} (hij : i ≤ j) :
     kuttaThreeEighths.matrix i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [kuttaThreeEighths]
+
 @[simp] lemma kuttaThreeEighths_matrix_one_zero : kuttaThreeEighths.matrix 1 0 = 1 / 3 := by rfl
+
 @[simp] lemma kuttaThreeEighths_matrix_two_zero : kuttaThreeEighths.matrix 2 0 = -1 / 3 := by rfl
+
 @[simp] lemma kuttaThreeEighths_matrix_two_one : kuttaThreeEighths.matrix 2 1 = 1 := by rfl
+
 @[simp] lemma kuttaThreeEighths_matrix_three_zero : kuttaThreeEighths.matrix 3 0 = 1 := by rfl
+
 @[simp] lemma kuttaThreeEighths_matrix_three_one : kuttaThreeEighths.matrix 3 1 = -1 := by rfl
+
 @[simp] lemma kuttaThreeEighths_matrix_three_two : kuttaThreeEighths.matrix 3 2 = 1 := by rfl
+
 @[simp] lemma kuttaThreeEighths_weights_zero : kuttaThreeEighths.weights 0 = 1 / 8 := by rfl
+
 @[simp] lemma kuttaThreeEighths_weights_one : kuttaThreeEighths.weights 1 = 3 / 8 := by rfl
+
 @[simp] lemma kuttaThreeEighths_weights_two : kuttaThreeEighths.weights 2 = 3 / 8 := by rfl
+
 @[simp] lemma kuttaThreeEighths_weights_three : kuttaThreeEighths.weights 3 = 1 / 8 := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighths_nodes_zero : kuttaThreeEighths.nodes 0 = 0 := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighths_nodes_one : kuttaThreeEighths.nodes 1 = 1 / 3 := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighths_nodes_two : kuttaThreeEighths.nodes 2 = 2 / 3 := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighths_nodes_three : kuttaThreeEighths.nodes 3 = 1 := by rfl
 
 /-- The `ℓ¹` weight norm of `kuttaThreeEighths` is `1`. -/
 @[simp, grind =] theorem kuttaThreeEighths_weightNorm : kuttaThreeEighths.weightNorm = 1 := by
   rw [weightNorm_def, Fin.sum_univ_four]; norm_num
+
 /-- Kutta's `3/8`-rule Butcher tableau is strictly lower-triangular (explicit). -/
 theorem kuttaThreeEighths_isExplicit : kuttaThreeEighths.IsExplicit :=
   fun _ _ hij ↦ kuttaThreeEighths_matrix_of_le hij
+
 /-- Kutta's `3/8`-rule Butcher tableau is node-consistent (`c_i = ∑_j a_{ij}`). -/
 theorem kuttaThreeEighths_isNodeConsistent : kuttaThreeEighths.IsNodeConsistent := by
   rw [isNodeConsistent_iff]; intro i; fin_cases i <;> simp [Fin.sum_univ_four]; norm_num
+
 /-- Kutta's `3/8`-rule Butcher tableau satisfies the order-1 condition `∑_i b_i = 1`. -/
 theorem kuttaThreeEighths_isOrderOne : kuttaThreeEighths.IsOrderOne := by
   rw [isOrderOne_iff, Fin.sum_univ_four]; norm_num
+
 /-- Kutta's `3/8`-rule Butcher tableau satisfies the classical order-2 conditions. -/
 theorem kuttaThreeEighths_isOrderTwo : kuttaThreeEighths.IsOrderTwo := by
   rw [isOrderTwo_iff]; refine ⟨kuttaThreeEighths_isOrderOne, ?_⟩; rw [Fin.sum_univ_four]; norm_num
+
 /-- Kutta's `3/8`-rule Butcher tableau satisfies the classical order-3 conditions. -/
 theorem kuttaThreeEighths_isOrderThree : kuttaThreeEighths.IsOrderThree := by
   rw [isOrderThree_iff]; refine ⟨kuttaThreeEighths_isOrderTwo, ?_, ?_⟩ <;>
     simp [Fin.sum_univ_four] <;> norm_num
+
 /-- Kutta's `3/8` tableau satisfies all eight classical order-4 rooted-tree conditions. -/
 theorem kuttaThreeEighths_isOrderFour : kuttaThreeEighths.IsOrderFour := by
   rw [isOrderFour_iff]; refine ⟨kuttaThreeEighths_isOrderThree, ?_, ?_, ?_, ?_⟩ <;>
@@ -167,8 +189,10 @@ section ExplicitStepAlgebraic
 
 /-- First stage derivative `k₁ = f t₀ y₀` of Kutta's `3/8` rule. -/
 def kuttaThreeEighthsStage1 {E : Type*} (f : ℝ → E → E) (t₀ : ℝ) (y₀ : E) : E := f t₀ y₀
+
 lemma kuttaThreeEighthsStage1_def {E : Type*} (f : ℝ → E → E) :
     kuttaThreeEighthsStage1 f = f := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsStage1_apply {E : Type*} (f : ℝ → E → E) (t₀ : ℝ)
     (y₀ : E) : kuttaThreeEighthsStage1 f t₀ y₀ = f t₀ y₀ := by rfl
 
@@ -177,8 +201,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Second stage derivative `k₂ = f (t₀ + h / 3) (y₀ + (h / 3) • k₁)` of Kutta's `3/8` rule. -/
 noncomputable def kuttaThreeEighthsStage2 (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   f (t₀ + h / 3) (y₀ + (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀)
+
 lemma kuttaThreeEighthsStage2_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaThreeEighthsStage2 f t₀ h =
     fun y₀ ↦ f (t₀ + h / 3) (y₀ + (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀) := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsStage2_apply (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     kuttaThreeEighthsStage2 f t₀ h y₀ =
       f (t₀ + h / 3) (y₀ + (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀) := by rfl
@@ -187,9 +213,11 @@ lemma kuttaThreeEighthsStage2_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaTh
 noncomputable def kuttaThreeEighthsStage3 (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   f (t₀ + 2 * h / 3)
     (y₀ - (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀ + h • kuttaThreeEighthsStage2 f t₀ h y₀)
+
 lemma kuttaThreeEighthsStage3_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaThreeEighthsStage3 f t₀ h =
     fun y₀ ↦ f (t₀ + 2 * h / 3) (y₀ - (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀ +
       h • kuttaThreeEighthsStage2 f t₀ h y₀) := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsStage3_apply (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     kuttaThreeEighthsStage3 f t₀ h y₀ = f (t₀ + 2 * h / 3)
       (y₀ - (h / 3) • kuttaThreeEighthsStage1 f t₀ y₀ +
@@ -199,9 +227,11 @@ lemma kuttaThreeEighthsStage3_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaTh
 noncomputable def kuttaThreeEighthsStage4 (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   f (t₀ + h) (y₀ + h • kuttaThreeEighthsStage1 f t₀ y₀ -
     h • kuttaThreeEighthsStage2 f t₀ h y₀ + h • kuttaThreeEighthsStage3 f t₀ h y₀)
+
 lemma kuttaThreeEighthsStage4_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaThreeEighthsStage4 f t₀ h =
     fun y₀ ↦ f (t₀ + h) (y₀ + h • kuttaThreeEighthsStage1 f t₀ y₀ -
       h • kuttaThreeEighthsStage2 f t₀ h y₀ + h • kuttaThreeEighthsStage3 f t₀ h y₀) := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsStage4_apply (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     kuttaThreeEighthsStage4 f t₀ h y₀ = f (t₀ + h) (y₀ + h • kuttaThreeEighthsStage1 f t₀ y₀ -
       h • kuttaThreeEighthsStage2 f t₀ h y₀ + h • kuttaThreeEighthsStage3 f t₀ h y₀) := by rfl
@@ -210,10 +240,12 @@ lemma kuttaThreeEighthsStage4_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaTh
 noncomputable def kuttaThreeEighthsIncrement (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   (1 / 8 : ℝ) • (kuttaThreeEighthsStage1 f t₀ y₀ + (3 : ℝ) • kuttaThreeEighthsStage2 f t₀ h y₀ +
     (3 : ℝ) • kuttaThreeEighthsStage3 f t₀ h y₀ + kuttaThreeEighthsStage4 f t₀ h y₀)
+
 lemma kuttaThreeEighthsIncrement_def (f : ℝ → E → E) (t₀ h : ℝ) :
     kuttaThreeEighthsIncrement f t₀ h = fun y₀ ↦ (1 / 8 : ℝ) •
       (kuttaThreeEighthsStage1 f t₀ y₀ + (3 : ℝ) • kuttaThreeEighthsStage2 f t₀ h y₀ +
         (3 : ℝ) • kuttaThreeEighthsStage3 f t₀ h y₀ + kuttaThreeEighthsStage4 f t₀ h y₀) := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsIncrement_apply (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     kuttaThreeEighthsIncrement f t₀ h y₀ = (1 / 8 : ℝ) •
       (kuttaThreeEighthsStage1 f t₀ y₀ + (3 : ℝ) • kuttaThreeEighthsStage2 f t₀ h y₀ +
@@ -222,8 +254,10 @@ lemma kuttaThreeEighthsIncrement_def (f : ℝ → E → E) (t₀ h : ℝ) :
 /-- One step `y₀ + h • kuttaThreeEighthsIncrement f t₀ h y₀` of Kutta's `3/8` rule. -/
 noncomputable def kuttaThreeEighthsStep (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   y₀ + h • kuttaThreeEighthsIncrement f t₀ h y₀
+
 lemma kuttaThreeEighthsStep_def (f : ℝ → E → E) (t₀ h : ℝ) : kuttaThreeEighthsStep f t₀ h =
     fun y₀ ↦ y₀ + h • kuttaThreeEighthsIncrement f t₀ h y₀ := by rfl
+
 @[simp, grind =] lemma kuttaThreeEighthsStep_apply (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) :
     kuttaThreeEighthsStep f t₀ h y₀ = y₀ + h • kuttaThreeEighthsIncrement f t₀ h y₀ := by rfl
 

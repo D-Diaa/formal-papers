@@ -316,17 +316,22 @@ instance instModule [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)] :
   fast_instance% (CompositeSpace.addEquiv aggEquiv E).module ℝ
 
 @[simp] theorem ofPi_toPi (x : CompositeSpace aggEquiv E) : ofPi x.toPi = x := rfl
+
 @[simp] theorem toPi_ofPi (x : ∀ i, E i) : (ofPi x : CompositeSpace aggEquiv E).toPi = x := rfl
 
 section AlgSimp
 variable [∀ i, AddCommGroup (E i)]
 
 @[simp] theorem toPi_zero : (0 : CompositeSpace aggEquiv E).toPi = 0 := by rfl
+
 @[simp] theorem toPi_add (x y : CompositeSpace aggEquiv E) :
     (x + y).toPi = x.toPi + y.toPi := by rfl
+
 @[simp] theorem toPi_sub (x y : CompositeSpace aggEquiv E) :
     (x - y).toPi = x.toPi - y.toPi := by rfl
+
 @[simp] theorem toPi_neg (x : CompositeSpace aggEquiv E) : (-x).toPi = -x.toPi := by rfl
+
 @[simp] theorem toPi_smul [∀ i, Module ℝ (E i)] (c : ℝ) (x : CompositeSpace aggEquiv E) :
     (c • x).toPi = c • x.toPi := by rfl
 

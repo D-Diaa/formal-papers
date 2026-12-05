@@ -53,11 +53,13 @@ namespace Polynomial
 section Algebraic
 
 private lemma coe_algebraMap_real_complex (r : ℝ) : (algebraMap ℝ ℂ) r = (r : ℂ) := rfl
+
 private lemma factorial_mul_choose_eq_ascPochhammer_real {K : Type*} [Field K] [CharZero K]
     (r : K) (n : ℕ) : (n ! : K) * Ring.choose (r + n - 1) n = (ascPochhammer K n).eval r := by
   have h1 : (n ! : K) * Ring.multichoose r n = (ascPochhammer ℕ n).smeval r := by
     simpa [nsmul_eq_mul] using Ring.factorial_nsmul_multichoose_eq_ascPochhammer r n
   rwa [Ring.multichoose_eq, ascPochhammer_smeval_eq_eval] at h1
+
 private lemma complex_romanovski_conj_fixed (α β : ℝ) (n : ℕ) :
     ((-Complex.I) ^ n • (jacobiPoly ℂ ((β - 1 : ℝ) + Complex.I * α / 2)
       ((β - 1 : ℝ) - Complex.I * α / 2) n).comp (C Complex.I * X)).map (starRingEnd ℂ) =
@@ -74,6 +76,7 @@ private lemma complex_romanovski_conj_fixed (α β : ℝ) (n : ℕ) :
     map_jacobiPoly, hz₁, hz₂, harg, ← comp_assoc, jacobiPoly_comp_neg_X, mul_comp, C_comp,
     ← mul_assoc, ← map_mul, show Complex.I ^ n * (-1 : ℂ) ^ n = (-Complex.I) ^ n by
       rw [← mul_pow]; ring_nf, ← smul_eq_C_mul]
+
 private lemma complex_romanovski_natDegree_le (α β : ℝ) (n : ℕ) :
     ((-Complex.I) ^ n • (jacobiPoly ℂ ((β - 1 : ℝ) + Complex.I * α / 2)
       ((β - 1 : ℝ) - Complex.I * α / 2) n).comp (C Complex.I * X)).natDegree ≤ n := by
@@ -88,6 +91,7 @@ noncomputable def romanovskiPoly (α β : ℝ) (n : ℕ) : ℝ[X] :=
   ∑ k ∈ range (n + 1), C (((-Complex.I) ^ n •
     (jacobiPoly ℂ ((β - 1 : ℝ) + Complex.I * α / 2)
       ((β - 1 : ℝ) - Complex.I * α / 2) n).comp (C Complex.I * X)).coeff k).re * X ^ k
+
 /-- Definitional expansion of `Polynomial.romanovskiPoly`. -/
 theorem romanovskiPoly_def (α β : ℝ) (n : ℕ) :
     romanovskiPoly α β n = ∑ k ∈ range (n + 1), C (((-Complex.I) ^ n •
@@ -122,6 +126,7 @@ theorem map_algebraMap_romanovskiPoly (α β : ℝ) (n : ℕ) :
   apply Polynomial.map_injective (algebraMap ℝ ℂ) Complex.ofReal_injective
   rw [map_algebraMap_romanovskiPoly, pow_zero, one_smul, jacobiPoly_zero, one_comp,
     Polynomial.map_one]
+
 /-- The degree-`1` Romanovski polynomial is `β X + α / 2`. -/
 theorem romanovskiPoly_one (α β : ℝ) : romanovskiPoly α β 1 = C β * X + C (α / 2) := by
   apply Polynomial.map_injective (algebraMap ℝ ℂ) Complex.ofReal_injective
@@ -136,6 +141,7 @@ theorem romanovskiPoly_one (α β : ℝ) : romanovskiPoly α β 1 = C β * X + C
     show (((β : ℂ) - 1 + Complex.I * α / 2 - ((β : ℂ) - 1 - Complex.I * α / 2)) / 2) =
       Complex.I * (α / 2) by ring, map_neg, map_mul]
   linear_combination (-(C (β : ℂ) * X) - C ((α : ℂ) / 2)) * hI2
+
 /-- The degree-`2` Romanovski polynomial is
 `((β + 1) * (2 * β + 1) / 4) X^2 + (α * (2 * β + 1) / 4) X + (α^2 + 2 * β + 2) / 8`. -/
 theorem romanovskiPoly_two (α β : ℝ) :
@@ -181,12 +187,14 @@ theorem algebraMap_eval_romanovskiPoly (α β : ℝ) (n : ℕ) (x : ℝ) :
   have h := congrArg (eval ((algebraMap ℝ ℂ) x)) (map_algebraMap_romanovskiPoly α β n)
   rwa [eval_map_apply, eval_smul, eval_comp, eval_mul, eval_C, eval_X, smul_eq_mul,
     coe_algebraMap_real_complex] at h
+
 /-- Real-part complex Jacobi evaluation formula for `romanovskiPoly α β n` at `x : ℝ`. -/
 theorem eval_romanovskiPoly_eq_re (α β : ℝ) (n : ℕ) (x : ℝ) :
     (romanovskiPoly α β n).eval x = ((-Complex.I) ^ n *
       (jacobiPoly ℂ ((β - 1 : ℝ) + Complex.I * α / 2)
         ((β - 1 : ℝ) - Complex.I * α / 2) n).eval (Complex.I * x)).re := by
   rw [← algebraMap_eval_romanovskiPoly, coe_algebraMap_real_complex, Complex.ofReal_re]
+
 /-- Reflection symmetry `R_n^{(α, β)}(-X) = (-1)^n R_n^{(-α, β)}(X)`. -/
 theorem romanovskiPoly_comp_neg_X (α β : ℝ) (n : ℕ) :
     (romanovskiPoly α β n).comp (-X) = C ((-1 : ℝ) ^ n) * romanovskiPoly (-α) β n := by
@@ -202,27 +210,33 @@ theorem romanovskiPoly_comp_neg_X (α β : ℝ) (n : ℕ) :
   rw [harg, ← comp_assoc, jacobiPoly_comp_neg_X, mul_comp, C_comp, hp1, hp2, smul_eq_C_mul,
     smul_eq_C_mul, coe_algebraMap_real_complex, Complex.ofReal_pow, Complex.ofReal_neg,
     Complex.ofReal_one]; ring
+
 /-- Pointwise reflection symmetry `R_n^{(α, β)}(-x) = (-1)^n R_n^{(-α, β)}(x)`. -/
 theorem romanovskiPoly_eval_neg (α β : ℝ) (n : ℕ) (x : ℝ) :
     (romanovskiPoly α β n).eval (-x) = (-1 : ℝ) ^ n * (romanovskiPoly (-α) β n).eval x := by
   simpa [eval_comp] using congrArg (eval x) (romanovskiPoly_comp_neg_X α β n)
+
 /-- Parity of the symmetric (`α = 0`) Romanovski polynomials. -/
 theorem romanovskiPoly_zero_alpha_comp_neg_X (β : ℝ) (n : ℕ) :
     (romanovskiPoly 0 β n).comp (-X) = C ((-1 : ℝ) ^ n) * romanovskiPoly 0 β n := by
   simpa using romanovskiPoly_comp_neg_X 0 β n
+
 /-- Pointwise parity of `romanovskiPoly 0 β n`. -/
 theorem romanovskiPoly_zero_alpha_eval_neg (β : ℝ) (n : ℕ) (x : ℝ) :
     (romanovskiPoly 0 β n).eval (-x) = (-1 : ℝ) ^ n * (romanovskiPoly 0 β n).eval x := by
   simpa using romanovskiPoly_eval_neg 0 β n x
+
 /-- Degree bound `degree (romanovskiPoly α β n) ≤ n`. -/
 theorem degree_romanovskiPoly_le (α β : ℝ) (n : ℕ) :
     (romanovskiPoly α β n).degree ≤ (n : WithBot ℕ) := by
   rw [romanovskiPoly_def]
   exact (degree_sum_le _ _).trans (Finset.sup_le fun k hk ↦ (degree_C_mul_X_pow_le k _).trans
     (WithBot.coe_le_coe.mpr (Nat.lt_succ_iff.mp (mem_range.mp hk))))
+
 /-- Natural degree bound `natDegree (romanovskiPoly α β n) ≤ n`. -/
 theorem natDegree_romanovskiPoly_le (α β : ℝ) (n : ℕ) : (romanovskiPoly α β n).natDegree ≤ n :=
   natDegree_le_of_degree_le (degree_romanovskiPoly_le α β n)
+
 /-- Top coefficient `[X^n] (romanovskiPoly α β n) = Ring.choose (2 * β + 2 * n - 2) n / 2^n`. -/
 theorem coeff_romanovskiPoly_self (α β : ℝ) (n : ℕ) :
     (romanovskiPoly α β n).coeff n = Ring.choose (2 * β + 2 * (n : ℝ) - 2) n / 2 ^ n := by
@@ -252,6 +266,7 @@ theorem coeff_romanovskiPoly_self (α β : ℝ) (n : ℕ) :
       rw [coe_algebraMap_real_complex]; push_cast; ring,
     ← Ring.map_choose (algebraMap ℝ ℂ), coe_algebraMap_real_complex,
     Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_ofNat]
+
 /-- Rising-Pochhammer formula for `[X^n] (romanovskiPoly α β n)`. -/
 theorem coeff_romanovskiPoly_self_eq_ascPochhammer (α β : ℝ) (n : ℕ) :
     (romanovskiPoly α β n).coeff n =
@@ -260,6 +275,7 @@ theorem coeff_romanovskiPoly_self_eq_ascPochhammer (α β : ℝ) (n : ℕ) :
   rw [show 2 * β + (n : ℝ) - 1 + (n : ℝ) - 1 = 2 * β + 2 * (n : ℝ) - 2 by ring] at hpoch
   have hnf : (n ! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   rw [coeff_romanovskiPoly_self, ← hpoch, mul_comm (2 ^ n : ℝ) (n ! : ℝ), mul_div_mul_left _ _ hnf]
+
 /-- Nonvanishing of `[X^n] (romanovskiPoly α β n)` when `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem coeff_romanovskiPoly_self_ne_zero (α β : ℝ) (n : ℕ)
     (hreg : ∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0) : (romanovskiPoly α β n).coeff n ≠ 0 := by
@@ -268,31 +284,37 @@ theorem coeff_romanovskiPoly_self_ne_zero (α β : ℝ) (n : ℕ)
     (Nat.cast_ne_zero.mpr n.factorial_ne_zero))
   rw [Ne, ascPochhammer_eval_eq_zero_iff]
   rintro ⟨k, hk, hkc⟩; exact hreg k hk (by linear_combination hkc)
+
 /-- Exact degree `degree (romanovskiPoly α β n) = n` when `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem degree_romanovskiPoly (α β : ℝ) (n : ℕ) (hreg : ∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0) :
     (romanovskiPoly α β n).degree = (n : WithBot ℕ) :=
   le_antisymm (degree_romanovskiPoly_le α β n)
     (le_degree_of_ne_zero (coeff_romanovskiPoly_self_ne_zero α β n hreg))
+
 /-- Exact natural degree `natDegree (romanovskiPoly α β n) = n` whenever
 `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem natDegree_romanovskiPoly (α β : ℝ) (n : ℕ) (hreg : ∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0) :
     (romanovskiPoly α β n).natDegree = n :=
   natDegree_eq_of_degree_eq_some (degree_romanovskiPoly α β n hreg)
+
 /-- Leading coefficient of `romanovskiPoly α β n` when `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem leadingCoeff_romanovskiPoly (α β : ℝ) (n : ℕ)
     (hreg : ∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0) :
     (romanovskiPoly α β n).leadingCoeff =
       (ascPochhammer ℝ n).eval (2 * β + (n : ℝ) - 1) / (2 ^ n * (n ! : ℝ)) := by
   rw [leadingCoeff, natDegree_romanovskiPoly α β n hreg, coeff_romanovskiPoly_self_eq_ascPochhammer]
+
 /-- Exact natural degree `natDegree (romanovskiPoly α β n) = n` whenever `β < 1 - (n : ℝ)`. -/
 theorem natDegree_romanovskiPoly_of_lt (α : ℝ) {β : ℝ} {n : ℕ} (hβ : β < 1 - (n : ℝ)) :
     (romanovskiPoly α β n).natDegree = n :=
   natDegree_romanovskiPoly α β n fun k hk ↦ by
     have : (k : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hk
     linarith
+
 /-- Exact natural degree `natDegree (romanovskiPoly α β n) = n` whenever `β ≤ 1 / 2 - (n : ℝ)`. -/
 theorem natDegree_romanovskiPoly_of_le (α : ℝ) {β : ℝ} {n : ℕ} (hβ : β ≤ 1 / 2 - (n : ℝ)) :
     (romanovskiPoly α β n).natDegree = n := natDegree_romanovskiPoly_of_lt α (by linarith)
+
 /-- Sharpness of the nonvanishing condition in `natDegree_romanovskiPoly`: at `β = 0` and `n = 1`
 (`2 * 0 + 1 - 1 + 0 = 0`), `romanovskiPoly α 0 1 = C (α / 2)` has natural degree `0 < 1`. -/
 theorem natDegree_romanovskiPoly_zero_beta_one_lt (α : ℝ) :
@@ -349,6 +371,7 @@ theorem romanovskiPoly_ode (α β : ℝ) (n : ℕ) :
     smul_eq_C_mul ((-Complex.I) ^ n)]
   simp only [map_mul, map_ofNat] at hJode ⊢
   linear_combination -C ((-Complex.I) ^ n) * hJode
+
 /-- Pointwise real-analytic differential equation satisfied by `y ↦ (romanovskiPoly α β n).eval y`.
 -/
 theorem romanovskiPoly_eval_ode (α β : ℝ) (n : ℕ) (x : ℝ) :
@@ -365,6 +388,7 @@ theorem romanovskiPoly_eval_ode (α β : ℝ) (n : ℕ) (x : ℝ) :
   rw [hd2, (romanovskiPoly α β n).deriv]
   simpa only [eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_one, eval_zero] using
     congrArg (eval x) (romanovskiPoly_ode α β n)
+
 private lemma coeff_romanovski_ode_eq (α β : ℝ) (n d : ℕ) {P : ℝ[X]} (hd : P.natDegree = d) :
     ((1 + X ^ 2) * P.derivative.derivative + (C (2 * β) * X + C α) * P.derivative -
       C ((n : ℝ) * ((n : ℝ) + 2 * β - 1)) * P).coeff d =
@@ -384,6 +408,7 @@ private lemma coeff_romanovski_ode_eq (α β : ℝ) (n d : ℕ) {P : ℝ[X]} (hd
   rw [add_mul, one_mul, add_mul, mul_assoc (C (2 * β)) X P.derivative, coeff_sub, coeff_add,
     coeff_add, coeff_add, h02, zero_add, hx2, coeff_C_mul, hx1, coeff_C_mul, h01, mul_zero,
     add_zero, coeff_C_mul]; ring
+
 /-- Any polynomial of degree strictly less than `n` solving the `n`-th Romanovski differential
 equation vanishes identically whenever `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem eq_zero_of_romanovski_ode_of_natDegree_lt (α β : ℝ) (n : ℕ)
@@ -397,6 +422,7 @@ theorem eq_zero_of_romanovski_ode_of_natDegree_lt (α β : ℝ) (n : ℕ)
   · exact (mul_eq_zero.mp h0).elim (sub_ne_zero.mpr (Nat.cast_injective.ne hdeg.ne))
       (hreg P.natDegree hdeg)
   · exact leadingCoeff_ne_zero.mpr hne h0
+
 /-- Any polynomial of degree at most `n` solving the `n`-th Romanovski differential equation is a
 constant multiple of `romanovskiPoly α β n` when `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0`. -/
 theorem eq_C_mul_romanovskiPoly_of_ode (α β : ℝ) (n : ℕ)
@@ -435,35 +461,44 @@ section RealOrthogonality
 `w_{α, β}(x) = (1 + x^2) ^ (β - 1) * exp (α * arctan x)` on `ℝ`. -/
 noncomputable def romanovskiWeight (α β x : ℝ) : ℝ :=
   (1 + x ^ 2) ^ (β - 1) * Real.exp (α * Real.arctan x)
+
 /-- Definitional expansion of `Polynomial.romanovskiWeight`. -/
 theorem romanovskiWeight_def (α β x : ℝ) :
     romanovskiWeight α β x = (1 + x ^ 2) ^ (β - 1) * Real.exp (α * Real.arctan x) := by rfl
+
 /-- At `x = 0`, the Romanovski weight evaluates to `1`. -/
 @[simp, grind =] theorem romanovskiWeight_zero (α β : ℝ) : romanovskiWeight α β 0 = 1 := by
   simp [romanovskiWeight_def]
+
 /-- Strict positivity of `romanovskiWeight α β x` for all `α β x : ℝ`. -/
 theorem romanovskiWeight_pos (α β x : ℝ) : 0 < romanovskiWeight α β x := by
   rw [romanovskiWeight_def]; positivity
+
 /-- Nonnegativity of `romanovskiWeight α β x` for all `α β x : ℝ`. -/
 theorem romanovskiWeight_nonneg (α β x : ℝ) : 0 ≤ romanovskiWeight α β x :=
   (romanovskiWeight_pos α β x).le
+
 /-- Nonvanishing of `romanovskiWeight α β x` for all `α β x : ℝ`. -/
 theorem romanovskiWeight_ne_zero (α β x : ℝ) : romanovskiWeight α β x ≠ 0 :=
   (romanovskiWeight_pos α β x).ne'
+
 /-- Reflection identity `romanovskiWeight α β (-x) = romanovskiWeight (-α) β x`. -/
 theorem romanovskiWeight_neg (α β x : ℝ) :
     romanovskiWeight α β (-x) = romanovskiWeight (-α) β x := by
   rw [romanovskiWeight_def, romanovskiWeight_def, neg_sq, Real.arctan_neg, mul_neg, neg_mul]
+
 /-- Continuity of `x ↦ romanovskiWeight α β x` on `ℝ`. -/
 theorem continuous_romanovskiWeight (α β : ℝ) : Continuous (romanovskiWeight α β) := by
   rw [_root_.funext fun x ↦ romanovskiWeight_def α β x]
   exact (Continuous.rpow_const (by fun_prop : Continuous fun x : ℝ ↦ 1 + x ^ 2)
     (fun x ↦ Or.inl (by positivity))).mul
     (Real.continuous_exp.comp (continuous_const.mul Real.continuous_arctan))
+
 private lemma one_add_sq_mul_rpow_sub_one (β x : ℝ) :
     (1 + x ^ 2) * (1 + x ^ 2) ^ (β - 1) = (1 + x ^ 2) ^ β := by
   have h := Real.rpow_add (by positivity : 0 < 1 + x ^ 2) 1 (β - 1)
   rw [add_sub_cancel, Real.rpow_one] at h; exact h.symm
+
 /-- **Pearson differential equation** for `romanovskiWeight`:
 `d/dx [(1 + x^2) * romanovskiWeight α β x] = (2 * β * x + α) * romanovskiWeight α β x`. -/
 theorem hasDerivAt_one_add_sq_mul_romanovskiWeight (α β x : ℝ) :
@@ -480,11 +515,13 @@ theorem hasDerivAt_one_add_sq_mul_romanovskiWeight (α β x : ℝ) :
   refine (hrpow.mul (((Real.hasDerivAt_arctan' x).const_mul α).exp)).congr_deriv ?_
   have h1x2 : 1 + x ^ 2 ≠ 0 := by positivity
   rw [romanovskiWeight_def, ← one_add_sq_mul_rpow_sub_one β x]; field_simp [h1x2]
+
 /-- Pointwise `deriv` form of the Pearson equation for `romanovskiWeight`. -/
 theorem deriv_one_add_sq_mul_romanovskiWeight (α β x : ℝ) :
     deriv (fun t ↦ (1 + t ^ 2) * romanovskiWeight α β t) x =
       (2 * β * x + α) * romanovskiWeight α β x :=
   (hasDerivAt_one_add_sq_mul_romanovskiWeight α β x).deriv
+
 private lemma exp_arctan_bounds (α x : ℝ) :
     Real.exp (-(|α| * (Real.pi / 2))) ≤ Real.exp (α * Real.arctan x) ∧
       Real.exp (α * Real.arctan x) ≤ Real.exp (|α| * (Real.pi / 2)) := by
@@ -494,6 +531,7 @@ private lemma exp_arctan_bounds (α x : ℝ) :
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left h1 (abs_nonneg α)
   exact ⟨Real.exp_le_exp.mpr (by linarith [neg_abs_le (α * Real.arctan x)]),
     Real.exp_le_exp.mpr ((le_abs_self _).trans h2)⟩
+
 private lemma abs_eval_le_sum_abs_coeff_mul_one_add_sq_rpow (P : ℝ[X]) (x : ℝ) :
     |P.eval x| ≤
       (∑ k ∈ range (P.natDegree + 1), |P.coeff k|) * (1 + x ^ 2) ^ ((P.natDegree : ℝ) / 2) := by
@@ -510,6 +548,7 @@ private lemma abs_eval_le_sum_abs_coeff_mul_one_add_sq_rpow (P : ℝ[X]) (x : �
   rw [abs_mul, abs_pow]
   exact mul_le_mul_of_nonneg_left
     (hpow_le.trans (Real.rpow_le_rpow_of_exponent_le (by nlinarith) hkd)) (abs_nonneg _)
+
 /-- Every real polynomial `P` of natural degree `(P.natDegree : ℝ) < 1 - 2 * β` is integrable on
 `ℝ` against `romanovskiWeight α β`. -/
 theorem integrable_romanovskiWeight_mul_eval (α : ℝ) {β : ℝ} {P : ℝ[X]}
@@ -535,6 +574,7 @@ theorem integrable_romanovskiWeight_mul_eval (α : ℝ) {β : ℝ} {P : ℝ[X]}
           (abs_eval_le_sum_abs_coeff_mul_one_add_sq_rpow P x) (abs_nonneg _) (by positivity)
     _ = M * (1 + x ^ 2) ^ (β - 1 + (P.natDegree : ℝ) / 2) := by
         rw [Real.rpow_add (by positivity)]; dsimp only [M]; ring
+
 private lemma exists_abs_eval_ge_lead {P : ℝ[X]} (hP : P ≠ 0) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ x : ℝ, R ≤ x → (|P.leadingCoeff| / 2) * x ^ P.natDegree ≤ |P.eval x| := by
   set d := P.natDegree; set a := |P.leadingCoeff|
@@ -562,6 +602,7 @@ private lemma exists_abs_eval_ge_lead {P : ℝ[X]} (hP : P ≠ 0) :
   have htri := abs_sub_abs_le_abs_sub (P.leadingCoeff * x ^ d) (-(∑ k ∈ range d, P.coeff k * x ^ k))
   rw [sub_neg_eq_add, ← hsplit, abs_neg, abs_mul, abs_pow, abs_of_nonneg hx0.le] at htri
   linarith
+
 /-- Converse non-integrability: if `P ≠ 0` and `1 - 2 * β ≤ (P.natDegree : ℝ)`, then
 `x ↦ romanovskiWeight α β x * P.eval x` is not integrable on `ℝ`. -/
 theorem not_integrable_romanovskiWeight_mul_eval_of_le (α : ℝ) {β : ℝ} {P : ℝ[X]}
@@ -600,22 +641,26 @@ theorem not_integrable_romanovskiWeight_mul_eval_of_le (α : ℝ) {β : ℝ} {P 
       (hpoly_lb x hxR) (by positivity) (by positivity)
   exact not_integrableOn_Ioi_rpow_of_neg_one_le (le_refl (-1 : ℝ))
     ((hIoi.const_mul c₀⁻¹).congr (Eventually.of_forall fun x ↦ inv_mul_cancel_left₀ hc₀.ne' _))
+
 /-- Sharp polynomial integrability characterization for `romanovskiWeight α β`: for any nonzero
 polynomial `P : ℝ[X]`, `w_{α, β} * P` is integrable on `ℝ` iff `(P.natDegree : ℝ) < 1 - 2 * β`. -/
 theorem integrable_romanovskiWeight_mul_eval_iff (α : ℝ) {β : ℝ} {P : ℝ[X]} (hP : P ≠ 0) :
     Integrable (fun x ↦ romanovskiWeight α β x * P.eval x) ↔ (P.natDegree : ℝ) < 1 - 2 * β :=
   ⟨fun h ↦ lt_of_not_ge (fun hge ↦ not_integrable_romanovskiWeight_mul_eval_of_le α hP hge h),
     integrable_romanovskiWeight_mul_eval α⟩
+
 /-- `romanovskiWeight α β` is integrable on `ℝ` whenever `β < 1 / 2`. -/
 theorem integrable_romanovskiWeight (α : ℝ) {β : ℝ} (hβ : β < 1 / 2) :
     Integrable (romanovskiWeight α β) := by
   simpa using integrable_romanovskiWeight_mul_eval α (P := 1) (by simp; linarith)
+
 /-- `romanovskiWeight α β` is integrable on `ℝ` if and only if `β < 1 / 2`. -/
 theorem integrable_romanovskiWeight_iff (α β : ℝ) :
     Integrable (romanovskiWeight α β) ↔ β < 1 / 2 := by
   simpa only [eval_one, mul_one, natDegree_one, Nat.cast_zero, sub_pos,
     show (2 * β < 1) ↔ β < 1 / 2 by constructor <;> intro h1 <;> linarith] using
     integrable_romanovskiWeight_mul_eval_iff α (β := β) (P := 1) one_ne_zero
+
 /-- Integrability of `romanovskiWeight α β x * R_m(x) * R_n(x)` when `(m : ℝ) + n < 1 - 2 * β`. -/
 theorem integrable_romanovskiWeight_mul_romanovskiPoly_mul (α : ℝ) {β : ℝ} {m n : ℕ}
     (hmn : (m : ℝ) + n < 1 - 2 * β) :
@@ -627,6 +672,7 @@ theorem integrable_romanovskiWeight_mul_romanovskiPoly_mul (α : ℝ) {β : ℝ}
   simpa only [eval_mul, ← mul_assoc] using
     integrable_romanovskiWeight_mul_eval α (P := romanovskiPoly α β m * romanovskiPoly α β n)
       (by linarith)
+
 private lemma tendsto_one_add_sq_mul_romanovskiWeight_mul_eval_zero (α : ℝ) {β : ℝ} {S : ℝ[X]}
     (hS : (S.natDegree : ℝ) < -2 * β) :
     Tendsto (fun x ↦ (1 + x ^ 2) * romanovskiWeight α β x * S.eval x) atTop (𝓝 0) ∧
@@ -660,6 +706,7 @@ private lemma tendsto_one_add_sq_mul_romanovskiWeight_mul_eval_zero (α : ℝ) {
     squeeze_zero_norm hbound (by
       simpa only [Function.comp_def, mul_zero] using
         ((tendsto_rpow_neg_atTop hp).comp hquad_bot).const_mul C_S)⟩
+
 private lemma natDegree_wronskian_le {P Q : ℝ[X]} {m n : ℕ} (hP : P.natDegree ≤ m)
     (hQ : Q.natDegree ≤ n) : (P.derivative * Q - P * Q.derivative).natDegree ≤ m + n - 1 := by
   have hstep : ∀ {A B : ℝ[X]} {a b : ℕ}, A.natDegree ≤ a → B.natDegree ≤ b →
@@ -671,6 +718,7 @@ private lemma natDegree_wronskian_le {P Q : ℝ[X]} {m n : ℕ} (hP : P.natDegre
       exact natDegree_mul_le.trans (by omega)
   exact (natDegree_sub_le _ _).trans (max_le (hstep hP hQ)
     (mul_comm P Q.derivative ▸ add_comm n m ▸ hstep hQ hP))
+
 /-- **Romanovski's finite orthogonality theorem**: for distinct indices `m ≠ n` satisfying
 `(m : ℝ) + n < 1 - 2 * β`, `R_m^{(α, β)}` and `R_n^{(α, β)}` are orthogonal over `ℝ` against
 `romanovskiWeight α β`. -/
@@ -714,6 +762,7 @@ theorem integral_romanovskiWeight_mul_romanovskiPoly_mul_eq_zero (α : ℝ) {β 
     rw [show eigDiff = ((m : ℝ) - n) * ((m : ℝ) + n + 2 * β - 1) by dsimp only [eigDiff]; ring]
     exact mul_ne_zero (sub_ne_zero.mpr (Nat.cast_injective.ne hmn)) (by linarith)
   exact (mul_eq_zero.mp hint_eq).resolve_left heig_ne
+
 /-- Orthogonality of `romanovskiPoly α β n` against every real polynomial `Q` of degree
 `Q.natDegree < n` when `(Q.natDegree : ℝ) + n < 1 - 2 * β`. -/
 theorem integral_romanovskiWeight_mul_eval_mul_romanovskiPoly_eq_zero (α : ℝ) {β : ℝ} {n : ℕ}
@@ -763,12 +812,14 @@ theorem integral_romanovskiWeight_mul_eval_mul_romanovskiPoly_eq_zero (α : ℝ)
         ((integrable_romanovskiWeight_mul_romanovskiPoly_mul α hk_int).const_mul c),
       integral_const_mul, hint_R,
       integral_romanovskiWeight_mul_romanovskiPoly_mul_eq_zero α hkn.ne hk_int, mul_zero, add_zero]
+
 /-- **Sharpness of the finiteness bound (`n = 0`)**: when `1 / 2 ≤ β` (so `1 - 2 * β ≤ 0`),
 `x ↦ romanovskiWeight α β x * ((romanovskiPoly α β 0).eval x) ^ 2` is not integrable on `ℝ`. -/
 theorem not_integrable_romanovskiWeight_mul_romanovskiPoly_zero_sq (α : ℝ) {β : ℝ}
     (hβ : 1 / 2 ≤ β) :
     ¬ Integrable (fun x ↦ romanovskiWeight α β x * ((romanovskiPoly α β 0).eval x) ^ 2) := by
   simpa using fun h ↦ not_le.mpr ((integrable_romanovskiWeight_iff α β).mp h) hβ
+
 /-- **Degree-`n` sharpness of the finiteness bound**: whenever
 `∀ k < n, 2 * β + (n : ℝ) - 1 + k ≠ 0` and `1 / 2 - (n : ℝ) ≤ β`,
 `x ↦ romanovskiWeight α β x * ((romanovskiPoly α β n).eval x) ^ 2` is not integrable on `ℝ`. -/
@@ -780,11 +831,13 @@ theorem not_integrable_romanovskiWeight_mul_romanovskiPoly_sq (α : ℝ) {β : �
   have hle : 1 - 2 * β ≤ ((romanovskiPoly α β n ^ 2).natDegree : ℝ) := by
     rw [natDegree_pow, natDegree_romanovskiPoly α β n hreg, Nat.cast_mul, Nat.cast_ofNat]; linarith
   simpa only [eval_pow] using not_integrable_romanovskiWeight_mul_eval_of_le α hne hle
+
 /-- Ground-state normalization integral at `α = 0, β = 0`: `∫ x, romanovskiWeight 0 0 x = π`. -/
 theorem integral_romanovskiWeight_zero_zero : ∫ x : ℝ, romanovskiWeight 0 0 x = Real.pi := by
   rw [show romanovskiWeight 0 0 = fun x : ℝ ↦ (1 + x ^ 2)⁻¹ by
     ext x; rw [romanovskiWeight_def, zero_sub, zero_mul, Real.exp_zero, mul_one, Real.rpow_neg_one],
     integral_univ_inv_one_add_sq]
+
 /-- Skewed Cauchy ground-state integral at `β = 0` for `α ≠ 0`:
 `∫ x, romanovskiWeight α 0 x = 2 * Real.sinh (α * Real.pi / 2) / α`. -/
 theorem integral_romanovskiWeight_zero_beta {α : ℝ} (hα : α ≠ 0) :
@@ -804,6 +857,7 @@ theorem integral_romanovskiWeight_zero_beta {α : ℝ} (hα : α ≠ 0) :
   rw [integral_of_hasDerivAt_of_tendsto hderiv (integrable_romanovskiWeight α (by norm_num))
     hbot htop, Real.sinh_eq, show α * (Real.pi / 2) = α * Real.pi / 2 by ring,
     show α * -(Real.pi / 2) = -(α * Real.pi / 2) by ring]; ring
+
 /-- Concrete non-vacuity witness at `β = -9 / 4` (`1 - 2 * β = 11 / 2`): `R_1` and `R_2` have
 exact degrees `1` and `2`, are orthogonal against `w_{α, -9/4}`, and `R_3` is not
 square-integrable. -/

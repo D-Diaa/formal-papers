@@ -327,10 +327,13 @@ def diagAutGroup {X : Type*} [TopologicalSpace X]
 transitively on $X$. -/
 def IsDiagHomogeneous (X : Type*) [TopologicalSpace X] (ℱ : Set (Set (X × X))) : Prop :=
   ∀ x y : X, ∃ f ∈ diagAutGroup ℱ, f x = y
+
 theorem isDiagHomogeneous_def (X : Type*) [TopologicalSpace X] (ℱ : Set (Set (X × X))) :
     IsDiagHomogeneous X ℱ = ∀ x y : X, ∃ f ∈ diagAutGroup ℱ, f x = y := by rfl
+
 theorem isDiagHomogeneous_iff {X : Type*} [TopologicalSpace X] {ℱ : Set (Set (X × X))} :
     IsDiagHomogeneous X ℱ ↔ ∀ x y : X, ∃ f ∈ diagAutGroup ℱ, f x = y := by rfl
+
 theorem IsDiagHomogeneous.mono {X : Type*} [TopologicalSpace X]
     {ℱ 𝒢 : Set (Set (X × X))} (h : diagAutGroup ℱ ≤ diagAutGroup 𝒢)
     (hX : IsDiagHomogeneous X ℱ) : IsDiagHomogeneous X 𝒢 :=
@@ -525,12 +528,15 @@ private lemma prodMap_homeomorph_univ {X Y : Type*} [TopologicalSpace X] [Topolo
     (f : X ≃ₜ Y) : Prod.map f f '' (univ : Set (X × X)) = univ := by
   rw [image_univ]; ext ⟨y₁, y₂⟩
   exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ⟨(f.symm y₁, f.symm y₂), by simp [Prod.map_apply]⟩⟩
+
 private lemma prodMap_homeomorph_symm_image {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] (f : X ≃ₜ Y) (Q : Set (Y × Y)) :
     Prod.map f f '' (Prod.map f.symm f.symm '' Q) = Q := by
   ext ⟨y₁, y₂⟩; simp [Prod.map_apply]
+
 private def diagExtendBoth {X : Type*} (U : Set X) (Q : Set (U × U)) : Set (X × X) :=
   Prod.map (Subtype.val : U → X) (Subtype.val : U → X) '' Q ∪ (U ×ˢ U)ᶜ
+
 private lemma diagRestrict_diagExtendBoth {X : Type*} (U : Set X) (Q : Set (U × U)) :
     diagRestrict (diagExtendBoth U Q) U = Q := by
   ext ⟨⟨x, hx⟩, ⟨y, hy⟩⟩; simp [diagExtendBoth, mem_diagRestrict_iff, hx, hy]
@@ -679,12 +685,14 @@ private def nsfSliceDense (swap : Bool) : NormalSquareFunctor.{u} where
 
 /-- Vertical normal square functor $\mathfrak{Q}_v$: relations with every vertical slice dense. -/
 def nsfVert : NormalSquareFunctor.{u} := nsfSliceDense.{u} false
+
 @[simp, grind =] theorem mem_nsfVert_iff {X : Type u} [TopologicalSpace X] {S : Set (X × X)} :
     S ∈ nsfVert.functor X ↔ S.Nonempty ∧ ∀ x : X, closure (diagSlice S x) = univ := by rfl
 
 /-- Horizontal normal square functor $\mathfrak{Q}_h$: relations with every horizontal slice
 dense. -/
 def nsfHoriz : NormalSquareFunctor.{u} := nsfSliceDense.{u} true
+
 @[simp, grind =] theorem mem_nsfHoriz_iff {X : Type u} [TopologicalSpace X] {S : Set (X × X)} :
     S ∈ nsfHoriz.functor X ↔
       S.Nonempty ∧ ∀ x : X, closure (diagSlice (SetRel.inv S) x) = univ := by rfl
@@ -739,6 +747,7 @@ def nsfSection : NormalSquareFunctor.{u} where
     eq_univ_of_univ_subset
       ((by rw [closure_prod_eq, hM, closure_univ, univ_prod_univ] :
         closure (M ×ˢ (univ : Set X)) = univ) ▸ closure_mono hMS)
+
 @[simp, grind =] theorem mem_nsfSection_iff {X : Type u} [TopologicalSpace X] {S : Set (X × X)} :
     S ∈ nsfSection.functor X ↔ S.Nonempty ∧ ∃ M : Set X, closure M = univ ∧ M ×ˢ univ ⊆ S := by
   rfl
@@ -765,6 +774,7 @@ def nsfAll : NormalSquareFunctor.{u} where
       by ext; simp [mem_diagRestrict_iff, h.2]⟩)
   upward_closed h hSQ := ⟨h.1.mono hSQ, eq_univ_of_univ_subset (h.2 ▸ hSQ)⟩
   dense_of_mem h := by rw [h.2, closure_univ]
+
 @[simp, grind =] theorem mem_nsfAll_iff {X : Type u} [TopologicalSpace X] {S : Set (X × X)} :
     S ∈ nsfAll.functor X ↔ S.Nonempty ∧ S = univ := by rfl
 

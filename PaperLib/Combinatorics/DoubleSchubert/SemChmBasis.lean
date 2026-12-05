@@ -43,15 +43,19 @@ section SemChmDefs
 /-- Predicate characterizing exponent sequences for standard elementary monomials:
 $a_i \le i + 1$ for all $i \in \mathbb{N}_0$. -/
 def IsSEMCode (a : ℕ →₀ ℕ) : Prop := ∀ i : ℕ, a i ≤ i + 1
+
 @[simp, grind =] theorem isSEMCode_iff {a : ℕ →₀ ℕ} : IsSEMCode a ↔ ∀ i : ℕ, a i ≤ i + 1 :=
   Iff.rfl
+
 /-- The zero sequence is an SEM code. -/
 theorem isSEMCode_zero : IsSEMCode 0 := fun _ ↦ Nat.zero_le _
+
 /-- A singleton sequence `Finsupp.single i d` is an SEM code iff $d \le i + 1$. -/
 theorem isSEMCode_single_iff {i d : ℕ} : IsSEMCode (Finsupp.single i d) ↔ d ≤ i + 1 := by
   refine ⟨fun h ↦ by simpa using h i, fun h j ↦ ?_⟩
   by_cases hji : j = i; · subst hji; simpa using h
   · simp [Finsupp.single_eq_of_ne hji]
+
 /-- The subtype of all SEM codes $\{a : \mathbb{N}_0 \to_0 \mathbb{N}_0 \mid \forall i,\,
 a_i \le i + 1\}$. -/
 abbrev SEMCode : Type := { a : ℕ →₀ ℕ // IsSEMCode a }
@@ -63,13 +67,16 @@ variable (R) in
 /-- Standard elementary monomial $e_a(x) = \prod_{i \in \mathrm{supp}(a)} e^{i+1}_{a_i}(x)$. -/
 noncomputable def semPoly (a : ℕ →₀ ℕ) : MvPolynomial ℕ R :=
   ∏ i ∈ a.support, esymmPrefixPoly R (i + 1) (a i)
+
 variable (R) in
 /-- Complete homogeneous monomial $h_a(x) = \prod_{i \in \mathrm{supp}(a)} h^{i+1}_{a_i}(x)$. -/
 noncomputable def chmPoly (a : ℕ →₀ ℕ) : MvPolynomial ℕ R :=
   ∏ i ∈ a.support, hsymmPrefixPoly R (i + 1) (a i)
+
 variable (R) in
 /-- Predicate asserting that $f \in R[x]$ equals a single SEM $e_a(x)$ for some SEM code $a$. -/
 def IsSingleSEM (f : MvPolynomial ℕ R) : Prop := ∃ a : ℕ →₀ ℕ, IsSEMCode a ∧ f = semPoly R a
+
 variable (R) in
 /-- Predicate asserting that $f \in R[x]$ equals a single CHM $h_a(x)$. -/
 def IsSingleCHM (f : MvPolynomial ℕ R) : Prop := ∃ a : ℕ →₀ ℕ, f = chmPoly R a
@@ -77,11 +84,14 @@ def IsSingleCHM (f : MvPolynomial ℕ R) : Prop := ∃ a : ℕ →₀ ℕ, f = c
 variable (R) in
 lemma semPoly_def (a : ℕ →₀ ℕ) :
     semPoly R a = ∏ i ∈ a.support, esymmPrefixPoly R (i + 1) (a i) := rfl
+
 variable (R) in
 lemma chmPoly_def (a : ℕ →₀ ℕ) :
     chmPoly R a = ∏ i ∈ a.support, hsymmPrefixPoly R (i + 1) (a i) := rfl
+
 @[simp, grind =] theorem isSingleSEM_iff {f : MvPolynomial ℕ R} :
     IsSingleSEM R f ↔ ∃ a : ℕ →₀ ℕ, IsSEMCode a ∧ f = semPoly R a := Iff.rfl
+
 @[simp, grind =] theorem isSingleCHM_iff {f : MvPolynomial ℕ R} :
     IsSingleCHM R f ↔ ∃ a : ℕ →₀ ℕ, f = chmPoly R a := Iff.rfl
 
@@ -90,18 +100,23 @@ theorem semPoly_eq_prod_of_support_subset {a : ℕ →₀ ℕ} {s : Finset ℕ} 
     semPoly R a = ∏ i ∈ s, esymmPrefixPoly R (i + 1) (a i) :=
   Finset.prod_subset hs fun _ _ hi ↦ by
     rw [Finsupp.notMem_support_iff.mp hi, esymmPrefixPoly_zero_right]
+
 /-- Product formula for `chmPoly R a` over any finset containing `a.support`. -/
 theorem chmPoly_eq_prod_of_support_subset {a : ℕ →₀ ℕ} {s : Finset ℕ} (hs : a.support ⊆ s) :
     chmPoly R a = ∏ i ∈ s, hsymmPrefixPoly R (i + 1) (a i) :=
   Finset.prod_subset hs fun _ _ hi ↦ by
     rw [Finsupp.notMem_support_iff.mp hi, hsymmPrefixPoly_zero_right]
+
 @[simp] theorem semPoly_zero : semPoly R 0 = 1 := by simp [semPoly_def]
+
 @[simp] theorem chmPoly_zero : chmPoly R 0 = 1 := by simp [chmPoly_def]
+
 /-- Singleton SEM: $e_{\delta_i \cdot d}(x) = e^{i+1}_d(x)$. -/
 theorem semPoly_single (i d : ℕ) :
     semPoly R (Finsupp.single i d) = esymmPrefixPoly R (i + 1) d := by
   rw [semPoly_eq_prod_of_support_subset (s := {i}) Finsupp.support_single_subset,
     Finset.prod_singleton, Finsupp.single_eq_same]
+
 /-- Singleton CHM: $h_{\delta_i \cdot d}(x) = h^{i+1}_d(x)$. -/
 theorem chmPoly_single (i d : ℕ) :
     chmPoly R (Finsupp.single i d) = hsymmPrefixPoly R (i + 1) d := by
@@ -124,16 +139,19 @@ theorem semPoly_add_of_disjoint {a b : ℕ →₀ ℕ} (h : Disjoint a.support b
     semPoly R (a + b) = semPoly R a * semPoly R b :=
   prod_add_of_disjoint (fun i d ↦ esymmPrefixPoly R (i + 1) d)
     (fun i ↦ esymmPrefixPoly_zero_right (i + 1)) h
+
 /-- Multiplicativity of `chmPoly` across disjoint supports. -/
 theorem chmPoly_add_of_disjoint {a b : ℕ →₀ ℕ} (h : Disjoint a.support b.support) :
     chmPoly R (a + b) = chmPoly R a * chmPoly R b :=
   prod_add_of_disjoint (fun i d ↦ hsymmPrefixPoly R (i + 1) d)
     (fun i ↦ hsymmPrefixPoly_zero_right (i + 1)) h
+
 /-- Base change of `semPoly` under any semiring homomorphism $\varphi : R \to S$. -/
 theorem map_semPoly {S : Type*} [CommSemiring S] (φ : R →+* S) (a : ℕ →₀ ℕ) :
     MvPolynomial.map φ (semPoly R a) = semPoly S a := by
   rw [semPoly_def, semPoly_def, map_prod]
   exact Finset.prod_congr rfl fun _ _ ↦ map_esymmPrefixPoly φ _ _
+
 /-- Base change of `chmPoly` under any semiring homomorphism $\varphi : R \to S$. -/
 theorem map_chmPoly {S : Type*} [CommSemiring S] (φ : R →+* S) (a : ℕ →₀ ℕ) :
     MvPolynomial.map φ (chmPoly R a) = chmPoly S a := by
@@ -182,6 +200,7 @@ theorem adjNatDivDiff_semPoly (i : ℕ) (a : ℕ →₀ ℕ) :
       if a i = 0 then 0 else esymmPrefixPoly R i (a i - 1) * semPoly R (a.erase i) :=
   adjNatDivDiff_prefixProd (esymmPrefixPoly R) (esymmPrefixPoly R i) i esymmPrefixPoly_zero_right
     (fun _ _ h ↦ adjNatDivDiff_esymmPrefixPoly_of_ne h) (adjNatDivDiff_esymmPrefixPoly_succ i) a
+
 /-- Adjacent divided-difference action on a complete homogeneous monomial $h_a(x)$. -/
 theorem adjNatDivDiff_chmPoly (i : ℕ) (a : ℕ →₀ ℕ) :
     adjNatDivDiff R i (chmPoly R a) =
@@ -203,6 +222,7 @@ private lemma sum_single_one_apply (t : Finset ℕ) (j : ℕ) :
     (∑ i ∈ t, Finsupp.single i 1) j = if j ∈ t then 1 else 0 := by
   rw [Finsupp.coe_finsetSum, Finset.sum_apply]
   simp only [Finsupp.single_apply, Finset.sum_ite_eq']
+
 private lemma sum_fin_single_apply {k : ℕ} (f : Fin k → ℕ) (j : ℕ) :
     (∑ i : Fin k, Finsupp.single i.val (f i)) j = if h : j < k then f ⟨j, h⟩ else 0 := by
   rw [Finsupp.coe_finsetSum, Finset.sum_apply]
@@ -214,6 +234,7 @@ private lemma sum_fin_single_apply {k : ℕ} (f : Fin k → ℕ) (j : ℕ) :
     · intro h; exact absurd (Finset.mem_univ _) h
   · rw [dite_eq_right hj]
     exact Finset.sum_eq_zero fun i _ ↦ Finsupp.single_eq_of_ne (by have := i.isLt; omega)
+
 private lemma sum_fin_single_one_apply {k : ℕ} (s : Finset (Fin k)) (j : ℕ) :
     (∑ i ∈ s, Finsupp.single i.val 1) j =
       if h : j < k then (if (⟨j, h⟩ : Fin k) ∈ s then 1 else 0) else 0 := by
@@ -228,6 +249,7 @@ private lemma sum_fin_single_one_apply {k : ℕ} (s : Finset (Fin k)) (j : ℕ) 
     rw [hcongr, Finset.sum_ite_eq']
   · rw [dite_eq_right hj]
     exact Finset.sum_eq_zero fun i _ ↦ Finsupp.single_eq_of_ne (by have := i.isLt; omega)
+
 private lemma prod_X_pow_eq_monomial_sum_single {ι : Type*} (s : Finset ι) (f e : ι → ℕ) :
     (∏ i ∈ s, (MvPolynomial.X (f i) : MvPolynomial ℕ R) ^ e i) =
       MvPolynomial.monomial (∑ i ∈ s, Finsupp.single (f i) (e i)) 1 := by
@@ -344,12 +366,15 @@ private lemma coeff_prod_nonneg {ι : Type*} (s : Finset ι) (f : ι → MvPolyn
 /-- All integer monomial coefficients of `esymmPrefixPoly ℤ k d` are nonnegative. -/
 theorem coeff_esymmPrefixPoly_nonneg (k d : ℕ) (m : ℕ →₀ ℕ) :
     0 ≤ (esymmPrefixPoly ℤ k d).coeff m := by rw [coeff_esymmPrefixPoly]; split_ifs <;> omega
+
 /-- All integer monomial coefficients of `semPoly ℤ a` are nonnegative. -/
 theorem coeff_semPoly_nonneg (a : ℕ →₀ ℕ) (m : ℕ →₀ ℕ) : 0 ≤ (semPoly ℤ a).coeff m :=
   coeff_prod_nonneg a.support _ (fun _ _ ↦ coeff_esymmPrefixPoly_nonneg _ _) m
+
 /-- All integer monomial coefficients of `hsymmPrefixPoly ℤ k d` are nonnegative. -/
 theorem coeff_hsymmPrefixPoly_nonneg (k d : ℕ) (m : ℕ →₀ ℕ) :
     0 ≤ (hsymmPrefixPoly ℤ k d).coeff m := by rw [coeff_hsymmPrefixPoly]; split_ifs <;> omega
+
 /-- All integer monomial coefficients of `chmPoly ℤ a` are nonnegative. -/
 theorem coeff_chmPoly_nonneg (a : ℕ →₀ ℕ) (m : ℕ →₀ ℕ) : 0 ≤ (chmPoly ℤ a).coeff m :=
   coeff_prod_nonneg a.support _ (fun _ _ ↦ coeff_hsymmPrefixPoly_nonneg _ _) m
@@ -362,8 +387,10 @@ section LexMinima
 when $d \le k$, and $0$ otherwise. -/
 noncomputable def esymmMinExp (k d : ℕ) : ℕ →₀ ℕ :=
   if d ≤ k then ∑ i ∈ Finset.Ico (k - d) k, Finsupp.single i 1 else 0
+
 lemma esymmMinExp_def (k d : ℕ) :
     esymmMinExp k d = if d ≤ k then ∑ i ∈ Finset.Ico (k - d) k, Finsupp.single i 1 else 0 := rfl
+
 /-- Entrywise evaluation of `esymmMinExp k d`. -/
 theorem esymmMinExp_apply (k d j : ℕ) :
     esymmMinExp k d j = if d ≤ k ∧ k - d ≤ j ∧ j < k then 1 else 0 := by
@@ -371,6 +398,7 @@ theorem esymmMinExp_apply (k d j : ℕ) :
   · rw [ite_eq_left hdk, sum_single_one_apply]
     by_cases hj : k - d ≤ j ∧ j < k <;> simp [hdk, hj]
   · simp [hdk]
+
 private lemma support_esymmMinExp {k d : ℕ} (hdk : d ≤ k) :
     (esymmMinExp k d).support = Finset.Ico (k - d) k := by
   ext j; rw [Finsupp.mem_support_iff, esymmMinExp_apply, Finset.mem_Ico]
@@ -378,7 +406,9 @@ private lemma support_esymmMinExp {k d : ℕ} (hdk : d ≤ k) :
 
 /-- Lexicographically smallest exponent vector in `semPoly R a`. -/
 noncomputable def semMinExp (a : ℕ →₀ ℕ) : ℕ →₀ ℕ := a.sum fun i d ↦ esymmMinExp (i + 1) d
+
 lemma semMinExp_def (a : ℕ →₀ ℕ) : semMinExp a = a.sum fun i d ↦ esymmMinExp (i + 1) d := rfl
+
 /-- Adjacent entry bound: for every SEM code $a$,
 $\mathrm{semMinExp}(a)_j \le \mathrm{semMinExp}(a)_{j+1} + 1$. -/
 theorem semMinExp_le_succ_add_one {a : ℕ →₀ ℕ} (ha : IsSEMCode a) (j : ℕ) :
@@ -477,6 +507,7 @@ theorem coeff_semPoly_semMinExp {a : ℕ →₀ ℕ} (ha : IsSEMCode a) :
   (coeff_prod_lexMin a.support (fun i ↦ esymmPrefixPoly R (i + 1) (a i))
     (fun i ↦ esymmMinExp (i + 1) (a i)) (fun i _ ↦ coeff_esymmPrefixPoly_esymmMinExp (ha i))
     (fun i _ _ hm ↦ esymmMinExp_le_lex_of_coeff_ne_zero (ha i) hm)).1
+
 /-- Every monomial in `semPoly R a` (for an SEM code $a$) is $\ge_{\mathrm{lex}}$ `semMinExp a`. -/
 theorem semMinExp_le_lex_of_coeff_ne_zero {a m : ℕ →₀ ℕ} (ha : IsSEMCode a)
     (hm : (semPoly R a).coeff m ≠ 0) : toLex (semMinExp a) ≤ toLex m :=
@@ -490,6 +521,7 @@ theorem coeff_hsymmPrefixPoly_single {k : ℕ} (hk : 1 ≤ k) (d : ℕ) :
   rw [coeff_hsymmPrefixPoly, ite_eq_left]
   exact ⟨Finsupp.support_single_subset.trans
     (Finset.singleton_subset_iff.mpr (Finset.mem_range.mpr (by omega))), by simp⟩
+
 /-- Every monomial in $h^k_d(x)$ ($k \ge 1$) is $\ge_{\mathrm{lex}}$ `Finsupp.single (k - 1) d`. -/
 theorem single_le_lex_of_coeff_hsymmPrefixPoly_ne_zero {k d : ℕ} {m : ℕ →₀ ℕ} (hk : 1 ≤ k)
     (hm : (hsymmPrefixPoly R k d).coeff m ≠ 0) : toLex (Finsupp.single (k - 1) d) ≤ toLex m := by
@@ -524,6 +556,7 @@ theorem coeff_chmPoly_self (a : ℕ →₀ ℕ) : (chmPoly R a).coeff a = 1 := b
     (fun i _ ↦ coeff_hsymmPrefixPoly_single (Nat.succ_pos i) (a i))
     (fun i _ _ hm ↦ single_le_lex_of_coeff_hsymmPrefixPoly_ne_zero (Nat.succ_pos i) hm)).1
   rwa [← chmPoly_def, ha] at h
+
 /-- Every monomial in `chmPoly R a` is $\ge_{\mathrm{lex}}$ $a$. -/
 theorem le_lex_of_coeff_chmPoly_ne_zero {a m : ℕ →₀ ℕ} (hm : (chmPoly R a).coeff m ≠ 0) :
     toLex a ≤ toLex m := by
@@ -533,10 +566,12 @@ theorem le_lex_of_coeff_chmPoly_ne_zero {a m : ℕ →₀ ℕ} (hm : (chmPoly R 
     (fun i _ ↦ coeff_hsymmPrefixPoly_single (Nat.succ_pos i) (a i))
     (fun i _ _ h ↦ single_le_lex_of_coeff_hsymmPrefixPoly_ne_zero (Nat.succ_pos i) h)).2 m hm
   rwa [ha] at h
+
 /-- Over a nontrivial semiring, every CHM `chmPoly R a` is nonzero. -/
 theorem chmPoly_ne_zero [Nontrivial R] (a : ℕ →₀ ℕ) : chmPoly R a ≠ 0 := fun h0 ↦ one_ne_zero <| by
   have h1 := congrArg (fun p : MvPolynomial ℕ R ↦ p.coeff a) h0
   rwa [coeff_chmPoly_self, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h1
+
 /-- Over a nontrivial semiring, every SEM `semPoly R a` (for an SEM code $a$) is nonzero. -/
 theorem semPoly_ne_zero [Nontrivial R] {a : ℕ →₀ ℕ} (ha : IsSEMCode a) : semPoly R a ≠ 0 :=
   fun h0 ↦ one_ne_zero <| by
@@ -692,20 +727,25 @@ theorem semPoly_mem_staircaseSubmodule {R : Type*} [CommRing R] {n : ℕ} {a : �
     · omega
 
 private abbrev SEMIdx (n : ℕ) : Type := (i : Fin n) → Fin (i.val + 2)
+
 private noncomputable def semIdxToFinsupp {n : ℕ} (f : SEMIdx n) : ℕ →₀ ℕ :=
   ∑ i : Fin n, Finsupp.single i.val (f i).val
+
 private lemma semIdxToFinsupp_apply {n : ℕ} (f : SEMIdx n) (j : ℕ) :
     semIdxToFinsupp f j = if h : j < n then (f ⟨j, h⟩).val else 0 :=
   sum_fin_single_apply (fun i ↦ (f i).val) j
+
 private lemma isSEMCode_semIdxToFinsupp {n : ℕ} (f : SEMIdx n) : IsSEMCode (semIdxToFinsupp f) :=
   fun j ↦ by
     rw [semIdxToFinsupp_apply]; split_ifs with hj
     · exact Nat.lt_succ_iff.mp (f ⟨j, hj⟩).isLt
     · exact Nat.zero_le _
+
 private lemma support_semIdxToFinsupp_lt {n : ℕ} (f : SEMIdx n) {i : ℕ}
     (hi : i ∈ (semIdxToFinsupp f).support) : i < n := by
   by_contra hnot
   exact (Finsupp.mem_support_iff.mp hi) (by rw [semIdxToFinsupp_apply, dite_eq_right hnot])
+
 private lemma card_semIdx (n : ℕ) : Fintype.card (SEMIdx n) = (n + 1).factorial := by
   rw [Fintype.card_pi]; simp only [Fintype.card_fin]; induction n with
   | zero => simp
@@ -713,12 +753,14 @@ private lemma card_semIdx (n : ℕ) : Fintype.card (SEMIdx n) = (n + 1).factoria
     rw [Fin.prod_univ_castSucc, Fin.val_last]
     simp only [Fin.val_castSucc]
     rw [ih, mul_comm, ← Nat.factorial_succ]
+
 private lemma semPoly_semIdxToFinsupp {R : Type*} [CommSemiring R] {n : ℕ} (f : SEMIdx n) :
     semPoly R (semIdxToFinsupp f) = ∏ i : Fin n, esymmPrefixPoly R (i.val + 1) (f i).val := by
   rw [semPoly_eq_prod_of_support_subset (s := Finset.range n)
       (fun i hi ↦ Finset.mem_range.mpr (support_semIdxToFinsupp_lt f hi)),
     ← Fin.prod_univ_eq_prod_range]
   exact Finset.prod_congr rfl fun i _ ↦ by rw [semIdxToFinsupp_apply, dite_eq_left i.isLt]
+
 private def semIdxSplit (m : ℕ) : Fin (m + 2) × SEMIdx m ≃ SEMIdx (m + 1) where
   toFun p i := if h : i.val < m then p.2 ⟨i.val, h⟩
     else ⟨p.1.val, by have := i.isLt; have := p.1.isLt; omega⟩
@@ -937,6 +979,7 @@ noncomputable def semBasis : Module.Basis SEMCode R (MvPolynomial ℕ R) :=
     obtain ⟨n, hw⟩ := exists_mem_symmSubgroup w; rw [← MvPolynomial.smul_eq_C_mul]
     exact Submodule.smul_mem _ _
       (schubertPoly_mem_span_semPoly (symmSubgroup_mono (Nat.le_succ n) hw))
+
 @[simp, grind =] theorem semBasis_apply {R : Type*} [CommRing R] (a : SEMCode) :
     semBasis R a = semPoly R a.1 := by simp [semBasis]
 
@@ -953,6 +996,7 @@ monomial. -/
 def SemPositivityConjecture : Prop :=
   ∀ w : SymmInf, (∀ a : SEMCode, 0 ≤ (semBasis ℤ).repr (schubertPoly ℤ w) a) →
     IsSingleSEM ℤ (schubertPoly ℤ w)
+
 theorem semPositivityConjecture_def :
     SemPositivityConjecture ↔
       ∀ w : SymmInf, (∀ a : SEMCode, 0 ≤ (semBasis ℤ).repr (schubertPoly ℤ w) a) →
@@ -964,9 +1008,11 @@ section Witnesses
 
 /-- Positive witness for `IsSEMCode`: `Finsupp.single 1 2` is an SEM code. -/
 theorem isSEMCode_single_one_two : IsSEMCode (Finsupp.single 1 2) := isSEMCode_single_iff.mpr le_rfl
+
 /-- Negative witness for `IsSEMCode`: `Finsupp.single 0 2` fails $a_0 \le 1$. -/
 theorem not_isSEMCode_single_zero_two : ¬ IsSEMCode (Finsupp.single 0 2) := by
   rw [isSEMCode_single_iff]; omega
+
 /-- Concrete witness: $e_{(1, 2)}(x) = e^1_1(x) e^2_2(x) = x_0^2 x_1 = \mathfrak{S}_{w_0(2)}(x)$. -/
 theorem semPoly_int_longestPerm_two :
     semPoly ℤ (Finsupp.single 0 1 + Finsupp.single 1 2) = schubertPoly ℤ (longestPerm 2) := by
@@ -982,12 +1028,14 @@ theorem semPoly_int_longestPerm_two :
     · simp [lehmerCode_longestPerm_of_gt (by omega : 2 < i + 3)]
   rw [hcode, ← mul_one (1 : ℤ), ← MvPolynomial.monomial_mul_monomial,
     ← MvPolynomial.X_pow_eq_monomial, ← MvPolynomial.X_pow_eq_monomial]; ring
+
 /-- Concrete witness: $\mathfrak{S}_{w_0(2)}(x)$ is a single SEM. -/
 theorem isSingleSEM_schubertPoly_longestPerm_two :
     IsSingleSEM ℤ (schubertPoly ℤ (longestPerm 2)) :=
   ⟨Finsupp.single 0 1 + Finsupp.single 1 2,
     fun i ↦ by simp only [Finsupp.add_apply, Finsupp.single_apply]; split_ifs <;> omega,
     semPoly_int_longestPerm_two.symm⟩
+
 /-- Concrete witness: $h_{(0, 2)}(x) = h^2_2(x) = x_0^2 + x_0 x_1 + x_1^2$. -/
 theorem chmPoly_int_single_one_two :
     chmPoly ℤ (Finsupp.single 1 2) =

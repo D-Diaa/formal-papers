@@ -46,8 +46,11 @@ namespace TauCeti
 /-! ### Private radial and Toeplitz helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)

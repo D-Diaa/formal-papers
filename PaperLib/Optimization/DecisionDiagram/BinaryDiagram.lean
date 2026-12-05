@@ -116,44 +116,57 @@ instance instNonemptyLayer (D : DecisionDiagram n) (k : Fin (n + 1)) :
 
 /-- Distinguished root node in singleton layer `0`. -/
 def root (D : DecisionDiagram n) : D.Layer 0 := D.uniqueRoot.default
+
 lemma root_def (D : DecisionDiagram n) : D.root = D.uniqueRoot.default := rfl
+
 /-- Every node in layer `0` equals `D.root`. -/
 theorem eq_root (D : DecisionDiagram n) (u : D.Layer 0) : u = D.root := Subsingleton.elim u D.root
 
 /-- Distinguished terminal node in singleton layer `Fin.last n`. -/
 def terminal (D : DecisionDiagram n) : D.Layer (Fin.last n) := D.uniqueTerminal.default
+
 lemma terminal_def (D : DecisionDiagram n) : D.terminal = D.uniqueTerminal.default := rfl
+
 /-- Every node in terminal layer `Fin.last n` equals `D.terminal`. -/
 theorem eq_terminal (D : DecisionDiagram n) (u : D.Layer (Fin.last n)) : u = D.terminal :=
   Subsingleton.elim u D.terminal
 
 /-- Total node type `Σ k : Fin (n + 1), D.Layer k` of a decision diagram `D`. -/
 def Node (D : DecisionDiagram.{u} n) : Type u := Σ k : Fin (n + 1), D.Layer k
+
 lemma node_def (D : DecisionDiagram.{u} n) : D.Node = (Σ k : Fin (n + 1), D.Layer k) := rfl
 
 /-- Finite enumeration of the total node set `D.Node`. -/
 instance instFintypeNode (D : DecisionDiagram n) : Fintype D.Node :=
   inferInstanceAs (Fintype (Σ k : Fin (n + 1), D.Layer k))
+
 /-- Decidable equality on the total node set `D.Node`. -/
 instance instDecidableEqNode (D : DecisionDiagram n) : DecidableEq D.Node :=
   inferInstanceAs (DecidableEq (Σ k : Fin (n + 1), D.Layer k))
 
 /-- Total root node `⟨0, D.root⟩` in `D.Node`. -/
 def rootNode (D : DecisionDiagram n) : D.Node := ⟨0, D.root⟩
+
 lemma rootNode_def (D : DecisionDiagram n) : D.rootNode = ⟨0, D.root⟩ := rfl
+
 @[simp, grind =] lemma fst_rootNode (D : DecisionDiagram n) : D.rootNode.1 = 0 := rfl
+
 @[simp, grind =] lemma snd_rootNode (D : DecisionDiagram n) : D.rootNode.2 = D.root := rfl
 
 /-- Total terminal node `⟨Fin.last n, D.terminal⟩` in `D.Node`. -/
 def terminalNode (D : DecisionDiagram n) : D.Node := ⟨Fin.last n, D.terminal⟩
+
 lemma terminalNode_def (D : DecisionDiagram n) : D.terminalNode = ⟨Fin.last n, D.terminal⟩ := rfl
+
 @[simp, grind =] lemma fst_terminalNode (D : DecisionDiagram n) :
     D.terminalNode.1 = Fin.last n := rfl
+
 @[simp, grind =] lemma snd_terminalNode (D : DecisionDiagram n) :
     D.terminalNode.2 = D.terminal := rfl
 
 /-- `D.Node` is inhabited by `D.rootNode`. -/
 instance instInhabitedNode (D : DecisionDiagram n) : Inhabited D.Node := ⟨D.rootNode⟩
+
 /-- `D.Node` is nonempty. -/
 instance instNonemptyNode (D : DecisionDiagram n) : Nonempty D.Node := ⟨D.rootNode⟩
 
@@ -170,24 +183,30 @@ theorem rootNode_eq_terminalNode_zero (D : DecisionDiagram 0) :
 
 /-- Total arc type `Σ i : Fin n, D.ArcAt i` of a decision diagram `D`. -/
 def Arc (D : DecisionDiagram.{u} n) : Type u := Σ i : Fin n, D.ArcAt i
+
 lemma arc_def (D : DecisionDiagram.{u} n) : D.Arc = (Σ i : Fin n, D.ArcAt i) := rfl
 
 /-- Finite enumeration of the total arc set `D.Arc`. -/
 instance instFintypeArc (D : DecisionDiagram n) : Fintype D.Arc :=
   inferInstanceAs (Fintype (Σ i : Fin n, D.ArcAt i))
+
 /-- Decidable equality on the total arc set `D.Arc`. -/
 instance instDecidableEqArc (D : DecisionDiagram n) : DecidableEq D.Arc :=
   inferInstanceAs (DecidableEq (Σ i : Fin n, D.ArcAt i))
 
 /-- Source node in `D.Node` of a bundled arc `a : D.Arc`. -/
 def arcSrc (D : DecisionDiagram n) (a : D.Arc) : D.Node := ⟨a.1.castSucc, D.src a.2⟩
+
 lemma arcSrc_def (D : DecisionDiagram n) (a : D.Arc) : D.arcSrc a = ⟨a.1.castSucc, D.src a.2⟩ := rfl
+
 @[simp, grind =] lemma arcSrc_mk (D : DecisionDiagram n) (i : Fin n) (e : D.ArcAt i) :
     D.arcSrc ⟨i, e⟩ = ⟨i.castSucc, D.src e⟩ := rfl
 
 /-- Destination node in `D.Node` of a bundled arc `a : D.Arc`. -/
 def arcDst (D : DecisionDiagram n) (a : D.Arc) : D.Node := ⟨a.1.succ, D.dst a.2⟩
+
 lemma arcDst_def (D : DecisionDiagram n) (a : D.Arc) : D.arcDst a = ⟨a.1.succ, D.dst a.2⟩ := rfl
+
 @[simp, grind =] lemma arcDst_mk (D : DecisionDiagram n) (i : Fin n) (e : D.ArcAt i) :
     D.arcDst ⟨i, e⟩ = ⟨i.succ, D.dst e⟩ := rfl
 
@@ -200,16 +219,20 @@ theorem arcSrc_ne_arcDst (D : DecisionDiagram n) (a : D.Arc) :
 /-- Finite set of zero-labeled (`false`) arcs at stage `i : Fin n`. -/
 def zeroArcs (D : DecisionDiagram n) (i : Fin n) : Finset (D.ArcAt i) :=
   Finset.univ.filter (fun e ↦ D.arcLabel e = false)
+
 lemma zeroArcs_def (D : DecisionDiagram n) (i : Fin n) :
     D.zeroArcs i = Finset.univ.filter (fun e ↦ D.arcLabel e = false) := rfl
+
 @[simp, grind =] lemma mem_zeroArcs_iff {D : DecisionDiagram n} {i : Fin n} {e : D.ArcAt i} :
     e ∈ D.zeroArcs i ↔ D.arcLabel e = false := by simp [zeroArcs]
 
 /-- Finite set of one-labeled (`true`) arcs at stage `i : Fin n`. -/
 def oneArcs (D : DecisionDiagram n) (i : Fin n) : Finset (D.ArcAt i) :=
   Finset.univ.filter (fun e ↦ D.arcLabel e = true)
+
 lemma oneArcs_def (D : DecisionDiagram n) (i : Fin n) :
     D.oneArcs i = Finset.univ.filter (fun e ↦ D.arcLabel e = true) := rfl
+
 @[simp, grind =] lemma mem_oneArcs_iff {D : DecisionDiagram n} {i : Fin n} {e : D.ArcAt i} :
     e ∈ D.oneArcs i ↔ D.arcLabel e = true := by simp [oneArcs]
 
@@ -234,23 +257,28 @@ theorem card_zeroArcs_add_card_oneArcs (D : DecisionDiagram n) (i : Fin n) :
 
 /-- Width `|V_k|` of layer `k : Fin (n + 1)` in `D`. -/
 def layerWidth (D : DecisionDiagram n) (k : Fin (n + 1)) : ℕ := Fintype.card (D.Layer k)
+
 lemma layerWidth_def (D : DecisionDiagram n) (k : Fin (n + 1)) :
     D.layerWidth k = Fintype.card (D.Layer k) := rfl
+
 @[grind =] lemma layerWidth_apply (D : DecisionDiagram n) (k : Fin (n + 1)) :
     D.layerWidth k = Fintype.card (D.Layer k) := rfl
 
 /-- Every layer of `D` has positive width. -/
 theorem layerWidth_pos (D : DecisionDiagram n) (k : Fin (n + 1)) : 0 < D.layerWidth k :=
   Fintype.card_pos
+
 /-- Root layer `0` has width `1`. -/
 @[simp, grind =] theorem layerWidth_zero (D : DecisionDiagram n) : D.layerWidth 0 = 1 :=
   Fintype.card_unique
+
 /-- Terminal layer `Fin.last n` has width `1`. -/
 @[simp, grind =] theorem layerWidth_last (D : DecisionDiagram n) : D.layerWidth (Fin.last n) = 1 :=
   Fintype.card_unique
 
 /-- Diagram width `W(D) = max_{0 ≤ k ≤ n} |V_k|`. -/
 def width (D : DecisionDiagram n) : ℕ := (Finset.univ.image D.layerWidth).max' (by simp)
+
 lemma width_def (D : DecisionDiagram n) :
     D.width = (Finset.univ.image D.layerWidth).max' (by simp) := rfl
 
@@ -267,6 +295,7 @@ theorem layerWidth_le_width (D : DecisionDiagram n) (k : Fin (n + 1)) :
 /-- Every decision diagram has width at least `1`. -/
 theorem one_le_width (D : DecisionDiagram n) : 1 ≤ D.width :=
   D.layerWidth_zero ▸ D.layerWidth_le_width 0
+
 /-- Every decision diagram has positive width. -/
 theorem width_pos (D : DecisionDiagram n) : 0 < D.width :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one D.one_le_width
@@ -322,13 +351,16 @@ def equivSubtype (D : DecisionDiagram n) :
 
 @[simp, grind =] lemma equivSubtype_apply_fst {D : DecisionDiagram n} (p : D.Path) :
     (equivSubtype D p).1.1 = p.node := rfl
+
 @[simp, grind =] lemma equivSubtype_apply_snd {D : DecisionDiagram n} (p : D.Path) :
     (equivSubtype D p).1.2 = p.arc := rfl
+
 @[simp, grind =] lemma equivSubtype_symm_node {D : DecisionDiagram n}
     (x : { x : (∀ k : Fin (n + 1), D.Layer k) × (∀ i : Fin n, D.ArcAt i) //
       (∀ i : Fin n, D.src (x.2 i) = x.1 i.castSucc) ∧
         (∀ i : Fin n, D.dst (x.2 i) = x.1 i.succ) }) :
     ((equivSubtype D).symm x).node = x.1.1 := rfl
+
 @[simp, grind =] lemma equivSubtype_symm_arc {D : DecisionDiagram n}
     (x : { x : (∀ k : Fin (n + 1), D.Layer k) × (∀ i : Fin n, D.ArcAt i) //
       (∀ i : Fin n, D.src (x.2 i) = x.1 i.castSucc) ∧
@@ -338,6 +370,7 @@ def equivSubtype (D : DecisionDiagram n) :
 /-- Decidable equality on `D.Path`. -/
 instance instDecidableEq (D : DecisionDiagram n) : DecidableEq D.Path :=
   Equiv.decidableEq (equivSubtype D)
+
 /-- Finite enumeration of all root-to-terminal paths `D.Path`. -/
 instance instFintype (D : DecisionDiagram n) : Fintype D.Path :=
   Fintype.ofEquiv _ (equivSubtype D).symm
@@ -345,8 +378,10 @@ instance instFintype (D : DecisionDiagram n) : Fintype D.Path :=
 /-- Binary vector `y(p) ∈ {0, 1}^n ⊆ ℝ^n` encoded by a root-to-terminal path `p : D.Path`. -/
 def toBinaryVec {n : ℕ} {D : DecisionDiagram n} (p : D.Path) : Fin n → ℝ :=
   fun i ↦ if D.arcLabel (p.arc i) then 1 else 0
+
 lemma toBinaryVec_def {n : ℕ} {D : DecisionDiagram n} (p : D.Path) :
     p.toBinaryVec = fun i ↦ if D.arcLabel (p.arc i) then 1 else 0 := rfl
+
 @[simp, grind =] lemma toBinaryVec_apply {n : ℕ} {D : DecisionDiagram n} (p : D.Path) (i : Fin n) :
     p.toBinaryVec i = if D.arcLabel (p.arc i) then 1 else 0 := rfl
 
@@ -358,8 +393,10 @@ theorem isBinaryVec_toBinaryVec {D : DecisionDiagram n} (p : D.Path) :
 
 /-- Encoded binary solution set `Sol(D) = {y(p) ∈ ℝ^n : p ∈ P(D)}` of a decision diagram `D`. -/
 def solutionSet (D : DecisionDiagram n) : Set (Fin n → ℝ) := Set.range (Path.toBinaryVec (D := D))
+
 lemma solutionSet_def (D : DecisionDiagram n) :
     D.solutionSet = Set.range (Path.toBinaryVec (D := D)) := rfl
+
 @[simp, grind =] lemma mem_solutionSet_iff {D : DecisionDiagram n} {y : Fin n → ℝ} :
     y ∈ D.solutionSet ↔ ∃ p : D.Path, p.toBinaryVec = y := Iff.rfl
 
@@ -382,22 +419,28 @@ theorem finite_solutionSet (D : DecisionDiagram n) : D.solutionSet.Finite := Set
 
 /-- `D` is an *exact* decision diagram for `Y ⊆ ℝ^n` if `D.solutionSet = Y`. -/
 def IsExactFor (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) : Prop := D.solutionSet = Y
+
 lemma isExactFor_def (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) :
     D.IsExactFor Y = (D.solutionSet = Y) := rfl
+
 @[simp, grind =] lemma isExactFor_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.IsExactFor Y ↔ D.solutionSet = Y := Iff.rfl
 
 /-- `D` is a *restricted* decision diagram for `Y ⊆ ℝ^n` if `D.solutionSet ⊆ Y`. -/
 def IsRestrictedFor (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) : Prop := D.solutionSet ⊆ Y
+
 lemma isRestrictedFor_def (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) :
     D.IsRestrictedFor Y = (D.solutionSet ⊆ Y) := rfl
+
 @[simp, grind =] lemma isRestrictedFor_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.IsRestrictedFor Y ↔ D.solutionSet ⊆ Y := Iff.rfl
 
 /-- `D` is a *relaxed* decision diagram for `Y ⊆ ℝ^n` if `Y ⊆ D.solutionSet`. -/
 def IsRelaxedFor (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) : Prop := Y ⊆ D.solutionSet
+
 lemma isRelaxedFor_def (D : DecisionDiagram n) (Y : Set (Fin n → ℝ)) :
     D.IsRelaxedFor Y = (Y ⊆ D.solutionSet) := rfl
+
 @[simp, grind =] lemma isRelaxedFor_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.IsRelaxedFor Y ↔ Y ⊆ D.solutionSet := Iff.rfl
 
@@ -409,6 +452,7 @@ theorem isExactFor_iff_isRestrictedFor_and_isRelaxedFor {D : DecisionDiagram n}
 /-- Every exact decision diagram for `Y` is restricted for `Y`. -/
 theorem IsExactFor.isRestrictedFor {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)}
     (h : D.IsExactFor Y) : D.IsRestrictedFor Y := h.subset
+
 /-- Every exact decision diagram for `Y` is relaxed for `Y`. -/
 theorem IsExactFor.isRelaxedFor {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)}
     (h : D.IsExactFor Y) : D.IsRelaxedFor Y := h.symm.subset
@@ -492,6 +536,7 @@ signatures `D.outgoingSig i`. -/
 
 lemma sigSetoid_def (D : DecisionDiagram n) (i : Fin n) (u u' : D.Layer i.castSucc) :
     (D.sigSetoid i).r u u' = (D.outgoingSig i u = D.outgoingSig i u') := rfl
+
 @[simp, grind =] lemma sigSetoid_equiv_iff {D : DecisionDiagram n} {i : Fin n}
     {u u' : D.Layer i.castSucc} :
     @HasEquiv.Equiv (D.Layer i.castSucc) (@instHasEquivOfSetoid _ (D.sigSetoid i)) u u' ↔
@@ -504,11 +549,14 @@ instance instDecidableRelSigSetoid (D : DecisionDiagram n) (i : Fin n) :
 
 /-- Quotient node type `D.Layer i.castSucc / ~_i` modulo outgoing-signature equivalence. -/
 @[expose] def SigQuot (D : DecisionDiagram.{u} n) (i : Fin n) : Type u := Quotient (D.sigSetoid i)
+
 lemma sigQuot_def (D : DecisionDiagram.{u} n) (i : Fin n) :
     D.SigQuot i = Quotient (D.sigSetoid i) := rfl
+
 /-- Finite enumeration of `D.SigQuot i`. -/
 instance instFintypeSigQuot (D : DecisionDiagram n) (i : Fin n) : Fintype (D.SigQuot i) :=
   Quotient.fintype (D.sigSetoid i)
+
 /-- Decidable equality on `D.SigQuot i`. -/
 instance instDecidableEqSigQuot (D : DecisionDiagram n) (i : Fin n) : DecidableEq (D.SigQuot i) :=
   inferInstanceAs (DecidableEq (Quotient (D.sigSetoid i)))
@@ -517,8 +565,10 @@ instance instDecidableEqSigQuot (D : DecisionDiagram n) (i : Fin n) : DecidableE
 @[expose] def sigQuotOutgoing (D : DecisionDiagram n) (i : Fin n) (c : D.SigQuot i) :
     Finset (Bool × D.Layer i.succ) :=
   Quotient.liftOn c (D.outgoingSig i) (fun _ _ h ↦ h)
+
 lemma sigQuotOutgoing_def (D : DecisionDiagram n) (i : Fin n) (c : D.SigQuot i) :
     D.sigQuotOutgoing i c = Quotient.liftOn c (D.outgoingSig i) (fun _ _ h ↦ h) := rfl
+
 @[simp, grind =] lemma sigQuotOutgoing_mk (D : DecisionDiagram n) (i : Fin n)
     (u : D.Layer i.castSucc) :
     D.sigQuotOutgoing i (Quotient.mk (D.sigSetoid i) u) = D.outgoingSig i u := rfl
@@ -543,16 +593,20 @@ private def reduceLayerZeroArc (D : DecisionDiagram.{u} n) (i j : Fin n) : Type 
 
 private def toZeroDedupArc {D : DecisionDiagram n} {i j : Fin n} (hj : j = i)
     (e : reduceLayerZeroArc D i j) : ZeroDedupArcAt D i := cast (ite_eq_left hj) e
+
 private def ofZeroDedupArc {D : DecisionDiagram n} {i j : Fin n} (hj : j = i)
     (e : ZeroDedupArcAt D i) : reduceLayerZeroArc D i j := cast (ite_eq_left hj).symm e
+
 private def toZeroOrigArc {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : reduceLayerZeroArc D i j) : D.ArcAt j := cast (ite_eq_right hj) e
+
 private def ofZeroOrigArc {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : D.ArcAt j) : reduceLayerZeroArc D i j := cast (ite_eq_right hj).symm e
 
 @[simp] private lemma toZeroDedupArc_ofZeroDedupArc {D : DecisionDiagram n} {i j : Fin n}
     (hj : j = i) (e : ZeroDedupArcAt D i) :
     toZeroDedupArc hj (ofZeroDedupArc hj e) = e := cast_cast_symm _ e
+
 @[simp] private lemma toZeroOrigArc_ofZeroOrigArc {D : DecisionDiagram n} {i j : Fin n}
     (hj : j ≠ i) (e : D.ArcAt j) :
     toZeroOrigArc hj (ofZeroOrigArc hj e) = e := cast_cast_symm _ e
@@ -574,16 +628,21 @@ private def reduceLayerZero (D : DecisionDiagram n) (i : Fin n) : DecisionDiagra
 
 private lemma zero_src_eq {D : DecisionDiagram n} {i : Fin n} (e : (reduceLayerZero D i).ArcAt i) :
     (reduceLayerZero D i).src e = D.layerWitness i.castSucc := dite_eq_left rfl
+
 private lemma zero_src_ne {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : (reduceLayerZero D i).ArcAt j) :
     (reduceLayerZero D i).src e = D.src (toZeroOrigArc hj e) := dite_eq_right hj
+
 private lemma zero_dst_eq {D : DecisionDiagram n} {i : Fin n} (e : (reduceLayerZero D i).ArcAt i) :
     (reduceLayerZero D i).dst e = (toZeroDedupArc rfl e).1.2 := dite_eq_left rfl
+
 private lemma zero_dst_ne {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : (reduceLayerZero D i).ArcAt j) :
     (reduceLayerZero D i).dst e = D.dst (toZeroOrigArc hj e) := dite_eq_right hj
+
 private lemma zero_lbl_eq {D : DecisionDiagram n} {i : Fin n} (e : (reduceLayerZero D i).ArcAt i) :
     (reduceLayerZero D i).arcLabel e = (toZeroDedupArc rfl e).1.1 := dite_eq_left rfl
+
 private lemma zero_lbl_ne {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : (reduceLayerZero D i).ArcAt j) :
     (reduceLayerZero D i).arcLabel e = D.arcLabel (toZeroOrigArc hj e) := dite_eq_right hj
@@ -677,12 +736,15 @@ private def reduceLayerPosLayer (D : DecisionDiagram.{u} n) (i : Fin n)
 private def toSigQuot {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k = i.castSucc) (x : reduceLayerPosLayer D i k) : D.SigQuot i :=
   cast (ite_eq_left hk) x
+
 private def ofSigQuot {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k = i.castSucc) (c : D.SigQuot i) : reduceLayerPosLayer D i k :=
   cast (ite_eq_left hk).symm c
+
 private def toOrigLayer {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k ≠ i.castSucc) (x : reduceLayerPosLayer D i k) : D.Layer k :=
   cast (ite_eq_right hk) x
+
 private def ofOrigLayer {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k ≠ i.castSucc) (u : D.Layer k) : reduceLayerPosLayer D i k :=
   cast (ite_eq_right hk).symm u
@@ -690,12 +752,15 @@ private def ofOrigLayer {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
 @[simp] private lemma toSigQuot_ofSigQuot {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k = i.castSucc) (c : D.SigQuot i) :
     toSigQuot hk (ofSigQuot hk c) = c := cast_cast_symm _ c
+
 @[simp] private lemma ofSigQuot_toSigQuot {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k = i.castSucc) (x : reduceLayerPosLayer D i k) :
     ofSigQuot hk (toSigQuot hk x) = x := cast_symm_cast _ x
+
 @[simp] private lemma toOrigLayer_ofOrigLayer {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k ≠ i.castSucc) (u : D.Layer k) :
     toOrigLayer hk (ofOrigLayer hk u) = u := cast_cast_symm _ u
+
 @[simp] private lemma ofOrigLayer_toOrigLayer {D : DecisionDiagram n} {i : Fin n} {k : Fin (n + 1)}
     (hk : k ≠ i.castSucc) (x : reduceLayerPosLayer D i k) :
     ofOrigLayer hk (toOrigLayer hk x) = x := cast_symm_cast _ x
@@ -725,16 +790,20 @@ private def reduceLayerPosArc (D : DecisionDiagram.{u} n) (i j : Fin n) : Type u
 
 private def toPosDedupArc {D : DecisionDiagram n} {i j : Fin n} (hj : j = i)
     (e : reduceLayerPosArc D i j) : PosDedupArcAt D i := cast (ite_eq_left hj) e
+
 private def ofPosDedupArc {D : DecisionDiagram n} {i j : Fin n} (hj : j = i)
     (e : PosDedupArcAt D i) : reduceLayerPosArc D i j := cast (ite_eq_left hj).symm e
+
 private def toPosOrigArc {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : reduceLayerPosArc D i j) : D.ArcAt j := cast (ite_eq_right hj) e
+
 private def ofPosOrigArc {D : DecisionDiagram n} {i j : Fin n} (hj : j ≠ i)
     (e : D.ArcAt j) : reduceLayerPosArc D i j := cast (ite_eq_right hj).symm e
 
 @[simp] private lemma toPosDedupArc_ofPosDedupArc {D : DecisionDiagram n} {i j : Fin n}
     (hj : j = i) (e : PosDedupArcAt D i) :
     toPosDedupArc hj (ofPosDedupArc hj e) = e := cast_cast_symm _ e
+
 @[simp] private lemma toPosOrigArc_ofPosOrigArc {D : DecisionDiagram n} {i j : Fin n}
     (hj : j ≠ i) (e : D.ArcAt j) :
     toPosOrigArc hj (ofPosOrigArc hj e) = e := cast_cast_symm _ e
@@ -777,21 +846,26 @@ private def reduceLayerPos (D : DecisionDiagram n) (i : Fin n) (hi : 0 < (i : �
 private lemma pos_src_eq {D : DecisionDiagram n} {i : Fin n} {hi : 0 < (i : ℕ)}
     (e : (reduceLayerPos D i hi).ArcAt i) :
     (reduceLayerPos D i hi).src e = ofSigQuot rfl (toPosDedupArc rfl e).1.1 := dite_eq_left rfl
+
 private lemma pos_src_ne {D : DecisionDiagram n} {i j : Fin n} {hi : 0 < (i : ℕ)} (hj : j ≠ i)
     (e : (reduceLayerPos D i hi).ArcAt j) :
     (reduceLayerPos D i hi).src e = projPosLayer D i j.castSucc (D.src (toPosOrigArc hj e)) :=
   dite_eq_right hj
+
 private lemma pos_dst_eq {D : DecisionDiagram n} {i : Fin n} {hi : 0 < (i : ℕ)}
     (e : (reduceLayerPos D i hi).ArcAt i) :
     (reduceLayerPos D i hi).dst e = projPosLayer D i i.succ (toPosDedupArc rfl e).1.2.2 :=
   dite_eq_left rfl
+
 private lemma pos_dst_ne {D : DecisionDiagram n} {i j : Fin n} {hi : 0 < (i : ℕ)} (hj : j ≠ i)
     (e : (reduceLayerPos D i hi).ArcAt j) :
     (reduceLayerPos D i hi).dst e = projPosLayer D i j.succ (D.dst (toPosOrigArc hj e)) :=
   dite_eq_right hj
+
 private lemma pos_lbl_eq {D : DecisionDiagram n} {i : Fin n} {hi : 0 < (i : ℕ)}
     (e : (reduceLayerPos D i hi).ArcAt i) :
     (reduceLayerPos D i hi).arcLabel e = (toPosDedupArc rfl e).1.2.1 := dite_eq_left rfl
+
 private lemma pos_lbl_ne {D : DecisionDiagram n} {i j : Fin n} {hi : 0 < (i : ℕ)} (hj : j ≠ i)
     (e : (reduceLayerPos D i hi).ArcAt j) :
     (reduceLayerPos D i hi).arcLabel e = D.arcLabel (toPosOrigArc hj e) := dite_eq_right hj
@@ -957,10 +1031,12 @@ theorem width_reduceLayer_le (D : DecisionDiagram n) (i : Fin n) :
 /-- Exactness for `Y` is preserved under `reduceLayer`. -/
 theorem isExactFor_reduceLayer_iff {D : DecisionDiagram n} {i : Fin n} {Y : Set (Fin n → ℝ)} :
     (D.reduceLayer i).IsExactFor Y ↔ D.IsExactFor Y := by simp
+
 /-- Restrictedness for `Y` is preserved under `reduceLayer`. -/
 theorem isRestrictedFor_reduceLayer_iff {D : DecisionDiagram n} {i : Fin n}
     {Y : Set (Fin n → ℝ)} :
     (D.reduceLayer i).IsRestrictedFor Y ↔ D.IsRestrictedFor Y := by simp
+
 /-- Relaxedness for `Y` is preserved under `reduceLayer`. -/
 theorem isRelaxedFor_reduceLayer_iff {D : DecisionDiagram n} {i : Fin n} {Y : Set (Fin n → ℝ)} :
     (D.reduceLayer i).IsRelaxedFor Y ↔ D.IsRelaxedFor Y := by simp
@@ -973,6 +1049,7 @@ for any `m ≤ n`. -/
 
 @[simp, grind =] lemma reduceDownFrom_zero (h0 : 0 ≤ n) (D : DecisionDiagram n) :
     reduceDownFrom 0 h0 D = D := rfl
+
 @[simp, grind =] lemma reduceDownFrom_succ (m : ℕ) (hm : m + 1 ≤ n) (D : DecisionDiagram n) :
     reduceDownFrom (m + 1) hm D =
       reduceDownFrom m (Nat.le_of_succ_le hm) (D.reduceLayer ⟨m, hm⟩) := rfl
@@ -995,6 +1072,7 @@ private lemma layerWidth_reduceDownFrom_le :
 /-- Iterated bottom-up reduced decision diagram `Red(D)`, obtained by applying `reduceLayer`
 sequentially from stage `n - 1` down to stage `0`. -/
 @[expose] def reduce (D : DecisionDiagram n) : DecisionDiagram n := reduceDownFrom n le_rfl D
+
 lemma reduce_def (D : DecisionDiagram n) : D.reduce = reduceDownFrom n le_rfl D := rfl
 
 /-- Bottom-up reduction preserves the encoded binary solution set:
@@ -1017,9 +1095,11 @@ theorem width_reduce_le (D : DecisionDiagram n) : D.reduce.width ≤ D.width :=
 /-- Exactness for `Y` is preserved under bottom-up reduction `D.reduce`. -/
 theorem isExactFor_reduce_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.reduce.IsExactFor Y ↔ D.IsExactFor Y := by simp
+
 /-- Restrictedness for `Y` is preserved under bottom-up reduction `D.reduce`. -/
 theorem isRestrictedFor_reduce_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.reduce.IsRestrictedFor Y ↔ D.IsRestrictedFor Y := by simp
+
 /-- Relaxedness for `Y` is preserved under bottom-up reduction `D.reduce`. -/
 theorem isRelaxedFor_reduce_iff {D : DecisionDiagram n} {Y : Set (Fin n → ℝ)} :
     D.reduce.IsRelaxedFor Y ↔ D.IsRelaxedFor Y := by simp

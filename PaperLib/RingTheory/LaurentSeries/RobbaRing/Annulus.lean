@@ -403,24 +403,32 @@ variable {K : Type*} [NormedField K] {r R : ℝ}
 
 /-- Zero element of `AnnulusRing K r R`. -/
 instance instZero : Zero (AnnulusRing K r R) := ⟨⟨0, isOnAnnulus_zero⟩⟩
+
 /-- Addition on `AnnulusRing K r R`. -/
 instance instAdd : Add (AnnulusRing K r R) :=
   ⟨fun f g ↦ ⟨f.coeff + g.coeff, f.isOnAnnulus.add g.isOnAnnulus⟩⟩
+
 /-- Negation on `AnnulusRing K r R`. -/
 instance instNeg : Neg (AnnulusRing K r R) := ⟨fun f ↦ ⟨-f.coeff, f.isOnAnnulus.neg⟩⟩
+
 /-- Subtraction on `AnnulusRing K r R`. -/
 instance instSub : Sub (AnnulusRing K r R) :=
   ⟨fun f g ↦ ⟨f.coeff - g.coeff, f.isOnAnnulus.sub g.isOnAnnulus⟩⟩
+
 /-- Scalar multiplication on `AnnulusRing K r R`. -/
 instance instSMul : SMul K (AnnulusRing K r R) :=
   ⟨fun c f ↦ ⟨c • f.coeff, f.isOnAnnulus.smul c⟩⟩
 
 @[simp] theorem zero_coeff (n : ℤ) : (0 : AnnulusRing K r R).coeff n = 0 := rfl
+
 @[simp] theorem add_coeff (f g : AnnulusRing K r R) (n : ℤ) :
     (f + g).coeff n = f.coeff n + g.coeff n := rfl
+
 @[simp] theorem neg_coeff (f : AnnulusRing K r R) (n : ℤ) : (-f).coeff n = -f.coeff n := rfl
+
 @[simp] theorem sub_coeff (f g : AnnulusRing K r R) (n : ℤ) :
     (f - g).coeff n = f.coeff n - g.coeff n := rfl
+
 @[simp] theorem smul_coeff (c : K) (f : AnnulusRing K r R) (n : ℤ) :
     (c • f).coeff n = c * f.coeff n := rfl
 
@@ -450,35 +458,43 @@ def monomial (m : ℤ) (c : K) : AnnulusRing K r R := ⟨Pi.single m c, isOnAnnu
 @[simp] theorem monomial_coeff (m : ℤ) (c : K) (n : ℤ) :
     (monomial m c : AnnulusRing K r R).coeff n = if n = m then c else 0 := by
   simp [monomial, Pi.single_apply]
+
 @[simp] theorem monomial_zero_right (m : ℤ) : (monomial m (0 : K) : AnnulusRing K r R) = 0 := by
   ext n; simp
 
 /-- The coordinate variable `T = 1 * T ^ 1`. -/
 def T : AnnulusRing K r R := monomial 1 1
+
 /-- The inverse coordinate variable `T⁻¹ = 1 * T ^ (-1)`. -/
 def TInv : AnnulusRing K r R := monomial (-1) 1
 
 @[simp] theorem T_coeff (n : ℤ) : (T : AnnulusRing K r R).coeff n = if n = 1 then 1 else 0 :=
   monomial_coeff 1 1 n
+
 @[simp] theorem TInv_coeff (n : ℤ) :
     (TInv : AnnulusRing K r R).coeff n = if n = -1 then 1 else 0 := monomial_coeff (-1) 1 n
 
 /-- The multiplicative identity `1 = T ^ 0`. -/
 instance instOne : One (AnnulusRing K r R) := ⟨monomial 0 1⟩
+
 /-- Cauchy convolution multiplication on `AnnulusRing K r R`. -/
 noncomputable instance instMul : Mul (AnnulusRing K r R) :=
   ⟨fun f g ↦ ⟨fun n ↦ ∑' k : ℤ, f.coeff k * g.coeff (n - k), f.isOnAnnulus.mul g.isOnAnnulus⟩⟩
 
 @[simp] theorem one_coeff (n : ℤ) : (1 : AnnulusRing K r R).coeff n = if n = 0 then 1 else 0 :=
   monomial_coeff 0 1 n
+
 @[simp] theorem mul_coeff (f g : AnnulusRing K r R) (n : ℤ) :
     (f * g).coeff n = ∑' k : ℤ, f.coeff k * g.coeff (n - k) := rfl
+
 @[simp] theorem monomial_mul_monomial (m₁ m₂ : ℤ) (c₁ c₂ : K) :
     (monomial m₁ c₁ : AnnulusRing K r R) * monomial m₂ c₂ = monomial (m₁ + m₂) (c₁ * c₂) := by
   ext n
   rw [mul_coeff, monomial_coeff]
   simpa [monomial] using tsum_single_mul_single m₁ m₂ c₁ c₂ n
+
 @[simp] theorem T_mul_TInv : (T : AnnulusRing K r R) * TInv = 1 := by ext n; simp [T, TInv]
+
 @[simp] theorem TInv_mul_T : (TInv : AnnulusRing K r R) * T = 1 := by ext n; simp [T, TInv]
 
 end Additive
@@ -518,6 +534,7 @@ noncomputable instance instAlgebra : Algebra K (AnnulusRing K r R) :=
 @[simp] theorem algebraMap_coeff (c : K) (n : ℤ) :
     (algebraMap K (AnnulusRing K r R) c).coeff n = if n = 0 then c else 0 := by
   rw [Algebra.algebraMap_eq_smul_one]; by_cases h : n = 0 <;> simp [h]
+
 @[simp] theorem monomial_zero_left (c : K) :
     (monomial 0 c : AnnulusRing K r R) = algebraMap K (AnnulusRing K r R) c := by ext n; simp
 
@@ -556,8 +573,10 @@ noncomputable def ofOnOpenDisc : PowerSeries.OnOpenDisc.subring K R →ₐ[K] An
 @[simp] theorem ofOnOpenDisc_coeff (f : PowerSeries.OnOpenDisc.subring K R) (n : ℤ) :
     (ofOnOpenDisc (r := r) f).coeff n =
       if 0 ≤ n then PowerSeries.coeff n.toNat (f : PowerSeries K) else 0 := rfl
+
 theorem ofOnOpenDisc_coeff_natCast (f : PowerSeries.OnOpenDisc.subring K R) (n : ℕ) :
     (ofOnOpenDisc (r := r) f).coeff (n : ℤ) = PowerSeries.coeff n (f : PowerSeries K) := by simp
+
 theorem ofOnOpenDisc_coeff_of_neg (f : PowerSeries.OnOpenDisc.subring K R) {n : ℤ} (hn : n < 0) :
     (ofOnOpenDisc (r := r) f).coeff n = 0 := by simp [not_le.mpr hn]
 
@@ -590,22 +609,30 @@ private lemma IsRobba.common_radius (ha : IsRobba K a) (hb : IsRobba K b) :
     ha₁.mono (le_max_left _ _) le_rfl, hb₂.mono (le_max_right _ _) le_rfl⟩
 
 @[simp] theorem isRobba_zero : IsRobba K (0 : ℤ → K) := ⟨0, le_rfl, zero_lt_one, isOnAnnulus_zero⟩
+
 @[simp] theorem isRobba_single (m : ℤ) (c : K) : IsRobba K (Pi.single m c) :=
   ⟨0, le_rfl, zero_lt_one, isOnAnnulus_single m c⟩
+
 theorem IsRobba.add (ha : IsRobba K a) (hb : IsRobba K b) : IsRobba K (a + b) := by
   obtain ⟨r, hr₀, hr₁, ha', hb'⟩ := ha.common_radius hb; exact ⟨r, hr₀, hr₁, ha'.add hb'⟩
+
 theorem IsRobba.neg (ha : IsRobba K a) : IsRobba K (-a) := by
   obtain ⟨r, hr₀, hr₁, ha'⟩ := ha; exact ⟨r, hr₀, hr₁, ha'.neg⟩
+
 theorem IsRobba.sub (ha : IsRobba K a) (hb : IsRobba K b) : IsRobba K (a - b) := by
   obtain ⟨r, hr₀, hr₁, ha', hb'⟩ := ha.common_radius hb; exact ⟨r, hr₀, hr₁, ha'.sub hb'⟩
+
 theorem IsRobba.smul (c : K) (ha : IsRobba K a) : IsRobba K (c • a) := by
   obtain ⟨r, hr₀, hr₁, ha'⟩ := ha; exact ⟨r, hr₀, hr₁, ha'.smul c⟩
+
 theorem IsRobba.summable_norm_mul_sub (ha : IsRobba K a) (hb : IsRobba K b) (n : ℤ) :
     Summable (fun k : ℤ ↦ ‖a k * b (n - k)‖) := by
   obtain ⟨r, hr₀, hr₁, ha', hb'⟩ := ha.common_radius hb
   exact ha'.summable_norm_mul_sub hb' (by rwa [max_eq_right hr₀]) n
+
 theorem IsRobba.summable_mul_sub [CompleteSpace K] (ha : IsRobba K a) (hb : IsRobba K b) (n : ℤ) :
     Summable (fun k : ℤ ↦ a k * b (n - k)) := (ha.summable_norm_mul_sub hb n).of_norm
+
 theorem IsRobba.mul (ha : IsRobba K a) (hb : IsRobba K b) :
     IsRobba K (fun n : ℤ ↦ ∑' k : ℤ, a k * b (n - k)) := by
   obtain ⟨r, hr₀, hr₁, ha', hb'⟩ := ha.common_radius hb; exact ⟨r, hr₀, hr₁, ha'.mul hb'⟩
@@ -628,21 +655,29 @@ variable {K : Type*} [NormedField K]
 
 /-- Zero element of `RobbaRing K`. -/
 instance instZero : Zero (RobbaRing K) := ⟨⟨0, isRobba_zero⟩⟩
+
 /-- Addition on `RobbaRing K`. -/
 instance instAdd : Add (RobbaRing K) := ⟨fun f g ↦ ⟨f.coeff + g.coeff, f.isRobba.add g.isRobba⟩⟩
+
 /-- Negation on `RobbaRing K`. -/
 instance instNeg : Neg (RobbaRing K) := ⟨fun f ↦ ⟨-f.coeff, f.isRobba.neg⟩⟩
+
 /-- Subtraction on `RobbaRing K`. -/
 instance instSub : Sub (RobbaRing K) := ⟨fun f g ↦ ⟨f.coeff - g.coeff, f.isRobba.sub g.isRobba⟩⟩
+
 /-- Scalar multiplication on `RobbaRing K`. -/
 instance instSMul : SMul K (RobbaRing K) := ⟨fun c f ↦ ⟨c • f.coeff, f.isRobba.smul c⟩⟩
 
 @[simp] theorem zero_coeff (n : ℤ) : (0 : RobbaRing K).coeff n = 0 := rfl
+
 @[simp] theorem add_coeff (f g : RobbaRing K) (n : ℤ) :
     (f + g).coeff n = f.coeff n + g.coeff n := rfl
+
 @[simp] theorem neg_coeff (f : RobbaRing K) (n : ℤ) : (-f).coeff n = -f.coeff n := rfl
+
 @[simp] theorem sub_coeff (f g : RobbaRing K) (n : ℤ) :
     (f - g).coeff n = f.coeff n - g.coeff n := rfl
+
 @[simp] theorem smul_coeff (c : K) (f : RobbaRing K) (n : ℤ) :
     (c • f).coeff n = c * f.coeff n := rfl
 
@@ -672,35 +707,43 @@ def monomial (m : ℤ) (c : K) : RobbaRing K := ⟨Pi.single m c, isRobba_single
 @[simp] theorem monomial_coeff (m : ℤ) (c : K) (n : ℤ) :
     (monomial m c : RobbaRing K).coeff n = if n = m then c else 0 := by
   simp [monomial, Pi.single_apply]
+
 @[simp] theorem monomial_zero_right (m : ℤ) : (monomial m (0 : K) : RobbaRing K) = 0 := by
   ext n; simp
 
 /-- The coordinate variable `T`. -/
 def T : RobbaRing K := monomial 1 1
+
 /-- The inverse coordinate variable `T⁻¹`. -/
 def TInv : RobbaRing K := monomial (-1) 1
 
 @[simp] theorem T_coeff (n : ℤ) : (T : RobbaRing K).coeff n = if n = 1 then 1 else 0 :=
   monomial_coeff 1 1 n
+
 @[simp] theorem TInv_coeff (n : ℤ) : (TInv : RobbaRing K).coeff n = if n = -1 then 1 else 0 :=
   monomial_coeff (-1) 1 n
 
 /-- The multiplicative identity `1 = T ^ 0`. -/
 instance instOne : One (RobbaRing K) := ⟨monomial 0 1⟩
+
 /-- Cauchy convolution multiplication on `RobbaRing K`. -/
 noncomputable instance instMul : Mul (RobbaRing K) :=
   ⟨fun f g ↦ ⟨fun n ↦ ∑' k : ℤ, f.coeff k * g.coeff (n - k), f.isRobba.mul g.isRobba⟩⟩
 
 @[simp] theorem one_coeff (n : ℤ) : (1 : RobbaRing K).coeff n = if n = 0 then 1 else 0 :=
   monomial_coeff 0 1 n
+
 @[simp] theorem mul_coeff (f g : RobbaRing K) (n : ℤ) :
     (f * g).coeff n = ∑' k : ℤ, f.coeff k * g.coeff (n - k) := rfl
+
 @[simp] theorem monomial_mul_monomial (m₁ m₂ : ℤ) (c₁ c₂ : K) :
     (monomial m₁ c₁ : RobbaRing K) * monomial m₂ c₂ = monomial (m₁ + m₂) (c₁ * c₂) := by
   ext n
   rw [mul_coeff, monomial_coeff]
   simpa [monomial] using tsum_single_mul_single m₁ m₂ c₁ c₂ n
+
 @[simp] theorem T_mul_TInv : (T : RobbaRing K) * TInv = 1 := by ext n; simp [T, TInv]
+
 @[simp] theorem TInv_mul_T : (TInv : RobbaRing K) * T = 1 := by ext n; simp [T, TInv]
 
 end Additive
@@ -742,8 +785,10 @@ variable {K : Type*} [NormedField K]
 
 @[simp] theorem mem_negPartSubmodule {f : RobbaRing K} :
     f ∈ negPartSubmodule K ↔ ∀ n : ℕ, f.coeff n = 0 := Iff.rfl
+
 @[simp] theorem mem_zeroConstSubmodule {f : RobbaRing K} :
     f ∈ zeroConstSubmodule K ↔ f.coeff 0 = 0 := Iff.rfl
+
 @[simp] theorem mem_openDiscZeroConstSubmodule {g : PowerSeries.OnOpenDisc.subring K 1} :
     g ∈ openDiscZeroConstSubmodule K ↔ PowerSeries.constantCoeff (g : PowerSeries K) = 0 := Iff.rfl
 
@@ -820,6 +865,7 @@ noncomputable instance instAlgebra : Algebra K (RobbaRing K) :=
 @[simp] theorem algebraMap_coeff (c : K) (n : ℤ) :
     (algebraMap K (RobbaRing K) c).coeff n = if n = 0 then c else 0 := by
   rw [Algebra.algebraMap_eq_smul_one]; by_cases h : n = 0 <;> simp [h]
+
 @[simp] theorem monomial_zero_left (c : K) :
     (monomial 0 c : RobbaRing K) = algebraMap K (RobbaRing K) c := by ext n; simp
 
@@ -853,8 +899,10 @@ noncomputable def ofOnOpenDisc : PowerSeries.OnOpenDisc.subring K 1 →ₐ[K] Ro
 @[simp] theorem ofOnOpenDisc_coeff (f : PowerSeries.OnOpenDisc.subring K 1) (n : ℤ) :
     (ofOnOpenDisc f).coeff n =
       if 0 ≤ n then PowerSeries.coeff n.toNat (f : PowerSeries K) else 0 := rfl
+
 theorem ofOnOpenDisc_coeff_natCast (f : PowerSeries.OnOpenDisc.subring K 1) (n : ℕ) :
     (ofOnOpenDisc f).coeff (n : ℤ) = PowerSeries.coeff n (f : PowerSeries K) := by simp
+
 theorem ofOnOpenDisc_coeff_of_neg (f : PowerSeries.OnOpenDisc.subring K 1) {n : ℤ} (hn : n < 0) :
     (ofOnOpenDisc f).coeff n = 0 := by simp [not_le.mpr hn]
 
@@ -894,6 +942,7 @@ noncomputable def decompOpenDiscEquiv :
 
 @[simp] theorem decompOpenDiscEquiv_apply (f : RobbaRing K) :
     decompOpenDiscEquiv f = (openDiscPart f, negPart f) := rfl
+
 @[simp] theorem decompOpenDiscEquiv_symm_apply
     (p : PowerSeries.OnOpenDisc.subring K 1 × negPartSubmodule K) :
     decompOpenDiscEquiv.symm p = ofOnOpenDisc p.1 + p.2.1 := rfl
@@ -914,8 +963,10 @@ noncomputable def decompConstEquiv : RobbaRing K ≃ₗ[K] K × zeroConstSubmodu
 
 @[simp] theorem decompConstEquiv_apply_fst (f : RobbaRing K) :
     (decompConstEquiv f).1 = f.coeff 0 := rfl
+
 @[simp] theorem decompConstEquiv_apply_snd (f : RobbaRing K) :
     ((decompConstEquiv f).2 : RobbaRing K) = f - algebraMap K (RobbaRing K) (f.coeff 0) := rfl
+
 @[simp] theorem decompConstEquiv_symm_apply (p : K × zeroConstSubmodule K) :
     decompConstEquiv.symm p = algebraMap K (RobbaRing K) p.1 + p.2.1 := rfl
 
@@ -959,8 +1010,10 @@ noncomputable def zeroConstDecompEquiv :
 
 @[simp] theorem zeroConstDecompEquiv_apply_fst (f : zeroConstSubmodule K) :
     ((zeroConstDecompEquiv f).1 : PowerSeries.OnOpenDisc.subring K 1) = openDiscPart f.1 := rfl
+
 @[simp] theorem zeroConstDecompEquiv_apply_snd (f : zeroConstSubmodule K) :
     (zeroConstDecompEquiv f).2 = negPart f.1 := rfl
+
 @[simp] theorem zeroConstDecompEquiv_symm_apply
     (p : openDiscZeroConstSubmodule K × negPartSubmodule K) :
     (zeroConstDecompEquiv.symm p : RobbaRing K) = ofOnOpenDisc p.1.1 + p.2.1 := rfl

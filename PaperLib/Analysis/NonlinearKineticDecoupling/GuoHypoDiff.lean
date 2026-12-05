@@ -8,13 +8,26 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoHypoEst
 
 /-!
-# Macroscopic Hypocoercive Differential Inequality
+# Macroscopic Hypocoercive Differentiation
 
-This module differentiates `macroCrossC`, `macroCrossB`, `macroCrossA`, and `macroHypoFunc`
-along `IsGuoApproxPdeSolOn`, combines `torus_korn_inequality` with the transport dual identities
-from `GuoMacroDual` and the remainder estimates from `GuoHypoEst`, and proves both the single-level
-$H^N$ macroscopic coercivity differential inequality (`hasDerivWithinAt_macroHypoFunc_H_N`) and the
-tame higher-order $H^m$ version (`hasDerivWithinAt_macroHypoFunc_tame`).
+This module defines the total macroscopic gradient squared `macroGradTotal`, establishes pairing
+and remainder estimates for the Guo PDE right-hand side against macroscopic coordinates and
+velocity weights, and differentiates the single-multiindex cross functional `macroCrossC` along
+approximate Guo PDE solutions.
+
+## Main definitions
+
+* `MeasureTheory.macroGradTotal`: total macroscopic gradient squared summed over spatial
+  multiindices up to order `m - 1`.
+
+## Main results
+
+* `MeasureTheory.abs_integral_guoPdeRhs_guoBasis_mul_orthog_le`: bounds the pairing of the Guo PDE
+  right-hand side with a macroscopic basis function and an orthogonal velocity weight.
+* `MeasureTheory.integral_macroPairing_guoPdeRhs_split`: splits and estimates the macroscopic
+  pairing with the Guo PDE right-hand side.
+* `MeasureTheory.hasDerivWithinAt_macroCrossC_single`: differentiates the single-multiindex
+  macroscopic cross functional `macroCrossC` along an approximate Guo PDE solution.
 -/
 
 public section

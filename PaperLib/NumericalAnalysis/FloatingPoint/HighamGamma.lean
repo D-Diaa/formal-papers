@@ -459,14 +459,17 @@ theorem unitRoundoff_strictAnti : StrictAnti unitRoundoff := fun _ _ hpq ↦ by
 
 /-- Significand precision `p = 4` (1 implicit bit + 3 mantissa bits) of 8-bit FP8 E4M3. -/
 def fp8E4M3Precision : ℕ := 4
+
 theorem fp8E4M3Precision_def : fp8E4M3Precision = 4 := by rfl
 
 /-- Unit roundoff `u = 2 ^ (-4) = 1 / 16` of FP8 E4M3. -/
 noncomputable def fp8E4M3UnitRoundoff : ℝ := unitRoundoff fp8E4M3Precision
+
 theorem fp8E4M3UnitRoundoff_def : fp8E4M3UnitRoundoff = unitRoundoff fp8E4M3Precision := by rfl
 
 /-- Machine epsilon `ε_mach = 2 ^ (-3) = 1 / 8` of FP8 E4M3. -/
 noncomputable def fp8E4M3MachineEps : ℝ := machineEps fp8E4M3Precision
+
 theorem fp8E4M3MachineEps_def : fp8E4M3MachineEps = machineEps fp8E4M3Precision := by rfl
 
 /-- Exact value `fp8E4M3UnitRoundoff = 1 / 16`. -/
@@ -481,14 +484,17 @@ theorem fp8E4M3MachineEps_eq : fp8E4M3MachineEps = 1 / 8 := by
 
 /-- Significand precision `p = 3` (1 implicit bit + 2 mantissa bits) of 8-bit FP8 E5M2. -/
 def fp8E5M2Precision : ℕ := 3
+
 theorem fp8E5M2Precision_def : fp8E5M2Precision = 3 := by rfl
 
 /-- Unit roundoff `u = 2 ^ (-3) = 1 / 8` of FP8 E5M2. -/
 noncomputable def fp8E5M2UnitRoundoff : ℝ := unitRoundoff fp8E5M2Precision
+
 theorem fp8E5M2UnitRoundoff_def : fp8E5M2UnitRoundoff = unitRoundoff fp8E5M2Precision := by rfl
 
 /-- Machine epsilon `ε_mach = 2 ^ (-2) = 1 / 4` of FP8 E5M2. -/
 noncomputable def fp8E5M2MachineEps : ℝ := machineEps fp8E5M2Precision
+
 theorem fp8E5M2MachineEps_def : fp8E5M2MachineEps = machineEps fp8E5M2Precision := by rfl
 
 /-- Exact value `fp8E5M2UnitRoundoff = 1 / 8`. -/

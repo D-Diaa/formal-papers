@@ -260,10 +260,13 @@ def diagMonom (n j k s : ℕ) (α : Fin n →₀ ℕ) : (Fin (n + 1) ⊕ Fin (n 
 
 @[simp] theorem diagMonom_inl_castSucc (n j k s : ℕ) (α : Fin n →₀ ℕ) (i : Fin n) :
     diagMonom n j k s α (Sum.inl i.castSucc) = α i := by simp [diagMonom]
+
 @[simp] theorem diagMonom_inl_last (n j k s : ℕ) (α : Fin n →₀ ℕ) :
     diagMonom n j k s α (Sum.inl (Fin.last n)) = j - s := by simp [diagMonom]
+
 @[simp] theorem diagMonom_inr_castSucc (n j k s : ℕ) (α : Fin n →₀ ℕ) (i : Fin n) :
     diagMonom n j k s α (Sum.inr i.castSucc) = α i := by simp [diagMonom]
+
 @[simp] theorem diagMonom_inr_last (n j k s : ℕ) (α : Fin n →₀ ℕ) :
     diagMonom n j k s α (Sum.inr (Fin.last n)) = k - s := by simp [diagMonom]
 
@@ -940,10 +943,13 @@ end RegularizedAndUnitary
 section MainTheorem
 
 private def radialSeq (m : ℕ) : ℝ := 1 - 1 / ((m : ℝ) + 2)
+
 private lemma radialSeq_nonneg (m : ℕ) : 0 ≤ radialSeq m := by
   dsimp [radialSeq]; rw [sub_nonneg, div_le_one (by positivity)]; linarith
+
 private lemma radialSeq_lt_one (m : ℕ) : radialSeq m < 1 := by
   dsimp [radialSeq]; linarith [div_pos zero_lt_one (by positivity : (0 : ℝ) < (m : ℝ) + 2)]
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) :=
   show Tendsto (fun m : ℕ ↦ (1 : ℝ) - 1 / ((m : ℝ) + 2)) atTop (𝓝 1) from by
     simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub

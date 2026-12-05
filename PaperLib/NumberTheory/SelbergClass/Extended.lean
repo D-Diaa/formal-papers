@@ -40,15 +40,18 @@ private lemma conj_ofReal_cpow {r : ℝ} (hr : 0 < r) (z : ℂ) :
     conj ((r : ℂ) ^ z) = (r : ℂ) ^ (conj z) := by
   have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'; rw [cpow_def_of_ne_zero hr0,
     cpow_def_of_ne_zero hr0, ← exp_conj, map_mul, ← ofReal_log hr.le, conj_ofReal]
+
 private lemma ofReal_cpow_add {r : ℝ} (hr : 0 < r) (z₁ z₂ : ℂ) :
     (r : ℂ) ^ (z₁ + z₂) = (r : ℂ) ^ z₁ * (r : ℂ) ^ z₂ := by
   have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
   rw [cpow_def_of_ne_zero hr0, cpow_def_of_ne_zero hr0, cpow_def_of_ne_zero hr0, mul_add, exp_add]
+
 private lemma norm_sin_le_exp_abs_im (z : ℂ) : ‖Complex.sin z‖ ≤ Real.exp |z.im| := by
   rw [Complex.sin, norm_div, norm_mul, norm_I, mul_one, norm_ofNat]
   have h1 : ‖Complex.exp (-z * I)‖ ≤ Real.exp |z.im| := by rw [norm_exp]; simp [le_abs_self]
   have h2 : ‖Complex.exp (z * I)‖ ≤ Real.exp |z.im| := by rw [norm_exp]; simp [neg_le_abs]
   linarith [norm_sub_le (Complex.exp (-z * I)) (Complex.exp (z * I))]
+
 private lemma norm_cos_le_exp_norm (z : ℂ) : ‖Complex.cos z‖ ≤ Real.exp ‖z‖ := by
   rw [Complex.cos, norm_div, norm_ofNat]
   have he (w : ℂ) (h : w.re ≤ ‖z‖) : ‖Complex.exp w‖ ≤ Real.exp ‖z‖ := by
@@ -56,6 +59,7 @@ private lemma norm_cos_le_exp_norm (z : ℂ) : ‖Complex.cos z‖ ≤ Real.exp 
   linarith [norm_add_le (Complex.exp (z * I)) (Complex.exp (-z * I)),
     he (z * I) (by simpa using (neg_le_abs z.im).trans (abs_im_le_norm z)),
     he (-z * I) (by simpa using (le_abs_self z.im).trans (abs_im_le_norm z))]
+
 private lemma differentiableAt_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ℂ → ℂ) (z : ℂ)
     (hf : ∀ i ∈ s, DifferentiableAt ℂ (f i) z) :
     DifferentiableAt ℂ (fun w ↦ ∏ i ∈ s, f i w) z := by
@@ -68,77 +72,100 @@ private lemma differentiableAt_finset_prod {ι : Type*} (s : Finset ι) (f : ι 
 /-- Invariant root number $\omega_F^* = \omega_F \prod_j \lambda_j^{-2 i \mathrm{Im}(\mu_j)}$. -/
 noncomputable def invariantRootNumber (F : SelbergLFunction) : ℂ :=
   F.rootNumber * ∏ j : Fin F.numGamma, (F.gammaScale j : ℂ) ^ (-2 * I * ((F.gammaShift j).im : ℂ))
+
 theorem invariantRootNumber_def (F : SelbergLFunction) : F.invariantRootNumber =
     F.rootNumber * ∏ j, (F.gammaScale j : ℂ) ^ (-2 * I * ((F.gammaShift j).im : ℂ)) := (rfl)
+
 theorem norm_invariantRootNumber {F : SelbergLFunction} (hω : ‖F.rootNumber‖ = 1)
     (hscale : ∀ j, 0 < F.gammaScale j) : ‖F.invariantRootNumber‖ = 1 := by
   rw [invariantRootNumber_def, norm_mul, hω, one_mul, norm_prod]
   exact Finset.prod_eq_one fun j _ ↦ by rw [norm_cpow_eq_rpow_re_of_pos (hscale j),
     show (-2 * I * ((F.gammaShift j).im : ℂ)).re = 0 by simp, Real.rpow_zero]
+
 theorem invariantRootNumber_ne_zero {F : SelbergLFunction} (hω : F.rootNumber ≠ 0)
     (hscale : ∀ j, 0 < F.gammaScale j) : F.invariantRootNumber ≠ 0 := by
   rw [invariantRootNumber_def]; refine mul_ne_zero hω (Finset.prod_ne_zero_iff.mpr fun j _ ↦ ?_)
   rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr (hscale j).ne')]; exact Complex.exp_ne_zero _
+
 /-- Upper shift ratio $\tau_F = \max_j \mathrm{Im}(\mu_j)/\lambda_j$ ($0$ if $r = 0$). -/
 noncomputable def tauInvariant (F : SelbergLFunction) : ℝ := if h : 0 < F.numGamma then
     Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j ↦ (F.gammaShift j).im / F.gammaScale j)
   else 0
+
 theorem tauInvariant_def (F : SelbergLFunction) : F.tauInvariant = if h : 0 < F.numGamma then
     Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j ↦ (F.gammaShift j).im / F.gammaScale j)
   else 0 := (rfl)
+
 theorem im_div_gammaScale_le_tauInvariant (F : SelbergLFunction) (j : Fin F.numGamma) :
     (F.gammaShift j).im / F.gammaScale j ≤ F.tauInvariant := by
   rw [tauInvariant_def]; split_ifs with h
   · exact Finset.le_sup' (fun k ↦ (F.gammaShift k).im / F.gammaScale k) (Finset.mem_univ j)
   · exact absurd j.pos h
+
 /-- Maximal absolute shift ratio $|\tau|_F = \max_j |\mathrm{Im}(\mu_j)|/\lambda_j$. -/
 noncomputable def absTauInvariant (F : SelbergLFunction) : ℝ := if h : 0 < F.numGamma then
     Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j ↦ |(F.gammaShift j).im| / F.gammaScale j)
   else 0
+
 theorem absTauInvariant_def (F : SelbergLFunction) : F.absTauInvariant =
     if h : 0 < F.numGamma then Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩
       (fun j ↦ |(F.gammaShift j).im| / F.gammaScale j) else 0 := (rfl)
+
 theorem abs_im_div_gammaScale_le_absTauInvariant (F : SelbergLFunction) (j : Fin F.numGamma) :
     |(F.gammaShift j).im| / F.gammaScale j ≤ F.absTauInvariant := by
   rw [absTauInvariant_def]; split_ifs with h
   · exact Finset.le_sup' (fun k ↦ |(F.gammaShift k).im| / F.gammaScale k) (Finset.mem_univ j)
   · exact absurd j.pos h
+
 theorem absTauInvariant_nonneg {F : SelbergLFunction} (hscale : ∀ j, 0 < F.gammaScale j) :
     0 ≤ F.absTauInvariant := by
   by_cases h : 0 < F.numGamma
   · exact (div_nonneg (abs_nonneg _) (hscale ⟨0, h⟩).le).trans
       (F.abs_im_div_gammaScale_le_absTauInvariant ⟨0, h⟩)
   · simp [absTauInvariant_def, h]
+
 theorem abs_im_le_gammaScale_mul_absTauInvariant {F : SelbergLFunction}
     (hscale : ∀ j, 0 < F.gammaScale j) (j : Fin F.numGamma) :
     |(F.gammaShift j).im| ≤ F.gammaScale j * F.absTauInvariant := by
   rw [mul_comm, ← div_le_iff₀ (hscale j)]; exact F.abs_im_div_gammaScale_le_absTauInvariant j
+
 /-- Complex shift invariant $\xi_F = 2 \sum_{j=1}^r (\mu_j - 1/2)$. -/
 noncomputable def xiInvariant (F : SelbergLFunction) : ℂ :=
   2 * ∑ j : Fin F.numGamma, (F.gammaShift j - 1 / 2)
+
 theorem xiInvariant_def (F : SelbergLFunction) :
     F.xiInvariant = 2 * ∑ j : Fin F.numGamma, (F.gammaShift j - 1 / 2) := (rfl)
+
 /-- Real shift invariant $\eta_F = \mathrm{Re}(\xi_F)$. -/
 noncomputable def etaInvariant (F : SelbergLFunction) : ℝ := F.xiInvariant.re
+
 theorem etaInvariant_def (F : SelbergLFunction) : F.etaInvariant = F.xiInvariant.re := (rfl)
+
 /-- Internal shift $\theta_F = \mathrm{Im}(\xi_F) / d_F$. -/
 noncomputable def internalShift (F : SelbergLFunction) : ℝ := F.xiInvariant.im / F.degree
+
 theorem internalShift_def (F : SelbergLFunction) :
     F.internalShift = F.xiInvariant.im / F.degree := (rfl)
+
 theorem degree_mul_internalShift {F : SelbergLFunction} (hd : F.degree ≠ 0) :
     F.degree * F.internalShift = 2 * ∑ j : Fin F.numGamma, (F.gammaShift j).im := by
   rw [internalShift_def, mul_div_cancel₀ _ hd, xiInvariant_def]; simp
+
 theorem xiInvariant_eq_eta_add_I_mul_shift {F : SelbergLFunction} (hd : F.degree ≠ 0) :
     F.xiInvariant = (F.etaInvariant : ℂ) + I * (F.internalShift : ℂ) * (F.degree : ℂ) := by
   have him : F.internalShift * F.degree = F.xiInvariant.im := div_mul_cancel₀ _ hd
   rw [← re_add_im F.xiInvariant, ← etaInvariant_def, ← him]; push_cast; ring
+
 /-- Trigonometric factor $S_F(s) = 2^r \prod_{j=1}^r \sin(\pi(\lambda_j s + \mu_j))$. -/
 noncomputable def sineFactor (F : SelbergLFunction) (s : ℂ) : ℂ :=
   (2 : ℂ) ^ F.numGamma * ∏ j, Complex.sin (Real.pi * ((F.gammaScale j : ℂ) * s + F.gammaShift j))
+
 theorem sineFactor_def (F : SelbergLFunction) (s : ℂ) : F.sineFactor s = (2 : ℂ) ^ F.numGamma *
     ∏ j, Complex.sin (Real.pi * ((F.gammaScale j : ℂ) * s + F.gammaShift j)) := (rfl)
+
 theorem differentiable_sineFactor (F : SelbergLFunction) : Differentiable ℂ F.sineFactor := by
   rw [funext F.sineFactor_def]; intro s; fun_prop
+
 /-- Asymmetric Gamma factor $G_F^{\mathrm{asym}}(s)$. -/
 noncomputable def asymmetricGammaFactor (F : SelbergLFunction) (s : ℂ) : ℂ :=
   ((2 * Real.pi : ℝ) : ℂ) ^ (-(F.numGamma : ℤ)) *
@@ -146,12 +173,14 @@ noncomputable def asymmetricGammaFactor (F : SelbergLFunction) (s : ℂ) : ℂ :
     (F.conductor : ℂ) ^ (1 - 2 * s) * ∏ j,
       (Gamma ((F.gammaScale j : ℂ) * (1 - s) + conj (F.gammaShift j)) *
         Gamma (1 - (F.gammaScale j : ℂ) * s - F.gammaShift j))
+
 theorem asymmetricGammaFactor_def (F : SelbergLFunction) (s : ℂ) : F.asymmetricGammaFactor s =
     ((2 * Real.pi : ℝ) : ℂ) ^ (-(F.numGamma : ℤ)) *
       (∏ j, (F.gammaScale j : ℂ) ^ (2 * I * ((F.gammaShift j).im : ℂ))) *
       (F.conductor : ℂ) ^ (1 - 2 * s) * ∏ j,
         (Gamma ((F.gammaScale j : ℂ) * (1 - s) + conj (F.gammaShift j)) *
           Gamma (1 - (F.gammaScale j : ℂ) * s - F.gammaShift j)) := (rfl)
+
 theorem differentiableAt_asymmetricGammaFactor {F : SelbergLFunction} (hQ : 0 < F.conductor)
     {s : ℂ} (hpole : ∀ j : Fin F.numGamma, ∀ k : ℕ,
       (F.gammaScale j : ℂ) * (1 - s) + conj (F.gammaShift j) ≠ -(k : ℂ) ∧
@@ -164,6 +193,7 @@ theorem differentiableAt_asymmetricGammaFactor {F : SelbergLFunction} (hQ : 0 < 
   exact ((differentiableAt_const _).mul hdQ).mul (differentiableAt_finset_prod Finset.univ _ s
     fun j _ ↦ ((differentiableAt_Gamma _ fun k ↦ (hpole j k).1).comp s (by fun_prop)).mul
       ((differentiableAt_Gamma _ fun k ↦ (hpole j k).2).comp s (by fun_prop)))
+
 theorem differentiableAt_asymmetricGammaFactor_of_im_ne_zero {F : SelbergLFunction}
     (hQ : 0 < F.conductor) {s : ℂ}
     (him : ∀ j : Fin F.numGamma, ((F.gammaScale j : ℂ) * s + F.gammaShift j).im ≠ 0) :
@@ -171,23 +201,30 @@ theorem differentiableAt_asymmetricGammaFactor_of_im_ne_zero {F : SelbergLFuncti
   differentiableAt_asymmetricGammaFactor hQ fun j k ↦
     ⟨fun h1 ↦ him j (by have hc := congr_arg im h1; simp at hc ⊢; linarith),
      fun h2 ↦ him j (by have hc := congr_arg im h2; simp at hc ⊢; linarith)⟩
+
 /-- Hyperbolic spectrum $\mathrm{Spec}(F)$ of $F$. -/
 def spectrum (F : SelbergLFunction) : Set ℝ := {x | ∃ n : ℕ, 1 ≤ n ∧ F.coeff n ≠ 0 ∧
     x = F.degree * ((n : ℝ) / F.structuralConductor) ^ (1 / F.degree)}
+
 theorem spectrum_def (F : SelbergLFunction) : F.spectrum = {x | ∃ n : ℕ, 1 ≤ n ∧
     F.coeff n ≠ 0 ∧ x = F.degree * ((n : ℝ) / F.structuralConductor) ^ (1 / F.degree)} := (rfl)
+
 theorem mem_spectrum_iff {F : SelbergLFunction} {x : ℝ} : x ∈ F.spectrum ↔
     ∃ n : ℕ, 1 ≤ n ∧ F.coeff n ≠ 0 ∧
       x = F.degree * ((n : ℝ) / F.structuralConductor) ^ (1 / F.degree) := Iff.rfl
+
 /-- Candidate pole progression $s_\ell(F)$. -/
 noncomputable def polePoint (F : SelbergLFunction) (ℓ : ℕ) : ℂ :=
   (((F.degree + 1) / (2 * F.degree) - (ℓ : ℝ) / F.degree : ℝ) : ℂ) - I * (F.internalShift : ℂ)
+
 theorem polePoint_def (F : SelbergLFunction) (ℓ : ℕ) : F.polePoint ℓ =
     (((F.degree + 1) / (2 * F.degree) - (ℓ : ℝ) / F.degree : ℝ) : ℂ) -
       I * (F.internalShift : ℂ) := (rfl)
+
 @[simp] theorem polePoint_re (F : SelbergLFunction) (ℓ : ℕ) :
     (F.polePoint ℓ).re = (F.degree + 1) / (2 * F.degree) - (ℓ : ℝ) / F.degree := by
   rw [polePoint_def, sub_re, ofReal_re]; simp
+
 @[simp] theorem polePoint_im (F : SelbergLFunction) (ℓ : ℕ) :
     (F.polePoint ℓ).im = -F.internalShift := by rw [polePoint_def, sub_im, ofReal_im]; simp
 
@@ -199,6 +236,7 @@ private lemma sin_mul_Gamma_mul_Gamma_one_sub {w : ℂ} (hw : ∀ k : ℤ, w ≠
     let ⟨k, hk⟩ := Complex.sin_eq_zero_iff.mp h0
     hw k (mul_left_cancel₀ hpi (by linear_combination hk))
   rw [Gamma_mul_Gamma_one_sub]; exact mul_div_cancel₀ _ hne
+
 private lemma arch_bridge {F : SelbergLFunction} (hQ : 0 < F.conductor)
     (hscale : ∀ j, 0 < F.gammaScale j) {s : ℂ}
     (hnoInt : ∀ j : Fin F.numGamma, ∀ k : ℤ, (F.gammaScale j : ℂ) * s + F.gammaShift j ≠ k) :
@@ -248,6 +286,7 @@ private lemma arch_bridge {F : SelbergLFunction} (hQ : 0 < F.conductor)
           (conj ((F.conductor : ℂ) ^ (1 - conj s)) * P_refl) := by
         rw [hsc, hG_prod, hQ_comb]; ring
     _ = conj ((F.conductor : ℂ) ^ (1 - conj s)) * P_refl := by rw [h2pi, one_mul]
+
 private lemma gammaFactor_ne_zero_of_no_int {F : SelbergLFunction} (hQ : 0 < F.conductor) {s : ℂ}
     (hnoInt : ∀ j : Fin F.numGamma, ∀ k : ℤ, (F.gammaScale j : ℂ) * s + F.gammaShift j ≠ k) :
     F.gammaFactor s ≠ 0 := by
@@ -255,6 +294,7 @@ private lemma gammaFactor_ne_zero_of_no_int {F : SelbergLFunction} (hQ : 0 < F.c
   · rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr hQ.ne')]; exact Complex.exp_ne_zero _
   · have hr := sin_mul_Gamma_mul_Gamma_one_sub (hnoInt j)
     rw [h0, zero_mul, mul_zero] at hr; exact Real.pi_ne_zero (ofReal_eq_zero.mp hr.symm)
+
 /-- **Involution identity** for $S_F(s) G_F^{\mathrm{asym}}(s)$. -/
 theorem sineFactor_mul_asymmetricGammaFactor_refl {F : SelbergLFunction} (hQ : 0 < F.conductor)
     (hscale : ∀ j, 0 < F.gammaScale j) {s : ℂ}
@@ -282,6 +322,7 @@ theorem sineFactor_mul_asymmetricGammaFactor_refl {F : SelbergLFunction} (hQ : 0
     _ = conj P * conj (F.sineFactor (1 - conj s)) * conj (F.asymmetricGammaFactor (1 - conj s)) *
           (P * F.sineFactor s * F.asymmetricGammaFactor s * F.gammaFactor s) := by ring
     _ = 1 * F.gammaFactor s := by rw [h1, h2, one_mul]
+
 theorem sineFactor_mul_asymmetricGammaFactor_refl_of_im_ne_zero {F : SelbergLFunction}
     (hQ : 0 < F.conductor) (hscale : ∀ j, 0 < F.gammaScale j) {s : ℂ}
     (him : ∀ j : Fin F.numGamma, ((F.gammaScale j : ℂ) * s + F.gammaShift j).im ≠ 0) :
@@ -308,6 +349,7 @@ structure IsExtendedSelbergClass (F : SelbergLFunction) : Prop where
   /-- Completed functional equation away from $0$ and $1$. -/
   phi_functionalEquation : ∀ s : ℂ, s ≠ 0 → s ≠ 1 →
     F.phiFunction s = F.rootNumber * conj (F.phiFunction (1 - conj s))
+
 theorem numGamma_pos_of_degree_pos {F : SelbergLFunction} (hd : 0 < F.degree) :
     0 < F.numGamma := by
   by_contra h; rw [degree_def, Finset.eq_empty_of_forall_notMem (s := Finset.univ) fun j _ ↦
@@ -317,19 +359,26 @@ namespace IsExtendedSelbergClass
 variable {F : SelbergLFunction}
 theorem norm_invariantRootNumber (hF : F.IsExtendedSelbergClass) : ‖F.invariantRootNumber‖ = 1 :=
   SelbergLFunction.norm_invariantRootNumber hF.rootNumber_norm hF.gammaScale_pos
+
 theorem invariantRootNumber_ne_zero (hF : F.IsExtendedSelbergClass) : F.invariantRootNumber ≠ 0 :=
   SelbergLFunction.invariantRootNumber_ne_zero
     (norm_ne_zero_iff.mp (by rw [hF.rootNumber_norm]; exact one_ne_zero)) hF.gammaScale_pos
+
 theorem degree_nonneg (hF : F.IsExtendedSelbergClass) : 0 ≤ F.degree :=
   SelbergLFunction.degree_nonneg fun j ↦ (hF.gammaScale_pos j).le
+
 theorem structuralConductor_pos (hF : F.IsExtendedSelbergClass) : 0 < F.structuralConductor :=
   SelbergLFunction.structuralConductor_pos hF.conductor_pos hF.gammaScale_pos
+
 theorem spectrum_nonempty (hF : F.IsExtendedSelbergClass) : F.spectrum.Nonempty :=
   let ⟨n, hn1, hnc⟩ := hF.coeff_ne_zero; ⟨_, mem_spectrum_iff.mpr ⟨n, hn1, hnc, rfl⟩⟩
+
 theorem degree_pos_iff (hF : F.IsExtendedSelbergClass) : 0 < F.degree ↔ 0 < F.numGamma :=
   ⟨numGamma_pos_of_degree_pos, fun hr ↦ SelbergLFunction.degree_pos hr hF.gammaScale_pos⟩
+
 theorem numGamma_pos (hF : F.IsExtendedSelbergClass) (hd : 0 < F.degree) : 0 < F.numGamma :=
   hF.degree_pos_iff.mp hd
+
 theorem exists_coeff_bound_sq (hF : F.IsExtendedSelbergClass) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ‖F.coeff n‖ ≤ C * (n : ℝ) ^ 2 := by
   have hsum := (hF.dirichlet_summable 2 (by norm_num)).norm
@@ -340,6 +389,7 @@ theorem exists_coeff_bound_sq (hF : F.IsExtendedSelbergClass) :
   simp only [LSeries.term, hn0, ↓reduceIte, norm_div] at hle
   rw [show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num, cpow_natCast, norm_pow, norm_natCast] at hle
   exact (div_le_iff₀ (by positivity)).mp hle
+
 theorem norm_funVal_le_of_re_ge (hF : F.IsExtendedSelbergClass) {σ₀ : ℝ} (hσ₀ : 1 < σ₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, σ₀ ≤ s.re → ‖F.funVal s‖ ≤ C := by
   have hsum₀ := (hF.dirichlet_summable (σ₀ : ℂ) (by simpa using hσ₀)).norm
@@ -349,7 +399,9 @@ theorem norm_funVal_le_of_re_ge (hF : F.IsExtendedSelbergClass) {σ₀ : ℝ} (h
   rw [← hF.dirichlet_eq s hs1, LSeries]; exact (norm_tsum_le_tsum_norm hsum_s).trans
     (hsum_s.tsum_le_tsum (fun n ↦ LSeries.norm_term_le_of_re_le_re F.coeff (by simpa using hs) n)
       hsum₀)
+
 /-! ### 4. Asymmetric functional equation -/
+
 private lemma continuousAt_gammaFactor_of_no_nonpos_int (hF : F.IsExtendedSelbergClass) {z : ℂ}
     (hno : ∀ j : Fin F.numGamma, ∀ k : ℕ, (F.gammaScale j : ℂ) * z + F.gammaShift j ≠ -(k : ℂ)) :
     ContinuousAt F.gammaFactor z := by
@@ -359,6 +411,7 @@ private lemma continuousAt_gammaFactor_of_no_nonpos_int (hF : F.IsExtendedSelber
   rw [funext F.gammaFactor_def]; exact hcQ.mul (tendsto_finsetProd _ fun j _ ↦
     (differentiableAt_Gamma _ (hno j)).continuousAt.comp (g := Gamma)
       (f := fun w : ℂ ↦ (F.gammaScale j : ℂ) * w + F.gammaShift j) (by fun_prop))
+
 /-- **Asymmetric functional equation** for $F \in \mathcal{S}^\sharp$. -/
 theorem funVal_eq_asymmetric (hF : F.IsExtendedSelbergClass) {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
     (hpole : ∀ j : Fin F.numGamma, ∀ k : ℕ,
@@ -415,6 +468,7 @@ theorem funVal_eq_asymmetric (hF : F.IsExtendedSelbergClass) {s : ℂ} (hs0 : s 
     dsimp only [Function.comp_apply, rhs]; rw [hfe, ← hbr, invariantRootNumber_def]; ring
   exact tendsto_nhds_unique ((hF.differentiableAt_of_ne_one s hs1).continuousAt.tendsto.comp
     hz_tend) ((hc_rhs.tendsto.comp hz_tend).congr' hev.symm)
+
 theorem funVal_eq_asymmetric_of_re_lt_zero (hF : F.IsExtendedSelbergClass) {s : ℂ} (hs : s.re < 0)
     (hpole : ∀ j : Fin F.numGamma, ∀ k : ℕ,
       1 - (F.gammaScale j : ℂ) * s - F.gammaShift j ≠ -(k : ℂ)) :
@@ -428,6 +482,7 @@ theorem funVal_eq_asymmetric_of_re_lt_zero (hF : F.IsExtendedSelbergClass) {s : 
   have hpos : 0 < F.gammaScale j * (1 - s.re) + (F.gammaShift j).re := add_pos_of_pos_of_nonneg
     (mul_pos (hF.gammaScale_pos j) (by linarith)) (hF.gammaShift_re_nonneg j)
   linarith [Nat.cast_nonneg (α := ℝ) k]
+
 theorem funVal_eq_asymmetric_of_im_ne_zero (hF : F.IsExtendedSelbergClass) {s : ℂ} (hs : s.re < 0)
     (him : ∀ j : Fin F.numGamma, ((F.gammaScale j : ℂ) * s + F.gammaShift j).im ≠ 0) :
     F.funVal s = F.invariantRootNumber * F.sineFactor s * F.asymmetricGammaFactor s *
@@ -642,12 +697,19 @@ end IsExtendedSelbergClass
 /-! ### 6. Canonical examples -/
 @[simp] theorem one_invariantRootNumber : one.invariantRootNumber = 1 := by
   simp [invariantRootNumber_def]
+
 @[simp] theorem one_tauInvariant : one.tauInvariant = 0 := by simp [tauInvariant_def]
+
 @[simp] theorem one_absTauInvariant : one.absTauInvariant = 0 := by simp [absTauInvariant_def]
+
 @[simp] theorem one_xiInvariant : one.xiInvariant = 0 := by simp [xiInvariant_def]
+
 @[simp] theorem one_etaInvariant : one.etaInvariant = 0 := by simp [etaInvariant_def]
+
 @[simp] theorem one_internalShift : one.internalShift = 0 := by simp [internalShift_def]
+
 @[simp] theorem one_sineFactor (s : ℂ) : one.sineFactor s = 1 := by simp [sineFactor_def]
+
 /-- The trivial element $1$ belongs to the extended Selberg class $\mathcal{S}^\sharp$. -/
 theorem isExtendedSelbergClass_one : one.IsExtendedSelbergClass where
   conductor_pos := isSelbergClass_one.conductor_pos
@@ -660,24 +722,31 @@ theorem isExtendedSelbergClass_one : one.IsExtendedSelbergClass where
   entire_finiteOrder :=
     ⟨fun _ ↦ 1, differentiable_const 1, TauCeti.isFiniteOrder_const 1, fun _ _ ↦ by simp⟩
   phi_functionalEquation := isSelbergClass_one.phi_functionalEquation
+
 @[simp] theorem riemannZeta_invariantRootNumber : riemannZeta.invariantRootNumber = 1 := by
   simp [invariantRootNumber_def]
+
 @[simp] theorem riemannZeta_tauInvariant : riemannZeta.tauInvariant = 0 := by
   refine le_antisymm ?_
     (by simpa using riemannZeta.im_div_gammaScale_le_tauInvariant ⟨0, by simp⟩)
   rw [tauInvariant_def]; split_ifs; · exact Finset.sup'_le _ _ fun _ _ ↦ by simp
   · exact le_rfl
+
 @[simp] theorem riemannZeta_absTauInvariant : riemannZeta.absTauInvariant = 0 := by
   refine le_antisymm ?_
     (by simpa using riemannZeta.abs_im_div_gammaScale_le_absTauInvariant ⟨0, by simp⟩)
   rw [absTauInvariant_def]; split_ifs; · exact Finset.sup'_le _ _ fun _ _ ↦ by simp
   · exact le_rfl
+
 @[simp] theorem riemannZeta_xiInvariant : riemannZeta.xiInvariant = -1 := by
   simp [xiInvariant_def]
+
 @[simp] theorem riemannZeta_etaInvariant : riemannZeta.etaInvariant = -1 := by
   simp [etaInvariant_def]
+
 @[simp] theorem riemannZeta_internalShift : riemannZeta.internalShift = 0 := by
   simp [internalShift_def]
+
 private theorem isFiniteOrder_riemannZeta₁ : TauCeti.IsFiniteOrder riemannZeta₁ := by
   have href : TauCeti.IsFiniteOrder (fun z : ℂ ↦ (Real.exp (‖z‖ ^ 3) : ℂ)) :=
     (TauCeti.isFiniteOrder_iff_exists_bound (by fun_prop)).mpr ⟨3, by norm_num, 1, zero_lt_one,
@@ -748,6 +817,7 @@ private theorem isFiniteOrder_riemannZeta₁ : TauCeti.IsFiniteOrder riemannZeta
         _ = Real.exp (2 * ‖w‖ ^ 2 + 2 * ‖w‖ + 13) := by
             rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
         _ ≤ Real.exp (‖z‖ ^ 3) := Real.exp_le_exp.mpr (by nlinarith [sq_nonneg ‖z‖])
+
 /-- **The Riemann zeta function belongs to the extended Selberg class $\mathcal{S}^\sharp$.** -/
 theorem isExtendedSelbergClass_riemannZeta : riemannZeta.IsExtendedSelbergClass where
   conductor_pos := isSelbergClass_riemannZeta.conductor_pos
@@ -763,6 +833,7 @@ theorem isExtendedSelbergClass_riemannZeta : riemannZeta.IsExtendedSelbergClass 
     fun s hs ↦ by rw [riemannZeta_poleOrder, pow_one, riemannZeta_funVal,
       riemannZeta_eq_inv_sub_mul hs, ← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.mpr hs), one_mul]⟩
   phi_functionalEquation := isSelbergClass_riemannZeta.phi_functionalEquation
+
 theorem not_isExtendedSelbergClass_identicallyZero :
     ¬ identicallyZero.IsExtendedSelbergClass := fun h ↦ by
   obtain ⟨n, hn1, hnc⟩ := h.coeff_ne_zero
@@ -779,6 +850,7 @@ theorem not_isExtendedSelbergClass_identicallyZero :
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
     rw [h.dirichlet_eq x (by simpa using hx), identicallyZero_funVal, LSeries_zero, Pi.zero_apply]
   exact hnc (LSeries.eq_of_LSeries_eventually_eq habs habs0 hev (by omega))
+
 /-- There exists a `SelbergLFunction` outside the extended Selberg class. -/
 theorem exists_not_isExtendedSelbergClass :
     ∃ F : SelbergLFunction, ¬ F.IsExtendedSelbergClass :=

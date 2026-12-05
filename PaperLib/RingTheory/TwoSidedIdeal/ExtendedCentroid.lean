@@ -147,15 +147,25 @@ instance instCommRing : CommRing (ExtendedCentroid R) where
   mul_comm a b := val_injective (Subring.mem_center_iff.mp a.mem_center b.val).symm
 
 @[simp] theorem coe_zero : (0 : ExtendedCentroid R).val = 0 := rfl
+
 @[simp] theorem coe_one : (1 : ExtendedCentroid R).val = 1 := rfl
+
 @[simp] theorem coe_add (a b : ExtendedCentroid R) : (a + b).val = a.val + b.val := rfl
+
 @[simp] theorem coe_neg (a : ExtendedCentroid R) : (-a).val = -a.val := rfl
+
 @[simp] theorem coe_sub (a b : ExtendedCentroid R) : (a - b).val = a.val - b.val := rfl
+
 @[simp] theorem coe_mul (a b : ExtendedCentroid R) : (a * b).val = a.val * b.val := rfl
+
 theorem coe_nsmul (n : ℕ) (a : ExtendedCentroid R) : (n • a).val = n • a.val := rfl
+
 theorem coe_zsmul (n : ℤ) (a : ExtendedCentroid R) : (n • a).val = n • a.val := rfl
+
 @[simp] theorem coe_pow (a : ExtendedCentroid R) (n : ℕ) : (a ^ n).val = a.val ^ n := rfl
+
 @[simp] theorem coe_natCast (n : ℕ) : (n : ExtendedCentroid R).val = n := rfl
+
 @[simp] theorem coe_intCast (n : ℤ) : (n : ExtendedCentroid R).val = n := rfl
 
 instance instSMul : SMul (ExtendedCentroid R) (MaxLeftQuotient R) :=

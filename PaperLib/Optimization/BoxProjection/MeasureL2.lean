@@ -81,42 +81,52 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 `∫ x, v x ∂μ = B`. -/
 def IsLpBoxSimplexFeasible (l u : Lp ℝ 2 μ) (B : ℝ) (v : Lp ℝ 2 μ) : Prop :=
   (∀ᵐ x ∂μ, l x ≤ v x ∧ v x ≤ u x) ∧ ∫ x, v x ∂μ = B
+
 /-- Definitional unfolding of `IsLpBoxSimplexFeasible`. -/
 theorem isLpBoxSimplexFeasible_def (l u : Lp ℝ 2 μ) (B : ℝ) (v : Lp ℝ 2 μ) :
     IsLpBoxSimplexFeasible l u B v =
       ((∀ᵐ x ∂μ, l x ≤ v x ∧ v x ≤ u x) ∧ ∫ x, v x ∂μ = B) := rfl
+
 @[simp, grind =]
 theorem isLpBoxSimplexFeasible_iff {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ} :
     IsLpBoxSimplexFeasible l u B v ↔
       (∀ᵐ x ∂μ, l x ≤ v x ∧ v x ≤ u x) ∧ ∫ x, v x ∂μ = B := Iff.rfl
+
 /-- Equivalence between a.e. box-simplex feasibility and `Lp` lattice order bounds `l ≤ v ≤ u`
 combined with the integral budget `∫ x, v x ∂μ = B`. -/
 theorem isLpBoxSimplexFeasible_iff_le {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ} :
     IsLpBoxSimplexFeasible l u B v ↔ (l ≤ v ∧ v ≤ u) ∧ ∫ x, v x ∂μ = B := by
   simp only [isLpBoxSimplexFeasible_iff, eventually_and, ← Lp.coeFn_le]; rfl
+
 /-- Any feasible $L^2$ box-simplex function witnesses the almost-everywhere bound `l ≤ᵐ[μ] u`. -/
 theorem IsLpBoxSimplexFeasible.lower_ae_le_upper {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
     (hv : IsLpBoxSimplexFeasible l u B v) : l ≤ᵐ[μ] u :=
   hv.1.mono fun _ h ↦ h.1.trans h.2
+
 /-- The $L^2$ box-simplex feasible set `{v : Lp ℝ 2 μ | IsLpBoxSimplexFeasible l u B v}`. -/
 def lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) : Set (Lp ℝ 2 μ) :=
   {v | IsLpBoxSimplexFeasible l u B v}
+
 /-- Definitional unfolding of `lpBoxSimplexSet`. -/
 theorem lpBoxSimplexSet_def (l u : Lp ℝ 2 μ) (B : ℝ) :
     lpBoxSimplexSet l u B = {v | IsLpBoxSimplexFeasible l u B v} := rfl
+
 @[simp, grind =]
 theorem mem_lpBoxSimplexSet_iff {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ} :
     v ∈ lpBoxSimplexSet l u B ↔ IsLpBoxSimplexFeasible l u B v := Iff.rfl
+
 /-- Guarded convex-combination feasibility witness in `Lp ℝ 2 μ`, returning `l` when
 `∫ x, u x ∂μ = ∫ x, l x ∂μ` to avoid `0 / 0` and interpolating between `l` and `u` otherwise. -/
 noncomputable def lpBoxSimplexWitness (l u : Lp ℝ 2 μ) (B : ℝ) : Lp ℝ 2 μ :=
   if ∫ x, u x ∂μ = ∫ x, l x ∂μ then l
   else l + (((B - ∫ x, l x ∂μ) / (∫ x, u x ∂μ - ∫ x, l x ∂μ)) : ℝ) • (u - l)
+
 /-- Definitional unfolding of `lpBoxSimplexWitness`. -/
 theorem lpBoxSimplexWitness_def (l u : Lp ℝ 2 μ) (B : ℝ) :
     lpBoxSimplexWitness l u B =
       if ∫ x, u x ∂μ = ∫ x, l x ∂μ then l
       else l + (((B - ∫ x, l x ∂μ) / (∫ x, u x ∂μ - ∫ x, l x ∂μ)) : ℝ) • (u - l) := rfl
+
 /-- Pointwise a.e. formula for `lpBoxSimplexWitness l u B`. -/
 theorem lpBoxSimplexWitness_ae_eq (l u : Lp ℝ 2 μ) (B : ℝ) :
     lpBoxSimplexWitness l u B =ᵐ[μ] fun x ↦
@@ -153,6 +163,7 @@ theorem integral_lp_eq_inner_const_one (v : Lp ℝ 2 μ) :
   filter_upwards [Lp.coeFn_const 2 μ (1 : ℝ)] with x hx
   simp only [RCLike.inner_apply, conj_trivial]
   rw [hx, Function.const_apply, mul_one]
+
 /-- Continuity of the Bochner integral functional `v ↦ ∫ x, v x ∂μ` on `Lp ℝ 2 μ` over a finite
 measure space. -/
 theorem continuous_integral_lp : Continuous (fun v : Lp ℝ 2 μ ↦ ∫ x, v x ∂μ) := by
@@ -160,14 +171,17 @@ theorem continuous_integral_lp : Continuous (fun v : Lp ℝ 2 μ ↦ ∫ x, v x 
     funext integral_lp_eq_inner_const_one
   rw [heq]
   exact Continuous.inner continuous_const continuous_id
+
 /-- On a finite measure space, feasibility implies the lower integral bound `∫ x, l x ∂μ ≤ B`. -/
 theorem IsLpBoxSimplexFeasible.integral_lower_le {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
     (hv : IsLpBoxSimplexFeasible l u B v) : ∫ x, l x ∂μ ≤ B :=
   hv.2 ▸ integral_mono_ae (integrable_of_lp l) (integrable_of_lp v) (hv.1.mono fun _ h ↦ h.1)
+
 /-- On a finite measure space, feasibility implies the upper integral bound `B ≤ ∫ x, u x ∂μ`. -/
 theorem IsLpBoxSimplexFeasible.le_integral_upper {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
     (hv : IsLpBoxSimplexFeasible l u B v) : B ≤ ∫ x, u x ∂μ :=
   hv.2 ▸ integral_mono_ae (integrable_of_lp v) (integrable_of_lp u) (hv.1.mono fun _ h ↦ h.2)
+
 /-- Feasibility of `lpBoxSimplexWitness l u B` under `l ≤ᵐ[μ] u` and `∫ l ≤ B ≤ ∫ u`. -/
 theorem isLpBoxSimplexFeasible_lpBoxSimplexWitness {l u : Lp ℝ 2 μ} {B : ℝ}
     (hlu : l ≤ᵐ[μ] u) (hlB : ∫ x, l x ∂μ ≤ B) (hBu : B ≤ ∫ x, u x ∂μ) :
@@ -196,6 +210,7 @@ theorem isLpBoxSimplexFeasible_lpBoxSimplexWitness {l u : Lp ℝ 2 μ} {B : ℝ}
       rw [integral_add (integrable_of_lp l) (hint_sub.const_mul t), integral_const_mul,
         integral_sub (integrable_of_lp u) (integrable_of_lp l)]
       linarith [div_mul_cancel₀ (B - ∫ x, l x ∂μ) hden.ne']
+
 /-- Exact necessary and sufficient condition for existence of an $L^2$ box-simplex feasible
 function on a finite measure space. -/
 theorem exists_isLpBoxSimplexFeasible_iff {l u : Lp ℝ 2 μ} {B : ℝ} :
@@ -204,10 +219,12 @@ theorem exists_isLpBoxSimplexFeasible_iff {l u : Lp ℝ 2 μ} {B : ℝ} :
   ⟨fun ⟨_, hv⟩ ↦ ⟨hv.lower_ae_le_upper, hv.integral_lower_le, hv.le_integral_upper⟩,
     fun ⟨hlu, hlB, hBu⟩ ↦ ⟨lpBoxSimplexWitness l u B,
       isLpBoxSimplexFeasible_lpBoxSimplexWitness hlu hlB hBu⟩⟩
+
 /-- Nonemptiness characterization of `lpBoxSimplexSet l u B`. -/
 theorem lpBoxSimplexSet_nonempty_iff {l u : Lp ℝ 2 μ} {B : ℝ} :
     (lpBoxSimplexSet l u B).Nonempty ↔ l ≤ᵐ[μ] u ∧ ∫ x, l x ∂μ ≤ B ∧ B ≤ ∫ x, u x ∂μ :=
   exists_isLpBoxSimplexFeasible_iff
+
 /-- Convexity of `lpBoxSimplexSet l u B` in `Lp ℝ 2 μ`. -/
 theorem convex_lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) : Convex ℝ (lpBoxSimplexSet l u B) := by
   intro x hx y hy a b ha hb hab
@@ -223,6 +240,7 @@ theorem convex_lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) : Convex ℝ (lpBox
   · rw [integral_lp_eq_inner_const_one, inner_add_right, real_inner_smul_right,
       real_inner_smul_right, ← integral_lp_eq_inner_const_one, ← integral_lp_eq_inner_const_one,
       hx.2, hy.2, ← add_mul, hab, one_mul]
+
 /-- Closedness of `lpBoxSimplexSet l u B` in `Lp ℝ 2 μ`. -/
 theorem isClosed_lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) : IsClosed (lpBoxSimplexSet l u B) := by
   have heq : lpBoxSimplexSet l u B =
@@ -235,10 +253,12 @@ theorem isClosed_lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) : IsClosed (lpBox
   exact ((isClosed_le continuous_const continuous_id).inter
     (isClosed_le continuous_id continuous_const)).inter
     (isClosed_eq continuous_integral_lp continuous_const)
+
 /-- Completeness of `lpBoxSimplexSet l u B` in `Lp ℝ 2 μ`. -/
 theorem isComplete_lpBoxSimplexSet (l u : Lp ℝ 2 μ) (B : ℝ) :
     IsComplete (lpBoxSimplexSet l u B) :=
   (isClosed_lpBoxSimplexSet l u B).isComplete
+
 /-- At the lower boundary budget `B = ∫ x, l x ∂μ`, every feasible `v ∈ lpBoxSimplexSet l u B`
 equals `l`. -/
 theorem eq_lower_of_isLpBoxSimplexFeasible_of_integral_eq {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
@@ -249,6 +269,7 @@ theorem eq_lower_of_isLpBoxSimplexFeasible_of_integral_eq {l u : Lp ℝ 2 μ} {B
     rw [integral_sub (integrable_of_lp v) (integrable_of_lp l), hv.2, hB, sub_self]
   exact Lp.ext (((integral_eq_zero_iff_of_nonneg_ae hnonneg hint).mp hzero).mono
     fun _ hx ↦ sub_eq_zero.mp hx)
+
 /-- At the upper boundary budget `B = ∫ x, u x ∂μ`, every feasible `v ∈ lpBoxSimplexSet l u B`
 equals `u`. -/
 theorem eq_upper_of_isLpBoxSimplexFeasible_of_integral_eq {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
@@ -259,6 +280,7 @@ theorem eq_upper_of_isLpBoxSimplexFeasible_of_integral_eq {l u : Lp ℝ 2 μ} {B
     rw [integral_sub (integrable_of_lp u) (integrable_of_lp v), hv.2, hB, sub_self]
   exact Lp.ext (((integral_eq_zero_iff_of_nonneg_ae hnonneg hint).mp hzero).mono
     fun _ hx ↦ (sub_eq_zero.mp hx).symm)
+
 /-- When `l ≤ᵐ[μ] u`, the lower-endpoint feasible set `lpBoxSimplexSet l u (∫ l)` is the
 singleton `{l}`. -/
 theorem lpBoxSimplexSet_eq_singleton_lower {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[μ] u) :
@@ -268,6 +290,7 @@ theorem lpBoxSimplexSet_eq_singleton_lower {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[�
   refine ⟨fun hv ↦ eq_lower_of_isLpBoxSimplexFeasible_of_integral_eq hv rfl, ?_⟩
   rintro rfl
   exact ⟨hlu.mono fun _ hx ↦ ⟨le_rfl, hx⟩, rfl⟩
+
 /-- When `l ≤ᵐ[μ] u`, the upper-endpoint feasible set `lpBoxSimplexSet l u (∫ u)` is the
 singleton `{u}`. -/
 theorem lpBoxSimplexSet_eq_singleton_upper {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[μ] u) :
@@ -277,6 +300,7 @@ theorem lpBoxSimplexSet_eq_singleton_upper {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[�
   refine ⟨fun hv ↦ eq_upper_of_isLpBoxSimplexFeasible_of_integral_eq hv rfl, ?_⟩
   rintro rfl
   exact ⟨hlu.mono fun _ hx ↦ ⟨hx, le_rfl⟩, rfl⟩
+
 /-- Translation invariance of $L^2$ box-simplex feasibility under shift by `w : Lp ℝ 2 μ`. -/
 theorem isLpBoxSimplexFeasible_add_iff (l u : Lp ℝ 2 μ) (B : ℝ) (v w : Lp ℝ 2 μ) :
     IsLpBoxSimplexFeasible (l + w) (u + w) (B + ∫ x, w x ∂μ) (v + w) ↔
@@ -284,6 +308,7 @@ theorem isLpBoxSimplexFeasible_add_iff (l u : Lp ℝ 2 μ) (B : ℝ) (v w : Lp �
   simp only [isLpBoxSimplexFeasible_iff_le, add_le_add_iff_right, integral_lp_eq_inner_const_one,
     inner_add_right]
   exact ⟨fun ⟨hord, hsum⟩ ↦ ⟨hord, by linarith⟩, fun ⟨hord, hsum⟩ ↦ ⟨hord, by linarith⟩⟩
+
 /-- Nonnegative scaling permanence of $L^2$ box-simplex feasibility (`0 ≤ c`). -/
 theorem IsLpBoxSimplexFeasible.smul {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
     (hv : IsLpBoxSimplexFeasible l u B v) {c : ℝ} (hc : 0 ≤ c) :
@@ -296,6 +321,7 @@ theorem IsLpBoxSimplexFeasible.smul {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 
     exact ⟨mul_le_mul_of_nonneg_left hord.1 hc, mul_le_mul_of_nonneg_left hord.2 hc⟩
   · rw [integral_lp_eq_inner_const_one, real_inner_smul_right, ← integral_lp_eq_inner_const_one,
       hv.2]
+
 /-- Positive scaling equivalence for $L^2$ box-simplex feasibility (`0 < c`). -/
 theorem isLpBoxSimplexFeasible_smul_iff {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
     {c : ℝ} (hc : 0 < c) :
@@ -319,32 +345,40 @@ variable {α : Type*}
 /-- Pointwise water-filling clipping map `x ↦ max (l x) (min (u x) (h x - lam))`. -/
 def waterFillFun (l u h : α → ℝ) (lam : ℝ) (x : α) : ℝ :=
   max (l x) (min (u x) (h x - lam))
+
 /-- Definitional unfolding of `waterFillFun`. -/
 theorem waterFillFun_def (l u h : α → ℝ) (lam : ℝ) (x : α) :
     waterFillFun l u h lam x = max (l x) (min (u x) (h x - lam)) := rfl
+
 @[simp, grind =]
 theorem waterFillFun_apply (l u h : α → ℝ) (lam : ℝ) (x : α) :
     waterFillFun l u h lam x = max (l x) (min (u x) (h x - lam)) := rfl
+
 /-- Lower-clipping branch of `waterFillFun`. -/
 theorem waterFillFun_of_le_left {l u h : α → ℝ} {lam : ℝ} {x : α} (hx : h x - lam ≤ l x) :
     waterFillFun l u h lam x = l x :=
   max_eq_left ((min_le_right (u x) (h x - lam)).trans hx)
+
 /-- Interior branch of `waterFillFun`. -/
 theorem waterFillFun_of_mem_Icc {l u h : α → ℝ} {lam : ℝ} {x : α}
     (hx : h x - lam ∈ Icc (l x) (u x)) : waterFillFun l u h lam x = h x - lam := by
   simp [waterFillFun_apply, min_eq_right hx.2, max_eq_right hx.1]
+
 /-- Upper-clipping branch of `waterFillFun`. -/
 theorem waterFillFun_of_ge_right {l u h : α → ℝ} {lam : ℝ} {x : α} (hlu : l x ≤ u x)
     (hx : u x ≤ h x - lam) : waterFillFun l u h lam x = u x := by
   simp [waterFillFun_apply, min_eq_left hx, max_eq_right hlu]
+
 /-- Interval membership `waterFillFun l u h lam x ∈ [l x, u x]` whenever `l x ≤ u x`. -/
 theorem waterFillFun_mem_Icc {l u h : α → ℝ} {lam : ℝ} {x : α} (hlu : l x ≤ u x) :
     waterFillFun l u h lam x ∈ Icc (l x) (u x) :=
   ⟨le_max_left _ _, max_le hlu (min_le_left _ _)⟩
+
 /-- Pointwise antitonicity of `lam ↦ waterFillFun l u h lam x`. -/
 theorem waterFillFun_antitone (l u h : α → ℝ) (x : α) :
     Antitone (fun lam ↦ waterFillFun l u h lam x) :=
   fun _ _ hlam ↦ max_le_max_left (l x) (min_le_min_left (u x) (sub_le_sub_left hlam (h x)))
+
 /-- Pointwise `1`-Lipschitz bound for `lam ↦ waterFillFun l u h lam x`. -/
 theorem abs_waterFillFun_sub_le (l u h : α → ℝ) (lam₁ lam₂ : ℝ) (x : α) :
     |waterFillFun l u h lam₁ x - waterFillFun l u h lam₂ x| ≤ |lam₁ - lam₂| := by
@@ -355,6 +389,7 @@ theorem abs_waterFillFun_sub_le (l u h : α → ℝ) (lam₁ lam₂ : ℝ) (x : 
   have h3 : |(h x - lam₁) - (h x - lam₂)| = |lam₁ - lam₂| := by
     rw [show (h x - lam₁) - (h x - lam₂) = -(lam₁ - lam₂) by ring, abs_neg]
   exact h1.trans (h2.trans_eq h3)
+
 /-- Unconditional pointwise domination `|waterFillFun l u h lam x| ≤ |l x| + |u x|` (valid even
 without `l x ≤ u x`). -/
 theorem abs_waterFillFun_le_add_abs (l u h : α → ℝ) (lam : ℝ) (x : α) :
@@ -379,13 +414,16 @@ measure space. -/
 theorem memLp_waterFillFun {l u h : α → ℝ} (hl : MemLp l 2 μ) (hu : MemLp u 2 μ)
     (hh : MemLp h 2 μ) (lam : ℝ) : MemLp (waterFillFun l u h lam) 2 μ :=
   hl.sup (hu.inf (hh.sub (memLp_const lam)))
+
 /-- Canonical lattice lift of the water-filling operator to `Lp ℝ 2 μ`:
 `waterFillLp l u h lam = l ⊔ (u ⊓ (h - Lp.const 2 μ lam))`. -/
 noncomputable def waterFillLp (l u h : Lp ℝ 2 μ) (lam : ℝ) : Lp ℝ 2 μ :=
   l ⊔ (u ⊓ (h - Lp.const 2 μ lam))
+
 /-- Definitional unfolding of `waterFillLp`. -/
 theorem waterFillLp_def (l u h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillLp l u h lam = l ⊔ (u ⊓ (h - Lp.const 2 μ lam)) := rfl
+
 /-- Almost-everywhere identification of `waterFillLp l u h lam` with `waterFillFun l u h lam`. -/
 theorem waterFillLp_ae_eq (l u h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillLp l u h lam =ᵐ[μ] waterFillFun l u h lam := by
@@ -395,17 +433,20 @@ theorem waterFillLp_ae_eq (l u h : Lp ℝ 2 μ) (lam : ℝ) :
   simp only [Pi.sup_apply, Pi.inf_apply, Pi.sub_apply, Function.const_apply]
     at hsup hinf hsub hconst
   rw [waterFillLp_def, hsup, hinf, hsub, hconst, waterFillFun_apply]
+
 /-- Almost-everywhere box bounds for `waterFillLp l u h lam` under `l ≤ᵐ[μ] u`. -/
 theorem waterFillLp_ae_mem_Icc {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[μ] u) (h : Lp ℝ 2 μ) (lam : ℝ) :
     ∀ᵐ x ∂μ, l x ≤ waterFillLp l u h lam x ∧ waterFillLp l u h lam x ≤ u x := by
   filter_upwards [waterFillLp_ae_eq l u h lam, hlu] with x hx hlux
   rw [hx]; exact waterFillFun_mem_Icc hlux
+
 /-- Antitonicity of `lam ↦ waterFillLp l u h lam` in `Lp ℝ 2 μ`. -/
 theorem antitone_waterFillLp (l u h : Lp ℝ 2 μ) : Antitone (waterFillLp l u h) := by
   intro lam₁ lam₂ hlam
   rw [← Lp.coeFn_le]
   filter_upwards [waterFillLp_ae_eq l u h lam₁, waterFillLp_ae_eq l u h lam₂] with x h₁ h₂
   rw [h₁, h₂]; exact waterFillFun_antitone l u h x hlam
+
 /-- Global `√(μ.real Set.univ)`-Lipschitz continuity of `lam ↦ waterFillLp l u h lam` into
 `Lp ℝ 2 μ`. -/
 theorem lipschitzWith_waterFillLp (l u h : Lp ℝ 2 μ) :
@@ -426,23 +467,29 @@ theorem lipschitzWith_waterFillLp (l u h : Lp ℝ 2 μ) :
       (abs_waterFillFun_sub_le l u h lam₁ lam₂ x) 2
   have hle := integral_mono_ae (L2.integrable_inner _ _) (integrable_const (|lam₁ - lam₂| ^ 2)) hae
   simpa [integral_const, smul_eq_mul] using hle
+
 /-- Continuity of `lam ↦ waterFillLp l u h lam` into `Lp ℝ 2 μ`. -/
 theorem continuous_waterFillLp (l u h : Lp ℝ 2 μ) : Continuous (waterFillLp l u h) :=
   (lipschitzWith_waterFillLp l u h).continuous
+
 /-- Dual budget integral functional `lam ↦ ∫ x, waterFillLp l u h lam x ∂μ`. -/
 noncomputable def waterFillIntegral (l u h : Lp ℝ 2 μ) (lam : ℝ) : ℝ :=
   ∫ x, waterFillLp l u h lam x ∂μ
+
 /-- Definitional unfolding of `waterFillIntegral`. -/
 theorem waterFillIntegral_def (l u h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillIntegral l u h lam = ∫ x, waterFillLp l u h lam x ∂μ := rfl
+
 /-- Expression of `waterFillIntegral l u h lam` as the Bochner integral of `waterFillFun`. -/
 theorem waterFillIntegral_eq_integral_waterFillFun (l u h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillIntegral l u h lam = ∫ x, waterFillFun l u h lam x ∂μ :=
   integral_congr_ae (waterFillLp_ae_eq l u h lam)
+
 /-- Antitonicity of `lam ↦ waterFillIntegral l u h lam`. -/
 theorem antitone_waterFillIntegral (l u h : Lp ℝ 2 μ) : Antitone (waterFillIntegral l u h) :=
   fun _ _ hlam ↦ integral_mono_ae (integrable_of_lp _) (integrable_of_lp _)
     ((Lp.coeFn_le _ _).mpr (antitone_waterFillLp l u h hlam))
+
 /-- Global `μ.real Set.univ`-Lipschitz bound on `waterFillIntegral l u h`. -/
 theorem abs_waterFillIntegral_sub_le (l u h : Lp ℝ 2 μ) (lam₁ lam₂ : ℝ) :
     |waterFillIntegral l u h lam₁ - waterFillIntegral l u h lam₂| ≤
@@ -460,15 +507,18 @@ theorem abs_waterFillIntegral_sub_le (l u h : Lp ℝ 2 μ) (lam₁ lam₂ : ℝ)
         integral_mono (hint₁.sub hint₂).abs (integrable_const _)
           (abs_waterFillFun_sub_le l u h lam₁ lam₂)
     _ = μ.real Set.univ * |lam₁ - lam₂| := by simp [integral_const, smul_eq_mul]
+
 /-- Global `μ.real Set.univ`-Lipschitz continuity of `waterFillIntegral l u h`. -/
 theorem lipschitzWith_waterFillIntegral (l u h : Lp ℝ 2 μ) :
     LipschitzWith (NNReal.mk (μ.real Set.univ) measureReal_nonneg) (waterFillIntegral l u h) := by
   rw [lipschitzWith_iff_dist_le_mul]
   intro lam₁ lam₂
   simpa [Real.dist_eq] using abs_waterFillIntegral_sub_le l u h lam₁ lam₂
+
 /-- Continuity of `lam ↦ waterFillIntegral l u h lam`. -/
 theorem continuous_waterFillIntegral (l u h : Lp ℝ 2 μ) : Continuous (waterFillIntegral l u h) :=
   (lipschitzWith_waterFillIntegral l u h).continuous
+
 /-- Dominated-convergence limit at `+∞`: `waterFillIntegral l u h lam → ∫ x, l x ∂μ`. -/
 theorem tendsto_waterFillIntegral_atTop (l u h : Lp ℝ 2 μ) :
     Tendsto (waterFillIntegral l u h) atTop (𝓝 (∫ x, l x ∂μ)) := by
@@ -485,6 +535,7 @@ theorem tendsto_waterFillIntegral_atTop (l u h : Lp ℝ 2 μ) :
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [Ici_mem_atTop (h x - l x)] with lam hlam
   exact (waterFillFun_of_le_left (by linarith [mem_Ici.mp hlam])).symm
+
 /-- Dominated-convergence limit at `-∞`: `waterFillIntegral l u h lam → ∫ x, u x ∂μ` whenever
 `l ≤ᵐ[μ] u`. -/
 theorem tendsto_waterFillIntegral_atBot {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[μ] u) (h : Lp ℝ 2 μ) :
@@ -502,6 +553,7 @@ theorem tendsto_waterFillIntegral_atBot {l u : Lp ℝ 2 μ} (hlu : l ≤ᵐ[μ] 
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [Iic_mem_atBot (h x - u x)] with lam hlam
   exact (waterFillFun_of_ge_right hlux (by linarith [mem_Iic.mp hlam])).symm
+
 /-- Intermediate Value Theorem existence of a finite dual multiplier `lam : ℝ` solving
 `waterFillIntegral l u h lam = B` unconditionally on the strict interior budget range
 `∫ x, l x ∂μ < B < ∫ x, u x ∂μ`. -/
@@ -518,16 +570,19 @@ theorem exists_waterFillIntegral_eq {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤�
   obtain ⟨lam, -, hlam⟩ := intermediate_value_Icc' hle
     (continuous_waterFillIntegral l u h).continuousOn ⟨hHi.le, hLo.le⟩
   exact ⟨lam, hlam⟩
+
 /-- Canonical choice of dual root solving `waterFillIntegral l u h lam = B` (`0` if none exists).
 -/
 noncomputable def waterFillDualRootLp (l u h : Lp ℝ 2 μ) (B : ℝ) : ℝ :=
   @dite ℝ (∃ lam : ℝ, waterFillIntegral l u h lam = B) (Classical.propDecidable _)
     Classical.choose (fun _ ↦ 0)
+
 /-- Definitional unfolding of `waterFillDualRootLp`. -/
 theorem waterFillDualRootLp_def (l u h : Lp ℝ 2 μ) (B : ℝ) :
     waterFillDualRootLp l u h B =
       @dite ℝ (∃ lam : ℝ, waterFillIntegral l u h lam = B) (Classical.propDecidable _)
         Classical.choose (fun _ ↦ 0) := rfl
+
 /-- On the strict interior budget range `∫ l < B < ∫ u`, `waterFillDualRootLp l u h B` solves
 `waterFillIntegral l u h lam = B`. -/
 theorem waterFillIntegral_waterFillDualRootLp {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -555,6 +610,7 @@ noncomputable def lpBoxSimplexProj (l u : Lp ℝ 2 μ) (B : ℝ) (h : Lp ℝ 2 �
     (fun hne ↦ GameTheory.hilbertProjection (lpBoxSimplexSet l u B) hne
       (isComplete_lpBoxSimplexSet l u B) (convex_lpBoxSimplexSet l u B) h)
     (fun _ ↦ 0)
+
 /-- Definitional unfolding of `lpBoxSimplexProj`. -/
 theorem lpBoxSimplexProj_def (l u : Lp ℝ 2 μ) (B : ℝ) (h : Lp ℝ 2 μ) :
     lpBoxSimplexProj l u B h =
@@ -562,6 +618,7 @@ theorem lpBoxSimplexProj_def (l u : Lp ℝ 2 μ) (B : ℝ) (h : Lp ℝ 2 μ) :
         (fun hne ↦ GameTheory.hilbertProjection (lpBoxSimplexSet l u B) hne
           (isComplete_lpBoxSimplexSet l u B) (convex_lpBoxSimplexSet l u B) h)
         (fun _ ↦ 0) := rfl
+
 /-- Identification of `lpBoxSimplexProj` with `GameTheory.hilbertProjection` whenever the feasible
 set is nonempty. -/
 theorem lpBoxSimplexProj_eq_hilbertProjection {l u : Lp ℝ 2 μ} {B : ℝ}
@@ -570,12 +627,14 @@ theorem lpBoxSimplexProj_eq_hilbertProjection {l u : Lp ℝ 2 μ} {B : ℝ}
       GameTheory.hilbertProjection (lpBoxSimplexSet l u B) hne
         (isComplete_lpBoxSimplexSet l u B) (convex_lpBoxSimplexSet l u B) h := by
   rw [lpBoxSimplexProj_def, dite_eq_left hne]
+
 /-- Membership of `lpBoxSimplexProj l u B h` in `lpBoxSimplexSet l u B`. -/
 theorem lpBoxSimplexProj_mem {l u : Lp ℝ 2 μ} {B : ℝ} (hne : (lpBoxSimplexSet l u B).Nonempty)
     (h : Lp ℝ 2 μ) : lpBoxSimplexProj l u B h ∈ lpBoxSimplexSet l u B := by
   rw [lpBoxSimplexProj_eq_hilbertProjection hne h]
   exact GameTheory.hilbertProjection_mem (lpBoxSimplexSet l u B) hne
     (isComplete_lpBoxSimplexSet l u B) (convex_lpBoxSimplexSet l u B) h
+
 /-- Every feasible element of `lpBoxSimplexSet l u B` is fixed by `lpBoxSimplexProj l u B`. -/
 @[simp]
 theorem lpBoxSimplexProj_eq_self {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
@@ -584,24 +643,28 @@ theorem lpBoxSimplexProj_eq_self {l u : Lp ℝ 2 μ} {B : ℝ} {v : Lp ℝ 2 μ}
   rw [lpBoxSimplexProj_eq_hilbertProjection hne v]
   exact GameTheory.hilbertProjection_eq_self hne (isComplete_lpBoxSimplexSet l u B)
     (convex_lpBoxSimplexSet l u B) hv
+
 /-- Idempotence of `lpBoxSimplexProj l u B` when `lpBoxSimplexSet l u B` is nonempty. -/
 @[simp]
 theorem lpBoxSimplexProj_idem {l u : Lp ℝ 2 μ} {B : ℝ} (hne : (lpBoxSimplexSet l u B).Nonempty)
     (h : Lp ℝ 2 μ) :
     lpBoxSimplexProj l u B (lpBoxSimplexProj l u B h) = lpBoxSimplexProj l u B h :=
   lpBoxSimplexProj_eq_self (lpBoxSimplexProj_mem hne h)
+
 /-- At the lower boundary budget `B = ∫ x, l x ∂μ`, the projection equals `l`. -/
 theorem lpBoxSimplexProj_eq_lower {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤ᵐ[μ] u)
     (hB : B = ∫ x, l x ∂μ) (h : Lp ℝ 2 μ) : lpBoxSimplexProj l u B h = l := by
   have hne : (lpBoxSimplexSet l u B).Nonempty :=
     ⟨l, ⟨hlu.mono fun _ hx ↦ ⟨le_rfl, hx⟩, hB.symm⟩⟩
   exact eq_lower_of_isLpBoxSimplexFeasible_of_integral_eq (lpBoxSimplexProj_mem hne h) hB
+
 /-- At the upper boundary budget `B = ∫ x, u x ∂μ`, the projection equals `u`. -/
 theorem lpBoxSimplexProj_eq_upper {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤ᵐ[μ] u)
     (hB : B = ∫ x, u x ∂μ) (h : Lp ℝ 2 μ) : lpBoxSimplexProj l u B h = u := by
   have hne : (lpBoxSimplexSet l u B).Nonempty :=
     ⟨u, ⟨hlu.mono fun _ hx ↦ ⟨hx, le_rfl⟩, hB.symm⟩⟩
   exact eq_upper_of_isLpBoxSimplexFeasible_of_integral_eq (lpBoxSimplexProj_mem hne h) hB
+
 /-- Feasibility of `waterFillLp l u h lam` whenever `l ≤ᵐ[μ] u` and
 `waterFillIntegral l u h lam = B`. -/
 theorem isLpBoxSimplexFeasible_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -643,6 +706,7 @@ theorem inner_waterFillLp_le_zero {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l �
     at h1 h2 h3 h4 ⊢
   rw [h1, h2, h3, h4, hz, mul_comm]
   exact scalar_waterFill_vi hlux hvx.1 hvx.2
+
 /-- Every feasible water-filling dual root solves the Stampacchia variational inequality
 `VI(lpBoxSimplexSet l u B, fun v ↦ v - h)`. -/
 theorem isVariationalInequalitySol_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -654,6 +718,7 @@ theorem isVariationalInequalitySol_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : �
   dsimp only
   rwa [show waterFillLp l u h lam - h = -(h - waterFillLp l u h lam) by abel,
     inner_neg_left, neg_nonneg]
+
 /-- `lpBoxSimplexProj l u B h` solves the Stampacchia variational inequality
 `VI(lpBoxSimplexSet l u B, fun v ↦ v - h)` whenever the feasible set is nonempty. -/
 theorem isVariationalInequalitySol_lpBoxSimplexProj {l u : Lp ℝ 2 μ} {B : ℝ}
@@ -668,6 +733,7 @@ theorem isVariationalInequalitySol_lpBoxSimplexProj {l u : Lp ℝ 2 μ} {B : ℝ
   dsimp only
   rwa [show lpBoxSimplexProj l u B h - h = -(h - lpBoxSimplexProj l u B h) by abel,
     inner_neg_left, neg_nonneg]
+
 /-- Any dual root `lam` solving `waterFillIntegral l u h lam = B` produces the exact Hilbert
 metric projection onto `lpBoxSimplexSet l u B`. -/
 theorem waterFillLp_eq_hilbertProjection {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -678,6 +744,7 @@ theorem waterFillLp_eq_hilbertProjection {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hl
   (GameTheory.eq_hilbertProjection_iff hne (isComplete_lpBoxSimplexSet l u B)
     (convex_lpBoxSimplexSet l u B)).mpr
     ⟨isLpBoxSimplexFeasible_waterFillLp hlu hint, fun _ hv ↦ inner_waterFillLp_le_zero hlu hint hv⟩
+
 /-- Any dual root `lam` solving `waterFillIntegral l u h lam = B` yields
 `waterFillLp l u h lam = lpBoxSimplexProj l u B h`. -/
 theorem waterFillLp_eq_lpBoxSimplexProj {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -687,6 +754,7 @@ theorem waterFillLp_eq_lpBoxSimplexProj {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu
     ⟨waterFillLp l u h lam, isLpBoxSimplexFeasible_waterFillLp hlu hint⟩
   rw [lpBoxSimplexProj_eq_hilbertProjection hne h]
   exact waterFillLp_eq_hilbertProjection hlu hint hne
+
 /-- On the strict interior budget range `∫ l < B < ∫ u`, `lpBoxSimplexProj l u B h` coincides with
 the water-filling operator evaluated at `waterFillDualRootLp l u h B`. -/
 theorem lpBoxSimplexProj_eq_waterFillLp_dualRoot {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -694,6 +762,7 @@ theorem lpBoxSimplexProj_eq_waterFillLp_dualRoot {l u : Lp ℝ 2 μ} {B : ℝ} (
     lpBoxSimplexProj l u B h = waterFillLp l u h (waterFillDualRootLp l u h B) :=
   (waterFillLp_eq_lpBoxSimplexProj hlu
     (waterFillIntegral_waterFillDualRootLp hlu hlB hBu h)).symm
+
 /-- Existential water-filling representation of `lpBoxSimplexProj` on the strict interior budget
 range `∫ l < B < ∫ u`. -/
 theorem exists_waterFillLp_eq_lpBoxSimplexProj {l u : Lp ℝ 2 μ} {B : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -701,12 +770,14 @@ theorem exists_waterFillLp_eq_lpBoxSimplexProj {l u : Lp ℝ 2 μ} {B : ℝ} (hl
     ∃ lam : ℝ, waterFillIntegral l u h lam = B ∧ lpBoxSimplexProj l u B h = waterFillLp l u h lam :=
   ⟨waterFillDualRootLp l u h B, waterFillIntegral_waterFillDualRootLp hlu hlB hBu h,
     lpBoxSimplexProj_eq_waterFillLp_dualRoot hlu hlB hBu h⟩
+
 /-- Primal invariance across arbitrary dual roots solving `waterFillIntegral l u h lam = B`. -/
 theorem waterFillLp_eq_of_waterFillIntegral_eq {l u h : Lp ℝ 2 μ} {B lam₁ lam₂ : ℝ}
     (hlu : l ≤ᵐ[μ] u) (h₁ : waterFillIntegral l u h lam₁ = B)
     (h₂ : waterFillIntegral l u h lam₂ = B) :
     waterFillLp l u h lam₁ = waterFillLp l u h lam₂ :=
   (waterFillLp_eq_lpBoxSimplexProj hlu h₁).trans (waterFillLp_eq_lpBoxSimplexProj hlu h₂).symm
+
 /-- Quadratic strong-convexity gap in `Lp ℝ 2 μ`:
 `‖p - h‖ ^ 2 + ‖v - p‖ ^ 2 ≤ ‖v - h‖ ^ 2` for `p = lpBoxSimplexProj l u B h`. -/
 theorem norm_lpBoxSimplexProj_sub_sq_add_le {l u : Lp ℝ 2 μ} {B : ℝ}
@@ -721,17 +792,20 @@ theorem norm_lpBoxSimplexProj_sub_sq_add_le {l u : Lp ℝ 2 μ} {B : ℝ}
   have hexp : ‖v - h‖ ^ 2 = ‖v - p‖ ^ 2 - 2 * inner ℝ (h - p) (v - p) + ‖h - p‖ ^ 2 := by
     rw [show v - h = (v - p) - (h - p) by abel, norm_sub_sq_real, real_inner_comm]
   rw [norm_sub_rev p h]; linarith
+
 /-- Global squared-$L^2$ optimality of `lpBoxSimplexProj l u B h`. -/
 theorem norm_lpBoxSimplexProj_sub_sq_le {l u : Lp ℝ 2 μ} {B : ℝ}
     (hne : (lpBoxSimplexSet l u B).Nonempty) (h : Lp ℝ 2 μ) {v : Lp ℝ 2 μ}
     (hv : v ∈ lpBoxSimplexSet l u B) :
     ‖lpBoxSimplexProj l u B h - h‖ ^ 2 ≤ ‖v - h‖ ^ 2 :=
   (le_add_of_nonneg_right (sq_nonneg _)).trans (norm_lpBoxSimplexProj_sub_sq_add_le hne h hv)
+
 /-- `IsMinOn` formulation of squared-$L^2$ optimality for `lpBoxSimplexProj`. -/
 theorem isMinOn_norm_sq_lpBoxSimplexProj {l u : Lp ℝ 2 μ} {B : ℝ}
     (hne : (lpBoxSimplexSet l u B).Nonempty) (h : Lp ℝ 2 μ) :
     IsMinOn (fun v : Lp ℝ 2 μ ↦ ‖v - h‖ ^ 2) (lpBoxSimplexSet l u B) (lpBoxSimplexProj l u B h) :=
   isMinOn_iff.mpr fun _ hv ↦ norm_lpBoxSimplexProj_sub_sq_le hne h hv
+
 /-- Strict uniqueness of the squared-$L^2$ minimizer on `lpBoxSimplexSet l u B`. -/
 theorem eq_lpBoxSimplexProj_of_norm_sub_sq_le {l u : Lp ℝ 2 μ} {B : ℝ}
     (hne : (lpBoxSimplexSet l u B).Nonempty) {h v : Lp ℝ 2 μ} (hv : v ∈ lpBoxSimplexSet l u B)
@@ -741,6 +815,7 @@ theorem eq_lpBoxSimplexProj_of_norm_sub_sq_le {l u : Lp ℝ 2 μ} {B : ℝ}
     linarith [norm_lpBoxSimplexProj_sub_sq_add_le hne h hv]
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm
     (by nlinarith [norm_nonneg (v - lpBoxSimplexProj l u B h)]) (norm_nonneg _)))
+
 /-- `IsMinOn` formulation of squared-$L^2$ optimality directly for any water-filling dual root. -/
 theorem isMinOn_norm_sq_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
     (hint : waterFillIntegral l u h lam = B) :
@@ -749,6 +824,7 @@ theorem isMinOn_norm_sq_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l
     ⟨waterFillLp l u h lam, isLpBoxSimplexFeasible_waterFillLp hlu hint⟩
   rw [waterFillLp_eq_lpBoxSimplexProj hlu hint]
   exact isMinOn_norm_sq_lpBoxSimplexProj hne h
+
 /-- Strict uniqueness of any water-filling dual root as minimizer of `v ↦ ‖v - h‖ ^ 2` on
 `lpBoxSimplexSet l u B`. -/
 theorem eq_waterFillLp_of_norm_sub_sq_le {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu : l ≤ᵐ[μ] u)
@@ -759,18 +835,23 @@ theorem eq_waterFillLp_of_norm_sub_sq_le {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hl
   have hproj := waterFillLp_eq_lpBoxSimplexProj hlu hint
   rw [hproj] at hle ⊢
   exact eq_lpBoxSimplexProj_of_norm_sub_sq_le hne hv hle
+
 /-- Lower-bound $L^2$ KKT multiplier `0 ⊔ (l - (h - Lp.const 2 μ lam))`. -/
 noncomputable def waterFillLowerMultLp (l h : Lp ℝ 2 μ) (lam : ℝ) : Lp ℝ 2 μ :=
   0 ⊔ (l - (h - Lp.const 2 μ lam))
+
 /-- Definitional unfolding of `waterFillLowerMultLp`. -/
 theorem waterFillLowerMultLp_def (l h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillLowerMultLp l h lam = 0 ⊔ (l - (h - Lp.const 2 μ lam)) := rfl
+
 /-- Upper-bound $L^2$ KKT multiplier `0 ⊔ ((h - Lp.const 2 μ lam) - u)`. -/
 noncomputable def waterFillUpperMultLp (u h : Lp ℝ 2 μ) (lam : ℝ) : Lp ℝ 2 μ :=
   0 ⊔ ((h - Lp.const 2 μ lam) - u)
+
 /-- Definitional unfolding of `waterFillUpperMultLp`. -/
 theorem waterFillUpperMultLp_def (u h : Lp ℝ 2 μ) (lam : ℝ) :
     waterFillUpperMultLp u h lam = 0 ⊔ ((h - Lp.const 2 μ lam) - u) := rfl
+
 /-- Karush–Kuhn–Tucker optimality system in `Lp ℝ 2 μ` for minimizing `‖v - h‖ ^ 2` over
 `lpBoxSimplexSet l u B`. -/
 def IsLpBoxSimplexKKT (l u : Lp ℝ 2 μ) (B : ℝ) (h z : Lp ℝ 2 μ) (lam : ℝ)
@@ -780,6 +861,7 @@ def IsLpBoxSimplexKKT (l u : Lp ℝ 2 μ) (B : ℝ) (h z : Lp ℝ 2 μ) (lam : �
     0 ≤ muLow ∧ 0 ≤ muUpp ∧
     (∀ᵐ x ∂μ, muLow x * (l x - z x) = 0) ∧
     (∀ᵐ x ∂μ, muUpp x * (z x - u x) = 0)
+
 /-- Definitional unfolding of `IsLpBoxSimplexKKT`. -/
 theorem isLpBoxSimplexKKT_def (l u : Lp ℝ 2 μ) (B : ℝ) (h z : Lp ℝ 2 μ) (lam : ℝ)
     (muLow muUpp : Lp ℝ 2 μ) :
@@ -789,6 +871,7 @@ theorem isLpBoxSimplexKKT_def (l u : Lp ℝ 2 μ) (B : ℝ) (h z : Lp ℝ 2 μ) 
         0 ≤ muLow ∧ 0 ≤ muUpp ∧
         (∀ᵐ x ∂μ, muLow x * (l x - z x) = 0) ∧
         (∀ᵐ x ∂μ, muUpp x * (z x - u x) = 0)) := rfl
+
 @[simp, grind =]
 theorem isLpBoxSimplexKKT_iff {l u : Lp ℝ 2 μ} {B : ℝ} {h z : Lp ℝ 2 μ} {lam : ℝ}
     {muLow muUpp : Lp ℝ 2 μ} :
@@ -854,6 +937,7 @@ theorem isLpBoxSimplexKKT_waterFillLp {l u h : Lp ℝ 2 μ} {B lam : ℝ} (hlu :
     rcases le_total (u x) (h x - lam) with hhi | hhi
     · rw [waterFillFun_of_ge_right hlux hhi]; simp
     · simp [sub_nonpos.mpr hhi]
+
 /-- Variational inequality implied by any `IsLpBoxSimplexKKT` tuple in `Lp ℝ 2 μ`. -/
 theorem IsLpBoxSimplexKKT.inner_sub_le_zero {l u h z muLow muUpp : Lp ℝ 2 μ} {B lam : ℝ}
     (hkkt : IsLpBoxSimplexKKT l u B h z lam muLow muUpp) {v : Lp ℝ 2 μ}
@@ -889,6 +973,7 @@ theorem IsLpBoxSimplexKKT.inner_sub_le_zero {l u h z muLow muUpp : Lp ℝ 2 μ} 
     rw [h1, hcomp, sub_zero]
     exact mul_nonpos_of_nonneg_of_nonpos hnn (sub_nonpos.mpr hvx.2)
   rw [hrew, sub_eq_add_neg, inner_add_left, inner_add_left]; linarith
+
 /-- Any `IsLpBoxSimplexKKT` primal point coincides with `lpBoxSimplexProj l u B h`. -/
 theorem IsLpBoxSimplexKKT.eq_lpBoxSimplexProj {l u h z muLow muUpp : Lp ℝ 2 μ} {B lam : ℝ}
     (hkkt : IsLpBoxSimplexKKT l u B h z lam muLow muUpp) :
@@ -897,6 +982,7 @@ theorem IsLpBoxSimplexKKT.eq_lpBoxSimplexProj {l u h z muLow muUpp : Lp ℝ 2 μ
   rw [lpBoxSimplexProj_eq_hilbertProjection hne h]
   exact (GameTheory.eq_hilbertProjection_iff hne (isComplete_lpBoxSimplexSet l u B)
     (convex_lpBoxSimplexSet l u B)).mpr ⟨hkkt.1, fun _ hv ↦ hkkt.inner_sub_le_zero hv⟩
+
 /-- Firm non-expansiveness of `lpBoxSimplexProj l u B` in `Lp ℝ 2 μ`. -/
 theorem norm_lpBoxSimplexProj_sub_sq_le_inner (l u : Lp ℝ 2 μ) (B : ℝ) (h₁ h₂ : Lp ℝ 2 μ) :
     ‖lpBoxSimplexProj l u B h₁ - lpBoxSimplexProj l u B h₂‖ ^ 2 ≤
@@ -907,6 +993,7 @@ theorem norm_lpBoxSimplexProj_sub_sq_le_inner (l u : Lp ℝ 2 μ) (B : ℝ) (h�
     exact GameTheory.norm_hilbertProjection_sub_sq_le_inner hne (isComplete_lpBoxSimplexSet l u B)
       (convex_lpBoxSimplexSet l u B) h₁ h₂
   · rw [lpBoxSimplexProj_def, lpBoxSimplexProj_def, dite_eq_right hne, dite_eq_right hne]; simp
+
 /-- Global `1`-Lipschitz non-expansiveness of `lpBoxSimplexProj l u B` in `Lp ℝ 2 μ`. -/
 theorem lipschitzWith_one_lpBoxSimplexProj (l u : Lp ℝ 2 μ) (B : ℝ) :
     LipschitzWith 1 (lpBoxSimplexProj l u B) := by
@@ -922,10 +1009,12 @@ theorem lipschitzWith_one_lpBoxSimplexProj (l u : Lp ℝ 2 μ) (B : ℝ) :
       funext fun _ ↦ by rw [lpBoxSimplexProj_def, dite_eq_right hne]
     rw [heq]
     exact (LipschitzWith.const (0 : Lp ℝ 2 μ)).weaken zero_le_one
+
 /-- Norm non-expansiveness of `lpBoxSimplexProj l u B`. -/
 theorem norm_lpBoxSimplexProj_sub_le (l u : Lp ℝ 2 μ) (B : ℝ) (h₁ h₂ : Lp ℝ 2 μ) :
     ‖lpBoxSimplexProj l u B h₁ - lpBoxSimplexProj l u B h₂‖ ≤ ‖h₁ - h₂‖ := by
   simpa [dist_eq_norm] using (lipschitzWith_one_lpBoxSimplexProj l u B).dist_le_mul h₁ h₂
+
 /-- Continuity of `lpBoxSimplexProj l u B` on `Lp ℝ 2 μ`. -/
 theorem continuous_lpBoxSimplexProj (l u : Lp ℝ 2 μ) (B : ℝ) :
     Continuous (lpBoxSimplexProj l u B) :=
@@ -965,6 +1054,7 @@ theorem exists_isLpBoxSimplexFeasible_fin3_count :
     simp [fin3CountLp_coeFn] at h0'
   · rw [Measure.ae_count_iff]; intro i; simp only [fin3CountLp_coeFn]; fin_cases i <;> norm_num
   · rw [integral_fin3CountLp]; norm_num
+
 /-- Negative witness for `IsLpBoxSimplexFeasible` on `Fin 3` with counting measure:
 `v = (3, 4, 6)` satisfies `l ≤ v ≤ u` yet violates the budget `B = 12`. -/
 theorem exists_not_isLpBoxSimplexFeasible_fin3_count :
@@ -973,6 +1063,7 @@ theorem exists_not_isLpBoxSimplexFeasible_fin3_count :
   refine ⟨fin3CountLp ![1, 2, 3], fin3CountLp ![5, 6, 7], fin3CountLp ![3, 4, 6], 12, ?_, ?_⟩
   · rw [Measure.ae_count_iff]; intro i; simp only [fin3CountLp_coeFn]; fin_cases i <;> norm_num
   · intro hv; have hsum := hv.2; rw [integral_fin3CountLp] at hsum; norm_num at hsum
+
 /-- Budget infeasibility witness on `Fin 3` with counting measure: `l ≤ᵐ u` holds, yet `B = 20`
 exceeds `∫ u = 18`. -/
 theorem not_exists_isLpBoxSimplexFeasible_fin3_count_budget :
@@ -983,6 +1074,7 @@ theorem not_exists_isLpBoxSimplexFeasible_fin3_count_budget :
     rw [Measure.ae_count_iff]; intro i; simp only [fin3CountLp_coeFn]; fin_cases i <;> norm_num
   · rw [exists_isLpBoxSimplexFeasible_iff]
     rintro ⟨-, -, hBu⟩; rw [integral_fin3CountLp] at hBu; norm_num at hBu
+
 /-- Concrete three-regime $L^2$ water-filling projection witness on `Fin 3` with counting measure:
 for `l = (1, 2, 3)`, `u = (4, 6, 5)`, `h = (0, 5, 9)`, and `B = 10`, the dual root `lam = 1`
 produces `lpBoxSimplexProj l u 10 h = (1, 4, 5)` (lower-clipped, interior, upper-clipped). -/
@@ -1011,6 +1103,7 @@ theorem lpBoxSimplexProj_fin3_count_witness :
     rw [waterFillIntegral_def, hwf, integral_fin3CountLp]; norm_num
   exact ⟨l, u, h, p, fin3CountLp_coeFn _, fin3CountLp_coeFn _, fin3CountLp_coeFn _,
     fin3CountLp_coeFn _, hint, by rw [← waterFillLp_eq_lpBoxSimplexProj hlu hint, hwf]⟩
+
 /-- Positive witness for `IsLpBoxSimplexKKT` on `Fin 3` with counting measure. -/
 theorem exists_isLpBoxSimplexKKT_fin3_count :
     ∃ (l u h z muLow muUpp : Lp ℝ 2 (Measure.count : Measure (Fin 3))) (B lam : ℝ),
@@ -1021,6 +1114,7 @@ theorem exists_isLpBoxSimplexKKT_fin3_count :
     rw [Measure.ae_count_iff]; intro i; rw [hl i, hu i]; fin_cases i <;> norm_num
   exact ⟨l, u, h, waterFillLp l u h 1, waterFillLowerMultLp l h 1, waterFillUpperMultLp u h 1,
     10, 1, isLpBoxSimplexKKT_waterFillLp hlu hint⟩
+
 /-- Negative witness for `IsLpBoxSimplexKKT` on `Fin 3` with counting measure, breaking
 stationarity while keeping primal feasibility and dual nonnegativity. -/
 theorem exists_not_isLpBoxSimplexKKT_fin3_count :
@@ -1068,6 +1162,7 @@ theorem exists_not_isLpBoxSimplexKKT_fin3_count :
     have hAt0 := (Measure.ae_count_iff.mp hzero) (0 : Fin 3)
     simp only [z, h, muLow, muUpp, fin3CountLp_coeFn, Matrix.cons_val_zero] at hAt0
     norm_num at hAt0
+
 /-- Infinite-dimensional sharpness witness on `L²((0, 1))` with restricted Lebesgue measure:
 for `l = 0`, `u = 1`, `h(x) = x ^ (-1 / 4) ∈ L²((0, 1))`, and boundary budget `B = ∫ l = 0`, the
 feasible set is nonempty and `lpBoxSimplexProj l u 0 h = l`, yet `waterFillIntegral l u h lam > 0`

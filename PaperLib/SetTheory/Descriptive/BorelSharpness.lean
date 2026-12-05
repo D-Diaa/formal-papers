@@ -122,6 +122,7 @@ variable {Z : Type*} [TopologicalSpace Z]
 lemma isWadgeSigma0Hard_def (n : ℕ) (A : Set Z) :
     IsWadgeSigma0Hard n A = ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfaceSigma0 n B → WadgeReducible B A := rfl
+
 @[simp, grind =] lemma isWadgeSigma0Hard_iff {n : ℕ} {A : Set Z} :
     IsWadgeSigma0Hard n A ↔ ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfaceSigma0 n B → WadgeReducible B A := Iff.rfl
@@ -129,6 +130,7 @@ lemma isWadgeSigma0Hard_def (n : ℕ) (A : Set Z) :
 lemma isWadgePi0Hard_def (n : ℕ) (A : Set Z) :
     IsWadgePi0Hard n A = ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfacePi0 n B → WadgeReducible B A := rfl
+
 @[simp, grind =] lemma isWadgePi0Hard_iff {n : ℕ} {A : Set Z} :
     IsWadgePi0Hard n A ↔ ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfacePi0 n B → WadgeReducible B A := Iff.rfl
@@ -136,40 +138,51 @@ lemma isWadgePi0Hard_def (n : ℕ) (A : Set Z) :
 lemma isWadgeDelta0Hard_def (n : ℕ) (A : Set Z) :
     IsWadgeDelta0Hard n A = ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfaceDelta0 n B → WadgeReducible B A := rfl
+
 @[simp, grind =] lemma isWadgeDelta0Hard_iff {n : ℕ} {A : Set Z} :
     IsWadgeDelta0Hard n A ↔ ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsBoldfaceDelta0 n B → WadgeReducible B A := Iff.rfl
 
 lemma isWadgeSigma0Complete_def (n : ℕ) (A : Set Z) :
     IsWadgeSigma0Complete n A = (IsBoldfaceSigma0 n A ∧ IsWadgeSigma0Hard n A) := rfl
+
 @[simp, grind =] lemma isWadgeSigma0Complete_iff {n : ℕ} {A : Set Z} :
     IsWadgeSigma0Complete n A ↔ IsBoldfaceSigma0 n A ∧ IsWadgeSigma0Hard n A := Iff.rfl
+
 lemma IsWadgeSigma0Complete.isBoldfaceSigma0 {n : ℕ} {A : Set Z}
     (hA : IsWadgeSigma0Complete n A) : IsBoldfaceSigma0 n A := hA.1
+
 lemma IsWadgeSigma0Complete.isWadgeSigma0Hard {n : ℕ} {A : Set Z}
     (hA : IsWadgeSigma0Complete n A) : IsWadgeSigma0Hard n A := hA.2
 
 lemma isWadgePi0Complete_def (n : ℕ) (A : Set Z) :
     IsWadgePi0Complete n A = (IsBoldfacePi0 n A ∧ IsWadgePi0Hard n A) := rfl
+
 @[simp, grind =] lemma isWadgePi0Complete_iff {n : ℕ} {A : Set Z} :
     IsWadgePi0Complete n A ↔ IsBoldfacePi0 n A ∧ IsWadgePi0Hard n A := Iff.rfl
+
 lemma IsWadgePi0Complete.isBoldfacePi0 {n : ℕ} {A : Set Z}
     (hA : IsWadgePi0Complete n A) : IsBoldfacePi0 n A := hA.1
+
 lemma IsWadgePi0Complete.isWadgePi0Hard {n : ℕ} {A : Set Z}
     (hA : IsWadgePi0Complete n A) : IsWadgePi0Hard n A := hA.2
 
 lemma isWadgeDelta0Complete_def (n : ℕ) (A : Set Z) :
     IsWadgeDelta0Complete n A = (IsBoldfaceDelta0 n A ∧ IsWadgeDelta0Hard n A) := rfl
+
 @[simp, grind =] lemma isWadgeDelta0Complete_iff {n : ℕ} {A : Set Z} :
     IsWadgeDelta0Complete n A ↔ IsBoldfaceDelta0 n A ∧ IsWadgeDelta0Hard n A := Iff.rfl
+
 lemma IsWadgeDelta0Complete.isBoldfaceDelta0 {n : ℕ} {A : Set Z}
     (hA : IsWadgeDelta0Complete n A) : IsBoldfaceDelta0 n A := hA.1
+
 lemma IsWadgeDelta0Complete.isWadgeDelta0Hard {n : ℕ} {A : Set Z}
     (hA : IsWadgeDelta0Complete n A) : IsWadgeDelta0Hard n A := hA.2
 
 lemma isWadgeSigma11Hard_def (A : Set Z) :
     IsWadgeSigma11Hard A = ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsProjectiveSigma 1 B → WadgeReducible B A := rfl
+
 @[simp, grind =] lemma isWadgeSigma11Hard_iff {A : Set Z} :
     IsWadgeSigma11Hard A ↔ ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsProjectiveSigma 1 B → WadgeReducible B A := Iff.rfl
@@ -177,41 +190,53 @@ lemma isWadgeSigma11Hard_def (A : Set Z) :
 lemma isWadgePi11Hard_def (A : Set Z) :
     IsWadgePi11Hard A = ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsProjectivePi 1 B → WadgeReducible B A := rfl
+
 @[simp, grind =] lemma isWadgePi11Hard_iff {A : Set Z} :
     IsWadgePi11Hard A ↔ ∀ (Y : Type) [TopologicalSpace Y] [ZeroDimensionalSpace Y]
       [PolishSpace Y] (B : Set Y), IsProjectivePi 1 B → WadgeReducible B A := Iff.rfl
 
 lemma isWadgeSigma11Complete_def (A : Set Z) :
     IsWadgeSigma11Complete A = (IsProjectiveSigma 1 A ∧ IsWadgeSigma11Hard A) := rfl
+
 @[simp, grind =] lemma isWadgeSigma11Complete_iff {A : Set Z} :
     IsWadgeSigma11Complete A ↔ IsProjectiveSigma 1 A ∧ IsWadgeSigma11Hard A := Iff.rfl
+
 lemma IsWadgeSigma11Complete.isProjectiveSigma {A : Set Z}
     (hA : IsWadgeSigma11Complete A) : IsProjectiveSigma 1 A := hA.1
+
 lemma IsWadgeSigma11Complete.isWadgeSigma11Hard {A : Set Z}
     (hA : IsWadgeSigma11Complete A) : IsWadgeSigma11Hard A := hA.2
 
 lemma isWadgePi11Complete_def (A : Set Z) :
     IsWadgePi11Complete A = (IsProjectivePi 1 A ∧ IsWadgePi11Hard A) := rfl
+
 @[simp, grind =] lemma isWadgePi11Complete_iff {A : Set Z} :
     IsWadgePi11Complete A ↔ IsProjectivePi 1 A ∧ IsWadgePi11Hard A := Iff.rfl
+
 lemma IsWadgePi11Complete.isProjectivePi {A : Set Z}
     (hA : IsWadgePi11Complete A) : IsProjectivePi 1 A := hA.1
+
 lemma IsWadgePi11Complete.isWadgePi11Hard {A : Set Z}
     (hA : IsWadgePi11Complete A) : IsWadgePi11Hard A := hA.2
 
 lemma isBoldfaceDelta0Sharp_def (n : ℕ) (A : Set Z) :
     IsBoldfaceDelta0Sharp n A = (2 ≤ n ∧ IsBoldfaceDelta0 n A ∧
       ∀ m : ℕ, 1 ≤ m → m < n → ¬ IsBoldfaceSigma0 m A ∧ ¬ IsBoldfacePi0 m A) := rfl
+
 @[simp, grind =] lemma isBoldfaceDelta0Sharp_iff {n : ℕ} {A : Set Z} :
     IsBoldfaceDelta0Sharp n A ↔ 2 ≤ n ∧ IsBoldfaceDelta0 n A ∧
       ∀ m : ℕ, 1 ≤ m → m < n → ¬ IsBoldfaceSigma0 m A ∧ ¬ IsBoldfacePi0 m A := Iff.rfl
+
 lemma IsBoldfaceDelta0Sharp.two_le {n : ℕ} {A : Set Z} (hA : IsBoldfaceDelta0Sharp n A) :
     2 ≤ n := hA.1
+
 lemma IsBoldfaceDelta0Sharp.isBoldfaceDelta0 {n : ℕ} {A : Set Z}
     (hA : IsBoldfaceDelta0Sharp n A) : IsBoldfaceDelta0 n A := hA.2.1
+
 lemma IsBoldfaceDelta0Sharp.not_isBoldfaceSigma0 {n m : ℕ} {A : Set Z}
     (hA : IsBoldfaceDelta0Sharp n A) (hm1 : 1 ≤ m) (hmn : m < n) : ¬ IsBoldfaceSigma0 m A :=
   (hA.2.2 m hm1 hmn).1
+
 lemma IsBoldfaceDelta0Sharp.not_isBoldfacePi0 {n m : ℕ} {A : Set Z}
     (hA : IsBoldfaceDelta0Sharp n A) (hm1 : 1 ≤ m) (hmn : m < n) : ¬ IsBoldfacePi0 m A :=
   (hA.2.2 m hm1 hmn).2
@@ -707,9 +732,11 @@ def universalBoldfaceSigma0Cantor : ℕ → Set ((ℕ → Bool) × (ℕ → Bool
 
 lemma universalBoldfaceSigma0Cantor_zero_def :
     universalBoldfaceSigma0Cantor 0 = {p | p.1 0 = true} := rfl
+
 lemma universalBoldfaceSigma0Cantor_one_def :
     universalBoldfaceSigma0Cantor 1 =
       {p | ∃ w : List Bool, p.1 (Encodable.encode w) = true ∧ p.2 ∈ PiNat.wordCylinder w} := rfl
+
 lemma universalBoldfaceSigma0Cantor_add_two_def (n : ℕ) :
     universalBoldfaceSigma0Cantor (n + 2) = {p | ∃ k : ℕ, (fun m ↦ p.1 (Nat.pair k m), p.2) ∉
       universalBoldfaceSigma0Cantor (n + 1)} := rfl
@@ -819,17 +846,23 @@ section CanonicalCompleteSets
 
 /-- The closed singleton `{α : ℕ → Bool | ∀ n, α n = false}` in Cantor space. -/
 def alwaysFalseCantor : Set (ℕ → Bool) := {α | ∀ n : ℕ, α n = false}
+
 lemma alwaysFalseCantor_def : alwaysFalseCantor = {α : ℕ → Bool | ∀ n : ℕ, α n = false} := rfl
+
 @[simp, grind =] lemma mem_alwaysFalseCantor_iff {α : ℕ → Bool} :
     α ∈ alwaysFalseCantor ↔ ∀ n : ℕ, α n = false := Iff.rfl
 
 /-- The open set `{α : ℕ → Bool | ∃ n, α n = true}` in Cantor space. -/
 def existsTrueCantor : Set (ℕ → Bool) := {α | ∃ n : ℕ, α n = true}
+
 lemma existsTrueCantor_def : existsTrueCantor = {α : ℕ → Bool | ∃ n : ℕ, α n = true} := rfl
+
 @[simp, grind =] lemma mem_existsTrueCantor_iff {α : ℕ → Bool} :
     α ∈ existsTrueCantor ↔ ∃ n : ℕ, α n = true := Iff.rfl
+
 @[simp, grind =] lemma compl_alwaysFalseCantor : alwaysFalseCantorᶜ = existsTrueCantor := by
   ext α; simp [Bool.not_eq_false]
+
 @[simp, grind =] lemma compl_existsTrueCantor : existsTrueCantorᶜ = alwaysFalseCantor := by
   rw [← compl_alwaysFalseCantor, compl_compl]
 
@@ -859,21 +892,27 @@ theorem isWadgeSigma0Complete_one_existsTrueCantor : IsWadgeSigma0Complete 1 exi
 /-- The $\boldsymbol{\Sigma}^0_2$ set `{α : ℕ → Bool | ∃ N, ∀ n ≥ N, α n = false}` in Cantor
 space. -/
 def eventuallyFalseCantor : Set (ℕ → Bool) := {α | ∃ N : ℕ, ∀ n ≥ N, α n = false}
+
 lemma eventuallyFalseCantor_def :
     eventuallyFalseCantor = {α : ℕ → Bool | ∃ N : ℕ, ∀ n ≥ N, α n = false} := rfl
+
 @[simp, grind =] lemma mem_eventuallyFalseCantor_iff {α : ℕ → Bool} :
     α ∈ eventuallyFalseCantor ↔ ∃ N : ℕ, ∀ n ≥ N, α n = false := Iff.rfl
 
 /-- The $\boldsymbol{\Pi}^0_2$ set `{α : ℕ → Bool | ∀ N, ∃ n ≥ N, α n = true}` in Cantor space. -/
 def frequentlyTrueCantor : Set (ℕ → Bool) := {α | ∀ N : ℕ, ∃ n ≥ N, α n = true}
+
 lemma frequentlyTrueCantor_def :
     frequentlyTrueCantor = {α : ℕ → Bool | ∀ N : ℕ, ∃ n ≥ N, α n = true} := rfl
+
 @[simp, grind =] lemma mem_frequentlyTrueCantor_iff {α : ℕ → Bool} :
     α ∈ frequentlyTrueCantor ↔ ∀ N : ℕ, ∃ n ≥ N, α n = true := Iff.rfl
+
 @[simp, grind =] lemma compl_eventuallyFalseCantor :
     eventuallyFalseCantorᶜ = frequentlyTrueCantor := by
   ext α; simp only [mem_compl_iff, mem_eventuallyFalseCantor_iff, mem_frequentlyTrueCantor_iff]
   push Not; simp [Bool.not_eq_false]
+
 @[simp, grind =] lemma compl_frequentlyTrueCantor :
     frequentlyTrueCantorᶜ = eventuallyFalseCantor := by
   rw [← compl_eventuallyFalseCantor, compl_compl]
@@ -1000,9 +1039,11 @@ theorem isWadgePi0Complete_two_frequentlyTrueCantor :
 false}`. -/
 def eventuallyFalseProdCantor : Set (ℕ × ℕ → Bool) :=
   {α | ∀ m : ℕ, ∃ N : ℕ, ∀ n ≥ N, α (m, n) = false}
+
 lemma eventuallyFalseProdCantor_def :
     eventuallyFalseProdCantor =
       {α : ℕ × ℕ → Bool | ∀ m : ℕ, ∃ N : ℕ, ∀ n ≥ N, α (m, n) = false} := rfl
+
 @[simp, grind =] lemma mem_eventuallyFalseProdCantor_iff {α : ℕ × ℕ → Bool} :
     α ∈ eventuallyFalseProdCantor ↔ ∀ m : ℕ, ∃ N : ℕ, ∀ n ≥ N, α (m, n) = false := Iff.rfl
 
@@ -1010,9 +1051,11 @@ lemma eventuallyFalseProdCantor_def :
 false}`. -/
 def frequentlyFalseProdCantor : Set (ℕ × ℕ → Bool) :=
   {α | ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, α (m, n) = false}
+
 lemma frequentlyFalseProdCantor_def :
     frequentlyFalseProdCantor =
       {α : ℕ × ℕ → Bool | ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, α (m, n) = false} := rfl
+
 @[simp, grind =] lemma mem_frequentlyFalseProdCantor_iff {α : ℕ × ℕ → Bool} :
     α ∈ frequentlyFalseProdCantor ↔ ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, α (m, n) = false := Iff.rfl
 
@@ -1020,8 +1063,10 @@ lemma frequentlyFalseProdCantor_def :
 false}`. -/
 def frequentlyFalseMatrix : Set (ℕ → ℕ → Bool) :=
   {x | ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, x m n = false}
+
 lemma frequentlyFalseMatrix_def :
     frequentlyFalseMatrix = {x : ℕ → ℕ → Bool | ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, x m n = false} := rfl
+
 @[simp, grind =] lemma mem_frequentlyFalseMatrix_iff {x : ℕ → ℕ → Bool} :
     x ∈ frequentlyFalseMatrix ↔ ∃ m : ℕ, ∀ N : ℕ, ∃ n ≥ N, x m n = false := Iff.rfl
 
@@ -1135,6 +1180,7 @@ theorem IsWadgePi0Complete.not_isBoldfaceSigma0_and_not_lower {n : ℕ} {Z : Typ
 /-- Head-tail join `A_{S, P} ⊆ ℕ → Bool` prepending `false` to `S` and `true` to `P`. -/
 def cantorJoin (S P : Set (ℕ → Bool)) : Set (ℕ → Bool) :=
   PiNat.prependWord [false] '' S ∪ PiNat.prependWord [true] '' P
+
 lemma cantorJoin_def (S P : Set (ℕ → Bool)) :
     cantorJoin S P = PiNat.prependWord [false] '' S ∪ PiNat.prependWord [true] '' P := rfl
 

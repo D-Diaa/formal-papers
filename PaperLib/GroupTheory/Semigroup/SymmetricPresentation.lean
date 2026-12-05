@@ -300,16 +300,22 @@ end Soundness
 section Presentation
 
 private def aBar (n : ℕ) : PresentedMonoid (MooreRel n) := PresentedMonoid.of (MooreRel n) 0
+
 private def bBar (n : ℕ) : PresentedMonoid (MooreRel n) := PresentedMonoid.of (MooreRel n) 1
 
 private lemma aBar_sq (n : ℕ) : aBar n ^ 2 = 1 := PresentedMonoid.mk_eq_mk_of_rel .a_sq
+
 private lemma aBar_mul_aBar (n : ℕ) : aBar n * aBar n = 1 := by rw [← pow_two, aBar_sq]
+
 private lemma bBar_pow (n : ℕ) : bBar n ^ n = 1 := PresentedMonoid.mk_eq_mk_of_rel .b_pow
+
 private lemma ba_pow_eq_one (n : ℕ) : (bBar n * aBar n) ^ (n - 1) = 1 :=
   PresentedMonoid.mk_eq_mk_of_rel .ba_pow
+
 private lemma braid_one_eq_one (n : ℕ) :
     (aBar n * bBar n ^ (n - 1) * aBar n * bBar n) ^ 3 = 1 :=
   PresentedMonoid.mk_eq_mk_of_rel .braid_one
+
 private lemma comm_pow_eq_one {n j : ℕ} (hj2 : 2 ≤ j) (hjn : j ≤ n - 2) :
     (aBar n * bBar n ^ (n - j) * aBar n * bBar n ^ j) ^ 2 = 1 :=
   PresentedMonoid.mk_eq_mk_of_rel (.comm_pow hj2 hjn)

@@ -154,30 +154,40 @@ instance instDFunLike : DFunLike (LowenContinuousMap X Y) X (fun _ ↦ Y) where
   coe_injective f g h := by cases f; cases g; congr
 
 @[ext] lemma ext {f g : LowenContinuousMap X Y} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] lemma toFun_eq_coe (f : LowenContinuousMap X Y) : f.toFun = ⇑f := rfl
+
 @[simp, grind =] lemma coe_mk (f : X → Y) (hf : LowenContinuous f) :
     ⇑(⟨f, hf⟩ : LowenContinuousMap X Y) = f := rfl
+
 lemma lowenContinuous (f : LowenContinuousMap X Y) : LowenContinuous ⇑f := f.lowenContinuous_toFun
 
 variable (X) in
 /-- Identity bundled Lowen continuous map on `X`. -/
 @[expose]
 def id : LowenContinuousMap X X := ⟨_root_.id, LowenContinuous.id⟩
+
 lemma id_def : LowenContinuousMap.id X = ⟨_root_.id, LowenContinuous.id⟩ := rfl
+
 @[simp, grind =] lemma coe_id : ⇑(LowenContinuousMap.id X) = _root_.id := rfl
 
 /-- Composition of bundled Lowen continuous maps. -/
 @[expose]
 def comp (g : LowenContinuousMap Y Z) (f : LowenContinuousMap X Y) : LowenContinuousMap X Z :=
   ⟨g.toFun ∘ f.toFun, g.lowenContinuous_toFun.comp f.lowenContinuous_toFun⟩
+
 lemma comp_def (g : LowenContinuousMap Y Z) (f : LowenContinuousMap X Y) :
     g.comp f = ⟨g.toFun ∘ f.toFun, g.lowenContinuous_toFun.comp f.lowenContinuous_toFun⟩ := rfl
+
 @[simp, grind =] lemma coe_comp (g : LowenContinuousMap Y Z) (f : LowenContinuousMap X Y) :
     ⇑(g.comp f) = ⇑g ∘ ⇑f := rfl
+
 @[simp, grind =] lemma comp_id (f : LowenContinuousMap X Y) :
     f.comp (LowenContinuousMap.id X) = f := rfl
+
 @[simp, grind =] lemma id_comp (f : LowenContinuousMap X Y) :
     (LowenContinuousMap.id Y).comp f = f := rfl
+
 lemma comp_assoc {W : Type*} [LowenSpace W]
     (h : LowenContinuousMap Z W) (g : LowenContinuousMap Y Z) (f : LowenContinuousMap X Y) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -186,8 +196,10 @@ variable (X) in
 /-- Constant bundled Lowen continuous map sending every point of `X` to `y`. -/
 @[expose]
 def const (y : Y) : LowenContinuousMap X Y := ⟨Function.const X y, lowenContinuous_const⟩
+
 lemma const_def (y : Y) :
     LowenContinuousMap.const X y = ⟨Function.const X y, lowenContinuous_const⟩ := rfl
+
 @[simp, grind =] lemma coe_const (y : Y) : ⇑(LowenContinuousMap.const X y) = Function.const X y :=
   rfl
 
@@ -198,9 +210,11 @@ end LowenContinuousMap
 def FuzzyOpens.comp {X : Type u} {Y : Type v} [LowenSpace X] [LowenSpace Y]
     (v : FuzzyOpens Y) (f : LowenContinuousMap X Y) : FuzzyOpens X :=
   ⟨⇑v ∘ ⇑f, f.lowenContinuous v.isFuzzyOpen⟩
+
 lemma FuzzyOpens.comp_def {X : Type u} {Y : Type v} [LowenSpace X] [LowenSpace Y]
     (v : FuzzyOpens Y) (f : LowenContinuousMap X Y) :
     v.comp f = ⟨⇑v ∘ ⇑f, f.lowenContinuous v.isFuzzyOpen⟩ := rfl
+
 @[simp, grind =] lemma FuzzyOpens.comp_apply {X : Type u} {Y : Type v} [LowenSpace X] [LowenSpace Y]
     (v : FuzzyOpens Y) (f : LowenContinuousMap X Y) (x : X) : (v.comp f) x = v (f x) := rfl
 
@@ -339,29 +353,35 @@ lemma lowenContinuous_functionProd {ι : Type*} {Y₁ Y₂ : ι → Type*}
 /-- First projection as a bundled `LowenContinuousMap`. -/
 @[expose]
 def LowenContinuousMap.fst : LowenContinuousMap (Z × X) Z := ⟨Prod.fst, lowenContinuous_fst⟩
+
 /-- Second projection as a bundled `LowenContinuousMap`. -/
 @[expose]
 def LowenContinuousMap.snd : LowenContinuousMap (Z × X) X := ⟨Prod.snd, lowenContinuous_snd⟩
+
 /-- Bundled pairing into a product Lowen space. -/
 @[expose]
 def LowenContinuousMap.prodMk (f : LowenContinuousMap W Z) (g : LowenContinuousMap W X) :
     LowenContinuousMap W (Z × X) :=
   ⟨fun w ↦ (f w, g w), f.lowenContinuous.prodMk g.lowenContinuous⟩
+
 /-- Bundled product map of two `LowenContinuousMap`s. -/
 @[expose]
 def LowenContinuousMap.prodMap {Z₂ : Type*} {X₂ : Type*} [LowenSpace Z₂] [LowenSpace X₂]
     (f : LowenContinuousMap Z Z₂) (g : LowenContinuousMap X X₂) :
     LowenContinuousMap (Z × X) (Z₂ × X₂) :=
   ⟨Prod.map f g, f.lowenContinuous.prodMap g.lowenContinuous⟩
+
 /-- Coordinate evaluation on a `Pi` Lowen space as a bundled `LowenContinuousMap`. -/
 @[expose]
 def LowenContinuousMap.eval {ι : Type*} {Y : ι → Type*} [∀ i, LowenSpace (Y i)] (i : ι) :
     LowenContinuousMap (∀ j, Y j) (Y i) := ⟨Function.eval i, lowenContinuous_eval i⟩
+
 /-- Bundled universal map into a `Pi` Lowen space. -/
 @[expose]
 def LowenContinuousMap.pi {ι : Type*} {Y : ι → Type*} [∀ i, LowenSpace (Y i)]
     (f : ∀ i, LowenContinuousMap W (Y i)) : LowenContinuousMap W (∀ i, Y i) :=
   ⟨fun w i ↦ f i w, lowenContinuous_pi fun i ↦ (f i).lowenContinuous⟩
+
 /-- Bundled `Pi.prod` pairing `(∀ i, Y₁ i) × (∀ i, Y₂ i) → ∀ i, Y₁ i × Y₂ i`. -/
 @[expose]
 def LowenContinuousMap.piProd {ι : Type*} {Y₁ Y₂ : ι → Type*}
@@ -371,19 +391,25 @@ def LowenContinuousMap.piProd {ι : Type*} {Y₁ Y₂ : ι → Type*}
 
 @[simp, grind =] lemma LowenContinuousMap.fst_apply (p : Z × X) :
     LowenContinuousMap.fst p = p.1 := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.snd_apply (p : Z × X) :
     LowenContinuousMap.snd p = p.2 := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.prodMk_apply
     (f : LowenContinuousMap W Z) (g : LowenContinuousMap W X) (w : W) :
     LowenContinuousMap.prodMk f g w = (f w, g w) := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.prodMap_apply {Z₂ X₂ : Type*}
     [LowenSpace Z₂] [LowenSpace X₂] (f : LowenContinuousMap Z Z₂) (g : LowenContinuousMap X X₂)
     (p : Z × X) : LowenContinuousMap.prodMap f g p = (f p.1, g p.2) := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.eval_apply {ι : Type*} {Y : ι → Type*}
     [∀ i, LowenSpace (Y i)] (i : ι) (y : ∀ j, Y j) : LowenContinuousMap.eval i y = y i := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.pi_apply {ι : Type*} {Y : ι → Type*}
     [∀ i, LowenSpace (Y i)] (f : ∀ i, LowenContinuousMap W (Y i)) (w : W) (i : ι) :
     LowenContinuousMap.pi f w i = f i w := rfl
+
 @[simp, grind =] lemma LowenContinuousMap.piProd_apply {ι : Type*} {Y₁ Y₂ : ι → Type*}
     [∀ i, LowenSpace (Y₁ i)] [∀ i, LowenSpace (Y₂ i)]
     (p : (∀ i, Y₁ i) × (∀ i, Y₂ i)) (i : ι) :
@@ -401,6 +427,7 @@ def FuzzyOpens.sliceRight (w : FuzzyOpens (Z × X)) (x : X) : FuzzyOpens Z :=
 
 @[simp, grind =] lemma FuzzyOpens.sliceLeft_apply (w : FuzzyOpens (Z × X)) (z : Z) (x : X) :
     w.sliceLeft z x = w (z, x) := rfl
+
 @[simp, grind =] lemma FuzzyOpens.sliceRight_apply (w : FuzzyOpens (Z × X)) (x : X) (z : Z) :
     w.sliceRight x z = w (z, x) := rfl
 
@@ -530,8 +557,10 @@ instance instFunLike (X Y : LFTSCat.{u}) : FunLike (X ⟶ Y) X Y :=
   inferInstanceAs (FunLike (LowenContinuousMap X Y) X Y)
 
 @[simp, grind =] lemma coe_id (X : LFTSCat.{u}) : ⇑(𝟙 X : X ⟶ X) = _root_.id := rfl
+
 @[simp, grind =] lemma coe_comp {X Y Z : LFTSCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     ⇑(f ≫ g) = ⇑g ∘ ⇑f := rfl
+
 @[ext] lemma hom_ext {X Y : LFTSCat.{u}} {f g : X ⟶ Y} (h : ∀ x : X, f x = g x) : f = g :=
   LowenContinuousMap.ext h
 
@@ -577,30 +606,43 @@ noncomputable instance instSymmetricCategory : SymmetricCategory LFTSCat.{u} :=
 
 @[simp, grind =] lemma tensor_apply {W X Y Z : LFTSCat.{u}} (f : W ⟶ X) (g : Y ⟶ Z)
     (p : ↑(W ⊗ Y)) : (f ⊗ₘ g) p = (f p.1, g p.2) := rfl
+
 @[simp, grind =] lemma whiskerLeft_apply (X : LFTSCat.{u}) {Y Z : LFTSCat.{u}} (f : Y ⟶ Z)
     (p : ↑(X ⊗ Y)) : (X ◁ f) p = (p.1, f p.2) := rfl
+
 @[simp, grind =] lemma whiskerRight_apply {Y Z : LFTSCat.{u}} (f : Y ⟶ Z) (X : LFTSCat.{u})
     (p : ↑(Y ⊗ X)) : (f ▷ X) p = (f p.1, p.2) := rfl
+
 @[simp, grind =] lemma leftUnitor_hom_apply {X : LFTSCat.{u}} {x : X} {p : PUnit.{u + 1}} :
     (λ_ X).hom (p, x) = x := rfl
+
 @[simp, grind =] lemma leftUnitor_inv_apply {X : LFTSCat.{u}} {x : X} :
     (λ_ X).inv x = (PUnit.unit, x) := rfl
+
 @[simp, grind =] lemma rightUnitor_hom_apply {X : LFTSCat.{u}} {x : X} {p : PUnit.{u + 1}} :
     (ρ_ X).hom (x, p) = x := rfl
+
 @[simp, grind =] lemma rightUnitor_inv_apply {X : LFTSCat.{u}} {x : X} :
     (ρ_ X).inv x = (x, PUnit.unit) := rfl
+
 @[simp, grind =] lemma associator_hom_apply {X Y Z : LFTSCat.{u}} {x : X} {y : Y} {z : Z} :
     (α_ X Y Z).hom ((x, y), z) = (x, (y, z)) := rfl
+
 @[simp, grind =] lemma associator_inv_apply {X Y Z : LFTSCat.{u}} {x : X} {y : Y} {z : Z} :
     (α_ X Y Z).inv (x, (y, z)) = ((x, y), z) := rfl
+
 @[simp, grind =] lemma braiding_hom_apply {X Y : LFTSCat.{u}} {x : X} {y : Y} :
     (β_ X Y).hom (x, y) = (y, x) := rfl
+
 @[simp, grind =] lemma braiding_inv_apply {X Y : LFTSCat.{u}} {x : X} {y : Y} :
     (β_ X Y).inv (y, x) = (x, y) := rfl
+
 @[simp, grind =] protected lemma lift_apply {X Y Z : LFTSCat.{u}} {f : X ⟶ Y} {g : X ⟶ Z} {x : X} :
     CartesianMonoidalCategory.lift f g x = (f x, g x) := rfl
+
 @[simp, grind =] protected lemma fst_apply {X Y : LFTSCat.{u}} (p : ↑(X ⊗ Y)) :
     CartesianMonoidalCategory.fst X Y p = p.1 := rfl
+
 @[simp, grind =] protected lemma snd_apply {X Y : LFTSCat.{u}} (p : ↑(X ⊗ Y)) :
     CartesianMonoidalCategory.snd X Y p = p.2 := rfl
 
@@ -690,7 +732,9 @@ def equiv (X : Type u) : WithInducedLowen X ≃ X where
   right_inv _ := rfl
 
 lemma equiv_def (X : Type u) : equiv X = ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma equiv_apply {X : Type u} (x : WithInducedLowen X) : equiv X x = x.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply {X : Type u} (x : X) : (equiv X).symm x = of x := rfl
 
 end WithInducedLowen
@@ -715,8 +759,10 @@ lemma isFuzzyOpen_withInducedLowen_iff {X : Type u} [TopologicalSpace X]
 noncomputable def crispFuzzySet {X : Type u} (A : Set X) : X → unitInterval := A.indicator 1
 
 lemma crispFuzzySet_def {X : Type u} (A : Set X) : crispFuzzySet A = A.indicator 1 := rfl
+
 @[simp, grind =] lemma crispFuzzySet_of_mem {X : Type u} {A : Set X} {x : X} (hx : x ∈ A) :
     crispFuzzySet A x = 1 := Set.indicator_of_mem hx 1
+
 @[simp, grind =] lemma crispFuzzySet_of_notMem {X : Type u} {A : Set X} {x : X} (hx : x ∉ A) :
     crispFuzzySet A x = 0 := Set.indicator_of_notMem hx 1
 

@@ -54,78 +54,103 @@ variable {k : ℕ}
 /-- Horizontal partial derivative $\partial_j f(x_h, z)$ along $j \in \mathrm{Fin}\,k$. -/
 noncomputable def horizDerivPhys (j : Fin k) (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   deriv (fun s : ℝ ↦ f (Function.update x.1 j (x.1 j + (s : AddCircle (1 : ℝ))), x.2)) 0
+
 theorem horizDerivPhys_def (j : Fin k) (f : StripDomain k → ℝ) (x : StripDomain k) :
     horizDerivPhys j f x = deriv (fun s : ℝ ↦
       f (Function.update x.1 j (x.1 j + (s : AddCircle (1 : ℝ))), x.2)) 0 := by rfl
+
 /-- Vertical partial derivative $\partial_z f(x_h, z)$ on $\mathbb{T}^k \times \mathbb{R}$. -/
 noncomputable def vertDerivPhys (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   deriv (fun z : ℝ ↦ f (x.1, z)) x.2
+
 theorem vertDerivPhys_def (f : StripDomain k → ℝ) (x : StripDomain k) :
     vertDerivPhys f x = deriv (fun z : ℝ ↦ f (x.1, z)) x.2 := by rfl
+
 /-- Iterated vertical derivative $\partial_z^n f(x_h, z)$ of order $n \in \mathbb{N}$. -/
 noncomputable def iterVertDerivPhys (n : ℕ) (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   iteratedDeriv n (fun z : ℝ ↦ f (x.1, z)) x.2
+
 theorem iterVertDerivPhys_def (n : ℕ) (f : StripDomain k → ℝ) (x : StripDomain k) :
     iterVertDerivPhys n f x = iteratedDeriv n (fun z : ℝ ↦ f (x.1, z)) x.2 := by rfl
+
 /-- Horizontal Laplacian $\Delta_h f = \sum_{j=1}^k \partial_j^2 f$ in physical space. -/
 noncomputable def horizLaplacianPhys (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   ∑ j : Fin k, horizDerivPhys j (horizDerivPhys j f) x
+
 theorem horizLaplacianPhys_def (f : StripDomain k → ℝ) (x : StripDomain k) :
     horizLaplacianPhys f x = ∑ j : Fin k, horizDerivPhys j (horizDerivPhys j f) x := by rfl
+
 /-- Full spatial Laplacian $\Delta f = \Delta_h f + \partial_z^2 f$ in physical space. -/
 noncomputable def laplacianPhys (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   horizLaplacianPhys f x + iterVertDerivPhys 2 f x
+
 theorem laplacianPhys_def (f : StripDomain k → ℝ) (x : StripDomain k) :
     laplacianPhys f x = horizLaplacianPhys f x + iterVertDerivPhys 2 f x := by rfl
+
 /-- Physical-space divergence $\nabla \cdot v = \sum_j \partial_j v_j + \partial_z v_d$. -/
 noncomputable def divPhys (vh : Fin k → StripDomain k → ℝ) (vd : StripDomain k → ℝ)
     (x : StripDomain k) : ℝ := (∑ j : Fin k, horizDerivPhys j (vh j) x) + vertDerivPhys vd x
+
 theorem divPhys_def (vh : Fin k → StripDomain k → ℝ) (vd : StripDomain k → ℝ) (x : StripDomain k) :
     divPhys vh vd x = (∑ j : Fin k, horizDerivPhys j (vh j) x) + vertDerivPhys vd x := by rfl
+
 /-- Physical-space advection $(v \cdot \nabla) f = \sum_j v_j \partial_j f + v_d \partial_z f$. -/
 noncomputable def advectPhys (vh : Fin k → StripDomain k → ℝ) (vd f : StripDomain k → ℝ)
     (x : StripDomain k) : ℝ :=
   (∑ j : Fin k, vh j x * horizDerivPhys j f x) + vd x * vertDerivPhys f x
+
 theorem advectPhys_def (vh : Fin k → StripDomain k → ℝ) (vd f : StripDomain k → ℝ)
     (x : StripDomain k) : advectPhys vh vd f x =
       (∑ j : Fin k, vh j x * horizDerivPhys j f x) + vd x * vertDerivPhys f x := by rfl
+
 /-- Dissipation operator for $\alpha \in \{0, 1\}$: linear damping $f$ when $\alpha = 0$, and
 viscous diffusion $-\Delta f$ otherwise. -/
 noncomputable def dissipPhys (α : ℕ) (f : StripDomain k → ℝ) (x : StripDomain k) : ℝ :=
   if α = 0 then f x else -laplacianPhys f x
+
 theorem dissipPhys_def (α : ℕ) (f : StripDomain k → ℝ) (x : StripDomain k) :
     dissipPhys α f x = if α = 0 then f x else -laplacianPhys f x := by rfl
 
 @[simp] theorem horizDerivPhys_zero (j : Fin k) (x : StripDomain k) :
     horizDerivPhys j (0 : StripDomain k → ℝ) x = 0 := by
   rw [horizDerivPhys_def]; exact deriv_const 0 0
+
 @[simp] theorem horizDerivPhys_const (j : Fin k) (c : ℝ) (x : StripDomain k) :
     horizDerivPhys j (fun _ ↦ c) x = 0 := by rw [horizDerivPhys_def]; exact deriv_const 0 c
+
 theorem horizDerivPhys_of_indep_horiz (j : Fin k) (g : ℝ → ℝ) (x : StripDomain k) :
     horizDerivPhys j (fun y ↦ g y.2) x = 0 := by
   rw [horizDerivPhys_def]; exact deriv_const 0 (g x.2)
+
 theorem horizDerivPhys_eq_zero_of_slice_const (j : Fin k) {f : StripDomain k → ℝ}
     {x : StripDomain k} {c : ℝ} (h : ∀ xh : UnitAddTorus (Fin k), f (xh, x.2) = c) :
     horizDerivPhys j f x = 0 := by
   rw [horizDerivPhys_def, show (fun s : ℝ ↦
     f (Function.update x.1 j (x.1 j + (s : AddCircle (1 : ℝ))), x.2)) = fun _ ↦ c from
     funext fun _ ↦ h _]; exact deriv_const 0 c
+
 @[simp] theorem vertDerivPhys_zero (x : StripDomain k) :
     vertDerivPhys (0 : StripDomain k → ℝ) x = 0 := by
   rw [vertDerivPhys_def]; exact deriv_const x.2 0
+
 @[simp] theorem vertDerivPhys_const (c : ℝ) (x : StripDomain k) :
     vertDerivPhys (fun _ ↦ c) x = 0 := by rw [vertDerivPhys_def]; exact deriv_const x.2 c
+
 @[simp] theorem iterVertDerivPhys_zero_order (f : StripDomain k → ℝ) (x : StripDomain k) :
     iterVertDerivPhys 0 f x = f x := by rw [iterVertDerivPhys_def, iteratedDeriv_zero]
+
 @[simp] theorem iterVertDerivPhys_one_order (f : StripDomain k → ℝ) (x : StripDomain k) :
     iterVertDerivPhys 1 f x = vertDerivPhys f x := by
   rw [iterVertDerivPhys_def, vertDerivPhys_def, iteratedDeriv_one]
+
 theorem iterVertDerivPhys_succ (n : ℕ) (f : StripDomain k → ℝ) (x : StripDomain k) :
     iterVertDerivPhys (n + 1) f x = vertDerivPhys (iterVertDerivPhys n f) x := by
   rw [iterVertDerivPhys_def, vertDerivPhys_def, iteratedDeriv_succ]; rfl
+
 theorem iterVertDerivPhys_two_eq (f : StripDomain k → ℝ) (x : StripDomain k) :
     iterVertDerivPhys 2 f x = vertDerivPhys (vertDerivPhys f) x := by
   rw [iterVertDerivPhys_succ]; congr 1; exact funext (iterVertDerivPhys_one_order f)
+
 @[simp] theorem iterVertDerivPhys_const_succ (n : ℕ) (c : ℝ) (x : StripDomain k) :
     iterVertDerivPhys (n + 1) (fun _ ↦ c) x = 0 := by
   induction n generalizing x with
@@ -133,26 +158,33 @@ theorem iterVertDerivPhys_two_eq (f : StripDomain k → ℝ) (x : StripDomain k)
   | succ n ih =>
     rw [iterVertDerivPhys_succ, show iterVertDerivPhys (n + 1) (fun _ : StripDomain k ↦ c) = 0
       from funext ih, vertDerivPhys_zero]
+
 @[simp] theorem horizLaplacianPhys_const (c : ℝ) (x : StripDomain k) :
     horizLaplacianPhys (fun _ ↦ c) x = 0 := by
   rw [horizLaplacianPhys_def]
   exact Finset.sum_eq_zero fun j _ ↦ by
     rw [show horizDerivPhys j (fun _ : StripDomain k ↦ c) = 0 from
       funext (horizDerivPhys_const j c), horizDerivPhys_zero]
+
 @[simp] theorem laplacianPhys_const (c : ℝ) (x : StripDomain k) :
     laplacianPhys (fun _ ↦ c) x = 0 := by
   rw [laplacianPhys_def, horizLaplacianPhys_const, iterVertDerivPhys_const_succ, add_zero]
+
 @[simp] theorem divPhys_zero (x : StripDomain k) :
     divPhys (0 : Fin k → StripDomain k → ℝ) (0 : StripDomain k → ℝ) x = 0 := by
   rw [divPhys_def, vertDerivPhys_zero, add_zero]; exact Finset.sum_eq_zero fun j _ ↦ by simp
+
 @[simp] theorem advectPhys_zero (vh : Fin k → StripDomain k → ℝ) (vd : StripDomain k → ℝ)
     (x : StripDomain k) : advectPhys vh vd (0 : StripDomain k → ℝ) x = 0 := by
   rw [advectPhys_def, vertDerivPhys_zero, mul_zero, add_zero]
   exact Finset.sum_eq_zero fun j _ ↦ by simp
+
 @[simp] theorem dissipPhys_zero_order (f : StripDomain k → ℝ) (x : StripDomain k) :
     dissipPhys 0 f x = f x := by rw [dissipPhys_def]; simp
+
 @[simp] theorem dissipPhys_one_order (f : StripDomain k → ℝ) (x : StripDomain k) :
     dissipPhys 1 f x = -laplacianPhys f x := by rw [dissipPhys_def]; simp
+
 theorem horizDerivPhys_mul (j : Fin k) {f g : StripDomain k → ℝ} {x : StripDomain k}
     (hf : DifferentiableAt ℝ (fun s : ℝ ↦
       f (Function.update x.1 j (x.1 j + (s : AddCircle (1 : ℝ))), x.2)) 0)
@@ -163,12 +195,14 @@ theorem horizDerivPhys_mul (j : Fin k) {f g : StripDomain k → ℝ} {x : StripD
   rw [horizDerivPhys_def, horizDerivPhys_def, horizDerivPhys_def]
   have h0 : Function.update x.1 j (x.1 j + ((0 : ℝ) : AddCircle (1 : ℝ))) = x.1 := by simp
   simpa only [h0, Prod.mk.eta] using deriv_fun_mul hf hg
+
 theorem vertDerivPhys_mul {f g : StripDomain k → ℝ} {x : StripDomain k}
     (hf : DifferentiableAt ℝ (fun z : ℝ ↦ f (x.1, z)) x.2)
     (hg : DifferentiableAt ℝ (fun z : ℝ ↦ g (x.1, z)) x.2) :
     vertDerivPhys (fun y ↦ f y * g y) x = vertDerivPhys f x * g x + f x * vertDerivPhys g x := by
   rw [vertDerivPhys_def, vertDerivPhys_def, vertDerivPhys_def]
   simpa only [Prod.mk.eta] using deriv_fun_mul hf hg
+
 /-- Product-rule rewriting of advection as divergence of a flux when $\nabla \cdot v = 0$. -/
 theorem advectPhys_eq_div_mul {vh : Fin k → StripDomain k → ℝ} {vd f : StripDomain k → ℝ}
     {x : StripDomain k} (hdiv : divPhys vh vd x = 0)
@@ -193,7 +227,9 @@ theorem advectPhys_eq_div_mul {vh : Fin k → StripDomain k → ℝ} {vd f : Str
 
 /-- The physical strip domain $\mathbb{T}^k \times [-1, 1] \subseteq \mathrm{StripDomain}\,k$. -/
 def stripSet (k : ℕ) : Set (StripDomain k) := Set.univ ×ˢ Set.Icc (-1 : ℝ) 1
+
 theorem stripSet_def (k : ℕ) : stripSet k = Set.univ ×ˢ Set.Icc (-1 : ℝ) 1 := by rfl
+
 theorem isCompact_stripSet (k : ℕ) : IsCompact (stripSet k) := isCompact_univ.prod isCompact_Icc
 
 /-- Classical $C^1$ spatial regularity on the strip $\mathbb{T}^k \times [-1, 1]$. -/
@@ -216,16 +252,21 @@ private lemma stripMeasure_eq_restrict (k : ℕ) :
     stripMeasure k =
       ((volume : Measure (UnitAddTorus (Fin k))).prod volume).restrict (stripSet k) := by
   rw [stripMeasure_def, stripSet_def, ← Measure.prod_restrict, Measure.restrict_univ]
+
 private lemma ae_mem_stripSet (k : ℕ) : ∀ᵐ x ∂(stripMeasure k), x ∈ stripSet k := by
   rw [stripMeasure_eq_restrict]; exact ae_restrict_mem (MeasurableSet.univ.prod measurableSet_Icc)
+
 theorem integrable_of_continuousOn_stripSet {f : StripDomain k → ℝ}
     (hf : ContinuousOn f (stripSet k)) : Integrable f (stripMeasure k) := by
   rw [stripMeasure_eq_restrict]; exact hf.integrableOn_compact (isCompact_stripSet k)
+
 theorem IsStripC1.integrable {f : StripDomain k → ℝ} (hf : IsStripC1 f) :
     Integrable f (stripMeasure k) := integrable_of_continuousOn_stripSet hf.continuousOn
+
 theorem IsStripC1.integrable_horizDerivPhys {f : StripDomain k → ℝ} (hf : IsStripC1 f)
     (j : Fin k) : Integrable (horizDerivPhys j f) (stripMeasure k) :=
   integrable_of_continuousOn_stripSet (hf.horiz_cont j)
+
 theorem IsStripC1.integrable_vertDerivPhys {f : StripDomain k → ℝ} (hf : IsStripC1 f) :
     Integrable (vertDerivPhys f) (stripMeasure k) :=
   integrable_of_continuousOn_stripSet hf.vert_cont
@@ -243,8 +284,10 @@ private lemma isStripC1_of_vert {g g' : ℝ → ℝ} (hg : ∀ z, HasDerivAt g (
     rw [show vertDerivPhys (fun y : StripDomain k ↦ g y.2) = fun y ↦ g' y.2 from
       funext fun y ↦ by rw [vertDerivPhys_def]; exact (hg y.2).deriv]
     exact (hg'_cont.comp continuous_snd).continuousOn
+
 theorem IsStripC1.const (c : ℝ) : IsStripC1 (fun _ : StripDomain k ↦ c) :=
   isStripC1_of_vert (fun z ↦ hasDerivAt_const z c) continuous_const continuous_const
+
 theorem IsStripC2.const (c : ℝ) : IsStripC2 (fun _ : StripDomain k ↦ c) where
   c1 := IsStripC1.const c
   horiz_c1 := fun j ↦ by
@@ -253,6 +296,7 @@ theorem IsStripC2.const (c : ℝ) : IsStripC2 (fun _ : StripDomain k ↦ c) wher
   vert_c1 := by
     rw [show vertDerivPhys (fun _ : StripDomain k ↦ c) = fun _ ↦ 0 from
       funext (vertDerivPhys_const c)]; exact IsStripC1.const 0
+
 theorem IsStripC1.mul {f g : StripDomain k → ℝ} (hf : IsStripC1 f) (hg : IsStripC1 g) :
     IsStripC1 (fun x ↦ f x * g x) where
   continuousOn := hf.continuousOn.mul hg.continuousOn
@@ -274,6 +318,7 @@ private lemma integrable_finset_sum' {α ι : Type*} [MeasurableSpace α] {μ : 
     rw [show (fun x ↦ ∑ i ∈ insert a s, f i x) = fun x ↦ f a x + ∑ i ∈ s, f i x from
       funext fun _ ↦ Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integral_finset_sum' {α ι : Type*} [MeasurableSpace α] {μ : Measure α}
     (s : Finset ι) {f : ι → α → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     (∫ x, ∑ i ∈ s, f i x ∂μ) = ∑ i ∈ s, ∫ x, f i x ∂μ := by
@@ -285,6 +330,7 @@ private lemma integral_finset_sum' {α ι : Type*} [MeasurableSpace α] {μ : Me
     rw [MeasureTheory.integral_add (hf a (Finset.mem_insert_self a s))
       (integrable_finset_sum' s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private lemma continuousOn_finset_sum' {X ι : Type*} [TopologicalSpace X]
     (s : Finset ι) {f : ι → X → ℝ} {S : Set X} (hf : ∀ i ∈ s, ContinuousOn (f i) S) :
     ContinuousOn (fun x ↦ ∑ i ∈ s, f i x) S := by
@@ -1050,55 +1096,72 @@ theorem iteratedDeriv_neumannEval_odd_boundary {s : ℝ} (hs : ((k + 1 : ℕ) : 
 /-- Componentwise Sobolev inclusion `VelocityStripSobolev k s → VelocityStripSobolev k t`. -/
 noncomputable abbrev velocityInclusion {t s : ℝ} (h : t ≤ s) (v : VelocityStripSobolev k s) :
     VelocityStripSobolev k t := (fun j ↦ (v.1 j).inclusion h, v.2.inclusion h)
+
 /-- Squared Sobolev norm $\|v\|_{\mathbb{X}^s}^2 = \sum_j \|v_j\|_{Y^s}^2 + \|v_d\|_{X^s}^2$. -/
 noncomputable def velocityNormSq {s : ℝ} (v : VelocityStripSobolev k s) : ℝ :=
   (∑ j : Fin k, ‖v.1 j‖ ^ 2) + ‖v.2‖ ^ 2
+
 theorem velocityNormSq_def {s : ℝ} (v : VelocityStripSobolev k s) :
     velocityNormSq v = (∑ j : Fin k, ‖v.1 j‖ ^ 2) + ‖v.2‖ ^ 2 := by rfl
+
 theorem velocityNormSq_nonneg {s : ℝ} (v : VelocityStripSobolev k s) : 0 ≤ velocityNormSq v :=
   add_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (sq_nonneg _)
+
 @[simp] theorem velocityNormSq_zero {s : ℝ} :
     velocityNormSq (0 : VelocityStripSobolev k s) = 0 := by rw [velocityNormSq_def]; simp
+
 /-- Homogeneous squared velocity seminorm
 $\sum_j \|v_j\|_{\dot{Y}^{s'}}^2 + \|v_d\|_{\dot{X}^{s'}}^2$. -/
 noncomputable def velocityHomNormSq {s : ℝ} (s' : ℝ) (v : VelocityStripSobolev k s) : ℝ :=
   (∑ j : Fin k, (v.1 j).homNormSq s') + v.2.homNormSq s'
+
 theorem velocityHomNormSq_def {s : ℝ} (s' : ℝ) (v : VelocityStripSobolev k s) :
     velocityHomNormSq s' v = (∑ j : Fin k, (v.1 j).homNormSq s') + v.2.homNormSq s' := by rfl
+
 theorem velocityHomNormSq_le_velocityNormSq {s s' : ℝ} (hs' : 0 ≤ s') (hss' : s' ≤ s)
     (v : VelocityStripSobolev k s) : velocityHomNormSq s' v ≤ velocityNormSq v :=
   add_le_add (Finset.sum_le_sum fun j _ ↦ NeumannStripSobolev.homNormSq_le_norm_sq hs' hss' (v.1 j))
     (DirichletStripSobolev.homNormSq_le_norm_sq hs' hss' v.2)
+
 /-- Squared full spatial gradient norm $\|\nabla v\|_{\mathbb{X}^s}^2$
 for $v \in \mathbb{X}^{s+1}$. -/
 noncomputable def velocityGradNormSq {s : ℝ} (v : VelocityStripSobolev k (s + 1)) : ℝ :=
   (∑ i : Fin k, ((∑ j : Fin k, ‖horizDerivN j (v.1 i)‖ ^ 2) + ‖vertDerivN (v.1 i)‖ ^ 2)) +
     ((∑ j : Fin k, ‖horizDerivD j v.2‖ ^ 2) + ‖vertDerivD v.2‖ ^ 2)
+
 theorem velocityGradNormSq_def {s : ℝ} (v : VelocityStripSobolev k (s + 1)) :
     velocityGradNormSq v =
       (∑ i : Fin k, ((∑ j : Fin k, ‖horizDerivN j (v.1 i)‖ ^ 2) + ‖vertDerivN (v.1 i)‖ ^ 2)) +
         ((∑ j : Fin k, ‖horizDerivD j v.2‖ ^ 2) + ‖vertDerivD v.2‖ ^ 2) := by rfl
+
 /-- Squared horizontal gradient norm $\|\nabla_h \theta\|_{X^s}^2$ for $\theta \in X^{s+1}$. -/
 noncomputable def horizGradDirichletNormSq {s : ℝ} (θ : DirichletStripSobolev k (s + 1)) : ℝ :=
   ∑ j : Fin k, ‖horizDerivD j θ‖ ^ 2
+
 theorem horizGradDirichletNormSq_def {s : ℝ} (θ : DirichletStripSobolev k (s + 1)) :
     horizGradDirichletNormSq θ = ∑ j : Fin k, ‖horizDerivD j θ‖ ^ 2 := by rfl
+
 /-- Total squared Sobolev energy $E_s(v, \theta) = \|v\|_{\mathbb{X}^s}^2 + \|\theta\|_{X^s}^2$. -/
 noncomputable def totalEnergySq {s : ℝ} (v : VelocityStripSobolev k s)
     (θ : DirichletStripSobolev k s) : ℝ := velocityNormSq v + ‖θ‖ ^ 2
+
 theorem totalEnergySq_def {s : ℝ} (v : VelocityStripSobolev k s) (θ : DirichletStripSobolev k s) :
     totalEnergySq v θ = velocityNormSq v + ‖θ‖ ^ 2 := by rfl
+
 theorem totalEnergySq_nonneg {s : ℝ} (v : VelocityStripSobolev k s)
     (θ : DirichletStripSobolev k s) : 0 ≤ totalEnergySq v θ :=
   add_nonneg (velocityNormSq_nonneg v) (sq_nonneg _)
+
 /-- Cross-energy $\sum_{\eta \in \mathcal{I}_k^D} (W_s^D(\eta)^2 - 1)\,
 \mathrm{Re}(\hat{v}_d(\eta)\overline{\hat{\theta}(\eta)})$. -/
 noncomputable def crossEnergy {s : ℝ} (v : VelocityStripSobolev k s)
     (θ : DirichletStripSobolev k s) : ℝ :=
   ∑' η : DirichletMode k, (dirichletNormWeight s η ^ 2 - 1) * (v.2.coeff η * star (θ.coeff η)).re
+
 theorem crossEnergy_def {s : ℝ} (v : VelocityStripSobolev k s) (θ : DirichletStripSobolev k s) :
     crossEnergy v θ = ∑' η : DirichletMode k,
       (dirichletNormWeight s η ^ 2 - 1) * (v.2.coeff η * star (θ.coeff η)).re := by rfl
+
 /-- The cross-energy is dominated by half the total Sobolev energy for every $s \ge 0$. -/
 theorem abs_crossEnergy_le_half_totalEnergySq {s : ℝ} (hs : 0 ≤ s)
     (v : VelocityStripSobolev k s) (θ : DirichletStripSobolev k s) :
@@ -1142,6 +1205,7 @@ abbrev RepresentsSobolevField {s : ℝ} (v : VelocityStripSobolev k s) (θ : Dir
   (∀ j : Fin k, (v.1 j).IsRealValued) ∧ v.2.IsRealValued ∧ θ.IsRealValued ∧
     (∀ (j : Fin k) (x : StripDomain k), (vh j x : ℂ) = (v.1 j).eval x) ∧
     (∀ x : StripDomain k, (vd x : ℂ) = v.2.eval x) ∧ (∀ x : StripDomain k, (θp x : ℂ) = θ.eval x)
+
 /-- Physical-space asymptotic vertical temperature profile
 $\sigma(z) = \int_{\mathbb{T}^k} \theta_0(\cdot, z) - \int_{\mathbb{T}^k} \int_0^\infty
 ((v \cdot \nabla)\theta + v_d)\,dt$. -/
@@ -1149,13 +1213,16 @@ noncomputable def asymptoticProfilePhys (θ₀ : StripDomain k → ℝ)
     (vh : ℝ → Fin k → StripDomain k → ℝ) (vd θ : ℝ → StripDomain k → ℝ) (z : ℝ) : ℝ :=
   horizIntegral θ₀ z - horizIntegral
     (fun x ↦ ∫ t in Set.Ioi (0 : ℝ), (advectPhys (vh t) (vd t) (θ t) x + vd t x)) z
+
 theorem asymptoticProfilePhys_def (θ₀ : StripDomain k → ℝ) (vh : ℝ → Fin k → StripDomain k → ℝ)
     (vd θ : ℝ → StripDomain k → ℝ) (z : ℝ) :
     asymptoticProfilePhys θ₀ vh vd θ z = horizIntegral θ₀ z - horizIntegral
       (fun x ↦ ∫ t in Set.Ioi (0 : ℝ), (advectPhys (vh t) (vd t) (θ t) x + vd t x)) z := by rfl
+
 /-- Reindexing of $\theta \in X^m(\Omega_k)$ into $X^{(m - 1) + 1}(\Omega_k)$. -/
 noncomputable abbrev dirichletCastPredSucc {m : ℕ} (θ : DirichletStripSobolev k m) :
     DirichletStripSobolev k (((m : ℝ) - 1) + 1) := θ.inclusion (by linarith)
+
 /-- Reindexing of $\theta \in X^m(\Omega_k)$ into $X^{(m - (1 + \alpha)) + 1}(\Omega_k)$, so that
 `horizDerivD` lands in $X^{m - 1}(\Omega_k)$ for $\alpha = 0$ and $X^{m - 2}(\Omega_k)$ for
 $\alpha = 1$. -/
@@ -1177,6 +1244,7 @@ def SatisfiesGlobalEnergyBound (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripSo
       ∀ t ≥ 0, totalEnergySq (v t) (θ t) + (∫ τ in Set.Ioi (0 : ℝ), D τ) +
         (∫ τ in Set.Ioi (0 : ℝ), horizGradDirichletNormSq (dirichletCastAlphaSucc α (θ τ))) ≤
           4 * totalEnergySq (v 0) (θ 0)
+
 theorem satisfiesGlobalEnergyBound_def (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) :
     SatisfiesGlobalEnergyBound α v θ ↔ ContinuousOn v (Set.Ici 0) ∧ ContinuousOn θ (Set.Ici 0) ∧
@@ -1190,6 +1258,7 @@ theorem satisfiesGlobalEnergyBound_def (α : ℕ) {m : ℕ} (v : ℝ → Velocit
         ∀ t ≥ 0, totalEnergySq (v t) (θ t) + (∫ τ in Set.Ioi (0 : ℝ), D τ) +
           (∫ τ in Set.Ioi (0 : ℝ), horizGradDirichletNormSq (dirichletCastAlphaSucc α (θ τ))) ≤
             4 * totalEnergySq (v 0) (θ 0) := by rfl
+
 @[simp] theorem satisfiesGlobalEnergyBound_zero {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) :
     SatisfiesGlobalEnergyBound 0 v θ ↔ ContinuousOn v (Set.Ici 0) ∧ ContinuousOn θ (Set.Ici 0) ∧
@@ -1202,6 +1271,7 @@ theorem satisfiesGlobalEnergyBound_def (α : ℕ) {m : ℕ} (v : ℝ → Velocit
   rw [satisfiesGlobalEnergyBound_def]; simp only [ite_true]
   exact ⟨fun ⟨h1, h2, h3, D, hD, hDeq, hb⟩ ↦ by subst hDeq; exact ⟨h1, h2, h3, hD, hb⟩,
     fun ⟨h1, h2, h3, hD, hb⟩ ↦ ⟨h1, h2, h3, fun t ↦ velocityNormSq (v t), hD, rfl, hb⟩⟩
+
 @[simp] theorem satisfiesGlobalEnergyBound_one {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) :
     SatisfiesGlobalEnergyBound 1 v θ ↔ ContinuousOn v (Set.Ici 0) ∧ ContinuousOn θ (Set.Ici 0) ∧
@@ -1227,6 +1297,7 @@ def SatisfiesDecayRates (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripSobolev k
     (1 + t) ^ ((1 : ℝ) / 2 + ((m : ℝ) - s) / (2 * (1 + (α : ℝ)))) *
       Real.sqrt (velocityNormSq (velocityInclusion hs (v t))) +
     (1 + t) ^ ((1 : ℝ) + ((m : ℝ) - s) / (2 * (1 + (α : ℝ)))) * ‖(v t).2.inclusion hs‖ ≤ C
+
 theorem satisfiesDecayRates_def (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) (σ : DirichletStripSobolev k m) :
     SatisfiesDecayRates α v θ σ ↔
@@ -1236,6 +1307,7 @@ theorem satisfiesDecayRates_def (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripS
           Real.sqrt (velocityNormSq (velocityInclusion hs (v t))) +
         (1 + t) ^ ((1 : ℝ) + ((m : ℝ) - s) / (2 * (1 + (α : ℝ)))) * ‖(v t).2.inclusion hs‖ ≤ C := by
   rfl
+
 @[simp] theorem satisfiesDecayRates_zero {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) (σ : DirichletStripSobolev k m) :
     SatisfiesDecayRates 0 v θ σ ↔
@@ -1245,6 +1317,7 @@ theorem satisfiesDecayRates_def (α : ℕ) {m : ℕ} (v : ℝ → VelocityStripS
           Real.sqrt (velocityNormSq (velocityInclusion hs (v t))) +
         (1 + t) ^ ((1 : ℝ) + ((m : ℝ) - s) / 2) * ‖(v t).2.inclusion hs‖ ≤ C := by
   rw [satisfiesDecayRates_def]; norm_num
+
 @[simp] theorem satisfiesDecayRates_one {m : ℕ} (v : ℝ → VelocityStripSobolev k m)
     (θ : ℝ → DirichletStripSobolev k m) (σ : DirichletStripSobolev k m) :
     SatisfiesDecayRates 1 v θ σ ↔

@@ -48,11 +48,13 @@ variable {n : ℕ}
 
 /-- Normalized calibration weight $w_i / (1 + \sum_{j=0}^{n-1} w_j)$ from unnormalized weights. -/
 noncomputable def conformalNormWeight (w : Fin n → ℝ) (i : Fin n) : ℝ := w i / (1 + ∑ j, w j)
+
 theorem conformalNormWeight_def (w : Fin n → ℝ) (i : Fin n) :
     conformalNormWeight w i = w i / (1 + ∑ j, w j) := rfl
 
 /-- Normalized conformal test weight $1 / (1 + \sum_{j=0}^{n-1} w_j)$ placed at $+\infty$. -/
 noncomputable def conformalTestWeight (w : Fin n → ℝ) : ℝ := 1 / (1 + ∑ j, w j)
+
 theorem conformalTestWeight_def (w : Fin n → ℝ) : conformalTestWeight w = 1 / (1 + ∑ j, w j) := rfl
 
 private lemma one_add_sum_pos_of_nonneg {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i) :
@@ -121,6 +123,7 @@ noncomputable def weightedConformalMeasure (wCalib : Fin n → ℝ) (wTest : ℝ
     Measure EReal :=
   (∑ i : Fin n, ENNReal.ofReal (wCalib i) • Measure.dirac (s i : EReal)) +
     ENNReal.ofReal wTest • Measure.dirac ⊤
+
 theorem weightedConformalMeasure_def (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ) :
     weightedConformalMeasure wCalib wTest s =
       (∑ i : Fin n, ENNReal.ofReal (wCalib i) • Measure.dirac (s i : EReal)) +
@@ -151,6 +154,7 @@ theorem isProbabilityMeasure_weightedConformalMeasure {wCalib : Fin n → ℝ} {
 /-- Cumulative distribution function $t \mapsto \mu((-\infty, t])$ of `weightedConformalMeasure`. -/
 noncomputable def weightedConformalCdf (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ)
     (t : EReal) : ℝ := (weightedConformalMeasure wCalib wTest s).real (Set.Iic t)
+
 theorem weightedConformalCdf_def (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ) (t : EReal) :
     weightedConformalCdf wCalib wTest s t =
       (weightedConformalMeasure wCalib wTest s).real (Set.Iic t) := rfl
@@ -199,6 +203,7 @@ theorem weightedConformalCdf_mono {wCalib : Fin n → ℝ} {wTest : ℝ} {s : Fi
 /-- Lower quantile $\inf \{t \mid \mathrm{level} \le F(t)\}$ on `EReal`. -/
 noncomputable def weightedConformalQuantile (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ)
     (level : ℝ) : EReal := sInf {t : EReal | level ≤ weightedConformalCdf wCalib wTest s t}
+
 theorem weightedConformalQuantile_def (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ) (level : ℝ) :
     weightedConformalQuantile wCalib wTest s level =
       sInf {t : EReal | level ≤ weightedConformalCdf wCalib wTest s t} := rfl
@@ -379,6 +384,7 @@ theorem measurableSet_le_weightedConformalQuantile {Ω : Type*} [MeasurableSpace
 /-- Real-valued projection `(weightedConformalQuantile wCalib wTest s level).toReal`. -/
 noncomputable def weightedConformalQuantileReal (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ)
     (level : ℝ) : ℝ := (weightedConformalQuantile wCalib wTest s level).toReal
+
 theorem weightedConformalQuantileReal_def (wCalib : Fin n → ℝ) (wTest : ℝ) (s : Fin n → ℝ)
     (level : ℝ) : weightedConformalQuantileReal wCalib wTest s level =
       (weightedConformalQuantile wCalib wTest s level).toReal := rfl
@@ -458,8 +464,10 @@ variable {X Y : Type*}
 \overline{\mathbb{R}}) \le q\}$ at an extended-real threshold $q \in \overline{\mathbb{R}}$. -/
 def conformalPredictionSet (Yset : Set Y) (score : X → Y → ℝ) (q : EReal) (x : X) : Set Y :=
   {y ∈ Yset | (score x y : EReal) ≤ q}
+
 theorem conformalPredictionSet_def (Yset : Set Y) (score : X → Y → ℝ) (q : EReal) (x : X) :
     conformalPredictionSet Yset score q x = {y ∈ Yset | (score x y : EReal) ≤ q} := rfl
+
 @[simp, grind =] theorem mem_conformalPredictionSet_iff {Yset : Set Y} {score : X → Y → ℝ}
     {q : EReal} {x : X} {y : Y} :
     y ∈ conformalPredictionSet Yset score q x ↔ y ∈ Yset ∧ (score x y : EReal) ≤ q := Iff.rfl
@@ -468,8 +476,10 @@ theorem conformalPredictionSet_def (Yset : Set Y) (score : X → Y → ℝ) (q :
 real threshold $q \in \mathbb{R}$. -/
 def conformalPredictionSetReal (Yset : Set Y) (score : X → Y → ℝ) (q : ℝ) (x : X) : Set Y :=
   {y ∈ Yset | score x y ≤ q}
+
 theorem conformalPredictionSetReal_def (Yset : Set Y) (score : X → Y → ℝ) (q : ℝ) (x : X) :
     conformalPredictionSetReal Yset score q x = {y ∈ Yset | score x y ≤ q} := rfl
+
 @[simp, grind =] theorem mem_conformalPredictionSetReal_iff {Yset : Set Y} {score : X → Y → ℝ}
     {q : ℝ} {x : X} {y : Y} :
     y ∈ conformalPredictionSetReal Yset score q x ↔ y ∈ Yset ∧ score x y ≤ q := Iff.rfl
@@ -519,12 +529,14 @@ variable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 /-- Joint law of the calibration and test nonconformity scores $(S_0, \dots, S_n)$ under $P$. -/
 noncomputable def jointScoreLaw (P : Measure Ω) (S : Fin (n + 1) → Ω → ℝ) :
     Measure (Fin (n + 1) → ℝ) := P.map (fun ω j ↦ S j ω)
+
 theorem jointScoreLaw_def (P : Measure Ω) (S : Fin (n + 1) → Ω → ℝ) :
     jointScoreLaw P S = P.map (fun ω j ↦ S j ω) := rfl
 
 /-- Joint law of the score vector after swapping calibration coordinate $i$ with test index $n$. -/
 noncomputable def swappedJointScoreLaw (P : Measure Ω) (S : Fin (n + 1) → Ω → ℝ) (i : Fin n) :
     Measure (Fin (n + 1) → ℝ) := P.map (fun ω j ↦ S (Equiv.swap i.castSucc (Fin.last n) j) ω)
+
 theorem swappedJointScoreLaw_def (P : Measure Ω) (S : Fin (n + 1) → Ω → ℝ) (i : Fin n) :
     swappedJointScoreLaw P S i =
       P.map (fun ω j ↦ S (Equiv.swap i.castSucc (Fin.last n) j) ω) := rfl
@@ -553,6 +565,7 @@ theorem swappedJointScoreLaw_eq_map_jointScoreLaw (P : Measure Ω) {S : Fin (n +
 
 private def fullWeight (wCalib : Fin n → ℝ) (wTest : ℝ) : Fin (n + 1) → ℝ :=
   Fin.snoc (α := fun _ ↦ ℝ) wCalib wTest
+
 private lemma fullWeight_nonneg {wCalib : Fin n → ℝ} {wTest : ℝ} (hw : ∀ i, 0 ≤ wCalib i)
     (hw_le : ∀ i, wCalib i ≤ wTest) (hsum : (∑ i, wCalib i) + wTest = 1) (j : Fin (n + 1)) :
     0 ≤ fullWeight wCalib wTest j := by
@@ -562,6 +575,7 @@ private lemma fullWeight_nonneg {wCalib : Fin n → ℝ} {wTest : ℝ} (hw : ∀
     · exact (hw ⟨0, hn⟩).trans (hw_le ⟨0, hn⟩)
   refine Fin.lastCases ?_ (fun i ↦ ?_) j <;> [simpa [fullWeight] using hwTest;
     simpa [fullWeight] using hw _]
+
 private lemma sum_fullWeight {wCalib : Fin n → ℝ} {wTest : ℝ}
     (hsum : (∑ i, wCalib i) + wTest = 1) : ∑ j : Fin (n + 1), fullWeight wCalib wTest j = 1 := by
   rw [Fin.sum_univ_castSucc]; simpa [fullWeight] using hsum

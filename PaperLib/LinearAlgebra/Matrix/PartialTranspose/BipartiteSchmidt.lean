@@ -82,6 +82,7 @@ def partialTransposeRightRect (A : Matrix (m₁ × m₂) (n₁ × n₂) R) : Mat
 /-- Definitional expansion of `PaperLib.Matrix.partialTransposeLeftRect`. -/
 theorem partialTransposeLeftRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect A = _root_.Matrix.of fun p q ↦ A (q.1, p.2) (p.1, q.2) := by rfl
+
 /-- Definitional expansion of `PaperLib.Matrix.partialTransposeRightRect`. -/
 theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeRightRect A = _root_.Matrix.of fun p q ↦ A (p.1, q.2) (q.1, p.2) := by rfl
@@ -90,6 +91,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 @[simp, grind =] theorem partialTransposeLeftRect_apply (A : Matrix (m₁ × m₂) (n₁ × n₂) R)
     (p : n₁ × m₂) (q : m₁ × n₂) :
     partialTransposeLeftRect A p q = A (q.1, p.2) (p.1, q.2) := by rfl
+
 /-- Entrywise evaluation of `PaperLib.Matrix.partialTransposeRightRect`. -/
 @[simp, grind =] theorem partialTransposeRightRect_apply (A : Matrix (m₁ × m₂) (n₁ × n₂) R)
     (p : m₁ × n₂) (q : n₁ × m₂) :
@@ -99,6 +101,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 @[simp, grind =] theorem partialTransposeLeftRect_partialTransposeLeftRect
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect (partialTransposeLeftRect A) = A := by ext ⟨i, k⟩ ⟨j, l⟩; rfl
+
 /-- `PaperLib.Matrix.partialTransposeRightRect` is an involution. -/
 @[simp, grind =] theorem partialTransposeRightRect_partialTransposeRightRect
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -107,6 +110,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 /-- The rectangular left partial transpose of the zero matrix is zero. -/
 @[simp, grind =] theorem partialTransposeLeftRect_zero [Zero R] :
     partialTransposeLeftRect (0 : Matrix (m₁ × m₂) (n₁ × n₂) R) = 0 := by rfl
+
 /-- The rectangular right partial transpose of the zero matrix is zero. -/
 @[simp, grind =] theorem partialTransposeRightRect_zero [Zero R] :
     partialTransposeRightRect (0 : Matrix (m₁ × m₂) (n₁ × n₂) R) = 0 := by rfl
@@ -116,6 +120,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
     (A B : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect (A + B) =
       partialTransposeLeftRect A + partialTransposeLeftRect B := by rfl
+
 /-- `PaperLib.Matrix.partialTransposeRightRect` preserves matrix addition. -/
 @[simp, grind =] theorem partialTransposeRightRect_add [Add R]
     (A B : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -125,6 +130,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 /-- `PaperLib.Matrix.partialTransposeLeftRect` commutes with negation. -/
 @[simp, grind =] theorem partialTransposeLeftRect_neg [Neg R] (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect (-A) = -partialTransposeLeftRect A := by rfl
+
 /-- `PaperLib.Matrix.partialTransposeRightRect` commutes with negation. -/
 @[simp, grind =] theorem partialTransposeRightRect_neg [Neg R]
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -135,6 +141,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
     (A B : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect (A - B) =
       partialTransposeLeftRect A - partialTransposeLeftRect B := by rfl
+
 /-- `PaperLib.Matrix.partialTransposeRightRect` preserves matrix subtraction. -/
 @[simp, grind =] theorem partialTransposeRightRect_sub [Sub R]
     (A B : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -145,6 +152,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 @[simp, grind =] theorem partialTransposeLeftRect_smul {α : Type*} [SMul α R] (c : α)
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect (c • A) = c • partialTransposeLeftRect A := by rfl
+
 /-- `PaperLib.Matrix.partialTransposeRightRect` commutes with scalar multiplication. -/
 @[simp, grind =] theorem partialTransposeRightRect_smul {α : Type*} [SMul α R] (c : α)
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -154,6 +162,7 @@ theorem partialTransposeRightRect_def (A : Matrix (m₁ × m₂) (n₁ × n₂) 
 matrix. -/
 theorem partialTransposeLeftRect_comp (M : Matrix m₁ n₁ (Matrix m₂ n₂ R)) :
     partialTransposeLeftRect (comp m₁ n₁ m₂ n₂ R M) = comp n₁ m₁ m₂ n₂ R Mᵀ := by rfl
+
 /-- Under `Matrix.comp`, `PaperLib.Matrix.partialTransposeRightRect` transposes each inner block. -/
 theorem partialTransposeRightRect_comp (M : Matrix m₁ n₁ (Matrix m₂ n₂ R)) :
     partialTransposeRightRect (comp m₁ n₁ m₂ n₂ R M) =
@@ -164,6 +173,7 @@ theorem partialTransposeRightRect_comp (M : Matrix m₁ n₁ (Matrix m₂ n₂ R
 theorem partialTransposeLeftRect_eq_partialTransposeLeft {m n : Type*}
     (A : Matrix (m × n) (m × n) R) : partialTransposeLeftRect A = partialTransposeLeft A := by
   ext ⟨i, k⟩ ⟨j, l⟩; simp
+
 /-- On square bipartite matrices, `PaperLib.Matrix.partialTransposeRightRect` agrees with
 `PaperLib.Matrix.partialTransposeRight`. -/
 theorem partialTransposeRightRect_eq_partialTransposeRight {m n : Type*}
@@ -174,6 +184,7 @@ theorem partialTransposeRightRect_eq_partialTransposeRight {m n : Type*}
 @[simp, grind =] theorem partialTransposeLeftRect_kronecker [Mul R]
     (X : Matrix m₁ n₁ R) (Y : Matrix m₂ n₂ R) :
     partialTransposeLeftRect (X ⊗ₖ Y) = Xᵀ ⊗ₖ Y := by rfl
+
 /-- Rectangular right partial transpose of a Kronecker product transposes the second factor. -/
 @[simp, grind =] theorem partialTransposeRightRect_kronecker [Mul R]
     (X : Matrix m₁ n₁ R) (Y : Matrix m₂ n₂ R) :
@@ -183,6 +194,7 @@ theorem partialTransposeRightRect_eq_partialTransposeRight {m n : Type*}
 @[simp, grind =] theorem partialTransposeRightRect_partialTransposeLeftRect
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeRightRect (partialTransposeLeftRect A) = Aᵀ := by rfl
+
 /-- Composing rectangular left after rectangular right partial transpose yields `Aᵀ`. -/
 @[simp, grind =] theorem partialTransposeLeftRect_partialTransposeRightRect
     (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
@@ -191,6 +203,7 @@ theorem partialTransposeRightRect_eq_partialTransposeRight {m n : Type*}
 /-- The rectangular left partial transpose of `Aᵀ` is `partialTransposeRightRect A`. -/
 @[simp, grind =] theorem partialTransposeLeftRect_transpose (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeLeftRect Aᵀ = partialTransposeRightRect A := by rfl
+
 /-- The rectangular right partial transpose of `Aᵀ` is `partialTransposeLeftRect A`. -/
 @[simp, grind =] theorem partialTransposeRightRect_transpose (A : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     partialTransposeRightRect Aᵀ = partialTransposeLeftRect A := by rfl
@@ -306,15 +319,19 @@ theorem bipartiteRealignment_def (M : Matrix (m₁ × m₂) (n₁ × n₂) R) :
 /-- The bipartite realignment of the zero matrix is zero. -/
 @[simp, grind =] theorem bipartiteRealignment_zero [Zero R] :
     bipartiteRealignment (0 : Matrix (m₁ × m₂) (n₁ × n₂) R) = 0 := by rfl
+
 /-- `PaperLib.Matrix.bipartiteRealignment` preserves matrix addition. -/
 @[simp, grind =] theorem bipartiteRealignment_add [Add R] (M N : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     bipartiteRealignment (M + N) = bipartiteRealignment M + bipartiteRealignment N := by rfl
+
 /-- `PaperLib.Matrix.bipartiteRealignment` commutes with negation. -/
 @[simp, grind =] theorem bipartiteRealignment_neg [Neg R] (M : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     bipartiteRealignment (-M) = -bipartiteRealignment M := by rfl
+
 /-- `PaperLib.Matrix.bipartiteRealignment` preserves matrix subtraction. -/
 @[simp, grind =] theorem bipartiteRealignment_sub [Sub R] (M N : Matrix (m₁ × m₂) (n₁ × n₂) R) :
     bipartiteRealignment (M - N) = bipartiteRealignment M - bipartiteRealignment N := by rfl
+
 /-- `PaperLib.Matrix.bipartiteRealignment` commutes with scalar multiplication. -/
 @[simp, grind =] theorem bipartiteRealignment_smul {α : Type*} [SMul α R] (c : α)
     (M : Matrix (m₁ × m₂) (n₁ × n₂) R) :

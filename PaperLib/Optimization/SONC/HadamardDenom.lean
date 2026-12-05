@@ -949,19 +949,26 @@ theorem motzkin_mem_soncSupportedCone :
   exact motzkin_mem_soncCone
 
 private noncomputable def mAlpha1 : Fin 2 →₀ ℕ := Finsupp.single 0 4 + Finsupp.single 1 2
+
 private noncomputable def mAlpha2 : Fin 2 →₀ ℕ := Finsupp.single 0 2 + Finsupp.single 1 4
+
 private noncomputable def mBeta : Fin 2 →₀ ℕ := Finsupp.single 0 2 + Finsupp.single 1 2
 
 private lemma motzkinAlpha1_0 : motzkinAlpha1 0 = 4 := by
   change mAlpha1 0 = 4; simp [mAlpha1]
+
 private lemma motzkinAlpha1_1 : motzkinAlpha1 1 = 2 := by
   change mAlpha1 1 = 2; simp [mAlpha1]
+
 private lemma motzkinAlpha2_0 : motzkinAlpha2 0 = 2 := by
   change mAlpha2 0 = 2; simp [mAlpha2]
+
 private lemma motzkinAlpha2_1 : motzkinAlpha2 1 = 4 := by
   change mAlpha2 1 = 4; simp [mAlpha2]
+
 private lemma motzkinBeta_0 : motzkinBeta 0 = 2 := by
   change mBeta 0 = 2; simp [mBeta]
+
 private lemma motzkinBeta_1 : motzkinBeta 1 = 2 := by
   change mBeta 1 = 2; simp [mBeta]
 

@@ -444,10 +444,13 @@ variable {v₀ v₁ v₂ v₃ : V}
 
 @[simp] theorem k3PlusP1GraphEmbedding_apply_inl_zero :
     k3PlusP1GraphEmbedding h01 h02 h12 h03 h13 h23 (.inl 0) = v₀ := rfl
+
 @[simp] theorem k3PlusP1GraphEmbedding_apply_inl_one :
     k3PlusP1GraphEmbedding h01 h02 h12 h03 h13 h23 (.inl 1) = v₁ := rfl
+
 @[simp] theorem k3PlusP1GraphEmbedding_apply_inl_two :
     k3PlusP1GraphEmbedding h01 h02 h12 h03 h13 h23 (.inl 2) = v₂ := rfl
+
 @[simp] theorem k3PlusP1GraphEmbedding_apply_inr_zero :
     k3PlusP1GraphEmbedding h01 h02 h12 h03 h13 h23 (.inr 0) = v₃ := rfl
 end K3PlusP1Simp
@@ -490,10 +493,13 @@ variable {v₀ v₁ v₂ v₃ : V} (h01 : G.Adj v₀ v₁) (h23 : G.Adj v₂ v�
 
 @[simp] theorem twoK2GraphEmbedding_apply_inl_zero :
     twoK2GraphEmbedding h01 h23 h02 h03 h12 h13 (.inl 0) = v₀ := rfl
+
 @[simp] theorem twoK2GraphEmbedding_apply_inl_one :
     twoK2GraphEmbedding h01 h23 h02 h03 h12 h13 (.inl 1) = v₁ := rfl
+
 @[simp] theorem twoK2GraphEmbedding_apply_inr_zero :
     twoK2GraphEmbedding h01 h23 h02 h03 h12 h13 (.inr 0) = v₂ := rfl
+
 @[simp] theorem twoK2GraphEmbedding_apply_inr_one :
     twoK2GraphEmbedding h01 h23 h02 h03 h12 h13 (.inr 1) = v₃ := rfl
 end TwoK2Simp
@@ -519,10 +525,13 @@ def twoK2GraphEmbeddingPathGraphFive : twoK2Graph ↪g pathGraph 5 :=
 
 @[simp] theorem twoK2GraphEmbeddingPathGraphFive_apply_inl_zero :
     twoK2GraphEmbeddingPathGraphFive (.inl 0) = 0 := rfl
+
 @[simp] theorem twoK2GraphEmbeddingPathGraphFive_apply_inl_one :
     twoK2GraphEmbeddingPathGraphFive (.inl 1) = 1 := rfl
+
 @[simp] theorem twoK2GraphEmbeddingPathGraphFive_apply_inr_zero :
     twoK2GraphEmbeddingPathGraphFive (.inr 0) = 3 := rfl
+
 @[simp] theorem twoK2GraphEmbeddingPathGraphFive_apply_inr_one :
     twoK2GraphEmbeddingPathGraphFive (.inr 1) = 4 := rfl
 

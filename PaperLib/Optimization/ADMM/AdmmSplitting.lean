@@ -67,17 +67,21 @@ namespace Optimization
 section PrivateHelpers
 private lemma vecL2NormSq_eq_dot {ι : Type*} [Fintype ι] (v : ι → ℝ) :
     vecL2NormSq v = dotProduct v v := by simp only [vecL2NormSq_def, dotProduct, sq]
+
 private lemma vecL2NormSq_add {ι : Type*} [Fintype ι] (u v : ι → ℝ) :
     vecL2NormSq (u + v) = vecL2NormSq u + 2 * dotProduct u v + vecL2NormSq v := by
   simp only [vecL2NormSq_def, Pi.add_apply, dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma vecL2NormSq_sub {ι : Type*} [Fintype ι] (u v : ι → ℝ) :
     vecL2NormSq (u - v) = vecL2NormSq u - 2 * dotProduct u v + vecL2NormSq v := by
   simpa only [← sub_eq_add_neg, dotProduct_neg, vecL2NormSq_neg, mul_neg, sub_eq_add_neg] using
     vecL2NormSq_add u (-v)
+
 private lemma dot_transpose_mulVec {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (u : m → ℝ) (v : n → ℝ) : dotProduct (Aᵀ *ᵥ u) v = dotProduct u (A *ᵥ v) := by
   rw [mulVec_transpose, dotProduct_mulVec]
+
 private lemma vecL2NormSq_mulVec_add_smul_sub {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (x d : n → ℝ) (b : m → ℝ) (ε : ℝ) :
     vecL2NormSq (A *ᵥ (x + ε • d) - b) = vecL2NormSq (A *ᵥ x - b) +
@@ -85,12 +89,14 @@ private lemma vecL2NormSq_mulVec_add_smul_sub {m n : Type*} [Fintype m] [Fintype
   rw [show A *ᵥ (x + ε • d) - b = (A *ᵥ x - b) + ε • (A *ᵥ d) by
       rw [mulVec_add, mulVec_smul, sub_add_eq_add_sub],
     vecL2NormSq_add, dotProduct_smul, smul_eq_mul, vecL2NormSq_smul, ← dot_transpose_mulVec]; ring
+
 private lemma complete_square_dot {M : Type*} [Fintype M] {β : ℝ} (hβ : β ≠ 0) (u lam : M → ℝ) :
     -dotProduct lam u + (β / 2) * vecL2NormSq u =
       (β / 2) * vecL2NormSq (u - β⁻¹ • lam) - (1 / (2 * β)) * vecL2NormSq lam := by
   simp only [vecL2NormSq_def, dotProduct, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum,
     ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by field_simp [hβ]; ring
+
 private lemma eq_zero_of_quad_le {n N M : Type*} [Fintype n] [Fintype N] [Fintype M]
     {A : Matrix n N ℝ} {L : Matrix M N ℝ} {b : n → ℝ} {μ : ℝ} {x : N → ℝ} {lam : M → ℝ} {c : ℝ}
     (h : ∀ ε : ℝ, (μ / 2) * vecL2NormSq (A *ᵥ x - b) ≤
@@ -113,9 +119,11 @@ private lemma eq_zero_of_quad_le {n N M : Type*} [Fintype n] [Fintype N] [Fintyp
     (abs_le.mpr ⟨by linarith, by linarith⟩).trans (mul_le_mul_of_nonneg_left (le_abs_self d) ht.le)
   have : 2 * (|d| + 1) * (t * |d|) = |a| * |d| := by dsimp only [t]; field_simp
   nlinarith [abs_pos.mpr ha, abs_nonneg d]
+
 private lemma inner_toLp_eq_dot {ι : Type*} [Fintype ι] (u v : ι → ℝ) :
     ⟪(WithLp.toLp 2 u : EuclideanSpace ℝ ι), WithLp.toLp 2 v⟫ = dotProduct u v := by
   rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun _ _ ↦ by simp [mul_comm]
+
 private lemma sum_range_le_div_of_step {f V : ℕ → ℝ} {c v0 : ℝ} (hc : 0 < c) (hV0 : V 0 ≤ v0)
     (hVK : ∀ k, 0 ≤ V k) (hstep : ∀ k, V (k + 1) + c * f k ≤ V k) (K : ℕ) :
     ∑ k ∈ Finset.range K, f k ≤ v0 / c := by
@@ -124,20 +132,24 @@ private lemma sum_range_le_div_of_step {f V : ℕ → ℝ} {c v0 : ℝ} (hc : 0 
     | zero => simp
     | succ K ih => rw [Finset.sum_range_succ]; linarith only [ih, hstep K]
   rw [← Finset.mul_sum] at htel; rw [le_div_iff₀ hc, mul_comm]; linarith only [htel, hV0, hVK K]
+
 private lemma sum_iterate_shift_le_div {S : Type*} (T : S → S) (V : S → ℝ) (f : ℕ → ℝ) {c : ℝ}
     (hc : 0 < c) (hVnn : ∀ s, 0 ≤ V s) (s₀ : S) (h01 : V (T s₀) ≤ V s₀)
     (hstep : ∀ k, V (T^[k + 2] s₀) + c * f k ≤ V (T^[k + 1] s₀)) (K : ℕ) :
     ∑ k ∈ Finset.range K, f k ≤ V s₀ / c :=
   sum_range_le_div_of_step (V := fun k ↦ V (T^[k + 1] s₀)) hc
     (by simpa only [Nat.zero_add, Function.iterate_one] using h01) (fun _ ↦ hVnn _) hstep K
+
 private lemma isProper_euclidLift {M : Type*} {G : (M → ℝ) → EReal} (hG : TauCeti.IsProper G) :
     TauCeti.IsProper (fun z : EuclideanSpace ℝ M ↦ G z.ofLp) :=
   TauCeti.isProper_iff.mpr ⟨fun z ↦ hG.ne_bot z.ofLp,
     let ⟨t₀, ht₀⟩ := hG.exists_ne_top; ⟨WithLp.toLp 2 t₀, ht₀⟩⟩
+
 private lemma convex_epigraph_euclidLift {M : Type*} {G : (M → ℝ) → EReal}
     (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2}) :
     Convex ℝ {p : EuclideanSpace ℝ M × ℝ | G p.1.ofLp ≤ p.2} :=
   fun p hp q hq _ _ ha hc hac ↦ hconv (x := (p.1.ofLp, p.2)) (y := (q.1.ofLp, q.2)) hp hq ha hc hac
+
 private lemma lsc_euclidLift {M : Type*} [Finite M] {G : (M → ℝ) → EReal}
     (hlsc : LowerSemicontinuous G) : LowerSemicontinuous (fun z : EuclideanSpace ℝ M ↦ G z.ofLp) :=
   by have := Fintype.ofFinite M; exact hlsc.comp (PiLp.continuous_ofLp 2 (fun _ : M ↦ ℝ))
@@ -151,10 +163,14 @@ variable (M : Type*) [Fintype M]
 def dotPairing : (M → ℝ) →ₗ[ℝ] (M → ℝ) →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ dotProduct (fun _ _ _ ↦ add_dotProduct _ _ _) (fun _ _ _ ↦ smul_dotProduct _ _ _)
     (fun _ _ _ ↦ dotProduct_add _ _ _) (fun _ _ _ ↦ dotProduct_smul _ _ _)
+
 theorem dotPairing_def : ∀ u v : M → ℝ, dotPairing M u v = dotProduct u v := fun _ _ ↦ rfl
+
 @[simp, grind =] theorem dotPairing_apply (u v : M → ℝ) : dotPairing M u v = dotProduct u v := rfl
+
 /-- Symmetry of `Optimization.dotPairing`. -/
 theorem dotPairing_comm (u v : M → ℝ) : dotPairing M u v = dotPairing M v u := dotProduct_comm u v
+
 private lemma dot_sub_nonneg_of_mem_subdiff {G : (M → ℝ) → EReal} {t₁ t₂ lam₁ lam₂ : M → ℝ}
     (h₁ : lam₁ ∈ TauCeti.subdifferential (dotPairing M) G t₁)
     (h₂ : lam₂ ∈ TauCeti.subdifferential (dotPairing M) G t₂) :
@@ -171,22 +187,29 @@ variable {n N M : Type*} [Fintype n] [Fintype N]
 /-- Unconstrained composite objective $\frac{\mu}{2}\|A x - b\|_2^2 + G(L x)$. -/
 def admmCompositeObj (x : N → ℝ) : EReal :=
   (((μ / 2) * vecL2NormSq (A *ᵥ x - b) : ℝ) : EReal) + G (L *ᵥ x)
+
 theorem admmCompositeObj_def (x : N → ℝ) : admmCompositeObj A L b G μ x =
     (((μ / 2) * vecL2NormSq (A *ᵥ x - b) : ℝ) : EReal) + G (L *ᵥ x) := rfl
+
 /-- Variable-splitting objective $\frac{\mu}{2}\|A x - b\|_2^2 + G(t)$. -/
 def admmSplitObj (x : N → ℝ) (t : M → ℝ) : EReal :=
   (((μ / 2) * vecL2NormSq (A *ᵥ x - b) : ℝ) : EReal) + G t
+
 theorem admmSplitObj_def (x : N → ℝ) (t : M → ℝ) : admmSplitObj A b G μ x t =
     (((μ / 2) * vecL2NormSq (A *ᵥ x - b) : ℝ) : EReal) + G t := rfl
+
 /-- Evaluating `admmSplitObj` along `t = L *ᵥ x` recovers `admmCompositeObj`. -/
 @[simp, grind =] theorem admmSplitObj_mulVec (x : N → ℝ) :
     admmSplitObj A b G μ x (L *ᵥ x) = admmCompositeObj A L b G μ x := rfl
+
 /-- Constrained optimality for $\min \{\frac{\mu}{2}\|A x - b\|_2^2 + G(t)\}$ s.t. $t = L x$. -/
 def IsSplitConstrainedMin (x : N → ℝ) (t : M → ℝ) : Prop :=
   t = L *ᵥ x ∧ ∀ x' t', t' = L *ᵥ x' → admmSplitObj A b G μ x t ≤ admmSplitObj A b G μ x' t'
+
 theorem isSplitConstrainedMin_def (x : N → ℝ) (t : M → ℝ) : IsSplitConstrainedMin A L b G μ x t ↔
     t = L *ᵥ x ∧ ∀ x' t', t' = L *ᵥ x' → admmSplitObj A b G μ x t ≤ admmSplitObj A b G μ x' t' :=
   Iff.rfl
+
 /-- Exact equivalence between variable-splitting optimality and composite optimality. -/
 @[simp, grind =] theorem isSplitConstrainedMin_iff (x : N → ℝ) (t : M → ℝ) :
     IsSplitConstrainedMin A L b G μ x t ↔
@@ -194,9 +217,11 @@ theorem isSplitConstrainedMin_def (x : N → ℝ) (t : M → ℝ) : IsSplitConst
   ⟨fun h ↦ ⟨h.1, fun x' ↦ by simpa only [h.1, admmSplitObj_mulVec] using h.2 x' (L *ᵥ x') rfl⟩,
     fun ⟨ht, h⟩ ↦ ⟨ht, fun x' t' ht' ↦ by
       rw [ht, ht', admmSplitObj_mulVec, admmSplitObj_mulVec]; exact h x'⟩⟩
+
 theorem IsSplitConstrainedMin.eq_mulVec {A : Matrix n N ℝ} {L : Matrix M N ℝ} {b : n → ℝ}
     {G : (M → ℝ) → EReal} {μ : ℝ} {x : N → ℝ} {t : M → ℝ}
     (h : IsSplitConstrainedMin A L b G μ x t) : t = L *ᵥ x := h.1
+
 theorem IsSplitConstrainedMin.le_splitObj {A : Matrix n N ℝ} {L : Matrix M N ℝ} {b : n → ℝ}
     {G : (M → ℝ) → EReal} {μ : ℝ} {x : N → ℝ} {t : M → ℝ}
     (h : IsSplitConstrainedMin A L b G μ x t) {x' : N → ℝ} {t' : M → ℝ} (ht' : t' = L *ᵥ x') :
@@ -207,35 +232,43 @@ variable [Fintype M] (β : ℝ)
 def augLagrangian (x : N → ℝ) (t lam : M → ℝ) : EReal :=
   (((μ / 2) * vecL2NormSq (A *ᵥ x - b) - dotProduct lam (t - L *ᵥ x) +
       (β / 2) * vecL2NormSq (t - L *ᵥ x) : ℝ) : EReal) + G t
+
 theorem augLagrangian_def (x : N → ℝ) (t lam : M → ℝ) : augLagrangian A L b G μ β x t lam =
     (((μ / 2) * vecL2NormSq (A *ᵥ x - b) - dotProduct lam (t - L *ᵥ x) +
       (β / 2) * vecL2NormSq (t - L *ᵥ x) : ℝ) : EReal) + G t := rfl
+
 theorem augLagrangian_ne_top_iff (x : N → ℝ) (t lam : M → ℝ) :
     augLagrangian A L b G μ β x t lam ≠ ⊤ ↔ G t ≠ ⊤ := by
   rw [augLagrangian_def]; induction G t using EReal.rec <;> simp [← EReal.coe_add]
+
 theorem augLagrangian_ne_bot_iff (x : N → ℝ) (t lam : M → ℝ) :
     augLagrangian A L b G μ β x t lam ≠ ⊥ ↔ G t ≠ ⊥ := by
   rw [augLagrangian_def]; induction G t using EReal.rec <;> simp [← EReal.coe_add]
+
 /-- Along `t = L *ᵥ x`, `augLagrangian` equals `admmSplitObj`. -/
 theorem augLagrangian_of_eq_mulVec {x : N → ℝ} {t : M → ℝ} (ht : t = L *ᵥ x) (lam : M → ℝ) :
     augLagrangian A L b G μ β x t lam = admmSplitObj A b G μ x t := by
   rw [augLagrangian_def, ht, sub_self, dotProduct_zero, vecL2NormSq_zero, mul_zero, sub_zero,
     add_zero, admmSplitObj_def]
+
 /-- Evaluating `augLagrangian` at `t = L *ᵥ x` recovers `admmCompositeObj`. -/
 @[simp, grind =] theorem augLagrangian_mulVec (x : N → ℝ) (lam : M → ℝ) :
     augLagrangian A L b G μ β x (L *ᵥ x) lam = admmCompositeObj A L b G μ x := by
   rw [augLagrangian_of_eq_mulVec A L b G μ β rfl lam, admmSplitObj_mulVec]
+
 /-- Saddle-point predicate for `augLagrangian`: finite value, dual maximality, primal minimality. -/
 def IsAugLagSaddlePoint (x : N → ℝ) (t lam : M → ℝ) : Prop :=
   augLagrangian A L b G μ β x t lam ≠ ⊥ ∧ augLagrangian A L b G μ β x t lam ≠ ⊤ ∧
     (∀ lam', augLagrangian A L b G μ β x t lam' ≤ augLagrangian A L b G μ β x t lam) ∧
     (∀ x' t', augLagrangian A L b G μ β x t lam ≤ augLagrangian A L b G μ β x' t' lam)
+
 theorem isAugLagSaddlePoint_def (x : N → ℝ) (t lam : M → ℝ) :
     IsAugLagSaddlePoint A L b G μ β x t lam ↔
       augLagrangian A L b G μ β x t lam ≠ ⊥ ∧ augLagrangian A L b G μ β x t lam ≠ ⊤ ∧
         (∀ lam', augLagrangian A L b G μ β x t lam' ≤ augLagrangian A L b G μ β x t lam) ∧
         (∀ x' t', augLagrangian A L b G μ β x t lam ≤ augLagrangian A L b G μ β x' t' lam) :=
   Iff.rfl
+
 theorem isAugLagSaddlePoint_iff (x : N → ℝ) (t lam : M → ℝ) :
     IsAugLagSaddlePoint A L b G μ β x t lam ↔ G t ≠ ⊥ ∧ G t ≠ ⊤ ∧
       (∀ lam', augLagrangian A L b G μ β x t lam' ≤ augLagrangian A L b G μ β x t lam) ∧
@@ -252,13 +285,17 @@ section Projections
 variable {x : N → ℝ} {t lam : M → ℝ}
 theorem IsAugLagSaddlePoint.apply_ne_bot (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     G t ≠ ⊥ := (augLagrangian_ne_bot_iff A L b G μ β x t lam).mp h.1
+
 theorem IsAugLagSaddlePoint.apply_ne_top (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     G t ≠ ⊤ := (augLagrangian_ne_top_iff A L b G μ β x t lam).mp h.2.1
+
 theorem IsAugLagSaddlePoint.dual_le (h : IsAugLagSaddlePoint A L b G μ β x t lam) (lam' : M → ℝ) :
     augLagrangian A L b G μ β x t lam' ≤ augLagrangian A L b G μ β x t lam := h.2.2.1 lam'
+
 theorem IsAugLagSaddlePoint.le_primal (h : IsAugLagSaddlePoint A L b G μ β x t lam) (x' : N → ℝ)
     (t' : M → ℝ) : augLagrangian A L b G μ β x t lam ≤ augLagrangian A L b G μ β x' t' lam :=
   h.2.2.2 x' t'
+
 /-- Dual maximality at any Augmented Lagrangian saddle point forces feasibility `t = L *ᵥ x`. -/
 theorem IsAugLagSaddlePoint.eq_mulVec (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     t = L *ᵥ x := by
@@ -269,21 +306,25 @@ theorem IsAugLagSaddlePoint.eq_mulVec (h : IsAugLagSaddlePoint A L b G μ β x t
       rw [sub_dotProduct, vecL2NormSq_eq_dot]] at hle
   exact sub_eq_zero.mp (vecL2NormSq_eq_zero_iff.mp
     (le_antisymm (by linarith) (vecL2NormSq_nonneg r)))
+
 /-- At any saddle point, `augLagrangian` equals `admmCompositeObj`. -/
 theorem IsAugLagSaddlePoint.augLagrangian_eq_admmCompositeObj
     (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     augLagrangian A L b G μ β x t lam = admmCompositeObj A L b G μ x := by
   rw [h.eq_mulVec, augLagrangian_mulVec]
+
 /-- Every saddle point yields a constrained global minimizer of the variable-splitting problem. -/
 theorem IsAugLagSaddlePoint.isSplitConstrainedMin (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     IsSplitConstrainedMin A L b G μ x t :=
   ⟨h.eq_mulVec, fun x' t' ht' ↦ by
     rw [← augLagrangian_of_eq_mulVec A L b G μ β h.eq_mulVec lam,
       ← augLagrangian_of_eq_mulVec A L b G μ β ht' lam]; exact h.le_primal x' t'⟩
+
 /-- At any saddle point `(x, t, lam)`, `x` globally minimizes `admmCompositeObj`. -/
 theorem IsAugLagSaddlePoint.admmCompositeObj_le (h : IsAugLagSaddlePoint A L b G μ β x t lam)
     (x' : N → ℝ) : admmCompositeObj A L b G μ x ≤ admmCompositeObj A L b G μ x' :=
   ((isSplitConstrainedMin_iff A L b G μ x t).mp h.isSplitConstrainedMin).2 x'
+
 /-- First-order normal equation at any saddle point: $\mu A^\top (A x - b) + L^\top \lambda = 0$. -/
 theorem IsAugLagSaddlePoint.normal_eq (h : IsAugLagSaddlePoint A L b G μ β x t lam) :
     μ • (Aᵀ *ᵥ (A *ᵥ x - b)) + Lᵀ *ᵥ lam = 0 := by
@@ -297,6 +338,7 @@ theorem IsAugLagSaddlePoint.normal_eq (h : IsAugLagSaddlePoint A L b G μ β x t
     vecL2NormSq_neg, vecL2NormSq_smul, dotProduct_neg, dotProduct_smul, smul_eq_mul,
     ← dot_transpose_mulVec L] at hle
   linarith
+
 /-- Subgradient inclusion $\lambda \in \partial G(t)$ at any saddle point. -/
 theorem IsAugLagSaddlePoint.mem_subdifferential (hbot : ∀ z, G z ≠ ⊥)
     (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2})
@@ -332,6 +374,7 @@ theorem IsAugLagSaddlePoint.mem_subdifferential (hbot : ∀ z, G z ≠ ⊥)
   have hθC : θ * C ≤ δ / 2 :=
     (mul_le_mul_of_nonneg_right (min_le_right _ _) hC.le).trans_eq (by field_simp [hC.ne'])
   linarith
+
 /-- Sufficiency of the KKT conditions for `IsAugLagSaddlePoint` when `0 ≤ μ` and `0 ≤ β`. -/
 theorem isAugLagSaddlePoint_of_kkt (hμ : 0 ≤ μ) (hβ : 0 ≤ β) (hfeas : t = L *ᵥ x)
     (hnorm : μ • (Aᵀ *ᵥ (A *ᵥ x - b)) + Lᵀ *ᵥ lam = 0)
@@ -373,6 +416,7 @@ theorem isAugLagSaddlePoint_iff_kkt (hbot : ∀ z, G z ≠ ⊥)
         lam ∈ TauCeti.subdifferential (dotPairing M) G t :=
   ⟨fun h ↦ ⟨h.eq_mulVec, h.normal_eq, h.mem_subdifferential hbot hconv⟩,
     fun ⟨hfeas, hnorm, hsub⟩ ↦ isAugLagSaddlePoint_of_kkt hμ hβ hfeas hnorm hsub⟩
+
 /-- **Saddle-point existence under Rockafellar's continuity qualification**. -/
 theorem exists_isAugLagSaddlePoint_of_bounded_nhds (hbot : ∀ y, G y ≠ ⊥)
     (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2})
@@ -436,6 +480,7 @@ theorem exists_isAugLagSaddlePoint_of_bounded_nhds (hbot : ∀ y, G y ≠ ⊥)
     rw [hyDual_eq, mulVec_smul, dotProduct_smul, smul_eq_mul, ← dot_transpose_mulVec] at h0
     linarith
   exact ⟨lamStar, isAugLagSaddlePoint_of_kkt hμ hβ rfl hnorm hsub_lam⟩
+
 /-- **Saddle-point existence for finite-valued convex `G`**. -/
 theorem exists_isAugLagSaddlePoint (hbot : ∀ z, G z ≠ ⊥) (htop : ∀ z, G z ≠ ⊤)
     (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2}) (hμ : 0 ≤ μ) (hβ : 0 ≤ β)
@@ -459,20 +504,27 @@ end SaddlePointTheory
 section AdmmAuxDefs
 /-- Auxiliary vector $v(t, \lambda) = t - \beta^{-1} \lambda$ for the ADMM $x$-subproblem. -/
 def admmAuxV {M : Type*} (β : ℝ) (t lam : M → ℝ) : M → ℝ := t - β⁻¹ • lam
+
 theorem admmAuxV_def {M : Type*} (β : ℝ) (t lam : M → ℝ) : admmAuxV β t lam = t - β⁻¹ • lam := rfl
+
 @[simp, grind =] theorem admmAuxV_apply {M : Type*} (β : ℝ) (t lam : M → ℝ) (i : M) :
     admmAuxV β t lam i = t i - β⁻¹ * lam i := rfl
 section AuxQ
 variable {N M : Type*} [Fintype N] (L : Matrix M N ℝ) (β : ℝ)
 /-- Auxiliary proximal query $q(x, \lambda) = L x + \beta^{-1} \lambda$. -/
 def admmAuxQ (x : N → ℝ) (lam : M → ℝ) : M → ℝ := L *ᵥ x + β⁻¹ • lam
+
 theorem admmAuxQ_def (x : N → ℝ) (lam : M → ℝ) : admmAuxQ L β x lam = L *ᵥ x + β⁻¹ • lam := rfl
+
 @[simp, grind =] theorem admmAuxQ_apply (x : N → ℝ) (lam : M → ℝ) (i : M) :
     admmAuxQ L β x lam i = (L *ᵥ x) i + β⁻¹ * lam i := rfl
+
 /-- ADMM dual multiplier update $\lambda' = \lambda - \beta (t' - L x')$. -/
 def admmStepLam (x' : N → ℝ) (t' lam : M → ℝ) : M → ℝ := lam - β • (t' - L *ᵥ x')
+
 theorem admmStepLam_def (x' : N → ℝ) (t' lam : M → ℝ) :
     admmStepLam L β x' t' lam = lam - β • (t' - L *ᵥ x') := rfl
+
 @[simp, grind =] theorem admmStepLam_apply (x' : N → ℝ) (t' lam : M → ℝ) (i : M) :
     admmStepLam L β x' t' lam i = lam i - β * (t' i - (L *ᵥ x') i) := rfl
 end AuxQ
@@ -480,7 +532,9 @@ section XNormal
 variable {n N M : Type*} [Fintype n] [Fintype M] (A : Matrix n N ℝ) (L : Matrix M N ℝ) (μ β : ℝ)
 /-- Normal-equation matrix $\mu A^\top A + \beta L^\top L$ for the ADMM $x$-subproblem. -/
 def admmXNormal : Matrix N N ℝ := μ • (Aᵀ * A) + β • (Lᵀ * L)
+
 theorem admmXNormal_def : admmXNormal A L μ β = μ • (Aᵀ * A) + β • (Lᵀ * L) := rfl
+
 /-- `admmXNormal A L μ β` is symmetric (`IsHermitian` over `ℝ`). -/
 theorem admmXNormal_isHermitian : (admmXNormal A L μ β).IsHermitian := by
   rw [admmXNormal_def, IsHermitian, conjTranspose_add, conjTranspose_eq_transpose_of_trivial,
@@ -498,6 +552,7 @@ private lemma dot_admmXNormal_mulVec (A : Matrix n N ℝ) (L : Matrix M N ℝ) (
     dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mulVec_mulVec, ← mulVec_mulVec,
     dotProduct_comm x, dot_transpose_mulVec, vecL2NormSq_eq_dot, dotProduct_comm x,
     dot_transpose_mulVec, vecL2NormSq_eq_dot]
+
 /-- `admmXNormal A L μ β` is positive definite when `0 < μ`, `0 < β`, $\ker A \cap \ker L = 0$. -/
 theorem admmXNormal_posDef {A : Matrix n N ℝ} {L : Matrix M N ℝ}
     (hker : ∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0) {μ β : ℝ} (hμ : 0 < μ) (hβ : 0 < β) :
@@ -510,15 +565,18 @@ theorem admmXNormal_posDef {A : Matrix n N ℝ} {L : Matrix M N ℝ}
       (Ne.symm (mt vecL2NormSq_eq_zero_iff.mp fun hL ↦ hx (hker x hA hL))))
   · linarith [mul_pos hμ (lt_of_le_of_ne (vecL2NormSq_nonneg _)
       (Ne.symm (mt vecL2NormSq_eq_zero_iff.mp hA))), mul_nonneg hβ.le (vecL2NormSq_nonneg (L *ᵥ x))]
+
 /-- Closed-form ADMM $x$-update solving $(\mu A^\top A + \beta L^\top L) x' = \mu A^\top b +
 \beta L^\top (t - \beta^{-1} \lambda)$. -/
 def admmStepX (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ) (μ β : ℝ)
     (t lam : M → ℝ) : N → ℝ := by
   classical exact (admmXNormal A L μ β)⁻¹ *ᵥ (μ • (Aᵀ *ᵥ b) + β • (Lᵀ *ᵥ admmAuxV β t lam))
+
 theorem admmStepX_def [DecidableEq N] (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ)
     (μ β : ℝ) (t lam : M → ℝ) : admmStepX A L b μ β t lam =
       (admmXNormal A L μ β)⁻¹ *ᵥ (μ • (Aᵀ *ᵥ b) + β • (Lᵀ *ᵥ admmAuxV β t lam)) := by
   unfold admmStepX; congr!
+
 /-- `admmStepX` satisfies the normal equation whenever $\ker A \cap \ker L = 0$, `0 < μ, β`. -/
 theorem admmXNormal_mulVec_admmStepX {A : Matrix n N ℝ} {L : Matrix M N ℝ}
     (hker : ∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0) (b : n → ℝ)
@@ -528,6 +586,7 @@ theorem admmXNormal_mulVec_admmStepX {A : Matrix n N ℝ} {L : Matrix M N ℝ}
   classical
   have hu := (isUnit_iff_isUnit_det _).mp (admmXNormal_posDef hker hμ hβ).isUnit
   rw [admmStepX_def, mulVec_mulVec, mul_nonsing_inv _ hu, one_mulVec]
+
 /-- Completion-of-squares identity for the ADMM $x$-subproblem (`β ≠ 0`). -/
 theorem augLagrangian_eq_x_quad_add (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ)
     (G : (M → ℝ) → EReal) (μ : ℝ) {β : ℝ} (hβ : β ≠ 0) (x : N → ℝ) (t lam : M → ℝ) :
@@ -537,6 +596,7 @@ theorem augLagrangian_eq_x_quad_add (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b
   rw [augLagrangian_def]; congr 2; have hcs := complete_square_dot hβ (t - L *ᵥ x) lam
   rw [show t - L *ᵥ x - β⁻¹ • lam = -(L *ᵥ x - admmAuxV β t lam) by rw [admmAuxV_def]; abel,
     vecL2NormSq_neg] at hcs; linarith
+
 /-- Exact optimality characterization for the ADMM $x$-subproblem. -/
 theorem isMin_augLagrangian_x_iff_eq_admmStepX {A : Matrix n N ℝ} {L : Matrix M N ℝ}
     (hker : ∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0) (b : n → ℝ) {G : (M → ℝ) → EReal}
@@ -580,13 +640,16 @@ theorem isMin_augLagrangian_x_iff_eq_admmStepX {A : Matrix n N ℝ} {L : Matrix 
     by_cases hx : x = xStar
     · simp [hx]
     · simpa only [star_trivial] using (hpos.dotProduct_mulVec_pos (sub_ne_zero.mpr hx)).le
+
 /-- ADMM $t$-update via `TauCeti.proximalMap` at step `Real.toNNReal β⁻¹`. -/
 def admmStepT (L : Matrix M N ℝ) (G : (M → ℝ) → EReal) (β : ℝ) (x' : N → ℝ) (lam : M → ℝ) :
     M → ℝ := (TauCeti.proximalMap (fun z : EuclideanSpace ℝ M ↦ G z.ofLp)
       (Real.toNNReal β⁻¹) (WithLp.toLp 2 (admmAuxQ L β x' lam))).ofLp
+
 theorem admmStepT_def (L : Matrix M N ℝ) (G : (M → ℝ) → EReal) (β : ℝ) (x' : N → ℝ) (lam : M → ℝ) :
     admmStepT L G β x' lam = (TauCeti.proximalMap (fun z : EuclideanSpace ℝ M ↦ G z.ofLp)
       (Real.toNNReal β⁻¹) (WithLp.toLp 2 (admmAuxQ L β x' lam))).ofLp := rfl
+
 /-- Completion-of-squares identity for the ADMM $t$-subproblem (`β ≠ 0`). -/
 theorem augLagrangian_eq_t_prox_add (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ)
     (G : (M → ℝ) → EReal) (μ : ℝ) {β : ℝ} (hβ : β ≠ 0) (x' : N → ℝ) (t lam : M → ℝ) :
@@ -602,6 +665,7 @@ theorem augLagrangian_eq_t_prox_add (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b
   rw [show (μ / 2) * vecL2NormSq (A *ᵥ x' - b) - dotProduct lam (t - L *ᵥ x') +
       (β / 2) * vecL2NormSq (t - L *ᵥ x') = (β / 2) * vecL2NormSq (t - admmAuxQ L β x' lam) +
       ((μ / 2) * vecL2NormSq (A *ᵥ x' - b) - (1 / (2 * β)) * vecL2NormSq lam) by linarith, hadd]
+
 /-- `admmStepT` lies in the effective domain of `G`. -/
 theorem admmStepT_ne_top (L : Matrix M N ℝ) {G : (M → ℝ) → EReal} (hprop : TauCeti.IsProper G)
     (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2}) (hlsc : LowerSemicontinuous G)
@@ -609,6 +673,7 @@ theorem admmStepT_ne_top (L : Matrix M N ℝ) {G : (M → ℝ) → EReal} (hprop
   TauCeti.apply_proximalMap_ne_top (isProper_euclidLift hprop) (convex_epigraph_euclidLift hconv)
     (lsc_euclidLift hlsc) (Real.toNNReal_pos.mpr (inv_pos.mpr hβ))
     (WithLp.toLp 2 (admmAuxQ L β x' lam))
+
 /-- Exact global optimality characterization for the ADMM $t$-subproblem. -/
 theorem isMin_augLagrangian_t_iff_eq_admmStepT (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ)
     {G : (M → ℝ) → EReal} (hprop : TauCeti.IsProper G)
@@ -647,6 +712,7 @@ theorem isMin_augLagrangian_t_iff_eq_admmStepT (A : Matrix n N ℝ) (L : Matrix 
     ← TauCeti.eq_proximalMap_iff_mem_moreauYosidaResolvent (isProper_euclidLift hprop)
       (convex_epigraph_euclidLift hconv) (lsc_euclidLift hlsc) hτ]
   exact ⟨fun heq ↦ by rw [admmStepT_def, ← heq], fun heq ↦ by rw [heq, admmStepT_def]⟩
+
 /-- After every $t$- and $\lambda$-update with `0 < β`, the multiplier lies in `∂G(t')`. -/
 theorem admmStepLam_mem_subdifferential (L : Matrix M N ℝ) {G : (M → ℝ) → EReal}
     (hprop : TauCeti.IsProper G) (hconv : Convex ℝ {p : (M → ℝ) × ℝ | G p.1 ≤ p.2})
@@ -676,14 +742,18 @@ variable (A : Matrix n N ℝ) (L : Matrix M N ℝ) (b : n → ℝ) (G : (M → �
 def admmStep : (N → ℝ) × (M → ℝ) × (M → ℝ) :=
   let x' := admmStepX A L b μ β s.2.1 s.2.2; let t' := admmStepT L G β x' s.2.2
   (x', t', admmStepLam L β x' t' s.2.2)
+
 theorem admmStep_def : admmStep A L b G μ β s =
     (admmStepX A L b μ β s.2.1 s.2.2, admmStepT L G β (admmStepX A L b μ β s.2.1 s.2.2) s.2.2,
       admmStepLam L β (admmStepX A L b μ β s.2.1 s.2.2)
         (admmStepT L G β (admmStepX A L b μ β s.2.1 s.2.2) s.2.2) s.2.2) := rfl
+
 @[simp, grind =] theorem admmStep_fst :
     (admmStep A L b G μ β s).1 = admmStepX A L b μ β s.2.1 s.2.2 := rfl
+
 theorem admmStep_snd_fst :
     (admmStep A L b G μ β s).2.1 = admmStepT L G β (admmStep A L b G μ β s).1 s.2.2 := rfl
+
 theorem admmStep_snd_snd : (admmStep A L b G μ β s).2.2 =
     admmStepLam L β (admmStep A L b G μ β s).1 (admmStep A L b G μ β s).2.1 s.2.2 := rfl
 end StepOp
@@ -695,6 +765,7 @@ theorem admmStep_lam_mem_subdifferential (A : Matrix n N ℝ) (L : Matrix M N �
     (admmStep A L b G μ β s).2.2 ∈
       TauCeti.subdifferential (dotPairing M) G (admmStep A L b G μ β s).2.1 :=
   admmStepLam_mem_subdifferential L hprop hconv hlsc hβ _ _
+
 /-- Post-step normal-equation residual:
 $\mu A^\top (A x' - b) + L^\top \lambda' = \beta L^\top (t - t')$. -/
 theorem admmStep_normal_residual_eq {A : Matrix n N ℝ} {L : Matrix M N ℝ}
@@ -741,6 +812,7 @@ theorem admmStep_eq_self_iff_isAugLagSaddlePoint (b : n → ℝ) (s : (N → ℝ
     have hlam : (admmStep A L b G μ β s).2.2 = s.2.2 := by
       rw [admmStep_snd_snd, hx, ht, admmStepLam_def, hsp.eq_mulVec, sub_self, smul_zero, sub_zero]
     exact Prod.ext hx (Prod.ext ht hlam)
+
 /-- Any fixed point of `admmStep` yields a global minimizer of `admmCompositeObj`. -/
 theorem admmCompositeObj_le_of_admmStep_eq_self {b : n → ℝ} {s : (N → ℝ) × (M → ℝ) × (M → ℝ)}
     (hfp : admmStep A L b G μ β s = s) (x : N → ℝ) :
@@ -757,14 +829,17 @@ variable {M : Type*} [Fintype M]
 /-- Scaled ADMM Lyapunov energy $\beta^{-1}\|\lambda - \lambda^*\|_2^2 + \beta\|t - t^*\|_2^2$. -/
 def admmLyapunov (β : ℝ) (tStar lamStar t lam : M → ℝ) : ℝ :=
   β⁻¹ * vecL2NormSq (lam - lamStar) + β * vecL2NormSq (t - tStar)
+
 theorem admmLyapunov_def (β : ℝ) (tStar lamStar t lam : M → ℝ) :
     admmLyapunov β tStar lamStar t lam =
       β⁻¹ * vecL2NormSq (lam - lamStar) + β * vecL2NormSq (t - tStar) := rfl
+
 /-- Nonnegativity of `admmLyapunov` when `0 ≤ β`. -/
 theorem admmLyapunov_nonneg {β : ℝ} (hβ : 0 ≤ β) (tStar lamStar t lam : M → ℝ) :
     0 ≤ admmLyapunov β tStar lamStar t lam :=
   add_nonneg (mul_nonneg (inv_nonneg.mpr hβ) (vecL2NormSq_nonneg _))
     (mul_nonneg hβ (vecL2NormSq_nonneg _))
+
 /-- Positive-definiteness of `admmLyapunov` when `0 < β`. -/
 theorem admmLyapunov_eq_zero_iff {β : ℝ} (hβ : 0 < β) (tStar lamStar t lam : M → ℝ) :
     admmLyapunov β tStar lamStar t lam = 0 ↔ t = tStar ∧ lam = lamStar := by
@@ -829,6 +904,7 @@ private lemma admmLyapunov_diff_ineq (s : (N → ℝ) × (M → ℝ) × (M → �
   rw [admmLyapunov_def, admmLyapunov_def, show vecL2NormSq (s'.2.1 - L *ᵥ s'.1) = vecL2NormSq r' by
     rw [← vecL2NormSq_neg (s'.2.1 - L *ᵥ s'.1), neg_sub], hlam_sq, ht_sq]
   linarith only [hmono, hx_inner, hr_split, ht_cross]
+
 /-- One-step ADMM Fejér monotonicity inequality valid from any initial primal–dual triple. -/
 theorem admmLyapunov_admmStep_add_le (s : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     admmLyapunov β tStar lamStar (admmStep A L b G μ β s).2.1 (admmStep A L b G μ β s).2.2 +
@@ -842,6 +918,7 @@ theorem admmLyapunov_admmStep_add_le (s : (N → ℝ) × (M → ℝ) × (M → �
     by rw [show L *ᵥ s'.1 - s.2.1 = (s'.2.1 - s.2.1) + (L *ᵥ s'.1 - s'.2.1) by abel,
          vecL2NormSq_add, ← vecL2NormSq_neg (L *ᵥ s'.1 - s'.2.1), neg_sub]; ring
   linarith only [hbase, hβcomb]
+
 private lemma admmLyapunov_step_le (s : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     admmLyapunov β tStar lamStar (admmStep A L b G μ β s).2.1 (admmStep A L b G μ β s).2.2 ≤
       admmLyapunov β tStar lamStar s.2.1 s.2.2 := by
@@ -849,6 +926,7 @@ private lemma admmLyapunov_step_le (s : (N → ℝ) × (M → ℝ) × (M → ℝ
     mul_nonneg (show 0 ≤ 2 * μ by positivity)
       (vecL2NormSq_nonneg (A *ᵥ ((admmStep A L b G μ β s).1 - xStar))),
     mul_nonneg hβ.le (vecL2NormSq_nonneg (L *ᵥ (admmStep A L b G μ β s).1 - s.2.1))]
+
 /-- **Fundamental ADMM Fejér contraction inequality** when `s.2.2 ∈ ∂G(s.2.1)`. -/
 theorem admmLyapunov_admmStep_add_residuals_le {s : (N → ℝ) × (M → ℝ) × (M → ℝ)}
     (hsub : s.2.2 ∈ TauCeti.subdifferential (dotPairing M) G s.2.1) :
@@ -866,6 +944,7 @@ theorem admmLyapunov_admmStep_add_residuals_le {s : (N → ℝ) × (M → ℝ) �
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring,
     smul_dotProduct, smul_eq_mul, dotProduct_comm] at hmono
   linarith only [hbase, hmono]
+
 /-- Monotonicity (`Antitone`) of the ADMM Lyapunov energy along iterates. -/
 theorem antitone_admmLyapunov_iterate (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Antitone (fun k : ℕ ↦ admmLyapunov β tStar lamStar
@@ -873,6 +952,7 @@ theorem antitone_admmLyapunov_iterate (s₀ : (N → ℝ) × (M → ℝ) × (M �
   antitone_nat_of_succ_le fun k ↦ by
     rw [Function.iterate_succ_apply']
     exact admmLyapunov_step_le hker hprop hconv hlsc hμ hβ hsp _
+
 /-- Telescoping partial-sum bound for squared primal and dual residuals over horizon `K`. -/
 theorem sum_admmStep_residuals_le (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) (K : ℕ) :
     (∑ k ∈ Finset.range K,
@@ -893,6 +973,7 @@ theorem sum_admmStep_residuals_le (s₀ : (N → ℝ) × (M → ℝ) × (M → �
   rw [← Function.iterate_succ_apply' (admmStep A L b G μ β) (k + 1) s₀] at hs
   rw [mul_add]; linarith only [hs, mul_nonneg (show 0 ≤ 2 * μ by positivity)
     (vecL2NormSq_nonneg (A *ᵥ (((admmStep A L b G μ β)^[k + 2] s₀).1 - xStar)))]
+
 /-- Summability of shifted squared primal and dual residuals from step `k + 2`. -/
 theorem summable_admmStep_residuals (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Summable (fun k : ℕ ↦ vecL2NormSq (((admmStep A L b G μ β)^[k + 2] s₀).2.1 -
@@ -900,12 +981,14 @@ theorem summable_admmStep_residuals (s₀ : (N → ℝ) × (M → ℝ) × (M →
       (((admmStep A L b G μ β)^[k + 2] s₀).2.1 - ((admmStep A L b G μ β)^[k + 1] s₀).2.1)) :=
   summable_of_sum_range_le (fun _ ↦ add_nonneg (vecL2NormSq_nonneg _) (vecL2NormSq_nonneg _))
     (sum_admmStep_residuals_le hker hprop hconv hlsc hμ hβ hsp s₀)
+
 /-- Summability of squared primal and dual residuals indexed from step `k + 1`. -/
 theorem summable_admmStep_residuals_succ (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Summable (fun k : ℕ ↦ vecL2NormSq (((admmStep A L b G μ β)^[k + 1] s₀).2.1 -
       L *ᵥ ((admmStep A L b G μ β)^[k + 1] s₀).1) + vecL2NormSq
       (((admmStep A L b G μ β)^[k + 1] s₀).2.1 - ((admmStep A L b G μ β)^[k] s₀).2.1)) :=
   (summable_nat_add_iff 1).mp (summable_admmStep_residuals hker hprop hconv hlsc hμ hβ hsp s₀)
+
 /-- Convergence of squared primal feasibility residual $\|t^{(k+1)} - L x^{(k+1)}\|_2^2 \to 0$. -/
 theorem tendsto_admmStep_primal_residual_zero (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Tendsto (fun k : ℕ ↦ vecL2NormSq (((admmStep A L b G μ β)^[k + 1] s₀).2.1 -
@@ -913,6 +996,7 @@ theorem tendsto_admmStep_primal_residual_zero (s₀ : (N → ℝ) × (M → ℝ)
   squeeze_zero (fun _ ↦ vecL2NormSq_nonneg _)
     (fun _ ↦ le_add_of_nonneg_right (vecL2NormSq_nonneg _))
     (summable_admmStep_residuals_succ hker hprop hconv hlsc hμ hβ hsp s₀).tendsto_atTop_zero
+
 /-- Convergence of squared dual step residual $\|t^{(k+1)} - t^{(k)}\|_2^2 \to 0$. -/
 theorem tendsto_admmStep_dual_step_zero (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Tendsto (fun k : ℕ ↦ vecL2NormSq (((admmStep A L b G μ β)^[k + 1] s₀).2.1 -
@@ -920,6 +1004,7 @@ theorem tendsto_admmStep_dual_step_zero (s₀ : (N → ℝ) × (M → ℝ) × (M
   squeeze_zero (fun _ ↦ vecL2NormSq_nonneg _)
     (fun _ ↦ le_add_of_nonneg_left (vecL2NormSq_nonneg _))
     (summable_admmStep_residuals_succ hker hprop hconv hlsc hμ hβ hsp s₀).tendsto_atTop_zero
+
 /-- Convergence of squared fidelity discrepancy $\|A (x^{(k+1)} - x^*)\|_2^2 \to 0$. -/
 theorem tendsto_admmStep_fidelity_diff_zero (s₀ : (N → ℝ) × (M → ℝ) × (M → ℝ)) :
     Tendsto (fun k : ℕ ↦ vecL2NormSq (A *ᵥ (((admmStep A L b G μ β)^[k + 1] s₀).1 - xStar)))
@@ -952,12 +1037,14 @@ theorem exists_isSplitConstrainedMin_fin2 :
     ← EReal.coe_add, EReal.coe_le_coe_iff]
   simp only [vecL2NormSq_def, Fin.sum_univ_two, Pi.sub_apply, cons_val_zero, cons_val_one]
   nlinarith [sq_nonneg (x 0 - 1), sq_nonneg (x 1)]
+
 /-- Negative non-tautology witness for `Optimization.IsSplitConstrainedMin` on `Fin 2`. -/
 theorem exists_not_isSplitConstrainedMin_fin2 :
     ∃ (A L : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ) (G : (Fin 2 → ℝ) → EReal)
       (μ : ℝ) (xStar tStar : Fin 2 → ℝ), 0 < μ ∧ ¬ IsSplitConstrainedMin A L b G μ xStar tStar :=
   ⟨1, 1, 0, fun t ↦ ((vecL2NormSq t : ℝ) : EReal), 1, ![1, 0], 0,
     zero_lt_one, fun h ↦ by have := congr_fun h.eq_mulVec 0; simp at this⟩
+
 /-- Non-degenerate positive witness for `Optimization.IsAugLagSaddlePoint` on `Fin 2`. -/
 theorem exists_isAugLagSaddlePoint_fin2 :
     ∃ (A L : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ) (G : (Fin 2 → ℝ) → EReal)
@@ -972,6 +1059,7 @@ theorem exists_isAugLagSaddlePoint_fin2 :
   · rw [TauCeti.mem_subdifferential_coe_iff]; intro t'
     simp only [dotPairing_apply, vecL2NormSq_def, dotProduct, Fin.sum_univ_two, Pi.sub_apply,
       cons_val_zero, cons_val_one]; nlinarith [sq_nonneg (t' 0 - 1), sq_nonneg (t' 1)]
+
 /-- Negative non-tautology witness for `Optimization.IsAugLagSaddlePoint` on `Fin 2`. -/
 theorem exists_not_isAugLagSaddlePoint_fin2 :
     ∃ (A L : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ) (G : (Fin 2 → ℝ) → EReal)

@@ -194,18 +194,27 @@ theorem coneR_eq (b : (derivedPreprojectiveAlgebra k Q)ᵐᵒᵖ) :
     coneR k Q b = (1 : derivedPreprojectiveAlgebra k Q) ⊗ₜ[k] b := rfl
 
 instance : Zero (ConeCarrier k Q) := ⟨⟨0, 0⟩⟩
+
 instance : Add (ConeCarrier k Q) := ⟨fun x y => ⟨x.arr + y.arr, x.vert + y.vert⟩⟩
+
 instance : Neg (ConeCarrier k Q) := ⟨fun x => ⟨-x.arr, -x.vert⟩⟩
+
 instance : Sub (ConeCarrier k Q) := ⟨fun x y => ⟨x.arr - y.arr, x.vert - y.vert⟩⟩
+
 instance : SMul ℕ (ConeCarrier k Q) := ⟨fun n x => ⟨n • x.arr, n • x.vert⟩⟩
+
 instance : SMul ℤ (ConeCarrier k Q) := ⟨fun n x => ⟨n • x.arr, n • x.vert⟩⟩
+
 instance : SMul k (ConeCarrier k Q) := ⟨fun r x => ⟨r • x.arr, r • x.vert⟩⟩
 
 @[simp] theorem ConeCarrier.add_arr (x y : ConeCarrier k Q) : (x + y).arr = x.arr + y.arr := (rfl)
+
 @[simp] theorem ConeCarrier.add_vert (x y : ConeCarrier k Q) : (x + y).vert = x.vert + y.vert :=
   (rfl)
+
 @[simp] theorem ConeCarrier.smul_arr (r : k) (x : ConeCarrier k Q) :
     (r • x).arr = r • x.arr := (rfl)
+
 @[simp] theorem ConeCarrier.smul_vert (r : k) (x : ConeCarrier k Q) :
     (r • x).vert = r • x.vert := (rfl)
 
@@ -550,8 +559,10 @@ section ResNoArrowFintype
 variable (k : Type w) [CommRing k] (Q : Type u) [Quiver.{v} Q] [Fintype Q]
 
 private abbrev gV {Q : Type u} (v : Q) : GinzburgQuiver Q := v
+
 private abbrev gDbl {Q : Type u} [Quiver.{v} Q] {i j : Q} (a : (i ⟶ j) ⊕ (j ⟶ i)) :
     (gV i : GinzburgQuiver Q) ⟶ gV j := GinzburgHom.double a
+
 private abbrev gLoop {Q : Type u} [Quiver.{v} Q] (v : Q) :
     (gV v : GinzburgQuiver Q) ⟶ gV v := GinzburgHom.loop v
 
@@ -593,9 +604,11 @@ def resEquiv :
 @[simp] theorem resEquiv_smul_left (a : derivedPreprojectiveAlgebra k Q)
     (x : derivedPreprojectiveBimoduleRes k Q) :
     resEquiv k Q (a • x) = a • resEquiv k Q x := (rfl)
+
 @[simp] theorem resEquiv_mem_grading_iff (p : ℤ) (x : derivedPreprojectiveBimoduleRes k Q) :
     x ∈ (derivedPreprojectiveBimoduleRes k Q).grading p ↔ resEquiv k Q x ∈ conePiece k Q p :=
   (Iff.rfl)
+
 @[simp] theorem resEquiv_differential (x : derivedPreprojectiveBimoduleRes k Q) :
     resEquiv k Q ((derivedPreprojectiveBimoduleRes k Q).differential x) =
       coneDiff k Q (resEquiv k Q x) := (rfl)
@@ -631,14 +644,19 @@ def resVertHom :
 
 theorem resArrHom_apply (x : derivedPreprojectiveBimoduleRes k Q) :
     resArrHom k Q x = (resEquiv k Q x).arr := (rfl)
+
 theorem resVertHom_apply (x : derivedPreprojectiveBimoduleRes k Q) :
     resVertHom k Q x = (resEquiv k Q x).vert := (rfl)
+
 @[simp] theorem resArrHom_symm (x : ConeCarrier k Q) :
     resArrHom k Q ((resEquiv k Q).symm x) = x.arr := (rfl)
+
 @[simp] theorem resVertHom_symm (x : ConeCarrier k Q) :
     resVertHom k Q ((resEquiv k Q).symm x) = x.vert := (rfl)
+
 @[simp] theorem resArrHom_resVertexGen (v : Q) :
     resArrHom k Q (resVertexGen k Q v) = 0 := (rfl)
+
 @[simp] theorem resVertHom_resVertexGen (v : Q) :
     (resVertHom k Q (resVertexGen k Q v) :
       derivedPreprojectiveAlgebra k Q ⊗[k] (derivedPreprojectiveAlgebra k Q)ᵐᵒᵖ) =
@@ -693,12 +711,15 @@ theorem resVertHom_diff [DecidableEq (GinzburgQuiver Q)]
 @[simp] theorem resArrHom_smul_left (a : derivedPreprojectiveAlgebra k Q)
     (x : derivedPreprojectiveBimoduleRes k Q) :
     resArrHom k Q (a • x) = coneL k Q a • resArrHom k Q x := (rfl)
+
 @[simp] theorem resVertHom_smul_left (a : derivedPreprojectiveAlgebra k Q)
     (x : derivedPreprojectiveBimoduleRes k Q) :
     resVertHom k Q (a • x) = coneV k Q a • resVertHom k Q x := (rfl)
+
 @[simp] theorem resArrHom_smul_right (b : (derivedPreprojectiveAlgebra k Q)ᵐᵒᵖ)
     (x : derivedPreprojectiveBimoduleRes k Q) :
     resArrHom k Q (b • x) = coneR k Q b • resArrHom k Q x := (rfl)
+
 @[simp] theorem resVertHom_smul_right (b : (derivedPreprojectiveAlgebra k Q)ᵐᵒᵖ)
     (x : derivedPreprojectiveBimoduleRes k Q) :
     resVertHom k Q (b • x) = coneR k Q b • resVertHom k Q x := (rfl)

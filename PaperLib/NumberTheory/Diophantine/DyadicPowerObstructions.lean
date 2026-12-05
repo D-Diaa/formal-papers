@@ -711,6 +711,7 @@ private theorem lebesgue_two_adic_contra {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p
 /-! ### Part 2: Eisenstein Integer Helpers for Nagell's Theorems -/
 
 private abbrev eOmega : EisensteinInt := ⟨0, 1⟩
+
 private abbrev eIota : EisensteinInt := ⟨-1, 2⟩
 
 private theorem eisenstein_sum_re {ι : Type*} (s : Finset ι) (f : ι → EisensteinInt) :

@@ -91,7 +91,9 @@ noncomputable def hoffmanY : HoffmanAlgebra := MonoidAlgebra.single (FreeMonoid.
 noncomputable def hoffmanZ (k : ℕ) : HoffmanAlgebra := hoffmanY * hoffmanX ^ (k - 1)
 
 lemma hoffmanX_def : hoffmanX = MonoidAlgebra.single (FreeMonoid.of .x) 1 := rfl
+
 lemma hoffmanY_def : hoffmanY = MonoidAlgebra.single (FreeMonoid.of .y) 1 := rfl
+
 lemma hoffmanZ_def (k : ℕ) : hoffmanZ k = hoffmanY * hoffmanX ^ (k - 1) := rfl
 
 /-- A word $w \in \{x, y\}^*$ lies in $\mathfrak{H}^1$ iff $w = 1$ or $w$ starts with $y$. -/
@@ -123,7 +125,9 @@ lemma isHoffmanZeroWord_imp_one {w : HoffmanWord} (hw : IsHoffmanZeroWord w) :
     IsHoffmanOneWord w := hw.elim Or.inl (fun h ↦ Or.inr h.1)
 
 lemma isHoffmanOneWord_one : IsHoffmanOneWord 1 := Or.inl rfl
+
 lemma isHoffmanZeroWord_one : IsHoffmanZeroWord 1 := Or.inl rfl
+
 lemma isHoffmanOneWord_y_mul (u : HoffmanWord) :
     IsHoffmanOneWord (FreeMonoid.of .y * u) := Or.inr rfl
 
@@ -198,6 +202,7 @@ noncomputable def HoffmanZero : Submodule ℚ HoffmanAlgebra :=
 
 lemma hoffmanOne_def :
     HoffmanOne = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsHoffmanOneWord w} := rfl
+
 lemma hoffmanZero_def :
     HoffmanZero = MonoidAlgebra.supported ℚ ℚ {w : HoffmanWord | IsHoffmanZeroWord w} := rfl
 
@@ -237,6 +242,7 @@ lemma single_mem_hoffmanZero {w : HoffmanWord} (hw : IsHoffmanZeroWord w) (c : �
 
 lemma one_mem_hoffmanOne : (1 : HoffmanAlgebra) ∈ HoffmanOne :=
   single_mem_hoffmanOne isHoffmanOneWord_one 1
+
 lemma one_mem_hoffmanZero : (1 : HoffmanAlgebra) ∈ HoffmanZero :=
   single_mem_hoffmanZero isHoffmanZeroWord_one 1
 
@@ -282,6 +288,7 @@ def hoffmanWordOfIndex : List ℕ → HoffmanWord
   | k :: ks => FreeMonoid.of .y * FreeMonoid.of .x ^ (k - 1) * hoffmanWordOfIndex ks
 
 @[simp] lemma hoffmanWordOfIndex_nil : hoffmanWordOfIndex [] = 1 := rfl
+
 @[simp] lemma hoffmanWordOfIndex_cons (k : ℕ) (ks : List ℕ) :
     hoffmanWordOfIndex (k :: ks) =
       FreeMonoid.of .y * FreeMonoid.of .x ^ (k - 1) * hoffmanWordOfIndex ks := rfl
@@ -519,6 +526,7 @@ def hoffmanOneWordRev (w : HoffmanWord) : HoffmanWord :=
   | .y :: rest => FreeMonoid.of .y * FreeMonoid.ofList rest.reverse
 
 @[simp] lemma hoffmanOneWordRev_one : hoffmanOneWordRev 1 = 1 := rfl
+
 @[simp] lemma hoffmanOneWordRev_y_mul (u : HoffmanWord) :
     hoffmanOneWordRev (FreeMonoid.of .y * u) =
       FreeMonoid.of .y * FreeMonoid.ofList u.toList.reverse := rfl
@@ -727,6 +735,7 @@ lemma wordShuffle_def (u v : HoffmanWord) :
 
 @[simp] lemma wordShuffle_one_left (v : HoffmanWord) : wordShuffle 1 v = [v] := by
   simp [wordShuffle]
+
 @[simp] lemma wordShuffle_one_right (u : HoffmanWord) : wordShuffle u 1 = [u] := by
   simp [wordShuffle]
 

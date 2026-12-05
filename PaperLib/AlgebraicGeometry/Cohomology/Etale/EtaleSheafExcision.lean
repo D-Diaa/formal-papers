@@ -42,21 +42,36 @@ open scoped AlgebraicGeometry.Scheme ZeroObject
 universe u v
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev crH := @CommRingCat.ofHom.{u}
+
 private abbrev oMk := @MorphismProperty.Over.homMk
+
 private abbrev etMk := @Scheme.Etale.mk.{u}
+
 private abbrev ptEt := @Scheme.pointSmallEtale.{u}
+
 private abbrev sbc {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleBaseChange
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback Ab.{u}
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePushforward Ab.{u}
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleAdjunction Ab.{u}
+
 private abbrev sbcP {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleBaseChangeProj f
+
 private abbrev pbI {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleBaseChangeIsoPullback f
+
 private local instance instHasExtSmallEtaleBC (X : Scheme.{u}) : HasExt.{u} (EtSh.{u} X) :=
   inferInstance
+
 private lemma pb_sbc {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) :
     IsPullback ((sbc f).obj V).hom (sbcP f V) f V.hom :=
   IsPullback.of_iso (IsPullback.of_hasPullback f V.hom) (pbI f V).symm (Iso.refl _) (Iso.refl _)
@@ -64,6 +79,7 @@ private lemma pb_sbc {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) :
       (smallEtaleBaseChangeIsoPullback_hom_fst f V)))
     ((comp_id _).trans ((Iso.eq_inv_comp (pbI f V)).mpr
       (smallEtaleBaseChangeIsoPullback_hom_snd f V))) (by simp) (by simp)
+
 private def bcCoy {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω] (f : X ⟶ Y)
     (x : Spec (.of Ω) ⟶ X) : sbc f ⋙ (ptEt x).fiber ≅ (ptEt (x ≫ f)).fiber :=
   NatIso.ofComponents (fun V ↦ Equiv.toIso
@@ -86,6 +102,7 @@ private lemma subsingleton_H_of_iso {X : Scheme.{u}} {F G : EtSh.{u} X} (e : F �
   have : Subsingleton ((Sheaf.functorH X.smallEtaleTopology q).obj G) := h
   (((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv).injective
     |>.subsingleton
+
 private def cokernelMapG_iso_rightDerivedOne {C D : Type*} [Category* C] [Category* D] [Abelian C]
     [Abelian D] [HasInjectiveResolutions C] (G : C ⥤ D) [G.Additive] [PreservesFiniteLimits G]
     {S : ShortComplex C} (hS : S.ShortExact) [Injective S.X₂] :
@@ -104,6 +121,7 @@ private def cokernelMapG_iso_rightDerivedOne {C D : Type*} [Category* C] [Catego
   exact cokernel.mapIso _ _ (Iso.refl _) eKer (hfac.trans (id_comp _).symm) ≪≫
     sc.homologyIsoCokernelLift.symm ≪≫ (HomologicalComplex.homologyIsoSc' aug 0 1 2 (by simp)
     (by simp)).symm ≪≫ ((R.ofShortExact hS).isoRightDerivedObj G 1).symm
+
 /-- **Unconditional Leray vanishing criterion**: if `H^p(Y_ét, R^q f_* F) = 0` for all `p + q = n`,
 then `H^n(X_ét, F) = 0`. -/
 theorem subsingleton_smallEtaleH_of_forall_higherDirectImage {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -190,18 +208,21 @@ theorem subsingleton_smallEtaleH_of_forall_higherDirectImage {X Y : Scheme.{u}} 
         have : Subsingleton (S.X₂.H (k + 2)) := Abelian.Ext.subsingleton_of_injective _ _ _
         obtain ⟨y, rfl⟩ := Sheaf.H.δ_surjective hS (k + 1) (k + 2) rfl this z
         rw [Subsingleton.elim y 0, map_zero]; rfl
+
 /-- Sections of a small-étale sheaf over an empty étale scheme form a subsingleton. -/
 theorem subsingleton_obj_of_isEmpty_smallEtale {X : Scheme.{u}}
     (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (U : X.Etale) [IsEmpty U.left] :
     Subsingleton (G.obj.obj (op U)) :=
   subsingleton_of_forall_eq 0 fun _ ↦ sh_sep_smallEtale G Fin.elim0 (fun a ↦ Fin.elim0 a)
     (Set.eq_univ_of_forall fun z ↦ isEmptyElim z) (fun a ↦ Fin.elim0 a)
+
 /-- On an empty scheme, every small étale cohomology group vanishes in every degree `q : ℕ`. -/
 theorem subsingleton_smallEtaleH_of_isEmpty {X : Scheme.{u}} [IsEmpty X]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (q : ℕ) : Subsingleton (F.H q) := by
   refine Sheaf.subsingleton_H_of_isZero ?_ q; rw [IsZero.iff_id_eq_zero]; ext U s
   have : IsEmpty U.unop.left := ⟨fun z ↦ isEmptyElim (show X from U.unop.hom z)⟩
   exact @Subsingleton.elim _ (subsingleton_obj_of_isEmpty_smallEtale F U.unop) _ _
+
 /-- Every étale neighbourhood of the closed point of a Henselian local ring admits a global section
 extending the closed-point lift. -/
 theorem exists_section_of_strictHenselian (A : Type u) [CommRing A] [HenselianLocalRing A]
@@ -218,6 +239,7 @@ theorem exists_section_of_strictHenselian (A : Type u) [CommRing A] [HenselianLo
       _)).trans (Spec.map_id _)
   · rw [← assoc, ← Spec.map_comp, ← hm_v]; congr 1
     exact cA Spec.map (by ext b; exact DFunLike.congr_fun hσ b)
+
 /-- Every covering sieve of the terminal object on `(Spec A)_ét` is maximal for strictly Henselian
 local `A`. -/
 instance isLocalSite_smallEtaleTopology_of_strictHenselian (A : Type u) [CommRing A]
@@ -234,6 +256,7 @@ instance isLocalSite_smallEtaleTopology_of_strictHenselian (A : Type u) [CommRin
     let f : etMk (𝟙 S) ⟶ V := oMk sec (hsec.trans (id_comp _).symm) trivial
     exact R.downward_closed ((terminalIsTerminal.hom_ext eTop.inv (f ≫ g)) ▸
       R.downward_closed hg f) _
+
 /-- On any local site `(C, J)`, global sections `Sheaf.Γ J AddCommGrpCat` preserve epimorphisms. -/
 theorem preservesEpimorphisms_Gamma_of_isLocalSite {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) [J.IsLocalSite] [HasSheafify J AddCommGrpCat.{v}]
@@ -253,6 +276,7 @@ theorem preservesEpimorphisms_Gamma_of_isLocalSite {C : Type u} [Category.{v} C]
     exact ⟨e.inv.app F x', ConcreteCategory.injective_of_mono_of_preservesPullback (e.hom.app G)
       ((cH (e.hom.naturality f) (e.inv.app F x')).trans ((cA (f.hom.app (op (⊤_ C))) (cH
         (e.inv_hom_id_app F) x')).trans (by simpa using hx')))⟩
+
 /-- Positive-degree étale cohomology vanishes on `Spec A` for strictly Henselian local `A`. -/
 instance subsingleton_H_succ_spec_of_strictHenselian (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)]
@@ -263,6 +287,7 @@ instance subsingleton_H_succ_spec_of_strictHenselian (A : Type u) [CommRing A]
       (AddCommGrpCat.of (ULift ℤ))) :=
     (constantSheafΓAdj (Spec (.of A)).smallEtaleTopology Ab.{u}).map_projective _ inferInstance
   exact Abelian.Ext.subsingleton_of_projective _ F n
+
 /-- Conservative stalk criterion for isomorphisms of small-étale abelian sheaves. -/
 theorem isIso_of_stalks_isIso {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (φ : F ⟶ G)
@@ -272,6 +297,7 @@ theorem isIso_of_stalks_isIso {X : Scheme.{u}}
     Ab.{u}).isIso_iff]
   intro Φ; obtain ⟨s, hs⟩ := (ObjectProperty.ofObj_iff _ Φ.obj).mp Φ.property
   rw [← hs]; exact h _ _
+
 /-- Conservative stalk criterion for vanishing of a small-étale abelian sheaf. -/
 theorem isZero_of_stalks_isZero {X : Scheme.{u}}
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u})
@@ -281,12 +307,14 @@ theorem isZero_of_stalks_isZero {X : Scheme.{u}}
     ⟨0, (h Ω x).eq_of_src _ _, (((ptEt x).sheafFiber (A := Ab.{u})).map_isZero
       (isZero_zero _)).eq_of_src _ _⟩
   exact IsZero.of_iso (isZero_zero _) (asIso (0 : F ⟶ 0))
+
 private lemma exact_of_stalks_exact {X : Scheme.{u}} (S : ShortComplex (EtSh.{u} X))
     (h : ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (x : Spec (.of Ω) ⟶ X),
       (S.map ((ptEt x).sheafFiber (A := Ab.{u}))).Exact) : S.Exact :=
   (ShortComplex.exact_iff_isZero_homology S).mpr <| isZero_of_stalks_isZero _ fun Ω _ _ x ↦
     IsZero.of_iso ((ShortComplex.exact_iff_isZero_homology _).mp (h Ω x))
       (S.mapHomologyIso ((ptEt x).sheafFiber (A := Ab.{u}))).symm
+
 /-- Conservative stalk criterion for short exactness of a complex of small-étale abelian sheaves. -/
 theorem shortExact_of_stalks_shortExact {X : Scheme.{u}}
     (S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}))
@@ -299,6 +327,7 @@ theorem shortExact_of_stalks_shortExact {X : Scheme.{u}}
     (((ShortComplex.mk S.g (0 : S.X₃ ⟶ 0) comp_zero).exact_iff_epi rfl).mp <|
       exact_of_stalks_exact _ fun Ω _ _ x ↦ ((ShortComplex.mk S.g (0 : S.X₃ ⟶ 0) comp_zero).map
         ((ptEt x).sheafFiber (A := Ab.{u}))).exact_iff_epi (by simp) |>.mpr (h Ω x).epi_g)
+
 open TauCeti.StrictHenselization in
 /-- For any commutative ring `R` and any separably closed `R`-field `Ω`, the residue field of
 `TauCeti.StrictHenselization.algebra R Ω` is separably closed. -/
@@ -381,6 +410,7 @@ theorem isSepClosed_of_isAlgebraic (K L : Type*) [Field K] [Field L] [Algebra K 
     exact ⟨n, algebraMap K L c, by rw [← IsScalarTower.algebraMap_apply K L _, hc]⟩
   exact IsSepClosed.of_ringEquiv (RingEquiv.ofBijective _
     (IsPurelyInseparable.bijective_algebraMap_of_isSeparable L (SeparableClosure L))).symm
+
 private def cornerCompressRingHom {B : Type u} [CommRing B] {e : B} (he : IsIdempotentElem e) :
     B →+* he.Corner where
   toFun := he.compress
@@ -394,6 +424,7 @@ private def cornerCompressRingHom {B : Type u} [CommRing B] {e : B} (he : IsIdem
   map_add' x y := Subtype.ext (by
     rw [he.val_compress]; change e * (x + y) * e = (he.compress x).1 + (he.compress y).1
     rw [he.val_compress, he.val_compress]; ring)
+
 private lemma ker_cornerCompressRingHom {B : Type u} [CommRing B] {e : B}
     (he : IsIdempotentElem e) : RingHom.ker (cornerCompressRingHom he) = Ideal.span {1 - e} := by
   ext x; simp only [RingHom.mem_ker, Ideal.mem_span_singleton]
@@ -401,6 +432,7 @@ private lemma ker_cornerCompressRingHom {B : Type u} [CommRing B] {e : B}
     Subtype.ext_iff, show (cornerCompressRingHom he x).1 = e * x * e from he.val_compress x]
   exact ⟨fun hx ↦ ⟨x, by linear_combination hx - x * he.eq⟩,
     fun ⟨c, hc⟩ ↦ by subst hc; linear_combination -c * e * he.eq⟩
+
 /-- **Finite algebras over a strictly Henselian local ring have acyclic étale cohomology**
 (SGA 4 VIII §5.5): if `A` is strictly Henselian local and `B` is module-finite over `A`, then
 `H^{q+1}_ét(Spec B, F) = 0` for every abelian sheaf `F` and every `q : ℕ`. -/
@@ -529,6 +561,7 @@ theorem subsingleton_H_succ_spec_finite_of_strictHenselian (A B : Type u) [CommR
   have : Projective ((constantSheaf S.smallEtaleTopology Ab.{u}).obj (AddCommGrpCat.of (ULift ℤ)))
     := (constantSheafΓAdj S.smallEtaleTopology Ab.{u}).map_projective _ inferInstance
   exact Abelian.Ext.subsingleton_of_projective _ F q
+
 /-- **SGA 4 VIII §5.5 (Finite pushforward higher direct image vanishing)**: for finite `f : X ⟶ Y`,
 `R^{q+1} f_* F = 0` for every abelian sheaf `F` on `X_ét` and every `q : ℕ`. -/
 theorem isZero_higherDirectImage_succ_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
@@ -570,6 +603,7 @@ theorem isZero_higherDirectImage_succ_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ 
     ((f.smallEtaleHigherDirectImage (q + 1)).obj F)) := IsZero.of_iso
     (AddCommGrpCat.isZero_of_subsingleton _) (higherDirectImageStalkIsoStrictLocal (Ω := Ω) f ι F _)
   rwa [hybar_eq] at hzero
+
 /-- **SGA 4 VIII §5.5 (Finite pushforward right exact)**: for finite `f`, `f_*` preserves epis. -/
 instance preservesEpimorphisms_smallEtalePushforward_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsFinite f] : (f.smallEtalePushforward AddCommGrpCat.{u}).PreservesEpimorphisms where
@@ -619,6 +653,7 @@ instance preservesEpimorphisms_smallEtalePushforward_of_isFinite {X Y : Scheme.{
       (asIso u).symm ((Iso.inv_comp_eq (asIso u)).mpr (pullback.lift_fst φ j hw).symm).symm
       ((Iso.inv_comp_eq (asIso u)).mpr (pullback.lift_snd φ j hw).symm).symm)⟩⟩
     exact Abelian.epi_fst_of_isLimit (push.map w) (push.map g₁) (hpb.map push).isLimit
+
 /-- **SGA 4 VIII §5.5 (Exactness)**: finite pushforward `f_*` preserves short exact sequences. -/
 theorem shortExact_map_smallEtalePushforward_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsFinite f] {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u})}
@@ -627,6 +662,7 @@ theorem shortExact_map_smallEtalePushforward_of_isFinite {X Y : Scheme.{u}} (f :
   ShortComplex.ShortExact.mk' (hS.exact.map_of_mono_of_preservesKernel (eF f) hS.mono_f
     inferInstance) (inferInstanceAs (Mono ((eF f).map S.f)))
     (inferInstanceAs (Epi ((eF f).map S.g)))
+
 /-- **SGA 4 VIII §5.5 (Finite pushforward cohomology iso)**: `H^n(Y_ét, f_* F) ≃+ H^n(X_ét, F)`. -/
 def finitePushforwardCohomologyAddEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) :
@@ -634,11 +670,13 @@ def finitePushforwardCohomologyAddEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFini
   AddEquiv.ofBijective (f.smallEtaleLerayEdge F n)
     (f.bijective_smallEtaleLerayEdge_of_isZero_higherDirectImage (F := F)
       (isZero_higherDirectImage_succ_of_isFinite f F) n)
+
 /-- Evaluation of `finitePushforwardCohomologyAddEquiv` is the Leray edge map. -/
 @[simp] theorem finitePushforwardCohomologyAddEquiv_apply {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsFinite f] (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) (x) :
     finitePushforwardCohomologyAddEquiv f F n x = f.smallEtaleLerayEdge F n x :=
   AddEquiv.ofBijective_apply _ _ x
+
 /-- **Noether normalization reduction**: for nontrivial finite-type `k`-algebra `A` of dim `d`,
 there is a finite `π : Spec A ⟶ 𝔸^d_k` with `H^n(Spec A, F) ≃+ H^n(𝔸^d_k, π_* F)`. -/
 theorem noetherNormalization_smallEtaleH_equiv {k A : Type u} [Field k] [CommRing A] [Nontrivial A]
@@ -661,23 +699,27 @@ section OpenClosedLocalization
 @[expose] def IsNTorsionSheaf {X : Scheme.{u}} (n : ℕ)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) : Prop :=
   ∀ (U : X.Etale) (s : F.obj.obj (op U)), n • s = 0
+
 private lemma isNTorsionSheaf_of_additive {X Y : Scheme.{u}} (G : EtSh.{u} X ⥤ EtSh.{u} Y)
     [G.Additive] {n : ℕ} {F : EtSh.{u} X} (hF : IsNTorsionSheaf n F) :
     IsNTorsionSheaf n (G.obj F) := by
   have h0 : n • 𝟙 F = 0 := by ext U s; exact hF U.unop s
   have h1 : n • 𝟙 (G.obj F) = 0 := by rw [← G.map_id, ← G.map_nsmul, h0, G.map_zero]
   exact fun U s ↦ cH (cA (fun φ : G.obj F ⟶ _ ↦ φ.hom.app (op U)) h1) s
+
 /-- Pullback of an `n`-torsion sheaf along any morphism of schemes is `n`-torsion. -/
 theorem isNTorsionSheaf_pullback {X Y : Scheme.{u}} (f : X ⟶ Y) {n : ℕ}
     {F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u}} (hF : IsNTorsionSheaf n F) :
     IsNTorsionSheaf n ((f.smallEtalePullback AddCommGrpCat.{u}).obj F) :=
   have : (eB f).Additive := Functor.additive_of_preserves_binary_products _
   isNTorsionSheaf_of_additive (eB f) hF
+
 /-- Pushforward of an `n`-torsion sheaf along any morphism of schemes is `n`-torsion. -/
 theorem isNTorsionSheaf_pushforward {X Y : Scheme.{u}} (f : X ⟶ Y) {n : ℕ}
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (hF : IsNTorsionSheaf n F) :
     IsNTorsionSheaf n ((f.smallEtalePushforward AddCommGrpCat.{u}).obj F) :=
   fun U s ↦ hF ((sbc f).obj U) s
+
 /-- Higher direct images preserve `n`-torsion sheaves. -/
 theorem isNTorsionSheaf_higherDirectImage {X Y : Scheme.{u}} (f : X ⟶ Y) (q : ℕ) {n : ℕ}
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (hF : IsNTorsionSheaf n F) :
@@ -686,12 +728,14 @@ theorem isNTorsionSheaf_higherDirectImage {X Y : Scheme.{u}} (f : X ⟶ Y) (q : 
   have : (f.smallEtaleHigherDirectImage q).Additive := by
     rw [f.smallEtaleHigherDirectImage_def q]; infer_instance
   exact isNTorsionSheaf_of_additive (f.smallEtaleHigherDirectImage q) hF
+
 /-- **Extension by zero `j_! : Sh(U_ét) ⥤ Sh(X_ét)`** for an open immersion `j : U ⟶ X`. -/
 @[expose] def smallEtaleExtendByZero {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     Sheaf U.smallEtaleTopology AddCommGrpCat.{u} ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{u} :=
   (X.etaleSliceSheafEquiv (Scheme.Etale.mk j) AddCommGrpCat.{u}).functor ⋙
     (CategoryTheory.Over.forget (Scheme.Etale.mk j)).sheafPullback AddCommGrpCat.{u}
       (X.smallEtaleTopology.over (Scheme.Etale.mk j)) X.smallEtaleTopology
+
 /-- Adjunction `j_! ⊣ j^*` for an open immersion `j : U ⟶ X`. -/
 def smallEtaleExtendByZeroAdjunction {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     smallEtaleExtendByZero j ⊣ j.smallEtalePullback AddCommGrpCat.{u} :=
@@ -699,6 +743,7 @@ def smallEtaleExtendByZeroAdjunction {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImm
     ((CategoryTheory.Over.forget (etMk j)).sheafAdjunctionContinuous Ab.{u}
       (X.smallEtaleTopology.over (etMk j)) X.smallEtaleTopology)).ofNatIsoRight
     (smallEtaleSliceRestrictIsoPullback (etMk j))
+
 /-- `smallEtaleExtendByZero j` preserves finite limits (left exact). -/
 instance preservesFiniteLimits_smallEtaleExtendByZero {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] : PreservesFiniteLimits (smallEtaleExtendByZero j) := by
@@ -707,24 +752,29 @@ instance preservesFiniteLimits_smallEtaleExtendByZero {U X : Scheme.{u}} (j : U 
     preservesFiniteLimits_of_preservesFiniteLimitsOfSize.{0} _ fun _ _ _ ↦ inferInstance
   let h2 := instPreservesFiniteLimitsOverForgetSheafPullbackSmallEtaleTopology X (etMk j)
   exact @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ h1 h2
+
 /-- `smallEtaleExtendByZero j` preserves finite colimits (right exact). -/
 instance preservesFiniteColimits_smallEtaleExtendByZero {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] : PreservesFiniteColimits (smallEtaleExtendByZero j) :=
   (smallEtaleExtendByZeroAdjunction j).leftAdjoint_preservesColimits.{0, 0}.preservesFiniteColimits
+
 /-- `smallEtaleExtendByZero j` is additive. -/
 instance additive_smallEtaleExtendByZero {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     (smallEtaleExtendByZero j).Additive :=
   (smallEtaleExtendByZeroAdjunction j).left_adjoint_additive
+
 /-- Extension by zero `j_!` preserves short exact sequences (exact functor). -/
 theorem shortExact_map_smallEtaleExtendByZero {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
     {S : ShortComplex (Sheaf U.smallEtaleTopology AddCommGrpCat.{u})} (hS : S.ShortExact) :
     (S.map (smallEtaleExtendByZero j)).ShortExact :=
   have := hS.mono_f; have := hS.epi_g; hS.map (smallEtaleExtendByZero j)
+
 /-- Extension by zero `j_!` preserves `n`-torsion sheaves. -/
 theorem isNTorsionSheaf_extendByZero {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] {n : ℕ}
     {F : Sheaf U.smallEtaleTopology AddCommGrpCat.{u}} (hF : IsNTorsionSheaf n F) :
     IsNTorsionSheaf n ((smallEtaleExtendByZero j).obj F) :=
   isNTorsionSheaf_of_additive (smallEtaleExtendByZero j) hF
+
 /-- Outside `Set.range j`, the geometric stalk `(j_! F)_{x̄}` vanishes. -/
 theorem isZero_stalk_smallEtaleExtendByZero_of_notMem {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (F : Sheaf U.smallEtaleTopology AddCommGrpCat.{u}) {Ω : Type u} [Field Ω]
@@ -744,9 +794,11 @@ theorem isZero_stalk_smallEtaleExtendByZero_of_notMem {U X : Scheme.{u}} (j : U 
     exact (eqToIso hEq).addCommGroupIsoToAddEquiv.injective.subsingleton.elim _ _
   let adj := (smallEtaleExtendByZeroAdjunction j).comp (Φ.skyscraperSheafAdjunction (A := Ab.{u}))
   rw [IsZero.iff_id_eq_zero]; exact (adj.homEquiv F M).injective (hZeroSky.eq_of_tgt _ _)
+
 private def overForgetDisc {C : Type*} [Category.{u} C] (U₀ : C) (Z : Cᵒᵖ) :
     Discrete (Z.unop ⟶ U₀) ⥤ CostructuredArrow (CategoryTheory.Over.forget U₀).op Z :=
   Discrete.functor fun h ↦ CostructuredArrow.mk (Y := op (CategoryTheory.Over.mk h)) (𝟙 Z)
+
 private lemma overForgetDisc_final {C : Type*} [Category.{u} C] (U₀ : C) (Z : Cᵒᵖ) :
     (overForgetDisc U₀ Z).Final where
   out X₀ := by
@@ -768,6 +820,7 @@ private lemma overForgetDisc_final {C : Type*} [Category.{u} C] (U₀ : C) (Z : 
         exact (cA (_ ≫ ·) hl).trans ((comp_id _).trans (Quiver.Hom.unop_inj (by ext1; exact hw)))))
       (fun _ _ ↦ by ext1; exact Subsingleton.elim _ _)
     have := hI.hasInitial; exact isConnected_of_hasInitial _
+
 /-- For an open immersion `j : U ⟶ X`, the unit `F ⟶ j^* j_! F` is an isomorphism. -/
 instance isIso_smallEtaleExtendByZeroAdjunction_unit {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (F : Sheaf U.smallEtaleTopology AddCommGrpCat.{u}) :
@@ -829,6 +882,7 @@ instance isIso_smallEtaleExtendByZeroAdjunction_unit {U X : Scheme.{u}} (j : U �
   have h2 := NatIso.isIso_app_of_isIso (smallEtaleSliceRestrictIsoPullback Uj).hom
     ((eEq.functor ⋙ G.sheafPullback Ab.{u} (J.over Uj) J).obj F)
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h1 h2
+
 /-- Over `ū : Spec Ω ⟶ U`, the counit `j_! j^* F ⟶ F` is an isomorphism on stalks at `ū ≫ j`. -/
 instance isIso_stalk_smallEtaleExtendByZero_counit {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) {Ω : Type u} [Field Ω]
@@ -849,6 +903,7 @@ instance isIso_stalk_smallEtaleExtendByZero_counit {U X : Scheme.{u}} (j : U ⟶
     have := NatIso.isIso_app_of_isIso e.hom F; exact IsIso.comp_isIso
   have := NatIso.isIso_app_of_isIso e.hom ((eB j ⋙ smallEtaleExtendByZero j).obj F)
   exact IsIso.of_isIso_comp_left (e.hom.app _) _
+
 /-- Over `ū : Spec Ω ⟶ U`, `(j_! F)_{ū ≫ j} ≅ F_{ū}` for open `j : U ⟶ X`. -/
 def smallEtaleExtendByZeroStalkIsoOfMem {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (ubar : Spec (.of Ω) ⟶ U)
@@ -857,6 +912,7 @@ def smallEtaleExtendByZeroStalkIsoOfMem {U X : Scheme.{u}} (j : U ⟶ X) [IsOpen
       (Scheme.pointSmallEtale ubar).sheafFiber.obj F :=
   (j.smallEtalePullbackStalkObjIso ubar (A := Ab.{u}) ((smallEtaleExtendByZero j).obj F)).symm ≪≫
     ((ptEt ubar).sheafFiber.mapIso (asIso ((smallEtaleExtendByZeroAdjunction j).unit.app F))).symm
+
 private lemma exists_etale_lift_at_point_closed {Z X W₀X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (q₀ : W₀X ⟶ Z) [Etale q₀] (w : W₀X) :
     ∃ (Y : X.Etale) (g_hom : ((sbc i).obj Y).left ⟶ W₀X),
@@ -902,6 +958,7 @@ private lemma exists_etale_lift_at_point_closed {Z X W₀X : Scheme.{u}} (i : Z 
       ⟨iso_V.inv v, (Scheme.Hom.comp_apply iso_V.inv iso_V.hom v).symm.trans
         (by rw [iso_V.inv_hom_id]; rfl)⟩, Set.image_univ, V.range_ι]
     exact hV_mem
+
 /-- Outside `Set.range i`, the geometric stalk `(i_* G)_{x̄}` vanishes for a closed immersion. -/
 theorem isZero_closedPushforwardStalk_of_notMem {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (G : Sheaf Z.smallEtaleTopology AddCommGrpCat.{u}) {Ω : Type u} [Field Ω]
@@ -935,9 +992,11 @@ theorem isZero_closedPushforwardStalk_of_notMem {Z X : Scheme.{u}} (i : Z ⟶ X)
       rw [show Φ.fiber.map φ v' = v from Over.OverMorphism.ext hliftUV] at hw
       exact hw.symm.trans (by rw [ConcreteCategory.comp_apply, hs0, map_zero]; rfl)
   exact AddCommGrpCat.isZero_of_subsingleton _
+
 private lemma bcCoy_hom_left {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω] (f : X ⟶ Y)
     (x : Spec (.of Ω) ⟶ X) (V : Y.Etale) (w : (ptEt x).fiber.obj ((sbc f).obj V)) :
     ((bcCoy f x).hom.app V w).left = w.left ≫ sbcP f V := rfl
+
 /-- Over `z̄ : Spec Ω ⟶ Z`, the geometric stalk of `i_* G` at `z̄ ≫ i` is canonically isomorphic
 to `G_{z̄}` for any closed immersion `i : Z ⟶ X`. -/
 def closedPushforwardStalkIsoOfMem {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
@@ -1046,6 +1105,7 @@ def closedPushforwardStalkIsoOfMem {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImm
       rw [hvZ]; exact (cH (ΦZ.toPresheafFiber_w gM (Over.homMk l hl_w) G.obj) s).trans (cA (fun u ↦
         (ΦZ.toPresheafFiber W u G.obj).hom s) (Over.OverMorphism.ext hl_fac))⟩
   exact asIso hom
+
 /-- For a closed immersion `i : Z ⟶ X`, the counit `i^* i_* G ⟶ G` is an isomorphism. -/
 instance isIso_closedPushforward_counit {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (G : Sheaf Z.smallEtaleTopology AddCommGrpCat.{u}) :
@@ -1110,6 +1170,7 @@ instance isIso_closedPushforward_counit {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClos
   have hαr : α ≫ r = 𝟙 A := (hEqv A r).symm.trans ((eqv A).apply_symm_apply (𝟙 A))
   exact ⟨r, hαr, (eqv B).injective <| (hEqv B (r ≫ α)).trans <| (assoc α r α).symm.trans <|
     (cA (· ≫ α) hαr).trans <| (id_comp α).trans <| (comp_id α).symm.trans (hEqv B (𝟙 B)).symm⟩
+
 /-- Over `z̄ : Spec Ω ⟶ Z`, the unit `F ⟶ i_* i^* F` is an isomorphism on stalks at `z̄ ≫ i`. -/
 instance isIso_stalk_closedPushforward_unit {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) {Ω : Type u} [Field Ω] [IsSepClosed Ω]
@@ -1126,6 +1187,7 @@ instance isIso_stalk_closedPushforward_unit {Z X : Scheme.{u}} (i : Z ⟶ X) [Is
       Functor.map_isIso (ptEt zbar).sheafFiber _
     have := NatIso.isIso_app_of_isIso e.hom ((eF i).obj ((eB i).obj F)); exact IsIso.comp_isIso
   have := NatIso.isIso_app_of_isIso e.hom F; exact IsIso.of_isIso_comp_left (e.hom.app F) _
+
 private lemma exists_lift_closedImmersion_of_field {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] {Ω : Type u} [Field Ω] (xbar : Spec (.of Ω) ⟶ X)
     (hx : xbar default ∈ Set.range i) : ∃ zbar : Spec (.of Ω) ⟶ Z, zbar ≫ i = xbar := by
@@ -1158,6 +1220,7 @@ private lemma exists_lift_closedImmersion_of_field {Z X : Scheme.{u}} (i : Z ⟶
       have hsub : Subsingleton Γ(Spec (.of Ω), xbar ⁻¹ᵁ U.1) := by rw [hU_bot]; infer_instance
       rw [Scheme.Hom.ker_apply]; exact hsub.elim _ _
   exact ⟨IsClosedImmersion.lift i xbar hker, IsClosedImmersion.lift_fac i xbar hker⟩
+
 /-- **Open-closed localization complex** `j_! j^* F ⟶ F ⟶ i_* i^* F` for complementary `j, i`. -/
 @[expose] def openClosedLocalizationShortComplex {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)
     [IsOpenImmersion j] [IsClosedImmersion i] (hcompl : Set.range j = (Set.range i)ᶜ)
@@ -1170,18 +1233,21 @@ private lemma exists_lift_closedImmersion_of_field {Z X : Scheme.{u}} (i : Z ⟶
         (by have h : (ubar ≫ j) default ∈ Set.range j := ⟨ubar default, rfl⟩; rwa [hcompl] at h))
         (j.smallEtalePullbackStalkObjIso ubar (A := Ab.{u}) _)
     exact ((smallEtaleExtendByZeroAdjunction j).homEquiv _ _).injective (hzero.eq_of_tgt _ _)
+
 /-- The first map of `openClosedLocalizationShortComplex` is the `j_! ⊣ j^*` counit. -/
 @[simp] theorem openClosedLocalizationShortComplex_f {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)
     [IsOpenImmersion j] [IsClosedImmersion i] (hcompl : Set.range j = (Set.range i)ᶜ)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :
     (openClosedLocalizationShortComplex j i hcompl F).f =
       (smallEtaleExtendByZeroAdjunction j).counit.app F := rfl
+
 /-- The second map of `openClosedLocalizationShortComplex` is the `i^* ⊣ i_*` unit. -/
 @[simp] theorem openClosedLocalizationShortComplex_g {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)
     [IsOpenImmersion j] [IsClosedImmersion i] (hcompl : Set.range j = (Set.range i)ᶜ)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :
     (openClosedLocalizationShortComplex j i hcompl F).g =
       (i.smallEtaleAdjunction AddCommGrpCat.{u}).unit.app F := rfl
+
 /-- **Open-closed localization short exact sequence** (SGA 4 IV §14 / Milne II §3.13):
 `0 → j_! j^* F → F → i_* i^* F → 0` is short exact in `Sh(X_ét, Ab)`. -/
 theorem shortExact_openClosedLocalizationShortComplex {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)
@@ -1208,6 +1274,7 @@ theorem shortExact_openClosedLocalizationShortComplex {U Z X : Scheme.{u}} (j : 
       change IsIso ((ptEt xbar).sheafFiber.map ((eA i).unit.app F)); rw [← hzbar]; infer_instance
     exact ShortComplex.ShortExact.mk' (((S.map Φ).exact_iff_mono (hzero.eq_of_src _ _)).mpr
       (inferInstanceAs (Mono (Φ.map S.g)))) (hzero.mono _) (inferInstanceAs (Epi (Φ.map S.g)))
+
 /-- **Closed-support cohomology isomorphism**: if `j^* F = 0` for complementary open `j : U ↪ X`
 and closed `i : Z ↪ X`, then `H^n(X_ét, F) ≃+ H^n(Z_ét, i^* F)` for every `n : ℕ`. -/
 def smallEtaleHIsoClosedSubschemeOfIsZeroPullback {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)
@@ -1222,6 +1289,7 @@ def smallEtaleHIsoClosedSubschemeOfIsZeroPullback {U Z X : Scheme.{u}} (j : U �
   have := hSE.epi_g; have : IsIso S.g := isIso_of_mono_of_epi _
   exact (((Sheaf.functorH X.smallEtaleTopology n).mapIso (asIso S.g)).addCommGroupIsoToAddEquiv
     ).trans (finitePushforwardCohomologyAddEquiv i ((eB i).obj F) n)
+
 /-- **Noetherian constructible dévissage**: localization preserves `l`-torsion and reduces
 vanishing of `H^n(X_ét, F)` to `H^n(X_ét, j_! j^* F)` and `H^n(Z_ét, i^* F)`. -/
 theorem noetherian_constructible_devissage {U Z X : Scheme.{u}} (j : U ⟶ X) (i : Z ⟶ X)

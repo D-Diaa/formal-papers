@@ -208,10 +208,13 @@ noncomputable def piTwo (X : Fin n → C) (i j : Fin n) : ∏ᶜ X ⟶ X i ⨯ X
 /-- Definitional unfolding of `PaperLib.CategoryTheory.piTwo`. -/
 theorem piTwo_def (X : Fin n → C) (i j : Fin n) :
     piTwo X i j = Limits.prod.lift (Pi.π X i) (Pi.π X j) := rfl
+
 @[simp, reassoc, grind =] theorem piTwo_comp_fst (X : Fin n → C) (i j : Fin n) :
     piTwo X i j ≫ Limits.prod.fst = Pi.π X i := Limits.prod.lift_fst _ _
+
 @[simp, reassoc, grind =] theorem piTwo_comp_snd (X : Fin n → C) (i j : Fin n) :
     piTwo X i j ≫ Limits.prod.snd = Pi.π X j := Limits.prod.lift_snd _ _
+
 @[simp, reassoc, grind =] theorem pi_lift_piTwo {S : C} {X : Fin n → C}
     (f : ∀ l : Fin n, S ⟶ X l) (i j : Fin n) :
     Pi.lift f ≫ piTwo X i j = Limits.prod.lift (f i) (f j) := by ext <;> simp [piTwo]
@@ -261,6 +264,7 @@ def leftCol {n m k : ℕ} (M : ExtendedMatrix n m k) (j : Fin m) : Fin n → Fin
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.leftCol`. -/
 theorem leftCol_def {n m k : ℕ} (M : ExtendedMatrix n m k) (j : Fin m) :
     M.leftCol j = fun i ↦ M.left i j := rfl
+
 @[simp, grind =] theorem leftCol_apply {n m k : ℕ} (M : ExtendedMatrix n m k) (j : Fin m)
     (i : Fin n) : M.leftCol j i = M.left i j := rfl
 
@@ -272,9 +276,11 @@ def selectRows {n n' m k : ℕ} (M : ExtendedMatrix n m k) (s : Fin n' → Fin n
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.selectRows`. -/
 theorem selectRows_def {n n' m k : ℕ} (M : ExtendedMatrix n m k) (s : Fin n' → Fin n) :
     M.selectRows s = ⟨fun i j ↦ M.left (s i) j, fun i ↦ M.right (s i)⟩ := rfl
+
 @[simp, grind =] theorem selectRows_left {n n' m k : ℕ} (M : ExtendedMatrix n m k)
     (s : Fin n' → Fin n) (i : Fin n') (j : Fin m) :
     (M.selectRows s).left i j = M.left (s i) j := rfl
+
 @[simp, grind =] theorem selectRows_right {n n' m k : ℕ} (M : ExtendedMatrix n m k)
     (s : Fin n' → Fin n) (i : Fin n') : (M.selectRows s).right i = M.right (s i) := rfl
 
@@ -286,12 +292,16 @@ def twoRow {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n) : ExtendedMatr
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.twoRow`. -/
 theorem twoRow_def {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n) :
     M.twoRow i j = M.selectRows ![i, j] := rfl
+
 @[simp, grind =] theorem twoRow_left_zero {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n)
     (l : Fin m) : (M.twoRow i j).left 0 l = M.left i l := rfl
+
 @[simp, grind =] theorem twoRow_left_one {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n)
     (l : Fin m) : (M.twoRow i j).left 1 l = M.left j l := rfl
+
 @[simp, grind =] theorem twoRow_right_zero {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n) :
     (M.twoRow i j).right 0 = M.right i := rfl
+
 @[simp, grind =] theorem twoRow_right_one {n m k : ℕ} (M : ExtendedMatrix n m k) (i j : Fin n) :
     (M.twoRow i j).right 1 = M.right j := rfl
 
@@ -579,12 +589,16 @@ def ofExtended {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) : RelMatrix
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.ofExtended`. -/
 theorem ofExtended_def {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) :
     ofExtended hn M = ⟨n, m, k, hn, M.vars_pos hn, M⟩ := rfl
+
 @[simp, grind =] theorem ofExtended_rows {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) :
     (ofExtended hn M).rows = n := rfl
+
 @[simp, grind =] theorem ofExtended_leftCols {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) :
     (ofExtended hn M).leftCols = m := rfl
+
 @[simp, grind =] theorem ofExtended_vars {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) :
     (ofExtended hn M).vars = k := rfl
+
 @[simp, grind =] theorem ofExtended_matrix {n m k : ℕ} (hn : 0 < n) (M : ExtendedMatrix n m k) :
     (ofExtended hn M).matrix = M := rfl
 
@@ -596,12 +610,16 @@ def twoRow (M : RelMatrix) (i j : Fin M.rows) : RelMatrix :=
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.twoRow`. -/
 theorem twoRow_def (M : RelMatrix) (i j : Fin M.rows) :
     M.twoRow i j = ⟨2, M.leftCols, M.vars, Nat.zero_lt_two, M.vars_pos, M.matrix.twoRow i j⟩ := rfl
+
 @[simp, grind =] theorem twoRow_rows (M : RelMatrix) (i j : Fin M.rows) :
     (M.twoRow i j).rows = 2 := rfl
+
 @[simp, grind =] theorem twoRow_leftCols (M : RelMatrix) (i j : Fin M.rows) :
     (M.twoRow i j).leftCols = M.leftCols := rfl
+
 @[simp, grind =] theorem twoRow_vars (M : RelMatrix) (i j : Fin M.rows) :
     (M.twoRow i j).vars = M.vars := rfl
+
 @[simp, grind =] theorem twoRow_matrix (M : RelMatrix) (i j : Fin M.rows) :
     (M.twoRow i j).matrix = M.matrix.twoRow i j := rfl
 
@@ -613,6 +631,7 @@ def HoldsIn (M : RelMatrix) (C : Type u) [Category.{v} C] [HasFiniteLimits C] : 
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.HoldsIn`. -/
 theorem holdsIn_def (M : RelMatrix) (C : Type u) [Category.{v} C] [HasFiniteLimits C] :
     M.HoldsIn C = M.matrix.HoldsIn C := rfl
+
 @[simp, grind =] theorem holdsIn_iff (M : RelMatrix) (C : Type u) [Category.{v} C]
     [HasFiniteLimits C] : M.HoldsIn C ↔ M.matrix.HoldsIn C := Iff.rfl
 
@@ -626,30 +645,39 @@ namespace ExtendedMatrix
 1 & 1 & 0 \mid 0 \end{bmatrix}$ encoding difunctionality of binary internal relations. -/
 @[expose]
 def maltsev : ExtendedMatrix 2 3 2 := ⟨![![0, 1, 1], ![1, 1, 0]], ![0, 0]⟩
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.maltsev`. -/
 theorem maltsev_def : maltsev = ⟨![![0, 1, 1], ![1, 1, 0]], ![0, 0]⟩ := rfl
+
 @[simp, grind =] theorem maltsev_left : maltsev.left = ![![0, 1, 1], ![1, 1, 0]] := rfl
+
 @[simp, grind =] theorem maltsev_right : maltsev.right = ![0, 0] := rfl
 
 /-- The $3 \times (3 + 1)$ majority matrix $\mathsf{Maj} = \begin{bmatrix} 0 & 0 & 1 \mid 0 \\
 0 & 1 & 0 \mid 0 \\ 1 & 0 & 0 \mid 0 \end{bmatrix}$. -/
 @[expose]
 def majority : ExtendedMatrix 3 3 2 := ⟨![![0, 0, 1], ![0, 1, 0], ![1, 0, 0]], ![0, 0, 0]⟩
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.majority`. -/
 theorem majority_def : majority = ⟨![![0, 0, 1], ![0, 1, 0], ![1, 0, 0]], ![0, 0, 0]⟩ := rfl
+
 @[simp, grind =] theorem majority_left : majority.left = ![![0, 0, 1], ![0, 1, 0], ![1, 0, 0]] :=
   rfl
+
 @[simp, grind =] theorem majority_right : majority.right = ![0, 0, 0] := rfl
 
 /-- The $3 \times (3 + 1)$ arithmetical matrix $\mathsf{Ari} = \begin{bmatrix} 0 & 1 & 1 \mid 0 \\
 1 & 1 & 0 \mid 0 \\ 0 & 1 & 0 \mid 0 \end{bmatrix}$. -/
 @[expose]
 def arithmetical : ExtendedMatrix 3 3 2 := ⟨![![0, 1, 1], ![1, 1, 0], ![0, 1, 0]], ![0, 0, 0]⟩
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.ExtendedMatrix.arithmetical`. -/
 theorem arithmetical_def :
     arithmetical = ⟨![![0, 1, 1], ![1, 1, 0], ![0, 1, 0]], ![0, 0, 0]⟩ := rfl
+
 @[simp, grind =] theorem arithmetical_left :
     arithmetical.left = ![![0, 1, 1], ![1, 1, 0], ![0, 1, 0]] := rfl
+
 @[simp, grind =] theorem arithmetical_right : arithmetical.right = ![0, 0, 0] := rfl
 
 end ExtendedMatrix
@@ -659,22 +687,28 @@ namespace RelMatrix
 /-- Bundled `RelMatrix` version of `ExtendedMatrix.maltsev`. -/
 @[expose]
 def maltsev : RelMatrix := ofExtended Nat.zero_lt_two ExtendedMatrix.maltsev
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.maltsev`. -/
 theorem maltsev_def : maltsev = ofExtended Nat.zero_lt_two ExtendedMatrix.maltsev := rfl
+
 @[simp, grind =] theorem maltsev_matrix : maltsev.matrix = ExtendedMatrix.maltsev := rfl
 
 /-- Bundled `RelMatrix` version of `ExtendedMatrix.majority`. -/
 @[expose]
 def majority : RelMatrix := ofExtended (by decide) ExtendedMatrix.majority
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.majority`. -/
 theorem majority_def : majority = ofExtended (by decide) ExtendedMatrix.majority := rfl
+
 @[simp, grind =] theorem majority_matrix : majority.matrix = ExtendedMatrix.majority := rfl
 
 /-- Bundled `RelMatrix` version of `ExtendedMatrix.arithmetical`. -/
 @[expose]
 def arithmetical : RelMatrix := ofExtended (by decide) ExtendedMatrix.arithmetical
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.RelMatrix.arithmetical`. -/
 theorem arithmetical_def : arithmetical = ofExtended (by decide) ExtendedMatrix.arithmetical := rfl
+
 @[simp, grind =] theorem arithmetical_matrix :
     arithmetical.matrix = ExtendedMatrix.arithmetical := rfl
 
@@ -685,9 +719,11 @@ difunctional, i.e., `ExtendedMatrix.maltsev.HoldsIn C`. -/
 @[expose]
 def IsMaltsevCategory (C : Type u) [Category.{v} C] [HasFiniteLimits C] : Prop :=
   ExtendedMatrix.maltsev.HoldsIn C
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.IsMaltsevCategory`. -/
 theorem isMaltsevCategory_def (C : Type u) [Category.{v} C] [HasFiniteLimits C] :
     IsMaltsevCategory C = ExtendedMatrix.maltsev.HoldsIn C := rfl
+
 @[simp, grind =] theorem isMaltsevCategory_iff (C : Type u) [Category.{v} C]
     [HasFiniteLimits C] : IsMaltsevCategory C ↔ ExtendedMatrix.maltsev.HoldsIn C := Iff.rfl
 

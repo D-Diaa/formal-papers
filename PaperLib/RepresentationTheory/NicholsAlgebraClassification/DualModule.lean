@@ -341,12 +341,16 @@ noncomputable instance instModule : Module K (YDDualHopf K G M₁) where
   zero_smul f := YDDualHopf.ext (zero_smul K f.toDual)
 
 @[simp] theorem toDual_zero : (0 : YDDualHopf K G M₁).toDual = 0 := rfl
+
 @[simp] theorem toDual_add (f g : YDDualHopf K G M₁) :
     (f + g).toDual = f.toDual + g.toDual := rfl
+
 @[simp] theorem toDual_neg (f : YDDualHopf K G M₁) : (-f).toDual = -f.toDual := rfl
+
 @[simp] theorem toDual_sub (f g : YDDualHopf K G M₁) :
     (f - g).toDual = f.toDual - g.toDual := by
   rw [sub_eq_add_neg, sub_eq_add_neg, toDual_add, toDual_neg]
+
 @[simp] theorem toDual_smul (c : K) (f : YDDualHopf K G M₁) :
     (c • f).toDual = c • f.toDual := rfl
 

@@ -90,11 +90,13 @@ theorem blichfeldt_overlap_exists_fin {E : Type*} [AddCommGroup E] [MeasurableSp
   rw [show (e i : E) - (e j : E) = gi - gj by
     rw [← hxi, ← hxj]; exact add_sub_add_right_eq_sub _ _ _]
   exact G.sub_mem hgi hgj
+
 private lemma blichfeldt_bound_algebra (d : ℕ) :
     ((d : ℝ) + 2) * (2 : ℝ) ^ (-(((d : ℝ) + 2) / 2)) =
       ((d : ℝ) + 2) / 2 * (2 : ℝ) ^ (-(d : ℝ) / 2) := by
   rw [show -(((d : ℝ) + 2) / 2) = -(d : ℝ) / 2 + (-1 : ℝ) by ring,
     Real.rpow_add zero_lt_two, Real.rpow_neg_one]; ring
+
 /-- **Blichfeldt's Finite-Region Sphere Packing Density Upper Bound** in `ℝ^d`. -/
 theorem blichfeldt_packing_density_upperBound {d : ℕ} {r : ℝ}
     (S : Finset (EuclideanSpace ℝ (Fin d)))
@@ -108,12 +110,14 @@ theorem blichfeldt_packing_density_upperBound {d : ℕ} {r : ℝ}
   exact DiscreteGeometry.PackingHalesJewett.blichfeldt_overlap_density_le hS.pos S
     (DiscreteGeometry.PackingHalesJewett.isMetricPacking_of_isSpherePacking (Set.subset_univ _) hS)
     hΩm hΩpos hΩfin hsub
+
 /-- **Blichfeldt's Lattice Packing Density Upper Bound** in `ℝ^d`. -/
 theorem blichfeldt_latticePackingDensity_upperBound (d : ℕ) :
     EuclideanGeometry.latticePackingDensity d ≤
       ((d : ℝ) + 2) / 2 * (2 : ℝ) ^ (-(d : ℝ) / 2) := by
   rw [← blichfeldt_bound_algebra d]
   exact DiscreteGeometry.PackingHalesJewett.latticePackingDensity_le_blichfeldt d
+
 /-- **Blichfeldt Overlap & Sphere Packing Density Upper Bound**: unifies Blichfeldt's lattice
 overlap principle, finite-region `IsSpherePacking` overlap density bound, and the Euclidean
 lattice packing density bound `((d + 2) / 2) * 2 ^ (-d / 2)`. -/
@@ -174,12 +178,14 @@ theorem exists_maximal_saturated_spherePacking {X : Type*} [PseudoMetricSpace X]
       · rw [dist_comm]; exact hdist x hxS
       · exact hSP.2.dist_le hxS hyS hxy⟩
     exact haS ((hSmax.eq_of_subset hins (Set.subset_insert a S)).symm ▸ Set.mem_insert a S)
+
 /-- **Global Saturated Sphere Packing in `ℝ^d`**: `⋃ x ∈ S, closedBall x (2 * r) = Set.univ`. -/
 theorem exists_univ_saturated_spherePacking (d : ℕ) {r : ℝ} (hr : 0 < r) :
     ∃ S : Set (EuclideanSpace ℝ (Fin d)),
       EuclideanGeometry.IsSpherePacking r S ∧ (⋃ x ∈ S, Metric.closedBall x (2 * r)) = Set.univ :=
   let ⟨S, _, hS, _, hcov⟩ := exists_maximal_saturated_spherePacking (Set.univ : Set _) hr
   ⟨S, hS, Set.eq_univ_of_univ_subset hcov⟩
+
 /-- **Minkowski-Gilbert-Varshamov Volume Doubling Bound** for any `2r`-saturated packing `S ⊆ A`. -/
 theorem saturated_packing_volume_doubling_lowerBound {d : ℕ} {r : ℝ}
     {A S : Set (EuclideanSpace ℝ (Fin d))} (hA : Bornology.IsBounded A)
@@ -218,6 +224,7 @@ theorem saturated_packing_volume_doubling_lowerBound {d : ℕ} {r : ℝ}
     volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) r)) at hreal
   rw [hCcard] at hreal
   rw [inv_pow, ← div_eq_inv_mul, div_le_iff₀' (by positivity : (0 : ℝ) < (2 : ℝ) ^ d)]; linarith
+
 /-- **Asymptotic Ball-Contained Minkowski Packing Density** converging to `2 ^ (-d)` as `R → ∞`. -/
 theorem exists_ball_contained_packing_tendsto_two_pow_neg (d : ℕ) {r : ℝ} (hr : 0 < r) :
     (∀ R : ℝ, r < R →
@@ -245,6 +252,7 @@ theorem exists_ball_contained_packing_tendsto_two_pow_neg (d : ℕ) {r : ℝ} (h
       refine h0.congr' (by
         filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR; field_simp [hR.ne'])
     simpa [one_pow, mul_one] using tendsto_const_nhds.mul (hdiv.pow d)
+
 /-- **Minkowski-Gilbert-Varshamov Exponential Sphere Packing Lower Bound**. -/
 theorem minkowskiGilbert_spherePacking_expLowerBound (d : ℕ) {r : ℝ} (hr : 0 < r) :
     (∃ S : Set (EuclideanSpace ℝ (Fin d)),
@@ -286,11 +294,13 @@ def e8EuclideanLattice : Submodule ℤ (EuclideanSpace ℝ (Fin 8)) where
       simp only [PiLp.smul_apply, zsmul_eq_mul, hx i, Pi.smul_apply]; push_cast; ring, by
       rw [show (∑ i : Fin 8, (c • bx) i) = c * ∑ i : Fin 8, bx i by simp [Finset.mul_sum]]
       exact Even.mul_left hex c⟩
+
 /-- Unfolding identity for `e8EuclideanLattice`. -/
 theorem e8EuclideanLattice_def : e8EuclideanLattice =
     ({ carrier := e8EuclideanLattice.carrier, add_mem' := e8EuclideanLattice.add_mem',
        zero_mem' := e8EuclideanLattice.zero_mem', smul_mem' := e8EuclideanLattice.smul_mem' } :
       Submodule ℤ (EuclideanSpace ℝ (Fin 8))) := rfl
+
 /-- Two-coset membership characterization of `e8EuclideanLattice`. -/
 @[grind =]
 theorem mem_e8EuclideanLattice_iff {x : EuclideanSpace ℝ (Fin 8)} :
@@ -304,21 +314,26 @@ theorem mem_e8EuclideanLattice_iff {x : EuclideanSpace ℝ (Fin 8)} :
   rcases Int.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;>
     [exact Or.inl ⟨fun i ↦ b i + k, fun i ↦ by rw [hx i]; push_cast; ring, hsum k⟩;
      exact Or.inr ⟨fun i ↦ b i + k, fun i ↦ by rw [hx i]; push_cast; ring, hsum k⟩]
+
 private noncomputable def e8Mat : Matrix (Fin 8) (Fin 8) ℝ :=
   Matrix.of fun j i : Fin 8 ↦
     if j.val = 0 then (if i.val = 0 then 2 else 0)
     else if j.val < 7 then (if i.val = j.val then 1 else if i.val + 1 = j.val then -1 else 0)
     else 1 / 2
+
 private noncomputable def e8GenVec (j : Fin 8) : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 (e8Mat j)
+
 private lemma e8Mat_transpose_upperTriangular : e8Mat.transpose.BlockTriangular id := by
   intro i j hij; have hi := i.isLt; have hj := j.isLt; have hlt : j.val < i.val := hij; clear hij
   simp only [Matrix.transpose_apply, e8Mat, Matrix.of_apply]; split_ifs <;> first | rfl | omega
+
 private lemma det_e8Mat : e8Mat.det = 1 := by
   rw [← Matrix.det_transpose, Matrix.det_of_isUpperTriangular e8Mat_transpose_upperTriangular,
     Fin.prod_univ_eight]
   simp only [Matrix.transpose_apply, e8Mat, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two]
   norm_num
+
 private lemma e8GenVec_mem (j : Fin 8) : e8GenVec j ∈ e8EuclideanLattice := by
   by_cases h0 : j = 0
   · subst h0; refine mem_e8EuclideanLattice_iff.mpr (Or.inl ⟨fun i ↦ if i = 0 then 2 else 0,
@@ -330,6 +345,7 @@ private lemma e8GenVec_mem (j : Fin 8) : e8GenVec j ∈ e8EuclideanLattice := by
       fin_cases j <;> first | decide | (exfalso; simp at h0 h7)
     · exact mem_e8EuclideanLattice_iff.mpr (Or.inr ⟨0, fun i ↦ by
         simp [e8GenVec, e8Mat, h0, h7], ⟨0, by decide⟩⟩)
+
 private lemma linearIndependent_e8GenVec : LinearIndependent ℝ e8GenVec := by
   rw [Fintype.linearIndependent_iff]; intro c hc
   have hrow : ∀ k : Fin 8, (∑ j : Fin 8, c j * e8Mat j k) = 0 := fun k ↦ by
@@ -339,9 +355,11 @@ private lemma linearIndependent_e8GenVec : LinearIndependent ℝ e8GenVec := by
   have h3 := hrow 3; have h2 := hrow 2; have h1 := hrow 1; have h0 := hrow 0
   simp only [Fin.sum_univ_eight, e8Mat, Matrix.of_apply] at h0 h1 h2 h3 h4 h5 h6 h7
   norm_num at h0 h1 h2 h3 h4 h5 h6 h7; intro j; fin_cases j <;> dsimp <;> linarith
+
 private lemma sum_zsmul_basisFun_apply {n : ℕ} (z : Fin n → ℤ) (i : Fin n) :
     (∑ j : Fin n, z j • EuclideanSpace.basisFun (Fin n) ℝ j).ofLp i = (z i : ℝ) := by
   simp [EuclideanSpace.basisFun_apply, Pi.single_apply, zsmul_eq_mul]
+
 /-- `e8EuclideanLattice` is a discrete subgroup of `EuclideanSpace ℝ (Fin 8)`. -/
 instance instDiscreteTopologyE8EuclideanLattice : DiscreteTopology e8EuclideanLattice := by
   let L0 := Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 8) ℝ))
@@ -359,11 +377,13 @@ instance instDiscreteTopologyE8EuclideanLattice : DiscreteTopology e8EuclideanLa
   apply Subtype.ext; ext i
   have hi := congrArg (fun v : L0 ↦ (v : EuclideanSpace ℝ (Fin 8)).ofLp i) hxy
   simp only [f, PiLp.smul_apply, smul_eq_mul] at hi; linarith
+
 /-- `e8EuclideanLattice` is a full-rank `ℤ`-lattice in `EuclideanSpace ℝ (Fin 8)`. -/
 instance instIsZLatticeE8EuclideanLattice : IsZLattice ℝ e8EuclideanLattice where
   span_top := by
     rw [eq_top_iff, ← linearIndependent_e8GenVec.span_eq_top_of_card_eq_finrank' (by simp)]
     exact Submodule.span_mono fun _ ⟨j, hj⟩ ↦ hj ▸ e8GenVec_mem j
+
 private noncomputable def e8Basis : Module.Basis (Fin 8) ℤ e8EuclideanLattice :=
   Module.Basis.mk (v := fun j ↦ ⟨e8GenVec j, e8GenVec_mem j⟩)
     (by
@@ -391,6 +411,7 @@ private noncomputable def e8Basis : Module.Basis (Fin 8) ℤ e8EuclideanLattice 
         ∑ j : Fin 8, c j • (⟨e8GenVec j, e8GenVec_mem j⟩ : e8EuclideanLattice) =
           ⟨x, ⟨b, m, hbx, ⟨k, hk⟩⟩⟩)]
       exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩))
+
 /-- **Covolume of `E₈`**: `e8EuclideanLattice` is unimodular (`covolume = 1`). -/
 @[simp, grind =]
 theorem covolume_e8EuclideanLattice : ZLattice.covolume e8EuclideanLattice = 1 := by
@@ -402,17 +423,21 @@ theorem covolume_e8EuclideanLattice : ZLattice.covolume e8EuclideanLattice = 1 :
     rw [ZLattice.covolume_sq_eq_det_gram e8EuclideanLattice e8Basis, hG,
       Matrix.det_mul, Matrix.det_transpose, det_e8Mat]; norm_num
   exact (sq_eq_sq₀ (ZLattice.covolume_pos e8EuclideanLattice volume).le zero_le_one).mp hsq
+
 private lemma int_one_le_sq_of_ne_zero {t : ℤ} (ht : t ≠ 0) : (1 : ℤ) ≤ t ^ 2 := by
   rcases (show t ≤ -1 ∨ 1 ≤ t by omega) with h | h <;> nlinarith
+
 private lemma even_sum_sq_sub_sum {n : ℕ} (z : Fin n → ℤ) :
     Even ((∑ i : Fin n, z i ^ 2) - ∑ i : Fin n, z i) := by
   rw [← Finset.sum_sub_distrib]; refine Finset.even_sum _ fun i _ ↦ ?_
   rcases Int.even_or_odd (z i) with ⟨t, ht⟩ | ⟨t, ht⟩ <;>
     [exact ⟨2 * t ^ 2 - t, by rw [ht]; ring⟩; exact ⟨2 * t ^ 2 + t, by rw [ht]; ring⟩]
+
 private lemma nontrivial_euclidean_fin {n : ℕ} (hn : 1 ≤ n) :
     Nontrivial (EuclideanSpace ℝ (Fin n)) :=
   ⟨⟨0, EuclideanSpace.single ⟨0, hn⟩ 1, fun h ↦ by
     simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v.ofLp ⟨0, hn⟩) h⟩⟩
+
 /-- **Minimal Norm of `E₈`**: `ZLattice.minNorm e8EuclideanLattice = Real.sqrt 2`. -/
 @[simp, grind =]
 theorem minNorm_e8EuclideanLattice : ZLattice.minNorm e8EuclideanLattice = Real.sqrt 2 := by
@@ -442,6 +467,7 @@ theorem minNorm_e8EuclideanLattice : ZLattice.minNorm e8EuclideanLattice = Real.
           have hoddR : (1 : ℝ) ≤ (2 * (z i : ℝ) + 1) ^ 2 := by
             exact_mod_cast int_one_le_sq_of_ne_zero (t := 2 * z i + 1) (by omega)
           linarith [show ((z i : ℝ) + 1 / 2) ^ 2 = (2 * (z i : ℝ) + 1) ^ 2 / 4 by ring])
+
 /-- `e8EuclideanLattice` forms a sphere packing of radius `√2 / 2`. -/
 theorem isSpherePacking_e8EuclideanLattice :
     EuclideanGeometry.IsSpherePacking (Real.sqrt 2 / 2)
@@ -449,6 +475,7 @@ theorem isSpherePacking_e8EuclideanLattice :
   have := nontrivial_euclidean_fin (n := 8) (by decide)
   simpa [minNorm_e8EuclideanLattice] using
     ZLattice.isSpherePacking_minNorm_div_two e8EuclideanLattice
+
 /-- **Volume of the 8-Dimensional Unit Ball**: `volume.real (ball 0 1) = π⁴ / 24`. -/
 theorem volume_real_unitBall_eight :
     volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin 8)) 1) = Real.pi ^ 4 / 24 := by
@@ -456,6 +483,7 @@ theorem volume_real_unitBall_eight :
   rw [measureReal_def, InnerProductSpace.volume_ball_of_dim_even hdim 0 1,
     show Module.finrank ℝ (EuclideanSpace ℝ (Fin 8)) = 8 by simp, ENNReal.ofReal_one, one_pow,
     one_mul, ENNReal.toReal_ofReal (by positivity)]; norm_num [Nat.factorial]
+
 /-- **Exact Center Density (`1 / 16`) and Packing Density (`π⁴ / 384`) of `E₈`**. -/
 theorem canonicalPackingDensity_e8EuclideanLattice :
     (ZLattice.minNorm e8EuclideanLattice / 2) ^ 8 / ZLattice.covolume e8EuclideanLattice = 1 / 16 ∧
@@ -477,6 +505,7 @@ private noncomputable def pairSignVec {n : ℕ}
   WithLp.toLp 2 fun k : Fin n ↦
     (if k = p.1.1.1 then (if p.2.1 then (1 : ℝ) else -1) else 0) +
     (if k = p.1.1.2 then (if p.2.2 then (1 : ℝ) else -1) else 0)
+
 private lemma pairSignVec_injective {n : ℕ} : Function.Injective (@pairSignVec n) := by
   intro p q hpq
   have hcoord : ∀ k, (pairSignVec p).ofLp k = (pairSignVec q).ofLp k :=
@@ -504,6 +533,7 @@ private lemma pairSignVec_injective {n : ℕ} : Function.Injective (@pairSignVec
     cases hpb : p.2.2 <;> cases hqb : q.2.2 <;> simp_all <;> norm_num at hc
   rcases p with ⟨⟨⟨_, _⟩, _⟩, _, _⟩; rcases q with ⟨⟨⟨_, _⟩, _⟩, _, _⟩
   dsimp at hp1 hp2 hs1 hs2; subst hp1; subst hp2; subst hs1; subst hs2; rfl
+
 private lemma int_sum_sq_eq_two_iff {n : ℕ} (z : Fin n → ℤ) :
     (∑ i : Fin n, z i ^ 2) = 2 ↔
       ∃ p : {q : Fin n × Fin n // q.1 < q.2} × Bool × Bool,
@@ -555,6 +585,7 @@ private lemma int_sum_sq_eq_two_iff {n : ℕ} (z : Fin n → ℤ) :
       dsimp [pairSignVec]; simp only [ite_true, hne, hne.symm, ite_false, add_zero, zero_add]
       cases p.2.1 <;> cases p.2.2 <;> norm_num
     exact_mod_cast hsumR
+
 private lemma pairSignVec_iff_int_even_norm_sq {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     ((∃ z : Fin n → ℤ, (∀ i, x.ofLp i = (z i : ℝ)) ∧ Even (∑ i, z i)) ∧ ‖x‖ ^ 2 = 2) ↔
       x ∈ Set.range (@pairSignVec n) := by
@@ -575,6 +606,7 @@ private lemma pairSignVec_iff_int_even_norm_sq {n : ℕ} (x : EuclideanSpace ℝ
       simpa using h2.sub (even_sum_sq_sub_sum z)
     refine ⟨⟨z, hz, hev⟩, ?_⟩
     rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs, hz]; exact_mod_cast hsum
+
 private lemma half_int_sum_sq_eq_two_iff (z : Fin 8 → ℤ) :
     (∑ i : Fin 8, ((z i : ℝ) + 1 / 2) ^ 2) = 2 ↔ ∀ i : Fin 8, z i = 0 ∨ z i = -1 := by
   constructor
@@ -597,20 +629,24 @@ private lemma half_int_sum_sq_eq_two_iff (z : Fin 8 → ℤ) :
     rw [Finset.sum_congr rfl (g := fun _ ↦ (1 / 4 : ℝ)) fun i _ ↦
       (h i).elim (fun hi ↦ by simp [hi]; norm_num) (fun hi ↦ by simp [hi]; norm_num)]
     norm_num
+
 private noncomputable def halfRootVec (s : Fin 7 → Bool) : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 fun i : Fin 8 ↦
     if h : i.val < 7 then (if s ⟨i.val, h⟩ then -(1 / 2 : ℝ) else 1 / 2)
     else if Even (Finset.univ.filter fun j : Fin 7 ↦ s j = true).card
       then (1 / 2 : ℝ) else -(1 / 2 : ℝ)
+
 private lemma halfRootVec_injective : Function.Injective halfRootVec := by
   intro s t hst; funext j
   have hc := congrArg (fun v : EuclideanSpace ℝ (Fin 8) ↦ v.ofLp ⟨j.val, by omega⟩) hst
   simp only [halfRootVec, j.isLt, dite_true] at hc
   cases hs : s j <;> cases ht : t j <;> simp_all <;> norm_num at hc
+
 private lemma sum_neg_one_filter (s : Fin 7 → Bool) :
     (∑ j : Fin 7, if s j = true then (-1 : ℤ) else 0) =
       -((Finset.univ.filter fun j : Fin 7 ↦ s j = true).card : ℤ) := by
   simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const]; simp
+
 private lemma ncard_le_kissingNumber_of_isKissingConfiguration {d : ℕ} {r : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin d))} (hK : EuclideanGeometry.IsKissingConfiguration r 0 S) :
     S.ncard ≤ EuclideanGeometry.kissingNumber d := by
@@ -628,6 +664,7 @@ private lemma ncard_le_kissingNumber_of_isKissingConfiguration {d : ℕ} {r : �
     rw [Set.ncard_image_of_injective _ (smul_right_injective _ (by norm_num : (2⁻¹ : ℝ) ≠ 0)),
       Set.ncard_image_of_injective _ (smul_right_injective _ (inv_ne_zero hr.ne'))]
   rwa [hcard] at hle
+
 /-- **Exact Kissing Number (`24`) and Center Density (`1 / 8`) of `D₄`**. -/
 theorem d4Lattice_centerDensity_and_kissing :
     (ZLattice.minNorm PaperLib.ZLattice.d4Lattice / 2) ^ 4 /
@@ -662,6 +699,7 @@ theorem d4Lattice_centerDensity_and_kissing :
       ZLattice.isKissingConfiguration_contactNeighbors_minNorm_div_two_zero
         PaperLib.ZLattice.d4Lattice
   exact ⟨hcenter, hdeg, hdeg ▸ ncard_le_kissingNumber_of_isKissingConfiguration hkiss⟩
+
 /-- **Exact Contact Degree (`240`) of `E₈` and Kissing Lower Bound `240 ≤ τ₈`**. -/
 theorem contactDegree_e8EuclideanLattice_and_le_kissing :
     EuclideanGeometry.contactDegree (Real.sqrt 2 / 2)
@@ -775,6 +813,7 @@ def constructionALattice {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     rintro c x ⟨zx, hzx, hcx⟩
     exact ⟨c • zx, fun i ↦ by simp [hzx i], by
       simpa [Pi.smul_def, smul_eq_mul, Int.cast_mul] using C.smul_mem (c : ZMod 2) hcx⟩
+
 /-- Unfolding identity for `constructionALattice`. -/
 theorem constructionALattice_def {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     constructionALattice C =
@@ -782,18 +821,21 @@ theorem constructionALattice_def {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZM
          zero_mem' := (constructionALattice C).zero_mem',
          smul_mem' := (constructionALattice C).smul_mem' } :
         Submodule ℤ (EuclideanSpace ℝ (Fin n))) := rfl
+
 /-- Membership characterization for `constructionALattice`. -/
 @[grind =]
 theorem mem_constructionALattice_iff {n : ℕ} {C : Submodule (ZMod 2) (Fin n → ZMod 2)}
     {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ constructionALattice C ↔
       ∃ z : Fin n → ℤ, (∀ i, x.ofLp i = (z i : ℝ)) ∧ (fun i ↦ (z i : ZMod 2)) ∈ C := Iff.rfl
+
 private lemma constructionALattice_le_intGrid {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     constructionALattice C ≤ Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ)) := by
   rintro x ⟨z, hz, _⟩
   rw [show x = ∑ i : Fin n, z i • EuclideanSpace.basisFun (Fin n) ℝ i by
     ext i; rw [hz i, sum_zsmul_basisFun_apply]]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
 private lemma two_smul_basisFun_mem_constructionA {n : ℕ}
     (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (i : Fin n) :
     (2 : ℝ) • EuclideanSpace.basisFun (Fin n) ℝ i ∈ constructionALattice C := by
@@ -803,6 +845,7 @@ private lemma two_smul_basisFun_mem_constructionA {n : ℕ}
     ext j; split_ifs; · exact (by decide : ((2 : ℤ) : ZMod 2) = 0)
     · simp
   rw [h0]; exact C.zero_mem
+
 /-- Every binary Construction A lattice is discrete in `EuclideanSpace ℝ (Fin n)`. -/
 instance instDiscreteTopologyConstructionALattice {n : ℕ}
     (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
@@ -814,6 +857,7 @@ instance instDiscreteTopologyConstructionALattice {n : ℕ}
     (f := Submodule.inclusion (constructionALattice_le_intGrid C))
     (continuous_subtype_val.subtype_mk _)
     (Submodule.inclusion_injective (constructionALattice_le_intGrid C))
+
 /-- Every binary Construction A lattice is a full-rank `ℤ`-lattice in `ℝ^n`. -/
 instance instIsZLatticeConstructionALattice {n : ℕ}
     (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
@@ -825,6 +869,7 @@ instance instIsZLatticeConstructionALattice {n : ℕ}
       ext i; simp [EuclideanSpace.basisFun_apply, Pi.single_apply, smul_smul]]
     exact Submodule.sum_mem _ fun i _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span (two_smul_basisFun_mem_constructionA C i))
+
 /-- **Covolume of Binary Construction A**: `covolume = 2 ^ (n - finrank C)`. -/
 theorem covolume_constructionALattice {n : ℕ} (C : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     ZLattice.covolume (constructionALattice C) = (2 : ℝ) ^ (n - Module.finrank (ZMod 2) C) := by
@@ -882,6 +927,7 @@ theorem covolume_constructionALattice {n : ℕ} (C : Submodule (ZMod 2) (Fin n �
     simp [show Module.finrank (ZMod 2) ((Fin n → ZMod 2) ⧸ C) =
       n - Module.finrank (ZMod 2) C by omega]
   rw [hdiv, hrel]; push_cast; rfl
+
 /-- **Minimal Norm & Packing Density of Binary Construction A** for minimum weight `≥ 4`. -/
 theorem constructionALattice_minNorm_and_density {n : ℕ} (hn : 1 ≤ n)
     (C : Submodule (ZMod 2) (Fin n → ZMod 2))
@@ -931,23 +977,28 @@ theorem constructionALattice_minNorm_and_density {n : ℕ} (hn : 1 ≤ n)
   have hle : Module.finrank (ZMod 2) C ≤ n := by
     simpa [Module.finrank_fin_fun] using Submodule.finrank_le C
   rw [div_eq_mul_inv, mul_comm, ← zpow_natCast, ← zpow_neg]; congr 2; omega
+
 private def hamming8ParityCheck : (Fin 8 → ZMod 2) →ₗ[ZMod 2] (Fin 4 → ZMod 2) where
   toFun c := ![c 0 + c 1 + c 2 + c 3 + c 4 + c 5 + c 6 + c 7,
                c 4 + c 5 + c 6 + c 7, c 2 + c 3 + c 6 + c 7, c 1 + c 3 + c 5 + c 7]
   map_add' x y := by ext i; fin_cases i <;> simp <;> ring
   map_smul' a x := by ext i; fin_cases i <;> simp [smul_eq_mul] <;> ring
+
 private lemma hamming8_ne_pair : ∀ a b : Fin 8, a ≠ b →
     let f : Fin 8 → ZMod 2 := fun i ↦ if i = a ∨ i = b then 1 else 0
     f 4 + f 5 + f 6 + f 7 = 0 → f 2 + f 3 + f 6 + f 7 = 0 → f 1 + f 3 + f 5 + f 7 = 0 →
     False := by decide
+
 /-- The extended binary Hamming `[8, 4, 4]` code in `Fin 8 → ZMod 2`. -/
 def extendedHamming8Code : Submodule (ZMod 2) (Fin 8 → ZMod 2) :=
   LinearMap.ker hamming8ParityCheck
+
 /-- Unfolding identity for `extendedHamming8Code`. -/
 theorem extendedHamming8Code_def : extendedHamming8Code =
     ({ carrier := extendedHamming8Code.carrier, add_mem' := extendedHamming8Code.add_mem',
        zero_mem' := extendedHamming8Code.zero_mem', smul_mem' := extendedHamming8Code.smul_mem' } :
       Submodule (ZMod 2) (Fin 8 → ZMod 2)) := rfl
+
 /-- Membership characterization for `extendedHamming8Code`. -/
 @[grind =]
 theorem mem_extendedHamming8Code_iff {c : Fin 8 → ZMod 2} :
@@ -960,6 +1011,7 @@ theorem mem_extendedHamming8Code_iff {c : Fin 8 → ZMod 2} :
     [have hi := congrFun h 0; have hi := congrFun h 1;
      have hi := congrFun h 2; have hi := congrFun h 3] <;>
     simpa [hamming8ParityCheck] using hi
+
 /-- **Construction A on Extended Hamming `[8, 4, 4]`**: recovers `finrank = 4`, `d_min ≥ 4`,
 `covolume = 16`, `minNorm = 2`, center density `1 / 16`, and packing density `π⁴ / 384`. -/
 theorem constructionALattice_extendedHamming8Code :
@@ -1058,6 +1110,7 @@ theorem rankin_first_bound {d : ℕ} {c : ℝ} (hc : c < 0)
     have h1 : 0 ≤ 1 + ((s.card : ℝ) - 1) * c := nonneg_of_mul_nonneg_right (by linarith) hnpos
     have h3 : (s.card : ℝ) - 1 ≤ 1 / (-c) := (le_div_iff₀ (neg_pos.mpr hc)).mpr (by linarith)
     rw [one_div, inv_neg] at h3; linarith
+
 private lemma orthoplex_bound_aux :
     ∀ (d : ℕ) (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E],
       Module.finrank ℝ E = d →
@@ -1129,6 +1182,7 @@ private lemma orthoplex_bound_aux :
         rw [Finset.card_erase_of_mem hu] at h1; omega
       omega
     · rw [Finset.not_nonempty_iff_eq_empty.mp hs]; simp
+
 /-- **Rankin's Orthoplex Bound**: any spherical code in `ℝ^d` with `c = 0` has size `≤ 2 * d`. -/
 theorem rankin_orthoplex_bound {d : ℕ} {C : Set (EuclideanSpace ℝ (Fin d))}
     (hC : EuclideanGeometry.IsSphericalCode d 0 C) : C.ncard ≤ 2 * d := by
@@ -1138,6 +1192,7 @@ theorem rankin_orthoplex_bound {d : ℕ} {C : Set (EuclideanSpace ℝ (Fin d))}
   exact orthoplex_bound_aux d (EuclideanSpace ℝ (Fin d)) finrank_euclideanSpace_fin s
     (fun x hx ↦ hC.1 x (hfin.mem_toFinset.mp hx))
     (fun x hx y hy hxy ↦ hC.2 (hfin.mem_toFinset.mp hx) (hfin.mem_toFinset.mp hy) hxy)
+
 private lemma delsarte_lp_core {d : ℕ} {c a₀ : ℝ} {f : ℝ[X]} (ha₀ : 0 < a₀)
     (hf1 : 0 ≤ f.eval 1) (hf_le : ∀ t ∈ Set.Icc (-1 : ℝ) c, f.eval t ≤ 0)
     {C : Set (EuclideanSpace ℝ (Fin d))} (hC : EuclideanGeometry.IsSphericalCode d c C)
@@ -1160,6 +1215,7 @@ private lemma delsarte_lp_core {d : ℕ} {c a₀ : ℝ} {f : ℝ[X]} (ha₀ : 0 
           hC.2 (hs x hx) (hs y (Finset.mem_of_mem_erase hy)) (Finset.ne_of_mem_erase hy).symm⟩
       linarith
     rw [le_div_iff₀ ha₀]; nlinarith
+
 /-- **Delsarte's Linear-Programming PSD Polynomial Upper Bound (Feature-Map Form)**. -/
 theorem delsarte_lp_sphericalCode_featureMap_bound {d m : ℕ} (hd : 1 ≤ d) {c : ℝ} (hc : c < 1)
     (f : ℝ[X]) (a₀ : ℝ) (ha₀ : 0 < a₀) (a : Fin m → ℝ) (ha : ∀ k, 0 ≤ a k)
@@ -1198,6 +1254,7 @@ theorem delsarte_lp_sphericalCode_featureMap_bound {d m : ℕ} (hd : 1 ≤ d) {c
   have hnn : 0 ≤ ∑ k : Fin m, a k * ∑ j : Fin (M k), (∑ x ∈ s, φ k x j) ^ 2 :=
     Finset.sum_nonneg fun k _ ↦ mul_nonneg (ha k) (Finset.sum_nonneg fun j _ ↦ sq_nonneg _)
   rw [hstep]; linarith
+
 /-- **Delsarte's Linear-Programming Bound (Gegenbauer Form)** for `d ≥ 2`. -/
 theorem delsarte_lp_sphericalCode_gegenbauer_bound {d m : ℕ} (hd : 2 ≤ d) {c : ℝ} (hc : c < 1)
     (f : ℝ[X]) (a : Fin (m + 1) → ℝ) (ha₀ : 0 < a 0) (ha : ∀ k, 0 ≤ a k)
@@ -1241,31 +1298,38 @@ theorem delsarte_lp_sphericalCode_gegenbauer_bound {d m : ℕ} (hd : 2 ≤ d) {c
 noncomputable def odlyzkoSloanePoly8 : ℝ[X] :=
   (Polynomial.X + 1) * (Polynomial.X + Polynomial.C (1 / 2)) ^ 2 *
     Polynomial.X ^ 2 * (Polynomial.X - Polynomial.C (1 / 2))
+
 /-- Unfolding identity for `odlyzkoSloanePoly8`. -/
 theorem odlyzkoSloanePoly8_def : odlyzkoSloanePoly8 =
     (Polynomial.X + 1) * (Polynomial.X + Polynomial.C (1 / 2)) ^ 2 *
       Polynomial.X ^ 2 * (Polynomial.X - Polynomial.C (1 / 2)) := by rw [odlyzkoSloanePoly8]
+
 /-- Evaluation formula for `odlyzkoSloanePoly8`. -/
 @[simp, grind =]
 theorem odlyzkoSloanePoly8_eval (t : ℝ) :
     odlyzkoSloanePoly8.eval t = (t + 1) * (t + 1 / 2) ^ 2 * t ^ 2 * (t - 1 / 2) := by
   simp [odlyzkoSloanePoly8]
+
 /-- Nonpositivity of `odlyzkoSloanePoly8` on `[-1, 1/2]`. -/
 theorem odlyzkoSloanePoly8_eval_nonpos {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) (1 / 2)) :
     odlyzkoSloanePoly8.eval t ≤ 0 := by
   rw [odlyzkoSloanePoly8_eval]
   exact mul_nonpos_of_nonneg_of_nonpos
     (mul_nonneg (mul_nonneg (by linarith [ht.1]) (sq_nonneg _)) (sq_nonneg _)) (by linarith [ht.2])
+
 /-- Value of `odlyzkoSloanePoly8` at `t = 1`: `f(1) = 9 / 4`. -/
 theorem odlyzkoSloanePoly8_eval_one : odlyzkoSloanePoly8.eval 1 = 9 / 4 := by
   rw [odlyzkoSloanePoly8_eval]; norm_num
+
 /-- Exact Gegenbauer coefficients of `odlyzkoSloanePoly8` in dimension `8`. -/
 noncomputable def odlyzkoSloaneCoeffs8 : Fin 7 → ℝ :=
   ![3 / 320, 3 / 40, 15 / 64, 39 / 80, 399 / 640, 9 / 16, 33 / 128]
+
 /-- Unfolding identity for `odlyzkoSloaneCoeffs8`. -/
 theorem odlyzkoSloaneCoeffs8_def : odlyzkoSloaneCoeffs8 =
     ![3 / 320, 3 / 40, 15 / 64, 39 / 80, 399 / 640, 9 / 16, 33 / 128] := by
   rw [odlyzkoSloaneCoeffs8]
+
 /-- Exact spherical Gegenbauer expansion of `odlyzkoSloanePoly8` in dimension `8`, with positive
 coefficients and Delsarte ratio `f(1) / c₀ = 240`. -/
 theorem odlyzkoSloanePoly8_gegenbauer_expansion :
@@ -1310,6 +1374,7 @@ theorem odlyzkoSloanePoly8_gegenbauer_expansion :
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
   refine ⟨hexp, fun k ↦ by fin_cases k <;> simp [odlyzkoSloaneCoeffs8], ?_⟩
   rw [odlyzkoSloanePoly8_eval_one]; simp [odlyzkoSloaneCoeffs8]; norm_num
+
 /-- **Unconditional Exact 8-Dimensional Kissing Number (`τ₈ = 240`)** under standard Lean axioms. -/
 theorem kissingNumber_eight_eq_240 : EuclideanGeometry.kissingNumber 8 = 240 := by
   have hge := contactDegree_e8EuclideanLattice_and_le_kissing.2.2
@@ -1323,6 +1388,7 @@ theorem kissingNumber_eight_eq_240 : EuclideanGeometry.kissingNumber 8 = 240 := 
     rwa [odlyzkoSloanePoly8_gegenbauer_expansion.2.2] at hlp
   have hle : EuclideanGeometry.kissingNumber 8 ≤ 240 := by exact_mod_cast hle_real
   omega
+
 /-- **Unified `D₄`, `E₈`, Leech (`Λ₂₄`), and Construction A Density & Kissing Summary**. -/
 theorem leechE8_kissingLattice_densityCompute :
     ((ZLattice.minNorm PaperLib.ZLattice.d4Lattice / 2) ^ 4 /

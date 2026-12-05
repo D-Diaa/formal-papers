@@ -507,6 +507,7 @@ private lemma map_cutDown {C D : Type*} [NonUnitalCStarAlgebra C] [NonUnitalCSta
   rw [cutDown_def, cutDown_def]
   exact (CompactStabilization.map ψ).map_cfcₙ (cutFun ε) a (continuous_cutFun ε).continuousOn
     (cutFun_zero_of_nonneg hε) (map_continuous _) ha.isSelfAdjoint (map_nonneg _ ha).isSelfAdjoint
+
 private lemma cutDown_cuntzSubequiv_of_inr_sub_le {E : Type*} [NonUnitalCStarAlgebra E]
     [PartialOrder E] [StarOrderedRing E] {x y : E} (hx : 0 ≤ x) {δ ε : ℝ} (hδ : 0 < δ)
     (hδε : δ < ε) (hxy : (x : Unitization ℂ E) - δ • (1 : Unitization ℂ E) ≤ y) :
@@ -545,6 +546,7 @@ private lemma cutDown_cuntzSubequiv_of_inr_sub_le {E : Type*} [NonUnitalCStarAlg
     simpa [Unitization.inr_mul, Unitization.inr_star, hc.isSelfAdjoint.star_eq] using hconj
   exact (CuntzSubequiv.of_le (cutDown_nonneg ε x)
     (Unitization.inr_le_inr_iff.mp hle_inr)).trans (cuntzSubequiv_star_mul_mul y c)
+
 private lemma cutDown_cuntzSubequiv_of_norm_sub_lt {E : Type*} [NonUnitalCStarAlgebra E]
     [PartialOrder E] [StarOrderedRing E] {x y : E} (hx : 0 ≤ x) (hy : 0 ≤ y)
     {ε : ℝ} (hxy : ‖x - y‖ < ε) : CuntzSubequiv (cutDown ε x) y := by
@@ -556,6 +558,7 @@ private lemma cutDown_cuntzSubequiv_of_norm_sub_lt {E : Type*} [NonUnitalCStarAl
     zero_le_one)
   exact cutDown_cuntzSubequiv_of_inr_sub_le hx hδ (by dsimp [δ]; linarith)
     (sub_le_iff_le_add.mpr ((sub_le_iff_le_add.mp hle1).trans_eq (add_comm _ _)))
+
 private lemma cutDown_cuntzSubequiv_of_cuntzSubequiv {b b' : CompactStabilization A}
     (hb' : 0 ≤ b') (hbb' : CuntzSubequiv b b') {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ CuntzSubequiv (cutDown ε b) (cutDown δ b') := by
@@ -747,6 +750,7 @@ private lemma denseRange_compactStabilization_map {A B : Type*} [NonUnitalCStarA
   rw [map_sum]; conv_rhs => rw [FinMat.sum_single Y, map_sum]
   exact Finset.sum_congr rfl fun p _ ↦
     (CompactStabilization.map_single φ p.1 p.2 (g (Y.toFinsupp p))).trans (by rw [hφg]; rfl)
+
 private lemma exists_cutDown_nsmul {A : Type*} [NonUnitalCStarAlgebra A] (k : ℕ)
     (a : CompactStabilization A) (ha : 0 ≤ a) {ε : ℝ} (hε : 0 < ε) :
     ∃ (ak : CompactStabilization A) (hak : 0 ≤ ak),
@@ -763,6 +767,7 @@ private lemma exists_cutDown_nsmul {A : Type*} [NonUnitalCStarAlgebra A] (k : �
       cutDown_shiftHom_add_shiftHom disjoint_range_evenEmb_oddEmb hak ha hε.le]
     exact CuntzEquiv.refl (add_nonneg (shiftHom_nonneg _ (cutDown_nonneg _ _))
       (shiftHom_nonneg _ (cutDown_nonneg _ _)))
+
 private lemma cutDown_le_add_ker_of_surjective {C D : Type*} [NonUnitalCStarAlgebra C]
     [PartialOrder C] [StarOrderedRing C] [NonUnitalCStarAlgebra D] (ψ : C →⋆ₙₐ[ℂ] D)
     (hψ : Function.Surjective ψ) {u v : C} (hu : 0 ≤ u) (hv : 0 ≤ v)
@@ -912,8 +917,10 @@ theorem isAlmostDivisible_iff_of_starAlgEquiv {A B : Type*} [NonUnitalCStarAlgeb
   ⟨isAlmostDivisible_of_starAlgEquiv e, isAlmostDivisible_of_starAlgEquiv e.symm⟩
 
 private abbrev L2Seq (H : Type*) [NormedAddCommGroup H] := lp (fun _ : ℕ ↦ H) 2
+
 private abbrev l2Single {H : Type*} [NormedAddCommGroup H] (k : ℕ) (v : H) : L2Seq H :=
   lp.single (E := fun _ : ℕ ↦ H) 2 k v
+
 private abbrev CompactOps (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] :=
   ContinuousLinearMap.compactTwoSidedIdeal ℂ H
 
@@ -926,16 +933,20 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 private def blockOp (i j : ℕ) (T : H →L[ℂ] H) : L2Seq H →L[ℂ] L2Seq H :=
   (lp.singleContinuousLinearMap ℂ (fun _ : ℕ ↦ H) 2 i).comp
     (T.comp (lp.evalCLM ℂ (fun _ : ℕ ↦ H) 2 j))
+
 private lemma blockOp_apply (i j : ℕ) (T : H →L[ℂ] H) (v : L2Seq H) :
     blockOp i j T v = l2Single i (T (v j)) := rfl
+
 private lemma blockOp_zero (i j : ℕ) : blockOp i j (0 : H →L[ℂ] H) = 0 :=
   ContinuousLinearMap.ext fun _ ↦ lp.ext (funext fun _ ↦ by simp [blockOp_apply])
+
 private lemma blockOp_sum {ι : Type*} (s : Finset ι) (i l : ℕ) (f : ι → H →L[ℂ] H) :
     blockOp i l (∑ j ∈ s, f j) = ∑ j ∈ s, blockOp i l (f j) := by
   refine ContinuousLinearMap.ext fun v ↦ ?_; rw [sum_apply]
   change (lp.singleContinuousLinearMap ℂ (fun _ : ℕ ↦ H) 2 i) ((∑ j ∈ s, f j) (v l)) =
     ∑ j ∈ s, (lp.singleContinuousLinearMap ℂ (fun _ : ℕ ↦ H) 2 i) (f j (v l))
   rw [sum_apply, map_sum]
+
 private lemma blockOp_mul (i j k l : ℕ) (T₁ T₂ : H →L[ℂ] H) :
     blockOp i j T₁ * blockOp k l T₂ = if j = k then blockOp i l (T₁ * T₂) else 0 := by
   refine ContinuousLinearMap.ext fun v ↦ ?_; change blockOp i j T₁ (blockOp k l T₂ v) = _
@@ -944,11 +955,13 @@ private lemma blockOp_mul (i j k l : ℕ) (T₁ T₂ : H →L[ℂ] H) :
     exact lp.ext (funext fun _ ↦ by simp [blockOp_apply, lp.single_apply])
   · rw [ite_eq_right_iff.mpr fun h ↦ (hjk h).elim]
     exact lp.ext (funext fun _ ↦ by simp [blockOp_apply, lp.single_apply, Ne.symm hjk])
+
 private lemma hasFiniteRange_rankOne (u v : H) :
     ((rankOne ℂ u v : H →L[ℂ] H) : H →ₗ[ℂ] H).HasFiniteRange := by
   have hfactor : ((rankOne ℂ u v : H →L[ℂ] H) : H →ₗ[ℂ] H) =
       (ContinuousLinearMap.toSpanSingleton ℂ u).toLinearMap ∘ₗ (innerSL ℂ v).toLinearMap := rfl
   rw [hfactor]; exact LinearMap.HasFiniteRange.of_finite_dom.comp_right _
+
 private lemma blockOp_rankOne_diag (e : H) (k : ℕ) :
     blockOp k k (rankOne ℂ e e) = rankOne ℂ (l2Single k e) (l2Single k e) := by
   refine ContinuousLinearMap.ext fun z ↦ lp.ext (funext fun _ ↦ ?_)
@@ -964,12 +977,14 @@ private lemma star_blockOp (i j : ℕ) (T : H →L[ℂ] H) :
   rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
     blockOp_apply, blockOp_apply, lp.inner_single_left, lp.inner_single_right,
     ← ContinuousLinearMap.adjoint_inner_right, ContinuousLinearMap.star_eq_adjoint]
+
 private def coeMatHom (N : ℕ) :
     CStarMatrix (Fin N) (Fin N) (CompactOps H) →⋆ₙₐ[ℂ] CStarMatrix (Fin N) (Fin N) (H →L[ℂ] H) :=
   { toFun := fun M ↦ M.map Subtype.val, map_zero' := by ext i j; rfl,
     map_add' := fun _ _ ↦ by ext i j; rfl, map_smul' := fun _ _ ↦ by ext i j; rfl,
     map_star' := fun _ ↦ by ext i j; simp [CStarMatrix.star_apply, TwoSidedIdeal.coe_star],
     map_mul' := fun _ _ ↦ by ext i j; simp [CStarMatrix.mul_apply] }
+
 private def cstarMatL2Hom (N : ℕ) :
     CStarMatrix (Fin N) (Fin N) (H →L[ℂ] H) →⋆ₙₐ[ℂ] (L2Seq H →L[ℂ] L2Seq H) where
   toFun M := ∑ i : Fin N, ∑ j : Fin N, blockOp i.1 j.1 (M i j)
@@ -995,6 +1010,7 @@ private def cstarMatL2Hom (N : ℕ) :
       exact (Finset.sum_eq_single j (fun k _ hkj ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp [show j.1 ≠ k.1 from fun h ↦ hkj (Fin.ext h).symm])
         (fun h0 ↦ (h0 (Finset.mem_univ j)).elim)).trans (Finset.sum_congr rfl fun _ _ ↦ by simp)
+
 private lemma cstarMatL2Hom_injective (N : ℕ) : Function.Injective (cstarMatL2Hom (H := H) N) := by
   intro M₁ M₂ hM; ext i j w
   have heval (M : CStarMatrix (Fin N) (Fin N) (H →L[ℂ] H)) :
@@ -1008,8 +1024,10 @@ private lemma cstarMatL2Hom_injective (N : ℕ) : Function.Injective (cstarMatL2
         simp [show i.1 ≠ i₁.1 from fun h ↦ hi₁ (Fin.ext h).symm]
   exact (heval M₁).symm.trans ((congrArg (fun T : L2Seq H →L[ℂ] L2Seq H ↦
     (T (l2Single j.1 w)) i.1) hM).trans (heval M₂))
+
 private def finMatL2Add (X : FinMat (CompactOps H)) : L2Seq H →L[ℂ] L2Seq H :=
   cstarMatL2Hom (H := H) X.bound (coeMatHom (H := H) X.bound (X.toMatrix X.bound))
+
 private lemma cstarMatL2Hom_toMatrix_eq_sum (X : FinMat (CompactOps H)) {M : ℕ} (hM : X.bound ≤ M) :
     cstarMatL2Hom (H := H) M (coeMatHom (H := H) M (X.toMatrix M)) =
       ∑ p ∈ X.toFinsupp.support, blockOp p.1 p.2 (X.toFinsupp p).1 := by
@@ -1025,9 +1043,11 @@ private lemma cstarMatL2Hom_toMatrix_eq_sum (X : FinMat (CompactOps H)) {M : ℕ
     exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (hlt.1.trans_le hM),
       Finset.mem_range.mpr (hlt.2.trans_le hM)⟩
   · rw [Finsupp.notMem_support_iff.mp hp]; exact blockOp_zero _ _
+
 private lemma cstarMatL2Hom_toMatrix (X : FinMat (CompactOps H)) {N : ℕ} (hN : X.bound ≤ N) :
     cstarMatL2Hom (H := H) N (coeMatHom (H := H) N (X.toMatrix N)) = finMatL2Add X :=
   (cstarMatL2Hom_toMatrix_eq_sum X hN).trans (cstarMatL2Hom_toMatrix_eq_sum X le_rfl).symm
+
 private def finMatL2Hom : FinMat (CompactOps H) →⋆ₙₐ[ℂ] (L2Seq H →L[ℂ] L2Seq H) where
   toFun := finMatL2Add; map_zero' := by simp [finMatL2Add, FinMat.bound_zero, cstarMatL2Hom]
   map_add' X Y := by
@@ -1044,8 +1064,10 @@ private def finMatL2Hom : FinMat (CompactOps H) →⋆ₙₐ[ℂ] (L2Seq H →L[
     rw [← cstarMatL2Hom_toMatrix (X * Y) (FinMat.bound_mul_le X Y), ← cstarMatL2Hom_toMatrix X
       (le_max_left _ _), ← cstarMatL2Hom_toMatrix Y (le_max_right _ _),
       FinMat.toMatrix_mul (le_max_left _ _) (le_max_right _ _), map_mul, map_mul]
+
 private def compactL2Hom : CompactStabilization (CompactOps H) →⋆ₙₐ[ℂ] (L2Seq H →L[ℂ] L2Seq H) :=
   CompactStabilization.lift (finMatL2Hom (H := H))
+
 private lemma compactL2Hom_single (i j : ℕ) (T : CompactOps H) :
     compactL2Hom (H := H) (CompactStabilization.single _ i j T) = blockOp i j T.1 := by
   let X := FinMat.single i j T
@@ -1054,6 +1076,7 @@ private lemma compactL2Hom_single (i j : ℕ) (T : CompactOps H) :
   rw [finMatL2Add, cstarMatL2Hom_toMatrix_eq_sum X le_rfl]
   by_cases hT : T = 0 <;>
     simp [X, FinMat.single_toFinsupp, hT, Finsupp.support_single, blockOp_zero]
+
 private lemma compactL2Hom_isometry : Isometry (compactL2Hom (H := H)) := by
   let K := CompactOps H
   let _ : PartialOrder K := CStarAlgebra.spectralOrder K
@@ -1085,6 +1108,7 @@ private lemma compactL2Hom_isometry : Isometry (compactL2Hom (H := H)) := by
       _ = ‖CompactStabilization.ofFinMat K X‖ := by
           change ‖CompactStabilization.ofFinMat K (FinMat.ofMatrix N (X.toMatrix N))‖ = _
           rw [FinMat.ofMatrix_toMatrix le_rfl]
+
 private lemma compactL2Hom_exists_conj_eq_rankOne (e : H)
     {b : CompactStabilization (CompactOps H)} (hb : 0 ≤ b) (hb_ne : b ≠ 0) :
     ∃ Dhat : CompactStabilization (CompactOps H),
@@ -1131,6 +1155,7 @@ private lemma compactL2Hom_exists_conj_eq_rankOne (e : H)
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.star_eq_adjoint, adjoint_rankOne,
     rankOne_apply, rankOne_apply, map_smul (Θ b), inner_smul_right, hinner_u, mul_one]
   exact (rankOne_apply (l2Single 0 e) (l2Single 0 e) z).symm
+
 private lemma norm_sub_rankOne_ge_one {e : H} (he : ‖e‖ = 1) (W : L2Seq H →L[ℂ] L2Seq H) :
     1 ≤ ‖star W * rankOne ℂ (l2Single 0 e) (l2Single 0 e) * W -
       (rankOne ℂ (l2Single 0 e) (l2Single 0 e) + rankOne ℂ (l2Single 1 e) (l2Single 1 e))‖ := by

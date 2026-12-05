@@ -431,12 +431,15 @@ variable {I : Type*} [Fintype I]
 
 /-- The squared Euclidean norm `∑ i, Complex.normSq (x i)` of a complex vector `x : I → ℂ`. -/
 def complexNormSq (x : I → ℂ) : ℝ := ∑ i : I, Complex.normSq (x i)
+
 /-- Definitional expansion of `Matrix.complexNormSq`. -/
 theorem complexNormSq_def (x : I → ℂ) :
     complexNormSq x = ∑ i : I, Complex.normSq (x i) := by rfl
+
 /-- The squared complex Euclidean norm of the zero vector is `0`. -/
 @[simp, grind =] theorem complexNormSq_zero : complexNormSq (0 : I → ℂ) = 0 := by
   simp [complexNormSq_def]
+
 /-- The squared complex Euclidean norm `Matrix.complexNormSq x` is nonnegative. -/
 theorem complexNormSq_nonneg (x : I → ℂ) : 0 ≤ complexNormSq x :=
   Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _

@@ -420,12 +420,16 @@ section FunayamaCounterexample
 
 /-- First summand copy $P_1 \subseteq \mathbb{N} \oplus \mathbb{N} \oplus \mathbb{N}$. -/
 @[expose] def funayamaP1 : Set (ℕ ⊕ ℕ ⊕ ℕ) := Set.range Sum.inl
+
 /-- Second summand copy $P_2 \subseteq \mathbb{N} \oplus \mathbb{N} \oplus \mathbb{N}$. -/
 @[expose] def funayamaP2 : Set (ℕ ⊕ ℕ ⊕ ℕ) := Set.range (fun n : ℕ ↦ Sum.inr (Sum.inl n))
+
 /-- Third summand copy $P_3 \subseteq \mathbb{N} \oplus \mathbb{N} \oplus \mathbb{N}$. -/
 @[expose] def funayamaP3 : Set (ℕ ⊕ ℕ ⊕ ℕ) := Set.range (fun n : ℕ ↦ Sum.inr (Sum.inr n))
+
 /-- Odd elements inside $P_1$. -/
 @[expose] def funayamaOdd1 : Set (ℕ ⊕ ℕ ⊕ ℕ) := Sum.inl '' {n : ℕ | Odd n}
+
 /-- Even elements inside $P_1$. -/
 @[expose] def funayamaEven1 : Set (ℕ ⊕ ℕ ⊕ ℕ) := Sum.inl '' {n : ℕ | Even n}
 
@@ -519,9 +523,13 @@ instance instBoundedOrder : BoundedOrder FunayamaSublattice where
   le_top A := Set.subset_univ A.val; bot_le A := Set.empty_subset A.val
 
 @[simp] theorem val_bot : (⊥ : FunayamaSublattice).val = ∅ := rfl
+
 @[simp] theorem val_top : (⊤ : FunayamaSublattice).val = Set.univ := rfl
+
 @[simp] theorem val_sup (A B : FunayamaSublattice) : (A ⊔ B).val = A.val ∪ B.val := rfl
+
 @[simp] theorem val_inf (A B : FunayamaSublattice) : (A ⊓ B).val = A.val ∩ B.val := rfl
+
 @[simp] theorem le_iff_val_subset {A B : FunayamaSublattice} : A ≤ B ↔ A.val ⊆ B.val := Iff.rfl
 
 end FunayamaSublattice
@@ -1159,20 +1167,28 @@ namespace RatUnitInterval
 /-- Linear order on `RatUnitInterval` induced by the underlying rational coordinate. -/
 instance instLinearOrder : LinearOrder RatUnitInterval :=
   LinearOrder.lift' RatUnitInterval.val (fun _ _ ↦ RatUnitInterval.ext)
+
 /-- Least element `0 : RatUnitInterval`. -/
 instance instBot : Bot RatUnitInterval := ⟨⟨0, le_rfl, zero_le_one⟩⟩
+
 /-- Greatest element `1 : RatUnitInterval`. -/
 instance instTop : Top RatUnitInterval := ⟨⟨1, zero_le_one, le_rfl⟩⟩
+
 /-- Bounded order on `RatUnitInterval` between `0` and `1`. -/
 instance instBoundedOrder : BoundedOrder RatUnitInterval where
   le_top x := x.le_one; bot_le x := x.nonneg
+
 @[simp] theorem val_bot : (⊥ : RatUnitInterval).val = 0 := rfl
+
 @[simp] theorem val_top : (⊤ : RatUnitInterval).val = 1 := rfl
+
 @[simp] theorem le_iff_val {x y : RatUnitInterval} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[simp] theorem val_sup (x y : RatUnitInterval) : (x ⊔ y).val = max x.val y.val := by
   rcases le_total x y with h | h <;>
     [rw [sup_of_le_right h, max_eq_right (le_iff_val.mp h)];
      rw [sup_of_le_left h, max_eq_left (le_iff_val.mp h)]]
+
 @[simp] theorem val_inf (x y : RatUnitInterval) : (x ⊓ y).val = min x.val y.val := by
   rcases le_total x y with h | h <;>
     [rw [inf_of_le_left h, min_eq_left (le_iff_val.mp h)];

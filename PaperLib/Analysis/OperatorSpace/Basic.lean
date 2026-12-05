@@ -467,14 +467,18 @@ variable {R 𝕜 E : Type*}
 
 /-- Zero element of `OppositeOpSpace E`. -/
 instance instZero [Zero E] : Zero (OppositeOpSpace E) := ⟨⟨0⟩⟩
+
 /-- Addition on `OppositeOpSpace E`. -/
 instance instAdd [Add E] : Add (OppositeOpSpace E) :=
   ⟨fun x y ↦ ⟨x.ofOpposite + y.ofOpposite⟩⟩
+
 /-- Negation on `OppositeOpSpace E`. -/
 instance instNeg [Neg E] : Neg (OppositeOpSpace E) := ⟨fun x ↦ ⟨-x.ofOpposite⟩⟩
+
 /-- Subtraction on `OppositeOpSpace E`. -/
 instance instSub [Sub E] : Sub (OppositeOpSpace E) :=
   ⟨fun x y ↦ ⟨x.ofOpposite - y.ofOpposite⟩⟩
+
 /-- Scalar multiplication on `OppositeOpSpace E`. -/
 instance instSMul [SMul R E] : SMul R (OppositeOpSpace E) := ⟨fun c x ↦ ⟨c • x.ofOpposite⟩⟩
 

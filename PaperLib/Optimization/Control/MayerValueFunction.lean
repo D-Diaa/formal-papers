@@ -53,27 +53,33 @@ variable {U : Type*} [TopologicalSpace U] {f : E × U → E} {M L a b t : ℝ}
 /-- The **Mayer terminal reachable set** at time `b` from `(a, x₀)` (`a ≤ b`). -/
 @[expose] noncomputable def mayerReachableSet (hf : IsRegularControlField f M L) (hab : a ≤ b)
     (x₀ : E) : Set E := Set.range fun u : EkelandControl a b U ↦ controlTraj hf hab x₀ u b
+
 /-- Definitional unfolding of `Dynamics.mayerReachableSet`. -/
 theorem mayerReachableSet_def (hf : IsRegularControlField f M L) (hab : a ≤ b) (x₀ : E) :
     mayerReachableSet hf hab x₀ = Set.range fun u ↦ controlTraj hf hab x₀ u b := rfl
+
 @[simp, grind =] theorem mem_mayerReachableSet_iff {hf : IsRegularControlField f M L} {hab : a ≤ b}
     {x₀ y : E} : y ∈ mayerReachableSet hf hab x₀ ↔
       ∃ u : EkelandControl a b U, controlTraj hf hab x₀ u b = y := Iff.rfl
+
 /-- Every admissible terminal state `controlTraj hf hab x₀ u b` lies in `mayerReachableSet`. -/
 theorem controlTraj_terminal_mem_mayerReachableSet (hf : IsRegularControlField f M L) (hab : a ≤ b)
     (x₀ : E) (u : EkelandControl a b U) :
     controlTraj hf hab x₀ u b ∈ mayerReachableSet hf hab x₀ := ⟨u, rfl⟩
+
 /-- When `U` is nonempty, `mayerReachableSet hf hab x₀` is nonempty. -/
 theorem nonempty_mayerReachableSet [Nonempty U] (hf : IsRegularControlField f M L) (hab : a ≤ b)
     (x₀ : E) : (mayerReachableSet hf hab x₀).Nonempty :=
   let ⟨v⟩ := ‹Nonempty U›
   ⟨_, controlTraj_terminal_mem_mayerReachableSet hf hab x₀ (EkelandControl.const a b v)⟩
+
 /-- On a zero-length horizon `[a, a]` with `[Nonempty U]`, `mayerReachableSet` is `{x₀}`. -/
 @[simp] theorem mayerReachableSet_self [Nonempty U] (hf : IsRegularControlField f M L) (a : ℝ)
     (x₀ : E) : mayerReachableSet hf (le_refl a) x₀ = {x₀} := by
   ext y; rw [mem_mayerReachableSet_iff, mem_singleton_iff]
   refine ⟨fun ⟨u, hu⟩ ↦ by rw [← hu, controlTraj_initial], fun hy ↦ ?_⟩
   obtain ⟨v⟩ := ‹Nonempty U›; exact ⟨EkelandControl.const a a v, by rw [controlTraj_initial, hy]⟩
+
 /-- Displacement bound along a controlled trajectory: `‖x(t) - x₀‖ ≤ M * (t - a)` on `[a, b]`. -/
 theorem norm_controlTraj_sub_initial_le (hf : IsRegularControlField f M L) (hab : a ≤ b) (x₀ : E)
     (u : EkelandControl a b U) (ht : t ∈ Icc a b) :
@@ -82,10 +88,12 @@ theorem norm_controlTraj_sub_initial_le (hf : IsRegularControlField f M L) (hab 
   exact (intervalIntegral.norm_integral_le_of_norm_le_const fun s _ ↦
     hf.norm_le (controlTraj hf hab x₀ u s) (u.rep s)).trans_eq
     (by rw [abs_of_nonneg (sub_nonneg.mpr ht.1)])
+
 /-- Every state in `mayerReachableSet hf hab x₀` lies within distance `M * (b - a)` of `x₀`. -/
 theorem norm_sub_le_of_mem_mayerReachableSet {hf : IsRegularControlField f M L} {hab : a ≤ b}
     {x₀ y : E} (hy : y ∈ mayerReachableSet hf hab x₀) : ‖y - x₀‖ ≤ M * (b - a) := by
   obtain ⟨u, rfl⟩ := hy; exact norm_controlTraj_sub_initial_le hf hab x₀ u (right_mem_Icc.mpr hab)
+
 /-- Inclusion of `mayerReachableSet hf hab x₀` in `Metric.closedBall x₀ (M * (b - a))`. -/
 theorem subset_closedBall_mayerReachableSet (hf : IsRegularControlField f M L) (hab : a ≤ b)
     (x₀ : E) : mayerReachableSet hf hab x₀ ⊆ Metric.closedBall x₀ (M * (b - a)) := fun _ hy ↦ by
@@ -96,18 +104,22 @@ equal to `sInf (Φ '' mayerReachableSet hf htb x)` for `t ≤ b` and `Φ x` for 
 @[expose] noncomputable def mayerValueFun (hf : IsRegularControlField f M L) (Φ : E → ℝ)
     (b t : ℝ) (x : E) : ℝ :=
   if htb : t ≤ b then sInf (Φ '' mayerReachableSet hf htb x) else Φ x
+
 /-- Definitional unfolding of `Dynamics.mayerValueFun`. -/
 theorem mayerValueFun_def (hf : IsRegularControlField f M L) (Φ : E → ℝ) (b t : ℝ) (x : E) :
     mayerValueFun hf Φ b t x =
       if htb : t ≤ b then sInf (Φ '' mayerReachableSet hf htb x) else Φ x := rfl
+
 /-- Formula for `mayerValueFun` when `t ≤ b`. -/
 theorem mayerValueFun_of_le (hf : IsRegularControlField f M L) (Φ : E → ℝ) (htb : t ≤ b) (x : E) :
     mayerValueFun hf Φ b t x = sInf (Φ '' mayerReachableSet hf htb x) := by
   rw [mayerValueFun_def]; simp only [htb, ↓reduceDIte]
+
 /-- Formula for `mayerValueFun` when `b < t`. -/
 theorem mayerValueFun_of_gt (hf : IsRegularControlField f M L) (Φ : E → ℝ) (hbt : b < t) (x : E) :
     mayerValueFun hf Φ b t x = Φ x := by
   rw [mayerValueFun_def]; simp only [hbt.not_ge, ↓reduceDIte]
+
 /-- Terminal boundary condition `mayerValueFun hf Φ b b x = Φ x` under `[Nonempty U]`. -/
 @[simp, grind =] theorem mayerValueFun_terminal [Nonempty U] (hf : IsRegularControlField f M L)
     (Φ : E → ℝ) (b : ℝ) (x : E) : mayerValueFun hf Φ b b x = Φ x := by
@@ -120,6 +132,7 @@ theorem bddBelow_image_mayerReachableSet_of_closedBall (hf : IsRegularControlFie
     (hbdd : BddBelow (Φ '' Metric.closedBall x (M * (b - t)))) :
     BddBelow (Φ '' mayerReachableSet hf htb x) :=
   hbdd.mono (image_mono (subset_closedBall_mayerReachableSet hf htb x))
+
 /-- `Φ '' mayerReachableSet hf htb x` is bounded below whenever `Φ` is `K`-Lipschitz on
 `Metric.closedBall x (M * (b - t))`. -/
 theorem bddBelow_image_mayerReachableSet_of_lipschitzOnWith (hf : IsRegularControlField f M L)
@@ -132,17 +145,20 @@ theorem bddBelow_image_mayerReachableSet_of_lipschitzOnWith (hf : IsRegularContr
   have hd := (hΦ.dist_le_mul x hx y hy).trans
     (mul_le_mul_of_nonneg_left (by rwa [dist_comm, ← Metric.mem_closedBall]) K.2)
   rw [Real.dist_eq] at hd; linarith [(le_abs_self _).trans hd]
+
 /-- `Φ '' mayerReachableSet hf htb x` is bounded below whenever `Φ` is globally `K`-Lipschitz. -/
 theorem bddBelow_image_mayerReachableSet_of_lipschitzWith (hf : IsRegularControlField f M L)
     {Φ : E → ℝ} {K : ℝ≥0} (htb : t ≤ b) (hΦ : LipschitzWith K Φ) (x : E) :
     BddBelow (Φ '' mayerReachableSet hf htb x) :=
   bddBelow_image_mayerReachableSet_of_lipschitzOnWith hf htb hΦ.lipschitzOnWith
+
 /-- Under `BddBelow`, `mayerValueFun` is bounded above by every admissible terminal cost. -/
 theorem mayerValueFun_le_terminal_cost (hf : IsRegularControlField f M L) {Φ : E → ℝ}
     (htb : t ≤ b) {x : E} (hbdd : BddBelow (Φ '' mayerReachableSet hf htb x))
     (u : EkelandControl t b U) : mayerValueFun hf Φ b t x ≤ Φ (controlTraj hf htb x u b) := by
   rw [mayerValueFun_of_le hf Φ htb x]
   exact csInf_le hbdd ⟨_, controlTraj_terminal_mem_mayerReachableSet hf htb x u, rfl⟩
+
 /-- Greatest-lower-bound characterization of `c ≤ mayerValueFun hf Φ b t x`. -/
 theorem le_mayerValueFun_iff [Nonempty U] (hf : IsRegularControlField f M L) {Φ : E → ℝ} {c : ℝ}
     (htb : t ≤ b) {x : E} (hbdd : BddBelow (Φ '' mayerReachableSet hf htb x)) :
@@ -151,6 +167,7 @@ theorem le_mayerValueFun_iff [Nonempty U] (hf : IsRegularControlField f M L) {Φ
     rw [mayerValueFun_of_le hf Φ htb x]
     refine le_csInf ((nonempty_mayerReachableSet hf htb x).image Φ) ?_
     rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩; exact h u⟩
+
 /-- If `u_bar` minimizes terminal cost from `(t, x)`, `mayerValueFun` equals `Φ(x_{u_bar}(b))`. -/
 theorem mayerValueFun_eq_of_forall_le (hf : IsRegularControlField f M L) {Φ : E → ℝ} (htb : t ≤ b)
     {x : E} {u_bar : EkelandControl t b U}
@@ -160,6 +177,7 @@ theorem mayerValueFun_eq_of_forall_le (hf : IsRegularControlField f M L) {Φ : E
   rw [mayerValueFun_of_le hf Φ htb x]
   refine IsLeast.csInf_eq ⟨⟨_, controlTraj_terminal_mem_mayerReachableSet hf htb x u_bar, rfl⟩, ?_⟩
   rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩; exact h_opt u
+
 /-- Optimality characterization of `mayerValueFun hf Φ b t x = Φ (controlTraj hf htb x u_bar b)`. -/
 theorem mayerValueFun_eq_iff_forall_le (hf : IsRegularControlField f M L) {Φ : E → ℝ} (htb : t ≤ b)
     {x : E} (hbdd : BddBelow (Φ '' mayerReachableSet hf htb x)) (u_bar : EkelandControl t b U) :
@@ -184,16 +202,20 @@ private lemma ekelandControl_eq_of_rep_ae_eq {u v : EkelandControl a b U}
     (hac : a ≤ c) (hdb : d ≤ b) : EkelandControl c d U :=
   EkelandControl.mk u.rep (u.aestronglyMeasurable_rep.mono_measure
     (Measure.restrict_mono (Icc_subset_Icc hac hdb) le_rfl))
+
 /-- Definitional unfolding of `Dynamics.EkelandControl.restrictIcc`. -/
 theorem EkelandControl.restrictIcc_def (u : EkelandControl a b U) (hac : a ≤ c) (hdb : d ≤ b) :
     u.restrictIcc hac hdb = EkelandControl.mk u.rep (u.aestronglyMeasurable_rep.mono_measure
       (Measure.restrict_mono (Icc_subset_Icc hac hdb) le_rfl)) := rfl
+
 /-- Almost-everywhere agreement of `(u.restrictIcc hac hdb).rep` with `u.rep` on `[c, d]`. -/
 theorem EkelandControl.rep_restrictIcc_ae (u : EkelandControl a b U) (hac : a ≤ c) (hdb : d ≤ b) :
     (u.restrictIcc hac hdb).rep =ᵐ[volume.restrict (Icc c d)] u.rep := EkelandControl.rep_mk_ae _ _
+
 @[simp, grind =] theorem EkelandControl.restrictIcc_self (u : EkelandControl a b U) :
     u.restrictIcc (le_refl a) (le_refl b) = u :=
   ekelandControl_eq_of_rep_ae_eq (u.rep_restrictIcc_ae (le_refl a) (le_refl b))
+
 @[simp] theorem EkelandControl.restrictIcc_restrictIcc (u : EkelandControl a b U)
     (hac : a ≤ c) (hdb : d ≤ b) (hce : c ≤ e) (hgd : g ≤ d) :
     (u.restrictIcc hac hdb).restrictIcc hce hgd =
@@ -202,6 +224,7 @@ theorem EkelandControl.rep_restrictIcc_ae (u : EkelandControl a b U) (hac : a �
     ((u.restrictIcc hac hdb).rep_restrictIcc_ae hce hgd) <| Filter.EventuallyEq.trans
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc hce hgd) (u.rep_restrictIcc_ae hac hdb))
       (u.rep_restrictIcc_ae (hac.trans hce) (hgd.trans hdb)).symm
+
 @[simp, grind =] theorem EkelandControl.restrictIcc_const (v : U) (hac : a ≤ c) (hdb : d ≤ b) :
     (EkelandControl.const a b v).restrictIcc hac hdb = EkelandControl.const c d v :=
   ekelandControl_eq_of_rep_ae_eq <| Filter.EventuallyEq.trans
@@ -209,6 +232,7 @@ theorem EkelandControl.rep_restrictIcc_ae (u : EkelandControl a b U) (hac : a �
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc hac hdb)
         (EkelandControl.rep_const_ae (a := a) (b := b) v))
       (EkelandControl.rep_const_ae (a := c) (b := d) v).symm
+
 /-- Restriction to `[c, d] ⊆ [a, b]` is `1`-Lipschitz in the Ekeland metric. -/
 theorem EkelandControl.dist_restrictIcc_le (u₁ u₂ : EkelandControl a b U)
     (hac : a ≤ c) (hdb : d ≤ b) :
@@ -223,6 +247,7 @@ theorem EkelandControl.dist_restrictIcc_le (u₁ u₂ : EkelandControl a b U)
 private lemma ite_le_ae_eq_left (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     (fun t ↦ if t ≤ s then u₁.rep t else u₂.rep t) =ᵐ[volume.restrict (Icc a s)] u₁.rep :=
   (ae_restrict_mem measurableSet_Icc).mono fun _ ht ↦ by simp only [ht.2, ↓reduceIte]
+
 private lemma ite_le_ae_eq_right (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     (fun t ↦ if t ≤ s then u₁.rep t else u₂.rep t) =ᵐ[volume.restrict (Icc s b)] u₂.rep := by
   rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
@@ -235,6 +260,7 @@ private lemma ite_le_ae_eq_right (u₁ : EkelandControl a s U) (u₂ : EkelandCo
   EkelandControl.mk (fun t ↦ if t ≤ s then u₁.rep t else u₂.rep t)
     (Icc_union_Icc_eq_Icc has hsb ▸ (u₁.stronglyMeasurable_rep.ite measurableSet_Iic
       u₂.stronglyMeasurable_rep).aestronglyMeasurable (μ := volume.restrict (Icc a s ∪ Icc s b)))
+
 /-- Definitional unfolding of `Dynamics.EkelandControl.concat`. -/
 theorem EkelandControl.concat_def (has : a ≤ s) (hsb : s ≤ b)
     (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
@@ -242,11 +268,13 @@ theorem EkelandControl.concat_def (has : a ≤ s) (hsb : s ≤ b)
       (Icc_union_Icc_eq_Icc has hsb ▸ (u₁.stronglyMeasurable_rep.ite measurableSet_Iic
         u₂.stronglyMeasurable_rep).aestronglyMeasurable
         (μ := volume.restrict (Icc a s ∪ Icc s b))) := rfl
+
 /-- Pointwise a.e. formula for `(u₁.concat has hsb u₂).rep` on `[a, b]`. -/
 theorem EkelandControl.rep_concat_ae (has : a ≤ s) (hsb : s ≤ b)
     (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     (u₁.concat has hsb u₂).rep =ᵐ[volume.restrict (Icc a b)]
       fun t ↦ if t ≤ s then u₁.rep t else u₂.rep t := EkelandControl.rep_mk_ae _ _
+
 @[simp, grind =] theorem EkelandControl.restrictIcc_concat_left (has : a ≤ s) (hsb : s ≤ b)
     (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     (u₁.concat has hsb u₂).restrictIcc (le_refl a) hsb = u₁ :=
@@ -254,6 +282,7 @@ theorem EkelandControl.rep_concat_ae (has : a ≤ s) (hsb : s ≤ b)
     ((u₁.concat has hsb u₂).rep_restrictIcc_ae (le_refl a) hsb) <| Filter.EventuallyEq.trans
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc_right hsb)
         (u₁.rep_concat_ae has hsb u₂)) (ite_le_ae_eq_left u₁ u₂)
+
 @[simp, grind =] theorem EkelandControl.restrictIcc_concat_right (has : a ≤ s) (hsb : s ≤ b)
     (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     (u₁.concat has hsb u₂).restrictIcc has (le_refl b) = u₂ :=
@@ -261,6 +290,7 @@ theorem EkelandControl.rep_concat_ae (has : a ≤ s) (hsb : s ≤ b)
     ((u₁.concat has hsb u₂).rep_restrictIcc_ae has (le_refl b)) <| Filter.EventuallyEq.trans
       (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc_left has)
         (u₁.rep_concat_ae has hsb u₂)) (ite_le_ae_eq_right u₁ u₂)
+
 @[simp] theorem EkelandControl.concat_restrictIcc (has : a ≤ s) (hsb : s ≤ b)
     (u : EkelandControl a b U) :
     (u.restrictIcc (le_refl a) hsb).concat has hsb (u.restrictIcc has (le_refl b)) = u := by
@@ -294,6 +324,7 @@ theorem controlTraj_restrict_left (hf : IsRegularControlField f M L) (has : a �
   filter_upwards [(ae_restrict_iff' measurableSet_Icc).mp
     (u.rep_restrictIcc_ae (le_refl a) hsb)] with q hq hqr
   rw [uIoc_of_le hr.1] at hqr; rw [hq ⟨hqr.1.le, hqr.2.trans hr.2⟩]
+
 /-- Right trajectory restriction (flow semigroup): restarting at `s ∈ [a, b]` from `x(s)` under
 `u.restrictIcc has (le_refl b)` agrees with `controlTraj` on `[s, b]`. -/
 theorem controlTraj_restrict_right (hf : IsRegularControlField f M L) (has : a ≤ s) (hsb : s ≤ b)
@@ -319,6 +350,7 @@ theorem controlTraj_restrict_right (hf : IsRegularControlField f M L) (has : a �
   filter_upwards [(ae_restrict_iff' measurableSet_Icc).mp
     (u.rep_restrictIcc_ae has (le_refl b))] with q hq hqr
   rw [uIoc_of_le hr.1] at hqr; rw [hq ⟨hqr.1.le, hqr.2.trans hr.2⟩]
+
 /-- Trajectory of `u₁.concat has hsb u₂` on `[a, s]`. -/
 theorem controlTraj_concat_left (hf : IsRegularControlField f M L) (has : a ≤ s) (hsb : s ≤ b)
     (x₀ : E) (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
@@ -326,6 +358,7 @@ theorem controlTraj_concat_left (hf : IsRegularControlField f M L) (has : a ≤ 
       (controlTraj hf has x₀ u₁) (Icc a s) := by
   have h := (controlTraj_restrict_left hf has hsb x₀ (u₁.concat has hsb u₂)).symm
   rwa [EkelandControl.restrictIcc_concat_left] at h
+
 /-- Trajectory of `u₁.concat has hsb u₂` on `[s, b]`. -/
 theorem controlTraj_concat_right (hf : IsRegularControlField f M L) (has : a ≤ s) (hsb : s ≤ b)
     (x₀ : E) (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
@@ -334,12 +367,14 @@ theorem controlTraj_concat_right (hf : IsRegularControlField f M L) (has : a ≤
   have hs_eq := controlTraj_concat_left hf has hsb x₀ u₁ u₂ (right_mem_Icc.mpr has)
   have h := (controlTraj_restrict_right hf has hsb x₀ (u₁.concat has hsb u₂)).symm
   rwa [hs_eq, EkelandControl.restrictIcc_concat_right] at h
+
 /-- Terminal state identity for `u₁.concat has hsb u₂` at time `b`. -/
 theorem controlTraj_concat_terminal (hf : IsRegularControlField f M L) (has : a ≤ s) (hsb : s ≤ b)
     (x₀ : E) (u₁ : EkelandControl a s U) (u₂ : EkelandControl s b U) :
     controlTraj hf (has.trans hsb) x₀ (u₁.concat has hsb u₂) b =
       controlTraj hf hsb (controlTraj hf has x₀ u₁ s) u₂ b :=
   controlTraj_concat_right hf has hsb x₀ u₁ u₂ (right_mem_Icc.mpr hsb)
+
 /-- **Chapman–Kolmogorov reachable-set decomposition** across `s ∈ [a, b]`. -/
 theorem mayerReachableSet_eq_iUnion (hf : IsRegularControlField f M L) (has : a ≤ s) (hsb : s ≤ b)
     (x₀ : E) : mayerReachableSet hf (has.trans hsb) x₀ =
@@ -377,6 +412,7 @@ theorem mayerValueFun_le_along_traj (hf : IsRegularControlField f M L) {Φ : E �
     (u.restrictIcc (hat₁.trans ht₁t₂) (le_refl b))⟩
   rw [mayerValueFun_of_le hf Φ (ht₁t₂.trans ht₂b) (x t₁), mayerValueFun_of_le hf Φ ht₂b (x t₂)]
   exact csInf_le_csInf hbdd hne (image_mono hsub)
+
 /-- **Bellman Dynamic Programming Principle (Banach-space `BddBelow` form)** on `[a, b]`. -/
 theorem mayerValueFun_eq_sInf_step_of_bddBelow [Nonempty U] (hf : IsRegularControlField f M L)
     {Φ : E → ℝ} (has : a ≤ s) (hsb : s ≤ b) {x₀ : E}
@@ -404,6 +440,7 @@ theorem mayerValueFun_eq_sInf_step_of_bddBelow [Nonempty U] (hf : IsRegularContr
   rw [mayerReachableSet_eq_iUnion hf has hsb x₀, image_iUnion]
   rintro _ ⟨_, ⟨u₁, rfl⟩, hy⟩
   exact (csInf_le hbdd_step ⟨u₁, rfl⟩).trans (csInf_le (hbdd.mono (hS_sub u₁)) hy)
+
 /-- **Principle of Optimality**: the restriction of a globally optimal control `u_bar` on `[a, b]`
 to `[t, b]` is globally optimal from `controlTraj hf hab x₀ u_bar t`. -/
 theorem optimal_restrict_of_optimal (hf : IsRegularControlField f M L) {Φ : E → ℝ} {hab : a ≤ b}
@@ -418,6 +455,7 @@ theorem optimal_restrict_of_optimal (hf : IsRegularControlField f M L) {Φ : E �
     ← controlTraj_restrict_left hf hat htb x₀ u_bar (right_mem_Icc.mpr hat),
     ← controlTraj_concat_terminal hf hat htb x₀ u₁ u₂]
   exact h_opt (u₁.concat hat htb u₂)
+
 /-- **Constancy of `mayerValueFun` along an optimal trajectory**: `V(t, x̄(t)) = Φ(x̄(b))`. -/
 theorem mayerValueFun_eq_along_optimal (hf : IsRegularControlField f M L) {Φ : E → ℝ} {hab : a ≤ b}
     (hat : a ≤ t) (htb : t ≤ b) {x₀ : E} {u_bar : EkelandControl a b U}
@@ -461,6 +499,7 @@ theorem abs_mayerValueFun_sub_le_of_lipschitzOnWith [Nonempty U] (hf : IsRegular
         (by rw [mul_comm ‖y₁ - y₂‖, ← mul_assoc]; rfl))
     linarith
   exact abs_sub_le_iff.mpr ⟨hone x₁ hx₁ x₂ hx₂, norm_sub_rev x₁ x₂ ▸ hone x₂ hx₂ x₁ hx₁⟩
+
 /-- **Global spatial Lipschitz continuity of `mayerValueFun`** from `LipschitzWith K Φ`. -/
 theorem lipschitzWith_mayerValueFun [Nonempty U] (hf : IsRegularControlField f M L)
     {Φ : E → ℝ} {K : ℝ≥0} (htb : t ≤ b) (hΦ : LipschitzWith K Φ) :
@@ -482,6 +521,7 @@ theorem bddBelow_image_mayerReachableSet_of_continuous (hf : IsRegularControlFie
     BddBelow (Φ '' mayerReachableSet hf htb x) :=
   bddBelow_image_mayerReachableSet_of_closedBall hf htb
     ((isCompact_closedBall x (M * (b - t))).image hΦ).bddBelow
+
 /-- **Bellman Dynamic Programming Principle (finite-dimensional continuous-cost form)**. -/
 theorem mayerValueFun_eq_sInf_step [Nonempty U] (hf : IsRegularControlField f M L) {Φ : E → ℝ}
     (has : a ≤ s) (hsb : s ≤ b) (hΦ : Continuous Φ) (x₀ : E) :
@@ -832,6 +872,7 @@ theorem neg_costate_mem_clarkeGradSubdiff_mayerValueFun_of_continuous
   neg_costate_mem_clarkeGradSubdiff_mayerValueFun hf hat htb h_opt
     (Eventually.of_forall (bddBelow_image_mayerReachableSet_of_continuous hf htb hΦ_cont))
     hΦ hp_cont hp_sol
+
 /-- Finite-dimensional specialization of `neg_costate_eq_gradient_mayerValueFun` for continuous
 `Φ : E → ℝ`. -/
 theorem neg_costate_eq_gradient_mayerValueFun_of_continuous (hf : IsRegularControlField f M L)
@@ -864,6 +905,7 @@ theorem isRegularControlField_scalar_integrator :
   rw [show (fun q : ℝ × Icc (-1 : ℝ) 1 ↦ fderiv ℝ (fun _ : ℝ ↦ (q.2 : ℝ)) q.1) = 0 from
     funext fun q ↦ hfd q.1 q.2]
   exact continuous_const
+
 /-- For `x' = u` on `[0, 1]` with `u ∈ [-1, 1]`, the reachable set from `x` is `[x - 1, x + 1]`. -/
 theorem mayerReachableSet_scalar_integrator (x : ℝ) :
     mayerReachableSet isRegularControlField_scalar_integrator (zero_le_one : (0 : ℝ) ≤ 1) x =
@@ -895,6 +937,7 @@ theorem mayerValueFun_scalar_integrator_neg_id (x : ℝ) :
   rw [mayerValueFun_of_le _ _ zero_le_one x, mayerReachableSet_scalar_integrator]
   exact IsLeast.csInf_eq ⟨⟨x + 1, ⟨by linarith, le_rfl⟩, by ring⟩,
     fun _ ⟨_, ⟨_, hy⟩, h⟩ ↦ by linarith⟩
+
 /-- **Smooth positive witness for Clarke–Vinter sensitivity** (`Φ(y) = -y`, `x₀ = 0`, `u ≡ 1`). -/
 theorem mayerValueFun_scalar_integrator_smooth_witness :
     let hf := isRegularControlField_scalar_integrator
@@ -928,6 +971,7 @@ theorem mayerValueFun_scalar_integrator_neg_sq (x : ℝ) :
     have hsq : y ^ 2 ≤ (|x| + 1) ^ 2 := by
       rw [← sq_abs y]; exact pow_le_pow_left₀ (abs_nonneg y) habs 2
     linarith
+
 /-- **Nonsmoothness sharpness witness**: although `f(x, u) = u` and `Φ(y) = -y²` are $C^\infty$,
 `mayerValueFun` at `t = 0` is **not** differentiable at `x = 0`. -/
 theorem not_differentiableAt_mayerValueFun_scalar_integrator_neg_sq :
@@ -939,6 +983,7 @@ theorem not_differentiableAt_mayerValueFun_scalar_integrator_neg_sq :
     (mayerValueFun isRegularControlField_scalar_integrator (fun y : ℝ ↦ -(y ^ 2)) 1 0 x +
       x ^ 2 + 1) by ext x; rw [mayerValueFun_scalar_integrator_neg_sq]; linarith [sq_abs x]]
   exact ((hd.add (differentiableAt_id.pow 2)).add (differentiableAt_const 1)).const_mul (-1 / 2)
+
 /-- **Clarke–Vinter nonsmooth costate witness** (`Φ(y) = -y²`, `x₀ = 0`, `u ≡ 1`, `-p(0) = -2`). -/
 theorem clarkeGradSubdiff_mayerValueFun_scalar_integrator_neg_sq_witness :
     let hf := isRegularControlField_scalar_integrator

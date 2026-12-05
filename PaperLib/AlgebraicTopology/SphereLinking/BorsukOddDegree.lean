@@ -194,9 +194,12 @@ open IsCoveringMap TauCeti TauCeti.RealProjectiveSpace TauCeti.TopCat
 private instance instFactPrimeTwoSmith : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private abbrev zmod2Obj : ModuleCat.{0} (ZMod 2) := ModuleCat.of (ZMod 2) (ZMod 2)
+
 private abbrev sphereTop (m : ℕ) : TopCat.{0} :=
   TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)
+
 private abbrev projTop (m : ℕ) : TopCat.{0} := TopCat.of (RealProjectiveSpace m)
+
 private abbrev mkHom (m : ℕ) : sphereTop m ⟶ projTop m := TopCat.ofHom ⟨mk m, continuous_mk m⟩
 
 private lemma finite_fiber_mkHom (m : ℕ) (b : projTop m) : Finite ↥(mkHom m ⁻¹' {b}) :=

@@ -83,19 +83,25 @@ def condCov : Ω → ℝ := μ[(X - μ[X | m]) * (Y - μ[Y | m]) | m]
 
 theorem condCov_def (m : MeasurableSpace Ω) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     cov[X, Y; μ | m] = μ[(X - μ[X | m]) * (Y - μ[Y | m]) | m] := by rfl
+
 @[simp, grind =] theorem condCov_self (m : MeasurableSpace Ω) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     cov[X, X; μ | m] = Var[X; μ | m] := by rw [condCov, condVar]; congr 1; ext ω; simp [sq]
+
 theorem condCov_comm (m : MeasurableSpace Ω) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     cov[X, Y; μ | m] = cov[Y, X; μ | m] := by rw [condCov, condCov, mul_comm]
 
 theorem condCov_of_not_le (hm : ¬ m ≤ m₀) : cov[X, Y; μ | m] = 0 := by
   rw [condCov, condExp_of_not_le hm]
+
 theorem condCov_of_not_sigmaFinite {hm : m ≤ m₀} (hμm : ¬ SigmaFinite (μ.trim hm)) :
     cov[X, Y; μ | m] = 0 := by rw [condCov, condExp_of_not_sigmaFinite hm hμm]
+
 theorem condCov_of_not_integrable (hXY : ¬ Integrable ((X - μ[X | m]) * (Y - μ[Y | m])) μ) :
     cov[X, Y; μ | m] = 0 := condExp_of_not_integrable hXY
+
 theorem stronglyMeasurable_condCov : StronglyMeasurable[m] cov[X, Y; μ | m] :=
   stronglyMeasurable_condExp
+
 theorem integrable_condCov : Integrable cov[X, Y; μ | m] μ := integrable_condExp
 
 theorem condCov_congr_ae (hX : X =ᵐ[μ] X') (hY : Y =ᵐ[μ] Y') :
@@ -106,11 +112,14 @@ theorem condCov_congr_ae (hX : X =ᵐ[μ] X') (hY : Y =ᵐ[μ] Y') :
 
 @[simp, grind =] theorem condCov_zero_left (m : MeasurableSpace Ω) (Y : Ω → ℝ)
     (μ : Measure[m₀] Ω) : cov[0, Y; μ | m] = 0 := by simp [condCov]
+
 @[simp, grind =] theorem condCov_zero_right (m : MeasurableSpace Ω) (X : Ω → ℝ)
     (μ : Measure[m₀] Ω) : cov[X, 0; μ | m] = 0 := by simp [condCov]
+
 @[simp] theorem condCov_const_left (hm : m ≤ m₀) [IsFiniteMeasure μ] (c : ℝ) (Y : Ω → ℝ) :
     cov[fun _ ↦ c, Y; μ | m] = 0 := by
   rw [condCov, condExp_const hm c, sub_self, zero_mul, condExp_zero]
+
 @[simp] theorem condCov_const_right (hm : m ≤ m₀) [IsFiniteMeasure μ] (X : Ω → ℝ) (c : ℝ) :
     cov[X, fun _ ↦ c; μ | m] = 0 := by rw [condCov_comm, condCov_const_left hm c X]
 
@@ -147,6 +156,7 @@ theorem condCov_neg_left (m : MeasurableSpace Ω) (X Y : Ω → ℝ) (μ : Measu
   refine (condExp_congr_ae ?_).trans (condExp_neg _ m)
   filter_upwards [condExp_neg X m] with ω hω
   simp only [Pi.mul_apply, Pi.sub_apply, Pi.neg_apply]; rw [hω]; simp only [Pi.neg_apply]; ring
+
 theorem condCov_neg_right (m : MeasurableSpace Ω) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     cov[X, -Y; μ | m] =ᵐ[μ] -cov[X, Y; μ | m] := by
   rw [condCov_comm, condCov_comm m X Y]; exact condCov_neg_left m Y X μ
@@ -157,6 +167,7 @@ theorem condCov_smul_left (c : ℝ) (X Y : Ω → ℝ) :
   filter_upwards [condExp_smul (m := m) c X] with ω hω
   simp only [Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   rw [hω]; simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 theorem condCov_smul_right (c : ℝ) (X Y : Ω → ℝ) :
     cov[X, c • Y; μ | m] =ᵐ[μ] c • cov[X, Y; μ | m] := by
   rw [condCov_comm, condCov_comm m X Y]; exact condCov_smul_left c Y X
@@ -169,6 +180,7 @@ theorem condCov_add_left [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 
     hZc) ((hY.sub (hY.condExp one_le_two)).integrable_mul hZc) m)
   filter_upwards [condExp_add (hX.integrable one_le_two) (hY.integrable one_le_two) m] with ω hω
   simp only [Pi.mul_apply, Pi.sub_apply, Pi.add_apply]; rw [hω]; simp only [Pi.add_apply]; ring
+
 theorem condCov_add_right [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ)
     (hZ : MemLp Z 2 μ) : cov[X, Y + Z; μ | m] =ᵐ[μ] cov[X, Y; μ | m] + cov[X, Z; μ | m] := by
   rw [condCov_comm m X (Y + Z), condCov_comm m X Y, condCov_comm m X Z]
@@ -179,6 +191,7 @@ theorem condCov_sub_left [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 
   rw [sub_eq_add_neg]
   filter_upwards [condCov_add_left (m := m) hX hY.neg hZ, condCov_neg_left m Y Z μ] with ω h1 h2
   simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply] at h1 h2 ⊢; rw [h1, h2, sub_eq_add_neg]
+
 theorem condCov_sub_right [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ)
     (hZ : MemLp Z 2 μ) : cov[X, Y - Z; μ | m] =ᵐ[μ] cov[X, Y; μ | m] - cov[X, Z; μ | m] := by
   rw [condCov_comm m X (Y - Z), condCov_comm m X Y, condCov_comm m X Z]
@@ -212,6 +225,7 @@ variable {Ω : Type*} {m₀ m : MeasurableSpace Ω} {X Y : Ω → ℝ} {μ : Mea
 
 theorem condVar_nonneg (m : MeasurableSpace Ω) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     0 ≤ᵐ[μ] Var[X; μ | m] := condExp_nonneg (Eventually.of_forall fun _ ↦ sq_nonneg _)
+
 theorem integral_condVar (hm : m ≤ m₀) [SigmaFinite (μ.trim hm)] (X : Ω → ℝ) :
     ∫ ω, Var[X; μ | m] ω ∂μ = ∫ ω, (X ω - μ[X | m] ω) ^ 2 ∂μ := integral_condExp hm
 
@@ -223,6 +237,7 @@ theorem condVar_add_ae [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 
   rw [← condCov_self m (X + Y) μ]
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h1 h2 h3 ⊢
   rw [h1, h2, h3, condCov_self, condCov_self, condCov_comm m Y X]; ring
+
 theorem condVar_sub_ae [IsFiniteMeasure μ] (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
     Var[X - Y; μ | m] =ᵐ[μ] Var[X; μ | m] - (2 : ℝ) • cov[X, Y; μ | m] + Var[Y; μ | m] := by
   rw [sub_eq_add_neg]
@@ -281,6 +296,7 @@ theorem condExp_condCov_add_condCov_condExp (h₁₂ : m₁ ≤ m₂) (h₂ : m�
     condCov_ae_eq_condExp_mul_sub_mul_condExp h₁ hX hY] with ω h1 h2 h3 h4 h5 h6 h7
   simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply] at h1 h2 h3 h4 h5 h6 h7 ⊢
   rw [h1, h2, h3, h6, h4, h5, h7]; ring
+
 theorem condExp_condVar_add_condVar_condExp (h₁₂ : m₁ ≤ m₂) (h₂ : m₂ ≤ m₀) [IsFiniteMeasure μ]
     (hX : MemLp X 2 μ) : μ[Var[X; μ | m₂] | m₁] + Var[μ[X | m₂]; μ | m₁] =ᵐ[μ] Var[X; μ | m₁] := by
   simpa only [condCov_self] using condExp_condCov_add_condCov_condExp h₁₂ h₂ hX hX
@@ -406,10 +422,12 @@ theorem integral_sub_sq_eq_add_sub_condExp_sq :
     (integral_condExp hm (f := (X - Z) ^ 2)).symm.trans
       (integral_congr_ae (condExp_sub_sq_ae_eq hm hX hZ hZm))
   rw [h1, integral_add integrable_condVar hsq, integral_condVar hm X]
+
 theorem integral_sub_condExp_sq_le :
     ∫ ω, (X ω - μ[X | m] ω) ^ 2 ∂μ ≤ ∫ ω, (X ω - Z ω) ^ 2 ∂μ := by
   rw [integral_sub_sq_eq_add_sub_condExp_sq hm hX hZ hZm]
   exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ sq_nonneg _)
+
 theorem integral_sub_sq_eq_integral_condVar_iff :
     ∫ ω, (X ω - Z ω) ^ 2 ∂μ = ∫ ω, Var[X; μ | m] ω ∂μ ↔ Z =ᵐ[μ] μ[X | m] := by
   have hsq : Integrable (fun ω ↦ (μ[X | m] ω - Z ω) ^ 2) μ :=
@@ -429,35 +447,45 @@ variable {Ω γ : Type*} {m₀ : MeasurableSpace Ω} [mγ : MeasurableSpace γ]
 variable (W X μ) in
 /-- Conditional expectation of `X` given a random variable `W : Ω → γ`. -/
 def condExpGiven : Ω → ℝ := μ[X | mγ.comap W]
+
 variable (W X μ) in
 /-- Conditional variance of `X` given a random variable `W : Ω → γ`. -/
 def condVarGiven : Ω → ℝ := Var[X; μ | mγ.comap W]
+
 variable (W X Y μ) in
 /-- Conditional covariance of `X` and `Y` given a random variable `W : Ω → γ`. -/
 def condCovGiven : Ω → ℝ := cov[X, Y; μ | mγ.comap W]
 
 theorem condExpGiven_def (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condExpGiven W X μ = μ[X | mγ.comap W] := by rfl
+
 theorem condVarGiven_def (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condVarGiven W X μ = Var[X; μ | mγ.comap W] := by rfl
+
 theorem condCovGiven_def (W : Ω → γ) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condCovGiven W X Y μ = cov[X, Y; μ | mγ.comap W] := by rfl
 
 @[simp, grind =] theorem condExpGiven_zero (W : Ω → γ) (μ : Measure[m₀] Ω) :
     condExpGiven W 0 μ = 0 := by simp [condExpGiven]
+
 @[simp, grind =] theorem condVarGiven_zero (W : Ω → γ) (μ : Measure[m₀] Ω) :
     condVarGiven W 0 μ = 0 := by simp [condVarGiven]
+
 @[simp, grind =] theorem condCovGiven_self (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condCovGiven W X X μ = condVarGiven W X μ := condCov_self (mγ.comap W) X μ
+
 @[simp, grind =] theorem condCovGiven_zero_left (W : Ω → γ) (Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condCovGiven W 0 Y μ = 0 := condCov_zero_left (mγ.comap W) Y μ
+
 @[simp, grind =] theorem condCovGiven_zero_right (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condCovGiven W X 0 μ = 0 := condCov_zero_right (mγ.comap W) X μ
 
 theorem condCovGiven_comm (W : Ω → γ) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     condCovGiven W X Y μ = condCovGiven W Y X μ := condCov_comm (mγ.comap W) X Y μ
+
 theorem condVarGiven_nonneg (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     0 ≤ᵐ[μ] condVarGiven W X μ := condVar_nonneg (mγ.comap W) X μ
+
 theorem integral_condVarGiven (hW : Measurable W) [SigmaFinite (μ.trim hW.comap_le)] (X : Ω → ℝ) :
     ∫ ω, condVarGiven W X μ ω ∂μ = ∫ ω, (X ω - condExpGiven W X μ ω) ^ 2 ∂μ :=
   integral_condVar hW.comap_le X
@@ -466,9 +494,11 @@ theorem integral_condCovGiven_add_covariance [IsProbabilityMeasure μ] (hW : Mea
     (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
     μ[condCovGiven W X Y μ] + cov[condExpGiven W X μ, condExpGiven W Y μ; μ] = cov[X, Y; μ] :=
   integral_condCov_add_covariance_condExp hW.comap_le hX hY
+
 theorem integral_condVarGiven_add_variance [IsProbabilityMeasure μ] (hW : Measurable W)
     (hX : MemLp X 2 μ) : μ[condVarGiven W X μ] + Var[condExpGiven W X μ; μ] = Var[X; μ] :=
   integral_condVar_add_variance_condExp hW.comap_le hX
+
 theorem condCovGiven_sq_ae_le_condVarGiven_mul [IsFiniteMeasure μ]
     (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
     condCovGiven W X Y μ ^ 2 ≤ᵐ[μ] condVarGiven W X μ * condVarGiven W Y μ :=
@@ -482,9 +512,11 @@ private lemma exists_measurable_of_comap {f : Ω → ℝ}
 theorem exists_measurable_condExpGiven (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     ∃ g : γ → ℝ, Measurable g ∧ condExpGiven W X μ = g ∘ W :=
   exists_measurable_of_comap (stronglyMeasurable_condExp (m := mγ.comap W) (μ := μ) (f := X))
+
 theorem exists_measurable_condVarGiven (W : Ω → γ) (X : Ω → ℝ) (μ : Measure[m₀] Ω) :
     ∃ g : γ → ℝ, Measurable g ∧ condVarGiven W X μ = g ∘ W :=
   exists_measurable_of_comap (stronglyMeasurable_condVar (m := mγ.comap W) (μ := μ) (X := X))
+
 theorem exists_measurable_condCovGiven (W : Ω → γ) (X Y : Ω → ℝ) (μ : Measure[m₀] Ω) :
     ∃ g : γ → ℝ, Measurable g ∧ condCovGiven W X Y μ = g ∘ W :=
   exists_measurable_of_comap (stronglyMeasurable_condCov (m := mγ.comap W) (μ := μ))
@@ -495,6 +527,7 @@ theorem integral_comp_mul_sub_condExpGiven_eq_zero [IsFiniteMeasure μ] (hW : Me
     ∫ ω, f (W ω) * (X ω - condExpGiven W X μ ω) ∂μ = 0 :=
   integral_mul_sub_condExp_eq_zero hW.comap_le hX hfW
     (hf.comp (comap_measurable W)).stronglyMeasurable.aestronglyMeasurable
+
 theorem integral_sub_comp_sq_eq_add [IsFiniteMeasure μ] (hW : Measurable W)
     (hX : MemLp X 2 μ) {f : γ → ℝ} (hf : Measurable f) (hfW : MemLp (f ∘ W) 2 μ) :
     ∫ ω, (X ω - f (W ω)) ^ 2 ∂μ =
@@ -552,6 +585,7 @@ theorem integral_sub_sum_mul_comp_sq (β : ι → ℝ) :
   exact integral_sub_comp_sq_eq_add hW hX
     (Finset.measurable_sum s fun j hj ↦ measurable_const.mul (hφm j hj))
     (memLp_finset_sum_mul s β hφlp)
+
 theorem integral_sub_sum_mul_comp_sq_le_iff (β₁ β₂ : ι → ℝ) :
     ∫ ω, (X ω - ∑ j ∈ s, β₁ j * φ j (W ω)) ^ 2 ∂μ ≤
         ∫ ω, (X ω - ∑ j ∈ s, β₂ j * φ j (W ω)) ^ 2 ∂μ ↔
@@ -845,11 +879,14 @@ end VaryingCoeffRegression
 section Witnesses
 /-- Rademacher sign map on `Fin 2`: `0 ↦ -1`, `1 ↦ 1`. -/
 def rademacherFinTwo (i : Fin 2) : ℝ := if i = 0 then -1 else 1
+
 @[simp, grind =] theorem rademacherFinTwo_zero : rademacherFinTwo 0 = -1 := by rfl
+
 @[simp, grind =] theorem rademacherFinTwo_one : rademacherFinTwo 1 = 1 := by rfl
 
 /-- Uniform probability measure on `Fin 2 × Fin 2` (`1 / 4` per atom). -/
 def uniformFinTwoProd : Measure (Fin 2 × Fin 2) := (4⁻¹ : ℝ≥0∞) • Measure.count
+
 theorem uniformFinTwoProd_def :
     uniformFinTwoProd = (4⁻¹ : ℝ≥0∞) • (Measure.count : Measure (Fin 2 × Fin 2)) := by rfl
 
@@ -896,6 +933,7 @@ private lemma sum_witness_condExp :
       uniformFinTwoProd =ᵐ[uniformFinTwoProd] fun p ↦ rademacherFinTwo p.1 := by
   filter_upwards [condExpGiven_fst_uniformFinTwoProd _] with p hp
   rw [hp]; simp [rademacherFinTwo_zero, rademacherFinTwo_one]; ring
+
 private lemma diff_witness_condExp :
     condExpGiven Prod.fst (fun p ↦ rademacherFinTwo p.1 - rademacherFinTwo p.2)
       uniformFinTwoProd =ᵐ[uniformFinTwoProd] fun p ↦ rademacherFinTwo p.1 := by

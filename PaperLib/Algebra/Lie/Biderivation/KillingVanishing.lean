@@ -117,20 +117,29 @@ theorem ofLinearEquiv_symm_apply (x : AbelianLie M) :
 variable {R M}
 
 @[simp, grind =] theorem ofAbelian_zero : ofAbelian (0 : M) = 0 := rfl
+
 @[simp, grind =] theorem ofAbelian_add (x y : M) : ofAbelian (x + y) = ofAbelian x + ofAbelian y :=
   rfl
+
 @[simp, grind =] theorem ofAbelian_neg (x : M) : ofAbelian (-x) = -ofAbelian x := rfl
+
 @[simp, grind =] theorem ofAbelian_sub (x y : M) : ofAbelian (x - y) = ofAbelian x - ofAbelian y :=
   rfl
+
 @[simp, grind =] theorem ofAbelian_smul (r : R) (x : M) : ofAbelian (r • x) = r • ofAbelian x :=
   rfl
+
 @[simp, grind =] theorem symm_ofAbelian_zero : ofAbelian.symm (0 : AbelianLie M) = 0 := rfl
+
 @[simp, grind =] theorem symm_ofAbelian_add (x y : AbelianLie M) :
     ofAbelian.symm (x + y) = ofAbelian.symm x + ofAbelian.symm y := rfl
+
 @[simp, grind =] theorem symm_ofAbelian_neg (x : AbelianLie M) :
     ofAbelian.symm (-x) = -ofAbelian.symm x := rfl
+
 @[simp, grind =] theorem symm_ofAbelian_sub (x y : AbelianLie M) :
     ofAbelian.symm (x - y) = ofAbelian.symm x - ofAbelian.symm y := rfl
+
 @[simp, grind =] theorem symm_ofAbelian_smul (r : R) (x : AbelianLie M) :
     ofAbelian.symm (r • x) = r • ofAbelian.symm x := rfl
 

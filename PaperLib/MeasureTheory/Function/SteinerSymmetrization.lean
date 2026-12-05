@@ -77,8 +77,10 @@ private def swapFin2Equiv : ℝ × ℝ ≃ᵐ E2 :=
     (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
 
 private lemma swapFin2Equiv_apply (p : ℝ × ℝ) : swapFin2Equiv p = !₂[p.2, p.1] := rfl
+
 private lemma measurable_fin2_fst : Measurable fun x : E2 ↦ x 0 :=
   measurable_snd.comp swapFin2Equiv.symm.measurable
+
 private lemma measurable_fin2_snd : Measurable fun x : E2 ↦ x 1 :=
   measurable_fst.comp swapFin2Equiv.symm.measurable
 

@@ -77,12 +77,18 @@ instance instGroup : Group (A ≃ₙₐ[R] A) where
   inv_mul_cancel f := NonUnitalAlgEquiv.ext fun x ↦ f.symm_apply_apply x
 
 @[simp, grind =] theorem one_apply_eq (x : A) : (1 : A ≃ₙₐ[R] A) x = x := rfl
+
 @[simp] theorem coe_one_eq : ⇑(1 : A ≃ₙₐ[R] A) = id := rfl
+
 @[simp, grind =] theorem mul_apply_eq (f g : A ≃ₙₐ[R] A) (x : A) : (f * g) x = f (g x) := rfl
+
 @[simp, grind =] theorem inv_apply_eq (f : A ≃ₙₐ[R] A) (x : A) : f⁻¹ x = f.symm x := rfl
+
 @[simp, grind =] theorem toRingEquiv_one : (1 : A ≃ₙₐ[R] A).toRingEquiv = (1 : RingAut A) := rfl
+
 @[simp, grind =] theorem toRingEquiv_mul (f g : A ≃ₙₐ[R] A) :
     (f * g).toRingEquiv = f.toRingEquiv * g.toRingEquiv := rfl
+
 @[simp, grind =] theorem toRingEquiv_inv (f : A ≃ₙₐ[R] A) : f⁻¹.toRingEquiv = (f.toRingEquiv)⁻¹ :=
   rfl
 
@@ -157,9 +163,13 @@ instance instCommRingAssocCenter : CommRing (assocCenter A) where
   mul_one a := Subtype.ext (mul_one a.1)
 
 @[simp, norm_cast, grind =] theorem coe_one_leftNucleus : ((1 : leftNucleus A) : A) = 1 := rfl
+
 @[simp, norm_cast, grind =] theorem coe_one_middleNucleus : ((1 : middleNucleus A) : A) = 1 := rfl
+
 @[simp, norm_cast, grind =] theorem coe_one_rightNucleus : ((1 : rightNucleus A) : A) = 1 := rfl
+
 @[simp, norm_cast, grind =] theorem coe_one_nucleus : ((1 : nucleus A) : A) = 1 := rfl
+
 @[simp, norm_cast, grind =] theorem coe_one_assocCenter : ((1 : assocCenter A) : A) = 1 := rfl
 
 end UnitalNuclei
@@ -386,22 +396,31 @@ def assocCenterCongr (e : A ≃+* B) : assocCenter A ≃+* assocCenter B where
 
 @[simp, grind =] theorem coe_leftNucleusCongr_apply (e : A ≃+* B) (a : leftNucleus A) :
     ((leftNucleusCongr e a) : B) = e a := rfl
+
 @[simp, grind =] theorem coe_leftNucleusCongr_symm_apply (e : A ≃+* B) (b : leftNucleus B) :
     (((leftNucleusCongr e).symm b) : A) = e.symm b := rfl
+
 @[simp, grind =] theorem coe_middleNucleusCongr_apply (e : A ≃+* B) (a : middleNucleus A) :
     ((middleNucleusCongr e a) : B) = e a := rfl
+
 @[simp, grind =] theorem coe_middleNucleusCongr_symm_apply (e : A ≃+* B) (b : middleNucleus B) :
     (((middleNucleusCongr e).symm b) : A) = e.symm b := rfl
+
 @[simp, grind =] theorem coe_rightNucleusCongr_apply (e : A ≃+* B) (a : rightNucleus A) :
     ((rightNucleusCongr e a) : B) = e a := rfl
+
 @[simp, grind =] theorem coe_rightNucleusCongr_symm_apply (e : A ≃+* B) (b : rightNucleus B) :
     (((rightNucleusCongr e).symm b) : A) = e.symm b := rfl
+
 @[simp, grind =] theorem coe_nucleusCongr_apply (e : A ≃+* B) (a : nucleus A) :
     ((nucleusCongr e a) : B) = e a := rfl
+
 @[simp, grind =] theorem coe_nucleusCongr_symm_apply (e : A ≃+* B) (b : nucleus B) :
     (((nucleusCongr e).symm b) : A) = e.symm b := rfl
+
 @[simp, grind =] theorem coe_assocCenterCongr_apply (e : A ≃+* B) (c : assocCenter A) :
     ((assocCenterCongr e c) : B) = e c := rfl
+
 @[simp, grind =] theorem coe_assocCenterCongr_symm_apply (e : A ≃+* B) (d : assocCenter B) :
     (((assocCenterCongr e).symm d) : A) = e.symm d := rfl
 
@@ -433,6 +452,7 @@ def commCenterCongr (e : A ≃ₙₐ[R] B) : commCenter R A ≃ₗ[R] commCenter
 
 @[simp, grind =] theorem coe_commCenterCongr_apply (e : A ≃ₙₐ[R] B) (c : commCenter R A) :
     ((commCenterCongr e c) : B) = e c := rfl
+
 @[simp, grind =] theorem coe_commCenterCongr_symm_apply (e : A ≃ₙₐ[R] B) (d : commCenter R B) :
     (((commCenterCongr e).symm d) : A) = e.symm d := rfl
 
@@ -453,8 +473,10 @@ def IsTwoSidedInverse [MulOneClass A] (a b : A) : Prop := b * a = 1 ∧ a * b = 
 
 @[simp, grind =] theorem isLeftInverse_iff [MulOneClass A] {a b : A} :
     IsLeftInverse a b ↔ b * a = 1 := Iff.rfl
+
 @[simp, grind =] theorem isRightInverse_iff [MulOneClass A] {a b : A} :
     IsRightInverse a b ↔ a * b = 1 := Iff.rfl
+
 @[simp, grind =] theorem isTwoSidedInverse_iff [MulOneClass A] {a b : A} :
     IsTwoSidedInverse a b ↔ b * a = 1 ∧ a * b = 1 := Iff.rfl
 
@@ -1106,7 +1128,9 @@ def refl : Isotopy R A A where
   map_mul' _ _ := rfl
 
 @[simp, grind =] theorem refl_left : (refl R A).left = LinearEquiv.refl R A := rfl
+
 @[simp, grind =] theorem refl_right : (refl R A).right = LinearEquiv.refl R A := rfl
+
 @[simp, grind =] theorem refl_out : (refl R A).out = LinearEquiv.refl R A := rfl
 
 /-- Inverse Albert isotopy `ι.symm : Isotopy R B A`. -/
@@ -1120,8 +1144,11 @@ def symm (ι : Isotopy R A B) : Isotopy R B A where
       LinearEquiv.apply_symm_apply]
 
 @[simp, grind =] theorem symm_left (ι : Isotopy R A B) : ι.symm.left = ι.left.symm := rfl
+
 @[simp, grind =] theorem symm_right (ι : Isotopy R A B) : ι.symm.right = ι.right.symm := rfl
+
 @[simp, grind =] theorem symm_out (ι : Isotopy R A B) : ι.symm.out = ι.out.symm := rfl
+
 @[simp, grind =] theorem symm_symm (ι : Isotopy R A B) : ι.symm.symm = ι := rfl
 
 /-- Composition of Albert isotopies `ι₁ : Isotopy R A B` and `ι₂ : Isotopy R B C`. -/
@@ -1134,8 +1161,10 @@ def trans (ι₁ : Isotopy R A B) (ι₂ : Isotopy R B C) : Isotopy R A C where
 
 @[simp, grind =] theorem trans_left (ι₁ : Isotopy R A B) (ι₂ : Isotopy R B C) :
     (ι₁.trans ι₂).left = ι₁.left.trans ι₂.left := rfl
+
 @[simp, grind =] theorem trans_right (ι₁ : Isotopy R A B) (ι₂ : Isotopy R B C) :
     (ι₁.trans ι₂).right = ι₁.right.trans ι₂.right := rfl
+
 @[simp, grind =] theorem trans_out (ι₁ : Isotopy R A B) (ι₂ : Isotopy R B C) :
     (ι₁.trans ι₂).out = ι₁.out.trans ι₂.out := rfl
 
@@ -1184,9 +1213,11 @@ def NonUnitalAlgEquiv.toIsotopy {R A B : Type*} [Semiring R] [AddCommMonoid A] [
 @[simp, grind =] theorem NonUnitalAlgEquiv.toIsotopy_left {R A B : Type*} [Semiring R]
     [AddCommMonoid A] [AddCommMonoid B] [Mul A] [Mul B] [Module R A] [Module R B]
     (e : A ≃ₙₐ[R] B) : e.toIsotopy.left = e.toLinearEquiv := rfl
+
 @[simp, grind =] theorem NonUnitalAlgEquiv.toIsotopy_right {R A B : Type*} [Semiring R]
     [AddCommMonoid A] [AddCommMonoid B] [Mul A] [Mul B] [Module R A] [Module R B]
     (e : A ≃ₙₐ[R] B) : e.toIsotopy.right = e.toLinearEquiv := rfl
+
 @[simp, grind =] theorem NonUnitalAlgEquiv.toIsotopy_out {R A B : Type*} [Semiring R]
     [AddCommMonoid A] [AddCommMonoid B] [Mul A] [Mul B] [Module R A] [Module R B]
     (e : A ≃ₙₐ[R] B) : e.toIsotopy.out = e.toLinearEquiv := rfl

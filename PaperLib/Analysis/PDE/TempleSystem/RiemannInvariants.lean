@@ -748,7 +748,9 @@ section LerouxAndWitnesses
 def lerouxFlux (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![u 0 * u 1, u 0 + u 1 ^ 2]
 
 lemma lerouxFlux_def : lerouxFlux = fun u : Fin 2 → ℝ ↦ ![u 0 * u 1, u 0 + u 1 ^ 2] := by rfl
+
 @[simp, grind =] lemma lerouxFlux_apply_zero (u : Fin 2 → ℝ) : lerouxFlux u 0 = u 0 * u 1 := by rfl
+
 @[simp, grind =] lemma lerouxFlux_apply_one (u : Fin 2 → ℝ) : lerouxFlux u 1 = u 0 + u 1 ^ 2 :=
   by rfl
 
@@ -809,8 +811,10 @@ private lemma hasFDerivAt_proj_fin2 (k : Fin 2) (u : Fin 2 → ℝ) :
 def lerouxChart (w : Fin 2 → ℝ) : Fin 2 → ℝ := ![-w 0 * w 1, w 0 + w 1]
 
 lemma lerouxChart_def : lerouxChart = fun w : Fin 2 → ℝ ↦ ![-w 0 * w 1, w 0 + w 1] := by rfl
+
 @[simp, grind =] lemma lerouxChart_apply_zero (w : Fin 2 → ℝ) : lerouxChart w 0 = -w 0 * w 1 :=
   by rfl
+
 @[simp, grind =] lemma lerouxChart_apply_one (w : Fin 2 → ℝ) : lerouxChart w 1 = w 0 + w 1 := by rfl
 
 /-- Characteristic speed map $\lambda_{\mathrm{L}}(w_0, w_1) = (2 w_0 + w_1, w_0 + 2 w_1)$
@@ -819,8 +823,10 @@ def lerouxCharSpeed (w : Fin 2 → ℝ) : Fin 2 → ℝ := ![2 * w 0 + w 1, w 0 
 
 lemma lerouxCharSpeed_def :
     lerouxCharSpeed = fun w : Fin 2 → ℝ ↦ ![2 * w 0 + w 1, w 0 + 2 * w 1] := by rfl
+
 @[simp, grind =] lemma lerouxCharSpeed_apply_zero (w : Fin 2 → ℝ) :
     lerouxCharSpeed w 0 = 2 * w 0 + w 1 := by rfl
+
 @[simp, grind =] lemma lerouxCharSpeed_apply_one (w : Fin 2 → ℝ) :
     lerouxCharSpeed w 1 = w 0 + 2 * w 1 := by rfl
 

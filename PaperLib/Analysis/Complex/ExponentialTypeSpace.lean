@@ -269,24 +269,35 @@ theorem ext {B : ℝ} {f g : ExpTypeSpace B} (h : ∀ w : ℂ, f w = g w) : f = 
 
 /-- Every element of `ExpTypeSpace B` is entire. -/
 theorem differentiable {B : ℝ} (f : ExpTypeSpace B) : Differentiable ℂ (f : ℂ → ℂ) := f.2.1
+
 /-- Every element of `ExpTypeSpace B` satisfies `HasExpTypeBound B`. -/
 theorem hasExpTypeBound {B : ℝ} (f : ExpTypeSpace B) : HasExpTypeBound B (f : ℂ → ℂ) := f.2
 
 instance instZero (B : ℝ) : Zero (ExpTypeSpace B) := ⟨⟨0, HasExpTypeBound.zero B⟩⟩
+
 instance instAdd (B : ℝ) : Add (ExpTypeSpace B) :=
   ⟨fun f g ↦ ⟨⇑f + ⇑g, f.hasExpTypeBound.add g.hasExpTypeBound⟩⟩
+
 instance instNeg (B : ℝ) : Neg (ExpTypeSpace B) := ⟨fun f ↦ ⟨-⇑f, f.hasExpTypeBound.neg⟩⟩
+
 instance instSub (B : ℝ) : Sub (ExpTypeSpace B) :=
   ⟨fun f g ↦ ⟨⇑f - ⇑g, f.hasExpTypeBound.sub g.hasExpTypeBound⟩⟩
+
 instance instSMul (B : ℝ) : SMul ℂ (ExpTypeSpace B) :=
   ⟨fun c f ↦ ⟨c • ⇑f, f.hasExpTypeBound.smul c⟩⟩
+
 instance instNSMul (B : ℝ) : SMul ℕ (ExpTypeSpace B) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 instance instZSMul (B : ℝ) : SMul ℤ (ExpTypeSpace B) := ⟨fun n f ↦ (n : ℂ) • f⟩
 
 @[simp] theorem coe_zero (B : ℝ) : ⇑(0 : ExpTypeSpace B) = (0 : ℂ → ℂ) := rfl
+
 @[simp] theorem coe_add {B : ℝ} (f g : ExpTypeSpace B) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem coe_neg {B : ℝ} (f : ExpTypeSpace B) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem coe_sub {B : ℝ} (f g : ExpTypeSpace B) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem coe_smul {B : ℝ} (c : ℂ) (f : ExpTypeSpace B) : ⇑(c • f) = c • ⇑f := rfl
 
 /-- Additive commutative group structure on `ExpTypeSpace B`. -/

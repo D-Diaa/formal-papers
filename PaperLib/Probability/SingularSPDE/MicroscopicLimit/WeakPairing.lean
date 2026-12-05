@@ -5,14 +5,19 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NarrowWedgePair
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Microscopic Weak-Pairing $L^2$ Continuity and Interpolation Bridge
+# Microscopic Weak-Pairing $L^2$ Helpers
 
-Establishes the uniform-in-`N` weak-pairing $L^2$ increment bound
-`microscopic_weak_pairing_L2_le_of_upgraded` for $C^2$ exponentially decaying test functions
-(covering both $C_c^\infty(\mathbb{R})$ and shifted heat kernels $G_\alpha(t + \delta, x - \cdot)$)
-and its sequence-level wrapper `microscopic_weak_pairing_L2_eventually`, together with the
-uniform-in-`N` $L^2$ comparison between discrete rescaled lattice sums and spatial linear
-interpolations (`spatialLinearInterp_pairing_sub_L2`).
+Provides the analytical and $L^2$ building blocks for microscopic weak-pairing estimates with
+exponentially decaying $C^2$ test functions:
+- Discrete integration by parts (`sum_Icc_mul_discreteLaplacian`) and second-order difference
+  bounds (`abs_second_diff_le_of_exp_bound`).
+- Exponentially weighted $L^2$ summability and box-truncation convergence
+  (`tsum_exp_neg_le_of_pos`, `l2_tsum_weighted_tail_zero`) together with $s^{-1/2}$-weighted
+  time-integral $L^2$ domination (`l2_time_invSqrt_integral_le`, `l2_le_of_le_integral_QBox`).
+- Exponentially fast $L^2$ decay of discrete Green's identity boundary terms
+  (`weakPairingBdy`, `bdy_L2_tendsto_zero`) and $L^2$ bounds for the rescaled discrete-Laplacian
+  and drift pairing integrals (`weakPairingIntLap`, `intLap_L2_le`, `weakPairingDrift`,
+  `drift_L2_le`).
 -/
 
 @[expose] public section

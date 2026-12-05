@@ -573,15 +573,24 @@ end DiTBlock
 section Witnesses
 
 private def ditIdLayer : AffineLayer 2 2 := ⟨1, 0⟩
+
 private def ditScaleLayer (c : ℝ) : AffineLayer 2 2 := ⟨c • 1, 0⟩
+
 private def ditShiftLayer : AffineLayer 2 2 := ⟨(2 : ℝ) • 1, fun i ↦ if i = 0 then 1 else -1⟩
+
 private def ditOutLayer : AffineLayer (1 * 2) 2 :=
   ⟨Matrix.of fun i r ↦ if i.val = r.val then 1 else 0, 0⟩
+
 private def ditHead : AttentionHead 2 2 2 := ⟨ditScaleLayer 2, ditShiftLayer, ditIdLayer⟩
+
 private def ditMHA : MultiHeadAttention 1 2 2 2 := ⟨fun _ ↦ ditHead, ditOutLayer⟩
+
 private def ditFFN : FeedForwardSublayer 2 2 := ⟨ditShiftLayer, ditIdLayer⟩
+
 private def ditNorm1 : LayerNormAffine 2 := ⟨fun _ ↦ 2, 0⟩
+
 private def ditNorm2 : LayerNormAffine 2 := ⟨fun _ ↦ 1, 0⟩
+
 private def ditNorm3 : LayerNormAffine 2 := ⟨fun _ ↦ 1, fun i ↦ if i = 0 then 1 else -1⟩
 
 private def ditWitnessBlock : DiTBlock 1 2 2 2 2 2 where
@@ -589,8 +598,11 @@ private def ditWitnessBlock : DiTBlock 1 2 2 2 2 2 where
   ffn := ditFFN; norm1 := ditNorm1; norm2 := ditNorm2; norm3 := ditNorm3
 
 private def ditWitnessH : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 0
+
 private def ditWitnessX : Fin 2 → Fin 2 → ℝ := fun i _ ↦ if i = 0 then 1 else 2
+
 private def ditWitnessUh : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
+
 private def ditWitnessUv : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
 
 private lemma ditOut_eval (v : Fin (1 * 2) → ℝ) (a : Fin 2) :

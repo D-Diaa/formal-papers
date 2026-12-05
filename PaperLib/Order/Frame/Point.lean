@@ -142,9 +142,12 @@ def ofSet (F : Set L) (hF : IsCompletelyPrimeFilter F) : CompletelyPrimeFilter L
 
 /-- Unfolding equation for `Order.CompletelyPrimeFilter.ofSet`. -/
 lemma ofSet_def (F : Set L) (hF : IsCompletelyPrimeFilter F) : ofSet F hF = ⟨⟨F, hF⟩⟩ := rfl
+
 @[ext] lemma ext {F G : CompletelyPrimeFilter L} (h : ∀ u, u ∈ F ↔ u ∈ G) : F = G := SetLike.ext h
+
 @[simp, norm_cast] lemma coe_ofSet (F : Set L) (hF : IsCompletelyPrimeFilter F) :
     (ofSet F hF : Set L) = F := rfl
+
 @[simp, grind =] lemma mem_ofSet {F : Set L} (hF : IsCompletelyPrimeFilter F) {u : L} :
     u ∈ ofSet F hF ↔ u ∈ F := Iff.rfl
 
@@ -154,6 +157,7 @@ lemma isCompletelyPrimeFilter (F : CompletelyPrimeFilter L) :
 
 @[simp] lemma top_mem (F : CompletelyPrimeFilter L) : (⊤ : L) ∈ F :=
   F.isCompletelyPrimeFilter.top_mem
+
 @[simp] lemma bot_notMem (F : CompletelyPrimeFilter L) : (⊥ : L) ∉ F :=
   F.isCompletelyPrimeFilter.bot_notMem
 
@@ -169,8 +173,10 @@ lemma mem_of_le (F : CompletelyPrimeFilter L) {x y : L} (hx : x ∈ F) (hxy : x 
 belongs to `F`. -/
 lemma exists_mem_of_sSup_mem (F : CompletelyPrimeFilter L) {S : Set L} (hS : sSup S ∈ F) :
     ∃ s ∈ S, s ∈ F := F.isCompletelyPrimeFilter.exists_mem_of_sSup_mem hS
+
 @[simp] lemma inf_mem_iff (F : CompletelyPrimeFilter L) {x y : L} : x ⊓ y ∈ F ↔ x ∈ F ∧ y ∈ F :=
   F.isCompletelyPrimeFilter.inf_mem_iff
+
 @[simp] lemma sSup_mem_iff (F : CompletelyPrimeFilter L) {S : Set L} :
     sSup S ∈ F ↔ ∃ s ∈ S, s ∈ F := F.isCompletelyPrimeFilter.sSup_mem_iff
 end API
@@ -360,6 +366,7 @@ def ofInfPrime {p : L} (hp : InfPrime p) : PT L where
 
 /-- Unfolding equation for `Locale.PT.ofInfPrime`. -/
 lemma ofInfPrime_def {p : L} (hp : InfPrime p) : ⇑(ofInfPrime hp) = fun u ↦ ¬ u ≤ p := rfl
+
 @[simp, grind =] lemma ofInfPrime_apply {p : L} (hp : InfPrime p) (u : L) :
     ofInfPrime hp u ↔ ¬ u ≤ p := Iff.rfl
 
@@ -411,6 +418,7 @@ def toCompletelyPrimeFilter (ξ : PT L) : Order.CompletelyPrimeFilter L :=
 /-- Unfolding equation for `Locale.PT.toCompletelyPrimeFilter`. -/
 lemma toCompletelyPrimeFilter_def (ξ : PT L) :
     ξ.toCompletelyPrimeFilter = .ofSet {u : L | ξ u} ξ.isCompletelyPrimeFilter_setOf := rfl
+
 @[simp, grind =] lemma mem_toCompletelyPrimeFilter_iff {ξ : PT L} {u : L} :
     u ∈ ξ.toCompletelyPrimeFilter ↔ ξ u := Iff.rfl
 
@@ -429,11 +437,14 @@ def ofCompletelyPrimeFilter (F : Order.CompletelyPrimeFilter L) : PT L where
 /-- Unfolding equation for `Locale.PT.ofCompletelyPrimeFilter`. -/
 lemma ofCompletelyPrimeFilter_def (F : Order.CompletelyPrimeFilter L) :
     ⇑(ofCompletelyPrimeFilter F) = fun u ↦ u ∈ F := rfl
+
 @[simp, grind =] lemma ofCompletelyPrimeFilter_apply (F : Order.CompletelyPrimeFilter L) (u : L) :
     ofCompletelyPrimeFilter F u ↔ u ∈ F := Iff.rfl
+
 @[simp] lemma toCompletelyPrimeFilter_ofCompletelyPrimeFilter (F : Order.CompletelyPrimeFilter L) :
     (ofCompletelyPrimeFilter F).toCompletelyPrimeFilter = F :=
   Order.CompletelyPrimeFilter.ext fun _ ↦ Iff.rfl
+
 @[simp] lemma ofCompletelyPrimeFilter_toCompletelyPrimeFilter (ξ : PT L) :
     ofCompletelyPrimeFilter ξ.toCompletelyPrimeFilter = ξ := FrameHom.ext fun _ ↦ rfl
 end PrimeElementAndFilters
@@ -472,10 +483,13 @@ lemma orderIsoCompletelyPrimeFilter_def :
 
 @[simp] lemma orderIsoInfPrimeDual_apply (ξ : PT L) :
     orderIsoInfPrimeDual L ξ = OrderDual.toDual ⟨ξ.primeElement, ξ.primeElement_infPrime⟩ := rfl
+
 @[simp] lemma orderIsoInfPrimeDual_symm_apply (p : {p : L // InfPrime p}ᵒᵈ) :
     (orderIsoInfPrimeDual L).symm p = ofInfPrime (OrderDual.ofDual p).2 := rfl
+
 @[simp] lemma orderIsoCompletelyPrimeFilter_apply (ξ : PT L) :
     orderIsoCompletelyPrimeFilter L ξ = ξ.toCompletelyPrimeFilter := rfl
+
 @[simp] lemma orderIsoCompletelyPrimeFilter_symm_apply (F : Order.CompletelyPrimeFilter L) :
     (orderIsoCompletelyPrimeFilter L).symm F = ofCompletelyPrimeFilter F := rfl
 end OrderIsosSimp
@@ -581,6 +595,7 @@ variable {L : Type*} [CompleteLattice L] [Order.IsSpatial L]
 
 /-- Evaluation formula for `Locale.spatialOpenOrderIso`. -/
 lemma spatialOpenOrderIso_apply (u : L) : spatialOpenOrderIso L u = spatialOpenHom L u := rfl
+
 @[simp] lemma spatialOpenOrderIso_symm_apply (U : TopologicalSpace.Opens (PT L)) :
     (spatialOpenOrderIso L).symm U = sSup {u : L | spatialOpenHom L u ≤ U} := rfl
 end SpatialOrderIsoSimp

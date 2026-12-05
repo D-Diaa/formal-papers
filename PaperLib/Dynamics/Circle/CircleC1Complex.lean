@@ -308,35 +308,46 @@ instance instAlgebraComplex : Algebra ℂ CircleC1ComplexMap where
 /-- Pointwise evaluation of the zero map. -/
 @[simp, grind =] lemma zero_apply (x : ℝ) : (0 : CircleC1ComplexMap) x = 0 := by
   change const 0 x = 0; simp
+
 /-- Pointwise evaluation of the unit map. -/
 @[simp, grind =] lemma one_apply (x : ℝ) : (1 : CircleC1ComplexMap) x = 1 := by
   change const 1 x = 1; simp
+
 /-- Pointwise evaluation of a sum. -/
 @[simp, grind =] lemma add_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     (φ + ψ) x = φ x + ψ x := rfl
+
 /-- Pointwise evaluation of a negation. -/
 @[simp, grind =] lemma neg_apply (φ : CircleC1ComplexMap) (x : ℝ) : (-φ) x = -φ x := rfl
+
 /-- Pointwise evaluation of a difference. -/
 @[simp, grind =] lemma sub_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     (φ - ψ) x = φ x - ψ x := rfl
+
 /-- Pointwise evaluation of a product. -/
 @[simp, grind =] lemma mul_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     (φ * ψ) x = φ x * ψ x := rfl
+
 /-- Pointwise evaluation of a natural power. -/
 @[simp, grind =] lemma pow_apply (φ : CircleC1ComplexMap) (n : ℕ) (x : ℝ) :
     (φ ^ n) x = φ x ^ n := rfl
+
 /-- Pointwise evaluation of a natural cast. -/
 @[simp, grind =] lemma natCast_apply (n : ℕ) (x : ℝ) : (n : CircleC1ComplexMap) x = n := by
   change const n x = n; simp
+
 /-- Pointwise evaluation of an integer cast. -/
 @[simp, grind =] lemma intCast_apply (n : ℤ) (x : ℝ) : (n : CircleC1ComplexMap) x = n := by
   change const n x = n; simp
+
 /-- Pointwise evaluation of a complex scalar multiple. -/
 @[simp, grind =] lemma smul_apply (c : ℂ) (φ : CircleC1ComplexMap) (x : ℝ) :
     (c • φ) x = c * φ x := rfl
+
 /-- Pointwise evaluation of a real scalar multiple. -/
 @[simp, grind =] lemma realSmul_apply (r : ℝ) (φ : CircleC1ComplexMap) (x : ℝ) :
     (r • φ) x = (r : ℂ) * φ x := Complex.real_smul
+
 /-- Pointwise evaluation of `algebraMap ℂ CircleC1ComplexMap c`. -/
 @[simp, grind =] lemma algebraMap_apply (c : ℂ) (x : ℝ) :
     algebraMap ℂ CircleC1ComplexMap c x = c := by
@@ -344,18 +355,26 @@ instance instAlgebraComplex : Algebra ℂ CircleC1ComplexMap where
 
 /-- The zero element coincides with `const 0`. -/
 lemma zero_eq_const : (0 : CircleC1ComplexMap) = const 0 := by rfl
+
 /-- The unit element coincides with `const 1`. -/
 lemma one_eq_const : (1 : CircleC1ComplexMap) = const 1 := by rfl
+
 /-- `algebraMap ℂ CircleC1ComplexMap c` coincides with `const c`. -/
 lemma algebraMap_eq_const (c : ℂ) : algebraMap ℂ CircleC1ComplexMap c = const c :=
   ext_apply fun x ↦ by simp
 
 private lemma coe_add_fun (φ ψ : CircleC1ComplexMap) : ⇑(φ + ψ) = fun x ↦ φ x + ψ x := rfl
+
 private lemma coe_neg_fun (φ : CircleC1ComplexMap) : ⇑(-φ) = fun x ↦ -φ x := rfl
+
 private lemma coe_sub_fun (φ ψ : CircleC1ComplexMap) : ⇑(φ - ψ) = fun x ↦ φ x - ψ x := rfl
+
 private lemma coe_mul_fun (φ ψ : CircleC1ComplexMap) : ⇑(φ * ψ) = fun x ↦ φ x * ψ x := rfl
+
 private lemma coe_pow_fun (φ : CircleC1ComplexMap) (n : ℕ) : ⇑(φ ^ n) = fun x ↦ φ x ^ n := rfl
+
 private lemma coe_smul_fun (c : ℂ) (φ : CircleC1ComplexMap) : ⇑(c • φ) = fun x ↦ c * φ x := rfl
+
 private lemma coe_realSmul_fun (r : ℝ) (φ : CircleC1ComplexMap) :
     ⇑(r • φ) = fun x ↦ r • φ x := rfl
 
@@ -363,33 +382,41 @@ private lemma coe_realSmul_fun (r : ℝ) (φ : CircleC1ComplexMap) :
 @[simp, grind =] lemma deriv_zero_apply (x : ℝ) :
     deriv (0 : CircleC1ComplexMap) x = 0 := by
   rw [zero_eq_const, deriv_const_apply]
+
 /-- Pointwise derivative of the constant unit map. -/
 @[simp, grind =] lemma deriv_one_apply (x : ℝ) :
     deriv (1 : CircleC1ComplexMap) x = 0 := by
   rw [one_eq_const, deriv_const_apply]
+
 /-- Pointwise additivity of `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_add_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     deriv (φ + ψ) x = deriv φ x + deriv ψ x :=
   coe_add_fun φ ψ ▸ ((φ.hasDerivAt_coe x).add (ψ.hasDerivAt_coe x)).deriv
+
 /-- Pointwise negation formula for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_neg_apply (φ : CircleC1ComplexMap) (x : ℝ) : deriv (-φ) x = -deriv φ x :=
   coe_neg_fun φ ▸ (φ.hasDerivAt_coe x).neg.deriv
+
 /-- Pointwise subtraction formula for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_sub_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     deriv (φ - ψ) x = deriv φ x - deriv ψ x :=
   coe_sub_fun φ ψ ▸ ((φ.hasDerivAt_coe x).sub (ψ.hasDerivAt_coe x)).deriv
+
 /-- Pointwise product rule for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_mul_apply (φ ψ : CircleC1ComplexMap) (x : ℝ) :
     deriv (φ * ψ) x = deriv φ x * ψ x + φ x * deriv ψ x :=
   coe_mul_fun φ ψ ▸ ((φ.hasDerivAt_coe x).mul (ψ.hasDerivAt_coe x)).deriv
+
 /-- Pointwise power rule for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_pow_apply (φ : CircleC1ComplexMap) (n : ℕ) (x : ℝ) :
     deriv (φ ^ n) x = n * φ x ^ (n - 1) * deriv φ x :=
   coe_pow_fun φ n ▸ ((φ.hasDerivAt_coe x).pow n).deriv
+
 /-- Pointwise complex scalar-multiplication formula for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_smul_apply (c : ℂ) (φ : CircleC1ComplexMap) (x : ℝ) :
     deriv (c • φ) x = c * deriv φ x :=
   coe_smul_fun c φ ▸ ((φ.hasDerivAt_coe x).const_mul c).deriv
+
 /-- Pointwise real scalar-multiplication formula for `deriv` on `CircleC1ComplexMap`. -/
 lemma deriv_realSmul_apply (r : ℝ) (φ : CircleC1ComplexMap) (x : ℝ) :
     deriv (r • φ) x = (r : ℂ) * deriv φ x := by
@@ -722,21 +749,27 @@ theorem norm_ofReal (f : CircleC1VectorField) : ‖ofReal f‖ = ‖f‖ := by
 
 /-- `ofReal` sends `0` to `0`. -/
 @[simp, grind =] lemma ofReal_zero : ofReal 0 = 0 := ext_apply fun _ ↦ by simp
+
 /-- `ofReal` sends `const 1` to `1`. -/
 lemma ofReal_one : ofReal (CircleC1VectorField.const 1) = 1 :=
   ext_apply fun _ ↦ by simp
+
 /-- `ofReal` preserves addition. -/
 @[simp, grind =] lemma ofReal_add (f g : CircleC1VectorField) :
     ofReal (f + g) = ofReal f + ofReal g := ext_apply fun x ↦ by simp
+
 /-- `ofReal` preserves negation. -/
 @[simp, grind =] lemma ofReal_neg (f : CircleC1VectorField) : ofReal (-f) = -ofReal f :=
   ext_apply fun x ↦ by simp
+
 /-- `ofReal` preserves subtraction. -/
 @[simp, grind =] lemma ofReal_sub (f g : CircleC1VectorField) :
     ofReal (f - g) = ofReal f - ofReal g := ext_apply fun x ↦ by simp
+
 /-- `ofReal` preserves real scalar multiplication. -/
 @[simp, grind =] lemma ofReal_smul (r : ℝ) (f : CircleC1VectorField) :
     ofReal (r • f) = r • ofReal f := ext_apply fun x ↦ by simp
+
 /-- `ofReal` sends `CircleC1VectorField.const r` to `const (r : ℂ)`. -/
 @[simp, grind =] lemma ofReal_const (r : ℝ) :
     ofReal (CircleC1VectorField.const r) = const (r : ℂ) := ext_apply fun _ ↦ by simp

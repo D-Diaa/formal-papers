@@ -22,6 +22,7 @@ private theorem ext_amb {x y : EllipsoidAmbient} (h0 : x.ofLp 0 = y.ofLp 0) (h1 
   ext i
   fin_cases i
   exacts [h0, h1, h2]
+
 private def pLin (a b c d : ℝ) : EllipsoidAmbient →ₗ[ℝ] EllipsoidAmbient where
   toFun x := WithLp.toLp 2 fun
     | 0 => x.ofLp 0 * a + x.ofLp 1 * b | 1 => x.ofLp 0 * c + x.ofLp 1 * d | 2 => x.ofLp 2
@@ -32,16 +33,20 @@ private def pLin (a b c d : ℝ) : EllipsoidAmbient →ₗ[ℝ] EllipsoidAmbient
   map_smul' r x := ext_amb (show (r * x.ofLp 0) * a + (r * x.ofLp 1) * b = r * (x.ofLp 0 * a +
     x.ofLp 1 * b) by ring) (show (r * x.ofLp 0) * c + (r * x.ofLp 1) * d = r * (x.ofLp 0 * c +
     x.ofLp 1 * d) by ring) rfl
+
 private theorem pLin_id : pLin 1 0 0 1 = LinearMap.id := LinearMap.ext fun x ↦ ext_amb (show x.ofLp
     0 * 1 + x.ofLp 1 * 0 = x.ofLp 0 by ring) (show x.ofLp 0 * 0 + x.ofLp 1 * 1 = x.ofLp 1 by ring)
     rfl
+
 private theorem pLin_eq {a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : ℝ} (ha : a₁ = a₂) (hb : b₁ = b₂) (hc : c₁ = c₂)
     (hd : d₁ = d₂) : pLin a₁ b₁ c₁ d₁ = pLin a₂ b₂ c₂ d₂ := ha ▸ hb ▸ hc ▸ hd ▸ rfl
+
 private theorem pLin_comp (a₂ b₂ c₂ d₂ a₁ b₁ c₁ d₁ : ℝ) : (pLin a₂ b₂ c₂ d₂).comp (pLin a₁ b₁ c₁ d₁)
     = pLin (a₂ * a₁ + b₂ * c₁) (a₂ * b₁ + b₂ * d₁) (c₂ * a₁ + d₂ * c₁) (c₂ * b₁ + d₂ * d₁) :=
     LinearMap.ext fun x ↦ ext_amb (show (x.ofLp 0 * a₁ + x.ofLp 1 * b₁) * a₂ + (x.ofLp 0 * c₁ +
     x.ofLp 1 * d₁) * b₂ = x.ofLp 0 * _ + x.ofLp 1 * _ by ring) (show (x.ofLp 0 * a₁ + x.ofLp 1 * b₁)
     * c₂ + (x.ofLp 0 * c₁ + x.ofLp 1 * d₁) * d₂ = x.ofLp 0 * _ + x.ofLp 1 * _ by ring) rfl
+
 private theorem norm_pLin {a b c d : ℝ} (hac : a ^ 2 + c ^ 2 = 1) (hbd : b ^ 2 + d ^ 2 = 1) (habcd :
     a * b + c * d = 0) (x : EllipsoidAmbient) : ‖pLin a b c d x‖ = ‖x‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
@@ -49,10 +54,12 @@ private theorem norm_pLin {a b c d : ℝ} (hac : a ^ 2 + c ^ 2 = 1) (hbd : b ^ 2
   change (x.ofLp 0 * a + x.ofLp 1 * b) ^ 2 + (x.ofLp 0 * c + x.ofLp 1 * d) ^ 2 + x.ofLp 2 ^ 2 =
     x.ofLp 0 ^ 2 + x.ofLp 1 ^ 2 + x.ofLp 2 ^ 2
   linear_combination x.ofLp 0 ^ 2 * hac + x.ofLp 1 ^ 2 * hbd + 2 * x.ofLp 0 * x.ofLp 1 * habcd
+
 private theorem scale_pLin (A B a b c d : ℝ) (v : EllipsoidAmbient) : ellipsoidScale A A B (pLin a b
     c d v) = pLin a b c d (ellipsoidScale A A B v) := ext_amb (show A * (v.ofLp 0 * a + v.ofLp 1 *
     b) = (A * v.ofLp 0) * a + (A * v.ofLp 1) * b by ring) (show A * (v.ofLp 0 * c + v.ofLp 1 * d) =
     (A * v.ofLp 0) * c + (A * v.ofLp 1) * d by ring) rfl
+
 /-- Horizontal plane rotation `x ↦ (x₀ cos θ - x₁ sin θ, x₀ sin θ + x₁ cos θ, x₂)` on `ℝ³`. -/
 def xyRotIso (θ : ℝ) : EllipsoidAmbient ≃ₗᵢ[ℝ] EllipsoidAmbient where
   toLinearEquiv := LinearEquiv.ofLinearMap (pLin (Real.cos θ) (-Real.sin θ) (Real.sin θ) (Real.cos
@@ -63,13 +70,16 @@ def xyRotIso (θ : ℝ) : EllipsoidAmbient ≃ₗᵢ[ℝ] EllipsoidAmbient where
     linear_combination Real.cos_sq_add_sin_sq θ)).trans pLin_id)
   norm_map' := norm_pLin (Real.cos_sq_add_sin_sq θ) (by linear_combination Real.cos_sq_add_sin_sq θ)
     (by ring)
+
 /-- Coordinate evaluation of `xyRotIso θ`. -/
 theorem xyRotIso_apply (θ : ℝ) (x : EllipsoidAmbient) : xyRotIso θ x 0 = x 0 * Real.cos θ - x 1 *
     Real.sin θ ∧ xyRotIso θ x 1 = x 0 * Real.sin θ + x 1 * Real.cos θ ∧ xyRotIso θ x 2 = x 2 :=
     ⟨show x.ofLp 0 * Real.cos θ + x.ofLp 1 * -Real.sin θ = _ by ring, rfl, rfl⟩
+
 private theorem xyRotIso_add_int_two_pi (θ : ℝ) (m : ℤ) : xyRotIso (θ + (m : ℝ) * (2 * Real.pi)) =
     xyRotIso θ := LinearIsometryEquiv.ext fun x ↦ show pLin _ _ _ _ x = pLin _ _ _ _ x by
     rw [Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]
+
 /-- Identity, angle-addition, and `2π`-periodicity laws for `xyRotIso`. -/
 theorem xyRotIso_group_laws (θ₁ θ₂ : ℝ) : xyRotIso 0 = LinearIsometryEquiv.refl ℝ EllipsoidAmbient ∧
     xyRotIso (θ₁ + θ₂) = (xyRotIso θ₁).trans (xyRotIso θ₂) ∧ xyRotIso (2 * Real.pi) =
@@ -84,29 +94,35 @@ theorem xyRotIso_group_laws (θ₁ θ₂ : ℝ) : xyRotIso 0 = LinearIsometryEqu
   exact DFunLike.congr_fun (pLin_eq (by linear_combination Real.cos_add θ₁ θ₂) (by
     linear_combination -Real.sin_add θ₁ θ₂) (by linear_combination Real.sin_add θ₁ θ₂) (by
     linear_combination Real.cos_add θ₁ θ₂)) x
+
 /-- Inverse of `xyRotIso θ` is `xyRotIso (-θ)`. -/
 @[scoped simp] theorem xyRotIso_symm (θ : ℝ) : (xyRotIso θ).symm = xyRotIso (-θ) := by
   refine LinearIsometryEquiv.ext fun x ↦ (xyRotIso θ).injective ?_
   rw [LinearIsometryEquiv.apply_symm_apply, ← LinearIsometryEquiv.trans_apply, ←
     (xyRotIso_group_laws (-θ) θ).2.1, neg_add_cancel, (xyRotIso_group_laws 0 0).1]
   rfl
+
 /-- Ambient coordinate reflection `x ↦ (x₀, -x₁, x₂)` across the `(x₀, x₂)`-plane in `ℝ³`. -/
 def yReflIso : EllipsoidAmbient ≃ₗᵢ[ℝ] EllipsoidAmbient where
   toLinearEquiv := LinearEquiv.ofLinearMap (pLin 1 0 0 (-1)) (pLin 1 0 0 (-1)) ((pLin_comp _ _ _ _ _
     _ _ _).trans <| (pLin_eq (by ring) (by ring) (by ring) (by ring)).trans pLin_id) ((pLin_comp _ _
     _ _ _ _ _ _).trans <| (pLin_eq (by ring) (by ring) (by ring) (by ring)).trans pLin_id)
   norm_map' := norm_pLin (by norm_num) (by norm_num) (by norm_num)
+
 /-- Coordinate evaluation of `yReflIso`. -/
 theorem yReflIso_apply (x : EllipsoidAmbient) : yReflIso x 0 = x 0 ∧ yReflIso x 1 = -x 1 ∧ yReflIso
     x 2 = x 2 :=
   ⟨show x.ofLp 0 * 1 + x.ofLp 1 * 0 = x.ofLp 0 by ring,
     show x.ofLp 0 * 0 + x.ofLp 1 * (-1) = -x.ofLp 1 by ring, rfl⟩
+
 /-- Round unit-sphere Riemannian isometry induced by horizontal rotation `xyRotIso θ`. -/
 def sphereRotIso (θ : ℝ) : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) UnitSphereTwo UnitSphereTwo :=
     (xyRotIso θ).unitSphereRiemannianIsometry
+
 /-- Round unit-sphere Riemannian isometry induced by reflection `yReflIso`. -/
 def sphereReflIso : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) UnitSphereTwo UnitSphereTwo :=
     yReflIso.unitSphereRiemannianIsometry
+
 /-- Involution and dihedral conjugation laws for `yReflIso` and `sphereReflIso`. -/
 theorem yReflIso_dihedral_laws (θ : ℝ) (x : EllipsoidAmbient) : yReflIso (yReflIso x) = x ∧
     (yReflIso.trans (xyRotIso θ)).trans yReflIso = xyRotIso (-θ) ∧ (sphereReflIso.trans
@@ -118,10 +134,12 @@ theorem yReflIso_dihedral_laws (θ : ℝ) (x : EllipsoidAmbient) : yReflIso (yRe
     exact DFunLike.congr_fun (pLin_eq (by ring) (by ring) (by ring) (by ring)) v
   exact ⟨yReflIso.symm_apply_apply x, hc, by simp only [sphereRotIso, sphereReflIso,
     LinearIsometryEquiv.unitSphereRiemannianIsometry_trans, hc]⟩
+
 private def bDiffeo {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (e : EllipsoidAmbient ≃ₗᵢ[ℝ]
     EllipsoidAmbient) : Ellipsoid hA hA hB ≃ₘ^∞⟮𝓡 2, 𝓡 2⟯ Ellipsoid hA hA hB :=
     (WithMetric.diffeomorph (ellipsoidMetric hA hA hB) ∞).trans ((e.unitSphereDiffeomorph (n := 2)
     (k := 2) ∞).trans (WithMetric.diffeomorph (ellipsoidMetric hA hA hB) ∞).symm)
+
 private theorem coe_bDiffeo {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (e : EllipsoidAmbient ≃ₗᵢ[ℝ]
     EllipsoidAmbient) (hcomm : ∀ v, ellipsoidScale A A B (e v) = e (ellipsoidScale A A B v)) (p :
     Ellipsoid hA hA hB) : ellipsoidCoe (bDiffeo hA hB e p) = e (ellipsoidCoe p) := by
@@ -133,6 +151,7 @@ private theorem coe_bDiffeo {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (e : Ellipsoid
   rw [WithMetric.coe_diffeomorph_symm ∞, WithMetric.coe_diffeomorph ∞, hcoe_us,
     WithMetric.ofWithMetric_toWithMetric, LinearIsometryEquiv.coe_unitSphereEquiv_apply]
   exact hcomm p.ofWithMetric
+
 private def biaxialLift {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (e : EllipsoidAmbient ≃ₗᵢ[ℝ]
     EllipsoidAmbient) (hcomm : ∀ v, ellipsoidScale A A B (e v) = e (ellipsoidScale A A B v)) :
     TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) (Ellipsoid hA hA hB) (Ellipsoid hA hA hB) where
@@ -153,23 +172,28 @@ private def biaxialLift {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (e : EllipsoidAmbi
       rfl
     exact (hι_iso _ _ _).symm.trans ((congrArg₂ (inner ℝ) (himm v) (himm w)).trans ((e.inner_map_map
       _ _).trans (hι_iso p v w)))
+
 /-- Axial `SO(2)` rotation of angle `θ` as a Riemannian self-isometry of `Ellipsoid hA hA hB`. -/
 def biaxialRotIso {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (θ : ℝ) : TauCeti.RiemannianIsometry (𝓡 2) (𝓡
     2) (Ellipsoid hA hA hB) (Ellipsoid hA hA hB) := biaxialLift hA hB (xyRotIso θ) (scale_pLin A B
     (Real.cos θ) (-Real.sin θ) (Real.sin θ) (Real.cos θ))
+
 /-- Meridional reflection `(x₀, x₁, x₂) ↦ (x₀, -x₁, x₂)` on `Ellipsoid hA hA hB`. -/
 def biaxialReflIso {A B : ℝ} (hA : 0 < A) (hB : 0 < B) : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2)
     (Ellipsoid hA hA hB) (Ellipsoid hA hA hB) := biaxialLift hA hB yReflIso (scale_pLin A B 1 0 0
     (-1))
+
 private theorem ellipsoidCoe_biaxial {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (p : Ellipsoid hA
     hA hB) : ellipsoidCoe (biaxialRotIso hA hB θ p) = xyRotIso θ (ellipsoidCoe p) ∧ ellipsoidCoe
     (biaxialReflIso hA hB p) = yReflIso (ellipsoidCoe p) := ⟨coe_bDiffeo hA hB (xyRotIso θ)
     (scale_pLin A B (Real.cos θ) (-Real.sin θ) (Real.sin θ) (Real.cos θ)) p, coe_bDiffeo hA hB
     yReflIso (scale_pLin A B 1 0 0 (-1)) p⟩
+
 private theorem biaxialRotIso_add_int_two_pi {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (m : ℤ) :
     biaxialRotIso hA hB (θ + (m : ℝ) * (2 * Real.pi)) = biaxialRotIso hA hB θ :=
     TauCeti.RiemannianIsometry.ext fun p ↦ ellipsoidCoe_injective hA hA hB <| by
     rw [(ellipsoidCoe_biaxial _ p).1, (ellipsoidCoe_biaxial θ p).1, xyRotIso_add_int_two_pi]
+
 private theorem biaxialReflIso_conj_apply {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (p : Ellipsoid
     hA hA hB) : biaxialReflIso hA hB (biaxialReflIso hA hB p) = p ∧ biaxialReflIso hA hB
     (biaxialRotIso hA hB θ (biaxialReflIso hA hB p)) = biaxialRotIso hA hB (-θ) p :=
@@ -180,6 +204,7 @@ private theorem biaxialReflIso_conj_apply {A B : ℝ} {hA : 0 < A} {hB : 0 < B} 
       rw [(ellipsoidCoe_biaxial 0 _).2, (ellipsoidCoe_biaxial θ _).1, (ellipsoidCoe_biaxial 0 p).2,
         (ellipsoidCoe_biaxial (-θ) p).1]
       exact DFunLike.congr_fun (yReflIso_dihedral_laws θ (ellipsoidCoe p)).2.1 (ellipsoidCoe p)⟩
+
 private theorem closedForms_biaxialIso {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (Φ :
     TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) (Ellipsoid hA hA hB) (Ellipsoid hA hA hB)) (u v :
     ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) : closedMassBilinForm (𝓡 2) (Ellipsoid hA
@@ -207,6 +232,7 @@ private theorem smoothIso_apply {Φ : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 
     (Ellipsoid hA hA hB)} (f : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) (p : Ellipsoid
     hA hA hB) : smoothMapIsometryEquiv Φ f p = f (Φ p) := congr_fun (smoothMapIsometryEquiv_coe Φ f)
     p
+
 /-- Identity, contravariant addition, and `2π`-periodicity of rotation pullbacks `T_θ`. -/
 theorem smoothMapIsometryEquiv_biaxialRotIso_laws (θ₁ θ₂ : ℝ) (f : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ)
     (Ellipsoid hA hA hB) ℝ ∞) : smoothMapIsometryEquiv (biaxialRotIso hA hB 0) = LinearEquiv.refl ℝ
@@ -225,6 +251,7 @@ theorem smoothMapIsometryEquiv_biaxialRotIso_laws (θ₁ θ₂ : ℝ) (f : ContM
   exact congrArg f (ellipsoidCoe_injective hA hA hB <| by
     rw [(ellipsoidCoe_biaxial _ p).1, (ellipsoidCoe_biaxial θ₁ _).1, (ellipsoidCoe_biaxial θ₂ p).1,
       add_comm, (xyRotIso_group_laws θ₂ θ₁).2.1, LinearIsometryEquiv.trans_apply])
+
 /-- Involution and dihedral conjugation laws for `smoothMapIsometryEquiv (biaxialReflIso hA hB)`. -/
 theorem smoothMapIsometryEquiv_biaxialReflIso_laws (θ : ℝ) (f : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ)
     (Ellipsoid hA hA hB) ℝ ∞) : smoothMapIsometryEquiv (biaxialReflIso hA hB)
@@ -235,6 +262,7 @@ theorem smoothMapIsometryEquiv_biaxialReflIso_laws (θ : ℝ) (f : ContMDiffMap 
     DFunLike.ext _ _ fun p ↦ by
       rw [smoothIso_apply, smoothIso_apply, smoothIso_apply, smoothIso_apply,
         (biaxialReflIso_conj_apply θ p).2]⟩
+
 /-- Smooth pullback `T_θ` preserves both `closedMassBilinForm` and `closedDirichletBilinForm`. -/
 theorem closedForms_biaxialRotIso (θ : ℝ) (f g : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ
     ∞) : closedMassBilinForm (𝓡 2) (Ellipsoid hA hA hB) (smoothMapIsometryEquiv (biaxialRotIso hA hB
@@ -243,6 +271,7 @@ theorem closedForms_biaxialRotIso (θ : ℝ) (f g : ContMDiffMap (𝓡 2) 𝓘(�
     (biaxialRotIso hA hB θ) f) (smoothMapIsometryEquiv (biaxialRotIso hA hB θ) g) =
     closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hA hB) f g := closedForms_biaxialIso (biaxialRotIso
     hA hB θ) f g
+
 /-- Smooth pullback `R_y` preserves both `closedMassBilinForm` and `closedDirichletBilinForm`. -/
 theorem closedForms_biaxialReflIso (f g : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) :
     closedMassBilinForm (𝓡 2) (Ellipsoid hA hA hB) (smoothMapIsometryEquiv (biaxialReflIso hA hB) f)
@@ -275,6 +304,7 @@ private theorem rayleigh_lt {a b : BilinForm ℝ X} {W : Submodule ℝ X} [Modul
   linarith [mul_lt_mul_of_pos_left (lt_of_not_ge hnot) hR_pos, show R * ((μ - R⁻¹) * b u u) = R * (μ
     * b u u) - b u u by
       linear_combination -b u u * mul_inv_cancel₀ hR_pos.ne']
+
 /-- Courant–Fischer threshold equivalence `a.courantFischer b U k < μ ↔ k + 1 ≤ negInertiaIndex`. -/
 theorem courantFischer_lt_iff_negInertiaIndex {a b : BilinForm ℝ X} {U : Submodule ℝ X} {k : ℕ} {μ :
     ℝ} (hb : b.IsPosDefOn U) (ha : a.IsNonnegOn U) (hne : (a.courantFischerSet b U k).Nonempty)
@@ -295,6 +325,7 @@ theorem courantFischer_lt_iff_negInertiaIndex {a b : BilinForm ℝ X} {U : Submo
     exact lt_of_le_of_lt (csInf_le (BilinForm.bddBelow_courantFischerSet_of_nonneg ha hb k) ⟨W',
       ⟨hW'W.trans hWU, hFin', hDim'⟩, rfl⟩) (@rayleigh_lt X _ _ a b W' hFin' (by omega) (hb.mono
       (hW'W.trans hWU)) μ (hNeg.mono hW'W))
+
 /-- Upper bound on `(a - μ • b).negDefDims U` and `negInertiaIndex` when `μ ≤ courantFischer`. -/
 theorem bddAbove_negDefDims_of_le_courantFischer {a b : BilinForm ℝ X} {U : Submodule ℝ X} {K : ℕ}
     {μ : ℝ} (hb : b.IsPosDefOn U) (ha : a.IsNonnegOn U) (hμ : μ ≤ a.courantFischer b U K) : BddAbove
@@ -310,12 +341,14 @@ theorem bddAbove_negDefDims_of_le_courantFischer {a b : BilinForm ℝ X} {U : Su
       hFin', hDim'⟩, rfl⟩]
   exact ⟨(a - μ • b).bddAbove_negDefDims_of_forall_le K hall, (a - μ •
     b).negInertiaIndex_le_of_forall_le K hall⟩
+
 private theorem negDefDims_shift_mono {a b : BilinForm ℝ X} {U : Submodule ℝ X} (hb : b.IsNonnegOn
     U) {μ₁ μ₂ : ℝ} (hμ : μ₁ ≤ μ₂) : (a - μ₁ • b).negDefDims U ⊆ (a - μ₂ • b).negDefDims U := fun _
     ⟨W, hWU, hFin, hNeg, hd⟩ ↦ ⟨W, hWU, hFin, fun u huW hune ↦ by
     have ⟨h1, hbu⟩ := (⟨hNeg u huW hune, hb u (hWU huW)⟩ : _ ∧ _)
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul] at h1 ⊢
     nlinarith, hd⟩
+
 private theorem exists_nonneg_codim {q : BilinForm ℝ X} (V₀ : Submodule ℝ X) [Module.Finite ℝ V₀] :
     ∃ P : Submodule ℝ X, P ≤ V₀ ∧ Module.Finite ℝ P ∧ q.IsNonnegOn P ∧ Module.finrank ℝ V₀ ≤
     Module.finrank ℝ P + q.negInertiaIndex V₀ := by
@@ -373,6 +406,7 @@ private theorem exists_nonneg_codim {q : BilinForm ℝ X} (V₀ : Submodule ℝ 
       · linarith [hNNeg n hnN hn0, mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) hp_neg.le]
   rw [BilinForm.negInertiaIndex_def] at hle_idx
   omega
+
 private theorem finrank_le_add_idx {q : BilinForm ℝ X} {Y Z W : Submodule ℝ X} (hOrtho :
     q.IsSubmoduleOrtho Y Z) (hBddY : BddAbove (q.negDefDims Y)) (hBddZ : BddAbove (q.negDefDims Z))
     (hW : W ≤ Y ⊔ Z) [Module.Finite ℝ W] (hNeg : q.IsNegDefOn W) : Module.finrank ℝ W ≤
@@ -410,6 +444,7 @@ private theorem finrank_le_add_idx {q : BilinForm ℝ X} {Y Z W : Submodule ℝ 
     Submodule.finrank_sup_add_finrank_inf_eq PY PZ, Submodule.finrank_mono (inf_le_inf hPYY₀ hPZZ₀),
     q.negInertiaIndex_mono hY₀Y hBddY, q.negInertiaIndex_mono hZ₀Z hBddZ⟩ : _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
   omega
+
 /-- Additive splitting `q.negInertiaIndex U = q.negInertiaIndex Y + q.negInertiaIndex Z`. -/
 theorem negInertiaIndex_sup_of_ortho {q : BilinForm ℝ X} {U Y Z : Submodule ℝ X} (hU : U = Y ⊔ Z)
     (hOrtho : q.IsSubmoduleOrtho Y Z) (hBddY : BddAbove (q.negDefDims Y)) (hBddZ : BddAbove
@@ -438,6 +473,7 @@ theorem negInertiaIndex_sup_of_ortho {q : BilinForm ℝ X} {U Y Z : Submodule �
   · by_cases hz0 : wz = 0
     · simpa [hz0] using hWYNeg wy hwy hy0
     · linarith [hWYNeg wy hwy hy0, hWZNeg wz hwz hz0]
+
 private theorem ortho_finset_sup {q : BilinForm ℝ X} {Y : Submodule ℝ X} {V : ℕ → Submodule ℝ X}
     (s : Finset ℕ) (h : ∀ j ∈ s, q.IsSubmoduleOrtho Y (V j)) : q.IsSubmoduleOrtho Y (s.sup V) := by
   induction s using Finset.induction_on with
@@ -454,6 +490,7 @@ private theorem ortho_finset_sup {q : BilinForm ℝ X} {Y : Submodule ℝ X} {V 
       rw [map_add, hjO.1 y hy u hu, hsO.1 y hy v hv, add_zero]
     · obtain ⟨u, hu, v, hv, rfl⟩ := Submodule.mem_sup.mp hz
       rw [map_add, LinearMap.add_apply, hjO.2 u hu y hy, hsO.2 v hv y hy, add_zero]
+
 private theorem idx_finsetSup {q : BilinForm ℝ X} {V : ℕ → Submodule ℝ X} (s : Finset ℕ)
     (hOrtho : ∀ a ∈ s, ∀ b ∈ s, a ≠ b → q.IsSubmoduleOrtho (V a) (V b))
     (hBdd : ∀ i ∈ s, BddAbove (q.negDefDims (V i))) : BddAbove (q.negDefDims (s.sup V)) ∧
@@ -474,9 +511,11 @@ end CourantFischerInertia
 private theorem comp_sum {X : Type*} [AddCommGroup X] [Module ℝ X] {ι : Type*} (A : X →ₗ[ℝ] X) (s :
     Finset ι) (F : ι → X →ₗ[ℝ] X) : A.comp (∑ i ∈ s, F i) = ∑ i ∈ s, A.comp (F i) :=
   LinearMap.ext fun _ ↦ by simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum]
+
 private theorem sum_comp {X : Type*} [AddCommGroup X] [Module ℝ X] {ι : Type*} (s : Finset ι) (F : ι
     → X →ₗ[ℝ] X) (A : X →ₗ[ℝ] X) : (∑ i ∈ s, F i).comp A = ∑ i ∈ s, (F i).comp A :=
   LinearMap.ext fun _ ↦ by simp only [LinearMap.comp_apply, LinearMap.sum_apply]
+
 private theorem per_step {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M} (hper : ∀ z : ℤ, g (z + (N
     : ℤ)) = g z) : ∑ r ∈ Finset.range N, g ((r : ℤ) + 1) = ∑ r ∈ Finset.range N, g (r : ℤ) :=
     sub_eq_zero.mp <| by
@@ -484,6 +523,7 @@ private theorem per_step {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M} 
       g (N : ℤ) - g 0 by simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero] using
         Finset.sum_range_sub (fun r : ℕ ↦ g (r : ℤ)) N,
       show (N : ℤ) = 0 + (N : ℤ) by ring, hper 0, sub_self]
+
 private theorem per_shift {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M} (hper : ∀ z : ℤ, g (z +
     (N : ℤ)) = g z) (s : ℤ) : ∑ r ∈ Finset.range N, g ((r : ℤ) + s) = ∑ r ∈ Finset.range N, g (r :
     ℤ) := by
@@ -499,6 +539,7 @@ private theorem per_shift {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M}
   · exact (hnat m (fun z ↦ g (z - (m : ℤ))) fun z ↦ by
       rw [show z + (N : ℤ) - (m : ℤ) = (z - (m : ℤ)) + (N : ℤ) by ring, hper]).symm.trans
       (Finset.sum_congr rfl fun r _ ↦ congrArg g (by ring))
+
 private theorem per_neg {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M} (hper : ∀ z : ℤ, g (z + (N
     : ℤ)) = g z) : ∑ r ∈ Finset.range N, g (-(r : ℤ)) = ∑ r ∈ Finset.range N, g (r : ℤ) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -508,6 +549,7 @@ private theorem per_neg {M : Type*} [AddCommGroup M] {N : ℕ} {g : ℤ → M} (
     have hrN := Finset.mem_range.mp hr
     rw [← hper (-((N - 1 - r : ℕ) : ℤ)), show -((N - 1 - r : ℕ) : ℤ) + (N : ℤ) = (r : ℤ) + 1 by
       omega]
+
 private theorem sum_sin_zero (N : ℕ) (m : ℤ) : ∑ r ∈ Finset.range N, Real.sin ((m : ℝ) * (r : ℝ) *
     (2 * Real.pi / (N : ℝ))) = 0 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -526,6 +568,7 @@ private theorem sum_sin_zero (N : ℕ) (m : ℤ) : ∑ r ∈ Finset.range N, Rea
         rw [Int.cast_neg, Int.cast_natCast, show (m : ℝ) * -(r : ℝ) * (2 * Real.pi / (N : ℝ)) = -((m
           : ℝ) * (r : ℝ) * (2 * Real.pi / (N : ℝ))) by ring, Real.sin_neg]
     simpa only [g, Int.cast_natCast] using (show ∑ r ∈ Finset.range N, g (r : ℤ) = 0 by linarith)
+
 private theorem sin_half_ne_zero {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N) : Real.sin ((m : ℝ) * (2 *
     Real.pi / (N : ℝ)) / 2) ≠ 0 := by
   have ⟨hN_pos, hm_pos, hm_lt⟩ : (0 : ℝ) < N ∧ (0 : ℝ) < m ∧ (m : ℝ) < N :=
@@ -535,6 +578,7 @@ private theorem sin_half_ne_zero {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N) : Rea
   rw [show (m : ℝ) * (2 * Real.pi / (N : ℝ)) / 2 = (m : ℝ) * Real.pi / (N : ℝ) by ring,
     div_lt_iff₀ hN_pos]
   linarith [mul_lt_mul_of_pos_right hm_lt Real.pi_pos]
+
 private theorem sum_cos_zero {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N) : ∑ r ∈ Finset.range N, Real.cos
     ((m : ℝ) * (r : ℝ) * (2 * Real.pi / (N : ℝ))) = 0 := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (lt_of_le_of_lt (Nat.zero_le m) hmN).ne'
@@ -558,6 +602,7 @@ private theorem sum_cos_zero {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N) : ∑ r �
     hmul).resolve_right (mul_ne_zero two_ne_zero (sin_half_ne_zero hm1 hmN)))
   dsimp only [α]
   ring
+
 private theorem dirichlet_zero {L r : ℕ} (hr1 : 1 ≤ r) (hrN : r < 2 * L + 1) : 1 + 2 * ∑ k ∈
     Finset.Icc 1 L, Real.cos ((k : ℝ) * (r : ℝ) * (2 * Real.pi / ((2 * L + 1 : ℕ) : ℝ))) = 0 := by
   let β : ℝ := (r : ℝ) * (2 * Real.pi / ((2 * L + 1 : ℕ) : ℝ))
@@ -589,6 +634,7 @@ private theorem dirichlet_zero {L r : ℕ} (hr1 : 1 ≤ r) (hrN : r < 2 * L + 1)
   exact congrArg (1 + 2 * ·) (Finset.sum_congr rfl fun k _ ↦ congrArg Real.cos (by
     dsimp only [β]
     ring))
+
 /-- Smooth functions on `Ellipsoid hA hA hB` fixed by the angle-`2π / (2 L + 1)` rotation `T`. -/
 def biaxialAxisymSubmodule {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : ℕ) : Submodule ℝ (ContMDiffMap
     (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) where
@@ -597,46 +643,58 @@ def biaxialAxisymSubmodule {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : ℕ) : Sub
   add_mem' {f g} hf hg := (map_add _ f g).trans (congrArg₂ (· + ·) hf hg)
   zero_mem' := map_zero _
   smul_mem' c {f} hf := (map_smul _ c f).trans (congrArg (c • ·) hf)
+
 /-- Discrete rotational averaging projection `(2 L + 1)⁻¹ • ∑ r : Fin (2 L + 1), T ^ r.1`. -/
 def biaxialAvgProj {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : ℕ) : Module.End ℝ (ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) := (((2 * L + 1 : ℕ) : ℝ))⁻¹ • ∑ r : Fin (2 * L + 1),
     ((smoothMapIsometryEquiv (biaxialRotIso hA hB (2 * Real.pi / ((2 * L + 1 : ℕ) :
     ℝ)))).toLinearMap ^ r.1)
+
 /-- Discrete `k`-th Fourier cosine projection `(2 / (2 L + 1)) • ∑ r, cos(k r ζ) • T ^ r.1`. -/
 def biaxialModeProj {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L k : ℕ) : Module.End ℝ (ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) := (2 / ((2 * L + 1 : ℕ) : ℝ)) • ∑ r : Fin (2 * L + 1),
     Real.cos ((k : ℝ) * (r.1 : ℝ) * (2 * Real.pi / ((2 * L + 1 : ℕ) : ℝ))) •
     ((smoothMapIsometryEquiv (biaxialRotIso hA hB (2 * Real.pi / ((2 * L + 1 : ℕ) :
     ℝ)))).toLinearMap ^ r.1)
+
 /-- Normalized discrete skew-rotation operator `S_k := (2 sin(k ζ))⁻¹ • (T - T⁻¹)`. -/
 def biaxialSkewMap {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L k : ℕ) : Module.End ℝ (ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) := (2 * Real.sin ((k : ℝ) * (2 * Real.pi / ((2 * L + 1 : ℕ) :
     ℝ))))⁻¹ • ((smoothMapIsometryEquiv (biaxialRotIso hA hB (2 * Real.pi / ((2 * L + 1 : ℕ) :
     ℝ)))).toLinearMap - (smoothMapIsometryEquiv (biaxialRotIso hA hB (-(2 * Real.pi / ((2 * L + 1 :
     ℕ) : ℝ))))).toLinearMap)
+
 /-- Reflection-even dihedral mode submodule `V_k^+` inside `range (biaxialModeProj hA hB L k)`. -/
 def biaxialCosMode {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L k : ℕ) : Submodule ℝ (ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) := BilinForm.evenSubmodule (smoothMapIsometryEquiv
     (biaxialReflIso hA hB)).toLinearMap (LinearMap.range (biaxialModeProj hA hB L k))
+
 /-- Reflection-odd dihedral mode submodule `V_k^-` inside `range (biaxialModeProj hA hB L k)`. -/
 def biaxialSinMode {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L k : ℕ) : Submodule ℝ (ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) := BilinForm.oddSubmodule (smoothMapIsometryEquiv
     (biaxialReflIso hA hB)).toLinearMap (LinearMap.range (biaxialModeProj hA hB L k))
+
 private def ζL (L : ℕ) : ℝ := 2 * Real.pi / ((2 * L + 1 : ℕ) : ℝ)
+
 private def rotL {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) := (smoothMapIsometryEquiv
     (biaxialRotIso hA hB θ)).toLinearMap
+
 private def reflL {A B : ℝ} {hA : 0 < A} {hB : 0 < B} := (smoothMapIsometryEquiv (biaxialReflIso hA
     hB)).toLinearMap
+
 private theorem rotL_zero {A B : ℝ} {hA : 0 < A} {hB : 0 < B} : rotL (hA := hA) (hB := hB) 0 =
     LinearMap.id := congrArg LinearEquiv.toLinearMap (smoothMapIsometryEquiv_biaxialRotIso_laws hA
     hB 0 0 0).1
+
 private theorem rotL_comp {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ₁ θ₂ : ℝ) : (rotL (hA := hA) (hB :=
     hB) θ₁).comp (rotL θ₂) = rotL (θ₁ + θ₂) := LinearMap.ext fun f ↦ by
     simpa [rotL, add_comm] using (smoothMapIsometryEquiv_biaxialRotIso_laws hA hB θ₂ θ₁ f).2.1.symm
+
 private theorem rotL_inv_apply {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (f : ContMDiffMap (𝓡 2)
     𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) : rotL θ (rotL (-θ) f) = f := by
   have hc := DFunLike.congr_fun (rotL_comp (hA := hA) (hB := hB) θ (-θ)) f
   rwa [add_neg_cancel, rotL_zero] at hc
+
 private theorem rotL_pow {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (r : ℕ) : (rotL (hA := hA) (hB
     := hB) θ) ^ r = rotL ((r : ℝ) * θ) := by
   induction r with
@@ -646,13 +704,16 @@ private theorem rotL_pow {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) (r : �
   | succ r ih =>
     rw [pow_succ', ih, Module.End.mul_eq_comp, rotL_comp, Nat.cast_add, Nat.cast_one]
     exact congrArg rotL (by ring)
+
 private theorem reflL_comp_rot {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (θ : ℝ) : (reflL (hA := hA) (hB
     := hB)).comp (rotL θ) = (rotL (-θ)).comp reflL := LinearMap.ext fun f ↦ by
     have ⟨_, hconj⟩ := smoothMapIsometryEquiv_biaxialReflIso_laws hA hB θ (smoothMapIsometryEquiv
       (biaxialReflIso hA hB) f)
     rwa [(smoothMapIsometryEquiv_biaxialReflIso_laws hA hB θ f).1] at hconj
+
 private def stepZ {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L : ℕ) (z : ℤ) := rotL (hA := hA) (hB := hB)
     ((z : ℝ) * ζL L)
+
 private theorem stepZ_periodic {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L : ℕ) (z : ℤ) : stepZ (hA :=
     hA) (hB := hB) L (z + (2 * L + 1 : ℕ)) = stepZ L z := by
   have hN0 : ((2 * L + 1 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -662,14 +723,17 @@ private theorem stepZ_periodic {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L : ℕ) (
     Real.pi) by
       push_cast
       field_simp [hN0], biaxialRotIso_add_int_two_pi]
+
 private theorem stepZ_comp {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L : ℕ) (z₁ z₂ : ℤ) : (stepZ (hA :=
     hA) (hB := hB) L z₁).comp (stepZ L z₂) = stepZ L (z₁ + z₂) := by
   rw [stepZ, stepZ, stepZ, rotL_comp, Int.cast_add, add_mul]
+
 private theorem avg_eq_half {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L : ℕ) : biaxialAvgProj hA hB L =
     (1 / 2 : ℝ) • biaxialModeProj hA hB L 0 := by
   simp only [biaxialAvgProj, biaxialModeProj, Nat.cast_zero, zero_mul, Real.cos_zero, one_smul,
     smul_smul]
   exact congrArg (· • _) (by ring)
+
 private theorem mProj_sum {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) : biaxialModeProj hA hB L k
     = (2 / ((2 * L + 1 : ℕ) : ℝ)) • ∑ r ∈ Finset.range (2 * L + 1), Real.cos ((k : ℝ) * (r : ℝ) * ζL
     L) • stepZ (hA := hA) (hB := hB) L (r : ℤ) := by
@@ -680,9 +744,11 @@ private theorem mProj_sum {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) : bi
     ?_))
   rw [show (smoothMapIsometryEquiv (biaxialRotIso hA hB _)).toLinearMap = rotL _ from rfl, rotL_pow,
     Int.cast_natCast]
+
 private def sinSum {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) := (2 / ((2 * L + 1 : ℕ) : ℝ)) • ∑
     r ∈ Finset.range (2 * L + 1), Real.sin ((k : ℝ) * (r : ℝ) * ζL L) • stepZ (hA := hA) (hB := hB)
     L (r : ℤ)
+
 private theorem cos_per (L k : ℕ) (s z : ℤ) : Real.cos ((k : ℝ) * (((z + (2 * L + 1 : ℕ) - s : ℤ) :
     ℝ)) * ζL L) = Real.cos ((k : ℝ) * (((z - s : ℤ) : ℝ)) * ζL L) := by
   have hN0 : ((2 * L + 1 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -693,6 +759,7 @@ private theorem cos_per (L k : ℕ) (s z : ℤ) : Real.cos ((k : ℝ) * (((z + (
     push_cast
     field_simp [hN0]
     ring, Real.cos_add_nat_mul_two_pi]
+
 private theorem stepZ_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) (s : ℤ) : (stepZ (hA :=
     hA) (hB := hB) L s).comp (biaxialModeProj hA hB L k) = Real.cos ((k : ℝ) * (s : ℝ) * ζL L) •
     biaxialModeProj hA hB L k + Real.sin ((k : ℝ) * (s : ℝ) * ζL L) • sinSum L k := by
@@ -717,6 +784,7 @@ private theorem stepZ_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) (s
     exact congrArg (· • _) (by ring), Finset.sum_add_distrib, smul_add]
   simp_rw [mul_smul, ← Finset.smul_sum]
   rw [smul_comm (2 / ((2 * L + 1 : ℕ) : ℝ)), smul_comm (2 / ((2 * L + 1 : ℕ) : ℝ))]
+
 private theorem mProj_comp {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L i j : ℕ) : (biaxialModeProj hA hB
     L i).comp (biaxialModeProj hA hB L j) = ((2 / ((2 * L + 1 : ℕ) : ℝ)) * ∑ s ∈ Finset.range (2 * L
     + 1), Real.cos ((i : ℝ) * (s : ℝ) * ζL L) * Real.cos ((j : ℝ) * (s : ℝ) * ζL L)) •
@@ -737,6 +805,7 @@ private theorem mProj_comp {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L i j : ℕ) :
   rw [ζL, sum_sin_zero (2 * L + 1) ((i : ℤ) + (j : ℤ)),
     sum_sin_zero (2 * L + 1) ((i : ℤ) - (j : ℤ)), sub_self, mul_zero, zero_smul, add_zero,
     smul_smul]
+
 /-- Range `range biaxialAvgProj = biaxialAxisymSubmodule` and discrete partition of unity. -/
 theorem biaxialAvgProj_range_and_sum {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : ℕ) : LinearMap.range
     (biaxialAvgProj hA hB L) = biaxialAxisymSubmodule hA hB L ∧ biaxialAvgProj hA hB L + ∑ k ∈
@@ -781,6 +850,7 @@ theorem biaxialAvgProj_range_and_sum {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : 
     · intro r hr hr0
       rw [ζL, dirichlet_zero (Nat.pos_of_ne_zero hr0) (Finset.mem_range.mp hr), mul_zero, zero_smul]
     · exact fun h0 ↦ absurd (Finset.mem_range.mpr (by omega : 0 < 2 * L + 1)) h0
+
 private theorem modeProj_comp_ne {A B : ℝ} {hA : 0 < A} {hB : 0 < B} {L i j : ℕ} (hiL : i ≤ L) (hjL
     : j ≤ L) (hij : i ≠ j) : (biaxialModeProj hA hB L i).comp (biaxialModeProj hA hB L j) = 0 := by
   rw [mProj_comp]
@@ -808,6 +878,7 @@ private theorem modeProj_comp_ne {A B : ℝ} {hA : 0 < A} {hB : 0 < B} {L i j : 
   rw [ζL, sum_cos_zero (by omega : 1 ≤ i + j) (by omega : i + j < 2 * L + 1),
     sum_cos_zero hd.1 hd.2,
     add_zero, mul_zero, mul_zero, zero_smul]
+
 /-- Mutual annihilation among `biaxialAvgProj` and distinct `biaxialModeProj` up to `L`. -/
 theorem biaxialProj_ortho {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L i j k : ℕ} (hiL : i ≤ L) (hjL : j ≤
     L) (hij : i ≠ j) (hk1 : 1 ≤ k) (hkL : k ≤ L) : (biaxialModeProj hA hB L i).comp (biaxialModeProj
@@ -816,6 +887,7 @@ theorem biaxialProj_ortho {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L i j k : ℕ} 
   rw [avg_eq_half, LinearMap.smul_comp, LinearMap.comp_smul, modeProj_comp_ne (Nat.zero_le L) hkL
     (by omega), modeProj_comp_ne hkL (Nat.zero_le L) (by omega), smul_zero]
   exact ⟨modeProj_comp_ne hiL hjL hij, rfl, rfl⟩
+
 /-- Idempotence of `biaxialAvgProj` and of `biaxialModeProj k` (`1 ≤ k ≤ L`). -/
 theorem biaxialProj_comp_self {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤
     L) : (biaxialAvgProj hA hB L).comp (biaxialAvgProj hA hB L) = biaxialAvgProj hA hB L ∧
@@ -838,11 +910,13 @@ theorem biaxialProj_comp_self {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} 
     Finset.sum_const, Finset.card_range, nsmul_eq_mul,
     show 2 / ((2 * L + 1 : ℕ) : ℝ) * (((2 * L + 1 : ℕ) : ℝ) * (1 / 2)) = 1 by field_simp [hN0],
     one_smul]
+
 private theorem bilin_rotL_adj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} {q : BilinForm ℝ (ContMDiffMap (𝓡
     2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞)} (hq_rot : ∀ θ : ℝ, ∀ f g, q (rotL θ f) (rotL θ g) = q f g)
     (θ : ℝ) (f g) : q (rotL θ f) g = q f (rotL (-θ) g) := by
   conv_lhs => rw [← rotL_inv_apply θ g]
   exact hq_rot θ f (rotL (-θ) g)
+
 private theorem bilin_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) {q : BilinForm ℝ
     (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞)} (hq_rot : ∀ θ : ℝ, ∀ f g, q (rotL θ f)
     (rotL θ g) = q f g) (f g) : q (biaxialModeProj hA hB L k f) g = q f (biaxialModeProj hA hB L k
@@ -858,6 +932,7 @@ private theorem bilin_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) {q
   rw [bilin_rotL_adj hq_rot, Int.cast_neg, Int.cast_natCast,
     show -((r : ℝ) * ζL L) = -(r : ℝ) * ζL L by ring,
     show (k : ℝ) * -(r : ℝ) * ζL L = -((k : ℝ) * (r : ℝ) * ζL L) by ring, Real.cos_neg]
+
 /-- Symmetry of `biaxialModeProj` wrt `closedMassBilinForm` and `closedDirichletBilinForm`. -/
 theorem closedForms_symm_biaxialModeProj {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L k : ℕ) (f g :
     ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞) : closedMassBilinForm (𝓡 2) (Ellipsoid hA
@@ -866,6 +941,7 @@ theorem closedForms_symm_biaxialModeProj {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (
     (biaxialModeProj hA hB L k f) g = closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hA hB) f
     (biaxialModeProj hA hB L k g) := ⟨bilin_mProj L k (fun θ u v ↦ (closedForms_biaxialRotIso hA hB
     θ u v).1) f g, bilin_mProj L k (fun θ u v ↦ (closedForms_biaxialRotIso hA hB θ u v).2) f g⟩
+
 /-- Cosine-eigenvalue, `S_k² f = -f`, and reflection anticommutation for `biaxialSkewMap`. -/
 theorem biaxialSkewMap_identities {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} (hk1 : 1 ≤ k) (hkL :
     k ≤ L) {f : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞} (hf : f ∈ LinearMap.range
@@ -922,6 +998,7 @@ theorem biaxialSkewMap_identities {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : �
       (reflL.comp (rotL (ζL L)) u - reflL.comp (rotL (-ζL L)) u) = _
     rw [hc1, hc2, LinearMap.comp_apply, LinearMap.comp_apply]
     module
+
 private theorem reflL_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) : (reflL (hA := hA) (hB :=
     hB)).comp (biaxialModeProj hA hB L k) = (biaxialModeProj hA hB L k).comp reflL := by
   rw [mProj_sum, LinearMap.comp_smul, LinearMap.smul_comp, comp_sum, sum_comp]
@@ -938,6 +1015,7 @@ private theorem reflL_mProj {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) : 
   rw [reflL_comp_rot, Int.cast_neg, Int.cast_natCast,
     show -((r : ℝ) * ζL L) = -(r : ℝ) * ζL L by ring,
     show (k : ℝ) * -(r : ℝ) * ζL L = -((k : ℝ) * (r : ℝ) * ζL L) by ring, Real.cos_neg]
+
 private theorem bilin_skew_mem_range {A B : ℝ} {hA : 0 < A} {hB : 0 < B} {L k : ℕ} (hk1 : 1 ≤ k)
     (hkL : k ≤ L) {q : BilinForm ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞)} (hq_rot :
     ∀ θ : ℝ, ∀ u v, q (rotL θ u) (rotL θ v) = q u v) {f g} (hg : g ∈ LinearMap.range
@@ -956,6 +1034,7 @@ private theorem bilin_skew_mem_range {A B : ℝ} {hA : 0 < A} {hB : 0 < B} {L k 
       smul_eq_mul, hp1, hm1]
     ring
   rw [hskew, (biaxialSkewMap_identities hA hB hk1 hkL hg 0).2.1, map_neg, neg_neg]
+
 /-- `biaxialSkewMap` preserves `closedMassBilinForm` and `closedDirichletBilinForm` on `V_k`. -/
 theorem closedForms_biaxialSkewMap_mem_range {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} (hk1 : 1
     ≤ k) (hkL : k ≤ L) {f g : ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid hA hA hB) ℝ ∞} (hg : g ∈
@@ -965,6 +1044,7 @@ theorem closedForms_biaxialSkewMap_mem_range {A B : ℝ} (hA : 0 < A) (hB : 0 < 
     (biaxialSkewMap hA hB L k g) = closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hA hB) f g :=
     ⟨bilin_skew_mem_range hk1 hkL (fun θ u v ↦ (closedForms_biaxialRotIso hA hB θ u v).1) hg,
     bilin_skew_mem_range hk1 hkL (fun θ u v ↦ (closedForms_biaxialRotIso hA hB θ u v).2) hg⟩
+
 private theorem skew_mem_range {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ) {f} (hf : f ∈
     LinearMap.range (biaxialModeProj hA hB L k)) : biaxialSkewMap hA hB L k f ∈ LinearMap.range
     (biaxialModeProj hA hB L k) := by
@@ -981,6 +1061,7 @@ private theorem skew_mem_range {A B : ℝ} {hA : 0 < A} {hB : 0 < B} (L k : ℕ)
       _, hcomm_rot _]
   obtain ⟨g, rfl⟩ := LinearMap.mem_range.mp hf
   exact ⟨biaxialSkewMap hA hB L k g, (DFunLike.congr_fun hcomm g).symm⟩
+
 /-- Linear equivalence `biaxialCosMode hA hB L k ≃ₗ[ℝ] biaxialSinMode hA hB L k` (`1 ≤ k ≤ L`). -/
 def biaxialModeEquiv {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     biaxialCosMode hA hB L k ≃ₗ[ℝ] biaxialSinMode hA hB L k where
@@ -997,6 +1078,7 @@ def biaxialModeEquiv {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {L k : ℕ} (hk1 : 1 
     hk1 hkL g.2.1 0).2.1)).trans (neg_neg g.1)
   map_add' f₁ f₂ := Subtype.ext (map_add (biaxialSkewMap hA hB L k) f₁.1 f₂.1)
   map_smul' c f := Subtype.ext (map_smul (biaxialSkewMap hA hB L k) c f.1)
+
 private theorem negDefDims_subset_of_equiv {Y : Type*} [AddCommGroup Y] [Module ℝ Y] {q : BilinForm
     ℝ Y} {U₁ U₂ : Submodule ℝ Y} (e : U₁ ≃ₗ[ℝ] U₂) (hq : ∀ x : U₁, q (e x).1 (e x).1 = q x.1 x.1) :
     q.negDefDims U₁ ⊆ q.negDefDims U₂ := by
@@ -1010,6 +1092,7 @@ private theorem negDefDims_subset_of_equiv {Y : Type*} [AddCommGroup Y] [Module 
   change q (e ⟨w.1, hWU₁ w.2⟩).1 (e ⟨w.1, hWU₁ w.2⟩).1 < 0
   exact (hq _).trans_lt (hNeg w.1 w.2 fun h0 ↦ hfw (by
     rw [show w = 0 from Subtype.ext h0, map_zero]))
+
 private theorem ortho_range_of_comp_zero {Y : Type*} [AddCommGroup Y] [Module ℝ Y] {q : BilinForm ℝ
     Y} {P Q : Y →ₗ[ℝ] Y} (hP : ∀ u v, q (P u) v = q u (P v)) (hQ : ∀ u v, q (Q u) v = q u (Q v))
     (hPQ : P.comp Q = 0) (hQP : Q.comp P = 0) : q.IsSubmoduleOrtho (LinearMap.range P)
@@ -1019,6 +1102,7 @@ private theorem ortho_range_of_comp_zero {Y : Type*} [AddCommGroup Y] [Module �
    by
     rintro _ ⟨v, rfl⟩ _ ⟨u, rfl⟩
     rw [hQ, show Q (P u) = (Q.comp P) u from rfl, hQP, LinearMap.zero_apply, map_zero]⟩
+
 /-- Even-jump decomposition: global `negInertiaIndex` equals axisymmetric plus `2 * m_even`. -/
 theorem exists_negInertiaIndex_biaxial_even_jump {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L : ℕ) {μ : ℝ}
     (hBdd : BddAbove (((closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hA hB)) - μ •
@@ -1086,6 +1170,7 @@ theorem exists_negInertiaIndex_biaxial_even_jump {A B : ℝ} (hA : 0 < A) (hB : 
   rw [(negInertiaIndex_sup_of_ortho hTop_eq hOrtho_avg_sup (hBdd_sub _) (hBdd_sub _)).2,
     (idx_finsetSup I hOrtho_modes (fun k _ ↦ hBdd_sub (V_mode k))).2, Finset.mul_sum]
   exact congrArg (_ + ·) (Finset.sum_congr rfl hEach_double)
+
 private theorem poly_coeff_zero_of_vanish_Ioo {n : ℕ} {c : Fin n → ℝ} (hvan : ∀ s : ℝ, 0 < s → s < 1
     → ∑ j : Fin n, c j * s ^ j.1 = 0) (j : Fin n) : c j = 0 := by
   let p : Polynomial ℝ := ∑ i : Fin n, Polynomial.C (c i) * Polynomial.X ^ i.1
@@ -1096,6 +1181,7 @@ private theorem poly_coeff_zero_of_vanish_Ioo {n : ℕ} {c : Fin n → ℝ} (hva
     Finset.univ).trans (hvan s (Set.mem_Ioo.mp hs).1 (Set.mem_Ioo.mp hs).2)) (Set.Ioo_infinite
     (zero_lt_one : (0 : ℝ) < 1))
   simpa [p, Fin.val_inj] using congrArg (fun q : Polynomial ℝ ↦ q.coeff j.1) hp0
+
 /-- Every smooth ellipsoid `Ellipsoid hA hB hC` has a nonempty `k`-th smooth Courant–Fischer set. -/
 theorem nonempty_courantFischerSet_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) (k :
     ℕ) : ((closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hB hC)).courantFischerSet
@@ -1125,6 +1211,7 @@ theorem nonempty_courantFischerSet_ellipsoid {A B C : ℝ} (hA : 0 < A) (hB : 0 
       exact (heval Finset.univ).symm.trans (DFunLike.congr_fun hc p_s)
   exact ⟨_, Submodule.span ℝ (Set.range g), ⟨le_top, Module.Finite.span_of_finite ℝ
     (Set.finite_range g), by rw [finrank_span_eq_card hli, Fintype.card_fin]⟩, rfl⟩
+
 /-- Biaxial multiplicity-two pair equality across intervals of constant axisymmetric inertia. -/
 theorem laplaceEigenvalue_biaxial_pair_eq {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (L i : ℕ) {α_lo α_hi :
     ℝ} (hBdd : BddAbove (((closedDirichletBilinForm (𝓡 2) (Ellipsoid hA hA hB)) - α_hi •
@@ -1186,6 +1273,7 @@ theorem laplaceEigenvalue_biaxial_pair_eq {A B : ℝ} (hA : 0 < A) (hB : 0 < B) 
   change (D - μ₁ • M).negInertiaIndex ⊤ = (D - μ₁ • M).negInertiaIndex V₀ + 2 * m₁ at hm₁
   change (D - μ₂ • M).negInertiaIndex ⊤ = (D - μ₂ • M).negInertiaIndex V₀ + 2 * m₂ at hm₂
   omega
+
 /-- Sphere-coordinate formula for `biaxialRotIso` and membership in `biaxialAxisymSubmodule`. -/
 theorem biaxialRotIso_ofWithMetric_and_mem {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (θ : ℝ)
     (p : Ellipsoid hA hA hB) (L : ℕ)
@@ -1205,6 +1293,7 @@ theorem biaxialRotIso_ofWithMetric_and_mem {A B : ℝ} (hA : 0 < A) (hB : 0 < B)
     rw [WithMetric.coe_diffeomorph_symm ∞, WithMetric.coe_diffeomorph ∞, hcoe_us,
       WithMetric.ofWithMetric_toWithMetric, LinearIsometryEquiv.coe_unitSphereEquiv_apply],
    Iff.rfl⟩
+
 /-- Vanishing of discrete `(2 L + 1)`-point cosine and sine sums for `1 ≤ k ≤ L`. -/
 theorem sum_cos_sin_biaxial_eq_zero (L : ℕ) {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     ∑ r ∈ Finset.range (2 * L + 1),
@@ -1212,38 +1301,50 @@ theorem sum_cos_sin_biaxial_eq_zero (L : ℕ) {k : ℕ} (hk1 : 1 ≤ k) (hkL : k
       ∑ r ∈ Finset.range (2 * L + 1),
         Real.sin ((k : ℝ) * (r : ℝ) * (2 * Real.pi / ((2 * L + 1 : ℕ) : ℝ))) = 0 :=
   ⟨sum_cos_zero hk1 (by omega), by simpa using sum_sin_zero (2 * L + 1) (k : ℤ)⟩
+
 /-- Unit-radian ambient horizontal rotation on `EllipsoidAmbient`. -/
 def unitRotIso : EllipsoidAmbient ≃ₗᵢ[ℝ] EllipsoidAmbient := xyRotIso 1
+
 /-- Unit-radian rotation on the round unit `2`-sphere `UnitSphereTwo`. -/
 def unitSphereRot : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) UnitSphereTwo UnitSphereTwo :=
     sphereRotIso 1
+
 /-- Unit-radian axial rotation on the non-spherical oblate spheroid `E_{2, 2, 1}`. -/
 def oblateRotIso : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) (Ellipsoid two_pos two_pos one_pos)
     (Ellipsoid two_pos two_pos one_pos) := biaxialRotIso two_pos one_pos 1
+
 /-- Meridional reflection on the non-spherical oblate spheroid `E_{2, 2, 1}`. -/
 def oblateReflIso : TauCeti.RiemannianIsometry (𝓡 2) (𝓡 2) (Ellipsoid two_pos two_pos one_pos)
     (Ellipsoid two_pos two_pos one_pos) := biaxialReflIso two_pos one_pos
+
 /-- Order-`3` discrete axisymmetric submodule (`L = 1`) on `E_{2, 2, 1}`. -/
 def oblateAxisymSubmodule : Submodule ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos
     one_pos) ℝ ∞) := biaxialAxisymSubmodule two_pos one_pos 1
+
 /-- Order-`3` discrete rotational averaging projection (`L = 1`) on `E_{2, 2, 1}`. -/
 def oblateAvgProj : Module.End ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos one_pos) ℝ
     ∞) := biaxialAvgProj two_pos one_pos 1
+
 /-- First discrete Fourier mode projection (`L = 1`, `k = 1`) on `E_{2, 2, 1}`. -/
 def oblateModeProj : Module.End ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos one_pos) ℝ
     ∞) := biaxialModeProj two_pos one_pos 1 1
+
 /-- Normalized skew-rotation operator (`L = 1`, `k = 1`) on `E_{2, 2, 1}`. -/
 def oblateSkewMap : Module.End ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos one_pos) ℝ
     ∞) := biaxialSkewMap two_pos one_pos 1 1
+
 /-- Even (`cos`) dihedral mode submodule (`L = 1`, `k = 1`) on `E_{2, 2, 1}`. -/
 def oblateCosMode : Submodule ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos one_pos) ℝ ∞)
     := biaxialCosMode two_pos one_pos 1 1
+
 /-- Odd (`sin`) dihedral mode submodule (`L = 1`, `k = 1`) on `E_{2, 2, 1}`. -/
 def oblateSinMode : Submodule ℝ (ContMDiffMap (𝓡 2) 𝓘(ℝ, ℝ) (Ellipsoid two_pos two_pos one_pos) ℝ ∞)
     := biaxialSinMode two_pos one_pos 1 1
+
 /-- Dihedral mode equivalence `oblateCosMode ≃ₗ[ℝ] oblateSinMode` on `E_{2, 2, 1}`. -/
 def oblateModeEquiv : oblateCosMode ≃ₗ[ℝ] oblateSinMode := biaxialModeEquiv two_pos one_pos le_rfl
     le_rfl
+
 /-- Concrete dihedral identities for the ground producers on `ℝ³`, `S²`, and `E_{2, 2, 1}`. -/
 theorem oblate_dihedral_producer_identities (p : Ellipsoid two_pos two_pos one_pos) :
     (yReflIso.trans unitRotIso).trans yReflIso = unitRotIso.symm ∧ (sphereReflIso.trans
@@ -1251,6 +1352,7 @@ theorem oblate_dihedral_producer_identities (p : Ellipsoid two_pos two_pos one_p
     (oblateReflIso p)) = biaxialRotIso two_pos one_pos (-1) p := ⟨(yReflIso_dihedral_laws 1
     0).2.1.trans (xyRotIso_symm 1).symm, (yReflIso_dihedral_laws 1 0).2.2,
     (biaxialReflIso_conj_apply 1 p).2⟩
+
 /-- Concrete partition-of-unity, range, and Dirichlet-preservation identities on `E_{2, 2, 1}`. -/
 theorem oblate_mode_producer_identities (f : oblateCosMode) : oblateAvgProj + oblateModeProj =
     LinearMap.id ∧ LinearMap.range oblateAvgProj = oblateAxisymSubmodule ∧ closedDirichletBilinForm

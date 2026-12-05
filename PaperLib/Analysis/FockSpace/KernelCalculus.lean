@@ -629,6 +629,7 @@ theorem fockMixedKernelComp_one_mul_X_zBar_normal {m n : ℕ} (hm : m ≤ n)
 
 @[simp] theorem fockKernelComp_one_one {m n : ℕ} (hm : m ≤ n) :
     fockKernelComp hm 1 1 = 1 := fockWickComp_one_one _ _
+
 @[simp] theorem fockMixedKernelComp_one_one {m n : ℕ} (hm : m ≤ n) :
     fockMixedKernelComp hm 1 1 = 1 := fockWickComp_one_one _ _
 

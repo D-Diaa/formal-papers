@@ -691,18 +691,26 @@ end NonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![0, 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl
+
 private lemma fderiv_coord (i : Fin 2) (x : R2) : fderiv ℝ (fun y : R2 ↦ y i) x = proj2 i :=
   (proj2 i).hasFDerivAt.fderiv
+
 private lemma fderiv_affine_obj (x : R2) :
     fderiv ℝ (fun y : R2 ↦ 2 * y 0 + y 1) x = (2 : ℝ) • proj2 0 + proj2 1 :=
   (((proj2 0).hasFDerivAt.const_mul (2 : ℝ)).add (proj2 1).hasFDerivAt).fderiv
+
 private lemma fderiv_affine_eq (x : R2) :
     fderiv ℝ (fun y : R2 ↦ y 0 + y 1 - 1) x = proj2 0 + proj2 1 :=
   (((proj2 0).hasFDerivAt.add (proj2 1).hasFDerivAt).sub_const (1 : ℝ)).fderiv
+
 private def affineNLP : NonlinearProgram R2 (Fin 1) (Fin 1) :=
   ⟨fun y ↦ 2 * y 0 + y 1, fun _ y ↦ y 0 + y 1 - 1, fun _ y ↦ y 0⟩
 

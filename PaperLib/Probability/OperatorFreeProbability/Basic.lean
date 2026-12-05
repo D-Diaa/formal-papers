@@ -98,9 +98,11 @@ namespace IsBimoduleExpectation
     (b : B) : E (ι b) = b := by
   simpa [IsBimoduleExpectation.map_one (ι := ι) (E := E)] using
     IsBimoduleExpectation.map_mul_left (ι := ι) (E := E) b 1
+
 /-- Any algebra homomorphism admitting a bimodule expectation is injective. -/
 theorem inclusion_injective (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsBimoduleExpectation ι E] :
     Function.Injective ι := Function.LeftInverse.injective (map_inclusion (ι := ι) (E := E))
+
 /-- Subtracting `ι (E a)` centers `a` with respect to `E`. -/
 @[simp] theorem map_sub_inclusion {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B} [IsBimoduleExpectation ι E]
     (a : A) : E (a - ι (E a)) = 0 := by rw [map_sub, map_inclusion, sub_self]
@@ -131,12 +133,15 @@ variable {ι : B →⋆ₐ[ℂ] A} {E : A →ₗ[ℂ] B} [IsOperatorConditionalE
 /-- Left `B`-bimodule pull-out along a `⋆`-algebra inclusion. -/
 @[simp] theorem map_mul_left_star (b : B) (a : A) : E (ι b * a) = b * E a :=
   IsBimoduleExpectation.map_mul_left (ι := ι.toAlgHom) (E := E) b a
+
 /-- Right `B`-bimodule pull-out along a `⋆`-algebra inclusion. -/
 @[simp] theorem map_mul_right_star (a : A) (b : B) : E (a * ι b) = E a * b :=
   IsBimoduleExpectation.map_mul_right (ι := ι.toAlgHom) (E := E) a b
+
 /-- Retraction of the `⋆`-algebra inclusion `ι` under an operator conditional expectation. -/
 @[simp] theorem map_inclusion_star (b : B) : E (ι b) = b :=
   IsBimoduleExpectation.map_inclusion (ι := ι.toAlgHom) (E := E) b
+
 /-- Centering `a - ι (E a)` vanishes under an operator conditional expectation. -/
 @[simp] theorem map_sub_inclusion_star (a : A) : E (a - ι (E a)) = 0 :=
   IsBimoduleExpectation.map_sub_inclusion (ι := ι.toAlgHom) (E := E) a
@@ -181,36 +186,45 @@ noncomputable def toCStarConditionalExpectation (ι : B →⋆ₐ[ℂ] A) (E : A
 @[simp] theorem toCStarConditionalExpectation_apply (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B)
     [IsOperatorConditionalExpectation ι E] (a : A) :
     (toCStarConditionalExpectation ι E) a = E a := by rfl
+
 /-- An operator conditional expectation between unital C⋆-algebras preserves nonnegativity. -/
 theorem map_nonneg (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E]
     {a : A} (ha : 0 ≤ a) : 0 ≤ E a := _root_.map_nonneg (toCStarConditionalExpectation ι E) ha
+
 /-- An operator conditional expectation between unital C⋆-algebras is monotone. -/
 theorem monotone (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E] :
     Monotone E := (toCStarConditionalExpectation ι E).toPositiveLinearMap.monotone
+
 /-- An operator conditional expectation between unital C⋆-algebras preserves `star`. -/
 theorem map_star (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E]
     (a : A) : E (star a) = star (E a) :=
   StarHomClass.map_star (toCStarConditionalExpectation ι E) a
+
 /-- An operator conditional expectation between unital C⋆-algebras commutes with `realPart`. -/
 theorem map_realPart (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E]
     (a : A) : E (ℜ a : A) = (ℜ (E a) : B) :=
   _root_.map_realPart (toCStarConditionalExpectation ι E) a
+
 /-- An operator conditional expectation between unital C⋆-algebras commutes with `imaginaryPart`. -/
 theorem map_imaginaryPart (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E]
     (a : A) : E (ℑ a : A) = (ℑ (E a) : B) :=
   _root_.map_imaginaryPart (toCStarConditionalExpectation ι E) a
+
 /-- An operator conditional expectation between unital C⋆-algebras is contractive. -/
 theorem norm_map_le (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E]
     (a : A) : ‖E a‖ ≤ ‖a‖ := (toCStarConditionalExpectation ι E).norm_map_le a
+
 /-- Continuous `ℂ`-linear map view of an operator conditional expectation. -/
 noncomputable def toContinuousLinearMap (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B)
     [IsOperatorConditionalExpectation ι E] : A →L[ℂ] B :=
   (toCStarConditionalExpectation ι E).toContinuousLinearMap
+
 /-- Pointwise evaluation of `toContinuousLinearMap` agrees with `E`. -/
 @[simp] theorem toContinuousLinearMap_apply (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B)
     [IsOperatorConditionalExpectation ι E] (a : A) : toContinuousLinearMap ι E a = E a := by
   rw [toContinuousLinearMap, TauCeti.CStarConditionalExpectation.toContinuousLinearMap_apply,
     toCStarConditionalExpectation_apply]
+
 /-- An operator conditional expectation between unital C⋆-algebras is continuous. -/
 theorem continuous (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) [IsOperatorConditionalExpectation ι E] :
     Continuous E := by
@@ -259,6 +273,7 @@ variable [AddCommMonoid B] [Module ℂ B] {E : A →ₗ[ℂ] B} {S T : κ → Su
 theorem mono (h : IsFreelyIndependentOver E S) (hTS : ∀ i, T i ≤ S i) :
     IsFreelyIndependentOver E T :=
   fun w hne halt hw hc ↦ h w hne halt (fun x hx ↦ hTS _ (hw x hx)) hc
+
 /-- Operator-valued free independence passes to subfamilies along an injective reindexing. -/
 theorem comp (h : IsFreelyIndependentOver E S) {e : κ' → κ} (he : Function.Injective e) :
     IsFreelyIndependentOver E (S ∘ e) := by
@@ -276,18 +291,22 @@ variable [Semiring B] [Algebra ℂ B]
 `Algebra.adjoin ℂ (insert (a i) (Set.range ι))` are freely independent over `E`. -/
 def IsFreelyIndependentElementsOver (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : κ → A) : Prop :=
   IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (insert (a i) (Set.range ι))
+
 /-- Definitional unfolding of `ProbabilityTheory.IsFreelyIndependentElementsOver`. -/
 theorem isFreelyIndependentElementsOver_def (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : κ → A) :
     IsFreelyIndependentElementsOver ι E a =
       IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (insert (a i) (Set.range ι)) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsFreelyIndependentElementsOver`. -/
 @[simp, grind =] theorem isFreelyIndependentElementsOver_iff {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B}
     {a : κ → A} : IsFreelyIndependentElementsOver ι E a ↔
       IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (insert (a i) (Set.range ι)) := Iff.rfl
+
 /-- Every family of elements indexed by a subsingleton type is freely independent over `(ι, E)`. -/
 theorem isFreelyIndependentElementsOver_of_subsingleton [Subsingleton κ]
     (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : κ → A) : IsFreelyIndependentElementsOver ι E a :=
   isFreelyIndependentOver_of_subsingleton E _
+
 /-- Injective reindexing preserves operator-valued free independence of elements. -/
 theorem IsFreelyIndependentElementsOver.comp {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B} {a : κ → A}
     (h : IsFreelyIndependentElementsOver ι E a) {e : κ' → κ} (he : Function.Injective e) :
@@ -297,27 +316,33 @@ theorem IsFreelyIndependentElementsOver.comp {ι : B →ₐ[ℂ] A} {E : A →�
 `Algebra.adjoin ℂ (X i ∪ Set.range ι)` are freely independent over `E`. -/
 def IsFreelyIndependentSetsOver (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (X : κ → Set A) : Prop :=
   IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (X i ∪ Set.range ι)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsFreelyIndependentSetsOver`. -/
 theorem isFreelyIndependentSetsOver_def (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (X : κ → Set A) :
     IsFreelyIndependentSetsOver ι E X =
       IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (X i ∪ Set.range ι) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsFreelyIndependentSetsOver`. -/
 @[simp, grind =] theorem isFreelyIndependentSetsOver_iff {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B}
     {X : κ → Set A} : IsFreelyIndependentSetsOver ι E X ↔
       IsFreelyIndependentOver E fun i ↦ Algebra.adjoin ℂ (X i ∪ Set.range ι) := Iff.rfl
+
 /-- Every family of sets indexed by a subsingleton type is freely independent over `(ι, E)`. -/
 theorem isFreelyIndependentSetsOver_of_subsingleton [Subsingleton κ]
     (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (X : κ → Set A) : IsFreelyIndependentSetsOver ι E X :=
   isFreelyIndependentOver_of_subsingleton E _
+
 /-- Operator-valued free independence of sets passes to smaller subsets. -/
 theorem IsFreelyIndependentSetsOver.mono {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B} {X Y : κ → Set A}
     (h : IsFreelyIndependentSetsOver ι E X) (hYX : ∀ i, Y i ⊆ X i) :
     IsFreelyIndependentSetsOver ι E Y :=
   IsFreelyIndependentOver.mono h fun i ↦ Algebra.adjoin_mono (Set.union_subset_union_left _ (hYX i))
+
 /-- Injective reindexing preserves operator-valued free independence of sets. -/
 theorem IsFreelyIndependentSetsOver.comp {ι : B →ₐ[ℂ] A} {E : A →ₗ[ℂ] B} {X : κ → Set A}
     (h : IsFreelyIndependentSetsOver ι E X) {e : κ' → κ} (he : Function.Injective e) :
     IsFreelyIndependentSetsOver ι E (X ∘ e) := IsFreelyIndependentOver.comp h he
+
 /-- Free independence of elements coincides with free independence of their singleton sets. -/
 theorem isFreelyIndependentElementsOver_iff_sets (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : κ → A) :
     IsFreelyIndependentElementsOver ι E a ↔ IsFreelyIndependentSetsOver ι E fun i ↦ {a i} := by
@@ -395,6 +420,7 @@ theorem apply_mul_of_ne (h : IsFreelyIndependentElementsOver ι E a) {i j : κ} 
     (Set.Subset.trans (Set.subset_insert _ _) Algebra.subset_adjoin)
     (Set.Subset.trans (Set.subset_insert _ _) Algebra.subset_adjoin)
     (Algebra.subset_adjoin (Set.mem_insert _ _)) (Algebra.subset_adjoin (Set.mem_insert _ _))
+
 /-- Second-order alternating moment identity for freely independent elements over `(ι, E)`. -/
 theorem apply_mul_mul_of_ne (h : IsFreelyIndependentElementsOver ι E a) {i j : κ} (hij : i ≠ j) :
     E (a i * a j * a i) = E (a i * ι (E (a j)) * a i) :=
@@ -414,15 +440,19 @@ variable {A B : Type*} [Semiring A] [Algebra ℂ A] [Semiring B] [Algebra ℂ B]
 /-- The `(n + 1)`-th operator-valued moment `E (a * ι (b 0) * a * ⋯ * ι (b (n - 1)) * a)`. -/
 def opValMoment (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (n : ℕ) (b : Fin n → B) : B :=
   E (a * (List.ofFn fun i : Fin n ↦ ι (b i) * a).prod)
+
 /-- Definitional unfolding of `ProbabilityTheory.opValMoment`. -/
 theorem opValMoment_def (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (n : ℕ) (b : Fin n → B) :
     opValMoment ι E a n b = E (a * (List.ofFn fun i : Fin n ↦ ι (b i) * a).prod) := by rfl
+
 /-- The zeroth (first-order) operator-valued moment evaluates to `E a`. -/
 @[simp] theorem opValMoment_zero (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (b : Fin 0 → B) :
     opValMoment ι E a 0 b = E a := by simp [opValMoment]
+
 /-- The first (second-order) operator-valued moment evaluates to `E (a * ι (b 0) * a)`. -/
 @[simp] theorem opValMoment_one (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (b : Fin 1 → B) :
     opValMoment ι E a 1 b = E (a * ι (b 0) * a) := by simp [opValMoment, mul_assoc]
+
 /-- Recursive expansion of `opValMoment` at `n + 1` along index `0`. -/
 theorem opValMoment_succ (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (n : ℕ) (b : Fin (n + 1) → B) :
     opValMoment ι E a (n + 1) b =
@@ -447,6 +477,7 @@ private lemma opValWord_update_add (ι : B →ₐ[ℂ] A) (a : A) :
         funext fun k ↦ by simp only [Function.update_apply, Fin.succ_inj, Function.comp_apply]
       simp only [List.ofFn_succ, List.prod_cons, Function.update_of_ne (Fin.succ_ne_zero j).symm,
         hsub, opValWord_update_add ι a n (b ∘ Fin.succ) j x y, mul_add]
+
 private lemma opValWord_update_smul (ι : B →ₐ[ℂ] A) (a : A) :
     ∀ (n : ℕ) [DecidableEq (Fin n)] (b : Fin n → B) (i : Fin n) (c : ℂ) (x : B),
       (List.ofFn fun j : Fin n ↦ ι (Function.update b i (c • x) j) * a).prod =
@@ -465,6 +496,7 @@ private lemma opValWord_update_smul (ι : B →ₐ[ℂ] A) (a : A) :
         funext fun k ↦ by simp only [Function.update_apply, Fin.succ_inj, Function.comp_apply]
       simp only [List.ofFn_succ, List.prod_cons, Function.update_of_ne (Fin.succ_ne_zero j).symm,
         hsub, opValWord_update_smul ι a n (b ∘ Fin.succ) j c x, mul_smul_comm]
+
 /-- The `(n + 1)`-th operator-valued moment of `a` packaged as a `ℂ`-multilinear map `Bⁿ → B`. -/
 def opValMomentMultilinear (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (n : ℕ) :
     (Fin n → B) →ₘₗ[ℂ] B where
@@ -485,11 +517,13 @@ def TendstoOpValMoments [TopologicalSpace B] (ι : B →ₐ[ℂ] A) (E : A →�
     (aSeq : ℕ → A) (a : A) : Prop :=
   ∀ (n : ℕ) (b : Fin n → B),
     Filter.Tendsto (fun m ↦ opValMoment ι E (aSeq m) n b) Filter.atTop (𝓝 (opValMoment ι E a n b))
+
 /-- Definitional unfolding of `ProbabilityTheory.TendstoOpValMoments`. -/
 theorem tendstoOpValMoments_def [TopologicalSpace B] (ι : B →ₐ[ℂ] A) (E : A →ₗ[ℂ] B)
     (aSeq : ℕ → A) (a : A) : TendstoOpValMoments ι E aSeq a = (∀ (n : ℕ) (b : Fin n → B),
       Filter.Tendsto (fun m ↦ opValMoment ι E (aSeq m) n b) Filter.atTop
         (𝓝 (opValMoment ι E a n b))) := by rfl
+
 /-- Characterization of `ProbabilityTheory.TendstoOpValMoments`. -/
 @[simp, grind =] theorem tendstoOpValMoments_iff [TopologicalSpace B] {ι : B →ₐ[ℂ] A}
     {E : A →ₗ[ℂ] B} {aSeq : ℕ → A} {a : A} : TendstoOpValMoments ι E aSeq a ↔
@@ -596,12 +630,15 @@ section HalfSpaces
 \varepsilon \cdot 1 \le \Im a\}$. -/
 def upperHalfSpace (A : Type*) [CStarAlgebra A] [PartialOrder A] : Set A :=
   {a : A | ∃ ε : ℝ, 0 < ε ∧ ε • (1 : A) ≤ (imaginaryPart a : A)}
+
 /-- The operator lower half-space $\mathbb{H}^-(A) = -\mathbb{H}^+(A)$. -/
 def lowerHalfSpace (A : Type*) [CStarAlgebra A] [PartialOrder A] : Set A :=
   {a : A | -a ∈ upperHalfSpace A}
+
 /-- Definitional unfolding of `ProbabilityTheory.upperHalfSpace`. -/
 theorem upperHalfSpace_def (A : Type*) [CStarAlgebra A] [PartialOrder A] :
     upperHalfSpace A = {a : A | ∃ ε : ℝ, 0 < ε ∧ ε • (1 : A) ≤ (imaginaryPart a : A)} := by rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.lowerHalfSpace`. -/
 theorem lowerHalfSpace_def (A : Type*) [CStarAlgebra A] [PartialOrder A] :
     lowerHalfSpace A = {a : A | -a ∈ upperHalfSpace A} := by rfl
@@ -610,27 +647,34 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A]
 /-- Membership characterization for `ProbabilityTheory.upperHalfSpace`. -/
 @[simp, grind =] theorem mem_upperHalfSpace_iff {a : A} :
     a ∈ upperHalfSpace A ↔ ∃ ε : ℝ, 0 < ε ∧ ε • (1 : A) ≤ (imaginaryPart a : A) := Iff.rfl
+
 /-- Negating flips `lowerHalfSpace` and `upperHalfSpace`. -/
 theorem neg_mem_upperHalfSpace_iff {a : A} : -a ∈ upperHalfSpace A ↔ a ∈ lowerHalfSpace A := Iff.rfl
+
 /-- Negating flips `upperHalfSpace` and `lowerHalfSpace`. -/
 theorem neg_mem_lowerHalfSpace_iff {a : A} : -a ∈ lowerHalfSpace A ↔ a ∈ upperHalfSpace A := by
   simp [lowerHalfSpace]
+
 /-- `Complex.I • (1 : A)` always belongs to `upperHalfSpace A`. -/
 theorem I_smul_one_mem_upperHalfSpace : Complex.I • (1 : A) ∈ upperHalfSpace A :=
   mem_upperHalfSpace_iff.mpr ⟨1, one_pos, by simp⟩
+
 /-- Scalar multiples `z • 1` with `0 < z.im` lie in `upperHalfSpace A`. -/
 theorem complex_smul_one_mem_upperHalfSpace {z : ℂ} (hz : 0 < z.im) :
     z • (1 : A) ∈ upperHalfSpace A :=
   mem_upperHalfSpace_iff.mpr ⟨z.im, hz, by
     simp [imaginaryPart_smul, (IsSelfAdjoint.one A).imaginaryPart]⟩
+
 /-- Subtracting a self-adjoint element preserves membership in `upperHalfSpace A`. -/
 theorem sub_selfAdjoint_mem_upperHalfSpace {a b : A}
     (ha : a ∈ upperHalfSpace A) (hb : IsSelfAdjoint b) : a - b ∈ upperHalfSpace A := by
   obtain ⟨ε, hε, haIm⟩ := mem_upperHalfSpace_iff.mp ha
   exact mem_upperHalfSpace_iff.mpr ⟨ε, hε, by simpa [hb.imaginaryPart] using haIm⟩
+
 /-- The operator upper half-space is nonempty. -/
 theorem upperHalfSpace_nonempty : (upperHalfSpace A).Nonempty :=
   ⟨Complex.I • 1, I_smul_one_mem_upperHalfSpace⟩
+
 /-- The operator lower half-space is nonempty. -/
 theorem lowerHalfSpace_nonempty : (lowerHalfSpace A).Nonempty :=
   ⟨-(Complex.I • 1), by
@@ -643,6 +687,7 @@ variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     a ∈ lowerHalfSpace A ↔ ∃ ε : ℝ, 0 < ε ∧ (imaginaryPart a : A) ≤ -(ε • (1 : A)) := by
   simp only [lowerHalfSpace, Set.mem_ofPred_eq, mem_upperHalfSpace_iff, map_neg,
     AddSubgroup.coe_neg, le_neg]
+
 /-- The operator upper half-space is open in the norm topology. -/
 theorem isOpen_upperHalfSpace : IsOpen (upperHalfSpace A) := by
   rw [Metric.isOpen_iff]; intro a ha
@@ -669,9 +714,11 @@ theorem isOpen_upperHalfSpace : IsOpen (upperHalfSpace A) := by
   calc (ε / 2) • (1 : A) = ε • (1 : A) + -(algebraMap ℝ A (ε / 2)) := by
           rw [Algebra.algebraMap_eq_smul_one, ← neg_smul, ← add_smul]; congr 1; ring
     _ ≤ (imaginaryPart a : A) + (imaginaryPart (b - a) : A) := add_le_add hIm hlow
+
 /-- The operator lower half-space is open in the norm topology. -/
 theorem isOpen_lowerHalfSpace : IsOpen (lowerHalfSpace A) :=
   (isOpen_upperHalfSpace (A := A)).preimage continuous_neg
+
 /-- The operator upper half-space is `ℝ`-convex. -/
 theorem convex_upperHalfSpace : Convex ℝ (upperHalfSpace A) := by
   intro a ha b hb u v hu hv huv
@@ -685,9 +732,11 @@ theorem convex_upperHalfSpace : Convex ℝ (upperHalfSpace A) := by
   rw [add_smul, mul_smul, mul_smul, map_add, map_smul, map_smul,
     AddSubgroup.coe_add, selfAdjoint.val_smul, selfAdjoint.val_smul]
   exact add_le_add (smul_le_smul_of_nonneg_left haIm hu) (smul_le_smul_of_nonneg_left hbIm hv)
+
 /-- The operator lower half-space is `ℝ`-convex. -/
 theorem convex_lowerHalfSpace : Convex ℝ (lowerHalfSpace A) :=
   (convex_upperHalfSpace (A := A)).linear_preimage (-LinearMap.id)
+
 /-- Positive real scaling and adding an element with nonnegative imaginary part stays in
 `upperHalfSpace A`. -/
 theorem smul_add_mem_upperHalfSpace {r : ℝ} (hr : 0 < r) {a b : A}
@@ -697,6 +746,7 @@ theorem smul_add_mem_upperHalfSpace {r : ℝ} (hr : 0 < r) {a b : A}
   refine mem_upperHalfSpace_iff.mpr ⟨r * ε, mul_pos hr hε, ?_⟩
   rw [map_add, map_smul, AddSubgroup.coe_add, selfAdjoint.val_smul, mul_smul]
   simpa using add_le_add (smul_le_smul_of_nonneg_left haIm hr.le) hb
+
 /-- Unital `⋆`-algebra homomorphisms preserve `upperHalfSpace`. -/
 theorem starAlgHom_map_mem_upperHalfSpace {B : Type*} [CStarAlgebra B] [PartialOrder B]
     [StarOrderedRing B] (ι : B →⋆ₐ[ℂ] A) {b : B} (hb : b ∈ upperHalfSpace B) :
@@ -708,6 +758,7 @@ theorem starAlgHom_map_mem_upperHalfSpace {B : Type*} [CStarAlgebra B] [PartialO
   have hsmul : ι (ε • (1 : B)) = ε • (1 : A) := by
     rw [← Complex.coe_smul, map_smul, Complex.coe_smul, map_one]
   rwa [hsmul, hIm] at hle
+
 /-- **Fundamental half-space inversion theorem.** If `0 < ε` and `ε • 1 ≤ (imaginaryPart a : A)`
 in a unital C⋆-algebra `A`, then `a` is invertible, `‖Ring.inverse a‖ ≤ ε⁻¹`, and
 `-Ring.inverse a ∈ upperHalfSpace A`, via `a = r * (h + I • 1) * r` with
@@ -800,18 +851,22 @@ theorem mem_upperHalfSpace_isUnit_and_norm_inv_le {a : A} {ε : ℝ} (hε : 0 < 
       _ ≤ r_inv * q_inv * r_inv := by
           simpa [hr_inv_sa.star_eq] using hr_inv_sa.conjugate_le_conjugate hq_inv_low
   exact ⟨ha_unit, hnorm_a_inv, hneg_mem⟩
+
 /-- Every element of `upperHalfSpace A` is a unit. -/
 theorem mem_upperHalfSpace_isUnit {a : A} (ha : a ∈ upperHalfSpace A) : IsUnit a := by
   obtain ⟨ε, hε, hIm⟩ := mem_upperHalfSpace_iff.mp ha
   exact (mem_upperHalfSpace_isUnit_and_norm_inv_le hε hIm).1
+
 /-- Inversion maps `upperHalfSpace A` into `lowerHalfSpace A`. -/
 theorem ringInverse_mem_lowerHalfSpace {a : A} (ha : a ∈ upperHalfSpace A) :
     Ring.inverse a ∈ lowerHalfSpace A := by
   obtain ⟨ε, hε, hIm⟩ := mem_upperHalfSpace_iff.mp ha
   exact (mem_upperHalfSpace_isUnit_and_norm_inv_le hε hIm).2.2
+
 /-- Every element of `lowerHalfSpace A` is a unit. -/
 theorem mem_lowerHalfSpace_isUnit {a : A} (ha : a ∈ lowerHalfSpace A) : IsUnit a := by
   simpa using (mem_upperHalfSpace_isUnit (neg_mem_upperHalfSpace_iff.mpr ha)).neg
+
 /-- Inversion maps `lowerHalfSpace A` into `upperHalfSpace A`. -/
 theorem ringInverse_mem_upperHalfSpace {a : A} (ha : a ∈ lowerHalfSpace A) :
     Ring.inverse a ∈ upperHalfSpace A := by
@@ -830,6 +885,7 @@ variable {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [Ring B] [StarRing 
 /-- The operator-valued Cauchy transform $G_a(b) = E ((\iota b - a)^{-1})$. -/
 noncomputable def opValCauchyTransform (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (b : B) : B :=
   E (Ring.inverse (ι b - a))
+
 /-- Definitional unfolding of `ProbabilityTheory.opValCauchyTransform`. -/
 theorem opValCauchyTransform_def (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B) (a : A) (b : B) :
     opValCauchyTransform ι E a b = E (Ring.inverse (ι b - a)) := by rfl
@@ -856,6 +912,7 @@ theorem opValCauchyTransform_mem_lowerHalfSpace {ι : B →⋆ₐ[ℂ] A} {E : A
       (imaginaryPart (-opValCauchyTransform ι E a b) : B) := by
     rw [IsOperatorConditionalExpectation.map_imaginaryPart ι E, map_neg, opValCauchyTransform_def]
   rwa [h1, h2] at hle
+
 /-- Norm bound `‖opValCauchyTransform ι E a b‖ ≤ ε⁻¹` whenever `ε • 1 ≤ (imaginaryPart b : B)`. -/
 theorem norm_opValCauchyTransform_le {ι : B →⋆ₐ[ℂ] A} {E : A →ₗ[ℂ] B}
     [IsOperatorConditionalExpectation ι E] {a : A} (ha : IsSelfAdjoint a)
@@ -872,6 +929,7 @@ theorem norm_opValCauchyTransform_le {ι : B →⋆ₐ[ℂ] A} {E : A →ₗ[ℂ
   rw [opValCauchyTransform_def]
   exact (IsOperatorConditionalExpectation.norm_map_le ι E _).trans
     (mem_upperHalfSpace_isUnit_and_norm_inv_le hε hsub).2.1
+
 /-- The operator-valued Cauchy transform of a self-adjoint element is complex differentiable on
 `upperHalfSpace B`. -/
 theorem differentiableOn_opValCauchyTransform (ι : B →⋆ₐ[ℂ] A) (E : A →ₗ[ℂ] B)
@@ -889,6 +947,7 @@ theorem differentiableOn_opValCauchyTransform (ι : B →⋆ₐ[ℂ] A) (E : A �
     (DifferentiableOn.inverse (ιL.differentiable.sub_const a).differentiableOn fun b hb ↦ ?_)
   exact mem_upperHalfSpace_isUnit
     (sub_selfAdjoint_mem_upperHalfSpace (starAlgHom_map_mem_upperHalfSpace ι hb) ha)
+
 /-- Neumann geometric series expansion of the operator-valued Cauchy transform:
 `G_a(b) = ∑' n, b⁻¹ * E ((a * ι (b⁻¹)) ^ n)` when `IsUnit b` and `‖Ring.inverse b‖ * ‖a‖ < 1`. -/
 theorem hasSum_opValCauchyTransform {ι : B →⋆ₐ[ℂ] A} {E : A →ₗ[ℂ] B}
@@ -938,14 +997,18 @@ noncomputable def matrixDiagIncl : (Fin 2 → ℂ) →⋆ₐ[ℂ] CStarMatrix (F
   commutes' z := by ext i j; simp [CStarMatrix.algebraMap_apply, Matrix.diagonal]
   map_star' d := by
     ext i j; by_cases hij : i = j <;> simp [CStarMatrix.star_apply, Matrix.diagonal, hij, eq_comm]
+
 private lemma matrixDiagIncl_apply (d : Fin 2 → ℂ) (i j : Fin 2) :
     matrixDiagIncl d i j = if i = j then d i else 0 := by
   change (CStarMatrix.ofMatrix (Matrix.diagonal d)) i j = _; simp [Matrix.diagonal]
+
 /-- Diagonal expectation `CStarMatrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] (Fin 2 → ℂ)` taking the diagonal. -/
 noncomputable def matrixDiagExpectation : CStarMatrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] (Fin 2 → ℂ) where
   toFun M i := M i i; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 private lemma matrixDiagExpectation_apply (M : CStarMatrix (Fin 2) (Fin 2) ℂ) (i : Fin 2) :
     matrixDiagExpectation M i = M i i := by rfl
+
 /-- The diagonal projection on $M_2(\mathbb{C})$ is a genuine operator conditional expectation. -/
 instance instIsOperatorConditionalExpectationMatrixDiag :
     IsOperatorConditionalExpectation matrixDiagIncl matrixDiagExpectation where
@@ -958,6 +1021,7 @@ instance instIsOperatorConditionalExpectationMatrixDiag :
     rw [matrixDiagExpectation_apply, CStarMatrix.mul_apply, Pi.zero_apply]
     exact Finset.sum_nonneg fun j _ ↦ by
       simpa [CStarMatrix.star_apply] using star_mul_self_nonneg (M j i)
+
 /-- The Pauli-$X$ matrix in `CStarMatrix (Fin 2) (Fin 2) ℂ` is self-adjoint, lies outside the
 diagonal subalgebra, and satisfies `opValCauchyTransform matrixDiagIncl matrixDiagExpectation X
 (Complex.I • 1) = (-(Complex.I / 2)) • 1 ∈ lowerHalfSpace (Fin 2 → ℂ)`. -/

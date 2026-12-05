@@ -86,31 +86,44 @@ theorem toStrongDual_injective :
     Function.Injective (toStrongDual (M := M)) := fun _ _ h ↦ Predual.ext h
 
 noncomputable instance instZero : Zero (Predual M) := ⟨⟨0, M.predualSubmodule.zero_mem⟩⟩
+
 noncomputable instance instAdd : Add (Predual M) :=
   ⟨fun f g ↦ ⟨f.toStrongDual + g.toStrongDual, M.predualSubmodule.add_mem f.2 g.2⟩⟩
+
 noncomputable instance instNeg : Neg (Predual M) :=
   ⟨fun f ↦ ⟨-f.toStrongDual, M.predualSubmodule.neg_mem f.2⟩⟩
+
 noncomputable instance instSub : Sub (Predual M) :=
   ⟨fun f g ↦ ⟨f.toStrongDual - g.toStrongDual, M.predualSubmodule.sub_mem f.2 g.2⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (Predual M) :=
   ⟨fun n f ↦ ⟨(n : ℂ) • f.toStrongDual, M.predualSubmodule.smul_mem (n : ℂ) f.2⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (Predual M) :=
   ⟨fun z f ↦ ⟨(z : ℂ) • f.toStrongDual, M.predualSubmodule.smul_mem (z : ℂ) f.2⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (Predual M) :=
   ⟨fun r f ↦ ⟨(r : ℂ) • f.toStrongDual, M.predualSubmodule.smul_mem (r : ℂ) f.2⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (Predual M) :=
   ⟨fun c f ↦ ⟨c • f.toStrongDual, M.predualSubmodule.smul_mem c f.2⟩⟩
 
 @[simp] theorem toStrongDual_zero : (0 : Predual M).toStrongDual = 0 := rfl
+
 @[simp] theorem toStrongDual_add (f g : Predual M) :
     (f + g).toStrongDual = f.toStrongDual + g.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_neg (f : Predual M) : (-f).toStrongDual = -f.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_sub (f g : Predual M) :
     (f - g).toStrongDual = f.toStrongDual - g.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_smul (c : ℂ) (f : Predual M) :
     (c • f).toStrongDual = c • f.toStrongDual := rfl
+
 theorem toStrongDual_smul_real (r : ℝ) (f : Predual M) :
     (r • f).toStrongDual = (r : ℂ) • f.toStrongDual := rfl
+
 theorem smul_real_eq_complex (r : ℝ) (f : Predual M) : r • f = (r : ℂ) • f := rfl
 
 noncomputable instance instAddCommGroup : AddCommGroup (Predual M) :=
@@ -328,27 +341,33 @@ theorem mem_selfAdjointPredualSubmodule {M : VonNeumannAlgebra H} (f : SelfAdjoi
 noncomputable instance instZero {M : VonNeumannAlgebra H} :
     Zero (SelfAdjointPredual M) :=
   ⟨⟨0, fun _ ↦ by simp⟩⟩
+
 noncomputable instance instAdd {M : VonNeumannAlgebra H} :
     Add (SelfAdjointPredual M) :=
   ⟨fun f g ↦ ⟨f.toPredual + g.toPredual, fun x ↦ by simp [f.2 x, g.2 x]⟩⟩
+
 noncomputable instance instNeg {M : VonNeumannAlgebra H} :
     Neg (SelfAdjointPredual M) :=
   ⟨fun f ↦ ⟨-f.toPredual, fun x ↦ by simp [f.2 x]⟩⟩
+
 noncomputable instance instSub {M : VonNeumannAlgebra H} :
     Sub (SelfAdjointPredual M) :=
   ⟨fun f g ↦ ⟨f.toPredual - g.toPredual, fun x ↦ by simp [f.2 x, g.2 x]⟩⟩
+
 noncomputable instance instSMulNat {M : VonNeumannAlgebra H} :
     SMul ℕ (SelfAdjointPredual M) :=
   ⟨fun n f ↦ ⟨n • f.toPredual, fun x ↦ by
     change ((n : ℂ) • f.toPredual.toStrongDual) (star x) =
       star (((n : ℂ) • f.toPredual.toStrongDual) x)
     simp [f.2 x]⟩⟩
+
 noncomputable instance instSMulInt {M : VonNeumannAlgebra H} :
     SMul ℤ (SelfAdjointPredual M) :=
   ⟨fun z f ↦ ⟨z • f.toPredual, fun x ↦ by
     change ((z : ℂ) • f.toPredual.toStrongDual) (star x) =
       star (((z : ℂ) • f.toPredual.toStrongDual) x)
     simp [f.2 x]⟩⟩
+
 noncomputable instance instSMulReal {M : VonNeumannAlgebra H} :
     SMul ℝ (SelfAdjointPredual M) :=
   ⟨fun r f ↦ ⟨r • f.toPredual, fun x ↦ by
@@ -358,12 +377,16 @@ noncomputable instance instSMulReal {M : VonNeumannAlgebra H} :
 
 @[simp] theorem toPredual_zero {M : VonNeumannAlgebra H} :
     (0 : SelfAdjointPredual M).toPredual = 0 := rfl
+
 @[simp] theorem toPredual_add {M : VonNeumannAlgebra H} (f g : SelfAdjointPredual M) :
     (f + g).toPredual = f.toPredual + g.toPredual := rfl
+
 @[simp] theorem toPredual_neg {M : VonNeumannAlgebra H} (f : SelfAdjointPredual M) :
     (-f).toPredual = -f.toPredual := rfl
+
 @[simp] theorem toPredual_sub {M : VonNeumannAlgebra H} (f g : SelfAdjointPredual M) :
     (f - g).toPredual = f.toPredual - g.toPredual := rfl
+
 @[simp] theorem toPredual_smul {M : VonNeumannAlgebra H} (r : ℝ) (f : SelfAdjointPredual M) :
     (r • f).toPredual = r • f.toPredual := rfl
 

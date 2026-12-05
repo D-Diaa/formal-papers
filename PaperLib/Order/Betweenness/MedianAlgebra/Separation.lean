@@ -72,20 +72,27 @@ variable {M : Type*} [MedianAlgebra M]
 
 lemma isHalfSpace_def (h : Set M) :
     IsHalfSpace h = (h.Nonempty ∧ hᶜ.Nonempty ∧ IsConvex h ∧ IsConvex hᶜ) := rfl
+
 @[grind =] lemma isHalfSpace_iff {h : Set M} :
     IsHalfSpace h ↔ h.Nonempty ∧ hᶜ.Nonempty ∧ IsConvex h ∧ IsConvex hᶜ := Iff.rfl
+
 /-- A half-space is nonempty. -/
 theorem IsHalfSpace.nonempty {h : Set M} (hh : IsHalfSpace h) : h.Nonempty := hh.1
+
 /-- The complement of a half-space is nonempty. -/
 theorem IsHalfSpace.compl_nonempty {h : Set M} (hh : IsHalfSpace h) : hᶜ.Nonempty := hh.2.1
+
 /-- A half-space is convex. -/
 theorem IsHalfSpace.isConvex {h : Set M} (hh : IsHalfSpace h) : IsConvex h := hh.2.2.1
+
 /-- The complement of a half-space is convex. -/
 theorem IsHalfSpace.compl_isConvex {h : Set M} (hh : IsHalfSpace h) : IsConvex hᶜ := hh.2.2.2
+
 /-- The complement of a half-space is a half-space. -/
 theorem IsHalfSpace.compl {h : Set M} (hh : IsHalfSpace h) : IsHalfSpace hᶜ :=
   ⟨hh.2.1, by rw [_root_.compl_compl]; exact hh.1,
     hh.2.2.2, by rw [_root_.compl_compl]; exact hh.2.2.1⟩
+
 theorem isHalfSpace_compl_iff {h : Set M} : IsHalfSpace hᶜ ↔ IsHalfSpace h :=
   ⟨fun hc ↦ compl_compl h ▸ hc.compl, IsHalfSpace.compl⟩
 
@@ -120,14 +127,17 @@ theorem isHalfSpace_compl_iff {h : Set M} : IsHalfSpace hᶜ ↔ IsHalfSpace h :
 
 lemma IsHalfSpace.medianHomBool_def {h : Set M} (hh : IsHalfSpace h) :
     ⇑hh.medianHomBool = fun x ↦ @decide (x ∈ h) (Classical.propDecidable _) := rfl
+
 @[simp, grind =] lemma IsHalfSpace.medianHomBool_eq_true_iff {h : Set M}
     (hh : IsHalfSpace h) (x : M) : hh.medianHomBool x = true ↔ x ∈ h := by
   classical
   exact decide_eq_true_iff
+
 @[simp, grind =] lemma IsHalfSpace.medianHomBool_eq_false_iff {h : Set M}
     (hh : IsHalfSpace h) (x : M) : hh.medianHomBool x = false ↔ x ∉ h := by
   classical
   exact decide_eq_false_iff_not
+
 lemma IsHalfSpace.medianHomBool_apply {h : Set M} (hh : IsHalfSpace h) (x : M)
     [Decidable (x ∈ h)] : hh.medianHomBool x = decide (x ∈ h) :=
   Bool.eq_iff_iff.mpr (by simp [hh.medianHomBool_eq_true_iff])
@@ -171,8 +181,10 @@ instance instSetLike : SetLike (HalfSpace M) M where
 
 /-- Two half-spaces are equal iff they have the same elements. -/
 @[ext] theorem ext {h₁ h₂ : HalfSpace M} (h : ∀ x, x ∈ h₁ ↔ x ∈ h₂) : h₁ = h₂ := SetLike.ext h
+
 @[simp] lemma coe_mk (s : Set M) (hs : IsHalfSpace s) :
     ((⟨s, hs⟩ : HalfSpace M) : Set M) = s := rfl
+
 @[simp, grind =] lemma mem_mk {s : Set M} (hs : IsHalfSpace s) {x : M} :
     x ∈ (⟨s, hs⟩ : HalfSpace M) ↔ x ∈ s := Iff.rfl
 
@@ -185,13 +197,17 @@ instance instSetLike : SetLike (HalfSpace M) M where
 
 /-- The underlying `IsHalfSpace` property of a bundled `HalfSpace`. -/
 protected theorem isHalfSpace (h : HalfSpace M) : IsHalfSpace (h : Set M) := h.isHalfSpace'
+
 /-- Every half-space is nonempty. -/
 protected theorem nonempty (h : HalfSpace M) : (h : Set M).Nonempty := h.isHalfSpace.nonempty
+
 /-- The complement of every half-space is nonempty. -/
 protected theorem compl_nonempty (h : HalfSpace M) : (h : Set M)ᶜ.Nonempty :=
   h.isHalfSpace.compl_nonempty
+
 /-- Every half-space is convex. -/
 protected theorem isConvex (h : HalfSpace M) : IsConvex (h : Set M) := h.isHalfSpace.isConvex
+
 /-- The complement of every half-space is convex. -/
 protected theorem compl_isConvex (h : HalfSpace M) : IsConvex (h : Set M)ᶜ :=
   h.isHalfSpace.compl_isConvex
@@ -200,7 +216,9 @@ protected theorem compl_isConvex (h : HalfSpace M) : IsConvex (h : Set M)ᶜ :=
 @[expose] def compl (h : HalfSpace M) : HalfSpace M := ⟨(h : Set M)ᶜ, h.isHalfSpace.compl⟩
 
 @[simp] lemma coe_compl (h : HalfSpace M) : (h.compl : Set M) = (h : Set M)ᶜ := rfl
+
 @[simp, grind =] lemma mem_compl_iff (h : HalfSpace M) (x : M) : x ∈ h.compl ↔ x ∉ h := Iff.rfl
+
 @[simp, grind =] lemma compl_compl (h : HalfSpace M) : h.compl.compl = h :=
   SetLike.coe_injective (_root_.compl_compl (h : Set M))
 
@@ -209,12 +227,16 @@ protected theorem compl_isConvex (h : HalfSpace M) : IsConvex (h : Set M)ᶜ :=
   h.isHalfSpace.medianHomBool
 
 lemma toMedianHom_def (h : HalfSpace M) : h.toMedianHom = h.isHalfSpace.medianHomBool := rfl
+
 @[simp, grind =] lemma toMedianHom_eq_true_iff (h : HalfSpace M) (x : M) :
     h.toMedianHom x = true ↔ x ∈ h := h.isHalfSpace.medianHomBool_eq_true_iff x
+
 @[simp, grind =] lemma toMedianHom_eq_false_iff (h : HalfSpace M) (x : M) :
     h.toMedianHom x = false ↔ x ∉ h := h.isHalfSpace.medianHomBool_eq_false_iff x
+
 lemma toMedianHom_apply (h : HalfSpace M) (x : M) [Decidable (x ∈ h)] :
     h.toMedianHom x = decide (x ∈ h) := h.isHalfSpace.medianHomBool_apply x
+
 @[simp] lemma toMedianHom_compl (h : HalfSpace M) (x : M) :
     h.compl.toMedianHom x = !(h.toMedianHom x) := by
   apply Bool.eq_iff_iff.mpr
@@ -250,6 +272,7 @@ half-spaces, modeled as the quotient of `HalfSpace M` by `halfSpaceComplSetoid M
 
 lemma HalfSpace.toWall_def (h : HalfSpace M) :
     h.toWall = Quotient.mk (halfSpaceComplSetoid M) h := rfl
+
 @[simp] lemma HalfSpace.toWall_compl (h : HalfSpace M) : h.compl.toWall = h.toWall :=
   Quotient.sound (Or.inr rfl)
 
@@ -275,6 +298,7 @@ wall in `W`. -/
 
 lemma wallEvalHom_def {W : Set (Wall M)} (σ : W → HalfSpace M) (hσ : ∀ w, (σ w).toWall = w.1) :
     ⇑(wallEvalHom σ hσ) = fun x w ↦ (σ w).toMedianHom x := rfl
+
 @[simp, grind =] lemma wallEvalHom_apply {W : Set (Wall M)} (σ : W → HalfSpace M)
     (hσ : ∀ w, (σ w).toWall = w.1) (x : M) (w : W) :
     wallEvalHom σ hσ x w = (σ w).toMedianHom x := rfl
@@ -312,11 +336,14 @@ variable {M : Type*} [MedianAlgebra M]
 
 lemma separates_def (h : HalfSpace M) (A B : Set M) :
     Separates h A B = (A ⊆ (h : Set M) ∧ B ⊆ (h : Set M)ᶜ) := rfl
+
 @[simp, grind =] lemma separates_iff {h : HalfSpace M} {A B : Set M} :
     Separates h A B ↔ A ⊆ (h : Set M) ∧ B ⊆ (h : Set M)ᶜ := Iff.rfl
+
 /-- Sets separated by a half-space are disjoint. -/
 theorem Separates.disjoint {h : HalfSpace M} {A B : Set M} (hs : Separates h A B) :
     Disjoint A B := Set.disjoint_left.mpr fun _ hxA hxB ↦ hs.2 hxB (hs.1 hxA)
+
 theorem separates_compl_iff {h : HalfSpace M} {A B : Set M} :
     Separates h.compl A B ↔ Separates h B A := by
   simp only [separates_iff, HalfSpace.coe_compl, compl_compl, and_comm]
@@ -326,6 +353,7 @@ theorem separates_compl_iff {h : HalfSpace M} {A B : Set M} :
 
 lemma sepHalfSpaces_def (A B : Set M) :
     sepHalfSpaces A B = {h : HalfSpace M | Separates h A B} := rfl
+
 @[simp, grind =] lemma mem_sepHalfSpaces_iff {h : HalfSpace M} {A B : Set M} :
     h ∈ sepHalfSpaces A B ↔ Separates h A B := Iff.rfl
 
@@ -857,23 +885,30 @@ median subalgebra containing `S`. -/
 
 lemma medianClosure_def (S : Set M) :
     medianClosure S = ⋂₀ {T : Set M | IsMedianSubalgebra T ∧ S ⊆ T} := rfl
+
 /-- The median closure of `S` is a median subalgebra. -/
 theorem isMedianSubalgebra_medianClosure (S : Set M) : IsMedianSubalgebra (medianClosure S) :=
   IsMedianSubalgebra.sInter fun _ hT ↦ hT.1
+
 /-- Any set `S` is contained in its median closure. -/
 theorem subset_medianClosure (S : Set M) : S ⊆ medianClosure S := fun _ hx _ hT ↦ hT.2 hx
+
 /-- `medianClosure S` is contained in any median subalgebra `T` containing `S`. -/
 theorem medianClosure_minimal {S T : Set M} (hST : S ⊆ T) (hT : IsMedianSubalgebra T) :
     medianClosure S ⊆ T := Set.sInter_subset_of_mem ⟨hT, hST⟩
+
 /-- Induction principle for membership in `medianClosure S`. -/
 theorem medianClosure_induction {S : Set M} {p : M → Prop} (hs : ∀ x ∈ S, p x)
     (hm : ∀ ⦃x y z : M⦄, p x → p y → p z → p (median x y z)) {x : M}
     (hx : x ∈ medianClosure S) : p x := medianClosure_minimal hs ⟨hm⟩ hx
+
 /-- Monotonicity of `medianClosure`. -/
 theorem medianClosure_mono {S₁ S₂ : Set M} (h : S₁ ⊆ S₂) : medianClosure S₁ ⊆ medianClosure S₂ :=
   medianClosure_minimal (h.trans (subset_medianClosure S₂)) (isMedianSubalgebra_medianClosure S₂)
+
 @[simp] theorem medianClosure_empty : medianClosure (∅ : Set M) = ∅ :=
   Set.eq_empty_of_subset_empty (medianClosure_minimal (Set.empty_subset ∅) IsMedianSubalgebra.empty)
+
 @[simp] theorem medianClosure_singleton (x : M) : medianClosure ({x} : Set M) = {x} :=
   Set.Subset.antisymm (medianClosure_minimal Set.Subset.rfl (IsMedianSubalgebra.singleton x))
     (subset_medianClosure {x})

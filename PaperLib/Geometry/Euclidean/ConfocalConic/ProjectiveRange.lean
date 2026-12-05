@@ -188,6 +188,7 @@ def dualPencilPair (A B : Fin 3 → K) : Matrix (Fin 3) (Fin 3) K :=
 
 theorem dualPencilPair_def (A B : Fin 3 → K) :
     dualPencilPair A B = Matrix.of fun i j ↦ A i * B j + B i * A j := by rfl
+
 @[simp, grind =] theorem dualPencilPair_apply (A B : Fin 3 → K) (i j : Fin 3) :
     dualPencilPair A B i j = A i * B j + B i * A j := by rfl
 
@@ -243,6 +244,7 @@ def rankOneConic (R : Fin 3 → K) : Matrix (Fin 3) (Fin 3) K :=
 
 theorem rankOneConic_def (R : Fin 3 → K) :
     rankOneConic R = Matrix.of fun i j ↦ R i * R j := by rfl
+
 @[simp, grind =] theorem rankOneConic_apply (R : Fin 3 → K) (i j : Fin 3) :
     rankOneConic R i j = R i * R j := by rfl
 

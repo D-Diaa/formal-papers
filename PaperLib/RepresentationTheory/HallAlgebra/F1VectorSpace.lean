@@ -78,48 +78,69 @@ structure F1Vect : Type (u + 1) where
 namespace F1Vect
 /-- Coercion from an $\mathbb{F}_1$-vector space to its underlying type. -/
 instance instCoeSort : CoeSort F1Vect.{u} (Type u) := ⟨F1Vect.carrier⟩
+
 /-- `Fintype` structure on an $\mathbb{F}_1$-vector space. -/
 instance instFintype (V : F1Vect.{u}) : Fintype V := V.fintype
+
 /-- Distinguished `Zero` instance on an $\mathbb{F}_1$-vector space. -/
 instance instZero (V : F1Vect.{u}) : Zero V := ⟨V.zero⟩
+
 @[simp] lemma zero_eq (V : F1Vect.{u}) : V.zero = (0 : V) := rfl
+
 /-- Construct an `F1Vect` from a finite type with a `Zero` instance. -/
 @[expose] def of (X : Type u) [Zero X] [Fintype X] : F1Vect.{u} := ⟨X, 0, inferInstance⟩
+
 @[simp] lemma coe_of (X : Type u) [Zero X] [Fintype X] : (of X : Type u) = X := rfl
+
 /-- Underlying pointed type `(V, 0)` of an $\mathbb{F}_1$-vector space. -/
 @[expose] def toPointed (V : F1Vect.{u}) : Pointed.{u} := Pointed.of (0 : V)
+
 @[simp] lemma coe_toPointed (V : F1Vect.{u}) : (V.toPointed : Type u) = V := rfl
+
 @[simp] lemma toPointed_point (V : F1Vect.{u}) : V.toPointed.point = (0 : V) := rfl
+
 /-- The type `{v : V // v ≠ 0}` of basis (nonzero) elements of an $\mathbb{F}_1$-vector space. -/
 abbrev BasisElem (V : F1Vect.{u}) : Type u := { v : V // v ≠ 0 }
+
 /-- Finiteness of `V.BasisElem`, constructed via classical decidability on `V`. -/
 noncomputable instance instFintypeBasisElem (V : F1Vect.{u}) : Fintype V.BasisElem := by
   classical exact Subtype.fintype (fun v : V ↦ v ≠ 0)
+
 /-- The $\mathbb{F}_1$-dimension `|V \ {0}|` of `V`. -/
 @[expose] noncomputable def dim (V : F1Vect.{u}) : ℕ := Nat.card V.BasisElem
+
 /-- Unfolding lemma for `F1Vect.dim`. -/
 lemma dim_def (V : F1Vect.{u}) : V.dim = Nat.card { v : V // v ≠ 0 } := rfl
+
 /-- The cardinality of `V` equals `dim V + 1`. -/
 theorem dim_add_one_eq_card (V : F1Vect.{u}) : V.dim + 1 = Fintype.card V := by
   classical
   rw [dim_def, Nat.card_eq_fintype_card, Fintype.card_subtype_compl (fun v : V ↦ v = 0),
     Fintype.card_subtype_eq]
   have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨0⟩; omega
+
 /-- The $0$-dimensional $\mathbb{F}_1$-vector space `{0}` on `PUnit`. -/
 @[expose] def zeroSpace : F1Vect.{u} := ⟨PUnit.{u + 1}, PUnit.unit, inferInstance⟩
+
 /-- `zeroSpace` is inhabited, making `F1Vect` inhabited. -/
 instance instInhabited : Inhabited F1Vect.{u} := ⟨zeroSpace⟩
+
 /-- `zeroSpace` has a unique element. -/
 instance instUniqueZeroSpace : Unique zeroSpace.{u} := ⟨⟨0⟩, fun x ↦ PUnit.ext x 0⟩
+
 /-- The $\mathbb{F}_1$-dimension of `zeroSpace` is `0`. -/
 @[simp] theorem dim_zeroSpace : zeroSpace.{u}.dim = 0 := by
   have h := dim_add_one_eq_card zeroSpace.{u}
   have hc : Fintype.card zeroSpace.{u} = 1 := Fintype.card_unique; omega
+
 /-- The $1$-dimensional $\mathbb{F}_1$-vector space `Option PUnit` pointed at `none`. -/
 @[expose] def oneSpace : F1Vect.{u} := ⟨Option PUnit.{u + 1}, none, inferInstance⟩
+
 /-- The unique basis vector `some PUnit.unit` of `oneSpace`. -/
 @[expose] def oneGen : oneSpace.{u} := some PUnit.unit
+
 @[simp] lemma oneGen_ne_zero : (oneGen : oneSpace.{u}) ≠ 0 := Option.some_ne_none _
+
 /-- The $\mathbb{F}_1$-dimension of `oneSpace` is `1`. -/
 @[simp] theorem dim_oneSpace : oneSpace.{u}.dim = 1 := by
   have h := dim_add_one_eq_card oneSpace.{u}
@@ -141,25 +162,34 @@ namespace F1LinearMap
 instance instFunLike {V W : F1Vect.{u}} : FunLike (F1LinearMap V W) V W where
   coe := F1LinearMap.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 /-- `ZeroHomClass` instance on `F1LinearMap V W`. -/
 instance instZeroHomClass {V W : F1Vect.{u}} : ZeroHomClass (F1LinearMap V W) V W where
   map_zero f := f.map_zero'
+
 @[simp] lemma toFun_eq_coe {V W : F1Vect.{u}} (f : F1LinearMap V W) : f.toFun = f := rfl
+
 @[simp] lemma coe_mk {V W : F1Vect.{u}} (f : V → W) (h0 : f 0 = 0)
     (hinj : ∀ ⦃v₁ v₂ : V⦄, f v₁ ≠ 0 → f v₁ = f v₂ → v₁ = v₂) :
     ((⟨f, h0, hinj⟩ : F1LinearMap V W) : V → W) = f := rfl
+
 /-- An $\mathbb{F}_1$-linear map sends `0` to `0`. -/
 @[simp] theorem map_zero {V W : F1Vect.{u}} (f : F1LinearMap V W) : f 0 = 0 := f.map_zero'
+
 /-- An $\mathbb{F}_1$-linear map is injective on `{v | f v ≠ 0}`. -/
 theorem inj_on_support {V W : F1Vect.{u}} (f : F1LinearMap V W) {v₁ v₂ : V}
     (hv : f v₁ ≠ 0) (heq : f v₁ = f v₂) : v₁ = v₂ := f.inj_on_support' hv heq
+
 /-- Underlying pointed morphism of an $\mathbb{F}_1$-linear map. -/
 @[expose] def toPointedHom {V W : F1Vect.{u}} (f : F1LinearMap V W) : V.toPointed ⟶ W.toPointed :=
   ⟨f, f.map_zero'⟩
+
 @[simp] lemma toPointedHom_toFun {V W : F1Vect.{u}} (f : F1LinearMap V W) :
     f.toPointedHom.toFun = f := rfl
+
 /-- The identity $\mathbb{F}_1$-linear map on `V`. -/
 @[expose] def id (V : F1Vect.{u}) : F1LinearMap V V := ⟨fun v ↦ v, rfl, fun _ _ _ h ↦ h⟩
+
 /-- Composition of $\mathbb{F}_1$-linear maps `f : U → V` and `g : V → W`. -/
 @[expose]
 def comp {U V W : F1Vect.{u}} (f : F1LinearMap U V) (g : F1LinearMap V W) : F1LinearMap U W where
@@ -167,50 +197,67 @@ def comp {U V W : F1Vect.{u}} (f : F1LinearMap U V) (g : F1LinearMap V W) : F1Li
   map_zero' := by simp
   inj_on_support' _ _ hne heq :=
     f.inj_on_support (fun h0 ↦ hne (by simp [h0])) (g.inj_on_support hne heq)
+
 /-- The zero $\mathbb{F}_1$-linear map sending every element of `V` to `0 : W`. -/
 @[expose]
 def zero (V W : F1Vect.{u}) : F1LinearMap V W := ⟨fun _ ↦ 0, rfl, fun _ _ hne _ ↦ (hne rfl).elim⟩
+
 /-- `Zero` instance on `F1LinearMap V W`. -/
 instance instZero {V W : F1Vect.{u}} : Zero (F1LinearMap V W) := ⟨zero V W⟩
+
 /-- `Inhabited` instance on `F1LinearMap V W`. -/
 instance instInhabited {V W : F1Vect.{u}} : Inhabited (F1LinearMap V W) := ⟨0⟩
+
 /-- Since `V` and `W` are finite, `F1LinearMap V W` is finite. -/
 noncomputable instance instFintype {V W : F1Vect.{u}} : Fintype (F1LinearMap V W) := by
   classical exact Fintype.ofInjective (fun f : F1LinearMap V W ↦ (f : V → W)) DFunLike.coe_injective
+
 /-- Category instance on `F1Vect` with morphisms `F1LinearMap`. -/
 instance instCategoryF1Vect : LargeCategory F1Vect.{u} where
   Hom := F1LinearMap
   id := id
   comp f g := comp f g
+
 /-- `FunLike` instance on categorical morphisms `V ⟶ W` in `F1Vect`. -/
 instance instFunLikeHom {V W : F1Vect.{u}} : FunLike (V ⟶ W) V W := F1LinearMap.instFunLike
+
 /-- `ZeroHomClass` instance on categorical morphisms `V ⟶ W` in `F1Vect`. -/
 instance instZeroHomClassHom {V W : F1Vect.{u}} : ZeroHomClass (V ⟶ W) V W :=
   F1LinearMap.instZeroHomClass
+
 /-- `Fintype` instance on categorical morphisms `V ⟶ W` in `F1Vect`. -/
 noncomputable instance instFintypeHom {V W : F1Vect.{u}} : Fintype (V ⟶ W) :=
   F1LinearMap.instFintype
+
 @[ext] lemma hom_ext {V W : F1Vect.{u}} {f g : V ⟶ W} (h : ∀ v : V, f v = g v) : f = g :=
   DFunLike.ext f g h
+
 @[simp] lemma id_apply (V : F1Vect.{u}) (v : V) : (𝟙 V : V ⟶ V) v = v := rfl
+
 @[simp] lemma comp_apply {U V W : F1Vect.{u}} (f : U ⟶ V) (g : V ⟶ W) (u : U) :
     (f ≫ g) u = g (f u) := rfl
+
 /-- `HasZeroMorphisms` instance on `F1Vect`. -/
 instance instHasZeroMorphismsF1Vect : HasZeroMorphisms F1Vect.{u} where
   zero X Y := ⟨zero X Y⟩
   comp_zero _ _ := rfl
   zero_comp _ _ _ f := hom_ext fun _ ↦ f.map_zero
+
 @[simp] lemma zero_apply (V W : F1Vect.{u}) (v : V) : (0 : V ⟶ W) v = 0 := rfl
+
 /-- Construct an isomorphism in `F1Vect` from a pointed bijection `e : V ≃ W`. -/
 @[expose] def isoOfEquiv {V W : F1Vect.{u}} (e : V ≃ W) (h0 : e 0 = 0) : V ≅ W where
   hom := ⟨e, h0, fun _ _ _ heq ↦ e.injective heq⟩
   inv := ⟨e.symm, e.symm_apply_eq.mpr h0.symm, fun _ _ _ heq ↦ e.symm.injective heq⟩
   hom_inv_id := by ext v; exact e.symm_apply_apply v
   inv_hom_id := by ext w; exact e.apply_symm_apply w
+
 @[simp] lemma isoOfEquiv_hom_apply {V W : F1Vect.{u}} (e : V ≃ W) (h0 : e 0 = 0) (v : V) :
     (isoOfEquiv e h0).hom v = e v := rfl
+
 @[simp] lemma isoOfEquiv_inv_apply {V W : F1Vect.{u}} (e : V ≃ W) (h0 : e 0 = 0) (w : W) :
     (isoOfEquiv e h0).inv w = e.symm w := rfl
+
 /-- Every isomorphism in `F1Vect` has a bijective underlying map. -/
 theorem bijective_of_isIso {V W : F1Vect.{u}} (f : V ⟶ W) [IsIso f] : Function.Bijective f := by
   refine ⟨fun v₁ v₂ h ↦ ?_, fun w ↦ ⟨inv f w, ?_⟩⟩
@@ -218,15 +265,18 @@ theorem bijective_of_isIso {V W : F1Vect.{u}} (f : V ⟶ W) [IsIso f] : Function
     have h₂ := congrArg (fun g : V ⟶ V ↦ g v₂) (IsIso.hom_inv_id f)
     simp only [comp_apply, id_apply] at h₁ h₂; rw [← h₁, ← h₂, h]
   · simpa only [comp_apply, id_apply] using congrArg (fun g : W ⟶ W ↦ g w) (IsIso.inv_hom_id f)
+
 /-- An $\mathbb{F}_1$-linear map is an isomorphism iff its underlying function is bijective. -/
 theorem isIso_iff_bijective {V W : F1Vect.{u}} (f : V ⟶ W) : IsIso f ↔ Function.Bijective f :=
   ⟨fun _ ↦ bijective_of_isIso f, fun hbij ↦
     let iso := isoOfEquiv (Equiv.ofBijective f hbij) f.map_zero
     ⟨⟨iso.inv, iso.hom_inv_id, iso.inv_hom_id⟩⟩⟩
+
 /-- Isomorphic $\mathbb{F}_1$-vector spaces have equal dimension. -/
 theorem dim_eq_of_iso {V W : F1Vect.{u}} (e : V ≅ W) : V.dim = W.dim := by
   have hcard := Fintype.card_congr (Equiv.ofBijective e.hom (bijective_of_isIso e.hom))
   have hV := V.dim_add_one_eq_card; have hW := W.dim_add_one_eq_card; omega
+
 /-- Pointed morphism `oneSpace ⟶ V` sending the generator `oneGen` to `v`. -/
 @[expose] def fromOneSpace {V : F1Vect.{u}} (v : V) : F1Vect.oneSpace.{u} ⟶ V where
   toFun o := Option.elim o 0 (fun _ ↦ v)
@@ -235,8 +285,10 @@ theorem dim_eq_of_iso {V W : F1Vect.{u}} (e : V ≅ W) : V.dim = W.dim := by
     | none, _, hne, _ => (hne rfl).elim
     | some _, none, hne, heq => (hne heq).elim
     | some ⟨⟩, some ⟨⟩, _, _ => rfl
+
 @[simp] lemma fromOneSpace_oneGen {V : F1Vect.{u}} (v : V) :
     fromOneSpace v F1Vect.oneGen = v := rfl
+
 /-- A morphism `f : V ⟶ W` in `F1Vect` is a monomorphism if and only if `f` is injective. -/
 theorem mono_iff_injective {V W : F1Vect.{u}} (f : V ⟶ W) : Mono f ↔ Function.Injective f := by
   refine ⟨fun _ v₁ v₂ heq ↦ ?_, fun hinj ↦ ⟨fun g₁ g₂ h ↦ hom_ext fun z ↦ hinj ?_⟩⟩
@@ -244,6 +296,7 @@ theorem mono_iff_injective {V W : F1Vect.{u}} (f : V ⟶ W) : Mono f ↔ Functio
       ext (_ | ⟨⟨⟩⟩); exacts [f.map_zero.trans f.map_zero.symm, heq]
     exact congrArg (fun φ : F1Vect.oneSpace.{u} ⟶ V ↦ φ F1Vect.oneGen) ((cancel_mono f).mp hg)
   · exact congrArg (fun φ ↦ φ z) h
+
 /-- A morphism `f : V ⟶ W` in `F1Vect` is an epimorphism if and only if `f` is surjective. -/
 theorem epi_iff_surjective {V W : F1Vect.{u}} (f : V ⟶ W) : Epi f ↔ Function.Surjective f := by
   classical
@@ -278,35 +331,49 @@ namespace F1Subspace
 instance instSetLike (V : F1Vect.{u}) : SetLike (F1Subspace V) V where
   coe := F1Subspace.carrier
   coe_injective S T h := by cases S; cases T; congr
+
 @[simp] lemma zero_mem {V : F1Vect.{u}} (S : F1Subspace V) : (0 : V) ∈ S := S.zero_mem'
+
 /-- Zero subspace `{0}` of `V`. -/
 instance instBot (V : F1Vect.{u}) : Bot (F1Subspace V) := ⟨⟨{0}, Set.mem_singleton 0⟩⟩
+
 /-- Full subspace `V` of `V`. -/
 instance instTop (V : F1Vect.{u}) : Top (F1Subspace V) := ⟨⟨Set.univ, Set.mem_univ 0⟩⟩
+
 /-- `Inhabited` instance on `F1Subspace V` via `⊥`. -/
 instance instInhabited (V : F1Vect.{u}) : Inhabited (F1Subspace V) := ⟨⊥⟩
+
 @[simp] lemma mem_bot {V : F1Vect.{u}} {v : V} : v ∈ (⊥ : F1Subspace V) ↔ v = 0 :=
   Set.mem_singleton_iff
+
 @[simp] lemma mem_top {V : F1Vect.{u}} (v : V) : v ∈ (⊤ : F1Subspace V) := Set.mem_univ v
+
 /-- Underlying $\mathbb{F}_1$-vector space of a subspace `S : F1Subspace V`. -/
 @[expose] noncomputable def toF1Vect {V : F1Vect.{u}} (S : F1Subspace V) : F1Vect.{u} :=
   ⟨{ v : V // v ∈ S }, ⟨0, S.zero_mem⟩, by classical exact Subtype.fintype (· ∈ S)⟩
+
 @[simp] lemma val_zero_toF1Vect {V : F1Vect.{u}} (S : F1Subspace V) :
     (0 : S.toF1Vect).1 = (0 : V) := rfl
+
 /-- Canonical inclusion morphism `S.toF1Vect ⟶ V`. -/
 @[expose] noncomputable def subtype {V : F1Vect.{u}} (S : F1Subspace V) : S.toF1Vect ⟶ V :=
   ⟨Subtype.val, rfl, fun _ _ _ h ↦ Subtype.ext h⟩
+
 @[simp] lemma subtype_apply {V : F1Vect.{u}} (S : F1Subspace V) (x : S.toF1Vect) :
     S.subtype x = x.1 := rfl
+
 /-- Subspace inclusion `S.subtype` is a monomorphism. -/
 instance instMonoSubtype {V : F1Vect.{u}} (S : F1Subspace V) : Mono S.subtype :=
   (F1LinearMap.mono_iff_injective S.subtype).mpr Subtype.val_injective
+
 /-- Quotient $\mathbb{F}_1$-vector space `V / S = (V \ S) ∪ {0}` pointed at `0`. -/
 @[expose] noncomputable def quotient {V : F1Vect.{u}} (S : F1Subspace V) : F1Vect.{u} :=
   ⟨{ v : V // v = 0 ∨ v ∉ S }, ⟨0, .inl rfl⟩,
     by classical exact Subtype.fintype (fun v : V ↦ v = 0 ∨ v ∉ S)⟩
+
 @[simp] lemma val_zero_quotient {V : F1Vect.{u}} (S : F1Subspace V) :
     (0 : S.quotient).1 = (0 : V) := rfl
+
 /-- Canonical quotient projection `mkQ : V ⟶ S.quotient` collapsing `S` to `0`. -/
 @[expose] noncomputable def mkQ {V : F1Vect.{u}} (S : F1Subspace V) : V ⟶ S.quotient where
   toFun v := by classical exact if hv : v ∈ S then (⟨0, .inl rfl⟩ : S.quotient) else ⟨v, .inr hv⟩
@@ -321,37 +388,48 @@ instance instMonoSubtype {V : F1Vect.{u}} (S : F1Subspace V) : Mono S.subtype :=
     rw [dite_eq_right_of_eq_false (eq_false hv₁)] at hne heq
     by_cases hv₂ : v₂ ∈ S; · rw [dite_eq_left_of_eq_true (eq_true hv₂)] at heq; exact (hne heq).elim
     rw [dite_eq_right_of_eq_false (eq_false hv₂)] at heq; exact Subtype.ext_iff.mp heq
+
 @[simp] lemma mkQ_apply_of_mem {V : F1Vect.{u}} (S : F1Subspace V) {v : V} (hv : v ∈ S) :
     S.mkQ v = 0 := by classical dsimp [mkQ]; exact dite_eq_left_of_eq_true (eq_true hv)
+
 @[simp] lemma mkQ_val_of_not_mem {V : F1Vect.{u}} (S : F1Subspace V) {v : V} (hv : v ∉ S) :
     (S.mkQ v).1 = v := by
   classical
   have hmk : S.mkQ v = (⟨v, .inr hv⟩ : S.quotient) := by
     dsimp [mkQ]; exact dite_eq_right_of_eq_false (eq_false hv)
   rw [hmk]
+
 lemma mkQ_eq_zero_iff {V : F1Vect.{u}} (S : F1Subspace V) (v : V) : S.mkQ v = 0 ↔ v ∈ S := by
   by_cases hv : v ∈ S; · simp [hv]
   refine ⟨fun h ↦ ?_, fun h ↦ (hv h).elim⟩; have hval := congrArg Subtype.val h
   rw [mkQ_val_of_not_mem S hv, val_zero_quotient] at hval; exact (hv (hval ▸ S.zero_mem)).elim
+
 /-- Quotient map `S.mkQ` is surjective, hence an epimorphism in `F1Vect`. -/
 theorem surjective_mkQ {V : F1Vect.{u}} (S : F1Subspace V) : Function.Surjective S.mkQ := by
   rintro ⟨v, rfl | hv⟩; exacts [⟨0, S.mkQ.map_zero⟩, ⟨v, Subtype.ext (mkQ_val_of_not_mem S hv)⟩]
+
 /-- `Epi` instance on `S.mkQ`. -/
 instance instEpiMkQ {V : F1Vect.{u}} (S : F1Subspace V) : Epi S.mkQ :=
   (F1LinearMap.epi_iff_surjective S.mkQ).mpr (surjective_mkQ S)
+
 @[simp] theorem subtype_comp_mkQ {V : F1Vect.{u}} (S : F1Subspace V) : S.subtype ≫ S.mkQ = 0 := by
   ext x; exact mkQ_apply_of_mem S x.2
 end F1Subspace
 namespace F1LinearMap
 /-- Kernel subspace `ker f = f⁻¹({0})` of an $\mathbb{F}_1$-linear map `f : V ⟶ W`. -/
 @[expose] def ker {V W : F1Vect.{u}} (f : V ⟶ W) : F1Subspace V := ⟨{ v : V | f v = 0 }, f.map_zero⟩
+
 @[simp] lemma mem_ker {V W : F1Vect.{u}} (f : V ⟶ W) {v : V} : v ∈ ker f ↔ f v = 0 := Iff.rfl
+
 /-- Image subspace `range f = Im(f)` of an $\mathbb{F}_1$-linear map `f : V ⟶ W`. -/
 @[expose] def range {V W : F1Vect.{u}} (f : V ⟶ W) : F1Subspace W := ⟨Set.range f, ⟨0, f.map_zero⟩⟩
+
 @[simp] lemma mem_range {V W : F1Vect.{u}} (f : V ⟶ W) {w : W} :
     w ∈ range f ↔ ∃ v : V, f v = w := Iff.rfl
+
 /-- Cokernel space `coker f = W / Im(f)` of `f : V ⟶ W`. -/
 noncomputable abbrev coker {V W : F1Vect.{u}} (f : V ⟶ W) : F1Vect.{u} := (range f).quotient
+
 /-- Canonical isomorphism `V / ker(f) ≅ Im(f)` induced by an $\mathbb{F}_1$-linear map `f`. -/
 @[expose] noncomputable def factorIso {V W : F1Vect.{u}} (f : V ⟶ W) :
     (ker f).quotient ≅ (range f).toF1Vect := by
@@ -364,8 +442,10 @@ noncomputable abbrev coker {V W : F1Vect.{u}} (f : V ⟶ W) : F1Vect.{u} := (ran
       Subtype.ext (f.inj_on_support hv₁ (Subtype.ext_iff.mp h))]
   · rintro ⟨_, ⟨v, rfl⟩⟩; by_cases hv : f v = 0
     exacts [⟨0, Subtype.ext (f.map_zero.trans hv.symm)⟩, ⟨⟨v, .inr hv⟩, rfl⟩]
+
 @[simp] lemma factorIso_hom_val {V W : F1Vect.{u}} (f : V ⟶ W) (q : (ker f).quotient) :
     ((factorIso f).hom q).1 = f q.1 := rfl
+
 /-- Canonical factorization `f = (ker f).mkQ ≫ (factorIso f).hom ≫ (range f).subtype`. -/
 theorem mkQ_comp_factorIso_comp_subtype {V W : F1Vect.{u}} (f : V ⟶ W) :
     (ker f).mkQ ≫ (factorIso f).hom ≫ (range f).subtype = f := by
@@ -380,6 +460,7 @@ namespace F1Vect
 (`Option (V.BasisElem ⊕ W.BasisElem)`). -/
 @[expose] noncomputable def directSum (V W : F1Vect.{u}) : F1Vect.{u} :=
   ⟨Option (V.BasisElem ⊕ W.BasisElem), none, inferInstance⟩
+
 /-- Left inclusion `inl : V ⟶ directSum V W`. -/
 @[expose] noncomputable def inl (V W : F1Vect.{u}) : V ⟶ directSum V W where
   toFun v := by classical exact if hv : v = 0 then (none : directSum V W) else some (.inl ⟨v, hv⟩)
@@ -395,6 +476,7 @@ namespace F1Vect
       exact (Option.some_ne_none _ heq).elim
     · rw [dite_eq_right_of_eq_false (eq_false hv₁), dite_eq_right_of_eq_false (eq_false hv₂)] at heq
       injection heq with hs; injection hs with hsub; exact congrArg Subtype.val hsub
+
 /-- Right inclusion `inr : W ⟶ directSum V W`. -/
 @[expose] noncomputable def inr (V W : F1Vect.{u}) : W ⟶ directSum V W where
   toFun w := by classical exact if hw : w = 0 then (none : directSum V W) else some (.inr ⟨w, hw⟩)
@@ -410,6 +492,7 @@ namespace F1Vect
       exact (Option.some_ne_none _ heq).elim
     · rw [dite_eq_right_of_eq_false (eq_false hw₁), dite_eq_right_of_eq_false (eq_false hw₂)] at heq
       injection heq with hs; injection hs with hsub; exact congrArg Subtype.val hsub
+
 /-- Left projection `fst : directSum V W ⟶ V`. -/
 @[expose] noncomputable def fst (V W : F1Vect.{u}) : directSum V W ⟶ V where
   toFun | none => 0 | some (.inl v) => v.1 | some (.inr _) => 0
@@ -418,6 +501,7 @@ namespace F1Vect
     | none, _, hne, _ | some (.inr _), _, hne, _ => (hne rfl).elim
     | some (.inl _), none, hne, heq | some (.inl _), some (.inr _), hne, heq => (hne heq).elim
     | some (.inl _), some (.inl _), _, heq => congrArg (some ∘ Sum.inl) (Subtype.ext heq)
+
 /-- Right projection `snd : directSum V W ⟶ W`. -/
 @[expose] noncomputable def snd (V W : F1Vect.{u}) : directSum V W ⟶ W where
   toFun | none => 0 | some (.inl _) => 0 | some (.inr w) => w.1
@@ -426,24 +510,31 @@ namespace F1Vect
     | none, _, hne, _ | some (.inl _), _, hne, _ => (hne rfl).elim
     | some (.inr _), none, hne, heq | some (.inr _), some (.inl _), hne, heq => (hne heq).elim
     | some (.inr _), some (.inr _), _, heq => congrArg (some ∘ Sum.inr) (Subtype.ext heq)
+
 lemma inl_of_ne_zero (V W : F1Vect.{u}) {v : V} (hv : v ≠ 0) :
     inl V W v = some (.inl ⟨v, hv⟩) := by
   classical dsimp [inl]; exact dite_eq_right_of_eq_false (eq_false hv)
+
 lemma inr_of_ne_zero (V W : F1Vect.{u}) {w : W} (hw : w ≠ 0) :
     inr V W w = some (.inr ⟨w, hw⟩) := by
   classical dsimp [inr]; exact dite_eq_right_of_eq_false (eq_false hw)
+
 @[simp] lemma inl_comp_fst (V W : F1Vect.{u}) : inl V W ≫ fst V W = 𝟙 V := by
   ext v; by_cases hv : v = 0; · subst hv; exact (inl V W ≫ fst V W).map_zero
   change fst V W (inl V W v) = v; rw [inl_of_ne_zero V W hv]; rfl
+
 @[simp] lemma inl_comp_snd (V W : F1Vect.{u}) : inl V W ≫ snd V W = 0 := by
   ext v; by_cases hv : v = 0; · subst hv; exact (inl V W ≫ snd V W).map_zero
   change snd V W (inl V W v) = 0; rw [inl_of_ne_zero V W hv]; rfl
+
 @[simp] lemma inr_comp_fst (V W : F1Vect.{u}) : inr V W ≫ fst V W = 0 := by
   ext w; by_cases hw : w = 0; · subst hw; exact (inr V W ≫ fst V W).map_zero
   change fst V W (inr V W w) = 0; rw [inr_of_ne_zero V W hw]; rfl
+
 @[simp] lemma inr_comp_snd (V W : F1Vect.{u}) : inr V W ≫ snd V W = 𝟙 W := by
   ext w; by_cases hw : w = 0; · subst hw; exact (inr V W ≫ snd V W).map_zero
   change snd V W (inr V W w) = w; rw [inr_of_ne_zero V W hw]; rfl
+
 /-- Dimension of a direct sum is the sum of dimensions: `dim (directSum V W) = dim V + dim W`. -/
 @[simp] theorem dim_directSum (V W : F1Vect.{u}) : (directSum V W).dim = V.dim + W.dim := by
   classical
@@ -453,23 +544,30 @@ lemma inr_of_ne_zero (V W : F1Vect.{u}) {w : W} (hw : w ≠ 0) :
     change Fintype.card (Option (V.BasisElem ⊕ W.BasisElem)) = _
     simp [Fintype.card_option, Fintype.card_sum]
   omega
+
 /-- Tensor product `V ⊗ W` of two $\mathbb{F}_1$-vector spaces
 (`Option (V.BasisElem × W.BasisElem)`). -/
 @[expose] noncomputable def tensor (V W : F1Vect.{u}) : F1Vect.{u} :=
   ⟨Option (V.BasisElem × W.BasisElem), none, inferInstance⟩
+
 /-- Elementary tensor `tmul v w : tensor V W` (`v ⊗ w`), equal to `0` iff `v = 0` or `w = 0`. -/
 @[expose] noncomputable def tmul {V W : F1Vect.{u}} (v : V) (w : W) : tensor V W := by
   classical exact if h : v ≠ 0 ∧ w ≠ 0 then some (⟨v, h.1⟩, ⟨w, h.2⟩) else 0
+
 @[simp] lemma tmul_zero_left {V W : F1Vect.{u}} (w : W) : tmul (0 : V) w = 0 := by simp [tmul]
+
 @[simp] lemma tmul_zero_right {V W : F1Vect.{u}} (v : V) : tmul v (0 : W) = 0 := by simp [tmul]
+
 lemma tmul_of_ne_zero {V W : F1Vect.{u}} {v : V} {w : W} (hv : v ≠ 0) (hw : w ≠ 0) :
     tmul v w = some (⟨v, hv⟩, ⟨w, hw⟩) := by
   classical dsimp [tmul]; exact dite_eq_left_of_eq_true (eq_true ⟨hv, hw⟩)
+
 @[simp] lemma tmul_eq_zero_iff {V W : F1Vect.{u}} {v : V} {w : W} :
     tmul v w = 0 ↔ v = 0 ∨ w = 0 := by
   by_cases hv : v = 0; · simp [hv]
   by_cases hw : w = 0; · simp [hw]
   simp only [tmul_of_ne_zero hv hw, hv, hw, or_self, iff_false]; exact Option.some_ne_none _
+
 /-- Tensor product of two $\mathbb{F}_1$-linear maps `f : V₁ ⟶ W₁` and `g : V₂ ⟶ W₂`. -/
 @[expose] noncomputable def tensorMap {V₁ W₁ V₂ W₂ : F1Vect.{u}} (f : V₁ ⟶ W₁) (g : V₂ ⟶ W₂) :
     tensor V₁ V₂ ⟶ tensor W₁ W₂ where
@@ -486,30 +584,37 @@ lemma tmul_of_ne_zero {V W : F1Vect.{u}} {v : V} {w : W} (hv : v ≠ 0) (hw : w 
       have hv := Subtype.ext (f.inj_on_support h1.1 (congrArg (fun p ↦ p.1.1) hpair))
       have hw := Subtype.ext (g.inj_on_support h1.2 (congrArg (fun p ↦ p.2.1) hpair))
       subst hv hw; rfl
+
 @[simp] lemma tensorMap_tmul {V₁ W₁ V₂ W₂ : F1Vect.{u}} (f : V₁ ⟶ W₁) (g : V₂ ⟶ W₂)
     (v : V₁) (w : V₂) : tensorMap f g (tmul v w) = tmul (f v) (g w) := by
   by_cases hv : v = 0; · subst hv; simp
   by_cases hw : w = 0; · subst hw; simp
   rw [tmul_of_ne_zero hv hw]; rfl
+
 @[simp] lemma tensorMap_id (V W : F1Vect.{u}) : tensorMap (𝟙 V) (𝟙 W) = 𝟙 (tensor V W) := by
   ext (_ | ⟨v, w⟩); exacts [rfl, tmul_of_ne_zero v.2 w.2]
+
 @[simp] lemma tensorMap_comp {U₁ V₁ W₁ U₂ V₂ W₂ : F1Vect.{u}}
     (f₁ : U₁ ⟶ V₁) (g₁ : V₁ ⟶ W₁) (f₂ : U₂ ⟶ V₂) (g₂ : V₂ ⟶ W₂) :
     tensorMap (f₁ ≫ g₁) (f₂ ≫ g₂) = tensorMap f₁ f₂ ≫ tensorMap g₁ g₂ := by
   ext (_ | ⟨u₁, u₂⟩); exacts [rfl, (tensorMap_tmul g₁ g₂ (f₁ u₁.1) (f₂ u₂.1)).symm]
+
 /-- Symmetry braiding isomorphism `tensor V W ≅ tensor W V` swapping the two tensor factors. -/
 @[expose] noncomputable def braiding (V W : F1Vect.{u}) : tensor V W ≅ tensor W V :=
   F1LinearMap.isoOfEquiv (Equiv.optionCongr (Equiv.prodComm V.BasisElem W.BasisElem)) rfl
+
 @[simp] lemma braiding_hom_tmul (V W : F1Vect.{u}) (v : V) (w : W) :
     (braiding V W).hom (tmul v w) = tmul w v := by
   by_cases hv : v = 0; · subst hv; simp
   by_cases hw : w = 0; · subst hw; simp
   rw [tmul_of_ne_zero hv hw, tmul_of_ne_zero hw hv]; rfl
+
 @[simp] lemma braiding_inv_tmul (V W : F1Vect.{u}) (w : W) (v : V) :
     (braiding V W).inv (tmul w v) = tmul v w := by
   by_cases hv : v = 0; · subst hv; simp
   by_cases hw : w = 0; · subst hw; simp
   rw [tmul_of_ne_zero hw hv, tmul_of_ne_zero hv hw]; rfl
+
 /-- Dimension of a tensor product is the product of dimensions:
 `dim (tensor V W) = dim V * dim W`. -/
 @[simp] theorem dim_tensor (V W : F1Vect.{u}) : (tensor V W).dim = V.dim * W.dim := by
@@ -520,6 +625,7 @@ lemma tmul_of_ne_zero {V W : F1Vect.{u}} {v : V} {w : W} (hv : v ≠ 0) (hw : w 
     change Fintype.card (Option (V.BasisElem × W.BasisElem)) = _
     simp [Fintype.card_option, Fintype.card_prod]
   omega
+
 /-- Pointed equivalence `(tensor V W).toPointed ≃ Pointed.smash V.toPointed W.toPointed`
 identifying the $\mathbb{F}_1$-tensor product with the smash product of pointed types. -/
 @[expose] noncomputable def tensorEquivSmash (V W : F1Vect.{u}) :
@@ -554,8 +660,10 @@ identifying the $\mathbb{F}_1$-tensor product with the smash product of pointed 
           · rw [hw, tmul_zero_right]
             exact (Pointed.smash.mk_point_right (X := V.toPointed) (Y := W.toPointed) v').symm
           · rw [tmul_of_ne_zero hv hw] }
+
 lemma tensorEquivSmash_zero (V W : F1Vect.{u}) :
     tensorEquivSmash V W (0 : tensor V W) = (Pointed.smash V.toPointed W.toPointed).point := rfl
+
 lemma tensorEquivSmash_tmul (V W : F1Vect.{u}) (v : V) (w : W) :
     tensorEquivSmash V W (tmul v w) =
       Pointed.smash.mk (X := V.toPointed) (Y := W.toPointed) v w := by
@@ -578,6 +686,7 @@ with `f v = w` if `w ∈ range f`, and sending all other elements to `0`. -/
     classical dsimp at hne heq; split_ifs at hne heq with hw₁ hw₂
     exacts [by rw [← hw₁.2.choose_spec, ← hw₂.2.choose_spec, heq], (hne heq).elim,
       (hne rfl).elim, (hne rfl).elim]
+
 /-- If `f v = w` and `w ≠ 0`, then `dualMap f w = v`. -/
 theorem dualMap_apply_eq {V W : F1Vect.{u}} (f : V ⟶ W) {v : V} {w : W}
     (hfw : f v = w) (hw : w ≠ 0) : dualMap f w = v := by
@@ -586,15 +695,18 @@ theorem dualMap_apply_eq {V W : F1Vect.{u}} (f : V ⟶ W) {v : V} {w : W}
   change (if h : w ≠ 0 ∧ ∃ u : V, f u = w then h.2.choose else 0) = v
   rw [dite_eq_left_of_eq_true (eq_true hex)]
   exact f.inj_on_support (hex.2.choose_spec.symm ▸ hw) (hex.2.choose_spec.trans hfw.symm)
+
 /-- Simplification of `dualMap f (f v)` when `f v ≠ 0`. -/
 @[simp] theorem dualMap_apply_self {V W : F1Vect.{u}} (f : V ⟶ W) {v : V} (hv : f v ≠ 0) :
     dualMap f (f v) = v := dualMap_apply_eq f rfl hv
+
 /-- If `w ∉ range f`, then `dualMap f w = 0`. -/
 @[simp] theorem dualMap_apply_of_not_mem_range {V W : F1Vect.{u}} (f : V ⟶ W) {w : W}
     (hw : w ∉ range f) : dualMap f w = 0 := by
   classical
   change (if h : w ≠ 0 ∧ ∃ u : V, f u = w then h.2.choose else 0) = 0
   exact dite_eq_right_iff.mpr fun h ↦ (hw h.2).elim
+
 /-- Double transpose is the identity: `(f^t)^t = f`. -/
 @[simp] theorem dualMap_dualMap {V W : F1Vect.{u}} (f : V ⟶ W) : dualMap (dualMap f) = f := by
   ext v; by_cases hv : v = 0; · subst hv; simp
@@ -606,12 +718,15 @@ theorem dualMap_apply_eq {V W : F1Vect.{u}} (f : V ⟶ W) {v : V} {w : W}
       exact hw0 ((by rw [← dualMap_apply_eq f rfl hw0, hw] : u = v) ▸ hfv)
     · exact hv (by rw [← hw, dualMap_apply_of_not_mem_range f hwr])
   · exact dualMap_apply_eq (dualMap f) (dualMap_apply_eq f rfl hfv) hv
+
 @[simp] theorem dualMap_id (V : F1Vect.{u}) : dualMap (𝟙 V) = 𝟙 V := by
   ext v; by_cases hv : v = 0; · subst hv; simp
   exact dualMap_apply_eq (𝟙 V) rfl hv
+
 @[simp] theorem dualMap_zero (V W : F1Vect.{u}) : dualMap (0 : V ⟶ W) = 0 := by
   ext w; by_cases hw : w = 0; · subst hw; simp
   exact dualMap_apply_of_not_mem_range (0 : V ⟶ W) fun ⟨_, hv⟩ ↦ hw hv.symm
+
 /-- Contravariance of dual maps: `(f ≫ g)^t = g^t ≫ f^t`. -/
 @[simp] theorem dualMap_comp {U V W : F1Vect.{u}} (f : U ⟶ V) (g : V ⟶ W) :
     dualMap (f ≫ g) = dualMap g ≫ dualMap f := by
@@ -637,6 +752,7 @@ morphisms. -/
   map f := F1LinearMap.dualMap f.unop
   map_id V := F1LinearMap.dualMap_id (unop V)
   map_comp f g := F1LinearMap.dualMap_comp g.unop f.unop
+
 /-- Contravariant self-equivalence `F1Vectᵒᵖ ≌ F1Vect` induced by `dualMap`. -/
 @[expose] noncomputable def dualEquiv : F1Vect.{u}ᵒᵖ ≌ F1Vect.{u} where
   functor := dualFunctor
@@ -650,6 +766,7 @@ private def oneSpaceHomEquiv (V : F1Vect.{u}) : (F1Vect.oneSpace.{u} ⟶ V) ≃ 
   invFun := F1LinearMap.fromOneSpace
   left_inv f := by ext (_ | ⟨⟨⟩⟩); exacts [f.map_zero.symm, rfl]
   right_inv _ := rfl
+
 private lemma card_hom_twoSpace (V : F1Vect.{u}) :
     Fintype.card (F1Vect.directSum F1Vect.oneSpace.{u} F1Vect.oneSpace.{u} ⟶ V) =
       1 + 2 * V.dim + V.dim * (V.dim - 1) := by
@@ -699,6 +816,7 @@ private lemma card_hom_twoSpace (V : F1Vect.{u}) :
   rw [hdim] at hsum
   have halg : (d + 1 + 1) * (d + 1 + 1) = (1 + 2 * (d + 1) + (d + 1) * d) + (d + 1) := by ring
   change Fintype.card GoodPair = 1 + 2 * (d + 1) + (d + 1) * d; omega
+
 /-- `F1Vect` does not admit all categorical binary products. -/
 theorem not_hasBinaryProducts_F1Vect : ¬ HasBinaryProducts F1Vect.{u} := by
   classical
@@ -725,6 +843,7 @@ theorem not_hasBinaryProducts_F1Vect : ¬ HasBinaryProducts F1Vect.{u} := by
     rw [Fintype.card_congr (prodEquiv X), Fintype.card_prod, hXL]
   have hXP_direct : Fintype.card (X ⟶ P) = 13 := by rw [card_hom_twoSpace P, hPdim]
   omega
+
 /-- `F1Vect` does not admit all categorical binary coproducts. -/
 theorem not_hasBinaryCoproducts_F1Vect : ¬ HasBinaryCoproducts F1Vect.{u} := fun _ ↦
   have : HasProductsOfShape WalkingPair F1Vect.{u}ᵒᵖ := inferInstance
@@ -735,34 +854,42 @@ section ScalarExtension
 variable (K : Type v) [Field K]
 /-- Scalar extension $V^K = V \otimes_{\mathbb{F}_1} K$ of `V` (`V.BasisElem →₀ K`). -/
 abbrev scalarExtSpace (V : F1Vect.{u}) : Type (max u v) := V.BasisElem →₀ K
+
 /-- Canonical `K`-basis `Finsupp.basisSingleOne` of `scalarExtSpace K V` on `V.BasisElem`. -/
 @[expose] noncomputable def scalarExtBasis (V : F1Vect.{u}) :
     Module.Basis V.BasisElem K (scalarExtSpace K V) := Finsupp.basisSingleOne
+
 @[simp] lemma scalarExtBasis_apply (V : F1Vect.{u}) (b : V.BasisElem) :
     scalarExtBasis K V b = Finsupp.single b 1 := rfl
+
 /-- `FiniteDimensional K` instance on `scalarExtSpace K V`. -/
 noncomputable instance instFiniteDimensionalScalarExtSpace (V : F1Vect.{u}) :
     FiniteDimensional K (scalarExtSpace K V) := Module.Finite.of_basis (scalarExtBasis K V)
+
 /-- Scalar extension preserves dimension: `finrank K (scalarExtSpace K V) = V.dim`. -/
 theorem finrank_scalarExtSpace (V : F1Vect.{u}) :
     Module.finrank K (scalarExtSpace K V) = V.dim := by
   rw [Module.finrank_eq_card_basis (scalarExtBasis K V), F1Vect.dim_def, Nat.card_eq_fintype_card]
+
 /-- Scalar extension $f^K : V^K \to_K W^K$ of an $\mathbb{F}_1$-linear map `f : V ⟶ W`. -/
 @[expose] noncomputable def scalarExtMap {V W : F1Vect.{u}} (f : V ⟶ W) :
     scalarExtSpace K V →ₗ[K] scalarExtSpace K W :=
   Finsupp.linearCombination K fun b : V.BasisElem ↦ by
     classical exact if h : f b.1 ≠ 0 then Finsupp.single ⟨f b.1, h⟩ 1 else 0
+
 @[simp] lemma scalarExtMap_single_of_ne_zero {V W : F1Vect.{u}} (f : V ⟶ W) (b : V.BasisElem)
     (h : f b.1 ≠ 0) (c : K) :
     scalarExtMap K f (Finsupp.single b c) = Finsupp.single ⟨f b.1, h⟩ c := by
   classical
   rw [scalarExtMap, Finsupp.linearCombination_single, dite_eq_left_of_eq_true (eq_true h),
     Finsupp.smul_single, smul_eq_mul, mul_one]
+
 @[simp] lemma scalarExtMap_single_of_eq_zero {V W : F1Vect.{u}} (f : V ⟶ W) (b : V.BasisElem)
     (h : f b.1 = 0) (c : K) : scalarExtMap K f (Finsupp.single b c) = 0 := by
   classical
   rw [scalarExtMap, Finsupp.linearCombination_single,
     dite_eq_right_of_eq_false (eq_false (not_not.mpr h)), smul_zero]
+
 /-- Coordinate of `scalarExtMap K f x` at `w : W.BasisElem` when `f v = w.1`. -/
 lemma scalarExtMap_apply_of_eq {V W : F1Vect.{u}} (f : V ⟶ W) (x : scalarExtSpace K V)
     {v : V} {w : W.BasisElem} (hv : f v = w.1) :
@@ -783,6 +910,7 @@ lemma scalarExtMap_apply_of_eq {V W : F1Vect.{u}} (f : V ⟶ W) (x : scalarExtSp
       · rw [scalarExtMap_single_of_ne_zero K f b hfb]
         refine Finsupp.single_eq_of_ne fun hw_eq ↦ hbv (Subtype.ext ?_)
         exact f.inj_on_support hfb ((congrArg Subtype.val hw_eq.symm).trans hv.symm)
+
 /-- Coordinate of `scalarExtMap K f x` at `w : W.BasisElem` vanishes when `w.1 ∉ range f`. -/
 lemma scalarExtMap_apply_of_not_mem_range {V W : F1Vect.{u}} (f : V ⟶ W)
     (x : scalarExtSpace K V) {w : W.BasisElem} (hw : w.1 ∉ F1LinearMap.range f) :
@@ -796,8 +924,10 @@ lemma scalarExtMap_apply_of_not_mem_range {V W : F1Vect.{u}} (f : V ⟶ W)
     · rw [scalarExtMap_single_of_eq_zero K f b hfb, Finsupp.coe_zero, Pi.zero_apply]
     · rw [scalarExtMap_single_of_ne_zero K f b hfb]
       exact Finsupp.single_eq_of_ne fun heq ↦ hw ⟨b.1, congrArg Subtype.val heq.symm⟩
+
 @[simp] theorem scalarExtMap_id (V : F1Vect.{u}) : scalarExtMap K (𝟙 V) = LinearMap.id :=
   (scalarExtBasis K V).ext fun b ↦ scalarExtMap_single_of_ne_zero K (𝟙 V) b b.2 1
+
 @[simp] theorem scalarExtMap_comp {U V W : F1Vect.{u}} (f : U ⟶ V) (g : V ⟶ W) :
     scalarExtMap K (f ≫ g) = (scalarExtMap K g).comp (scalarExtMap K f) := by
   apply (scalarExtBasis K U).ext; intro b
@@ -810,29 +940,36 @@ lemma scalarExtMap_apply_of_not_mem_range {V W : F1Vect.{u}} (f : V ⟶ W)
         scalarExtMap_single_of_eq_zero K g ⟨f b.1, hfb⟩ hgfb]
     · rw [scalarExtMap_single_of_ne_zero K (f ≫ g) b hgfb,
         scalarExtMap_single_of_ne_zero K g ⟨f b.1, hfb⟩ hgfb]; rfl
+
 @[simp] theorem scalarExtMap_zero (V W : F1Vect.{u}) : scalarExtMap K (0 : V ⟶ W) = 0 :=
   (scalarExtBasis K V).ext fun b ↦ scalarExtMap_single_of_eq_zero K (0 : V ⟶ W) b rfl 1
+
 /-- Scalar extension functor $(-)^K : \mathrm{Vect}(\mathbb{F}_1) \to \mathrm{ModuleCat}(K)`. -/
 @[expose] noncomputable def scalarExtFunctor : F1Vect.{u} ⥤ ModuleCat.{max u v} K where
   obj V := ModuleCat.of K (scalarExtSpace K V)
   map f := ModuleCat.ofHom (scalarExtMap K f)
   map_id V := by ext1; exact scalarExtMap_id K V
   map_comp f g := by ext1; exact scalarExtMap_comp K f g
+
 /-- `scalarExtFunctor K` preserves zero morphisms. -/
 instance instPreservesZeroMorphismsScalarExtFunctor :
     (scalarExtFunctor.{u, v} K).PreservesZeroMorphisms where
   map_zero V W := by
     change ModuleCat.ofHom (scalarExtMap K (0 : V ⟶ W)) = 0; rw [scalarExtMap_zero]; rfl
+
 /-- Submodule of `scalarExtSpace K V` spanned by the nonzero elements of an `F1Subspace S`. -/
 @[expose] noncomputable def scalarExtSubspace {V : F1Vect.{u}} (S : F1Subspace V) :
     Submodule K (scalarExtSpace K V) := Finsupp.supported K K { b : V.BasisElem | b.1 ∈ S }
+
 lemma mem_scalarExtSubspace_iff {V : F1Vect.{u}} (S : F1Subspace V) (x : scalarExtSpace K V) :
     x ∈ scalarExtSubspace K S ↔ ∀ b : V.BasisElem, b.1 ∉ S → x b = 0 := Finsupp.mem_supported' K x
+
 /-- `scalarExtSubspace K S` equals the `K`-linear span of the basis vectors in `S \ {0}`. -/
 theorem scalarExtSubspace_eq_span {V : F1Vect.{u}} (S : F1Subspace V) :
     scalarExtSubspace K S = Submodule.span K ((fun b : V.BasisElem ↦ Finsupp.single b (1 : K)) ''
       { b : V.BasisElem | b.1 ∈ S }) :=
   Finsupp.supported_eq_span_single (R := K) { b : V.BasisElem | b.1 ∈ S }
+
 /-- Scalar extension functor `scalarExtFunctor K` is faithful. -/
 theorem scalarExtFunctor_faithful : (scalarExtFunctor.{u, v} K).Faithful where
   map_injective {V W} f g hfg := by
@@ -855,6 +992,7 @@ theorem scalarExtFunctor_faithful : (scalarExtFunctor.{u, v} K).Faithful where
     ext v; by_cases hfv : f v = 0
     · by_cases hgv : g v = 0; exacts [hfv.trans hgv.symm, (haux hlin.symm hgv).symm]
     · exact haux hlin hfv
+
 /-- Kernel compatibility: `ker (scalarExtMap K f)` is the submodule supported on `ker f \ {0}`. -/
 theorem ker_scalarExtMap {V W : F1Vect.{u}} (f : V ⟶ W) :
     LinearMap.ker (scalarExtMap K f) = scalarExtSubspace K (F1LinearMap.ker f) := by
@@ -867,6 +1005,7 @@ theorem ker_scalarExtMap {V W : F1Vect.{u}} (f : V ⟶ W) :
     · obtain ⟨v, hv⟩ := hw; rw [scalarExtMap_apply_of_eq K f x hv]
       exact hx _ fun hmem ↦ w.2 (hv.symm.trans hmem)
     · exact scalarExtMap_apply_of_not_mem_range K f x hw
+
 /-- Image compatibility: `range (scalarExtMap K f)` is the submodule supported on
 `range f \ {0}`. -/
 theorem range_scalarExtMap {V W : F1Vect.{u}} (f : V ⟶ W) :
@@ -888,6 +1027,7 @@ theorem range_scalarExtMap {V W : F1Vect.{u}} (f : V ⟶ W) :
   have hfv : f (F1LinearMap.dualMap f w.1) ≠ 0 := by rw [hfv_eq]; exact w.2
   rw [scalarExtMap_single_of_ne_zero K f _ hfv]
   exact congrArg (Finsupp.single · _) (Subtype.ext hfv_eq)
+
 /-- `scalarExtMap K f` is injective if and only if `f` is injective. -/
 theorem scalarExtMap_injective_iff {V W : F1Vect.{u}} (f : V ⟶ W) :
     Function.Injective (scalarExtMap K f) ↔ Function.Injective f := by
@@ -904,6 +1044,7 @@ theorem scalarExtMap_injective_iff {V W : F1Vect.{u}} (f : V ⟶ W) :
     · exact f.inj_on_support hfv heq
   · ext b; exact (mem_scalarExtSubspace_iff K (F1LinearMap.ker f) x).mp hx b
       fun h0 ↦ b.2 (hinj (h0.trans f.map_zero.symm))
+
 /-- `scalarExtMap K f` is surjective if and only if `f` is surjective. -/
 theorem scalarExtMap_surjective_iff {V W : F1Vect.{u}} (f : V ⟶ W) :
     Function.Surjective (scalarExtMap K f) ↔ Function.Surjective f := by
@@ -930,6 +1071,7 @@ namespace F1ShortExact
 theorem comp_eq_zero {U V W : F1Vect.{u}} {f : U ⟶ V} {g : V ⟶ W} (h : F1ShortExact f g) :
     f ≫ g = 0 := by
   ext u; exact (SetLike.ext_iff.mp h.range_eq_ker (f u)).mp ⟨u, rfl⟩
+
 /-- Canonical short exact sequence `0 ⟶ S.toF1Vect ⟶ V ⟶ S.quotient ⟶ 0` of an `F1Subspace S`. -/
 theorem of_subspace {V : F1Vect.{u}} (S : F1Subspace V) : F1ShortExact S.subtype S.mkQ where
   injective_f := Subtype.val_injective
@@ -937,9 +1079,11 @@ theorem of_subspace {V : F1Vect.{u}} (S : F1Subspace V) : F1ShortExact S.subtype
   range_eq_ker := by
     ext v; change (∃ x : S.toF1Vect, x.1 = v) ↔ S.mkQ v = 0
     rw [F1Subspace.mkQ_eq_zero_iff]; exact ⟨fun ⟨x, hx⟩ ↦ hx ▸ x.2, fun hv ↦ ⟨⟨v, hv⟩, rfl⟩⟩
+
 /-- Short complex in `F1Vect` attached to an `F1ShortExact` pair `(f, g)`. -/
 @[expose] def toShortComplex {U V W : F1Vect.{u}} {f : U ⟶ V} {g : V ⟶ W} (h : F1ShortExact f g) :
     ShortComplex F1Vect.{u} := ShortComplex.mk f g h.comp_eq_zero
+
 /-- Scalar extension `scalarExtFunctor K` sends every short exact sequence in `F1Vect` to a
 categorical `ShortComplex.ShortExact` sequence in `ModuleCat K`. -/
 theorem shortExact_scalarExt (K : Type v) [Field K] {U V W : F1Vect.{u}} {f : U ⟶ V} {g : V ⟶ W}

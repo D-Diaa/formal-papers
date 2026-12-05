@@ -38,20 +38,25 @@ variable {F : Type*} [Zero F] {S : Type*} [SetLike S F]
 
 /-- A set-like carrier `L` is `s`-admissible if every nonzero `x ∈ L` lies outside `s`. -/
 def IsAdmissible (L : S) (s : Set F) : Prop := ∀ x ∈ L, x ≠ 0 → x ∉ s
+
 /-- Definitional unfolding of `ZLattice.IsAdmissible`. -/
 lemma isAdmissible_def (L : S) (s : Set F) : IsAdmissible L s = (∀ x ∈ L, x ≠ 0 → x ∉ s) := by rfl
+
 /-- Unfolded membership characterization of `ZLattice.IsAdmissible`: `L` is `s`-admissible if and
 only if every nonzero element `x ∈ L` lies outside `s`. -/
 @[simp, grind =]
 lemma isAdmissible_iff {L : S} {s : Set F} : IsAdmissible L s ↔ ∀ x ∈ L, x ≠ 0 → x ∉ s := Iff.rfl
+
 /-- `L` is `s`-admissible if and only if `s ∩ L ⊆ {0}`. -/
 lemma isAdmissible_iff_inter_subset_singleton {L : S} {s : Set F} :
     IsAdmissible L s ↔ s ∩ (L : Set F) ⊆ {0} := by
   refine ⟨fun h y hy ↦ ?_, fun h y hyL hy0 hys ↦ hy0 (mem_singleton_iff.1 (h ⟨hys, hyL⟩))⟩
   rw [mem_singleton_iff]; by_contra hy0; exact h y hy.2 hy0 hy.1
+
 /-- Shrinking the carrier preserves admissibility. -/
 lemma IsAdmissible.mono_left {L₁ L₂ : S} {s : Set F} (hL : (L₁ : Set F) ⊆ L₂)
     (hadm : IsAdmissible L₂ s) : IsAdmissible L₁ s := fun x hxL₁ hx0 ↦ hadm x (hL hxL₁) hx0
+
 /-- Shrinking the target set `s` preserves admissibility. -/
 lemma IsAdmissible.mono_right {L : S} {s₁ s₂ : Set F} (hs : s₁ ⊆ s₂)
     (hadm : IsAdmissible L s₂) : IsAdmissible L s₁ := fun x hxL hx0 hxs₁ ↦ hadm x hxL hx0 (hs hxs₁)
@@ -63,35 +68,44 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The packing radius `ρ(L, K)`: `λ₀(L, K) / 2` when `0 < finrank ℝ E`, and `0` otherwise. -/
 noncomputable def packingRadius (L : Submodule ℤ E) (K : ConvexBody E) : ℝ :=
   if hE : 0 < finrank ℝ E then successiveMin L K ⟨0, hE⟩ / 2 else 0
+
 /-- Definitional unfolding of `ZLattice.packingRadius`. -/
 lemma packingRadius_def (L : Submodule ℤ E) (K : ConvexBody E) :
     packingRadius L K = if hE : 0 < finrank ℝ E then successiveMin L K ⟨0, hE⟩ / 2 else 0 := by rfl
+
 /-- Evaluation of `ZLattice.packingRadius` when `0 < finrank ℝ E`. -/
 lemma packingRadius_of_finrank_pos (L : Submodule ℤ E) (K : ConvexBody E) (hE : 0 < finrank ℝ E) :
     packingRadius L K = successiveMin L K ⟨0, hE⟩ / 2 := dite_eq_left hE
+
 /-- In dimension `0`, `ZLattice.packingRadius L K` equals `0`. -/
 @[simp, grind =]
 lemma packingRadius_of_finrank_eq_zero (L : Submodule ℤ E) (K : ConvexBody E)
     (hE : finrank ℝ E = 0) : packingRadius L K = 0 := dite_eq_right (by omega)
+
 /-- Nonnegativity of `ZLattice.packingRadius`. -/
 lemma packingRadius_nonneg (L : Submodule ℤ E) (K : ConvexBody E) : 0 ≤ packingRadius L K := by
   rw [packingRadius_def]; split_ifs with hE
   · exact div_nonneg (successiveMin_nonneg L K ⟨0, hE⟩) zero_le_two
   · exact le_rfl
+
 /-- The inhomogeneous Minkowski gauge distance `d_K(x, L) = inf {gauge K (x - y) : y ∈ L}`. -/
 noncomputable def inhomogeneousGauge (L : Submodule ℤ E) (K : ConvexBody E) (x : E) : ℝ :=
   sInf ((fun y : E ↦ gauge (K : Set E) (x - y)) '' (L : Set E))
+
 /-- Definitional unfolding of `ZLattice.inhomogeneousGauge`. -/
 lemma inhomogeneousGauge_def (L : Submodule ℤ E) (K : ConvexBody E) (x : E) :
     inhomogeneousGauge L K x = sInf ((fun y : E ↦ gauge (K : Set E) (x - y)) '' (L : Set E)) := by
   rfl
+
 /-- Nonnegativity of `ZLattice.inhomogeneousGauge`. -/
 lemma inhomogeneousGauge_nonneg (L : Submodule ℤ E) (K : ConvexBody E) (x : E) :
     0 ≤ inhomogeneousGauge L K x := Real.sInf_nonneg fun _ ⟨_, _, hy⟩ ↦ hy ▸ gauge_nonneg _
+
 /-- Every `y ∈ L` bounds `inhomogeneousGauge L K x` above by `gauge K (x - y)`. -/
 lemma inhomogeneousGauge_le_gauge_sub {L : Submodule ℤ E} (K : ConvexBody E) (x : E) {y : E}
     (hy : y ∈ L) : inhomogeneousGauge L K x ≤ gauge (K : Set E) (x - y) :=
   csInf_le ⟨0, fun _ ⟨_, _, h⟩ ↦ h ▸ gauge_nonneg _⟩ ⟨y, hy, rfl⟩
+
 /-- Every lattice point `x ∈ L` has vanishing inhomogeneous gauge distance
 `inhomogeneousGauge L K x = 0`. -/
 @[simp]
@@ -99,19 +113,24 @@ lemma inhomogeneousGauge_mem_eq_zero {L : Submodule ℤ E} (K : ConvexBody E) {x
     inhomogeneousGauge L K x = 0 :=
   le_antisymm ((inhomogeneousGauge_le_gauge_sub K x hx).trans_eq (by simp))
     (inhomogeneousGauge_nonneg L K x)
+
 /-- At the origin `0`, the inhomogeneous gauge distance vanishes. -/
 @[grind =]
 lemma inhomogeneousGauge_zero (L : Submodule ℤ E) (K : ConvexBody E) :
     inhomogeneousGauge L K 0 = 0 := inhomogeneousGauge_mem_eq_zero K L.zero_mem
+
 /-- The covering radius (inhomogeneous minimum) `μ(L, K)` of `L ⊆ E` relative to `K`. -/
 noncomputable def coveringRadius (L : Submodule ℤ E) (K : ConvexBody E) : ℝ :=
   sInf {t : ℝ | 0 ≤ t ∧ ∀ x : E, ∃ y ∈ L, x - y ∈ t • (K : Set E)}
+
 /-- Definitional unfolding of `ZLattice.coveringRadius`. -/
 lemma coveringRadius_def (L : Submodule ℤ E) (K : ConvexBody E) :
     coveringRadius L K = sInf {t : ℝ | 0 ≤ t ∧ ∀ x : E, ∃ y ∈ L, x - y ∈ t • (K : Set E)} := by rfl
+
 /-- Nonnegativity of `ZLattice.coveringRadius`. -/
 lemma coveringRadius_nonneg (L : Submodule ℤ E) (K : ConvexBody E) : 0 ≤ coveringRadius L K :=
   Real.sInf_nonneg fun _ ht ↦ ht.1
+
 private lemma coveringRadius_le_of_forall_exists {L : Submodule ℤ E} {K : ConvexBody E} {t : ℝ}
     (ht : 0 ≤ t) (hcov : ∀ x : E, ∃ y ∈ L, x - y ∈ t • (K : Set E)) :
     coveringRadius L K ≤ t := csInf_le ⟨0, fun _ hs ↦ hs.1⟩ ⟨ht, hcov⟩
@@ -125,6 +144,7 @@ private lemma mem_smul_interior_iff_gauge_lt {K : ConvexBody E}
   rw [Set.mem_smul_set_iff_inv_smul_mem₀ ht.ne',
     ← gauge_lt_one_iff_mem_interior K.convex (mem_interior_iff_mem_nhds.1 hK),
     gauge_smul_of_nonneg (inv_nonneg.2 ht.le), smul_eq_mul, inv_mul_lt_iff₀ ht, mul_one]
+
 /-- Open translates `y +ᵥ r • interior K` (`y : L`) are pairwise disjoint iff `L` is
 `(2 * r) • interior K`-admissible. -/
 theorem pairwise_disjoint_vadd_smul_interior_iff_isAdmissible (L : Submodule ℤ E)
@@ -156,11 +176,13 @@ theorem pairwise_disjoint_vadd_smul_interior_iff_isAdmissible (L : Submodule ℤ
     have hmemS : (y₂ : E) - (y₁ : E) ∈ (2 * r) • interior (K : Set E) := hdiff ▸ smul_mem_smul_set
       (K.convex.interior hu₁ (hsymm' u₂ hu₂) (by norm_num) (by norm_num) (by norm_num))
     exact by_contra fun hy ↦ hadm _ (L.sub_mem y₂.2 y₁.2) (sub_ne_zero.2 (Ne.symm hy)) hmemS
+
 /-- For a full discrete lattice `L` in positive dimension and `0 ∈ interior K`, `ρ(L, K) > 0`. -/
 theorem packingRadius_pos (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (hE : 0 < finrank ℝ E) :
     0 < packingRadius L K := by
   rw [packingRadius_of_finrank_pos L K hE]; exact half_pos (successiveMin_pos L hK ⟨0, hE⟩)
+
 /-- For a full discrete lattice `L`, `0 ∈ interior K`, `0 < finrank ℝ E`, and `0 < r`, `L` is
 `(2 * r) • interior K`-admissible iff `r ≤ packingRadius L K`. -/
 theorem isAdmissible_two_mul_smul_interior_iff_le_packingRadius (L : Submodule ℤ E)
@@ -179,6 +201,7 @@ theorem isAdmissible_two_mul_smul_interior_iff_le_packingRadius (L : Submodule �
     have hgx_pos : 0 < gauge (K : Set E) x := (ConvexBody.gauge_pos_iff hK).2 hx0
     linarith [(successiveMin_zero_le_iff L hK hE hgx_pos.le).2
       ⟨x, hxL, hx0, (ConvexBody.gauge_le_iff_mem_smul hK hgx_pos).1 le_rfl⟩]
+
 /-- Open translates `y +ᵥ r • interior K` (`y : L`) are pairwise disjoint iff
 `r ≤ packingRadius L K`. -/
 theorem pairwise_disjoint_vadd_smul_interior_iff_le_packingRadius (L : Submodule ℤ E)
@@ -189,6 +212,7 @@ theorem pairwise_disjoint_vadd_smul_interior_iff_le_packingRadius (L : Submodule
       r ≤ packingRadius L K :=
   (pairwise_disjoint_vadd_smul_interior_iff_isAdmissible L hsymm r).trans
     (isAdmissible_two_mul_smul_interior_iff_le_packingRadius L hK hE hr)
+
 /-- **Minkowski's packing inequality**: `packingRadius L K ^ finrank ℝ E * ν.real K ≤ covolume L ν`
 for any additive Haar measure `ν`. -/
 theorem packingRadius_pow_mul_measureReal_le_covolume [FiniteDimensional ℝ E]
@@ -210,6 +234,7 @@ theorem inhomogeneousGauge_add_mem (L : Submodule ℤ E) (K : ConvexBody E) (x :
   rw [inhomogeneousGauge_def, inhomogeneousGauge_def]; congr 1; ext r; simp only [mem_image]
   exact ⟨fun ⟨y, hy, h⟩ ↦ ⟨y - z, L.sub_mem hy hz, by rw [← h]; congr 1; abel⟩,
     fun ⟨y, hy, h⟩ ↦ ⟨y + z, L.add_mem hy hz, by rw [← h]; congr 1; abel⟩⟩
+
 /-- **Closest-vector attainment**: for any discrete `L` and `0 ∈ interior K`, every `x ∈ E` admits
 `y ∈ L` attaining `gauge K (x - y) = d_K(x, L)`. -/
 theorem exists_mem_gauge_sub_eq_inhomogeneousGauge (L : Submodule ℤ E) [DiscreteTopology L]
@@ -231,6 +256,7 @@ theorem exists_mem_gauge_sub_eq_inhomogeneousGauge (L : Submodule ℤ E) [Discre
     (inhomogeneousGauge_le_gauge_sub K x hy₀L)⟩
   rintro _ ⟨y, hyL, rfl⟩
   exact if hy : gauge (K : Set E) (x - y) ≤ r then hmin y ⟨hyL, hy⟩ else hy₀r.trans (not_le.1 hy).le
+
 private lemma exists_compact_fundamental_cover [FiniteDimensional ℝ E]
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ C : Set E, IsCompact C ∧ C.Nonempty ∧ ∀ x : E, ∃ y ∈ L, x - y ∈ C := by
@@ -242,6 +268,7 @@ private lemma exists_compact_fundamental_cover [FiniteDimensional ℝ E]
   have hgL : g ∈ L := by rwa [← (Free.chooseBasis ℤ L).ofZLatticeBasis_span ℝ L]
   refine ⟨-g, L.neg_mem hgL, subset_closure ?_⟩
   rwa [show x - -g = (⟨g, hg⟩ : Submodule.span ℤ (Set.range b)) +ᵥ x by change x - -g = g + x; abel]
+
 private lemma coveringRadius_attainment_core (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) :
     IsLeast {t : ℝ | 0 ≤ t ∧ ∀ x : E, ∃ y ∈ L, x - y ∈ t • (K : Set E)} (coveringRadius L K) ∧
@@ -286,16 +313,19 @@ private lemma coveringRadius_attainment_core (L : Submodule ℤ E) [DiscreteTopo
       (le_csSup ⟨M, by rintro _ ⟨x, rfl⟩; exact hx₀ x⟩ (mem_range_self x₀))
   exact ⟨hcov_eq_M ▸ ⟨⟨hM_nonneg, hM_cov⟩, hle_t⟩, hcov_eq_M.trans hsSup_eq_M.symm,
     ⟨x₀, hcov_eq_M.symm⟩⟩
+
 /-- **Attainment of the covering radius**: `coveringRadius L K` is the least nonnegative dilation
 factor whose lattice translates cover `E`. -/
 theorem coveringRadius_isLeast (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) :
     IsLeast {t : ℝ | 0 ≤ t ∧ ∀ x : E, ∃ y ∈ L, x - y ∈ t • (K : Set E)} (coveringRadius L K) :=
   (coveringRadius_attainment_core L hK).1
+
 /-- Lattice translates of `coveringRadius L K • K` cover `E`. -/
 theorem exists_mem_sub_mem_coveringRadius_smul (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (x : E) :
     ∃ y ∈ L, x - y ∈ coveringRadius L K • (K : Set E) := (coveringRadius_isLeast L hK).1.2 x
+
 /-- Threshold characterization of `ZLattice.coveringRadius` for `t ≥ 0`. -/
 theorem coveringRadius_le_iff (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) {t : ℝ} (ht : 0 ≤ t) :
@@ -311,17 +341,20 @@ theorem coveringRadius_le_iff (L : Submodule ℤ E) [DiscreteTopology L] [IsZLat
         (mul_nonneg (inv_nonneg.2 ht_pos.le) (coveringRadius_nonneg L K))
         ((inv_mul_le_one₀ ht_pos).2 hle), ?_⟩⟩
     rw [smul_smul, mul_inv_cancel_left₀ ht_pos.ne', hux]
+
 /-- **Minimax gauge identity**: `coveringRadius L K = sup_{x ∈ E} d_K(x, L)`. -/
 theorem coveringRadius_eq_sSup_inhomogeneousGauge (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) :
     coveringRadius L K = sSup (Set.range (inhomogeneousGauge L K)) :=
   (coveringRadius_attainment_core L hK).2.1
+
 /-- **Deep-hole attainment**: some `x₀ ∈ E` attains
 `inhomogeneousGauge L K x₀ = coveringRadius L K`. -/
 theorem exists_inhomogeneousGauge_eq_coveringRadius (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) :
     ∃ x₀ : E, inhomogeneousGauge L K x₀ = coveringRadius L K :=
   (coveringRadius_attainment_core L hK).2.2
+
 /-- In positive dimension, `0 < coveringRadius L K` when `L` is discrete and `0 ∈ interior K`. -/
 theorem coveringRadius_pos (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (hE : 0 < finrank ℝ E) :
@@ -344,6 +377,7 @@ theorem coveringRadius_pos (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattic
     exact (mul_le_mul_of_nonneg_right (min_le_left _ _) hv_pos.le).trans_lt
       ((by field_simp : (ε / (2 * ‖v‖)) * ‖v‖ = ε / 2).trans_lt (half_lt_self hε))
   exact smul_ne_zero hc_pos.ne' hv0 (congrArg Subtype.val (mem_singleton_iff.1 (hball hdist)))
+
 /-- **Scaling the convex body**: dilating `K` by `c > 0` divides `coveringRadius L K` by `c`. -/
 theorem coveringRadius_smul (L : Submodule ℤ E) (K : ConvexBody E) {c : ℝ} (hc : 0 < c) :
     coveringRadius L (c • K) = coveringRadius L K / c := by
@@ -352,6 +386,7 @@ theorem coveringRadius_smul (L : Submodule ℤ E) (K : ConvexBody E) {c : ℝ} (
   congr 1; ext t
   simp only [Set.mem_smul_set_iff_inv_smul_mem₀ (inv_ne_zero hc.ne'), inv_inv, smul_eq_mul,
     Set.mem_ofPred_eq, ConvexBody.coe_smul, smul_smul, mul_comm t c, mul_nonneg_iff_of_pos_left hc]
+
 /-- **Body antitonicity**: `K ≤ K'` implies `coveringRadius L K' ≤ coveringRadius L K`. -/
 theorem coveringRadius_antitone_body (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K K' : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (hKK' : K ≤ K') :
@@ -359,6 +394,7 @@ theorem coveringRadius_antitone_body (L : Submodule ℤ E) [DiscreteTopology L] 
   coveringRadius_le_of_forall_exists (coveringRadius_nonneg L K) fun x ↦
     let ⟨y, hyL, hmem⟩ := exists_mem_sub_mem_coveringRadius_smul L hK x
     ⟨y, hyL, Set.smul_set_mono (SetLike.coe_subset_coe.2 hKK') hmem⟩
+
 /-- **Lattice antitonicity**: `L ≤ M` implies `coveringRadius M K ≤ coveringRadius L K`. -/
 theorem coveringRadius_antitone_lattice (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {M : Submodule ℤ E} {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (hLM : L ≤ M) :
@@ -411,6 +447,7 @@ theorem half_successiveMin_le_coveringRadius (L : Submodule ℤ E) [DiscreteTopo
         fun h ↦ hwV (by simpa using V.add_mem hyV h)).trans hgw_sub
     · exact (hwmin y hyL hyV).trans hgy
   linarith
+
 /-- `packingRadius L K ≤ coveringRadius L K` for symmetric `K` with `0 ∈ interior K`. -/
 theorem packingRadius_le_coveringRadius (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E)) (hsymm : ∀ x ∈ K, -x ∈ K) :
@@ -418,6 +455,7 @@ theorem packingRadius_le_coveringRadius (L : Submodule ℤ E) [DiscreteTopology 
   rw [packingRadius_def]; split_ifs with hE
   · exact half_successiveMin_le_coveringRadius L hK hsymm ⟨0, hE⟩
   · exact coveringRadius_nonneg L K
+
 /-- **Jarník's upper inequality**: `coveringRadius L K ≤ (∑ i, successiveMin L K i) / 2`. -/
 theorem coveringRadius_le_half_sum_successiveMin (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (0 : E) ∈ interior (K : Set E))
@@ -466,9 +504,11 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The closed Voronoi cell `𝒱(L) = Metric.voronoiCell (L : Set E) 0` of `0` relative to `L ⊆ E`. -/
 def voronoiCell (L : Submodule ℤ E) : Set E := Metric.voronoiCell (L : Set E) 0
+
 /-- Definitional unfolding of `ZLattice.voronoiCell`. -/
 lemma voronoiCell_def (L : Submodule ℤ E) :
     voronoiCell L = Metric.voronoiCell (L : Set E) 0 := by rfl
+
 /-- Membership characterization of `ZLattice.voronoiCell L`: `x` lies in the closed Voronoi cell of
 `0` relative to `L` if and only if `‖x‖ ≤ ‖x - y‖` for every `y ∈ L`. -/
 @[grind =]
@@ -476,18 +516,22 @@ lemma mem_voronoiCell_iff {L : Submodule ℤ E} {x : E} :
     x ∈ voronoiCell L ↔ ∀ y ∈ L, ‖x‖ ≤ ‖x - y‖ := by
   rw [voronoiCell_def, Metric.mem_voronoiCell_iff]
   simp only [SetLike.mem_coe, dist_eq_norm, sub_zero]
+
 /-- The origin `0` belongs to `ZLattice.voronoiCell L`. -/
 @[simp]
 lemma zero_mem_voronoiCell (L : Submodule ℤ E) : (0 : E) ∈ voronoiCell L := by
   rw [voronoiCell_def]; exact Metric.self_mem_voronoiCell (L : Set E) 0
+
 /-- Origin-symmetry of `ZLattice.voronoiCell L`. -/
 theorem neg_mem_voronoiCell {L : Submodule ℤ E} {x : E} (hx : x ∈ voronoiCell L) :
     -x ∈ voronoiCell L := by
   rw [mem_voronoiCell_iff] at hx ⊢; intro y hy; have h := hx (-y) (L.neg_mem hy)
   rwa [norm_neg, show -x - y = -(x - -y) by abel, norm_neg]
+
 /-- Closedness of `ZLattice.voronoiCell L`. -/
 theorem isClosed_voronoiCell (L : Submodule ℤ E) : IsClosed (voronoiCell L) := by
   rw [voronoiCell_def]; exact Metric.isClosed_voronoiCell (L : Set E) 0
+
 /-- For `y ∈ L`, the closed Voronoi cell of `y` relative to `L` equals `y +ᵥ voronoiCell L`. -/
 theorem metric_voronoiCell_eq_vadd_voronoiCell {L : Submodule ℤ E} {y : E} (hy : y ∈ L) :
     Metric.voronoiCell (L : Set E) y = y +ᵥ voronoiCell L := by
@@ -497,6 +541,7 @@ theorem metric_voronoiCell_eq_vadd_voronoiCell {L : Submodule ℤ E} {y : E} (hy
       fun hz ↦ ⟨z - y, L.sub_mem hz hy, add_sub_cancel y z⟩⟩
   have h := Metric.voronoiCell_vadd y (L : Set E) 0
   rwa [hshift, vadd_eq_add, add_zero, ← voronoiCell_def] at h
+
 /-- For any discrete `ℤ`-submodule `L`, `0` lies in `interior (voronoiCell L)`. -/
 theorem zero_mem_interior_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] :
     (0 : E) ∈ interior (voronoiCell L) := by
@@ -512,6 +557,7 @@ theorem zero_mem_interior_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L]
         simpa [Subtype.dist_eq, dist_zero_right] using hlt
       exact hy0 (congrArg Subtype.val (mem_singleton_iff.1 (hball hdist)))
     linarith [norm_sub_rev y x ▸ norm_sub_norm_le y x]
+
 private lemma isClosed_coe_of_discrete (L : Submodule ℤ E) [DiscreteTopology L] :
     IsClosed (L : Set E) := by
   have hdisc : DiscreteTopology L.toAddSubgroup := ‹DiscreteTopology L›
@@ -538,30 +584,36 @@ theorem isCompact_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLat
   have hxyR : ‖x - y‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hR hxyC
   simpa only [Metric.mem_closedBall, dist_zero_right] using
     ((mem_voronoiCell_iff.1 hx) y hyL).trans hxyR
+
 /-- The closed Voronoi cell of a full discrete lattice `L` bundled as a `ConvexBody E`. -/
 def voronoiBody (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] : ConvexBody E where
   carrier := voronoiCell L
   convex' := convex_voronoiCell L
   isCompact' := isCompact_voronoiCell L
   nonempty' := ⟨0, zero_mem_voronoiCell L⟩
+
 /-- Definitional unfolding of `ZLattice.voronoiBody`. -/
 lemma voronoiBody_def (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     voronoiBody L = ⟨voronoiCell L, convex_voronoiCell L, isCompact_voronoiCell L,
       ⟨0, zero_mem_voronoiCell L⟩⟩ := by rfl
+
 /-- The underlying set of `ZLattice.voronoiBody L` is `ZLattice.voronoiCell L`. -/
 @[simp, grind =]
 lemma coe_voronoiBody (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     (voronoiBody L : Set E) = voronoiCell L := by rfl
+
 /-- Membership in `ZLattice.voronoiBody L`: `x` belongs to the Voronoi convex body of `L` if and
 only if `‖x‖ ≤ ‖x - y‖` for every `y ∈ L`. -/
 @[simp, grind =]
 lemma mem_voronoiBody_iff {L : Submodule ℤ E} [DiscreteTopology L] [IsZLattice ℝ L] {x : E} :
     x ∈ voronoiBody L ↔ ∀ y ∈ L, ‖x‖ ≤ ‖x - y‖ := by
   rw [← SetLike.mem_coe, coe_voronoiBody, mem_voronoiCell_iff]
+
 /-- `0` lies in the interior of `ZLattice.voronoiBody L`. -/
 theorem zero_mem_interior_voronoiBody (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     (0 : E) ∈ interior (voronoiBody L : Set E) := by
   rw [coe_voronoiBody]; exact zero_mem_interior_voronoiCell L
+
 private lemma measure_bisector_eq_zero [MeasurableSpace E] [BorelSpace E]
     (μ : Measure E) [μ.IsAddHaarMeasure] {x z : E} (hxz : x ≠ z) :
     μ {y : E | 2 * ⟪y, z - x⟫ = ‖z‖ ^ 2 - ‖x‖ ^ 2} = 0 := by
@@ -579,6 +631,7 @@ private lemma measure_bisector_eq_zero [MeasurableSpace E] [BorelSpace E]
   have hw_bis := Metric.mem_bisectorHalfSpace_iff.1 (hball hw_mem)
   simp only [w, inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at hw_bis
   linarith [show 0 < ε / (2 * ‖z - x‖) * ‖z - x‖ ^ 2 by positivity]
+
 /-- **Fundamental-domain theorem for the lattice Voronoi cell**: `ZLattice.voronoiCell L` is an
 additive fundamental domain for `L` with respect to any additive Haar measure `μ`. -/
 theorem isAddFundamentalDomain_voronoiCell [MeasurableSpace E] [BorelSpace E]
@@ -607,20 +660,24 @@ theorem isAddFundamentalDomain_voronoiCell [MeasurableSpace E] [BorelSpace E]
     have hneg : ⟪x, (g₁ : E) - (g₂ : E)⟫ = -⟪x, (g₂ : E) - (g₁ : E)⟫ := by
       rw [← neg_sub (g₂ : E) (g₁ : E), inner_neg_right]
     rw [hneg] at hb₂; rw [mem_ofPred_eq]; linarith
+
 /-- **Covolume identity**: `volume.real (voronoiCell L) = covolume L volume`. -/
 theorem volume_voronoiCell_eq_covolume [MeasurableSpace E] [BorelSpace E]
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     volume.real (voronoiCell L) = covolume L volume :=
   (covolume_eq_measure_fundamentalDomain L volume
     (isAddFundamentalDomain_voronoiCell L volume)).symm
+
 private lemma zero_mem_interior_unitClosedBall :
     (0 : E) ∈ interior (ConvexBody.closedBall (0 : E) 1 zero_le_one : Set E) := by
   rw [ConvexBody.coe_closedBall]
   exact mem_interior.2 ⟨Metric.ball 0 1, Metric.ball_subset_closedBall, Metric.isOpen_ball,
     Metric.mem_ball_self one_pos⟩
+
 private lemma gauge_unitClosedBall (x : E) :
     gauge (ConvexBody.closedBall (0 : E) 1 zero_le_one : Set E) x = ‖x‖ := by
   rw [ConvexBody.coe_closedBall, gauge_closedBall zero_le_one, div_one]
+
 /-- **Inradius inclusion**: `Metric.closedBall 0 (packingRadius L B₁) ⊆ voronoiCell L`. -/
 theorem closedBall_packingRadius_subset_voronoiCell [Nontrivial E]
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -639,6 +696,7 @@ theorem closedBall_packingRadius_subset_voronoiCell [Nontrivial E]
       rw [← ConvexBody.gauge_le_iff_mem_smul h0B₁ hy_pos, gauge_unitClosedBall]
     linarith [(successiveMin_zero_le_iff L h0B₁ hE hy_pos.le).2 ⟨y, hyL, hy0, hy_mem⟩,
       norm_sub_rev y x ▸ norm_sub_norm_le y x]
+
 private lemma inhomogeneousGauge_unitClosedBall_eq_norm_of_mem_voronoiCell
     {L : Submodule ℤ E} {x : E} (hx : x ∈ voronoiCell L) :
     inhomogeneousGauge L (ConvexBody.closedBall (0 : E) 1 zero_le_one) x = ‖x‖ := by
@@ -649,6 +707,7 @@ private lemma inhomogeneousGauge_unitClosedBall_eq_norm_of_mem_voronoiCell
   refine le_antisymm hle (le_csInf ⟨gauge (B₁ : Set E) (x - 0), 0, L.zero_mem, rfl⟩ ?_)
   rintro _ ⟨y, hyL, rfl⟩; dsimp only [B₁]; rw [gauge_unitClosedBall]
   exact (mem_voronoiCell_iff.1 hx) y hyL
+
 /-- **Circumradius identity**: `coveringRadius L B₁ = sSup ((‖·‖) '' voronoiCell L)`. -/
 theorem coveringRadius_closedBall_eq_sSup_norm_voronoiCell
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -669,6 +728,7 @@ theorem coveringRadius_closedBall_eq_sSup_norm_voronoiCell
       hper.symm⟩
   · rintro ⟨x, hxV, rfl⟩
     exact ⟨x, inhomogeneousGauge_unitClosedBall_eq_norm_of_mem_voronoiCell hxV⟩
+
 /-- **Circumradius attainment**: some `x ∈ voronoiCell L` attains `‖x‖ = coveringRadius L B₁`. -/
 theorem exists_mem_voronoiCell_norm_eq_coveringRadius
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -681,6 +741,7 @@ theorem exists_mem_voronoiCell_norm_eq_coveringRadius
     (le_csSup ((isCompact_voronoiCell L).image continuous_norm).bddAbove ⟨x, hxV, rfl⟩)
     (csSup_le ⟨‖(0 : E)‖, 0, zero_mem_voronoiCell L, rfl⟩ ?_)
   rintro _ ⟨z, hzV, rfl⟩; exact hmax hzV
+
 /-- **Circumradius inclusion**: `voronoiCell L ⊆ Metric.closedBall 0 (coveringRadius L B₁)`. -/
 theorem voronoiCell_subset_closedBall_coveringRadius
     (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -696,24 +757,29 @@ section EuclideanWitnesses
 /-- The standard integer lattice `ℤⁿ` inside `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def stdEuclideanLattice (n : ℕ) : Submodule ℤ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ))
+
 /-- Definitional unfolding of `ZLattice.stdEuclideanLattice`. -/
 lemma stdEuclideanLattice_def (n : ℕ) :
     stdEuclideanLattice n =
       Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ)) := by rfl
+
 private lemma stdEuclideanLattice_eq_toBasis (n : ℕ) :
     stdEuclideanLattice n =
       Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ).toBasis) := by
   rw [stdEuclideanLattice_def, OrthonormalBasis.coe_toBasis]
+
 /-- Discrete topology on `ZLattice.stdEuclideanLattice n`. -/
 instance instDiscreteTopologyStdEuclideanLattice (n : ℕ) :
     DiscreteTopology (stdEuclideanLattice n) := by
   rw [stdEuclideanLattice_eq_toBasis]; infer_instance
+
 /-- `ZLattice.stdEuclideanLattice n` is a full `ℤ`-lattice in `EuclideanSpace ℝ (Fin n)`. -/
 instance instIsZLatticeStdEuclideanLattice (n : ℕ) :
     IsZLattice ℝ (stdEuclideanLattice n) := by
   refine ⟨?_⟩; rw [stdEuclideanLattice_eq_toBasis]
   exact IsZLattice.span_top (K := ℝ)
     (L := Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ).toBasis))
+
 /-- Membership in `ZLattice.stdEuclideanLattice n`: `x` lies in `ℤⁿ` if and only if every
 coordinate `x i` is an integer. -/
 @[simp, grind =]
@@ -723,13 +789,16 @@ lemma mem_stdEuclideanLattice_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
   rw [stdEuclideanLattice_eq_toBasis, b.mem_span_iff_repr_mem ℤ]
   exact forall_congr' fun i ↦ ⟨fun ⟨m, hm⟩ ↦ ⟨m, by simpa [b] using hm.symm⟩,
     fun ⟨m, hm⟩ ↦ ⟨m, by simpa [b] using hm.symm⟩⟩
+
 /-- The standard planar integer lattice `ℤ²` inside `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable abbrev stdPlanarLattice : Submodule ℤ (EuclideanSpace ℝ (Fin 2)) :=
   stdEuclideanLattice 2
+
 private lemma single_mem_stdEuclideanLattice {n : ℕ} (i : Fin n) :
     (EuclideanSpace.single i 1 : EuclideanSpace ℝ (Fin n)) ∈ stdEuclideanLattice n :=
   mem_stdEuclideanLattice_iff.2 fun j ↦ by
     by_cases hji : j = i <;> [exact ⟨1, by simp [hji]⟩; exact ⟨0, by simp [hji]⟩]
+
 private lemma one_le_norm_sq_of_mem_stdEuclideanLattice {n : ℕ} {x : EuclideanSpace ℝ (Fin n)}
     (hxL : x ∈ stdEuclideanLattice n) (hx0 : x ≠ 0) : (1 : ℝ) ≤ ‖x‖ ^ 2 := by
   obtain ⟨i₀, hi₀⟩ : ∃ i : Fin n, x i ≠ 0 := by by_contra! hall; exact hx0 (by ext i; exact hall i)
@@ -741,11 +810,13 @@ private lemma one_le_norm_sq_of_mem_stdEuclideanLattice {n : ℕ} {x : Euclidean
   exact hm_sq.trans ((by simp [hm, Real.norm_eq_abs, sq_abs] : (m : ℝ) ^ 2 = ‖x i₀‖ ^ 2).trans_le
     (Finset.single_le_sum (f := fun i : Fin n ↦ ‖x i‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
       (Finset.mem_univ i₀)))
+
 /-- Positive admissibility witness: `ℤ²` is `Metric.ball 0 1`-admissible. -/
 theorem isAdmissible_stdPlanarLattice_unitBall :
     IsAdmissible stdPlanarLattice (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1) := by
   rw [isAdmissible_iff]; intro x hxL hx0 hxball; rw [Metric.mem_ball, dist_zero_right] at hxball
   nlinarith [norm_nonneg x, one_le_norm_sq_of_mem_stdEuclideanLattice hxL hx0]
+
 /-- Negative admissibility witness: `ℤ²` is not `Metric.closedBall 0 1`-admissible. -/
 theorem not_isAdmissible_stdPlanarLattice_unitClosedBall :
     ¬ IsAdmissible stdPlanarLattice (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) := by
@@ -755,6 +826,7 @@ theorem not_isAdmissible_stdPlanarLattice_unitClosedBall :
     simpa [e₀] using congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
   exact ⟨e₀, single_mem_stdEuclideanLattice 0, he₀_ne,
     by simp [Metric.mem_closedBall, dist_zero_right, e₀, PiLp.norm_single]⟩
+
 private lemma voronoiCell_stdEuclideanLattice (n : ℕ) :
     voronoiCell (stdEuclideanLattice n) =
       {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin n, |x i| ≤ 1 / 2} := by
@@ -792,11 +864,13 @@ private lemma voronoiCell_stdEuclideanLattice (n : ℕ) :
       · have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm'
         nlinarith
     nlinarith [norm_nonneg x, norm_nonneg (x - y)]
+
 /-- **Exact planar Voronoi cell**: `𝒱(ℤ²) = {x | |x 0| ≤ 1 / 2 ∧ |x 1| ≤ 1 / 2}`. -/
 theorem voronoiCell_stdPlanarLattice :
     voronoiCell stdPlanarLattice =
       {x : EuclideanSpace ℝ (Fin 2) | |x 0| ≤ 1 / 2 ∧ |x 1| ≤ 1 / 2} := by
   rw [voronoiCell_stdEuclideanLattice 2]; ext x; simp only [mem_ofPred_eq, Fin.forall_fin_two]
+
 /-- For `n ≥ 1`, `packingRadius (stdEuclideanLattice n) B₁ = 1 / 2`. -/
 theorem packingRadius_stdEuclideanLattice_unitClosedBall {n : ℕ} (hn : 0 < n) :
     packingRadius (stdEuclideanLattice n)
@@ -821,11 +895,13 @@ theorem packingRadius_stdEuclideanLattice_unitClosedBall {n : ℕ} (hn : 0 < n) 
     rw [mem_smul_interior_iff_gauge_lt h0B₁ (by norm_num : (0 : ℝ) < 2 * (1 / 2)),
       gauge_unitClosedBall] at hxmem
     nlinarith [norm_nonneg x, one_le_norm_sq_of_mem_stdEuclideanLattice hxL hx0]
+
 /-- **Exact planar packing radius**: `ρ(ℤ², B₁) = 1 / 2`. -/
 theorem packingRadius_stdPlanarLattice_unitClosedBall :
     packingRadius stdPlanarLattice
       (ConvexBody.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 zero_le_one) = 1 / 2 :=
   packingRadius_stdEuclideanLattice_unitClosedBall two_pos
+
 /-- For every `n`, `coveringRadius (stdEuclideanLattice n) B₁ = √n / 2`. -/
 theorem coveringRadius_stdEuclideanLattice_unitClosedBall (n : ℕ) :
     coveringRadius (stdEuclideanLattice n)
@@ -856,11 +932,13 @@ theorem coveringRadius_stdEuclideanLattice_unitClosedBall (n : ℕ) :
     nlinarith [norm_nonneg x, Real.sqrt_nonneg n]
   exact le_antisymm (csSup_le ⟨‖c‖, c, hc_mem, rfl⟩ hbdd)
     (le_csSup ⟨Real.sqrt n / 2, hbdd⟩ ⟨c, hc_mem, hc_norm⟩)
+
 /-- **Exact planar covering radius**: `μ(ℤ², B₁) = √2 / 2`. -/
 theorem coveringRadius_stdPlanarLattice_unitClosedBall :
     coveringRadius stdPlanarLattice
       (ConvexBody.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 zero_le_one) = Real.sqrt 2 / 2 := by
   simpa using coveringRadius_stdEuclideanLattice_unitClosedBall 2
+
 /-- **Strict separation of planar packing and covering radii**: `ρ(ℤ², B₁) < μ(ℤ², B₁)`. -/
 theorem packingRadius_lt_coveringRadius_stdPlanarLattice_unitClosedBall :
     packingRadius stdPlanarLattice
@@ -870,6 +948,7 @@ theorem packingRadius_lt_coveringRadius_stdPlanarLattice_unitClosedBall :
   rw [packingRadius_stdPlanarLattice_unitClosedBall,
     coveringRadius_stdPlanarLattice_unitClosedBall]
   linarith [Real.sqrt_one ▸ Real.sqrt_lt_sqrt zero_le_one one_lt_two]
+
 /-- For `n ≥ 1`, the packing radius of `ℤⁿ` relative to `euclideanUnitCube n` equals `1 / 2`. -/
 theorem packingRadius_stdEuclideanLattice_euclideanUnitCube {n : ℕ} (hn : 0 < n) :
     packingRadius (stdEuclideanLattice n) (ConvexBody.euclideanUnitCube n) = 1 / 2 := by

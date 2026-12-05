@@ -77,6 +77,7 @@ abbrev BidegreeIdx.insert {n p q : ℕ} (IJ : BidegreeIdx n p q) (k : Fin n)
     (hk : k ∉ IJ.1.1 ∧ k ∉ IJ.1.2) :
     (IJ.insert k hk).erase k ⟨mem_insert_self k _, mem_insert_self k _⟩ = IJ :=
   Subtype.ext (Prod.ext (Finset.erase_insert hk.1) (Finset.erase_insert hk.2))
+
 @[simp] theorem BidegreeIdx.insert_erase {n p q : ℕ} (IJ : BidegreeIdx n (p + 1) (q + 1))
     (k : Fin n) (hk : k ∈ IJ.1.1 ∧ k ∈ IJ.1.2) :
     (IJ.erase k hk).insert k ⟨notMem_erase k _, notMem_erase k _⟩ = IJ :=
@@ -88,13 +89,17 @@ abbrev BidegreeForm (n p q : ℕ) := EuclideanSpace ℂ (BidegreeIdx n p q)
 /-- The standard orthonormal basis $\{e_{I, J}\}$ of `BidegreeForm n p q`. -/
 def bidegreeBasis (n p q : ℕ) : OrthonormalBasis (BidegreeIdx n p q) ℂ (BidegreeForm n p q) :=
   EuclideanSpace.basisFun (BidegreeIdx n p q) ℂ
+
 theorem bidegreeBasis_def (n p q : ℕ) :
     bidegreeBasis n p q = EuclideanSpace.basisFun (BidegreeIdx n p q) ℂ := rfl
+
 @[simp] theorem bidegreeBasis_repr {n p q : ℕ} (u : BidegreeForm n p q) (IJ : BidegreeIdx n p q) :
     (bidegreeBasis n p q).repr u IJ = u IJ := rfl
+
 @[simp] theorem bidegreeBasis_inner {n p q : ℕ} (u : BidegreeForm n p q) (IJ : BidegreeIdx n p q) :
     inner ℂ (bidegreeBasis n p q IJ) u = u IJ :=
   EuclideanSpace.basisFun_inner (BidegreeIdx n p q) ℂ u IJ
+
 @[simp] theorem bidegreeBasis_apply_apply {n p q : ℕ} (IJ IJ' : BidegreeIdx n p q) :
     bidegreeBasis n p q IJ IJ' = if IJ' = IJ then 1 else 0 := by
   simp [bidegreeBasis, EuclideanSpace.basisFun_apply, EuclideanSpace.single]
@@ -126,16 +131,21 @@ def bidegreeCast {n p₁ q₁ p₂ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q
   map_add' _ _ := by ext; rfl
   map_smul' _ _ := by ext; rfl
   norm_map' _ := by subst hp; subst hq; rfl
+
 theorem bidegreeCast_def {n p₁ q₁ p₂ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂)
     (u : BidegreeForm n p₁ q₁) :
     bidegreeCast hp hq u = WithLp.toLp 2 fun IJ ↦ u ⟨IJ.1, hp ▸ IJ.2.1, hq ▸ IJ.2.2⟩ := rfl
+
 @[simp] theorem bidegreeCast_apply {n p₁ q₁ p₂ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂)
     (u : BidegreeForm n p₁ q₁) (IJ : BidegreeIdx n p₂ q₂) :
     bidegreeCast hp hq u IJ = u ⟨IJ.1, hp ▸ IJ.2.1, hq ▸ IJ.2.2⟩ := rfl
+
 @[simp] theorem bidegreeCast_symm {n p₁ q₁ p₂ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂) :
     (bidegreeCast (n := n) hp hq).symm = bidegreeCast hp.symm hq.symm := rfl
+
 @[simp] theorem bidegreeCast_refl {n p q : ℕ} (u : BidegreeForm n p q) :
     bidegreeCast (rfl : p = p) (rfl : q = q) u = u := rfl
+
 theorem bidegreeCast_trans {n p₁ q₁ p₂ q₂ p₃ q₃ : ℕ} (hp₁ : p₁ = p₂) (hq₁ : q₁ = q₂)
     (hp₂ : p₂ = p₃) (hq₂ : q₂ = q₃) (u : BidegreeForm n p₁ q₁) :
     bidegreeCast hp₂ hq₂ (bidegreeCast hp₁ hq₁ u) =
@@ -150,17 +160,22 @@ section LefschetzOperators
 /-- Insertion sign $\sigma(k, S) = (-1)^{|\{a \in S : a < k\}|} \in \mathbb{C}$. -/
 def insertSign {n : ℕ} (k : Fin n) (S : Finset (Fin n)) : ℂ :=
   (-1 : ℂ) ^ (S.filter (· < k)).card
+
 theorem insertSign_def {n : ℕ} (k : Fin n) (S : Finset (Fin n)) :
     insertSign k S = (-1 : ℂ) ^ (S.filter (· < k)).card := rfl
+
 @[simp] theorem insertSign_mul_self {n : ℕ} (k : Fin n) (S : Finset (Fin n)) :
     insertSign k S * insertSign k S = 1 := by
   rw [insertSign_def, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+
 @[simp] theorem star_insertSign {n : ℕ} (k : Fin n) (S : Finset (Fin n)) :
     star (insertSign k S) = insertSign k S := by simp [insertSign_def]
+
 @[simp] theorem insertSign_erase_self {n : ℕ} (k : Fin n) (S : Finset (Fin n)) :
     insertSign k (S.erase k) = insertSign k S := by
   simp only [insertSign_def]; congr 2; ext a; simp only [mem_filter, mem_erase]
   exact ⟨fun ⟨⟨_, ha⟩, h⟩ ↦ ⟨ha, h⟩, fun ⟨ha, h⟩ ↦ ⟨⟨ne_of_lt h, ha⟩, h⟩⟩
+
 @[simp] theorem insertSign_insert_self {n : ℕ} (k : Fin n) (S : Finset (Fin n)) :
     insertSign k (insert k S) = insertSign k S := by
   simp only [insertSign_def]; congr 2; ext a; simp only [mem_filter, mem_insert]
@@ -213,9 +228,11 @@ def lefschetzElem (n p q : ℕ) (k : Fin n) :
   map_add' _ _ := by ext; simp only [PiLp.add_apply]; split_ifs <;> ring
   map_smul' _ _ := by
     ext; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
+
 theorem lefschetzElem_def (n p q : ℕ) (k : Fin n) (u : BidegreeForm n p q) :
     lefschetzElem n p q k u = WithLp.toLp 2 fun IJ ↦ if hk : k ∈ IJ.1.1 ∧ k ∈ IJ.1.2 then
       insertSign k IJ.1.1 * insertSign k IJ.1.2 * u (IJ.erase k hk) else 0 := rfl
+
 @[simp] theorem lefschetzElem_apply {n p q : ℕ} (k : Fin n) (u : BidegreeForm n p q)
     (IJ : BidegreeIdx n (p + 1) (q + 1)) :
     lefschetzElem n p q k u IJ = if hk : k ∈ IJ.1.1 ∧ k ∈ IJ.1.2 then
@@ -229,9 +246,11 @@ def lefschetzElemAdjoint (n p q : ℕ) (k : Fin n) :
   map_add' _ _ := by ext; simp only [PiLp.add_apply]; split_ifs <;> ring
   map_smul' _ _ := by
     ext; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
+
 theorem lefschetzElemAdjoint_def (n p q : ℕ) (k : Fin n) (u : BidegreeForm n (p + 1) (q + 1)) :
     lefschetzElemAdjoint n p q k u = WithLp.toLp 2 fun IJ ↦ if hk : k ∉ IJ.1.1 ∧ k ∉ IJ.1.2 then
       insertSign k IJ.1.1 * insertSign k IJ.1.2 * u (IJ.insert k hk) else 0 := rfl
+
 @[simp] theorem lefschetzElemAdjoint_apply {n p q : ℕ} (k : Fin n)
     (u : BidegreeForm n (p + 1) (q + 1)) (IJ : BidegreeIdx n p q) :
     lefschetzElemAdjoint n p q k u IJ = if hk : k ∉ IJ.1.1 ∧ k ∉ IJ.1.2 then
@@ -292,19 +311,24 @@ theorem adjoint_lefschetzElem (n p q : ℕ) (k : Fin n) :
 /-- The Lefschetz operator $L_\omega = \sum_{k=1}^n E_k$ on $(p, q)$-forms. -/
 def lefschetzWedge (n p q : ℕ) : BidegreeForm n p q →ₗ[ℂ] BidegreeForm n (p + 1) (q + 1) :=
   ∑ k : Fin n, lefschetzElem n p q k
+
 theorem lefschetzWedge_def (n p q : ℕ) :
     lefschetzWedge n p q = ∑ k : Fin n, lefschetzElem n p q k := rfl
+
 @[simp] theorem lefschetzWedge_apply {n p q : ℕ} (u : BidegreeForm n p q) :
     lefschetzWedge n p q u = ∑ k : Fin n, lefschetzElem n p q k u := by simp [lefschetzWedge_def]
 
 /-- The dual Lefschetz contraction operator $\Lambda_\omega = \sum_{k=1}^n E_k^*$. -/
 def lefschetzAdjoint (n p q : ℕ) : BidegreeForm n (p + 1) (q + 1) →ₗ[ℂ] BidegreeForm n p q :=
   ∑ k : Fin n, lefschetzElemAdjoint n p q k
+
 theorem lefschetzAdjoint_def (n p q : ℕ) :
     lefschetzAdjoint n p q = ∑ k : Fin n, lefschetzElemAdjoint n p q k := rfl
+
 @[simp] theorem lefschetzAdjoint_apply {n p q : ℕ} (u : BidegreeForm n (p + 1) (q + 1)) :
     lefschetzAdjoint n p q u = ∑ k : Fin n, lefschetzElemAdjoint n p q k u := by
   simp [lefschetzAdjoint_def]
+
 theorem lefschetzAdjoint_eq_adjoint (n p q : ℕ) :
     lefschetzAdjoint n p q = LinearMap.adjoint (lefschetzWedge n p q) := by
   rw [lefschetzAdjoint_def, lefschetzWedge_def, map_sum]
@@ -315,8 +339,10 @@ def lefschetzWedgePow (n p q : ℕ) :
     (r : ℕ) → BidegreeForm n p q →ₗ[ℂ] BidegreeForm n (p + r) (q + r)
   | 0 => LinearMap.id
   | r + 1 => (lefschetzWedge n (p + r) (q + r)).comp (lefschetzWedgePow n p q r)
+
 @[simp] theorem lefschetzWedgePow_zero {n p q : ℕ} (u : BidegreeForm n p q) :
     lefschetzWedgePow n p q 0 u = u := rfl
+
 @[simp] theorem lefschetzWedgePow_succ {n p q r : ℕ} (u : BidegreeForm n p q) :
     lefschetzWedgePow n p q (r + 1) u =
       lefschetzWedge n (p + r) (q + r) (lefschetzWedgePow n p q r u) := rfl
@@ -326,12 +352,15 @@ def lefschetzAdjointPow (n p q : ℕ) :
     (r : ℕ) → BidegreeForm n (p + r) (q + r) →ₗ[ℂ] BidegreeForm n p q
   | 0 => LinearMap.id
   | r + 1 => (lefschetzAdjointPow n p q r).comp (lefschetzAdjoint n (p + r) (q + r))
+
 @[simp] theorem lefschetzAdjointPow_zero {n p q : ℕ} (u : BidegreeForm n p q) :
     lefschetzAdjointPow n p q 0 u = u := rfl
+
 @[simp] theorem lefschetzAdjointPow_succ {n p q r : ℕ}
     (u : BidegreeForm n (p + (r + 1)) (q + (r + 1))) :
     lefschetzAdjointPow n p q (r + 1) u =
       lefschetzAdjointPow n p q r (lefschetzAdjoint n (p + r) (q + r) u) := rfl
+
 theorem lefschetzAdjointPow_eq_adjoint (n p q r : ℕ) :
     lefschetzAdjointPow n p q r = LinearMap.adjoint (lefschetzWedgePow n p q r) := by
   induction r with
@@ -345,11 +374,14 @@ theorem lefschetzAdjointPow_eq_adjoint (n p q r : ℕ) :
 def diagCurvatureWedge (n p q : ℕ) (eig : Fin n → ℝ) :
     BidegreeForm n p q →ₗ[ℂ] BidegreeForm n (p + 1) (q + 1) :=
   ∑ k : Fin n, (eig k : ℂ) • lefschetzElem n p q k
+
 theorem diagCurvatureWedge_def (n p q : ℕ) (eig : Fin n → ℝ) :
     diagCurvatureWedge n p q eig = ∑ k : Fin n, (eig k : ℂ) • lefschetzElem n p q k := rfl
+
 @[simp] theorem diagCurvatureWedge_apply {n p q : ℕ} (eig : Fin n → ℝ) (u : BidegreeForm n p q) :
     diagCurvatureWedge n p q eig u = ∑ k : Fin n, (eig k : ℂ) • lefschetzElem n p q k u := by
   simp [diagCurvatureWedge_def]
+
 @[simp] theorem diagCurvatureWedge_const_one (n p q : ℕ) :
     diagCurvatureWedge n p q (fun _ ↦ (1 : ℝ)) = lefschetzWedge n p q := by
   simp [diagCurvatureWedge_def, lefschetzWedge_def]
@@ -360,12 +392,15 @@ def diagAntiholWeight (n p q : ℕ) (eig : Fin n → ℝ) :
   toFun u := WithLp.toLp 2 fun IJ ↦ (∑ j ∈ IJ.1.2, (eig j : ℂ)) * u IJ
   map_add' _ _ := by ext; simp [mul_add]
   map_smul' _ _ := by ext; simp [mul_left_comm]
+
 theorem diagAntiholWeight_def (n p q : ℕ) (eig : Fin n → ℝ) (u : BidegreeForm n p q) :
     diagAntiholWeight n p q eig u =
       WithLp.toLp 2 fun IJ ↦ (∑ j ∈ IJ.1.2, (eig j : ℂ)) * u IJ := rfl
+
 @[simp] theorem diagAntiholWeight_apply {n p q : ℕ} (eig : Fin n → ℝ) (u : BidegreeForm n p q)
     (IJ : BidegreeIdx n p q) :
     diagAntiholWeight n p q eig u IJ = (∑ j ∈ IJ.1.2, (eig j : ℂ)) * u IJ := rfl
+
 @[simp] theorem diagAntiholWeight_zero_right {n p : ℕ} (eig : Fin n → ℝ) (v : BidegreeForm n p 0) :
     diagAntiholWeight n p 0 eig v = 0 := by ext IJ; simp [card_eq_zero.mp IJ.2.2]
 
@@ -660,9 +695,11 @@ def lefschetzTopEquiv {n q : ℕ} (hnq : q ≤ n) :
     obtain ⟨v, rfl⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mp
       hleft.injective u
     exact congrArg fwd (hleft v)
+
 @[simp] theorem lefschetzTopEquiv_apply {n q : ℕ} (hnq : q ≤ n) (v : BidegreeForm n (n - q) 0) :
     lefschetzTopEquiv hnq v = bidegreeCast (Nat.sub_add_cancel hnq) (Nat.zero_add q)
       (lefschetzWedgePow n (n - q) 0 q v) := rfl
+
 @[simp] theorem lefschetzTopEquiv_symm_apply {n q : ℕ} (hnq : q ≤ n) (u : BidegreeForm n n q) :
     (lefschetzTopEquiv hnq).symm u = ((((q.factorial : ℝ) ^ 2 : ℂ))⁻¹) •
       lefschetzAdjointPow n (n - q) 0 q
@@ -869,11 +906,13 @@ def bidegreePullback {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) (p q : ℕ) :
   map_smul' _ _ := by
     ext; simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, mul_sum]
     exact sum_congr rfl fun _ _ ↦ by ring
+
 theorem bidegreePullback_def {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) (p q : ℕ)
     (u : BidegreeForm n p q) :
     bidegreePullback T p q u = WithLp.toLp 2 fun IJ ↦ ∑ IJ' : BidegreeIdx n p q,
       bidegreeMinor T ⟨IJ.1.1, IJ.2.1⟩ ⟨IJ'.1.1, IJ'.2.1⟩ *
         star (bidegreeMinor T ⟨IJ.1.2, IJ.2.2⟩ ⟨IJ'.1.2, IJ'.2.2⟩) * u IJ' := rfl
+
 @[simp] theorem bidegreePullback_apply {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) (p q : ℕ)
     (u : BidegreeForm n p q) (IJ : BidegreeIdx n p q) :
     bidegreePullback T p q u IJ = ∑ IJ' : BidegreeIdx n p q,
@@ -927,19 +966,24 @@ theorem bidegreePullback_conjTranspose {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ
 /-- Pointwise metric squared norm $|u|_G^2 = \mathrm{Re}\langle u, (G^{-1})^* u \rangle$. -/
 def bidegreeMetricNormSq {n p q : ℕ} (G : Matrix (Fin n) (Fin n) ℂ) (u : BidegreeForm n p q) : ℝ :=
   (inner ℂ u (bidegreePullback G⁻¹ p q u)).re
+
 theorem bidegreeMetricNormSq_def {n p q : ℕ} (G : Matrix (Fin n) (Fin n) ℂ)
     (u : BidegreeForm n p q) :
     bidegreeMetricNormSq G u = (inner ℂ u (bidegreePullback G⁻¹ p q u)).re := rfl
+
 /-- Volume-weighted pointwise squared norm $|u|_G^2 \, \det G$. -/
 def bidegreeVolumeNormSq {n p q : ℕ} (G : Matrix (Fin n) (Fin n) ℂ) (u : BidegreeForm n p q) : ℝ :=
   G.det.re * bidegreeMetricNormSq G u
+
 theorem bidegreeVolumeNormSq_def {n p q : ℕ} (G : Matrix (Fin n) (Fin n) ℂ)
     (u : BidegreeForm n p q) :
     bidegreeVolumeNormSq G u = G.det.re * bidegreeMetricNormSq G u := rfl
+
 @[simp] theorem bidegreeMetricNormSq_one {n p q : ℕ} (u : BidegreeForm n p q) :
     bidegreeMetricNormSq (1 : Matrix (Fin n) (Fin n) ℂ) u = ‖u‖ ^ 2 := by
   rw [bidegreeMetricNormSq_def, Matrix.inv_eq_right_inv (Matrix.mul_one 1), bidegreePullback_one,
     LinearMap.id_apply, ← RCLike.re_to_complex, inner_self_eq_norm_sq]
+
 @[simp] theorem bidegreeVolumeNormSq_one {n p q : ℕ} (u : BidegreeForm n p q) :
     bidegreeVolumeNormSq (1 : Matrix (Fin n) (Fin n) ℂ) u = ‖u‖ ^ 2 := by
   simp [bidegreeVolumeNormSq_def]

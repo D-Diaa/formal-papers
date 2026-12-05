@@ -52,6 +52,7 @@ def IsAnalyticCRFunctionOn (U : Set (CRHeisenberg 1)) (f : CRHeisenberg 1 → �
 theorem isAnalyticCRFunctionOn_def (U : Set (CRHeisenberg 1)) (f : CRHeisenberg 1 → ℂ) :
     IsAnalyticCRFunctionOn U f =
       (ContMDiffOn 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ) 1 f U ∧ ∀ p ∈ U, crZBar1 f p = 0) := rfl
+
 @[simp, grind =] theorem isAnalyticCRFunctionOn_iff {U : Set (CRHeisenberg 1)}
     {f : CRHeisenberg 1 → ℂ} : IsAnalyticCRFunctionOn U f ↔
       ContMDiffOn 𝓘(ℝ, Euclid3) 𝓘(ℝ, ℂ) 1 f U ∧ ∀ p ∈ U, crZBar1 f p = 0 := Iff.rfl
@@ -66,6 +67,7 @@ def IsAnalyticCRMapOn (U : Set (CRHeisenberg 1)) (g : CRHeisenberg 1 → CRHeise
 theorem isAnalyticCRMapOn_def (U : Set (CRHeisenberg 1)) (g : CRHeisenberg 1 → CRHeisenberg 1) :
     IsAnalyticCRMapOn U g = (ContMDiffOn 𝓘(ℝ, Euclid3) 𝓘(ℝ, Euclid3) 1 g U ∧
       (∀ p ∈ U, crZBar1 (zCoord ∘ g) p = 0) ∧ ∀ p ∈ U, crZBar1 (complexPotential ∘ g) p = 0) := rfl
+
 @[simp, grind =] theorem isAnalyticCRMapOn_iff {U : Set (CRHeisenberg 1)}
     {g : CRHeisenberg 1 → CRHeisenberg 1} : IsAnalyticCRMapOn U g ↔
       ContMDiffOn 𝓘(ℝ, Euclid3) 𝓘(ℝ, Euclid3) 1 g U ∧
@@ -75,10 +77,12 @@ theorem isAnalyticCRMapOn_def (U : Set (CRHeisenberg 1)) (g : CRHeisenberg 1 →
 /-- `zCoord` is an analytic CR function on every subset `U` of `CRHeisenberg 1`. -/
 theorem isAnalyticCRFunctionOn_zCoord (U : Set (CRHeisenberg 1)) :
     IsAnalyticCRFunctionOn U zCoord := ⟨contMDiff_zCoord.contMDiffOn, fun p _ ↦ crZBar1_zCoord p⟩
+
 /-- `complexPotential` is an analytic CR function on every subset `U` of `CRHeisenberg 1`. -/
 theorem isAnalyticCRFunctionOn_complexPotential (U : Set (CRHeisenberg 1)) :
     IsAnalyticCRFunctionOn U complexPotential :=
   ⟨contMDiff_complexPotential.contMDiffOn, fun p _ ↦ crZBar1_complexPotential p⟩
+
 /-- The identity map is an analytic CR map on every subset `U` of `CRHeisenberg 1`. -/
 theorem IsAnalyticCRMapOn.id (U : Set (CRHeisenberg 1)) : IsAnalyticCRMapOn U id :=
   ⟨contMDiffOn_id, fun p _ ↦ crZBar1_zCoord p, fun p _ ↦ crZBar1_complexPotential p⟩
@@ -316,6 +320,7 @@ theorem IsAnalyticCRMapOn.crZ1_comp {U : Set (CRHeisenberg 1)}
     crZ1 (F ∘ g) p = crZ1 (zCoord ∘ g) p * crZ1 F (g p) :=
   crZ1_comp_of_crMap ((hg.1.contMDiffAt (hU.mem_nhds hp)).mdifferentiableAt one_ne_zero)
     (hg.2.1 p hp) (hg.2.2 p hp) hF
+
 /-- Open-set `(0, 1)` CR chain rule for an analytic CR map `g` on `U`. -/
 theorem IsAnalyticCRMapOn.crZBar1_comp {U : Set (CRHeisenberg 1)}
     {g : CRHeisenberg 1 → CRHeisenberg 1} (hg : IsAnalyticCRMapOn U g) (hU : IsOpen U)
@@ -323,6 +328,7 @@ theorem IsAnalyticCRMapOn.crZBar1_comp {U : Set (CRHeisenberg 1)}
     crZBar1 (F ∘ g) p = star (crZ1 (zCoord ∘ g) p) * crZBar1 F (g p) :=
   crZBar1_comp_of_crMap ((hg.1.contMDiffAt (hU.mem_nhds hp)).mdifferentiableAt one_ne_zero)
     (hg.2.1 p hp) (hg.2.2 p hp) hF
+
 /-- Pullback of an analytic CR function along an analytic CR map between open sets. -/
 theorem IsAnalyticCRFunctionOn.comp_crMap {U V : Set (CRHeisenberg 1)} {F : CRHeisenberg 1 → ℂ}
     {g : CRHeisenberg 1 → CRHeisenberg 1} (hF : IsAnalyticCRFunctionOn V F)
@@ -331,6 +337,7 @@ theorem IsAnalyticCRFunctionOn.comp_crMap {U V : Set (CRHeisenberg 1)} {F : CRHe
   ⟨hF.1.comp hg.1 hmaps, fun p hp ↦ by
     rw [hg.crZBar1_comp hU hp ((hF.1.contMDiffAt (hV.mem_nhds (hmaps hp))).mdifferentiableAt
       one_ne_zero), hF.2 (g p) (hmaps hp), mul_zero]⟩
+
 /-- Composition closure of analytic CR maps between open subsets of `CRHeisenberg 1`. -/
 theorem IsAnalyticCRMapOn.comp {U V : Set (CRHeisenberg 1)}
     {g₂ g₁ : CRHeisenberg 1 → CRHeisenberg 1} (hg₂ : IsAnalyticCRMapOn V g₂)

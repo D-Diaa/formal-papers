@@ -306,8 +306,11 @@ private lemma map_finRange_eq_range_km {β : Type*} (n : ℕ) (f : Fin n → β)
   exact List.map_congr_left fun i _ ↦ h i
 
 private lemma discrete_0_1_width : (KMedianInstance.discrete 0 1).width = 1 := by decide
+
 private lemma discrete_0_1_distBits : (KMedianInstance.discrete 0 1).distBits = [false] := by decide
+
 private lemma discrete_1_1_width : (KMedianInstance.discrete 1 1).width = 2 := by decide
+
 private lemma discrete_1_1_distBits :
     (KMedianInstance.discrete 1 1).distBits =
       [false, false, true, false, true, false, false, false] := by decide

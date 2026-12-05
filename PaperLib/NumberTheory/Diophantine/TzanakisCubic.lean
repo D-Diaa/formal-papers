@@ -52,14 +52,17 @@ section TzanakisProof
 /-! ### Step 3: Relative norm-$1$ group in `ℤ[t][√(-t₂⁻¹)]` -/
 
 private def mu : TzanakisCubicInt := ⟨-1, -1, 1⟩
+
 private abbrev RelQuadRing := QuadraticAlgebra TzanakisCubicInt mu 0
 
 private lemma mu_eq_neg_t2_inv : mu = -(t2Unit⁻¹ : TzanakisCubicIntˣ).1 := by ext <;> decide
 
 private def eta1 : RelQuadRing := ⟨⟨1, 0, -1⟩, ⟨1, 1, 0⟩⟩
+
 private def eta2 : RelQuadRing := ⟨⟨1, 2, -1⟩, ⟨1, -1, 0⟩⟩
 
 private lemma norm_eta1 : eta1.norm = 1 := by ext <;> decide
+
 private lemma norm_eta2 : eta2.norm = 1 := by ext <;> decide
 
 private def unitOfRelNormOne {ξ : RelQuadRing} (h : ξ.norm = 1) : RelQuadRingˣ where
@@ -69,11 +72,15 @@ private def unitOfRelNormOne {ξ : RelQuadRing} (h : ξ.norm = 1) : RelQuadRing�
   inv_val := by rw [mul_comm, ← QuadraticAlgebra.algebraMap_norm_eq_mul_star, h, map_one]
 
 private def eta1Unit : RelQuadRingˣ := unitOfRelNormOne norm_eta1
+
 private def eta2Unit : RelQuadRingˣ := unitOfRelNormOne norm_eta2
+
 private def f1Unit : RelQuadRingˣ := -eta1Unit
+
 private def f2Unit : RelQuadRingˣ := -(eta1Unit * eta2Unit)
 
 private noncomputable def omega1 : ℝ := Real.sqrt (-t2Real⁻¹)
+
 private noncomputable def omega2 : ℝ := Real.sqrt (-t3Real⁻¹)
 
 private lemma omega1_sq : omega1 ^ 2 = -t2Real⁻¹ := by
@@ -598,12 +605,16 @@ private lemma modRelHom_zpow (n : ℕ) (u : RelQuadRingˣ) (k : ℤ) :
   congrArg (fun z : (RelQuadMod n)ˣ ↦ z.1) (map_zpow (Units.map (modRelHom n).toMonoidHom) u k)
 
 private def f1ZMod (n : ℕ) : RelQuadMod n := ⟨⟨-1, 0, 1⟩, ⟨-1, -1, 0⟩⟩
+
 private def f2ZMod (n : ℕ) : RelQuadMod n := ⟨⟨1, 2, 0⟩, ⟨-2, -2, 0⟩⟩
+
 private def f1Mod (n : ℕ) : RelQuadMod n := modRelHom n f1Unit.1
+
 private def f2Mod (n : ℕ) : RelQuadMod n := modRelHom n f2Unit.1
 
 private lemma f1Unit_val_eq : f1Unit.1 = (⟨⟨-1, 0, 1⟩, ⟨-1, -1, 0⟩⟩ : RelQuadRing) := by
   ext <;> decide
+
 private lemma f2Unit_val_eq : f2Unit.1 = (⟨⟨1, 2, 0⟩, ⟨-2, -2, 0⟩⟩ : RelQuadRing) := by
   ext <;> decide
 
@@ -621,20 +632,26 @@ private lemma relQuadUnit_pow_eq_one {n d : ℕ} (u : RelQuadRingˣ) (v : RelQua
   rw [h1, hv, Units.val_one]
 
 private lemma f1ZMod3_pow6 : f1ZMod 3 ^ 6 = ⟨⟨2, 0, 0⟩, ⟨0, 0, 0⟩⟩ := by ext <;> decide
+
 private lemma f2ZMod3_pow6 : f2ZMod 3 ^ 6 = ⟨⟨2, 0, 0⟩, ⟨0, 0, 0⟩⟩ := by ext <;> decide
 
 private lemma f1Mod3_pow12 : modRelUnit 3 f1Unit ^ 12 = 1 :=
   relQuadUnit_pow_eq_one f1Unit (f1ZMod 3) (f1Mod_eq 3)
     (by rw [show (12 : ℕ) = 6 * 2 by rfl, pow_mul, f1ZMod3_pow6]; ext <;> decide)
+
 private lemma f2Mod3_pow12 : modRelUnit 3 f2Unit ^ 12 = 1 :=
   relQuadUnit_pow_eq_one f2Unit (f2ZMod 3) (f2Mod_eq 3)
     (by rw [show (12 : ℕ) = 6 * 2 by rfl, pow_mul, f2ZMod3_pow6]; ext <;> decide)
+
 private lemma f1Mod4_pow4 : modRelUnit 4 f1Unit ^ 4 = 1 :=
   relQuadUnit_pow_eq_one f1Unit (f1ZMod 4) (f1Mod_eq 4) (by ext <;> decide)
+
 private lemma f2Mod4_pow2 : modRelUnit 4 f2Unit ^ 2 = 1 :=
   relQuadUnit_pow_eq_one f2Unit (f2ZMod 4) (f2Mod_eq 4) (by ext <;> decide)
+
 private lemma f1Mod8_pow8 : modRelUnit 8 f1Unit ^ 8 = 1 :=
   relQuadUnit_pow_eq_one f1Unit (f1ZMod 8) (f1Mod_eq 8) (by ext <;> decide)
+
 private lemma f2Mod8_pow4 : modRelUnit 8 f2Unit ^ 4 = 1 :=
   relQuadUnit_pow_eq_one f2Unit (f2ZMod 8) (f2Mod_eq 8) (by ext <;> decide)
 
@@ -836,10 +853,12 @@ private lemma mod_reduction_base_cases {X₁ : TzanakisCubicIntˣ} {s a b : ℤ}
     exact ⟨-1, 1, (a + 1) / 4, (b - 1) / 2, Or.inr (Or.inr ⟨rfl, rfl, rfl⟩), by omega, by omega⟩
 
 private def u1Elem : RelQuadRing := ⟨⟨4, 16, 10⟩, ⟨-6, -22, -11⟩⟩
+
 private def u2Elem : RelQuadRing := ⟨⟨0, 2, 2⟩, ⟨-1, -3, -2⟩⟩
 
 private lemma f1_pow_four_eq : (f1Unit ^ 4 : RelQuadRingˣ).1 = 1 + (4 : ℤ) • u1Elem := by
   ext <;> decide
+
 private lemma f2_pow_two_eq : (f2Unit ^ 2 : RelQuadRingˣ).1 = 1 + (4 : ℤ) • u2Elem := by
   ext <;> decide
 

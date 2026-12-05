@@ -733,12 +733,15 @@ def a1Datum : TauCeti.SymmetrizableDatum (Fin 1) where
 
 /-- Explicit `tusfb` values on `A_1` at `u = 0, 1, 2, 3`. -/
 theorem tusfb_a1_zero : tusfb a1Datum 0 0 0 = 0 := by simp
+
 theorem tusfb_a1_one : tusfb a1Datum 0 0 1 = 1 := by simp
+
 theorem tusfb_a1_two : tusfb a1Datum 0 0 2 = 0 := by
   rw [tusfb_pos a1Datum 0 0 (by omega)]
   have h2 : (2 : ℤ).toNat = 2 := rfl
   rw [h2, cInvMatrix_two]
   simp
+
 theorem tusfb_a1_three : tusfb a1Datum 0 0 3 = -1 := by
   rw [tusfb_pos a1Datum 0 0 (by omega)]
   have h3 : (3 : ℤ).toNat = 3 := rfl

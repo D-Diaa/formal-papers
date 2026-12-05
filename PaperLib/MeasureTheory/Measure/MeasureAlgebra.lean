@@ -68,13 +68,16 @@ def MeasureAlgebra.setoid (μ : Measure X) : Setoid {A : Set X // MeasurableSet 
       symm := fun h ↦ by rwa [symmDiff_comm]
       trans := fun {A B C} hAB hBC ↦
         measure_mono_null (symmDiff_triangle A.1 B.1 C.1) (measure_union_null hAB hBC) }
+
 /-- Equivalence relation characterization for `MeasureTheory.MeasureAlgebra.setoid`. -/
 @[simp] theorem MeasureAlgebra.setoid_rel_iff {μ : Measure X}
     {A B : {A : Set X // MeasurableSet A}} :
     MeasureAlgebra.setoid μ A B ↔ μ (A.1 ∆ B.1) = 0 := Iff.rfl
+
 /-- The measure algebra $\mathcal{M}(\mu) := \Sigma / {\sim_\mu}$ modulo $\mu$-null symmetric
 difference. -/
 def MeasureAlgebra (μ : Measure X) : Type _ := Quotient (MeasureAlgebra.setoid μ)
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra`. -/
 theorem MeasureAlgebra_def (μ : Measure X) :
     MeasureAlgebra μ = Quotient (MeasureAlgebra.setoid μ) := rfl
@@ -152,54 +155,67 @@ end MeasureAlgebra
 /-- Equivalence class $[A] \in \mathcal{M}(\mu)$ of a measurable set $A \subseteq X$. -/
 def MeasureAlgebra.mk (μ : Measure X) (A : Set X) (hA : MeasurableSet A) : MeasureAlgebra μ :=
   Quotient.mk (MeasureAlgebra.setoid μ) ⟨A, hA⟩
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.mk`. -/
 theorem MeasureAlgebra.mk_def (μ : Measure X) (A : Set X) (hA : MeasurableSet A) :
     MeasureAlgebra.mk μ A hA = Quotient.mk (MeasureAlgebra.setoid μ) ⟨A, hA⟩ := rfl
+
 /-- Canonical surjective bounded lattice homomorphism onto `MeasureTheory.MeasureAlgebra μ`. -/
 def MeasureAlgebra.ofMeasurableSubtype (μ : Measure X) :
     BoundedLatticeHom {A : Set X // MeasurableSet A} (MeasureAlgebra μ) :=
   ⟨⟨⟨Quotient.mk (MeasureAlgebra.setoid μ), fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, rfl, rfl⟩
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.ofMeasurableSubtype`. -/
 theorem MeasureAlgebra.ofMeasurableSubtype_def (μ : Measure X) :
     (MeasureAlgebra.ofMeasurableSubtype μ : {A : Set X // MeasurableSet A} → MeasureAlgebra μ) =
       Quotient.mk (MeasureAlgebra.setoid μ) := rfl
+
 /-- Applying `MeasureTheory.MeasureAlgebra.ofMeasurableSubtype μ` to a measurable set yields its
 measure-algebra class `MeasureAlgebra.mk μ A.1 A.2`. -/
 @[simp, grind =] theorem MeasureAlgebra.ofMeasurableSubtype_apply (μ : Measure X)
     (A : {A : Set X // MeasurableSet A}) :
     MeasureAlgebra.ofMeasurableSubtype μ A = MeasureAlgebra.mk μ A.1 A.2 := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.ofMeasurableSubtype μ` is surjective. -/
 theorem MeasureAlgebra.ofMeasurableSubtype_surjective (μ : Measure X) :
     Function.Surjective (MeasureAlgebra.ofMeasurableSubtype μ) := Quotient.mk_surjective
+
 /-- Induction principle for `MeasureTheory.MeasureAlgebra` along `MeasureAlgebra.mk`. -/
 @[elab_as_elim] theorem MeasureAlgebra.ind {μ : Measure X} {motive : MeasureAlgebra μ → Prop}
     (h : ∀ (A : Set X) (hA : MeasurableSet A), motive (MeasureAlgebra.mk μ A hA))
     (a : MeasureAlgebra μ) : motive a := Quotient.ind (fun A ↦ h A.1 A.2) a
+
 /-- The class of the empty set in `MeasureTheory.MeasureAlgebra μ` is $\bot$. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_empty (μ : Measure X) :
     MeasureAlgebra.mk μ ∅ MeasurableSet.empty = ⊥ := rfl
+
 /-- The class of `Set.univ` in `MeasureTheory.MeasureAlgebra μ` is $\top$. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_univ (μ : Measure X) :
     MeasureAlgebra.mk μ univ MeasurableSet.univ = ⊤ := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.mk` maps set complements to Boolean complements. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_compl (μ : Measure X) {A : Set X}
     (hA : MeasurableSet A) :
     MeasureAlgebra.mk μ Aᶜ hA.compl = (MeasureAlgebra.mk μ A hA)ᶜ := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.mk` maps binary unions to Boolean joins. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_union (μ : Measure X) {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     MeasureAlgebra.mk μ (A ∪ B) (hA.union hB) =
       MeasureAlgebra.mk μ A hA ⊔ MeasureAlgebra.mk μ B hB := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.mk` maps binary intersections to Boolean meets. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_inter (μ : Measure X) {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     MeasureAlgebra.mk μ (A ∩ B) (hA.inter hB) =
       MeasureAlgebra.mk μ A hA ⊓ MeasureAlgebra.mk μ B hB := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.mk` maps set differences to Boolean differences. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_sdiff (μ : Measure X) {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     MeasureAlgebra.mk μ (A \ B) (hA.diff hB) =
       MeasureAlgebra.mk μ A hA \ MeasureAlgebra.mk μ B hB := rfl
+
 /-- `MeasureTheory.MeasureAlgebra.mk` maps symmetric differences to Boolean symmetric
 differences. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_symmDiff (μ : Measure X) {A B : Set X}
@@ -210,65 +226,79 @@ differences. -/
     (MeasureAlgebra.mk μ A hA \ MeasureAlgebra.mk μ B hB) ⊔
       (MeasureAlgebra.mk μ B hB \ MeasureAlgebra.mk μ A hA)
   rw [← mk_sdiff, ← mk_sdiff, ← mk_union]
+
 /-- Two measurable sets represent the same element of `MeasureTheory.MeasureAlgebra μ` if and only
 if their symmetric difference is $\mu$-null. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_eq_mk_iff {μ : Measure X} {A B : Set X}
     {hA : MeasurableSet A} {hB : MeasurableSet B} :
     MeasureAlgebra.mk μ A hA = MeasureAlgebra.mk μ B hB ↔ μ (A ∆ B) = 0 := Quotient.eq
+
 /-- Order characterization in `MeasureTheory.MeasureAlgebra μ`: $[A] \le [B]$ if and only if
 $\mu(A \setminus B) = 0$. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_le_mk_iff {μ : Measure X} {A B : Set X}
     {hA : MeasurableSet A} {hB : MeasurableSet B} :
     MeasureAlgebra.mk μ A hA ≤ MeasureAlgebra.mk μ B hB ↔ μ (A \ B) = 0 := Iff.rfl
+
 /-- A measurable set represents $\bot$ in `MeasureTheory.MeasureAlgebra μ` if and only if it has
 $\mu$-measure zero. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_eq_bot_iff {μ : Measure X} {A : Set X}
     {hA : MeasurableSet A} : MeasureAlgebra.mk μ A hA = ⊥ ↔ μ A = 0 := by
   rw [← mk_empty μ, mk_eq_mk_iff, ← Set.bot_eq_empty, symmDiff_bot]
+
 /-- A measurable set represents $\top$ in `MeasureTheory.MeasureAlgebra μ` if and only if its
 complement has $\mu$-measure zero. -/
 @[simp, grind =] theorem MeasureAlgebra.mk_eq_top_iff {μ : Measure X} {A : Set X}
     {hA : MeasurableSet A} : MeasureAlgebra.mk μ A hA = ⊤ ↔ μ Aᶜ = 0 := by
   rw [← mk_univ μ, mk_eq_mk_iff, show A ∆ univ = Aᶜ by ext; simp [mem_symmDiff]]
+
 /-- Two classes $[A], [B] \in \mathcal{M}(\mu)$ are disjoint if and only if $A$ and $B$ are
 $\mu$-almost everywhere disjoint (`MeasureTheory.AEDisjoint`). -/
 @[simp, grind =] theorem MeasureAlgebra.disjoint_mk_iff {μ : Measure X} {A B : Set X}
     {hA : MeasurableSet A} {hB : MeasurableSet B} :
     Disjoint (MeasureAlgebra.mk μ A hA) (MeasureAlgebra.mk μ B hB) ↔ AEDisjoint μ A B := by
   rw [disjoint_iff, ← mk_inter, mk_eq_bot_iff, AEDisjoint]
+
 /-- Strictly positive valuation $\bar{\mu}([A]) := \mu(A)$ on `MeasureAlgebra μ`. -/
 noncomputable def MeasureAlgebra.measure {μ : Measure X} : MeasureAlgebra μ → ℝ≥0∞ :=
   Quotient.lift (fun A ↦ μ A.1) (fun _ _ h ↦ measure_congr (measure_symmDiff_eq_zero_iff.mp h))
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.measure`. -/
 theorem MeasureAlgebra.measure_def {μ : Measure X} (a : MeasureAlgebra μ) :
     a.measure = Quotient.lift (fun A ↦ μ A.1)
       (fun _ _ h ↦ measure_congr (measure_symmDiff_eq_zero_iff.mp h)) a := rfl
+
 /-- Evaluating the valuation `MeasureTheory.MeasureAlgebra.measure` on $[A]$ yields $\mu(A)$. -/
 @[simp, grind =] theorem MeasureAlgebra.measure_mk {μ : Measure X} (A : Set X)
     (hA : MeasurableSet A) : (MeasureAlgebra.mk μ A hA).measure = μ A := rfl
+
 /-- The valuation of $\bot$ in `MeasureTheory.MeasureAlgebra μ` is $0$. -/
 @[simp, grind =] theorem MeasureAlgebra.measure_bot {μ : Measure X} :
     (⊥ : MeasureAlgebra μ).measure = 0 := by
   rw [← MeasureAlgebra.mk_empty μ, MeasureAlgebra.measure_mk, measure_empty]
+
 /-- The valuation of $\top$ in `MeasureTheory.MeasureAlgebra μ` is $\mu(\mathrm{univ})$. -/
 @[simp, grind =] theorem MeasureAlgebra.measure_top {μ : Measure X} :
     (⊤ : MeasureAlgebra μ).measure = μ univ := by
   rw [← MeasureAlgebra.mk_univ μ, MeasureAlgebra.measure_mk]
+
 /-- A measure $\mu$ is localizable if $\mu$ is semifinite and $\mathcal{M}(\mu)$ is Dedekind
 complete. -/
 class IsLocalizable (μ : Measure X) : Prop extends IsSemifinite μ where
   /-- Every subset of `MeasureTheory.MeasureAlgebra μ` admits a least upper bound. -/
   exists_isLUB : ∀ S : Set (MeasureAlgebra μ), ∃ u : MeasureAlgebra μ, IsLUB S u
+
 /-- Defining characterization of `MeasureTheory.IsLocalizable`. -/
 @[simp, grind =] theorem isLocalizable_iff {μ : Measure X} :
     IsLocalizable μ ↔
       IsSemifinite μ ∧ ∀ S : Set (MeasureAlgebra μ), ∃ u : MeasureAlgebra μ, IsLUB S u :=
   ⟨fun h ↦ ⟨h.toIsSemifinite, h.exists_isLUB⟩,
     fun ⟨h1, h2⟩ ↦ { toIsSemifinite := h1, exists_isLUB := h2 }⟩
+
 private lemma isGLB_compl_of_isLUB {B : Type*} [BooleanAlgebra B] {S : Set B} {u : B}
     (hu : IsLUB (compl '' S) u) : IsGLB S uᶜ :=
   ⟨fun x hx ↦ compl_le_iff_compl_le.mpr (hu.1 ⟨x, hx, rfl⟩), fun b hb ↦
     le_compl_iff_le_compl.mpr (hu.2 <| by rintro _ ⟨x, hx, rfl⟩; exact compl_le_compl (hb hx))⟩
+
 /-- For localizable $\mu$, `MeasureTheory.MeasureAlgebra μ` is a complete Boolean algebra extending
 `MeasureTheory.MeasureAlgebra.instBooleanAlgebra μ` definitionally. -/
 @[instance_reducible]
@@ -299,22 +329,27 @@ variable {X : Type*} [MeasurableSpace X]
 noncomputable def MeasureAlgebra.cSup {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) : MeasureAlgebra μ :=
   MeasureAlgebra.mk μ (⋃ i, (Quotient.out (f i)).1) (.iUnion fun i ↦ (Quotient.out (f i)).2)
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.cSup`. -/
 theorem MeasureAlgebra.cSup_def {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) :
     MeasureAlgebra.cSup f = MeasureAlgebra.mk μ (⋃ i, (Quotient.out (f i)).1)
       (.iUnion fun i ↦ (Quotient.out (f i)).2) := rfl
+
 /-- Countable infimum $\bigsqcap_i f(i)$ in `MeasureTheory.MeasureAlgebra μ` for `[Countable ι]`. -/
 noncomputable def MeasureAlgebra.cInf {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) : MeasureAlgebra μ :=
   MeasureAlgebra.mk μ (⋂ i, (Quotient.out (f i)).1) (.iInter fun i ↦ (Quotient.out (f i)).2)
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.cInf`. -/
 theorem MeasureAlgebra.cInf_def {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) :
     MeasureAlgebra.cInf f = MeasureAlgebra.mk μ (⋂ i, (Quotient.out (f i)).1)
       (.iInter fun i ↦ (Quotient.out (f i)).2) := rfl
+
 private lemma mk_out_eq {μ : Measure X} (a : MeasureAlgebra μ) :
     MeasureAlgebra.mk μ (Quotient.out a).1 (Quotient.out a).2 = a := Quotient.out_eq a
+
 /-- The countable supremum of classes `[A i]` is represented by `⋃ i, A i`. -/
 @[simp] theorem MeasureAlgebra.cSup_mk {μ : Measure X} {ι : Type*} [Countable ι]
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) :
@@ -323,6 +358,7 @@ private lemma mk_out_eq {μ : Measure X} (a : MeasureAlgebra μ) :
   rw [MeasureAlgebra.cSup_def, MeasureAlgebra.mk_eq_mk_iff]
   exact measure_mono_null Set.iUnion_symmDiff_iUnion_subset
     (measure_iUnion_null fun _ ↦ MeasureAlgebra.mk_eq_mk_iff.mp (mk_out_eq _))
+
 /-- The countable infimum of classes `[A i]` is represented by `⋂ i, A i`. -/
 @[simp] theorem MeasureAlgebra.cInf_mk {μ : Measure X} {ι : Type*} [Countable ι]
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) :
@@ -331,6 +367,7 @@ private lemma mk_out_eq {μ : Measure X} (a : MeasureAlgebra μ) :
   rw [MeasureAlgebra.cInf_def, MeasureAlgebra.mk_eq_mk_iff]
   exact measure_mono_null (iInter_symmDiff_iInter_subset _ _)
     (measure_iUnion_null fun _ ↦ MeasureAlgebra.mk_eq_mk_iff.mp (mk_out_eq _))
+
 /-- `MeasureAlgebra.cSup f` is the least upper bound of `Set.range f` in `MeasureAlgebra μ`. -/
 theorem MeasureAlgebra.isLUB_range_cSup {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) : IsLUB (Set.range f) (MeasureAlgebra.cSup f) := by
@@ -342,16 +379,19 @@ theorem MeasureAlgebra.isLUB_range_cSup {μ : Measure X} {ι : Type*} [Countable
     rw [MeasureAlgebra.cSup_def, MeasureAlgebra.mk_le_mk_iff, iUnion_sdiff]
     exact measure_iUnion_null fun i ↦ by
       have hi := hb ⟨i, rfl⟩; rwa [← mk_out_eq (f i), MeasureAlgebra.mk_le_mk_iff] at hi
+
 /-- Every term `f i` lies below the countable supremum `MeasureAlgebra.cSup f`. -/
 theorem MeasureAlgebra.le_cSup {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) (i : ι) : f i ≤ MeasureAlgebra.cSup f :=
   (MeasureAlgebra.isLUB_range_cSup f).1 ⟨i, rfl⟩
+
 /-- `MeasureAlgebra.cSup f ≤ b` holds if and only if `f i ≤ b` for all `i`. -/
 theorem MeasureAlgebra.cSup_le_iff {μ : Measure X} {ι : Type*} [Countable ι]
     {f : ι → MeasureAlgebra μ} {b : MeasureAlgebra μ} :
     MeasureAlgebra.cSup f ≤ b ↔ ∀ i, f i ≤ b :=
   ⟨fun h i ↦ (MeasureAlgebra.le_cSup f i).trans h,
     fun h ↦ (MeasureAlgebra.isLUB_range_cSup f).2 (by rintro _ ⟨i, rfl⟩; exact h i)⟩
+
 /-- De Morgan duality for countable suprema in `MeasureTheory.MeasureAlgebra μ`. -/
 @[simp] theorem MeasureAlgebra.compl_cSup {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) :
@@ -371,6 +411,7 @@ theorem MeasureAlgebra.cSup_le_iff {μ : Measure X} {ι : Type*} [Countable ι]
     _ = MeasureAlgebra.cInf (fun i ↦ MeasureAlgebra.mk μ (A i)ᶜ (hA i).compl) :=
         (MeasureAlgebra.cInf_mk _ _).symm
     _ = MeasureAlgebra.cInf (fun i ↦ (f i)ᶜ) := by rw [← hfc]
+
 /-- `MeasureAlgebra.cInf f` is the greatest lower bound of `Set.range f` in `MeasureAlgebra μ`. -/
 theorem MeasureAlgebra.isGLB_range_cInf {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) : IsGLB (Set.range f) (MeasureAlgebra.cInf f) := by
@@ -378,16 +419,19 @@ theorem MeasureAlgebra.isGLB_range_cInf {μ : Measure X} {ι : Type*} [Countable
     rw [MeasureAlgebra.compl_cSup]; simp
   have himg : compl '' Set.range f = Set.range (fun i ↦ (f i)ᶜ) := by ext x; simp
   exact hc ▸ isGLB_compl_of_isLUB (himg ▸ MeasureAlgebra.isLUB_range_cSup (fun i ↦ (f i)ᶜ))
+
 /-- The countable infimum `MeasureAlgebra.cInf f` lies below every term `f i`. -/
 theorem MeasureAlgebra.cInf_le {μ : Measure X} {ι : Type*} [Countable ι]
     (f : ι → MeasureAlgebra μ) (i : ι) : MeasureAlgebra.cInf f ≤ f i :=
   (MeasureAlgebra.isGLB_range_cInf f).1 ⟨i, rfl⟩
+
 /-- `b ≤ MeasureAlgebra.cInf f` holds if and only if `b ≤ f i` for all `i`. -/
 theorem MeasureAlgebra.le_cInf_iff {μ : Measure X} {ι : Type*} [Countable ι]
     {f : ι → MeasureAlgebra μ} {b : MeasureAlgebra μ} :
     b ≤ MeasureAlgebra.cInf f ↔ ∀ i, b ≤ f i :=
   ⟨fun h i ↦ h.trans (MeasureAlgebra.cInf_le f i),
     fun h ↦ (MeasureAlgebra.isGLB_range_cInf f).2 (by rintro _ ⟨i, rfl⟩; exact h i)⟩
+
 /-- `MeasureTheory.MeasureAlgebra μ` is nontrivial ($\bot \ne \top$) if and only if $\mu \ne 0$. -/
 theorem MeasureAlgebra.nontrivial_iff {μ : Measure X} :
     Nontrivial (MeasureAlgebra μ) ↔ μ ≠ 0 := by
@@ -408,9 +452,11 @@ end MeasureAlgebra
 @[simp, grind =] theorem MeasureAlgebra.measure_eq_zero_iff {μ : Measure X} {a : MeasureAlgebra μ} :
     a.measure = 0 ↔ a = ⊥ := by
   induction a using MeasureAlgebra.ind; rw [MeasureAlgebra.measure_mk, MeasureAlgebra.mk_eq_bot_iff]
+
 /-- Strict positivity of the valuation: $0 < \bar{\mu}(a) \iff a \ne \bot$. -/
 theorem MeasureAlgebra.measure_pos_iff {μ : Measure X} {a : MeasureAlgebra μ} :
     0 < a.measure ↔ a ≠ ⊥ := by rw [pos_iff_ne_zero, Ne, MeasureAlgebra.measure_eq_zero_iff]
+
 /-- Monotonicity of the valuation $\bar{\mu}$ on `MeasureTheory.MeasureAlgebra μ`. -/
 theorem MeasureAlgebra.measure_mono {μ : Measure X} {a b : MeasureAlgebra μ} (h : a ≤ b) :
     a.measure ≤ b.measure := by
@@ -419,6 +465,7 @@ theorem MeasureAlgebra.measure_mono {μ : Measure X} {a b : MeasureAlgebra μ} (
   rw [MeasureAlgebra.mk_le_mk_iff] at h; rw [MeasureAlgebra.measure_mk, MeasureAlgebra.measure_mk]
   exact (MeasureTheory.measure_mono (fun x hx ↦ by by_cases hxB : x ∈ B <;> aesop)).trans <|
     (measure_union_le B (A \ B)).trans_eq (by rw [h, add_zero])
+
 /-- Valuation modularity: $\bar{\mu}(a \sqcup b) + \bar{\mu}(a \sqcap b) =
 \bar{\mu}(a) + \bar{\mu}(b)$. -/
 theorem MeasureAlgebra.measure_sup_add_measure_inf {μ : Measure X} (a b : MeasureAlgebra μ) :
@@ -428,11 +475,13 @@ theorem MeasureAlgebra.measure_sup_add_measure_inf {μ : Measure X} (a b : Measu
   rw [← MeasureAlgebra.mk_union, ← MeasureAlgebra.mk_inter, MeasureAlgebra.measure_mk,
     MeasureAlgebra.measure_mk, MeasureAlgebra.measure_mk, MeasureAlgebra.measure_mk]
   exact measure_union_add_inter A hB
+
 /-- Finite additivity of $\bar{\mu}$ on disjoint elements of `MeasureTheory.MeasureAlgebra μ`. -/
 theorem MeasureAlgebra.measure_sup_of_disjoint {μ : Measure X} {a b : MeasureAlgebra μ}
     (hd : Disjoint a b) : (a ⊔ b).measure = a.measure + b.measure := by
   have h := MeasureAlgebra.measure_sup_add_measure_inf a b
   rwa [hd.eq_bot, MeasureAlgebra.measure_bot, add_zero] at h
+
 /-- Countable additivity of $\bar{\mu}$ on pairwise disjoint countable families in
 `MeasureTheory.MeasureAlgebra μ`. -/
 theorem MeasureAlgebra.measure_cSup_of_pairwise_disjoint {μ : Measure X}
@@ -462,21 +511,25 @@ def MeasureAlgebra.orderIsoOfMutuallyAC {μ ν : Measure X} (hμν : μ ≪ ν) 
   map_rel_iff' {q₁ q₂} := by
     induction q₁ using Quotient.ind; induction q₂ using Quotient.ind
     exact ⟨fun h ↦ hμν h, fun h ↦ hνμ h⟩
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.orderIsoOfMutuallyAC`. -/
 theorem MeasureAlgebra.orderIsoOfMutuallyAC_def {μ ν : Measure X} (hμν : μ ≪ ν) (hνμ : ν ≪ μ) :
     (MeasureAlgebra.orderIsoOfMutuallyAC hμν hνμ : MeasureAlgebra μ → MeasureAlgebra ν) =
       Quotient.map id (fun _ _ h ↦ hνμ h) := rfl
+
 /-- Applying `MeasureAlgebra.orderIsoOfMutuallyAC` to $[A]_\mu$ yields $[A]_\nu$. -/
 @[simp, grind =] theorem MeasureAlgebra.orderIsoOfMutuallyAC_apply_mk {μ ν : Measure X}
     (hμν : μ ≪ ν) (hνμ : ν ≪ μ) (A : Set X) (hA : MeasurableSet A) :
     MeasureAlgebra.orderIsoOfMutuallyAC hμν hνμ (MeasureAlgebra.mk μ A hA) =
       MeasureAlgebra.mk ν A hA := rfl
+
 /-- The inverse of `MeasureAlgebra.orderIsoOfMutuallyAC hμν hνμ` is
 `MeasureAlgebra.orderIsoOfMutuallyAC hνμ hμν`. -/
 @[simp, grind =] theorem MeasureAlgebra.orderIsoOfMutuallyAC_symm {μ ν : Measure X}
     (hμν : μ ≪ ν) (hνμ : ν ≪ μ) :
     (MeasureAlgebra.orderIsoOfMutuallyAC hμν hνμ).symm =
       MeasureAlgebra.orderIsoOfMutuallyAC hνμ hμν := rfl
+
 /-- Applying the inverse of `MeasureAlgebra.orderIsoOfMutuallyAC` to $[A]_\nu$ yields $[A]_\mu$. -/
 @[simp, grind =] theorem MeasureAlgebra.orderIsoOfMutuallyAC_symm_apply_mk {μ ν : Measure X}
     (hμν : μ ≪ ν) (hνμ : ν ≪ μ) (A : Set X) (hA : MeasurableSet A) :
@@ -507,6 +560,7 @@ theorem MeasureAlgebra.isAtom_mk_iff {μ : Measure X} {A : Set X} (hA : Measurab
       (fun h0 ↦ by rwa [← hCA_eq, MeasureAlgebra.mk_eq_bot_iff]) fun hdiff0 ↦
       False.elim (hb.ne (hCA_eq ▸ le_antisymm ?_ (by rwa [MeasureAlgebra.mk_le_mk_iff])))
     rw [MeasureAlgebra.mk_le_mk_iff, sdiff_eq_empty.mpr inter_subset_right, measure_empty]
+
 /-- Every Boolean atom $[A] \in \mathcal{M}(\mu)$ comes from a $\mu$-atom (`Measure.IsAtom`). -/
 theorem MeasureAlgebra.isAtom_of_isAtom_mk {μ : Measure X} {A : Set X} (hA : MeasurableSet A)
     (h : IsAtom (MeasureAlgebra.mk μ A hA)) : μ.IsAtom A := by
@@ -515,6 +569,7 @@ theorem MeasureAlgebra.isAtom_of_isAtom_mk {μ : Measure X} {A : Set X} (hA : Me
     le_antisymm (MeasureTheory.measure_mono hBA) ?_⟩
   exact (congrArg μ (union_sdiff_cancel hBA).symm).trans_le <|
     (measure_union_le B (A \ B)).trans_eq (by rw [hdiff0, add_zero])
+
 /-- Whenever $\mu(A) < \infty$, $[A]$ is a Boolean atom of $\mathcal{M}(\mu)$ iff $A$ is a
 $\mu$-atom (`Measure.IsAtom`). -/
 theorem MeasureAlgebra.isAtom_mk_iff_isAtom_of_lt_top {μ : Measure X} {A : Set X}
@@ -529,6 +584,7 @@ theorem MeasureAlgebra.isAtom_mk_iff_isAtom_of_lt_top {μ : Measure X} {A : Set 
     exact measure_union disjoint_sdiff_self_right (hA.diff hB)
   rw [← hfull] at hsplit; conv_lhs at hsplit => rw [← add_zero (μ B)]
   exact ((ENNReal.add_right_inj (hfull.trans_lt hfin).ne).mp hsplit).symm
+
 /-- For semifinite $\mu$, $[A]$ is a Boolean atom of $\mathcal{M}(\mu)$ iff $A$ is a $\mu$-atom. -/
 theorem MeasureAlgebra.isAtom_mk_iff_isAtom {μ : Measure X} [IsSemifinite μ] {A : Set X}
     (hA : MeasurableSet A) : IsAtom (MeasureAlgebra.mk μ A hA) ↔ μ.IsAtom A := by
@@ -537,6 +593,7 @@ theorem MeasureAlgebra.isAtom_mk_iff_isAtom {μ : Measure X} [IsSemifinite μ] {
   obtain ⟨B, hB, hBA, hBpos, hBfin⟩ := IsSemifinite.exists_pos_lt_top hA hpos
   exact (MeasureAlgebra.isAtom_mk_iff_isAtom_of_lt_top hA
     (((hsub B hBA hB).resolve_left hBpos.ne') ▸ hBfin)).mpr hatom
+
 /-- A semifinite measure $\mu$ has an atomless measure algebra (`BooleanAlgebra.IsAtomless`) iff
 $\mu$ admits no `Measure.IsAtom`. -/
 theorem MeasureAlgebra.isAtomless_iff_forall_not_measure_isAtom {μ : Measure X} [IsSemifinite μ] :
@@ -547,6 +604,7 @@ theorem MeasureAlgebra.isAtomless_iff_forall_not_measure_isAtom {μ : Measure X}
     exact hempty.false ⟨MeasureAlgebra.mk μ A hAm, (MeasureAlgebra.isAtom_mk_iff_isAtom hAm).mpr hA⟩
   · induction a using MeasureAlgebra.ind with | _ A hA =>
     exact hno A ((MeasureAlgebra.isAtom_mk_iff_isAtom hA).mp ha)
+
 /-- A semifinite measure $\mu$ is atomless (`MeasureTheory.IsAtomless μ`) if and only if its
 measure algebra `MeasureTheory.MeasureAlgebra μ` is an atomless Boolean algebra
 (`BooleanAlgebra.IsAtomless`). -/
@@ -588,6 +646,7 @@ theorem MeasureAlgebra.isAtomless_and_isAtom_top_smul_volume_Icc :
   exact ⟨⟨hμν, hνμ⟩,
     (MeasureAlgebra.orderIsoOfMutuallyAC hμν hνμ).isAtomless_iff.mpr inferInstance,
     isAtom_Icc_and_exists_disjoint_pos_top_smul_volume.1⟩
+
 /-- Strict separation between `BooleanAlgebra.IsAtomless (MeasureAlgebra μ)` and
 `MeasureTheory.IsAtomless μ`: for $\mu = \infty \cdot (\lambda \restriction [0, 1])$ on
 $\mathbb{R}$, `MeasureAlgebra μ` is an atomless Boolean algebra yet $\mu$ is not atomless
@@ -625,11 +684,13 @@ end MeasureAlgebra
 $\bar{d}_\mu(a, b) = \bar{\mu}(a \triangle b)$. -/
 theorem MeasureAlgebra.edist_eq {μ : Measure X} (a b : MeasureAlgebra μ) :
     edist a b = (a ∆ b).measure := rfl
+
 /-- The extended distance between classes `[A]` and `[B]` equals $\mu(A \triangle B)$. -/
 @[simp, grind =] theorem MeasureAlgebra.edist_mk_mk {μ : Measure X} {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     edist (MeasureAlgebra.mk μ A hA) (MeasureAlgebra.mk μ B hB) = μ (A ∆ B) := by
   rw [MeasureAlgebra.edist_eq, ← MeasureAlgebra.mk_symmDiff, MeasureAlgebra.measure_mk]
+
 private lemma measure_lt_top_of_isFiniteMeasure {μ : Measure X} [IsFiniteMeasure μ]
     (a : MeasureAlgebra μ) : a.measure < ∞ := by
   induction a using MeasureAlgebra.ind with | _ A _ =>
@@ -649,12 +710,14 @@ end MeasureAlgebra
 $d_\mu(a, b) = \bar{\mu}(a \triangle b).\mathrm{toReal}$. -/
 theorem MeasureAlgebra.dist_eq {μ : Measure X} [IsFiniteMeasure μ] (a b : MeasureAlgebra μ) :
     dist a b = (a ∆ b).measure.toReal := rfl
+
 /-- The distance between classes `[A]` and `[B]` equals `μ.real (A ∆ B)`. -/
 @[simp, grind =] theorem MeasureAlgebra.dist_mk_mk {μ : Measure X} [IsFiniteMeasure μ] {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     dist (MeasureAlgebra.mk μ A hA) (MeasureAlgebra.mk μ B hB) = μ.real (A ∆ B) := by
   rw [MeasureAlgebra.dist_eq, ← MeasureAlgebra.mk_symmDiff, MeasureAlgebra.measure_mk,
     measureReal_def]
+
 private lemma indicatorConstLp_congr_symmDiff_null {μ : Measure X} [IsFiniteMeasure μ]
     {A B : {A : Set X // MeasurableSet A}} (h : μ (A.1 ∆ B.1) = 0) :
     indicatorConstLp 1 A.2 (measure_ne_top μ A.1) (1 : ℝ) =
@@ -666,30 +729,36 @@ private lemma indicatorConstLp_congr_symmDiff_null {μ : Measure X} [IsFiniteMea
   filter_upwards [hcoeA, hcoeB, hae] with x hAx hBx hAB
   rw [hAx, hBx]
   by_cases hxA : x ∈ A.1 <;> [simp [hxA, hAB.mp hxA]; simp [hxA, mt hAB.mpr hxA]]
+
 /-- Canonical indicator embedding $\Phi_\mu : \mathcal{M}(\mu) \to L^1(\mu; \mathbb{R})$,
 $[A] \mapsto [\mathbf{1}_A]$, for a finite measure $\mu$. -/
 noncomputable def MeasureAlgebra.toLp {μ : Measure X} [IsFiniteMeasure μ]
     (a : MeasureAlgebra μ) : Lp ℝ 1 μ :=
   Quotient.lift (fun A ↦ indicatorConstLp 1 A.2 (measure_ne_top μ A.1) (1 : ℝ))
     (by exact fun _ _ h ↦ indicatorConstLp_congr_symmDiff_null h) a
+
 /-- Definitional unfolding of `MeasureTheory.MeasureAlgebra.toLp`. -/
 theorem MeasureAlgebra.toLp_def {μ : Measure X} [IsFiniteMeasure μ] (a : MeasureAlgebra μ) :
     a.toLp = Quotient.lift (fun A ↦ indicatorConstLp 1 A.2 (measure_ne_top μ A.1) (1 : ℝ))
       (by exact fun _ _ h ↦ indicatorConstLp_congr_symmDiff_null h) a := rfl
+
 /-- Evaluating `MeasureTheory.MeasureAlgebra.toLp` on `[A]` yields the $L^1$ indicator
 `indicatorConstLp 1 hA (measure_ne_top μ A) 1`. -/
 @[simp, grind =] theorem MeasureAlgebra.toLp_mk {μ : Measure X} [IsFiniteMeasure μ] {A : Set X}
     (hA : MeasurableSet A) :
     (MeasureAlgebra.mk μ A hA).toLp = indicatorConstLp 1 hA (measure_ne_top μ A) (1 : ℝ) := rfl
+
 /-- Almost-everywhere pointwise characterization of `(MeasureAlgebra.mk μ A hA).toLp`. -/
 theorem MeasureAlgebra.coeFn_toLp_mk {μ : Measure X} [IsFiniteMeasure μ] {A : Set X}
     (hA : MeasurableSet A) :
     ⇑(MeasureAlgebra.mk μ A hA).toLp =ᵐ[μ] A.indicator (fun _ ↦ (1 : ℝ)) := by
   rw [MeasureAlgebra.toLp_mk]; exact indicatorConstLp_coeFn
+
 /-- `MeasureTheory.MeasureAlgebra.toLp` maps $\bot$ to $0 \in L^1(\mu; \mathbb{R})$. -/
 @[simp, grind =] theorem MeasureAlgebra.toLp_bot {μ : Measure X} [IsFiniteMeasure μ] :
     (⊥ : MeasureAlgebra μ).toLp = 0 := by
   rw [← MeasureAlgebra.mk_empty μ, MeasureAlgebra.toLp_mk]; simp
+
 /-- Distance between indicator classes in $L^1(\mu; \mathbb{R})$ equals $d_\mu(a, b)$. -/
 @[simp, grind =] theorem MeasureAlgebra.dist_toLp {μ : Measure X} [IsFiniteMeasure μ]
     (a b : MeasureAlgebra μ) : dist a.toLp b.toLp = dist a b := by
@@ -698,9 +767,11 @@ theorem MeasureAlgebra.coeFn_toLp_mk {μ : Measure X} [IsFiniteMeasure μ] {A : 
   rw [MeasureAlgebra.toLp_mk, MeasureAlgebra.toLp_mk, MeasureAlgebra.dist_mk_mk,
     dist_indicatorConstLp_eq_norm, norm_indicatorConstLp one_ne_zero ENNReal.one_ne_top]
   simp [measureReal_def]
+
 /-- The indicator map $\Phi_\mu : \mathcal{M}(\mu) \to L^1(\mu; \mathbb{R})$ is an isometry. -/
 theorem MeasureAlgebra.isometry_toLp {μ : Measure X} [IsFiniteMeasure μ] :
     Isometry (MeasureAlgebra.toLp (μ := μ)) := Isometry.of_dist_eq MeasureAlgebra.dist_toLp
+
 /-- Range of $\Phi_\mu : \mathcal{M}(\mu) \to L^1(\mu; \mathbb{R})$ as $\{0, 1\}$-valued classes. -/
 theorem MeasureAlgebra.range_toLp_eq {μ : Measure X} [IsFiniteMeasure μ] :
     Set.range (MeasureAlgebra.toLp (μ := μ)) =
@@ -719,6 +790,7 @@ theorem MeasureAlgebra.range_toLp_eq {μ : Measure X} [IsFiniteMeasure μ] :
     rcases h01 with h0 | h1
     · have hg0 : g x = 0 := hxmk.symm.trans h0; simp [g, hg0, h0]
     · have hg1 : g x = 1 := hxmk.symm.trans h1; simp [g, hg1, h1]
+
 /-- The range of $\Phi_\mu : \mathcal{M}(\mu) \to L^1(\mu; \mathbb{R})$ is closed. -/
 theorem MeasureAlgebra.isClosed_range_toLp {μ : Measure X} [IsFiniteMeasure μ] :
     IsClosed (Set.range (MeasureAlgebra.toLp (μ := μ))) := by
@@ -752,11 +824,13 @@ class MeasureAlgebra.HasCountableChainCondition (μ : Measure X) : Prop where
   /-- Every pairwise disjoint family of non-bottom elements in `MeasureAlgebra μ` is countable. -/
   countable_of_pairwise_disjoint :
     ∀ ⦃𝒜 : Set (MeasureAlgebra μ)⦄, (∀ a ∈ 𝒜, a ≠ ⊥) → 𝒜.Pairwise Disjoint → 𝒜.Countable
+
 /-- Defining characterization of `MeasureTheory.MeasureAlgebra.HasCountableChainCondition`. -/
 @[simp, grind =] theorem MeasureAlgebra.hasCountableChainCondition_iff {μ : Measure X} :
     MeasureAlgebra.HasCountableChainCondition μ ↔
       ∀ ⦃𝒜 : Set (MeasureAlgebra μ)⦄, (∀ a ∈ 𝒜, a ≠ ⊥) → 𝒜.Pairwise Disjoint → 𝒜.Countable :=
   ⟨fun h ↦ h.countable_of_pairwise_disjoint, fun h ↦ ⟨h⟩⟩
+
 /-- Two nonzero elements of `MeasureAlgebra μ` are compatible in the forcing poset
 `{a : MeasureAlgebra μ // a ≠ ⊥}` if and only if their meet is nonzero. -/
 theorem MeasureAlgebra.compat_nonzero_iff_inf_ne_bot {μ : Measure X}
@@ -766,12 +840,14 @@ theorem MeasureAlgebra.compat_nonzero_iff_inf_ne_bot {μ : Measure X}
   refine ⟨fun ⟨c, hca, hcb⟩ hbot ↦ ?_, fun hne ↦
     ⟨⟨a.1 ⊓ b.1, hne⟩, Subtype.coe_le_coe.mp inf_le_left, Subtype.coe_le_coe.mp inf_le_right⟩⟩
   exact c.2 (le_bot_iff.mp ((le_inf hca hcb).trans_eq hbot))
+
 /-- Two nonzero elements of `MeasureAlgebra μ` are compatible in the forcing poset
 `{a : MeasureAlgebra μ // a ≠ ⊥}` if and only if they are not disjoint. -/
 theorem MeasureAlgebra.compat_nonzero_iff_not_disjoint {μ : Measure X}
     {a b : {a : MeasureAlgebra μ // a ≠ ⊥}} :
     Forcing.Compat a b ↔ ¬ Disjoint a.1 b.1 := by
   rw [MeasureAlgebra.compat_nonzero_iff_inf_ne_bot, disjoint_iff]
+
 /-- A subset of `{a : MeasureAlgebra μ // a ≠ ⊥}` is a forcing antichain if and only if its
 underlying elements in `MeasureAlgebra μ` are pairwise disjoint. -/
 theorem MeasureAlgebra.isAntichain_compat_nonzero_iff {μ : Measure X}
@@ -782,6 +858,7 @@ theorem MeasureAlgebra.isAntichain_compat_nonzero_iff {μ : Measure X}
   rw [Forcing.isAntichain_compat_iff]
   refine forall₅_congr fun a _ b _ _ ↦ ?_
   rw [MeasureAlgebra.compat_nonzero_iff_not_disjoint, not_not, Function.onFun]
+
 /-- The Boolean-algebraic countable chain condition on `MeasureAlgebra μ` is equivalent to the
 forcing countable chain condition `Forcing.HasCCC` on `{a : MeasureAlgebra μ // a ≠ ⊥}`. -/
 theorem MeasureAlgebra.hasCountableChainCondition_iff_forcingHasCCC {μ : Measure X} :
@@ -803,6 +880,7 @@ theorem MeasureAlgebra.hasCountableChainCondition_iff_forcingHasCCC {μ : Measur
         hd ha hb (Subtype.coe_ne_coe.mpr hab)
     have hsub : 𝒜 ⊆ Subtype.val '' ℬ := fun a ha ↦ ⟨⟨a, hne a ha⟩, ha, rfl⟩
     exact ((h hℬ).image Subtype.val).mono hsub
+
 /-- The countable chain condition on `MeasureAlgebra μ` is equivalent to the forcing `ℵ₁`-chain
 condition on `{a : MeasureAlgebra μ // a ≠ ⊥}`. -/
 theorem MeasureAlgebra.hasCountableChainCondition_iff_forcingHasChainCondition_aleph_one
@@ -811,6 +889,7 @@ theorem MeasureAlgebra.hasCountableChainCondition_iff_forcingHasChainCondition_a
       Forcing.HasChainCondition {a : MeasureAlgebra μ // a ≠ ⊥} (Cardinal.aleph 1) :=
   MeasureAlgebra.hasCountableChainCondition_iff_forcingHasCCC.trans
     Forcing.hasChainCondition_aleph_one_iff_hasCCC.symm
+
 /-- Projection from `MeasureAlgebra.HasCountableChainCondition μ` to
 `Forcing.HasCCC {a : MeasureAlgebra μ // a ≠ ⊥}`. -/
 theorem MeasureAlgebra.HasCountableChainCondition.forcingHasCCC {μ : Measure X}
@@ -839,12 +918,14 @@ private lemma hasCountableChainCondition_of_orderIso
         (by
           rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ hab
           rw [disjoint_iff, ← e.map_inf, (hd ha hb fun h ↦ hab (congrArg e h)).eq_bot, e.map_bot])
+
 /-- Transfer of `MeasureAlgebra.HasCountableChainCondition` across any `OrderIso`. -/
 theorem _root_.OrderIso.measureAlgebra_hasCountableChainCondition_iff
     {Y : Type*} [MeasurableSpace Y] {μ : Measure X} {ν : Measure Y}
     (e : MeasureAlgebra μ ≃o MeasureAlgebra ν) :
     MeasureAlgebra.HasCountableChainCondition μ ↔ MeasureAlgebra.HasCountableChainCondition ν :=
   ⟨hasCountableChainCondition_of_orderIso e.symm, hasCountableChainCondition_of_orderIso e⟩
+
 /-- Mutually absolutely continuous measures share `MeasureAlgebra.HasCountableChainCondition`. -/
 theorem MeasureAlgebra.hasCountableChainCondition_of_mutuallyAC {μ ν : Measure X}
     (hμν : μ ≪ ν) (hνμ : ν ≪ μ) [MeasureAlgebra.HasCountableChainCondition ν] :
@@ -910,6 +991,7 @@ private lemma exists_maximal_pairwise_disjoint {μ : Measure X} (Q : MeasureAlge
   rintro d₁ ⟨D₁, hD₁c, hd₁⟩ d₂ ⟨D₂, hD₂c, hd₂⟩ hne
   exact (hch.total hD₁c hD₂c).elim (fun h12 ↦ (hc hD₂c).2 (h12 hd₁) hd₂ hne)
     fun h21 ↦ (hc hD₁c).2 hd₁ (h21 hd₂) hne
+
 /-- Every subset of `MeasureAlgebra μ` has a least upper bound under
 `MeasureAlgebra.HasCountableChainCondition μ`. -/
 theorem MeasureAlgebra.HasCountableChainCondition.exists_isLUB {μ : Measure X}
@@ -933,6 +1015,7 @@ theorem MeasureAlgebra.HasCountableChainCondition.exists_isLUB {μ : Measure X}
     exact hdiff_ne
       ((hdisj _ (h𝒟_max hins (subset_insert _ _) (mem_insert _ _))).eq_bot_of_self)
   · obtain ⟨s, hsS, hxs⟩ := (h𝒟_mem.1 x.1 x.2).2; exact hxs.trans (hb hsS)
+
 /-- For any $s$-finite measure $\mu$, `MeasureTheory.MeasureAlgebra μ` is a complete Boolean algebra
 extending `MeasureTheory.MeasureAlgebra.instBooleanAlgebra μ` definitionally. -/
 @[instance_reducible]
@@ -946,9 +1029,11 @@ noncomputable def MeasureAlgebra.completeBooleanAlgebraOfSFinite {μ : Measure X
   isGLB_sInf S := by
     exact isGLB_compl_of_isLUB (Classical.choose_spec
       (MeasureAlgebra.HasCountableChainCondition.exists_isLUB (compl '' S)))
+
 /-- Every $\sigma$-finite measure is localizable. -/
 instance instIsLocalizableOfSigmaFinite {μ : Measure X} [SigmaFinite μ] : IsLocalizable μ where
   exists_isLUB := MeasureAlgebra.HasCountableChainCondition.exists_isLUB
+
 /-- Characterization of $\sigma$-finiteness: $\mu$ is $\sigma$-finite iff $\mu$ is semifinite and
 $\mathcal{M}(\mu)$ satisfies the countable chain condition. -/
 theorem sigmaFinite_iff_isSemifinite_and_hasCountableChainCondition (μ : Measure X) :
@@ -1006,6 +1091,7 @@ noncomputable def MeasureAlgebra.orderIsoSetOfCountTop (X : Type*) :
     | _ B =>
     change A.1 ⊆ B.1 ↔ (@Measure.count X ⊤) (A.1 \ B.1) = 0
     rw [@Measure.count_eq_zero_iff X ⊤, sdiff_eq_empty]
+
 /-- Part (3)(a): Counting measure on $(\mathbb{R}, \mathcal{P}(\mathbb{R}))$ (`⊤`) is localizable,
 yet fails the countable chain condition and is not $\sigma$-finite. -/
 theorem isLocalizable_and_not_hasCountableChainCondition_count_top_real :
@@ -1042,6 +1128,7 @@ theorem isLocalizable_and_not_hasCountableChainCondition_count_top_real :
   exact ⟨hloc, hnccc, fun hσ ↦
     hnccc ((@sigmaFinite_iff_isSemifinite_and_hasCountableChainCondition ℝ ⊤
       (@Measure.count ℝ ⊤)).mp hσ).2⟩
+
 /-- Part (3)(b): Counting measure on $(\mathbb{R}, \Sigma_{\mathrm{cc}})$ is semifinite, yet
 $\{[\{x\}] \mid x \in [0, \infty)\}$ has no least upper bound, so it is not localizable. -/
 theorem isSemifinite_and_not_isLocalizable_count_countableCocountable_real :
@@ -1091,6 +1178,7 @@ theorem isSemifinite_and_not_isLocalizable_count_countableCocountable_real :
     have h0 := (@MeasureAlgebra.mk_le_mk_iff ℝ m μc U (U \ {y₀}) hU hUy₀_meas).mp (hu.2 hUy₀_ub)
     exact ((sdiff_eq_empty.mp (@Measure.count_eq_zero_iff ℝ m _ |>.mp h0)) hy₀U).2 rfl
   exact ⟨hsf, hnolub, fun hloc ↦ hnolub (hloc.exists_isLUB S)⟩
+
 /-- Non-vacuity witness on Borel $\mathbb{R}$: Lebesgue measure is nonzero, localizable, and has a
 measure algebra satisfying the countable chain condition. -/
 theorem exists_isLocalizable_and_hasCountableChainCondition_real :
@@ -1098,6 +1186,7 @@ theorem exists_isLocalizable_and_hasCountableChainCondition_real :
   refine ⟨volume, fun h0 ↦ ?_, inferInstance, inferInstance⟩
   have h1 : (volume : Measure ℝ) (Icc 0 1) = 0 := by simp [h0]
   rw [Real.volume_Icc] at h1; norm_num at h1
+
 /-- Non-tautology witness on Borel $\mathbb{R}$: `(⊤ : Measure ℝ)` is not localizable, and counting
 measure is semifinite while failing `MeasureAlgebra.HasCountableChainCondition`. -/
 theorem exists_not_isLocalizable_and_exists_not_hasCountableChainCondition_real :

@@ -390,6 +390,7 @@ private lemma paleyBinaryOA_eq_eulerPaleyBit {F : Type*} [Field F] [Fintype F] [
       by_cases hp : (a - b) ^ (Fintype.card F / 2) = 1 <;> simp [eulerPaleyBit, hp]
 
 private def paleyWitnessV : Finset (Fin 8) := {0, 2, 3, 5, 6}
+
 private def paleyWitnessW : Finset (Fin 8) := {1, 2, 4, 5, 7}
 
 private lemma paleyWitnessVW_struct :

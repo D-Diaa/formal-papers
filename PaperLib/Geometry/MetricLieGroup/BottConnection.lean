@@ -357,13 +357,17 @@ theorem nondegenerate_of_pseudoOrthonormal {ι : Type*} [Finite ι] [DecidableEq
 /-- The symmetrized bilinear form `(1 / 2) • (B + B.flip)` of a bilinear form `B`. -/
 def symmBilin (B : LinearMap.BilinForm ℝ L) : LinearMap.BilinForm ℝ L :=
   (1 / 2 : ℝ) • (B + B.flip)
+
 theorem symmBilin_def (B : LinearMap.BilinForm ℝ L) :
     symmBilin B = (1 / 2 : ℝ) • (B + B.flip) := rfl
+
 @[simp, grind =] theorem symmBilin_apply (B : LinearMap.BilinForm ℝ L) (X Y : L) :
     symmBilin B X Y = (1 / 2 : ℝ) * (B X Y + B Y X) := rfl
+
 /-- `symmBilin B` is always symmetric. -/
 theorem symmBilin_isSymm (B : LinearMap.BilinForm ℝ L) : (symmBilin B).IsSymm :=
   ⟨fun _ _ ↦ by simp only [symmBilin_apply]; ring⟩
+
 /-- A bilinear form equals its symmetrization if and only if it is symmetric. -/
 theorem symmBilin_eq_self_iff (B : LinearMap.BilinForm ℝ L) : symmBilin B = B ↔ B.IsSymm := by
   refine ⟨fun h ↦ h ▸ symmBilin_isSymm B, fun h ↦ ?_⟩
@@ -374,11 +378,14 @@ a connection `conn` and vector `V`. -/
 def connLieDeriv (g : LinearMap.BilinForm ℝ L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) :
     LinearMap.BilinForm ℝ L :=
   g.compLeft (conn.flip V) + g.compRight (conn.flip V)
+
 theorem connLieDeriv_def (g : LinearMap.BilinForm ℝ L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) :
     connLieDeriv g conn V = g.compLeft (conn.flip V) + g.compRight (conn.flip V) := rfl
+
 @[simp, grind =] theorem connLieDeriv_apply (g : LinearMap.BilinForm ℝ L)
     (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V X Y : L) :
     connLieDeriv g conn V X Y = g (conn X V) Y + g X (conn Y V) := rfl
+
 /-- For symmetric `g`, `connLieDeriv g conn V` is symmetric. -/
 theorem connLieDeriv_isSymm {g : LinearMap.BilinForm ℝ L} (hg : g.IsSymm)
     (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) : (connLieDeriv g conn V).IsSymm :=
@@ -397,26 +404,36 @@ variable (conn : L →ₗ[ℝ] L →ₗ[ℝ] L)
 bilinear algebraic connection `conn : L →ₗ[ℝ] L →ₗ[ℝ] L`. -/
 def connCurvature (X Y : L) : L →ₗ[ℝ] L :=
   (conn X).comp (conn Y) - (conn Y).comp (conn X) - conn ⁅X, Y⁆
+
 theorem connCurvature_def (X Y : L) :
     connCurvature conn X Y = (conn X).comp (conn Y) - (conn Y).comp (conn X) - conn ⁅X, Y⁆ := rfl
+
 @[simp, grind =] theorem connCurvature_apply (X Y Z : L) :
     connCurvature conn X Y Z = conn X (conn Y Z) - conn Y (conn X Z) - conn ⁅X, Y⁆ Z := rfl
+
 theorem connCurvature_skew (X Y : L) : connCurvature conn X Y = -connCurvature conn Y X := by
   ext Z; simp only [connCurvature_apply, LinearMap.neg_apply, ← lie_skew X Y, map_neg]; abel
+
 @[simp, grind =] theorem connCurvature_self (X : L) : connCurvature conn X X = 0 := by ext Z; simp
+
 theorem connCurvature_add_left (X₁ X₂ Y : L) :
     connCurvature conn (X₁ + X₂) Y = connCurvature conn X₁ Y + connCurvature conn X₂ Y := by
   ext Z; simp only [connCurvature_apply, LinearMap.add_apply, map_add, add_lie]; abel
+
 theorem connCurvature_add_right (X Y₁ Y₂ : L) :
     connCurvature conn X (Y₁ + Y₂) = connCurvature conn X Y₁ + connCurvature conn X Y₂ := by
   ext Z; simp only [connCurvature_apply, LinearMap.add_apply, map_add, lie_add]; abel
+
 theorem connCurvature_smul_left (c : ℝ) (X Y : L) :
     connCurvature conn (c • X) Y = c • connCurvature conn X Y := by
   ext Z; simp only [connCurvature_apply, LinearMap.smul_apply, map_smul, smul_lie, smul_sub]
+
 theorem connCurvature_smul_right (c : ℝ) (X Y : L) :
     connCurvature conn X (c • Y) = c • connCurvature conn X Y := by
   ext Z; simp only [connCurvature_apply, LinearMap.smul_apply, map_smul, lie_smul, smul_sub]
+
 @[simp] theorem connCurvature_zero_left (Y : L) : connCurvature conn 0 Y = 0 := by ext Z; simp
+
 @[simp] theorem connCurvature_zero_right (X : L) : connCurvature conn X 0 = 0 := by ext Z; simp
 end ConnCurv
 
@@ -431,10 +448,12 @@ def starRicci (S : TauCeti.AlmostContactStructure L) (conn : L →ₗ[ℝ] L →
     (fun _ _ _ ↦ by rw [map_add, connCurvature_add_right, LinearMap.add_comp, map_add]; ring)
     (fun _ _ _ ↦ by
       rw [map_smul, connCurvature_smul_right, LinearMap.smul_comp, map_smul, smul_eq_mul]; ring)
+
 theorem starRicci_def (S : TauCeti.AlmostContactStructure L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L)
     (X Y : L) :
     starRicci S conn X Y =
       (1 / 2 : ℝ) * LinearMap.trace ℝ L ((connCurvature conn X (S.φ Y)).comp S.φ) := rfl
+
 @[simp, grind =] theorem starRicci_apply (S : TauCeti.AlmostContactStructure L)
     (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (X Y : L) :
     starRicci S conn X Y =
@@ -462,11 +481,13 @@ for all `X, Y : L`. -/
 def IsSymmAffineStarRicciSoliton (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) (lam : ℝ) : Prop :=
   ∀ X Y : L, connLieDeriv g conn V X Y + 2 * symmBilin (starRicci S conn) X Y = 2 * lam * g X Y
+
 theorem isSymmAffineStarRicciSoliton_def (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) (lam : ℝ) :
     IsSymmAffineStarRicciSoliton g S conn V lam ↔
       ∀ X Y : L, connLieDeriv g conn V X Y + 2 * symmBilin (starRicci S conn) X Y =
         2 * lam * g X Y := Iff.rfl
+
 @[simp, grind =] theorem isSymmAffineStarRicciSoliton_iff (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (V : L) (lam : ℝ) :
     IsSymmAffineStarRicciSoliton g S conn V lam ↔
@@ -514,13 +535,17 @@ def chevalleyExtDeriv (η : Module.Dual ℝ L) : LinearMap.BilinForm ℝ L :=
     (fun _ _ _ ↦ by simp only [smul_lie, map_smul, smul_eq_mul]; ring)
     (fun _ _ _ ↦ by simp only [lie_add, map_add]; ring)
     (fun _ _ _ ↦ by simp only [lie_smul, map_smul, smul_eq_mul]; ring)
+
 theorem chevalleyExtDeriv_def (η : Module.Dual ℝ L) (X Y : L) :
     chevalleyExtDeriv η X Y = -η ⁅X, Y⁆ := rfl
+
 @[simp, grind =] theorem chevalleyExtDeriv_apply (η : Module.Dual ℝ L) (X Y : L) :
     chevalleyExtDeriv η X Y = -η ⁅X, Y⁆ := rfl
+
 /-- `chevalleyExtDeriv η` is an alternating bilinear form. -/
 theorem chevalleyExtDeriv_isAlt (η : Module.Dual ℝ L) : (chevalleyExtDeriv η).IsAlt :=
   fun _ ↦ by simp
+
 theorem chevalleyExtDeriv_skew (η : Module.Dual ℝ L) (X Y : L) :
     chevalleyExtDeriv η X Y = -chevalleyExtDeriv η Y X := by
   rw [chevalleyExtDeriv_apply, chevalleyExtDeriv_apply, ← lie_skew X Y, map_neg, neg_neg]
@@ -529,6 +554,7 @@ theorem chevalleyExtDeriv_skew (η : Module.Dual ℝ L) (X Y : L) :
 def etaWedgeDEta (η : Module.Dual ℝ L) (X Y Z : L) : ℝ :=
   η X * chevalleyExtDeriv η Y Z + η Y * chevalleyExtDeriv η Z X +
     η Z * chevalleyExtDeriv η X Y
+
 theorem etaWedgeDEta_def (η : Module.Dual ℝ L) (X Y Z : L) :
     etaWedgeDEta η X Y Z =
       η X * chevalleyExtDeriv η Y Z + η Y * chevalleyExtDeriv η Z X +
@@ -537,8 +563,10 @@ theorem etaWedgeDEta_def (η : Module.Dual ℝ L) (X Y Z : L) :
 /-- `ξ` is a **Reeb vector** for `η` if `η ξ = 1` and `dη(ξ, X) = 0` for all `X : L`. -/
 def IsReebVector (η : Module.Dual ℝ L) (ξ : L) : Prop :=
   η ξ = 1 ∧ ∀ X : L, chevalleyExtDeriv η ξ X = 0
+
 theorem isReebVector_def (η : Module.Dual ℝ L) (ξ : L) :
     IsReebVector η ξ ↔ η ξ = 1 ∧ ∀ X : L, chevalleyExtDeriv η ξ X = 0 := Iff.rfl
+
 @[simp, grind =] theorem isReebVector_iff (η : Module.Dual ℝ L) (ξ : L) :
     IsReebVector η ξ ↔ η ξ = 1 ∧ ∀ X : L, chevalleyExtDeriv η ξ X = 0 := Iff.rfl
 
@@ -547,10 +575,12 @@ theorem isReebVector_def (η : Module.Dual ℝ L) (ξ : L) :
 def IsLorentzianContactMetric (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (k : ℝ) : Prop :=
   ∀ X Y : L, chevalleyExtDeriv S.η X Y = k * g X (S.φ Y)
+
 theorem isLorentzianContactMetric_def (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (k : ℝ) :
     IsLorentzianContactMetric g S k ↔
       ∀ X Y : L, chevalleyExtDeriv S.η X Y = k * g X (S.φ Y) := Iff.rfl
+
 @[simp, grind =] theorem isLorentzianContactMetric_iff (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (k : ℝ) :
     IsLorentzianContactMetric g S k ↔
@@ -563,10 +593,13 @@ variable [FiniteDimensional ℝ L] (g : LinearMap.BilinForm ℝ L) (hnd : g.Nond
 /-- The **star-Ricci metric operator** `Q* : L →ₗ[ℝ] L` raising the right index of
 `starRicci S conn` via a nondegenerate bilinear form `g`. -/
 def starRicciOp : L →ₗ[ℝ] L := g.metricOp hnd (starRicci S conn)
+
 theorem starRicciOp_def : starRicciOp g hnd S conn = g.metricOp hnd (starRicci S conn) := rfl
+
 @[simp, grind =] theorem apply_starRicciOp_apply (X Y : L) :
     g (starRicciOp g hnd S conn X) Y = starRicci S conn X Y :=
   g.apply_metricOp_apply hnd (starRicci S conn) X Y
+
 theorem eq_starRicciOp_iff (T : L →ₗ[ℝ] L) :
     T = starRicciOp g hnd S conn ↔ ∀ X Y, g (T X) Y = starRicci S conn X Y :=
   g.eq_metricOp_iff hnd (starRicci S conn) T
@@ -576,10 +609,12 @@ Lie derivation `D` of `L` such that `starRicciOp g hnd S conn = c • id + D`. -
 def IsAlgStarRicciSoliton (c : ℝ) : Prop :=
   ∃ D : LieDerivation ℝ L L,
     starRicciOp g hnd S conn = c • (LinearMap.id : L →ₗ[ℝ] L) + D.toLinearMap
+
 theorem isAlgStarRicciSoliton_def (c : ℝ) :
     IsAlgStarRicciSoliton g hnd S conn c ↔
       ∃ D : LieDerivation ℝ L L,
         starRicciOp g hnd S conn = c • (LinearMap.id : L →ₗ[ℝ] L) + D.toLinearMap := Iff.rfl
+
 @[simp, grind =] theorem isAlgStarRicciSoliton_iff (c : ℝ) :
     IsAlgStarRicciSoliton g hnd S conn c ↔
       ∃ D : LieDerivation ℝ L L,
@@ -606,9 +641,11 @@ theorem isAlgStarRicciSoliton_iff_derivation (c : ℝ) :
 `starRicci S conn` is symmetric and `IsAlgStarRicciSoliton g hnd S conn c` holds. -/
 def IsSelfAdjointAlgStarRicciSoliton (c : ℝ) : Prop :=
   (starRicci S conn).IsSymm ∧ IsAlgStarRicciSoliton g hnd S conn c
+
 theorem isSelfAdjointAlgStarRicciSoliton_def (c : ℝ) :
     IsSelfAdjointAlgStarRicciSoliton g hnd S conn c ↔
       (starRicci S conn).IsSymm ∧ IsAlgStarRicciSoliton g hnd S conn c := Iff.rfl
+
 @[simp, grind =] theorem isSelfAdjointAlgStarRicciSoliton_iff (c : ℝ) :
     IsSelfAdjointAlgStarRicciSoliton g hnd S conn c ↔
       (starRicci S conn).IsSymm ∧ IsAlgStarRicciSoliton g hnd S conn c := Iff.rfl
@@ -687,12 +724,14 @@ def IsLorentzianAdaptedBasis (g : LinearMap.BilinForm ℝ L)
   (∀ i j : Fin 3, g (e i) (e j) = if i = j then (if i = 2 then -1 else 1) else 0) ∧
     S.φ (e 0) = e 1 ∧ S.φ (e 1) = -e 0 ∧ S.φ (e 2) = 0 ∧ S.ξ = e 2 ∧
     ∀ X : L, S.η X = -g X (e 2)
+
 theorem isLorentzianAdaptedBasis_def (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (e : Module.Basis (Fin 3) ℝ L) :
     IsLorentzianAdaptedBasis g S e ↔
       (∀ i j : Fin 3, g (e i) (e j) = if i = j then (if i = 2 then -1 else 1) else 0) ∧
         S.φ (e 0) = e 1 ∧ S.φ (e 1) = -e 0 ∧ S.φ (e 2) = 0 ∧ S.ξ = e 2 ∧
         ∀ X : L, S.η X = -g X (e 2) := Iff.rfl
+
 @[simp, grind =] theorem isLorentzianAdaptedBasis_iff (g : LinearMap.BilinForm ℝ L)
     (S : TauCeti.AlmostContactStructure L) (e : Module.Basis (Fin 3) ℝ L) :
     IsLorentzianAdaptedBasis g S e ↔
@@ -707,16 +746,19 @@ def starRicciTau (g : LinearMap.BilinForm ℝ L) (conn : L →ₗ[ℝ] L →ₗ[
     (e : Module.Basis (Fin 3) ℝ L) (i j : Fin 3) : ℝ :=
   (1 / 2 : ℝ) * (g (connCurvature conn (e i) (e j) (e 1)) (e 0) -
     g (connCurvature conn (e i) (e j) (e 0)) (e 1))
+
 theorem starRicciTau_def (g : LinearMap.BilinForm ℝ L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L)
     (e : Module.Basis (Fin 3) ℝ L) (i j : Fin 3) :
     starRicciTau g conn e i j =
       (1 / 2 : ℝ) * (g (connCurvature conn (e i) (e j) (e 1)) (e 0) -
         g (connCurvature conn (e i) (e j) (e 0)) (e 1)) := rfl
+
 theorem starRicciTau_skew (g : LinearMap.BilinForm ℝ L) (conn : L →ₗ[ℝ] L →ₗ[ℝ] L)
     (e : Module.Basis (Fin 3) ℝ L) (i j : Fin 3) :
     starRicciTau g conn e j i = -starRicciTau g conn e i j := by
   simp only [starRicciTau_def, connCurvature_skew conn (e j) (e i), LinearMap.neg_apply, map_neg]
   ring
+
 @[simp, grind =] theorem starRicciTau_self (g : LinearMap.BilinForm ℝ L)
     (conn : L →ₗ[ℝ] L →ₗ[ℝ] L) (e : Module.Basis (Fin 3) ℝ L) (i : Fin 3) :
     starRicciTau g conn e i i = 0 := by simp [starRicciTau_def]
@@ -728,10 +770,15 @@ variable {g : LinearMap.BilinForm ℝ L} {S : TauCeti.AlmostContactStructure L}
 
 theorem g_basis (h : IsLorentzianAdaptedBasis g S e) (i j : Fin 3) :
     g (e i) (e j) = if i = j then (if i = 2 then -1 else 1) else 0 := h.1 i j
+
 theorem φ_zero (h : IsLorentzianAdaptedBasis g S e) : S.φ (e 0) = e 1 := h.2.1
+
 theorem φ_one (h : IsLorentzianAdaptedBasis g S e) : S.φ (e 1) = -e 0 := h.2.2.1
+
 theorem φ_two (h : IsLorentzianAdaptedBasis g S e) : S.φ (e 2) = 0 := h.2.2.2.1
+
 theorem ξ_eq (h : IsLorentzianAdaptedBasis g S e) : S.ξ = e 2 := h.2.2.2.2.1
+
 theorem η_apply (h : IsLorentzianAdaptedBasis g S e) (X : L) : S.η X = -g X (e 2) := h.2.2.2.2.2 X
 
 /-- Any bilinear form admitting a Lorentzian adapted basis is symmetric. -/
@@ -893,12 +940,16 @@ section Witnesses
 
 private theorem milnor3_toEuclidean_zero {l₁ l₂ l₃ : ℝ} (i : Fin 3) :
     (0 : Milnor3 l₁ l₂ l₃).toEuclidean i = 0 := rfl
+
 private theorem milnor3_toEuclidean_add {l₁ l₂ l₃ : ℝ} (u v : Milnor3 l₁ l₂ l₃) (i : Fin 3) :
     (u + v).toEuclidean i = u.toEuclidean i + v.toEuclidean i := rfl
+
 private theorem milnor3_toEuclidean_neg {l₁ l₂ l₃ : ℝ} (u : Milnor3 l₁ l₂ l₃) (i : Fin 3) :
     (-u).toEuclidean i = -(u.toEuclidean i) := rfl
+
 private theorem milnor3_toEuclidean_sub {l₁ l₂ l₃ : ℝ} (u v : Milnor3 l₁ l₂ l₃) (i : Fin 3) :
     (u - v).toEuclidean i = u.toEuclidean i - v.toEuclidean i := rfl
+
 private theorem milnor3_toEuclidean_ofEuclidean {l₁ l₂ l₃ : ℝ}
     (x : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
     (Milnor3.ofEuclidean (l₁ := l₁) (l₂ := l₂) (l₃ := l₃) x).toEuclidean i = x i := rfl
@@ -913,10 +964,12 @@ def milnor3LorentzBilin (l₁ l₂ l₃ : ℝ) : LinearMap.BilinForm ℝ (Milnor
     (fun _ _ _ ↦ by simp only [Milnor3.toEuclidean_smul, smul_eq_mul]; ring)
     (fun _ _ _ ↦ by simp only [milnor3_toEuclidean_add]; ring)
     (fun _ _ _ ↦ by simp only [Milnor3.toEuclidean_smul, smul_eq_mul]; ring)
+
 theorem milnor3LorentzBilin_def (l₁ l₂ l₃ : ℝ) (u v : Milnor3 l₁ l₂ l₃) :
     milnor3LorentzBilin l₁ l₂ l₃ u v =
       u.toEuclidean 0 * v.toEuclidean 0 + u.toEuclidean 1 * v.toEuclidean 1 -
         u.toEuclidean 2 * v.toEuclidean 2 := rfl
+
 @[simp, grind =] theorem milnor3LorentzBilin_apply (l₁ l₂ l₃ : ℝ) (u v : Milnor3 l₁ l₂ l₃) :
     milnor3LorentzBilin l₁ l₂ l₃ u v =
       u.toEuclidean 0 * v.toEuclidean 0 + u.toEuclidean 1 * v.toEuclidean 1 -
@@ -951,8 +1004,10 @@ def milnor3AlmostContact (l₁ l₂ l₃ : ℝ) :
 
 @[simp, grind =] theorem milnor3AlmostContact_ξ (l₁ l₂ l₃ : ℝ) :
     (milnor3AlmostContact l₁ l₂ l₃).ξ = Milnor3.orthonormalBasis l₁ l₂ l₃ 2 := rfl
+
 @[simp, grind =] theorem milnor3AlmostContact_η_apply (l₁ l₂ l₃ : ℝ) (u : Milnor3 l₁ l₂ l₃) :
     (milnor3AlmostContact l₁ l₂ l₃).η u = u.toEuclidean 2 := rfl
+
 @[simp, grind =] theorem milnor3AlmostContact_φ_apply (l₁ l₂ l₃ : ℝ) (u : Milnor3 l₁ l₂ l₃) :
     (milnor3AlmostContact l₁ l₂ l₃).φ u =
       Milnor3.ofEuclidean (WithLp.toLp 2 ![-u.toEuclidean 1, u.toEuclidean 0, 0]) := rfl

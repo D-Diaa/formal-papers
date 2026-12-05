@@ -183,9 +183,12 @@ def reflect : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) where
   tsupport_subset' _ _ := trivial
 
 theorem reflect_def : (reflect φ : EuclideanSpace ℝ (Fin d) → ℝ) = fun x ↦ φ (-x) := (rfl)
+
 @[simp, grind =] theorem reflect_apply (x : EuclideanSpace ℝ (Fin d)) :
     reflect φ x = φ (-x) := (rfl)
+
 @[simp] theorem reflect_reflect : reflect (reflect φ) = φ := by ext x; simp
+
 @[simp] theorem reflect_zero :
     reflect (0 : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ)) = 0 := by ext x; simp
 
@@ -217,11 +220,14 @@ def translate : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) :=
 
 theorem translate_def : (translate x φ : EuclideanSpace ℝ (Fin d) → ℝ) = fun y ↦ φ (y - x) :=
   funext fun y ↦ TauCeti.translateTestFunction_apply (mapsTo_univ _ _) φ y
+
 @[simp, grind =] theorem translate_apply (y : EuclideanSpace ℝ (Fin d)) :
     translate x φ y = φ (y - x) :=
   TauCeti.translateTestFunction_apply (mapsTo_univ _ _) φ y
+
 @[simp] theorem translate_zero :
     translate x (0 : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ)) = 0 := by ext y; simp
+
 @[simp] theorem translate_zero_vec : translate 0 φ = φ := by ext y; simp
 
 theorem translate_sum {ι : Type*} (s : Finset ι)
@@ -247,9 +253,11 @@ def conv : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) where
 theorem conv_def : (conv φ ψ : EuclideanSpace ℝ (Fin d) → ℝ) =
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) ⋆[mul ℝ ℝ, volume] (ψ : EuclideanSpace ℝ (Fin d) → ℝ) :=
   (rfl)
+
 @[simp, grind =] theorem conv_apply (x : EuclideanSpace ℝ (Fin d)) :
     conv φ ψ x = ((φ : EuclideanSpace ℝ (Fin d) → ℝ) ⋆[mul ℝ ℝ, volume]
       (ψ : EuclideanSpace ℝ (Fin d) → ℝ)) x := (rfl)
+
 theorem conv_apply_eq_integral (x : EuclideanSpace ℝ (Fin d)) :
     conv φ ψ x = ∫ t, φ t * ψ (x - t) := (rfl)
 
@@ -268,6 +276,7 @@ theorem conv_assoc : conv (conv φ ψ) χ = conv φ (conv ψ χ) := by
   ext x; exact congrFun hassoc x
 
 @[simp] theorem conv_zero : conv φ 0 = 0 := by ext x; simp
+
 @[simp] theorem zero_conv : conv 0 ψ = 0 := by ext x; simp
 
 /-- Convolution distributes over addition in the right argument. -/
@@ -284,6 +293,7 @@ theorem add_conv : conv (φ₁ + φ₂) ψ = conv φ₁ ψ + conv φ₂ ψ := by
 
 /-- Convolution commutes with scalar multiplication in the right argument. -/
 theorem conv_smul (c : ℝ) : conv φ (c • ψ) = c • conv φ ψ := by ext x; simp [convolution_smul]
+
 /-- Convolution commutes with scalar multiplication in the left argument. -/
 theorem smul_conv (c : ℝ) : conv (c • φ) ψ = c • conv φ ψ := by ext x; simp [smul_convolution]
 
@@ -452,13 +462,17 @@ def rescale : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) where
 
 theorem rescale_def :
     (rescale a ha φ : EuclideanSpace ℝ (Fin d) → ℝ) = fun x ↦ |a| ^ d * φ (a • x) := (rfl)
+
 @[simp, grind =] theorem rescale_apply (x : EuclideanSpace ℝ (Fin d)) :
     rescale a ha φ x = |a| ^ d * φ (a • x) := (rfl)
+
 theorem rescale_sub : rescale a ha (φ - ψ) = rescale a ha φ - rescale a ha ψ := by
   ext x; simp [mul_sub]
+
 theorem rescale_rescale (b : ℝ) (hb : b ≠ 0) :
     rescale a ha (rescale b hb φ) = rescale (b * a) (mul_ne_zero hb ha) φ := by
   ext x; simp only [rescale_apply, smul_smul, abs_mul, mul_pow]; ring
+
 theorem reflect_rescale : reflect (rescale a ha φ) = rescale a ha (reflect φ) := by
   ext x; simp [smul_neg]
 
@@ -544,9 +558,11 @@ def dyadicRescale : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) :=
   rescale ((2 : ℝ) ^ j) (by positivity) φ
 
 theorem dyadicRescale_def : dyadicRescale j φ = rescale ((2 : ℝ) ^ j) (by positivity) φ := (rfl)
+
 @[simp, grind =] theorem dyadicRescale_apply (x : EuclideanSpace ℝ (Fin d)) :
     dyadicRescale j φ x = (2 : ℝ) ^ (d * j) * φ ((2 : ℝ) ^ j • x) := by
   rw [dyadicRescale_def, rescale_apply, abs_of_nonneg (by positivity), ← pow_mul, mul_comm j d]
+
 @[simp] theorem dyadicRescale_zero : dyadicRescale 0 φ = φ := by ext x; simp
 
 theorem dyadicRescale_add (k : ℕ) :
@@ -558,6 +574,7 @@ theorem dyadicRescale_add (k : ℕ) :
 
 theorem dyadicRescale_sub : dyadicRescale j (φ - ψ) = dyadicRescale j φ - dyadicRescale j ψ :=
   rescale_sub _ _ φ ψ
+
 /-- Dyadic rescaling preserves the integral of a test function. -/
 theorem integral_dyadicRescale : ∫ x, dyadicRescale j φ x = ∫ x, φ x := integral_rescale _ _ φ
 
@@ -580,6 +597,7 @@ theorem eLpNorm_one_dyadicRescale :
 theorem dyadicRescale_conv :
     dyadicRescale j (conv φ ψ) = conv (dyadicRescale j φ) (dyadicRescale j ψ) :=
   rescale_conv _ _ φ ψ
+
 theorem reflect_dyadicRescale : reflect (dyadicRescale j φ) = dyadicRescale j (reflect φ) :=
   reflect_rescale _ _ φ
 
@@ -623,20 +641,27 @@ def halfRescale : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) :=
   rescale (2 : ℝ)⁻¹ (by positivity) φ
 
 theorem halfRescale_def : halfRescale φ = rescale (2 : ℝ)⁻¹ (by positivity) φ := (rfl)
+
 @[simp, grind =] theorem halfRescale_apply (x : EuclideanSpace ℝ (Fin d)) :
     halfRescale φ x = ((2 : ℝ)⁻¹) ^ d * φ ((2 : ℝ)⁻¹ • x) := by
   rw [halfRescale_def, rescale_apply, abs_of_nonneg (by positivity)]
+
 theorem halfRescale_sub : halfRescale (φ - ψ) = halfRescale φ - halfRescale ψ :=
   rescale_sub _ _ φ ψ
+
 theorem halfRescale_smul (c : ℝ) : halfRescale (c • φ) = c • halfRescale φ :=
   rescale_smul _ _ c φ
+
 theorem halfRescale_conv : halfRescale (conv φ ψ) = conv (halfRescale φ) (halfRescale ψ) :=
   rescale_conv _ _ φ ψ
+
 theorem integral_halfRescale : ∫ x, halfRescale φ x = ∫ x, φ x := integral_rescale _ _ φ
 
 /-- The Rychkov difference kernel `φ₀ - halfRescale φ₀`. -/
 def rychkovDiff : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) := φ₀ - halfRescale φ₀
+
 theorem rychkovDiff_def : rychkovDiff φ₀ = φ₀ - halfRescale φ₀ := (rfl)
+
 @[simp, grind =] theorem rychkovDiff_apply (x : EuclideanSpace ℝ (Fin d)) :
     rychkovDiff φ₀ x = φ₀ x - halfRescale φ₀ x := (rfl)
 
@@ -644,9 +669,12 @@ theorem rychkovDiff_def : rychkovDiff φ₀ = φ₀ - halfRescale φ₀ := (rfl)
 for `j ≥ 1`. -/
 def rychkovBlock (j : ℕ) : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ) :=
   if j = 0 then φ₀ else dyadicRescale j (rychkovDiff φ₀)
+
 theorem rychkovBlock_def (j : ℕ) :
     rychkovBlock φ₀ j = if j = 0 then φ₀ else dyadicRescale j (rychkovDiff φ₀) := (rfl)
+
 @[simp, grind =] theorem rychkovBlock_zero : rychkovBlock φ₀ 0 = φ₀ := by simp [rychkovBlock_def]
+
 @[simp, grind =] theorem rychkovBlock_succ (j : ℕ) :
     rychkovBlock φ₀ (j + 1) = dyadicRescale (j + 1) (rychkovDiff φ₀) := by simp [rychkovBlock_def]
 
@@ -999,6 +1027,7 @@ def testConv (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
 
 theorem testConv_def :
     testConv φ f = fun x ↦ f (TestFunction.translate x (TestFunction.reflect φ)) := (rfl)
+
 @[simp, grind =] theorem testConv_apply (x : EuclideanSpace ℝ (Fin d)) :
     testConv φ f x = f (TestFunction.translate x (TestFunction.reflect φ)) := (rfl)
 
@@ -1011,8 +1040,11 @@ private theorem testConv_eq_translatePairing :
 
 @[simp] theorem testConv_zero :
     testConv φ (0 : 𝓓'((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ)) = 0 := by ext x; simp
+
 theorem testConv_add : testConv φ (f + g) = testConv φ f + testConv φ g := by ext x; simp
+
 theorem testConv_sub : testConv φ (f - g) = testConv φ f - testConv φ g := by ext x; simp
+
 theorem testConv_smul (c : ℝ) : testConv φ (c • f) = c • testConv φ f := by ext x; simp
 
 theorem sum_testConv {ι : Type*} (s : Finset ι)

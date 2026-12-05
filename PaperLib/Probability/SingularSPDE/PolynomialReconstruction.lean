@@ -88,6 +88,7 @@ variable {d N : ℕ}
 the finite multi-index box $(\mathrm{Fin}\, d \to \mathrm{Fin}\, (N + 1))$. -/
 def polyModelDeg (s : Fin d → ℕ) (k : Fin d → Fin (N + 1)) : ℝ :=
   ((∑ i : Fin d, (k i : ℕ) * s i : ℕ) : ℝ)
+
 /-- Definitional unfolding of `polyModelDeg`. -/
 lemma polyModelDeg_def (s : Fin d → ℕ) (k : Fin d → Fin (N + 1)) :
     polyModelDeg s k = ((∑ i : Fin d, (k i : ℕ) * s i : ℕ) : ℝ) := rfl
@@ -656,6 +657,7 @@ private lemma exists_mul_pow_lt_exp_sq (A : ℝ) (k : ℕ) :
 ($d > 0$). -/
 noncomputable def expSqFun {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) : ℝ :=
   Real.exp ((x ⟨0, hd⟩) ^ 2)
+
 /-- Definitional unfolding of `expSqFun`. -/
 lemma expSqFun_def {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
     expSqFun hd x = Real.exp ((x ⟨0, hd⟩) ^ 2) := rfl
@@ -903,6 +905,7 @@ noncomputable def diracModelPi (d : ℕ) (x₀ : Fin d → ℝ) :
   fun _ ↦ { toFun := fun τ ↦ τ 0 • Distribution.delta x₀
             map_add' := fun _ _ ↦ by simp [add_smul]
             map_smul' := fun _ _ ↦ by simp [smul_smul] }
+
 /-- Definitional unfolding of `diracModelPi`. -/
 lemma diracModelPi_def (d : ℕ) (x₀ x : Fin d → ℝ) (τ : Fin 1 → ℝ) :
     diracModelPi d x₀ x τ = τ 0 • Distribution.delta x₀ := rfl

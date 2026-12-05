@@ -135,6 +135,7 @@ private lemma natDegree_C_mul_X_sq_add_C_le {R : Type*} [CommSemiring R] (a b : 
     (C a * X ^ 2 + C b).natDegree ≤ 2 :=
   (natDegree_add_le _ _).trans (max_le
     ((natDegree_C_mul_le a (X ^ 2)).trans (natDegree_X_pow_le 2)) (by rw [natDegree_C]; omega))
+
 private lemma natDegree_coeff_finset_prod_le {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
     (f : ι → (R[X])[X]) {d : ℕ} (hf : ∀ a ∈ s, ∀ m : ℕ, ((f a).coeff m).natDegree ≤ d) :
     ∀ m : ℕ, ((∏ a ∈ s, f a).coeff m).natDegree ≤ s.card * d := by
@@ -147,12 +148,14 @@ private lemma natDegree_coeff_finset_prod_le {R : Type*} [CommRing R] {ι : Type
     rw [Finset.prod_insert has, Finset.card_insert_of_notMem has, add_mul, one_mul, add_comm]
     exact natDegree_coeff_mul_le (hf a (Finset.mem_insert_self a s))
       (ih fun x hx ↦ hf x (Finset.mem_insert_of_mem hx)) m
+
 private noncomputable def asMulMatrix {R : Type*} [CommRing R] (p : ℕ) (xy deltaXY : R)
     (A : Fin p → R) : Matrix (Fin p) (Fin p) R :=
   Matrix.of fun i k ↦ ∑ j : Fin p,
     ((if (i : ℕ) + (j : ℕ) = (k : ℕ) then xy * A j else 0) +
       (if p ≤ (i : ℕ) + (j : ℕ) ∧ (i : ℕ) + (j : ℕ) - p + 1 = (k : ℕ) then xy * A j else 0) +
       (if p ≤ (i : ℕ) + (j : ℕ) ∧ (i : ℕ) + (j : ℕ) - p = (k : ℕ) then deltaXY * A j else 0))
+
 private lemma map_asMulMatrix {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (p : ℕ)
     (xy deltaXY : R) (A : Fin p → R) :
     (asMulMatrix p xy deltaXY A).map φ = asMulMatrix p (φ xy) (φ deltaXY) (fun j ↦ φ (A j)) := by
@@ -160,6 +163,7 @@ private lemma map_asMulMatrix {R S : Type*} [CommRing R] [CommRing S] (φ : R �
   refine Finset.sum_congr rfl fun j _ ↦ ?_; congr 1
   · congr 1 <;> split_ifs <;> simp
   · split_ifs <;> simp
+
 private lemma sum_asMulMatrix_mul_pow {S : Type*} [CommRing S] {p : ℕ}
     (xy delta : S) (A : Fin p → S) {z : S} (hz : z ^ p = z + delta) (i : Fin p) :
     ∑ k : Fin p, asMulMatrix p xy (xy * delta) A i k * z ^ (k : ℕ) =
@@ -193,6 +197,7 @@ private lemma sum_asMulMatrix_mul_pow {S : Type*} [CommRing S] {p : ℕ}
           xy * delta * A j * z ^ ((i : ℕ) + (j : ℕ) - p) =
         xy * A j * (z ^ ((i : ℕ) + (j : ℕ) - p) * (z + delta)) by ring,
       ← hz, ← pow_add, show (i : ℕ) + (j : ℕ) - p + p = (i : ℕ) + (j : ℕ) by omega, pow_add]; ring
+
 private lemma not_exists_pow_sub_eq_laurent_diff {E : Type*} [Field E] (p : ℕ) [Fact p.Prime]
     {a b : E} (hb : b ≠ 0) (w : RatFunc (RatFunc E)) :
     w ^ p - w ≠
@@ -249,8 +254,10 @@ private lemma not_exists_pow_sub_eq_laurent_diff {E : Type*} [Field E] (p : ℕ)
     simp only [eval_mul, eval_sub, eval_add, eval_pow, eval_C, eval_X, mul_zero,
       zero_pow (by decide : 2 ≠ 0), zero_add, zero_sub, mul_neg] at hev0
     exact (mul_ne_zero (pow_ne_zero p hQ_eval) hbF) (neg_eq_zero.mp hev0.symm)
+
 private noncomputable def swapPolyVars {R : Type*} [CommSemiring R] : (R[X])[X] →+* (R[X])[X] :=
   eval₂RingHom (eval₂RingHom (C.comp C) X) (C X)
+
 private lemma coeff_swapPolyVars {R : Type*} [CommSemiring R] (P : (R[X])[X]) (m n : ℕ) :
     ((swapPolyVars P).coeff m).coeff n = (P.coeff n).coeff m := by
   induction P using Polynomial.induction_on' with
@@ -268,15 +275,18 @@ private lemma coeff_swapPolyVars {R : Type*} [CommSemiring R] (P : (R[X])[X]) (m
           C_mul_X_pow_eq_monomial, C_mul_X_pow_eq_monomial]
       rw [hswap, coeff_monomial, coeff_monomial]
       by_cases hm : r = m <;> by_cases hn : k = n <;> simp [hm, hn, coeff_monomial]
+
 private noncomputable def polyXYToRatFunc {E : Type*} [Field E] :
     (E[X])[X] →+* RatFunc (RatFunc E) :=
   (algebraMap (RatFunc E)[X] (RatFunc (RatFunc E))).comp
     ((mapRingHom (algebraMap E[X] (RatFunc E))).comp swapPolyVars)
+
 private lemma polyXYToRatFunc_injective {E : Type*} [Field E] :
     Function.Injective (polyXYToRatFunc (E := E)) :=
   (RatFunc.algebraMap_injective (RatFunc E)).comp
     ((Polynomial.map_injective _ (RatFunc.algebraMap_injective E)).comp fun P₁ P₂ h ↦ by
       ext n m; rw [← coeff_swapPolyVars P₁ m n, ← coeff_swapPolyVars P₂ m n, h])
+
 private lemma det_asMulMatrix_bivariate_ne_zero {E : Type*} [Field E] (p : ℕ) [Fact p.Prime]
     [CharP E p] {a b : E} (hb : b ≠ 0) {A : Fin p → (E[X])[X]} (hA : ∃ j, A j ≠ 0) :
     (asMulMatrix p (C X * X)

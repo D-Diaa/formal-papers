@@ -591,10 +591,13 @@ def optionFinSuccEquiv (N : ℕ) : Option (Fin N) ≃ Fin (N + 1) where
   right_inv j := Fin.cases (by simp) (fun i ↦ by simp) j
 
 @[simp] theorem optionFinSuccEquiv_none (N : ℕ) : optionFinSuccEquiv N none = 0 := (rfl)
+
 @[simp] theorem optionFinSuccEquiv_some (N : ℕ) (i : Fin N) :
     optionFinSuccEquiv N (some i) = i.succ := (rfl)
+
 @[simp] theorem optionFinSuccEquiv_symm_zero (N : ℕ) :
     (optionFinSuccEquiv N).symm 0 = none := (rfl)
+
 @[simp] theorem optionFinSuccEquiv_symm_succ (N : ℕ) (i : Fin N) :
     (optionFinSuccEquiv N).symm i.succ = some i := by simp [optionFinSuccEquiv]
 

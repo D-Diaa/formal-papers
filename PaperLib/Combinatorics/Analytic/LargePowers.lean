@@ -54,6 +54,7 @@ variable {R : Type*} [Semiring R]
 
 /-- Coefficient period of `f : R⟦X⟧`: gcd of all positive indices with positive coefficient. -/
 noncomputable def coeffPeriod [LT R] (f : R⟦X⟧) : ℕ := Nat.setGcd {n : ℕ | 0 < n ∧ 0 < coeff n f}
+
 theorem coeffPeriod_def [LT R] (f : R⟦X⟧) :
     f.coeffPeriod = Nat.setGcd {n : ℕ | 0 < n ∧ 0 < coeff n f} := (rfl)
 
@@ -61,9 +62,11 @@ theorem coeffPeriod_def [LT R] (f : R⟦X⟧) :
 theorem coeffPeriod_dvd_of_coeff_pos [LT R] {f : R⟦X⟧} {n : ℕ} (h : 0 < coeff n f) :
     f.coeffPeriod ∣ n :=
   Nat.eq_zero_or_pos n |>.elim (· ▸ dvd_zero _) fun hn ↦ Nat.setGcd_dvd_of_mem ⟨hn, h⟩
+
 theorem dvd_coeffPeriod_iff [LT R] {f : R⟦X⟧} {d : ℕ} :
     d ∣ f.coeffPeriod ↔ ∀ n : ℕ, 0 < n → 0 < coeff n f → d ∣ n :=
   Nat.dvd_setGcd_iff.trans ⟨fun h n hn hp ↦ h n ⟨hn, hp⟩, fun h n ⟨hn, hp⟩ ↦ h n hn hp⟩
+
 theorem coeffPeriod_eq_zero_iff [LT R] {f : R⟦X⟧} :
     f.coeffPeriod = 0 ↔ ∀ n : ℕ, 0 < n → ¬0 < coeff n f :=
   Nat.setGcd_eq_zero_iff.trans
@@ -80,8 +83,10 @@ theorem coeffPeriod_eq_one_of_coeff_one_pos [LT R] {f : R⟦X⟧} (h1 : 0 < coef
 
 /-- Deflation of `f : R⟦X⟧` by `q : ℕ`: series with `n`-th coefficient `coeff (q * n) f`. -/
 noncomputable def deflate (q : ℕ) (f : R⟦X⟧) : R⟦X⟧ := mk fun n ↦ coeff (q * n) f
+
 @[simp, grind =] theorem coeff_deflate (q : ℕ) (f : R⟦X⟧) (n : ℕ) :
     coeff n (f.deflate q) = coeff (q * n) f := coeff_mk n _
+
 @[simp, grind =] theorem constantCoeff_deflate (q : ℕ) (f : R⟦X⟧) :
     constantCoeff (f.deflate q) = constantCoeff f := by simp [← coeff_zero_eq_constantCoeff]
 
@@ -136,6 +141,7 @@ theorem expand_deflate_eq_self {q : ℕ} (hq : q ≠ 0) {f : R⟦X⟧}
   ext n; rw [coeff_expand]; split_ifs with h
   · rw [coeff_deflate, Nat.mul_div_cancel' h]
   · by_contra hne; exact h (hdvd n (Ne.symm hne))
+
 @[simp, grind =] theorem coeff_X_pow_mul_expand (q : ℕ) (hq : q ≠ 0) (m : ℕ) (f : R⟦X⟧) (n : ℕ) :
     coeff (m + q * n) (X ^ m * expand q hq f) = coeff n f := by
   rw [coeff_X_pow_mul', ite_eq_left_iff.mpr fun h ↦ absurd (Nat.le_add_right m (q * n)) h,
@@ -514,6 +520,7 @@ private lemma evalAt_pow_onOpenDisc {f : ℝ⟦X⟧} {R₀ : ℝ} (hf : f.OnOpen
     {z : ℂ} (hz : ‖z‖ < R₀) : ∀ n : ℕ, (f ^ n).evalAt z = (f.evalAt z) ^ n
   | 0 => by simp
   | n + 1 => by rw [pow_succ, pow_succ, (hf.pow n).evalAt_mul hf hz, evalAt_pow_onOpenDisc hf hz n]
+
 private lemma tendsto_sqrt_mul_pow_zero {η : ℝ} (hη0 : 0 < η) (hη1 : η < 1) :
     Tendsto (fun n : ℕ ↦ Real.sqrt n * η ^ n) atTop (𝓝 0) :=
   squeeze_zero' (Eventually.of_forall fun _ ↦ by positivity)
@@ -522,13 +529,16 @@ private lemma tendsto_sqrt_mul_pow_zero {η : ℝ} (hη0 : 0 < η) (hη1 : η < 
           simpa [Real.sqrt_sq (by positivity : (0 : ℝ) ≤ n)] using
             Real.sqrt_le_sqrt (show (n : ℝ) ≤ (n : ℝ) ^ 2 by nlinarith)) (pow_nonneg hη0.le n))
     (tendsto_self_mul_const_pow_of_lt_one hη0.le hη1)
+
 private lemma norm_cexp_neg_I_mul_ofReal (a θ : ℝ) :
     ‖Complex.exp (-Complex.I * (a : ℂ) * (θ : ℂ))‖ = 1 := by
   rw [show -Complex.I * (a : ℂ) * (θ : ℂ) = Complex.I * ((-a * θ : ℝ) : ℂ) by push_cast; ring,
     Complex.norm_exp_I_mul_ofReal]
+
 private noncomputable def lpIntegrand (φ W : ℝ⟦X⟧) (t₀ : ℝ) (j : ℕ → ℕ) (n : ℕ) (θ : ℝ) : ℂ :=
   W.evalAt ((t₀ : ℂ) * Complex.exp (Complex.I * θ)) * (φ.tiltedCharFun t₀ θ) ^ n *
     Complex.exp (-Complex.I * (((j n : ℝ) - (n : ℝ) * φ.tiltedMean t₀ : ℝ) : ℂ) * θ)
+
 private lemma continuous_lpIntegrand {φ W : ℝ⟦X⟧} {R₀ t₀ : ℝ} (hφ : φ.OnOpenDisc R₀)
     (hW : W.OnOpenDisc R₀) (ht0 : 0 < t₀) (htR : t₀ < R₀) (j : ℕ → ℕ) (n : ℕ) :
     Continuous (lpIntegrand φ W t₀ j n) :=

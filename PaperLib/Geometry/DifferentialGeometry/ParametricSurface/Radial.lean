@@ -157,8 +157,10 @@ theorem chartADir_def (θ φ : ℝ) :
 
 @[simp, grind =] theorem chartADir_apply_zero (θ φ : ℝ) :
     chartADir θ φ 0 = Real.sin φ * Real.cos θ := rfl
+
 @[simp, grind =] theorem chartADir_apply_one (θ φ : ℝ) :
     chartADir θ φ 1 = Real.sin φ * Real.sin θ := rfl
+
 @[simp, grind =] theorem chartADir_apply_two (θ φ : ℝ) :
     chartADir θ φ 2 = Real.cos φ := rfl
 
@@ -174,8 +176,10 @@ theorem chartBDir_def (θ φ : ℝ) :
 
 @[simp, grind =] theorem chartBDir_apply_zero (θ φ : ℝ) :
     chartBDir θ φ 0 = Real.cos φ := rfl
+
 @[simp, grind =] theorem chartBDir_apply_one (θ φ : ℝ) :
     chartBDir θ φ 1 = Real.sin φ * Real.sin θ := rfl
+
 @[simp, grind =] theorem chartBDir_apply_two (θ φ : ℝ) :
     chartBDir θ φ 2 = -(Real.sin φ * Real.cos θ) := rfl
 
@@ -227,6 +231,7 @@ def chartBTransitionEquiv : ℝ³ ≃ₗᵢ[ℝ] ℝ³ where
 
 @[simp, grind =] theorem chartBTransitionEquiv_apply (v : ℝ³) :
     chartBTransitionEquiv v = toLp 2 ![v 2, v 1, -v 0] := rfl
+
 @[simp, grind =] theorem chartBTransitionEquiv_symm_apply (v : ℝ³) :
     chartBTransitionEquiv.symm v = toLp 2 ![-v 2, v 1, v 0] := rfl
 

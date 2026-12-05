@@ -73,6 +73,7 @@ variable {R M A}
 
 /-- Definitional unfolding of `AlternatingMap.unitForm` via `AlternatingMap.constOfIsEmpty`. -/
 theorem unitForm_def : unitForm R M A = constOfIsEmpty R M (Fin 0) (1 : A) := by rfl
+
 /-- Evaluation of `AlternatingMap.unitForm` on any `0`-tuple returns `1 : A`. -/
 @[simp, grind =] theorem unitForm_apply (v : Fin 0 → M) : unitForm R M A v = 1 := by rfl
 
@@ -98,6 +99,7 @@ def wedge {k l : ℕ} (φ : M [⋀^Fin k]→ₗ[R] A) (ψ : M [⋀^Fin l]→ₗ[
 /-- Definitional unfolding of `AlternatingMap.wedge` via `AlternatingMap.pairedWedge`. -/
 theorem wedge_def {k l : ℕ} (φ : M [⋀^Fin k]→ₗ[R] A) (ψ : M [⋀^Fin l]→ₗ[R] A) :
     wedge φ ψ = pairedWedge (LinearMap.mul R A) φ ψ := by rfl
+
 variable (R M A) in
 /-- Bundled `R`-bilinear exterior multiplication map on `A`-valued alternating maps. -/
 def wedgeBilin (k l : ℕ) :
@@ -184,10 +186,12 @@ theorem algHom_compAlternatingMap_unitForm (Φ : A →ₐ[R] B) :
 /-- Pointwise evaluation of `wedge φ ψ` when `ψ` has degree `0`. -/
 theorem wedge_zero_deg_right_apply {k : ℕ} (φ : M [⋀^Fin k]→ₗ[R] A) (ψ : M [⋀^Fin 0]→ₗ[R] A)
     (v : Fin k → M) : wedge φ ψ v = φ v * ψ 0 := pairedWedge_zero_deg_right_apply _ φ ψ v
+
 /-- Pointwise evaluation of `wedge φ ψ` when `φ` has degree `0`. -/
 @[simp] theorem wedge_zero_deg_left_apply {l : ℕ} (φ : M [⋀^Fin 0]→ₗ[R] A)
     (ψ : M [⋀^Fin l]→ₗ[R] A) (v : Fin (0 + l) → M) : wedge φ ψ v = φ 0 * ψ (v ∘ Fin.natAdd 0) :=
   pairedWedge_zero_deg_left_apply _ φ ψ v
+
 /-- Characteristic-free evaluation of the exterior product of two `1`-forms on `![x, y]`. -/
 @[simp] theorem wedge_one_one_apply (φ ψ : M [⋀^Fin 1]→ₗ[R] A) (x y : M) :
     wedge φ ψ ![x, y] = φ ![x] * ψ ![y] - φ ![y] * ψ ![x] := pairedWedge_one_one_apply _ φ ψ x y
@@ -221,6 +225,7 @@ theorem wedge_one_two_apply (α : M [⋀^Fin 1]→ₗ[R] A) (ω : M [⋀^Fin 2]�
 /-- Right unitality of `AlternatingMap.unitForm` for `AlternatingMap.wedge`. -/
 @[simp] theorem wedge_unitForm {k : ℕ} (φ : M [⋀^Fin k]→ₗ[R] A) :
     wedge φ (unitForm R M A) = φ := by ext v; simp [wedge_def]
+
 /-- Left unitality of `AlternatingMap.unitForm` for `AlternatingMap.wedge` up to
 `finCongr (Nat.zero_add k)`. -/
 theorem unitForm_wedge {k : ℕ} (φ : M [⋀^Fin k]→ₗ[R] A) :
@@ -327,6 +332,7 @@ def matrixTwoNoncommOneForm : (ℤ × ℤ) [⋀^Fin 1]→ₗ[ℤ] Matrix (Fin 2)
     { toFun u := u.1 • Matrix.single 0 1 1 + u.2 • Matrix.single 1 0 1
       map_add' u v := by simp [add_smul]; abel
       map_smul' c u := by simp [mul_smul, smul_add] }
+
 /-- Unfolding of `AlternatingMap.matrixTwoNoncommOneForm` via `AlternatingMap.ofSubsingleton`. -/
 theorem matrixTwoNoncommOneForm_def :
     matrixTwoNoncommOneForm =
@@ -339,6 +345,7 @@ theorem matrixTwoNoncommOneForm_def :
 @[simp, grind =] theorem matrixTwoNoncommOneForm_apply (v : Fin 1 → ℤ × ℤ) :
     matrixTwoNoncommOneForm v =
       (v 0).1 • Matrix.single 0 1 1 + (v 0).2 • Matrix.single 1 0 1 := by rfl
+
 /-- Evaluating `wedge matrixTwoNoncommOneForm matrixTwoNoncommOneForm` on `![(1, 0), (0, 1)]`
 produces the nonzero commutator `E₀₀ - E₁₁`. -/
 theorem wedge_self_matrixTwoNoncommOneForm_apply :
@@ -368,6 +375,7 @@ private theorem wedge_domDomCongr_finCongr_left {a b l : ℕ} (h : a = b)
     wedge (φ.domDomCongr (finCongr h)) ψ =
       (wedge φ ψ).domDomCongr (finCongr (by omega)) :=
   pairedWedge_domDomCongr_finCongr_left h (LinearMap.mul R A) φ ψ
+
 private theorem wedge_domDomCongr_finCongr_right {k a b : ℕ} (h : a = b)
     (φ : M [⋀^Fin k]→ₗ[R] A) (ψ : M [⋀^Fin a]→ₗ[R] A) :
     wedge φ (ψ.domDomCongr (finCongr h)) =

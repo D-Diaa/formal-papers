@@ -195,29 +195,43 @@ open Filter MeasureTheory Set
 open scoped Topology Pointwise ENNReal
 
 private def r2L1 (v : ℝ × ℝ) : ℝ := |v.1| + |v.2|
+
 private lemma r2L1_nonneg (v : ℝ × ℝ) : 0 ≤ r2L1 v := by unfold r2L1; positivity
+
 private lemma r2L1_neg (v : ℝ × ℝ) : r2L1 (-v) = r2L1 v := by simp [r2L1, abs_neg]
+
 private lemma r2L1_smul (c : ℝ) (v : ℝ × ℝ) : r2L1 (c • v) = |c| * r2L1 v := by
   simp only [r2L1, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, abs_mul]; ring
+
 private lemma r2L1_add_le (u v : ℝ × ℝ) : r2L1 (u + v) ≤ r2L1 u + r2L1 v := by
   simp only [r2L1, Prod.fst_add, Prod.snd_add]; linarith [abs_add_le u.1 v.1, abs_add_le u.2 v.2]
+
 private lemma continuous_r2L1 : Continuous r2L1 := by unfold r2L1; fun_prop
 
 private def z2Vec (x : ℤ × ℤ) : ℝ × ℝ := ((x.1 : ℝ), (x.2 : ℝ))
+
 @[simp] private lemma z2Vec_neg (x : ℤ × ℤ) : z2Vec (-x) = -z2Vec x := by simp [z2Vec]
+
 @[simp] private lemma z2Vec_sub (x y : ℤ × ℤ) : z2Vec (x - y) = z2Vec x - z2Vec y := by
   simp [z2Vec]
+
 private lemma z2Vec_nsmul (n : ℕ) (x : ℤ × ℤ) : z2Vec (n • x) = (n : ℝ) • z2Vec x := by
   ext <;> simp [z2Vec, nsmul_eq_mul]
 
 private def z2L1 (x : ℤ × ℤ) : ℝ := r2L1 (z2Vec x)
+
 private lemma z2L1_nonneg (x : ℤ × ℤ) : 0 ≤ z2L1 x := r2L1_nonneg _
+
 private lemma z2L1_zero : z2L1 (0 : ℤ × ℤ) = 0 := by simp [z2L1, r2L1, z2Vec]
+
 private lemma z2L1_neg (x : ℤ × ℤ) : z2L1 (-x) = z2L1 x := by simp [z2L1, r2L1_neg]
+
 private lemma z2L1_add_le (x y : ℤ × ℤ) : z2L1 (x + y) ≤ z2L1 x + z2L1 y := by
   simpa [z2L1, z2Vec] using r2L1_add_le (z2Vec x) (z2Vec y)
+
 private lemma z2L1_nsmul (n : ℕ) (x : ℤ × ℤ) : z2L1 (n • x) = (n : ℝ) * z2L1 x := by
   rw [z2L1, z2Vec_nsmul, r2L1_smul, abs_of_nonneg (Nat.cast_nonneg n)]; rfl
+
 private lemma z2L1_eq_natAbs (x : ℤ × ℤ) : z2L1 x = ((x.1.natAbs + x.2.natAbs : ℕ) : ℝ) := by
   simp [z2L1, r2L1, z2Vec, Nat.cast_natAbs, Int.cast_abs]
 
@@ -228,8 +242,10 @@ variable {α : Type*} {G : SimpleGraph ((ℤ × ℤ) × α)}
 
 private noncomputable def z2BaseDist (G : SimpleGraph ((ℤ × ℤ) × α)) (i₀ : α) (x : ℤ × ℤ) : ℝ :=
   (G.dist ((0, 0), i₀) (x, i₀) : ℝ)
+
 private lemma z2BaseDist_nonneg (G : SimpleGraph ((ℤ × ℤ) × α)) (i₀ : α) (x : ℤ × ℤ) :
     0 ≤ z2BaseDist G i₀ x := Nat.cast_nonneg _
+
 private lemma z2BaseDist_zero (G : SimpleGraph ((ℤ × ℤ) × α)) (i₀ : α) :
     z2BaseDist G i₀ (0, 0) = 0 := by simp [z2BaseDist]
 

@@ -49,10 +49,12 @@ variable {K V : Type*} [Ring K] [AddCommGroup V] [Module K V]
 if $r$ is monotone and every $i \in \mathbb{Z}$ has fiber cardinality `zGradedDim F i`. -/
 def IsSortedFiltrationJumpTuple (F : ℤ → Submodule K V) (r : Fin (Module.finrank K V) → ℤ) : Prop :=
   Monotone r ∧ ∀ i : ℤ, (Finset.univ.filter fun j ↦ r j = i).card = zGradedDim F i
+
 /-- Unfolded definition of `Submodule.IsSortedFiltrationJumpTuple`. -/
 theorem isSortedFiltrationJumpTuple_def (F : ℤ → Submodule K V) (r : Fin (Module.finrank K V) → ℤ) :
     IsSortedFiltrationJumpTuple F r =
       (Monotone r ∧ ∀ i : ℤ, (Finset.univ.filter fun j ↦ r j = i).card = zGradedDim F i) := rfl
+
 /-- Equivalence characterization of `Submodule.IsSortedFiltrationJumpTuple`. -/
 @[simp, grind =] theorem isSortedFiltrationJumpTuple_iff {F : ℤ → Submodule K V}
     {r : Fin (Module.finrank K V) → ℤ} : IsSortedFiltrationJumpTuple F r ↔
@@ -63,11 +65,13 @@ $\mathbb{Z}$-filtration $F$. -/
 def HasCovariantHodgeJumpBounds (F : ℤ → Submodule K V) (k : ℕ) : Prop :=
   2 ≤ k ∧ Module.finrank K V = 2 ∧ Antitone F ∧ F (-((k : ℤ) - 1)) = ⊤ ∧
     F (-((k : ℤ) - 1) + 1) = F 0 ∧ Module.finrank K (F 0) = 1 ∧ F 1 = ⊥
+
 /-- Unfolded definition of `Submodule.HasCovariantHodgeJumpBounds`. -/
 theorem hasCovariantHodgeJumpBounds_def (F : ℤ → Submodule K V) (k : ℕ) :
     HasCovariantHodgeJumpBounds F k = (2 ≤ k ∧ Module.finrank K V = 2 ∧ Antitone F ∧
       F (-((k : ℤ) - 1)) = ⊤ ∧ F (-((k : ℤ) - 1) + 1) = F 0 ∧ Module.finrank K (F 0) = 1 ∧
       F 1 = ⊥) := rfl
+
 /-- Equivalence characterization of `Submodule.HasCovariantHodgeJumpBounds`. -/
 @[simp, grind =] theorem hasCovariantHodgeJumpBounds_iff {F : ℤ → Submodule K V} {k : ℕ} :
     HasCovariantHodgeJumpBounds F k ↔ 2 ≤ k ∧ Module.finrank K V = 2 ∧ Antitone F ∧
@@ -254,6 +258,7 @@ def IsMorphism (M₁ : FilteredPhiNModule p K₀ σ K D₁) (M₂ : FilteredPhiN
   (∀ x : D₁, f (M₁.frobenius x) = M₂.frobenius (f x)) ∧
     (∀ x : D₁, f (M₁.monodromy x) = M₂.monodromy (f x)) ∧
     (∀ i : ℤ, (M₁.filtration i).map (f.baseChange K) ≤ M₂.filtration i)
+
 /-- Unfolded definition of `FilteredPhiNModule.IsMorphism`. -/
 theorem isMorphism_def (M₁ : FilteredPhiNModule p K₀ σ K D₁) (M₂ : FilteredPhiNModule p K₀ σ K D₂)
     (f : D₁ →ₗ[K₀] D₂) : M₁.IsMorphism M₂ f =
@@ -269,6 +274,7 @@ def IsIso (M₁ : FilteredPhiNModule p K₀ σ K D₁) (M₂ : FilteredPhiNModul
   (∀ x : D₁, e (M₁.frobenius x) = M₂.frobenius (e x)) ∧
     (∀ x : D₁, e (M₁.monodromy x) = M₂.monodromy (e x)) ∧
     (∀ i : ℤ, (M₁.filtration i).map (e.toLinearMap.baseChange K) = M₂.filtration i)
+
 /-- Unfolded definition of `FilteredPhiNModule.IsIso`. -/
 theorem isIso_def (M₁ : FilteredPhiNModule p K₀ σ K D₁) (M₂ : FilteredPhiNModule p K₀ σ K D₂)
     (e : D₁ ≃ₗ[K₀] D₂) : M₁.IsIso M₂ e =
@@ -430,6 +436,7 @@ noncomputable def semilinearExteriorPower (n : ℕ) (φ : D₁ →ₛₗ[σ] D�
       map_eq_zero_of_eq' := fun v _ _ hv hij ↦
         (exteriorPower.ιMulti S n).map_eq_zero_of_eq (φ ∘ v) (congrArg φ hv) hij }
   { toFun := lin.toFun, map_add' := lin.map_add', map_smul' := lin.map_smul' }
+
 /-- Action of `LinearMap.semilinearExteriorPower n φ` on decomposable $n$-vectors. -/
 @[simp, grind =] theorem semilinearExteriorPower_ιMulti (n : ℕ) (φ : D₁ →ₛₗ[σ] D₂)
     (v : Fin n → D₁) : semilinearExteriorPower n φ (exteriorPower.ιMulti R n v) =
@@ -477,6 +484,7 @@ noncomputable def exteriorPowerDerivation (n : ℕ) (N : D →ₗ[R] D) : (⋀[R
           · simp [Function.update_of_ne hij, Function.update_of_ne hij.symm, hv]
           · rcases eq_or_ne k j with rfl | hkj <;> simp [Equiv.swap_apply_of_ne_of_ne, *]
         rw [hrest, zero_add, hswap, ι.map_swap _ hij, add_neg_cancel] }
+
 /-- Action of `LinearMap.exteriorPowerDerivation n N` on decomposable $n$-vectors. -/
 @[simp, grind =] theorem exteriorPowerDerivation_ιMulti (n : ℕ) (N : D →ₗ[R] D) (v : Fin n → D) :
     exteriorPowerDerivation n N (exteriorPower.ιMulti R n v) =
@@ -562,6 +570,7 @@ noncomputable def semilinearExteriorPowerEquiv (n : ℕ) (φ : D ≃ₛₗ[σ.to
     (exteriorPower.linearMap_ext <| AlternatingMap.ext fun v ↦ by
       simp only [LinearMap.compAlternatingMap_apply, LinearMap.comp_apply, LinearMap.id_apply,
         LinearMap.semilinearExteriorPower_ιMulti]; congr 1; ext i; exact φ.symm_apply_apply (v i))
+
 /-- Action of `LinearEquiv.semilinearExteriorPowerEquiv n φ` on decomposable $n$-vectors. -/
 @[simp, grind =] theorem semilinearExteriorPowerEquiv_ιMulti (n : ℕ) (φ : D ≃ₛₗ[σ.toRingHom] D)
     (v : Fin n → D) : semilinearExteriorPowerEquiv n φ (exteriorPower.ιMulti K₀ n v) =
@@ -660,10 +669,12 @@ $F : \mathbb{Z} \to \mathrm{Submodule}\,K\,V$. -/
 noncomputable def exteriorZFiltration (n : ℕ) (F : ℤ → Submodule K V) :
     ℤ → Submodule K (⋀[K]^n V) := fun m ↦ ⨆ (u : Fin n → ℤ) (_ : m ≤ ∑ r, u r), Submodule.span K
   (Set.range fun v : (r : Fin n) → F (u r) ↦ exteriorPower.ιMulti K n (fun r ↦ (v r).1))
+
 /-- Unfolded definition of `Submodule.exteriorZFiltration`. -/
 theorem exteriorZFiltration_def (n : ℕ) (F : ℤ → Submodule K V) :
     exteriorZFiltration n F = fun m ↦ ⨆ (u : Fin n → ℤ) (_ : m ≤ ∑ r, u r), Submodule.span K
       (Set.range fun v : (r : Fin n) → F (u r) ↦ exteriorPower.ιMulti K n (fun r ↦ (v r).1)) := rfl
+
 /-- Evaluation of `Submodule.exteriorZFiltration` at degree $m \in \mathbb{Z}$. -/
 @[simp, grind =] theorem exteriorZFiltration_apply (n : ℕ) (F : ℤ → Submodule K V) (m : ℤ) :
     exteriorZFiltration n F m = ⨆ (u : Fin n → ℤ) (_ : m ≤ ∑ r, u r), Submodule.span K
@@ -778,10 +789,12 @@ noncomputable def exteriorPower (n : ℕ) : FilteredPhiNModule p K₀ σ K (⋀[
 `M.frobenius`. -/
 @[simp] theorem exteriorPower_frobenius (n : ℕ) :
     (M.exteriorPower n).frobenius = LinearEquiv.semilinearExteriorPowerEquiv n M.frobenius := rfl
+
 /-- The monodromy operator on `M.exteriorPower n` is the $n$-th exterior power derivation of
 `M.monodromy`. -/
 @[simp] theorem exteriorPower_monodromy (n : ℕ) :
     (M.exteriorPower n).monodromy = LinearMap.exteriorPowerDerivation n M.monodromy := rfl
+
 /-- The Hodge filtration on `M.exteriorPower n` is the pushforward of the exterior filtration along
 the base-change equivalence. -/
 @[simp] theorem exteriorPower_filtration (n : ℕ) :
@@ -796,12 +809,15 @@ noncomputable def det : FilteredPhiNModule p K₀ σ K (⋀[K₀]^(Module.finran
 
 /-- Unfolded definition of `FilteredPhiNModule.det`. -/
 theorem det_def : M.det = M.exteriorPower (Module.finrank K₀ D) := rfl
+
 /-- The Frobenius bijection on `M.det` is the top semilinear exterior power of `M.frobenius`. -/
 @[simp] theorem det_frobenius : M.det.frobenius =
     LinearEquiv.semilinearExteriorPowerEquiv (Module.finrank K₀ D) M.frobenius := rfl
+
 /-- The monodromy operator on `M.det` is the top exterior power derivation of `M.monodromy`. -/
 @[simp] theorem det_monodromy : M.det.monodromy =
     LinearMap.exteriorPowerDerivation (Module.finrank K₀ D) M.monodromy := rfl
+
 /-- The Hodge filtration on `M.det` is the pushforward of the top exterior filtration along the
 base-change equivalence. -/
 @[simp] theorem det_filtration : M.det.filtration = Submodule.pushforwardZFiltration

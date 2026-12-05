@@ -197,20 +197,28 @@ variable {μ : Measure ℝ} {P : ℕ → ℝ[X]}
 
 lemma isOrthonormalPolySystem (hP : IsPosOrthonormalOn μ P) :
     MeasureTheory.IsOrthonormalPolySystem μ P := hP.1
+
 lemma natDegree_eq (hP : IsPosOrthonormalOn μ P) (n : ℕ) : (P n).natDegree = n := (hP.2 n).1
+
 lemma leadingCoeff_pos (hP : IsPosOrthonormalOn μ P) (n : ℕ) : 0 < (P n).leadingCoeff :=
   (hP.2 n).2
+
 lemma ne_zero (hP : IsPosOrthonormalOn μ P) (n : ℕ) : P n ≠ 0 :=
   hP.isOrthonormalPolySystem.ne_zero n
+
 lemma degree_eq (hP : IsPosOrthonormalOn μ P) (n : ℕ) : (P n).degree = (n : WithBot ℕ) := by
   rw [degree_eq_natDegree (hP.ne_zero n), hP.natDegree_eq n]
+
 lemma memLp (hP : IsPosOrthonormalOn μ P) (n : ℕ) : MemLp (fun x : ℝ ↦ (P n).eval x) 2 μ :=
   hP.isOrthonormalPolySystem.memLp n
+
 lemma polyInner_eq (hP : IsPosOrthonormalOn μ P) (m n : ℕ) :
     polyInner μ (P m) (P n) = if m = n then 1 else 0 :=
   hP.isOrthonormalPolySystem.polyInner_eq m n
+
 lemma polyInner_self (hP : IsPosOrthonormalOn μ P) (n : ℕ) : polyInner μ (P n) (P n) = 1 :=
   hP.isOrthonormalPolySystem.polyInner_self n
+
 lemma polyInner_ne (hP : IsPosOrthonormalOn μ P) {m n : ℕ} (hmn : m ≠ n) :
     polyInner μ (P m) (P n) = 0 := hP.isOrthonormalPolySystem.polyInner_ne hmn
 
@@ -513,28 +521,36 @@ theorem opJacobiPoly_def (μ : Measure ℝ) (P : ℕ → ℝ[X]) (q : ℝ[X]) (i
 
 @[simp, grind =] theorem opJacobiPoly_X (μ : Measure ℝ) (P : ℕ → ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P X i j = opJacobiMatrix μ P i j := rfl
+
 @[simp, grind =] theorem opJacobiPoly_zero (μ : Measure ℝ) (P : ℕ → ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P 0 i j = 0 := by simp [opJacobiPoly_def]
+
 @[simp, grind =] theorem opJacobiPoly_neg (μ : Measure ℝ) (P : ℕ → ℝ[X]) (q : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P (-q) i j = -opJacobiPoly μ P q i j := by simp [opJacobiPoly_def, neg_mul]
+
 @[simp, grind =]
 theorem opJacobiPoly_C_mul (μ : Measure ℝ) (P : ℕ → ℝ[X]) (c : ℝ) (q : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P (C c * q) i j = c * opJacobiPoly μ P q i j := by
   simp [opJacobiPoly_def, mul_assoc]
+
 @[simp, grind =]
 theorem opJacobiPoly_smul (μ : Measure ℝ) (P : ℕ → ℝ[X]) (c : ℝ) (q : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P (c • q) i j = c * opJacobiPoly μ P q i j := by
   rw [smul_eq_C_mul, opJacobiPoly_C_mul]
+
 theorem opJacobiPoly_symm (μ : Measure ℝ) (P : ℕ → ℝ[X]) (q : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P q i j = opJacobiPoly μ P q j i := by
   rw [opJacobiPoly_def, opJacobiPoly_def, ← polyInner_mul_left_comm, polyInner_comm]
+
 /-- Symmetry of the Jacobi operator matrix `(X_P)_{i, j} = (X_P)_{j, i}`. -/
 theorem opJacobiMatrix_symm (μ : Measure ℝ) (P : ℕ → ℝ[X]) (i j : ℕ) :
     opJacobiMatrix μ P i j = opJacobiMatrix μ P j i := opJacobiPoly_symm μ P X i j
+
 theorem opJacobiPoly_add {μ : Measure ℝ} {P : ℕ → ℝ[X]} (hμ : HasFiniteMoments μ)
     (q₁ q₂ : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P (q₁ + q₂) i j = opJacobiPoly μ P q₁ i j + opJacobiPoly μ P q₂ i j := by
   simp_rw [opJacobiPoly_def, add_mul]; exact polyInner_add_right hμ (P i) (q₁ * P j) (q₂ * P j)
+
 theorem opJacobiPoly_sub {μ : Measure ℝ} {P : ℕ → ℝ[X]} (hμ : HasFiniteMoments μ)
     (q₁ q₂ : ℝ[X]) (i j : ℕ) :
     opJacobiPoly μ P (q₁ - q₂) i j = opJacobiPoly μ P q₁ i j - opJacobiPoly μ P q₂ i j := by
@@ -547,6 +563,7 @@ variable {μ : Measure ℝ} {P : ℕ → ℝ[X]}
 @[grind =] theorem opJacobiPoly_one (hP : IsPosOrthonormalOn μ P) (i j : ℕ) :
     opJacobiPoly μ P 1 i j = if i = j then 1 else 0 := by
   rw [opJacobiPoly_def, one_mul, hP.polyInner_eq]
+
 @[grind =] theorem opJacobiPoly_C (hP : IsPosOrthonormalOn μ P) (c : ℝ) (i j : ℕ) :
     opJacobiPoly μ P (C c) i j = if i = j then c else 0 := by
   rw [← mul_one (C c), opJacobiPoly_C_mul, opJacobiPoly_one hP]; split_ifs <;> simp

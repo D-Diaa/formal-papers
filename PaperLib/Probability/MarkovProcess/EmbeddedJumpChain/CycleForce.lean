@@ -83,9 +83,11 @@ section CycleIndices
 /-- Modular cyclic successor `k ↦ (k + 1) mod m` on `Fin m` for `m ≠ 0`. -/
 @[expose] def cycleNext {m : ℕ} [NeZero m] (k : Fin m) : Fin m :=
   ⟨(k.val + 1) % m, Nat.mod_lt _ (NeZero.pos m)⟩
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cycleNext`. -/
 theorem cycleNext_def {m : ℕ} [NeZero m] (k : Fin m) :
     cycleNext k = ⟨(k.val + 1) % m, Nat.mod_lt _ (NeZero.pos m)⟩ := rfl
+
 /-- Underlying natural-number value of `PaperLib.ProbabilityTheory.cycleNext k`. -/
 @[simp, grind =] theorem val_cycleNext {m : ℕ} [NeZero m] (k : Fin m) :
     (cycleNext k).val = (k.val + 1) % m := rfl
@@ -93,9 +95,11 @@ theorem cycleNext_def {m : ℕ} [NeZero m] (k : Fin m) :
 /-- Modular cyclic predecessor `k ↦ (k + m - 1) mod m` on `Fin m` for `m ≠ 0`. -/
 @[expose] def cyclePrev {m : ℕ} [NeZero m] (k : Fin m) : Fin m :=
   ⟨(k.val + m - 1) % m, Nat.mod_lt _ (NeZero.pos m)⟩
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cyclePrev`. -/
 theorem cyclePrev_def {m : ℕ} [NeZero m] (k : Fin m) :
     cyclePrev k = ⟨(k.val + m - 1) % m, Nat.mod_lt _ (NeZero.pos m)⟩ := rfl
+
 /-- Underlying natural-number value of `PaperLib.ProbabilityTheory.cyclePrev k`. -/
 @[simp, grind =] theorem val_cyclePrev {m : ℕ} [NeZero m] (k : Fin m) :
     (cyclePrev k).val = (k.val + m - 1) % m := rfl
@@ -133,12 +137,15 @@ theorem cyclePrev_def {m : ℕ} [NeZero m] (k : Fin m) :
   invFun := cyclePrev
   left_inv := cyclePrev_cycleNext
   right_inv := cycleNext_cyclePrev
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cycleNextEquiv`. -/
 theorem cycleNextEquiv_def (m : ℕ) [NeZero m] :
     cycleNextEquiv m = ⟨cycleNext, cyclePrev, cyclePrev_cycleNext, cycleNext_cyclePrev⟩ := rfl
+
 /-- Forward evaluation of `PaperLib.ProbabilityTheory.cycleNextEquiv`. -/
 @[simp, grind =] theorem cycleNextEquiv_apply {m : ℕ} [NeZero m] (k : Fin m) :
     cycleNextEquiv m k = cycleNext k := rfl
+
 /-- Inverse evaluation of `PaperLib.ProbabilityTheory.cycleNextEquiv`. -/
 @[simp, grind =] theorem cycleNextEquiv_symm_apply {m : ℕ} [NeZero m] (k : Fin m) :
     (cycleNextEquiv m).symm k = cyclePrev k := rfl
@@ -148,6 +155,7 @@ unchanged. -/
 theorem prod_cycleNext {M : Type*} [CommMonoid M] {m : ℕ} [NeZero m] (f : Fin m → M) :
     (∏ k : Fin m, f (cycleNext k)) = ∏ k : Fin m, f k :=
   Equiv.prod_comp (cycleNextEquiv m) f
+
 /-- Reindexing a finite commutative sum along `PaperLib.ProbabilityTheory.cycleNext` leaves it
 unchanged. -/
 theorem sum_cycleNext {M : Type*} [AddCommMonoid M] {m : ℕ} [NeZero m] (f : Fin m → M) :
@@ -159,6 +167,7 @@ theorem sum_cycleNext {M : Type*} [AddCommMonoid M] {m : ℕ} [NeZero m] (f : Fi
     cycleNext j.castSucc = j.succ := by
   ext; simp only [val_cycleNext, Fin.val_castSucc, Fin.val_succ]
   exact Nat.mod_eq_of_lt (Nat.succ_lt_succ j.isLt)
+
 /-- On `Fin (r + 1)`, `PaperLib.ProbabilityTheory.cycleNext` wraps `Fin.last r` to `0`. -/
 @[simp, grind =] theorem cycleNext_last (r : ℕ) : cycleNext (Fin.last r) = 0 := by
   ext; simp [val_cycleNext]
@@ -187,6 +196,7 @@ cycle `c : Fin m → S`. -/
 @[expose] noncomputable def cycleForwardProd (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     (c : Fin m → S) : ℝ :=
   ∏ k : Fin m, A (c k) (c (cycleNext k))
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cycleForwardProd`. -/
 theorem cycleForwardProd_def (A : Matrix S S ℝ) {m : ℕ} [NeZero m] (c : Fin m → S) :
     cycleForwardProd A c = ∏ k : Fin m, A (c k) (c (cycleNext k)) := rfl
@@ -196,6 +206,7 @@ cycle `c : Fin m → S`. -/
 @[expose] noncomputable def cycleReverseProd (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     (c : Fin m → S) : ℝ :=
   ∏ k : Fin m, A (c (cycleNext k)) (c k)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cycleReverseProd`. -/
 theorem cycleReverseProd_def (A : Matrix S S ℝ) {m : ℕ} [NeZero m] (c : Fin m → S) :
     cycleReverseProd A c = ∏ k : Fin m, A (c (cycleNext k)) (c k) := rfl
@@ -203,6 +214,7 @@ theorem cycleReverseProd_def (A : Matrix S S ℝ) {m : ℕ} [NeZero m] (c : Fin 
 /-- Transposing the matrix swaps forward and reverse cycle products. -/
 @[simp, grind =] theorem cycleForwardProd_transpose (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     (c : Fin m → S) : cycleForwardProd Aᵀ c = cycleReverseProd A c := rfl
+
 /-- Transposing the matrix swaps reverse and forward cycle products. -/
 @[simp, grind =] theorem cycleReverseProd_transpose (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     (c : Fin m → S) : cycleReverseProd Aᵀ c = cycleForwardProd A c := rfl
@@ -212,6 +224,7 @@ theorem cycleForwardProd_offDiagPart [DecidableEq S] (A : Matrix S S ℝ) {m : �
     {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
     cycleForwardProd A.offDiagPart c = cycleForwardProd A c :=
   Finset.prod_congr rfl fun k _ ↦ offDiagPart_apply_of_ne A (hc k)
+
 /-- Along a cycle with `c k ≠ c (cycleNext k)`, `A.offDiagPart` preserves `cycleReverseProd`. -/
 theorem cycleReverseProd_offDiagPart [DecidableEq S] (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
@@ -224,6 +237,7 @@ theorem cycleForwardProd_nonneg_of_offDiag {A : Matrix S S ℝ} (hA : ∀ i j, i
     {m : ℕ} [NeZero m] {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
     0 ≤ cycleForwardProd A c :=
   Finset.prod_nonneg fun k _ ↦ hA _ _ (hc k)
+
 /-- Nonnegativity of `PaperLib.ProbabilityTheory.cycleReverseProd` when off-diagonal entries are
 nonnegative and consecutive cycle states are distinct. -/
 theorem cycleReverseProd_nonneg_of_offDiag {A : Matrix S S ℝ} (hA : ∀ i j, i ≠ j → 0 ≤ A i j)
@@ -236,6 +250,7 @@ theorem IsMetzler.cycleForwardProd_nonneg {A : Matrix S S ℝ} (hA : A.IsMetzler
     {m : ℕ} [NeZero m] {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
     0 ≤ cycleForwardProd A c :=
   cycleForwardProd_nonneg_of_offDiag (fun _ _ hij ↦ hA.offDiag hij) hc
+
 /-- For a Metzler matrix `A`, `cycleReverseProd A c` is nonnegative when `c k ≠ c (cycleNext k)`. -/
 theorem IsMetzler.cycleReverseProd_nonneg {A : Matrix S S ℝ} (hA : A.IsMetzler)
     {m : ℕ} [NeZero m] {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
@@ -247,6 +262,7 @@ along `c` are positive. -/
 theorem cycleForwardProd_pos {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : Fin m → S}
     (h : ∀ k, 0 < A (c k) (c (cycleNext k))) : 0 < cycleForwardProd A c :=
   Finset.prod_pos fun k _ ↦ h k
+
 /-- Strict positivity of `PaperLib.ProbabilityTheory.cycleReverseProd` when all reverse steps
 along `c` are positive. -/
 theorem cycleReverseProd_pos {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : Fin m → S}
@@ -260,6 +276,7 @@ theorem cycleForwardProd_pos_iff {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : 
     0 < cycleForwardProd A c ↔ ∀ k, 0 < A (c k) (c (cycleNext k)) :=
   ⟨fun hpos k ↦ lt_of_le_of_ne (hnn k)
     ((Finset.prod_ne_zero_iff.mp hpos.ne') k (Finset.mem_univ k)).symm, cycleForwardProd_pos⟩
+
 /-- When reverse steps along `c` are nonnegative, `0 < cycleReverseProd A c` holds iff every
 reverse transition rate around `c` is strictly positive. -/
 theorem cycleReverseProd_pos_iff {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : Fin m → S}
@@ -272,22 +289,27 @@ theorem cycleReverseProd_pos_iff {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : 
 theorem cycleForwardProd_fin_two (A : Matrix S S ℝ) (c : Fin 2 → S) :
     cycleForwardProd A c = A (c 0) (c 1) * A (c 1) (c 0) := by
   rw [cycleForwardProd_def, Fin.prod_univ_two]; rfl
+
 /-- Explicit two-step expansion of `PaperLib.ProbabilityTheory.cycleReverseProd` on `Fin 2`. -/
 theorem cycleReverseProd_fin_two (A : Matrix S S ℝ) (c : Fin 2 → S) :
     cycleReverseProd A c = A (c 1) (c 0) * A (c 0) (c 1) := by
   rw [cycleReverseProd_def, Fin.prod_univ_two]; rfl
+
 /-- Explicit three-cycle expansion of `PaperLib.ProbabilityTheory.cycleForwardProd` on `Fin 3`. -/
 theorem cycleForwardProd_fin_three (A : Matrix S S ℝ) (c : Fin 3 → S) :
     cycleForwardProd A c = A (c 0) (c 1) * A (c 1) (c 2) * A (c 2) (c 0) := by
   rw [cycleForwardProd_def, Fin.prod_univ_three]; rfl
+
 /-- Explicit three-cycle expansion of `PaperLib.ProbabilityTheory.cycleReverseProd` on `Fin 3`. -/
 theorem cycleReverseProd_fin_three (A : Matrix S S ℝ) (c : Fin 3 → S) :
     cycleReverseProd A c = A (c 1) (c 0) * A (c 2) (c 1) * A (c 0) (c 2) := by
   rw [cycleReverseProd_def, Fin.prod_univ_three]; rfl
+
 /-- Explicit four-cycle expansion of `PaperLib.ProbabilityTheory.cycleForwardProd` on `Fin 4`. -/
 theorem cycleForwardProd_fin_four (A : Matrix S S ℝ) (c : Fin 4 → S) :
     cycleForwardProd A c = A (c 0) (c 1) * A (c 1) (c 2) * A (c 2) (c 3) * A (c 3) (c 0) := by
   rw [cycleForwardProd_def, Fin.prod_univ_four]; rfl
+
 /-- Explicit four-cycle expansion of `PaperLib.ProbabilityTheory.cycleReverseProd` on `Fin 4`. -/
 theorem cycleReverseProd_fin_four (A : Matrix S S ℝ) (c : Fin 4 → S) :
     cycleReverseProd A c = A (c 1) (c 0) * A (c 2) (c 1) * A (c 3) (c 2) * A (c 0) (c 3) := by
@@ -297,30 +319,37 @@ theorem cycleReverseProd_fin_four (A : Matrix S S ℝ) (c : Fin 4 → S) :
 for all `i ≠ j`, `0 < A i j ↔ 0 < A j i`. -/
 @[expose] def IsMicroscopicallyReversible (A : Matrix S S ℝ) : Prop :=
   ∀ i j : S, i ≠ j → (0 < A i j ↔ 0 < A j i)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.IsMicroscopicallyReversible`. -/
 theorem isMicroscopicallyReversible_def (A : Matrix S S ℝ) :
     IsMicroscopicallyReversible A ↔ ∀ i j : S, i ≠ j → (0 < A i j ↔ 0 < A j i) := Iff.rfl
+
 /-- Unfolding equivalence for `PaperLib.ProbabilityTheory.IsMicroscopicallyReversible`. -/
 @[grind =] theorem isMicroscopicallyReversible_iff {A : Matrix S S ℝ} :
     IsMicroscopicallyReversible A ↔ ∀ i j : S, i ≠ j → (0 < A i j ↔ 0 < A j i) := Iff.rfl
+
 /-- Off-diagonal positivity equivalence extracted from
 `PaperLib.ProbabilityTheory.IsMicroscopicallyReversible`. -/
 theorem IsMicroscopicallyReversible.pos_iff {A : Matrix S S ℝ}
     (hA : IsMicroscopicallyReversible A) {i j : S} (hij : i ≠ j) : 0 < A i j ↔ 0 < A j i :=
   hA i j hij
+
 /-- Microscopic reversibility is preserved under matrix transposition. -/
 theorem IsMicroscopicallyReversible.transpose {A : Matrix S S ℝ}
     (hA : IsMicroscopicallyReversible A) : IsMicroscopicallyReversible Aᵀ :=
   fun i j hij ↦ hA j i hij.symm
+
 /-- Transposition invariance of `PaperLib.ProbabilityTheory.IsMicroscopicallyReversible`. -/
 theorem isMicroscopicallyReversible_transpose_iff (A : Matrix S S ℝ) :
     IsMicroscopicallyReversible Aᵀ ↔ IsMicroscopicallyReversible A :=
   ⟨fun h ↦ h.transpose, fun h ↦ h.transpose⟩
+
 /-- Microscopic reversibility depends only on `Matrix.offDiagPart`. -/
 theorem isMicroscopicallyReversible_offDiagPart_iff [DecidableEq S] (A : Matrix S S ℝ) :
     IsMicroscopicallyReversible A.offDiagPart ↔ IsMicroscopicallyReversible A :=
   forall₂_congr fun _ _ ↦ imp_congr_right fun hij ↦ by
     rw [offDiagPart_apply_of_ne A hij, offDiagPart_apply_of_ne A hij.symm]
+
 /-- Every symmetric real matrix is microscopically reversible. -/
 theorem IsSymm.isMicroscopicallyReversible {A : Matrix S S ℝ} (hA : A.IsSymm) :
     IsMicroscopicallyReversible A :=
@@ -348,15 +377,18 @@ theorem IsMicroscopicallyReversible.cycleForwardProd_pos_iff_cycleReverseProd_po
 @[expose] noncomputable def cycleForce (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     (c : Fin m → S) : ℝ :=
   Real.log (cycleForwardProd A c / cycleReverseProd A c)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.cycleForce`. -/
 theorem cycleForce_def (A : Matrix S S ℝ) {m : ℕ} [NeZero m] (c : Fin m → S) :
     cycleForce A c = Real.log (cycleForwardProd A c / cycleReverseProd A c) := rfl
+
 /-- Difference-of-logarithms expansion of `PaperLib.ProbabilityTheory.cycleForce` when both cycle
 products are strictly positive. -/
 theorem cycleForce_eq_sub_log {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : Fin m → S}
     (hf : 0 < cycleForwardProd A c) (hr : 0 < cycleReverseProd A c) :
     cycleForce A c = Real.log (cycleForwardProd A c) - Real.log (cycleReverseProd A c) :=
   Real.log_div hf.ne' hr.ne'
+
 /-- Sum-of-log-ratios expansion of `PaperLib.ProbabilityTheory.cycleForce` around a cycle whose
 forward and reverse transition rates are all strictly positive. -/
 theorem cycleForce_eq_sum_log_div {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c : Fin m → S}
@@ -365,6 +397,7 @@ theorem cycleForce_eq_sum_log_div {A : Matrix S S ℝ} {m : ℕ} [NeZero m] {c :
       ∑ k : Fin m, Real.log (A (c k) (c (cycleNext k)) / A (c (cycleNext k)) (c k)) := by
   rw [cycleForce_def, cycleForwardProd_def, cycleReverseProd_def, ← Finset.prod_div_distrib,
     Real.log_prod fun k _ ↦ (div_pos (hf k) (hr k)).ne']
+
 /-- Along a cycle with distinct consecutive states, `A.offDiagPart` preserves `cycleForce`. -/
 theorem cycleForce_offDiagPart [DecidableEq S] (A : Matrix S S ℝ) {m : ℕ} [NeZero m]
     {c : Fin m → S} (hc : ∀ k, c k ≠ c (cycleNext k)) :
@@ -651,12 +684,15 @@ theorem IsReversibleMeasure.cycleForce_eq_zero
 
 /-- Reversed closed cycle `k ↦ c (m - 1 - k)` on `Fin m`. -/
 @[expose] def revCycle {m : ℕ} (c : Fin m → S) : Fin m → S := fun k ↦ c ⟨m - 1 - k.val, by omega⟩
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.revCycle`. -/
 theorem revCycle_def {m : ℕ} (c : Fin m → S) :
     revCycle c = fun k ↦ c ⟨m - 1 - k.val, by omega⟩ := rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.revCycle`. -/
 @[simp, grind =] theorem revCycle_apply {m : ℕ} (c : Fin m → S) (k : Fin m) :
     revCycle c k = c ⟨m - 1 - k.val, by omega⟩ := rfl
+
 /-- Reversing a closed cycle twice recovers the original cycle. -/
 @[simp, grind =] theorem revCycle_revCycle {m : ℕ} (c : Fin m → S) :
     revCycle (revCycle c) = c := by
@@ -783,15 +819,19 @@ section FinThreeWitnesses
 diagonal). -/
 @[expose] def symmGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then -2 else 1
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.symmGeneratorFinThree`. -/
 theorem symmGeneratorFinThree_def :
     symmGeneratorFinThree = Matrix.of fun i j : Fin 3 ↦ if i = j then -2 else 1 := rfl
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.symmGeneratorFinThree`. -/
 theorem symmGeneratorFinThree_apply (i j : Fin 3) :
     symmGeneratorFinThree i j = if i = j then -2 else 1 := rfl
+
 /-- Diagonal entries of `PaperLib.ProbabilityTheory.symmGeneratorFinThree` equal `-2`. -/
 @[simp, grind =] theorem symmGeneratorFinThree_diag (i : Fin 3) :
     symmGeneratorFinThree i i = -2 := by simp [symmGeneratorFinThree_apply]
+
 /-- Off-diagonal entries (`i ≠ j`) of `PaperLib.ProbabilityTheory.symmGeneratorFinThree` equal
 `1`. -/
 @[simp, grind =] theorem symmGeneratorFinThree_of_ne {i j : Fin 3} (hij : i ≠ j) :
@@ -835,23 +875,28 @@ theorem cycleForce_symmGeneratorFinThree (m : ℕ) [NeZero m] (c : Fin m → Fin
 reverse rate `1` along `0 → 2 → 1 → 0`, and diagonal `-3`. -/
 @[expose] def biasedCycleGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then -3 else if j = cycleNext i then 2 else 1
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.biasedCycleGeneratorFinThree`. -/
 theorem biasedCycleGeneratorFinThree_def :
     biasedCycleGeneratorFinThree =
       Matrix.of fun i j : Fin 3 ↦ if i = j then -3 else if j = cycleNext i then 2 else 1 := rfl
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.biasedCycleGeneratorFinThree`. -/
 theorem biasedCycleGeneratorFinThree_apply (i j : Fin 3) :
     biasedCycleGeneratorFinThree i j =
       if i = j then -3 else if j = cycleNext i then 2 else 1 := rfl
+
 /-- Diagonal entries of `PaperLib.ProbabilityTheory.biasedCycleGeneratorFinThree` equal `-3`. -/
 @[simp, grind =] theorem biasedCycleGeneratorFinThree_diag (i : Fin 3) :
     biasedCycleGeneratorFinThree i i = -3 := by simp [biasedCycleGeneratorFinThree_apply]
+
 /-- Forward cyclic transitions `i → cycleNext i` of
 `PaperLib.ProbabilityTheory.biasedCycleGeneratorFinThree` have rate `2`. -/
 theorem biasedCycleGeneratorFinThree_cycleNext (i : Fin 3) :
     biasedCycleGeneratorFinThree i (cycleNext i) = 2 := by
   have hne : i ≠ cycleNext i := (cycleNext_ne_self (by norm_num) i).symm
   simp [biasedCycleGeneratorFinThree_apply, hne]
+
 /-- Reverse cyclic transitions `cycleNext i → i` of
 `PaperLib.ProbabilityTheory.biasedCycleGeneratorFinThree` have rate `1`. -/
 theorem biasedCycleGeneratorFinThree_cycleNext_left (i : Fin 3) :

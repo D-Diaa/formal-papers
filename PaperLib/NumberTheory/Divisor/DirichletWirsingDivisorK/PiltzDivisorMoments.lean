@@ -76,6 +76,7 @@ private lemma sum_Icc_card_divisors_eq_summatory (x : ℝ) :
     (∑ n ∈ Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ)) = ((summatory (σ 0) x : ℕ) : ℝ) := by
   rw [summatory_apply, Nat.cast_sum]
   exact sum_congr rfl fun n _ ↦ by simp [sigma_zero_apply]
+
 /-- Explicit Dirichlet hyperbola remainder bound: for $x \ge 1$,
 $\left|\sum_{1 \le n \le x} d(n) - (x \log x + (2\gamma - 1) x)\right| \le 6\sqrt{x}$. -/
 theorem dirichletHyperbola_divisorError_sqrtBound : ∀ x : ℝ, 1 ≤ x →
@@ -84,6 +85,7 @@ theorem dirichletHyperbola_divisorError_sqrtBound : ∀ x : ℝ, 1 ≤ x →
   fun x hx ↦ by
     rw [sum_Icc_card_divisors_eq_summatory, ← divisorError_of_pos (by linarith)]
     exact abs_divisorError_le_sqrt hx
+
 /-- Asymptotic $O(\sqrt{x})$ form of Dirichlet's hyperbola divisor-sum estimate. -/
 theorem dirichletHyperbola_divisorError_isBigO_sqrt :
     (fun x : ℝ ↦ (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ)) -
@@ -91,6 +93,7 @@ theorem dirichletHyperbola_divisorError_isBigO_sqrt :
   isBigO_divisorError_sqrt.congr' (by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     rw [divisorError_of_pos hx, sum_Icc_card_divisors_eq_summatory]) EventuallyEq.rfl
+
 /-- Explicit hyperbola identity linking `Nat.sum_Icc_card_divisors_hyperbola` and
 `ArithmeticFunction.divisorError` for all $x > 0$. -/
 theorem dirichletHyperbola_divisorSum_explicit {x : ℝ} (hx : 0 < x) :
@@ -106,27 +109,37 @@ theorem dirichletHyperbola_divisorSum_explicit {x : ℝ} (hx : 0 < x) :
 
 /-! ### Section 2: Inductive Piltz $k$-Fold Divisor Asymptotic -/
 private noncomputable def piltzSum (k : ℕ) (x : ℝ) : ℝ := ∑ n ∈ Icc 1 ⌊x⌋₊, (piltzDivisor k n : ℝ)
+
 private noncomputable def logDivSum (r : ℕ) (b : ℝ) : ℝ := ∑ m ∈ Icc 1 ⌊b⌋₊, (log m) ^ r / (m : ℝ)
+
 private noncomputable def stieltjesErr (γ : ℕ → ℝ) (r : ℕ) (b : ℝ) : ℝ :=
   logDivSum r b - (log b) ^ (r + 1) / ((r : ℝ) + 1) - γ r
+
 private noncomputable def rTailSum (k : ℕ) (P : Polynomial ℝ) (a : ℝ) : ℝ :=
   ∑ d ∈ Icc 1 ⌊a⌋₊, (piltzSum k d * ((d : ℝ)⁻¹ - ((d : ℝ) + 1)⁻¹) - P.eval (log d) / d)
+
 private noncomputable def bSumErr (k : ℕ) (P : Polynomial ℝ) (x b : ℝ) : ℝ :=
   ∑ m ∈ Icc 1 ⌊b⌋₊, (piltzSum k (x / m) - (x / m) * P.eval (log (x / m)))
+
 private noncomputable def fracErr (k : ℕ) (x a : ℝ) : ℝ :=
   ∑ d ∈ Icc 1 ⌊a⌋₊, (piltzDivisor k d : ℝ) * (x / (d : ℝ) - (⌊x / (d : ℝ)⌋₊ : ℝ))
+
 private noncomputable def dblStieltjes (k : ℕ) (P : Polynomial ℝ) (γ : ℕ → ℝ) (x b : ℝ) : ℝ :=
   ∑ j ∈ range k, ∑ r ∈ range (j + 1),
     P.coeff j * (Nat.choose j r : ℝ) * (-1 : ℝ) ^ r * (log x) ^ (j - r) * stieltjesErr γ r b
+
 private lemma Icc_one_succ (n : ℕ) : Icc 1 (n + 1) = insert (n + 1) (Icc 1 n) := by
   ext k; simp only [mem_Icc, mem_insert]; omega
+
 private lemma one_add_log_le_two_mul {a b : ℝ} (ha : 1 ≤ a) (hb0 : 0 < b) (hba : b ≤ 2 * a) :
     1 + log b ≤ 2 * (1 + log a) := by
   have h1 := (log_le_log hb0 hba).trans_eq (log_mul (by norm_num) (by linarith))
   linarith [log_two_lt_d9, log_nonneg ha]
+
 private lemma poly_finset_sum_coeff {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℝ) (m : ℕ) :
     (∑ i ∈ s, f i).coeff m = ∑ i ∈ s, (f i).coeff m := by
   classical induction s using Finset.induction_on <;> simp_all
+
 private lemma discrete_abel_sum_div (f : ℕ → ℝ) (N : ℕ) :
     ∑ d ∈ Icc 1 N, f d / (d : ℝ) = (∑ j ∈ Icc 1 N, f j) / ((N : ℝ) + 1) +
       ∑ d ∈ Icc 1 N, (∑ j ∈ Icc 1 d, f j) * (((d : ℝ))⁻¹ - ((d : ℝ) + 1)⁻¹) := by
@@ -137,6 +150,7 @@ private lemma discrete_abel_sum_div (f : ℕ → ℝ) (N : ℕ) :
     push_cast; have : (n : ℝ) + 1 ≠ 0 := by positivity
     have : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
     field_simp; ring
+
 private lemma sum_Icc_rpow_neg_one_sub_inv_le {k : ℕ} (hk : 1 ≤ k) (M : ℕ) :
     ∑ m ∈ Icc 1 M, (m : ℝ) ^ (-(1 - (k : ℝ)⁻¹)) ≤ (k : ℝ) * (M : ℝ) ^ (k : ℝ)⁻¹ := by
   rcases eq_or_lt_of_le hk with rfl | _hk2; · simp [rpow_one]
@@ -167,6 +181,7 @@ private lemma sum_Icc_rpow_neg_one_sub_inv_le {k : ℕ} (hk : 1 ≤ k) (M : ℕ)
   | succ n ih =>
     rw [Icc_one_succ, sum_insert (by simp)]
     have h1 := hstep (n + 1) (by omega); simp only [Nat.add_sub_cancel] at h1; linarith
+
 private lemma log_pow_div_rpow_step_le (s : ℝ) (hs : 0 < s) (m : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     let A : ℝ := 1 + 2 * (m : ℝ) / s
     let G : ℝ → ℝ := fun t ↦ -(t ^ (-s) * (A + log t) ^ m)
@@ -216,6 +231,7 @@ private lemma log_pow_div_rpow_step_le (s : ℝ) (hs : 0 < s) (m : ℕ) {n : ℕ
     (show 2 ^ m * (A + log c) ^ m / c ^ (1 + s) = (2 ^ (m + 1) / s) *
       ((s / 2) * (A + log c) ^ m / c ^ (1 + s)) by rw [pow_succ]; field_simp)).trans
     (mul_le_mul_of_nonneg_left hG'_ge (by positivity))
+
 private lemma abs_tsum_tail_le_of_bound {f : ℕ → ℝ} {s K : ℝ} {m : ℕ} (hs : 0 < s) (hK : 0 ≤ K)
     (hf : ∀ d : ℕ, 1 ≤ d → |f d| ≤ K * ((1 + log d) ^ m / (d : ℝ) ^ (1 + s))) :
     Summable f ∧ ∃ C > 0, ∀ a : ℝ, 1 ≤ a →
@@ -297,6 +313,7 @@ private lemma abs_tsum_tail_le_of_bound {f : ℕ → ℝ} {s K : ℝ} {m : ℕ} 
   exact htsum.trans ((show K * C₀ * ((⌊a⌋₊ + 1 : ℕ) : ℝ) ^ (-s) *
     (1 + log ((⌊a⌋₊ + 1 : ℕ) : ℝ)) ^ m ≤ K * C₀ * a ^ (-s) * (2 ^ m * (1 + log a) ^ m)
     by gcongr).trans (by nlinarith))
+
 private lemma exists_stieltjes_sum_log_pow_div (r : ℕ) : ∃ γ : ℝ, ∃ C > 0, ∀ b : ℝ, 1 ≤ b →
       |logDivSum r b - (log b) ^ (r + 1) / ((r : ℝ) + 1) - γ| ≤ C * (1 + log b) ^ r / b := by
   let f : ℝ → ℝ := fun t ↦ (log t) ^ r / t
@@ -383,6 +400,7 @@ private lemma exists_stieltjes_sum_log_pow_div (r : ℕ) : ∃ γ : ℝ, ∃ C >
       have := hpart ⌊b⌋₊; dsimp only [logDivSum, F] at this ⊢; linarith]
   have h2 := htail b hb; rw [rpow_neg_one] at h2
   exact ((abs_add_le _ _).trans (add_le_add (hF_gap b hb) h2)).trans_eq (by ring)
+
 private lemma piltz_leadingCoeff_binomial_identity {k : ℕ} (hk : 1 ≤ k) :
     ((k.factorial : ℝ)⁻¹) * ((k : ℝ) / ((k : ℝ) + 1)) ^ k + (((k - 1).factorial : ℝ)⁻¹) *
       ∑ r ∈ range k, ((Nat.choose (k - 1) r : ℝ) * (-1 : ℝ) ^ r) *
@@ -412,6 +430,7 @@ private lemma piltz_leadingCoeff_binomial_identity {k : ℕ} (hk : 1 ≤ k) :
     simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_pow, mul_one]; ring
   rw [show ∑ r ∈ range k, (Nat.choose k (r + 1) : ℝ) * (-(1 / ((k : ℝ) + 1))) ^ (r + 1) =
     ((k : ℝ) / ((k : ℝ) + 1)) ^ k - 1 by linarith, hfac, mul_inv]; ring
+
 private lemma piltz_step_poly_spec {k : ℕ} (hk : 1 ≤ k) (P : Polynomial ℝ)
     (hdeg : P.natDegree = k - 1) (hlc : P.leadingCoeff = ((k - 1).factorial : ℝ)⁻¹)
     (γ : ℕ → ℝ) (c_tail : ℝ) :
@@ -478,6 +497,7 @@ private lemma piltz_step_poly_spec {k : ℕ} (hk : 1 ≤ k) (P : Polynomial ℝ)
       ∑ j ∈ range k, P.coeff j * ((α * u) ^ (j + 1) / ((j : ℝ) + 1) + γ j) := by
     rw [← sum_add_distrib]; exact sum_congr rfl fun _ _ ↦ by ring
   linarith
+
 private lemma piltz_step_hyperbola_decomp {k : ℕ} (P : Polynomial ℝ) (hdeg : P.natDegree < k)
     (γ : ℕ → ℝ) (cR : ℝ) {x a b : ℝ} (hx : 0 < x) (ha : 0 < a) (hb : b = x / a) (P'_eval : ℝ)
     (hP' : P'_eval = (∑ j ∈ range k, P.coeff j * ((log a) ^ (j + 1) / ((j : ℝ) + 1) + γ j)) + cR +
@@ -554,6 +574,7 @@ private lemma piltz_step_hyperbola_decomp {k : ℕ} (P : Polynomial ℝ) (hdeg :
     refine sum_congr rfl fun _ _ ↦ ?_; rw [← sum_sub_distrib]
     exact sum_congr rfl fun _ _ ↦ by dsimp only [stieltjesErr]; ring
   rw [h1, h2, show ∑ j ∈ Icc 1 ⌊a⌋₊, (piltzDivisor k j : ℝ) = piltzSum k a from rfl]; ring
+
 private lemma piltz_step_branch1_bound {k : ℕ} (hk : 1 ≤ k) (P : Polynomial ℝ) (γ Cst : ℕ → ℝ)
     (hCst : ∀ r, 0 < Cst r)
     (hst : ∀ (r : ℕ) (b : ℝ), 1 ≤ b → |stieltjesErr γ r b| ≤ Cst r * (1 + log b) ^ r / b)
@@ -616,6 +637,7 @@ private lemma piltz_step_branch1_bound {k : ℕ} (hk : 1 ≤ k) (P : Polynomial 
       (by rw [show x * (CR * a ^ (-(k : ℝ)⁻¹) * (1 + log a) ^ (k - 1)) =
         CR * (x * a ^ (-(k : ℝ)⁻¹)) * (1 + log a) ^ (k - 1) by ring, hxa])).trans (by gcongr)
   linarith
+
 private lemma piltz_step_branch2_bound {k : ℕ} (hk : 1 ≤ k) (P : Polynomial ℝ) (γ Cst : ℕ → ℝ)
     (hCst : ∀ r, 0 < Cst r)
     (hst : ∀ (r : ℕ) (b : ℝ), 1 ≤ b → |stieltjesErr γ r b| ≤ Cst r * (1 + log b) ^ r / b)
@@ -680,6 +702,7 @@ private lemma piltz_step_branch2_bound {k : ℕ} (hk : 1 ≤ k) (P : Polynomial 
     exact (hst_step.trans_eq (show _ = |P.coeff j| * (Nat.choose j r : ℝ) * Cst r * a *
       ((log x) ^ (j - r) * (1 + log b) ^ r) by rw [ha_div]; ring)).trans (by gcongr)
   linarith
+
 private lemma piltzKFoldDivisor_polyLogAsymptotic_all_ge_one (k : ℕ) (hk : 1 ≤ k) :
     ∃ P : Polynomial ℝ, P.natDegree = k - 1 ∧ P.leadingCoeff = ((k - 1).factorial : ℝ)⁻¹ ∧
       ∃ C > 0, ∀ x : ℝ, 1 ≤ x →
@@ -782,6 +805,7 @@ private lemma piltzKFoldDivisor_polyLogAsymptotic_all_ge_one (k : ℕ) (hk : 1 �
       linarith [abs_add_le (t₁ + t₂ + t₃ + t₄ + t₅) t₆, abs_add_le (t₁ + t₂ + t₃ + t₄) t₅,
         abs_add_le (t₁ + t₂ + t₃) t₄, abs_add_le (t₁ + t₂) t₃, abs_add_le t₁ t₂]
     exact (htri ..).trans (by dsimp only [C₁, C₂, a] at hb1_bnd hb2_bnd ⊢; linarith)
+
 /-- **Inductive Piltz $k$-fold divisor asymptotic with power-saving remainder**: for every
 $k \ge 1$, there exists $P \in \mathbb{R}[X]$ of degree $k - 1$ with leading coefficient
 $1/(k-1)!$ and $C > 0$ such that for all $x \ge 2$,
@@ -810,6 +834,7 @@ theorem piltzKFoldDivisor_polyLogAsymptotic_induction {k : ℕ} (hk : 1 ≤ k) :
   rw [hmax, rpow_natCast]
   exact ((hbound x (by linarith)).trans (mul_le_mul_of_nonneg_left hpow
     (mul_nonneg hC.le (rpow_nonneg (by linarith) _)))).trans_eq (by ring)
+
 /-- Real-exponent specialization of the inductive Piltz $k$-fold divisor asymptotic for $k \ge 2$,
 with $(\log x)^{(k : \mathbb{R}) - 2}$. -/
 theorem piltzKFoldDivisor_polyLogAsymptotic_ge_two {k : ℕ} (hk : 2 ≤ k) :
@@ -827,19 +852,24 @@ theorem piltzKFoldDivisor_polyLogAsymptotic_ge_two {k : ℕ} (hk : 2 ≤ k) :
 /-- The square-stretched complex Möbius function: $\mu(\sqrt{n})$ if $n$ is a square, else $0$. -/
 def sqStretchMoebius : ArithmeticFunction ℂ :=
   ⟨fun n ↦ if IsSquare n then (μ n.sqrt : ℂ) else 0, by simp⟩
+
 /-- Definitional unfolding of `sqStretchMoebius`. -/
 theorem sqStretchMoebius_def :
     sqStretchMoebius = ⟨fun n ↦ if IsSquare n then (μ n.sqrt : ℂ) else 0, by simp⟩ := by rfl
+
 /-- Pointwise evaluation of `sqStretchMoebius`. -/
 theorem sqStretchMoebius_apply (n : ℕ) :
     sqStretchMoebius n = if IsSquare n then (μ n.sqrt : ℂ) else 0 := by rfl
+
 /-- Evaluation of `sqStretchMoebius` on squares: $\mu_{\square}(m^2) = \mu(m)$. -/
 @[simp] theorem sqStretchMoebius_apply_sq (m : ℕ) : sqStretchMoebius (m ^ 2) = (μ m : ℂ) := by
   rw [sqStretchMoebius_apply, ite_eq_left_iff.mpr (fun h ↦ absurd ⟨m, sq m⟩ h), sq, Nat.sqrt_eq]
+
 /-- Vanishing of `sqStretchMoebius` off squares. -/
 theorem sqStretchMoebius_apply_of_not_isSquare {n : ℕ} (hn : ¬ IsSquare n) :
     sqStretchMoebius n = 0 := by
   rw [sqStretchMoebius_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hn)]
+
 /-- Positive and negative evaluation witnesses for `sqStretchMoebius`. -/
 private theorem sqStretchMoebius_witnesses : sqStretchMoebius 1 = 1 ∧ sqStretchMoebius 4 = -1 ∧
       sqStretchMoebius 2 = 0 ∧ sqStretchMoebius 36 = 1 := by
@@ -854,6 +884,7 @@ private theorem sqStretchMoebius_witnesses : sqStretchMoebius 1 = 1 ∧ sqStretc
     moebius_apply_prime Nat.prime_three] at hm
   rw [show (36 : ℕ) = 6 ^ 2 by norm_num, sqStretchMoebius_apply_sq]
   norm_num at hm; exact_mod_cast hm
+
 private lemma isSquare_of_coprime_mul_eq_sq {m n c : ℕ} (hcop : Nat.Coprime m n)
     (h : m * n = c * c) : IsSquare m := by
   rcases eq_or_ne m 0 with rfl | hm; · exact ⟨0, rfl⟩
@@ -872,6 +903,7 @@ private lemma isSquare_of_coprime_mul_eq_sq {m n c : ℕ} (hcop : Nat.Coprime m 
     have := congrArg (fun f : ℕ →₀ ℕ ↦ f p) hfac
     simp only [Finsupp.add_apply, hnp, add_zero] at this
     rw [← pow_add, show m.factorization p / 2 + m.factorization p / 2 = m.factorization p by omega]
+
 /-- `sqStretchMoebius` is multiplicative. -/
 theorem isMultiplicative_sqStretchMoebius : sqStretchMoebius.IsMultiplicative := by
   refine ⟨by rw [show (1 : ℕ) = 1 ^ 2 by norm_num, sqStretchMoebius_apply_sq]; simp,
@@ -889,6 +921,7 @@ theorem isMultiplicative_sqStretchMoebius : sqStretchMoebius.IsMultiplicative :=
   · rw [sqStretchMoebius_apply_of_not_isSquare h]; by_cases hm : IsSquare m
     · rw [sqStretchMoebius_apply_of_not_isSquare fun hn ↦ h (hiff.mpr ⟨hm, hn⟩), mul_zero]
     · rw [sqStretchMoebius_apply_of_not_isSquare hm, zero_mul]
+
 private lemma sqStretchMoebius_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
     sqStretchMoebius (p ^ i) = if i = 0 then 1 else if i = 2 then -1 else 0 := by
   match i with
@@ -914,6 +947,7 @@ private lemma sqStretchMoebius_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
           (show 2 ≤ a.factorization p by omega)
       simp [moebius_eq_zero_of_not_squarefree fun hsf ↦ Nat.isUnit_iff.not.mpr hp.ne_one (hsf p h2)]
     · exact sqStretchMoebius_apply_of_not_isSquare hsq
+
 /-- Exact Ramanujan Dirichlet convolution identity:
 $\sigma_0^2 = \tau_4 * \mu_{\square}$ in `ArithmeticFunction ℂ`. -/
 theorem divisorSquare_eq_piltzFour_mul_sqStretchMoebius :
@@ -961,8 +995,10 @@ theorem divisorSquare_eq_piltzFour_mul_sqStretchMoebius :
       · exact fun i _ hi ↦ by simp [show i + 1 ≠ 2 by omega]
       · exact fun hm ↦ absurd (mem_range.mpr (by omega)) hm
     rw [hsum, hdp (b + 2), hdp b]; push_cast; ring
+
 private lemma sq_nat_injective : Function.Injective (fun m : ℕ ↦ m ^ 2) := fun _ _ h ↦ by
   simpa [sq, Nat.sqrt_eq] using congrArg Nat.sqrt h
+
 private lemma LSeriesSummable_sqStretchMoebius {s : ℂ} (hs : (1 / 2 : ℝ) < s.re) :
     LSeriesSummable ↗sqStretchMoebius s := by
   rw [LSeriesSummable, ← summable_norm_iff]
@@ -979,6 +1015,7 @@ private lemma LSeriesSummable_sqStretchMoebius {s : ℂ} (hs : (1 / 2 : ℝ) < s
       by_cases hsf : Squarefree m
       · rw [moebius_apply_of_squarefree hsf]; simp
       · rw [moebius_eq_zero_of_not_squarefree hsf]; simp
+
 private lemma LSeries_sqStretchMoebius_eq {s : ℂ} (hs : (1 / 2 : ℝ) < s.re) :
     LSeries ↗sqStretchMoebius s = (riemannZeta (2 * s))⁻¹ := by
   have h2s : 1 < (2 * s).re := by simp; linarith
@@ -996,6 +1033,7 @@ private lemma LSeries_sqStretchMoebius_eq {s : ℂ} (hs : (1 / 2 : ℝ) < s.re) 
       ← Complex.cpow_add _ _ (Complex.ofReal_ne_zero.mpr (Nat.cast_ne_zero.mpr hm)), two_mul]
   rw [hL, LSeries_divisorPow_eq_riemannZetaPow (-1 : ℂ) h2s,
     Complex.riemannZetaPow_neg, Complex.riemannZetaPow_one_left h2s]
+
 /-- **Ramanujan's Dirichlet series identity**: for $\mathrm{Re}(s) > 1$,
 $\sum_{n=1}^{\infty} d(n)^2 n^{-s} = \zeta(s)^4 / \zeta(2s)$. -/
 theorem divisorSquare_LSeries_eq_zetaPowFour_div_zetaTwo {s : ℂ} (hs : 1 < s.re) :
@@ -1008,6 +1046,7 @@ theorem divisorSquare_LSeries_eq_zetaPowFour_div_zetaTwo {s : ℂ} (hs : 1 < s.r
   congr 1; rw [show (4 : ℂ) = 1 + (1 + (1 + 1)) by norm_num, Complex.riemannZetaPow_add,
     Complex.riemannZetaPow_add, Complex.riemannZetaPow_add,
     Complex.riemannZetaPow_one_left hs]; ring
+
 /-- **Ramanujan's fourth-moment divisor sum asymptotic**: there exists $C > 0$ such that for all
 $x \ge 2$, $\left|\sum_{1 \le n \le x} d(n)^2 - \pi^{-2} x (\log x)^3\right| \le C x (\log x)^2$. -/
 theorem ramanujanDivisorSquareSum_logCubedOverPiSq : ∃ C > 0, ∀ x : ℝ, 2 ≤ x →
@@ -1039,6 +1078,7 @@ theorem ramanujanDivisorSquareSum_logCubedOverPiSq : ∃ C > 0, ∀ x : ℝ, 2 �
       (((∑ n ∈ Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ) ^ 2) -
         Real.pi ^ (-2 : ℝ) * x * log x ^ 3 : ℝ) : ℂ) by push_cast; ring,
     Complex.norm_real, Real.norm_eq_abs] at h; exact h
+
 /-- Limit form of Ramanujan's divisor-square fourth moment:
 $(x (\log x)^3)^{-1} \sum_{1 \le n \le x} d(n)^2 \to \pi^{-2}$ as $x \to \infty$. -/
 theorem ramanujanDivisorSquareSum_tendsto : Tendsto
@@ -1083,50 +1123,64 @@ theorem wigertDivisor_log_maximalOrder : ∀ ε : ℝ, 0 < ε →
     rwa [show (1 - ε / log 2) * log (h : ℝ) / log (log (h : ℝ)) * log 2 =
       (log 2 - ε) * log (h : ℝ) / log (log (h : ℝ)) by
       field_simp [hlog2.ne']] at hlog
+
 /-- A positive integer $n$ is **superior highly composite at parameter $\varepsilon$** if $n$
 maximizes $d(m) / m^{\varepsilon}$ over all positive integers $m$. -/
 def IsSuperiorHighlyCompositeAt (ε : ℝ) (n : ℕ) : Prop := 0 < n ∧ ∀ m : ℕ, 0 < m →
     (m.divisors.card : ℝ) / (m : ℝ) ^ ε ≤ (n.divisors.card : ℝ) / (n : ℝ) ^ ε
+
 /-- Definitional unfolding of `IsSuperiorHighlyCompositeAt`. -/
 theorem isSuperiorHighlyCompositeAt_def (ε : ℝ) (n : ℕ) :
     IsSuperiorHighlyCompositeAt ε n = (0 < n ∧ ∀ m : ℕ, 0 < m →
       (m.divisors.card : ℝ) / (m : ℝ) ^ ε ≤ (n.divisors.card : ℝ) / (n : ℝ) ^ ε) := by rfl
+
 /-- Characterization equivalence for `IsSuperiorHighlyCompositeAt`. -/
 theorem isSuperiorHighlyCompositeAt_iff {ε : ℝ} {n : ℕ} :
     IsSuperiorHighlyCompositeAt ε n ↔ 0 < n ∧ ∀ m : ℕ, 0 < m →
       (m.divisors.card : ℝ) / (m : ℝ) ^ ε ≤ (n.divisors.card : ℝ) / (n : ℝ) ^ ε := by rfl
+
 /-- Positivity of `IsSuperiorHighlyCompositeAt`. -/
 theorem IsSuperiorHighlyCompositeAt.pos {ε : ℝ} {n : ℕ} (h : IsSuperiorHighlyCompositeAt ε n) :
     0 < n := (isSuperiorHighlyCompositeAt_iff.mp h).1
+
 /-- Nonzeroness of `IsSuperiorHighlyCompositeAt`. -/
 theorem IsSuperiorHighlyCompositeAt.ne_zero {ε : ℝ} {n : ℕ} (h : IsSuperiorHighlyCompositeAt ε n) :
     n ≠ 0 := h.pos.ne'
+
 /-- Extremal inequality for `IsSuperiorHighlyCompositeAt`. -/
 theorem IsSuperiorHighlyCompositeAt.le_div_rpow {ε : ℝ} {n m : ℕ}
     (h : IsSuperiorHighlyCompositeAt ε n) (hm : 0 < m) :
     (m.divisors.card : ℝ) / (m : ℝ) ^ ε ≤ (n.divisors.card : ℝ) / (n : ℝ) ^ ε :=
   (isSuperiorHighlyCompositeAt_iff.mp h).2 m hm
+
 /-- Zero is never superior highly composite at any parameter. -/
 @[simp] theorem not_isSuperiorHighlyCompositeAt_zero (ε : ℝ) : ¬ IsSuperiorHighlyCompositeAt ε 0 :=
   fun h ↦ lt_irrefl 0 h.pos
+
 /-- A positive integer $n$ is **superior highly composite** if there exists $\varepsilon > 0$ such
 that $n$ maximizes $d(m) / m^{\varepsilon}$ over all $m > 0$. -/
 def IsSuperiorHighlyComposite (n : ℕ) : Prop := ∃ ε : ℝ, 0 < ε ∧ IsSuperiorHighlyCompositeAt ε n
+
 /-- Definitional unfolding of `IsSuperiorHighlyComposite`. -/
 theorem isSuperiorHighlyComposite_def (n : ℕ) :
     IsSuperiorHighlyComposite n = ∃ ε : ℝ, 0 < ε ∧ IsSuperiorHighlyCompositeAt ε n := by rfl
+
 /-- Characterization equivalence for `IsSuperiorHighlyComposite`. -/
 theorem isSuperiorHighlyComposite_iff {n : ℕ} :
     IsSuperiorHighlyComposite n ↔ ∃ ε : ℝ, 0 < ε ∧ IsSuperiorHighlyCompositeAt ε n := by rfl
+
 /-- Positivity of `IsSuperiorHighlyComposite`. -/
 theorem IsSuperiorHighlyComposite.pos {n : ℕ} (h : IsSuperiorHighlyComposite n) : 0 < n :=
   let ⟨_, _, hn⟩ := isSuperiorHighlyComposite_iff.mp h; hn.pos
+
 /-- Nonzeroness of `IsSuperiorHighlyComposite`. -/
 theorem IsSuperiorHighlyComposite.ne_zero {n : ℕ} (h : IsSuperiorHighlyComposite n) : n ≠ 0 :=
   h.pos.ne'
+
 /-- Zero is not superior highly composite. -/
 @[simp] theorem not_isSuperiorHighlyComposite_zero : ¬ IsSuperiorHighlyComposite 0 :=
   fun h ↦ lt_irrefl 0 h.pos
+
 /-- Every superior highly composite number at $\varepsilon > 0$ is highly composite. -/
 theorem IsSuperiorHighlyCompositeAt.isHighlyComposite {ε : ℝ} {n : ℕ} (hε : 0 < ε)
     (h : IsSuperiorHighlyCompositeAt ε n) : n.IsHighlyComposite := by
@@ -1136,12 +1190,16 @@ theorem IsSuperiorHighlyCompositeAt.isHighlyComposite {ε : ℝ} {n : ℕ} (hε 
   exact_mod_cast (div_lt_div_iff_of_pos_right (rpow_pos_of_pos (Nat.cast_pos.mpr h.pos) ε)).mp
     (lt_of_lt_of_le (div_lt_div_of_pos_left hdm (rpow_pos_of_pos (Nat.cast_pos.mpr hm) ε)
       (Real.rpow_lt_rpow (Nat.cast_nonneg m) (Nat.cast_lt.mpr hmn) hε)) (h.le_div_rpow hm))
+
 /-- Every superior highly composite number is highly composite. -/
 theorem IsSuperiorHighlyComposite.isHighlyComposite {n : ℕ} (h : IsSuperiorHighlyComposite n) :
     n.IsHighlyComposite :=
   let ⟨_, hε, hSHC⟩ := isSuperiorHighlyComposite_iff.mp h; hSHC.isHighlyComposite hε
+
 private noncomputable def shcScore (ε : ℝ) (n : ℕ) : ℝ := (n.divisors.card : ℝ) / (n : ℝ) ^ ε
+
 private noncomputable def shcCrit (p a : ℕ) : ℝ := log (((a : ℝ) + 1) / (a : ℝ)) / log (p : ℝ)
+
 private lemma shcCrit_strictAnti_right {p a b : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hab : a < b) :
     shcCrit p b < shcCrit p a := by
   have ha_pos : (0 : ℝ) < a := Nat.cast_pos.mpr (by omega)
@@ -1149,11 +1207,13 @@ private lemma shcCrit_strictAnti_right {p a b : ℕ} (hp : p.Prime) (ha : 1 ≤ 
   refine div_lt_div_of_pos_right (log_lt_log (by positivity) ((div_lt_div_iff₀ hb_pos ha_pos).mpr
       (by nlinarith [show (a : ℝ) < b from Nat.cast_lt.mpr hab])))
     (log_pos (by exact_mod_cast hp.one_lt))
+
 private lemma shcCrit_strictAnti_left {p q a : ℕ} (hp : p.Prime) (hpq : p < q) (ha : 1 ≤ a) :
     shcCrit q a < shcCrit p a :=
   div_lt_div_of_pos_left (log_pos ((one_lt_div (Nat.cast_pos.mpr (by omega))).mpr
     (by linarith))) (log_pos (by exact_mod_cast hp.one_lt))
     (log_lt_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_lt.mpr hpq))
+
 private lemma shcScore_prime_pow_le_iff {p : ℕ} (hp : p.Prime) (ε : ℝ) (k : ℕ) :
     (shcScore ε (p ^ k) ≤ shcScore ε (p ^ (k + 1)) ↔ ε ≤ shcCrit p (k + 1)) ∧
     (shcScore ε (p ^ (k + 1)) ≤ shcScore ε (p ^ k) ↔ shcCrit p (k + 1) ≤ ε) := by
@@ -1176,6 +1236,7 @@ private lemma shcScore_prime_pow_le_iff {p : ℕ} (hp : p.Prime) (ε : ℝ) (k :
   · rw [div_le_div_iff₀ hp2 hp1, hexp, shcCrit, div_le_iff₀ hlogp, ← log_rpow hp_pos,
       log_le_log_iff (by positivity) (rpow_pos_of_pos hp_pos _), div_le_iff₀ hk1]
     constructor <;> intro h <;> nlinarith
+
 private lemma shcScore_eq_prod_primeFactors (ε : ℝ) {n : ℕ} (hn : n ≠ 0) :
     shcScore ε n = ∏ p ∈ n.primeFactors, shcScore ε (p ^ n.factorization p) := by
   dsimp only [shcScore]; rw [prod_div_distrib]; congr 1
@@ -1189,9 +1250,11 @@ private lemma shcScore_eq_prod_primeFactors (ε : ℝ) {n : ℕ} (hn : n ≠ 0) 
     | insert a t ha ih =>
       rw [prod_insert ha, prod_insert ha, Nat.cast_mul,
         mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), ih]
+
 private lemma shcCrit_anti_right {p a b : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hab : a ≤ b) :
     shcCrit p b ≤ shcCrit p a :=
   hab.eq_or_lt.elim (fun h ↦ h ▸ le_rfl) (fun h ↦ (shcCrit_strictAnti_right hp ha h).le)
+
 /-- **Prime-power characterization of superior highly composite numbers**: a positive integer $n$
 is superior highly composite at parameter $\varepsilon$ iff at every prime $p$, $a = v_p(n)$
 satisfies $\frac{\log((a+2)/(a+1))}{\log p} \le \varepsilon \le \frac{\log((a+1)/a)}{\log p}$. -/
@@ -1263,6 +1326,7 @@ theorem IsSuperiorHighlyCompositeAt.factorization_iff {ε : ℝ} {n : ℕ} (hn :
     rcases le_or_gt a b with hab | hba
     · simpa [Nat.add_sub_cancel' hab] using hstep_up (b - a)
     · simpa [Nat.sub_sub_self hba.le] using hstep_down (a - b) (Nat.sub_le a b)
+
 /-- Prime-exponent monotonicity for superior highly composite numbers at $\varepsilon$. -/
 theorem IsSuperiorHighlyCompositeAt.factorization_antitone {ε : ℝ} {n p q : ℕ}
     (h : IsSuperiorHighlyCompositeAt ε n) (hp : p.Prime) (hq : q.Prime) (hpq : p ≤ q) :
@@ -1276,15 +1340,18 @@ theorem IsSuperiorHighlyCompositeAt.factorization_antitone {ε : ℝ} {n p q : �
     rwa [show (n.factorization p : ℝ) + 1 + 1 = (n.factorization p : ℝ) + 2 by ring]
   linarith [shcCrit_strictAnti_left hp hlt (a := n.factorization q) (by omega),
     shcCrit_anti_right hp (by omega : 1 ≤ n.factorization p + 1) (by omega : _ ≤ n.factorization q)]
+
 /-- Prime-exponent monotonicity for superior highly composite numbers. -/
 theorem IsSuperiorHighlyComposite.factorization_antitone {n p q : ℕ}
     (h : IsSuperiorHighlyComposite n) (hp : p.Prime) (hq : q.Prime) (hpq : p ≤ q) :
     n.factorization q ≤ n.factorization p :=
   let ⟨_, _, hSHC⟩ := isSuperiorHighlyComposite_iff.mp h; hSHC.factorization_antitone hp hq hpq
+
 /-- Prime-exponent monotonicity for colossally abundant numbers. -/
 theorem colossallyAbundant_factorization_antitone {n p q : ℕ} (hn : n.IsColossallyAbundant)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≤ q) : n.factorization q ≤ n.factorization p :=
   let ⟨_, _, hCA⟩ := hn; Nat.factorization_antitone_of_isColossallyAbundantAt hCA hp hq hpq
+
 private lemma rat_shcCrit_iff {p a r s : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hs : 0 < s) :
     ((r : ℝ) / s ≤ shcCrit p a ↔ p ^ r * a ^ s ≤ (a + 1) ^ s) ∧
     (shcCrit p a ≤ (r : ℝ) / s ↔ (a + 1) ^ s ≤ p ^ r * a ^ s) := by
@@ -1300,6 +1367,7 @@ private lemma rat_shcCrit_iff {p a r s : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hs 
       ← log_pow, log_le_log_iff (by positivity) (by positivity), div_pow,
         div_le_iff₀ (by positivity)]
     exact_mod_cast Iff.rfl
+
 private lemma isSHC_of_factor_list {n : ℕ} (fs : List (ℕ × ℕ)) (r s q : ℕ)
     (hdec : 0 < r ∧ 0 < s ∧ q.Prime ∧ (∀ x ∈ fs, x.1.Prime ∧ x.1 < q) ∧
       (fs.map Prod.fst).Nodup ∧ (∀ p < q, p.Prime → p ∈ fs.map Prod.fst))
@@ -1355,6 +1423,7 @@ private lemma isSHC_of_factor_list {n : ℕ} (fs : List (ℕ × ℕ)) (r s q : �
     have hp_le : shcCrit p 1 ≤ (r : ℝ) / s := (le_of_not_gt hlt).eq_or_lt.elim (fun h ↦ h ▸ hq_le)
       (fun hqp ↦ (shcCrit_strictAnti_left hq hqp le_rfl).le.trans hq_le)
     dsimp only [shcCrit] at hp_le; norm_num at hp_le ⊢; exact hp_le
+
 private lemma not_isSHC_four : ¬ IsSuperiorHighlyComposite 4 := fun h ↦ by
   obtain ⟨ε, _, hSHC⟩ := isSuperiorHighlyComposite_iff.mp h
   have hloc := (IsSuperiorHighlyCompositeAt.factorization_iff hSHC.pos).mp hSHC
@@ -1370,6 +1439,7 @@ private lemma not_isSHC_four : ¬ IsSuperiorHighlyComposite 4 := fun h ↦ by
       Nat.prime_two (by decide) (by decide)).2.mpr (by norm_num),
     (rat_shcCrit_iff (p := 3) (a := 1) (r := 3) (s := 5)
       Nat.prime_three (by decide) (by decide)).1.mpr (by norm_num)]
+
 /-- Concrete positive and negative witnesses for highly composite, superior highly composite, and
 colossally abundant numbers: $2, 6, 12, 60, 120, 360, 2520, 5040$ belong to all three classes;
 $4$ is highly composite but neither superior highly composite nor colossally abundant; and

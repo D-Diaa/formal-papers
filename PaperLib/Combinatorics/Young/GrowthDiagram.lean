@@ -60,7 +60,9 @@ theorem isStepCover_def (ρ μ : YoungDiagram) :
     IsStepCover ρ μ ↔ ρ ≤ μ ∧ μ.card ≤ ρ.card + 1 := Iff.rfl
 
 @[simp] theorem isStepCover_self (ρ : YoungDiagram) : IsStepCover ρ ρ := ⟨le_rfl, Nat.le_succ _⟩
+
 theorem IsStepCover.le {ρ μ : YoungDiagram} (h : IsStepCover ρ μ) : ρ ≤ μ := h.1
+
 theorem IsStepCover.card_le {ρ μ : YoungDiagram} (h : IsStepCover ρ μ) : μ.card ≤ ρ.card + 1 := h.2
 
 theorem IsStepCover.eq_or_card_eq_succ {ρ μ : YoungDiagram} (h : IsStepCover ρ μ) :

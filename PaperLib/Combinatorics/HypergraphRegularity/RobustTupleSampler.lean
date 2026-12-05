@@ -53,6 +53,7 @@ private lemma l1 {V : Type*} [Fintype V] [DecidableEq V]
    ·subst hcb; simp [ω]
    ·simp [ω]
   ·simp [ω, Function.update_of_ne hkj]
+
 private lemma l2 {T : Type*} [Fintype T]
   {M : ℕ} (Z : T → ℝ) (h4 : ∑ g : T, Z g = 0)
   (f : Fin 6 → Fin M) (t₀ : Fin 6) (h5 : ∀ t : Fin 6, f t = f t₀ → t = t₀) :
@@ -90,6 +91,7 @@ private lemma l2 {T : Type*} [Fintype T]
  ·have h1 : IsEmpty T := not_nonempty_iff.mp hT
   have : IsEmpty (Fin M → T) := ⟨fun g ↦ h1.false (g (f t₀))⟩
   simp
+
 private lemma l3 {M : ℕ} (hM : 0 < M) :
   #(univ.filter fun f : Fin 6 → Fin M ↦ #(univ.image f) ≤ 3) ≤ 729 * M ^ 3 := by
  let S := univ.filter fun f : Fin 6 → Fin M ↦ #(univ.image f) ≤ 3
@@ -134,6 +136,7 @@ private lemma l3 {M : ℕ} (hM : 0 < M) :
   _ = 729 * M ^ 3 := by
     simp only [T, card_product, card_univ, Fintype.card_fin, Fintype.card_fun]
     ring
+
 private lemma l4 {T : Type*} [Fintype T] [DecidableEq T]
   {M : ℕ} (hM : 0 < M) (A : Finset T) (hT : 0 < Fintype.card T) :
   let p : ℝ := (#A : ℝ) / (Fintype.card T : ℝ)
@@ -218,6 +221,7 @@ private lemma l4 {T : Type*} [Fintype T] [DecidableEq T]
     have h6 : (#GoodF : ℝ) ≤ 729 * (M : ℝ) ^ 3 := by
      exact_mod_cast l3 hM
     exact mul_le_mul_of_nonneg_right h6 (Nat.cast_nonneg _)
+
 theorem exists_disjoint_tuple_family {V I : Type*} [Fintype V] [DecidableEq V]
   [Fintype I] {r : ℕ} (hr : 1 ≤ r) {c α : ℝ}
   (hc0 : 0 < c) (hc1 : c ≤ 1) (hα0 : 0 < α) (hα_le : α ≤ c / (16 * (r : ℝ) ^ 2))
@@ -477,6 +481,7 @@ private lemma l5 {V : Type*} [DecidableEq V] (A B : Finset V) :
   exact_mod_cast card_sdiff_add_card_inter A B
  have h1 : (#(A ∩ B) : ℝ) ≤ (#B : ℝ) := Nat.cast_le.mpr (card_le_card inter_subset_right)
  linarith
+
 private lemma l6 {V : Type*} (D : Digraph V) [DecidableRel D.Adj]
   (A B : Finset V) :
   ∑ u ∈ A, #(B.filter fun v ↦ D.Adj u v) = ∑ v ∈ B, #(A.filter fun u ↦ D.Adj u v) := by
@@ -597,6 +602,7 @@ theorem robustOutExpander_reverse (D : Digraph V) [DecidableRel D.Adj]
    linarith
   have hC : ν' ≤ (ν - ν') * ν := by dsimp [ν']; nlinarith
   nlinarith [sq_pos_of_pos h5]
+
 theorem exists_short_dirPath_avoiding (D : Digraph V) [DecidableRel D.Adj]
   {η₀ τ ν : ℝ} (hν0 : 0 < ν) (hντ : ν ≤ τ) (hτη : 64 * τ ≤ η₀) (hη1 : η₀ ≤ 1 / 2)
   (hn_big : 8 / ν ≤ (Fintype.card V : ℝ))
@@ -767,6 +773,7 @@ def IsAbsGadget {V : Type*} (D : Digraph V) {k : ℕ} (hk : 1 ≤ k) (x : V)
  (∀ i : Fin (k - 1), D.Adj (g ⟨2 * i.val, by omega⟩) (g ⟨2 * (i.val + 1) + 1, by omega⟩)) ∧
  D.Adj (g ⟨2 * (k - 1), by omega⟩) x ∧
  D.Adj x (g ⟨1, by omega⟩)
+
 theorem isAbsGadget_iff {V : Type*} (D : Digraph V) {k : ℕ} (hk : 1 ≤ k) (x : V)
   (g : Fin (2 * k) → V) :
   IsAbsGadget D hk x g ↔ Function.Injective g ∧ (∀ a : Fin (2 * k), g a ≠ x) ∧
@@ -775,6 +782,7 @@ theorem isAbsGadget_iff {V : Type*} (D : Digraph V) {k : ℕ} (hk : 1 ≤ k) (x 
    D.Adj (g ⟨2 * (k - 1), by omega⟩) x ∧
    D.Adj x (g ⟨1, by omega⟩) :=
  Iff.rfl
+
 /-- Reservoir `L`-path from `u` to `v` avoiding `B`. -/
 def IsResPath {V : Type*} (D : Digraph V) (B : Finset V) {L : ℕ} (hL : 1 ≤ L) (u v : V)
   (g : Fin L → V) : Prop :=
@@ -783,6 +791,7 @@ def IsResPath {V : Type*} (D : Digraph V) (B : Finset V) {L : ℕ} (hL : 1 ≤ L
  D.Adj u (g ⟨0, by omega⟩) ∧
  (∀ i : Fin (L - 1), D.Adj (g ⟨i.val, by omega⟩) (g ⟨i.val + 1, by omega⟩)) ∧
  D.Adj (g ⟨L - 1, by omega⟩) v
+
 theorem isResPath_iff {V : Type*} (D : Digraph V) (B : Finset V) {L : ℕ} (hL : 1 ≤ L) (u v : V)
   (g : Fin L → V) :
   IsResPath D B hL u v g ↔ Function.Injective g ∧ (∀ a : Fin L, g a ∉ B ∧ g a ≠ u ∧ g a ≠ v) ∧
@@ -823,6 +832,7 @@ private lemma l8 (R : V → V → Prop) [DecidableRel R]
  have h9 : (#((univ.filter fun z ↦ R z w) \ (univ \ A)) : ℝ) ≤
    (#(A.filter fun z ↦ R z w) : ℝ) := Nat.cast_le.mpr (card_le_card h5)
  linarith [h7 w]
+
 private lemma l9 {m : ℕ}
   (P : ∀ s : ℕ, (Fin s → V) → Prop) [∀ s, DecidablePred (P s)]
   {M : ℝ} (hM : 0 ≤ M) (h0 : P 0 Fin.elim0)
@@ -858,6 +868,7 @@ private lemma l9 {m : ℕ}
    calc M ^ m * M ≤ (#S : ℝ) * M := mul_le_mul_of_nonneg_right h5 hM
     _ ≤ (#v1 : ℝ) := h1
     _ ≤ (#(univ.filter (P (m + 1))) : ℝ) := Nat.cast_le.mpr h2
+
 theorem card_absGadgets_ge (D : Digraph V) [DecidableRel D.Adj]
   {η₀ τ ν : ℝ} (hν0 : 0 < ν) (hντ : ν ≤ τ) (hτη : 64 * τ ≤ η₀) (hη1 : η₀ ≤ 1 / 2)
   (hexp : ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
@@ -1066,6 +1077,7 @@ theorem card_absGadgets_ge (D : Digraph V) [DecidableRel D.Adj]
    simpa [Function.comp_apply, hl] using congrFun heq (σ a)
  rw [← mul_pow, show (ν' / 2) * n = ν' * n / 2 by ring]
  exact hr.trans (Nat.cast_le.mpr hy)
+
 theorem card_resPaths_ge (D : Digraph V) [DecidableRel D.Adj]
   {η₀ τ ν : ℝ} (hν0 : 0 < ν) (hντ : ν ≤ τ) (hτη : 64 * τ ≤ η₀) (hη1 : η₀ ≤ 1 / 2)
   (hexp : ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →

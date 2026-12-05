@@ -20,20 +20,18 @@ proves:
 
 1. Every super Verma module `M(lam, p₀)` of $\mathfrak{gl}(1\mid 1)$ has `K`-dimension `2` with
    explicit basis `{v₀, E₁₀ v₀}`.
-2. Whenever `lam(I) = 0`, `M(lam, p₀)` is strictly reducible (`superMaximalSubmodule ≠ ⊥`), and at
-   `lam = 0` its irreducible quotient `L(0, p₀)` is `1`-dimensional with supercharacter `(-1)^p₀`.
+2. At `lam = 0`, `M(0, p₀)` is strictly reducible (`superMaximalSubmodule ≠ ⊥`), and its
+   irreducible quotient `L(0, p₀)` is `1`-dimensional with supercharacter `(-1)^p₀ * weightVal 0`.
 3. Whenever `lam(I) ≠ 0`, `M(lam, p₀)` is already irreducible (`superMaximalSubmodule = ⊥`),
-   establishing the full Kac typicality dichotomy on $\mathfrak{gl}(1\mid 1)$.
+   witnessed non-vacuously by the diagonal weight `glOneOneUnitWeight`.
 
 ## Main declarations
 
 - `LieSuperalgebra.glOneOneGrading`, `LieSuperalgebra.glOneOne`,
   `LieSuperalgebra.glOneOneTriangular`, `LieSuperalgebra.glOneOne_one_mem_H`
 - `LieSuperalgebra.glOneOne_verma_finrank`,
-  `LieSuperalgebra.glOneOne_superMaximalSubmodule_ne_bot_of_eq_zero`,
   `LieSuperalgebra.glOneOne_superMaximalSubmodule_zero_ne_bot`,
   `LieSuperalgebra.glOneOne_superMaximalSubmodule_eq_bot_of_ne_zero`,
-  `LieSuperalgebra.glOneOne_superMaximalSubmodule_eq_bot_iff`,
   `LieSuperalgebra.glOneOneUnitWeight`,
   `LieSuperalgebra.glOneOne_superIrreducible_zero_finrank`,
   `LieSuperalgebra.glOneOne_weightDims_zero`,
@@ -312,8 +310,11 @@ def glOneOneTriangular :
       simp [Matrix.mul_apply, glE00, hx.1, hx.2.1, hx.2.2]
 
 private lemma glOneOneTriangular_H : (glOneOneTriangular K).H = glOneOneGrading K 0 := rfl
+
 private lemma glOneOneTriangular_nNeg : (glOneOneTriangular K).nNeg = glOneOneNNeg K := rfl
+
 private lemma glOneOneTriangular_nPos : (glOneOneTriangular K).nPos = glOneOneNPos K := rfl
+
 private lemma glOneOneTriangular_gradingElem :
     ((glOneOneTriangular K).gradingElem : Matrix (Fin 2) (Fin 2) K) = glE00 K := rfl
 

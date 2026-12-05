@@ -84,12 +84,17 @@ def starHeight : _root_.RegularExpression A → ℕ
   | .star e => 1 + starHeight e
 
 @[simp] lemma starHeight_zero : starHeight (0 : _root_.RegularExpression A) = 0 := rfl
+
 @[simp] lemma starHeight_one : starHeight (1 : _root_.RegularExpression A) = 0 := rfl
+
 @[simp] lemma starHeight_char (a : A) : starHeight (.char a) = 0 := rfl
+
 @[simp] lemma starHeight_add (e₁ e₂ : _root_.RegularExpression A) :
     starHeight (e₁ + e₂) = max (starHeight e₁) (starHeight e₂) := rfl
+
 @[simp] lemma starHeight_mul (e₁ e₂ : _root_.RegularExpression A) :
     starHeight (e₁ * e₂) = max (starHeight e₁) (starHeight e₂) := rfl
+
 @[simp] lemma starHeight_star (e : _root_.RegularExpression A) :
     starHeight (.star e) = 1 + starHeight e := rfl
 
@@ -102,7 +107,9 @@ def sumExpr : (n : ℕ) → (Fin n → _root_.RegularExpression A) → _root_.Re
   | n + 2, f => sumExpr (n + 1) (f ∘ Fin.castSucc) + f (Fin.last (n + 1))
 
 @[simp] lemma sumExpr_zero (f : Fin 0 → _root_.RegularExpression A) : sumExpr 0 f = 0 := rfl
+
 @[simp] lemma sumExpr_one (f : Fin 1 → _root_.RegularExpression A) : sumExpr 1 f = f 0 := rfl
+
 @[simp] lemma sumExpr_succ_succ (n : ℕ) (f : Fin (n + 2) → _root_.RegularExpression A) :
     sumExpr (n + 2) f = sumExpr (n + 1) (f ∘ Fin.castSucc) + f (Fin.last (n + 1)) := rfl
 
@@ -114,6 +121,7 @@ def sumList : List (_root_.RegularExpression A) → _root_.RegularExpression A
   | x :: xs => xs.foldl (· + ·) x
 
 @[simp] lemma sumList_nil : sumList ([] : List (_root_.RegularExpression A)) = 0 := rfl
+
 @[simp] lemma sumList_singleton (x : _root_.RegularExpression A) : sumList [x] = x := rfl
 
 lemma sumList_cons_cons (x y : _root_.RegularExpression A)
@@ -401,12 +409,17 @@ def ExprNormed : _root_.RegularExpression A → Prop
   | .star _ => True
 
 @[simp] lemma not_exprNormed_zero : ¬ ExprNormed (0 : _root_.RegularExpression A) := id
+
 @[simp] lemma exprNormed_one : ExprNormed (1 : _root_.RegularExpression A) := trivial
+
 @[simp] lemma exprNormed_char (a : A) : ExprNormed (.char a) := trivial
+
 @[simp] lemma exprNormed_add_iff (e₁ e₂ : _root_.RegularExpression A) :
     ExprNormed (e₁ + e₂) ↔ ExprNormed e₁ ∨ ExprNormed e₂ := Iff.rfl
+
 @[simp] lemma exprNormed_mul_iff (e₁ e₂ : _root_.RegularExpression A) :
     ExprNormed (e₁ * e₂) ↔ ExprNormed e₁ ∧ ExprNormed e₂ := Iff.rfl
+
 @[simp] lemma exprNormed_star (e : _root_.RegularExpression A) : ExprNormed (.star e) := trivial
 
 lemma ExprTerminates.exprNormed {e : _root_.RegularExpression A} (h : ExprTerminates e) :
@@ -432,15 +445,20 @@ def StronglyNormedPlus : _root_.RegularExpression A → Prop
 
 @[simp] lemma not_stronglyNormedPlus_zero :
     ¬ StronglyNormedPlus (0 : _root_.RegularExpression A) := id
+
 @[simp] lemma not_stronglyNormedPlus_one :
     ¬ StronglyNormedPlus (1 : _root_.RegularExpression A) := id
+
 @[simp] lemma stronglyNormedPlus_char (a : A) : StronglyNormedPlus (.char a) := trivial
+
 @[simp] lemma stronglyNormedPlus_add_iff (e₁ e₂ : _root_.RegularExpression A) :
     StronglyNormedPlus (e₁ + e₂) ↔ StronglyNormedPlus e₁ ∨ StronglyNormedPlus e₂ := Iff.rfl
+
 @[simp] lemma stronglyNormedPlus_mul_iff (e₁ e₂ : _root_.RegularExpression A) :
     StronglyNormedPlus (e₁ * e₂) ↔
       (StronglyNormedPlus e₁ ∧ ExprNormed e₂) ∨ (ExprTerminates e₁ ∧ StronglyNormedPlus e₂) :=
   Iff.rfl
+
 @[simp] lemma stronglyNormedPlus_star_iff (e : _root_.RegularExpression A) :
     StronglyNormedPlus (.star e) ↔ StronglyNormedPlus e := Iff.rfl
 

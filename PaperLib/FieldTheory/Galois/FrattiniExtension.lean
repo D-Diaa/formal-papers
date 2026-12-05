@@ -52,6 +52,7 @@ namespace Group
 /-- A group `G` is **`d`-generated** if it admits a generating `Finset G` of size at most `d`. -/
 def IsDGenerated (G : Type*) [Group G] (d : ℕ) : Prop :=
   ∃ S : Finset G, S.card ≤ d ∧ Subgroup.closure (S : Set G) = ⊤
+
 /-- Definitional characterization of `Group.IsDGenerated G d`. -/
 @[simp, grind =] theorem isDGenerated_iff {G : Type*} [Group G] {d : ℕ} :
     IsDGenerated G d ↔ ∃ S : Finset G, S.card ≤ d ∧ Subgroup.closure (S : Set G) = ⊤ := Iff.rfl
@@ -131,6 +132,7 @@ namespace Subgroup
 /-- The **`p`-commutator-power subgroup** `P_p = [P, P] P^{[p]}` of a group `G`. -/
 def pCommutatorPower (p : ℕ) (G : Type*) [Group G] : Subgroup G :=
   _root_.commutator G ⊔ Subgroup.closure (Set.range fun g : G ↦ g ^ p)
+
 /-- Definitional unfolding of `Subgroup.pCommutatorPower p G`. -/
 theorem pCommutatorPower_def (p : ℕ) (G : Type*) [Group G] :
     pCommutatorPower p G = _root_.commutator G ⊔ Subgroup.closure (Set.range fun g : G ↦ g ^ p) :=

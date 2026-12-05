@@ -46,12 +46,15 @@ local notation "uSph" => Metric.sphere (0 : ℂ) 1
 /-- Real Jacobian determinant of `U : ℂ → ℂ` relative to `Metric.closedBall (0 : ℂ) 1` at `z`. -/
 noncomputable def closedBallJacobianDet (U : ℂ → ℂ) (z : ℂ) : ℝ :=
   LinearMap.det (fderivWithin ℝ U (Metric.closedBall (0 : ℂ) 1) z).toLinearMap
+
 /-- Function-level unfolding of `Complex.closedBallJacobianDet`. -/
 lemma closedBallJacobianDet_def (U : ℂ → ℂ) : closedBallJacobianDet U =
     fun z ↦ LinearMap.det (fderivWithin ℝ U (Metric.closedBall (0 : ℂ) 1) z).toLinearMap := by rfl
+
 /-- Pointwise evaluation of `Complex.closedBallJacobianDet`. -/
 @[grind =] lemma closedBallJacobianDet_apply (U : ℂ → ℂ) (z : ℂ) : closedBallJacobianDet U z =
     LinearMap.det (fderivWithin ℝ U (Metric.closedBall (0 : ℂ) 1) z).toLinearMap := by rfl
+
 private lemma eq_planarRealLinear (L : ℂ →L[ℝ] ℂ) :
     L = planarRealLinear ((L 1 - I * L I) / 2) ((L 1 + I * L I) / 2) := by
   ext v; have hv : v = v.re • (1 : ℂ) + v.im • I := by
@@ -61,10 +64,12 @@ private lemma eq_planarRealLinear (L : ℂ →L[ℝ] ℂ) :
   rw [map_add, map_smul, map_smul, map_add, map_smul, map_smul]
   simp only [planarRealLinear_apply, Complex.real_smul, map_one, mul_one, conj_I, mul_neg]
   ring_nf; simp only [I_sq]; ring
+
 private lemma det_clm_eq_norm_sq_sub (L : ℂ →L[ℝ] ℂ) :
     LinearMap.det L.toLinearMap = ‖(L 1 - I * L I) / 2‖ ^ 2 - ‖(L 1 + I * L I) / 2‖ ^ 2 := by
   conv_lhs => rw [eq_planarRealLinear L]
   exact det_planarRealLinear _ _
+
 /-- On `Metric.ball (0 : ℂ) 1`, `closedBallJacobianDet` agrees with `complexJacobian`. -/
 theorem closedBallJacobianDet_eq_complexJacobian_of_mem_ball {U : ℂ → ℂ} {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : closedBallJacobianDet U z = complexJacobian U z := by
@@ -72,49 +77,62 @@ theorem closedBallJacobianDet_eq_complexJacobian_of_mem_ball {U : ℂ → ℂ} {
     (isOpen_ball.mem_nhds hz) ball_subset_closedBall), det_clm_eq_norm_sq_sub,
     complexJacobian_apply, planarWirtingerDeriv_eq_fderiv, planarWirtingerDerivBar_eq_fderiv,
     div_eq_inv_mul, div_eq_inv_mul]
+
 /-- Closed-disk `C^1` diffeomorphism from `Metric.closedBall (0 : ℂ) 1` onto `closure S`. -/
 def IsClosedBallC1DiffeomorphOn (U : ℂ → ℂ) (S : Set ℂ) : Prop :=
   Set.BijOn U (Metric.closedBall (0 : ℂ) 1) (closure S) ∧
     ContDiffOn ℝ 1 U (Metric.closedBall (0 : ℂ) 1) ∧
     ContDiffOn ℝ 1 (Function.invFunOn U (Metric.closedBall (0 : ℂ) 1)) (closure S)
+
 /-- Definitional unfolding of `Complex.IsClosedBallC1DiffeomorphOn`. -/
 lemma isClosedBallC1DiffeomorphOn_def (U : ℂ → ℂ) (S : Set ℂ) :
     IsClosedBallC1DiffeomorphOn U S = (Set.BijOn U (Metric.closedBall (0 : ℂ) 1) (closure S) ∧
       ContDiffOn ℝ 1 U (Metric.closedBall (0 : ℂ) 1) ∧
       ContDiffOn ℝ 1 (Function.invFunOn U (Metric.closedBall (0 : ℂ) 1)) (closure S)) := by rfl
+
 /-- Logical characterization of `Complex.IsClosedBallC1DiffeomorphOn`. -/
 @[simp, grind =] lemma isClosedBallC1DiffeomorphOn_iff {U : ℂ → ℂ} {S : Set ℂ} :
     IsClosedBallC1DiffeomorphOn U S ↔ Set.BijOn U (Metric.closedBall (0 : ℂ) 1) (closure S) ∧
       ContDiffOn ℝ 1 U (Metric.closedBall (0 : ℂ) 1) ∧
       ContDiffOn ℝ 1 (Function.invFunOn U (Metric.closedBall (0 : ℂ) 1)) (closure S) := by rfl
+
 /-- Sense-preserving `C^1` diffeomorphism from `Metric.closedBall (0 : ℂ) 1` onto `closure S`. -/
 def IsSensePreservingClosedBallC1DiffeomorphOn (U : ℂ → ℂ) (S : Set ℂ) : Prop :=
   IsClosedBallC1DiffeomorphOn U S ∧ IsSensePreservingOn U (Metric.ball (0 : ℂ) 1)
+
 /-- Definitional unfolding of `Complex.IsSensePreservingClosedBallC1DiffeomorphOn`. -/
 lemma isSensePreservingClosedBallC1DiffeomorphOn_def (U : ℂ → ℂ) (S : Set ℂ) :
     IsSensePreservingClosedBallC1DiffeomorphOn U S =
       (IsClosedBallC1DiffeomorphOn U S ∧ IsSensePreservingOn U (Metric.ball (0 : ℂ) 1)) := by rfl
+
 /-- Logical characterization of `Complex.IsSensePreservingClosedBallC1DiffeomorphOn`. -/
 @[simp, grind =] lemma isSensePreservingClosedBallC1DiffeomorphOn_iff {U : ℂ → ℂ} {S : Set ℂ} :
     IsSensePreservingClosedBallC1DiffeomorphOn U S ↔
       IsClosedBallC1DiffeomorphOn U S ∧ IsSensePreservingOn U (Metric.ball (0 : ℂ) 1) := by rfl
+
 /-! ### Closed-disk Wirtinger derivatives, local injectivity, and concentric circles -/
+
 private lemma uniqueDiffOn_cBall : UniqueDiffOn ℝ cBall :=
   uniqueDiffOn_convex (convex_closedBall (0 : ℂ) 1)
     ⟨0, interior_maximal ball_subset_closedBall isOpen_ball (mem_ball_self zero_lt_one)⟩
+
 private noncomputable def cbWirt (U : ℂ → ℂ) (z : ℂ) : ℂ :=
   (fderivWithin ℝ U cBall z 1 - I * fderivWithin ℝ U cBall z I) / 2
+
 private noncomputable def cbWirtBar (U : ℂ → ℂ) (z : ℂ) : ℂ :=
   (fderivWithin ℝ U cBall z 1 + I * fderivWithin ℝ U cBall z I) / 2
+
 private lemma closedBallJacobianDet_eq_cbWirt (U : ℂ → ℂ) (z : ℂ) :
     closedBallJacobianDet U z = ‖cbWirt U z‖ ^ 2 - ‖cbWirtBar U z‖ ^ 2 := by
   rw [closedBallJacobianDet_apply, det_clm_eq_norm_sq_sub]; rfl
+
 private lemma continuousOn_cbWirt_and_bar {U : ℂ → ℂ} (hU : ContDiffOn ℝ 1 U cBall) :
     ContinuousOn (cbWirt U) cBall ∧ ContinuousOn (cbWirtBar U) cBall := by
   have hf := hU.continuousOn_fderivWithin uniqueDiffOn_cBall le_rfl
   have h1 := hf.clm_apply (continuousOn_const (c := (1 : ℂ)))
   have hI := (continuousOn_const (c := I)).mul (hf.clm_apply (continuousOn_const (c := I)))
   exact ⟨(h1.sub hI).div_const 2, (h1.add hI).div_const 2⟩
+
 private lemma continuousOn_closedBallJacobianDet {U : ℂ → ℂ} (hU : ContDiffOn ℝ 1 U cBall) :
     ContinuousOn (closedBallJacobianDet U) cBall := by
   rw [funext (closedBallJacobianDet_eq_cbWirt U)]; exact
@@ -170,6 +188,7 @@ private lemma exists_ball_mvt_equiv {U : ℂ → ℂ} (hU : ContDiffOn ℝ 1 U c
     exact (h1.trans h2).trans <| (by ring : M * (C * (2 * M * ‖U z - U z₀‖)) =
       (M * (C * (2 * M))) * ‖U z - U z₀‖).trans_le
       (mul_le_mul_of_nonneg_right hcoef (norm_nonneg _))
+
 private lemma exists_radius_lt_one_of_isCompact {α : Type*} [TopologicalSpace α] {K : Set α}
     {f : α → ℝ} (hK : IsCompact K) (hf : ContinuousOn f K) (h0 : ∀ x ∈ K, 0 ≤ f x)
     (h1 : ∀ x ∈ K, f x < 1) : ∃ r ∈ Ico (0 : ℝ) 1, ∀ x ∈ K, f x ≤ r :=
@@ -177,6 +196,7 @@ private lemma exists_radius_lt_one_of_isCompact {α : Type*} [TopologicalSpace �
     (fun he ↦ ⟨0, ⟨le_rfl, zero_lt_one⟩, fun x hx ↦ False.elim (Set.notMem_empty x (he ▸ hx))⟩)
     fun hne ↦ let ⟨x₀, hx₀, hm⟩ := hK.exists_isMaxOn hne hf
       ⟨f x₀, ⟨h0 x₀ hx₀, h1 x₀ hx₀⟩, fun _ hx ↦ hm hx⟩
+
 private lemma exists_radius_det_pos_and_injOn_sphere {U : ℂ → ℂ} (hU_c1 : ContDiffOn ℝ 1 U cBall)
     (hU_inj : Set.InjOn U uSph) (hdet_sph : ∀ z ∈ uSph, 0 < closedBallJacobianDet U z) :
     ∃ r₁ ∈ Ico (0 : ℝ) 1, (∀ z ∈ cBall, r₁ < ‖z‖ → 0 < closedBallJacobianDet U z) ∧
@@ -238,6 +258,7 @@ private lemma im_conj_mul_div_norm_sq {z w : ℂ} (hz : z ≠ 0) :
   have hnz : ((‖z‖ ^ 2 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (pow_ne_zero 2 (norm_ne_zero_iff.mpr hz))
   rw [show w / z = (conj z * w) / ((‖z‖ ^ 2 : ℝ) : ℂ) by rw [div_eq_div_iff hz hnz, ← hzz]; ring]
   exact (div_ofReal_im _ _).symm
+
 private lemma integral_angleDeriv_circleMap_analytic {H : ℂ → ℂ} {r : ℝ} (hr_pos : 0 < r)
     (hr_lt : r < 1) (hH_an : AnalyticOnNhd ℂ H oBall) (hH_ne : ∀ z ∈ sphere (0 : ℂ) r, H z ≠ 0) :
     ∃ N : ℤ, 0 ≤ N ∧ (N = 0 → ∀ z ∈ ball (0 : ℂ) r, H z ≠ 0) ∧ (∫ t in (0 : ℝ)..(2 * π),
@@ -311,6 +332,7 @@ private lemma integral_angleDeriv_circleMap_analytic {H : ℂ → ℂ} {r : ℝ}
       TauCeti.Contour.argumentPrinciple_divisor hr_pos.le hH_mero hord_sph, hfinsum,
       show 2 * (π : ℂ) * I * (N : ℂ) = (((2 * π * (N : ℝ)) : ℝ) : ℂ) * I by push_cast; ring,
       mul_im, ofReal_re, ofReal_im, I_re, I_im]; ring
+
 private lemma det_pos_closedBall_of_det_pos_sphere {U : ℂ → ℂ} (hU_harm : HarmonicOnNhd U oBall)
     (hU_c1 : ContDiffOn ℝ 1 U cBall) (hU_inj : Set.InjOn U uSph)
     (hdet_sph : ∀ z ∈ uSph, 0 < closedBallJacobianDet U z) :
@@ -457,6 +479,7 @@ private lemma isLocalHomeomorph_ball_comp {U : ℂ → ℂ}
   exact isLocalHomeomorph_iff_isLocalHomeomorphOn_univ.mpr <|
     hU_loc.comp isOpen_ball.isOpenEmbedding_subtypeVal.isLocalHomeomorph.isLocalHomeomorphOn
       fun z _ ↦ z.2
+
 private lemma image_ball_subset_jordan_inside {U : ℂ → ℂ} {S : Set ℂ}
     (hS_open : IsOpen S) (hS_bdd : Bornology.IsBounded S) (hU_cont : ContinuousOn U cBall)
     (hU_open_img : IsOpen (U '' oBall)) (hU_bdry : Set.BijOn U uSph (frontier S)) :
@@ -493,6 +516,7 @@ private lemma image_ball_subset_jordan_inside {U : ℂ → ℂ} {S : Set ℂ}
   exact ⟨hS_eq ▸ hJC.isJordanDomain_filledHull_sdiff, by
     rw [hS_eq, ← hJC.interior_filledHull]; exact interior_maximal (fun w hwW ↦
       by_contra fun hwE ↦ hE_or.resolve_left hnot_sub hwE (subset_closure hwW)) hU_open_img⟩
+
 private lemma bijOn_ball_of_localHomeomorph_jordan {U : ℂ → ℂ} {S : Set ℂ}
     (hS_open : IsOpen S) (hJD : TauCeti.IsJordanDomain S) (hU_cont : ContinuousOn U cBall)
     (hUiB_loc : IsLocalHomeomorph (U ∘ (Subtype.val : oBall → ℂ))) (hU_maps : MapsTo U oBall S)
@@ -539,6 +563,7 @@ private lemma bijOn_ball_of_localHomeomorph_jordan {U : ℂ → ℂ} {S : Set �
   · have heq' : fS ⟨z₁, hz₁⟩ = fS ⟨z₂, hz₂⟩ := Subtype.ext heq
     exact congrArg Subtype.val (hfD_bij.1 (congrArg ψ heq'))
   · obtain ⟨z, hz⟩ := hfD_bij.2 (ψ ⟨w, hw⟩); exact ⟨z.1, z.2, congrArg Subtype.val (ψ.injective hz)⟩
+
 private lemma contDiffOn_invFunOn_closure_of_bijOn_det_ne_zero {U : ℂ → ℂ} {S : Set ℂ}
     (hU_c1 : ContDiffOn ℝ 1 U cBall) (hbij : Set.BijOn U cBall (closure S))
     (hdet : ∀ z ∈ cBall, closedBallJacobianDet U z ≠ 0) :
@@ -622,6 +647,7 @@ theorem alessandrini_nesi_closedBall_diffeomorph {U : ℂ → ℂ} {S : Set ℂ}
     ⟨⟨hbij_cb, hU_c1, contDiffOn_invFunOn_closure_of_bijOn_det_ne_zero hU_c1 hbij_cb
       fun z hz ↦ (hdet_cb z hz).ne'⟩, isSensePreservingOn_iff_complexJacobian_pos.mpr hJ_pos_ball⟩,
     isHarmonicDiffeomorphOn_of_bijOn isOpen_ball hS_open hU_harm hbij_ball⟩
+
 /-- Any closed-disk `C^1` diffeomorphism has nonvanishing closed-disk Jacobian determinant. -/
 theorem closedBallJacobianDet_ne_zero_of_isClosedBallC1DiffeomorphOn {U : ℂ → ℂ} {S : Set ℂ}
     (h : IsClosedBallC1DiffeomorphOn U S) {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) 1) :
@@ -639,6 +665,7 @@ theorem closedBallJacobianDet_ne_zero_of_isClosedBallC1DiffeomorphOn {U : ℂ �
       LinearMap.det (ContinuousLinearMap.id ℝ ℂ).toLinearMap at hdet
   rw [LinearMap.det_comp, ContinuousLinearMap.coe_id, LinearMap.det_id,
     ← closedBallJacobianDet_apply] at hdet; exact right_ne_zero_of_mul_eq_one hdet
+
 /-- **Sense-preserving Alessandrini–Nesi equivalence**. -/
 theorem isSensePreservingClosedBallC1DiffeomorphOn_iff_det_pos_sphere {U : ℂ → ℂ} {S : Set ℂ}
     (hS_open : IsOpen S) (hS_bdd : Bornology.IsBounded S)
@@ -659,6 +686,7 @@ theorem isSensePreservingClosedBallC1DiffeomorphOn_iff_det_pos_sphere {U : ℂ �
     (continuousOn_closedBallJacobianDet hU_c1)
     ⟨(lt_of_le_of_ne (not_lt.mp hle) (hne (sphere_subset_closedBall hz))).le, h0_pos.le⟩
   exact hne hw hw0
+
 private lemma closedBallJacobianDet_conj_comp {U : ℂ → ℂ} (hU_c1 : ContDiffOn ℝ 1 U cBall) {z : ℂ}
     (hz : z ∈ cBall) : closedBallJacobianDet (conj ∘ U) z = -closedBallJacobianDet U z := by
   have hUz := (hU_c1.differentiableOn one_ne_zero z hz).hasFDerivWithinAt
@@ -670,6 +698,7 @@ private lemma closedBallJacobianDet_conj_comp {U : ℂ → ℂ} (hU_c1 : ContDif
   change LinearMap.det ((planarRealLinear 0 1).toLinearMap.comp
     (fderivWithin ℝ U cBall z).toLinearMap) = -closedBallJacobianDet U z
   rw [LinearMap.det_comp, det_planarRealLinear, closedBallJacobianDet_apply]; norm_num
+
 private lemma det_pos_or_neg_sphere_of_ne_zero {U : ℂ → ℂ} (hU_c1 : ContDiffOn ℝ 1 U cBall)
     (hne : ∀ z ∈ uSph, closedBallJacobianDet U z ≠ 0) :
     (∀ z ∈ uSph, 0 < closedBallJacobianDet U z) ∨ (∀ z ∈ uSph, closedBallJacobianDet U z < 0) := by
@@ -681,6 +710,7 @@ private lemma det_pos_or_neg_sphere_of_ne_zero {U : ℂ → ℂ} (hU_c1 : ContDi
     ((continuousOn_closedBallJacobianDet hU_c1).mono sphere_subset_closedBall)
     ⟨(lt_of_le_of_ne hle₁ (hne z₁ hz₁)).le, (lt_of_le_of_ne hge₂ (hne z₂ hz₂).symm).le⟩
   exact hne w hw hw0
+
 /-- **Unoriented closed-disk diffeomorphism dichotomy**. -/
 theorem isClosedBallC1DiffeomorphOn_iff_det_pos_or_neg_sphere {U : ℂ → ℂ} {S : Set ℂ}
     (hS_open : IsOpen S) (hS_bdd : Bornology.IsBounded S)
@@ -722,6 +752,7 @@ theorem isClosedBallC1DiffeomorphOn_iff_det_pos_or_neg_sphere {U : ℂ → ℂ} 
       (hbij_U.surjOn.mapsTo_invFunOn hw)
       ((conjCLE.injective (hV_diffeo.1.invOn_invFunOn.2 hcw)).trans
         (hbij_U.invOn_invFunOn.2 hw).symm)).symm
+
 /-- **Unoriented Alessandrini–Nesi equivalence**. -/
 theorem isClosedBallC1DiffeomorphOn_iff_det_ne_zero_sphere {U : ℂ → ℂ} {S : Set ℂ}
     (hS_open : IsOpen S) (hS_bdd : Bornology.IsBounded S)
@@ -733,11 +764,13 @@ theorem isClosedBallC1DiffeomorphOn_iff_det_ne_zero_sphere {U : ℂ → ℂ} {S 
   rw [isClosedBallC1DiffeomorphOn_iff_det_pos_or_neg_sphere hS_open hS_bdd hU_harm hU_c1 hU_bdry]
   exact ⟨fun h z hz ↦ h.elim (fun hp ↦ (hp z hz).ne') (fun hn ↦ (hn z hz).ne),
     det_pos_or_neg_sphere_of_ne_zero hU_c1⟩
+
 /-- Closed-disk Jacobian determinant of `id : ℂ → ℂ` equals `1` on `Metric.closedBall (0 : ℂ) 1`. -/
 theorem closedBallJacobianDet_id {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) 1) :
     closedBallJacobianDet id z = 1 := by
   rw [closedBallJacobianDet_apply, fderivWithin_id (uniqueDiffOn_cBall z hz),
     ContinuousLinearMap.coe_id, LinearMap.det_id]
+
 /-- Positive witness: `id : ℂ → ℂ` is a sense-preserving `C^1` closed-disk harmonic diffeomorphism
 onto `closure (Metric.ball (0 : ℂ) 1) = Metric.closedBall (0 : ℂ) 1`. -/
 theorem isSensePreservingClosedBallC1DiffeomorphOn_id :
@@ -746,11 +779,13 @@ theorem isSensePreservingClosedBallC1DiffeomorphOn_id :
     (fun _ _ ↦ analyticAt_id.harmonicAt) contDiffOn_id
     (frontier_ball (0 : ℂ) one_ne_zero ▸ bijOn_id _)).mpr fun _ hz ↦ by
     rw [closedBallJacobianDet_id (sphere_subset_closedBall hz)]; exact zero_lt_one
+
 /-- Closed-disk Jacobian determinant of `conj : ℂ → ℂ` equals `-1` on `closedBall 0 1`. -/
 theorem closedBallJacobianDet_conj {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) 1) :
     closedBallJacobianDet conj z = -1 := by
   change closedBallJacobianDet (conj ∘ id) z = -1
   rw [closedBallJacobianDet_conj_comp contDiffOn_id hz, closedBallJacobianDet_id hz]
+
 /-- Sharpness witness: `conj : ℂ → ℂ` is an unoriented `C^1` closed-disk diffeomorphism on
 `Metric.ball (0 : ℂ) 1` with boundary Jacobian determinant `-1`, and is not sense-preserving. -/
 theorem isClosedBallC1DiffeomorphOn_conj_and_not_sensePreserving :

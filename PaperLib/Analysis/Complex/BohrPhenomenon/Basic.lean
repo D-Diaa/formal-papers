@@ -48,32 +48,40 @@ section DiskSchur
 differentiable on $B(0, 1)$ with $\|f(z)\| \le 1$ for all $z \in B(0, 1)$. -/
 def IsDiskSchur (f : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ f (Metric.ball 0 1) ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ ≤ 1
+
 /-- Explicit formula for `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_def (f : ℂ → ℂ) :
     IsDiskSchur f ↔
       DifferentiableOn ℂ f (Metric.ball 0 1) ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ ≤ 1 := by rfl
+
 /-- Definitional characterization of `Complex.IsDiskSchur`. -/
 @[simp, grind =] theorem isDiskSchur_iff {f : ℂ → ℂ} :
     IsDiskSchur f ↔
       DifferentiableOn ℂ f (Metric.ball 0 1) ∧ ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ ≤ 1 := by rfl
+
 /-- Every function in `Complex.IsDiskSchur` is complex differentiable on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.differentiableOn {f : ℂ → ℂ} (hf : IsDiskSchur f) :
     DifferentiableOn ℂ f (Metric.ball 0 1) := hf.1
+
 /-- Every function in `Complex.IsDiskSchur` is bounded in norm by `1` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.norm_le_one {f : ℂ → ℂ} (hf : IsDiskSchur f) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖f z‖ ≤ 1 := hf.2 z hz
+
 /-- Membership in `Complex.IsDiskSchur` is preserved by agreement on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.congr {f g : ℂ → ℂ} (hf : IsDiskSchur f)
     (h : Set.EqOn f g (Metric.ball 0 1)) : IsDiskSchur g :=
   ⟨hf.differentiableOn.congr h.symm, fun _ hz ↦ (h hz).symm ▸ hf.norm_le_one hz⟩
+
 /-- Every function in `Complex.IsDiskSchur` belongs to $H^\infty(B(0, 1))$. -/
 theorem IsDiskSchur.isBoundedHolomorphicOn {f : ℂ → ℂ} (hf : IsDiskSchur f) :
     IsBoundedHolomorphicOn (Metric.ball 0 1) f :=
   isBoundedHolomorphicOn_iff.mpr ⟨hf.differentiableOn, 1, zero_le_one, fun _ hz ↦ hf.norm_le_one hz⟩
+
 /-- Every function in `Complex.IsDiskSchur` has $H^\infty(B(0, 1))$ supremum norm at most `1`. -/
 theorem IsDiskSchur.supNorm_le_one {f : ℂ → ℂ} (hf : IsDiskSchur f) :
     BoundedHolomorphicAlg.supNorm (Metric.ball 0 1) f ≤ 1 :=
   BoundedHolomorphicAlg.supNorm_le_of_forall_norm_le zero_le_one fun _ hz ↦ hf.norm_le_one hz
+
 /-- A function belongs to `Complex.IsDiskSchur` if and only if it is bounded holomorphic on
 `Metric.ball (0 : ℂ) 1` with supremum norm at most `1`. -/
 theorem isDiskSchur_iff_isBoundedHolomorphicOn_and_supNorm_le_one {f : ℂ → ℂ} :
@@ -81,52 +89,66 @@ theorem isDiskSchur_iff_isBoundedHolomorphicOn_and_supNorm_le_one {f : ℂ → �
       BoundedHolomorphicAlg.supNorm (Metric.ball 0 1) f ≤ 1 :=
   ⟨fun hf ↦ ⟨hf.isBoundedHolomorphicOn, hf.supNorm_le_one⟩, fun ⟨hb, hsup⟩ ↦ ⟨hb.differentiableOn,
     fun _ hz ↦ (BoundedHolomorphicAlg.norm_apply_le_supNorm hb hz).trans hsup⟩⟩
+
 /-- Every Schwarz map in `Complex.IsSchwarzMap` belongs to `Complex.IsDiskSchur`. -/
 theorem IsSchwarzMap.isDiskSchur {ω : ℂ → ℂ} (hω : IsSchwarzMap ω) : IsDiskSchur ω :=
   ⟨hω.differentiableOn, fun _ hz ↦ (mem_ball_zero_iff.mp (hω.mapsTo hz)).le⟩
+
 /-- Pointwise product closure of `Complex.IsDiskSchur`. -/
 theorem IsDiskSchur.mul {f g : ℂ → ℂ} (hf : IsDiskSchur f) (hg : IsDiskSchur g) :
     IsDiskSchur (f * g) :=
   ⟨hf.differentiableOn.mul hg.differentiableOn, fun _ hz ↦ by
     rw [Pi.mul_apply, norm_mul]
     exact (mul_le_of_le_one_left (norm_nonneg _) (hf.norm_le_one hz)).trans (hg.norm_le_one hz)⟩
+
 /-- Pointwise natural-power closure of `Complex.IsDiskSchur`. -/
 theorem IsDiskSchur.pow {f : ℂ → ℂ} (hf : IsDiskSchur f) (m : ℕ) : IsDiskSchur (f ^ m) :=
   ⟨hf.differentiableOn.pow m, fun _ hz ↦ by
     rw [Pi.pow_apply, norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hf.norm_le_one hz)⟩
+
 /-- Precomposition of a disk Schur function with a holomorphic self-map of `Metric.ball (0 : ℂ) 1`
 remains in `Complex.IsDiskSchur`. -/
 theorem IsDiskSchur.comp_mapsTo {f g : ℂ → ℂ} (hf : IsDiskSchur f)
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1))
     (hmaps : Set.MapsTo g (Metric.ball 0 1) (Metric.ball 0 1)) : IsDiskSchur (f ∘ g) :=
   ⟨hf.differentiableOn.comp hg hmaps, fun _ hz ↦ hf.norm_le_one (hmaps hz)⟩
+
 /-- Multiplying a disk Schur function by `c : ℂ` with `‖c‖ ≤ 1` preserves `Complex.IsDiskSchur`. -/
 theorem IsDiskSchur.const_mul_of_norm_le_one {f : ℂ → ℂ} (hf : IsDiskSchur f) {c : ℂ}
     (hc : ‖c‖ ≤ 1) : IsDiskSchur (fun z ↦ c * f z) :=
   ⟨hf.differentiableOn.const_mul c, fun _ hz ↦ by
     rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans (hf.norm_le_one hz)⟩
+
 /-- A constant function `fun _ ↦ c` belongs to `Complex.IsDiskSchur` if and only if `‖c‖ ≤ 1`. -/
 theorem isDiskSchur_const_iff {c : ℂ} : IsDiskSchur (fun _ : ℂ ↦ c) ↔ ‖c‖ ≤ 1 :=
   ⟨fun hf ↦ hf.norm_le_one (mem_ball_self one_pos),
     fun hc ↦ ⟨differentiableOn_const c, fun _ _ ↦ hc⟩⟩
+
 /-- The zero function belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_zero : IsDiskSchur 0 := (isDiskSchur_const_iff (c := 0)).mpr (by simp)
+
 /-- The constant function `1` belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_one : IsDiskSchur 1 := (isDiskSchur_const_iff (c := 1)).mpr (by simp)
+
 /-- The identity map belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_id : IsDiskSchur id := isSchwarzMap_id.isDiskSchur
+
 /-- Every monomial `fun z ↦ z ^ m` belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_monomial (m : ℕ) : IsDiskSchur (fun z : ℂ ↦ z ^ m) :=
   ⟨differentiableOn_id.pow m, fun _ hz ↦ by
     rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (mem_ball_zero_iff.mp hz).le⟩
+
 /-- Negative non-tautology witness: `fun _ ↦ 2` does not belong to `Complex.IsDiskSchur`. -/
 theorem not_isDiskSchur_const_two : ¬ IsDiskSchur (fun _ : ℂ ↦ (2 : ℂ)) := by
   rw [isDiskSchur_const_iff]; norm_num
+
 /-- Positive non-vacuity witness for `Complex.IsDiskSchur`. -/
 theorem exists_isDiskSchur : ∃ f : ℂ → ℂ, IsDiskSchur f := ⟨id, isDiskSchur_id⟩
+
 /-- Negative non-tautology witness for `Complex.IsDiskSchur`. -/
 theorem exists_not_isDiskSchur : ∃ f : ℂ → ℂ, ¬ IsDiskSchur f :=
   ⟨fun _ ↦ 2, not_isDiskSchur_const_two⟩
+
 /-- Strict maximum modulus principle for `Complex.IsDiskSchur`: if `‖f z₀‖ = 1` at an interior
 point `z₀ ∈ Metric.ball (0 : ℂ) 1`, then `f` is constant on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.eqOn_const_of_norm_eq_one {f : ℂ → ℂ} (hf : IsDiskSchur f) {z₀ : ℂ}
@@ -135,6 +157,7 @@ theorem IsDiskSchur.eqOn_const_of_norm_eq_one {f : ℂ → ℂ} (hf : IsDiskSchu
   eqOn_of_isPreconnected_of_isMaxOn_norm (convex_ball (0 : ℂ) 1).isPreconnected isOpen_ball
     hf.differentiableOn hz₀ fun _ hz ↦ by
       simp only [Set.mem_ofPred_eq]; exact (hf.norm_le_one hz).trans_eq hmax.symm
+
 /-- Strict maximum modulus dichotomy for `Complex.IsDiskSchur`: either `‖f z‖ < 1` throughout
 `Metric.ball (0 : ℂ) 1`, or `f` coincides on `Metric.ball (0 : ℂ) 1` with a unimodular constant. -/
 theorem IsDiskSchur.lt_one_or_eqOn_const {f : ℂ → ℂ} (hf : IsDiskSchur f) :
@@ -155,12 +178,15 @@ section RealDiskMoebius
 /-- The additive real-parameter disk Möbius map $m_a(z) = (a + z)/(1 + az)$ for
 $a \in \mathbb{R}$. -/
 noncomputable def diskMoebiusAdd (a : ℝ) (z : ℂ) : ℂ := ((a : ℂ) + z) / (1 + (a : ℂ) * z)
+
 /-- Explicit function-level formula for `Complex.diskMoebiusAdd`. -/
 theorem diskMoebiusAdd_def (a : ℝ) :
     diskMoebiusAdd a = fun z : ℂ ↦ ((a : ℂ) + z) / (1 + (a : ℂ) * z) := by rfl
+
 /-- Pointwise evaluation of `Complex.diskMoebiusAdd`. -/
 @[simp, grind =] theorem diskMoebiusAdd_apply (a : ℝ) (z : ℂ) :
     diskMoebiusAdd a z = ((a : ℂ) + z) / (1 + (a : ℂ) * z) := by rfl
+
 /-- Value of `Complex.diskMoebiusAdd a` at the origin. -/
 theorem diskMoebiusAdd_zero (a : ℝ) : diskMoebiusAdd a 0 = (a : ℂ) := by
   simp [diskMoebiusAdd_apply]
@@ -168,15 +194,19 @@ theorem diskMoebiusAdd_zero (a : ℝ) : diskMoebiusAdd a 0 = (a : ℂ) := by
 /-- The subtractive real-parameter disk Möbius map $\widetilde{m}_a(z) = (a - z)/(1 - az)$ for
 $a \in \mathbb{R}$. -/
 noncomputable def diskMoebiusSub (a : ℝ) (z : ℂ) : ℂ := ((a : ℂ) - z) / (1 - (a : ℂ) * z)
+
 /-- Explicit function-level formula for `Complex.diskMoebiusSub`. -/
 theorem diskMoebiusSub_def (a : ℝ) :
     diskMoebiusSub a = fun z : ℂ ↦ ((a : ℂ) - z) / (1 - (a : ℂ) * z) := by rfl
+
 /-- Pointwise evaluation of `Complex.diskMoebiusSub`. -/
 @[simp, grind =] theorem diskMoebiusSub_apply (a : ℝ) (z : ℂ) :
     diskMoebiusSub a z = ((a : ℂ) - z) / (1 - (a : ℂ) * z) := by rfl
+
 /-- Value of `Complex.diskMoebiusSub a` at the origin. -/
 theorem diskMoebiusSub_zero (a : ℝ) : diskMoebiusSub a 0 = (a : ℂ) := by
   simp [diskMoebiusSub_apply]
+
 /-- Reflection identity $\widetilde{m}_a(z) = m_a(-z)$ relating the two real-parameter Möbius
 maps. -/
 theorem diskMoebiusSub_eq_diskMoebiusAdd_neg (a : ℝ) (z : ℂ) :
@@ -208,10 +238,12 @@ theorem mapsTo_ball_diskMoebiusAdd {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) :
   have ha2 : 0 < 1 - a ^ 2 := by nlinarith [ha.1, ha.2]
   have hz2 : 0 < 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
   linarith [norm_sq_one_add_mul_sub_norm_sq_add a z, mul_pos ha2 hz2]
+
 /-- For `a ∈ (-1, 1)`, `Complex.diskMoebiusSub a` maps `Metric.ball (0 : ℂ) 1` into itself. -/
 theorem mapsTo_ball_diskMoebiusSub {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) :
     Set.MapsTo (diskMoebiusSub a) (Metric.ball 0 1) (Metric.ball 0 1) := fun z hz ↦ by
   rw [diskMoebiusSub_eq_diskMoebiusAdd_neg]; exact mapsTo_ball_diskMoebiusAdd ha (by simpa using hz)
+
 /-- For `a ∈ [-1, 1]`, `Complex.diskMoebiusAdd a` belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_diskMoebiusAdd {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 1) :
     IsDiskSchur (diskMoebiusAdd a) := by
@@ -225,6 +257,7 @@ theorem isDiskSchur_diskMoebiusAdd {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 1) :
   have ha2 : 0 ≤ 1 - a ^ 2 := by nlinarith [ha.1, ha.2]
   have hz2 : 0 ≤ 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
   linarith [norm_sq_one_add_mul_sub_norm_sq_add a z, mul_nonneg ha2 hz2]
+
 /-- For `a ∈ [-1, 1]`, `Complex.diskMoebiusSub a` belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_diskMoebiusSub {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 1) :
     IsDiskSchur (diskMoebiusSub a) :=
@@ -251,6 +284,7 @@ theorem hasSum_diskMoebiusAdd {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {z : �
   simp only [Finset.sum_range_one, ↓reduceIte, pow_zero, mul_one, halg]
   refine hgeom.congr_fun fun k ↦ ?_
   rw [ite_eq_right (fun h ↦ absurd h (Nat.succ_ne_zero k)), Nat.add_sub_cancel, mul_pow]; ring
+
 /-- Power series expansion of `Complex.diskMoebiusSub a` on `Metric.ball (0 : ℂ) 1` for
 `a ∈ (-1, 1)`. -/
 theorem hasSum_diskMoebiusSub {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {z : ℂ}
@@ -271,10 +305,12 @@ theorem hasSum_diskMoebiusSub {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {z : �
         = ((1 - a ^ 2 : ℝ) : ℂ) * ((-(a : ℂ)) ^ k * (-1 : ℂ) ^ (k + 1)) * z ^ (k + 1) := by
           rw [halg]; ring
       _ = ((1 - a ^ 2 : ℝ) : ℂ) * (-(a : ℂ)) ^ k * ((-1 : ℂ) ^ (k + 1) * z ^ (k + 1)) := by ring
+
 /-- Zeroth Taylor coefficient of `Complex.diskMoebiusAdd a` at the origin. -/
 theorem taylorCoeffZero_diskMoebiusAdd_zero (a : ℝ) :
     taylorCoeffZero (diskMoebiusAdd a) 0 = (a : ℂ) := by
   rw [taylorCoeffZero_zero, diskMoebiusAdd_zero]
+
 /-- Higher Taylor coefficients `a_n(m_a) = (1 - a^2)(-a)^{n-1}` (`1 ≤ n`) of
 `Complex.diskMoebiusAdd a` for `a ∈ (-1, 1)`. -/
 theorem taylorCoeffZero_diskMoebiusAdd_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {n : ℕ}
@@ -282,6 +318,7 @@ theorem taylorCoeffZero_diskMoebiusAdd_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : 
     taylorCoeffZero (diskMoebiusAdd a) n = ((1 - a ^ 2 : ℝ) : ℂ) * (-(a : ℂ)) ^ (n - 1) := by
   have h := taylorCoeffZero_eq_of_hasSum_on_ball (fun _ hz ↦ hasSum_diskMoebiusAdd ha hz) n
   rwa [ite_eq_right (fun h0 ↦ absurd h0 (by omega))] at h
+
 /-- Modulus of the `n`-th Taylor coefficient (`1 ≤ n`) of `Complex.diskMoebiusAdd a` for
 `a ∈ (-1, 1)`. -/
 theorem norm_taylorCoeffZero_diskMoebiusAdd_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {n : ℕ}
@@ -290,10 +327,12 @@ theorem norm_taylorCoeffZero_diskMoebiusAdd_succ {a : ℝ} (ha : a ∈ Set.Ioo (
   have ha2 : 0 ≤ 1 - a ^ 2 := by nlinarith [ha.1, ha.2]
   rw [taylorCoeffZero_diskMoebiusAdd_succ ha hn, norm_mul, norm_pow, norm_neg, norm_real,
     norm_real, Real.norm_of_nonneg ha2, Real.norm_eq_abs]
+
 /-- Zeroth Taylor coefficient of `Complex.diskMoebiusSub a` at the origin. -/
 theorem taylorCoeffZero_diskMoebiusSub_zero (a : ℝ) :
     taylorCoeffZero (diskMoebiusSub a) 0 = (a : ℂ) := by
   rw [taylorCoeffZero_zero, diskMoebiusSub_zero]
+
 /-- Higher Taylor coefficients `a_n(\widetilde{m}_a) = -(1 - a^2) a^{n-1}` (`1 ≤ n`) of
 `Complex.diskMoebiusSub a` for `a ∈ (-1, 1)`. -/
 theorem taylorCoeffZero_diskMoebiusSub_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {n : ℕ}
@@ -301,6 +340,7 @@ theorem taylorCoeffZero_diskMoebiusSub_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : 
     taylorCoeffZero (diskMoebiusSub a) n = -((1 - a ^ 2 : ℝ) : ℂ) * (a : ℂ) ^ (n - 1) := by
   have h := taylorCoeffZero_eq_of_hasSum_on_ball (fun _ hz ↦ hasSum_diskMoebiusSub ha hz) n
   rwa [ite_eq_right (fun h0 ↦ absurd h0 (by omega))] at h
+
 /-- Modulus of the `n`-th Taylor coefficient (`1 ≤ n`) of `Complex.diskMoebiusSub a` for
 `a ∈ (-1, 1)`. -/
 theorem norm_taylorCoeffZero_diskMoebiusSub_succ {a : ℝ} (ha : a ∈ Set.Ioo (-1 : ℝ) 1) {n : ℕ}
@@ -318,6 +358,7 @@ theorem deriv_diskMoebiusAdd {a : ℝ} {z : ℂ} (hz : 1 + (a : ℂ) * z ≠ 0) 
   have hden : HasDerivAt (fun w : ℂ ↦ 1 + (a : ℂ) * w) (a : ℂ) z := by
     simpa using ((hasDerivAt_id z).const_mul (a : ℂ)).const_add 1
   rw [diskMoebiusAdd_def]; exact ((hnum.div hden hz).congr_deriv (by push_cast; ring)).deriv
+
 /-- Complex derivative of `Complex.diskMoebiusSub a` away from its pole `1 - az = 0`. -/
 theorem deriv_diskMoebiusSub {a : ℝ} {z : ℂ} (hz : 1 - (a : ℂ) * z ≠ 0) :
     deriv (diskMoebiusSub a) z = -((1 - a ^ 2 : ℝ) : ℂ) / (1 - (a : ℂ) * z) ^ 2 := by
@@ -357,6 +398,7 @@ private lemma iteratedDeriv_succ_diskMoebiusSub (a : ℝ) (k : ℕ) {z : ℂ}
         (1 - (a : ℂ) * z) ^ (k + 1) * (1 - (a : ℂ) * z) := pow_succ _ (k + 1)
     simp only [C, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
     rw [hpow_sub, hpow_sq, hpow_2, hpow_k2]; field_simp [hz, hne2, hne3]; ring
+
 /-- Normalized `n`-th derivative formula
 `iteratedDeriv n (diskMoebiusSub a) z / n! = -(1 - a^2) a^{n-1} / (1 - az)^{n+1}` for `1 ≤ n`
 away from `1 - az = 0`. -/
@@ -368,6 +410,7 @@ theorem iteratedDeriv_diskMoebiusSub_div_factorial {a : ℝ} {n : ℕ} (hn : 1 �
   have hfac : ((k + 1).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (k + 1))
   rw [iteratedDeriv_succ_diskMoebiusSub a k hz, Nat.add_sub_cancel]
   field_simp [hfac, pow_ne_zero (k + 2) hz]
+
 /-- Real-point modulus specialization of `iteratedDeriv_diskMoebiusSub_div_factorial` for
 `a ∈ [0, 1)`, `r ∈ [0, 1)`, and `1 ≤ n`. -/
 theorem norm_iteratedDeriv_diskMoebiusSub_div_factorial {a r : ℝ} (ha : a ∈ Set.Ico (0 : ℝ) 1)
@@ -481,6 +524,7 @@ theorem IsDiskSchur.norm_le_pow_of_iteratedDeriv_zero_eq_zero {f : ℂ → ℂ} 
     have hmul : f z = z * dslope f 0 z := by simpa [hf0] using (sub_smul_dslope f 0 z).symm
     rw [hmul, norm_mul, pow_succ']
     exact mul_le_mul_of_nonneg_left (ih hg hg0) (norm_nonneg z)
+
 /-- If `f ∈ IsDiskSchur` has vanishing derivatives at `0` up to order `m - 1` with `1 ≤ m`, then
 `f` maps `Metric.ball (0 : ℂ) 1` into `Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.mapsTo_ball_of_iteratedDeriv_zero_eq_zero {f : ℂ → ℂ} (hf : IsDiskSchur f)
@@ -951,12 +995,14 @@ theorem IsDiskSchur.norm_iteratedDeriv_div_factorial_le {f : ℂ → ℂ} (hf : 
     field_simp [(sub_pos.mpr hz1).ne', (show 0 < 1 + ‖z‖ by linarith [norm_nonneg z]).ne',
       hz2_pos.ne']
   exact hsum_bound.trans_eq (by rw [hbinom, hrhs_eq])
+
 /-- First-order Schwarz–Pick inequality for `Complex.IsDiskSchur`:
 `‖deriv f z‖ ≤ (1 - ‖f z‖ ^ 2) / (1 - ‖z‖ ^ 2)` for every `z ∈ Metric.ball (0 : ℂ) 1`. -/
 theorem IsDiskSchur.norm_deriv_le {f : ℂ → ℂ} (hf : IsDiskSchur f) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     ‖deriv f z‖ ≤ (1 - ‖f z‖ ^ 2) / (1 - ‖z‖ ^ 2) := by
   simpa [iteratedDeriv_one] using hf.norm_iteratedDeriv_div_factorial_le le_rfl hz
+
 /-- For `a ∈ [-1, 1]` and `1 ≤ n`, `fun w ↦ diskMoebiusAdd a (w ^ n)` belongs to
 `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_diskMoebiusAdd_pow {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 1) {n : ℕ}
@@ -964,6 +1010,7 @@ theorem isDiskSchur_diskMoebiusAdd_pow {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 
   (isDiskSchur_diskMoebiusAdd ha).comp_mapsTo (differentiableOn_id.pow n) fun _ hw ↦ by
     rw [mem_ball_zero_iff, norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) (mem_ball_zero_iff.mp hw) (by omega)
+
 /-- Sharpness of the Dai–Pan higher-order Schwarz–Pick inequality at `z = 0` for every order
 `1 ≤ n` and every `a ∈ [-1, 1]`, realized by `fun w ↦ diskMoebiusAdd a (w ^ n)`. -/
 theorem norm_iteratedDeriv_div_factorial_eq_at_zero {a : ℝ} (ha : a ∈ Set.Icc (-1 : ℝ) 1)
@@ -996,6 +1043,7 @@ theorem norm_iteratedDeriv_div_factorial_eq_at_zero {a : ℝ} (ha : a ∈ Set.Ic
   rw [hderiv, norm_mul, Complex.norm_natCast, norm_real, Real.norm_of_nonneg ha2,
     mul_div_cancel_left₀ _ (by exact_mod_cast Nat.factorial_ne_zero n)]
   simp [zero_pow hnpos.ne', norm_real]
+
 /-- Every standard disk automorphism `fun w ↦ u * ((w - c) / (1 - conj c * w))` with `‖u‖ = 1` and
 `c ∈ Metric.ball (0 : ℂ) 1` belongs to `Complex.IsDiskSchur`. -/
 theorem isDiskSchur_unitDiscAutomorphism {u c : ℂ} (hu : ‖u‖ = 1)
@@ -1006,6 +1054,7 @@ theorem isDiskSchur_unitDiscAutomorphism {u c : ℂ} (hu : ‖u‖ = 1)
       fun _ hw ↦ (mem_ball_zero_iff.mp
         (TauCeti.mapsTo_ball_unitDiscMoebiusFormula_of_norm_lt_one
           (mem_ball_zero_iff.mp hc) hw)).le⟩ hu.le
+
 /-- Sharpness of the Dai–Pan inequality at `n = 1` and arbitrary `z ∈ Metric.ball (0 : ℂ) 1`,
 realized by every standard disk automorphism `fun w ↦ u * ((w - c) / (1 - conj c * w))`. -/
 theorem norm_deriv_eq_of_moebius {u c z : ℂ} (hu : ‖u‖ = 1) (hc : c ∈ Metric.ball (0 : ℂ) 1)

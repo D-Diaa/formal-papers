@@ -124,6 +124,7 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 n) x)]
 def IsBlaschkeNormalized (vol : AlternatingMap ℝ V ℝ (Fin (n + 1))) (f : M → V) (lam : ℝ) : Prop :=
   ∀ (p : M) (e : OrthonormalBasis (Fin n) ℝ (TangentSpace (𝓡 n) p)),
     |vol (Fin.snoc (fun i ↦ mvfderiv (𝓡 n) f p (e i)) (lam • f p))| = 1
+
 /-- Unfolded characterization of `IsBlaschkeNormalized vol f lam`. -/
 @[simp, grind =] lemma isBlaschkeNormalized_iff
     (vol : AlternatingMap ℝ V ℝ (Fin (n + 1))) (f : M → V) (lam : ℝ) :
@@ -139,9 +140,11 @@ variable [IsManifold (𝓡 n) ∞ M] {f : M → V} {ν : M → StrongDual ℝ V}
 theorem IsHyperbolicAffineSphere.conormal_imm (hS : IsHyperbolicAffineSphere n f ν lam) (p : M) :
     ν p (f p) = lam⁻¹ :=
   eq_inv_of_mul_eq_one_right (by simpa [map_smul, smul_eq_mul] using hS.conormal_affineNormal p)
+
 /-- The immersion of a hyperbolic affine sphere never vanishes. -/
 theorem IsHyperbolicAffineSphere.imm_ne_zero (hS : IsHyperbolicAffineSphere n f ν lam) (p : M) :
     f p ≠ 0 := fun h0 ↦ (inv_ne_zero hS.lam_pos.ne') (by simpa [h0] using (hS.conormal_imm p).symm)
+
 /-- The conormal map of a hyperbolic affine sphere never vanishes. -/
 theorem IsHyperbolicAffineSphere.conormal_ne_zero (hS : IsHyperbolicAffineSphere n f ν lam)
     (p : M) : ν p ≠ 0 :=
@@ -219,11 +222,13 @@ theorem IsHyperbolicAffineSphere.homothety (hS : IsHyperbolicAffineSphere n f ν
   simpa only [show e ∘ f = fun p ↦ c • f p from rfl,
     show (fun p ↦ (ν p).comp e.symm.toContinuousLinearMap) = fun p ↦ c⁻¹ • ν p by
       ext p w; simp [he]] using hS.comp_cle e
+
 /-- Pushforward of a hyperbolic affine sphere by `g ∈ GL(ℝ, V)` with contragredient conormal. -/
 theorem IsHyperbolicAffineSphere.comp_gl [FiniteDimensional ℝ V]
     (hS : IsHyperbolicAffineSphere n f ν lam) (g : LinearMap.GeneralLinearGroup ℝ V) :
     IsHyperbolicAffineSphere n (fun p ↦ g • f p) (fun p ↦ contragredientGLHom V g • ν p) lam :=
   hS.comp_cle (LinearMap.GeneralLinearGroup.generalLinearEquiv ℝ V g).toContinuousLinearEquiv
+
 /-- Unimodularly rescaled `GL(ℝ, V)` pushforward of a hyperbolic affine sphere. -/
 theorem IsHyperbolicAffineSphere.comp_unimodularGL [FiniteDimensional ℝ V]
     (hS : IsHyperbolicAffineSphere n f ν lam) (g : LinearMap.GeneralLinearGroup ℝ V) :

@@ -63,8 +63,11 @@ open TauCeti
 open scoped DeBrangesRovnyak
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private lemma haar_vol : (volume : Measure UnitAddCircle) = μT := by
   simp [μT, AddCircle.volume_eq_smul_haarAddCircle]
 
@@ -77,17 +80,20 @@ private lemma hardyBasis_zero_eq_reproducingKernel :
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   · simp [hn, zero_pow hn]
+
 private lemma adjoint_analyticToeplitz_hardyBasis_zero
     (c : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     ((analyticToeplitz c)†) (hardyBasis 0) =
       starRingEnd ℂ (Complex.evalHInftyDisc c 0) • hardyBasis 0 := by
   have h := adjoint_analyticToeplitz_reproducingKernel c ⟨0, mem_ball_self zero_lt_one⟩
   rwa [← hardyBasis_zero_eq_reproducingKernel] at h
+
 private lemma evalHInftyDisc_zero_conj_of_isPythagoreanPair
     {a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)} (hab : Complex.IsPythagoreanPair a b) :
     starRingEnd ℂ (Complex.evalHInftyDisc a 0) = Complex.evalHInftyDisc a 0 := by
   obtain ⟨_, _, _, _, ha0_im, _⟩ := Complex.isPythagoreanPair_iff.mp hab
   exact Complex.ext rfl (by simp [ha0_im])
+
 private lemma hardyBackwardShift_reproducingKernel (w : ball (0 : ℂ) 1) :
     hardyBackwardShift (HardySpace.reproducingKernel w) =
       starRingEnd ℂ (w : ℂ) • HardySpace.reproducingKernel w := by
@@ -123,6 +129,7 @@ private lemma hardyShift_comp_hardyBackwardShift_add_rankOne :
 private lemma analyticToeplitz_comp_hardyShift (c : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     analyticToeplitz c ∘L hardyShift = hardyShift ∘L analyticToeplitz c := by
   rw [← analyticToeplitz_hInftyCoord, ← analyticToeplitz_mul, mul_comm, analyticToeplitz_mul]
+
 private lemma adjoint_analyticToeplitz_comp_hardyBackwardShift
     (c : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     (analyticToeplitz c)† ∘L hardyBackwardShift = hardyBackwardShift ∘L (analyticToeplitz c)† := by
@@ -130,6 +137,7 @@ private lemma adjoint_analyticToeplitz_comp_hardyBackwardShift
   rw [ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_comp,
     ← hardyBackwardShift_def] at hadj
   exact hadj.symm
+
 private lemma adjoint_analyticToeplitz_hardyBackwardShift
     (c : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) (f : HardySpace) :
     ((analyticToeplitz c)†) (hardyBackwardShift f) =
@@ -154,6 +162,7 @@ private lemma hardyBackwardShift_comp_analyticToeplitz
     InnerProductSpace.rankOne_apply]
   conv_lhs => rw [← hg]
   rw [map_add, map_smul, hcomm, map_add, hleft, map_smul]
+
 private lemma adjoint_analyticToeplitz_hardyShift
     (c : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) (g : HardySpace) :
     ((analyticToeplitz c)†) (hardyShift g) = hardyShift (((analyticToeplitz c)†) g) +
@@ -175,6 +184,7 @@ noncomputable def sarasonPairSubmodule (a b : Complex.HInftyBanachAlg (ball (0 :
   LinearMap.ker (((analyticToeplitz b)† ∘L WithLp.fstL 2 ℂ HardySpace HardySpace +
     (analyticToeplitz a)† ∘L WithLp.sndL 2 ℂ HardySpace HardySpace) :
       WithLp 2 (HardySpace × HardySpace) →ₗ[ℂ] HardySpace)
+
 theorem sarasonPairSubmodule_def (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     sarasonPairSubmodule a b =
       LinearMap.ker (((analyticToeplitz b)† ∘L WithLp.fstL 2 ℂ HardySpace HardySpace +
@@ -186,16 +196,19 @@ theorem sarasonPairSubmodule_def (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 
     {a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)} {p : WithLp 2 (HardySpace × HardySpace)} :
     p ∈ sarasonPairSubmodule a b ↔
       ((analyticToeplitz b)†) p.fst + ((analyticToeplitz a)†) p.snd = 0 := by rfl
+
 /-- The Sarason pair submodule $\mathcal{G}_{a, b}$ is closed in $H^2 \oplus_2 H^2$. -/
 theorem isClosed_sarasonPairSubmodule (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     IsClosed (sarasonPairSubmodule a b : Set (WithLp 2 (HardySpace × HardySpace))) :=
   ContinuousLinearMap.isClosed_ker
     ((analyticToeplitz b)† ∘L WithLp.fstL 2 ℂ HardySpace HardySpace +
       (analyticToeplitz a)† ∘L WithLp.sndL 2 ℂ HardySpace HardySpace)
+
 /-- Sarason's pair Hilbert space $\mathcal{G}_{a, b} = \{(f, f^+) \in H^2 \oplus_2 H^2 :
 T_b^\dagger f + T_a^\dagger f^+ = 0\}$. -/
 abbrev SarasonPairSpace (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) : Type :=
   ↥(sarasonPairSubmodule a b)
+
 /-- `TauCeti.SarasonPairSpace a b` is a complete Hilbert space. -/
 instance instCompleteSpaceSarasonPairSpace (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     CompleteSpace (SarasonPairSpace a b) :=
@@ -209,13 +222,16 @@ variable {a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)}
 /-- Two elements of `SarasonPairSpace a b` are equal when both Hardy components agree. -/
 @[ext] theorem ext {p q : SarasonPairSpace a b} (h₁ : p.1.fst = q.1.fst) (h₂ : p.1.snd = q.1.snd) :
     p = q := Subtype.ext (WithLp.ofLp_injective 2 (Prod.ext h₁ h₂))
+
 /-- Defining Toeplitz adjoint relation $T_b^\dagger f + T_a^\dagger f^+ = 0$. -/
 theorem adjoint_analyticToeplitz_add_eq_zero (p : SarasonPairSpace a b) :
     ((analyticToeplitz b)†) p.1.fst + ((analyticToeplitz a)†) p.1.snd = 0 :=
   mem_sarasonPairSubmodule_iff.mp p.2
+
 /-- Inner product formula on `SarasonPairSpace a b`. -/
 theorem inner_eq (p q : SarasonPairSpace a b) :
     ⟪p, q⟫_ℂ = ⟪p.1.fst, q.1.fst⟫_ℂ + ⟪p.1.snd, q.1.snd⟫_ℂ := WithLp.prod_inner_apply p.1 q.1
+
 /-- Squared norm formula $\|p\|^2 = \|p_1\|^2 + \|p_2\|^2$ on `SarasonPairSpace a b`. -/
 theorem norm_sq_eq (p : SarasonPairSpace a b) : ‖p‖ ^ 2 = ‖p.1.fst‖ ^ 2 + ‖p.1.snd‖ ^ 2 := by
   rw [← Submodule.norm_coe, WithLp.prod_norm_sq_eq_of_L2]
@@ -224,17 +240,22 @@ theorem norm_sq_eq (p : SarasonPairSpace a b) : ‖p‖ ^ 2 = ‖p.1.fst‖ ^ 2 
 noncomputable def fstCLM (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     SarasonPairSpace a b →L[ℂ] HardySpace :=
   WithLp.fstL 2 ℂ HardySpace HardySpace ∘L (sarasonPairSubmodule a b).subtypeL
+
 /-- Bounded second-coordinate projection $\pi_2 : \mathcal{G}_{a, b} \to H^2(\mathbb{T})$. -/
 noncomputable def sndCLM (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     SarasonPairSpace a b →L[ℂ] HardySpace :=
   WithLp.sndL 2 ℂ HardySpace HardySpace ∘L (sarasonPairSubmodule a b).subtypeL
+
 theorem fstCLM_def (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     fstCLM a b = WithLp.fstL 2 ℂ HardySpace HardySpace ∘L (sarasonPairSubmodule a b).subtypeL := by
   rfl
+
 theorem sndCLM_def (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)) :
     sndCLM a b = WithLp.sndL 2 ℂ HardySpace HardySpace ∘L (sarasonPairSubmodule a b).subtypeL := by
   rfl
+
 @[simp, grind =] theorem fstCLM_apply (p : SarasonPairSpace a b) : fstCLM a b p = p.1.fst := by rfl
+
 @[simp, grind =] theorem sndCLM_apply (p : SarasonPairSpace a b) : sndCLM a b p = p.1.snd := by rfl
 
 /-- The first-coordinate projection `fstCLM a b` is a contraction. -/
@@ -291,20 +312,24 @@ noncomputable def reproducingKernel (hab : Complex.IsPythagoreanPair a b)
     simp only [add_apply, ContinuousLinearMap.comp_apply, one_apply_eq_self] at hpyth
     rw [← sub_eq_add_neg, sub_sub, ← smul_add,
       add_comm (((analyticToeplitz b)†) _), hpyth, sub_self]⟩
+
 theorem reproducingKernel_def (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1) :
     (reproducingKernel hab w).1 = WithLp.toLp 2
       (HardySpace.reproducingKernel w - starRingEnd ℂ (Complex.evalHInftyDisc b w) •
           analyticToeplitz b (HardySpace.reproducingKernel w),
         -(starRingEnd ℂ (Complex.evalHInftyDisc b w)) •
           analyticToeplitz a (HardySpace.reproducingKernel w)) := by rfl
+
 @[simp, grind =] theorem fst_reproducingKernel (hab : Complex.IsPythagoreanPair a b)
     (w : ball (0 : ℂ) 1) : (reproducingKernel hab w).1.fst = HardySpace.reproducingKernel w -
       starRingEnd ℂ (Complex.evalHInftyDisc b w) •
         analyticToeplitz b (HardySpace.reproducingKernel w) := by rfl
+
 @[simp, grind =] theorem snd_reproducingKernel (hab : Complex.IsPythagoreanPair a b)
     (w : ball (0 : ℂ) 1) : (reproducingKernel hab w).1.snd =
       -(starRingEnd ℂ (Complex.evalHInftyDisc b w)) •
         analyticToeplitz a (HardySpace.reproducingKernel w) := by rfl
+
 /-- Reproducing identity on $\mathcal{G}_{a, b}$: pairing against `reproducingKernel hab w`
 evaluates the disk function of the first coordinate at $w \in B(0, 1)$. -/
 @[simp] theorem inner_reproducingKernel (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1)
@@ -377,11 +402,14 @@ noncomputable def symbolPair (hab : Complex.IsPythagoreanPair a b) : SarasonPair
     have hpyth := DFunLike.congr_fun hab.adjoint_analyticToeplitz_comp_add_eq_one (hardyBasis 0)
     simp only [add_apply, ContinuousLinearMap.comp_apply, one_apply_eq_self] at hpyth
     rw [← add_sub_assoc, add_comm (((analyticToeplitz b)†) _), hpyth, sub_self]⟩
+
 theorem symbolPair_def (hab : Complex.IsPythagoreanPair a b) :
     (symbolPair hab).1 = WithLp.toLp 2 (analyticToeplitz b (hardyBasis 0),
       analyticToeplitz a (hardyBasis 0) - (Complex.evalHInftyDisc a 0)⁻¹ • hardyBasis 0) := by rfl
+
 @[simp, grind =] theorem fst_symbolPair (hab : Complex.IsPythagoreanPair a b) :
     (symbolPair hab).1.fst = analyticToeplitz b (hardyBasis 0) := by rfl
+
 @[simp, grind =] theorem snd_symbolPair (hab : Complex.IsPythagoreanPair a b) :
     (symbolPair hab).1.snd =
       analyticToeplitz a (hardyBasis 0) - (Complex.evalHInftyDisc a 0)⁻¹ • hardyBasis 0 := by rfl
@@ -411,12 +439,15 @@ noncomputable def shiftedSymbolPair (hab : Complex.IsPythagoreanPair a b) :
     have hpyth := DFunLike.congr_fun hab.adjoint_analyticToeplitz_comp_add_eq_one (hardyBasis 0)
     simp only [add_apply, ContinuousLinearMap.comp_apply, one_apply_eq_self] at hpyth
     rw [add_comm, hpyth, hardyBackwardShift_hardyBasis_zero]⟩
+
 theorem shiftedSymbolPair_def (hab : Complex.IsPythagoreanPair a b) :
     (shiftedSymbolPair hab).1 = WithLp.toLp 2
       (hardyBackwardShift (analyticToeplitz b (hardyBasis 0)),
         hardyBackwardShift (analyticToeplitz a (hardyBasis 0))) := by rfl
+
 @[simp, grind =] theorem fst_shiftedSymbolPair (hab : Complex.IsPythagoreanPair a b) :
     (shiftedSymbolPair hab).1.fst = hardyBackwardShift (analyticToeplitz b (hardyBasis 0)) := by rfl
+
 @[simp, grind =] theorem snd_shiftedSymbolPair (hab : Complex.IsPythagoreanPair a b) :
     (shiftedSymbolPair hab).1.snd = hardyBackwardShift (analyticToeplitz a (hardyBasis 0)) := by rfl
 
@@ -433,15 +464,19 @@ noncomputable def szegoPair (hab : Complex.IsPythagoreanPair a b)
       map_smul, adjoint_analyticToeplitz_reproducingKernel b w,
       adjoint_analyticToeplitz_reproducingKernel a w, smul_smul, div_mul_cancel₀ _ ha_nz,
       add_neg_cancel]⟩
+
 theorem szegoPair_def (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1) :
     (szegoPair hab w).1 = WithLp.toLp 2 (HardySpace.reproducingKernel w,
       -(starRingEnd ℂ (Complex.evalHInftyDisc b w) /
           starRingEnd ℂ (Complex.evalHInftyDisc a w)) • HardySpace.reproducingKernel w) := by rfl
+
 @[simp, grind =] theorem fst_szegoPair (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1) :
     (szegoPair hab w).1.fst = HardySpace.reproducingKernel w := by rfl
+
 @[simp, grind =] theorem snd_szegoPair (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1) :
     (szegoPair hab w).1.snd = -(starRingEnd ℂ (Complex.evalHInftyDisc b w) /
       starRingEnd ℂ (Complex.evalHInftyDisc a w)) • HardySpace.reproducingKernel w := by rfl
+
 /-- Every Cauchy–Szegő kernel pair `szegoPair hab w` is nonzero. -/
 @[simp] theorem szegoPair_ne_zero (hab : Complex.IsPythagoreanPair a b) (w : ball (0 : ℂ) 1) :
     szegoPair hab w ≠ 0 := fun h0 ↦
@@ -476,12 +511,14 @@ private lemma star_lpSMul_eq (φ : LinfT) (v : L2T) :
     with t hs1 hm1 hm2 hsφ hsv
   rw [hs1, Pi.star_apply, hm1, Pi.smul_apply', smul_eq_mul, star_mul', hm2, Pi.smul_apply',
     smul_eq_mul, hsφ, hsv, Pi.star_apply, Pi.star_apply, mul_comm]
+
 private lemma fourierLp_neg_one_smul_star_mem_hardySubmodule {h : L2T}
     (hh : h ∈ hardySubmoduleᗮ) :
     (fourierLp (T := 1) ∞ (-1) • star h : L2T) ∈ hardySubmodule := by
   rw [mem_hardySubmodule_iff]; intro n hn; rw [fourierCoeff_fourierLp_smul, Lp.fourierCoeff_star]
   obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ -(n - -1))
   rw [hk, (mem_hardySubmodule_orthogonal_iff h).mp hh k, star_zero]
+
 private lemma fourierLp_neg_one_smul_star_mem_orthogonal (g : HardySpace) :
     (fourierLp (T := 1) ∞ (-1) • star (g : L2T) : L2T) ∈ hardySubmoduleᗮ := by
   rw [mem_hardySubmodule_orthogonal_iff]; intro k
@@ -603,6 +640,7 @@ noncomputable def sarasonBackwardShift (a b : Complex.HInftyBanachAlg (ball (0 :
     rw [adjoint_analyticToeplitz_hardyBackwardShift b,
       adjoint_analyticToeplitz_hardyBackwardShift a, ← map_add,
       SarasonPairSpace.adjoint_analyticToeplitz_add_eq_zero p, map_zero]
+
 theorem sarasonBackwardShift_def (a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1))
     (p : SarasonPairSpace a b) :
     (sarasonBackwardShift a b p).1 =
@@ -631,14 +669,18 @@ variable {a b : Complex.HInftyBanachAlg (ball (0 : ℂ) 1)}
 
 @[simp, grind =] theorem fst_sarasonBackwardShift (p : SarasonPairSpace a b) :
     (sarasonBackwardShift a b p).1.fst = hardyBackwardShift p.1.fst := by rfl
+
 @[simp, grind =] theorem snd_sarasonBackwardShift (p : SarasonPairSpace a b) :
     (sarasonBackwardShift a b p).1.snd = hardyBackwardShift p.1.snd := by rfl
+
 theorem fstCLM_sarasonBackwardShift (p : SarasonPairSpace a b) :
     SarasonPairSpace.fstCLM a b (sarasonBackwardShift a b p) =
       hardyBackwardShift (SarasonPairSpace.fstCLM a b p) := by rfl
+
 theorem sndCLM_sarasonBackwardShift (p : SarasonPairSpace a b) :
     SarasonPairSpace.sndCLM a b (sarasonBackwardShift a b p) =
       hardyBackwardShift (SarasonPairSpace.sndCLM a b p) := by rfl
+
 /-- Every Cauchy–Szegő kernel pair `szegoPair hab w` ($w \in B(0, 1)$) is an eigenvector of
 `sarasonBackwardShift a b` with eigenvalue $\overline{w}$. -/
 @[simp] theorem sarasonBackwardShift_szegoPair (hab : Complex.IsPythagoreanPair a b)
@@ -679,8 +721,10 @@ noncomputable def sarasonForwardShift (hab : Complex.IsPythagoreanPair a b) :
           ⟪hardyBackwardShift (analyticToeplitz a (hardyBasis 0)), p.1.snd⟫_ℂ :=
       SarasonPairSpace.inner_eq _ _
     rw [hinner, add_smul, ← add_sub_assoc, add_add_add_comm, hshift, zero_add]; abel
+
 @[simp, grind =] theorem fst_sarasonForwardShift (hab : Complex.IsPythagoreanPair a b)
     (p : SarasonPairSpace a b) : (sarasonForwardShift hab p).1.fst = hardyShift p.1.fst := by rfl
+
 @[simp, grind =] theorem snd_sarasonForwardShift (hab : Complex.IsPythagoreanPair a b)
     (p : SarasonPairSpace a b) : (sarasonForwardShift hab p).1.snd = hardyShift p.1.snd -
       (⟪SarasonPairSpace.shiftedSymbolPair hab, p⟫_ℂ / Complex.evalHInftyDisc a 0) •
@@ -688,19 +732,23 @@ noncomputable def sarasonForwardShift (hab : Complex.IsPythagoreanPair a b) :
   change hardyShift p.1.snd - (Complex.evalHInftyDisc a 0)⁻¹ •
     (⟪SarasonPairSpace.shiftedSymbolPair hab, p⟫_ℂ • hardyBasis 0) = _
   rw [smul_smul, mul_comm, ← div_eq_mul_inv]
+
 theorem sarasonForwardShift_def (hab : Complex.IsPythagoreanPair a b) (p : SarasonPairSpace a b) :
     (sarasonForwardShift hab p).1 = WithLp.toLp 2 (hardyShift p.1.fst, hardyShift p.1.snd -
       (⟪SarasonPairSpace.shiftedSymbolPair hab, p⟫_ℂ / Complex.evalHInftyDisc a 0) •
         hardyBasis 0) :=
   WithLp.ofLp_injective 2 (Prod.ext (fst_sarasonForwardShift hab p) (snd_sarasonForwardShift hab p))
+
 theorem fstCLM_sarasonForwardShift (hab : Complex.IsPythagoreanPair a b)
     (p : SarasonPairSpace a b) : SarasonPairSpace.fstCLM a b (sarasonForwardShift hab p) =
       hardyShift (SarasonPairSpace.fstCLM a b p) := by rfl
+
 theorem sndCLM_sarasonForwardShift (hab : Complex.IsPythagoreanPair a b)
     (p : SarasonPairSpace a b) : SarasonPairSpace.sndCLM a b (sarasonForwardShift hab p) =
       hardyShift p.1.snd -
         (⟪SarasonPairSpace.shiftedSymbolPair hab, p⟫_ℂ / Complex.evalHInftyDisc a 0) •
           hardyBasis 0 := snd_sarasonForwardShift hab p
+
 /-- Left-inverse identity $X Y = I$ between `sarasonBackwardShift` and `sarasonForwardShift`. -/
 @[simp] theorem sarasonBackwardShift_comp_sarasonForwardShift
     (hab : Complex.IsPythagoreanPair a b) : sarasonBackwardShift a b ∘L sarasonForwardShift hab =

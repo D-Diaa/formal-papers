@@ -302,8 +302,10 @@ private lemma exists_two_strict_coords {ι : Type*} [Fintype ι] {α : ℝ} {s :
 private noncomputable def signUnit (x : ℝ) : ℝ := if 0 ≤ x then 1 else -1
 
 private lemma signUnit_abs (x : ℝ) : |signUnit x| = 1 := by dsimp [signUnit]; split_ifs <;> norm_num
+
 private lemma signUnit_sq (x : ℝ) : signUnit x ^ 2 = 1 := by
   dsimp [signUnit]; split_ifs <;> norm_num
+
 private lemma signUnit_mul_abs (x : ℝ) : signUnit x * |x| = x := by
   dsimp [signUnit]; split_ifs with h
   · rw [one_mul, abs_of_nonneg h]

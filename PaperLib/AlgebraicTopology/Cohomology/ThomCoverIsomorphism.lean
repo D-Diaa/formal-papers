@@ -81,17 +81,23 @@ local notation "tpCupNat" => TopPair.singularCup_naturality
 local notation "mcComp" => ModuleCat.comp_apply
 local notation "tpId" => TopPair.singularCohomologyMap_id
 private abbrev mU (k : Type w) [CommRing k] : ModuleCat.{w} k := 𝟙_ (ModuleCat k)
+
 private abbrev cH (x : TopCat.{w}) (k : Type w) [CommRing k] (m : ModuleCat.{w} k) (n : ℕ) :=
   TopCat.singularCohomology (R := 𝟙_ (ModuleCat k)) (k := k) (M := m) x n
+
 private abbrev pH (p : TopPair.{w}) (k : Type w) [CommRing k] (m : ModuleCat.{w} k) (n : ℕ) :=
   TopPair.singularCohomology (R := 𝟙_ (ModuleCat k)) (k := k) (M := m) p n
+
 private abbrev tcM (k : Type w) [CommRing k] (m : ModuleCat.{w} k) {X Y : TopCat.{w}} :=
   TopCat.singularCohomologyMap (R := 𝟙_ (ModuleCat.{w} k)) (k := k) (M := m) (X := X) (Y := Y)
+
 private abbrev tpM (k : Type w) [CommRing k] (m : ModuleCat.{w} k) {P Q : TopPair.{w}} :=
   TopPair.singularCohomologyMap (R := 𝟙_ (ModuleCat.{w} k)) (k := k) (M := m) (P := P) (P' := Q)
+
 private abbrev sCup (x : TopCat.{w}) (k : Type w) [CommRing k] (m : ModuleCat.{w} k)
     (p q n : ℕ) (h : p + q = n) :=
   TopCat.singularCup (k := k) (u := (λ_ (𝟙_ (ModuleCat k))).inv) (μ := (ρ_ m).hom) x p q n h
+
 private abbrev pCup (P : TopPair.{w}) (k : Type w) [CommRing k] (m : ModuleCat.{w} k)
     (p q n : ℕ) (h : p + q = n) :=
   TopPair.singularCup (k := k) (u := (λ_ (𝟙_ (ModuleCat k))).inv) (μ := (ρ_ m).hom) P p q n h
@@ -99,8 +105,10 @@ namespace TopPair
 section ConnectingCup
 local instance instFinCoprodPSR0 {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] :
     HasFiniteCoproducts C := hasFiniteCoproducts_of_hasCoproducts C
+
 local instance instFinBiprodPSR0 {C : Type u} [Category.{v} C] [Abelian C] [HasCoproducts.{w} C] :
     HasFiniteBiproducts C := HasFiniteBiproducts.of_hasFiniteCoproducts
+
 /-- Graded derivation `δ((j^* a) ⌣ b) = (-1)^p • (a ⌣ δ b)` for pair connecting morphisms. -/
 theorem singularCohomologyδ_singularCup_left {C : Type u} [Category.{v} C] [Abelian C]
     [HasCoproducts.{w} C] [MonoidalCategory C] [MonoidalPreadditive C] {R S T M N L : C}
@@ -171,14 +179,18 @@ section ProductThomIsomorphism
 private lemma tcCompA {X Y Z : TopCat.{w}} {K : Type w} [CommRing K] {R M : ModuleCat.{w} K} (f : X
     ⟶ Y) (g : Y ⟶ Z) (n : ℕ) (a : Z.singularCohomology R K M n) : tcMap f n (tcMap g n a) = tcMap (f
     ≫ g) n a := by rw [tcMapComp, cComp]
+
 private lemma tpCompA {P Q S : TopPair.{w}} {K : Type w} [CommRing K] {R M : ModuleCat.{w} K} (f : P
     ⟶ Q) (g : Q ⟶ S) (n : ℕ) (a : S.singularCohomology R K M n) : tpMap f n (tpMap g n a) = tpMap (f
     ≫ g) n a := by rw [TopPair.singularCohomologyMap_comp, cComp]
+
 private lemma bijComp2 {α β γ : Type*} {f : α → γ} {g₁ : α → β} {g₂ : β → γ} (h₁ : Bij g₁) (h₂ : Bij
     g₂) (hf : ∀ a, f a = g₂ (g₁ a)) : Bij f := (funext hf : f = g₂ ∘ g₁) ▸ h₂.comp h₁
+
 private lemma bijComp3 {α β γ δ : Type*} {f : α → δ} {g₁ : α → β} {g₂ : β → γ} {g₃ : γ → δ} (h₁ :
     Bij g₁) (h₂ : Bij g₂) (h₃ : Bij g₃) (hf : ∀ a, f a = g₃ (g₂ (g₁ a))) : Bij f := (funext hf : f =
     g₃ ∘ g₂ ∘ g₁) ▸ h₃.comp (h₂.comp h₁)
+
 private lemma bijTcHomEq {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] {K : Type w}
     [CommRing K] (M : ModuleCat.{w} K) (e : ContinuousMap.HomotopyEquiv X Y) (n : ℕ) : Bij ((tcM K
       M)
@@ -191,18 +203,22 @@ private lemma bijTcHomEq {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y
     rw [← tcMapComp, TopCat.Homotopy.congr_singularCohomologyMap (f := tHom e.toFun ≫ tHom e.invFun)
       (g := 𝟙 (tOf X)) H₁, tcId]); have : IsIso ((tcM K M) (tHom e.toFun) n) := ⟨tcMap (tHom
     e.invFun) n, hL, hR⟩; exact (cIsoBij _).1 this
+
 private lemma bijTcIso {X Y : TopCat.{w}} {K : Type w} [CommRing K] (M : ModuleCat.{w} K) (e : X ≅
     Y) (n : ℕ) : Bij ((tcM K M) e.hom n) :=
   (cIsoBij _).1 ((TauCeti.singularCohomologyFunctor (mU K) K M n).map_isIso e.hom.op)
+
 private lemma bijTpIso {P Q : TopPair.{w}} {K : Type w} [CommRing K] (M : ModuleCat.{w} K) (e : P ≅
     Q) (n : ℕ) : Bij ((tpM K M) e.hom n) :=
   (cIsoBij _).1 ((TopPair.singularCohomologyFunctor (mU K) K M n).map_isIso e.hom.op)
+
 private lemma sCupUnitR {X : TopCat.{w}} {K : Type w} [CommRing K] (M : ModuleCat.{w} K) (p : ℕ) (a
     : (cH X K M p)) : (sCup X K M p 0 p (Nat.add_zero p)) a (X.singularCohomologyOne K) = a := by
   rw [TopCat.singularCohomologyOne_def]; exact X.singularCup_constSingularCocycle_right K (u := (λ_
     _).inv) (μ := (ρ_ M).hom) (η := 𝟙 (mU K))
     (by rw [whiskerLeft_id, Category.comp_id, Category.comp_id, unitors_inv_equal])
     (by rw [whiskerLeft_id, Category.id_comp]) (Nat.add_zero p) a
+
 private def sph0Bool : Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ≃ₜ ULift.{w} Bool :=
   have hval (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) : x.1 0 = 1 ∨ x.1 0 = -1 := by
     have h1 := mem_sphere_zero_iff_norm.1 x.2; rw [EuclideanSpace.norm_eq, Fin.sum_univ_one,
@@ -229,6 +245,7 @@ private def sph0Bool : Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ≃ₜ U
       · convert isOpen_empty
         exact eq_empty_of_forall_notMem fun x ↦ by by_cases h : 0 < x.1 0 <;> simp [h, ht, hf]
     continuous_invFun := continuous_of_discreteTopology }
+
 private lemma bijProdBool {K : Type w} [CommRing K]
     (B : Type w) [TopologicalSpace B] (M : ModuleCat.{w} K) (p : ℕ) :
     let X := tOf (B × ULift.{w} Bool)
@@ -265,6 +282,7 @@ private lemma bijProdBool {K : Type w} [CommRing K]
       tcCompA]; rfl }; {
     have h2 := cHom (mvToSnd (mU K) K M U V p) z; rw [cComp] at h2; dsimp [Prod.map_apply]; rw [h2,
       tcCompA]; rfl }
+
 private lemma exSplitBool (K : Type w) [CommRing K] :
     ∃ θ : (tOf (ULift.{w} Bool)).singularCohomology (mU K) K
         (mU K) 0,
@@ -313,6 +331,7 @@ private lemma exSplitBool (K : Type w) [CommRing K] :
   exact ⟨fun ⟨b₁, a₁⟩ ⟨b₂, a₂⟩ h ↦ by
       cases (Prod.ext_iff.1 h).2; exact Prod.ext rfl (add_left_cancel (Prod.ext_iff.1 h).1),
     fun ⟨x, y⟩ ↦ ⟨(y, x - y), by simp⟩⟩
+
 private lemma exSplitFiber (F : Type w) [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] (K : Type w) [CommRing K]
     (d : ℕ) (hr : finrank ℝ F = d + 1) :
@@ -391,6 +410,7 @@ private lemma exSplitFiber (F : Type w) [NormedAddCommGroup F]
       (by rw [braiding_tensorUnit_left, cAssoc, Iso.inv_hom_id, Category.comp_id]) (h := add_comm (k
            + 1) p) (tcMap (pr₂ ≫ tHom hSph.toFun) (k + 1) θS) (tcMap pr₁ p a); dsimp only [sFlip,
       Equiv.coe_fn_mk]; rw [hθEq, hRHS, ← hcomm]
+
 private lemma exBijThomTriv (B : Type w) [TopologicalSpace B] (F : Type w) [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] (K : Type w) [CommRing K] (r : ℕ) (hr : finrank ℝ F =
     r) : ∃ u₀ : (pH (thomPair F (bTriv B F)) K ((mU K)) r), ∀ (M : ModuleCat.{w} K) (p m : ℕ) (h : p
@@ -495,6 +515,7 @@ private lemma exBijThomTriv (B : Type w) [TopologicalSpace B] (F : Type w) [Norm
         (by rw [hba]; exact hz); have key' := congrArg (((-1 : ℤ) ^ p) • ·) key; rwa [smul_smul, ←
         mul_pow, neg_mul_neg, one_mul, one_pow, one_smul, smul_smul, ← mul_pow, neg_mul_neg,
         one_mul, one_pow, one_smul] at key' }
+
 private lemma exInv0Thom {B : Type w} [TopologicalSpace B] {F : Type w} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] {K : Type w} [CommRing K] (u₀ u :
     (pH (thomPair F (bTriv B F)) K ((mU K)) (finrank ℝ F))) (c : (cH (tOf B) K ((mU K)) 0)) (hc :
@@ -602,6 +623,7 @@ private lemma exInv0Thom {B : Type w} [TopologicalSpace B] {F : Type w} [NormedA
       rw [iCycles_moduleCatCyclesMk, leSymmApp]; exact (hunit s0).mul_val_inv,
     hcup1 γ' γ fun s0 ↦ by
       rw [iCycles_moduleCatCyclesMk, leSymmApp]; exact (hunit s0).val_inv_mul⟩
+
 /-- **Thom isomorphism for trivial real vector bundles**: `thomMap` is bijective in all degrees. -/
 theorem isThomIsoClass_trivial {B : Type w} [TopologicalSpace B] (F : Type w)
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -634,6 +656,7 @@ theorem isThomIsoClass_trivial {B : Type w} [TopologicalSpace B] (F : Type w)
     rw [thomMap_apply, thomMap_apply, ← hc, thomMap_apply, ← tcCupNat]; exact
       (TopPair.singularCup_assoc K (thomPair F (bTriv B F)) (by monoidal) (by monoidal)
       (Nat.add_zero p) h (Nat.zero_add _) h _ _ _).symm }
+
 /-- **Thom isomorphism for globally trivializable real vector bundles** (`e.baseSet = univ`). -/
 theorem isThomIsoClass_of_baseSet_eq_univ {B : Type w} [TopologicalSpace B] {F : Type w}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -665,14 +688,17 @@ variable {B : Type w} [TopologicalSpace B] {F : Type w} [TopologicalSpace F] {E 
   E] {K : Type w} [CommRing K]
 private def tOverπ (W : Set B) : (tOver F E W).fst ⟶ tOf ↥W := tHom ⟨fun v ↦ ⟨v.1.proj, v.2⟩,
     ((FiberBundle.continuous_proj F E).comp contSub).subtype_mk _⟩
+
 private def tOverCls {r : ℕ} (u : (pH (thomPair F E) K ((mU K)) r)) (W : Set B) :
     (pH (tOver F E W) K ((mU K)) r) :=
   tpMap (tOverM F E (subset_univ W) ≫ (thomPairOverUnivIso F E).hom) r u
+
 private def tOverMap (M : ModuleCat.{w} K) {r : ℕ} (u : (pH (thomPair F E) K ((mU K)) r)) (W : Set
   B) (p
     m : ℕ) (h : p + r = m) : (cH (tOf ↥W) K M p) →ₗ[K] (pH (tOver F E W) K M m) :=
   (((tOver F E W).singularCup K (λ_ (mU K)).inv (ρ_ M).hom p r m h) ∘ₗ (tcMap (tOverπ (F := F) (E :=
     E) W) p).hom).flip (tOverCls u W)
+
 private lemma tOverNat (M : ModuleCat.{w} K) {r : ℕ} (u : (pH (thomPair F E) K ((mU K)) r)) {W W' :
   Set
     B} (hsub : W ⊆ W') {p m : ℕ} (h : p + r = m) (a : (cH (tOf ↥W') K M p)) : tpMap (tOverM F E
@@ -686,6 +712,7 @@ private lemma tOverNat (M : ModuleCat.{w} K) {r : ℕ} (u : (pH (thomPair F E) K
     change tpMap _ r (tpMap _ r u) = _; rw [tpCompA, thomPairOverMap_comp_thomPairOverMap_assoc];
       rfl); dsimp only [tOverMap, LinearMap.flip_apply, LinearMap.comp_apply, ModuleCat.hom_ofHom];
     rw [← tpCupNat, tcCompA, hfst, ← tcCompA, hu]
+
 private lemma bijTOverEmpty (M : ModuleCat.{w} K) {r : ℕ} (u : (pH (thomPair F E) K ((mU K)) r)) (p
   m :
     ℕ) (h : p + r = m) : Bij (tOverMap M u (∅ : Set B) p m h) := by
@@ -729,12 +756,14 @@ private lemma bijTOverBase (e : Trivialization F (π F E)) [e.IsLinear ℝ] {W :
       ℝ hW).hom v)) = ⟨v.1.proj, v.2⟩; rw [e.thomPairOverIso_hom_fst_apply ℝ hW v,
       trivialThomPairIso_inv_fst_apply, thomPairProj_apply]
   rw [thomMap_apply, ← tpCupNat, huEq, tcCompA, hproj]; rfl
+
 omit [∀ b, TopologicalSpace (E b)] [FiberBundle F E] in
 private lemma zeroTOverBase (e : Trivialization F (π F E)) [e.IsLinear ℝ] {W : Set B} (hW : W ⊆
     e.baseSet) (M : ModuleCat.{w} K) {n : ℕ} (hn : n < finrank ℝ F) : IsZero ((pH (tOver F E W) K M
       n)) :=
   (isZero_singularCohomology_prodThomPair (mOf K K) M ↥W F hn).of_iso
     ((TopPair.singularCohomologyFunctor (mOf K K) K M n).mapIso (e.thomPairOverIso ℝ hW).op).symm
+
 private def bSubIso {U V : Set B} (S : Set B) (hS : S ⊆ U ∪ V) : tOf ↥((Subtype.val : ↥(U ∪ V) → B)
     ⁻¹' S) ≅ tOf ↥S :=
   TopCat.isoOfHomeo
@@ -742,6 +771,7 @@ private def bSubIso {U V : Set B} (S : Set B) (hS : S ⊆ U ∪ V) : tOf ↥((Su
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
       continuous_toFun := (continuous_subtype_val.comp contSub).subtype_mk _
       continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+
 private def pSubIso {U V : Set B} (S : Set B) (hS : S ⊆ U ∪ V) {T_E C_E : Set ↥(π F E ⁻¹' (U ∪ V))}
     (hCS : C_E ⊆ T_E) (hT : ∀ x : ↥(π F E ⁻¹' (U ∪ V)), x ∈ T_E ↔ x.1.proj ∈ S) (hZ : ∀ x : ↥(π F E
     ⁻¹' (U ∪ V)), x ∈ C_E ↔ x ∈ T_E ∧ x.1 ∈ zeroSectionCompl F E) : TopPair.ofInclusion (X := tOf
@@ -766,15 +796,18 @@ private def pSubIso {U V : Set B} (S : Set B) (hS : S ⊆ U ∪ V) {T_E C_E : Se
     (TopCat.ext fun _ ↦ rfl)
   hom_inv_id := TopPair.hom_ext_of_fst _ (TopCat.ext fun _ ↦ rfl)
   inv_hom_id := TopPair.hom_ext_of_fst _ (TopCat.ext fun _ ↦ rfl)
+
 omit [TopologicalSpace B] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [∀ b,
   Module ℝ (E b)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E] in
 private lemma pSubVal {U V : Set B} (S : Set B) (hS : S ⊆ U ∪ V) {T_E C_E : Set ↥(π F E ⁻¹' (U ∪
     V))} (hCS : C_E ⊆ T_E) (hT : ∀ x : ↥(π F E ⁻¹' (U ∪ V)), x ∈ T_E ↔ x.1.proj ∈ S) (hZ : ∀ x : ↥(π
     F E ⁻¹' (U ∪ V)), x ∈ C_E ↔ x ∈ T_E ∧ x.1 ∈ zeroSectionCompl F E) (v : ↥T_E) : (pFst (pSubIso (F
     := F) (E := E) S hS hCS hT hZ).hom v).1 = v.1.1 := rfl
+
 private def pairCupHom (M : ModuleCat.{w} K) {r : ℕ} {Q : TopPair.{w}} {YB : TopCat.{w}} (πQ : Q.fst
     ⟶ YB) (bQ : (pH Q K ((mU K)) r)) (d d' : ℕ) (hd : d + r = d') : (cH YB K M d) ⟶ (pH Q K M d') :=
   ModuleCat.ofHom (((Q.singularCup K (λ_ _).inv (ρ_ M).hom d r d' hd) ∘ₗ (tcMap πQ d).hom).flip bQ)
+
 omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] [∀ b, Module ℝ (E b)] in
 private lemma bijPCup (M : ModuleCat.{w} K) {r : ℕ} {u : (pH (thomPair F E) K ((mU K)) r)} {U V :
   Set B}
@@ -806,6 +839,7 @@ private lemma bijPCup (M : ModuleCat.{w} K) {r : ℕ} {u : (pH (thomPair F E) K 
     rw [tcCompA, hπEq, ← tcCompA] at haEq; change (pCup P_S K M d r d' hd) (tcMap πS d a) (tpMap inS
     r bUn) = tpMap ePS.hom d' ((pCup Q_S K M d r d' hd) (tcMap (tOverπ (F := F) (E := E) S) d (tcMap
     eBS.inv d a)) (tOverCls u S)); rw [hClass, haEq, ← tpCupNat (k := K) (f := ePS.hom)]
+
 private lemma bpDesc {A₁ A₂ B₁ B₂ C₁ C₂ : ModuleCat.{w} K} (φ₁ : A₁ ⟶ B₁) (φ₂ : A₂ ⟶ B₂) (f : A₁ ⊞
     A₂ ⟶ C₁) (g : B₁ ⊞ B₂ ⟶ C₂) (ψ : C₁ ⟶ C₂) (f₁ : A₁ ⟶ C₁) (f₂ : A₂ ⟶ C₁) (g₁ : B₁ ⟶ C₂) (g₂ : B₂
     ⟶ C₂) (hf₁ : biprod.inl ≫ f = f₁) (hf₂ : biprod.inr ≫ f = -f₂) (hg₁ : biprod.inl ≫ g = g₁) (hg₂
@@ -817,6 +851,7 @@ private lemma bpDesc {A₁ A₂ B₁ B₂ C₁ C₂ : ModuleCat.{w} K} (φ₁ : 
     (by rw [biprod.inr_map_assoc, hg₂, ← cAssoc, hf₂, Preadditive.neg_comp]
         exact mcHomExt (lmExt fun a ↦ by
           simp only [ModuleCat.hom_neg, LinearMap.neg_apply, cComp, hc₂]))
+
 private lemma bijFiveLem {A₁ A₂ A₃ A₄ A₅ B₁ B₂ B₃ B₄ B₅ : ModuleCat.{w} K} {f₁ : A₁ ⟶ A₂} {f₂ : A₂ ⟶
     A₃} {f₃ : A₃ ⟶ A₄} {f₄ : A₄ ⟶ A₅} {g₁ : B₁ ⟶ B₂} {g₂ : B₂ ⟶ B₃} {g₃ : B₃ ⟶ B₄} {g₄ : B₄ ⟶ B₅}
     {wA₁ : f₁ ≫ f₂ = 0} {wA₂ : f₂ ≫ f₃ = 0} {wA₃ : f₃ ≫ f₄ = 0} {wB₁ : g₁ ≫ g₂ = 0} {wB₂ : g₂ ≫ g₃ =
@@ -853,6 +888,7 @@ private lemma bijFiveLem {A₁ A₂ A₃ A₄ A₅ B₁ B₂ B₃ B₄ B₅ : Mo
       (φ₃ a₀ - y) hg3_sub; obtain ⟨c, rfl⟩ := hφ₂.2 d
     exact ⟨a₀ - f₂ c, by
       rw [map_sub, ← cComp, ← hc₂, cComp, hd, sub_sub_cancel]⟩ }
+
 omit [FiniteDimensional ℝ F] [∀ b, Module ℝ (E b)] in
 private lemma bijTOverUnionZero (M : ModuleCat.{w} K) {u : (pH (thomPair F E) K ((mU K)) (finrank ℝ
   F))}
@@ -939,6 +975,7 @@ private lemma bijTOverUnionZero (M : ModuleCat.{w} K) {u : (pH (thomPair F E) K 
       ?_⟩
     · rw [tOverNat, hInvPull subset_union_left eU_B (fun _ ↦ rfl) aU (Prod.ext_iff.1 hproj).1, haU]
     · rw [tOverNat, hInvPull subset_union_right eV_B (fun _ ↦ rfl) aV (Prod.ext_iff.1 hproj).2, haV]
+
 omit [FiniteDimensional ℝ F] [∀ b, Module ℝ (E b)] in
 private lemma bijTOverUnionSucc (M : ModuleCat.{w} K) {u : (pH (thomPair F E) K ((mU K)) (finrank ℝ
   F))}
@@ -1135,6 +1172,7 @@ private lemma bijTOverUnionSucc (M : ModuleCat.{w} K) {u : (pH (thomPair F E) K 
       hB_EB
     (q + 1 + r)) (hbBp q (q + r) rfl).2 (hbUV q (q + r) rfl) (hbBp (q + 1) (q + 1 + r) rfl) (hbUV (q
     + 1) (q + 1 + r) rfl).1 (hcomm1 q (q + r) rfl) hcomm2 hcomm3 (hcomm1 (q + 1) (q + 1 + r) rfl)
+
 omit [FiniteDimensional ℝ F] [∀ b, Module ℝ (E b)] in
 private lemma bijTOverUnion (M : ModuleCat.{w} K) {u : (pH (thomPair F E) K ((mU K)) (finrank ℝ F))}
   {U
@@ -1196,6 +1234,7 @@ theorem isThomIsoClass_of_finite_trivializing_cover {B : Type w} [TopologicalSpa
     change tpMap eP.inv _ (tpMap (tOverM F E (subset_refl _) ≫ eP.hom) _ u) = u;
       rw [thomPairOverMap_self, Category.id_comp, tpCompA, Iso.inv_hom_id, tpId, cId]
   rw [thomMap_apply, ← tpCupNat, tcCompA, tcCompA, cAssoc, hproj, huUniv]; rfl
+
 /-- **Thom isomorphism over a compact base space** `B` for any finite-rank real vector bundle. -/
 theorem isThomIsoClass_of_compactSpace {B : Type w} [TopologicalSpace B] [CompactSpace B]
     (F : Type w) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]

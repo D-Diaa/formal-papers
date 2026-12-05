@@ -993,6 +993,7 @@ end CharCellAvg
 section Regularity
 
 private def regInnerStepMod (θ : ℝ) : ℕ := ⌈16 / θ⌉₊
+
 private def regInnerFuel (θ : ℝ) : ℕ := ⌈4 / θ ^ 2⌉₊ + 1
 
 private lemma regInnerStepMod_pos {θ : ℝ} (hθ : 0 < θ) : 0 < regInnerStepMod θ :=

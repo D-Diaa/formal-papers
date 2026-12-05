@@ -64,8 +64,10 @@ namespace Optimization
 
 private lemma real_smul_euclidean {ι : Type*} (r : ℝ) (x : EuclideanSpace ℂ ι) :
     r • x = (r : ℂ) • x := by ext i; simp [Complex.real_smul]
+
 private lemma single_inner_apply {n : ℕ} (i : Fin n) (y : EuclideanSpace ℂ (Fin n)) :
     ⟪EuclideanSpace.single i (1 : ℂ), y⟫_ℂ = y i := by simp [PiLp.inner_apply, PiLp.single_apply]
+
 private lemma re_ofReal_mul_complex (r : ℝ) (z : ℂ) : ((r : ℂ) * z).re = r * z.re := by simp
 
 /-! ### 1. Phase-Invariant Distance -/
@@ -450,6 +452,7 @@ theorem phaseQuarticGrad_def (x : EuclideanSpace ℂ (Fin n)) :
 
 private def innerRealCLM (w : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) →L[ℝ] ℝ :=
   Complex.reCLM.comp ((innerSL ℂ w).restrictScalars ℝ)
+
 private def innerImagCLM (w : EuclideanSpace ℂ (Fin n)) : EuclideanSpace ℂ (Fin n) →L[ℝ] ℝ :=
   Complex.imCLM.comp ((innerSL ℂ w).restrictScalars ℝ)
 
@@ -1042,12 +1045,14 @@ theorem secondDeriv_populationPhaseLoss (x_s x h : EuclideanSpace ℂ (Fin n)) :
 /-- Global-minimizer phase circle `E₁ = {exp(i θ) • x_s | θ ∈ ℝ}` of `populationPhaseLoss x_s`. -/
 def populationCritE1 (x_s : EuclideanSpace ℂ (Fin n)) : Set (EuclideanSpace ℂ (Fin n)) :=
   {x | ∃ θ : ℝ, x = Complex.exp ((θ : ℂ) * Complex.I) • x_s}
+
 /-- Definitional unfolding of `Optimization.populationCritE1`. -/
 theorem populationCritE1_def (x_s : EuclideanSpace ℂ (Fin n)) :
     populationCritE1 x_s = {x | ∃ θ : ℝ, x = Complex.exp ((θ : ℂ) * Complex.I) • x_s} := by rfl
 
 /-- Origin critical singleton `E₂ = {0}` of `populationPhaseLoss x_s`. -/
 def populationCritE2 (n : ℕ) : Set (EuclideanSpace ℂ (Fin n)) := {(0 : EuclideanSpace ℂ (Fin n))}
+
 /-- Definitional unfolding of `Optimization.populationCritE2`. -/
 theorem populationCritE2_def (n : ℕ) :
     populationCritE2 n = {(0 : EuclideanSpace ℂ (Fin n))} := by rfl
@@ -1055,6 +1060,7 @@ theorem populationCritE2_def (n : ℕ) :
 /-- Orthogonal sphere of strict saddle points `E₃` of `populationPhaseLoss x_s`. -/
 def populationCritE3 (x_s : EuclideanSpace ℂ (Fin n)) : Set (EuclideanSpace ℂ (Fin n)) :=
   {x | ⟪x_s, x⟫_ℂ = 0 ∧ ‖x‖ = ‖x_s‖ / Real.sqrt 2}
+
 /-- Definitional unfolding of `Optimization.populationCritE3`. -/
 theorem populationCritE3_def (x_s : EuclideanSpace ℂ (Fin n)) :
     populationCritE3 x_s = {x | ⟪x_s, x⟫_ℂ = 0 ∧ ‖x‖ = ‖x_s‖ / Real.sqrt 2} := by rfl

@@ -35,19 +35,24 @@ variable {R R₁ R₂ : Type*} [Rack R] [Rack R₁] [Rack R₂]
 
 /-- A map `ρ : R → R` is a rack antiautomorphism if `ρ (x ◃ y) = ρ x ◃⁻¹ ρ y`. -/
 def IsAntiAut (ρ : R → R) : Prop := ∀ x y : R, ρ (x ◃ y) = ρ x ◃⁻¹ ρ y
+
 /-- Definitional unfolding of `Rack.IsAntiAut`. -/
 theorem isAntiAut_def (ρ : R → R) :
     IsAntiAut (R := R) ρ = ∀ x y : R, ρ (x ◃ y) = ρ x ◃⁻¹ ρ y := by rfl
+
 /-- Characterization of `Rack.IsAntiAut`. -/
 @[simp, grind =] theorem isAntiAut_iff {ρ : R → R} :
     IsAntiAut (R := R) ρ ↔ ∀ x y : R, ρ (x ◃ y) = ρ x ◃⁻¹ ρ y := by exact Iff.rfl
+
 /-- An antiautomorphism sends `x ◃ y` to `ρ x ◃⁻¹ ρ y`. -/
 theorem IsAntiAut.map_act {ρ : R → R} (h : IsAntiAut (R := R) ρ) (x y : R) :
     ρ (x ◃ y) = ρ x ◃⁻¹ ρ y := h x y
+
 /-- Every rack antiautomorphism satisfies `ρ (x ◃⁻¹ y) = ρ x ◃ ρ y`. -/
 theorem IsAntiAut.map_invAct {ρ : R → R} (h : IsAntiAut (R := R) ρ) (x y : R) :
     ρ (x ◃⁻¹ y) = ρ x ◃ ρ y := by
   have hact := h x (x ◃⁻¹ y); rw [act_invAct_eq] at hact; rw [hact, act_invAct_eq]
+
 /-- A map `ρ : R → R` is a rack antiautomorphism iff `ρ (x ◃⁻¹ y) = ρ x ◃ ρ y`. -/
 theorem isAntiAut_iff_invAct {ρ : R → R} :
     IsAntiAut (R := R) ρ ↔ ∀ x y : R, ρ (x ◃⁻¹ y) = ρ x ◃ ρ y := by
@@ -57,9 +62,11 @@ theorem isAntiAut_iff_invAct {ρ : R → R} :
 variable (R) in
 /-- The set of rack antiautomorphisms of `R` inside `Equiv.Perm R`. -/
 def Anti : Set (Equiv.Perm R) := {ρ : Equiv.Perm R | IsAntiAut (R := R) ρ}
+
 variable (R) in
 /-- Definitional unfolding of `Rack.Anti`. -/
 theorem anti_def : Anti R = {ρ : Equiv.Perm R | IsAntiAut (R := R) ρ} := by rfl
+
 /-- Membership characterization for `Rack.Anti R`. -/
 @[simp, grind =] theorem mem_anti_iff {ρ : Equiv.Perm R} :
     ρ ∈ Anti R ↔ IsAntiAut (R := R) ρ := by exact Iff.rfl
@@ -83,9 +90,11 @@ def antiEquivOpposite : Anti R ≃ (R ≃◃ Rᵐᵒᵖ) where
        rwa [hL, MulOpposite.unop_op] at hact⟩
   left_inv _ := Subtype.ext (Equiv.ext fun _ ↦ rfl)
   right_inv _ := ShelfEquiv.ext fun _ ↦ MulOpposite.op_unop _
+
 /-- Evaluation of `Rack.antiEquivOpposite R`. -/
 @[simp, grind =] theorem antiEquivOpposite_apply (ρ : Anti R) (x : R) :
     antiEquivOpposite R ρ x = MulOpposite.op (ρ.1 x) := by rfl
+
 /-- Evaluation of `(Rack.antiEquivOpposite R).symm`. -/
 @[simp, grind =] theorem antiEquivOpposite_symm_apply (e : R ≃◃ Rᵐᵒᵖ) (x : R) :
     ((antiEquivOpposite R).symm e).1 x = MulOpposite.unop (e x) := by rfl
@@ -93,12 +102,15 @@ def antiEquivOpposite : Anti R ≃ (R ≃◃ Rᵐᵒᵖ) where
 variable (R) in
 /-- A rack `R` is self-dual if `Rack.Anti R` is nonempty. -/
 def IsSelfDual : Prop := (Anti R).Nonempty
+
 variable (R) in
 /-- Definitional unfolding of `Rack.IsSelfDual`. -/
 theorem isSelfDual_def : IsSelfDual R = (Anti R).Nonempty := by rfl
+
 /-- Characterization of `Rack.IsSelfDual R`. -/
 @[simp, grind =] theorem isSelfDual_iff :
     IsSelfDual R ↔ ∃ ρ : Equiv.Perm R, IsAntiAut (R := R) ρ := by exact Iff.rfl
+
 /-- A rack `R` is self-dual iff it is isomorphic to `Rᵐᵒᵖ`. -/
 theorem isSelfDual_iff_nonempty_equiv_opposite : IsSelfDual R ↔ Nonempty (R ≃◃ Rᵐᵒᵖ) :=
   ⟨fun ⟨ρ, hρ⟩ ↦ ⟨antiEquivOpposite R ⟨ρ, hρ⟩⟩,
@@ -116,12 +128,15 @@ def antiCongr (e : R₁ ≃◃ R₂) : Anti R₁ ≃ Anti R₂ where
     rw [e.map_act, σ.2.map_act, e.symm.map_invAct]⟩
   left_inv ρ := Subtype.ext (e.toEquiv.permCongr.symm_apply_apply ρ.1)
   right_inv σ := Subtype.ext (e.toEquiv.permCongr.apply_symm_apply σ.1)
+
 /-- Evaluation of `Rack.antiCongr e`. -/
 @[simp, grind =] theorem antiCongr_apply (e : R₁ ≃◃ R₂) (ρ : Anti R₁) :
     (antiCongr e ρ).1 = e.toEquiv.permCongr ρ.1 := by rfl
+
 /-- Evaluation of `(Rack.antiCongr e).symm`. -/
 @[simp, grind =] theorem antiCongr_symm_apply (e : R₁ ≃◃ R₂) (σ : Anti R₂) :
     ((antiCongr e).symm σ).1 = e.toEquiv.symm.permCongr σ.1 := by rfl
+
 /-- Self-duality is invariant under rack isomorphism. -/
 theorem isSelfDual_congr (e : R₁ ≃◃ R₂) : IsSelfDual R₁ ↔ IsSelfDual R₂ :=
   ⟨fun ⟨ρ, hρ⟩ ↦ ⟨_, (antiCongr e ⟨ρ, hρ⟩).2⟩,
@@ -132,41 +147,51 @@ def autOfAntiMul {ρ₁ ρ₂ : Equiv.Perm R} (h₁ : ρ₁ ∈ Anti R) (h₂ : 
   toEquiv := ρ₁ * ρ₂
   map_act' {x y} := by
     change ρ₁ (ρ₂ (x ◃ y)) = ρ₁ (ρ₂ x) ◃ ρ₁ (ρ₂ y); rw [h₂.map_act, h₁.map_invAct]
+
 /-- Evaluation of `Rack.autOfAntiMul`. -/
 @[simp, grind =] theorem autOfAntiMul_apply {ρ₁ ρ₂ : Equiv.Perm R}
     (h₁ : ρ₁ ∈ Anti R) (h₂ : ρ₂ ∈ Anti R) (x : R) : autOfAntiMul h₁ h₂ x = ρ₁ (ρ₂ x) := by rfl
+
 /-- Underlying permutation of `Rack.autOfAntiMul h₁ h₂`. -/
 @[simp] theorem toPermHom_autOfAntiMul {ρ₁ ρ₂ : Equiv.Perm R}
     (h₁ : ρ₁ ∈ Anti R) (h₂ : ρ₂ ∈ Anti R) :
     ShelfEquiv.toPermHom R (autOfAntiMul h₁ h₂) = ρ₁ * ρ₂ := by rfl
+
 /-- Right-composing an antiautomorphism with an automorphism yields an antiautomorphism. -/
 theorem mul_aut_mem_anti {ρ : Equiv.Perm R} (hρ : ρ ∈ Anti R) (φ : R ≃◃ R) :
     ρ * ShelfEquiv.toPermHom R φ ∈ Anti R := fun x y ↦ by
   change ρ (φ (x ◃ y)) = ρ (φ x) ◃⁻¹ ρ (φ y); rw [φ.map_act, hρ.map_act]
+
 /-- Left-composing an antiautomorphism with an automorphism yields an antiautomorphism. -/
 theorem aut_mul_mem_anti (φ : R ≃◃ R) {ρ : Equiv.Perm R} (hρ : ρ ∈ Anti R) :
     ShelfEquiv.toPermHom R φ * ρ ∈ Anti R := fun x y ↦ by
   change φ (ρ (x ◃ y)) = φ (ρ x) ◃⁻¹ φ (ρ y); rw [hρ.map_act, φ.map_invAct]
+
 /-- The inverse permutation of a rack antiautomorphism is a rack antiautomorphism. -/
 theorem inv_mem_anti {ρ : Equiv.Perm R} (hρ : ρ ∈ Anti R) : ρ⁻¹ ∈ Anti R := fun x y ↦ by
   apply ρ.injective; change ρ (ρ.symm (x ◃ y)) = ρ (ρ.symm x ◃⁻¹ ρ.symm y)
   rw [ρ.apply_symm_apply, hρ.map_invAct, ρ.apply_symm_apply, ρ.apply_symm_apply]
+
 /-- A base antiautomorphism `ι ∈ Anti R` identifies `R ≃◃ R` with `Anti R`. -/
 def autEquivAnti {ι : Equiv.Perm R} (hι : ι ∈ Anti R) : (R ≃◃ R) ≃ Anti R where
   toFun φ := ⟨ι * ShelfEquiv.toPermHom R φ, mul_aut_mem_anti hι φ⟩
   invFun ρ := autOfAntiMul (inv_mem_anti hι) ρ.2
   left_inv φ := ShelfEquiv.toPermHom_injective R <| by simp
   right_inv ρ := Subtype.ext <| by simp
+
 /-- Evaluation of `Rack.autEquivAnti hι`. -/
 @[simp, grind =] theorem autEquivAnti_apply {ι : Equiv.Perm R} (hι : ι ∈ Anti R) (φ : R ≃◃ R) :
     (autEquivAnti hι φ).1 = ι * ShelfEquiv.toPermHom R φ := by rfl
+
 /-- Evaluation of `(Rack.autEquivAnti hι).symm`. -/
 @[simp, grind =] theorem autEquivAnti_symm_apply {ι : Equiv.Perm R} (hι : ι ∈ Anti R)
     (ρ : Anti R) : ShelfEquiv.toPermHom R ((autEquivAnti hι).symm ρ) = ι⁻¹ * ρ.1 := by rfl
+
 /-- A rack `R` is involutory iff `1 : Equiv.Perm R` is an antiautomorphism. -/
 theorem isInvolutory_iff_one_mem_anti : IsInvolutory R ↔ (1 : Equiv.Perm R) ∈ Anti R := by
   rw [isInvolutory_iff_invAct_eq_act, mem_anti_iff, isAntiAut_iff]
   exact ⟨fun h x y ↦ (h x y).symm, fun h x y ↦ (h x y).symm⟩
+
 /-- In an involutory rack, `Anti R` coincides with `Set.range (ShelfEquiv.toPermHom R)`. -/
 theorem anti_eq_range_toPermHom_of_isInvolutory (h : IsInvolutory R) :
     Anti R = Set.range (ShelfEquiv.toPermHom R) := by
@@ -181,6 +206,7 @@ namespace Quandle
 theorem inv_mem_anti_conj (G : Type*) [Group G] :
     (Equiv.inv G : Equiv.Perm (Conj G)) ∈ Rack.Anti (Conj G) := fun x y ↦ by
   simp only [Equiv.inv_apply, conj_act_eq_conj, conj_invAct_eq]; group
+
 /-- Inversion permutation on an inversion-closed subquandle `U : Subquandle (Conj G)`. -/
 def subquandleInvPerm {G : Type*} [Group G] (U : Subquandle (Conj G))
     (hinv : ∀ x ∈ U, ((x : G)⁻¹ : Conj G) ∈ U) : Equiv.Perm U where
@@ -188,14 +214,17 @@ def subquandleInvPerm {G : Type*} [Group G] (U : Subquandle (Conj G))
   invFun x := ⟨((x.1 : G)⁻¹ : Conj G), hinv x.1 x.2⟩
   left_inv x := Subtype.ext (inv_inv (x.1 : G))
   right_inv x := Subtype.ext (inv_inv (x.1 : G))
+
 /-- Evaluation of `Quandle.subquandleInvPerm`. -/
 @[simp, grind =] theorem subquandleInvPerm_apply {G : Type*} [Group G]
     (U : Subquandle (Conj G)) (hinv : ∀ x ∈ U, ((x : G)⁻¹ : Conj G) ∈ U) (x : U) :
     ((subquandleInvPerm U hinv x : U) : Conj G) = ((x.1 : G)⁻¹ : Conj G) := by rfl
+
 /-- `Quandle.subquandleInvPerm` is involutive. -/
 theorem subquandleInvPerm_involutive {G : Type*} [Group G]
     (U : Subquandle (Conj G)) (hinv : ∀ x ∈ U, ((x : G)⁻¹ : Conj G) ∈ U) :
     Function.Involutive (subquandleInvPerm U hinv) := fun x ↦ Subtype.ext (inv_inv (x.1 : G))
+
 /-- Inversion on an inversion-closed subquandle of `Conj G` is an antiautomorphism. -/
 theorem subquandleInvPerm_mem_anti {G : Type*} [Group G]
     (U : Subquandle (Conj G)) (hinv : ∀ x ∈ U, ((x : G)⁻¹ : Conj G) ∈ U) :
@@ -214,9 +243,11 @@ variable {R R₁ R₂ : Type*} [Rack R] [Rack R₁] [Rack R₂]
 variable (R) in
 /-- The set of good involutions of `R` inside `Equiv.Perm R`. -/
 def Good : Set (Equiv.Perm R) := {ρ : Equiv.Perm R | IsGoodInvolution (R := R) ρ}
+
 variable (R) in
 /-- Definitional unfolding of `Rack.Good`. -/
 theorem good_def : Good R = {ρ : Equiv.Perm R | IsGoodInvolution (R := R) ρ} := by rfl
+
 /-- Membership characterization for `Rack.Good R`. -/
 @[simp, grind =] theorem mem_good_iff {ρ : Equiv.Perm R} :
     ρ ∈ Good R ↔ IsGoodInvolution (R := R) ρ := by exact Iff.rfl
@@ -224,6 +255,7 @@ theorem good_def : Good R = {ρ : Equiv.Perm R | IsGoodInvolution (R := R) ρ} :
 private theorem perm_involutive_iff_sq_eq_one {α : Type*} (ρ : Equiv.Perm α) :
     Function.Involutive ρ ↔ ρ ^ 2 = 1 := by
   simp only [Function.Involutive, sq, Equiv.ext_iff, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
+
 /-- A permutation `ρ` is a good involution iff `ρ ^ 2 = 1` and both action identities hold. -/
 theorem isGoodInvolution_iff_sq_eq_one (ρ : Equiv.Perm R) :
     IsGoodInvolution (R := R) ρ ↔
@@ -322,6 +354,7 @@ theorem good_iff_sq_eq_one_and_mem_anti_and_act (ρ : Equiv.Perm R) :
 /-- Every good involution is a rack antiautomorphism. -/
 theorem good_subset_anti : Good R ⊆ Anti R := fun _ hρ ↦
   (good_iff_mem_anti_and_act hρ.1).mp hρ |>.1
+
 /-- A non-self-dual rack has no good involutions. -/
 theorem good_eq_empty_of_not_isSelfDual (h : ¬ IsSelfDual R) : Good R = ∅ :=
   Set.eq_empty_of_forall_notMem fun ρ hρ ↦ h ⟨ρ, good_subset_anti hρ⟩
@@ -347,9 +380,11 @@ def goodCongr (e : R₁ ≃◃ R₂) : Good R₁ ≃ Good R₂ where
     exact permCongr_isGood e.symm σ.2⟩
   left_inv ρ := Subtype.ext (e.toEquiv.permCongr.symm_apply_apply ρ.1)
   right_inv σ := Subtype.ext (e.toEquiv.permCongr.apply_symm_apply σ.1)
+
 /-- Evaluation of `Rack.goodCongr e`. -/
 @[simp, grind =] theorem goodCongr_apply (e : R₁ ≃◃ R₂) (ρ : Good R₁) :
     (goodCongr e ρ).1 = e.toEquiv.permCongr ρ.1 := by rfl
+
 /-- Evaluation of `(Rack.goodCongr e).symm`. -/
 @[simp, grind =] theorem goodCongr_symm_apply (e : R₁ ≃◃ R₂) (σ : Good R₂) :
     ((goodCongr e).symm σ).1 = e.toEquiv.symm.permCongr σ.1 := by rfl
@@ -369,15 +404,18 @@ theorem good_iff_exists_anti_factor {ι : Equiv.Perm R} (hι : ι ∈ Anti R) (�
 /-- For a finite rack `R`, `Nat.card (Good R) ≤ Nat.card (Anti R)`. -/
 theorem card_good_le_card_anti [Finite R] : Nat.card (Good R) ≤ Nat.card (Anti R) :=
   Nat.card_le_card_of_injective (Set.inclusion good_subset_anti) (Set.inclusion_injective _)
+
 /-- For a self-dual rack `R`, `Nat.card (Anti R) = Nat.card (R ≃◃ R)`. -/
 theorem card_anti_eq_card_aut (h : IsSelfDual R) :
     Nat.card (Anti R) = Nat.card (R ≃◃ R) :=
   let ⟨_, hι⟩ := h; Nat.card_congr (autEquivAnti hι).symm
+
 /-- For any finite rack `R`, `Nat.card (Good R) ≤ Nat.card (R ≃◃ R)`. -/
 theorem card_good_le_card_aut [Finite R] : Nat.card (Good R) ≤ Nat.card (R ≃◃ R) := by
   by_cases h : IsSelfDual R
   · exact card_good_le_card_anti.trans (card_anti_eq_card_aut h).le
   · simp [good_eq_empty_of_not_isSelfDual h]
+
 /-- For a finite self-dual rack, `Nat.card (Good R) = Nat.card (R ≃◃ R)` iff every
 antiautomorphism is an involution commuting with all left actions. -/
 theorem card_good_eq_card_aut_iff [Finite R] (h : IsSelfDual R) :
@@ -403,11 +441,13 @@ theorem card_good_eq_card_aut_iff [Finite R] (h : IsSelfDual R) :
 theorem subsingleton_good_of_isFaithful (h : IsFaithful R) : (Good R).Subsingleton :=
   fun _ h₁ _ h₂ ↦ Equiv.ext fun x ↦ isFaithful_iff.mp h _ _ fun y ↦ by
     rw [h₁.symm_act_eq_invAct y x, h₂.symm_act_eq_invAct y x]
+
 /-- A rack is involutory iff the identity permutation `1` is a good involution. -/
 theorem isInvolutory_iff_one_mem_good : IsInvolutory R ↔ (1 : Equiv.Perm R) ∈ Good R := by
   rw [isInvolutory_iff_invAct_eq_act, mem_good_iff, isGoodInvolution_iff]
   exact ⟨fun h ↦ ⟨fun _ ↦ rfl, fun _ _ ↦ rfl, fun x y ↦ (h y x).symm⟩,
     fun h x y ↦ (h.2.2 y x).symm⟩
+
 /-- A faithful involutory rack has `Good R = {1}`. -/
 theorem good_eq_singleton_one_of_isFaithful_of_isInvolutory
     (hf : IsFaithful R) (hi : IsInvolutory R) : Good R = {1} :=
@@ -434,12 +474,14 @@ theorem isInvolutory_iff_good_nonempty_subset_aut :
   ⟨fun h ↦ ⟨⟨1, isInvolutory_iff_one_mem_good.mp h⟩,
       fun _ hρ ↦ anti_eq_range_toPermHom_of_isInvolutory h ▸ good_subset_anti hρ⟩,
     fun ⟨⟨_, hρ⟩, hsub⟩ ↦ let ⟨_, hφ⟩ := hsub hρ; isInvolutory_of_good_mem_aut hρ hφ⟩
+
 /-- **Kamada--Oshiro (2)**: a rack is involutory iff some good involution is a rack
 automorphism. -/
 theorem isInvolutory_iff_exists_good_mem_aut :
     IsInvolutory R ↔ ∃ ρ ∈ Good R, ρ ∈ Set.range (ShelfEquiv.toPermHom R) :=
   ⟨fun h ↦ ⟨1, isInvolutory_iff_one_mem_good.mp h, 1, map_one _⟩,
     fun ⟨_, hρ, _, hφ⟩ ↦ isInvolutory_of_good_mem_aut hρ hφ⟩
+
 /-- In an involutory rack, `φ : R ≃◃ R` gives a good involution iff `φ ^ 2 = 1` and `φ`
 centralizes `Rack.innerAutSubgroup R`. -/
 theorem toPermHom_mem_good_iff_of_isInvolutory (h : IsInvolutory R) (φ : R ≃◃ R) :
@@ -456,6 +498,7 @@ theorem toPermHom_mem_good_iff_of_isInvolutory (h : IsInvolutory R) (φ : R ≃�
     _ = x ◃ φ (φ⁻¹ y) := hright x (φ⁻¹ y)
     _ = x ◃ y := by rw [φ.apply_inv_self]
     _ = x ◃⁻¹ y := (isInvolutory_iff_invAct_eq_act.mp h x y).symm
+
 /-- In an involutory rack, `Good R` is the image of involutions in the centralizer of
 `Rack.innerAutSubgroup R`. -/
 theorem good_eq_aut_centralizer_of_isInvolutory (h : IsInvolutory R) :
@@ -465,6 +508,7 @@ theorem good_eq_aut_centralizer_of_isInvolutory (h : IsInvolutory R) :
   refine ⟨fun hρ ↦ ?_, fun ⟨φ, hφ, hEq⟩ ↦ hEq ▸ (toPermHom_mem_good_iff_of_isInvolutory h φ).mpr hφ⟩
   obtain ⟨φ, rfl⟩ := (isInvolutory_iff_good_nonempty_subset_aut.mp h).2 hρ
   exact ⟨φ, (toPermHom_mem_good_iff_of_isInvolutory h φ).mp hρ, rfl⟩
+
 /-- If `R` is involutory and `R ≃◃ R` is simple, either `Good R = {1}` or `Good R` consists of
 all involutions in `R ≃◃ R`. -/
 theorem good_eq_singleton_one_or_involutions_of_isSimple_aut
@@ -514,6 +558,7 @@ theorem inv_mem_good_conj (G : Type*) [Group G] :
     (Equiv.inv G : Equiv.Perm (Conj G)) ∈ Rack.Good (Conj G) :=
   ⟨inv_inv, fun x y ↦ by simp only [Equiv.inv_apply, conj_act_eq_conj]; group,
    fun x y ↦ by simp only [Equiv.inv_apply, conj_act_eq_conj, conj_invAct_eq]; group⟩
+
 /-- Inversion on an inversion-closed subquandle of `Conj G` is a good involution. -/
 theorem subquandleInvPerm_mem_good {G : Type*} [Group G]
     (U : Subquandle (Conj G)) (hinv : ∀ x ∈ U, ((x : G)⁻¹ : Conj G) ∈ U) :
@@ -530,12 +575,15 @@ namespace Core
 /-- Left translation by `z : G` lifted as a permutation of `Quandle.Core G`. -/
 def mulLeftPerm {G : Type*} [Group G] (z : G) : Equiv.Perm (Core G) :=
   (Core.equiv G).symm.permCongr (Equiv.mulLeft z)
+
 /-- Evaluation of `Quandle.Core.mulLeftPerm`. -/
 @[simp, grind =] theorem mulLeftPerm_apply {G : Type*} [Group G] (z : G) (x : Core G) :
     mulLeftPerm z x = ofVal (z * x.val) := by rfl
+
 /-- Right translation by `z : G` lifted as a permutation of `Quandle.Core G`. -/
 def mulRightPerm {G : Type*} [Group G] (z : G) : Equiv.Perm (Core G) :=
   (Core.equiv G).symm.permCongr (Equiv.mulRight z)
+
 /-- Evaluation of `Quandle.Core.mulRightPerm`. -/
 @[simp, grind =] theorem mulRightPerm_apply {G : Type*} [Group G] (z : G) (x : Core G) :
     mulRightPerm z x = ofVal (x.val * z) := by rfl
@@ -574,10 +622,12 @@ theorem mulLeft_mem_good_core_iff {G : Type*} [Group G] (z : G) :
           _ = z * (z * (y.val * x.val⁻¹)) * y.val := by rw [hzcomm (y.val * x.val⁻¹)]
           _ = z * z * (y.val * x.val⁻¹) * y.val := by simp only [mul_assoc]
           _ = y.val * x.val⁻¹ * y.val := by rw [← sq, hz2, one_mul]⟩
+
 /-- Every central element `z` with `z ^ 2 = 1` induces a good involution `Core.mulLeftPerm z`. -/
 theorem mul_mem_good_core {G : Type*} [Group G] {z : G}
     (hz : z ∈ Subgroup.center G) (hz2 : z ^ 2 = 1) : Core.mulLeftPerm z ∈ Rack.Good (Core G) :=
   (mulLeft_mem_good_core_iff z).mpr ⟨hz, hz2⟩
+
 /-- Every central element `z` with `z ^ 2 = 1` induces a good involution `Core.mulRightPerm z`. -/
 theorem mulRight_mem_good_core {G : Type*} [Group G] {z : G}
     (hz : z ∈ Subgroup.center G) (hz2 : z ^ 2 = 1) : Core.mulRightPerm z ∈ Rack.Good (Core G) := by
@@ -599,10 +649,12 @@ theorem isInvolutory_genAlexander_iff_sq_eq_one (G : Type*) [Group G] (φ : MulA
   · have hφ : ∀ g : G, φ.symm g = φ g := fun g ↦
       φ.injective (by simpa [sq] using (DFunLike.congr_fun h g).symm)
     ext; simp only [GenAlexander.invAct_eq, GenAlexander.act_eq, hφ]
+
 /-- `Quandle.GenAlexander G φ` is involutory iff `φ * φ = 1`. -/
 theorem isInvolutory_genAlexander_iff_mul_self (G : Type*) [Group G] (φ : MulAut G) :
     Rack.IsInvolutory (GenAlexander G φ) ↔ φ * φ = 1 := by
   simpa [sq] using isInvolutory_genAlexander_iff_sq_eq_one G φ
+
 /-- **Taniguchi's Theorem**: `Quandle.GenAlexander G φ` admits a good involution iff it is
 involutory. -/
 theorem genAlexander_good_nonempty_iff_isInvolutory (G : Type*) [Group G] (φ : MulAut G) :
@@ -620,11 +672,13 @@ theorem genAlexander_good_nonempty_iff_isInvolutory (G : Type*) [Group G] (φ : 
   simp only [GenAlexander.act_eq, GenAlexander.invAct_eq, GenAlexander.val_ofVal,
     inv_one, mul_one, map_mul, mul_assoc, h11] at h1g
   change (φ * φ) g = g; rw [MulAut.mul_apply, h1g, φ.apply_symm_apply]
+
 /-- When `φ ^ 2 ≠ 1`, `Quandle.GenAlexander G φ` has no good involutions. -/
 theorem genAlexander_good_eq_empty_of_sq_ne_one {G : Type*} [Group G] {φ : MulAut G}
     (h : φ ^ 2 ≠ 1) : Rack.Good (GenAlexander G φ) = ∅ :=
   Set.eq_empty_of_forall_notMem fun ρ hρ ↦ h ((isInvolutory_genAlexander_iff_sq_eq_one G φ).mp
     ((genAlexander_good_nonempty_iff_isInvolutory G φ).mp ⟨ρ, hρ⟩))
+
 /-- A faithful involutory generalized Alexander quandle has unique good involution `1`. -/
 theorem genAlexander_good_eq_singleton_one_of_isFaithful {G : Type*} [Group G] {φ : MulAut G}
     (hf : Rack.IsFaithful (GenAlexander G φ)) (hφ : φ ^ 2 = 1) :
@@ -656,18 +710,23 @@ attribute [instance] SymmetricRack.rack
 abbrev of {R : Type u} [Rack R] (ρ : Equiv.Perm R) (hρ : ρ ∈ Rack.Good R) :
     SymmetricRack.{u} where
   carrier := R; goodInv := ρ; isGood := Rack.mem_good_iff.mp hρ
+
 /-- Evaluation of `(SymmetricRack.of ρ hρ).goodInv`. -/
 @[simp] theorem of_goodInv {R : Type u} [Rack R] (ρ : Equiv.Perm R) (hρ : ρ ∈ Rack.Good R) :
     (of ρ hρ).goodInv = ρ := by rfl
+
 /-- Good involution axiom `R.goodInv (R.goodInv x) = x`. -/
 @[simp, grind =] theorem goodInv_goodInv (R : SymmetricRack.{u}) (x : R) :
     R.goodInv (R.goodInv x) = x := R.isGood.involution x
+
 /-- Good involution axiom `R.goodInv (x ◃ y) = x ◃ R.goodInv y`. -/
 @[simp, grind =] theorem goodInv_act (R : SymmetricRack.{u}) (x y : R) :
     R.goodInv (x ◃ y) = x ◃ R.goodInv y := R.isGood.symm_act y x
+
 /-- Good involution axiom `R.goodInv x ◃ y = x ◃⁻¹ y`. -/
 @[simp, grind =] theorem act_goodInv_left (R : SymmetricRack.{u}) (x y : R) :
     R.goodInv x ◃ y = x ◃⁻¹ y := R.isGood.symm_act_eq_invAct y x
+
 /-- Dual (opposite) symmetric rack `(Rᵐᵒᵖ, op ∘ ρ ∘ unop)`. -/
 @[expose] def opposite (R : SymmetricRack.{u}) : SymmetricRack.{u} where
   carrier := Rᵐᵒᵖ
@@ -678,9 +737,11 @@ abbrev of {R : Type u} [Rack R] (ρ : Equiv.Perm R) (hρ : ρ ∈ Rack.Good R) :
       fun x y ↦ by induction x; induction y; simp [Rack.IsGoodInvolution.symm_invAct R.isGood],
       fun x y ↦ by
         induction x; induction y; simp [Rack.IsGoodInvolution.symm_invAct_eq_act R.isGood]⟩
+
 /-- Evaluation of `(SymmetricRack.opposite R).goodInv` on `MulOpposite.op x`. -/
 @[simp, grind =] theorem opposite_goodInv_op (R : SymmetricRack.{u}) (x : R) :
     R.opposite.goodInv (MulOpposite.op x) = MulOpposite.op (R.goodInv x) := by rfl
+
 /-- Symmetric rack structure on `Quandle.Conj G` via group inversion. -/
 abbrev conj (G : Type u) [Group G] : SymmetricRack.{u} :=
   of (Equiv.inv G : Equiv.Perm (Quandle.Conj G)) (Quandle.inv_mem_good_conj G)
@@ -703,38 +764,52 @@ instance instFunLike : FunLike (SymmetricRackHom R₁ R₂) R₁ R₂ where
     cases f with
     | mk f hf =>
       cases g with | mk g hg => congr 1; exact ShelfHom.ext (by dsimp only at h; exact h)
+
 /-- `f.toFun` agrees with function coercion `⇑f`. -/
 theorem toFun_eq_coe (f : SymmetricRackHom R₁ R₂) : f.toFun = f := by rfl
+
 /-- Underlying `ShelfHom` agrees pointwise with `f`. -/
 @[simp] theorem coe_toShelfHom (f : SymmetricRackHom R₁ R₂) : ⇑f.toShelfHom = f := by rfl
+
 /-- Two symmetric rack homomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext {f g : SymmetricRackHom R₁ R₂} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- A symmetric rack homomorphism preserves `◃`. -/
 @[simp, grind =] theorem map_act (f : SymmetricRackHom R₁ R₂) (x y : R₁) :
     f (x ◃ y) = f x ◃ f y := f.map_act'
+
 /-- A symmetric rack homomorphism preserves `◃⁻¹`. -/
 @[simp, grind =] theorem map_invAct (f : SymmetricRackHom R₁ R₂) (x y : R₁) :
     f (x ◃⁻¹ y) = f x ◃⁻¹ f y := f.toShelfHom.map_invAct x y
+
 /-- A symmetric rack homomorphism intertwines the distinguished good involutions. -/
 @[simp, grind =] theorem map_goodInv (f : SymmetricRackHom R₁ R₂) (x : R₁) :
     f (R₁.goodInv x) = R₂.goodInv (f x) := f.map_goodInv' x
+
 /-- Identity symmetric rack homomorphism. -/
 def id (R : SymmetricRack.{u}) : SymmetricRackHom R R := ⟨ShelfHom.id R, fun _ ↦ rfl⟩
+
 /-- Inhabited instance via `SymmetricRackHom.id`. -/
 instance instInhabited (R : SymmetricRack.{u}) : Inhabited (SymmetricRackHom R R) := ⟨id R⟩
+
 /-- Evaluation of `SymmetricRackHom.id`. -/
 @[simp, grind =] theorem id_apply (R : SymmetricRack.{u}) (x : R) : id R x = x := by rfl
+
 /-- Composition of symmetric rack homomorphisms. -/
 def comp (g : SymmetricRackHom R₂ R₃) (f : SymmetricRackHom R₁ R₂) : SymmetricRackHom R₁ R₃ where
   toShelfHom := g.toShelfHom.comp f.toShelfHom
   map_goodInv' x := by simp
+
 /-- Evaluation of `SymmetricRackHom.comp`. -/
 @[simp, grind =] theorem comp_apply (g : SymmetricRackHom R₂ R₃) (f : SymmetricRackHom R₁ R₂)
     (x : R₁) : g.comp f x = g (f x) := by rfl
+
 /-- Right identity for `SymmetricRackHom.comp`. -/
 @[simp] theorem comp_id (f : SymmetricRackHom R₁ R₂) : f.comp (id R₁) = f := by ext x; rfl
+
 /-- Left identity for `SymmetricRackHom.comp`. -/
 @[simp] theorem id_comp (f : SymmetricRackHom R₁ R₂) : (id R₂).comp f = f := by ext x; rfl
+
 /-- Associativity of `SymmetricRackHom.comp`. -/
 theorem comp_assoc (h : SymmetricRackHom R₃ R₄) (g : SymmetricRackHom R₂ R₃)
     (f : SymmetricRackHom R₁ R₂) : (h.comp g).comp f = h.comp (g.comp f) := by ext x; rfl
@@ -755,67 +830,87 @@ variable {R₁ : SymmetricRack.{u}} {R₂ : SymmetricRack.{v}} {R₃ : Symmetric
 instance instEquivLike : EquivLike (SymmetricRackEquiv R₁ R₂) R₁ R₂ where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact ShelfEquiv.ext (congrFun h₁)
+
 /-- Coercion to `ShelfEquiv` agrees pointwise. -/
 @[simp] theorem coe_toShelfEquiv (e : SymmetricRackEquiv R₁ R₂) : ⇑e.toShelfEquiv = e := by rfl
+
 /-- Coercion to `SymmetricRackHom` agrees pointwise. -/
 @[simp] theorem coe_toSymmetricRackHom (e : SymmetricRackEquiv R₁ R₂) :
     ⇑e.toSymmetricRackHom = e := by rfl
+
 /-- Two symmetric rack isomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : SymmetricRackEquiv R₁ R₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Preservation of `◃` by a symmetric rack isomorphism. -/
 @[simp, grind =] theorem map_act (e : SymmetricRackEquiv R₁ R₂) (x y : R₁) :
     e (x ◃ y) = e x ◃ e y := e.map_act'
+
 /-- Preservation of `◃⁻¹` by a symmetric rack isomorphism. -/
 @[simp, grind =] theorem map_invAct (e : SymmetricRackEquiv R₁ R₂) (x y : R₁) :
     e (x ◃⁻¹ y) = e x ◃⁻¹ e y := e.toShelfEquiv.map_invAct x y
+
 /-- Preservation of the good involution by a symmetric rack isomorphism. -/
 @[simp, grind =] theorem map_goodInv (e : SymmetricRackEquiv R₁ R₂) (x : R₁) :
     e (R₁.goodInv x) = R₂.goodInv (e x) := e.map_goodInv' x
+
 /-- Bijectivity of a symmetric rack isomorphism. -/
 protected theorem bijective (e : SymmetricRackEquiv R₁ R₂) : Function.Bijective e :=
   EquivLike.bijective e
+
 /-- Injectivity of a symmetric rack isomorphism. -/
 protected theorem injective (e : SymmetricRackEquiv R₁ R₂) : Function.Injective e :=
   EquivLike.injective e
+
 /-- Surjectivity of a symmetric rack isomorphism. -/
 protected theorem surjective (e : SymmetricRackEquiv R₁ R₂) : Function.Surjective e :=
   EquivLike.surjective e
+
 /-- Identity symmetric rack isomorphism. -/
 @[refl] def refl (R : SymmetricRack.{u}) : SymmetricRackEquiv R R :=
   ⟨ShelfEquiv.refl R, fun _ ↦ rfl⟩
+
 /-- Inhabited instance via `SymmetricRackEquiv.refl`. -/
 instance instInhabited (R : SymmetricRack.{u}) : Inhabited (SymmetricRackEquiv R R) := ⟨refl R⟩
+
 /-- Evaluation of `SymmetricRackEquiv.refl`. -/
 @[simp, grind =] theorem refl_apply (R : SymmetricRack.{u}) (x : R) : refl R x = x := by rfl
+
 /-- Inverse symmetric rack isomorphism. -/
 @[symm] def symm (e : SymmetricRackEquiv R₁ R₂) : SymmetricRackEquiv R₂ R₁ where
   toShelfEquiv := e.toShelfEquiv.symm
   map_goodInv' y := e.injective <| by
     rw [ShelfEquiv.toFun_eq_coe, ← coe_toShelfEquiv, e.toShelfEquiv.apply_symm_apply,
       coe_toShelfEquiv, e.map_goodInv, ← coe_toShelfEquiv, e.toShelfEquiv.apply_symm_apply]
+
 /-- Evaluation of `e.symm (e x) = x`. -/
 @[simp, grind =] theorem symm_apply_apply (e : SymmetricRackEquiv R₁ R₂) (x : R₁) :
     e.symm (e x) = x := e.toShelfEquiv.symm_apply_apply x
+
 /-- Evaluation of `e (e.symm y) = y`. -/
 @[simp, grind =] theorem apply_symm_apply (e : SymmetricRackEquiv R₁ R₂) (y : R₂) :
     e (e.symm y) = y := e.toShelfEquiv.apply_symm_apply y
+
 /-- Composition of symmetric rack isomorphisms in diagram order. -/
 @[trans] def trans (e₁ : SymmetricRackEquiv R₁ R₂) (e₂ : SymmetricRackEquiv R₂ R₃) :
     SymmetricRackEquiv R₁ R₃ where
   toShelfEquiv := e₁.toShelfEquiv.trans e₂.toShelfEquiv
   map_goodInv' x := by simp
+
 /-- Evaluation of `e₁.trans e₂`. -/
 @[simp, grind =] theorem trans_apply (e₁ : SymmetricRackEquiv R₁ R₂) (e₂ : SymmetricRackEquiv R₂ R₃)
     (x : R₁) : (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
+
 /-- Any bijective symmetric rack homomorphism upgrades to a `SymmetricRackEquiv`. -/
 noncomputable def ofBijective (f : SymmetricRackHom R₁ R₂) (hf : Function.Bijective f) :
     SymmetricRackEquiv R₁ R₂ where
   toShelfEquiv := ShelfEquiv.ofBijective f.toShelfHom hf
   map_goodInv' := f.map_goodInv
+
 /-- Evaluation of `SymmetricRackEquiv.ofBijective`. -/
 @[simp, grind =] theorem ofBijective_apply (f : SymmetricRackHom R₁ R₂)
     (hf : Function.Bijective f) (x : R₁) : ofBijective f hf x = f x := by rfl
+
 /-- Automorphism group structure on `SymmetricRackEquiv R R`. -/
 instance instGroup (R : SymmetricRack.{u}) : Group (SymmetricRackEquiv R R) where
   mul e₁ e₂ := e₂.trans e₁; one := refl R; inv := symm
@@ -823,12 +918,15 @@ instance instGroup (R : SymmetricRack.{u}) : Group (SymmetricRackEquiv R R) wher
   one_mul _ := by ext x; rfl
   mul_one _ := by ext x; rfl
   inv_mul_cancel e := ext fun x ↦ by change e.symm (e x) = x; exact e.symm_apply_apply x
+
 /-- Evaluation of `1 : SymmetricRackEquiv R R`. -/
 @[simp, grind =] theorem one_apply (R : SymmetricRack.{u}) (x : R) :
     (1 : SymmetricRackEquiv R R) x = x := by rfl
+
 /-- Evaluation of `e₁ * e₂` in `SymmetricRackEquiv R R`. -/
 @[simp, grind =] theorem mul_apply {R : SymmetricRack.{u}} (e₁ e₂ : SymmetricRackEquiv R R)
     (x : R) : (e₁ * e₂) x = e₁ (e₂ x) := by rfl
+
 /-- Evaluation of `e⁻¹` in `SymmetricRackEquiv R R`. -/
 @[simp, grind =] theorem inv_apply {R : SymmetricRack.{u}} (e : SymmetricRackEquiv R R) (x : R) :
     e⁻¹ x = e.symm x := by rfl
@@ -840,6 +938,7 @@ namespace SymmetricRack
 def equivOpposite (R : SymmetricRack.{u}) : SymmetricRackEquiv R R.opposite where
   toShelfEquiv := Rack.antiEquivOpposite R ⟨R.goodInv, Rack.good_subset_anti R.isGood⟩
   map_goodInv' _ := rfl
+
 /-- Evaluation of `SymmetricRack.equivOpposite R`. -/
 @[simp, grind =] theorem equivOpposite_apply (R : SymmetricRack.{u}) (x : R) :
     equivOpposite R x = MulOpposite.op (R.goodInv x) := by rfl
@@ -852,6 +951,7 @@ namespace Rack
 quandle admits at most one good involution. -/
 def ConnectedNoninvolutoryGoodInvolutionConjecture : Prop :=
   ∀ (Q : Type u) [Quandle Q], IsConnected Q → ¬ IsInvolutory Q → (Good Q).Subsingleton
+
 /-- Definitional unfolding of `Rack.ConnectedNoninvolutoryGoodInvolutionConjecture`. -/
 theorem connectedNoninvolutoryGoodInvolutionConjecture_def :
     ConnectedNoninvolutoryGoodInvolutionConjecture.{u} =
@@ -872,6 +972,7 @@ def ConjClassGoodInvolutionConjecture : Prop :=
       (∀ x ∈ X, (z₁ : G) * x⁻¹ ∈ X) →
       (∀ x ∈ X, (z₂ : G) * x⁻¹ ∈ X) →
       ∀ x (hx : x ∈ X), (⟨x, Subgroup.subset_closure hx⟩ : H) ^ 2 ∈ Subgroup.center H
+
 /-- Definitional unfolding of `Quandle.ConjClassGoodInvolutionConjecture`. -/
 theorem conjClassGoodInvolutionConjecture_def :
     ConjClassGoodInvolutionConjecture.{u} =

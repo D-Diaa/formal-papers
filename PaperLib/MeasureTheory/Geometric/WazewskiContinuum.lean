@@ -1297,14 +1297,19 @@ theorem planarTripod_def : planarTripod = {v : EuclideanSpace ℝ (Fin 2) |
     v ∈ planarTripod ↔ (v 0 ∈ Icc (-1 : ℝ) 1 ∧ v 1 = 0) ∨ (v 0 = 0 ∧ v 1 ∈ Icc (0 : ℝ) 1) := Iff.rfl
 
 private def tripodHoriz (x : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x, 0]
+
 private def tripodVert (y : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, y]
+
 private lemma isometry_tripodHoriz : Isometry tripodHoriz := Isometry.of_dist_eq fun _ _ ↦ by
   rw [dist_eq_norm, dist_eq_norm, PiLp.norm_eq_of_L2, Fin.sum_univ_two]
   simp [tripodHoriz, Real.sqrt_sq_eq_abs]
+
 private lemma isometry_tripodVert : Isometry tripodVert := Isometry.of_dist_eq fun _ _ ↦ by
   rw [dist_eq_norm, dist_eq_norm, PiLp.norm_eq_of_L2, Fin.sum_univ_two]
   simp [tripodVert, Real.sqrt_sq_eq_abs]
+
 private lemma tripodHoriz_zero : tripodHoriz 0 = 0 := by ext i; fin_cases i <;> simp [tripodHoriz]
+
 private lemma tripodVert_zero : tripodVert 0 = 0 := by ext i; fin_cases i <;> simp [tripodVert]
 
 private lemma planarTripod_eq_union :

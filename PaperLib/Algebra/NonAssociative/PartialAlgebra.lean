@@ -130,13 +130,16 @@ theorem pmul_congr {P : PartialAlgebra.{u, v} R} {x₁ x₂ y₁ y₂ : P}
 /-- Products with `0` on the left are always defined in a partial algebra. -/
 @[simp] theorem isDefined_zero_left (y : P) : P.IsDefined 0 y := by
   rw [isDefined_def, TensorProduct.zero_tmul]; exact P.domain.zero_mem
+
 /-- Products with `0` on the right are always defined in a partial algebra. -/
 @[simp] theorem isDefined_zero_right (x : P) : P.IsDefined x 0 := by
   rw [isDefined_def, TensorProduct.tmul_zero]; exact P.domain.zero_mem
+
 /-- Left multiplication by `0` in a partial algebra evaluates to `0`. -/
 @[simp, grind =] theorem pmul_zero_left (y : P) (h : P.IsDefined 0 y) : P.pmul 0 y h = 0 := by
   have h0 : (⟨(0 : P) ⊗ₜ[R] y, h⟩ : P.domain) = 0 := by ext; simp
   rw [pmul_def, h0, map_zero]
+
 /-- Right multiplication by `0` in a partial algebra evaluates to `0`. -/
 @[simp, grind =] theorem pmul_zero_right (x : P) (h : P.IsDefined x 0) : P.pmul x 0 h = 0 := by
   have h0 : (⟨x ⊗ₜ[R] (0 : P), h⟩ : P.domain) = 0 := by ext; simp
@@ -145,18 +148,23 @@ theorem pmul_congr {P : PartialAlgebra.{u, v} R} {x₁ x₂ y₁ y₂ : P}
 theorem isDefined_add_left {P : PartialAlgebra.{u, v} R} {x₁ x₂ y : P}
     (h₁ : P.IsDefined x₁ y) (h₂ : P.IsDefined x₂ y) : P.IsDefined (x₁ + x₂) y := by
   rw [isDefined_def, TensorProduct.add_tmul]; exact P.domain.add_mem h₁ h₂
+
 theorem isDefined_add_right {P : PartialAlgebra.{u, v} R} {x y₁ y₂ : P}
     (h₁ : P.IsDefined x y₁) (h₂ : P.IsDefined x y₂) : P.IsDefined x (y₁ + y₂) := by
   rw [isDefined_def, TensorProduct.tmul_add]; exact P.domain.add_mem h₁ h₂
+
 theorem isDefined_smul_left {P : PartialAlgebra.{u, v} R} (r : R) {x y : P}
     (h : P.IsDefined x y) : P.IsDefined (r • x) y := by
   rw [isDefined_def, ← TensorProduct.smul_tmul']; exact P.domain.smul_mem r h
+
 theorem isDefined_smul_right {P : PartialAlgebra.{u, v} R} (r : R) {x y : P}
     (h : P.IsDefined x y) : P.IsDefined x (r • y) := by
   rw [isDefined_def, TensorProduct.tmul_smul]; exact P.domain.smul_mem r h
+
 theorem isDefined_neg_left {P : PartialAlgebra.{u, v} R} {x y : P}
     (h : P.IsDefined x y) : P.IsDefined (-x) y := by
   rw [isDefined_def, TensorProduct.neg_tmul]; exact P.domain.neg_mem h
+
 theorem isDefined_neg_right {P : PartialAlgebra.{u, v} R} {x y : P}
     (h : P.IsDefined x y) : P.IsDefined x (-y) := by
   rw [isDefined_def, TensorProduct.tmul_neg]; exact P.domain.neg_mem h
@@ -166,26 +174,31 @@ theorem pmul_add_left (x₁ x₂ y : P) (h₁ : P.IsDefined x₁ y) (h₂ : P.Is
     P.pmul (x₁ + x₂) y h = P.pmul x₁ y h₁ + P.pmul x₂ y h₂ := by
   rw [pmul_def, show (⟨(x₁ + x₂) ⊗ₜ[R] y, h⟩ : P.domain) = ⟨x₁ ⊗ₜ[R] y, h₁⟩ + ⟨x₂ ⊗ₜ[R] y, h₂⟩ from
     Subtype.ext (TensorProduct.add_tmul x₁ x₂ y), map_add, pmul_def, pmul_def]
+
 theorem pmul_add_right (x y₁ y₂ : P) (h₁ : P.IsDefined x y₁) (h₂ : P.IsDefined x y₂)
     (h : P.IsDefined x (y₁ + y₂) := isDefined_add_right h₁ h₂) :
     P.pmul x (y₁ + y₂) h = P.pmul x y₁ h₁ + P.pmul x y₂ h₂ := by
   rw [pmul_def, show (⟨x ⊗ₜ[R] (y₁ + y₂), h⟩ : P.domain) = ⟨x ⊗ₜ[R] y₁, h₁⟩ + ⟨x ⊗ₜ[R] y₂, h₂⟩ from
     Subtype.ext (TensorProduct.tmul_add x y₁ y₂), map_add, pmul_def, pmul_def]
+
 theorem pmul_smul_left (r : R) (x y : P) (h : P.IsDefined x y)
     (hr : P.IsDefined (r • x) y := isDefined_smul_left r h) :
     P.pmul (r • x) y hr = r • P.pmul x y h := by
   rw [pmul_def, show (⟨(r • x) ⊗ₜ[R] y, hr⟩ : P.domain) = r • ⟨x ⊗ₜ[R] y, h⟩ from
     Subtype.ext (TensorProduct.smul_tmul' r x y).symm, map_smul, pmul_def]
+
 theorem pmul_smul_right (r : R) (x y : P) (h : P.IsDefined x y)
     (hr : P.IsDefined x (r • y) := isDefined_smul_right r h) :
     P.pmul x (r • y) hr = r • P.pmul x y h := by
   rw [pmul_def, show (⟨x ⊗ₜ[R] (r • y), hr⟩ : P.domain) = r • ⟨x ⊗ₜ[R] y, h⟩ from
     Subtype.ext (TensorProduct.tmul_smul r x y), map_smul, pmul_def]
+
 theorem pmul_neg_left (x y : P) (h : P.IsDefined x y)
     (hn : P.IsDefined (-x) y := isDefined_neg_left h) :
     P.pmul (-x) y hn = -P.pmul x y h := by
   rw [pmul_def, show (⟨(-x) ⊗ₜ[R] y, hn⟩ : P.domain) = -⟨x ⊗ₜ[R] y, h⟩ from
     Subtype.ext (TensorProduct.neg_tmul x y), map_neg, pmul_def]
+
 theorem pmul_neg_right (x y : P) (h : P.IsDefined x y)
     (hn : P.IsDefined x (-y) := isDefined_neg_right h) :
     P.pmul x (-y) hn = -P.pmul x y h := by
@@ -347,6 +360,7 @@ def comp (g : PartialAlgHom Q S) (f : PartialAlgHom P Q) : PartialAlgHom P S whe
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := by rfl
 
 @[simp] theorem comp_id (f : PartialAlgHom P Q) : f.comp (PartialAlgHom.id P) = f := by ext; rfl
+
 @[simp] theorem id_comp (f : PartialAlgHom P Q) : (PartialAlgHom.id Q).comp f = f := by ext; rfl
 
 theorem comp_assoc {T : PartialAlgebra.{u, w'} R} (h : PartialAlgHom S T) (g : PartialAlgHom Q S)
@@ -365,9 +379,12 @@ instance : Zero (PartialAlgHom P Q) where
         rw [h0, map_zero, LinearMap.zero_apply] }
 
 @[simp, grind =] theorem zero_apply (x : P) : (0 : PartialAlgHom P Q) x = 0 := rfl
+
 @[simp] theorem toLinearMap_zero : (0 : PartialAlgHom P Q).toLinearMap = 0 := rfl
+
 @[simp] theorem comp_zero (g : PartialAlgHom Q S) : g.comp (0 : PartialAlgHom P Q) = 0 := by
   ext; simp
+
 @[simp] theorem zero_comp (f : PartialAlgHom P Q) : (0 : PartialAlgHom Q S).comp f = 0 := by
   ext; simp
 

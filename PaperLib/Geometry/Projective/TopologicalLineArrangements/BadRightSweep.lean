@@ -276,7 +276,9 @@ private def wireR : SweepStrand P.D → Fin P.n
   | .botC => P.w2
 
 @[simp] private lemma wireR_topA : P.wireR .topA = P.wn2 := by rfl
+
 @[simp] private lemma wireR_mid (d : P.D) : P.wireR (.mid d) = d.1 := by rfl
+
 @[simp] private lemma wireR_botC : P.wireR .botC = P.w2 := by rfl
 
 private lemma wireR_bounds (x : SweepStrand P.D) :
@@ -318,6 +320,7 @@ private def t0R (x : SweepStrand P.D) : Fin P.S.W.numEvents :=
 private def angR (x : SweepStrand P.D) : ℝ := P.R.C.angle (P.S.eSort (P.wireR x))
 
 private lemma t0R_topA : P.t0R .topA = P.tMin := P.ht_min_eqn2.symm
+
 private lemma t0R_botC : P.t0R .botC = P.tMax := P.ht_max_eq2.symm
 
 private lemma t0R_lt_iff {x₁ x₂ : SweepStrand P.D} :

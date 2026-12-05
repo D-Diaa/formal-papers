@@ -44,54 +44,71 @@ even, convex on `ℝ`, vanishes solely at `0`, satisfies `Φ(t) / t → 0` as `t
 def IsNFunction (Φ : ℝ → ℝ) : Prop :=
   Function.Even Φ ∧ ConvexOn ℝ univ Φ ∧ (∀ t : ℝ, Φ t = 0 ↔ t = 0) ∧
     Tendsto (fun t ↦ Φ t / t) (𝓝[>] 0) (𝓝 0) ∧ Tendsto (fun t ↦ Φ t / t) atTop atTop
+
 @[simp, grind =] theorem isNFunction_iff {Φ : ℝ → ℝ} : IsNFunction Φ ↔
     Function.Even Φ ∧ ConvexOn ℝ univ Φ ∧ (∀ t : ℝ, Φ t = 0 ↔ t = 0) ∧
       Tendsto (fun t ↦ Φ t / t) (𝓝[>] 0) (𝓝 0) ∧ Tendsto (fun t ↦ Φ t / t) atTop atTop := Iff.rfl
+
 theorem IsNFunction.even {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : Function.Even Φ := hΦ.1
+
 theorem IsNFunction.map_neg {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (t : ℝ) : Φ (-t) = Φ t := hΦ.1 t
+
 theorem IsNFunction.abs {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (t : ℝ) : Φ |t| = Φ t :=
   (le_or_gt 0 t).elim (fun h ↦ by rw [abs_of_nonneg h]) (fun h ↦ by rw [abs_of_neg h, hΦ.map_neg])
+
 theorem IsNFunction.convexOn {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : ConvexOn ℝ univ Φ := hΦ.2.1
+
 theorem IsNFunction.eq_zero_iff {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {t : ℝ} : Φ t = 0 ↔ t = 0 :=
   hΦ.2.2.1 t
+
 theorem IsNFunction.map_zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : Φ 0 = 0 := hΦ.eq_zero_iff.2 rfl
+
 theorem IsNFunction.tendsto_div_nhdsWithin_zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     Tendsto (fun t ↦ Φ t / t) (𝓝[>] 0) (𝓝 0) := hΦ.2.2.2.1
+
 theorem IsNFunction.tendsto_div_atTop {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     Tendsto (fun t ↦ Φ t / t) atTop atTop := hΦ.2.2.2.2
+
 /-- Every $N$-function is nonnegative on `ℝ`. -/
 theorem IsNFunction.nonneg {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (t : ℝ) : 0 ≤ Φ t := by
   have hc := hΦ.convexOn.2 (mem_univ t) (mem_univ (-t))
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
   simp only [smul_eq_mul, hΦ.map_neg] at hc
   rw [show (1 / 2 : ℝ) * t + 1 / 2 * -t = 0 by ring, hΦ.map_zero] at hc; linarith
+
 /-- Every $N$-function is strictly positive at every nonzero real number. -/
 theorem IsNFunction.pos_of_ne_zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {t : ℝ} (ht : t ≠ 0) :
     0 < Φ t := lt_of_le_of_ne (hΦ.nonneg t) (Ne.symm (mt hΦ.eq_zero_iff.1 ht))
+
 /-- Convex star-shaped secant inequality: `Φ a ≤ (a / b) * Φ b` for `0 ≤ a ≤ b` and `0 < b`. -/
 theorem IsNFunction.le_div_mul_of_le {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : 0 < b) : Φ a ≤ a / b * Φ b := by
   have hc := hΦ.convexOn.2 (mem_univ (0 : ℝ)) (mem_univ b)
     (sub_nonneg.2 ((div_le_one hb).2 hab)) (div_nonneg ha hb.le) (sub_add_cancel 1 (a / b))
   simpa [smul_eq_mul, hΦ.map_zero, div_mul_cancel₀ _ hb.ne'] using hc
+
 /-- Every $N$-function is strictly increasing on `[0, ∞)`. -/
 theorem IsNFunction.strictMonoOn_Ici {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     StrictMonoOn Φ (Ici 0) := fun a ha b _ hab ↦ by
   have hb := lt_of_le_of_lt ha hab
   exact (hΦ.le_div_mul_of_le ha hab.le hb).trans_lt
     (by simpa using mul_lt_mul_of_pos_right ((div_lt_one hb).2 hab) (hΦ.pos_of_ne_zero hb.ne'))
+
 /-- Every $N$-function is continuous on `ℝ`. -/
 @[fun_prop] theorem IsNFunction.continuous {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : Continuous Φ :=
   continuousOn_univ.1 (hΦ.convexOn.continuousOn isOpen_univ)
+
 /-- Coercivity: every $N$-function tends to `+∞` at `+∞`. -/
 theorem IsNFunction.tendsto_atTop {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : Tendsto Φ atTop atTop :=
   tendsto_atTop_mono' atTop
     ((eventually_ge_atTop (1 : ℝ)).mono fun t ht ↦ div_le_self (hΦ.nonneg t) ht)
     hΦ.tendsto_div_atTop
+
 /-- Every $N$-function maps `[0, ∞)` surjectively onto `[0, ∞)`. -/
 theorem IsNFunction.surjOn_Ici {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : SurjOn Φ (Ici 0) (Ici 0) := by
   have h := intermediate_value_Ici (a := (0 : ℝ)) hΦ.continuous.continuousOn hΦ.tendsto_atTop
   rwa [hΦ.map_zero] at h
+
 /-- **Young-type secant inequality**: `(Φ a / a) * t ≤ Φ a + Φ t` for `a > 0` and all `t : ℝ`. -/
 theorem IsNFunction.secant_mul_le_add {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {a t : ℝ} (ha : 0 < a) :
     Φ a / a * t ≤ Φ a + Φ t := by
@@ -107,24 +124,30 @@ theorem IsNFunction.secant_mul_le_add {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) 
 /-- The inverse of `Φ : ℝ → ℝ` on `[0, ∞)`, extended by `0` on `(-∞, 0]`. -/
 def nFunctionInv (Φ : ℝ → ℝ) (s : ℝ) : ℝ :=
   if 0 < s then sSup {t : ℝ | 0 ≤ t ∧ Φ t ≤ s} else 0
+
 theorem nFunctionInv_def (Φ : ℝ → ℝ) (s : ℝ) :
     nFunctionInv Φ s = if 0 < s then sSup {t : ℝ | 0 ≤ t ∧ Φ t ≤ s} else 0 := (rfl)
+
 /-- For `s ≤ 0`, `nFunctionInv Φ s = 0` unconditionally. -/
 theorem nFunctionInv_of_nonpos (Φ : ℝ → ℝ) {s : ℝ} (hs : s ≤ 0) : nFunctionInv Φ s = 0 :=
   ite_eq_right_iff.2 fun h ↦ absurd h (not_lt.2 hs)
+
 @[simp, grind =] theorem nFunctionInv_zero (Φ : ℝ → ℝ) : nFunctionInv Φ 0 = 0 :=
   nFunctionInv_of_nonpos Φ le_rfl
+
 private lemma IsNFunction.bddAbove_sublevel {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (s : ℝ) :
     BddAbove {t : ℝ | 0 ≤ t ∧ Φ t ≤ s} := by
   obtain ⟨M, hM⟩ := eventually_atTop.1 (Filter.tendsto_atTop.1 hΦ.tendsto_atTop (s + 1))
   refine ⟨max M 0, fun t ht ↦ ?_⟩; by_contra hgt; push Not at hgt
   linarith [hM t (le_trans (le_max_left M 0) hgt.le), ht.2]
+
 /-- Nonnegativity of `nFunctionInv Φ s` for any $N$-function `Φ`. -/
 theorem IsNFunction.nFunctionInv_nonneg {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (s : ℝ) :
     0 ≤ nFunctionInv Φ s := by
   rw [nFunctionInv_def]; split_ifs with hs
   · exact le_csSup (hΦ.bddAbove_sublevel s) ⟨le_rfl, by rw [hΦ.map_zero]; exact hs.le⟩
   · exact le_rfl
+
 /-- Right-inverse property: `Φ (nFunctionInv Φ s) = s` for every `s ≥ 0`. -/
 theorem IsNFunction.apply_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {s : ℝ} (hs : 0 ≤ s) :
     Φ (nFunctionInv Φ s) = s := by
@@ -135,17 +158,20 @@ theorem IsNFunction.apply_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ)
   refine le_antisymm (csSup_le ⟨t₀, ht₀, hΦt₀.le⟩ fun t ht ↦ ?_)
     (le_csSup (hΦ.bddAbove_sublevel s) ⟨ht₀, hΦt₀.le⟩)
   by_contra hgt; push Not at hgt; linarith [hΦ.strictMonoOn_Ici ht₀ ht.1 hgt, ht.2]
+
 /-- Left-inverse property: `nFunctionInv Φ (Φ t) = |t|` for every `t : ℝ`. -/
 theorem IsNFunction.nFunctionInv_apply {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (t : ℝ) :
     nFunctionInv Φ (Φ t) = |t| :=
   hΦ.strictMonoOn_Ici.injOn (hΦ.nFunctionInv_nonneg (Φ t)) (abs_nonneg t)
     (by rw [hΦ.apply_nFunctionInv (hΦ.nonneg t), hΦ.abs t])
+
 /-- Strict monotonicity of `nFunctionInv Φ` on `[0, ∞)`. -/
 theorem IsNFunction.strictMonoOn_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     StrictMonoOn (nFunctionInv Φ) (Ici 0) := fun a ha b hb hab ↦ by
   by_contra hge; push Not at hge
   have := hΦ.strictMonoOn_Ici.monotoneOn (hΦ.nFunctionInv_nonneg b) (hΦ.nFunctionInv_nonneg a) hge
   rw [hΦ.apply_nFunctionInv ha, hΦ.apply_nFunctionInv hb] at this; linarith
+
 /-- Continuity of `nFunctionInv Φ` on `[0, ∞)`. -/
 theorem IsNFunction.continuousOn_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     ContinuousOn (nFunctionInv Φ) (Ici 0) := fun s hs ↦ by
@@ -170,12 +196,14 @@ theorem IsNFunction.continuousOn_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunct
     rw [hΦ.nFunctionInv_apply, abs_of_nonneg ha0] at h1
     exact ⟨by linarith [le_max_right (0 : ℝ) (t - ε)],
       by linarith [hup hy (by linarith [min_le_right (s - Φ a) (Φ (t + ε) - s)])]⟩
+
 /-- Global continuity of `nFunctionInv Φ` on `ℝ`. -/
 @[fun_prop] theorem IsNFunction.continuous_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     Continuous (nFunctionInv Φ) := by
   rw [← continuousOn_univ, show (univ : Set ℝ) = Iic 0 ∪ Ici 0 by ext x; simp]
   exact ContinuousOn.union_of_isClosed (continuousOn_const.congr fun _ hx ↦
     nFunctionInv_of_nonpos Φ hx) hΦ.continuousOn_nFunctionInv isClosed_Iic isClosed_Ici
+
 /-- Coercivity of `nFunctionInv Φ` at `+∞`. -/
 theorem IsNFunction.tendsto_nFunctionInv_atTop {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     Tendsto (nFunctionInv Φ) atTop atTop :=
@@ -189,10 +217,13 @@ section YoungBridgeAndComplement
 
 /-- Canonical conversion of `Φ : ℝ → ℝ` into an extended Young profile `ℝ≥0 → ℝ≥0∞`. -/
 def toYoungFunction (Φ : ℝ → ℝ) (t : ℝ≥0) : ℝ≥0∞ := ENNReal.ofReal (Φ t)
+
 theorem toYoungFunction_def (Φ : ℝ → ℝ) :
     toYoungFunction Φ = fun t : ℝ≥0 ↦ ENNReal.ofReal (Φ t) := (rfl)
+
 @[simp, grind =] theorem toYoungFunction_apply (Φ : ℝ → ℝ) (t : ℝ≥0) :
     toYoungFunction Φ t = ENNReal.ofReal (Φ t) := (rfl)
+
 /-- Every real $N$-function yields an extended Young function in the sense of `OrliczSpace`. -/
 theorem IsNFunction.isYoungFunction {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     IsYoungFunction (toYoungFunction Φ) := by
@@ -206,16 +237,22 @@ theorem IsNFunction.isYoungFunction {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     rw [ENNReal.ofReal_add (mul_nonneg t₁.coe_nonneg (hΦ.nonneg a))
       (mul_nonneg t₂.coe_nonneg (hΦ.nonneg b)), ENNReal.ofReal_mul t₁.coe_nonneg,
       ENNReal.ofReal_mul t₂.coe_nonneg, ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal])
+
 /-- The real Legendre–Fenchel complementary $N$-function
 `nComplement Φ s = sSup {y : ℝ | ∃ t ≥ 0, y = t * |s| - Φ t}`. -/
 def nComplement (Φ : ℝ → ℝ) (s : ℝ) : ℝ := sSup {y : ℝ | ∃ t ≥ 0, y = t * |s| - Φ t}
+
 theorem nComplement_def (Φ : ℝ → ℝ) (s : ℝ) :
     nComplement Φ s = sSup {y : ℝ | ∃ t ≥ 0, y = t * |s| - Φ t} := (rfl)
+
 @[simp] theorem nComplement_neg (Φ : ℝ → ℝ) (s : ℝ) : nComplement Φ (-s) = nComplement Φ s := by
   simp [nComplement_def]
+
 theorem nComplement_even (Φ : ℝ → ℝ) : Function.Even (nComplement Φ) := nComplement_neg Φ
+
 @[simp] theorem nComplement_abs (Φ : ℝ → ℝ) (s : ℝ) : nComplement Φ |s| = nComplement Φ s := by
   simp [nComplement_def]
+
 private lemma IsNFunction.bddAbove_complementSet {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (s : ℝ) :
     BddAbove {y : ℝ | ∃ t ≥ 0, y = t * |s| - Φ t} := by
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (Filter.tendsto_atTop.1 hΦ.tendsto_div_atTop |s|)
@@ -228,22 +265,27 @@ private lemma IsNFunction.bddAbove_complementSet {Φ : ℝ → ℝ} (hΦ : IsNFu
     have hle : t * |s| ≤ Φ t := by
       rw [mul_comm]; exact (le_div_iff₀ ht_pos).1 (hT₀ t (le_trans (le_max_left T₀ 1) htT.le))
     exact le_trans (sub_nonpos.2 hle) (le_max_right M 0)
+
 /-- Fundamental lower bound: `t * |s| - Φ t ≤ nComplement Φ s` for `t ≥ 0`. -/
 theorem IsNFunction.sub_le_nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {t : ℝ} (ht : 0 ≤ t)
     (s : ℝ) : t * |s| - Φ t ≤ nComplement Φ s :=
   le_csSup (hΦ.bddAbove_complementSet s) ⟨t, ht, rfl⟩
+
 /-- **Young's inequality for real $N$-functions**: `|t * s| ≤ Φ t + nComplement Φ s`. -/
 theorem abs_mul_le_add_nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (t s : ℝ) :
     |t * s| ≤ Φ t + nComplement Φ s := by
   have h := hΦ.sub_le_nComplement (abs_nonneg t) s; rw [hΦ.abs t, ← abs_mul] at h; linarith
+
 /-- Nonnegativity of `nComplement Φ`. -/
 theorem IsNFunction.nComplement_nonneg {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (s : ℝ) :
     0 ≤ nComplement Φ s := by simpa [hΦ.map_zero] using hΦ.sub_le_nComplement le_rfl s
+
 /-- At `0`, `nComplement Φ 0 = 0` for any $N$-function `Φ`. -/
 theorem IsNFunction.nComplement_zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) : nComplement Φ 0 = 0 := by
   refine le_antisymm ?_ (hΦ.nComplement_nonneg 0); rw [nComplement_def]
   exact csSup_le ⟨0, 0, le_rfl, by simp [hΦ.map_zero]⟩ fun _ ⟨t, _, h⟩ ↦ by
     simpa [h] using hΦ.nonneg t
+
 /-- **The real Legendre–Fenchel complement of an $N$-function is an $N$-function.** -/
 theorem IsNFunction.nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     IsNFunction (MeasureTheory.nComplement Φ) := by
@@ -284,12 +326,14 @@ theorem IsNFunction.nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     rw [abs_of_pos hs_pos] at hsub
     have := mul_le_mul_of_nonneg_right (show B + 1 ≤ T by linarith [le_max_left B 0]) hs_pos.le
     rw [le_div_iff₀ hs_pos]; linarith [le_trans (le_max_left (Φ T) 1) hs]
+
 /-- **Secant complement estimate**: `nComplement Φ (Φ a / a) ≤ Φ a` for any `a > 0`. -/
 theorem IsNFunction.nComplement_div_le {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {a : ℝ} (ha : 0 < a) :
     MeasureTheory.nComplement Φ (Φ a / a) ≤ Φ a := by
   rw [nComplement_def]; refine csSup_le ⟨0, 0, le_rfl, by simp [hΦ.map_zero]⟩ ?_
   rintro _ ⟨t, _, rfl⟩; rw [abs_of_nonneg (div_nonneg (hΦ.nonneg a) ha.le), mul_comm]
   linarith [hΦ.secant_mul_le_add (t := t) ha]
+
 /-- **Exact bridge between real and extended Legendre–Fenchel complements**:
 `toYoungFunction (nComplement Φ) = youngComplement (toYoungFunction Φ)`. -/
 theorem toYoungFunction_nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
@@ -311,6 +355,7 @@ theorem toYoungFunction_nComplement {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
   rw [ENNReal.ofReal_sub _ (hΦ.nonneg t), ENNReal.ofReal_mul t.coe_nonneg,
     ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal, ← toYoungFunction_apply]
   exact le_iSup (fun u : ℝ≥0 ↦ (u : ℝ≥0∞) * (s : ℝ≥0∞) - toYoungFunction Φ u) t
+
 /-- **Exact bridge for the global `Δ₂` condition**: for an $N$-function `Φ`,
 `SatisfiesDelta2 (toYoungFunction Φ) ↔ ∃ K > 0, ∀ t, Φ (2 * t) ≤ K * Φ t`. -/
 theorem satisfiesDelta2_toYoungFunction_iff {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
@@ -334,26 +379,34 @@ end YoungBridgeAndComplement
 section DensityAndSimonenko
 /-- The $N$-function generated by a density `ϕ : ℝ → ℝ`: `Φ(t) = ∫ s in 0..|t|, s * ϕ s`. -/
 def nFunctionOfDensity (ϕ : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..|t|, s * ϕ s
+
 theorem nFunctionOfDensity_def (ϕ : ℝ → ℝ) (t : ℝ) :
     nFunctionOfDensity ϕ t = ∫ s in (0 : ℝ)..|t|, s * ϕ s := (rfl)
+
 @[simp, grind =] theorem nFunctionOfDensity_zero (ϕ : ℝ → ℝ) :
     nFunctionOfDensity ϕ 0 = 0 := by simp [nFunctionOfDensity_def]
+
 @[simp, grind =] theorem nFunctionOfDensity_neg (ϕ : ℝ → ℝ) (t : ℝ) :
     nFunctionOfDensity ϕ (-t) = nFunctionOfDensity ϕ t := by simp [nFunctionOfDensity_def]
+
 @[simp, grind =] theorem nFunctionOfDensity_abs (ϕ : ℝ → ℝ) (t : ℝ) :
     nFunctionOfDensity ϕ |t| = nFunctionOfDensity ϕ t := by simp [nFunctionOfDensity_def]
+
 theorem nFunctionOfDensity_of_nonneg (ϕ : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     nFunctionOfDensity ϕ t = ∫ s in (0 : ℝ)..t, s * ϕ s := by
   rw [nFunctionOfDensity_def, abs_of_nonneg ht]
+
 /-- A density `ϕ : ℝ → ℝ` generates a $C^1$ $N$-function via `t ↦ ∫ s in 0..|t|, s * ϕ s` if `ϕ`
 is continuous and strictly positive on `(0, ∞)`, `t ↦ t * ϕ t` is monotone on `(0, ∞)`,
 `t * ϕ t → 0` as `t → 0⁺`, and `t * ϕ t → +∞` as `t → +∞`. -/
 def IsNFunctionDensity (ϕ : ℝ → ℝ) : Prop :=
   ContinuousOn ϕ (Ioi 0) ∧ (∀ t > 0, 0 < ϕ t) ∧ MonotoneOn (fun t ↦ t * ϕ t) (Ioi 0) ∧
     Tendsto (fun t ↦ t * ϕ t) (𝓝[>] 0) (𝓝 0) ∧ Tendsto (fun t ↦ t * ϕ t) atTop atTop
+
 @[simp, grind =] theorem isNFunctionDensity_iff {ϕ : ℝ → ℝ} : IsNFunctionDensity ϕ ↔
     ContinuousOn ϕ (Ioi 0) ∧ (∀ t > 0, 0 < ϕ t) ∧ MonotoneOn (fun t ↦ t * ϕ t) (Ioi 0) ∧
       Tendsto (fun t ↦ t * ϕ t) (𝓝[>] 0) (𝓝 0) ∧ Tendsto (fun t ↦ t * ϕ t) atTop atTop := Iff.rfl
+
 private lemma IsNFunctionDensity.continuousOn_mul_Ici {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ) :
     ContinuousOn (fun s ↦ s * ϕ s) (Ici 0) := fun x hx ↦ by
   rcases eq_or_lt_of_le hx with rfl | hx_pos
@@ -362,15 +415,18 @@ private lemma IsNFunctionDensity.continuousOn_mul_Ici {ϕ : ℝ → ℝ} (hϕ : 
       nhdsWithin_insert, tendsto_sup]
     exact ⟨by simpa [zero_mul] using tendsto_pure_nhds (fun s ↦ s * ϕ s) 0, hϕ.2.2.2.1⟩
   · exact (continuousAt_id.mul (hϕ.1.continuousAt (Ioi_mem_nhds hx_pos))).continuousWithinAt
+
 private lemma IsNFunctionDensity.intervalIntegrable {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : IntervalIntegrable (fun s ↦ s * ϕ s) volume a b :=
   (hϕ.continuousOn_mul_Ici.mono fun _ (hx : _ ∈ uIcc a b) ↦
     le_trans (le_min ha hb) hx.1).intervalIntegrable
+
 private lemma IsNFunctionDensity.monotoneOn_mul_Ici {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ) :
     MonotoneOn (fun s ↦ s * ϕ s) (Ici 0) := fun a ha b hb hab ↦
   (eq_or_lt_of_le ha).elim (fun h ↦ (eq_or_lt_of_le hb).elim (fun h' ↦ by simp [← h, ← h'])
     (fun h' ↦ by simp only [← h, zero_mul]; exact mul_nonneg h'.le (hϕ.2.1 b h').le))
     (fun h ↦ hϕ.2.2.1 h (lt_of_lt_of_le h hab) hab)
+
 private lemma IsNFunctionDensity.sub_bounds {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ)
     {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     a * ϕ a * (b - a) ≤ nFunctionOfDensity ϕ b - nFunctionOfDensity ϕ a ∧
@@ -385,6 +441,7 @@ private lemma IsNFunctionDensity.sub_bounds {ϕ : ℝ → ℝ} (hϕ : IsNFunctio
     (integral_mono_on hab (hϕ.intervalIntegrable ha hb) intervalIntegrable_const
       fun _ hs ↦ hϕ.monotoneOn_mul_Ici (le_trans ha hs.1) hb hs.2).trans_eq
       (by rw [intervalIntegral.integral_const, smul_eq_mul]; ring)⟩
+
 /-- Fundamental Theorem of Calculus on `(0, ∞)` for `nFunctionOfDensity ϕ`. -/
 theorem IsNFunctionDensity.hasDerivAt {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ) {t : ℝ}
     (ht : 0 < t) : HasDerivAt (nFunctionOfDensity ϕ) (t * ϕ t) t :=
@@ -392,6 +449,7 @@ theorem IsNFunctionDensity.hasDerivAt {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensi
     (ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioi (continuousOn_id.mul hϕ.1) t ht)
     (continuousAt_id.mul (hϕ.1.continuousAt (Ioi_mem_nhds ht)))).congr_of_eventuallyEq
     (Eventually.mono (Ioi_mem_nhds ht) fun _ hx ↦ nFunctionOfDensity_of_nonneg ϕ hx.le)
+
 /-- Global differentiability of `nFunctionOfDensity ϕ` on `ℝ` with derivative `t * ϕ |t|`. -/
 theorem IsNFunctionDensity.hasDerivAt_all {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ) (t : ℝ) :
     HasDerivAt (nFunctionOfDensity ϕ) (t * ϕ |t|) t := by
@@ -411,6 +469,7 @@ theorem IsNFunctionDensity.hasDerivAt_all {ϕ : ℝ → ℝ} (hϕ : IsNFunctionD
       abs_mul, abs_inv] at hnn hle ⊢
     rw [← nFunctionOfDensity_abs, abs_of_nonneg hnn, inv_mul_le_iff₀ (abs_pos.2 hx)]; linarith
   · rw [abs_of_pos ht]; exact hϕ.hasDerivAt ht
+
 /-- **Every density-generated profile `nFunctionOfDensity ϕ` is an $N$-function.** -/
 theorem IsNFunctionDensity.isNFunction {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ) :
     IsNFunction (nFunctionOfDensity ϕ) := by
@@ -456,47 +515,65 @@ theorem IsNFunctionDensity.isNFunction {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDens
 /-- Two-sided **Simonenko index bounds**: `ℓ * Φ t ≤ ϕ t * t ^ 2 ≤ m * Φ t` for all `t > 0`. -/
 def HasSimonenkoBounds (ϕ Φ : ℝ → ℝ) (ℓ m : ℝ) : Prop :=
   ∀ t > 0, ℓ * Φ t ≤ ϕ t * t ^ 2 ∧ ϕ t * t ^ 2 ≤ m * Φ t
+
 @[simp, grind =] theorem hasSimonenkoBounds_iff {ϕ Φ : ℝ → ℝ} {ℓ m : ℝ} :
     HasSimonenkoBounds ϕ Φ ℓ m ↔ ∀ t > 0, ℓ * Φ t ≤ ϕ t * t ^ 2 ∧ ϕ t * t ^ 2 ≤ m * Φ t := Iff.rfl
+
 /-- Lower Simonenko scaling envelope `simonenkoLower ℓ m t = min (t ^ ℓ) (t ^ m)`. -/
 def simonenkoLower (ℓ m t : ℝ) : ℝ := min (t ^ ℓ) (t ^ m)
+
 theorem simonenkoLower_def (ℓ m t : ℝ) : simonenkoLower ℓ m t = min (t ^ ℓ) (t ^ m) := (rfl)
+
 /-- Upper Simonenko scaling envelope `simonenkoUpper ℓ m t = max (t ^ ℓ) (t ^ m)`. -/
 def simonenkoUpper (ℓ m t : ℝ) : ℝ := max (t ^ ℓ) (t ^ m)
+
 theorem simonenkoUpper_def (ℓ m t : ℝ) : simonenkoUpper ℓ m t = max (t ^ ℓ) (t ^ m) := (rfl)
+
 @[simp, grind =] theorem simonenkoLower_one (ℓ m : ℝ) : simonenkoLower ℓ m 1 = 1 := by
   simp [simonenkoLower_def]
+
 @[simp, grind =] theorem simonenkoUpper_one (ℓ m : ℝ) : simonenkoUpper ℓ m 1 = 1 := by
   simp [simonenkoUpper_def]
+
 theorem simonenkoLower_zero {ℓ m : ℝ} (hℓ : 0 < ℓ) (hm : 0 < m) : simonenkoLower ℓ m 0 = 0 := by
   simp [simonenkoLower_def, Real.zero_rpow hℓ.ne', Real.zero_rpow hm.ne']
+
 theorem simonenkoUpper_zero {ℓ m : ℝ} (hℓ : 0 < ℓ) (hm : 0 < m) : simonenkoUpper ℓ m 0 = 0 := by
   simp [simonenkoUpper_def, Real.zero_rpow hℓ.ne', Real.zero_rpow hm.ne']
+
 theorem simonenkoLower_nonneg (ℓ m : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ simonenkoLower ℓ m t :=
   le_min (Real.rpow_nonneg ht _) (Real.rpow_nonneg ht _)
+
 theorem simonenkoUpper_nonneg (ℓ m : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ simonenkoUpper ℓ m t :=
   le_max_of_le_left (Real.rpow_nonneg ht _)
+
 theorem simonenkoLower_of_le_one {ℓ m t : ℝ} (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) : simonenkoLower ℓ m t = t ^ m := (eq_or_lt_of_le ht0).elim
   (fun h ↦ by simp [← h, simonenkoLower_zero hℓ (lt_of_lt_of_le hℓ hℓm),
     Real.zero_rpow (lt_of_lt_of_le hℓ hℓm).ne'])
   (fun ht ↦ min_eq_right (Real.rpow_le_rpow_of_exponent_ge ht ht1 hℓm))
+
 theorem simonenkoUpper_of_le_one {ℓ m t : ℝ} (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) : simonenkoUpper ℓ m t = t ^ ℓ := (eq_or_lt_of_le ht0).elim
   (fun h ↦ by simp [← h, simonenkoUpper_zero hℓ (lt_of_lt_of_le hℓ hℓm), Real.zero_rpow hℓ.ne'])
   (fun ht ↦ max_eq_left (Real.rpow_le_rpow_of_exponent_ge ht ht1 hℓm))
+
 theorem simonenkoLower_of_one_le {ℓ m t : ℝ} (hℓm : ℓ ≤ m) (ht1 : 1 ≤ t) :
     simonenkoLower ℓ m t = t ^ ℓ := min_eq_left (Real.rpow_le_rpow_of_exponent_le ht1 hℓm)
+
 theorem simonenkoUpper_of_one_le {ℓ m t : ℝ} (hℓm : ℓ ≤ m) (ht1 : 1 ≤ t) :
     simonenkoUpper ℓ m t = t ^ m := max_eq_right (Real.rpow_le_rpow_of_exponent_le ht1 hℓm)
+
 /-- **Fukagai–Narukawa two-sided scaling bounds** for a general profile `Φ : ℝ → ℝ`:
 `simonenkoLower ℓ m t * Φ ρ ≤ Φ (ρ * t) ≤ simonenkoUpper ℓ m t * Φ ρ` for all `ρ, t ≥ 0`. -/
 def HasScalingBounds (Φ : ℝ → ℝ) (ℓ m : ℝ) : Prop :=
   ∀ ρ ≥ 0, ∀ t ≥ 0,
     simonenkoLower ℓ m t * Φ ρ ≤ Φ (ρ * t) ∧ Φ (ρ * t) ≤ simonenkoUpper ℓ m t * Φ ρ
+
 @[simp, grind =] theorem hasScalingBounds_iff {Φ : ℝ → ℝ} {ℓ m : ℝ} : HasScalingBounds Φ ℓ m ↔
     ∀ ρ ≥ 0, ∀ t ≥ 0,
       simonenkoLower ℓ m t * Φ ρ ≤ Φ (ρ * t) ∧ Φ (ρ * t) ≤ simonenkoUpper ℓ m t * Φ ρ := Iff.rfl
+
 private lemma IsNFunctionDensity.hasDerivAt_mul_rpow_neg {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ)
     (p : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun τ ↦ nFunctionOfDensity ϕ τ * τ ^ (-p))
@@ -505,6 +582,7 @@ private lemma IsNFunctionDensity.hasDerivAt_mul_rpow_neg {ϕ : ℝ → ℝ} (hϕ
   have hrpow : t * t ^ (-p) = t ^ (-p - 1) * t ^ 2 := by
     rw [mul_comm t, ← Real.rpow_add_one ht.ne', ← Real.rpow_two, ← Real.rpow_add ht]; ring_nf
   linear_combination -(ϕ t) * hrpow
+
 private lemma rpow_cancel_le {ρ t p A B : ℝ} (hρ : 0 < ρ) (ht : 0 < t) :
     (A * ρ ^ (-p) ≤ B * (ρ * t) ^ (-p) → t ^ p * A ≤ B) ∧
       (B * (ρ * t) ^ (-p) ≤ A * ρ ^ (-p) → B ≤ t ^ p * A) := by
@@ -517,6 +595,7 @@ private lemma rpow_cancel_le {ρ t p A B : ℝ} (hρ : 0 < ρ) (ht : 0 < t) :
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;>
   · have hm := mul_le_mul_of_nonneg_right h (Real.rpow_pos_of_pos hρt p).le
     rwa [mul_assoc A, h2, mul_assoc B, h3, mul_one, mul_comm A] at hm
+
 /-- **Fukagai–Narukawa scaling inequalities**: if `ϕ` is an $N$-function density satisfying
 `HasSimonenkoBounds ϕ (nFunctionOfDensity ϕ) ℓ m` with `0 < ℓ ≤ m`, then `nFunctionOfDensity ϕ`
 satisfies `HasScalingBounds (nFunctionOfDensity ϕ) ℓ m`. -/
@@ -554,6 +633,7 @@ theorem IsNFunctionDensity.hasScalingBounds {ϕ : ℝ → ℝ} (hϕ : IsNFunctio
     have hle := le_mul_of_one_le_right hρ_pos.le ht1.le
     exact ⟨(rpow_cancel_le hρ_pos ht_pos).1 (hmon hρ_pos hρt hle),
       (rpow_cancel_le hρ_pos ht_pos).2 (hant hρ_pos hρt hle)⟩
+
 /-- **Global `Δ₂` from scaling bounds**: any $N$-function with `HasScalingBounds Φ ℓ m`
 (`ℓ ≤ m`) satisfies `SatisfiesDelta2 (toYoungFunction Φ)` with doubling constant `2 ^ m`. -/
 theorem HasScalingBounds.satisfiesDelta2 {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ}
@@ -562,6 +642,7 @@ theorem HasScalingBounds.satisfiesDelta2 {Φ : ℝ → ℝ} (hΦ : IsNFunction �
   refine ⟨2 ^ m, Real.rpow_pos_of_pos zero_lt_two m, fun t ↦ ?_⟩
   rw [← hΦ.abs (2 * t), ← hΦ.abs t, abs_mul, abs_of_pos zero_lt_two, mul_comm 2 |t|]
   simpa [simonenkoUpper_of_one_le hℓm one_le_two] using (hsc |t| (abs_nonneg t) 2 zero_le_two).2
+
 /-- **Inverse scaling bounds** on `nFunctionInv Φ` with reciprocal exponents `(1 / m, 1 / ℓ)`. -/
 theorem HasScalingBounds.nFunctionInv_mul_bounds {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ}
     (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (hsc : HasScalingBounds Φ ℓ m) {ρ s : ℝ} (hρ : 0 ≤ ρ)
@@ -597,6 +678,7 @@ theorem HasScalingBounds.nFunctionInv_mul_bounds {Φ : ℝ → ℝ} (hΦ : IsNFu
         (Real.rpow_nonneg hs _) (Real.rpow_le_one hs hs1 hinv_m.le), hcancel hm.ne']
     · rw [simonenkoUpper_of_one_le hinv_le hs1.le,
         simonenkoLower_of_one_le hℓm (Real.one_le_rpow hs1.le hinv_ℓ.le), hcancel hℓ.ne']
+
 private lemma nComplement_mul_le_of_lower {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {p : ℝ} (hp1 : 1 < p)
     {ρ t : ℝ} (ht : 0 < t)
     (hlow : ∀ v ≥ 0, (t ^ (1 / (p - 1))) ^ p * Φ v ≤ Φ (v * t ^ (1 / (p - 1)))) :
@@ -618,6 +700,7 @@ private lemma nComplement_mul_le_of_lower {Φ : ℝ → ℝ} (hΦ : IsNFunction 
   have habs : u * |ρ * t| = t ^ (p / (p - 1)) * (v * |ρ|) := by
     rw [abs_mul, abs_of_pos ht]; linear_combination |ρ| * htu
   linarith
+
 /-- **Complementary upper scaling for `t ∈ [0, 1]`**: if `Φ` is an $N$-function with
 `HasScalingBounds Φ ℓ m`, `0 < ℓ ≤ m`, and `1 < m`, then
 `nComplement Φ (ρ * t) ≤ t ^ (m / (m - 1)) * nComplement Φ ρ` for all `ρ : ℝ` and `t ∈ [0, 1]`. -/
@@ -633,6 +716,7 @@ theorem HasScalingBounds.nComplement_mul_le {Φ : ℝ → ℝ} (hΦ : IsNFunctio
   have h := (hsc v hv _ hr_pos.le).1
   rwa [simonenkoLower_of_le_one hℓ hℓm hr_pos.le
     (Real.rpow_le_one ht_pos.le ht1 (one_div_pos.2 (sub_pos.2 hm1)).le)] at h
+
 /-- **Full complementary scaling bounds**: if `Φ` is an $N$-function with `HasScalingBounds Φ ℓ m`
 and `1 < ℓ ≤ m`, then `nComplement Φ` satisfies
 `HasScalingBounds (nComplement Φ) (m / (m - 1)) (ℓ / (ℓ - 1))`. -/
@@ -666,6 +750,7 @@ theorem HasScalingBounds.hasScalingBounds_nComplement {Φ : ℝ → ℝ} (hΦ : 
   · rw [simonenkoLower_of_one_le hconj_le ht1.le, simonenkoUpper_of_one_le hconj_le ht1.le]
     exact ⟨hinv_lower ht_pos (hsc.nComplement_mul_le hΦ hℓ hℓm hm1 (ρ * t)
       (inv_nonneg.2 ht_pos.le) (inv_le_one_of_one_le₀ ht1.le)), hup_ge1 ht1.le⟩
+
 /-- Exact attainment of `nComplement (nFunctionOfDensity ϕ)` at `u * ϕ u` for `u ≥ 0`. -/
 theorem IsNFunctionDensity.nComplement_mul_density_eq {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ)
     {u : ℝ} (hu : 0 ≤ u) :
@@ -678,12 +763,14 @@ theorem IsNFunctionDensity.nComplement_mul_density_eq {ϕ : ℝ → ℝ} (hϕ : 
   rintro _ ⟨t, ht, rfl⟩; rw [abs_of_nonneg hu_nn]
   exact (le_total u t).elim (fun h ↦ by linarith [(hϕ.sub_bounds hu h).1])
     (fun h ↦ by linarith [(hϕ.sub_bounds ht h).2])
+
 /-- Under `HasSimonenkoBounds ϕ (nFunctionOfDensity ϕ) ℓ m`, for `t > 0`,
 `nComplement (nFunctionOfDensity ϕ) (ϕ t * t) ≤ (m - 1) * nFunctionOfDensity ϕ t`. -/
 theorem IsNFunctionDensity.nComplement_mul_density_le {ϕ : ℝ → ℝ} (hϕ : IsNFunctionDensity ϕ)
     {ℓ m : ℝ} (hsim : HasSimonenkoBounds ϕ (nFunctionOfDensity ϕ) ℓ m) {t : ℝ} (ht : 0 < t) :
     nComplement (nFunctionOfDensity ϕ) (ϕ t * t) ≤ (m - 1) * nFunctionOfDensity ϕ t := by
   rw [mul_comm (ϕ t) t, hϕ.nComplement_mul_density_eq ht.le]; linarith [(hsim t ht).2]
+
 /-- **Scaled complementary derivative estimate**: for `IsNFunctionDensity ϕ`, `0 < ℓ ≤ m`, `1 < m`,
 `HasSimonenkoBounds ϕ (nFunctionOfDensity ϕ) ℓ m`, `t > 0`, and `τ ∈ [0, 1]`,
 `nComplement (nFunctionOfDensity ϕ) (τ * ϕ t * t) ≤
@@ -710,10 +797,13 @@ variable {α 𝕜 E E₁ E₂ : Type*} [MeasurableSpace α] [SeminormedAddCommGr
 /-- Real-valued Luxemburg norm `(eLuxemburgNorm (toYoungFunction Φ) f μ).toReal`. -/
 def luxemburgNorm (Φ : ℝ → ℝ) (f : α → E) (μ : Measure α) : ℝ :=
   (eLuxemburgNorm (toYoungFunction Φ) f μ).toReal
+
 theorem luxemburgNorm_def (Φ : ℝ → ℝ) (f : α → E) (μ : Measure α) :
     luxemburgNorm Φ f μ = (eLuxemburgNorm (toYoungFunction Φ) f μ).toReal := (rfl)
+
 theorem luxemburgNorm_nonneg (Φ : ℝ → ℝ) (f : α → E) (μ : Measure α) :
     0 ≤ luxemburgNorm Φ f μ := ENNReal.toReal_nonneg
+
 /-- **Triangle inequality for `luxemburgNorm`** on `MemOrlicz`. -/
 theorem luxemburgNorm_add_le {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {f g : α → E} {μ : Measure α}
     (hf : MemOrlicz (toYoungFunction Φ) f μ) (hg : MemOrlicz (toYoungFunction Φ) g μ) :
@@ -723,18 +813,21 @@ theorem luxemburgNorm_add_le {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {f g : α
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2
     ⟨hf.eLuxemburgNorm_lt_top.ne, hg.eLuxemburgNorm_lt_top.ne⟩)
     (eLuxemburgNorm_add_le hΦ.isYoungFunction hf.aestronglyMeasurable hg.aestronglyMeasurable)
+
 /-- **Scalar homogeneity for `luxemburgNorm`.** -/
 theorem luxemburgNorm_const_smul [NormedField 𝕜] [NormedSpace 𝕜 E] {Φ : ℝ → ℝ}
     (hΦ : IsNFunction Φ) (k : 𝕜) (f : α → E) (μ : Measure α) :
     luxemburgNorm Φ (k • f) μ = ‖k‖ * luxemburgNorm Φ f μ := by
   simp only [luxemburgNorm_def, eLuxemburgNorm_const_smul hΦ.isYoungFunction, ENNReal.toReal_mul,
     toReal_eNorm]
+
 /-- **Nullity characterization for `luxemburgNorm`** on `MemOrlicz` over a normed group `F`. -/
 theorem luxemburgNorm_eq_zero_iff_ae_eq_zero {F : Type*} [NormedAddCommGroup F] {Φ : ℝ → ℝ}
     (hΦ : IsNFunction Φ) {f : α → F} {μ : Measure α} (hf : MemOrlicz (toYoungFunction Φ) f μ) :
     luxemburgNorm Φ f μ = 0 ↔ f =ᵐ[μ] 0 := by
   rw [luxemburgNorm_def, ENNReal.toReal_eq_zero_iff, or_iff_left hf.eLuxemburgNorm_lt_top.ne,
     eLuxemburgNorm_eq_zero_iff_ae_eq_zero hΦ.isYoungFunction hf.aestronglyMeasurable]
+
 /-- **Bochner Orlicz–Hölder inequality**: for `f ∈ L^Φ(μ)` and `g ∈ L^{\tilde{Φ}}(μ)`,
 `∫ x, ‖f x‖ * ‖g x‖ ∂μ ≤ 2 * luxemburgNorm Φ f μ * luxemburgNorm (nComplement Φ) g μ`. -/
 theorem integral_norm_mul_le_two_mul_luxemburgNorm {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ)
@@ -751,10 +844,12 @@ theorem integral_norm_mul_le_two_mul_luxemburgNorm {Φ : ℝ → ℝ} (hΦ : IsN
   simpa [luxemburgNorm_def, ENNReal.toReal_mul] using ENNReal.toReal_mono
     (ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.ofNat_ne_top (n := 2))
       hf.eLuxemburgNorm_lt_top.ne) hg.eLuxemburgNorm_lt_top.ne) hholder
+
 private lemma aestronglyMeasurable_comp_norm_div {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {f : α → E}
     {μ : Measure α} (hf : AEStronglyMeasurable f μ) (c : ℝ) :
     AEStronglyMeasurable (fun x ↦ Φ (‖f x‖ / c)) μ :=
   (hΦ.continuous.comp (continuous_id.div_const c)).comp_aestronglyMeasurable hf.norm
+
 private lemma integrable_comp_norm_div_of_scaling {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ}
     (hℓm : ℓ ≤ m) (hsc : HasScalingBounds Φ ℓ m) {f : α → E} {μ : Measure α}
     (hf : MemOrlicz (toYoungFunction Φ) f μ) {c : ℝ} (hc : 0 < c) :
@@ -768,6 +863,7 @@ private lemma integrable_comp_norm_div_of_scaling {Φ : ℝ → ℝ} (hΦ : IsNF
   rw [lintegral_congr fun x ↦ (by rw [toYoungFunction_apply, NNReal.coe_div, coe_nnNorm]; rfl :
     ENNReal.ofReal (Φ (‖f x‖ / c)) = toYoungFunction Φ (‖f x‖₊ / cnn))]
   exact hlt.ne
+
 /-- **Unit modular attainment**: under `HasScalingBounds Φ ℓ m` (`ℓ ≤ m`), if
 `f ∈ L^Φ(μ)` has strictly positive Luxemburg norm `r = luxemburgNorm Φ f μ > 0`, then
 `∫ x, Φ (‖f x‖ / r) ∂μ = 1`. -/
@@ -825,6 +921,7 @@ theorem integral_div_luxemburgNorm_eq_one {Φ : ℝ → ℝ} (hΦ : IsNFunction 
   have hr_le : r ≤ cSeq n := by
     have h := ENNReal.toReal_mono ENNReal.coe_ne_top hle_c; rwa [ENNReal.coe_toReal] at h
   linarith [(hc_half n).2]
+
 private lemma modular_bounds_pos {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ} (hℓm : ℓ ≤ m)
     (hsc : HasScalingBounds Φ ℓ m) {f : α → E} {μ : Measure α}
     (hf : MemOrlicz (toYoungFunction Φ) f μ) (hr : 0 < luxemburgNorm Φ f μ) :
@@ -843,6 +940,7 @@ private lemma modular_bounds_pos {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ 
     (integral_mono hint1 (hintr.const_mul _) fun x ↦ by
       have h := (hsc (‖f x‖ / r) (div_nonneg (norm_nonneg _) hr.le) r hr.le).2
       rwa [div_mul_cancel₀ _ hr.ne'] at h).trans_eq (by rw [integral_const_mul, h1, mul_one])⟩
+
 /-- **Modular–norm lower comparison**: under `HasScalingBounds Φ ℓ m` (`0 < ℓ ≤ m`), for every
 `f ∈ L^Φ(μ)`, `simonenkoLower ℓ m (luxemburgNorm Φ f μ) ≤ ∫ x, Φ ‖f x‖ ∂μ`. -/
 theorem simonenkoLower_luxemburgNorm_le_integral {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ}
@@ -853,6 +951,7 @@ theorem simonenkoLower_luxemburgNorm_le_integral {Φ : ℝ → ℝ} (hΦ : IsNFu
     (fun hr0 ↦ by rw [← hr0, simonenkoLower_zero hℓ (lt_of_lt_of_le hℓ hℓm)]
                   exact integral_nonneg fun _ ↦ hΦ.nonneg _)
     (fun hr ↦ (modular_bounds_pos hΦ hℓm hsc hf hr).1)
+
 /-- **Modular–norm upper comparison**: under `HasScalingBounds Φ ℓ m` (`0 < ℓ ≤ m`), for every
 `f ∈ L^Φ(μ)`, `∫ x, Φ ‖f x‖ ∂μ ≤ simonenkoUpper ℓ m (luxemburgNorm Φ f μ)`. -/
 theorem integral_le_simonenkoUpper_luxemburgNorm {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {ℓ m : ℝ}
@@ -884,6 +983,7 @@ theorem nFunctionOfDensity_rpow_sub_two {p : ℝ} (hp : 1 < p) (t : ℝ) :
       (fun h ↦ by rw [mul_comm, ← Real.rpow_add_one h.ne']; ring_nf),
     integral_rpow (Or.inl (by linarith : -1 < p - 1))]
   simp [Real.zero_rpow (by linarith : p ≠ 0), sub_add_cancel]
+
 /-- **Positive density witness**: for `p > 1`, `ϕ(t) = t ^ (p - 2)` satisfies
 `IsNFunctionDensity`. -/
 theorem isNFunctionDensity_rpow_sub_two {p : ℝ} (hp : 1 < p) :
@@ -899,11 +999,13 @@ theorem isNFunctionDensity_rpow_sub_two {p : ℝ} (hp : 1 < p) :
          (Or.inr hp1.le)).tendsto.mono_left nhdsWithin_le_nhds,
     by rw [tendsto_congr' ((eventually_gt_atTop (0 : ℝ)).mono fun _ ht ↦ hrpow ht)]
        exact tendsto_rpow_atTop hp1⟩
+
 /-- **Positive $N$-function witness**: for `p > 1`, `t ↦ |t| ^ p / p` is an $N$-function. -/
 theorem isNFunction_rpow_div {p : ℝ} (hp : 1 < p) : IsNFunction (fun t : ℝ ↦ |t| ^ p / p) := by
   rw [show (fun t : ℝ ↦ |t| ^ p / p) = nFunctionOfDensity (fun s : ℝ ↦ s ^ (p - 2)) from
     funext fun t ↦ (nFunctionOfDensity_rpow_sub_two hp t).symm]
   exact (isNFunctionDensity_rpow_sub_two hp).isNFunction
+
 /-- **Sharp Simonenko bounds witness**: `ϕ(t) = t ^ (p - 2)` and `Φ(t) = |t| ^ p / p` satisfy
 `HasSimonenkoBounds` with sharp indices `ℓ = m = p`. -/
 theorem hasSimonenkoBounds_rpow_sub_two {p : ℝ} (hp : 1 < p) :
@@ -911,22 +1013,28 @@ theorem hasSimonenkoBounds_rpow_sub_two {p : ℝ} (hp : 1 < p) :
       (nFunctionOfDensity (fun s : ℝ ↦ s ^ (p - 2))) p p := fun t ht ↦ by
   rw [nFunctionOfDensity_rpow_sub_two hp t, abs_of_pos ht, mul_div_cancel₀ _ (by linarith : p ≠ 0),
     ← Real.rpow_two, ← Real.rpow_add ht, sub_add_cancel]; exact ⟨le_rfl, le_rfl⟩
+
 /-- **Negative witness**: the identically zero function is not an $N$-function. -/
 theorem not_isNFunction_zero : ¬ IsNFunction (fun _ : ℝ ↦ (0 : ℝ)) := fun h ↦
   one_ne_zero (h.eq_zero_iff.1 rfl)
+
 /-- **Negative witness**: `abs : ℝ → ℝ` fails superlinearity at `0` and `+∞`. -/
 theorem not_isNFunction_abs : ¬ IsNFunction (abs : ℝ → ℝ) := fun h ↦
   one_ne_zero (tendsto_nhds_unique tendsto_const_nhds
     (h.tendsto_div_nhdsWithin_zero.congr' (eventually_nhdsWithin_of_forall fun t ht ↦ by
       rw [abs_of_pos ht, div_self (ne_of_gt ht)])))
+
 /-- Positive non-vacuity witness for `MeasureTheory.IsNFunction`. -/
 theorem exists_isNFunction : ∃ Φ : ℝ → ℝ, IsNFunction Φ :=
   ⟨fun t ↦ |t| ^ (2 : ℝ) / 2, isNFunction_rpow_div one_lt_two⟩
+
 /-- Negative non-tautology witness for `MeasureTheory.IsNFunction`. -/
 theorem exists_not_isNFunction : ∃ Φ : ℝ → ℝ, ¬ IsNFunction Φ := ⟨abs, not_isNFunction_abs⟩
+
 /-- Negative witness: the identically zero density fails `IsNFunctionDensity`. -/
 theorem not_isNFunctionDensity_zero : ¬ IsNFunctionDensity (fun _ : ℝ ↦ (0 : ℝ)) := fun h ↦
   lt_irrefl 0 (h.2.1 1 zero_lt_one)
+
 /-- Negative witness: `HasSimonenkoBounds` is not tautological (`p = 2` fails `[3, 4]`). -/
 theorem not_hasSimonenkoBounds_rpow_two :
     ¬ HasSimonenkoBounds (fun t : ℝ ↦ t ^ ((2 : ℝ) - 2))

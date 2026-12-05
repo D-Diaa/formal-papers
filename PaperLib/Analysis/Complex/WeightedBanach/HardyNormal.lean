@@ -198,9 +198,13 @@ theorem continuousOn (f : UnitDiscHardySpace p) : ContinuousOn f (ball (0 : ℂ)
   f.differentiableOn.continuousOn
 
 instance instZero : Zero (UnitDiscHardySpace p) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (UnitDiscHardySpace p) := ⟨fun f g ↦ ⟨f.toPolydisc + g.toPolydisc⟩⟩
+
 instance instNeg : Neg (UnitDiscHardySpace p) := ⟨fun f ↦ ⟨-f.toPolydisc⟩⟩
+
 instance instSMulComplex : SMul ℂ (UnitDiscHardySpace p) := ⟨fun c f ↦ ⟨c • f.toPolydisc⟩⟩
+
 instance instSMulReal : SMul ℝ (UnitDiscHardySpace p) := ⟨fun r f ↦ ⟨r • f.toPolydisc⟩⟩
 
 @[simp, grind =]

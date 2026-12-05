@@ -65,17 +65,25 @@ variable {V W : Type*}
   | .imp φ ψ => propSize φ + propSize ψ + 1
 
 @[simp] theorem propSize_atom (v : V) : propSize (Proposition.atom v) = 1 := rfl
+
 @[simp] theorem propSize_falsum : propSize (Proposition.falsum : Proposition V) = 1 := rfl
+
 @[simp] theorem propSize_bot : propSize (⊥ : Proposition V) = 1 := rfl
+
 @[simp] theorem propSize_and (φ ψ : Proposition V) :
     propSize (Proposition.and φ ψ) = propSize φ + propSize ψ + 1 := rfl
+
 @[simp] theorem propSize_or (φ ψ : Proposition V) :
     propSize (Proposition.or φ ψ) = propSize φ + propSize ψ + 1 := rfl
+
 @[simp] theorem propSize_imp (φ ψ : Proposition V) :
     propSize (Proposition.imp φ ψ) = propSize φ + propSize ψ + 1 := rfl
+
 @[simp] theorem propSize_neg (φ : Proposition V) :
     propSize (Proposition.neg φ) = propSize φ + 2 := rfl
+
 theorem propSize_verum : propSize (Proposition.verum : Proposition V) = 3 := rfl
+
 @[simp] theorem propSize_top : propSize (⊤ : Proposition V) = 3 := rfl
 
 /-- Every propositional formula has size at least `1`. -/
@@ -91,16 +99,23 @@ theorem one_le_propSize (φ : Proposition V) : 1 ≤ propSize φ := by
   | .imp φ ψ => propVars φ ++ propVars ψ
 
 @[simp] theorem propVars_atom (v : V) : propVars (Proposition.atom v) = [v] := rfl
+
 @[simp] theorem propVars_falsum : propVars (Proposition.falsum : Proposition V) = [] := rfl
+
 @[simp] theorem propVars_bot : propVars (⊥ : Proposition V) = [] := rfl
+
 @[simp] theorem propVars_and (φ ψ : Proposition V) :
     propVars (Proposition.and φ ψ) = propVars φ ++ propVars ψ := rfl
+
 @[simp] theorem propVars_or (φ ψ : Proposition V) :
     propVars (Proposition.or φ ψ) = propVars φ ++ propVars ψ := rfl
+
 @[simp] theorem propVars_imp (φ ψ : Proposition V) :
     propVars (Proposition.imp φ ψ) = propVars φ ++ propVars ψ := rfl
+
 theorem propVars_neg (φ : Proposition V) :
     propVars (Proposition.neg φ) = propVars φ := by simp [propVars]
+
 @[simp] theorem propVars_top : propVars (⊤ : Proposition V) = [] := rfl
 
 /-- Boolean evaluation of `Proposition.neg` under `σ : V → Bool`. -/
@@ -340,7 +355,9 @@ theorem substVar_eq_self_of_not_mem [DecidableEq V] {a : V} {φ : Proposition V}
   | φ :: ψ :: rest => Proposition.and φ (bigAnd (ψ :: rest))
 
 @[simp] theorem bigAnd_nil : (bigAnd [] : Proposition V) = ⊤ := rfl
+
 @[simp] theorem bigAnd_singleton (φ : Proposition V) : bigAnd [φ] = φ := rfl
+
 @[simp] theorem bigAnd_cons_cons (φ ψ : Proposition V) (rest : List (Proposition V)) :
     bigAnd (φ :: ψ :: rest) = Proposition.and φ (bigAnd (ψ :: rest)) := rfl
 
@@ -351,7 +368,9 @@ theorem substVar_eq_self_of_not_mem [DecidableEq V] {a : V} {φ : Proposition V}
   | φ :: ψ :: rest => Proposition.or φ (bigOr (ψ :: rest))
 
 @[simp] theorem bigOr_nil : (bigOr [] : Proposition V) = ⊥ := rfl
+
 @[simp] theorem bigOr_singleton (φ : Proposition V) : bigOr [φ] = φ := rfl
+
 @[simp] theorem bigOr_cons_cons (φ ψ : Proposition V) (rest : List (Proposition V)) :
     bigOr (φ :: ψ :: rest) = Proposition.or φ (bigOr (ψ :: rest)) := rfl
 
@@ -431,6 +450,7 @@ theorem mem_propVars_bigOr_iff {L : List (Proposition V)} {v : V} :
   | φ :: rest => Proposition.or (snocOr rest) φ
 
 @[simp] theorem snocOr_nil : (snocOr [] : Proposition V) = ⊥ := rfl
+
 @[simp] theorem snocOr_cons (φ : Proposition V) (rest : List (Proposition V)) :
     snocOr (φ :: rest) = Proposition.or (snocOr rest) φ := rfl
 

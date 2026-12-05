@@ -440,18 +440,23 @@ lemma isKelleySeq_def (K : Set X) (f : X → ℝ) (cut : X → ι → X → ℝ)
 
 /-- Cut-set monotonicity projection for `IsKelleySeq`. -/
 theorem IsKelleySeq.monotone_cuts (hSeq : IsKelleySeq K f cut F x) : Monotone F := hSeq.1
+
 /-- Iterate-insertion projection `x k ∈ F (k + 1)` for `IsKelleySeq`. -/
 theorem IsKelleySeq.mem_cuts_succ (hSeq : IsKelleySeq K f cut F x) (k : ℕ) :
     x k ∈ F (k + 1) := hSeq.2.1 k
+
 /-- Relaxed-set feasibility projection `x k ∈ kelleyRelaxedSet K cut (F k)` for `IsKelleySeq`. -/
 theorem IsKelleySeq.mem_relaxed (hSeq : IsKelleySeq K f cut F x) (k : ℕ) :
     x k ∈ kelleyRelaxedSet K cut (F k) := hSeq.2.2.1 k
+
 /-- Base-domain membership `x k ∈ K` for every iterate of `IsKelleySeq`. -/
 theorem IsKelleySeq.mem_domain (hSeq : IsKelleySeq K f cut F x) (k : ℕ) :
     x k ∈ K := (hSeq.mem_relaxed k).1
+
 /-- Relaxed-problem optimality projection for `IsKelleySeq`. -/
 theorem IsKelleySeq.isMinOn_relaxed (hSeq : IsKelleySeq K f cut F x) (k : ℕ) :
     IsMinOn f (kelleyRelaxedSet K cut (F k)) (x k) := hSeq.2.2.2 k
+
 /-- Every earlier iterate `x m` (`m < k`) belongs to `F k` along a Kelley trajectory. -/
 theorem IsKelleySeq.mem_cuts_of_lt (hSeq : IsKelleySeq K f cut F x) {m k : ℕ} (hmk : m < k) :
     x m ∈ F k := hSeq.monotone_cuts (Nat.succ_le_of_lt hmk) (hSeq.mem_cuts_succ m)

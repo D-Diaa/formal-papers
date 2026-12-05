@@ -79,16 +79,22 @@ theorem shift_def (w : PhiWeight) :
 
 @[simp, grind =] theorem shift_terms (w : PhiWeight) :
     w.shift.terms = w.terms.map fun t ↦ (t.1 * t.2.2, t.2.1 + 1, t.2.2) := rfl
+
 @[simp, grind =] theorem shift_zero : (0 : PhiWeight).shift = 0 := rfl
+
 @[simp, grind =] theorem shift_phi (c : ℝ) (k : ℕ) (s : ℝ) :
     (phi c k s).shift = phi (c * s) (k + 1) s := rfl
+
 @[simp, grind =] theorem shift_add (w₁ w₂ : PhiWeight) :
     (w₁ + w₂).shift = w₁.shift + w₂.shift := by ext; simp [List.map_append]
+
 @[simp, grind =] theorem shift_neg (w : PhiWeight) : (-w).shift = -w.shift := by
   ext; simp [List.map_map, Function.comp_def]
+
 @[simp, grind =] theorem shift_sub (w₁ w₂ : PhiWeight) :
     (w₁ - w₂).shift = w₁.shift - w₂.shift := by
   ext; simp [List.map_append, List.map_map, Function.comp_def]
+
 @[simp, grind =] theorem shift_smul (c : ℝ) (w : PhiWeight) :
     (c • w).shift = c • w.shift := by
   ext; simp [List.map_map, Function.comp_def, mul_assoc]

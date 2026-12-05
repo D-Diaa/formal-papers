@@ -575,10 +575,14 @@ private lemma lowerSemicontinuous_sum_range {α : Type*} [TopologicalSpace α]
   | succ k ih => simpa [Finset.sum_range_succ] using ih.add (hg k)
 
 private noncomputable def kadecW (k : ℕ) : ℝ := (1 / 2 : ℝ) ^ (k + 1)
+
 private lemma kadecW_pos (k : ℕ) : 0 < kadecW k := by unfold kadecW; positivity
+
 private lemma kadecW_eq : kadecW = fun k ↦ (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by
   ext k; simp [kadecW, pow_succ']
+
 private lemma summable_kadecW : Summable kadecW := kadecW_eq ▸ summable_geometric_two.mul_left _
+
 private lemma tsum_kadecW : ∑' k, kadecW k = 1 := by
   rw [kadecW_eq, tsum_mul_left, tsum_geometric_two]; norm_num
 

@@ -40,36 +40,53 @@ namespace FiniteElement
 open MeasureTheory MvPolynomial Set Filter TopologicalSpace TauCeti TauCeti.PDE
 open scoped ENNReal Gradient InnerProductSpace NNReal Topology
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev PolySub (d k : ℕ) := Module.polyFunSubmodule (Euc d) k
+
 private abbrev fSimplex := freudenthalSimplex
+
 private abbrev cellInt (d N : ℕ) (hN : 1 ≤ N) (b : Fin d → ℤ) (π : Equiv.Perm (Fin d)) := interior
   (freudenthalSimplex d N hN b π).closedInterior
+
 /-! ### 1. Open Unit Hypercube `unitCubeOpens` and Full-Measure Simplex Interiors -/
+
 /-- The open unit hypercube $(0, 1)^d \subset \mathbb{R}^d$ bundled in `TopologicalSpace.Opens`. -/
 @[expose, reducible] def unitCubeOpens (d : ℕ) : Opens (EuclideanSpace ℝ (Fin d)) := ⟨unitCubeOpen
   d, isOpen_unitCubeOpen d⟩
+
 private abbrev CubeW1p (d : ℕ) := W1p volume (unitCubeOpens d) 2
+
 private abbrev CubeW1p0 (d : ℕ) := W1p0 volume (unitCubeOpens d) 2
+
 private abbrev CubeH10Vec (d : ℕ) := SobolevH10Vec (unitCubeOpens d)
+
 private abbrev CubeOpenLp (d : ℕ) := Lp ℝ 2 (volume.restrict (unitCubeOpen d))
+
 theorem unitCubeOpens_def (d : ℕ) : unitCubeOpens d = ⟨unitCubeOpen d, isOpen_unitCubeOpen d⟩ := rfl
+
 @[simp, grind =] theorem coe_unitCubeOpens (d : ℕ) : (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin
   d))) = unitCubeOpen d := rfl
+
 @[grind =] theorem mem_unitCubeOpens_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} : x ∈
   unitCubeOpens d ↔ x ∈ unitCubeOpen d := Iff.rfl
+
 theorem volume_unitCubeOpens_lt_top (d : ℕ) : volume (unitCubeOpens d : Set (EuclideanSpace ℝ (Fin
   d))) < ⊤ := by simp
+
 private lemma convex_closedInterior_simplex {d : ℕ} (S : Affine.Simplex ℝ (Euc d) d) : Convex ℝ
   S.closedInterior := S.convexHull_eq_closedInterior ▸ convex_convexHull ℝ (Set.range S.points)
+
 theorem interior_closedInterior_freudenthalSimplex_subset_unitCubeOpen {d N : ℕ} (hN : 1 ≤ N) {b :
   Fin d → ℤ} (hb : b ∈ cubeBaseFinset d N) (π : Equiv.Perm (Fin d)) : interior (freudenthalSimplex
   d N hN b π).closedInterior ⊆ unitCubeOpen d := (interior_mono
   (closedInterior_freudenthalSimplex_subset_unitCubeClosed hN (mem_cubeBaseFinset_iff.mp hb)
   π)).trans_eq (interior_unitCubeClosed d)
+
 private lemma ae_cell {d N : ℕ} {hN : 1 ≤ N} {b : Fin d → ℤ} (hb : b ∈ cubeBaseFinset d N) (π :
   Equiv.Perm (Fin d)) {P : Euc d → Prop} (h : ∀ᵐ x ∂volume.restrict (unitCubeOpen d), P x) : ∀ᵐ x
   ∂volume.restrict (cellInt d N hN b π), P x := ae_restrict_of_ae_restrict_of_subset
   (interior_closedInterior_freudenthalSimplex_subset_unitCubeOpen hN hb π) h
+
 theorem volume_closedInterior_diff_interior_freudenthalSimplex {d N : ℕ} (hN : 1 ≤ N) (b : Fin d →
     ℤ) (π : Equiv.Perm (Fin d)) : volume ((freudenthalSimplex d N hN b π).closedInterior \
     interior (freudenthalSimplex d N hN b π).closedInterior) = 0 := by
@@ -77,10 +94,12 @@ theorem volume_closedInterior_diff_interior_freudenthalSimplex {d N : ℕ} (hN :
   rw [show S.closedInterior \ interior S.closedInterior = frontier S.closedInterior by
     rw [frontier, S.isClosed_closedInterior.closure_eq]]
   exact (convex_closedInterior_simplex S).addHaar_frontier volume
+
 theorem volume_interior_closedInterior_freudenthalSimplex {d N : ℕ} (hN : 1 ≤ N) (b : Fin d → ℤ)
   (π : Equiv.Perm (Fin d)) : volume (interior (freudenthalSimplex d N hN b π).closedInterior) =
   volume (freudenthalSimplex d N hN b π).closedInterior := measure_interior_of_null_frontier
   ((convex_closedInterior_simplex (fSimplex d N hN b π)).addHaar_frontier volume)
+
 /-- The $d! \, N^d$ open Freudenthal simplex interiors have full measure in $(0, 1)^d$. -/
 theorem volume_unitCubeOpen_diff_biUnion_interior_freudenthalSimplex (d N : ℕ) (hN : 1 ≤ N) :
     volume (unitCubeOpen d \ ⋃ b ∈ cubeBaseFinset d N, ⋃ π : Equiv.Perm (Fin d), interior
@@ -93,18 +112,24 @@ theorem volume_unitCubeOpen_diff_biUnion_interior_freudenthalSimplex (d N : ℕ)
   obtain ⟨π, hx_cell⟩ := mem_iUnion.mp hx_b
   exact mem_iUnion₂.mpr ⟨b, hb, mem_iUnion.mpr ⟨π, hx_cell, fun hx_int ↦
     hx_not (mem_iUnion₂.mpr ⟨b, hb, mem_iUnion.mpr ⟨π, hx_int⟩⟩)⟩⟩
+
 theorem volume_interior_closedInterior_freudenthalSimplex_pos {d N : ℕ} (hN : 1 ≤ N) (b : Fin d →
   ℤ) (π : Equiv.Perm (Fin d)) : 0 < volume (interior (freudenthalSimplex d N hN b
   π).closedInterior) := isOpen_interior.measure_pos volume
   (nonempty_interior_closedInterior_freudenthalSimplex d N hN b π)
+
 /-! ### 2. Polynomial Calculus and Cellwise Uniqueness on `EuclideanSpace ℝ (Fin d)` -/
+
 private lemma inner_single_one {d : ℕ} (u : Euc d) (i : Fin d) : ⟪u, EuclideanSpace.single i (1 :
   ℝ)⟫_ℝ = u i := by simp [PiLp.inner_apply, PiLp.single_apply]
+
 private def mvPolyEvalFun {d : ℕ} (q : MvPolynomial (Fin d) ℝ) (x : Euc d) : ℝ := eval x.ofLp q
+
 private lemma gradient_mvPolyEvalFun_apply {d : ℕ} (q : MvPolynomial (Fin d) ℝ) (x : Euc d) (i :
     Fin d) : gradient (mvPolyEvalFun q) x i = mvPolyEvalFun (pderiv i q) x := by
   rw [← inner_single_one (gradient _ x) i, ← InnerProductSpace.toDual_apply_apply, toDual_gradient]
   exact fderiv_eval_euclidean_single q x i
+
 private lemma pderiv_mem_restrictTotalDegree {d k : ℕ} {q : MvPolynomial (Fin d) ℝ} (hq : q ∈
     restrictTotalDegree (Fin d) ℝ k) (i : Fin d) : pderiv i q ∈ restrictTotalDegree (Fin d) ℝ (k -
     1) := by
@@ -117,6 +142,7 @@ private lemma pderiv_mem_restrictTotalDegree {d k : ℕ} {q : MvPolynomial (Fin 
   have hsum : (m + Finsupp.single i 1).sum (fun _ e ↦ e) = m.sum (fun _ e ↦ e) + 1 := by
     rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl), Finsupp.sum_single_index rfl]
   omega
+
 /-- Every polynomial in `Module.polyFunSubmodule` is differentiable with continuous `fderiv` and
 coordinate gradients in degree $k - 1$. -/
 theorem polyFun_differentiable_and_gradient_mem {d k : ℕ} {p : EuclideanSpace ℝ (Fin d) → ℝ} (hp :
@@ -128,6 +154,7 @@ theorem polyFun_differentiable_and_gradient_mem {d k : ℕ} {p : EuclideanSpace 
   refine ⟨hdiff, hcont, fun i ↦ Module.mem_polyFunSubmodule_euclidean_iff.mpr ⟨pderiv i q,
     pderiv_mem_restrictTotalDegree hq i, fun x ↦ ?_⟩⟩
   have hp' : p = mvPolyEvalFun q := funext hpq; rw [hp', gradient_mvPolyEvalFun_apply]; rfl
+
 theorem polyFun_eq_of_ae_eq_interior_freudenthalSimplex {d N m : ℕ} (hN : 1 ≤ N) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) {p₁ p₂ : EuclideanSpace ℝ (Fin d) → ℝ} (hp₁ : p₁ ∈
     Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) m) (hp₂ : p₂ ∈ Module.polyFunSubmodule
@@ -141,83 +168,109 @@ theorem polyFun_eq_of_ae_eq_interior_freudenthalSimplex {d N m : ℕ} (hN : 1 �
     exact nonempty_interior_closedInterior_freudenthalSimplex d N hN b π
   exact sub_eq_zero.mp <| polyFunSubmodule_eq_zero_of_eqOn_zero hne (Submodule.sub_mem _ hp₁ hp₂)
     fun x hx ↦ sub_eq_zero.mpr (heq hx)
+
 /-! ### 3. Conforming Continuous Lagrange Predicates and Sobolev `W1p` / `W1p0` Lifts -/
+
 /-- Scalar conforming continuous Lagrange predicate of degree at most $k$ on $[0, 1]^d$. -/
 def IsFreudenthalCGFun (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ContinuousOn f (unitCubeClosed d) ∧ ∀ b ∈ cubeBaseFinset d N, ∀ π : Equiv.Perm (Fin d), ∃ p ∈
   Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k, Set.EqOn f p (freudenthalSimplex d N hN b
   π).closedInterior
+
 theorem isFreudenthalCGFun_def (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
   IsFreudenthalCGFun d N hN k f ↔ ContinuousOn f (unitCubeClosed d) ∧ ∀ b ∈ cubeBaseFinset d N, ∀
   π : Equiv.Perm (Fin d), ∃ p ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k, Set.EqOn f p
   (freudenthalSimplex d N hN b π).closedInterior := by rfl
+
 @[simp, grind =] theorem isFreudenthalCGFun_iff {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {f : EuclideanSpace
   ℝ (Fin d) → ℝ} : IsFreudenthalCGFun d N hN k f ↔ ContinuousOn f (unitCubeClosed d) ∧ ∀ b ∈
   cubeBaseFinset d N, ∀ π : Equiv.Perm (Fin d), ∃ p ∈ Module.polyFunSubmodule (EuclideanSpace ℝ
   (Fin d)) k, Set.EqOn f p (freudenthalSimplex d N hN b π).closedInterior := by rfl
+
 /-- Homogeneous-Dirichlet conforming continuous Lagrange predicate on $[0, 1]^d$. -/
 def IsFreudenthalCG0Fun (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   IsFreudenthalCGFun d N hN k f ∧ ∀ x ∈ unitCubeBoundary d, f x = 0
+
 theorem isFreudenthalCG0Fun_def (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
   IsFreudenthalCG0Fun d N hN k f ↔ IsFreudenthalCGFun d N hN k f ∧ ∀ x ∈ unitCubeBoundary d, f x =
   0 := by rfl
+
 @[simp, grind =] theorem isFreudenthalCG0Fun_iff {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {f :
   EuclideanSpace ℝ (Fin d) → ℝ} : IsFreudenthalCG0Fun d N hN k f ↔ IsFreudenthalCGFun d N hN k f ∧
   ∀ x ∈ unitCubeBoundary d, f x = 0 := by rfl
+
 private lemma const_mem_polyFunSubmodule (d k : ℕ) (c : ℝ) : (fun _ : Euc d ↦ c) ∈ PolySub d k :=
   Module.mem_polyFunSubmodule_euclidean_iff.mpr ⟨C c, (mem_restrictTotalDegree _ _ _).mpr
   (totalDegree_C c ▸ Nat.zero_le k), fun _ ↦ by simp⟩
+
 theorem isFreudenthalCGFun_of_mem_polyFunSubmodule {d N : ℕ} (hN : 1 ≤ N) {k : ℕ} {p :
   EuclideanSpace ℝ (Fin d) → ℝ} (hp : p ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) k) :
   IsFreudenthalCGFun d N hN k p := ⟨(polyFun_differentiable_and_gradient_mem
   hp).1.continuous.continuousOn, fun _ _ _ ↦ ⟨p, hp, Set.eqOn_refl p _⟩⟩
+
 theorem isFreudenthalCGFun_zero (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) : IsFreudenthalCGFun d N hN k 0 :=
   isFreudenthalCGFun_of_mem_polyFunSubmodule hN (Submodule.zero_mem _)
+
 theorem isFreudenthalCGFun_const (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) (c : ℝ) : IsFreudenthalCGFun d N
   hN k (fun _ ↦ c) := isFreudenthalCGFun_of_mem_polyFunSubmodule hN (const_mem_polyFunSubmodule d
   k c)
+
 theorem isFreudenthalCG0Fun_zero (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) : IsFreudenthalCG0Fun d N hN k 0 :=
   ⟨isFreudenthalCGFun_zero d N hN k, fun _ _ ↦ rfl⟩
 section PredicatesAPI
 variable {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
 theorem IsFreudenthalCGFun.continuousOn (hf : IsFreudenthalCGFun d N hN k f) : ContinuousOn f
   (unitCubeClosed d) := hf.1
+
 theorem IsFreudenthalCG0Fun.isFreudenthalCGFun (hf : IsFreudenthalCG0Fun d N hN k f) :
   IsFreudenthalCGFun d N hN k f := hf.1
+
 theorem IsFreudenthalCGFun.add (hf : IsFreudenthalCGFun d N hN k f)
     (hg : IsFreudenthalCGFun d N hN k g) : IsFreudenthalCGFun d N hN k (f + g) :=
   ⟨hf.1.add hg.1, fun b hb π ↦ let ⟨p, hp, hfp⟩ := hf.2 b hb π; let ⟨q, hq, hgq⟩ := hg.2 b hb π
     ⟨p + q, Submodule.add_mem _ hp hq, fun _ hy ↦ by simp [hfp hy, hgq hy]⟩⟩
+
 theorem IsFreudenthalCGFun.smul (c : ℝ) (hf : IsFreudenthalCGFun d N hN k f) :
     IsFreudenthalCGFun d N hN k (c • f) :=
   ⟨continuousOn_const.smul hf.1, fun b hb π ↦ let ⟨p, hp, hfp⟩ := hf.2 b hb π
     ⟨c • p, Submodule.smul_mem _ c hp, fun _ hy ↦ congrArg (c * ·) (hfp hy)⟩⟩
+
 theorem IsFreudenthalCGFun.neg (hf : IsFreudenthalCGFun d N hN k f) :
     IsFreudenthalCGFun d N hN k (-f) :=
   ⟨hf.1.neg, fun b hb π ↦ let ⟨p, hp, hfp⟩ := hf.2 b hb π
     ⟨-p, Submodule.neg_mem _ hp, fun _ hy ↦ congrArg Neg.neg (hfp hy)⟩⟩
+
 theorem IsFreudenthalCGFun.sub (hf : IsFreudenthalCGFun d N hN k f) (hg : IsFreudenthalCGFun d N
   hN k g) : IsFreudenthalCGFun d N hN k (f - g) := sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem IsFreudenthalCGFun.mono {k₂ : ℕ} (hk : k ≤ k₂) (hf : IsFreudenthalCGFun d N hN k f) :
   IsFreudenthalCGFun d N hN k₂ f := ⟨hf.1, fun b hb π ↦ let ⟨p, hp, hfp⟩ := hf.2 b hb π; ⟨p,
   Module.polyFunSubmodule_mono hk hp, hfp⟩⟩
+
 theorem IsFreudenthalCGFun.dyadic_refine (h2N : 1 ≤ 2 * N) (hf : IsFreudenthalCGFun d N hN k f) :
     IsFreudenthalCGFun d (2 * N) h2N k f :=
   ⟨hf.1, fun _ hb π ↦ let ⟨b', hb', π', hsub⟩ := exists_dyadic_parent_freudenthalSimplex hN hb π
     let ⟨p, hp, hfp⟩ := hf.2 b' hb' π'; ⟨p, hp, hfp.mono hsub⟩⟩
+
 theorem IsFreudenthalCG0Fun.add (hf : IsFreudenthalCG0Fun d N hN k f) (hg : IsFreudenthalCG0Fun d
   N hN k g) : IsFreudenthalCG0Fun d N hN k (f + g) := ⟨hf.1.add hg.1, fun x hx ↦ by simp [hf.2 x
   hx, hg.2 x hx]⟩
+
 theorem IsFreudenthalCG0Fun.smul (c : ℝ) (hf : IsFreudenthalCG0Fun d N hN k f) :
   IsFreudenthalCG0Fun d N hN k (c • f) := ⟨hf.1.smul c, fun x hx ↦ by simp [hf.2 x hx]⟩
+
 theorem IsFreudenthalCG0Fun.neg (hf : IsFreudenthalCG0Fun d N hN k f) : IsFreudenthalCG0Fun d N hN
   k (-f) := ⟨hf.1.neg, fun x hx ↦ by simp [hf.2 x hx]⟩
+
 theorem IsFreudenthalCG0Fun.sub (hf : IsFreudenthalCG0Fun d N hN k f) (hg : IsFreudenthalCG0Fun d
   N hN k g) : IsFreudenthalCG0Fun d N hN k (f - g) := sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem IsFreudenthalCG0Fun.mono {k₂ : ℕ} (hk : k ≤ k₂) (hf : IsFreudenthalCG0Fun d N hN k f) :
   IsFreudenthalCG0Fun d N hN k₂ f := ⟨hf.1.mono hk, hf.2⟩
+
 theorem IsFreudenthalCG0Fun.dyadic_refine (h2N : 1 ≤ 2 * N) (hf : IsFreudenthalCG0Fun d N hN k f)
   : IsFreudenthalCG0Fun d (2 * N) h2N k f := ⟨hf.1.dyadic_refine h2N, hf.2⟩
+
 theorem IsFreudenthalCGFun.exists_lipschitzOnWith (hf : IsFreudenthalCGFun d N hN k f) : ∃ K :
     ℝ≥0, LipschitzOnWith K f (unitCubeClosed d) := by
   classical
@@ -240,6 +293,7 @@ theorem IsFreudenthalCGFun.exists_lipschitzOnWith (hf : IsFreudenthalCGFun d N h
   obtain ⟨b, hb, hx_b⟩ := mem_iUnion₂.mp (iUnion_closedInterior_freudenthalSimplex d N hN ▸ hx)
   obtain ⟨π, hx_c⟩ := mem_iUnion.mp hx_b
   exact mem_iUnion₂.mpr ⟨(⟨b, hb⟩, π), Finset.mem_univ _, hx_c⟩
+
 private lemma exists_w1p_of_cg (hf : IsFreudenthalCGFun d N hN k f) : ∃ u : CubeW1p d, W1p.value u
     =ᵐ[volume.restrict (unitCubeOpen d)] f ∧ W1p.gradient u =ᵐ[volume.restrict (unitCubeOpen d)]
     gradient f := by
@@ -256,16 +310,21 @@ private lemma exists_w1p_of_cg (hf : IsFreudenthalCGFun d N hN k f) : ∃ u : Cu
       exact norm_fderiv_le_of_lipschitzOn ℝ ((isOpen_unitCubeOpen d).mem_nhds hx) hK_op
   exact W1p.exists_value_gradient_ae_eq_of_hasWeakFDerivOn hmem_f hmem_df
     hloc.hasWeakFDerivOn_fderiv
+
 /-- Canonical Sobolev lift in `W1p volume (unitCubeOpens d) 2` of `f`. -/
 def IsFreudenthalCGFun.toW1p (hf : IsFreudenthalCGFun d N hN k f) : W1p volume (unitCubeOpens d) 2
   := (exists_w1p_of_cg hf).choose
+
 theorem IsFreudenthalCGFun.value_toW1p_ae (hf : IsFreudenthalCGFun d N hN k f) : W1p.value
   hf.toW1p =ᵐ[volume.restrict (unitCubeOpen d)] f := (exists_w1p_of_cg hf).choose_spec.1
+
 theorem IsFreudenthalCGFun.gradient_toW1p_ae (hf : IsFreudenthalCGFun d N hN k f) : W1p.gradient
   hf.toW1p =ᵐ[volume.restrict (unitCubeOpen d)] gradient f := (exists_w1p_of_cg hf).choose_spec.2
+
 theorem IsFreudenthalCGFun.eq_toW1p_of_value_ae_eq (hf : IsFreudenthalCGFun d N hN k f) {u : W1p
   volume (unitCubeOpens d) 2} (hu : W1p.value u =ᵐ[volume.restrict (unitCubeOpen d)] f) : u =
   hf.toW1p := W1p.ext_value (Lp.ext (hu.trans hf.value_toW1p_ae.symm))
+
 private lemma gradient_toW1p_cell_ae (hf : IsFreudenthalCGFun d N hN k f) {b : Fin d → ℤ} (hb : b
     ∈ cubeBaseFinset d N) (π : Equiv.Perm (Fin d)) {p : Euc d → ℝ} (hfp : Set.EqOn f p (fSimplex d
     N hN b π).closedInterior) : W1p.gradient hf.toW1p =ᵐ[volume.restrict (cellInt d N hN b π)]
@@ -274,6 +333,7 @@ private lemma gradient_toW1p_cell_ae (hf : IsFreudenthalCGFun d N hN k f) {b : F
     ae_restrict_mem isOpen_interior.measurableSet] with x hxg hxU
   have hev := Filter.eventuallyEq_of_mem (isOpen_interior.mem_nhds hxU) (hfp.mono interior_subset)
   exact hxg.trans (congrArg (InnerProductSpace.toDual ℝ (Euc d)).symm hev.fderiv_eq)
+
 /-- Unique existence of the `W^{1,2}((0, 1)^d)` lift with cellwise weak gradient `gradient p`. -/
 theorem IsFreudenthalCGFun.existsUnique_w1p (hf : IsFreudenthalCGFun d N hN k f) : ∃! u : W1p
   volume (unitCubeOpens d) 2, W1p.value u =ᵐ[volume.restrict (unitCubeOpen d)] f ∧ ∀ b ∈
@@ -282,6 +342,7 @@ theorem IsFreudenthalCGFun.existsUnique_w1p (hf : IsFreudenthalCGFun d N hN k f)
   (freudenthalSimplex d N hN b π).closedInterior)] gradient p := ⟨hf.toW1p, ⟨hf.value_toW1p_ae,
   fun _ hb π _ hfp ↦ gradient_toW1p_cell_ae hf hb π hfp⟩, fun _ hu ↦ hf.eq_toW1p_of_value_ae_eq
   hu.1⟩
+
 theorem w1pPartialDerivL_ae_eq_gradient_cell (hf : IsFreudenthalCGFun d N hN k f) {u : W1p volume
     (unitCubeOpens d) 2} (hu : W1p.value u =ᵐ[volume.restrict (unitCubeOpen d)] f) {b : Fin d → ℤ}
     (hb : b ∈ cubeBaseFinset d N) (π : Equiv.Perm (Fin d)) {p : EuclideanSpace ℝ (Fin d) → ℝ} (hfp
@@ -293,16 +354,20 @@ theorem w1pPartialDerivL_ae_eq_gradient_cell (hf : IsFreudenthalCGFun d N hN k f
     gradient_toW1p_cell_ae hf hb π hfp] with x hx1 hx2
   exact hx1.trans ((congrArg (⟪·, EuclideanSpace.single i (1 : ℝ)⟫_ℝ) hx2).trans
     (inner_single_one (gradient p x) i))
+
 theorem IsFreudenthalCG0Fun.toW1p_mem_w1p0Submodule (hf : IsFreudenthalCG0Fun d N hN k f) :
   hf.isFreudenthalCGFun.toW1p ∈ w1p0Submodule volume (unitCubeOpens d) 2 :=
   W1p.mem_w1p0Submodule_of_continuousOn_closure (by norm_num) (isBounded_unitCubeOpen d) (by simpa
   [closure_unitCubeOpen] using hf.1.1) (by simpa [frontier_unitCubeOpen] using hf.2)
   hf.1.value_toW1p_ae
+
 /-- Canonical zero-boundary Sobolev lift in `W1p0` of a `CG_{k,0}` function `f`. -/
 def IsFreudenthalCG0Fun.toW1p0 (hf : IsFreudenthalCG0Fun d N hN k f) :
     W1p0 volume (unitCubeOpens d) 2 := ⟨hf.isFreudenthalCGFun.toW1p, hf.toW1p_mem_w1p0Submodule⟩
+
 @[simp, grind =] theorem IsFreudenthalCG0Fun.coe_toW1p0 (hf : IsFreudenthalCG0Fun d N hN k f) :
     (hf.toW1p0 : W1p volume (unitCubeOpens d) 2) = hf.isFreudenthalCGFun.toW1p := by rfl
+
 theorem IsFreudenthalCG0Fun.value_toW1p0_ae (hf : IsFreudenthalCG0Fun d N hN k f) : W1p.value
   (hf.toW1p0 : W1p volume (unitCubeOpens d) 2) =ᵐ[volume.restrict (unitCubeOpen d)] f :=
   hf.isFreudenthalCGFun.value_toW1p_ae
@@ -310,10 +375,12 @@ end PredicatesAPI
 theorem exists_isFreudenthalCGFun_ne_zero (d N : ℕ) (hN : 1 ≤ N) (k : ℕ) : ∃ f : EuclideanSpace ℝ
   (Fin d) → ℝ, f ≠ 0 ∧ IsFreudenthalCGFun d N hN k f := ⟨fun _ ↦ 1, fun h ↦ one_ne_zero (congrFun
   h 0), isFreudenthalCGFun_const d N hN k 1⟩
+
 theorem exists_not_isFreudenthalCG0Fun {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (k : ℕ) : ∃ f :
   EuclideanSpace ℝ (Fin d) → ℝ, IsFreudenthalCGFun d N hN k f ∧ ¬ IsFreudenthalCG0Fun d N hN k f :=
   ⟨fun _ ↦ 1, isFreudenthalCGFun_const d N hN k 1, fun h ↦ one_ne_zero (h.2 0 ⟨fun _ ↦ ⟨le_rfl,
   zero_le_one⟩, fun ho ↦ (ho ⟨0, hd⟩).1.false⟩)⟩
+
 theorem exists_not_isFreudenthalCGFun {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (k : ℕ) : ∃ f :
     EuclideanSpace ℝ (Fin d) → ℝ, ¬ IsFreudenthalCGFun d N hN k f := by
   let g : Euc d → ℝ := Set.indicator {0} (fun _ ↦ (1 : ℝ)); refine ⟨g, fun hg ↦ ?_⟩
@@ -342,6 +409,7 @@ def freudenthalScalarCGSubmodule (k : ℕ) : Submodule ℝ (W1p volume (unitCube
     ⟨f₁ + f₂, hf₁.add hf₂, (W1p.value_add_ae u₁ u₂).trans (hu₁.add hu₂)⟩
   smul_mem' := fun c {u} ⟨f, hf, hu⟩ ↦
     ⟨c • f, hf.smul c, (W1p.value_smul_ae c u).trans (hu.const_smul c)⟩
+
 /-- Zero-boundary scalar Lagrange submodule $CG_{k,0}(\mathcal{T}_N) \le W^{1,2}_0((0, 1)^d)$. -/
 def freudenthalScalarCG0Submodule (k : ℕ) : Submodule ℝ (W1p0 volume (unitCubeOpens d) 2) where
   carrier := {u | ∃ f, IsFreudenthalCG0Fun d N hN k f ∧
@@ -352,18 +420,21 @@ def freudenthalScalarCG0Submodule (k : ℕ) : Submodule ℝ (W1p0 volume (unitCu
     ⟨f₁ + f₂, hf₁.add hf₂, (W1p.value_add_ae u₁.1 u₂.1).trans (hu₁.add hu₂)⟩
   smul_mem' := fun c {u} ⟨f, hf, hu⟩ ↦
     ⟨c • f, hf.smul c, (W1p.value_smul_ae c u.1).trans (hu.const_smul c)⟩
+
 /-- Vector Lagrange submodule $[CG_k(\mathcal{T}_N)]^d \le H^1((0, 1)^d; \mathbb{R}^d)$. -/
 def freudenthalCGVecSubmodule (k : ℕ) : Submodule ℝ (SobolevH1Vec (unitCubeOpens d)) where
   carrier := {u | ∀ r : Fin d, u r ∈ freudenthalScalarCGSubmodule d N hN k}
   zero_mem' := fun _ ↦ Submodule.zero_mem _
   add_mem' := fun {_ _} hu hv r ↦ Submodule.add_mem _ (hu r) (hv r)
   smul_mem' := fun c {_} hu r ↦ Submodule.smul_mem _ c (hu r)
+
 /-- Zero-boundary vector Lagrange submodule $[CG_{k,0}(\mathcal{T}_N)]^d$. -/
 def freudenthalCG0VecSubmodule (k : ℕ) : Submodule ℝ (SobolevH10Vec (unitCubeOpens d)) where
   carrier := {u | ∀ r : Fin d, u r ∈ freudenthalScalarCG0Submodule d N hN k}
   zero_mem' := fun _ ↦ Submodule.zero_mem _
   add_mem' := fun {_ _} hu hv r ↦ Submodule.add_mem _ (hu r) (hv r)
   smul_mem' := fun c {_} hu r ↦ Submodule.smul_mem _ c (hu r)
+
 /-- Discontinuous Galerkin submodule $DG_m(\mathcal{T}_N) \le L^2((0, 1)^d)$. -/
 def freudenthalDGSubmodule (m : ℕ) : Submodule ℝ (Lp ℝ 2 (volume.restrict (unitCubeOpen d))) where
   carrier := {q | ∀ b ∈ cubeBaseFinset d N, ∀ π : Equiv.Perm (Fin d),
@@ -379,41 +450,55 @@ def freudenthalDGSubmodule (m : ℕ) : Submodule ℝ (Lp ℝ 2 (volume.restrict 
     obtain ⟨p, hp, hae⟩ := hq b hb π; refine ⟨c • p, Submodule.smul_mem _ c hp, ?_⟩
     filter_upwards [ae_cell hb π (Lp.coeFn_smul c q), hae] with x hx hxp
     rw [hx, Pi.smul_apply, hxp, Pi.smul_apply]
+
 /-- Discrete divergence-range pressure space $\mathrm{div}([CG_{k,0}(\mathcal{T}_N)]^d)$. -/
 def freudenthalDivRangeSubmodule (k : ℕ) :
     Submodule ℝ (Lp ℝ 2 (volume.restrict (unitCubeOpen d))) :=
   (freudenthalCG0VecSubmodule d N hN k).map sobolevDivH10L.toLinearMap
+
 theorem freudenthalDivRangeSubmodule_def (k : ℕ) : freudenthalDivRangeSubmodule d N hN k =
     (freudenthalCG0VecSubmodule d N hN k).map sobolevDivH10L.toLinearMap := by rfl
+
 theorem freudenthalScalarCGSubmodule_mono : Monotone (freudenthalScalarCGSubmodule d N hN) := fun
   _ _ hk _ ⟨f, hf, hv⟩ ↦ ⟨f, hf.mono hk, hv⟩
+
 theorem freudenthalScalarCG0Submodule_mono : Monotone (freudenthalScalarCG0Submodule d N hN) :=
   fun _ _ hk _ ⟨f, hf, hv⟩ ↦ ⟨f, hf.mono hk, hv⟩
+
 theorem freudenthalCGVecSubmodule_mono : Monotone (freudenthalCGVecSubmodule d N hN) := fun _ _ hk
   _ hu r ↦ freudenthalScalarCGSubmodule_mono d N hN hk (hu r)
+
 theorem freudenthalCG0VecSubmodule_mono : Monotone (freudenthalCG0VecSubmodule d N hN) := fun _ _
   hk _ hu r ↦ freudenthalScalarCG0Submodule_mono d N hN hk (hu r)
+
 theorem freudenthalDGSubmodule_mono : Monotone (freudenthalDGSubmodule d N hN) := fun _ _ hm _ hq
   b hb π ↦ let ⟨p, hp, hae⟩ := hq b hb π; ⟨p, Module.polyFunSubmodule_mono hm hp, hae⟩
+
 theorem freudenthalDivRangeSubmodule_mono : Monotone (freudenthalDivRangeSubmodule d N hN) := fun
   _ _ hk ↦ Submodule.map_mono (freudenthalCG0VecSubmodule_mono d N hN hk)
+
 theorem freudenthalScalarCGSubmodule_le_two_mul (h2N : 1 ≤ 2 * N) (k : ℕ) :
   freudenthalScalarCGSubmodule d N hN k ≤ freudenthalScalarCGSubmodule d (2 * N) h2N k := fun _
   ⟨f, hf, hv⟩ ↦ ⟨f, hf.dyadic_refine h2N, hv⟩
+
 theorem freudenthalScalarCG0Submodule_le_two_mul (h2N : 1 ≤ 2 * N) (k : ℕ) :
   freudenthalScalarCG0Submodule d N hN k ≤ freudenthalScalarCG0Submodule d (2 * N) h2N k := fun _
   ⟨f, hf, hv⟩ ↦ ⟨f, hf.dyadic_refine h2N, hv⟩
+
 theorem freudenthalCGVecSubmodule_le_two_mul (h2N : 1 ≤ 2 * N) (k : ℕ) : freudenthalCGVecSubmodule
   d N hN k ≤ freudenthalCGVecSubmodule d (2 * N) h2N k := fun _ hu r ↦
   freudenthalScalarCGSubmodule_le_two_mul d N hN h2N k (hu r)
+
 theorem freudenthalCG0VecSubmodule_le_two_mul (h2N : 1 ≤ 2 * N) (k : ℕ) :
   freudenthalCG0VecSubmodule d N hN k ≤ freudenthalCG0VecSubmodule d (2 * N) h2N k := fun _ hu r ↦
   freudenthalScalarCG0Submodule_le_two_mul d N hN h2N k (hu r)
+
 theorem freudenthalDGSubmodule_le_two_mul (h2N : 1 ≤ 2 * N) (m : ℕ) :
     freudenthalDGSubmodule d N hN m ≤ freudenthalDGSubmodule d (2 * N) h2N m :=
   fun _ hq _ hb π ↦ let ⟨b', hb', π', hsub⟩ := exists_dyadic_parent_freudenthalSimplex hN hb π
     let ⟨p, hp, hae⟩ := hq b' hb' π'
     ⟨p, hp, ae_restrict_of_ae_restrict_of_subset (interior_mono hsub) hae⟩
+
 theorem freudenthalDivRangeSubmodule_le_two_mul (h2N : 1 ≤ 2 * N) (k : ℕ) :
   freudenthalDivRangeSubmodule d N hN k ≤ freudenthalDivRangeSubmodule d (2 * N) h2N k :=
   Submodule.map_mono (freudenthalCG0VecSubmodule_le_two_mul d N hN h2N k)
@@ -423,27 +508,34 @@ variable {d N : ℕ} {hN : 1 ≤ N} {k m : ℕ}
 @[simp, grind =] theorem mem_freudenthalScalarCGSubmodule_iff {u : W1p volume (unitCubeOpens d) 2} :
   u ∈ freudenthalScalarCGSubmodule d N hN k ↔ ∃ f, IsFreudenthalCGFun d N hN k f ∧ W1p.value u
   =ᵐ[volume.restrict (unitCubeOpen d)] f := by rfl
+
 @[simp, grind =] theorem mem_freudenthalScalarCG0Submodule_iff {u : W1p0 volume (unitCubeOpens d)
   2} : u ∈ freudenthalScalarCG0Submodule d N hN k ↔ ∃ f, IsFreudenthalCG0Fun d N hN k f ∧
   W1p.value (u : W1p volume (unitCubeOpens d) 2) =ᵐ[volume.restrict (unitCubeOpen d)] f := by rfl
+
 theorem coe_mem_freudenthalScalarCGSubmodule {u : W1p0 volume (unitCubeOpens d) 2}
     (hu : u ∈ freudenthalScalarCG0Submodule d N hN k) :
     (u : W1p volume (unitCubeOpens d) 2) ∈ freudenthalScalarCGSubmodule d N hN k :=
   let ⟨f, hf, hv⟩ := hu; ⟨f, hf.isFreudenthalCGFun, hv⟩
+
 @[simp, grind =] theorem mem_freudenthalCGVecSubmodule_iff {u : SobolevH1Vec (unitCubeOpens d)} :
   u ∈ freudenthalCGVecSubmodule d N hN k ↔ ∀ r : Fin d, u r ∈ freudenthalScalarCGSubmodule d N hN
   k := by rfl
+
 @[simp, grind =] theorem mem_freudenthalCG0VecSubmodule_iff {u : SobolevH10Vec (unitCubeOpens d)} :
   u ∈ freudenthalCG0VecSubmodule d N hN k ↔ ∀ r : Fin d, u r ∈ freudenthalScalarCG0Submodule d N
   hN k := by rfl
+
 theorem sobolevH10VecInclL_mem_freudenthalCGVecSubmodule {u : SobolevH10Vec (unitCubeOpens d)} (hu
   : u ∈ freudenthalCG0VecSubmodule d N hN k) : sobolevH10VecInclL u ∈ freudenthalCGVecSubmodule d
   N hN k := fun r ↦ (sobolevH10VecInclL_apply u r).symm ▸ coe_mem_freudenthalScalarCGSubmodule (hu
   r)
+
 @[simp, grind =] theorem mem_freudenthalDGSubmodule_iff {q : Lp ℝ 2 (volume.restrict (unitCubeOpen
   d))} : q ∈ freudenthalDGSubmodule d N hN m ↔ ∀ b ∈ cubeBaseFinset d N, ∀ π : Equiv.Perm (Fin d),
   ∃ p ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin d)) m, ∀ᵐ x ∂volume.restrict (interior
   (freudenthalSimplex d N hN b π).closedInterior), q x = p x := by rfl
+
 @[simp, grind =] theorem mem_freudenthalDivRangeSubmodule_iff {q : Lp ℝ 2 (volume.restrict
   (unitCubeOpen d))} : q ∈ freudenthalDivRangeSubmodule d N hN k ↔ ∃ v ∈
   freudenthalCG0VecSubmodule d N hN k, sobolevDivH10L v = q := Submodule.mem_map
@@ -472,17 +564,20 @@ def freudenthalScalarCGRep (k : ℕ) :
     let hcu := (c • u).2.choose_spec
     eqOn_unitCubeClosed_of_ae_eq hcu.1.1 (continuousOn_const.smul hu.1.1)
       (hcu.2.symm.trans ((W1p.value_smul_ae c u.1).trans (hu.2.const_smul c))) x.2
+
 theorem freudenthalScalarCGRep_apply_of_ae_eq {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} (u :
   ↥(freudenthalScalarCGSubmodule d N hN k)) {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : ContinuousOn
   f (unitCubeClosed d)) (hae : W1p.value u.1 =ᵐ[volume.restrict (unitCubeOpen d)] f) (x :
   unitCubeClosed d) : freudenthalScalarCGRep d N hN k u x = f x.1 := eqOn_unitCubeClosed_of_ae_eq
   u.2.choose_spec.1.1 hf (u.2.choose_spec.2.symm.trans hae) x.2
+
 theorem freudenthalScalarCGRep_injective (k : ℕ) :
     Function.Injective (freudenthalScalarCGRep d N hN k) := fun u₁ u₂ h ↦
   Subtype.ext <| W1p.ext_value <| Lp.ext <| u₁.2.choose_spec.2.trans <| EventuallyEq.trans
     (by filter_upwards [ae_restrict_mem (isOpen_unitCubeOpen d).measurableSet] with x hx
         exact ContinuousMap.congr_fun h ⟨x, unitCubeOpen_subset_unitCubeClosed d hx⟩)
     u₂.2.choose_spec.2.symm
+
 /-- Canonical linear continuous representative map for vector Lagrange fields on `[0, 1]^d`. -/
 def freudenthalCGVecRep (k : ℕ) : ↥(freudenthalCGVecSubmodule d N hN k) →ₗ[ℝ]
     C(unitCubeClosed d, EuclideanSpace ℝ (Fin d)) where
@@ -494,13 +589,16 @@ def freudenthalCGVecRep (k : ℕ) : ↥(freudenthalCGVecSubmodule d N hN k) →�
     ((freudenthalScalarCGRep d N hN k).map_add ⟨u₁.1 r, u₁.2 r⟩ ⟨u₂.1 r, u₂.2 r⟩) x
   map_smul' c u := ContinuousMap.ext fun x ↦ PiLp.ext fun r ↦ ContinuousMap.congr_fun
     ((freudenthalScalarCGRep d N hN k).map_smul c ⟨u.1 r, u.2 r⟩) x
+
 @[simp, grind =] theorem freudenthalCGVecRep_apply (k : ℕ) (u : ↥(freudenthalCGVecSubmodule d N hN
     k)) (x : unitCubeClosed d) (r : Fin d) : freudenthalCGVecRep d N hN k u x r =
     freudenthalScalarCGRep d N hN k ⟨u.1 r, mem_freudenthalCGVecSubmodule_iff.mp u.2 r⟩ x := by rfl
+
 theorem freudenthalCGVecRep_injective (k : ℕ) :
     Function.Injective (freudenthalCGVecRep d N hN k) := fun u₁ u₂ h ↦
   Subtype.ext <| PiLp.ext fun r ↦ congrArg Subtype.val <| freudenthalScalarCGRep_injective d N hN k
     (by ext x; exact congrArg (fun v : Euc d ↦ v r) (ContinuousMap.congr_fun h x))
+
 private def freudenthalDGCellPolyLM (m : ℕ) : ↥(freudenthalDGSubmodule d N hN m) →ₗ[ℝ]
     (↥(cubeBaseFinset d N) × Equiv.Perm (Fin d) → ↥(PolySub d m)) where
   toFun q idx := ⟨(q.2 idx.1.1 idx.1.2 idx.2).choose, (q.2 idx.1.1 idx.1.2 idx.2).choose_spec.1⟩
@@ -518,6 +616,7 @@ private def freudenthalDGCellPolyLM (m : ℕ) : ↥(freudenthalDGSubmodule d N h
     filter_upwards [hcq.choose_spec.2, hq.choose_spec.2,
       ae_cell hb π (Lp.coeFn_smul c q.1)] with _ hyc hy hs
     exact hyc.symm.trans (hs.trans (by rw [Pi.smul_apply, hy, Pi.smul_apply]))
+
 /-- `freudenthalDGSubmodule d N hN m` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalDGSubmodule (m : ℕ) : FiniteDimensional ℝ
     ↥(freudenthalDGSubmodule d N hN m) := by
@@ -537,12 +636,14 @@ instance instFiniteDimensionalFreudenthalDGSubmodule (m : ℕ) : FiniteDimension
     (volume_unitCubeOpen_diff_biUnion_interior_freudenthalSimplex d N hN)] with x hcells hun ho
   obtain ⟨b, hb, hx_b⟩ := mem_iUnion₂.mp (by_contra fun hnot ↦ hun ⟨ho, hnot⟩)
   obtain ⟨π, hx_int⟩ := mem_iUnion.mp hx_b; exact hcells b hb π hx_int
+
 theorem value_mem_freudenthalDGSubmodule {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {u : W1p volume
     (unitCubeOpens d) 2} (hu : u ∈ freudenthalScalarCGSubmodule d N hN k) : (W1p.value u : Lp ℝ 2
     (volume.restrict (unitCubeOpen d))) ∈ freudenthalDGSubmodule d N hN k := by
   obtain ⟨f, hf, hval⟩ := hu; intro b hb π; obtain ⟨p, hp, hfp⟩ := hf.2 b hb π; refine ⟨p, hp, ?_⟩
   filter_upwards [ae_cell hb π hval, ae_restrict_mem isOpen_interior.measurableSet] with x hx hxi
   exact hx.trans (hfp (interior_subset hxi))
+
 /-- `freudenthalScalarCGSubmodule d N hN k` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalScalarCGSubmodule (k : ℕ) : FiniteDimensional ℝ
     ↥(freudenthalScalarCGSubmodule d N hN k) := Module.Finite.of_injective
@@ -553,6 +654,7 @@ instance instFiniteDimensionalFreudenthalScalarCGSubmodule (k : ℕ) : FiniteDim
        (Lp.coeFn_smul c (W1p.value u.1 : CubeOpenLp d)).symm } :
     ↥(freudenthalScalarCGSubmodule d N hN k) →ₗ[ℝ] ↥(freudenthalDGSubmodule d N hN k))
   fun _ _ h ↦ Subtype.ext (W1p.ext_value (congrArg Subtype.val h))
+
 /-- `freudenthalScalarCG0Submodule d N hN k` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalScalarCG0Submodule (k : ℕ) : FiniteDimensional ℝ
     ↥(freudenthalScalarCG0Submodule d N hN k) := Module.Finite.of_injective
@@ -561,18 +663,21 @@ instance instFiniteDimensionalFreudenthalScalarCG0Submodule (k : ℕ) : FiniteDi
     ↥(freudenthalScalarCG0Submodule d N hN k) →ₗ[ℝ] ↥(freudenthalScalarCGSubmodule d N hN k))
   fun _ _ h ↦ Subtype.ext (Subtype.ext
     (congrArg (fun x : ↥(freudenthalScalarCGSubmodule d N hN k) ↦ x.1) h))
+
 /-- `freudenthalCGVecSubmodule d N hN k` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalCGVecSubmodule (k : ℕ) : FiniteDimensional ℝ
     ↥(freudenthalCGVecSubmodule d N hN k) := Module.Finite.of_injective
   ({ toFun := fun u r ↦ ⟨u.1 r, u.2 r⟩, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     ↥(freudenthalCGVecSubmodule d N hN k) →ₗ[ℝ] Fin d → ↥(freudenthalScalarCGSubmodule d N hN k))
   fun _ _ h ↦ Subtype.ext (PiLp.ext fun r ↦ congrArg Subtype.val (congrFun h r))
+
 /-- `freudenthalCG0VecSubmodule d N hN k` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalCG0VecSubmodule (k : ℕ) : FiniteDimensional ℝ
     ↥(freudenthalCG0VecSubmodule d N hN k) := Module.Finite.of_injective
   ({ toFun := fun u r ↦ ⟨u.1 r, u.2 r⟩, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     ↥(freudenthalCG0VecSubmodule d N hN k) →ₗ[ℝ] Fin d → ↥(freudenthalScalarCG0Submodule d N hN k))
   fun _ _ h ↦ Subtype.ext (PiLp.ext fun r ↦ congrArg Subtype.val (congrFun h r))
+
 theorem sobolevDivL_mem_freudenthalDGSubmodule {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {u : SobolevH1Vec
     (unitCubeOpens d)} (hu : u ∈ freudenthalCGVecSubmodule d N hN k) : (sobolevDivL u : Lp ℝ 2
     (volume.restrict (unitCubeOpen d))) ∈ freudenthalDGSubmodule d N hN (k - 1) := by
@@ -580,16 +685,19 @@ theorem sobolevDivL_mem_freudenthalDGSubmodule {d N : ℕ} {hN : 1 ≤ N} {k : �
   obtain ⟨f, hf, hval⟩ := hu i; obtain ⟨p, hp, hfp⟩ := hf.2 b hb π
   exact ⟨fun x ↦ gradient p x i, (polyFun_differentiable_and_gradient_mem hp).2.2 i,
     w1pPartialDerivL_ae_eq_gradient_cell hf hval hb π hfp i⟩
+
 theorem sobolevDivH10L_mem_freudenthalDGSubmodule_inf_l2ZeroMean {d N : ℕ} {hN : 1 ≤ N} {k : ℕ} {v
   : SobolevH10Vec (unitCubeOpens d)} (hv : v ∈ freudenthalCG0VecSubmodule d N hN k) :
   sobolevDivH10L v ∈ freudenthalDGSubmodule d N hN (k - 1) ⊓ l2ZeroMeanSubmodule (unitCubeOpens d)
   := Submodule.mem_inf.mpr ⟨sobolevDivH10L_apply v ▸ sobolevDivL_mem_freudenthalDGSubmodule
   (sobolevH10VecInclL_mem_freudenthalCGVecSubmodule hv),
   TauCeti.PDE.sobolevDivH10L_mem_l2ZeroMeanSubmodule (isBounded_unitCubeOpen d) v⟩
+
 /-- `freudenthalDivRangeSubmodule d N hN k` lies in zero-mean $DG_{k - 1}$. -/
 theorem freudenthalDivRangeSubmodule_le (k : ℕ) : freudenthalDivRangeSubmodule d N hN k ≤
   freudenthalDGSubmodule d N hN (k - 1) ⊓ l2ZeroMeanSubmodule (unitCubeOpens d) := fun _ ⟨_, hv,
   heq⟩ ↦ heq ▸ sobolevDivH10L_mem_freudenthalDGSubmodule_inf_l2ZeroMean hv
+
 /-- `freudenthalDivRangeSubmodule d N hN k` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensionalFreudenthalDivRangeSubmodule (k : ℕ) : FiniteDimensional ℝ
   ↥(freudenthalDivRangeSubmodule d N hN k) := Module.Finite.of_injective (Submodule.inclusion
@@ -600,10 +708,12 @@ end RepsAndFinDim
 def freudenthalSubcubeBubble (d N : ℕ) (hd : 1 ≤ d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := max 0 (1
   - Finset.univ.sup' ⟨⟨0, hd⟩, Finset.mem_univ _⟩ (fun r ↦ (N : ℝ) * x r)) * max 0
   (Finset.univ.inf' ⟨⟨0, hd⟩, Finset.mem_univ _⟩ (fun r ↦ (N : ℝ) * x r))
+
 theorem freudenthalSubcubeBubble_def (d N : ℕ) (hd : 1 ≤ d) (x : EuclideanSpace ℝ (Fin d)) :
     freudenthalSubcubeBubble d N hd x = max 0 (1 - Finset.univ.sup' ⟨⟨0, hd⟩, Finset.mem_univ _⟩
       (fun r ↦ (N : ℝ) * x r)) * max 0 (Finset.univ.inf' ⟨⟨0, hd⟩, Finset.mem_univ _⟩ (fun r ↦
       (N : ℝ) * x r)) := by rfl
+
 theorem freudenthalSubcubeBubble_apply_of_mem_subcube {d N : ℕ} (hd : 1 ≤ d) {x : EuclideanSpace ℝ
     (Fin d)} (hx : ∀ r : Fin d, 0 ≤ (N : ℝ) * x r ∧ (N : ℝ) * x r ≤ 1) : freudenthalSubcubeBubble
     d N hd x = (1 - Finset.univ.sup' ⟨⟨0, hd⟩, Finset.mem_univ _⟩ (fun r ↦ (N : ℝ) * x r)) *
@@ -612,6 +722,7 @@ theorem freudenthalSubcubeBubble_apply_of_mem_subcube {d N : ℕ} (hd : 1 ≤ d)
   rw [freudenthalSubcubeBubble_def,
     max_eq_right (sub_nonneg.mpr (Finset.sup'_le hne _ fun r _ ↦ (hx r).2)),
     max_eq_right (Finset.le_inf' hne _ fun r _ ↦ (hx r).1)]
+
 theorem freudenthalSubcubeBubble_eq_zero_of_not_mem_open_subcube {d N : ℕ} (hd : 1 ≤ d) {x :
     EuclideanSpace ℝ (Fin d)} (hx : ¬ ∀ r : Fin d, 0 < (N : ℝ) * x r ∧ (N : ℝ) * x r < 1) :
     freudenthalSubcubeBubble d N hd x = 0 := by
@@ -620,8 +731,10 @@ theorem freudenthalSubcubeBubble_eq_zero_of_not_mem_open_subcube {d N : ℕ} (hd
     rw [freudenthalSubcubeBubble_def, max_eq_left (by linarith), zero_mul]
   · have hinf := (Finset.inf'_le (fun s ↦ (N : ℝ) * x s) (Finset.mem_univ r)).trans (not_lt.mp hr0)
     rw [freudenthalSubcubeBubble_def, max_eq_left hinf, mul_zero]
+
 private def bubbleQuadMvPoly (d N : ℕ) (r s : Fin d) : MvPolynomial (Fin d) ℝ := (1 - C (N : ℝ) *
   X r) * (C (N : ℝ) * X s)
+
 private lemma bubbleQuadPoly_mem {d N k : ℕ} (hk : 2 ≤ k) (r s : Fin d) : mvPolyEvalFun
     (bubbleQuadMvPoly d N r s) ∈ PolySub d k := by
   refine Module.mem_polyFunSubmodule_euclidean_iff.mpr ⟨bubbleQuadMvPoly d N r s, ?_, fun _ ↦ rfl⟩
@@ -632,6 +745,7 @@ private lemma bubbleQuadPoly_mem {d N k : ℕ} (hk : 2 ≤ k) (r s : Fin d) : mv
     exact (totalDegree_add _ _).trans (max_le (totalDegree_one.le.trans zero_le_one) (hCX _ r))
   exact (mem_restrictTotalDegree _ _ _).mpr
     (((totalDegree_mul _ _).trans (Nat.add_le_add h1 (hCX _ s))).trans hk)
+
 private lemma bubble_eqOn_origin_cell {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (π : Equiv.Perm (Fin d))
     : Set.EqOn (freudenthalSubcubeBubble d N hd) (mvPolyEvalFun (bubbleQuadMvPoly d N (π ⟨0, hd⟩)
     (π ⟨d - 1, Nat.sub_lt hd zero_lt_one⟩))) (fSimplex d N hN 0 π).closedInterior := fun x hx_cell
@@ -652,6 +766,7 @@ private lemma bubble_eqOn_origin_cell {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) 
         simpa using hanti hj_le)
   rw [freudenthalSubcubeBubble_apply_of_mem_subcube hd hy01, hs, hi]
   simp only [mvPolyEvalFun, bubbleQuadMvPoly, map_mul, map_sub, map_one, eval_C, eval_X]; rfl
+
 /-- Subcube bubble satisfies `IsFreudenthalCG0Fun d N hN k` for $d, N \ge 1$ and $k \ge 2$. -/
 theorem isFreudenthalCG0Fun_freudenthalSubcubeBubble {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ}
     (hk : 2 ≤ k) : IsFreudenthalCG0Fun d N hN k (freudenthalSubcubeBubble d N hd) := by
@@ -674,6 +789,7 @@ theorem isFreudenthalCG0Fun_freudenthalSubcubeBubble {d N : ℕ} (hd : 1 ≤ d) 
   · refine freudenthalSubcubeBubble_eq_zero_of_not_mem_open_subcube hd fun hall ↦ hx_not fun r ↦ ?_
     have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
     exact ⟨pos_of_mul_pos_right (hall r).1 (by linarith), by nlinarith [(hall r).2]⟩
+
 private lemma w1pPartialDerivL_bubble_ne_zero {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk : 2
     ≤ k) : w1pPartialDerivL ⟨0, hd⟩ (isFreudenthalCG0Fun_freudenthalSubcubeBubble hd hN
     hk).isFreudenthalCGFun.toW1p ≠ 0 := by
@@ -697,20 +813,24 @@ private lemma w1pPartialDerivL_bubble_ne_zero {d N : ℕ} (hd : 1 ≤ d) (hN : 1
   have hN3 : (N : ℝ) * (1 / (3 * (N : ℝ))) = 1 / 3 := by field_simp [hNpos.ne']
   simp only [Pi.single_apply, apply_ite (eval (fun _ : Fin d ↦ 1 / (3 * (N : ℝ)))), map_one,
     map_zero, hN3] at hv; split_ifs at hv <;> linarith
+
 private def bubbleVecField {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk : 2 ≤ k) : CubeH10Vec d
   := WithLp.toLp 2 fun r : Fin d ↦ if r = ⟨0, hd⟩ then
   (isFreudenthalCG0Fun_freudenthalSubcubeBubble hd hN hk).toW1p0 else 0
+
 private lemma bubbleVecField_mem {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk : 2 ≤ k) :
     bubbleVecField hd hN hk ∈ freudenthalCG0VecSubmodule d N hN k := fun r ↦ by
   let hf0 := isFreudenthalCG0Fun_freudenthalSubcubeBubble hd hN hk
   change (if r = ⟨0, hd⟩ then hf0.toW1p0 else 0) ∈ _; split_ifs
   exacts [⟨_, hf0, hf0.value_toW1p0_ae⟩, Submodule.zero_mem _]
+
 theorem nontrivial_freudenthalScalarCG0Submodule {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk :
     2 ≤ k) : Nontrivial ↥(freudenthalScalarCG0Submodule d N hN k) := by
   let hf0 := isFreudenthalCG0Fun_freudenthalSubcubeBubble hd hN hk
   refine ⟨⟨0, ⟨hf0.toW1p0, _, hf0, hf0.value_toW1p0_ae⟩, fun h ↦ ?_⟩⟩
   have hu0 : hf0.1.toW1p = 0 := congrArg (fun x : ↥(freudenthalScalarCG0Submodule d N hN k) ↦
     x.1.1) h.symm; exact w1pPartialDerivL_bubble_ne_zero hd hN hk (by rw [hu0, map_zero])
+
 theorem nontrivial_freudenthalCG0VecSubmodule {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk : 2
     ≤ k) : Nontrivial ↥(freudenthalCG0VecSubmodule d N hN k) := by
   refine ⟨⟨0, ⟨bubbleVecField hd hN hk, bubbleVecField_mem hd hN hk⟩, fun h ↦ ?_⟩⟩
@@ -718,6 +838,7 @@ theorem nontrivial_freudenthalCG0VecSubmodule {d N : ℕ} (hd : 1 ≤ d) (hN : 1
   have hu0 : (isFreudenthalCG0Fun_freudenthalSubcubeBubble hd hN hk).isFreudenthalCGFun.toW1p =
       0 := by simpa [bubbleVecField] using congrArg Subtype.val hv0
   exact w1pPartialDerivL_bubble_ne_zero hd hN hk (by rw [hu0, map_zero])
+
 theorem nontrivial_freudenthalDivRangeSubmodule {d N : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) {k : ℕ} (hk :
     2 ≤ k) : Nontrivial ↥(freudenthalDivRangeSubmodule d N hN k) := by
   let r₀ : Fin d := ⟨0, hd⟩; let v := bubbleVecField hd hN hk
@@ -731,6 +852,7 @@ theorem nontrivial_freudenthalDivRangeSubmodule {d N : ℕ} (hd : 1 ≤ d) (hN :
     simp [v, bubbleVecField, r₀]
   exact ⟨⟨0, ⟨sobolevDivH10L v, v, bubbleVecField_mem hd hN hk, rfl⟩, fun h ↦
     w1pPartialDerivL_bubble_ne_zero hd hN hk (hdiv_eq ▸ congrArg Subtype.val h.symm)⟩⟩
+
 private lemma polyFun_deg_one_convex_zeroSet {d : ℕ} {p : Euc d → ℝ} (hp : p ∈ PolySub d 1) :
     Convex ℝ {x | p x = 0} := by
   obtain ⟨hdiff, _, hgrad⟩ := polyFun_differentiable_and_gradient_mem hp
@@ -752,6 +874,7 @@ private lemma polyFun_deg_one_convex_zeroSet {d : ℕ} {p : Euc d → ℝ} (hp :
   linarith [show a * (p 0 + fderiv ℝ p 0 x) = 0 by rw [hx, mul_zero],
     show b * (p 0 + fderiv ℝ p 0 y) = 0 by rw [hy, mul_zero],
     show (a + b) * p 0 = p 0 by rw [hab, one_mul]]
+
 theorem freudenthalScalarCG0Submodule_one_one_eq_bot {d : ℕ} (hd : 1 ≤ d) :
     freudenthalScalarCG0Submodule d 1 le_rfl 1 = ⊥ := by
   rw [Submodule.eq_bot_iff]; intro u ⟨f, hf, hval⟩
@@ -778,10 +901,12 @@ theorem freudenthalScalarCG0Submodule_one_one_eq_bot {d : ℕ} (hd : 1 ≤ d) :
   refine hval.trans (EventuallyEq.trans ?_ (Lp.coeFn_zero ℝ 2 _).symm)
   filter_upwards [ae_restrict_mem (isOpen_unitCubeOpen d).measurableSet] with x hx
   exact hf_zero (unitCubeOpen_subset_unitCubeClosed d hx)
+
 theorem freudenthalCG0VecSubmodule_one_one_eq_bot {d : ℕ} (hd : 1 ≤ d) :
     freudenthalCG0VecSubmodule d 1 le_rfl 1 = ⊥ := by
   rw [Submodule.eq_bot_iff]; intro u hu; refine PiLp.ext fun r ↦ ?_
   have hr := hu r; rwa [freudenthalScalarCG0Submodule_one_one_eq_bot hd, Submodule.mem_bot] at hr
+
 theorem freudenthalDivRangeSubmodule_one_one_eq_bot {d : ℕ} (hd : 1 ≤ d) :
     freudenthalDivRangeSubmodule d 1 le_rfl 1 = ⊥ := by
   rw [Submodule.eq_bot_iff]; rintro q ⟨v, hv, rfl⟩

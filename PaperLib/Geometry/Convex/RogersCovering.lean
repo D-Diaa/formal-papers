@@ -25,11 +25,8 @@ the volume ratio `volume.real (K - δ • K) / volume.real (δ • K) = (1 + 1 /
 
 - **Threshold & factor bound**: `Metric.rogersBallCoveringThreshold`,
   `Metric.rogersBallCoveringThreshold_def`, `Metric.rogersZongFactor_le_two_mul_exp_mul_log`.
-- **Ball covering bounds**: `Metric.exists_finset_isCover_closedBall_rogers_zong`,
-  `Metric.exists_finset_isCover_closedBall_rogers`,
-  `Metric.exists_finset_isCover_closedBall_radius_rogers_zong`,
+- **Ball covering bounds**: `Metric.exists_finset_isCover_closedBall_rogers`,
   `Metric.exists_finset_isCover_closedBall_radius_rogers`,
-  `Metric.externalCoveringNumber_closedBall_radius_le_rogers_zong`,
   `Metric.externalCoveringNumber_closedBall_radius_le_rogers`,
   `Metric.eventually_exists_finset_isCover_closedBall_rogers`.
 - **Concrete bounds & low-dimensional counterexamples**:

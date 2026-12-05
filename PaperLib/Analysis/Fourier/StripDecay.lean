@@ -66,15 +66,19 @@ section EuclidFreqNorm
 /-- The Euclidean lattice frequency norm $|k|_2 = \sqrt{\sum_{i=1}^d k_i^2}$ of $k : \mathrm{Fin}\,d
 \to \mathbb{Z}$. -/
 def euclidFreqNorm {d : ℕ} (k : Fin d → ℤ) : ℝ := Real.sqrt (∑ i : Fin d, (k i : ℝ) ^ 2)
+
 /-- Definitional formula for `PaperLib.Fourier.euclidFreqNorm`. -/
 theorem euclidFreqNorm_def {d : ℕ} (k : Fin d → ℤ) :
     euclidFreqNorm k = Real.sqrt (∑ i : Fin d, (k i : ℝ) ^ 2) := by rfl
 
 private def euclidVec {d : ℕ} (k : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ (k i : ℝ)
+
 private lemma euclidVec_apply {d : ℕ} (k : Fin d → ℤ) (i : Fin d) : euclidVec k i = (k i : ℝ) := rfl
+
 private lemma euclidVec_add {d : ℕ} (k l : Fin d → ℤ) :
     euclidVec (k + l) = euclidVec k + euclidVec l := by ext i; simp [euclidVec_apply]
+
 private lemma euclidVec_sub {d : ℕ} (k l : Fin d → ℤ) :
     euclidVec (k - l) = euclidVec k - euclidVec l := by ext i; simp [euclidVec_apply]
 
@@ -85,32 +89,39 @@ theorem norm_toLp_intCast_eq_euclidFreqNorm {d : ℕ} (k : Fin d → ℤ) :
   rw [EuclideanSpace.norm_eq, euclidFreqNorm_def]; congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   change ‖(k i : ℝ)‖ ^ 2 = (k i : ℝ) ^ 2; rw [Real.norm_eq_abs, sq_abs]
+
 private lemma norm_euclidVec {d : ℕ} (k : Fin d → ℤ) : ‖euclidVec k‖ = euclidFreqNorm k :=
   norm_toLp_intCast_eq_euclidFreqNorm k
 
 /-- The Euclidean lattice frequency norm of the zero multi-index is $0$. -/
 @[simp, grind =] theorem euclidFreqNorm_zero {d : ℕ} : euclidFreqNorm (0 : Fin d → ℤ) = 0 := by
   simp [euclidFreqNorm_def]
+
 /-- The Euclidean lattice frequency norm is invariant under negation. -/
 @[simp, grind =] theorem euclidFreqNorm_neg {d : ℕ} (k : Fin d → ℤ) :
     euclidFreqNorm (-k) = euclidFreqNorm k := by simp [euclidFreqNorm_def]
+
 /-- The Euclidean lattice frequency norm is always nonnegative. -/
 theorem euclidFreqNorm_nonneg {d : ℕ} (k : Fin d → ℤ) : 0 ≤ euclidFreqNorm k := by
   rw [euclidFreqNorm_def]; exact Real.sqrt_nonneg _
+
 /-- Squaring `Fourier.euclidFreqNorm k` recovers $\sum_{i=1}^d k_i^2$. -/
 theorem euclidFreqNorm_sq {d : ℕ} (k : Fin d → ℤ) :
     euclidFreqNorm k ^ 2 = ∑ i : Fin d, (k i : ℝ) ^ 2 := by
   rw [euclidFreqNorm_def]; exact Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- `PaperLib.Fourier.euclidFreqNorm k` vanishes if and only if $k = 0$. -/
 @[simp, grind =] theorem euclidFreqNorm_eq_zero {d : ℕ} {k : Fin d → ℤ} :
     euclidFreqNorm k = 0 ↔ k = 0 := by
   rw [← norm_euclidVec, norm_eq_zero]
   refine ⟨fun h ↦ funext fun i ↦ Int.cast_eq_zero.mp (by rw [← euclidVec_apply, h]; rfl), ?_⟩
   rintro rfl; ext i; simp [euclidVec_apply]
+
 /-- Every nonzero integer wavevector $k \ne 0$ has strictly positive Euclidean frequency norm. -/
 theorem euclidFreqNorm_pos_of_ne_zero {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) :
     0 < euclidFreqNorm k := by
   exact lt_of_le_of_ne (euclidFreqNorm_nonneg k) (Ne.symm (euclidFreqNorm_eq_zero.not.mpr hk))
+
 /-- Every nonzero integer wavevector $k \ne 0$ satisfies $1 \le |k|_2$. -/
 theorem one_le_euclidFreqNorm_of_ne_zero {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) :
     1 ≤ euclidFreqNorm k := by
@@ -119,6 +130,7 @@ theorem one_le_euclidFreqNorm_of_ne_zero {d : ℕ} {k : Fin d → ℤ} (hk : k �
   simpa [euclidFreqNorm_def] using Real.sqrt_le_sqrt ((one_le_pow₀ h1).trans
     ((sq_abs (k i : ℝ)).trans_le
       (Finset.single_le_sum (fun j _ ↦ sq_nonneg (k j : ℝ)) (Finset.mem_univ i))))
+
 /-- Each coordinate magnitude $|k_i|$ is bounded above by `PaperLib.Fourier.euclidFreqNorm k`. -/
 theorem abs_coord_le_euclidFreqNorm {d : ℕ} (k : Fin d → ℤ) (i : Fin d) :
     |(k i : ℝ)| ≤ euclidFreqNorm k := by
@@ -145,6 +157,7 @@ theorem euclidFreqNorm_le_intL1Norm {d : ℕ} (k : Fin d → ℤ) :
   refine Real.sqrt_le_iff.mpr ⟨Finset.sum_nonneg fun _ _ ↦ abs_nonneg _, ?_⟩
   exact (Finset.sum_congr rfl fun i _ ↦ (sq_abs (k i : ℝ)).symm).trans_le
     (sum_sq_le_sq_sum_of_nonneg Finset.univ fun _ _ ↦ abs_nonneg _)
+
 /-- Cauchy–Schwarz bound $|k|_1 \le \sqrt{d}\,|k|_2$ between lattice $\ell^1$ and $\ell^2$ norms. -/
 theorem intL1Norm_le_sqrt_mul_euclidFreqNorm {d : ℕ} (k : Fin d → ℤ) :
     (Dynamics.intL1Norm k : ℝ) ≤ Real.sqrt d * euclidFreqNorm k := by
@@ -153,20 +166,24 @@ theorem intL1Norm_le_sqrt_mul_euclidFreqNorm {d : ℕ} (k : Fin d → ℤ) :
   rw [euclidFreqNorm_def, ← Real.sqrt_mul (Nat.cast_nonneg d)]
   refine Real.le_sqrt_of_sq_le ?_
   rw [Dynamics.cast_intL1Norm]; simpa [sq_abs] using hcs
+
 /-- Triangle inequality for `PaperLib.Fourier.euclidFreqNorm` under lattice addition. -/
 theorem euclidFreqNorm_add_le {d : ℕ} (k l : Fin d → ℤ) :
     euclidFreqNorm (k + l) ≤ euclidFreqNorm k + euclidFreqNorm l := by
   rw [← norm_euclidVec, ← norm_euclidVec, ← norm_euclidVec, euclidVec_add]; exact norm_add_le _ _
+
 /-- Triangle inequality for `PaperLib.Fourier.euclidFreqNorm` under lattice subtraction. -/
 theorem euclidFreqNorm_sub_le {d : ℕ} (k l : Fin d → ℤ) :
     euclidFreqNorm (k - l) ≤ euclidFreqNorm k + euclidFreqNorm l := by
   rw [← norm_euclidVec, ← norm_euclidVec, ← norm_euclidVec, euclidVec_sub]; exact norm_sub_le _ _
+
 /-- Reverse triangle inequality `||k|_2 - |l|_2| ≤ |k - l|_2` for
 `PaperLib.Fourier.euclidFreqNorm`. -/
 theorem abs_euclidFreqNorm_sub_le {d : ℕ} (k l : Fin d → ℤ) :
     |euclidFreqNorm k - euclidFreqNorm l| ≤ euclidFreqNorm (k - l) := by
   rw [← norm_euclidVec, ← norm_euclidVec, ← norm_euclidVec, euclidVec_sub]
   exact abs_norm_sub_norm_le _ _
+
 /-- Scaling relation $|2\pi k / L|^2 = (2\pi / L)^2 |k|_2^2$ for `UnitAddTorus.periodicFreqSq`. -/
 theorem periodicFreqSq_eq_mul_euclidFreqNorm_sq {d : ℕ} (L : ℝ) (k : Fin d → ℤ) :
     UnitAddTorus.periodicFreqSq L k = (2 * Real.pi / L) ^ 2 * euclidFreqNorm k ^ 2 := by
@@ -186,17 +203,21 @@ def stripCoeff (g : (Fin d → ℂ) → E) (k : Fin d → ℤ) : E :=
   ∫ x in Dynamics.unitCube (Fin d),
     Dynamics.fourierMode (-k) (fun i ↦ ((2 * Real.pi * x i : ℝ) : ℂ)) •
       g (fun i ↦ ((2 * Real.pi * x i : ℝ) : ℂ))
+
 /-- Definitional formula for `PaperLib.Fourier.stripCoeff`. -/
 theorem stripCoeff_def (g : (Fin d → ℂ) → E) (k : Fin d → ℤ) :
     stripCoeff g k = ∫ x in Dynamics.unitCube (Fin d),
       Dynamics.fourierMode (-k) (fun i ↦ ((2 * Real.pi * x i : ℝ) : ℂ)) •
         g (fun i ↦ ((2 * Real.pi * x i : ℝ) : ℂ)) := by rfl
+
 /-- All Fourier coefficients of the zero function vanish. -/
 @[simp, grind =] theorem stripCoeff_zero_fun (k : Fin d → ℤ) :
     stripCoeff (fun _ : Fin d → ℂ ↦ (0 : E)) k = 0 := by simp [stripCoeff_def]
+
 /-- The zeroth Fourier coefficient of a constant vector $v \in E$ equals $v$. -/
 @[simp] theorem stripCoeff_const_zero [CompleteSpace E] (v : E) :
     stripCoeff (fun _ : Fin d → ℂ ↦ v) (0 : Fin d → ℤ) = v := by simp [stripCoeff_def]
+
 /-- `PaperLib.Fourier.stripCoeff` commutes with complex scalar multiplication. -/
 theorem stripCoeff_smul (c : ℂ) (g : (Fin d → ℂ) → E) (k : Fin d → ℤ) :
     stripCoeff (fun z ↦ c • g z) k = c • stripCoeff g k := by
@@ -204,6 +225,7 @@ theorem stripCoeff_smul (c : ℂ) (g : (Fin d → ℂ) → E) (k : Fin d → ℤ
   exact MeasureTheory.setIntegral_congr_fun
     (by rw [Dynamics.unitCube_def]; exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc)
     fun _ _ ↦ smul_comm _ c _
+
 /-- Negating the input map negates `PaperLib.Fourier.stripCoeff`. -/
 theorem stripCoeff_neg (g : (Fin d → ℂ) → E) (k : Fin d → ℤ) :
     stripCoeff (-g) k = -stripCoeff g k := by
@@ -218,6 +240,7 @@ private lemma fourierMode_twoPi_eq_mFourier (k : Fin d → ℤ) (x : Fin d → �
     rw [fourier_coe_apply, Complex.ofReal_one, div_one]
     congr 1; push_cast; ring
   simp_rw [hcoord, ← Complex.exp_sum, Finset.mul_sum]
+
 private lemma integrableOn_stripCoeff_of_continuous_real {g : (Fin d → ℂ) → E}
     (hg : Continuous fun x : Fin d → ℝ ↦ g (Dynamics.ofRealVec x)) (k : Fin d → ℤ) :
     IntegrableOn (fun x : Fin d → ℝ ↦
@@ -251,6 +274,7 @@ theorem stripCoeff_add {g h : (Fin d → ℂ) → E}
         h (fun i ↦ ((2 * Real.pi * x i : ℝ) : ℂ))) by ext x; simp [smul_add]]
   exact MeasureTheory.integral_add (integrableOn_stripCoeff_of_continuous_real hg k)
     (integrableOn_stripCoeff_of_continuous_real hh k)
+
 /-- Subtraction formula for `PaperLib.Fourier.stripCoeff` for functions continuous along the real
 slice. -/
 theorem stripCoeff_sub {g h : (Fin d → ℂ) → E}
@@ -259,6 +283,7 @@ theorem stripCoeff_sub {g h : (Fin d → ℂ) → E}
     stripCoeff (g - h) k = stripCoeff g k - stripCoeff h k := by
   rw [sub_eq_add_neg, stripCoeff_add hg (by simpa [Pi.neg_def] using hh.neg) k,
     stripCoeff_neg, sub_eq_add_neg]
+
 /-- Continuous $\mathbb{C}$-linear maps commute with `PaperLib.Fourier.stripCoeff` when the
 real-slice restriction of $g$ is continuous. -/
 theorem map_stripCoeff [CompleteSpace E] [CompleteSpace F] (φ : E →L[ℂ] F)
@@ -276,6 +301,7 @@ theorem map_stripCoeff [CompleteSpace E] [CompleteSpace F] (φ : E →L[ℂ] F)
   exact MeasureTheory.setIntegral_congr_fun
     (by rw [Dynamics.unitCube_def]; exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc)
     fun _ _ ↦ φ.map_smul _ _
+
 /-- For complex-valued functions ($E = \mathbb{C}$), `PaperLib.Fourier.stripCoeff` coincides with
 `Dynamics.stripFourierCoeff`. -/
 theorem stripCoeff_complex_eq_stripFourierCoeff (g : (Fin d → ℂ) → ℂ) (k : Fin d → ℤ) :
@@ -284,6 +310,7 @@ theorem stripCoeff_complex_eq_stripFourierCoeff (g : (Fin d → ℂ) → ℂ) (k
   exact MeasureTheory.setIntegral_congr_fun
     (by rw [Dynamics.unitCube_def]; exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc)
     fun _ _ ↦ by rw [smul_eq_mul, mul_comm]
+
 /-- Bridge to `UnitAddTorus.mFourierCoeff`: pulling $f : \mathrm{UnitAddTorus}\,(\mathrm{Fin}\,d)
 \to E$ back via $z \mapsto (\mathrm{Re}(z_i) / (2\pi) \bmod 1)_i$ identifies
 `PaperLib.Fourier.stripCoeff` with `UnitAddTorus.mFourierCoeff f k`. -/
@@ -358,6 +385,7 @@ theorem norm_stripCoeff_le_exp_neg_intL1Norm [CompleteSpace E] {δ M : ℝ} (hδ
   have hφ_norm_eq : ‖φ (stripCoeff g k)‖ = ‖stripCoeff g k‖ := by
     rw [hφ_val, norm_algebraMap', Real.norm_of_nonneg (norm_nonneg _)]
   rwa [← hφ_norm_eq, hφ_coeff]
+
 /-- **Dimension-free complex-strip Euclidean Fourier decay**: if $g : (\mathrm{Fin}\,d \to
 \mathbb{C}) \to E$ is complex differentiable, $2\pi\mathbb{Z}^d$-periodic, and bounded by $M$ on
 `Dynamics.complexStrip (Fin d) δ` ($\delta > 0$), then $\|\hat{g}_k\|_E \le M e^{-\delta |k|_2}$. -/
@@ -381,11 +409,13 @@ $\mathcal{S}_{d, m} = \{k \in \mathbb{Z}^d : m < |k|_2 \le m + 1\}$. -/
 def euclidShell (d m : ℕ) : Finset (Fin d → ℤ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(m + 1 : ℤ)) (m + 1 : ℤ)).filter
     fun k ↦ (m : ℝ) < euclidFreqNorm k ∧ euclidFreqNorm k ≤ (m : ℝ) + 1
+
 /-- Definitional formula for `PaperLib.Fourier.euclidShell`. -/
 theorem euclidShell_def (d m : ℕ) :
     euclidShell d m =
       (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(m + 1 : ℤ)) (m + 1 : ℤ)).filter
         fun k ↦ (m : ℝ) < euclidFreqNorm k ∧ euclidFreqNorm k ≤ (m : ℝ) + 1 := by rfl
+
 /-- Exact membership characterization for `PaperLib.Fourier.euclidShell`. -/
 @[simp, grind =] theorem mem_euclidShell_iff {d m : ℕ} {k : Fin d → ℤ} :
     k ∈ euclidShell d m ↔ (m : ℝ) < euclidFreqNorm k ∧ euclidFreqNorm k ≤ (m : ℝ) + 1 := by
@@ -395,11 +425,13 @@ theorem euclidShell_def (d m : ℕ) :
   have habs : |(k i : ℝ)| ≤ ((m + 1 : ℤ) : ℝ) :=
     (abs_coord_le_euclidFreqNorm k i).trans (h.2.trans_eq (by push_cast; ring))
   exact abs_le.mp (by exact_mod_cast habs)
+
 /-- The origin $0$ does not belong to any Euclidean lattice shell
 `PaperLib.Fourier.euclidShell d m`. -/
 theorem zero_notMem_euclidShell (d m : ℕ) : (0 : Fin d → ℤ) ∉ euclidShell d m := by
   rw [mem_euclidShell_iff, euclidFreqNorm_zero]
   exact fun h ↦ by linarith [Nat.cast_nonneg (α := ℝ) m, h.1]
+
 /-- Distinct Euclidean lattice shells are pairwise disjoint. -/
 theorem pairwiseDisjoint_euclidShell (d : ℕ) :
     (Set.univ : Set ℕ).PairwiseDisjoint (euclidShell d) := by
@@ -414,6 +446,7 @@ theorem pairwiseDisjoint_euclidShell (d : ℕ) :
 
 private def latticeUnitCube {d : ℕ} (k : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x : EuclideanSpace ℝ (Fin d) | ∀ i : Fin d, (k i : ℝ) ≤ x i ∧ x i < (k i : ℝ) + 1}
+
 private lemma measurableSet_latticeUnitCube {d : ℕ} (k : Fin d → ℤ) :
     MeasurableSet (latticeUnitCube k) := by
   have heq : latticeUnitCube k = (EuclideanSpace.equiv (Fin d) ℝ) ⁻¹'
@@ -422,6 +455,7 @@ private lemma measurableSet_latticeUnitCube {d : ℕ} (k : Fin d → ℤ) :
   rw [heq]
   exact (EuclideanSpace.equiv (Fin d) ℝ).continuous.measurable
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico)
+
 private lemma volume_latticeUnitCube {d : ℕ} (k : Fin d → ℤ) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (latticeUnitCube k) = 1 := by
   have hpre : (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) ⁻¹'
@@ -430,6 +464,7 @@ private lemma volume_latticeUnitCube {d : ℕ} (k : Fin d → ℤ) :
   rw [← (PiLp.volume_preserving_toLp (Fin d)).measure_preimage
     (measurableSet_latticeUnitCube k).nullMeasurableSet, hpre, MeasureTheory.volume_pi_pi]
   simp [Real.volume_Ico]
+
 private lemma pairwiseDisjoint_latticeUnitCube (d : ℕ) :
     (Set.univ : Set (Fin d → ℤ)).PairwiseDisjoint latticeUnitCube := by
   intro k₁ _ k₂ _ hne; change Disjoint (latticeUnitCube k₁) (latticeUnitCube k₂)
@@ -437,6 +472,7 @@ private lemma pairwiseDisjoint_latticeUnitCube (d : ℕ) :
   have h1 : ((k₁ i : ℤ) : ℝ) < ((k₂ i + 1 : ℤ) : ℝ) := by push_cast; linarith [(hx₁ i).1, (hx₂ i).2]
   have h2 : ((k₂ i : ℤ) : ℝ) < ((k₁ i + 1 : ℤ) : ℝ) := by push_cast; linarith [(hx₂ i).1, (hx₁ i).2]
   have := Int.cast_lt.mp h1; have := Int.cast_lt.mp h2; omega
+
 private lemma norm_sub_euclidVec_le_sqrt {d : ℕ} {k : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ latticeUnitCube k) : ‖x - euclidVec k‖ ≤ Real.sqrt d := by
   rw [EuclideanSpace.norm_eq]
@@ -446,6 +482,7 @@ private lemma norm_sub_euclidVec_le_sqrt {d : ℕ} {k : Fin d → ℤ} {x : Eucl
     change ‖x i - (k i : ℝ)‖ ^ 2 ≤ 1; rw [Real.norm_eq_abs, sq_abs, sq_le_one_iff_abs_le_one]
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   simpa using Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ hcoord i
+
 private lemma latticeUnitCube_subset_annulus {d m : ℕ} {k : Fin d → ℤ} (hk : k ∈ euclidShell d m) :
     latticeUnitCube k ⊆
       Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) ((m : ℝ) + 1 + Real.sqrt d) \
@@ -459,6 +496,7 @@ private lemma latticeUnitCube_subset_annulus {d m : ℕ} {k : Fin d → ℤ} (hk
   · rw [Metric.mem_ball, dist_zero_right, not_lt]
     have h1 := norm_add_le x (euclidVec k - x); rw [add_sub_cancel, norm_sub_rev] at h1
     linarith [hk.1]
+
 private lemma pow_sub_pow_le (n : ℕ) {A B : ℝ} (hB : 0 ≤ B) (hBA : B ≤ A) :
     A ^ (n + 1) - B ^ (n + 1) ≤ ((n + 1 : ℕ) : ℝ) * (A - B) * A ^ n := by
   induction n with
@@ -567,6 +605,7 @@ theorem card_euclidShell_le (d m : ℕ) :
     refine (ENNReal.ofReal_le_ofReal_iff hrhs_nn).mp ?_
     rw [ENNReal.ofReal_natCast, hcard_vol]
     exact le_trans hvol_le (le_of_eq_of_le hA_vol (ENNReal.ofReal_le_ofReal hpoly))
+
 /-- Existence of a dimension-dependent constant $C > 0$ bounding the cardinality of the
 $d$-dimensional Euclidean lattice shell by $C(1 + m)^{d - 1}$ for all $m \in \mathbb{N}$. -/
 theorem exists_card_euclidShell_le (d : ℕ) :
@@ -578,6 +617,7 @@ theorem exists_card_euclidShell_le (d : ℕ) :
       (d : ℝ) * (1 + 2 * Real.sqrt d) ^ d, ?_, card_euclidShell_le d⟩
     exact mul_pos (mul_pos (div_pos (pow_pos (Real.sqrt_pos.mpr Real.pi_pos) d)
       (Real.Gamma_pos_of_pos (by positivity))) (Nat.cast_pos.mpr hd)) (by positivity)
+
 /-- Exponential lattice summability $\sum_{k \in \mathbb{Z}^d} e^{-a |k|_2} < \infty$ for every
 dimension $d \in \mathbb{N}$ and decay rate $a > 0$. -/
 theorem summable_exp_neg_mul_euclidFreqNorm {d : ℕ} {a : ℝ} (ha : 0 < a) :
@@ -605,6 +645,7 @@ private lemma mem_euclidShell_ceil_sub_one {d : ℕ} {k : Fin d → ℤ} (hk : 0
   rw [show ((Nat.ceil (euclidFreqNorm k) - 1 : ℕ) : ℝ) + 1 = (Nat.ceil (euclidFreqNorm k) : ℝ) by
     exact_mod_cast Nat.sub_add_cancel hceil_pos]
   exact Nat.le_ceil _
+
 private lemma summable_one_add_pow_mul_pow (p : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun n : ℕ ↦ (1 + (n : ℝ)) ^ p * r ^ n) := by
   rcases hr0.eq_or_lt with rfl | hr_pos
@@ -743,6 +784,7 @@ theorem exists_one_add_rpow_mul_exp_neg_le {p c δ : ℝ} (hp : 0 ≤ p) (hcδ :
     ((1 + K) ^ p * Real.exp (-β * K)) * Real.exp (-c * K) by
       rw [mul_assoc, ← Real.exp_add]; congr 2; dsimp [β]; ring]
   exact mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg _)
+
 private lemma one_add_sq_rpow_le_one_add_rpow {x : ℝ} (hx : 0 ≤ x) (s : ℝ) :
     (1 + x ^ 2) ^ s ≤ (1 + x) ^ max (0 : ℝ) (2 * s) := by
   rcases le_or_gt s 0 with hs | hs
@@ -752,6 +794,7 @@ private lemma one_add_sq_rpow_le_one_add_rpow {x : ℝ} (hx : 0 ≤ x) (s : ℝ)
     have hbase : 1 + x ^ 2 ≤ (1 + x) ^ (2 : ℝ) := by rw [Real.rpow_two, add_sq]; linarith
     exact (Real.rpow_le_rpow (by positivity) hbase hs.le).trans_eq
       ((Real.rpow_mul (by linarith) 2 s).symm)
+
 /-- Bessel-weighted exponential summability
 $\sum_{k \in \mathbb{Z}^d} (1 + |k|_2^2)^s e^{-a |k|_2} < \infty$ for every $d \in \mathbb{N}$,
 $s \in \mathbb{R}$, and $a > 0$. -/
@@ -765,6 +808,7 @@ theorem summable_rpow_mul_exp_neg_euclidFreqNorm {d : ℕ} (s : ℝ) {a : ℝ} (
   have hk0 := euclidFreqNorm_nonneg k
   exact (mul_le_mul_of_nonneg_right (one_add_sq_rpow_le_one_add_rpow hk0 s)
     (Real.exp_nonneg _)).trans (hC (euclidFreqNorm k) hk0)
+
 /-- **General Bessel-weighted exponential lattice tail bound**: for every $d \in \mathbb{N}$,
 $s \in \mathbb{R}$, and $0 < c < a$, there exists $C > 0$ such that for all $K \ge 0$,
 $\sum_{|k|_2 > K} (1 + |k|_2^2)^s e^{-a |k|_2} \le C e^{-c K}$. -/
@@ -818,13 +862,16 @@ private lemma setIntegral_unitCube_eval_zero {d : ℕ} [NeZero d] (f : ℝ → �
 /-- Explicit non-constant $2\pi$-periodic holomorphic witness $z \mapsto \cos(z_0)$ on
 $\mathbb{C}^d$ for any $d \ge 1$. -/
 def stripCos {d : ℕ} [NeZero d] (z : Fin d → ℂ) : ℂ := Complex.cos (z 0)
+
 /-- Definitional formula for `PaperLib.Fourier.stripCos`. -/
 theorem stripCos_def {d : ℕ} [NeZero d] (z : Fin d → ℂ) :
     stripCos z = Complex.cos (z 0) := by rfl
+
 /-- `PaperLib.Fourier.stripCos` is complex differentiable on `Dynamics.complexStrip (Fin d) δ`. -/
 theorem differentiableOn_stripCos {d : ℕ} [NeZero d] (δ : ℝ) :
     DifferentiableOn ℂ (stripCos (d := d)) (Dynamics.complexStrip (Fin d) δ) := by
   exact (Complex.differentiable_cos.comp (differentiable_apply 0)).differentiableOn
+
 /-- `PaperLib.Fourier.stripCos` is $2\pi\mathbb{Z}^d$-periodic on
 `Dynamics.complexStrip (Fin d) δ`. -/
 theorem isTwoPiPeriodicOnC_stripCos {d : ℕ} [NeZero d] (δ : ℝ) :
@@ -834,6 +881,7 @@ theorem isTwoPiPeriodicOnC_stripCos {d : ℕ} [NeZero d] (δ : ℝ) :
     show z 0 + ((2 * Real.pi * (ℓ 0 : ℝ) : ℝ) : ℂ) = z 0 + (ℓ 0 : ℂ) * (2 * Real.pi) by
       push_cast; ring]
   exact Complex.cos_add_int_mul_two_pi (z 0) (ℓ 0)
+
 /-- Uniform strip bound $\|\cos(z_0)\| \le e^\delta$ on `Dynamics.complexStrip (Fin d) δ`. -/
 theorem norm_stripCos_le_exp {d : ℕ} [NeZero d] {δ : ℝ} {z : Fin d → ℂ}
     (hz : z ∈ Dynamics.complexStrip (Fin d) δ) : ‖stripCos z‖ ≤ Real.exp δ := by
@@ -848,6 +896,7 @@ theorem norm_stripCos_le_exp {d : ℕ} [NeZero d] {δ : ℝ} {z : Fin d → ℂ}
     exact Real.exp_le_exp.mpr (by linarith [(abs_lt.mp him).2])
   linarith [(norm_add_le (Complex.exp ((z 0) * Complex.I))
     (Complex.exp (-(z 0) * Complex.I))).trans (add_le_add h1 h2)]
+
 /-- The $e_0$ Fourier coefficient of `PaperLib.Fourier.stripCos` equals $1/2$. -/
 theorem stripCoeff_stripCos_single_zero {d : ℕ} [NeZero d] :
     stripCoeff (stripCos (d := d)) (Pi.single (0 : Fin d) 1) = (1 / 2 : ℂ) := by
@@ -907,9 +956,11 @@ example {d : ℕ} [NeZero d] {δ : ℝ} (hδ : 0 < δ) :
 \ge 0}$ lacking a holomorphic strip extension for any $d \ge 1$. -/
 def periodicStep {d : ℕ} [NeZero d] (z : Fin d → ℂ) : ℂ :=
   if 0 ≤ Real.sin (z 0).re then 1 else 0
+
 /-- Definitional formula for `PaperLib.Fourier.periodicStep`. -/
 theorem periodicStep_def {d : ℕ} [NeZero d] (z : Fin d → ℂ) :
     periodicStep z = if 0 ≤ Real.sin (z 0).re then 1 else 0 := by rfl
+
 /-- `PaperLib.Fourier.periodicStep` is $2\pi\mathbb{Z}^d$-periodic on
 `Dynamics.complexStrip (Fin d) δ`. -/
 theorem isTwoPiPeriodicOnC_periodicStep {d : ℕ} [NeZero d] (δ : ℝ) :
@@ -919,11 +970,13 @@ theorem isTwoPiPeriodicOnC_periodicStep {d : ℕ} [NeZero d] (δ : ℝ) :
     Dynamics.twoPiLatticeComplex_apply, Complex.add_re, Complex.ofReal_re,
     show 2 * Real.pi * (ℓ 0 : ℝ) = (ℓ 0 : ℝ) * (2 * Real.pi) by ring,
     Real.sin_add_int_mul_two_pi (z 0).re (ℓ 0)]
+
 /-- `PaperLib.Fourier.periodicStep` is uniformly bounded in norm by $1$ everywhere on
 $\mathbb{C}^d$. -/
 theorem norm_periodicStep_le_one {d : ℕ} [NeZero d] (z : Fin d → ℂ) :
     ‖periodicStep z‖ ≤ 1 := by
   rw [periodicStep_def]; split_ifs <;> norm_num
+
 /-- At every odd harmonic $k_m = (2m + 1) e_0$, the Fourier coefficient of
 `PaperLib.Fourier.periodicStep` has exact norm $(\pi (2m + 1))^{-1}$. -/
 theorem norm_stripCoeff_periodicStep_odd {d : ℕ} [NeZero d] (m : ℕ) :
@@ -1000,6 +1053,7 @@ theorem norm_stripCoeff_periodicStep_odd {d : ℕ} [NeZero d] (m : ℕ) :
       Complex.norm_real, Complex.norm_natCast, Real.norm_of_nonneg Real.pi_pos.le]
   rw [hc_norm]; dsimp [n]; push_cast
   field_simp [Real.pi_pos.ne', (show (2 * (m : ℝ) + 1) ≠ 0 by positivity)]
+
 /-- **Regularity sharpness**: despite being bounded by $1$ and $2\pi\mathbb{Z}^d$-periodic on
 $\mathbb{C}^d$ ($d \ge 1$), `PaperLib.Fourier.periodicStep` admits no exponential Fourier decay
 bound $\|\hat{g}_k\| \le C e^{-\delta |k|_2}$ for any $\delta > 0$. -/

@@ -143,47 +143,105 @@ def _download_arxiv_source(arxiv_id: str, version: str, dest: Path) -> None:
     pass
 
 
+_CATEGORIES = ("journals", "books", "other")
+_LEGACY_ARXIV_DIR_RE = re.compile(r"^([a-z-]+)-([0-9]{7}(?:v[0-9]+)?)$")
+
+
+def _resolve_scope(
+    scope: str, year: int | None
+) -> tuple[str | None, str | None, int | None, str]:
+  """Parses `[<yyyy>/]{arxiv/<id>,{journals,books,other}/<slug>}`."""
+  parts = scope.strip().strip("/").split("/")
+  if len(parts) == 3 and re.fullmatch(r"[0-9]{4}", parts[0]):
+    scope_year, cat, dir_id = int(parts[0]), parts[1], parts[2]
+  elif len(parts) == 2:
+    scope_year, cat, dir_id = year, parts[0], parts[1]
+  else:
+    raise ValueError(f"Unrecognized work scope: {scope!r}")
+  if cat == "arxiv":
+    raw = _LEGACY_ARXIV_DIR_RE.sub(r"\1/\2", dir_id)
+    return raw, None, scope_year, "arxiv"
+  if cat in _CATEGORIES:
+    return None, dir_id, scope_year, cat
+  raise ValueError(f"Unrecognized work category in scope: {scope!r}")
+
+
+def _normalize_arxiv_version(raw: str | None) -> str:
+  s = (raw or "").strip()
+  if not s:
+    return ""
+  if s.isdigit():
+    s = f"v{s}"
+  if not re.fullmatch(r"v[0-9]+", s):
+    raise ValueError(f"Unrecognized arXiv version: {raw!r}")
+  return s
+
+
+def _write_text(path: Path, content: str, *, skip_existing: bool) -> None:
+  if skip_existing and path.exists():
+    return
+  path.parent.mkdir(parents=True, exist_ok=True)
+  path.write_text(content, encoding="utf-8")
+
+
 def scaffold_work(
     *,
     out_repo: Path,
     arxiv: str | None = None,
+    arxiv_version: str | None = None,
+    scope: str | None = None,
     slug: str | None = None,
     year: int | None = None,
     category: str = "journals",
     title: str | None = None,
     authors: Sequence[str] | None = None,
     source_url: str | None = None,
+    raw_license: str = "CC-BY-4.0",
     paperlib_rev: str | None = None,
     fetch_source: bool = True,
+    in_place: bool = False,
 ) -> Path:
   """Creates a standalone work package under `out_repo` and returns its path."""
+  if scope:
+    if arxiv or slug:
+      raise ValueError("Pass either --scope or --arxiv/--slug, not both.")
+    arxiv, slug, year, category = _resolve_scope(scope, year)
+  extra_ver = _normalize_arxiv_version(arxiv_version)
   arxiv_id = arxiv_ver = default_url = ""
   if arxiv:
     arxiv_id, arxiv_ver, y_str = _parse_arxiv_id(arxiv)
+    arxiv_ver = arxiv_ver or extra_ver
     work_year, dir_id = int(y_str), arxiv_id.replace("/", "-")
     work_id, eff_cat = f"arxiv-{dir_id}", "arxiv"
     mod_id = "arxiv_" + re.sub(r"[^a-zA-Z0-9]+", "_", arxiv_id)
     default_url = f"https://arxiv.org/abs/{arxiv_id}{arxiv_ver}"
   else:
     if not slug or year is None:
-      raise ValueError("Provide --arxiv, or both --slug and --year.")
+      raise ValueError("Provide --arxiv, --scope, or both --slug and --year.")
     if not (work_id := re.sub(r"[^a-zA-Z0-9_-]+", "-", slug.strip()).strip("-")):
       raise ValueError(f"Slug must contain at least one alphanumeric character: {slug!r}")
     work_year, dir_id, eff_cat = year, work_id, category
     mod_id = re.sub(r"[^a-zA-Z0-9]+", "_", work_id)
 
-  work_dir = out_repo / f"{f'{work_year}/' if work_year < 2000 else ''}{eff_cat}/{dir_id}"
-  if work_dir.exists():
-    raise FileExistsError(f"Work directory already exists: {work_dir}")
+  if in_place:
+    work_dir = out_repo
+    if (work_dir / "formalization.yaml").exists():
+      return work_dir
+  else:
+    work_dir = out_repo / f"{f'{work_year}/' if work_year < 2000 else ''}{eff_cat}/{dir_id}"
+    if work_dir.exists():
+      raise FileExistsError(f"Work directory already exists: {work_dir}")
 
   rev = paperlib_rev or _git_head() or "main"
   canonical_url = source_url or default_url or "https://example.org/source"
-  (work_dir / "Papers" / mod_id).mkdir(parents=True)
+  (work_dir / "Papers" / mod_id).mkdir(parents=True, exist_ok=True)
   for fname in ("LICENSE", "lean-toolchain"):
-    if (src := REPO_ROOT / fname).is_file():
-      shutil.copy2(src, work_dir / fname)
+    dst = work_dir / fname
+    if (src := REPO_ROOT / fname).is_file() and not (in_place and dst.exists()):
+      shutil.copy2(src, dst)
 
-  (work_dir / "lakefile.toml").write_text(
+  _write_text(
+      work_dir / "lakefile.toml",
       _LAKEFILE_TEMPLATE.format(
           pkg_name=re.sub(r"[^a-zA-Z0-9_-]+", "-", work_id),
           lib_name=f"Papers_{mod_id}",
@@ -191,7 +249,7 @@ def scaffold_work(
           rev=rev,
           mod_id=mod_id,
       ),
-      encoding="utf-8",
+      skip_existing=in_place,
   )
 
   manifest_src = REPO_ROOT / "lake-manifest.json"
@@ -208,15 +266,20 @@ def scaffold_work(
       },
       *({**pkg, "inherited": True} for pkg in manifest.get("packages", [])),
   ]
-  (work_dir / "lake-manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+  _write_text(
+      work_dir / "lake-manifest.json",
+      json.dumps(manifest, indent=1) + "\n",
+      skip_existing=in_place,
+  )
 
+  license_id = (raw_license or "").strip() or "CC-BY-4.0"
   src_id = f"arxiv:{arxiv_id}" if arxiv_id else work_id
   record = formalization_yaml.build_formalization_record(
       slug=work_id,
       project_name=work_id,
       title=(title or "").strip() or src_id,
       authors=[a.strip() for a in (authors or ()) if a.strip()] or ["Source Author"],
-      raw_license="CC-BY-4.0",
+      raw_license=license_id,
       source_category=eff_cat,
       source_id=src_id,
       url=canonical_url,
@@ -225,22 +288,27 @@ def scaffold_work(
       arxiv_version=arxiv_ver,
       related_formalizations=_DEFAULT_BUILDS_ON,
   )
-  (work_dir / "formalization.yaml").write_text(
-      formalization_yaml.dump_formalization_yaml(record), encoding="utf-8"
+  _write_text(
+      work_dir / "formalization.yaml",
+      formalization_yaml.dump_formalization_yaml(record),
+      skip_existing=in_place,
   )
-  (work_dir / "README.md").write_text(
+  lic_display = record["sources"][0].get("license", license_id)
+  _write_text(
+      work_dir / "README.md",
       f"# Formalization of `{src_id}`\n\n## Source & Attribution\n\n"
       f"- **Source:** <{canonical_url}>\n"
-      "- **License:** `CC-BY-4.0` (Lean 4 formalization licensed under Apache-2.0)\n\n"
+      f"- **License:** `{lic_display}` (Lean 4 formalization licensed under Apache-2.0)\n\n"
       "## Main Results\n\n| Source Result | Lean Declaration |\n| :--- | :--- |\n"
       f"| Theorem 1 | `Papers.{mod_id}.main_theorem` |\n",
-      encoding="utf-8",
+      skip_existing=in_place,
   )
-  (work_dir / ".gitignore").write_text(_GITIGNORE_TEMPLATE, encoding="utf-8")
-  (work_dir / "Papers" / mod_id / "Main.lean").write_text(
+  _write_text(work_dir / ".gitignore", _GITIGNORE_TEMPLATE, skip_existing=in_place)
+  _write_text(
+      work_dir / "Papers" / mod_id / "Main.lean",
       f"module\n\nnamespace Papers.{mod_id}\n\n"
       f"-- Replace with formalized definitions and theorems.\n\nend Papers.{mod_id}\n",
-      encoding="utf-8",
+      skip_existing=in_place,
   )
 
   if arxiv_id and fetch_source:
@@ -257,19 +325,28 @@ def scaffold_work(
 def main(argv: list[str] | None = None) -> int:
   parser = argparse.ArgumentParser(description="Scaffold a standalone Formal Papers work package.")
   parser.add_argument("--arxiv", help="arXiv ID or URL")
+  parser.add_argument("--arxiv-version", help="arXiv version (e.g. v2 or 2)")
+  parser.add_argument("--scope", help="Period-repo work scope ([<yyyy>/]<category>/<id>)")
   parser.add_argument("--slug", help="Work slug for non-arXiv works")
   parser.add_argument("--year", type=int, help="Publication year for non-arXiv works")
-  parser.add_argument("--category", default="journals", choices=["journals", "books", "other"])
+  parser.add_argument("--category", default="journals", choices=list(_CATEGORIES))
   parser.add_argument("--title", help="Source title (defaults to canonical source ID)")
   parser.add_argument("--author", action="append", default=[], help="Source author (repeatable)")
   parser.add_argument("--url", help="Canonical public source URL")
-  parser.add_argument("--out", required=True, type=Path, help="Path to formal-papers-<period> checkout")
+  parser.add_argument("--license", default="CC-BY-4.0", help="Source license identifier")
+  parser.add_argument("--paperlib-rev", help="Pinned PaperLib Git SHA (defaults to HEAD)")
+  parser.add_argument("--no-fetch", action="store_true", help="Skip downloading arXiv TeX sources")
+  parser.add_argument("--in-place", action="store_true", help="Scaffold directly into --out")
+  parser.add_argument("--out", required=True, type=Path, help="Target repo or (--in-place) work dir")
   args = parser.parse_args(argv)
 
   work_dir = scaffold_work(
-      out_repo=args.out, arxiv=args.arxiv, slug=args.slug, year=args.year,
+      out_repo=args.out, arxiv=args.arxiv, arxiv_version=args.arxiv_version,
+      scope=args.scope, slug=args.slug, year=args.year,
       category=args.category, title=args.title, authors=args.author,
-      source_url=args.url,
+      source_url=args.url, raw_license=args.license,
+      paperlib_rev=args.paperlib_rev, fetch_source=not args.no_fetch,
+      in_place=args.in_place,
   )
   print(f"Scaffolded work package: {work_dir}\nNext: cd {work_dir} && lake exe cache get && lake build")
   return 0

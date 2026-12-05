@@ -40,6 +40,7 @@ isomorphism `crossCutEquiv`, yielding the exact dimension formula
 namespace SimplexSpline
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Mv2 := MvPolynomial (Fin 2) ℝ
 
 /-! ### 1. Pure Cross-Cut Spline Space and Truncated-Power Synthesis Map -/

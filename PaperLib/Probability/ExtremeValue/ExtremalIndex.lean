@@ -49,18 +49,22 @@ namespace ProbabilityTheory
 of `gammaMeasure (k + 1) 1` under `generalizedExtremeValueMap m s ξ`, and `0` when `s ≤ 0`. -/
 noncomputable def upperExtremalMeasure (k : ℕ) (m s ξ : ℝ) : Measure ℝ :=
   if 0 < s then (gammaMeasure ((k : ℝ) + 1) 1).map (generalizedExtremeValueMap m s ξ) else 0
+
 /-- Definitional unfolding of `upperExtremalMeasure`. -/
 theorem upperExtremalMeasure_def (k : ℕ) (m s ξ : ℝ) : upperExtremalMeasure k m s ξ =
     if 0 < s then (gammaMeasure ((k : ℝ) + 1) 1).map (generalizedExtremeValueMap m s ξ) else 0 :=
   (rfl)
+
 /-- For `0 < s`, `upperExtremalMeasure k m s ξ` pushes `gammaMeasure (k + 1) 1` forward along
 `generalizedExtremeValueMap m s ξ`. -/
 @[simp, grind =] theorem upperExtremalMeasure_of_pos {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ : ℝ) :
     upperExtremalMeasure k m s ξ =
       (gammaMeasure ((k : ℝ) + 1) 1).map (generalizedExtremeValueMap m s ξ) := ite_eq_left hs
+
 /-- For `s ≤ 0`, `upperExtremalMeasure k m s ξ` is the zero measure. -/
 @[simp, grind =] theorem upperExtremalMeasure_of_nonpos {s : ℝ} (hs : s ≤ 0) (k : ℕ) (m ξ : ℝ) :
     upperExtremalMeasure k m s ξ = 0 := ite_eq_right (not_lt.mpr hs)
+
 /-- At rank `k = 0`, `upperExtremalMeasure 0 m s ξ = generalizedExtremeValueMeasure m s ξ`. -/
 @[simp, grind =] theorem upperExtremalMeasure_zero (m s ξ : ℝ) :
     upperExtremalMeasure 0 m s ξ = generalizedExtremeValueMeasure m s ξ := by
@@ -68,6 +72,7 @@ theorem upperExtremalMeasure_def (k : ℕ) (m s ξ : ℝ) : upperExtremalMeasure
   · rw [upperExtremalMeasure_of_nonpos hs, generalizedExtremeValueMeasure_of_nonpos hs]
   · rw [upperExtremalMeasure_of_pos hs, generalizedExtremeValueMeasure_of_pos hs, Nat.cast_zero,
       zero_add]; rfl
+
 /-- For `0 < s`, `upperExtremalMeasure k m s ξ` is a Borel probability measure on `ℝ`. -/
 theorem isProbabilityMeasure_upperExtremalMeasure {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ : ℝ) :
     IsProbabilityMeasure (upperExtremalMeasure k m s ξ) := by
@@ -75,6 +80,7 @@ theorem isProbabilityMeasure_upperExtremalMeasure {s : ℝ} (hs : 0 < s) (k : �
   let _ : IsProbabilityMeasure (gammaMeasure ((k : ℝ) + 1) 1) :=
     isProbabilityMeasure_gammaMeasure (by positivity) one_pos
   infer_instance
+
 /-- Every `upperExtremalMeasure k m s ξ` is atomless (`NullSingletonClass`). -/
 instance nullSingletonClass_upperExtremalMeasure (k : ℕ) (m s ξ : ℝ) :
     NullSingletonClass (upperExtremalMeasure k m s ξ) := by
@@ -100,6 +106,7 @@ instance nullSingletonClass_upperExtremalMeasure (k : ℕ) (m s ξ : ℝ) :
         (generalizedExtremeValueMap m s ξ ⁻¹' {y} ∩ Ioi (0 : ℝ)) :=
       (ae_pos_gammaMeasure ((k : ℝ) + 1) 1).mono fun _ he ↦ ⟨fun h ↦ ⟨h, he⟩, fun h ↦ h.1⟩
     rw [measure_congr hae]; exact hsub.measure_zero _
+
 /-- Leadbetter's *extremal index* `θ ∈ [0, 1]` for `X : ℕ → Ω → ℝ` with common marginal law `μ` on
 `(Ω, P)`: whenever `n * survivalFun μ (u n) → τ` (`0 < τ`), the sample maximum probability
 `P.real {ω | max_{0 ≤ i < n} X i ω ≤ u n}` (`n ≥ 1`) converges to `exp (-θ * τ)`. -/
@@ -109,6 +116,7 @@ def HasExtremalIndex {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) 
     ∀ ⦃τ : ℝ⦄, 0 < τ → ∀ u : ℕ → ℝ, Tendsto (fun n : ℕ ↦ (n : ℝ) * survivalFun μ (u n)) atTop
       (𝓝 τ) → Tendsto (fun n : ℕ ↦ P.real {ω | (Finset.range (n + 1)).sup'
         Finset.nonempty_range_add_one (fun i ↦ X i ω) ≤ u (n + 1)}) atTop (𝓝 (exp (-θ * τ)))
+
 /-- Unpacks `HasExtremalIndex` into its probability, marginal-law, range, and limit clauses. -/
 @[simp, grind =] theorem hasExtremalIndex_iff {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω → ℝ}
     {P : Measure Ω} {μ : Measure ℝ} {θ : ℝ} : HasExtremalIndex X P μ θ ↔ IsProbabilityMeasure P ∧
@@ -116,6 +124,7 @@ def HasExtremalIndex {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) 
       Tendsto (fun n : ℕ ↦ (n : ℝ) * survivalFun μ (u n)) atTop (𝓝 τ) →
       Tendsto (fun n : ℕ ↦ P.real {ω | (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
         (fun i ↦ X i ω) ≤ u (n + 1)}) atTop (𝓝 (exp (-θ * τ))) := Iff.rfl
+
 /-- Coordinatewise characterization of `HasExtremalIndex` via `{ω | ∀ i < n, X i ω ≤ u n}`. -/
 theorem hasExtremalIndex_iff_forall_lt {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω → ℝ}
     {P : Measure Ω} {μ : Measure ℝ} {θ : ℝ} : HasExtremalIndex X P μ θ ↔ IsProbabilityMeasure P ∧
@@ -143,6 +152,7 @@ theorem sum_Icc_choose_eq_sum_range {n k : ℕ} (hk : k ≤ n) (p : ℝ) :
   · rw [Finset.mem_range] at hr; exact ⟨n - r, Finset.mem_Icc.mpr ⟨by omega, Nat.sub_le n r⟩,
       by omega⟩
   · rw [Finset.mem_Icc] at hj; rw [Nat.choose_symm hj.2, show n - (n - j) = j by omega]; ring
+
 private theorem tendsto_choose_mul_pow_div (r : ℕ) :
     Tendsto (fun n : ℕ ↦ (n.choose r : ℝ) / (n : ℝ) ^ r) atTop (𝓝 (1 / (r.factorial : ℝ))) := by
   induction r with
@@ -170,12 +180,14 @@ private theorem tendsto_choose_mul_pow_div (r : ℕ) :
       field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r),
         (by positivity : (r : ℝ) + 1 ≠ 0)]] at hprod
     exact hprod.congr' ((eventually_gt_atTop r).mono fun n hn ↦ (hstep n hn).symm)
+
 private theorem tendsto_zero_of_tendsto_natCast_mul {v : ℕ → ℝ} {τ : ℝ}
     (hv : Tendsto (fun n : ℕ ↦ (n : ℝ) * v n) atTop (𝓝 τ)) : Tendsto v atTop (𝓝 0) := by
   have h0 : Tendsto (fun n : ℕ ↦ ((n : ℝ) * v n) * (n : ℝ)⁻¹) atTop (𝓝 (τ * 0)) :=
     hv.mul (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)
   rw [mul_zero] at h0; exact h0.congr' ((eventually_gt_atTop 0).mono fun n hn ↦ by
     field_simp [Nat.cast_ne_zero.mpr hn.ne'])
+
 /-- Binomial-to-Poisson exceedance-sum limit when `(n : ℝ) * (1 - p n) → τ`. -/
 theorem tendsto_sum_range_choose_of_tendsto_mul_one_sub {p : ℕ → ℝ} {τ : ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -200,6 +212,7 @@ theorem tendsto_sum_range_choose_of_tendsto_mul_one_sub {p : ℕ → ℝ} {τ : 
   have hp_sub : p n ^ n * (p n ^ r)⁻¹ = p n ^ (n - r) := by
     rw [mul_inv_eq_iff_eq_mul₀ (pow_ne_zero r hp0), ← pow_add, Nat.sub_add_cancel hn.le]
   rw [mul_pow, ← hp_sub]; field_simp [hn0, hp0]
+
 /-- Binomial-to-Poisson exceedance-sum limit when `p n ^ n → exp (-τ)`. -/
 theorem tendsto_sum_range_choose_of_tendsto_pow {p : ℕ → ℝ} {τ : ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -208,6 +221,7 @@ theorem tendsto_sum_range_choose_of_tendsto_pow {p : ℕ → ℝ} {τ : ℝ} (k 
       p n ^ (n - r)) atTop (𝓝 (exp (-τ) * ∑ r ∈ Finset.range (k + 1), τ ^ r / r.factorial)) :=
   tendsto_sum_range_choose_of_tendsto_mul_one_sub k hp
     ((tendsto_pow_exp_neg_iff_tendsto_mul_one_sub hp).mp hpow)
+
 /-- Binomial-to-Poisson upper-tail limit over `Icc (n - k) n` when `(n : ℝ) * (1 - p n) → τ`. -/
 theorem tendsto_sum_Icc_choose_of_tendsto_mul_one_sub {p : ℕ → ℝ} {τ : ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -216,6 +230,7 @@ theorem tendsto_sum_Icc_choose_of_tendsto_mul_one_sub {p : ℕ → ℝ} {τ : �
       (1 - p n) ^ (n - j)) atTop (𝓝 (exp (-τ) * ∑ r ∈ Finset.range (k + 1), τ ^ r / r.factorial)) :=
   (tendsto_sum_range_choose_of_tendsto_mul_one_sub k hp hmul).congr'
     ((eventually_ge_atTop k).mono fun n hn ↦ (sum_Icc_choose_eq_sum_range hn (p n)).symm)
+
 /-- Binomial-to-Poisson upper-tail limit over `Icc (n - k) n` when `p n ^ n → exp (-τ)`. -/
 theorem tendsto_sum_Icc_choose_of_tendsto_pow {p : ℕ → ℝ} {τ : ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -224,6 +239,7 @@ theorem tendsto_sum_Icc_choose_of_tendsto_pow {p : ℕ → ℝ} {τ : ℝ} (k : 
       (1 - p n) ^ (n - j)) atTop (𝓝 (exp (-τ) * ∑ r ∈ Finset.range (k + 1), τ ^ r / r.factorial)) :=
   tendsto_sum_Icc_choose_of_tendsto_mul_one_sub k hp
     ((tendsto_pow_exp_neg_iff_tendsto_mul_one_sub hp).mp hpow)
+
 /-- Boundary vanishing of the binomial exceedance sum when `(n : ℝ) * (1 - p n) → +∞`. -/
 theorem tendsto_sum_range_choose_zero_of_tendsto_mul_one_sub_atTop {p : ℕ → ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -258,12 +274,14 @@ theorem tendsto_sum_range_choose_zero_of_tendsto_mul_one_sub_atTop {p : ℕ → 
   exact (mul_le_mul (mul_le_mul_of_nonneg_right hch (pow_nonneg h1_nn r)) hp_exp
     (pow_nonneg hn.1 _) (by positivity)).trans_eq
     (by dsimp only [Function.comp_apply]; rw [mul_pow, mul_pow]; ring)
+
 /-- Boundary vanishing of the binomial exceedance sum when `p n ^ n → 0`. -/
 theorem tendsto_sum_range_choose_zero_of_tendsto_pow_zero {p : ℕ → ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1) (hpow : Tendsto (fun n : ℕ ↦ p n ^ n) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦ ∑ r ∈ Finset.range (k + 1), (n.choose r : ℝ) * (1 - p n) ^ r *
       p n ^ (n - r)) atTop (𝓝 0) := tendsto_sum_range_choose_zero_of_tendsto_mul_one_sub_atTop k hp
   ((tendsto_pow_zero_iff_tendsto_mul_one_sub_atTop hp).mp hpow)
+
 /-- Boundary vanishing of the upper binomial tail sum when `(n : ℝ) * (1 - p n) → +∞`. -/
 theorem tendsto_sum_Icc_choose_zero_of_tendsto_mul_one_sub_atTop {p : ℕ → ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1)
@@ -272,17 +290,20 @@ theorem tendsto_sum_Icc_choose_zero_of_tendsto_mul_one_sub_atTop {p : ℕ → �
       (1 - p n) ^ (n - j)) atTop (𝓝 0) :=
   (tendsto_sum_range_choose_zero_of_tendsto_mul_one_sub_atTop k hp hmul).congr'
     ((eventually_ge_atTop k).mono fun _ hn ↦ (sum_Icc_choose_eq_sum_range hn _).symm)
+
 /-- Boundary vanishing of the upper binomial tail sum over `Icc (n - k) n` when `p n ^ n → 0`. -/
 theorem tendsto_sum_Icc_choose_zero_of_tendsto_pow_zero {p : ℕ → ℝ} (k : ℕ)
     (hp : ∀ᶠ n in atTop, p n ∈ Icc (0 : ℝ) 1) (hpow : Tendsto (fun n : ℕ ↦ p n ^ n) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦ ∑ j ∈ Finset.Icc (n - k) n, (n.choose j : ℝ) * p n ^ j *
       (1 - p n) ^ (n - j)) atTop (𝓝 0) := tendsto_sum_Icc_choose_zero_of_tendsto_mul_one_sub_atTop k
   hp ((tendsto_pow_zero_iff_tendsto_mul_one_sub_atTop hp).mp hpow)
+
 /-- For `0 < s`, `cdf (upperExtremalMeasure k m s ξ)` is continuous everywhere on `ℝ`. -/
 theorem continuous_cdf_upperExtremalMeasure {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ : ℝ) :
     Continuous (cdf (upperExtremalMeasure k m s ξ)) := by
   let _ := isProbabilityMeasure_upperExtremalMeasure hs k m ξ
   exact Measure.continuous_cdf_of_noAtoms _
+
 /-- Closed-form Erlang-GEV cumulative distribution of `upperExtremalMeasure k m s ξ` (`0 < s`). -/
 theorem cdf_upperExtremalMeasure {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ x : ℝ) :
     cdf (upperExtremalMeasure k m s ξ) x = if 0 < cdf (generalizedExtremeValueMeasure m s ξ) x then
@@ -333,6 +354,7 @@ theorem cdf_upperExtremalMeasure {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ x : ℝ)
             not_generalizedExtremeValueMap_le_of_shape_pos_of_nonpos hs hpos_ξ hw hle,
             False.elim⟩
         rw [measureReal_congr hpre, measureReal_empty]
+
 /-- Poisson cumulative-mass representation of `cdf (upperExtremalMeasure k m s ξ) x` whenever
 `0 < s` and `0 < cdf (generalizedExtremeValueMeasure m s ξ) x`. -/
 theorem cdf_upperExtremalMeasure_eq_poissonMeasure {s : ℝ} (hs : 0 < s) (k : ℕ) (m ξ x : ℝ)
@@ -346,6 +368,7 @@ theorem cdf_upperExtremalMeasure_eq_poissonMeasure {s : ℝ} (hs : 0 < s) (k : �
   rw [cdf_upperExtremalMeasure hs, ite_eq_left hpos, poissonMeasure_real_Iic,
     Real.coe_toNNReal _ hlog_nn, show ((k : ℝ) + 1 : ℝ) = ((k + 1 : ℕ) : ℝ) by push_cast; ring,
     regularizedGamma_natCast (Nat.succ_ne_zero k) hlog_nn, neg_neg, exp_log hpos]; ring
+
 /-- Pointwise cumulative distribution limit of the normalized `(k + 1)`-st largest order statistic
 under `Measure.pi` when `InMaxDomainOfAttractionAlong μ ν a b`. -/
 theorem tendsto_cdf_orderStatistic_of_inMaxDomainOfAttractionAlong {μ ν : Measure ℝ}
@@ -383,6 +406,7 @@ theorem tendsto_cdf_orderStatistic_of_inMaxDomainOfAttractionAlong {μ ν : Meas
     have hexp : cdf ν x = exp (-(-log (cdf ν x))) := by rw [neg_neg, exp_log hpos]
     simpa only [← hexp] using tendsto_sum_Icc_choose_of_tendsto_pow (τ := -log (cdf ν x)) k hp_mem
       (hexp ▸ hlim x hx)
+
 /-- Random-variable form of `tendsto_cdf_orderStatistic_of_inMaxDomainOfAttractionAlong` for an
 independent sequence `X : ℕ → Ω → ℝ` with common law `μ`. -/
 theorem tendsto_prob_orderStatistic_of_inMaxDomainOfAttractionAlong {Ω : Type*}
@@ -414,6 +438,7 @@ theorem tendsto_prob_orderStatistic_of_inMaxDomainOfAttractionAlong {Ω : Type*}
   rw [hev, measureReal_setOf_orderStatistic_le_iid (hindep.precomp Fin.val_injective)
       (fun i ↦ hlaw i) k_idx, ← cdf_map_orderStatistic_pi,
     ← cdf_map_sub_div_of_pos _ ha', ← hmap]; rfl
+
 /-- Weak convergence in `ProbabilityMeasure ℝ` of normalized `(k + 1)`-st largest order statistics
 to `upperExtremalMeasure k m s ξ` under `InMaxDomainOfAttractionAlong` (`0 < s`). -/
 theorem tendsto_map_orderStatistic_generalizedExtremeValueMeasure {μ : Measure ℝ}
@@ -442,6 +467,7 @@ theorem eq_of_hasExtremalIndex {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω
   obtain ⟨τ, hτ, u, hu⟩ := hex
   have hlin := exp_injective (tendsto_nhds_unique (h₁.2.2.2 hτ u hu) (h₂.2.2.2 hτ u hu))
   linarith [mul_right_cancel₀ hτ.ne' hlin]
+
 /-- Asymptotic tail continuity `μ.real (Ici u) / survivalFun μ u → 1` together with
 `survivalFun μ u → 0` as `u → rightEndpoint μ⁻` yields canonical quantile thresholds
 `u n = μ.quantile (1 - τ / n)` satisfying `(n : ℝ) * survivalFun μ (u n) → τ` for every `0 < τ`. -/
@@ -498,6 +524,7 @@ theorem tendsto_mul_survivalFun_quantile_of_tail_continuous {μ : Measure ℝ}
     have hS_pos := survivalFun_pos_iff_cdf_lt_one.mpr hlt1
     rw [div_div_eq_mul_div, div_le_iff₀ hIci_pos]; nlinarith [(div_le_iff₀' hnR).mp hIci_ge]
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' h_lo_fun tendsto_const_nhds h_lo h_hi
+
 /-- Every atomless Borel probability measure `μ` on `ℝ` admits threshold sequences satisfying
 `(n : ℝ) * survivalFun μ (u n) → τ` for every `0 < τ`. -/
 theorem tendsto_mul_survivalFun_quantile_of_noAtoms (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -519,12 +546,14 @@ theorem tendsto_mul_survivalFun_quantile_of_noAtoms (μ : Measure ℝ) [IsProbab
       rw [← show survivalFun μ x₀ = 0 by rw [survivalFun_def, hc1, sub_self]]
       exact (continuous_survivalFun_of_noAtoms μ).continuousAt.tendsto.mono_left
         nhdsWithin_le_nhds
+
 /-- Uniqueness of Leadbetter's extremal index for any atomless marginal law `μ`. -/
 theorem eq_of_hasExtremalIndex_of_noAtoms {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω → ℝ}
     {P : Measure Ω} {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonClass μ] {θ₁ θ₂ : ℝ}
     (h₁ : HasExtremalIndex X P μ θ₁) (h₂ : HasExtremalIndex X P μ θ₂) : θ₁ = θ₂ :=
   eq_of_hasExtremalIndex ⟨1, zero_lt_one, _,
     tendsto_mul_survivalFun_quantile_of_noAtoms μ zero_lt_one⟩ h₁ h₂
+
 /-- Every law `μ` in `InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure m s ξ)` (`0 < s`)
 admits threshold sequences satisfying `(n : ℝ) * survivalFun μ (u n) → τ` for every `0 < τ`. -/
 theorem exists_tendsto_mul_survivalFun_of_inMaxDomainOfAttraction {μ : Measure ℝ} {m s ξ : ℝ}
@@ -541,6 +570,7 @@ theorem exists_tendsto_mul_survivalFun_of_inMaxDomainOfAttraction {μ : Measure 
   exact ⟨fun n ↦ b n + a n * x₀, ((tendsto_pow_exp_neg_iff_tendsto_mul_one_sub
     (Eventually.of_forall fun _ ↦ ⟨cdf_nonneg μ _, cdf_le_one μ _⟩)).mp hpow).congr fun _ ↦ by
     rw [survivalFun_def]⟩
+
 /-- Uniqueness of Leadbetter's extremal index for any marginal law `μ` in a positive-scale GEV
 maximum domain of attraction. -/
 theorem eq_of_hasExtremalIndex_of_inMaxDomainOfAttraction {Ω : Type*} [MeasurableSpace Ω]
@@ -549,6 +579,7 @@ theorem eq_of_hasExtremalIndex_of_inMaxDomainOfAttraction {Ω : Type*} [Measurab
     (h₁ : HasExtremalIndex X P μ θ₁) (h₂ : HasExtremalIndex X P μ θ₂) : θ₁ = θ₂ := by
   obtain ⟨u, hu⟩ := exists_tendsto_mul_survivalFun_of_inMaxDomainOfAttraction hs hdoa zero_lt_one
   exact eq_of_hasExtremalIndex ⟨1, zero_lt_one, u, hu⟩ h₁ h₂
+
 /-- Every independent sequence `X : ℕ → Ω → ℝ` with common marginal law `μ` on a probability space
 `(Ω, P)` has extremal index `θ = 1`. -/
 theorem hasExtremalIndex_one_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω → ℝ}
@@ -567,6 +598,7 @@ theorem hasExtremalIndex_one_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {X :
         u (n + 1)} := by ext ω; simp [Finset.sup'_le_iff, Fin.forall_iff]
   rw [← hev, measureReal_setOf_max_le_iid (hindep.precomp Fin.val_injective)
     (fun i : Fin (n + 1) ↦ hlaw i) (u (n + 1)), Fintype.card_fin]
+
 /-- A completely dependent constant sequence `X i ω = Z₀ ω` with `HasLaw Z₀ μ P` has extremal index
 `θ = 0`. -/
 theorem hasExtremalIndex_zero_const {Ω : Type*} [MeasurableSpace Ω] {Z₀ : Ω → ℝ}
@@ -582,6 +614,7 @@ theorem hasExtremalIndex_zero_const {Ω : Type*} [MeasurableSpace Ω] {Z₀ : Ω
   have hev : {ω | (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
       (fun _ ↦ Z₀ ω) ≤ u (n + 1)} = {ω | Z₀ ω ≤ u (n + 1)} := by ext ω; simp [Finset.sup'_const]
   rw [hev, hlaw.measureReal_eq (p := fun y ↦ y ≤ u (n + 1)) measurableSet_Iic, Iic_def, cdf_eq_real]
+
 private theorem cdf_canonical_frechet {α : ℝ} (hα : 0 < α) (u : ℝ) :
     cdf (generalizedExtremeValueMeasure 1 α⁻¹ α⁻¹) u =
       if 0 < u then exp (-(u ^ (-α))) else 0 := by
@@ -589,6 +622,7 @@ private theorem cdf_canonical_frechet {α : ℝ} (hα : 0 < α) (u : ℝ) :
   rw [cdf_generalizedExtremeValueMeasure_eq hinv_pos hinv_pos.ne',
     show 1 + α⁻¹ * ((u - 1) / α⁻¹) = u by field_simp [hinv_pos.ne']; ring,
     show -1 / α⁻¹ = -α by field_simp [hα.ne'], ite_eq_left hinv_pos]
+
 /-- Marginal canonical Fréchet invariance of the `m`-dependent moving-maximum process
 `X i ω = m ^ (-α⁻¹) * max_{0 ≤ j < m} Z (i + j) ω` for `0 < α` and `1 ≤ m`. -/
 theorem hasLaw_movingMax_frechet {Ω : Type*} [MeasurableSpace Ω] {Z : ℕ → Ω → ℝ}
@@ -621,6 +655,7 @@ theorem hasLaw_movingMax_frechet {Ω : Type*} [MeasurableSpace Ω] {Z : ℕ → 
       show (m : ℝ) ^ (-α⁻¹) * (α⁻¹ * (m : ℝ) ^ α⁻¹) = α⁻¹ * ((m : ℝ) ^ (-α⁻¹) * (m : ℝ) ^ α⁻¹)
         by ring, ← rpow_add hm_pos, neg_add_cancel, rpow_zero, mul_one]
   rwa [hfun, hloc, hscale] at hscaled
+
 /-- Exact extremal index `θ = (m : ℝ)⁻¹` of the `m`-dependent moving-maximum Fréchet process
 `X i ω = m ^ (-α⁻¹) * max_{0 ≤ j < m} Z (i + j) ω` (`0 < α`, `1 ≤ m`). -/
 theorem hasExtremalIndex_movingMax_frechet {Ω : Type*} [MeasurableSpace Ω] {Z : ℕ → Ω → ℝ}
@@ -696,10 +731,12 @@ theorem hasExtremalIndex_movingMax_frechet {Ω : Type*} [MeasurableSpace Ω] {Z 
   rw [mul_rpow (rpow_nonneg hm_pos.le _) hun_pos.le, ← rpow_mul hm_pos.le,
     show α⁻¹ * -α = -1 by field_simp [hα.ne'], rpow_neg_one]
   field_simp [hm_pos.ne', (by positivity : ((n + 1 : ℕ) : ℝ) ≠ 0)]
+
 /-- Any parameter `θ ∉ Icc 0 1` cannot be an extremal index. -/
 theorem not_hasExtremalIndex_of_notMem_Icc {Ω : Type*} [MeasurableSpace Ω] {X : ℕ → Ω → ℝ}
     {P : Measure Ω} {μ : Measure ℝ} {θ : ℝ} (hθ : θ ∉ Icc (0 : ℝ) 1) :
     ¬ HasExtremalIndex X P μ θ := fun h ↦ hθ h.2.2.1
+
 /-- Non-vacuity and non-tautology witness on `ℕ → ℝ` under `Measure.infinitePi`: coordinate
 evaluations of `expMeasure 1` have extremal index `1` and fail `HasExtremalIndex` at every
 `θ ≠ 1`. -/
@@ -717,6 +754,7 @@ theorem exists_hasExtremalIndex_and_not_of_ne {θ : ℝ} (hθ : θ ≠ 1) :
     change NullSingletonClass (gammaMeasure 1 1); infer_instance
   exact ⟨ℕ → ℝ, inferInstance, P, X, ⟨fun _ ↦ 0, fun _ ↦ 1, fun h ↦ zero_ne_one (congrFun h 0)⟩,
     inferInstance, h1, fun hθ' ↦ hθ (eq_of_hasExtremalIndex_of_noAtoms hθ' h1)⟩
+
 /-- Pointwise almost-everywhere measurability of prefix sample maxima of a sequence with `HasLaw`
 marginals. -/
 theorem aemeasurable_sup'_range {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -729,6 +767,7 @@ theorem aemeasurable_sup'_range {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     | singleton j => simpa using (hlaw j).aemeasurable
     | cons j u _ hne ih => simp_rw [Finset.sup'_cons hne]; exact (hlaw j).aemeasurable.sup ih
   exact hrec _ _
+
 /-- Stationary GEV pointwise limit deformation: if `HasExtremalIndex X P μ θ` and
 `InMaxDomainOfAttractionAlong μ ν a b`, then at every continuity point `x` of `cdf ν` with
 `0 < cdf ν x`, the normalized sample maximum probability converges to `(cdf ν x) ^ θ`. -/
@@ -783,6 +822,7 @@ theorem tendsto_prob_blockMax_of_hasExtremalIndex {Ω : Type*} [MeasurableSpace 
     rw [hcompl, measureReal_compl₀ hnull, probReal_univ]
   · have hlim_extr := hextr (neg_pos.mpr (log_neg hpos hlt1)) u hmul
     rwa [rpow_def_of_pos hpos, show log (cdf ν x) * θ = -θ * (-log (cdf ν x)) by ring]
+
 /-- Power-distortion closure of generalized extreme-value cumulative distribution functions:
 for `0 < s` and `0 < θ`, `(cdf (generalizedExtremeValueMeasure m s ξ) x) ^ θ` equals the cumulative
 distribution function of `generalizedExtremeValueMeasure m_θ (s * θ ^ ξ) ξ` with
@@ -810,6 +850,7 @@ theorem cdf_generalizedExtremeValueMeasure_rpow {s θ : ℝ} (hs : 0 < s) (hθ :
         show ξ * (-1 / ξ) = -1 by field_simp [hξ], rpow_neg_one, div_inv_eq_mul]; congr 1; ring
     · exact zero_rpow hθ.ne'
     · exact one_rpow θ
+
 /-- Full pointwise convergence on `ℝ` of normalized sample maxima under `HasExtremalIndex X P μ θ`
 (`0 < θ`) and `InMaxDomainOfAttractionAlong μ (generalizedExtremeValueMeasure m s ξ) a b`. -/
 theorem tendsto_prob_blockMax_generalizedExtremeValueMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -853,6 +894,7 @@ theorem tendsto_prob_blockMax_generalizedExtremeValueMeasure {Ω : Type*} [Measu
     have hlt_eps : η + ε / 2 ≤ ε := by dsimp [η]; linarith [min_le_left (ε / 2) (1 / 2)]
     linarith [abs_lt.mp hclose]
   · exact tendsto_prob_blockMax_of_hasExtremalIndex hθ hdoa hcont.continuousAt hpos
+
 /-- Convergence in distribution (`MeasureTheory.TendstoInDistribution`) of normalized sample maxima
 to `generalizedExtremeValueMeasure m_θ (s * θ ^ ξ) ξ` under `HasExtremalIndex X P μ θ` (`0 < θ`) and
 `InMaxDomainOfAttractionAlong μ (generalizedExtremeValueMeasure m s ξ) a b` (`0 < s`). -/
@@ -877,6 +919,7 @@ theorem tendstoInDistribution_blockMax_generalizedExtremeValueMeasure {Ω : Type
   refine TendstoInDistribution.of_tendsto_cdf hX_ae aemeasurable_id fun x ↦ ?_
   rw [Measure.map_id]; exact (tendsto_prob_blockMax_generalizedExtremeValueMeasure hs hθ_pos hθ
     hdoa x).congr fun n ↦ (Measure.cdf_map P _ (hX_ae n) x).symm
+
 /-- Weak convergence in `ProbabilityMeasure ℝ` of normalized sample maxima to the deformed GEV law
 `generalizedExtremeValueMeasure m_θ (s * θ ^ ξ) ξ` under `HasExtremalIndex X P μ θ` (`0 < θ`) and
 `InMaxDomainOfAttractionAlong μ (generalizedExtremeValueMeasure m s ξ) a b` (`0 < s`). -/

@@ -73,21 +73,27 @@ variable {α β Ω : Type*} [MeasurableSpace α] [MeasurableSpace β] [Measurabl
 
 /-- A measure `μ` is a *discrete probability law* if `∑' x, μ {x} = 1`. -/
 def IsDiscreteLaw (μ : Measure α) : Prop := ∑' x : α, μ {x} = 1
+
 /-- Definitional unfolding of `IsDiscreteLaw`. -/
 lemma isDiscreteLaw_def (μ : Measure α) : IsDiscreteLaw μ = (∑' x : α, μ {x} = 1) := by rfl
+
 /-- Equivalence characterization of `IsDiscreteLaw`. -/
 @[simp, grind =] lemma isDiscreteLaw_iff {μ : Measure α} : IsDiscreteLaw μ ↔ ∑' x : α, μ {x} = 1 :=
   Iff.rfl
+
 /-- Convert a discrete probability law `μ` into the underlying `PMF α`. -/
 def IsDiscreteLaw.toPMF {μ : Measure α} (hμ : IsDiscreteLaw μ) : PMF α :=
   ⟨fun x ↦ μ {x}, CompleteLattice.summable.hasSum_iff.2 hμ⟩
+
 /-- Pointwise evaluation of `hμ.toPMF`. -/
 @[simp, grind =] lemma IsDiscreteLaw.toPMF_apply {μ : Measure α} (hμ : IsDiscreteLaw μ) (x : α) :
     hμ.toPMF x = μ {x} := by rfl
+
 private lemma measure_countable_eq_tsum [MeasurableSingletonClass α] (μ : Measure α)
     {S : Set α} (hS : S.Countable) : μ S = ∑' x : S, μ {x.1} :=
   (tsum_measure_preimage_singleton (μ := μ) hS (f := id)
     fun x _ ↦ measurableSet_singleton x).symm
+
 /-- On a measurable singleton space, a discrete probability law `μ` equals `hμ.toPMF.toMeasure`. -/
 theorem IsDiscreteLaw.toPMF_toMeasure [MeasurableSingletonClass α] {μ : Measure α}
     [IsProbabilityMeasure μ] (hμ : IsDiscreteLaw μ) : hμ.toPMF.toMeasure = μ := by
@@ -108,18 +114,22 @@ theorem IsDiscreteLaw.toPMF_toMeasure [MeasurableSingletonClass α] {μ : Measur
   rw [Function.mem_support, Set.indicator_apply] at hx; split_ifs at hx with hxA
   · exact ⟨hxA, (p.mem_support_iff x).2 hx⟩
   · exact (hx rfl).elim
+
 /-- The measure associated to any `PMF α` is a discrete probability law. -/
 theorem isDiscreteLaw_toMeasure [MeasurableSingletonClass α] (p : PMF α) :
     IsDiscreteLaw p.toMeasure := by
   rw [isDiscreteLaw_iff]; simp [p.toMeasure_apply_singleton _ (measurableSet_singleton _)]
+
 /-- Every Dirac point mass on a measurable singleton space is a discrete probability law. -/
 theorem isDiscreteLaw_dirac [MeasurableSingletonClass α] (a : α) :
     IsDiscreteLaw (Measure.dirac a) := by
   rw [← PMF.toMeasure_pure]; exact isDiscreteLaw_toMeasure (PMF.pure a)
+
 /-- Every probability measure on a countable measurable singleton space is a discrete law. -/
 theorem isDiscreteLaw_of_countable [Countable α] [MeasurableSingletonClass α] (μ : Measure α)
     [IsProbabilityMeasure μ] : IsDiscreteLaw μ := by
   rw [← μ.toPMF_toMeasure]; exact isDiscreteLaw_toMeasure μ.toPMF
+
 /-- Any probability measure pushed forward along a map into a countable set is a discrete law. -/
 theorem isDiscreteLaw_of_countable_range [MeasurableSingletonClass β] {μ : Measure α}
     [IsProbabilityMeasure μ] {f : α → β} (hf : AEMeasurable f μ)
@@ -134,6 +144,7 @@ theorem isDiscreteLaw_of_countable_range [MeasurableSingletonClass β] {μ : Mea
     Measure.map_apply_of_aemeasurable hf hcnt.measurableSet,
     show f ⁻¹' Set.range f = Set.univ from Set.eq_univ_iff_forall.mpr fun a ↦ ⟨a, rfl⟩,
     measure_univ]
+
 /-- The pushforward of a discrete probability law along an a.e.-measurable map is discrete. -/
 theorem isDiscreteLaw_map [MeasurableSingletonClass α] [MeasurableSingletonClass β]
     {μ : Measure α} [IsProbabilityMeasure μ] (hμ : IsDiscreteLaw μ) {f : α → β}
@@ -142,6 +153,7 @@ theorem isDiscreteLaw_map [MeasurableSingletonClass α] [MeasurableSingletonClas
     with ⟨g, hgm, hgeq⟩
   rw [Measure.map_congr hgeq, ← hμ.toPMF_toMeasure, PMF.toMeasure_map _ _ hgm]
   exact isDiscreteLaw_toMeasure (hμ.toPMF.map g)
+
 /-- The product of two discrete probability laws is a discrete probability law. -/
 theorem isDiscreteLaw_prod {μ : Measure α} {ν : Measure β} [IsProbabilityMeasure ν]
     (hμ : IsDiscreteLaw μ) (hν : IsDiscreteLaw ν) :
@@ -150,6 +162,7 @@ theorem isDiscreteLaw_prod {μ : Measure α} {ν : Measure β} [IsProbabilityMea
   have hsing (z : α × β) : (μ.prod ν) {z} = μ {z.1} * ν {z.2} := by
     rw [← Set.singleton_prod_singleton, Measure.prod_prod]
   simp_rw [hsing, _root_.tsum_prod', ENNReal.tsum_mul_left, hν, mul_one]; exact hμ
+
 /-- A finite product of discrete probability laws is a discrete probability law. -/
 theorem isDiscreteLaw_pi {ι : Type*} [Fintype ι] {γ : ι → Type*} [∀ i, MeasurableSpace (γ i)]
     {μ : ∀ i, Measure (γ i)} [∀ i, IsProbabilityMeasure (μ i)] (hμ : ∀ i, IsDiscreteLaw (μ i)) :
@@ -158,31 +171,39 @@ theorem isDiscreteLaw_pi {ι : Type*} [Fintype ι] {γ : ι → Type*} [∀ i, M
   simp_rw [fun f : ∀ i, γ i ↦ (by rw [Measure.pi_singleton, PMF.pi_apply]; rfl :
     (Measure.pi μ) {f} = PMF.pi (fun i ↦ (hμ i).toPMF) f)]
   exact (PMF.pi fun i ↦ (hμ i).toPMF).tsum_coe
+
 /-- `V : Ω → α` has *finite discrete entropy* under `P` if `P.map V` is discrete with `< ⊤`. -/
 def HasFiniteDiscreteEntropy (V : Ω → α) (P : Measure Ω) : Prop :=
   IsDiscreteLaw (P.map V) ∧ shannonEntropy (P.map V) < ⊤
+
 /-- Definitional unfolding of `HasFiniteDiscreteEntropy`. -/
 lemma hasFiniteDiscreteEntropy_def (V : Ω → α) (P : Measure Ω) :
     HasFiniteDiscreteEntropy V P = (IsDiscreteLaw (P.map V) ∧ shannonEntropy (P.map V) < ⊤) := by
   rfl
+
 /-- Equivalence characterization of `HasFiniteDiscreteEntropy`. -/
 @[simp, grind =] lemma hasFiniteDiscreteEntropy_iff {V : Ω → α} {P : Measure Ω} :
     HasFiniteDiscreteEntropy V P ↔ IsDiscreteLaw (P.map V) ∧ shannonEntropy (P.map V) < ⊤ :=
   Iff.rfl
+
 /-- Extract `IsDiscreteLaw (P.map V)` from `HasFiniteDiscreteEntropy V P`. -/
 lemma HasFiniteDiscreteEntropy.isDiscreteLaw {V : Ω → α} {P : Measure Ω}
     (hV : HasFiniteDiscreteEntropy V P) : IsDiscreteLaw (P.map V) := hV.1
+
 /-- Extract `shannonEntropy (P.map V) < ⊤` from `HasFiniteDiscreteEntropy V P`. -/
 lemma HasFiniteDiscreteEntropy.shannonEntropy_lt_top {V : Ω → α} {P : Measure Ω}
     (hV : HasFiniteDiscreteEntropy V P) : shannonEntropy (P.map V) < ⊤ := hV.2
+
 /-- Extract `shannonEntropy (P.map V) ≠ ⊤` from `HasFiniteDiscreteEntropy V P`. -/
 lemma HasFiniteDiscreteEntropy.shannonEntropy_ne_top {V : Ω → α} {P : Measure Ω}
     (hV : HasFiniteDiscreteEntropy V P) : shannonEntropy (P.map V) ≠ ⊤ := hV.2.ne
+
 /-- Every constant random variable under a probability measure has finite discrete entropy. -/
 theorem hasFiniteDiscreteEntropy_const [MeasurableSingletonClass α] (c : α) (P : Measure Ω)
     [IsProbabilityMeasure P] : HasFiniteDiscreteEntropy (fun _ ↦ c) P := by
   rw [hasFiniteDiscreteEntropy_iff, Measure.map_const, measure_univ, one_smul]
   exact ⟨isDiscreteLaw_dirac c, by simp [shannonEntropy_dirac]⟩
+
 /-- Every a.e.-measurable map into a finite measurable singleton space has finite entropy. -/
 theorem hasFiniteDiscreteEntropy_of_finite [Finite α] [MeasurableSingletonClass α] {V : Ω → α}
     {P : Measure Ω} [IsProbabilityMeasure P] (_hV : AEMeasurable V P) :
@@ -203,11 +224,13 @@ private lemma negMulLog_le_mul_neg_log_add {u v : ℝ} (hu : 0 ≤ u) (hv : 0 < 
     have hmul := mul_le_mul_of_nonneg_left hlog hu_pos.le
     rw [show u * (v / u - 1) = v - u by field_simp [hu_pos.ne']] at hmul
     rw [Real.negMulLog]; linarith
+
 /-- For a discrete probability law `μ`, `shannonEntropy μ` equals `pmfShannonEntropy hμ.toPMF`. -/
 theorem shannonEntropy_eq_pmfShannonEntropy [MeasurableSpace α] {μ : Measure α}
     (hμ : IsDiscreteLaw μ) : shannonEntropy μ = pmfShannonEntropy hμ.toPMF := by
   rw [shannonEntropy_def, pmfShannonEntropy_def]
   exact tsum_congr fun x ↦ by rw [Measure.real, hμ.toPMF_apply, Real.negMulLog]
+
 /-- Product additivity of `shannonEntropy` for discrete probability laws on arbitrary spaces. -/
 theorem shannonEntropy_prod_of_isDiscreteLaw [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} [IsProbabilityMeasure ν]
@@ -220,6 +243,7 @@ theorem shannonEntropy_prod_of_isDiscreteLaw [MeasurableSpace α] [MeasurableSpa
   rw [shannonEntropy_eq_pmfShannonEntropy hprod, hpmf, shannonEntropy_eq_pmfShannonEntropy hμ,
     shannonEntropy_eq_pmfShannonEntropy hν, ← pmfRenyiEntropy_one, ← pmfRenyiEntropy_one,
     ← pmfRenyiEntropy_one, pmfRenyiEntropy_prod]
+
 private lemma map_equiv_pmf {γ δ : Type*} (e : γ ≃ δ) (p : PMF γ) (y : δ) :
     p.map e y = p (e.symm y) := by
   classical
@@ -227,6 +251,7 @@ private lemma map_equiv_pmf {γ δ : Type*} (e : γ ≃ δ) (p : PMF γ) (y : δ
   exact (tsum_eq_single (e.symm y) fun f hf ↦
     ite_eq_right_iff.mpr fun heq ↦ (hf (e.injective (by simpa using heq.symm))).elim).trans
       (by simp)
+
 private lemma pmfShannonEntropy_pi_fin : ∀ (n : ℕ) {γ : Fin n → Type*} (p : ∀ i, PMF (γ i)),
     pmfShannonEntropy (PMF.pi p) = ∑ i : Fin n, pmfShannonEntropy (p i)
   | 0, γ, p => by
@@ -244,6 +269,7 @@ private lemma pmfShannonEntropy_pi_fin : ∀ (n : ℕ) {γ : Fin n → Type*} (p
         rw [Fin.prod_univ_castSucc]; simp [mul_comm],
       pmfRenyiEntropy_prod, pmfRenyiEntropy_one, pmfRenyiEntropy_one, pmfRenyiEntropy_one] at heq
     rw [← heq, pmfShannonEntropy_pi_fin n fun j : Fin n ↦ p j.castSucc, Fin.sum_univ_castSucc]; ring
+
 private lemma pmfShannonEntropy_pi {ι : Type*} [Fintype ι] {γ : ι → Type*} (p : ∀ i, PMF (γ i)) :
     pmfShannonEntropy (PMF.pi p) = ∑ i : ι, pmfShannonEntropy (p i) := by
   let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
@@ -255,6 +281,7 @@ private lemma pmfShannonEntropy_pi {ι : Type*} [Fintype ι] {γ : ι → Type*}
         exact Finset.prod_congr rfl fun j _ ↦ by simp [ev, Equiv.piCongrLeft_apply_apply],
       pmfRenyiEntropy_one, pmfRenyiEntropy_one, pmfShannonEntropy_pi_fin] at heq
   rw [← heq]; exact e.sum_comp fun i ↦ pmfShannonEntropy (p i)
+
 /-- Finite-indexed product additivity of `shannonEntropy` for discrete probability laws. -/
 theorem shannonEntropy_pi_of_isDiscreteLaw {ι : Type*} [Fintype ι] {γ : ι → Type*}
     [∀ i, MeasurableSpace (γ i)] {μ : ∀ i, Measure (γ i)} [∀ i, IsProbabilityMeasure (μ i)]
@@ -266,12 +293,14 @@ theorem shannonEntropy_pi_of_isDiscreteLaw {ι : Type*} [Fintype ι] {γ : ι �
       ext f; rw [hpi.toPMF_apply, Measure.pi_singleton, PMF.pi_apply]; rfl,
     pmfShannonEntropy_pi]
   exact Finset.sum_congr rfl fun i _ ↦ (shannonEntropy_eq_pmfShannonEntropy (hμ i)).symm
+
 private lemma tsum_pmf_swap [DecidableEq β] (p : PMF α) (f : α → β) :
     (∑' x : α, ENNReal.ofReal (-(p x).toReal * Real.log (p x).toReal)) =
       ∑' y : β, ∑' x : α,
         if y = f x then ENNReal.ofReal (-(p x).toReal * Real.log (p x).toReal) else 0 := by
   rw [tsum_comm]; exact tsum_congr fun x ↦ Eq.symm <| (tsum_eq_single (f x) fun y hy ↦
     ite_eq_right_iff.mpr fun h ↦ absurd h hy).trans (ite_eq_left_iff.mpr fun h ↦ absurd rfl h)
+
 /-- Deterministic pushforward contraction of `pmfShannonEntropy` on arbitrary types. -/
 theorem pmfShannonEntropy_map_le (p : PMF α) (f : α → β) :
     pmfShannonEntropy (p.map f) ≤ pmfShannonEntropy p := by
@@ -301,6 +330,7 @@ theorem pmfShannonEntropy_map_le (p : PMF α) (f : α → β) :
       · simp
   rw [pmfShannonEntropy_def, pmfShannonEntropy_def]
   exact (tsum_le_tsum hterm).trans_eq (by convert (tsum_pmf_swap p f).symm)
+
 /-- Pushforward contraction `H(f(X)) ≤ H(X)` for discrete probability laws. -/
 theorem shannonEntropy_map_le_of_isDiscreteLaw [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSingletonClass α] [MeasurableSingletonClass β] {μ : Measure α}
@@ -310,6 +340,7 @@ theorem shannonEntropy_map_le_of_isDiscreteLaw [MeasurableSpace α] [MeasurableS
     with ⟨g, hgm, hgeq⟩
   rw [Measure.map_congr hgeq, ← hμ.toPMF_toMeasure, PMF.toMeasure_map _ _ hgm,
     shannonEntropy_toMeasure, shannonEntropy_toMeasure]; exact pmfShannonEntropy_map_le hμ.toPMF g
+
 /-- Finite-fiber entropy bound for `PMF`: if every fiber `f ⁻¹' {y}` within `p.support` has
 `encard ≤ K`, then `H(p) ≤ H(p.map f) + ENNReal.ofReal (Real.log K)`. -/
 theorem pmfShannonEntropy_le_map_add_log_card (p : PMF α) (f : α → β) (K : ℕ)
@@ -379,6 +410,7 @@ theorem pmfShannonEntropy_le_map_add_log_card (p : PMF α) (f : α → β) (K : 
   rw [pmfShannonEntropy_def, pmfShannonEntropy_def, tsum_pmf_swap p f]
   refine (tsum_le_tsum hfiber).trans_eq ?_
   rw [tsum_add, ENNReal.tsum_mul_right, (p.map f).tsum_coe, one_mul]
+
 /-- **Finite-fiber Shannon entropy bound** for discrete probability laws. -/
 theorem shannonEntropy_le_map_add_log_card [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSingletonClass α] [MeasurableSingletonClass β] {μ : Measure α}
@@ -405,30 +437,39 @@ section Quantization
 /-- Element-wise uniform quantization on `EuclideanSpace ℝ ι` at resolution `m : ℕ`. -/
 def quantize {ι : Type*} (m : ℕ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   if m = 0 then 0 else WithLp.toLp 2 (fun i ↦ (⌊(m : ℝ) * x i⌋ : ℝ) / m)
+
 /-- Definitional unfolding of `quantize`. -/
 lemma quantize_def {ι : Type*} (m : ℕ) (x : EuclideanSpace ℝ ι) :
     quantize m x = if m = 0 then 0 else WithLp.toLp 2 (fun i ↦ (⌊(m : ℝ) * x i⌋ : ℝ) / m) := by
   rfl
+
 /-- Coordinatewise evaluation of `quantize m x` at index `i`. -/
 @[simp, grind =] lemma quantize_apply {ι : Type*} (m : ℕ) (x : EuclideanSpace ℝ ι) (i : ι) :
     quantize m x i = if m = 0 then 0 else (⌊(m : ℝ) * x i⌋ : ℝ) / m := by
   by_cases hm : m = 0 <;> simp [quantize, hm]
+
 /-- At resolution `0`, `quantize 0` collapses every vector to `0`. -/
 @[simp] lemma quantize_zero {ι : Type*} (x : EuclideanSpace ℝ ι) : quantize 0 x = 0 := by
   ext i; simp
+
 /-- Scalar uniform quantization on `ℝ` at resolution `m : ℕ`. -/
 def quantizeReal (m : ℕ) (x : ℝ) : ℝ := if m = 0 then 0 else (⌊(m : ℝ) * x⌋ : ℝ) / m
+
 /-- Definitional unfolding of `quantizeReal`. -/
 lemma quantizeReal_def (m : ℕ) :
     quantizeReal m = fun x ↦ if m = 0 then 0 else (⌊(m : ℝ) * x⌋ : ℝ) / m := by rfl
+
 /-- Pointwise evaluation of `quantizeReal m x`. -/
 @[simp, grind =] lemma quantizeReal_apply (m : ℕ) (x : ℝ) :
     quantizeReal m x = if m = 0 then 0 else (⌊(m : ℝ) * x⌋ : ℝ) / m := by rfl
+
 /-- At resolution `0`, `quantizeReal 0` vanishes identically. -/
 lemma quantizeReal_zero (x : ℝ) : quantizeReal 0 x = 0 := by simp
+
 /-- Each coordinate of `quantize m x` equals `quantizeReal m (x i)`. -/
 lemma quantize_apply_eq_quantizeReal {ι : Type*} (m : ℕ) (x : EuclideanSpace ℝ ι) (i : ι) :
     quantize m x i = quantizeReal m (x i) := by simp
+
 /-- Uniform quantization on `ℝ` is measurable for every `m : ℕ`. -/
 @[fun_prop] lemma measurable_quantizeReal (m : ℕ) : Measurable (quantizeReal m) := by
   by_cases hm : m = 0
@@ -438,6 +479,7 @@ lemma quantize_apply_eq_quantizeReal {ι : Type*} (m : ℕ) (x : EuclideanSpace 
       funext fun x ↦ by simp [quantizeReal_apply, hm]]
     exact (measurable_from_top.comp (Int.measurable_floor.comp
       (measurable_const.mul measurable_id))).div_const (m : ℝ)
+
 /-- Element-wise uniform quantization on `EuclideanSpace ℝ ι` is measurable for every `m : ℕ`. -/
 @[fun_prop] lemma measurable_quantize {ι : Type*} (m : ℕ) :
     Measurable (quantize m : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) := by
@@ -448,6 +490,7 @@ lemma quantize_apply_eq_quantizeReal {ι : Type*} (m : ℕ) (x : EuclideanSpace 
     exact (WithLp.measurable_toLp 2 (ι → ℝ)).comp (measurable_pi_iff.mpr fun i ↦
       (measurable_quantizeReal m).comp
         ((measurable_pi_apply i).comp (WithLp.measurable_ofLp 2 (ι → ℝ))))
+
 /-- Half-open cell bounds for scalar uniform quantization when `0 < m`. -/
 lemma quantizeReal_le_and_lt {m : ℕ} (hm : 0 < m) (x : ℝ) :
     quantizeReal m x ≤ x ∧ x < quantizeReal m x + (m : ℝ)⁻¹ := by
@@ -455,21 +498,25 @@ lemma quantizeReal_le_and_lt {m : ℕ} (hm : 0 < m) (x : ℝ) :
   rw [quantizeReal_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hm.ne']
   exact ⟨(div_le_iff₀ hm_pos).mpr (by rw [mul_comm]; exact Int.floor_le _),
     by rw [← one_div, ← add_div, lt_div_iff₀ hm_pos, mul_comm]; exact Int.lt_floor_add_one _⟩
+
 /-- Uniform scalar quantization error is at most `1 / m` whenever `0 < m`. -/
 theorem abs_quantizeReal_sub_le {m : ℕ} (hm : 0 < m) (x : ℝ) :
     |quantizeReal m x - x| ≤ (m : ℝ)⁻¹ := by
   obtain ⟨h1, h2⟩ := quantizeReal_le_and_lt hm x
   rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr h1)]; linarith
+
 /-- Uniform coordinatewise quantization error on `EuclideanSpace ℝ ι` is at most `1 / m`. -/
 theorem abs_quantize_sub_le {ι : Type*} {m : ℕ} (hm : 0 < m) (x : EuclideanSpace ℝ ι) (i : ι) :
     |quantize m x i - x i| ≤ (m : ℝ)⁻¹ := by
   rw [quantize_apply_eq_quantizeReal]; exact abs_quantizeReal_sub_le hm (x i)
+
 /-- The range of `quantizeReal m` is countable for every `m : ℕ`. -/
 theorem countable_range_quantizeReal (m : ℕ) : (Set.range (quantizeReal m)).Countable := by
   by_cases hm : m = 0
   · refine (Set.countable_singleton 0).mono ?_; rintro _ ⟨x, rfl⟩; simp [hm]
   · refine (Set.countable_range fun k : ℤ ↦ (k : ℝ) / m).mono ?_
     rintro _ ⟨x, rfl⟩; exact ⟨⌊(m : ℝ) * x⌋, by simp [hm]⟩
+
 /-- For finite index types `ι`, the range of `quantize m` on `EuclideanSpace ℝ ι` is countable. -/
 theorem countable_range_quantize {ι : Type*} [Finite ι] (m : ℕ) :
     (Set.range (quantize m : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)).Countable := by
@@ -478,32 +525,39 @@ theorem countable_range_quantize {ι : Type*} [Finite ι] (m : ℕ) :
     rintro _ ⟨x, rfl⟩; simp [hm]
   · refine (Set.countable_range fun k : ι → ℤ ↦ WithLp.toLp 2 (fun i ↦ (k i : ℝ) / m)).mono ?_
     rintro _ ⟨x, rfl⟩; exact ⟨fun i ↦ ⌊(m : ℝ) * x i⌋, by simp [quantize, hm]⟩
+
 /-- Any probability measure on `ℝ` becomes a discrete probability law under `quantizeReal m`. -/
 theorem isDiscreteLaw_map_quantizeReal (μ : Measure ℝ) [IsProbabilityMeasure μ] (m : ℕ) :
     IsDiscreteLaw (μ.map (quantizeReal m)) :=
   isDiscreteLaw_of_countable_range (measurable_quantizeReal m).aemeasurable
     (countable_range_quantizeReal m)
+
 /-- For finite `ι`, a probability measure on `EuclideanSpace ℝ ι` is discrete under `quantize`. -/
 theorem isDiscreteLaw_map_quantize {ι : Type*} [Finite ι] (μ : Measure (EuclideanSpace ℝ ι))
     [IsProbabilityMeasure μ] (m : ℕ) : IsDiscreteLaw (μ.map (quantize m)) :=
   isDiscreteLaw_of_countable_range (measurable_quantize m).aemeasurable
     (countable_range_quantize m)
+
 /-- Canonical measurable equivalence between `EuclideanSpace ℝ (Fin 1)` and `ℝ`. -/
 def euclideanSpaceFinOneEquiv : EuclideanSpace ℝ (Fin 1) ≃ᵐ ℝ where
   toEquiv := (WithLp.equiv 2 (Fin 1 → ℝ)).trans (Equiv.funUnique (Fin 1) ℝ)
   measurable_toFun := (measurable_pi_apply 0).comp (WithLp.measurable_ofLp 2 (Fin 1 → ℝ))
   measurable_invFun := (WithLp.measurable_toLp 2 (Fin 1 → ℝ)).comp
     (measurable_pi_iff.mpr fun _ ↦ measurable_id)
+
 /-- Projection evaluation of `euclideanSpaceFinOneEquiv`. -/
 @[simp, grind =] lemma euclideanSpaceFinOneEquiv_apply (x : EuclideanSpace ℝ (Fin 1)) :
     euclideanSpaceFinOneEquiv x = x 0 := by rfl
+
 /-- Coordinatewise evaluation of `euclideanSpaceFinOneEquiv.symm`. -/
 @[simp, grind =] lemma euclideanSpaceFinOneEquiv_symm_apply (r : ℝ) (i : Fin 1) :
     euclideanSpaceFinOneEquiv.symm r i = r := by rfl
+
 /-- Scalar quantization commutes with `euclideanSpaceFinOneEquiv`. -/
 lemma quantize_finOne_eq (m : ℕ) (x : EuclideanSpace ℝ (Fin 1)) :
     euclideanSpaceFinOneEquiv (quantize m x) = quantizeReal m (euclideanSpaceFinOneEquiv x) := by
   simp
+
 /-- Inverse `Fin 1` equivalence commutes with quantization. -/
 lemma quantize_symm_finOne_eq (m : ℕ) (r : ℝ) : quantize m (euclideanSpaceFinOneEquiv.symm r) =
     euclideanSpaceFinOneEquiv.symm (quantizeReal m r) := by ext i; fin_cases i; simp
@@ -515,37 +569,45 @@ section RenyiDimension
 def HasRenyiInfoDim {ι : Type*} (μ : Measure (EuclideanSpace ℝ ι)) (d : ℝ) : Prop :=
   Filter.Tendsto (fun m : ℕ ↦ (shannonEntropy (μ.map (quantize m))).toReal / Real.log m)
     Filter.atTop (nhds d)
+
 /-- Definitional unfolding of `HasRenyiInfoDim`. -/
 lemma hasRenyiInfoDim_def {ι : Type*} (μ : Measure (EuclideanSpace ℝ ι)) (d : ℝ) :
     HasRenyiInfoDim μ d = Filter.Tendsto (fun m : ℕ ↦
       (shannonEntropy (μ.map (quantize m))).toReal / Real.log m) Filter.atTop (nhds d) := by rfl
+
 /-- Equivalence characterization of `HasRenyiInfoDim`. -/
 @[simp, grind =] lemma hasRenyiInfoDim_iff {ι : Type*}
     {μ : Measure (EuclideanSpace ℝ ι)} {d : ℝ} : HasRenyiInfoDim μ d ↔ Filter.Tendsto
       (fun m : ℕ ↦ (shannonEntropy (μ.map (quantize m))).toReal / Real.log m)
         Filter.atTop (nhds d) := Iff.rfl
+
 /-- Uniqueness of Rényi information dimension on `EuclideanSpace ℝ ι`. -/
 theorem HasRenyiInfoDim.unique {ι : Type*} {μ : Measure (EuclideanSpace ℝ ι)}
     {d₁ d₂ : ℝ} (h₁ : HasRenyiInfoDim μ d₁) (h₂ : HasRenyiInfoDim μ d₂) : d₁ = d₂ :=
   tendsto_nhds_unique h₁ h₂
+
 /-- A measure `μ` on `ℝ` has *real Rényi information dimension* `d : ℝ` if
 `H(μ.map (quantizeReal m)).toReal / Real.log m → d` as `m → ∞`. -/
 def HasRenyiInfoDimReal (μ : Measure ℝ) (d : ℝ) : Prop :=
   Filter.Tendsto (fun m : ℕ ↦ (shannonEntropy (μ.map (quantizeReal m))).toReal / Real.log m)
     Filter.atTop (nhds d)
+
 /-- Definitional unfolding of `HasRenyiInfoDimReal`. -/
 lemma hasRenyiInfoDimReal_def (μ : Measure ℝ) (d : ℝ) : HasRenyiInfoDimReal μ d = Filter.Tendsto
     (fun m : ℕ ↦ (shannonEntropy (μ.map (quantizeReal m))).toReal / Real.log m)
       Filter.atTop (nhds d) := by rfl
+
 /-- Equivalence characterization of `HasRenyiInfoDimReal`. -/
 @[simp, grind =] lemma hasRenyiInfoDimReal_iff {μ : Measure ℝ} {d : ℝ} :
     HasRenyiInfoDimReal μ d ↔ Filter.Tendsto (fun m : ℕ ↦
       (shannonEntropy (μ.map (quantizeReal m))).toReal / Real.log m) Filter.atTop (nhds d) :=
   Iff.rfl
+
 /-- Uniqueness of real Rényi information dimension on `ℝ`. -/
 theorem HasRenyiInfoDimReal.unique {μ : Measure ℝ} {d₁ d₂ : ℝ}
     (h₁ : HasRenyiInfoDimReal μ d₁) (h₂ : HasRenyiInfoDimReal μ d₂) : d₁ = d₂ :=
   tendsto_nhds_unique h₁ h₂
+
 /-- `HasRenyiInfoDimReal μ d` coincides with `HasRenyiInfoDim` along `euclideanSpaceFinOneEquiv`. -/
 theorem hasRenyiInfoDimReal_iff_hasRenyiInfoDim_finOne (μ : Measure ℝ) (d : ℝ) :
     HasRenyiInfoDimReal μ d ↔ HasRenyiInfoDim (μ.map euclideanSpaceFinOneEquiv.symm) d := by
@@ -557,24 +619,29 @@ theorem hasRenyiInfoDimReal_iff_hasRenyiInfoDim_finOne (μ : Measure ℝ) (d : �
       ← Measure.map_map euclideanSpaceFinOneEquiv.symm.measurable (measurable_quantizeReal m),
       shannonEntropy_map_equiv]
   simp only [hasRenyiInfoDimReal_iff, hasRenyiInfoDim_iff, hsh]
+
 /-- Any Dirac point mass on `ℝ` has real Rényi information dimension `0`. -/
 theorem hasRenyiInfoDimReal_dirac (a : ℝ) : HasRenyiInfoDimReal (Measure.dirac a) 0 := by
   have h0 (m : ℕ) : (shannonEntropy ((Measure.dirac a).map (quantizeReal m))).toReal / Real.log m =
       0 := by rw [Measure.map_dirac' (measurable_quantizeReal m) a, shannonEntropy_dirac]; simp
   rw [hasRenyiInfoDimReal_iff]; simp_rw [h0]; exact tendsto_const_nhds
+
 /-- Any Dirac point mass on `EuclideanSpace ℝ ι` has Rényi information dimension `0`. -/
 theorem hasRenyiInfoDim_dirac {ι : Type*} [Finite ι] (a : EuclideanSpace ℝ ι) :
     HasRenyiInfoDim (Measure.dirac a) 0 := by
   have h0 (m : ℕ) : (shannonEntropy ((Measure.dirac a).map (quantize m))).toReal / Real.log m =
       0 := by rw [Measure.map_dirac' (measurable_quantize m) a, shannonEntropy_dirac]; simp
   rw [hasRenyiInfoDim_iff]; simp_rw [h0]; exact tendsto_const_nhds
+
 /-- A zero-variance real Gaussian has Rényi information dimension `0`. -/
 theorem hasRenyiInfoDimReal_gaussianReal_zero (μ : ℝ) :
     HasRenyiInfoDimReal (gaussianReal μ 0) 0 := by
   rw [gaussianReal_zero_var]; exact hasRenyiInfoDimReal_dirac μ
+
 private lemma tendsto_const_div_log_atTop (c : ℝ) :
     Filter.Tendsto (fun m : ℕ ↦ c / Real.log m) Filter.atTop (nhds 0) :=
   tendsto_const_nhds.div_atTop (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+
 private lemma tendsto_div_log_squeeze {f g : ℕ → ℝ≥0∞} {d c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂)
     (hf_fin : ∀ m, f m ≠ ⊤) (hg_fin : ∀ m, g m ≠ ⊤)
     (hlo : ∀ᶠ m in Filter.atTop, g m ≤ f m + ENNReal.ofReal c₂)
@@ -597,7 +664,9 @@ private lemma tendsto_div_log_squeeze {f g : ℕ → ℝ≥0∞} {d c₁ c₂ : 
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
     (by simpa using hlim.sub (tendsto_const_div_log_atTop c₂))
     (by simpa using hlim.add (tendsto_const_div_log_atTop c₁)) hlo_ev hhi_ev
+
 private abbrev qCell (m : ℕ) (k : ℤ) : Set ℝ := Ico ((k : ℝ) / m) (((k : ℝ) + 1) / m)
+
 private lemma quantizeReal_preimage_singleton {m : ℕ} (hm : 0 < m) (k : ℤ) :
     quantizeReal m ⁻¹' {(k : ℝ) / m} = qCell m k := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm; ext x
@@ -605,6 +674,7 @@ private lemma quantizeReal_preimage_singleton {m : ℕ} (hm : 0 < m) (k : ℤ) :
     ite_eq_right_iff.mpr fun h ↦ absurd h hm.ne']
   rw [div_left_inj₀ hm_pos.ne', Int.cast_inj, Int.floor_eq_iff, ← div_le_iff₀' hm_pos,
     ← lt_div_iff₀' hm_pos]
+
 private lemma shannonEntropy_map_quantizeReal_eq_tsum_int (ν : Measure ℝ) {m : ℕ} (hm : 0 < m) :
     shannonEntropy (ν.map (quantizeReal m)) =
       ∑' k : ℤ, ENNReal.ofReal (Real.negMulLog (ν.real (qCell m k))) := by
@@ -633,6 +703,7 @@ private lemma shannonEntropy_map_quantizeReal_eq_tsum_int (ν : Measure ℝ) {m 
   rw [shannonEntropy_def]; simp_rw [hsum_range]; rw [tsum_comm]
   exact tsum_congr fun k ↦ (tsum_eq_single (f k) fun y hy ↦
     ite_eq_right_iff.mpr fun h ↦ absurd h.symm hy).trans (by simp only [↓reduceIte])
+
 private lemma cell_partition_pairwiseDisjoint {m : ℕ} (_hm : 0 < m) :
     Pairwise fun k₁ k₂ : ℤ ↦ Disjoint (qCell m k₁) (qCell m k₂) := by
   have hlt {k₁ k₂ : ℤ} (h : k₁ < k₂) : Disjoint (qCell m k₁) (qCell m k₂) :=
@@ -640,11 +711,13 @@ private lemma cell_partition_pairwiseDisjoint {m : ℕ} (_hm : 0 < m) :
       (by exact_mod_cast Int.add_one_le_iff.mpr h) (Nat.cast_nonneg m)).trans (le_max_right _ _)
   intro k₁ k₂ hne; rcases lt_trichotomy k₁ k₂ with h | rfl | h
   exacts [hlt h, (hne rfl).elim, (hlt h).symm]
+
 private lemma cell_partition_iUnion {m : ℕ} (hm : 0 < m) : (⋃ k : ℤ, qCell m k) = Set.univ := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm; ext x
   simp only [Set.mem_iUnion, qCell, Set.mem_Ico, Set.mem_univ, iff_true]
   exact ⟨⌊(m : ℝ) * x⌋, (div_le_iff₀' hm_pos).mpr (Int.floor_le _),
     (lt_div_iff₀' hm_pos).mpr (Int.lt_floor_add_one _)⟩
+
 private lemma tsum_nat_shift_inv_sq_le (m : ℕ) (hm : 0 < m) :
     ∑' n : ℕ, ENNReal.ofReal ((m : ℝ) / ((n : ℝ) + m) ^ 2) ≤ 2 := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
@@ -686,6 +759,7 @@ private lemma tsum_nat_shift_inv_sq_le (m : ℕ) (hm : 0 < m) :
     · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.pos_of_ne_zero hn0
       exact mul_nonneg hm_pos.le
         (sub_nonneg.mpr (one_div_le_one_div_of_le (by linarith) (by linarith)))
+
 private lemma shannonEntropy_map_quantizeReal_le_of_memLp_two (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hν : MemLp id 2 ν) {m : ℕ} (hm : 0 < m) :
     shannonEntropy (ν.map (quantizeReal m)) ≤
@@ -777,6 +851,7 @@ private lemma shannonEntropy_map_quantizeReal_le_of_memLp_two (ν : Measure ℝ)
     _ = ENNReal.ofReal (Real.log m + ∫ x, (2 * x ^ 2 + 8) ∂ν + 4) := by
         rw [← ENNReal.ofReal_add (Real.log_nonneg hm1) hint_nn,
           ← ENNReal.ofReal_add (add_nonneg (Real.log_nonneg hm1) hint_nn) (by norm_num)]
+
 /-- For any probability measure `ν` on `ℝ` with `MemLp id 2 ν`, its uniform quantization at
 any resolution `m : ℕ` has finite discrete Shannon entropy. -/
 theorem shannonEntropy_map_quantizeReal_ne_top_of_memLp_two (ν : Measure ℝ)
@@ -787,6 +862,7 @@ theorem shannonEntropy_map_quantizeReal_ne_top_of_memLp_two (ν : Measure ℝ)
       measure_univ, one_smul, shannonEntropy_dirac]; exact ENNReal.zero_ne_top
   · exact ((shannonEntropy_map_quantizeReal_le_of_memLp_two ν hν
       (Nat.pos_of_ne_zero hm)).trans_lt ENNReal.ofReal_lt_top).ne
+
 /-- **1D Gaussian Rényi information dimension**: for `0 < v`, `gaussianReal μ v` has Rényi
 information dimension `1`. -/
 theorem hasRenyiInfoDimReal_gaussianReal_pos (μ : ℝ) {v : ℝ≥0} (hv : 0 < v) :
@@ -875,6 +951,7 @@ private lemma shannonEntropy_map_toLp_pi_quantize {ι : Type*} [Fintype ι]
     (MeasurableEquiv.toLp 2 (ι → ℝ))) = _
   rw [shannonEntropy_map_equiv]
   exact shannonEntropy_pi_of_isDiscreteLaw fun i ↦ isDiscreteLaw_map_quantizeReal (μ i) m
+
 private lemma tendsto_finset_sum' {α ι : Type*} {f : ι → α → ℝ} {l : Filter α} {b : ι → ℝ}
     (s : Finset ι) (hf : ∀ i ∈ s, Filter.Tendsto (f i) l (nhds (b i))) :
     Filter.Tendsto (fun a ↦ ∑ i ∈ s, f i a) l (nhds (∑ i ∈ s, b i)) := by
@@ -884,6 +961,7 @@ private lemma tendsto_finset_sum' {α ι : Type*} {f : ι → α → ℝ} {l : F
   | insert i s hi ih =>
     simp_rw [Finset.sum_insert hi]
     exact (hf i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
 /-- **Product additivity of Rényi information dimension** for independent real coordinates
 (guarded by eventual finiteness of each coordinate's quantized entropy). -/
 theorem hasRenyiInfoDim_map_toLp_pi {ι : Type*} [Fintype ι]
@@ -900,6 +978,7 @@ theorem hasRenyiInfoDim_map_toLp_pi {ι : Type*} [Fintype ι]
     filter_upwards [hfin_all] with m hm
     rw [shannonEntropy_map_toLp_pi_quantize μ m, ENNReal.toReal_sum hm, Finset.sum_div]
   exact Filter.Tendsto.congr' hcongr.symm (tendsto_finset_sum' Finset.univ fun i _ ↦ hdim i)
+
 /-- Standard multivariate Gaussian `multivariateGaussian 0 1` on `EuclideanSpace ℝ ι` has
 Rényi information dimension equal to `Fintype.card ι`. -/
 theorem hasRenyiInfoDim_multivariateGaussian_zero_one {ι : Type*} [Fintype ι] [DecidableEq ι] :
@@ -909,6 +988,7 @@ theorem hasRenyiInfoDim_multivariateGaussian_zero_one {ι : Type*} [Fintype ι] 
   simpa using hasRenyiInfoDim_map_toLp_pi (fun _ : ι ↦ Filter.Eventually.of_forall
     (shannonEntropy_map_quantizeReal_ne_top_of_memLp_two (gaussianReal 0 1)
       IsGaussian.memLp_two_id)) (fun _ : ι ↦ hasRenyiInfoDimReal_gaussianReal_pos 0 one_pos)
+
 private lemma affine_quantize_fiber_encard {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (A : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) {m : ℕ} (hm : 0 < m) (y : EuclideanSpace ℝ ι) :
     {z : EuclideanSpace ℝ ι × EuclideanSpace ℝ κ |
@@ -975,6 +1055,7 @@ private lemma affine_quantize_fiber_encard {ι κ : Type*} [Fintype ι] [Fintype
   refine (Set.encard_mono hsub).trans ?_; rw [← Set.image_univ]
   exact (Set.encard_image_le ψ Set.univ).trans_eq
     (by rw [Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_pi]; simp [N])
+
 /-- **Affine-image quantization fiber bound**: pushing any probability measure `μ` on
 `EuclideanSpace ℝ ι` through `x ↦ A x + c` increases the quantized Shannon entropy by at most
 `log (∏ i, (⌈∑ j, |A i j|⌉ + 2))`. -/
@@ -1017,6 +1098,7 @@ theorem shannonEntropy_map_affine_quantize_le {ι κ : Type*} [Fintype ι] [Fint
   rw [← show (μ.map Z).map Prod.fst = μ.map (quantize m) by
     rw [Measure.map_map measurable_fst hZ_meas]; rfl]
   exact hle1.trans hle2
+
 /-- **Linear-image quantization bound** for a standard Gaussian random vector `U`. -/
 theorem shannonEntropy_map_linear_quantize_le {Ω ι κ : Type*} [MeasurableSpace Ω]
     [Fintype ι] [Fintype κ] [DecidableEq ι] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1029,6 +1111,7 @@ theorem shannonEntropy_map_linear_quantize_le {Ω ι κ : Type*} [MeasurableSpac
     A.toEuclideanLin.continuous_of_finiteDimensional.measurable
   rw [← AEMeasurable.map_map_of_aemeasurable hAm.aemeasurable hU.aemeasurable]
   simpa using shannonEntropy_map_affine_quantize_le (P.map U) A 0 m
+
 private lemma rank_orthogonal_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Q : Matrix.orthogonalGroup ι ℝ) {d : ι → ℝ} (hd : ∀ i, 0 ≤ d i) :
     ((Q : Matrix ι ι ℝ) * Matrix.diagonal d * (Q : Matrix ι ι ℝ)ᵀ).rank =
@@ -1044,6 +1127,7 @@ private lemma rank_orthogonal_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι
       invFun := fun ⟨i, hi⟩ ↦ ⟨i, hi.ne'⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
+
 /-- **Rényi Dimension Theorem for Multivariate Gaussians**: for any mean `m : EuclideanSpace ℝ ι`
 and any positive-semidefinite covariance matrix `S : Matrix ι ι ℝ`, the Rényi information
 dimension of `multivariateGaussian m S` equals `S.rank`. -/
@@ -1125,7 +1209,9 @@ theorem hasRenyiInfoDim_multivariateGaussian {ι : Type*} [Fintype ι] [Decidabl
     (fun m ↦ ((hupper m).trans_lt (ENNReal.add_lt_top.mpr
       ⟨(hγ_fin m).lt_top, ENNReal.ofReal_lt_top⟩)).ne)
     hγ_fin (.of_forall hlower) (.of_forall hupper) hasRenyiInfoDim_multivariateGaussian_zero_one
+
 /-! #### Concrete `[Nontrivial]` positive and negative witnesses -/
+
 /-- Negative discrete-law witness: a continuous Gaussian `gaussianReal μ v` (`0 < v`) is NOT a
 discrete probability law, even though its totalized `shannonEntropy` evaluates to `0`. -/
 theorem not_isDiscreteLaw_gaussianReal_pos (μ : ℝ) {v : ℝ≥0} (hv : 0 < v) :
@@ -1133,15 +1219,18 @@ theorem not_isDiscreteLaw_gaussianReal_pos (μ : ℝ) {v : ℝ≥0} (hv : 0 < v)
   have _ : NullSingletonClass (gaussianReal μ v) := nullSingletonClass_gaussianReal hv.ne'
   rw [isDiscreteLaw_iff]
   have h0 : ∀ x : ℝ, (gaussianReal μ v) {x} = 0 := fun x ↦ measure_singleton x; simp [h0]
+
 /-- Standard 1D Gaussian `gaussianReal 0 1` has Rényi information dimension `1` (and not `0`). -/
 theorem hasRenyiInfoDimReal_gaussianReal_zero_one :
     HasRenyiInfoDimReal (gaussianReal 0 1) 1 ∧ ¬ HasRenyiInfoDimReal (gaussianReal 0 1) 0 := by
   have h1 := hasRenyiInfoDimReal_gaussianReal_pos 0 (v := 1) one_pos
   exact ⟨h1, fun h0 ↦ one_ne_zero (h1.unique h0)⟩
+
 /-- Point mass `Measure.dirac (0 : ℝ)` has Rényi information dimension `0` (and not `1`). -/
 theorem hasRenyiInfoDimReal_dirac_zero : HasRenyiInfoDimReal (Measure.dirac (0 : ℝ)) 0 ∧
     ¬ HasRenyiInfoDimReal (Measure.dirac (0 : ℝ)) 1 := by
   have h0 := hasRenyiInfoDimReal_dirac (0 : ℝ); exact ⟨h0, fun h1 ↦ zero_ne_one (h0.unique h1)⟩
+
 /-- Singular bivariate Gaussian `multivariateGaussian 0 (Matrix.diagonal ![1, 0])` on
 `EuclideanSpace ℝ (Fin 2)` has Rényi information dimension `1`, strictly less than `2`. -/
 theorem hasRenyiInfoDim_multivariateGaussian_diagonal_fin_two :
@@ -1161,6 +1250,7 @@ theorem hasRenyiInfoDim_multivariateGaussian_diagonal_fin_two :
     rw [hcard, Fintype.card_unique]
   have h1 := hasRenyiInfoDim_multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) hpsd
   rw [hrank, Nat.cast_one] at h1; exact ⟨h1, fun h2 ↦ by linarith [h1.unique h2]⟩
+
 /-- Standard bivariate Gaussian `multivariateGaussian 0 1` on `EuclideanSpace ℝ (Fin 2)` has
 full Rényi information dimension `2`. -/
 theorem hasRenyiInfoDim_multivariateGaussian_one_fin_two : HasRenyiInfoDim

@@ -176,6 +176,7 @@ def ofVec (u : Fin 3 → R) : CrossProduct3 R := u
 def toVec (u : CrossProduct3 R) : Fin 3 → R := u
 
 @[simp] theorem toVec_ofVec (u : Fin 3 → R) : toVec (ofVec u) = u := rfl
+
 @[simp] theorem ofVec_toVec (u : CrossProduct3 R) : ofVec (toVec u) = u := rfl
 
 /-- Coordinatewise extensionality for `CrossProduct3 R`. -/
@@ -196,9 +197,13 @@ instance instAddCommGroup : AddCommGroup (CrossProduct3 R) :=
 instance instModule : Module R (CrossProduct3 R) := inferInstanceAs (Module R (Fin 3 → R))
 
 @[simp] theorem toVec_zero : toVec (0 : CrossProduct3 R) = 0 := rfl
+
 @[simp] theorem toVec_add (u v : CrossProduct3 R) : toVec (u + v) = toVec u + toVec v := rfl
+
 @[simp] theorem toVec_sub (u v : CrossProduct3 R) : toVec (u - v) = toVec u - toVec v := rfl
+
 @[simp] theorem toVec_neg (u : CrossProduct3 R) : toVec (-u) = -toVec u := rfl
+
 @[simp] theorem toVec_smul (r : R) (u : CrossProduct3 R) : toVec (r • u) = r • toVec u := rfl
 
 /-- Cross-product Lie bracket

@@ -46,23 +46,35 @@ namespace NumberTheory.IwasawaTheory.KatoZeta
 
 /-- Rational fractional part $\{x\} = x - \lfloor x \rfloor \in [0, 1)$ for $x \in \mathbb{Q}$. -/
 def ratFract (x : ℚ) : ℚ := x - ⌊x⌋
+
 theorem ratFract_def (x : ℚ) : ratFract x = x - ⌊x⌋ := rfl
+
 theorem ratFract_eq_fract (x : ℚ) : ratFract x = Int.fract x := rfl
+
 @[simp] theorem ratFract_zero : ratFract 0 = 0 := Int.fract_zero
+
 @[simp] theorem ratFract_one : ratFract 1 = 0 := Int.fract_one
+
 @[simp] theorem ratFract_intCast (z : ℤ) : ratFract (z : ℚ) = 0 := Int.fract_intCast z
+
 @[simp] theorem ratFract_natCast (n : ℕ) : ratFract (n : ℚ) = 0 := Int.fract_natCast n
+
 @[simp] theorem ratFract_idem (x : ℚ) : ratFract (ratFract x) = ratFract x := Int.fract_fract x
+
 @[simp] theorem ratFract_add_intCast (x : ℚ) (z : ℤ) : ratFract (x + (z : ℚ)) = ratFract x :=
   Int.fract_add_intCast x z
+
 @[simp] theorem ratFract_add_natCast (x : ℚ) (n : ℕ) : ratFract (x + (n : ℚ)) = ratFract x :=
   Int.fract_add_natCast x n
+
 @[simp] theorem ratFract_sub_intCast (x : ℚ) (z : ℤ) : ratFract (x - (z : ℚ)) = ratFract x :=
   Int.fract_sub_intCast x z
 
 /-- Nonnegativity, upper bound, and $[0, 1)$-membership of `ratFract`. -/
 theorem ratFract_nonneg (x : ℚ) : 0 ≤ ratFract x := Int.fract_nonneg x
+
 theorem ratFract_lt_one (x : ℚ) : ratFract x < 1 := Int.fract_lt_one x
+
 theorem ratFract_mem_Ico (x : ℚ) : ratFract x ∈ Set.Ico 0 1 :=
   ⟨ratFract_nonneg x, ratFract_lt_one x⟩
 
@@ -73,6 +85,7 @@ theorem floor_add_ratFract (x : ℚ) : (⌊x⌋ : ℚ) + ratFract x = x := by
 
 /-- Characterizations $\{x\} = x \iff 0 \le x < 1$ and $\{x\} = 0 \iff x \in \mathbb{Z}$. -/
 theorem ratFract_eq_self_iff {x : ℚ} : ratFract x = x ↔ 0 ≤ x ∧ x < 1 := Int.fract_eq_self
+
 theorem ratFract_eq_zero_iff {x : ℚ} : ratFract x = 0 ↔ ∃ z : ℤ, (z : ℚ) = x := by
   rw [ratFract_eq_fract, Int.fract_eq_zero_iff]
   rfl
@@ -106,6 +119,7 @@ theorem ratFract_intCast_div_natCast (k : ℤ) {N : ℕ} (hN : 0 < N) :
 
 /-- Periodic second Bernoulli function $\widetilde{B}_2(x) = \{x\}^2 - \{x\} + 1/6$ on `ℚ`. -/
 def periodicBernoulli2 (x : ℚ) : ℚ := (ratFract x) ^ 2 - ratFract x + 1 / 6
+
 theorem periodicBernoulli2_def (x : ℚ) :
     periodicBernoulli2 x = (ratFract x) ^ 2 - ratFract x + 1 / 6 := rfl
 
@@ -117,18 +131,24 @@ theorem periodicBernoulli2_eq_sq_sub (x : ℚ) :
 
 @[simp] theorem periodicBernoulli2_zero : periodicBernoulli2 0 = 1 / 6 := by
   norm_num [periodicBernoulli2_def]
+
 @[simp] theorem periodicBernoulli2_one : periodicBernoulli2 1 = 1 / 6 := by
   norm_num [periodicBernoulli2_def]
+
 @[simp] theorem periodicBernoulli2_intCast (z : ℤ) : periodicBernoulli2 (z : ℚ) = 1 / 6 := by
   norm_num [periodicBernoulli2_def]
+
 @[simp] theorem periodicBernoulli2_natCast (n : ℕ) : periodicBernoulli2 (n : ℚ) = 1 / 6 := by
   norm_num [periodicBernoulli2_def]
+
 @[simp] theorem periodicBernoulli2_add_intCast (x : ℚ) (z : ℤ) :
     periodicBernoulli2 (x + (z : ℚ)) = periodicBernoulli2 x := by
   rw [periodicBernoulli2_def, periodicBernoulli2_def, ratFract_add_intCast]
+
 @[simp] theorem periodicBernoulli2_add_natCast (x : ℚ) (n : ℕ) :
     periodicBernoulli2 (x + (n : ℚ)) = periodicBernoulli2 x := by
   rw [periodicBernoulli2_def, periodicBernoulli2_def, ratFract_add_natCast]
+
 @[simp] theorem periodicBernoulli2_sub_intCast (x : ℚ) (z : ℤ) :
     periodicBernoulli2 (x - (z : ℚ)) = periodicBernoulli2 x := by
   rw [periodicBernoulli2_def, periodicBernoulli2_def, ratFract_sub_intCast]
@@ -399,6 +419,7 @@ theorem sum_levelBernoulli2_centered_eq_zero (N : ℕ) [NeZero N] :
 /-- Canonical lift `j ↦ a.val + j * N` parameterizing the fiber over `a : ZMod N`. -/
 def fiberLift (N m : ℕ) (a : ZMod N) (j : Fin m) : ZMod (m * N) :=
   ((a.val + j.1 * N : ℕ) : ZMod (m * N))
+
 theorem fiberLift_def (N m : ℕ) (a : ZMod N) (j : Fin m) :
     fiberLift N m a j = ((a.val + j.1 * N : ℕ) : ZMod (m * N)) := rfl
 
@@ -407,6 +428,7 @@ theorem castHom_fiberLift (N m : ℕ) [NeZero N] (a : ZMod N) (j : Fin m) :
     ZMod.castHom (dvd_mul_left N m) (ZMod N) (fiberLift N m a j) = a := by
   rw [fiberLift_def, map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, mul_zero,
     add_zero, ZMod.natCast_zmod_val]
+
 theorem val_fiberLift (N m : ℕ) [NeZero N] (a : ZMod N) (j : Fin m) :
     (fiberLift N m a j).val = a.val + j.1 * N :=
   ZMod.val_natCast_of_lt (by linarith [ZMod.val_lt a, Nat.mul_le_mul_right N j.isLt])
@@ -599,6 +621,7 @@ theorem sum_levelBernoulli2_units_fiber_of_coprime (N p : ℕ) [NeZero N] [Fact 
 ${_c\theta}(x) = c^2\,\widetilde{B}_2(x) - \widetilde{B}_2(c x)$. -/
 def smoothedBernoulli2 (c : ℤ) (x : ℚ) : ℚ :=
   (c : ℚ) ^ 2 * periodicBernoulli2 x - periodicBernoulli2 ((c : ℚ) * x)
+
 theorem smoothedBernoulli2_def (c : ℤ) (x : ℚ) :
     smoothedBernoulli2 c x =
       (c : ℚ) ^ 2 * periodicBernoulli2 x - periodicBernoulli2 ((c : ℚ) * x) := rfl
@@ -606,26 +629,31 @@ theorem smoothedBernoulli2_def (c : ℤ) (x : ℚ) :
 /-- Level-$N$ evaluation ${_c\theta}_N(a) = {_c\theta}(\widetilde{a}/N)$ on `ZMod N`. -/
 def levelSmoothedBernoulli2 (c : ℤ) (N : ℕ) (a : ZMod N) : ℚ :=
   smoothedBernoulli2 c ((a.val : ℚ) / (N : ℚ))
+
 theorem levelSmoothedBernoulli2_def (c : ℤ) (N : ℕ) (a : ZMod N) :
     levelSmoothedBernoulli2 c N a = smoothedBernoulli2 c ((a.val : ℚ) / (N : ℚ)) := rfl
 
 @[simp] theorem smoothedBernoulli2_one (x : ℚ) : smoothedBernoulli2 1 x = 0 := by
   simp [smoothedBernoulli2_def]
+
 theorem smoothedBernoulli2_neg_one (x : ℚ) : smoothedBernoulli2 (-1) x = 0 := by
   rw [smoothedBernoulli2_def]
   push_cast
   rw [show (-1 : ℚ) * x = -x by ring, periodicBernoulli2_neg]
   ring
+
 @[simp] theorem smoothedBernoulli2_neg_left (c : ℤ) (x : ℚ) :
     smoothedBernoulli2 (-c) x = smoothedBernoulli2 c x := by
   rw [smoothedBernoulli2_def, smoothedBernoulli2_def]
   push_cast
   rw [show -(c : ℚ) * x = -((c : ℚ) * x) by ring, periodicBernoulli2_neg]
   ring
+
 @[simp] theorem smoothedBernoulli2_neg_right (c : ℤ) (x : ℚ) :
     smoothedBernoulli2 c (-x) = smoothedBernoulli2 c x := by
   rw [smoothedBernoulli2_def, smoothedBernoulli2_def, mul_neg, periodicBernoulli2_neg,
     periodicBernoulli2_neg]
+
 @[simp] theorem smoothedBernoulli2_add_intCast (c : ℤ) (x : ℚ) (z : ℤ) :
     smoothedBernoulli2 c (x + (z : ℚ)) = smoothedBernoulli2 c x := by
   rw [smoothedBernoulli2_def, smoothedBernoulli2_def, periodicBernoulli2_add_intCast]
@@ -633,6 +661,7 @@ theorem smoothedBernoulli2_neg_one (x : ℚ) : smoothedBernoulli2 (-1) x = 0 := 
     push_cast
     ring
   rw [hmul, periodicBernoulli2_add_intCast]
+
 @[simp] theorem smoothedBernoulli2_zero_right (c : ℤ) :
     smoothedBernoulli2 c 0 = ((c : ℚ) ^ 2 - 1) / 6 := by
   rw [smoothedBernoulli2_def, mul_zero, periodicBernoulli2_zero]
@@ -951,13 +980,16 @@ theorem exists_intCast_eq_two_mul_levelSmoothedBernoulli2 {c : ℤ} (hc : IsCopr
 
 /-- Symplectic determinant pairing $\langle v, w \rangle_N = v_0 w_1 - v_1 w_0$. -/
 def symplecticPairing (N : ℕ) (v w : Fin 2 → ZMod N) : ZMod N := v 0 * w 1 - v 1 * w 0
+
 theorem symplecticPairing_def (N : ℕ) (v w : Fin 2 → ZMod N) :
     symplecticPairing N v w = v 0 * w 1 - v 1 * w 0 := rfl
 
 @[simp] theorem symplecticPairing_zero_left (N : ℕ) (w : Fin 2 → ZMod N) :
     symplecticPairing N 0 w = 0 := by simp [symplecticPairing_def]
+
 @[simp] theorem symplecticPairing_zero_right (N : ℕ) (v : Fin 2 → ZMod N) :
     symplecticPairing N v 0 = 0 := by simp [symplecticPairing_def]
+
 @[simp] theorem symplecticPairing_self (N : ℕ) (v : Fin 2 → ZMod N) :
     symplecticPairing N v v = 0 := by
   rw [symplecticPairing_def]
@@ -990,6 +1022,7 @@ theorem symplecticPairing_specialLinear_mulVec (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     symplecticPairing N (γ.1.mulVec v) (γ.1.mulVec w) = symplecticPairing N v w := by
   rw [symplecticPairing_mulVec, γ.2, one_mul]
+
 theorem symplecticPairing_specialLinear_vecMul (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     symplecticPairing N (γ.1.vecMul v) (γ.1.vecMul w) = symplecticPairing N v w := by
@@ -998,12 +1031,14 @@ theorem symplecticPairing_specialLinear_vecMul (N : ℕ)
 /-- Two-variable Siegel cusp-regulator kernel $K_N(v, w)$. -/
 def siegelRegulatorKernel (N : ℕ) (v w : Fin 2 → ZMod N) : ℚ :=
   (1 / 2 : ℚ) * levelBernoulli2 N (symplecticPairing N v w)
+
 theorem siegelRegulatorKernel_def (N : ℕ) (v w : Fin 2 → ZMod N) :
     siegelRegulatorKernel N v w = (1 / 2 : ℚ) * levelBernoulli2 N (symplecticPairing N v w) := rfl
 
 /-- $c$-smoothed two-variable Siegel cusp-valuation kernel ${_c K}_N(v, w)$. -/
 def smoothedSiegelKernel (c : ℤ) (N : ℕ) (v w : Fin 2 → ZMod N) : ℚ :=
   (1 / 2 : ℚ) * levelSmoothedBernoulli2 c N (symplecticPairing N v w)
+
 theorem smoothedSiegelKernel_def (c : ℤ) (N : ℕ) (v w : Fin 2 → ZMod N) :
     smoothedSiegelKernel c N v w =
       (1 / 2 : ℚ) * levelSmoothedBernoulli2 c N (symplecticPairing N v w) := rfl
@@ -1012,6 +1047,7 @@ theorem smoothedSiegelKernel_def (c : ℤ) (N : ℕ) (v w : Fin 2 → ZMod N) :
 def smoothedSiegelDivisorPairing (c : ℤ) (N : ℕ) [NeZero N] (v : Fin 2 → ZMod N)
     (D : (Fin 2 → ZMod N) → ℤ) : ℚ :=
   ∑ w : Fin 2 → ZMod N, (D w : ℚ) * smoothedSiegelKernel c N v w
+
 theorem smoothedSiegelDivisorPairing_def (c : ℤ) (N : ℕ) [NeZero N] (v : Fin 2 → ZMod N)
     (D : (Fin 2 → ZMod N) → ℤ) :
     smoothedSiegelDivisorPairing c N v D =
@@ -1022,18 +1058,22 @@ theorem siegelRegulatorKernel_symm (N : ℕ) [NeZero N] (v w : Fin 2 → ZMod N)
     siegelRegulatorKernel N v w = siegelRegulatorKernel N w v := by
   rw [siegelRegulatorKernel_def, siegelRegulatorKernel_def, symplecticPairing_swap,
     levelBernoulli2_neg]
+
 theorem siegelRegulatorKernel_specialLinear_mulVec (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     siegelRegulatorKernel N (γ.1.mulVec v) (γ.1.mulVec w) = siegelRegulatorKernel N v w := by
   rw [siegelRegulatorKernel_def, siegelRegulatorKernel_def, symplecticPairing_specialLinear_mulVec]
+
 theorem siegelRegulatorKernel_specialLinear_vecMul (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     siegelRegulatorKernel N (γ.1.vecMul v) (γ.1.vecMul w) = siegelRegulatorKernel N v w := by
   rw [siegelRegulatorKernel_def, siegelRegulatorKernel_def, symplecticPairing_specialLinear_vecMul]
+
 theorem smoothedSiegelKernel_specialLinear_mulVec (c : ℤ) (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     smoothedSiegelKernel c N (γ.1.mulVec v) (γ.1.mulVec w) = smoothedSiegelKernel c N v w := by
   rw [smoothedSiegelKernel_def, smoothedSiegelKernel_def, symplecticPairing_specialLinear_mulVec]
+
 theorem smoothedSiegelKernel_specialLinear_vecMul (c : ℤ) (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) (v w : Fin 2 → ZMod N) :
     smoothedSiegelKernel c N (γ.1.vecMul v) (γ.1.vecMul w) = smoothedSiegelKernel c N v w := by
@@ -1042,17 +1082,20 @@ theorem smoothedSiegelKernel_specialLinear_vecMul (c : ℤ) (N : ℕ)
 /-- Cyclotomic Galois $(\mathbb{Z}/N\mathbb{Z})^\times$ scaling action on `ZMod N × ZMod N`. -/
 def galoisScale (N : ℕ) (u : (ZMod N)ˣ) (p : ZMod N × ZMod N) : ZMod N × ZMod N :=
   (p.1, (u : ZMod N) * p.2)
+
 theorem galoisScale_def (N : ℕ) (u : (ZMod N)ˣ) (p : ZMod N × ZMod N) :
     galoisScale N u p = (p.1, (u : ZMod N) * p.2) := rfl
 
 /-- Vector-indexed cyclotomic Galois scaling action on `Fin 2 → ZMod N`. -/
 def galoisScaleVec (N : ℕ) (u : (ZMod N)ˣ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N :=
   ![v 0, (u : ZMod N) * v 1]
+
 theorem galoisScaleVec_def (N : ℕ) (u : (ZMod N)ˣ) (v : Fin 2 → ZMod N) :
     galoisScaleVec N u v = ![v 0, (u : ZMod N) * v 1] := rfl
 
 /-- $Y_1(N)$ cusp section $\beta \mapsto (0, \beta)$ inside `Fin 2 → ZMod N`. -/
 def y1CuspSection (N : ℕ) (β : ZMod N) : Fin 2 → ZMod N := ![0, β]
+
 theorem y1CuspSection_def (N : ℕ) (β : ZMod N) : y1CuspSection N β = ![0, β] := rfl
 
 @[simp] theorem galoisScale_one (N : ℕ) (p : ZMod N × ZMod N) : galoisScale N 1 p = p := by
@@ -1135,6 +1178,7 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 /-- Fourier/Galois character projection $\mathcal{P}_\chi$ onto a `DirichletCharacter` over $R$. -/
 def siegelCharProjection {N : ℕ} [NeZero N] (χ : DirichletCharacter R N) : R :=
   ∑ u : (ZMod N)ˣ, χ (u : ZMod N) * algebraMap ℚ R (levelBernoulli2 N (u : ZMod N))
+
 theorem siegelCharProjection_def {N : ℕ} [NeZero N] (χ : DirichletCharacter R N) :
     siegelCharProjection χ =
       ∑ u : (ZMod N)ˣ, χ (u : ZMod N) * algebraMap ℚ R (levelBernoulli2 N (u : ZMod N)) := rfl
@@ -1142,6 +1186,7 @@ theorem siegelCharProjection_def {N : ℕ} [NeZero N] (χ : DirichletCharacter R
 /-- $c$-smoothed character projection ${_c\mathcal{P}}_\chi$ over $R$. -/
 def smoothedSiegelCharProjection (c : ℤ) {N : ℕ} [NeZero N] (χ : DirichletCharacter R N) : R :=
   ∑ u : (ZMod N)ˣ, χ (u : ZMod N) * algebraMap ℚ R (levelSmoothedBernoulli2 c N (u : ZMod N))
+
 theorem smoothedSiegelCharProjection_def (c : ℤ) {N : ℕ} [NeZero N] (χ : DirichletCharacter R N) :
     smoothedSiegelCharProjection c χ =
       ∑ u : (ZMod N)ˣ,
@@ -1151,6 +1196,7 @@ theorem smoothedSiegelCharProjection_def (c : ℤ) {N : ℕ} [NeZero N] (χ : Di
 def generalizedBernoulli2 {N : ℕ} (χ : DirichletCharacter R N) : R :=
   (N : R) * ∑ a ∈ Finset.range N,
     χ (a : ZMod N) * algebraMap ℚ R (((a : ℚ) / (N : ℚ)) ^ 2 - (a : ℚ) / (N : ℚ) + 1 / 6)
+
 theorem generalizedBernoulli2_def {N : ℕ} (χ : DirichletCharacter R N) :
     generalizedBernoulli2 χ =
       (N : R) * ∑ a ∈ Finset.range N,
@@ -1233,6 +1279,7 @@ theorem siegelCharProjection_eq_zero_of_odd {N : ℕ} [NeZero N] {χ : Dirichlet
           rw [← map_ofNat (algebraMap ℚ R) 2, ← mul_assoc, ← map_mul]
           norm_num
     _ = 0 := by rw [htwo, mul_zero]
+
 theorem generalizedBernoulli2_eq_zero_of_odd {N : ℕ} [NeZero N] {χ : DirichletCharacter R N}
     (hodd : χ.Odd) : generalizedBernoulli2 χ = 0 := by
   rw [← mul_siegelCharProjection_eq_generalizedBernoulli2,

@@ -48,48 +48,61 @@ variable {n₁ n₂ n : ℕ} {n₃ p α R : Type*}
 whenever `i.1 ≠ j.1`. -/
 def IsRectFDiagonal [Zero α] (S : TubalArray (Fin n₁) (Fin n₂) n₃ α) : Prop :=
   ∀ (i : Fin n₁) (j : Fin n₂) (k : n₃), i.1 ≠ j.1 → S i j k = 0
+
 theorem isRectFDiagonal_def [Zero α] (S : TubalArray (Fin n₁) (Fin n₂) n₃ α) :
     S.IsRectFDiagonal = ∀ (i : Fin n₁) (j : Fin n₂) (k : n₃), i.1 ≠ j.1 → S i j k = 0 := rfl
+
 @[simp, grind =] theorem isRectFDiagonal_iff [Zero α] {S : TubalArray (Fin n₁) (Fin n₂) n₃ α} :
     S.IsRectFDiagonal ↔ ∀ (i : Fin n₁) (j : Fin n₂) (k : n₃), i.1 ≠ j.1 → S i j k = 0 := Iff.rfl
+
 theorem IsRectFDiagonal.apply_eq_zero [Zero α] {S : TubalArray (Fin n₁) (Fin n₂) n₃ α}
     (hS : S.IsRectFDiagonal) {i : Fin n₁} {j : Fin n₂} (hij : i.1 ≠ j.1) (k : n₃) :
     S i j k = 0 := hS i j k hij
+
 theorem IsRectFDiagonal.tube_eq_zero [Zero α] {S : TubalArray (Fin n₁) (Fin n₂) n₃ α}
     (hS : S.IsRectFDiagonal) {i : Fin n₁} {j : Fin n₂} (hij : i.1 ≠ j.1) :
     S.tube i j = 0 := funext fun k ↦ hS i j k hij
+
 /-- The zero rectangular tensor satisfies `IsRectFDiagonal`. -/
 theorem isRectFDiagonal_zero [Zero α] :
     (0 : TubalArray (Fin n₁) (Fin n₂) n₃ α).IsRectFDiagonal := fun _ _ _ _ ↦ rfl
+
 /-- `IsRectFDiagonal` is closed under slicewise transposition. -/
 theorem IsRectFDiagonal.transpose [Zero α] {S : TubalArray (Fin n₁) (Fin n₂) n₃ α}
     (hS : S.IsRectFDiagonal) : S.transpose.IsRectFDiagonal := fun i j k hij ↦ hS j i k hij.symm
+
 /-- `IsRectFDiagonal` is closed under subtraction. -/
 theorem IsRectFDiagonal.sub [SubtractionMonoid α] {S₁ S₂ : TubalArray (Fin n₁) (Fin n₂) n₃ α}
     (h₁ : S₁.IsRectFDiagonal) (h₂ : S₂.IsRectFDiagonal) : (S₁ - S₂).IsRectFDiagonal :=
   fun i j k hij ↦ by rw [sub_apply, h₁ i j k hij, h₂ i j k hij, sub_zero]
+
 /-- Mode-3 matrix–tensor contraction preserves `IsRectFDiagonal`. -/
 theorem IsRectFDiagonal.mode3Prod [Fintype n₃] [Semiring R]
     {S : TubalArray (Fin n₁) (Fin n₂) n₃ R} (hS : S.IsRectFDiagonal) (M : Matrix p n₃ R) :
     (S.mode3Prod M).IsRectFDiagonal := fun i j l hij ↦ by
   have h := congr_fun (tube_mode3Prod S M i j) l
   rw [hS.tube_eq_zero hij, Matrix.mulVec_zero] at h; exact h
+
 /-- On square spatial dimensions `Fin n × Fin n`, `IsRectFDiagonal` coincides with `IsFDiagonal`. -/
 theorem isRectFDiagonal_iff_isFDiagonal [Zero α] {S : TubalArray (Fin n) (Fin n) n₃ α} :
     S.IsRectFDiagonal ↔ S.IsFDiagonal := by
   rw [isRectFDiagonal_iff, isFDiagonal_iff_apply_eq_zero]
   exact ⟨fun h i j k hij ↦ h i j k (Fin.val_ne_of_ne hij),
     fun h i j k hij ↦ h i j k (fun heq ↦ hij (congrArg Fin.val heq))⟩
+
 /-- Assemble a rectangular `f`-diagonal tensor from `min n₁ n₂` diagonal tubes. -/
 def rectFDiagonal [Zero α] (d : Fin (min n₁ n₂) → n₃ → α) : TubalArray (Fin n₁) (Fin n₂) n₃ α :=
   of fun i j k ↦ if h : i.1 = j.1 then d ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ k else 0
+
 theorem rectFDiagonal_def [Zero α] (d : Fin (min n₁ n₂) → n₃ → α) :
     rectFDiagonal d =
       of fun i j k ↦ if h : i.1 = j.1 then d ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ k else 0 := rfl
+
 @[simp, grind =] theorem rectFDiagonal_apply [Zero α] (d : Fin (min n₁ n₂) → n₃ → α)
     (i : Fin n₁) (j : Fin n₂) (k : n₃) :
     rectFDiagonal d i j k =
       if h : i.1 = j.1 then d ⟨i.1, Nat.lt_min.2 ⟨i.2, h ▸ j.2⟩⟩ k else 0 := rfl
+
 /-- Every `rectFDiagonal d` tensor satisfies `IsRectFDiagonal`. -/
 theorem isRectFDiagonal_rectFDiagonal [Zero α] (d : Fin (min n₁ n₂) → n₃ → α) :
     (rectFDiagonal d).IsRectFDiagonal := fun i j k hij ↦ by simp [hij]
@@ -101,15 +114,20 @@ variable {m₁ m₂ n₁ n₂ n₃ p α R E : Type*}
 /-- Spatial subtensor `A.subtensor f g` reindexing modes `1` and `2` along `f` and `g`. -/
 def subtensor (A : TubalArray n₁ n₂ n₃ α) (f : m₁ → n₁) (g : m₂ → n₂) :
     TubalArray m₁ m₂ n₃ α := of fun i j k ↦ A (f i) (g j) k
+
 theorem subtensor_def (A : TubalArray n₁ n₂ n₃ α) (f : m₁ → n₁) (g : m₂ → n₂) :
     A.subtensor f g = of fun i j k ↦ A (f i) (g j) k := rfl
+
 @[simp, grind =] theorem subtensor_apply (A : TubalArray n₁ n₂ n₃ α) (f : m₁ → n₁) (g : m₂ → n₂)
     (i : m₁) (j : m₂) (k : n₃) : A.subtensor f g i j k = A (f i) (g j) k := rfl
+
 @[simp, grind =] theorem tube_subtensor (A : TubalArray n₁ n₂ n₃ α) (f : m₁ → n₁) (g : m₂ → n₂)
     (i : m₁) (j : m₂) : (A.subtensor f g).tube i j = A.tube (f i) (g j) := rfl
+
 @[simp, grind =] theorem frontalSlice_subtensor (A : TubalArray n₁ n₂ n₃ α)
     (f : m₁ → n₁) (g : m₂ → n₂) (k : n₃) :
     (A.subtensor f g).frontalSlice k = (A.frontalSlice k).submatrix f g := rfl
+
 @[simp, grind =] theorem subtensor_mode3Prod [Fintype n₃] [Semiring R]
     (A : TubalArray n₁ n₂ n₃ R) (f : m₁ → n₁) (g : m₂ → n₂) (M : Matrix p n₃ R) :
     (A.subtensor f g).mode3Prod M = (A.mode3Prod M).subtensor f g := rfl
@@ -117,20 +135,27 @@ theorem subtensor_def (A : TubalArray n₁ n₂ n₃ α) (f : m₁ → n₁) (g 
 /-- The `j`-th lateral column slice `A_{:, j, :} : TubalArray n₁ (Fin 1) n₃ α`. -/
 def colSlice (A : TubalArray n₁ n₂ n₃ α) (j : n₂) : TubalArray n₁ (Fin 1) n₃ α :=
   of fun i _ k ↦ A i j k
+
 theorem colSlice_def (A : TubalArray n₁ n₂ n₃ α) (j : n₂) :
     A.colSlice j = of fun i _ k ↦ A i j k := rfl
+
 @[simp, grind =] theorem colSlice_apply (A : TubalArray n₁ n₂ n₃ α) (j : n₂) (i : n₁)
     (c : Fin 1) (k : n₃) : A.colSlice j i c k = A i j k := rfl
+
 @[simp, grind =] theorem tube_colSlice (A : TubalArray n₁ n₂ n₃ α) (j : n₂) (i : n₁)
     (c : Fin 1) : (A.colSlice j).tube i c = A.tube i j := rfl
 
 /-- Embed a mode-3 tube `s : n₃ → α` as a `1 × 1 × n₃` tubal scalar tensor. -/
 def tubeScalarTensor (s : n₃ → α) : TubalArray (Fin 1) (Fin 1) n₃ α := of fun _ _ k ↦ s k
+
 theorem tubeScalarTensor_def (s : n₃ → α) : tubeScalarTensor s = of fun _ _ k ↦ s k := rfl
+
 @[simp, grind =] theorem tubeScalarTensor_apply (s : n₃ → α) (i j : Fin 1) (k : n₃) :
     tubeScalarTensor s i j k = s k := rfl
+
 @[simp, grind =] theorem tube_tubeScalarTensor (s : n₃ → α) (i j : Fin 1) :
     (tubeScalarTensor s).tube i j = s := rfl
+
 @[simp, grind =] theorem norm_tubeScalarTensor [Fintype n₃] [SeminormedAddCommGroup E]
     (s : n₃ → E) : ‖tubeScalarTensor s‖ = ‖WithLp.toLp 2 s‖ := by
   refine sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _) |>.mp ?_
@@ -160,9 +185,11 @@ variable {n₁ n₂ : ℕ} {n₃ : Type*}
 def TubalFullSVD.diagTube (D : TubalFullSVD n₁ n₂ n₃) (r : Fin (min n₁ n₂)) : n₃ → ℝ :=
   D.S.tube ⟨r.1, lt_of_lt_of_le r.2 (min_le_left _ _)⟩
     ⟨r.1, lt_of_lt_of_le r.2 (min_le_right _ _)⟩
+
 theorem TubalFullSVD.diagTube_def (D : TubalFullSVD n₁ n₂ n₃) (r : Fin (min n₁ n₂)) :
     D.diagTube r = D.S.tube ⟨r.1, lt_of_lt_of_le r.2 (min_le_left _ _)⟩
       ⟨r.1, lt_of_lt_of_le r.2 (min_le_right _ _)⟩ := rfl
+
 @[simp, grind =] theorem TubalFullSVD.diagTube_apply (D : TubalFullSVD n₁ n₂ n₃)
     (r : Fin (min n₁ n₂)) (k : n₃) :
     D.diagTube r k = D.S ⟨r.1, lt_of_lt_of_le r.2 (min_le_left _ _)⟩
@@ -172,14 +199,18 @@ theorem TubalFullSVD.diagTube_def (D : TubalFullSVD n₁ n₂ n₃) (r : Fin (mi
 def TubalFullSVD.truncateS (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) :
     TubalArray (Fin n₁) (Fin n₂) n₃ ℝ :=
   of fun i j l ↦ if i.1 = j.1 ∧ i.1 < k then D.S i j l else 0
+
 theorem TubalFullSVD.truncateS_def (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) :
     D.truncateS k = of fun i j l ↦ if i.1 = j.1 ∧ i.1 < k then D.S i j l else 0 := rfl
+
 @[simp, grind =] theorem TubalFullSVD.truncateS_apply (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ)
     (i : Fin n₁) (j : Fin n₂) (l : n₃) :
     D.truncateS k i j l = if i.1 = j.1 ∧ i.1 < k then D.S i j l else 0 := rfl
+
 /-- `D.truncateS k` is always rectangularly `f`-diagonal. -/
 theorem TubalFullSVD.isRectFDiagonal_truncateS (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) :
     (D.truncateS k).IsRectFDiagonal := fun i j l hij ↦ by simp [hij]
+
 private lemma diagTube_truncateS_eq (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) (r : Fin (min n₁ n₂)) :
     (TubalFullSVD.mk D.U (D.truncateS k) D.V).diagTube r =
       if r.1 < k then D.diagTube r else 0 := by
@@ -195,13 +226,17 @@ def TubalFullSVD.sliceSVD (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n�
     Matrix.FullSVD n₁ n₂ :=
   ⟨(D.U.mode3Prod M).frontalSlice l, fun r ↦ (M *ᵥ D.diagTube r) l,
     (D.V.mode3Prod M).frontalSlice l⟩
+
 theorem TubalFullSVD.sliceSVD_def (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ) (l : n₃) :
     D.sliceSVD M l = ⟨(D.U.mode3Prod M).frontalSlice l, fun r ↦ (M *ᵥ D.diagTube r) l,
       (D.V.mode3Prod M).frontalSlice l⟩ := rfl
+
 @[simp, grind =] theorem TubalFullSVD.sliceSVD_U (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ)
     (l : n₃) : (D.sliceSVD M l).U = (D.U.mode3Prod M).frontalSlice l := rfl
+
 @[simp, grind =] theorem TubalFullSVD.sliceSVD_s (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ)
     (l : n₃) (r : Fin (min n₁ n₂)) : (D.sliceSVD M l).s r = (M *ᵥ D.diagTube r) l := rfl
+
 @[simp, grind =] theorem TubalFullSVD.sliceSVD_V (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ)
     (l : n₃) : (D.sliceSVD M l).V = (D.V.mode3Prod M).frontalSlice l := rfl
 
@@ -228,6 +263,7 @@ variable {n₁ n₂ : ℕ} {n₃ : Type*} [Fintype n₃] [DecidableEq n₃]
 def TubalFullSVD.eval (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ) :
     TubalArray (Fin n₁) (Fin n₂) n₃ ℝ :=
   (D.U.starM D.S M).starM D.V.transpose M
+
 theorem TubalFullSVD.eval_def (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃ n₃ ℝ) :
     D.eval M = (D.U.starM D.S M).starM D.V.transpose M := rfl
 
@@ -235,6 +271,7 @@ theorem TubalFullSVD.eval_def (D : TubalFullSVD n₁ n₂ n₃) (M : Matrix n₃
 def TubalFullSVD.truncate (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) (M : Matrix n₃ n₃ ℝ) :
     TubalArray (Fin n₁) (Fin n₂) n₃ ℝ :=
   (D.U.starM (D.truncateS k) M).starM D.V.transpose M
+
 theorem TubalFullSVD.truncate_def (D : TubalFullSVD n₁ n₂ n₃) (k : ℕ) (M : Matrix n₃ n₃ ℝ) :
     D.truncate k M = (D.U.starM (D.truncateS k) M).starM D.V.transpose M := rfl
 
@@ -353,11 +390,13 @@ def TubalFullSVD.IsWeakTSVDM (D : TubalFullSVD n₁ n₂ n₃)
     (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) : Prop :=
   D.U.IsStarMOrthogonal M ∧ D.V.IsStarMOrthogonal M ∧ D.S.IsRectFDiagonal ∧
     Antitone (fun r : Fin (min n₁ n₂) ↦ ‖WithLp.toLp 2 (D.diagTube r)‖) ∧ A = D.eval M
+
 theorem TubalFullSVD.isWeakTSVDM_def (D : TubalFullSVD n₁ n₂ n₃)
     (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) :
     D.IsWeakTSVDM A M =
       (D.U.IsStarMOrthogonal M ∧ D.V.IsStarMOrthogonal M ∧ D.S.IsRectFDiagonal ∧
         Antitone (fun r : Fin (min n₁ n₂) ↦ ‖WithLp.toLp 2 (D.diagTube r)‖) ∧ A = D.eval M) := rfl
+
 @[simp, grind =] theorem TubalFullSVD.isWeakTSVDM_iff {D : TubalFullSVD n₁ n₂ n₃}
     {A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ} {M : Matrix n₃ n₃ ℝ} :
     D.IsWeakTSVDM A M ↔
@@ -381,12 +420,14 @@ def TubalFullSVD.IsTSVDM (D : TubalFullSVD n₁ n₂ n₃)
   D.U.IsStarMOrthogonal M ∧ D.V.IsStarMOrthogonal M ∧ D.S.IsRectFDiagonal ∧
     (∀ l : n₃, (∀ r : Fin (min n₁ n₂), 0 ≤ (M *ᵥ D.diagTube r) l) ∧
       Antitone (fun r : Fin (min n₁ n₂) ↦ (M *ᵥ D.diagTube r) l)) ∧ A = D.eval M
+
 theorem TubalFullSVD.isTSVDM_def (D : TubalFullSVD n₁ n₂ n₃)
     (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) :
     D.IsTSVDM A M =
       (D.U.IsStarMOrthogonal M ∧ D.V.IsStarMOrthogonal M ∧ D.S.IsRectFDiagonal ∧
         (∀ l : n₃, (∀ r : Fin (min n₁ n₂), 0 ≤ (M *ᵥ D.diagTube r) l) ∧
           Antitone (fun r : Fin (min n₁ n₂) ↦ (M *ᵥ D.diagTube r) l)) ∧ A = D.eval M) := rfl
+
 @[simp, grind =] theorem TubalFullSVD.isTSVDM_iff {D : TubalFullSVD n₁ n₂ n₃}
     {A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ} {M : Matrix n₃ n₃ ℝ} :
     D.IsTSVDM A M ↔
@@ -507,16 +548,20 @@ variable {n₁ n₂ : ℕ} {n₃ : Type*} [Fintype n₃]
 /-- Tubal rank (`t`-rank) of `A` under `M`: maximum matrix rank across transform frontal slices. -/
 def tRank (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) : ℕ :=
   Finset.univ.sup fun l : n₃ ↦ ((A.mode3Prod M).frontalSlice l).rank
+
 theorem tRank_def (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) :
     A.tRank M = Finset.univ.sup fun l : n₃ ↦ ((A.mode3Prod M).frontalSlice l).rank := rfl
+
 theorem rank_frontalSlice_mode3Prod_le_tRank (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ)
     (M : Matrix n₃ n₃ ℝ) (l : n₃) :
     ((A.mode3Prod M).frontalSlice l).rank ≤ A.tRank M :=
   Finset.le_sup (f := fun l' : n₃ ↦ ((A.mode3Prod M).frontalSlice l').rank) (Finset.mem_univ l)
+
 /-- `A.tRank M ≤ k` holds iff every transform-domain frontal slice has matrix rank at most `k`. -/
 @[simp, grind =] theorem tRank_le_iff {A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ}
     {M : Matrix n₃ n₃ ℝ} {k : ℕ} :
     A.tRank M ≤ k ↔ ∀ l : n₃, ((A.mode3Prod M).frontalSlice l).rank ≤ k := by simp [tRank_def]
+
 /-- `A.tRank M` is bounded above by `min n₁ n₂`. -/
 theorem tRank_le_min (A : TubalArray (Fin n₁) (Fin n₂) n₃ ℝ) (M : Matrix n₃ n₃ ℝ) :
     A.tRank M ≤ min n₁ n₂ :=

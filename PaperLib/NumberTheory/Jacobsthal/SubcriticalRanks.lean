@@ -46,32 +46,44 @@ private def ps_21_100_2 : List (ℕ × Bool × ℕ × ℕ × ℕ) :=
    (83, true, Nat.pow 8192 83, Nat.pow 8192 17, 2),
    (89, true, Nat.pow 8192 89, Nat.pow 8192 11, 1),
    (97, true, Nat.pow 8192 97, Nat.pow 8192 3, 1)]
+
 private def ps_21_100_1 : List (ℕ × Bool × ℕ × ℕ × ℕ) :=
   (5, false, Nat.sub (Nat.pow 8192 5) 1, 0, 1) :: ps_21_100_2
+
 private def ps_21_100_0 : List (ℕ × Bool × ℕ × ℕ × ℕ) :=
   (3, false, Nat.sub (Nat.pow 8192 3) 1, 0, 1) :: ps_21_100_1
+
 private lemma ps_eq_21_100_0 : ps_21_100_0 = primeSpecsFrom 100 0 := rfl
+
 private lemma ps_eq_21_100_1 : ps_21_100_1 = primeSpecsFrom 100 1 := rfl
+
 private lemma ps_eq_21_100_2 : ps_21_100_2 = primeSpecsFrom 100 2 := rfl
+
 private def u_s21 : List ℕ := List.range 100
+
 private lemma hu_s21 :
     u_s21.Nodup ∧ (∀ x ∈ u_s21, x < 100) ∧
       ((false : Bool) = true ∨ ∀ x ∈ u_s21, 100 - 1 - x ∈ u_s21) :=
   nodup_lt_sym_range 100
+
 private def u_s21_0 : List ℕ := filterNotResU 3 0 u_s21
+
 private lemma hu_s21_0 :
     u_s21_0.Nodup ∧ (∀ x ∈ u_s21_0, x < 100) ∧
       ((false || Nat.ble (0 + 1) ((100 - 1 - 0) % 3)) = true ∨
         ∀ x ∈ u_s21_0, 100 - 1 - x ∈ u_s21_0) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21 (Or.inr (Nat.ble_eq.mp rfl))
+
 private def u_s21_0_0 : List ℕ := filterNotResU 5 0 u_s21_0
+
 private lemma hu_s21_0_0 :
     u_s21_0_0.Nodup ∧ (∀ x ∈ u_s21_0_0, x < 100) ∧
       ((false || Nat.ble (0 + 1) ((100 - 1 - 0) % 5)) = true ∨
         ∀ x ∈ u_s21_0_0, 100 - 1 - x ∈ u_s21_0_0) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_0 (Or.inr (Nat.ble_eq.mp rfl))
+
 private def cert_s21_0_0 : CoverCert :=
   .b 15 (Nat.add 0x1ce731cc741d2a4250a52d6b5ad4c6b18c6316b5a529528e74a10741ce6310a4 (Nat.mul
     0x43 (Nat.pow 65536 16))) [.l 31
@@ -146,18 +158,22 @@ private def cert_s21_0_0 : CoverCert :=
     0xc639b1942167cab4be315bd35abc1b6b52b495611942126c5ad, .i] (.i), .l 31
     0x12c72db06b5cfa4271a5a35cd2bacf35b8e759b5ab6852128c9b07b9e7, .l 15
     0xa6320c7419274a8e95ad8a62d8d5b1ac3ad6a529694a52841cc639cc5] (.i)
+
 private lemma ref_s21_0_0 : OddCoverRefuted ps_21_100_2 u_s21_0_0 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_0_0
     (rfl : verifyCert 13 cert_s21_0_0 100 ps_21_100_2 u_s21_0_0
       19 true 0 [] = true)
+
 private def u_s21_0_1 : List ℕ := filterNotResU 5 1 u_s21_0
+
 private lemma hu_s21_0_1 :
     u_s21_0_1.Nodup ∧ (∀ x ∈ u_s21_0_1, x < 100) ∧
       ((false || Nat.ble (1 + 1) ((100 - 1 - 1) % 5)) = true ∨
         ∀ x ∈ u_s21_0_1, 100 - 1 - x ∈ u_s21_0_1) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_0 (Or.inr (Nat.ble_eq.mp rfl))
+
 private def cert_s21_0_1 : CoverCert :=
   .b 15 (Nat.add 0x18a6314c941ce94a10b52d4a6b1ad6b5cd6b50b5ad6b4a1083a128318a6318a5 (Nat.mul
     0x62 (Nat.pow 65536 16))) [.l 15
@@ -225,18 +241,22 @@ private def cert_s21_0_1 : CoverCert :=
     0x421ce6399484212c52d8b5b9af7358f6a5cc5ad2a425483a4e8414c7, .l 31
     0x16b529cc73e5175254ad2d4b6edae6298d5eb6cd2749c630641eb7356d, .l 31
     0x14c6b60e6be51a5654d5af7d5e1ae733bcd355b5e925ca3083dcf5b94b] (.i)
+
 private lemma ref_s21_0_1 : OddCoverRefuted ps_21_100_2 u_s21_0_1 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_0_1
     (rfl : verifyCert 11 cert_s21_0_1 100 ps_21_100_2 u_s21_0_1
       19 true 0 [] = true)
+
 private def u_s21_0_2 : List ℕ := filterNotResU 5 2 u_s21_0
+
 private lemma hu_s21_0_2 :
     u_s21_0_2.Nodup ∧ (∀ x ∈ u_s21_0_2, x < 100) ∧
       ((false || Nat.ble (2 + 1) ((100 - 1 - 2) % 5)) = true ∨
         ∀ x ∈ u_s21_0_2, 100 - 1 - x ∈ u_s21_0_2) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_0 (Or.inr (Nat.ble_eq.mp rfl))
+
 private def cert_s21_0_2 : CoverCert :=
   .b 15 (Nat.add 0x94a739ce53a1084a9084a94a5354c5ad8b62d8b5a569425494a10731ce7394a5 (Nat.mul
     2 (Nat.pow 65536 16))) [.b 15 0x311062992749d2b5a5a85294b6b58b7396a531295aca83254631c86
@@ -299,18 +319,22 @@ private def cert_s21_0_2 : CoverCert :=
     0x4a9ce5b9ef9d258a6334bd2d9df3b7a57168da7383a4c831ad, .i, .i] (.i), .l 31
     0x104b5728c20eb46948cb16d6f16de31abd954acad37c24f8c1ae7b1cc, .l 31
     0x729cc83d5184a72b5319bf797cf79ac7777ce676a523282e0f6394d] (.i)
+
 private lemma ref_s21_0_2 : OddCoverRefuted ps_21_100_2 u_s21_0_2 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_0_2
     (rfl : verifyCert 11 cert_s21_0_2 100 ps_21_100_2 u_s21_0_2
       19 false 0 [] = true)
+
 private def cert_s21_0_sk : CoverCert :=
   .c 2
+
 private lemma ref_s21_0_sk : OddCoverRefuted ps_21_100_2 u_s21_0 20 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_0
     (rfl : verifyCert 3 cert_s21_0_sk 100 ps_21_100_2 u_s21_0
       20 false 0 [] = true)
+
 private lemma ref_s21_0 : OddCoverRefuted ps_21_100_1 u_s21_0 20 := by
   refine oddCoverRefuted_of_branch (L := 100) (symBroken := false)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
@@ -322,20 +346,25 @@ private lemma ref_s21_0 : OddCoverRefuted ps_21_100_1 u_s21_0 20 := by
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_0_1
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_0_2
   exact absurd hrn List.not_mem_nil
+
 private def u_s21_1 : List ℕ := filterNotResU 3 1 u_s21
+
 private lemma hu_s21_1 :
     u_s21_1.Nodup ∧ (∀ x ∈ u_s21_1, x < 100) ∧
       ((false || Nat.ble (1 + 1) ((100 - 1 - 1) % 3)) = true ∨
         ∀ x ∈ u_s21_1, 100 - 1 - x ∈ u_s21_1) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21 (Or.inr (Nat.ble_eq.mp rfl))
+
 private def u_s21_1_0 : List ℕ := filterNotResU 5 0 u_s21_1
+
 private lemma hu_s21_1_0 :
     u_s21_1_0.Nodup ∧ (∀ x ∈ u_s21_1_0, x < 100) ∧
       ((true || Nat.ble (0 + 1) ((100 - 1 - 0) % 5)) = true ∨
         ∀ x ∈ u_s21_1_0, 100 - 1 - x ∈ u_s21_1_0) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_1 (Or.inl rfl)
+
 private def cert_s21_1_0 : CoverCert :=
   .b 15 (Nat.add 0x10a73a107421283a9695256b5b18b6318c5a96b5ad2a4250949d0831cc739cc4 (Nat.mul
     0x43 (Nat.pow 65536 16))) [.b 15
@@ -406,18 +435,22 @@ private def cert_s21_1_0 : CoverCert :=
     0x1ae82dad83e529d231a56f6c66b6b62b4752d3a563083e0f8ad2e, .i, .i, .i, .i, .l 15
     0xc8391293a0e84a10a62d4a5b16a62d4a4a56a420e53a129318c5, .i, .i, .l 15
     0x7308e83a0c84a5495a94b5b54b5b8ea4a9094292732106320a8] (.i)] (.i)
+
 private lemma ref_s21_1_0 : OddCoverRefuted ps_21_100_2 u_s21_1_0 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1_0
     (rfl : verifyCert 13 cert_s21_1_0 100 ps_21_100_2 u_s21_1_0
       19 true 0 [] = true)
+
 private def u_s21_1_1 : List ℕ := filterNotResU 5 1 u_s21_1
+
 private lemma hu_s21_1_1 :
     u_s21_1_1.Nodup ∧ (∀ x ∈ u_s21_1_1, x < 100) ∧
       ((true || Nat.ble (1 + 1) ((100 - 1 - 1) % 5)) = true ∨
         ∀ x ∈ u_s21_1_1, 100 - 1 - x ∈ u_s21_1_1) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_1 (Or.inl rfl)
+
 private def cert_s21_1_1 : CoverCert :=
   .b 15 (Nat.add 0x18c6318e83a9084a54952d6b5a9ac6b56c6b18b4a94b52128424c941ce6298a5 (Nat.mul
     0xa53 (Nat.pow 65536 16))) [.l 31
@@ -475,18 +508,22 @@ private def cert_s21_1_1 : CoverCert :=
     0x1ee5be2e6b5f6ac6778b718bdefba5e53bce359ba538ce2f935e1, .l 15
     0xe43190939d483ad2b5312a5318b41d8a4ad2a5190a3a526398e3] (.i), .l 31
     0x256d6358d73a148ca53b46b78df58e6754cdf17ad2b2946538b62f7b90a] (.i)
+
 private lemma ref_s21_1_1 : OddCoverRefuted ps_21_100_2 u_s21_1_1 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1_1
     (rfl : verifyCert 8 cert_s21_1_1 100 ps_21_100_2 u_s21_1_1
       19 true 0 [] = true)
+
 private def u_s21_1_2 : List ℕ := filterNotResU 5 2 u_s21_1
+
 private lemma hu_s21_1_2 :
     u_s21_1_2.Nodup ∧ (∀ x ∈ u_s21_1_2, x < 100) ∧
       ((true || Nat.ble (2 + 1) ((100 - 1 - 2) % 5)) = true ∨
         ∀ x ∈ u_s21_1_2, 100 - 1 - x ∈ u_s21_1_2) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_1 (Or.inl rfl)
+
 private def cert_s21_1_2 : CoverCert :=
   .b 15 (Nat.add 0x14c631949421094a16b5294d635cc6b9cd6216b5ad294a1274a107310c6298a5 (Nat.mul
     0xc53 (Nat.pow 65536 16))) [.l 15
@@ -528,18 +565,22 @@ private def cert_s21_1_2 : CoverCert :=
     0xc53d917c5f08c9d8a5a38d639cbef56b5a937da1183d6f4b9ad, .i, .i] (.i), .l 31
     0x10b6bdaf74df08cef2a5e96ce77ace7997eb1a8d674952319b9d1641cd, .l 31
     0x256a6c1d0945cc9ca73a56b9d6399cd337b4eda9ce9294a4f9352f6b5a9] (.i)
+
 private lemma ref_s21_1_2 : OddCoverRefuted ps_21_100_2 u_s21_1_2 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1_2
     (rfl : verifyCert 7 cert_s21_1_2 100 ps_21_100_2 u_s21_1_2
       19 true 0 [] = true)
+
 private def u_s21_1_3 : List ℕ := filterNotResU 5 3 u_s21_1
+
 private lemma hu_s21_1_3 :
     u_s21_1_3.Nodup ∧ (∀ x ∈ u_s21_1_3, x < 100) ∧
       ((true || Nat.ble (3 + 1) ((100 - 1 - 3) % 5)) = true ∨
         ∀ x ∈ u_s21_1_3, 100 - 1 - x ∈ u_s21_1_3) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_1 (Or.inl rfl)
+
 private def cert_s21_1_3 : CoverCert :=
   .b 15 (Nat.add 0x18c839ce84a0ca4a5095a54b5ad6c5ad6b5314b5a92a4a528420e8320e7394a6 (Nat.mul
     0x43 (Nat.pow 65536 16))) [.b 15
@@ -621,18 +662,22 @@ private def cert_s21_1_3 : CoverCert :=
     0x1cb739d08c5f38d26f9dad8c5efacdf17d2ad4a4a729c5ef8ba4e7b5cc, .l 31
     0xc535907adf18d27395b16e62f8df314e6f19cd2f4a46305c1eb7b1cc, .l 31
     0x16e641ad8c9f174a568da8cc5f38beed8c6ab89c6b295a0e8424b729cc] (.i)
+
 private lemma ref_s21_1_3 : OddCoverRefuted ps_21_100_2 u_s21_1_3 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1_3
     (rfl : verifyCert 11 cert_s21_1_3 100 ps_21_100_2 u_s21_1_3
       19 true 0 [] = true)
+
 private def u_s21_1_4 : List ℕ := filterNotResU 5 4 u_s21_1
+
 private lemma hu_s21_1_4 :
     u_s21_1_4.Nodup ∧ (∀ x ∈ u_s21_1_4, x < 100) ∧
       ((true || Nat.ble (4 + 1) ((100 - 1 - 4) % 5)) = true ∨
         ∀ x ∈ u_s21_1_4, 100 - 1 - x ∈ u_s21_1_4) :=
   nodup_lt_sym_filterNotResU (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) hu_s21_1 (Or.inl rfl)
+
 private def cert_s21_1_4 : CoverCert :=
   .b 15 (Nat.add 0x94c531ce949ce84a12b529696318d6b5ac6312b5296a425283a527318c6294c5 (Nat.mul
     0xa62 (Nat.pow 65536 16))) [.b 15
@@ -683,18 +728,22 @@ private def cert_s21_1_4 : CoverCert :=
     0xd7a1ac7bdf38c6aeb4abbcdf3bb5fb89db1384a128468c52daf, .i, .i, .i, .l 31
     0x16d235af74ab1a5239a5b1addbb3e5b16b66718c65283d4f5ae0a, .l 15
     0x7120c73a107425085296b5ad4c5b1896a94c4a127424e6318c4] (.i)] (.i)
+
 private lemma ref_s21_1_4 : OddCoverRefuted ps_21_100_2 u_s21_1_4 19 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1_4
     (rfl : verifyCert 7 cert_s21_1_4 100 ps_21_100_2 u_s21_1_4
       19 true 0 [] = true)
+
 private def cert_s21_1_sk : CoverCert :=
   .c 2
+
 private lemma ref_s21_1_sk : OddCoverRefuted ps_21_100_2 u_s21_1 20 := by
   rw [ps_eq_21_100_2]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21_1
     (rfl : verifyCert 3 cert_s21_1_sk 100 ps_21_100_2 u_s21_1
       20 true 0 [] = true)
+
 private lemma ref_s21_1 : OddCoverRefuted ps_21_100_1 u_s21_1 20 := by
   refine oddCoverRefuted_of_branch (L := 100) (symBroken := true)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
@@ -708,15 +757,18 @@ private lemma ref_s21_1 : OddCoverRefuted ps_21_100_1 u_s21_1 20 := by
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_1_3
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_1_4
   exact absurd hrn List.not_mem_nil
+
 private def cert_s21_sk : CoverCert :=
   .b 15 (Nat.add 0x316c5b18c6318c6318c6316c5ad6b5294a4a1294210741cc7318c52906318c41 (Nat.mul
     0x886311085294c5318c739d08421094a52a5296a52d6c6318b5b18b5b16c6 (Nat.pow 65536 16))) [.i,
     .i, .i] (.i)
+
 private lemma ref_s21_sk : OddCoverRefuted ps_21_100_1 u_s21 21 := by
   rw [ps_eq_21_100_1]
   exact oddCoverRefuted_sub_of_verifyCert (Nat.ble_eq.mp rfl) rfl hu_s21
     (rfl : verifyCert 4 cert_s21_sk 100 ps_21_100_1 u_s21
       21 false 0 [] = true)
+
 private lemma ref_s21 : OddCoverRefuted ps_21_100_0 u_s21 21 := by
   refine oddCoverRefuted_of_branch (L := 100) (symBroken := false)
     (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl) (Nat.ble_eq.mp rfl)
@@ -727,6 +779,7 @@ private lemma ref_s21 : OddCoverRefuted ps_21_100_0 u_s21 21 := by
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_0
   rcases List.mem_cons.mp hrn with rfl | hrn; · exact ref_s21_1
   exact absurd hrn List.not_mem_nil
+
 private lemma refuted_21_100 :
     OddCoverRefuted (primeSpecsFrom 100 0) (List.range 100) 21 :=
   ps_eq_21_100_0 ▸ ref_s21

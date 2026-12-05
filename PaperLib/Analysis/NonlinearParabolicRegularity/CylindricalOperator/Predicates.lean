@@ -61,6 +61,7 @@ theorem stationaryDriftOp_def (k : EuclideanSpace ℝ (Fin n) → EuclideanSpace
     (w : EuclideanSpace ℝ (Fin n) → ℝ) :
     stationaryDriftOp k w = fun x ↦ -Laplacian.laplacian w x + inner ℝ (k x) (gradient w x) := by
   ext x; rw [stationaryDriftOp]
+
 /-- Pointwise evaluation formula for `stationaryDriftOp k w x`. -/
 @[simp, grind =] theorem stationaryDriftOp_apply
     (k : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -80,6 +81,7 @@ def IsStationaryCylSol : Prop :=
   (∀ x ∈ cylSlice Ω I, stationaryDriftOp k w x = f (w x)) ∧
   ∀ x ∈ cylLateralSlice Ω I, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
     HasInwardUnitNormalAt Ω ν' (cylCrossProj x) → inner ℝ (gradient w x) (cylLiftNormal ν') = 0
+
 /-- Classical stationary cylindrical supersolution of `L_k w ≥ f(w)` on `cylSlice Ω I` with
 inward-normal inequality `⟪∇ w, cylLiftNormal ν'⟫ ≤ 0` on `cylLateralSlice Ω I`. -/
 def IsStationaryCylSupersol : Prop :=
@@ -101,6 +103,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {I : Set ℝ}
     ∀ x ∈ cylLateralSlice Ω I, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
       HasInwardUnitNormalAt Ω ν' (cylCrossProj x) →
         inner ℝ (gradient w x) (cylLiftNormal ν') = 0 := by rw [IsStationaryCylSol]
+
 /-- Unfolding equivalence for `IsStationaryCylSupersol`. -/
 @[grind =] theorem isStationaryCylSupersol_iff : IsStationaryCylSupersol Ω I k f w ↔
     (∀ x ∈ cylSlice Ω I, ContDiffAt ℝ 2 w x) ∧ (∀ x ∈ cylLateralSlice Ω I, ContDiffAt ℝ 1 w x) ∧
@@ -126,6 +129,7 @@ def IsEntireCylSol : Prop :=
     deriv (fun s ↦ u s x) t + stationaryDriftOp k (u t) x = f (u t x)) ∧
   ∀ t : ℝ, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
     HasInwardUnitNormalAt Ω ν' (cylCrossProj x) → inner ℝ (gradient (u t) x) (cylLiftNormal ν') = 0
+
 /-- Classical entire cylindrical `C^{1,2}` supersolution of `∂_t u + L_k u ≥ f(u)` on `ℝ × D(Ω)`
 with joint continuity on `ℝ × closure (D(Ω))` and `⟪∇ u, cylLiftNormal ν'⟫ ≤ 0` on `ℝ × Γ(Ω)`. -/
 def IsEntireCylSupersol : Prop :=
@@ -137,6 +141,7 @@ def IsEntireCylSupersol : Prop :=
     f (u t x) ≤ deriv (fun s ↦ u s x) t + stationaryDriftOp k (u t) x) ∧
   ∀ t : ℝ, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
     HasInwardUnitNormalAt Ω ν' (cylCrossProj x) → inner ℝ (gradient (u t) x) (cylLiftNormal ν') ≤ 0
+
 /-- Classical entire cylindrical `C^{1,2}` subsolution of `∂_t u + L_k u ≤ f(u)` on `ℝ × D(Ω)`
 with joint continuity on `ℝ × closure (D(Ω))` and `0 ≤ ⟪∇ u, cylLiftNormal ν'⟫` on `ℝ × Γ(Ω)`. -/
 def IsEntireCylSubsol : Prop :=
@@ -148,6 +153,7 @@ def IsEntireCylSubsol : Prop :=
     deriv (fun s ↦ u s x) t + stationaryDriftOp k (u t) x ≤ f (u t x)) ∧
   ∀ t : ℝ, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
     HasInwardUnitNormalAt Ω ν' (cylCrossProj x) → 0 ≤ inner ℝ (gradient (u t) x) (cylLiftNormal ν')
+
 /-- Classical cylindrical subsolution on the active positive locus `{u > 0}` with joint continuity
 on `ℝ × closure (D(Ω))` and upper bound `u ≤ 1`. -/
 def IsPositiveLocusCylSubsol : Prop :=
@@ -160,6 +166,7 @@ def IsPositiveLocusCylSubsol : Prop :=
     deriv (fun s ↦ u s x) t + stationaryDriftOp k (u t) x ≤ f (u t x)) ∧
   ∀ t : ℝ, ∀ x ∈ cylLateralBoundary Ω, 0 < u t x → ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
     HasInwardUnitNormalAt Ω ν' (cylCrossProj x) → 0 ≤ inner ℝ (gradient (u t) x) (cylLiftNormal ν')
+
 /-- Classical cylindrical supersolution on the active sub-unit locus `{u < 1}` with joint
 continuity on `ℝ × closure (D(Ω))` and lower bound `0 ≤ u`. -/
 def IsSubUnitLocusCylSupersol : Prop :=
@@ -190,6 +197,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
     ∀ t, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
       HasInwardUnitNormalAt Ω ν' (cylCrossProj x) →
         inner ℝ (gradient (u t) x) (cylLiftNormal ν') = 0 := by rw [IsEntireCylSol]
+
 /-- Unfolding equivalence for `IsEntireCylSupersol`. -/
 @[grind =] theorem isEntireCylSupersol_iff : IsEntireCylSupersol Ω k f u ↔
     ContinuousOn (Function.uncurry u) (univ ×ˢ closure (cylDomain Ω)) ∧
@@ -201,6 +209,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
     ∀ t, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
       HasInwardUnitNormalAt Ω ν' (cylCrossProj x) →
         inner ℝ (gradient (u t) x) (cylLiftNormal ν') ≤ 0 := by rw [IsEntireCylSupersol]
+
 /-- Unfolding equivalence for `IsEntireCylSubsol`. -/
 @[grind =] theorem isEntireCylSubsol_iff : IsEntireCylSubsol Ω k f u ↔
     ContinuousOn (Function.uncurry u) (univ ×ˢ closure (cylDomain Ω)) ∧
@@ -212,6 +221,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
     ∀ t, ∀ x ∈ cylLateralBoundary Ω, ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
       HasInwardUnitNormalAt Ω ν' (cylCrossProj x) →
         0 ≤ inner ℝ (gradient (u t) x) (cylLiftNormal ν') := by rw [IsEntireCylSubsol]
+
 /-- Unfolding equivalence for `IsPositiveLocusCylSubsol`. -/
 @[grind =] theorem isPositiveLocusCylSubsol_iff : IsPositiveLocusCylSubsol Ω k f u ↔
     ContinuousOn (Function.uncurry u) (univ ×ˢ closure (cylDomain Ω)) ∧
@@ -224,6 +234,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
     ∀ t, ∀ x ∈ cylLateralBoundary Ω, 0 < u t x → ∀ ν' : EuclideanSpace ℝ (Fin (n - 1)),
       HasInwardUnitNormalAt Ω ν' (cylCrossProj x) →
         0 ≤ inner ℝ (gradient (u t) x) (cylLiftNormal ν') := by rw [IsPositiveLocusCylSubsol]
+
 /-- Unfolding equivalence for `IsSubUnitLocusCylSupersol`. -/
 @[grind =] theorem isSubUnitLocusCylSupersol_iff : IsSubUnitLocusCylSupersol Ω k f u ↔
     ContinuousOn (Function.uncurry u) (univ ×ˢ closure (cylDomain Ω)) ∧
@@ -249,6 +260,7 @@ def IsInterfaceStationarySupersol (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) 
   ∀ x ∈ cylDomain Ω, axialCoord x = a → ∃ d_minus d_plus : ℝ,
     HasDerivWithinAt (fun s ↦ W (x + cylCoordInsert 0 s)) d_minus (Iic 0) 0 ∧
     HasDerivWithinAt (fun s ↦ W (x + cylCoordInsert 0 s)) d_plus (Ici 0) 0 ∧ d_plus ≤ d_minus
+
 /-- Unfolding equivalence for `IsInterfaceStationarySupersol`. -/
 @[grind =] theorem isInterfaceStationarySupersol_iff
     {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {a : ℝ}
@@ -268,6 +280,7 @@ def IsAdmissibleInvadingBistable (f : ℝ → ℝ) (θ : ℝ) : Prop :=
   0 < θ ∧ θ < 1 ∧ ContDiffOn ℝ 2 f (Icc 0 1) ∧ f 0 = 0 ∧ f 1 = 0 ∧
   derivWithin f (Icc 0 1) 0 < 0 ∧ derivWithin f (Icc 0 1) 1 < 0 ∧
   (∀ u ∈ Ioo 0 θ, f u < 0) ∧ (∀ u ∈ Ioo θ 1, 0 < f u) ∧ 0 < ∫ s in (0 : ℝ)..1, f s
+
 /-- Unfolding equivalence for `IsAdmissibleInvadingBistable`. -/
 @[grind =] theorem isAdmissibleInvadingBistable_iff {f : ℝ → ℝ} {θ : ℝ} :
     IsAdmissibleInvadingBistable f θ ↔
@@ -284,6 +297,7 @@ def IsPosInvadingBistableWave (f : ℝ → ℝ) (φ : ℝ → ℝ) (c : ℝ) : P
   (∀ z : ℝ, deriv (deriv φ) z - c * deriv φ z + f (φ z) = 0) ∧
   (∀ z : ℝ, φ z ∈ Ioo 0 1) ∧ (∀ z : ℝ, 0 < deriv φ z) ∧
   Tendsto φ atBot (𝓝 0) ∧ Tendsto φ atTop (𝓝 1)
+
 /-- Unfolding equivalence for `IsPosInvadingBistableWave`. -/
 @[grind =] theorem isPosInvadingBistableWave_iff {f φ : ℝ → ℝ} {c : ℝ} :
     IsPosInvadingBistableWave f φ c ↔
@@ -298,23 +312,28 @@ variable (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (φ : ℝ → ℝ) (c : �
 def RadiatesFromWaveAtBot (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
     |u t x - φ (axialCoord x + c * t)| < ε
+
 /-- Uniform forward asymptotic convergence to `φ(x₁ + c t + β)` on `closure (cylDomain Ω)`. -/
 def ConvergesToShiftedWaveAtTop (β : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≥ T_ε, ∀ x ∈ closure (cylDomain Ω),
     |u t x - φ (axialCoord x + c * t + β)| < ε
+
 /-- Asymptotic dominance of `(φ, c)` by `v` on `closure (cylDomain Ω)` as `t → -∞`. -/
 def AsymptoticallyDominatesWave (v : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
     φ (axialCoord x + c * t) - ε ≤ v t x
+
 /-- Asymptotic domination of `u` by `(φ, c)` on `closure (cylDomain Ω)` as `t → -∞`. -/
 def AsymptoticallyDominatedByWave (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
     u t x ≤ φ (axialCoord x + c * t) + ε
+
 /-- Forward trapping of `u` between `φ(x₁ + c t + z_low)` and `φ(x₁ + c t + z_high)`. -/
 def IsTrappedBetweenShiftedWaves (t₀ z_low z_high : ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ t ≥ t₀, ∀ x ∈ closure (cylDomain Ω),
     φ (axialCoord x + c * t + z_low) ≤ u t x ∧ u t x ≤ φ (axialCoord x + c * t + z_high)
+
 /-- Asymptotic Fife–McLeod trapping of `u` between shifted waves with `q_low, q_high → 0`. -/
 def IsAsymptoticallyTrappedBetweenWaves (t₀ z_low z_high : ℝ) (q_low q_high : ℝ → ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
@@ -331,24 +350,29 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {φ : ℝ → ℝ} {c β 
 @[grind =] theorem radiatesFromWaveAtBot_iff : RadiatesFromWaveAtBot Ω φ c u ↔
     ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
       |u t x - φ (axialCoord x + c * t)| < ε := by rw [RadiatesFromWaveAtBot]
+
 /-- Unfolding equivalence for `ConvergesToShiftedWaveAtTop`. -/
 @[grind =] theorem convergesToShiftedWaveAtTop_iff : ConvergesToShiftedWaveAtTop Ω φ c β u ↔
     ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≥ T_ε, ∀ x ∈ closure (cylDomain Ω),
       |u t x - φ (axialCoord x + c * t + β)| < ε := by rw [ConvergesToShiftedWaveAtTop]
+
 /-- Unfolding equivalence for `AsymptoticallyDominatesWave`. -/
 @[grind =] theorem asymptoticallyDominatesWave_iff : AsymptoticallyDominatesWave Ω φ c u ↔
     ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
       φ (axialCoord x + c * t) - ε ≤ u t x := by rw [AsymptoticallyDominatesWave]
+
 /-- Unfolding equivalence for `AsymptoticallyDominatedByWave`. -/
 @[grind =] theorem asymptoticallyDominatedByWave_iff : AsymptoticallyDominatedByWave Ω φ c u ↔
     ∀ ε : ℝ, 0 < ε → ∃ T_ε : ℝ, ∀ t ≤ T_ε, ∀ x ∈ closure (cylDomain Ω),
       u t x ≤ φ (axialCoord x + c * t) + ε := by rw [AsymptoticallyDominatedByWave]
+
 /-- Unfolding equivalence for `IsTrappedBetweenShiftedWaves`. -/
 @[grind =] theorem isTrappedBetweenShiftedWaves_iff :
     IsTrappedBetweenShiftedWaves Ω φ c t₀ z_low z_high u ↔
       ∀ t ≥ t₀, ∀ x ∈ closure (cylDomain Ω),
         φ (axialCoord x + c * t + z_low) ≤ u t x ∧ u t x ≤ φ (axialCoord x + c * t + z_high) := by
   rw [IsTrappedBetweenShiftedWaves]
+
 /-- Unfolding equivalence for `IsAsymptoticallyTrappedBetweenWaves`. -/
 @[grind =] theorem isAsymptoticallyTrappedBetweenWaves_iff :
     IsAsymptoticallyTrappedBetweenWaves Ω φ c t₀ z_low z_high q_low q_high u ↔
@@ -364,6 +388,7 @@ def HasLocalizedCylDrift (Ω : Set (EuclideanSpace ℝ (Fin (n - 1))))
     (k : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (x₀ : ℝ) : Prop :=
   0 < x₀ ∧ ContDiff ℝ 1 k ∧
   ∀ x ∈ closure (cylDomain Ω), (axialCoord x < -x₀ ∨ 0 < axialCoord x) → k x = 0
+
 /-- Unfolding equivalence for `HasLocalizedCylDrift`. -/
 @[grind =] theorem hasLocalizedCylDrift_iff {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
     {k : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {x₀ : ℝ} :
@@ -388,6 +413,7 @@ def IsWeakMixedCylCriticalPoint (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (R
     ∫ x in cylSlab Ω R a, (inner ℝ (G x) (gradient φ x) - f (w x) * φ x) * Real.exp (-H x) = 0) ∧
   Tendsto (fun h : ℝ ↦ h⁻¹ * ∫ x in cylSlab Ω R (R + h), w x ^ 2) (𝓝[>] 0) (𝓝 0) ∧
   Tendsto (fun h : ℝ ↦ h⁻¹ * ∫ x in cylSlab Ω (a - h) a, (w x - 1) ^ 2) (𝓝[>] 0) (𝓝 0)
+
 /-- Unfolding equivalence for `IsWeakMixedCylCriticalPoint`. -/
 @[grind =] theorem isWeakMixedCylCriticalPoint_iff
     {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {R a : ℝ}
@@ -420,6 +446,7 @@ def IsClassicalSlabStationarySeq (Ω : Set (EuclideanSpace ℝ (Fin (n - 1))))
     (∀ x ∈ closure (cylSlab Ω (R_seq m) a), w_seq m x ∈ Icc 0 1) ∧
     (∀ x ∈ closure (cylDomain Ω), axialCoord x = a → w_seq m x = 1) ∧
     IsStationaryCylSol Ω (Ioo (R_seq m) a) k f (w_seq m)
+
 /-- Unfolding equivalence for `IsClassicalSlabStationarySeq`. -/
 @[grind =] theorem isClassicalSlabStationarySeq_iff
     {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))}
@@ -467,12 +494,14 @@ theorem isEntireCylSubsol_of_isEntireCylSol (hu : IsEntireCylSol Ω k f u) :
   obtain ⟨hcont, hdt, hc1, hc2, hpde, hbc⟩ := isEntireCylSol_iff.mp hu
   exact isEntireCylSubsol_iff.mpr ⟨hcont, hdt, hc1, hc2, fun t x hx ↦ (hpde t x hx).le,
     fun t x hx ν' hν' ↦ (hbc t x hx ν' hν').symm.le⟩
+
 /-- Every classical entire cylindrical solution is an entire cylindrical supersolution. -/
 theorem isEntireCylSupersol_of_isEntireCylSol (hu : IsEntireCylSol Ω k f u) :
     IsEntireCylSupersol Ω k f u := by
   obtain ⟨hcont, hdt, hc1, hc2, hpde, hbc⟩ := isEntireCylSol_iff.mp hu
   exact isEntireCylSupersol_iff.mpr ⟨hcont, hdt, hc1, hc2, fun t x hx ↦ (hpde t x hx).ge,
     fun t x hx ν' hν' ↦ (hbc t x hx ν' hν').le⟩
+
 /-- Every entire cylindrical subsolution with `u ≤ 1` satisfies `IsPositiveLocusCylSubsol`. -/
 theorem IsEntireCylSubsol.isPositiveLocusCylSubsol (hv : IsEntireCylSubsol Ω k f u)
     (hle1 : ∀ t : ℝ, ∀ x ∈ closure (cylDomain Ω), u t x ≤ 1) :
@@ -480,6 +509,7 @@ theorem IsEntireCylSubsol.isPositiveLocusCylSubsol (hv : IsEntireCylSubsol Ω k 
   obtain ⟨hcont, hdt, hc1, hc2, hpde, hbc⟩ := isEntireCylSubsol_iff.mp hv
   exact isPositiveLocusCylSubsol_iff.mpr
     ⟨hcont, hdt, hc1, hc2, hle1, fun t x hx _ ↦ hpde t x hx, fun t x hx _ ↦ hbc t x hx⟩
+
 /-- Every entire cylindrical supersolution with `0 ≤ u` satisfies `IsSubUnitLocusCylSupersol`. -/
 theorem IsEntireCylSupersol.isSubUnitLocusCylSupersol (hv : IsEntireCylSupersol Ω k f u)
     (hge0 : ∀ t : ℝ, ∀ x ∈ closure (cylDomain Ω), 0 ≤ u t x) :
@@ -498,12 +528,14 @@ theorem asymptoticallyDominatedByWave_of_radiatesFromWaveAtBot
   asymptoticallyDominatedByWave_iff.mpr fun ε hε ↦
     let ⟨T_ε, hT⟩ := radiatesFromWaveAtBot_iff.mp hu ε hε
     ⟨T_ε, fun t ht x hx ↦ by linarith [(abs_lt.mp (hT t ht x hx)).2]⟩
+
 /-- Backward radiation from `(φ, c)` implies asymptotic dominance of `(φ, c)` as `t → -∞`. -/
 theorem asymptoticallyDominatesWave_of_radiatesFromWaveAtBot
     (hu : RadiatesFromWaveAtBot Ω φ c u) : AsymptoticallyDominatesWave Ω φ c u :=
   asymptoticallyDominatesWave_iff.mpr fun ε hε ↦
     let ⟨T_ε, hT⟩ := radiatesFromWaveAtBot_iff.mp hu ε hε
     ⟨T_ε, fun t ht x hx ↦ by linarith [(abs_lt.mp (hT t ht x hx)).1]⟩
+
 /-- Zero-defect wave trapping implies `IsAsymptoticallyTrappedBetweenWaves` with zero defects. -/
 theorem isAsymptoticallyTrappedBetweenWaves_zero
     (htrap : IsTrappedBetweenShiftedWaves Ω φ c t₀ z_low z_high u) :

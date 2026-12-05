@@ -180,6 +180,7 @@ instance instProd : DeltaRing p (A × B) where
     · rw [Prod.snd_add, delta_add]
       exact congrArg (delta p x.2 + delta p y.2 - ·) hc₂.symm
   delta_mul' x y := Prod.ext (by simp [delta_mul]) (by simp [delta_mul])
+
 /-- First coordinate of `DeltaRing.delta p` on a binary product `A × B`. -/
 @[simp, grind =]
 theorem delta_prod_fst (x : A × B) : (delta p x).1 = delta p x.1 := rfl
@@ -429,6 +430,7 @@ section RatAPI
 variable {p : ℕ} [Fact p.Prime]
 /-- Explicit formula `δ(q) = (q - q ^ p) / p` for the canonical `δ`-ring structure on `ℚ`. -/
 theorem delta_rat_def (q : ℚ) : delta p q = (q - q ^ p) / (p : ℚ) := rfl
+
 /-- The Frobenius lift of the canonical `δ`-ring structure on `ℚ` is the identity. -/
 @[grind =]
 theorem frobeniusLift_rat : frobeniusLift p = RingHom.id ℚ :=

@@ -15,36 +15,37 @@ public import PaperLib.NumberTheory.EulerSystems.Kato.ModularCurveEtaleRealizati
 public import TauCeti.AlgebraicGeometry.EllipticCurve.TateCurve.JInvariant
 
 /-!
-# Formal Completion of `X₁(L)` Along the Cusps over `ℤ[1/L, ζ_L]`
+# Formal Cusp Branch Algebras and Punctured Tate Disc Splitting over `ℤ[1/L, ζ_L]`
 
-For an integer `L ≥ 4` with cyclotomic base `D := CycloBase L = ℤ[1/L, ζ_L]` and coordinate ring
-at infinity `Y1InfRingCyclo L h4 := integralClosure D[X] (Y1FunctionField (CycloField L) L)`
-(`X ↦ j⁻¹`), this file constructs the formal cusp completion isomorphism
+This file develops the formal power-series branch algebras and punctured Tate disc splitting
+used in the formal completion of `X₁(L)` along the cusps over the cyclotomic base
+`D := CycloBase L = ℤ[1/L, ζ_L]`.
 
-```
-D⟦X⟧ ⊗[D[X]] Y1InfRingCyclo L h4 ≃ₐ[D⟦X⟧] (c : CuspIndex L) → TateBranchSeries D (cuspWidth c),
-```
-
-where `TateBranchSeries A m` is `A⟦v⟧` endowed with the `A⟦t⟧`-algebra structure
-`t ↦ TauCeti.tateReciprocalJ(v^m)` (`tateRecJPowerSeries A m`).
+For a commutative ring `A` and `m ≠ 0`, `TateBranchSeries A m` is `A⟦v⟧` endowed with the
+`A⟦t⟧`-algebra structure `t ↦ TauCeti.tateReciprocalJ(v^m)` (`tateRecJPowerSeries A m`).
+Over the punctured Tate disc `TatePuncturedDisc D L`, we establish the Vandermonde Kummer
+splitting of each cusp branch and of the product over all cusps `c : CuspIndex L`.
 
 ## Main definitions and results
 
+* `mem_powerSeries_of_isIntegral_powerSeriesLoc`: over any integral domain `A`, `A⟦X⟧` is
+  integrally closed in `PowerSeriesLoc A = A⟦X⟧[1/X]`.
 * `tateRecJPowerSeries`, `tateRecJEquiv`, `tateRecJSubstAlgHom`: the reciprocal `j`-invariant
   power-series embedding `A⟦t⟧ →ₐ[A] A⟦v⟧`, factoring as the `A`-algebra automorphism
   `t ↦ tateReciprocalJ(q)` followed by `q ↦ v^m`.
 * `TateBranchSeries`, `tateBranchBasis`, `tateBranchBaseChangeEquiv`: `A⟦v⟧` as a free
   `A⟦t⟧`-module of rank `m` with basis `{1, v, …, v^{m - 1}}`, stable under arbitrary base change
   `A →+* B`.
-* `TatePuncturedDisc`: `PowerSeriesLoc A = A⟦u⟧[1/u]` as an `A⟦t⟧`-algebra via
-  `t ↦ (tateCurveOverLoc A L).j⁻¹`, with Vandermonde Kummer splitting
+* `TatePuncturedDisc`, `TatePuncturedDisc.isLocalization_away_t`: `PowerSeriesLoc A = A⟦u⟧[1/u]`
+  as an `A⟦t⟧`-algebra via `t ↦ algebraMap (tateRecJPowerSeries A L)`, shown to be the
+  localization of `TateBranchSeries A L` away from the image of `PowerSeries.X`.
+* `cuspBranchToDiscHom`, `tateBranchTensorDiscEquiv`: Vandermonde Kummer splitting at each cusp
+  `c : CuspIndex L`, giving
   `TatePuncturedDisc D L ⊗[D⟦X⟧] TateBranchSeries D (cuspWidth c) ≃ₐ (Fin (cuspWidth c) → …)`.
-* `tateCuspHomCyclo`, `y1InfRingCycloCuspHom`: extension of the `v_c`-expansion homomorphism at
-  each cusp `c : CuspIndex L` to `Y1InfRingCyclo L h4 →ₐ[D[X]] TateBranchSeries D (cuspWidth c)`.
-* `y1InfRingCycloTensorPowerSeriesEquiv`: the formal cusp completion isomorphism
-  `D⟦X⟧ ⊗[D[X]] Y1InfRingCyclo L h4 ≃ₐ[D⟦X⟧] (c : CuspIndex L) → TateBranchSeries D (cuspWidth c)`.
-
-All results are proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
+* `cuspOrbitEquiv`, `cuspProductTensorDiscEquiv`: orbit decomposition and product splitting
+  `TatePuncturedDisc D L ⊗[D⟦X⟧] ((c : CuspIndex L) → TateBranchSeries D (cuspWidth c))`
+  as a `TatePuncturedDisc D L`-algebra isomorphic to
+  `SignedExactOrderPair L → TatePuncturedDisc D L`.
 
 ## References
 
@@ -296,15 +297,25 @@ namespace TateBranchSeries
 variable {A : Type*} [CommRing A] {m : ℕ} [NeZero m]
 
 instance : Zero (TateBranchSeries A m) := ⟨⟨0⟩⟩
+
 instance : One (TateBranchSeries A m) := ⟨⟨1⟩⟩
+
 instance : Add (TateBranchSeries A m) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (TateBranchSeries A m) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (TateBranchSeries A m) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : Mul (TateBranchSeries A m) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 instance : NatCast (TateBranchSeries A m) := ⟨fun n ↦ ⟨n⟩⟩
+
 instance : IntCast (TateBranchSeries A m) := ⟨fun n ↦ ⟨n⟩⟩
+
 instance : Pow (TateBranchSeries A m) ℕ := ⟨fun x n ↦ ⟨x.val ^ n⟩⟩
+
 instance : SMul ℕ (TateBranchSeries A m) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (TateBranchSeries A m) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
 
 instance : CommRing (TateBranchSeries A m) :=
@@ -323,10 +334,15 @@ def toPowerSeriesEquiv (A : Type*) [CommRing A] (m : ℕ) [NeZero m] :
   map_add' _ _ := rfl
 
 @[simp] theorem val_zero : (0 : TateBranchSeries A m).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : TateBranchSeries A m).val = 1 := rfl
+
 @[simp] theorem val_add (x y : TateBranchSeries A m) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_sub (x y : TateBranchSeries A m) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_mul (x y : TateBranchSeries A m) : (x * y).val = x.val * y.val := rfl
+
 @[simp] theorem val_pow (x : TateBranchSeries A m) (n : ℕ) : (x ^ n).val = x.val ^ n := rfl
 
 /-- Canonical `A⟦X⟧`-algebra structure sending `t ↦ tateRecJPowerSeries A m`. -/
@@ -651,15 +667,25 @@ namespace TatePuncturedDisc
 variable {A : Type*} [CommRing A] {L : ℕ} [NeZero L]
 
 instance : Zero (TatePuncturedDisc A L) := ⟨⟨0⟩⟩
+
 instance : One (TatePuncturedDisc A L) := ⟨⟨1⟩⟩
+
 instance : Add (TatePuncturedDisc A L) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (TatePuncturedDisc A L) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (TatePuncturedDisc A L) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : Mul (TatePuncturedDisc A L) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 instance : NatCast (TatePuncturedDisc A L) := ⟨fun n ↦ ⟨n⟩⟩
+
 instance : IntCast (TatePuncturedDisc A L) := ⟨fun n ↦ ⟨n⟩⟩
+
 instance : Pow (TatePuncturedDisc A L) ℕ := ⟨fun x n ↦ ⟨x.val ^ n⟩⟩
+
 instance : SMul ℕ (TatePuncturedDisc A L) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (TatePuncturedDisc A L) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
 
 instance : CommRing (TatePuncturedDisc A L) :=

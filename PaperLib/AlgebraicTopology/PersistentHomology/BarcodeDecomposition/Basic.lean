@@ -233,12 +233,15 @@ variable [Ring k] (V : Diagram R (ModuleCat.{w} k))
 /-- Lower image subspace `im⁻_t(C) := ⨆_{s ∈ C, s ≤ t} im V(s ≤ t)` in `V.obj t`. -/
 noncomputable def imBelowMinus (C : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   ⨆ (s : R) (hs : s ∈ C ∧ s ≤ t), LinearMap.range (V.map (homOfLE hs.2)).hom
+
 /-- Upper image subspace `im⁺_t(C) := ⨅_{s ∉ C, s ≤ t} im V(s ≤ t)` in `V.obj t`. -/
 noncomputable def imBelowPlus (C : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   ⨅ (s : R) (hs : s ∉ C ∧ s ≤ t), LinearMap.range (V.map (homOfLE hs.2)).hom
+
 /-- Lower kernel subspace `ker⁻_t(D) := ⨆_{u ∈ D, t ≤ u} ker V(t ≤ u)` in `V.obj t`. -/
 noncomputable def kerAboveMinus (D : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   ⨆ (u : R) (hu : u ∈ D ∧ t ≤ u), LinearMap.ker (V.map (homOfLE hu.2)).hom
+
 /-- Upper kernel subspace `ker⁺_t(D) := ⨅_{u ∉ D, t ≤ u} ker V(t ≤ u)` in `V.obj t`. -/
 noncomputable def kerAbovePlus (D : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   ⨅ (u : R) (hu : u ∉ D ∧ t ≤ u), LinearMap.ker (V.map (homOfLE hu.2)).hom
@@ -246,12 +249,15 @@ noncomputable def kerAbovePlus (D : LowerSet R) (t : R) : Submodule k (V.obj t) 
 /-- Definitional unfolding of `imBelowMinus`. -/
 lemma imBelowMinus_def (C : LowerSet R) (t : R) : imBelowMinus V C t =
     ⨆ (s : R) (hs : s ∈ C ∧ s ≤ t), LinearMap.range (V.map (homOfLE hs.2)).hom := rfl
+
 /-- Definitional unfolding of `imBelowPlus`. -/
 lemma imBelowPlus_def (C : LowerSet R) (t : R) : imBelowPlus V C t =
     ⨅ (s : R) (hs : s ∉ C ∧ s ≤ t), LinearMap.range (V.map (homOfLE hs.2)).hom := rfl
+
 /-- Definitional unfolding of `kerAboveMinus`. -/
 lemma kerAboveMinus_def (D : LowerSet R) (t : R) : kerAboveMinus V D t =
     ⨆ (u : R) (hu : u ∈ D ∧ t ≤ u), LinearMap.ker (V.map (homOfLE hu.2)).hom := rfl
+
 /-- Definitional unfolding of `kerAbovePlus`. -/
 lemma kerAbovePlus_def (D : LowerSet R) (t : R) : kerAbovePlus V D t =
     ⨅ (u : R) (hu : u ∉ D ∧ t ≤ u), LinearMap.ker (V.map (homOfLE hu.2)).hom := rfl
@@ -286,6 +292,7 @@ theorem imBelowMinus_le_imBelowPlus (C : LowerSet R) (t : R) :
     imBelowMinus V C t ≤ imBelowPlus V C t :=
   iSup₂_le fun _ hs₁ ↦ le_iInf₂ fun _ hs₂ ↦
     range_map_mono V (le_of_not_gt fun hgt ↦ hs₂.1 (C.lower hgt.le hs₁.1)) hs₂.2
+
 /-- For every cut `D` and parameter `t`, `kerAboveMinus V D t ≤ kerAbovePlus V D t`. -/
 theorem kerAboveMinus_le_kerAbovePlus (D : LowerSet R) (t : R) :
     kerAboveMinus V D t ≤ kerAbovePlus V D t :=
@@ -321,16 +328,19 @@ theorem imBelowMinus_mono {C₁ C₂ : LowerSet R} (hC : C₁ ≤ C₂) (t : R) 
     imBelowMinus V C₁ t ≤ imBelowMinus V C₂ t :=
   iSup₂_le fun s hs ↦ le_iSup₂ (f := fun s (hs : s ∈ C₂ ∧ s ≤ t) ↦
     LinearMap.range (V.map (homOfLE hs.2)).hom) s ⟨hC hs.1, hs.2⟩
+
 /-- Monotonicity of `imBelowPlus` in `C`. -/
 theorem imBelowPlus_mono {C₁ C₂ : LowerSet R} (hC : C₁ ≤ C₂) (t : R) :
     imBelowPlus V C₁ t ≤ imBelowPlus V C₂ t :=
   le_iInf₂ fun s hs ↦ iInf₂_le (f := fun s (hs : s ∉ C₁ ∧ s ≤ t) ↦
     LinearMap.range (V.map (homOfLE hs.2)).hom) s ⟨fun hs₁ ↦ hs.1 (hC hs₁), hs.2⟩
+
 /-- Monotonicity of `kerAboveMinus` in `D`. -/
 theorem kerAboveMinus_mono {D₁ D₂ : LowerSet R} (hD : D₁ ≤ D₂) (t : R) :
     kerAboveMinus V D₁ t ≤ kerAboveMinus V D₂ t :=
   iSup₂_le fun u hu ↦ le_iSup₂ (f := fun u (hu : u ∈ D₂ ∧ t ≤ u) ↦
     LinearMap.ker (V.map (homOfLE hu.2)).hom) u ⟨hD hu.1, hu.2⟩
+
 /-- Monotonicity of `kerAbovePlus` in `D`. -/
 theorem kerAbovePlus_mono {D₁ D₂ : LowerSet R} (hD : D₁ ≤ D₂) (t : R) :
     kerAbovePlus V D₁ t ≤ kerAbovePlus V D₂ t :=
@@ -338,11 +348,14 @@ theorem kerAbovePlus_mono {D₁ D₂ : LowerSet R} (hD : D₁ ≤ D₂) (t : R) 
     LinearMap.ker (V.map (homOfLE hu.2)).hom) u ⟨fun hu₁ ↦ hu.1 (hD hu₁), hu.2⟩
 
 @[simp] lemma imBelowMinus_bot (t : R) : imBelowMinus V ⊥ t = ⊥ := by simp [imBelowMinus_def]
+
 @[simp] lemma imBelowPlus_Iio (t : R) : imBelowPlus V (LowerSet.Iio t) t = ⊤ := by
   refine eq_top_iff.mpr (le_iInf₂ fun s hs ↦ ?_)
   obtain rfl : s = t := le_antisymm hs.2 (le_of_not_gt (by simpa using hs.1))
   rw [range_map_refl_eq_top]
+
 @[simp] lemma kerAbovePlus_top (t : R) : kerAbovePlus V ⊤ t = ⊤ := by simp [kerAbovePlus_def]
+
 @[simp] lemma kerAboveMinus_Iic (t : R) : kerAboveMinus V (LowerSet.Iic t) t = ⊥ := by
   refine eq_bot_iff.mpr (iSup₂_le fun u hu ↦ ?_)
   obtain rfl : u = t := le_antisymm (by simpa using hu.1) hu.2; rw [ker_map_refl_eq_bot]
@@ -350,20 +363,25 @@ theorem kerAbovePlus_mono {D₁ D₂ : LowerSet R} (hD : D₁ ≤ D₂) (t : R) 
 /-- Upper subquotient numerator `imBelowPlus V C t ⊓ kerAbovePlus V D t`. -/
 noncomputable def cutNum (C D : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   imBelowPlus V C t ⊓ kerAbovePlus V D t
+
 /-- Lower subquotient denominator
 `(imBelowMinus V C t ⊓ kerAbovePlus V D t) ⊔ (imBelowPlus V C t ⊓ kerAboveMinus V D t)`. -/
 noncomputable def cutDen (C D : LowerSet R) (t : R) : Submodule k (V.obj t) :=
   (imBelowMinus V C t ⊓ kerAbovePlus V D t) ⊔ (imBelowPlus V C t ⊓ kerAboveMinus V D t)
+
 /-- Definitional unfolding of `cutNum`. -/
 lemma cutNum_def (C D : LowerSet R) (t : R) :
     cutNum V C D t = imBelowPlus V C t ⊓ kerAbovePlus V D t := rfl
+
 /-- Definitional unfolding of `cutDen`. -/
 lemma cutDen_def (C D : LowerSet R) (t : R) : cutDen V C D t =
     (imBelowMinus V C t ⊓ kerAbovePlus V D t) ⊔ (imBelowPlus V C t ⊓ kerAboveMinus V D t) := rfl
+
 /-- The denominator submodule `cutDen` is contained in the numerator `cutNum`. -/
 theorem cutDen_le_cutNum (C D : LowerSet R) (t : R) : cutDen V C D t ≤ cutNum V C D t :=
   sup_le (inf_le_inf_right _ (imBelowMinus_le_imBelowPlus V C t))
     (inf_le_inf_left _ (kerAboveMinus_le_kerAbovePlus V D t))
+
 /-- The canonical Crawley–Boevey cut subquotient at `t` associated with cuts `C, D : LowerSet R`. -/
 abbrev cutSubquotient (C D : LowerSet R) (t : R) : Type _ :=
   ↥(cutNum V C D t) ⧸ (cutDen V C D t).comap (cutNum V C D t).subtype
@@ -536,6 +554,7 @@ lemma exists_mem_compl_inter_of_lt {C D : LowerSet R} (hCD : C < D) :
 noncomputable def cutMultiplicity (C D : LowerSet R) : ℕ := by
   classical exact if h : C < D then
     Module.finrank k (cutSubquotient V C D (exists_mem_compl_inter_of_lt h).choose) else 0
+
 /-- Definitional unfolding of `cutMultiplicity`. -/
 lemma cutMultiplicity_def (C D : LowerSet R) : cutMultiplicity V C D =
     if h : C < D then
@@ -556,12 +575,14 @@ theorem cutMultiplicity_eq_finrank [IsPointwiseFiniteDimensional V] {C D : Lower
 /-- Lower cut `{x : R | ∀ y ∈ J, x < y}` associated with an interval `J : Set R`. -/
 def intervalLowerCut (J : Set R) : LowerSet R where
   carrier := {x : R | ∀ y ∈ J, x < y}; lower' _ _ hle hx y hy := lt_of_le_of_lt hle (hx y hy)
+
 /-- Upper cut `{x : R | ∃ y ∈ J, x ≤ y}` associated with an interval `J : Set R`. -/
 def intervalUpperCut (J : Set R) : LowerSet R where
   carrier := {x : R | ∃ y ∈ J, x ≤ y}; lower' _ _ hle := fun ⟨y, hy, hxy⟩ ↦ ⟨y, hy, hle.trans hxy⟩
 
 @[simp] lemma mem_intervalLowerCut_iff {J : Set R} {x : R} :
     x ∈ intervalLowerCut J ↔ ∀ y ∈ J, x < y := Iff.rfl
+
 @[simp] lemma mem_intervalUpperCut_iff {J : Set R} {x : R} :
     x ∈ intervalUpperCut J ↔ ∃ y ∈ J, x ≤ y := Iff.rfl
 
@@ -603,9 +624,11 @@ theorem eq_intervalLowerCut_and_intervalUpperCut_of_compl_inter_eq {C D : LowerS
 /-- The canonical multiplicity of an interval `J : Set R` in a persistence module `V`. -/
 noncomputable def intervalMultiplicity (J : Set R) : ℕ :=
   cutMultiplicity V (intervalLowerCut J) (intervalUpperCut J)
+
 /-- Definitional unfolding of `intervalMultiplicity`. -/
 lemma intervalMultiplicity_def (J : Set R) :
     intervalMultiplicity V J = cutMultiplicity V (intervalLowerCut J) (intervalUpperCut J) := rfl
+
 /-- For nonempty order-convex `J` and `t ∈ J`, `intervalMultiplicity V J` is the subquotient
 dimension at `t`. -/
 theorem intervalMultiplicity_eq_finrank [IsPointwiseFiniteDimensional V] {J : Set R}

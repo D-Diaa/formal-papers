@@ -256,15 +256,19 @@ theorem continuous [IsTopologicalGroup K] (f : CompactBruhatSpace K) : Continuou
   f.isBruhatSmooth.continuous
 
 instance : Zero (CompactBruhatSpace K) := ⟨⟨0, TopologicalGroup.isBruhatSmooth_zero K⟩⟩
+
 instance : IsZeroApply (CompactBruhatSpace K) where
 
 instance : Add (CompactBruhatSpace K) := ⟨fun f g ↦ ⟨f + g, f.isBruhatSmooth.add g.isBruhatSmooth⟩⟩
+
 instance : IsAddApply (CompactBruhatSpace K) where
 
 instance : Neg (CompactBruhatSpace K) := ⟨fun f ↦ ⟨-f, f.isBruhatSmooth.neg⟩⟩
+
 instance : IsNegApply (CompactBruhatSpace K) where
 
 instance : Sub (CompactBruhatSpace K) := ⟨fun f g ↦ ⟨f - g, f.isBruhatSmooth.sub g.isBruhatSmooth⟩⟩
+
 instance : IsSubApply (CompactBruhatSpace K) where
 
 /-- Scalar multiplication on `CompactBruhatSpace K`. -/
@@ -297,7 +301,9 @@ instance instIsScalarTower {R S : Type*} [Semiring R] [Semiring S] [Module R ℂ
     IsScalarTower R S (CompactBruhatSpace K) := FunLike.isScalarTower
 
 @[simp] theorem coe_zero (x : K) : ((0 : CompactBruhatSpace K) : K → ℂ) x = 0 := rfl
+
 @[simp] theorem coe_add (f g : CompactBruhatSpace K) (x : K) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : CompactBruhatSpace K) (x : K) : (c • f) x = c * f x := rfl
 
 end Algebraic

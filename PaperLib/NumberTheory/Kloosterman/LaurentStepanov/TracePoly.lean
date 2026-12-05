@@ -84,6 +84,7 @@ theorem map_shiftedKloostermanTracePoly {S : Type*} [CommSemiring S] (φ : R →
     (a b : R) : (shiftedKloostermanTracePoly p d a b).map φ =
       shiftedKloostermanTracePoly p d (φ a) (φ b) := by
   simp [shiftedKloostermanTracePoly_def, map_kloostermanTracePoly]
+
 private lemma natDegree_C_mul_X_sq_add_C_le (a b : R) : (C a * X ^ 2 + C b).natDegree ≤ 2 :=
   (natDegree_add_le _ _).trans (max_le
     ((natDegree_C_mul_le a (X ^ 2)).trans (natDegree_X_pow_le 2)) (by rw [natDegree_C]; omega))

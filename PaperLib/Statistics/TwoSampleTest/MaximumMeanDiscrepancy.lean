@@ -176,12 +176,16 @@ variable {X : Type*} [MeasurableSpace X] {k : X → X → ℝ}
 /-- A measure `μ` on `X` is *mean-embeddable* when `hk.kolmogorovFeature` is `μ`-integrable. -/
 def IsMeanEmbeddable (hk : Matrix.PosSemidef k) (μ : Measure X) : Prop :=
   Integrable hk.kolmogorovFeature μ
+
 theorem isMeanEmbeddable_def (hk : Matrix.PosSemidef k) (μ : Measure X) :
     hk.IsMeanEmbeddable μ = Integrable hk.kolmogorovFeature μ := by rfl
+
 @[simp, grind =] theorem isMeanEmbeddable_iff (hk : Matrix.PosSemidef k) {μ : Measure X} :
     hk.IsMeanEmbeddable μ ↔ Integrable hk.kolmogorovFeature μ := by rfl
+
 theorem isMeanEmbeddable_dirac [MeasurableSingletonClass X] (hk : Matrix.PosSemidef k) (x : X) :
     hk.IsMeanEmbeddable (Measure.dirac x) := integrable_dirac (by simp)
+
 theorem isMeanEmbeddable_empiricalMeasureOfFintype {ι : Type*} [Fintype ι] [Nonempty ι]
     [MeasurableSingletonClass X] (hk : Matrix.PosSemidef k) (x : ι → X) :
     hk.IsMeanEmbeddable (empiricalMeasureOfFintype x : Measure X) := by
@@ -246,25 +250,33 @@ def IsCharacteristicKernel (hk : Matrix.PosSemidef k) : Prop :=
 
 theorem mmdSq_def (hk : Matrix.PosSemidef k) (μ ν : Measure X) :
     hk.mmdSq μ ν = ‖hk.kernelMeanEmbedding μ - hk.kernelMeanEmbedding ν‖ ^ 2 := by rfl
+
 theorem eMmd_def (hk : Matrix.PosSemidef k) (μ ν : Measure X) :
     hk.eMmd μ ν = by
       classical exact if hk.IsMeanEmbeddable μ ∧ hk.IsMeanEmbeddable ν then
         ENNReal.ofReal (mmd hk μ ν) else ⊤ := by rfl
+
 theorem isCharacteristicKernel_def (hk : Matrix.PosSemidef k) :
     hk.IsCharacteristicKernel = ∀ ⦃μ ν : Measure X⦄ [IsProbabilityMeasure μ]
       [IsProbabilityMeasure ν], hk.IsMeanEmbeddable μ → hk.IsMeanEmbeddable ν →
         mmd hk μ ν = 0 → μ = ν := by rfl
+
 @[simp, grind =] theorem isCharacteristicKernel_iff (hk : Matrix.PosSemidef k) :
     hk.IsCharacteristicKernel ↔ ∀ ⦃μ ν : Measure X⦄ [IsProbabilityMeasure μ]
       [IsProbabilityMeasure ν], hk.IsMeanEmbeddable μ → hk.IsMeanEmbeddable ν →
         mmd hk μ ν = 0 → μ = ν := by rfl
+
 theorem mmdSq_eq_sq (hk : Matrix.PosSemidef k) (μ ν : Measure X) :
     hk.mmdSq μ ν = mmd hk μ ν ^ 2 := by rw [mmdSq_def, mmd_def]
+
 theorem mmdSq_nonneg (hk : Matrix.PosSemidef k) (μ ν : Measure X) : 0 ≤ hk.mmdSq μ ν := sq_nonneg _
+
 theorem mmd_eq_sqrt_mmdSq (hk : Matrix.PosSemidef k) (μ ν : Measure X) :
     mmd hk μ ν = √(hk.mmdSq μ ν) := by rw [mmdSq_eq_sq, Real.sqrt_sq (mmd_nonneg hk μ ν)]
+
 @[simp] theorem mmdSq_self (hk : Matrix.PosSemidef k) (μ : Measure X) : hk.mmdSq μ μ = 0 := by
   simp [mmdSq]
+
 theorem mmdSq_comm (hk : Matrix.PosSemidef k) (μ ν : Measure X) : hk.mmdSq μ ν = hk.mmdSq ν μ := by
   rw [mmdSq_eq_sq, mmdSq_eq_sq, mmd_comm hk]
 
@@ -277,15 +289,19 @@ theorem abs_mmd_sub_mmd_le (hk : Matrix.PosSemidef k) (μ ν ρ : Measure X) :
 theorem mmd_eq_zero_iff (hk : Matrix.PosSemidef k) {μ ν : Measure X} :
     mmd hk μ ν = 0 ↔ hk.kernelMeanEmbedding μ = hk.kernelMeanEmbedding ν := by
   rw [mmd_def]; exact norm_sub_eq_zero_iff
+
 theorem mmdSq_eq_zero_iff (hk : Matrix.PosSemidef k) {μ ν : Measure X} :
     hk.mmdSq μ ν = 0 ↔ mmd hk μ ν = 0 := by rw [mmdSq_eq_sq, sq_eq_zero_iff]
+
 theorem eMmd_of_isMeanEmbeddable (hk : Matrix.PosSemidef k) {μ ν : Measure X}
     (hμ : hk.IsMeanEmbeddable μ) (hν : hk.IsMeanEmbeddable ν) :
     hk.eMmd μ ν = ENNReal.ofReal (mmd hk μ ν) := by
   classical rw [eMmd_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hμ, hν⟩ h]
+
 theorem eMmd_of_not_left (hk : Matrix.PosSemidef k) {μ ν : Measure X}
     (hμ : ¬ hk.IsMeanEmbeddable μ) : hk.eMmd μ ν = ⊤ := by
   classical rw [eMmd_def, ite_eq_right_iff.mpr fun h ↦ absurd h.1 hμ]
+
 theorem eMmd_of_not_right (hk : Matrix.PosSemidef k) {μ ν : Measure X}
     (hν : ¬ hk.IsMeanEmbeddable ν) : hk.eMmd μ ν = ⊤ := by
   classical rw [eMmd_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2 hν]
@@ -654,13 +670,18 @@ def gaussianRbfKernel (σ : ℝ) (x y : E) : ℝ := Real.exp (-‖x - y‖ ^ 2 /
 
 theorem gaussianRbfKernel_def (σ : ℝ) :
     gaussianRbfKernel (E := E) σ = fun x y ↦ Real.exp (-‖x - y‖ ^ 2 / (2 * σ ^ 2)) := by rfl
+
 @[grind =] theorem gaussianRbfKernel_apply (σ : ℝ) (x y : E) :
     gaussianRbfKernel σ x y = Real.exp (-‖x - y‖ ^ 2 / (2 * σ ^ 2)) := by rfl
+
 @[simp] theorem gaussianRbfKernel_self (σ : ℝ) (x : E) : gaussianRbfKernel σ x x = 1 := by
   simp [gaussianRbfKernel]
+
 theorem gaussianRbfKernel_comm (σ : ℝ) (x y : E) :
     gaussianRbfKernel σ x y = gaussianRbfKernel σ y x := by simp [gaussianRbfKernel, norm_sub_rev]
+
 theorem gaussianRbfKernel_pos (σ : ℝ) (x y : E) : 0 < gaussianRbfKernel σ x y := Real.exp_pos _
+
 theorem gaussianRbfKernel_le_one (σ : ℝ) (x y : E) : gaussianRbfKernel σ x y ≤ 1 :=
   (gaussianRbfKernel_apply σ x y).symm ▸ Real.exp_le_one_iff.mpr
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by positivity))

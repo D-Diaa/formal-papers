@@ -198,11 +198,16 @@ namespace IsSectorialOfAngle
 variable {A : X →ₗ.[ℂ] X} {ω : ℝ}
 
 lemma nonneg (hA : A.IsSectorialOfAngle ω) : 0 ≤ ω := hA.1
+
 lemma lt_pi (hA : A.IsSectorialOfAngle ω) : ω < Real.pi := hA.2.1
+
 lemma isClosed (hA : A.IsSectorialOfAngle ω) : A.IsClosed := hA.2.2.1
+
 lemma dense_domain (hA : A.IsSectorialOfAngle ω) : Dense (A.domain : Set X) := hA.2.2.2.1
+
 lemma spectrum_subset (hA : A.IsSectorialOfAngle ω) : A.spectrum ⊆ Complex.closedSector ω :=
   hA.2.2.2.2.1
+
 lemma isClosed_ker (hA : A.IsSectorialOfAngle ω) : _root_.IsClosed (A.ker : Set X) :=
   hA.isClosed.isClosed_ker
 

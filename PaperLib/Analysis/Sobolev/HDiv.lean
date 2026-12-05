@@ -69,6 +69,7 @@ private lemma l2_real_inner_eq_setIntegral {mu : Measure E} {Ω : Opens E}
     (f g : Lp ℝ 2 (mu.restrict (Ω : Set E))) : ⟪f, g⟫_ℝ = ∫ x in (Ω : Set E), f x * g x ∂mu := by
   rw [L2.inner_def]
   exact integral_congr_ae (.of_forall fun _ ↦ by simp [RCLike.inner_apply, mul_comm])
+
 private lemma l2_vec_inner_eq_setIntegral [InnerProductSpace ℝ E] {mu : Measure E} {Ω : Opens E}
     (F G : Lp E 2 (mu.restrict (Ω : Set E))) :
     ⟪F, G⟫_ℝ = ∫ x in (Ω : Set E), ⟪F x, G x⟫_ℝ ∂mu := by rw [L2.inner_def]
@@ -105,6 +106,7 @@ def hDivTestPairingL (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) (φ :
   ((innerSL ℝ (E := Lp ℝ 2 (mu.restrict (Ω : Set E)))).flip
     (W1p.value (W1p.ofTestFunctionₗ mu Ω 2 φ))).comp
       (WithLp.sndL 2 ℝ (Lp E 2 (mu.restrict (Ω : Set E))) (Lp ℝ 2 (mu.restrict (Ω : Set E))))
+
 @[simp, grind =] theorem hDivTestPairingL_apply (φ : 𝓓(Ω, ℝ)) (z : HDivJet mu Ω) :
     hDivTestPairingL mu Ω φ z =
       ⟪z.fst, W1p.gradient (W1p.ofTestFunctionₗ mu Ω 2 φ)⟫_ℝ +
@@ -114,10 +116,12 @@ def hDivTestPairingL (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) (φ :
 def hDivSubmodule (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) :
     Submodule ℝ (HDivJet mu Ω) :=
   ⨅ φ : 𝓓(Ω, ℝ), LinearMap.ker (hDivTestPairingL mu Ω φ).toLinearMap
+
 /-- Definitional unfolding of `hDivSubmodule`. -/
 theorem hDivSubmodule_def (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) :
     hDivSubmodule mu Ω =
       ⨅ φ : 𝓓(Ω, ℝ), LinearMap.ker (hDivTestPairingL mu Ω φ).toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_hDivSubmodule_iff {z : HDivJet mu Ω} :
     z ∈ hDivSubmodule mu Ω ↔ ∀ φ : 𝓓(Ω, ℝ),
       ⟪z.fst, W1p.gradient (W1p.ofTestFunctionₗ mu Ω 2 φ)⟫_ℝ +
@@ -131,27 +135,35 @@ theorem isClosed_hDivSubmodule : IsClosed (hDivSubmodule mu Ω : Set (HDivJet mu
 
 /-- The Hilbert divergence space `H(div, Ω; μ)` of `L²` vector fields with `L²` weak divergence. -/
 abbrev HDiv (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) := ↥(hDivSubmodule mu Ω)
+
 /-- `HDiv mu Ω` is complete under the graph norm inherited from `HDivJet mu Ω`. -/
 instance : CompleteSpace (HDiv mu Ω) := isClosed_hDivSubmodule.completeSpace_coe
 
 /-- The canonical isometric inclusion `HDiv mu Ω →L[ℝ] HDivJet mu Ω`. -/
 def HDiv.inclL : HDiv mu Ω →L[ℝ] HDivJet mu Ω := (hDivSubmodule mu Ω).subtypeL
+
 @[simp, grind =] theorem HDiv.inclL_apply (J : HDiv mu Ω) : HDiv.inclL J = (J : HDivJet mu Ω) := by
   rfl
+
 /-- Continuous linear vector-field projection `HDiv mu Ω →L[ℝ] Lp E 2 (mu.restrict Ω)`. -/
 def HDiv.fieldL : HDiv mu Ω →L[ℝ] Lp E 2 (mu.restrict (Ω : Set E)) :=
   (WithLp.fstL 2 ℝ (Lp E 2 (mu.restrict (Ω : Set E)))
     (Lp ℝ 2 (mu.restrict (Ω : Set E)))).comp (hDivSubmodule mu Ω).subtypeL
+
 /-- The `L²(Ω; E)` vector-field component of `J ∈ HDiv mu Ω`. -/
 abbrev HDiv.field (J : HDiv mu Ω) : Lp E 2 (mu.restrict (Ω : Set E)) := HDiv.fieldL J
+
 /-- Continuous linear weak-divergence projection `HDiv mu Ω →L[ℝ] Lp ℝ 2 (mu.restrict Ω)`. -/
 def HDiv.divL : HDiv mu Ω →L[ℝ] Lp ℝ 2 (mu.restrict (Ω : Set E)) :=
   (WithLp.sndL 2 ℝ (Lp E 2 (mu.restrict (Ω : Set E)))
     (Lp ℝ 2 (mu.restrict (Ω : Set E)))).comp (hDivSubmodule mu Ω).subtypeL
+
 /-- The `L²(Ω; ℝ)` weak divergence of `J ∈ HDiv mu Ω`. -/
 abbrev HDiv.div (J : HDiv mu Ω) : Lp ℝ 2 (mu.restrict (Ω : Set E)) := HDiv.divL J
+
 @[simp, grind =] theorem HDiv.coe_fst (J : HDiv mu Ω) : (J : HDivJet mu Ω).fst = HDiv.field J := by
   rfl
+
 @[simp, grind =] theorem HDiv.coe_snd (J : HDiv mu Ω) : (J : HDivJet mu Ω).snd = HDiv.div J := by
   rfl
 
@@ -159,16 +171,20 @@ abbrev HDiv.div (J : HDiv mu Ω) : Lp ℝ 2 (mu.restrict (Ω : Set E)) := HDiv.d
 theorem HDiv.inner_eq (J K : HDiv mu Ω) :
     ⟪J, K⟫_ℝ = ⟪HDiv.field J, HDiv.field K⟫_ℝ + ⟪HDiv.div J, HDiv.div K⟫_ℝ := by
   change ⟪(J : HDivJet mu Ω), (K : HDivJet mu Ω)⟫_ℝ = _; rw [WithLp.prod_inner_apply]; rfl
+
 /-- Squared graph norm `‖J‖² = ‖field J‖² + ‖div J‖²` on `HDiv mu Ω`. -/
 theorem HDiv.norm_sq_eq (J : HDiv mu Ω) : ‖J‖ ^ 2 = ‖HDiv.field J‖ ^ 2 + ‖HDiv.div J‖ ^ 2 := by
   change ‖(J : HDivJet mu Ω)‖ ^ 2 = _; rw [WithLp.prod_norm_sq_eq_of_L2]; rfl
+
 /-- Graph norm `‖J‖ = √(‖field J‖² + ‖div J‖²)` on `HDiv mu Ω`. -/
 theorem HDiv.norm_eq_sqrt (J : HDiv mu Ω) :
     ‖J‖ = Real.sqrt (‖HDiv.field J‖ ^ 2 + ‖HDiv.div J‖ ^ 2) := by
   rw [← HDiv.norm_sq_eq, Real.sqrt_sq (norm_nonneg J)]
+
 /-- The `L²` norm of `HDiv.field J` is bounded by `‖J‖`. -/
 theorem HDiv.norm_field_le (J : HDiv mu Ω) : ‖HDiv.field J‖ ≤ ‖J‖ :=
   le_of_sq_le_sq (by rw [HDiv.norm_sq_eq]; linarith [sq_nonneg ‖HDiv.div J‖]) (norm_nonneg J)
+
 /-- The `L²` norm of `HDiv.div J` is bounded by `‖J‖`. -/
 theorem HDiv.norm_div_le (J : HDiv mu Ω) : ‖HDiv.div J‖ ≤ ‖J‖ :=
   le_of_sq_le_sq (by rw [HDiv.norm_sq_eq]; linarith [sq_nonneg ‖HDiv.field J‖]) (norm_nonneg J)
@@ -218,8 +234,10 @@ def HDiv.mkOfTest (F : Lp E 2 (mu.restrict (Ω : Set E))) (g : Lp ℝ 2 (mu.rest
       integral_congr_ae ((testFunctionLp_apply_ae (mu := mu) 2 φ).mono
         fun x hx ↦ congrArg (g x * ·) hx)]
     exact h φ⟩
+
 @[simp, grind =] theorem HDiv.field_mkOfTest (F : Lp E 2 (mu.restrict (Ω : Set E)))
     (g : Lp ℝ 2 (mu.restrict (Ω : Set E))) (h) : HDiv.field (HDiv.mkOfTest F g h) = F := by rfl
+
 @[simp, grind =] theorem HDiv.div_mkOfTest (F : Lp E 2 (mu.restrict (Ω : Set E)))
     (g : Lp ℝ 2 (mu.restrict (Ω : Set E))) (h) : HDiv.div (HDiv.mkOfTest F g h) = g := by rfl
 
@@ -254,9 +272,11 @@ def HDiv.const (v : E) : HDiv mu Ω :=
       change φ x * ⟪v, (0 : Lp E 2 (mu.restrict (Ω : Set E))) x⟫_ℝ = 0
       rw [hx, Pi.zero_apply, inner_zero_right, mul_zero]
     rw [h2, add_zero] at h0; exact h1.trans h0⟩
+
 @[simp, grind =] theorem HDiv.field_const (v : E) :
     HDiv.field (HDiv.const (mu := mu) (Ω := Ω) v) =
       Lp.const 2 (mu.restrict (Ω : Set E)) v := by rfl
+
 @[simp, grind =] theorem HDiv.div_const (v : E) :
     HDiv.div (HDiv.const (mu := mu) (Ω := Ω) v) = 0 := by rfl
 
@@ -291,6 +311,7 @@ def hDivBoundaryPairingL (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E)
     (u : W1p mu Ω 2) : HDiv mu Ω →L[ℝ] ℝ :=
   ((innerSL ℝ (E := Lp E 2 (mu.restrict (Ω : Set E)))).flip (W1p.gradient u)).comp HDiv.fieldL +
     ((innerSL ℝ (E := Lp ℝ 2 (mu.restrict (Ω : Set E)))).flip (W1p.value u)).comp HDiv.divL
+
 @[simp, grind =] theorem hDivBoundaryPairingL_apply (u : W1p mu Ω 2) (J : HDiv mu Ω) :
     hDivBoundaryPairingL mu Ω u J =
       ⟪HDiv.field J, W1p.gradient u⟫_ℝ + ⟪HDiv.div J, W1p.value u⟫_ℝ := by rfl
@@ -300,10 +321,12 @@ def hDivBoundaryPairingL (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E)
 def hDiv0Submodule (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) :
     Submodule ℝ (HDiv mu Ω) :=
   ⨅ u : W1p mu Ω 2, LinearMap.ker (hDivBoundaryPairingL mu Ω u).toLinearMap
+
 /-- Definitional unfolding of `hDiv0Submodule`. -/
 theorem hDiv0Submodule_def (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) :
     hDiv0Submodule mu Ω =
       ⨅ u : W1p mu Ω 2, LinearMap.ker (hDivBoundaryPairingL mu Ω u).toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_hDiv0Submodule_iff {J : HDiv mu Ω} :
     J ∈ hDiv0Submodule mu Ω ↔
       ∀ u : W1p mu Ω 2, ⟪HDiv.field J, W1p.gradient u⟫_ℝ + ⟪HDiv.div J, W1p.value u⟫_ℝ = 0 := by
@@ -317,30 +340,39 @@ theorem isClosed_hDiv0Submodule : IsClosed (hDiv0Submodule mu Ω : Set (HDiv mu 
 
 /-- The vanishing-normal-trace Hilbert divergence space `H_0(div, Ω; μ)`. -/
 abbrev HDiv0 (mu : Measure E) [mu.IsAddHaarMeasure] (Ω : Opens E) := ↥(hDiv0Submodule mu Ω)
+
 /-- `HDiv0 mu Ω` is a complete Hilbert space. -/
 instance : CompleteSpace (HDiv0 mu Ω) := isClosed_hDiv0Submodule.completeSpace_coe
 
 /-- The canonical isometric inclusion `HDiv0 mu Ω →L[ℝ] HDiv mu Ω`. -/
 def HDiv0.inclL : HDiv0 mu Ω →L[ℝ] HDiv mu Ω := (hDiv0Submodule mu Ω).subtypeL
+
 @[simp, grind =] theorem HDiv0.inclL_apply (J : HDiv0 mu Ω) : HDiv0.inclL J = (J : HDiv mu Ω) := by
   rfl
+
 /-- `HDiv0.inclL` preserves the Hilbert inner product. -/
 theorem HDiv0.inner_inclL (J K : HDiv0 mu Ω) : ⟪HDiv0.inclL J, HDiv0.inclL K⟫_ℝ = ⟪J, K⟫_ℝ := by
   rfl
+
 /-- `HDiv0.inclL` is a linear isometry (`‖HDiv0.inclL J‖ = ‖J‖`). -/
 theorem HDiv0.norm_inclL (J : HDiv0 mu Ω) : ‖HDiv0.inclL J‖ = ‖J‖ := by rfl
 
 /-- Continuous linear vector-field projection `HDiv0 mu Ω →L[ℝ] Lp E 2 (mu.restrict Ω)`. -/
 def HDiv0.fieldL : HDiv0 mu Ω →L[ℝ] Lp E 2 (mu.restrict (Ω : Set E)) :=
   HDiv.fieldL.comp HDiv0.inclL
+
 /-- The `L²(Ω; E)` vector-field component of `J ∈ HDiv0 mu Ω`. -/
 abbrev HDiv0.field (J : HDiv0 mu Ω) : Lp E 2 (mu.restrict (Ω : Set E)) := HDiv0.fieldL J
+
 /-- Continuous linear weak-divergence projection `HDiv0 mu Ω →L[ℝ] Lp ℝ 2 (mu.restrict Ω)`. -/
 def HDiv0.divL : HDiv0 mu Ω →L[ℝ] Lp ℝ 2 (mu.restrict (Ω : Set E)) := HDiv.divL.comp HDiv0.inclL
+
 /-- The `L²(Ω; ℝ)` weak divergence of `J ∈ HDiv0 mu Ω`. -/
 abbrev HDiv0.div (J : HDiv0 mu Ω) : Lp ℝ 2 (mu.restrict (Ω : Set E)) := HDiv0.divL J
+
 @[simp, grind =] theorem HDiv0.field_coe (J : HDiv0 mu Ω) :
     HDiv.field (J : HDiv mu Ω) = HDiv0.field J := by rfl
+
 @[simp, grind =] theorem HDiv0.div_coe (J : HDiv0 mu Ω) :
     HDiv.div (J : HDiv mu Ω) = HDiv0.div J := by rfl
 
@@ -348,18 +380,23 @@ abbrev HDiv0.div (J : HDiv0 mu Ω) : Lp ℝ 2 (mu.restrict (Ω : Set E)) := HDiv
 theorem HDiv0.inner_eq (J K : HDiv0 mu Ω) :
     ⟪J, K⟫_ℝ = ⟪HDiv0.field J, HDiv0.field K⟫_ℝ + ⟪HDiv0.div J, HDiv0.div K⟫_ℝ :=
   HDiv.inner_eq (J : HDiv mu Ω) (K : HDiv mu Ω)
+
 /-- Squared graph norm `‖J‖² = ‖field J‖² + ‖div J‖²` on `HDiv0 mu Ω`. -/
 theorem HDiv0.norm_sq_eq (J : HDiv0 mu Ω) : ‖J‖ ^ 2 = ‖HDiv0.field J‖ ^ 2 + ‖HDiv0.div J‖ ^ 2 :=
   HDiv.norm_sq_eq (J : HDiv mu Ω)
+
 /-- Graph norm `‖J‖ = √(‖field J‖² + ‖div J‖²)` on `HDiv0 mu Ω`. -/
 theorem HDiv0.norm_eq_sqrt (J : HDiv0 mu Ω) :
     ‖J‖ = Real.sqrt (‖HDiv0.field J‖ ^ 2 + ‖HDiv0.div J‖ ^ 2) := HDiv.norm_eq_sqrt (J : HDiv mu Ω)
+
 /-- The `L²` norm of `HDiv0.field J` is bounded by `‖J‖`. -/
 theorem HDiv0.norm_field_le (J : HDiv0 mu Ω) : ‖HDiv0.field J‖ ≤ ‖J‖ :=
   HDiv.norm_field_le (J : HDiv mu Ω)
+
 /-- The `L²` norm of `HDiv0.div J` is bounded by `‖J‖`. -/
 theorem HDiv0.norm_div_le (J : HDiv0 mu Ω) : ‖HDiv0.div J‖ ≤ ‖J‖ :=
   HDiv.norm_div_le (J : HDiv mu Ω)
+
 /-- Elements of `HDiv0 mu Ω` are uniquely determined by their `L²` vector-field projection. -/
 @[ext] theorem HDiv0.ext_field {J₁ J₂ : HDiv0 mu Ω} (h : HDiv0.field J₁ = HDiv0.field J₂) :
     J₁ = J₂ := Subtype.ext (HDiv.ext_field h)
@@ -600,11 +637,13 @@ private abbrev coordLiftL (i : Fin d) :
       Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
   ((ContinuousLinearMap.id ℝ ℝ).smulRight (EuclideanSpace.single i (1 : ℝ))).compLpL 2
     (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
+
 private def sobolevH1VecFieldL :
     SobolevH1Vec Ω →L[ℝ]
       Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
   ∑ i : Fin d,
     (coordLiftL i).comp (W1p.valueL.comp (PiLp.proj 2 (fun _ : Fin d ↦ W1p volume Ω 2) i))
+
 private lemma sobolevH1VecFieldL_eq_sum (u : SobolevH1Vec Ω) :
     sobolevH1VecFieldL u = ∑ i : Fin d, coordLiftL i (W1p.value (u i)) := by
   rw [sobolevH1VecFieldL, FunLike.coe_sum, Finset.sum_apply]
@@ -705,8 +744,10 @@ def sobolevH1VecToHDivL : SobolevH1Vec Ω →L[ℝ] HDiv volume Ω :=
     ((WithLp.prodContinuousLinearEquiv 2 ℝ _ _).symm.toContinuousLinearMap.comp
       (sobolevH1VecFieldL.prod sobolevDivL))
     (hDivSubmodule volume Ω) sobolevH1VecJet_mem_hDivSubmodule
+
 private lemma field_sobolevH1VecToHDivL (u : SobolevH1Vec Ω) :
     HDiv.field (sobolevH1VecToHDivL u) = sobolevH1VecFieldL u := rfl
+
 @[simp, grind =] theorem div_sobolevH1VecToHDivL (u : SobolevH1Vec Ω) :
     HDiv.div (sobolevH1VecToHDivL u) = sobolevDivL u := by rfl
 
@@ -789,12 +830,15 @@ private lemma sobolevH10Vec_mem_hDiv0Submodule (u : SobolevH10Vec Ω) :
 def sobolevH10VecToHDiv0L : SobolevH10Vec Ω →L[ℝ] HDiv0 volume Ω :=
   ContinuousLinearMap.codRestrict (sobolevH1VecToHDivL.comp sobolevH10VecInclL)
     (hDiv0Submodule volume Ω) sobolevH10Vec_mem_hDiv0Submodule
+
 @[simp, grind =] theorem coe_sobolevH10VecToHDiv0L (u : SobolevH10Vec Ω) :
     (sobolevH10VecToHDiv0L u : HDiv volume Ω) = sobolevH1VecToHDivL (sobolevH10VecInclL u) := by
   rfl
+
 /-- `HDiv0.inclL` intertwines `sobolevH10VecToHDiv0L` and `sobolevH1VecToHDivL`. -/
 theorem inclL_sobolevH10VecToHDiv0L (u : SobolevH10Vec Ω) :
     HDiv0.inclL (sobolevH10VecToHDiv0L u) = sobolevH1VecToHDivL (sobolevH10VecInclL u) := by rfl
+
 @[simp, grind =] theorem div_sobolevH10VecToHDiv0L (u : SobolevH10Vec Ω) :
     HDiv0.div (sobolevH10VecToHDiv0L u) = sobolevDivH10L u := by rw [sobolevDivH10L_apply]; rfl
 
@@ -928,6 +972,7 @@ theorem mem_planarUnitSquareOpens_iff (x : EuclideanSpace ℝ (Fin 2)) :
 /-- The open planar unit disk `B(0, 1) ⊆ ℝ²`. -/
 def planarUnitBallOpens : Opens (EuclideanSpace ℝ (Fin 2)) :=
   ⟨ball (0 : EuclideanSpace ℝ (Fin 2)) 1, isOpen_ball⟩
+
 private lemma isBounded_planarUnitSquareOpens :
     IsBounded (planarUnitSquareOpens : Set (EuclideanSpace ℝ (Fin 2))) := by
   refine (isBounded_ball (x := (0 : EuclideanSpace ℝ (Fin 2))) (r := 2)).subset fun x hx ↦ ?_

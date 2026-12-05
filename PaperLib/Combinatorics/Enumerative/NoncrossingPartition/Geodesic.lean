@@ -63,15 +63,19 @@ positions lie in a common part of `π`. -/
     y ∈ (reverse n π).1.part x ↔ Fin.rev y ∈ π.1.part (Fin.rev x) := by
   simp only [Finpartition.mem_part_iff_exists, parts_reverse, mem_image,
     exists_exists_and_eq_and, mem_map_equiv, Fin.revPerm_symm, Fin.revPerm_apply]
+
 /-- Cyclic rotation `rotate n` preserves the number of blocks of a noncrossing partition. -/
 @[grind =] theorem card_parts_rotate (π : NoncrossingPartition (univ : Finset (Fin n))) :
     #(rotate n π).1.parts = #π.1.parts := by simp
+
 /-- Inverse cyclic rotation `(rotate n).symm` preserves the number of blocks of `π`. -/
 @[grind =] theorem card_parts_rotate_symm (π : NoncrossingPartition (univ : Finset (Fin n))) :
     #((rotate n).symm π).1.parts = #π.1.parts := by simp
+
 /-- Order reversal `reverse n` preserves the number of blocks of a noncrossing partition. -/
 @[grind =] theorem card_parts_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
     #(reverse n π).1.parts = #π.1.parts := by simp
+
 /-- Iterating cyclic rotation `n` times on `NC(Fin n)` acts as the identity. -/
 @[simp] theorem rotate_iterate_self (π : NoncrossingPartition (univ : Finset (Fin n))) :
     ((rotate n)^[n]) π = π := by
@@ -93,12 +97,14 @@ positions lie in a common part of `π`. -/
   have hsymm : (finRotate n).symm ^ n = 1 := by
     change (finRotate n)⁻¹ ^ n = 1; rw [inv_pow, hpow, inv_one]
   rw [hit, hsymm]; simp
+
 /-- Iterating inverse cyclic rotation `n` times on `NC(Fin n)` acts as the identity. -/
 @[simp] theorem rotate_symm_iterate_self (π : NoncrossingPartition (univ : Finset (Fin n))) :
     (((rotate n).symm)^[n]) π = π := by
   have hit : Function.LeftInverse ⇑(rotate n).symm ⇑(rotate n) := (rotate n).symm_apply_apply
   have hself := congrArg (((rotate n).symm)^[n]) (rotate_iterate_self π)
   rw [hit.iterate n π] at hself; exact hself.symm
+
 private theorem rev_finRotate_rev (x : Fin n) :
     Fin.rev (finRotate n (Fin.rev x)) = (finRotate n).symm x := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by have := x.pos; omega⟩
@@ -116,6 +122,7 @@ private theorem rev_finRotate_rev (x : Fin n) :
     have hxpos : 0 < (x : ℕ) := Fin.pos_iff_ne_zero.2 hx0
     have _hxlt : (x : ℕ) < k + 1 := x.isLt
     split_ifs <;> omega
+
 /-- Conjugating cyclic rotation by order reversal on `NC(Fin n)` inverts the rotation. -/
 @[simp] theorem reverse_rotate_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
     reverse n (rotate n (reverse n π)) = (rotate n).symm π := by
@@ -127,15 +134,18 @@ private theorem rev_finRotate_rev (x : Fin n) :
     have h2 := congrArg (finRotate n).symm h1; rw [Equiv.symm_apply_apply] at h2
     have h3 := congrArg Fin.rev h2; rwa [Fin.rev_rev, eq_comm] at h3
   rw [hrev, hrev]
+
 /-- Bundled dihedral relation `(reverse n).trans ((rotate n).trans (reverse n)) = (rotate n).symm`
 on `NC(Fin n)`. -/
 theorem reverse_trans_rotate_trans_reverse :
     (reverse n).trans ((rotate n).trans (reverse n)) = (rotate n).symm :=
   OrderIso.ext (funext reverse_rotate_reverse)
+
 /-- Conjugating inverse cyclic rotation by order reversal on `NC(Fin n)` gives forward rotation. -/
 @[simp] theorem reverse_rotate_symm_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
     reverse n ((rotate n).symm (reverse n π)) = rotate n π := by
   simpa using (congrArg (reverse n) (reverse_rotate_reverse (reverse n π))).symm
+
 /-- Order reversal intertwines the Kreweras complement on `NC(Fin n)` up to one inverse cyclic
 rotation step: `kreweras (reverse n π) = (rotate n).symm (reverse n (kreweras π))`. -/
 theorem kreweras_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
@@ -170,11 +180,13 @@ theorem kreweras_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
   have hc2 := card_parts_add_card_parts_kreweras (reverse (k + 1) π) hne
   rw [card_parts_rotate_symm, card_parts_reverse]
   rw [card_parts_reverse] at hc2; omega
+
 /-- Conjugating the Kreweras complement by order reversal on `NC(Fin n)` shifts forward by one
 cyclic rotation step: `reverse n (kreweras (reverse n π)) = rotate n (kreweras π)`. -/
 theorem reverse_kreweras_reverse (π : NoncrossingPartition (univ : Finset (Fin n))) :
     reverse n (kreweras (reverse n π)) = rotate n (kreweras π) := by
   rw [kreweras_reverse, reverse_rotate_symm_reverse]
+
 /-- For every `m : ℕ`, the `(2 * m)`-th iterate of the Kreweras complement on `NC(Fin n)` equals
 `m`-fold inverse cyclic rotation. -/
 theorem kreweras_iterate_two_mul (m : ℕ) (π : NoncrossingPartition (univ : Finset (Fin n))) :
@@ -182,6 +194,7 @@ theorem kreweras_iterate_two_mul (m : ℕ) (π : NoncrossingPartition (univ : Fi
   have hsq : (kreweras^[2] : NoncrossingPartition (univ : Finset (Fin n)) → _) = (rotate n).symm :=
     funext kreweras_kreweras
   rw [Function.iterate_mul, hsq]
+
 /-- Iterating the Kreweras complement `2 * n` times on `NC(Fin n)` acts as the identity. -/
 @[simp] theorem kreweras_iterate_two_mul_self (π : NoncrossingPartition (univ : Finset (Fin n))) :
     (kreweras^[2 * n]) π = π := by
@@ -194,39 +207,48 @@ section RankAndCovering
 variable {α : Type*} [LinearOrder α] {s : Finset α}
 /-- The lattice rank `#s - #π.1.parts` of a noncrossing partition `π` of `s`. -/
 def rank (π : NoncrossingPartition s) : ℕ := #s - #π.1.parts
+
 /-- Definitional formula `rank π = #s - #π.1.parts` for the lattice rank in `NC(s)`. -/
 theorem rank_def (π : NoncrossingPartition s) : rank π = #s - #π.1.parts := (rfl)
+
 /-- For every `π : NoncrossingPartition s`, its rank plus its number of blocks equals `#s`. -/
 @[simp, grind =]
 theorem rank_add_card_parts (π : NoncrossingPartition s) : rank π + #π.1.parts = #s :=
   Nat.sub_add_cancel π.1.card_parts_le_card
+
 /-- The finest partition `⊥` of `s` has rank `0`. -/
 @[simp] theorem rank_bot : rank (⊥ : NoncrossingPartition s) = 0 := by simp [rank]
+
 /-- The coarsest partition `⊤` of `s` has rank `#s - 1` (and `0` when `s = ∅`). -/
 @[simp] theorem rank_top : rank (⊤ : NoncrossingPartition s) = #s - 1 := by
   rcases s.eq_empty_or_nonempty with rfl | hs
   · simp [rank]
   · simp [rank, Finpartition.parts_top hs.ne_empty]
+
 /-- A noncrossing partition of `s` has rank `0` if and only if it is `⊥`. -/
 @[simp] theorem rank_eq_zero_iff {π : NoncrossingPartition s} : rank π = 0 ↔ π = ⊥ := by
   refine ⟨fun h ↦ ?_, by rintro rfl; exact rank_bot⟩
   have hsum := rank_add_card_parts π
   have hc : #(⊥ : Finpartition s).parts ≤ #π.1.parts := by rw [Finpartition.card_bot]; omega
   exact (Subtype.ext (Finpartition.eq_of_le_of_card_parts_le bot_le hc)).symm
+
 /-- On a nonempty finite set `s`, the ranks of `π` and its Kreweras complement sum to `#s - 1`. -/
 theorem rank_add_rank_kreweras (π : NoncrossingPartition s) (hs : s.Nonempty) :
     rank π + rank (kreweras π) = #s - 1 := by
   have h1 := rank_add_card_parts π; have h2 := rank_add_card_parts (kreweras π)
   have hK := card_parts_add_card_parts_kreweras π hs; omega
+
 /-- Strict coarsening in `NC(s)` strictly decreases the number of blocks. -/
 theorem card_parts_lt_of_lt {σ π : NoncrossingPartition s} (h : σ < π) : #π.1.parts < #σ.1.parts :=
   lt_of_le_of_ne (Finpartition.card_mono h.le) fun hc ↦
     h.ne (Subtype.ext (Finpartition.eq_of_le_of_card_parts_le h.le hc.ge))
+
 /-- The lattice rank `rank` is strictly monotone on `NC(s)`. -/
 theorem rank_strictMono : StrictMono (rank (s := s)) := by
   intro σ π h
   have hlt := card_parts_lt_of_lt h
   have h1 := rank_add_card_parts σ; have h2 := rank_add_card_parts π; omega
+
 private theorem exists_strict_between_of_card_parts_lt {σ π : NoncrossingPartition s} (h : σ ≤ π)
     (hc : #π.1.parts + 1 < #σ.1.parts) :
     ∃ θ : NoncrossingPartition s, σ < θ ∧ θ < π := by
@@ -316,6 +338,7 @@ private theorem exists_strict_between_of_card_parts_lt {σ π : NoncrossingParti
         _ < ∑ B : π.1.parts, #(g B).1.parts :=
             sum_lt_sum (fun B _ ↦ hg_pos B) ⟨B₀, mem_univ B₀, hQ₀_ge2⟩
     omega
+
 /-- **Jordan–Dedekind step lemma for `NC(s)`.** Whenever `σ ≤ π` in `NC(s)` and
 `#π.1.parts + 1 < #σ.1.parts`, there exists `τ` satisfying `σ < τ < π` and
 `#τ.1.parts + 1 = #σ.1.parts`. -/
@@ -330,6 +353,7 @@ theorem exists_gt_lt_card_parts_add_one {σ π : NoncrossingPartition s} (h : σ
     exact ⟨τ, hστ, hτθ.trans hθπ, hcard⟩
 termination_by #σ.1.parts - #π.1.parts
 decreasing_by omega
+
 /-- **Covering characterization in `NC(s)` by block counts.** A noncrossing partition `π` covers
 `σ` (`σ ⋖ π`) if and only if `σ ≤ π` and `#σ.1.parts = #π.1.parts + 1`. -/
 theorem covBy_iff_card_parts_eq {σ π : NoncrossingPartition s} :
@@ -346,6 +370,7 @@ theorem covBy_iff_card_parts_eq {σ π : NoncrossingPartition s} :
     have hlt₁ := card_parts_lt_of_lt (lt_of_le_of_ne hστ hne.1.symm)
     have hlt₂ := card_parts_lt_of_lt (lt_of_le_of_ne hτπ hne.2)
     omega
+
 /-- **Covering characterization in `NC(s)` by lattice rank.** A noncrossing partition `π` covers
 `σ` (`σ ⋖ π`) if and only if `σ ≤ π` and `rank π = rank σ + 1`. -/
 theorem covBy_iff_rank_eq {σ π : NoncrossingPartition s} :
@@ -369,14 +394,17 @@ variable {α : Type*}
 `TauCeti.orbitCount σ + TauCeti.orbitCount (σ⁻¹ * τ) = TauCeti.orbitCount τ + Fintype.card α`. -/
 def ReflectionLE [Fintype α] (σ τ : Perm α) : Prop :=
   orbitCount σ + orbitCount (σ⁻¹ * τ) = orbitCount τ + Fintype.card α
+
 /-- Definitional equation for `PaperLib.Equiv.Perm.ReflectionLE`. -/
 theorem reflectionLE_def [Fintype α] (σ τ : Perm α) :
     ReflectionLE σ τ = (orbitCount σ + orbitCount (σ⁻¹ * τ) = orbitCount τ + Fintype.card α) :=
   (rfl)
+
 /-- Orbit-count characterization of `PaperLib.Equiv.Perm.ReflectionLE`. -/
 @[simp, grind =] theorem reflectionLE_iff [Fintype α] {σ τ : Perm α} :
     ReflectionLE σ τ ↔ orbitCount σ + orbitCount (σ⁻¹ * τ) = orbitCount τ + Fintype.card α :=
   Iff.rfl
+
 /-- Decidability of `PaperLib.Equiv.Perm.ReflectionLE` on finite types with decidable equality. -/
 instance instDecidableReflectionLE [Fintype α] [DecidableEq α] (σ τ : Perm α) :
     Decidable (ReflectionLE σ τ) :=
@@ -386,12 +414,15 @@ instance instDecidableReflectionLE [Fintype α] [DecidableEq α] (σ τ : Perm �
     (by
       rw [reflectionLE_iff, orbitCount_eq_card_parts_partition,
         orbitCount_eq_card_parts_partition, orbitCount_eq_card_parts_partition])
+
 /-- Reflexivity of the absolute reflection order on `Perm α`. -/
 theorem reflectionLE_refl [Fintype α] (σ : Perm α) : ReflectionLE σ σ := by
   simp [Nat.card_eq_fintype_card]
+
 /-- The identity permutation `1` precedes every permutation in the absolute reflection order. -/
 theorem one_reflectionLE [Fintype α] (τ : Perm α) : ReflectionLE (1 : Perm α) τ := by
   simp [Nat.card_eq_fintype_card, add_comm]
+
 /-- Antisymmetry of the absolute reflection order on `Perm α`. -/
 theorem reflectionLE_antisymm [Fintype α] {σ τ : Perm α}
     (h₁ : ReflectionLE σ τ) (h₂ : ReflectionLE τ σ) : σ = τ := by
@@ -404,10 +435,12 @@ theorem reflectionLE_antisymm [Fintype α] {σ τ : Perm α}
   have h1 : σ⁻¹ * τ = 1 := by
     by_contra hne; exact (orbitCount_lt_card_of_ne_one hne).ne heq
   exact inv_mul_eq_one.1 h1
+
 private theorem orbitCount_add_orbitCount_le_orbitCount_mul_add_card [Fintype α] (π ρ : Perm α) :
     orbitCount π + orbitCount ρ ≤ orbitCount (π * ρ) + Fintype.card α := by
   have h := orbitCount_mul_add_orbitCount_le_orbitCount_add_card (π * ρ) ρ⁻¹
   rwa [mul_inv_cancel_right, orbitCount_inv, Nat.card_eq_fintype_card] at h
+
 /-- Transitivity of the absolute reflection order on `Perm α`. -/
 theorem ReflectionLE.trans [Fintype α] {ρ σ τ : Perm α}
     (h₁ : ReflectionLE ρ σ) (h₂ : ReflectionLE σ τ) : ReflectionLE ρ τ := by
@@ -419,6 +452,7 @@ theorem ReflectionLE.trans [Fintype α] {ρ σ τ : Perm α}
     simpa [mul_inv_cancel_left] using
       orbitCount_add_orbitCount_le_orbitCount_mul_add_card ρ (ρ⁻¹ * τ)
   rw [reflectionLE_iff] at h₁ h₂ ⊢; omega
+
 /-- If `σ` precedes `τ` in `ReflectionLE`, then `σ⁻¹ * τ` also precedes `τ`. -/
 theorem ReflectionLE.inv_mul [Fintype α] {σ τ : Perm α} (h : ReflectionLE σ τ) :
     ReflectionLE (σ⁻¹ * τ) τ := by
@@ -426,6 +460,7 @@ theorem ReflectionLE.inv_mul [Fintype α] {σ τ : Perm α} (h : ReflectionLE σ
   have horb : orbitCount (τ⁻¹ * σ * τ) = orbitCount σ := by
     simpa [inv_inv] using orbitCount_conj τ⁻¹ σ
   rw [reflectionLE_iff] at h ⊢; rw [hconj, horb, add_comm]; exact h
+
 /-- If `ρ` precedes `τ` in `ReflectionLE`, then `τ * ρ⁻¹` also precedes `τ`. -/
 theorem ReflectionLE.mul_inv [Fintype α] {ρ τ : Perm α} (h : ReflectionLE ρ τ) :
     ReflectionLE (τ * ρ⁻¹) τ := by
@@ -433,6 +468,7 @@ theorem ReflectionLE.mul_inv [Fintype α] {ρ τ : Perm α} (h : ReflectionLE ρ
   rw [mul_assoc, inv_mul_cancel, mul_one] at h₁
   have h₂ : orbitCount (τ * ρ⁻¹) = orbitCount (ρ⁻¹ * τ) := orbitCount_mul_comm τ ρ⁻¹
   rw [reflectionLE_iff] at h ⊢; rw [h₁, h₂, add_comm]; exact h
+
 /-- On the lower reflection interval below `τ`, `σ ↦ σ⁻¹ * τ` reverses `ReflectionLE`. -/
 theorem inv_mul_reflectionLE_inv_mul_iff [Fintype α] {ρ σ τ : Perm α}
     (hρ : ReflectionLE ρ τ) (hσ : ReflectionLE σ τ) :
@@ -449,8 +485,10 @@ end ReflectionLE
 section ReflectionOrder
 /-- Type synonym for `Equiv.Perm α` equipped with `PaperLib.Equiv.Perm.ReflectionLE`. -/
 @[expose] def ReflectionOrder (α : Type*) : Type _ := Perm α
+
 /-- Canonical equivalence from `Equiv.Perm α` to `PaperLib.Equiv.Perm.ReflectionOrder α`. -/
 @[expose] def toReflectionOrder {α : Type*} : Perm α ≃ ReflectionOrder α := _root_.Equiv.refl _
+
 /-- Canonical inverse equivalence from `PaperLib.Equiv.Perm.ReflectionOrder α` to `Equiv.Perm α`. -/
 @[expose] def ofReflectionOrder {α : Type*} : ReflectionOrder α ≃ Perm α := toReflectionOrder.symm
 
@@ -459,29 +497,38 @@ variable {α : Type*}
 /-- The inverse of `toReflectionOrder` is `ofReflectionOrder`. -/
 @[simp] theorem toReflectionOrder_symm : (toReflectionOrder (α := α)).symm = ofReflectionOrder :=
   (rfl)
+
 /-- The inverse of `ofReflectionOrder` is `toReflectionOrder`. -/
 @[simp] theorem ofReflectionOrder_symm : (ofReflectionOrder (α := α)).symm = toReflectionOrder :=
   (rfl)
+
 /-- Applying `toReflectionOrder` after `ofReflectionOrder` is the identity. -/
 @[simp, grind =] theorem toReflectionOrder_ofReflectionOrder (σ : ReflectionOrder α) :
     toReflectionOrder (ofReflectionOrder σ) = σ := (rfl)
+
 /-- Applying `ofReflectionOrder` after `toReflectionOrder` is the identity. -/
 @[simp, grind =] theorem ofReflectionOrder_toReflectionOrder (σ : Perm α) :
     ofReflectionOrder (toReflectionOrder σ) = σ := (rfl)
+
 /-- `ReflectionOrder α` is inhabited by `toReflectionOrder 1`. -/
 instance instInhabitedReflectionOrder : Inhabited (ReflectionOrder α) := ⟨toReflectionOrder 1⟩
+
 /-- `ReflectionOrder α` inherits finiteness from `α`. -/
 instance instFiniteReflectionOrder [Finite α] : Finite (ReflectionOrder α) :=
   inferInstanceAs (Finite (Perm α))
+
 /-- `ReflectionOrder α` inherits `Fintype` from `Perm α`. -/
 instance instFintypeReflectionOrder [Fintype α] [DecidableEq α] : Fintype (ReflectionOrder α) :=
   inferInstanceAs (Fintype (Perm α))
+
 /-- `ReflectionOrder α` inherits decidable equality from `Perm α`. -/
 instance instDecidableEqReflectionOrder [Fintype α] [DecidableEq α] :
     DecidableEq (ReflectionOrder α) := inferInstanceAs (DecidableEq (Perm α))
+
 /-- `ReflectionOrder α` inherits nontriviality from `Perm α`. -/
 instance instNontrivialReflectionOrder [Nontrivial (Perm α)] : Nontrivial (ReflectionOrder α) :=
   inferInstanceAs (Nontrivial (Perm α))
+
 /-- Partial order on `PaperLib.Equiv.Perm.ReflectionOrder α` given by
 `PaperLib.Equiv.Perm.ReflectionLE`. -/
 instance instPartialOrderReflectionOrder [Fintype α] : PartialOrder (ReflectionOrder α) where
@@ -504,9 +551,11 @@ instance instDecidableLEReflectionOrder [Fintype α] [DecidableEq α] :
 /-- Order comparison in `ReflectionOrder α` agrees with `PaperLib.Equiv.Perm.ReflectionLE`. -/
 @[simp, grind =] theorem toReflectionOrder_le_toReflectionOrder [Fintype α] {σ τ : Perm α} :
     toReflectionOrder σ ≤ toReflectionOrder τ ↔ ReflectionLE σ τ := Iff.rfl
+
 /-- `ReflectionLE` on `ofReflectionOrder` images agrees with `≤` in `ReflectionOrder α`. -/
 theorem ofReflectionOrder_le_ofReflectionOrder [Fintype α] {σ τ : ReflectionOrder α} :
     ReflectionLE (ofReflectionOrder σ) (ofReflectionOrder τ) ↔ σ ≤ τ := Iff.rfl
+
 /-- The underlying permutation of `⊥ : ReflectionOrder α` is `1`. -/
 @[simp]
 theorem ofReflectionOrder_bot [Fintype α] : ofReflectionOrder (⊥ : ReflectionOrder α) = 1 := (rfl)
@@ -532,11 +581,13 @@ def reflectionIntervalDualIso [Fintype α] (τ : ReflectionOrder α) : Set.Iic �
 theorem reflectionIntervalDualIso_def [Fintype α] (τ : ReflectionOrder α) (σ : Set.Iic τ) :
     reflectionIntervalDualIso τ σ = OrderDual.toDual
       ⟨toReflectionOrder ((ofReflectionOrder σ.1)⁻¹ * ofReflectionOrder τ), σ.2.inv_mul⟩ := (rfl)
+
 /-- Underlying permutation of `reflectionIntervalDualIso τ σ` is `σ⁻¹ * τ`. -/
 @[simp, grind =] theorem ofReflectionOrder_ofDual_reflectionIntervalDualIso_apply [Fintype α]
     (τ : ReflectionOrder α) (σ : Set.Iic τ) :
     ofReflectionOrder (OrderDual.ofDual (reflectionIntervalDualIso τ σ)).1 =
       (ofReflectionOrder σ.1)⁻¹ * ofReflectionOrder τ := (rfl)
+
 /-- Underlying permutation of `(reflectionIntervalDualIso τ).symm ρ` is `τ * ρ⁻¹`. -/
 @[simp, grind =] theorem ofReflectionOrder_reflectionIntervalDualIso_symm_apply [Fintype α]
     (τ : ReflectionOrder α) (ρ : (Set.Iic τ)ᵒᵈ) :
@@ -630,6 +681,7 @@ between `1` and `finRotate 3` in the absolute reflection order. -/
 theorem exists_ne_one_reflectionLE_finRotate_three :
     ∃ σ : Perm (Fin 3), σ ≠ 1 ∧ σ ≠ finRotate 3 ∧ ReflectionLE σ (finRotate 3) :=
   ⟨swap 0 1, by decide, by decide, swap_zero_one_reflectionLE_finRotate_three⟩
+
 /-- Sharpness witness for `ReflectionLE.sameCycle` on `Perm (Fin 3)`: `(finRotate 3)⁻¹` has the
 same cycles as `finRotate 3` yet fails `ReflectionLE`. -/
 theorem exists_sameCycle_and_not_reflectionLE_finRotate_three : ∃ θ : Perm (Fin 3),
@@ -708,6 +760,7 @@ private theorem orbitCount_formPerm_eq_card_parts_add (P : Finpartition s) :
     exact (mem_sdiff.1 hx).2 (P.le hCP (mem_singleton_self x))
   rw [← hQform, Finpartition.orbitCount_formPerm, hQparts, card_union_of_disjoint hdisj,
     card_image_of_injective _ singleton_injective, card_sdiff_of_subset (subset_univ s), card_univ]
+
 /-- **Blockwise geodesic identity on `NC(s)`.** Whenever `π ≤ ρ` in `NC(s)`, the block count of `π`
 plus the total orbit count of `π.1.formPerm⁻¹ * ρ.1.formPerm` on `α` equals the block count of `ρ`
 plus `Fintype.card α`. -/
@@ -733,6 +786,7 @@ theorem card_parts_add_orbitCount_inv_mul_formPerm {π ρ : NoncrossingPartition
   rw [sum_add_distrib, ← hπcard, ← hQcard] at hsumK
   change #π.1.parts + (#(ρ.1.bind Q).parts + (Fintype.card α - #s)) = #ρ.1.parts + Fintype.card α
   have hs_le : #s ≤ Fintype.card α := s.card_le_univ; omega
+
 /-- **Refinement in `NC(s)` matches the absolute reflection order.** For `π, ρ` in `NC(s)`, `π ≤ ρ`
 holds in `NC(s)` if and only if `ReflectionLE π.1.formPerm ρ.1.formPerm` holds in `Perm α`. -/
 theorem le_iff_reflectionLE_formPerm {π ρ : NoncrossingPartition s} :
@@ -745,6 +799,7 @@ theorem le_iff_reflectionLE_formPerm {π ρ : NoncrossingPartition s} :
   · refine Subtype.coe_le_coe.1 (Finpartition.le_iff_forall_part_subset.2 fun x y hy ↦ ?_)
     have hxs : x ∈ s := π.1.part_nonempty.1 ⟨y, hy⟩
     exact (ρ.1.sameCycle_formPerm_iff hxs).1 (h.sameCycle ((π.1.sameCycle_formPerm_iff hxs).2 hy))
+
 /-- The cyclic block permutation of every `π ∈ NC(s)` precedes `(⊤ : Finpartition s).formPerm` in
 the absolute reflection order. -/
 theorem formPerm_reflectionLE_top (π : NoncrossingPartition s) :
@@ -780,10 +835,12 @@ noncomputable def bianeOrderIso :
 /-- Underlying `ReflectionOrder α` value of `bianeOrderIso s π`. -/
 @[simp, grind =] theorem coe_bianeOrderIso_apply (s : Finset α) (π : NoncrossingPartition s) :
     ((bianeOrderIso s π).1 : ReflectionOrder α) = toReflectionOrder π.1.formPerm := (rfl)
+
 /-- Underlying permutation of `bianeOrderIso s π` is `π.1.formPerm`. -/
 @[grind =]
 theorem ofReflectionOrder_bianeOrderIso_apply (s : Finset α) (π : NoncrossingPartition s) :
     ofReflectionOrder (bianeOrderIso s π).1 = π.1.formPerm := (rfl)
+
 /-- The cyclic block permutation of `(bianeOrderIso s).symm σ` is `ofReflectionOrder σ.1`. -/
 @[simp, grind =] theorem formPerm_bianeOrderIso_symm_apply (s : Finset α)
     (σ : Set.Iic (toReflectionOrder (⊤ : Finpartition s).formPerm)) :
@@ -843,10 +900,12 @@ noncomputable def bianeFinOrderIso (n : ℕ) :
 /-- Underlying `ReflectionOrder (Fin n)` value of `bianeFinOrderIso n π`. -/
 theorem coe_bianeFinOrderIso_apply (n : ℕ) (π : NoncrossingPartition (univ : Finset (Fin n))) :
     ((bianeFinOrderIso n π).1 : ReflectionOrder (Fin n)) = toReflectionOrder π.1.formPerm := (rfl)
+
 /-- Underlying permutation of `bianeFinOrderIso n π` is `π.1.formPerm`. -/
 @[grind =] theorem ofReflectionOrder_bianeFinOrderIso_apply (n : ℕ)
     (π : NoncrossingPartition (univ : Finset (Fin n))) :
     ofReflectionOrder (bianeFinOrderIso n π).1 = π.1.formPerm := (rfl)
+
 /-- The cyclic block permutation of `(bianeFinOrderIso n).symm σ` is `ofReflectionOrder σ.1`. -/
 @[simp, grind =] theorem formPerm_bianeFinOrderIso_symm_apply (n : ℕ)
     (σ : Set.Iic (toReflectionOrder (finRotate n))) :

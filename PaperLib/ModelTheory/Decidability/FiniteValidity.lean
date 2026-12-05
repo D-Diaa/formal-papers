@@ -230,18 +230,25 @@ end ArithRelLang
 section InitialSegmentAxioms
 
 private def vTerm {n : ℕ} (x : Fin n) : arithRelLang.Term (Empty ⊕ Fin n) := Term.var (Sum.inr x)
+
 private def eqVar {n : ℕ} (x y : Fin n) : arithRelLang.BoundedFormula Empty n :=
   (vTerm x).bdEqual (vTerm y)
+
 private def zeroF {n : ℕ} (x : Fin n) : arithRelLang.BoundedFormula Empty n :=
   BoundedFormula.rel (ArithRel.zero : arithRelLang.Relations 1) ![vTerm x]
+
 private def leF {n : ℕ} (x y : Fin n) : arithRelLang.BoundedFormula Empty n :=
   BoundedFormula.rel (ArithRel.le : arithRelLang.Relations 2) ![vTerm x, vTerm y]
+
 private def addF {n : ℕ} (x y z : Fin n) : arithRelLang.BoundedFormula Empty n :=
   BoundedFormula.rel (ArithRel.add : arithRelLang.Relations 3) ![vTerm x, vTerm y, vTerm z]
+
 private def mulF {n : ℕ} (x y z : Fin n) : arithRelLang.BoundedFormula Empty n :=
   BoundedFormula.rel (ArithRel.mul : arithRelLang.Relations 3) ![vTerm x, vTerm y, vTerm z]
+
 private def iffF {n : ℕ} (φ ψ : arithRelLang.BoundedFormula Empty n) :
     arithRelLang.BoundedFormula Empty n := (φ.imp ψ) ⊓ (ψ.imp φ)
+
 private def isSuccF (n : ℕ) (x y : Fin n) : arithRelLang.BoundedFormula Empty n :=
   leF x y ⊓ ∼(eqVar x y) ⊓ BoundedFormula.all
     ((leF x.castSucc (Fin.last n) ⊓ ∼(eqVar x.castSucc (Fin.last n))).imp

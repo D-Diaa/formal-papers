@@ -32,6 +32,7 @@ open scoped Convolution ContDiff Distributions ENNReal Laplacian NNReal RealInne
 namespace TauCeti.PDE
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev ST (N : ℕ) := WithLp 2 (Euc N × ℝ)
 
 /-- Lebesgue measure on `EuclideanSpace ℝ (Fin N) × ℝ` is an additive Haar measure. -/

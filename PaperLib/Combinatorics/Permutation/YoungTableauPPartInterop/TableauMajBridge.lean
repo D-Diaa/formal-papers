@@ -86,13 +86,17 @@ private theorem reflect_sum_X_pow {ι : Type*} (s : Finset ι) (f : ι → ℕ) 
     rw [Finset.sum_insert ha, Polynomial.reflect_add, Polynomial.reflect_monomial,
       Polynomial.revAt_le (hf a (Finset.mem_insert_self a s)),
       ih (fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)), Finset.sum_insert ha]
+
 private theorem eval_one_sum_X_pow {ι : Type*} (s : Finset ι) (f : ι → ℕ) :
     (∑ a ∈ s, (Polynomial.X : Polynomial ℤ) ^ f a).eval 1 = (s.card : ℤ) := by
   change (Polynomial.evalRingHom (1 : ℤ)) (∑ a ∈ s, Polynomial.X ^ f a) = (s.card : ℤ)
   rw [map_sum]; simp
+
 private def colRevLt (c d : ℕ × ℕ) : Prop := c.2 < d.2 ∨ (c.2 = d.2 ∧ d.1 < c.1)
+
 private instance instDecidableColRevLt (c d : ℕ × ℕ) : Decidable (colRevLt c d) :=
   inferInstanceAs (Decidable (c.2 < d.2 ∨ (c.2 = d.2 ∧ d.1 < c.1)))
+
 private theorem colRevLt_trichotomy (a b : ℕ × ℕ) : a = b ∨ colRevLt a b ∨ colRevLt b a := by
   unfold colRevLt; rcases a with ⟨a₁, a₂⟩; rcases b with ⟨b₁, b₂⟩
   rcases lt_trichotomy a₂ b₂ with h | rfl | h
@@ -102,18 +106,22 @@ private theorem colRevLt_trichotomy (a b : ℕ × ℕ) : a = b ∨ colRevLt a b 
     · exact Or.inl rfl
     · exact Or.inr (Or.inl (Or.inr ⟨rfl, h₁⟩))
   · exact Or.inr (Or.inr (Or.inl h))
+
 private def colRevRank (s : Finset (ℕ × ℕ)) (c : ℕ × ℕ) : ℕ :=
   (s.filter fun d ↦ colRevLt d c).card
+
 private theorem colRevRank_lt_card {s : Finset (ℕ × ℕ)} {c : ℕ × ℕ} (hc : c ∈ s) :
     colRevRank s c < s.card :=
   Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun heq ↦ by
     have hmem := (Finset.mem_filter.mp (heq.symm ▸ hc)).2; unfold colRevLt at hmem; omega⟩)
+
 private theorem colRevRank_lt_of_lt {s : Finset (ℕ × ℕ)} {c d : ℕ × ℕ}
     (hc : c ∈ s) (hcd : colRevLt c d) : colRevRank s c < colRevRank s d :=
   Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun e he ↦ by
     rw [Finset.mem_filter] at he ⊢; refine ⟨he.1, ?_⟩; unfold colRevLt at *; omega, fun heq ↦ by
     have hbad := (Finset.mem_filter.mp (heq.symm ▸ Finset.mem_filter.mpr ⟨hc, hcd⟩)).2
     unfold colRevLt at hbad; omega⟩)
+
 private noncomputable def colRevEquiv (s : Finset (ℕ × ℕ)) : ↥s ≃ Fin s.card :=
   Equiv.ofBijective (fun c : ↥s ↦ ⟨colRevRank s c.1, colRevRank_lt_card c.2⟩)
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨fun a b hab ↦ by
@@ -122,6 +130,7 @@ private noncomputable def colRevEquiv (s : Finset (ℕ × ℕ)) : ↥s ≃ Fin s
       · exact Subtype.ext h
       · exact absurd (colRevRank_lt_of_lt a.2 h) (by omega)
       · exact absurd (colRevRank_lt_of_lt b.2 h) (by omega), by simp⟩)
+
 private theorem colRevEquiv_lt_iff {s : Finset (ℕ × ℕ)} (a b : ↥s) :
     colRevEquiv s a < colRevEquiv s b ↔ colRevLt a.1 b.1 := by
   change colRevRank s a.1 < colRevRank s b.1 ↔ colRevLt a.1 b.1
@@ -130,6 +139,7 @@ private theorem colRevEquiv_lt_iff {s : Finset (ℕ × ℕ)} (a b : ↥s) :
   · rw [h] at hlt; exact absurd hlt (lt_irrefl _)
   · exact h
   · exact absurd (lt_trans hlt (colRevRank_lt_of_lt b.2 h)) (lt_irrefl _)
+
 private theorem colRev_lt_iff_row {s : Finset (ℕ × ℕ)} {a b : ↥s}
     (hdich : a.1.1 < b.1.1 ↔ ¬ a.1.2 < b.1.2) :
     a.1.1 < b.1.1 ↔ colRevEquiv s b < colRevEquiv s a := by
@@ -138,6 +148,7 @@ private theorem colRev_lt_iff_row {s : Finset (ℕ × ℕ)} {a b : ↥s}
   rintro (hcol | ⟨_, hrow⟩)
   · exact hdich.mpr (by omega)
   · exact hrow
+
 private theorem colRev_lt_iff_col {s : Finset (ℕ × ℕ)} {a b : ↥s}
     (hdich : a.1.1 < b.1.1 ↔ ¬ a.1.2 < b.1.2) :
     a.1.2 < b.1.2 ↔ colRevEquiv s a < colRevEquiv s b := by
@@ -146,12 +157,15 @@ private theorem colRev_lt_iff_col {s : Finset (ℕ × ℕ)} {a b : ↥s}
   rintro (hcol | ⟨hcol, hrow⟩)
   · exact hcol
   · have := hdich.mpr (by omega); omega
+
 private theorem perm_cast_descentCount {m n : ℕ} (h : m = n) (σ : Equiv.Perm (Fin m)) :
     ((finCongr h).permCongr σ).descentCount = σ.descentCount := by
   subst h; rw [show (finCongr rfl).permCongr σ = σ from by ext i; rfl]
+
 private theorem perm_cast_majorIndex {m n : ℕ} (h : m = n) (σ : Equiv.Perm (Fin m)) :
     ((finCongr h).permCongr σ).majorIndex = σ.majorIndex := by
   subst h; rw [show (finCongr rfl).permCongr σ = σ from by ext i; rfl]
+
 private theorem linExt_ext {P : Type*} [PartialOrder P] [Fintype P]
     {π₁ π₂ : Order.LinExt P} (h : ∀ x : P, (π₁ x : ℕ) = (π₂ x : ℕ)) : π₁ = π₂ := by
   cases π₁; cases π₂; congr 1; ext x; exact h x
@@ -171,9 +185,11 @@ def linExtOrderIsoCongr {P Q : Type*} [PartialOrder P] [Fintype P]
         σ.strictMono (e.strictMono hxy) }
   left_inv _ := linExt_ext fun _ ↦ by simp
   right_inv _ := linExt_ext fun _ ↦ by simp
+
 @[simp] theorem linExtOrderIsoCongr_apply_val {P Q : Type*} [PartialOrder P] [Fintype P]
     [PartialOrder Q] [Fintype Q] (e : P ≃o Q) (π : Order.LinExt P) (q : Q) :
     (linExtOrderIsoCongr e π q : ℕ) = (π (e.symm q) : ℕ) := by rfl
+
 @[simp] theorem linExtOrderIsoCongr_symm_apply_val {P Q : Type*} [PartialOrder P] [Fintype P]
     [PartialOrder Q] [Fintype Q] (e : P ≃o Q) (σ : Order.LinExt Q) (p : P) :
     ((linExtOrderIsoCongr e).symm σ p : ℕ) = (σ (e p) : ℕ) := by rfl
@@ -233,11 +249,13 @@ def linExtOrderDual {P : Type*} [PartialOrder P] [Fintype P] :
   right_inv σ := linExt_ext fun x ↦ by
     change (Fin.cast (Fintype.card_orderDual P).symm
       (Fin.rev (Fin.rev (Fin.cast (Fintype.card_orderDual P) (σ x)))) : ℕ) = (σ x : ℕ); simp
+
 /-- Evaluation formula for `linExtOrderDual` on the dual poset `Pᵒᵈ`. -/
 theorem linExtOrderDual_apply_val {P : Type*} [PartialOrder P] [Fintype P]
     (π : Order.LinExt P) (x : Pᵒᵈ) :
     (linExtOrderDual π x : ℕ) = Fintype.card P - 1 - (π (OrderDual.ofDual x) : ℕ) := by
   change (Fin.rev (π (OrderDual.ofDual x)) : ℕ) = _; rw [Fin.val_rev]; omega
+
 @[simp] theorem linExtOrderDual_symm_apply_val {P : Type*} [PartialOrder P] [Fintype P]
     (σ : Order.LinExt Pᵒᵈ) (x : P) :
     (linExtOrderDual.symm σ x : ℕ) = Fintype.card P - 1 - (σ (OrderDual.toDual x) : ℕ) := by
@@ -292,8 +310,10 @@ def cellTransposeOrderIso (μ : YoungDiagram) : ↥μ.cells ≃o ↥μ.transpose
   left_inv c := Subtype.ext (Prod.swap_swap c.1)
   right_inv c := Subtype.ext (Prod.swap_swap c.1)
   map_rel_iff' := by intro _ _; exact and_comm
+
 @[simp] theorem cellTransposeOrderIso_apply_val (μ : YoungDiagram) (c : ↥μ.cells) :
     (cellTransposeOrderIso μ c).1 = c.1.swap := by rfl
+
 @[simp] theorem cellTransposeOrderIso_symm_apply_val (μ : YoungDiagram) (c : ↥μ.transpose.cells) :
     ((cellTransposeOrderIso μ).symm c).1 = c.1.swap := by rfl
 
@@ -309,6 +329,7 @@ def skewCellTransposeOrderIso (inner outer : YoungDiagram) :
   left_inv c := Subtype.ext (Prod.swap_swap c.1)
   right_inv c := Subtype.ext (Prod.swap_swap c.1)
   map_rel_iff' := by intro _ _; exact and_comm
+
 @[simp] theorem skewCellTransposeOrderIso_apply_val (inner outer : YoungDiagram)
     (c : {c : ℕ × ℕ // c ∈ outer.cells \ inner.cells}) :
     (skewCellTransposeOrderIso inner outer c).1 = c.1.swap := by rfl
@@ -373,9 +394,11 @@ def sytEquivYoungPosetLinExt (μ : YoungDiagram) :
         π.strictMono (Subtype.mk_lt_mk.mpr (Prod.mk_lt_mk_iff_left.mpr hi)) }
   left_inv _ := TauCeti.StandardYoungTableau.ext fun _ ↦ Fin.ext rfl
   right_inv _ := linExt_ext fun _ ↦ rfl
+
 @[simp] theorem sytEquivYoungPosetLinExt_apply_val (μ : YoungDiagram)
     (T : TauCeti.StandardYoungTableau μ) (c : ↥μ.cells) :
     (sytEquivYoungPosetLinExt μ T c : ℕ) = (T c : ℕ) := by rfl
+
 @[simp] theorem sytEquivYoungPosetLinExt_symm_apply_val (μ : YoungDiagram)
     (π : Order.LinExt ↥μ.cells) (c : ↥μ.cells) :
     ((sytEquivYoungPosetLinExt μ).symm π c : ℕ) = (π c : ℕ) := by rfl
@@ -416,10 +439,12 @@ def skewSytEquivSkewPosetLinExt {inner outer : YoungDiagram} (h : inner ≤ oute
         π.strictMono (Subtype.mk_lt_mk.mpr (Prod.lt_iff.mpr (Or.inl ⟨hi, le_of_eq hj⟩))) }
   left_inv _ := TauCeti.SkewStandardYoungTableau.ext fun _ ↦ Fin.ext rfl
   right_inv _ := linExt_ext fun _ ↦ rfl
+
 @[simp] theorem skewSytEquivSkewPosetLinExt_apply_val {inner outer : YoungDiagram}
     (h : inner ≤ outer) (T : TauCeti.SkewStandardYoungTableau inner outer)
     (c : {c : ℕ × ℕ // c ∈ outer.cells \ inner.cells}) :
     (skewSytEquivSkewPosetLinExt h T c : ℕ) = (T c : ℕ) := by rfl
+
 @[simp] theorem skewSytEquivSkewPosetLinExt_symm_apply_val {inner outer : YoungDiagram}
     (h : inner ≤ outer) (π : Order.LinExt {c : ℕ × ℕ // c ∈ outer.cells \ inner.cells})
     (c : {c : ℕ × ℕ // c ∈ outer.cells \ inner.cells}) :
@@ -497,6 +522,7 @@ private theorem syt_row_lt_iff_not_col_lt {μ : YoungDiagram}
     · have hTlt : (T b : ℕ) < (T a : ℕ) := syt_strictMono T hlt
       rw [hTa, hTb] at hTlt; dsimp at hTlt; omega
     · have hval := congrArg Fin.val (hTb ▸ hTa ▸ congrArg T heq); dsimp at hval; omega
+
 private theorem skewSyt_row_lt_iff_not_col_lt {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer)
     (i : Fin (outer.card - inner.card)) (hi : (i : ℕ) + 1 < outer.card - inner.card) :
@@ -526,36 +552,46 @@ private theorem skewSyt_row_lt_iff_not_col_lt {inner outer : YoungDiagram}
 def sytDescentSet {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) : Finset (Fin μ.card) :=
   Finset.univ.filter fun i : Fin μ.card ↦
     ∃ h : (i : ℕ) + 1 < μ.card, (T.toTableau.symm i).1.1 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.1
+
 theorem sytDescentSet_def {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytDescentSet T = Finset.univ.filter fun i : Fin μ.card ↦ ∃ h : (i : ℕ) + 1 < μ.card,
       (T.toTableau.symm i).1.1 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.1 := by rfl
+
 @[simp, grind =] theorem mem_sytDescentSet_iff {μ : YoungDiagram}
     (T : TauCeti.StandardYoungTableau μ) (i : Fin μ.card) : i ∈ sytDescentSet T ↔
       ∃ h : (i : ℕ) + 1 < μ.card,
         (T.toTableau.symm i).1.1 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.1 := by
   simp [sytDescentSet_def]
+
 /-- Ascent set of a standard Young tableau `T`: labels `i` with `i + 1` in a strictly larger col. -/
 def sytAscentSet {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) : Finset (Fin μ.card) :=
   Finset.univ.filter fun i : Fin μ.card ↦
     ∃ h : (i : ℕ) + 1 < μ.card, (T.toTableau.symm i).1.2 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.2
+
 theorem sytAscentSet_def {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytAscentSet T = Finset.univ.filter fun i : Fin μ.card ↦ ∃ h : (i : ℕ) + 1 < μ.card,
       (T.toTableau.symm i).1.2 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.2 := by rfl
+
 @[simp, grind =] theorem mem_sytAscentSet_iff {μ : YoungDiagram}
     (T : TauCeti.StandardYoungTableau μ) (i : Fin μ.card) : i ∈ sytAscentSet T ↔
       ∃ h : (i : ℕ) + 1 < μ.card,
         (T.toTableau.symm i).1.2 < (T.toTableau.symm ⟨(i : ℕ) + 1, h⟩).1.2 := by
   simp [sytAscentSet_def]
+
 /-- Number of descents of a standard Young tableau `T`. -/
 def sytDescentCount {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) : ℕ :=
   (sytDescentSet T).card
+
 theorem sytDescentCount_def {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytDescentCount T = (sytDescentSet T).card := by rfl
+
 /-- Major index of a standard Young tableau `T`: `∑ i ∈ sytDescentSet T, (i + 1)`. -/
 def sytMajorIndex {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) : ℕ :=
   ∑ i ∈ sytDescentSet T, ((i : ℕ) + 1)
+
 theorem sytMajorIndex_def {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytMajorIndex T = ∑ i ∈ sytDescentSet T, ((i : ℕ) + 1) := by rfl
+
 /-- Inverse column-reading permutation of a standard Young tableau `T`. -/
 noncomputable def sytColReadingPerm {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     Equiv.Perm (Fin μ.card) := T.toTableau.symm.trans (colRevEquiv μ.cells)
@@ -565,19 +601,23 @@ theorem sytDescentSet_eq_colReadingPerm {μ : YoungDiagram} (T : TauCeti.Standar
     sytDescentSet T = (sytColReadingPerm T).descentSet := by
   ext i; rw [mem_sytDescentSet_iff, Equiv.Perm.mem_descentSet_iff, Equiv.Perm.isDescentAt_iff]
   exact exists_congr fun hi ↦ colRev_lt_iff_row (syt_row_lt_iff_not_col_lt T i hi)
+
 /-- The ascent set of `T` equals the ascent set of its inverse column-reading permutation. -/
 theorem sytAscentSet_eq_colReadingPerm {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytAscentSet T = (sytColReadingPerm T).ascentSet := by
   ext i; rw [mem_sytAscentSet_iff, Equiv.Perm.mem_ascentSet_iff, Equiv.Perm.isAscentAt_iff]
   exact exists_congr fun hi ↦ colRev_lt_iff_col (syt_row_lt_iff_not_col_lt T i hi)
+
 /-- The descent count of `T` equals the descent count of `sytColReadingPerm T`. -/
 theorem sytDescentCount_eq_colReadingPerm {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytDescentCount T = (sytColReadingPerm T).descentCount := by
   rw [sytDescentCount_def, Equiv.Perm.descentCount_def, sytDescentSet_eq_colReadingPerm]
+
 /-- The major index of `T` equals the major index of `sytColReadingPerm T`. -/
 theorem sytMajorIndex_eq_colReadingPerm {μ : YoungDiagram} (T : TauCeti.StandardYoungTableau μ) :
     sytMajorIndex T = (sytColReadingPerm T).majorIndex := by
   rw [sytMajorIndex_def, Equiv.Perm.majorIndex_def, sytDescentSet_eq_colReadingPerm]
+
 /-- The descent and ascent sets of a standard Young tableau are disjoint. -/
 theorem disjoint_sytDescentSet_sytAscentSet {μ : YoungDiagram}
     (T : TauCeti.StandardYoungTableau μ) : Disjoint (sytDescentSet T) (sytAscentSet T) := by
@@ -649,51 +689,62 @@ theorem sytMajorIndex_transpose_add {μ : YoungDiagram} (T : TauCeti.StandardYou
 theorem skewCard_transpose (inner outer : YoungDiagram) :
     outer.transpose.card - inner.transpose.card = outer.card - inner.card := by
   rw [YoungDiagram.card_transpose, YoungDiagram.card_transpose]
+
 /-- Descent set of a skew standard Young tableau `T`. -/
 def skewSytDescentSet {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) : Finset (Fin (outer.card - inner.card)) :=
   Finset.univ.filter fun i : Fin (outer.card - inner.card) ↦
     ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
       (T.labeling.symm i).1.1 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.1
+
 theorem skewSytDescentSet_def {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytDescentSet T = Finset.univ.filter fun i : Fin (outer.card - inner.card) ↦
       ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
         (T.labeling.symm i).1.1 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.1 := by rfl
+
 @[simp, grind =] theorem mem_skewSytDescentSet_iff {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) (i : Fin (outer.card - inner.card)) :
     i ∈ skewSytDescentSet T ↔ ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
       (T.labeling.symm i).1.1 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.1 := by
   simp [skewSytDescentSet_def]
+
 /-- Ascent set of a skew standard Young tableau `T`. -/
 def skewSytAscentSet {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) : Finset (Fin (outer.card - inner.card)) :=
   Finset.univ.filter fun i : Fin (outer.card - inner.card) ↦
     ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
       (T.labeling.symm i).1.2 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.2
+
 theorem skewSytAscentSet_def {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytAscentSet T = Finset.univ.filter fun i : Fin (outer.card - inner.card) ↦
       ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
         (T.labeling.symm i).1.2 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.2 := by rfl
+
 @[simp, grind =] theorem mem_skewSytAscentSet_iff {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) (i : Fin (outer.card - inner.card)) :
     i ∈ skewSytAscentSet T ↔ ∃ h : (i : ℕ) + 1 < outer.card - inner.card,
       (T.labeling.symm i).1.2 < (T.labeling.symm ⟨(i : ℕ) + 1, h⟩).1.2 := by
   simp [skewSytAscentSet_def]
+
 /-- Number of descents of a skew standard Young tableau `T`. -/
 def skewSytDescentCount {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) : ℕ := (skewSytDescentSet T).card
+
 theorem skewSytDescentCount_def {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytDescentCount T = (skewSytDescentSet T).card := by rfl
+
 /-- Major index of a skew standard Young tableau `T`. -/
 def skewSytMajorIndex {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) : ℕ :=
   ∑ i ∈ skewSytDescentSet T, ((i : ℕ) + 1)
+
 theorem skewSytMajorIndex_def {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytMajorIndex T = ∑ i ∈ skewSytDescentSet T, ((i : ℕ) + 1) := by rfl
+
 /-- Inverse column-reading permutation of a skew standard Young tableau. -/
 noncomputable def skewSytColReadingPerm {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
@@ -707,17 +758,20 @@ theorem skewSytDescentSet_eq_colReadingPerm {inner outer : YoungDiagram}
     skewSytDescentSet T = (skewSytColReadingPerm T).descentSet := by
   ext i; rw [mem_skewSytDescentSet_iff, Equiv.Perm.mem_descentSet_iff, Equiv.Perm.isDescentAt_iff]
   exact exists_congr fun hi ↦ colRev_lt_iff_row (skewSyt_row_lt_iff_not_col_lt T i hi)
+
 /-- The ascent set of a skew SYT equals that of `skewSytColReadingPerm T`. -/
 theorem skewSytAscentSet_eq_colReadingPerm {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytAscentSet T = (skewSytColReadingPerm T).ascentSet := by
   ext i; rw [mem_skewSytAscentSet_iff, Equiv.Perm.mem_ascentSet_iff, Equiv.Perm.isAscentAt_iff]
   exact exists_congr fun hi ↦ colRev_lt_iff_col (skewSyt_row_lt_iff_not_col_lt T i hi)
+
 /-- The descent count of a skew SYT equals that of `skewSytColReadingPerm T`. -/
 theorem skewSytDescentCount_eq_colReadingPerm {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
     skewSytDescentCount T = (skewSytColReadingPerm T).descentCount := by
   rw [skewSytDescentCount_def, Equiv.Perm.descentCount_def, skewSytDescentSet_eq_colReadingPerm]
+
 /-- The major index of a skew SYT equals that of `skewSytColReadingPerm T`. -/
 theorem skewSytMajorIndex_eq_colReadingPerm {inner outer : YoungDiagram}
     (T : TauCeti.SkewStandardYoungTableau inner outer) :
@@ -856,19 +910,24 @@ theorem linExtMajPoly_rectangle_palindromic (r c : ℕ)
 noncomputable def sytMajPoly (μ : YoungDiagram) (i : ℕ) : Polynomial ℤ :=
   ∑ T ∈ Finset.univ.filter (fun T : TauCeti.StandardYoungTableau μ ↦ sytDescentCount T = i),
     (Polynomial.X : Polynomial ℤ) ^ sytMajorIndex T
+
 theorem sytMajPoly_def (μ : YoungDiagram) (i : ℕ) : sytMajPoly μ i =
     ∑ T ∈ Finset.univ.filter (fun T : TauCeti.StandardYoungTableau μ ↦ sytDescentCount T = i),
       (Polynomial.X : Polynomial ℤ) ^ sytMajorIndex T := by rfl
+
 /-- Evaluating `sytMajPoly μ i` at `1` counts standard Young tableaux of shape `μ` with `i`
 descents. -/
 theorem sytMajPoly_eval_one (μ : YoungDiagram) (i : ℕ) :
     (sytMajPoly μ i).eval 1 = ((Finset.univ.filter (fun T : TauCeti.StandardYoungTableau μ ↦
       sytDescentCount T = i)).card : ℤ) := eval_one_sum_X_pow _ _
+
 /-- Total tableau major-index polynomial `∑_{T ∈ SYT(μ)} X^{maj(T)}`. -/
 noncomputable def sytMajorIndexPoly (μ : YoungDiagram) : Polynomial ℤ :=
   ∑ T : TauCeti.StandardYoungTableau μ, (Polynomial.X : Polynomial ℤ) ^ sytMajorIndex T
+
 theorem sytMajorIndexPoly_def (μ : YoungDiagram) : sytMajorIndexPoly μ =
     ∑ T : TauCeti.StandardYoungTableau μ, (Polynomial.X : Polynomial ℤ) ^ sytMajorIndex T := by rfl
+
 /-- Evaluating `sytMajorIndexPoly μ` at `1` equals `TauCeti.standardCount μ`. -/
 theorem sytMajorIndexPoly_eval_one (μ : YoungDiagram) :
     (sytMajorIndexPoly μ).eval 1 = (TauCeti.standardCount μ : ℤ) := by
@@ -944,6 +1003,7 @@ private theorem linExt_fin_val (n : ℕ) (π : Order.LinExt (Fin n)) (k : Fin n)
   have hsum : ∑ x : Fin n, (π x : ℕ) = ∑ x : Fin n, (x : ℕ) :=
     Fintype.sum_equiv (π.toEquiv.trans (finCongr (Fintype.card_fin n))) _ _ fun _ ↦ rfl
   exact ((Finset.sum_eq_sum_iff_of_le (fun x _ ↦ hle x)).mp hsum.symm k (Finset.mem_univ k)).symm
+
 private theorem linExt_fin_unique (n : ℕ) (π : Order.LinExt (Fin n)) : π = Order.LinExt.fin n :=
   linExt_ext fun k ↦ by rw [linExt_fin_val n π k, linExt_fin_val n (Order.LinExt.fin n) k]
 
@@ -952,11 +1012,13 @@ theorem linExt_singleRow_eq_fin {μ : YoungDiagram} (h : μ.colLen 0 ≤ 1)
     (π : Order.LinExt ↥μ.cells) :
     π = (linExtOrderIsoCongr (singleRowCellsOrderIso μ h)).symm (Order.LinExt.fin μ.card) :=
   (Equiv.eq_symm_apply _).mpr (linExt_fin_unique μ.card _)
+
 /-- Every linear extension of a single-column diagram equals the transport of `Order.LinExt.fin`. -/
 theorem linExt_singleCol_eq_fin {μ : YoungDiagram} (h : μ.rowLen 0 ≤ 1)
     (π : Order.LinExt ↥μ.cells) :
     π = (linExtOrderIsoCongr (singleColCellsOrderIso μ h)).symm (Order.LinExt.fin μ.card) :=
   (Equiv.eq_symm_apply _).mpr (linExt_fin_unique μ.card _)
+
 /-- For `Fin n`, `Order.linExtMajPoly (Order.LinExt.fin n) i` is `1` at `i = 0` and `0` else. -/
 theorem linExtMajPoly_fin (n i : ℕ) :
     Order.linExtMajPoly (Order.LinExt.fin n) i = if i = 0 then 1 else 0 := by
@@ -967,11 +1029,13 @@ theorem linExtMajPoly_fin (n i : ℕ) :
   rcases eq_or_ne i 0 with rfl | hi
   · simp [Order.LinExt.relPerm_self]
   · simp [hi, Ne.symm]
+
 /-- `Order.linExtMajPoly` for any single-row diagram is `1` at `i = 0` and `0` otherwise. -/
 theorem linExtMajPoly_singleRow {μ : YoungDiagram} (h : μ.colLen 0 ≤ 1)
     (π : Order.LinExt ↥μ.cells) (i : ℕ) : Order.linExtMajPoly π i = if i = 0 then 1 else 0 := by
   rw [linExtMajPoly_orderIso (singleRowCellsOrderIso μ h).symm (Order.LinExt.fin μ.card) π i,
     linExtMajPoly_fin]
+
 /-- `Order.linExtMajPoly` for any single-column diagram is `1` at `i = 0` and `0` otherwise. -/
 theorem linExtMajPoly_singleCol {μ : YoungDiagram} (h : μ.rowLen 0 ≤ 1)
     (π : Order.LinExt ↥μ.cells) (i : ℕ) : Order.linExtMajPoly π i = if i = 0 then 1 else 0 := by
@@ -1041,9 +1105,11 @@ private theorem syt_zero_zero_eq_zero {μ : YoungDiagram} (h : (0, 0) ∈ μ)
 
 private theorem hook_zero_mem (a b : ℕ) : (0, 0) ∈ hookDiagram (a + 1) b :=
   mem_hookDiagram.mpr ⟨Nat.zero_lt_succ b, Nat.zero_lt_succ a, Or.inl rfl⟩
+
 private theorem hook_arm_mem (a b : ℕ) (j : Fin a) :
     (0, j.1 + 1) ∈ hookDiagram (a + 1) b :=
   mem_hookDiagram.mpr ⟨Nat.zero_lt_succ b, by omega, Or.inl rfl⟩
+
 private theorem hook_leg_mem (a b : ℕ) (i : Fin b) :
     (i.1 + 1, 0) ∈ hookDiagram (a + 1) b :=
   mem_hookDiagram.mpr ⟨by omega, Nat.zero_lt_succ a, Or.inr rfl⟩
@@ -1066,6 +1132,7 @@ private def hookArmEmb {a b : ℕ}
     have h2 : (T ⟨(0, j₁.1 + 1), _⟩ : ℕ) < (T ⟨(0, j₂.1 + 1), _⟩ : ℕ) :=
       T.row_strict (Nat.succ_lt_succ hj) (hook_arm_mem a b j₂)
     omega))
+
 private def hookLegEmb {a b : ℕ}
     (T : TauCeti.StandardYoungTableau (hookDiagram (a + 1) b)) :
     Fin b ↪o Fin (a + b) := OrderEmbedding.ofStrictMono
@@ -1084,6 +1151,7 @@ private def hookLegEmb {a b : ℕ}
     have h2 : (T ⟨(i₁.1 + 1, 0), _⟩ : ℕ) < (T ⟨(i₂.1 + 1, 0), _⟩ : ℕ) :=
       T.col_strict (Nat.succ_lt_succ hi) (hook_leg_mem a b i₂)
     omega))
+
 private theorem hookLegEmb_mem_compl {a b : ℕ}
     (T : TauCeti.StandardYoungTableau (hookDiagram (a + 1) b)) (i : Fin b) :
     hookLegEmb T i ∈ ((Finset.univ : Finset (Fin a)).image (hookArmEmb T))ᶜ := by
@@ -1099,6 +1167,7 @@ private theorem hookLegEmb_mem_compl {a b : ℕ}
   have hEq : T ⟨(0, j.1 + 1), (YoungDiagram.mem_cells _).mpr (hook_arm_mem a b j)⟩ =
       T ⟨(i.1 + 1, 0), (YoungDiagram.mem_cells _).mpr (hook_leg_mem a b i)⟩ := Fin.ext (by omega)
   have hceq := Prod.mk.inj (congrArg Subtype.val (T.injective hEq)); dsimp only at hceq; omega
+
 private noncomputable def hookFill {a b : ℕ} (s : {s : Finset (Fin (a + b)) // s.card = a})
     (c : ↥(hookDiagram (a + 1) b).cells) :
     Fin (hookDiagram (a + 1) b).card :=
@@ -1113,12 +1182,14 @@ private noncomputable def hookFill {a b : ℕ} (s : {s : Finset (Fin (a + b)) //
     have hc := mem_hookDiagram.mp ((YoungDiagram.mem_cells _).mp c.2)
     let v := s.1ᶜ.orderEmbOfFin hsc ⟨c.1.1 - 1, by omega⟩
     ⟨(v : ℕ) + 1, by rw [card_hookDiagram_succ]; have := v.2; omega⟩
+
 private theorem arm_ne_leg_val {a b : ℕ} (s : {s : Finset (Fin (a + b)) // s.card = a})
     (hsc : s.1ᶜ.card = b) (i : Fin a) (j : Fin b) :
     (s.1.orderEmbOfFin s.2 i : ℕ) ≠ (s.1ᶜ.orderEmbOfFin hsc j : ℕ) := fun h ↦
   (Finset.mem_compl.mp (Finset.orderEmbOfFin_mem s.1ᶜ hsc j))
     ((Fin.ext h : s.1.orderEmbOfFin s.2 i = s.1ᶜ.orderEmbOfFin hsc j) ▸
       Finset.orderEmbOfFin_mem s.1 s.2 i)
+
 private theorem hookFill_injective {a b : ℕ} (s : {s : Finset (Fin (a + b)) // s.card = a}) :
     Function.Injective (hookFill s) := by
   have hsc : s.1ᶜ.card = b := by rw [Finset.card_compl, Fintype.card_fin, s.2]; omega
@@ -1279,12 +1350,14 @@ theorem standardCount_staircase_mul_prod_odd (p : ℕ) :
         ∏ k ∈ Finset.range p, (2 * k + 1) ^ (p - k) = ((p + 1).choose 2).factorial := by
   rw [← prod_hookLength_staircase p, ← YoungDiagram.card_staircase_eq_choose p]
   exact TauCeti.standardCount_mul_prod_hookLength (YoungDiagram.staircase p)
+
 /-- **Thrall's staircase SYT formula** as an exact natural-number quotient. -/
 theorem standardCount_staircase (p : ℕ) :
     TauCeti.standardCount (YoungDiagram.staircase p) =
       ((p + 1).choose 2).factorial / ∏ k ∈ Finset.range p, (2 * k + 1) ^ (p - k) := by
   rw [← prod_hookLength_staircase p, ← YoungDiagram.card_staircase_eq_choose p]
   exact TauCeti.standardCount_eq_factorial_div_prod_hookLength (YoungDiagram.staircase p)
+
 /-- Every staircase Young diagram has a palindromic total tableau major-index polynomial. -/
 theorem sytMajorIndexPoly_staircase_palindromic (p : ℕ) :
     (sytMajorIndexPoly (YoungDiagram.staircase p)).reflect

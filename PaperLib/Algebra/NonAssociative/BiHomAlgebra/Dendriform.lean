@@ -83,21 +83,25 @@ class IsMultiplicative (H : BiHomDendriformAlgebra R D) : Prop where
       (∀ x y : D, H.rightTwist (H.succ x y) = H.succ (H.rightTwist x) (H.rightTwist y)) :=
   ⟨fun h ↦ ⟨h.map_prec_left, h.map_prec_right, h.map_succ_left, h.map_succ_right⟩,
    fun ⟨hpl, hpr, hsl, hsr⟩ ↦ ⟨hpl, hpr, hsl, hsr⟩⟩
+
 /-- Multiplicativity of `leftTwist` on `prec` in a multiplicative BiHom-dendriform algebra. -/
 @[simp, grind =] theorem IsMultiplicative.leftTwist_prec {H : BiHomDendriformAlgebra R D}
     [H.IsMultiplicative] (x y : D) :
     H.leftTwist (H.prec x y) = H.prec (H.leftTwist x) (H.leftTwist y) :=
   IsMultiplicative.map_prec_left x y
+
 /-- Multiplicativity of `rightTwist` on `prec` in a multiplicative BiHom-dendriform algebra. -/
 @[simp, grind =] theorem IsMultiplicative.rightTwist_prec {H : BiHomDendriformAlgebra R D}
     [H.IsMultiplicative] (x y : D) :
     H.rightTwist (H.prec x y) = H.prec (H.rightTwist x) (H.rightTwist y) :=
   IsMultiplicative.map_prec_right x y
+
 /-- Multiplicativity of `leftTwist` on `succ` in a multiplicative BiHom-dendriform algebra. -/
 @[simp, grind =] theorem IsMultiplicative.leftTwist_succ {H : BiHomDendriformAlgebra R D}
     [H.IsMultiplicative] (x y : D) :
     H.leftTwist (H.succ x y) = H.succ (H.leftTwist x) (H.leftTwist y) :=
   IsMultiplicative.map_succ_left x y
+
 /-- Multiplicativity of `rightTwist` on `succ` in a multiplicative BiHom-dendriform algebra. -/
 @[simp, grind =] theorem IsMultiplicative.rightTwist_succ {H : BiHomDendriformAlgebra R D}
     [H.IsMultiplicative] (x y : D) :
@@ -149,18 +153,21 @@ theorem IsRegular.leftInv_prec {H : BiHomDendriformAlgebra R D} [h : H.IsRegular
       H.prec (H.toBiHomModule.leftInv x) (H.toBiHomModule.leftInv y) :=
   inv_op H.leftTwist _ _ h.bijective_leftTwist.injective
     H.toBiHomModule.leftTwist_leftInv IsMultiplicative.leftTwist_prec x y
+
 /-- The right inverse `β⁻¹` of a regular BiHom-dendriform algebra preserves `prec`. -/
 theorem IsRegular.rightInv_prec {H : BiHomDendriformAlgebra R D} [h : H.IsRegular] (x y : D) :
     H.toBiHomModule.rightInv (H.prec x y) =
       H.prec (H.toBiHomModule.rightInv x) (H.toBiHomModule.rightInv y) :=
   inv_op H.rightTwist _ _ h.bijective_rightTwist.injective
     H.toBiHomModule.rightTwist_rightInv IsMultiplicative.rightTwist_prec x y
+
 /-- The left inverse `α⁻¹` of a regular BiHom-dendriform algebra preserves `succ`. -/
 theorem IsRegular.leftInv_succ {H : BiHomDendriformAlgebra R D} [h : H.IsRegular] (x y : D) :
     H.toBiHomModule.leftInv (H.succ x y) =
       H.succ (H.toBiHomModule.leftInv x) (H.toBiHomModule.leftInv y) :=
   inv_op H.leftTwist _ _ h.bijective_leftTwist.injective
     H.toBiHomModule.leftTwist_leftInv IsMultiplicative.leftTwist_succ x y
+
 /-- The right inverse `β⁻¹` of a regular BiHom-dendriform algebra preserves `succ`. -/
 theorem IsRegular.rightInv_succ {H : BiHomDendriformAlgebra R D} [h : H.IsRegular] (x y : D) :
     H.toBiHomModule.rightInv (H.succ x y) =
@@ -189,18 +196,23 @@ theorem op_def (H : BiHomDendriformAlgebra R D) : H.op =
     { leftTwist := H.rightTwist, rightTwist := H.leftTwist
       comm_twist' := fun x ↦ (H.comm_twist x).symm, prec := H.succ.flip, succ := H.prec.flip } :=
   (rfl)
+
 /-- Evaluation of `leftTwist` on `H.op`. -/
 @[simp, grind =] theorem op_leftTwist_apply (H : BiHomDendriformAlgebra R D) (x : D) :
     H.op.leftTwist x = H.rightTwist x := (rfl)
+
 /-- Evaluation of `rightTwist` on `H.op`. -/
 @[simp, grind =] theorem op_rightTwist_apply (H : BiHomDendriformAlgebra R D) (x : D) :
     H.op.rightTwist x = H.leftTwist x := (rfl)
+
 /-- Evaluation of `prec` on `H.op`. -/
 @[simp, grind =] theorem op_prec_apply (H : BiHomDendriformAlgebra R D) (x y : D) :
     H.op.prec x y = H.succ y x := (rfl)
+
 /-- Evaluation of `succ` on `H.op`. -/
 @[simp, grind =] theorem op_succ_apply (H : BiHomDendriformAlgebra R D) (x y : D) :
     H.op.succ x y = H.prec y x := (rfl)
+
 /-- Taking the opposite BiHom-dendriform algebra twice recovers `H`. -/
 @[simp, grind =] theorem op_op (H : BiHomDendriformAlgebra R D) : H.op.op = H := by
   ext x y <;> rfl
@@ -212,11 +224,13 @@ instance instIsMultiplicativeOp (H : BiHomDendriformAlgebra R D) [H.IsMultiplica
   map_prec_right x y := IsMultiplicative.leftTwist_succ y x
   map_succ_left x y := IsMultiplicative.rightTwist_prec y x
   map_succ_right x y := IsMultiplicative.leftTwist_prec y x
+
 /-- The opposite of a regular BiHom-dendriform algebra is regular. -/
 instance instIsRegularOp (H : BiHomDendriformAlgebra R D) [hr : H.IsRegular] :
     H.op.IsRegular where
   toIsMultiplicative := instIsMultiplicativeOp H
   bijective_leftTwist := hr.bijective_rightTwist; bijective_rightTwist := hr.bijective_leftTwist
+
 /-- The opposite of a BiHom-dendriform algebra satisfying `IsBiHomDendriform` again satisfies
 `IsBiHomDendriform`. -/
 instance instIsBiHomDendriformOp (H : BiHomDendriformAlgebra R D) [H.IsBiHomDendriform] :
@@ -236,9 +250,11 @@ def totalMul (H : BiHomDendriformAlgebra R D) : D →ₗ[R] D →ₗ[R] D := H.p
 
 /-- Definitional unfolding of `BiHomDendriformAlgebra.totalMul`. -/
 theorem totalMul_def (H : BiHomDendriformAlgebra R D) : H.totalMul = H.prec + H.succ := (rfl)
+
 /-- Evaluation of `H.totalMul`. -/
 @[simp, grind =] theorem totalMul_apply (H : BiHomDendriformAlgebra R D) (x y : D) :
     H.totalMul x y = H.prec x y + H.succ x y := (rfl)
+
 /-- The total multiplication of `H.op` reverses the arguments of `H.totalMul`. -/
 @[grind =] theorem op_totalMul_apply (H : BiHomDendriformAlgebra R D) (x y : D) :
     H.op.totalMul x y = H.totalMul y x := by
@@ -261,12 +277,15 @@ def toBiHomAlgebra (H : BiHomDendriformAlgebra R D) : BiHomAlgebra R D where
 /-- Definitional unfolding of `BiHomDendriformAlgebra.toBiHomAlgebra`. -/
 theorem toBiHomAlgebra_def (H : BiHomDendriformAlgebra R D) :
     H.toBiHomAlgebra = { toBiHomModule := H.toBiHomModule, mul := H.totalMul } := (rfl)
+
 /-- Evaluation of `leftTwist` on `H.toBiHomAlgebra`. -/
 @[simp, grind =] theorem toBiHomAlgebra_leftTwist_apply (H : BiHomDendriformAlgebra R D) (x : D) :
     H.toBiHomAlgebra.leftTwist x = H.leftTwist x := (rfl)
+
 /-- Evaluation of `rightTwist` on `H.toBiHomAlgebra`. -/
 @[simp, grind =] theorem toBiHomAlgebra_rightTwist_apply (H : BiHomDendriformAlgebra R D)
     (x : D) : H.toBiHomAlgebra.rightTwist x = H.rightTwist x := (rfl)
+
 /-- Evaluation of `mul` on `H.toBiHomAlgebra`. -/
 @[simp, grind =] theorem toBiHomAlgebra_mul_apply (H : BiHomDendriformAlgebra R D) (x y : D) :
     H.toBiHomAlgebra.mul x y = H.totalMul x y := (rfl)
@@ -280,11 +299,13 @@ instance instIsMultiplicativeToBiHomAlgebra (H : BiHomDendriformAlgebra R D)
   map_mul_right x y := by
     simp only [toBiHomAlgebra_rightTwist_apply, toBiHomAlgebra_mul_apply, totalMul_apply, map_add,
       IsMultiplicative.rightTwist_prec, IsMultiplicative.rightTwist_succ]
+
 /-- `H.toBiHomAlgebra` is regular whenever `H` is regular. -/
 instance instIsRegularToBiHomAlgebra (H : BiHomDendriformAlgebra R D) [hr : H.IsRegular] :
     H.toBiHomAlgebra.IsRegular where
   toIsMultiplicative := instIsMultiplicativeToBiHomAlgebra H
   bijective_leftTwist := hr.bijective_leftTwist; bijective_rightTwist := hr.bijective_rightTwist
+
 /-- `H.toBiHomAlgebra` is BiHom-associative whenever `H` satisfies `IsBiHomDendriform`. -/
 instance instIsBiHomAssociativeToBiHomAlgebra (H : BiHomDendriformAlgebra R D)
     [H.IsBiHomDendriform] : H.toBiHomAlgebra.IsBiHomAssociative where
@@ -321,14 +342,18 @@ instance instFunLike : FunLike (BiHomDendriformHom H₁ H₂) D D' where
   coe f := f.toLinearMap
   coe_injective f g h := by
     cases f; cases g; congr; exact BiHomModuleHom.ext (LinearMap.ext fun x ↦ congrFun h x)
+
 /-- `R`-linear map class instance on `BiHomDendriformHom H₁ H₂`. -/
 instance instLinearMapClass : LinearMapClass (BiHomDendriformHom H₁ H₂) R D D' where
   map_add f := f.toLinearMap.map_add; map_smulₛₗ f := f.toLinearMap.map_smul
+
 /-- Two BiHom-dendriform morphisms are equal if they agree pointwise. -/
 @[ext] theorem ext {f g : BiHomDendriformHom H₁ H₂} (h : ∀ x : D, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 /-- Evaluation of the underlying `R`-linear map of a BiHom-dendriform morphism. -/
 theorem toLinearMap_apply (f : BiHomDendriformHom H₁ H₂) (x : D) : f.toLinearMap x = f x := (rfl)
+
 /-- Evaluation of a BiHom-dendriform morphism constructed via `mk`. -/
 @[simp, grind =] theorem mk_apply (f : BiHomModuleHom H₁.toBiHomModule H₂.toBiHomModule)
     (hp : ∀ x y : D, f (H₁.prec x y) = H₂.prec (f x) (f y))
@@ -340,15 +365,19 @@ variable (f : BiHomDendriformHom H₁ H₂)
 /-- A BiHom-dendriform morphism commutes with left twisting maps. -/
 @[simp, grind =] theorem map_leftTwist (x : D) : f (H₁.leftTwist x) = H₂.leftTwist (f x) :=
   f.map_leftTwist' x
+
 /-- A BiHom-dendriform morphism commutes with right twisting maps. -/
 @[simp, grind =] theorem map_rightTwist (x : D) : f (H₁.rightTwist x) = H₂.rightTwist (f x) :=
   f.map_rightTwist' x
+
 /-- A BiHom-dendriform morphism preserves `prec`. -/
 @[simp, grind =] theorem map_prec (x y : D) : f (H₁.prec x y) = H₂.prec (f x) (f y) :=
   f.map_prec' x y
+
 /-- A BiHom-dendriform morphism preserves `succ`. -/
 @[simp, grind =] theorem map_succ (x y : D) : f (H₁.succ x y) = H₂.succ (f x) (f y) :=
   f.map_succ' x y
+
 /-- A BiHom-dendriform morphism preserves the total multiplication `totalMul`. -/
 @[grind =] theorem map_totalMul (x y : D) : f (H₁.totalMul x y) = H₂.totalMul (f x) (f y) := by
   simp only [BiHomDendriformAlgebra.totalMul_apply, map_add, map_prec, map_succ]
@@ -358,9 +387,11 @@ end Lemmas
 def id (H : BiHomDendriformAlgebra R D) : BiHomDendriformHom H H where
   toBiHomModuleHom := BiHomModuleHom.id H.toBiHomModule
   map_prec' _ _ := rfl; map_succ' _ _ := rfl
+
 /-- Definitional unfolding of `BiHomDendriformHom.id`. -/
 theorem id_def (H : BiHomDendriformAlgebra R D) :
     id H = ⟨BiHomModuleHom.id H.toBiHomModule, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ := (rfl)
+
 /-- Evaluation of `BiHomDendriformHom.id`. -/
 @[simp, grind =] theorem id_apply (H : BiHomDendriformAlgebra R D) (x : D) :
     BiHomDendriformHom.id H x = x := (rfl)
@@ -371,20 +402,25 @@ def comp (g : BiHomDendriformHom H₂ H₃) (f : BiHomDendriformHom H₁ H₂) :
   toBiHomModuleHom := g.toBiHomModuleHom.comp f.toBiHomModuleHom
   map_prec' x y := by change g (f (H₁.prec x y)) = H₃.prec (g (f x)) (g (f y)); simp
   map_succ' x y := by change g (f (H₁.succ x y)) = H₃.succ (g (f x)) (g (f y)); simp
+
 /-- Definitional unfolding of the linear map underlying `g.comp f`. -/
 theorem comp_toLinearMap (g : BiHomDendriformHom H₂ H₃) (f : BiHomDendriformHom H₁ H₂) :
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := (rfl)
+
 /-- Evaluation of a composition of BiHom-dendriform morphisms. -/
 @[simp, grind =] theorem comp_apply (g : BiHomDendriformHom H₂ H₃) (f : BiHomDendriformHom H₁ H₂)
     (x : D) : (g.comp f) x = g (f x) := (rfl)
+
 /-- Associativity of composition of BiHom-dendriform morphisms. -/
 theorem comp_assoc {D''' : Type*} [AddCommGroup D'''] [Module R D''']
     {H₄ : BiHomDendriformAlgebra R D'''} (h : BiHomDendriformHom H₃ H₄)
     (g : BiHomDendriformHom H₂ H₃) (f : BiHomDendriformHom H₁ H₂) :
     (h.comp g).comp f = h.comp (g.comp f) := ext fun _ ↦ rfl
+
 /-- Left identity law for composition of BiHom-dendriform morphisms. -/
 @[simp, grind =] theorem id_comp (f : BiHomDendriformHom H₁ H₂) : (id H₂).comp f = f :=
   ext fun _ ↦ rfl
+
 /-- Right identity law for composition of BiHom-dendriform morphisms. -/
 @[simp, grind =] theorem comp_id (f : BiHomDendriformHom H₁ H₂) : f.comp (id H₁) = f :=
   ext fun _ ↦ rfl
@@ -397,9 +433,11 @@ def toBiHomAlgebraHom (f : BiHomDendriformHom H₁ H₂) :
     change f (H₁.toBiHomAlgebra.mul x y) = H₂.toBiHomAlgebra.mul (f x) (f y)
     rw [BiHomDendriformAlgebra.toBiHomAlgebra_mul_apply,
       BiHomDendriformAlgebra.toBiHomAlgebra_mul_apply, f.map_totalMul]
+
 /-- Definitional unfolding of the linear map underlying `f.toBiHomAlgebraHom`. -/
 theorem toBiHomAlgebraHom_toLinearMap (f : BiHomDendriformHom H₁ H₂) :
     f.toBiHomAlgebraHom.toLinearMap = f.toLinearMap := (rfl)
+
 /-- Evaluation of `f.toBiHomAlgebraHom`. -/
 @[simp, grind =] theorem toBiHomAlgebraHom_apply (f : BiHomDendriformHom H₁ H₂) (x : D) :
     f.toBiHomAlgebraHom x = f x := (rfl)
@@ -429,15 +467,19 @@ instance instFunLike : FunLike (BiHomDendriformEquiv H₁ H₂) D D' where
   coe e := e.toLinearEquiv
   coe_injective e₁ e₂ h := by
     cases e₁; cases e₂; congr; exact BiHomModuleEquiv.ext (LinearEquiv.ext fun x ↦ congrFun h x)
+
 /-- `R`-linear map class instance on `BiHomDendriformEquiv H₁ H₂`. -/
 instance instLinearMapClass : LinearMapClass (BiHomDendriformEquiv H₁ H₂) R D D' where
   map_add e := e.toLinearEquiv.map_add; map_smulₛₗ e := e.toLinearEquiv.map_smul
+
 /-- Two BiHom-dendriform equivalences are equal if they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : BiHomDendriformEquiv H₁ H₂} (h : ∀ x : D, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Evaluation of the underlying `R`-linear equivalence of a BiHom-dendriform equivalence. -/
 theorem toLinearEquiv_apply (e : BiHomDendriformEquiv H₁ H₂) (x : D) :
     e.toLinearEquiv x = e x := (rfl)
+
 /-- Evaluation of a BiHom-dendriform equivalence constructed via `mk`. -/
 @[simp, grind =] theorem mk_apply (e : BiHomModuleEquiv H₁.toBiHomModule H₂.toBiHomModule)
     (hp : ∀ x y : D, e (H₁.prec x y) = H₂.prec (e x) (e y))
@@ -448,11 +490,13 @@ theorem toLinearEquiv_apply (e : BiHomDendriformEquiv H₁ H₂) (x : D) :
 def refl (H : BiHomDendriformAlgebra R D) : BiHomDendriformEquiv H H where
   toLinearEquiv := LinearEquiv.refl R D
   map_leftTwist' _ := rfl; map_rightTwist' _ := rfl; map_prec' _ _ := rfl; map_succ' _ _ := rfl
+
 /-- Definitional unfolding of `BiHomDendriformEquiv.refl`. -/
 theorem refl_def (H : BiHomDendriformAlgebra R D) : refl H =
     { toLinearEquiv := LinearEquiv.refl R D, map_leftTwist' := fun _ ↦ rfl
       map_rightTwist' := fun _ ↦ rfl, map_prec' := fun _ _ ↦ rfl
       map_succ' := fun _ _ ↦ rfl } := (rfl)
+
 /-- Evaluation of the reflexive BiHom-dendriform equivalence. -/
 @[simp, grind =] theorem refl_apply (H : BiHomDendriformAlgebra R D) (x : D) :
     refl H x = x := (rfl)
@@ -468,9 +512,11 @@ def symm (e : BiHomDendriformEquiv H₁ H₂) : BiHomDendriformEquiv H₂ H₁ w
     change e.toLinearEquiv (e.toLinearEquiv.symm (H₂.succ x y)) =
       e.toLinearEquiv (H₁.succ (e.toLinearEquiv.symm x) (e.toLinearEquiv.symm y))
     simp only [LinearEquiv.apply_symm_apply, e.map_succ'])
+
 /-- Definitional unfolding of the linear equivalence underlying `e.symm`. -/
 theorem symm_toLinearEquiv (e : BiHomDendriformEquiv H₁ H₂) :
     e.symm.toLinearEquiv = e.toLinearEquiv.symm := (rfl)
+
 /-- Inverse of the reflexive BiHom-dendriform equivalence is itself. -/
 @[simp, grind =] theorem symm_refl (H : BiHomDendriformAlgebra R D) : (refl H).symm = refl H :=
   ext fun _ ↦ rfl
@@ -480,31 +526,40 @@ variable (e : BiHomDendriformEquiv H₁ H₂)
 /-- Evaluation of `e.symm (e x)`. -/
 @[simp, grind =] theorem symm_apply_apply (x : D) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 /-- Evaluation of `e (e.symm y)`. -/
 @[simp, grind =] theorem apply_symm_apply (y : D') : e (e.symm y) = y :=
   e.toLinearEquiv.apply_symm_apply y
+
 /-- Double inverse of a BiHom-dendriform equivalence is the original equivalence. -/
 @[simp, grind =] theorem symm_symm : e.symm.symm = e := ext fun _ ↦ rfl
+
 /-- Commutation with left twisting maps. -/
 @[simp, grind =] theorem map_leftTwist (x : D) : e (H₁.leftTwist x) = H₂.leftTwist (e x) :=
   e.map_leftTwist' x
+
 /-- Commutation with right twisting maps. -/
 @[simp, grind =] theorem map_rightTwist (x : D) : e (H₁.rightTwist x) = H₂.rightTwist (e x) :=
   e.map_rightTwist' x
+
 /-- Preservation of `prec`. -/
 @[simp, grind =] theorem map_prec (x y : D) : e (H₁.prec x y) = H₂.prec (e x) (e y) :=
   e.map_prec' x y
+
 /-- Preservation of `succ`. -/
 @[simp, grind =] theorem map_succ (x y : D) : e (H₁.succ x y) = H₂.succ (e x) (e y) :=
   e.map_succ' x y
+
 /-- Underlying BiHom-dendriform morphism of a BiHom-dendriform equivalence. -/
 def toBiHomDendriformHom : BiHomDendriformHom H₁ H₂ where
   toBiHomModuleHom := e.toBiHomModuleEquiv.toBiHomModuleHom
   map_prec' := e.map_prec'; map_succ' := e.map_succ'
+
 /-- Definitional unfolding of `BiHomDendriformEquiv.toBiHomDendriformHom`. -/
 theorem toBiHomDendriformHom_def : e.toBiHomDendriformHom =
     { toBiHomModuleHom := e.toBiHomModuleEquiv.toBiHomModuleHom
       map_prec' := e.map_prec', map_succ' := e.map_succ' } := (rfl)
+
 /-- Evaluation of `e.toBiHomDendriformHom`. -/
 @[simp, grind =] theorem toBiHomDendriformHom_apply (x : D) :
     e.toBiHomDendriformHom x = e x := (rfl)
@@ -518,20 +573,25 @@ def trans (e₁ : BiHomDendriformEquiv H₁ H₂) (e₂ : BiHomDendriformEquiv H
   map_rightTwist' x := by change e₂ (e₁ (H₁.rightTwist x)) = H₃.rightTwist (e₂ (e₁ x)); simp
   map_prec' x y := by change e₂ (e₁ (H₁.prec x y)) = H₃.prec (e₂ (e₁ x)) (e₂ (e₁ y)); simp
   map_succ' x y := by change e₂ (e₁ (H₁.succ x y)) = H₃.succ (e₂ (e₁ x)) (e₂ (e₁ y)); simp
+
 /-- Definitional unfolding of the linear equivalence underlying `e₁.trans e₂`. -/
 theorem trans_toLinearEquiv (e₁ : BiHomDendriformEquiv H₁ H₂) (e₂ : BiHomDendriformEquiv H₂ H₃) :
     (e₁.trans e₂).toLinearEquiv = e₁.toLinearEquiv.trans e₂.toLinearEquiv := (rfl)
+
 /-- Evaluation of a composition of BiHom-dendriform equivalences. -/
 @[simp, grind =] theorem trans_apply (e₁ : BiHomDendriformEquiv H₁ H₂)
     (e₂ : BiHomDendriformEquiv H₂ H₃) (x : D) : (e₁.trans e₂) x = e₂ (e₁ x) := (rfl)
+
 /-- Associativity of composition of BiHom-dendriform equivalences. -/
 theorem trans_assoc {D''' : Type*} [AddCommGroup D'''] [Module R D''']
     {H₄ : BiHomDendriformAlgebra R D'''} (e₁ : BiHomDendriformEquiv H₁ H₂)
     (e₂ : BiHomDendriformEquiv H₂ H₃) (e₃ : BiHomDendriformEquiv H₃ H₄) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := ext fun _ ↦ rfl
+
 /-- Left identity law for composition of BiHom-dendriform equivalences. -/
 @[simp, grind =] theorem refl_trans (e : BiHomDendriformEquiv H₁ H₂) : (refl H₁).trans e = e :=
   ext fun _ ↦ rfl
+
 /-- Right identity law for composition of BiHom-dendriform equivalences. -/
 @[simp, grind =] theorem trans_refl (e : BiHomDendriformEquiv H₁ H₂) : e.trans (refl H₂) = e :=
   ext fun _ ↦ rfl
@@ -542,9 +602,11 @@ noncomputable def ofBijective (f : BiHomDendriformHom H₁ H₂) (hf : Function.
   toLinearEquiv := LinearEquiv.ofBijective f.toLinearMap hf
   map_leftTwist' := f.map_leftTwist'; map_rightTwist' := f.map_rightTwist'
   map_prec' := f.map_prec'; map_succ' := f.map_succ'
+
 /-- Definitional unfolding of the linear equivalence underlying `ofBijective f hf`. -/
 theorem ofBijective_toLinearEquiv (f : BiHomDendriformHom H₁ H₂) (hf : Function.Bijective f) :
     (ofBijective f hf).toLinearEquiv = LinearEquiv.ofBijective f.toLinearMap hf := (rfl)
+
 /-- Evaluation of `BiHomDendriformEquiv.ofBijective`. -/
 @[simp, grind =] theorem ofBijective_apply (f : BiHomDendriformHom H₁ H₂)
     (hf : Function.Bijective f) (x : D) : ofBijective f hf x = f x := (rfl)
@@ -567,18 +629,23 @@ def ofDendriformAlgebra (D : DendriformAlgebra R A) : BiHomDendriformAlgebra R A
 theorem ofDendriformAlgebra_def (D : DendriformAlgebra R A) : ofDendriformAlgebra D =
     { leftTwist := LinearMap.id, rightTwist := LinearMap.id
       comm_twist' := fun _ ↦ rfl, prec := D.prec, succ := D.succ } := (rfl)
+
 /-- Evaluation of `leftTwist` on `ofDendriformAlgebra D`. -/
 @[simp, grind =] theorem ofDendriformAlgebra_leftTwist_apply (D : DendriformAlgebra R A)
     (x : A) : (ofDendriformAlgebra D).leftTwist x = x := (rfl)
+
 /-- Evaluation of `rightTwist` on `ofDendriformAlgebra D`. -/
 @[simp, grind =] theorem ofDendriformAlgebra_rightTwist_apply (D : DendriformAlgebra R A)
     (x : A) : (ofDendriformAlgebra D).rightTwist x = x := (rfl)
+
 /-- Evaluation of `prec` on `ofDendriformAlgebra D`. -/
 @[simp, grind =] theorem ofDendriformAlgebra_prec_apply (D : DendriformAlgebra R A)
     (x y : A) : (ofDendriformAlgebra D).prec x y = D.prec x y := (rfl)
+
 /-- Evaluation of `succ` on `ofDendriformAlgebra D`. -/
 @[simp, grind =] theorem ofDendriformAlgebra_succ_apply (D : DendriformAlgebra R A)
     (x y : A) : (ofDendriformAlgebra D).succ x y = D.succ x y := (rfl)
+
 /-- Evaluation of `totalMul` on `ofDendriformAlgebra D`. -/
 @[grind =] theorem ofDendriformAlgebra_totalMul_apply (D : DendriformAlgebra R A)
     (x y : A) : (ofDendriformAlgebra D).totalMul x y = D.totalMul x y := (rfl)
@@ -588,11 +655,13 @@ instance instIsMultiplicativeOfDendriformAlgebra (D : DendriformAlgebra R A) :
     (ofDendriformAlgebra D).IsMultiplicative where
   map_prec_left _ _ := rfl; map_prec_right _ _ := rfl
   map_succ_left _ _ := rfl; map_succ_right _ _ := rfl
+
 /-- `ofDendriformAlgebra D` is regular. -/
 instance instIsRegularOfDendriformAlgebra (D : DendriformAlgebra R A) :
     (ofDendriformAlgebra D).IsRegular where
   toIsMultiplicative := instIsMultiplicativeOfDendriformAlgebra D
   bijective_leftTwist := Function.bijective_id; bijective_rightTwist := Function.bijective_id
+
 /-- `ofDendriformAlgebra D` satisfies the BiHom-dendriform axioms. -/
 instance instIsBiHomDendriformOfDendriformAlgebra (D : DendriformAlgebra R A) :
     (ofDendriformAlgebra D).IsBiHomDendriform where
@@ -635,21 +704,27 @@ variable (hcomm : ∀ x : D, α' (β' x) = β' (α' x))
 /-- Definitional unfolding of `leftTwist` on `H.yauTwist α' β' hcomm`. -/
 theorem yauTwist_leftTwist :
     (H.yauTwist α' β' hcomm).leftTwist = H.leftTwist.comp α'.toLinearMap := (rfl)
+
 /-- Definitional unfolding of `rightTwist` on `H.yauTwist α' β' hcomm`. -/
 theorem yauTwist_rightTwist :
     (H.yauTwist α' β' hcomm).rightTwist = H.rightTwist.comp β'.toLinearMap := (rfl)
+
 /-- Evaluation of `leftTwist` on `H.yauTwist α' β' hcomm`. -/
 @[simp, grind =] theorem yauTwist_leftTwist_apply (x : D) :
     (H.yauTwist α' β' hcomm).leftTwist x = H.leftTwist (α' x) := (rfl)
+
 /-- Evaluation of `rightTwist` on `H.yauTwist α' β' hcomm`. -/
 @[simp, grind =] theorem yauTwist_rightTwist_apply (x : D) :
     (H.yauTwist α' β' hcomm).rightTwist x = H.rightTwist (β' x) := (rfl)
+
 /-- Evaluation of `prec` on `H.yauTwist α' β' hcomm`. -/
 @[simp, grind =] theorem yauTwist_prec_apply (x y : D) :
     (H.yauTwist α' β' hcomm).prec x y = H.prec (α' x) (β' y) := (rfl)
+
 /-- Evaluation of `succ` on `H.yauTwist α' β' hcomm`. -/
 @[simp, grind =] theorem yauTwist_succ_apply (x y : D) :
     (H.yauTwist α' β' hcomm).succ x y = H.succ (α' x) (β' y) := (rfl)
+
 /-- Evaluation of `totalMul` on `H.yauTwist α' β' hcomm`. -/
 @[grind =] theorem yauTwist_totalMul_apply (x y : D) :
     (H.yauTwist α' β' hcomm).totalMul x y = H.totalMul (α' x) (β' y) := (rfl)
@@ -728,23 +803,29 @@ def dualNumDendriform : DendriformAlgebra ℤ (ℤ × ℤ) where
 /-- Evaluation of `prec` on `dualNumDendriform`. -/
 @[simp, grind =] theorem dualNumDendriform_prec_apply (x y : ℤ × ℤ) :
     dualNumDendriform.prec x y = (0, x.2 * y.1) := (rfl)
+
 /-- Evaluation of `succ` on `dualNumDendriform`. -/
 @[simp, grind =] theorem dualNumDendriform_succ_apply (x y : ℤ × ℤ) :
     dualNumDendriform.succ x y = (x.1 * y.1, x.1 * y.2) := (rfl)
 
 /-- Embedding of `dualNumDendriform` into `BiHomDendriformAlgebra ℤ (ℤ × ℤ)`. -/
 def dualNumProd : BiHomDendriformAlgebra ℤ (ℤ × ℤ) := ofDendriformAlgebra dualNumDendriform
+
 /-- Definitional unfolding of `dualNumProd`. -/
 theorem dualNumProd_def : dualNumProd = ofDendriformAlgebra dualNumDendriform := (rfl)
+
 /-- Evaluation of `leftTwist` on `dualNumProd`. -/
 @[simp, grind =] theorem dualNumProd_leftTwist_apply (x : ℤ × ℤ) :
     dualNumProd.leftTwist x = x := (rfl)
+
 /-- Evaluation of `rightTwist` on `dualNumProd`. -/
 @[simp, grind =] theorem dualNumProd_rightTwist_apply (x : ℤ × ℤ) :
     dualNumProd.rightTwist x = x := (rfl)
+
 /-- Evaluation of `prec` on `dualNumProd`. -/
 @[simp, grind =] theorem dualNumProd_prec_apply (x y : ℤ × ℤ) :
     dualNumProd.prec x y = (0, x.2 * y.1) := (rfl)
+
 /-- Evaluation of `succ` on `dualNumProd`. -/
 @[simp, grind =] theorem dualNumProd_succ_apply (x y : ℤ × ℤ) :
     dualNumProd.succ x y = (x.1 * y.1, x.1 * y.2) := (rfl)
@@ -752,6 +833,7 @@ theorem dualNumProd_def : dualNumProd = ofDendriformAlgebra dualNumDendriform :=
 /-- `dualNumProd` is regular. -/
 instance instIsRegularDualNumProd : dualNumProd.IsRegular :=
   instIsRegularOfDendriformAlgebra dualNumDendriform
+
 /-- `dualNumProd` satisfies `IsBiHomDendriform`. -/
 instance instIsBiHomDendriformDualNumProd : dualNumProd.IsBiHomDendriform :=
   instIsBiHomDendriformOfDendriformAlgebra dualNumDendriform
@@ -766,6 +848,7 @@ def signNegHom : BiHomDendriformHom dualNumProd dualNumProd where
   map_leftTwist' _ := rfl; map_rightTwist' _ := rfl
   map_prec' _ _ := by ext <;> simp [dualNumProd_prec_apply]
   map_succ' _ _ := by ext <;> simp [dualNumProd_succ_apply]
+
 /-- Evaluation of `signNegHom`. -/
 @[simp, grind =] theorem signNegHom_apply (x : ℤ × ℤ) : signNegHom x = (x.1, -x.2) := (rfl)
 
@@ -773,20 +856,25 @@ def signNegHom : BiHomDendriformHom dualNumProd dualNumProd where
 `dualNumProd` along `α(x₁, x₂) = (x₁, -x₂)` and `β = id`. -/
 def signIdTwist : BiHomDendriformAlgebra ℤ (ℤ × ℤ) :=
   dualNumProd.yauTwist signNegHom (BiHomDendriformHom.id dualNumProd) (fun _ ↦ by simp)
+
 /-- Definitional unfolding of `signIdTwist`. -/
 theorem signIdTwist_def : signIdTwist =
     dualNumProd.yauTwist signNegHom (BiHomDendriformHom.id dualNumProd) (fun _ ↦ by simp) := (rfl)
+
 /-- Evaluation of `leftTwist` on `signIdTwist`. -/
 @[simp, grind =] theorem signIdTwist_leftTwist_apply (x : ℤ × ℤ) :
     signIdTwist.leftTwist x = (x.1, -x.2) := (rfl)
+
 /-- Evaluation of `rightTwist` on `signIdTwist`. -/
 @[simp, grind =] theorem signIdTwist_rightTwist_apply (x : ℤ × ℤ) :
     signIdTwist.rightTwist x = x := (rfl)
+
 /-- Evaluation of `prec` on `signIdTwist`. -/
 @[simp, grind =] theorem signIdTwist_prec_apply (x y : ℤ × ℤ) :
     signIdTwist.prec x y = (0, -(x.2 * y.1)) := by
   rw [signIdTwist_def, yauTwist_prec_apply, signNegHom_apply, BiHomDendriformHom.id_apply,
     dualNumProd_prec_apply, neg_mul]
+
 /-- Evaluation of `succ` on `signIdTwist`. -/
 @[simp, grind =] theorem signIdTwist_succ_apply (x y : ℤ × ℤ) :
     signIdTwist.succ x y = (x.1 * y.1, x.1 * y.2) := (rfl)
@@ -799,6 +887,7 @@ instance instIsRegularSignIdTwist : signIdTwist.IsRegular :=
       exact Prod.ext h.1 h.2,
      fun y ↦ ⟨(y.1, -y.2), by ext <;> simp⟩⟩
     Function.bijective_id
+
 /-- `signIdTwist` satisfies `IsBiHomDendriform`. -/
 instance instIsBiHomDendriformSignIdTwist : signIdTwist.IsBiHomDendriform :=
   isBiHomDendriform_yauTwist dualNumProd signNegHom (BiHomDendriformHom.id dualNumProd)
@@ -810,12 +899,14 @@ theorem signIdTwist_leftTwist_ne_rightTwist : signIdTwist.leftTwist ≠ signIdTw
   have h1 := congrArg Prod.snd (DFunLike.congr_fun h (0, 1))
   simp only [signIdTwist_leftTwist_apply, signIdTwist_rightTwist_apply] at h1
   omega
+
 /-- The two dendriform operations of `signIdTwist` are distinct (`prec ≠ succ`). -/
 theorem signIdTwist_prec_ne_succ : signIdTwist.prec ≠ signIdTwist.succ := by
   intro h
   have h1 := congrArg Prod.fst (DFunLike.congr_fun (DFunLike.congr_fun h (1, 0)) (1, 0))
   simp only [signIdTwist_prec_apply, signIdTwist_succ_apply, mul_one] at h1
   omega
+
 /-- `signIdTwist` is genuinely twisted (`(prec, succ)` is not an ordinary dendriform pair). -/
 theorem signIdTwist_not_ordinary : ¬ IsDendriformPair signIdTwist.prec signIdTwist.succ := by
   intro h
@@ -829,19 +920,24 @@ and `β = id` without twisting the products gives a regular carrier failing `IsB
 def dualNumUntwisted : BiHomDendriformAlgebra ℤ (ℤ × ℤ) where
   leftTwist := signNegHom.toLinearMap; rightTwist := LinearMap.id; comm_twist' _ := rfl
   prec := dualNumProd.prec; succ := dualNumProd.succ
+
 /-- Definitional unfolding of `dualNumUntwisted`. -/
 theorem dualNumUntwisted_def : dualNumUntwisted =
     { leftTwist := signNegHom.toLinearMap, rightTwist := LinearMap.id
       comm_twist' := fun _ ↦ rfl, prec := dualNumProd.prec, succ := dualNumProd.succ } := (rfl)
+
 /-- Evaluation of `leftTwist` on `dualNumUntwisted`. -/
 @[simp, grind =] theorem dualNumUntwisted_leftTwist_apply (x : ℤ × ℤ) :
     dualNumUntwisted.leftTwist x = (x.1, -x.2) := (rfl)
+
 /-- Evaluation of `rightTwist` on `dualNumUntwisted`. -/
 @[simp, grind =] theorem dualNumUntwisted_rightTwist_apply (x : ℤ × ℤ) :
     dualNumUntwisted.rightTwist x = x := (rfl)
+
 /-- Evaluation of `prec` on `dualNumUntwisted`. -/
 @[simp, grind =] theorem dualNumUntwisted_prec_apply (x y : ℤ × ℤ) :
     dualNumUntwisted.prec x y = (0, x.2 * y.1) := (rfl)
+
 /-- Evaluation of `succ` on `dualNumUntwisted`. -/
 @[simp, grind =] theorem dualNumUntwisted_succ_apply (x y : ℤ × ℤ) :
     dualNumUntwisted.succ x y = (x.1 * y.1, x.1 * y.2) := (rfl)
@@ -854,6 +950,7 @@ instance instIsRegularDualNumUntwisted : dualNumUntwisted.IsRegular where
   map_succ_right _ _ := rfl
   bijective_leftTwist := instIsRegularSignIdTwist.bijective_leftTwist
   bijective_rightTwist := Function.bijective_id
+
 /-- `dualNumUntwisted` fails `IsBiHomDendriform` on `((0, 1), (1, 0), (1, 0))`. -/
 theorem dualNumUntwisted_not_isBiHomDendriform : ¬ dualNumUntwisted.IsBiHomDendriform := by
   intro h

@@ -69,8 +69,11 @@ def rotVec (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
 theorem rotVec_def (x : EuclideanSpace ℝ (Fin 2)) : rotVec x = WithLp.toLp 2 ![-(x 1), x 0] := rfl
 
 @[simp] theorem rotVec_apply_zero (x : EuclideanSpace ℝ (Fin 2)) : rotVec x 0 = -x 1 := rfl
+
 @[simp] theorem rotVec_apply_one (x : EuclideanSpace ℝ (Fin 2)) : rotVec x 1 = x 0 := rfl
+
 @[simp] theorem rotVec_zero : rotVec 0 = 0 := by ext i; fin_cases i <;> simp
+
 @[simp] theorem rotVec_neg (x : EuclideanSpace ℝ (Fin 2)) : rotVec (-x) = -rotVec x := by
   ext i; fin_cases i <;> simp
 
@@ -112,7 +115,9 @@ theorem polarPoint_def (r θ : ℝ) :
     polarPoint r θ = WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ] := rfl
 
 @[simp] theorem polarPoint_apply_zero (r θ : ℝ) : polarPoint r θ 0 = r * Real.cos θ := rfl
+
 @[simp] theorem polarPoint_apply_one (r θ : ℝ) : polarPoint r θ 1 = r * Real.sin θ := rfl
+
 @[simp] theorem polarPoint_zero_left (θ : ℝ) : polarPoint 0 θ = 0 := by ext i; fin_cases i <;> simp
 
 theorem smul_polarPoint (c r θ : ℝ) : c • polarPoint r θ = polarPoint (c * r) θ := by
@@ -324,6 +329,7 @@ theorem aharonovBohmPotential_def (B : EuclideanSpace ℝ (Fin 2) → ℝ)
     polarAlpha B 0 θ = 0 := by simp [polarAlpha_def]
 
 @[simp] theorem polarAlphaInf_zero (θ : ℝ) : polarAlphaInf 0 θ = 0 := by simp [polarAlphaInf_def]
+
 @[simp] theorem discFlux_zero (r : ℝ) : discFlux 0 r = 0 := by simp [discFlux_def]
 
 @[simp] theorem rescaledPotential_zero (s : ℝ) (y : EuclideanSpace ℝ (Fin 2)) :

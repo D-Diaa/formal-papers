@@ -52,6 +52,7 @@ private lemma integrable_mul_gaussianPDFReal_zero_one :
     Integrable (fun z : ℝ ↦ z * gaussianPDFReal 0 1 z) :=
   ((integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul one_ne_zero).mp
     ((memLp_id_gaussianReal 1).integrable le_rfl)).congr (ae_of_all _ fun _ ↦ mul_comm _ _)
+
 private lemma integral_Ioi_mul_gaussianPDFReal_zero_one (b : ℝ) :
     (∫ z in Ioi b, z * gaussianPDFReal 0 1 z) = gaussianPDFReal 0 1 b := by
   have hd : ∀ z ∈ Ici b, HasDerivAt (fun t ↦ -gaussianPDFReal 0 1 t)
@@ -66,6 +67,7 @@ private lemma integral_Ioi_mul_gaussianPDFReal_zero_one (b : ℝ) :
     simpa using hpdf.neg
   simpa using integral_Ioi_of_hasDerivAt_of_tendsto' hd
     integrable_mul_gaussianPDFReal_zero_one.integrableOn hlim
+
 private lemma integral_Iic_mul_gaussianPDFReal_zero_one (b : ℝ) :
     (∫ z in Iic b, z * gaussianPDFReal 0 1 z) = -gaussianPDFReal 0 1 b := by
   have hall : (∫ z : ℝ, z * gaussianPDFReal 0 1 z) = 0 := by
@@ -75,16 +77,19 @@ private lemma integral_Iic_mul_gaussianPDFReal_zero_one (b : ℝ) :
   have hsum :=
     integral_add_compl measurableSet_Iic integrable_mul_gaussianPDFReal_zero_one (s := Iic b)
   rw [compl_Iic, integral_Ioi_mul_gaussianPDFReal_zero_one, hall] at hsum; linarith
+
 private lemma hasDerivAt_const_div {c : ℝ} (hc : c ≠ 0) (y : ℝ) :
     HasDerivAt (fun s : ℝ ↦ y / s) (-(y / c ^ 2)) c := by
   convert (hasDerivAt_inv hc).const_mul y using 1
   · ext s; exact div_eq_mul_inv y s
   · field_simp [hc]
+
 /-- Location-scale Gaussian cumulative distribution function $\Phi(a, b, c)$ at $a \in \mathbb{R}$
 for mean $b \in \mathbb{R}$ and standard deviation $c \in \mathbb{R}$: equals
 `cdf (gaussianReal 0 1) ((a - b) / c)` when $c > 0$, and $\mathbf{1}_{b \le a}$ when $c \le 0$. -/
 noncomputable def gaussianLocScaleCDF (a b c : ℝ) : ℝ :=
   if 0 < c then cdf (gaussianReal 0 1) ((a - b) / c) else if b ≤ a then 1 else 0
+
 /-- Definitional equation for `ProbabilityTheory.gaussianLocScaleCDF`. -/
 lemma gaussianLocScaleCDF_def (a b c : ℝ) :
     gaussianLocScaleCDF a b c =
@@ -141,6 +146,7 @@ lemma gaussianLocScalePDF_eq_exp_of_pos {c : ℝ} (hc : 0 < c) (a b : ℝ) :
   rw [gaussianLocScalePDF_of_pos hc, gaussianPDFReal_zero_one,
     show -(((a - b) / c) ^ 2 / 2) = -(a - b) ^ 2 / (2 * c ^ 2) by field_simp [hc.ne']]
   field_simp [hc.ne', (Real.sqrt_pos.mpr (by positivity : 0 < 2 * Real.pi)).ne']
+
 /-- For $c \ge 0$, `gaussianLocScalePDF a b c` agrees with `gaussianPDFReal` of mean $b$ and
 variance $c^2$. -/
 theorem gaussianLocScalePDF_eq_gaussianPDFReal {c : ℝ} (hc : 0 ≤ c) (a b : ℝ) :
@@ -150,6 +156,7 @@ theorem gaussianLocScalePDF_eq_gaussianPDFReal {c : ℝ} (hc : 0 ≤ c) (a b : �
   · rw [gaussianLocScalePDF_eq_exp_of_pos hc_pos, gaussianPDFReal_def,
       Real.coe_toNNReal (c ^ 2) (sq_nonneg c),
       Real.sqrt_mul (by positivity : 0 ≤ 2 * Real.pi), Real.sqrt_sq hc_pos.le, mul_comm √(2 * π)]
+
 /-- Variance-parameterized density bridge for `ProbabilityTheory.gaussianLocScalePDF`. -/
 @[simp, grind =] lemma gaussianLocScalePDF_sqrt_eq_gaussianPDFReal (a b u : ℝ) :
     gaussianLocScalePDF a b √u = gaussianPDFReal b u.toNNReal a := by
@@ -157,6 +164,7 @@ theorem gaussianLocScalePDF_eq_gaussianPDFReal {c : ℝ} (hc : 0 ≤ c) (a b : �
   · rw [gaussianLocScalePDF_eq_gaussianPDFReal (Real.sqrt_nonneg u), Real.sq_sqrt hu]
   · rw [Real.sqrt_eq_zero_of_nonpos (le_of_not_ge hu), Real.toNNReal_of_nonpos (le_of_not_ge hu)]
     simp
+
 /-- For $c \ge 0$, `gaussianLocScaleCDF a b c` agrees with `cdf` of `gaussianReal` at mean $b$ and
 variance $c^2$. -/
 theorem gaussianLocScaleCDF_eq_cdf_gaussianReal {c : ℝ} (hc : 0 ≤ c) (a b : ℝ) :
@@ -169,6 +177,7 @@ theorem gaussianLocScaleCDF_eq_cdf_gaussianReal {c : ℝ} (hc : 0 ≤ c) (a b : 
       exact (sq_pos_of_pos hc_pos).ne'
     rw [gaussianLocScaleCDF_of_pos hc_pos, cdf_gaussianReal_eq_cdf_zero_one b hv a,
       Real.coe_toNNReal (c ^ 2) (sq_nonneg c), Real.sqrt_sq hc_pos.le]
+
 /-- Variance-parameterized cumulative distribution bridge for `gaussianLocScaleCDF`. -/
 theorem gaussianLocScaleCDF_sqrt_eq_cdf_gaussianReal (a b u : ℝ) :
     gaussianLocScaleCDF a b √u = cdf (gaussianReal b u.toNNReal) a := by
@@ -176,44 +185,54 @@ theorem gaussianLocScaleCDF_sqrt_eq_cdf_gaussianReal (a b u : ℝ) :
   · rw [gaussianLocScaleCDF_eq_cdf_gaussianReal (Real.sqrt_nonneg u), Real.sq_sqrt hu]
   · rw [Real.sqrt_eq_zero_of_nonpos (le_of_not_ge hu), Real.toNNReal_of_nonpos (le_of_not_ge hu),
       gaussianLocScaleCDF_zero_stdDev, cdf_gaussianReal_zero]
+
 /-- Real measure bridge for `gaussianLocScaleCDF` on $(-\infty, a]$ for $c \ge 0$. -/
 theorem gaussianLocScaleCDF_eq_measureReal_Iic {c : ℝ} (hc : 0 ≤ c) (a b : ℝ) :
     gaussianLocScaleCDF a b c = (gaussianReal b (Real.toNNReal (c ^ 2))).real (Set.Iic a) := by
   rw [gaussianLocScaleCDF_eq_cdf_gaussianReal hc, cdf_eq_real]
+
 /-- Extended-nonnegative measure bridge for `ProbabilityTheory.gaussianLocScaleCDF` ($c \ge 0$). -/
 theorem gaussianReal_Iic_eq_ofReal_gaussianLocScaleCDF {c : ℝ} (hc : 0 ≤ c) (a b : ℝ) :
     gaussianReal b (Real.toNNReal (c ^ 2)) (Set.Iic a) =
       ENNReal.ofReal (gaussianLocScaleCDF a b c) := by
   rw [gaussianLocScaleCDF_eq_cdf_gaussianReal hc, ofReal_cdf]
+
 /-- Nonnegativity $0 \le \Phi(a, b, c)$ for all $a, b, c \in \mathbb{R}$. -/
 lemma gaussianLocScaleCDF_nonneg (a b c : ℝ) : 0 ≤ gaussianLocScaleCDF a b c := by
   rw [gaussianLocScaleCDF_def]
   split_ifs <;> [exact cdf_nonneg (gaussianReal 0 1) _; norm_num; norm_num]
+
 /-- Upper bound $\Phi(a, b, c) \le 1$ for all $a, b, c \in \mathbb{R}$. -/
 lemma gaussianLocScaleCDF_le_one (a b c : ℝ) : gaussianLocScaleCDF a b c ≤ 1 := by
   rw [gaussianLocScaleCDF_def]
   split_ifs <;> [exact cdf_le_one (gaussianReal 0 1) _; norm_num; norm_num]
+
 /-- Strict positivity $0 < \Phi(a, b, c)$ for $c > 0$. -/
 theorem gaussianLocScaleCDF_pos {c : ℝ} (hc : 0 < c) (a b : ℝ) : 0 < gaussianLocScaleCDF a b c := by
   rw [gaussianLocScaleCDF_of_pos hc]; exact cdf_gaussianReal_pos 0 one_ne_zero _
+
 /-- Strict upper bound $\Phi(a, b, c) < 1$ for $c > 0$. -/
 theorem gaussianLocScaleCDF_lt_one {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     gaussianLocScaleCDF a b c < 1 := by
   rw [gaussianLocScaleCDF_of_pos hc]; exact cdf_gaussianReal_lt_one 0 one_ne_zero _
+
 /-- Nonnegativity $0 \le \phi(a, b, c)$ for all $a, b, c \in \mathbb{R}$. -/
 lemma gaussianLocScalePDF_nonneg (a b c : ℝ) : 0 ≤ gaussianLocScalePDF a b c := by
   rw [gaussianLocScalePDF_def]
   split_ifs with hc <;> [exact mul_nonneg (by positivity) (gaussianPDFReal_nonneg 0 1 _); rfl]
+
 /-- Strict positivity $0 < \phi(a, b, c)$ for $c > 0$. -/
 theorem gaussianLocScalePDF_pos {c : ℝ} (hc : 0 < c) (a b : ℝ) : 0 < gaussianLocScalePDF a b c := by
   rw [gaussianLocScalePDF_of_pos hc]
   exact mul_pos (by positivity) (gaussianPDFReal_pos 0 1 _ one_ne_zero)
+
 /-- Peak density bound $\phi(a, b, c) \le (c \sqrt{2\pi})^{-1}$ for $c > 0$. -/
 lemma gaussianLocScalePDF_le_inv_sqrt {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     gaussianLocScalePDF a b c ≤ (c * √(2 * Real.pi))⁻¹ := by
   rw [gaussianLocScalePDF_eq_exp_of_pos hc]
   exact mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr
     (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by positivity)))
+
 /-- Exchange symmetry $\phi(a, b, c) = \phi(b, a, c)$ for all $a, b, c \in \mathbb{R}$. -/
 lemma gaussianLocScalePDF_symm (a b c : ℝ) :
     gaussianLocScalePDF a b c = gaussianLocScalePDF b a c := by
@@ -221,17 +240,20 @@ lemma gaussianLocScalePDF_symm (a b c : ℝ) :
   · rw [gaussianLocScalePDF_eq_exp_of_pos hc, gaussianLocScalePDF_eq_exp_of_pos hc,
       show -(a - b) ^ 2 = -(b - a) ^ 2 by ring]
   · rw [gaussianLocScalePDF_of_nonpos (not_lt.mp hc), gaussianLocScalePDF_of_nonpos (not_lt.mp hc)]
+
 /-- Reflection symmetry $\Phi(a, b, c) + \Phi(b, a, c) = 1$ for $c > 0$. -/
 lemma gaussianLocScaleCDF_add_symm_of_pos {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     gaussianLocScaleCDF a b c + gaussianLocScaleCDF b a c = 1 := by
   rw [gaussianLocScaleCDF_of_pos hc, gaussianLocScaleCDF_of_pos hc,
     show (b - a) / c = -((a - b) / c) by ring, cdf_gaussianReal_zero_one_neg]; ring
+
 /-- Strict monotonicity of $a \mapsto \Phi(a, b, c)$ on $\mathbb{R}$ when $c > 0$. -/
 lemma strictMono_gaussianLocScaleCDF_left {c : ℝ} (hc : 0 < c) (b : ℝ) :
     StrictMono (fun a ↦ gaussianLocScaleCDF a b c) := fun a₁ a₂ ha ↦ by
   simp only [gaussianLocScaleCDF_of_pos hc]
   exact strictMono_cdf_gaussianReal 0 one_ne_zero
     (div_lt_div_of_pos_right (sub_lt_sub_right ha b) hc)
+
 /-- Monotonicity of $a \mapsto \Phi(a, b, c)$ on $\mathbb{R}$ for every $b, c \in \mathbb{R}$. -/
 lemma monotone_gaussianLocScaleCDF_left (b c : ℝ) :
     Monotone (fun a ↦ gaussianLocScaleCDF a b c) := by
@@ -239,12 +261,14 @@ lemma monotone_gaussianLocScaleCDF_left (b c : ℝ) :
   · exact (strictMono_gaussianLocScaleCDF_left hc b).monotone
   · intro a₁ a₂ ha; simp only [gaussianLocScaleCDF_of_nonpos (not_lt.mp hc)]
     split_ifs with h₁ h₂ <;> [rfl; exact absurd (h₁.trans ha) h₂; norm_num; rfl]
+
 /-- Strict antitonicity of $b \mapsto \Phi(a, b, c)$ on $\mathbb{R}$ when $c > 0$. -/
 lemma strictAnti_gaussianLocScaleCDF_mean {c : ℝ} (hc : 0 < c) (a : ℝ) :
     StrictAnti (fun b ↦ gaussianLocScaleCDF a b c) := fun b₁ b₂ hb ↦ by
   simp only [gaussianLocScaleCDF_of_pos hc]
   exact strictMono_cdf_gaussianReal 0 one_ne_zero
     (div_lt_div_of_pos_right (sub_lt_sub_left hb a) hc)
+
 /-- Antitonicity of $b \mapsto \Phi(a, b, c)$ on $\mathbb{R}$ for every $a, c \in \mathbb{R}$. -/
 lemma antitone_gaussianLocScaleCDF_mean (a c : ℝ) :
     Antitone (fun b ↦ gaussianLocScaleCDF a b c) := by
@@ -252,6 +276,7 @@ lemma antitone_gaussianLocScaleCDF_mean (a c : ℝ) :
   · exact (strictAnti_gaussianLocScaleCDF_mean hc a).antitone
   · intro b₁ b₂ hb; simp only [gaussianLocScaleCDF_of_nonpos (not_lt.mp hc)]
     split_ifs with h₁ h₂ <;> [rfl; exact absurd (hb.trans h₁) h₂; norm_num; rfl]
+
 /-- As $a \to +\infty$, $\Phi(a, b, c) \to 1$ for every $b, c \in \mathbb{R}$. -/
 theorem tendsto_gaussianLocScaleCDF_atTop (b c : ℝ) :
     Tendsto (fun a ↦ gaussianLocScaleCDF a b c) atTop (𝓝 1) := by
@@ -262,6 +287,7 @@ theorem tendsto_gaussianLocScaleCDF_atTop (b c : ℝ) :
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop b] with a ha
     rw [gaussianLocScaleCDF_of_nonpos (not_lt.mp hc), ite_eq_left ha]
+
 /-- As $a \to -\infty$, $\Phi(a, b, c) \to 0$ for every $b, c \in \mathbb{R}$. -/
 theorem tendsto_gaussianLocScaleCDF_atBot (b c : ℝ) :
     Tendsto (fun a ↦ gaussianLocScaleCDF a b c) atBot (𝓝 0) := by
@@ -272,6 +298,7 @@ theorem tendsto_gaussianLocScaleCDF_atBot (b c : ℝ) :
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_lt_atBot b] with a ha
     rw [gaussianLocScaleCDF_of_nonpos (not_lt.mp hc), ite_eq_right (not_le.mpr ha)]
+
 /-- As $a \to +\infty$, $\phi(a, b, c) \to 0$ for every $b, c \in \mathbb{R}$. -/
 theorem tendsto_gaussianLocScalePDF_atTop (b c : ℝ) :
     Tendsto (fun a ↦ gaussianLocScalePDF a b c) atTop (𝓝 0) := by
@@ -285,6 +312,7 @@ theorem tendsto_gaussianLocScalePDF_atTop (b c : ℝ) :
       ((tendsto_id.atTop_add tendsto_const_nhds).atTop_mul_const (inv_pos.mpr hc))).const_mul
       (1 / c)).congr fun a ↦ (gaussianLocScalePDF_of_pos hc a b).symm
   · exact tendsto_const_nhds.congr fun a ↦ (gaussianLocScalePDF_of_nonpos (not_lt.mp hc) a b).symm
+
 /-- As $a \to -\infty$, $\phi(a, b, c) \to 0$ for every $b, c \in \mathbb{R}$. -/
 theorem tendsto_gaussianLocScalePDF_atBot (b c : ℝ) :
     Tendsto (fun a ↦ gaussianLocScalePDF a b c) atBot (𝓝 0) := by
@@ -292,6 +320,7 @@ theorem tendsto_gaussianLocScalePDF_atBot (b c : ℝ) :
   by_cases hc : 0 < c
   · simp only [Function.comp_apply, gaussianLocScalePDF_eq_exp_of_pos hc]; congr 3; ring
   · simp [Function.comp_apply, gaussianLocScalePDF_of_nonpos (not_lt.mp hc)]
+
 /-- Partial derivative $\partial_a \Phi(a, b, c) = \phi(a, b, c)$ for $c > 0$. -/
 theorem hasDerivAt_gaussianLocScaleCDF_left {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     HasDerivAt (fun y ↦ gaussianLocScaleCDF y b c) (gaussianLocScalePDF a b c) a := by
@@ -299,12 +328,14 @@ theorem hasDerivAt_gaussianLocScaleCDF_left {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     (((hasDerivAt_id' a).sub_const b).div_const c)
   rw [Function.comp_def] at hcomp; rw [gaussianLocScalePDF_of_pos hc, mul_comm (1 / c)]
   exact hcomp.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ gaussianLocScaleCDF_of_pos hc y b)
+
 /-- Partial derivative $\partial_b \Phi(a, x, c) = -\phi(a, x, c)$ at $x$ for $c > 0$. -/
 theorem hasDerivAt_gaussianLocScaleCDF_mean {c : ℝ} (hc : 0 < c) (a x : ℝ) :
     HasDerivAt (fun y ↦ gaussianLocScaleCDF a y c) (-gaussianLocScalePDF a x c) x := by
   rw [gaussianLocScalePDF_symm]
   exact ((hasDerivAt_gaussianLocScaleCDF_left hc x a).const_sub 1).congr_of_eventuallyEq
     (Eventually.of_forall fun y ↦ by linarith [gaussianLocScaleCDF_add_symm_of_pos hc a y])
+
 /-- Partial derivative $\partial_c \Phi(a, b, c) = -((a - b) / c)\,\phi(a, b, c)$ for $c > 0$. -/
 theorem hasDerivAt_gaussianLocScaleCDF_stdDev {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     HasDerivAt (fun s ↦ gaussianLocScaleCDF a b s) (-((a - b) / c) * gaussianLocScalePDF a b c)
@@ -315,6 +346,7 @@ theorem hasDerivAt_gaussianLocScaleCDF_stdDev {c : ℝ} (hc : 0 < c) (a b : ℝ)
   refine (hcomp.congr_deriv (by rw [gaussianLocScalePDF_of_pos hc]; field_simp [hc.ne']))
     |>.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds hc] with s hs using gaussianLocScaleCDF_of_pos hs a b
+
 /-- Partial derivative $\partial_a \phi(a, b, c) = -((a - b) / c^2)\,\phi(a, b, c)$ for $c > 0$. -/
 theorem hasDerivAt_gaussianLocScalePDF_left {c : ℝ} (hc : 0 < c) (a b : ℝ) :
     HasDerivAt (fun y ↦ gaussianLocScalePDF y b c)
@@ -324,12 +356,14 @@ theorem hasDerivAt_gaussianLocScalePDF_left {c : ℝ} (hc : 0 < c) (a b : ℝ) :
   refine (hcomp.congr_deriv ?_).congr_of_eventuallyEq
     (Eventually.of_forall fun y ↦ gaussianLocScalePDF_of_pos hc y b)
   rw [gaussianLocScalePDF_of_pos hc]; simp [NNReal.coe_one]; field_simp [hc.ne']
+
 /-- Partial derivative $\partial_x \phi(a, x, c) = ((a - x) / c^2)\,\phi(a, x, c)$ for $c > 0$. -/
 theorem hasDerivAt_gaussianLocScalePDF_mean {c : ℝ} (hc : 0 < c) (a x : ℝ) :
     HasDerivAt (fun y ↦ gaussianLocScalePDF a y c)
       (((a - x) / c ^ 2) * gaussianLocScalePDF a x c) x := by
   rw [funext fun y ↦ gaussianLocScalePDF_symm a y c, gaussianLocScalePDF_symm a x c]
   exact (hasDerivAt_gaussianLocScalePDF_left hc x a).congr_deriv (by ring)
+
 /-- Partial derivative $\partial_c \phi(a, b, c) = ((a - b)^2 / c^3 - 1 / c)\,\phi(a, b, c)$
 ($c > 0$). -/
 theorem hasDerivAt_gaussianLocScalePDF_stdDev {c : ℝ} (hc : 0 < c) (a b : ℝ) :
@@ -341,6 +375,7 @@ theorem hasDerivAt_gaussianLocScalePDF_stdDev {c : ℝ} (hc : 0 < c) (a b : ℝ)
   refine (((hasDerivAt_const_div hc.ne' 1).mul hφ).congr_deriv ?_).congr_of_eventuallyEq ?_
   · rw [gaussianLocScalePDF_of_pos hc]; simp [NNReal.coe_one]; field_simp [hc.ne']; ring
   · filter_upwards [Ioi_mem_nhds hc] with s hs using gaussianLocScalePDF_of_pos hs a b
+
 /-- Derivative $\partial_u \Phi(a, b, \sqrt{u}) = -((a - b) / (2 u))\,\phi(a, b, \sqrt{u})$
 ($u > 0$). -/
 lemma hasDerivAt_gaussianLocScaleCDF_sqrt_var {u : ℝ} (hu : 0 < u) (a b : ℝ) :
@@ -350,6 +385,7 @@ lemma hasDerivAt_gaussianLocScaleCDF_sqrt_var {u : ℝ} (hu : 0 < u) (a b : ℝ)
   have hcomp := (hasDerivAt_gaussianLocScaleCDF_stdDev hc a b).comp u (Real.hasDerivAt_sqrt hu.ne')
   rw [Function.comp_def] at hcomp
   exact hcomp.congr_deriv (by field_simp [hc.ne', hu.ne']; rw [Real.sq_sqrt hu.le]; ring)
+
 /-- Derivative $\partial_u [\Phi(a, b, \sqrt{u})\,u] = \Phi(a, b, \sqrt{u}) -
 ((a - b) / 2)\,\phi(a, b, \sqrt{u})$ ($u > 0$). -/
 lemma hasDerivAt_gaussianLocScaleCDF_mul_var {u : ℝ} (hu : 0 < u) (a b : ℝ) :
@@ -357,6 +393,7 @@ lemma hasDerivAt_gaussianLocScaleCDF_mul_var {u : ℝ} (hu : 0 < u) (a b : ℝ) 
       (gaussianLocScaleCDF a b √u - ((a - b) / 2) * gaussianLocScalePDF a b √u) u :=
   ((hasDerivAt_gaussianLocScaleCDF_sqrt_var hu a b).mul (hasDerivAt_id' u)).congr_deriv <| by
     field_simp [hu.ne']; ring
+
 /-- Sharp global bound $|z\,\phi_{\mathrm{std}}(z)| \le 1 / \sqrt{2\pi e}$. -/
 theorem abs_mul_gaussianPDFReal_zero_one_le (z : ℝ) :
     |z * gaussianPDFReal 0 1 z| ≤ 1 / √(2 * Real.pi * Real.exp 1) := by
@@ -376,6 +413,7 @@ theorem abs_mul_gaussianPDFReal_zero_one_le (z : ℝ) :
     _ = 1 / √(2 * Real.pi * Real.exp 1) := by
         rw [Real.sqrt_mul (by positivity) (Real.exp 1), one_div, mul_inv, hsqrt_e,
           show (-1 / 2 : ℝ) = -(1 / 2) by ring, Real.exp_neg]
+
 /-- Uniform first-moment kernel bound $|(a - b)\,\phi(a, b, c)| \le 1 / \sqrt{2\pi e}$. -/
 lemma abs_sub_mul_gaussianLocScalePDF_le (a b c : ℝ) :
     |(a - b) * gaussianLocScalePDF a b c| ≤ 1 / √(2 * Real.pi * Real.exp 1) := by
@@ -385,6 +423,7 @@ lemma abs_sub_mul_gaussianLocScalePDF_le (a b c : ℝ) :
       rw [gaussianLocScalePDF_of_pos hc]; field_simp [hc.ne']]
     exact abs_mul_gaussianPDFReal_zero_one_le ((a - b) / c)
   · rw [gaussianLocScalePDF_of_nonpos (not_lt.mp hc), mul_zero, abs_zero]; positivity
+
 /-- Upper Gaussian Mills ratio inequality: $w\,(1 - \Phi_{\mathrm{std}}(w)) \le
 \phi_{\mathrm{std}}(w)$ for $w \ge 0$. -/
 theorem mul_one_sub_cdf_gaussianReal_zero_one_le {w : ℝ} (hw : 0 ≤ w) :
@@ -398,6 +437,7 @@ theorem mul_one_sub_cdf_gaussianReal_zero_one_le {w : ℝ} (hw : 0 ≤ w) :
     exact setIntegral_mono_on ((integrable_gaussianPDFReal 0 1).const_mul w).integrableOn
       integrable_mul_gaussianPDFReal_zero_one.integrableOn measurableSet_Ioi
       fun t ht ↦ mul_le_mul_of_nonneg_right (le_of_lt ht) (gaussianPDFReal_nonneg 0 1 t)
+
 private lemma mul_inv_sqrt_mul_two_pi {u : ℝ} (hu : 0 < u) :
     u * (√u * √(2 * Real.pi))⁻¹ = √(u / (2 * Real.pi)) := by
   have hc : 0 < √u := Real.sqrt_pos.mpr hu
@@ -406,6 +446,7 @@ private lemma mul_inv_sqrt_mul_two_pi {u : ℝ} (hu : 0 < u) :
     _ = √(u / (2 * Real.pi)) := by
         rw [Real.sqrt_div hu.le]
         field_simp [hc.ne', (Real.sqrt_pos.mpr (by positivity : 0 < 2 * Real.pi)).ne']
+
 /-- Joint continuity of $(x, u) \mapsto \Phi(a, x, \sqrt{u})\,u$ on
 $\mathbb{R} \times [0, \infty)$. -/
 lemma continuousOn_gaussianLocScaleCDF_mul (a : ℝ) :
@@ -431,6 +472,7 @@ lemma continuousOn_gaussianLocScaleCDF_mul (a : ℝ) :
     refine ((hcont.congr ?_).continuousAt (hopen.mem_nhds hu₀_pos)).continuousWithinAt
     exact fun p hp_pos ↦ congrArg (· * p.2) (gaussianLocScaleCDF_of_pos (Real.sqrt_pos.mpr hp_pos)
       a p.1)
+
 /-- Uniform Lipschitz bound on $[0, \infty)$ for $u \mapsto \Phi(a, b, \sqrt{u})\,u$. -/
 theorem lipschitzOnWith_gaussianLocScaleCDF_mul_var (a b : ℝ) :
     LipschitzOnWith ⟨1 + 1 / (2 * √(2 * Real.pi * Real.exp 1)), by positivity⟩
@@ -465,6 +507,7 @@ theorem lipschitzOnWith_gaussianLocScaleCDF_mul_var (a b : ℝ) :
     rw [abs_sub_comm (gaussianLocScaleCDF a b √u₁ * u₁), abs_sub_comm u₁ u₂,
       abs_of_pos (sub_pos.mpr hlt), hdiff_eq, abs_mul, abs_of_pos (sub_pos.mpr hlt)]
     exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (add_le_add h1 h2)) (sub_pos.mpr hlt).le
+
 /-- Lipschitz continuity of $x \mapsto \Phi(a, x, \sqrt{u})\,u$ on $\mathbb{R}$ for $u \ge 0$. -/
 lemma lipschitzWith_gaussianLocScaleCDF_mul_mean (a : ℝ) {u : ℝ} (hu : 0 ≤ u) :
     LipschitzWith ⟨√(u / (2 * Real.pi)), by positivity⟩
@@ -497,6 +540,7 @@ $u \le 0$. -/
 noncomputable def gaussianSmoothedMin (n x u : ℝ) : ℝ :=
   if 0 < u then n + (x - n) * gaussianLocScaleCDF n x √u - u * gaussianLocScalePDF n x √u
   else min x n
+
 /-- Definitional equation for `ProbabilityTheory.gaussianSmoothedMin`. -/
 lemma gaussianSmoothedMin_def (n x u : ℝ) :
     gaussianSmoothedMin n x u =
@@ -515,6 +559,7 @@ lemma gaussianSmoothedMin_def (n x u : ℝ) :
 /-- Evaluation of `ProbabilityTheory.gaussianSmoothedMin` for nonpositive variance $u \le 0$. -/
 @[grind =] lemma gaussianSmoothedMin_of_nonpos {u : ℝ} (hu : u ≤ 0) (n x : ℝ) :
     gaussianSmoothedMin n x u = min x n := ite_eq_right (not_lt.mpr hu)
+
 /-- Algebraic unified formula for `gaussianSmoothedMin` whenever $u \ge 0$. -/
 theorem gaussianSmoothedMin_eq_of_nonneg {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
     gaussianSmoothedMin n x u =
@@ -526,6 +571,7 @@ theorem gaussianSmoothedMin_eq_of_nonneg {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
     · rw [ite_eq_left hxn, mul_one, min_eq_left hxn]; ring
     · rw [ite_eq_right hxn, mul_zero, add_zero, min_eq_right (le_of_not_ge hxn)]
   · exact gaussianSmoothedMin_of_pos hu_pos n x
+
 /-- Exact critical-threshold evaluation $G(n, n, u) = n - \sqrt{u / (2\pi)}$ for $u \ge 0$. -/
 lemma gaussianSmoothedMin_self_of_nonneg {u : ℝ} (hu : 0 ≤ u) (n : ℝ) :
     gaussianSmoothedMin n n u = n - √(u / (2 * Real.pi)) := by
@@ -535,6 +581,7 @@ lemma gaussianSmoothedMin_self_of_nonneg {u : ℝ} (hu : 0 ≤ u) (n : ℝ) :
       gaussianLocScalePDF_eq_exp_of_pos (Real.sqrt_pos.mpr hu_pos)]
     simp only [sub_self, sq, mul_zero, neg_zero, zero_div, Real.exp_zero, mul_one]
     rw [mul_inv_sqrt_mul_two_pi hu_pos]
+
 /-- Integrability of $y \mapsto \min(y, n)$ under `gaussianReal x v`. -/
 theorem integrable_min_gaussianReal (n x : ℝ) (v : NNReal) :
     Integrable (fun y : ℝ ↦ min y n) (gaussianReal x v) := by
@@ -546,6 +593,7 @@ theorem integrable_min_gaussianReal (n x : ℝ) (v : NNReal) :
   rcases min_cases y n with ⟨hmin, _⟩ | ⟨hmin, _⟩ <;> rw [hmin]
   · exact le_add_of_nonneg_right (abs_nonneg n)
   · exact le_add_of_nonneg_left (abs_nonneg y)
+
 /-- Normal truncated-minimum expectation identity
 $\int_{\mathbb{R}} \min(y, n)\,d\mathcal{N}(x, v)(y) = G(n, x, v)$. -/
 theorem integral_min_gaussianReal (n x : ℝ) (v : NNReal) :
@@ -595,15 +643,18 @@ theorem integral_min_gaussianReal (n x : ℝ) (v : NNReal) :
       have hv_eq : (v : ℝ) = σ * σ := (Real.mul_self_sqrt hv_pos.le).symm
       rw [hv_eq]; field_simp [hc.ne']
     dsimp only [β] at hσ2 ⊢; linarith
+
 /-- Real-variance corollary of `ProbabilityTheory.integral_min_gaussianReal` for $u \ge 0$. -/
 theorem integral_min_gaussianReal_toNNReal {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
     (∫ y : ℝ, min y n ∂gaussianReal x u.toNNReal) = gaussianSmoothedMin n x u := by
   rw [integral_min_gaussianReal, Real.coe_toNNReal u hu]
+
 /-- Integrability of $\omega \mapsto \min(X(\omega), n)$ when $X \sim \mathcal{N}(x, v)$. -/
 theorem HasLaw.integrable_min_of_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {X : Ω → ℝ} {x : ℝ} {v : NNReal}
     (hX : HasLaw X (gaussianReal x v) P) (n : ℝ) : Integrable (fun ω ↦ min (X ω) n) P :=
   hX.integrable_comp (integrable_min_gaussianReal n x v)
+
 /-- Random-variable expectation form $\mathbb{E}[\min(X, n)] = G(n, x, v)$ for
 $X \sim \mathcal{N}(x, v)$. -/
 theorem HasLaw.integral_min_eq_gaussianSmoothedMin {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -613,6 +664,7 @@ theorem HasLaw.integral_min_eq_gaussianSmoothedMin {Ω : Type*} {mΩ : Measurabl
   rw [← integral_map hX.aemeasurable
     (continuous_id'.min continuous_const).aestronglyMeasurable, hX.map_eq,
     integral_min_gaussianReal]
+
 /-- Derivative $\partial_x G(n, x, u) = \Phi(n, x, \sqrt{u})$ with respect to mean $x$ ($u > 0$). -/
 theorem hasDerivAt_gaussianSmoothedMin_mean {u : ℝ} (hu : 0 < u) (n x : ℝ) :
     HasDerivAt (fun y ↦ gaussianSmoothedMin n y u) (gaussianLocScaleCDF n x √u) x := by
@@ -623,6 +675,7 @@ theorem hasDerivAt_gaussianSmoothedMin_mean {u : ℝ} (hu : 0 < u) (n x : ℝ) :
   refine ((h1.sub h2).congr_deriv ?_).congr_of_eventuallyEq
     (Eventually.of_forall fun y ↦ gaussianSmoothedMin_of_pos hu n y)
   rw [Real.sq_sqrt hu.le]; field_simp [hu.ne']; ring
+
 /-- Derivative $\partial_n G(n, x, u) = 1 - \Phi(n, x, \sqrt{u})$ with respect to $n$ ($u > 0$). -/
 theorem hasDerivAt_gaussianSmoothedMin_threshold {u : ℝ} (hu : 0 < u) (n x : ℝ) :
     HasDerivAt (fun m ↦ gaussianSmoothedMin m x u) (1 - gaussianLocScaleCDF n x √u) n := by
@@ -634,6 +687,7 @@ theorem hasDerivAt_gaussianSmoothedMin_threshold {u : ℝ} (hu : 0 < u) (n x : �
   refine ((h1.sub h2).congr_deriv ?_).congr_of_eventuallyEq
     (Eventually.of_forall fun m ↦ gaussianSmoothedMin_of_pos hu m x)
   rw [Real.sq_sqrt hu.le]; field_simp [hu.ne']; ring
+
 /-- Heat-equation variance derivative $\partial_u G(n, x, u) = -\frac{1}{2}\,\phi(n, x, \sqrt{u})$
 ($u > 0$). -/
 theorem hasDerivAt_gaussianSmoothedMin_var {u : ℝ} (hu : 0 < u) (n x : ℝ) :
@@ -650,6 +704,7 @@ theorem hasDerivAt_gaussianSmoothedMin_var {u : ℝ} (hu : 0 < u) (n x : ℝ) :
     rw [show (√u) ^ 4 = u ^ 2 by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Real.sq_sqrt hu.le],
       Real.sq_sqrt hu.le]; ring
   · filter_upwards [Ioi_mem_nhds hu] with v hv using gaussianSmoothedMin_of_pos hv n x
+
 /-- Second-order partial derivative $\partial_x^2 G(n, x, u) = -\phi(n, x, \sqrt{u})$ ($u > 0$). -/
 theorem hasDerivAt_deriv_gaussianSmoothedMin_mean {u : ℝ} (hu : 0 < u) (n x : ℝ) :
     HasDerivAt (fun y ↦ deriv (fun z ↦ gaussianSmoothedMin n z u) y)
@@ -658,6 +713,7 @@ theorem hasDerivAt_deriv_gaussianSmoothedMin_mean {u : ℝ} (hu : 0 < u) (n x : 
       fun y ↦ gaussianLocScaleCDF n y √u from
     funext fun y ↦ (hasDerivAt_gaussianSmoothedMin_mean hu n y).deriv]
   exact hasDerivAt_gaussianLocScaleCDF_mean (Real.sqrt_pos.mpr hu) n x
+
 /-- Forward Gaussian-convolution heat equation $\partial_u G = \frac{1}{2}\,\partial_x^2 G$
 ($u > 0$). -/
 theorem deriv_gaussianSmoothedMin_var_eq_half_deriv_deriv_mean {u : ℝ} (hu : 0 < u) (n x : ℝ) :
@@ -665,12 +721,14 @@ theorem deriv_gaussianSmoothedMin_var_eq_half_deriv_deriv_mean {u : ℝ} (hu : 0
       (1 / 2) * deriv (fun y ↦ deriv (fun z ↦ gaussianSmoothedMin n z u) y) x := by
   rw [(hasDerivAt_gaussianSmoothedMin_var hu n x).deriv,
     (hasDerivAt_deriv_gaussianSmoothedMin_mean hu n x).deriv]; ring
+
 /-- For $u > 0$, $x \mapsto G(n, x, u)$ is strictly increasing on $\mathbb{R}$. -/
 theorem strictMono_gaussianSmoothedMin_mean {u : ℝ} (hu : 0 < u) (n : ℝ) :
     StrictMono (fun x ↦ gaussianSmoothedMin n x u) :=
   strictMono_of_deriv_pos fun x ↦ by
     rw [(hasDerivAt_gaussianSmoothedMin_mean hu n x).deriv]
     exact gaussianLocScaleCDF_pos (Real.sqrt_pos.mpr hu) n x
+
 /-- Monotonicity of $x \mapsto G(n, x, u)$ on $\mathbb{R}$ for every $n, u \in \mathbb{R}$. -/
 lemma monotone_gaussianSmoothedMin_mean (n u : ℝ) :
     Monotone (fun x ↦ gaussianSmoothedMin n x u) := by
@@ -678,6 +736,7 @@ lemma monotone_gaussianSmoothedMin_mean (n u : ℝ) :
   · exact (strictMono_gaussianSmoothedMin_mean hu n).monotone
   · intro x₁ x₂ hx; simp only [gaussianSmoothedMin_of_nonpos (not_lt.mp hu)]
     exact min_le_min_right n hx
+
 /-- Global $1$-Lipschitz continuity of $x \mapsto G(n, x, u)$ for every $n, u \in \mathbb{R}$. -/
 theorem lipschitzWith_one_gaussianSmoothedMin_mean (n u : ℝ) :
     LipschitzWith 1 (fun x ↦ gaussianSmoothedMin n x u) := by
@@ -691,10 +750,12 @@ theorem lipschitzWith_one_gaussianSmoothedMin_mean (n u : ℝ) :
   · rw [show (fun x ↦ gaussianSmoothedMin n x u) = fun x ↦ min x n from
       funext fun x ↦ gaussianSmoothedMin_of_nonpos (not_lt.mp hu) n x]
     simpa using LipschitzWith.id.min (LipschitzWith.const n)
+
 /-- Global $1$-Lipschitz increment bound $|G(n, x, u) - G(n, y, u)| \le |x - y|$. -/
 lemma abs_gaussianSmoothedMin_sub_le_mean (n x y u : ℝ) :
     |gaussianSmoothedMin n x u - gaussianSmoothedMin n y u| ≤ |x - y| := by
   simpa [Real.dist_eq] using (lipschitzWith_one_gaussianSmoothedMin_mean n u).dist_le_mul x y
+
 /-- Lipschitz continuity of $u \mapsto G(n, x, u)$ on $[\varepsilon, \infty)$ for
 $\varepsilon > 0$. -/
 lemma lipschitzOnWith_gaussianSmoothedMin_var (n x : ℝ) {ε : ℝ} (hε : 0 < ε) :
@@ -713,6 +774,7 @@ lemma lipschitzOnWith_gaussianSmoothedMin_var (n x : ℝ) {ε : ℝ} (hε : 0 < 
       exact inv_anti₀ (Real.sqrt_pos.mpr (by positivity))
         (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hu (by positivity)))
   exact (mul_le_mul_of_nonneg_left hpdf_le (by norm_num)).trans_eq (by ring)
+
 private lemma mul_one_div_sqrt_mul_pdf {u : ℝ} (hu : 0 < u) (z : ℝ) :
     u * (1 / √u * gaussianPDFReal 0 1 z) = √u * gaussianPDFReal 0 1 z := by
   have hc : 0 < √u := Real.sqrt_pos.mpr hu
@@ -720,6 +782,7 @@ private lemma mul_one_div_sqrt_mul_pdf {u : ℝ} (hu : 0 < u) (z : ℝ) :
     calc u * (1 / √u) = (√u * √u) * (1 / √u) := by rw [Real.mul_self_sqrt hu.le]
       _ = √u := by field_simp [hc.ne']
   rw [← mul_assoc, hcoef]
+
 private lemma min_sub_gaussianSmoothedMin_eq_of_pos {u : ℝ} (hu : 0 < u) (n x : ℝ) :
     min x n - gaussianSmoothedMin n x u =
       √u * (gaussianPDFReal 0 1 (|x - n| / √u) -
@@ -734,6 +797,7 @@ private lemma min_sub_gaussianSmoothedMin_eq_of_pos {u : ℝ} (hu : 0 < u) (n x 
       show (n - x) / √u = -((x - n) / √u) by ring, gaussianPDFReal_zero_neg 1,
       cdf_gaussianReal_zero_one_neg]
     field_simp [hc.ne']; ring
+
 /-- Pointwise upper bound $G(n, x, u) \le \min(x, n)$ (concave Jensen inequality). -/
 theorem gaussianSmoothedMin_le_min (n x u : ℝ) : gaussianSmoothedMin n x u ≤ min x n := by
   by_cases hu : 0 < u
@@ -743,15 +807,19 @@ theorem gaussianSmoothedMin_le_min (n x u : ℝ) : gaussianSmoothedMin n x u ≤
         (div_nonneg (abs_nonneg (x - n)) (Real.sqrt_nonneg u))))
     linarith
   · rw [gaussianSmoothedMin_of_nonpos (not_lt.mp hu)]
+
 /-- Upper bound $G(n, x, u) \le x$ for all $n, x, u \in \mathbb{R}$. -/
 lemma gaussianSmoothedMin_le_left (n x u : ℝ) : gaussianSmoothedMin n x u ≤ x :=
   (gaussianSmoothedMin_le_min n x u).trans (min_le_left x n)
+
 /-- Upper bound $G(n, x, u) \le n$ for all $n, x, u \in \mathbb{R}$. -/
 lemma gaussianSmoothedMin_le_right (n x u : ℝ) : gaussianSmoothedMin n x u ≤ n :=
   (gaussianSmoothedMin_le_min n x u).trans (min_le_right x n)
+
 /-- Nonnegativity of the concave Jensen deficit $0 \le \min(x, n) - G(n, x, u)$. -/
 lemma min_sub_gaussianSmoothedMin_nonneg (n x u : ℝ) : 0 ≤ min x n - gaussianSmoothedMin n x u :=
   sub_nonneg.mpr (gaussianSmoothedMin_le_min n x u)
+
 /-- Local density bound $\min(x, n) - G(n, x, u) \le u\,\phi(n, x, \sqrt{u})$ for $u \ge 0$. -/
 lemma min_sub_gaussianSmoothedMin_le_mul_pdf {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
     min x n - gaussianSmoothedMin n x u ≤ u * gaussianLocScalePDF n x √u := by
@@ -767,6 +835,7 @@ lemma min_sub_gaussianSmoothedMin_le_mul_pdf {u : ℝ} (hu : 0 ≤ u) (n x : ℝ
       rw [gaussianPDFReal_zero_one, gaussianPDFReal_zero_one, div_pow, div_pow, sq_abs]
       congr 3; ring
     rw [← heven]; exact mul_le_mul_of_nonneg_left (sub_le_self _ hw_nn) hc.le
+
 /-- Quantitative small-variance bound $\min(x, n) - G(n, x, u) \le \sqrt{u / (2\pi)}$ for
 $u \ge 0$. -/
 theorem min_sub_gaussianSmoothedMin_le {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
@@ -776,12 +845,14 @@ theorem min_sub_gaussianSmoothedMin_le {u : ℝ} (hu : 0 ≤ u) (n x : ℝ) :
   · exact (min_sub_gaussianSmoothedMin_le_mul_pdf hu n x).trans
       ((mul_le_mul_of_nonneg_left (gaussianLocScalePDF_le_inv_sqrt (Real.sqrt_pos.mpr hu_pos) n x)
         hu_pos.le).trans_eq (mul_inv_sqrt_mul_two_pi hu_pos))
+
 private lemma abs_gaussianSmoothedMin_sub_min_le_max (n x u : ℝ) :
     |gaussianSmoothedMin n x u - min x n| ≤ √(max u 0 / (2 * Real.pi)) := by
   rw [abs_sub_comm, abs_of_nonneg (min_sub_gaussianSmoothedMin_nonneg n x u)]
   by_cases hu : 0 ≤ u
   · rw [max_eq_left hu]; exact min_sub_gaussianSmoothedMin_le hu n x
   · rw [gaussianSmoothedMin_of_nonpos (le_of_not_ge hu), sub_self]; positivity
+
 /-- Uniform convergence $G(n, \cdot, u) \to \min(\cdot, n)$ on $\mathbb{R}$ as $u \to 0^+$. -/
 theorem tendstoUniformly_gaussianSmoothedMin_nhdsWithin_zero (n : ℝ) :
     TendstoUniformly (fun u x ↦ gaussianSmoothedMin n x u) (fun x ↦ min x n) (𝓝[>] 0) := by
@@ -792,6 +863,7 @@ theorem tendstoUniformly_gaussianSmoothedMin_nhdsWithin_zero (n : ℝ) :
   filter_upwards [self_mem_nhdsWithin, hlim.eventually (gt_mem_nhds hε)] with u hu_pos hu_lt x
   rw [Real.dist_eq, abs_of_nonneg (min_sub_gaussianSmoothedMin_nonneg n x u)]
   exact (min_sub_gaussianSmoothedMin_le (le_of_lt hu_pos) n x).trans_lt hu_lt
+
 /-- Joint continuity of $(n, x, u) \mapsto G(n, x, u)$ on all of $\mathbb{R}^3$. -/
 theorem continuous_gaussianSmoothedMin :
     Continuous (fun p : ℝ × ℝ × ℝ ↦ gaussianSmoothedMin p.1 p.2.1 p.2.2) := by
@@ -835,6 +907,7 @@ theorem continuous_gaussianSmoothedMin :
     have hc : 0 < √p.2.2 := Real.sqrt_pos.mpr hp
     rw [gaussianSmoothedMin_of_pos hp, gaussianLocScaleCDF_of_pos hc,
       gaussianLocScalePDF_of_pos hc, mul_one_div_sqrt_mul_pdf hp]
+
 /-- Strict antitonicity of $u \mapsto G(n, x, u)$ on $[0, \infty)$ for all $n, x \in \mathbb{R}$. -/
 lemma strictAntiOn_gaussianSmoothedMin_var (n x : ℝ) :
     StrictAntiOn (fun u ↦ gaussianSmoothedMin n x u) (Set.Ici 0) := by
@@ -844,6 +917,7 @@ lemma strictAntiOn_gaussianSmoothedMin_var (n x : ℝ) :
   refine strictAntiOn_of_deriv_neg (convex_Ici (0 : ℝ)) hcont ?_
   rw [interior_Ici]; intro u hu; rw [(hasDerivAt_gaussianSmoothedMin_var hu n x).deriv]
   exact mul_neg_of_neg_of_pos (by norm_num) (gaussianLocScalePDF_pos (Real.sqrt_pos.mpr hu) n x)
+
 private lemma tendstoUniformlyOn_atTop_of_compact_div {K : Set (ℝ × ℝ)} (hK : IsCompact K)
     {F : ℝ → ℝ × ℝ → ℝ} {f : ℝ × ℝ → ℝ} (C : ℝ → ℝ)
     (hbound : ∀ R > 0, ∀ n > R, ∀ p ∈ K, |p.1| ≤ R → |p.2| ≤ R →
@@ -862,6 +936,7 @@ private lemma tendstoUniformlyOn_atTop_of_compact_div {K : Set (ℝ × ℝ)} (hK
   rw [Real.dist_eq]
   exact (hbound R hR_pos n hnR p hp ((le_max_left ‖p.1‖ ‖p.2‖).trans hpR)
     ((le_max_right ‖p.1‖ ‖p.2‖).trans hpR)).trans_lt hnε
+
 /-- Compact-uniform infinite-server limit: on every compact $K \subseteq \mathbb{R}^2$,
 $(x, u) \mapsto G(n, x, u)$ converges uniformly to $(x, u) \mapsto x$ as $n \to +\infty$. -/
 theorem tendstoUniformlyOn_gaussianSmoothedMin_threshold_atTop {K : Set (ℝ × ℝ)}
@@ -886,6 +961,7 @@ theorem tendstoUniformlyOn_gaussianSmoothedMin_threshold_atTop {K : Set (ℝ × 
       (sub_pos.mpr hnR) hnx_ge
   · rw [gaussianSmoothedMin_of_nonpos (not_lt.mp hu), min_eq_left hxp_lt.le, sub_self, abs_zero]
     exact div_nonneg (by positivity) (sub_pos.mpr hnR).le
+
 /-- Compact-uniform infinite-server variance-damping limit: on every compact
 $K \subseteq \mathbb{R}^2$, $(x, u) \mapsto \Phi(n, x, \sqrt{u})\,u$ converges uniformly to
 $(x, u) \mapsto u$ as $n \to +\infty$. -/
@@ -928,11 +1004,13 @@ theorem tendstoUniformlyOn_gaussianLocScaleCDF_mul_threshold_atTop {K : Set (ℝ
   · rw [Real.sqrt_eq_zero_of_nonpos (not_lt.mp hu), gaussianLocScaleCDF_zero_stdDev,
       ite_eq_left hxp_lt.le, one_mul, sub_self, abs_zero]
     exact div_nonneg (by positivity) (sub_pos.mpr hnR).le
+
 /-- Pointwise infinite-server limit $\lim_{n \to +\infty} G(n, x, u) = x$. -/
 theorem tendsto_gaussianSmoothedMin_threshold_atTop (x u : ℝ) :
     Tendsto (fun n ↦ gaussianSmoothedMin n x u) atTop (𝓝 x) :=
   (tendstoUniformlyOn_gaussianSmoothedMin_threshold_atTop isCompact_singleton).tendsto_at
     (mem_singleton (x, u))
+
 /-- Pointwise infinite-server variance-damping limit
 $\lim_{n \to +\infty} \Phi(n, x, \sqrt{u})\,u = u$. -/
 theorem tendsto_gaussianLocScaleCDF_mul_threshold_atTop (x u : ℝ) :

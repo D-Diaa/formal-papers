@@ -1280,19 +1280,23 @@ private lemma finiteFreeCumulant_hermiteReal_eq (d : ℕ) {k : ℕ} (hk1 : 1 ≤
 theorem finiteFreeCumulant_hermiteReal_one {d : ℕ} (hd1 : 1 ≤ d) :
     finiteFreeCumulant d (hermiteReal d) 1 = 0 := by
   rw [finiteFreeCumulant_hermiteReal_eq d le_rfl hd1]; simp
+
 /-- The second finite free cumulant of `hermiteReal d` equals `d` for `d ≥ 2`. -/
 theorem finiteFreeCumulant_hermiteReal_two {d : ℕ} (hd2 : 2 ≤ d) :
     finiteFreeCumulant d (hermiteReal d) 2 = (d : ℝ) := by
   rw [finiteFreeCumulant_hermiteReal_eq d (by omega) hd2]; simp
+
 /-- All finite free cumulants of `hermiteReal d` of order `3 ≤ k ≤ d` vanish. -/
 theorem finiteFreeCumulant_hermiteReal_of_three_le {d k : ℕ} (hk3 : 3 ≤ k) (hkd : k ≤ d) :
     finiteFreeCumulant d (hermiteReal d) k = 0 := by
   rw [finiteFreeCumulant_hermiteReal_eq d (by omega) hkd, ite_eq_right (by omega)]
+
 /-- The first finite free cumulant of `D_{1/√d}(He_d)` vanishes for `d ≥ 1`. -/
 theorem finiteFreeCumulant_dilate_hermiteReal_one {d : ℕ} (hd1 : 1 ≤ d) :
     finiteFreeCumulant d (dilate d (1 / Real.sqrt (d : ℝ)) (hermiteReal d)) 1 = 0 := by
   rw [finiteFreeCumulant_dilate (hermiteReal_monic d) (natDegree_hermiteReal d),
     finiteFreeCumulant_hermiteReal_one hd1, mul_zero]
+
 /-- The second finite free cumulant of `D_{1/√d}(He_d)` equals `1` for `d ≥ 2`. -/
 theorem finiteFreeCumulant_dilate_hermiteReal_two {d : ℕ} (hd2 : 2 ≤ d) :
     finiteFreeCumulant d (dilate d (1 / Real.sqrt (d : ℝ)) (hermiteReal d)) 2 = 1 := by
@@ -1300,6 +1304,7 @@ theorem finiteFreeCumulant_dilate_hermiteReal_two {d : ℕ} (hd2 : 2 ≤ d) :
     finiteFreeCumulant_hermiteReal_two hd2, div_pow, one_pow,
     Real.sq_sqrt (by positivity : (0 : ℝ) ≤ d)]
   field_simp [Nat.cast_ne_zero.mpr (by omega : d ≠ 0)]
+
 /-- All finite free cumulants of `D_{1/√d}(He_d)` of order `3 ≤ k ≤ d` vanish. -/
 theorem finiteFreeCumulant_dilate_hermiteReal_of_three_le {d k : ℕ} (hk3 : 3 ≤ k) (hkd : k ≤ d) :
     finiteFreeCumulant d (dilate d (1 / Real.sqrt (d : ℝ)) (hermiteReal d)) k = 0 := by
@@ -1312,6 +1317,7 @@ variable {R : Type*} [Field R] [CharZero R]
 
 omit [CharZero R] in
 private lemma monic_X_sub_C_pow (d : ℕ) (c : R) : ((X - C c) ^ d).Monic := (monic_X_sub_C c).pow d
+
 omit [CharZero R] in
 private lemma natDegree_X_sub_C_pow (d : ℕ) (c : R) : ((X - C c) ^ d).natDegree = d := by
   rw [natDegree_pow, natDegree_X_sub_C, mul_one]
@@ -1360,6 +1366,7 @@ private lemma finiteFreeCumulant_X_sub_C_pow_eq (d : ℕ) (c : R) {k : ℕ} (hk1
 theorem finiteFreeCumulant_X_sub_C_pow_one {d : ℕ} (hd1 : 1 ≤ d) (c : R) :
     finiteFreeCumulant d ((X - C c) ^ d) 1 = c := by
   rw [finiteFreeCumulant_X_sub_C_pow_eq d c le_rfl hd1]; simp
+
 /-- All finite free cumulants of `(X - C c) ^ d` of order `2 ≤ k ≤ d` vanish. -/
 theorem finiteFreeCumulant_X_sub_C_pow_of_two_le {d k : ℕ} (hk2 : 2 ≤ k) (hkd : k ≤ d) (c : R) :
     finiteFreeCumulant d ((X - C c) ^ d) k = 0 := by
@@ -1429,6 +1436,7 @@ theorem finiteFreeCumulant_comp_X_sub_C_one {d : ℕ} (hd1 : 1 ≤ d) {p : R[X]}
   rw [← finiteFreeAddConv_X_sub_C_pow hd.le c,
     finiteFreeCumulant_finiteFreeAddConv hp hd (monic_X_sub_C_pow d c)
       (natDegree_X_sub_C_pow d c) le_rfl hd1, finiteFreeCumulant_X_sub_C_pow_one hd1 c]
+
 /-- Shifting `p` by `c` preserves all finite free cumulants of order `2 ≤ k ≤ d`. -/
 theorem finiteFreeCumulant_comp_X_sub_C_of_two_le {d k : ℕ} (hk2 : 2 ≤ k) (hkd : k ≤ d)
     {p : R[X]} (hp : p.Monic) (hd : p.natDegree = d) (c : R) :
@@ -1437,6 +1445,7 @@ theorem finiteFreeCumulant_comp_X_sub_C_of_two_le {d k : ℕ} (hk2 : 2 ≤ k) (h
     finiteFreeCumulant_finiteFreeAddConv hp hd (monic_X_sub_C_pow d c)
       (natDegree_X_sub_C_pow d c) (by omega) hkd,
     finiteFreeCumulant_X_sub_C_pow_of_two_le hk2 hkd c, add_zero]
+
 /-- Fractional convolution power of a shifted monomial: `((X - c)^d)^{⊞_d t} = (X - t c)^d`. -/
 theorem finiteFreeConvRealPow_X_sub_C_pow (d : ℕ) (c t : R) :
     finiteFreeConvRealPow d ((X - C c) ^ d) t = (X - C (t * c)) ^ d := by

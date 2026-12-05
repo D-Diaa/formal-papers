@@ -63,13 +63,16 @@ def IsLowerRegular {X : Type*} (δ : ApproachSpace X) (φ : X → ℝ≥0∞) : 
 
 lemma isLowerRegular_def (δ : ApproachSpace X) (φ : X → ℝ≥0∞) :
     IsLowerRegular δ φ = IsContraction[δ, sierpinski] φ := rfl
+
 @[simp, grind =] lemma isLowerRegular_iff {δ : ApproachSpace X} {φ : X → ℝ≥0∞} :
     IsLowerRegular δ φ ↔ IsContraction[δ, sierpinski] φ := Iff.rfl
+
 /-- Point-to-set supremum characterization of lower regularity on nonempty sets. -/
 lemma isLowerRegular_iff_le_add {δ : ApproachSpace X} {φ : X → ℝ≥0∞} :
     IsLowerRegular δ φ ↔
       ∀ (x : X) (A : Set X), A.Nonempty → φ x ≤ δ.appDist x A + sSup (φ '' A) :=
   isContraction_sierpinski_iff
+
 lemma IsLowerRegular.le_add_sSup {δ : ApproachSpace X} {φ : X → ℝ≥0∞}
     (hφ : IsLowerRegular δ φ) (x : X) {A : Set X} (hA : A.Nonempty) :
     φ x ≤ δ.appDist x A + sSup (φ '' A) := isLowerRegular_iff_le_add.mp hφ x A hA
@@ -77,20 +80,25 @@ lemma IsLowerRegular.le_add_sSup {δ : ApproachSpace X} {φ : X → ℝ≥0∞}
 /-- Every constant function $X \to [0, \infty]$ is lower regular. -/
 theorem isLowerRegular_const (δ : ApproachSpace X) (c : ℝ≥0∞) :
     IsLowerRegular δ (fun _ : X ↦ c) := isContraction_const c
+
 /-- The constant zero function is lower regular. -/
 theorem isLowerRegular_zero (δ : ApproachSpace X) :
     IsLowerRegular δ (fun _ : X ↦ (0 : ℝ≥0∞)) := isLowerRegular_const δ 0
+
 /-- The constant $\infty$ function is lower regular. -/
 theorem isLowerRegular_top (δ : ApproachSpace X) :
     IsLowerRegular δ (fun _ : X ↦ (⊤ : ℝ≥0∞)) := isLowerRegular_const δ ⊤
+
 /-- Lower regular functions are closed under adding a constant on the right. -/
 theorem IsLowerRegular.add_const {δ : ApproachSpace X} {φ : X → ℝ≥0∞}
     (hφ : IsLowerRegular δ φ) (r : ℝ≥0∞) : IsLowerRegular δ (fun x ↦ φ x + r) :=
   (isContraction_sierpinski_add r).comp hφ
+
 /-- Lower regular functions are closed under adding a constant on the left. -/
 theorem IsLowerRegular.const_add {δ : ApproachSpace X} {φ : X → ℝ≥0∞}
     (hφ : IsLowerRegular δ φ) (r : ℝ≥0∞) : IsLowerRegular δ (fun x ↦ r + φ x) := by
   simpa only [add_comm r] using hφ.add_const r
+
 /-- Lower regular functions are closed under subtracting a constant on the right. -/
 theorem IsLowerRegular.sub_const {δ : ApproachSpace X} {φ : X → ℝ≥0∞}
     (hφ : IsLowerRegular δ φ) (r : ℝ≥0∞) : IsLowerRegular δ (fun x ↦ φ x - r) :=
@@ -233,25 +241,31 @@ theorem zero_mem {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L) :
     (fun _ : X ↦ (0 : ℝ≥0∞)) ∈ L := by
   have h : (fun _ : X ↦ (0 : ℝ≥0∞)) = sSup ∅ := by funext x; simp
   rw [h]; exact hL.sSup_mem ∅ (Set.empty_subset L)
+
 /-- Every lower regular function frame contains the constant $\infty$ function (via `+ ⊤`). -/
 theorem top_mem {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L) :
     (fun _ : X ↦ (⊤ : ℝ≥0∞)) ∈ L := by
   simpa only [zero_add] using hL.add_const_mem _ hL.zero_mem ⊤
+
 /-- Every lower regular function frame contains every constant function. -/
 theorem const_mem {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L) (c : ℝ≥0∞) :
     (fun _ : X ↦ c) ∈ L := by simpa only [zero_add] using hL.add_const_mem _ hL.zero_mem c
+
 /-- Every lower regular function frame is closed under left addition of constants. -/
 theorem const_add_mem {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L) {φ : X → ℝ≥0∞}
     (hφ : φ ∈ L) (r : ℝ≥0∞) : (fun x ↦ r + φ x) ∈ L := by
   simpa only [add_comm r] using hL.add_const_mem φ hφ r
+
 /-- Every lower regular function frame is closed under arbitrary pointwise `⨆`. -/
 theorem iSup_mem {ι : Sort*} {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L)
     {Φ : ι → X → ℝ≥0∞} (hΦ : ∀ i : ι, Φ i ∈ L) : (⨆ i : ι, Φ i) ∈ L := by
   rw [← sSup_range]; exact hL.sSup_mem (Set.range Φ) (by rintro _ ⟨i, rfl⟩; exact hΦ i)
+
 /-- Every lower regular function frame is closed under explicit pointwise `⨆`. -/
 theorem iSup_apply_mem {ι : Sort*} {L : Set (X → ℝ≥0∞)} (hL : IsLowerRegularFrame L)
     {Φ : ι → X → ℝ≥0∞} (hΦ : ∀ i : ι, Φ i ∈ L) : (fun x ↦ ⨆ i : ι, Φ i x) ∈ L := by
   simpa only [← iSup_apply] using hL.iSup_mem hΦ
+
 /-- Every lower regular function frame is closed under finite pointwise `⨅`. -/
 theorem iInf_finite_mem {ι : Type*} [Finite ι] {L : Set (X → ℝ≥0∞)}
     (hL : IsLowerRegularFrame L) {Φ : ι → X → ℝ≥0∞} (hΦ : ∀ i : ι, Φ i ∈ L) :
@@ -438,17 +452,25 @@ instance instFunLike : FunLike (LowerRegular X) X ℝ≥0∞ where
 
 @[simp] lemma coe_mk (φ : X → ℝ≥0∞) (hφ : IsLowerRegular δ φ) :
     ((mk φ hφ : LowerRegular X) : X → ℝ≥0∞) = φ := rfl
+
 @[simp] lemma toFun_eq_coe (φ : LowerRegular X) : φ.toFun = φ := rfl
+
 lemma coe_inj {φ ψ : LowerRegular X} (h : (φ : X → ℝ≥0∞) = ψ) : φ = ψ := DFunLike.ext' h
+
 lemma coe_injective : Function.Injective ((↑) : LowerRegular X → X → ℝ≥0∞) := DFunLike.coe_injective
+
 @[ext] theorem ext {φ ψ : LowerRegular X} (h : ∀ x : X, φ x = ψ x) : φ = ψ := DFunLike.ext φ ψ h
+
 /-- Every bundled lower regular function is lower regular. -/
 theorem isLowerRegular (φ : LowerRegular X) : IsLowerRegular δ φ := φ.isLowerRegular'
+
 @[simp] lemma mk_coe (φ : LowerRegular X) : mk (φ : X → ℝ≥0∞) φ.isLowerRegular = φ := rfl
 
 /-- Pointwise partial order on `LowerRegular X`. -/
 instance instPartialOrder : PartialOrder (LowerRegular X) := PartialOrder.lift (⇑) coe_injective
+
 @[simp] lemma le_def {φ ψ : LowerRegular X} : φ ≤ ψ ↔ ∀ x : X, φ x ≤ ψ x := Iff.rfl
+
 @[norm_cast] lemma coe_le_coe {φ ψ : LowerRegular X} : (φ : X → ℝ≥0∞) ≤ ψ ↔ φ ≤ ψ := Iff.rfl
 
 /-- `LowerRegular X` forms a complete lattice under the pointwise order. -/
@@ -485,13 +507,19 @@ theorem sInf_eq_sSup (S : Set (LowerRegular X)) :
     sInf S = sSup { ψ : LowerRegular X | ∀ φ ∈ S, ψ ≤ φ } := rfl
 
 @[simp, norm_cast] lemma coe_bot : ((⊥ : LowerRegular X) : X → ℝ≥0∞) = 0 := rfl
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : LowerRegular X) : X → ℝ≥0∞) = ⊤ := rfl
+
 @[norm_cast] lemma coe_sup (φ ψ : LowerRegular X) :
     ((φ ⊔ ψ : LowerRegular X) : X → ℝ≥0∞) = ⇑φ ⊔ ⇑ψ := rfl
+
 @[simp] lemma sup_apply (φ ψ : LowerRegular X) (x : X) : (φ ⊔ ψ) x = max (φ x) (ψ x) := rfl
+
 @[norm_cast] lemma coe_inf (φ ψ : LowerRegular X) :
     ((φ ⊓ ψ : LowerRegular X) : X → ℝ≥0∞) = ⇑φ ⊓ ⇑ψ := rfl
+
 @[simp] lemma inf_apply (φ ψ : LowerRegular X) (x : X) : (φ ⊓ ψ) x = min (φ x) (ψ x) := rfl
+
 @[norm_cast] lemma coe_sSup (S : Set (LowerRegular X)) :
     ((sSup S : LowerRegular X) : X → ℝ≥0∞) = sSup ((⇑) '' S) := rfl
 
@@ -510,15 +538,20 @@ theorem sInf_eq_sSup (S : Set (LowerRegular X)) :
 
 /-- Constant bundled lower regular function. -/
 def const (c : ℝ≥0∞) : LowerRegular X := mk (fun _ ↦ c) (isLowerRegular_const δ c)
+
 @[simp] lemma const_apply (c : ℝ≥0∞) (x : X) : (const c : LowerRegular X) x = c := rfl
+
 /-- Right constant addition on `LowerRegular X`. -/
 def addConst (φ : LowerRegular X) (r : ℝ≥0∞) : LowerRegular X :=
   mk (fun x ↦ φ x + r) (φ.isLowerRegular.add_const r)
+
 @[simp] lemma addConst_apply (φ : LowerRegular X) (r : ℝ≥0∞) (x : X) :
     φ.addConst r x = φ x + r := rfl
+
 /-- Right truncated constant subtraction on `LowerRegular X`. -/
 def subConst (φ : LowerRegular X) (r : ℝ≥0∞) : LowerRegular X :=
   mk (fun x ↦ φ x - r) (φ.isLowerRegular.sub_const r)
+
 @[simp] lemma subConst_apply (φ : LowerRegular X) (r : ℝ≥0∞) (x : X) :
     φ.subConst r x = φ x - r := rfl
 
@@ -544,6 +577,7 @@ def IsUpperRegular {X : Type*} (δ : ApproachSpace X) (lam : X → ℝ≥0∞) :
 lemma isUpperRegular_def (δ : ApproachSpace X) (lam : X → ℝ≥0∞) :
     IsUpperRegular δ lam = (lam = (fun _ ↦ ⊤) ∨
       (∃ b : ℝ≥0, (∀ x : X, lam x ≤ b) ∧ ∀ r : ℝ≥0∞, IsLowerRegular δ (fun x ↦ r - lam x))) := rfl
+
 @[grind =] lemma isUpperRegular_iff {δ : ApproachSpace X} {lam : X → ℝ≥0∞} :
     IsUpperRegular δ lam ↔ lam = (fun _ ↦ ⊤) ∨
       (∃ b : ℝ≥0, (∀ x : X, lam x ≤ b) ∧ ∀ r : ℝ≥0∞, IsLowerRegular δ (fun x ↦ r - lam x)) :=
@@ -824,17 +858,25 @@ instance instFunLike : FunLike (UpperRegular X) X ℝ≥0∞ where
 
 @[simp] lemma coe_mk (lam : X → ℝ≥0∞) (hlam : IsUpperRegular δ lam) :
     ((mk lam hlam : UpperRegular X) : X → ℝ≥0∞) = lam := rfl
+
 @[simp] lemma toFun_eq_coe (μ : UpperRegular X) : μ.toFun = μ := rfl
+
 lemma coe_inj {μ ν : UpperRegular X} (h : (μ : X → ℝ≥0∞) = ν) : μ = ν := DFunLike.ext' h
+
 lemma coe_injective : Function.Injective ((↑) : UpperRegular X → X → ℝ≥0∞) := DFunLike.coe_injective
+
 @[ext] theorem ext {μ ν : UpperRegular X} (h : ∀ x : X, μ x = ν x) : μ = ν := DFunLike.ext μ ν h
+
 /-- Every bundled upper regular function is upper regular. -/
 theorem isUpperRegular (μ : UpperRegular X) : IsUpperRegular δ μ := μ.isUpperRegular'
+
 @[simp] lemma mk_coe (μ : UpperRegular X) : mk (μ : X → ℝ≥0∞) μ.isUpperRegular = μ := rfl
 
 /-- Pointwise partial order on `UpperRegular X`. -/
 instance instPartialOrder : PartialOrder (UpperRegular X) := PartialOrder.lift (⇑) coe_injective
+
 @[simp] lemma le_def {μ ν : UpperRegular X} : μ ≤ ν ↔ ∀ x : X, μ x ≤ ν x := Iff.rfl
+
 @[norm_cast] lemma coe_le_coe {μ ν : UpperRegular X} : (μ : X → ℝ≥0∞) ≤ ν ↔ μ ≤ ν := Iff.rfl
 
 /-- `UpperRegular X` forms a complete lattice under the pointwise order. -/
@@ -871,13 +913,19 @@ theorem sSup_eq_sInf (S : Set (UpperRegular X)) :
     sSup S = sInf { ν : UpperRegular X | ∀ μ ∈ S, μ ≤ ν } := rfl
 
 @[simp, norm_cast] lemma coe_top : ((⊤ : UpperRegular X) : X → ℝ≥0∞) = ⊤ := rfl
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : UpperRegular X) : X → ℝ≥0∞) = 0 := rfl
+
 @[norm_cast] lemma coe_inf (μ ν : UpperRegular X) :
     ((μ ⊓ ν : UpperRegular X) : X → ℝ≥0∞) = ⇑μ ⊓ ⇑ν := rfl
+
 @[simp] lemma inf_apply (μ ν : UpperRegular X) (x : X) : (μ ⊓ ν) x = min (μ x) (ν x) := rfl
+
 @[norm_cast] lemma coe_sup (μ ν : UpperRegular X) :
     ((μ ⊔ ν : UpperRegular X) : X → ℝ≥0∞) = ⇑μ ⊔ ⇑ν := rfl
+
 @[simp] lemma sup_apply (μ ν : UpperRegular X) (x : X) : (μ ⊔ ν) x = max (μ x) (ν x) := rfl
+
 @[norm_cast] lemma coe_sInf (S : Set (UpperRegular X)) :
     ((sInf S : UpperRegular X) : X → ℝ≥0∞) = sInf ((⇑) '' S) := rfl
 
@@ -896,15 +944,20 @@ theorem sSup_eq_sInf (S : Set (UpperRegular X)) :
 
 /-- Constant bundled upper regular function. -/
 def const (c : ℝ≥0∞) : UpperRegular X := mk (fun _ ↦ c) (isUpperRegular_const δ c)
+
 @[simp] lemma const_apply (c : ℝ≥0∞) (x : X) : (const c : UpperRegular X) x = c := rfl
+
 /-- Right constant addition on `UpperRegular X`. -/
 def addConst (μ : UpperRegular X) (r : ℝ≥0∞) : UpperRegular X :=
   mk (fun x ↦ μ x + r) (μ.isUpperRegular.add_const r)
+
 @[simp] lemma addConst_apply (μ : UpperRegular X) (r : ℝ≥0∞) (x : X) :
     μ.addConst r x = μ x + r := rfl
+
 /-- Right truncated constant subtraction on `UpperRegular X`. -/
 def subConst (μ : UpperRegular X) (r : ℝ≥0∞) : UpperRegular X :=
   mk (fun x ↦ μ x - r) (μ.isUpperRegular.sub_const r)
+
 @[simp] lemma subConst_apply (μ : UpperRegular X) (r : ℝ≥0∞) (x : X) :
     μ.subConst r x = μ x - r := rfl
 
@@ -990,6 +1043,7 @@ variable {X : Type*}
 def specMetric {X : Type*} (δ : ApproachSpace X) (x y : X) : ℝ≥0∞ := δ.appDist x {y}
 
 lemma specMetric_def (δ : ApproachSpace X) : specMetric δ = fun x y ↦ δ.appDist x {y} := rfl
+
 @[simp, grind =] lemma specMetric_apply (δ : ApproachSpace X) (x y : X) :
     specMetric δ x y = δ.appDist x {y} := rfl
 
@@ -1024,8 +1078,10 @@ def IsSaturated {X : Type*} (δ : ApproachSpace X) (θ : X → ℝ≥0∞) : Pro
 
 lemma isSaturated_def (δ : ApproachSpace X) (θ : X → ℝ≥0∞) :
     IsSaturated δ θ = LawvereMetric.IsCoweight (specMetric δ) θ := rfl
+
 @[grind =] lemma isSaturated_iff {δ : ApproachSpace X} {θ : X → ℝ≥0∞} :
     IsSaturated δ θ ↔ LawvereMetric.IsCoweight (specMetric δ) θ := Iff.rfl
+
 /-- Explicit pointwise inequality characterization of `ApproachSpace.IsSaturated`. -/
 @[simp, grind =] lemma isSaturated_iff_le_add {δ : ApproachSpace X} {θ : X → ℝ≥0∞} :
     IsSaturated δ θ ↔ ∀ x y : X, θ y ≤ θ x + δ.appDist x {y} := by
@@ -1044,14 +1100,17 @@ lemma saturation_def (δ : ApproachSpace X) (θ : X → ℝ≥0∞) (x : X) :
 /-- The saturation $\uparrow\theta$ is bounded above by $\theta$. -/
 theorem saturation_le (δ : ApproachSpace X) (θ : X → ℝ≥0∞) : saturation δ θ ≤ θ :=
   fun _ ↦ iSup_le fun lam ↦ lam.2.2 _
+
 /-- Any upper regular function $\lambda \le \theta$ is bounded above by $\uparrow\theta$. -/
 theorem le_saturation_of_isUpperRegular {δ : ApproachSpace X} {θ lam : X → ℝ≥0∞}
     (hlam : IsUpperRegular δ lam) (hle : lam ≤ θ) : lam ≤ saturation δ θ := fun x ↦
   le_iSup (fun μ : { μ : X → ℝ≥0∞ // IsUpperRegular δ μ ∧ μ ≤ θ } ↦ μ.1 x) ⟨lam, hlam, hle⟩
+
 /-- Monotonicity of `ApproachSpace.saturation`. -/
 theorem saturation_mono {δ : ApproachSpace X} {θ₁ θ₂ : X → ℝ≥0∞} (h : θ₁ ≤ θ₂) :
     saturation δ θ₁ ≤ saturation δ θ₂ :=
   fun _ ↦ iSup_le fun lam ↦ le_saturation_of_isUpperRegular lam.2.1 (lam.2.2.trans h) _
+
 /-- The saturation $\uparrow\theta$ of any function $\theta$ is saturated. -/
 theorem isSaturated_saturation (δ : ApproachSpace X) (θ : X → ℝ≥0∞) :
     IsSaturated δ (saturation δ θ) :=
@@ -1116,9 +1175,11 @@ section Witnesses
 /-- On `ApproachSpace.sierpinski`, `id` is lower regular. -/
 theorem isLowerRegular_id_sierpinski : IsLowerRegular sierpinski (id : ℝ≥0∞ → ℝ≥0∞) :=
   IsContraction.id
+
 /-- Bundled lower regular identity function on `ApproachSpace.sierpinski`. -/
 def sierpinskiIdLowerRegular : @LowerRegular ℝ≥0∞ sierpinski :=
   @LowerRegular.mk ℝ≥0∞ sierpinski id isLowerRegular_id_sierpinski
+
 /-- Concrete non-degeneracy of `@LowerRegular ℝ≥0∞ sierpinski`. -/
 theorem sierpinskiIdLowerRegular_nontrivial :
     sierpinskiIdLowerRegular ≠ (@LowerRegular.instCompleteLattice ℝ≥0∞ sierpinski).bot ∧
@@ -1131,13 +1192,16 @@ theorem sierpinskiIdLowerRegular_nontrivial :
   · have h0 := congrArg (fun f : @LowerRegular ℝ≥0∞ sierpinski ↦
       @LowerRegular.toFun ℝ≥0∞ sierpinski f 0) h
     change (0 : ℝ≥0∞) = ⊤ at h0; simp at h0
+
 /-- Negative lower-regularity witness on `ApproachSpace.sierpinski`. -/
 theorem not_isLowerRegular_two_mul_sierpinski :
     ¬ IsLowerRegular sierpinski (fun x : ℝ≥0∞ ↦ 2 * x) := not_isContraction_sierpinski_example
+
 /-- Positive upper-regularity witness on `ApproachSpace.sierpinski`. -/
 theorem isUpperRegular_one_sub_sierpinski :
     IsUpperRegular sierpinski (fun x : ℝ≥0∞ ↦ 1 - x) :=
   isLowerRegular_id_sierpinski.const_sub_isUpperRegular ENNReal.one_ne_top
+
 /-- Bundled upper regular function `x ↦ 1 - x` on `ApproachSpace.sierpinski`. -/
 def sierpinskiOneSubUpperRegular : @UpperRegular ℝ≥0∞ sierpinski :=
   @UpperRegular.mk ℝ≥0∞ sierpinski (fun x ↦ 1 - x) isUpperRegular_one_sub_sierpinski
@@ -1177,10 +1241,12 @@ theorem isLowerRegular_omegaRealIndicatorLower :
 /-- Bundled lower regular function on `ApproachSpace.omega ℝ`. -/
 noncomputable def omegaRealLowerRegular : @LowerRegular ℝ (omega ℝ) :=
   @LowerRegular.mk ℝ (omega ℝ) omegaRealIndicatorLower isLowerRegular_omegaRealIndicatorLower
+
 /-- Positive upper-regularity witness on `ApproachSpace.omega ℝ`. -/
 theorem isUpperRegular_omegaRealIndicatorUpper :
     IsUpperRegular (omega ℝ) (fun x : ℝ ↦ 1 - omegaRealIndicatorLower x) :=
   isLowerRegular_omegaRealIndicatorLower.const_sub_isUpperRegular ENNReal.one_ne_top
+
 /-- Bundled upper regular function on `ApproachSpace.omega ℝ`. -/
 noncomputable def omegaRealUpperRegular : @UpperRegular ℝ (omega ℝ) :=
   @UpperRegular.mk ℝ (omega ℝ) (fun x : ℝ ↦ 1 - omegaRealIndicatorLower x)

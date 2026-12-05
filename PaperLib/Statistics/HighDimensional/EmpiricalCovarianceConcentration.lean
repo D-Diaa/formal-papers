@@ -23,12 +23,19 @@ namespace ProbabilityTheory
 section Helpers
 variable {Ω α ι : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 private abbrev Euc (ι : Type*) := EuclideanSpace ℝ ι
+
 private abbrev vm (z : Euc ι) : Matrix ι ι ℝ := Matrix.vecMulVec z.ofLp z.ofLp
+
 private abbrev fc (ι : Type*) [Fintype ι] : ℝ := (Fintype.card ι : ℝ)
+
 private abbrev covM (μ : Measure (Euc ι)) := TauCeti.covMatrix μ
+
 private abbrev lux (p : ℝ) (f : Ω → ℝ) (P : Measure Ω) := eLuxemburgNorm (expPowerYoung p) f P
+
 private abbrev IdD (f g : Ω → α) (P : Measure Ω) := IdentDistrib f g P P
+
 private abbrev SGV [Fintype ι] (Y : Ω → Euc ι) (c : ℝ≥0) (P : Measure Ω) := IsSubgaussianVec Y c P
+
 private abbrev SGM (Y : Ω → ℝ) (c : ℝ≥0) (P : Measure Ω) := HasSubgaussianMGF Y c P
 end Helpers
 /-! ### 1. Sample Mean Vector and Centered Empirical Covariance Matrix -/
@@ -38,24 +45,32 @@ section SampleDefs
 variable (x : Fin N → EuclideanSpace ℝ ι)
 /-- Empirical mean vector in `EuclideanSpace ℝ ι`. -/
 @[expose] def sampleMeanVec : EuclideanSpace ℝ ι := (N : ℝ)⁻¹ • ∑ j : Fin N, x j
+
 lemma sampleMeanVec_def : sampleMeanVec x = (N : ℝ)⁻¹ • ∑ j : Fin N, x j := rfl
+
 @[simp, grind =] lemma sampleMeanVec_apply (i : ι) : (sampleMeanVec x).ofLp i = (N : ℝ)⁻¹ * ∑ j :
   Fin N, (x j).ofLp i := by simp [sampleMeanVec_def]
+
 /-- Centered empirical covariance matrix in `Matrix ι ι ℝ`. -/
 @[expose] def empiricalCovMatrix : Matrix ι ι ℝ := (N : ℝ)⁻¹ • ∑ j : Fin N, Matrix.vecMulVec (x j -
   sampleMeanVec x).ofLp (x j - sampleMeanVec x).ofLp
+
 lemma empiricalCovMatrix_def : empiricalCovMatrix x = (N : ℝ)⁻¹ • ∑ j : Fin N, Matrix.vecMulVec (x j
   - sampleMeanVec x).ofLp (x j - sampleMeanVec x).ofLp := rfl
+
 @[simp, grind =] lemma empiricalCovMatrix_apply (a b : ι) : empiricalCovMatrix x a b = (N : ℝ)⁻¹ * ∑
   j : Fin N, ((x j).ofLp a - (sampleMeanVec x).ofLp a) * ((x j).ofLp b - (sampleMeanVec x).ofLp b)
   := by simp [empiricalCovMatrix_def, Matrix.sum_apply, Matrix.vecMulVec_apply]
+
 /-- `empiricalCovMatrix x` is symmetric over `ℝ`. -/
 theorem isSymm_empiricalCovMatrix : (empiricalCovMatrix x).IsSymm := by
   ext a b; simp only [Matrix.transpose_apply, empiricalCovMatrix_apply]; exact (congrArg ((N : ℝ)⁻¹
     * ·) (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _))
+
 /-- `empiricalCovMatrix x` is Hermitian. -/
 theorem isHermitian_empiricalCovMatrix : (empiricalCovMatrix x).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (isSymm_empiricalCovMatrix x)
+
 /-- `empiricalCovMatrix x` is positive semidefinite. -/
 theorem posSemidef_empiricalCovMatrix : (empiricalCovMatrix x).PosSemidef := by
   refine (Finset.sum_induction _ Matrix.PosSemidef (fun _ _ ↦ .add) .zero fun j _ ↦ ?_).smul
@@ -64,6 +79,7 @@ theorem posSemidef_empiricalCovMatrix : (empiricalCovMatrix x).PosSemidef := by
     ↦ (sq_nonneg (v.sum fun a xa ↦ xa * w a)).trans_eq ?_⟩; simp only [Finsupp.sum, star_trivial,
     Matrix.vecMulVec_apply, sq, Finset.sum_mul, Finset.mul_sum]; exact (Finset.sum_congr rfl fun _ _
     ↦ Finset.sum_congr rfl fun _ _ ↦ (by ring))
+
 /-- Translation invariance of `empiricalCovMatrix`. -/
 @[simp] theorem empiricalCovMatrix_translate (c : EuclideanSpace ℝ ι) : empiricalCovMatrix (fun j ↦
   x j + c) = empiricalCovMatrix x := by
@@ -74,10 +90,14 @@ theorem posSemidef_empiricalCovMatrix : (empiricalCovMatrix x).PosSemidef := by
 end SampleDefs
 @[simp] lemma sampleMeanVec_zero (x : Fin 0 → EuclideanSpace ℝ ι) : sampleMeanVec x = 0 := by
   simp [sampleMeanVec_def]
+
 @[simp] lemma empiricalCovMatrix_zero (x : Fin 0 → EuclideanSpace ℝ ι) : empiricalCovMatrix x = 0
   := by simp [empiricalCovMatrix_def]
+
 private abbrev sMn (x : Fin N → Euc ι) : Euc ι := sampleMeanVec x
+
 private abbrev empC (x : Fin N → Euc ι) : Matrix ι ι ℝ := empiricalCovMatrix x
+
 /-- Centering decomposition of `empiricalCovMatrix` ($N > 0$). -/
 theorem empiricalCovMatrix_eq_uncentered_sub (hN : 0 < N) (x : Fin N → EuclideanSpace ℝ ι) (μ :
   EuclideanSpace ℝ ι) : empiricalCovMatrix x = (N : ℝ)⁻¹ • ∑ j : Fin N, Matrix.vecMulVec (x j -
@@ -93,8 +113,10 @@ theorem empiricalCovMatrix_eq_uncentered_sub (hN : 0 < N) (x : Fin N → Euclide
   simp_rw [sub_mul, mul_sub, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hs a, hs b]
   field_simp [hN0]; ring
+
 @[fun_prop] private lemma cPrj (i : ι) : Continuous (fun z : Euc ι ↦ z.ofLp i) := (continuous_apply
   i).comp (PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι ↦ ℝ)).continuous
+
 private lemma linV [Fintype ι] [DecidableEq ι] (u w : Euc ι) : (vm u).toEuclideanLin w = ⟪u, w⟫_ℝ •
   u := by
   ext i; simp [vm, Matrix.toLpLin_apply, Matrix.vecMulVec_mulVec, PiLp.inner_apply, dotProduct,
@@ -102,11 +124,13 @@ private lemma linV [Fintype ι] [DecidableEq ι] (u w : Euc ι) : (vm u).toEucli
 open scoped Matrix.Norms.L2Operator
 private lemma opZ [Fintype ι] [DecidableEq ι] [IsEmpty ι] (M : Matrix ι ι ℝ) : ‖M‖ = 0 :=
   Subsingleton.elim M 0 ▸ norm_zero
+
 private lemma opV [Fintype ι] [DecidableEq ι] (u : Euc ι) : ‖vm u‖ ≤ ‖u‖ ^ 2 := by
   rw [Matrix.l2_opNorm_def, LinearEquiv.trans_apply]; refine ((LinearMap.toContinuousLinearMap
     _).opNorm_le_bound (sq_nonneg ‖u‖) fun w ↦ ?_); change ‖(vm u).toEuclideanLin w‖ ≤ _; rw [linV,
     norm_smul, Real.norm_eq_abs]; exact ((mul_le_mul_of_nonneg_right (abs_real_inner_le_norm u w)
     (norm_nonneg u)).trans_eq (by ring))
+
 /-- Operator-norm triangle bound from the centering decomposition. -/
 theorem l2_opNorm_empiricalCovMatrix_sub_le [Fintype ι] [DecidableEq ι] (hN : 0 < N) (x : Fin N →
   EuclideanSpace ℝ ι) (μ : EuclideanSpace ℝ ι) (Sig : Matrix ι ι ℝ) : ‖empiricalCovMatrix x - Sig‖ ≤
@@ -114,11 +138,13 @@ theorem l2_opNorm_empiricalCovMatrix_sub_le [Fintype ι] [DecidableEq ι] (hN : 
   - μ‖ ^ 2 := by
   rw [empiricalCovMatrix_eq_uncentered_sub hN x μ, sub_right_comm]; linarith [(norm_sub_le ((N :
     ℝ)⁻¹ • ∑ j, vm (x j - μ) - Sig) (vm (sMn x - μ))), (opV (sMn x - μ))]
+
 private lemma iVm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [Fintype ι] [DecidableEq ι] {Z : Ω
   → Euc ι} (hZ : MemLp Z 2 P) : Integrable (fun ω ↦ vm (Z ω)) P := by
   refine ((memLp_two_iff_integrable_sq_norm hZ.aestronglyMeasurable).mp hZ).mono'
     ((continuous_matrix fun _ _ ↦ ?_).comp_aestronglyMeasurable hZ.aestronglyMeasurable) (ae_of_all
     _ fun ω ↦ opV (Z ω)); simp_rw [vm, Matrix.vecMulVec_apply]; fun_prop
+
 private lemma iEmp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P] [Fintype ι]
   [DecidableEq ι] {X : Fin N → Ω → Euc ι} {μ : Euc ι} (S : Matrix ι ι ℝ) (hL2 : ∀ j, MemLp (fun ω ↦
   X j ω - μ) 2 P) : Integrable (fun ω ↦ ‖empC (fun j ↦ X j ω) - S‖) P := by
@@ -138,9 +164,11 @@ section SubgaussianMomentsAndCovariance
 variable {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 private lemma eh2 : exp (1 / 2) ≤ 2 := by
   have h := exp_add (1 / 2) (1 / 2); norm_num at h; nlinarith [exp_pos (1 / 2), exp_one_lt_d9]
+
 private lemma lgP {a : ℝ} {n : ℕ} (ha : 0 < a) (h : a ≤ (2.7 : ℝ) ^ n) : log a ≤ n :=
   (log_le_iff_le_exp ha).mpr ((h.trans (pow_le_pow_left₀ (by norm_num)
   (by linarith [exp_one_gt_d9] : (2.7 : ℝ) ≤ exp 1) n)).trans_eq (by rw [← exp_nat_mul, mul_one]))
+
 private lemma pow2m {X : Ω → ℝ} {c : ℝ≥0} (hX : SGM X c P) {m : ℕ} (hm : 0 < m) : Integrable (fun ω
   ↦ X ω ^ (2 * m)) P ∧ ∫ ω, X ω ^ (2 * m) ∂P ≤ 4 * ((2 * m).factorial : ℝ) * (c : ℝ) ^ m := by
   rcases eq_zero_or_pos c with rfl | hcp
@@ -169,13 +197,16 @@ private lemma pow2m {X : Ω → ℝ} {c : ℝ≥0} (hX : SGM X c P) {m : ℕ} (h
     (Real.norm_of_nonneg (by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) m)).trans_le (hpt ω))
   refine ⟨hi, (integral_mono hi (hdi.const_mul K) hpt).trans ?_⟩; rw [integral_const_mul]
   nlinarith [mul_le_mul_of_nonneg_left hdle (by positivity : 0 ≤ K)]
+
 /-- Scalar fourth-moment bound for `HasSubgaussianMGF`. -/
 theorem HasSubgaussianMGF.integral_pow_four_le {X : Ω → ℝ} {c : ℝ≥0} (hX : HasSubgaussianMGF X c P)
   : ∫ ω, X ω ^ 4 ∂P ≤ 96 * (c : ℝ) ^ 2 := (pow2m (P := P) hX two_pos).2.trans_eq (by norm_num)
+
 /-- Scalar eighth-moment bound for `HasSubgaussianMGF`. -/
 theorem HasSubgaussianMGF.integral_pow_eight_le {X : Ω → ℝ} {c : ℝ≥0} (hX : HasSubgaussianMGF X c P)
   : ∫ ω, X ω ^ 8 ∂P ≤ 161280 * (c : ℝ) ^ 4 := (pow2m (P := P) hX (by decide : 0 < 4)).2.trans_eq
   (by norm_num)
+
 private lemma mulSq {U V : Ω → ℝ} {c : ℝ≥0} (hU : SGM U c P) (hV : SGM V c P) : MemLp (fun ω ↦ U ω *
   V ω) 2 P ∧ ∫ ω, (U ω * V ω) ^ 2 ∂P ≤ 96 * (c : ℝ) ^ 2 := by
   have ha := pow2m hU two_pos; have hb := pow2m hV two_pos; have hd := ((ha.1.fun_add
@@ -186,9 +217,11 @@ private lemma mulSq {U V : Ω → ℝ} {c : ℝ≥0} (hU : SGM U c P) (hV : SGM 
   refine ⟨(memLp_two_iff_integrable_sq hm).2 hi, (integral_mono hi hd hp).trans ?_⟩
   rw [integral_div, integral_add ha.1 hb.1]; linarith [(hU.integral_pow_four_le),
     (hV.integral_pow_four_le)]
+
 private lemma ep4 [Fintype ι] (v : Euc ι) : ‖v‖ ^ 4 ≤ fc ι * ∑ i : ι, v.ofLp i ^ 4 := by
   have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : ι ↦ v.ofLp i ^ 2)
   rw [Finset.card_univ, ← EuclideanSpace.real_norm_sq_eq] at h; simpa only [← pow_mul] using h
+
 private lemma nrmPow [Fintype ι] {Y : Ω → Euc ι} {c : ℝ≥0} (hY : SGV Y c P) {m : ℕ} (hm : 0 < m) {K
   : ℝ} (hK : 0 ≤ K) (hpt : ∀ v : Euc ι, ‖v‖ ^ (2 * m) ≤ K * ∑ i : ι, v.ofLp i ^ (2 * m)) : ∫ ω, ‖Y
   ω‖ ^ (2 * m) ∂P ≤ K * fc ι * (4 * ((2 * m).factorial : ℝ) * (c : ℝ) ^ m) := by
@@ -200,10 +233,12 @@ private lemma nrmPow [Fintype ι] {Y : Ω → Euc ι} {c : ℝ≥0} (hY : SGV Y 
     integral_finsetSum Finset.univ fun i _ ↦ (hc i).1]; refine ((mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum fun i _ ↦ (hc i).2) hK).trans_eq ?_); rw [Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul]; dsimp [fc]; ring
+
 /-- Euclidean fourth-moment bound for `IsSubgaussianVec`. -/
 theorem IsSubgaussianVec.integral_norm_pow_four_le [Fintype ι] {Y : Ω → EuclideanSpace ℝ ι} {c :
   ℝ≥0} (hY : IsSubgaussianVec Y c P) : ∫ ω, ‖Y ω‖ ^ 4 ∂P ≤ 96 * (c : ℝ) ^ 2 * (Fintype.card ι : ℝ) ^
   2 := (nrmPow (P := P) hY two_pos (Nat.cast_nonneg _) ep4).trans_eq (by dsimp [fc]; norm_num; ring)
+
 /-- Euclidean eighth-moment bound for `IsSubgaussianVec`. -/
 theorem IsSubgaussianVec.integral_norm_pow_eight_le [Fintype ι] {Y : Ω → EuclideanSpace ℝ ι} {c :
   ℝ≥0} (hY : IsSubgaussianVec Y c P) : ∫ ω, ‖Y ω‖ ^ 8 ∂P ≤ 161280 * (c : ℝ) ^ 4 * (Fintype.card ι :
@@ -214,9 +249,11 @@ theorem IsSubgaussianVec.integral_norm_pow_eight_le [Fintype ι] {Y : Ω → Euc
   simp only [Finset.card_univ, ← pow_mul] at h2; refine ((show ‖v‖ ^ 8 = (‖v‖ ^ 4) ^ 2 by ring) ▸
     (pow_le_pow_left₀ (pow_nonneg (norm_nonneg _) 4) (ep4 v) 2).trans ?_); rw [mul_pow]; dsimp [fc]
   nlinarith [mul_le_mul_of_nonneg_left h2 (sq_nonneg (fc ι))]
+
 private lemma sgId [Fintype ι] {Y X₀ : Ω → Euc ι} {μ : Euc ι} {c : ℝ≥0} (hd : IdD Y X₀ P) (hg : SGV
   (fun ω ↦ X₀ ω - μ) c P) : SGV (fun ω ↦ Y ω - μ) c P := fun u ↦ (hg u).congr_identDistrib
   (hd.symm.comp (by fun_prop : Measurable fun z : Euc ι ↦ ⟪u, z - μ⟫_ℝ))
+
 private lemma sgMn [Fintype ι] {N : ℕ} (hN : 0 < N) {X : Fin N → Ω → Euc ι} {X₀ : Ω → Euc ι} {c :
   ℝ≥0} (hi : iIndepFun X P) (hd : ∀ j, IdD (X j) X₀ P) (hg : SGV (fun ω ↦ X₀ ω - ∫ ω', X₀ ω' ∂P) c
   P) : SGV (fun ω ↦ sMn (fun j ↦ X j ω) - ∫ ω', X₀ ω' ∂P) ((N : ℝ≥0)⁻¹ * c) P := by
@@ -226,12 +263,15 @@ private lemma sgMn [Fintype ι] {N : ℕ} (hN : 0 < N) {X : Fin N → Ω → Euc
   exact ((IsSubgaussianVec.sum_of_iIndepFun (hi.comp (fun _ z ↦ z - μ) (fun _ ↦ by fun_prop)) (c :=
     fun _ ↦ c) (s := Finset.univ) fun j _ ↦ sgId (hd j) hg).const_smul (N : ℝ)⁻¹).mono (le_of_eq
     (by ext; push_cast; simp; field_simp [hNr.ne']))
+
 private lemma iPrj [IsFiniteMeasure P] [Fintype ι] {X₀ : Ω → Euc ι} (hL2 : MemLp X₀ 2 P) (i : ι) :
   Integrable (fun ω ↦ (X₀ ω).ofLp i) P := by
   simpa only [id_eq, EuclideanSpace.coe_proj] using (hL2.continuousLinearMap_comp (𝕜 := ℝ)
     (EuclideanSpace.proj i)).integrable one_le_two
+
 private lemma powCe [Fintype ι] (b : ℝ) (hb : 0 < b) : b ^ Fintype.card ι = exp (log b * fc ι) := by
   rw [← rpow_natCast, rpow_def_of_pos hb]
+
 private lemma lp2S [Fintype ι] {Z : Ω → Euc ι} {c : ℝ≥0} (hm : AEMeasurable Z P) (hg : SGV Z c P) :
   MemLp Z 2 P := by
   refine (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).2 ?_
@@ -297,6 +337,7 @@ private lemma iTl {W : Ω → ℝ} (hWi : Integrable W P) {C α β L m M : ℝ} 
     hpt) hBp.le); have hgint : (∫ u in Ioi (0 : ℝ), g u = 3 * M) := (by
     dsimp [g]; rw [integral_const_mul, integral_exp_neg_Ioi_zero, mul_one]); rw [hgint] at hle
   dsimp only [A0, B, a, b] at hWU hle; linarith
+
 private lemma prGt {f : Ω → ℝ} {τ δ : ℝ} (htail : P.real {ω | τ < f ω} ≤ δ) : 1 - δ ≤ P.real {ω | f
   ω ≤ τ} := by
   have h1 : (1 ≤ P.real {ω | f ω ≤ τ} + P.real ({ω | f ω ≤
@@ -308,6 +349,7 @@ variable [Fintype ι] {N : ℕ} {X : Fin N → Ω → EuclideanSpace ℝ ι} {X�
 private lemma lp2G (hm : AEMeasurable X₀ P) {μ : Euc ι} (hg : SGV (fun ω ↦ X₀ ω - μ) c P) : MemLp X₀
   2 P := ((lp2S (hm.sub_const μ) hg).add (memLp_const μ)).ae_eq (ae_of_all _ fun _ ↦ sub_add_cancel
   _ _)
+
 private lemma iCov {Y : Ω → Euc ι} (hd : IdD Y X₀ P) (hL2 : MemLp X₀ 2 P) (a b : ι) : ∫ ω, ((Y
   ω).ofLp a - (∫ ω', X₀ ω' ∂P).ofLp a) * ((Y ω).ofLp b - (∫ ω', X₀ ω' ∂P).ofLp b) ∂P = covM (P.map
   X₀) a b := by
@@ -316,6 +358,7 @@ private lemma iCov {Y : Ω → Euc ι} (hd : IdD Y X₀ P) (hL2 : MemLp X₀ 2 P
     ℝ) := (fun z ↦ (z.ofLp a - (∫ ω', X₀ ω' ∂P).ofLp a) * (z.ofLp b - (∫ ω', X₀ ω' ∂P).ofLp b))
   have hψ : Continuous ψ := (by fun_prop); rw [covM, TauCeti.covMatrix_apply, covariance, hmi a, hmi
     b, integral_map hm hψ.aestronglyMeasurable]; exact (hd.comp hψ.measurable).integral_eq
+
 private lemma iInn [DecidableEq ι] {Y : Ω → Euc ι} (hd : IdD Y X₀ P) (hL2 : MemLp X₀ 2 P) (u v : Euc
   ι) : ∫ ω, ⟪u, Y ω - ∫ ω', X₀ ω' ∂P⟫_ℝ * ⟪v, Y ω - ∫ ω', X₀ ω' ∂P⟫_ℝ ∂P = ⟪u, (covM (P.map
   X₀)).toEuclideanLin v⟫_ℝ := by
@@ -325,6 +368,7 @@ private lemma iInn [DecidableEq ι] {Y : Ω → Euc ι} (hd : IdD Y X₀ P) (hL2
     X₀)[id] = μ) := (integral_map hm aestronglyMeasurable_id); rw [covM, ←
     TauCeti.covarianceBilin_eq_covMatrix (P.map X₀) hmap u v, covarianceBilin_apply hmap u v, h1,
     integral_map hm hψ.aestronglyMeasurable]; exact (hd.comp hψ.measurable).integral_eq
+
 private lemma aeZ (hN : 0 < N) (hd : ∀ j, IdD (X j) X₀ P) (hg : SGV (fun ω ↦ X₀ ω - ∫ ω', X₀ ω' ∂P)
   0 P) : ∀ᵐ ω ∂P, empC (fun j ↦ X j ω) - covM (P.map X₀) = 0 := by
   set μ := ∫ ω', X₀ ω' ∂P; have hm := (hd ⟨0, hN⟩).aemeasurable_snd
@@ -487,6 +531,7 @@ theorem empiricalCovMatrix_opNorm_tail_of_isSubgaussianVec {x : ℝ} (hx : 0 ≤
       simp only [mem_union, mem_ofPred_eq, not_or, not_le] at hnot; dsimp only [S₀, Y, Yb, vm, empC,
         sMn] at hnot hω; linarith); exact ((measureReal_mono hsa).trans ((measureReal_union_le _
       _).trans (by linarith)))
+
 /-- **High-probability confidence bound for sub-Gaussian sample covariance**. -/
 theorem probReal_empiricalCovMatrix_opNorm_le_of_isSubgaussianVec {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ <
   1) : 1 - δ ≤ P.real {ω | ‖empiricalCovMatrix (fun j ↦ X j ω) - TauCeti.covMatrix (P.map X₀)‖ ≤
@@ -495,6 +540,7 @@ theorem probReal_empiricalCovMatrix_opNorm_le_of_isSubgaussianVec {δ : ℝ} (h�
   have hx : 0 ≤ log (2 / δ) := log_nonneg (by linarith [(one_lt_div hδ0).mpr (by linarith : δ < 2)])
   refine prGt ((empiricalCovMatrix_opNorm_tail_of_isSubgaussianVec hN hi hd hg hx).trans_eq ?_)
   rw [exp_neg, exp_log (by positivity)]; field_simp [hδ0.ne']
+
 /-- **Expected $L^1$ operator-norm bound for sub-Gaussian sample covariance**. -/
 theorem integral_empiricalCovMatrix_opNorm_le_of_isSubgaussianVec : ∫ ω, ‖empiricalCovMatrix (fun j
   ↦ X j ω) - TauCeti.covMatrix (P.map X₀)‖ ∂P ≤ 16000 * (c : ℝ) * (sqrt ((Fintype.card ι : ℝ) / N) +
@@ -579,30 +625,38 @@ section BoundedCubeCovariance
 open scoped MatrixOrder Matrix.Norms.L2Operator
 variable {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 private abbrev Cube {ι : Type*} (z : Euc ι) : Prop := ∀ i : ι, z.ofLp i ∈ Icc (0 : ℝ) 1
+
 private lemma iccId [Countable ι] {Y X₀ : Ω → Euc ι} (hd : IdD Y X₀ P) (hb : ∀ᵐ ω ∂P, Cube (X₀ ω)) :
   ∀ᵐ ω ∂P, Cube (Y ω) := by
   have hm : (MeasurableSet {z : Euc ι | Cube z}) := (by
     rw [show {z : Euc ι | Cube z} = ⋂ i, (fun z : Euc ι ↦ z.ofLp i) ⁻¹' Icc 0 1 by ext; simp [Cube]]
     exact (MeasurableSet.iInter fun i ↦ (cPrj i).measurable measurableSet_Icc))
   exact hd.symm.ae_mem_snd hm hb
+
 private lemma nIcc [Fintype ι] {z μ : Euc ι} (hz : Cube z) (hμ : Cube μ) : ‖z - μ‖ ^ 2 ≤ fc ι := by
   rw [EuclideanSpace.real_norm_sq_eq]; exact ((Finset.sum_le_sum (g := fun _ ↦ (1 : ℝ)) (fun i _ ↦
     (by rw [PiLp.sub_apply]; nlinarith [(hz i).1, (hz i).2, (hμ i).1, (hμ i).2]))).trans_eq
     (by simp [fc]))
+
 private def eCLM [Fintype ι] (a b : ι) : Matrix ι ι ℝ →L[ℝ] ℝ := LinearMap.toContinuousLinearMap
   ⟨⟨fun M ↦ M a b, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private def qCLM [Fintype ι] (u v : ι → ℝ) : Matrix ι ι ℝ →L[ℝ] ℝ := LinearMap.toContinuousLinearMap
   ⟨⟨fun M ↦ u ⬝ᵥ (M *ᵥ v), fun _ _ ↦ by simp [Matrix.add_mulVec, dotProduct_add]⟩, fun _ _ ↦
   by simp [Matrix.smul_mulVec, dotProduct_smul]⟩
+
 @[simp] private lemma qCLM_apply [Fintype ι] (u v : ι → ℝ) (M : Matrix ι ι ℝ) : qCLM u v M = u ⬝ᵥ (M
   *ᵥ v) := rfl
+
 private lemma qSq [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℝ} (hM : M.IsSymm) (w : ι → ℝ) : w ⬝ᵥ
   (M ^ 2 *ᵥ w) = (M *ᵥ w) ⬝ᵥ (M *ᵥ w) := by
   rw [sq, ← Matrix.mulVec_mulVec, hM.dotProduct_mulVec_comm, dotProduct_comm]
+
 private lemma lp2I [IsFiniteMeasure P] [Fintype ι] {X₀ : Ω → Euc ι} (hm : AEMeasurable X₀ P) (hb :
   ∀ᵐ ω ∂P, Cube (X₀ ω)) : MemLp X₀ 2 P := by
   refine MemLp.of_bound hm.aestronglyMeasurable √(fc ι) ?_; filter_upwards [hb] with ω hω; rw [←
     sqrt_sq (norm_nonneg _), ← sub_zero (X₀ ω)]; exact sqrt_le_sqrt (nIcc hω fun _ ↦ (by simp))
+
 private lemma sgI [IsProbabilityMeasure P] [Fintype ι] {Y X₀ : Ω → Euc ι} (hd : IdD Y X₀ P) (hb : ∀ᵐ
   ω ∂P, Cube (X₀ ω)) (i : ι) : SGM (fun ω ↦ (Y ω).ofLp i - (∫ ω', X₀ ω' ∂P).ofLp i) (1 / 4) P := by
   have hc := iPrj (lp2I hd.aemeasurable_snd hb); have hYm : (AEMeasurable (fun ω ↦ (Y ω).ofLp i)
@@ -611,6 +665,7 @@ private lemma sgI [IsProbabilityMeasure P] [Fintype ι] {Y X₀ : Ω → Euc ι}
     (Y ω).ofLp i ∂P = (∫ ω', X₀ ω' ∂P).ofLp i) := (((hd.comp (cPrj i).measurable).integral_eq).trans
     (eval_integral_piLp hc i).symm); rwa [hmj, show ((‖(1 : ℝ) - 0‖₊ / 2) ^ 2 : ℝ≥0) = 1 / 4
     by ext; norm_num] at hm
+
 /-- Mutually independent `[0, 1]` coordinates form a $(1/4)$-sub-Gaussian centered vector. -/
 theorem isSubgaussianVec_sub_integral_of_iIndepFun_mem_Icc_zero_one [IsProbabilityMeasure P]
   [Fintype ι] {X₀ : Ω → EuclideanSpace ℝ ι} (hm : AEMeasurable X₀ P) (hci : iIndepFun (fun i ω ↦ (X₀
@@ -759,6 +814,7 @@ theorem empiricalCovMatrix_opNorm_tail_of_mem_Icc_zero_one {u : ℝ} (hu : 0 < u
       = (1 / 2) * (k * u / N) by ring, show 2 * k * u / N = 2 * (k * u / N) by ring])
   exact (measureReal_mono hsa).trans ((measureReal_union_le _ _).trans
     (by dsimp [k, fc] at hu1 hm1 hkp ⊢; linarith [mul_nonneg hkp.le (exp_nonneg (-u))]))
+
 /-- **High-probability `[0, 1]^ι` sample covariance bound (Wainwright Corollary 6.20)**. -/
 theorem probReal_empiricalCovMatrix_opNorm_le_of_mem_Icc_zero_one {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ <
   1) : 1 - δ ≤ P.real {ω | ‖empiricalCovMatrix (fun j ↦ X j ω) - TauCeti.covMatrix (P.map X₀)‖ ≤ 3 *
@@ -773,6 +829,7 @@ theorem probReal_empiricalCovMatrix_opNorm_le_of_mem_Icc_zero_one {δ : ℝ} (h�
   · dsimp only [u, fc]
     rw [exp_neg, exp_log (by positivity)]
     field_simp [(by positivity : 0 < 8 * (Fintype.card ι : ℝ)).ne']
+
 /-- **Expected $L^1$ operator-norm bound for `[0, 1]^ι` sample covariance with `‖Σ‖` scaling**. -/
 theorem integral_empiricalCovMatrix_opNorm_le_of_mem_Icc_zero_one : ∫ ω, ‖empiricalCovMatrix (fun j
   ↦ X j ω) - TauCeti.covMatrix (P.map X₀)‖ ∂P ≤ 30 * (sqrt (‖TauCeti.covMatrix (P.map X₀)‖ *
@@ -818,21 +875,30 @@ open scoped Matrix.Norms.L2Operator
 /-- Canonical `{0, 1}`-valued hypercube sample in `EuclideanSpace ℝ ι`. -/
 @[expose] def bernoulliCubeSample {N : ℕ} (ι : Type*) (ω : Fin N → ι → Bool) (j : Fin N) :
   EuclideanSpace ℝ ι := WithLp.toLp 2 fun i ↦ if ω j i then (1 : ℝ) else 0
+
 lemma bernoulliCubeSample_def {N : ℕ} (ι : Type*) : bernoulliCubeSample (N := N) ι = fun ω j ↦
   WithLp.toLp 2 fun i ↦ if ω j i then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma bernoulliCubeSample_apply {N : ℕ} (ι : Type*) (ω : Fin N → ι → Bool) (j : Fin
   N) (i : ι) : (bernoulliCubeSample ι ω j).ofLp i = if ω j i then 1 else 0 := rfl
+
 private abbrev Q₂ : Measure (Fin 2 → Bool) := rademacherProductMeasure (Fin 2)
+
 private abbrev P₂ : Measure (Fin 2 → Fin 2 → Bool) := Measure.pi fun _ : Fin 2 ↦ Q₂
+
 private def g₂ (b : Fin 2 → Bool) : Euc (Fin 2) := WithLp.toLp 2 fun i ↦ if b i then 1 else 0
+
 private def φ₂ (c : Bool) : ℝ := if c then 1 else 0
+
 private lemma mPj {α : Type*} [MeasurableSpace α] (f : (Fin 2 → Bool) → α) (hf : Measurable f) (j :
   Fin 2) : P₂.map (fun ω ↦ f (ω j)) = Q₂.map f := by
   rw [show (fun ω : Fin 2 → Fin 2 → Bool ↦ f (ω j)) = f ∘ (fun ω ↦ ω j) from rfl, ← Measure.map_map
     hf (measurable_pi_apply j), (measurePreserving_eval _ j).map_eq]
+
 private lemma hiφ : iIndepFun (fun (i : Fin 2) (b : Fin 2 → Bool) ↦ φ₂ (b i)) Q₂ := by
   rw [show Q₂ = _ from rademacherProductMeasure_def (Fin 2)]; exact (iIndepFun_pi fun _ ↦
     (Measurable.of_discrete (f := φ₂)).aemeasurable)
+
 /-- Exact population covariance `(1 / 4 : ℝ) • 1` for the `Fin 2` fair Bernoulli hypercube. -/
 theorem covMatrix_bernoulliCubeSample_fin_two :
   let P₀ : Measure (Fin 2 → Fin 2 → Bool) := Measure.pi fun _ ↦ rademacherProductMeasure (Fin 2);
@@ -854,6 +920,7 @@ theorem covMatrix_bernoulliCubeSample_fin_two :
       ext x; dsimp [φ₂]; cases x a <;> norm_num); rw [hsq, hm1]; simp; norm_num
   · rw [(hiφ.indepFun hab).covariance_eq_zero (hL2 a) (hL2 b), Matrix.smul_apply,
       Matrix.one_apply_ne hab, smul_zero]
+
 /-- **Joint non-vacuity witness on `EuclideanSpace ℝ (Fin 2)`**. -/
 theorem exists_nontrivial_subgaussian_and_bounded_empiricalCovMatrix_fin_two :
   let P₀ : Measure (Fin 2 → Fin 2 → Bool) := Measure.pi fun _ ↦ rademacherProductMeasure (Fin 2);

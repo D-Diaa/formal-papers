@@ -213,11 +213,15 @@ theorem isClosed_of_completeSpace_graphSpace (K : H →ₗ.[ℝ] Y)
   exact hclosed.preimage (WithLp.prodContinuousLinearEquiv 2 ℝ H Y).symm.continuous
 
 @[simp] theorem GraphSpace.val_zero (K : H →ₗ.[ℝ] Y) : (0 : GraphSpace K).val = 0 := (rfl)
+
 @[simp] theorem GraphSpace.val_add {K : H →ₗ.[ℝ] Y} (u v : GraphSpace K) :
     (u + v).val = u.val + v.val := (rfl)
+
 @[simp] theorem GraphSpace.val_neg {K : H →ₗ.[ℝ] Y} (u : GraphSpace K) : (-u).val = -u.val := (rfl)
+
 @[simp] theorem GraphSpace.val_sub {K : H →ₗ.[ℝ] Y} (u v : GraphSpace K) :
     (u - v).val = u.val - v.val := (rfl)
+
 @[simp] theorem GraphSpace.val_smul {K : H →ₗ.[ℝ] Y} (c : ℝ) (u : GraphSpace K) :
     (c • u).val = c • u.val := (rfl)
 

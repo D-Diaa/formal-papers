@@ -63,10 +63,13 @@ variable {𝕜 G H : Type*} [RCLike 𝕜] [Monoid G] [NormedAddCommGroup H] [Inn
 if every operator `ρ g` preserves the inner product on `H`. -/
 @[expose] def IsUnitary (ρ : Representation 𝕜 G H) : Prop :=
   ∀ (g : G) (v w : H), ⟪ρ g v, ρ g w⟫_𝕜 = ⟪v, w⟫_𝕜
+
 theorem isUnitary_def (ρ : Representation 𝕜 G H) :
     IsUnitary ρ = ∀ (g : G) (v w : H), ⟪ρ g v, ρ g w⟫_𝕜 = ⟪v, w⟫_𝕜 := rfl
+
 @[grind =] theorem isUnitary_iff (ρ : Representation 𝕜 G H) :
     IsUnitary ρ ↔ ∀ (g : G) (v w : H), ⟪ρ g v, ρ g w⟫_𝕜 = ⟪v, w⟫_𝕜 := Iff.rfl
+
 /-- A representation on an inner product space is unitary iff every operator preserves norms. -/
 theorem isUnitary_iff_norm_map (ρ : Representation 𝕜 G H) :
     IsUnitary ρ ↔ ∀ (g : G) (v : H), ‖ρ g v‖ = ‖v‖ :=
@@ -76,14 +79,18 @@ theorem isUnitary_iff_norm_map (ρ : Representation 𝕜 G H) :
 namespace IsUnitary
 @[simp] theorem inner_map_map {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) (g : G) (v w : H) :
     ⟪ρ g v, ρ g w⟫_𝕜 = ⟪v, w⟫_𝕜 := hρ g v w
+
 @[simp] theorem norm_map {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) (g : G) (v : H) :
     ‖ρ g v‖ = ‖v‖ := (isUnitary_iff_norm_map ρ).mp hρ g v
+
 /-- Every operator of a unitary representation is an isometry. -/
 theorem isometry {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) (g : G) : Isometry (ρ g) :=
   (AddMonoidHomClass.isometry_iff_norm (ρ g)).mpr (hρ.norm_map g)
+
 /-- Restriction of a unitary representation along a monoid homomorphism remains unitary. -/
 theorem restrict {K : Type*} [Monoid K] {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ)
     (φ : K →* G) : IsUnitary (ρ.comp φ) := fun k v w ↦ hρ (φ k) v w
+
 /-- Promote a unitary `ρ : Representation 𝕜 G H` to `ContRepresentation 𝕜 G H`. -/
 @[expose] def toContRepresentation {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) :
     ContRepresentation 𝕜 G H :=
@@ -91,13 +98,17 @@ theorem restrict {K : Type*} [Monoid K] {ρ : Representation 𝕜 G H} (hρ : Is
     { toFun g := (ρ g).mkContinuous 1 fun v ↦ by rw [one_mul, hρ.norm_map]
       map_one' := by ext v; simp
       map_mul' g₁ g₂ := by ext v; simp }
+
 theorem toContRepresentation_def {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) (g : G) :
     hρ.toContRepresentation g =
       (ρ g).mkContinuous 1 fun v ↦ by rw [one_mul, hρ.norm_map] := rfl
+
 @[simp, grind =] theorem toContRepresentation_apply {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ)
     (g : G) (v : H) : hρ.toContRepresentation g v = ρ g v := rfl
+
 @[simp] theorem toRepresentation_toContRepresentation {ρ : Representation 𝕜 G H}
     (hρ : IsUnitary ρ) : hρ.toContRepresentation.toRepresentation = ρ := rfl
+
 /-- The promoted continuous representation `hρ.toContRepresentation` is unitary. -/
 theorem isUnitary_toContRepresentation {ρ : Representation 𝕜 G H} (hρ : IsUnitary ρ) :
     hρ.toContRepresentation.IsUnitary :=
@@ -110,6 +121,7 @@ variable {G' : Type*} [Group G']
 theorem IsUnitary.inner_map_left {ρ : Representation 𝕜 G' H} (hρ : IsUnitary ρ) (g : G')
     (v w : H) : ⟪ρ g v, w⟫_𝕜 = ⟪v, ρ g⁻¹ w⟫_𝕜 :=
   hρ.isUnitary_toContRepresentation.inner_map_left g v w
+
 /-- Moving a unitary group representation across the right inner-product slot inverts `g`. -/
 theorem IsUnitary.inner_map_right {ρ : Representation 𝕜 G' H} (hρ : IsUnitary ρ) (g : G')
     (v w : H) : ⟪v, ρ g w⟫_𝕜 = ⟪ρ g⁻¹ v, w⟫_𝕜 :=
@@ -126,13 +138,16 @@ variable [FiniteDimensional 𝕜 H]
     { toFun g := LinearMap.toContinuousLinearMap (ρ g)
       map_one' := by ext v; simp
       map_mul' g₁ g₂ := by ext v; simp }
+
 @[simp, grind =] theorem toContRepresentationOfFiniteDimensional_apply (ρ : Representation 𝕜 G H)
     (g : G) (v : H) : toContRepresentationOfFiniteDimensional ρ g v = ρ g v := rfl
+
 /-- On finite-dimensional spaces, `toContRepresentationOfFiniteDimensional` agrees with
 `hρ.toContRepresentation` and preserves unitarity. -/
 theorem toContRepresentationOfFiniteDimensional_eq_of_isUnitary {ρ : Representation 𝕜 G H}
     (hρ : IsUnitary ρ) : toContRepresentationOfFiniteDimensional ρ = hρ.toContRepresentation :=
   DFunLike.ext _ _ fun _ ↦ rfl
+
 theorem isUnitary_toContRepresentationOfFiniteDimensional_iff (ρ : Representation 𝕜 G H) :
     (toContRepresentationOfFiniteDimensional ρ).IsUnitary ↔ IsUnitary ρ := by
   rw [ContRepresentation.isUnitary_iff_norm_map, isUnitary_iff_norm_map]; rfl
@@ -234,13 +249,16 @@ variable {G H : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℂ H
       rw [MonoidAlgebra.star_single_group, MonoidAlgebra.lift_single, MonoidAlgebra.lift_single,
         star_smul, ContinuousLinearMap.star_eq_adjoint]
       change star c • π g⁻¹ = star c • ContinuousLinearMap.adjoint (π g); rw [_hπ.adjoint_eq_inv]
+
 theorem IsUnitary.groupAlgebraStarAlgHom_def {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary) :
     (IsUnitary.groupAlgebraStarAlgHom hπ).toAlgHom =
       MonoidAlgebra.lift ℂ (H →L[ℂ] H) G π.toMonoidHom := rfl
+
 @[simp, grind =] theorem IsUnitary.groupAlgebraStarAlgHom_single {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) (g : G) (c : ℂ) :
     IsUnitary.groupAlgebraStarAlgHom hπ (MonoidAlgebra.single g c) = c • π g :=
   MonoidAlgebra.lift_single _ _ _
+
 @[grind =] theorem IsUnitary.groupAlgebraStarAlgHom_of {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) (g : G) :
     IsUnitary.groupAlgebraStarAlgHom hπ (MonoidAlgebra.of ℂ G g) = π g := by
@@ -250,17 +268,21 @@ theorem IsUnitary.groupAlgebraStarAlgHom_def {π : ContRepresentation ℂ G H} (
 @[expose] noncomputable def IsUnitary.groupAlgebraImageStarSubalgebra
     {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary) : StarSubalgebra ℂ (H →L[ℂ] H) :=
   (IsUnitary.groupAlgebraStarAlgHom hπ).range
+
 theorem IsUnitary.groupAlgebraImageStarSubalgebra_def {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) :
     IsUnitary.groupAlgebraImageStarSubalgebra hπ =
       (IsUnitary.groupAlgebraStarAlgHom hπ).range := rfl
+
 @[grind =] theorem IsUnitary.mem_groupAlgebraImageStarSubalgebra_iff
     {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary) {T : H →L[ℂ] H} :
     T ∈ IsUnitary.groupAlgebraImageStarSubalgebra hπ ↔
       ∃ a : MonoidAlgebra ℂ G, IsUnitary.groupAlgebraStarAlgHom hπ a = T := Iff.rfl
+
 theorem IsUnitary.apply_mem_groupAlgebraImageStarSubalgebra {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) (g : G) : π g ∈ IsUnitary.groupAlgebraImageStarSubalgebra hπ :=
   ⟨MonoidAlgebra.of ℂ G g, IsUnitary.groupAlgebraStarAlgHom_of hπ g⟩
+
 /-- `IsUnitary.groupAlgebraImageStarSubalgebra hπ` equals
 `StarAlgebra.adjoin ℂ (Set.range π)`. -/
 theorem IsUnitary.groupAlgebraImageStarSubalgebra_eq_adjoin {π : ContRepresentation ℂ G H}
@@ -284,18 +306,23 @@ theorem IsUnitary.groupAlgebraImageStarSubalgebra_eq_adjoin {π : ContRepresenta
   add_mem' := add_mem_commutant; zero_mem' := fun _ ↦ by simp
   algebraMap_mem' c := by rw [Algebra.algebraMap_eq_smul_one]; exact smul_id_mem_commutant π c
   star_mem' := hπ.adjoint_mem_commutant
+
 theorem commutantStarSubalgebra_def (π : ContRepresentation ℂ G H) (hπ : π.IsUnitary) :
     (commutantStarSubalgebra π hπ : Set (H →L[ℂ] H)) = π.commutant := rfl
+
 @[grind =] theorem mem_commutantStarSubalgebra_iff {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra π hπ ↔ ∀ g : G, A.comp (π g) = (π g).comp A := Iff.rfl
+
 theorem mem_commutantStarSubalgebra_iff_mem_commutant {π : ContRepresentation ℂ G H}
     (hπ : π.IsUnitary) {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra π hπ ↔ A ∈ π.commutant := Iff.rfl
+
 theorem mem_commutantStarSubalgebra_iff_apply {π : ContRepresentation ℂ G H} (hπ : π.IsUnitary)
     {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra π hπ ↔ ∀ (g : G) (v : H), A (π g v) = π g (A v) :=
   mem_commutant_iff_apply
+
 /-- `commutantStarSubalgebra π hπ` equals `StarSubalgebra.centralizer ℂ (Set.range π)`. -/
 theorem commutantStarSubalgebra_eq_centralizer_range (π : ContRepresentation ℂ G H)
     (hπ : π.IsUnitary) :
@@ -304,6 +331,7 @@ theorem commutantStarSubalgebra_eq_centralizer_range (π : ContRepresentation �
   refine ⟨fun h _ ⟨g, hg⟩ ↦ ?_, fun h g ↦ (h (π g) ⟨g, rfl⟩).1.symm⟩
   subst hg; refine ⟨(h g).symm, ?_⟩
   rw [ContinuousLinearMap.star_eq_adjoint, hπ.adjoint_eq_inv]; exact (h g⁻¹).symm
+
 /-- **First commutant theorem**:
 `StarSubalgebra.centralizer ℂ (IsUnitary.groupAlgebraImageStarSubalgebra hπ)` equals
 `commutantStarSubalgebra π hπ`. -/
@@ -326,20 +354,24 @@ variable {G H : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℂ H
 @[expose] noncomputable def groupAlgebraStarAlgHom (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
     MonoidAlgebra ℂ G →⋆ₐ[ℂ] (H →L[ℂ] H) :=
   PaperLib.ContRepresentation.IsUnitary.groupAlgebraStarAlgHom hρ.isUnitary_toContRepresentation
+
 theorem groupAlgebraStarAlgHom_def (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
     groupAlgebraStarAlgHom ρ hρ =
       PaperLib.ContRepresentation.IsUnitary.groupAlgebraStarAlgHom
         hρ.isUnitary_toContRepresentation := rfl
+
 @[simp, grind =] theorem groupAlgebraStarAlgHom_single (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) (g : G) (c : ℂ) :
     groupAlgebraStarAlgHom ρ hρ (MonoidAlgebra.single g c) = c • hρ.toContRepresentation g :=
   PaperLib.ContRepresentation.IsUnitary.groupAlgebraStarAlgHom_single
     hρ.isUnitary_toContRepresentation g c
+
 @[grind =] theorem groupAlgebraStarAlgHom_of (ρ : Representation ℂ G H) (hρ : IsUnitary ρ)
     (g : G) :
     groupAlgebraStarAlgHom ρ hρ (MonoidAlgebra.of ℂ G g) = hρ.toContRepresentation g :=
   PaperLib.ContRepresentation.IsUnitary.groupAlgebraStarAlgHom_of
     hρ.isUnitary_toContRepresentation g
+
 @[simp] theorem toLinearMap_groupAlgebraStarAlgHom (ρ : Representation ℂ G H) (hρ : IsUnitary ρ)
     (a : MonoidAlgebra ℂ G) :
     (groupAlgebraStarAlgHom ρ hρ a : H →ₗ[ℂ] H) = ρ.asAlgebraHom a := by
@@ -347,6 +379,7 @@ theorem groupAlgebraStarAlgHom_def (ρ : Representation ℂ G H) (hρ : IsUnitar
   | zero => simp
   | add x y hx hy => simp only [map_add, ContinuousLinearMap.toLinearMap_add, hx, hy]
   | single g c => ext v; simp [Representation.asAlgebraHom_single]
+
 /-- Conjugate-symmetric elements `a ∈ ℂ[G]` act as self-adjoint operators, matching
 `Representation.isSymmetric_asAlgebraHom`. -/
 theorem isSelfAdjoint_groupAlgebraStarAlgHom_of_coeff_inv (ρ : Representation ℂ G H)
@@ -358,12 +391,15 @@ theorem isSelfAdjoint_groupAlgebraStarAlgHom_of_coeff_inv (ρ : Representation �
 /-- The image of `ℂ[G]` under a unitary representation `ρ : Representation ℂ G H`. -/
 @[expose] noncomputable def groupAlgebraImageStarSubalgebra (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) : StarSubalgebra ℂ (H →L[ℂ] H) := (groupAlgebraStarAlgHom ρ hρ).range
+
 theorem groupAlgebraImageStarSubalgebra_def (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
     groupAlgebraImageStarSubalgebra ρ hρ = (groupAlgebraStarAlgHom ρ hρ).range := rfl
+
 @[grind =] theorem mem_groupAlgebraImageStarSubalgebra_iff (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) {T : H →L[ℂ] H} :
     T ∈ groupAlgebraImageStarSubalgebra ρ hρ ↔
       ∃ a : MonoidAlgebra ℂ G, groupAlgebraStarAlgHom ρ hρ a = T := Iff.rfl
+
 /-- `T ∈ groupAlgebraImageStarSubalgebra ρ hρ` iff `(T : H →ₗ[ℂ] H) ∈ ρ.asAlgebraHom.range`. -/
 theorem mem_groupAlgebraImageStarSubalgebra_iff_mem_range_asAlgebraHom
     (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) {T : H →L[ℂ] H} :
@@ -373,6 +409,7 @@ theorem mem_groupAlgebraImageStarSubalgebra_iff_mem_range_asAlgebraHom
     simpa [toLinearMap_groupAlgebraStarAlgHom] using congrArg ContinuousLinearMap.toLinearMap ha
   · rintro ⟨a, ha⟩; refine ⟨a, ContinuousLinearMap.coe_injective ?_⟩
     simpa [toLinearMap_groupAlgebraStarAlgHom] using ha
+
 /-- `groupAlgebraImageStarSubalgebra ρ hρ` equals
 `StarAlgebra.adjoin ℂ (Set.range hρ.toContRepresentation)`. -/
 theorem groupAlgebraImageStarSubalgebra_eq_adjoin (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
@@ -386,24 +423,29 @@ theorem groupAlgebraImageStarSubalgebra_eq_adjoin (ρ : Representation ℂ G H) 
     StarSubalgebra ℂ (H →L[ℂ] H) :=
   PaperLib.ContRepresentation.commutantStarSubalgebra hρ.toContRepresentation
     hρ.isUnitary_toContRepresentation
+
 theorem commutantStarSubalgebra_def (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
     commutantStarSubalgebra ρ hρ =
       PaperLib.ContRepresentation.commutantStarSubalgebra hρ.toContRepresentation
         hρ.isUnitary_toContRepresentation := rfl
+
 @[grind =] theorem mem_commutantStarSubalgebra_iff (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra ρ hρ ↔ ∀ (g : G) (v : H), A (ρ g v) = ρ g (A v) := by
   rw [commutantStarSubalgebra_def,
     PaperLib.ContRepresentation.mem_commutantStarSubalgebra_iff_apply]
   simp
+
 theorem mem_commutantStarSubalgebra_iff_mem_commutant (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra ρ hρ ↔ A ∈ hρ.toContRepresentation.commutant := Iff.rfl
+
 /-- Membership in `commutantStarSubalgebra ρ hρ` matches `ρ.endSubalgebra`. -/
 theorem mem_commutantStarSubalgebra_iff_mem_endSubalgebra (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) {A : H →L[ℂ] H} :
     A ∈ commutantStarSubalgebra ρ hρ ↔ (A : H →ₗ[ℂ] H) ∈ ρ.endSubalgebra := by
   rw [mem_commutantStarSubalgebra_iff, _root_.Representation.mem_endSubalgebra_iff_apply]; rfl
+
 /-- **First commutant theorem**: `StarSubalgebra.centralizer ℂ (groupAlgebraImageStarSubalgebra ρ
 hρ)` equals `commutantStarSubalgebra ρ hρ`. -/
 theorem centralizer_groupAlgebraImageStarSubalgebra (ρ : Representation ℂ G H)
@@ -432,21 +474,26 @@ with `commutantStarSubalgebra ρ hρ`. -/
   map_mul' _ _ := Subtype.ext (ContinuousLinearMap.coe_injective rfl)
   map_add' _ _ := Subtype.ext (ContinuousLinearMap.coe_injective rfl)
   commutes' _ := Subtype.ext (ContinuousLinearMap.coe_injective rfl)
+
 theorem endSubalgebraAlgEquivCommutantStarSubalgebra_def (ρ : Representation ℂ G H)
     (hρ : IsUnitary ρ) (f : ρ.endSubalgebra) :
     (endSubalgebraAlgEquivCommutantStarSubalgebra ρ hρ f : H →L[ℂ] H) =
       LinearMap.toContinuousLinearMap f.1 := rfl
+
 @[simp, grind =] theorem coe_endSubalgebraAlgEquivCommutantStarSubalgebra_apply
     (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) (f : ρ.endSubalgebra) (v : H) :
     (endSubalgebraAlgEquivCommutantStarSubalgebra ρ hρ f : H →L[ℂ] H) v = f.1 v := rfl
+
 @[simp, grind =] theorem coe_endSubalgebraAlgEquivCommutantStarSubalgebra_symm_apply
     (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) (A : commutantStarSubalgebra ρ hρ) (v : H) :
     ((endSubalgebraAlgEquivCommutantStarSubalgebra ρ hρ).symm A : Module.End ℂ H) v =
       (A : H →L[ℂ] H) v := rfl
+
 /-- Dimension equality between `commutantStarSubalgebra ρ hρ` and `ρ.endSubalgebra`. -/
 theorem finrank_commutantStarSubalgebra (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
     Module.finrank ℂ (commutantStarSubalgebra ρ hρ) = Module.finrank ℂ ρ.endSubalgebra :=
   (endSubalgebraAlgEquivCommutantStarSubalgebra ρ hρ).toLinearEquiv.finrank_eq.symm
+
 /-- Dimension equality between `groupAlgebraImageStarSubalgebra ρ hρ` and
 `ρ.asAlgebraHom.range`. -/
 theorem finrank_groupAlgebraImageStarSubalgebra (ρ : Representation ℂ G H) (hρ : IsUnitary ρ) :
@@ -745,8 +792,10 @@ section PermThreeWitnesses
     ext v i; change v.ofLp ((1 : Equiv.Perm (Fin 3))⁻¹ i) = v.ofLp i; rw [inv_one]; rfl
   map_mul' σ τ := by
     ext v i; change v.ofLp ((σ * τ)⁻¹ i) = v.ofLp (τ⁻¹ (σ⁻¹ i)); rw [mul_inv_rev]; rfl
+
 theorem permEuclideanThree_def (σ : Equiv.Perm (Fin 3)) (v : EuclideanSpace ℂ (Fin 3)) :
     permEuclideanThree σ v = WithLp.toLp 2 fun i ↦ v.ofLp (σ⁻¹ i) := rfl
+
 @[simp, grind =] theorem permEuclideanThree_apply_ofLp (σ : Equiv.Perm (Fin 3))
     (v : EuclideanSpace ℂ (Fin 3)) (i : Fin 3) :
     (permEuclideanThree σ v).ofLp i = v.ofLp (σ⁻¹ i) := rfl
@@ -764,8 +813,10 @@ theorem isUnitary_permEuclideanThree : IsUnitary permEuclideanThree := fun σ v 
     { toFun v := WithLp.toLp 2 fun _ ↦ ∑ j : Fin 3, v.ofLp j
       map_add' u v := by ext i; simp [Finset.sum_add_distrib]
       map_smul' c v := by ext i; simp [Finset.mul_sum] }
+
 theorem allOnesEuclideanThree_def (v : EuclideanSpace ℂ (Fin 3)) :
     allOnesEuclideanThree v = WithLp.toLp 2 fun _ ↦ ∑ j : Fin 3, v.ofLp j := rfl
+
 @[simp, grind =] theorem allOnesEuclideanThree_apply_ofLp (v : EuclideanSpace ℂ (Fin 3))
     (i : Fin 3) : (allOnesEuclideanThree v).ofLp i = ∑ j : Fin 3, v.ofLp j := rfl
 
@@ -785,8 +836,10 @@ theorem allOnesEuclideanThree_mem_commutantStarSubalgebra :
   exact Fintype.sum_equiv (σ⁻¹ : Fin 3 ≃ Fin 3) _ _ fun _ ↦ rfl
 
 private def basisVec3 (k : Fin 3) : EuclideanSpace ℂ (Fin 3) := WithLp.toLp 2 (Pi.single k 1)
+
 @[simp] private lemma basisVec3_ofLp (k i : Fin 3) :
     (basisVec3 k).ofLp i = if i = k then 1 else 0 := by simp [basisVec3, eq_comm]
+
 private lemma permEuclideanThree_basisVec3 (σ : Equiv.Perm (Fin 3)) (k : Fin 3) :
     permEuclideanThree σ (basisVec3 k) = basisVec3 (σ k) := by
   ext i; rw [permEuclideanThree_apply_ofLp, basisVec3_ofLp, basisVec3_ofLp]

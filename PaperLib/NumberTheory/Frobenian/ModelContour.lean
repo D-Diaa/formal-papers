@@ -545,10 +545,14 @@ private lemma tendsto_neg_ofReal_pm_mul_I_cpow {u r_x sgn : ℝ} (hu : 0 < u) (h
     rw [neg_one_mul]; exact tendsto_cpow_neg_of_arg hu hz_tend harg hne w
 
 private def seg (z₀ z₁ : ℂ) (u : ℝ) : ℂ := z₀ + (u : ℂ) * (z₁ - z₀)
+
 private lemma seg_zero (z₀ z₁ : ℂ) : seg z₀ z₁ 0 = z₀ := by simp [seg]
+
 private lemma seg_one (z₀ z₁ : ℂ) : seg z₀ z₁ 1 = z₁ := by simp [seg]
+
 private lemma contDiff_seg (z₀ z₁ : ℂ) : ContDiff ℝ 1 (seg z₀ z₁) :=
   contDiff_const.add ((Complex.ofRealCLM.contDiff.of_le le_top).mul contDiff_const)
+
 private lemma hasDerivAt_seg_sub (z₀ z₁ : ℂ) (u : ℝ) :
     HasDerivAt (seg z₀ z₁) (seg z₀ z₁ 1 - seg z₀ z₁ 0) u := by
   rw [seg_one, seg_zero]

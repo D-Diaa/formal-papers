@@ -61,25 +61,32 @@ def veroneseSubring (d : ℕ) : Subring A where
       · simp [hx j hdj]
     · exact decompose_of_mem_ne 𝒜
         (SetLike.mul_mem_graded (decompose 𝒜 x j).2 (decompose 𝒜 y k).2) hjk
+
 /-- Definitional carrier expansion of `GradedRing.veroneseSubring`. -/
 theorem veroneseSubring_def (d : ℕ) : (veroneseSubring 𝒜 d : Set A) =
     {x : A | ∀ i : ℕ, ¬ d ∣ i → (decompose 𝒜 x i : A) = 0} := (rfl)
+
 @[simp, grind =] theorem mem_veroneseSubring_iff {d : ℕ} {x : A} :
     x ∈ veroneseSubring 𝒜 d ↔ ∀ i : ℕ, ¬ d ∣ i → (decompose 𝒜 x i : A) = 0 := Iff.rfl
+
 /-- Any homogeneous element of degree `n * d` belongs to `veroneseSubring 𝒜 d`. -/
 theorem mem_veroneseSubring_of_mem_mul {d n : ℕ} {a : A} (ha : a ∈ 𝒜 (n * d)) :
     a ∈ veroneseSubring 𝒜 d := fun _ hi ↦
   decompose_of_mem_ne 𝒜 ha fun h ↦ hi (h ▸ dvd_mul_left d n)
+
 /-- Any homogeneous element whose degree is divisible by `d` belongs to `veroneseSubring 𝒜 d`. -/
 theorem mem_veroneseSubring_of_mem_of_dvd {d i : ℕ} {a : A} (ha : a ∈ 𝒜 i) (hdi : d ∣ i) :
     a ∈ veroneseSubring 𝒜 d := by
   obtain ⟨n, rfl⟩ := hdi; exact mem_veroneseSubring_of_mem_mul 𝒜 (mul_comm d n ▸ ha)
+
 /-- The `d`-th power of any homogeneous element `a ∈ 𝒜 i` belongs to `veroneseSubring 𝒜 d`. -/
 theorem pow_mem_veroneseSubring {d i : ℕ} {a : A} (ha : a ∈ 𝒜 i) : a ^ d ∈ veroneseSubring 𝒜 d :=
   mem_veroneseSubring_of_mem_mul 𝒜
     (by simpa only [smul_eq_mul, mul_comm d] using SetLike.pow_mem_graded d ha)
+
 /-- The `1`-st Veronese subring is the entire ring `⊤`. -/
 @[simp] theorem veroneseSubring_one : veroneseSubring 𝒜 1 = ⊤ := by ext; simp
+
 /-- Membership in the `0`-th Veronese subring is equivalent to lying in `𝒜 0`. -/
 theorem veroneseSubring_zero_eq {x : A} : x ∈ veroneseSubring 𝒜 0 ↔ x ∈ 𝒜 0 := by
   rw [mem_veroneseSubring_iff]
@@ -89,28 +96,35 @@ theorem veroneseSubring_zero_eq {x : A} : x ∈ veroneseSubring 𝒜 0 ↔ x ∈
   rcases eq_or_ne i 0 with rfl | hi0
   · exact (decompose 𝒜 x 0).2
   · rw [hx i (by simpa [zero_dvd_iff] using hi0)]; exact zero_mem _
+
 /-- The `d`-th Veronese subring is homogeneous in the ambient grading `𝒜`. -/
 theorem isHomogeneous_veroneseSubring (d : ℕ) :
     SetLike.IsHomogeneous 𝒜 (veroneseSubring 𝒜 d) := fun i x hx j hj ↦ by
   by_cases hij : i = j
   · subst hij; rw [decompose_of_mem_same 𝒜 (decompose 𝒜 x i).2]; exact hx i hj
   · exact decompose_of_mem_ne 𝒜 (decompose 𝒜 x i).2 hij
+
 /-- The `n`-th reindexed Veronese graded piece `(A^{(d)})_n = {x ∈ A^{(d)} | x ∈ A_{n d}}`. -/
 def veroneseGrade (d n : ℕ) : AddSubgroup (veroneseSubring 𝒜 d) :=
   (AddSubgroup.ofClass (𝒜 (n * d))).comap (veroneseSubring 𝒜 d).subtype
+
 /-- Definitional expansion of `GradedRing.veroneseGrade`. -/
 theorem veroneseGrade_def (d n : ℕ) : veroneseGrade 𝒜 d n =
     (AddSubgroup.ofClass (𝒜 (n * d))).comap (veroneseSubring 𝒜 d).subtype := (rfl)
+
 @[simp, grind =] theorem mem_veroneseGrade_iff {d n : ℕ} {x : veroneseSubring 𝒜 d} :
     x ∈ veroneseGrade 𝒜 d n ↔ (x : A) ∈ 𝒜 (n * d) := Iff.rfl
+
 /-- Multiplicative graded monoid structure on `veroneseGrade 𝒜 d`. -/
 instance veroneseGradedMonoid (d : ℕ) : SetLike.GradedMonoid (veroneseGrade 𝒜 d) :=
   { one_mem := by rw [mem_veroneseGrade_iff, zero_mul]; exact SetLike.GradedOne.one_mem
     mul_mem := fun _ _ _ _ hx hy ↦ by
       rw [mem_veroneseGrade_iff, Subring.coe_mul, add_mul]; exact SetLike.mul_mem_graded hx hy }
+
 private def veronesePieceAddHom {d : ℕ} (i : ℕ) (h : d ∣ i) : 𝒜 i →+ veroneseGrade 𝒜 d (i / d) :=
   ⟨⟨fun a ↦ ⟨⟨(a : A), mem_veroneseSubring_of_mem_of_dvd 𝒜 a.2 h⟩, by
     rw [mem_veroneseGrade_iff, Nat.div_mul_cancel h]; exact a.2⟩, (rfl)⟩, fun _ _ ↦ (rfl)⟩
+
 /-- Additive decomposition map sending `veroneseSubring 𝒜 d` to `⨁ n, veroneseGrade 𝒜 d n`. -/
 noncomputable def veroneseDecomposeAddHom (d : ℕ) :
     veroneseSubring 𝒜 d →+ ⨁ n, veroneseGrade 𝒜 d n :=
@@ -119,6 +133,7 @@ noncomputable def veroneseDecomposeAddHom (d : ℕ) :
       (DirectSum.of (fun n ↦ veroneseGrade 𝒜 d n) (i / d)).comp (veronesePieceAddHom 𝒜 i h)
     else 0).comp
     ((decomposeAddEquiv 𝒜).toAddMonoidHom.comp (veroneseSubring 𝒜 d).subtype.toAddMonoidHom)
+
 private lemma veroneseDecomposeAddHom_left_inv {d : ℕ} (x : veroneseSubring 𝒜 d) :
     DirectSum.coeAddMonoidHom (veroneseGrade 𝒜 d) (veroneseDecomposeAddHom 𝒜 d x) = x := by
   rcases x with ⟨x, hx⟩; apply Subtype.ext; classical
@@ -135,6 +150,7 @@ private lemma veroneseDecomposeAddHom_left_inv {d : ℕ} (x : veroneseSubring �
   rw [DirectSum.toAddMonoid_of]; split_ifs with hdi
   · rw [AddMonoidHom.comp_apply, DirectSum.coeAddMonoidHom_of]; rfl
   · simp [hx i hdi]
+
 private lemma veroneseDecomposeAddHom_right_inv {d : ℕ} (hd : 0 < d)
     (y : ⨁ n, veroneseGrade 𝒜 d n) :
     veroneseDecomposeAddHom 𝒜 d (DirectSum.coeAddMonoidHom (veroneseGrade 𝒜 d) y) = y := by
@@ -149,22 +165,27 @@ private lemma veroneseDecomposeAddHom_right_inv {d : ℕ} (hd : 0 < d)
     exact DirectSum.of_eq_of_gradedMonoid_eq
       (Sigma.subtype_ext (Nat.mul_div_cancel n hd) (Subtype.ext rfl))
   · exact absurd (dvd_mul_left d n) hdi
+
 /-- Direct-sum decomposition of `veroneseSubring 𝒜 d` into `veroneseGrade 𝒜 d` for `0 < d`. -/
 @[instance_reducible] noncomputable def veroneseDecomposition {d : ℕ} (hd : 0 < d) :
     DirectSum.Decomposition (veroneseGrade 𝒜 d) :=
   ⟨veroneseDecomposeAddHom 𝒜 d, veroneseDecomposeAddHom_left_inv 𝒜,
     veroneseDecomposeAddHom_right_inv 𝒜 hd⟩
+
 /-- Direct-sum decomposition instance on `veroneseGrade 𝒜 d` for `[NeZero d]`. -/
 noncomputable instance instVeroneseDecomposition (d : ℕ) [NeZero d] :
     DirectSum.Decomposition (veroneseGrade 𝒜 d) := veroneseDecomposition 𝒜 (NeZero.pos d)
+
 /-- `ℕ`-graded commutative ring structure on `veroneseSubring 𝒜 d` for `0 < d`. -/
 @[instance_reducible] noncomputable def veroneseGradedRing {d : ℕ} (hd : 0 < d) :
     GradedRing (veroneseGrade 𝒜 d) :=
   let _ := veroneseDecomposition 𝒜 hd
   { (inferInstance : SetLike.GradedMonoid (veroneseGrade 𝒜 d)), veroneseDecomposition 𝒜 hd with }
+
 /-- `ℕ`-graded commutative ring instance on `veroneseGrade 𝒜 d` for `[NeZero d]`. -/
 noncomputable instance instVeroneseGradedRing (d : ℕ) [NeZero d] : GradedRing (veroneseGrade 𝒜 d) :=
   veroneseGradedRing 𝒜 (NeZero.pos d)
+
 /-- In the reindexed Veronese grading (`[NeZero d]`), component `n` equals component `n * d`. -/
 @[simp] theorem coe_decompose_veroneseGrade {d : ℕ} [NeZero d] (x : veroneseSubring 𝒜 d) (n : ℕ) :
     (((decompose (veroneseGrade 𝒜 d) x n : veroneseGrade 𝒜 d n) : veroneseSubring 𝒜 d) : A) =
@@ -172,14 +193,17 @@ noncomputable instance instVeroneseGradedRing (d : ℕ) [NeZero d] : GradedRing 
   DirectSum.map_decompose_shift (veroneseGrade 𝒜 d) 𝒜
     (veroneseSubring 𝒜 d).subtype.toAddMonoidHom (· * d) (mul_left_injective₀ (NeZero.ne d))
     (fun _ _ hy ↦ hy) n x
+
 /-- Canonical ring isomorphism `(A^{(d)})_0 ≃+* A_0` in degree zero. -/
 def veroneseZeroRingEquiv (d : ℕ) : veroneseGrade 𝒜 d 0 ≃+* 𝒜 0 :=
   ⟨⟨fun x ↦ ⟨(x.1 : A), by simpa only [mem_veroneseGrade_iff, zero_mul] using x.2⟩,
     fun y ↦ ⟨⟨(y : A), mem_veroneseSubring_of_mem_mul 𝒜 (n := 0) (by simp)⟩,
       by simpa only [mem_veroneseGrade_iff, zero_mul] using y.2⟩, fun _ ↦ (rfl), fun _ ↦ (rfl)⟩,
     fun _ _ ↦ (rfl), fun _ _ ↦ (rfl)⟩
+
 @[simp, grind =] theorem coe_veroneseZeroRingEquiv_apply (d : ℕ) (x : veroneseGrade 𝒜 d 0) :
     (veroneseZeroRingEquiv 𝒜 d x : A) = (x.1 : A) := (rfl)
+
 @[simp, grind =] theorem coe_veroneseZeroRingEquiv_symm_apply (d : ℕ) (y : 𝒜 0) :
     (((veroneseZeroRingEquiv 𝒜 d).symm y : veroneseGrade 𝒜 d 0).1 : A) = (y : A) := (rfl)
 end Subring
@@ -191,14 +215,18 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 /-- Definitional carrier equality between `veroneseSubalgebra` and `veroneseSubring`. -/
 theorem veroneseSubalgebra_toSubring (d : ℕ) :
     (veroneseSubalgebra 𝒜 d).toSubring = GradedRing.veroneseSubring 𝒜 d := (rfl)
+
 /-- The `n`-th reindexed Veronese `R`-submodule `(A^{(d)})_n = {x ∈ A^{(d)} | x ∈ A_{n d}}`. -/
 def veroneseSubmodule (d n : ℕ) : Submodule R (veroneseSubalgebra 𝒜 d) :=
   (𝒜 (n * d)).comap (veroneseSubalgebra 𝒜 d).val.toLinearMap
+
 /-- Definitional expansion of `GradedAlgebra.veroneseSubmodule`. -/
 theorem veroneseSubmodule_def (d n : ℕ) :
     veroneseSubmodule 𝒜 d n = (𝒜 (n * d)).comap (veroneseSubalgebra 𝒜 d).val.toLinearMap := (rfl)
+
 @[simp, grind =] theorem mem_veroneseSubmodule_iff {d n : ℕ} {x : veroneseSubalgebra 𝒜 d} :
     x ∈ veroneseSubmodule 𝒜 d n ↔ (x : A) ∈ 𝒜 (n * d) := Iff.rfl
+
 /-- Multiplicative graded monoid structure on `veroneseSubmodule 𝒜 d`. -/
 instance veroneseSubmoduleGradedMonoid (d : ℕ) : SetLike.GradedMonoid (veroneseSubmodule 𝒜 d) :=
   { one_mem := by
@@ -206,31 +234,39 @@ instance veroneseSubmoduleGradedMonoid (d : ℕ) : SetLike.GradedMonoid (verones
     mul_mem := fun _ _ _ _ hx hy ↦ by
       rw [mem_veroneseSubmodule_iff, MulMemClass.coe_mul, add_mul]
       exact SetLike.mul_mem_graded hx hy }
+
 /-- Direct-sum decomposition of `veroneseSubalgebra 𝒜 d` into `veroneseSubmodule 𝒜 d` (`0 < d`). -/
 @[instance_reducible] noncomputable def veroneseSubmoduleDecomposition {d : ℕ} (hd : 0 < d) :
     DirectSum.Decomposition (veroneseSubmodule 𝒜 d) :=
   ⟨GradedRing.veroneseDecomposeAddHom 𝒜 d, (GradedRing.veroneseDecomposition 𝒜 hd).left_inv,
     (GradedRing.veroneseDecomposition 𝒜 hd).right_inv⟩
+
 /-- Direct-sum decomposition instance on `veroneseSubmodule 𝒜 d` for `[NeZero d]`. -/
 noncomputable instance instVeroneseSubmoduleDecomposition (d : ℕ) [NeZero d] :
     DirectSum.Decomposition (veroneseSubmodule 𝒜 d) :=
   veroneseSubmoduleDecomposition 𝒜 (NeZero.pos d)
+
 /-- `ℕ`-graded `R`-algebra structure on `veroneseSubalgebra 𝒜 d` for `0 < d`. -/
 @[instance_reducible] noncomputable def veroneseGradedAlgebra {d : ℕ} (hd : 0 < d) :
     GradedAlgebra (veroneseSubmodule 𝒜 d) :=
   let _ := veroneseSubmoduleDecomposition 𝒜 hd
   { (inferInstance : SetLike.GradedMonoid (veroneseSubmodule 𝒜 d)),
     veroneseSubmoduleDecomposition 𝒜 hd with }
+
 /-- `ℕ`-graded `R`-algebra instance on `veroneseSubmodule 𝒜 d` for `[NeZero d]`. -/
 noncomputable instance instVeroneseGradedAlgebra (d : ℕ) [NeZero d] :
     GradedAlgebra (veroneseSubmodule 𝒜 d) := veroneseGradedAlgebra 𝒜 (NeZero.pos d)
+
 /-- Canonical `R`-algebra isomorphism `(A^{(d)})_0 ≃ₐ[R] A_0` in degree zero. -/
 def veroneseZeroAlgEquiv (d : ℕ) : veroneseSubmodule 𝒜 d 0 ≃ₐ[R] 𝒜 0 :=
   { GradedRing.veroneseZeroRingEquiv 𝒜 d with commutes' := fun _ ↦ (rfl) }
+
 @[simp, grind =] theorem coe_veroneseZeroAlgEquiv_apply (d : ℕ) (x : veroneseSubmodule 𝒜 d 0) :
     (veroneseZeroAlgEquiv 𝒜 d x : A) = (x.1 : A) := (rfl)
+
 @[simp, grind =] theorem coe_veroneseZeroAlgEquiv_symm_apply (d : ℕ) (y : 𝒜 0) :
     (((veroneseZeroAlgEquiv 𝒜 d).symm y : veroneseSubmodule 𝒜 d 0).1 : A) = (y : A) := (rfl)
+
 /-- Canonical `R`-linear isomorphism `(A^{(d)})_1 ≃ₗ[R] A_d` in reindexed degree one. -/
 def veroneseOneLinearEquiv (d : ℕ) : veroneseSubmodule 𝒜 d 1 ≃ₗ[R] 𝒜 d :=
   { toFun := fun y ↦ ⟨(y.1 : A), by have hy : (y.1 : A) ∈ 𝒜 (1 * d) := y.2; rwa [one_mul] at hy⟩
@@ -263,9 +299,11 @@ noncomputable def veroneseContract (p : ProjectiveSpectrum 𝒜) :
     exact hfp (p.isPrime.mem_of_pow_mem d (hle (HomogeneousIdeal.mem_irrelevant_of_mem
       (GradedRing.veroneseGrade 𝒜 d) (x := ⟨f ^ d, GradedRing.mem_veroneseSubring_of_mem_mul 𝒜 hfd⟩)
       hm hfd)))
+
 @[simp, grind =] theorem mem_veroneseContract_iff (p : ProjectiveSpectrum 𝒜)
     (x : GradedRing.veroneseSubring 𝒜 d) :
     x ∈ (veroneseContract 𝒜 d p).asHomogeneousIdeal ↔ (x : A) ∈ p.asHomogeneousIdeal := Iff.rfl
+
 /-- Linear reformulation: `a^d ∈ 𝔮 ↔ ∀ k, ∀ c ∈ A_k, d ∣ i + k → a * c ∈ 𝔮` (`a ∈ A_i`). -/
 theorem pow_mem_veronese_iff_forall_mul_mem
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) :
@@ -295,13 +333,16 @@ theorem pow_mem_veronese_iff_forall_mul_mem
           (SetLike.mul_mem_graded ha hk) hdiv⟩ := Subtype.ext <| by
       change a ^ d = a * a ^ (d - 1); conv_lhs => rw [← Nat.add_sub_of_le hd, add_comm, pow_succ']
     exact heq ▸ hall ((d - 1) * i) (a ^ (d - 1)) hk hdiv
+
 omit [NeZero d] in
 private lemma veroneseLift_pow_congr {i : ℕ} {a b : A} (hab : a = b) (ha : a ∈ 𝒜 i) (hb : b ∈ 𝒜 i) :
     (⟨a ^ d, GradedRing.pow_mem_veroneseSubring 𝒜 ha⟩ : GradedRing.veroneseSubring 𝒜 d) =
       ⟨b ^ d, GradedRing.pow_mem_veroneseSubring 𝒜 hb⟩ := Subtype.ext (congrArg (· ^ d) hab)
+
 private lemma veroneseLift_zero_pow {i : ℕ} {x : A} (hx : x = 0) (hxA : x ∈ 𝒜 i) :
     (⟨x ^ d, GradedRing.pow_mem_veroneseSubring 𝒜 hxA⟩ : GradedRing.veroneseSubring 𝒜 d) = 0 := by
   apply Subtype.ext; change x ^ d = 0; rw [hx, zero_pow (NeZero.ne d)]
+
 private lemma veroneseLift_add_aux (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))
     {x y : A}
     (hx : ∀ i, (⟨(decompose 𝒜 x i : A) ^ d,
@@ -327,6 +368,7 @@ private lemma veroneseLift_add_aux (q : ProjectiveSpectrum (GradedRing.veroneseG
       ⟨(decompose 𝒜 y i : A) * c, GradedRing.mem_veroneseSubring_of_mem_of_dvd 𝒜
         (SetLike.mul_mem_graded (decompose 𝒜 y i).2 hc) hdiv⟩ from Subtype.ext (add_mul _ _ _)]
   exact q.asHomogeneousIdeal.add_mem hx' hy'
+
 private noncomputable def veroneseLiftIdeal
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) : HomogeneousIdeal 𝒜 where
   carrier := {x : A | ∀ i : ℕ,
@@ -365,6 +407,7 @@ private noncomputable def veroneseLiftIdeal
     · rw [veroneseLift_zero_pow 𝒜 d (decompose_of_mem_ne 𝒜 (decompose 𝒜 x i).2 hij)
         (decompose 𝒜 (decompose 𝒜 x i : A) j).2]
       exact q.asHomogeneousIdeal.zero_mem
+
 private lemma mem_veroneseLiftIdeal_of_mem (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))
     {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) :
     a ∈ veroneseLiftIdeal 𝒜 d q ↔
@@ -378,6 +421,7 @@ private lemma mem_veroneseLiftIdeal_of_mem (q : ProjectiveSpectrum (GradedRing.v
       rwa [veroneseLift_pow_congr 𝒜 d (decompose_of_mem_same 𝒜 ha) (decompose 𝒜 a i).2 ha]
     · rw [veroneseLift_zero_pow 𝒜 d (decompose_of_mem_ne 𝒜 ha hij) (decompose 𝒜 a j).2]
       exact q.asHomogeneousIdeal.zero_mem
+
 /-- Root-lifting of `𝔮 ∈ Proj(A^{(d)})` to `Proj(A)`: `𝔭_𝔮 = {x ∈ A | ∀ i, proj_i(x)^d ∈ 𝔮}`. -/
 noncomputable def veroneseLift (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
     ProjectiveSpectrum 𝒜 where
@@ -407,17 +451,20 @@ noncomputable def veroneseLift (q : ProjectiveSpectrum (GradedRing.veroneseGrade
     rw [show (⟨(g : A) ^ d, _⟩ : GradedRing.veroneseSubring 𝒜 d) = g ^ d from
       Subtype.ext ((GradedRing.veroneseSubring 𝒜 d).coe_pow g d).symm] at hglift
     exact hgq (q.isPrime.mem_of_pow_mem d hglift)
+
 @[simp, grind =] theorem mem_veroneseLift_iff
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) (x : A) :
     x ∈ (veroneseLift 𝒜 d q).asHomogeneousIdeal ↔ ∀ i : ℕ, (⟨(decompose 𝒜 x i : A) ^ d,
       GradedRing.pow_mem_veroneseSubring 𝒜 (decompose 𝒜 x i).2⟩ :
         GradedRing.veroneseSubring 𝒜 d) ∈ q.asHomogeneousIdeal := Iff.rfl
+
 /-- Homogeneous membership in `veroneseLift 𝒜 d q` is tested by the `d`-th power in `q`. -/
 theorem mem_veroneseLift_iff_of_mem (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))
     {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) :
     a ∈ (veroneseLift 𝒜 d q).asHomogeneousIdeal ↔
       (⟨a ^ d, GradedRing.pow_mem_veroneseSubring 𝒜 ha⟩ : GradedRing.veroneseSubring 𝒜 d) ∈
         q.asHomogeneousIdeal := mem_veroneseLiftIdeal_of_mem 𝒜 d q ha
+
 /-- Contracting `veroneseLift 𝒜 d q` recovers `q`. -/
 @[simp] theorem veroneseContract_veroneseLift
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
@@ -428,16 +475,19 @@ theorem mem_veroneseLift_iff_of_mem (q : ProjectiveSpectrum (GradedRing.veronese
     show (⟨(g : A) ^ d, _⟩ : GradedRing.veroneseSubring 𝒜 d) = g ^ d from
       Subtype.ext ((GradedRing.veroneseSubring 𝒜 d).coe_pow g d).symm]
   exact q.isPrime.pow_mem_iff_mem d (NeZero.pos d)
+
 /-- Lifting `veroneseContract 𝒜 d p` recovers `p`. -/
 @[simp] theorem veroneseLift_veroneseContract (p : ProjectiveSpectrum 𝒜) :
     veroneseLift 𝒜 d (veroneseContract 𝒜 d p) = p := by
   apply ProjectiveSpectrum.ext; apply HomogeneousIdeal.ext'; intro i a ha
   rw [mem_veroneseLift_iff_of_mem 𝒜 d _ ha, mem_veroneseContract_iff]
   exact p.isPrime.pow_mem_iff_mem d (NeZero.pos d)
+
 /-- `veroneseLift 𝒜 d q` is the unique `p ∈ Proj(A)` with `veroneseContract 𝒜 d p = q`. -/
 theorem veroneseLift_unique (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))
     {p : ProjectiveSpectrum 𝒜} (hp : veroneseContract 𝒜 d p = q) : p = veroneseLift 𝒜 d q := by
   rw [← hp, veroneseLift_veroneseContract]
+
 /-- Zariski homeomorphism `υ_d : Proj(A^{(d)}) ≃ₜ Proj(A)` (`[NeZero d]`). -/
 noncomputable def veroneseHomeomorph :
     ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d) ≃ₜ ProjectiveSpectrum 𝒜 :=
@@ -458,11 +508,14 @@ noncomputable def veroneseHomeomorph :
             (basicOpen (GradedRing.veroneseGrade 𝒜 d) g : Set _) = (basicOpen 𝒜 (g : A) : Set _) :=
           by ext p; simp only [Set.mem_preimage, mem_coe_basicOpen, mem_veroneseContract_iff]
         rw [heq]; exact isOpen_basicOpen 𝒜 }
+
 @[simp, grind =] theorem veroneseHomeomorph_apply
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
     veroneseHomeomorph 𝒜 d q = veroneseLift 𝒜 d q := (rfl)
+
 @[simp, grind =] theorem veroneseHomeomorph_symm_apply (p : ProjectiveSpectrum 𝒜) :
     (veroneseHomeomorph 𝒜 d).symm p = veroneseContract 𝒜 d p := (rfl)
+
 /-- For every homogeneous `f ∈ A_m`, `υ_d⁻¹(D_+(f)) = D_+(f^d)`. -/
 theorem veroneseHomeomorph_preimage_basicOpen {m : ℕ} {f : A} (hf : f ∈ 𝒜 m) :
     veroneseHomeomorph 𝒜 d ⁻¹' (basicOpen 𝒜 f : Set (ProjectiveSpectrum 𝒜)) =
@@ -470,6 +523,7 @@ theorem veroneseHomeomorph_preimage_basicOpen {m : ℕ} {f : A} (hf : f ∈ 𝒜
         Set (ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))) := by
   ext q; simp only [Set.mem_preimage, mem_coe_basicOpen, veroneseHomeomorph_apply,
     mem_veroneseLift_iff_of_mem 𝒜 d q hf]
+
 /-- For every `g ∈ A^{(d)}`, `υ_d(D_+(g)) = D_+(g)`. -/
 theorem veroneseHomeomorph_image_basicOpen (g : GradedRing.veroneseSubring 𝒜 d) :
     veroneseHomeomorph 𝒜 d ''
@@ -479,11 +533,13 @@ theorem veroneseHomeomorph_image_basicOpen (g : GradedRing.veroneseSubring 𝒜 
   ext p; rw [(veroneseHomeomorph 𝒜 d).image_eq_preimage_symm]
   simp only [Set.mem_preimage, veroneseHomeomorph_symm_apply, mem_coe_basicOpen,
     mem_veroneseContract_iff]
+
 @[simp] theorem opens_comap_veroneseHomeomorph_basicOpen (m : ℕ) (f : 𝒜 m) :
     TopologicalSpace.Opens.comap (veroneseHomeomorph 𝒜 d : C(_, _)) (basicOpen 𝒜 (f : A)) =
       basicOpen (GradedRing.veroneseGrade 𝒜 d)
         ⟨(f : A) ^ d, GradedRing.pow_mem_veroneseSubring 𝒜 f.2⟩ :=
   SetLike.coe_injective (veroneseHomeomorph_preimage_basicOpen 𝒜 d f.2)
+
 @[simp] theorem opens_comap_veroneseHomeomorph_symm_basicOpen (g : GradedRing.veroneseSubring 𝒜 d) :
     TopologicalSpace.Opens.comap ((veroneseHomeomorph 𝒜 d).symm : C(_, _))
         (basicOpen (GradedRing.veroneseGrade 𝒜 d) g) = basicOpen 𝒜 (g : A) := by
@@ -500,6 +556,7 @@ private def veroneseNumDenMap {S : Submonoid (GradedRing.veroneseSubring 𝒜 d)
     (c : NumDenSameDeg (GradedRing.veroneseGrade 𝒜 d) S) : NumDenSameDeg 𝒜 T :=
   ⟨c.deg * d, ⟨(c.num.1 : A), (GradedRing.mem_veroneseGrade_iff 𝒜).mp c.num.2⟩,
     ⟨(c.den.1 : A), (GradedRing.mem_veroneseGrade_iff 𝒜).mp c.den.2⟩, hST c.den.1 c.den_mem⟩
+
 private noncomputable def veroneseLocalizationFun
     {S : Submonoid (GradedRing.veroneseSubring 𝒜 d)} {T : Submonoid A}
     (hST : ∀ s ∈ S, (s : A) ∈ T)
@@ -513,11 +570,13 @@ private noncomputable def veroneseLocalizationFun
           Localization.mk c₂.num.1 ⟨c₂.den.1, c₂.den_mem⟩ := h
       rw [Localization.mk_eq_mk_iff, Localization.r_iff_exists] at h' ⊢
       rcases h' with ⟨⟨s, hsS⟩, hs⟩; exact ⟨⟨(s : A), hST s hsS⟩, congrArg Subtype.val hs⟩
+
 private lemma val_veroneseLocalizationFun_mk
     {S : Submonoid (GradedRing.veroneseSubring 𝒜 d)} {T : Submonoid A}
     (hST : ∀ s ∈ S, (s : A) ∈ T) (c : NumDenSameDeg (GradedRing.veroneseGrade 𝒜 d) S) :
     (veroneseLocalizationFun 𝒜 d hST (HomogeneousLocalization.mk c)).val =
       Localization.mk (c.num.1 : A) ⟨(c.den.1 : A), hST c.den.1 c.den_mem⟩ := rfl
+
 private lemma mem_powers_coe (g : GradedRing.veroneseSubring 𝒜 d) :
     ∀ s ∈ Submonoid.powers g, (s : A) ∈ Submonoid.powers (g : A) := by
   rintro s ⟨k, rfl⟩; exact ⟨k, ((GradedRing.veroneseSubring 𝒜 d).coe_pow g k).symm⟩
@@ -548,11 +607,13 @@ private noncomputable def veroneseLocalizationRingHom
       rw [← HomogeneousLocalization.mk_mul, val_veroneseLocalizationFun_mk,
         HomogeneousLocalization.val_mul, val_veroneseLocalizationFun_mk,
         val_veroneseLocalizationFun_mk, Localization.mk_mul]; rfl }
+
 private lemma val_veroneseLocalizationRingHom_mk
     {S : Submonoid (GradedRing.veroneseSubring 𝒜 d)} {T : Submonoid A}
     (hST : ∀ s ∈ S, (s : A) ∈ T) (c : NumDenSameDeg (GradedRing.veroneseGrade 𝒜 d) S) :
     (veroneseLocalizationRingHom 𝒜 d hST (HomogeneousLocalization.mk c)).val =
       Localization.mk (c.num.1 : A) ⟨(c.den.1 : A), hST c.den.1 c.den_mem⟩ := rfl
+
 private lemma bijective_veroneseAwayRingHom {m : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
     Function.Bijective (veroneseLocalizationRingHom 𝒜 d (mem_powers_coe 𝒜 d g)) := by
@@ -575,12 +636,14 @@ private lemma bijective_veroneseAwayRingHom {m : ℕ}
       HomogeneousLocalization.val_injective (Submonoid.powers (g : A)) ?_⟩
     rw [Away.mk, val_veroneseLocalizationRingHom_mk, Away.val_mk]
     exact congrArg (Localization.mk a) (Subtype.ext ((GradedRing.veroneseSubring 𝒜 d).coe_pow g k))
+
 /-- Canonical ring isomorphism `(A^{(d)})_{(g)} ≃+* A_{(g)}` (`m ≥ 0`, `[NeZero d]`). -/
 noncomputable def veroneseAwayRingEquiv {m : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m) :
     Away (GradedRing.veroneseGrade 𝒜 d) g ≃+* Away 𝒜 (g : A) :=
   RingEquiv.ofBijective (veroneseLocalizationRingHom 𝒜 d (mem_powers_coe 𝒜 d g))
     (bijective_veroneseAwayRingHom 𝒜 d g hg)
+
 @[simp] theorem veroneseAwayRingEquiv_mk {m : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m)
     (k : ℕ) (a : GradedRing.veroneseSubring 𝒜 d) (ha : a ∈ GradedRing.veroneseGrade 𝒜 d (k • m)) :
@@ -592,6 +655,7 @@ noncomputable def veroneseAwayRingEquiv {m : ℕ}
     change (veroneseLocalizationRingHom 𝒜 d _ (Away.mk _ hg k a ha)).val = _
     rw [Away.mk, val_veroneseLocalizationRingHom_mk, Away.val_mk]
     exact congrArg (Localization.mk _) (Subtype.ext ((GradedRing.veroneseSubring 𝒜 d).coe_pow g k))
+
 @[simp] theorem veroneseAwayRingEquiv_symm_mk {m : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m)
     (k : ℕ) (a : A) (ha : a ∈ 𝒜 (k • (m * d))) :
@@ -604,6 +668,7 @@ noncomputable def veroneseAwayRingEquiv {m : ℕ}
           (show a ∈ 𝒜 ((k • m) * d) by simpa only [smul_eq_mul, mul_assoc] using ha)) :=
   (veroneseAwayRingEquiv 𝒜 d g hg).injective (by
     rw [RingEquiv.apply_symm_apply, veroneseAwayRingEquiv_mk])
+
 @[simp] theorem veroneseAwayRingEquiv_fromZeroRingHom {m : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg : g ∈ GradedRing.veroneseGrade 𝒜 d m)
     (r : GradedRing.veroneseGrade 𝒜 d 0) :
@@ -611,11 +676,13 @@ noncomputable def veroneseAwayRingEquiv {m : ℕ}
         (fromZeroRingHom (GradedRing.veroneseGrade 𝒜 d) (Submonoid.powers g) r) =
       fromZeroRingHom 𝒜 (Submonoid.powers (g : A)) (GradedRing.veroneseZeroRingEquiv 𝒜 d r) :=
   HomogeneousLocalization.val_injective (Submonoid.powers (g : A)) (rfl)
+
 theorem veroneseAwayRingEquiv_congr_deg {m₁ m₂ : ℕ}
     (g : GradedRing.veroneseSubring 𝒜 d) (hg₁ : g ∈ GradedRing.veroneseGrade 𝒜 d m₁)
     (hg₂ : g ∈ GradedRing.veroneseGrade 𝒜 d m₂) :
     veroneseAwayRingEquiv 𝒜 d g hg₁ = veroneseAwayRingEquiv 𝒜 d g hg₂ :=
   RingEquiv.ext fun _ ↦ rfl
+
 /-- Inclusion of `𝔮.primeCompl` into `(𝔭_𝔮).primeCompl`. -/
 theorem mem_primeCompl_veroneseLift (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
     ∀ s ∈ q.asHomogeneousIdeal.toIdeal.primeCompl,
@@ -624,6 +691,7 @@ theorem mem_primeCompl_veroneseLift (q : ProjectiveSpectrum (GradedRing.veronese
   have hmem' : s ∈ (ProjectiveSpectrum.veroneseContract 𝒜 d
       (ProjectiveSpectrum.veroneseLift 𝒜 d q)).asHomogeneousIdeal := hmem
   rw [ProjectiveSpectrum.veroneseContract_veroneseLift 𝒜 d q] at hmem'; exact hs hmem'
+
 private lemma bijective_veroneseAtPrimeRingHom
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
     Function.Bijective (veroneseLocalizationRingHom 𝒜 d (mem_primeCompl_veroneseLift 𝒜 d q)) := by
@@ -682,6 +750,7 @@ private lemma bijective_veroneseAtPrimeRingHom
     have hvpow : v * v ^ (d - 1) = v ^ d := by
       conv_rhs => rw [← Nat.add_sub_of_le hd, add_comm, pow_succ']
     rw [one_mul, one_mul, mul_left_comm v u, hvpow, mul_comm]
+
 /-- Canonical stalk local-ring isomorphism `(A^{(d)})_{(𝔮)} ≃+* A_{(𝔭_𝔮)}` (`[NeZero d]`). -/
 noncomputable def veroneseAtPrimeRingEquiv
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d)) :
@@ -689,6 +758,7 @@ noncomputable def veroneseAtPrimeRingEquiv
       AtPrime 𝒜 (ProjectiveSpectrum.veroneseLift 𝒜 d q).asHomogeneousIdeal.toIdeal :=
   RingEquiv.ofBijective (veroneseLocalizationRingHom 𝒜 d (mem_primeCompl_veroneseLift 𝒜 d q))
     (bijective_veroneseAtPrimeRingHom 𝒜 d q)
+
 @[simp] theorem val_veroneseAtPrimeRingEquiv_mk
     (q : ProjectiveSpectrum (GradedRing.veroneseGrade 𝒜 d))
     (c : NumDenSameDeg (GradedRing.veroneseGrade 𝒜 d) q.asHomogeneousIdeal.toIdeal.primeCompl) :

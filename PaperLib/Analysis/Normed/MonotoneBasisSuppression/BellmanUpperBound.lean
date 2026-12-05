@@ -514,8 +514,11 @@ end AsymptoticCalculus
 section UpperBound
 
 private def asymQ : ℝ := Real.exp (-2) / (1 + Real.exp (-2))
+
 private def asymX : ℝ := 2 * (1 - 2 * asymQ)
+
 private def asymZ : ℝ := 4 * asymQ * (5 - 10 * asymQ + 4 * asymQ ^ 2)
+
 private def asymD : ℝ := 2 * (1 - 4 * asymQ)
 
 private lemma exp_neg_two_bounds : (1 : ℝ) / 8 < Real.exp (-2) ∧ Real.exp (-2) < 1 / 7 := by
@@ -591,7 +594,9 @@ private lemma asym_piece2_c2_pos {k : ℝ} (hk : k = 3 / 2 ∨ k = -3 / 2) :
   rcases hk with rfl | rfl <;> nlinarith
 
 private def ubLam (p : ℝ) : ℝ := 1 - asymX / p ^ 2 - asymZ / p ^ 3 + 50 / p ^ 4
+
 private def ubMidRatio (p : ℝ) : ℝ := 1 + p * (p - 2) / 2 * (1 - ubLam p)
+
 private def ubC (p : ℝ) : ℝ := (p / 2) * (ubMidRatio p) ^ (-(1 / p))
 
 private lemma oInv_ubLam_neg_pow :

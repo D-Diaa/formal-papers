@@ -87,27 +87,38 @@ namespace KnotTheory.ZeckendorfTaitFox
   word : FreeGroup α
 
 private instance instOneFoxSemidirect (α : Type*) : One (FoxSemidirect α) := ⟨⟨0, 1⟩⟩
+
 private instance instMulFoxSemidirect (α : Type*) : Mul (FoxSemidirect α) :=
   ⟨fun p q ↦ ⟨p.val + MonoidAlgebra.single p.word 1 * q.val, p.word * q.word⟩⟩
+
 private instance instInvFoxSemidirect (α : Type*) : Inv (FoxSemidirect α) :=
   ⟨fun p ↦ ⟨-(MonoidAlgebra.single p.word⁻¹ 1 * p.val), p.word⁻¹⟩⟩
+
 @[simp] private theorem FoxSemidirect.one_val {α : Type*} : (1 : FoxSemidirect α).val = 0 := rfl
+
 @[simp] private theorem FoxSemidirect.one_word {α : Type*} : (1 : FoxSemidirect α).word = 1 := rfl
+
 @[simp] private theorem FoxSemidirect.mul_val {α : Type*} (p q : FoxSemidirect α) :
     (p * q).val = p.val + MonoidAlgebra.single p.word 1 * q.val := rfl
+
 @[simp] private theorem FoxSemidirect.mul_word {α : Type*} (p q : FoxSemidirect α) :
     (p * q).word = p.word * q.word := rfl
+
 @[simp] private theorem FoxSemidirect.inv_val {α : Type*} (p : FoxSemidirect α) :
     p⁻¹.val = -(MonoidAlgebra.single p.word⁻¹ 1 * p.val) := rfl
+
 @[simp] private theorem FoxSemidirect.inv_word {α : Type*} (p : FoxSemidirect α) :
     p⁻¹.word = p.word⁻¹ := rfl
+
 private instance instGroupFoxSemidirect (α : Type*) : Group (FoxSemidirect α) where
   mul_assoc a b c := by ext <;> simp [mul_add, add_assoc, mul_assoc]
   one_mul a := by ext <;> simp [← MonoidAlgebra.one_def]
   mul_one a := by ext <;> simp
   inv_mul_cancel a := by ext <;> simp
+
 private def foxSemidirectLift {α : Type*} (i : α) : FreeGroup α →* FoxSemidirect α :=
   FreeGroup.lift fun j ↦ ⟨by classical exact if j = i then 1 else 0, FreeGroup.of j⟩
+
 private theorem foxSemidirectLift_word {α : Type*} (i : α) (x : FreeGroup α) :
     (foxSemidirectLift i x).word = x :=
   DFunLike.congr_fun (FreeGroup.ext_hom
@@ -482,8 +493,10 @@ theorem foxDerivLaurentVec_def {α : Type*} (ε : FreeGroup α →* Multiplicati
 private theorem foxDerivLaurentVec_of {α : Type*} (ε : FreeGroup α →* Multiplicative ℤ) (a : α) :
     foxDerivLaurentVec ε (FreeGroup.of a) = Finsupp.single a 1 := by
   classical ext b; simp [Finsupp.single_apply]
+
 private theorem foxDerivLaurentVec_one {α : Type*} (ε : FreeGroup α →* Multiplicative ℤ) :
     foxDerivLaurentVec ε (1 : FreeGroup α) = 0 := by ext b; simp
+
 private theorem foxDerivLaurentVec_mul {α : Type*} (ε : FreeGroup α →* Multiplicative ℤ)
     (x y : FreeGroup α) :
     foxDerivLaurentVec ε (x * y) = foxDerivLaurentVec ε x +
@@ -566,18 +579,22 @@ theorem foxAlexanderModuleEquivPresented_symm_apply_single {α β : Type*} [Fint
 private def foxCocycle {α N : Type*} [AddCommGroup N] [Module ℤ[T;T⁻¹] N]
     (ε : FreeGroup α →* Multiplicative ℤ) (v : α → N) (x : FreeGroup α) : N :=
   Finsupp.linearCombination ℤ[T;T⁻¹] v (foxDerivLaurentVec ε x)
+
 private lemma foxCocycle_of {α N : Type*} [AddCommGroup N] [Module ℤ[T;T⁻¹] N]
     (ε : FreeGroup α →* Multiplicative ℤ) (v : α → N) (a : α) :
     foxCocycle ε v (FreeGroup.of a) = v a := by
   rw [foxCocycle, foxDerivLaurentVec_of, Finsupp.linearCombination_single, one_smul]
+
 private lemma foxCocycle_one {α N : Type*} [AddCommGroup N] [Module ℤ[T;T⁻¹] N]
     (ε : FreeGroup α →* Multiplicative ℤ) (v : α → N) : foxCocycle ε v 1 = 0 := by
   rw [foxCocycle, foxDerivLaurentVec_one, map_zero]
+
 private lemma foxCocycle_mul {α N : Type*} [AddCommGroup N] [Module ℤ[T;T⁻¹] N]
     (ε : FreeGroup α →* Multiplicative ℤ) (v : α → N) (x y : FreeGroup α) :
     foxCocycle ε v (x * y) =
       foxCocycle ε v x + (T (Multiplicative.toAdd (ε x)) : ℤ[T;T⁻¹]) • foxCocycle ε v y := by
   rw [foxCocycle, foxDerivLaurentVec_mul, map_add, map_smul]; rfl
+
 private lemma foxCocycle_inv {α N : Type*} [AddCommGroup N] [Module ℤ[T;T⁻¹] N]
     (ε : FreeGroup α →* Multiplicative ℤ) (v : α → N) (x : FreeGroup α) :
     foxCocycle ε v x⁻¹ = -((T (-(Multiplicative.toAdd (ε x))) : ℤ[T;T⁻¹]) • foxCocycle ε v x) := by
@@ -945,6 +962,7 @@ private theorem foxDerivLaurentVec_pair {α : Type*} (ε : FreeGroup α →* Mul
   rw [show (T (Multiplicative.toAdd (ε (FreeGroup.of v)⁻¹)) : ℤ[T;T⁻¹]) = T (-1) from by
     rw [map_inv, hε v, toAdd_inv, toAdd_ofAdd], ← mul_assoc, ← T_add, add_neg_cancel, T_zero]
   ring
+
 private theorem foxDerivLaurentVec_wirtingerConjugate {α : Type*}
     (ε : FreeGroup α →* Multiplicative ℤ) (hε : ∀ g, ε (FreeGroup.of g) = Multiplicative.ofAdd 1)
     (u o v : α) {e : ℤ} (he : e = 1 ∨ e = -1) :
@@ -1130,6 +1148,7 @@ private lemma mem_span_pullback_ringEquiv {R α β γ : Type*} [CommRing R] (e :
   exact (Submodule.span_le.2 (by
     rintro _ ⟨j, rfl⟩; exact Submodule.subset_span ⟨j, funext fun a ↦ by simp [hrel]⟩) :
     Submodule.span R (Set.range u₂) ≤ K) hv
+
 private theorem minorsIdeal_le_map_ringEquiv {R α β : Type*} [CommRing R]
     (e : R ≃+* R) (ι : α ≃ β) (p : ℕ) {N₁ : Submodule R (α → R)} {N₂ : Submodule R (β → R)}
     (hmem : ∀ v : β → R, v ∈ N₂ → (fun a ↦ e.symm (v (ι a))) ∈ N₁) :
@@ -1152,6 +1171,7 @@ private theorem minorsIdeal_le_map_ringEquiv {R α β : Type*} [CommRing R]
     simp [RingHom.mapMatrix_apply, Matrix.map_apply, f', hΦv]
   rw [← hdet]
   exact Ideal.mem_map_of_mem e.toRingHom (Submodule.det_mem_minorsIdeal f' fun i ↦ hmem _ (hv i))
+
 private theorem minorsIdeal_eq_map_of_gen {R α β γ : Type*} [CommRing R]
     (e : R ≃+* R) (ι : α ≃ β) (u₁ : γ → (α → R)) (u₂ : γ → (β → R))
     (hrel : ∀ j a, u₂ j (ι a) = e (u₁ j a)) (p q : ℕ) (hpq : p = q) :
@@ -1209,6 +1229,7 @@ private lemma componentCount_mul_sigma_eq_mul_sigma_inv {n : ℕ}
       MarkovBraid.componentCount ⟨n, b * (BraidGroup.sigma (n := n + 1) i)⁻¹ * c⟩ := by
   simp only [MarkovBraid.componentCount, map_mul, map_inv, BraidGroup.permHom_sigma,
     BraidGroup.transposition_eq_swap, Equiv.swap_inv]
+
 private lemma neg_one_pow_componentCount_skein_flip {n : ℕ} (b c : BraidGroup (n + 1)) (i : Fin n) :
     (-1 : ℤ) ^ (MarkovBraid.componentCount ⟨n, b * BraidGroup.sigma (n := n + 1) i * c⟩ - 1) =
       -((-1 : ℤ) ^ (MarkovBraid.componentCount ⟨n, b * c⟩ - 1)) := by
@@ -1229,6 +1250,7 @@ private lemma neg_one_pow_componentCount_skein_flip {n : ℕ} (b c : BraidGroup 
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Equiv.Perm.orbitCount_pos
       (Equiv.swap (BraidGroup.strand j) (BraidGroup.strandSucc j) * σ)).ne'
     rw [hk, show orbitCount σ = k + 2 by omega]; simp [pow_succ]
+
 private lemma componentCount_strandIncl {n : ℕ} (b : BraidGroup (n + 1)) :
     MarkovBraid.componentCount ⟨n + 1, BraidGroup.strandIncl b⟩ =
       MarkovBraid.componentCount ⟨n, b⟩ + 1 := by

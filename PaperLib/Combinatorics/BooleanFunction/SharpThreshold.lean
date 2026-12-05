@@ -469,8 +469,10 @@ theorem friedgut_junta_unweighted_influence_necessary (K : ℕ) {ε : ℝ} (hε 
 
 /-- The odd-cardinality parity family $\{A \subseteq \mathrm{Fin}\ n \mid |A| \text{ is odd}\}$. -/
 def parityFamily (n : ℕ) : Set (Finset (Fin n)) := {A | Odd A.card}
+
 /-- Definitional unfolding of `BooleanFunction.parityFamily`. -/
 lemma parityFamily_def (n : ℕ) : parityFamily n = {A | Odd A.card} := rfl
+
 /-- Membership characterization for `BooleanFunction.parityFamily`. -/
 @[simp, grind =] lemma mem_parityFamily_iff {n : ℕ} {A : Finset (Fin n)} :
     A ∈ parityFamily n ↔ Odd A.card := Iff.rfl

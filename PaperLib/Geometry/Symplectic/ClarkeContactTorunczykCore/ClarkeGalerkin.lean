@@ -57,8 +57,11 @@ open scoped BigOperators ContDiff ENNReal InnerProductSpace Interval NNReal
 namespace PaperLib.SymplecticFloer.ClarkeContactTorunczykCore
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Phase (n : ℕ) := E n × E n
+
 private abbrev CSpace (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev IccZ (N : ℕ) : Finset ℤ := Finset.Icc (-(N : ℤ)) N
 
 /-! ### 1. Complex identification, Legendre duality, and uniform-convergence helpers -/
@@ -207,14 +210,17 @@ private lemma symp_eq_inner {n : ℕ} (u v : Phase n) :
 noncomputable def complexGaugeH {n : ℕ} (G : SmoothConvexGauge n) (z : EuclideanSpace ℂ (Fin n))
     : ℝ :=
   G.H ((phaseComplexEquiv n).symm z)
+
 /-- Legendre dual quadratic Hamiltonian $H^*$ pulled back to $\mathbb{C}^n$. -/
 noncomputable def complexGaugeHStar {n : ℕ} (G : SmoothConvexGauge n) (w : EuclideanSpace ℂ (Fin n))
     : ℝ :=
   G.HStar ((phaseComplexEquiv n).symm w)
+
 /-- Euclidean gradient of `complexGaugeH` on $\mathbb{C}^n$. -/
 noncomputable def complexGradH {n : ℕ} (G : SmoothConvexGauge n) (z : EuclideanSpace ℂ (Fin n))
     : EuclideanSpace ℂ (Fin n) :=
   phaseComplexEquiv n (G.gradH ((phaseComplexEquiv n).symm z))
+
 /-- Euclidean gradient of `complexGaugeHStar` on $\mathbb{C}^n$. -/
 noncomputable def complexGradHStar {n : ℕ} (G : SmoothConvexGauge n) (w : EuclideanSpace ℂ (Fin n))
     : EuclideanSpace ℂ (Fin n) :=
@@ -228,22 +234,27 @@ lemma complexGradH_complexGradHStar {n : ℕ} (G : SmoothConvexGauge n) (w : Euc
   simp only [complexGradH, complexGradHStar, ContinuousLinearEquiv.symm_apply_apply,
     G.gradH_gradHStar,
     ContinuousLinearEquiv.apply_symm_apply]
+
 private lemma gradHStarC_gradHC {n : ℕ} (G : SmoothConvexGauge n) (z : CSpace n) :
     complexGradHStar G (complexGradH G z) = z := by
   simp only [complexGradH, complexGradHStar, ContinuousLinearEquiv.symm_apply_apply,
     G.gradHStar_gradH,
     ContinuousLinearEquiv.apply_symm_apply]
+
 private lemma gradHC_zero {n : ℕ} (G : SmoothConvexGauge n) : complexGradH G 0 = 0 := by
   simp only [complexGradH, map_zero, G.gradH_zero]
+
 /-- Vanishing of `complexGradHStar` at the origin. -/
 @[simp]
 lemma complexGradHStar_zero {n : ℕ} (G : SmoothConvexGauge n) : complexGradHStar G 0 = 0 := by
   simpa [gradHC_zero G] using gradHStarC_gradHC G 0
+
 /-- Positive homogeneity of `complexGradH` on $\mathbb{C}^n$. -/
 lemma complexGradH_smul {n : ℕ} (G : SmoothConvexGauge n) {c : ℝ} (hc : 0 ≤
     c) (z : EuclideanSpace ℂ (Fin n)) :
     complexGradH G (c • z) = c • complexGradH G z := by
       simp only [complexGradH, map_smul, G.gradH_smul _ hc]
+
 /-- Value identity $H(\nabla H^*(w)) = H^*(w)$ on $\mathbb{C}^n$. -/
 @[simp]
 lemma complexGaugeH_complexGradHStar {n : ℕ} (G : SmoothConvexGauge n)
@@ -610,24 +621,30 @@ lemma hasDerivAt_of_weak_fourier_eq {n : ℕ} {xStar : ℝ → EuclideanSpace �
 /-- Nonzero Fourier mode indices in $\{-N, \dots, N\} \setminus \{0\}$. -/
 abbrev ClarkeGalerkinModes (N : ℕ) :=
   { k : ℤ // k ∈ (Finset.Icc (-(N : ℤ)) N).erase 0 }
+
 /-- Finite-dimensional space of nonzero Fourier coefficients up to degree $N$. -/
 abbrev ClarkeGalerkinSpace (n N : ℕ) :=
   ClarkeGalerkinModes N → EuclideanSpace ℂ (Fin n)
+
 /-- Zero-extended Fourier coefficient sequence of a `ClarkeGalerkinSpace` vector. -/
 noncomputable def clarkeExtCoeff {n N : ℕ} (c : ClarkeGalerkinSpace n N) (k : ℤ)
     : EuclideanSpace ℂ (Fin n) :=
   if h : k ∈ (IccZ N).erase 0 then c ⟨k, h⟩ else 0
+
 /-- Zero-mean trigonometric loop associated to a `ClarkeGalerkinSpace` vector. -/
 noncomputable def clarkeTrigLoop {n N : ℕ} (c : ClarkeGalerkinSpace n N) (t : ℝ)
     : EuclideanSpace ℂ (Fin n) :=
   ∑ k : ClarkeGalerkinModes N, fourierExp k.1 t • c k
+
 /-- Rotated derivative $-i \dot x$ of a `ClarkeGalerkinSpace` trigonometric loop. -/
 noncomputable def clarkeRotDerivLoop {n N : ℕ} (c : ClarkeGalerkinSpace n N) (t : ℝ)
     : EuclideanSpace ℂ (Fin n) :=
   ∑ k : ClarkeGalerkinModes N, (2 * Real.pi * (k.1 : ℝ)) • (fourierExp k.1 t • c k)
+
 /-- Symplectic loop action quadratic form on `ClarkeGalerkinSpace`. -/
 noncomputable def clarkeGalerkinQuad {n N : ℕ} (c : ClarkeGalerkinSpace n N) : ℝ :=
   ∑ k : ClarkeGalerkinModes N, Real.pi * (k.1 : ℝ) * ‖c k‖ ^ 2
+
 /-- Clarke quadratic dual action functional on `ClarkeGalerkinSpace`. -/
 noncomputable def clarkeGalerkinDual {n N : ℕ} (G : SmoothConvexGauge n)
     (c : ClarkeGalerkinSpace n N) : ℝ :=
@@ -637,11 +654,13 @@ noncomputable def clarkeGalerkinDual {n N : ℕ} (G : SmoothConvexGauge n)
 @[simp]
 lemma clarkeExtCoeff_zero {n N : ℕ} (c : ClarkeGalerkinSpace n N) : clarkeExtCoeff c 0 = 0 := by
   simp [clarkeExtCoeff]
+
 /-- Continuity of `clarkeTrigLoop`. -/
 @[fun_prop]
 lemma continuous_clarkeTrigLoop {n N : ℕ} (c : ClarkeGalerkinSpace n N)
     : Continuous (clarkeTrigLoop c) :=
   continuous_finsetSum _ fun k _ ↦ cont_fe k.1 continuous_const
+
 /-- Continuity of `clarkeRotDerivLoop`. -/
 @[fun_prop]
 lemma continuous_clarkeRotDerivLoop {n N : ℕ} (c : ClarkeGalerkinSpace n N)

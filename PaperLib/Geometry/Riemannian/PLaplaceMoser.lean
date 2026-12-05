@@ -538,6 +538,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
 local instance instManifoldOne_M : IsManifold I 1 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiem_M : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
     (F := E) (V := fun x : M ↦ TangentSpace I x)

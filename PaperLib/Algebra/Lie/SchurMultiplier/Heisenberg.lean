@@ -71,6 +71,7 @@ section Instances
 variable {R : Type*} {n : ℕ} [CommRing R]
 
 private def evenIdx (k : Fin n) : Fin (2 * n) := ⟨2 * k.1, by omega⟩
+
 private def oddIdx (k : Fin n) : Fin (2 * n) := ⟨2 * k.1 + 1, by omega⟩
 
 private lemma evenIdx_ne_oddIdx (k m : Fin n) : evenIdx k ≠ oddIdx m := by
@@ -177,20 +178,29 @@ instance instModule : Module R (SymplecticHeisenbergLie R n) :=
      map_add' := fun _ _ ↦ rfl } : SymplecticHeisenbergLie R n ≃+ (Fin (2 * n) → R) × R).module R
 
 @[simp, grind =] theorem vec_zero : (0 : SymplecticHeisenbergLie R n).vec = 0 := rfl
+
 @[simp, grind =] theorem centerCoord_zero : (0 : SymplecticHeisenbergLie R n).centerCoord = 0 := rfl
+
 @[simp, grind =] theorem vec_add (x y : SymplecticHeisenbergLie R n) :
     (x + y).vec = x.vec + y.vec := rfl
+
 @[simp, grind =] theorem centerCoord_add (x y : SymplecticHeisenbergLie R n) :
     (x + y).centerCoord = x.centerCoord + y.centerCoord := rfl
+
 @[simp, grind =] theorem vec_neg (x : SymplecticHeisenbergLie R n) : (-x).vec = -x.vec := rfl
+
 @[simp, grind =] theorem centerCoord_neg (x : SymplecticHeisenbergLie R n) :
     (-x).centerCoord = -x.centerCoord := rfl
+
 @[simp, grind =] theorem vec_sub (x y : SymplecticHeisenbergLie R n) :
     (x - y).vec = x.vec - y.vec := rfl
+
 @[simp, grind =] theorem centerCoord_sub (x y : SymplecticHeisenbergLie R n) :
     (x - y).centerCoord = x.centerCoord - y.centerCoord := rfl
+
 @[simp, grind =] theorem vec_smul (r : R) (x : SymplecticHeisenbergLie R n) :
     (r • x).vec = r • x.vec := rfl
+
 @[simp, grind =] theorem centerCoord_smul (r : R) (x : SymplecticHeisenbergLie R n) :
     (r • x).centerCoord = r • x.centerCoord := rfl
 

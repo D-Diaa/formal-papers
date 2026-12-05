@@ -999,7 +999,7 @@ theorem exists_prime_threshold_prod_localFactor_ge_half {k cMax : ℕ} (hk : 2 �
     _ ≤ ∏ p ∈ S, (genWaringLocalFactor c k p N).re :=
         Finset.prod_le_prod₀ hone_sub_nn hloc_ge
 
-/-! ### 4. Hensel lifting and uniform two-sided bounds for Waring singular series -/
+/-! ### 4. Hensel lifting lower bounds for local factors -/
 
 private lemma genWaringModSolCount_ge_pow_sub_of_lift {d k p : ℕ} {c : Fin d → ℕ}
     (hp : p.Prime) (N m H : ℕ) (hmH : m ≤ H) (i₀ : Fin d) (x : Fin d → ℕ)

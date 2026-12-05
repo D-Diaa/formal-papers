@@ -81,27 +81,38 @@ def ffTarget (b n k : ℕ) : ℕ :=
 
 /-- Definitional equation for `ffM`. -/
 lemma ffM_def (b k : ℕ) : ffM b k = b * k + 2 := by rfl
+
 /-- Definitional equation for `ffWV`. -/
 lemma ffWV_def (b n k : ℕ) : ffWV b n k = 2 + k * ffM b k + n + n * n + b * (k + 1) := by rfl
+
 /-- Definitional equation for `ffWD`. -/
 lemma ffWD_def (b n k : ℕ) :
     ffWD b n k = 2 + k * ffM b k + n * (1 + ffWV b n k) + n * n + b * (k + 2) := by rfl
+
 /-- Definitional equation for `off₂`. -/
 lemma off₂_def (b k : ℕ) : off₂ b k = 1 + k * ffM b k := by rfl
+
 /-- Definitional equation for `off₃`. -/
 lemma off₃_def (b k : ℕ) : off₃ b k = off₂ b k + k * (b - 1) := by rfl
+
 /-- Definitional equation for `off₄`. -/
 lemma off₄_def (b n k : ℕ) : off₄ b n k = off₃ b k + k * (b - 1) * ffWD b n k := by rfl
+
 /-- Definitional equation for `off₅`. -/
 lemma off₅_def (b n k : ℕ) : off₅ b n k = off₄ b n k + b := by rfl
+
 /-- Definitional equation for `off₆`. -/
 lemma off₆_def (b n k : ℕ) : off₆ b n k = off₅ b n k + b * ffWD b n k := by rfl
+
 /-- Definitional equation for `off₇`. -/
 lemma off₇_def (b n k : ℕ) : off₇ b n k = off₆ b n k + n := by rfl
+
 /-- Definitional equation for `off₈`. -/
 lemma off₈_def (b n k : ℕ) : off₈ b n k = off₇ b n k + n * ffWV b n k := by rfl
+
 /-- Definitional equation for `ffVerts`. -/
 lemma ffVerts_def (b n k : ℕ) : ffVerts b n k = off₈ b n k + n * n := by rfl
+
 /-- Definitional equation for `ffTarget`. -/
 lemma ffTarget_def (b n k : ℕ) :
     ffTarget b n k = ((b - 1) * k + b) * (1 + ffWD b n k) + k * (1 + ffWV b n k) + k.choose 2 := by
@@ -126,6 +137,7 @@ def vLevelNat (b n k x : ℕ) : ℕ :=
   else k + 1
 
 private lemma vLevelNat_zero (b n k : ℕ) : vLevelNat b n k 0 = 0 := by simp [vLevelNat]
+
 private lemma vLevelNat_clk {b n k x : ℕ} (h1 : 1 ≤ x) (h2 : x < off₂ b k) :
     vLevelNat b n k x = 1 + (x - 1) / ffM b k := by
   rw [vLevelNat]; split_ifs <;> first | rfl | omega
@@ -303,17 +315,21 @@ namespace BipartiteGadget
 /-! ### 2. Vertex Constructors, Bounds, Injectivity, and Exhaustive Cases -/
 
 private lemma mul_add_lt {a A c C : ℕ} (ha : a < A) (hc : c < C) : a * C + c < A * C := by nlinarith
+
 private lemma div_lt_mul_left {x A C : ℕ} (h : x < A * C) : x / C < A :=
   Nat.div_lt_of_lt_mul (mul_comm A C ▸ h)
+
 private lemma div_mul_add {q r d : ℕ} (hd : 0 < d) (hr : r < d) :
     (q * d + r) / d = q ∧ (q * d + r) % d = r :=
   ⟨by rw [mul_comm q d, Nat.mul_add_div hd, Nat.div_eq_of_lt hr, add_zero],
    by rw [mul_comm q d, Nat.mul_add_mod, Nat.mod_eq_of_lt hr]⟩
+
 private lemma eq_of_mul_add_eq {d a₁ b₁ a₂ b₂ : ℕ} (hb₁ : b₁ < d) (hb₂ : b₂ < d)
     (h : a₁ * d + b₁ = a₂ * d + b₂) : a₁ = a₂ ∧ b₁ = b₂ := by
   have hd : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) hb₁
   have h1 := div_mul_add hd hb₁ (q := a₁); have h2 := div_mul_add hd hb₂ (q := a₂)
   rw [h] at h1; exact ⟨h1.1.symm.trans h2.1, h1.2.symm.trans h2.2⟩
+
 private lemma div_add_mod_mul (x d : ℕ) : (x / d) * d + x % d = x := by
   have h := Nat.div_add_mod x d; rw [mul_comm] at h; exact h
 
@@ -428,18 +444,23 @@ private lemma vDLeaf_div {b n k : ℕ} (t : Fin k) (r : Fin (b - 1)) (l : Fin (f
     ((vDLeaf b n k t r l).1 - off₃ b k) / ffWD b n k = t.1 * (b - 1) + r.1 := by
   rw [show (vDLeaf b n k t r l).1 - off₃ b k = (t.1 * (b - 1) + r.1) * ffWD b n k + l.1 by
     simp [vDLeaf]; omega, (div_mul_add (by simp [ffWD]) l.isLt).1]
+
 private lemma vDFinal_sub {b n k : ℕ} (r : Fin b) : (vDFinal b n k r).1 - off₄ b n k = r.1 := by
   simp [vDFinal]
+
 private lemma vDFinalLeaf_div {b n k : ℕ} (r : Fin b) (l : Fin (ffWD b n k)) :
     ((vDFinalLeaf b n k r l).1 - off₅ b n k) / ffWD b n k = r.1 := by
   rw [show (vDFinalLeaf b n k r l).1 - off₅ b n k = r.1 * ffWD b n k + l.1 by
     simp [vDFinalLeaf]; omega, (div_mul_add (by simp [ffWD]) l.isLt).1]
+
 private lemma vOrig_sub {b n k : ℕ} (v : Fin n) : (vOrig b n k v).1 - off₆ b n k = v.1 := by
   simp [vOrig]
+
 private lemma vOrigLeaf_div {b n k : ℕ} (v : Fin n) (l : Fin (ffWV b n k)) :
     ((vOrigLeaf b n k v l).1 - off₇ b n k) / ffWV b n k = v.1 := by
   rw [show (vOrigLeaf b n k v l).1 - off₇ b n k = v.1 * ffWV b n k + l.1 by
     simp [vOrigLeaf]; omega, (div_mul_add (by simp [ffWV]) l.isLt).1]
+
 private lemma vPair_div_mod {b n k : ℕ} (u v : Fin n) :
     ((vPair b n k u v).1 - off₈ b n k) / n = u.1 ∧
       ((vPair b n k u v).1 - off₈ b n k) % n = v.1 := by

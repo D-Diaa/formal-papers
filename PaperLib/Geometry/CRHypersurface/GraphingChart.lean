@@ -77,9 +77,13 @@ $\mathbb{C}^2$ into $\mathbb{C}^3$. -/
 def conjPtC2 (p : ℂ × ℂ) : ℂ × ℂ × ℂ := (p.1, star p.1, star p.2)
 
 lemma conjPtC2_def (p : ℂ × ℂ) : conjPtC2 p = (p.1, star p.1, star p.2) := rfl
+
 @[simp] lemma conjPtC2_fst (p : ℂ × ℂ) : (conjPtC2 p).1 = p.1 := rfl
+
 @[simp] lemma conjPtC2_snd_fst (p : ℂ × ℂ) : (conjPtC2 p).2.1 = star p.1 := rfl
+
 @[simp] lemma conjPtC2_snd_snd (p : ℂ × ℂ) : (conjPtC2 p).2.2 = star p.2 := rfl
+
 @[simp] lemma conjPtC2_zero : conjPtC2 0 = 0 := by simp [conjPtC2]
 
 @[simp]

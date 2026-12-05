@@ -50,42 +50,54 @@ attribute [local simp] mem_selbergSupport_iff mem_coprimeSqfreeSupport_iff
 
 private lemma sdq_selbergSupport_def (P : ℕ) (z : ℝ) :
     selbergSupport P z = (Finset.Icc 1 ⌊z⌋₊).filter (fun d ↦ Squarefree d ∧ d ∣ P) := rfl
+
 private lemma sdq_normDensity_def {P : ℕ} (D : SelbergDensity P) (d : ℕ) :
     normDensity D d = D.g d / D.g 1 := rfl
+
 private lemma sdq_recipExcess_def {P : ℕ} (D : SelbergDensity P) (r : ℕ) :
     recipExcess D r = ∏ p ∈ r.primeFactors, (D.g 1 - D.g p) / D.g p := rfl
+
 private lemma sdq_selbergSumG_def (P : ℕ) (D : SelbergDensity P) (z : ℝ) :
     selbergSumG P D z = ∑ r ∈ selbergSupport P z, (recipExcess D r)⁻¹ := rfl
+
 private lemma sdq_selbergQuadForm_def (P : ℕ) (D : SelbergDensity P) (z : ℝ) (lam : ℕ → ℝ) :
     selbergQuadForm P D z lam =
       ∑ d₁ ∈ selbergSupport P z, ∑ d₂ ∈ selbergSupport P z,
         lam d₁ * lam d₂ * (D.g (Nat.lcm d₁ d₂) / D.g 1) := rfl
+
 private lemma sdq_selbergBilinearForm_def
     (P : ℕ) (D : SelbergDensity P) (z : ℝ) (lam nu : ℕ → ℝ) :
     selbergBilinearForm P D z lam nu =
       ∑ d₁ ∈ selbergSupport P z, ∑ d₂ ∈ selbergSupport P z,
         lam d₁ * nu d₂ * (D.g (Nat.lcm d₁ d₂) / D.g 1) := rfl
+
 private lemma sdq_selbergQuadExcess_def (P : ℕ) (D : SelbergDensity P) (z : ℝ) (lam : ℕ → ℝ) :
     selbergQuadExcess P D z lam =
       ∑ r ∈ selbergSupport P z,
         (selbergMobiusCoord P D z lam r - (selbergSumG P D z)⁻¹) ^ 2 / recipExcess D r := rfl
+
 private lemma sdq_selbergMobiusCoord_def
     (P : ℕ) (D : SelbergDensity P) (z : ℝ) (lam : ℕ → ℝ) (r : ℕ) :
     selbergMobiusCoord P D z lam r =
       (ArithmeticFunction.moebius r : ℝ) * recipExcess D r *
         ∑ d ∈ (selbergSupport P z).filter (fun d ↦ r ∣ d), lam d * normDensity D d := rfl
+
 private lemma sdq_selbergOptWeight_def (P : ℕ) (D : SelbergDensity P) (z : ℝ) (d : ℕ) :
     selbergOptWeight P D z d =
       if d ∈ selbergSupport P z then
         (ArithmeticFunction.moebius d : ℝ) / (normDensity D d * selbergSumG P D z) *
           ∑ r ∈ (selbergSupport P z).filter (fun r ↦ d ∣ r), (recipExcess D r)⁻¹
       else 0 := rfl
+
 private lemma sdq_oddTwinSieveDensity_apply {P : ℕ} (hP : ¬ 2 ∣ P) (d : ℕ) :
     (oddTwinSieveDensity P hP).g d = ∏ p ∈ d.primeFactors, (2 : ℝ) / (p : ℝ) := rfl
+
 private lemma sdq_siftedWeightSum_def (S : Finset ℕ) (a : ℕ → ℝ) (P : ℕ) :
     siftedWeightSum S a P = ∑ n ∈ S.filter (fun n ↦ Nat.Coprime n P), a n := rfl
+
 private lemma sdq_divisorMultiplesSum_def (S : Finset ℕ) (a : ℕ → ℝ) (d : ℕ) :
     divisorMultiplesSum S a d = ∑ n ∈ S.filter (fun n ↦ d ∣ n), a n := rfl
+
 private lemma sdq_sieveRemainder_def (S : Finset ℕ) (a : ℕ → ℝ) (X : ℝ) (g : ℕ → ℝ) (d : ℕ) :
     sieveRemainder S a X g d = divisorMultiplesSum S a d - X * g d := rfl
 

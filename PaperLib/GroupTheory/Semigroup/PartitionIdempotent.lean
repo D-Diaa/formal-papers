@@ -182,12 +182,16 @@ variable {X : Type u}
 
 /-- A partition diagram `a` is *connected* if `a.superKer = ⊤`. -/
 def IsConnected (a : PartitionDiagram X) : Prop := a.superKer = ⊤
+
 lemma isConnected_def (a : PartitionDiagram X) : a.IsConnected = (a.superKer = ⊤) := rfl
+
 @[simp, grind =] theorem isConnected_iff {a : PartitionDiagram X} :
     a.IsConnected ↔ a.superKer = ⊤ := Iff.rfl
+
 theorem isConnected_iff_forall {a : PartitionDiagram X} :
     a.IsConnected ↔ ∀ x y : X, a.superKer x y := by
   rw [isConnected_iff, eq_top_iff]; exact ⟨fun h x y ↦ h trivial, fun h x y _ ↦ h x y⟩
+
 theorem isConnected_star {a : PartitionDiagram X} :
     (star a).IsConnected ↔ a.IsConnected := by rw [isConnected_iff, isConnected_iff, superKer_star]
 
@@ -195,8 +199,10 @@ theorem isConnected_star {a : PartitionDiagram X} :
 def sigmaSumTo {I : Type*} {P : I → Type*} : (Σ i, P i) ⊕ (Σ i, P i) → Σ i, P i ⊕ P i
   | Sum.inl ⟨i, x⟩ => ⟨i, Sum.inl x⟩
   | Sum.inr ⟨i, x⟩ => ⟨i, Sum.inr x⟩
+
 @[simp] theorem sigmaSumTo_inl {I : Type*} {P : I → Type*} (i : I) (x : P i) :
     sigmaSumTo (Sum.inl ⟨i, x⟩) = (⟨i, Sum.inl x⟩ : Σ i, P i ⊕ P i) := rfl
+
 @[simp] theorem sigmaSumTo_inr {I : Type*} {P : I → Type*} (i : I) (x : P i) :
     sigmaSumTo (Sum.inr ⟨i, x⟩) = (⟨i, Sum.inr x⟩ : Σ i, P i ⊕ P i) := rfl
 
@@ -205,6 +211,7 @@ def sigmaUnion {I : Type*} {P : I → Type*} (f : ∀ i, PartitionDiagram (P i))
     PartitionDiagram (Σ i, P i) :=
   ⟨Setoid.ker fun u ↦ let ⟨i, w⟩ := sigmaSumTo u
     (⟨i, Quotient.mk (f i).toSetoid w⟩ : Σ i, Quotient (f i).toSetoid)⟩
+
 lemma sigmaUnion_def {I : Type*} {P : I → Type*} (f : ∀ i, PartitionDiagram (P i)) :
     sigmaUnion f = ⟨Setoid.ker fun u ↦ let ⟨i, w⟩ := sigmaSumTo u
       (⟨i, Quotient.mk (f i).toSetoid w⟩ : Σ i, Quotient (f i).toSetoid)⟩ := rfl
@@ -221,11 +228,13 @@ private lemma sigmaUnion_rel_eq {I : Type*} {P : I → Type*} (f : ∀ i, Partit
     (sigmaUnion f).Rel (Sum.inl ⟨i, x⟩) (Sum.inl ⟨i, y⟩) ↔ (f i).Rel (Sum.inl x) (Sum.inl y) := by
   rw [sigmaUnion_rel_eq]; simp only [sigmaSumTo, Sigma.mk.injEq, heq_eq_eq, true_and, Quotient.eq]
   rfl
+
 @[simp] theorem sigmaUnion_rel_inl_inr {I : Type*} {P : I → Type*}
     (f : ∀ i, PartitionDiagram (P i)) (i : I) (x y : P i) :
     (sigmaUnion f).Rel (Sum.inl ⟨i, x⟩) (Sum.inr ⟨i, y⟩) ↔ (f i).Rel (Sum.inl x) (Sum.inr y) := by
   rw [sigmaUnion_rel_eq]; simp only [sigmaSumTo, Sigma.mk.injEq, heq_eq_eq, true_and, Quotient.eq]
   rfl
+
 @[simp] theorem sigmaUnion_rel_inr_inr {I : Type*} {P : I → Type*}
     (f : ∀ i, PartitionDiagram (P i)) (i : I) (x y : P i) :
     (sigmaUnion f).Rel (Sum.inr ⟨i, x⟩) (Sum.inr ⟨i, y⟩) ↔ (f i).Rel (Sum.inr x) (Sum.inr y) := by
@@ -306,8 +315,10 @@ def sigmaFiberEquiv (σ : Setoid X) :
     (Σ c : Quotient σ, {x : X // Quotient.mk σ x = c}) ≃ X where
   toFun p := p.2.1; invFun x := ⟨Quotient.mk σ x, ⟨x, rfl⟩⟩
   left_inv := fun ⟨_, ⟨_, rfl⟩⟩ ↦ rfl; right_inv _ := rfl
+
 @[simp] theorem sigmaFiberEquiv_apply (σ : Setoid X)
     (p : Σ c : Quotient σ, {x : X // Quotient.mk σ x = c}) : sigmaFiberEquiv σ p = p.2.1 := rfl
+
 @[simp] theorem sigmaFiberEquiv_symm_apply (σ : Setoid X) (x : X) :
     (sigmaFiberEquiv σ).symm x = ⟨Quotient.mk σ x, ⟨x, rfl⟩⟩ := rfl
 
@@ -315,6 +326,7 @@ def sigmaFiberEquiv (σ : Setoid X) :
 def iSupUnion (σ : Setoid X)
     (f : ∀ c : Quotient σ, PartitionDiagram {x : X // Quotient.mk σ x = c}) :
     PartitionDiagram X := congr (sigmaFiberEquiv σ) (sigmaUnion f)
+
 lemma iSupUnion_def (σ : Setoid X)
     (f : ∀ c : Quotient σ, PartitionDiagram {x : X // Quotient.mk σ x = c}) :
     iSupUnion σ f = congr (sigmaFiberEquiv σ) (sigmaUnion f) := rfl
@@ -328,8 +340,10 @@ theorem iSupUnion_mul (σ : Setoid X)
 /-- Restriction of `a` to a subset `S : Set X`. -/
 def restrict (a : PartitionDiagram X) (S : Set X) : PartitionDiagram S :=
   ⟨a.toSetoid.comap (Sum.map Subtype.val Subtype.val)⟩
+
 lemma restrict_def (a : PartitionDiagram X) (S : Set X) :
     a.restrict S = ⟨a.toSetoid.comap (Sum.map Subtype.val Subtype.val)⟩ := rfl
+
 @[simp, grind =] theorem restrict_rel_iff (a : PartitionDiagram X) (S : Set X) (u v : S ⊕ S) :
     (a.restrict S).Rel u v ↔
       a.Rel (Sum.map Subtype.val Subtype.val u) (Sum.map Subtype.val Subtype.val v) := Iff.rfl
@@ -337,8 +351,10 @@ lemma restrict_def (a : PartitionDiagram X) (S : Set X) :
 /-- Restriction of `a` to a single equivalence class `c : Quotient σ`. -/
 def restrictToBlock (a : PartitionDiagram X) (σ : Setoid X) (c : Quotient σ) :
     PartitionDiagram {x : X // Quotient.mk σ x = c} := a.restrict {x : X | Quotient.mk σ x = c}
+
 lemma restrictToBlock_def (a : PartitionDiagram X) (σ : Setoid X) (c : Quotient σ) :
     a.restrictToBlock σ c = a.restrict {x : X | Quotient.mk σ x = c} := rfl
+
 @[simp, grind =] theorem restrictToBlock_rel_iff (a : PartitionDiagram X) (σ : Setoid X)
     (c : Quotient σ)
     (u v : {x : X // Quotient.mk σ x = c} ⊕ {x : X // Quotient.mk σ x = c}) :
@@ -499,26 +515,34 @@ theorem isIdempotentElem_iff_superKer_components [Finite X] {e : PartitionDiagra
 /-- Constructor for a rank-0 partition diagram with kernel `σ` and cokernel `τ`. -/
 def rankZero (σ τ : Setoid X) : PartitionDiagram X :=
   ⟨Setoid.ker (Sum.map (Quotient.mk σ) (Quotient.mk τ))⟩
+
 lemma rankZero_def (σ τ : Setoid X) :
     rankZero σ τ = ⟨Setoid.ker (Sum.map (Quotient.mk σ) (Quotient.mk τ))⟩ := rfl
+
 @[simp] theorem rankZero_ker (σ τ : Setoid X) : (rankZero σ τ).ker = σ :=
   Setoid.ext fun _ _ ↦ by
     change Sum.inl (Quotient.mk σ _) = Sum.inl (Quotient.mk σ _) ↔ _
     simp only [Sum.inl.injEq, Quotient.eq]
+
 @[simp] theorem rankZero_coker (σ τ : Setoid X) : (rankZero σ τ).coker = τ :=
   Setoid.ext fun _ _ ↦ by
     change Sum.inr (Quotient.mk τ _) = Sum.inr (Quotient.mk τ _) ↔ _
     simp only [Sum.inr.injEq, Quotient.eq]
+
 @[simp] theorem rankZero_rel_inl_inr (σ τ : Setoid X) (x y : X) :
     ¬ (rankZero σ τ).Rel (Sum.inl x) (Sum.inr y) := by
   intro h; change Sum.inl (Quotient.mk σ x) = Sum.inr (Quotient.mk τ y) at h; cases h
+
 @[simp] theorem rankZero_dom (σ τ : Setoid X) : (rankZero σ τ).dom = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨_, h⟩ ↦ rankZero_rel_inl_inr σ τ _ _ h
+
 @[simp] theorem rankZero_codom (σ τ : Setoid X) : (rankZero σ τ).codom = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨_, h⟩ ↦ rankZero_rel_inl_inr σ τ _ _ h
+
 @[simp] theorem rankZero_rank (σ τ : Setoid X) : (rankZero σ τ).rank = 0 := by
   rw [rank_eq_natCard_dom_quotKer, rankZero_dom]
   exact Nat.card_eq_zero.mpr (Or.inl ⟨Quotient.ind fun x ↦ x.2⟩)
+
 theorem isIdempotentElem_rankZero (σ τ : Setoid X) : IsIdempotentElem (rankZero σ τ) :=
   isIdempotentElem_iff_superKer_rel.mpr
     ⟨fun _ _ h ↦ False.elim (rankZero_rel_inl_inr σ τ _ _ h),
@@ -531,21 +555,25 @@ noncomputable def singleTransversal (A B : Set X) : PartitionDiagram X :=
   ⟨Setoid.ker (Sum.elim
     (fun x ↦ if x ∈ A then (Sum.inl () : Unit ⊕ X ⊕ X) else Sum.inr (Sum.inl x))
     (fun y ↦ if y ∈ B then (Sum.inl () : Unit ⊕ X ⊕ X) else Sum.inr (Sum.inr y)))⟩
+
 lemma singleTransversal_def (A B : Set X) : singleTransversal A B =
     (let _ := Classical.decPred (· ∈ A); let _ := Classical.decPred (· ∈ B)
     ⟨Setoid.ker (Sum.elim
       (fun x ↦ if x ∈ A then (Sum.inl () : Unit ⊕ X ⊕ X) else Sum.inr (Sum.inl x))
       (fun y ↦ if y ∈ B then (Sum.inl () : Unit ⊕ X ⊕ X) else Sum.inr (Sum.inr y)))⟩) := rfl
+
 @[simp, grind =] theorem singleTransversal_rel_inl_inr_iff {A B : Set X} {x y : X} :
     (singleTransversal A B).Rel (Sum.inl x) (Sum.inr y) ↔ x ∈ A ∧ y ∈ B := by
   classical
   change (if x ∈ A then (Sum.inl () : Unit ⊕ X ⊕ X) else Sum.inr (Sum.inl x)) =
     (if y ∈ B then Sum.inl () else Sum.inr (Sum.inr y)) ↔ _
   by_cases hx : x ∈ A <;> by_cases hy : y ∈ B <;> simp [hx, hy]
+
 @[simp] theorem singleTransversal_dom {A B : Set X} (hB : B.Nonempty) :
     (singleTransversal A B).dom = A := Set.ext fun _ ↦
   ⟨fun ⟨_, h⟩ ↦ (singleTransversal_rel_inl_inr_iff.mp h).1,
    fun hx ↦ let ⟨y, hy⟩ := hB; ⟨y, singleTransversal_rel_inl_inr_iff.mpr ⟨hx, hy⟩⟩⟩
+
 @[simp] theorem singleTransversal_codom {A B : Set X} (hA : A.Nonempty) :
     (singleTransversal A B).codom = B := Set.ext fun _ ↦
   ⟨fun ⟨_, h⟩ ↦ (singleTransversal_rel_inl_inr_iff.mp h).2,

@@ -43,15 +43,19 @@ variable {G : Type*} [Group G]
 /-- Subgroups `(P, K)` of `G` satisfy the Iwasawa decomposition if `G = P * K`. -/
 @[expose] def IsIwasawaDecomposition (P K : Subgroup G) : Prop :=
   ∀ g : G, ∃ p ∈ P, ∃ k ∈ K, g = p * k
+
 /-- An inducing character `χ : P →* ℂˣ` is unramified relative to `K` if trivial on `P ∩ K`. -/
 @[expose] def IsUnramifiedInducingChar (P K : Subgroup G) (χ : P →* ℂˣ) : Prop :=
   ∀ x : P, (x : G) ∈ K → χ x = 1
+
 /-- A subgroup `K ≤ G` forms a Hecke pair with `G` if `{k g K : k ∈ K}` is finite in `G ⧸ K`. -/
 @[expose] def IsHeckePair (K : Subgroup G) : Prop :=
   ∀ g : G, (Set.range fun k : K ↦ ((k : G) * g : G ⧸ K)).Finite
+
 /-- Every finite subgroup `K ≤ G` forms a Hecke pair with `G`. -/
 theorem isHeckePair_of_finite (K : Subgroup G) [Finite K] : IsHeckePair K :=
   fun _ ↦ Set.finite_range _
+
 /-- Every compact open subgroup `K ≤ G` of a topological group forms a Hecke pair with `G`. -/
 theorem isHeckePair_of_isCompact_isOpen [TopologicalSpace G] [IsTopologicalGroup G]
     (K : Subgroup G) (hK_comp : IsCompact (K : Set G)) (hK_open : IsOpen (K : Set G)) :
@@ -70,12 +74,14 @@ theorem isHeckePair_of_isCompact_isOpen [TopologicalSpace G] [IsTopologicalGroup
     obtain ⟨r, hr, hqr⟩ := Set.mem_iUnion₂.mp (ht hq')
     simpa [Set.mem_singleton_iff.mp hqr] using hr) using 1
   ext q; simp [Set.mem_range, Set.mem_image]
+
 /-- Principal series submodule `I_P^G(χ) ≤ (G → ℂ)` of functions left-equivariant under `χ`. -/
 @[expose] def principalSeriesSubmodule (P : Subgroup G) (χ : P →* ℂˣ) : Submodule ℂ (G → ℂ) where
   carrier := {f : G → ℂ | ∀ (p : P) (g : G), f ((p : G) * g) = (χ p : ℂ) * f g}
   zero_mem' _ _ := by simp
   add_mem' hf₁ hf₂ p g := by simp only [Pi.add_apply, hf₁ p g, hf₂ p g, mul_add]
   smul_mem' c f hf p g := by simp only [Pi.smul_apply, smul_eq_mul, hf p g]; ring
+
 /-- Right-translation representation of `G` on `principalSeriesSubmodule P χ`. -/
 @[expose] def principalSeriesRep (P : Subgroup G) (χ : P →* ℂˣ) :
     Representation ℂ G (principalSeriesSubmodule P χ) where
@@ -87,9 +93,11 @@ theorem isHeckePair_of_isCompact_isOpen [TopologicalSpace G] [IsTopologicalGroup
     change f.val (g * 1) = f.val g; rw [mul_one])
   map_mul' g₁ g₂ := LinearMap.ext fun f ↦ Subtype.ext (funext fun g ↦ by
     rw [mul_apply_eq_comp]; change f.val (g * (g₁ * g₂)) = f.val (g * g₁ * g₂); rw [mul_assoc])
+
 private lemma principalSeriesRep_apply (P : Subgroup G) (χ : P →* ℂˣ) (g₀ : G)
     (f : principalSeriesSubmodule P χ) (g : G) :
     (principalSeriesRep P χ g₀ f).val g = f.val (g * g₀) := rfl
+
 /-- The `K`-smooth principal series submodule `I_P^G(χ)^{sm, K}` of functions whose `G`-translates
 all have finite `K`-orbits under right translation. -/
 @[expose] def smoothPrincipalSeriesSubmodule (P K : Subgroup G) (χ : P →* ℂˣ) :
@@ -104,6 +112,7 @@ all have finite `K`-orbits under right translation. -/
   smul_mem' c {f} hf := ⟨(principalSeriesSubmodule P χ).smul_mem c hf.1, fun g ↦
     ((hf.2 g).image (fun h : G → ℂ ↦ c • h)).subset
       (by rintro _ ⟨k, rfl⟩; exact ⟨_, ⟨k, rfl⟩, rfl⟩)⟩
+
 /-- Right-translation representation of `G` on `smoothPrincipalSeriesSubmodule P K χ`. -/
 @[expose] def smoothPrincipalSeriesRep (P K : Subgroup G) (χ : P →* ℂˣ) :
     Representation ℂ G (smoothPrincipalSeriesSubmodule P K χ) where
@@ -116,12 +125,14 @@ all have finite `K`-orbits under right translation. -/
     change f.val (g * 1) = f.val g; rw [mul_one])
   map_mul' g₁ g₂ := LinearMap.ext fun f ↦ Subtype.ext (funext fun g ↦ by
     rw [mul_apply_eq_comp]; change f.val (g * (g₁ * g₂)) = f.val (g * g₁ * g₂); rw [mul_assoc])
+
 private lemma smoothPrincipalSeriesRep_orbit_finite (P K : Subgroup G) (χ : P →* ℂˣ)
     (f : smoothPrincipalSeriesSubmodule P K χ) :
     (Set.range fun k : K ↦ smoothPrincipalSeriesRep P K χ (k : G) f).Finite := by
   refine Set.Finite.of_finite_image ((f.property.2 1).subset ?_) Subtype.val_injective.injOn
   rintro _ ⟨_, ⟨k, rfl⟩, rfl⟩
   exact ⟨k, funext fun x ↦ by change f.val (x * (k : G) * 1) = f.val (x * (k : G)); rw [mul_one]⟩
+
 /-- The `K`-spherical submodule `I_P^G(χ)^K` of `K`-invariant vectors. -/
 @[expose] def sphericalSubmodule (P K : Subgroup G) (χ : P →* ℂˣ) :
     Submodule ℂ (principalSeriesSubmodule P χ) where
@@ -139,6 +150,7 @@ private lemma unramified_eq_of_mul_eq (hUnram : IsUnramifiedInducingChar P K χ)
         _ = (k₂ : G) * (k₁ : G)⁻¹ := by group
     simpa [Subgroup.coe_mul, Subgroup.coe_inv, hmul] using K.mul_mem k₂.2 (K.inv_mem k₁.2)
   have h1 := hUnram (p₂⁻¹ * p₁) hmem; rw [map_mul, map_inv, inv_mul_eq_one] at h1; exact h1.symm
+
 /-- Canonical `K`-spherical vector `f⁰ ∈ I_P^G(χ)` characterized by `f⁰(p k) = χ(p)`. -/
 def sphericalVector (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) : principalSeriesSubmodule P χ :=
@@ -153,6 +165,7 @@ def sphericalVector (hIwa : IsIwasawaDecomposition P K)
         (hIwa ((p : G) * g)).choose_spec.2.choose_spec.2]
     change (χ p_pg : ℂ) = (χ p : ℂ) * (χ p_g : ℂ)
     rw [← unramified_eq_of_mul_eq hUnram h_eq, map_mul, Units.val_mul]⟩
+
 /-- Evaluation law `f⁰(p k) = χ(p)` for the canonical spherical vector. -/
 @[simp] theorem sphericalVector_mul_eq (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (p : P) (k : K) :
@@ -162,9 +175,11 @@ def sphericalVector (hIwa : IsIwasawaDecomposition P K)
     (hIwa ((p : G) * (k : G))).choose_spec.2.choose_spec.1⟩
   exact congrArg Units.val (unramified_eq_of_mul_eq hUnram (p₁ := p') (k₁ := k')
     (hIwa ((p : G) * (k : G))).choose_spec.2.choose_spec.2.symm)
+
 private lemma sphericalVector_one (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) : (sphericalVector hIwa hUnram).val 1 = 1 := by
   simpa using sphericalVector_mul_eq hIwa hUnram (1 : P) (1 : K)
+
 private lemma sphericalVector_fixed (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (k : K) :
     principalSeriesRep P χ (k : G) (sphericalVector hIwa hUnram) =
@@ -173,6 +188,7 @@ private lemma sphericalVector_fixed (hIwa : IsIwasawaDecomposition P K)
   rw [principalSeriesRep_apply, mul_assoc]
   have h1 := sphericalVector_mul_eq hIwa hUnram ⟨p, hp⟩ ⟨k' * (k : G), K.mul_mem hk' k.2⟩
   have h2 := sphericalVector_mul_eq hIwa hUnram ⟨p, hp⟩ ⟨k', hk'⟩; simp [h1, h2]
+
 /-- Under `IsHeckePair K`, `sphericalVector` lies in `smoothPrincipalSeriesSubmodule P K χ`. -/
 theorem sphericalVector_mem_smooth (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (hHecke : IsHeckePair K) :
@@ -187,20 +203,24 @@ theorem sphericalVector_mem_smooth (hIwa : IsIwasawaDecomposition P K)
   exact ((hHecke g).image Φ).subset (by
     rintro _ ⟨k, rfl⟩
     exact ⟨((k : G) * g : G ⧸ K), ⟨k, rfl⟩, funext fun x ↦ by simp [Φ, mul_assoc]⟩)
+
 /-- The canonical spherical vector inside `smoothPrincipalSeriesSubmodule P K χ`. -/
 @[expose] def smoothSphericalVector (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (hHecke : IsHeckePair K) :
     smoothPrincipalSeriesSubmodule P K χ :=
   ⟨(sphericalVector hIwa hUnram).val, sphericalVector_mem_smooth hIwa hUnram hHecke⟩
+
 /-- Underlying function of `smoothSphericalVector` equals that of `sphericalVector`. -/
 @[simp] theorem smoothSphericalVector_val (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (hHecke : IsHeckePair K) :
     (smoothSphericalVector hIwa hUnram hHecke).val = (sphericalVector hIwa hUnram).val := rfl
+
 /-- Evaluation law `f^{0,sm}(p k) = χ(p)` for the smooth canonical spherical vector. -/
 theorem smoothSphericalVector_mul_eq (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (hHecke : IsHeckePair K) (p : P) (k : K) :
     (smoothSphericalVector hIwa hUnram hHecke).val ((p : G) * (k : G)) = (χ p : ℂ) :=
   sphericalVector_mul_eq hIwa hUnram p k
+
 /-- The smooth canonical spherical vector is fixed by every `k ∈ K`. -/
 @[simp] theorem smoothSphericalVector_fixed (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) (hHecke : IsHeckePair K) (k : K) :
@@ -208,6 +228,7 @@ theorem smoothSphericalVector_mul_eq (hIwa : IsIwasawaDecomposition P K)
       smoothSphericalVector hIwa hUnram hHecke :=
   Subtype.ext (congrArg (fun u : principalSeriesSubmodule P χ ↦ u.val)
     (sphericalVector_fixed hIwa hUnram k))
+
 /-- Every `K`-fixed vector `f ∈ I_P^G(χ)^K` is `f(1) • f⁰`. -/
 theorem eq_eval_one_smul_sphericalVector (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ)
@@ -219,6 +240,7 @@ theorem eq_eval_one_smul_sphericalVector (hIwa : IsIwasawaDecomposition P K)
       congrArg (fun u : principalSeriesSubmodule P χ ↦ u.val 1) (hf ⟨k, hk⟩)
   change f.val (p * k) = f.val 1 * (sphericalVector hIwa hUnram).val (p * k)
   rw [f.property ⟨p, hp⟩ k, hfk, sphericalVector_mul_eq hIwa hUnram ⟨p, hp⟩ ⟨k, hk⟩, mul_comm]
+
 /-- **Unramified Spherical Line Theorem**: `Module.finrank ℂ (sphericalSubmodule P K χ) = 1`. -/
 theorem finrank_sphericalSubmodule_eq_one (hIwa : IsIwasawaDecomposition P K)
     (hUnram : IsUnramifiedInducingChar P K χ) :
@@ -232,6 +254,7 @@ theorem finrank_sphericalSubmodule_eq_one (hIwa : IsIwasawaDecomposition P K)
         change c * (sphericalVector hIwa hUnram).val 1 = c; rw [sphericalVector_one, mul_one]
       right_inv := fun f ↦ Subtype.ext (eq_eval_one_smul_sphericalVector hIwa hUnram f.2).symm }
   rw [← e.finrank_eq, Module.finrank_self]
+
 /-- **Ramified Vanishing Theorem**: if `χ` is ramified on `P ∩ K`, then
 `sphericalSubmodule P K χ = ⊥`. -/
 theorem sphericalSubmodule_eq_bot_of_ramified (hIwa : IsIwasawaDecomposition P K)
@@ -258,8 +281,10 @@ variable {V : Type*} [AddCommMonoid V] [Module ℂ V]
 @[expose] def orbitAvgProjector (ρ : Representation ℂ G V) (K : Subgroup G) (v : V)
     (hv : (Set.range fun k : K ↦ ρ (k : G) v).Finite) : V :=
   ((hv.toFinset.card : ℂ)⁻¹) • ∑ u ∈ hv.toFinset, u
+
 private lemma rep_mul_apply (ρ : Representation ℂ G V) (g₁ g₂ : G) (v : V) :
     ρ g₁ (ρ g₂ v) = ρ (g₁ * g₂) v := by rw [map_mul, mul_apply_eq_comp]
+
 /-- The finite-orbit average `orbitAvgProjector ρ K v hv` is fixed by every `k ∈ K`. -/
 @[simp] theorem orbitAvgProjector_fixed (ρ : Representation ℂ G V) (K : Subgroup G) (v : V)
     (hv : (Set.range fun k : K ↦ ρ (k : G) v).Finite) (k : K) :
@@ -274,6 +299,7 @@ private lemma rep_mul_apply (ρ : Representation ℂ G V) (g₁ g₂ : G) (v : V
         rw [Set.Finite.mem_toFinset] at hu ⊢
         rcases hu with ⟨k', rfl⟩; exact ⟨k⁻¹ * k', by rw [rep_mul_apply]; rfl⟩,
       by rw [rep_mul_apply, mul_inv_cancel, map_one]; rfl⟩) (fun _ _ ↦ rfl)
+
 /-- Every `K`-invariant linear functional `ℓ : V →ₗ[ℂ] ℂ` preserves `orbitAvgProjector`. -/
 theorem map_orbitAvgProjector_eq (ρ : Representation ℂ G V) (K : Subgroup G) (v : V)
     (hv : (Set.range fun k : K ↦ ρ (k : G) v).Finite)
@@ -294,6 +320,7 @@ section CoinvariantUniqueness
 @[expose] def IsSphericallyGenerated {G V : Type*} [Group G] [AddCommMonoid V] [Module ℂ V]
     (ρ : Representation ℂ G V) (v₀ : V) : Prop :=
   Submodule.span ℂ (Set.range fun g : G ↦ ρ g v₀) = ⊤
+
 /-- Every nonzero vector in an irreducible representation spherically generates the module. -/
 theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMonoid V] [Module ℂ V]
     (ρ : Representation ℂ G V)
@@ -305,12 +332,14 @@ theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMo
     (by simp) (fun _ _ _ _ h₁ h₂ ↦ by rw [map_add]; exact W.add_mem h₁ h₂)
     (fun c _ _ hu ↦ by rw [map_smul]; exact W.smul_mem c hu) hw).resolve_left fun hbot ↦ hv₀ ?_
   have hv : v₀ ∈ W := Submodule.subset_span ⟨1, by simp⟩; rwa [hbot, Submodule.mem_bot] at hv
+
 /-- A bilinear form `B` is `G`-invariant if `B (ρ₁ g v₁) (ρ₂ g v₂) = B v₁ v₂`. -/
 @[expose] def IsGroupInvariantBilinear {G V₁ V₂ : Type*} [Group G]
     [AddCommMonoid V₁] [Module ℂ V₁] [AddCommMonoid V₂] [Module ℂ V₂]
     (ρ₁ : Representation ℂ G V₁) (ρ₂ : Representation ℂ G V₂)
     (B : V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] ℂ) : Prop :=
   ∀ (g : G) (v₁ : V₁) (v₂ : V₂), B (ρ₁ g v₁) (ρ₂ g v₂) = B v₁ v₂
+
 /-- Submodule of `G`-invariant bilinear forms `Bil_G(ρ₁, ρ₂)`. -/
 @[expose] def invariantBilinearSubmodule {G V₁ V₂ : Type*} [Group G]
     [AddCommMonoid V₁] [Module ℂ V₁] [AddCommMonoid V₂] [Module ℂ V₂]
@@ -319,6 +348,7 @@ theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMo
   carrier := {B | IsGroupInvariantBilinear ρ₁ ρ₂ B}
   zero_mem' _ _ _ := rfl; add_mem' h₁ h₂ g v₁ v₂ := by simp [h₁ g v₁ v₂, h₂ g v₁ v₂]
   smul_mem' _ _ h g v₁ v₂ := by simp [h g v₁ v₂]
+
 /-- A trilinear form `T` is a `(G₁ × G₂)`-theta coinvariant form if
 `T (ω (g₁, g₂) φ) (π₁ g₁ v₁) (π₂ g₂ v₂) = T φ v₁ v₂`. -/
 @[expose] def IsThetaCoinvariantForm {G₁ G₂ S V₁ V₂ : Type*} [Group G₁] [Group G₂]
@@ -328,6 +358,7 @@ theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMo
     (π₂ : Representation ℂ G₂ V₂) (T : S →ₗ[ℂ] V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] ℂ) : Prop :=
   ∀ (g₁ : G₁) (g₂ : G₂) (φ : S) (v₁ : V₁) (v₂ : V₂),
     T (ω (g₁, g₂) φ) (π₁ g₁ v₁) (π₂ g₂ v₂) = T φ v₁ v₂
+
 /-- Submodule of `(G₁ × G₂)`-invariant theta coinvariant forms. -/
 @[expose] def thetaCoinvariantSubmodule {G₁ G₂ S V₁ V₂ : Type*} [Group G₁] [Group G₂]
     [AddCommMonoid S] [Module ℂ S] [AddCommMonoid V₁] [Module ℂ V₁]
@@ -338,6 +369,7 @@ theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMo
   zero_mem' _ _ _ _ _ := rfl
   add_mem' h₁ h₂ g₁ g₂ φ v₁ v₂ := by simp [h₁ g₁ g₂ φ v₁ v₂, h₂ g₁ g₂ φ v₁ v₂]
   smul_mem' _ _ h g₁ g₂ φ v₁ v₂ := by simp [h g₁ g₂ φ v₁ v₂]
+
 /-- Canonical equivalence `(S →ₗ[ℂ] V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] ℂ) ≃ₗ[ℂ] (S →ₗ[ℂ] (V₁ ⊗[ℂ] V₂) →ₗ[ℂ] ℂ)`. -/
 @[expose] def thetaCoinvariantToBilinear (S V₁ V₂ : Type*)
     [AddCommMonoid S] [Module ℂ S] [AddCommMonoid V₁] [Module ℂ V₁]
@@ -349,12 +381,14 @@ theorem isSphericallyGenerated_of_irreducible {G V : Type*} [Group G] [AddCommMo
   invFun B := (TensorProduct.lift.equiv (RingHom.id ℂ) V₁ V₂ ℂ).symm.toLinearMap.comp B
   left_inv _ := LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl
   right_inv _ := LinearMap.ext fun _ ↦ TensorProduct.ext' fun _ _ ↦ rfl
+
 /-- Evaluation of `thetaCoinvariantToBilinear` on a pure tensor `v₁ ⊗ₜ[ℂ] v₂`. -/
 @[simp] theorem thetaCoinvariantToBilinear_apply_tmul {S V₁ V₂ : Type*}
     [AddCommMonoid S] [Module ℂ S] [AddCommMonoid V₁] [Module ℂ V₁]
     [AddCommMonoid V₂] [Module ℂ V₂] (T : S →ₗ[ℂ] V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] ℂ) (φ : S)
     (v₁ : V₁) (v₂ : V₂) :
     thetaCoinvariantToBilinear S V₁ V₂ T φ (v₁ ⊗ₜ[ℂ] v₂) = T φ v₁ v₂ := rfl
+
 /-- Exact equivalence between `(G₁ × G₂)`-theta coinvariant forms and `(G₁ × G₂)`-invariant
 bilinear forms on `S × (V₁ ⊗[ℂ] V₂)`. -/
 @[simp] theorem isGroupInvariantBilinear_thetaCoinvariantToBilinear_iff {G₁ G₂ S V₁ V₂ : Type*}
@@ -372,6 +406,7 @@ bilinear forms on `S × (V₁ ⊗[ℂ] V₂)`. -/
             (π₂.comp (MonoidHom.snd G₁ G₂)) (g₁, g₂) x) =
           thetaCoinvariantToBilinear S V₁ V₂ T φ x) t
       (fun v₁ v₂ ↦ hT g₁ g₂ φ v₁ v₂) (fun _ _ hx hy ↦ by rw [map_add, map_add, map_add, hx, hy])⟩
+
 private lemma smoothPrincipalSeries_spherical_proj {G : Type*} [Group G]
     {P K : Subgroup G} {χ : P →* ℂˣ}
     (hIwa : IsIwasawaDecomposition P K) (hUnram : IsUnramifiedInducingChar P K χ)
@@ -389,6 +424,7 @@ private lemma smoothPrincipalSeries_spherical_proj {G : Type*} [Group G]
           (orbitAvgProjector_fixed (smoothPrincipalSeriesRep P K χ) K u horb k)))))
   have havg : ℓ w = ℓ u := map_orbitAvgProjector_eq (smoothPrincipalSeriesRep P K χ) K u horb ℓ hℓ
   exact ⟨w.val 1, havg.symm.trans ((congrArg ℓ hw).trans (by rw [map_smul, smul_eq_mul]))⟩
+
 private lemma smoothAverage_spherical_proj {G V : Type*}
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [AddCommGroup V] [Module ℂ V]
     {ρ : Representation ℂ G V} (hρ : ρ.IsSmooth) (K : OpenSubgroup G)
@@ -404,6 +440,7 @@ private lemma smoothAverage_spherical_proj {G V : Type*}
     exact hle (Representation.smoothAverage_sub_self_mem_coinvariantsKer ρ hρ K hK u))
   obtain ⟨c, hc⟩ := hsph _ (Representation.smoothAverage_mem_invariants ρ hρ K hK u)
   exact ⟨c, by rw [← h1, hc, map_smul, smul_eq_mul]⟩
+
 /-- A `G`-invariant bilinear form vanishes identically if it vanishes on `(v₁₀, v₂₀)` under
 spherical generation of `π₁` and spherical functional projection for `π₂`. -/
 theorem bilinear_eq_zero_of_spherical_proj {G V₁ V₂ : Type*} [Group G]
@@ -424,6 +461,7 @@ theorem bilinear_eq_zero_of_spherical_proj {G V₁ V₂ : Type*} [Group G]
   obtain ⟨c, hc⟩ := hproj₂ (B v₁₀) (fun k u ↦ by have h := hB (k : G) v₁₀ u; rwa [hv₁₀ k] at h)
     (π₂ g⁻¹ v₂)
   rw [hinv, hc, h0, mul_zero]
+
 /-- A `(G₁ × G₂)`-theta coinvariant form vanishes identically if it vanishes on `(φ₀, v₁₀, v₂₀)`
 under spherical generation of `ω` and spherical functional projections for `π₁` and `π₂`. -/
 theorem thetaCoinvariant_eq_zero_of_spherical_proj {G₁ G₂ S V₁ V₂ : Type*}
@@ -487,6 +525,7 @@ theorem unramified_bilinear_unique
     (fun g v₁ v₂ ↦ by
       simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hB₁ g v₁ v₂, hB₂ g v₁ v₂])
     (by simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]; ring))
+
 /-- The space of `G`-invariant bilinear forms on smooth unramified principal series is
 finite-dimensional of complex dimension at most `1`. -/
 theorem finrank_invariantBilinearSubmodule_le_one :
@@ -540,6 +579,7 @@ theorem unramified_theta_coinvariant_unique
       simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
         hT₁ g₁ g₂ φ v₁ v₂, hT₂ g₁ g₂ φ v₁ v₂])
     (by simp only [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]; ring))
+
 /-- The submodule of `(G₁ × G₂)`-invariant theta coinvariant forms is finite-dimensional of
 complex dimension at most `1`. -/
 theorem finrank_thetaCoinvariantSubmodule_le_one :
@@ -561,6 +601,7 @@ theorem finrank_thetaCoinvariantSubmodule_le_one :
       (sub_eq_zero.mpr h)))
   exact ⟨Module.Finite.of_injective ev hev,
     by simpa using LinearMap.finrank_le_finrank_of_injective hev⟩
+
 /-- Equivalent bilinear formulation of `unramified_theta_coinvariant_unique` on
 `S × (I_{P₁}^{G₁}(χ₁)^{sm} ⊗[ℂ] I_{P₂}^{G₂}(χ₂)^{sm})`. -/
 theorem unramified_theta_coinvariant_bilinear_unique
@@ -650,6 +691,7 @@ theorem unramified_doubling_zeta_proportional {G : Type*} [Group G]
   have huniq := unramified_bilinear_unique hIwa hHecke hUnram₁ hUnram₂ hgen hB hZ
   rw [hnorm, one_smul] at huniq
   simpa [LinearMap.smul_apply, smul_eq_mul] using congrArg (fun M ↦ M f₁ f₂) huniq
+
 /-- Smooth-admissible topological version of `unramified_doubling_zeta_proportional`. -/
 theorem smooth_unramified_doubling_zeta_proportional {G V₁ V₂ : Type*}
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -673,6 +715,7 @@ theorem smooth_unramified_doubling_zeta_proportional {G V₁ V₂ : Type*}
       sub_self])
   simpa [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, sub_eq_zero] using
     congrArg (fun M : V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] ℂ ↦ M f₁ f₂) hzero
+
 /-- Multi-place pure-tensor Euler product proportionality over any finite set of places. -/
 theorem unramified_doubling_tensor_proportional {ι : Type*} (S : Finset ι)
     {V₁ V₂ : ι → Type*} (B_can Z : ∀ v, V₁ v → V₂ v → ℂ) (c : ι → ℂ)
@@ -695,17 +738,20 @@ over `q`; `quadSign = -1` inert with `α` over `q²`). -/
     ∏ i : Fin n, ((1 - α i * (U.resCard : ℂ) ^ (-(s + (1 / 2 : ℂ)))) *
       (1 - β i * (U.resCard : ℂ) ^ (-(s + (1 / 2 : ℂ)))))⁻¹
   else ∏ i : Fin n, (1 - α i * (U.resCard : ℂ) ^ (-(2 * s + 1)))⁻¹
+
 /-- Local unramified doubling zeta factor `L_v(s + 1/2, BC(π_v)) / b_{n,v}(s, χ)`. -/
 @[expose] def unitaryDoublingZetaFactor (U : UnitarySiegel.UnramifiedQuadEtale O F O_E E)
     (n : ℕ) (α β : Fin n → ℂ) (s χ : ℂ) : ℂ :=
   unitaryDoublingEulerNum U n α β s *
     UnitarySiegel.siegelEulerFactorS U n (s + (n : ℂ) / 2) χ
+
 /-- Local unramified Siegel--Weil / Rallis one-plane step constant
 `siegelEulerFactorS U n (s + 1) χ / siegelEulerFactorS U n s χ`. -/
 @[expose] def unitarySiegelStepConst (U : UnitarySiegel.UnramifiedQuadEtale O F O_E E)
     (n : ℕ) (s χ : ℂ) : ℂ :=
   UnitarySiegel.siegelEulerFactorS U n (s + 1) χ /
     UnitarySiegel.siegelEulerFactorS U n s χ
+
 /-- **Unimodular Local Siegel-Series Step Recursion**: shifting `s ↦ s + 1` multiplies
 `localSiegelSeriesS ψ B s χ` by `unitarySiegelStepConst U n s χ`. -/
 theorem localSiegelSeriesS_unimodular_step {U : UnitarySiegel.UnramifiedQuadEtale O F O_E E}
@@ -721,13 +767,17 @@ theorem localSiegelSeriesS_unimodular_step {U : UnitarySiegel.UnramifiedQuadEtal
 variable (U : UnitarySiegel.UnramifiedQuadEtale O F O_E E)
 private lemma quadSign_sq_eq_one : (U.quadSign : ℂ) ^ 2 = 1 := by
   rcases U.quadSign_eq with h | h <;> simp [h]
+
 private lemma norm_quadSign : ‖(U.quadSign : ℂ)‖ = 1 := by
   rcases U.quadSign_eq with h | h <;> simp [h]
+
 private lemma one_lt_resCard_real : (1 : ℝ) < (U.resCard : ℝ) := by
   have h2 : (2 : ℝ) ≤ (U.resCard : ℝ) := by exact_mod_cast U.two_le_resCard
   linarith
+
 private lemma norm_resCard_cpow (z : ℂ) : ‖(U.resCard : ℂ) ^ z‖ = (U.resCard : ℝ) ^ z.re :=
   Complex.norm_cpow_eq_rpow_re_of_pos (by exact_mod_cast U.resCard_pos) z
+
 private lemma norm_one_sub_euler {z χ : ℂ} (hχ : ‖χ‖ ≤ 1) (k : ℕ) :
     1 - (U.resCard : ℝ) ^ z.re ≤ ‖1 - (U.quadSign : ℂ) ^ k * χ * (U.resCard : ℂ) ^ z‖ ∧
     ‖1 - (U.quadSign : ℂ) ^ k * χ * (U.resCard : ℂ) ^ z‖ ≤ 1 + (U.resCard : ℝ) ^ z.re := by
@@ -737,6 +787,7 @@ private lemma norm_one_sub_euler {z χ : ℂ} (hχ : ‖χ‖ ≤ 1) (k : ℕ) :
     simpa using mul_le_mul_of_nonneg_right hχ (Real.rpow_nonneg (by positivity) z.re)
   exact ⟨by have h := norm_sub_norm_le (1 : ℂ) w; rw [norm_one] at h; linarith,
     by have h := norm_sub_le (1 : ℂ) w; rw [norm_one] at h; linarith⟩
+
 private lemma one_sub_mul_cpow_ne_zero {a z : ℂ} (ha : ‖a‖ ≤ 1) (hz : z.re < 0) :
     1 - a * (U.resCard : ℂ) ^ z ≠ 0 := by
   have hlt : ‖a * (U.resCard : ℂ) ^ z‖ < 1 := by
@@ -745,6 +796,7 @@ private lemma one_sub_mul_cpow_ne_zero {a z : ℂ} (ha : ‖a‖ ≤ 1) (hz : z.
       (by simpa using mul_le_mul_of_nonneg_right ha (Real.rpow_nonneg (by positivity) z.re))
       (Real.rpow_lt_one_of_one_lt_of_neg (one_lt_resCard_real U) hz)
   intro heq; have h1 := (sub_eq_zero.mp heq).symm; rw [h1, norm_one] at hlt; exact lt_irrefl 1 hlt
+
 /-- Exact rank-`1` evaluation of `unitarySiegelStepConst`. -/
 theorem unitarySiegelStepConst_rank_one (s χ : ℂ) :
     unitarySiegelStepConst U 1 s χ =
@@ -754,6 +806,7 @@ theorem unitarySiegelStepConst_rank_one (s χ : ℂ) :
   rw [UnitarySiegel.siegelEulerFactorS_eq_prod_cpow, UnitarySiegel.siegelEulerFactorS_eq_prod_cpow]
   simp only [Finset.prod_range_one, pow_zero, one_mul, Nat.cast_zero, zero_sub]
   rw [show -(2 * (s + 1)) = -2 * (s + 1) by ring, show -(2 * s) = -2 * s by ring]
+
 /-- **Closed Telescoping Identity for `unitarySiegelStepConst`**: for `n ≥ 2`, `‖χ‖ ≤ 1`, and
 `n - 1 < 2 * s.re`, the middle `n - 2` factors cancel via `quadSign ^ 2 = 1`. -/
 theorem unitarySiegelStepConst_telescope {n : ℕ} (hn : 2 ≤ n) {s χ : ℂ} (hχ : ‖χ‖ ≤ 1)
@@ -796,12 +849,14 @@ theorem unitarySiegelStepConst_telescope {n : ℕ} (hn : 2 ≤ n) {s χ : ℂ} (
       (∏ j ∈ Finset.range (m + 2), f j) = _
   rw [hnum, hden, mul_comm (∏ j ∈ Finset.range m, f j), mul_div_mul_right _ _ hmid]
   simp only [f, Nat.add_sub_cancel, show m + 2 - 1 = m + 1 by omega]
+
 /-- **Explicit Non-Vanishing of `unitarySiegelStepConst`** across split and inert places. -/
 theorem unitarySiegelStepConst_ne_zero {n : ℕ} {s χ : ℂ} (hχ : ‖χ‖ ≤ 1)
     (hs : (n : ℝ) - 1 < 2 * s.re) : unitarySiegelStepConst U n s χ ≠ 0 :=
   div_ne_zero (UnitarySiegel.siegelEulerFactorS_ne_zero_of_re_gt U hχ (s := s + 1)
     (by simp only [Complex.add_re, Complex.one_re]; linarith))
     (UnitarySiegel.siegelEulerFactorS_ne_zero_of_re_gt U hχ hs)
+
 /-- **Quantitative Two-Sided Norm Bounds on `unitarySiegelStepConst`** for `n ≥ 2`. -/
 theorem unitarySiegelStepConst_norm_bounds {n : ℕ} (hn : 2 ≤ n) {s χ : ℂ} (hχ : ‖χ‖ ≤ 1)
     (hs : (n : ℝ) - 1 < 2 * s.re) :
@@ -838,6 +893,7 @@ theorem unitarySiegelStepConst_norm_bounds {n : ℕ} (hn : 2 ≤ n) {s χ : ℂ}
       (mul_pos (by linarith) (by linarith)) (mul_le_mul h3U h4U (by linarith) (by positivity)),
     div_le_div₀ (by positivity) (mul_le_mul h1U h2U (norm_nonneg _) (by positivity))
       (mul_pos hp3 hp4) (mul_le_mul h3L h4L hp4.le (by linarith))⟩
+
 /-- **Explicit Non-Vanishing of `unitaryDoublingZetaFactor`** across split and inert places. -/
 theorem unitaryDoublingZetaFactor_ne_zero {n : ℕ} {α β : Fin n → ℂ} {s χ : ℂ}
     (hα : ∀ i : Fin n, ‖α i‖ ≤ 1) (hβ : ∀ i : Fin n, ‖β i‖ ≤ 1)
@@ -854,8 +910,10 @@ theorem unitaryDoublingZetaFactor_ne_zero {n : ℕ} {α β : Fin n → ℂ} {s �
     · exact Finset.prod_ne_zero_iff.mpr fun i _ ↦
         inv_ne_zero (one_sub_mul_cpow_ne_zero U (hα i) (by simp; linarith))
   exact mul_ne_zero hL hE
+
 private lemma nc {a : ℕ} {z : ℂ} (k : ℤ) (h : z = (k : ℂ) := by norm_num) :
     (a : ℂ) ^ z = (a : ℂ) ^ k := by rw [h, Complex.cpow_intCast]
+
 private lemma padic_ground_evals :
     UnitarySiegel.siegelEulerFactorS U 1 0 1 = 0 ∧
     (U.resCard = 3 → unitarySiegelStepConst U 1 2 1 = (91 : ℂ) / 90) ∧
@@ -895,18 +953,25 @@ end DoublingAndStepConstants
 /-! ## Section 4: Closed `0`-Binder Ground Realizations and Drop-One Sharpness -/
 section GroundRealizationsAndSharpness
 private abbrev S3 : Type := Equiv.Perm (Fin 3)
+
 private def s3C : S3 := Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2
+
 private def s3T : S3 := Equiv.swap (0 : Fin 3) 1
+
 private def s3P : Subgroup S3 := Subgroup.closure {s3C}
+
 private def s3K : Subgroup S3 := Subgroup.closure {s3T}
+
 private def smEval {G : Type*} [Group G] {P K : Subgroup G} {χ : P →* ℂˣ} (g : G) :
     smoothPrincipalSeriesSubmodule P K χ →ₗ[ℂ] ℂ where
   toFun f := f.val g; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 private def rankOneBilin {V : Type*} [AddCommGroup V] [Module ℂ V] (ℓ₁ ℓ₂ : V →ₗ[ℂ] ℂ) :
     V →ₗ[ℂ] V →ₗ[ℂ] ℂ where
   toFun x := (ℓ₁ x) • ℓ₂
   map_add' x y := by rw [map_add, add_smul]
   map_smul' c x := by rw [map_smul, smul_assoc]; rfl
+
 private lemma finrank_eq_one_of_eval {M : Type*} [AddCommMonoid M] [Module ℂ M]
     (ev : M →ₗ[ℂ] ℂ) (x₀ : M) (hx₀ : ev x₀ = 1) (huniq : ∀ x : M, x = ev x • x₀) :
     Module.finrank ℂ M = 1 := by
@@ -914,8 +979,10 @@ private lemma finrank_eq_one_of_eval {M : Type*} [AddCommMonoid M] [Module ℂ M
     { toFun := ev, map_add' := ev.map_add, map_smul' := ev.map_smul, invFun := fun c ↦ c • x₀
       left_inv := fun x ↦ (huniq x).symm, right_inv := fun c ↦ by simp [hx₀] }
   rw [e.finrank_eq, Module.finrank_self]
+
 private lemma s3_cases : ∀ σ : S3,
     σ = 1 ∨ σ = s3C ∨ σ = s3C ^ 2 ∨ σ = s3T ∨ σ = s3C * s3T ∨ σ = s3C ^ 2 * s3T := by decide
+
 private lemma mem_s3P_iff (σ : S3) : σ ∈ s3P ↔ σ = 1 ∨ σ = s3C ∨ σ = s3C ^ 2 :=
   ⟨fun h ↦ Subgroup.closure_induction (fun _ hx ↦ Or.inr (Or.inl hx)) (Or.inl rfl)
       (fun _ _ _ _ hx hy ↦ by rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
@@ -923,11 +990,13 @@ private lemma mem_s3P_iff (σ : S3) : σ ∈ s3P ↔ σ = 1 ∨ σ = s3C ∨ σ 
    fun h ↦ by
      have hc : s3C ∈ s3P := Subgroup.subset_closure rfl
      rcases h with rfl | rfl | rfl; exacts [one_mem _, hc, pow_mem hc 2]⟩
+
 private lemma mem_s3K_iff (σ : S3) : σ ∈ s3K ↔ σ = 1 ∨ σ = s3T :=
   ⟨fun h ↦ Subgroup.closure_induction (fun _ hx ↦ Or.inr hx) (Or.inl rfl)
       (fun _ _ _ _ hx hy ↦ by rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> decide)
       (fun _ _ hx ↦ by rcases hx with rfl | rfl <;> decide) h,
    fun h ↦ by rcases h with rfl | rfl; exacts [one_mem _, Subgroup.subset_closure rfl]⟩
+
 private lemma s3_isIwasawa : IsIwasawaDecomposition s3P s3K := fun σ ↦ by
   have hc : s3C ∈ s3P := Subgroup.subset_closure rfl
   have ht : s3T ∈ s3K := Subgroup.subset_closure rfl
@@ -935,23 +1004,29 @@ private lemma s3_isIwasawa : IsIwasawaDecomposition s3P s3K := fun σ ↦ by
   exacts [⟨1, one_mem _, 1, one_mem _, by simp⟩, ⟨s3C, hc, 1, one_mem _, by simp⟩,
     ⟨s3C ^ 2, pow_mem hc 2, 1, one_mem _, by simp⟩, ⟨1, one_mem _, s3T, ht, by simp⟩,
     ⟨s3C, hc, s3T, ht, rfl⟩, ⟨s3C ^ 2, pow_mem hc 2, s3T, ht, rfl⟩]
+
 private def z3Val : ℂ := ⟨-(1 / 2 : ℝ), Real.sqrt 3 / 2⟩
+
 private def z3 : ℂˣ :=
   Units.mk0 z3Val (fun h ↦ by have := congrArg Complex.re h; norm_num [z3Val] at this)
+
 private lemma z3_cube : z3 ^ 3 = 1 := by
   apply Units.ext; change z3Val ^ 3 = 1; apply Complex.ext <;>
     (simp only [z3Val, pow_succ, pow_zero, one_mul, Complex.mul_re, Complex.mul_im,
       Complex.one_re, Complex.one_im]; ring_nf
      try rw [show Real.sqrt 3 ^ 3 = Real.sqrt 3 ^ 2 * Real.sqrt 3 by ring]
      rw [Real.sq_sqrt (by norm_num)]; ring)
+
 private lemma z3_sq_eq_inv : z3 ^ 2 = z3⁻¹ :=
   mul_left_cancel (a := z3) (by rw [mul_inv_cancel, ← pow_succ', z3_cube])
+
 private lemma z3_ne_inv : (z3 : ℂ) ≠ (z3⁻¹ : ℂ) := fun heq ↦ by
   have him := congrArg Complex.im (show z3Val = z3Val ^ 2 by
     have : (z3 : ℂ) = (z3 ^ 2 : ℂˣ) := by rw [z3_sq_eq_inv]; exact heq
     simpa [z3] using this)
   simp only [z3Val, pow_two, Complex.mul_im] at him
   linarith [Real.sqrt_pos.mpr (show (0 : ℝ) < 3 by norm_num)]
+
 private def s3Char : s3P →* ℂˣ where
   toFun x := if x.val = 1 then 1 else if x.val = s3C then z3 else z3 ^ 2
   map_one' := by simp
@@ -967,19 +1042,24 @@ private def s3Char : s3P →* ℂˣ where
     rcases (mem_s3P_iff x.val).mp x.2 with hx | hx | hx <;>
       rcases (mem_s3P_iff y.val).mp y.2 with hy | hy | hy <;>
       simp [Subgroup.coe_mul, hx, hy, h1, h2, h12, h3, h4, h5, h6, hz0, hz1, hz2, hz3]
+
 private lemma s3Char_c : (s3Char ⟨s3C, Subgroup.subset_closure rfl⟩ : ℂ) = (z3 : ℂ) := by
   have h : s3C ≠ 1 := by decide
   change ((if s3C = 1 then (1 : ℂˣ) else if s3C = s3C then z3 else z3 ^ 2 : ℂˣ) : ℂ) = _; simp [h]
+
 private lemma s3Char_c2 :
     (s3Char ⟨s3C ^ 2, pow_mem (Subgroup.subset_closure rfl) 2⟩ : ℂ) = (z3⁻¹ : ℂ) := by
   have ⟨h1, h2⟩ : s3C ^ 2 ≠ 1 ∧ s3C ^ 2 ≠ s3C := by decide
   change ((if s3C ^ 2 = 1 then (1 : ℂˣ) else if s3C ^ 2 = s3C then z3 else z3 ^ 2 : ℂˣ) : ℂ) = _
   simp [h1, h2, z3_sq_eq_inv]
+
 private lemma s3_pk_eq_one {σ : S3} (hp : σ ∈ s3P) (hk : σ ∈ s3K) : σ = 1 := by
   rcases (mem_s3P_iff σ).mp hp with h | h | h <;> rcases (mem_s3K_iff σ).mp hk with h' | h' <;>
     first | exact h | exact h' | (rw [h] at h'; exact absurd h' (by decide))
+
 private lemma s3Char_isUnram : IsUnramifiedInducingChar s3P s3K s3Char := fun x hxK ↦ by
   simp only [s3Char, MonoidHom.coe_mk, OneHom.coe_mk, s3_pk_eq_one x.2 hxK, ↓reduceIte]
+
 private lemma s3_smoothSpherical_and_finrank :
     IsSphericallyGenerated (smoothPrincipalSeriesRep s3P s3K s3Char)
       (smoothSphericalVector s3_isIwasawa s3Char_isUnram (isHeckePair_of_finite s3K)) ∧
@@ -1024,10 +1104,12 @@ private lemma s3_smoothSpherical_and_finrank :
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, by simp [f₀]⟩))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨s3C, rfl⟩)),
     by rw [e.finrank_eq, Module.finrank_fin_fun]⟩
+
 private def s3Bilinear :
     smoothPrincipalSeriesSubmodule s3P s3K s3Char →ₗ[ℂ]
       smoothPrincipalSeriesSubmodule s3P s3K s3Char →ₗ[ℂ] ℂ :=
   (1 / 2 : ℂ) • (rankOneBilin (smEval 1) (smEval s3T) + rankOneBilin (smEval s3T) (smEval 1))
+
 private lemma s3Bilinear_invariant :
     IsGroupInvariantBilinear (smoothPrincipalSeriesRep s3P s3K s3Char)
       (smoothPrincipalSeriesRep s3P s3K s3Char) s3Bilinear := by
@@ -1059,6 +1141,7 @@ private lemma s3Bilinear_invariant :
   have hC2 := (pow_two s3C).symm ▸ hmul hC hC
   intro σ v₁ v₂; rcases s3_cases σ with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [by simp, hC v₁ v₂, hC2 v₁ v₂, hT v₁ v₂, hmul hC hT v₁ v₂, hmul hC2 hT v₁ v₂]
+
 /-- **Closed `0`-Binder Non-Abelian Finite Iwasawa--Hecke Ground Realization**:
 on `S₃ = Equiv.Perm (Fin 3)` with `P = ⟨(0 1 2)⟩` and `K = ⟨(0 1)⟩`, exhibits a nontrivial
 unramified character `χ : P →* ℂˣ` realizing exact `finrank = 1` for spherical vectors, invariant
@@ -1162,6 +1245,7 @@ theorem finiteIwasawa_ground_realization :
     s3Bilinear, hB0_val, fun T hT φ₁ φ₂ v₁ v₂ ↦
       congrArg (fun M : thetaCoinvariantSubmodule ω π π ↦ M.val (φ₁ ⊗ₜ[ℂ] φ₂) v₁ v₂)
         (hT_uniq ⟨T, hT⟩)⟩
+
 /-- **Closed `0`-Binder `p`-Adic Split and Inert Ground Realization**:
 evaluates `siegelEulerFactorS`, `unitarySiegelStepConst`, and `unitaryDoublingZetaFactor` on
 `padicSplitUnramified 3`, `padicSplitUnramified 5`, and `padicInertThreeUnramified`. -/
@@ -1211,6 +1295,7 @@ theorem padic_split_and_inert_ground_realization :
   exact ⟨e3s.2.1 h3s_q, e3i.2.1 h3i_q, heul3s, heul3i, by rw [heul3s, heul3i]; norm_num, hstep5s,
     by rw [hstep5s]; norm_num, hzeta3s, hzeta3i,
     by rw [hzeta3s]; norm_num, by rw [hzeta3i]; norm_num⟩
+
 /-- **Closed `0`-Binder Drop-One Sharpness Counterexamples**:
 dropping unramifiedness, Iwasawa decomposition, spherical generation, or abscissa/temperedness
 each causes the corresponding conclusion to fail. -/

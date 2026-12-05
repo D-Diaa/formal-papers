@@ -93,11 +93,14 @@ namespace CStarFormula
 
 @[simp] lemma rename_norm {n m : ℕ} (σ : Fin n → Fin m) (t : CStarTerm n) :
     (norm t).rename σ = norm (t.rename σ) := rfl
+
 @[simp] lemma rename_connective {n m k : ℕ} (σ : Fin n → Fin m) (f : (Fin k → ℝ) → ℝ)
     (hf : Continuous f) (φ : Fin k → CStarFormula n) :
     (connective f hf φ).rename σ = connective f hf (fun i ↦ (φ i).rename σ) := rfl
+
 @[simp] lemma rename_sSup {n m : ℕ} (σ : Fin n → Fin m) (φ : CStarFormula (n + 1)) :
     (sSup φ).rename σ = sSup (φ.rename (Fin.cons 0 (Fin.succ ∘ σ))) := rfl
+
 @[simp] lemma rename_sInf {n m : ℕ} (σ : Fin n → Fin m) (φ : CStarFormula (n + 1)) :
     (sInf φ).rename σ = sInf (φ.rename (Fin.cons 0 (Fin.succ ∘ σ))) := rfl
 

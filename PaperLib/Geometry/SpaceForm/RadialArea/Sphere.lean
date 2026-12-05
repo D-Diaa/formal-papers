@@ -77,44 +77,57 @@ private def projFirst (n : ℕ) :
 
 private lemma lift_smul {n : ℕ} (a : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift (a • y) = a • sphereEquatorialLift y := (embedFirst n).map_smul a y
+
 private lemma lift_add {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift (x + y) = sphereEquatorialLift x + sphereEquatorialLift y :=
   (embedFirst n).map_add x y
+
 private lemma lift_sub {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift (x - y) = sphereEquatorialLift x - sphereEquatorialLift y :=
   (embedFirst n).map_sub x y
+
 private lemma lift_last {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     sphereEquatorialLift y (Fin.last n) = 0 := by simp [sphereEquatorialLift_def]
+
 private lemma projFirst_lift {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     projFirst n (sphereEquatorialLift y) = y := by ext i; simp [projFirst, sphereEquatorialLift_def]
+
 private lemma projFirst_single_last (n : ℕ) :
     projFirst n (EuclideanSpace.single (Fin.last n) (1 : ℝ)) = 0 := by ext i; simp [projFirst]
+
 private lemma inner_lift_northPole {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     ⟪sphereEquatorialLift y, (EuclideanSpace.single (Fin.last n) (1 : ℝ))⟫ = 0 := by
   simpa [SphereSpace.coe_val_northPole] using inner_sphereEquatorialLift_northPole (c := 1) y
+
 private lemma inner_northPole_lift {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) :
     ⟪(EuclideanSpace.single (Fin.last n) (1 : ℝ)), sphereEquatorialLift y⟫ = 0 := by
   rw [real_inner_comm]; exact inner_lift_northPole y
+
 private lemma vec_decomp_last {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     x = sphereEquatorialLift (projFirst n x) +
       x (Fin.last n) • EuclideanSpace.single (Fin.last n) 1 := by
   ext i; refine Fin.lastCases ?_ ?_ i <;> simp [sphereEquatorialLift_def, projFirst]
+
 private lemma inner_northPole_eq_last {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     ⟪x, (EuclideanSpace.single (Fin.last n) (1 : ℝ))⟫ = x (Fin.last n) := by
   rw [EuclideanSpace.inner_single_right]; simp
+
 private lemma inner_single_last_left {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     ⟪(EuclideanSpace.single (Fin.last n) (1 : ℝ)), x⟫ = x (Fin.last n) := by
   rw [real_inner_comm]; exact inner_northPole_eq_last x
+
 private lemma pyth_projFirst_last {n : ℕ} {c : ℝ} (x : SphereSpace n c) :
     ‖projFirst n x.val‖ ^ 2 + ((x.val : EuclideanSpace ℝ (Fin (n + 1))) (Fin.last n)) ^ 2 = 1 := by
   have hdec := congrArg (fun v ↦ ‖v‖ ^ 2) (vec_decomp_last (x.val : EuclideanSpace ℝ (Fin (n + 1))))
   rw [x.norm_val, one_pow, @norm_add_sq_real, inner_smul_right, inner_lift_northPole,
     mul_zero, mul_zero, add_zero, norm_sphereEquatorialLift, norm_smul, PiLp.norm_single,
     norm_one, mul_one, Real.norm_eq_abs, sq_abs] at hdec; linarith
+
 private lemma continuous_sphereSpace_val (n : ℕ) (c : ℝ) :
     Continuous (fun x : SphereSpace n c ↦ (x.val : EuclideanSpace ℝ (Fin (n + 1)))) := by
   simpa only [comp_def, SphereSpace.toSphereHomeomorph_apply] using
     continuous_subtype_val.comp (SphereSpace.toSphereHomeomorph n c).continuous
+
 private lemma continuous_mk_sphereSpace {n : ℕ} {c : ℝ} {X : Type*} [TopologicalSpace X]
     {f : X → SphereSpace n c}
     (hf : Continuous (fun x ↦ ((f x).val : EuclideanSpace ℝ (Fin (n + 1))))) : Continuous f :=

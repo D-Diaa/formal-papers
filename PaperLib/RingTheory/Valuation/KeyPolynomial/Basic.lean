@@ -230,72 +230,93 @@ section KeyPolynomial
 variable {K Γ : Type*} [Field K] [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ]
 private lemma val_ne_top_of_isKrull {v : AddValuation K[X] (WithTop Γ)} (hv : v.IsKrull)
     {f : K[X]} (hf : f ≠ 0) : v f ≠ ⊤ := (isKrull_iff_forall_ne_top v).mp hv f hf
+
 private lemma isKrull_of_not_isUnit_hom {v : AddValuation K[X] (WithTop Γ)} {φ : GradedRing v}
     (hhom : IsHomogeneous v φ) (h0 : φ ≠ 0) (hnu : ¬ IsUnit φ) : v.IsKrull := by_contra fun hs ↦
   hnu (isUnit_of_isHomogeneous_of_not_isKrull v ((isKrull_iff _).not.mp hs) hhom h0)
+
 private lemma ne_zero_of_val_lt {v μ : AddValuation K[X] (WithTop Γ)} {f : K[X]}
     (h : v f < μ f) : f ≠ 0 := fun h0 ↦ by rw [h0, v.map_zero, μ.map_zero] at h; exact lt_irrefl _ h
+
 private lemma degree_lt_of_natDegree_lt {p q : K[X]} (hp : p ≠ 0) (hq : q ≠ 0)
     (h : p.natDegree < q.natDegree) : p.degree < q.degree :=
   degree_eq_natDegree hp ▸ degree_eq_natDegree hq ▸ WithBot.coe_lt_coe.mpr h
+
 private lemma weightedMin_le_modByMonic (v : AddValuation K[X] (WithTop Γ)) (q : K[X])
     (γ : WithTop Γ) (f : K[X]) : weightedMin v q γ f ≤ v (f %ₘ q) := by
   simpa [expansionCoeff_zero] using weightedMin_le_of_le_expansionDeg v q γ f (Nat.zero_le _)
+
 private lemma dvd_initialForm_of_val_lt_mod {v : AddValuation K[X] (WithTop Γ)} {Q f : K[X]}
     (hf : v f ≠ ⊤) (hlt : v f < v (f %ₘ Q)) : initialForm v Q ∣ initialForm v f :=
   (dvd_initialForm_iff_of_ne_top v hf).mpr
     ⟨f /ₘ Q, by rwa [← eq_sub_of_add_eq (modByMonic_add_div f Q)]⟩
+
 private lemma monic_C_inv_leadingCoeff_mul {f : K[X]} (hf : f ≠ 0) :
     (C f.leadingCoeff⁻¹ * f).Monic := by
   rw [Polynomial.Monic, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C,
     inv_mul_cancel₀ (Polynomial.leadingCoeff_ne_zero.mpr hf)]
+
 private lemma natDegree_C_inv_leadingCoeff_mul {f : K[X]} (hf : f ≠ 0) :
     (C f.leadingCoeff⁻¹ * f).natDegree = f.natDegree := by
   rw [Polynomial.natDegree_mul
       (Polynomial.C_ne_zero.mpr (inv_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hf))) hf,
     Polynomial.natDegree_C, zero_add]
+
 private lemma initialForm_eq_mul_div_of_val_lt {v : AddValuation K[X] (WithTop Γ)} {Q f : K[X]}
     (hlt : v f < v (f %ₘ Q)) : initialForm v f = initialForm v Q * initialForm v (f /ₘ Q) := by
   have hval : v (Q * (f /ₘ Q)) = v f := by
     rw [eq_sub_of_add_eq' (modByMonic_add_div f Q), v.map_sub_eq_of_lt_left hlt]
   rw [← initialForm_mul]; conv_lhs => rw [← modByMonic_add_div f Q]
   exact initialForm_add_eq_right_of_lt v (hval.symm ▸ hlt)
+
 private lemma natDegree_pos_of_monic_not_isUnit_initialForm {v : AddValuation K[X] (WithTop Γ)}
     {Q : K[X]} (hQm : Q.Monic) (hnu : ¬ IsUnit (initialForm v Q)) : 0 < Q.natDegree :=
   by_contra fun h ↦ hnu <| by
     rw [eq_one_of_monic_natDegree_zero hQm (by omega), initialForm_one]; exact isUnit_one
+
 /-- A monic polynomial `Q : K[X]` of positive degree is a *key polynomial* for `v` if
 `initialForm v Q` is prime in `GradedRing v` and `Q` has minimal degree among all `f : K[X]`
 with `v f ≠ ⊤` and `initialForm v Q ∣ initialForm v f`. -/
 @[expose] def IsKeyPolynomial (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) : Prop :=
   Q.Monic ∧ 0 < Q.natDegree ∧ Prime (initialForm v Q) ∧
     ∀ f : K[X], v f ≠ ⊤ → initialForm v Q ∣ initialForm v f → Q.natDegree ≤ f.natDegree
+
 theorem isKeyPolynomial_def (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) :
     IsKeyPolynomial v Q = (Q.Monic ∧ 0 < Q.natDegree ∧ Prime (initialForm v Q) ∧
       ∀ f : K[X], v f ≠ ⊤ → initialForm v Q ∣ initialForm v f → Q.natDegree ≤ f.natDegree) := rfl
+
 @[grind =] theorem isKeyPolynomial_iff (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) :
     IsKeyPolynomial v Q ↔ Q.Monic ∧ 0 < Q.natDegree ∧ Prime (initialForm v Q) ∧
       ∀ f : K[X], v f ≠ ⊤ → initialForm v Q ∣ initialForm v f → Q.natDegree ≤ f.natDegree := Iff.rfl
 section KeyPolyProps
 variable {v : AddValuation K[X] (WithTop Γ)} {Q : K[X]}
 theorem IsKeyPolynomial.monic (hQ : IsKeyPolynomial v Q) : Q.Monic := hQ.1
+
 theorem IsKeyPolynomial.natDegree_pos (hQ : IsKeyPolynomial v Q) : 0 < Q.natDegree := hQ.2.1
+
 theorem IsKeyPolynomial.ne_zero (hQ : IsKeyPolynomial v Q) : Q ≠ 0 := hQ.monic.ne_zero
+
 theorem IsKeyPolynomial.prime_initialForm (hQ : IsKeyPolynomial v Q) :
     Prime (initialForm v Q) := hQ.2.2.1
+
 theorem IsKeyPolynomial.irreducible_initialForm (hQ : IsKeyPolynomial v Q) :
     Irreducible (initialForm v Q) := hQ.prime_initialForm.irreducible
+
 theorem IsKeyPolynomial.not_isUnit_initialForm (hQ : IsKeyPolynomial v Q) :
     ¬ IsUnit (initialForm v Q) := hQ.prime_initialForm.not_isUnit
+
 theorem IsKeyPolynomial.val_ne_top (hQ : IsKeyPolynomial v Q) : v Q ≠ ⊤ :=
   (initialForm_ne_zero_iff v Q).mp hQ.prime_initialForm.ne_zero
+
 theorem IsKeyPolynomial.natDegree_le_of_dvd (hQ : IsKeyPolynomial v Q) {f : K[X]}
     (hf : v f ≠ ⊤) (hdvd : initialForm v Q ∣ initialForm v f) : Q.natDegree ≤ f.natDegree :=
   hQ.2.2.2 f hf hdvd
+
 /-- Any valuation admitting a key polynomial is Krull (`v.supp = ⊥`). -/
 theorem isKrull_of_isKeyPolynomial (hQ : IsKeyPolynomial v Q) : v.IsKrull :=
   isKrull_of_not_isUnit_hom (isHomogeneous_initialForm v Q) hQ.prime_initialForm.ne_zero
     hQ.not_isUnit_initialForm
+
 /-- Over a Krull valuation `v`, the finiteness guard `v f ≠ ⊤` simplifies to `f ≠ 0`. -/
 theorem isKeyPolynomial_iff_of_isKrull (hv : v.IsKrull) (Q : K[X]) :
     IsKeyPolynomial v Q ↔ Q.Monic ∧ 0 < Q.natDegree ∧ Prime (initialForm v Q) ∧
@@ -303,8 +324,10 @@ theorem isKeyPolynomial_iff_of_isKrull (hv : v.IsKrull) (Q : K[X]) :
   have hne : ∀ f : K[X], v f ≠ ⊤ ↔ f ≠ 0 := fun f ↦
     ⟨ne_zero_of_val_ne_top, val_ne_top_of_isKrull hv⟩
   rw [isKeyPolynomial_iff]; simp_rw [hne]
+
 theorem IsKeyPolynomial.val_ne_top_of_ne_zero (hQ : IsKeyPolynomial v Q) {f : K[X]} (hf : f ≠ 0) :
     v f ≠ ⊤ := val_ne_top_of_isKrull (isKrull_of_isKeyPolynomial hQ) hf
+
 /-- No polynomial of degree `< Q.degree` with finite valuation is `v`-divisible by `Q`. -/
 theorem IsKeyPolynomial.not_initialForm_dvd_of_degree_lt (hQ : IsKeyPolynomial v Q) {f : K[X]}
     (hf : v f ≠ ⊤) (hdeg : f.degree < Q.degree) : ¬ initialForm v Q ∣ initialForm v f :=
@@ -341,6 +364,7 @@ theorem IsKeyPolynomial.val_lt_modByMonic_of_dvd (hQ : IsKeyPolynomial v Q) {f :
     (hf : v f ≠ ⊤) (hdvd : initialForm v Q ∣ initialForm v f) : v f < v (f %ₘ Q) :=
   val_lt_modByMonic_of_dvd_aux hQ.monic dvd_rfl
     (fun _ hg hdeg ↦ hQ.not_initialForm_dvd_of_degree_lt hg hdeg) hf hdvd
+
 /-- Euclidean factorization: if `Q ∈ KP(v)` and `initialForm v Q ∣ initialForm v f` (`v f ≠ ⊤`),
 then `initialForm v f = initialForm v Q * initialForm v (f /ₘ Q)`. -/
 theorem IsKeyPolynomial.initialForm_eq_mul_divByMonic_of_dvd (hQ : IsKeyPolynomial v Q) {f : K[X]}
@@ -405,9 +429,11 @@ end KeyPolyProps
 `natDegree`. -/
 @[expose] def IsMinDegKeyPolynomial (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) : Prop :=
   IsKeyPolynomial v Q ∧ ∀ Q' : K[X], IsKeyPolynomial v Q' → Q.natDegree ≤ Q'.natDegree
+
 theorem isMinDegKeyPolynomial_def (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) :
     IsMinDegKeyPolynomial v Q =
       (IsKeyPolynomial v Q ∧ ∀ Q' : K[X], IsKeyPolynomial v Q' → Q.natDegree ≤ Q'.natDegree) := rfl
+
 @[grind =] theorem isMinDegKeyPolynomial_iff (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) :
     IsMinDegKeyPolynomial v Q ↔
       IsKeyPolynomial v Q ∧ ∀ Q' : K[X], IsKeyPolynomial v Q' → Q.natDegree ≤ Q'.natDegree :=
@@ -427,26 +453,34 @@ variable (v : AddValuation K[X] (WithTop Γ)) (Q : K[X]) (α : WithTop Γ)
 /-- The **ordinary augmentation** `[v; v'(Q) = α]` of `v` along `Q ∈ KP(v)` with `v Q < α`. -/
 @[expose] noncomputable def ordinaryAugmentation : AddValuation K[X] (WithTop Γ) :=
   ofQAdicWeight v Q α (isQAdicWeight_of_isKeyPolynomial hQ hα)
+
 theorem ordinaryAugmentation_apply (f : K[X]) :
     ordinaryAugmentation v Q α hQ hα f = weightedMin v Q α f := rfl
+
 theorem ordinaryAugmentation_of_degree_lt {f : K[X]} (hf : f.degree < Q.degree) :
     ordinaryAugmentation v Q α hQ hα f = v f :=
   ofQAdicWeight_of_degree_lt v Q α (isQAdicWeight_of_isKeyPolynomial hQ hα) hf
+
 @[simp] theorem ordinaryAugmentation_C (c : K) :
     ordinaryAugmentation v Q α hQ hα (C c) = v (C c) :=
   ofQAdicWeight_C v Q α (isQAdicWeight_of_isKeyPolynomial hQ hα) c
+
 @[simp] theorem ordinaryAugmentation_self : ordinaryAugmentation v Q α hQ hα Q = α :=
   ofQAdicWeight_self v Q α (isQAdicWeight_of_isKeyPolynomial hQ hα)
+
 theorem ordinaryAugmentation_comap_C :
     (ordinaryAugmentation v Q α hQ hα).comap C = v.comap C :=
   ext fun c ↦ ordinaryAugmentation_C v Q α hQ hα c
+
 /-- Every ordinary augmentation dominates `v` pointwise. -/
 theorem le_ordinaryAugmentation : v ≤ ordinaryAugmentation v Q α hQ hα := fun f ↦ by
   rw [ordinaryAugmentation_apply, ← hQ.truncation_eq f, truncation_def]
   exact weightedMin_mono v Q hα.le f
+
 /-- Every ordinary augmentation strictly dominates `v`. -/
 theorem lt_ordinaryAugmentation : v < ordinaryAugmentation v Q α hQ hα :=
   lt_def.mpr ⟨le_ordinaryAugmentation v Q α hQ hα, Q, by rw [ordinaryAugmentation_self]; exact hα⟩
+
 /-- Exact characterization: `v f < (ordinaryAugmentation v Q α hQ hα) f` iff
 `v f ≠ ⊤ ∧ initialForm v Q ∣ initialForm v f`. -/
 theorem lt_ordinaryAugmentation_iff (f : K[X]) :
@@ -464,6 +498,7 @@ theorem lt_ordinaryAugmentation_iff (f : K[X]) :
     · rw [hci, WithTop.top_add]; exact lt_top_iff_ne_top.mpr hf
     · exact htr.trans_lt (WithTop.add_lt_add_left hci
         (nsmul_lt_nsmul_of_lt_withTop hα (Nat.succ_pos j)))
+
 /-- Variant of `lt_ordinaryAugmentation_iff` stated with `f ≠ 0`. -/
 theorem lt_ordinaryAugmentation_iff_of_ne_zero (f : K[X]) :
     v f < ordinaryAugmentation v Q α hQ hα f ↔ f ≠ 0 ∧ initialForm v Q ∣ initialForm v f := by
@@ -540,18 +575,21 @@ theorem ofQAdicWeight_isKeyPolynomial_of_lt_top {v : AddValuation K[X] (WithTop 
     have hlt := (dvd_initialForm_ofQAdicWeight_iff h hf).mp hdvd
     rw [ofQAdicWeight_of_degree_lt v q γ h hfdeg, (modByMonic_eq_self_iff h.1).mpr hfdeg] at hlt
     exact lt_irrefl _ hlt
+
 /-- If `α < ⊤`, then `ordinaryAugmentation v Q α hQ hα` is Krull. -/
 theorem isKrull_ordinaryAugmentation_of_lt_top {v : AddValuation K[X] (WithTop Γ)} {Q : K[X]}
     {α : WithTop Γ} (hQ : IsKeyPolynomial v Q) (hα : v Q < α) (hα_top : α < ⊤) :
     (ordinaryAugmentation v Q α hQ hα).IsKrull :=
   isKrull_ofQAdicWeight (isQAdicWeight_of_isKeyPolynomial hQ hα) hα_top
     fun _ hg _ ↦ hQ.val_ne_top_of_ne_zero hg
+
 /-- If `α < ⊤`, then `Q` remains a key polynomial for `ordinaryAugmentation v Q α hQ hα`. -/
 theorem isKeyPolynomial_ordinaryAugmentation_of_lt_top {v : AddValuation K[X] (WithTop Γ)}
     {Q : K[X]} {α : WithTop Γ} (hQ : IsKeyPolynomial v Q) (hα : v Q < α) (hα_top : α < ⊤) :
     IsKeyPolynomial (ordinaryAugmentation v Q α hQ hα) Q :=
   ofQAdicWeight_isKeyPolynomial_of_lt_top (isQAdicWeight_of_isKeyPolynomial hQ hα) hα_top
     (fun _ hg _ ↦ hQ.val_ne_top_of_ne_zero hg) (fun _ _ ha hb ↦ hQ.val_modByMonic_eq ha hb)
+
 /-- Degree lower bound: if `v` and `μ` agree below `Q.degree` and `v Q < μ Q`, every key polynomial
 `P` of `μ` satisfies `Q.natDegree ≤ P.natDegree`. -/
 theorem natDegree_le_of_isKeyPolynomial_of_agree_lt {v μ : AddValuation K[X] (WithTop Γ)}
@@ -562,6 +600,7 @@ theorem natDegree_le_of_isKeyPolynomial_of_agree_lt {v μ : AddValuation K[X] (W
     rw [← hP.truncation_eq Q, truncation_congr hP.monic hP.natDegree_pos
       (fun p hp ↦ (hagree p (hp.trans hPQ)).symm) (hagree P hPQ).symm Q]
     exact truncation_le v hP.monic hP.natDegree_pos Q)
+
 /-- If `α < ⊤`, then `Q` is a minimal-degree key polynomial for `ordinaryAugmentation`. -/
 theorem isMinDegKeyPolynomial_ordinaryAugmentation_of_lt_top {v : AddValuation K[X] (WithTop Γ)}
     {Q : K[X]} {α : WithTop Γ} (hQ : IsKeyPolynomial v Q) (hα : v Q < α) (hα_top : α < ⊤) :
@@ -570,10 +609,12 @@ theorem isMinDegKeyPolynomial_ordinaryAugmentation_of_lt_top {v : AddValuation K
     natDegree_le_of_isKeyPolynomial_of_agree_lt
       (fun _ hg ↦ (ordinaryAugmentation_of_degree_lt v Q α hQ hα hg).symm)
       (by rwa [ordinaryAugmentation_self]) hP⟩
+
 private lemma degree_le_zero_of_lt_one_poly {p : K[X]} (hp : p.degree < 1) : p.degree ≤ 0 := by
   cases h : p.degree with
   | bot => exact bot_le
   | coe n => rw [h] at hp; obtain rfl : n = 0 := Nat.lt_one_iff.mp (WithBot.coe_lt_coe.mp hp); rfl
+
 /-- For `γ < ⊤`, `X - C b` is a key polynomial for `linearExtension v₀ b γ`. -/
 theorem isKeyPolynomial_linearExtension_of_lt_top (v₀ : AddValuation K (WithTop Γ))
     (b : K) {γ : WithTop Γ} (hγ : γ < ⊤) :
@@ -587,6 +628,7 @@ theorem isKeyPolynomial_linearExtension_of_lt_top (v₀ : AddValuation K (WithTo
       rw [Polynomial.degree_X_sub_C] at ha hc ⊢
       exact (Polynomial.degree_mul_le _ _).trans_lt ((add_le_add (degree_le_zero_of_lt_one_poly ha)
         (degree_le_zero_of_lt_one_poly hc)).trans_lt (by simp))), _root_.AddValuation.map_mul]
+
 /-- For `γ < ⊤`, `X - C b` is a minimal-degree key polynomial for `linearExtension v₀ b γ`. -/
 theorem isMinDegKeyPolynomial_linearExtension_of_lt_top (v₀ : AddValuation K (WithTop Γ))
     (b : K) {γ : WithTop Γ} (hγ : γ < ⊤) :
@@ -603,6 +645,7 @@ variable {ν μ : AddValuation K[X] (WithTop Γ)}
 
 /-- If `ν ≤ μ` on `K[X]`, their restrictions to constants `K` coincide automatically. -/
 theorem comap_C_eq_of_le (h : ν ≤ μ) : ν.comap C = μ.comap C := eq_of_le_of_field (comap_mono C h)
+
 /-- If `ν < μ` on `K[X]`, then `ν` is Krull (`ν.supp = ⊥`). -/
 theorem isKrull_of_lt (h : ν < μ) : ν.IsKrull := by_contra fun hkrull ↦
   h.ne (eq_of_le_of_not_isKrull hkrull h.le)
@@ -697,6 +740,7 @@ theorem ordinaryAugmentation_le_of_monic_min_natDegree_val_lt (hle : ν ≤ μ) 
   rw [ordinaryAugmentation_apply]
   exact (weightedMin_congr hQ.monic hQ.natDegree_pos hmin (μ Q) f).trans_le
     (weightedMin_le_val hQ.monic hQ.natDegree_pos μ f)
+
 /-- Whenever `ν < μ` on `K[X]`, there exists a key polynomial `Q` for `ν` with `ν Q < μ Q`. -/
 theorem exists_isKeyPolynomial_of_lt (h : ν < μ) :
     ∃ Q : K[X], IsKeyPolynomial ν Q ∧ ν Q < μ Q := by

@@ -58,11 +58,13 @@ open scoped Nat
 private lemma coeff_X_mul_derivative (R : ℚ[X]) (j : ℕ) :
     (X * R.derivative).coeff j = (j : ℚ) * R.coeff j := by
   cases j with | zero => simp | succ r => rw [coeff_X_mul, coeff_derivative]; push_cast; ring
+
 private lemma coeff_X_mul_derivative_derivative (R : ℚ[X]) (j : ℕ) :
     (X * R.derivative.derivative).coeff j = (j : ℚ) * (j + 1 : ℚ) * R.coeff (j + 1) := by
   cases j with
   | zero => simp
   | succ r => rw [coeff_X_mul, coeff_derivative, coeff_derivative]; push_cast; ring
+
 /-- Exact second-order polynomial ODE $X P''(X) - (2m + X) P'(X) + m P(X) = 0$ for
 $P = p_{m,m} \in \mathbb{Q}[X]$. -/
 theorem padeExpNum_diag_ode (m : ℕ) :
@@ -84,6 +86,7 @@ theorem padeExpNum_diag_ode (m : ℕ) :
     linear_combination hratio
   · rw [padeExpOmega_of_gt (Nat.lt_succ_self j)]; ring
   · rw [padeExpOmega_of_gt hgt, padeExpOmega_of_gt (Nat.lt_succ_of_lt hgt)]; ring
+
 /-- Companion second-order polynomial ODE $-X Q''(X) + (2m - X) Q'(X) + m Q(X) = 0$ for
 $Q = q_{m,m} = p_{m,m}(-X) \in \mathbb{Q}[X]$. -/
 theorem padeExpDenom_diag_ode (m : ℕ) :
@@ -99,39 +102,50 @@ theorem padeExpDenom_diag_ode (m : ℕ) :
   simp only [zero_comp, add_comp, sub_comp, mul_comp, C_comp, X_comp] at hcomp
   change -X * Q.derivative.derivative + (C (2 * m : ℚ) - X) * Q.derivative + C (m : ℚ) * Q = 0
   rw [hd2, hd1, hQP]; linear_combination hcomp
+
 /-- Diagonal exponential Padé modulus polynomial
 $M_m(X) = p_{m,m}(X)\,q_{m,m}(X) \in \mathbb{Q}[X]$. -/
 noncomputable def padeExpModulusPoly (m : ℕ) : ℚ[X] := padeExpNum m m * padeExpDenom m m
+
 theorem padeExpModulusPoly_def (m : ℕ) :
     padeExpModulusPoly m = padeExpNum m m * padeExpDenom m m := by rfl
+
 @[simp, grind =] theorem padeExpModulusPoly_zero : padeExpModulusPoly 0 = 1 := by
   have hp0 : padeExpNum 0 0 = 1 := by
     rw [padeExpNum_def, Finset.range_one, Finset.sum_singleton, padeExpOmega_zero, map_one,
       pow_zero, mul_one]
   rw [padeExpModulusPoly, hp0, padeExpDenom_zero_right, mul_one]
+
 @[simp, grind =] theorem eval_zero_padeExpModulusPoly (m : ℕ) :
     (padeExpModulusPoly m).eval 0 = 1 := by
   rw [padeExpModulusPoly, eval_mul, eval_zero_padeExpNum, eval_zero_padeExpDenom, mul_one]
+
 @[simp, grind =] theorem coeff_zero_padeExpModulusPoly (m : ℕ) :
     (padeExpModulusPoly m).coeff 0 = 1 := by
   rw [coeff_zero_eq_eval_zero, eval_zero_padeExpModulusPoly]
+
 /-- The modulus polynomial $M_m = p_{m,m}\,q_{m,m}$ is never zero. -/
 theorem padeExpModulusPoly_ne_zero (m : ℕ) : padeExpModulusPoly m ≠ 0 :=
   mul_ne_zero (padeExpNum_ne_zero m m) (padeExpDenom_ne_zero m m)
+
 @[simp] theorem degree_padeExpModulusPoly (m : ℕ) :
     (padeExpModulusPoly m).degree = (2 * m : ℕ) := by
   rw [padeExpModulusPoly, degree_mul, degree_padeExpNum, degree_padeExpDenom, two_mul, Nat.cast_add]
+
 @[simp, grind =] theorem natDegree_padeExpModulusPoly (m : ℕ) :
     (padeExpModulusPoly m).natDegree = 2 * m :=
   natDegree_eq_of_degree_eq_some (degree_padeExpModulusPoly m)
+
 /-- Reflection symmetry $M_m(-X) = M_m(X)$ of the diagonal Padé modulus polynomial. -/
 theorem padeExpModulusPoly_comp_neg_X (m : ℕ) :
     (padeExpModulusPoly m).comp (-X) = padeExpModulusPoly m := by
   rw [padeExpModulusPoly, mul_comp, padeExpNum_comp_neg_X, padeExpDenom_comp_neg_X, mul_comm]
+
 private lemma neg_X_pow_eq (j : ℕ) : (-X : ℚ[X]) ^ j = C ((-1 : ℚ) ^ j) * X ^ j := by
   induction j with
   | zero => simp
   | succ i ih => rw [pow_succ, pow_succ, ih, map_mul, map_neg, map_one]; ring
+
 private lemma coeff_comp_neg_X (R : ℚ[X]) (j : ℕ) :
     (R.comp (-X)).coeff j = (-1 : ℚ) ^ j * R.coeff j := by
   conv_lhs => rw [R.as_sum_range_C_mul_X_pow, sum_comp]
@@ -143,11 +157,13 @@ private lemma coeff_comp_neg_X (R : ℚ[X]) (j : ℕ) :
   simp_rw [hterm]; rw [Finset.sum_ite_eq]; split_ifs with hj
   · rfl
   · rw [coeff_eq_zero_of_natDegree_lt (by simp only [Finset.mem_range] at hj; omega), mul_zero]
+
 /-- All odd-degree coefficients of `Polynomial.padeExpModulusPoly` vanish. -/
 theorem coeff_odd_padeExpModulusPoly {m j : ℕ} (hj : Odd j) :
     (padeExpModulusPoly m).coeff j = 0 := by
   have heq := congrArg (fun R : ℚ[X] ↦ R.coeff j) (padeExpModulusPoly_comp_neg_X m)
   rw [coeff_comp_neg_X, hj.neg_one_pow] at heq; linarith
+
 @[simp, grind =] theorem coeff_two_mul_add_one_padeExpModulusPoly (m k : ℕ) :
     (padeExpModulusPoly m).coeff (2 * k + 1) = 0 :=
   coeff_odd_padeExpModulusPoly ⟨k, rfl⟩
@@ -196,6 +212,7 @@ theorem clausen_derivative_padeExpModulusPoly (m : ℕ) :
   linear_combination X * Q * dp - X * P * dq +
     ((2 * C (m : ℚ) - 1 + X) * Q + 3 * X * Q.derivative - 6 * C (m : ℚ) * Q) * hp2 -
     ((2 * C (m : ℚ) - 1 - X) * P + 3 * X * P.derivative - 6 * C (m : ℚ) * P) * hq2
+
 /-- One-step rational recurrence for the alternating even-degree coefficients of $M_m$: for
 $1 \le k \le m$, $4 k (2m - 2k + 1)(2m - k + 1)((-1)^k [X^{2k}] M_m)
   = 2(m - k + 1)((-1)^{k-1} [X^{2(k-1)}] M_m)$. -/
@@ -226,6 +243,7 @@ theorem coeff_two_mul_padeExpModulusPoly_recurrence {m k : ℕ} (hk1 : 1 ≤ k) 
   rw [Nat.cast_mul 2 (k - 1), Nat.cast_ofNat, Nat.cast_sub hk1, Nat.cast_one, h2k_cast,
     Nat.cast_mul, Nat.cast_ofNat] at hcl
   linear_combination -((-1 : ℚ) ^ (k - 1)) * hcl
+
 /-- Strict positivity $(-1)^k [X^{2k}] M_m(X) > 0$ for every $0 \le k \le m$. -/
 theorem neg_one_pow_mul_coeff_two_mul_padeExpModulusPoly_pos {m k : ℕ} (hk : k ≤ m) :
     0 < (-1 : ℚ) ^ k * (padeExpModulusPoly m).coeff (2 * k) := by
@@ -248,6 +266,7 @@ theorem neg_one_pow_mul_coeff_two_mul_padeExpModulusPoly_pos {m k : ℕ} (hk : k
 theorem coeff_two_mul_padeExpModulusPoly_of_gt {m k : ℕ} (hk : m < k) :
     (padeExpModulusPoly m).coeff (2 * k) = 0 :=
   coeff_eq_zero_of_natDegree_lt (by rw [natDegree_padeExpModulusPoly]; omega)
+
 /-- Nonnegativity $(-1)^k [X^{2k}] M_m(X) \ge 0$ for all $m, k \in \mathbb{N}$. -/
 theorem neg_one_pow_mul_coeff_two_mul_padeExpModulusPoly_nonneg (m k : ℕ) :
     0 ≤ (-1 : ℚ) ^ k * (padeExpModulusPoly m).coeff (2 * k) :=
@@ -261,6 +280,7 @@ private lemma star_aeval_rat_complex (R : ℚ[X]) (z : ℂ) :
   induction R using Polynomial.induction_on' with
   | add p q hp hq => simp [map_add, hp, hq]
   | monomial n a => simp [aeval_monomial]
+
 /-- Complex conjugation identity $q_{m,m}(iy) = \overline{p_{m,m}(iy)}$ for $m \in \mathbb{N}$,
 $y \in \mathbb{R}$. -/
 theorem aeval_I_mul_padeExpDenom_eq_star (m : ℕ) (y : ℝ) :
@@ -268,6 +288,7 @@ theorem aeval_I_mul_padeExpDenom_eq_star (m : ℕ) (y : ℝ) :
       star (aeval (Complex.I * (y : ℂ)) (padeExpNum m m)) := by
   rw [star_aeval_rat_complex, ← padeExpNum_comp_neg_X, aeval_comp, aeval_neg, aeval_X]
   simp [Complex.conj_I, Complex.conj_ofReal]
+
 /-- Equal modulus $|q_{m,m}(iy)| = |p_{m,m}(iy)|$ along the imaginary axis. -/
 theorem norm_aeval_I_mul_padeExpDenom (m : ℕ) (y : ℝ) :
     ‖aeval (Complex.I * (y : ℂ)) (padeExpDenom m m)‖ =
@@ -307,6 +328,7 @@ theorem norm_sq_aeval_I_mul_padeExpNum (m : ℕ) (y : ℝ) :
     Finset.sum_congr rfl fun j _ ↦ by rw [Algebra.smul_def, eq_ratCast]
   rw [hsmul, hsplit m, Complex.ofReal_sum]; refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [mul_pow, pow_mul, Complex.I_sq]; push_cast; ring
+
 /-- Unconditional lower bound $|p_{m,m}(iy)|^2 \ge 1$ for $m \in \mathbb{N}$, $y \in \mathbb{R}$. -/
 theorem one_le_norm_sq_aeval_I_mul_padeExpNum (m : ℕ) (y : ℝ) :
     1 ≤ ‖aeval (Complex.I * (y : ℂ)) (padeExpNum m m)‖ ^ 2 := by
@@ -319,21 +341,25 @@ theorem one_le_norm_sq_aeval_I_mul_padeExpNum (m : ℕ) (y : ℝ) :
       (by exact_mod_cast neg_one_pow_mul_coeff_two_mul_padeExpModulusPoly_nonneg m (k + 1))
       (by rw [pow_mul]; positivity)
   linarith
+
 /-- Unconditional norm lower bound $|p_{m,m}(iy)| \ge 1$ along the imaginary axis. -/
 theorem one_le_norm_aeval_I_mul_padeExpNum (m : ℕ) (y : ℝ) :
     1 ≤ ‖aeval (Complex.I * (y : ℂ)) (padeExpNum m m)‖ := by
   nlinarith [one_le_norm_sq_aeval_I_mul_padeExpNum m y,
     norm_nonneg (aeval (Complex.I * (y : ℂ)) (padeExpNum m m))]
+
 /-- Global nonvanishing $p_{m,m}(iy) \neq 0$ for all $m \in \mathbb{N}$ and $y \in \mathbb{R}$. -/
 theorem aeval_I_mul_padeExpNum_ne_zero (m : ℕ) (y : ℝ) :
     aeval (Complex.I * (y : ℂ)) (padeExpNum m m) ≠ 0 := fun h ↦ by
   have h1 := one_le_norm_aeval_I_mul_padeExpNum m y; rw [h, norm_zero] at h1; linarith
+
 /-- Global nonvanishing $q_{m,m}(iy) \neq 0$ for all $m \in \mathbb{N}$ and $y \in \mathbb{R}$. -/
 theorem aeval_I_mul_padeExpDenom_ne_zero (m : ℕ) (y : ℝ) :
     aeval (Complex.I * (y : ℂ)) (padeExpDenom m m) ≠ 0 := fun h ↦ by
   have hnorm := norm_aeval_I_mul_padeExpDenom m y
   rw [h, norm_zero, eq_comm, norm_eq_zero] at hnorm
   exact aeval_I_mul_padeExpNum_ne_zero m y hnorm
+
 /-- Exact unit modulus $|p_{m,m}(iy) / q_{m,m}(iy)| = 1$ for $y \in \mathbb{R}$. -/
 theorem norm_div_padeExpNum_padeExpDenom_I_mul (m : ℕ) (y : ℝ) :
     ‖aeval (Complex.I * (y : ℂ)) (padeExpNum m m) /
@@ -355,17 +381,21 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 theorem diagPadeExp_def (m : ℕ) (X : Matrix n n ℂ) :
     diagPadeExp m X = Polynomial.aeval X (padeExpNum m m) *
       (Polynomial.aeval X (padeExpDenom m m))⁻¹ := by rfl
+
 @[simp, grind =] theorem diagPadeExp_zero_left (X : Matrix n n ℂ) : diagPadeExp 0 X = 1 := by
   have hp0 : padeExpNum 0 0 = 1 := by
     rw [padeExpNum_def, Finset.range_one, Finset.sum_singleton,
       padeExpOmega_zero, map_one, pow_zero, mul_one]
   rw [diagPadeExp, hp0, padeExpDenom_zero_right, map_one, inv_one, mul_one]
+
 private lemma aeval_zero_rat_matrix (R : ℚ[X]) :
     Polynomial.aeval (0 : Matrix n n ℂ) R = algebraMap ℚ (Matrix n n ℂ) (R.eval 0) := by
   rw [Polynomial.aeval_def, Polynomial.eval₂_at_zero, ← Polynomial.coeff_zero_eq_eval_zero]
+
 @[simp, grind =] theorem diagPadeExp_zero (m : ℕ) : diagPadeExp m (0 : Matrix n n ℂ) = 1 := by
   rw [diagPadeExp, aeval_zero_rat_matrix, aeval_zero_rat_matrix, eval_zero_padeExpNum,
     eval_zero_padeExpDenom, map_one, inv_one, mul_one]
+
 private lemma aeval_diagonal_rat_matrix (R : ℚ[X]) (d : n → ℂ) :
     Polynomial.aeval (diagonal d) R = diagonal (fun i ↦ Polynomial.aeval (d i) R) := by
   let φ : (n → ℂ) →ₐ[ℚ] Matrix n n ℂ :=
@@ -375,6 +405,7 @@ private lemma aeval_diagonal_rat_matrix (R : ℚ[X]) (d : n → ℂ) :
   have hpi : ∀ i, (Polynomial.aeval d R) i = Polynomial.aeval (d i) R := fun i ↦
     (Polynomial.aeval_algHom_apply (Pi.evalAlgHom ℚ (fun _ : n ↦ ℂ) i) d R).symm
   simpa [φ, funext hpi] using Polynomial.aeval_algHom_apply φ d R
+
 /-- Evaluation of `Matrix.diagPadeExp` on a diagonal matrix with nonvanishing scalar Padé
 denominators. -/
 theorem diagPadeExp_diagonal (m : ℕ) (d : n → ℂ)
@@ -392,6 +423,7 @@ theorem diagPadeExp_diagonal (m : ℕ) (d : n → ℂ)
   rw [diagPadeExp, aeval_diagonal_rat_matrix, aeval_diagonal_rat_matrix, hinv,
     diagonal_mul_diagonal]
   exact congrArg diagonal (funext fun i ↦ (div_eq_mul_inv _ _).symm)
+
 private lemma aeval_units_conj_rat_matrix (U : (Matrix n n ℂ)ˣ) (X : Matrix n n ℂ) (R : ℚ[X]) :
     Polynomial.aeval ((U : Matrix n n ℂ) * X * (↑(U⁻¹) : Matrix n n ℂ)) R =
       (U : Matrix n n ℂ) * Polynomial.aeval X R * (↑(U⁻¹) : Matrix n n ℂ) := by
@@ -402,6 +434,7 @@ private lemma aeval_units_conj_rat_matrix (U : (Matrix n n ℂ)ˣ) (X : Matrix n
       commutes' := fun q ↦ by
         rw [Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, mul_one, Units.mul_inv] }
   exact Polynomial.aeval_algHom_apply ψ X R
+
 private lemma inv_units_conj_matrix (U : (Matrix n n ℂ)ˣ) (B : Matrix n n ℂ) :
     ((U : Matrix n n ℂ) * B * (↑(U⁻¹) : Matrix n n ℂ))⁻¹ =
       (U : Matrix n n ℂ) * B⁻¹ * (↑(U⁻¹) : Matrix n n ℂ) := by
@@ -419,6 +452,7 @@ private lemma inv_units_conj_matrix (U : (Matrix n n ℂ)ˣ) (B : Matrix n n ℂ
           _ = B := by simp [mul_assoc]⟩
     rw [nonsing_inv_apply_not_isUnit _ (mt (isUnit_iff_isUnit_det _).mpr hUB),
       nonsing_inv_apply_not_isUnit _ (mt (isUnit_iff_isUnit_det B).mpr hB), mul_zero, zero_mul]
+
 /-- Similarity equivariance $R_{m,m}(U X U^{-1}) = U R_{m,m}(X) U^{-1}$ for any matrix unit $U$. -/
 theorem diagPadeExp_units_conj (m : ℕ) (U : (Matrix n n ℂ)ˣ) (X : Matrix n n ℂ) :
     diagPadeExp m ((U : Matrix n n ℂ) * X * (↑(U⁻¹) : Matrix n n ℂ)) =
@@ -436,6 +470,7 @@ private lemma spectral_smul_eq (hA : A.IsHermitian) (c : ℂ) :
       (↑(Unitary.toUnits hA.eigenvectorUnitary)⁻¹ : Matrix n n ℂ) := by
   conv_lhs => rw [hA.spectral_theorem]
   rw [Unitary.conjStarAlgAut_apply, ← smul_mul_assoc, ← mul_smul_comm, ← diagonal_smul]; rfl
+
 /-- Conjugate-transpose symmetry $p_{m,m}(-iA)^{\mathsf{H}} = p_{m,m}(iA)$ for Hermitian $A$. -/
 theorem conjTranspose_aeval_neg_I_smul_padeExpNum (hA : A.IsHermitian) (m : ℕ) :
     (Polynomial.aeval ((-Complex.I) • A) (padeExpNum m m))ᴴ =
@@ -452,6 +487,7 @@ theorem conjTranspose_aeval_neg_I_smul_padeExpNum (hA : A.IsHermitian) (m : ℕ)
     Polynomial.aeval_X, Polynomial.aeval_X, Algebra.algebraMap_eq_smul_one, conjTranspose_mul,
     conjTranspose_smul, conjTranspose_one, hpow j, star_trivial, mul_smul_comm, mul_one,
     smul_mul_assoc, one_mul]
+
 /-- Reflection identity $q_{m,m}(-iA) = p_{m,m}(iA)$ for a Hermitian matrix $A$. -/
 theorem aeval_neg_I_smul_padeExpDenom_eq (hA : A.IsHermitian) (m : ℕ) :
     Polynomial.aeval ((-Complex.I) • A) (padeExpDenom m m) =
@@ -462,6 +498,7 @@ theorem aeval_neg_I_smul_padeExpDenom_eq (hA : A.IsHermitian) (m : ℕ) :
   congr 2; refine congrArg diagonal (funext fun i ↦ ?_)
   rw [← padeExpNum_comp_neg_X, Polynomial.aeval_comp, Polynomial.aeval_neg,
     Polynomial.aeval_X, neg_mul, neg_neg]
+
 /-- Unconditional invertibility of $p_{m,m}(iA)$ for Hermitian $A$ and $m \in \mathbb{N}$. -/
 theorem isUnit_aeval_padeExpNum_I_smul (hA : A.IsHermitian) (m : ℕ) :
     IsUnit (Polynomial.aeval (Complex.I • A) (padeExpNum m m)) := by
@@ -475,16 +512,19 @@ theorem isUnit_aeval_padeExpNum_I_smul (hA : A.IsHermitian) (m : ℕ) :
       mul_inv_cancel₀ (Polynomial.aeval_I_mul_padeExpNum_ne_zero m (hA.eigenvalues i)))
   exact ((Unitary.toUnits hA.eigenvectorUnitary).isUnit.mul hd).mul
     (Unitary.toUnits hA.eigenvectorUnitary)⁻¹.isUnit
+
 /-- Unconditional invertibility of $q_{m,m}(-iA)$ for Hermitian $A$ and $m \in \mathbb{N}$. -/
 theorem isUnit_aeval_padeExpDenom_neg_I_smul (hA : A.IsHermitian) (m : ℕ) :
     IsUnit (Polynomial.aeval ((-Complex.I) • A) (padeExpDenom m m)) := by
   rw [hA.aeval_neg_I_smul_padeExpDenom_eq m]; exact hA.isUnit_aeval_padeExpNum_I_smul m
+
 /-- Symmetric factored form $R_{m,m}(-iA) = p_{m,m}(-iA)\,p_{m,m}(iA)^{-1}$ for Hermitian $A$. -/
 theorem diagPadeExp_neg_I_smul_eq (hA : A.IsHermitian) (m : ℕ) :
     Matrix.diagPadeExp m ((-Complex.I) • A) =
       Polynomial.aeval ((-Complex.I) • A) (padeExpNum m m) *
         (Polynomial.aeval (Complex.I • A) (padeExpNum m m))⁻¹ := by
   rw [Matrix.diagPadeExp_def, hA.aeval_neg_I_smul_padeExpDenom_eq m]
+
 private lemma diagPadeExp_neg_I_smul_spectral (hA : A.IsHermitian) (m : ℕ) :
     Matrix.diagPadeExp m ((-Complex.I) • A) =
       (hA.eigenvectorUnitary : Matrix n n ℂ) *
@@ -497,6 +537,7 @@ private lemma diagPadeExp_neg_I_smul_spectral (hA : A.IsHermitian) (m : ℕ) :
     simpa [neg_mul] using Polynomial.aeval_I_mul_padeExpDenom_ne_zero m (-hA.eigenvalues i)
   rw [spectral_smul_eq hA (-Complex.I), Matrix.diagPadeExp_units_conj,
     Matrix.diagPadeExp_diagonal m _ hd]; rfl
+
 /-- Unconditional unitarity: for every Hermitian matrix $A \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$
 and $m \in \mathbb{N}$, $R_{m,m}(-iA)$ belongs to `Matrix.unitaryGroup n ℂ`. -/
 theorem diagPadeExp_neg_I_smul_mem_unitaryGroup (hA : A.IsHermitian) (m : ℕ) :
@@ -514,12 +555,14 @@ theorem diagPadeExp_neg_I_smul_mem_unitaryGroup (hA : A.IsHermitian) (m : ℕ) :
     rw [Pi.star_apply, RCLike.star_def, Complex.mul_conj', hw_norm i]; norm_num
   exact Submonoid.mul_mem _ (Submonoid.mul_mem _ hA.eigenvectorUnitary.prop hdiag)
     (star hA.eigenvectorUnitary).prop
+
 open scoped Matrix.Norms.L2Operator in
 /-- Euclidean $\ell^2$ operator norm identity $\|R_{m,m}(-iA)\|_2 = 1$ for Hermitian $A$ over a
 nonempty finite index type $n$. -/
 theorem l2_opNorm_diagPadeExp_neg_I_smul [Nonempty n] (hA : A.IsHermitian) (m : ℕ) :
     ‖Matrix.diagPadeExp m ((-Complex.I) • A)‖ = 1 :=
   CStarRing.norm_of_mem_unitary (hA.diagPadeExp_neg_I_smul_mem_unitaryGroup m)
+
 open scoped Matrix.Norms.L2Operator in
 /-- Exact spectral reduction of the Euclidean $\ell^2$ operator-norm error between $R_{m,m}(-iA)$
 and $\exp(-iA)$ for Hermitian $A$. -/
@@ -569,6 +612,7 @@ theorem padeExp_one_zero_eval_eq (X : Matrix (Fin 2) (Fin 2) ℂ) :
       padeExpOmega_one]; norm_num
   rw [hp, padeExpDenom_zero_right, map_add, map_one, Polynomial.aeval_X, inv_one,
     mul_one]
+
 /-- Concrete `Fin 2` sharpness witness: for the Hermitian matrix $A = I_2$ (`Matrix.of`), the
 $[1/0]$ Padé evaluation $I_2 + (-i) A$ is not in `Matrix.unitaryGroup (Fin 2) ℂ`. -/
 theorem not_mem_unitaryGroup_one_add_neg_I_smul_one :
@@ -582,6 +626,7 @@ theorem not_mem_unitaryGroup_one_add_neg_I_smul_one :
     Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
     RCLike.star_def, star_neg, Complex.conj_I] at h00
   have hre := congrArg Complex.re h00; norm_num at hre
+
 /-- Existence of a $2 \times 2$ Hermitian matrix whose $[1/0]$ non-diagonal Padé evaluation fails
 to be unitary. -/
 theorem exists_isHermitian_padeExp_one_zero_not_mem_unitaryGroup :
@@ -607,10 +652,12 @@ of $p_{m,m}(z)/q_{m,m}(z) - e^z$ at $z = 0$. -/
 noncomputable def padeExpErrorCoeff (m k : ℕ) : ℚ :=
   (∑ j ∈ Finset.range (min m k + 1), padeExpOmega m m j * padeExpRecipCoeff m m (k - j)) -
     (k ! : ℚ)⁻¹
+
 theorem padeExpErrorCoeff_def (m k : ℕ) :
     padeExpErrorCoeff m k =
       (∑ j ∈ Finset.range (min m k + 1), padeExpOmega m m j * padeExpRecipCoeff m m (k - j)) -
         (k ! : ℚ)⁻¹ := by rfl
+
 private lemma coeff_poly_mul_padeExpRecipSeries (P : ℚ[X]) (m n : ℕ) :
     PowerSeries.coeff n ((P : PowerSeries ℚ) * padeExpRecipSeries m m) =
       ∑ j ∈ Finset.range (min P.natDegree n + 1), P.coeff j * padeExpRecipCoeff m m (n - j) := by
@@ -621,6 +668,7 @@ private lemma coeff_poly_mul_padeExpRecipSeries (P : ℚ[X]) (m n : ℕ) :
   refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ (min_le_right _ _)))
     fun j hj hnot ↦ ?_
   rw [Finset.mem_range] at hj hnot; rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
+
 /-- Identification of `Polynomial.padeExpErrorCoeff` with the $k$-th formal power-series
 coefficient of $p_{m,m}(X)\,q_{m,m}(X)^{-1} - e^X$ in `PowerSeries ℚ`. -/
 theorem coeff_padeExpNum_mul_padeExpRecipSeries_sub_exp (m k : ℕ) :
@@ -629,6 +677,7 @@ theorem coeff_padeExpNum_mul_padeExpRecipSeries_sub_exp (m k : ℕ) :
   rw [map_sub, coeff_poly_mul_padeExpRecipSeries, natDegree_padeExpNum, PowerSeries.coeff_exp,
     Algebra.algebraMap_self, RingHom.id_apply, one_div, padeExpErrorCoeff]
   simp_rw [coeff_padeExpNum]
+
 /-- Order-$2m$ vanishing of diagonal Padé error coefficients: $e_{m,k} = 0$ for all $k \le 2m$. -/
 @[simp, grind =] theorem padeExpErrorCoeff_of_le {m k : ℕ} (hk : k ≤ 2 * m) :
     padeExpErrorCoeff m k = 0 := by
@@ -640,6 +689,7 @@ theorem coeff_padeExpNum_mul_padeExpRecipSeries_sub_exp (m k : ℕ) :
   rw [hfac, map_neg, PowerSeries.coeff_mul, Finset.sum_eq_zero fun p hp ↦ by
     rw [coeff_padeExpDenom_mul_exp_sub_padeExpNum m m p.2
       (by have := Finset.mem_antidiagonal.mp hp; omega), mul_zero], neg_zero]
+
 private lemma hasSum_aeval_mul_series (P : ℚ[X]) {c : ℕ → ℂ} {z S : ℂ}
     (hs : HasSum (fun n : ℕ ↦ c n * z ^ n) S) :
     HasSum (fun n : ℕ ↦ (∑ j ∈ Finset.range (min P.natDegree n + 1),
@@ -661,6 +711,7 @@ private lemma hasSum_aeval_mul_series (P : ℚ[X]) {c : ℕ → ℂ} {z S : ℂ}
   rw [← Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ (min_le_left P.natDegree n)))
     fun j hj hnot ↦ by rw [Finset.mem_range] at hj hnot; exact ite_eq_right (by omega)]
   exact Finset.sum_congr rfl fun j hj ↦ (ite_eq_left (by rw [Finset.mem_range] at hj; omega)).symm
+
 private lemma aeval_mul_hasSum_padeExpRecipCoeff {m : ℕ} {z S : ℂ}
     (hs : HasSum (fun n : ℕ ↦ (padeExpRecipCoeff m m n : ℂ) * z ^ n) S) :
     aeval z (padeExpDenom m m) * S = 1 := by
@@ -675,11 +726,13 @@ private lemma aeval_mul_hasSum_padeExpRecipCoeff {m : ℕ} {z S : ℂ}
   have hone : HasSum (fun n : ℕ ↦ (if n = 0 then (1 : ℂ) else 0) * z ^ n) 1 :=
     (hasSum_ite_eq 0 (1 : ℂ)).congr_fun fun n ↦ by split_ifs with hn <;> simp [hn]
   exact (hprod.congr_fun fun n ↦ by rw [hcoeff n]).unique hone
+
 private lemma summable_padeExpRecipCoeff_complex {m : ℕ} {z : ℂ}
     (hsum : Summable (fun n : ℕ ↦ |(padeExpRecipCoeff m m n : ℝ)| * ‖z‖ ^ n)) :
     Summable (fun n : ℕ ↦ (padeExpRecipCoeff m m n : ℂ) * z ^ n) :=
   Summable.of_norm <| hsum.congr fun n ↦ by
     rw [norm_mul, norm_pow, ← Complex.ofReal_ratCast, Complex.norm_real, Real.norm_eq_abs]
+
 /-- Analytic nonvanishing: wherever $\sum_{n=0}^\infty |c_n(m, m)|\,|z|^n$ converges,
 $q_{m,m}(z) \neq 0$. -/
 theorem aeval_padeExpDenom_ne_zero_of_summable_padeExpRecipCoeff {m : ℕ} {z : ℂ}
@@ -687,6 +740,7 @@ theorem aeval_padeExpDenom_ne_zero_of_summable_padeExpRecipCoeff {m : ℕ} {z : 
     aeval z (padeExpDenom m m) ≠ 0 :=
   left_ne_zero_of_mul_eq_one
     (aeval_mul_hasSum_padeExpRecipCoeff (summable_padeExpRecipCoeff_complex hsum).hasSum)
+
 /-- Analytic reciprocal series identity: wherever $\sum_{n=0}^\infty |c_n(m, m)|\,|z|^n$
 converges, $\sum_{n=0}^\infty c_n(m, m)\,z^n = q_{m,m}(z)^{-1}$. -/
 theorem hasSum_padeExpRecipCoeff_inv_aeval {m : ℕ} {z : ℂ}
@@ -701,6 +755,7 @@ theorem hasSum_padeExpRecipCoeff_inv_aeval {m : ℕ} {z : ℂ}
     rw [← one_mul (∑' n : ℕ, (padeExpRecipCoeff m m n : ℂ) * z ^ n),
       ← inv_mul_cancel₀ hne, mul_assoc, hmul, mul_one]
   rwa [← heq]
+
 /-- Analytic Padé error series: wherever $\sum_{n=0}^\infty |c_n(m, m)|\,|z|^n$ converges,
 $\sum_{k=0}^\infty e_{m,2m+1+k}\,z^{2m+1+k} = p_{m,m}(z) / q_{m,m}(z) - e^z$. -/
 theorem hasSum_padeExpErrorCoeff_div_sub_exp {m : ℕ} {z : ℂ}
@@ -721,6 +776,7 @@ theorem hasSum_padeExpErrorCoeff_div_sub_exp {m : ℕ} {z : ℂ}
     rw [padeExpErrorCoeff_of_le (by rw [Finset.mem_range] at hk; omega), Rat.cast_zero, zero_mul],
     sub_zero] at hshift
   exact hshift.congr_fun fun k ↦ by rw [Nat.add_comm]
+
 /-- Fixed-point formal power series identity
 $q_{m,m}(X)^{-1} = W(X) + (1 - W(X)\,q_{m,m}(X))\,q_{m,m}(X)^{-1}$ in `PowerSeries ℚ`. -/
 theorem padeExpRecipSeries_eq_add_one_sub_mul (m : ℕ) (W : ℚ[X]) :
@@ -729,6 +785,7 @@ theorem padeExpRecipSeries_eq_add_one_sub_mul (m : ℕ) (W : ℚ[X]) :
         ((1 - W * padeExpDenom m m : ℚ[X]) : PowerSeries ℚ) * padeExpRecipSeries m m := by
   rw [Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_mul]
   linear_combination (W : PowerSeries ℚ) * padeExpDenom_mul_padeExpRecipSeries m m
+
 private lemma padeExpRecipCoeff_eq_add_sum_approx_inv {m : ℕ} {W : ℚ[X]} (hW : W.coeff 0 = 1)
     (n : ℕ) :
     let B : ℚ[X] := 1 - W * padeExpDenom m m
@@ -805,6 +862,7 @@ theorem abs_padeExpRecipCoeff_mul_pow_le_of_approx_inv {m : ℕ} {W : ℚ[X]} (h
           exact Finset.sum_le_sum_of_subset_of_nonneg
             (Finset.Icc_subset_Icc_right (min_le_left _ _)) fun _ _ _ ↦ by positivity
       _ ≤ CW := (add_le_add le_rfl (mul_le_mul_of_nonneg_right hB hCW_nonneg)).trans_eq hCW_eq
+
 /-- Certified summability of $\sum_{n=0}^\infty |c_n(m, m)|\,|z|^n$ on $|z| < R$ from an
 approximate-inverse polynomial $W \in \mathbb{Q}[X]$. -/
 theorem summable_padeExpRecipCoeff_of_approx_inv {m : ℕ} {W : ℚ[X]} (hW : W.coeff 0 = 1)
@@ -820,6 +878,7 @@ theorem summable_padeExpRecipCoeff_of_approx_inv {m : ℕ} {W : ℚ[X]} (hW : W.
     rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero n hR.ne')], ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (abs_padeExpRecipCoeff_mul_pow_le_of_approx_inv hW hR hρ hB n)
     (pow_nonneg (div_nonneg (norm_nonneg z) hR.le) n)
+
 private lemma abs_padeExpErrorCoeff_mul_pow_le_of_approx_inv {m : ℕ} {W : ℚ[X]}
     (hW : W.coeff 0 = 1) {R ρ : ℝ} (hR : 0 < R) (hρ : ρ < 1)
     (hB : ∑ j ∈ Finset.Icc 1 (1 - W * padeExpDenom m m).natDegree,
@@ -862,6 +921,7 @@ private lemma abs_padeExpErrorCoeff_mul_pow_le_of_approx_inv {m : ℕ} {W : ℚ[
           (Finset.range_mono (Nat.succ_le_succ (min_le_left m s))) fun j _ _ ↦ by
             have hω : 0 ≤ (padeExpOmega m m j : ℝ) := by exact_mod_cast padeExpOmega_nonneg m m j
             positivity
+
 /-- Explicit rational-plus-tail Padé error bound on $\|z\| \le \theta < R$ at order $N$. -/
 theorem norm_div_padeExp_sub_exp_le_of_approx_inv {m : ℕ} {W : ℚ[X]} (hW : W.coeff 0 = 1)
     {R ρ θ : ℝ} (hR : 0 < R) (hρ : ρ < 1)
@@ -931,6 +991,7 @@ theorem norm_div_padeExp_sub_exp_le_of_approx_inv {m : ℕ} {W : ℚ[X]} (hW : W
       (∑ k ∈ Finset.range N, |(padeExpErrorCoeff m (2 * m + 1 + k) : ℝ)| * θ ^ (2 * m + 1 + k)) +
       CW * PR * ((θ / R) ^ M / (1 - θ / R)) + (θ ^ M / (M ! : ℝ)) * Real.exp θ := by linarith
   exact hcomb
+
 /-- Concrete non-vacuity check for `Polynomial.abs_padeExpRecipCoeff_mul_pow_le_of_approx_inv` at
 $m = 1$, $W = 1$, $R = 1$, $\rho = 1 / 2$, certifying $|c_n(1, 1)| \le 2$. -/
 theorem abs_padeExpRecipCoeff_one_one_le_two (n : ℕ) : |(padeExpRecipCoeff 1 1 n : ℝ)| ≤ 2 := by

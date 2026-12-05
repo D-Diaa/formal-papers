@@ -994,30 +994,40 @@ end KoksmaHlawka
 section SmoothFinTwo
 
 private lemma mem0_Icc01 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+
 private lemma mem1_Icc01 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+
 private lemma Icc01_sub {a b : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1) :
     Set.Icc a b ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc ha.1 hb.2
+
 private lemma fin2_nonempty_subsets :
     (Finset.univ : Finset (Finset (Fin 2))).filter Finset.Nonempty =
       {{0}, {1}, (Finset.univ : Finset (Fin 2))} := by decide
+
 private lemma vec2_mem_closedUnitCube {a b : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1)
     (hb : b ∈ Set.Icc (0 : ℝ) 1) : ![a, b] ∈ closedUnitCube 2 :=
   mem_closedUnitCube_iff.mpr fun i ↦ by fin_cases i; exacts [ha, hb]
+
 private lemma eq_vec2 (x : Fin 2 → ℝ) : x = ![x 0, x 1] := by ext i; fin_cases i <;> rfl
+
 private lemma update_vec2_zero (a b t : ℝ) :
     Function.update (![a, b] : Fin 2 → ℝ) 0 t = ![t, b] := by ext i; fin_cases i <;> simp
+
 private lemma update_vec2_one (a b t : ℝ) :
     Function.update (![a, b] : Fin 2 → ℝ) 1 t = ![a, t] := by ext i; fin_cases i <;> simp
+
 private lemma continuousOn_vec2_left {g : (Fin 2 → ℝ) → ℝ}
     (hg : ContinuousOn g (closedUnitCube 2)) {b : ℝ} (hb : b ∈ Set.Icc (0 : ℝ) 1) :
     ContinuousOn (fun t ↦ g ![t, b]) (Set.Icc (0 : ℝ) 1) :=
   hg.comp (continuous_pi fun i ↦ by fin_cases i <;> simpa using (by fun_prop)).continuousOn
     fun _ ht ↦ vec2_mem_closedUnitCube ht hb
+
 private lemma continuousOn_vec2_right {g : (Fin 2 → ℝ) → ℝ}
     (hg : ContinuousOn g (closedUnitCube 2)) {a : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1) :
     ContinuousOn (fun t ↦ g ![a, t]) (Set.Icc (0 : ℝ) 1) :=
   hg.comp (continuous_pi fun i ↦ by fin_cases i <;> simpa using (by fun_prop)).continuousOn
     fun _ ht ↦ vec2_mem_closedUnitCube ha ht
+
 private lemma integral_eq_sub_of_hasDerivWithinAt_Icc_sub {a b : ℝ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1) (hab : a ≤ b) (φ φ' : ℝ → ℝ)
     (hd : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivWithinAt φ (φ' t) (Set.Icc (0 : ℝ) 1) t)
@@ -1027,6 +1037,7 @@ private lemma integral_eq_sub_of_hasDerivWithinAt_Icc_sub {a b : ℝ}
     (fun t ht ↦ have ht01 : t ∈ Set.Ioo (0 : ℝ) 1 := ⟨ha.1.trans_lt ht.1, ht.2.trans_le hb.2⟩
       (hd t (Set.Ioo_subset_Icc_self ht01)).hasDerivAt (Icc_mem_nhds ht01.1 ht01.2))
     (hcont.mono (by rw [Set.uIcc_of_le hab]; exact Icc01_sub ha hb)).intervalIntegrable
+
 private lemma sub_eq_integral_f1 {f f1 : (Fin 2 → ℝ) → ℝ}
     (hf1_cont : ContinuousOn f1 (closedUnitCube 2))
     (hf1 : ∀ x ∈ closedUnitCube 2,
@@ -1036,6 +1047,7 @@ private lemma sub_eq_integral_f1 {f f1 : (Fin 2 → ℝ) → ℝ}
   (integral_eq_sub_of_hasDerivWithinAt_Icc_sub ha hb hab (fun t ↦ f ![t, y]) (fun t ↦ f1 ![t, y])
     (fun t ht ↦ by simpa [update_vec2_zero] using hf1 ![t, y] (vec2_mem_closedUnitCube ht hy))
     (continuousOn_vec2_left hf1_cont hy)).symm
+
 private lemma sub_eq_integral_f2 {f f2 : (Fin 2 → ℝ) → ℝ}
     (hf2_cont : ContinuousOn f2 (closedUnitCube 2))
     (hf2 : ∀ x ∈ closedUnitCube 2,

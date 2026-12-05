@@ -656,50 +656,70 @@ namespace TorsionTriangular
 
 /-- Zero `(0, 0, 0)` on `Algebra.TorsionTriangular`. -/
 instance instZero : Zero TorsionTriangular := ⟨⟨0, 0, 0⟩⟩
+
 /-- Identity `(1, 1, 0)` on `Algebra.TorsionTriangular`. -/
 instance instOne : One TorsionTriangular := ⟨⟨1, 1, 0⟩⟩
+
 /-- Coordinatewise addition on `Algebra.TorsionTriangular`. -/
 instance instAdd : Add TorsionTriangular :=
   ⟨fun a b ↦ ⟨a.fst + b.fst, a.snd + b.snd, a.trd + b.trd⟩⟩
+
 /-- Coordinatewise negation on `Algebra.TorsionTriangular`. -/
 instance instNeg : Neg TorsionTriangular := ⟨fun a ↦ ⟨-a.fst, -a.snd, -a.trd⟩⟩
+
 /-- Coordinatewise subtraction on `Algebra.TorsionTriangular`. -/
 instance instSub : Sub TorsionTriangular :=
   ⟨fun a b ↦ ⟨a.fst - b.fst, a.snd - b.snd, a.trd - b.trd⟩⟩
+
 /-- Coordinatewise `ℕ`-scalar action on `Algebra.TorsionTriangular`. -/
 instance instSMulNat : SMul ℕ TorsionTriangular := ⟨fun n a ↦ ⟨n • a.fst, n • a.snd, n • a.trd⟩⟩
+
 /-- Coordinatewise `ℤ`-scalar action on `Algebra.TorsionTriangular`. -/
 instance instSMulInt : SMul ℤ TorsionTriangular := ⟨fun r a ↦ ⟨r • a.fst, r • a.snd, r • a.trd⟩⟩
+
 /-- Triangular multiplication on `Algebra.TorsionTriangular`. -/
 instance instMul : Mul TorsionTriangular :=
   ⟨fun a b ↦ ⟨a.fst * b.fst, a.snd * b.snd, dualLeftAct a.fst b.trd + b.snd • a.trd⟩⟩
+
 /-- Natural-number cast `n ↦ (n, n, 0)` on `Algebra.TorsionTriangular`. -/
 instance instNatCast : NatCast TorsionTriangular := ⟨fun n ↦ ⟨n, n, 0⟩⟩
+
 /-- Integer cast `r ↦ (r, r, 0)` on `Algebra.TorsionTriangular`. -/
 instance instIntCast : IntCast TorsionTriangular := ⟨fun r ↦ ⟨r, r, 0⟩⟩
 
 /-- Upper-left coordinate of `0 : TorsionTriangular`. -/
 @[simp, grind =] theorem zero_fst : (0 : TorsionTriangular).fst = 0 := by rfl
+
 /-- Lower-right coordinate of `0 : TorsionTriangular`. -/
 @[simp, grind =] theorem zero_snd : (0 : TorsionTriangular).snd = 0 := by rfl
+
 /-- Bimodule coordinate of `0 : TorsionTriangular`. -/
 @[simp, grind =] theorem zero_trd : (0 : TorsionTriangular).trd = 0 := by rfl
+
 /-- Upper-left coordinate of `1 : TorsionTriangular`. -/
 @[simp, grind =] theorem one_fst : (1 : TorsionTriangular).fst = 1 := by rfl
+
 /-- Lower-right coordinate of `1 : TorsionTriangular`. -/
 @[simp, grind =] theorem one_snd : (1 : TorsionTriangular).snd = 1 := by rfl
+
 /-- Bimodule coordinate of `1 : TorsionTriangular`. -/
 @[simp, grind =] theorem one_trd : (1 : TorsionTriangular).trd = 0 := by rfl
+
 /-- Upper-left coordinate of `a + b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem add_fst (a b : TorsionTriangular) : (a + b).fst = a.fst + b.fst := by rfl
+
 /-- Lower-right coordinate of `a + b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem add_snd (a b : TorsionTriangular) : (a + b).snd = a.snd + b.snd := by rfl
+
 /-- Bimodule coordinate of `a + b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem add_trd (a b : TorsionTriangular) : (a + b).trd = a.trd + b.trd := by rfl
+
 /-- Upper-left coordinate of `a * b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem mul_fst (a b : TorsionTriangular) : (a * b).fst = a.fst * b.fst := by rfl
+
 /-- Lower-right coordinate of `a * b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem mul_snd (a b : TorsionTriangular) : (a * b).snd = a.snd * b.snd := by rfl
+
 /-- Bimodule coordinate of `a * b` in `TorsionTriangular`. -/
 @[simp, grind =] theorem mul_trd (a b : TorsionTriangular) :
     (a * b).trd = dualLeftAct a.fst b.trd + b.snd • a.trd := by rfl
@@ -747,16 +767,22 @@ instance instRing : Ring TorsionTriangular where
 
 /-- Upper-left coordinate of the integer cast `(r : TorsionTriangular)`. -/
 @[simp, grind =] theorem intCast_fst (r : ℤ) : (r : TorsionTriangular).fst = r := by rfl
+
 /-- Lower-right coordinate of the integer cast `(r : TorsionTriangular)`. -/
 @[simp, grind =] theorem intCast_snd (r : ℤ) : (r : TorsionTriangular).snd = r := by rfl
+
 /-- Bimodule coordinate of the integer cast `(r : TorsionTriangular)`. -/
 @[simp, grind =] theorem intCast_trd (r : ℤ) : (r : TorsionTriangular).trd = 0 := by rfl
+
 /-- Upper-left coordinate of `r • a` in `TorsionTriangular` for `r : ℤ`. -/
 @[grind =] theorem smul_int_fst (r : ℤ) (a : TorsionTriangular) : (r • a).fst = r • a.fst := by rfl
+
 /-- Lower-right coordinate of `r • a` in `TorsionTriangular` for `r : ℤ`. -/
 @[grind =] theorem smul_int_snd (r : ℤ) (a : TorsionTriangular) : (r • a).snd = r • a.snd := by rfl
+
 /-- Bimodule coordinate of `r • a` in `TorsionTriangular` for `r : ℤ`. -/
 @[grind =] theorem smul_int_trd (r : ℤ) (a : TorsionTriangular) : (r • a).trd = r • a.trd := by rfl
+
 /-- Explicit coordinate formula for `algebraMap ℤ TorsionTriangular r`. -/
 @[grind =] theorem algebraMap_int_apply (r : ℤ) :
     algebraMap ℤ TorsionTriangular r = ⟨algebraMap ℤ (DualNumber ℤ) r, r, 0⟩ := by rfl
@@ -764,6 +790,7 @@ instance instRing : Ring TorsionTriangular where
 /-- `Algebra.TorsionTriangular` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial TorsionTriangular :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg snd h)⟩⟩
+
 /-- `ℤ` acts faithfully on `Algebra.TorsionTriangular`. -/
 instance instFaithfulSMulInt : FaithfulSMul ℤ TorsionTriangular :=
   (faithfulSMul_iff_algebraMap_injective ℤ TorsionTriangular).mpr fun _ _ h ↦ congrArg snd h
@@ -969,9 +996,11 @@ private noncomputable def ratTensorAlgEquiv :
 /-- Commutative `Ring` structure on `ℚ ⊗[ℤ] Algebra.TorsionTriangular`. -/
 scoped instance instCommRingRatTensor : CommRing (ℚ ⊗[ℤ] TorsionTriangular) where
   mul_comm x y := by exact ratTensorAlgEquiv.injective (by rw [map_mul, map_mul, mul_comm])
+
 /-- `ℚ ⊗[ℤ] Algebra.TorsionTriangular` is free over `ℚ`. -/
 scoped instance instModuleFreeRatTensor : Module.Free ℚ (ℚ ⊗[ℤ] TorsionTriangular) :=
   by exact Module.Free.of_equiv ratTensorAlgEquiv.symm.toLinearEquiv
+
 /-- `ℚ ⊗[ℤ] Algebra.TorsionTriangular` is finite-dimensional over `ℚ`. -/
 scoped instance instModuleFiniteRatTensor : Module.Finite ℚ (ℚ ⊗[ℤ] TorsionTriangular) :=
   by exact Module.Finite.equiv ratTensorAlgEquiv.symm.toLinearEquiv

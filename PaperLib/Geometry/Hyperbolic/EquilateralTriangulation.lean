@@ -69,6 +69,7 @@ open TauCeti.UpperHalfPlane (ConvexPolygon leftHalfPlane extLeftHalfPlane geodes
 open PaperLib.Geometry.Hyperbolic
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev KB := KleinBall E₂
 
 private lemma e2_ext {x y : E₂} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
@@ -109,6 +110,7 @@ theorem uhpToKlein_bijective : Function.Bijective uhpToKlein :=
     BirkhoffGeometry.upperHalfPlaneToHyperboloid.bijective)
 
 private abbrev toE₂ (z : UpperHalfPlane) : E₂ := (uhpToKlein z).toBall.1
+
 private lemma toE₂_inj : Function.Injective toE₂ :=
   fun _ _ h ↦ uhpToKlein_bijective.injective (KleinBall.ext h)
 
@@ -182,10 +184,12 @@ private def cross2AffineMap (g : PSL(2, ℝ)) : ℂ →ᵃ[ℝ] ℝ :=
 private lemma cross2AffineMap_pos_iff (g : PSL(2, ℝ)) (z : UpperHalfPlane) :
     0 < cross2AffineMap g (kleinHomeomorph z : ℂ) ↔ z ∈ leftHalfPlane g := by
   simpa [cross2AffineMap] using (mem_leftHalfPlane_iff_cross2_kleinHomeomorph_pos g z).symm
+
 private lemma cross2AffineMap_eq_zero_iff (g : PSL(2, ℝ)) (z : UpperHalfPlane) :
     cross2AffineMap g (kleinHomeomorph z : ℂ) = 0 ↔ z ∈ Set.range (geodesicLine g) := by
   simpa [cross2AffineMap] using
     (mem_range_geodesicLine_iff_cross2_kleinHomeomorph_eq_zero g z).symm
+
 private lemma cross2AffineMap_nonneg_iff (g : PSL(2, ℝ)) (z : UpperHalfPlane) :
     0 ≤ cross2AffineMap g (kleinHomeomorph z : ℂ) ↔ z ∈ closure (leftHalfPlane g) := by
   rw [closure_leftHalfPlane, Set.mem_union, ← cross2AffineMap_pos_iff,
@@ -303,11 +307,14 @@ private lemma exists_twoThreeKTriangle (k : ℕ) (hk : 7 ≤ k) : ∃ P : Convex
     by simpa [q, angle_elliptic] using hq, by simpa [r, angle_elliptic] using hr⟩
 
 private def pPoly (k : ℕ) (hk : 7 ≤ k) : ConvexPolygon 3 := (exists_twoThreeKTriangle k hk).choose
+
 private lemma pAngles (k : ℕ) (hk : 7 ≤ k) : (pPoly k hk).interiorAngle 0 = π / 3 ∧
     (pPoly k hk).interiorAngle 1 = π / k ∧ (pPoly k hk).interiorAngle 2 = π / 2 :=
   (exists_twoThreeKTriangle k hk).choose_spec
+
 private lemma pAng0 (k : ℕ) (hk : 7 ≤ k) : (pPoly k hk).interiorAngle 0 < π / 2 := by
   rw [(pAngles k hk).1]; linarith [Real.pi_pos]
+
 private lemma pAng1 (k : ℕ) (hk : 7 ≤ k) : (pPoly k hk).interiorAngle 1 < π / 2 := by
   rw [(pAngles k hk).2.1]
   exact div_lt_div_of_pos_left Real.pi_pos (by positivity) (by exact_mod_cast (by omega : 2 < k))
@@ -322,10 +329,13 @@ private lemma exists_pVert (k : ℕ) (hk : 7 ≤ k) (i : Fin 3) :
 
 private def pVert (k : ℕ) (hk : 7 ≤ k) (i : Fin 3) : UpperHalfPlane :=
   (exists_pVert k hk i).choose
+
 private lemma pVert_spec (k : ℕ) (hk : 7 ≤ k) (i : Fin 3) :
     (pPoly k hk).vertex i = .inl (pVert k hk i) := (exists_pVert k hk i).choose_spec
+
 private lemma pVert_inj (k : ℕ) (hk : 7 ≤ k) : Function.Injective (pVert k hk) := fun _ _ hij ↦
   (pPoly k hk).vertex_injective (by rw [pVert_spec, pVert_spec, hij])
+
 private def pDbl (k : ℕ) (hk : 7 ≤ k) : ConvexPolygon 4 :=
   (pPoly k hk).doubleTriangle (pAng0 k hk) (pAng1 k hk)
 

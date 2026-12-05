@@ -230,19 +230,24 @@ section ExtensionHomSimp
 variable [CategoryWithCofibrations C]
 /-- The subobject component of the identity morphism in $E(\mathcal{C})$ is the identity. -/
 @[simp] lemma ExtensionHom.id_subHom (X : ExtensionObj C) : (𝟙 X : X ⟶ X).subHom = 𝟙 X.sub := rfl
+
 /-- The total-object component of the identity morphism in $E(\mathcal{C})$ is the identity. -/
 @[simp] lemma ExtensionHom.id_totalHom (X : ExtensionObj C) :
     (𝟙 X : X ⟶ X).totalHom = 𝟙 X.total := rfl
+
 /-- The quotient component of the identity morphism in $E(\mathcal{C})$ is the identity. -/
 @[simp] lemma ExtensionHom.id_quotHom (X : ExtensionObj C) : (𝟙 X : X ⟶ X).quotHom = 𝟙 X.quot := rfl
+
 /-- The subobject component of a composite in $E(\mathcal{C})$ is the composite of subobject
 components. -/
 @[simp] lemma ExtensionHom.comp_subHom {X Y Z : ExtensionObj C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).subHom = f.subHom ≫ g.subHom := rfl
+
 /-- The total-object component of a composite in $E(\mathcal{C})$ is the composite of total-object
 components. -/
 @[simp] lemma ExtensionHom.comp_totalHom {X Y Z : ExtensionObj C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).totalHom = f.totalHom ≫ g.totalHom := rfl
+
 /-- The quotient component of a composite in $E(\mathcal{C})$ is the composite of quotient
 components. -/
 @[simp] lemma ExtensionHom.comp_quotHom {X Y Z : ExtensionObj C} (f : X ⟶ Y) (g : Y ⟶ Z) :
@@ -253,8 +258,10 @@ namespace ExtensionObj
 variable (C) [CategoryWithCofibrations C]
 /-- Subobject projection functor $s : E(\mathcal{C}) \to \mathcal{C}$. -/
 @[expose, simps] def subFunctor : ExtensionObj C ⥤ C where obj X := X.sub; map f := f.subHom
+
 /-- Total-object projection functor $t : E(\mathcal{C}) \to \mathcal{C}$. -/
 @[expose, simps] def totalFunctor : ExtensionObj C ⥤ C where obj X := X.total; map f := f.totalHom
+
 /-- Quotient projection functor $q : E(\mathcal{C}) \to \mathcal{C}$. -/
 @[expose, simps] def quotFunctor : ExtensionObj C ⥤ C where obj X := X.quot; map f := f.quotHom
 
@@ -278,6 +285,7 @@ morphism $A' \cup_A B \to B'$ is a cofibration. -/
 @[expose] def IsLatchingCofibration [CategoryWithCofibrations C] {X Y : ExtensionObj C}
     (f : X ⟶ Y) : Prop :=
   cofibrations f.subHom ∧ IsPushoutCornerCofibration X.inl Y.inl f.subHom f.totalHom
+
 /-- Characterization of a latching cofibration in $E(\mathcal{C})$ via its subobject cofibration
 and pushout-corner cofibration square. -/
 @[grind =] lemma isLatchingCofibration_iff [CategoryWithCofibrations C]
@@ -443,6 +451,7 @@ noncomputable instance instCategoryWithCofibrationsExtensionObj [CategoryWithCof
     rcases isPushout_extension_components hf sq.flip with ⟨sqS, sqT, _⟩
     exact ⟨cofibration_of_isPushout sqS hf.1,
       hf.2.cobase_change hf.1 sqS sqT g.comm_inl inr.comm_inl inl.comm_inl⟩⟩
+
 /-- A morphism in $E(\mathcal{C})$ is a cofibration if and only if it is a latching cofibration. -/
 @[simp] lemma cofibration_extensionObj_iff [CategoryWithCofibrations C] {X Y : ExtensionObj C}
     (f : X ⟶ Y) : cofibrations f ↔ IsLatchingCofibration f := by rfl
@@ -480,6 +489,7 @@ noncomputable instance instWaldhausenCategoryExtensionObj [WaldhausenCategory C]
         (congrArg ExtensionHom.quotHom h₁) (congrArg ExtensionHom.quotHom h₂)
         (congrArg ExtensionHom.quotHom h₃) (congrArg ExtensionHom.quotHom h₄)
         ha.2.2 hb.2.2 hc.2.2⟩
+
 /-- A morphism in $E(\mathcal{C})$ is a weak equivalence if and only if its subobject,
 total-object, and quotient components are weak equivalences. -/
 @[simp] lemma weakEquivalence_extensionObj_iff [WaldhausenCategory C] {X Y : ExtensionObj C}
@@ -569,6 +579,7 @@ lemma classOf_of_isZero {Z : C} (hZ : IsZero Z) : classOf Z = 0 := by
     ⟨cofibration_id Z, IsPushout.of_horiz_isIso (f := 𝟙 Z) (g := (isZero_zero C).from_ Z)
       (inl := 𝟙 Z) (inr := (isZero_zero C).to_ Z) ⟨hZ.eq_of_src _ _⟩⟩
   exact add_left_cancel (a := classOf Z) (by simpa using hadd.symm)
+
 /-- The chosen zero object represents $0$ in $K_0(\mathcal{C})$. -/
 @[simp] lemma classOf_zero : classOf (0 : C) = 0 := classOf_of_isZero (isZero_zero C)
 

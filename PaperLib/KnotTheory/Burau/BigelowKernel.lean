@@ -56,9 +56,11 @@ section BurauKernel
 
 private def evalGen5 (i : Fin 4) (s : Bool) : BraidGroup 5 :=
   if s then BraidGroup.sigma i else (BraidGroup.sigma i)⁻¹
+
 private def evalWord5 : List (Fin 4 × Bool) → BraidGroup 5
   | [] => 1
   | (i, s) :: w => evalGen5 i s * evalWord5 w
+
 private def invWord5 : List (Fin 4 × Bool) → List (Fin 4 × Bool)
   | [] => []
   | (i, s) :: w => invWord5 w ++ [(i, !s)]
@@ -68,6 +70,7 @@ private lemma evalWord5_append (w₁ w₂ : List (Fin 4 × Bool)) :
   induction w₁ with
   | nil => simp [evalWord5]
   | cons x w ih => rcases x with ⟨i, s⟩; simp [evalWord5, ih, mul_assoc]
+
 private lemma evalWord5_invWord5 (w : List (Fin 4 × Bool)) :
     evalWord5 (invWord5 w) = (evalWord5 w)⁻¹ := by
   induction w with
@@ -81,10 +84,12 @@ private lemma evalWord5_invWord5 (w : List (Fin 4 × Bool)) :
 private def psiOneWord : List (Fin 4 × Bool) :=
   [(2, false), (1, true), (0, true), (0, true), (1, true),
    (3, true), (3, true), (3, true), (2, true), (1, true)]
+
 private def psiTwoWord : List (Fin 4 × Bool) :=
   [(3, false), (2, true), (1, true), (0, false), (0, false), (1, true),
    (0, true), (0, true), (1, true), (1, true), (0, true),
    (3, true), (3, true), (3, true), (3, true), (3, true)]
+
 private def loopWord : List (Fin 4 × Bool) :=
   [(3, true), (2, true), (1, true), (0, true), (0, true), (1, true), (2, true), (3, true)]
 
@@ -92,12 +97,14 @@ private lemma evalWord5_psiOneWord : evalWord5 psiOneWord = bigelowPsiOne := by
   rw [bigelowPsiOne_def]
   simp only [psiOneWord, evalWord5, evalGen5, Bool.false_eq_true, ↓reduceIte,
     pow_succ, pow_zero, one_mul, mul_one, mul_assoc]
+
 private lemma evalWord5_psiTwoWord : evalWord5 psiTwoWord = bigelowPsiTwo := by
   rw [bigelowPsiTwo_def, show (BraidGroup.sigma (n := 5) 0) ^ (-2 : ℤ) =
       (BraidGroup.sigma 0)⁻¹ * (BraidGroup.sigma 0)⁻¹ by
     rw [show (-2 : ℤ) = -1 + -1 by decide, zpow_add, zpow_neg_one]]
   simp only [psiTwoWord, evalWord5, evalGen5, Bool.false_eq_true, ↓reduceIte,
     pow_succ, pow_zero, one_mul, mul_one, mul_assoc]
+
 private lemma evalWord5_loopWord : evalWord5 loopWord = bigelowLoop := by
   rw [bigelowLoop_def]
   simp only [loopWord, evalWord5, evalGen5, ↓reduceIte,
@@ -106,32 +113,47 @@ private lemma evalWord5_loopWord : evalWord5 loopWord = bigelowLoop := by
 private structure Tup5 (α : Type) where
   (x0 x1 x2 x3 x4 : α)
   deriving DecidableEq
+
 private def Tup5.get {α : Type} (t : Tup5 α) : Fin 5 → α
   | 0 => t.x0 | 1 => t.x1 | 2 => t.x2 | 3 => t.x3 | 4 => t.x4
+
 private lemma strand5_eq (i : Fin 4) : BraidGroup.strand (n := 5) i = ⟨i.1, by omega⟩ :=
   Fin.ext (BraidGroup.val_strand (n := 5) i)
+
 private lemma strandSucc5_eq (i : Fin 4) :
     BraidGroup.strandSucc (n := 5) i = ⟨i.1 + 1, by omega⟩ :=
   Fin.ext (BraidGroup.val_strandSucc (n := 5) i)
 
 private abbrev LPoly := LaurentPolynomial ℤ
+
 private abbrev SparseLaurent := List (ℤ × ℤ)
+
 private noncomputable def burau5Z (b : BraidGroup 5) : Matrix (Fin 5) (Fin 5) LPoly :=
   burau 5 (LaurentPolynomial.genericUnit ℤ) b
+
 private lemma burau5Z_one : burau5Z 1 = 1 := by simp [burau5Z]
+
 private lemma burau5Z_mul (a b : BraidGroup 5) : burau5Z (a * b) = burau5Z a * burau5Z b := by
   simp [burau5Z]
 
 private noncomputable def toLaurent : SparseLaurent → LPoly
   | [] => 0
   | (e, c) :: xs => LaurentPolynomial.C c * LaurentPolynomial.T e + toLaurent xs
+
 private def slZero : SparseLaurent := []
+
 private def slOne : SparseLaurent := [(0, 1)]
+
 private def slNegOne : SparseLaurent := [(0, -1)]
+
 private def slT : SparseLaurent := [(1, 1)]
+
 private lemma toLaurent_slZero : toLaurent slZero = 0 := rfl
+
 private lemma toLaurent_slOne : toLaurent slOne = 1 := by simp [slOne, toLaurent]
+
 private lemma toLaurent_slNegOne : toLaurent slNegOne = -1 := by simp [slNegOne, toLaurent]
+
 private lemma toLaurent_slT : toLaurent slT = LaurentPolynomial.T 1 := by simp [slT, toLaurent]
 
 private def slAddStep (e₁ c₁ : ℤ) (xs : SparseLaurent)
@@ -142,6 +164,7 @@ private def slAddStep (e₁ c₁ : ℤ) (xs : SparseLaurent)
     else if e₂ < e₁ then (e₂, c₂) :: slAddStep e₁ c₁ xs addXs ys
     else if c₁ + c₂ = 0 then addXs ys
     else (e₁, c₁ + c₂) :: addXs ys
+
 private def slAdd : SparseLaurent → SparseLaurent → SparseLaurent
   | [], ys => ys
   | (e₁, c₁) :: xs, ys => slAddStep e₁ c₁ xs (slAdd xs) ys
@@ -171,6 +194,7 @@ private lemma toLaurent_slAddStep (e₁ c₁ : ℤ) (xs : SparseLaurent)
               (LaurentPolynomial.C c₂ * LaurentPolynomial.T e₁ + toLaurent ys) := by abel
     · obtain rfl : e₁ = e₂ := le_antisymm (not_lt.mp h2) (not_lt.mp h1)
       rw [toLaurent, hadd ys, toLaurent, map_add]; ring
+
 private lemma toLaurent_slAdd (xs ys : SparseLaurent) :
     toLaurent (slAdd xs ys) = toLaurent xs + toLaurent ys := by
   induction xs generalizing ys with
@@ -180,9 +204,11 @@ private lemma toLaurent_slAdd (xs ys : SparseLaurent) :
 private def slShift (d : ℤ) : SparseLaurent → SparseLaurent
   | [] => []
   | (e, c) :: xs => (e + d, c) :: slShift d xs
+
 private def slNeg : SparseLaurent → SparseLaurent
   | [] => []
   | (e, c) :: xs => (e, -c) :: slNeg xs
+
 private lemma toLaurent_slShift (d : ℤ) (xs : SparseLaurent) :
     toLaurent (slShift d xs) = LaurentPolynomial.T d * toLaurent xs := by
   induction xs with
@@ -190,6 +216,7 @@ private lemma toLaurent_slShift (d : ℤ) (xs : SparseLaurent) :
   | cons x xs ih =>
     rcases x with ⟨e, c⟩
     rw [slShift, toLaurent, ih, toLaurent, mul_add]; congr 1; rw [LaurentPolynomial.T_add]; ring
+
 private lemma toLaurent_slNeg (xs : SparseLaurent) :
     toLaurent (slNeg xs) = -toLaurent xs := by
   induction xs with
@@ -197,28 +224,35 @@ private lemma toLaurent_slNeg (xs : SparseLaurent) :
   | cons x xs ih => rcases x with ⟨e, c⟩; rw [slNeg, toLaurent, ih, toLaurent, map_neg]; ring
 
 private abbrev Vec5SL := Tup5 SparseLaurent
+
 private noncomputable def toVec5 (v : Vec5SL) : Fin 5 → LPoly := fun k ↦ toLaurent (v.get k)
+
 private def stepColPairSL (s : Bool) (x y : SparseLaurent) : SparseLaurent × SparseLaurent :=
   if s then (slAdd x (slShift 1 (slAdd y (slNeg x))), x)
   else (y, slAdd y (slShift (-1) (slAdd x (slNeg y))))
+
 private def stepColSL (i : Fin 4) (s : Bool) (v : Vec5SL) : Vec5SL :=
   match i with
   | ⟨0, _⟩ => let p := stepColPairSL s v.x0 v.x1; ⟨p.1, p.2, v.x2, v.x3, v.x4⟩
   | ⟨1, _⟩ => let p := stepColPairSL s v.x1 v.x2; ⟨v.x0, p.1, p.2, v.x3, v.x4⟩
   | ⟨2, _⟩ => let p := stepColPairSL s v.x2 v.x3; ⟨v.x0, v.x1, p.1, p.2, v.x4⟩
   | ⟨3, _⟩ => let p := stepColPairSL s v.x3 v.x4; ⟨v.x0, v.x1, v.x2, p.1, p.2⟩
+
 private def evalWordColSL : List (Fin 4 × Bool) → Vec5SL → Vec5SL
   | [], v => v
   | (i, s) :: w, v => stepColSL i s (evalWordColSL w v)
+
 private def stepRowPairSL (s : Bool) (x y : SparseLaurent) : SparseLaurent × SparseLaurent :=
   if s then (slAdd y (slAdd x (slNeg (slShift 1 x))), slShift 1 x)
   else (slShift (-1) y, slAdd x (slAdd y (slNeg (slShift (-1) y))))
+
 private def stepRowSL (i : Fin 4) (s : Bool) (r : Vec5SL) : Vec5SL :=
   match i with
   | ⟨0, _⟩ => let p := stepRowPairSL s r.x0 r.x1; ⟨p.1, p.2, r.x2, r.x3, r.x4⟩
   | ⟨1, _⟩ => let p := stepRowPairSL s r.x1 r.x2; ⟨r.x0, p.1, p.2, r.x3, r.x4⟩
   | ⟨2, _⟩ => let p := stepRowPairSL s r.x2 r.x3; ⟨r.x0, r.x1, p.1, p.2, r.x4⟩
   | ⟨3, _⟩ => let p := stepRowPairSL s r.x3 r.x4; ⟨r.x0, r.x1, r.x2, p.1, p.2⟩
+
 private def evalWordRowSL : List (Fin 4 × Bool) → Vec5SL → Vec5SL
   | [], r => r
   | (i, s) :: w, r => evalWordRowSL w (stepRowSL i s r)
@@ -354,6 +388,7 @@ private lemma toVec5_stepColSL (i : Fin 4) (s : Bool) (v : Vec5SL) :
   fin_cases i <;> fin_cases a <;> cases s <;>
     simp [toVec5, stepColSL, stepColPairSL, Tup5.get, toLaurent_slAdd, toLaurent_slShift,
       toLaurent_slNeg, sub_eq_add_neg]
+
 private lemma toVec5_evalWordColSL (w : List (Fin 4 × Bool)) (v : Vec5SL) :
     toVec5 (evalWordColSL w v) = (burau5Z (evalWord5 w)).mulVec (toVec5 v) := by
   induction w with
@@ -361,12 +396,14 @@ private lemma toVec5_evalWordColSL (w : List (Fin 4 × Bool)) (v : Vec5SL) :
   | cons x w ih =>
     rcases x with ⟨i, s⟩
     rw [evalWordColSL, toVec5_stepColSL, ih, evalWord5, burau5Z_mul, Matrix.mulVec_mulVec]
+
 private lemma toVec5_stepRowSL (i : Fin 4) (s : Bool) (r : Vec5SL) :
     toVec5 (stepRowSL i s r) = Matrix.vecMul (toVec5 r) (burau5Z (evalGen5 i s)) := by
   refine funext fun b ↦ ?_; rw [vecMul_burau_evalGen5, strand5_eq, strandSucc5_eq]
   fin_cases i <;> fin_cases b <;> cases s <;>
     simp [toVec5, stepRowSL, stepRowPairSL, Tup5.get, toLaurent_slAdd, toLaurent_slShift,
       toLaurent_slNeg, sub_eq_add_neg]
+
 private lemma toVec5_evalWordRowSL (w : List (Fin 4 × Bool)) (r : Vec5SL) :
     toVec5 (evalWordRowSL w r) = Matrix.vecMul (toVec5 r) (burau5Z (evalWord5 w)) := by
   induction w generalizing r with
@@ -376,10 +413,13 @@ private lemma toVec5_evalWordRowSL (w : List (Fin 4 × Bool)) (r : Vec5SL) :
     rw [evalWordRowSL, ih, toVec5_stepRowSL, evalWord5, burau5Z_mul, Matrix.vecMul_vecMul]
 
 private def c3SL : Vec5SL := ⟨slZero, slZero, slZero, slT, slNegOne⟩
+
 private def r3SL : Vec5SL := ⟨slZero, slZero, slZero, slOne, slNegOne⟩
+
 private lemma toVec5_c3SL : toVec5 c3SL = burauCol (n := 5) (LaurentPolynomial.T 1 : LPoly) 3 := by
   refine funext fun k ↦ ?_; rw [burauCol_apply, strand5_eq, strandSucc5_eq]
   fin_cases k <;> simp [toVec5, c3SL, Tup5.get, toLaurent_slZero, toLaurent_slT, toLaurent_slNegOne]
+
 private lemma toVec5_r3SL : toVec5 r3SL = burauRow LPoly (n := 5) 3 := by
   refine funext fun k ↦ ?_; rw [burauRow_apply, strand5_eq, strandSucc5_eq]
   fin_cases k <;>
@@ -387,12 +427,15 @@ private lemma toVec5_r3SL : toVec5 r3SL = burauRow LPoly (n := 5) 3 := by
 
 private def vec5ShiftT (v : Vec5SL) : Vec5SL :=
   ⟨slShift 1 v.x0, slShift 1 v.x1, slShift 1 v.x2, slShift 1 v.x3, slShift 1 v.x4⟩
+
 private lemma toVec5_vec5ShiftT (v : Vec5SL) :
     toVec5 (vec5ShiftT v) = (LaurentPolynomial.T 1 : LPoly) • toVec5 v := by
   refine funext fun k ↦ ?_; fin_cases k <;> simp [toVec5, vec5ShiftT, Tup5.get, toLaurent_slShift]
+
 private lemma bigelow_loop_col_eigen :
     evalWordColSL loopWord (evalWordColSL psiTwoWord (evalWordColSL (invWord5 psiOneWord) c3SL)) =
       vec5ShiftT (evalWordColSL psiTwoWord (evalWordColSL (invWord5 psiOneWord) c3SL)) := by decide
+
 private lemma bigelow_loop_row_eigen :
     evalWordRowSL loopWord (evalWordRowSL (invWord5 psiTwoWord) (evalWordRowSL psiOneWord r3SL)) =
       vec5ShiftT (evalWordRowSL (invWord5 psiTwoWord) (evalWordRowSL psiOneWord r3SL)) := by decide

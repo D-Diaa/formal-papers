@@ -33,6 +33,7 @@ section ParabolicStrongTypeOp
 variable {N : ℕ}
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev ST (N : ℕ) := WithLp 2 (Euc N × ℝ)
 
 /-- Measure-preserving bijection `ParabolicPoint (Fin N) → WithLp 2 (Euc N × ℝ)`. -/

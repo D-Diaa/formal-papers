@@ -206,11 +206,14 @@ section BivariateSeries
 private noncomputable def invSeriesCoeff {B : Type*} [Ring B] (f : ℕ → B) : ℕ → B
   | 0 => 1
   | m + 1 => -∑ r : Fin (m + 1), invSeriesCoeff f r.1 * f (m + 1 - r.1)
+
 private noncomputable def invSeriesRightCoeff {B : Type*} [Ring B] (f : ℕ → B) : ℕ → B
   | 0 => 1
   | m + 1 => -∑ r : Fin (m + 1), f (m + 1 - r.1) * invSeriesRightCoeff f r.1
+
 private noncomputable def invConstOne {B : Type*} [Ring B] (F : PowerSeries B) : PowerSeries B :=
   PowerSeries.mk (invSeriesCoeff fun n ↦ F.coeff n)
+
 private lemma invConstOne_coeff_zero {B : Type*} [Ring B] (F : PowerSeries B) :
     (invConstOne F).coeff 0 = 1 := by rw [invConstOne, PowerSeries.coeff_mk, invSeriesCoeff]
 
@@ -254,45 +257,59 @@ private lemma mul_invConstOne {B : Type*} [Ring B] {F : PowerSeries B} (hF : F.c
 
 private noncomputable def inX {B : Type*} [Ring B] :
     PowerSeries B →+* PowerSeries (PowerSeries B) := PowerSeries.C
+
 private noncomputable def inY {B : Type*} [Ring B] :
     PowerSeries B →+* PowerSeries (PowerSeries B) := PowerSeries.map PowerSeries.C
+
 private noncomputable def varX {B : Type*} [Ring B] : PowerSeries (PowerSeries B) :=
   inX PowerSeries.X
+
 private noncomputable def varY {B : Type*} [Ring B] : PowerSeries (PowerSeries B) := PowerSeries.X
+
 private lemma varX_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B)) :
     varX * F = F * varX := by
   ext n m; rw [varX, inX, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.X_mul]
+
 private lemma varY_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B)) :
     varY * F = F * varY := PowerSeries.X_mul
+
 private lemma varX_mul_varY {B : Type*} [Ring B] :
     (varX : PowerSeries (PowerSeries B)) * varY = varY * varX := varX_mul varY
+
 private lemma bicoeff_inX_mul_inY {B : Type*} [Ring B] (F G : PowerSeries B) (m n : ℕ) :
     ((inX F * inY G).coeff n).coeff m = F.coeff m * G.coeff n := by
   rw [inX, inY, PowerSeries.coeff_C_mul, PowerSeries.coeff_map, PowerSeries.coeff_mul_C]
+
 private lemma bicoeff_inY_mul_inX {B : Type*} [Ring B] (F G : PowerSeries B) (m n : ℕ) :
     ((inY G * inX F).coeff n).coeff m = G.coeff n * F.coeff m := by
   rw [inX, inY, PowerSeries.coeff_mul_C, PowerSeries.coeff_map, PowerSeries.coeff_C_mul]
+
 private lemma bicoeff_inX {B : Type*} [Ring B] (F : PowerSeries B) (m n : ℕ) :
     ((inX F).coeff n).coeff m = if n = 0 then F.coeff m else 0 := by
   rw [inX, PowerSeries.coeff_C]; split_ifs <;> simp
+
 private lemma bicoeff_inY {B : Type*} [Ring B] (G : PowerSeries B) (m n : ℕ) :
     ((inY G).coeff n).coeff m = if m = 0 then G.coeff n else 0 := by
   rw [inY, PowerSeries.coeff_map, PowerSeries.coeff_C]
+
 private lemma bicoeff_varX_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B)) (m n : ℕ) :
     ((varX * F).coeff n).coeff m = match m with | 0 => 0 | m' + 1 => (F.coeff n).coeff m' := by
   rw [varX, inX, PowerSeries.coeff_C_mul]
   cases m with
   | zero => simp [PowerSeries.coeff_zero_eq_constantCoeff]
   | succ m' => exact PowerSeries.coeff_succ_X_mul m' (F.coeff n)
+
 private lemma bicoeff_varY_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B)) (m n : ℕ) :
     ((varY * F).coeff n).coeff m = match n with | 0 => 0 | n' + 1 => (F.coeff n').coeff m := by
   cases n with
   | zero => simp [varY, PowerSeries.coeff_zero_eq_constantCoeff]
   | succ n' => rw [varY, PowerSeries.coeff_succ_X_mul]
+
 private lemma bicoeff_varY_sub_varX_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B))
     (r s : ℕ) : (((varY - varX) * F).coeff (s + 1)).coeff (r + 1) =
       (F.coeff s).coeff (r + 1) - (F.coeff (s + 1)).coeff r := by
   rw [sub_mul, map_sub, map_sub, bicoeff_varY_mul, bicoeff_varX_mul]
+
 private lemma bicoeff_varX_mul_varY_mul {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B))
     (r s : ℕ) : ((varX * varY * F).coeff (s + 1)).coeff (r + 1) = (F.coeff s).coeff r := by
   rw [mul_assoc, bicoeff_varX_mul]; exact bicoeff_varY_mul F r (s + 1)
@@ -326,17 +343,22 @@ private noncomputable def swapXY {B : Type*} [Ring B] :
     ext n m; simp only [PowerSeries.coeff_mk, PowerSeries.coeff_mul, map_sum]; rw [Finset.sum_comm]
   map_zero' := by ext n m; simp
   map_add' F G := by ext n m; simp
+
 private lemma bicoeff_swapXY {B : Type*} [Ring B] (F : PowerSeries (PowerSeries B)) (m n : ℕ) :
     ((swapXY F).coeff n).coeff m = (F.coeff m).coeff n := by
   simp only [swapXY, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, PowerSeries.coeff_mk]
+
 private lemma swapXY_inX {B : Type*} [Ring B] (F : PowerSeries B) : swapXY (inX F) = inY F := by
   ext n m; rw [bicoeff_swapXY, bicoeff_inX, bicoeff_inY]
+
 private lemma swapXY_inY {B : Type*} [Ring B] (F : PowerSeries B) : swapXY (inY F) = inX F := by
   ext n m; rw [bicoeff_swapXY, bicoeff_inY, bicoeff_inX]
+
 private lemma swapXY_varX {B : Type*} [Ring B] :
     swapXY (varX : PowerSeries (PowerSeries B)) = varY := by
   ext n m; rw [bicoeff_swapXY, varX, varY, bicoeff_inX, PowerSeries.coeff_X, PowerSeries.coeff_X]
   split_ifs <;> simp_all
+
 private lemma swapXY_varY {B : Type*} [Ring B] :
     swapXY (varY : PowerSeries (PowerSeries B)) = varX := by
   ext n m; rw [bicoeff_swapXY, varX, varY, bicoeff_inX, PowerSeries.coeff_X, PowerSeries.coeff_X]
@@ -381,10 +403,13 @@ section Comultiplication
 
 private def comulCoeff (i j : Fin 2) (m : ℕ) : YangianGl2 ⊗[ℂ] YangianGl2 :=
   ∑ k : Fin 2, ∑ r ∈ Finset.range (m + 1), tCoeff i k r ⊗ₜ[ℂ] tCoeff k j (m - r)
+
 private lemma comulCoeff_zero (i j : Fin 2) : comulCoeff i j 0 = if i = j then 1 else 0 := by
   fin_cases i <;> fin_cases j <;> simp [comulCoeff, Fin.sum_univ_two, Algebra.TensorProduct.one_def]
+
 private noncomputable def tSeriesGl2 (i j : Fin 2) : PowerSeries YangianGl2 :=
   PowerSeries.mk (tCoeff i j)
+
 private lemma tSeriesGl2_rtt_bivariate (i j k l : Fin 2) :
     (varY - varX) * (inX (tSeriesGl2 i j) * inY (tSeriesGl2 k l) -
         inY (tSeriesGl2 k l) * inX (tSeriesGl2 i j)) =
@@ -533,17 +558,25 @@ private lemma tSeriesGl2_same_comm (i j : Fin 2) :
   ext n m; simp [bicoeff_inX_mul_inY, bicoeff_inY_mul_inX, tSeriesGl2, tCoeff_same_comm]
 
 private noncomputable def d1Series : PowerSeries YangianGl2 := tSeriesGl2 0 0
+
 private lemma d1Series_coeff_zero : d1Series.coeff 0 = 1 := by simp [d1Series, tSeriesGl2]
+
 private noncomputable def d1InvSeries : PowerSeries YangianGl2 := invConstOne d1Series
+
 private noncomputable def gaussESeries : PowerSeries YangianGl2 := -(d1InvSeries * tSeriesGl2 0 1)
+
 private noncomputable def gaussFSeries : PowerSeries YangianGl2 := -(tSeriesGl2 1 0 * d1InvSeries)
+
 private noncomputable def gaussD2Series : PowerSeries YangianGl2 :=
   tSeriesGl2 1 1 - tSeriesGl2 1 0 * d1InvSeries * tSeriesGl2 0 1
+
 private noncomputable def gaussHSeries : PowerSeries YangianGl2 := d1InvSeries * gaussD2Series
 
 /-- The `m`-th coefficient of the formal inverse `d₁(u)⁻¹ = t₀₀(u)⁻¹` in `YangianGl2`. -/
 noncomputable def d1Inv (m : ℕ) : YangianGl2 := d1InvSeries.coeff m
+
 @[simp] theorem d1Inv_zero : d1Inv 0 = 1 := invConstOne_coeff_zero d1Series
+
 theorem d1Inv_succ (m : ℕ) :
     d1Inv (m + 1) = -∑ r ∈ Finset.range (m + 1), d1Inv r * tCoeff 0 0 (m + 1 - r) := by
   change (invConstOne d1Series).coeff (m + 1) = _
@@ -555,10 +588,13 @@ theorem d1Inv_succ (m : ℕ) :
 
 /-- The `r`-th Gauss raising element `e_r` in `YangianGl2`, extracted from `-d₁(u)⁻¹ t₀₁(u)`. -/
 noncomputable def gaussE (r : ℕ) : YangianGl2 := gaussESeries.coeff (r + 1)
+
 /-- The `r`-th Gauss lowering element `f_r` in `YangianGl2`, extracted from `-t₁₀(u) d₁(u)⁻¹`. -/
 noncomputable def gaussF (r : ℕ) : YangianGl2 := gaussFSeries.coeff (r + 1)
+
 /-- The `m`-th coefficient of `d₂(u) = t₁₁(u) - t₁₀(u) d₁(u)⁻¹ t₀₁(u)` in `YangianGl2`. -/
 noncomputable def gaussD2 (m : ℕ) : YangianGl2 := gaussD2Series.coeff m
+
 /-- The `r`-th Gauss Cartan element `h_r` in `YangianGl2`, extracted from `d₁(u)⁻¹ d₂(u)`. -/
 noncomputable def gaussH (r : ℕ) : YangianGl2 := gaussHSeries.coeff (r + 1)
 
@@ -579,9 +615,11 @@ theorem gaussF_eq_sum (r : ℕ) :
 private lemma gaussESeries_coeff_zero : gaussESeries.coeff 0 = 0 := by
   rw [gaussESeries, map_neg, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_zero,
     Finset.sum_singleton]; simp [tSeriesGl2]
+
 private lemma gaussD2Series_coeff_zero : gaussD2Series.coeff 0 = 1 := by
   rw [gaussD2Series, map_sub, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_zero,
     Finset.sum_singleton]; simp [tSeriesGl2]
+
 private lemma gaussHSeries_coeff_zero : gaussHSeries.coeff 0 = 1 := by
   rw [gaussHSeries, PowerSeries.coeff_mul, Finset.Nat.antidiagonal_zero, Finset.sum_singleton,
     d1InvSeries, invConstOne_coeff_zero, gaussD2Series_coeff_zero, one_mul]
@@ -606,27 +644,37 @@ theorem gaussH_eq_sum (r : ℕ) :
 
 private lemma d1Series_comm_inXY :
     inX d1Series * inY d1Series = inY d1Series * inX d1Series := tSeriesGl2_same_comm 0 0
+
 private lemma d1InvSeries_mul_d1Series : d1InvSeries * d1Series = 1 :=
   invConstOne_mul d1Series_coeff_zero
+
 private lemma d1Series_mul_d1InvSeries : d1Series * d1InvSeries = 1 :=
   mul_invConstOne d1Series_coeff_zero
+
 private lemma inX_d1Inv_mul : inX d1InvSeries * inX d1Series = 1 := by
   rw [← map_mul, d1InvSeries_mul_d1Series, map_one]
+
 private lemma inX_d1_mul_inv : inX d1Series * inX d1InvSeries = 1 := by
   rw [← map_mul, d1Series_mul_d1InvSeries, map_one]
+
 private lemma inY_d1Inv_mul : inY d1InvSeries * inY d1Series = 1 := by
   rw [← map_mul, d1InvSeries_mul_d1Series, map_one]
+
 private lemma inY_d1_mul_inv : inY d1Series * inY d1InvSeries = 1 := by
   rw [← map_mul, d1Series_mul_d1InvSeries, map_one]
+
 private lemma inX_d1_comm_inY_d1Inv :
     inX d1Series * inY d1InvSeries = inY d1InvSeries * inX d1Series := by
   rw [← one_mul (inX d1Series * inY d1InvSeries), ← inY_d1Inv_mul, mul_assoc (inY d1InvSeries),
     ← mul_assoc (inY d1Series), ← d1Series_comm_inXY, mul_assoc (inX d1Series), inY_d1_mul_inv,
     mul_one]
+
 private lemma t01_eq_neg_d1_e : tSeriesGl2 0 1 = -(d1Series * gaussESeries) := by
   rw [gaussESeries, mul_neg, neg_neg, ← mul_assoc, d1Series_mul_d1InvSeries, one_mul]
+
 private lemma t10_eq_neg_f_d1 : tSeriesGl2 1 0 = -(gaussFSeries * d1Series) := by
   rw [gaussFSeries, neg_mul, neg_neg, mul_assoc, d1InvSeries_mul_d1Series, mul_one]
+
 private lemma t11_eq_d2_add_f_d1_e :
     tSeriesGl2 1 1 = gaussD2Series + gaussFSeries * d1Series * gaussESeries := by
   have h : gaussFSeries * d1Series * gaussESeries =
@@ -634,8 +682,10 @@ private lemma t11_eq_d2_add_f_d1_e :
     rw [gaussFSeries, gaussESeries, neg_mul, neg_mul, mul_neg, neg_neg, mul_assoc (tSeriesGl2 1 0),
       d1InvSeries_mul_d1Series, mul_one, ← mul_assoc]
   rw [gaussD2Series, h, sub_add_cancel]
+
 private lemma cent_varY_sub_varX {B : Type*} [Ring B] (Z : PowerSeries (PowerSeries B)) :
     (varY - varX) * Z = Z * (varY - varX) := by rw [sub_mul, mul_sub, varY_mul, varX_mul]
+
 private lemma cent_varX_mul_varY {B : Type*} [Ring B] (Z : PowerSeries (PowerSeries B)) :
     (varX * varY) * Z = Z * (varX * varY) := by
   rw [mul_assoc, varY_mul, ← mul_assoc, varX_mul, mul_assoc]
@@ -1170,8 +1220,10 @@ private lemma transposeGl2_tCoeff (i j : Fin 2) (m : ℕ) :
   cases m with
   | zero => simp only [tCoeff_zero, eq_comm]; split_ifs <;> simp
   | succ r => exact liftGl2_tGen ..
+
 private noncomputable def opSeries (F : PowerSeries YangianGl2) : PowerSeries YangianGl2ᵐᵒᵖ :=
   PowerSeries.mk fun n ↦ MulOpposite.op (F.coeff n)
+
 private lemma opSeries_mul (F G : PowerSeries YangianGl2) :
     opSeries (F * G) = opSeries G * opSeries F := by
   ext m; simp only [opSeries, PowerSeries.coeff_mk, PowerSeries.coeff_mul]
@@ -1261,7 +1313,9 @@ noncomputable def embedSl2ToGl2 : YangianSl2 →ₐ[ℂ] YangianGl2 :=
     gaussE_comm_gaussF gaussE_succ_comm_gaussE gaussF_succ_comm_gaussF
 
 @[simp] theorem embedSl2ToGl2_sl2E (r : ℕ) : embedSl2ToGl2 (sl2E r) = gaussE r := liftSl2_sl2E ..
+
 @[simp] theorem embedSl2ToGl2_sl2F (r : ℕ) : embedSl2ToGl2 (sl2F r) = gaussF r := liftSl2_sl2F ..
+
 @[simp] theorem embedSl2ToGl2_sl2H (r : ℕ) : embedSl2ToGl2 (sl2H r) = gaussH r := liftSl2_sl2H ..
 
 end GaussEmbedding

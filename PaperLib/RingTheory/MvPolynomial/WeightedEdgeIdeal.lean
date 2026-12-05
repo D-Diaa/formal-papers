@@ -545,7 +545,9 @@ section Witnesses
 def pathThreeWeights : Fin 3 → ℕ := ![1, 2, 3]
 
 @[simp] theorem pathThreeWeights_zero : pathThreeWeights 0 = 1 := rfl
+
 @[simp] theorem pathThreeWeights_one : pathThreeWeights 1 = 2 := rfl
+
 @[simp] theorem pathThreeWeights_two : pathThreeWeights 2 = 3 := rfl
 
 /-- Every vertex has positive weight under `pathThreeWeights`. -/

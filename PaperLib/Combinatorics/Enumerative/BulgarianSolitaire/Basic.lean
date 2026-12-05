@@ -132,17 +132,21 @@ open _root_.Cycle
 def countTrue (s : Cycle Bool) : ℕ :=
   Quot.liftOn s List.countTrue fun l₁ _ h ↦ by
     obtain ⟨k, rfl⟩ := h; exact (List.countTrue_rotate l₁ k).symm
+
 /-- `PaperLib.Cycle.countTrue` expressed as the multiplicity of `true` in `s.toMultiset`. -/
 theorem countTrue_def (s : Cycle Bool) : countTrue s = s.toMultiset.count true :=
   Quot.inductionOn s fun l ↦ by
     rw [mk_eq_coe, show countTrue (l : Cycle Bool) = l.countTrue from rfl,
       List.countTrue_def, coe_toMultiset, Multiset.coe_count]
+
 /-- Coercing a binary list `l` to `Cycle Bool` preserves `countTrue`. -/
 @[simp, grind =] theorem countTrue_coe (l : List Bool) :
     countTrue (l : Cycle Bool) = l.countTrue := by rfl
+
 /-- The empty binary necklace has zero `true` beads. -/
 @[simp, grind =] theorem countTrue_nil :
     countTrue (_root_.Cycle.nil : Cycle Bool) = 0 := by rfl
+
 /-- The number of `true` beads in a binary necklace is at most its length. -/
 theorem countTrue_le_length (s : Cycle Bool) : countTrue s ≤ s.length :=
   Quot.inductionOn s List.countTrue_le_length
@@ -151,30 +155,37 @@ theorem countTrue_le_length (s : Cycle Bool) : countTrue s ≤ s.length :=
 def repeatPow {α : Type*} (s : Cycle α) (k : ℕ) : Cycle α :=
   Quot.map (fun l : List α ↦ (List.replicate k l).flatten)
     (fun _ _ h ↦ PaperLib.List.IsRotated.flatten_replicate h k) s
+
 /-- Unfolded `Quot.map` characterization of `PaperLib.Cycle.repeatPow`. -/
 theorem repeatPow_def {α : Type*} (s : Cycle α) (k : ℕ) :
     repeatPow s k = Quot.map (fun l : List α ↦ (List.replicate k l).flatten)
       (fun _ _ h ↦ PaperLib.List.IsRotated.flatten_replicate h k) s := by rfl
+
 /-- Evaluation of `PaperLib.Cycle.repeatPow` on a coerced list `l : List α`. -/
 @[simp, grind =] theorem repeatPow_coe {α : Type*} (l : List α) (k : ℕ) :
     repeatPow (l : Cycle α) k = ((List.replicate k l).flatten : Cycle α) := by rfl
+
 /-- The `0`-fold concatenation power of any cycle is `Cycle.nil`. -/
 @[simp, grind =] theorem repeatPow_zero {α : Type*} (s : Cycle α) :
     repeatPow s 0 = _root_.Cycle.nil :=
   Quot.inductionOn s fun _ ↦ rfl
+
 /-- The `1`-fold concatenation power of any cycle `s` equals `s`. -/
 @[simp, grind =] theorem repeatPow_one {α : Type*} (s : Cycle α) : repeatPow s 1 = s :=
   Quot.inductionOn s fun l ↦ by simp [repeatPow_coe]
+
 /-- Length of the `k`-fold concatenation power `repeatPow s k`. -/
 @[simp, grind =] theorem length_repeatPow {α : Type*} (s : Cycle α) (k : ℕ) :
     (repeatPow s k).length = k * s.length :=
   Quot.inductionOn s fun l ↦ by simp [List.length_flatten, List.map_replicate]
+
 private lemma countTrue_flatten_replicate (l : List Bool) :
     ∀ k : ℕ, ((List.replicate k l).flatten).countTrue = k * l.countTrue
   | 0 => by simp
   | k + 1 => by
     rw [List.replicate_succ, List.flatten_cons, List.countTrue_append,
       countTrue_flatten_replicate l k, Nat.succ_mul, Nat.add_comm]
+
 private lemma flatten_replicate_mul {α : Type*} (l : List α) (j : ℕ) :
     ∀ k : ℕ, (List.replicate (j * k) l).flatten =
       (List.replicate k (List.replicate j l).flatten).flatten
@@ -182,14 +193,17 @@ private lemma flatten_replicate_mul {α : Type*} (l : List α) (j : ℕ) :
   | k + 1 => by
     rw [Nat.mul_succ, Nat.add_comm, List.replicate_add, List.flatten_append,
       List.replicate_succ, List.flatten_cons, flatten_replicate_mul l j k]
+
 /-- Number of `true` beads in the `k`-fold concatenation power `repeatPow s k`. -/
 @[simp, grind =] theorem countTrue_repeatPow (s : Cycle Bool) (k : ℕ) :
     countTrue (repeatPow s k) = k * countTrue s :=
   Quot.inductionOn s fun l ↦ countTrue_flatten_replicate l k
+
 /-- Multiplicative law `repeatPow s (j * k) = repeatPow (repeatPow s j) k` for cycle powers. -/
 theorem repeatPow_mul {α : Type*} (s : Cycle α) (j k : ℕ) :
     repeatPow s (j * k) = repeatPow (repeatPow s j) k :=
   Quot.inductionOn s fun l ↦ congrArg ofList (flatten_replicate_mul l j k)
+
 /-- Nested concatenation powers collapse via
 `repeatPow (repeatPow s j) k = repeatPow s (j * k)`. -/
 @[simp, grind =] theorem repeatPow_repeatPow {α : Type*} (s : Cycle α) (j k : ℕ) :
@@ -200,21 +214,26 @@ nontrivial rotation. -/
 def IsPrimitive {α : Type*} (s : Cycle α) : Prop :=
   Quot.liftOn s List.IsPrimitive
     fun _ _ h ↦ propext (PaperLib.List.IsRotated.isPrimitive_iff h)
+
 /-- Unfolded characterization of `PaperLib.Cycle.IsPrimitive` via `Quot.liftOn`. -/
 theorem isPrimitive_def {α : Type*} (s : Cycle α) :
     IsPrimitive s = Quot.liftOn s List.IsPrimitive
       (fun _ _ h ↦ propext (PaperLib.List.IsRotated.isPrimitive_iff h)) := by rfl
+
 /-- Coercing `l : List α` to `Cycle α` preserves `IsPrimitive`. -/
 @[simp, grind =] theorem isPrimitive_coe {α : Type*} {l : List α} :
     IsPrimitive (l : Cycle α) ↔ l.IsPrimitive := by exact Iff.rfl
+
 /-- The empty cycle `Cycle.nil` is not primitive. -/
 @[simp] theorem not_isPrimitive_nil {α : Type*} :
     ¬ IsPrimitive (_root_.Cycle.nil : Cycle α) := by
   change ¬ ([] : List α).IsPrimitive; simp
+
 /-- Every primitive cycle is non-empty. -/
 theorem IsPrimitive.ne_nil {α : Type*} {s : Cycle α} (hs : IsPrimitive s) :
     s ≠ _root_.Cycle.nil :=
   fun h ↦ not_isPrimitive_nil (h ▸ hs)
+
 /-- Every primitive cycle has strictly positive length. -/
 theorem IsPrimitive.length_pos {α : Type*} {s : Cycle α} (hs : IsPrimitive s) : 0 < s.length :=
   Quot.inductionOn s (fun _ hl ↦ List.length_pos_of_ne_nil hl.1) hs
@@ -229,10 +248,12 @@ private lemma rotate_flatten_replicate_length {α : Type*} (u : List α) :
       _ = (List.replicate k u).flatten ++ u := List.rotate_append_length_eq u _
       _ = (List.replicate (k + 1) u).flatten := by
           rw [List.replicate_succ', List.flatten_append, List.flatten_singleton]
+
 private lemma rotate_mul_eq_self {α : Type*} {w : List α} {d : ℕ} (h : w.rotate d = w) :
     ∀ k : ℕ, w.rotate (d * k) = w
   | 0 => by simp
   | k + 1 => by rw [Nat.mul_succ, ← List.rotate_rotate, rotate_mul_eq_self h k, h]
+
 private lemma rotate_gcd_eq_self {α : Type*} {w : List α} :
     ∀ a b : ℕ, w.rotate a = w → w.rotate b = w → w.rotate (Nat.gcd a b) = w := fun a ↦
   Nat.strong_induction_on a fun a ih b ha hb ↦ by
@@ -243,6 +264,7 @@ private lemma rotate_gcd_eq_self {α : Type*} {w : List α} :
             rw [rotate_mul_eq_self ha]
         _ = w.rotate b := by rw [List.rotate_rotate, Nat.div_add_mod]
         _ = w := hb
+
 private lemma getElem_flatten_replicate {α : Type*} {u : List α} (hu : 0 < u.length) :
     ∀ (k i : ℕ) (hi : i < ((List.replicate k u).flatten).length),
       ((List.replicate k u).flatten)[i]'hi = u[i % u.length]'(Nat.mod_lt i hu)
@@ -301,24 +323,30 @@ theorem isPrimitive_iff_forall_repeatPow {α : Type*} {s : Cycle α} :
 
 /-- Bead complementation on a binary necklace `s : Cycle Bool` via `Bool.not`. -/
 def beadComplement (s : Cycle Bool) : Cycle Bool := s.map Bool.not
+
 /-- Unfolded definition of `PaperLib.Cycle.beadComplement` as `s.map Bool.not`. -/
 theorem beadComplement_def (s : Cycle Bool) : beadComplement s = s.map Bool.not := by rfl
+
 /-- Evaluation of `PaperLib.Cycle.beadComplement` on a coerced binary list. -/
 @[simp, grind =] theorem beadComplement_coe (l : List Bool) :
     beadComplement (l : Cycle Bool) = (l.map Bool.not : Cycle Bool) := by rfl
+
 /-- Bead complementation is an involution on `Cycle Bool`. -/
 @[simp, grind =] theorem beadComplement_beadComplement (s : Cycle Bool) :
     beadComplement (beadComplement s) = s := Quotient.inductionOn' s fun l ↦ by
   simp only [mk''_eq_coe, beadComplement_coe, List.map_map]
   rw [show (Bool.not ∘ Bool.not) = id from funext Bool.not_not, List.map_id]
+
 /-- Bead complementation preserves necklace length. -/
 @[simp, grind =] theorem length_beadComplement (s : Cycle Bool) :
     (beadComplement s).length = s.length := Quotient.inductionOn' s fun l ↦ by simp [beadComplement]
+
 private lemma countTrue_map_not :
     ∀ l : List Bool, (l.map Bool.not).countTrue = l.length - l.countTrue
   | [] => rfl
   | false :: l => by have := List.countTrue_le_length l; simp [countTrue_map_not l]; omega
   | true :: l => by simp [countTrue_map_not l]
+
 private lemma map_not_flatten_replicate (l : List Bool) :
     ∀ k : ℕ, ((List.replicate k l).flatten).map Bool.not =
       (List.replicate k (l.map Bool.not)).flatten
@@ -326,9 +354,11 @@ private lemma map_not_flatten_replicate (l : List Bool) :
   | k + 1 => by
     rw [List.replicate_succ, List.flatten_cons, List.map_append, map_not_flatten_replicate l k,
       List.replicate_succ, List.flatten_cons]
+
 private lemma beadComplement_repeatPow (s : Cycle Bool) (k : ℕ) :
     beadComplement (repeatPow s k) = repeatPow (beadComplement s) k :=
   Quot.inductionOn s fun l ↦ congrArg ofList (map_not_flatten_replicate l k)
+
 private lemma isPrimitive_beadComplement_imp {s : Cycle Bool} (hs : IsPrimitive s) :
     IsPrimitive (beadComplement s) := by
   rw [isPrimitive_iff_forall_repeatPow] at hs ⊢
@@ -336,10 +366,12 @@ private lemma isPrimitive_beadComplement_imp {s : Cycle Bool} (hs : IsPrimitive 
   have hcomp := congrArg beadComplement heq
   rw [beadComplement_repeatPow, beadComplement_beadComplement] at hcomp
   exact hs.2 (beadComplement q) k hk hcomp
+
 /-- Bead complementation replaces `countTrue s` by `s.length - countTrue s`. -/
 @[simp, grind =] theorem countTrue_beadComplement (s : Cycle Bool) :
     countTrue (beadComplement s) = s.length - countTrue s :=
   Quotient.inductionOn' s countTrue_map_not
+
 /-- Bead complementation preserves primitivity of binary necklaces. -/
 @[simp, grind =] theorem isPrimitive_beadComplement_iff {s : Cycle Bool} :
     IsPrimitive (beadComplement s) ↔ IsPrimitive s :=
@@ -351,6 +383,7 @@ private lemma flatten_replicate_singleton {α : Type*} (a : α) :
   | m + 1 => by
     rw [List.replicate_succ, List.flatten_cons, flatten_replicate_singleton a m,
       List.replicate_succ, List.singleton_append]
+
 /-- Any primitive binary necklace of length at least `2` contains at least one `true` bead. -/
 theorem IsPrimitive.countTrue_pos {s : Cycle Bool} (hs : IsPrimitive s) (hlen : 2 ≤ s.length) :
     0 < countTrue s := by
@@ -363,6 +396,7 @@ theorem IsPrimitive.countTrue_pos {s : Cycle Bool} (hs : IsPrimitive s) (hlen : 
   have hpow : repeatPow ([false] : Cycle Bool) l.length = (l : Cycle Bool) := by
     rw [repeatPow_coe, flatten_replicate_singleton, ← hl]
   exact (isPrimitive_iff_forall_repeatPow.mp hs).2 ([false] : Cycle Bool) l.length hlen hpow
+
 /-- Any primitive binary necklace of length at least `2` contains strictly fewer `true` beads than
 its total length (equivalently, at least one `false` bead). -/
 theorem IsPrimitive.countTrue_lt_length {s : Cycle Bool} (hs : IsPrimitive s)
@@ -373,15 +407,19 @@ theorem IsPrimitive.countTrue_lt_length {s : Cycle Bool} (hs : IsPrimitive s)
 
 /-- The integer partition size $\binom{|s|}{2} + |s|_1$ associated to a binary necklace `s`. -/
 def necklacePartitionSize (s : Cycle Bool) : ℕ := s.length.choose 2 + countTrue s
+
 /-- Unfolded formula for `PaperLib.Cycle.necklacePartitionSize`. -/
 theorem necklacePartitionSize_def (s : Cycle Bool) :
     necklacePartitionSize s = s.length.choose 2 + countTrue s := by rfl
+
 /-- Evaluation of `PaperLib.Cycle.necklacePartitionSize` on a coerced binary list. -/
 @[simp, grind =] theorem necklacePartitionSize_coe (l : List Bool) :
     necklacePartitionSize (l : Cycle Bool) = l.length.choose 2 + l.countTrue := by rfl
+
 /-- The empty necklace has partition size `0`. -/
 @[simp, grind =] theorem necklacePartitionSize_nil :
     necklacePartitionSize (_root_.Cycle.nil : Cycle Bool) = 0 := by rfl
+
 /-- Partition size of the `k`-fold concatenation power `repeatPow s k` of a binary necklace `s`. -/
 @[simp, grind =] theorem necklacePartitionSize_repeatPow (s : Cycle Bool) (k : ℕ) :
     necklacePartitionSize (repeatPow s k) = (k * s.length).choose 2 + k * countTrue s := by
@@ -391,22 +429,28 @@ private lemma isPrimitive_coe_iff_forall_fin {α : Type*} (l : List α) :
     IsPrimitive (l : Cycle α) ↔ l ≠ [] ∧ ∀ d : Fin l.length, 0 < d.1 → l.rotate d.1 ≠ l := by
   simp only [isPrimitive_coe, List.isPrimitive_iff, Fin.forall_iff]
   exact and_congr_right fun _ ↦ ⟨fun h d hd h0 ↦ h d h0 hd, fun h d h0 hd ↦ h d hd h0⟩
+
 /-- The single-bead white necklace `([false] : Cycle Bool)` is primitive. -/
 theorem isPrimitive_singleton_false : IsPrimitive ([false] : Cycle Bool) := by
   rw [isPrimitive_coe_iff_forall_fin]; decide
+
 /-- The length-`2` alternating necklace `([true, false] : Cycle Bool)` is primitive. -/
 theorem isPrimitive_true_false : IsPrimitive ([true, false] : Cycle Bool) := by
   rw [isPrimitive_coe_iff_forall_fin]; decide
+
 /-- The length-`3` necklace `([true, false, false] : Cycle Bool)` is primitive. -/
 theorem isPrimitive_true_false_false : IsPrimitive ([true, false, false] : Cycle Bool) := by
   rw [isPrimitive_coe_iff_forall_fin]; decide
+
 /-- The length-`3` necklace `([true, true, false] : Cycle Bool)` is primitive. -/
 theorem isPrimitive_true_true_false : IsPrimitive ([true, true, false] : Cycle Bool) := by
   rw [isPrimitive_coe_iff_forall_fin]; decide
+
 /-- The monochromatic necklace `([false, false, false] : Cycle Bool)` is not primitive. -/
 theorem not_isPrimitive_replicate_three_false :
     ¬ IsPrimitive ([false, false, false] : Cycle Bool) := by
   rw [isPrimitive_coe_iff_forall_fin]; decide
+
 /-- The repeated necklace `([true, false, true, false] : Cycle Bool)` is not primitive. -/
 theorem not_isPrimitive_true_false_true_false :
     ¬ IsPrimitive ([true, false, true, false] : Cycle Bool) := by
@@ -420,26 +464,33 @@ namespace PaperLib.Nat.Partition
 
 /-- The parts of an integer partition `p : n.Partition` arranged as a weakly decreasing list. -/
 def sortedParts {n : ℕ} (p : n.Partition) : List ℕ := p.parts.sort (· ≥ ·)
+
 /-- Unfolded definition of `PaperLib.Nat.Partition.sortedParts`. -/
 theorem sortedParts_def {n : ℕ} (p : n.Partition) :
     sortedParts p = p.parts.sort (· ≥ ·) := by rfl
+
 /-- The length of `sortedParts p` equals the number of parts `p.parts.card`. -/
 @[simp, grind =] theorem length_sortedParts {n : ℕ} (p : n.Partition) :
     (sortedParts p).length = p.parts.card := Multiset.length_sort _
+
 /-- The list `sortedParts p` is pairwise weakly decreasing (`· ≥ ·`). -/
 theorem pairwise_ge_sortedParts {n : ℕ} (p : n.Partition) :
     (sortedParts p).Pairwise (· ≥ ·) :=
   Multiset.pairwise_sort p.parts (· ≥ ·)
+
 /-- Coercing `sortedParts p` back to `Multiset ℕ` recovers `p.parts`. -/
 @[simp, grind =] theorem coe_sortedParts {n : ℕ} (p : n.Partition) :
     (sortedParts p : Multiset ℕ) = p.parts := Multiset.sort_eq _ _
+
 /-- The entries of `sortedParts p` sum to `n`. -/
 @[simp, grind =] theorem sum_sortedParts {n : ℕ} (p : n.Partition) :
     (sortedParts p).sum = n := by
   rw [← Multiset.sum_coe, coe_sortedParts, p.parts_sum]
+
 /-- Every entry of `sortedParts p` is strictly positive. -/
 theorem pos_of_mem_sortedParts {n : ℕ} {p : n.Partition} {x : ℕ} (hx : x ∈ sortedParts p) :
     0 < x := p.parts_pos ((Multiset.mem_sort (· ≥ ·)).mp hx)
+
 /-- An integer partition of `n` is uniquely determined by its decreasingly sorted parts. -/
 theorem sortedParts_injective {n : ℕ} : Function.Injective (sortedParts (n := n)) :=
   fun p q h ↦ _root_.Nat.Partition.ext <| by
@@ -451,22 +502,27 @@ private lemma card_add_sum_map_sub_one :
     have ha : 0 < a := hpos a (Multiset.mem_cons_self a s)
     have hs := ih fun x hx ↦ hpos x (Multiset.mem_cons_of_mem hx)
     simp only [Multiset.card_cons, Multiset.map_cons, Multiset.sum_cons]; omega
+
 /-- Size conservation under removing `1` from each part of `p` and inserting `p.parts.card`. -/
 theorem bulgarianSolitaire_sum {n : ℕ} (p : n.Partition) :
     (p.parts.card ::ₘ p.parts.map (· - 1)).sum = n := by
   rw [Multiset.sum_cons, card_add_sum_map_sub_one (fun _ hx ↦ p.parts_pos hx), p.parts_sum]
+
 /-- One forward Bulgarian solitaire move on `p : n.Partition`: take `1` from each part of `p`
 (discarding depleted parts of size `0`) and form a new part of size `p.parts.card`. -/
 def bulgarianSolitaire {n : ℕ} (p : n.Partition) : n.Partition :=
   _root_.Nat.Partition.ofSums n (p.parts.card ::ₘ p.parts.map (· - 1)) (bulgarianSolitaire_sum p)
+
 /-- Unfolded characterization of `PaperLib.Nat.Partition.bulgarianSolitaire` via
 `Nat.Partition.ofSums`. -/
 theorem bulgarianSolitaire_def {n : ℕ} (p : n.Partition) : bulgarianSolitaire p =
     _root_.Nat.Partition.ofSums n (p.parts.card ::ₘ p.parts.map (· - 1))
       (bulgarianSolitaire_sum p) := by rfl
+
 /-- Bulgarian solitaire fixes the unique partition of `0`. -/
 @[simp, grind =] theorem bulgarianSolitaire_zero (p : (0 : ℕ).Partition) :
     bulgarianSolitaire p = p := Subsingleton.elim _ _
+
 /-- For `n ≠ 0`, `(bulgarianSolitaire p).parts` prepends `p.parts.card` to nonzero
 `x - 1` parts. -/
 @[simp, grind =] theorem parts_bulgarianSolitaire {n : ℕ} (p : n.Partition) (hn : n ≠ 0) :
@@ -486,13 +542,16 @@ open _root_.YoungDiagram
 (of height `μ.colLen 0`) and reinserting it as a new row in weakly decreasing row-length order. -/
 def bulgarianSolitaire (μ : YoungDiagram) : YoungDiagram :=
   ofPartition (PaperLib.Nat.Partition.bulgarianSolitaire (μ.toPartition rfl))
+
 /-- Unfolded characterization of `PaperLib.YoungDiagram.bulgarianSolitaire` via `ofPartition`. -/
 theorem bulgarianSolitaire_def (μ : YoungDiagram) :
     bulgarianSolitaire μ =
       ofPartition (PaperLib.Nat.Partition.bulgarianSolitaire (μ.toPartition rfl)) := by rfl
+
 /-- Forward Bulgarian solitaire preserves the number of cells of a Young diagram. -/
 @[simp, grind =] theorem card_bulgarianSolitaire (μ : YoungDiagram) :
     (bulgarianSolitaire μ).card = μ.card := card_ofPartition _
+
 /-- `YoungDiagram.ofPartition` intertwines partition and diagram Bulgarian solitaire moves. -/
 @[simp, grind =] theorem bulgarianSolitaire_ofPartition {n : ℕ} (p : n.Partition) :
     bulgarianSolitaire (ofPartition p) =
@@ -508,6 +567,7 @@ theorem bulgarianSolitaire_def (μ : YoungDiagram) :
 
 private abbrev insIdx (μ : YoungDiagram) : ℕ :=
   #{k ∈ Finset.range (μ.colLen 0) | μ.colLen 0 + 1 ≤ μ.rowLen k}
+
 private lemma filter_rowLen_ge_eq_range (μ : YoungDiagram) (c : ℕ) :
     {i ∈ Finset.range (μ.colLen 0) | c ≤ μ.rowLen i} =
       Finset.range #{i ∈ Finset.range (μ.colLen 0) | c ≤ μ.rowLen i} := by
@@ -518,6 +578,7 @@ private lemma filter_rowLen_ge_eq_range (μ : YoungDiagram) (c : ℕ) :
       exact ⟨hkj.trans_lt hj.1, hj.2.trans (μ.rowLen_anti k j hkj)⟩
   exact Nat.not_lt_of_ge ((Finset.card_le_card hsub).trans_eq (Finset.card_range k))
     (Finset.mem_range.mp hk)
+
 /-- Row index `i` lies below `r₀ = #{k ∈ Finset.range (μ.colLen 0) | μ.colLen 0 + 1 ≤ μ.rowLen k}`
 if and only if `μ.colLen 0 + 1 ≤ μ.rowLen i`. -/
 theorem lt_card_filter_colLen_lt_rowLen_iff (μ : YoungDiagram) (i : ℕ) :
@@ -528,14 +589,18 @@ theorem lt_card_filter_colLen_lt_rowLen_iff (μ : YoungDiagram) (i : ℕ) :
 
 private lemma lt_insIdx_iff (μ : YoungDiagram) (i : ℕ) :
     i < insIdx μ ↔ μ.colLen 0 + 1 ≤ μ.rowLen i := lt_card_filter_colLen_lt_rowLen_iff μ i
+
 private lemma insIdx_le_colLen (μ : YoungDiagram) : insIdx μ ≤ μ.colLen 0 :=
   (Finset.card_filter_le _ _).trans_eq (Finset.card_range _)
+
 private lemma rowLen_eq_zero_of_colLen_zero_le (μ : YoungDiagram) {i : ℕ} (hi : μ.colLen 0 ≤ i) :
     μ.rowLen i = 0 := by
   by_contra hne
   exact Nat.not_lt_of_ge hi (mem_iff_lt_colLen.mp (mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hne)))
+
 private lemma pos_rowLen_of_lt_colLen_zero (μ : YoungDiagram) {i : ℕ} (hi : i < μ.colLen 0) :
     1 ≤ μ.rowLen i := mem_iff_lt_rowLen.mp (mem_iff_lt_colLen.mpr hi)
+
 private lemma ofRowLens_filter_ne_zero :
     ∀ (w : List ℕ) (hw : w.SortedGE),
       ofRowLens (w.filter (· ≠ 0)) (hw.pairwise.filter _).sortedGE = ofRowLens w hw
@@ -558,9 +623,11 @@ private lemma ofRowLens_filter_ne_zero :
     · simp [mem_ofRowLens]
     · simp only [mem_ofRowLens, List.length_cons, Nat.succ_lt_succ_iff, List.getElem_cons_succ]
       simpa [mem_ofRowLens] using congrArg (fun ν : YoungDiagram ↦ (k, j) ∈ ν) ih
+
 private def bsPaddedRows (μ : YoungDiagram) : List ℕ :=
   (List.range (insIdx μ)).map (fun i ↦ μ.rowLen i - 1) ++ [μ.colLen 0] ++
     (List.range (μ.colLen 0 - insIdx μ)).map (fun k ↦ μ.rowLen (insIdx μ + k) - 1)
+
 private lemma bsPaddedRows_pairwise (μ : YoungDiagram) : (bsPaddedRows μ).Pairwise (· ≥ ·) := by
   have hp1 : ((List.range (insIdx μ)).map (fun i ↦ μ.rowLen i - 1)).Pairwise (· ≥ ·) :=
     List.pairwise_le_range.map _ fun a b hab ↦ Nat.sub_le_sub_right (μ.rowLen_anti a b hab) 1
@@ -581,6 +648,7 @@ private lemma bsPaddedRows_pairwise (μ : YoungDiagram) : (bsPaddedRows μ).Pair
   rcases List.mem_cons.mp hz with rfl | hz'
   · exact hge x hx
   · exact (hle z hz').trans (hge x hx)
+
 private lemma bulgarianSolitaire_eq_ofRowLens_bsPaddedRows (μ : YoungDiagram) :
     bulgarianSolitaire μ = ofRowLens (bsPaddedRows μ) (bsPaddedRows_pairwise μ).sortedGE := by
   have hrange : List.range (μ.colLen 0) =
@@ -607,6 +675,7 @@ private lemma bulgarianSolitaire_eq_ofRowLens_bsPaddedRows (μ : YoungDiagram) :
   rw [bulgarianSolitaire, ofPartition]
   exact (hEq _ _ _ ((bsPaddedRows_pairwise μ).filter _).sortedGE hsort).trans
     (ofRowLens_filter_ne_zero (bsPaddedRows μ) (bsPaddedRows_pairwise μ).sortedGE)
+
 private lemma length_bsPaddedRows (μ : YoungDiagram) :
     (bsPaddedRows μ).length = μ.colLen 0 + 1 := by
   have := insIdx_le_colLen μ
@@ -623,6 +692,7 @@ theorem rowLen_bulgarianSolitaire_of_lt (μ : YoungDiagram) {i : ℕ}
   rw [bulgarianSolitaire_eq_ofRowLens_bsPaddedRows μ, rowLen_ofRowLens ⟨i, hlen⟩]
   simp only [Fin.getElem_fin, bsPaddedRows, List.append_assoc]
   rw [List.getElem_append_left (by simp [hi])]; simp
+
 /-- At `r₀ = #{k ∈ Finset.range (μ.colLen 0) | μ.colLen 0 + 1 ≤ μ.rowLen k}`, the row length of
 `bulgarianSolitaire μ` equals `μ.colLen 0`. -/
 theorem rowLen_bulgarianSolitaire_eq (μ : YoungDiagram) :
@@ -634,6 +704,7 @@ theorem rowLen_bulgarianSolitaire_eq (μ : YoungDiagram) :
   rw [bulgarianSolitaire_eq_ofRowLens_bsPaddedRows μ, rowLen_ofRowLens ⟨insIdx μ, hlen⟩]
   simp only [Fin.getElem_fin, bsPaddedRows, List.append_assoc]
   rw [List.getElem_append_right (by simp)]; simp
+
 /-- For `r ≥ #{k ∈ Finset.range (μ.colLen 0) | μ.colLen 0 + 1 ≤ μ.rowLen k}`, row `r + 1` of
 `bulgarianSolitaire μ` has length `μ.rowLen r - 1`. -/
 theorem rowLen_bulgarianSolitaire_succ_of_le (μ : YoungDiagram) {r : ℕ}
@@ -654,6 +725,7 @@ theorem rowLen_bulgarianSolitaire_succ_of_le (μ : YoungDiagram) {r : ℕ}
       rw [bulgarianSolitaire_eq_ofRowLens_bsPaddedRows μ, mem_ofRowLens] at hmem
       rcases hmem with ⟨hlt, _⟩; rw [length_bsPaddedRows] at hlt; omega
     rw [hzero, rowLen_eq_zero_of_colLen_zero_le μ (by omega)]
+
 /-- **Piecewise row-length formula for Bulgarian solitaire on Young diagrams**: letting
 `ℓ = μ.colLen 0` and `r₀ = #{i ∈ Finset.range ℓ | ℓ + 1 ≤ μ.rowLen i}`, the row lengths of
 `bulgarianSolitaire μ` satisfy `(bulgarianSolitaire μ).rowLen i = μ.rowLen i - 1` for `i < r₀`,
@@ -669,16 +741,20 @@ theorem rowLen_bulgarianSolitaire (μ : YoungDiagram) :
 
 /-- Diagonal coordinate-sum potential `∑ c ∈ μ.cells, (c.1 + c.2)` of a Young diagram `μ`. -/
 def diagWeight (μ : YoungDiagram) : ℕ := ∑ c ∈ μ.cells, (c.1 + c.2)
+
 /-- Unfolded definition of `PaperLib.YoungDiagram.diagWeight`. -/
 theorem diagWeight_def (μ : YoungDiagram) : diagWeight μ = ∑ c ∈ μ.cells, (c.1 + c.2) := by rfl
+
 /-- The empty Young diagram `⊥` has zero diagonal potential. -/
 @[simp, grind =] theorem diagWeight_bot : diagWeight (⊥ : YoungDiagram) = 0 := by simp [diagWeight]
+
 private lemma sum_range_id_eq_choose_two : ∀ m : ℕ, ∑ j ∈ Finset.range m, j = m.choose 2
   | 0 => rfl
   | m + 1 => by
     rw [Finset.sum_range_succ, sum_range_id_eq_choose_two m]
     have hch : (m + 1).choose 2 = m.choose 1 + m.choose 2 := Nat.choose_succ_succ m 1
     rw [Nat.choose_one_right] at hch; omega
+
 private lemma diagWeight_eq_sum_range_of_le (μ : YoungDiagram) {N : ℕ} (hN : μ.colLen 0 ≤ N) :
     diagWeight μ = ∑ i ∈ Finset.range N, (i * μ.rowLen i + (μ.rowLen i).choose 2) := by
   have hmaps : ∀ c ∈ μ.cells, c.1 ∈ Finset.range N := fun c hc ↦ Finset.mem_range.mpr <|
@@ -687,6 +763,7 @@ private lemma diagWeight_eq_sum_range_of_le (μ : YoungDiagram) {N : ℕ} (hN : 
   change ∑ c ∈ μ.row i, (c.1 + c.2) = i * μ.rowLen i + (μ.rowLen i).choose 2
   rw [row_eq_prod, Finset.sum_product, Finset.sum_singleton, Finset.sum_add_distrib,
     Finset.sum_const, Finset.card_range, smul_eq_mul, Nat.mul_comm, sum_range_id_eq_choose_two]
+
 /-- Row-sum formula for the diagonal potential:
 `diagWeight μ = ∑ i ∈ Finset.range (μ.colLen 0), (i * μ.rowLen i + (μ.rowLen i).choose 2)`. -/
 theorem diagWeight_eq_sum_rowLen (μ : YoungDiagram) :
@@ -699,6 +776,7 @@ private lemma choose_two_eq_sub_one_add {a : ℕ} (ha : 1 ≤ a) :
   · omega
   · have hch : (b + 1).choose 2 = b.choose 1 + b.choose 2 := Nat.choose_succ_succ b 1
     rw [Nat.choose_one_right] at hch; simp only [Nat.add_sub_cancel]; omega
+
 private lemma colLen_zero_bulgarianSolitaire_le (μ : YoungDiagram) :
     (bulgarianSolitaire μ).colLen 0 ≤ μ.colLen 0 + 1 := by
   by_contra hlt
@@ -707,6 +785,7 @@ private lemma colLen_zero_bulgarianSolitaire_le (μ : YoungDiagram) :
   have hpos : 0 < (bulgarianSolitaire μ).rowLen (μ.colLen 0 + 1) := mem_iff_lt_rowLen.mp hmem
   rw [rowLen_bulgarianSolitaire_succ_of_le μ (insIdx_le_colLen μ),
     rowLen_eq_zero_of_colLen_zero_le μ le_rfl] at hpos; omega
+
 /-- **Exact Lyapunov drop identity for Bulgarian solitaire**: one forward move decreases
 `PaperLib.YoungDiagram.diagWeight` by `∑ i ∈ Finset.range r₀, (μ.rowLen i - 1 - μ.colLen 0)`. -/
 theorem diagWeight_bulgarianSolitaire_add (μ : YoungDiagram) :
@@ -755,11 +834,13 @@ theorem diagWeight_bulgarianSolitaire_add (μ : YoungDiagram) :
     dsimp only [g]; omega
   change diagWeight (bulgarianSolitaire μ) +
     ∑ i ∈ Finset.range (insIdx μ), (μ.rowLen i - 1 - μ.colLen 0) = diagWeight μ; omega
+
 /-- The diagonal potential `PaperLib.YoungDiagram.diagWeight` is non-increasing along every
 forward Bulgarian solitaire move. -/
 theorem diagWeight_bulgarianSolitaire_le (μ : YoungDiagram) :
     diagWeight (bulgarianSolitaire μ) ≤ diagWeight μ := by
   have := diagWeight_bulgarianSolitaire_add μ; omega
+
 /-- The diagonal potential `PaperLib.YoungDiagram.diagWeight` is preserved by
 `bulgarianSolitaire μ` if and only if `μ.rowLen 0 ≤ μ.colLen 0 + 1`. -/
 theorem diagWeight_bulgarianSolitaire_eq_iff (μ : YoungDiagram) :
@@ -782,6 +863,7 @@ private lemma rowLen_bulgarianSolitaire_zero_of_le {μ : YoungDiagram}
       rowLen_bulgarianSolitaire_eq μ
     rwa [hr0] at heq
   · rw [rowLen_bulgarianSolitaire_of_lt μ hrpos]; have := (lt_insIdx_iff μ 0).mp hrpos; omega
+
 private lemma rowLen_bulgarianSolitaire_succ_of_rowLen_zero_le {μ : YoungDiagram}
     (h : μ.rowLen 0 ≤ μ.colLen 0 + 1) (i : ℕ) :
     (bulgarianSolitaire μ).rowLen (i + 1) = μ.rowLen i - 1 := by
@@ -795,12 +877,14 @@ private lemma rowLen_bulgarianSolitaire_succ_of_rowLen_zero_le {μ : YoungDiagra
       rowLen_bulgarianSolitaire_eq μ
     rw [heq, heq']; omega
   · exact rowLen_bulgarianSolitaire_succ_of_le μ (by omega : insIdx μ ≤ i)
+
 /-- **Anti-diagonal cyclic shift (top row)**: when `μ.rowLen 0 ≤ μ.colLen 0 + 1`, cell `(0, d)`
 belongs to `bulgarianSolitaire μ` if and only if `(d, 0)` belongs to `μ`. -/
 theorem mem_bulgarianSolitaire_zero_iff {μ : YoungDiagram}
     (h : μ.rowLen 0 ≤ μ.colLen 0 + 1) (d : ℕ) :
     (0, d) ∈ bulgarianSolitaire μ ↔ (d, 0) ∈ μ := by
   rw [mem_iff_lt_rowLen, rowLen_bulgarianSolitaire_zero_of_le h, mem_iff_lt_colLen]
+
 /-- **Anti-diagonal cyclic shift (subsequent rows)**: when `μ.rowLen 0 ≤ μ.colLen 0 + 1`, cell
 `(i + 1, j)` belongs to `bulgarianSolitaire μ` if and only if `(i, j + 1)` belongs to `μ`. -/
 theorem mem_bulgarianSolitaire_succ_iff {μ : YoungDiagram}
@@ -820,16 +904,19 @@ namespace PaperLib.Nat.Partition
 `j < (sortedParts p).length` and `(sortedParts p).length - 1 ≤ (sortedParts p)[j]`. -/
 @[expose] def IsPlayablePart {n : ℕ} (p : n.Partition) (j : ℕ) : Prop :=
   ∃ hj : j < (sortedParts p).length, (sortedParts p).length - 1 ≤ (sortedParts p)[j]
+
 /-- Unfolded definition of `PaperLib.Nat.Partition.IsPlayablePart`. -/
 theorem isPlayablePart_def {n : ℕ} (p : n.Partition) (j : ℕ) : IsPlayablePart p j =
     (∃ hj : j < (sortedParts p).length, (sortedParts p).length - 1 ≤ (sortedParts p)[j]) :=
   by rfl
+
 /-- Characterization of `PaperLib.Nat.Partition.IsPlayablePart` for a 0-based sorted part index
 `j`. -/
 @[grind =] theorem isPlayablePart_iff {n : ℕ} {p : n.Partition} {j : ℕ} :
     IsPlayablePart p j ↔
       ∃ hj : j < (sortedParts p).length, (sortedParts p).length - 1 ≤ (sortedParts p)[j] :=
   Iff.rfl
+
 /-- Decidability of `PaperLib.Nat.Partition.IsPlayablePart` for a 0-based part index `j : ℕ`. -/
 instance instDecidableIsPlayablePart {n : ℕ} (p : n.Partition) (j : ℕ) :
     Decidable (IsPlayablePart p j) :=
@@ -843,16 +930,20 @@ private lemma cons_getElem_eraseIdx_perm {α : Type*} :
   | _ :: _, 0, _ => List.Perm.refl _
   | a :: l, j + 1, hj => (List.Perm.swap a _ _).trans
       ((cons_getElem_eraseIdx_perm l j (Nat.lt_of_succ_lt_succ hj)).cons a)
+
 private lemma coe_cons_getElem_eraseIdx {α : Type*} (l : List α) {j : ℕ} (hj : j < l.length) :
     (l[j]'hj) ::ₘ (l.eraseIdx j : Multiset α) = (l : Multiset α) :=
   Multiset.coe_eq_coe.mpr (cons_getElem_eraseIdx_perm l j hj)
+
 private lemma eraseIdx_sublist {α : Type*} : ∀ (l : List α) (j : ℕ), (l.eraseIdx j).Sublist l
   | [], _ => List.Sublist.slnil
   | _ :: l, 0 => List.sublist_cons_self _ l
   | a :: l, j + 1 => (eraseIdx_sublist l j).cons_cons a
+
 private lemma sum_map_add_one : ∀ u : List ℕ, (u.map (· + 1)).sum = u.sum + u.length
   | [] => rfl
   | _ :: u => by simp [sum_map_add_one u]; omega
+
 /-- Size conservation for the list of parts produced by playing 0-based index `j` on `p`. -/
 theorem IsPlayablePart.parts_sum_aux {n : ℕ} {p : n.Partition} {j : ℕ} (hj : IsPlayablePart p j) :
     ((((sortedParts p).eraseIdx j).map (· + 1) ++
@@ -863,6 +954,7 @@ theorem IsPlayablePart.parts_sum_aux {n : ℕ} {p : n.Partition} {j : ℕ} (hj :
   simp only [Multiset.sum_cons, Multiset.sum_coe, sum_sortedParts] at hcons
   simp only [Multiset.sum_coe, List.sum_append, sum_map_add_one, List.length_eraseIdx_of_lt hj_lt,
     List.sum_replicate, smul_eq_mul, Nat.mul_one]; omega
+
 private lemma revParts_pairwise {n : ℕ} (p : n.Partition) {j : ℕ}
     (hj : j < (sortedParts p).length) :
     (((sortedParts p).eraseIdx j).map (· + 1) ++
@@ -885,24 +977,29 @@ def revBulgarianSolitaire {n : ℕ} (p : n.Partition) (j : ℕ) : Option n.Parti
       List.replicate ((sortedParts p)[j]'hj.1 - ((sortedParts p).length - 1)) 1 : List ℕ) :
       Multiset ℕ) (IsPlayablePart.parts_sum_aux hj)
   else none
+
 /-- Unfolded characterization of `PaperLib.Nat.Partition.revBulgarianSolitaire`. -/
 theorem revBulgarianSolitaire_def {n : ℕ} (p : n.Partition) (j : ℕ) :
     revBulgarianSolitaire p j = if hj : IsPlayablePart p j then
       some <| _root_.Nat.Partition.ofSums n ((((sortedParts p).eraseIdx j).map (· + 1) ++
         List.replicate ((sortedParts p)[j]'hj.1 - ((sortedParts p).length - 1)) 1 : List ℕ) :
         Multiset ℕ) (IsPlayablePart.parts_sum_aux hj) else none := by rfl
+
 /-- `revBulgarianSolitaire p j` is `some _` if and only if 0-based index `j` is playable. -/
 @[simp, grind =] theorem isSome_revBulgarianSolitaire_iff {n : ℕ} {p : n.Partition} {j : ℕ} :
     (revBulgarianSolitaire p j).isSome ↔ IsPlayablePart p j := by
   by_cases hj : IsPlayablePart p j <;> simp [revBulgarianSolitaire, hj]
+
 /-- When `j` is not playable for `p`, `revBulgarianSolitaire p j` returns `none`. -/
 theorem eq_none_of_not_isPlayablePart {n : ℕ} {p : n.Partition} {j : ℕ}
     (h : ¬ IsPlayablePart p j) : revBulgarianSolitaire p j = none :=
   dite_eq_right_iff.mpr fun hj ↦ False.elim (h hj)
+
 /-- Any `some q` returned by `revBulgarianSolitaire p j` witnesses `j < (sortedParts p).length`. -/
 theorem lt_length_sortedParts_of_revBulgarianSolitaire {n : ℕ} {p q : n.Partition} {j : ℕ}
     (h : revBulgarianSolitaire p j = some q) : j < (sortedParts p).length :=
   (isSome_revBulgarianSolitaire_iff.mp (h ▸ rfl)).1
+
 /-- Exact decreasingly sorted parts of the reverse Bulgarian solitaire image `q` when
 `revBulgarianSolitaire p j = some q` (for 0-based index `j`). -/
 theorem sortedParts_of_revBulgarianSolitaire {n : ℕ} {p q : n.Partition} {j : ℕ}
@@ -919,6 +1016,7 @@ theorem sortedParts_of_revBulgarianSolitaire {n : ℕ} {p q : n.Partition} {j : 
     rcases hx with ⟨_, _, rfl⟩ | ⟨_, rfl⟩ <;> omega
   rw [sortedParts_def, _root_.Nat.Partition.ofSums_parts, hfilt]
   simpa [w] using List.mergeSort_eq_self (· ≥ ·) (revParts_pairwise p hj.1)
+
 /-- When `revBulgarianSolitaire p j = some q`, `q.parts.card` equals `(sortedParts p)[j]`. -/
 theorem card_parts_of_revBulgarianSolitaire {n : ℕ} {p q : n.Partition} {j : ℕ}
     (h : revBulgarianSolitaire p j = some q) :
@@ -950,6 +1048,7 @@ theorem bulgarianSolitaire_of_revBulgarianSolitaire {n : ℕ} {p q : n.Partition
       simp [(List.mem_replicate.mp hx).2]
   rw [List.map_append, List.filter_append, h1, h2, List.append_nil,
     coe_cons_getElem_eraseIdx (sortedParts p) hj.1, coe_sortedParts p]
+
 /-- Two playable 0-based part indices `j₁, j₂` produce the same reverse Bulgarian solitaire
 partition if and only if they have the same part size `(sortedParts p)[j₁] = (sortedParts p)[j₂]`.
 -/
@@ -970,6 +1069,7 @@ theorem revBulgarianSolitaire_eq_revBulgarianSolitaire_iff {n : ℕ} {p : n.Part
     ext1; rw [← coe_sortedParts q₁, ← coe_sortedParts q₂,
       sortedParts_of_revBulgarianSolitaire hq₁, sortedParts_of_revBulgarianSolitaire hq₂,
       ← Multiset.coe_add, ← Multiset.coe_add, ← Multiset.map_coe, ← Multiset.map_coe, her, heq]
+
 /-- **Completeness of reverse Bulgarian solitaire moves**: for `n ≠ 0`, every forward transition
 `bulgarianSolitaire q = p` arises from playing some 0-based part index `j` of `p`. -/
 theorem exists_revBulgarianSolitaire_of_bulgarianSolitaire_eq {n : ℕ} {p q : n.Partition}

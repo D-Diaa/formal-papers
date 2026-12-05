@@ -859,6 +859,7 @@ $x_0 = x_1 = 1$. -/
   | n + 2 => (1 + 1 / ((n : ℝ) + 1)) * poincareFibSeq (n + 1) + poincareFibSeq n
 
 @[simp] theorem poincareFibSeq_zero : poincareFibSeq 0 = 1 := rfl
+
 @[simp] theorem poincareFibSeq_one : poincareFibSeq 1 = 1 := rfl
 
 @[simp]

@@ -1269,6 +1269,7 @@ end DeletionRestrictionAndMain
 section EuclideanLineBenchmarks
 
 private abbrev E1 : Type := EuclideanSpace ℝ (Fin 1)
+
 private abbrev LineArr : Type := Finset (AffineHyperplane ℝ E1)
 
 private def euclidLineCoord : E1 →ₗ[ℝ] ℝ :=

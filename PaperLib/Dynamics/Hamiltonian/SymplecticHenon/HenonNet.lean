@@ -106,8 +106,11 @@ input dimension `n` and output dimension `1`. -/
 theorem toANN_def (L : HenonNetLayer n) : L.toANN = ⟨n, 1, L.potential⟩ := by rfl
 
 @[simp, grind =] theorem toANN_inDim (L : HenonNetLayer n) : L.toANN.inDim = n := by rfl
+
 @[simp, grind =] theorem toANN_outDim (L : HenonNetLayer n) : L.toANN.outDim = 1 := by rfl
+
 @[simp, grind =] theorem toANN_chain (L : HenonNetLayer n) : L.toANN.chain = L.potential := by rfl
+
 @[simp, grind =] theorem length_toANN (L : HenonNetLayer n) :
     L.toANN.length = L.potential.length := by rfl
 
@@ -118,6 +121,7 @@ def evalPotential (L : HenonNetLayer n) (a : ℝ → ℝ) : EuclideanSpace ℝ (
 
 theorem evalPotential_def (L : HenonNetLayer n) (a : ℝ → ℝ) :
     L.evalPotential a = L.toANN.realizeEuclidScalar a rfl rfl := by rfl
+
 theorem evalPotential_apply (L : HenonNetLayer n) (a : ℝ → ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     L.evalPotential a y = L.toANN.realizeEuclidScalar a rfl rfl y := by rfl
 
@@ -140,6 +144,7 @@ noncomputable def eval (L : HenonNetLayer n) (a : ℝ → ℝ) :
 
 theorem eval_def (L : HenonNetLayer n) (a : ℝ → ℝ) :
     L.eval a = henonLayer (L.evalPotential a) L.shift := by rfl
+
 theorem eval_apply (L : HenonNetLayer n) (a : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     L.eval a z = henonLayer (L.evalPotential a) L.shift z := by rfl
 
@@ -150,6 +155,7 @@ noncomputable def evalInv (L : HenonNetLayer n) (a : ℝ → ℝ) :
 
 theorem evalInv_def (L : HenonNetLayer n) (a : ℝ → ℝ) :
     L.evalInv a = henonLayerInv (L.evalPotential a) L.shift := by rfl
+
 theorem evalInv_apply (L : HenonNetLayer n) (a : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     L.evalInv a z = henonLayerInv (L.evalPotential a) L.shift z := by rfl
 
@@ -288,6 +294,7 @@ variable {n : ℕ}
 def id (n : ℕ) : HenonNet n := ⟨[]⟩
 
 theorem id_def (n : ℕ) : HenonNet.id n = ⟨[]⟩ := by rfl
+
 @[simp, grind =] theorem layers_id (n : ℕ) : (HenonNet.id n).layers = [] := by rfl
 
 /-- Canonical `Inhabited` instance for `HenonNet n`, given by `HenonNet.id n`. -/
@@ -309,8 +316,10 @@ theorem depth_def (H : HenonNet n) : H.depth = H.layers.length := by rfl
 def single (L : HenonNetLayer n) : HenonNet n := ⟨[L]⟩
 
 theorem single_def (L : HenonNetLayer n) : HenonNet.single L = ⟨[L]⟩ := by rfl
+
 @[simp, grind =] theorem layers_single (L : HenonNetLayer n) :
     (HenonNet.single L).layers = [L] := by rfl
+
 @[simp, grind =] theorem depth_single (L : HenonNetLayer n) :
     (HenonNet.single L).depth = 1 := by rfl
 
@@ -322,10 +331,14 @@ theorem comp_def (H₂ H₁ : HenonNet n) : H₂.comp H₁ = ⟨H₁.layers ++ H
 
 @[simp, grind =] theorem layers_comp (H₂ H₁ : HenonNet n) :
     (H₂.comp H₁).layers = H₁.layers ++ H₂.layers := by rfl
+
 @[simp, grind =] theorem depth_comp (H₂ H₁ : HenonNet n) :
     (H₂.comp H₁).depth = H₁.depth + H₂.depth := by simp [depth_def]
+
 @[simp, grind =] theorem comp_id (H : HenonNet n) : H.comp (HenonNet.id n) = H := by ext; simp
+
 @[simp, grind =] theorem id_comp (H : HenonNet n) : (HenonNet.id n).comp H = H := by ext; simp
+
 theorem comp_assoc (H₃ H₂ H₁ : HenonNet n) :
     (H₃.comp H₂).comp H₁ = H₃.comp (H₂.comp H₁) := by ext; simp [List.append_assoc]
 
@@ -337,13 +350,17 @@ noncomputable def eval (H : HenonNet n) (a : ℝ → ℝ) :
 
 theorem eval_def (H : HenonNet n) (a : ℝ → ℝ) :
     H.eval a = henonComp (H.layers.map fun L ↦ (L.evalPotential a, L.shift)) := by rfl
+
 theorem eval_apply (H : HenonNet n) (a : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     H.eval a z = henonComp (H.layers.map fun L ↦ (L.evalPotential a, L.shift)) z := by rfl
+
 @[simp, grind =] theorem eval_id (a : ℝ → ℝ) : (HenonNet.id n).eval a = _root_.id := by
   rw [eval_def, layers_id, List.map_nil, henonComp_nil]
+
 @[simp, grind =] theorem eval_single (L : HenonNetLayer n) (a : ℝ → ℝ) :
     (HenonNet.single L).eval a = L.eval a := by
   rw [eval_def, layers_single, List.map_singleton, henonComp_singleton, L.eval_def]
+
 @[simp, grind =] theorem eval_comp (H₂ H₁ : HenonNet n) (a : ℝ → ℝ) :
     (H₂.comp H₁).eval a = H₂.eval a ∘ H₁.eval a := by
   rw [eval_def, layers_comp, List.map_append, henonComp_append, eval_def, eval_def]
@@ -356,13 +373,17 @@ noncomputable def evalInv (H : HenonNet n) (a : ℝ → ℝ) :
 
 theorem evalInv_def (H : HenonNet n) (a : ℝ → ℝ) :
     H.evalInv a = henonCompInv (H.layers.map fun L ↦ (L.evalPotential a, L.shift)) := by rfl
+
 theorem evalInv_apply (H : HenonNet n) (a : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     H.evalInv a z = henonCompInv (H.layers.map fun L ↦ (L.evalPotential a, L.shift)) z := by rfl
+
 @[simp, grind =] theorem evalInv_id (a : ℝ → ℝ) : (HenonNet.id n).evalInv a = _root_.id := by
   rw [evalInv_def, layers_id, List.map_nil, henonCompInv_nil]
+
 @[simp, grind =] theorem evalInv_single (L : HenonNetLayer n) (a : ℝ → ℝ) :
     (HenonNet.single L).evalInv a = L.evalInv a := by
   rw [evalInv_def, layers_single, List.map_singleton, henonCompInv_singleton, L.evalInv_def]
+
 @[simp, grind =] theorem evalInv_comp (H₂ H₁ : HenonNet n) (a : ℝ → ℝ) :
     (H₂.comp H₁).evalInv a = H₁.evalInv a ∘ H₂.evalInv a := by
   rw [evalInv_def, layers_comp, List.map_append, henonCompInv_append, evalInv_def, evalInv_def]
@@ -408,6 +429,7 @@ theorem evalEquiv_def (H : HenonNet n) (a : ℝ → ℝ) :
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : (H.evalEquiv a).symm z = H.evalInv a z := by rfl
 
 theorem evalEquiv_id (a : ℝ → ℝ) : (HenonNet.id n).evalEquiv a = Equiv.refl _ := by ext z; simp
+
 theorem evalEquiv_comp (H₂ H₁ : HenonNet n) (a : ℝ → ℝ) :
     (H₂.comp H₁).evalEquiv a = (H₁.evalEquiv a).trans (H₂.evalEquiv a) := by ext z; simp
 
@@ -486,6 +508,7 @@ theorem isShallow_def (H : HenonNet n) :
     (HenonNet.mk layers).IsShallow ↔ ∀ L ∈ layers, L.potential.length = 2 := Iff.rfl
 
 @[simp, grind =] theorem isShallow_id (n : ℕ) : (HenonNet.id n).IsShallow := by simp [isShallow_iff]
+
 @[simp, grind =] theorem isShallow_single (L : HenonNetLayer n) :
     (HenonNet.single L).IsShallow ↔ L.potential.length = 2 := by simp [isShallow_iff]
 

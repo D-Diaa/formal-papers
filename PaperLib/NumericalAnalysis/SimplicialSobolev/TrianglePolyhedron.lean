@@ -137,60 +137,80 @@ theorem affineIndependent_iff_triangleSignedAreaPts_ne_zero (v : Fin 3 → Vec2)
 
 /-- Signed area `mathcal{A}(T)` of a nondegenerate planar triangle `T : Affine.Triangle ℝ Vec2`. -/
 def triangleSignedArea (T : Affine.Triangle ℝ Vec2) : ℝ := triangleSignedAreaPts T.points
+
 theorem triangleSignedArea_def (T : Affine.Triangle ℝ Vec2) :
     triangleSignedArea T = triangleSignedAreaPts T.points := rfl
+
 theorem triangleSignedArea_ne_zero (T : Affine.Triangle ℝ Vec2) : triangleSignedArea T ≠ 0 :=
   (affineIndependent_iff_triangleSignedAreaPts_ne_zero T.points).mp T.independent
 
 /-- Area `|T| = |mathcal{A}(T)|` of a planar triangle `T : Affine.Triangle ℝ Vec2`. -/
 def triangleArea (T : Affine.Triangle ℝ Vec2) : ℝ := |triangleSignedArea T|
+
 theorem triangleArea_def (T : Affine.Triangle ℝ Vec2) :
     triangleArea T = |triangleSignedArea T| := rfl
+
 theorem triangleArea_pos (T : Affine.Triangle ℝ Vec2) : 0 < triangleArea T :=
   abs_pos.mpr (triangleSignedArea_ne_zero T)
+
 theorem triangleArea_nonneg (T : Affine.Triangle ℝ Vec2) : 0 ≤ triangleArea T :=
   (triangleArea_pos T).le
 
 /-- Counterclockwise quarter-turn rotation `R_{π/2}(x₁, x₂) = (-x₂, x₁)` on `Vec2`. -/
 def rot90Vec2 (x : Vec2) : Vec2 := vec2 (-(x 1)) (x 0)
+
 theorem rot90Vec2_def (x : Vec2) : rot90Vec2 x = vec2 (-(x 1)) (x 0) := rfl
+
 @[simp, grind =] theorem rot90Vec2_zero_coord (x : Vec2) : rot90Vec2 x 0 = -(x 1) := rfl
+
 @[simp, grind =] theorem rot90Vec2_one_coord (x : Vec2) : rot90Vec2 x 1 = x 0 := rfl
+
 @[simp] theorem rot90Vec2_vec2 (a b : ℝ) : rot90Vec2 (vec2 a b) = vec2 (-b) a := rfl
+
 @[simp] theorem rot90Vec2_add (x y : Vec2) : rot90Vec2 (x + y) = rot90Vec2 x + rot90Vec2 y := by
   ext i; fin_cases i <;> simp [rot90Vec2_def]; ring
+
 @[simp] theorem rot90Vec2_sub (x y : Vec2) : rot90Vec2 (x - y) = rot90Vec2 x - rot90Vec2 y := by
   ext i; fin_cases i <;> simp [rot90Vec2_def]; ring
+
 @[simp] theorem rot90Vec2_smul (c : ℝ) (x : Vec2) : rot90Vec2 (c • x) = c • rot90Vec2 x := by
   ext i; fin_cases i <;> simp [rot90Vec2_def]
+
 @[simp] theorem norm_rot90Vec2 (x : Vec2) : ‖rot90Vec2 x‖ = ‖x‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [norm_sq_eq_coord_sum, norm_sq_eq_coord_sum]
   simp only [rot90Vec2_zero_coord, rot90Vec2_one_coord, neg_sq]; ring
+
 theorem inner_rot90Vec2_self (x : Vec2) : ⟪x, rot90Vec2 x⟫_ℝ = 0 := by
   rw [inner_eq_coord_sum, rot90Vec2_zero_coord, rot90Vec2_one_coord]; ring
+
 theorem inner_rot90Vec2_eq_det (p q : Vec2) :
     ⟪p, rot90Vec2 q⟫_ℝ = -(p 0 * q 1 - q 0 * p 1) := by
   rw [inner_eq_coord_sum, rot90Vec2_zero_coord, rot90Vec2_one_coord]; ring
 
 /-- Open triangle `mathring{T} = interior T.closedInterior` in `Vec2`. -/
 def openTriangle (T : Affine.Triangle ℝ Vec2) : Set Vec2 := interior T.closedInterior
+
 theorem openTriangle_def (T : Affine.Triangle ℝ Vec2) :
     openTriangle T = interior T.closedInterior := rfl
+
 theorem isOpen_openTriangle (T : Affine.Triangle ℝ Vec2) : IsOpen (openTriangle T) :=
   isOpen_interior
+
 theorem openTriangle_subset_closedInterior (T : Affine.Triangle ℝ Vec2) :
     openTriangle T ⊆ T.closedInterior := interior_subset
 
 /-- `i`-th opposite closed edge segment `[v_{i+1}, v_{i+2}]` of `T : Affine.Triangle ℝ Vec2`. -/
 def triangleEdge (T : Affine.Triangle ℝ Vec2) (i : Fin 3) : Set Vec2 :=
   segment ℝ (T.points (i + 1)) (T.points (i + 2))
+
 theorem triangleEdge_def (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleEdge T i = segment ℝ (T.points (i + 1)) (T.points (i + 2)) := rfl
 
 /-- Length `|e_i(T)| = ‖T.points (i + 2) - T.points (i + 1)‖` of the `i`-th opposite edge. -/
 def triangleEdgeLength (T : Affine.Triangle ℝ Vec2) (i : Fin 3) : ℝ :=
   ‖T.points (i + 2) - T.points (i + 1)‖
+
 theorem triangleEdgeLength_def (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleEdgeLength T i = ‖T.points (i + 2) - T.points (i + 1)‖ := rfl
 
@@ -199,6 +219,7 @@ theorem triangleEdgeLength_pos (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     0 < triangleEdgeLength T i := by
   rw [triangleEdgeLength_def, norm_pos_iff, sub_ne_zero]
   exact T.independent.injective.ne (by fin_cases i <;> decide)
+
 theorem triangleEdgeLength_ne_zero (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleEdgeLength T i ≠ 0 := (triangleEdgeLength_pos T i).ne'
 
@@ -230,6 +251,7 @@ theorem triangleEdge_injective (T : Affine.Triangle ℝ Vec2) :
 def triangleNormal (T : Affine.Triangle ℝ Vec2) (i : Fin 3) : Vec2 :=
   (-(Real.sign (triangleSignedArea T)) / triangleEdgeLength T i) •
     rot90Vec2 (T.points (i + 2) - T.points (i + 1))
+
 theorem triangleNormal_def (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleNormal T i = (-(Real.sign (triangleSignedArea T)) / triangleEdgeLength T i) •
       rot90Vec2 (T.points (i + 2) - T.points (i + 1)) := rfl
@@ -237,6 +259,7 @@ theorem triangleNormal_def (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
 /-- Half-space offset `c_{T, i} = ⟪T.points (i + 1), triangleNormal T i⟫` of the `i`-th edge. -/
 def triangleOffset (T : Affine.Triangle ℝ Vec2) (i : Fin 3) : ℝ :=
   ⟪T.points (i + 1), triangleNormal T i⟫_ℝ
+
 theorem triangleOffset_def (T : Affine.Triangle ℝ Vec2) (i : Fin 3) :
     triangleOffset T i = ⟪T.points (i + 1), triangleNormal T i⟫_ℝ := rfl
 
@@ -247,10 +270,14 @@ def refTriangle : Affine.Triangle ℝ Vec2 where
     rw [affineIndependent_iff_triangleSignedAreaPts_ne_zero, triangleSignedAreaPts_def]; norm_num
 
 @[simp] theorem refTriangle_points_zero : refTriangle.points 0 = vec2 0 0 := rfl
+
 @[simp] theorem refTriangle_points_one : refTriangle.points 1 = vec2 1 0 := rfl
+
 @[simp] theorem refTriangle_points_two : refTriangle.points 2 = vec2 0 1 := rfl
+
 @[simp] theorem triangleSignedArea_refTriangle : triangleSignedArea refTriangle = 1 / 2 := by
   rw [triangleSignedArea_def, triangleSignedAreaPts_def]; norm_num
+
 @[simp] theorem triangleArea_refTriangle : triangleArea refTriangle = 1 / 2 := by
   rw [triangleArea_def, triangleSignedArea_refTriangle]; norm_num
 
@@ -336,8 +363,10 @@ theorem triangleChart_apply (T : Affine.Triangle ℝ Vec2) (x : Vec2) :
 
 theorem triangleChart_zero (T : Affine.Triangle ℝ Vec2) :
     triangleChart T (vec2 0 0) = T.points 0 := by simp [triangleChart_apply]
+
 @[simp] theorem triangleChart_e1 (T : Affine.Triangle ℝ Vec2) :
     triangleChart T (vec2 1 0) = T.points 1 := by simp [triangleChart_apply]
+
 @[simp] theorem triangleChart_e2 (T : Affine.Triangle ℝ Vec2) :
     triangleChart T (vec2 0 1) = T.points 2 := by simp [triangleChart_apply]
 
@@ -393,6 +422,7 @@ theorem abs_det_triangleChart_linear (T : Affine.Triangle ℝ Vec2) :
 
 /-- Mesh diameter `h_T = diam(T.closedInterior)` of a planar triangle `T`. -/
 def triangleDiam (T : Affine.Triangle ℝ Vec2) : ℝ := Metric.diam T.closedInterior
+
 theorem triangleDiam_def (T : Affine.Triangle ℝ Vec2) :
     triangleDiam T = Metric.diam T.closedInterior := rfl
 
@@ -441,15 +471,19 @@ theorem triangleEdgeLength_le_triangleDiam (T : Affine.Triangle ℝ Vec2) (i : F
     triangleEdgeLength T i ≤ triangleDiam T := by
   rw [triangleDiam_eq_sup_edgeLength]
   exact Finset.le_sup' (triangleEdgeLength T) (Finset.mem_univ i)
+
 theorem triangleDiam_pos (T : Affine.Triangle ℝ Vec2) : 0 < triangleDiam T :=
   (triangleEdgeLength_pos T 0).trans_le (triangleEdgeLength_le_triangleDiam T 0)
+
 theorem triangleDiam_ne_zero (T : Affine.Triangle ℝ Vec2) : triangleDiam T ≠ 0 :=
   (triangleDiam_pos T).ne'
 
 /-- Perimeter `∑ i, triangleEdgeLength T i` of a planar triangle `T`. -/
 def trianglePerimeter (T : Affine.Triangle ℝ Vec2) : ℝ := ∑ i : Fin 3, triangleEdgeLength T i
+
 theorem trianglePerimeter_def (T : Affine.Triangle ℝ Vec2) :
     trianglePerimeter T = ∑ i : Fin 3, triangleEdgeLength T i := rfl
+
 theorem trianglePerimeter_pos (T : Affine.Triangle ℝ Vec2) : 0 < trianglePerimeter T := by
   rw [trianglePerimeter_def, Fin.sum_univ_three]
   linarith [triangleEdgeLength_pos T 0, triangleEdgeLength_pos T 1, triangleEdgeLength_pos T 2]
@@ -457,22 +491,27 @@ theorem trianglePerimeter_pos (T : Affine.Triangle ℝ Vec2) : 0 < trianglePerim
 /-- Incenter `x_in(T) = (∑ i, |e_i| • v_i) / ∑ i, |e_i|` of a planar triangle `T`. -/
 def triangleIncenter (T : Affine.Triangle ℝ Vec2) : Vec2 :=
   (trianglePerimeter T)⁻¹ • ∑ i : Fin 3, triangleEdgeLength T i • T.points i
+
 theorem triangleIncenter_def (T : Affine.Triangle ℝ Vec2) :
     triangleIncenter T =
       (trianglePerimeter T)⁻¹ • ∑ i : Fin 3, triangleEdgeLength T i • T.points i := rfl
 
 /-- Inradius `ρ_T = 2 |T| / ∑ i, |e_i|` of a planar triangle `T`. -/
 def triangleInradius (T : Affine.Triangle ℝ Vec2) : ℝ := (2 * triangleArea T) / trianglePerimeter T
+
 theorem triangleInradius_def (T : Affine.Triangle ℝ Vec2) :
     triangleInradius T = (2 * triangleArea T) / trianglePerimeter T := rfl
+
 theorem triangleInradius_pos (T : Affine.Triangle ℝ Vec2) : 0 < triangleInradius T :=
   div_pos (mul_pos (by norm_num) (triangleArea_pos T)) (trianglePerimeter_pos T)
 
 /-- Scale-invariant `σ`-shape-regularity predicate: `0 < σ` and `h_T ≤ σ * ρ_T`. -/
 def IsShapeRegularTriangle (σ : ℝ) (T : Affine.Triangle ℝ Vec2) : Prop :=
   0 < σ ∧ triangleDiam T ≤ σ * triangleInradius T
+
 theorem isShapeRegularTriangle_def (σ : ℝ) (T : Affine.Triangle ℝ Vec2) :
     IsShapeRegularTriangle σ T ↔ 0 < σ ∧ triangleDiam T ≤ σ * triangleInradius T := Iff.rfl
+
 @[simp, grind =] theorem isShapeRegularTriangle_iff (σ : ℝ) (T : Affine.Triangle ℝ Vec2) :
     IsShapeRegularTriangle σ T ↔ 0 < σ ∧ triangleDiam T ≤ σ * triangleInradius T := Iff.rfl
 

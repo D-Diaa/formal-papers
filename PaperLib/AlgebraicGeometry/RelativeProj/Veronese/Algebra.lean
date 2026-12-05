@@ -43,15 +43,18 @@ private def commMonHomOfHomogeneous {B A : CommMon (GradedObject ℕ X.Modules)}
       have h := mul_f i j; rw [Mon.mul_eq, Mon.mul_eq] at h
       exact (Category.assoc _ _ _).symm.trans h.symm)
   CommMon.homMk (Mon.Hom.mk' (M := B.toMon) (N := A.toMon) f hf.one_hom hf.mul_hom)
+
 private theorem eqToHom_comp_hom_apply {B A : CommMon (GradedObject ℕ X.Modules)}
     (φ : B ⟶ A) {a b : ℕ} (h : a = b) :
     eqToHom (congrArg B.toMon.X h) ≫ φ.hom.hom b =
       φ.hom.hom a ≫ eqToHom (congrArg A.toMon.X h) := by subst h; simp
+
 private theorem eqToHom_tensor_mul {A : CommMon (GradedObject ℕ X.Modules)}
     {i i' j j' : ℕ} (hi : i = i') (hj : j = j') :
     (eqToHom (congrArg A.toMon.X hi) ⊗ₘ eqToHom (congrArg A.toMon.X hj)) ≫ A.toMon.mul i' j' =
       A.toMon.mul i j ≫ eqToHom (congrArg A.toMon.X (congrArg₂ (· + ·) hi hj)) := by
   subst hi hj; simp
+
 private theorem veronese_one_mul (A : CommMon (GradedObject ℕ X.Modules)) (d n : ℕ) :
     ((A.toMon.one ≫ eqToHom (congrArg A.toMon.X (Nat.zero_mul d).symm)) ▷ A.toMon.X (n * d)) ≫
         A.toMon.mul (0 * d) (n * d) ≫ eqToHom (congrArg A.toMon.X (Nat.add_mul 0 n d).symm) =
@@ -61,6 +64,7 @@ private theorem veronese_one_mul (A : CommMon (GradedObject ℕ X.Modules)) (d n
   have h := eqToHom_tensor_mul (A := A) (Nat.zero_mul d).symm (rfl : n * d = n * d)
   simp only [eqToHom_refl, tensorHom_id] at h
   rw [reassoc_of% h, A.toMon.one_mul_assoc (n * d)]; simp only [eqToHom_trans]
+
 private theorem veronese_mul_one (A : CommMon (GradedObject ℕ X.Modules)) (d n : ℕ) :
     (A.toMon.X (n * d) ◁ (A.toMon.one ≫ eqToHom (congrArg A.toMon.X (Nat.zero_mul d).symm))) ≫
         A.toMon.mul (n * d) (0 * d) ≫ eqToHom (congrArg A.toMon.X (Nat.add_mul n 0 d).symm) =
@@ -70,6 +74,7 @@ private theorem veronese_mul_one (A : CommMon (GradedObject ℕ X.Modules)) (d n
   have h := eqToHom_tensor_mul (A := A) (rfl : n * d = n * d) (Nat.zero_mul d).symm
   simp only [eqToHom_refl, id_tensorHom] at h
   rw [reassoc_of% h, A.toMon.mul_one_assoc (n * d)]; simp only [eqToHom_trans]
+
 private theorem veronese_mul_assoc (A : CommMon (GradedObject ℕ X.Modules)) (d i j k : ℕ) :
     ((A.toMon.mul (i * d) (j * d) ≫ eqToHom (congrArg A.toMon.X (Nat.add_mul i j d).symm)) ▷
         A.toMon.X (k * d)) ≫
@@ -88,6 +93,7 @@ private theorem veronese_mul_assoc (A : CommMon (GradedObject ℕ X.Modules)) (d
   simp only [eqToHom_refl, tensorHom_id, id_tensorHom] at hl hr
   rw [reassoc_of% hl, reassoc_of% hr, A.toMon.mul_assoc_assoc (i * d) (j * d) (k * d)]
   simp only [eqToHom_trans]
+
 private theorem veronese_mul_comm (A : CommMon (GradedObject ℕ X.Modules)) (d i j : ℕ) :
     (β_ (A.toMon.X (i * d)) (A.toMon.X (j * d))).hom ≫
         A.toMon.mul (j * d) (i * d) ≫ eqToHom (congrArg A.toMon.X (Nat.add_mul j i d).symm) =
@@ -149,6 +155,7 @@ theorem veronese_toMon_X (A : CommMon (GradedObject ℕ X.Modules)) (d n : ℕ) 
 instance isQuasicoherent_veronese (A : CommMon (GradedObject ℕ X.Modules))
     [∀ n, (A.X n).IsQuasicoherent] (d n : ℕ) : ((A.veronese d).X n).IsQuasicoherent :=
   (A.veronese_X d n).symm ▸ inferInstanceAs (A.X (n * d)).IsQuasicoherent
+
 private lemma eqToHom_comp_eqToHom_tensor {M₁ M₂ N₁ N₂ P₁ P₂ : X.Modules}
     (h₁ : M₁ = N₁) (h₂ : M₂ = N₂) (k₁ : N₁ = P₁) (k₂ : N₂ = P₂) :
     eqToHom (h₁.trans k₁) ⊗ₘ eqToHom (h₂.trans k₂) =

@@ -208,43 +208,57 @@ section ModuleStructure
 variable {R L V : Type*}
 
 instance [Zero L] [Zero V] : Zero (LieModuleSemidirect L V) := ⟨⟨0, 0⟩⟩
+
 instance [Zero L] [Zero V] : Inhabited (LieModuleSemidirect L V) := ⟨0⟩
+
 instance [Add L] [Add V] : Add (LieModuleSemidirect L V) :=
   ⟨fun z₁ z₂ ↦ ⟨z₁.liePart + z₂.liePart, z₁.modPart + z₂.modPart⟩⟩
+
 instance [Neg L] [Neg V] : Neg (LieModuleSemidirect L V) :=
   ⟨fun z ↦ ⟨-z.liePart, -z.modPart⟩⟩
+
 instance [Sub L] [Sub V] : Sub (LieModuleSemidirect L V) :=
   ⟨fun z₁ z₂ ↦ ⟨z₁.liePart - z₂.liePart, z₁.modPart - z₂.modPart⟩⟩
+
 instance [SMul R L] [SMul R V] : SMul R (LieModuleSemidirect L V) :=
   ⟨fun c z ↦ ⟨c • z.liePart, c • z.modPart⟩⟩
 
 /-- First component of zero in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem liePart_zero [Zero L] [Zero V] :
     (0 : LieModuleSemidirect L V).liePart = 0 := rfl
+
 /-- Second component of zero in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem modPart_zero [Zero L] [Zero V] :
     (0 : LieModuleSemidirect L V).modPart = 0 := rfl
+
 /-- First component of a sum in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem liePart_add [Add L] [Add V] (z₁ z₂ : LieModuleSemidirect L V) :
     (z₁ + z₂).liePart = z₁.liePart + z₂.liePart := rfl
+
 /-- Second component of a sum in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem modPart_add [Add L] [Add V] (z₁ z₂ : LieModuleSemidirect L V) :
     (z₁ + z₂).modPart = z₁.modPart + z₂.modPart := rfl
+
 /-- First component of a negation in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem liePart_neg [Neg L] [Neg V] (z : LieModuleSemidirect L V) :
     (-z).liePart = -z.liePart := rfl
+
 /-- Second component of a negation in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem modPart_neg [Neg L] [Neg V] (z : LieModuleSemidirect L V) :
     (-z).modPart = -z.modPart := rfl
+
 /-- First component of a difference in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem liePart_sub [Sub L] [Sub V] (z₁ z₂ : LieModuleSemidirect L V) :
     (z₁ - z₂).liePart = z₁.liePart - z₂.liePart := rfl
+
 /-- Second component of a difference in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem modPart_sub [Sub L] [Sub V] (z₁ z₂ : LieModuleSemidirect L V) :
     (z₁ - z₂).modPart = z₁.modPart - z₂.modPart := rfl
+
 /-- First component of scalar multiplication in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem liePart_smul [SMul R L] [SMul R V] (c : R) (z : LieModuleSemidirect L V) :
     (c • z).liePart = c • z.liePart := rfl
+
 /-- Second component of scalar multiplication in `LieModuleSemidirect`. -/
 @[simp, grind =] theorem modPart_smul [SMul R L] [SMul R V] (c : R) (z : LieModuleSemidirect L V) :
     (c • z).modPart = c • z.modPart := rfl
@@ -400,8 +414,10 @@ variable {R L V}
 
 /-- First component of `inlLieHom R L V x`. -/
 @[simp, grind =] theorem liePart_inlLieHom (x : L) : (inlLieHom R L V x).liePart = x := rfl
+
 /-- Second component of `inlLieHom R L V x`. -/
 @[simp, grind =] theorem modPart_inlLieHom (x : L) : (inlLieHom R L V x).modPart = 0 := rfl
+
 /-- Evaluation of `fstLieHom R L V`. -/
 @[simp, grind =] theorem fstLieHom_apply (z : LieModuleSemidirect L V) :
     fstLieHom R L V z = z.liePart := rfl

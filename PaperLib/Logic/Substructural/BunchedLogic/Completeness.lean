@@ -716,22 +716,31 @@ both additive and multiplicative conjunctions as `⊓`, units as `⊤`, and impl
 
 @[simp] theorem evalHeyting_var (v : α → H) (p : α) :
     (var p).evalHeyting v = v p := by rfl
+
 @[simp] theorem evalHeyting_top (v : α → H) :
     (top : BIFormula α).evalHeyting v = ⊤ := by rfl
+
 @[simp] theorem evalHeyting_bot (v : α → H) :
     (bot : BIFormula α).evalHeyting v = ⊥ := by rfl
+
 @[simp] theorem evalHeyting_mtop (v : α → H) :
     (mtop : BIFormula α).evalHeyting v = ⊤ := by rfl
+
 @[simp] theorem evalHeyting_and (v : α → H) (φ ψ : BIFormula α) :
     (and φ ψ).evalHeyting v = φ.evalHeyting v ⊓ ψ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_or (v : α → H) (φ ψ : BIFormula α) :
     (or φ ψ).evalHeyting v = φ.evalHeyting v ⊔ ψ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_imp (v : α → H) (φ ψ : BIFormula α) :
     (imp φ ψ).evalHeyting v = φ.evalHeyting v ⇨ ψ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_mand (v : α → H) (φ ψ : BIFormula α) :
     (mand φ ψ).evalHeyting v = φ.evalHeyting v ⊓ ψ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_wand (v : α → H) (φ ψ : BIFormula α) :
     (wand φ ψ).evalHeyting v = φ.evalHeyting v ⇨ ψ.evalHeyting v := by rfl
+
 /-- Collapsed Heyting evaluation maps syntactic negation `φ.neg` to Heyting complement `ᶜ`. -/
 theorem evalHeyting_neg (v : α → H) (φ : BIFormula α) :
     φ.neg.evalHeyting v = (φ.evalHeyting v)ᶜ := by
@@ -755,12 +764,16 @@ interpreting both bunching constructors as `⊓` and both empty-context units as
 
 @[simp] theorem evalHeyting_leaf (v : α → H) (φ : BIFormula α) :
     (leaf φ).evalHeyting v = φ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_addUnit (v : α → H) :
     (addUnit : Bunch (BIFormula α)).evalHeyting v = ⊤ := by rfl
+
 @[simp] theorem evalHeyting_mulUnit (v : α → H) :
     (mulUnit : Bunch (BIFormula α)).evalHeyting v = ⊤ := by rfl
+
 @[simp] theorem evalHeyting_add (v : α → H) (Γ Δ : Bunch (BIFormula α)) :
     (add Γ Δ).evalHeyting v = Γ.evalHeyting v ⊓ Δ.evalHeyting v := by rfl
+
 @[simp] theorem evalHeyting_mul (v : α → H) (Γ Δ : Bunch (BIFormula α)) :
     (mul Γ Δ).evalHeyting v = Γ.evalHeyting v ⊓ Δ.evalHeyting v := by rfl
 

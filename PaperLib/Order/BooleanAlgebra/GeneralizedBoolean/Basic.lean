@@ -193,8 +193,10 @@ instance instFunLike : FunLike (GeneralizedBooleanAlgHom A B) A B where
   map_bot f := f.map_bot'
 
 @[simp, grind =] lemma toFun_eq_coe (f : GeneralizedBooleanAlgHom A B) : f.toFun = f := rfl
+
 @[simp, grind =]
 lemma coe_toLatticeHom (f : GeneralizedBooleanAlgHom A B) : ⇑f.toLatticeHom = f := rfl
+
 @[simp, grind =] lemma coe_toBotHom (f : GeneralizedBooleanAlgHom A B) : ⇑f.toBotHom = f := rfl
 
 /-- Function-extensionality principle for `GeneralizedBooleanAlgHom`. -/
@@ -218,6 +220,7 @@ variable (A) in
   map_bot' := rfl
 
 @[simp, grind =] lemma id_apply (a : A) : GeneralizedBooleanAlgHom.id A a = a := rfl
+
 @[simp] lemma coe_id : ⇑(GeneralizedBooleanAlgHom.id A) = id := rfl
 
 /-- Composition of generalized Boolean algebra homomorphisms. -/
@@ -231,15 +234,19 @@ variable (A) in
 @[simp, grind =]
 lemma comp_apply (g : GeneralizedBooleanAlgHom B C) (f : GeneralizedBooleanAlgHom A B) (a : A) :
     g.comp f a = g (f a) := rfl
+
 @[simp]
 lemma coe_comp (g : GeneralizedBooleanAlgHom B C) (f : GeneralizedBooleanAlgHom A B) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp]
 lemma comp_id (f : GeneralizedBooleanAlgHom A B) :
     f.comp (GeneralizedBooleanAlgHom.id A) = f := by ext; rfl
+
 @[simp]
 lemma id_comp (f : GeneralizedBooleanAlgHom A B) :
     (GeneralizedBooleanAlgHom.id B).comp f = f := by ext; rfl
+
 @[simp]
 lemma comp_assoc (h : GeneralizedBooleanAlgHom C D) (g : GeneralizedBooleanAlgHom B C)
     (f : GeneralizedBooleanAlgHom A B) : (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
@@ -376,6 +383,7 @@ variable (A) in
   isProper' := GeneralizedBooleanAlgHom.IsProper.id A
 
 @[simp, grind =] lemma id_apply (a : A) : ProperGeneralizedBooleanAlgHom.id A a = a := rfl
+
 @[simp] lemma coe_id : ⇑(ProperGeneralizedBooleanAlgHom.id A) = id := rfl
 
 /-- Composition of proper homomorphisms of generalized Boolean algebras. -/
@@ -388,15 +396,19 @@ def comp (g : ProperGeneralizedBooleanAlgHom B C) (f : ProperGeneralizedBooleanA
 @[simp, grind =]
 lemma comp_apply (g : ProperGeneralizedBooleanAlgHom B C)
     (f : ProperGeneralizedBooleanAlgHom A B) (a : A) : g.comp f a = g (f a) := rfl
+
 @[simp]
 lemma coe_comp (g : ProperGeneralizedBooleanAlgHom B C)
     (f : ProperGeneralizedBooleanAlgHom A B) : ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp]
 lemma comp_id (f : ProperGeneralizedBooleanAlgHom A B) :
     f.comp (ProperGeneralizedBooleanAlgHom.id A) = f := by ext; rfl
+
 @[simp]
 lemma id_comp (f : ProperGeneralizedBooleanAlgHom A B) :
     (ProperGeneralizedBooleanAlgHom.id B).comp f = f := by ext; rfl
+
 @[simp]
 lemma comp_assoc (h : ProperGeneralizedBooleanAlgHom C D)
     (g : ProperGeneralizedBooleanAlgHom B C) (f : ProperGeneralizedBooleanAlgHom A B) :
@@ -481,9 +493,11 @@ variable (A) in
 @[simp, grind =]
 lemma symm_apply_apply (e : GeneralizedBooleanAlgEquiv A B) (a : A) : e.symm (e a) = a :=
   e.toRelIso.symm_apply_apply a
+
 @[simp, grind =]
 lemma apply_symm_apply (e : GeneralizedBooleanAlgEquiv A B) (b : B) : e (e.symm b) = b :=
   e.toRelIso.apply_symm_apply b
+
 @[simp] lemma symm_symm (e : GeneralizedBooleanAlgEquiv A B) : e.symm.symm = e := rfl
 
 /-- Transitivity of `GeneralizedBooleanAlgEquiv`. -/
@@ -957,6 +971,7 @@ lemma mem_comap (f : ProperGeneralizedBooleanAlgHom A B) (U : GenBoolUltrafilter
 
 @[simp, grind =] lemma comap_id (U : GenBoolUltrafilter A) :
     U.comap (ProperGeneralizedBooleanAlgHom.id A) = U := SetLike.ext fun _ ↦ Iff.rfl
+
 /-- Pullback of ultrafilters is contravariantly functorial under composition of proper
 homomorphisms. -/
 @[simp, grind =] lemma comap_comp (g : ProperGeneralizedBooleanAlgHom B C)

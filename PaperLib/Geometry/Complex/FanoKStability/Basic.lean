@@ -466,6 +466,7 @@ theorem biGradedPiece_def (w : Fin (N + 1) → ℤ) (I : Ideal (MvPolynomial (Fi
         MvPolynomial.weightedHomogeneousSubmodule ℂ w k) := (rfl)
 
 private def maxAbsWeight (w : Fin (N + 1) → ℤ) : ℕ := Finset.univ.sup fun j ↦ (w j).natAbs
+
 private lemma abs_weight_le_mul_maxAbsWeight (w : Fin (N + 1) → ℤ) (s : Fin (N + 1) →₀ ℕ) :
     |Finsupp.weight w s| ≤ ((s.sum fun _ n ↦ n) * maxAbsWeight w : ℕ) := by
   rw [show Finsupp.weight w s = ∑ j ∈ s.support, (s j : ℤ) * w j by
@@ -480,6 +481,7 @@ private lemma abs_weight_le_mul_maxAbsWeight (w : Fin (N + 1) → ℤ) (s : Fin 
           exact_mod_cast Finset.le_sup (f := fun i ↦ (w i).natAbs) (Finset.mem_univ j))
           (Nat.cast_nonneg _)
     _ = ((s.sum fun _ n ↦ n) * maxAbsWeight w : ℕ) := by rw [← Finset.sum_mul]; simp [Finsupp.sum]
+
 private lemma biGradedPiece_eq_bot_of_gt (w : Fin (N + 1) → ℤ)
     (I : Ideal (MvPolynomial (Fin (N + 1)) ℂ)) (m : ℕ) {k : ℤ}
     (hk : ((m * maxAbsWeight w : ℕ) : ℤ) < |k|) : biGradedPiece w I m k = ⊥ := by

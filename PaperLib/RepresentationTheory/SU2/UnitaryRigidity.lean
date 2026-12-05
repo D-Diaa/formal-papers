@@ -31,6 +31,7 @@ open scoped Matrix Real Quaternion RealInnerProductSpace
 /-! ### 1. Weyl's Unitary Trick in `GL(2, ℂ)` -/
 namespace Matrix
 private abbrev GL2 := Matrix.GeneralLinearGroup (Fin 2) ℂ
+
 private abbrev M2 := Matrix (Fin 2) (Fin 2) ℂ
 
 /-- **Weyl's unitary trick in `GL(2, ℂ)`**: every finite subgroup of
@@ -142,12 +143,19 @@ end Matrix
 /-! ### 2. Standard Cyclic Subgroups of `unitary ℍ[ℝ]` and `i`-Circle Rigidity -/
 namespace Quaternion
 private abbrev UQ := unitary ℍ[ℝ]
+
 private noncomputable abbrev toSU := unitaryEquivSpecialUnitaryGroup
+
 private noncomputable abbrev torE := TauCeti.SU2.torusExp
+
 private noncomputable abbrev Q8 := binaryDihedralUnitarySubgroup 2
+
 private noncomputable abbrev Tst := binaryTetrahedralSubgroup
+
 private noncomputable abbrev Ost := binaryOctahedralSubgroup
+
 private noncomputable abbrev octG := octahedralGen
+
 private noncomputable abbrev rot2 := binaryDihedralUnitaryRotation
 
 /-- Canonical generator `cos (2π / n) + sin (2π / n) i` of the standard cyclic subgroup of
@@ -166,6 +174,7 @@ noncomputable def cyclicUnitarySubgroup (n : ℕ) : Subgroup (unitary ℍ[ℝ]) 
   Subgroup.zpowers (cyclicUnitaryGenerator n)
 
 private noncomputable abbrev cycU := cyclicUnitarySubgroup
+
 private noncomputable abbrev cycG := cyclicUnitaryGenerator
 
 theorem cyclicUnitarySubgroup_def (n : ℕ) :
@@ -307,12 +316,15 @@ theorem eq_cyclicUnitarySubgroup_of_imJ_eq_zero_of_imK_eq_zero
 
 private lemma unitary_normSq (q : UQ) : normSq (q : ℍ[ℝ]) = 1 :=
   (mem_unitary_iff_normSq_eq_one _).mp q.2
+
 private lemma unitary_conj_val (u q : UQ) :
     ((u * q * u⁻¹ : UQ) : ℍ[ℝ]) = (u : ℍ[ℝ]) * (q : ℍ[ℝ]) * star (u : ℍ[ℝ]) := by
   rw [Submonoid.coe_mul, Submonoid.coe_mul, ← Unitary.star_eq_inv, Unitary.coe_star]
+
 private lemma re_conj_unitary (v u : UQ) : ((v * u * v⁻¹ : UQ) : ℍ[ℝ]).re = (u : ℍ[ℝ]).re := by
   rw [unitary_conj_val, show ((v : ℍ[ℝ]) * (u : ℍ[ℝ]) * star (v : ℍ[ℝ])).re =
     (u : ℍ[ℝ]).re * normSq (v : ℍ[ℝ]) by simp [normSq_def']; ring, unitary_normSq v, mul_one]
+
 private lemma card_map_conj {G : Type*} [Group G] (K : Subgroup G) (u : G) :
     Nat.card (K.map (MulAut.conj u).toMonoidHom) = Nat.card K :=
   Nat.card_congr (MulEquiv.subgroupMap (MulAut.conj u) K).toEquiv.symm
@@ -320,11 +332,14 @@ private lemma card_map_conj {G : Type*} [Group G] (K : Subgroup G) (u : G) :
 /-! ### 3. Normalizer of `Q₈` in `unitary ℍ[ℝ]` -/
 private lemma unitI_mem_Q8 : unitI ∈ Q8 :=
   (show unitI = rot2 2 by ext <;> simp) ▸ binaryDihedralUnitaryRotation_mem 2
+
 private lemma unitK_mem_Q8 : unitK ∈ Q8 :=
   (show unitK = unitI * unitJ by ext <;> simp) ▸
     mul_mem unitI_mem_Q8 (unitJ_mem_binaryDihedralUnitarySubgroup 2)
+
 private lemma conj_neg_unitary (w x : UQ) : w * (-x) * w⁻¹ = -(w * x * w⁻¹) :=
   Subtype.ext (by simp [Unitary.coe_neg])
+
 private lemma mem_Q8_cases {q : UQ} (hq : q ∈ Q8) :
     q = 1 ∨ q = -1 ∨ q = unitI ∨ q = -unitI ∨ q = unitJ ∨ q = -unitJ ∨ q = unitK ∨ q = -unitK := by
   have hr : rot2 2 = unitI := by ext <;> simp
@@ -340,6 +355,7 @@ private lemma mem_Q8_cases {q : UQ} (hq : q ∈ Q8) :
           unitaryEquivSpecialUnitaryGroup_binaryDihedralUnitaryRotation])))
     interval_cases m <;> subst h <;>
       simp [pow_succ, Unitary.coe_neg, Subtype.ext_iff, QuaternionAlgebra.ext_iff]
+
 private lemma conj_Q8_mem_normalizer {s : UQ} (hI : s * unitI * s⁻¹ ∈ Q8)
     (hJ : s * unitJ * s⁻¹ ∈ Q8) : s ∈ Subgroup.normalizer (Q8 : Set UQ) := by
   have hm : Q8.map (MulAut.conj s).toMonoidHom ≤ Q8 := Subgroup.map_le_iff_le_comap.mpr (by
@@ -350,6 +366,7 @@ private lemma conj_Q8_mem_normalizer {s : UQ} (hI : s * unitI * s⁻¹ ∈ Q8)
   have heq := Subgroup.eq_of_le_of_card_ge hm (by rw [card_map_conj])
   refine Subgroup.mem_normalizer_iff.mpr fun q ↦ ⟨fun hq ↦ heq ▸ ⟨q, hq, rfl⟩, fun hq ↦ ?_⟩
   obtain ⟨r, hr, hrq⟩ := heq.symm ▸ hq; exact (MulAut.conj s).injective hrq ▸ hr
+
 private lemma mem_Q8_or_mul_inv_octG_of_comm_unitI {v : UQ}
     (hv : v ∈ Subgroup.normalizer (Q8 : Set UQ)) (hcI : v * unitI * v⁻¹ = unitI) :
     v ∈ Q8 ∨ v * octG⁻¹ ∈ Q8 := by
@@ -387,6 +404,7 @@ private lemma mem_Q8_or_mul_inv_octG_of_comm_unitI {v : UQ}
         -((a ^ 2 - b ^ 2) / 2) by
       simp [Submonoid.coe_mul, ← Unitary.star_eq_inv, Unitary.coe_star, coe_octahedralGen,
         hJ0, hK0, a, b]; ring_nf; rw [Real.sq_sqrt (by norm_num)]; ring, heq]; ring
+
 private lemma Tst_le_normalizer_Q8 : Tst ≤ Subgroup.normalizer (Q8 : Set UQ) := fun t ht ↦
   let hc (u) (hu : u ∈ Tst) (r) (hr : r ∈ Q8) : u * r * u⁻¹ ∈ Q8 := Subgroup.mem_subgroupOf.mp
     (ker_binaryTetrahedralCubicHom ▸ (MonoidHom.normal_ker binaryTetrahedralCubicHom).conj_mem
@@ -523,10 +541,15 @@ noncomputable def unitSphereRotHom :
   map_mul' _ _ := by ext p : 1; exact Subtype.ext (rotateVec_mul _ _ _)
 
 private noncomputable abbrev rotSp := unitSphereRotHom
+
 private noncomputable abbrev rotH (Γ : Subgroup UQ) := Γ.map unitSphereRotHom
+
 private abbrev conjG (Γ : Subgroup UQ) (u : UQ) := Γ.map (MulAut.conj u).toMonoidHom
+
 private abbrev anti := unitSphereAntipode
+
 private noncomputable abbrev poleI := unitSphereBasePole
+
 private lemma coe_poleI : (poleI : EuclideanSpace ℝ (Fin 3)) = WithLp.toLp 2 ![1, 0, 0] := rfl
 
 @[simp] theorem unitSphereRotHom_antipode (q : unitary ℍ[ℝ])
@@ -622,10 +645,12 @@ private lemma conj_poleI (p : S2) : ∃ u : UQ, rotSp u p = poleI := by
     fin_cases i <;> simp [coe_poleI, vecPart_def, mkVec_def]
   · exact ⟨⟨arcQuat p.1 poleI.1, (mem_unitary_iff_normSq_eq_one _).mpr
       (normSq_arcQuat p.2 poleI.2 ha)⟩, Subtype.ext (rotateVec_arcQuat p.2 poleI.2 ha)⟩
+
 private lemma qconj_eq_iff {q : UQ} (x y : ℍ[ℝ]) :
     (q : ℍ[ℝ]) * x * star (q : ℍ[ℝ]) = y ↔ (q : ℍ[ℝ]) * x = y * (q : ℍ[ℝ]) :=
   ⟨fun h ↦ by rw [← h, mul_assoc, mul_assoc, star_mul_self, unitary_normSq q, coe_one, mul_one],
    fun h ↦ by rw [h, mul_assoc, self_mul_star, unitary_normSq q, coe_one, mul_one]⟩
+
 private lemma rotSp_poleI_iff {q : UQ} :
     (rotSp q poleI = poleI ↔ (q : ℍ[ℝ]).imJ = 0 ∧ (q : ℍ[ℝ]).imK = 0) ∧
     (rotSp q poleI = anti poleI ↔ (q : ℍ[ℝ]).re = 0 ∧ (q : ℍ[ℝ]).imI = 0) := by

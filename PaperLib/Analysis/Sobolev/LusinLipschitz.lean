@@ -47,6 +47,7 @@ namespace TauCeti
 section OpenComponents
 
 private def compLeft (K : Set ℝ) (s : ℝ) : ℝ := sSup (K ∩ Iic s)
+
 private def compRight (K : Set ℝ) (s : ℝ) : ℝ := sInf (K ∩ Ici s)
 
 private lemma endpoints_mem_sdiff {t T : ℝ} {A : Set ℝ} (hAsub : A ⊆ Ioo t T)

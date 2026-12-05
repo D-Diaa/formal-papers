@@ -69,14 +69,19 @@ universe u v u₁ v₁ w w'
 
 private lemma fin_snoc_default1 {α : Type*} (a : α) : Fin.snoc (default : Fin 0 → α) a = ![a] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_quad {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_five {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
 
@@ -267,10 +272,12 @@ via `I` and entails Pudlák's sequence-extension sentence `pudlakSeqExtensionSen
 def IsSequentialVia (T : L.Theory) (I : L.SyntacticInterpretation Language.arithmetic)
     (β : L.BoundedFormula Empty 3) : Prop :=
   T.InterpretsVia robinsonQ I ∧ T ⊨ᵇ pudlakSeqExtensionSentence I β
+
 theorem isSequentialVia_def (T : L.Theory) (I : L.SyntacticInterpretation Language.arithmetic)
     (β : L.BoundedFormula Empty 3) :
     T.IsSequentialVia I β =
       (T.InterpretsVia robinsonQ I ∧ T ⊨ᵇ pudlakSeqExtensionSentence I β) := rfl
+
 @[grind =] theorem isSequentialVia_iff (T : L.Theory)
     (I : L.SyntacticInterpretation Language.arithmetic) (β : L.BoundedFormula Empty 3) :
     T.IsSequentialVia I β ↔
@@ -279,7 +286,9 @@ theorem isSequentialVia_def (T : L.Theory) (I : L.SyntacticInterpretation Langua
 /-- A first-order theory `T` is *sequential* (Pudlák) if there exist an arithmetic interpretation
 `I` and a ternary sequence-coding formula `β` such that `T.IsSequentialVia I β`. -/
 def IsSequential (T : L.Theory) : Prop := ∃ I β, T.IsSequentialVia I β
+
 theorem isSequential_def (T : L.Theory) : T.IsSequential = ∃ I β, T.IsSequentialVia I β := rfl
+
 @[grind =] theorem isSequential_iff (T : L.Theory) :
     T.IsSequential ↔ ∃ I β, T.IsSequentialVia I β := Iff.rfl
 
@@ -375,6 +384,7 @@ def extSeqFormula (I : L.SyntacticInterpretation Language.arithmetic)
   ∃' (relabelVars (fun _ ↦ Sum.inr (3 : Fin 4)) I.domFormula ⊓
     relabelVars (Fin.cases (Sum.inr (3 : Fin 4)) fun _ ↦ Sum.inr 1) I.eqFormula ⊓
     β.substBound ![&0, &3, &2])
+
 theorem extSeqFormula_def (I : L.SyntacticInterpretation Language.arithmetic)
     (β : L.BoundedFormula Empty 3) :
     extSeqFormula I β =
@@ -498,10 +508,12 @@ namespace SyntacticInterpretation
 def cutSubsetDomSentence (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) : L.Sentence :=
   ∀' (J ⟹ relabelVars (fun _ ↦ Sum.inr (0 : Fin 1)) I.domFormula)
+
 theorem cutSubsetDomSentence_def (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) :
     I.cutSubsetDomSentence J =
       ∀' (J ⟹ relabelVars (fun _ ↦ Sum.inr (0 : Fin 1)) I.domFormula) := rfl
+
 @[simp, grind =] theorem realize_cutSubsetDomSentence_iff
     (I : L.SyntacticInterpretation Language.arithmetic) (M : Type w) [L.Structure M]
     (J : L.BoundedFormula Empty 1) :
@@ -557,6 +569,7 @@ def cutClosedSuccSentence (I : L.SyntacticInterpretation Language.arithmetic)
       relabelVars (fun _ ↦ Sum.inr (1 : Fin 2)) I.domFormula ⊓ J.substBound ![&0] ⊓
       I.translateFormula false ((&1 : Language.arithmetic.Term (Empty ⊕ Fin 2)) =' (&0 + 1))) ⟹
     J.substBound ![&1])
+
 theorem cutClosedSuccSentence_def (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) :
     I.cutClosedSuccSentence J =
@@ -564,6 +577,7 @@ theorem cutClosedSuccSentence_def (I : L.SyntacticInterpretation Language.arithm
           relabelVars (fun _ ↦ Sum.inr (1 : Fin 2)) I.domFormula ⊓ J.substBound ![&0] ⊓
           I.translateFormula false ((&1 : Language.arithmetic.Term (Empty ⊕ Fin 2)) =' (&0 + 1))) ⟹
         J.substBound ![&1]) := rfl
+
 theorem realize_cutClosedSuccSentence_iff
     {I : L.SyntacticInterpretation Language.arithmetic} {M : Type w} {N : Type w'}
     [L.Structure M] [Language.arithmetic.Structure N] {π : M → N} (hI : I.Interprets M N π)
@@ -584,6 +598,7 @@ def cutClosedAddSentence (I : L.SyntacticInterpretation Language.arithmetic)
       J.substBound ![&0] ⊓ J.substBound ![&1] ⊓
       I.translateFormula false ((&2 : Language.arithmetic.Term (Empty ⊕ Fin 3)) =' (&0 + &1))) ⟹
     J.substBound ![&2])
+
 theorem cutClosedAddSentence_def (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) :
     I.cutClosedAddSentence J =
@@ -593,6 +608,7 @@ theorem cutClosedAddSentence_def (I : L.SyntacticInterpretation Language.arithme
           J.substBound ![&0] ⊓ J.substBound ![&1] ⊓
           I.translateFormula false ((&2 : Language.arithmetic.Term (Empty ⊕ Fin 3)) =' (&0 + &1))) ⟹
         J.substBound ![&2]) := rfl
+
 theorem realize_cutClosedAddSentence_iff
     {I : L.SyntacticInterpretation Language.arithmetic} {M : Type w} {N : Type w'}
     [L.Structure M] [Language.arithmetic.Structure N] {π : M → N} (hI : I.Interprets M N π)
@@ -614,6 +630,7 @@ def cutClosedMulSentence (I : L.SyntacticInterpretation Language.arithmetic)
       J.substBound ![&0] ⊓ J.substBound ![&1] ⊓
       I.translateFormula false ((&2 : Language.arithmetic.Term (Empty ⊕ Fin 3)) =' (&0 * &1))) ⟹
     J.substBound ![&2])
+
 theorem cutClosedMulSentence_def (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) :
     I.cutClosedMulSentence J =
@@ -623,6 +640,7 @@ theorem cutClosedMulSentence_def (I : L.SyntacticInterpretation Language.arithme
           J.substBound ![&0] ⊓ J.substBound ![&1] ⊓
           I.translateFormula false ((&2 : Language.arithmetic.Term (Empty ⊕ Fin 3)) =' (&0 * &1))) ⟹
         J.substBound ![&2]) := rfl
+
 theorem realize_cutClosedMulSentence_iff
     {I : L.SyntacticInterpretation Language.arithmetic} {M : Type w} {N : Type w'}
     [L.Structure M] [Language.arithmetic.Structure N] {π : M → N} (hI : I.Interprets M N π)
@@ -641,6 +659,7 @@ def cutDownwardClosedSentence (I : L.SyntacticInterpretation Language.arithmetic
       relabelVars (fun _ ↦ Sum.inr (1 : Fin 2)) I.domFormula ⊓ J.substBound ![&0] ⊓
       I.translateFormula false (Term.le (L := Language.arithmetic) (&1) (&0))) ⟹
     J.substBound ![&1])
+
 theorem cutDownwardClosedSentence_def (I : L.SyntacticInterpretation Language.arithmetic)
     (J : L.BoundedFormula Empty 1) :
     I.cutDownwardClosedSentence J =
@@ -648,6 +667,7 @@ theorem cutDownwardClosedSentence_def (I : L.SyntacticInterpretation Language.ar
           relabelVars (fun _ ↦ Sum.inr (1 : Fin 2)) I.domFormula ⊓ J.substBound ![&0] ⊓
           I.translateFormula false (Term.le (L := Language.arithmetic) (&1) (&0))) ⟹
         J.substBound ![&1]) := rfl
+
 theorem realize_cutDownwardClosedSentence_iff
     {I : L.SyntacticInterpretation Language.arithmetic} {M : Type w} {N : Type w'}
     [L.Structure M] [Language.arithmetic.Structure N] {π : M → N} (hI : I.Interprets M N π)
@@ -668,12 +688,14 @@ def IsDefinableCut (I : L.SyntacticInterpretation Language.arithmetic) (T : L.Th
   I.IsExtensional T J ∧ T ⊨ᵇ I.cutSubsetDomSentence J ∧ T ⊨ᵇ I.atNumeral J 0 ∧
   T ⊨ᵇ I.cutClosedSuccSentence J ∧ T ⊨ᵇ I.cutClosedAddSentence J ∧
   T ⊨ᵇ I.cutClosedMulSentence J ∧ T ⊨ᵇ I.cutDownwardClosedSentence J
+
 theorem isDefinableCut_def (I : L.SyntacticInterpretation Language.arithmetic) (T : L.Theory)
     (J : L.BoundedFormula Empty 1) :
     I.IsDefinableCut T J =
       (I.IsExtensional T J ∧ T ⊨ᵇ I.cutSubsetDomSentence J ∧ T ⊨ᵇ I.atNumeral J 0 ∧
         T ⊨ᵇ I.cutClosedSuccSentence J ∧ T ⊨ᵇ I.cutClosedAddSentence J ∧
         T ⊨ᵇ I.cutClosedMulSentence J ∧ T ⊨ᵇ I.cutDownwardClosedSentence J) := rfl
+
 @[grind =] theorem isDefinableCut_iff (I : L.SyntacticInterpretation Language.arithmetic)
     (T : L.Theory) (J : L.BoundedFormula Empty 1) :
     I.IsDefinableCut T J ↔

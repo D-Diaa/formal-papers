@@ -293,8 +293,11 @@ private def mkAlt4 (a b c d : Fin 4) (h1 : a ≠ b) (h2 : c ≠ d) : alternating
     rw [map_mul, Equiv.Perm.sign_swap h1, Equiv.Perm.sign_swap h2]; rfl⟩
 
 private def alt4V1 : alternatingGroup (Fin 4) := mkAlt4 0 1 2 3 (by decide) (by decide)
+
 private def alt4V2 : alternatingGroup (Fin 4) := mkAlt4 0 2 1 3 (by decide) (by decide)
+
 private def alt4V3 : alternatingGroup (Fin 4) := mkAlt4 0 3 1 2 (by decide) (by decide)
+
 private def alt4C3 : alternatingGroup (Fin 4) := mkAlt4 0 1 1 2 (by decide) (by decide)
 
 private lemma alt4_ext {a b : alternatingGroup (Fin 4)}

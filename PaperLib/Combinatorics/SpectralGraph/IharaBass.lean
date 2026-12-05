@@ -47,9 +47,11 @@ variable {V : Type*} (G : SimpleGraph V) (R : Type*) [DecidableEq V] [Zero R] [O
 /-- The Hashimoto non-backtracking matrix `B` of `G` over `R` on `G.Dart`. -/
 def nonBacktrackingMatrix : Matrix G.Dart G.Dart R :=
   Matrix.of fun d d' ↦ if d.snd = d'.fst ∧ d.fst ≠ d'.snd then 1 else 0
+
 /-- Definitional expansion of `SimpleGraph.nonBacktrackingMatrix`. -/
 theorem nonBacktrackingMatrix_def : G.nonBacktrackingMatrix R =
     Matrix.of fun d d' ↦ if d.snd = d'.fst ∧ d.fst ≠ d'.snd then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `SimpleGraph.nonBacktrackingMatrix`. -/
 @[simp] theorem nonBacktrackingMatrix_apply (d d' : G.Dart) :
     G.nonBacktrackingMatrix R d d' = if d.snd = d'.fst ∧ d.fst ≠ d'.snd then 1 else 0 := by rfl
@@ -57,35 +59,43 @@ theorem nonBacktrackingMatrix_def : G.nonBacktrackingMatrix R =
 /-- The dart reversal matrix `J` of `G` over `R`, with `(d, d')`-entry `1` iff `d' = d.symm`. -/
 def dartRevMatrix : Matrix G.Dart G.Dart R :=
   Matrix.of fun d d' ↦ if d' = d.symm then 1 else 0
+
 /-- Definitional expansion of `SimpleGraph.dartRevMatrix`. -/
 theorem dartRevMatrix_def :
     G.dartRevMatrix R = Matrix.of fun d d' ↦ if d' = d.symm then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `SimpleGraph.dartRevMatrix`. -/
 @[simp] theorem dartRevMatrix_apply (d d' : G.Dart) :
     G.dartRevMatrix R d d' = if d' = d.symm then 1 else 0 := by rfl
+
 /-- `SimpleGraph.dartRevMatrix` is symmetric. -/
 @[simp] theorem transpose_dartRevMatrix : (G.dartRevMatrix R)ᵀ = G.dartRevMatrix R := by
   ext d d'; simp only [Matrix.transpose_apply, dartRevMatrix_apply]
   by_cases h : d = d'.symm <;> first
     | (subst h; simp)
     | (have h' : d' ≠ d.symm := fun hd ↦ h (by subst hd; simp); simp [h, h'])
+
 /-- Symmetry predicate for `SimpleGraph.dartRevMatrix`. -/
 theorem isSymm_dartRevMatrix : (G.dartRevMatrix R).IsSymm := transpose_dartRevMatrix G R
 
 /-- The dart source incidence matrix `S : Matrix V G.Dart R` (`1` iff `d.fst = v`). -/
 def dartSrcIncidence : Matrix V G.Dart R := Matrix.of fun v d ↦ if d.fst = v then 1 else 0
+
 /-- Definitional expansion of `SimpleGraph.dartSrcIncidence`. -/
 theorem dartSrcIncidence_def :
     G.dartSrcIncidence R = Matrix.of fun v d ↦ if d.fst = v then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `SimpleGraph.dartSrcIncidence`. -/
 @[simp] theorem dartSrcIncidence_apply (v : V) (d : G.Dart) :
     G.dartSrcIncidence R v d = if d.fst = v then 1 else 0 := by rfl
 
 /-- The dart target incidence matrix `T : Matrix V G.Dart R` (`1` iff `d.snd = v`). -/
 def dartTgtIncidence : Matrix V G.Dart R := Matrix.of fun v d ↦ if d.snd = v then 1 else 0
+
 /-- Definitional expansion of `SimpleGraph.dartTgtIncidence`. -/
 theorem dartTgtIncidence_def :
     G.dartTgtIncidence R = Matrix.of fun v d ↦ if d.snd = v then 1 else 0 := by rfl
+
 /-- Entrywise evaluation of `SimpleGraph.dartTgtIncidence`. -/
 @[simp] theorem dartTgtIncidence_apply (v : V) (d : G.Dart) :
     G.dartTgtIncidence R v d = if d.snd = v then 1 else 0 := by rfl
@@ -100,28 +110,37 @@ variable {V : Type*} (G : SimpleGraph V) (R : Type*) [Fintype V] [DecidableEq V]
 /-- The `2 |V| × 2 |V|` Bass companion matrix `B^* = fromBlocks A (1 - D) 1 0`. -/
 def bassMatrix : Matrix (V ⊕ V) (V ⊕ V) R :=
   Matrix.fromBlocks (G.adjMatrix R) (1 - G.degMatrix R) 1 0
+
 /-- Definitional expansion of `SimpleGraph.bassMatrix`. -/
 theorem bassMatrix_def :
     G.bassMatrix R = Matrix.fromBlocks (G.adjMatrix R) (1 - G.degMatrix R) 1 0 := by rfl
+
 /-- Top-left block of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_toBlocks₁₁ : (G.bassMatrix R).toBlocks₁₁ = G.adjMatrix R := by rfl
+
 /-- Top-right block of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_toBlocks₁₂ : (G.bassMatrix R).toBlocks₁₂ = 1 - G.degMatrix R := by rfl
+
 /-- Bottom-left block of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_toBlocks₂₁ : (G.bassMatrix R).toBlocks₂₁ = 1 := by rfl
+
 /-- Bottom-right block of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_toBlocks₂₂ : (G.bassMatrix R).toBlocks₂₂ = 0 := by rfl
+
 /-- Top-left entrywise evaluation of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_apply_inl_inl (u v : V) :
     G.bassMatrix R (Sum.inl u) (Sum.inl v) = if G.Adj u v then 1 else 0 := by rfl
+
 /-- Top-right entrywise evaluation of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_apply_inl_inr (u v : V) :
     G.bassMatrix R (Sum.inl u) (Sum.inr v) = if u = v then 1 - (G.degree u : R) else 0 := by
   by_cases huv : u = v <;> simp [bassMatrix, degMatrix, huv]; subst huv; rfl
+
 /-- Bottom-left entrywise evaluation of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_apply_inr_inl (u v : V) :
     G.bassMatrix R (Sum.inr u) (Sum.inl v) = if u = v then 1 else 0 := by
   simp [bassMatrix, Matrix.one_apply]
+
 /-- Bottom-right entrywise evaluation of `SimpleGraph.bassMatrix`. -/
 @[simp] theorem bassMatrix_apply_inr_inr (u v : V) :
     G.bassMatrix R (Sum.inr u) (Sum.inr v) = 0 := by rfl
@@ -229,8 +248,10 @@ section ReversalDeterminant
 variable {V : Type*} (G : SimpleGraph V)
 
 private lemma sym2_out_mk_eq {α : Type*} (x : Sym2 α) : s(x.out.1, x.out.2) = x := Quot.out_eq x
+
 private noncomputable def edgeDart₀ (e : G.edgeSet) : G.Dart :=
   ⟨e.1.out, G.mem_edgeSet.mp (by rw [sym2_out_mk_eq]; exact e.2)⟩
+
 private lemma edgeDart₀_edge (e : G.edgeSet) : (edgeDart₀ G e).edge = e.1 := sym2_out_mk_eq e.1
 
 private noncomputable def finTwoProdEdgeSetEquivDart [DecidableEq V] :
@@ -326,10 +347,12 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 private lemma scalar_eq_smul_one {n α : Type*} [Fintype n] [DecidableEq n] [CommRing α]
     (a : α) : Matrix.scalar n a = a • (1 : Matrix n n α) := by
   ext i j; by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
+
 private lemma charmatrix_eq_smul_one_sub {n α : Type*} [Fintype n] [DecidableEq n] [CommRing α]
     (M : Matrix n n α) : M.charmatrix =
       (Polynomial.X : α[X]) • (1 : Matrix n n α[X]) - M.map Polynomial.C := by
   ext i j; by_cases h : i = j <;> simp [h]
+
 private lemma transpose_map_eq {m n α β : Type*} (M : Matrix m n α) (f : α → β) :
     (M.map f)ᵀ = Mᵀ.map f := rfl
 

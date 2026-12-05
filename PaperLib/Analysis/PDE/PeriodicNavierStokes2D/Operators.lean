@@ -86,19 +86,24 @@ def inclusionVec2D {L : Fin 2 → ℝ} {t s : ℝ} (h : t ≤ s) :
 
 theorem inclusionVec2D_def (h : t ≤ s) (u : PeriodicVecField2D L s) :
     inclusionVec2D h u = WithLp.toLp 2 fun i ↦ PeriodicBox.inclusion h (u i) := by rfl
+
 @[simp] theorem inclusionVec2D_apply (h : t ≤ s) (u : PeriodicVecField2D L s) (i : Fin 2) :
     inclusionVec2D h u i = PeriodicBox.inclusion h (u i) := by rfl
+
 theorem norm_inclusionVec2D_le (h : t ≤ s) (u : PeriodicVecField2D L s) :
     ‖inclusionVec2D h u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
     (inclusionVec2D h).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ zero_le_one _) u
+
 theorem inclusionVec2D_injective (h : t ≤ s) : Function.Injective (inclusionVec2D (L := L) h) :=
   fun _ _ huv ↦ vecField2D_ext fun i k ↦ by
     simpa only [inclusionVec2D_apply, inclusion_coeff] using
       congrArg (fun w : PeriodicVecField2D L t ↦ (w i).coeff k) huv
+
 theorem inclusionVec2D_comp {r : ℝ} (h₁ : r ≤ t) (h₂ : t ≤ s) (u : PeriodicVecField2D L s) :
     inclusionVec2D h₁ (inclusionVec2D h₂ u) = inclusionVec2D (h₁.trans h₂) u :=
   vecField2D_ext fun _ _ ↦ by simp
+
 @[simp] theorem inclusionVec2D_refl (u : PeriodicVecField2D L s) :
     inclusionVec2D (L := L) (s := s) le_rfl u = u := vecField2D_ext fun _ _ ↦ by simp
 
@@ -138,9 +143,11 @@ def partialDeriv2D (L : Fin 2 → ℝ) (j : Fin 2) (s : ℝ) :
 
 theorem partialDeriv2D_def (L : Fin 2 → ℝ) (j : Fin 2) (s : ℝ) (u : PeriodicBoxSobolev L (s + 1)) :
     (partialDeriv2D L j s u).coeff = fun k ↦ Complex.I * (freq L k j : ℂ) * u.coeff k := by rfl
+
 @[simp, grind =] theorem partialDeriv2D_coeff (L : Fin 2 → ℝ) (j : Fin 2) (s : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) (k : Fin 2 → ℤ) :
     (partialDeriv2D L j s u).coeff k = Complex.I * (freq L k j : ℂ) * u.coeff k := by rfl
+
 theorem norm_partialDeriv2D_le (L : Fin 2 → ℝ) (j : Fin 2) (s : ℝ)
     (u : PeriodicBoxSobolev L (s + 1)) : ‖partialDeriv2D L j s u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
@@ -154,8 +161,10 @@ theorem conj_partialDeriv2D (L : Fin 2 → ℝ) (j : Fin 2) (s : ℝ)
 
 /-- Reality symmetry for a 2D periodic vector field: `conj (u i) = u i` for `i : Fin 2`. -/
 def IsRealVec2D (u : PeriodicVecField2D L s) : Prop := ∀ i : Fin 2, PeriodicBox.conj (u i) = u i
+
 theorem isRealVec2D_iff_conj (u : PeriodicVecField2D L s) :
     IsRealVec2D u ↔ ∀ i : Fin 2, PeriodicBox.conj (u i) = u i := by rfl
+
 @[simp, grind =] theorem isRealVec2D_iff (u : PeriodicVecField2D L s) :
     IsRealVec2D u ↔ ∀ i : Fin 2, ∀ k : Fin 2 → ℤ,
       (u i).coeff (-k) = starRingEnd ℂ ((u i).coeff k) :=
@@ -163,46 +172,62 @@ theorem isRealVec2D_iff_conj (u : PeriodicVecField2D L s) :
     rw [PeriodicBoxSobolev.ext_iff, funext_iff]; refine forall_congr' fun k ↦ ?_
     rw [conj_coeff]; exact ⟨fun h ↦ by simpa using congrArg (starRingEnd ℂ) h,
       fun h ↦ by simpa using congrArg (starRingEnd ℂ) h⟩
+
 theorem isRealVec2D_zero : IsRealVec2D (0 : PeriodicVecField2D L s) :=
   (isRealVec2D_iff _).2 fun _ _ ↦ by simp
+
 theorem IsRealVec2D.add {u v : PeriodicVecField2D L s} (hu : IsRealVec2D u) (hv : IsRealVec2D v) :
     IsRealVec2D (u + v) := fun i ↦ by rw [PiLp.add_apply, conj_add, hu i, hv i]
+
 theorem IsRealVec2D.neg {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) : IsRealVec2D (-u) :=
   (isRealVec2D_iff _).2 fun i k ↦ by simp [(isRealVec2D_iff _).1 hu i k]
+
 theorem IsRealVec2D.sub {u v : PeriodicVecField2D L s} (hu : IsRealVec2D u) (hv : IsRealVec2D v) :
     IsRealVec2D (u - v) := by simpa only [sub_eq_add_neg] using hu.add hv.neg
+
 theorem IsRealVec2D.smul_real {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) (c : ℝ) :
     IsRealVec2D (c • u) := (isRealVec2D_iff _).2 fun i k ↦ by simp [(isRealVec2D_iff _).1 hu i k]
+
 theorem IsRealVec2D.inclusionVec {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) (h : t ≤ s) :
     IsRealVec2D (inclusionVec2D h u) :=
   (isRealVec2D_iff _).2 fun i k ↦ by simpa using (isRealVec2D_iff _).1 hu i k
 
 /-- Zero spatial mean for a 2D periodic vector field: `(u 0).coeff 0 = 0 ∧ (u 1).coeff 0 = 0`. -/
 def IsZeroMeanVec2D (u : PeriodicVecField2D L s) : Prop := (u 0).coeff 0 = 0 ∧ (u 1).coeff 0 = 0
+
 @[simp, grind =] theorem isZeroMeanVec2D_iff (u : PeriodicVecField2D L s) :
     IsZeroMeanVec2D u ↔ (u 0).coeff 0 = 0 ∧ (u 1).coeff 0 = 0 := by rfl
+
 theorem isZeroMeanVec2D_zero : IsZeroMeanVec2D (0 : PeriodicVecField2D L s) := ⟨by simp, by simp⟩
+
 theorem IsZeroMeanVec2D.add {u v : PeriodicVecField2D L s}
     (hu : IsZeroMeanVec2D u) (hv : IsZeroMeanVec2D v) : IsZeroMeanVec2D (u + v) :=
   ⟨by simp [hu.1, hv.1], by simp [hu.2, hv.2]⟩
+
 theorem IsZeroMeanVec2D.neg {u : PeriodicVecField2D L s} (hu : IsZeroMeanVec2D u) :
     IsZeroMeanVec2D (-u) := ⟨by simp [hu.1], by simp [hu.2]⟩
+
 theorem IsZeroMeanVec2D.sub {u v : PeriodicVecField2D L s}
     (hu : IsZeroMeanVec2D u) (hv : IsZeroMeanVec2D v) : IsZeroMeanVec2D (u - v) :=
   ⟨by simp [hu.1, hv.1], by simp [hu.2, hv.2]⟩
+
 theorem IsZeroMeanVec2D.smul {u : PeriodicVecField2D L s} (hu : IsZeroMeanVec2D u) (c : ℂ) :
     IsZeroMeanVec2D (c • u) := ⟨by simp [hu.1], by simp [hu.2]⟩
+
 theorem IsZeroMeanVec2D.smul_real {u : PeriodicVecField2D L s} (hu : IsZeroMeanVec2D u) (c : ℝ) :
     IsZeroMeanVec2D (c • u) := by rw [show c • u = (c : ℂ) • u from rfl]; exact hu.smul c
+
 theorem IsZeroMeanVec2D.inclusionVec {u : PeriodicVecField2D L s} (hu : IsZeroMeanVec2D u)
     (h : t ≤ s) : IsZeroMeanVec2D (inclusionVec2D h u) := ⟨by simpa using hu.1, by simpa using hu.2⟩
 
 /-- Weak (Fourier-mode) divergence-free condition at arbitrary Sobolev regularity `s : ℝ`. -/
 def IsDivFreeCoeff2D (u : PeriodicVecField2D L s) : Prop :=
   ∀ k : Fin 2 → ℤ, (freq L k 0 : ℂ) * (u 0).coeff k + (freq L k 1 : ℂ) * (u 1).coeff k = 0
+
 @[simp, grind =] theorem isDivFreeCoeff2D_iff (u : PeriodicVecField2D L s) :
     IsDivFreeCoeff2D u ↔ ∀ k : Fin 2 → ℤ,
       (freq L k 0 : ℂ) * (u 0).coeff k + (freq L k 1 : ℂ) * (u 1).coeff k = 0 := by rfl
+
 /-- At regularity `s + 1`, `IsDivFreeCoeff2D u` is equivalent to `∂₀ u₀ + ∂₁ u₁ = 0`. -/
 theorem isDivFreeCoeff2D_iff_sum_partialDeriv (u : PeriodicVecField2D L (s + 1)) :
     IsDivFreeCoeff2D u ↔ partialDeriv2D L 0 s (u 0) + partialDeriv2D L 1 s (u 1) = 0 := by
@@ -212,21 +237,28 @@ theorem isDivFreeCoeff2D_iff_sum_partialDeriv (u : PeriodicVecField2D L (s + 1))
       Complex.I * (freq L k 1 : ℂ) * (u 1).coeff k =
       Complex.I * ((freq L k 0 : ℂ) * (u 0).coeff k + (freq L k 1 : ℂ) * (u 1).coeff k) by ring,
     mul_eq_zero, or_iff_right Complex.I_ne_zero]
+
 theorem isDivFreeCoeff2D_zero : IsDivFreeCoeff2D (0 : PeriodicVecField2D L s) := fun _ ↦ by simp
+
 theorem IsDivFreeCoeff2D.add {u v : PeriodicVecField2D L s}
     (hu : IsDivFreeCoeff2D u) (hv : IsDivFreeCoeff2D v) : IsDivFreeCoeff2D (u + v) := fun k ↦ by
   simp only [PiLp.add_apply, add_coeff]; linear_combination hu k + hv k
+
 theorem IsDivFreeCoeff2D.neg {u : PeriodicVecField2D L s} (hu : IsDivFreeCoeff2D u) :
     IsDivFreeCoeff2D (-u) := fun k ↦ by
   simp only [PiLp.neg_apply, neg_coeff]; linear_combination -hu k
+
 theorem IsDivFreeCoeff2D.sub {u v : PeriodicVecField2D L s}
     (hu : IsDivFreeCoeff2D u) (hv : IsDivFreeCoeff2D v) : IsDivFreeCoeff2D (u - v) := by
   simpa only [sub_eq_add_neg] using hu.add hv.neg
+
 theorem IsDivFreeCoeff2D.smul {u : PeriodicVecField2D L s} (hu : IsDivFreeCoeff2D u) (c : ℂ) :
     IsDivFreeCoeff2D (c • u) := fun k ↦ by
   simp only [PiLp.smul_apply, smul_coeff]; linear_combination c * hu k
+
 theorem IsDivFreeCoeff2D.smul_real {u : PeriodicVecField2D L s} (hu : IsDivFreeCoeff2D u) (c : ℝ) :
     IsDivFreeCoeff2D (c • u) := by rw [show c • u = (c : ℂ) • u from rfl]; exact hu.smul c
+
 theorem IsDivFreeCoeff2D.inclusionVec {u : PeriodicVecField2D L s}
     (hu : IsDivFreeCoeff2D u) (h : t ≤ s) : IsDivFreeCoeff2D (inclusionVec2D h u) :=
   fun k ↦ by simpa using hu k
@@ -234,20 +266,27 @@ theorem IsDivFreeCoeff2D.inclusionVec {u : PeriodicVecField2D L s}
 /-- Solenoidal 2D periodic vector field: real-valued, zero spatial mean, and divergence-free. -/
 def IsSolenoidal2D (u : PeriodicVecField2D L s) : Prop :=
   IsRealVec2D u ∧ IsZeroMeanVec2D u ∧ IsDivFreeCoeff2D u
+
 @[simp, grind =] theorem isSolenoidal2D_iff (u : PeriodicVecField2D L s) :
     IsSolenoidal2D u ↔ IsRealVec2D u ∧ IsZeroMeanVec2D u ∧ IsDivFreeCoeff2D u := by rfl
+
 theorem isSolenoidal2D_zero : IsSolenoidal2D (0 : PeriodicVecField2D L s) :=
   ⟨isRealVec2D_zero, isZeroMeanVec2D_zero, isDivFreeCoeff2D_zero⟩
+
 theorem IsSolenoidal2D.add {u v : PeriodicVecField2D L s}
     (hu : IsSolenoidal2D u) (hv : IsSolenoidal2D v) : IsSolenoidal2D (u + v) :=
   ⟨hu.1.add hv.1, hu.2.1.add hv.2.1, hu.2.2.add hv.2.2⟩
+
 theorem IsSolenoidal2D.neg {u : PeriodicVecField2D L s} (hu : IsSolenoidal2D u) :
     IsSolenoidal2D (-u) := ⟨hu.1.neg, hu.2.1.neg, hu.2.2.neg⟩
+
 theorem IsSolenoidal2D.sub {u v : PeriodicVecField2D L s}
     (hu : IsSolenoidal2D u) (hv : IsSolenoidal2D v) : IsSolenoidal2D (u - v) :=
   ⟨hu.1.sub hv.1, hu.2.1.sub hv.2.1, hu.2.2.sub hv.2.2⟩
+
 theorem IsSolenoidal2D.smul_real {u : PeriodicVecField2D L s} (hu : IsSolenoidal2D u) (c : ℝ) :
     IsSolenoidal2D (c • u) := ⟨hu.1.smul_real c, hu.2.1.smul_real c, hu.2.2.smul_real c⟩
+
 theorem IsSolenoidal2D.inclusionVec {u : PeriodicVecField2D L s}
     (hu : IsSolenoidal2D u) (h : t ≤ s) : IsSolenoidal2D (inclusionVec2D h u) :=
   ⟨hu.1.inclusionVec h, hu.2.1.inclusionVec h, hu.2.2.inclusionVec h⟩
@@ -332,11 +371,14 @@ def lerayProj2D : PeriodicVecField2D L s →L[ℂ] PeriodicVecField2D L s :=
     ((lerayProj2D L s u) i).coeff k = if k = 0 then 0 else (u i).coeff k -
       ((freq L k i / freqSq L k : ℝ) : ℂ) *
         ((freq L k 0 : ℂ) * (u 0).coeff k + (freq L k 1 : ℂ) * (u 1).coeff k) := by rfl
+
 theorem norm_lerayProj2D_le (u : PeriodicVecField2D L s) : ‖lerayProj2D L s u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
     (lerayProj2D L s).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ zero_le_one _) u
+
 theorem isZeroMeanVec_lerayProj2D (u : PeriodicVecField2D L s) :
     IsZeroMeanVec2D (lerayProj2D L s u) := ⟨by simp, by simp⟩
+
 theorem isDivFreeCoeff_lerayProj2D (u : PeriodicVecField2D L s) :
     IsDivFreeCoeff2D (lerayProj2D L s u) := fun k ↦ by
   by_cases hk : k = 0
@@ -347,6 +389,7 @@ theorem isDivFreeCoeff_lerayProj2D (u : PeriodicVecField2D L s) :
       rw [freqSq_def, Fin.sum_univ_two]; push_cast; rfl
     simp only [lerayProj2D_coeff, hk, ↓reduceIte, Complex.ofReal_div]
     field_simp [hr_ne]; rw [hr_eq]; ring
+
 theorem isRealVec_lerayProj2D {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) :
     IsRealVec2D (lerayProj2D L s u) := (isRealVec2D_iff _).2 fun i k ↦ by
   by_cases hk : k = 0
@@ -355,18 +398,22 @@ theorem isRealVec_lerayProj2D {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) 
     simp only [lerayProj2D_coeff, hk, neg_ne_zero.2 hk, ↓reduceIte, freq_neg, freqSq_neg,
       hu' 0 k, hu' 1 k, hu' i k, map_sub, map_add, map_mul, Complex.conj_ofReal,
       Complex.ofReal_neg, neg_div]; ring
+
 theorem isSolenoidal2D_lerayProj2D {u : PeriodicVecField2D L s} (hu : IsRealVec2D u) :
     IsSolenoidal2D (lerayProj2D L s u) :=
   ⟨isRealVec_lerayProj2D L s hu, isZeroMeanVec_lerayProj2D L s u, isDivFreeCoeff_lerayProj2D L s u⟩
+
 theorem lerayProj2D_eq_self {u : PeriodicVecField2D L s}
     (hmean : IsZeroMeanVec2D u) (hdiv : IsDivFreeCoeff2D u) : lerayProj2D L s u = u :=
   vecField2D_ext fun i k ↦ by
     by_cases hk : k = 0
     · subst hk; fin_cases i <;> simp [hmean.1, hmean.2]
     · simp [lerayProj2D_coeff, hk, hdiv k]
+
 @[simp] theorem lerayProj2D_idem (u : PeriodicVecField2D L s) :
     lerayProj2D L s (lerayProj2D L s u) = lerayProj2D L s u :=
   lerayProj2D_eq_self L s (isZeroMeanVec_lerayProj2D L s u) (isDivFreeCoeff_lerayProj2D L s u)
+
 theorem inner_lerayProj2D_left (u v : PeriodicVecField2D L s) :
     ⟪lerayProj2D L s u, v⟫_ℂ = ⟪u, lerayProj2D L s v⟫_ℂ :=
   (hasSum_vec2D_inner _ _).unique <| (hasSum_vec2D_inner _ _).congr_fun fun k ↦ by
@@ -376,9 +423,11 @@ theorem inner_lerayProj2D_left (u v : PeriodicVecField2D L s) :
         Complex.ofReal_ne_zero.2 (freqSq_pos_of_ne_zero_2d L hk).ne'
       simp only [lerayProj2D_coeff, hk, ↓reduceIte, map_sub, map_add, map_mul, Complex.conj_ofReal]
       simp only [Complex.ofReal_div]; field_simp [hr_ne]; ring
+
 theorem inclusionVec_lerayProj2D {t s : ℝ} (h : t ≤ s) (u : PeriodicVecField2D L s) :
     inclusionVec2D h (lerayProj2D L s u) = lerayProj2D L t (inclusionVec2D h u) :=
   vecField2D_ext fun _ _ ↦ by simp
+
 theorem re_inner_lerayProj2D_eq (u : PeriodicVecField2D L s) {v : PeriodicVecField2D L s}
     (hmean : IsZeroMeanVec2D v) (hdiv : IsDivFreeCoeff2D v) :
     (⟪lerayProj2D L s u, v⟫_ℂ).re = (⟪u, v⟫_ℂ).re := by
@@ -405,24 +454,31 @@ def vecNegLaplacian2D (s : ℝ) : PeriodicVecField2D L (s + 2) →L[ℂ] Periodi
 
 theorem vecNegLaplacian2D_def (s : ℝ) (u : PeriodicVecField2D L (s + 2)) :
     vecNegLaplacian2D L s u = WithLp.toLp 2 fun i ↦ PeriodicBox.negLaplacian L s (u i) := by rfl
+
 @[simp] theorem vecNegLaplacian2D_apply (s : ℝ) (u : PeriodicVecField2D L (s + 2)) (i : Fin 2) :
     vecNegLaplacian2D L s u i = PeriodicBox.negLaplacian L s (u i) := by rfl
+
 @[grind =] theorem vecNegLaplacian2D_coeff (s : ℝ) (u : PeriodicVecField2D L (s + 2))
     (i : Fin 2) (k : Fin 2 → ℤ) :
     ((vecNegLaplacian2D L s u) i).coeff k = (freqSq L k : ℂ) * (u i).coeff k := by
   simp [vecNegLaplacian2D_apply]
+
 theorem norm_vecNegLaplacian2D_le (s : ℝ) (u : PeriodicVecField2D L (s + 2)) :
     ‖vecNegLaplacian2D L s u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
     (vecNegLaplacian2D L s).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ zero_le_one _) u
+
 theorem isRealVec_vecNegLaplacian2D (s : ℝ) {u : PeriodicVecField2D L (s + 2)}
     (hu : IsRealVec2D u) : IsRealVec2D (vecNegLaplacian2D L s u) :=
   (isRealVec2D_iff _).2 fun i k ↦ by simp [freqSq_neg, (isRealVec2D_iff _).1 hu i k]
+
 theorem isZeroMeanVec_vecNegLaplacian2D (s : ℝ) (u : PeriodicVecField2D L (s + 2)) :
     IsZeroMeanVec2D (vecNegLaplacian2D L s u) := ⟨by simp, by simp⟩
+
 theorem isDivFreeCoeff_vecNegLaplacian2D (s : ℝ) {u : PeriodicVecField2D L (s + 2)}
     (hu : IsDivFreeCoeff2D u) : IsDivFreeCoeff2D (vecNegLaplacian2D L s u) := fun k ↦ by
   simp only [vecNegLaplacian2D_coeff]; linear_combination (freqSq L k : ℂ) * hu k
+
 theorem inclusionVec_vecNegLaplacian2D {t s : ℝ} (h : t ≤ s) (u : PeriodicVecField2D L (s + 2)) :
     inclusionVec2D h (vecNegLaplacian2D L s u) =
       vecNegLaplacian2D L t (inclusionVec2D (by linarith : t + 2 ≤ s + 2) u) :=
@@ -432,10 +488,12 @@ theorem inclusionVec_vecNegLaplacian2D {t s : ℝ} (h : t ≤ s) (u : PeriodicVe
 def vecGradNormSq2D {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) : ℝ :=
   ∑ i : Fin 2, ∑ j : Fin 2,
     ‖partialDeriv2D L j 0 (PeriodicBox.inclusion (by norm_num : (0 : ℝ) + 1 ≤ 1) (u i))‖ ^ 2
+
 theorem vecGradNormSq2D_def {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) :
     vecGradNormSq2D u = ∑ i : Fin 2, ∑ j : Fin 2,
       ‖partialDeriv2D L j 0 (PeriodicBox.inclusion (by norm_num : (0 : ℝ) + 1 ≤ 1) (u i))‖ ^ 2 :=
   by rfl
+
 theorem vecGradNormSq2D_nonneg {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) :
     0 ≤ vecGradNormSq2D u := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
@@ -480,8 +538,10 @@ theorem re_inner_vecNegLaplacian2D_eq_gradNormSq (u : PeriodicVecField2D L 2) :
 
 /-- Principal Stokes eigenvalue `λ₁(L) = 4π² / max_j L_j²` on the periodic box `∏ (0, L_j)`. -/
 def stokesLambdaOne2D : ℝ := 4 * Real.pi ^ 2 / (PeriodicBox.maxLen L) ^ 2
+
 theorem stokesLambdaOne2D_def :
     stokesLambdaOne2D L = 4 * Real.pi ^ 2 / (PeriodicBox.maxLen L) ^ 2 := by rfl
+
 theorem stokesLambdaOne2D_pos : 0 < stokesLambdaOne2D L := by
   rw [stokesLambdaOne2D_def]; have := PeriodicBox.maxLen_pos L (by norm_num); positivity
 
@@ -566,25 +626,31 @@ theorem norm_sq_h2_le_of_isZeroMeanVec2D {L : Fin 2 → ℝ} {u : PeriodicVecFie
 
 private def HasReg2D {L : Fin 2 → ℝ} {r s : ℝ} (hrs : r ≤ s) (u : PeriodicVecField2D L r) : Prop :=
   ∃ v : PeriodicVecField2D L s, inclusionVec2D hrs v = u
+
 private def toReg2D {L : Fin 2 → ℝ} {r s : ℝ} (hrs : r ≤ s) (u : PeriodicVecField2D L r) :
     PeriodicVecField2D L s :=
   @dite _ (HasReg2D hrs u) (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ 0)
+
 private lemma toReg2D_of_not {L : Fin 2 → ℝ} {r s : ℝ} {hrs : r ≤ s} {u : PeriodicVecField2D L r}
     (h : ¬ HasReg2D hrs u) : toReg2D hrs u = 0 := by
   unfold toReg2D; cases Classical.propDecidable (HasReg2D hrs u) with
   | isTrue h' => exact absurd h' h | isFalse _ => rfl
+
 private lemma inclusionVec_toReg2D {L : Fin 2 → ℝ} {r s : ℝ} {hrs : r ≤ s}
     {u : PeriodicVecField2D L r} (h : HasReg2D hrs u) : inclusionVec2D hrs (toReg2D hrs u) = u := by
   unfold toReg2D; cases Classical.propDecidable (HasReg2D hrs u) with
   | isTrue h' => exact h'.choose_spec | isFalse h' => exact absurd h h'
+
 private lemma toReg2D_inclusionVec {L : Fin 2 → ℝ} {r s : ℝ} (hrs : r ≤ s)
     (v : PeriodicVecField2D L s) : toReg2D hrs (inclusionVec2D hrs v) = v :=
   inclusionVec2D_injective hrs (inclusionVec_toReg2D ⟨v, rfl⟩)
+
 private lemma toReg2D_coeff {L : Fin 2 → ℝ} {r s : ℝ} {hrs : r ≤ s}
     {u : PeriodicVecField2D L r} (h : HasReg2D hrs u) (i : Fin 2) (k : Fin 2 → ℤ) :
     ((toReg2D hrs u) i).coeff k = (u i).coeff k := by
   simpa only [inclusionVec2D_apply, inclusion_coeff] using
     congrArg (fun w : PeriodicVecField2D L r ↦ (w i).coeff k) (inclusionVec_toReg2D h)
+
 private lemma isSolenoidal_toReg2D {L : Fin 2 → ℝ} {r s : ℝ} {hrs : r ≤ s}
     {u : PeriodicVecField2D L r} (h : HasReg2D hrs u) (hu : IsSolenoidal2D u) :
     IsSolenoidal2D (toReg2D hrs u) :=
@@ -597,35 +663,48 @@ private lemma isSolenoidal_toReg2D {L : Fin 2 → ℝ} {r s : ℝ} {hrs : r ≤ 
 /-- Predicate asserting that `u : PeriodicVecField2D L 1` lies in the image of `H² ↪ H¹`. -/
 def HasH2Reg2D {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) : Prop :=
   HasReg2D (by norm_num : (1 : ℝ) ≤ 2) u
+
 @[simp, grind =] theorem hasH2Reg2D_iff {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) :
     HasH2Reg2D u ↔ ∃ v : PeriodicVecField2D L 2, inclusionVec2D (by norm_num : (1 : ℝ) ≤ 2) v = u :=
   by rfl
+
 /-- Canonical lift `H¹ → H²`, returning the unique `H²` preimage when `HasH2Reg2D u` holds. -/
 def toH2 {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 1) : PeriodicVecField2D L 2 :=
   toReg2D (by norm_num : (1 : ℝ) ≤ 2) u
+
 theorem toH2_of_not_hasH2Reg2D {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 1}
     (h : ¬ HasH2Reg2D u) : toH2 u = 0 := toReg2D_of_not h
+
 theorem inclusionVec_toH2 {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 1} (h : HasH2Reg2D u) :
     inclusionVec2D (by norm_num : (1 : ℝ) ≤ 2) (toH2 u) = u := inclusionVec_toReg2D h
+
 @[simp] theorem toH2_inclusionVec {L : Fin 2 → ℝ} (v : PeriodicVecField2D L 2) :
     toH2 (inclusionVec2D (by norm_num : (1 : ℝ) ≤ 2) v) = v := toReg2D_inclusionVec _ v
+
 theorem toH2_coeff {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 1} (h : HasH2Reg2D u)
     (i : Fin 2) (k : Fin 2 → ℤ) : ((toH2 u) i).coeff k = (u i).coeff k := toReg2D_coeff h i k
+
 theorem isSolenoidal2D_toH2 {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 1} (h : HasH2Reg2D u)
     (hu : IsSolenoidal2D u) : IsSolenoidal2D (toH2 u) := isSolenoidal_toReg2D h hu
+
 theorem hasH2Reg2D_zero {L : Fin 2 → ℝ} : HasH2Reg2D (0 : PeriodicVecField2D L 1) := ⟨0, map_zero _⟩
+
 @[simp] theorem toH2_zero {L : Fin 2 → ℝ} : toH2 (0 : PeriodicVecField2D L 1) = 0 := by
   simpa only [map_zero] using toH2_inclusionVec (0 : PeriodicVecField2D L 2)
+
 theorem HasH2Reg2D.add {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 1}
     (hu : HasH2Reg2D u) (hv : HasH2Reg2D v) : HasH2Reg2D (u + v) :=
   ⟨toH2 u + toH2 v, by rw [map_add, inclusionVec_toH2 hu, inclusionVec_toH2 hv]⟩
+
 theorem HasH2Reg2D.sub {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 1}
     (hu : HasH2Reg2D u) (hv : HasH2Reg2D v) : HasH2Reg2D (u - v) :=
   ⟨toH2 u - toH2 v, by rw [map_sub, inclusionVec_toH2 hu, inclusionVec_toH2 hv]⟩
+
 theorem toH2_add {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 1}
     (hu : HasH2Reg2D u) (hv : HasH2Reg2D v) : toH2 (u + v) = toH2 u + toH2 v :=
   inclusionVec2D_injective (by norm_num : (1 : ℝ) ≤ 2) <| by
     rw [inclusionVec_toH2 (hu.add hv), map_add, inclusionVec_toH2 hu, inclusionVec_toH2 hv]
+
 theorem toH2_sub {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 1}
     (hu : HasH2Reg2D u) (hv : HasH2Reg2D v) : toH2 (u - v) = toH2 u - toH2 v :=
   inclusionVec2D_injective (by norm_num : (1 : ℝ) ≤ 2) <| by
@@ -634,35 +713,48 @@ theorem toH2_sub {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 1}
 /-- Predicate asserting that `u : PeriodicVecField2D L 0` lies in the image of `H¹ ↪ L²`. -/
 def HasH1Reg2D {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 0) : Prop :=
   HasReg2D (by norm_num : (0 : ℝ) ≤ 1) u
+
 @[simp, grind =] theorem hasH1Reg2D_iff {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 0) :
     HasH1Reg2D u ↔ ∃ v : PeriodicVecField2D L 1, inclusionVec2D (by norm_num : (0 : ℝ) ≤ 1) v = u :=
   by rfl
+
 /-- Canonical lift `L² → H¹`, returning the unique `H¹` preimage when `HasH1Reg2D u` holds. -/
 def toH1 {L : Fin 2 → ℝ} (u : PeriodicVecField2D L 0) : PeriodicVecField2D L 1 :=
   toReg2D (by norm_num : (0 : ℝ) ≤ 1) u
+
 theorem toH1_of_not_hasH1Reg2D {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 0}
     (h : ¬ HasH1Reg2D u) : toH1 u = 0 := toReg2D_of_not h
+
 theorem inclusionVec_toH1 {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 0} (h : HasH1Reg2D u) :
     inclusionVec2D (by norm_num : (0 : ℝ) ≤ 1) (toH1 u) = u := inclusionVec_toReg2D h
+
 @[simp] theorem toH1_inclusionVec {L : Fin 2 → ℝ} (v : PeriodicVecField2D L 1) :
     toH1 (inclusionVec2D (by norm_num : (0 : ℝ) ≤ 1) v) = v := toReg2D_inclusionVec _ v
+
 theorem toH1_coeff {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 0} (h : HasH1Reg2D u)
     (i : Fin 2) (k : Fin 2 → ℤ) : ((toH1 u) i).coeff k = (u i).coeff k := toReg2D_coeff h i k
+
 theorem isSolenoidal2D_toH1 {L : Fin 2 → ℝ} {u : PeriodicVecField2D L 0} (h : HasH1Reg2D u)
     (hu : IsSolenoidal2D u) : IsSolenoidal2D (toH1 u) := isSolenoidal_toReg2D h hu
+
 theorem hasH1Reg2D_zero {L : Fin 2 → ℝ} : HasH1Reg2D (0 : PeriodicVecField2D L 0) := ⟨0, map_zero _⟩
+
 @[simp] theorem toH1_zero {L : Fin 2 → ℝ} : toH1 (0 : PeriodicVecField2D L 0) = 0 := by
   simpa only [map_zero] using toH1_inclusionVec (0 : PeriodicVecField2D L 1)
+
 theorem HasH1Reg2D.add {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 0}
     (hu : HasH1Reg2D u) (hv : HasH1Reg2D v) : HasH1Reg2D (u + v) :=
   ⟨toH1 u + toH1 v, by rw [map_add, inclusionVec_toH1 hu, inclusionVec_toH1 hv]⟩
+
 theorem HasH1Reg2D.sub {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 0}
     (hu : HasH1Reg2D u) (hv : HasH1Reg2D v) : HasH1Reg2D (u - v) :=
   ⟨toH1 u - toH1 v, by rw [map_sub, inclusionVec_toH1 hu, inclusionVec_toH1 hv]⟩
+
 theorem toH1_add {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 0}
     (hu : HasH1Reg2D u) (hv : HasH1Reg2D v) : toH1 (u + v) = toH1 u + toH1 v :=
   inclusionVec2D_injective (by norm_num : (0 : ℝ) ≤ 1) <| by
     rw [inclusionVec_toH1 (hu.add hv), map_add, inclusionVec_toH1 hu, inclusionVec_toH1 hv]
+
 theorem toH1_sub {L : Fin 2 → ℝ} {u v : PeriodicVecField2D L 0}
     (hu : HasH1Reg2D u) (hv : HasH1Reg2D v) : toH1 (u - v) = toH1 u - toH1 v :=
   inclusionVec2D_injective (by norm_num : (0 : ℝ) ≤ 1) <| by
@@ -689,43 +781,55 @@ def galerkinProj2D (s : ℝ) (N : ℕ) : PeriodicVecField2D L s →L[ℂ] Period
 
 theorem galerkinProj2D_def (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) :
     galerkinProj2D L s N u = WithLp.toLp 2 fun i ↦ PeriodicBox.proj L s N (u i) := by rfl
+
 @[simp] theorem galerkinProj2D_apply (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) (i : Fin 2) :
     galerkinProj2D L s N u i = PeriodicBox.proj L s N (u i) := by rfl
+
 @[grind =] theorem galerkinProj2D_coeff (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s)
     (i : Fin 2) (k : Fin 2 → ℤ) :
     ((galerkinProj2D L s N u) i).coeff k = if k ∈ modeBox 2 N then (u i).coeff k else 0 :=
   proj_coeff L s N (u i) k
+
 @[simp] theorem galerkinProj2D_idem (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) :
     galerkinProj2D L s N (galerkinProj2D L s N u) = galerkinProj2D L s N u :=
   vecField2D_ext fun _ _ ↦ by simp
+
 theorem norm_galerkinProj2D_le (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) :
     ‖galerkinProj2D L s N u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
     (galerkinProj2D L s N).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ zero_le_one _) u
+
 theorem inner_galerkinProj2D_left (s : ℝ) (N : ℕ) (u v : PeriodicVecField2D L s) :
     ⟪galerkinProj2D L s N u, v⟫_ℂ = ⟪u, galerkinProj2D L s N v⟫_ℂ := by
   simp only [PiLp.inner_apply, Fin.sum_univ_two, galerkinProj2D_apply, inner_proj_left]
+
 theorem isRealVec_galerkinProj2D (s : ℝ) (N : ℕ) {u : PeriodicVecField2D L s}
     (hu : IsRealVec2D u) : IsRealVec2D (galerkinProj2D L s N u) :=
   fun i ↦ by rw [galerkinProj2D_apply, ← proj_conj, hu i]
+
 theorem isZeroMeanVec_galerkinProj2D (s : ℝ) (N : ℕ) {u : PeriodicVecField2D L s}
     (hu : IsZeroMeanVec2D u) : IsZeroMeanVec2D (galerkinProj2D L s N u) :=
   ⟨by simp [hu.1], by simp [hu.2]⟩
+
 theorem isDivFreeCoeff_galerkinProj2D (s : ℝ) (N : ℕ) {u : PeriodicVecField2D L s}
     (hu : IsDivFreeCoeff2D u) : IsDivFreeCoeff2D (galerkinProj2D L s N u) := fun k ↦ by
   by_cases hk : k ∈ modeBox 2 N <;> simp [hk, hu k]
+
 theorem isSolenoidal2D_galerkinProj2D (s : ℝ) (N : ℕ) {u : PeriodicVecField2D L s}
     (hu : IsSolenoidal2D u) : IsSolenoidal2D (galerkinProj2D L s N u) :=
   ⟨isRealVec_galerkinProj2D L s N hu.1, isZeroMeanVec_galerkinProj2D L s N hu.2.1,
     isDivFreeCoeff_galerkinProj2D L s N hu.2.2⟩
+
 theorem galerkinProj2D_lerayProj2D (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) :
     galerkinProj2D L s N (lerayProj2D L s u) = lerayProj2D L s (galerkinProj2D L s N u) :=
   vecField2D_ext fun _ k ↦ by by_cases hk : k ∈ modeBox 2 N <;> simp [hk]
+
 theorem galerkinProj2D_vecNegLaplacian2D (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L (s + 2)) :
     galerkinProj2D L s N (vecNegLaplacian2D L s u) =
       vecNegLaplacian2D L s (galerkinProj2D L (s + 2) N u) :=
   vecField2D_ext fun _ _ ↦ by
     simp only [galerkinProj2D_coeff, vecNegLaplacian2D_coeff]; split_ifs <;> simp
+
 theorem inclusionVec_galerkinProj2D {t s : ℝ} (h : t ≤ s) (N : ℕ) (u : PeriodicVecField2D L s) :
     inclusionVec2D h (galerkinProj2D L s N u) = galerkinProj2D L t N (inclusionVec2D h u) :=
   vecField2D_ext fun _ _ ↦ by simp
@@ -766,6 +870,7 @@ theorem norm_sub_galerkinProj2D_le_tail {L : Fin 2 → ℝ} {r s : ℝ} (hrs : r
 def galerkinLiftBound (r s : ℝ) (N : ℕ) : ℝ :=
   if r ≤ s then (1 + ∑ j : Fin 2,
     (2 * Real.pi * ((N / 2 : ℕ) : ℝ) / safeLen (L j)) ^ 2) ^ ((s - r) / 2) else 1
+
 theorem galerkinLiftBound_nonneg (r s : ℝ) (N : ℕ) : 0 ≤ galerkinLiftBound L r s N := by
   unfold galerkinLiftBound; split_ifs
   · exact Real.rpow_nonneg (add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)) _
@@ -826,34 +931,44 @@ def galerkinLift2D (r s : ℝ) (N : ℕ) : PeriodicVecField2D L r →L[ℂ] Peri
 
 theorem galerkinLift2D_def (r s : ℝ) (N : ℕ) (u : PeriodicVecField2D L r) :
     galerkinLift2D L r s N u = WithLp.toLp 2 fun i ↦ projLift L r s N (u i) := by rfl
+
 @[simp] theorem galerkinLift2D_apply (r s : ℝ) (N : ℕ) (u : PeriodicVecField2D L r) (i : Fin 2) :
     galerkinLift2D L r s N u i = projLift L r s N (u i) := by rfl
+
 @[grind =] theorem galerkinLift2D_coeff (r s : ℝ) (N : ℕ) (u : PeriodicVecField2D L r)
     (i : Fin 2) (k : Fin 2 → ℤ) :
     ((galerkinLift2D L r s N u) i).coeff k = if k ∈ modeBox 2 N then (u i).coeff k else 0 :=
   projLift_coeff L r s N (u i) k
+
 theorem galerkinLift2D_same (s : ℝ) (N : ℕ) (u : PeriodicVecField2D L s) :
     galerkinLift2D L s s N u = galerkinProj2D L s N u := vecField2D_ext fun _ _ ↦ by simp
+
 theorem inclusionVec_galerkinLift2D {r s t : ℝ} (h : t ≤ s) (N : ℕ) (u : PeriodicVecField2D L r) :
     inclusionVec2D h (galerkinLift2D L r s N u) = galerkinLift2D L r t N u :=
   vecField2D_ext fun _ _ ↦ by simp
+
 theorem norm_galerkinLift2D_le (r s : ℝ) (N : ℕ) (u : PeriodicVecField2D L r) :
     ‖galerkinLift2D L r s N u‖ ≤ galerkinLiftBound L r s N * ‖u‖ :=
   (galerkinLift2D L r s N).le_of_opNorm_le
     (LinearMap.mkContinuous_norm_le _ (galerkinLiftBound_nonneg L r s N) _) u
+
 theorem isRealVec_galerkinLift2D (r s : ℝ) (N : ℕ) {u : PeriodicVecField2D L r}
     (hu : IsRealVec2D u) : IsRealVec2D (galerkinLift2D L r s N u) :=
   fun i ↦ by rw [galerkinLift2D_apply, ← projLift_conj, hu i]
+
 theorem isZeroMeanVec_galerkinLift2D (r s : ℝ) (N : ℕ) {u : PeriodicVecField2D L r}
     (hu : IsZeroMeanVec2D u) : IsZeroMeanVec2D (galerkinLift2D L r s N u) :=
   ⟨by simp [hu.1], by simp [hu.2]⟩
+
 theorem isDivFreeCoeff_galerkinLift2D (r s : ℝ) (N : ℕ) {u : PeriodicVecField2D L r}
     (hu : IsDivFreeCoeff2D u) : IsDivFreeCoeff2D (galerkinLift2D L r s N u) := fun k ↦ by
   by_cases hk : k ∈ modeBox 2 N <;> simp [hk, hu k]
+
 theorem isSolenoidal2D_galerkinLift2D (r s : ℝ) (N : ℕ) {u : PeriodicVecField2D L r}
     (hu : IsSolenoidal2D u) : IsSolenoidal2D (galerkinLift2D L r s N u) :=
   ⟨isRealVec_galerkinLift2D L r s N hu.1, isZeroMeanVec_galerkinLift2D L r s N hu.2.1,
     isDivFreeCoeff_galerkinLift2D L r s N hu.2.2⟩
+
 theorem lerayProj2D_galerkinLift2D (r s : ℝ) (N : ℕ) (u : PeriodicVecField2D L r) :
     lerayProj2D L s (galerkinLift2D L r s N u) = galerkinLift2D L r s N (lerayProj2D L r u) :=
   vecField2D_ext fun _ k ↦ by by_cases hk : k ∈ modeBox 2 N <;> simp [hk]

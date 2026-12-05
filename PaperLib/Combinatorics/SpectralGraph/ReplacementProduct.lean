@@ -94,14 +94,19 @@ def RegularPortGraph.rotMap (G : RegularPortGraph V d) : V × Fin d ≃ V × Fin
 theorem RegularPortGraph.rotMap_def (G : RegularPortGraph V d) :
     (G.rotMap : V × Fin d → V × Fin d) = fun p ↦ (G.neighbor p.1 p.2, G.portInv p.1 p.2) := by
   rfl
+
 @[simp, grind =] theorem RegularPortGraph.rotMap_apply (G : RegularPortGraph V d) (v : V)
     (j : Fin d) : G.rotMap (v, j) = (G.neighbor v j, G.portInv v j) := by rfl
+
 @[simp, grind =] theorem RegularPortGraph.rotMap_fst (G : RegularPortGraph V d)
     (p : V × Fin d) : (G.rotMap p).1 = G.neighbor p.1 p.2 := by rfl
+
 @[simp, grind =] theorem RegularPortGraph.rotMap_snd (G : RegularPortGraph V d)
     (p : V × Fin d) : (G.rotMap p).2 = G.portInv p.1 p.2 := by rfl
+
 @[simp] theorem RegularPortGraph.rotMap_symm (G : RegularPortGraph V d) :
     G.rotMap.symm = G.rotMap := by rfl
+
 @[simp] theorem RegularPortGraph.rotMap_rotMap (G : RegularPortGraph V d) (p : V × Fin d) :
     G.rotMap (G.rotMap p) = p := G.rotMap.left_inv p
 
@@ -112,6 +117,7 @@ def RegularPortGraph.IsLocallyInvertible (G : RegularPortGraph V d) : Prop :=
 /-- Definitional equality for `RegularPortGraph.IsLocallyInvertible`. -/
 theorem RegularPortGraph.isLocallyInvertible_def (G : RegularPortGraph V d) :
     G.IsLocallyInvertible = (∃ φ : Fin d ≃ Fin d, ∀ v j, G.portInv v j = φ j) := by rfl
+
 @[simp, grind =] theorem RegularPortGraph.isLocallyInvertible_iff (G : RegularPortGraph V d) :
     G.IsLocallyInvertible ↔ ∃ φ : Fin d ≃ Fin d, ∀ v j, G.portInv v j = φ j := Iff.rfl
 
@@ -124,6 +130,7 @@ noncomputable def RegularPortGraph.portWalkMatrix [DecidableEq V] (H : RegularPo
 theorem RegularPortGraph.portWalkMatrix_def [DecidableEq V] (H : RegularPortGraph V d) :
     H.portWalkMatrix = Matrix.of fun u v ↦
       ((Finset.univ.filter fun j : Fin d ↦ H.neighbor u j = v).card : ℝ) / (d : ℝ) := by rfl
+
 @[simp, grind =] theorem RegularPortGraph.portWalkMatrix_apply [DecidableEq V]
     (H : RegularPortGraph V d) (u v : V) : H.portWalkMatrix u v =
       ((Finset.univ.filter fun j : Fin d ↦ H.neighbor u j = v).card : ℝ) / (d : ℝ) := by rfl
@@ -226,8 +233,10 @@ theorem cayleyPortGraph_def : cayleyPortGraph gen invIdx hinv hinv_invol =
     { neighbor := fun v j ↦ v * gen j, portInv := fun _ j ↦ invIdx j,
       involution_neighbor := fun v j ↦ by simp [mul_assoc, hinv],
       involution_port := fun _ j ↦ hinv_invol j } := by rfl
+
 @[simp, grind =] theorem cayleyPortGraph_neighbor (v : R) (j : Fin d) :
     (cayleyPortGraph gen invIdx hinv hinv_invol).neighbor v j = v * gen j := by rfl
+
 @[simp, grind =] theorem cayleyPortGraph_portInv (v : R) (j : Fin d) :
     (cayleyPortGraph gen invIdx hinv hinv_invol).portInv v j = invIdx j := by rfl
 
@@ -294,15 +303,20 @@ def interCloudRot (i : Fin s) : V_G × (Fin s → Fin d₁) ≃ V_G × (Fin s �
 theorem interCloudRot_def (i : Fin s) :
     (interCloudRot G i : V_G × (Fin s → Fin d₁) → V_G × (Fin s → Fin d₁)) =
       fun p ↦ (G.neighbor p.1 (p.2 i), Function.update p.2 i (G.portInv p.1 (p.2 i))) := by rfl
+
 @[simp, grind =] theorem interCloudRot_apply (i : Fin s) (v : V_G) (h : Fin s → Fin d₁) :
     interCloudRot G i (v, h) = (G.neighbor v (h i), Function.update h i (G.portInv v (h i))) := by
   rfl
+
 @[simp, grind =] theorem interCloudRot_fst (i : Fin s) (p : V_G × (Fin s → Fin d₁)) :
     (interCloudRot G i p).1 = G.neighbor p.1 (p.2 i) := by rfl
+
 @[simp, grind =] theorem interCloudRot_snd (i : Fin s) (p : V_G × (Fin s → Fin d₁)) :
     (interCloudRot G i p).2 = Function.update p.2 i (G.portInv p.1 (p.2 i)) := by rfl
+
 @[simp] theorem interCloudRot_symm (i : Fin s) :
     (interCloudRot G i).symm = interCloudRot G i := by rfl
+
 @[simp] theorem interCloudRot_interCloudRot (i : Fin s) (p : V_G × (Fin s → Fin d₁)) :
     interCloudRot G i (interCloudRot G i p) = p := (interCloudRot G i).left_inv p
 
@@ -329,9 +343,11 @@ noncomputable def interCloudMatrix [DecidableEq V_G] (s : ℕ) (i : Fin s) :
 /-- Definitional expansion of `SimpleGraph.interCloudMatrix`. -/
 theorem interCloudMatrix_def [DecidableEq V_G] (s : ℕ) (i : Fin s) : interCloudMatrix G s i =
     Matrix.of fun p q ↦ if interCloudRot G i p = q then (1 : ℝ) else 0 := by rfl
+
 @[simp, grind =] theorem interCloudMatrix_apply [DecidableEq V_G] (s : ℕ) (i : Fin s)
     (p q : V_G × (Fin s → Fin d₁)) :
     interCloudMatrix G s i p q = if interCloudRot G i p = q then (1 : ℝ) else 0 := by rfl
+
 @[simp, grind =] theorem interCloudMatrix_mulVec_apply [Fintype V_G] [DecidableEq V_G] (s : ℕ)
     (i : Fin s) (x : V_G × (Fin s → Fin d₁) → ℝ) (p : V_G × (Fin s → Fin d₁)) :
     (interCloudMatrix G s i *ᵥ x) p = x (interCloudRot G i p) := by simp [Matrix.mulVec, dotProduct]
@@ -387,6 +403,7 @@ noncomputable def intraCloudWalkMatrix (H : RegularPortGraph V_H d₂) :
 /-- Definitional expansion of `SimpleGraph.intraCloudWalkMatrix`. -/
 theorem intraCloudWalkMatrix_def (H : RegularPortGraph V_H d₂) :
     intraCloudWalkMatrix V_G H = (1 : Matrix V_G V_G ℝ) ⊗ₖ H.portWalkMatrix := by rfl
+
 @[simp, grind =] theorem intraCloudWalkMatrix_apply (H : RegularPortGraph V_H d₂)
     (p q : V_G × V_H) :
     intraCloudWalkMatrix V_G H p q = if p.1 = q.1 then H.portWalkMatrix p.2 q.2 else 0 := by
@@ -534,6 +551,7 @@ theorem tweakedStepTarget_def (i : ℕ) (p : V_G × (Fin s → Fin d₁)) (step 
     tweakedStepTarget G H hs i p step =
       let mid := interCloudRot G ⟨i % s, Nat.mod_lt i hs⟩ (p.1, H.neighbor p.2 step.1)
       (mid.1, H.neighbor mid.2 step.2) := by rfl
+
 @[simp, grind =] theorem tweakedStepTarget_apply (i : ℕ) (v : V_G) (h : Fin s → Fin d₁)
     (j₁ j₂ : Fin d₂) : tweakedStepTarget G H hs i (v, h) (j₁, j₂) =
       let mid := interCloudRot G ⟨i % s, Nat.mod_lt i hs⟩ (v, H.neighbor h j₁)
@@ -550,6 +568,7 @@ theorem tweakedStepRev_def (i : ℕ) (p : V_G × (Fin s → Fin d₁)) (step : F
     tweakedStepRev G H hs i p step =
       let h₂ := (interCloudRot G ⟨i % s, Nat.mod_lt i hs⟩ (p.1, H.neighbor p.2 step.1)).2
       (H.portInv h₂ step.2, H.portInv p.2 step.1) := by rfl
+
 @[simp, grind =] theorem tweakedStepRev_apply (i : ℕ) (v : V_G) (h : Fin s → Fin d₁)
     (j₁ j₂ : Fin d₂) : tweakedStepRev G H hs i (v, h) (j₁, j₂) =
       let h₂ := (interCloudRot G ⟨i % s, Nat.mod_lt i hs⟩ (v, H.neighbor h j₁)).2
@@ -594,9 +613,11 @@ theorem tweakedStepEquiv_def (i : ℕ) :
     (tweakedStepEquiv G H hs i : (V_G × (Fin s → Fin d₁)) × (Fin d₂ × Fin d₂) →
       (V_G × (Fin s → Fin d₁)) × (Fin d₂ × Fin d₂)) =
       fun x ↦ (tweakedStepTarget G H hs i x.1 x.2, tweakedStepRev G H hs i x.1 x.2) := by rfl
+
 @[simp, grind =] theorem tweakedStepEquiv_apply (i : ℕ) (p : V_G × (Fin s → Fin d₁))
     (step : Fin d₂ × Fin d₂) : tweakedStepEquiv G H hs i (p, step) =
       (tweakedStepTarget G H hs i p step, tweakedStepRev G H hs i p step) := by rfl
+
 @[simp] theorem tweakedStepEquiv_symm (i : ℕ) :
     (tweakedStepEquiv G H hs i).symm = tweakedStepEquiv G H hs i := by rfl
 
@@ -655,9 +676,11 @@ theorem sWideWalkEquivProd_def (V_G : Type*) (s d₁ d₂ len : ℕ) :
     (sWideWalkEquivProd V_G s d₁ d₂ len :
       SWideWalk V_G s d₁ d₂ len → (V_G × (Fin s → Fin d₁)) × (Fin len → Fin d₂ × Fin d₂)) =
       fun w ↦ (w.start, w.steps) := by rfl
+
 @[simp, grind =] theorem sWideWalkEquivProd_apply (V_G : Type*) (s d₁ d₂ len : ℕ)
     (w : SWideWalk V_G s d₁ d₂ len) :
     sWideWalkEquivProd V_G s d₁ d₂ len w = (w.start, w.steps) := by rfl
+
 @[simp, grind =] theorem sWideWalkEquivProd_symm_apply (V_G : Type*) (s d₁ d₂ len : ℕ)
     (p : (V_G × (Fin s → Fin d₁)) × (Fin len → Fin d₂ × Fin d₂)) :
     (sWideWalkEquivProd V_G s d₁ d₂ len).symm p = ⟨p.1, p.2⟩ := by rfl
@@ -682,6 +705,7 @@ def sWideWalkStart {len : ℕ} (w : SWideWalk V_G s d₁ d₂ len) : V_G × (Fin
 /-- Definitional equality for `SimpleGraph.sWideWalkStart`. -/
 theorem sWideWalkStart_def {len : ℕ} (w : SWideWalk V_G s d₁ d₂ len) :
     sWideWalkStart w = w.start := by rfl
+
 @[simp, grind =] theorem sWideWalkStart_apply {len : ℕ} (w : SWideWalk V_G s d₁ d₂ len) :
     sWideWalkStart w = w.start := by rfl
 
@@ -694,9 +718,11 @@ def sWideWalkSplitLeft {len₁ len₂ : ℕ} (w : SWideWalk V_G s d₁ d₂ (len
 /-- Definitional characterization of `SimpleGraph.sWideWalkSplitLeft`. -/
 theorem sWideWalkSplitLeft_def {len₁ len₂ : ℕ} (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) :
     sWideWalkSplitLeft w = ⟨w.start, fun t ↦ w.steps ⟨t.val, by omega⟩⟩ := by rfl
+
 @[simp] theorem sWideWalkSplitLeft_start {len₁ len₂ : ℕ}
     (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) :
     (sWideWalkSplitLeft w).start = w.start := by rfl
+
 @[simp] theorem sWideWalkSplitLeft_steps {len₁ len₂ : ℕ}
     (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) (t : Fin len₁) :
     (sWideWalkSplitLeft w).steps t = w.steps ⟨t.val, by omega⟩ := by rfl
@@ -715,6 +741,7 @@ def sWideWalkConcat : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂) where
 theorem sWideWalkConcat_def : sWideWalkConcat w₁ bridge steps₂ = ⟨w₁.start, fun t ↦
     if h₁ : t.val < len₁ then w₁.steps ⟨t.val, h₁⟩
     else if _ : t.val = len₁ then bridge else steps₂ ⟨t.val - (len₁ + 1), by omega⟩⟩ := by rfl
+
 @[simp] theorem sWideWalkConcat_start :
     (sWideWalkConcat w₁ bridge steps₂).start = w₁.start := by rfl
 
@@ -752,10 +779,12 @@ theorem sWideWalkConcatEquiv_def (V_G : Type*) (s d₁ d₂ len₁ len₂ : ℕ)
       SWideWalk V_G s d₁ d₂ len₁ × (Fin d₂ × Fin d₂) × (Fin len₂ → Fin d₂ × Fin d₂) →
         SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) =
       fun p ↦ sWideWalkConcat p.1 p.2.1 p.2.2 := by rfl
+
 @[simp, grind =] theorem sWideWalkConcatEquiv_apply (V_G : Type*) (s d₁ d₂ len₁ len₂ : ℕ)
     (w₁ : SWideWalk V_G s d₁ d₂ len₁) (bridge : Fin d₂ × Fin d₂)
     (steps₂ : Fin len₂ → Fin d₂ × Fin d₂) : sWideWalkConcatEquiv V_G s d₁ d₂ len₁ len₂
       (w₁, bridge, steps₂) = sWideWalkConcat w₁ bridge steps₂ := by rfl
+
 @[simp, grind =] theorem sWideWalkConcatEquiv_symm_apply (V_G : Type*) (s d₁ d₂ len₁ len₂ : ℕ)
     (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) :
     (sWideWalkConcatEquiv V_G s d₁ d₂ len₁ len₂).symm w =
@@ -799,8 +828,10 @@ theorem sWideWalkSeq_def (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) (t
       | ⟨u + 1, hu⟩ => tweakedStepTarget G H hs (k₁ + u)
           (sWideWalkSeq G H hs k₁ len w ⟨u, Nat.lt_of_succ_lt hu⟩)
           (w.steps ⟨u, Nat.lt_succ_iff.mp hu⟩) := by rcases t with ⟨_ | u, hu⟩ <;> rfl
+
 @[simp, grind =] theorem sWideWalkSeq_zero (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) :
     sWideWalkSeq G H hs k₁ len w 0 = w.start := by rfl
+
 @[simp] theorem sWideWalkSeq_succ (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) (t : ℕ)
     (ht : t < len) : sWideWalkSeq G H hs k₁ len w ⟨t + 1, by omega⟩ =
       tweakedStepTarget G H hs (k₁ + t) (sWideWalkSeq G H hs k₁ len w ⟨t, by omega⟩)
@@ -840,6 +871,7 @@ def sWideWalkEnd (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) : V_G × (
 theorem sWideWalkEnd_def (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) :
     sWideWalkEnd G H hs k₁ len w =
       sWideWalkSeq G H hs k₁ len w ⟨len, Nat.lt_succ_self len⟩ := by rfl
+
 @[simp] theorem sWideWalkEnd_zero (k₁ : ℕ) (w : SWideWalk V_G s d₁ d₂ 0) :
     sWideWalkEnd G H hs k₁ 0 w = w.start := by rfl
 
@@ -862,6 +894,7 @@ def sWideOuterCoords (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) (t : F
 /-- Definitional expansion of `SimpleGraph.sWideOuterCoords`. -/
 theorem sWideOuterCoords_def (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len) :
     sWideOuterCoords G H hs k₁ len w = fun t ↦ (sWideWalkSeq G H hs k₁ len w t).1 := by rfl
+
 @[simp, grind =] theorem sWideOuterCoords_apply (k₁ len : ℕ) (w : SWideWalk V_G s d₁ d₂ len)
     (t : Fin (len + 1)) :
     sWideOuterCoords G H hs k₁ len w t = (sWideWalkSeq G H hs k₁ len w t).1 := by rfl
@@ -878,10 +911,12 @@ theorem sWideWalkSplitRight_def (k₁ len₁ len₂ : ℕ)
     sWideWalkSplitRight G H hs k₁ len₁ len₂ w =
       ⟨sWideWalkSeq G H hs k₁ (len₁ + 1 + len₂) w ⟨len₁ + 1, by omega⟩,
         fun t ↦ w.steps ⟨len₁ + 1 + t.val, by omega⟩⟩ := by rfl
+
 @[simp] theorem sWideWalkSplitRight_start (k₁ len₁ len₂ : ℕ)
     (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) :
     (sWideWalkSplitRight G H hs k₁ len₁ len₂ w).start =
       sWideWalkSeq G H hs k₁ (len₁ + 1 + len₂) w ⟨len₁ + 1, by omega⟩ := by rfl
+
 @[simp] theorem sWideWalkSplitRight_steps (k₁ len₁ len₂ : ℕ)
     (w : SWideWalk V_G s d₁ d₂ (len₁ + 1 + len₂)) (t : Fin len₂) :
     (sWideWalkSplitRight G H hs k₁ len₁ len₂ w).steps t =
@@ -990,6 +1025,7 @@ theorem sWideWalkShiftEquiv_def (k₁ m len : ℕ) (w : SWideWalk V_G s d₁ d�
         (sWideWalkSeq G H hs k₁ (m + len) w ⟨t.val, by omega⟩) (w.steps ⟨t.val, by omega⟩),
        ⟨sWideWalkSeq G H hs k₁ (m + len) w ⟨m, by omega⟩,
          fun t ↦ w.steps ⟨m + t.val, by omega⟩⟩) := by rfl
+
 @[simp, grind =] theorem sWideWalkShiftEquiv_snd (k₁ m len : ℕ)
     (w : SWideWalk V_G s d₁ d₂ (m + len)) : (sWideWalkShiftEquiv G H hs k₁ m len w).2 =
       ⟨sWideWalkSeq G H hs k₁ (m + len) w ⟨m, by omega⟩,

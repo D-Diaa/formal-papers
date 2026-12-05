@@ -82,6 +82,7 @@ private def spatialBilinBase (p : M × ℝ)
     TangentSpace I p.1 →L[ℝ] TangentSpace I p.1 →L[ℝ] ℝ :=
   (ContinuousLinearMap.precomp ℝ (spatialTangentEquiv p).toContinuousLinearMap).comp
     (B.comp (spatialTangentEquiv p).toContinuousLinearMap)
+
 private theorem trivializationAt_spatialBilinearForm_eq {p₀ q : M × ℝ}
     (hq : q.1 ∈ (chartAt H p₀.1).source)
     (B : SpatialTangent I M q →L[ℝ] SpatialTangent I M q →L[ℝ] ℝ) :
@@ -107,6 +108,7 @@ private theorem trivializationAt_spatialBilinearForm_eq {p₀ q : M × ℝ}
     ContinuousLinearMap.inCoordinates_eq hq₁ (mem_univ q.1)]
   simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
     Trivialization.continuousLinearEquivAt_pullback, spatialBilinBase]; rfl
+
 private theorem contMDiff_spatialMetric_base
     (γ : ContMDiffRiemannianMetric (I.prod 𝓘(ℝ, ℝ)) ∞ E (SpatialTangent I M)) :
     ContMDiff (I.prod 𝓘(ℝ, ℝ)) (I.prod 𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) ∞
@@ -125,6 +127,7 @@ def spatialShiftOfContMDiff (β : ∀ p : M × ℝ, TangentSpace I p.1)
     Cₛ^∞⟮I.prod 𝓘(ℝ, ℝ); E, SpatialTangent I M⟯ :=
   ⟨β, (Bundle.Pullback.contMDiff_iff (I' := I.prod 𝓘(ℝ, ℝ)) (I := I)
     (spatialProjMap I M) (spatialProjMap I M).contMDiff).mpr ⟨contMDiff_id, hβ⟩⟩
+
 @[simp] theorem spatialShiftOfContMDiff_apply (β : ∀ p : M × ℝ, TangentSpace I p.1)
     (hβ : ContMDiff (I.prod 𝓘(ℝ, ℝ)) I.tangent ∞ (fun p : M × ℝ ↦ TotalSpace.mk' E p.1 (β p)))
     (p : M × ℝ) : spatialShiftOfContMDiff β hβ p = β p := by rfl
@@ -161,6 +164,7 @@ def spatialRiemannianMetricOfContMDiff [FiniteDimensional ℝ E]
     filter_upwards [continuousAt_fst.preimage_mem_nhds
       ((chartAt H p₀.1).open_source.mem_nhds (mem_chart_source H p₀.1))] with q hq
     exact (trivializationAt_spatialBilinearForm_eq hq (s q)).trans rfl
+
 @[simp] theorem spatialRiemannianMetricOfContMDiff_inner [FiniteDimensional ℝ E]
     (b : ∀ p : M × ℝ, TangentSpace I p.1 →L[ℝ] TangentSpace I p.1 →L[ℝ] ℝ)
     (hsymm : ∀ p v w, b p v w = b p w v) (hpos : ∀ p v, v ≠ 0 → 0 < b p v v)
@@ -185,6 +189,7 @@ def spatialRiemannianMetricOfStatic
     filter_upwards [continuousAt_fst.preimage_mem_nhds
       ((chartAt H p₀.1).open_source.mem_nhds (mem_chart_source H p₀.1))] with q hq
     exact (trivializationAt_spatialBilinearForm_eq hq (s q)).trans rfl
+
 @[simp] theorem spatialRiemannianMetricOfStatic_inner
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (p : M × ℝ) :
     (spatialRiemannianMetricOfStatic g_M).inner p = g_M.inner p.1 := by rfl
@@ -562,10 +567,13 @@ def admMatrix {n : ℕ} (Γ : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) (a
 
 @[simp] theorem admMatrix_inl_inl {n : ℕ} (Γ : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) (a : ℝ)
     (i j : Fin n) : admMatrix Γ b a (Sum.inl i) (Sum.inl j) = Γ i j := by rfl
+
 @[simp] theorem admMatrix_inl_inr {n : ℕ} (Γ : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) (a : ℝ)
     (i : Fin n) (k : Fin 1) : admMatrix Γ b a (Sum.inl i) (Sum.inr k) = (Γ *ᵥ b) i := by rfl
+
 @[simp] theorem admMatrix_inr_inl {n : ℕ} (Γ : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) (a : ℝ)
     (k : Fin 1) (j : Fin n) : admMatrix Γ b a (Sum.inr k) (Sum.inl j) = (Γ *ᵥ b) j := by rfl
+
 @[simp] theorem admMatrix_inr_inr {n : ℕ} (Γ : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) (a : ℝ)
     (k l : Fin 1) :
     admMatrix Γ b a (Sum.inr k) (Sum.inr l) = dotProduct b (Γ *ᵥ b) - a ^ 2 := by rfl
@@ -647,10 +655,12 @@ def worldHistoryDiffeomorph (h : ℝ → (M ≃ₘ⟮I, I⟯ M))
   right_inv p := Prod.ext ((h p.2).apply_symm_apply p.1) rfl
   contMDiff_toFun := (hh.comp (contMDiff_snd.prodMk contMDiff_fst)).prodMk contMDiff_snd
   contMDiff_invFun := (hh'.comp (contMDiff_snd.prodMk contMDiff_fst)).prodMk contMDiff_snd
+
 @[simp] theorem worldHistoryDiffeomorph_apply (h : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hh : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ h p.1 p.2))
     (hh' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (h p.1).symm p.2)) (x : M) (t : ℝ) :
     worldHistoryDiffeomorph h hh hh' (x, t) = (h t x, t) := by rfl
+
 @[simp] theorem worldHistoryDiffeomorph_symm_apply (h : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hh : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ h p.1 p.2))
     (hh' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (h p.1).symm p.2)) (y : M) (t : ℝ) :
@@ -662,11 +672,13 @@ def pullbackTimePreservingLapse (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hO' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (O p.1).symm p.2))
     (α : C^∞⟮I.prod 𝓘(ℝ, ℝ), M × ℝ; ℝ⟯) : C^∞⟮I.prod 𝓘(ℝ, ℝ), M × ℝ; ℝ⟯ :=
   α.comp (worldHistoryDiffeomorph O hO hO').toContMDiffMap
+
 @[simp] theorem pullbackTimePreservingLapse_apply (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hO : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ O p.1 p.2))
     (hO' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (O p.1).symm p.2))
     (α : C^∞⟮I.prod 𝓘(ℝ, ℝ), M × ℝ; ℝ⟯) (x : M) (t : ℝ) :
     pullbackTimePreservingLapse O hO hO' α (x, t) = α (O t x, t) := by rfl
+
 theorem pullbackTimePreservingLapse_pos (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hO : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ O p.1 p.2))
     (hO' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (O p.1).symm p.2))
@@ -837,6 +849,7 @@ def pullbackTimePreservingShift (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
       spatialTangentEquiv (x, t) (mfderiv I I (O t).symm (O t x)
         ((spatialTangentEquiv (O t x, t)).symm (β (O t x, t)) +
           eulerianField I (fun u ↦ (O u).toEquiv) t (O t x))) := by rfl
+
 private def pullbackSpatialTangentMap (O : ℝ → (M ≃ₘ⟮I, I⟯ M)) (p : M × ℝ) :
     SpatialTangent I M p →L[ℝ] SpatialTangent I M (O p.2 p.1, p.2) :=
   (spatialTangentEquiv (O p.2 p.1, p.2)).toContinuousLinearMap.comp
@@ -893,6 +906,7 @@ def pullbackTimePreservingSpatialMetric (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
       ContinuousLinearMap.ext fun v ↦ ContinuousLinearMap.ext fun w ↦ by
         simp [innerFun, spatialBilinBase, pullbackSpatialTangentMap, f]
     exact (trivializationAt_spatialBilinearForm_eq hq (innerFun q)).trans (by rw [hbase])
+
 @[simp] theorem pullbackTimePreservingSpatialMetric_inner (O : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hO : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ O p.1 p.2))
     (γ : ContMDiffRiemannianMetric (I.prod 𝓘(ℝ, ℝ)) ∞ E (SpatialTangent I M))
@@ -963,6 +977,7 @@ theorem admMetric_pullback_timePreserving (α : C^∞⟮I.prod 𝓘(ℝ, ℝ), M
         ((spatialTangentEquiv (x, t)).symm (spatialTangentEquiv (x, t) v₂ + τ₂ • β')))) -
       α (O t x, t) ^ 2 * τ₁ * τ₂
   rw [harg v₁ τ₁, harg v₂ τ₂]
+
 @[simp] theorem admNormalTimeOrientation_pullback_timePreserving_apply
     (α : C^∞⟮I.prod 𝓘(ℝ, ℝ), M × ℝ; ℝ⟯) {hα : ∀ p, 0 < α p}
     (β : Cₛ^∞⟮I.prod 𝓘(ℝ, ℝ); E, SpatialTangent I M⟯)
@@ -1028,6 +1043,7 @@ def spatialLiftRoughForm {d : ℕ} (Ω : ℝ → RoughForm I M ℝ d) :
   fun p ↦ (Ω p.2 p.1).compContinuousLinearMap
     ((ContinuousLinearMap.fst ℝ (TangentSpace I p.1) (TangentSpace 𝓘(ℝ, ℝ) p.2)).comp
       (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p).toContinuousLinearMap)
+
 @[simp] theorem spatialLiftRoughForm_apply {d : ℕ} (Ω : ℝ → RoughForm I M ℝ d)
     (p : M × ℝ) (w : Fin d → TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
     spatialLiftRoughForm Ω p w =
@@ -1038,13 +1054,16 @@ def admCurrentField (J_hor : ∀ p : M × ℝ, TangentSpace I p.1) (J0 : M × �
     ∀ p : M × ℝ, TangentSpace (I.prod 𝓘(ℝ, ℝ)) p :=
   fun p ↦ (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p).symm
     (J_hor p, (NormedSpace.fromTangentSpace p.2).symm (J0 p))
+
 theorem admCurrentField_apply (J_hor : ∀ p : M × ℝ, TangentSpace I p.1) (J0 : M × ℝ → ℝ)
     (p : M × ℝ) : tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p (admCurrentField J_hor J0 p) =
       (J_hor p, (NormedSpace.fromTangentSpace p.2).symm (J0 p)) :=
   (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p).apply_symm_apply _
+
 private def pointSpatialField (y : M) (W : TangentSpace I y) (p : M × ℝ) : TangentSpace I p.1 := by
   classical
   exact if hp : p.1 = y then hp ▸ W else 0
+
 @[simp] private theorem pointSpatialField_self (y : M) (W : TangentSpace I y) (t : ℝ) :
     pointSpatialField y W (y, t) = W := by
   classical
@@ -1058,6 +1077,7 @@ def dtSmoothForm : SmoothForm (I.prod 𝓘(ℝ, ℝ)) (M × ℝ) ℝ 1 :=
 
 /-- The underlying rough `1`-form `dt` on `M × ℝ`. -/
 def dtRoughForm : RoughForm (I.prod 𝓘(ℝ, ℝ)) (M × ℝ) ℝ 1 := (dtSmoothForm (I := I) (M := M)).1
+
 @[simp] theorem dtRoughForm_apply (p : M × ℝ) (w : TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
     (dtRoughForm (I := I) (M := M)) p ![w] =
       NormedSpace.fromTangentSpace p.2 (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p w).2 :=
@@ -1070,6 +1090,7 @@ def admSpacetimeVolumeForm {d : ℕ} (Ω : ℝ → RoughForm I M ℝ d) :
   let w := (dtRoughForm (I := I) (M := M)).wedge (spatialLiftRoughForm Ω) p
   { toAlternatingMap := w.toAlternatingMap.domDomCongr (finCongr (Nat.add_comm 1 d))
     cont := w.cont.comp (continuous_pi fun _ ↦ continuous_apply _) }
+
 private theorem dtRoughForm_interior_admCurrentField
     (J_hor : ∀ p : M × ℝ, TangentSpace I p.1) (J0 : M × ℝ → ℝ) :
     (dtRoughForm (I := I) (M := M)).interior (admCurrentField J_hor J0) =
@@ -1077,6 +1098,7 @@ private theorem dtRoughForm_interior_admCurrentField
   ext p v; rw [RoughForm.interior_apply, (by ext i; fin_cases i; rfl :
     Matrix.vecCons (admCurrentField J_hor J0 p) v = ![admCurrentField J_hor J0 p]),
     RoughForm.ofFunction_apply, dtRoughForm_apply, admCurrentField_apply]; simp
+
 private theorem admSpacetimeVolumeForm_interior_apply_zero (Ω : ℝ → RoughForm I M ℝ 0)
     (J_hor : ∀ p : M × ℝ, TangentSpace I p.1) (J0 : M × ℝ → ℝ)
     (p : M × ℝ) (w : Fin 0 → TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
@@ -1092,6 +1114,7 @@ private theorem admSpacetimeVolumeForm_interior_apply_zero (Ω : ℝ → RoughFo
     finCongr (Nat.add_comm 1 0) = ![admCurrentField J_hor J0 p]), hlift, RoughForm.wedge_ofFunction]
   simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul]
   rw [dtRoughForm_apply, admCurrentField_apply]; simp [mul_comm]
+
 private theorem admSpacetimeVolumeForm_interior_apply_succ {l : ℕ}
     (Ω : ℝ → RoughForm I M ℝ (l + 1)) (J_hor : ∀ p : M × ℝ, TangentSpace I p.1) (J0 : M × ℝ → ℝ)
     (p : M × ℝ) (w : Fin (l + 1) → TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
@@ -1114,6 +1137,7 @@ private theorem admSpacetimeVolumeForm_interior_apply_succ {l : ℕ}
     RoughForm.ofFunction_wedge_apply]
   simp only [zero_add, pow_one, neg_smul, one_smul, ← sub_eq_add_neg, w', Function.comp_apply,
     Fin.cast_cast, Fin.cast_eq_self, spatialLiftRoughForm_apply]
+
 private theorem mpullback_worldHistory_interior_horiz {d : ℕ} (h : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hh : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ h p.1 p.2))
     (hh' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (h p.1).symm p.2))
@@ -1146,6 +1170,7 @@ private theorem mpullback_worldHistory_interior_horiz {d : ℕ} (h : ℝ → (M 
             ![u ((σ (Fin.castAdd l 0)).cast (show 1 + l = l + 1 by omega))]),
         dtRoughForm_apply]; simp [u, e]
     rw [hwedge0, sub_zero]; simp [e]
+
 private theorem mpullback_worldHistory_interior_eulerian {d : ℕ} (h : ℝ → (M ≃ₘ⟮I, I⟯ M))
     (hh : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ h p.1 p.2))
     (hh' : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ (h p.1).symm p.2))

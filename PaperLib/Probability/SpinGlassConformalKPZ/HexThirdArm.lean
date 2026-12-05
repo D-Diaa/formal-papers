@@ -373,6 +373,7 @@ end InteriorAndThirdFace
 section ThirdArmToArcA
 
 private lemma fin3_add2_add2 (r : Fin 3) : r + 2 + 2 = r + 1 := by fin_cases r <;> decide
+
 private lemma fin3_add1_add2 (r : Fin 3) : r + 1 + 2 = r := by fin_cases r <;> decide
 
 private theorem bdryNext_eq_of_subset_mem {F D : Finset (ℤ × ℤ)} (hFD : F ⊆ D) {e : HexDirEdge}

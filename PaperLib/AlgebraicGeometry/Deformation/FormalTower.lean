@@ -86,8 +86,10 @@ theorem toFunctor_def : T.toFunctor =
       map := fun f ↦ T.transition (leOfHom f)
       map_id := fun n ↦ T.transition_refl n
       map_comp := fun f g ↦ (T.transition_comp (leOfHom f) (leOfHom g)).symm } := rfl
+
 /-- Object assignment of `AdicThickeningSystem.toFunctor`. -/
 @[simp, grind =] theorem toFunctor_obj (n : ℕ) : T.toFunctor.obj n = T.X n := rfl
+
 /-- Morphism assignment of `AdicThickeningSystem.toFunctor`. -/
 @[simp, grind =] theorem toFunctor_map {m n : ℕ} (f : m ⟶ n) :
     T.toFunctor.map f = T.transition (leOfHom f) := rfl
@@ -300,11 +302,13 @@ variable {A : Type u} [CommRing A] {I : Ideal A} {X₀ : Scheme.{u}} {p₀ : X�
 
 /-- Typeclass instance registering flatness of `D.proj n`. -/
 instance instFlatProj (D : FormalDeformationTower A I p₀) (n : ℕ) : Flat (D.proj n) := D.flat_proj n
+
 /-- Compatibility of tower transition morphisms with the level projections `D.proj`. -/
 @[simp, grind =, reassoc]
 theorem map_comp_proj (D : FormalDeformationTower A I p₀) {m n : ℕ} (h : m ≤ n) :
     D.tower.map (homOfLE h) ≫ D.proj n = D.proj m ≫ (AdicThickeningSystem.spf I).transition h :=
   (D.isPullback_transition h).w
+
 /-- Compatibility of `D.isoZero.inv` with `D.proj 0`, `p₀`, and `(spfZeroIso A I).inv`. -/
 @[simp, grind =, reassoc]
 theorem isoZero_inv_comp_proj (D : FormalDeformationTower A I p₀) :
@@ -407,10 +411,12 @@ noncomputable def ofFlatFamily [hf : Flat f] : FormalDeformationTower A I
             (AdicThickeningSystem.spfZeroIso A I).inv_hom_id).trans <|
           (Category.comp_id _).trans (Category.id_comp _).symm) }
   isoZero_hom_comp := pullback.lift_snd _ _ _
+
 /-- Level `n` object of `ofFlatFamily I f` is the pullback along `(spfToSpec I).app n`. -/
 @[simp, grind =] theorem ofFlatFamily_tower_obj [Flat f] (n : ℕ) :
     (ofFlatFamily I f).tower.obj n =
       pullback f ((AdicThickeningSystem.spfToSpec I).app n) := rfl
+
 /-- Level `n` projection of `ofFlatFamily I f` is `pullback.snd`. -/
 @[simp, grind =] theorem ofFlatFamily_proj [Flat f] (n : ℕ) :
     (ofFlatFamily I f).proj n =
@@ -489,11 +495,13 @@ noncomputable def baseChange {X₀ : Scheme.{u}} {p₀ : X₀ ⟶ Spec (.of (A �
         (by rw [Category.assoc, pullback.lift_snd, ← Category.assoc, pullback.lift_snd,
           Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp]) }
   isoZero_hom_comp := pullback.lift_snd _ _ _
+
 /-- Level `n` object of `D.baseChange φ hIJ` is the pullback along `(spfMap φ hIJ).app n`. -/
 @[simp, grind =] theorem baseChange_tower_obj {X₀ : Scheme.{u}} {p₀ : X₀ ⟶ Spec (.of (A ⧸ I))}
     (D : FormalDeformationTower A I p₀) (φ : A →+* B) (hIJ : I ≤ J.comap φ) (n : ℕ) :
     (D.baseChange φ hIJ).tower.obj n =
       pullback (D.proj n) ((AdicThickeningSystem.spfMap φ hIJ).app n) := rfl
+
 /-- Level `n` projection of `D.baseChange φ hIJ` is `pullback.snd`. -/
 @[simp, grind =] theorem baseChange_proj {X₀ : Scheme.{u}} {p₀ : X₀ ⟶ Spec (.of (A ⧸ I))}
     (D : FormalDeformationTower A I p₀) (φ : A →+* B) (hIJ : I ≤ J.comap φ) (n : ℕ) :
@@ -518,6 +526,7 @@ class IsEquivariantTowerAction {G : Type*} [Monoid G] (D : FormalDeformationTowe
   hom_comp_map : ∀ (g : G) {m n : ℕ} (h : m ≤ n),
     (action m g).asIso.hom ≫ D.tower.map (homOfLE h) =
       D.tower.map (homOfLE h) ≫ (action n g).asIso.hom
+
 /-- Characterization of `IsEquivariantTowerAction` by projection and transition equivariance. -/
 @[grind =] theorem isEquivariantTowerAction_iff {G : Type*} [Monoid G]
     (D : FormalDeformationTower A I p₀)
@@ -549,12 +558,14 @@ instance instIsEquivariantTowerAction {G : Type*} [Monoid G] {D : FormalDeformat
     {baseAction : ∀ n : ℕ, G →* Aut ((AdicThickeningSystem.spf I).X n)}
     (E : EquivariantTowerAction G D baseAction) :
     IsEquivariantTowerAction D baseAction E.action := ⟨E.hom_comp_proj, E.hom_comp_map⟩
+
 /-- Trivial `G`-equivariant action on `D` over the trivial base action. -/
 def trivial (G : Type*) [Monoid G] (D : FormalDeformationTower A I p₀) :
     EquivariantTowerAction G D (fun _ ↦ 1) where
   action _ := 1
   hom_comp_proj _ _ := by simp
   hom_comp_map _ _ := by simp
+
 /-- Level `n` action homomorphism of `EquivariantTowerAction.trivial` is `1`. -/
 @[simp, grind =] theorem trivial_action (G : Type*) [Monoid G] (D : FormalDeformationTower A I p₀)
     (n : ℕ) : (trivial G D).action n = 1 := rfl
@@ -572,6 +583,7 @@ variable {X : Scheme.{u}} (M : X.Modules)
 /-- Canonical `Γ(X, ⊤)`-module structure on sections `Γ(M, U)` over any open `U : X.Opens`. -/
 noncomputable instance (priority := 900) instModuleTop (U : X.Opens) : Module Γ(X, ⊤) Γ(M, U) :=
   Module.compHom Γ(M, U) (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom
+
 /-- Restriction of sections of `M : X.Modules` along `U ≤ V`, bundled as a `Γ(X, ⊤)`-linear map. -/
 noncomputable def resLinearMap {U V : X.Opens} (h : U ≤ V) : Γ(M, V) →ₗ[Γ(X, ⊤)] Γ(M, U) where
   toFun := M.presheaf.map (homOfLE h).op
@@ -581,10 +593,12 @@ noncomputable def resLinearMap {U V : X.Opens} (h : U ≤ V) : Γ(M, V) →ₗ[�
         ((X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op r) • s) =
       (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op r) • M.presheaf.map (homOfLE h).op s
     rw [M.map_smul, ← CommRingCat.comp_apply, ← X.presheaf.map_comp]; rfl
+
 /-- Explicit structural unfolding of `resLinearMap`. -/
 theorem resLinearMap_def {U V : X.Opens} (h : U ≤ V) : resLinearMap M h =
     { toFun := M.presheaf.map (homOfLE h).op, map_add' := map_add _,
       map_smul' := (resLinearMap M h).map_smul' } := rfl
+
 /-- Applying `resLinearMap M h` restricts sections along `M.presheaf.map (homOfLE h).op`. -/
 @[simp, grind =] theorem resLinearMap_apply {U V : X.Opens} (h : U ≤ V) (s : Γ(M, V)) :
     resLinearMap M h s = M.presheaf.map (homOfLE h).op s := rfl
@@ -594,10 +608,12 @@ noncomputable def twoChartCoboundary (U₀ U₁ : X.Opens) :
     (Γ(M, U₀) × Γ(M, U₁)) →ₗ[Γ(X, ⊤)] Γ(M, U₀ ⊓ U₁) :=
   (resLinearMap M inf_le_left).comp (LinearMap.fst Γ(X, ⊤) Γ(M, U₀) Γ(M, U₁)) -
     (resLinearMap M inf_le_right).comp (LinearMap.snd Γ(X, ⊤) Γ(M, U₀) Γ(M, U₁))
+
 /-- Explicit definition of `twoChartCoboundary`. -/
 theorem twoChartCoboundary_def (U₀ U₁ : X.Opens) : twoChartCoboundary M U₀ U₁ =
     (resLinearMap M inf_le_left).comp (LinearMap.fst Γ(X, ⊤) Γ(M, U₀) Γ(M, U₁)) -
       (resLinearMap M inf_le_right).comp (LinearMap.snd Γ(X, ⊤) Γ(M, U₀) Γ(M, U₁)) := rfl
+
 /-- Applying `twoChartCoboundary M U₀ U₁` computes the difference of restrictions to `U₀ ⊓ U₁`. -/
 @[simp, grind =] theorem twoChartCoboundary_apply (U₀ U₁ : X.Opens) (p : Γ(M, U₀) × Γ(M, U₁)) :
     twoChartCoboundary M U₀ U₁ p =
@@ -607,9 +623,11 @@ theorem twoChartCoboundary_def (U₀ U₁ : X.Opens) : twoChartCoboundary M U₀
 /-- Zeroth two-chart Čech submodule `Ȟ⁰({U₀, U₁}, M) = ker(δ⁰)`. -/
 noncomputable def twoChartH0 (U₀ U₁ : X.Opens) : Submodule Γ(X, ⊤) (Γ(M, U₀) × Γ(M, U₁)) :=
   LinearMap.ker (twoChartCoboundary M U₀ U₁)
+
 /-- Explicit definition of `twoChartH0`. -/
 theorem twoChartH0_def (U₀ U₁ : X.Opens) :
     twoChartH0 M U₀ U₁ = LinearMap.ker (twoChartCoboundary M U₀ U₁) := rfl
+
 /-- Membership in `twoChartH0 M U₀ U₁` means agreement of restrictions on `U₀ ⊓ U₁`. -/
 @[simp, grind =] theorem mem_twoChartH0_iff (U₀ U₁ : X.Opens) (p : Γ(M, U₀) × Γ(M, U₁)) :
     p ∈ twoChartH0 M U₀ U₁ ↔ M.presheaf.map (homOfLE inf_le_left).op p.1 =
@@ -619,16 +637,20 @@ theorem twoChartH0_def (U₀ U₁ : X.Opens) :
 /-- First two-chart Čech `Γ(X, ⊤)`-module `Ȟ¹({U₀, U₁}, M) = Γ(M, U₀ ⊓ U₁) ⧸ im(δ⁰)`. -/
 abbrev twoChartH1 (U₀ U₁ : X.Opens) : Type u :=
   Γ(M, U₀ ⊓ U₁) ⧸ LinearMap.range (twoChartCoboundary M U₀ U₁)
+
 /-- Quotient projection `Γ(M, U₀ ⊓ U₁) →ₗ[Γ(X, ⊤)] twoChartH1 M U₀ U₁`. -/
 noncomputable def twoChartCocycleMap (U₀ U₁ : X.Opens) :
     Γ(M, U₀ ⊓ U₁) →ₗ[Γ(X, ⊤)] twoChartH1 M U₀ U₁ :=
   Submodule.mkQ (LinearMap.range (twoChartCoboundary M U₀ U₁))
+
 /-- Explicit definition of `twoChartCocycleMap`. -/
 theorem twoChartCocycleMap_def (U₀ U₁ : X.Opens) :
     twoChartCocycleMap M U₀ U₁ = Submodule.mkQ (LinearMap.range (twoChartCoboundary M U₀ U₁)) := rfl
+
 /-- The quotient map `twoChartCocycleMap M U₀ U₁` onto `twoChartH1 M U₀ U₁` is surjective. -/
 theorem twoChartCocycleMap_surjective (U₀ U₁ : X.Opens) :
     Function.Surjective (twoChartCocycleMap M U₀ U₁) := Submodule.mkQ_surjective _
+
 /-- A section on `U₀ ⊓ U₁` vanishes in `twoChartH1 M U₀ U₁` iff it is a difference of restrictions
 from `U₀` and `U₁`. -/
 @[grind =] theorem twoChartCocycleMap_eq_zero_iff (U₀ U₁ : X.Opens) (z : Γ(M, U₀ ⊓ U₁)) :
@@ -638,6 +660,7 @@ from `U₀` and `U₁`. -/
   rw [twoChartCocycleMap_def, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
     LinearMap.mem_range]
   exact ⟨fun ⟨⟨s₀, s₁⟩, h⟩ ↦ ⟨s₀, s₁, h⟩, fun ⟨s₀, s₁, h⟩ ↦ ⟨⟨s₀, s₁⟩, h⟩⟩
+
 /-- Every Čech coboundary `twoChartCoboundary M U₀ U₁ p` maps to `0` in `twoChartH1 M U₀ U₁`. -/
 @[grind =]
 theorem twoChartCocycleMap_twoChartCoboundary (U₀ U₁ : X.Opens) (p : Γ(M, U₀) × Γ(M, U₁)) :
@@ -676,17 +699,21 @@ noncomputable def twoChartUnionLinearEquiv (U₀ U₁ : X.Opens) :
       have h₂ : M.presheaf.map (homOfLE le_sup_right).op (hc.lift c p) = p.1.2 :=
         ConcreteCategory.congr_hom (hc.fac c WalkingCospan.right) p
       exact Subtype.ext (Prod.ext h₁ h₂))
+
 /-- Explicit description of the underlying linear map of `twoChartUnionLinearEquiv`. -/
 theorem twoChartUnionLinearEquiv_def (U₀ U₁ : X.Opens) :
     (twoChartUnionLinearEquiv M U₀ U₁).toLinearMap = LinearMap.codRestrict (twoChartH0 M U₀ U₁)
       ((resLinearMap M le_sup_left).prod (resLinearMap M le_sup_right))
       (fun s ↦ (twoChartUnionLinearEquiv M U₀ U₁ s).2) := rfl
+
 /-- First component of `twoChartUnionLinearEquiv M U₀ U₁ s` is the restriction of `s` to `U₀`. -/
 @[simp, grind =] theorem twoChartUnionLinearEquiv_apply_fst (U₀ U₁ : X.Opens) (s : Γ(M, U₀ ⊔ U₁)) :
     (twoChartUnionLinearEquiv M U₀ U₁ s).1.1 = M.presheaf.map (homOfLE le_sup_left).op s := rfl
+
 /-- Second component of `twoChartUnionLinearEquiv M U₀ U₁ s` is the restriction of `s` to `U₁`. -/
 @[simp, grind =] theorem twoChartUnionLinearEquiv_apply_snd (U₀ U₁ : X.Opens) (s : Γ(M, U₀ ⊔ U₁)) :
     (twoChartUnionLinearEquiv M U₀ U₁ s).1.2 = M.presheaf.map (homOfLE le_sup_right).op s := rfl
+
 /-- Restricting the glued section `(twoChartUnionLinearEquiv M U₀ U₁).symm p` to `U₀` gives
 `p.1.1`. -/
 @[simp, grind =]
@@ -695,6 +722,7 @@ theorem presheaf_map_le_sup_left_twoChartUnionLinearEquiv_symm (U₀ U₁ : X.Op
     M.presheaf.map (homOfLE le_sup_left).op ((twoChartUnionLinearEquiv M U₀ U₁).symm p) = p.1.1 :=
   congrArg (fun q : twoChartH0 M U₀ U₁ ↦ q.1.1)
     ((twoChartUnionLinearEquiv M U₀ U₁).apply_symm_apply p)
+
 /-- Restricting the glued section `(twoChartUnionLinearEquiv M U₀ U₁).symm p` to `U₁` gives
 `p.1.2`. -/
 @[simp, grind =]
@@ -772,12 +800,14 @@ noncomputable def standardTameCoverScaleAlgHom {u v : R} {n : ℕ} (z : R) (hz :
   AdjoinRoot.liftAlgHom (X ^ n - C v) (Algebra.ofId R (standardTameCover R u n))
     (algebraMap R (standardTameCover R u n) z * AdjoinRoot.root (X ^ n - C u))
     (eval₂_mul_root_X_pow_sub_C z hz)
+
 /-- Explicit definition of `standardTameCoverScaleAlgHom`. -/
 theorem standardTameCoverScaleAlgHom_def {u v : R} {n : ℕ} (z : R) (hz : z ^ n * u = v) :
     standardTameCoverScaleAlgHom z hz =
       AdjoinRoot.liftAlgHom (X ^ n - C v) (Algebra.ofId R (standardTameCover R u n))
         (algebraMap R (standardTameCover R u n) z * AdjoinRoot.root (X ^ n - C u))
         (eval₂_mul_root_X_pow_sub_C z hz) := rfl
+
 /-- Evaluating `standardTameCoverScaleAlgHom z hz` on the canonical root scales by `z`. -/
 @[simp, grind =] theorem standardTameCoverScaleAlgHom_root {u v : R} {n : ℕ} (z : R)
     (hz : z ^ n * u = v) :
@@ -800,15 +830,18 @@ noncomputable def standardTameCoverScaleAlgEquiv {u v : R} {n : ℕ} (z : Rˣ)
       simp only [AlgHom.comp_apply, AlgHom.id_apply, standardTameCoverScaleAlgHom_root, map_mul,
         AlgHom.commutes]
       rw [← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul]))
+
 /-- Underlying `AlgHom` of `standardTameCoverScaleAlgEquiv z hz`. -/
 theorem standardTameCoverScaleAlgEquiv_def {u v : R} {n : ℕ} (z : Rˣ) (hz : (z : R) ^ n * u = v) :
     (standardTameCoverScaleAlgEquiv z hz).toAlgHom = standardTameCoverScaleAlgHom (z : R) hz := rfl
+
 /-- Evaluating `standardTameCoverScaleAlgEquiv z hz` on the canonical root scales by `z`. -/
 @[simp, grind =] theorem standardTameCoverScaleAlgEquiv_root {u v : R} {n : ℕ} (z : Rˣ)
     (hz : (z : R) ^ n * u = v) :
     standardTameCoverScaleAlgEquiv z hz (AdjoinRoot.root (X ^ n - C v)) =
       algebraMap R (standardTameCover R u n) (z : R) * AdjoinRoot.root (X ^ n - C u) :=
   standardTameCoverScaleAlgHom_root (z : R) hz
+
 /-- Evaluating `(standardTameCoverScaleAlgEquiv z hz).symm` on the canonical root scales by `z⁻¹`.
 -/
 @[simp, grind =] theorem standardTameCoverScaleAlgEquiv_symm_root {u v : R} {n : ℕ} (z : Rˣ)
@@ -852,6 +885,7 @@ theorem standardTameCoverScaleAlgEquiv_comp_standardTameCoverAut {u v : R} {n : 
   simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, standardTameCoverAut_root, map_mul,
     AlgEquiv.commutes, standardTameCoverScaleAlgEquiv_root]
   rw [← mul_assoc, ← mul_assoc, ← map_mul, ← map_mul, mul_comm ((ζ : Rˣ) : R) (z : R)]
+
 /-- Pointwise equivariance of `standardTameCoverScaleAlgEquiv` with respect to
 `standardTameCoverAut`. -/
 @[simp, grind =] theorem standardTameCoverScaleAlgEquiv_standardTameCoverAut_apply {u v : R}
@@ -865,6 +899,7 @@ theorem standardTameCoverScaleAlgEquiv_comp_standardTameCoverAut {u v : R} {n : 
 noncomputable def standardTameCoverProj (u : R) (n : ℕ) :
     Spec (.of (standardTameCover R u n)) ⟶ Spec (.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R (standardTameCover R u n)))
+
 /-- Explicit definition of `standardTameCoverProj`. -/
 theorem standardTameCoverProj_def (u : R) (n : ℕ) : standardTameCoverProj u n =
     Spec.map (CommRingCat.ofHom (algebraMap R (standardTameCover R u n))) := rfl
@@ -874,11 +909,13 @@ theorem standardTameCoverProj_def (u : R) (n : ℕ) : standardTameCoverProj u n 
 noncomputable def standardTameCoverDeckIso (u : R) {n : ℕ} (ζ : rootsOfUnity n R) :
     Spec (.of (standardTameCover R u n)) ≅ Spec (.of (standardTameCover R u n)) :=
   Scheme.Spec.mapIso (RingEquiv.toCommRingCatIso (standardTameCoverAut u ζ).toRingEquiv).op
+
 /-- Explicit definition of `standardTameCoverDeckIso`. -/
 theorem standardTameCoverDeckIso_def (u : R) {n : ℕ} (ζ : rootsOfUnity n R) :
     standardTameCoverDeckIso u ζ =
       Scheme.Spec.mapIso
         (RingEquiv.toCommRingCatIso (standardTameCoverAut u ζ).toRingEquiv).op := rfl
+
 /-- Every deck automorphism `standardTameCoverDeckIso u ζ` commutes with
 `standardTameCoverProj u n`. -/
 @[simp, grind =, reassoc]
@@ -888,6 +925,7 @@ theorem standardTameCoverDeckIso_hom_comp_proj (u : R) {n : ℕ} (ζ : rootsOfUn
   rw [standardTameCoverProj_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (fun φ ↦ Spec.map (CommRingCat.ofHom φ))
     (RingHom.ext (standardTameCoverAut u ζ).commutes)
+
 /-- The deck automorphism for `1 : rootsOfUnity n R` is the identity isomorphism. -/
 @[simp, grind =] theorem standardTameCoverDeckIso_one (u : R) (n : ℕ) :
     standardTameCoverDeckIso u (1 : rootsOfUnity n R) = Iso.refl _ := by
@@ -895,6 +933,7 @@ theorem standardTameCoverDeckIso_hom_comp_proj (u : R) {n : ℕ} (ζ : rootsOfUn
   change Spec.map (CommRingCat.ofHom
     (standardTameCoverAut u (1 : rootsOfUnity n R)).toRingEquiv.toRingHom) = _
   rw [map_one]; exact Spec.map_id (CommRingCat.of (standardTameCover R u n))
+
 /-- The inverse of `standardTameCoverDeckIso u ζ` is `standardTameCoverDeckIso u ζ⁻¹`. -/
 @[simp, grind =] theorem standardTameCoverDeckIso_symm (u : R) {n : ℕ} (ζ : rootsOfUnity n R) :
     (standardTameCoverDeckIso u ζ).symm = standardTameCoverDeckIso u ζ⁻¹ := by

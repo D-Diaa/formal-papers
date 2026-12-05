@@ -57,11 +57,16 @@ namespace TauCeti.Yamabe
 open TauCeti.Manifold
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev E1 (d : ℕ) := EuclideanSpace ℝ (Fin (d + 1))
+
 private abbrev Sph (d : ℕ) := sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1
+
 private abbrev D12 (d : ℕ) := D1p0 (volume : Measure (EuclideanSpace ℝ (Fin d))) (⊤ : Opens _) 2
+
 private abbrev LpSph (d : ℕ) :=
   Lp ℝ (ENNReal.ofReal (criticalExponent d)) (riemannianVolume (𝓡 d) (Sph d))
+
 private abbrev LpEuc (d : ℕ) :=
   Lp ℝ (ENNReal.ofReal (criticalExponent d)) (volume : Measure (Euc d))
 

@@ -51,8 +51,10 @@ noncomputable def daviesJumpGauge (s : ℝ) : ℝ := (exp |s| - 1) ^ 2
 
 /-- Definitional unfolding of `ProbabilityTheory.daviesJumpGauge`. -/
 lemma daviesJumpGauge_def : daviesJumpGauge = fun s : ℝ ↦ (exp |s| - 1) ^ 2 := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.daviesJumpGauge`. -/
 @[grind =] lemma daviesJumpGauge_apply (s : ℝ) : daviesJumpGauge s = (exp |s| - 1) ^ 2 := rfl
+
 /-- Value of `ProbabilityTheory.daviesJumpGauge` at $0$. -/
 @[simp] lemma daviesJumpGauge_zero : daviesJumpGauge 0 = 0 := by simp [daviesJumpGauge_apply]
 
@@ -90,9 +92,11 @@ noncomputable def poissonJumpTail (u : ℝ) : ℝ := (1 + u) * log (1 + u) - u
 
 /-- Definitional unfolding of `ProbabilityTheory.poissonJumpTail`. -/
 lemma poissonJumpTail_def : poissonJumpTail = fun u : ℝ ↦ (1 + u) * log (1 + u) - u := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.poissonJumpTail`. -/
 @[grind =] lemma poissonJumpTail_apply (u : ℝ) : poissonJumpTail u = (1 + u) * log (1 + u) - u :=
   rfl
+
 /-- Value of `ProbabilityTheory.poissonJumpTail` at $0$. -/
 @[simp] lemma poissonJumpTail_zero : poissonJumpTail 0 = 0 := by simp [poissonJumpTail_apply]
 
@@ -209,6 +213,7 @@ noncomputable def daviesTiltedOp {E : Type*} (P : (E → ℝ) → E → ℝ) (ψ
 /-- Definitional unfolding of `ProbabilityTheory.daviesTiltedOp`. -/
 lemma daviesTiltedOp_def {E : Type*} (P : (E → ℝ) → E → ℝ) (ψ f : E → ℝ) :
     daviesTiltedOp P ψ f = fun x ↦ exp (ψ x) * P (fun y ↦ exp (-ψ y) * f y) x := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.daviesTiltedOp`. -/
 @[simp, grind =] lemma daviesTiltedOp_apply {E : Type*} (P : (E → ℝ) → E → ℝ) (ψ f : E → ℝ)
     (x : E) : daviesTiltedOp P ψ f x = exp (ψ x) * P (fun y ↦ exp (-ψ y) * f y) x := rfl
@@ -810,6 +815,7 @@ def HasBoundedJumpRange {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
 lemma hasBoundedJumpRange_def {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
     (κ : Kernel E E) (R : ℝ) :
     HasBoundedJumpRange κ R = (∀ x : E, κ x {y : E | R < dist x y} = 0) := rfl
+
 /-- Equivalence characterization of `ProbabilityTheory.HasBoundedJumpRange`. -/
 @[simp, grind =] lemma hasBoundedJumpRange_iff {E : Type*} [MeasurableSpace E]
     [PseudoMetricSpace E] (κ : Kernel E E) (R : ℝ) :

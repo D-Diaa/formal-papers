@@ -39,49 +39,63 @@ open scoped BigOperators ENNReal NNReal Topology Function
 @[instance_reducible]
 def vilenkinMeasurableSpace (m : ℕ → ℕ) (n : ℕ) : MeasurableSpace (VilenkinGroup m) :=
   MeasurableSpace.generateFrom (Set.range (vilenkinInterval m n))
+
 theorem vilenkinMeasurableSpace_def (m : ℕ → ℕ) (n : ℕ) : vilenkinMeasurableSpace m n =
     MeasurableSpace.generateFrom (Set.range (vilenkinInterval m n)) := rfl
+
 /-- Every level-`n` Vilenkin interval is measurable in `vilenkinMeasurableSpace m n`. -/
 theorem measurableSet_vilenkinMeasurableSpace_vilenkinInterval (m : ℕ → ℕ) (n : ℕ)
     (x : VilenkinGroup m) : MeasurableSet[vilenkinMeasurableSpace m n] (vilenkinInterval m n x) :=
   MeasurableSpace.measurableSet_generateFrom ⟨x, rfl⟩
+
 @[simp] theorem vilenkinMeasurableSpace_zero (m : ℕ → ℕ) : vilenkinMeasurableSpace m 0 = ⊥ := by
   refine le_antisymm (MeasurableSpace.generateFrom_le ?_) bot_le
   rintro _ ⟨x, rfl⟩; rw [vilenkinInterval_zero]; exact @MeasurableSet.univ _ ⊥
+
 /-- Every `vilenkinMeasurableSpace m n` lies below the Borel product $\sigma$-algebra. -/
 theorem vilenkinMeasurableSpace_le (m : ℕ → ℕ) (n : ℕ) :
     vilenkinMeasurableSpace m n ≤ (inferInstance : MeasurableSpace (VilenkinGroup m)) := by
   refine MeasurableSpace.generateFrom_le ?_; rintro _ ⟨x, rfl⟩
   exact measurableSet_vilenkinInterval m n x
+
 private lemma countable_zmod : ∀ d : ℕ, Countable (ZMod d)
   | 0 => show Countable ℤ from inferInstance | _ + 1 => inferInstance
+
 /-- Monotonicity of `n ↦ vilenkinMeasurableSpace m n`. -/
 theorem vilenkinMeasurableSpace_mono (m : ℕ → ℕ) : Monotone (vilenkinMeasurableSpace m) := by
   refine monotone_nat_of_le_succ fun n ↦ MeasurableSpace.generateFrom_le ?_; rintro _ ⟨x, rfl⟩
   have : Countable (ZMod (m n)) := countable_zmod (m n)
   rw [vilenkinInterval_eq_iUnion_update]; exact MeasurableSet.iUnion fun j ↦
     measurableSet_vilenkinMeasurableSpace_vilenkinInterval m (n + 1) (Function.update x n j)
+
 private def vilenkinPrefixProj (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) (k : Fin n) :
     ZMod (m k.val) := x k.val
+
 private def vilenkinPrefixLift (m : ℕ → ℕ) (n : ℕ) (p : ∀ k : Fin n, ZMod (m k.val)) :
     VilenkinGroup m := fun k ↦ if hk : k < n then p ⟨k, hk⟩ else 0
+
 private lemma vilenkinPrefixProj_lift (m : ℕ → ℕ) (n : ℕ) (p : ∀ k : Fin n, ZMod (m k.val)) :
     vilenkinPrefixProj m n (vilenkinPrefixLift m n p) = p := by
   ext ⟨k, hk⟩; simp [vilenkinPrefixProj, vilenkinPrefixLift, hk]
+
 private lemma vilenkinPrefixProj_eq_iff {m : ℕ → ℕ} {n : ℕ} {x y : VilenkinGroup m} :
     vilenkinPrefixProj m n y = vilenkinPrefixProj m n x ↔ y ∈ vilenkinInterval m n x := by
   simp only [funext_iff, vilenkinPrefixProj, Fin.forall_iff, mem_vilenkinInterval]
+
 private lemma mem_vilenkinInterval_prefixLift (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     x ∈ vilenkinInterval m n (vilenkinPrefixLift m n (vilenkinPrefixProj m n x)) := by
   rw [← vilenkinPrefixProj_eq_iff, vilenkinPrefixProj_lift]
+
 private lemma preimage_vilenkinPrefixProj_singleton (m : ℕ → ℕ) (n : ℕ)
     (p : ∀ k : Fin n, ZMod (m k.val)) :
     vilenkinPrefixProj m n ⁻¹' {p} = vilenkinInterval m n (vilenkinPrefixLift m n p) := by
   ext y; simp only [Set.mem_preimage, Set.mem_singleton_iff]
   conv_lhs => rw [← vilenkinPrefixProj_lift m n p, vilenkinPrefixProj_eq_iff]
+
 private lemma countable_prefix (m : ℕ → ℕ) (n : ℕ) : Countable (∀ k : Fin n, ZMod (m k.val)) := by
   have : ∀ k : Fin n, Countable (ZMod (m k.val)) := fun k ↦ countable_zmod (m k.val)
   infer_instance
+
 private lemma discreteMeasurableSpace_prefix (m : ℕ → ℕ) (n : ℕ) :
     DiscreteMeasurableSpace (∀ k : Fin n, ZMod (m k.val)) := by
   have : Countable (∀ k : Fin n, ZMod (m k.val)) := countable_prefix m n
@@ -91,6 +105,7 @@ private lemma discreteMeasurableSpace_prefix (m : ℕ → ℕ) (n : ℕ) :
     · infer_instance
   have : ∀ k : Fin n, MeasurableSingletonClass (ZMod (m k.val)) := fun _ ↦ inferInstance
   exact MeasurableSingletonClass.toDiscreteMeasurableSpace
+
 /-- Identification of `vilenkinMeasurableSpace m n` with pullback along finite-prefix projection. -/
 theorem vilenkinMeasurableSpace_eq_comap (m : ℕ → ℕ) (n : ℕ) : vilenkinMeasurableSpace m n =
     MeasurableSpace.comap (fun (x : VilenkinGroup m) (k : Fin n) ↦ x k.val) inferInstance := by
@@ -107,11 +122,13 @@ theorem vilenkinMeasurableSpace_eq_comap (m : ℕ → ℕ) (n : ℕ) : vilenkinM
       simp_rw [preimage_vilenkinPrefixProj_singleton]
     rw [hpre]; exact MeasurableSet.iUnion fun _ ↦
       measurableSet_vilenkinMeasurableSpace_vilenkinInterval m n _
+
 private lemma mem_of_measurableSet_vilenkinMeasurableSpace {m : ℕ → ℕ} {n : ℕ}
     {s : Set (VilenkinGroup m)} (hs : MeasurableSet[vilenkinMeasurableSpace m n] s)
     {x y : VilenkinGroup m} (hx : x ∈ s) (hy : y ∈ vilenkinInterval m n x) : y ∈ s := by
   rw [vilenkinMeasurableSpace_eq_comap] at hs; obtain ⟨U, _, rfl⟩ := hs
   change vilenkinPrefixProj m n y ∈ U; rwa [vilenkinPrefixProj_eq_iff.mpr hy]
+
 /-- Any function constant on level-`n` intervals is `vilenkinMeasurableSpace m n`-measurable. -/
 theorem measurable_vilenkinMeasurableSpace_of_const_on_interval {m : ℕ → ℕ} {n : ℕ}
     {β : Type*} [MeasurableSpace β] {g : VilenkinGroup m → β}
@@ -122,6 +139,7 @@ theorem measurable_vilenkinMeasurableSpace_of_const_on_interval {m : ℕ → ℕ
     funext fun x ↦ hg _ x (mem_vilenkinInterval_prefixLift m n x)
   rw [hfact]; refine Measurable.comp Measurable.of_discrete ?_
   rw [vilenkinMeasurableSpace_eq_comap]; exact measurable_iff_comap_le.mpr le_rfl
+
 /-- Level-`n` measurability into a `MeasurableSingletonClass` space iff constant on `I_n(x)`. -/
 theorem measurable_vilenkinMeasurableSpace_iff_const_on_interval {m : ℕ → ℕ} {n : ℕ}
     {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β] {g : VilenkinGroup m → β} :
@@ -129,6 +147,7 @@ theorem measurable_vilenkinMeasurableSpace_iff_const_on_interval {m : ℕ → �
   ⟨fun hg x _ hy ↦
     mem_of_measurableSet_vilenkinMeasurableSpace (hg (measurableSet_singleton (g x))) rfl hy,
     measurable_vilenkinMeasurableSpace_of_const_on_interval⟩
+
 /-- Level-`n` strong measurability from constancy on `I_n(x)` when `[∀ k, NeZero (m k)]`. -/
 theorem stronglyMeasurable_vilenkinMeasurableSpace_of_const_on_interval (m : ℕ → ℕ)
     [∀ k, NeZero (m k)] (n : ℕ) {E : Type*} [TopologicalSpace E] {g : VilenkinGroup m → E}
@@ -143,6 +162,7 @@ theorem stronglyMeasurable_vilenkinMeasurableSpace_of_const_on_interval (m : ℕ
   have hfg : g = sf ∘ vilenkinPrefixProj m n :=
     funext fun x ↦ hg _ x (mem_vilenkinInterval_prefixLift m n x)
   rw [hfg]; exact sf.stronglyMeasurable.comp_measurable hproj
+
 /-- Level-`n` strong measurability into a Hausdorff space iff constant on level-`n` intervals. -/
 theorem stronglyMeasurable_vilenkinMeasurableSpace_iff_const_on_interval (m : ℕ → ℕ)
     [∀ k, NeZero (m k)] (n : ℕ) {E : Type*} [TopologicalSpace E] [T2Space E]
@@ -155,15 +175,19 @@ theorem stronglyMeasurable_vilenkinMeasurableSpace_iff_const_on_interval (m : �
   have hy_lim : Tendsto (fun k ↦ fs k x) atTop (𝓝 (g y)) := by
     simp_rw [← hconst]; exact hg.tendsto_approx y
   exact tendsto_nhds_unique hy_lim (hg.tendsto_approx x)
+
 /-- The Vilenkin filtration `ℱ_n = vilenkinMeasurableSpace m n` on `VilenkinGroup m`. -/
 def vilenkinFiltration (m : ℕ → ℕ) :
     Filtration ℕ (inferInstance : MeasurableSpace (VilenkinGroup m)) :=
   ⟨vilenkinMeasurableSpace m, vilenkinMeasurableSpace_mono m, vilenkinMeasurableSpace_le m⟩
+
 theorem vilenkinFiltration_def (m : ℕ → ℕ) :
     (vilenkinFiltration m : ℕ → MeasurableSpace (VilenkinGroup m)) = vilenkinMeasurableSpace m :=
   rfl
+
 @[simp, grind =] theorem vilenkinFiltration_apply (m : ℕ → ℕ) (n : ℕ) :
     vilenkinFiltration m n = vilenkinMeasurableSpace m n := rfl
+
 /-- The supremum of `vilenkinMeasurableSpace m n` equals the Borel product $\sigma$-algebra. -/
 theorem iSup_vilenkinMeasurableSpace (m : ℕ → ℕ) :
     ⨆ n : ℕ, vilenkinMeasurableSpace m n = (inferInstance : MeasurableSpace (VilenkinGroup m)) := by
@@ -171,6 +195,7 @@ theorem iSup_vilenkinMeasurableSpace (m : ℕ → ℕ) :
   refine iSup_le fun k ↦ le_iSup_of_le (k + 1) ?_; rw [← measurable_iff_comap_le]
   exact measurable_vilenkinMeasurableSpace_of_const_on_interval fun _ _ hy ↦
     mem_vilenkinInterval.mp hy k (Nat.lt_succ_self k)
+
 private lemma exists_norm_le_of_const_on_interval (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {E : Type*} [SeminormedAddCommGroup E] {g : VilenkinGroup m → E}
     (hg : ∀ x y, y ∈ vilenkinInterval m n x → g y = g x) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖g x‖ ≤ C := by
@@ -182,16 +207,19 @@ private lemma exists_norm_le_of_const_on_interval (m : ℕ → ℕ) [∀ k, NeZe
       (Finset.mem_univ (0 : P))), fun x ↦ ?_⟩
   rw [hg _ x (mem_vilenkinInterval_prefixLift m n x)]
   exact Finset.le_sup' (fun p : P ↦ ‖g (vilenkinPrefixLift m n p)‖) (Finset.mem_univ _)
+
 private lemma memLp_top_of_const_on_interval (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {E : Type*} [NormedAddCommGroup E] {g : VilenkinGroup m → E}
     (hg : ∀ x y, y ∈ vilenkinInterval m n x → g y = g x) : MemLp g ∞ (vilenkinMeasure m) := by
   obtain ⟨C, _, hC⟩ := exists_norm_le_of_const_on_interval m n hg
   exact memLp_top_of_bound ((stronglyMeasurable_vilenkinMeasurableSpace_of_const_on_interval m n
     hg).mono (vilenkinMeasurableSpace_le m n)).aestronglyMeasurable C (ae_of_all _ hC)
+
 private lemma integrable_of_const_on_interval (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {E : Type*} [NormedAddCommGroup E] {g : VilenkinGroup m → E}
     (hg : ∀ x y, y ∈ vilenkinInterval m n x → g y = g x) : Integrable g (vilenkinMeasure m) :=
   (memLp_top_of_const_on_interval m n hg).integrable le_top
+
 private lemma finite_partition_of_measurableSet_vilenkinMeasurableSpace (m : ℕ → ℕ)
     [∀ k, NeZero (m k)] (n : ℕ) {s : Set (VilenkinGroup m)}
     (hs : MeasurableSet[vilenkinMeasurableSpace m n] s) :
@@ -212,6 +240,7 @@ private lemma finite_partition_of_measurableSet_vilenkinMeasurableSpace (m : ℕ
       (vilenkinInterval m n (vilenkinPrefixLift m n q))
     rw [← preimage_vilenkinPrefixProj_singleton, ← preimage_vilenkinPrefixProj_singleton]
     exact Disjoint.preimage _ (Set.disjoint_singleton.mpr hpq)
+
 /-- Two level-`n` strongly measurable functions into a Hausdorff space equal a.e. coincide. -/
 theorem eq_of_ae_eq_of_stronglyMeasurable_vilenkinMeasurableSpace (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (n : ℕ) {E : Type*} [TopologicalSpace E] [T2Space E] {g₁ g₂ : VilenkinGroup m → E}
@@ -231,19 +260,24 @@ theorem eq_of_ae_eq_of_stronglyMeasurable_vilenkinMeasurableSpace (m : ℕ → �
 noncomputable def vilenkinIntervalAvg (m : ℕ → ℕ) (n : ℕ)
     (g : VilenkinGroup m → ℂ) (x : VilenkinGroup m) : ℂ :=
   (vilenkinModulus m n : ℂ) * ∫ t in vilenkinInterval m n x, g t ∂(vilenkinMeasure m)
+
 theorem vilenkinIntervalAvg_def (m : ℕ → ℕ) (n : ℕ) (g : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinIntervalAvg m n g x =
       (vilenkinModulus m n : ℂ) * ∫ t in vilenkinInterval m n x, g t ∂(vilenkinMeasure m) := rfl
+
 @[simp] theorem vilenkinIntervalAvg_zero (m : ℕ → ℕ) (g : VilenkinGroup m → ℂ) :
     vilenkinIntervalAvg m 0 g = fun _ ↦ ∫ t, g t ∂(vilenkinMeasure m) := by
   ext x; rw [vilenkinIntervalAvg_def, vilenkinModulus_zero, Nat.cast_one, one_mul,
     vilenkinInterval_zero, setIntegral_univ]
+
 @[simp] theorem vilenkinIntervalAvg_zero_fun (m : ℕ → ℕ) (n : ℕ) :
     vilenkinIntervalAvg m n 0 = 0 := by ext x; simp [vilenkinIntervalAvg_def]
+
 private lemma vilenkinMeasure_real_vilenkinInterval (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (n : ℕ) (x : VilenkinGroup m) :
     (vilenkinMeasure m).real (vilenkinInterval m n x) = (vilenkinModulus m n : ℝ)⁻¹ := by
   rw [measureReal_def, vilenkinMeasure_vilenkinInterval, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+
 /-- Any function constant on level-`n` intervals is a fixed point of `vilenkinIntervalAvg m n`. -/
 theorem vilenkinIntervalAvg_eq_self_of_const_on_interval (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (n : ℕ) {g : VilenkinGroup m → ℂ} (hg : ∀ x y, y ∈ vilenkinInterval m n x → g y = g x)
@@ -253,13 +287,16 @@ theorem vilenkinIntervalAvg_eq_self_of_const_on_interval (m : ℕ → ℕ) [∀ 
     setIntegral_const, vilenkinMeasure_real_vilenkinInterval, Complex.real_smul,
     Complex.ofReal_inv, Complex.ofReal_natCast, ← mul_assoc,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne (vilenkinModulus m n))), one_mul]
+
 @[simp] theorem vilenkinIntervalAvg_const (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ) (c : ℂ) :
     vilenkinIntervalAvg m n (fun _ ↦ c) = fun _ ↦ c :=
   funext (vilenkinIntervalAvg_eq_self_of_const_on_interval m n fun _ _ _ ↦ rfl)
+
 /-- Scalar linearity of `vilenkinIntervalAvg`. -/
 theorem vilenkinIntervalAvg_smul (m : ℕ → ℕ) (n : ℕ) (c : ℂ) (g : VilenkinGroup m → ℂ) :
     vilenkinIntervalAvg m n (c • g) = c • vilenkinIntervalAvg m n g := by
   ext x; simp only [Pi.smul_apply, smul_eq_mul, vilenkinIntervalAvg_def, integral_const_mul]; ring
+
 /-- Additive linearity of `vilenkinIntervalAvg` on integrable functions. -/
 theorem vilenkinIntervalAvg_add (m : ℕ → ℕ) (n : ℕ) {g₁ g₂ : VilenkinGroup m → ℂ}
     (hg₁ : Integrable g₁ (vilenkinMeasure m)) (hg₂ : Integrable g₂ (vilenkinMeasure m)) :
@@ -267,21 +304,25 @@ theorem vilenkinIntervalAvg_add (m : ℕ → ℕ) (n : ℕ) {g₁ g₂ : Vilenki
       vilenkinIntervalAvg m n g₁ + vilenkinIntervalAvg m n g₂ := by
   ext x; simp only [Pi.add_apply, vilenkinIntervalAvg_def]
   rw [integral_add hg₁.integrableOn hg₂.integrableOn, mul_add]
+
 /-- Constancy of `vilenkinIntervalAvg m n g` on every level-`n` Vilenkin interval. -/
 theorem vilenkinIntervalAvg_eq_of_mem {m : ℕ → ℕ} {n : ℕ} (g : VilenkinGroup m → ℂ)
     {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m n x) :
     vilenkinIntervalAvg m n g y = vilenkinIntervalAvg m n g x := by
   rw [vilenkinIntervalAvg_def, vilenkinIntervalAvg_def, vilenkinInterval_eq_of_mem hy]
+
 /-- Strong measurability of `vilenkinIntervalAvg m n g` wrt `vilenkinFiltration m n`. -/
 theorem stronglyMeasurable_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     (g : VilenkinGroup m → ℂ) : StronglyMeasurable[vilenkinFiltration m n]
       (vilenkinIntervalAvg m n g) :=
   stronglyMeasurable_vilenkinMeasurableSpace_of_const_on_interval m n
     fun _ _ hy ↦ vilenkinIntervalAvg_eq_of_mem g hy
+
 /-- Integrability of `vilenkinIntervalAvg m n g` wrt `vilenkinMeasure m`. -/
 theorem integrable_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     (g : VilenkinGroup m → ℂ) : Integrable (vilenkinIntervalAvg m n g) (vilenkinMeasure m) :=
   integrable_of_const_on_interval m n fun _ _ hy ↦ vilenkinIntervalAvg_eq_of_mem g hy
+
 /-- Exact set-integral identity on every level-`n` Vilenkin interval. -/
 theorem setIntegral_vilenkinInterval_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (n : ℕ) (g : VilenkinGroup m → ℂ) (z : VilenkinGroup m) :
@@ -292,6 +333,7 @@ theorem setIntegral_vilenkinInterval_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ 
     setIntegral_const, vilenkinMeasure_real_vilenkinInterval, Complex.real_smul,
     Complex.ofReal_inv, Complex.ofReal_natCast, vilenkinIntervalAvg_def, ← mul_assoc,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne (vilenkinModulus m n))), one_mul]
+
 /-- Set-integral identity for `vilenkinIntervalAvg m n g` over any level-`n` measurable set `s`. -/
 theorem setIntegral_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) {s : Set (VilenkinGroup m)}
@@ -305,6 +347,7 @@ theorem setIntegral_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)] 
       (integrable_vilenkinIntervalAvg m n g).integrableOn,
     integral_biUnion_finset S hmeas hdisj fun _ _ ↦ hg.integrableOn]
   exact Finset.sum_congr rfl fun _ _ ↦ setIntegral_vilenkinInterval_vilenkinIntervalAvg m n g _
+
 /-- Pointwise tower property of Vilenkin interval averages for `i ≤ j` and integrable `g`. -/
 theorem vilenkinIntervalAvg_vilenkinIntervalAvg_of_le (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {i j : ℕ} (hij : i ≤ j) {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m))
@@ -313,6 +356,7 @@ theorem vilenkinIntervalAvg_vilenkinIntervalAvg_of_le (m : ℕ → ℕ) [∀ k, 
   have hs := vilenkinMeasurableSpace_mono m hij _
     (measurableSet_vilenkinMeasurableSpace_vilenkinInterval m i x)
   rw [vilenkinIntervalAvg_def, vilenkinIntervalAvg_def, setIntegral_vilenkinIntervalAvg m j hg hs]
+
 /-- Almost-everywhere identification of `condExp` along `vilenkinFiltration` with interval avg. -/
 theorem condExp_vilenkinFiltration_ae_eq (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) :
@@ -322,6 +366,7 @@ theorem condExp_vilenkinFiltration_ae_eq (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (fun _ _ _ ↦ (integrable_vilenkinIntervalAvg m n g).integrableOn)
     (fun _ hs _ ↦ setIntegral_vilenkinIntervalAvg m n hg hs)
     (stronglyMeasurable_vilenkinIntervalAvg m n g).aestronglyMeasurable).symm
+
 /-- For integrable `g`, `fun n ↦ vilenkinIntervalAvg m n g` is a Vilenkin martingale. -/
 theorem martingale_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {g : VilenkinGroup m → ℂ} (hg : Integrable g (vilenkinMeasure m)) :
@@ -329,6 +374,7 @@ theorem martingale_vilenkinIntervalAvg (m : ℕ → ℕ) [∀ k, NeZero (m k)]
   (martingale_condExp g (vilenkinFiltration m) (vilenkinMeasure m)).congr
     (fun n ↦ stronglyMeasurable_vilenkinIntervalAvg m n g)
     (fun n ↦ condExp_vilenkinFiltration_ae_eq m n hg)
+
 /-- Pointwise constancy of any Vilenkin martingale at level `n` on level-`n` intervals. -/
 theorem vilenkinMartingale_eq_of_mem_vilenkinInterval {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℕ → VilenkinGroup m → E}
@@ -336,6 +382,7 @@ theorem vilenkinMartingale_eq_of_mem_vilenkinInterval {m : ℕ → ℕ} [∀ k, 
     {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m n x) : f n y = f n x :=
   (stronglyMeasurable_vilenkinMeasurableSpace_iff_const_on_interval m n).mp
     (hf.stronglyMeasurable n) x y hy
+
 /-- Every level `f n` of a Vilenkin martingale is uniformly bounded on `VilenkinGroup m`. -/
 theorem vilenkinMartingale_exists_norm_le {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℕ → VilenkinGroup m → E}
@@ -343,6 +390,7 @@ theorem vilenkinMartingale_exists_norm_le {m : ℕ → ℕ} [∀ k, NeZero (m k)
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖f n x‖ ≤ C :=
   exists_norm_le_of_const_on_interval m n fun _ _ hy ↦
     vilenkinMartingale_eq_of_mem_vilenkinInterval hf hy
+
 /-- Every level `f n` of a Vilenkin martingale belongs to $L^\infty(G_m, \mu)$. -/
 theorem vilenkinMartingale_memLp_top {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℕ → VilenkinGroup m → E}
@@ -350,6 +398,7 @@ theorem vilenkinMartingale_memLp_top {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     MemLp (f n) ∞ (vilenkinMeasure m) :=
   memLp_top_of_const_on_interval m n fun _ _ hy ↦
     vilenkinMartingale_eq_of_mem_vilenkinInterval hf hy
+
 /-- Pointwise martingale expectation identity `f i x = vilenkinIntervalAvg m i (f j) x`. -/
 theorem vilenkinMartingale_eq_vilenkinIntervalAvg_of_le {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
@@ -358,6 +407,7 @@ theorem vilenkinMartingale_eq_vilenkinIntervalAvg_of_le {m : ℕ → ℕ} [∀ k
     (hf.integrable j))
   exact congrFun (eq_of_ae_eq_of_stronglyMeasurable_vilenkinMeasurableSpace m i
     (hf.stronglyMeasurable i) (stronglyMeasurable_vilenkinIntervalAvg m i (f j)) hae) x
+
 private lemma setIntegral_vilenkinInterval_eq_sum_update (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (n : ℕ) {h : VilenkinGroup m → ℂ}
     (hh : ∀ x y, y ∈ vilenkinInterval m (n + 1) x → h y = h x) (z : VilenkinGroup m) :
@@ -379,6 +429,7 @@ private lemma setIntegral_vilenkinInterval_eq_sum_update (m : ℕ → ℕ) [∀ 
       setIntegral_const, vilenkinMeasure_real_vilenkinInterval, Complex.real_smul,
       Complex.ofReal_inv, Complex.ofReal_natCast]
   simp_rw [hterm, ← Finset.mul_sum]
+
 /-- Pointwise child-sum identity for a complex Vilenkin martingale. -/
 theorem vilenkinMartingale_eq_inv_mul_sum_update {m : ℕ → ℕ} [∀ k, NeZero (m k)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
@@ -391,6 +442,7 @@ theorem vilenkinMartingale_eq_inv_mul_sum_update {m : ℕ → ℕ} [∀ k, NeZer
       (fun _ _ hy ↦ vilenkinMartingale_eq_of_mem_vilenkinInterval hf hy) x,
     vilenkinModulus_succ, Nat.cast_mul, mul_inv, ← mul_assoc, ← mul_assoc,
     mul_right_comm (vilenkinModulus m n : ℂ) (m n : ℂ)⁻¹, mul_inv_cancel₀ hMn, one_mul]
+
 /-- Exact algebraic characterization of complex Vilenkin martingales via child averages. -/
 theorem martingale_vilenkinFiltration_iff (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {f : ℕ → VilenkinGroup m → ℂ} : Martingale f (vilenkinFiltration m) (vilenkinMeasure m) ↔
@@ -413,6 +465,7 @@ theorem martingale_vilenkinFiltration_iff (m : ℕ → ℕ) [∀ k, NeZero (m k)
     Complex.ofReal_inv, Complex.ofReal_natCast,
     setIntegral_vilenkinInterval_eq_sum_update m n (hconst (n + 1)) z, hchild n z,
     vilenkinModulus_succ, Nat.cast_mul, mul_inv]; ring
+
 /-- Complex scalar multiplication preserves Vilenkin martingales. -/
 theorem vilenkinMartingale_const_smul_complex {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ} (c : ℂ)
     (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m)) :
@@ -426,87 +479,113 @@ theorem vilenkinMartingale_const_smul_complex {m : ℕ → ℕ} {f : ℕ → Vil
 /-- The Vilenkin martingale maximal function `f^*(x) = ⨆ n : ℕ, ‖f n x‖ₑ` valued in `ℝ≥0∞`. -/
 noncomputable def vilenkinMartingaleMax {m : ℕ → ℕ}
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) : ℝ≥0∞ := ⨆ n : ℕ, ‖f n x‖ₑ
+
 theorem vilenkinMartingaleMax_def {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinMartingaleMax f = fun x ↦ ⨆ n : ℕ, ‖f n x‖ₑ := rfl
+
 @[simp, grind =] theorem vilenkinMartingaleMax_apply {m : ℕ → ℕ}
     (f : ℕ → VilenkinGroup m → ℂ) (x : VilenkinGroup m) :
     vilenkinMartingaleMax f x = ⨆ n : ℕ, ‖f n x‖ₑ := rfl
+
 theorem vilenkinMartingaleMax_zero {m : ℕ → ℕ} :
     vilenkinMartingaleMax (0 : ℕ → VilenkinGroup m → ℂ) = 0 := by ext x; simp
+
 theorem vilenkinMartingaleMax_const {m : ℕ → ℕ} (c : ℂ) :
     vilenkinMartingaleMax (fun _ (_ : VilenkinGroup m) ↦ c) = fun _ ↦ ‖c‖ₑ := by ext x; simp
+
 /-- Each term `‖f n x‖ₑ` is bounded by `vilenkinMartingaleMax f x`. -/
 theorem le_vilenkinMartingaleMax {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ) (n : ℕ)
     (x : VilenkinGroup m) : ‖f n x‖ₑ ≤ vilenkinMartingaleMax f x := le_iSup (fun k ↦ ‖f k x‖ₑ) n
+
 /-- Measurability of `vilenkinMartingaleMax f` when every `f n` is measurable. -/
 @[fun_prop] theorem measurable_vilenkinMartingaleMax {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     (hf : ∀ n, Measurable (f n)) : Measurable (vilenkinMartingaleMax f) :=
   .iSup fun n ↦ (hf n).eNorm
+
 /-- Measurability of `vilenkinMartingaleMax f` for any Vilenkin martingale `f`. -/
 theorem measurable_vilenkinMartingaleMax_of_martingale {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m)) :
     Measurable (vilenkinMartingaleMax f) := measurable_vilenkinMartingaleMax fun n ↦
     ((hf.stronglyMeasurable n).mono ((vilenkinFiltration m).le n)).measurable
+
 /-- Pointwise subadditivity of `vilenkinMartingaleMax`. -/
 theorem vilenkinMartingaleMax_add_le {m : ℕ → ℕ} (f g : ℕ → VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) :
     vilenkinMartingaleMax (f + g) x ≤ vilenkinMartingaleMax f x + vilenkinMartingaleMax g x := by
   rw [vilenkinMartingaleMax_apply]; exact iSup_le fun n ↦ (eNorm_add_le (f n x) (g n x)).trans
     (add_le_add (le_vilenkinMartingaleMax f n x) (le_vilenkinMartingaleMax g n x))
+
 @[simp] theorem vilenkinMartingaleMax_neg {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinMartingaleMax (-f) = vilenkinMartingaleMax f := by ext x; simp
+
 /-- Pointwise complex scalar homogeneity of `vilenkinMartingaleMax`. -/
 theorem vilenkinMartingaleMax_smul {m : ℕ → ℕ} (c : ℂ) (f : ℕ → VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinMartingaleMax (c • f) x = ‖c‖ₑ * vilenkinMartingaleMax f x := by
   simp only [vilenkinMartingaleMax_apply, Pi.smul_apply, smul_eq_mul, eNorm_mul, ENNReal.mul_iSup]
+
 /-- Explicit formula for the maximal function of the interval-average martingale of `g`. -/
 theorem vilenkinMartingaleMax_vilenkinIntervalAvg (m : ℕ → ℕ) (g : VilenkinGroup m → ℂ)
     (x : VilenkinGroup m) : vilenkinMartingaleMax (fun n ↦ vilenkinIntervalAvg m n g) x =
       ⨆ n : ℕ, ‖(vilenkinModulus m n : ℂ) *
         ∫ t in vilenkinInterval m n x, g t ∂(vilenkinMeasure m)‖ₑ := by
   simp [vilenkinIntervalAvg_def]
+
 /-- The `ℝ≥0∞`-valued Vilenkin martingale Hardy quasi-norm. -/
 noncomputable def eVilenkinHardyNorm (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) : ℝ≥0∞ :=
   eLpNorm (vilenkinMartingaleMax f) (ENNReal.ofReal p) (vilenkinMeasure m)
+
 theorem eVilenkinHardyNorm_def (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     eVilenkinHardyNorm m p f =
       eLpNorm (vilenkinMartingaleMax f) (ENNReal.ofReal p) (vilenkinMeasure m) := rfl
+
 /-- The `ℝ`-valued Vilenkin martingale Hardy quasi-norm `(eVilenkinHardyNorm m p f).toReal`. -/
 noncomputable def vilenkinHardyNorm (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) : ℝ :=
   (eVilenkinHardyNorm m p f).toReal
+
 theorem vilenkinHardyNorm_def (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinHardyNorm m p f = (eVilenkinHardyNorm m p f).toReal := rfl
+
 /-- Nonnegativity of `vilenkinHardyNorm`. -/
 theorem vilenkinHardyNorm_nonneg (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     0 ≤ vilenkinHardyNorm m p f := ENNReal.toReal_nonneg
+
 /-- Membership in the Vilenkin martingale Hardy space $H_p(G_m)$. -/
 def MemVilenkinHardy (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) : Prop :=
   Martingale f (vilenkinFiltration m) (vilenkinMeasure m) ∧ eVilenkinHardyNorm m p f < ∞
+
 theorem memVilenkinHardy_def (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     MemVilenkinHardy m p f = (Martingale f (vilenkinFiltration m) (vilenkinMeasure m) ∧
       eVilenkinHardyNorm m p f < ∞) := rfl
+
 @[simp, grind =] theorem memVilenkinHardy_iff (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     MemVilenkinHardy m p f ↔
       Martingale f (vilenkinFiltration m) (vilenkinMeasure m) ∧ eVilenkinHardyNorm m p f < ∞ :=
   Iff.rfl
+
 /-- Recovering `eVilenkinHardyNorm` from `vilenkinHardyNorm` for `f ∈ H_p(G_m)`. -/
 theorem MemVilenkinHardy.ofReal_vilenkinHardyNorm {m : ℕ → ℕ} {p : ℝ}
     {f : ℕ → VilenkinGroup m → ℂ} (hf : MemVilenkinHardy m p f) :
     ENNReal.ofReal (vilenkinHardyNorm m p f) = eVilenkinHardyNorm m p f :=
   ENNReal.ofReal_toReal hf.2.ne
+
 @[simp] theorem eVilenkinHardyNorm_zero (m : ℕ → ℕ) (p : ℝ) : eVilenkinHardyNorm m p 0 = 0 := by
   rw [eVilenkinHardyNorm_def, vilenkinMartingaleMax_zero, eLpNorm_zero]
+
 @[simp] theorem vilenkinHardyNorm_zero (m : ℕ → ℕ) (p : ℝ) : vilenkinHardyNorm m p 0 = 0 := by
   rw [vilenkinHardyNorm_def, eVilenkinHardyNorm_zero, ENNReal.toReal_zero]
+
 /-- The zero martingale belongs to `MemVilenkinHardy m p`. -/
 theorem memVilenkinHardy_zero (m : ℕ → ℕ) (p : ℝ) : MemVilenkinHardy m p 0 :=
   ⟨martingale_zero ℂ (vilenkinFiltration m) (vilenkinMeasure m), by simp⟩
+
 @[simp] theorem eVilenkinHardyNorm_neg (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     eVilenkinHardyNorm m p (-f) = eVilenkinHardyNorm m p f := by
   rw [eVilenkinHardyNorm_def, vilenkinMartingaleMax_neg, ← eVilenkinHardyNorm_def]
+
 @[simp] theorem vilenkinHardyNorm_neg (m : ℕ → ℕ) (p : ℝ) (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinHardyNorm m p (-f) = vilenkinHardyNorm m p f := by
   rw [vilenkinHardyNorm_def, eVilenkinHardyNorm_neg, ← vilenkinHardyNorm_def]
+
 /-- Scalar homogeneity of `eVilenkinHardyNorm`. -/
 theorem eVilenkinHardyNorm_smul (m : ℕ → ℕ) (p : ℝ) (c : ℂ) (f : ℕ → VilenkinGroup m → ℂ) :
     eVilenkinHardyNorm m p (c • f) = ‖c‖ₑ * eVilenkinHardyNorm m p f := by
@@ -515,20 +594,24 @@ theorem eVilenkinHardyNorm_smul (m : ℕ → ℕ) (p : ℝ) (c : ℂ) (f : ℕ �
       eNorm_eq_nnNorm]
   rw [eVilenkinHardyNorm_def, hsmul, eLpNorm_const_smul_nnreal, NNReal.eNorm_eq_coe,
     eNorm_eq_nnNorm, ← eVilenkinHardyNorm_def]
+
 /-- Scalar homogeneity of `vilenkinHardyNorm`. -/
 theorem vilenkinHardyNorm_smul (m : ℕ → ℕ) (p : ℝ) (c : ℂ) (f : ℕ → VilenkinGroup m → ℂ) :
     vilenkinHardyNorm m p (c • f) = ‖c‖ * vilenkinHardyNorm m p f := by
   rw [vilenkinHardyNorm_def, eVilenkinHardyNorm_smul, ENNReal.toReal_mul, toReal_eNorm,
     ← vilenkinHardyNorm_def]
+
 /-- Closure of `MemVilenkinHardy m p` under complex scalar multiplication. -/
 theorem MemVilenkinHardy.smul {m : ℕ → ℕ} {p : ℝ} {f : ℕ → VilenkinGroup m → ℂ} (c : ℂ)
     (hf : MemVilenkinHardy m p f) : MemVilenkinHardy m p (c • f) :=
   ⟨vilenkinMartingale_const_smul_complex c hf.1, by
     rw [eVilenkinHardyNorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top hf.2⟩
+
 /-- Negation closure of `MemVilenkinHardy m p`. -/
 theorem MemVilenkinHardy.neg {m : ℕ → ℕ} {p : ℝ} {f : ℕ → VilenkinGroup m → ℂ}
     (hf : MemVilenkinHardy m p f) : MemVilenkinHardy m p (-f) :=
   ⟨hf.1.neg, by rw [eVilenkinHardyNorm_neg]; exact hf.2⟩
+
 /-- Quasi-triangle inequality for `eVilenkinHardyNorm` on measurable sequences. -/
 theorem eVilenkinHardyNorm_add_le_mul {m : ℕ → ℕ} (p : ℝ) {f g : ℕ → VilenkinGroup m → ℂ}
     (hf : ∀ n, Measurable (f n)) (hg : ∀ n, Measurable (g n)) :
@@ -539,6 +622,7 @@ theorem eVilenkinHardyNorm_add_le_mul {m : ℕ → ℕ} (p : ℝ) {f g : ℕ →
   refine (eLpNorm_mono_eNorm (g := vilenkinMartingaleMax f + vilenkinMartingaleMax g)
     hmeas fun x ↦ ?_).trans (eLpNorm_add_le' (ENNReal.ofReal p))
   rw [eNorm_eq_self, eNorm_eq_self]; exact vilenkinMartingaleMax_add_le f g x
+
 /-- Triangle inequality for `eVilenkinHardyNorm` when `1 ≤ p` on measurable sequences. -/
 theorem eVilenkinHardyNorm_add_le {m : ℕ → ℕ} {p : ℝ} (hp : 1 ≤ p) {f g : ℕ → VilenkinGroup m → ℂ}
     (hf : ∀ n, Measurable (f n)) (hg : ∀ n, Measurable (g n)) :
@@ -546,6 +630,7 @@ theorem eVilenkinHardyNorm_add_le {m : ℕ → ℕ} {p : ℝ} (hp : 1 ≤ p) {f 
   have hp1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := by
     rwa [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff (zero_le_one.trans hp)]
   simpa [ENNReal.LpAddConst_of_one_le hp1] using eVilenkinHardyNorm_add_le_mul p hf hg
+
 /-- $p$-subadditivity `‖f + g‖_{H_p}^p ≤ ‖f‖_{H_p}^p + ‖g‖_{H_p}^p` for `0 < p ≤ 1`. -/
 theorem eVilenkinHardyNorm_add_rpow_le {m : ℕ → ℕ} {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1)
     {f g : ℕ → VilenkinGroup m → ℂ} (hf : ∀ n, Measurable (f n)) (hg : ∀ n, Measurable (g n)) :
@@ -571,6 +656,7 @@ theorem eVilenkinHardyNorm_add_rpow_le {m : ℕ → ℕ} {p : ℝ} (hp₀ : 0 < 
     hpow hmf.aestronglyMeasurable, hpow hmg.aestronglyMeasurable,
     ← lintegral_add_left (hmf.pow_const p)]
   exact lintegral_mono fun _ ↦ ENNReal.rpow_add_le_add_rpow _ _ hp₀.le hp₁
+
 /-- Additive closure of `MemVilenkinHardy m p`. -/
 theorem MemVilenkinHardy.add {m : ℕ → ℕ} {p : ℝ} {f g : ℕ → VilenkinGroup m → ℂ}
     (hf : MemVilenkinHardy m p f) (hg : MemVilenkinHardy m p g) : MemVilenkinHardy m p (f + g) := by
@@ -578,19 +664,23 @@ theorem MemVilenkinHardy.add {m : ℕ → ℕ} {p : ℝ} {f g : ℕ → Vilenkin
   have hmg := fun n ↦ ((hg.1.stronglyMeasurable n).mono ((vilenkinFiltration m).le n)).measurable
   refine ⟨hf.1.add hg.1, (eVilenkinHardyNorm_add_le_mul p hmf hmg).trans_lt ?_⟩
   exact ENNReal.mul_lt_top (ENNReal.LpAddConst_lt_top _) (ENNReal.add_lt_top.mpr ⟨hf.2, hg.2⟩)
+
 /-- Subtractive closure of `MemVilenkinHardy m p`. -/
 theorem MemVilenkinHardy.sub {m : ℕ → ℕ} {p : ℝ} {f g : ℕ → VilenkinGroup m → ℂ}
     (hf : MemVilenkinHardy m p f) (hg : MemVilenkinHardy m p g) : MemVilenkinHardy m p (f - g) := by
   rw [sub_eq_add_neg]; exact hf.add hg.neg
+
 /-- Exact `eVilenkinHardyNorm` of a constant martingale when `0 < p`. -/
 @[simp] theorem eVilenkinHardyNorm_const (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p)
     (c : ℂ) : eVilenkinHardyNorm m p (fun _ _ ↦ c) = ‖c‖ₑ := by
   rw [eVilenkinHardyNorm_def, vilenkinMartingaleMax_const,
     eLpNorm_const ‖c‖ₑ (ENNReal.ofReal_pos.mpr hp).ne' (NeZero.ne (vilenkinMeasure m))]; simp
+
 /-- Exact `vilenkinHardyNorm` of a constant martingale when `0 < p`. -/
 @[simp] theorem vilenkinHardyNorm_const (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p)
     (c : ℂ) : vilenkinHardyNorm m p (fun _ _ ↦ c) = ‖c‖ := by
   rw [vilenkinHardyNorm_def, eVilenkinHardyNorm_const m hp c, toReal_eNorm]
+
 /-- Every constant martingale belongs to `MemVilenkinHardy m p`. -/
 theorem memVilenkinHardy_const (m : ℕ → ℕ) [∀ k, NeZero (m k)] (p : ℝ) (c : ℂ) :
     MemVilenkinHardy m p (fun _ _ ↦ c) := by
@@ -600,40 +690,48 @@ theorem memVilenkinHardy_const (m : ℕ → ℕ) [∀ k, NeZero (m k)] (p : ℝ)
       (measurable_vilenkinMartingaleMax fun _ ↦ measurable_const).aestronglyMeasurable]
     exact ENNReal.zero_lt_top
   · rw [eVilenkinHardyNorm_const m hp c]; exact eNorm_lt_top
+
 /-- A measurable function `a : VilenkinGroup m → ℂ` is a mean-zero Vilenkin `p`-atom if it is
 supported in some `I_N(z)`, integrates to `0` on `I_N(z)`, and satisfies `‖a x‖ ≤ M_N ^ (1 / p)`. -/
 def IsMeanZeroVilenkinAtom (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) : Prop :=
   Measurable a ∧ ∃ (N : ℕ) (z : VilenkinGroup m), (∀ x ∉ vilenkinInterval m N z, a x = 0) ∧
     ∫ x in vilenkinInterval m N z, a x ∂(vilenkinMeasure m) = 0 ∧
     ∀ x, ‖a x‖ ≤ (vilenkinModulus m N : ℝ) ^ (1 / p)
+
 theorem isMeanZeroVilenkinAtom_def (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) :
     IsMeanZeroVilenkinAtom m p a = (Measurable a ∧ ∃ (N : ℕ) (z : VilenkinGroup m),
       (∀ x ∉ vilenkinInterval m N z, a x = 0) ∧
       ∫ x in vilenkinInterval m N z, a x ∂(vilenkinMeasure m) = 0 ∧
       ∀ x, ‖a x‖ ≤ (vilenkinModulus m N : ℝ) ^ (1 / p)) := rfl
+
 @[simp, grind =] theorem isMeanZeroVilenkinAtom_iff (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) :
     IsMeanZeroVilenkinAtom m p a ↔ Measurable a ∧ ∃ (N : ℕ) (z : VilenkinGroup m),
       (∀ x ∉ vilenkinInterval m N z, a x = 0) ∧
       ∫ x in vilenkinInterval m N z, a x ∂(vilenkinMeasure m) = 0 ∧
       ∀ x, ‖a x‖ ≤ (vilenkinModulus m N : ℝ) ^ (1 / p) := Iff.rfl
+
 /-- Measurability of a mean-zero Vilenkin `p`-atom. -/
 theorem IsMeanZeroVilenkinAtom.measurable {m : ℕ → ℕ} {p : ℝ} {a : VilenkinGroup m → ℂ}
     (ha : IsMeanZeroVilenkinAtom m p a) : Measurable a := ha.1
+
 /-- Every mean-zero Vilenkin `p`-atom belongs to $L^\infty(G_m, \mu)$. -/
 theorem IsMeanZeroVilenkinAtom.memLp_top {m : ℕ → ℕ} {p : ℝ} {a : VilenkinGroup m → ℂ}
     (ha : IsMeanZeroVilenkinAtom m p a) : MemLp a ∞ (vilenkinMeasure m) := by
   obtain ⟨hma, N, _, _, _, hbdd⟩ := ha
   exact memLp_top_of_bound hma.aestronglyMeasurable ((vilenkinModulus m N : ℝ) ^ (1 / p))
     (ae_of_all _ hbdd)
+
 /-- Every mean-zero Vilenkin `p`-atom is integrable wrt `vilenkinMeasure m`. -/
 theorem IsMeanZeroVilenkinAtom.integrable {m : ℕ → ℕ} [∀ k, NeZero (m k)] {p : ℝ}
     {a : VilenkinGroup m → ℂ} (ha : IsMeanZeroVilenkinAtom m p a) :
     Integrable a (vilenkinMeasure m) := ha.memLp_top.integrable le_top
+
 /-- Every mean-zero Vilenkin `p`-atom has vanishing integral over $G_m$. -/
 theorem IsMeanZeroVilenkinAtom.integral_eq_zero {m : ℕ → ℕ} {p : ℝ} {a : VilenkinGroup m → ℂ}
     (ha : IsMeanZeroVilenkinAtom m p a) : ∫ x, a x ∂(vilenkinMeasure m) = 0 := by
   obtain ⟨_, _, _, hsupp, hmean, _⟩ := ha
   rwa [← setIntegral_eq_integral_of_forall_compl_eq_zero hsupp]
+
 /-- Measure-theoretic $L^\infty$ bound `eLpNorm a ∞ μ ≤ μ(I_N(z)) ^ (-(1 / p))` on `I_N(z)`. -/
 theorem eLpNorm_top_le_measure_rpow_of_atom_bound (m : ℕ → ℕ) [∀ k, NeZero (m k)] (p : ℝ)
     {a : VilenkinGroup m → ℂ} (ha : Measurable a) {N : ℕ} (z : VilenkinGroup m)
@@ -643,6 +741,7 @@ theorem eLpNorm_top_le_measure_rpow_of_atom_bound (m : ℕ → ℕ) [∀ k, NeZe
   have hpos : (0 : ℝ) < (vilenkinModulus m N : ℝ) := Nat.cast_pos.mpr (vilenkinModulus_pos m N)
   rw [vilenkinMeasure_vilenkinInterval, ENNReal.rpow_neg, ENNReal.inv_rpow, inv_inv,
     ← ENNReal.ofReal_rpow_of_pos hpos, ENNReal.ofReal_natCast]; simp
+
 /-- Vanishing of level-`n` interval averages (`n ≤ N`) for mean-zero functions on `I_N(z)`. -/
 theorem vilenkinIntervalAvg_eq_zero_of_le_of_support_vilenkinInterval {m : ℕ → ℕ} {n N : ℕ}
     (hnN : n ≤ N) {z : VilenkinGroup m} {a : VilenkinGroup m → ℂ}
@@ -666,6 +765,7 @@ theorem vilenkinIntervalAvg_eq_zero_of_le_of_support_vilenkinInterval {m : ℕ �
   · rw [Set.not_nonempty_iff_eq_empty, ← Set.disjoint_iff_inter_eq_empty, Set.disjoint_left] at hne
     rw [setIntegral_congr_fun (measurableSet_vilenkinInterval m n x)
       (fun t ht ↦ hsupp t (hne ht)), integral_zero]
+
 /-- Off-support vanishing at all levels `n : ℕ` for any mean-zero function supported in `I_N(z)`. -/
 theorem vilenkinIntervalAvg_eq_zero_of_notMem_vilenkinInterval {m : ℕ → ℕ} (n : ℕ) {N : ℕ}
     {z : VilenkinGroup m} {a : VilenkinGroup m → ℂ} (hsupp : ∀ y ∉ vilenkinInterval m N z, a y = 0)
@@ -680,6 +780,7 @@ theorem vilenkinIntervalAvg_eq_zero_of_notMem_vilenkinInterval {m : ℕ → ℕ}
       exact self_mem_vilenkinInterval m N x
     rw [setIntegral_congr_fun (measurableSet_vilenkinInterval m n x) hzero, Pi.zero_def,
       integral_zero, mul_zero]
+
 /-- Uniform norm contraction of `vilenkinIntervalAvg m n`. -/
 theorem norm_vilenkinIntervalAvg_le_of_norm_le (m : ℕ → ℕ) [∀ k, NeZero (m k)] (n : ℕ)
     {g : VilenkinGroup m → ℂ} {C : ℝ} (hC : ∀ t, ‖g t‖ ≤ C) (x : VilenkinGroup m) :
@@ -690,6 +791,7 @@ theorem norm_vilenkinIntervalAvg_le_of_norm_le (m : ℕ → ℕ) [∀ k, NeZero 
         gcongr; exact norm_setIntegral_le_of_norm_le_const (measure_lt_top _ _) fun t _ ↦ hC t
     _ = C := by rw [vilenkinMeasure_real_vilenkinInterval, mul_comm C, ← mul_assoc,
         mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne (vilenkinModulus m n))), one_mul]
+
 /-- Every mean-zero Vilenkin `p`-atom (`0 < p`) has interval-average `eVilenkinHardyNorm ≤ 1`. -/
 theorem eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isMeanZeroVilenkinAtom
     (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p) {a : VilenkinGroup m → ℂ}
@@ -719,6 +821,7 @@ theorem eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isMeanZeroVilenkinAtom
     rw [← ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
       ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr (NeZero.ne _)) (ENNReal.natCast_ne_top _),
       ENNReal.one_rpow]
+
 /-- Every mean-zero Vilenkin `p`-atom (`0 < p`) generates a martingale in `MemVilenkinHardy m p`. -/
 theorem memVilenkinHardy_vilenkinIntervalAvg_of_isMeanZeroVilenkinAtom
     (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p) {a : VilenkinGroup m → ℂ}
@@ -727,28 +830,36 @@ theorem memVilenkinHardy_vilenkinIntervalAvg_of_isMeanZeroVilenkinAtom
   ⟨martingale_vilenkinIntervalAvg m ha.integrable,
     (eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isMeanZeroVilenkinAtom m hp ha).trans_lt
       ENNReal.one_lt_top⟩
+
 /-- A simple Vilenkin `p`-atom is either a mean-zero Vilenkin `p`-atom or the constant `1`. -/
 def IsSimpleVilenkinAtom (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) : Prop :=
   IsMeanZeroVilenkinAtom m p a ∨ a = fun _ ↦ 1
+
 theorem isSimpleVilenkinAtom_def (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) :
     IsSimpleVilenkinAtom m p a = (IsMeanZeroVilenkinAtom m p a ∨ a = fun _ ↦ 1) := rfl
+
 @[simp, grind =] theorem isSimpleVilenkinAtom_iff (m : ℕ → ℕ) (p : ℝ) (a : VilenkinGroup m → ℂ) :
     IsSimpleVilenkinAtom m p a ↔ IsMeanZeroVilenkinAtom m p a ∨ a = fun _ ↦ 1 := Iff.rfl
+
 /-- Every mean-zero Vilenkin `p`-atom is a simple Vilenkin `p`-atom. -/
 theorem IsMeanZeroVilenkinAtom.isSimpleVilenkinAtom {m : ℕ → ℕ} {p : ℝ} {a : VilenkinGroup m → ℂ}
     (ha : IsMeanZeroVilenkinAtom m p a) : IsSimpleVilenkinAtom m p a := Or.inl ha
+
 /-- The constant function `1` is a simple Vilenkin `p`-atom. -/
 theorem isSimpleVilenkinAtom_const_one (m : ℕ → ℕ) (p : ℝ) :
     IsSimpleVilenkinAtom m p (fun _ ↦ 1) := Or.inr rfl
+
 /-- Measurability of a simple Vilenkin `p`-atom. -/
 theorem IsSimpleVilenkinAtom.measurable {m : ℕ → ℕ} {p : ℝ} {a : VilenkinGroup m → ℂ}
     (ha : IsSimpleVilenkinAtom m p a) : Measurable a :=
   ha.elim (fun h ↦ h.measurable) (fun h ↦ h ▸ measurable_const)
+
 /-- Integrability of any simple Vilenkin `p`-atom wrt `vilenkinMeasure m`. -/
 theorem IsSimpleVilenkinAtom.integrable {m : ℕ → ℕ} [∀ k, NeZero (m k)] {p : ℝ}
     {a : VilenkinGroup m → ℂ} (ha : IsSimpleVilenkinAtom m p a) :
     Integrable a (vilenkinMeasure m) :=
   ha.elim (fun h ↦ h.integrable) (fun h ↦ h ▸ integrable_const 1)
+
 /-- Every simple Vilenkin `p`-atom (`0 < p`) has interval-average `eVilenkinHardyNorm ≤ 1`. -/
 theorem eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isSimpleVilenkinAtom
     (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p) {a : VilenkinGroup m → ℂ}
@@ -757,6 +868,7 @@ theorem eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isSimpleVilenkinAtom
   rcases ha with ha | rfl
   · exact eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isMeanZeroVilenkinAtom m hp ha
   · simp_rw [vilenkinIntervalAvg_const]; rw [eVilenkinHardyNorm_const m hp 1]; simp
+
 /-- Every simple Vilenkin `p`-atom (`0 < p`) generates a martingale in `MemVilenkinHardy m p`. -/
 theorem memVilenkinHardy_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
     (m : ℕ → ℕ) [∀ k, NeZero (m k)] {p : ℝ} (hp : 0 < p) {a : VilenkinGroup m → ℂ}
@@ -764,6 +876,7 @@ theorem memVilenkinHardy_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
   ⟨martingale_vilenkinIntervalAvg m ha.integrable,
     (eVilenkinHardyNorm_vilenkinIntervalAvg_le_one_of_isSimpleVilenkinAtom m hp ha).trans_lt
       ENNReal.one_lt_top⟩
+
 /-- Uniform level-`n` bound `‖vilenkinIntervalAvg m n a x‖ ≤ (M_n : ℝ) ^ (1 / p)` (`0 < p`). -/
 theorem norm_vilenkinIntervalAvg_le_of_isSimpleVilenkinAtom (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {p : ℝ} (hp : 0 < p) {a : VilenkinGroup m → ℂ} (ha : IsSimpleVilenkinAtom m p a) (n : ℕ)
@@ -778,6 +891,7 @@ theorem norm_vilenkinIntervalAvg_le_of_isSimpleVilenkinAtom (m : ℕ → ℕ) [�
         (Nat.cast_nonneg _) (Nat.cast_le.mpr (vilenkinModulus_mono m hNn.le)) (by positivity))
   · rw [vilenkinIntervalAvg_const, norm_one]; exact (Real.one_rpow (1 / p)).symm.trans_le
       (Real.rpow_le_rpow zero_le_one h1le (by positivity))
+
 private lemma summable_of_rpow_le_one {ι : Type*} {c : ι → ℝ} (hc_nonneg : ∀ k, 0 ≤ c k)
     {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1) (hsum : Summable fun k ↦ c k ^ p) : Summable c := by
   have hev := hsum.tendsto_cofinite_zero.eventually (gt_mem_nhds zero_lt_one)
@@ -789,6 +903,7 @@ private lemma summable_of_rpow_le_one {ι : Type*} {c : ι → ℝ} (hc_nonneg :
       by_contra! hgt
       exact ((Real.one_rpow p).symm.trans_lt (Real.rpow_lt_rpow zero_le_one hgt hp₀)).not_gt hk
     exact (Real.rpow_one (c k)).symm.trans_le (Real.rpow_le_rpow_of_exponent_ge hpos hck_le hp₁)
+
 /-- Absolute summability of complex-weighted atomic interval averages for `0 < p ≤ 1`. -/
 theorem summable_mul_vilenkinIntervalAvg_of_isSimpleVilenkinAtom (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {ι : Type*} {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1) {μseq : ι → ℂ}
@@ -799,6 +914,7 @@ theorem summable_mul_vilenkinIntervalAvg_of_isSimpleVilenkinAtom (m : ℕ → �
   refine Summable.of_norm_bounded (hl1.mul_right ((vilenkinModulus m n : ℝ) ^ (1 / p))) fun k ↦ ?_
   rw [norm_mul]; exact mul_le_mul_of_nonneg_left
     (norm_vilenkinIntervalAvg_le_of_isSimpleVilenkinAtom m hp₀ (ha k) n x) (norm_nonneg _)
+
 /-- Absolute summability of real-weighted atomic interval averages for `0 < p ≤ 1`. -/
 theorem summable_coe_mul_vilenkinIntervalAvg_of_isSimpleVilenkinAtom (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     {ι : Type*} {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1) {μseq : ι → ℝ}

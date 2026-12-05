@@ -229,30 +229,43 @@ theorem size_def {Name : Type u} {Label : Type v} (M : Term Name Label) :
 
 @[simp] theorem size_var {Name : Type u} {Label : Type v} (x : Name) :
     (Term.var x : Term Name Label).size = 1 := by rw [size]
+
 @[simp] theorem size_unit {Name : Type u} {Label : Type v} :
     (Term.unit : Term Name Label).size = 1 := by rw [size]
+
 @[simp] theorem size_newChan {Name : Type u} {Label : Type v} :
     (Term.newChan : Term Name Label).size = 1 := by rw [size]
+
 @[simp] theorem size_lam {Name : Type u} {Label : Type v} (x : Name)
     (M : Term Name Label) : (Term.lam x M).size = 1 + M.size := by rw [size]
+
 @[simp] theorem size_spawn {Name : Type u} {Label : Type v} (M : Term Name Label) :
     (Term.spawn M).size = 1 + M.size := by rw [size]
+
 @[simp] theorem size_send {Name : Type u} {Label : Type v} (M : Term Name Label) :
     (Term.send M).size = 1 + M.size := by rw [size]
+
 @[simp] theorem size_recv {Name : Type u} {Label : Type v} (M : Term Name Label) :
     (Term.recv M).size = 1 + M.size := by rw [size]
+
 @[simp] theorem size_select {Name : Type u} {Label : Type v} (ℓ : Label)
     (M : Term Name Label) : (Term.select ℓ M).size = 1 + M.size := by rw [size]
+
 @[simp] theorem size_app {Name : Type u} {Label : Type v} (M N : Term Name Label) :
     (Term.app M N).size = 1 + M.size + N.size := by rw [size]
+
 @[simp] theorem size_pair {Name : Type u} {Label : Type v} (M N : Term Name Label) :
     (Term.pair M N).size = 1 + M.size + N.size := by rw [size]
+
 @[simp] theorem size_letPair {Name : Type u} {Label : Type v} (x y : Name)
     (M N : Term Name Label) : (Term.letPair x y M N).size = 1 + M.size + N.size := by rw [size]
+
 @[simp] theorem size_esub {Name : Type u} {Label : Type v} (M N : Term Name Label)
     (x : Name) : (Term.esub M N x).size = 1 + M.size + N.size := by rw [size]
+
 @[simp] theorem size_sendp {Name : Type u} {Label : Type v} (M N : Term Name Label) :
     (Term.sendp M N).size = 1 + M.size + N.size := by rw [size]
+
 @[simp] theorem size_case {Name : Type u} {Label : Type v} (M : Term Name Label)
     (bs : List (Label × Term Name Label)) :
     (Term.case M bs).size = 1 + M.size + bs.foldr (fun p acc ↦ p.2.size + acc) 0 :=
@@ -340,36 +353,50 @@ theorem fn_def {Name : Type u} {Label : Type v} [DecidableEq Name] (M : Term Nam
 
 @[simp] theorem fn_var {Name : Type u} {Label : Type v} [DecidableEq Name] (x : Name) :
     (Term.var x : Term Name Label).fn = {x} := by rw [fn]
+
 @[simp] theorem fn_unit {Name : Type u} {Label : Type v} [DecidableEq Name] :
     (Term.unit : Term Name Label).fn = ∅ := by rw [fn]
+
 @[simp] theorem fn_newChan {Name : Type u} {Label : Type v} [DecidableEq Name] :
     (Term.newChan : Term Name Label).fn = ∅ := by rw [fn]
+
 @[simp] theorem fn_lam {Name : Type u} {Label : Type v} [DecidableEq Name] (x : Name)
     (M : Term Name Label) : (Term.lam x M).fn = M.fn.erase x := by rw [fn]
+
 @[simp] theorem fn_spawn {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M : Term Name Label) : (Term.spawn M).fn = M.fn := by rw [fn]
+
 @[simp] theorem fn_send {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M : Term Name Label) : (Term.send M).fn = M.fn := by rw [fn]
+
 @[simp] theorem fn_recv {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M : Term Name Label) : (Term.recv M).fn = M.fn := by rw [fn]
+
 @[simp] theorem fn_select {Name : Type u} {Label : Type v} [DecidableEq Name] (ℓ : Label)
     (M : Term Name Label) : (Term.select ℓ M).fn = M.fn := by rw [fn]
+
 @[simp] theorem fn_app {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M N : Term Name Label) : (Term.app M N).fn = M.fn ∪ N.fn := by rw [fn]
+
 @[simp] theorem fn_pair {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M N : Term Name Label) : (Term.pair M N).fn = M.fn ∪ N.fn := by rw [fn]
+
 @[simp] theorem fn_letPair {Name : Type u} {Label : Type v} [DecidableEq Name] (x y : Name)
     (M N : Term Name Label) :
     (Term.letPair x y M N).fn = M.fn ∪ ((N.fn.erase x).erase y) := by rw [fn]
+
 @[simp] theorem fn_case {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M : Term Name Label) (bs : List (Label × Term Name Label)) :
     (Term.case M bs).fn = M.fn ∪ bs.foldr (fun p acc ↦ p.2.fn ∪ acc) ∅ :=
   fn_def (.case M bs)
+
 @[simp] theorem fn_esub {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M N : Term Name Label) (x : Name) :
     (Term.esub M N x).fn = (M.fn.erase x) ∪ N.fn := by rw [fn]
+
 @[simp] theorem fn_sendp {Name : Type u} {Label : Type v} [DecidableEq Name]
     (M N : Term Name Label) : (Term.sendp M N).fn = M.fn ∪ N.fn := by rw [fn]
+
 @[simp] theorem fn_letIn {Name : Type u} {Label : Type v} [DecidableEq Name] (x : Name)
     (M N : Term Name Label) : (Term.letIn x M N).fn = N.fn.erase x ∪ M.fn := by
   simp [letIn_def]
@@ -441,39 +468,53 @@ theorem perm_def {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) (M : Te
 
 @[simp] theorem perm_var {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) (x : Name) :
     (Term.var x : Term Name Label).perm π = .var (π x) := by rw [perm]
+
 @[simp] theorem perm_unit {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) :
     (Term.unit : Term Name Label).perm π = .unit := by rw [perm]
+
 @[simp] theorem perm_newChan {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) :
     (Term.newChan : Term Name Label).perm π = .newChan := by rw [perm]
+
 @[simp] theorem perm_lam {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) (x : Name)
     (M : Term Name Label) : (Term.lam x M).perm π = .lam (π x) (M.perm π) := by rw [perm]
+
 @[simp] theorem perm_spawn {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M : Term Name Label) : (Term.spawn M).perm π = .spawn (M.perm π) := by rw [perm]
+
 @[simp] theorem perm_send {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M : Term Name Label) : (Term.send M).perm π = .send (M.perm π) := by rw [perm]
+
 @[simp] theorem perm_recv {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M : Term Name Label) : (Term.recv M).perm π = .recv (M.perm π) := by rw [perm]
+
 @[simp] theorem perm_select {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) (ℓ : Label)
     (M : Term Name Label) : (Term.select ℓ M).perm π = .select ℓ (M.perm π) := by rw [perm]
+
 @[simp] theorem perm_app {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M N : Term Name Label) : (Term.app M N).perm π = .app (M.perm π) (N.perm π) := by
   rw [perm]
+
 @[simp] theorem perm_pair {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M N : Term Name Label) : (Term.pair M N).perm π = .pair (M.perm π) (N.perm π) := by
   rw [perm]
+
 @[simp] theorem perm_letPair {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (x y : Name) (M N : Term Name Label) :
     (Term.letPair x y M N).perm π = .letPair (π x) (π y) (M.perm π) (N.perm π) := by rw [perm]
+
 @[simp] theorem perm_case {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M : Term Name Label) (bs : List (Label × Term Name Label)) :
     (Term.case M bs).perm π = .case (M.perm π) (bs.map (Prod.map id (perm π))) :=
   perm_def π (.case M bs)
+
 @[simp] theorem perm_esub {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M N : Term Name Label) (x : Name) :
     (Term.esub M N x).perm π = .esub (M.perm π) (N.perm π) (π x) := by rw [perm]
+
 @[simp] theorem perm_sendp {Name : Type u} {Label : Type v} (π : Equiv.Perm Name)
     (M N : Term Name Label) :
     (Term.sendp M N).perm π = .sendp (M.perm π) (N.perm π) := by rw [perm]
+
 @[simp] theorem perm_letIn {Name : Type u} {Label : Type v} (π : Equiv.Perm Name) (x : Name)
     (M N : Term Name Label) :
     (Term.letIn x M N).perm π = .letIn (π x) (M.perm π) (N.perm π) := by

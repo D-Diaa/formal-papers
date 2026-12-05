@@ -180,23 +180,31 @@ section AlgebraicInstances
 variable {m : ℕ} {R S : Type*}
 
 instance jacFormInstZero [Zero R] : Zero (JacFormExp m R) := ⟨⟨fun _ _ ↦ 0⟩⟩
+
 instance jacFormInstAdd [Add R] : Add (JacFormExp m R) :=
   ⟨fun φ ψ ↦ ⟨fun n r ↦ φ.coeff n r + ψ.coeff n r⟩⟩
+
 instance jacFormInstNeg [Neg R] : Neg (JacFormExp m R) :=
   ⟨fun φ ↦ ⟨fun n r ↦ -φ.coeff n r⟩⟩
+
 instance jacFormInstSub [Sub R] : Sub (JacFormExp m R) :=
   ⟨fun φ ψ ↦ ⟨fun n r ↦ φ.coeff n r - ψ.coeff n r⟩⟩
+
 instance jacFormInstSMul {A : Type*} [SMul A R] : SMul A (JacFormExp m R) :=
   ⟨fun c φ ↦ ⟨fun n r ↦ c • φ.coeff n r⟩⟩
 
 @[simp] theorem jacForm_coeff_zero [Zero R] (n : ℕ) (r : ℤ) :
     (0 : JacFormExp m R).coeff n r = 0 := rfl
+
 @[simp] theorem jacForm_coeff_add [Add R] (φ ψ : JacFormExp m R) (n : ℕ) (r : ℤ) :
     (φ + ψ).coeff n r = φ.coeff n r + ψ.coeff n r := rfl
+
 @[simp] theorem jacForm_coeff_neg [Neg R] (φ : JacFormExp m R) (n : ℕ) (r : ℤ) :
     (-φ).coeff n r = -φ.coeff n r := rfl
+
 @[simp] theorem jacForm_coeff_sub [Sub R] (φ ψ : JacFormExp m R) (n : ℕ) (r : ℤ) :
     (φ - ψ).coeff n r = φ.coeff n r - ψ.coeff n r := rfl
+
 @[simp] theorem jacForm_coeff_smul {A : Type*} [SMul A R] (c : A) (φ : JacFormExp m R)
     (n : ℕ) (r : ℤ) : (c • φ).coeff n r = c • φ.coeff n r := rfl
 

@@ -102,8 +102,11 @@ variable {X : Type*} [TopologicalSpace X] [CoarseSpace X]
 def higsonUnit (x : X) : HigsonCompactification X := higsonEvalMap X x
 
 theorem higsonUnit_def (x : X) : higsonUnit x = higsonEvalMap X x := rfl
+
 @[simp] theorem coe_higsonEvalMap : ⇑(higsonEvalMap X) = higsonUnit (X := X) := rfl
+
 theorem higsonEvalMap_apply (x : X) : higsonEvalMap X x = higsonUnit x := rfl
+
 @[simp, grind =] theorem higsonUnit_apply (x : X) (f : higsonStarSubalgebra X) :
     higsonUnit x f = (f : X →ᵇ ℂ) x := rfl
 
@@ -122,6 +125,7 @@ def higsonCorona (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
 
 theorem higsonCorona_def (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
     higsonCorona X = TopologicalSpace.compactificationRemainder (higsonUnit (X := X)) := rfl
+
 /-- The Higson corona `higsonCorona X` is the complement of the range of `higsonUnit`. -/
 theorem higsonCorona_eq_compl_range (X : Type*) [TopologicalSpace X] [CoarseSpace X] :
     higsonCorona X = (Set.range (higsonUnit (X := X)))ᶜ := rfl
@@ -130,16 +134,20 @@ section CoronaLemmas
 variable {X : Type*} [TopologicalSpace X] [CoarseSpace X]
 @[simp, grind =] theorem mem_higsonCorona_iff {χ : HigsonCompactification X} :
     χ ∈ higsonCorona X ↔ χ ∉ Set.range (higsonUnit (X := X)) := Iff.rfl
+
 /-- No point-evaluation character `higsonUnit x` lies in the Higson corona `higsonCorona X`. -/
 theorem higsonUnit_notMem_higsonCorona (x : X) : higsonUnit x ∉ higsonCorona X :=
   TopologicalSpace.apply_notMem_compactificationRemainder _ x
+
 @[simp] theorem range_higsonUnit_union_higsonCorona :
     Set.range (higsonUnit (X := X)) ∪ higsonCorona X = Set.univ :=
   TopologicalSpace.range_union_compactificationRemainder _
+
 /-- The range of `higsonUnit` and the Higson corona `higsonCorona X` are disjoint. -/
 theorem disjoint_range_higsonUnit_higsonCorona :
     Disjoint (Set.range (higsonUnit (X := X))) (higsonCorona X) :=
   TopologicalSpace.disjoint_range_compactificationRemainder _
+
 @[simp] theorem compl_higsonCorona : (higsonCorona X)ᶜ = Set.range (higsonUnit (X := X)) :=
   TopologicalSpace.compl_compactificationRemainder _
 end CoronaLemmas
@@ -206,6 +214,7 @@ theorem higsonPullbackAlgHom_def (𝕜 : Type*) [NormedField 𝕜] {φ : X → Y
     (hφ_coarse : IsCoarseMap φ) (f : higsonSubalgebra Y 𝕜) :
     (higsonPullbackAlgHom 𝕜 hφ_cont hφ_coarse f : X →ᵇ 𝕜) =
       (f : Y →ᵇ 𝕜).compContinuous ⟨φ, hφ_cont⟩ := rfl
+
 @[simp, grind =] theorem coe_higsonPullbackAlgHom_apply (𝕜 : Type*) [NormedField 𝕜] {φ : X → Y}
     (hφ_cont : Continuous φ) (hφ_coarse : IsCoarseMap φ) (f : higsonSubalgebra Y 𝕜) (x : X) :
     (higsonPullbackAlgHom 𝕜 hφ_cont hφ_coarse f : X →ᵇ 𝕜) x = (f : Y →ᵇ 𝕜) (φ x) := rfl
@@ -256,6 +265,7 @@ theorem higsonPullbackStarAlgHom_def {φ : X → Y} (hφ_cont : Continuous φ)
     (hφ_coarse : IsCoarseMap φ) (f : higsonStarSubalgebra Y) :
     (higsonPullbackStarAlgHom hφ_cont hφ_coarse f : X →ᵇ ℂ) =
       (f : Y →ᵇ ℂ).compContinuous ⟨φ, hφ_cont⟩ := rfl
+
 @[simp, grind =] theorem coe_higsonPullbackStarAlgHom_apply {φ : X → Y} (hφ_cont : Continuous φ)
     (hφ_coarse : IsCoarseMap φ) (f : higsonStarSubalgebra Y) (x : X) :
     (higsonPullbackStarAlgHom hφ_cont hφ_coarse f : X →ᵇ ℂ) x = (f : Y →ᵇ ℂ) (φ x) := rfl
@@ -295,6 +305,7 @@ def higsonCompactificationMap {φ : X → Y} (hφ_cont : Continuous φ) (hφ_coa
 theorem higsonCompactificationMap_def {φ : X → Y} (hφ_cont : Continuous φ)
     (hφ_coarse : IsCoarseMap φ) : higsonCompactificationMap hφ_cont hφ_coarse =
       WeakDual.CharacterSpace.compContinuousMap (higsonPullbackStarAlgHom hφ_cont hφ_coarse) := rfl
+
 @[simp, grind =] theorem higsonCompactificationMap_apply_apply {φ : X → Y}
     (hφ_cont : Continuous φ) (hφ_coarse : IsCoarseMap φ) (χ : HigsonCompactification X)
     (f : higsonStarSubalgebra Y) :
@@ -350,12 +361,14 @@ theorem higsonCoronaPullbackAlgHom_def (𝕜 : Type*) [NormedField 𝕜] {φ : X
         (higsonPullbackAlgHom 𝕜 hφ_cont hφ_coarse))
       (fun _ hf ↦ (Ideal.Quotient.eq_zero_iff_mem).mpr
         (higsonPullbackAlgHom_mem_higsonVanishingIdeal 𝕜 hφ_cont hφ_coarse hf)) := rfl
+
 @[simp, grind =] theorem higsonCoronaPullbackAlgHom_mk (𝕜 : Type*) [NormedField 𝕜] {φ : X → Y}
     (hφ_cont : Continuous φ) (hφ_coarse : IsCoarseMap φ) (f : higsonSubalgebra Y 𝕜) :
     higsonCoronaPullbackAlgHom 𝕜 hφ_cont hφ_coarse
         (Ideal.Quotient.mk (higsonVanishingIdeal Y 𝕜) f) =
       Ideal.Quotient.mk (higsonVanishingIdeal X 𝕜)
         (higsonPullbackAlgHom 𝕜 hφ_cont hφ_coarse f) := rfl
+
 @[simp] theorem higsonCoronaPullbackAlgHom_id (𝕜 : Type*) [NormedField 𝕜] :
     higsonCoronaPullbackAlgHom (X := X) (Y := X) 𝕜 continuous_id IsCoarseMap.id =
       AlgHom.id 𝕜 (higsonSubalgebra X 𝕜 ⧸ higsonVanishingIdeal X 𝕜) := by ext ⟨f⟩; rfl
@@ -455,10 +468,13 @@ def higsonExtension (f : higsonStarSubalgebra X) : C(HigsonCompactification X, �
 
 theorem higsonExtension_def (f : higsonStarSubalgebra X) :
     higsonExtension f = gelfandStarTransform (higsonStarSubalgebra X) f := rfl
+
 @[simp, grind =] theorem higsonExtension_apply (f : higsonStarSubalgebra X)
     (χ : HigsonCompactification X) : higsonExtension f χ = χ f := rfl
+
 @[simp, grind =] theorem higsonExtension_higsonUnit (f : higsonStarSubalgebra X) (x : X) :
     higsonExtension f (higsonUnit x) = (f : X →ᵇ ℂ) x := rfl
+
 /-- Precomposing `higsonExtension f` with `higsonEvalMap X` recovers `f` as a continuous
 complex-valued function on `X`. -/
 theorem higsonExtension_comp_higsonEvalMap (f : higsonStarSubalgebra X) :
@@ -654,6 +670,7 @@ variable {X : Type u} [TopologicalSpace X] [LocallyCompactSpace X] [T2Space X] [
   [IsProperCoarseSpace X]
 @[simp] theorem emb_higsonHausdorffCompactification :
     (higsonHausdorffCompactification X).emb = higsonUnit (X := X) := rfl
+
 @[simp] theorem remainder_higsonHausdorffCompactification :
     (higsonHausdorffCompactification X).remainder = higsonCorona X := rfl
 

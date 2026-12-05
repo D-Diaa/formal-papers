@@ -12,56 +12,37 @@ import TauCeti.Geometry.Diffeomorphism.Sphere
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Prod.Basic
 
 /-!
-# Infinitely Many Minimal Hypersurfaces: Almgren–Pitts, Marques–Neves, and Song
+# Minimal Hypersurfaces: Isometry Invariance, Witnesses, and Counterexamples
 
-Formalization of the canonical Almgren–Pitts–Schoen–Simon–Marques–Neves–Song theorem establishing
-the existence of infinitely many closed connected smooth embedded minimal hypersurfaces in every
-closed smooth Riemannian manifold of dimension `3 ≤ dim M ≤ 7`, together with its standard
-`@[megatheorem_corollary]` consequences and (under standard Lean axioms) base-case witnesses and
-hypothesis-sharpness
-counterexamples.
+Structural and isometry-invariance results for families of closed minimal submanifolds, together
+with explicit constructions of infinitely many closed connected smooth embedded minimal
+hypersurfaces in round spheres $S^{n+1}$ and Riemannian products $S^n \times S^1$ (`1 ≤ n`), and
+hypothesis-sharpness counterexamples in Euclidean space $\mathbb{R}^{n+1}$ and empty manifolds.
 
 ## Main declarations
 
-- Under standard Lean axioms, structural and isometry-invariance results (zero megatheorem
-  axioms):
+- Structural and isometry-invariance results:
   `TauCeti.Manifold.setOf_isClosedConnectedMinimalSubmanifold_subset`,
   `TauCeti.Manifold.infinite_isClosedConnectedMinimalSubmanifold_of_isometry`,
   `TauCeti.Manifold.infinite_isClosedConnectedMinimalSubmanifold_iff_of_isometry`,
   `TauCeti.Manifold.infinite_isClosedMinimalSubmanifold_of_isometry`,
   `TauCeti.Manifold.setOf_isClosedMinimalSubmanifold_eq_empty_of_isEmpty`.
-- Base-case (under standard Lean axioms) witness 1 — round spheres $S^{n+1}$ (`1 ≤ n`, covering `3 ≤
-  n + 1 ≤ 7`):
+- Explicit infinite families in round spheres $S^{n+1}$ (`1 ≤ n`):
   `TauCeti.Manifold.equatorNormal`, `TauCeti.Manifold.norm_equatorNormal`,
   `TauCeti.Manifold.equatorSet_injective_on_angle`,
   `TauCeti.Manifold.infinite_isClosedConnectedMinimalSubmanifold_sphere`,
   `TauCeti.Manifold.infinite_isClosedMinimalSubmanifold_sphere`.
-- Base-case (under standard Lean axioms) witness 2 — product manifolds $S^n \times S^1$ (`1 ≤ n`,
-  covering
-  `3 ≤ n + 1 ≤ 7`):
+- Explicit infinite families in product manifolds $S^n \times S^1$ (`1 ≤ n`):
   `TauCeti.Manifold.sphereCircleSlice`, `TauCeti.Manifold.mem_sphereCircleSlice_iff`,
   `TauCeti.Manifold.sphereCircleSlice_injective`,
   `TauCeti.Manifold.isClosedConnectedMinimalSubmanifold_sphereCircleSlice`,
   `TauCeti.Manifold.infinite_isClosedConnectedMinimalSubmanifold_sphere_prod_circle`,
   `TauCeti.Manifold.infinite_isClosedMinimalSubmanifold_sphere_prod_circle`.
-- Under standard Lean axioms, hypothesis-sharpness counterexamples:
+- Hypothesis-sharpness counterexamples in $\mathbb{R}^{n+1}$:
   `TauCeti.Manifold.setOf_isClosedMinimalSubmanifold_euclideanSpace_eq_empty`,
   `TauCeti.Manifold.setOf_isClosedConnectedMinimalSubmanifold_euclideanSpace_eq_empty`,
   `TauCeti.Manifold.not_infinite_isClosedConnectedMinimalSubmanifold_euclideanSpace`,
   `TauCeti.Manifold.not_isClosedConnectedMinimalSubmanifold_sphere_euclideanSpace`.
-- Canonical missing-pillar megatheorem (`@[megatheorem]`):
-  `TauCeti.Manifold.marques_neves_song_infinitely_many_minimal_hypersurfaces`.
-- Standard `@[megatheorem_corollary]` consequences:
-  `TauCeti.Manifold.almgren_pitts_exists_minimal_hypersurface`,
-  `TauCeti.Manifold.marques_neves_song_infinite_closed_minimal`,
-  `TauCeti.Manifold.marques_neves_song_exists_injective_seq`,
-  `TauCeti.Manifold.marques_neves_song_exists_notMem_finset`,
-  `TauCeti.Manifold.marques_neves_song_exists_distinct_pair`,
-  `TauCeti.Manifold.marques_neves_song_three_manifold`,
-  `TauCeti.Manifold.almgren_pitts_three_manifold`,
-  `TauCeti.Manifold.marques_neves_song_for_every_metric`,
-  `TauCeti.Manifold.almgren_pitts_exists_minimal_hypersurface_for_every_metric`,
-  `TauCeti.Manifold.marques_neves_song_three_manifold_for_every_metric`.
 -/
 
 public section
@@ -552,7 +533,7 @@ theorem not_isClosedConnectedMinimalSubmanifold_sphere_euclideanSpace {n : ℕ} 
 
 end SharpnessCounterexamples
 
-/-! ### 5. Canonical Almgren–Pitts–Marques–Neves–Song megatheorem and corollaries -/
+/-! ### 5. Ambient variable contexts for closed Riemannian manifolds -/
 
 section MegatheoremCorollaries
 

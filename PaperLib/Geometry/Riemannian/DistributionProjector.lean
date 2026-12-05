@@ -81,60 +81,80 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 theorem complementaryProjLeft_apply (x : M) (v : TangentSpace I x) :
     complementaryProjLeft hCompl x v = (D x).projection (F x) (hCompl x) v := rfl
+
 theorem complementaryProjRight_apply (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x v = (F x).projection (D x) (hCompl x).symm v := rfl
+
 theorem complementaryProjRight_eq_complementaryProjLeft_symm :
     complementaryProjRight hCompl = complementaryProjLeft (fun x ↦ (hCompl x).symm) := rfl
+
 theorem complementaryProjRight_eq_sub (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x v = v - complementaryProjLeft hCompl x v :=
   Submodule.projection_eq_self_sub_projection (hCompl x) v
+
 @[simp] theorem complementaryProjLeft_add_right (x : M) (v : TangentSpace I x) :
     complementaryProjLeft hCompl x v + complementaryProjRight hCompl x v = v :=
   Submodule.projection_add_projection_eq_self (hCompl x) v
+
 @[simp] theorem complementaryProjLeft_mem (x : M) (v : TangentSpace I x) :
     complementaryProjLeft hCompl x v ∈ D x := Submodule.projection_apply_mem (hCompl x) v
+
 @[simp] theorem complementaryProjRight_mem (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x v ∈ F x := Submodule.projection_apply_mem (hCompl x).symm v
+
 @[simp] theorem complementaryProjLeft_eq_self_iff (x : M) (v : TangentSpace I x) :
     complementaryProjLeft hCompl x v = v ↔ v ∈ D x := Submodule.projection_eq_self_iff (hCompl x) v
+
 @[simp] theorem complementaryProjRight_eq_zero_iff (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x v = 0 ↔ v ∈ D x :=
   Submodule.projection_apply_eq_zero_iff (hCompl x).symm
+
 @[simp] theorem complementaryProjRight_eq_self_iff (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x v = v ↔ v ∈ F x :=
   Submodule.projection_eq_self_iff (hCompl x).symm v
+
 @[simp] theorem complementaryProjLeft_eq_zero_iff (x : M) (v : TangentSpace I x) :
     complementaryProjLeft hCompl x v = 0 ↔ v ∈ F x :=
   Submodule.projection_apply_eq_zero_iff (hCompl x)
+
 @[simp] theorem complementaryProjRight_apply_right (x : M) (v : TangentSpace I x) :
     complementaryProjRight hCompl x (complementaryProjRight hCompl x v) =
       complementaryProjRight hCompl x v :=
   (complementaryProjRight_eq_self_iff hCompl x _).mpr (complementaryProjRight_mem hCompl x v)
+
 theorem complementaryProjLeft_idempotent (x : M) :
     (complementaryProjLeft hCompl x).comp (complementaryProjLeft hCompl x) =
       complementaryProjLeft hCompl x :=
   ContinuousLinearMap.ext fun v ↦
     (complementaryProjLeft_eq_self_iff hCompl x _).mpr (complementaryProjLeft_mem hCompl x v)
+
 theorem complementaryProjRight_idempotent (x : M) :
     (complementaryProjRight hCompl x).comp (complementaryProjRight hCompl x) =
       complementaryProjRight hCompl x :=
   ContinuousLinearMap.ext (complementaryProjRight_apply_right hCompl x)
+
 @[simp] theorem complementaryProjLeft_comp_right (x : M) :
     (complementaryProjLeft hCompl x).comp (complementaryProjRight hCompl x) = 0 :=
   ContinuousLinearMap.ext fun v ↦
     (complementaryProjLeft_eq_zero_iff hCompl x _).mpr (complementaryProjRight_mem hCompl x v)
+
 @[simp] theorem complementaryProjRight_comp_left (x : M) :
     (complementaryProjRight hCompl x).comp (complementaryProjLeft hCompl x) = 0 :=
   ContinuousLinearMap.ext fun v ↦
     (complementaryProjRight_eq_zero_iff hCompl x _).mpr (complementaryProjLeft_mem hCompl x v)
+
 @[simp] theorem ker_complementaryProjLeft (x : M) :
     (complementaryProjLeft hCompl x).ker = F x := Submodule.ker_projection (hCompl x)
+
 @[simp] theorem range_complementaryProjLeft (x : M) :
     (complementaryProjLeft hCompl x).range = D x := Submodule.range_projection (hCompl x)
+
 @[simp] theorem ker_complementaryProjRight (x : M) :
     (complementaryProjRight hCompl x).ker = D x := Submodule.ker_projection (hCompl x).symm
+
 @[simp] theorem range_complementaryProjRight (x : M) :
     (complementaryProjRight hCompl x).range = F x := Submodule.range_projection (hCompl x).symm
+
 theorem eq_complementaryProj_of_add_eq {x : M} {v vD vF : TangentSpace I x}
     (hvD : vD ∈ D x) (hvF : vF ∈ F x) (hadd : vD + vF = v) :
     vD = complementaryProjLeft hCompl x v ∧ vF = complementaryProjRight hCompl x v := by
@@ -424,64 +444,82 @@ theorem orthogonalComplementProj_eq_sub (x : M) (v : TangentSpace I x) :
     orthogonalComplementProj D x v = v - orthogonalProj D x v := by
   rw [orthogonalProj_eq_complementaryProjLeft, orthogonalComplementProj_eq_complementaryProjRight,
     complementaryProjRight_eq_sub]
+
 @[simp] theorem orthogonalProj_add_complement (x : M) (v : TangentSpace I x) :
     orthogonalProj D x v + orthogonalComplementProj D x v = v := by
   rw [orthogonalProj_eq_complementaryProjLeft, orthogonalComplementProj_eq_complementaryProjRight,
     complementaryProjLeft_add_right]
+
 @[simp] theorem orthogonalProj_mem (x : M) (v : TangentSpace I x) : orthogonalProj D x v ∈ D x :=
   orthogonalProj_eq_complementaryProjLeft D x ▸ complementaryProjLeft_mem _ x v
+
 @[simp] theorem orthogonalComplementProj_mem (x : M) (v : TangentSpace I x) :
     orthogonalComplementProj D x v ∈ (D x)ᗮ :=
   orthogonalComplementProj_eq_complementaryProjRight D x ▸
     complementaryProjRight_mem (isCompl_orthogonal_fiber D) x v
+
 @[simp] theorem orthogonalProj_eq_self_iff (x : M) (v : TangentSpace I x) :
     orthogonalProj D x v = v ↔ v ∈ D x :=
   orthogonalProj_eq_complementaryProjLeft D x ▸ complementaryProjLeft_eq_self_iff _ x v
+
 @[simp] theorem orthogonalComplementProj_eq_zero_iff (x : M) (v : TangentSpace I x) :
     orthogonalComplementProj D x v = 0 ↔ v ∈ D x :=
   orthogonalComplementProj_eq_complementaryProjRight D x ▸ complementaryProjRight_eq_zero_iff _ x v
+
 @[simp] theorem orthogonalComplementProj_eq_self_iff (x : M) (v : TangentSpace I x) :
     orthogonalComplementProj D x v = v ↔ v ∈ (D x)ᗮ :=
   orthogonalComplementProj_eq_complementaryProjRight D x ▸ complementaryProjRight_eq_self_iff _ x v
+
 @[simp] theorem orthogonalProj_eq_zero_iff (x : M) (v : TangentSpace I x) :
     orthogonalProj D x v = 0 ↔ v ∈ (D x)ᗮ :=
   orthogonalProj_eq_complementaryProjLeft D x ▸ complementaryProjLeft_eq_zero_iff _ x v
+
 theorem orthogonalProj_idempotent (x : M) :
     (orthogonalProj D x).comp (orthogonalProj D x) = orthogonalProj D x :=
   ContinuousLinearMap.ext fun v ↦ (orthogonalProj_eq_self_iff D x _).mpr (orthogonalProj_mem D x v)
+
 theorem orthogonalComplementProj_idempotent (x : M) :
     (orthogonalComplementProj D x).comp (orthogonalComplementProj D x) =
       orthogonalComplementProj D x :=
   ContinuousLinearMap.ext fun v ↦
     (orthogonalComplementProj_eq_self_iff D x _).mpr (orthogonalComplementProj_mem D x v)
+
 @[simp] theorem orthogonalProj_comp_complement (x : M) :
     (orthogonalProj D x).comp (orthogonalComplementProj D x) = 0 := by
   rw [orthogonalProj_eq_complementaryProjLeft, orthogonalComplementProj_eq_complementaryProjRight]
   exact complementaryProjLeft_comp_right (isCompl_orthogonal_fiber D) x
+
 @[simp] theorem orthogonalComplementProj_comp_left (x : M) :
     (orthogonalComplementProj D x).comp (orthogonalProj D x) = 0 := by
   rw [orthogonalProj_eq_complementaryProjLeft, orthogonalComplementProj_eq_complementaryProjRight]
   exact complementaryProjRight_comp_left (isCompl_orthogonal_fiber D) x
+
 @[simp] theorem ker_orthogonalProj (x : M) : (orthogonalProj D x).ker = (D x)ᗮ :=
   orthogonalProj_eq_complementaryProjLeft D x ▸ ker_complementaryProjLeft _ x
+
 @[simp] theorem range_orthogonalProj (x : M) : (orthogonalProj D x).range = D x :=
   orthogonalProj_eq_complementaryProjLeft D x ▸ range_complementaryProjLeft _ x
+
 @[simp] theorem ker_orthogonalComplementProj (x : M) :
     (orthogonalComplementProj D x).ker = D x :=
   orthogonalComplementProj_eq_complementaryProjRight D x ▸ ker_complementaryProjRight _ x
+
 @[simp] theorem range_orthogonalComplementProj (x : M) :
     (orthogonalComplementProj D x).range = (D x)ᗮ :=
   orthogonalComplementProj_eq_complementaryProjRight D x ▸ range_complementaryProjRight _ x
+
 theorem inner_orthogonalProj (x : M) (u v : TangentSpace I x) :
     inner ℝ (orthogonalProj D x u) v = inner ℝ u (orthogonalProj D x v) := by
   let _ := VectorBundle.finiteDimensional ℝ E (TangentSpace I) x
   let _ := FiniteDimensional.completeSpace ℝ (TangentSpace I x)
   exact Submodule.inner_starProjection_left_eq_right (D x) u v
+
 theorem inner_orthogonalComplementProj (x : M) (u v : TangentSpace I x) :
     inner ℝ (orthogonalComplementProj D x u) v = inner ℝ u (orthogonalComplementProj D x v) := by
   let _ := VectorBundle.finiteDimensional ℝ E (TangentSpace I) x
   let _ := FiniteDimensional.completeSpace ℝ (TangentSpace I x)
   exact Submodule.inner_starProjection_left_eq_right (D x)ᗮ u v
+
 theorem complementaryProjLeft_eq_orthogonalProj_of_eq_orthogonal
     {F : (x : M) → Submodule ℝ (TangentSpace I x)}
     (hCompl : ∀ x, IsCompl (D x) (F x)) {x : M} (hF : F x = (D x)ᗮ) :
@@ -491,6 +529,7 @@ theorem complementaryProjLeft_eq_orthogonalProj_of_eq_orthogonal
   ext v; refine (Submodule.eq_starProjection_of_mem_orthogonal
     (complementaryProjLeft_mem hCompl x v) ?_).symm
   rw [← complementaryProjRight_eq_sub, ← hF]; exact complementaryProjRight_mem hCompl x v
+
 theorem complementaryProjRight_eq_orthogonalComplementProj_of_eq_orthogonal
     {F : (x : M) → Submodule ℝ (TangentSpace I x)}
     (hCompl : ∀ x, IsCompl (D x) (F x)) {x : M} (hF : F x = (D x)ᗮ) :

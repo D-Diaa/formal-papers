@@ -978,7 +978,9 @@ end OrdinaryLocalization
 section WitnessesAndSharpness
 
 local instance instFactPrimeTwoOrd : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 local instance instFactPrimeThreeOrd : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveOrd : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Concrete $1 \times 1$ ordinary specialization witness over $\mathbb{Z}/3\mathbb{Z}$:

@@ -140,6 +140,7 @@ lemma scs_def (u v : List α) :
   cases u <;> cases v <;> rw [scs]
 
 @[simp, grind =] lemma scs_nil_left (v : List α) : scs [] v = v := by unfold scs; rfl
+
 @[simp, grind =] lemma scs_nil_right (u : List α) : scs u [] = u := by cases u <;> (unfold scs; rfl)
 
 @[simp, grind =] lemma scs_cons_cons (a b : α) (u v : List α) :
@@ -311,6 +312,7 @@ lemma concatFamily_def {k : ℕ} (xs : Fin k → List α) :
     concatFamily xs = (List.finRange k).flatMap xs := rfl
 
 @[simp, grind =] theorem concatFamily_zero (xs : Fin 0 → List α) : concatFamily xs = [] := rfl
+
 @[simp, grind =] theorem concatFamily_one (xs : Fin 1 → List α) : concatFamily xs = xs 0 := by
   simp [concatFamily_def, finRange_succ]
 

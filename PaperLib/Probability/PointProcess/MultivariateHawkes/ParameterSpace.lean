@@ -53,12 +53,15 @@ public section
 /-- Entrywise product of two matrix-valued interaction kernels. -/
 def hawkesEntryMul {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) : ι → ι → ℝ → ℝ :=
   fun l k x ↦ h₁ l k x * h₂ l k x
+
 /-- Definitional unfolding of `hawkesEntryMul`. -/
 theorem hawkesEntryMul_def {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) :
     hawkesEntryMul h₁ h₂ = fun l k x ↦ h₁ l k x * h₂ l k x := by rfl
+
 /-- Evaluation of `hawkesEntryMul` at indices `(l, k)` and lag `x`. -/
 @[simp] theorem hawkesEntryMul_apply {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) (l k : ι) (x : ℝ) :
     hawkesEntryMul h₁ h₂ l k x = h₁ l k x * h₂ l k x := by rfl
+
 /-- Commutativity of `hawkesEntryMul`. -/
 theorem hawkesEntryMul_comm {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) :
     hawkesEntryMul h₁ h₂ = hawkesEntryMul h₂ h₁ := by
@@ -68,9 +71,11 @@ theorem hawkesEntryMul_comm {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ)
 /-- Entrywise quotient of two matrix-valued interaction kernels. -/
 noncomputable def hawkesEntryDiv {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) : ι → ι → ℝ → ℝ :=
   fun l k x ↦ h₁ l k x / h₂ l k x
+
 /-- Definitional unfolding of `hawkesEntryDiv`. -/
 theorem hawkesEntryDiv_def {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) :
     hawkesEntryDiv h₁ h₂ = fun l k x ↦ h₁ l k x / h₂ l k x := by rfl
+
 /-- Evaluation of `hawkesEntryDiv` at indices `(l, k)` and lag `x`. -/
 @[simp] theorem hawkesEntryDiv_apply {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) (l k : ι) (x : ℝ) :
     hawkesEntryDiv h₁ h₂ l k x = h₁ l k x / h₂ l k x := by rfl
@@ -78,12 +83,15 @@ theorem hawkesEntryDiv_def {ι : Type*} (h₁ h₂ : ι → ι → ℝ → ℝ) 
 /-- Entrywise post-composition of a matrix-valued interaction kernel with a scalar function. -/
 def hawkesEntryComp {ι : Type*} (φ : ℝ → ℝ) (h : ι → ι → ℝ → ℝ) : ι → ι → ℝ → ℝ :=
   fun l k x ↦ φ (h l k x)
+
 /-- Definitional unfolding of `hawkesEntryComp`. -/
 theorem hawkesEntryComp_def {ι : Type*} (φ : ℝ → ℝ) (h : ι → ι → ℝ → ℝ) :
     hawkesEntryComp φ h = fun l k x ↦ φ (h l k x) := by rfl
+
 /-- Evaluation of `hawkesEntryComp` at indices `(l, k)` and lag `x`. -/
 @[simp] theorem hawkesEntryComp_apply {ι : Type*} (φ : ℝ → ℝ) (h : ι → ι → ℝ → ℝ) (l k : ι)
     (x : ℝ) : hawkesEntryComp φ h l k x = φ (h l k x) := by rfl
+
 /-- Composition law for `hawkesEntryComp`. -/
 theorem hawkesEntryComp_comp {ι : Type*} (φ ψ : ℝ → ℝ) (h : ι → ι → ℝ → ℝ) :
     hawkesEntryComp φ (hawkesEntryComp ψ h) = hawkesEntryComp (φ ∘ ψ) h := by rfl
@@ -93,15 +101,19 @@ theorem hawkesEntryComp_comp {ι : Type*} (φ ψ : ℝ → ℝ) (h : ι → ι �
 /-- Integrated branching matrix of an interaction kernel `h` on `[0, A]`. -/
 noncomputable def hawkesBranchingMatrix {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun l k ↦ ∫ x in Set.Icc 0 A, h l k x
+
 /-- Definitional unfolding of `hawkesBranchingMatrix`. -/
 theorem hawkesBranchingMatrix_def {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) :
     hawkesBranchingMatrix A h = Matrix.of fun l k ↦ ∫ x in Set.Icc 0 A, h l k x := by rfl
+
 /-- Entrywise evaluation of `hawkesBranchingMatrix`. -/
 @[simp] theorem hawkesBranchingMatrix_apply {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) (l k : ι) :
     hawkesBranchingMatrix A h l k = ∫ x in Set.Icc 0 A, h l k x := by rfl
+
 /-- The branching matrix of the zero kernel is the zero matrix. -/
 @[simp] theorem hawkesBranchingMatrix_zero {ι : Type*} (A : ℝ) :
     hawkesBranchingMatrix (ι := ι) A 0 = 0 := by ext l k; simp
+
 /-- Every entry of the branching matrix of a non-negative kernel is non-negative. -/
 theorem hawkesBranchingMatrix_nonneg {ι : Type*} (A : ℝ) {h : ι → ι → ℝ → ℝ}
     (hh : ∀ l k x, 0 ≤ h l k x) (l k : ι) : 0 ≤ hawkesBranchingMatrix A h l k := by
@@ -112,32 +124,39 @@ theorem hawkesBranchingMatrix_nonneg {ι : Type*} (A : ℝ) {h : ι → ι → �
 noncomputable def hawkesPosBranchingMatrix {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) :
     Matrix ι ι ℝ :=
   Matrix.of fun l k ↦ ∫ x in Set.Icc 0 A, max (h l k x) 0
+
 /-- Definitional unfolding of `hawkesPosBranchingMatrix`. -/
 theorem hawkesPosBranchingMatrix_def {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) :
     hawkesPosBranchingMatrix A h =
       Matrix.of fun l k ↦ ∫ x in Set.Icc 0 A, max (h l k x) 0 := by rfl
+
 /-- Entrywise evaluation of `hawkesPosBranchingMatrix`. -/
 @[simp] theorem hawkesPosBranchingMatrix_apply {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) (l k : ι) :
     hawkesPosBranchingMatrix A h l k = ∫ x in Set.Icc 0 A, max (h l k x) 0 := by rfl
+
 /-- The positive-part branching matrix equals the branching matrix of `x ↦ max x 0` composed
 entrywise with `h`. -/
 theorem hawkesPosBranchingMatrix_eq_branchingMatrix_entryComp {ι : Type*} (A : ℝ)
     (h : ι → ι → ℝ → ℝ) :
     hawkesPosBranchingMatrix A h =
       hawkesBranchingMatrix A (hawkesEntryComp (fun x ↦ max x 0) h) := by rfl
+
 /-- The positive-part branching matrix of the zero kernel is the zero matrix. -/
 @[simp] theorem hawkesPosBranchingMatrix_zero {ι : Type*} (A : ℝ) :
     hawkesPosBranchingMatrix (ι := ι) A 0 = 0 := by ext l k; simp
+
 /-- Every entry of `hawkesPosBranchingMatrix` is non-negative. -/
 theorem hawkesPosBranchingMatrix_nonneg {ι : Type*} (A : ℝ) (h : ι → ι → ℝ → ℝ) (l k : ι) :
     0 ≤ hawkesPosBranchingMatrix A h l k := by
   rw [hawkesPosBranchingMatrix_apply]
   exact setIntegral_nonneg measurableSet_Icc fun x _ ↦ le_max_right _ _
+
 /-- For a non-negative kernel, `hawkesPosBranchingMatrix` agrees with `hawkesBranchingMatrix`. -/
 theorem hawkesPosBranchingMatrix_eq_hawkesBranchingMatrix_of_nonneg {ι : Type*} (A : ℝ)
     {h : ι → ι → ℝ → ℝ} (hh : ∀ l k x, 0 ≤ h l k x) :
     hawkesPosBranchingMatrix A h = hawkesBranchingMatrix A h := by
   ext l k; simp [max_eq_left (hh l k _)]
+
 /-- For a non-positive kernel, `hawkesPosBranchingMatrix` vanishes identically. -/
 theorem hawkesPosBranchingMatrix_eq_zero_of_nonpos {ι : Type*} (A : ℝ) {h : ι → ι → ℝ → ℝ}
     (hh : ∀ l k x, h l k x ≤ 0) : hawkesPosBranchingMatrix A h = 0 := by
@@ -207,9 +226,11 @@ theorem realMatrixSpectralRadius_lt_one_of_maxColL1Norm_lt_one {ι : Type*} [Fin
 /-- Set of interaction kernels whose entries are supported in `[0, A]`. -/
 def hawkesSupportSet (A : ℝ) (ι : Type*) : Set (ι → ι → ℝ → ℝ) :=
   {h | ∀ l k, Function.support (h l k) ⊆ Set.Icc 0 A}
+
 /-- Definitional unfolding of `hawkesSupportSet`. -/
 theorem hawkesSupportSet_def (A : ℝ) (ι : Type*) :
     hawkesSupportSet A ι = {h | ∀ l k, Function.support (h l k) ⊆ Set.Icc 0 A} := by rfl
+
 /-- Membership characterization for `hawkesSupportSet`. -/
 theorem mem_hawkesSupportSet {A : ℝ} {ι : Type*} {h : ι → ι → ℝ → ℝ} :
     h ∈ hawkesSupportSet A ι ↔ ∀ l k, Function.support (h l k) ⊆ Set.Icc 0 A := by rfl
@@ -220,12 +241,14 @@ def hawkesLinearKernelSet (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
   {h ∈ hawkesSupportSet A ι |
     (∀ l k, IntegrableOn (h l k) (Set.Icc 0 A)) ∧ (∀ l k x, 0 ≤ h l k x) ∧
       Dynamics.realMatrixSpectralRadius (hawkesBranchingMatrix A h) < 1}
+
 /-- Definitional unfolding of `hawkesLinearKernelSet`. -/
 theorem hawkesLinearKernelSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hawkesLinearKernelSet A ι =
       {h ∈ hawkesSupportSet A ι |
         (∀ l k, IntegrableOn (h l k) (Set.Icc 0 A)) ∧ (∀ l k x, 0 ≤ h l k x) ∧
           Dynamics.realMatrixSpectralRadius (hawkesBranchingMatrix A h) < 1} := by rfl
+
 /-- Membership characterization for `hawkesLinearKernelSet`. -/
 theorem mem_hawkesLinearKernelSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {h : ι → ι → ℝ → ℝ} :
@@ -242,6 +265,7 @@ def hawkesReluKernelSet (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     (∀ l k, AEStronglyMeasurable (h l k) (volume.restrict (Set.Icc 0 A))) ∧
       (∀ l k, IntegrableOn (fun x ↦ max (h l k x) 0) (Set.Icc 0 A)) ∧
       Dynamics.realMatrixSpectralRadius (hawkesPosBranchingMatrix A h) < 1}
+
 /-- Definitional unfolding of `hawkesReluKernelSet`. -/
 theorem hawkesReluKernelSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hawkesReluKernelSet A ι =
@@ -249,6 +273,7 @@ theorem hawkesReluKernelSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq
         (∀ l k, AEStronglyMeasurable (h l k) (volume.restrict (Set.Icc 0 A))) ∧
           (∀ l k, IntegrableOn (fun x ↦ max (h l k x) 0) (Set.Icc 0 A)) ∧
           Dynamics.realMatrixSpectralRadius (hawkesPosBranchingMatrix A h) < 1} := by rfl
+
 /-- Membership characterization for `hawkesReluKernelSet`. -/
 theorem mem_hawkesReluKernelSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {h : ι → ι → ℝ → ℝ} :
@@ -262,9 +287,11 @@ theorem mem_hawkesReluKernelSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq
 def hawkesLinearParamSet (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Set ((ι → ℝ) × (ι → ι → ℝ → ℝ)) :=
   {f | (∀ k, 0 < f.1 k) ∧ f.2 ∈ hawkesLinearKernelSet A ι}
+
 /-- Definitional unfolding of `hawkesLinearParamSet`. -/
 theorem hawkesLinearParamSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hawkesLinearParamSet A ι = {f | (∀ k, 0 < f.1 k) ∧ f.2 ∈ hawkesLinearKernelSet A ι} := by rfl
+
 /-- Membership characterization for `hawkesLinearParamSet`. -/
 theorem mem_hawkesLinearParamSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) × (ι → ι → ℝ → ℝ)} :
@@ -280,12 +307,14 @@ def hawkesReluParamSet (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
   {f | (∀ k, 0 < f.1 k) ∧ f.2 ∈ hawkesReluKernelSet A ι ∧
     ∀ k l, eLpNorm (fun x ↦ max (-(f.2 l k x)) 0) ⊤ (volume.restrict (Set.Icc 0 A)) <
       ENNReal.ofReal (f.1 k)}
+
 /-- Definitional unfolding of `hawkesReluParamSet`. -/
 theorem hawkesReluParamSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hawkesReluParamSet A ι =
       {f | (∀ k, 0 < f.1 k) ∧ f.2 ∈ hawkesReluKernelSet A ι ∧
         ∀ k l, eLpNorm (fun x ↦ max (-(f.2 l k x)) 0) ⊤ (volume.restrict (Set.Icc 0 A)) <
           ENNReal.ofReal (f.1 k)} := by rfl
+
 /-- Membership characterization for `hawkesReluParamSet`. -/
 theorem mem_hawkesReluParamSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) × (ι → ι → ℝ → ℝ)} :
@@ -303,10 +332,12 @@ less than `1`. -/
 def hawkesReluSubcritParamSet (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Set ((ι → ℝ) × (ι → ι → ℝ → ℝ)) :=
   {f ∈ hawkesReluParamSet A ι | ∀ l k, hawkesPosBranchingMatrix A f.2 l k < 1}
+
 /-- Definitional unfolding of `hawkesReluSubcritParamSet`. -/
 theorem hawkesReluSubcritParamSet_def (A : ℝ) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     hawkesReluSubcritParamSet A ι =
       {f ∈ hawkesReluParamSet A ι | ∀ l k, hawkesPosBranchingMatrix A f.2 l k < 1} := by rfl
+
 /-- Membership characterization for `hawkesReluSubcritParamSet`. -/
 theorem mem_hawkesReluSubcritParamSet {A : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) × (ι → ι → ℝ → ℝ)} :
@@ -445,11 +476,13 @@ theorem exists_mem_hawkesReluParamSet_not_mem_linearParamSet {ι : Type*} [Finty
 noncomputable def hawkesParamL1Norm {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : ℝ :=
   (∑ k : ι, |f.1 k|) + ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, |f.2 l k x|
+
 /-- Definitional unfolding of `hawkesParamL1Norm`. -/
 theorem hawkesParamL1Norm_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
     hawkesParamL1Norm A f =
       (∑ k : ι, |f.1 k|) + ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, |f.2 l k x| := by rfl
+
 /-- Non-negativity of `hawkesParamL1Norm`. -/
 theorem hawkesParamL1Norm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : 0 ≤ hawkesParamL1Norm A f := by
@@ -457,6 +490,7 @@ theorem hawkesParamL1Norm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
   exact add_nonneg (Finset.sum_nonneg fun k _ ↦ abs_nonneg _)
     (Finset.sum_nonneg fun l _ ↦ Finset.sum_nonneg fun k _ ↦
       setIntegral_nonneg measurableSet_Icc fun x _ ↦ abs_nonneg _)
+
 /-- The $L^1$ norm of the zero parameter vanishes. -/
 @[simp] theorem hawkesParamL1Norm_zero {ι : Type*} [Fintype ι] (A : ℝ) :
     hawkesParamL1Norm (ι := ι) A 0 = 0 := by simp [hawkesParamL1Norm_def]
@@ -465,11 +499,13 @@ theorem hawkesParamL1Norm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
 noncomputable def hawkesParamL2NormSq {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : ℝ :=
   (∑ k : ι, (f.1 k) ^ 2) + ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, (f.2 l k x) ^ 2
+
 /-- Definitional unfolding of `hawkesParamL2NormSq`. -/
 theorem hawkesParamL2NormSq_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
     hawkesParamL2NormSq A f =
       (∑ k : ι, (f.1 k) ^ 2) + ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, (f.2 l k x) ^ 2 := by rfl
+
 /-- Non-negativity of `hawkesParamL2NormSq`. -/
 theorem hawkesParamL2NormSq_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : 0 ≤ hawkesParamL2NormSq A f := by
@@ -477,6 +513,7 @@ theorem hawkesParamL2NormSq_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
   exact add_nonneg (Finset.sum_nonneg fun k _ ↦ sq_nonneg _)
     (Finset.sum_nonneg fun l _ ↦ Finset.sum_nonneg fun k _ ↦
       setIntegral_nonneg measurableSet_Icc fun x _ ↦ sq_nonneg _)
+
 /-- The squared $L^2$ norm of the zero parameter vanishes. -/
 @[simp] theorem hawkesParamL2NormSq_zero {ι : Type*} [Fintype ι] (A : ℝ) :
     hawkesParamL2NormSq (ι := ι) A 0 = 0 := by simp [hawkesParamL2NormSq_def]
@@ -485,17 +522,21 @@ theorem hawkesParamL2NormSq_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
 noncomputable def hawkesParamL2Norm {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : ℝ :=
   Real.sqrt (hawkesParamL2NormSq A f)
+
 /-- Definitional unfolding of `hawkesParamL2Norm`. -/
 theorem hawkesParamL2Norm_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
     hawkesParamL2Norm A f = Real.sqrt (hawkesParamL2NormSq A f) := by rfl
+
 /-- Non-negativity of `hawkesParamL2Norm`. -/
 theorem hawkesParamL2Norm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : 0 ≤ hawkesParamL2Norm A f := by
   rw [hawkesParamL2Norm_def]; exact Real.sqrt_nonneg _
+
 /-- The $L^2$ norm of the zero parameter vanishes. -/
 @[simp] theorem hawkesParamL2Norm_zero {ι : Type*} [Fintype ι] (A : ℝ) :
     hawkesParamL2Norm (ι := ι) A 0 = 0 := by simp [hawkesParamL2Norm_def]
+
 /-- Squaring `hawkesParamL2Norm` recovers `hawkesParamL2NormSq`. -/
 theorem hawkesParamL2Norm_sq {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
@@ -511,6 +552,7 @@ noncomputable def hawkesParamELinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
       (Finset.univ.sup' h fun l ↦ Finset.univ.sup' h fun k ↦
         eLpNorm (f.2 l k) ⊤ (volume.restrict (Set.Icc 0 A)))
   else 0
+
 /-- Definitional unfolding of `hawkesParamELinfNorm`. -/
 theorem hawkesParamELinfNorm_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
@@ -520,6 +562,7 @@ theorem hawkesParamELinfNorm_def {ι : Type*} [Fintype ι] (A : ℝ)
           (Finset.univ.sup' h fun l ↦ Finset.univ.sup' h fun k ↦
             eLpNorm (f.2 l k) ⊤ (volume.restrict (Set.Icc 0 A)))
       else 0 := by rfl
+
 /-- The extended $L^\infty$ norm of the zero parameter vanishes. -/
 @[simp] theorem hawkesParamELinfNorm_zero {ι : Type*} [Fintype ι] (A : ℝ) :
     hawkesParamELinfNorm (ι := ι) A 0 = 0 := by
@@ -527,6 +570,7 @@ theorem hawkesParamELinfNorm_def {ι : Type*} [Fintype ι] (A : ℝ)
   · exact le_antisymm (max_le (Finset.sup'_le h _ fun k _ ↦ by simp)
       (Finset.sup'_le h _ fun l _ ↦ Finset.sup'_le h _ fun k _ ↦ by simp)) zero_le
   · rfl
+
 /-- Every baseline coordinate's `ENNReal.ofReal |f.1 k|` is bounded above by
 `hawkesParamELinfNorm`. -/
 theorem ofReal_abs_bg_le_hawkesParamELinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
@@ -536,6 +580,7 @@ theorem ofReal_abs_bg_le_hawkesParamELinfNorm {ι : Type*} [Fintype ι] (A : ℝ
   rw [hawkesParamELinfNorm_def]; split_ifs
   exact (Finset.le_sup' (fun j ↦ ENNReal.ofReal |f.1 j|) (Finset.mem_univ k)).trans
     (le_max_left _ _)
+
 /-- Every kernel entry's `eLpNorm ... ⊤` on `[0, A]` is bounded above by
 `hawkesParamELinfNorm`. -/
 theorem eLpNorm_kernel_le_hawkesParamELinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
@@ -547,6 +592,7 @@ theorem eLpNorm_kernel_le_hawkesParamELinfNorm {ι : Type*} [Fintype ι] (A : �
     (Finset.mem_univ k)).trans (Finset.le_sup' (fun i ↦ Finset.univ.sup' h fun j ↦
       eLpNorm (f.2 i j) ⊤ (volume.restrict (Set.Icc 0 A))) (Finset.mem_univ l))).trans
     (le_max_right _ _)
+
 /-- Characterization of upper bounds on `hawkesParamELinfNorm`. -/
 theorem hawkesParamELinfNorm_le_iff {ι : Type*} [Fintype ι] (A : ℝ)
     {f : (ι → ℝ) × (ι → ι → ℝ → ℝ)} {c : ℝ≥0∞} :
@@ -568,6 +614,7 @@ noncomputable def hawkesParamLinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
       (Finset.univ.sup' h fun l ↦ Finset.univ.sup' h fun k ↦
         (eLpNorm (f.2 l k) ⊤ (volume.restrict (Set.Icc 0 A))).toReal)
   else 0
+
 /-- Definitional unfolding of `hawkesParamLinfNorm`. -/
 theorem hawkesParamLinfNorm_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
@@ -577,6 +624,7 @@ theorem hawkesParamLinfNorm_def {ι : Type*} [Fintype ι] (A : ℝ)
           (Finset.univ.sup' h fun l ↦ Finset.univ.sup' h fun k ↦
             (eLpNorm (f.2 l k) ⊤ (volume.restrict (Set.Icc 0 A))).toReal)
       else 0 := by rfl
+
 /-- Non-negativity of `hawkesParamLinfNorm`. -/
 theorem hawkesParamLinfNorm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : 0 ≤ hawkesParamLinfNorm A f := by
@@ -585,6 +633,7 @@ theorem hawkesParamLinfNorm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
     exact le_trans (abs_nonneg (f.1 k))
       ((Finset.le_sup' (fun j ↦ |f.1 j|) hk).trans (le_max_left _ _))
   · exact le_rfl
+
 /-- The $L^\infty$ norm of the zero parameter vanishes. -/
 @[simp] theorem hawkesParamLinfNorm_zero {ι : Type*} [Fintype ι] (A : ℝ) :
     hawkesParamLinfNorm (ι := ι) A 0 = 0 := by
@@ -596,6 +645,7 @@ theorem hawkesParamLinfNorm_nonneg {ι : Type*} [Fintype ι] (A : ℝ)
       ((Finset.le_sup' (fun j ↦ |((0 : (ι → ℝ) × (ι → ι → ℝ → ℝ)).1 j)|) hk).trans
         (le_max_left _ _))
   · rfl
+
 private lemma sup'_toReal_eq {β : Type*} (s : Finset β) (h : s.Nonempty)
     (g : β → ℝ≥0∞) (hg : ∀ b ∈ s, g b ≠ ∞) :
     (s.sup' h g).toReal = s.sup' h (fun b ↦ (g b).toReal) := by
@@ -669,12 +719,14 @@ theorem hawkesParamLinfNorm_eq_toReal_hawkesParamELinfNorm {ι : Type*} [Fintype
     · exact Finset.sup'_congr h rfl fun l _ ↦
         (sup'_toReal_eq _ h _ fun k _ ↦ hfin l k).symm
   · simp
+
 /-- Every baseline coordinate's absolute value is bounded above by `hawkesParamLinfNorm`. -/
 theorem abs_bg_le_hawkesParamLinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
     (f : (ι → ℝ) × (ι → ι → ℝ → ℝ)) (k : ι) : |f.1 k| ≤ hawkesParamLinfNorm A f := by
   have h : (Finset.univ : Finset ι).Nonempty := ⟨k, Finset.mem_univ k⟩
   rw [hawkesParamLinfNorm_def]; split_ifs
   exact (Finset.le_sup' (fun j ↦ |f.1 j|) (Finset.mem_univ k)).trans (le_max_left _ _)
+
 /-- Every kernel entry's essential supremum on `[0, A]` is bounded above by
 `hawkesParamLinfNorm`. -/
 theorem eLpNorm_kernel_toReal_le_hawkesParamLinfNorm {ι : Type*} [Fintype ι] (A : ℝ)
@@ -686,6 +738,7 @@ theorem eLpNorm_kernel_toReal_le_hawkesParamLinfNorm {ι : Type*} [Fintype ι] (
     (Finset.mem_univ k)).trans (Finset.le_sup' (fun i ↦ Finset.univ.sup' h fun j ↦
       (eLpNorm (f.2 i j) ⊤ (volume.restrict (Set.Icc 0 A))).toReal) (Finset.mem_univ l))).trans
     (le_max_right _ _)
+
 /-- Characterization of upper bounds on `hawkesParamLinfNorm` for essentially bounded kernels
 and non-negative thresholds. -/
 theorem hawkesParamLinfNorm_le_iff {ι : Type*} [Fintype ι] (A : ℝ)
@@ -730,16 +783,19 @@ noncomputable def hawkesWeightedL2NormSq {ι : Type*} [Fintype ι] (A : ℝ)
     (f0 v : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : ℝ :=
   (∑ k : ι, (v.1 k) ^ 2) +
     ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, (v.2 l k x) ^ 2 / (f0.1 k + f0.2 l k x)
+
 /-- Definitional unfolding of `hawkesWeightedL2NormSq`. -/
 theorem hawkesWeightedL2NormSq_def {ι : Type*} [Fintype ι] (A : ℝ)
     (f0 v : (ι → ℝ) × (ι → ι → ℝ → ℝ)) :
     hawkesWeightedL2NormSq A f0 v =
       (∑ k : ι, (v.1 k) ^ 2) +
         ∑ l : ι, ∑ k : ι, ∫ x in Set.Icc 0 A, (v.2 l k x) ^ 2 / (f0.1 k + f0.2 l k x) := by rfl
+
 /-- The squared weighted $L^2$ norm of the zero perturbation vanishes. -/
 @[simp] theorem hawkesWeightedL2NormSq_zero_right {ι : Type*} [Fintype ι] (A : ℝ)
     (f0 : (ι → ℝ) × (ι → ι → ℝ → ℝ)) : hawkesWeightedL2NormSq A f0 0 = 0 := by
   simp [hawkesWeightedL2NormSq_def]
+
 /-- Non-negativity of `hawkesWeightedL2NormSq` when the weight denominator `f0.1 k + f0.2 l k x`
 is non-negative on `[0, A]`. -/
 theorem hawkesWeightedL2NormSq_nonneg {ι : Type*} [Fintype ι] (A : ℝ)

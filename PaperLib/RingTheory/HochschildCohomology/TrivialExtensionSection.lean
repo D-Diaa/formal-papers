@@ -340,13 +340,16 @@ def cochainSection (n : ℕ) :
 
 @[simp] theorem cochainSection_zero (α : HochschildCochain R Λ 0) : cochainSection R Λ 0 α =
     HochschildCochain.constOfIsEmpty R (TrivialExtension R Λ) (TrivSqZeroExt.inl (α 0)) := by rfl
+
 @[simp] theorem cochainSection_succ_fst {m : ℕ} (α : HochschildCochain R Λ (m + 1))
     (u : Fin (m + 1) → TrivialExtension R Λ) :
     (cochainSection R Λ (m + 1) α u).fst = α fun i ↦ (u i).fst := by rfl
+
 @[simp] theorem cochainSection_succ_snd {m : ℕ} (α : HochschildCochain R Λ (m + 1))
     (u : Fin (m + 1) → TrivialExtension R Λ) (x : Λ) : (cochainSection R Λ (m + 1) α u).snd x =
       ∑ k : Fin (m + 1), ((-1 : ℤ) ^ ((m + 1) * ((k : ℕ) + 1))) •
         (u k).snd (α (rotInsert k x fun i ↦ (u i).fst)) := by rfl
+
 @[simp] theorem cochainSection_inl (n : ℕ) (α : HochschildCochain R Λ n) (a : Fin n → Λ) :
     cochainSection R Λ n α (fun i ↦ TrivSqZeroExt.inl (a i)) = TrivSqZeroExt.inl (α a) := by
   cases n with

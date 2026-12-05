@@ -93,9 +93,11 @@ inductive PatternEntry
 /-- A `.zero` pattern entry permits only `0`. -/
 @[simp] theorem PatternEntry.permits_zero (x : ℝ) : PatternEntry.zero.Permits x ↔ x = 0 :=
   Iff.rfl
+
 /-- A `.star` pattern entry permits any nonzero real scalar. -/
 @[simp] theorem PatternEntry.permits_star (x : ℝ) : PatternEntry.star.Permits x ↔ x ≠ 0 :=
   Iff.rfl
+
 /-- A `.qmark` pattern entry permits every real scalar. -/
 @[simp] theorem PatternEntry.permits_qmark (x : ℝ) : PatternEntry.qmark.Permits x ↔ True :=
   Iff.rfl
@@ -109,9 +111,11 @@ theorem PatternEntry.exists_permits (p : PatternEntry) : ∃ x : ℝ, p.Permits 
 
 /-- The all-zero pattern matrix of size `α × β`. -/
 def zeroPatternMatrix (α β : Type*) : Matrix α β PatternEntry := _root_.Matrix.of fun _ _ ↦ .zero
+
 /-- Definitional unfolding of `PaperLib.Matrix.zeroPatternMatrix`. -/
 theorem zeroPatternMatrix_def (α β : Type*) :
     zeroPatternMatrix α β = _root_.Matrix.of fun _ _ ↦ .zero := by rfl
+
 /-- Entrywise evaluation of `PaperLib.Matrix.zeroPatternMatrix`. -/
 @[simp] theorem zeroPatternMatrix_apply (α β : Type*) (i : α) (j : β) :
     zeroPatternMatrix α β i j = .zero := by rfl
@@ -119,9 +123,11 @@ theorem zeroPatternMatrix_def (α β : Type*) :
 /-- The pattern class `𝒫(𝒜)` of all real matrices conforming entrywise to `𝒜`. -/
 def patternClass {α β : Type*} (𝒜 : Matrix α β PatternEntry) : Set (Matrix α β ℝ) :=
   {A | ∀ i j, (𝒜 i j).Permits (A i j)}
+
 /-- Definitional unfolding of `PaperLib.Matrix.patternClass`. -/
 theorem patternClass_def {α β : Type*} (𝒜 : Matrix α β PatternEntry) :
     patternClass 𝒜 = {A | ∀ i j, (𝒜 i j).Permits (A i j)} := by rfl
+
 /-- Membership characterization for `PaperLib.Matrix.patternClass`. -/
 theorem mem_patternClass_iff {α β : Type*}
     {𝒜 : Matrix α β PatternEntry} {A : Matrix α β ℝ} :
@@ -138,10 +144,12 @@ the cardinality of its row index type. -/
 def HasPatternFullRowRank {α β : Type*} [Fintype α] [Fintype β]
     (𝒜 : Matrix α β PatternEntry) : Prop :=
   ∀ A ∈ patternClass 𝒜, A.rank = Fintype.card α
+
 /-- Definitional unfolding of `PaperLib.Matrix.HasPatternFullRowRank`. -/
 theorem hasPatternFullRowRank_def {α β : Type*} [Fintype α] [Fintype β]
     (𝒜 : Matrix α β PatternEntry) :
     HasPatternFullRowRank 𝒜 = (∀ A ∈ patternClass 𝒜, A.rank = Fintype.card α) := by rfl
+
 /-- Realization characterization of `PaperLib.Matrix.HasPatternFullRowRank`. -/
 theorem hasPatternFullRowRank_iff {α β : Type*} [Fintype α] [Fintype β]
     {𝒜 : Matrix α β PatternEntry} :
@@ -215,8 +223,10 @@ namespace PatternDigraph
 
 /-- Combined directed graph `E = E* ∪ E?` of a pattern digraph. -/
 def allEdges {V : Type*} (G : PatternDigraph V) : Digraph V := G.strong ⊔ G.weak
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.allEdges`. -/
 theorem allEdges_def {V : Type*} (G : PatternDigraph V) : G.allEdges = G.strong ⊔ G.weak := by rfl
+
 /-- Adjacency characterization for `PaperLib.Digraph.PatternDigraph.allEdges`. -/
 @[simp] theorem allEdges_adj {V : Type*} (G : PatternDigraph V) (u v : V) :
     G.allEdges.Adj u v ↔ G.strong.Adj u v ∨ G.weak.Adj u v := Iff.rfl
@@ -226,10 +236,12 @@ theorem allEdges_def {V : Type*} (G : PatternDigraph V) : G.allEdges = G.strong 
 outside `B`. -/
 def Forces {V : Type*} (G : PatternDigraph V) (B : Set V) (v u : V) : Prop :=
   u ∉ B ∧ G.strong.Adj v u ∧ ∀ w, G.allEdges.Adj v w → w ∉ B → w = u
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.Forces`. -/
 theorem forces_def {V : Type*} (G : PatternDigraph V) (B : Set V) (v u : V) :
     G.Forces B v u = (u ∉ B ∧ G.strong.Adj v u ∧ ∀ w, G.allEdges.Adj v w → w ∉ B → w = u) := by
   rfl
+
 /-- Characterization of the forcing relation `PaperLib.Digraph.PatternDigraph.Forces`. -/
 theorem forces_iff {V : Type*} {G : PatternDigraph V} {B : Set V} {v u : V} :
     G.Forces B v u ↔ u ∉ B ∧ G.strong.Adj v u ∧ ∀ w, G.allEdges.Adj v w → w ∉ B → w = u :=
@@ -238,12 +250,15 @@ theorem forces_iff {V : Type*} {G : PatternDigraph V} {B : Set V} {v u : V} :
 /-- One parallel step of the zero-forcing coloring process on `G`. -/
 def colorStep {V : Type*} (G : PatternDigraph V) (B : Set V) : Set V :=
   B ∪ {u | ∃ v, G.Forces B v u}
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.colorStep`. -/
 theorem colorStep_def {V : Type*} (G : PatternDigraph V) (B : Set V) :
     G.colorStep B = B ∪ {u | ∃ v, G.Forces B v u} := by rfl
+
 /-- Membership characterization for `PaperLib.Digraph.PatternDigraph.colorStep`. -/
 theorem mem_colorStep_iff {V : Type*} {G : PatternDigraph V} {B : Set V} {u : V} :
     u ∈ G.colorStep B ↔ u ∈ B ∨ ∃ v, G.Forces B v u := Iff.rfl
+
 /-- Every set is contained in its image under one zero-forcing step. -/
 theorem subset_colorStep {V : Type*} (G : PatternDigraph V) (B : Set V) :
     B ⊆ G.colorStep B := Set.subset_union_left
@@ -260,9 +275,11 @@ theorem colorStep_mono {V : Type*} (G : PatternDigraph V) : Monotone G.colorStep
 /-- The derived set `𝒟(Z)` obtained by iterating `colorStep` over all `k : ℕ`. -/
 def derivedSet {V : Type*} (G : PatternDigraph V) (Z : Set V) : Set V :=
   ⋃ k : ℕ, G.colorStep^[k] Z
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.derivedSet`. -/
 theorem derivedSet_def {V : Type*} (G : PatternDigraph V) (Z : Set V) :
     G.derivedSet Z = ⋃ k : ℕ, G.colorStep^[k] Z := by rfl
+
 /-- The initial set `Z` is contained in its derived set `G.derivedSet Z`. -/
 theorem subset_derivedSet {V : Type*} (G : PatternDigraph V) (Z : Set V) :
     Z ⊆ G.derivedSet Z := Set.subset_iUnion_of_subset 0 (by simp)
@@ -358,15 +375,19 @@ theorem derivedSet_subset_of_closed {V : Type*} {G : PatternDigraph V} {Z S : Se
 /-- A subset `Z ⊆ V` is a zero forcing set of `G` if and only if `G.derivedSet Z = Set.univ`. -/
 def IsZeroForcingSet {V : Type*} (G : PatternDigraph V) (Z : Set V) : Prop :=
   G.derivedSet Z = Set.univ
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.IsZeroForcingSet`. -/
 theorem isZeroForcingSet_def {V : Type*} (G : PatternDigraph V) (Z : Set V) :
     G.IsZeroForcingSet Z = (G.derivedSet Z = Set.univ) := by rfl
+
 /-- Characterization of `PaperLib.Digraph.PatternDigraph.IsZeroForcingSet`. -/
 @[simp] theorem isZeroForcingSet_iff {V : Type*} {G : PatternDigraph V} {Z : Set V} :
     G.IsZeroForcingSet Z ↔ G.derivedSet Z = Set.univ := Iff.rfl
+
 /-- `Set.univ` is always a zero forcing set. -/
 theorem isZeroForcingSet_univ {V : Type*} (G : PatternDigraph V) :
     G.IsZeroForcingSet Set.univ := Set.eq_univ_of_univ_subset (G.subset_derivedSet Set.univ)
+
 /-- Supersets of zero forcing sets are zero forcing sets. -/
 theorem IsZeroForcingSet.mono {V : Type*} {G : PatternDigraph V} {Z₁ Z₂ : Set V}
     (hsub : Z₁ ⊆ Z₂) (h1 : G.IsZeroForcingSet Z₁) : G.IsZeroForcingSet Z₂ := by
@@ -379,6 +400,7 @@ noncomputable def zeroForcingNumber {I : Type*} (G : PatternDigraph I) (V : I �
     [∀ i, Fintype (V i)] : ℕ :=
   sInf {k : ℕ | ∃ Z : Finset I, G.IsZeroForcingSet (Z : Set I) ∧
     (∑ i ∈ Z, Fintype.card (V i)) = k}
+
 /-- Definitional unfolding of `PaperLib.Digraph.PatternDigraph.zeroForcingNumber`. -/
 theorem zeroForcingNumber_def {I : Type*} (G : PatternDigraph I) (V : I → Type*)
     [∀ i, Fintype (V i)] :
@@ -445,9 +467,11 @@ def patternGraph {V : Type*} (𝒜 : Matrix V V PatternEntry) :
 /-- Strong adjacency characterization for `PaperLib.Matrix.patternGraph`. -/
 @[simp] theorem patternGraph_strong_adj {V : Type*} (𝒜 : Matrix V V PatternEntry) (j i : V) :
     (patternGraph 𝒜).strong.Adj j i ↔ 𝒜 i j = .star := Iff.rfl
+
 /-- Weak adjacency characterization for `PaperLib.Matrix.patternGraph`. -/
 @[simp] theorem patternGraph_weak_adj {V : Type*} (𝒜 : Matrix V V PatternEntry) (j i : V) :
     (patternGraph 𝒜).weak.Adj j i ↔ 𝒜 i j = .qmark := Iff.rfl
+
 /-- Combined adjacency characterization for `PaperLib.Matrix.patternGraph`. -/
 theorem patternGraph_allEdges_adj {V : Type*} (𝒜 : Matrix V V PatternEntry) (j i : V) :
     (patternGraph 𝒜).allEdges.Adj j i ↔ 𝒜 i j ≠ .zero := by
@@ -476,28 +500,34 @@ def bipartitePatternGraph {α β : Type*} (𝒜 : Matrix α β PatternEntry) :
 @[simp] theorem bipartitePatternGraph_strong_inr_inl {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (c : β) (r : α) :
     (bipartitePatternGraph 𝒜).strong.Adj (Sum.inr c) (Sum.inl r) ↔ 𝒜 r c = .star := Iff.rfl
+
 /-- Weak arc characterization from `Sum.inr c` to `Sum.inl r` in `bipartitePatternGraph`. -/
 @[simp] theorem bipartitePatternGraph_weak_inr_inl {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (c : β) (r : α) :
     (bipartitePatternGraph 𝒜).weak.Adj (Sum.inr c) (Sum.inl r) ↔ 𝒜 r c = .qmark := Iff.rfl
+
 /-- Combined arc characterization from `Sum.inr c` to `Sum.inl r` in `bipartitePatternGraph`. -/
 theorem bipartitePatternGraph_allEdges_inr_inl {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (c : β) (r : α) :
     (bipartitePatternGraph 𝒜).allEdges.Adj (Sum.inr c) (Sum.inl r) ↔ 𝒜 r c ≠ .zero := by
   cases h : 𝒜 r c <;> simp [PaperLib.Digraph.PatternDigraph.allEdges_adj, h]
+
 /-- Row vertices have no outgoing strong arcs in `PaperLib.Matrix.bipartitePatternGraph`. -/
 @[simp] theorem bipartitePatternGraph_strong_inl {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (r : α) (v : α ⊕ β) :
     ¬ (bipartitePatternGraph 𝒜).strong.Adj (Sum.inl r) v := by cases v <;> exact id
+
 /-- Column vertices have no strong arcs between them in `PaperLib.Matrix.bipartitePatternGraph`.
 -/
 @[simp] theorem bipartitePatternGraph_strong_inr_inr {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (c₁ c₂ : β) :
     ¬ (bipartitePatternGraph 𝒜).strong.Adj (Sum.inr c₁) (Sum.inr c₂) := id
+
 /-- Row vertices have no outgoing weak arcs in `PaperLib.Matrix.bipartitePatternGraph`. -/
 @[simp] theorem bipartitePatternGraph_weak_inl {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (r : α) (v : α ⊕ β) :
     ¬ (bipartitePatternGraph 𝒜).weak.Adj (Sum.inl r) v := by cases v <;> exact id
+
 /-- Column vertices have no weak arcs between them in `PaperLib.Matrix.bipartitePatternGraph`. -/
 @[simp] theorem bipartitePatternGraph_weak_inr_inr {α β : Type*}
     (𝒜 : Matrix α β PatternEntry) (c₁ c₂ : β) :
@@ -530,35 +560,42 @@ def pairBipartiteGraph {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (c : β) (r : α) :
     (pairBipartiteGraph 𝒜_ij 𝒜_ji).strong.Adj (Sum.inr c) (Sum.inl r) ↔ 𝒜_ij r c = .star :=
   Iff.rfl
+
 /-- Weak arc characterization from `Sum.inr c` to `Sum.inl r` in `pairBipartiteGraph`. -/
 @[simp] theorem pairBipartiteGraph_weak_inr_inl {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (c : β) (r : α) :
     (pairBipartiteGraph 𝒜_ij 𝒜_ji).weak.Adj (Sum.inr c) (Sum.inl r) ↔ 𝒜_ij r c = .qmark :=
   Iff.rfl
+
 /-- Strong arc characterization from `Sum.inl r` to `Sum.inr c` in `pairBipartiteGraph`. -/
 @[simp] theorem pairBipartiteGraph_strong_inl_inr {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (r : α) (c : β) :
     (pairBipartiteGraph 𝒜_ij 𝒜_ji).strong.Adj (Sum.inl r) (Sum.inr c) ↔ 𝒜_ji c r = .star :=
   Iff.rfl
+
 /-- Weak arc characterization from `Sum.inl r` to `Sum.inr c` in `pairBipartiteGraph`. -/
 @[simp] theorem pairBipartiteGraph_weak_inl_inr {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (r : α) (c : β) :
     (pairBipartiteGraph 𝒜_ij 𝒜_ji).weak.Adj (Sum.inl r) (Sum.inr c) ↔ 𝒜_ji c r = .qmark :=
   Iff.rfl
+
 /-- Left-part vertices have no strong arcs between them in `PaperLib.Matrix.pairBipartiteGraph`.
 -/
 @[simp] theorem pairBipartiteGraph_strong_inl_inl {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (r₁ r₂ : α) :
     ¬ (pairBipartiteGraph 𝒜_ij 𝒜_ji).strong.Adj (Sum.inl r₁) (Sum.inl r₂) := id
+
 /-- Right-part vertices have no strong arcs between them in `PaperLib.Matrix.pairBipartiteGraph`.
 -/
 @[simp] theorem pairBipartiteGraph_strong_inr_inr {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (c₁ c₂ : β) :
     ¬ (pairBipartiteGraph 𝒜_ij 𝒜_ji).strong.Adj (Sum.inr c₁) (Sum.inr c₂) := id
+
 /-- Left-part vertices have no weak arcs between them in `PaperLib.Matrix.pairBipartiteGraph`. -/
 @[simp] theorem pairBipartiteGraph_weak_inl_inl {α β : Type*}
     (𝒜_ij : Matrix α β PatternEntry) (𝒜_ji : Matrix β α PatternEntry) (r₁ r₂ : α) :
     ¬ (pairBipartiteGraph 𝒜_ij 𝒜_ji).weak.Adj (Sum.inl r₁) (Sum.inl r₂) := id
+
 /-- Right-part vertices have no weak arcs between them in `PaperLib.Matrix.pairBipartiteGraph`.
 -/
 @[simp] theorem pairBipartiteGraph_weak_inr_inr {α β : Type*}
@@ -646,10 +683,12 @@ def loopFreePatternGraph {I : Type*} (𝒜 : Matrix I I PatternEntry) :
 @[simp] theorem loopFreePatternGraph_strong_adj {I : Type*}
     (𝒜 : Matrix I I PatternEntry) (j i : I) :
     (loopFreePatternGraph 𝒜).strong.Adj j i ↔ i ≠ j ∧ 𝒜 i j = .star := Iff.rfl
+
 /-- Weak adjacency characterization for `PaperLib.Matrix.loopFreePatternGraph`. -/
 @[simp] theorem loopFreePatternGraph_weak_adj {I : Type*}
     (𝒜 : Matrix I I PatternEntry) (j i : I) :
     (loopFreePatternGraph 𝒜).weak.Adj j i ↔ i ≠ j ∧ 𝒜 i j = .qmark := Iff.rfl
+
 /-- Combined adjacency characterization for `PaperLib.Matrix.loopFreePatternGraph`. -/
 theorem loopFreePatternGraph_allEdges_adj {I : Type*}
     (𝒜 : Matrix I I PatternEntry) (j i : I) :
@@ -667,9 +706,11 @@ namespace PaperLib.Digraph
 def toPatternMatrix {V : Type*} (D : Digraph V) [DecidableRel D.Adj] :
     Matrix V V PaperLib.Matrix.PatternEntry :=
   _root_.Matrix.of fun i j ↦ if D.Adj j i then .star else .zero
+
 /-- Definitional unfolding of `PaperLib.Digraph.toPatternMatrix`. -/
 theorem toPatternMatrix_def {V : Type*} (D : Digraph V) [DecidableRel D.Adj] :
     toPatternMatrix D = _root_.Matrix.of fun i j ↦ if D.Adj j i then .star else .zero := by rfl
+
 /-- Entrywise evaluation of `PaperLib.Digraph.toPatternMatrix`. -/
 @[simp] theorem toPatternMatrix_apply {V : Type*} (D : Digraph V) [DecidableRel D.Adj]
     (i j : V) : toPatternMatrix D i j = if D.Adj j i then .star else .zero := by rfl

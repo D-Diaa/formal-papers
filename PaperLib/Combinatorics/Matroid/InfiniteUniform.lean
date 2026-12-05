@@ -56,32 +56,43 @@ class Cofinitary (M : Matroid α) : Prop where
 
 /-- The dual of a cofinitary matroid is finitary. -/
 instance instFinitaryDualOfCofinitary [Cofinitary M] : M✶.Finitary := Cofinitary.dual_finitary
+
 /-- The dual of a finitary matroid is cofinitary. -/
 instance instCofinitaryDualOfFinitary [M.Finitary] : M✶.Cofinitary :=
   ⟨by simpa only [dual_dual] using ‹M.Finitary›⟩
+
 /-- `M✶` is cofinitary if and only if `M` is finitary. -/
 @[simp] theorem dual_cofinitary_iff : M✶.Cofinitary ↔ M.Finitary := by
   rw [cofinitary_iff, dual_dual]
+
 /-- `M✶` is finitary if and only if `M` is cofinitary. -/
 @[simp] theorem dual_finitary_iff : M✶.Finitary ↔ M.Cofinitary := (cofinitary_iff M).symm
+
 /-- Every finite matroid is cofinitary. -/
 instance instCofinitaryOfFinite [M.Finite] : M.Cofinitary := ⟨inferInstance⟩
+
 /-- The free matroid `freeOn E` on any set `E` is cofinitary. -/
 instance instCofinitaryFreeOn (E : Set α) : (freeOn E).Cofinitary :=
   ⟨by rw [freeOn_dual_eq]; infer_instance⟩
+
 /-- The loopy matroid `loopyOn E` on any set `E` is cofinitary. -/
 instance instCofinitaryLoopyOn (E : Set α) : (loopyOn E).Cofinitary :=
   ⟨by rw [loopyOn_dual_eq]; infer_instance⟩
+
 /-- The empty matroid `emptyOn α` is cofinitary. -/
 instance instCofinitaryEmptyOn (α : Type*) : (emptyOn α).Cofinitary := inferInstance
+
 /-- Deleting any set `D` from a cofinitary matroid preserves cofinitariness. -/
 instance instCofinitaryDelete [M.Cofinitary] (D : Set α) : (M ＼ D).Cofinitary :=
   ⟨by rw [dual_delete]; infer_instance⟩
+
 /-- Contracting any set `C` in a cofinitary matroid preserves cofinitariness. -/
 instance instCofinitaryContract [M.Cofinitary] (C : Set α) : (M ／ C).Cofinitary :=
   ⟨by rw [dual_contract]; infer_instance⟩
+
 /-- Every natural-rank uniform matroid `unifOn E k` is finitary (via `RankFinite`). -/
 theorem unifOn_finitary (E : Set α) (k : ℕ) : (unifOn E k).Finitary := inferInstance
+
 /-- Every dual natural-rank uniform matroid `(unifOn E k)✶` is cofinitary. -/
 theorem unifOn_dual_cofinitary (E : Set α) (k : ℕ) : ((unifOn E k)✶).Cofinitary := inferInstance
 
@@ -96,11 +107,13 @@ variable {α β : Type*} {M N U : Matroid α} {V : Matroid β}
 `insert f (I \ {e})` is independent whenever `U.Indep I`, `e ∈ I`, and `f ∈ U.E \ I`. -/
 def IsUniform (U : Matroid α) : Prop :=
   ∀ ⦃I : Set α⦄ ⦃e f : α⦄, U.Indep I → e ∈ I → f ∈ U.E \ I → U.Indep (insert f (I \ {e}))
+
 /-- Unfolded definition of `Matroid.IsUniform`. -/
 lemma isUniform_def {U : Matroid α} :
     U.IsUniform ↔
       ∀ ⦃I : Set α⦄ ⦃e f : α⦄, U.Indep I → e ∈ I → f ∈ U.E \ I → U.Indep (insert f (I \ {e})) :=
   Iff.rfl
+
 /-- Single-element exchange independence in a Bowler–Geschke uniform matroid. -/
 theorem IsUniform.exchange_indep (hU : U.IsUniform) {I : Set α} {e f : α}
     (hI : U.Indep I) (he : e ∈ I) (hf : f ∈ U.E \ I) : U.Indep (insert f (I \ {e})) :=
@@ -166,9 +179,11 @@ theorem isUniform_iff_indep_or_spanning {U : Matroid α} :
 /-- Every subset of the ground set of a uniform matroid is either independent or spanning. -/
 theorem IsUniform.indep_or_spanning (hU : U.IsUniform) {F : Set α} (hF : F ⊆ U.E) :
     U.Indep F ∨ U.Spanning F := isUniform_iff_indep_or_spanning.mp hU hF
+
 /-- Every dependent set of a uniform matroid is spanning. -/
 theorem IsUniform.spanning_of_dep (hU : U.IsUniform) {D : Set α} (hD : U.Dep D) : U.Spanning D :=
   (hU.indep_or_spanning hD.subset_ground).resolve_left hD.not_indep
+
 /-- The class of general uniform matroids is closed under Whitney duality. -/
 theorem IsUniform.dual (hU : U.IsUniform) : U✶.IsUniform := by
   refine isUniform_iff_indep_or_spanning.mpr fun F hF ↦ ?_
@@ -177,21 +192,26 @@ theorem IsUniform.dual (hU : U.IsUniform) : U✶.IsUniform := by
   · refine Or.inr ?_
     rw [spanning_iff_compl_coindep hF, coindep_def, dual_dual, dual_ground]; exact hind
   · exact Or.inl ((coindep_iff_compl_spanning hFE).mpr hspan)
+
 /-- `U✶` is uniform if and only if `U` is uniform. -/
 @[simp] theorem dual_isUniform_iff : U✶.IsUniform ↔ U.IsUniform :=
   ⟨fun h ↦ by simpa only [dual_dual] using h.dual, IsUniform.dual⟩
+
 /-- Deleting any set `D` from a uniform matroid yields a uniform matroid. -/
 theorem IsUniform.delete (hU : U.IsUniform) (D : Set α) : (U ＼ D).IsUniform := by
   intro I e f hI he hf; rw [delete_indep_iff] at hI ⊢; rw [delete_ground] at hf
   exact ⟨hU hI.1 he ⟨hf.1.1, hf.2⟩,
     disjoint_insert_left.mpr ⟨hf.1.2, hI.2.mono_left sdiff_subset⟩⟩
+
 /-- Contracting any set `C` in a uniform matroid yields a uniform matroid. -/
 theorem IsUniform.contract (hU : U.IsUniform) (C : Set α) : (U ／ C).IsUniform := by
   rw [← dual_delete_dual]; exact (hU.dual.delete C).dual
+
 /-- Restricting a uniform matroid `U` to `R ⊆ U.E` yields a uniform matroid. -/
 theorem IsUniform.restrict (hU : U.IsUniform) {R : Set α} (hR : R ⊆ U.E) : (U ↾ R).IsUniform := by
   have hdel : U ＼ (U.E \ R) = U ↾ R := by rw [delete_eq_restrict, sdiff_sdiff_cancel_left hR]
   exact hdel ▸ hU.delete (U.E \ R)
+
 /-- Every minor of a uniform matroid is uniform. -/
 theorem IsUniform.of_isMinor {N U : Matroid α} (hU : U.IsUniform) (hNU : N ≤m U) : N.IsUniform := by
   obtain ⟨C, D, rfl⟩ := hNU; exact (hU.contract C).delete D
@@ -207,12 +227,15 @@ private lemma Iso.isUniform_of_iso (e : U.Iso V) (hU : U.IsUniform) : V.IsUnifor
 /-- Bundled matroid isomorphisms preserve uniformity. -/
 theorem Iso.isUniform_iff (e : U.Iso V) : U.IsUniform ↔ V.IsUniform :=
   ⟨e.isUniform_of_iso, e.symm.isUniform_of_iso⟩
+
 /-- Isomorphic matroids are simultaneously uniform or non-uniform. -/
 theorem IsIso.isUniform_iff (h : U.IsIso V) : U.IsUniform ↔ V.IsUniform :=
   let ⟨e⟩ := h; e.isUniform_iff
+
 /-- Transporting a matroid along an equivalence `f : α ≃ β` preserves uniformity. -/
 @[simp] theorem mapEquiv_isUniform_iff (f : α ≃ β) : (U.mapEquiv f).IsUniform ↔ U.IsUniform :=
   (Iso.ofEquiv (M := U) (f := f) rfl).isUniform_iff.symm
+
 /-- Every natural-rank uniform matroid `unifOn E k` is uniform in the Bowler–Geschke sense. -/
 @[simp] theorem isUniform_unifOn (E : Set α) (k : ℕ) : (unifOn E k).IsUniform := by
   intro I e f hI he hf; rw [unifOn_indep_iff] at hI ⊢; rw [unifOn_ground] at hf
@@ -220,16 +243,20 @@ theorem IsIso.isUniform_iff (h : U.IsIso V) : U.IsUniform ↔ V.IsUniform :=
   rw [encard_insert_of_notMem (fun (h : f ∈ I \ {e}) ↦ hf.2 h.1),
     encard_sdiff_singleton_add_one he]
   exact hI.2
+
 /-- Every canonical uniform matroid `unif k n` on `Fin n` is uniform. -/
 @[simp] theorem isUniform_unif (k n : ℕ) : (unif k n).IsUniform := by
   rw [unif_def]; exact isUniform_unifOn univ k
+
 /-- Every free matroid `freeOn E` is uniform. -/
 @[simp] theorem isUniform_freeOn (E : Set α) : (freeOn E).IsUniform := by
   intro I _ f hI _ hf; rw [freeOn_indep_iff] at hI ⊢
   exact insert_subset hf.1 (sdiff_subset.trans hI)
+
 /-- Every loopy matroid `loopyOn E` is uniform. -/
 @[simp] theorem isUniform_loopyOn (E : Set α) : (loopyOn E).IsUniform := by
   rw [← freeOn_dual_eq, dual_isUniform_iff]; exact isUniform_freeOn E
+
 /-- The empty matroid `emptyOn α` is uniform. -/
 @[simp] theorem isUniform_emptyOn (α : Type*) : (emptyOn α).IsUniform := by
   rw [← freeOn_empty]; exact isUniform_freeOn ∅
@@ -275,6 +302,7 @@ theorem isUniform_and_finitary_iff {U : Matroid α} :
     exact ⟨isUniform_freeOn E, inferInstance⟩
   · set E := U.E; have hEq : U = unifOn E n := hunif; rw [hEq]
     exact ⟨isUniform_unifOn E n, inferInstance⟩
+
 /-- `U` is uniform and cofinitary iff `U = loopyOn U.E` or `U = (unifOn U.E n)✶` (`n : ℕ`). -/
 theorem isUniform_and_cofinitary_iff {U : Matroid α} :
     (U.IsUniform ∧ U.Cofinitary) ↔ U = loopyOn U.E ∨ ∃ n : ℕ, U = (unifOn U.E n)✶ := by
@@ -293,6 +321,7 @@ theorem IsUniform.isBase_of_mem_closure (hU : U.IsUniform) {I : Set α} {e : α}
   have hspan : U.Spanning (insert e I) := (hU.indep_or_spanning hins_sub).resolve_left hnot_indep
   refine hI.isBase_of_spanning ((spanning_iff_closure_eq hI.subset_ground).mpr ?_)
   rw [← closure_insert_eq_of_mem_closure he_cl, hspan.closure_eq]
+
 /-- Variant of `IsUniform.isBase_of_mem_closure` inferring `e ∈ U.E` from `e ∈ U.closure I`. -/
 theorem IsUniform.isBase_of_mem_closure_notMem (hU : U.IsUniform) {I : Set α} {e : α}
     (hI : U.Indep I) (he_cl : e ∈ U.closure I) (heI : e ∉ I) : U.IsBase I :=
@@ -334,11 +363,13 @@ theorem not_maximal_subset_card_le {α : Type u} {E : Set α} {κ : Cardinal.{u}
   have hEq : B = insert x B :=
     hmax.eq_of_subset ⟨insert_subset hxE hBE, hins_card⟩ (subset_insert x B)
   exact hxB (hEq.symm ▸ mem_insert x B)
+
 /-- Existential form of `not_maximal_subset_card_le`. -/
 theorem not_exists_maximal_subset_card_le {α : Type u} {E : Set α} {κ : Cardinal.{u}}
     (hκ : ℵ₀ ≤ κ) (hE : κ < #E) :
     ¬ ∃ B : Set α, Maximal (fun I : Set α ↦ I ⊆ E ∧ #I ≤ κ) B :=
   fun ⟨B, hB⟩ ↦ not_maximal_subset_card_le hκ hE B hB
+
 /-- **Infinite-cardinal non-matroid obstruction**: for `ℵ₀ ≤ κ` and `κ < #E`, no matroid `M` on
 ground set `E` has `{I ⊆ E | #I ≤ κ}` as its independent sets. -/
 theorem not_exists_matroid_indep_iff_card_le {α : Type u} {E : Set α} {κ : Cardinal.{u}}
@@ -425,6 +456,7 @@ theorem disjointSigma_closure_inter_eq (M : ι → Matroid α)
     (Matroid.disjointSigma M hdisj).closure X ∩ (M i).E = (M i).closure (X ∩ (M i).E) := by
   rw [disjointSigma_closure_eq,
     iUnion_inter_component_eq hdisj (fun j ↦ (M j).closure_subset_ground _) i]
+
 /-- **Componentwise spanning characterization for `Matroid.disjointSigma`**. -/
 theorem disjointSigma_spanning_iff {M : ι → Matroid α}
     {hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)} {X : Set α} :
@@ -435,6 +467,7 @@ theorem disjointSigma_spanning_iff {M : ι → Matroid α}
   · rw [← disjointSigma_closure_inter_eq M hdisj X i, hcl,
       inter_eq_self_of_subset_right (subset_iUnion (fun j ↦ (M j).E) i)]
   · rw [disjointSigma_closure_eq]; exact iUnion_congr fun i ↦ (hsp i).closure_eq
+
 /-- **Componentwise Whitney duality for `Matroid.disjointSigma`**. -/
 theorem disjointSigma_dual (M : ι → Matroid α)
     (hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)) :
@@ -474,6 +507,7 @@ theorem disjointSigma_isSeparator_biUnion (M : ι → Matroid α)
       exact ⟨fun ⟨⟨hxI, _⟩, hxi⟩ ↦ ⟨hxI, hxi⟩,
         fun ⟨hxI, hxi⟩ ↦ ⟨⟨hxI, disjoint_right.mp hdisjW hxi⟩, hxi⟩⟩
     exact hEq ▸ h2.1 i
+
 /-- Every single block `(M i).E` is a separator of `Matroid.disjointSigma M hdisj`. -/
 theorem disjointSigma_isSeparator_single (M : ι → Matroid α)
     (hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)) (i : ι) :
@@ -492,6 +526,7 @@ theorem disjointSigma_isSeparator_single (M : ι → Matroid α)
   by_cases hji : j = i
   · subst hji; rwa [inter_eq_self_of_subset_left hIE']
   · rw [((hdisj (Ne.symm hji)).mono_left hIE').inter_eq]; exact (M j).empty_indep
+
 /-- Restricting `disjointSigma M hdisj` to `⋃ i ∈ S, (M i).E` gives the direct sum on `S`. -/
 theorem disjointSigma_restrict_biUnion (M : ι → Matroid α)
     (hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)) (S : Set ι) :
@@ -513,6 +548,7 @@ theorem disjointSigma_restrict_biUnion (M : ι → Matroid α)
       (disjoint_iUnion₂_left.mpr fun (j : ι) (hjS : j ∈ S) ↦
         hdisj fun (hji : j = i) ↦ hi (hji ▸ hjS)).mono_left hIW'
     rw [hdisj_i.inter_eq]; exact (M i).empty_indep
+
 /-- Deleting `⋃ i ∈ S, (M i).E` from `disjointSigma M hdisj` gives the direct sum on `Sᶜ`. -/
 theorem disjointSigma_delete_biUnion (M : ι → Matroid α)
     (hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)) (S : Set ι) :
@@ -527,6 +563,7 @@ theorem disjointSigma_delete_biUnion (M : ι → Matroid α)
     exact hjS
   rw [delete_eq_restrict, disjointSigma_ground_eq, hsdiff,
     disjointSigma_restrict_biUnion M hdisj Sᶜ]
+
 /-- Contracting `⋃ i ∈ S, (M i).E` in `Matroid.disjointSigma M hdisj` equals deleting it (`Sᶜ`). -/
 theorem disjointSigma_contract_biUnion (M : ι → Matroid α)
     (hdisj : Pairwise (Disjoint on fun i ↦ (M i).E)) (S : Set ι) :
@@ -562,6 +599,7 @@ private lemma disjointSigma_delete_all (M : ι → Matroid α)
 def IsPartitional {α : Type u} (M : Matroid α) : Prop :=
   ∃ (ι : Type u) (U : ι → Matroid α) (hdisj : Pairwise (Disjoint on fun i ↦ (U i).E)),
     (∀ i, (U i).IsUniform) ∧ M = Matroid.disjointSigma U hdisj
+
 /-- Unfolded definition of `Matroid.IsPartitional`. -/
 lemma isPartitional_def {α : Type u} {M : Matroid α} :
     M.IsPartitional ↔
@@ -610,29 +648,35 @@ theorem IsUniform.isPartitional {α : Type u} {U : Matroid α} (hU : U.IsUniform
     exact ⟨fun h _ ↦ by rwa [inter_eq_self_of_subset_left hIE],
       fun h ↦ by simpa only [inter_eq_self_of_subset_left hIE] using h PUnit.unit⟩
   rw [hEq]; exact IsPartitional.of_disjointSigma _ hdisj fun _ ↦ hU
+
 /-- The dual of any partitional matroid is partitional. -/
 theorem IsPartitional.dual {α : Type u} {M : Matroid α} (hM : M.IsPartitional) :
     M✶.IsPartitional := by
   obtain ⟨ι, U, hdisj, hU, rfl⟩ := hM
   rw [disjointSigma_dual]; exact IsPartitional.of_disjointSigma _ _ fun i ↦ (hU i).dual
+
 /-- `M✶` is partitional if and only if `M` is partitional. -/
 @[simp] theorem dual_isPartitional_iff {α : Type u} {M : Matroid α} :
     M✶.IsPartitional ↔ M.IsPartitional :=
   ⟨fun h ↦ by simpa only [dual_dual] using h.dual, IsPartitional.dual⟩
+
 /-- Deleting any set `D` from a partitional matroid yields a partitional matroid. -/
 theorem IsPartitional.delete {α : Type u} {M : Matroid α} (hM : M.IsPartitional) (D : Set α) :
     (M ＼ D).IsPartitional := by
   obtain ⟨ι, U, hdisj, hU, rfl⟩ := hM
   rw [disjointSigma_delete_all]; exact IsPartitional.of_disjointSigma _ _ fun i ↦ (hU i).delete D
+
 /-- Contracting any set `C` in a partitional matroid yields a partitional matroid. -/
 theorem IsPartitional.contract {α : Type u} {M : Matroid α} (hM : M.IsPartitional) (C : Set α) :
     (M ／ C).IsPartitional := by
   rw [← dual_delete_dual]; exact (hM.dual.delete C).dual
+
 /-- Restricting a partitional matroid `M` to `R ⊆ M.E` yields a partitional matroid. -/
 theorem IsPartitional.restrict {α : Type u} {M : Matroid α} (hM : M.IsPartitional) {R : Set α}
     (hR : R ⊆ M.E) : (M ↾ R).IsPartitional := by
   have hdel : M ＼ (M.E \ R) = M ↾ R := by rw [delete_eq_restrict, sdiff_sdiff_cancel_left hR]
   exact hdel ▸ hM.delete (M.E \ R)
+
 /-- Every minor of a partitional matroid is partitional. -/
 theorem IsPartitional.of_isMinor {α : Type u} {N M : Matroid α} (hM : M.IsPartitional)
     (hNM : N ≤m M) : N.IsPartitional := by
@@ -678,10 +722,12 @@ private lemma Iso.isPartitional_of_iso {α : Type u} {β : Type v} {M : Matroid 
 theorem Iso.isPartitional_iff {α : Type u} {β : Type v} {M : Matroid α} {N : Matroid β}
     (e : M.Iso N) : M.IsPartitional ↔ N.IsPartitional :=
   ⟨e.isPartitional_of_iso, e.symm.isPartitional_of_iso⟩
+
 /-- Isomorphic matroids are simultaneously partitional or non-partitional. -/
 theorem IsIso.isPartitional_iff {α : Type u} {β : Type v} {M : Matroid α} {N : Matroid β}
     (h : M.IsIso N) : M.IsPartitional ↔ N.IsPartitional :=
   let ⟨e⟩ := h; e.isPartitional_iff
+
 /-- Every finitary partition matroid `partitionMatroid E P d hP` with `E ⊆ ⋃ i, P i` is
 partitional. -/
 theorem isPartitional_partitionMatroid {α : Type u} {ι : Type v} (E : Set α)
@@ -703,21 +749,25 @@ def HasIntersectionProperty (M N : Matroid α) : Prop :=
   M.E = N.E ∧ ∃ I_M I_N : Set α,
     Disjoint I_M I_N ∧ M.Indep (I_M ∪ I_N) ∧ N.Indep (I_M ∪ I_N) ∧
       M.closure I_M ∪ N.closure I_N = M.E
+
 /-- Unfolded definition of `Matroid.HasIntersectionProperty`. -/
 lemma hasIntersectionProperty_def {M N : Matroid α} :
     M.HasIntersectionProperty N ↔
       M.E = N.E ∧ ∃ I_M I_N : Set α,
         Disjoint I_M I_N ∧ M.Indep (I_M ∪ I_N) ∧ N.Indep (I_M ∪ I_N) ∧
           M.closure I_M ∪ N.closure I_N = M.E := Iff.rfl
+
 /-- Two matroids satisfying `HasIntersectionProperty` share the same ground set. -/
 lemma HasIntersectionProperty.ground_eq {M N : Matroid α} (h : M.HasIntersectionProperty N) :
     M.E = N.E := h.1
+
 /-- Symmetry of the Bowler–Carmesin Intersection property. -/
 @[symm] theorem HasIntersectionProperty.symm {M N : Matroid α}
     (h : M.HasIntersectionProperty N) : N.HasIntersectionProperty M := by
   obtain ⟨hE, I_M, I_N, hdisj, hIM, hIN, hcl⟩ := h
   exact ⟨hE.symm, I_N, I_M, hdisj.symm, union_comm I_M I_N ▸ hIN, union_comm I_M I_N ▸ hIM,
     by rw [union_comm, hcl, hE]⟩
+
 /-- Commutativity equivalence for `Matroid.HasIntersectionProperty`. -/
 theorem hasIntersectionProperty_comm {M N : Matroid α} :
     M.HasIntersectionProperty N ↔ N.HasIntersectionProperty M :=
@@ -752,6 +802,7 @@ theorem Iso.hasIntersectionProperty_iff {M₁ N₁ : Matroid α} {M₂ N₂ : Ma
   calc eM.symm.image Y = eN.symm.image (eN.image (eM.symm.image Y)) :=
         (eN.symm_image_image (hE₁ ▸ hpreM)).symm
     _ = eN.symm.image Y := by rw [himgY]
+
 private lemma hasIntersectionProperty_mapEquiv {M N : Matroid α} (f : α ≃ β)
     (h : M.HasIntersectionProperty N) : (M.mapEquiv f).HasIntersectionProperty (N.mapEquiv f) := by
   obtain ⟨hMN, I_M, I_N, hdisj, hIM, hIN, hcl⟩ := h
@@ -761,6 +812,7 @@ private lemma hasIntersectionProperty_mapEquiv {M N : Matroid α} (f : α ≃ β
   · rw [← image_union, mapEquiv_indep_iff, f.symm_image_image]; exact hIN
   · simp only [mapEquiv_eq_map, map_closure_eq, preimage_image_eq _ f.injective, map_ground,
       ← image_union, hcl]
+
 /-- Transporting a pair of matroids along `f : α ≃ β` preserves `HasIntersectionProperty`. -/
 @[simp] theorem mapEquiv_hasIntersectionProperty_iff {M N : Matroid α} (f : α ≃ β) :
     (M.mapEquiv f).HasIntersectionProperty (N.mapEquiv f) ↔ M.HasIntersectionProperty N := by
@@ -768,16 +820,19 @@ private lemma hasIntersectionProperty_mapEquiv {M N : Matroid α} (f : α ≃ β
     ext_indep (by simp) fun I _ ↦ by simp
   exact ⟨fun h ↦ by simpa only [hsymm] using hasIntersectionProperty_mapEquiv f.symm h,
     hasIntersectionProperty_mapEquiv f⟩
+
 /-- **Trivial-bipartition sufficiency (right)**: an `M`-independent `N`-base `B` gives `∅ ⊔ B`. -/
 theorem HasIntersectionProperty.of_isBase_indep_right {M N : Matroid α} {B : Set α}
     (hMN : M.E = N.E) (hBN : N.IsBase B) (hBM : M.Indep B) : M.HasIntersectionProperty N :=
   ⟨hMN, ∅, B, (disjoint_empty B).symm, by simpa only [empty_union] using hBM,
     by simpa only [empty_union] using hBN.indep,
     by rw [hBN.closure_eq, ← hMN, union_eq_self_of_subset_left (M.closure_subset_ground ∅)]⟩
+
 /-- **Trivial-bipartition sufficiency (left)**: an `N`-independent `M`-base `B` gives `B ⊔ ∅`. -/
 theorem HasIntersectionProperty.of_isBase_indep_left {M N : Matroid α} {B : Set α}
     (hMN : M.E = N.E) (hBM : M.IsBase B) (hBN : N.Indep B) : M.HasIntersectionProperty N :=
   (HasIntersectionProperty.of_isBase_indep_right hMN.symm hBM hBN).symm
+
 /-- **Uniform matroid intersection (right)**: if `M.E = N.E` and `N` is uniform, then
 `M.HasIntersectionProperty N`. -/
 theorem IsUniform.hasIntersectionProperty_right {M N : Matroid α}
@@ -785,6 +840,7 @@ theorem IsUniform.hasIntersectionProperty_right {M N : Matroid α}
   rcases hN.exists_isBase_indep_or_isBase_indep hMN with ⟨B, hBN, hBM⟩ | ⟨B, hBM, hBN⟩
   · exact HasIntersectionProperty.of_isBase_indep_right hMN hBN hBM
   · exact HasIntersectionProperty.of_isBase_indep_left hMN hBM hBN
+
 /-- **Uniform matroid intersection (left)**: if `M.E = N.E` and `M` is uniform, then
 `M.HasIntersectionProperty N`. -/
 theorem IsUniform.hasIntersectionProperty_left {M N : Matroid α}
@@ -828,58 +884,73 @@ theorem hasIntersectionProperty_of_finite {M N : Matroid α} [M.Finite] (hMN : M
   `Prop`). -/
 def MatroidIntersectionConjectureFor (α : Type u) : Prop :=
   ∀ M N : Matroid α, M.E = N.E → M.HasIntersectionProperty N
+
 /-- Unfolded definition of `Matroid.MatroidIntersectionConjectureFor`. -/
 lemma matroidIntersectionConjectureFor_def (α : Type u) : MatroidIntersectionConjectureFor α ↔
     ∀ M N : Matroid α, M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- Logical characterization of `Matroid.MatroidIntersectionConjectureFor`. -/
 @[simp, grind =] theorem matroidIntersectionConjectureFor_iff (α : Type u) :
     MatroidIntersectionConjectureFor α ↔
       ∀ M N : Matroid α, M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- **Global Matroid Intersection Conjecture** in universe `u` (standard Lean axioms `Prop`). -/
 def MatroidIntersectionConjecture : Prop := ∀ α : Type u, MatroidIntersectionConjectureFor α
+
 /-- Unfolded definition of `Matroid.MatroidIntersectionConjecture`. -/
 lemma matroidIntersectionConjecture_def :
     MatroidIntersectionConjecture.{u} ↔ ∀ α : Type u, MatroidIntersectionConjectureFor α := Iff.rfl
+
 /-- Logical characterization of `Matroid.MatroidIntersectionConjecture`. -/
 @[simp, grind =] theorem matroidIntersectionConjecture_iff : MatroidIntersectionConjecture.{u} ↔
     ∀ (α : Type u) (M N : Matroid α), M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- **Finitary Matroid Intersection Conjecture on `α`** (Aharoni–Ziv 1998; standard Lean axioms
   `Prop`). -/
 def FinitaryMatroidIntersectionConjectureFor (α : Type u) : Prop :=
   ∀ (M N : Matroid α) [M.Finitary] [N.Finitary], M.E = N.E → M.HasIntersectionProperty N
+
 /-- Unfolded definition of `Matroid.FinitaryMatroidIntersectionConjectureFor`. -/
 lemma finitaryMatroidIntersectionConjectureFor_def (α : Type u) :
     FinitaryMatroidIntersectionConjectureFor α ↔ ∀ (M N : Matroid α) [M.Finitary] [N.Finitary],
       M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- Logical characterization of `Matroid.FinitaryMatroidIntersectionConjectureFor`. -/
 @[simp, grind =] theorem finitaryMatroidIntersectionConjectureFor_iff (α : Type u) :
     FinitaryMatroidIntersectionConjectureFor α ↔ ∀ (M N : Matroid α) [M.Finitary] [N.Finitary],
       M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- **Global Finitary Matroid Intersection Conjecture** in universe `u` (standard Lean axioms
   `Prop`). -/
 def FinitaryMatroidIntersectionConjecture : Prop :=
   ∀ α : Type u, FinitaryMatroidIntersectionConjectureFor α
+
 /-- Unfolded definition of `Matroid.FinitaryMatroidIntersectionConjecture`. -/
 lemma finitaryMatroidIntersectionConjecture_def : FinitaryMatroidIntersectionConjecture.{u} ↔
     ∀ α : Type u, FinitaryMatroidIntersectionConjectureFor α := Iff.rfl
+
 /-- Logical characterization of `Matroid.FinitaryMatroidIntersectionConjecture`. -/
 @[simp, grind =] theorem finitaryMatroidIntersectionConjecture_iff :
     FinitaryMatroidIntersectionConjecture.{u} ↔
       ∀ (α : Type u) (M N : Matroid α) [M.Finitary] [N.Finitary],
         M.E = N.E → M.HasIntersectionProperty N := Iff.rfl
+
 /-- Unconditional standard Lean axioms validity of `MatroidIntersectionConjectureFor α` on every
   finite `α`. -/
 theorem matroidIntersectionConjectureFor_of_finite (α : Type u) [Finite α] :
     MatroidIntersectionConjectureFor α :=
   fun M _ hMN ↦ let _ : M.Finite := ⟨Set.toFinite M.E⟩; hasIntersectionProperty_of_finite hMN
+
 /-- `MatroidIntersectionConjectureFor α` implies `FinitaryMatroidIntersectionConjectureFor α`. -/
 theorem MatroidIntersectionConjectureFor.finitary {α : Type u}
     (h : MatroidIntersectionConjectureFor α) : FinitaryMatroidIntersectionConjectureFor α :=
   fun M N _ _ hMN ↦ h M N hMN
+
 /-- `MatroidIntersectionConjecture` implies `FinitaryMatroidIntersectionConjecture`. -/
 theorem MatroidIntersectionConjecture.finitary
     (h : MatroidIntersectionConjecture.{u}) : FinitaryMatroidIntersectionConjecture.{u} :=
   fun α ↦ (h α).finitary
+
 /-- Intended-domain infinite-matroid witness on `ℕ`: `(unifOn univ 1)✶` has infinite ground set,
 is uniform, cofinitary, partitional, and NOT finitary, and satisfies `HasIntersectionProperty`
 against every matroid `M : Matroid ℕ` on `univ`. -/

@@ -214,6 +214,7 @@ def divNorm (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVec
 
 theorem divNormSq_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVecFE hmesh k) :
     divNormSq hmesh k u = divInner hmesh k u u := rfl
+
 theorem divNorm_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVecFE hmesh k) :
     divNorm hmesh k u = Real.sqrt (divNormSq hmesh k u) := rfl
 

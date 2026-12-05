@@ -84,12 +84,16 @@ def wMul (A B : ℤ → ℤ → ℂ) : ℤ → ℤ → ℂ := fun i j ↦ ∑' k
 def wConjTranspose (A : ℤ → ℤ → ℂ) : ℤ → ℤ → ℂ := fun i j ↦ star (A j i)
 
 theorem wOne_def : wOne = fun i j : ℤ ↦ if i = j then (1 : ℂ) else 0 := (rfl)
+
 theorem wMul_def (A B : ℤ → ℤ → ℂ) : wMul A B = fun i j ↦ ∑' k : ℤ, A i k * B k j := (rfl)
+
 theorem wConjTranspose_def (A : ℤ → ℤ → ℂ) : wConjTranspose A = fun i j ↦ star (A j i) := (rfl)
 
 @[simp, grind =] theorem wOne_apply (i j : ℤ) : wOne i j = if i = j then 1 else 0 := (rfl)
+
 @[simp, grind =] theorem wMul_apply (A B : ℤ → ℤ → ℂ) (i j : ℤ) :
     wMul A B i j = ∑' k : ℤ, A i k * B k j := (rfl)
+
 @[simp, grind =] theorem wConjTranspose_apply (A : ℤ → ℤ → ℂ) (i j : ℤ) :
     wConjTranspose A i j = star (A j i) := (rfl)
 

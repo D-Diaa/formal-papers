@@ -41,6 +41,7 @@ variable {ι κ R : Type*} [Add R]
 
 /-- Pairwise-sum tensor product root family $(x \otimes y)_{(i, j)} = x_i + y_j$. -/
 def tensorRoots (x : ι → R) (y : κ → R) : ι × κ → R := fun p ↦ x p.1 + y p.2
+
 /-- Definitional expansion of `tensorRoots`. -/
 lemma tensorRoots_def (x : ι → R) (y : κ → R) : tensorRoots x y = fun p ↦ x p.1 + y p.2 := rfl
 
@@ -464,6 +465,7 @@ variable {ι κ R S : Type*} [Fintype ι] [Fintype κ] [CommSemiring R] [Algebra
 over a commutative $\mathbb{Q}$-algebra $R$. -/
 noncomputable def chernChar (x : ι → R) (n : ℕ) : R :=
   ((n.factorial : ℚ)⁻¹ : ℚ) • chernCharPow x n
+
 /-- Definitional expansion of `chernChar`. -/
 lemma chernChar_def (x : ι → R) (n : ℕ) :
     chernChar x n = ((n.factorial : ℚ)⁻¹ : ℚ) • chernCharPow x n := rfl

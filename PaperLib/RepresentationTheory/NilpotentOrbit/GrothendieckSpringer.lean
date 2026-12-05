@@ -96,10 +96,12 @@ $\beta : \iota \to B$. -/
   mul_mem' {_ v} hu hv x := (hu (v x)).trans (hv x)
   one_mem' _ := rfl
   inv_mem' {u} hu x := (hu (u.symm x)).symm.trans (congrArg blockOf (u.apply_symm_apply x))
+
 /-- Definitional carrier set of `PaperLib.Equiv.Perm.blockStabilizerSubgroup`. -/
 lemma blockStabilizerSubgroup_def (blockOf : ι → B) :
     (blockStabilizerSubgroup blockOf : Set (Equiv.Perm ι)) =
       {u : Equiv.Perm ι | ∀ x : ι, blockOf (u x) = blockOf x} := rfl
+
 /-- Membership characterization for `PaperLib.Equiv.Perm.blockStabilizerSubgroup`. -/
 @[grind =] lemma mem_blockStabilizerSubgroup_iff {blockOf : ι → B} {u : Equiv.Perm ι} :
     u ∈ blockStabilizerSubgroup blockOf ↔ ∀ x : ι, blockOf (u x) = blockOf x := Iff.rfl
@@ -140,9 +142,11 @@ $\widetilde{\mathfrak{g}}_P = \{(x_P, \psi) \in \mathcal{F}_P \times \mathfrak{g
 $\mathfrak{r}_P : \mathcal{F}_P \to \mathcal{S}_P$. -/
 @[expose] def parabolicGrothendieckSpringer (radP : FlagP → SP) : Set (FlagP × LieG) :=
   {p : FlagP × LieG | p.2 ∈ radP p.1}
+
 /-- Definitional set formula for `PaperLib.LieAlgebra.parabolicGrothendieckSpringer`. -/
 lemma parabolicGrothendieckSpringer_def (radP : FlagP → SP) :
     parabolicGrothendieckSpringer radP = {p : FlagP × LieG | p.2 ∈ radP p.1} := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.parabolicGrothendieckSpringer`. -/
 @[simp, grind =]
 lemma mem_parabolicGrothendieckSpringer_iff {radP : FlagP → SP} {p : FlagP × LieG} :
@@ -152,10 +156,12 @@ lemma mem_parabolicGrothendieckSpringer_iff {radP : FlagP → SP} {p : FlagP × 
 sending $(x_P, \psi) \mapsto \psi$. -/
 @[expose] def parabolicGrothendieckSpringerLieProj {radP : FlagP → SP}
     (p : parabolicGrothendieckSpringer radP) : LieG := p.1.2
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.parabolicGrothendieckSpringerLieProj`. -/
 lemma parabolicGrothendieckSpringerLieProj_def (radP : FlagP → SP) :
     parabolicGrothendieckSpringerLieProj (radP := radP) = fun p ↦ p.1.2 := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.parabolicGrothendieckSpringerLieProj` on a point $p$. -/
 @[simp, grind =] lemma parabolicGrothendieckSpringerLieProj_apply {radP : FlagP → SP}
     (p : parabolicGrothendieckSpringer radP) :
@@ -165,10 +171,12 @@ lemma parabolicGrothendieckSpringerLieProj_def (radP : FlagP → SP) :
 sending $(x_P, \psi) \mapsto x_P$. -/
 @[expose] def parabolicGrothendieckSpringerFlagProj {radP : FlagP → SP}
     (p : parabolicGrothendieckSpringer radP) : FlagP := p.1.1
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.parabolicGrothendieckSpringerFlagProj`. -/
 lemma parabolicGrothendieckSpringerFlagProj_def (radP : FlagP → SP) :
     parabolicGrothendieckSpringerFlagProj (radP := radP) = fun p ↦ p.1.1 := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.parabolicGrothendieckSpringerFlagProj` on a point $p$. -/
 @[simp, grind =] lemma parabolicGrothendieckSpringerFlagProj_apply {radP : FlagP → SP}
     (p : parabolicGrothendieckSpringer radP) :
@@ -192,10 +200,12 @@ $\mathfrak{r}_P : \mathcal{F}_P \to \mathcal{S}_P$. -/
 @[expose] def parabolicFiberProduct (radB : FlagB → SB) (radP : FlagP → SP) :
     Set (FlagB × FlagP × LieG) :=
   {q : FlagB × FlagP × LieG | q.2.2 ∈ radB q.1 ∧ q.2.2 ∈ radP q.2.1}
+
 /-- Definitional set formula for `PaperLib.LieAlgebra.parabolicFiberProduct`. -/
 lemma parabolicFiberProduct_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProduct radB radP =
       {q : FlagB × FlagP × LieG | q.2.2 ∈ radB q.1 ∧ q.2.2 ∈ radP q.2.1} := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.parabolicFiberProduct`. -/
 @[simp, grind =] lemma mem_parabolicFiberProduct_iff {radB : FlagB → SB} {radP : FlagP → SP}
     {q : FlagB × FlagP × LieG} :
@@ -205,9 +215,11 @@ lemma parabolicFiberProduct_def (radB : FlagB → SB) (radP : FlagP → SP) :
 $(x_B, x_P, \psi) \mapsto x_B$. -/
 @[expose] def parabolicFiberProductBorelProj {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) : FlagB := q.1.1
+
 /-- Definitional function formula for `PaperLib.LieAlgebra.parabolicFiberProductBorelProj`. -/
 lemma parabolicFiberProductBorelProj_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProductBorelProj (radB := radB) (radP := radP) = fun q ↦ q.1.1 := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.parabolicFiberProductBorelProj` on a point $q$. -/
 @[simp, grind =] lemma parabolicFiberProductBorelProj_apply {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) :
@@ -217,9 +229,11 @@ lemma parabolicFiberProductBorelProj_def (radB : FlagB → SB) (radP : FlagP →
 $(x_B, x_P, \psi) \mapsto x_P$. -/
 @[expose] def parabolicFiberProductParabolicProj {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) : FlagP := q.1.2.1
+
 /-- Definitional function formula for `PaperLib.LieAlgebra.parabolicFiberProductParabolicProj`. -/
 lemma parabolicFiberProductParabolicProj_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProductParabolicProj (radB := radB) (radP := radP) = fun q ↦ q.1.2.1 := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.parabolicFiberProductParabolicProj` on a point $q$. -/
 @[simp, grind =]
 lemma parabolicFiberProductParabolicProj_apply {radB : FlagB → SB} {radP : FlagP → SP}
@@ -230,9 +244,11 @@ lemma parabolicFiberProductParabolicProj_apply {radB : FlagB → SB} {radP : Fla
 $(x_B, x_P, \psi) \mapsto \psi$. -/
 @[expose] def parabolicFiberProductLieProj {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) : LieG := q.1.2.2
+
 /-- Definitional function formula for `PaperLib.LieAlgebra.parabolicFiberProductLieProj`. -/
 lemma parabolicFiberProductLieProj_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProductLieProj (radB := radB) (radP := radP) = fun q ↦ q.1.2.2 := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.parabolicFiberProductLieProj` on a point $q$. -/
 @[simp, grind =] lemma parabolicFiberProductLieProj_apply {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) :
@@ -243,11 +259,13 @@ sending $(x_B, x_P, \psi) \mapsto (x_B, \psi)$. -/
 @[expose] def parabolicFiberProductToBorelResolution {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) : parabolicGrothendieckSpringer radB :=
   ⟨(q.1.1, q.1.2.2), q.2.1⟩
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.parabolicFiberProductToBorelResolution`. -/
 lemma parabolicFiberProductToBorelResolution_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProductToBorelResolution (radB := radB) (radP := radP) =
       fun q ↦ ⟨(q.1.1, q.1.2.2), q.2.1⟩ := rfl
+
 /-- Underlying pair of `PaperLib.LieAlgebra.parabolicFiberProductToBorelResolution q`. -/
 @[simp, grind =]
 lemma parabolicFiberProductToBorelResolution_coe {radB : FlagB → SB} {radP : FlagP → SP}
@@ -259,11 +277,13 @@ sending $(x_B, x_P, \psi) \mapsto (x_P, \psi)$. -/
 @[expose] def parabolicFiberProductToParabolicResolution {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) : parabolicGrothendieckSpringer radP :=
   ⟨(q.1.2.1, q.1.2.2), q.2.2⟩
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.parabolicFiberProductToParabolicResolution`. -/
 lemma parabolicFiberProductToParabolicResolution_def (radB : FlagB → SB) (radP : FlagP → SP) :
     parabolicFiberProductToParabolicResolution (radB := radB) (radP := radP) =
       fun q ↦ ⟨(q.1.2.1, q.1.2.2), q.2.2⟩ := rfl
+
 /-- Underlying pair of `PaperLib.LieAlgebra.parabolicFiberProductToParabolicResolution q`. -/
 @[simp, grind =]
 lemma parabolicFiberProductToParabolicResolution_coe {radB : FlagB → SB} {radP : FlagP → SP}
@@ -303,24 +323,28 @@ $q_B(p_1) = q_P(p_2)$). -/
     rcases pair with ⟨⟨⟨⟨xB, psi₁⟩, h₁⟩, ⟨⟨xP, psi₂⟩, h₂⟩⟩, hEq⟩
     change psi₁ = psi₂ at hEq
     subst hEq; rfl
+
 /-- Definitional pair formula for `PaperLib.LieAlgebra.parabolicFiberProductEquivPullback`. -/
 lemma parabolicFiberProductEquivPullback_def (radB : FlagB → SB) (radP : FlagP → SP)
     (q : parabolicFiberProduct radB radP) :
     (parabolicFiberProductEquivPullback radB radP q).1 =
       (parabolicFiberProductToBorelResolution q,
         parabolicFiberProductToParabolicResolution q) := rfl
+
 /-- First component of `PaperLib.LieAlgebra.parabolicFiberProductEquivPullback`. -/
 @[simp, grind =]
 lemma parabolicFiberProductEquivPullback_apply_fst {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) :
     ((parabolicFiberProductEquivPullback radB radP q).1.1 : parabolicGrothendieckSpringer radB) =
       parabolicFiberProductToBorelResolution q := rfl
+
 /-- Second component of `PaperLib.LieAlgebra.parabolicFiberProductEquivPullback`. -/
 @[simp, grind =]
 lemma parabolicFiberProductEquivPullback_apply_snd {radB : FlagB → SB} {radP : FlagP → SP}
     (q : parabolicFiberProduct radB radP) :
     ((parabolicFiberProductEquivPullback radB radP q).1.2 : parabolicGrothendieckSpringer radP) =
       parabolicFiberProductToParabolicResolution q := rfl
+
 /-- Underlying triple of
 `(PaperLib.LieAlgebra.parabolicFiberProductEquivPullback radB radP).symm pair`. -/
 @[simp, grind =]
@@ -336,9 +360,11 @@ $Z_P(\mathfrak{n}, \mathfrak{n}_P) := X_{P,B}(\mathfrak{n}, \mathfrak{n}_P)$ ass
 @[expose] def parabolicSteinbergLocus (nilB : FlagB → SB) (nilP : FlagP → SP) :
     Set (FlagB × FlagP × LieG) :=
   parabolicFiberProduct nilB nilP
+
 /-- Definitional equality identifying `parabolicSteinbergLocus` with `parabolicFiberProduct`. -/
 lemma parabolicSteinbergLocus_def (nilB : FlagB → SB) (nilP : FlagP → SP) :
     parabolicSteinbergLocus nilB nilP = parabolicFiberProduct nilB nilP := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.parabolicSteinbergLocus`. -/
 @[simp, grind =] lemma mem_parabolicSteinbergLocus_iff {nilB : FlagB → SB} {nilP : FlagP → SP}
     {q : FlagB × FlagP × LieG} :
@@ -381,10 +407,12 @@ variable {R FlagB FlagP M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 @[expose] def parabolicFiberProductSubmodule (radBSub : FlagB → Submodule R M)
     (radPSub : FlagP → Submodule R M) (xB : FlagB) (xP : FlagP) : Submodule R M :=
   radBSub xB ⊓ radPSub xP
+
 /-- Definitional intersection formula for `PaperLib.LieAlgebra.parabolicFiberProductSubmodule`. -/
 lemma parabolicFiberProductSubmodule_def (radBSub : FlagB → Submodule R M)
     (radPSub : FlagP → Submodule R M) (xB : FlagB) (xP : FlagP) :
     parabolicFiberProductSubmodule radBSub radPSub xB xP = radBSub xB ⊓ radPSub xP := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.parabolicFiberProductSubmodule`. -/
 @[simp, grind =] lemma mem_parabolicFiberProductSubmodule_iff {radBSub : FlagB → Submodule R M}
     {radPSub : FlagP → Submodule R M} {xB : FlagB} {xP : FlagP} {psi : M} :
@@ -406,11 +434,13 @@ variable {R FlagB FlagP L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 @[expose] def parabolicFiberProductLieSubalgebra (borelAt : FlagB → LieSubalgebra R L)
     (radPAt : FlagP → LieSubalgebra R L) (xB : FlagB) (xP : FlagP) : LieSubalgebra R L :=
   borelAt xB ⊓ radPAt xP
+
 /-- Definitional intersection formula for
 `PaperLib.LieAlgebra.parabolicFiberProductLieSubalgebra`. -/
 lemma parabolicFiberProductLieSubalgebra_def (borelAt : FlagB → LieSubalgebra R L)
     (radPAt : FlagP → LieSubalgebra R L) (xB : FlagB) (xP : FlagP) :
     parabolicFiberProductLieSubalgebra borelAt radPAt xB xP = borelAt xB ⊓ radPAt xP := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.parabolicFiberProductLieSubalgebra`. -/
 @[simp, grind =]
 lemma mem_parabolicFiberProductLieSubalgebra_iff {borelAt : FlagB → LieSubalgebra R L}
@@ -434,10 +464,12 @@ subset $\mathfrak{z}_{L_P} \subseteq (\iota \to E)$ and permutation $w \in \math
 @[expose] def steinbergWeightComponent {ι E : Type*} (zCenter : Set (ι → E))
     (w : Equiv.Perm ι) : Set ((ι → E) × (ι → E)) :=
   {p : (ι → E) × (ι → E) | p.2 ∈ zCenter ∧ ∀ x : ι, p.1 x = p.2 (w x)}
+
 /-- Definitional set formula for `PaperLib.LieAlgebra.steinbergWeightComponent`. -/
 lemma steinbergWeightComponent_def {ι E : Type*} (zCenter : Set (ι → E)) (w : Equiv.Perm ι) :
     steinbergWeightComponent zCenter w =
       {p : (ι → E) × (ι → E) | p.2 ∈ zCenter ∧ ∀ x : ι, p.1 x = p.2 (w x)} := rfl
+
 /-- Membership characterization for `PaperLib.LieAlgebra.steinbergWeightComponent`. -/
 @[grind =] lemma mem_steinbergWeightComponent_iff {ι E : Type*} {zCenter : Set (ι → E)}
     {w : Equiv.Perm ι} {p : (ι → E) × (ι → E)} :
@@ -584,9 +616,11 @@ $\mathfrak{n}_{P,w}^+ \le L$. -/
 @[expose] def bruhatFiberSubmodule (P : ParabolicDecomposition R L)
     (wBorelNilPSub : Submodule R L) : Submodule R L :=
   P.leviCenter.toSubmodule ⊔ wBorelNilPSub
+
 /-- Definitional formula for `PaperLib.LieAlgebra.ParabolicDecomposition.bruhatFiberSubmodule`. -/
 lemma bruhatFiberSubmodule_def (P : ParabolicDecomposition R L) (wBorelNilPSub : Submodule R L) :
     P.bruhatFiberSubmodule wBorelNilPSub = P.leviCenter.toSubmodule ⊔ wBorelNilPSub := rfl
+
 /-- Membership characterization for
 `PaperLib.LieAlgebra.ParabolicDecomposition.bruhatFiberSubmodule`. -/
 @[simp, grind =] lemma mem_bruhatFiberSubmodule_iff {P : ParabolicDecomposition R L}
@@ -601,11 +635,13 @@ subtraction in `ℕ` is truncated. -/
 @[expose] noncomputable def bruhatOrbitDim (P : ParabolicDecomposition R L)
     (wOppNilPSub : Submodule R L) : ℕ :=
   Module.finrank R L - Module.finrank R P.borel + Module.finrank R wOppNilPSub
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.bruhatOrbitDim`. -/
 lemma bruhatOrbitDim_def (P : ParabolicDecomposition R L) :
     P.bruhatOrbitDim = fun wOppNilPSub : Submodule R L ↦
       Module.finrank R L - Module.finrank R P.borel + Module.finrank R wOppNilPSub := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.ParabolicDecomposition.bruhatOrbitDim` on a submodule. -/
 @[simp, grind =]
 lemma bruhatOrbitDim_apply (P : ParabolicDecomposition R L) (wOppNilPSub : Submodule R L) :
@@ -618,11 +654,13 @@ lemma bruhatOrbitDim_apply (P : ParabolicDecomposition R L) (wOppNilPSub : Submo
 @[expose] noncomputable def vectorBundleFiberDim (P : ParabolicDecomposition R L)
     (wOppNilPSub : Submodule R L) : ℕ :=
   Module.finrank R P.solvableRadical - Module.finrank R wOppNilPSub
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.vectorBundleFiberDim`. -/
 lemma vectorBundleFiberDim_def (P : ParabolicDecomposition R L) :
     P.vectorBundleFiberDim = fun wOppNilPSub : Submodule R L ↦
       Module.finrank R P.solvableRadical - Module.finrank R wOppNilPSub := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.ParabolicDecomposition.vectorBundleFiberDim` on a
 submodule. -/
 @[simp, grind =]
@@ -636,11 +674,13 @@ where `Module.finrank R` denotes finite free $R$-rank and subtraction in `ℕ` i
 @[expose] noncomputable def fiberProductComponentDim (P : ParabolicDecomposition R L)
     (wOppNilPSub : Submodule R L) : ℕ :=
   P.bruhatOrbitDim wOppNilPSub + P.vectorBundleFiberDim wOppNilPSub
+
 /-- Definitional function formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.fiberProductComponentDim`. -/
 lemma fiberProductComponentDim_def (P : ParabolicDecomposition R L) :
     P.fiberProductComponentDim = fun wOppNilPSub : Submodule R L ↦
       P.bruhatOrbitDim wOppNilPSub + P.vectorBundleFiberDim wOppNilPSub := rfl
+
 /-- Evaluation of `PaperLib.LieAlgebra.ParabolicDecomposition.fiberProductComponentDim` on a
 submodule. -/
 @[simp, grind =] lemma fiberProductComponentDim_apply (P : ParabolicDecomposition R L)
@@ -653,6 +693,7 @@ submodule. -/
 `Module.finrank R` denotes finite free $R$-rank. -/
 @[expose] noncomputable def steinbergComponentDim (P : ParabolicDecomposition R L) : ℕ :=
   Module.finrank R P.nilradical + Module.finrank R P.parabolicNilradical
+
 /-- Definitional formula for
 `PaperLib.LieAlgebra.ParabolicDecomposition.steinbergComponentDim`. -/
 @[grind =] lemma steinbergComponentDim_def (P : ParabolicDecomposition R L) :
@@ -692,6 +733,7 @@ class IsEquidimFlagBundle {FlagB FlagP : Type*} (P : ParabolicDecomposition R L)
   $\mathrm{rk}_R \mathfrak{n}_P(x_P) = \mathrm{rk}_R \mathfrak{n}_P$. -/
   finrank_nilP_eq : ∀ xP : FlagP,
     Module.finrank R (nilPAt xP) = Module.finrank R P.parabolicNilradical
+
 /-- Characterization of `PaperLib.LieAlgebra.ParabolicDecomposition.IsEquidimFlagBundle`. -/
 @[grind =]
 lemma isEquidimFlagBundle_iff {FlagB FlagP : Type*} (P : ParabolicDecomposition R L)

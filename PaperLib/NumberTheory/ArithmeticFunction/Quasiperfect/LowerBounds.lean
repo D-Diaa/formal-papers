@@ -165,16 +165,27 @@ private lemma nth_prime_eq_of_count {k p : ℕ} (hp : p.Prime) (hc : p.count Nat
   hc ▸ Nat.nth_count hp
 
 private lemma np5 : Nat.nth Nat.Prime 5 = 13 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np6 : Nat.nth Nat.Prime 6 = 17 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np7 : Nat.nth Nat.Prime 7 = 19 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np8 : Nat.nth Nat.Prime 8 = 23 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np9 : Nat.nth Nat.Prime 9 = 29 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np10 : Nat.nth Nat.Prime 10 = 31 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np11 : Nat.nth Nat.Prime 11 = 37 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np12 : Nat.nth Nat.Prime 12 = 41 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np13 : Nat.nth Nat.Prime 13 = 43 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np14 : Nat.nth Nat.Prime 14 = 47 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np15 : Nat.nth Nat.Prime 15 = 53 := nth_prime_eq_of_count (by decide) (by decide)
+
 private lemma np16 : Nat.nth Nat.Prime 16 = 59 := nth_prime_eq_of_count (by decide) (by decide)
 
 private lemma abundancyEulerProd_lt_two_of_prod_rat_lt {n k : ℕ}

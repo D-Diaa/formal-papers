@@ -7,11 +7,9 @@ public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 /-!
 # Visual Boundary of the Free-Group Cayley Tree (`TreeBoundary`)
 
-Foundations (under standard Lean axioms) for the visual boundary `TreeBoundary X` of `freeCayleyTree
-X`, its jointly
-continuous faithful `AltTreeGroup X`-action, the Busemann cocycle, the quasi-invariant visual
-probability measure `visualMeasure X`, north--south dynamics for `hypShift x₀`, and the
-horospherical-plus-shift structure of the end stabilizer `endStab X x₀`.
+Foundations for the visual boundary `TreeBoundary X` of `freeCayleyTree X`, its clopen cylinder
+basis generating the Borel σ-algebra, the locally constant even Busemann cocycle, and the jointly
+continuous faithful `AltTreeGroup X`-action.
 
 ## Main declarations
 
@@ -21,11 +19,6 @@ horospherical-plus-shift structure of the end stabilizer `endStab X x₀`.
   and clopen cylinder sets generating the Borel σ-algebra.
 - `Group.BurgerMozes.TreeBoundary.busemann`: locally constant even Busemann cocycle and jointly
   continuous faithful `AltTreeGroup X`-action on `TreeBoundary X`.
-- `Group.BurgerMozes.TreeBoundary.visualMeasure`, `Group.BurgerMozes.TreeBoundary.visualJac`:
-  visual probability measure and exact Radon--Nikodym derivative under `AltTreeGroup X`.
-- `Group.BurgerMozes.TreeBoundary.posEnd`, `Group.BurgerMozes.TreeBoundary.negEnd`,
-  `Group.BurgerMozes.TreeBoundary.endStab`, `Group.BurgerMozes.TreeBoundary.endStabCompact`:
-  north--south dynamics of `hypShift x₀` and compact exhaustion of the horospherical subgroup.
 -/
 
 @[expose] public section

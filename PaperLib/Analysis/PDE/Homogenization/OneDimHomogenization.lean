@@ -46,8 +46,11 @@ attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.inst
 section OneDimBaseCase
 
 private abbrev Q1 : Set (EuclideanSpace ℝ (Fin 1)) := Metric.ball 0 1
+
 private abbrev e1Pos : Fin 1 → ℤ := Pi.single 0 1
+
 private abbrev e1Neg : Fin 1 → ℤ := Pi.single 0 (-1)
+
 private def toE1 (t : ℝ) : EuclideanSpace ℝ (Fin 1) := t • EuclideanSpace.single 0 1
 
 private lemma toE1_apply (t : ℝ) (i : Fin 1) : toE1 t i = t := by
@@ -922,7 +925,9 @@ private lemma setIntegral_mul_eq_inner_Q1 {f g : EuclideanSpace ℝ (Fin 1) → 
     dsimp only; rw [RCLike.inner_apply, conj_trivial, hfx, hgx, mul_comm])
 
 private abbrev Λ1 : Finset (Fin 1 → ℤ) := nearestNeighborStencil 1
+
 private abbrev nnMat1 (α : ℝ) : Matrix Λ1 Λ1 ℝ := (α / 2) • (1 : Matrix Λ1 Λ1 ℝ)
+
 private abbrev contMat1 (α : ℝ) : Matrix (Fin 1) (Fin 1) ℝ := α • (1 : Matrix (Fin 1) (Fin 1) ℝ)
 
 private def c2Dim1 (α : ℝ) : ℝ :=

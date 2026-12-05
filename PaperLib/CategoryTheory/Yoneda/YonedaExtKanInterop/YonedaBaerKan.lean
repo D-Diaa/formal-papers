@@ -853,6 +853,7 @@ end YonedaBridge
 section Witnesses
 
 private abbrev zmod2Obj : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ZMod 2)
+
 private abbrev zmod4Obj : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ZMod 4)
 
 private def zmod2ToZMod4Lin : ZMod 2 →ₗ[ℤ] ZMod 4 :=

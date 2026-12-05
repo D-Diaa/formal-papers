@@ -15,35 +15,27 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Mod-`p` Jacquet–Langlands Transfer, Integral Hecke Reduction, and Residual Galois Congruences
+# Mod-`p` Jacquet–Langlands Transfer and Integral Hecke Reduction
 
-This module develops canonical textbook infrastructure for mod-`p` Jacquet–Langlands transfer of
-Hecke eigensystems and residual Galois representations between inner forms of unitary groups:
+This module develops infrastructure for integral Hecke eigensystems, mod-`I` reduction, and
+mod-`p` Jacquet–Langlands transfer via Hecke-algebra congruences and patched Breuil–Mézard
+systems:
 
 1. **Integral and mod-`p` Hecke eigensystems and DVR primitivity**:
    `IsHeckeEigensystem`, unit-scaling invariance, eigenvalue uniqueness over torsion-free modules,
    intertwining transfer, mod-`I` reduction of integral Hecke endomorphisms (`reduceHeckeEnd`)
    preserving commutativity, reduction of primitive eigenforms to genuine non-zero mod-`I`
-   eigenclasses, and DVR primitivity normalization (`exists_primitive_hecke_eigenform_of_dvr`)
-   scaling any non-zero eigenform in `Fin r → 𝒪` by a power of a uniformizer `ϖ` to a primitive
-   eigenform with identical Hecke eigenvalues and non-zero mod-`(ϖ)` reduction.
-2. **Hecke-algebra congruences, patched Breuil–Mézard transfer, and arbitrary-characteristic
-   residual Galois congruence**:
+   eigenclasses (`modp_eigensystem_of_primitive_eigenform`), and DVR primitivity normalization
+   (`exists_primitive_hecke_eigenform_of_dvr`) scaling any non-zero eigenform in `Fin r → 𝒪` by
+   a power of a uniformizer `ϖ` to a primitive eigenform with identical Hecke eigenvalues and
+   non-zero mod-`(ϖ)` reduction.
+2. **Hecke-algebra congruences and patched Breuil–Mézard transfer**:
    `IsHeckeTransferCongruence` for ring homomorphisms `φ : 𝕋₁ →+* 𝕋₂` intertwining away-from-`S`
-   Hecke operators, pullback of mod-`p` Hecke eigensystems and maximal ideals
-   (`modp_hecke_algebra_transfer_pullback`), patched-module Breuil–Mézard non-vanishing to mod-`p`
-   Jacquet–Langlands transfer (`modp_jacquetLanglands_of_patched_breuilMezard`), arbitrary-
-   characteristic discrete-topology dense-set characteristic-polynomial rigidity
-   (`modp_galois_charpoly_trace_det_eq_of_dense`), and lattice-independent mod-`π` Galois
-   congruence across integral lifts (`modp_residual_galois_congruence_of_dense_integral_lifts`).
-3. **Definite unitary inner-form transfer and all-ranks mod-`p` Galois compatibility**:
-   direct bridge connecting `DefiniteEigenpacketTransfer.definiteFormsToStdForms` and
-   `definiteFormsToStdForms_safeHecke_intertwine` with `UnitaryPEL.sphericalCompat_allRanks` and
-   `GaloisLatticeReduction.charpoly_residualRep_independent_of_lattice`
-   (`definite_unitary_hecke_eigenpacket_transfer`,
-   `definite_unitary_allRanks_galois_and_modp_transfer`).
-4. **Concrete non-vacuity witness**: an explicit characteristic-`5` Hecke reduction, transfer
-   pullback, and discrete-topology Galois congruence witness over `ℤ` and `ZMod 5`.
+   Hecke operators, pullback of mod-`p` Hecke eigensystems and kernel contractions
+   (`modp_hecke_algebra_transfer_pullback`), and patched-module Breuil–Mézard non-vanishing to
+   mod-`p` Jacquet–Langlands transfer (`modp_jacquetLanglands_of_patched_breuilMezard`).
+3. **Concrete non-vacuity witness**: an explicit characteristic-`5` Hecke reduction and transfer
+   pullback witness over `ℤ` and `ZMod 5`.
 
 ## References
 
@@ -238,9 +230,9 @@ lemma mem_span_singleton_smul_top_pi_iff {𝒪 : Type*} [CommRing 𝒪] (a : �
 
 /-- **DVR Primitivity Normalization for Integral Hecke Eigenforms**: over a discrete valuation
 ring `(𝒪, ϖ)` (`Irreducible ϖ`), every non-zero Hecke eigenform `f : Fin r → 𝒪` scales by a
-unique uniformizer power `f = ϖ ^ m • f₀` to a primitive eigenform `f₀` (`∃ j, ¬(ϖ ∣ f₀ j)`)
-having the exact same Hecke eigenvalues and reducing to a genuine non-zero mod-`(ϖ)` Hecke
-eigenclass in `(Fin r → 𝒪) ⧸ (Ideal.span {ϖ} • ⊤)`. -/
+uniformizer power `f = ϖ ^ m • f₀` to a primitive eigenform `f₀` (`∃ j, ¬(ϖ ∣ f₀ j)`) having the
+exact same Hecke eigenvalues and reducing to a genuine non-zero mod-`(ϖ)` Hecke eigenclass in
+`(Fin r → 𝒪) ⧸ (Ideal.span {ϖ} • ⊤)`. -/
 theorem exists_primitive_hecke_eigenform_of_dvr {𝒪 ι : Type*} [CommRing 𝒪] [IsDomain 𝒪]
     [IsDiscreteValuationRing 𝒪] {ϖ : 𝒪} (hϖ : Irreducible ϖ) {r : ℕ}
     {T : ι → Module.End 𝒪 (Fin r → 𝒪)} {f : Fin r → 𝒪} {lam : ι → 𝒪}
@@ -315,7 +307,7 @@ theorem exists_primitive_hecke_eigenform_of_dvr {𝒪 ι : Type*} [CommRing 𝒪
 
 end HeckeEigensystems
 
-/-! ## Section 2: Hecke-Algebra Congruences, Patched Transfer, and Mod-`p` Galois Rigidity -/
+/-! ## Section 2: Hecke-Algebra Congruences and Patched Breuil–Mézard Transfer -/
 
 section ModpTransfer
 
@@ -434,10 +426,10 @@ theorem modp_jacquetLanglands_of_patched_breuilMezard {R_inf 𝕋₁ 𝕋₂ k �
 
 end ModpTransfer
 
-/-! ## Section 3: Definite Unitary Inner-Form Transfer and Mod-`p` Galois Compatibility -/
+/-! ## Section 3: Concrete Characteristic-`5` Non-Vacuity Witness -/
 
 
-/-! ## Section 4: Concrete Characteristic-`5` Non-Vacuity Witness -/
+/-! Explicit Hecke reduction and transfer pullback examples over `ℤ` and `ZMod 5`. -/
 
 private lemma modp_transfer_witness_zmod (p : ℕ) [Fact p.Prime] :
     let T : Fin 1 → Module.End ℤ (Fin 2 → ℤ) :=

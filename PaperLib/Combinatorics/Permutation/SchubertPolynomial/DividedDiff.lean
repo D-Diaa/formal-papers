@@ -93,6 +93,7 @@ variable {R : Type*} [CommSemiring R]
   | n + 1 => MvPolynomial.X n
 
 @[simp, grind =] lemma cVar_zero : (cVar 0 : ChernWeightRing R) = 1 := rfl
+
 @[simp, grind =] lemma cVar_succ (n : ℕ) : (cVar (n + 1) : ChernWeightRing R) = MvPolynomial.X n :=
   rfl
 

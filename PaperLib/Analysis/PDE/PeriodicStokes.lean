@@ -985,23 +985,32 @@ instance instSMulReal : SMul ℝ (PeriodicSolenoidalH1 d L) :=
   ⟨fun c u ↦ ⟨c • u.val, by simpa only [map_smul] using u.mem.smul hL.out c⟩⟩
 
 instance instSMulNat : SMul ℕ (PeriodicSolenoidalH1 d L) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instSMulInt : SMul ℤ (PeriodicSolenoidalH1 d L) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 @[simp] theorem val_zero : (0 : PeriodicSolenoidalH1 d L).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : PeriodicSolenoidalH1 d L) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : PeriodicSolenoidalH1 d L) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : PeriodicSolenoidalH1 d L) : (u - v).val = u.val - v.val := by rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : PeriodicSolenoidalH1 d L) : (c • u).val = c • u.val := by
   rfl
 
 @[simp, grind =] theorem comp_zero (i : Fin d) :
     (0 : PeriodicSolenoidalH1 d L).comp i = 0 := by rfl
+
 @[simp, grind =] theorem comp_add (u v : PeriodicSolenoidalH1 d L) (i : Fin d) :
     (u + v).comp i = u.comp i + v.comp i := by rfl
+
 @[simp, grind =] theorem comp_neg (u : PeriodicSolenoidalH1 d L) (i : Fin d) :
     (-u).comp i = -u.comp i := by rfl
+
 @[simp, grind =] theorem comp_sub (u v : PeriodicSolenoidalH1 d L) (i : Fin d) :
     (u - v).comp i = u.comp i - v.comp i := by rfl
+
 @[simp, grind =] theorem comp_smul (c : ℝ) (u : PeriodicSolenoidalH1 d L) (i : Fin d) :
     (c • u).comp i = c • u.comp i := by rfl
 

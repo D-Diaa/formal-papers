@@ -47,29 +47,39 @@ section ReichStrebelIdentity
 
 /-- Pointwise conformal energy density `σ * (‖a‖^2 + ‖b‖^2)`. -/
 noncomputable def conformalEnergyDensity (σ : ℝ) (a b : ℂ) : ℝ := σ * (‖a‖ ^ 2 + ‖b‖ ^ 2)
+
 lemma conformalEnergyDensity_def (σ : ℝ) (a b : ℂ) :
     conformalEnergyDensity σ a b = σ * (‖a‖ ^ 2 + ‖b‖ ^ 2) := rfl
+
 @[simp, grind =] lemma conformalEnergyDensity_zero_left (a b : ℂ) :
     conformalEnergyDensity 0 a b = 0 := by simp [conformalEnergyDensity_def]
+
 @[simp, grind =] lemma conformalEnergyDensity_zero_right (σ : ℝ) :
     conformalEnergyDensity σ 0 0 = 0 := by simp [conformalEnergyDensity_def]
+
 /-- Nonnegativity of `conformalEnergyDensity σ a b` when `0 ≤ σ`. -/
 theorem conformalEnergyDensity_nonneg {σ : ℝ} (hσ : 0 ≤ σ) (a b : ℂ) :
     0 ≤ conformalEnergyDensity σ a b := mul_nonneg hσ (add_nonneg (sq_nonneg _) (sq_nonneg _))
 
 /-- Pointwise Hopf differential coefficient `σ * a * conj b`. -/
 def hopfDiffCoeff (σ : ℝ) (a b : ℂ) : ℂ := σ * a * conj b
+
 lemma hopfDiffCoeff_def (σ : ℝ) (a b : ℂ) : hopfDiffCoeff σ a b = σ * a * conj b := rfl
+
 @[simp, grind =] lemma hopfDiffCoeff_zero_left (a b : ℂ) : hopfDiffCoeff 0 a b = 0 := by
   simp [hopfDiffCoeff_def]
+
 @[simp, grind =] lemma hopfDiffCoeff_zero_mid (σ : ℝ) (b : ℂ) : hopfDiffCoeff σ 0 b = 0 := by
   simp [hopfDiffCoeff_def]
+
 @[simp, grind =] lemma hopfDiffCoeff_zero_right (σ : ℝ) (a : ℂ) : hopfDiffCoeff σ a 0 = 0 := by
   simp [hopfDiffCoeff_def]
+
 /-- Exact modulus `‖hopfDiffCoeff σ a b‖ = |σ| * ‖a‖ * ‖b‖`. -/
 @[simp, grind =] theorem norm_hopfDiffCoeff (σ : ℝ) (a b : ℂ) :
     ‖hopfDiffCoeff σ a b‖ = |σ| * ‖a‖ * ‖b‖ := by
   rw [hopfDiffCoeff_def, norm_mul, norm_mul, norm_real, Real.norm_eq_abs, norm_conj]
+
 /-- Pointwise AM–GM bound `2 * ‖hopfDiffCoeff σ a b‖ ≤ conformalEnergyDensity σ a b` for `0 ≤ σ`. -/
 theorem two_mul_norm_hopfDiffCoeff_le {σ : ℝ} (hσ : 0 ≤ σ) (a b : ℂ) :
     2 * ‖hopfDiffCoeff σ a b‖ ≤ conformalEnergyDensity σ a b := by
@@ -78,32 +88,44 @@ theorem two_mul_norm_hopfDiffCoeff_le {σ : ℝ} (hσ : 0 ≤ σ) (a b : ℂ) :
 
 /-- Linear (Hopf-pairing) term `-4 * Re(φ * μ / (1 - ‖μ‖^2))` in the Reich–Strebel formula. -/
 noncomputable def reichStrebelLinearTerm (φ μ : ℂ) : ℝ := -4 * (φ * (μ / (1 - ‖μ‖ ^ 2))).re
+
 lemma reichStrebelLinearTerm_def (φ μ : ℂ) :
     reichStrebelLinearTerm φ μ = -4 * (φ * (μ / (1 - ‖μ‖ ^ 2))).re := rfl
+
 @[simp, grind =] lemma reichStrebelLinearTerm_zero (φ : ℂ) :
     reichStrebelLinearTerm φ 0 = 0 := by simp [reichStrebelLinearTerm_def]
+
 @[simp, grind =] lemma reichStrebelLinearTerm_zero_left (μ : ℂ) :
     reichStrebelLinearTerm 0 μ = 0 := by simp [reichStrebelLinearTerm_def]
+
 /-- Quadratic energy-density term `2 * e * (‖μ‖^2 / (1 - ‖μ‖^2))` in the Reich–Strebel formula. -/
 noncomputable def reichStrebelQuadTerm (e : ℝ) (μ : ℂ) : ℝ := 2 * e * (‖μ‖ ^ 2 / (1 - ‖μ‖ ^ 2))
+
 lemma reichStrebelQuadTerm_def (e : ℝ) (μ : ℂ) :
     reichStrebelQuadTerm e μ = 2 * e * (‖μ‖ ^ 2 / (1 - ‖μ‖ ^ 2)) := rfl
+
 @[simp, grind =] lemma reichStrebelQuadTerm_zero (e : ℝ) :
     reichStrebelQuadTerm e 0 = 0 := by simp [reichStrebelQuadTerm_def]
+
 @[simp, grind =] lemma reichStrebelQuadTerm_zero_left (μ : ℂ) :
     reichStrebelQuadTerm 0 μ = 0 := by simp [reichStrebelQuadTerm_def]
+
 /-- Total pointwise Reich–Strebel energy difference integrand. -/
 noncomputable def reichStrebelDiff (φ : ℂ) (e : ℝ) (μ : ℂ) : ℝ :=
   reichStrebelLinearTerm φ μ + reichStrebelQuadTerm e μ
+
 lemma reichStrebelDiff_def (φ : ℂ) (e : ℝ) (μ : ℂ) :
     reichStrebelDiff φ e μ = reichStrebelLinearTerm φ μ + reichStrebelQuadTerm e μ := rfl
+
 @[simp, grind =] lemma reichStrebelDiff_zero (φ : ℂ) (e : ℝ) :
     reichStrebelDiff φ e 0 = 0 := by simp [reichStrebelDiff_def]
 
 private lemma norm_sq_eq_re_sq_add_im_sq' (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+
 private lemma one_sub_norm_sq_pos' {μ : ℂ} (hμ : ‖μ‖ < 1) : 0 < 1 - ‖μ‖ ^ 2 := by
   nlinarith [norm_nonneg μ]
+
 private lemma ofReal_one_sub_norm_sq (μ : ℂ) :
     ((1 - ‖μ‖ ^ 2 : ℝ) : ℂ) = 1 - (‖μ‖ : ℂ) ^ 2 := by push_cast; rfl
 
@@ -206,6 +228,7 @@ theorem reichStrebelDiff_tree_eq (ψ μ : ℂ) {e : ℝ} (he : e = 2 * ‖ψ‖)
     reichStrebelDiff ψ e μ =
       -4 * (ψ * (μ / (1 - ‖μ‖ ^ 2))).re + 4 * ‖ψ‖ * (‖μ‖ ^ 2 / (1 - ‖μ‖ ^ 2)) := by
   rw [reichStrebelDiff_def, reichStrebelLinearTerm_def, reichStrebelQuadTerm_def, he]; ring
+
 /-- Monotonicity of `reichStrebelDiff` in the energy density `e` whenever `‖μ‖ < 1`. -/
 theorem reichStrebelDiff_le_of_le {φ μ : ℂ} {e₁ e₂ : ℝ} (hμ : ‖μ‖ < 1) (he : e₁ ≤ e₂) :
     reichStrebelDiff φ e₁ μ ≤ reichStrebelDiff φ e₂ μ := by
@@ -250,6 +273,7 @@ theorem tendsto_cosh_log_inv_one :
     Real.continuous_cosh.continuousAt.comp
       ((Real.continuousAt_log (by norm_num : (1 : ℝ)⁻¹ ≠ 0)).comp (continuousAt_inv₀ one_ne_zero))
   simpa only [cosh_log_inv_one] using h.tendsto
+
 /-- **Wolf–Hitchin energy-density identity.** For `σ > 0`, `a ≠ 0`, `b ≠ 0`, and `μ = b / a`,
 `conformalEnergyDensity σ a b = 2 * ‖hopfDiffCoeff σ a b‖ * cosh(log ‖μ‖⁻¹)`. -/
 theorem conformalEnergyDensity_eq_two_mul_norm_hopf_mul_cosh {σ : ℝ} (hσ : 0 < σ)
@@ -260,6 +284,7 @@ theorem conformalEnergyDensity_eq_two_mul_norm_hopf_mul_cosh {σ : ℝ} (hσ : 0
   rw [conformalEnergyDensity_def, norm_hopfDiffCoeff, abs_of_pos hσ,
     cosh_log_inv_eq (hμ_norm ▸ div_pos hb0 ha0), hμ_norm]
   field_simp [ha0.ne', hb0.ne']; ring
+
 /-- **Wolf–Hitchin monotonicity and asymptotic convergence along Wolf rays.** If
 `e t = 2 * t * ‖φ‖ * cosh(log ‖μ t‖⁻¹)` for `t > 0` with `φ ≠ 0`, then `e t / t > e s / s > 2 ‖φ‖`
 whenever `0 < ‖μ t‖ < ‖μ s‖ < 1`, and `e t / t → 2 ‖φ‖` if `‖μ t‖ → 1` as `t → ∞`. -/
@@ -291,8 +316,10 @@ section BeltramiSecondVariation
 
 private lemma hasDerivAt_re_comp {f : ℝ → ℂ} {f' : ℂ} {r : ℝ} (hf : HasDerivAt f f' r) :
     HasDerivAt (fun s ↦ (f s).re) f'.re r := Complex.reCLM.hasFDerivAt.comp_hasDerivAt r hf
+
 private lemma hasDerivAt_im_comp {f : ℝ → ℂ} {f' : ℂ} {r : ℝ} (hf : HasDerivAt f f' r) :
     HasDerivAt (fun s ↦ (f s).im) f'.im r := Complex.imCLM.hasFDerivAt.comp_hasDerivAt r hf
+
 private lemma hasDerivAt_norm_sq_comp {f : ℝ → ℂ} {f' : ℂ} {r : ℝ} (hf : HasDerivAt f f' r) :
     HasDerivAt (fun s ↦ ‖f s‖ ^ 2) (2 * ((f r).re * f'.re + (f r).im * f'.im)) r :=
   (((hasDerivAt_re_comp hf).pow 2).fun_add ((hasDerivAt_im_comp hf).pow 2)).congr_of_eventuallyEq
@@ -451,16 +478,21 @@ to `1` on `‖z‖ ≥ δ` via `TauCeti.PDE.planarLogCutoff (δ^2) δ ‖z‖`. 
 noncomputable def annulusLogCutoff (δ : ℝ) (z : ℂ) : ℝ :=
   if ‖z‖ ≤ δ ^ 2 then 0
   else if ‖z‖ ≤ δ then TauCeti.PDE.planarLogCutoff (δ ^ 2) δ ‖z‖ else 1
+
 lemma annulusLogCutoff_def (δ : ℝ) (z : ℂ) :
     annulusLogCutoff δ z = if ‖z‖ ≤ δ ^ 2 then 0
       else if ‖z‖ ≤ δ then TauCeti.PDE.planarLogCutoff (δ ^ 2) δ ‖z‖ else 1 := rfl
+
 @[simp, grind =] lemma annulusLogCutoff_of_norm_le_sq {δ : ℝ} {z : ℂ} (hz : ‖z‖ ≤ δ ^ 2) :
     annulusLogCutoff δ z = 0 := by simp [annulusLogCutoff_def, hz]
+
 @[simp, grind =] lemma annulusLogCutoff_zero (δ : ℝ) : annulusLogCutoff δ 0 = 0 :=
   annulusLogCutoff_of_norm_le_sq (by simp [sq_nonneg])
+
 lemma annulusLogCutoff_of_sq_lt_of_le {δ : ℝ} {z : ℂ} (h1 : δ ^ 2 < ‖z‖) (h2 : ‖z‖ ≤ δ) :
     annulusLogCutoff δ z = TauCeti.PDE.planarLogCutoff (δ ^ 2) δ ‖z‖ := by
   simp [annulusLogCutoff_def, not_le.mpr h1, h2]
+
 @[simp, grind =] lemma annulusLogCutoff_of_norm_ge {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
     {z : ℂ} (hz : δ ≤ ‖z‖) : annulusLogCutoff δ z = 1 := by
   have hsq : δ ^ 2 < δ := by nlinarith
@@ -473,6 +505,7 @@ lemma annulusLogCutoff_of_sq_lt_of_le {δ : ℝ} {z : ℂ} (h1 : δ ^ 2 < ‖z�
 private lemma log_div_sq_eq_log_inv {δ : ℝ} (hδ0 : 0 < δ) :
     Real.log (δ / δ ^ 2) = Real.log δ⁻¹ := by
   rw [show δ / δ ^ 2 = δ⁻¹ by field_simp [hδ0.ne']]
+
 private lemma log_inv_pos {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) : 0 < Real.log δ⁻¹ :=
   Real.log_pos (one_lt_inv₀ hδ0 |>.mpr hδ1)
 
@@ -605,6 +638,7 @@ theorem tendsto_div_log_inv_nhdsGT_zero (c : ℝ) :
     Tendsto (fun δ : ℝ ↦ c / Real.log δ⁻¹) (𝓝[>] 0) (𝓝 0) := by
   simpa [div_eq_mul_inv] using
     (tendsto_inv_atTop_zero.comp (Real.tendsto_log_atTop.comp tendsto_inv_nhdsGT_zero)).const_mul c
+
 /-- Vanishing Dirichlet capacity of `annulusLogCutoff δ` as `δ → 0+`: `π / log δ⁻¹ → 0`. -/
 theorem tendsto_dirichletEnergy_annulusLogCutoff :
     Tendsto (fun δ : ℝ ↦ Real.pi / Real.log δ⁻¹) (𝓝[>] 0) (𝓝 0) :=
@@ -614,15 +648,19 @@ theorem tendsto_dirichletEnergy_annulusLogCutoff :
 with `TauCeti.PDE.planarLogCutoff (δ^2) δ ‖z‖`. -/
 noncomputable def smoothAnnulusLogCutoff (δ : ℝ) (z : ℂ) : ℝ :=
   Real.smoothTransition (TauCeti.PDE.planarLogCutoff (δ ^ 2) δ ‖z‖)
+
 lemma smoothAnnulusLogCutoff_def (δ : ℝ) (z : ℂ) :
     smoothAnnulusLogCutoff δ z =
       Real.smoothTransition (TauCeti.PDE.planarLogCutoff (δ ^ 2) δ ‖z‖) := rfl
+
 /-- The smooth radial cutoff is everywhere nonnegative. -/
 theorem smoothAnnulusLogCutoff_nonneg (δ : ℝ) (z : ℂ) : 0 ≤ smoothAnnulusLogCutoff δ z :=
   Real.smoothTransition.nonneg _
+
 /-- The smooth radial cutoff is everywhere bounded above by `1`. -/
 theorem smoothAnnulusLogCutoff_le_one (δ : ℝ) (z : ℂ) : smoothAnnulusLogCutoff δ z ≤ 1 :=
   Real.smoothTransition.le_one _
+
 @[simp, grind =] lemma smoothAnnulusLogCutoff_zero (δ : ℝ) : smoothAnnulusLogCutoff δ 0 = 0 := by
   simp [smoothAnnulusLogCutoff_def, TauCeti.PDE.planarLogCutoff_def]
 
@@ -688,6 +726,7 @@ theorem norm_fderiv_smoothAnnulusLogCutoff {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ
 `smoothAnnulusLogCutoff δ`. -/
 noncomputable def smoothTransitionDirichletConst : ℝ :=
   Real.pi * ∫ t in (0 : ℝ)..1, deriv Real.smoothTransition t ^ 2
+
 lemma smoothTransitionDirichletConst_def :
     smoothTransitionDirichletConst =
       Real.pi * ∫ t in (0 : ℝ)..1, deriv Real.smoothTransition t ^ 2 := rfl
@@ -788,9 +827,11 @@ section Witnesses
 theorem reichStrebelDiff_one_two_half_lt_three :
     reichStrebelDiff (1 : ℂ) 2 (1 / 2 : ℂ) < reichStrebelDiff (1 : ℂ) 3 (1 / 2 : ℂ) :=
   reichStrebelDiff_lt_of_lt (by norm_num) (by norm_num) (by norm_num)
+
 /-- Sharpness witness: at `μ = 0`, `reichStrebelDiff` loses strictness (`e₁ = 2 < 3` yields `0`). -/
 theorem reichStrebelDiff_one_zero_eq :
     reichStrebelDiff (1 : ℂ) 2 0 = reichStrebelDiff (1 : ℂ) 3 0 := by simp
+
 /-- Active witness: exact evaluations `cosh(log (1/2)⁻¹) = 5/4`, `cosh(log (3/4)⁻¹) = 25/24`,
 and strict antitonicity `1 < cosh(log (3/4)⁻¹) < cosh(log (1/2)⁻¹)`. -/
 theorem cosh_log_inv_strictAnti_witness :
@@ -798,6 +839,7 @@ theorem cosh_log_inv_strictAnti_witness :
       1 < Real.cosh (Real.log (3 / 4 : ℝ)⁻¹) ∧
       Real.cosh (Real.log (3 / 4 : ℝ)⁻¹) < Real.cosh (Real.log (1 / 2 : ℝ)⁻¹) := by
   rw [cosh_log_inv_eq (by norm_num), cosh_log_inv_eq (by norm_num)]; norm_num
+
 /-- Active boundary witness for `annulusLogCutoff` and `smoothAnnulusLogCutoff` at `δ = 1/2`. -/
 theorem annulusLogCutoff_half_witness :
     annulusLogCutoff (1 / 2) (1 / 4 : ℂ) = 0 ∧ annulusLogCutoff (1 / 2) (1 / 2 : ℂ) = 1 ∧
@@ -807,6 +849,7 @@ theorem annulusLogCutoff_half_witness :
     annulusLogCutoff_of_norm_ge (by norm_num) (by norm_num) (by norm_num),
     smoothAnnulusLogCutoff_of_norm_le_sq (by norm_num) (by norm_num) (by norm_num),
     smoothAnnulusLogCutoff_of_norm_ge (by norm_num) (by norm_num) (by norm_num)⟩
+
 /-- Concrete 2D Dirichlet energy evaluation of `annulusLogCutoff (1 / 2)` equal to `π / log 2`. -/
 theorem dirichletEnergy_annulusLogCutoff_half :
     (1 / 2 : ℝ) * ∫ z in {z : ℂ | (1 / 2 : ℝ) ^ 2 < ‖z‖ ∧ ‖z‖ < 1 / 2},

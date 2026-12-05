@@ -84,17 +84,23 @@ instance : CoeFun (PositiveLinearLifting μ) (fun _ ↦ Lp ℝ ∞ μ → α →
   cases ρ₁; cases ρ₂; congr; ext g t; exact h g t
 
 @[simp] theorem coe_toFun (ρ : PositiveLinearLifting μ) (g : Lp ℝ ∞ μ) : ρ.toFun g = ρ g := rfl
+
 @[simp] theorem map_add (ρ : PositiveLinearLifting μ) (g₁ g₂ : Lp ℝ ∞ μ) (t : α) :
     ρ (g₁ + g₂) t = ρ g₁ t + ρ g₂ t := by rw [← coe_toFun, LinearMap.map_add, Pi.add_apply]
+
 @[simp] theorem map_smul (ρ : PositiveLinearLifting μ) (c : ℝ) (g : Lp ℝ ∞ μ) (t : α) :
     ρ (c • g) t = c * ρ g t := by
   rw [← coe_toFun, LinearMap.map_smul, Pi.smul_apply, smul_eq_mul]
+
 @[simp] theorem map_sub (ρ : PositiveLinearLifting μ) (g₁ g₂ : Lp ℝ ∞ μ) (t : α) :
     ρ (g₁ - g₂) t = ρ g₁ t - ρ g₂ t := by rw [← coe_toFun, LinearMap.map_sub, Pi.sub_apply]
+
 @[simp] theorem map_neg (ρ : PositiveLinearLifting μ) (g : Lp ℝ ∞ μ) (t : α) :
     ρ (-g) t = -ρ g t := by rw [← coe_toFun, LinearMap.map_neg, Pi.neg_apply]
+
 @[simp] theorem map_zero (ρ : PositiveLinearLifting μ) (t : α) : ρ 0 t = 0 := by
   rw [← coe_toFun, LinearMap.map_zero, Pi.zero_apply]
+
 @[simp] theorem map_one (ρ : PositiveLinearLifting μ) (t : α) : ρ 1 t = 1 := ρ.map_one' t
 
 /-- Pointwise nonnegativity of `ρ g` for nonnegative `g : Lp ℝ ∞ μ`. -/
@@ -466,6 +472,7 @@ instance : CoeFun (WeakStarLInftyPre μ E) (fun _ ↦ α → StrongDual ℝ E) :
 instance : Zero (WeakStarLInftyPre μ E) :=
   ⟨{ toFun := 0, weakStarMeas := fun _ ↦ aestronglyMeasurable_zero,
      bound := ⟨0, le_rfl, fun _ ↦ ae_of_all _ fun _ ↦ by simp⟩ }⟩
+
 @[simp] theorem coe_zero : ((0 : WeakStarLInftyPre μ E) : α → StrongDual ℝ E) = 0 := rfl
 
 /-- Pointwise addition of weak-$*$ dual pre-maps. -/
@@ -478,6 +485,7 @@ instance : Add (WeakStarLInftyPre μ E) := ⟨fun f g ↦
       filter_upwards [hb₁ x, hb₂ x] with t h₁ h₂
       calc |(f.toFun + g.toFun) t x| ≤ |f.toFun t x| + |g.toFun t x| := abs_add_le _ _
         _ ≤ (C₁ + C₂) * ‖x‖ := by rw [add_mul]; exact add_le_add h₁ h₂ }⟩
+
 @[simp] theorem coe_add (f g : WeakStarLInftyPre μ E) :
     ((f + g : WeakStarLInftyPre μ E) : α → StrongDual ℝ E) = (f : α → StrongDual ℝ E) + g := rfl
 
@@ -485,6 +493,7 @@ instance : Add (WeakStarLInftyPre μ E) := ⟨fun f g ↦
 instance : Neg (WeakStarLInftyPre μ E) := ⟨fun f ↦
   { toFun := -f.toFun, weakStarMeas := fun x ↦ (f.weakStarMeas x).neg,
     bound := let ⟨C, hC, hb⟩ := f.bound; ⟨C, hC, fun x ↦ (hb x).mono fun _ h ↦ by simpa using h⟩ }⟩
+
 @[simp] theorem coe_neg (f : WeakStarLInftyPre μ E) :
     ((-f : WeakStarLInftyPre μ E) : α → StrongDual ℝ E) = -(f : α → StrongDual ℝ E) := rfl
 
@@ -498,6 +507,7 @@ instance : Sub (WeakStarLInftyPre μ E) := ⟨fun f g ↦
       filter_upwards [hb₁ x, hb₂ x] with t h₁ h₂
       calc |(f.toFun - g.toFun) t x| ≤ |f.toFun t x| + |g.toFun t x| := abs_sub _ _
         _ ≤ (C₁ + C₂) * ‖x‖ := by rw [add_mul]; exact add_le_add h₁ h₂ }⟩
+
 @[simp] theorem coe_sub (f g : WeakStarLInftyPre μ E) :
     ((f - g : WeakStarLInftyPre μ E) : α → StrongDual ℝ E) = (f : α → StrongDual ℝ E) - g := rfl
 
@@ -511,6 +521,7 @@ instance : SMul ℝ (WeakStarLInftyPre μ E) := ⟨fun c f ↦
       calc |(c • f.toFun t) x| = |c| * |f.toFun t x| := by simp [abs_mul]
         _ ≤ (|c| * C) * ‖x‖ := by
           rw [mul_assoc]; exact mul_le_mul_of_nonneg_left ht (abs_nonneg c) }⟩
+
 @[simp] theorem coe_smul (c : ℝ) (f : WeakStarLInftyPre μ E) :
     ((c • f : WeakStarLInftyPre μ E) : α → StrongDual ℝ E) = fun t ↦ c • f t := rfl
 
@@ -595,22 +606,30 @@ theorem mk_eq_mk_iff {f g : WeakStarLInftyPre μ E} :
 
 /-- Zero element of `WeakStarLInfty μ E`. -/
 instance : Zero (WeakStarLInfty μ E) := ⟨mk 0⟩
+
 /-- Addition on `WeakStarLInfty μ E`. -/
 instance : Add (WeakStarLInfty μ E) :=
   ⟨Quotient.map₂ (· + ·) fun _ _ hf _ _ hg ↦ WeakStarAEEq.add hf hg⟩
+
 /-- Negation on `WeakStarLInfty μ E`. -/
 instance : Neg (WeakStarLInfty μ E) := ⟨Quotient.map (-·) fun _ _ h ↦ WeakStarAEEq.neg h⟩
+
 /-- Subtraction on `WeakStarLInfty μ E`. -/
 instance : Sub (WeakStarLInfty μ E) :=
   ⟨Quotient.map₂ (· - ·) fun _ _ hf _ _ hg ↦ WeakStarAEEq.sub hf hg⟩
+
 /-- Real scalar multiplication on `WeakStarLInfty μ E`. -/
 instance : SMul ℝ (WeakStarLInfty μ E) :=
   ⟨fun c ↦ Quotient.map (c • ·) fun _ _ h ↦ WeakStarAEEq.const_smul h c⟩
 
 @[simp] theorem mk_zero : mk (0 : WeakStarLInftyPre μ E) = 0 := rfl
+
 @[simp] theorem mk_add (f g : WeakStarLInftyPre μ E) : mk (f + g) = mk f + mk g := rfl
+
 @[simp] theorem mk_neg (f : WeakStarLInftyPre μ E) : mk (-f) = -mk f := rfl
+
 @[simp] theorem mk_sub (f g : WeakStarLInftyPre μ E) : mk (f - g) = mk f - mk g := rfl
+
 @[simp] theorem mk_smul (c : ℝ) (f : WeakStarLInftyPre μ E) : mk (c • f) = c • mk f := rfl
 
 /-- Pointwise equal pre-maps define equal classes in `WeakStarLInfty μ E`. -/
@@ -711,6 +730,7 @@ theorem normedSpaceCore : NormedSpace.Core ℝ (WeakStarLInfty μ E) where
 
 /-- Normed additive commutative group structure on `WeakStarLInfty μ E`. -/
 instance : NormedAddCommGroup (WeakStarLInfty μ E) := NormedAddCommGroup.ofCore normedSpaceCore
+
 /-- Real normed vector space structure on `WeakStarLInfty μ E`. -/
 instance : NormedSpace ℝ (WeakStarLInfty μ E) := NormedSpace.ofCore normedSpaceCore
 
@@ -1138,12 +1158,15 @@ variable (μ E) in
 
 @[simp] theorem dualL1WeakStarEquiv_symm_apply (u : WeakStarLInfty μ E) :
     (dualL1WeakStarEquiv μ E).symm u = weakStarLInftyToDualL1 μ E u := rfl
+
 @[simp] theorem weakStarLInftyToDualL1_dualL1WeakStarEquiv (Λ : StrongDual ℝ (Lp E 1 μ)) :
     weakStarLInftyToDualL1 μ E (dualL1WeakStarEquiv μ E Λ) = Λ :=
   (dualL1WeakStarEquiv μ E).symm_apply_apply Λ
+
 @[simp] theorem dualL1WeakStarEquiv_weakStarLInftyToDualL1 (u : WeakStarLInfty μ E) :
     dualL1WeakStarEquiv μ E (weakStarLInftyToDualL1 μ E u) = u :=
   (dualL1WeakStarEquiv μ E).apply_symm_apply u
+
 @[simp] theorem weakStarLInftyPairing_dualL1WeakStarEquiv (Λ : StrongDual ℝ (Lp E 1 μ))
     (f : Lp E 1 μ) : weakStarLInftyPairing (dualL1WeakStarEquiv μ E Λ) f = Λ f := by
   change weakStarLInftyToDualL1 μ E (dualL1WeakStarEquiv μ E Λ) f = Λ f

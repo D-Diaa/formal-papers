@@ -50,6 +50,7 @@ open scoped TensorProduct _root_.Matrix
 /-! ### Section 1: E_6 Shell Setup and Complete 72-Root Classification -/
 
 private abbrev e6I2 : Fin DynkinType.E6.rank := ⟨2, by decide⟩
+
 private abbrev e6I4 : Fin DynkinType.E6.rank := ⟨4, by decide⟩
 
 private def e6r (x0 x1 x2 x3 x4 x5 : ℤ) : List ℤ :=

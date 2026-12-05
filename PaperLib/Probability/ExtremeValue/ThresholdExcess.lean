@@ -47,6 +47,7 @@ noncomputable def scaledThresholdExcessProbabilityMeasure (μ : Measure ℝ) [Is
     ⟨(thresholdExcessMeasure μ u).map (fun y ↦ y / s), by
       let _ := isProbabilityMeasure_thresholdExcessMeasure (μ := μ) hu; infer_instance⟩
   else ⟨generalizedParetoMeasure 1 ξ, isProbabilityMeasure_generalizedParetoMeasure zero_lt_one ξ⟩
+
 /-- Definitional unfolding of `scaledThresholdExcessProbabilityMeasure`. -/
 theorem scaledThresholdExcessProbabilityMeasure_def (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (s ξ u : ℝ) : scaledThresholdExcessProbabilityMeasure μ s ξ u =
@@ -55,6 +56,7 @@ theorem scaledThresholdExcessProbabilityMeasure_def (μ : Measure ℝ) [IsProbab
         ProbabilityMeasure ℝ)
       else ⟨generalizedParetoMeasure 1 ξ,
         isProbabilityMeasure_generalizedParetoMeasure zero_lt_one ξ⟩ := by rfl
+
 /-- When `cdf μ u < 1`, `scaledThresholdExcessProbabilityMeasure μ s ξ u` coerces to
 `(thresholdExcessMeasure μ u).map (fun y ↦ y / s)`. -/
 @[simp, grind =] theorem coe_scaledThresholdExcessProbabilityMeasure_of_cdf_lt_one {μ : Measure ℝ}
@@ -62,12 +64,14 @@ theorem scaledThresholdExcessProbabilityMeasure_def (μ : Measure ℝ) [IsProbab
     (scaledThresholdExcessProbabilityMeasure μ s ξ u : Measure ℝ) =
       (thresholdExcessMeasure μ u).map (fun y ↦ y / s) := by
   rw [scaledThresholdExcessProbabilityMeasure_def, dite_eq_left hu]; rfl
+
 /-- When `cdf μ u = 1`, `scaledThresholdExcessProbabilityMeasure μ s ξ u` coerces to
 `generalizedParetoMeasure 1 ξ`. -/
 @[simp] theorem coe_scaledThresholdExcessProbabilityMeasure_of_cdf_eq_one {μ : Measure ℝ}
     [IsProbabilityMeasure μ] {s ξ u : ℝ} (hu : cdf μ u = 1) :
     (scaledThresholdExcessProbabilityMeasure μ s ξ u : Measure ℝ) = generalizedParetoMeasure 1 ξ :=
   by rw [scaledThresholdExcessProbabilityMeasure_def, dite_eq_right (by linarith)]; rfl
+
 /-- For any Borel measures `μ, ν` on `ℝ`, threshold `u : ℝ`, and scale `s : ℝ`, the range of
 `y ↦ |cdf (thresholdExcessMeasure μ u) (s * y) - cdf ν y|` is bounded above. -/
 theorem bddAbove_range_abs_cdf_thresholdExcessMeasure_sub (μ ν : Measure ℝ) (u s : ℝ) :
@@ -78,6 +82,7 @@ theorem bddAbove_range_abs_cdf_thresholdExcessMeasure_sub (μ ν : Measure ℝ) 
       linarith [abs_of_nonneg (cdf_nonneg (thresholdExcessMeasure μ u) (s * y)),
         cdf_le_one (thresholdExcessMeasure μ u) (s * y),
         abs_of_nonneg (cdf_nonneg ν y), cdf_le_one ν y])⟩
+
 /-- For any `m : ℝ`, `0 < s`, and `ξ : ℝ`, membership in `InMaxDomainOfAttraction μ` is invariant
 between `generalizedExtremeValueMeasure m s ξ` and `generalizedExtremeValueMeasure 0 1 ξ`. -/
 theorem inMaxDomainOfAttraction_generalizedExtremeValueMeasure_iff (μ : Measure ℝ) {s : ℝ}
@@ -87,21 +92,28 @@ theorem inMaxDomainOfAttraction_generalizedExtremeValueMeasure_iff (μ : Measure
   have htype := (samePosAffineType_generalizedExtremeValueMeasure_iff hs zero_lt_one
     (m₁ := m) (m₂ := 0) (ξ₁ := ξ)).mpr rfl
   exact ⟨fun h ↦ h.of_samePosAffineType htype, fun h ↦ h.of_samePosAffineType htype.symm⟩
+
 private noncomputable def gevTail (ξ x : ℝ) : ℝ :=
   if ξ = 0 then exp (-x) else (1 + ξ * x) ^ (-1 / ξ)
+
 private theorem gevTail_def (ξ : ℝ) :
     gevTail ξ = fun x ↦ if ξ = 0 then exp (-x) else (1 + ξ * x) ^ (-1 / ξ) := rfl
+
 private noncomputable def gevInvTail (ξ τ : ℝ) : ℝ :=
   if ξ = 0 then -log τ else (τ ^ (-ξ) - 1) / ξ
+
 private theorem gevInvTail_def (ξ : ℝ) :
     gevInvTail ξ = fun τ ↦ if ξ = 0 then -log τ else (τ ^ (-ξ) - 1) / ξ := rfl
+
 private theorem gevTail_pos {ξ x : ℝ} (hw : 0 < 1 + ξ * x) : 0 < gevTail ξ x := by
   dsimp only [gevTail]; split_ifs <;> positivity
+
 private theorem continuousAt_gevTail {ξ x : ℝ} (hw : 0 < 1 + ξ * x) :
     ContinuousAt (gevTail ξ) x := by
   rw [gevTail_def]; by_cases hξ : ξ = 0
   · simp only [hξ, ↓reduceIte]; fun_prop
   · simp only [hξ, ↓reduceIte]; fun_prop (disch := left; exact hw.ne')
+
 private theorem strictAntiOn_gevTail (ξ : ℝ) : StrictAntiOn (gevTail ξ) {x : ℝ | 0 < 1 + ξ * x} :=
     fun x hx _ hy hxy ↦ by
   dsimp only [gevTail]; by_cases hξ : ξ = 0
@@ -109,35 +121,41 @@ private theorem strictAntiOn_gevTail (ξ : ℝ) : StrictAntiOn (gevTail ξ) {x :
   · simp only [hξ, ↓reduceIte]; rcases lt_or_gt_of_ne hξ with hneg | hpos
     · exact Real.rpow_lt_rpow hy.le (by nlinarith) (div_pos_of_neg_of_neg (by norm_num) hneg)
     · exact Real.rpow_lt_rpow_of_neg hx (by nlinarith) (div_neg_of_neg_of_pos (by norm_num) hpos)
+
 private theorem cdf_gev_zero_one_eq_exp_neg {ξ x : ℝ} (hw : 0 < 1 + ξ * x) :
     cdf (generalizedExtremeValueMeasure 0 1 ξ) x = exp (-gevTail ξ x) := by
   by_cases hξ : ξ = 0
   · subst hξ; rw [cdf_generalizedExtremeValueMeasure_zero zero_lt_one]; simp [gevTail]
   · rw [cdf_generalizedExtremeValueMeasure_eq zero_lt_one hξ,
       ite_eq_left (by simpa using hw : 0 < 1 + ξ * ((x - 0) / 1))]; simp [gevTail, hξ]
+
 private theorem survival_gpd_one_eq_gevTail {ξ y : ℝ} (hy : 0 ≤ y) (hw : 0 < 1 + ξ * y) :
     1 - cdf (generalizedParetoMeasure 1 ξ) y = gevTail ξ y := by
   rw [cdf_generalizedParetoMeasure_eq zero_lt_one]; rcases hy.eq_or_lt with rfl | hy_pos
   · simp [gevTail]
   · rw [ite_eq_right hy_pos.not_ge]; by_cases hξ : ξ = 0 <;> simp [hξ, hw, gevTail]
+
 private theorem one_add_mul_gevInvTail {ξ τ : ℝ} (hτ : 0 < τ) : 0 < 1 + ξ * gevInvTail ξ τ := by
   dsimp only [gevInvTail]; by_cases hξ : ξ = 0
   · simp [hξ]
   · simp only [hξ, ↓reduceIte,
       show 1 + ξ * ((τ ^ (-ξ) - 1) / ξ) = τ ^ (-ξ) by field_simp [hξ]; ring]
     exact rpow_pos_of_pos hτ _
+
 private theorem gevTail_gevInvTail {ξ τ : ℝ} (hτ : 0 < τ) : gevTail ξ (gevInvTail ξ τ) = τ := by
   by_cases hξ : ξ = 0
   · simp [gevTail, gevInvTail, hξ, exp_log hτ]
   · simp only [gevTail, gevInvTail, hξ, ↓reduceIte,
       show 1 + ξ * ((τ ^ (-ξ) - 1) / ξ) = τ ^ (-ξ) by field_simp [hξ]; ring,
       ← rpow_mul hτ.le, show -ξ * (-1 / ξ) = 1 by field_simp [hξ], rpow_one]
+
 private theorem gevInvTail_gevTail {ξ x : ℝ} (hw : 0 < 1 + ξ * x) :
     gevInvTail ξ (gevTail ξ x) = x := by
   by_cases hξ : ξ = 0
   · simp [gevTail, gevInvTail, hξ]
   · simp only [gevTail, gevInvTail, hξ, ↓reduceIte, ← rpow_mul hw.le,
       show (-1 / ξ) * -ξ = 1 by field_simp [hξ], rpow_one]; field_simp [hξ]; ring
+
 private theorem continuousOn_gevInvTail (ξ : ℝ) : ContinuousOn (gevInvTail ξ) (Ioi 0) :=
     fun τ (hτ : 0 < τ) ↦ by
   rw [gevInvTail_def]; by_cases hξ : ξ = 0
@@ -145,6 +163,7 @@ private theorem continuousOn_gevInvTail (ξ : ℝ) : ContinuousOn (gevInvTail ξ
     exact ContinuousAt.continuousWithinAt (by fun_prop (disch := exact hτ.ne'))
   · simp only [hξ, ↓reduceIte]; exact ContinuousAt.continuousWithinAt
       (by fun_prop (disch := first | exact hξ | left; exact hτ.ne'))
+
 private theorem strictAntiOn_gevInvTail (ξ : ℝ) : StrictAntiOn (gevInvTail ξ) (Ioi 0) :=
     fun u (hu : 0 < u) v (hv : 0 < v) huv ↦ by
   by_contra hnot; have hle := not_lt.mp hnot
@@ -154,12 +173,14 @@ private theorem strictAntiOn_gevInvTail (ξ : ℝ) : StrictAntiOn (gevInvTail ξ
   · have hanti : gevTail ξ (gevInvTail ξ v) < gevTail ξ (gevInvTail ξ u) :=
       strictAntiOn_gevTail ξ (one_add_mul_gevInvTail hu) (one_add_mul_gevInvTail hv) hlt
     rw [gevTail_gevInvTail hu, gevTail_gevInvTail hv] at hanti; exact huv.not_gt hanti
+
 private theorem one_add_mul_pos_of_le_inv_two_abs_add_one {ξ y : ℝ}
     (hy : |y| ≤ 1 / (2 * (|ξ| + 1))) : 0 < 1 + ξ * y := by
   have h1 : |ξ * y| ≤ 1 / 2 := by
     rw [abs_mul]; exact (mul_le_mul_of_nonneg_left hy (abs_nonneg ξ)).trans <| by
       rw [mul_one_div, div_le_div_iff₀ (by positivity) zero_lt_two]; linarith [abs_nonneg ξ]
   linarith [neg_abs_le (ξ * y)]
+
 private theorem bddAbove_range_pot_survival_diff (μ : Measure ℝ) {σ : ℝ → ℝ} (hσ : ∀ u, 0 < σ u)
     (ξ u : ℝ) : BddAbove (range fun z : ℝ ↦
       |(if z < 0 then 0 else 1 - survivalFun μ (u + σ u * z) / survivalFun μ u) -
@@ -178,6 +199,7 @@ private theorem bddAbove_range_pot_survival_diff (μ : Measure ℝ) {σ : ℝ �
       linarith [abs_of_nonneg (sub_nonneg.mpr hrat_le1),
         abs_of_nonneg (cdf_nonneg (generalizedParetoMeasure 1 ξ) z),
         cdf_le_one (generalizedParetoMeasure 1 ξ) z])
+
 private theorem tendsto_mul_survivalFun_comp {ι : Type*} {l : Filter ι} {μ : Measure ℝ} {ξ : ℝ}
     {σ : ℝ → ℝ} {u : ι → ℝ} {s : ι → ℝ} {τ c : ℝ} (hc : 0 ≤ c)
     (hpt : ∀ y ≥ 0, Tendsto (fun v ↦ survivalFun μ (v + σ v * y) / survivalFun μ v)
@@ -191,6 +213,7 @@ private theorem tendsto_mul_survivalFun_comp {ι : Type*} {l : Filter ι} {μ : 
   have hS_ne := (survivalFun_pos_iff_cdf_lt_one.mpr hlt1).ne'
   change s i * survivalFun μ (u i) * (survivalFun μ (u i + σ (u i) * c) / survivalFun μ (u i)) = _
   field_simp [hS_ne]
+
 private theorem forward_pot_survival {μ : Measure ℝ} {ξ : ℝ}
     (hdoa : InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure 0 1 ξ)) :
     ∃ σ : ℝ → ℝ, (∀ u : ℝ, 0 < σ u) ∧
@@ -340,6 +363,7 @@ private theorem forward_pot_survival {μ : Measure ℝ} {ξ : ℝ}
     have hzy : z ≤ y := hz_mem.2.le.trans hy_ge
     exact (div_le_div_of_nonneg_right (antitone_survivalFun μ (by nlinarith [hσ_pos u]))
       (survivalFun_nonneg μ u)).trans_lt hu_lt
+
 private theorem exists_pos_interior_gpd_point (ξ : ℝ) :
     ∃ y₀ > 0, 0 < 1 + ξ * y₀ ∧ 0 < 1 - cdf (generalizedParetoMeasure 1 ξ) y₀ ∧
       1 - cdf (generalizedParetoMeasure 1 ξ) y₀ < 1 := by
@@ -356,6 +380,7 @@ private theorem exists_pos_interior_gpd_point (ξ : ℝ) :
   · rw [survival_gpd_one_eq_gevTail hy₀_pos.le hw₀]; exact gevTail_pos hw₀
   · rw [survival_gpd_one_eq_gevTail hy₀_pos.le hw₀]
     exact (show gevTail ξ 0 = 1 by simp [gevTail]) ▸ strictAntiOn_gevTail ξ (by simp) hw₀ hy₀_pos
+
 private theorem tendsto_survivalFun_zero_of_pot {μ : Measure ℝ}
     {ξ : ℝ} {σ : ℝ → ℝ}
     (hpt : ∀ y ≥ 0, Tendsto (fun u ↦ survivalFun μ (u + σ u * y) / survivalFun μ u)
@@ -393,6 +418,7 @@ private theorem tendsto_survivalFun_zero_of_pot {μ : Measure ℝ}
       (coe_lt_rightEndpoint_iff μ).mpr (survivalFun_pos_iff_cdf_lt_one.mp hu_step.1), rfl⟩
     linarith [hu_step.2, (lt_div_iff₀ hr_pos).mp hu_close]
   rwa [hL_zero] at hlim_L
+
 private theorem tendsto_measureReal_Ici_div_survivalFun {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {ξ : ℝ} {σ : ℝ → ℝ}
     (hpt : ∀ y ≥ 0, Tendsto (fun u ↦ survivalFun μ (u + σ u * y) / survivalFun μ u)
@@ -473,6 +499,7 @@ private theorem tendsto_measureReal_Ici_div_survivalFun {μ : Measure ℝ} [IsPr
         mul_le_mul_of_nonneg_left (hdu.trans hSv_ge_Ici) ((inv_pos.mpr hd_pos).trans hm₁_gt).le
       nlinarith [antitone_survivalFun μ h_ge_u, (lt_div_iff₀ hSv_pos).mp hv_gt_m1,
         (inv_lt_iff_one_lt_mul₀ hd_pos).mp hm₁_gt]
+
 private theorem tendsto_quantile_one_sub_div_endpointFilter {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {ξ : ℝ} {σ : ℝ → ℝ}
     (hpt : ∀ y ≥ 0, Tendsto (fun u ↦ survivalFun μ (u + σ u * y) / survivalFun μ u)
@@ -528,6 +555,7 @@ private theorem tendsto_quantile_one_sub_div_endpointFilter {μ : Measure ℝ} [
     have hIci_pos := lt_of_lt_of_le (div_pos hτ hnR) hIci_ge
     rw [div_div_eq_mul_div, div_le_iff₀ hIci_pos]; nlinarith [(div_le_iff₀' hnR).mp hIci_ge]
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' h_lo_fun tendsto_const_nhds h_lo h_hi
+
 private theorem tendsto_quantile_shift_of_pot {μ : Measure ℝ} [IsProbabilityMeasure μ] {ξ : ℝ}
     {σ : ℝ → ℝ} (hσ : ∀ u : ℝ, 0 < σ u)
     (hpt : ∀ y ≥ 0, Tendsto (fun u ↦ survivalFun μ (u + σ u * y) / survivalFun μ u)
@@ -759,6 +787,7 @@ private theorem reverse_pot_survival {μ : Measure ℝ} [IsProbabilityMeasure μ
       rw [← survivalFun_def]
       exact hsurv.le.trans (mul_le_mul_of_nonneg_left (antitone_survivalFun μ
         (by linarith [(lt_div_iff₀ (hσ (b n))).mp hsh])) (Nat.cast_nonneg _))
+
 /-- **Balkema–de Haan–Pickands peaks-over-threshold theorem** (`List.TFAE` form): for any Borel
 probability measure `μ` on `ℝ` and shape `ξ : ℝ`, the following four statements are equivalent:
 1. `InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure 0 1 ξ)`;
@@ -864,6 +893,7 @@ theorem tfae_inMaxDomainOfAttraction_thresholdExcess (μ : Measure ℝ) [IsProba
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
     exact reverse_pot_survival hσ'_pos hpt' hsup'
   tfae_finish
+
 /-- Pairwise equivalence between `InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure 0 1 ξ)`
 and pointwise convergence of rescaled threshold excess CDFs to `generalizedParetoMeasure 1 ξ`. -/
 theorem inMaxDomainOfAttraction_iff_tendsto_cdf_thresholdExcessMeasure
@@ -873,6 +903,7 @@ theorem inMaxDomainOfAttraction_iff_tendsto_cdf_thresholdExcessMeasure
         ∀ y ≥ 0, Tendsto (fun u ↦ cdf (thresholdExcessMeasure μ u) (σ u * y))
           (rightEndpointLeftFilter μ) (𝓝 (cdf (generalizedParetoMeasure 1 ξ) y)) :=
   (tfae_inMaxDomainOfAttraction_thresholdExcess μ ξ).out 1 2
+
 /-- Pairwise equivalence between `InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure 0 1 ξ)`
 and uniform `sSup` convergence of rescaled threshold excess CDFs to `generalizedParetoMeasure 1 ξ`.
 -/
@@ -884,6 +915,7 @@ theorem inMaxDomainOfAttraction_iff_tendsto_sSup_cdf_thresholdExcessMeasure
           |cdf (thresholdExcessMeasure μ u) (σ u * y) - cdf (generalizedParetoMeasure 1 ξ) y|))
           (rightEndpointLeftFilter μ) (𝓝 0) :=
   (tfae_inMaxDomainOfAttraction_thresholdExcess μ ξ).out 1 3
+
 /-- Pairwise equivalence between `InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure 0 1 ξ)`
 and weak convergence in `ProbabilityMeasure ℝ` of `scaledThresholdExcessProbabilityMeasure` to
 `generalizedParetoMeasure 1 ξ`. -/
@@ -919,6 +951,7 @@ theorem inMaxDomainOfAttraction_generalizedParetoMeasure {s : ℝ} (hs : 0 < s) 
   rw [mul_one] at hmap; rw [thresholdExcessMeasure_generalizedParetoMeasure hs hu0 hsu, ← hmap,
     show (fun x : ℝ ↦ (s + ξ * u) * x) = fun x : ℝ ↦ 0 + (s + ξ * u) * x by ext; ring,
     cdf_map_affine_of_pos hsu, sub_zero, mul_div_cancel_left₀ y hsu.ne']
+
 /-- Active non-vacuity witness for the Balkema–de Haan–Pickands theorem across every real shape
 `ξ : ℝ`: `generalizedParetoMeasure 1 ξ` satisfies both maximum-domain attraction and weak
 threshold-excess convergence. -/
@@ -935,6 +968,7 @@ theorem exists_inMaxDomainOfAttraction_thresholdExcess_witness (ξ : ℝ) :
   have hdoa := inMaxDomainOfAttraction_generalizedParetoMeasure zero_lt_one ξ
   exact ⟨generalizedParetoMeasure 1 ξ, inferInstance, hdoa,
     (inMaxDomainOfAttraction_iff_tendsto_scaledThresholdExcess _ ξ).mp hdoa⟩
+
 /-- Non-tautology witness: for distinct shapes `ξ₁ ≠ ξ₂`, `generalizedParetoMeasure 1 ξ₁` does not
 lie in `InMaxDomainOfAttraction _ (generalizedExtremeValueMeasure 0 1 ξ₂)`. -/
 theorem exists_not_inMaxDomainOfAttraction_generalizedExtremeValueMeasure {ξ₁ ξ₂ : ℝ}

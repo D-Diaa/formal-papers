@@ -643,7 +643,9 @@ namespace IsMilnorBasis
 variable {e : OrthonormalBasis (Fin 3) ℝ L} {l₁ l₂ l₃ : ℝ}
 
 theorem lie_one_two (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 1, e 2⁆ = l₁ • e 0 := h.1
+
 theorem lie_two_zero (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 2, e 0⁆ = l₂ • e 1 := h.2.1
+
 theorem lie_zero_one (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 0, e 1⁆ = l₃ • e 2 := h.2.2
 
 theorem lie_two_one (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 2, e 1⁆ = -l₁ • e 0 := by
@@ -846,7 +848,9 @@ theorem milnorMu_def (l₁ l₂ l₃ : ℝ) (i : Fin 3) :
   rfl
 
 @[simp] theorem milnorMu_zero (l₁ l₂ l₃ : ℝ) : milnorMu l₁ l₂ l₃ 0 = (l₂ + l₃ - l₁) / 2 := rfl
+
 @[simp] theorem milnorMu_one (l₁ l₂ l₃ : ℝ) : milnorMu l₁ l₂ l₃ 1 = (l₃ + l₁ - l₂) / 2 := rfl
+
 @[simp] theorem milnorMu_two (l₁ l₂ l₃ : ℝ) : milnorMu l₁ l₂ l₃ 2 = (l₁ + l₂ - l₃) / 2 := rfl
 
 namespace IsMilnorBasis

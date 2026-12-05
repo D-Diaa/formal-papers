@@ -78,6 +78,7 @@ def PeriodicConfig.ofLattice (L : Submodule ℤ E) : PeriodicConfig E := ⟨L, {
 
 @[simp] theorem PeriodicConfig.ofLattice_lattice (L : Submodule ℤ E) :
     (PeriodicConfig.ofLattice L).lattice = L := rfl
+
 @[simp] theorem PeriodicConfig.ofLattice_offsets (L : Submodule ℤ E) :
     (PeriodicConfig.ofLattice L).offsets = {0} := rfl
 
@@ -171,13 +172,17 @@ theorem isUnitDensityPeriodic_def (P : PeriodicConfig E) :
 
 theorem IsUnitDensityPeriodic.discreteTopology {P : PeriodicConfig E}
     (h : IsUnitDensityPeriodic P) : DiscreteTopology P.lattice := h.1
+
 theorem IsUnitDensityPeriodic.isZLattice {P : PeriodicConfig E} (h : IsUnitDensityPeriodic P)
     [DiscreteTopology P.lattice] : IsZLattice ℝ P.lattice := ⟨h.2.1⟩
+
 theorem IsUnitDensityPeriodic.offsets_nonempty {P : PeriodicConfig E}
     (h : IsUnitDensityPeriodic P) : P.offsets.Nonempty := h.2.2.1
+
 theorem IsUnitDensityPeriodic.sub_mem_lattice_eq {P : PeriodicConfig E}
     (h : IsUnitDensityPeriodic P) {a b : E} (ha : a ∈ P.offsets) (hb : b ∈ P.offsets)
     (hab : a - b ∈ P.lattice) : a = b := h.2.2.2.1 a ha b hb hab
+
 theorem IsUnitDensityPeriodic.card_offsets_eq_covolume {P : PeriodicConfig E}
     (h : IsUnitDensityPeriodic P) : (P.offsets.card : ℝ) = covolume P.lattice := h.2.2.2.2
 

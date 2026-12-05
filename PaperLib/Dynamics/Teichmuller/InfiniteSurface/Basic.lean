@@ -137,7 +137,9 @@ namespace PaperLib.Dynamics.Teichmuller.InfiniteSurface
 def dirVec (θ : ℝ) : Fin 2 → ℝ := ![Real.cos θ, Real.sin θ]
 
 lemma dirVec_def (θ : ℝ) : dirVec θ = ![Real.cos θ, Real.sin θ] := by rfl
+
 @[simp, grind =] lemma dirVec_zero (θ : ℝ) : dirVec θ 0 = Real.cos θ := by rfl
+
 @[simp, grind =] lemma dirVec_one (θ : ℝ) : dirVec θ 1 = Real.sin θ := by rfl
 
 /-- The counterclockwise unit normal vector $(-\sin \theta, \cos \theta) \in \mathbb{R}^2$ to
@@ -145,7 +147,9 @@ lemma dirVec_def (θ : ℝ) : dirVec θ = ![Real.cos θ, Real.sin θ] := by rfl
 def perpDirVec (θ : ℝ) : Fin 2 → ℝ := ![-Real.sin θ, Real.cos θ]
 
 lemma perpDirVec_def (θ : ℝ) : perpDirVec θ = ![-Real.sin θ, Real.cos θ] := by rfl
+
 @[simp, grind =] lemma perpDirVec_zero (θ : ℝ) : perpDirVec θ 0 = -Real.sin θ := by rfl
+
 @[simp, grind =] lemma perpDirVec_one (θ : ℝ) : perpDirVec θ 1 = Real.cos θ := by rfl
 
 /-- The unit direction vector `dirVec θ` is never zero. -/

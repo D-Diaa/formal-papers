@@ -79,6 +79,7 @@ def IsBBFSubsurfaceBlowup (S : Set G) (Γ : ∀ m : M, SimpleGraph (V m))
       (@pseudoMetricSpacePi A (fun a ↦ Metric.QuasiTreeOfSpaces (π a) (K a) (L a)) _
         fun a ↦ ((hBBF a).metricSpaceQuasiTreeOfSpaces (hconn a) (hL a)).toPseudoMetricSpace)
       L_G C_G Φ
+
 /-- Definitional unfolding of `Group.IsBBFSubsurfaceBlowup`. -/
 theorem isBBFSubsurfaceBlowup_def (S : Set G) (Γ : ∀ m : M, SimpleGraph (V m))
     (π : ∀ a (i : I a), I a → Set (X a i)) (θ K L : A → ℝ) (L₀ C₀ : ℝ)
@@ -128,58 +129,72 @@ theorem isBBFSubsurfaceBlowup_iff :
           (@pseudoMetricSpacePi A (fun a ↦ Metric.QuasiTreeOfSpaces (π a) (K a) (L a)) _
             fun a ↦ ((hBBF a).metricSpaceQuasiTreeOfSpaces (hconn a) (hL a)).toPseudoMetricSpace)
           L_G C_G Φ := Iff.rfl
+
 /-- Finiteness of `S` in a BBF subsurface blowup. -/
 theorem IsBBFSubsurfaceBlowup.finite_gen
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) : S.Finite := h.1
+
 /-- Finiteness of `M` in a BBF subsurface blowup. -/
 theorem IsBBFSubsurfaceBlowup.finite_model
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) : Finite M := h.2.1
+
 /-- Countability of `I a` in a BBF subsurface blowup. -/
 theorem IsBBFSubsurfaceBlowup.countable_index
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) :
     Countable (I a) := h.2.2.1 a
+
 /-- Subgroup generation `Subgroup.closure S = ⊤` in a BBF subsurface blowup. -/
 theorem IsBBFSubsurfaceBlowup.closure_eq_top
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) :
     Subgroup.closure S = ⊤ := h.2.2.2.1
+
 /-- Finite generation `Group.FG G` from a BBF subsurface blowup. -/
 theorem IsBBFSubsurfaceBlowup.fg
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) : Group.FG G :=
   fg_iff.mpr ⟨S, h.closure_eq_top, h.finite_gen⟩
+
 /-- Every model graph `Γ m` in a BBF subsurface blowup is a subsurface curve graph. -/
 theorem IsBBFSubsurfaceBlowup.isSubsurfaceCurveGraph
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (m : M) :
     (Γ m).IsSubsurfaceCurveGraph := h.2.2.2.2.1 m
+
 /-- Each factor `a : A` carries `Metric.IsBBFProjection (θ a) (π a)`. -/
 theorem IsBBFSubsurfaceBlowup.isBBFProjection
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) :
     Metric.IsBBFProjection (θ a) (π a) := h.2.2.2.2.2.1 a
+
 /-- Positivity `0 < K a` of the projection-graph threshold in each factor. -/
 theorem IsBBFSubsurfaceBlowup.K_pos
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) : 0 < K a :=
   h.2.2.2.2.2.2.1 a
+
 /-- Positivity `0 < L a` of the attached edge length in each factor. -/
 theorem IsBBFSubsurfaceBlowup.L_pos
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) : 0 < L a :=
   h.2.2.2.2.2.2.2.1 a
+
 /-- Connectivity of `Metric.projectionGraph (π a) (K a)` in each factor. -/
 theorem IsBBFSubsurfaceBlowup.connected_projectionGraph
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) :
     (Metric.projectionGraph (π a) (K a)).Connected := h.2.2.2.2.2.2.2.2.1 a
+
 /-- Geodesicity of `Metric.QuasiTreeOfSpaces (π a) (K a) (L a)` in each factor. -/
 theorem IsBBFSubsurfaceBlowup.isGeodesicSpace_quasiTree
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) (a : A) :
     @TauCeti.IsGeodesicSpace (Metric.QuasiTreeOfSpaces (π a) (K a) (L a))
       ((h.isBBFProjection a).metricSpaceQuasiTreeOfSpaces
         (h.connected_projectionGraph a) (h.L_pos a)).toPseudoMetricSpace := h.2.2.2.2.2.2.2.2.2.1 a
+
 /-- Uniform piece multiplicative constant lower bound `1 ≤ L₀`. -/
 theorem IsBBFSubsurfaceBlowup.one_le_L₀
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) : 1 ≤ L₀ :=
   h.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Uniform piece additive constant nonnegativity `0 ≤ C₀`. -/
 theorem IsBBFSubsurfaceBlowup.C₀_nonneg
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) : 0 ≤ C₀ :=
   h.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Uniform `(L₀, C₀)`-quasi-isometric embedding of each piece `X a i` into
 `(V (μ a i), d_Γ)`. -/
 theorem IsBBFSubsurfaceBlowup.isQuasiIsometricEmbedding_piece
@@ -187,6 +202,7 @@ theorem IsBBFSubsurfaceBlowup.isQuasiIsometricEmbedding_piece
     @Metric.IsQuasiIsometricEmbedding (X a i) (V (μ a i)) inferInstance
       (h.isSubsurfaceCurveGraph (μ a i)).connected.metricSpace.toPseudoMetricSpace
       L₀ C₀ (pieceEmb a i) := h.2.2.2.2.2.2.2.2.2.2.2.2.1 a i
+
 /-- Quasi-isometric embedding of `(G, d_S)` into the finite `ℓ^∞` product of quasi-trees. -/
 theorem IsBBFSubsurfaceBlowup.exists_isQuasiIsometricEmbedding_group
     (h : IsBBFSubsurfaceBlowup.{u} S Γ π θ K L L₀ C₀ μ pieceEmb Φ) :
@@ -228,6 +244,7 @@ def AdmitsBBFSubsurfaceBlowup.{u} {G : Type u} [Group G] (S : Set G) : Prop :=
     (pieceEmb : ∀ a (i : I a), X a i → V (μ a i))
     (Φ : G → ∀ a : A, Metric.QuasiTreeOfSpaces (π a) (K a) (L a)),
     @IsBBFSubsurfaceBlowup.{u} G _ M V A instFinA I X instX S Γ π θ K L L₀ C₀ μ pieceEmb Φ
+
 /-- Definitional unfolding of `Group.AdmitsBBFSubsurfaceBlowup`. -/
 theorem admitsBBFSubsurfaceBlowup_def.{u} {G : Type u} [Group G] (S : Set G) :
     AdmitsBBFSubsurfaceBlowup.{u} S =
@@ -254,14 +271,17 @@ theorem admitsBBFSubsurfaceBlowup_iff.{u} {G : Type u} [Group G] {S : Set G} :
         @IsBBFSubsurfaceBlowup.{u} G _ M V A instFinA I X instX S Γ π θ K L L₀ C₀ μ
           pieceEmb Φ :=
   Iff.rfl
+
 /-- `AdmitsBBFSubsurfaceBlowup S` entails finiteness of `S`. -/
 theorem AdmitsBBFSubsurfaceBlowup.finite_gen.{u} {G : Type u} [Group G] {S : Set G}
     (h : AdmitsBBFSubsurfaceBlowup.{u} S) : S.Finite :=
   let ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hB⟩ := h; hB.finite_gen
+
 /-- `AdmitsBBFSubsurfaceBlowup S` entails `Subgroup.closure S = ⊤`. -/
 theorem AdmitsBBFSubsurfaceBlowup.closure_eq_top.{u} {G : Type u} [Group G] {S : Set G}
     (h : AdmitsBBFSubsurfaceBlowup.{u} S) : Subgroup.closure S = ⊤ :=
   let ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hB⟩ := h; hB.closure_eq_top
+
 /-- Every group admitting a BBF subsurface blowup is finitely generated (`Group.FG`). -/
 theorem AdmitsBBFSubsurfaceBlowup.fg.{u} {G : Type u} [Group G] {S : Set G}
     (h : AdmitsBBFSubsurfaceBlowup.{u} S) : Group.FG G :=
@@ -291,6 +311,7 @@ theorem AdmitsBBFSubsurfaceBlowup.exists_simultaneous_treeProduct.{u} {G : Type 
     exists_simultaneous_treeProduct_of_bbfSubsurfaceBlowup hBlowup
   exact ⟨M, V, Γ, A, instFinA, I, X, instX, π, θ, K, L, L₀, C₀, μ, pieceEmb, Φ, hBlowup,
     ℓ, L', C', hℓ, hL', hC', hMod, hPiece⟩
+
 private lemma AdmitsBBFSubsurfaceBlowup.pullback_qi.{u} {G₁ G₂ : Type u} [Group G₁]
     [Group G₂] {S₁ : Set G₁} (hAdmits : AdmitsBBFSubsurfaceBlowup.{u} S₁) {S₂ : Set G₂}
     (h₂_fin : S₂.Finite) (h₂ : Subgroup.closure S₂ = ⊤)
@@ -406,6 +427,7 @@ theorem admitsBBFSubsurfaceBlowup_multiplicative_int :
     toAdd_ofAdd, toAdd_ofAdd, ← Int.cast_sub]
   obtain ⟨k, hk | hk⟩ := Int.eq_nat_or_neg (Multiplicative.toAdd g - Multiplicative.toAdd h) <;>
     simp [hk]
+
 private lemma not_fg_multiplicative_rat : ¬ Group.FG (Multiplicative ℚ) := by
   rw [Group.fg_iff]; rintro ⟨S, hS_top, hS_fin⟩; classical
   let s : Finset ℚ := hS_fin.toFinset.image Multiplicative.toAdd

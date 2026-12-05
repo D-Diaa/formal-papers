@@ -19,29 +19,25 @@ import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Concrete Tannaka--Krein--Woronowicz Category Reconstruction
+# Matrix `⋆`-Subalgebra Trace Positivity and GNS--Gelfand Character Separation
 
-Self-contained proof under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
-the concrete symmetric Tannaka--Krein--Woronowicz category reconstruction theorem:
+This file establishes two core analytic ingredients for concrete Tannaka--Krein--Woronowicz
+duality:
 
 1. **Finite-dimensional matrix `⋆`-subalgebra trace positivity and faithfulness**:
    For any unital `⋆`-subalgebra `M ⊆ M_d(ℂ)` and any Hilbert--Schmidt orthonormal basis `{b_k}` of
-   `M`, the quadratic expression `∑ k, Tr(b_kᴴ X b_k Xᴴ)` is real, nonnegative, and vanishes if and
+   `M`, the quadratic expression `∑ k, Tr(b_kᴴ X b_k Xᴴ)` is real and nonnegative, and vanishes
    only if `X` lies in the commutator span `{Y T - T Y | T ∈ M, Y ∈ M_d(ℂ)}`.
 2. **GNS--Gelfand character separation**:
    Any commutative unital `ℂ`-`⋆`-algebra admitting a faithful positive linear functional with
    bounded left-multiplication operators has points separated by unital `⋆`-characters
    `A →⋆ₐ[ℂ] ℂ`.
-3. **Concrete category reconstruction**:
-   Combining (1) and (2) on the universal commutative `⋆`-algebra `A_C = (⨁_w M_{N^|w|}(ℂ)) / J`
-   equipped with its Haar state `h([X]_w) = Tr(X P_w)` reconstructs every concrete symmetric tensor
-   `⋆`-category `C` over `ℂ^N` from its unitary Tannakian subgroup `G_C ≤ U_N`.
 
 ## Main results
 
 * `PaperLib.RepresentationTheory.Compact.matrixStarSubalgebra_trace_sum_nonneg_and_commutator`:
-  positivity and commutator characterization of `∑ k, Tr(b_kᴴ X b_k Xᴴ)` for any Hilbert--Schmidt
-  orthonormal basis of a finite-dimensional unital matrix `⋆`-subalgebra.
+  positivity and commutator-span criterion for vanishing of `∑ k, Tr(b_kᴴ X b_k Xᴴ)` for any
+  Hilbert--Schmidt orthonormal basis of a finite-dimensional unital matrix `⋆`-subalgebra.
 * `PaperLib.RepresentationTheory.Compact.eq_zero_of_forall_starAlgHom_eq_zero_of_faithful_state`:
   character separation for commutative unital `ℂ`-`⋆`-algebras with a faithful bounded-action state.
 
@@ -57,7 +53,7 @@ the concrete symmetric Tannaka--Krein--Woronowicz category reconstruction theore
 
 ## Tags
 
-Tannaka--Krein duality, Woronowicz duality, concrete tensor category, GNS construction,
+Tannaka--Krein duality, Woronowicz duality, matrix star-subalgebra, GNS construction,
 Gelfand--Naimark theorem
 -/
 

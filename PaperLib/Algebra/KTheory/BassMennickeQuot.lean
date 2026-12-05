@@ -78,26 +78,32 @@ theorem isUnimodularPair_iff_span_top {R : Type*} [CommRing R] {p : R × R} :
 /-- Every pair `(1, b)` with first coordinate `1` is unimodular. -/
 theorem isUnimodularPair_one_left {R : Type*} [CommRing R] (b : R) :
     IsUnimodularPair R (1, b) := isCoprime_one_left
+
 /-- Symmetry of unimodular pairs under coordinate transposition. -/
 theorem isUnimodularPair_swap {R : Type*} [CommRing R] {p : R × R}
     (hp : IsUnimodularPair R p) : IsUnimodularPair R (p.2, p.1) := hp.symm
+
 /-- First-coordinate shear `(a, b) ↦ (a + t * b, b)` preserves unimodularity. -/
 theorem isUnimodularPair_add_mul_fst {R : Type*} [CommRing R] {p : R × R}
     (hp : IsUnimodularPair R p) (t : R) : IsUnimodularPair R (p.1 + t * p.2, p.2) :=
   isCoprime_add_mul_left hp t
+
 /-- Second-coordinate shear `(a, b) ↦ (a, b + s * a)` preserves unimodularity. -/
 theorem isUnimodularPair_add_mul_snd {R : Type*} [CommRing R] {p : R × R}
     (hp : IsUnimodularPair R p) (s : R) : IsUnimodularPair R (p.1, p.2 + s * p.1) :=
   isCoprime_add_mul_right hp s
+
 /-- Every matrix in `Matrix.SpecialLinearGroup (Fin 2) R` has unimodular first column. -/
 theorem isUnimodularPair_firstColSL2 {R : Type*} [CommRing R]
     (M : Matrix.SpecialLinearGroup (Fin 2) R) : IsUnimodularPair R (M.1 0 0, M.1 1 0) := by
   have hdet : M.1.det = 1 := M.2
   rw [Matrix.det_fin_two] at hdet
   exact ⟨M.1 1 1, -M.1 0 1, by linear_combination hdet⟩
+
 /-- Congruence-admissible unimodular pair `(a, b)` modulo an ideal `m : Ideal R`. -/
 def IsAdmissiblePair {R : Type*} [CommRing R] (m : Ideal R) (p : R × R) : Prop :=
   IsCoprime p.1 p.2 ∧ p.1 - 1 ∈ m ∧ p.2 ∈ m
+
 /-- Every congruence-admissible pair is unimodular. -/
 theorem isUnimodular_of_admissible {R : Type*} [CommRing R] {m : Ideal R} {p : R × R}
     (hp : IsAdmissiblePair m p) : IsUnimodularPair R p := hp.1
@@ -172,21 +178,27 @@ theorem admissibleRow_ext {R : Type*} [CommRing R] {m : Ideal R}
 /-- The base admissible row `(1, 0) ∈ W_m(R)`. -/
 def oneZeroRow (R : Type*) [CommRing R] (m : Ideal R) : AdmissibleRow R m :=
   ⟨(1, 0), isAdmissiblePair_one_zero m⟩
+
 /-- Default `(1, 0)` witness on `AdmissibleRow R m`. -/
 scoped instance instInhabitedAdmissibleRow {R : Type*} [CommRing R] {m : Ideal R} :
     Inhabited (AdmissibleRow R m) := ⟨oneZeroRow R m⟩
+
 /-- The admissible row `(1, b) ∈ W_m(R)` attached to `b ∈ m`. -/
 def oneRow {R : Type*} [CommRing R] (m : Ideal R) {b : R} (hb : b ∈ m) :
     AdmissibleRow R m := ⟨(1, b), isAdmissiblePair_one_left hb⟩
+
 /-- The admissible row `(a, 1 - a) ∈ W_m(R)` attached to `a - 1 ∈ m`. -/
 def oneSubRow {R : Type*} [CommRing R] (m : Ideal R) {a : R} (ha : a - 1 ∈ m) :
     AdmissibleRow R m := ⟨(a, 1 - a), isAdmissiblePair_one_sub ha⟩
+
 /-- Negation of the second coordinate `(a, b) ↦ (a, -b)` on `AdmissibleRow R m`. -/
 def negSndRow {R : Type*} [CommRing R] {m : Ideal R} (x : AdmissibleRow R m) :
     AdmissibleRow R m := ⟨(x.1.1, -x.1.2), isAdmissiblePair_neg_snd x.2⟩
+
 /-- Elementary first-coordinate transvection `(a, b) ↦ (a + t * b, b)` on `AdmissibleRow R m`. -/
 def shiftFirst {R : Type*} [CommRing R] {m : Ideal R} (t : R) (x : AdmissibleRow R m) :
     AdmissibleRow R m := ⟨(x.1.1 + t * x.1.2, x.1.2), isAdmissiblePair_shiftFirst x.2 t⟩
+
 /-- Elementary second-coordinate transvection `(a, b) ↦ (a, b + s * a)` for `s ∈ m`. -/
 def shiftSecond {R : Type*} [CommRing R] {m : Ideal R} {s : R} (hs : s ∈ m)
     (x : AdmissibleRow R m) : AdmissibleRow R m :=
@@ -219,6 +231,7 @@ structure BezoutRowLift (R : Type*) where
   /-- Lower-left entry `b`. -/ b : R
   /-- Lower-right cofactor `u`. -/ u : R
   /-- Negated upper-right cofactor `v`. -/ v : R
+
 /-- Identity-matrix Bézout lift `(1, 0, 1, 0)`. -/
 scoped instance instInhabitedBezoutRowLift (R : Type*) [CommRing R] :
     Inhabited (BezoutRowLift R) := ⟨⟨1, 0, 1, 0⟩⟩
@@ -305,6 +318,7 @@ section UniversalMennickeQuotient
 def HasFirstShiftInv {R G : Type*} [CommRing R] (m : Ideal R)
     (f : AdmissibleRow R m → G) : Prop :=
   ∀ (x : AdmissibleRow R m) (t : R), f (shiftFirst t x) = f x
+
 /-- **(MS1b)** Invariance under second-coordinate shears `(a, b) ↦ (a, b + s * a)` for `s ∈ m`. -/
 def HasSecondShiftInv {R G : Type*} [CommRing R] (m : Ideal R)
     (f : AdmissibleRow R m → G) : Prop :=
@@ -635,12 +649,14 @@ theorem subset_mennickeRelSubgroup (R : Type*) [CommRing R] (m : Ideal R) :
 structure MennickeQuot (R : Type*) [CommRing R] (m : Ideal R) where
   /-- Underlying coset in `FreeAbelianGroup (AdmissibleRow R m) ⧸ mennickeRelSubgroup R m`. -/
   toQuot : FreeAbelianGroup (AdmissibleRow R m) ⧸ mennickeRelSubgroup R m
+
 /-- Extensionality for `MennickeQuot R m`. -/
 theorem mennickeQuot_ext {R : Type*} [CommRing R] {m : Ideal R}
     {q₁ q₂ : MennickeQuot R m} (h : q₁.toQuot = q₂.toQuot) : q₁ = q₂ := by
   cases q₁
   cases q₂
   congr
+
 /-- Multiplicative commutative group structure on `MennickeQuot R m`. -/
 scoped instance instCommGroupMennickeQuot (R : Type*) [CommRing R] (m : Ideal R) :
     CommGroup (MennickeQuot R m) where
@@ -652,6 +668,7 @@ scoped instance instCommGroupMennickeQuot (R : Type*) [CommRing R] (m : Ideal R)
   mul_one _ := mennickeQuot_ext (add_zero _)
   inv_mul_cancel _ := mennickeQuot_ext (neg_add_cancel _)
   mul_comm _ _ := mennickeQuot_ext (add_comm _ _)
+
 /-- Pointed identity witness on `MennickeQuot R m`. -/
 scoped instance instInhabitedMennickeQuot (R : Type*) [CommRing R] (m : Ideal R) :
     Inhabited (MennickeQuot R m) := ⟨1⟩
@@ -680,19 +697,24 @@ theorem isMennickeSymbol_mennickeSym (R : Type*) [CommRing R] (m : Ideal R) :
 
 @[scoped simp] theorem mennickeSym_oneZeroRow (R : Type*) [CommRing R] (m : Ideal R) :
     mennickeSym R m (oneZeroRow R m) = 1 := map_oneZeroRow (isMennickeSymbol_mennickeSym R m)
+
 @[scoped simp] theorem mennickeSym_oneRow {R : Type*} [CommRing R] {m : Ideal R} {b : R}
     (hb : b ∈ m) : mennickeSym R m (oneRow m hb) = 1 :=
   map_oneRow (isMennickeSymbol_mennickeSym R m) hb
+
 @[scoped simp] theorem mennickeSym_oneSubRow {R : Type*} [CommRing R] {m : Ideal R} {a : R}
     (ha : a - 1 ∈ m) : mennickeSym R m (oneSubRow m ha) = 1 :=
   map_oneSubRow (isMennickeSymbol_mennickeSym R m) ha
+
 @[scoped simp] theorem mennickeSym_shiftFirst {R : Type*} [CommRing R] {m : Ideal R}
     (t : R) (x : AdmissibleRow R m) : mennickeSym R m (shiftFirst t x) = mennickeSym R m x :=
   (isMennickeSymbol_mennickeSym R m).1 x t
+
 @[scoped simp] theorem mennickeSym_shiftSecond {R : Type*} [CommRing R] {m : Ideal R}
     {s : R} (hs : s ∈ m) (x : AdmissibleRow R m) :
     mennickeSym R m (shiftSecond hs x) = mennickeSym R m x :=
   (isMennickeSymbol_mennickeSym R m).2.1 x hs
+
 @[scoped simp] theorem mennickeSym_negSndRow {R : Type*} [CommRing R] {m : Ideal R}
     (x : AdmissibleRow R m) : mennickeSym R m (negSndRow x) = mennickeSym R m x :=
   map_negSndRow (isMennickeSymbol_mennickeSym R m) x
@@ -893,6 +915,7 @@ theorem surjective_fieldTorsionEquiv (F : Type*) [Field F] :
 scoped instance instFiniteFieldTorsion (F : Type*) [Field F] [NumberField F] :
     Finite (CommGroup.torsion Fˣ) :=
   Finite.of_equiv (NumberField.Units.torsion F) (fieldTorsionEquiv F).toEquiv
+
 scoped instance instIsCyclicFieldTorsion (F : Type*) [Field F] [NumberField F] :
     IsCyclic (CommGroup.torsion Fˣ) :=
   isCyclic_of_surjective (fieldTorsionEquiv F).toMonoidHom (fieldTorsionEquiv F).surjective
@@ -1036,14 +1059,18 @@ theorem mem_bmsReciprocity_iff_realPos {F : Type*} [Field F]
 
 /-- The global Bass–Milnor–Serre reciprocity group `C_F` of a number field `F`. -/
 def BmsReciprocityGroup (F : Type*) [Field F] : Type _ := ↥(bmsReciprocitySubgroup F)
+
 /-- Commutative group structure on `BmsReciprocityGroup F`. -/
 scoped instance instCommGroupBmsReciprocity (F : Type*) [Field F] :
     CommGroup (BmsReciprocityGroup F) := inferInstanceAs (CommGroup ↥(bmsReciprocitySubgroup F))
+
 /-- Pointed identity witness on `BmsReciprocityGroup F`. -/
 scoped instance instInhabitedBmsReciprocity (F : Type*) [Field F] :
     Inhabited (BmsReciprocityGroup F) := ⟨1⟩
+
 scoped instance instFiniteBmsReciprocity (F : Type*) [Field F] [NumberField F] :
     Finite (BmsReciprocityGroup F) := Subtype.finite
+
 scoped instance instIsCyclicBmsReciprocity (F : Type*) [Field F] [NumberField F] :
     IsCyclic (BmsReciprocityGroup F) := Subgroup.isCyclic (bmsReciprocitySubgroup F)
 
@@ -1165,6 +1192,7 @@ def PosFourRow : Type := {p : ℤ × ℤ // IsPosFourRow p}
 
 /-- The base row `(1, 0)` in `PosFourRow`. -/
 def basePosFourRow : PosFourRow := ⟨(1, 0), isPosFourRow_one_zero⟩
+
 /-- Default `(1, 0)` witness on `PosFourRow`. -/
 scoped instance instInhabitedPosFourRow : Inhabited PosFourRow := ⟨basePosFourRow⟩
 
@@ -1273,14 +1301,17 @@ structure RatModulusSpec where
   /-- Admissible second entry `b ∈ 𝓞 ℚ`. -/ rowSnd : 𝓞 ℚ
   /-- Bézout cofactor `u ∈ 𝓞 ℚ`. -/ bezoutU : 𝓞 ℚ
   /-- Bézout cofactor `v ∈ 𝓞 ℚ`. -/ bezoutV : 𝓞 ℚ
+
 /-- Validity predicate for `RatModulusSpec` modulo `(modulusNat)` in `𝓞 ℚ`. -/
 def IsRatModulusSpec (S : RatModulusSpec) : Prop :=
   Ideal.span {(S.modulusNat : 𝓞 ℚ)} ≠ ⊥ ∧
     IsBezoutRowLift (Ideal.span {(S.modulusNat : 𝓞 ℚ)})
       ⟨S.rowFst, S.rowSnd, S.bezoutU, S.bezoutV⟩ ∧
     S.rowSnd ≠ 0
+
 /-- Ground configuration 1: modulus `(3)` in `𝓞 ℚ` with row `(4, 3)` and cofactors `(-2, 3)`. -/
 def ratModThreeSpec : RatModulusSpec := ⟨3, 4, 3, -2, 3⟩
+
 /-- Default modulus-`(3)` witness on `RatModulusSpec`. -/
 scoped instance instInhabitedRatModulusSpec : Inhabited RatModulusSpec := ⟨ratModThreeSpec⟩
 

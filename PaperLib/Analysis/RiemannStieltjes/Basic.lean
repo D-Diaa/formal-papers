@@ -44,16 +44,20 @@ variable {a b : ℝ}
 /-- Subdivision `Q` refines `P` if every node of `P` appears among the nodes of `Q`. -/
 def IsRefinement (Q P : IntervalSubdivision a b) : Prop :=
   ∀ i : Fin (P.n + 1), ∃ j : Fin (Q.n + 1), Q.pts j = P.pts i
+
 /-- Explicit unfolding of `IntervalSubdivision.IsRefinement`. -/
 theorem isRefinement_def (Q P : IntervalSubdivision a b) :
     Q.IsRefinement P = ∀ i : Fin (P.n + 1), ∃ j : Fin (Q.n + 1), Q.pts j = P.pts i := by rfl
+
 @[grind =]
 theorem isRefinement_iff (Q P : IntervalSubdivision a b) :
     Q.IsRefinement P ↔ ∀ i : Fin (P.n + 1), ∃ j : Fin (Q.n + 1), Q.pts j = P.pts i := by rfl
+
 /-- Every finite subdivision refines itself. -/
 @[simp]
 theorem isRefinement_refl (P : IntervalSubdivision a b) : P.IsRefinement P :=
   fun i ↦ ⟨i, rfl⟩
+
 /-- Transitivity of subdivision refinement. -/
 theorem IsRefinement.trans {R Q P : IntervalSubdivision a b}
     (hRQ : R.IsRefinement Q) (hQP : Q.IsRefinement P) : R.IsRefinement P := by
@@ -61,10 +65,12 @@ theorem IsRefinement.trans {R Q P : IntervalSubdivision a b}
   obtain ⟨j, hj⟩ := hQP i
   obtain ⟨k, hk⟩ := hRQ j
   exact ⟨k, hk.trans hj⟩
+
 /-- On `[a, b]` with `a = b`, every node of `P` equals `a`. -/
 theorem pts_eq_of_eq (h : a = b) (P : IntervalSubdivision a b) (i : Fin (P.n + 1)) :
     P.pts i = a :=
   le_antisymm ((P.pts_mem_Icc i).2.trans_eq h.symm) (P.pts_mem_Icc i).1
+
 /-- On `[a, b]` with `a = b`, all nodes equal `a` and every subdivision refines every other. -/
 theorem isRefinement_of_eq (h : a = b) (Q P : IntervalSubdivision a b) : Q.IsRefinement P :=
   fun i ↦ ⟨0, Q.pts_zero.trans (pts_eq_of_eq h P i).symm⟩
@@ -119,6 +125,7 @@ when `a = b` and the strictly increasing node-union subdivision when `a ≠ b`. 
 noncomputable def refine (P Q : IntervalSubdivision a b) : IntervalSubdivision a b := by
   classical
   exact if h : a = b then P else refineOfNe P Q h
+
 /-- The common refinement `P.refine Q` refines `P`. -/
 theorem isRefinement_refine_left (P Q : IntervalSubdivision a b) :
     (P.refine Q).IsRefinement P := by
@@ -130,6 +137,7 @@ theorem isRefinement_refine_left (P Q : IntervalSubdivision a b) :
     have hmem : P.pts i ∈ range (refineOfNe P Q h).pts := by
       rw [range_pts_refineOfNe]; exact Or.inl ⟨i, rfl⟩
     exact hmem
+
 /-- The common refinement `P.refine Q` refines `Q`. -/
 theorem isRefinement_refine_right (P Q : IntervalSubdivision a b) :
     (P.refine Q).IsRefinement Q := by
@@ -141,6 +149,7 @@ theorem isRefinement_refine_right (P Q : IntervalSubdivision a b) :
     have hmem : Q.pts j ∈ range (refineOfNe P Q h).pts := by
       rw [range_pts_refineOfNe]; exact Or.inr ⟨j, rfl⟩
     exact hmem
+
 /-- When `a < b`, the nodes of `P.refine Q` are strictly increasing. -/
 theorem strictMono_refine (hab : a < b) (P Q : IntervalSubdivision a b) :
     StrictMono (P.refine Q).pts := by
@@ -149,6 +158,7 @@ theorem strictMono_refine (hab : a < b) (P Q : IntervalSubdivision a b) :
   have heq : P.refine Q = refineOfNe P Q hne := by simp [refine, hne]
   rw [heq]
   exact OrderEmbedding.strictMono _
+
 /-- Every node of `P.refine Q` comes from either a node of `P` or a node of `Q`. -/
 theorem pts_refine_mem (P Q : IntervalSubdivision a b) (k : Fin ((P.refine Q).n + 1)) :
     (∃ i : Fin (P.n + 1), (P.refine Q).pts k = P.pts i) ∨
@@ -169,20 +179,25 @@ theorem pts_refine_mem (P Q : IntervalSubdivision a b) (k : Fin ((P.refine Q).n 
 `[P.pts k.castSucc, P.pts k.succ]` of `P`. -/
 def IsTag (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) : Prop :=
   ∀ k : Fin P.n, ξ k ∈ Icc (P.pts k.castSucc) (P.pts k.succ)
+
 /-- Explicit unfolding of `IntervalSubdivision.IsTag`. -/
 theorem isTag_def (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) :
     P.IsTag ξ = ∀ k : Fin P.n, ξ k ∈ Icc (P.pts k.castSucc) (P.pts k.succ) := by rfl
+
 @[simp, grind =]
 theorem isTag_iff (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) :
     P.IsTag ξ ↔ ∀ k : Fin P.n, ξ k ∈ Icc (P.pts k.castSucc) (P.pts k.succ) := by rfl
+
 /-- Left cell endpoints `k ↦ P.pts k.castSucc` form a valid cell tag for `P`. -/
 theorem isTag_pts_castSucc (P : IntervalSubdivision a b) :
     P.IsTag (fun k ↦ P.pts k.castSucc) :=
   fun k ↦ ⟨le_rfl, P.pts_castSucc_le_succ k⟩
+
 /-- Right cell endpoints `k ↦ P.pts k.succ` form a valid cell tag for `P`. -/
 theorem isTag_pts_succ (P : IntervalSubdivision a b) :
     P.IsTag (fun k ↦ P.pts k.succ) :=
   fun k ↦ ⟨P.pts_castSucc_le_succ k, le_rfl⟩
+
 /-- Every point selected by a cell tag `ξ` of `P` belongs to `Set.Icc a b`. -/
 theorem IsTag.mem_Icc {P : IntervalSubdivision a b} {ξ : Fin P.n → ℝ}
     (hξ : P.IsTag ξ) (k : Fin P.n) : ξ k ∈ Icc a b :=
@@ -211,10 +226,12 @@ theorem sum_pts_succ_sub_castSucc (P : IntervalSubdivision a b) (g : ℝ → ℝ
 /-- The tagged Riemann–Stieltjes sum of `f` with respect to `g` over `(P, ξ)`. -/
 def taggedStieltjesSum (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) (f g : ℝ → ℝ) : ℝ :=
   ∑ k : Fin P.n, f (ξ k) * (g (P.pts k.succ) - g (P.pts k.castSucc))
+
 /-- Explicit unfolding of `IntervalSubdivision.taggedStieltjesSum`. -/
 theorem taggedStieltjesSum_def (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) (f g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ f g =
       ∑ k : Fin P.n, f (ξ k) * (g (P.pts k.succ) - g (P.pts k.castSucc)) := by rfl
+
 /-- Congruence of `taggedStieltjesSum` for functions agreeing on `Set.Icc a b` at a cell tag `ξ`. -/
 theorem taggedStieltjesSum_congr {P : IntervalSubdivision a b} {ξ : Fin P.n → ℝ}
     {f₁ f₂ g₁ g₂ : ℝ → ℝ} (hξ : P.IsTag ξ) (hf : EqOn f₁ f₂ (Icc a b))
@@ -223,43 +240,51 @@ theorem taggedStieltjesSum_congr {P : IntervalSubdivision a b} {ξ : Fin P.n →
   rw [taggedStieltjesSum_def, taggedStieltjesSum_def]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [hf (hξ.mem_Icc k), hg (P.pts_mem_Icc k.succ), hg (P.pts_mem_Icc k.castSucc)]
+
 /-- Tagged Riemann–Stieltjes sum of a constant integrand `fun _ ↦ c`. -/
 @[simp]
 theorem taggedStieltjesSum_const_left (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (c : ℝ) (g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ (fun _ ↦ c) g = c * (g b - g a) := by
   rw [taggedStieltjesSum_def, ← Finset.mul_sum, P.sum_pts_succ_sub_castSucc]
+
 /-- Tagged Riemann–Stieltjes sum against a constant integrator `fun _ ↦ c`. -/
 @[simp]
 theorem taggedStieltjesSum_const_right (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f : ℝ → ℝ) (c : ℝ) :
     P.taggedStieltjesSum ξ f (fun _ ↦ c) = 0 := by
   simp [taggedStieltjesSum_def]
+
 /-- On `[a, b]` with `a = b`, every tagged Riemann–Stieltjes sum vanishes. -/
 theorem taggedStieltjesSum_self (h : a = b) (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f g : ℝ → ℝ) : P.taggedStieltjesSum ξ f g = 0 := by
   simp [taggedStieltjesSum_def, pts_eq_of_eq h]
+
 /-- Additivity of `taggedStieltjesSum` in the integrand `f`. -/
 theorem taggedStieltjesSum_add (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f₁ f₂ g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ (fun x ↦ f₁ x + f₂ x) g =
       P.taggedStieltjesSum ξ f₁ g + P.taggedStieltjesSum ξ f₂ g := by
   simp only [taggedStieltjesSum_def, add_mul, Finset.sum_add_distrib]
+
 /-- Negation in the integrand of `taggedStieltjesSum`. -/
 theorem taggedStieltjesSum_neg (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ) (f g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ (fun x ↦ -f x) g = -P.taggedStieltjesSum ξ f g := by
   simp only [taggedStieltjesSum_def, neg_mul, Finset.sum_neg_distrib]
+
 /-- Subtraction in the integrand of `taggedStieltjesSum`. -/
 theorem taggedStieltjesSum_sub (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f₁ f₂ g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ (fun x ↦ f₁ x - f₂ x) g =
       P.taggedStieltjesSum ξ f₁ g - P.taggedStieltjesSum ξ f₂ g := by
   simp only [taggedStieltjesSum_def, sub_mul, Finset.sum_sub_distrib]
+
 /-- Scalar homogeneity of `taggedStieltjesSum` in the integrand `f`. -/
 theorem taggedStieltjesSum_const_mul (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (c : ℝ) (f g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ (fun x ↦ c * f x) g = c * P.taggedStieltjesSum ξ f g := by
   simp only [taggedStieltjesSum_def, mul_assoc, ← Finset.mul_sum]
+
 /-- Finite-sum linearity of `taggedStieltjesSum` in the integrand `f`. -/
 theorem taggedStieltjesSum_sum {ι : Type*} (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (s : Finset ι) (f : ι → ℝ → ℝ) (g : ℝ → ℝ) :
@@ -267,6 +292,7 @@ theorem taggedStieltjesSum_sum {ι : Type*} (P : IntervalSubdivision a b) (ξ : 
       ∑ i ∈ s, P.taggedStieltjesSum ξ (f i) g := by
   simp only [taggedStieltjesSum_def, Finset.sum_mul]
   exact Finset.sum_comm
+
 /-- Additivity of `taggedStieltjesSum` in the integrator `g`. -/
 theorem taggedStieltjesSum_add_right (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f g₁ g₂ : ℝ → ℝ) :
@@ -275,12 +301,14 @@ theorem taggedStieltjesSum_add_right (P : IntervalSubdivision a b) (ξ : Fin P.n
   rw [taggedStieltjesSum_def, taggedStieltjesSum_def, taggedStieltjesSum_def,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Negation in the integrator of `taggedStieltjesSum`. -/
 theorem taggedStieltjesSum_neg_right (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f g : ℝ → ℝ) :
     P.taggedStieltjesSum ξ f (fun x ↦ -g x) = -P.taggedStieltjesSum ξ f g := by
   rw [taggedStieltjesSum_def, taggedStieltjesSum_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Subtraction in the integrator of `taggedStieltjesSum`. -/
 theorem taggedStieltjesSum_sub_right (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (f g₁ g₂ : ℝ → ℝ) :
@@ -289,6 +317,7 @@ theorem taggedStieltjesSum_sub_right (P : IntervalSubdivision a b) (ξ : Fin P.n
   rw [taggedStieltjesSum_def, taggedStieltjesSum_def, taggedStieltjesSum_def,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Scalar homogeneity of `taggedStieltjesSum` in the integrator `g`. -/
 theorem taggedStieltjesSum_const_mul_right (P : IntervalSubdivision a b) (ξ : Fin P.n → ℝ)
     (c : ℝ) (f g : ℝ → ℝ) :
@@ -305,15 +334,18 @@ variable {a b : ℝ}
 noncomputable def lowerStieltjesSum (P : IntervalSubdivision a b) (f g : ℝ → ℝ) : ℝ :=
   ∑ k : Fin P.n, sInf (f '' Icc (P.pts k.castSucc) (P.pts k.succ)) *
     (g (P.pts k.succ) - g (P.pts k.castSucc))
+
 /-- Explicit unfolding of `IntervalSubdivision.lowerStieltjesSum`. -/
 theorem lowerStieltjesSum_def (P : IntervalSubdivision a b) (f g : ℝ → ℝ) :
     P.lowerStieltjesSum f g =
       ∑ k : Fin P.n, sInf (f '' Icc (P.pts k.castSucc) (P.pts k.succ)) *
         (g (P.pts k.succ) - g (P.pts k.castSucc)) := by rfl
+
 /-- The upper Darboux–Stieltjes sum of `f` with respect to `g` over `P`. -/
 noncomputable def upperStieltjesSum (P : IntervalSubdivision a b) (f g : ℝ → ℝ) : ℝ :=
   ∑ k : Fin P.n, sSup (f '' Icc (P.pts k.castSucc) (P.pts k.succ)) *
     (g (P.pts k.succ) - g (P.pts k.castSucc))
+
 /-- Explicit unfolding of `IntervalSubdivision.upperStieltjesSum`. -/
 theorem upperStieltjesSum_def (P : IntervalSubdivision a b) (f g : ℝ → ℝ) :
     P.upperStieltjesSum f g =
@@ -324,15 +356,18 @@ theorem upperStieltjesSum_def (P : IntervalSubdivision a b) (f g : ℝ → ℝ) 
 theorem cell_subset_Icc (P : IntervalSubdivision a b) (k : Fin P.n) :
     Icc (P.pts k.castSucc) (P.pts k.succ) ⊆ Icc a b :=
   Icc_subset_Icc (P.pts_mem_Icc k.castSucc).1 (P.pts_mem_Icc k.succ).2
+
 /-- Every cell image `f '' [P.pts k.castSucc, P.pts k.succ]` is nonempty. -/
 theorem cellImage_nonempty (P : IntervalSubdivision a b) (f : ℝ → ℝ) (k : Fin P.n) :
     (f '' Icc (P.pts k.castSucc) (P.pts k.succ)).Nonempty :=
   (nonempty_Icc.mpr (P.pts_castSucc_le_succ k)).image f
+
 /-- If `f '' Set.Icc a b` is bounded below, then every cell image of `P` is bounded below. -/
 theorem bddBelow_cellImage (P : IntervalSubdivision a b) {f : ℝ → ℝ}
     (hf : BddBelow (f '' Icc a b)) (k : Fin P.n) :
     BddBelow (f '' Icc (P.pts k.castSucc) (P.pts k.succ)) :=
   hf.mono (image_mono (P.cell_subset_Icc k))
+
 /-- If `f '' Set.Icc a b` is bounded above, then every cell image of `P` is bounded above. -/
 theorem bddAbove_cellImage (P : IntervalSubdivision a b) {f : ℝ → ℝ}
     (hf : BddAbove (f '' Icc a b)) (k : Fin P.n) :
@@ -343,10 +378,12 @@ theorem bddAbove_cellImage (P : IntervalSubdivision a b) {f : ℝ → ℝ}
 theorem lowerStieltjesSum_self (h : a = b) (P : IntervalSubdivision a b) (f g : ℝ → ℝ) :
     P.lowerStieltjesSum f g = 0 := by
   simp [lowerStieltjesSum_def, pts_eq_of_eq h]
+
 /-- On `[a, b]` with `a = b`, the upper Darboux–Stieltjes sum vanishes. -/
 theorem upperStieltjesSum_self (h : a = b) (P : IntervalSubdivision a b) (f g : ℝ → ℝ) :
     P.upperStieltjesSum f g = 0 := by
   simp [upperStieltjesSum_def, pts_eq_of_eq h]
+
 /-- Lower Darboux–Stieltjes sum of a constant integrand `fun _ ↦ c`. -/
 @[simp]
 theorem lowerStieltjesSum_const_left (P : IntervalSubdivision a b) (c : ℝ) (g : ℝ → ℝ) :
@@ -356,6 +393,7 @@ theorem lowerStieltjesSum_const_left (P : IntervalSubdivision a b) (c : ℝ) (g 
       sInf ((fun _ : ℝ ↦ c) '' Icc (P.pts k.castSucc) (P.pts k.succ)) = c := fun k ↦ by
     rw [(nonempty_Icc.mpr (P.pts_castSucc_le_succ k)).image_const, csInf_singleton]
   simp only [hcell, ← Finset.mul_sum, P.sum_pts_succ_sub_castSucc]
+
 /-- Upper Darboux–Stieltjes sum of a constant integrand `fun _ ↦ c`. -/
 @[simp]
 theorem upperStieltjesSum_const_left (P : IntervalSubdivision a b) (c : ℝ) (g : ℝ → ℝ) :
@@ -365,10 +403,12 @@ theorem upperStieltjesSum_const_left (P : IntervalSubdivision a b) (c : ℝ) (g 
       sSup ((fun _ : ℝ ↦ c) '' Icc (P.pts k.castSucc) (P.pts k.succ)) = c := fun k ↦ by
     rw [(nonempty_Icc.mpr (P.pts_castSucc_le_succ k)).image_const, csSup_singleton]
   simp only [hcell, ← Finset.mul_sum, P.sum_pts_succ_sub_castSucc]
+
 /-- Lower Darboux–Stieltjes sum against a constant integrator `fun _ ↦ c`. -/
 @[simp]
 theorem lowerStieltjesSum_const_right (P : IntervalSubdivision a b) (f : ℝ → ℝ) (c : ℝ) :
     P.lowerStieltjesSum f (fun _ ↦ c) = 0 := by simp [lowerStieltjesSum_def]
+
 /-- Upper Darboux–Stieltjes sum against a constant integrator `fun _ ↦ c`. -/
 @[simp]
 theorem upperStieltjesSum_const_right (P : IntervalSubdivision a b) (f : ℝ → ℝ) (c : ℝ) :
@@ -387,6 +427,7 @@ theorem lowerStieltjesSum_le_taggedStieltjesSum (P : IntervalSubdivision a b) {�
       (hg (P.pts_mem_Icc k.castSucc) (P.pts_mem_Icc k.succ) (P.pts_castSucc_le_succ k))
   exact mul_le_mul_of_nonneg_right
     (csInf_le (P.bddBelow_cellImage hf k) ⟨ξ k, hξ k, rfl⟩) hinc
+
 /-- When `f` is bounded above on `[a, b]` and `g` is monotone nondecreasing on `[a, b]`, the upper
 Darboux–Stieltjes sum bounds every tagged Riemann–Stieltjes sum from above. -/
 theorem taggedStieltjesSum_le_upperStieltjesSum (P : IntervalSubdivision a b) {ξ : Fin P.n → ℝ}
@@ -400,6 +441,7 @@ theorem taggedStieltjesSum_le_upperStieltjesSum (P : IntervalSubdivision a b) {�
       (hg (P.pts_mem_Icc k.castSucc) (P.pts_mem_Icc k.succ) (P.pts_castSucc_le_succ k))
   exact mul_le_mul_of_nonneg_right
     (le_csSup (P.bddAbove_cellImage hf k) ⟨ξ k, hξ k, rfl⟩) hinc
+
 /-- On any finite subdivision `P`, `lowerStieltjesSum` is at most `upperStieltjesSum` when `f` is
 bounded below and above on `[a, b]` and `g` is monotone nondecreasing on `[a, b]`. -/
 theorem lowerStieltjesSum_le_upperStieltjesSum (P : IntervalSubdivision a b) {f g : ℝ → ℝ}
@@ -564,37 +606,47 @@ section BoundedOnIcc
 /-- Predicate asserting that `f : ℝ → ℝ` is bounded both below and above on `Set.Icc a b`. -/
 def IsBoundedOnIcc (f : ℝ → ℝ) (a b : ℝ) : Prop :=
   BddBelow (f '' Icc a b) ∧ BddAbove (f '' Icc a b)
+
 /-- Explicit unfolding of `IsBoundedOnIcc`. -/
 theorem isBoundedOnIcc_def (f : ℝ → ℝ) (a b : ℝ) :
     IsBoundedOnIcc f a b = (BddBelow (f '' Icc a b) ∧ BddAbove (f '' Icc a b)) := by rfl
+
 @[grind =]
 theorem isBoundedOnIcc_iff (f : ℝ → ℝ) (a b : ℝ) :
     IsBoundedOnIcc f a b ↔ BddBelow (f '' Icc a b) ∧ BddAbove (f '' Icc a b) := by rfl
+
 /-- Lower-boundedness projection of `IsBoundedOnIcc`. -/
 theorem IsBoundedOnIcc.bddBelow {f : ℝ → ℝ} {a b : ℝ} (h : IsBoundedOnIcc f a b) :
     BddBelow (f '' Icc a b) := h.1
+
 /-- Upper-boundedness projection of `IsBoundedOnIcc`. -/
 theorem IsBoundedOnIcc.bddAbove {f : ℝ → ℝ} {a b : ℝ} (h : IsBoundedOnIcc f a b) :
     BddAbove (f '' Icc a b) := h.2
+
 /-- On `[a, b]` with `a = b`, every function is bounded. -/
 theorem isBoundedOnIcc_of_eq (f : ℝ → ℝ) {a b : ℝ} (h : a = b) : IsBoundedOnIcc f a b := by
   subst h; simp [IsBoundedOnIcc]
+
 @[simp]
 theorem isBoundedOnIcc_self (f : ℝ → ℝ) (a : ℝ) : IsBoundedOnIcc f a a :=
   isBoundedOnIcc_of_eq f rfl
+
 /-- Every constant function is bounded on `[a, b]`. -/
 @[simp]
 theorem isBoundedOnIcc_const (c a b : ℝ) : IsBoundedOnIcc (fun _ ↦ c) a b :=
   ⟨⟨c, by rintro _ ⟨_, -, rfl⟩; exact le_rfl⟩, ⟨c, by rintro _ ⟨_, -, rfl⟩; exact le_rfl⟩⟩
+
 /-- Interval-restriction monotonicity of `IsBoundedOnIcc`. -/
 theorem IsBoundedOnIcc.mono {f : ℝ → ℝ} {a b c d : ℝ} (hf : IsBoundedOnIcc f a b)
     (hac : a ≤ c) (hdb : d ≤ b) : IsBoundedOnIcc f c d :=
   ⟨hf.1.mono (image_mono (Icc_subset_Icc hac hdb)),
     hf.2.mono (image_mono (Icc_subset_Icc hac hdb))⟩
+
 /-- Congruence of `IsBoundedOnIcc` for functions agreeing on `Set.Icc a b`. -/
 theorem IsBoundedOnIcc.congr {f₁ f₂ : ℝ → ℝ} {a b : ℝ} (hf : IsBoundedOnIcc f₁ a b)
     (heq : EqOn f₁ f₂ (Icc a b)) : IsBoundedOnIcc f₂ a b := by
   rw [isBoundedOnIcc_iff, ← image_congr heq]; exact hf
+
 /-- Closure of `IsBoundedOnIcc` under pointwise addition. -/
 theorem IsBoundedOnIcc.add {f₁ f₂ : ℝ → ℝ} {a b : ℝ} (h₁ : IsBoundedOnIcc f₁ a b)
     (h₂ : IsBoundedOnIcc f₂ a b) : IsBoundedOnIcc (fun x ↦ f₁ x + f₂ x) a b := by
@@ -603,6 +655,7 @@ theorem IsBoundedOnIcc.add {f₁ f₂ : ℝ → ℝ} {a b : ℝ} (h₁ : IsBound
   refine ⟨⟨m₁ + m₂, ?_⟩, ⟨M₁ + M₂, ?_⟩⟩
   · rintro _ ⟨x, hx, rfl⟩; exact add_le_add (hm₁ ⟨x, hx, rfl⟩) (hm₂ ⟨x, hx, rfl⟩)
   · rintro _ ⟨x, hx, rfl⟩; exact add_le_add (hM₁ ⟨x, hx, rfl⟩) (hM₂ ⟨x, hx, rfl⟩)
+
 /-- Closure of `IsBoundedOnIcc` under scalar multiplication. -/
 theorem IsBoundedOnIcc.const_mul {f : ℝ → ℝ} {a b : ℝ} (h : IsBoundedOnIcc f a b) (c : ℝ) :
     IsBoundedOnIcc (fun x ↦ c * f x) a b := by
@@ -614,14 +667,17 @@ theorem IsBoundedOnIcc.const_mul {f : ℝ → ℝ} {a b : ℝ} (h : IsBoundedOnI
   · refine ⟨⟨c * M, ?_⟩, ⟨c * m, ?_⟩⟩
     · rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonpos_left (hM ⟨x, hx, rfl⟩) hc.le
     · rintro _ ⟨x, hx, rfl⟩; exact mul_le_mul_of_nonpos_left (hm ⟨x, hx, rfl⟩) hc.le
+
 /-- Closure of `IsBoundedOnIcc` under negation. -/
 theorem IsBoundedOnIcc.neg {f : ℝ → ℝ} {a b : ℝ} (h : IsBoundedOnIcc f a b) :
     IsBoundedOnIcc (fun x ↦ -f x) a b := by
   simpa only [neg_one_mul] using h.const_mul (-1)
+
 /-- Closure of `IsBoundedOnIcc` under pointwise subtraction. -/
 theorem IsBoundedOnIcc.sub {f₁ f₂ : ℝ → ℝ} {a b : ℝ} (h₁ : IsBoundedOnIcc f₁ a b)
     (h₂ : IsBoundedOnIcc f₂ a b) : IsBoundedOnIcc (fun x ↦ f₁ x - f₂ x) a b := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Closure of `IsBoundedOnIcc` under finite sums. -/
 theorem isBoundedOnIcc_finset_sum {ι : Type*} {s : Finset ι} {f : ι → ℝ → ℝ} {a b : ℝ}
     (h : ∀ i ∈ s, IsBoundedOnIcc (f i) a b) :
@@ -652,6 +708,7 @@ theorem isBoundedOnIcc_indicator_const (s : Set ℝ) (c a b : ℝ) :
   refine ⟨⟨min 0 c, ?_⟩, ⟨max 0 c, ?_⟩⟩
   · rintro _ ⟨x, -, rfl⟩; by_cases hx : x ∈ s <;> simp [hx]
   · rintro _ ⟨x, -, rfl⟩; by_cases hx : x ∈ s <;> simp [hx]
+
 /-- Every function bounded on `Set.Icc a b` admits a nonnegative uniform bound `|f x| ≤ M` on
 `Set.Icc a b`. -/
 theorem IsBoundedOnIcc.exists_abs_le {f : ℝ → ℝ} {a b : ℝ} (hf : IsBoundedOnIcc f a b) :
@@ -678,21 +735,25 @@ def HasRiemannStieltjesIntegral (f g : ℝ → ℝ) (a b I : ℝ) : Prop :=
   a ≤ b ∧ IsBoundedOnIcc f a b ∧
     ∀ ε > 0, ∃ P : IntervalSubdivision a b, ∀ Q : IntervalSubdivision a b, Q.IsRefinement P →
       ∀ ξ : Fin Q.n → ℝ, Q.IsTag ξ → |Q.taggedStieltjesSum ξ f g - I| < ε
+
 /-- Explicit unfolding of `HasRiemannStieltjesIntegral`. -/
 theorem hasRiemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b I : ℝ) :
     HasRiemannStieltjesIntegral f g a b I =
       (a ≤ b ∧ IsBoundedOnIcc f a b ∧
         ∀ ε > 0, ∃ P : IntervalSubdivision a b, ∀ Q : IntervalSubdivision a b, Q.IsRefinement P →
           ∀ ξ : Fin Q.n → ℝ, Q.IsTag ξ → |Q.taggedStieltjesSum ξ f g - I| < ε) := by rfl
+
 @[grind =]
 theorem hasRiemannStieltjesIntegral_iff (f g : ℝ → ℝ) (a b I : ℝ) :
     HasRiemannStieltjesIntegral f g a b I ↔
       a ≤ b ∧ IsBoundedOnIcc f a b ∧
         ∀ ε > 0, ∃ P : IntervalSubdivision a b, ∀ Q : IntervalSubdivision a b, Q.IsRefinement P →
           ∀ ξ : Fin Q.n → ℝ, Q.IsTag ξ → |Q.taggedStieltjesSum ξ f g - I| < ε := by rfl
+
 /-- Endpoint order `a ≤ b` implied by `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.le {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) : a ≤ b := h.1
+
 /-- Boundedness of `f` on `Set.Icc a b` implied by `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.isBoundedOnIcc {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) : IsBoundedOnIcc f a b := h.2.1
@@ -701,19 +762,24 @@ theorem HasRiemannStieltjesIntegral.isBoundedOnIcc {f g : ℝ → ℝ} {a b I : 
 `HasRiemannStieltjesIntegral f g a b I`. -/
 def RiemannStieltjesIntegrableOn (f g : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∃ I : ℝ, HasRiemannStieltjesIntegral f g a b I
+
 /-- Explicit unfolding of `RiemannStieltjesIntegrableOn`. -/
 theorem riemannStieltjesIntegrableOn_def (f g : ℝ → ℝ) (a b : ℝ) :
     RiemannStieltjesIntegrableOn f g a b = ∃ I : ℝ, HasRiemannStieltjesIntegral f g a b I := by rfl
+
 @[grind =]
 theorem riemannStieltjesIntegrableOn_iff (f g : ℝ → ℝ) (a b : ℝ) :
     RiemannStieltjesIntegrableOn f g a b ↔ ∃ I : ℝ, HasRiemannStieltjesIntegral f g a b I := by rfl
+
 /-- `HasRiemannStieltjesIntegral` implies `RiemannStieltjesIntegrableOn`. -/
 theorem HasRiemannStieltjesIntegral.riemannStieltjesIntegrableOn {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) : RiemannStieltjesIntegrableOn f g a b := ⟨I, h⟩
+
 /-- Endpoint order `a ≤ b` implied by `RiemannStieltjesIntegrableOn`. -/
 theorem RiemannStieltjesIntegrableOn.le {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) : a ≤ b :=
   let ⟨_, hI⟩ := h; hI.le
+
 /-- Boundedness of `f` on `Set.Icc a b` implied by `RiemannStieltjesIntegrableOn`. -/
 theorem RiemannStieltjesIntegrableOn.isBoundedOnIcc {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) : IsBoundedOnIcc f a b :=
@@ -727,6 +793,7 @@ noncomputable def riemannStieltjesIntegral (f g : ℝ → ℝ) (a b : ℝ) : ℝ
   exact if h : RiemannStieltjesIntegrableOn f g a b then
     ((riemannStieltjesIntegrableOn_iff f g a b).mp h).choose
   else 0
+
 /-- Explicit unfolding of `riemannStieltjesIntegral`. -/
 theorem riemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral f g a b = by
@@ -734,6 +801,7 @@ theorem riemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
       exact if h : RiemannStieltjesIntegrableOn f g a b then
         ((riemannStieltjesIntegrableOn_iff f g a b).mp h).choose
       else 0 := by rfl
+
 /-- When `f` is not Riemann–Stieltjes integrable on `[a, b]`, `riemannStieltjesIntegral` returns
 `0`. -/
 theorem riemannStieltjesIntegral_of_not_integrable {f g : ℝ → ℝ} {a b : ℝ}
@@ -750,6 +818,7 @@ noncomputable def lowerRiemannStieltjesIntegral (f g : ℝ → ℝ) (a b : ℝ) 
   exact if a ≤ b ∧ IsBoundedOnIcc f a b ∧ MonotoneOn g (Icc a b) then
     sSup (range fun P : IntervalSubdivision a b ↦ P.lowerStieltjesSum f g)
   else 0
+
 /-- Explicit unfolding of `lowerRiemannStieltjesIntegral`. -/
 theorem lowerRiemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
     lowerRiemannStieltjesIntegral f g a b = by
@@ -757,6 +826,7 @@ theorem lowerRiemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
       exact if a ≤ b ∧ IsBoundedOnIcc f a b ∧ MonotoneOn g (Icc a b) then
         sSup (range fun P : IntervalSubdivision a b ↦ P.lowerStieltjesSum f g)
       else 0 := by rfl
+
 /-- Evaluation of `lowerRiemannStieltjesIntegral` under its domain hypotheses. -/
 theorem lowerRiemannStieltjesIntegral_eq_sSup {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : IsBoundedOnIcc f a b) (hg : MonotoneOn g (Icc a b)) :
@@ -775,6 +845,7 @@ noncomputable def upperRiemannStieltjesIntegral (f g : ℝ → ℝ) (a b : ℝ) 
   exact if a ≤ b ∧ IsBoundedOnIcc f a b ∧ MonotoneOn g (Icc a b) then
     sInf (range fun P : IntervalSubdivision a b ↦ P.upperStieltjesSum f g)
   else 0
+
 /-- Explicit unfolding of `upperRiemannStieltjesIntegral`. -/
 theorem upperRiemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
     upperRiemannStieltjesIntegral f g a b = by
@@ -782,6 +853,7 @@ theorem upperRiemannStieltjesIntegral_def (f g : ℝ → ℝ) (a b : ℝ) :
       exact if a ≤ b ∧ IsBoundedOnIcc f a b ∧ MonotoneOn g (Icc a b) then
         sInf (range fun P : IntervalSubdivision a b ↦ P.upperStieltjesSum f g)
       else 0 := by rfl
+
 /-- Evaluation of `upperRiemannStieltjesIntegral` under its domain hypotheses. -/
 theorem upperRiemannStieltjesIntegral_eq_sInf {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : IsBoundedOnIcc f a b) (hg : MonotoneOn g (Icc a b)) :
@@ -803,6 +875,7 @@ theorem bddAbove_range_lowerStieltjesSum {f g : ℝ → ℝ} {a b : ℝ}
     rintro _ ⟨P, rfl⟩
     exact IntervalSubdivision.lowerStieltjesSum_le_upperStieltjesSum_any hf.1 hf.2 hg P _
   · refine ⟨0, ?_⟩; rintro _ ⟨P, -⟩; exact absurd P.hab hab
+
 /-- The range of upper Darboux–Stieltjes sums is bounded below when `f` is bounded on `[a, b]` and
 `g` is monotone nondecreasing on `[a, b]`. -/
 theorem bddBelow_range_upperStieltjesSum {f g : ℝ → ℝ} {a b : ℝ}
@@ -813,18 +886,21 @@ theorem bddBelow_range_upperStieltjesSum {f g : ℝ → ℝ} {a b : ℝ}
     rintro _ ⟨Q, rfl⟩
     exact IntervalSubdivision.lowerStieltjesSum_le_upperStieltjesSum_any hf.1 hf.2 hg _ Q
   · refine ⟨0, ?_⟩; rintro _ ⟨Q, -⟩; exact absurd Q.hab hab
+
 /-- Every lower Darboux–Stieltjes sum is bounded above by `lowerRiemannStieltjesIntegral`. -/
 theorem le_lowerRiemannStieltjesIntegral {f g : ℝ → ℝ} {a b : ℝ}
     (hf : IsBoundedOnIcc f a b) (hg : MonotoneOn g (Icc a b)) (P : IntervalSubdivision a b) :
     P.lowerStieltjesSum f g ≤ lowerRiemannStieltjesIntegral f g a b := by
   rw [lowerRiemannStieltjesIntegral_eq_sSup P.hab hf hg]
   exact le_csSup (bddAbove_range_lowerStieltjesSum hf hg) ⟨P, rfl⟩
+
 /-- Every upper Darboux–Stieltjes sum bounds `upperRiemannStieltjesIntegral` from above. -/
 theorem upperRiemannStieltjesIntegral_le {f g : ℝ → ℝ} {a b : ℝ}
     (hf : IsBoundedOnIcc f a b) (hg : MonotoneOn g (Icc a b)) (P : IntervalSubdivision a b) :
     upperRiemannStieltjesIntegral f g a b ≤ P.upperStieltjesSum f g := by
   rw [upperRiemannStieltjesIntegral_eq_sInf P.hab hf hg]
   exact csInf_le (bddBelow_range_upperStieltjesSum hf hg) ⟨P, rfl⟩
+
 /-- The lower Darboux–Stieltjes integral never exceeds the upper Darboux–Stieltjes integral. -/
 theorem lowerRiemannStieltjesIntegral_le_upperRiemannStieltjesIntegral (f g : ℝ → ℝ) (a b : ℝ) :
     lowerRiemannStieltjesIntegral f g a b ≤ upperRiemannStieltjesIntegral f g a b := by
@@ -861,6 +937,7 @@ theorem HasRiemannStieltjesIntegral.unique {f g : ℝ → ℝ} {a b I₁ I₂ : 
     rw [abs_sub_comm _ I₁]
     exact abs_sub_le I₁ _ I₂
   linarith
+
 /-- If `RiemannStieltjesIntegrableOn f g a b`, then `riemannStieltjesIntegral f g a b` satisfies
 `HasRiemannStieltjesIntegral`. -/
 theorem RiemannStieltjesIntegrableOn.hasRiemannStieltjesIntegral {f g : ℝ → ℝ} {a b : ℝ}
@@ -870,6 +947,7 @@ theorem RiemannStieltjesIntegrableOn.hasRiemannStieltjesIntegral {f g : ℝ → 
   rw [riemannStieltjesIntegral_def]
   simp only [h, ↓reduceDIte]
   exact ((riemannStieltjesIntegrableOn_iff f g a b).mp h).choose_spec
+
 /-- If `HasRiemannStieltjesIntegral f g a b I`, then `riemannStieltjesIntegral f g a b = I`. -/
 theorem HasRiemannStieltjesIntegral.riemannStieltjesIntegral_eq {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) :
@@ -882,36 +960,43 @@ theorem hasRiemannStieltjesIntegral_self (f g : ℝ → ℝ) {a b : ℝ} (h : a 
   ⟨h.le, isBoundedOnIcc_of_eq f h, fun ε hε ↦
     ⟨IntervalSubdivision.uniform h.le 1 Nat.one_pos, fun Q _ ξ _ ↦ by
       rw [Q.taggedStieltjesSum_self h, sub_zero, abs_zero]; exact hε⟩⟩
+
 @[simp]
 theorem riemannStieltjesIntegrableOn_self (f g : ℝ → ℝ) (a : ℝ) :
     RiemannStieltjesIntegrableOn f g a a :=
   (hasRiemannStieltjesIntegral_self f g rfl).riemannStieltjesIntegrableOn
+
 /-- On `[a, a]`, the Riemann–Stieltjes integral vanishes. -/
 @[simp, grind =]
 theorem riemannStieltjesIntegral_self (f g : ℝ → ℝ) (a : ℝ) :
     riemannStieltjesIntegral f g a a = 0 :=
   (hasRiemannStieltjesIntegral_self f g rfl).riemannStieltjesIntegral_eq
+
 /-- A constant integrand `fun _ ↦ c` on `[a, b]` (`a ≤ b`) has Riemann–Stieltjes integral
 `c * (g b - g a)` with respect to any `g`. -/
 theorem hasRiemannStieltjesIntegral_const_left {a b : ℝ} (hab : a ≤ b) (c : ℝ) (g : ℝ → ℝ) :
     HasRiemannStieltjesIntegral (fun _ ↦ c) g a b (c * (g b - g a)) :=
   ⟨hab, isBoundedOnIcc_const c a b, fun ε hε ↦
     ⟨IntervalSubdivision.uniform hab 1 Nat.one_pos, fun Q _ ξ _ ↦ by simpa using hε⟩⟩
+
 /-- Constant functions are Riemann–Stieltjes integrable on `[a, b]` (`a ≤ b`) with respect to any
 `g`. -/
 theorem riemannStieltjesIntegrableOn_const_left {a b : ℝ} (hab : a ≤ b) (c : ℝ) (g : ℝ → ℝ) :
     RiemannStieltjesIntegrableOn (fun _ ↦ c) g a b :=
   (hasRiemannStieltjesIntegral_const_left hab c g).riemannStieltjesIntegrableOn
+
 /-- Riemann–Stieltjes integral of a constant integrand `fun _ ↦ c` on `[a, b]` (`a ≤ b`). -/
 theorem riemannStieltjesIntegral_const_left {a b : ℝ} (hab : a ≤ b) (c : ℝ) (g : ℝ → ℝ) :
     riemannStieltjesIntegral (fun _ ↦ c) g a b = c * (g b - g a) :=
   (hasRiemannStieltjesIntegral_const_left hab c g).riemannStieltjesIntegral_eq
+
 @[simp]
 theorem riemannStieltjesIntegral_zero_left (g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral (fun _ ↦ 0) g a b = 0 := by
   by_cases hab : a ≤ b
   · simpa using riemannStieltjesIntegral_const_left hab 0 g
   · exact riemannStieltjesIntegral_of_not_integrable fun h ↦ hab h.le
+
 /-- Any bounded function `f` on `[a, b]` (`a ≤ b`) has Riemann–Stieltjes integral `0` with respect
 to a constant integrator `fun _ ↦ c`. -/
 theorem hasRiemannStieltjesIntegral_const_right {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -919,12 +1004,14 @@ theorem hasRiemannStieltjesIntegral_const_right {f : ℝ → ℝ} {a b : ℝ} (h
     HasRiemannStieltjesIntegral f (fun _ ↦ c) a b 0 :=
   ⟨hab, hf, fun ε hε ↦
     ⟨IntervalSubdivision.uniform hab 1 Nat.one_pos, fun Q _ ξ _ ↦ by simpa using hε⟩⟩
+
 /-- Bounded functions on `[a, b]` (`a ≤ b`) are Riemann–Stieltjes integrable with respect to any
 constant integrator. -/
 theorem riemannStieltjesIntegrableOn_const_right {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : IsBoundedOnIcc f a b) (c : ℝ) :
     RiemannStieltjesIntegrableOn f (fun _ ↦ c) a b :=
   (hasRiemannStieltjesIntegral_const_right hab hf c).riemannStieltjesIntegrableOn
+
 /-- The Riemann–Stieltjes integral with respect to a constant integrator vanishes identically. -/
 @[simp]
 theorem riemannStieltjesIntegral_const_right (f : ℝ → ℝ) (a b c : ℝ) :
@@ -943,12 +1030,14 @@ theorem HasRiemannStieltjesIntegral.congr {f₁ f₂ g₁ g₂ : ℝ → ℝ} {a
   exact ⟨P, fun Q hQP ξ hξ ↦ by
     rw [← Q.taggedStieltjesSum_congr hξ hf hg]
     exact hP Q hQP ξ hξ⟩
+
 /-- Congruence of `RiemannStieltjesIntegrableOn` under agreement of `f` and `g` on `Set.Icc a b`. -/
 theorem RiemannStieltjesIntegrableOn.congr {f₁ f₂ g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f₁ g₁ a b) (hf : EqOn f₁ f₂ (Icc a b))
     (hg : EqOn g₁ g₂ (Icc a b)) :
     RiemannStieltjesIntegrableOn f₂ g₂ a b :=
   let ⟨I, hI⟩ := h; ⟨I, hI.congr hf hg⟩
+
 /-- Congruence of `riemannStieltjesIntegral` under agreement of `f` and `g` on `Set.Icc a b`. -/
 theorem riemannStieltjesIntegral_congr {f₁ f₂ g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (hf : EqOn f₁ f₂ (Icc a b)) (hg : EqOn g₁ g₂ (Icc a b)) :
@@ -976,6 +1065,7 @@ theorem HasRiemannStieltjesIntegral.add {f₁ f₂ g : ℝ → ℝ} {a b I₁ I�
     simpa only [add_sub_add_comm] using
       abs_add_le (Q.taggedStieltjesSum ξ f₁ g - I₁) (Q.taggedStieltjesSum ξ f₂ g - I₂)
   linarith
+
 /-- Scalar multiplication in the integrand of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.const_mul {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) (c : ℝ) :
@@ -988,17 +1078,20 @@ theorem HasRiemannStieltjesIntegral.const_mul {f g : ℝ → ℝ} {a b I : ℝ}
     refine ⟨P, fun Q hQP ξ hξ ↦ ?_⟩
     rw [Q.taggedStieltjesSum_const_mul, ← mul_sub, abs_mul]
     exact (mul_lt_mul_of_pos_left (hP Q hQP ξ hξ) hc_pos).trans_eq (mul_div_cancel₀ ε hc_pos.ne')
+
 /-- Negation in the integrand of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.neg {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) :
     HasRiemannStieltjesIntegral (fun x ↦ -f x) g a b (-I) := by
   simpa only [neg_one_mul] using h.const_mul (-1)
+
 /-- Subtraction in the integrand of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.sub {f₁ f₂ g : ℝ → ℝ} {a b I₁ I₂ : ℝ}
     (h₁ : HasRiemannStieltjesIntegral f₁ g a b I₁)
     (h₂ : HasRiemannStieltjesIntegral f₂ g a b I₂) :
     HasRiemannStieltjesIntegral (fun x ↦ f₁ x - f₂ x) g a b (I₁ - I₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Finite-sum linearity of `HasRiemannStieltjesIntegral` in the integrand `f`. -/
 theorem hasRiemannStieltjesIntegral_finset_sum {ι : Type*} {s : Finset ι} {f : ι → ℝ → ℝ}
     {g : ℝ → ℝ} {a b : ℝ} {I : ι → ℝ} (hab : a ≤ b)
@@ -1029,6 +1122,7 @@ theorem HasRiemannStieltjesIntegral.add_right {f g₁ g₂ : ℝ → ℝ} {a b I
     simpa only [add_sub_add_comm] using
       abs_add_le (Q.taggedStieltjesSum ξ f g₁ - I₁) (Q.taggedStieltjesSum ξ f g₂ - I₂)
   linarith
+
 /-- Scalar multiplication in the integrator of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.const_mul_right {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) (c : ℝ) :
@@ -1041,11 +1135,13 @@ theorem HasRiemannStieltjesIntegral.const_mul_right {f g : ℝ → ℝ} {a b I :
     refine ⟨P, fun Q hQP ξ hξ ↦ ?_⟩
     rw [Q.taggedStieltjesSum_const_mul_right, ← mul_sub, abs_mul]
     exact (mul_lt_mul_of_pos_left (hP Q hQP ξ hξ) hc_pos).trans_eq (mul_div_cancel₀ ε hc_pos.ne')
+
 /-- Negation in the integrator of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.neg_right {f g : ℝ → ℝ} {a b I : ℝ}
     (h : HasRiemannStieltjesIntegral f g a b I) :
     HasRiemannStieltjesIntegral f (fun x ↦ -g x) a b (-I) := by
   simpa only [neg_one_mul] using h.const_mul_right (-1)
+
 /-- Subtraction in the integrator of `HasRiemannStieltjesIntegral`. -/
 theorem HasRiemannStieltjesIntegral.sub_right {f g₁ g₂ : ℝ → ℝ} {a b I₁ I₂ : ℝ}
     (h₁ : HasRiemannStieltjesIntegral f g₁ a b I₁)
@@ -1058,21 +1154,25 @@ theorem RiemannStieltjesIntegrableOn.add {f₁ f₂ g : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f₁ g a b) (h₂ : RiemannStieltjesIntegrableOn f₂ g a b) :
     RiemannStieltjesIntegrableOn (fun x ↦ f₁ x + f₂ x) g a b :=
   let ⟨I₁, hI₁⟩ := h₁; let ⟨I₂, hI₂⟩ := h₂; ⟨I₁ + I₂, hI₁.add hI₂⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrand scalar multiplication. -/
 theorem RiemannStieltjesIntegrableOn.const_mul {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) (c : ℝ) :
     RiemannStieltjesIntegrableOn (fun x ↦ c * f x) g a b :=
   let ⟨I, hI⟩ := h; ⟨c * I, hI.const_mul c⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrand negation. -/
 theorem RiemannStieltjesIntegrableOn.neg {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) :
     RiemannStieltjesIntegrableOn (fun x ↦ -f x) g a b :=
   let ⟨I, hI⟩ := h; ⟨-I, hI.neg⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrand subtraction. -/
 theorem RiemannStieltjesIntegrableOn.sub {f₁ f₂ g : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f₁ g a b) (h₂ : RiemannStieltjesIntegrableOn f₂ g a b) :
     RiemannStieltjesIntegrableOn (fun x ↦ f₁ x - f₂ x) g a b :=
   let ⟨I₁, hI₁⟩ := h₁; let ⟨I₂, hI₂⟩ := h₂; ⟨I₁ - I₂, hI₁.sub hI₂⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under finite integrand sums. -/
 theorem riemannStieltjesIntegrableOn_finset_sum {ι : Type*} {s : Finset ι} {f : ι → ℝ → ℝ}
     {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -1080,21 +1180,25 @@ theorem riemannStieltjesIntegrableOn_finset_sum {ι : Type*} {s : Finset ι} {f 
     RiemannStieltjesIntegrableOn (fun x ↦ ∑ i ∈ s, f i x) g a b :=
   (hasRiemannStieltjesIntegral_finset_sum hab
     fun i hi ↦ (h i hi).hasRiemannStieltjesIntegral).riemannStieltjesIntegrableOn
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrator addition. -/
 theorem RiemannStieltjesIntegrableOn.add_right {f g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f g₁ a b) (h₂ : RiemannStieltjesIntegrableOn f g₂ a b) :
     RiemannStieltjesIntegrableOn f (fun x ↦ g₁ x + g₂ x) a b :=
   let ⟨I₁, hI₁⟩ := h₁; let ⟨I₂, hI₂⟩ := h₂; ⟨I₁ + I₂, hI₁.add_right hI₂⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrator scalar multiplication. -/
 theorem RiemannStieltjesIntegrableOn.const_mul_right {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) (c : ℝ) :
     RiemannStieltjesIntegrableOn f (fun x ↦ c * g x) a b :=
   let ⟨I, hI⟩ := h; ⟨c * I, hI.const_mul_right c⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrator negation. -/
 theorem RiemannStieltjesIntegrableOn.neg_right {f g : ℝ → ℝ} {a b : ℝ}
     (h : RiemannStieltjesIntegrableOn f g a b) :
     RiemannStieltjesIntegrableOn f (fun x ↦ -g x) a b :=
   let ⟨I, hI⟩ := h; ⟨-I, hI.neg_right⟩
+
 /-- Closure of `RiemannStieltjesIntegrableOn` under integrator subtraction. -/
 theorem RiemannStieltjesIntegrableOn.sub_right {f g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f g₁ a b) (h₂ : RiemannStieltjesIntegrableOn f g₂ a b) :
@@ -1107,6 +1211,7 @@ theorem riemannStieltjesIntegral_add {f₁ f₂ g : ℝ → ℝ} {a b : ℝ}
     riemannStieltjesIntegral (fun x ↦ f₁ x + f₂ x) g a b =
       riemannStieltjesIntegral f₁ g a b + riemannStieltjesIntegral f₂ g a b :=
   (h₁.hasRiemannStieltjesIntegral.add h₂.hasRiemannStieltjesIntegral).riemannStieltjesIntegral_eq
+
 /-- Scalar homogeneity of `riemannStieltjesIntegral` in the integrand `f`. -/
 theorem riemannStieltjesIntegral_const_mul (c : ℝ) (f g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral (fun x ↦ c * f x) g a b = c * riemannStieltjesIntegral f g a b := by
@@ -1121,16 +1226,19 @@ theorem riemannStieltjesIntegral_const_mul (c : ℝ) (f g : ℝ → ℝ) (a b : 
         exact inv_mul_cancel_left₀ hc (f x)
       rw [riemannStieltjesIntegral_of_not_integrable hf,
         riemannStieltjesIntegral_of_not_integrable hcf, mul_zero]
+
 /-- Negation in the integrand of `riemannStieltjesIntegral`. -/
 theorem riemannStieltjesIntegral_neg (f g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral (fun x ↦ -f x) g a b = -riemannStieltjesIntegral f g a b := by
   simpa only [neg_one_mul] using riemannStieltjesIntegral_const_mul (-1) f g a b
+
 /-- Subtraction in the integrand of `riemannStieltjesIntegral`. -/
 theorem riemannStieltjesIntegral_sub {f₁ f₂ g : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f₁ g a b) (h₂ : RiemannStieltjesIntegrableOn f₂ g a b) :
     riemannStieltjesIntegral (fun x ↦ f₁ x - f₂ x) g a b =
       riemannStieltjesIntegral f₁ g a b - riemannStieltjesIntegral f₂ g a b :=
   (h₁.hasRiemannStieltjesIntegral.sub h₂.hasRiemannStieltjesIntegral).riemannStieltjesIntegral_eq
+
 /-- Finite-sum linearity of `riemannStieltjesIntegral` in the integrand `f`. -/
 theorem riemannStieltjesIntegral_finset_sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
     {g : ℝ → ℝ} {a b : ℝ} (h : ∀ i ∈ s, RiemannStieltjesIntegrableOn (f i) g a b) :
@@ -1148,6 +1256,7 @@ theorem riemannStieltjesIntegral_add_right {f g₁ g₂ : ℝ → ℝ} {a b : �
       riemannStieltjesIntegral f g₁ a b + riemannStieltjesIntegral f g₂ a b :=
   (h₁.hasRiemannStieltjesIntegral.add_right
     h₂.hasRiemannStieltjesIntegral).riemannStieltjesIntegral_eq
+
 /-- Scalar homogeneity of `riemannStieltjesIntegral` in the integrator `g`. -/
 theorem riemannStieltjesIntegral_const_mul_right (c : ℝ) (f g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral f (fun x ↦ c * g x) a b = c * riemannStieltjesIntegral f g a b := by
@@ -1162,10 +1271,12 @@ theorem riemannStieltjesIntegral_const_mul_right (c : ℝ) (f g : ℝ → ℝ) (
         exact inv_mul_cancel_left₀ hc (g x)
       rw [riemannStieltjesIntegral_of_not_integrable hg,
         riemannStieltjesIntegral_of_not_integrable hcg, mul_zero]
+
 /-- Negation in the integrator of `riemannStieltjesIntegral`. -/
 theorem riemannStieltjesIntegral_neg_right (f g : ℝ → ℝ) (a b : ℝ) :
     riemannStieltjesIntegral f (fun x ↦ -g x) a b = -riemannStieltjesIntegral f g a b := by
   simpa only [neg_one_mul] using riemannStieltjesIntegral_const_mul_right (-1) f g a b
+
 /-- Subtraction in the integrator of `riemannStieltjesIntegral`. -/
 theorem riemannStieltjesIntegral_sub_right {f g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (h₁ : RiemannStieltjesIntegrableOn f g₁ a b) (h₂ : RiemannStieltjesIntegrableOn f g₂ a b) :

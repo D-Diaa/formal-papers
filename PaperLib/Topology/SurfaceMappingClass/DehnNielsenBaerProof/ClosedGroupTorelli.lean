@@ -35,6 +35,7 @@ open _root_.MonoidAlgebra (of single mapDomainRingHom)
 open FreeGroup (foxDeriv foxGroupDeriv)
 
 private abbrev MA (H : Type*) := MonoidAlgebra ℤ H
+
 private noncomputable abbrev aug (H : Type*) [Monoid H] := MonoidAlgebra.augmentation ℤ H
 
 private theorem aug_of {G : Type*} [Monoid G] (g : G) : aug G (of ℤ G g) = 1 := by

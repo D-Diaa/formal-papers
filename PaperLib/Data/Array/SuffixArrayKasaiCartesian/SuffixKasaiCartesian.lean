@@ -119,6 +119,7 @@ private def finToListEquiv (a : Array α) : Fin a.toList.length ≃ Fin a.size w
 omit [LinearOrder α] in
 private theorem finToListEquiv_val (a : Array α) (i : Fin a.toList.length) :
     (finToListEquiv a i).val = i.val := rfl
+
 omit [LinearOrder α] in
 private theorem finToListEquiv_symm_val (a : Array α) (i : Fin a.size) :
     ((finToListEquiv a).symm i).val = i.val := rfl
@@ -134,8 +135,10 @@ its rank in the sorted suffix array. -/
 noncomputable def suffixRank (a : Array α) : Equiv.Perm (Fin a.size) := (suffixArray a).symm
 
 theorem suffixRank_def (a : Array α) : suffixRank a = (suffixArray a).symm := by rw [suffixRank]
+
 @[simp] theorem suffixArray_suffixRank (a : Array α) (p : Fin a.size) :
     suffixArray a (suffixRank a p) = p := (suffixArray a).apply_symm_apply p
+
 @[simp] theorem suffixRank_suffixArray (a : Array α) (r : Fin a.size) :
     suffixRank a (suffixArray a r) = r := (suffixArray a).symm_apply_apply r
 

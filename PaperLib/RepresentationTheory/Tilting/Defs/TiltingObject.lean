@@ -53,6 +53,7 @@ $\mathrm{Ext}^{k+1}_{\mathcal{C}}(T, T) = 0$ for all `k : ℕ` (defined via `Has
 `[HasExt C]` binder is required; see `isSelfOrthogonal_iff`). -/
 def IsSelfOrthogonal (T : C) : Prop :=
   let _ := HasExt.standard C; ∀ (k : ℕ) (e : Ext.{max u v} T T (k + 1)), e = 0
+
 /-- Definitional equation for `IsSelfOrthogonal`. -/
 lemma isSelfOrthogonal_def (T : C) :
     IsSelfOrthogonal T =
@@ -75,9 +76,11 @@ theorem isSelfOrthogonal_iff_posExtRightOrthogonalObj [HasExt.{w} C] {T : C} :
 
 /-- `T : C` is *partial `d`-tilting* if `HasProjectiveDimensionLE T d` and `IsSelfOrthogonal T`. -/
 def IsPartialTilting (T : C) (d : ℕ) : Prop := HasProjectiveDimensionLE T d ∧ IsSelfOrthogonal T
+
 /-- Definitional equation for `IsPartialTilting`. -/
 lemma isPartialTilting_def (T : C) (d : ℕ) :
     IsPartialTilting T d = (HasProjectiveDimensionLE T d ∧ IsSelfOrthogonal T) := rfl
+
 /-- Characterization of `IsPartialTilting T d`. -/
 @[simp, grind =] theorem isPartialTilting_iff {T : C} {d : ℕ} :
     IsPartialTilting T d ↔ HasProjectiveDimensionLE T d ∧ IsSelfOrthogonal T := Iff.rfl
@@ -96,10 +99,12 @@ theorem isPartialTilting_one_iff [HasExt.{w} C] {T : C} :
 `isProjective C ≤ (TauCeti.additiveClosure T).hasFiniteCoresolutionOfLength d`. -/
 def IsTiltingObject (T : C) (d : ℕ) : Prop :=
   IsPartialTilting T d ∧ isProjective C ≤ (additiveClosure T).hasFiniteCoresolutionOfLength d
+
 /-- Definitional equation for `IsTiltingObject`. -/
 lemma isTiltingObject_def (T : C) (d : ℕ) :
     IsTiltingObject T d = (IsPartialTilting T d ∧
       isProjective C ≤ (additiveClosure T).hasFiniteCoresolutionOfLength d) := rfl
+
 /-- Characterization of `IsTiltingObject T d`. -/
 @[simp, grind =] theorem isTiltingObject_iff {T : C} {d : ℕ} :
     IsTiltingObject T d ↔ IsPartialTilting T d ∧
@@ -107,9 +112,11 @@ lemma isTiltingObject_def (T : C) (d : ℕ) :
 
 /-- `X : C` is *partial `d`-cotilting* if `HasInjectiveDimensionLE X d` and `IsSelfOrthogonal X`. -/
 def IsPartialCotilting (X : C) (d : ℕ) : Prop := HasInjectiveDimensionLE X d ∧ IsSelfOrthogonal X
+
 /-- Definitional equation for `IsPartialCotilting`. -/
 lemma isPartialCotilting_def (X : C) (d : ℕ) :
     IsPartialCotilting X d = (HasInjectiveDimensionLE X d ∧ IsSelfOrthogonal X) := rfl
+
 /-- Characterization of `IsPartialCotilting X d`. -/
 @[simp, grind =] theorem isPartialCotilting_iff {X : C} {d : ℕ} :
     IsPartialCotilting X d ↔ HasInjectiveDimensionLE X d ∧ IsSelfOrthogonal X := Iff.rfl
@@ -128,10 +135,12 @@ theorem isPartialCotilting_one_iff [HasExt.{w} C] {X : C} :
 `isInjective C ≤ (TauCeti.additiveClosure X).hasFiniteResolutionOfLength d`. -/
 def IsCotiltingObject (X : C) (d : ℕ) : Prop :=
   IsPartialCotilting X d ∧ isInjective C ≤ (additiveClosure X).hasFiniteResolutionOfLength d
+
 /-- Definitional equation for `IsCotiltingObject`. -/
 lemma isCotiltingObject_def (X : C) (d : ℕ) :
     IsCotiltingObject X d = (IsPartialCotilting X d ∧
       isInjective C ≤ (additiveClosure X).hasFiniteResolutionOfLength d) := rfl
+
 /-- Characterization of `IsCotiltingObject X d`. -/
 @[simp, grind =] theorem isCotiltingObject_iff {X : C} {d : ℕ} :
     IsCotiltingObject X d ↔ IsPartialCotilting X d ∧
@@ -140,9 +149,11 @@ lemma isCotiltingObject_def (X : C) (d : ℕ) :
 /-- Projective objects are self-orthogonal. -/
 theorem IsSelfOrthogonal.of_projective (P : C) [Projective P] : IsSelfOrthogonal P := by
   let _ := HasExt.standard C; exact isSelfOrthogonal_iff.mpr fun _ e ↦ e.eq_zero_of_projective
+
 /-- Injective objects are self-orthogonal. -/
 theorem IsSelfOrthogonal.of_injective (I : C) [Injective I] : IsSelfOrthogonal I := by
   let _ := HasExt.standard C; exact isSelfOrthogonal_iff.mpr fun _ e ↦ e.eq_zero_of_injective
+
 /-- Zero objects are self-orthogonal. -/
 theorem IsSelfOrthogonal.of_isZero {Z : C} (hZ : IsZero Z) : IsSelfOrthogonal Z := by
   let _ := HasExt.standard C
@@ -152,14 +163,17 @@ theorem IsSelfOrthogonal.of_isZero {Z : C} (hZ : IsZero Z) : IsSelfOrthogonal Z 
 theorem IsPartialTilting.mono {T : C} {d d' : ℕ} (h : IsPartialTilting T d) (hdd' : d ≤ d') :
     IsPartialTilting T d' :=
   have := h.1; ⟨hasProjectiveDimensionLT_of_ge T (d + 1) (d' + 1) (Nat.succ_le_succ hdd'), h.2⟩
+
 /-- Degree monotonicity for `IsTiltingObject`. -/
 theorem IsTiltingObject.mono {T : C} {d d' : ℕ} (h : IsTiltingObject T d) (hdd' : d ≤ d') :
     IsTiltingObject T d' :=
   ⟨h.1.mono hdd', h.2.trans (hasFiniteCoresolutionOfLength.mono_length (additiveClosure T) hdd')⟩
+
 /-- Degree monotonicity for `IsPartialCotilting`. -/
 theorem IsPartialCotilting.mono {X : C} {d d' : ℕ} (h : IsPartialCotilting X d) (hdd' : d ≤ d') :
     IsPartialCotilting X d' :=
   have := h.1; ⟨hasInjectiveDimensionLT_of_ge X (d + 1) (d' + 1) (Nat.succ_le_succ hdd'), h.2⟩
+
 /-- Degree monotonicity for `IsCotiltingObject`. -/
 theorem IsCotiltingObject.mono {X : C} {d d' : ℕ} (h : IsCotiltingObject X d) (hdd' : d ≤ d') :
     IsCotiltingObject X d' :=
@@ -183,10 +197,12 @@ theorem IsSelfOrthogonal.of_retract {X T : C} (r : Retract X T) (hT : IsSelfOrth
     IsSelfOrthogonal X := by
   let _ := HasExt.standard C; rw [isSelfOrthogonal_iff] at hT ⊢
   exact fun k ↦ ext_eq_zero_of_sandwich r.i r.r r.retract r.r r.i r.retract (hT k)
+
 /-- `IsPartialTilting` passes to retracts. -/
 theorem IsPartialTilting.of_retract {X T : C} {d : ℕ} (r : Retract X T)
     (hT : IsPartialTilting T d) : IsPartialTilting X d :=
   have := hT.1; ⟨r.hasProjectiveDimensionLT (d + 1), hT.2.of_retract r⟩
+
 /-- `IsPartialCotilting` passes to retracts. -/
 theorem IsPartialCotilting.of_retract {X Y : C} {d : ℕ} (r : Retract X Y)
     (hY : IsPartialCotilting Y d) : IsPartialCotilting X d :=
@@ -195,18 +211,23 @@ theorem IsPartialCotilting.of_retract {X Y : C} {d : ℕ} (r : Retract X Y)
 /-- Isomorphism invariance of `IsSelfOrthogonal`. -/
 theorem IsSelfOrthogonal.of_iso {X Y : C} (e : X ≅ Y) (hX : IsSelfOrthogonal X) :
     IsSelfOrthogonal Y := hX.of_retract e.symm.retract
+
 /-- Isomorphism equivalence for `IsSelfOrthogonal`. -/
 theorem isSelfOrthogonal_iff_of_iso {X Y : C} (e : X ≅ Y) :
     IsSelfOrthogonal X ↔ IsSelfOrthogonal Y := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Isomorphism invariance of `IsPartialTilting`. -/
 theorem IsPartialTilting.of_iso {X Y : C} {d : ℕ} (e : X ≅ Y) (hX : IsPartialTilting X d) :
     IsPartialTilting Y d := hX.of_retract e.symm.retract
+
 /-- Isomorphism equivalence for `IsPartialTilting`. -/
 theorem isPartialTilting_iff_of_iso {X Y : C} {d : ℕ} (e : X ≅ Y) :
     IsPartialTilting X d ↔ IsPartialTilting Y d := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Isomorphism invariance of `IsPartialCotilting`. -/
 theorem IsPartialCotilting.of_iso {X Y : C} {d : ℕ} (e : X ≅ Y) (hX : IsPartialCotilting X d) :
     IsPartialCotilting Y d := hX.of_retract e.symm.retract
+
 /-- Isomorphism equivalence for `IsPartialCotilting`. -/
 theorem isPartialCotilting_iff_of_iso {X Y : C} {d : ℕ} (e : X ≅ Y) :
     IsPartialCotilting X d ↔ IsPartialCotilting Y d := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
@@ -315,6 +336,7 @@ theorem IsTiltingObject.of_iso {T T' : C} {d : ℕ} (e : T ≅ T') (hT : IsTilti
   (isTiltingObject_iff_of_additiveClosure_eq <| le_antisymm
     (additiveClosure_mono ((additiveClosure T').prop_of_iso e.symm (additiveClosure_self T')))
     (additiveClosure_mono ((additiveClosure T).prop_of_iso e (additiveClosure_self T)))).mp hT
+
 /-- Isomorphism equivalence for `IsTiltingObject`. -/
 theorem isTiltingObject_iff_of_iso {T T' : C} {d : ℕ} (e : T ≅ T') :
     IsTiltingObject T d ↔ IsTiltingObject T' d := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
@@ -342,6 +364,7 @@ theorem IsCotiltingObject.of_iso {X X' : C} {d : ℕ} (e : X ≅ X') (hX : IsCot
   (isCotiltingObject_iff_of_additiveClosure_eq <| le_antisymm
     (additiveClosure_mono ((additiveClosure X').prop_of_iso e.symm (additiveClosure_self X')))
     (additiveClosure_mono ((additiveClosure X).prop_of_iso e (additiveClosure_self X)))).mp hX
+
 /-- Isomorphism equivalence for `IsCotiltingObject`. -/
 theorem isCotiltingObject_iff_of_iso {X X' : C} {d : ℕ} (e : X ≅ X') :
     IsCotiltingObject X d ↔ IsCotiltingObject X' d := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
@@ -350,14 +373,17 @@ theorem isCotiltingObject_iff_of_iso {X X' : C} {d : ℕ} (e : X ≅ X') :
 theorem isPartialTilting_zero_iff {T : C} : IsPartialTilting T 0 ↔ Projective T := by
   rw [isPartialTilting_iff, ← projective_iff_hasProjectiveDimensionLE_zero]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, IsSelfOrthogonal.of_projective T⟩⟩
+
 /-- In degree `0`, `IsTiltingObject T 0 ↔ Projective T ∧ isProjective C ≤ additiveClosure T`. -/
 theorem isTiltingObject_zero_iff {T : C} :
     IsTiltingObject T 0 ↔ Projective T ∧ isProjective C ≤ additiveClosure T := by
   rw [isTiltingObject_iff, isPartialTilting_zero_iff, hasFiniteCoresolutionOfLength_zero_eq]
+
 /-- In degree `0`, `IsPartialCotilting X 0 ↔ Injective X`. -/
 theorem isPartialCotilting_zero_iff {X : C} : IsPartialCotilting X 0 ↔ Injective X := by
   rw [isPartialCotilting_iff, ← injective_iff_hasInjectiveDimensionLE_zero]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, IsSelfOrthogonal.of_injective X⟩⟩
+
 /-- In degree `0`, `IsCotiltingObject X 0 ↔ Injective X ∧ isInjective C ≤ additiveClosure X`. -/
 theorem isCotiltingObject_zero_iff {X : C} :
     IsCotiltingObject X 0 ↔ Injective X ∧ isInjective C ≤ additiveClosure X := by
@@ -379,6 +405,7 @@ theorem IsTiltingObject.isZero_of_projective_of_forall_hom_eq_zero {T P : C} {d 
     (hT : IsTiltingObject T d) [Projective P] (h0 : ∀ f : P ⟶ T, f = 0) : IsZero P :=
   isZero_of_hasFiniteCoresolution_additiveClosure
     (hasFiniteCoresolutionOfLength.le_hasFiniteCoresolution P (hT.2 P ‹_›)) h0
+
 /-- For `IsTiltingObject T d` and `Projective P`, `¬ IsZero P → ¬ IsZero T`. -/
 theorem IsTiltingObject.not_isZero_of_projective {T P : C} {d : ℕ}
     (hT : IsTiltingObject T d) [Projective P] (hP : ¬ IsZero P) : ¬ IsZero T :=
@@ -400,6 +427,7 @@ theorem IsCotiltingObject.isZero_of_injective_of_forall_hom_eq_zero {C₀ I : C}
     (hC : IsCotiltingObject C₀ d) [Injective I] (h0 : ∀ f : C₀ ⟶ I, f = 0) : IsZero I :=
   isZero_of_hasFiniteResolution_additiveClosure
     (hasFiniteResolutionOfLength.le_hasFiniteResolution I (hC.2 I ‹_›)) h0
+
 /-- For `IsCotiltingObject C₀ d` and `Injective I`, `¬ IsZero I → ¬ IsZero C₀`. -/
 theorem IsCotiltingObject.not_isZero_of_injective {C₀ I : C} {d : ℕ}
     (hC : IsCotiltingObject C₀ d) [Injective I] (hI : ¬ IsZero I) : ¬ IsZero C₀ :=
@@ -438,6 +466,7 @@ theorem isPartialTilting_functor_obj_iff {T : C} {d : ℕ} :
     IsPartialTilting (e.functor.obj T) d ↔ IsPartialTilting T d :=
   and_congr (e.hasProjectiveDimensionLT_functor_obj_iff T (d + 1))
     (isSelfOrthogonal_functor_obj_iff e)
+
 /-- An equivalence of abelian categories preserves and reflects `IsPartialCotilting`. -/
 theorem isPartialCotilting_functor_obj_iff {X : C} {d : ℕ} :
     IsPartialCotilting (e.functor.obj X) d ↔ IsPartialCotilting X d :=

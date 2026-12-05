@@ -156,12 +156,15 @@ variable {L : ℝ → (ℝ → E) → E} {τ M : ℝ}
 
 theorem IsDelayCaratheodoryLinearOp.tau_nonneg (hL : IsDelayCaratheodoryLinearOp L τ M) :
     0 ≤ τ := hL.1
+
 theorem IsDelayCaratheodoryLinearOp.bound_nonneg (hL : IsDelayCaratheodoryLinearOp L τ M) :
     0 ≤ M := hL.2.1
+
 theorem IsDelayCaratheodoryLinearOp.ae_map_add (hL : IsDelayCaratheodoryLinearOp L τ M) :
     ∀ᵐ t ∂volume.restrict (Ici 0), ∀ x y : ℝ → E, StronglyMeasurable x → StronglyMeasurable y →
       (∃ B : ℝ, ∀ s ∈ Icc (t - τ) t, ‖x s‖ ≤ B) →
       (∃ B : ℝ, ∀ s ∈ Icc (t - τ) t, ‖y s‖ ≤ B) → L t (x + y) = L t x + L t y := hL.2.2.1
+
 theorem IsDelayCaratheodoryLinearOp.map_smul (hL : IsDelayCaratheodoryLinearOp L τ M)
     (t c : ℝ) (x : ℝ → E) : L t (c • x) = c • L t x := hL.2.2.2.1 t c x
 
@@ -431,8 +434,10 @@ variable {L : ℝ → (ℝ → E) → E} {φ f : ℝ → E} {t₀ : ℝ} {x : �
 
 theorem IsDelayLinearSolFrom.eq_of_le (hx : IsDelayLinearSolFrom L φ f t₀ x) {t : ℝ}
     (ht : t ≤ t₀) : x t = φ t := hx.1 t ht
+
 theorem IsDelayLinearSolFrom.eq_init (hx : IsDelayLinearSolFrom L φ f t₀ x) : x t₀ = φ t₀ :=
   hx.eq_of_le le_rfl
+
 theorem IsDelayLinearSolFrom.acOn (hx : IsDelayLinearSolFrom L φ f t₀ x) {t₁ : ℝ}
     (ht₁ : t₀ ≤ t₁) : AbsolutelyContinuousOnInterval x t₀ t₁ := hx.2.1 t₁ ht₁
 
@@ -446,15 +451,19 @@ theorem IsDelayLinearSolFrom.continuousOn (hx : IsDelayLinearSolFrom L φ f t₀
 
 theorem IsDelayLinearSolFrom.ae_hasDerivAt (hx : IsDelayLinearSolFrom L φ f t₀ x) :
     ∀ᵐ t ∂volume.restrict (Ici t₀), HasDerivAt x (L t x + f t) t := hx.2.2
+
 theorem IsDelayLinearSolFrom.stronglyMeasurable (hx : IsDelayLinearSolFrom L φ f t₀ x)
     (hφ : StronglyMeasurable φ) : StronglyMeasurable x :=
   stronglyMeasurable_of_eqOn_Iic_continuousOn hφ hx.1 hx.continuousOn
+
 theorem IsDelayLinearSolFrom.measurable [MeasurableSpace E] [BorelSpace E]
     (hx : IsDelayLinearSolFrom L φ f t₀ x) (hφ : StronglyMeasurable φ) : Measurable x :=
   (hx.stronglyMeasurable hφ).measurable
+
 theorem IsDelayLinearSolFrom.locallyBounded (hx : IsDelayLinearSolFrom L φ f t₀ x)
     (hφ : ∃ C : ℝ, ∀ s ≤ t₀, ‖φ s‖ ≤ C) : ∀ a b : ℝ, ∃ C : ℝ, ∀ s ∈ Icc a b, ‖x s‖ ≤ C :=
   locallyBounded_of_eqOn_Iic_continuousOn hφ hx.1 hx.continuousOn
+
 theorem IsDelayLinearSolFrom.of_eqOn_Iic {φ₁ φ₂ : ℝ → E}
     (hφ : EqOn φ₁ φ₂ (Iic t₀)) (hx : IsDelayLinearSolFrom L φ₁ f t₀ x) :
     IsDelayLinearSolFrom L φ₂ f t₀ x := ⟨fun _ ht ↦ (hx.eq_of_le ht).trans (hφ ht), hx.2.1, hx.2.2⟩

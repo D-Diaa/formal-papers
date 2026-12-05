@@ -45,16 +45,21 @@ section IntHadamard
 variable {n : Type*} [Fintype n] [DecidableEq n] {H : Matrix n n ℤ}
 private lemma IsHadamard.entry_eq_one_or_neg_one (hH : H.IsHadamard) (i j : n) :
     H i j = 1 ∨ H i j = -1 := Unitary.mem_iff_eq_one_or_eq_neg_one.mp (hH.apply_mem i j)
+
 private lemma IsHadamard.mul_transpose_eq (hH : H.IsHadamard) :
     H * H.transpose = (Fintype.card n : ℤ) • 1 := by simpa using hH.mul_conjTranspose
+
 private lemma IsHadamard.transpose_mul_eq (hH : H.IsHadamard) :
     H.transpose * H = (Fintype.card n : ℤ) • 1 := by simpa using hH.conjTranspose_mul
+
 private lemma IsHadamard.sum_mul_row_eq_zero (hH : H.IsHadamard) {i₁ i₂ : n} (hne : i₁ ≠ i₂) :
     ∑ j : n, H i₁ j * H i₂ j = 0 := by
   simpa [Matrix.mul_apply, hne] using congr($hH.mul_transpose_eq i₁ i₂)
+
 private lemma IsHadamard.sum_mul_col_eq_zero (hH : H.IsHadamard) {j₁ j₂ : n} (hne : j₁ ≠ j₂) :
     ∑ i : n, H i j₁ * H i j₂ = 0 := by
   simpa [Matrix.mul_apply, hne] using congr($hH.transpose_mul_eq j₁ j₂)
+
 /-- Row-orthogonality characterization of integer Hadamard matrices (`H * Hᵀ = |n| • 1`). -/
 theorem isHadamard_iff_mul_transpose : H.IsHadamard ↔
     (∀ i j, H i j = 1 ∨ H i j = -1) ∧ H * H.transpose = (Fintype.card n : ℤ) • 1 := by
@@ -64,15 +69,18 @@ theorem isHadamard_iff_mul_transpose : H.IsHadamard ↔
   · exact ⟨hentry, by ext i; exact isEmptyElim i, by ext i; exact isEmptyElim i⟩
   · exact IsHadamard.of_mul_conjTranspose hentry (by simpa using hmul)
       (isRegular_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
+
 /-- Column-orthogonality characterization of integer Hadamard matrices (`Hᵀ * H = |n| • 1`). -/
 theorem isHadamard_iff_transpose_mul : H.IsHadamard ↔
     (∀ i j, H i j = 1 ∨ H i j = -1) ∧ H.transpose * H = (Fintype.card n : ℤ) • 1 := by
   rw [← isHadamard_transpose_iff, isHadamard_iff_mul_transpose, transpose_transpose]
   exact and_congr_left' ⟨fun h i j ↦ h j i, fun h i j ↦ h j i⟩
+
 /-- Reindexing rows and columns along equivalences `e₁, e₂ : n ≃ m` preserves `IsHadamard`. -/
 theorem isHadamard_reindex_iff {m : Type*} [Fintype m] [DecidableEq m] (e₁ e₂ : n ≃ m) :
     (reindex e₁ e₂ H).IsHadamard ↔ H.IsHadamard := by
   rw [reindex_apply, isHadamard_submatrix_equiv_iff]
+
 /-- Scaling each row `i` of an integer Hadamard matrix by `s i ∈ {1, -1}` preserves `IsHadamard`. -/
 theorem IsHadamard.mul_row_sign (hH : H.IsHadamard) {s : n → ℤ} (hs : ∀ i, s i = 1 ∨ s i = -1) :
     (Matrix.of fun i j ↦ s i * H i j).IsHadamard := by
@@ -88,6 +96,7 @@ theorem IsHadamard.mul_row_sign (hH : H.IsHadamard) {s : n → ℤ} (hs : ∀ i,
         simp_rw [show ∀ j, (s i₁ * H i₁ j) * (s i₂ * H i₂ j) = (s i₁ * s i₂) * (H i₁ j * H i₂ j)
           from fun _ ↦ by ring, ← Finset.mul_sum, hH.sum_mul_row_eq_zero h, mul_zero]
       simp [hzero, h]
+
 /-- Row sign-flip invariance of `Matrix.IsHadamard` for `s : n → ℤ` with `s i ∈ {1, -1}`. -/
 theorem isHadamard_mul_row_sign_iff {s : n → ℤ} (hs : ∀ i, s i = 1 ∨ s i = -1) :
     (Matrix.of fun i j ↦ s i * H i j).IsHadamard ↔ H.IsHadamard := by
@@ -95,6 +104,7 @@ theorem isHadamard_mul_row_sign_iff {s : n → ℤ} (hs : ∀ i, s i = 1 ∨ s i
   have hcancel : (Matrix.of fun i j ↦ s i * (Matrix.of fun i' j' ↦ s i' * H i' j') i j) = H := by
     ext i j; rcases hs i with hi | hi <;> simp [hi]
   rw [← hcancel]; exact h.mul_row_sign hs
+
 /-- Scaling each column `j` of a Hadamard matrix by `s j ∈ {1, -1}` preserves `IsHadamard`. -/
 theorem IsHadamard.mul_col_sign (hH : H.IsHadamard) {s : n → ℤ} (hs : ∀ j, s j = 1 ∨ s j = -1) :
     (Matrix.of fun i j ↦ H i j * s j).IsHadamard := by
@@ -102,6 +112,7 @@ theorem IsHadamard.mul_col_sign (hH : H.IsHadamard) {s : n → ℤ} (hs : ∀ j,
   have htr : (Matrix.of fun i j ↦ H i j * s j).transpose =
       Matrix.of fun j i ↦ s j * H.transpose j i := by ext j i; simp [mul_comm]
   rw [htr]; exact hH.transpose.mul_row_sign hs
+
 /-- Column sign-flip invariance of `Matrix.IsHadamard` for `s : n → ℤ` with `s j ∈ {1, -1}`. -/
 theorem isHadamard_mul_col_sign_iff {s : n → ℤ} (hs : ∀ j, s j = 1 ∨ s j = -1) :
     (Matrix.of fun i j ↦ H i j * s j).IsHadamard ↔ H.IsHadamard := by
@@ -113,20 +124,25 @@ end IntHadamard
 
 /-- Parameter existence of an integer Hadamard matrix of order `n` on `Fin n`. -/
 def ExistsHadamardMatrix (n : ℕ) : Prop := ∃ H : Matrix (Fin n) (Fin n) ℤ, H.IsHadamard
+
 lemma existsHadamardMatrix_def (n : ℕ) :
     ExistsHadamardMatrix n = ∃ H : Matrix (Fin n) (Fin n) ℤ, H.IsHadamard := rfl
+
 @[simp, grind =] lemma existsHadamardMatrix_iff {n : ℕ} :
     ExistsHadamardMatrix n ↔ ∃ H : Matrix (Fin n) (Fin n) ℤ, H.IsHadamard := Iff.rfl
+
 /-- Equivalence between `ExistsHadamardMatrix n` and existence on any carrier `α` with `|α| = n`. -/
 theorem existsHadamardMatrix_iff_of_card_eq {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
     (hα : Fintype.card α = n) : ExistsHadamardMatrix n ↔ ∃ H : Matrix α α ℤ, H.IsHadamard := by
   subst hα; let e : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
   exact ⟨fun ⟨H, hH⟩ ↦ ⟨Matrix.reindex e.symm e.symm H, hH.reindex e.symm e.symm⟩,
     fun ⟨H, hH⟩ ↦ ⟨Matrix.reindex e e H, hH.reindex e e⟩⟩
+
 /-- Any integer Hadamard matrix `H : Matrix α α ℤ` witnesses `ExistsHadamardMatrix |α|`. -/
 theorem IsHadamard.existsHadamardMatrix {α : Type*} [Fintype α] [DecidableEq α]
     {H : Matrix α α ℤ} (hH : H.IsHadamard) : ExistsHadamardMatrix (Fintype.card α) :=
   (existsHadamardMatrix_iff_of_card_eq rfl).mpr ⟨H, hH⟩
+
 /-- Any integer Hadamard matrix on `α` with `|α| = n` witnesses `ExistsHadamardMatrix n`. -/
 theorem IsHadamard.existsHadamardMatrix_of_card_eq {α : Type*} [Fintype α] [DecidableEq α]
     {n : ℕ} {H : Matrix α α ℤ} (hH : H.IsHadamard) (hα : Fintype.card α = n) :
@@ -140,6 +156,7 @@ theorem mul {m n : ℕ} (hm : ExistsHadamardMatrix m) (hn : ExistsHadamardMatrix
   obtain ⟨H₁, hH₁⟩ := hm; obtain ⟨H₂, hH₂⟩ := hn
   exact ⟨Matrix.reindex finProdFinEquiv finProdFinEquiv (H₁ ⊗ₖ H₂),
     (hH₁.kronecker hH₂).reindex finProdFinEquiv finProdFinEquiv⟩
+
 /-- For any positive order `0 < n`, `ExistsHadamardMatrix n` implies `n = 1 ∨ n = 2 ∨ 4 ∣ n`. -/
 theorem eq_one_or_two_or_four_dvd {n : ℕ} (hn : 0 < n) (h : ExistsHadamardMatrix n) :
     n = 1 ∨ n = 2 ∨ 4 ∣ n := by
@@ -150,6 +167,7 @@ end ExistsHadamardMatrix
 theorem not_existsHadamardMatrix_of_two_lt_of_not_four_dvd {n : ℕ} (hgt : 2 < n)
     (hdvd : ¬ 4 ∣ n) : ¬ ExistsHadamardMatrix n := fun h ↦ by
   rcases h.eq_one_or_two_or_four_dvd (by omega) with rfl | rfl | h4 <;> omega
+
 /-- No integer Hadamard matrix of order `3` exists. -/
 theorem not_existsHadamardMatrix_three : ¬ ExistsHadamardMatrix 3 :=
   not_existsHadamardMatrix_of_two_lt_of_not_four_dvd (by decide) (by decide)
@@ -166,6 +184,7 @@ private lemma card_subtype_ne_eq {C : Type*} [Fintype C] [DecidableEq C] (c₀ :
   have hfilter : Finset.univ.filter (fun c : C ↦ c ≠ c₀) = Finset.univ.erase c₀ := by
     ext c; simp [eq_comm]
   rw [hfilter, Finset.card_erase_of_mem (Finset.mem_univ c₀), Finset.card_univ]
+
 /-- Restricting a strength-`(t + 1)` array `B` to `{i // B i c₀ = s₀} × {c // c ≠ c₀}` gives `t`. -/
 theorem IsStrengthOA.derived {R C α : Type*} [Fintype R] [Fintype C] [Fintype α]
     [DecidableEq C] [DecidableEq α] {t : ℕ} {B : R → C → α}
@@ -192,6 +211,7 @@ theorem IsStrengthOA.derived {R C α : Type*} [Fintype R] [Fintype C] [Fintype �
   rw [show OrthogonalArray.subtupleFiberCount B e' (Fin.cons s₀ w) * Fintype.card α ^ t *
       Fintype.card α = OrthogonalArray.subtupleFiberCount B e' (Fin.cons s₀ w) *
       Fintype.card α ^ (t + 1) by ring, hB.subtupleFiberCount_mul_pow, hR₀_mul]
+
 /-- Derived-array parameter reduction: `ExistsOA N (k + 1) q (t + 1) → ExistsOA (N / q) k q t`. -/
 theorem ExistsOA.derived {N k q t : ℕ} (h : ExistsOA N (k + 1) q (t + 1)) :
     ExistsOA (N / q) k q t := by
@@ -206,31 +226,43 @@ end DerivedOA
 
 section BinarySignHelpers
 private def oaSign (b : Fin 2) : ℤ := if b = 0 then 1 else -1
+
 private def fin2OfSign (s : ℤ) : Fin 2 := if s = 1 then 0 else 1
+
 private lemma fin_two_cases (b : Fin 2) : b = 0 ∨ b = 1 := by
   fin_cases b; exacts [Or.inl rfl, Or.inr rfl]
+
 private lemma zmod_two_cases (b : ZMod 2) : b = 0 ∨ b = 1 := by
   fin_cases b; exacts [Or.inl rfl, Or.inr rfl]
+
 private lemma oaSign_eq_one_or_neg_one (b : Fin 2) : oaSign b = 1 ∨ oaSign b = -1 := by
   fin_cases b <;> simp [oaSign]
+
 private lemma oaSign_mul_self (b : Fin 2) : oaSign b * oaSign b = 1 := by fin_cases b <;> rfl
+
 private lemma oaSign_fin2OfSign {s : ℤ} (hs : s = 1 ∨ s = -1) : oaSign (fin2OfSign s) = s := by
   rcases hs with rfl | rfl <;> rfl
+
 private lemma ite_eq_two_eq_one_add_oaSign_mul (b w : Fin 2) :
     (if b = w then (2 : ℤ) else 0) = 1 + oaSign w * oaSign b := by
   fin_cases b <;> fin_cases w <;> rfl
+
 private lemma oaSign_mul_eq_ite (b₁ b₂ : Fin 2) :
     oaSign b₁ * oaSign b₂ = 1 - if b₁ ≠ b₂ then (2 : ℤ) else 0 := by
   fin_cases b₁ <;> fin_cases b₂ <;> rfl
+
 private lemma oaSign_mul_cancel_left (a b c : ℤ) (ha : a * a = 1) : (a * b) * (a * c) = b * c := by
   linear_combination b * c * ha
+
 private lemma expand_three_factors (a₀ a₁ a₂ b₀ b₁ b₂ : ℤ) :
     (1 + a₀ * b₀) * (1 + a₁ * b₁) * (1 + a₂ * b₂) = 1 + a₀ * b₀ + a₁ * b₁ + a₂ * b₂ +
       (a₀ * a₁) * (b₀ * b₁) + (a₀ * a₂) * (b₀ * b₂) + (a₁ * a₂) * (b₁ * b₂) +
       (a₀ * a₁ * a₂) * (b₀ * b₁ * b₂) := by ring
+
 private lemma sum_ite_const_int {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] (k : ℤ) :
     ∑ x : α, (if p x then k else 0) = ((Finset.univ.filter p).card : ℤ) * k := by
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+
 private lemma sum_oaSign_eq_zero_of_strength_one {R C : Type*} [Fintype R] [Fintype C]
     {A : R → C → Fin 2} (hA : IsStrengthOA 1 A) (c : C) : ∑ i : R, oaSign (A i c) = 0 := by
   have hfib : ((Finset.univ.filter (fun i : R ↦ A i c = 0)).card : ℤ) * 2 = Fintype.card R := by
@@ -239,6 +271,7 @@ private lemma sum_oaSign_eq_zero_of_strength_one {R C : Type*} [Fintype R] [Fint
   simp_rw [ite_eq_two_eq_one_add_oaSign_mul _ 0, show oaSign 0 = 1 from rfl, one_mul,
     Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at hsum
   linarith
+
 private lemma sum_oaSign_mul_eq_zero_of_strength_two {R C : Type*} [Fintype R] [Fintype C]
     {A : R → C → Fin 2} (hA : IsStrengthOA 2 A) {c₁ c₂ : C} (hne : c₁ ≠ c₂) :
     ∑ i : R, oaSign (A i c₁) * oaSign (A i c₂) = 0 := by
@@ -252,6 +285,7 @@ private lemma sum_oaSign_mul_eq_zero_of_strength_two {R C : Type*} [Fintype R] [
       simp [h1, h2, oaSign]
   simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
     sum_oaSign_eq_zero_of_strength_one hA₁] at hsum; linarith
+
 private lemma sum_oaSign_triple_eq_zero_of_strength_three {R C : Type*} [Fintype R] [Fintype C]
     {A : R → C → Fin 2} (hA : IsStrengthOA 3 A) {c₁ c₂ c₃ : C}
     (h₁₂ : c₁ ≠ c₂) (h₁₃ : c₁ ≠ c₃) (h₂₃ : c₂ ≠ c₃) :
@@ -270,6 +304,7 @@ private lemma sum_oaSign_triple_eq_zero_of_strength_three {R C : Type*} [Fintype
     Finset.card_univ, nsmul_eq_mul, mul_one, sum_oaSign_eq_zero_of_strength_one hA₁,
     sum_oaSign_mul_eq_zero_of_strength_two hA₂ h₁₂, sum_oaSign_mul_eq_zero_of_strength_two hA₂ h₁₃,
     sum_oaSign_mul_eq_zero_of_strength_two hA₂ h₂₃] at hsum; linarith
+
 private lemma hadamard_double_cube_add (e₀ e₁ e₂ s₀ s₁ s₂ : ℤ) :
     (1 + e₀ * s₀) * (1 + e₁ * s₁) * (1 + e₂ * s₂) +
         (1 + e₀ * -s₀) * (1 + e₁ * -s₁) * (1 + e₂ * -s₂) =
@@ -300,6 +335,7 @@ theorem ExistsOA.existsHadamardMatrix_of_pred {N : ℕ} (h : ExistsOA N (N - 1) 
         · simpa [mul_comm] using sum_oaSign_eq_zero_of_strength_one hA₁ c₁
         · exact sum_oaSign_mul_eq_zero_of_strength_two hA (fun hcc ↦ he (by rw [h₁, h₂, hcc]))
       simp [Matrix.transpose_apply, hzero, hjj]
+
 private lemma existsOA_three_of_existsHadamardMatrix_four_mul {m : ℕ} (hm : 1 ≤ m)
     (h : ExistsHadamardMatrix (4 * m)) : ExistsOA (8 * m) (4 * m) 2 3 := by
   obtain ⟨H, hH⟩ := h; let B : Fin (4 * m) ⊕ Fin (4 * m) → Fin (4 * m) → Fin 2 := fun r c ↦
@@ -332,21 +368,25 @@ private lemma existsOA_three_of_existsHadamardMatrix_four_mul {m : ℕ} (hm : 1 
       exact_mod_cast hsum_int
     simpa [show Fintype.card (Fin (4 * m) ⊕ Fin (4 * m)) = 8 * m by simp; omega] using hnat
   exact hB.existsOA_of_card_eq (by simp; omega) (by simp) (by simp)
+
 private lemma existsOA_two_of_existsOA_three_four_mul {m : ℕ} (hm : 1 ≤ m)
     (h : ExistsOA (8 * m) (4 * m) 2 3) : ExistsOA (4 * m) (4 * m - 1) 2 2 := by
   have hk : (4 * m - 1) + 1 = 4 * m := by omega
   rw [← hk] at h; simpa [show 8 * m / 2 = 4 * m by omega] using h.derived
+
 /-- For `1 ≤ m`, `ExistsHadamardMatrix (4 * m) ↔ ExistsOA (4 * m) (4 * m - 1) 2 2`. -/
 theorem existsHadamardMatrix_four_mul_iff_existsOA_two {m : ℕ} (hm : 1 ≤ m) :
     ExistsHadamardMatrix (4 * m) ↔ ExistsOA (4 * m) (4 * m - 1) 2 2 :=
   ⟨fun h ↦ existsOA_two_of_existsOA_three_four_mul hm
     (existsOA_three_of_existsHadamardMatrix_four_mul hm h),
    fun h ↦ h.existsHadamardMatrix_of_pred.2.2⟩
+
 /-- For `1 ≤ m`, `ExistsHadamardMatrix (4 * m) ↔ ExistsOA (8 * m) (4 * m) 2 3`. -/
 theorem existsHadamardMatrix_four_mul_iff_existsOA_three {m : ℕ} (hm : 1 ≤ m) :
     ExistsHadamardMatrix (4 * m) ↔ ExistsOA (8 * m) (4 * m) 2 3 :=
   ⟨existsOA_three_of_existsHadamardMatrix_four_mul hm, fun h ↦
     (existsOA_two_of_existsOA_three_four_mul hm h).existsHadamardMatrix_of_pred.2.2⟩
+
 /-- For `1 ≤ m`, `ExistsOA (4 * m) (4 * m - 1) 2 2 ↔ ExistsOA (8 * m) (4 * m) 2 3`. -/
 theorem existsOA_two_iff_existsOA_three_four_mul {m : ℕ} (hm : 1 ≤ m) :
     ExistsOA (4 * m) (4 * m - 1) 2 2 ↔ ExistsOA (8 * m) (4 * m) 2 3 :=
@@ -363,6 +403,7 @@ theorem hadamardConjecture_iff_existsOA_two :
   refine ⟨fun h m hm ↦ (existsHadamardMatrix_four_mul_iff_existsOA_two hm).mp (h m (by omega)),
     fun h m hm ↦
       (existsHadamardMatrix_four_mul_iff_existsOA_two (by omega)).mpr (h m (by omega))⟩
+
 /-- Hadamard's conjecture holds iff `OA(8 * m, 4 * m, 2, 3)` exists for every `m ≥ 1`. -/
 theorem hadamardConjecture_iff_existsOA_three :
     HadamardConjecture ↔ ∀ m : ℕ, 1 ≤ m → ExistsOA (8 * m) (4 * m) 2 3 := by
@@ -376,11 +417,14 @@ end Matrix
 
 namespace OrthogonalArray
 private def zmodSign (b : ZMod 2) : ℤ := if b = 0 then 1 else -1
+
 private lemma zmodSign_add (a b : ZMod 2) : zmodSign (a + b) = zmodSign a * zmodSign b := by
   fin_cases a <;> fin_cases b <;> rfl
+
 private lemma ite_zmod_two (b w : ZMod 2) :
     (if b = w then (2 : ℤ) else 0) = 1 + zmodSign w * zmodSign b := by
   fin_cases b <;> fin_cases w <;> rfl
+
 private lemma sum_zmodSign_dot {M : ℕ} {v : Fin M → ZMod 2} (hv : v ≠ 0) :
     ∑ x : Fin M → ZMod 2, zmodSign (∑ i, x i * v i) = 0 := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hv
@@ -403,12 +447,15 @@ variable (M) in
 /-- Sylvester halfspace array `(x, v) ↦ ∑ i, x i * v.1 i` for `v : Fin M → ZMod 2`, `v 0 = 1`. -/
 def sylvesterHalfspaceOA (x : Fin M → ZMod 2) (v : {v : Fin M → ZMod 2 // v 0 = 1}) : ZMod 2 :=
   ∑ i : Fin M, x i * v.1 i
+
 variable (M) in
 lemma sylvesterHalfspaceOA_def (x : Fin M → ZMod 2) (v : {v : Fin M → ZMod 2 // v 0 = 1}) :
     sylvesterHalfspaceOA M x v = ∑ i : Fin M, x i * v.1 i := rfl
+
 @[simp, grind =] lemma sylvesterHalfspaceOA_apply (x : Fin M → ZMod 2)
     (v : {v : Fin M → ZMod 2 // v 0 = 1}) :
     sylvesterHalfspaceOA M x v = ∑ i : Fin M, x i * v.1 i := rfl
+
 variable (M) in
 /-- The affine halfspace `{v : Fin M → ZMod 2 // v 0 = 1}` has cardinality `2 ^ (M - 1)`. -/
 theorem card_halfspace_zmod_two : Fintype.card {v : Fin M → ZMod 2 // v 0 = 1} = 2 ^ (M - 1) := by
@@ -418,6 +465,7 @@ theorem card_halfspace_zmod_two : Fintype.card {v : Fin M → ZMod 2 // v 0 = 1}
       fun ⟨v, hv⟩ ↦ Subtype.ext <| by
         ext i; cases i using Fin.cases with | zero => simpa using hv.symm | succ _ => rfl⟩
   simpa using (Fintype.card_congr equiv).symm
+
 /-- For `M ≥ 3`, `sylvesterHalfspaceOA M` is a strength-`3` binary orthogonal array. -/
 theorem isStrengthOA_sylvesterHalfspaceOA (hM : 3 ≤ M) :
     IsStrengthOA 3 (sylvesterHalfspaceOA M) := by
@@ -454,19 +502,23 @@ theorem isStrengthOA_sylvesterHalfspaceOA (hM : 3 ≤ M) :
     (Finset.univ.filter
       (fun x : Fin M → ZMod 2 ↦ ∀ j : Fin 3, sylvesterHalfspaceOA M x (e j) = w j)).card * 8 =
       Fintype.card (Fin M → ZMod 2))
+
 variable (M) in
 /-- Explicit `M × 2 ^ (M - 1)` generator matrix over `ZMod 2` enumerating `{v // v 0 = 1}`. -/
 noncomputable def sylvesterOAGenerator : Matrix (Fin M) (Fin (2 ^ (M - 1))) (ZMod 2) :=
   Matrix.of fun i c ↦ ((@Fintype.equivOfCardEq {v : Fin M → ZMod 2 // v 0 = 1}
     (Fin (2 ^ (M - 1))) _ _ (by rw [card_halfspace_zmod_two M, Fintype.card_fin])).symm c).1 i
+
 variable (M) in
 lemma sylvesterOAGenerator_def : sylvesterOAGenerator M = Matrix.of fun i c ↦
     ((@Fintype.equivOfCardEq {v : Fin M → ZMod 2 // v 0 = 1} (Fin (2 ^ (M - 1))) _ _
       (by rw [card_halfspace_zmod_two M, Fintype.card_fin])).symm c).1 i := rfl
+
 @[simp, grind =] lemma sylvesterOAGenerator_apply (i : Fin M) (c : Fin (2 ^ (M - 1))) :
     sylvesterOAGenerator M i c = ((@Fintype.equivOfCardEq {v : Fin M → ZMod 2 // v 0 = 1}
       (Fin (2 ^ (M - 1))) _ _ (by rw [card_halfspace_zmod_two M, Fintype.card_fin])).symm c).1 i :=
   rfl
+
 /-- For `M ≥ 3`, `(x, c) ↦ Matrix.vecMul x (sylvesterOAGenerator M) c` has strength `3`. -/
 theorem isStrengthOA_vecMul_sylvesterOAGenerator (hM : 3 ≤ M) :
     IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x (sylvesterOAGenerator M) c) := by
@@ -566,6 +618,7 @@ theorem four_dvd_card_cols_of_card_rows_eq_two_mul (hK : IsStrengthOA 3 K)
     (hα : Fintype.card α = 2) (hRC : Fintype.card R = 2 * Fintype.card C) : 4 ∣ Fintype.card C := by
   have hdvd : 8 ∣ 2 * Fintype.card C := by have h := hK.dvd_card_rows; rwa [hα, hRC] at h
   omega
+
 /-- Run-pair Hamming distances of an extremal binary strength-`3` array lie in `{0, |C|/2, |C|}`. -/
 theorem hammingDist_mem_of_card_rows_eq_two_mul (hK : IsStrengthOA 3 K)
     (hα : Fintype.card α = 2) (hRC : Fintype.card R = 2 * Fintype.card C) (i₁ i₂ : R) :
@@ -574,6 +627,7 @@ theorem hammingDist_mem_of_card_rows_eq_two_mul (hK : IsStrengthOA 3 K)
   rw [Nat.card_congr (Equiv.subtypeEquivRight fun c ↦ (eα.injective.ne_iff (x := K i₁ c)).symm)]
   exact hammingDist_fin2_mem_of_card_rows_eq_two_mul
     ((isStrengthOA_comp_sym_equiv_iff eα).mpr hK) hRC i₁ i₂
+
 /-- Extremal binary strength-`3` arrays (`|α| = 2`, `|R| = 2 * |C|`) have even Hamming distances. -/
 theorem even_hammingDist_of_card_rows_eq_two_mul (hK : IsStrengthOA 3 K)
     (hα : Fintype.card α = 2) (hRC : Fintype.card R = 2 * Fintype.card C) (i₁ i₂ : R) :
@@ -605,6 +659,7 @@ theorem rowWeight_mod_two_eq {K : R → C → Fin 2} (hK : IsStrengthOA 3 K)
       Finset.univ_inter, Nat.cast_id] using Finset.sum_congr (s₁ := Finset.univ) rfl fun c _ ↦ hpt c
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Nat.card_eq_fintype_card,
     Fintype.card_subtype]; change A₁.card % 2 = A₂.card % 2; omega
+
 /-- Every strength-`3` array `K : R → C → Fin 2` (`|R| = 2 * |C|`) has all-even or all-odd rows. -/
 theorem forall_even_rowWeight_or_forall_odd_rowWeight {K : R → C → Fin 2}
     (hK : IsStrengthOA 3 K) (hRC : Fintype.card R = 2 * Fintype.card C) :
@@ -616,6 +671,7 @@ theorem forall_even_rowWeight_or_forall_odd_rowWeight {K : R → C → Fin 2}
       (Nat.even_iff.mp hev))
   · exact Or.inr fun i ↦ Nat.odd_iff.mpr ((hK.rowWeight_mod_two_eq hRC i i₀).trans
       (Nat.odd_iff.mp hodd))
+
 /-- **Row-weight parity constancy (`ZMod 2`)** for strength-`3` arrays with `|R| = 2 * |C|`. -/
 theorem rowWeight_zmod_two_mod_two_eq {K : R → C → ZMod 2} (hK : IsStrengthOA 3 K)
     (hRC : Fintype.card R = 2 * Fintype.card C) (i₁ i₂ : R) :
@@ -658,6 +714,7 @@ private lemma card_fin_two_pow_eq_two_mul {M : ℕ} (hM : 3 ≤ M) :
     Fintype.card (Fin M → ZMod 2) = 2 * Fintype.card (Fin (2 ^ (M - 1))) := by
   obtain ⟨d, rfl⟩ : ∃ d, M = d + 1 := ⟨M - 1, by omega⟩
   simp [pow_succ']
+
 private lemma vec_add_self_zmod_two {α : Type*} (u : α → ZMod 2) : u + u = 0 := by
   ext i; exact CharTwo.add_self_eq_zero (u i)
 
@@ -671,6 +728,7 @@ theorem even_card_vecMul_eq_one_of_isStrengthOA_three (hM : 3 ≤ M)
   have hzero : Nat.card {c : Fin (2 ^ (M - 1)) // Matrix.vecMul (0 : Fin M → ZMod 2) A c = 1} =
       0 := by simp
   rw [Nat.even_iff, hmod, hzero]
+
 /-- Every row `A i` of a generator for `OA(2 ^ M, 2 ^ (M - 1), 2, 3)` (`M ≥ 3`) has even weight. -/
 theorem even_card_row_eq_one_of_isStrengthOA_three (hM : 3 ≤ M)
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) (i : Fin M) :
@@ -679,6 +737,7 @@ theorem even_card_row_eq_one_of_isStrengthOA_three (hM : 3 ≤ M)
   have hrow : ∀ c, Matrix.vecMul (Pi.single i (1 : ZMod 2)) A c = A i c := fun c ↦ by
     simp [Matrix.vecMul, dotProduct, Pi.single_apply]
   simpa [hrow] using hev
+
 /-- For `M ≥ 3` and any generator `A` of `OA(2 ^ M, 2 ^ (M - 1), 2, 3)`, `∑ c, A i c = 0`. -/
 theorem sum_row_eq_zero_of_isStrengthOA_three (hM : 3 ≤ M)
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) (i : Fin M) :
@@ -693,6 +752,7 @@ theorem sum_row_eq_zero_of_isStrengthOA_three (hM : 3 ≤ M)
     conv_lhs => arg 2; ext c; rw [hpt c]
     simp [Finset.sum_boole]
   rw [hsum_eq, hcard, Nat.cast_add, CharTwo.add_self_eq_zero]
+
 /-- For `M ≥ 3` and any generator `A` of `OA(2 ^ M, 2 ^ (M - 1), 2, 3)`, columns sum to `0`. -/
 theorem sum_transpose_eq_zero_of_isStrengthOA_three (hM : 3 ≤ M)
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) :
@@ -700,6 +760,7 @@ theorem sum_transpose_eq_zero_of_isStrengthOA_three (hM : 3 ≤ M)
   ext i
   rw [Finset.sum_apply]
   exact sum_row_eq_zero_of_isStrengthOA_three hM hA i
+
 private lemma transpose_ne_zero_of_isStrengthOA_three
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) (c : Fin (2 ^ (M - 1))) :
     A.transpose c ≠ 0 := fun hzero ↦ by
@@ -708,6 +769,7 @@ private lemma transpose_ne_zero_of_isStrengthOA_three
   have hcol : ∀ i, A i c = 0 := fun i ↦ congrFun hzero i
   have hx_zero : Matrix.vecMul x A c = 0 := by simp [Matrix.vecMul, dotProduct, hcol]
   exact one_ne_zero ((congrFun hx 0).symm.trans hx_zero)
+
 /-- Any generator `A` whose rowspace evaluation has strength `3` has injective `A.transpose`. -/
 theorem injective_transpose_of_isStrengthOA_three
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) :
@@ -720,6 +782,7 @@ theorem injective_transpose_of_isStrengthOA_three
   have heq : Matrix.vecMul x A c₁ = Matrix.vecMul x A c₂ := by
     simp [Matrix.vecMul, dotProduct, hfun]
   exact zero_ne_one ((congrFun hx 0).symm.trans (heq.trans (congrFun hx 1)))
+
 /-- Linear affine-hyperplane rigidity (`M ≥ 3`): `Set.range A.transpose = {v | ℓ v = 1}`. -/
 theorem exists_linearMap_range_transpose_eq_of_isStrengthOA_three (hM : 3 ≤ M)
     (hA : IsStrengthOA 3 (fun x c ↦ Matrix.vecMul x A c)) :
@@ -801,14 +864,19 @@ variable (F) in
 def paleyMatrix : Matrix (Option F) (Option F) ℤ := Matrix.of fun x y ↦ match x, y with
   | none, _ => 1 | some _, none => 1
   | some a, some b => if a = b then -1 else quadraticChar F (a - b)
+
 variable (F) in
 lemma paleyMatrix_def : paleyMatrix F = Matrix.of fun x y ↦ match x, y with
     | none, _ => 1 | some _, none => 1
     | some a, some b => if a = b then -1 else quadraticChar F (a - b) := rfl
+
 @[simp, grind =] lemma paleyMatrix_none_left (y : Option F) : paleyMatrix F none y = 1 := rfl
+
 @[simp, grind =] lemma paleyMatrix_some_none (a : F) : paleyMatrix F (some a) none = 1 := rfl
+
 @[simp, grind =] lemma paleyMatrix_some_self (a : F) : paleyMatrix F (some a) (some a) = -1 := by
   simp [paleyMatrix]
+
 lemma paleyMatrix_some_of_ne {a b : F} (hab : a ≠ b) :
     paleyMatrix F (some a) (some b) = quadraticChar F (a - b) := by simp [paleyMatrix, hab]
 
@@ -834,6 +902,7 @@ private lemma sum_quadraticChar_mul_sub (hchar : ringChar F ≠ 2) {d : F} (hd :
     · intro _ _; rfl
   rw [hbij, Finset.sum_erase_eq_sub (Finset.mem_univ (1 : F)), quadraticChar_sum_zero hchar,
     map_one, zero_sub]
+
 /-- **Paley's Hadamard construction**: if `Fintype.card F % 4 = 3`, `(paleyMatrix F).IsHadamard`. -/
 theorem isHadamard_paleyMatrix (hF : Fintype.card F % 4 = 3) : (paleyMatrix F).IsHadamard := by
   have hnot_sq : ¬ IsSquare (-1 : F) := by rw [FiniteField.isSquare_neg_one_iff]; omega
@@ -894,28 +963,37 @@ theorem existsHadamardMatrix_card_add_one_of_mod_four_eq_three (F : Type*) [Fiel
     (hF : Fintype.card F % 4 = 3) : ExistsHadamardMatrix (Fintype.card F + 1) := by
   classical
   exact (isHadamard_paleyMatrix (F := F) hF).existsHadamardMatrix_of_card_eq (by simp)
+
 /-- Existence of a Hadamard matrix of order `1`. -/
 theorem existsHadamardMatrix_one : ExistsHadamardMatrix 1 :=
   ⟨Matrix.hadamardOne, Matrix.isHadamard_hadamardOne⟩
+
 /-- Existence of a Hadamard matrix of order `2` (the `2 × 2` Walsh–Hadamard matrix). -/
 theorem existsHadamardMatrix_two : ExistsHadamardMatrix 2 :=
   ⟨Matrix.hadamardTwo, Matrix.isHadamard_hadamardTwo⟩
+
 /-- Sylvester's Kronecker-power Hadamard matrices exist for every dyadic order `2 ^ j`. -/
 theorem existsHadamardMatrix_two_pow (j : ℕ) : ExistsHadamardMatrix (2 ^ j) :=
   ⟨Matrix.hadamardPowTwo j, Matrix.isHadamard_hadamardPowTwo j⟩
+
 /-- Existence of a Hadamard matrix of order `4`. -/
 theorem existsHadamardMatrix_four : ExistsHadamardMatrix 4 := existsHadamardMatrix_two_pow 2
+
 /-- Existence of a Hadamard matrix of order `8`. -/
 theorem existsHadamardMatrix_eight : ExistsHadamardMatrix 8 := existsHadamardMatrix_two_pow 3
+
 /-- Existence of a Hadamard matrix of order `12` via Williamson's plug-in construction. -/
 theorem existsHadamardMatrix_twelve : ExistsHadamardMatrix 12 :=
   Matrix.exists_isHadamard_int_fin_twelve
+
 /-- Existence of a Hadamard matrix of order `16`. -/
 theorem existsHadamardMatrix_sixteen : ExistsHadamardMatrix 16 := existsHadamardMatrix_two_pow 4
+
 /-- Existence of a Hadamard matrix of order `20` via Paley's construction over `ZMod 19`. -/
 theorem existsHadamardMatrix_twenty : ExistsHadamardMatrix 20 := by
   have : Fact (Nat.Prime 19) := ⟨by decide⟩
   simpa using existsHadamardMatrix_card_add_one_of_mod_four_eq_three (ZMod 19) (by decide)
+
 /-- Hadamard matrices of order `4 * m` exist for all `1 ≤ m ≤ 5` (`4, 8, 12, 16, 20`). -/
 theorem existsHadamardMatrix_four_mul_of_le_five {m : ℕ} (hm₁ : 1 ≤ m) (hm₅ : m ≤ 5) :
     ExistsHadamardMatrix (4 * m) := by
@@ -930,10 +1008,12 @@ open Matrix
 theorem existsOA_four_mul_pred_two_of_le_five {m : ℕ} (hm₁ : 1 ≤ m) (hm₅ : m ≤ 5) :
     ExistsOA (4 * m) (4 * m - 1) 2 2 := (existsHadamardMatrix_four_mul_iff_existsOA_two hm₁).mp
   (existsHadamardMatrix_four_mul_of_le_five hm₁ hm₅)
+
 /-- Saturated binary `OA(8 * m, 4 * m, 2, 3)` arrays exist for all `1 ≤ m ≤ 5`. -/
 theorem existsOA_eight_mul_four_mul_three_of_le_five {m : ℕ} (hm₁ : 1 ≤ m) (hm₅ : m ≤ 5) :
     ExistsOA (8 * m) (4 * m) 2 3 := (existsHadamardMatrix_four_mul_iff_existsOA_three hm₁).mp
   (existsHadamardMatrix_four_mul_of_le_five hm₁ hm₅)
+
 /-- Both `OA(4 * m, 4 * m - 1, 2, 2)` and `OA(8 * m, 4 * m, 2, 3)` exist for `1 ≤ m ≤ 5`. -/
 theorem existsOA_two_and_three_of_mem_one_to_five {m : ℕ} (hm : m ∈ ({1, 2, 3, 4, 5} : Set ℕ)) :
     ExistsOA (4 * m) (4 * m - 1) 2 2 ∧ ExistsOA (8 * m) (4 * m) 2 3 := by

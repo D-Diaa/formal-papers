@@ -723,6 +723,7 @@ private lemma not_hasCCC_alephOneCohenBase : ¬ HasCCC AlephOneCohenBase := by
 /-- `SeparationFiber` satisfies `HasProperFiber` because `BinaryTreeCond` is countable. -/
 theorem hasProperFiber_separationFiber : SeparationFiber.HasProperFiber :=
   MaxAntichainName.hasProperFiber AlephOneCohenBase BinaryTreeCond
+
 /-- **Separation Theorem**: `SeparationPoset` (the 2-stage countable-support iteration of
 `Add(ℵ₁, ω₁, Bool)` followed by maximal-antichain names in `{0, 1}^{<ω}`) is simultaneously
 `[Nontrivial]`, `IsProper`, `¬ HasCCC`, and `¬ IsOmegaClosed`. -/

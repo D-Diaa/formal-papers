@@ -52,8 +52,10 @@ namespace Gabor
 def gaborFamilyLp (g : Lp ℂ 2 (volume : Measure ℝ)) {ι : Type*} (γ : ι → ℝ × ℝ) :
     ι → Lp ℂ 2 (volume : Measure ℝ) :=
   fun i ↦ timeFreqShiftLp (γ i).1 (γ i).2 g
+
 theorem gaborFamilyLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) {ι : Type*} (γ : ι → ℝ × ℝ) :
     gaborFamilyLp g γ = fun i ↦ timeFreqShiftLp (γ i).1 (γ i).2 g := by rfl
+
 @[simp, grind =] theorem gaborFamilyLp_apply (g : Lp ℂ 2 (volume : Measure ℝ)) {ι : Type*}
     (γ : ι → ℝ × ℝ) (i : ι) :
     gaborFamilyLp g γ i = timeFreqShiftLp (γ i).1 (γ i).2 g := by rfl
@@ -62,8 +64,10 @@ theorem gaborFamilyLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) {ι : Type*} (γ
 def gaborSetLp (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (ℝ × ℝ)) :
     Γ → Lp ℂ 2 (volume : Measure ℝ) :=
   gaborFamilyLp g Subtype.val
+
 theorem gaborSetLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (ℝ × ℝ)) :
     gaborSetLp g Γ = gaborFamilyLp g Subtype.val := by rfl
+
 @[simp, grind =] theorem gaborSetLp_apply (g : Lp ℂ 2 (volume : Measure ℝ))
     (Γ : Set (ℝ × ℝ)) (p : Γ) :
     gaborSetLp g Γ p = timeFreqShiftLp (p : ℝ × ℝ).1 (p : ℝ × ℝ).2 g := by rfl
@@ -73,17 +77,21 @@ theorem gaborSetLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (ℝ × �
 def IsGaborSetFrameWithBounds (g : ℝ → ℂ) (Γ : Set (ℝ × ℝ)) (A B : ℝ) : Prop :=
   ∃ hg : MemLp g 2 volume,
     InnerProductSpace.IsHilbertFrame ℂ (gaborSetLp (hg.toLp g) Γ) A B
+
 theorem isGaborSetFrameWithBounds_def (g : ℝ → ℂ) (Γ : Set (ℝ × ℝ)) (A B : ℝ) :
     IsGaborSetFrameWithBounds g Γ A B =
       ∃ hg : MemLp g 2 volume,
         InnerProductSpace.IsHilbertFrame ℂ (gaborSetLp (hg.toLp g) Γ) A B := by rfl
+
 @[simp, grind =] theorem isGaborSetFrameWithBounds_iff {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} {A B : ℝ} :
     IsGaborSetFrameWithBounds g Γ A B ↔
       ∃ hg : MemLp g 2 volume,
         InnerProductSpace.IsHilbertFrame ℂ (gaborSetLp (hg.toLp g) Γ) A B := by rfl
+
 /-- Every window generating a Gabor set frame with bounds `(A, B)` lies in `L²(ℝ, ℂ)`. -/
 theorem IsGaborSetFrameWithBounds.memLp_two {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} {A B : ℝ}
     (hf : IsGaborSetFrameWithBounds g Γ A B) : MemLp g 2 volume := hf.1
+
 /-- Extract the underlying `IsHilbertFrame` witness from `IsGaborSetFrameWithBounds`. -/
 theorem IsGaborSetFrameWithBounds.isHilbertFrame {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} {A B : ℝ}
     (hf : IsGaborSetFrameWithBounds g Γ A B) :
@@ -92,9 +100,11 @@ theorem IsGaborSetFrameWithBounds.isHilbertFrame {g : ℝ → ℂ} {Γ : Set (�
 /-- Predicate that `gaborSetLp g Γ` forms a Hilbert frame of `L²(ℝ, ℂ)`. -/
 def IsGaborSetFrameLp (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (ℝ × ℝ)) : Prop :=
   ∃ A B : ℝ, InnerProductSpace.IsHilbertFrame ℂ (gaborSetLp g Γ) A B
+
 theorem isGaborSetFrameLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (ℝ × ℝ)) :
     IsGaborSetFrameLp g Γ =
       ∃ A B : ℝ, InnerProductSpace.IsHilbertFrame ℂ (gaborSetLp g Γ) A B := by rfl
+
 @[simp, grind =] theorem isGaborSetFrameLp_iff {g : Lp ℂ 2 (volume : Measure ℝ)}
     {Γ : Set (ℝ × ℝ)} :
     IsGaborSetFrameLp g Γ ↔
@@ -103,13 +113,17 @@ theorem isGaborSetFrameLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (Γ : Set (�
 /-- Predicate that `g : ℝ → ℂ` lies in `L²(ℝ, ℂ)` and generates a Gabor frame over `Γ`. -/
 def IsGaborSetFrame (g : ℝ → ℂ) (Γ : Set (ℝ × ℝ)) : Prop :=
   ∃ hg : MemLp g 2 volume, IsGaborSetFrameLp (hg.toLp g) Γ
+
 theorem isGaborSetFrame_def (g : ℝ → ℂ) (Γ : Set (ℝ × ℝ)) :
     IsGaborSetFrame g Γ = ∃ hg : MemLp g 2 volume, IsGaborSetFrameLp (hg.toLp g) Γ := by rfl
+
 @[simp, grind =] theorem isGaborSetFrame_iff {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} :
     IsGaborSetFrame g Γ ↔ ∃ hg : MemLp g 2 volume, IsGaborSetFrameLp (hg.toLp g) Γ := by rfl
+
 /-- Every window generating a Gabor set frame lies in `L²(ℝ, ℂ)`. -/
 theorem IsGaborSetFrame.memLp_two {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)}
     (hf : IsGaborSetFrame g Γ) : MemLp g 2 volume := hf.1
+
 /-- `IsGaborSetFrame g Γ` holds iff there exist `A, B` with `IsGaborSetFrameWithBounds g Γ A B`. -/
 theorem isGaborSetFrame_iff_exists_bounds {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} :
     IsGaborSetFrame g Γ ↔ ∃ A B : ℝ, IsGaborSetFrameWithBounds g Γ A B :=
@@ -126,6 +140,7 @@ theorem isGaborSetFrameWithBounds_iff_family {g : ℝ → ℂ} {Γ : Set (ℝ ×
   have hcomp : gaborFamilyLp (hg.toLp g) γ = gaborSetLp (hg.toLp g) Γ ∘ σ := funext fun i ↦ by
     simp only [gaborFamilyLp_apply, Function.comp_apply, gaborSetLp_apply, hγ i]
   rw [hcomp, InnerProductSpace.isHilbertFrame_comp_equiv_iff σ]
+
 /-- Equivalence of `IsGaborSetFrameLp` under a bijection `σ : ι ≃ Γ` parametrizing `Γ` by
 `γ : ι → ℝ × ℝ`. -/
 theorem isGaborSetFrameLp_iff_family {g : Lp ℂ 2 (volume : Measure ℝ)} {Γ : Set (ℝ × ℝ)}
@@ -135,6 +150,7 @@ theorem isGaborSetFrameLp_iff_family {g : Lp ℂ 2 (volume : Measure ℝ)} {Γ :
   have hcomp : gaborFamilyLp g γ = gaborSetLp g Γ ∘ σ := funext fun i ↦ by
     simp only [gaborFamilyLp_apply, Function.comp_apply, gaborSetLp_apply, hγ i]
   simp only [isGaborSetFrameLp_iff, hcomp, InnerProductSpace.isHilbertFrame_comp_equiv_iff σ]
+
 /-- Equivalence of `IsGaborSetFrame` under a bijection `σ : ι ≃ Γ` parametrizing `Γ` by
 `γ : ι → ℝ × ℝ`. -/
 theorem isGaborSetFrame_iff_family {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} {ι : Type*}
@@ -143,6 +159,7 @@ theorem isGaborSetFrame_iff_family {g : ℝ → ℂ} {Γ : Set (ℝ × ℝ)} {ι
       ∃ hg : MemLp g 2 volume, ∃ A B : ℝ,
         InnerProductSpace.IsHilbertFrame ℂ (gaborFamilyLp (hg.toLp g) γ) A B := by
   simp only [isGaborSetFrame_iff, isGaborSetFrameLp_iff_family σ hγ]
+
 /-- Bridge between regular lattice Gabor frames `IsGaborFrame g α β` and set Gabor frames over
 `Set.range fun km : ℤ × ℤ ↦ (α * km.1, β * km.2)` when `0 < α` and `0 < β`. -/
 theorem isGaborFrame_iff_isGaborSetFrame_range {g : ℝ → ℂ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
@@ -166,11 +183,14 @@ theorem isGaborFrame_iff_isGaborSetFrame_range {g : ℝ → ℂ} {α β : ℝ} (
 `{(λ, β n + c(λ)) : λ ∈ Λ, n ∈ ℤ}`. -/
 def semiIrregularSet (β : ℝ) (Λ : Set ℝ) (c : Λ → ℝ) : Set (ℝ × ℝ) :=
   {p | ∃ (lam : Λ) (n : ℤ), p = ((lam : ℝ), β * n + c lam)}
+
 theorem semiIrregularSet_def (β : ℝ) (Λ : Set ℝ) (c : Λ → ℝ) :
     semiIrregularSet β Λ c = {p | ∃ (lam : Λ) (n : ℤ), p = ((lam : ℝ), β * n + c lam)} := by rfl
+
 @[simp, grind =] theorem mem_semiIrregularSet_iff {β : ℝ} {Λ : Set ℝ} {c : Λ → ℝ}
     {p : ℝ × ℝ} :
     p ∈ semiIrregularSet β Λ c ↔ ∃ (lam : Λ) (n : ℤ), p = ((lam : ℝ), β * n + c lam) := by rfl
+
 /-- At zero frequency shift `c = 0`, `semiIrregularSet β Λ 0` equals the Cartesian product
 `Λ ×ˢ Set.range (fun n : ℤ ↦ β * n)`. -/
 theorem semiIrregularSet_zero_eq_prod (β : ℝ) (Λ : Set ℝ) :
@@ -191,8 +211,10 @@ def semiIrregularEquiv {β : ℝ} (hβ : 0 < β) (Λ : Set ℝ) (c : Λ → ℝ)
       have hlam : lam₁ = lam₂ := Subtype.ext hp.1; subst hlam
       exact Prod.ext rfl (Int.cast_injective (mul_left_cancel₀ hβ.ne' (by linarith [hp.2]))),
     fun ⟨_, lam, n, hp⟩ ↦ ⟨(lam, n), Subtype.ext hp.symm⟩⟩
+
 @[simp, grind =] theorem semiIrregularEquiv_apply {β : ℝ} (hβ : 0 < β) (Λ : Set ℝ) (c : Λ → ℝ)
     (q : Λ × ℤ) : (semiIrregularEquiv hβ Λ c q : ℝ × ℝ) = ((q.1 : ℝ), β * q.2 + c q.1) := by rfl
+
 @[simp, grind =] theorem semiIrregularEquiv_symm_mk {β : ℝ} (hβ : 0 < β) (Λ : Set ℝ)
     (c : Λ → ℝ) (lam : Λ) (n : ℤ) (h : ((lam : ℝ), β * n + c lam) ∈ semiIrregularSet β Λ c) :
     (semiIrregularEquiv hβ Λ c).symm ⟨((lam : ℝ), β * n + c lam), h⟩ = (lam, n) :=
@@ -204,11 +226,13 @@ def semiIrregularPreGramian (g : ℝ → ℂ) (β : ℝ) (Λ : Set ℝ) (c : Λ 
     (x : ℝ) (v : ℤ → ℂ) (lam : Λ) : ℂ :=
   ∑' n : ℤ, g (x + (n : ℝ) / β - (lam : ℝ)) *
     Complex.exp (2 * Real.pi * Complex.I * c lam * ((n : ℝ) / β)) * v n
+
 theorem semiIrregularPreGramian_def (g : ℝ → ℂ) (β : ℝ) (Λ : Set ℝ) (c : Λ → ℝ)
     (x : ℝ) (v : ℤ → ℂ) (lam : Λ) :
     semiIrregularPreGramian g β Λ c x v lam =
       ∑' n : ℤ, g (x + (n : ℝ) / β - (lam : ℝ)) *
         Complex.exp (2 * Real.pi * Complex.I * c lam * ((n : ℝ) / β)) * v n := by rfl
+
 @[simp, grind =] theorem semiIrregularPreGramian_apply (g : ℝ → ℂ) (β : ℝ) (Λ : Set ℝ)
     (c : Λ → ℝ) (x : ℝ) (v : ℤ → ℂ) (lam : Λ) :
     semiIrregularPreGramian g β Λ c x v lam =
@@ -221,37 +245,44 @@ private lemma norm_exp_mod' (b x : ℝ) :
     ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (b : ℂ) * (x : ℂ))‖ = 1 := by
   rw [show 2 * (Real.pi : ℂ) * Complex.I * (b : ℂ) * (x : ℂ) =
     ((2 * Real.pi * b * x : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
 private lemma norm_exp_c_div (b : ℝ) (n : ℤ) (β : ℝ) :
     ‖Complex.exp (2 * Real.pi * Complex.I * b * ((n : ℝ) / β))‖ = 1 := by
   rw [show 2 * Real.pi * Complex.I * b * ((n : ℝ) / β) =
     ((2 * Real.pi * b * ((n : ℝ) / β) : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
+
 private lemma exp_c_shift_add (b x : ℝ) (n : ℤ) (β : ℝ) :
     Complex.exp (2 * Real.pi * Complex.I * b * (x + (n : ℝ) / β)) =
       Complex.exp (2 * Real.pi * Complex.I * b * x) *
         Complex.exp (2 * Real.pi * Complex.I * b * ((n : ℝ) / β)) := by
   rw [← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma exp_two_pi_I_int_mul' (n : ℤ) :
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (n : ℂ)) = 1 := by
   rw [show 2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) = (n : ℂ) * (2 * Real.pi * Complex.I) by ring]
   exact Complex.exp_int_mul_two_pi_mul_I n
+
 private lemma iUnion_Ico_div {β : ℝ} (hβ : 0 < β) :
     (⋃ k : ℤ, Set.Ico ((k : ℝ) / β) (((k : ℝ) + 1) / β)) = Set.univ := by
   ext x; refine ⟨fun _ ↦ trivial, fun _ ↦ mem_iUnion.mpr ⟨⌊β * x⌋,
     (div_le_iff₀ hβ).mpr (by simpa only [mul_comm x β] using Int.floor_le (β * x)),
     (lt_div_iff₀ hβ).mpr (by simpa only [mul_comm x β] using Int.lt_floor_add_one (β * x))⟩⟩
+
 private lemma pairwiseDisjoint_Ico_div {β : ℝ} (hβ : 0 < β) :
     Pairwise (Function.onFun Disjoint fun k : ℤ ↦ Set.Ico ((k : ℝ) / β) (((k : ℝ) + 1) / β)) := by
   intro j k hjk; rw [Function.onFun, Set.disjoint_left]; intro x ⟨hj1, hj2⟩ ⟨hk1, hk2⟩
   have h1 : j < k + 1 := by exact_mod_cast (div_lt_div_iff_of_pos_right hβ).mp (hj1.trans_lt hk2)
   have h2 : k < j + 1 := by exact_mod_cast (div_lt_div_iff_of_pos_right hβ).mp (hk1.trans_lt hj2)
   omega
+
 private lemma preimage_Ico_add_div {β : ℝ} (hβ : 0 < β) (k : ℤ) :
     (fun x : ℝ ↦ x + (k : ℝ) / β) ⁻¹' Set.Ico ((k : ℝ) / β) (((k : ℝ) + 1) / β) =
       Set.Ico (0 : ℝ) β⁻¹ := by
   ext x; simp only [mem_preimage, mem_Ico]
   have hadd : β⁻¹ + (k : ℝ) / β = ((k : ℝ) + 1) / β := by field_simp [hβ.ne']; ring
   constructor <;> intro ⟨_, _⟩ <;> constructor <;> linarith
+
 /-- Partition Lebesgue integral on `ℝ` into period-`β⁻¹` translates over `[0, β⁻¹)`. -/
 theorem lintegral_eq_tsum_Ico_div {β : ℝ} (hβ : 0 < β) (f : ℝ → ℝ≥0∞) :
     ∫⁻ x : ℝ, f x ∂volume =
@@ -262,6 +293,7 @@ theorem lintegral_eq_tsum_Ico_div {β : ℝ} (hβ : 0 < β) (f : ℝ → ℝ≥0
     rw [← preimage_Ico_add_div hβ k,
       ← (measurePreserving_add_right volume ((k : ℝ) / β)).setLIntegral_comp_preimage_emb
         (measurableEmbedding_addRight ((k : ℝ) / β)) f]
+
 private lemma hasSum_integral_Ico_div {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {β : ℝ} (hβ : 0 < β) {f : ℝ → E} (hf : Integrable f volume) :
     HasSum (fun k : ℤ ↦ ∫ x in Set.Ico (0 : ℝ) β⁻¹, f (x + (k : ℝ) / β) ∂volume)
@@ -273,11 +305,13 @@ private lemma hasSum_integral_Ico_div {E : Type*} [NormedAddCommGroup E] [Normed
   rw [← preimage_Ico_add_div hβ k,
     ← (measurePreserving_add_right (volume : Measure ℝ) ((k : ℝ) / β)).setIntegral_preimage_emb
       (measurableEmbedding_addRight ((k : ℝ) / β)) f]
+
 private lemma qmp_add_restrict_Ico {β : ℝ} (c : ℝ) :
     QuasiMeasurePreserving (fun x : ℝ ↦ x + c)
       (volume.restrict (Set.Ico (0 : ℝ) β⁻¹)) volume :=
   (measurePreserving_add_right volume c).quasiMeasurePreserving.comp
     ⟨aemeasurable_id, by rw [Measure.map_id']; exact Measure.restrict_le_self.absolutelyContinuous⟩
+
 private lemma tendsto_sum_Icc_of_hasSum' {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     {f : ℤ → E} {a : E} (h : HasSum f a) :
     Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.Icc (-(N : ℤ)) N, f k) atTop (nhds a) :=
@@ -692,6 +726,7 @@ def ratFinSeq (d : RatFinSeq) (k : ℤ) : ℂ :=
     let p := d.2 ⟨(k + d.1).natAbs, by omega⟩
     (p.1 : ℝ) + (p.2 : ℝ) * Complex.I
   else 0
+
 theorem ratFinSeq_def (d : RatFinSeq) (k : ℤ) :
     ratFinSeq d k = if h : -(d.1 : ℤ) ≤ k ∧ k ≤ d.1 then
       let p := d.2 ⟨(k + d.1).natAbs, by omega⟩

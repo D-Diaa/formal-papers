@@ -45,10 +45,12 @@ onto `ball (f e) r` while preserving pairwise distances. -/
 @[expose] def IsLocalMetricIsometry (f : E → Y) : Prop :=
   ∀ e : E, ∃ r > 0, f '' ball e r = ball (f e) r ∧
     ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b
+
 /-- Definitional characterization of `IsLocalMetricIsometry`. -/
 @[grind =] theorem isLocalMetricIsometry_iff {f : E → Y} : IsLocalMetricIsometry f ↔
     ∀ e : E, ∃ r > 0, f '' ball e r = ball (f e) r ∧
       ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b := Iff.rfl
+
 private lemma ball_image_and_dist_of_le {f : E → Y} {e : E} {r r' : ℝ} (hr' : 0 < r')
     (hle : r' ≤ r) (himg : f '' ball e r = ball (f e) r)
     (hdist : ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b) :
@@ -60,6 +62,7 @@ private lemma ball_image_and_dist_of_le {f : E → Y} {e : E} {r r' : ℝ} (hr' 
   · rintro _ ⟨a, ha, rfl⟩; rwa [mem_ball, hdist' a ha e (mem_ball_self hr')]
   · obtain ⟨a, ha, rfl⟩ : y ∈ f '' ball e r := himg.symm ▸ ball_subset_ball hle hy
     exact ⟨a, by rwa [mem_ball, ← hdist a ha e (mem_ball_self (hr'.trans_le hle))], rfl⟩
+
 private noncomputable def ballIsometryEquivOf {f : E → Y} {e : E} {r : ℝ}
     (himg : f '' ball e r = ball (f e) r)
     (hdist : ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b) :
@@ -69,12 +72,15 @@ private noncomputable def ballIsometryEquivOf {f : E → Y} {e : E} {r : ℝ}
   ⟨Equiv.ofBijective (hmaps.restrict f _ _) ⟨hiso.injective, fun y ↦ by
     obtain ⟨a, ha, hfa⟩ : y.1 ∈ f '' ball e r := himg.symm ▸ y.2
     exact ⟨⟨a, ha⟩, Subtype.ext hfa⟩⟩, hiso⟩
+
 /-- The identity map on any metric space is a local metric isometry. -/
 protected theorem IsLocalMetricIsometry.id : IsLocalMetricIsometry (id : E → E) :=
   fun _ ↦ ⟨1, one_pos, image_id _, fun _ _ _ _ ↦ rfl⟩
+
 /-- Every global isometric equivalence is a local metric isometry. -/
 theorem _root_.IsometryEquiv.isLocalMetricIsometry (Φ : E ≃ᵢ Y) : IsLocalMetricIsometry Φ :=
   fun e ↦ ⟨1, one_pos, Φ.image_ball e 1, fun a _ b _ ↦ Φ.dist_eq a b⟩
+
 /-- Local metric isometries are closed under composition. -/
 theorem IsLocalMetricIsometry.comp {g : Y → Z} {f : E → Y} (hg : IsLocalMetricIsometry g)
     (hf : IsLocalMetricIsometry f) : IsLocalMetricIsometry (g ∘ f) := fun e ↦ by
@@ -85,27 +91,33 @@ theorem IsLocalMetricIsometry.comp {g : Y → Z} {f : E → Y} (hg : IsLocalMetr
   refine ⟨min r₁ r₂, hr, by rw [image_comp, himg₁', himg₂']; rfl, fun a ha b hb ↦ ?_⟩
   simp only [Function.comp_apply, hdist₂' (f a) (himg₁' ▸ mem_image_of_mem f ha)
     (f b) (himg₁' ▸ mem_image_of_mem f hb), hdist₁' a ha b hb]
+
 /-- Open-subspace inclusions `Subtype.val : U → E` (`U : Opens E`) are local metric isometries. -/
 theorem _root_.TopologicalSpace.Opens.isLocalMetricIsometry_subtypeVal
     (U : TopologicalSpace.Opens E) : IsLocalMetricIsometry (Subtype.val : U → E) := fun u ↦ by
   obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.mp U.isOpen u.1 u.2
   exact ⟨r, hr, Subset.antisymm (by rintro _ ⟨a, ha, rfl⟩; exact ha)
     (fun x hx ↦ ⟨⟨x, hsub hx⟩, hx, rfl⟩), fun _ _ _ _ ↦ rfl⟩
+
 /-- Chosen radius `r > 0` around `e` mapping `ball e r` isometrically onto `ball (f e) r`. -/
 noncomputable def IsLocalMetricIsometry.localBallRadius {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) : ℝ := (hf e).choose
+
 /-- The chosen local isometry radius `hf.localBallRadius e` is strictly positive. -/
 theorem IsLocalMetricIsometry.localBallRadius_pos {f : E → Y} (hf : IsLocalMetricIsometry f)
     (e : E) : 0 < hf.localBallRadius e := (hf e).choose_spec.1
+
 /-- `f` maps `ball e (hf.localBallRadius e)` onto `ball (f e) (hf.localBallRadius e)`. -/
 theorem IsLocalMetricIsometry.image_ball_localBallRadius {f : E → Y} (hf : IsLocalMetricIsometry f)
     (e : E) : f '' ball e (hf.localBallRadius e) = ball (f e) (hf.localBallRadius e) :=
   (hf e).choose_spec.2.1
+
 /-- `f` preserves pairwise distances on `ball e (hf.localBallRadius e)`. -/
 theorem IsLocalMetricIsometry.dist_eq_on_localBallRadius {f : E → Y} (hf : IsLocalMetricIsometry f)
     (e : E) {a b : E} (ha : a ∈ ball e (hf.localBallRadius e))
     (hb : b ∈ ball e (hf.localBallRadius e)) : dist (f a) (f b) = dist a b :=
   (hf e).choose_spec.2.2 a ha b hb
+
 /-- Around each `e : E`, a local metric isometry restricts to an isometric equivalence
 `Metric.ball e r ≃ᵢ Metric.ball (f e) r` (`r = hf.localBallRadius e`). -/
 noncomputable def IsLocalMetricIsometry.localBallIsometryEquiv {f : E → Y}
@@ -113,16 +125,19 @@ noncomputable def IsLocalMetricIsometry.localBallIsometryEquiv {f : E → Y}
     ball e (hf.localBallRadius e) ≃ᵢ ball (f e) (hf.localBallRadius e) :=
   ballIsometryEquivOf (hf.image_ball_localBallRadius e)
     (fun _ ha _ hb ↦ hf.dist_eq_on_localBallRadius e ha hb)
+
 /-- Coercion of `hf.localBallIsometryEquiv e a` to `Y` is `f a.1`. -/
 @[simp] theorem IsLocalMetricIsometry.coe_localBallIsometryEquiv_apply {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) (a : ball e (hf.localBallRadius e)) :
     ((hf.localBallIsometryEquiv e a : ball (f e) (hf.localBallRadius e)) : Y) = f a.1 := by
   rw [localBallIsometryEquiv, ballIsometryEquivOf]; rfl
+
 /-- Applying `f` to the inverse `(hf.localBallIsometryEquiv e).symm y` recovers `y.1`. -/
 theorem IsLocalMetricIsometry.apply_coe_localBallIsometryEquiv_symm {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) (y : ball (f e) (hf.localBallRadius e)) :
     f ((hf.localBallIsometryEquiv e).symm y : E) = y.1 :=
   congrArg Subtype.val ((hf.localBallIsometryEquiv e).apply_symm_apply y)
+
 /-- The inverse `localBallIsometryEquiv` sends the ball center `f e` back to `e`. -/
 @[simp] theorem IsLocalMetricIsometry.coe_localBallIsometryEquiv_symm_self {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) : ((hf.localBallIsometryEquiv e).symm
@@ -130,6 +145,7 @@ theorem IsLocalMetricIsometry.apply_coe_localBallIsometryEquiv_symm {f : E → Y
   have h : hf.localBallIsometryEquiv e ⟨e, mem_ball_self (hf.localBallRadius_pos e)⟩ = _ :=
     Subtype.ext rfl
   exact congrArg Subtype.val ((hf.localBallIsometryEquiv e).symm_apply_eq.mpr h.symm)
+
 /-- Around each `e : E`, a local metric isometry yields an explicit `OpenPartialHomeomorph E Y`
 with source `Metric.ball e r` and target `Metric.ball (f e) r` (`r = hf.localBallRadius e`). -/
 @[expose] noncomputable def IsLocalMetricIsometry.localBallOpenPartialHomeomorph {f : E → Y}
@@ -158,58 +174,72 @@ with source `Metric.ball e r` and target `Metric.ball (f e) r` (`r = hf.localBal
     (continuous_subtype_val.comp (hf.localBallIsometryEquiv e).symm.continuous).congr fun y ↦ by
       change ((hf.localBallIsometryEquiv e).symm y : E) = _
       dsimp only [domRestrict_apply]; rw [dite_eq_left y.2]
+
 /-- The underlying function of `hf.localBallOpenPartialHomeomorph e` is `f`. -/
 @[simp] theorem IsLocalMetricIsometry.coe_localBallOpenPartialHomeomorph {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) : ⇑(hf.localBallOpenPartialHomeomorph e) = f := rfl
+
 /-- The source of `hf.localBallOpenPartialHomeomorph e` is `ball e (hf.localBallRadius e)`. -/
 @[simp] theorem IsLocalMetricIsometry.localBallOpenPartialHomeomorph_source {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) :
     (hf.localBallOpenPartialHomeomorph e).source = ball e (hf.localBallRadius e) := rfl
+
 /-- The target of `hf.localBallOpenPartialHomeomorph e` is `ball (f e) (hf.localBallRadius e)`. -/
 @[simp] theorem IsLocalMetricIsometry.localBallOpenPartialHomeomorph_target {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) :
     (hf.localBallOpenPartialHomeomorph e).target = ball (f e) (hf.localBallRadius e) := rfl
+
 /-- Every point `e : E` belongs to the source of `hf.localBallOpenPartialHomeomorph e`. -/
 theorem IsLocalMetricIsometry.mem_localBallOpenPartialHomeomorph_source {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) : e ∈ (hf.localBallOpenPartialHomeomorph e).source :=
   mem_ball_self (hf.localBallRadius_pos e)
+
 /-- The inverse of `hf.localBallOpenPartialHomeomorph e` sends `f e` back to `e`. -/
 @[simp] theorem IsLocalMetricIsometry.localBallOpenPartialHomeomorph_symm_self {f : E → Y}
     (hf : IsLocalMetricIsometry f) (e : E) :
     (hf.localBallOpenPartialHomeomorph e).symm (f e) = e :=
   (hf.localBallOpenPartialHomeomorph e).left_inv (hf.mem_localBallOpenPartialHomeomorph_source e)
+
 /-- Every local metric isometry is a local homeomorphism. -/
 theorem IsLocalMetricIsometry.isLocalHomeomorph {f : E → Y} (hf : IsLocalMetricIsometry f) :
     IsLocalHomeomorph f :=
   fun e ↦ ⟨hf.localBallOpenPartialHomeomorph e, hf.mem_localBallOpenPartialHomeomorph_source e, rfl⟩
+
 /-- Every local metric isometry is continuous. -/
 theorem IsLocalMetricIsometry.continuous {f : E → Y} (hf : IsLocalMetricIsometry f) :
     Continuous f := hf.isLocalHomeomorph.continuous
+
 /-- Every local metric isometry is an open map. -/
 theorem IsLocalMetricIsometry.isOpenMap {f : E → Y} (hf : IsLocalMetricIsometry f) :
     IsOpenMap f := hf.isLocalHomeomorph.isOpenMap
+
 /-- `f : E → Y` has *uniform local isometry radius* `r` if `0 < r` and every `ball e r` maps
 isometrically onto `ball (f e) r`. -/
 @[expose] def HasUniformLocalIsometryRadius (f : E → Y) (r : ℝ) : Prop :=
   0 < r ∧ ∀ e : E, f '' ball e r = ball (f e) r ∧
     ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b
+
 /-- Definitional characterization of `HasUniformLocalIsometryRadius`. -/
 @[grind =] theorem hasUniformLocalIsometryRadius_iff {f : E → Y} {r : ℝ} :
     HasUniformLocalIsometryRadius f r ↔ 0 < r ∧ ∀ e : E, f '' ball e r = ball (f e) r ∧
       ∀ a ∈ ball e r, ∀ b ∈ ball e r, dist (f a) (f b) = dist a b := Iff.rfl
+
 /-- Any map with a uniform local isometry radius is a local metric isometry. -/
 theorem HasUniformLocalIsometryRadius.isLocalMetricIsometry {f : E → Y} {r : ℝ}
     (hf : HasUniformLocalIsometryRadius f r) : IsLocalMetricIsometry f :=
   fun e ↦ ⟨r, hf.1, (hf.2 e).1, (hf.2 e).2⟩
+
 /-- Shrinking a uniform local isometry radius `r` to any `0 < r' ≤ r` preserves the property. -/
 theorem HasUniformLocalIsometryRadius.of_le {f : E → Y} {r r' : ℝ}
     (hf : HasUniformLocalIsometryRadius f r) (hr' : 0 < r') (hle : r' ≤ r) :
     HasUniformLocalIsometryRadius f r' :=
   ⟨hr', fun e ↦ ball_image_and_dist_of_le hr' hle (hf.2 e).1 (hf.2 e).2⟩
+
 /-- Isometric equivalence `ball e r ≃ᵢ ball (f e) r` for uniform local isometry radius `r`. -/
 noncomputable def HasUniformLocalIsometryRadius.ballIsometryEquiv {f : E → Y} {r : ℝ}
     (hf : HasUniformLocalIsometryRadius f r) (e : E) : ball e r ≃ᵢ ball (f e) r :=
   ballIsometryEquivOf (hf.2 e).1 (hf.2 e).2
+
 /-- **Uniform-radius local metric isometries are covering maps** over open balls of radius `r / 2`
 (without any local connectedness hypothesis on `Y`). -/
 theorem HasUniformLocalIsometryRadius.isCoveringMap
@@ -247,6 +277,7 @@ theorem HasUniformLocalIsometryRadius.isCoveringMap
   · have : IsEmpty (f ⁻¹' {y₀}) := isEmpty_coe_sort.mpr (not_nonempty_iff_eq_empty.mp hF)
     exact IsEvenlyCovered.of_preimage_eq_empty _ (isOpen_ball.mem_nhds (mem_ball_self hr2))
       (eq_empty_of_forall_notMem fun x hx ↦ let ⟨e₀, _⟩ := hex x hx; hF ⟨e₀.1, e₀.2⟩)
+
 /-- Over any connected open neighborhood `U ⊆ ball y₀ (r / 2)` of `y₀`, each sheet
 `ball e r ∩ f ⁻¹' U` (`f e = y₀`) coincides with `connectedComponentIn (f ⁻¹' U) e`. -/
 theorem HasUniformLocalIsometryRadius.ball_inter_preimage_eq_connectedComponentIn
@@ -298,6 +329,7 @@ theorem HasUniformLocalIsometryRadius.ball_inter_preimage_eq_connectedComponentI
   exact isPreconnected_connectedComponentIn.subset_left_of_subset_union (isOpen_ball.inter hUpre)
     (isOpen_iUnion fun _ ↦ isOpen_iUnion fun _ ↦ isOpen_ball.inter hUpre) hAB_disj
     hcov ⟨e, mem_connectedComponentIn he_U, mem_ball_self hr2, he_U⟩
+
 /-- Every connected component of `f ⁻¹' U` over a connected open neighborhood `U ⊆ ball y₀ (r / 2)`
 of `y₀` equals a unique sheet `ball e r ∩ f ⁻¹' U` (`f e = y₀`). -/
 theorem HasUniformLocalIsometryRadius.existsUnique_sheet_eq_connectedComponentIn
@@ -350,6 +382,7 @@ private lemma exists_uniform_subdivision_localBall (hf : IsLocalMetricIsometry f
   linarith [hs.2, show a + ((k + 1 : ℕ) : ℝ) / N * (b - a) - tk.1 = (b - a) / N by
     simp only [tk]; push_cast; ring,
     (div_lt_iff₀ hN_posR).mpr (by linarith [(div_lt_iff₀ hη_pos).mp hN] : b - a < η * N)]
+
 /-- **Automatic Lipschitz regularity of continuous lifts.** Any continuous lift on `Icc (0 : ℝ) T`
 (`0 ≤ T`) of a `K`-Lipschitz curve along a local metric isometry is `K`-Lipschitz. -/
 theorem IsLocalMetricIsometry.lipschitzWith_of_lift (hf : IsLocalMetricIsometry f)
@@ -392,6 +425,7 @@ theorem IsLocalMetricIsometry.lipschitzWith_of_lift (hf : IsLocalMetricIsometry 
     show τ N = b from Subtype.ext (by simp [τ, div_self hN_posR.ne']),
     mul_div_cancel₀ _ hN_posR.ne'] at hfin
   rwa [dist_comm a, Subtype.dist_eq, Real.dist_eq, abs_of_pos hba_pos]
+
 /-- **Uniqueness of continuous path lifts.** Any two continuous lifts along a local metric isometry
 `f : E → Y` on `Set.Icc (0 : ℝ) T` (`0 ≤ T`) that agree at `0` coincide everywhere. -/
 theorem IsLocalMetricIsometry.eq_of_lift (hf : IsLocalMetricIsometry f)
@@ -401,6 +435,7 @@ theorem IsLocalMetricIsometry.eq_of_lift (hf : IsLocalMetricIsometry f)
   have : PreconnectedSpace (Icc (0 : ℝ) T) := Subtype.preconnectedSpace isPreconnected_Icc
   exact (T2Space.isSeparatedMap f).eq_of_comp_eq hf.isLocalHomeomorph.isLocallyInjective
     hg₁ hg₂ (funext heq) ⟨0, left_mem_Icc.mpr hT⟩ h0
+
 /-- **Global existence and uniqueness of Lipschitz path lifts on `[0, 1]`.** Every `K`-Lipschitz
 curve `γ : Icc (0 : ℝ) 1 → Y` with `f e₀ = γ 0` lifts uniquely to a continuous curve in a complete
 metric space `E` along a local metric isometry `f : E → Y`. -/
@@ -510,16 +545,20 @@ variable [CompleteSpace E] (hf : IsLocalMetricIsometry f) {K : ℝ≥0} {γ : Ic
 `e₀` (`f e₀ = γ 0`) along a local metric isometry `f : E → Y` with `E` complete. -/
 noncomputable def IsLocalMetricIsometry.lipschitzLift : Icc (0 : ℝ) 1 → E :=
   (hf.existsUnique_continuous_lift_Icc hγ he₀).choose
+
 /-- The lifted curve `hf.lipschitzLift hγ he₀` is continuous. -/
 theorem IsLocalMetricIsometry.continuous_lipschitzLift : Continuous (hf.lipschitzLift hγ he₀) :=
   (hf.existsUnique_continuous_lift_Icc hγ he₀).choose_spec.1.1
+
 /-- The lifted curve `hf.lipschitzLift hγ he₀` starts at `e₀`. -/
 @[simp] theorem IsLocalMetricIsometry.lipschitzLift_zero : hf.lipschitzLift hγ he₀ 0 = e₀ :=
   (hf.existsUnique_continuous_lift_Icc hγ he₀).choose_spec.1.2.1
+
 /-- Composing `hf.lipschitzLift hγ he₀` with `f` recovers `γ`. -/
 theorem IsLocalMetricIsometry.apply_lipschitzLift (t : Icc (0 : ℝ) 1) :
     f (hf.lipschitzLift hγ he₀ t) = γ t :=
   (hf.existsUnique_continuous_lift_Icc hγ he₀).choose_spec.1.2.2 t
+
 /-- The lifted curve `hf.lipschitzLift hγ he₀` is `K`-Lipschitz. -/
 theorem IsLocalMetricIsometry.lipschitzWith_lipschitzLift :
     LipschitzWith K (hf.lipschitzLift hγ he₀) :=
@@ -543,6 +582,7 @@ class IsLocallyLipschitzStarShaped (Y : Type*) [MetricSpace Y] : Prop where
       (∀ y : U, H (y, ⟨0, left_mem_Icc.mpr zero_le_one⟩) = ⟨y₀, hU.2.2.1⟩) ∧
       (∀ y : U, H (y, ⟨1, right_mem_Icc.mpr zero_le_one⟩) = y) ∧
       (∀ y : U, ∃ K : ℝ≥0, LipschitzWith K (fun t : Icc (0 : ℝ) 1 ↦ (H (y, t) : Y)))
+
 /-- Every `y₀ : Y` admits an open connected neighborhood with a radially Lipschitz contraction. -/
 theorem IsLocallyLipschitzStarShaped.exists_open_connected_contraction {Y : Type*} [MetricSpace Y]
     [IsLocallyLipschitzStarShaped Y] (y₀ : Y) :
@@ -551,6 +591,7 @@ theorem IsLocallyLipschitzStarShaped.exists_open_connected_contraction {Y : Type
       (∀ y : U, H (y, ⟨1, right_mem_Icc.mpr zero_le_one⟩) = y) ∧
       (∀ y : U, ∃ K : ℝ≥0, LipschitzWith K (fun t : Icc (0 : ℝ) 1 ↦ (H (y, t) : Y))) :=
   let ⟨U, ⟨_, hU⟩, H, hH⟩ := exists_nhds_contraction y₀ univ univ_mem; ⟨U, hU, H, hH⟩
+
 /-- Every locally Lipschitz-star-shaped metric space is locally path-connected. -/
 theorem IsLocallyLipschitzStarShaped.locallyPathConnectedSpace {Y : Type*} [MetricSpace Y]
     [IsLocallyLipschitzStarShaped Y] : LocallyPathConnectedSpace Y :=
@@ -561,16 +602,19 @@ theorem IsLocallyLipschitzStarShaped.locallyPathConnectedSpace {Y : Type*} [Metr
          continuous_subtype_val.comp (hH_cont.comp (Continuous.prodMk_right _))⟩,
         congrArg Subtype.val (hH0 ⟨y, hy⟩), congrArg Subtype.val (hH1 ⟨y, hy⟩)⟩,
         fun t ↦ (H (⟨y, hy⟩, t)).2⟩⟩, hUW⟩⟩
+
 /-- Every locally Lipschitz-star-shaped metric space is locally connected. -/
 theorem IsLocallyLipschitzStarShaped.locallyConnectedSpace {Y : Type*} [MetricSpace Y]
     [IsLocallyLipschitzStarShaped Y] : LocallyConnectedSpace Y := by
   have := IsLocallyLipschitzStarShaped.locallyPathConnectedSpace (Y := Y); infer_instance
+
 private lemma lipschitzWith_affineRay {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (v₀ y : V) : LipschitzWith (nndist y v₀) (fun t : Icc (0 : ℝ) 1 ↦ (1 - t.1) • v₀ + t.1 • y) :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by
     rw [dist_eq_norm, Subtype.dist_eq, Real.dist_eq, show ((1 - s.1) • v₀ + s.1 • y) -
       ((1 - t.1) • v₀ + t.1 • y) = (s.1 - t.1) • (y - v₀) by module,
       norm_smul, Real.norm_eq_abs, coe_nndist, dist_eq_norm, mul_comm]
+
 /-- Open subsets `Ω : Opens V` of a real normed vector space are locally Lipschitz-star-shaped. -/
 instance instIsLocallyLipschitzStarShapedOpens {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (Ω : TopologicalSpace.Opens V) : IsLocallyLipschitzStarShaped Ω where
@@ -595,6 +639,7 @@ instance instIsLocallyLipschitzStarShapedOpens {V : Type*} [NormedAddCommGroup V
           congrArg Subtype.val (hH0 ⟨y, hy⟩), congrArg Subtype.val (hH1 ⟨y, hy⟩)⟩,
           fun t ↦ (H (⟨y, hy⟩, t)).2⟩⟩⟩,
       H, hHc, hH0, hH1, fun y ↦ ⟨nndist y.1.1 x₀.1, lipschitzWith_affineRay x₀.1 y.1.1⟩⟩
+
 /-- Real normed vector spaces are locally Lipschitz-star-shaped via open balls and affine rays. -/
 instance instIsLocallyLipschitzStarShapedOfNormedSpace {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] : IsLocallyLipschitzStarShaped V where
@@ -606,6 +651,7 @@ instance instIsLocallyLipschitzStarShapedOfNormedSpace {V : Type*} [NormedAddCom
     exact ⟨ball v₀ r, ⟨hball, isOpen_ball, hv₀, (convex_ball v₀ r).isConnected ⟨v₀, hv₀⟩⟩,
       H, Continuous.subtype_mk (by fun_prop) _, fun _ ↦ by ext1; simp [H],
       fun y ↦ by ext1; simp [H], fun y ↦ ⟨nndist y.1 v₀, lipschitzWith_affineRay v₀ y.1⟩⟩
+
 private lemma isPreconnected_subIcc {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1) :
     IsPreconnected {s : Icc (0 : ℝ) 1 | s.1 ∈ Icc a b} := by
   have : PreconnectedSpace (Icc a b) := Subtype.preconnectedSpace isPreconnected_Icc
@@ -614,6 +660,7 @@ private lemma isPreconnected_subIcc {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1) :
     (continuous_subtype_val.subtype_mk _).continuousOn using 1
   ext s; simp only [Set.mem_ofPred_eq, image_univ, mem_range, Subtype.ext_iff]
   exact ⟨fun hs ↦ ⟨⟨s.1, hs⟩, rfl⟩, fun ⟨x, hx⟩ ↦ hx ▸ x.2⟩
+
 private lemma eventually_liftAt_one_eq_localBallSymm {E Y U : Type*} [MetricSpace E]
     [MetricSpace Y] [TopologicalSpace U] {f : E → Y} (hf : IsLocalMetricIsometry f)
     (H : U × Icc (0 : ℝ) 1 → Y) (hH : Continuous H) {e₀ : E} {y₀ : Y} (he₀ : f e₀ = y₀)
@@ -693,6 +740,7 @@ private lemma eventually_liftAt_one_eq_localBallSymm {E Y U : Type*} [MetricSpac
         h_tau_k (hy_ih.trans hm1) h_tau_k1).trans hm2
   simpa only [φ, show τ N = ⟨1, right_mem_Icc.mpr zero_le_one⟩ from
     Subtype.ext (by simp [τ, div_self hN_posR.ne'])] using hind N le_rfl
+
 open scoped unitInterval in
 /-- **Main Covering Theorem for Local Metric Isometries.** Every local metric isometry from a
 complete metric space into a locally Lipschitz-star-shaped space is a covering map. -/
@@ -793,17 +841,20 @@ theorem IsLocalMetricIsometry.isCoveringMap {E Y : Type*}
   · have : IsEmpty (f ⁻¹' {y₀}) := isEmpty_coe_sort.mpr (not_nonempty_iff_eq_empty.mp hF)
     exact IsEvenlyCovered.of_preimage_eq_empty _ (hU_open.mem_nhds hy₀U)
       (eq_empty_of_forall_notMem fun e he ↦ let ⟨e₀, _⟩ := hex_fiber e he; hF ⟨e₀.1, e₀.2⟩)
+
 /-- **Surjectivity onto preconnected locally Lipschitz-star-shaped spaces.** -/
 theorem IsLocalMetricIsometry.surjective {E Y : Type*} [MetricSpace E] [CompleteSpace E]
     [Nonempty E] [MetricSpace Y] [PreconnectedSpace Y] [IsLocallyLipschitzStarShaped Y]
     {f : E → Y} (hf : IsLocalMetricIsometry f) : Surjective f :=
   hf.isCoveringMap.surjective
+
 /-- **Global homeomorphism onto simply connected locally Lipschitz-star-shaped spaces.** -/
 theorem IsLocalMetricIsometry.isHomeomorph {E Y : Type*} [MetricSpace E] [CompleteSpace E]
     [PathConnectedSpace E] [MetricSpace Y] [SimplyConnectedSpace Y]
     [IsLocallyLipschitzStarShaped Y] {f : E → Y} (hf : IsLocalMetricIsometry f) : IsHomeomorph f :=
   isHomeomorph_iff_isQuotientMap_injective.mpr
     ⟨hf.isOpenMap.isQuotientMap hf.continuous hf.surjective, hf.isCoveringMap.injective⟩
+
 /-- Every local metric isometry preserves the extended total variation (`eVariationOn`) of any
 continuous curve on `[0, 1]`. -/
 theorem IsLocalMetricIsometry.eVariationOn_comp {E Y : Type*} [MetricSpace E] [MetricSpace Y]
@@ -829,6 +880,7 @@ theorem IsLocalMetricIsometry.eVariationOn_comp {E Y : Type*} [MetricSpace E] [M
   exact Finset.sum_congr rfl fun i _ ↦ by
     simp only [Function.comp_apply, edist_dist,
       hf.dist_eq_on_localBallRadius (γ t₀.1) (hball _ (p.2.2.2 (i + 1))) (hball _ (p.2.2.2 i))]
+
 /-- **Global isometric equivalence on length spaces.** Between `TauCeti.IsLengthSpace`s, a local
 metric isometry from a nonempty complete space into a simply connected locally
 Lipschitz-star-shaped space upgrades to a global `IsometryEquiv`. -/
@@ -872,16 +924,19 @@ theorem hasUniformLocalIsometryRadius_addCircleMk :
     rw [mem_ball, Real.dist_eq, show e + (x - e - round (x - e)) - e = x - e - round (x - e) by
       ring, ← UnitAddCircle.norm_eq]
     simpa [dist_eq_norm, ← QuotientAddGroup.mk_sub] using hy
+
 /-- **Sharpness witness (part 1):** `Subtype.val : Ioo (0 : ℝ) 1 → ℝ` is a local metric isometry. -/
 theorem isLocalMetricIsometry_subtypeVal_Ioo :
     IsLocalMetricIsometry (Subtype.val : Ioo (0 : ℝ) 1 → ℝ) :=
   TopologicalSpace.Opens.isLocalMetricIsometry_subtypeVal ⟨Ioo (0 : ℝ) 1, isOpen_Ioo⟩
+
 /-- **Sharpness witness (part 2):** `Subtype.val : Ioo (0 : ℝ) 1 → ℝ` is *not* a covering map,
 showing `[CompleteSpace E]` is indispensable in `Metric.IsLocalMetricIsometry.isCoveringMap`. -/
 theorem not_isCoveringMap_subtypeVal_Ioo :
     ¬ IsCoveringMap (Subtype.val : Ioo (0 : ℝ) 1 → ℝ) := fun hcov ↦ by
   have : Nonempty (Ioo (0 : ℝ) 1) := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
   obtain ⟨⟨_, h0, _⟩, h⟩ := hcov.surjective 0; exact h0.ne' h
+
 /-- **Negative `[Nontrivial]` witness for `IsLocalMetricIsometry`:** the doubling map `x ↦ 2 * x`
 on `ℝ` is not a local metric isometry. -/
 theorem not_isLocalMetricIsometry_two_mul :
@@ -897,17 +952,20 @@ theorem not_isLocalMetricIsometry_two_mul :
   have h0' : |(0 : ℝ) - r / 2| = r / 2 := by
     rw [zero_sub, abs_neg, abs_of_pos hr2]
   linarith [h1, h0, h0']
+
 /-- **Negative `[Nontrivial]` witness for `HasUniformLocalIsometryRadius`:** the doubling map
 `x ↦ 2 * x` on `ℝ` has no uniform local isometry radius. -/
 theorem not_hasUniformLocalIsometryRadius_two_mul :
     ∀ r : ℝ, ¬ HasUniformLocalIsometryRadius (fun x : ℝ ↦ 2 * x) r :=
   fun _ hr ↦ not_isLocalMetricIsometry_two_mul hr.isLocalMetricIsometry
+
 /-- **Separation witness (`IsLocalMetricIsometry` vs. `HasUniformLocalIsometryRadius`):** the open
 interval inclusion `Subtype.val : Ioo (0 : ℝ) 1 → ℝ` is a local metric isometry yet admits no
 uniform local isometry radius. -/
 theorem not_hasUniformLocalIsometryRadius_coe_Ioo :
     ∀ r : ℝ, ¬ HasUniformLocalIsometryRadius (Subtype.val : Ioo (0 : ℝ) 1 → ℝ) r :=
   fun _ hr ↦ not_isCoveringMap_subtypeVal_Ioo hr.isCoveringMap
+
 /-- **Negative `[Nontrivial]` witness for `IsLocallyLipschitzStarShaped`:** the metric space `ℚ` is
 totally disconnected with no isolated points, so no open neighborhood of `0 : ℚ` is connected. -/
 theorem not_isLocallyLipschitzStarShaped_rat : ¬ IsLocallyLipschitzStarShaped ℚ := by
@@ -979,15 +1037,19 @@ variable {E X M Γ G : Type*} [MetricSpace E] [CompleteSpace E] [PathConnectedSp
 complete space into a simply connected locally Lipschitz-star-shaped space is a homeomorphism. -/
 @[expose] noncomputable def devHomeomorph (hD : Metric.IsLocalMetricIsometry D) : E ≃ₜ X :=
   hD.isHomeomorph.homeomorph D
+
 /-- The underlying function of `devHomeomorph hD` is `D`. -/
 @[simp] theorem coe_devHomeomorph (hD : Metric.IsLocalMetricIsometry D) :
     ⇑(devHomeomorph hD) = D := rfl
+
 /-- Applying `D` to `(devHomeomorph hD).symm x` recovers `x`. -/
 theorem apply_devHomeomorph_symm (hD : Metric.IsLocalMetricIsometry D) (x : X) :
     D ((devHomeomorph hD).symm x) = x := (devHomeomorph hD).apply_symm_apply x
+
 /-- The inverse `(devHomeomorph hD).symm` cancels `D` on the left. -/
 @[simp] theorem devHomeomorph_symm_apply (hD : Metric.IsLocalMetricIsometry D) (e : E) :
     (devHomeomorph hD).symm (D e) = e := (devHomeomorph hD).symm_apply_apply e
+
 /-- **Holonomy injectivity.** For a quotient covering `p : E → M` by `Γ` and `ρ`-equivariant local
 metric isometry `D : E → X` on complete `E`, `ρ : Γ →* G` is injective. -/
 theorem holonomy_injective_of_complete (hp : IsQuotientCoveringMap p Γ)
@@ -997,6 +1059,7 @@ theorem holonomy_injective_of_complete (hp : IsQuotientCoveringMap p Γ)
   obtain ⟨e⟩ := (inferInstance : Nonempty E); have := hp.isCancelSMul
   exact isCancelSMul_iff_eq_one_of_smul_eq.mp this γ e <| (devHomeomorph hD).injective <| by
     simp only [coe_devHomeomorph, hequiv, MonoidHom.mem_ker.mp hγ, one_smul]
+
 /-- **Holonomy quotient covering.** Conjugating the deck action of `Γ` along `devHomeomorph hD`
 makes `X → X / ρ(Γ)` an `IsQuotientCoveringMap` for `ρ.range`. -/
 theorem isQuotientCoveringMap_holonomyQuotient [ContinuousConstSMul G X]
@@ -1013,10 +1076,12 @@ theorem isQuotientCoveringMap_holonomyQuotient [ContinuousConstSMul G X]
   have hγ1 : γ = 1 := hdisj γ ⟨b, ⟨a, ha, Φ.injective <| by
     simpa only [Φ, coe_devHomeomorph, hequiv, hgγ, ← Subgroup.smul_def] using hba.symm⟩, hb⟩
   rw [← hgγ, hγ1, map_one]
+
 private lemma devHomeomorph_symm_smul (hD : Metric.IsLocalMetricIsometry D) (ρ : Γ →* G)
     (hequiv : ∀ γ e, D (γ • e) = ρ γ • D e) (γ : Γ) (y : X) :
     (devHomeomorph hD).symm (ρ γ • y) = γ • (devHomeomorph hD).symm y :=
   (devHomeomorph hD).injective (by simp [apply_devHomeomorph_symm, hequiv])
+
 /-- **Kleinian uniformization (`M ≃ₜ X / ρ(Γ)`).** An equivariant local metric isometry `D : E → X`
 on a complete cover `p : E → M` descends to `M ≃ₜ MulAction.orbitRel.Quotient ρ.range X`. -/
 noncomputable def uniformizationHomeomorph (hp : IsQuotientCoveringMap p Γ)
@@ -1040,6 +1105,7 @@ noncomputable def uniformizationHomeomorph (hp : IsQuotientCoveringMap p Γ)
     (MulAction.mem_orbit_iff.mpr ⟨⟨ρ γ, MonoidHom.mem_range.mpr ⟨γ, rfl⟩⟩, ?_⟩)
   rw [Subgroup.smul_def, Subgroup.coe_mk,
     ← apply_devHomeomorph_symm hD x₁, ← hγ, hequiv, apply_devHomeomorph_symm hD x₂]
+
 /-- Evaluation of `uniformizationHomeomorph` on a projected point `p e`. -/
 @[simp] theorem uniformizationHomeomorph_apply_proj (hp : IsQuotientCoveringMap p Γ)
     (hD : Metric.IsLocalMetricIsometry D) (ρ : Γ →* G) (hequiv : ∀ γ e, D (γ • e) = ρ γ • D e)
@@ -1048,6 +1114,7 @@ noncomputable def uniformizationHomeomorph (hp : IsQuotientCoveringMap p Γ)
   let ψ := (uniformizationHomeomorph hp hD ρ hequiv).symm
   exact ψ.injective <| ((uniformizationHomeomorph hp hD ρ hequiv).symm_apply_apply (p e)).trans
     (by simp [ψ, uniformizationHomeomorph])
+
 /-- Evaluation of `(uniformizationHomeomorph ...).symm` on the orbit class of `D e`. -/
 @[simp] theorem uniformizationHomeomorph_symm_mk (hp : IsQuotientCoveringMap p Γ)
     (hD : Metric.IsLocalMetricIsometry D) (ρ : Γ →* G) (hequiv : ∀ γ e, D (γ • e) = ρ γ • D e)
@@ -1055,6 +1122,7 @@ noncomputable def uniformizationHomeomorph (hp : IsQuotientCoveringMap p Γ)
       (Quotient.mk (MulAction.orbitRel ρ.range X) (D e)) = p e :=
   (uniformizationHomeomorph hp hD ρ hequiv).symm_apply_eq.mpr
     (uniformizationHomeomorph_apply_proj hp hD ρ hequiv e).symm
+
 /-- **Induced `(G, X)`-atlas on `M`.** Pushing charts forward along `p ∘ (devHomeomorph hD).symm`
 equips `M` with a `ChartedSpace X M` satisfying `HasGroupoid M (TauCeti.smulGroupoid G X)`. -/
 theorem exists_chartedSpace_hasGroupoid_smulGroupoid_of_complete [ContinuousConstSMul G X]

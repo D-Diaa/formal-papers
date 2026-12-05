@@ -57,21 +57,25 @@ variable {X Y Z : Type*}
 \{U \cap V \mid U \in \mathcal{U},\, V \in \mathcal{V}\}$ of two finite collections. -/
 noncomputable def finsetCoverInter (𝒰 𝒱 : Finset (Set X)) : Finset (Set X) :=
   let := Classical.decEq (Set X); (𝒰 ×ˢ 𝒱).image fun p ↦ p.1 ∩ p.2
+
 /-- Definitional formula for `Topology.finsetCoverInter`. -/
 theorem finsetCoverInter_def (𝒰 𝒱 : Finset (Set X)) :
     finsetCoverInter 𝒰 𝒱 = let := Classical.decEq (Set X); (𝒰 ×ˢ 𝒱).image fun p ↦ p.1 ∩ p.2 :=
   rfl
+
 /-- Membership characterization for `Topology.finsetCoverInter`. -/
 @[simp, grind =] theorem mem_finsetCoverInter_iff {𝒰 𝒱 : Finset (Set X)} {W : Set X} :
     W ∈ finsetCoverInter 𝒰 𝒱 ↔ ∃ U ∈ 𝒰, ∃ V ∈ 𝒱, U ∩ V = W := by
   classical simp only [finsetCoverInter_def, Finset.mem_image, Finset.mem_product, Prod.exists]
   exact ⟨fun ⟨a, b, ⟨ha, hb⟩, h⟩ ↦ ⟨a, ha, b, hb, h⟩,
     fun ⟨a, ha, b, hb, h⟩ ↦ ⟨a, b, ⟨ha, hb⟩, h⟩⟩
+
 /-- Members of `Topology.finsetCoverInter 𝒰 𝒱` built from open sets are open. -/
 theorem isOpen_mem_finsetCoverInter [TopologicalSpace X] {𝒰 𝒱 : Finset (Set X)}
     (h𝒰 : ∀ U ∈ 𝒰, IsOpen U) (h𝒱 : ∀ V ∈ 𝒱, IsOpen V)
     {W : Set X} (hW : W ∈ finsetCoverInter 𝒰 𝒱) : IsOpen W := by
   obtain ⟨U, hU, V, hV, rfl⟩ := mem_finsetCoverInter_iff.mp hW; exact (h𝒰 U hU).inter (h𝒱 V hV)
+
 /-- If $\mathcal{U}$ and $\mathcal{V}$ cover $X$, then `finsetCoverInter 𝒰 𝒱` covers $X$. -/
 theorem iUnion_finsetCoverInter_eq_univ {𝒰 𝒱 : Finset (Set X)}
     (h𝒰 : (⋃ U ∈ 𝒰, U) = Set.univ) (h𝒱 : (⋃ V ∈ 𝒱, V) = Set.univ) :
@@ -80,20 +84,24 @@ theorem iUnion_finsetCoverInter_eq_univ {𝒰 𝒱 : Finset (Set X)}
   obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (h𝒰 ▸ Set.mem_univ x)
   obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.mp (h𝒱 ▸ Set.mem_univ x)
   exact Set.mem_iUnion₂.mpr ⟨U ∩ V, mem_finsetCoverInter_iff.mpr ⟨U, hU, V, hV, rfl⟩, hxU, hxV⟩
+
 /-- `Topology.finsetCoverInter 𝒰 𝒱` refines its left factor $\mathcal{U}$. -/
 theorem finsetCoverInter_refines_left {𝒰 𝒱 : Finset (Set X)} :
     ∀ W ∈ finsetCoverInter 𝒰 𝒱, ∃ U ∈ 𝒰, W ⊆ U := fun _ hW ↦
   let ⟨U, hU, _, _, h⟩ := mem_finsetCoverInter_iff.mp hW; ⟨U, hU, h ▸ Set.inter_subset_left⟩
+
 /-- `Topology.finsetCoverInter 𝒰 𝒱` refines its right factor $\mathcal{V}$. -/
 theorem finsetCoverInter_refines_right {𝒰 𝒱 : Finset (Set X)} :
     ∀ W ∈ finsetCoverInter 𝒰 𝒱, ∃ V ∈ 𝒱, W ⊆ V := fun _ hW ↦
   let ⟨_, _, V, hV, h⟩ := mem_finsetCoverInter_iff.mp hW; ⟨V, hV, h ▸ Set.inter_subset_right⟩
+
 /-- Commutativity of `Topology.finsetCoverInter`. -/
 theorem finsetCoverInter_comm (𝒰 𝒱 : Finset (Set X)) :
     finsetCoverInter 𝒰 𝒱 = finsetCoverInter 𝒱 𝒰 := by
   ext W; simp only [mem_finsetCoverInter_iff]
   exact ⟨fun ⟨U, hU, V, hV, h⟩ ↦ ⟨V, hV, U, hU, Set.inter_comm U V ▸ h⟩,
     fun ⟨V, hV, U, hU, h⟩ ↦ ⟨U, hU, V, hV, Set.inter_comm V U ▸ h⟩⟩
+
 /-- Associativity of `Topology.finsetCoverInter`. -/
 theorem finsetCoverInter_assoc (𝒰 𝒱 𝒲 : Finset (Set X)) :
     finsetCoverInter (finsetCoverInter 𝒰 𝒱) 𝒲 =
@@ -107,32 +115,39 @@ theorem finsetCoverInter_assoc (𝒰 𝒱 𝒲 : Finset (Set X)) :
 /-- The preimage $f^{-1}\mathcal{U} = \{f^{-1}(U) \mid U \in \mathcal{U}\}$ under $f : Y \to X$. -/
 noncomputable def finsetCoverPreimage (f : Y → X) (𝒰 : Finset (Set X)) : Finset (Set Y) :=
   let := Classical.decEq (Set Y); 𝒰.image (f ⁻¹' ·)
+
 /-- Definitional formula for `Topology.finsetCoverPreimage`. -/
 theorem finsetCoverPreimage_def (f : Y → X) (𝒰 : Finset (Set X)) :
     finsetCoverPreimage f 𝒰 = let := Classical.decEq (Set Y); 𝒰.image (f ⁻¹' ·) := rfl
+
 /-- Membership characterization for `Topology.finsetCoverPreimage`. -/
 @[simp, grind =] theorem mem_finsetCoverPreimage_iff {f : Y → X} {𝒰 : Finset (Set X)} {V : Set Y} :
     V ∈ finsetCoverPreimage f 𝒰 ↔ ∃ U ∈ 𝒰, f ⁻¹' U = V := by
   classical simp only [finsetCoverPreimage_def, Finset.mem_image]
+
 /-- For continuous $f$, members of `finsetCoverPreimage f 𝒰` built from open sets are open. -/
 theorem isOpen_mem_finsetCoverPreimage [TopologicalSpace X] [TopologicalSpace Y] {f : Y → X}
     (hf : Continuous f) {𝒰 : Finset (Set X)} (h𝒰 : ∀ U ∈ 𝒰, IsOpen U)
     {V : Set Y} (hV : V ∈ finsetCoverPreimage f 𝒰) : IsOpen V := by
   obtain ⟨U, hU, rfl⟩ := mem_finsetCoverPreimage_iff.mp hV; exact (h𝒰 U hU).preimage hf
+
 /-- If $\mathcal{U}$ covers $X$, then `Topology.finsetCoverPreimage f 𝒰` covers $Y$. -/
 theorem iUnion_finsetCoverPreimage_eq_univ {f : Y → X} {𝒰 : Finset (Set X)}
     (h𝒰 : (⋃ U ∈ 𝒰, U) = Set.univ) : (⋃ V ∈ finsetCoverPreimage f 𝒰, V) = Set.univ := by
   refine Set.eq_univ_of_forall fun y ↦ ?_
   obtain ⟨U, hU, hyU⟩ := Set.mem_iUnion₂.mp (h𝒰 ▸ Set.mem_univ (f y))
   exact Set.mem_iUnion₂.mpr ⟨f ⁻¹' U, mem_finsetCoverPreimage_iff.mpr ⟨U, hU, rfl⟩, hyU⟩
+
 /-- Preimage under `id` leaves a finite collection unchanged. -/
 @[simp] theorem finsetCoverPreimage_id (𝒰 : Finset (Set X)) :
     finsetCoverPreimage (id : X → X) 𝒰 = 𝒰 := by ext U; simp
+
 /-- Preimage commutes contravariantly with function composition. -/
 theorem finsetCoverPreimage_comp (g : Z → Y) (f : Y → X) (𝒰 : Finset (Set X)) :
     finsetCoverPreimage (f ∘ g) 𝒰 = finsetCoverPreimage g (finsetCoverPreimage f 𝒰) := by
   ext W; simp only [mem_finsetCoverPreimage_iff]
   exact ⟨fun ⟨U, hU, h⟩ ↦ ⟨f ⁻¹' U, ⟨U, hU, rfl⟩, h⟩, fun ⟨_, ⟨U, hU, rfl⟩, h⟩ ↦ ⟨U, hU, h⟩⟩
+
 /-- Preimage distributes over `Topology.finsetCoverInter`. -/
 theorem finsetCoverPreimage_finsetCoverInter (f : Y → X) (𝒰 𝒱 : Finset (Set X)) :
     finsetCoverPreimage f (finsetCoverInter 𝒰 𝒱) =
@@ -149,21 +164,25 @@ variable {X Y : Type*}
 \{\bigcap_{i} f(i) \mid \forall i,\, f(i) \in \mathcal{U}_i\}$ of $n$ finite collections. -/
 noncomputable def finsetCoverInterFin {n : ℕ} (𝒰 : Fin n → Finset (Set X)) : Finset (Set X) :=
   let := Classical.decEq (Set X); (Fintype.piFinset 𝒰).image fun f ↦ ⋂ i, f i
+
 /-- Definitional formula for `Topology.finsetCoverInterFin`. -/
 theorem finsetCoverInterFin_def {n : ℕ} (𝒰 : Fin n → Finset (Set X)) :
     finsetCoverInterFin 𝒰 =
       let := Classical.decEq (Set X); (Fintype.piFinset 𝒰).image fun f ↦ ⋂ i, f i := rfl
+
 /-- Membership characterization for `Topology.finsetCoverInterFin`. -/
 @[simp, grind =]
 theorem mem_finsetCoverInterFin_iff {n : ℕ} {𝒰 : Fin n → Finset (Set X)} {W : Set X} :
     W ∈ finsetCoverInterFin 𝒰 ↔ ∃ f : Fin n → Set X, (∀ i, f i ∈ 𝒰 i) ∧ (⋂ i, f i) = W := by
   classical simp only [finsetCoverInterFin_def, Finset.mem_image, Fintype.mem_piFinset]
+
 /-- Members of `Topology.finsetCoverInterFin 𝒰` built from open sets are open. -/
 theorem isOpen_mem_finsetCoverInterFin [TopologicalSpace X] {n : ℕ}
     {𝒰 : Fin n → Finset (Set X)} (h𝒰 : ∀ i, ∀ U ∈ 𝒰 i, IsOpen U)
     {W : Set X} (hW : W ∈ finsetCoverInterFin 𝒰) : IsOpen W := by
   obtain ⟨f, hf, rfl⟩ := mem_finsetCoverInterFin_iff.mp hW
   exact isOpen_iInter_of_finite fun i ↦ h𝒰 i (f i) (hf i)
+
 /-- If each $\mathcal{U}_i$ covers $X$, then `Topology.finsetCoverInterFin 𝒰` covers $X$. -/
 theorem iUnion_finsetCoverInterFin_eq_univ {n : ℕ} {𝒰 : Fin n → Finset (Set X)}
     (h𝒰 : ∀ i, (⋃ U ∈ 𝒰 i, U) = Set.univ) : (⋃ W ∈ finsetCoverInterFin 𝒰, W) = Set.univ := by
@@ -172,10 +191,12 @@ theorem iUnion_finsetCoverInterFin_eq_univ {n : ℕ} {𝒰 : Fin n → Finset (S
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (h𝒰 i ▸ Set.mem_univ x); exact ⟨U, hU, hxU⟩
   exact Set.mem_iUnion₂.mpr ⟨⋂ i, f i, mem_finsetCoverInterFin_iff.mpr ⟨f, hfU, rfl⟩,
     Set.mem_iInter.mpr hfx⟩
+
 /-- `Topology.finsetCoverInterFin 𝒰` refines each factor $\mathcal{U}_i$. -/
 theorem finsetCoverInterFin_refines {n : ℕ} {𝒰 : Fin n → Finset (Set X)} (i : Fin n) :
     ∀ W ∈ finsetCoverInterFin 𝒰, ∃ U ∈ 𝒰 i, W ⊆ U := fun _ hW ↦
   let ⟨f, hf, h⟩ := mem_finsetCoverInterFin_iff.mp hW; ⟨f i, hf i, h ▸ Set.iInter_subset f i⟩
+
 /-- Preimage distributes over `Topology.finsetCoverInterFin`. -/
 theorem finsetCoverPreimage_finsetCoverInterFin (f : Y → X) {n : ℕ}
     (𝒰 : Fin n → Finset (Set X)) :
@@ -194,9 +215,11 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The reduced cover order $D(\mathcal{U}) = \dim(\mathcal{U}) - 1$ of a finite collection. -/
 noncomputable def coverMinOrder (𝒰 : Finset (Set X)) : ℕ := Dynamics.coverDim 𝒰 - 1
+
 /-- Definitional formula for `Topology.coverMinOrder`. -/
 theorem coverMinOrder_def (𝒰 : Finset (Set X)) :
     coverMinOrder 𝒰 = Dynamics.coverDim 𝒰 - 1 := rfl
+
 /-- On nonempty $X$, every finite open cover $\mathcal{U}$ has
 `coverMinOrder 𝒰 + 1 = Dynamics.coverDim 𝒰`. -/
 theorem coverMinOrder_add_one_eq_coverDim [Nonempty X] {𝒰 : Finset (Set X)}
@@ -211,6 +234,7 @@ theorem coverMinOrder_add_one_eq_coverDim [Nonempty X] {𝒰 : Finset (Set X)}
   have h2 : {W : Set X | W ∈ 𝒱 ∧ x ∈ W}.ncard ≤ Dynamics.coverOrder 𝒱 :=
     Dynamics.coverOrder_le_iff.mp le_rfl x
   rw [coverMinOrder_def]; omega
+
 /-- For a finite open cover $\mathcal{U}$ of $X$, `coverMinOrder 𝒰 ≤ n` iff $\mathcal{U}$ admits
 a finite open refinement of order at most $n + 1$. -/
 theorem coverMinOrder_le_iff {𝒰 : Finset (Set X)} (h𝒰_open : ∀ U ∈ 𝒰, IsOpen U)
@@ -219,12 +243,14 @@ theorem coverMinOrder_le_iff {𝒰 : Finset (Set X)} (h𝒰_open : ∀ U ∈ �
       ∃ 𝒱 : Finset (Set X), (∀ V ∈ 𝒱, IsOpen V) ∧ (⋃ V ∈ 𝒱, V) = Set.univ ∧
         (∀ V ∈ 𝒱, ∃ U ∈ 𝒰, V ⊆ U) ∧ Dynamics.coverOrder 𝒱 ≤ n + 1 := by
   rw [coverMinOrder_def, Nat.sub_le_iff_le_add, Dynamics.coverDim_le_iff h𝒰_open h𝒰_cov]
+
 /-- If a finite open cover $\mathcal{U}$ refines $\mathcal{V}$, then
 `coverMinOrder 𝒱 ≤ coverMinOrder 𝒰`. -/
 theorem coverMinOrder_mono_refinement {𝒰 𝒱 : Finset (Set X)}
     (h𝒰_open : ∀ U ∈ 𝒰, IsOpen U) (h𝒰_cov : (⋃ U ∈ 𝒰, U) = Set.univ)
     (href : ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V) : coverMinOrder 𝒱 ≤ coverMinOrder 𝒰 :=
   Nat.sub_le_sub_right (Dynamics.coverDim_mono_refinement h𝒰_open h𝒰_cov href) 1
+
 /-- If `HasCoveringDimLE X d`, then every finite open cover $\mathcal{U}$ of $X$ satisfies
 `coverMinOrder 𝒰 ≤ d`. -/
 theorem coverMinOrder_le_of_hasCoveringDimLE {d : ℕ} (hdim : HasCoveringDimLE X d)
@@ -325,11 +351,13 @@ open sets in $Y$ whose $f$-preimages refine $\mathcal{U}$. -/
 def IsCoverCompatible (f : X → Y) (𝒰 : Finset (Set X)) : Prop :=
   Continuous f ∧ ∃ 𝒱 : Finset (Set Y), (∀ V ∈ 𝒱, IsOpen V) ∧
     Set.range f ⊆ (⋃ V ∈ 𝒱, V) ∧ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, f ⁻¹' V ⊆ U
+
 /-- Definitional formula for `Topology.IsCoverCompatible`. -/
 theorem isCoverCompatible_def (f : X → Y) (𝒰 : Finset (Set X)) :
     IsCoverCompatible f 𝒰 =
       (Continuous f ∧ ∃ 𝒱 : Finset (Set Y), (∀ V ∈ 𝒱, IsOpen V) ∧
         Set.range f ⊆ (⋃ V ∈ 𝒱, V) ∧ ∀ V ∈ 𝒱, ∃ U ∈ 𝒰, f ⁻¹' V ⊆ U) := rfl
+
 /-- Equivalence characterization for `Topology.IsCoverCompatible`. -/
 @[grind =] theorem isCoverCompatible_iff {f : X → Y} {𝒰 : Finset (Set X)} :
     IsCoverCompatible f 𝒰 ↔
@@ -1101,16 +1129,19 @@ variable {X : Type*} [PseudoMetricSpace X]
 $X$: $\varphi_{U, V}(x) = \delta_V(x) / (\delta_V(x) + \delta_U(x))$. -/
 noncomputable def binaryCoverWeight (U V : Set X) (x : X) : ℝ :=
   Metric.openIndicatorDist V x / (Metric.openIndicatorDist V x + Metric.openIndicatorDist U x)
+
 /-- Definitional formula for `Topology.binaryCoverWeight` as a function. -/
 theorem binaryCoverWeight_def (U V : Set X) :
     binaryCoverWeight U V = fun x ↦
       Metric.openIndicatorDist V x /
         (Metric.openIndicatorDist V x + Metric.openIndicatorDist U x) := rfl
+
 /-- Pointwise evaluation of `Topology.binaryCoverWeight`. -/
 @[simp, grind =] theorem binaryCoverWeight_apply (U V : Set X) (x : X) :
     binaryCoverWeight U V x =
       Metric.openIndicatorDist V x /
         (Metric.openIndicatorDist V x + Metric.openIndicatorDist U x) := rfl
+
 /-- For arbitrary subsets $U, V \subseteq X$, `binaryCoverWeight U V x ∈ [0, 1]`. -/
 theorem binaryCoverWeight_mem_Icc (U V : Set X) (x : X) :
     binaryCoverWeight U V x ∈ Set.Icc (0 : ℝ) 1 := by
@@ -1134,12 +1165,14 @@ theorem binaryCoverWeight_preimage_Iio_one {U V : Set X} (hU : IsOpen U) (hV : I
   ext x; have hpos := sum_openIndicatorDist_pair_pos hU hV hUV x
   rw [Set.mem_preimage, Set.mem_Iio, binaryCoverWeight_apply, div_lt_one hpos,
     lt_add_iff_pos_right, hU.openIndicatorDist_pos_iff]
+
 /-- For open $U, V \subseteq X$ with $U \cup V = X$, `(binaryCoverWeight U V) ⁻¹' Ioi 0 = V`. -/
 theorem binaryCoverWeight_preimage_Ioi_zero {U V : Set X} (hU : IsOpen U) (hV : IsOpen V)
     (hUV : U ∪ V = Set.univ) : binaryCoverWeight U V ⁻¹' Set.Ioi 0 = V := by
   ext x; have hpos := sum_openIndicatorDist_pair_pos hU hV hUV x
   rw [Set.mem_preimage, Set.mem_Ioi, binaryCoverWeight_apply, div_pos_iff_of_pos_right hpos,
     hV.openIndicatorDist_pos_iff]
+
 /-- For open $U, V \subseteq X$ with $U \cup V = X$, `binaryCoverWeight U V` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_binaryCoverWeight {U V : Set X} (hU : IsOpen U) (hV : IsOpen V)

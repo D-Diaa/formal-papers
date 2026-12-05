@@ -883,17 +883,22 @@ instance : Inv (UnitaryLGroup n C) :=
 
 @[simp]
 private theorem unitaryLGroup_one_base : (1 : UnitaryLGroup n C).base = 1 := rfl
+
 @[simp]
 private theorem unitaryLGroup_one_twist : (1 : UnitaryLGroup n C).twist = 0 := rfl
+
 @[simp]
 private theorem unitaryLGroup_mul_base (x y : UnitaryLGroup n C) :
     (x * y).base = x.base * (if x.twist = 0 then y.base else thetaGL y.base) := rfl
+
 @[simp]
 private theorem unitaryLGroup_mul_twist (x y : UnitaryLGroup n C) :
     (x * y).twist = x.twist + y.twist := rfl
+
 @[simp]
 private theorem unitaryLGroup_inv_base (x : UnitaryLGroup n C) :
     x⁻¹.base = if x.twist = 0 then x.base⁻¹ else thetaGL x.base⁻¹ := rfl
+
 @[simp]
 private theorem unitaryLGroup_inv_twist (x : UnitaryLGroup n C) :
     x⁻¹.twist = -x.twist := rfl
@@ -971,25 +976,33 @@ instance : Inv (ResGLnLGroup n C) :=
 
 @[simp]
 private theorem resGLnLGroup_one_left : (1 : ResGLnLGroup n C).left = 1 := rfl
+
 @[simp]
 private theorem resGLnLGroup_one_right : (1 : ResGLnLGroup n C).right = 1 := rfl
+
 @[simp]
 private theorem resGLnLGroup_one_twist : (1 : ResGLnLGroup n C).twist = 0 := rfl
+
 @[simp]
 private theorem resGLnLGroup_mul_left (x y : ResGLnLGroup n C) :
     (x * y).left = x.left * (if x.twist = 0 then y.left else y.right) := rfl
+
 @[simp]
 private theorem resGLnLGroup_mul_right (x y : ResGLnLGroup n C) :
     (x * y).right = x.right * (if x.twist = 0 then y.right else y.left) := rfl
+
 @[simp]
 private theorem resGLnLGroup_mul_twist (x y : ResGLnLGroup n C) :
     (x * y).twist = x.twist + y.twist := rfl
+
 @[simp]
 private theorem resGLnLGroup_inv_left (x : ResGLnLGroup n C) :
     x⁻¹.left = if x.twist = 0 then x.left⁻¹ else x.right⁻¹ := rfl
+
 @[simp]
 private theorem resGLnLGroup_inv_right (x : ResGLnLGroup n C) :
     x⁻¹.right = if x.twist = 0 then x.right⁻¹ else x.left⁻¹ := rfl
+
 @[simp]
 private theorem resGLnLGroup_inv_twist (x : ResGLnLGroup n C) :
     x⁻¹.twist = -x.twist := rfl

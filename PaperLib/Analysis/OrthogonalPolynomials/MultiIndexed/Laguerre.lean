@@ -52,86 +52,121 @@ section Baseline
 
 /-- Radial oscillator Schrödinger potential `U(x) = x^2 + g(g - 1)/x^2 - 2g - 1`. -/
 def laguerrePotential (g x : ℝ) : ℝ := x ^ 2 + g * (g - 1) / x ^ 2 - 2 * g - 1
+
 theorem laguerrePotential_def (g x : ℝ) :
     laguerrePotential g x = x ^ 2 + g * (g - 1) / x ^ 2 - 2 * g - 1 := (rfl)
+
 /-- Radial oscillator ground state `φ_0(x; g) = exp(-x^2 / 2) * x^g`. -/
 def laguerreGround (g x : ℝ) : ℝ := Real.exp (-x ^ 2 / 2) * x ^ g
+
 theorem laguerreGround_def (g x : ℝ) : laguerreGround g x = Real.exp (-x ^ 2 / 2) * x ^ g := (rfl)
+
 theorem laguerreGround_pos (g : ℝ) {x : ℝ} (hx : 0 < x) : 0 < laguerreGround g x :=
   mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos hx g)
+
 theorem laguerreGround_ne_zero (g : ℝ) {x : ℝ} (hx : 0 < x) : laguerreGround g x ≠ 0 :=
   (laguerreGround_pos g hx).ne'
+
 /-- Energy level `E(n) = 4n` of the radial oscillator. -/
 def laguerreEnergy (n : ℕ) : ℝ := 4 * (n : ℝ)
+
 theorem laguerreEnergy_def (n : ℕ) : laguerreEnergy n = 4 * (n : ℝ) := (rfl)
+
 @[simp, grind =] theorem laguerreEnergy_zero : laguerreEnergy 0 = 0 := by simp [laguerreEnergy_def]
+
 /-- Radial oscillator eigenfunction `φ_n(x; g) = φ_0(x; g) L_n^{(g - 1/2)}(x^2)`. -/
 def laguerreWave (g : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   laguerreGround g x * (genLaguerre ℝ (g - 1 / 2) n).eval (x ^ 2)
+
 theorem laguerreWave_def (g : ℝ) (n : ℕ) (x : ℝ) :
     laguerreWave g n x = laguerreGround g x * (genLaguerre ℝ (g - 1 / 2) n).eval (x ^ 2) := (rfl)
+
 @[simp, grind =] theorem laguerreWave_zero (g x : ℝ) : laguerreWave g 0 x = laguerreGround g x := by
   simp [laguerreWave_def]
+
 /-- Type-I virtual state polynomial `ξ_v^I(η) = L_v^{(g - 1/2)}(-η)`. -/
 def laguerreSeedPolyI (g : ℝ) (v : ℕ) : ℝ[X] := (genLaguerre ℝ (g - 1 / 2) v).comp (-X)
+
 theorem laguerreSeedPolyI_def (g : ℝ) (v : ℕ) :
     laguerreSeedPolyI g v = (genLaguerre ℝ (g - 1 / 2) v).comp (-X) := (rfl)
+
 theorem laguerreSeedPolyI_one (g : ℝ) : laguerreSeedPolyI g 1 = C (g + 1 / 2) + X := by
   rw [laguerreSeedPolyI_def, genLaguerre_one, sub_comp, C_comp, X_comp,
     show g - 1 / 2 + 1 = g + 1 / 2 by ring, sub_neg_eq_add]
+
 @[simp] theorem natDegree_laguerreSeedPolyI (g : ℝ) (v : ℕ) :
     (laguerreSeedPolyI g v).natDegree = v := by
   rw [laguerreSeedPolyI_def, natDegree_comp, natDegree_genLaguerre, natDegree_neg, natDegree_X,
     mul_one]
+
 theorem laguerreSeedPolyI_ne_zero (g : ℝ) (v : ℕ) : laguerreSeedPolyI g v ≠ 0 := fun h ↦
   genLaguerre_ne_zero ℝ (g - 1 / 2) v (by
     have h0 := congrArg (fun p : ℝ[X] ↦ p.comp (-X)) h
     rwa [laguerreSeedPolyI_def, comp_assoc, neg_comp, X_comp, neg_neg, comp_X, zero_comp] at h0)
+
 /-- Type-I Wronskian seed factor `μ_v^I(η) = e^η ξ_v^I(η)`. -/
 def laguerreSeedMuI (g : ℝ) (v : ℕ) (η : ℝ) : ℝ := Real.exp η * (laguerreSeedPolyI g v).eval η
+
 theorem laguerreSeedMuI_def (g : ℝ) (v : ℕ) (η : ℝ) :
     laguerreSeedMuI g v η = Real.exp η * (laguerreSeedPolyI g v).eval η := (rfl)
+
 /-- Type-I virtual state wavefunction `φ̃_v^I(x) = exp(x^2 / 2) x^g ξ_v^I(x^2)`. -/
 def laguerreSeedWaveI (g : ℝ) (v : ℕ) (x : ℝ) : ℝ :=
   Real.exp (x ^ 2 / 2) * x ^ g * (laguerreSeedPolyI g v).eval (x ^ 2)
+
 theorem laguerreSeedWaveI_def (g : ℝ) (v : ℕ) (x : ℝ) : laguerreSeedWaveI g v x =
     Real.exp (x ^ 2 / 2) * x ^ g * (laguerreSeedPolyI g v).eval (x ^ 2) := (rfl)
+
 theorem laguerreSeedWaveI_eq_ground_mul_muI (g : ℝ) (v : ℕ) (x : ℝ) :
     laguerreSeedWaveI g v x = laguerreGround g x * laguerreSeedMuI g v (x ^ 2) := by
   rw [laguerreSeedWaveI_def, laguerreGround_def, laguerreSeedMuI_def,
     show Real.exp (x ^ 2 / 2) = Real.exp (-x ^ 2 / 2) * Real.exp (x ^ 2) by
       rw [← Real.exp_add]; congr 1; ring]; ring
+
 /-- Type-I virtual state energy `Ẽ^I(v) = -4(g + v + 1/2)`. -/
 def laguerreSeedEnergyI (g : ℝ) (v : ℕ) : ℝ := -4 * (g + (v : ℝ) + 1 / 2)
+
 theorem laguerreSeedEnergyI_def (g : ℝ) (v : ℕ) :
     laguerreSeedEnergyI g v = -4 * (g + (v : ℝ) + 1 / 2) := (rfl)
+
 /-- Type-II virtual state polynomial `ξ_v^II(η) = L_v^{(1/2 - g)}(η)`. -/
 def laguerreSeedPolyII (g : ℝ) (v : ℕ) : ℝ[X] := genLaguerre ℝ (1 / 2 - g) v
+
 theorem laguerreSeedPolyII_def (g : ℝ) (v : ℕ) :
     laguerreSeedPolyII g v = genLaguerre ℝ (1 / 2 - g) v := (rfl)
+
 @[simp] theorem natDegree_laguerreSeedPolyII (g : ℝ) (v : ℕ) :
     (laguerreSeedPolyII g v).natDegree = v := by rw [laguerreSeedPolyII_def, natDegree_genLaguerre]
+
 theorem laguerreSeedPolyII_ne_zero (g : ℝ) (v : ℕ) : laguerreSeedPolyII g v ≠ 0 := by
   rw [laguerreSeedPolyII_def]; exact genLaguerre_ne_zero ℝ (1 / 2 - g) v
+
 /-- Type-II Wronskian seed factor `μ_v^II(η) = η^{1/2 - g} ξ_v^II(η)`. -/
 def laguerreSeedMuII (g : ℝ) (v : ℕ) (η : ℝ) : ℝ :=
   η ^ (1 / 2 - g) * (laguerreSeedPolyII g v).eval η
+
 theorem laguerreSeedMuII_def (g : ℝ) (v : ℕ) (η : ℝ) :
     laguerreSeedMuII g v η = η ^ (1 / 2 - g) * (laguerreSeedPolyII g v).eval η := (rfl)
+
 /-- Type-II virtual state wavefunction `φ̃_v^II(x) = exp(-x^2 / 2) x^{1 - g} ξ_v^II(x^2)`. -/
 def laguerreSeedWaveII (g : ℝ) (v : ℕ) (x : ℝ) : ℝ :=
   Real.exp (-x ^ 2 / 2) * x ^ (1 - g) * (laguerreSeedPolyII g v).eval (x ^ 2)
+
 theorem laguerreSeedWaveII_def (g : ℝ) (v : ℕ) (x : ℝ) : laguerreSeedWaveII g v x =
     Real.exp (-x ^ 2 / 2) * x ^ (1 - g) * (laguerreSeedPolyII g v).eval (x ^ 2) := (rfl)
+
 private lemma rpow_sq {x : ℝ} (hx : 0 < x) (α : ℝ) : (x ^ 2) ^ α = x ^ (2 * α) := by
   rw [show x ^ 2 = x ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul hx.le]
+
 theorem laguerreSeedWaveII_eq_ground_mul_muII (g : ℝ) (v : ℕ) {x : ℝ} (hx : 0 < x) :
     laguerreSeedWaveII g v x = laguerreGround g x * laguerreSeedMuII g v (x ^ 2) := by
   rw [laguerreSeedWaveII_def, laguerreGround_def, laguerreSeedMuII_def, rpow_sq hx,
     show x ^ (1 - g) = x ^ g * x ^ (2 * (1 / 2 - g)) by rw [← Real.rpow_add hx]; congr 1; ring]
   ring
+
 /-- Type-II virtual state energy `Ẽ^II(v) = -4(g - v - 1/2)`. -/
 def laguerreSeedEnergyII (g : ℝ) (v : ℕ) : ℝ := -4 * (g - (v : ℝ) - 1 / 2)
+
 theorem laguerreSeedEnergyII_def (g : ℝ) (v : ℕ) :
     laguerreSeedEnergyII g v = -4 * (g - (v : ℝ) - 1 / 2) := (rfl)
 
@@ -144,12 +179,14 @@ private lemma hasDerivAt_exp_rpow_aux (c α : ℝ) {x : ℝ} (hx : 0 < x) :
   refine (he.fun_mul (by simpa using (hasDerivAt_id x).rpow_const (p := α) (Or.inl hx.ne') :
     HasDerivAt (fun t : ℝ ↦ t ^ α) (α * x ^ (α - 1)) x)).congr_deriv ?_
   rw [Real.rpow_sub hx, Real.rpow_one]; ring
+
 private lemma hasDerivAt_lin_div (c α : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ ↦ c * t + α / t) (c - α / x ^ 2) x :=
   ((((hasDerivAt_id x).const_mul c).fun_add
     (((hasDerivAt_id x).inv hx.ne').const_mul α)).congr_deriv (by dsimp; ring))
     |>.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds hx) fun _ _ ↦ by
       simp [div_eq_mul_inv])
+
 private lemma schrodingerOp_exp_rpow_mul_eval_sq (g c α : ℝ) (P : ℝ[X]) {x : ℝ} (hx : 0 < x) :
     ODE.schrodingerOp (laguerrePotential g)
         (fun t ↦ Real.exp (c * t ^ 2 / 2) * t ^ α * P.eval (t ^ 2)) x =
@@ -174,6 +211,7 @@ private lemma schrodingerOp_exp_rpow_mul_eval_sq (g c α : ℝ) (P : ℝ[X]) {x 
   rw [ODE.schrodingerOp_def, laguerrePotential_def]
   change -deriv (deriv (fun t ↦ u t * P.eval (t ^ 2))) x + _ = _
   rw [hd2]; dsimp [u]; have hxne : x ≠ 0 := hx.ne'; field_simp [hxne]; ring
+
 private lemma eval_genLaguerre_ode (α : ℝ) (n : ℕ) (η : ℝ) :
     η * (genLaguerre ℝ α n).derivative.derivative.eval η +
       (α + 1 - η) * (genLaguerre ℝ α n).derivative.eval η +
@@ -191,6 +229,7 @@ theorem schrodingerOp_laguerreWave (g : ℝ) (n : ℕ) {x : ℝ} (hx : 0 < x) :
     schrodingerOp_exp_rpow_mul_eval_sq g (-1) g _ hx, laguerreEnergy_def]
   linear_combination
     -4 * (Real.exp ((-1) * x ^ 2 / 2) * x ^ g) * eval_genLaguerre_ode (g - 1 / 2) n (x ^ 2)
+
 /-- Exact Schrödinger eigenvalue equation for the type-I virtual state wavefunction on `(0, ∞)`. -/
 theorem schrodingerOp_laguerreSeedWaveI (g : ℝ) (v : ℕ) {x : ℝ} (hx : 0 < x) :
     ODE.schrodingerOp (laguerrePotential g) (laguerreSeedWaveI g v) x =
@@ -208,6 +247,7 @@ theorem schrodingerOp_laguerreSeedWaveI (g : ℝ) (v : ℕ) {x : ℝ} (hx : 0 < 
   simp only [eval_neg, eval_comp, eval_X]
   linear_combination
     4 * (Real.exp (1 * x ^ 2 / 2) * x ^ g) * eval_genLaguerre_ode (g - 1 / 2) v (-(x ^ 2))
+
 /-- Exact Schrödinger eigenvalue equation for the type-II virtual state wavefunction on `(0, ∞)`.
 -/
 theorem schrodingerOp_laguerreSeedWaveII (g : ℝ) (v : ℕ) {x : ℝ} (hx : 0 < x) :
@@ -225,46 +265,59 @@ theorem schrodingerOp_laguerreSeedWaveII (g : ℝ) (v : ℕ) {x : ℝ} (hx : 0 <
 def laguerreSeedMuTuple (g : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ → ℝ :=
   Fin.addCases (fun i ↦ laguerreSeedMuI g (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ laguerreSeedMuII g (D.dII.orderEmbOfFin rfl j))
+
 theorem laguerreSeedMuTuple_def (g : ℝ) (D : MultiIndex) : laguerreSeedMuTuple g D =
     Fin.addCases (fun i ↦ laguerreSeedMuI g (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ laguerreSeedMuII g (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 @[simp, grind =] theorem laguerreSeedMuTuple_castAdd (g : ℝ) (D : MultiIndex) (i : Fin D.dI.card) :
     laguerreSeedMuTuple g D (Fin.castAdd D.dII.card i) =
       laguerreSeedMuI g (D.dI.orderEmbOfFin rfl i) := by simp [laguerreSeedMuTuple_def]
+
 @[simp, grind =] theorem laguerreSeedMuTuple_natAdd (g : ℝ) (D : MultiIndex) (j : Fin D.dII.card) :
     laguerreSeedMuTuple g D (Fin.natAdd D.dI.card j) =
       laguerreSeedMuII g (D.dII.orderEmbOfFin rfl j) := by simp [laguerreSeedMuTuple_def]
+
 /-- Combined tuple of `M + N` virtual state wavefunctions (type I followed by type II). -/
 def laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ → ℝ :=
   Fin.addCases (fun i ↦ laguerreSeedWaveI g (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ laguerreSeedWaveII g (D.dII.orderEmbOfFin rfl j))
+
 theorem laguerreSeedWaveTuple_def (g : ℝ) (D : MultiIndex) : laguerreSeedWaveTuple g D =
     Fin.addCases (fun i ↦ laguerreSeedWaveI g (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ laguerreSeedWaveII g (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 @[simp, grind =] theorem laguerreSeedWaveTuple_castAdd (g : ℝ) (D : MultiIndex)
     (i : Fin D.dI.card) : laguerreSeedWaveTuple g D (Fin.castAdd D.dII.card i) =
       laguerreSeedWaveI g (D.dI.orderEmbOfFin rfl i) := by simp [laguerreSeedWaveTuple_def]
+
 @[simp, grind =] theorem laguerreSeedWaveTuple_natAdd (g : ℝ) (D : MultiIndex)
     (j : Fin D.dII.card) : laguerreSeedWaveTuple g D (Fin.natAdd D.dI.card j) =
       laguerreSeedWaveII g (D.dII.orderEmbOfFin rfl j) := by simp [laguerreSeedWaveTuple_def]
+
 /-- Combined tuple of `M + N` virtual state energies (type I followed by type II). -/
 def laguerreSeedEnergyTuple (g : ℝ) (D : MultiIndex) : Fin (D.dI.card + D.dII.card) → ℝ :=
   Fin.addCases (fun i ↦ laguerreSeedEnergyI g (D.dI.orderEmbOfFin rfl i))
     (fun j ↦ laguerreSeedEnergyII g (D.dII.orderEmbOfFin rfl j))
+
 theorem laguerreSeedEnergyTuple_def (g : ℝ) (D : MultiIndex) : laguerreSeedEnergyTuple g D =
     Fin.addCases (fun i ↦ laguerreSeedEnergyI g (D.dI.orderEmbOfFin rfl i))
       (fun j ↦ laguerreSeedEnergyII g (D.dII.orderEmbOfFin rfl j)) := (rfl)
+
 @[simp, grind =] theorem laguerreSeedEnergyTuple_castAdd (g : ℝ) (D : MultiIndex)
     (i : Fin D.dI.card) : laguerreSeedEnergyTuple g D (Fin.castAdd D.dII.card i) =
       laguerreSeedEnergyI g (D.dI.orderEmbOfFin rfl i) := by simp [laguerreSeedEnergyTuple_def]
+
 @[simp, grind =] theorem laguerreSeedEnergyTuple_natAdd (g : ℝ) (D : MultiIndex)
     (j : Fin D.dII.card) : laguerreSeedEnergyTuple g D (Fin.natAdd D.dI.card j) =
       laguerreSeedEnergyII g (D.dII.orderEmbOfFin rfl j) := by simp [laguerreSeedEnergyTuple_def]
+
 theorem laguerreSeedWaveTuple_eq_ground_mul_mu (g : ℝ) (D : MultiIndex)
     (k : Fin (D.dI.card + D.dII.card)) {x : ℝ} (hx : 0 < x) :
     laguerreSeedWaveTuple g D k x = laguerreGround g x * laguerreSeedMuTuple g D k (x ^ 2) :=
   Fin.addCases (fun _ ↦ by simp [laguerreSeedWaveI_eq_ground_mul_muI])
     (fun _ ↦ by simp [laguerreSeedWaveII_eq_ground_mul_muII g _ hx]) k
+
 theorem schrodingerOp_laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex)
     (k : Fin (D.dI.card + D.dII.card)) {x : ℝ} (hx : 0 < x) :
     ODE.schrodingerOp (laguerrePotential g) (laguerreSeedWaveTuple g D k) x =
@@ -293,9 +346,11 @@ theorem injective_laguerreSeedEnergyTuple (g : ℝ) (D : MultiIndex) :
 /-- Parameter admissibility `g > max(|D.dII| + 3/2, max_{d ∈ D.dII} (d + 1/2))`. -/
 def IsAdmissibleLaguerreParam (g : ℝ) (D : MultiIndex) : Prop :=
   (D.dII.card : ℝ) + 3 / 2 < g ∧ ∀ d ∈ D.dII, (d : ℝ) + 1 / 2 < g
+
 @[simp, grind =] theorem isAdmissibleLaguerreParam_iff (g : ℝ) (D : MultiIndex) :
     IsAdmissibleLaguerreParam g D ↔
       (D.dII.card : ℝ) + 3 / 2 < g ∧ ∀ d ∈ D.dII, (d : ℝ) + 1 / 2 < g := (Iff.rfl)
+
 /-- Under admissibility, all `M + N` seed energies in `laguerreSeedEnergyTuple g D` are negative.
 -/
 theorem laguerreSeedEnergyTuple_neg_of_admissible {g : ℝ} {D : MultiIndex}
@@ -308,11 +363,13 @@ theorem laguerreSeedEnergyTuple_neg_of_admissible {g : ℝ} {D : MultiIndex}
     (fun j ↦ by
       rw [laguerreSeedEnergyTuple_natAdd, laguerreSeedEnergyII_def]
       linarith [hg.2 _ (Finset.orderEmbOfFin_mem D.dII rfl j)]) k
+
 /-- Positive non-vacuity witness for `Polynomial.IsAdmissibleLaguerreParam`. -/
 theorem exists_isAdmissibleLaguerreParam :
     ∃ (g : ℝ) (D : MultiIndex), D.IsPos ∧ D.IsNonempty ∧ IsAdmissibleLaguerreParam g D :=
   ⟨3, ⟨{1}, {1}⟩, by simp [MultiIndex.isPos_iff], by simp [MultiIndex.isNonempty_iff],
     by rw [isAdmissibleLaguerreParam_iff]; norm_num⟩
+
 /-- Negative witness for `Polynomial.IsAdmissibleLaguerreParam`. -/
 theorem exists_not_isAdmissibleLaguerreParam :
     ∃ (g : ℝ) (D : MultiIndex), D.IsPos ∧ D.IsNonempty ∧ ¬ IsAdmissibleLaguerreParam g D :=
@@ -337,6 +394,7 @@ private def laguerreBlockSum (g : ℝ) (D : MultiIndex) (M' : ℕ)
 /-- The multi-indexed Laguerre denominator polynomial `Ξ_D(X) ∈ ℝ[X]`. -/
 def multiIndexedLaguerreDenomPoly (g : ℝ) (D : MultiIndex) : ℝ[X] :=
   laguerreBlockSum g D D.dI.card (fun k ↦ (k : ℕ))
+
 theorem multiIndexedLaguerreDenomPoly_def (g : ℝ) (D : MultiIndex) :
     multiIndexedLaguerreDenomPoly g D =
       ∑ S ∈ (Finset.univ : Finset (Fin (D.dI.card + D.dII.card))).powersetCard D.dI.card,
@@ -345,12 +403,14 @@ theorem multiIndexedLaguerreDenomPoly_def (g : ℝ) (D : MultiIndex) :
               (laguerreSeedPolyI g (D.dI.orderEmbOfFin rfl k))).det *
           affinePowWronskianMinor 1 0 (1 / 2 - g) D.dI.card (fun j ↦ (blockRightEmb S j : ℕ))
             (fun l ↦ laguerreSeedPolyII g (D.dII.orderEmbOfFin rfl l)) := (rfl)
+
 /-- The `n`-th multi-indexed Laguerre polynomial `P_{D,n}(X) ∈ ℝ[X]`. -/
 def multiIndexedLaguerrePoly (g : ℝ) (D : MultiIndex) (n : ℕ) : ℝ[X] :=
   ∑ i : Fin (D.dI.card + D.dII.card + 1),
     C ((-1 : ℝ) ^ ((i : ℕ) + (D.dI.card + D.dII.card))) *
       (derivative^[(i : ℕ)] (genLaguerre ℝ (g - 1 / 2) n)) *
       laguerreBlockSum g D (D.dI.card + 1) (fun k ↦ (i.succAbove k : ℕ))
+
 theorem multiIndexedLaguerrePoly_def (g : ℝ) (D : MultiIndex) (n : ℕ) :
     multiIndexedLaguerrePoly g D n = ∑ i : Fin (D.dI.card + D.dII.card + 1),
       C ((-1 : ℝ) ^ ((i : ℕ) + (D.dI.card + D.dII.card))) *
@@ -370,6 +430,7 @@ private lemma deriv_iterate_eval_poly (k : ℕ) (p : ℝ[X]) (η : ℝ) :
   | succ k ih => rw [Function.iterate_succ_apply, show deriv (fun t ↦ p.eval t) =
       fun t ↦ p.derivative.eval t from _root_.funext fun t ↦ (p.hasDerivAt t).deriv, ih,
       Function.iterate_succ_apply]
+
 private lemma eval_laguerreBlockSum (g : ℝ) (D : MultiIndex) (M' : ℕ)
     (ord : Fin (D.dI.card + D.dII.card) → ℕ) (hord_inj : Function.Injective ord)
     (hord_lt : ∀ k, ord k < M' + D.dII.card) {η : ℝ} (hη : 0 < η) :
@@ -414,6 +475,7 @@ theorem eval_multiIndexedLaguerreDenomPoly (g : ℝ) (D : MultiIndex) {η : ℝ}
   change (laguerreBlockSum g D D.dI.card (fun k ↦ (k : ℕ))).eval η = _
   rw [eval_laguerreBlockSum g D D.dI.card _ Fin.val_injective (fun k ↦ k.isLt) hη,
     ODE.analyticWronskian_def, ODE.analyticWronskianMatrix_def]
+
 /-- **Exact analytic Wronskian identity for `P_{D,n}`**: for all `η > 0`,
 `P_{D,n}(η) = η^((M + g + 1/2) N) exp(-M η) W[μ_{d_1^I}, …, μ_{d_N^II}, L_n^{(g - 1/2)}](η)`. -/
 theorem eval_multiIndexedLaguerrePoly (g : ℝ) (D : MultiIndex) (n : ℕ) {η : ℝ} (hη : 0 < η) :
@@ -439,10 +501,12 @@ private lemma choose_two_succ (m : ℕ) : (m + 1) * m / 2 = m * (m - 1) / 2 + m 
   cases m with | zero => simp | succ k =>
     rw [Nat.add_sub_cancel, show (k + 1 + 1) * (k + 1) = (k + 1) * k + 2 * (k + 1) by ring,
       Nat.add_mul_div_left _ _ (by norm_num)]
+
 private lemma sum_orderEmbOfFin (S : Finset ℕ) :
     ∑ k : Fin S.card, S.orderEmbOfFin rfl k = ∑ d ∈ S, d := by
   rw [← Finset.sum_image (f := fun d : ℕ ↦ d) (g := S.orderEmbOfFin rfl)
     (fun _ _ _ _ h ↦ (S.orderEmbOfFin rfl).injective h), Finset.image_orderEmbOfFin_univ]
+
 private lemma natDegree_laguerreBlockSum_le (g : ℝ) (D : MultiIndex) (M' b : ℕ)
     (ord : Fin (D.dI.card + D.dII.card) → ℕ) (hord_inj : Function.Injective ord)
     (hord_lt : ∀ k, ord k < M' + D.dII.card)
@@ -474,6 +538,7 @@ theorem natDegree_multiIndexedLaguerreDenomPoly_le (g : ℝ) (D : MultiIndex) :
         (u := fun j : Fin D.dII.card ↦ (blockRightEmb S j : ℕ))
         (fun _ _ h ↦ blockRightEmb_injective (Finset.mem_powersetCard.mp hSmem).2 (Fin.ext h))
       omega
+
 /-- **Degree bound for `P_{D,n}`**:
 `(multiIndexedLaguerrePoly g D n).natDegree ≤ ellMultiIndex D + n`. -/
 theorem natDegree_multiIndexedLaguerrePoly_le (g : ℝ) (D : MultiIndex) (n : ℕ) :
@@ -506,6 +571,7 @@ theorem natDegree_multiIndexedLaguerrePoly_le (g : ℝ) (D : MultiIndex) (n : �
 private lemma poly_eq_of_eval_Ioi {p q : ℝ[X]} (h : ∀ η > 0, p.eval η = q.eval η) : p = q :=
   sub_eq_zero.mp (Polynomial.eq_zero_of_infinite_isRoot (p - q)
     ((Set.Ioi_infinite (0 : ℝ)).mono fun η hη ↦ by simp [Polynomial.IsRoot, h η hη]))
+
 private lemma analyticWronskian_of_eq_one {m : ℕ} (hm : 1 = m) (f : Fin m → ℝ → ℝ) (x : ℝ) :
     ODE.analyticWronskian f x = f (finCongr hm 0) x := by
   rw [ODE.analyticWronskian_def, ← Matrix.det_submatrix_equiv_self (finCongr hm),
@@ -518,6 +584,7 @@ private lemma analyticWronskian_of_eq_one {m : ℕ} (hm : 1 = m) (f : Fin m → 
     have : IsEmpty (Fin ((∅ : MultiIndex).dI.card + (∅ : MultiIndex).dII.card)) := by simp
     rw [eval_multiIndexedLaguerreDenomPoly g ∅ hη, ODE.analyticWronskian_def, Matrix.det_isEmpty]
     simp
+
 /-- Empty multi-index specialization: `P_{∅, n} = L_n^{(g - 1/2)}`. -/
 @[simp, grind =] theorem multiIndexedLaguerrePoly_empty (g : ℝ) (n : ℕ) :
     multiIndexedLaguerrePoly g ∅ n = genLaguerre ℝ (g - 1 / 2) n :=
@@ -526,6 +593,7 @@ private lemma analyticWronskian_of_eq_one {m : ℕ} (hm : 1 = m) (f : Fin m → 
     rw [eval_multiIndexedLaguerrePoly g ∅ n hη, analyticWronskian_of_eq_one hm,
       show finCongr hm 0 = Fin.last ((∅ : MultiIndex).dI.card + (∅ : MultiIndex).dII.card) from
         Fin.ext (by simp)]; simp
+
 /-- Exact `X_1` denominator polynomial: `Ξ_{({1}, ∅)} = C (g + 1/2) + X`. -/
 theorem multiIndexedLaguerreDenomPoly_xOne (g : ℝ) :
     multiIndexedLaguerreDenomPoly g ⟨{1}, ∅⟩ = C (g + 1 / 2) + X :=
@@ -537,9 +605,11 @@ theorem multiIndexedLaguerreDenomPoly_xOne (g : ℝ) :
       show finCongr hm 0 = Fin.castAdd (∅ : Finset ℕ).card ⟨0, by simp⟩ from Fin.ext rfl,
       laguerreSeedMuTuple_castAdd, hemb, laguerreSeedMuI_def, laguerreSeedPolyI_one]
     simp [← mul_assoc, ← Real.exp_add]
+
 theorem natDegree_multiIndexedLaguerreDenomPoly_xOne (g : ℝ) :
     (multiIndexedLaguerreDenomPoly g ⟨{1}, ∅⟩).natDegree = 1 := by
   rw [multiIndexedLaguerreDenomPoly_xOne, add_comm, natDegree_X_add_C]
+
 /-- Exact closed form of the `X_1` exceptional Laguerre polynomial:
 `P_{({1}, ∅), n} = (C (g + 1/2) + X) * (L_n^{(g - 1/2)})' - (C (g + 3/2) + X) * L_n^{(g - 1/2)}`.
 -/
@@ -572,6 +642,7 @@ theorem multiIndexedLaguerrePoly_xOne (g : ℝ) (n : ℕ) :
     linear_combination ((g + 1 / 2 + η) * (genLaguerre ℝ (g - 1 / 2) n).derivative.eval η -
       (g + 3 / 2 + η) * (genLaguerre ℝ (g - 1 / 2) n).eval η) *
         (by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] : Real.exp (-η) * Real.exp η = 1)
+
 /-- Exact degree witness: for every `g : ℝ` and `n : ℕ`, the `X_1` exceptional Laguerre polynomial
 has exact degree `1 + n` (matching `ellMultiIndex ⟨{1}, ∅⟩ + n`). -/
 theorem natDegree_multiIndexedLaguerrePoly_xOne (g : ℝ) (n : ℕ) :
@@ -603,21 +674,26 @@ section DeformedSchrodinger
 /-- The Darboux–Crum deformed Laguerre Schrödinger potential `U_D(x)`. -/
 def laguerreDeformedPotential (g : ℝ) (D : MultiIndex) (x : ℝ) : ℝ :=
   ODE.crumPotential (laguerrePotential g) (laguerreSeedWaveTuple g D) x
+
 theorem laguerreDeformedPotential_def (g : ℝ) (D : MultiIndex) (x : ℝ) :
     laguerreDeformedPotential g D x =
       ODE.crumPotential (laguerrePotential g) (laguerreSeedWaveTuple g D) x := (rfl)
+
 @[simp] theorem laguerreDeformedPotential_empty (g x : ℝ) :
     laguerreDeformedPotential g ∅ x = laguerrePotential g x := by
   have : IsEmpty (Fin ((∅ : MultiIndex).dI.card + (∅ : MultiIndex).dII.card)) := by simp
   have hW : ODE.analyticWronskian (laguerreSeedWaveTuple g ∅) = fun _ ↦ 1 :=
     _root_.funext fun _ ↦ by rw [ODE.analyticWronskian_def, Matrix.det_isEmpty]
   simp [laguerreDeformedPotential_def, ODE.crumPotential_def, hW]
+
 /-- The Darboux–Crum deformed Laguerre eigenfunction `φ_{D,n}(x)`. -/
 def laguerreDeformedWave (g : ℝ) (D : MultiIndex) (n : ℕ) (x : ℝ) : ℝ :=
   ODE.crumTransform (laguerreSeedWaveTuple g D) (laguerreWave g n) x
+
 theorem laguerreDeformedWave_def (g : ℝ) (D : MultiIndex) (n : ℕ) (x : ℝ) :
     laguerreDeformedWave g D n x =
       ODE.crumTransform (laguerreSeedWaveTuple g D) (laguerreWave g n) x := (rfl)
+
 @[simp] theorem laguerreDeformedWave_empty (g : ℝ) (n : ℕ) (x : ℝ) :
     laguerreDeformedWave g ∅ n x = laguerreWave g n x := by
   have hm : 1 = (∅ : MultiIndex).dI.card + (∅ : MultiIndex).dII.card + 1 := by simp
@@ -629,24 +705,29 @@ theorem laguerreDeformedWave_def (g : ℝ) (D : MultiIndex) (n : ℕ) (x : ℝ) 
 
 private lemma contDiffAt_sq (k : ℕ) (x : ℝ) : ContDiffAt ℝ (k : ℕ) (fun t : ℝ ↦ t ^ 2) x :=
   (contDiffAt_id (𝕜 := ℝ)).pow 2
+
 private lemma contDiffAt_comp_sq {f : ℝ → ℝ} {k : ℕ} {x : ℝ}
     (hf : ContDiffAt ℝ (k : ℕ) f (x ^ 2)) : ContDiffAt ℝ (k : ℕ) (fun t ↦ f (t ^ 2)) x :=
   hf.comp (f := fun t : ℝ ↦ t ^ 2) x (contDiffAt_sq k x)
+
 private lemma contDiffAt_poly_eval (p : ℝ[X]) (k : ℕ) (x : ℝ) :
     ContDiffAt ℝ (k : ℕ) (fun t : ℝ ↦ p.eval t) x := by
   rw [show (fun t : ℝ ↦ p.eval t) = fun t ↦ ∑ i ∈ Finset.range (p.natDegree + 1),
     p.coeff i * t ^ i from _root_.funext fun t ↦ p.eval_eq_sum_range t]
   exact ContDiffAt.sum fun i _ ↦ contDiffAt_const.mul ((contDiffAt_id (𝕜 := ℝ)).pow i)
+
 private lemma contDiffAt_exp_rpow (c α : ℝ) (k : ℕ) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ (k : ℕ) (fun t : ℝ ↦ Real.exp (c * t ^ 2 / 2) * t ^ α) x :=
   (Real.contDiff_exp.contDiffAt.comp x
     ((contDiffAt_const.mul (contDiffAt_sq k x)).div_const 2)).mul
     ((contDiffAt_id (𝕜 := ℝ)).rpow_const_of_ne hx.ne')
+
 private lemma contDiffAt_laguerreGround (g : ℝ) (k : ℕ) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ (k : ℕ) (laguerreGround g) x := by
   rw [show laguerreGround g = fun t ↦ Real.exp ((-1) * t ^ 2 / 2) * t ^ g from
     _root_.funext fun t ↦ by rw [laguerreGround_def]; ring_nf]
   exact contDiffAt_exp_rpow (-1) g k hx
+
 private lemma contDiffAt_laguerreSeedMuTuple (g : ℝ) (D : MultiIndex) (k : ℕ)
     (j : Fin (D.dI.card + D.dII.card)) {η : ℝ} (hη : 0 < η) :
     ContDiffAt ℝ (k : ℕ) (laguerreSeedMuTuple g D j) η :=
@@ -654,6 +735,7 @@ private lemma contDiffAt_laguerreSeedMuTuple (g : ℝ) (D : MultiIndex) (k : ℕ
       Real.contDiff_exp.contDiffAt.mul (contDiffAt_poly_eval _ k η))
     (fun _ ↦ by rw [laguerreSeedMuTuple_natAdd]; exact
       ((contDiffAt_id (𝕜 := ℝ)).rpow_const_of_ne hη.ne').mul (contDiffAt_poly_eval _ k η)) j
+
 private lemma contDiffAt_laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex) (k : ℕ)
     (j : Fin (D.dI.card + D.dII.card)) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ (k : ℕ) (laguerreSeedWaveTuple g D j) x :=
@@ -661,10 +743,12 @@ private lemma contDiffAt_laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex) (k : �
     (contDiffAt_comp_sq (contDiffAt_laguerreSeedMuTuple g D k j (sq_pos_of_pos hx))))
     |>.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds hx) fun _ ht ↦
       laguerreSeedWaveTuple_eq_ground_mul_mu g D j ht)
+
 private lemma two_mul_choose_two_real (m : ℕ) :
     2 * ((m * (m - 1) / 2 : ℕ) : ℝ) = (m : ℝ) * ((m : ℝ) - 1) := by
   induction m with | zero => simp | succ k ih =>
     rw [Nat.add_sub_cancel, choose_two_succ]; push_cast; linarith
+
 private lemma analyticWronskian_ground_mul_comp_sq {k : ℕ} (g : ℝ) (f : Fin k → ℝ → ℝ) {x : ℝ}
     (hx : 0 < x) (hf : ∀ j, ContDiffAt ℝ (k : ℕ) (f j) (x ^ 2)) :
     ODE.analyticWronskian (fun j t ↦ laguerreGround g t * f j (t ^ 2)) x =
@@ -673,6 +757,7 @@ private lemma analyticWronskian_ground_mul_comp_sq {k : ℕ} (g : ℝ) (f : Fin 
       (fun j ↦ contDiffAt_comp_sq (hf j)),
     ODE.analyticWronskian_comp (contDiffAt_sq k x) hf,
     show deriv (fun t : ℝ ↦ t ^ 2) x = 2 * x by simp, mul_assoc]
+
 private lemma analyticWronskian_laguerreSeedWaveTuple_factor (g : ℝ) (D : MultiIndex) {x : ℝ}
     (hx : 0 < x) :
     ODE.analyticWronskian (laguerreSeedWaveTuple g D) x =
@@ -685,6 +770,7 @@ private lemma analyticWronskian_laguerreSeedWaveTuple_factor (g : ℝ) (D : Mult
         laguerreSeedWaveTuple_eq_ground_mul_mu g D j ht),
     analyticWronskian_ground_mul_comp_sq g _ hx
       (fun j ↦ contDiffAt_laguerreSeedMuTuple g D _ j (sq_pos_of_pos hx))]
+
 private lemma analyticWronskian_laguerreSeedWaveTuple_eq (g : ℝ) (D : MultiIndex) {x : ℝ}
     (hx : 0 < x) :
     let m := D.dI.card + D.dII.card
@@ -838,6 +924,7 @@ def laguerreClearedFuchsianOp (g : ℝ) (D : MultiIndex) (P : ℝ[X]) : ℝ[X] :
   Ξ * (X * P.derivative.derivative + (C (gHat + 1 / 2) - X) * P.derivative) -
     2 * X * Ξ.derivative * P.derivative +
     (X * Ξ.derivative.derivative - (C (gHat - 1 / 2) - X) * Ξ.derivative) * P
+
 theorem laguerreClearedFuchsianOp_def (g : ℝ) (D : MultiIndex) (P : ℝ[X]) :
     laguerreClearedFuchsianOp g D P =
       multiIndexedLaguerreDenomPoly g D * (X * P.derivative.derivative +
@@ -854,6 +941,7 @@ private lemma poly_eq_zero_of_eqOn_Ioo_sq {p : ℝ[X]} {a b : ℝ} (ha : 0 ≤ a
       simpa [Polynomial.IsRoot, Real.sq_sqrt (lt_of_le_of_lt (sq_nonneg a) hη.1).le] using
         hzero (Real.sqrt η)
           ⟨(Real.lt_sqrt ha).mpr hη.1, (Real.sqrt_lt' (lt_of_le_of_lt ha hab)).mpr hη.2⟩)
+
 private lemma not_eqOn_zero_laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex)
     (j : Fin (D.dI.card + D.dII.card)) {c d : ℝ} (hc : 0 ≤ c) (hcd : c < d) :
     ¬ Set.EqOn (laguerreSeedWaveTuple g D j) 0 (Set.Ioo c d) := fun heq ↦
@@ -866,6 +954,7 @@ private lemma not_eqOn_zero_laguerreSeedWaveTuple (g : ℝ) (D : MultiIndex)
       have h0 := h hx; simp only [laguerreSeedWaveTuple_natAdd, laguerreSeedWaveII_def,
         Pi.zero_apply, mul_eq_zero, Real.exp_ne_zero, false_or] at h0
       exact h0.resolve_left (Real.rpow_pos_of_pos (lt_of_le_of_lt hc hx.1) (1 - g)).ne')) j heq
+
 private lemma exists_Ioo_prefix_wronskians_ne_zero (g : ℝ) (D : MultiIndex) :
     ∀ (k : ℕ) (hk : k ≤ D.dI.card + D.dII.card),
       ∃ a b : ℝ, 0 < a ∧ a < b ∧

@@ -92,19 +92,26 @@ variable {α : Type*} [Lattice α]
 
 /-- Closed order-interval hull of a finite set `S : Finset α`, defined as `S.sup Interval.pure`. -/
 def boxHull (S : Finset α) : Interval α := S.sup Interval.pure
+
 /-- Unfolded join representation of `Interval.boxHull`. -/
 theorem boxHull_def (S : Finset α) : boxHull S = S.sup Interval.pure := rfl
+
 @[simp, grind =] theorem boxHull_empty : boxHull (∅ : Finset α) = ⊥ := Finset.sup_empty
+
 @[simp, grind =] theorem boxHull_singleton (a : α) :
     boxHull ({a} : Finset α) = Interval.pure a := Finset.sup_singleton
+
 /-- Box hull of `Finset.cons a S ha` splits as `Interval.pure a ⊔ boxHull S`. -/
 theorem boxHull_cons {a : α} {S : Finset α} (ha : a ∉ S) :
     boxHull (S.cons a ha) = Interval.pure a ⊔ boxHull S := Finset.sup_cons ha
+
 @[simp, grind =] theorem boxHull_insert [DecidableEq α] (a : α) (S : Finset α) :
     boxHull (insert a S) = Interval.pure a ⊔ boxHull S := Finset.sup_insert
+
 /-- Box hull commutes with finite-set union via the interval join `⊔`. -/
 theorem boxHull_union [DecidableEq α] (S T : Finset α) :
     boxHull (S ∪ T) = boxHull S ⊔ boxHull T := Finset.sup_union
+
 /-- `Interval.boxHull` is monotone with respect to finite-set inclusion. -/
 theorem boxHull_mono {S T : Finset α} (h : S ⊆ T) : boxHull S ≤ boxHull T := Finset.sup_mono h
 
@@ -125,9 +132,11 @@ theorem subset_coe_iff_boxHull_le {S : Finset α} {B : Interval α} :
 /-- Every finite set is contained in the underlying set of its box hull. -/
 theorem subset_coe_boxHull (S : Finset α) : (S : Set α) ⊆ (boxHull S : Set α) :=
   subset_coe_iff_boxHull_le.2 le_rfl
+
 /-- Every element of a finite set belongs to its box hull. -/
 theorem mem_boxHull_of_mem {S : Finset α} {a : α} (ha : a ∈ S) : a ∈ boxHull S :=
   subset_coe_boxHull S ha
+
 /-- If a closed interval `B` encloses `S`, then `B` encloses `boxHull S`. -/
 theorem coe_boxHull_subset_of_subset {S : Finset α} {B : Interval α}
     (h : (S : Set α) ⊆ (B : Set α)) : (boxHull S : Set α) ⊆ (B : Set α) :=
@@ -135,6 +144,7 @@ theorem coe_boxHull_subset_of_subset {S : Finset α} {B : Interval α}
 
 @[simp] theorem boxHull_eq_bot_iff {S : Finset α} : boxHull S = ⊥ ↔ S = ∅ := by
   rw [boxHull_def, Finset.sup_eq_bot_iff, Finset.eq_empty_iff_forall_notMem]; simp
+
 /-- `boxHull S` is non-bottom if and only if `S` is nonempty. -/
 theorem boxHull_ne_bot_iff {S : Finset α} : boxHull S ≠ ⊥ ↔ S.Nonempty := by
   rw [ne_eq, boxHull_eq_bot_iff, Finset.nonempty_iff_ne_empty]
@@ -238,18 +248,23 @@ def prod (X : Interval α) (Y : Interval β) : Interval (α × β) :=
   | ⊥, _ => ⊥
   | _, ⊥ => ⊥
   | some s, some t => coe ⟨⟨(s.fst, t.fst), (s.snd, t.snd)⟩, ⟨s.fst_le_snd, t.fst_le_snd⟩⟩
+
 theorem prod_def (X : Interval α) (Y : Interval β) :
     X.prod Y = match X, Y with
       | ⊥, _ => ⊥
       | _, ⊥ => ⊥
       | some s, some t =>
         coe ⟨⟨(s.fst, t.fst), (s.snd, t.snd)⟩, ⟨s.fst_le_snd, t.fst_le_snd⟩⟩ := rfl
+
 @[simp] theorem bot_prod (Y : Interval β) : (⊥ : Interval α).prod Y = ⊥ := rfl
+
 @[simp] theorem prod_bot (X : Interval α) : X.prod (⊥ : Interval β) = ⊥ := by cases X <;> rfl
+
 theorem coe_prod_coe (s : NonemptyInterval α) (t : NonemptyInterval β) :
     (s : Interval α).prod (t : Interval β) =
       (⟨⟨(s.fst, t.fst), (s.snd, t.snd)⟩, ⟨s.fst_le_snd, t.fst_le_snd⟩⟩ :
         NonemptyInterval (α × β)) := rfl
+
 @[simp] theorem prod_eq_bot_iff {X : Interval α} {Y : Interval β} :
     X.prod Y = ⊥ ↔ X = ⊥ ∨ Y = ⊥ := by
   cases X with
@@ -281,6 +296,7 @@ def prodMap (C₁ : Interval α → Interval α) (C₂ : Interval β → Interva
   | some s =>
     (C₁ (⟨⟨s.fst.1, s.snd.1⟩, s.fst_le_snd.1⟩ : NonemptyInterval α)).prod
       (C₂ (⟨⟨s.fst.2, s.snd.2⟩, s.fst_le_snd.2⟩ : NonemptyInterval β))
+
 theorem prodMap_def (C₁ : Interval α → Interval α) (C₂ : Interval β → Interval β)
     (B : Interval (α × β)) :
     prodMap C₁ C₂ B = match B with
@@ -288,8 +304,10 @@ theorem prodMap_def (C₁ : Interval α → Interval α) (C₂ : Interval β →
       | some s =>
         (C₁ (⟨⟨s.fst.1, s.snd.1⟩, s.fst_le_snd.1⟩ : NonemptyInterval α)).prod
           (C₂ (⟨⟨s.fst.2, s.snd.2⟩, s.fst_le_snd.2⟩ : NonemptyInterval β)) := rfl
+
 @[simp] theorem prodMap_bot (C₁ : Interval α → Interval α) (C₂ : Interval β → Interval β) :
     prodMap C₁ C₂ ⊥ = ⊥ := rfl
+
 theorem prodMap_coe (C₁ : Interval α → Interval α) (C₂ : Interval β → Interval β)
     (s : NonemptyInterval (α × β)) :
     prodMap C₁ C₂ (s : Interval (α × β)) =
@@ -308,6 +326,7 @@ variable [PartialOrder α] [PartialOrder β]
     | coe _ =>
       ext p; exact ⟨fun hp ↦ ⟨⟨hp.1.1, hp.2.1⟩, ⟨hp.1.2, hp.2.2⟩⟩,
         fun hp ↦ ⟨⟨hp.1.1, hp.2.1⟩, ⟨hp.1.2, hp.2.2⟩⟩⟩
+
 @[simp, grind =] theorem mem_prod_iff {X : Interval α} {Y : Interval β} {p : α × β} :
     p ∈ X.prod Y ↔ p.1 ∈ X ∧ p.2 ∈ Y := by rw [← SetLike.mem_coe, coe_prod, mem_prod]; rfl
 end PartialOrder
@@ -323,18 +342,23 @@ def coord (B : Interval (∀ i, π i)) (i : ι) : Interval (π i) :=
   match B with
   | ⊥ => ⊥
   | some s => coe ⟨⟨s.fst i, s.snd i⟩, s.fst_le_snd i⟩
+
 theorem coord_def (B : Interval (∀ i, π i)) (i : ι) :
     B.coord i = match B with
       | ⊥ => ⊥
       | some s => coe ⟨⟨s.fst i, s.snd i⟩, s.fst_le_snd i⟩ := rfl
+
 @[simp] theorem coord_bot (i : ι) : (⊥ : Interval (∀ j, π j)).coord i = ⊥ := rfl
+
 theorem coord_coe (s : NonemptyInterval (∀ j, π j)) (i : ι) :
     (s : Interval (∀ j, π j)).coord i =
       (⟨⟨s.fst i, s.snd i⟩, s.fst_le_snd i⟩ : NonemptyInterval (π i)) := rfl
+
 @[simp] theorem coord_eq_bot_iff {B : Interval (∀ i, π i)} {i : ι} : B.coord i = ⊥ ↔ B = ⊥ := by
   cases B with
   | bot => simp
   | coe s => exact iff_of_false (coe_ne_bot _) (coe_ne_bot s)
+
 /-- `Interval.coord` is monotone with respect to the interval order. -/
 theorem coord_mono {B₁ B₂ : Interval (∀ i, π i)} (h : B₁ ≤ B₂) (i : ι) :
     B₁.coord i ≤ B₂.coord i := by
@@ -447,28 +471,37 @@ variable {ι : Type*}
 /-- Coordinatewise midpoint `(B.fst i + B.snd i) / 2` of a nonempty box in `ι → ℝ`. -/
 noncomputable def boxMidpoint (B : NonemptyInterval (ι → ℝ)) : ι → ℝ :=
   fun i ↦ (B.fst i + B.snd i) / 2
+
 theorem boxMidpoint_def (B : NonemptyInterval (ι → ℝ)) :
     B.boxMidpoint = fun i ↦ (B.fst i + B.snd i) / 2 := rfl
+
 @[simp, grind =] theorem boxMidpoint_apply (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     B.boxMidpoint i = (B.fst i + B.snd i) / 2 := rfl
+
 /-- The midpoint of any nonempty box in `ι → ℝ` belongs to that box. -/
 theorem boxMidpoint_mem (B : NonemptyInterval (ι → ℝ)) : B.boxMidpoint ∈ B := by
   refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩ <;>
     · have hle := B.fst_le_snd i; simp [boxMidpoint_apply]; linarith
+
 @[simp] theorem boxMidpoint_pure (x : ι → ℝ) : (NonemptyInterval.pure x).boxMidpoint = x := by
   ext i; simp [boxMidpoint_apply]
 
 /-- Width `B.snd i - B.fst i` of a nonempty box `B` along coordinate `i`. -/
 def coordWidth (B : NonemptyInterval (ι → ℝ)) (i : ι) : ℝ := B.snd i - B.fst i
+
 theorem coordWidth_def (B : NonemptyInterval (ι → ℝ)) :
     B.coordWidth = fun i ↦ B.snd i - B.fst i := rfl
+
 @[grind =] theorem coordWidth_apply (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     B.coordWidth i = B.snd i - B.fst i := rfl
+
 /-- Every coordinate width of a nonempty box in `ι → ℝ` is nonnegative. -/
 theorem coordWidth_nonneg (B : NonemptyInterval (ι → ℝ)) (i : ι) : 0 ≤ B.coordWidth i :=
   sub_nonneg.2 (B.fst_le_snd i)
+
 @[simp] theorem coordWidth_eq_zero_iff {B : NonemptyInterval (ι → ℝ)} {i : ι} :
     B.coordWidth i = 0 ↔ B.fst i = B.snd i := by rw [coordWidth_apply, sub_eq_zero, eq_comm]
+
 @[simp] theorem coordWidth_pure (x : ι → ℝ) (i : ι) : (NonemptyInterval.pure x).coordWidth i = 0 :=
   sub_self (x i)
 
@@ -486,15 +519,20 @@ noncomputable def bisectCoord (B : NonemptyInterval (ι → ℝ)) (i : ι) :
       obtain rfl | hji := eq_or_ne j i
       · simpa only [Function.update_self] using (B.boxMidpoint_mem).2 j
       · simpa only [Function.update_of_ne hji] using B.fst_le_snd j⟩)
+
 theorem bisectCoord_def (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).1.toProd = (B.fst, Function.update B.snd i (B.boxMidpoint i)) ∧
       (B.bisectCoord i).2.toProd = (Function.update B.fst i (B.boxMidpoint i), B.snd) := ⟨rfl, rfl⟩
+
 @[simp] theorem fst_bisectCoord_fst (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).1.fst = B.fst := rfl
+
 @[simp] theorem snd_bisectCoord_fst (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).1.snd = Function.update B.snd i (B.boxMidpoint i) := rfl
+
 @[simp] theorem fst_bisectCoord_snd (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).2.fst = Function.update B.fst i (B.boxMidpoint i) := rfl
+
 @[simp] theorem snd_bisectCoord_snd (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).2.snd = B.snd := rfl
 
@@ -503,6 +541,7 @@ theorem bisectCoord_fst_le (B : NonemptyInterval (ι → ℝ)) (i : ι) : (B.bis
   refine ⟨le_rfl, fun j ↦ ?_⟩; obtain rfl | hji := eq_or_ne j i
   · simpa only [snd_bisectCoord_fst, Function.update_self] using (B.boxMidpoint_mem).2 j
   · simp [snd_bisectCoord_fst, Function.update_of_ne hji]
+
 /-- The upper child of `bisectCoord` is a sub-box of `B`. -/
 theorem bisectCoord_snd_le (B : NonemptyInterval (ι → ℝ)) (i : ι) : (B.bisectCoord i).2 ≤ B := by
   refine ⟨fun j ↦ ?_, le_rfl⟩; obtain rfl | hji := eq_or_ne j i
@@ -528,15 +567,18 @@ theorem coe_bisectCoord_union (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).1.coordWidth i = B.coordWidth i / 2 := by
   simp only [coordWidth_apply, fst_bisectCoord_fst, snd_bisectCoord_fst, Function.update_self,
     boxMidpoint_apply]; ring
+
 /-- Bisecting `B` along coordinate `i` halves the width of the upper child along `i`. -/
 @[simp] theorem coordWidth_bisectCoord_snd_self (B : NonemptyInterval (ι → ℝ)) (i : ι) :
     (B.bisectCoord i).2.coordWidth i = B.coordWidth i / 2 := by
   simp only [coordWidth_apply, fst_bisectCoord_snd, snd_bisectCoord_snd, Function.update_self,
     boxMidpoint_apply]; ring
+
 /-- Bisecting `B` along `i` preserves every other coordinate width `j ≠ i` of the lower child. -/
 theorem coordWidth_bisectCoord_fst_of_ne (B : NonemptyInterval (ι → ℝ)) {i j : ι} (hji : j ≠ i) :
     (B.bisectCoord i).1.coordWidth j = B.coordWidth j := by
   simp [coordWidth_apply, Function.update_of_ne hji]
+
 /-- Bisecting `B` along `i` preserves every other coordinate width `j ≠ i` of the upper child. -/
 theorem coordWidth_bisectCoord_snd_of_ne (B : NonemptyInterval (ι → ℝ)) {i j : ι} (hji : j ≠ i) :
     (B.bisectCoord i).2.coordWidth j = B.coordWidth j := by
@@ -546,18 +588,23 @@ end Bisect
 /-- Kearfott--Csendes smear-impact branching score `|gradMag i| * B.coordWidth i`. -/
 def smearImpact (B : NonemptyInterval (ι → ℝ)) (gradMag : ι → ℝ) (i : ι) : ℝ :=
   |gradMag i| * B.coordWidth i
+
 theorem smearImpact_def (B : NonemptyInterval (ι → ℝ)) (gradMag : ι → ℝ) :
     B.smearImpact gradMag = fun i ↦ |gradMag i| * B.coordWidth i := rfl
+
 @[simp, grind =] theorem smearImpact_apply (B : NonemptyInterval (ι → ℝ)) (gradMag : ι → ℝ)
     (i : ι) : B.smearImpact gradMag i = |gradMag i| * B.coordWidth i := rfl
+
 /-- The smear-impact branching score is nonnegative along every coordinate. -/
 theorem smearImpact_nonneg (B : NonemptyInterval (ι → ℝ)) (gradMag : ι → ℝ) (i : ι) :
     0 ≤ B.smearImpact gradMag i := mul_nonneg (abs_nonneg _) (B.coordWidth_nonneg i)
+
 /-- Bisecting along coordinate `i` halves the smear impact of the lower child along `i`. -/
 theorem smearImpact_bisectCoord_fst_self [DecidableEq ι] (B : NonemptyInterval (ι → ℝ))
     (gradMag : ι → ℝ) (i : ι) :
     (B.bisectCoord i).1.smearImpact gradMag i = B.smearImpact gradMag i / 2 := by
   rw [smearImpact_apply, coordWidth_bisectCoord_fst_self, smearImpact_apply, mul_div_assoc]
+
 /-- Bisecting along coordinate `i` halves the smear impact of the upper child along `i`. -/
 theorem smearImpact_bisectCoord_snd_self [DecidableEq ι] (B : NonemptyInterval (ι → ℝ))
     (gradMag : ι → ℝ) (i : ι) :
@@ -579,9 +626,11 @@ variable {α : Type*} [PartialOrder α]
 is contractive (`C B ≤ B`) and complete (`(B : Set α) ∩ S ⊆ (C B : Set α)`). -/
 def IsContractor (S : Set α) (C : Interval α → Interval α) : Prop :=
   (∀ B : Interval α, C B ≤ B) ∧ (∀ B : Interval α, (B : Set α) ∩ S ⊆ (C B : Set α))
+
 theorem isContractor_def (S : Set α) (C : Interval α → Interval α) :
     IsContractor S C =
       ((∀ B : Interval α, C B ≤ B) ∧ (∀ B : Interval α, (B : Set α) ∩ S ⊆ (C B : Set α))) := rfl
+
 @[simp, grind =] theorem isContractor_iff {S : Set α} {C : Interval α → Interval α} :
     IsContractor S C ↔
       (∀ B : Interval α, C B ≤ B) ∧ (∀ B : Interval α, (B : Set α) ∩ S ⊆ (C B : Set α)) := Iff.rfl
@@ -589,37 +638,46 @@ theorem isContractor_def (S : Set α) (C : Interval α → Interval α) :
 /-- Contractiveness (`C B ≤ B`) of a contractor `C`. -/
 theorem IsContractor.le {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) (B : Interval α) : C B ≤ B := hC.1 B
+
 /-- Set-level contractiveness `(C B : Set α) ⊆ (B : Set α)` of a contractor `C`. -/
 theorem IsContractor.coe_subset {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) (B : Interval α) : (C B : Set α) ⊆ (B : Set α) :=
   Interval.coe_subset_coe.2 (hC.le B)
+
 /-- Completeness `(B : Set α) ∩ S ⊆ (C B : Set α)` of a contractor `C`. -/
 theorem IsContractor.inter_subset {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) (B : Interval α) : (B : Set α) ∩ S ⊆ (C B : Set α) := hC.2 B
+
 /-- Exact preservation of feasible points inside `B`: `(C B : Set α) ∩ S = (B : Set α) ∩ S`. -/
 theorem IsContractor.inter_eq {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) (B : Interval α) : (C B : Set α) ∩ S = (B : Set α) ∩ S :=
   Subset.antisymm (inter_subset_inter_left S (hC.coe_subset B))
     (subset_inter (hC.inter_subset B) inter_subset_right)
+
 /-- Pointwise completeness: every `x ∈ B` with `x ∈ S` remains in `C B`. -/
 theorem IsContractor.mem_of_mem {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) {B : Interval α} {x : α} (hxB : x ∈ B) (hxS : x ∈ S) : x ∈ C B :=
   hC.inter_subset B ⟨hxB, hxS⟩
+
 /-- Certified pruning soundness: if `C B = ⊥`, then `B` contains no point of `S`. -/
 theorem IsContractor.disjoint_of_eq_bot {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) {B : Interval α} (hbot : C B = ⊥) : (B : Set α) ∩ S = ∅ :=
   Subset.antisymm (by simpa only [hbot, Interval.coe_bot] using hC.inter_subset B) (empty_subset _)
+
 /-- Every contractor fixes the empty box `⊥`. -/
 theorem IsContractor.apply_bot {S : Set α} {C : Interval α → Interval α}
     (hC : IsContractor S C) : C ⊥ = ⊥ := le_bot_iff.1 (hC.le ⊥)
+
 /-- The identity map is a contractor for every target set `S`. -/
 theorem isContractor_id (S : Set α) : IsContractor S id :=
   ⟨fun _ ↦ le_rfl, fun _ ↦ inter_subset_left⟩
+
 /-- Contractors for `S` are closed under sequential composition `C₁ ∘ C₂`. -/
 theorem IsContractor.comp {S : Set α} {C₁ C₂ : Interval α → Interval α}
     (h₁ : IsContractor S C₁) (h₂ : IsContractor S C₂) : IsContractor S (C₁ ∘ C₂) :=
   ⟨fun B ↦ (h₁.le (C₂ B)).trans (h₂.le B),
    fun _ _ hx ↦ h₁.mem_of_mem (h₂.mem_of_mem hx.1 hx.2) hx.2⟩
+
 /-- Target-set antimonotonicity: any contractor for `T` is also a contractor for `S ⊆ T`. -/
 theorem IsContractor.mono_set {S T : Set α} {C : Interval α → Interval α}
     (hST : S ⊆ T) (hC : IsContractor T C) : IsContractor S C :=
@@ -657,10 +715,12 @@ theorem IsContractor.inter [DecidableLE α] {S₁ S₂ : Set α} {C₁ C₂ : In
     IsContractor (S₁ ∩ S₂) (fun B ↦ C₁ B ⊓ C₂ B) := by
   refine ⟨fun B ↦ inf_le_left.trans (h₁.le B), fun B x hx ↦ ?_⟩
   rw [Interval.coe_inf]; exact ⟨h₁.mem_of_mem hx.1 hx.2.1, h₂.mem_of_mem hx.1 hx.2.2⟩
+
 /-- Pointwise interval meet `B ↦ C₁ B ⊓ C₂ B` preserves contractors for a common target set `S`. -/
 theorem IsContractor.inf [DecidableLE α] {S : Set α} {C₁ C₂ : Interval α → Interval α}
     (h₁ : IsContractor S C₁) (h₂ : IsContractor S C₂) :
     IsContractor S (fun B ↦ C₁ B ⊓ C₂ B) := by simpa only [inter_self] using h₁.inter h₂
+
 /-- Pointwise interval join `B ↦ C₁ B ⊔ C₂ B` of contractors for `S₁` and `S₂` contracts for
 `S₁ ∪ S₂`. -/
 theorem IsContractor.union {S₁ S₂ : Set α} {C₁ C₂ : Interval α → Interval α}
@@ -670,6 +730,7 @@ theorem IsContractor.union {S₁ S₂ : Set α} {C₁ C₂ : Interval α → Int
   rcases hx.2 with hx₁ | hx₂
   · exact Interval.coe_subset_coe.2 le_sup_left (h₁.mem_of_mem hx.1 hx₁)
   · exact Interval.coe_subset_coe.2 le_sup_right (h₂.mem_of_mem hx.1 hx₂)
+
 /-- Pointwise interval join `B ↦ C₁ B ⊔ C₂ B` preserves contractors for a common target set `S`. -/
 theorem IsContractor.sup {S : Set α} {C₁ C₂ : Interval α → Interval α}
     (h₁ : IsContractor S C₁) (h₂ : IsContractor S C₂) :
@@ -735,6 +796,7 @@ theorem obbtContractor_def (R : NonemptyInterval (ι → ℝ) → Set (ι → �
 
 @[simp] theorem obbtContractor_bot (R : NonemptyInterval (ι → ℝ) → Set (ι → ℝ)) :
     obbtContractor R ⊥ = ⊥ := rfl
+
 /-- When the local relaxation `R s` is empty, `obbtContractor` prunes `s` to `⊥`. -/
 theorem obbtContractor_of_eq_empty {R : NonemptyInterval (ι → ℝ) → Set (ι → ℝ)}
     {s : NonemptyInterval (ι → ℝ)} (hemp : R s = ∅) : obbtContractor R s = ⊥ := by
@@ -800,13 +862,16 @@ variable {α : Type*} [Lattice α]
 /-- Optimal finite-set box-hull contractor sending `B` to `Interval.boxHull (F.filter (· ∈ B))`. -/
 noncomputable def finsetHullContractor (F : Finset α) (B : Interval α) : Interval α := by
   classical exact Interval.boxHull (F.filter (· ∈ B))
+
 /-- Unfolded representation of `finsetHullContractor` for any `DecidablePred (· ∈ B)` instance. -/
 theorem finsetHullContractor_def (F : Finset α) (B : Interval α) [DecidablePred (· ∈ B)] :
     finsetHullContractor F B = Interval.boxHull (F.filter (· ∈ B)) := by
   unfold finsetHullContractor; congr 1; exact Finset.filter_congr_decidable F (· ∈ B) _
+
 @[simp] theorem finsetHullContractor_empty (B : Interval α) :
     finsetHullContractor (∅ : Finset α) B = ⊥ := by
   classical rw [finsetHullContractor_def, Finset.filter_empty, Interval.boxHull_empty]
+
 @[simp] theorem finsetHullContractor_bot (F : Finset α) : finsetHullContractor F ⊥ = ⊥ := by
   classical
   have hemp : F.filter (· ∈ (⊥ : Interval α)) = ∅ :=
@@ -820,16 +885,19 @@ theorem coe_inter_subset_finsetHullContractor (F : Finset α) (B : Interval α) 
   classical
   rw [finsetHullContractor_def]
   exact fun _ hx ↦ Interval.mem_boxHull_of_mem (Finset.mem_filter.2 ⟨hx.2, hx.1⟩)
+
 /-- Contractiveness of `finsetHullContractor`: `finsetHullContractor F B ≤ B`. -/
 theorem finsetHullContractor_le (F : Finset α) (B : Interval α) :
     finsetHullContractor F B ≤ B := by
   classical
   rw [finsetHullContractor_def, ← Interval.subset_coe_iff_boxHull_le]
   exact fun _ hx ↦ (Finset.mem_filter.1 hx).2
+
 /-- `finsetHullContractor F` is a Chabert--Jaulin contractor for `(F : Set α)`. -/
 theorem isContractor_finsetHullContractor (F : Finset α) :
     IsContractor (F : Set α) (finsetHullContractor F) :=
   ⟨finsetHullContractor_le F, coe_inter_subset_finsetHullContractor F⟩
+
 /-- `finsetHullContractor F` is monotone in the input box `B`. -/
 theorem finsetHullContractor_mono (F : Finset α) : Monotone (finsetHullContractor F) := by
   intro B₁ B₂ hB
@@ -854,6 +922,7 @@ theorem finsetHullContractor_le_of_inter_subset {F : Finset α} {B B' : Interval
   classical
   rw [finsetHullContractor_def, ← Interval.subset_coe_iff_boxHull_le]
   exact fun _ hx ↦ h ⟨(Finset.mem_filter.1 hx).2, (Finset.mem_filter.1 hx).1⟩
+
 /-- Pointwise optimality of `finsetHullContractor F` among all contractors for `(F : Set α)`. -/
 theorem finsetHullContractor_le_of_isContractor {F : Finset α} {C : Interval α → Interval α}
     (hC : IsContractor (F : Set α) C) (B : Interval α) : finsetHullContractor F B ≤ C B :=
@@ -862,13 +931,16 @@ theorem finsetHullContractor_le_of_isContractor {F : Finset α} {C : Interval α
 /-- Single-step accumulator update for imperative enumeration of `finsetHullContractor`. -/
 def finsetHullStep (B : Interval α) [DecidablePred (· ∈ B)] (acc : Interval α) (y : α) :
     Interval α := if y ∈ B then acc ⊔ Interval.pure y else acc
+
 /-- Unfolded conditional definition of `Optimization.finsetHullStep`. -/
 theorem finsetHullStep_def (B : Interval α) [DecidablePred (· ∈ B)] (acc : Interval α) (y : α) :
     finsetHullStep B acc y = if y ∈ B then acc ⊔ Interval.pure y else acc := rfl
+
 /-- `finsetHullStep` joins `Interval.pure y` when `y ∈ B`. -/
 theorem finsetHullStep_of_mem (B : Interval α) [DecidablePred (· ∈ B)] (acc : Interval α)
     {y : α} (hy : y ∈ B) : finsetHullStep B acc y = acc ⊔ Interval.pure y := by
   unfold finsetHullStep; split_ifs; rfl
+
 /-- `finsetHullStep` preserves `acc` when `y ∉ B`. -/
 theorem finsetHullStep_of_notMem (B : Interval α) [DecidablePred (· ∈ B)] (acc : Interval α)
     {y : α} (hy : y ∉ B) : finsetHullStep B acc y = acc := by
@@ -886,6 +958,7 @@ theorem foldl_finsetHullStep [DecidableEq α] (B : Interval α) [DecidablePred (
     split_ifs with hy
     · rw [finsetHullStep_of_mem B acc hy, Interval.boxHull_insert, sup_assoc]
     · rw [finsetHullStep_of_notMem B acc hy]
+
 /-- Imperative fold characterization: folding `finsetHullStep B` over `L` from `⊥` computes
 `finsetHullContractor L.toFinset B`. -/
 theorem foldl_finsetHullStep_eq_finsetHullContractor [DecidableEq α] (B : Interval α)
@@ -899,6 +972,7 @@ theorem foldl_finsetHullStep_eq_finsetHullContractor [DecidableEq α] (B : Inter
   rw [finsetHullContractor_def, Interval.boxHull_eq_bot_iff, Finset.filter_eq_empty_iff,
     eq_empty_iff_forall_notMem]
   exact ⟨fun h x ⟨hxB, hxF⟩ ↦ h hxF hxB, fun h x hxF hxB ↦ h x ⟨hxB, hxF⟩⟩
+
 /-- Singleton-identification case of the finite-set contractor trichotomy:
 `finsetHullContractor F B = Interval.pure y₀` if and only if `(B : Set α) ∩ (F : Set α) = {y₀}`. -/
 theorem finsetHullContractor_eq_pure_iff {F : Finset α} {B : Interval α} {y₀ : α} :
@@ -950,24 +1024,33 @@ theorem coe_finsetHullContractor_eq_inter_iff (F : Finset (ι → ℝ)) (B : Int
 /-! ### Concrete `Fin 2 → ℝ` non-vacuity benchmarks -/
 
 private def benchPt₀ : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 2
+
 private def benchPt₁ : Fin 2 → ℝ := fun i ↦ if i = 0 then 3 else 0
+
 private def benchPt₂ : Fin 2 → ℝ := fun _ ↦ 10
+
 private def benchMid : Fin 2 → ℝ := fun i ↦ if i = 0 then 2 else 1
+
 private noncomputable def benchFinset : Finset (Fin 2 → ℝ) := by
   classical exact {benchPt₀, benchPt₁, benchPt₂}
+
 private def benchBoxDisjoint : NonemptyInterval (Fin 2 → ℝ) :=
   ⟨⟨fun _ ↦ -2, fun _ ↦ -1⟩, fun _ ↦ by norm_num⟩
+
 private def benchBoxSingle : NonemptyInterval (Fin 2 → ℝ) :=
   ⟨⟨fun _ ↦ 0, fun i ↦ if i = 0 then 2 else 4⟩, fun i ↦ by fin_cases i <;> norm_num⟩
+
 private def benchBoxTwo : NonemptyInterval (Fin 2 → ℝ) :=
   ⟨⟨fun _ ↦ 0, fun _ ↦ 4⟩, fun _ ↦ by norm_num⟩
 
 private lemma benchPt₀_mem_two : benchPt₀ ∈ benchBoxTwo :=
   ⟨fun i ↦ by fin_cases i <;> norm_num [benchBoxTwo, benchPt₀],
    fun i ↦ by fin_cases i <;> norm_num [benchBoxTwo, benchPt₀]⟩
+
 private lemma benchPt₁_mem_two : benchPt₁ ∈ benchBoxTwo :=
   ⟨fun i ↦ by fin_cases i <;> norm_num [benchBoxTwo, benchPt₁],
    fun i ↦ by fin_cases i <;> norm_num [benchBoxTwo, benchPt₁]⟩
+
 private lemma benchPt₀_ne_benchPt₁ : benchPt₀ ≠ benchPt₁ := fun h ↦ by
   have h0 := congr_fun h 0; norm_num [benchPt₀, benchPt₁] at h0
 

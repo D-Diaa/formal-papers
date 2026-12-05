@@ -56,18 +56,27 @@ local instance (priority := high) instHasExtSmallEtaleModEdge (X : Scheme.{u}) (
   IsGrothendieckAbelian.hasExt.{u} _
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtAb (S : Scheme.{u}) := Sheaf S.smallEtaleTopology Ab.{u}
+
 private abbrev ModC (Λ : Type u) [CommRing Λ] := ModuleCat.{u} Λ
+
 private abbrev EtMod (S : Scheme.{u}) (Λ : Type u) [CommRing Λ] :=
   Sheaf S.smallEtaleTopology (ModC Λ)
+
 private abbrev pbMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ] :=
   f.smallEtalePullback (ModC Λ)
+
 private abbrev pfMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ] :=
   f.smallEtalePushforward (ModC Λ)
+
 private abbrev adjMod {X Y : Scheme.{u}} (f : X ⟶ Y) (Λ : Type u) [CommRing Λ] :=
   f.smallEtaleAdjunction (ModC Λ)
+
 private abbrev pbAb {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback Ab.{u}
+
 private abbrev pfAb {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePushforward Ab.{u}
+
 private abbrev adjAb {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleAdjunction Ab.{u}
 
 /-! ### Section 0: Full Faithfulness, Degree-`2` Edge Map, and Diagonal Interchange -/

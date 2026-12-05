@@ -92,17 +92,23 @@ private lemma sizeBranches_eq (bs : List (Label × PriorityType Label RecVar)) :
 
 @[simp] lemma size_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).size = 1 + A.size + B.size := by rw [size]
+
 @[simp] lemma size_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).size = 1 + A.size + B.size := by rw [size]
+
 @[simp] lemma size_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).size = 1 + bs.foldr (fun p acc ↦ p.2.size + acc) 0 := by
   rw [size, sizeBranches_eq]
+
 @[simp] lemma size_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).size = 1 + bs.foldr (fun p acc ↦ p.2.size + acc) 0 := by
   rw [size, sizeBranches_eq]
+
 @[simp] lemma size_unit : (unit : PriorityType Label RecVar).size = 1 := by rw [size]
+
 @[simp] lemma size_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).size = 1 + B.size := by rw [size]
+
 @[simp] lemma size_var (X : RecVar) : (var X : PriorityType Label RecVar).size = 1 := by
   rw [size]
 
@@ -225,15 +231,21 @@ private lemma frvBranches_eq (bs : List (Label × PriorityType Label RecVar)) :
 
 @[simp] lemma frv_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).frv = A.frv ∪ B.frv := by rw [frv]
+
 @[simp] lemma frv_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).frv = A.frv ∪ B.frv := by rw [frv]
+
 @[simp] lemma frv_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).frv = bs.foldr (fun p acc ↦ p.2.frv ∪ acc) ∅ := by rw [frv, frvBranches_eq]
+
 @[simp] lemma frv_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).frv = bs.foldr (fun p acc ↦ p.2.frv ∪ acc) ∅ := by rw [frv, frvBranches_eq]
+
 @[simp] lemma frv_unit : (unit : PriorityType Label RecVar).frv = ∅ := by rw [frv]
+
 @[simp] lemma frv_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).frv = B.frv.erase X := by rw [frv]
+
 @[simp] lemma frv_var (X : RecVar) : (var X : PriorityType Label RecVar).frv = {X} := by rw [frv]
 
 /-- Definitional unfolding of `PriorityType.frv`. -/
@@ -260,16 +272,22 @@ def unguardedVars : PriorityType Label RecVar → Finset RecVar
 
 @[simp] lemma unguardedVars_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).unguardedVars = ∅ := by rw [unguardedVars]
+
 @[simp] lemma unguardedVars_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).unguardedVars = ∅ := by rw [unguardedVars]
+
 @[simp] lemma unguardedVars_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).unguardedVars = ∅ := by rw [unguardedVars]
+
 @[simp] lemma unguardedVars_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).unguardedVars = ∅ := by rw [unguardedVars]
+
 @[simp] lemma unguardedVars_unit : (unit : PriorityType Label RecVar).unguardedVars = ∅ := by
   rw [unguardedVars]
+
 @[simp] lemma unguardedVars_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).unguardedVars = B.unguardedVars.erase X := by rw [unguardedVars]
+
 @[simp] lemma unguardedVars_var (X : RecVar) :
     (var X : PriorityType Label RecVar).unguardedVars = {X} := by rw [unguardedVars]
 
@@ -308,18 +326,24 @@ private lemma nonTailVarsBranches_eq (bs : List (Label × PriorityType Label Rec
 
 @[simp] lemma nonTailVars_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).nonTailVars = A.frv ∪ B.nonTailVars := by rw [nonTailVars]
+
 @[simp] lemma nonTailVars_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).nonTailVars = A.frv ∪ B.nonTailVars := by rw [nonTailVars]
+
 @[simp] lemma nonTailVars_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).nonTailVars = bs.foldr (fun p acc ↦ p.2.nonTailVars ∪ acc) ∅ := by
   rw [nonTailVars, nonTailVarsBranches_eq]
+
 @[simp] lemma nonTailVars_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).nonTailVars = bs.foldr (fun p acc ↦ p.2.nonTailVars ∪ acc) ∅ := by
   rw [nonTailVars, nonTailVarsBranches_eq]
+
 @[simp] lemma nonTailVars_unit : (unit : PriorityType Label RecVar).nonTailVars = ∅ := by
   rw [nonTailVars]
+
 @[simp] lemma nonTailVars_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).nonTailVars = B.nonTailVars.erase X := by rw [nonTailVars]
+
 @[simp] lemma nonTailVars_var (X : RecVar) :
     (var X : PriorityType Label RecVar).nonTailVars = ∅ := by rw [nonTailVars]
 
@@ -359,19 +383,25 @@ private lemma isContractiveBranches_iff (bs : List (Label × PriorityType Label 
 
 @[simp] lemma isContractive_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).IsContractive ↔ A.IsContractive ∧ B.IsContractive := by rw [IsContractive]
+
 @[simp] lemma isContractive_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).IsContractive ↔ A.IsContractive ∧ B.IsContractive := by rw [IsContractive]
+
 @[simp] lemma isContractive_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).IsContractive ↔ ∀ p ∈ bs, p.2.IsContractive := by
   rw [IsContractive, isContractiveBranches_iff]
+
 @[simp] lemma isContractive_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).IsContractive ↔ ∀ p ∈ bs, p.2.IsContractive := by
   rw [IsContractive, isContractiveBranches_iff]
+
 @[simp] lemma isContractive_unit : (unit : PriorityType Label RecVar).IsContractive := by
   rw [IsContractive]; trivial
+
 @[simp] lemma isContractive_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).IsContractive ↔ X ∉ B.unguardedVars ∧ X ∉ B.nonTailVars ∧ B.IsContractive := by
   rw [IsContractive]
+
 @[simp] lemma isContractive_var (X : RecVar) :
     (var X : PriorityType Label RecVar).IsContractive := by rw [IsContractive]; trivial
 
@@ -413,15 +443,21 @@ private lemma dualBranches_eq (bs : List (Label × PriorityType Label RecVar)) :
 
 @[simp] lemma dual_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).dual = parr o A.dual B.dual := by rw [dual]
+
 @[simp] lemma dual_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).dual = tensor o A.dual B.dual := by rw [dual]
+
 @[simp] lemma dual_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).dual = branch o (bs.map (Prod.map id dual)) := by rw [dual, dualBranches_eq]
+
 @[simp] lemma dual_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).dual = select o (bs.map (Prod.map id dual)) := by rw [dual, dualBranches_eq]
+
 @[simp] lemma dual_unit : (unit : PriorityType Label RecVar).dual = unit := by rw [dual]
+
 @[simp] lemma dual_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).dual = mu X B.dual := by rw [dual]
+
 @[simp] lemma dual_var (X : RecVar) : (var X : PriorityType Label RecVar).dual = var X := by
   rw [dual]
 
@@ -482,15 +518,21 @@ def pr : PriorityType Label RecVar → ℕ∞
 
 @[simp] lemma pr_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).pr = (o : ℕ∞) := by rw [pr]
+
 @[simp] lemma pr_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).pr = (o : ℕ∞) := by rw [pr]
+
 @[simp] lemma pr_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).pr = (o : ℕ∞) := by rw [pr]
+
 @[simp] lemma pr_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).pr = (o : ℕ∞) := by rw [pr]
+
 @[simp] lemma pr_unit : (unit : PriorityType Label RecVar).pr = ⊤ := by rw [pr]
+
 @[simp] lemma pr_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).pr = B.pr := by rw [pr]
+
 @[simp] lemma pr_var (X : RecVar) : (var X : PriorityType Label RecVar).pr = ⊤ := by rw [pr]
 
 /-- Definitional unfolding of `PriorityType.pr`. -/
@@ -535,17 +577,23 @@ private lemma liftBranches_eq (t : ℕ) (bs : List (Label × PriorityType Label 
 
 @[simp] lemma lift_tensor (t o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).lift t = tensor (o + t) (A.lift t) (B.lift t) := by rw [lift]
+
 @[simp] lemma lift_parr (t o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).lift t = parr (o + t) (A.lift t) (B.lift t) := by rw [lift]
+
 @[simp] lemma lift_select (t o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).lift t = select (o + t) (bs.map (Prod.map id (lift t))) := by
   rw [lift, liftBranches_eq]
+
 @[simp] lemma lift_branch (t o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).lift t = branch (o + t) (bs.map (Prod.map id (lift t))) := by
   rw [lift, liftBranches_eq]
+
 @[simp] lemma lift_unit (t : ℕ) : (unit : PriorityType Label RecVar).lift t = unit := by rw [lift]
+
 @[simp] lemma lift_mu (t : ℕ) (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).lift t = mu X (B.lift t) := by rw [lift]
+
 @[simp] lemma lift_var (t : ℕ) (X : RecVar) :
     (var X : PriorityType Label RecVar).lift t = var X := by rw [lift]
 
@@ -638,18 +686,24 @@ private lemma topPriorityBranches_eq (bs : List (Label × PriorityType Label Rec
 
 @[simp] lemma topPriority_tensor (o : ℕ) (A B : PriorityType Label RecVar) :
     (tensor o A B).topPriority = max o (max A.topPriority B.topPriority) := by rw [topPriority]
+
 @[simp] lemma topPriority_parr (o : ℕ) (A B : PriorityType Label RecVar) :
     (parr o A B).topPriority = max o (max A.topPriority B.topPriority) := by rw [topPriority]
+
 @[simp] lemma topPriority_select (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).topPriority = max o (bs.foldr (fun p acc ↦ max p.2.topPriority acc) 0) := by
   rw [topPriority, topPriorityBranches_eq]
+
 @[simp] lemma topPriority_branch (o : ℕ) (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).topPriority = max o (bs.foldr (fun p acc ↦ max p.2.topPriority acc) 0) := by
   rw [topPriority, topPriorityBranches_eq]
+
 @[simp] lemma topPriority_unit : (unit : PriorityType Label RecVar).topPriority = 0 := by
   rw [topPriority]
+
 @[simp] lemma topPriority_mu (X : RecVar) (B : PriorityType Label RecVar) :
     (mu X B).topPriority = B.topPriority := by rw [topPriority]
+
 @[simp] lemma topPriority_var (X : RecVar) :
     (var X : PriorityType Label RecVar).topPriority = 0 := by rw [topPriority]
 
@@ -706,21 +760,27 @@ private lemma permBranches_eq [DecidableEq RecVar] (π : Equiv.Perm RecVar)
 @[simp] lemma perm_tensor [DecidableEq RecVar] (π : Equiv.Perm RecVar) (o : ℕ)
     (A B : PriorityType Label RecVar) :
     (tensor o A B).perm π = tensor o (A.perm π) (B.perm π) := by rw [perm]
+
 @[simp] lemma perm_parr [DecidableEq RecVar] (π : Equiv.Perm RecVar) (o : ℕ)
     (A B : PriorityType Label RecVar) :
     (parr o A B).perm π = parr o (A.perm π) (B.perm π) := by rw [perm]
+
 @[simp] lemma perm_select [DecidableEq RecVar] (π : Equiv.Perm RecVar) (o : ℕ)
     (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).perm π = select o (bs.map (Prod.map id (perm π))) := by
   rw [perm, permBranches_eq]
+
 @[simp] lemma perm_branch [DecidableEq RecVar] (π : Equiv.Perm RecVar) (o : ℕ)
     (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).perm π = branch o (bs.map (Prod.map id (perm π))) := by
   rw [perm, permBranches_eq]
+
 @[simp] lemma perm_unit [DecidableEq RecVar] (π : Equiv.Perm RecVar) :
     (unit : PriorityType Label RecVar).perm π = unit := by rw [perm]
+
 @[simp] lemma perm_mu [DecidableEq RecVar] (π : Equiv.Perm RecVar) (X : RecVar)
     (B : PriorityType Label RecVar) : (mu X B).perm π = mu (π X) (B.perm π) := by rw [perm]
+
 @[simp] lemma perm_var [DecidableEq RecVar] (π : Equiv.Perm RecVar) (X : RecVar) :
     (var X : PriorityType Label RecVar).perm π = var (π X) := by rw [perm]
 
@@ -853,26 +913,34 @@ private lemma attach_map_snd_subst (X : RecVar) (B : PriorityType Label RecVar)
 
 @[simp] lemma subst_unit (X : RecVar) (B : PriorityType Label RecVar) :
     (unit : PriorityType Label RecVar).subst X B = unit := by rw [subst]
+
 @[simp] lemma subst_var_self (X : RecVar) (B : PriorityType Label RecVar) :
     (var X : PriorityType Label RecVar).subst X B = B := by rw [subst]; simp
+
 @[simp] lemma subst_var_ne {X Y : RecVar} (h : Y ≠ X) (B : PriorityType Label RecVar) :
     (var Y : PriorityType Label RecVar).subst X B = var Y := by rw [subst]; simp [h]
+
 @[simp] lemma subst_tensor (X : RecVar) (B : PriorityType Label RecVar) (o : ℕ)
     (A₁ A₂ : PriorityType Label RecVar) :
     (tensor o A₁ A₂).subst X B = tensor o (A₁.subst X B) (A₂.subst X B) := by rw [subst]
+
 @[simp] lemma subst_parr (X : RecVar) (B : PriorityType Label RecVar) (o : ℕ)
     (A₁ A₂ : PriorityType Label RecVar) :
     (parr o A₁ A₂).subst X B = parr o (A₁.subst X B) (A₂.subst X B) := by rw [subst]
+
 @[simp] lemma subst_select (X : RecVar) (B : PriorityType Label RecVar) (o : ℕ)
     (bs : List (Label × PriorityType Label RecVar)) :
     (select o bs).subst X B = select o (bs.map (Prod.map id fun C ↦ C.subst X B)) := by
   rw [subst, attach_map_snd_subst]
+
 @[simp] lemma subst_branch (X : RecVar) (B : PriorityType Label RecVar) (o : ℕ)
     (bs : List (Label × PriorityType Label RecVar)) :
     (branch o bs).subst X B = branch o (bs.map (Prod.map id fun C ↦ C.subst X B)) := by
   rw [subst, attach_map_snd_subst]
+
 @[simp] lemma subst_mu_self (X : RecVar) (B C : PriorityType Label RecVar) :
     (mu X C).subst X B = mu X C := by rw [subst]; simp
+
 @[simp] lemma subst_mu_of_ne_notMem {X Y : RecVar} (hYX : Y ≠ X) {B C : PriorityType Label RecVar}
     (hmem : Y ∉ B.frv) : (mu Y C).subst X B = mu Y (C.subst X B) := by
   rw [subst]; simp [hYX, hmem]
@@ -1101,20 +1169,26 @@ theorem dualEnv_def (Γ : LinCtx Name Label RecVar) :
 
 @[simp] theorem keys_dualEnv (Γ : LinCtx Name Label RecVar) :
     (dualEnv Γ).keys = Γ.keys := by rw [dualEnv_def, keys_mapLinCtx]
+
 @[simp] theorem lookup_dualEnv [DecidableEq Name] (Γ : LinCtx Name Label RecVar) (x : Name) :
     (dualEnv Γ).lookup x = (Γ.lookup x).map PriorityType.dual := by
   rw [dualEnv_def, lookup_mapLinCtx]
+
 @[simp] theorem dualEnv_empty :
     dualEnv (∅ : LinCtx Name Label RecVar) = ∅ := by rw [dualEnv_def, mapLinCtx_empty]
+
 @[simp] theorem dualEnv_singleton (x : Name) (A : PriorityType Label RecVar) :
     dualEnv (Finmap.singleton x A) = Finmap.singleton x A.dual := by
   rw [dualEnv_def, mapLinCtx_singleton]
+
 @[simp] theorem dualEnv_insert [DecidableEq Name] (x : Name) (A : PriorityType Label RecVar)
     (Γ : LinCtx Name Label RecVar) : dualEnv (Γ.insert x A) = (dualEnv Γ).insert x A.dual := by
   rw [dualEnv_def, mapLinCtx_insert, dualEnv_def]
+
 @[simp] theorem dualEnv_union [DecidableEq Name] (Γ₁ Γ₂ : LinCtx Name Label RecVar) :
     dualEnv (Γ₁ ∪ Γ₂) = dualEnv Γ₁ ∪ dualEnv Γ₂ := by
   simp only [dualEnv_def, mapLinCtx_union]
+
 @[simp] theorem dualEnv_dualEnv (Γ : LinCtx Name Label RecVar) :
     dualEnv (dualEnv Γ) = Γ := by
   classical
@@ -1130,21 +1204,27 @@ theorem liftEnv_def (t : ℕ) (Γ : LinCtx Name Label RecVar) :
 
 @[simp] theorem keys_liftEnv (t : ℕ) (Γ : LinCtx Name Label RecVar) :
     (liftEnv t Γ).keys = Γ.keys := by rw [liftEnv_def, keys_mapLinCtx]
+
 @[simp] theorem lookup_liftEnv [DecidableEq Name] (t : ℕ) (Γ : LinCtx Name Label RecVar)
     (x : Name) : (liftEnv t Γ).lookup x = (Γ.lookup x).map (PriorityType.lift t) := by
   rw [liftEnv_def, lookup_mapLinCtx]
+
 @[simp] theorem liftEnv_empty (t : ℕ) :
     liftEnv t (∅ : LinCtx Name Label RecVar) = ∅ := by rw [liftEnv_def, mapLinCtx_empty]
+
 @[simp] theorem liftEnv_singleton (t : ℕ) (x : Name) (A : PriorityType Label RecVar) :
     liftEnv t (Finmap.singleton x A) = Finmap.singleton x (A.lift t) := by
   rw [liftEnv_def, mapLinCtx_singleton]
+
 @[simp] theorem liftEnv_insert [DecidableEq Name] (t : ℕ) (x : Name)
     (A : PriorityType Label RecVar) (Γ : LinCtx Name Label RecVar) :
     liftEnv t (Γ.insert x A) = (liftEnv t Γ).insert x (A.lift t) := by
   rw [liftEnv_def, mapLinCtx_insert, liftEnv_def]
+
 @[simp] theorem liftEnv_union [DecidableEq Name] (t : ℕ) (Γ₁ Γ₂ : LinCtx Name Label RecVar) :
     liftEnv t (Γ₁ ∪ Γ₂) = liftEnv t Γ₁ ∪ liftEnv t Γ₂ := by
   simp only [liftEnv_def, mapLinCtx_union]
+
 @[simp] theorem liftEnv_zero (Γ : LinCtx Name Label RecVar) :
     liftEnv 0 Γ = Γ := by
   classical

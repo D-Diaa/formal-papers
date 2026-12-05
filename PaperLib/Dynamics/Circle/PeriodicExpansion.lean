@@ -326,6 +326,7 @@ $a : \mathbb{Z}/q\mathbb{Z} \to \mathrm{Fin}\, d$. -/
 /-- Definitional equality for `periodicTuple`. -/
 lemma periodicTuple_def (d q : ℕ) (a : ZMod q → Fin d) :
     periodicTuple d q a = (periodicTupleReal d q a : UnitAddCircle) := rfl
+
 private lemma sum_digits_lt_pow (d q : ℕ) (f : ℕ → ℕ) (hf : ∀ i < q, f i < d) :
     ∑ i ∈ Finset.range q, f i * d ^ (q - 1 - i) < d ^ q := by
   induction q generalizing f with

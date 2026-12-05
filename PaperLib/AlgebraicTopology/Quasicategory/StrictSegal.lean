@@ -38,23 +38,28 @@ def spineSubcomplex (n : ℕ) : (Δ[n] : SSet.{u}).Subcomplex :=
   match n with
   | 0 => ⊤
   | m + 1 => ⨆ i : Fin (m + 1), Subcomplex.range (stdSimplex.map (mkOfSucc i))
+
 /-- Definitional unfolding of `SSet.stdSimplex.spineSubcomplex`. -/
 theorem spineSubcomplex_def (n : ℕ) :
     spineSubcomplex.{u} n = match n with
       | 0 => ⊤
       | m + 1 => ⨆ i : Fin (m + 1), Subcomplex.range (stdSimplex.map (mkOfSucc i)) := rfl
+
 /-- The `0`-th spine subcomplex is `⊤` (`Δ[0]`). -/
 @[simp, grind =] theorem spineSubcomplex_zero : spineSubcomplex.{u} 0 = ⊤ := rfl
+
 /-- For `n = m + 1 ≥ 1`, `spineSubcomplex (m + 1)` is the union of the principal-edge ranges. -/
 theorem spineSubcomplex_succ (m : ℕ) :
     spineSubcomplex.{u} (m + 1) =
       ⨆ i : Fin (m + 1), Subcomplex.range (stdSimplex.map (mkOfSucc i)) := rfl
+
 /-- The `1`-st spine subcomplex is `⊤` (`Δ[1]`). -/
 @[simp, grind =]
 theorem spineSubcomplex_one : spineSubcomplex.{u} 1 = ⊤ := by
   rw [spineSubcomplex_succ, top_le_iff.mp (le_trans _ (le_iSup _ (0 : Fin 1)))]
   have hmk : mkOfSucc (0 : Fin 1) = 𝟙 ⦋1⦌ := by ext j; fin_cases j <;> rfl
   rw [hmk, CategoryTheory.Functor.map_id, Subcomplex.range_eq_top]
+
 /-- The `2`-nd spine subcomplex coincides with the inner `2`-horn `Λ[2, 1]`. -/
 @[simp, grind =]
 theorem spineSubcomplex_two : spineSubcomplex.{u} 2 = Λ[2, 1] := by
@@ -70,23 +75,28 @@ theorem spineSubcomplex_two : spineSubcomplex.{u} 2 = Λ[2, 1] := by
     · dsimp; rw [← range_δ, show stdSimplex.δ (2 : Fin 3) = stdSimplex.map (SimplexCategory.δ 2)
         from rfl, ← mkOfSucc_zero_eq_δ]
       exact le_iSup (fun i : Fin 2 ↦ Subcomplex.range (stdSimplex.map (mkOfSucc i))) 0
+
 /-- Every principal edge `stdSimplex.map (mkOfSucc i)` factors through `spineSubcomplex (m + 1)`. -/
 theorem range_map_mkOfSucc_le_spineSubcomplex {m : ℕ} (i : Fin (m + 1)) :
     Subcomplex.range (stdSimplex.{u}.map (mkOfSucc i)) ≤ spineSubcomplex.{u} (m + 1) :=
   le_iSup (fun j : Fin (m + 1) ↦ Subcomplex.range (stdSimplex.{u}.map (mkOfSucc j))) i
+
 /-- The `i`-th principal edge morphism `Δ[1] ⟶ spineSubcomplex (m + 1)`. -/
 @[expose]
 def spineEdge {m : ℕ} (i : Fin (m + 1)) : Δ[1] ⟶ (spineSubcomplex.{u} (m + 1) : SSet.{u}) :=
   Subcomplex.lift (stdSimplex.{u}.map (mkOfSucc i)) (range_map_mkOfSucc_le_spineSubcomplex i)
+
 /-- Propositional unfolding of `SSet.stdSimplex.spineEdge`. -/
 theorem spineEdge_def {m : ℕ} (i : Fin (m + 1)) : spineEdge.{u} i =
     Subcomplex.lift (stdSimplex.{u}.map (mkOfSucc i)) (range_map_mkOfSucc_le_spineSubcomplex i) :=
   rfl
+
 /-- Composing `spineEdge i` with the spine inclusion recovers the `i`-th principal edge of
 `Δ[m + 1]`. -/
 @[reassoc (attr := simp)]
 theorem spineEdge_ι {m : ℕ} (i : Fin (m + 1)) :
     spineEdge.{u} i ≫ (spineSubcomplex.{u} (m + 1)).ι = stdSimplex.{u}.map (mkOfSucc i) := rfl
+
 /-- Every `0`-simplex of `Δ[n]` belongs to `spineSubcomplex n`. -/
 @[simp, grind =]
 theorem spineSubcomplex_obj_zero (n : ℕ) :
@@ -99,29 +109,36 @@ theorem spineSubcomplex_obj_zero (n : ℕ) :
     · exact ⟨i, stdSimplex.obj₀Equiv.symm 0, stdSimplex.obj₀Equiv.injective (Fin.ext rfl)⟩
     · exact ⟨Fin.last m, stdSimplex.obj₀Equiv.symm 1,
         stdSimplex.obj₀Equiv.injective (Fin.ext (congrArg Fin.val (Fin.succ_last m)))⟩
+
 /-- The `i`-th vertex of `spineSubcomplex n` as a `0`-simplex. -/
 @[expose]
 def spineVertex (n : ℕ) (i : Fin (n + 1)) : (spineSubcomplex.{u} n : SSet.{u}) _⦋0⦌ :=
   ⟨stdSimplex.obj₀Equiv.symm i, by rw [spineSubcomplex_obj_zero]; trivial⟩
+
 /-- Propositional unfolding of `SSet.stdSimplex.spineVertex`. -/
 theorem spineVertex_def (n : ℕ) (i : Fin (n + 1)) : spineVertex.{u} n i =
     ⟨stdSimplex.obj₀Equiv.symm i, by rw [spineSubcomplex_obj_zero]; trivial⟩ := rfl
+
 /-- Underlying `0`-simplex in `Δ[n]` of `spineVertex n i`. -/
 @[simp, grind =]
 theorem spineVertex_coe (n : ℕ) (i : Fin (n + 1)) :
     (spineVertex.{u} n i).1 = stdSimplex.obj₀Equiv.symm i := rfl
+
 /-- The `i`-th principal edge of `spineSubcomplex (m + 1)` as a `1`-simplex. -/
 @[expose]
 def spineArrow {m : ℕ} (i : Fin (m + 1)) : (spineSubcomplex.{u} (m + 1) : SSet.{u}) _⦋1⦌ :=
   SSet.yonedaEquiv (spineEdge i)
+
 /-- Propositional unfolding of `SSet.stdSimplex.spineArrow`. -/
 theorem spineArrow_def {m : ℕ} (i : Fin (m + 1)) :
     spineArrow.{u} i = SSet.yonedaEquiv (spineEdge i) := rfl
+
 /-- Underlying `1`-simplex in `Δ[m + 1]` of `spineArrow i`. -/
 @[simp, grind =]
 theorem spineArrow_coe {m : ℕ} (i : Fin (m + 1)) :
     (spineArrow.{u} i).1 = SSet.yonedaEquiv (stdSimplex.{u}.map (mkOfSucc i)) := by
   rw [spineArrow, Subcomplex.yonedaEquiv_coe, spineEdge_ι]
+
 /-- The tautological simplicial path of length `n` in `spineSubcomplex n`. -/
 @[expose]
 def spineId' (n : ℕ) : (spineSubcomplex.{u} n : SSet.{u}).Path n :=
@@ -143,10 +160,12 @@ def spineId' (n : ℕ) : (spineSubcomplex.{u} n : SSet.{u}).Path n :=
           show stdSimplex.δ (0 : Fin 2) = stdSimplex.map (SimplexCategory.δ 0) from rfl,
           ← stdSimplex.map_comp, δ_zero_mkOfSucc]
         exact obj₀Equiv.injective (Fin.ext rfl) }
+
 /-- The `i`-th vertex of the tautological spine path `spineId' n` is `spineVertex n i`. -/
 @[simp, grind =]
 theorem spineId'_vertex (n : ℕ) (i : Fin (n + 1)) :
     (spineId'.{u} n).vertex i = spineVertex n i := by cases n <;> rfl
+
 /-- The `i`-th arrow of the tautological spine path `spineId' (m + 1)` is `spineArrow i`. -/
 @[simp, grind =]
 theorem spineId'_arrow {m : ℕ} (i : Fin (m + 1)) :
@@ -157,11 +176,13 @@ private theorem facePairIso_hom_ι {m : ℕ} (i : Fin (m + 1)) :
     (facePairIso.{u} i.castSucc i.succ i.castSucc_lt_succ).hom ≫
       (face {i.castSucc, i.succ}).ι = stdSimplex.{u}.map (mkOfSucc i) := by
   apply SSet.yonedaEquiv.injective; ext a; rw [SSet.yonedaEquiv_comp]; fin_cases a <;> rfl
+
 private theorem range_map_mkOfSucc_eq_face {m : ℕ} (i : Fin (m + 1)) :
     Subcomplex.range (stdSimplex.{u}.map (mkOfSucc i)) = face.{u} {i.castSucc, i.succ} := by
   rw [← facePairIso_hom_ι.{u} i, Subcomplex.range_comp,
     Subcomplex.range_eq_top (facePairIso _ _ _).hom, Subcomplex.image_top]
   exact Subfunctor.range_ι _
+
 private theorem spineSubcomplex_multicoequalizerDiagram (m : ℕ) :
     Subcomplex.MulticoequalizerDiagram (spineSubcomplex.{u} (m + 1)) (ι := Fin (m + 1))
       (fun i ↦ face.{u} {i.castSucc, i.succ})
@@ -169,9 +190,11 @@ private theorem spineSubcomplex_multicoequalizerDiagram (m : ℕ) :
   iSup_eq := by
     rw [spineSubcomplex_succ]; exact iSup_congr fun i ↦ (range_map_mkOfSucc_eq_face i).symm
   eq_inf i j := (face_inter_face _ _).symm
+
 private theorem topIso_inv_app_zero_id :
     (Subcomplex.topIso (Δ[0] : SSet.{u})).inv.app (op ⦋0⦌) (SSet.yonedaEquiv (𝟙 Δ[0])) =
       spineVertex.{u} 0 0 := Subtype.ext (stdSimplex.obj₀Equiv.injective (Fin.ext (by simp)))
+
 private theorem facePairIso_hom_homOfLE_eq_spineEdge {m : ℕ} (i : Fin (m + 1)) :
     (facePairIso.{u} i.castSucc i.succ i.castSucc_lt_succ).hom ≫
       Subcomplex.homOfLE (by
@@ -215,6 +238,7 @@ private theorem homOfLE_facePairIso_inv_eq {m : ℕ} {S : Finset (Fin (m + 2))} 
     apply (cancel_epi (faceSingletonIso.{u} v).hom).mp; rw [Iso.hom_inv_id_assoc]
     apply SSet.yonedaEquiv.injective; ext z; fin_cases z; exact congrArg Fin.val hd
   rw [hsing, Subcomplex.homOfLE_ι]
+
 private noncomputable def spineMulticofork {X : SSet.{u}} {m : ℕ} (p : X.Path (m + 1)) :
     Multicofork ((spineSubcomplex_multicoequalizerDiagram.{u} m).multispanIndex.toLinearOrder.map
       Subcomplex.toSSetFunctor) :=
@@ -246,12 +270,14 @@ private noncomputable def spineMulticofork {X : SSet.{u}} {m : ℕ} (p : X.Path 
         homOfLE_facePairIso_inv_eq j i.succ 1 hvij.symm hle₂ hle_eq]
       simp only [Category.assoc, stdSimplex.δ_comp_yonedaEquiv_symm]
       rw [(p.arrow_tgt i).trans (hvij ▸ (p.arrow_src j).symm)]
+
 private noncomputable def spineDescOfPath {X : SSet.{u}} {n : ℕ} (p : X.Path n) :
     (spineSubcomplex.{u} n : SSet.{u}) ⟶ X :=
   match n, p with
   | 0, p => (Subcomplex.topIso Δ[0]).hom ≫ SSet.yonedaEquiv.symm (p.vertex 0)
   | m + 1, p =>
     (spineSubcomplex_multicoequalizerDiagram.{u} m).isColimit'.desc (spineMulticofork p)
+
 private theorem spineEdge_spineDescOfPath {X : SSet.{u}} {m : ℕ}
     (p : X.Path (m + 1)) (i : Fin (m + 1)) :
     spineEdge i ≫ spineDescOfPath p = SSet.yonedaEquiv.symm (p.arrow i) := by
@@ -260,6 +286,7 @@ private theorem spineEdge_spineDescOfPath {X : SSet.{u}} {m : ℕ}
   rw [← facePairIso_hom_homOfLE_eq_spineEdge i, Category.assoc]
   exact (congrArg ((facePairIso i.castSucc i.succ i.castSucc_lt_succ).hom ≫ ·) hfac).trans
     (Iso.hom_inv_id_assoc _ _)
+
 private theorem topIso_hom_yonedaEquiv_symm_app_zero {X : SSet.{u}} (v : X _⦋0⦌) :
     ((Subcomplex.topIso Δ[0]).hom ≫ SSet.yonedaEquiv.symm v).app (op ⦋0⦌) (spineVertex 0 0) =
       v := by
@@ -276,6 +303,7 @@ private theorem spineId'_map_spineDescOfPath {X : SSet.{u}} {n : ℕ} (p : X.Pat
   · refine Truncated.Path.ext' fun i ↦ ?_
     change (spineDescOfPath p).app (op ⦋1⦌) (SSet.yonedaEquiv (spineEdge i)) = p.arrow i
     rw [← SSet.yonedaEquiv_comp, spineEdge_spineDescOfPath, Equiv.apply_symm_apply]
+
 /-- Natural bijection between morphisms `(spineSubcomplex n : SSet.{u}) ⟶ X` and simplicial paths
 of length `n` in `X`. -/
 noncomputable def spineSubcomplexHomEquiv (n : ℕ) (X : SSet.{u}) :
@@ -284,10 +312,12 @@ noncomputable def spineSubcomplexHomEquiv (n : ℕ) (X : SSet.{u}) :
   invFun := spineDescOfPath
   left_inv _ := spineSubcomplex_hom_ext (spineId'_map_spineDescOfPath _)
   right_inv := spineId'_map_spineDescOfPath
+
 /-- Propositional unfolding of `SSet.stdSimplex.spineSubcomplexHomEquiv`. -/
 theorem spineSubcomplexHomEquiv_def (n : ℕ) (X : SSet.{u})
     (f : (spineSubcomplex.{u} n : SSet.{u}) ⟶ X) :
     spineSubcomplexHomEquiv n X f = (spineId' n).map f := by rfl
+
 /-- The `i`-th vertex of `spineSubcomplexHomEquiv n X f` is the image of `spineVertex n i` under
 `f`. -/
 @[simp, grind =]
@@ -295,6 +325,7 @@ theorem spineSubcomplexHomEquiv_apply_vertex {n : ℕ} {X : SSet.{u}}
     (f : (spineSubcomplex.{u} n : SSet.{u}) ⟶ X) (i : Fin (n + 1)) :
     (spineSubcomplexHomEquiv n X f).vertex i = f.app (op ⦋0⦌) (spineVertex n i) := by
   cases n <;> rfl
+
 /-- The `i`-th arrow of `spineSubcomplexHomEquiv (m + 1) X f` is `SSet.yonedaEquiv` of
 `spineEdge i ≫ f`. -/
 @[simp, grind =]
@@ -303,6 +334,7 @@ theorem spineSubcomplexHomEquiv_apply_arrow {m : ℕ} {X : SSet.{u}}
     (spineSubcomplexHomEquiv (m + 1) X f).arrow i = SSet.yonedaEquiv (spineEdge i ≫ f) := by
   change f.app (op ⦋1⦌) (spineArrow i) = SSet.yonedaEquiv (spineEdge i ≫ f)
   rw [SSet.yonedaEquiv_comp]; rfl
+
 /-- Restricting `(spineSubcomplexHomEquiv (m + 1) X).symm p` along `spineEdge i` recovers the
 `i`-th arrow of `p`. -/
 @[reassoc (attr := simp)]
@@ -310,12 +342,14 @@ theorem spineEdge_spineSubcomplexHomEquiv_symm {m : ℕ} {X : SSet.{u}}
     (p : X.Path (m + 1)) (i : Fin (m + 1)) :
     spineEdge i ≫ (spineSubcomplexHomEquiv (m + 1) X).symm p = SSet.yonedaEquiv.symm (p.arrow i) :=
   spineEdge_spineDescOfPath p i
+
 /-- Naturality of `spineSubcomplexHomEquiv` with respect to postcomposition `φ : X ⟶ Y`. -/
 @[simp]
 theorem spineSubcomplexHomEquiv_comp {n : ℕ} {X Y : SSet.{u}}
     (f : (spineSubcomplex.{u} n : SSet.{u}) ⟶ X) (φ : X ⟶ Y) :
     spineSubcomplexHomEquiv n Y (f ≫ φ) = (spineSubcomplexHomEquiv n X f).map φ := by
   ext i; exacts [rfl, by obtain _ | m := n; exacts [Fin.elim0 i, rfl]]
+
 /-- Under `yonedaEquiv` and `spineSubcomplexHomEquiv`, `X.spine n : X _⦋n⦌ → X.Path n` corresponds
 to precomposition with `(spineSubcomplex n).ι : sp[n] ⟶ Δ[n]`. -/
 theorem spine_yonedaEquiv_eq_spineSubcomplexHomEquiv {n : ℕ} {X : SSet.{u}} (g : Δ[n] ⟶ X) :
@@ -339,10 +373,13 @@ theorem spine_yonedaEquiv_eq_spineSubcomplexHomEquiv {n : ℕ} {X : SSet.{u}} (g
 section SpinePairingHelpers
 private abbrev spineStepFacet (m : ℕ) : (Δ[m + 2] : SSet.{u}).Subcomplex :=
   face {(Fin.last (m + 2))}ᶜ
+
 private abbrev spineStepFinalEdge (m : ℕ) : (Δ[m + 2] : SSet.{u}).Subcomplex :=
   face {(Fin.last (m + 1)).castSucc, Fin.last (m + 2)}
+
 private abbrev spineStepUnion (m : ℕ) : (Δ[m + 2] : SSet.{u}).Subcomplex :=
   spineStepFacet m ⊔ spineStepFinalEdge m
+
 private structure SpineStepIndex (m : ℕ) where
   verts : Finset (Fin (m + 3))
   pivot_notMem : (Fin.last (m + 1)).castSucc ∉ verts
@@ -353,30 +390,41 @@ namespace SpineStepIndex
 variable {m : ℕ}
 @[ext] private theorem ext {s t : SpineStepIndex m} (h : s.verts = t.verts) : s = t := by
   cases s; cases t; simp_all
+
 private def verts₁ (s : SpineStepIndex m) : Finset (Fin (m + 3)) :=
   insert (Fin.last (m + 1)).castSucc s.verts
+
 private theorem two_le_card (s : SpineStepIndex m) : 2 ≤ s.verts.card := by
   obtain ⟨a, ha, halt⟩ := s.exists_lt_pivot
   exact Finset.one_lt_card.mpr
     ⟨a, ha, Fin.last (m + 2), s.last_mem, (halt.trans (Fin.castSucc_lt_last _)).ne⟩
+
 private def dim (s : SpineStepIndex m) : ℕ := s.verts.card - 1
+
 private theorem card_verts (s : SpineStepIndex m) : s.verts.card = s.dim + 1 := by
   have := s.two_le_card; dsimp [dim]; omega
+
 private theorem card_verts₁ (s : SpineStepIndex m) : s.verts₁.card = s.dim + 2 := by
   rw [verts₁, Finset.card_insert_of_notMem s.pivot_notMem, s.card_verts]
+
 private noncomputable def simplex₁ (s : SpineStepIndex m) : (Δ[m + 2] : SSet.{u}) _⦋s.dim + 1⦌ :=
   objMk (m := op ⦋s.dim + 1⦌) (s.verts₁.orderEmbOfFin s.card_verts₁).toOrderHom
+
 private noncomputable def simplex₂ (s : SpineStepIndex m) : (Δ[m + 2] : SSet.{u}) _⦋s.dim⦌ :=
   objMk (m := op ⦋s.dim⦌) (s.verts.orderEmbOfFin s.card_verts).toOrderHom
+
 private theorem pivot_mem_verts₁ (s : SpineStepIndex m) :
     (Fin.last (m + 1)).castSucc ∈ s.verts₁ := Finset.mem_insert_self _ _
+
 private noncomputable def index (s : SpineStepIndex m) : Fin (s.dim + 2) :=
   (s.verts₁.orderIsoOfFin s.card_verts₁).symm ⟨(Fin.last (m + 1)).castSucc, s.pivot_mem_verts₁⟩
+
 private theorem orderEmbOfFin_index (s : SpineStepIndex m) :
     s.verts₁.orderEmbOfFin s.card_verts₁ s.index = (Fin.last (m + 1)).castSucc := by
   change ((s.verts₁.orderIsoOfFin s.card_verts₁)
     ((s.verts₁.orderIsoOfFin s.card_verts₁).symm _)).1 = _
   rw [OrderIso.apply_symm_apply]
+
 private theorem δ_index_simplex₁ (s : SpineStepIndex m) :
     (Δ[m + 2] : SSet.{u}).δ s.index s.simplex₁ = s.simplex₂ := by
   rw [simplex₁, δ_objMk_orderEmbOfFin s.verts₁ s.card_verts₁ s.index]
@@ -387,14 +435,17 @@ private theorem δ_index_simplex₁ (s : SpineStepIndex m) :
   refine stdSimplex.ext _ _ fun k ↦ ?_; rw [objMk_apply, simplex₂, objMk_apply]
   exact congrFun (Finset.orderEmbOfFin_unique s.card_verts
     (fun j ↦ herase ▸ E.orderEmbOfFin_mem hcardE j) (E.orderEmbOfFin hcardE).strictMono) k
+
 private theorem nonDegenerate₁ (s : SpineStepIndex m) :
     s.simplex₁.{u} ∈ Δ[m + 2].nonDegenerate (s.dim + 1) := by
   rw [mem_nonDegenerate_iff_mono, SimplexCategory.mono_iff_injective]
   exact (s.verts₁.orderEmbOfFin s.card_verts₁).injective
+
 private theorem nonDegenerate₂ (s : SpineStepIndex m) :
     s.simplex₂.{u} ∈ Δ[m + 2].nonDegenerate s.dim := by
   rw [mem_nonDegenerate_iff_mono, SimplexCategory.mono_iff_injective]
   exact (s.verts.orderEmbOfFin s.card_verts).injective
+
 private theorem image_objMk_orderEmbOfFin {k : ℕ} (w : Finset (Fin (m + 3))) (hw : w.card = k + 1) :
     Finset.univ.image (objMk (m := op ⦋k⦌) (w.orderEmbOfFin hw).toOrderHom :
       (Δ[m + 2] : SSet.{u}) _⦋k⦌) = w := by
@@ -402,12 +453,15 @@ private theorem image_objMk_orderEmbOfFin {k : ℕ} (w : Finset (Fin (m + 3))) (
   exact ⟨fun ⟨j, hj⟩ ↦ hj ▸ w.orderEmbOfFin_mem hw j,
     fun hv ↦ ⟨(w.orderIsoOfFin hw).symm ⟨v, hv⟩,
       congrArg Subtype.val ((w.orderIsoOfFin hw).apply_symm_apply ⟨v, hv⟩)⟩⟩
+
 private theorem image_simplex₁ (s : SpineStepIndex m) :
     Finset.univ.image s.simplex₁.{u} = s.verts₁ :=
   image_objMk_orderEmbOfFin.{u} s.verts₁ s.card_verts₁
+
 private theorem image_simplex₂ (s : SpineStepIndex m) :
     Finset.univ.image s.simplex₂.{u} = s.verts :=
   image_objMk_orderEmbOfFin.{u} s.verts s.card_verts
+
 private theorem notMem_union_of_image {d : ℕ} {x : (Δ[m + 2] : SSet.{u}) _⦋d⦌}
     (hlast : Fin.last (m + 2) ∈ Finset.univ.image x)
     (hlt : ∃ a ∈ Finset.univ.image x, a < (Fin.last (m + 1)).castSucc) :
@@ -420,16 +474,19 @@ private theorem notMem_union_of_image {d : ℕ} {x : (Δ[m + 2] : SSet.{u}) _⦋
     rcases Finset.mem_insert.mp (hE k) with hk | hk
     · exact halt.ne hk
     · exact (halt.trans (Fin.castSucc_lt_last _)).ne (Finset.mem_singleton.mp hk)
+
 private theorem notMem₁ (s : SpineStepIndex m) :
     s.simplex₁.{u} ∉ (spineStepUnion.{u} m).obj (op ⦋s.dim + 1⦌) := by
   refine notMem_union_of_image (by rw [s.image_simplex₁]; exact Finset.mem_insert_of_mem s.last_mem)
     ?_
   rw [s.image_simplex₁]; obtain ⟨a, ha, halt⟩ := s.exists_lt_pivot
   exact ⟨a, Finset.mem_insert_of_mem ha, halt⟩
+
 private theorem notMem₂ (s : SpineStepIndex m) :
     s.simplex₂.{u} ∉ (spineStepUnion.{u} m).obj (op ⦋s.dim⦌) :=
   notMem_union_of_image (by rw [s.image_simplex₂]; exact s.last_mem)
     (by rw [s.image_simplex₂]; exact s.exists_lt_pivot)
+
 private theorem index_ne_zero (s : SpineStepIndex m) : s.index ≠ 0 := fun h0 ↦ by
   obtain ⟨a, ha, halt⟩ := s.exists_lt_pivot
   have hmem : a ∈ s.verts₁ := Finset.mem_insert_of_mem ha
@@ -438,6 +495,7 @@ private theorem index_ne_zero (s : SpineStepIndex m) : s.index ≠ 0 := fun h0 �
     congrArg Subtype.val ((s.verts₁.orderIsoOfFin s.card_verts₁).apply_symm_apply ⟨a, hmem⟩)
   have hle := (s.verts₁.orderEmbOfFin s.card_verts₁).monotone (Fin.zero_le k)
   rw [← h0, s.orderEmbOfFin_index, hk] at hle; exact not_lt_of_ge hle halt
+
 private theorem index_ne_last (s : SpineStepIndex m) : s.index ≠ Fin.last (s.dim + 1) := fun hl ↦ by
   have hmem : Fin.last (m + 2) ∈ s.verts₁ := Finset.mem_insert_of_mem s.last_mem
   let k : Fin (s.dim + 2) := (s.verts₁.orderIsoOfFin s.card_verts₁).symm ⟨_, hmem⟩
@@ -457,12 +515,14 @@ private theorem image_le_of_subcomplex_ofSimplex_le {n d₁ d₂ : ℕ}
     exact ⟨SimplexCategory.const ⦋0⦌ ⦋d₁⦌ k, obj₀Equiv.injective (Fin.ext rfl)⟩
   obtain ⟨φ, hφ⟩ := (Subcomplex.mem_ofSimplex_obj_iff _ _).mp (h _ h0)
   exact Finset.mem_image.mpr ⟨φ.toOrderHom 0, Finset.mem_univ _, congrArg obj₀Equiv hφ⟩
+
 private theorem image_eq_of_subcomplex_ofSimplex_eq {n d₁ d₂ : ℕ}
     {x : (Δ[n] : SSet.{u}) _⦋d₁⦌} {y : (Δ[n] : SSet.{u}) _⦋d₂⦌}
     (h : Subcomplex.ofSimplex x = Subcomplex.ofSimplex y) :
     Finset.univ.image x = Finset.univ.image y :=
   Finset.Subset.antisymm (image_le_of_subcomplex_ofSimplex_le h.le)
     (image_le_of_subcomplex_ofSimplex_le h.ge)
+
 private theorem s_mk_eq_objMk_orderEmbOfFin {n d₁ d₂ : ℕ} {x : (Δ[n] : SSet.{u}) _⦋d₁⦌}
     {U V : Finset (Fin (n + 1))} (hxU : U = Finset.univ.image x) (hUV : V = U) (hd : d₁ = d₂)
     (hU : U.card = d₁ + 1) (hV : V.card = d₂ + 1) :
@@ -529,6 +589,7 @@ private noncomputable def spineStepPairingCore (m : ℕ) : (spineStepUnion.{u} m
 private local instance (m : ℕ) : (spineStepPairingCore.{u} m).IsInner where
   ne_zero s := s.index_ne_zero
   ne_last s := s.index_ne_last
+
 private noncomputable def spineStepWeakRankFunction (m : ℕ) :
     (spineStepPairingCore.{u} m).WeakRankFunction ℕ where
   rank _ := 0
@@ -543,11 +604,14 @@ private noncomputable def spineStepWeakRankFunction (m : ℕ) :
     change s.dim = t.dim at hdim
     exact hne (SpineStepIndex.ext (Finset.eq_of_subset_of_card_le hsub'
       (by rw [s.card_verts, t.card_verts, hdim])))
+
 private local instance (m : ℕ) : (spineStepPairingCore.{u} m).IsRegular :=
   (spineStepWeakRankFunction.{u} m).isRegular
+
 private theorem innerAnodyneExtensions_spineStepUnion_ι (m : ℕ) :
     innerAnodyneExtensions (spineStepUnion.{u} m).ι :=
   (spineStepPairingCore.{u} m).pairing.innerAnodyneExtensions
+
 private theorem mkOfSucc_comp_δ_last {m : ℕ} (j : Fin (m + 1)) :
     mkOfSucc j ≫ SimplexCategory.δ (Fin.last (m + 2)) = mkOfSucc j.castSucc := by
   ext a; fin_cases a
@@ -555,6 +619,7 @@ private theorem mkOfSucc_comp_δ_last {m : ℕ} (j : Fin (m + 1)) :
       (Fin.castSucc_lt_last j.castSucc))
   · exact congrArg Fin.val (Fin.succAbove_of_castSucc_lt (Fin.last (m + 2)) j.succ
       (Fin.castSucc_lt_last j.succ))
+
 private theorem range_mkOfSucc_castSucc_eq_image {m : ℕ} (j : Fin (m + 1)) :
     Subcomplex.range (stdSimplex.{u}.map (mkOfSucc j.castSucc)) =
       (Subcomplex.range (stdSimplex.{u}.map (mkOfSucc j))).image
@@ -562,6 +627,7 @@ private theorem range_mkOfSucc_castSucc_eq_image {m : ℕ} (j : Fin (m + 1)) :
   rw [← Subcomplex.range_comp,
     show stdSimplex.δ (Fin.last (m + 2)) = stdSimplex.map (SimplexCategory.δ _) from rfl,
     ← stdSimplex.map_comp, mkOfSucc_comp_δ_last j]
+
 private theorem spineSubcomplex_bicartSq (m : ℕ) :
     Subcomplex.BicartSq
       ((spineSubcomplex.{u} (m + 1)).image (stdSimplex.δ (Fin.last (m + 2))))
@@ -637,6 +703,7 @@ theorem innerAnodyneExtensions_spineSubcomplex_ι (n : ℕ) :
         (MorphismProperty.of_isPushout (spineSubcomplex_bicartSq.{u} m).isPushout
           ((innerAnodyneExtensions.arrow_mk_iso_iff hiso).mp ih))
         (innerAnodyneExtensions_spineStepUnion_ι m)
+
 /-- Every inner fibration has the right lifting property with respect to all spine inclusions
 `(spineSubcomplex n).ι`. -/
 instance hasLiftingProperty_spineSubcomplex_ι (n : ℕ) {E B : SSet.{u}} (p : E ⟶ B)
@@ -673,6 +740,7 @@ private lemma truncation_two_map_nerveAdjunction_unit (X : SSet.{u}) :
   have htri : (truncation 2).map ((coskAdj 2).unit.app X) ≫
       (coskAdj 2).counit.app ((truncation 2).obj X) = 𝟙 _ := (coskAdj 2).left_triangle_components X
   rw [hinv_eq, hnat, ← Category.assoc, htri, Category.id_comp]; rfl
+
 private lemma bijective_nerveAdjunction_unit_zero (X : SSet.{u}) :
     Function.Bijective ((nerveAdjunction.unit.app X).app (op ⦋0⦌)) := by
   have h0 : ∀ x : X _⦋0⦌, (nerveAdjunction.unit.app X).app (op ⦋0⦌) x =
@@ -682,6 +750,7 @@ private lemma bijective_nerveAdjunction_unit_zero (X : SSet.{u}) :
   rw [show ⇑((nerveAdjunction.unit.app X).app (op ⦋0⦌)) =
       nerveEquiv.symm ∘ HomotopyCategory.objEquiv.symm from funext h0]
   exact nerveEquiv.symm.bijective.comp HomotopyCategory.objEquiv.symm.bijective
+
 private lemma bijective_nerveAdjunction_unit_one_of_unique_horn₂₁ (X : SSet.{u}) [Quasicategory X]
     (h₂₁ : ∀ σ₀ : (Λ[2, 1] : SSet.{u}) ⟶ X, ∃! σ : Δ[2] ⟶ X, Λ[2, 1].ι ≫ σ = σ₀) :
     Function.Bijective ((nerveAdjunction.unit.app X).app (op ⦋1⦌)) := by
@@ -738,6 +807,7 @@ private lemma bijective_nerveAdjunction_unit_one_of_unique_horn₂₁ (X : SSet.
       change G.map (Truncated.HomotopyCategory.homMk e) = G.map f
       rw [Truncated.HomotopyCategory.toHomotopyCategory₂_map_homMk, he]; simp [G, X₂])
     exact ⟨(Edge.ofTruncated e).edge, (hedge (Edge.ofTruncated e)).trans (by rw [hf_eq])⟩
+
 private lemma bijective_nerveAdjunction_unit_step {X : SSet.{u}} {m : ℕ}
     (hX : ∀ σ₀ : (Λ[m + 2, 1] : SSet.{u}) ⟶ X, ∃! σ : Δ[m + 2] ⟶ X, Λ[m + 2, 1].ι ≫ σ = σ₀)
     (hm1 : Function.Bijective ((nerveAdjunction.unit.app X).app (op ⦋m + 1⦌)))
@@ -786,6 +856,7 @@ private lemma bijective_nerveAdjunction_unit_step {X : SSet.{u}} {m : ℕ}
         rw [← Category.assoc, hf.ι_desc, hfj]
     have hy := congrArg SSet.yonedaEquiv ((hY _).unique hhorn_eq rfl)
     rwa [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at hy
+
 /-- `X` is strict Segal iff every morphism out of `stdSimplex.spineSubcomplex n` extends uniquely
 to `Δ[n]`. -/
 theorem isStrictSegal_iff_existsUnique_spineSubcomplex (X : SSet.{u}) :
@@ -814,6 +885,7 @@ theorem isStrictSegal_iff_existsUnique_spineSubcomplex (X : SSet.{u}) :
     · obtain ⟨g, hg, -⟩ := hsp n ((stdSimplex.spineSubcomplexHomEquiv n X).symm p)
       exact ⟨SSet.yonedaEquiv g, by
         rw [stdSimplex.spine_yonedaEquiv_eq_spineSubcomplexHomEquiv, hg, Equiv.apply_symm_apply]⟩
+
 private lemma isStrictSegal_imp_existsUnique_innerHorn {X : SSet.{u}} (hX : X.IsStrictSegal) :
     ∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n →
       ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X, ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀ := by
@@ -822,6 +894,7 @@ private lemma isStrictSegal_imp_existsUnique_innerHorn {X : SSet.{u}} (hX : X.Is
   · fin_cases i; exacts [absurd h0 (lt_irrefl _), absurd hl (lt_irrefl _)]
   · obtain ⟨g, hg⟩ := Quasicategory.hornFilling h0 hl σ₀
     exact ⟨g, hg.symm, fun τ hτ ↦ IsStrictSegal.hom_ext_of_innerHorn h0 hl (hτ.trans hg)⟩
+
 private lemma existsUnique_innerHorn_imp_isIso_nerveAdjunction_unit {X : SSet.{u}}
     (h : ∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n →
       ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X, ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀) :
@@ -886,64 +959,77 @@ theorem isStrictSegal_tfae (X : SSet.{u}) :
 /-- `X` is strict Segal iff `nerveAdjunction.unit.app X` is an isomorphism. -/
 theorem isStrictSegal_iff_isIso_nerveAdjunction_unit (X : SSet.{u}) :
     X.IsStrictSegal ↔ IsIso (nerveAdjunction.unit.app X) := (isStrictSegal_tfae X).out 1 2
+
 /-- `X` is strict Segal iff `X` is isomorphic to the nerve of a small category. -/
 theorem isStrictSegal_iff_exists_iso_nerve (X : SSet.{u}) : X.IsStrictSegal ↔
     ∃ (C : Type u) (_ : SmallCategory C), Nonempty (X ≅ nerve C) := (isStrictSegal_tfae X).out 1 3
+
 /-- `X` is strict Segal iff every inner horn `Λ[n, i] ⟶ X` (`0 < i < Fin.last n`) extends
 uniquely to `Δ[n] ⟶ X`. -/
 theorem isStrictSegal_iff_existsUnique_innerHorn (X : SSet.{u}) : X.IsStrictSegal ↔
     ∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n → ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X,
     ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 1 4
+
 /-- `X` is strict Segal iff `X` is a `2`-coskeletal quasicategory with unique `Λ[2, 1]` fillers. -/
 theorem isStrictSegal_iff_quasicategory_and_isCoskeletal_two (X : SSet.{u}) : X.IsStrictSegal ↔
     Quasicategory X ∧ SimplicialObject.IsCoskeletal X 2 ∧ ∀ σ₀ : (Λ[2, 1] : SSet.{u}) ⟶ X,
     ∃! σ : Δ[2] ⟶ X, Λ[2, 1].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 1 6
+
 /-- Pairwise equivalence `(2) ↔ (3)` of `isStrictSegal_tfae`. -/
 theorem isIso_nerveAdjunction_unit_iff_exists_iso_nerve (X : SSet.{u}) :
     IsIso (nerveAdjunction.unit.app X) ↔
       ∃ (C : Type u) (_ : SmallCategory C), Nonempty (X ≅ nerve C) := (isStrictSegal_tfae X).out 2 3
+
 /-- Pairwise equivalence `(2) ↔ (4)` of `isStrictSegal_tfae`. -/
 theorem isIso_nerveAdjunction_unit_iff_existsUnique_innerHorn (X : SSet.{u}) :
     IsIso (nerveAdjunction.unit.app X) ↔ ∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n →
       ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X, ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀ :=
   (isStrictSegal_tfae X).out 2 4
+
 /-- Pairwise equivalence `(2) ↔ (5)` of `isStrictSegal_tfae`. -/
 theorem isIso_nerveAdjunction_unit_iff_existsUnique_spineSubcomplex (X : SSet.{u}) :
     IsIso (nerveAdjunction.unit.app X) ↔
       ∀ (n : ℕ) (f : (stdSimplex.spineSubcomplex n : SSet.{u}) ⟶ X),
         ∃! g : Δ[n] ⟶ X, (stdSimplex.spineSubcomplex n).ι ≫ g = f := (isStrictSegal_tfae X).out 2 5
+
 /-- Pairwise equivalence `(2) ↔ (6)` of `isStrictSegal_tfae`. -/
 theorem isIso_nerveAdjunction_unit_iff_quasicategory_and_isCoskeletal_two (X : SSet.{u}) :
     IsIso (nerveAdjunction.unit.app X) ↔ Quasicategory X ∧ SimplicialObject.IsCoskeletal X 2 ∧
       ∀ σ₀ : (Λ[2, 1] : SSet.{u}) ⟶ X,
       ∃! σ : Δ[2] ⟶ X, Λ[2, 1].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 2 6
+
 /-- Pairwise equivalence `(3) ↔ (4)` of `isStrictSegal_tfae`. -/
 theorem exists_iso_nerve_iff_existsUnique_innerHorn (X : SSet.{u}) :
     (∃ (C : Type u) (_ : SmallCategory C), Nonempty (X ≅ nerve C)) ↔ ∀ ⦃n : ℕ⦄ (i : Fin (n + 1)),
       0 < i → i < Fin.last n → ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X,
       ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 3 4
+
 /-- Pairwise equivalence `(3) ↔ (5)` of `isStrictSegal_tfae`. -/
 theorem exists_iso_nerve_iff_existsUnique_spineSubcomplex (X : SSet.{u}) :
     (∃ (C : Type u) (_ : SmallCategory C), Nonempty (X ≅ nerve C)) ↔
       ∀ (n : ℕ) (f : (stdSimplex.spineSubcomplex n : SSet.{u}) ⟶ X),
         ∃! g : Δ[n] ⟶ X, (stdSimplex.spineSubcomplex n).ι ≫ g = f := (isStrictSegal_tfae X).out 3 5
+
 /-- Pairwise equivalence `(3) ↔ (6)` of `isStrictSegal_tfae`. -/
 theorem exists_iso_nerve_iff_quasicategory_and_isCoskeletal_two (X : SSet.{u}) :
     (∃ (C : Type u) (_ : SmallCategory C), Nonempty (X ≅ nerve C)) ↔ Quasicategory X ∧
       SimplicialObject.IsCoskeletal X 2 ∧ ∀ σ₀ : (Λ[2, 1] : SSet.{u}) ⟶ X,
       ∃! σ : Δ[2] ⟶ X, Λ[2, 1].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 3 6
+
 /-- Pairwise equivalence `(4) ↔ (5)` of `isStrictSegal_tfae`. -/
 theorem existsUnique_innerHorn_iff_existsUnique_spineSubcomplex (X : SSet.{u}) :
     (∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n →
       ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X, ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀) ↔
       ∀ (n : ℕ) (f : (stdSimplex.spineSubcomplex n : SSet.{u}) ⟶ X),
         ∃! g : Δ[n] ⟶ X, (stdSimplex.spineSubcomplex n).ι ≫ g = f := (isStrictSegal_tfae X).out 4 5
+
 /-- Pairwise equivalence `(4) ↔ (6)` of `isStrictSegal_tfae`. -/
 theorem existsUnique_innerHorn_iff_quasicategory_and_isCoskeletal_two (X : SSet.{u}) :
     (∀ ⦃n : ℕ⦄ (i : Fin (n + 1)), 0 < i → i < Fin.last n →
       ∀ σ₀ : (Λ[n, i] : SSet.{u}) ⟶ X, ∃! σ : Δ[n] ⟶ X, Λ[n, i].ι ≫ σ = σ₀) ↔ Quasicategory X ∧
       SimplicialObject.IsCoskeletal X 2 ∧ ∀ σ₀ : (Λ[2, 1] : SSet.{u}) ⟶ X,
       ∃! σ : Δ[2] ⟶ X, Λ[2, 1].ι ≫ σ = σ₀ := (isStrictSegal_tfae X).out 4 6
+
 /-- Pairwise equivalence `(5) ↔ (6)` of `isStrictSegal_tfae`. -/
 theorem existsUnique_spineSubcomplex_iff_quasicategory_and_isCoskeletal_two (X : SSet.{u}) :
     (∀ (n : ℕ) (f : (stdSimplex.spineSubcomplex n : SSet.{u}) ⟶ X),
@@ -955,9 +1041,11 @@ theorem existsUnique_spineSubcomplex_iff_quasicategory_and_isCoskeletal_two (X :
 theorem isStrictSegal_stdSimplex_one :
     Nontrivial ((Δ[1] : SSet.{u}) _⦋0⦌) ∧ (Δ[1] : SSet.{u}).IsStrictSegal :=
   ⟨stdSimplex.obj₀Equiv.nontrivial, inferInstance⟩
+
 /-- Negative witness: `∂Δ[2]` has `3` vertices (`[Nontrivial]`) and is not strict Segal. -/
 theorem not_isStrictSegal_boundary_two : ¬ (∂Δ[2] : SSet.{u}).IsStrictSegal :=
   fun _ ↦ not_quasicategory_boundary_two inferInstance
+
 /-- Negative witness on a Kan complex: `singReal` has continuum-many vertices and is Kan, yet is
 not strict Segal because `singRealBump` and constant `0` agree on `Λ[2, 1]` while `∂Δ[2] ≠ ⊤`. -/
 theorem not_isStrictSegal_singReal : ¬ singReal.{u}.IsStrictSegal := by

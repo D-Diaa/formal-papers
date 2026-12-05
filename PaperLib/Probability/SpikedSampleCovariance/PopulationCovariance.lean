@@ -192,6 +192,7 @@ omit [Finite p] in
 private lemma posSemidef_ofReal_smul_vecMulVec {θ : ℝ} (hθ : 0 ≤ θ) (v : p → 𝕜) :
     ((θ : 𝕜) • vecMulVec v (star v)).PosSemidef := by
   rw [← RCLike.real_smul_eq_coe_smul (K := 𝕜)]; exact (posSemidef_vecMulVec_self_star v).smul hθ
+
 omit [Finite p] in
 private lemma posSemidef_multiSpike_perturbation {r : Type*} [Fintype r] [DecidableEq r]
     {θ : r → ℝ} (hθ : ∀ j, 0 ≤ θ j) (V : Matrix p r 𝕜) :
@@ -222,6 +223,7 @@ theorem star_dotProduct_self_eq_sum_norm_sq (v : p → 𝕜) :
 private lemma rank_smul_vecMulVec_le_one (θ : ℝ) (v : p → 𝕜) :
     ((θ : 𝕜) • vecMulVec v (star v)).rank ≤ 1 := by
   rw [← smul_vecMulVec]; exact rank_vecMulVec_le _ _
+
 private lemma norm_star_dotProduct_sq_le (v x : p → 𝕜) :
     ‖star v ⬝ᵥ x‖ ^ 2 ≤ (∑ i, ‖v i‖ ^ 2) * ∑ i, ‖x i‖ ^ 2 := by
   let vE : EuclideanSpace 𝕜 p := WithLp.toLp 2 v; let xE : EuclideanSpace 𝕜 p := WithLp.toLp 2 x
@@ -230,6 +232,7 @@ private lemma norm_star_dotProduct_sq_le (v x : p → 𝕜) :
   have hsq : ‖star v ⬝ᵥ x‖ ^ 2 ≤ (‖vE‖ * ‖xE‖) ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) (hip ▸ norm_inner_le_norm vE xE) 2
   rwa [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at hsq
+
 private lemma sum_norm_sq_pos_of_ne_zero {x : p → 𝕜} (hx : x ≠ 0) : 0 < ∑ i, ‖x i‖ ^ 2 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
   exact Finset.sum_pos' (fun j _ ↦ sq_nonneg ‖x j‖)
@@ -404,6 +407,7 @@ private lemma star_dotProduct_spikedCovariance_mulVec (σSq θ : ℝ) (v x : p �
   rw [spikedCovariance_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul,
     star_dotProduct_self_eq_sum_norm_sq, smul_eq_mul, smul_eq_mul, mul_assoc, hnorm_ip]
   push_cast; rfl
+
 private lemma exists_ne_zero_and_star_dotProduct_eq_zero (v : p → 𝕜) (hp : 2 ≤ Fintype.card p) :
     ∃ u : p → 𝕜, u ≠ 0 ∧ star v ⬝ᵥ u = 0 := by
   classical
@@ -504,6 +508,7 @@ variable {𝕜 p : Type*} [RCLike 𝕜] [Fintype p] [DecidableEq p]
 private lemma eigenvalues₀_congr {A B : Matrix p p 𝕜} (h : A = B)
     (hA : A.IsHermitian) (hB : B.IsHermitian) (k : Fin (Fintype.card p)) :
     hA.eigenvalues₀ k = hB.eigenvalues₀ k := by subst h; rfl
+
 private lemma eigenvalues₀_ofReal_smul_one (σSq : ℝ) (k : Fin (Fintype.card p)) :
     ((isHermitian_one (α := 𝕜) (n := p)).smul
       (RCLike.conj_ofReal (K := 𝕜) σSq)).eigenvalues₀ k = σSq := by
@@ -516,6 +521,7 @@ private lemma eigenvalues₀_ofReal_smul_one (σSq : ℝ) (k : Fin (Fintype.card
     rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K,
       hnorm]; norm_num
   rw [smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul, hdot, mul_one, RCLike.ofReal_re]
+
 private lemma eigenvalues₀_ofReal_smul_one_add {B : Matrix p p 𝕜} (σSq : ℝ) (hB : B.IsHermitian)
     (k : Fin (Fintype.card p)) :
     (((isHermitian_one (α := 𝕜) (n := p)).smul

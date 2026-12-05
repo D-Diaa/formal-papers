@@ -1019,7 +1019,9 @@ theorem sign_skewRibbonTableauTransposeEquiv (inner outer : YoungDiagram) (t : �
 /-! ### Non-degenerate concrete witnesses on `(3, 2) / (1)` -/
 
 private def diagram32 : YoungDiagram := ofRowLens [3, 2] (by decide)
+
 private def diagram22 : YoungDiagram := ofRowLens [2, 2] (by decide)
+
 private def diagram1 : YoungDiagram := ofRowLens [1] (by decide)
 
 private theorem rowLen_ofRowLens_eq_getD {w : List ℕ} (hw : w.SortedGE) (i : ℕ) :

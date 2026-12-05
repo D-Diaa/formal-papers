@@ -96,6 +96,7 @@ theorem isPosSemidef_iff_forall_homogForm_nonneg (_hm : 0 < m) (A : CubicTensor 
 theorem IsPosSemidef.add {A B : CubicTensor m n ℝ} (hA : A.IsPosSemidef) (hB : B.IsPosSemidef) :
     (A + B).IsPosSemidef :=
   fun x ↦ by rw [homogForm_add]; exact add_nonneg (hA x) (hB x)
+
 /-- Nonnegative scalar multiplication preserves positive semidefiniteness. -/
 theorem IsPosSemidef.smul {c : ℝ} (hc : 0 ≤ c) {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) :
     (c • A).IsPosSemidef :=
@@ -107,6 +108,7 @@ theorem isPosDef_iff_minHEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) (hn : 
     {A : CubicTensor m n ℝ} (hA : A.IsSymmetric) :
     A.IsPosDef ↔ 0 < A.minHEigenvalue := by
   rw [isPosDef_iff]; exact forall_ne_zero_homogForm_pos_iff_minHEigenvalue_pos hm_even hm hn hA
+
 /-- Even-order symmetric H-eigenvalue characterization of positive definiteness:
 `A.IsPosDef ↔ ∀ lam, A.IsHEigenvalue lam → 0 < lam`. -/
 theorem isPosDef_iff_forall_isHEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
@@ -117,6 +119,7 @@ theorem isPosDef_iff_forall_isHEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) 
       lt_of_lt_of_le hpos (minHEigenvalue_le_of_isHEigenvalue hm_even (by omega) hlam),
     fun hall ↦ hall A.minHEigenvalue
       ((mem_hEigenvalueSet_iff A _).mp (minHEigenvalue_mem_hEigenvalueSet hm_even hm hn hA))⟩
+
 /-- Even-order symmetric H-eigenvalue characterization of positive semidefiniteness:
 `A.IsPosSemidef ↔ ∀ lam, A.IsHEigenvalue lam → 0 ≤ lam`. -/
 theorem isPosSemidef_iff_forall_isHEigenvalue_nonneg (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
@@ -127,12 +130,14 @@ theorem isPosSemidef_iff_forall_isHEigenvalue_nonneg (hm_even : Even m) (hm : 2 
       hnn.trans (minHEigenvalue_le_of_isHEigenvalue hm_even (by omega) hlam),
     fun hall ↦ hall A.minHEigenvalue
       ((mem_hEigenvalueSet_iff A _).mp (minHEigenvalue_mem_hEigenvalueSet hm_even hm hn hA))⟩
+
 /-- Even-order symmetric Z-eigenvalue characterization of positive definiteness:
 `A.IsPosDef ↔ 0 < A.minZEigenvalue`. -/
 theorem isPosDef_iff_minZEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
     {A : CubicTensor m n ℝ} (hA : A.IsSymmetric) :
     A.IsPosDef ↔ 0 < A.minZEigenvalue := by
   rw [isPosDef_iff]; exact forall_ne_zero_homogForm_pos_iff_minZEigenvalue_pos hm_even hm hn hA
+
 /-- Even-order symmetric Z-eigenvalue characterization of positive definiteness:
 `A.IsPosDef ↔ ∀ lam, A.IsZEigenvalue lam → 0 < lam`. -/
 theorem isPosDef_iff_forall_isZEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
@@ -143,6 +148,7 @@ theorem isPosDef_iff_forall_isZEigenvalue_pos (hm_even : Even m) (hm : 2 ≤ m) 
       lt_of_lt_of_le hpos (minZEigenvalue_le_of_isZEigenvalue (by omega) hlam),
     fun hall ↦ hall A.minZEigenvalue
       ((mem_zEigenvalueSet_iff A _).mp (minZEigenvalue_mem_zEigenvalueSet hm_even hm hn hA))⟩
+
 /-- Even-order symmetric Z-eigenvalue characterization of positive semidefiniteness:
 `A.IsPosSemidef ↔ ∀ lam, A.IsZEigenvalue lam → 0 ≤ lam`. -/
 theorem isPosSemidef_iff_forall_isZEigenvalue_nonneg (hm_even : Even m) (hm : 2 ≤ m) (hn : 0 < n)
@@ -168,6 +174,7 @@ noncomputable def symmetrize (A : CubicTensor m n ℝ) : CubicTensor m n ℝ :=
 
 theorem symmetrize_def (A : CubicTensor m n ℝ) :
     A.symmetrize = fun idx ↦ ((m.factorial : ℝ)⁻¹) * ∑ σ : Equiv.Perm (Fin m), A (idx ∘ σ) := rfl
+
 @[simp, grind =] theorem symmetrize_apply (A : CubicTensor m n ℝ) (idx : Fin m → Fin n) :
     A.symmetrize idx = ((m.factorial : ℝ)⁻¹) * ∑ σ : Equiv.Perm (Fin m), A (idx ∘ σ) := rfl
 
@@ -190,24 +197,30 @@ theorem IsSymmetric.symmetrize_eq {A : CubicTensor m n ℝ} (hA : A.IsSymmetric)
 /-- Symmetrization is an idempotent projection onto symmetric tensors. -/
 @[simp] theorem symmetrize_idem (A : CubicTensor m n ℝ) :
     A.symmetrize.symmetrize = A.symmetrize := (isSymmetric_symmetrize A).symmetrize_eq
+
 /-- Symmetrization maps the zero tensor to zero. -/
 @[simp] theorem symmetrize_zero : (0 : CubicTensor m n ℝ).symmetrize = 0 :=
   isSymmetric_zero.symmetrize_eq
+
 /-- Symmetrization is additive. -/
 theorem symmetrize_add (A B : CubicTensor m n ℝ) :
     (A + B).symmetrize = A.symmetrize + B.symmetrize := by
   funext idx; simp only [symmetrize_apply, Pi.add_apply, Finset.sum_add_distrib, mul_add]
+
 /-- Symmetrization commutes with scalar multiplication. -/
 theorem symmetrize_smul (c : ℝ) (A : CubicTensor m n ℝ) :
     (c • A).symmetrize = c • A.symmetrize := by
   funext idx; simp only [symmetrize_apply, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]; ring
+
 /-- Symmetrization commutes with negation. -/
 theorem symmetrize_neg (A : CubicTensor m n ℝ) : (-A).symmetrize = -A.symmetrize := by
   simpa using symmetrize_smul (-1 : ℝ) A
+
 /-- Symmetrization commutes with subtraction. -/
 theorem symmetrize_sub (A B : CubicTensor m n ℝ) :
     (A - B).symmetrize = A.symmetrize - B.symmetrize := by
   rw [sub_eq_add_neg, symmetrize_add, symmetrize_neg, ← sub_eq_add_neg]
+
 /-- Entrywise monotonicity of symmetrization. -/
 theorem symmetrize_mono {A B : CubicTensor m n ℝ} (h : A ≤ B) :
     A.symmetrize ≤ B.symmetrize := fun idx ↦ by
@@ -368,22 +381,27 @@ theorem hSpectralRadius_def (A : CubicTensor m n ℝ) :
 theorem isZEigenpair_neg_iff (A : CubicTensor m n ℝ) (lam : ℝ) (x : Fin n → ℝ) :
     (-A).IsZEigenpair lam x ↔ A.IsZEigenpair (-lam) x := by
   rw [isZEigenpair_iff, isZEigenpair_iff, vecContract_neg, neg_smul, neg_eq_iff_eq_neg]
+
 /-- Negating `A` negates Z-eigenvalues. -/
 theorem isZEigenvalue_neg_iff (A : CubicTensor m n ℝ) (lam : ℝ) :
     (-A).IsZEigenvalue lam ↔ A.IsZEigenvalue (-lam) := by
   simp only [isZEigenvalue_iff, isZEigenpair_neg_iff]
+
 /-- The Z-eigenvalue set of `-A` is `-A.zEigenvalueSet`. -/
 theorem zEigenvalueSet_neg (A : CubicTensor m n ℝ) :
     (-A).zEigenvalueSet = -A.zEigenvalueSet := by
   ext lam; simp only [mem_zEigenvalueSet_iff, Set.mem_neg, isZEigenvalue_neg_iff]
+
 /-- Negating `A` negates the eigenvalue in every H-eigenpair. -/
 theorem isHEigenpair_neg_iff (A : CubicTensor m n ℝ) (lam : ℝ) (x : Fin n → ℝ) :
     (-A).IsHEigenpair lam x ↔ A.IsHEigenpair (-lam) x := by
   rw [isHEigenpair_iff, isHEigenpair_iff, vecContract_neg, neg_smul, neg_eq_iff_eq_neg]
+
 /-- Negating `A` negates H-eigenvalues. -/
 theorem isHEigenvalue_neg_iff (A : CubicTensor m n ℝ) (lam : ℝ) :
     (-A).IsHEigenvalue lam ↔ A.IsHEigenvalue (-lam) := by
   simp only [isHEigenvalue_iff, isHEigenpair_neg_iff]
+
 /-- The H-eigenvalue set of `-A` is `-A.hEigenvalueSet`. -/
 theorem hEigenvalueSet_neg (A : CubicTensor m n ℝ) :
     (-A).hEigenvalueSet = -A.hEigenvalueSet := by
@@ -393,18 +411,22 @@ theorem hEigenvalueSet_neg (A : CubicTensor m n ℝ) :
 theorem minZEigenvalue_neg (A : CubicTensor m n ℝ) :
     (-A).minZEigenvalue = -A.maxZEigenvalue := by
   rw [minZEigenvalue_def, maxZEigenvalue_def, zEigenvalueSet_neg, Real.sInf_neg]
+
 /-- Unconditional negation duality: `(-A).maxZEigenvalue = -A.minZEigenvalue`. -/
 theorem maxZEigenvalue_neg (A : CubicTensor m n ℝ) :
     (-A).maxZEigenvalue = -A.minZEigenvalue := by
   rw [maxZEigenvalue_def, minZEigenvalue_def, zEigenvalueSet_neg, Real.sSup_neg]
+
 /-- Unconditional negation duality: `(-A).minHEigenvalue = -A.maxHEigenvalue`. -/
 theorem minHEigenvalue_neg (A : CubicTensor m n ℝ) :
     (-A).minHEigenvalue = -A.maxHEigenvalue := by
   rw [minHEigenvalue_def, maxHEigenvalue_def, hEigenvalueSet_neg, Real.sInf_neg]
+
 /-- Unconditional negation duality: `(-A).maxHEigenvalue = -A.minHEigenvalue`. -/
 theorem maxHEigenvalue_neg (A : CubicTensor m n ℝ) :
     (-A).maxHEigenvalue = -A.minHEigenvalue := by
   rw [maxHEigenvalue_def, minHEigenvalue_def, hEigenvalueSet_neg, Real.sSup_neg]
+
 /-- `maxHEigenvalue` is an upper bound for all H-eigenvalues of `A` when `m > 0` is even. -/
 theorem le_maxHEigenvalue_of_isHEigenvalue (hm_even : Even m) (hm : 0 < m)
     {A : CubicTensor m n ℝ} {lam : ℝ} (h : A.IsHEigenvalue lam) : lam ≤ A.maxHEigenvalue :=
@@ -493,21 +515,26 @@ variable {m n : ℕ}
 /-- `toComplex` preserves the zero tensor. -/
 @[simp] theorem toComplex_zero : (0 : CubicTensor m n ℝ).toComplex = 0 := by
   funext idx; simp [toComplex_apply]
+
 /-- `toComplex` commutes with addition. -/
 theorem toComplex_add (A B : CubicTensor m n ℝ) :
     (A + B).toComplex = A.toComplex + B.toComplex := by
   funext idx; simp [toComplex_apply]
+
 /-- `toComplex` commutes with negation. -/
 theorem toComplex_neg (A : CubicTensor m n ℝ) : (-A).toComplex = -A.toComplex := by
   funext idx; simp [toComplex_apply]
+
 /-- `toComplex` commutes with subtraction. -/
 theorem toComplex_sub (A B : CubicTensor m n ℝ) :
     (A - B).toComplex = A.toComplex - B.toComplex := by
   funext idx; simp [toComplex_apply]
+
 /-- `toComplex` commutes with real scalar multiplication. -/
 theorem toComplex_smul (c : ℝ) (A : CubicTensor m n ℝ) :
     (c • A).toComplex = (c : ℂ) • A.toComplex := by
   funext idx; simp [toComplex_apply]
+
 /-- `toComplex` preserves symmetry. -/
 theorem IsSymmetric.toComplex {A : CubicTensor m n ℝ} (hA : A.IsSymmetric) :
     A.toComplex.IsSymmetric := by
@@ -536,6 +563,7 @@ def IsComplexEigenpair (A : CubicTensor m n ℝ) (lam : ℂ) (x : Fin n → ℂ)
 theorem isComplexEigenpair_def (A : CubicTensor m n ℝ) (lam : ℂ) (x : Fin n → ℂ) :
     A.IsComplexEigenpair lam x =
       (x ≠ 0 ∧ A.toComplex.vecContract x = lam • powVec (m - 1) x) := rfl
+
 @[simp, grind =] theorem isComplexEigenpair_iff (A : CubicTensor m n ℝ) (lam : ℂ)
     (x : Fin n → ℂ) :
     A.IsComplexEigenpair lam x ↔
@@ -547,6 +575,7 @@ def IsComplexEigenvalue (A : CubicTensor m n ℝ) (lam : ℂ) : Prop :=
 
 theorem isComplexEigenvalue_def (A : CubicTensor m n ℝ) (lam : ℂ) :
     A.IsComplexEigenvalue lam = ∃ x : Fin n → ℂ, A.IsComplexEigenpair lam x := rfl
+
 @[simp, grind =] theorem isComplexEigenvalue_iff (A : CubicTensor m n ℝ) (lam : ℂ) :
     A.IsComplexEigenvalue lam ↔ ∃ x : Fin n → ℂ, A.IsComplexEigenpair lam x := Iff.rfl
 
@@ -557,6 +586,7 @@ theorem IsHEigenpair.isComplexEigenpair {A : CubicTensor m n ℝ} {lam : ℝ} {x
   refine ⟨fun h0 ↦ h.ne_zero (funext fun i ↦ Complex.ofReal_eq_zero.mp (congrFun h0 i)), ?_⟩
   rw [vecContract_toComplex_ofReal, h.vecContract_eq]
   funext i; simp [powVec_apply]
+
 /-- Every real H-eigenvalue embeds into `ℂ` as a complex eigenvalue. -/
 theorem IsHEigenvalue.isComplexEigenvalue {A : CubicTensor m n ℝ} {lam : ℝ}
     (h : A.IsHEigenvalue lam) : A.IsComplexEigenvalue (lam : ℂ) := by
@@ -568,6 +598,7 @@ theorem IsZEigenvalue.isEEigenvalue {A : CubicTensor m n ℝ} {lam : ℝ}
     (h : A.IsZEigenvalue lam) : A.IsEEigenvalue (lam : ℂ) := by
   rcases (isZEigenvalue_iff A lam).mp h with ⟨x, hx⟩
   exact ⟨_, hx.isEEigenpair⟩
+
 /-- At order `m = 2`, every complex E-eigenpair is a complex eigenpair. -/
 theorem isEEigenpair_two_imp_isComplexEigenpair {A : CubicTensor 2 n ℝ} {lam : ℂ}
     {x : Fin n → ℂ} (h : A.IsEEigenpair lam x) : A.IsComplexEigenpair lam x :=
@@ -761,6 +792,7 @@ theorem minHEigenvalue_diagonal_neg_three_two :
       eq_comm]
   rw [minHEigenvalue_def, hEigenvalueSet_diagonal (by decide), hrange, csInf_pair]
   exact min_eq_left (by norm_num)
+
 /-- Maximum H-eigenvalue of `diagonal (m := 4) ![-3, 2]` equals `2`. -/
 theorem maxHEigenvalue_diagonal_neg_three_two :
     (diagonal (m := 4) ![( -3 : ℝ), 2]).maxHEigenvalue = 2 := by
@@ -770,6 +802,7 @@ theorem maxHEigenvalue_diagonal_neg_three_two :
       eq_comm]
   rw [maxHEigenvalue_def, hEigenvalueSet_diagonal (by decide), hrange, csSup_pair]
   exact max_eq_right (by norm_num)
+
 /-- H-spectral radius of `diagonal (m := 4) ![-3, 2]` equals `3`. -/
 theorem hSpectralRadius_diagonal_neg_three_two :
     (diagonal (m := 4) ![( -3 : ℝ), 2]).hSpectralRadius = 3 := by
@@ -784,6 +817,7 @@ def skewSymmWitness : CubicTensor 2 2 ℝ := ofMatrix (Matrix.of ![![0, -1], ![1
 
 theorem skewSymmWitness_def :
     skewSymmWitness = ofMatrix (Matrix.of ![![0, -1], ![1, 0]]) := rfl
+
 @[simp, grind =] theorem skewSymmWitness_apply (idx : Fin 2 → Fin 2) :
     skewSymmWitness idx = (![![(0 : ℝ), -1], ![1, 0]]) (idx 0) (idx 1) := rfl
 

@@ -132,26 +132,34 @@ private lemma getD_map_range {α : Type*} (N : ℕ) (f : ℕ → α) (d : α) {v
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt]; simp
 
 private def inMaskNat (m i : ℕ) : Bool := decide (0 < i) && m.testBit (i - 1)
+
 private def maskSet {G : Type*} {N : ℕ} (idx : G → Fin N) (m : ℕ) : Set G :=
   {g : G | inMaskNat m (idx g).val = true}
+
 private def maskCard (d m : ℕ) : ℕ :=
   (List.range d).foldl (fun acc b ↦ acc + if m.testBit b then 1 else 0) 0
+
 private def tblOutDeg (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   (List.range N).foldl (fun acc w ↦ acc + if inMaskNat m (tbl 0 w) then 1 else 0) 0
+
 private def tblWalkStep (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) (prev : List ℕ) : List ℕ :=
   (List.range N).map fun w ↦
     (List.range N).foldl
       (fun acc u ↦ acc + prev.getD u 0 * if inMaskNat m (tbl u w) then 1 else 0) 0
+
 private def tblWalkVec (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ → List ℕ
   | 0 => (List.range N).map fun w ↦ if w = 0 then 1 else 0
   | k + 1 => tblWalkStep N tbl m (tblWalkVec N tbl m k)
+
 private def tblSqSum (N : ℕ) (vec : List ℕ) : ℕ :=
   (List.range N).foldl (fun acc w ↦ acc + (vec.getD w 0) ^ 2) 0
+
 private def tblOutNbrDegSqSum (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   (List.range N).foldl
     (fun acc s ↦ acc + (if inMaskNat m (tbl 0 s) then 1 else 0) *
       ((List.range N).foldl
         (fun a2 t ↦ a2 + if inMaskNat m (tbl 0 t) && inMaskNat m (tbl s t) then 1 else 0) 0) ^ 2) 0
+
 private def tblSig (N : ℕ) (tbl : ℕ → ℕ → ℕ) (m : ℕ) : ℕ :=
   let v1 := tblWalkStep N tbl m ((List.range N).map fun w ↦ if w = 0 then 1 else 0)
   let v2 := tblWalkStep N tbl m v1
@@ -506,6 +514,7 @@ private def idxQ8 : QuaternionGroup 2 → Fin 8
   | .xa i => ⟨4 + i.val, by have := i.val_lt; omega⟩
 
 private lemma idxQ8_elemQ8 (i : Fin 8) : idxQ8 (elemQ8 i) = i := by fin_cases i <;> rfl
+
 private lemma elemQ8_idxQ8 (g : QuaternionGroup 2) : elemQ8 (idxQ8 g) = g := by
   rcases g with i | i <;> fin_cases i <;> rfl
 
@@ -622,6 +631,7 @@ private def idxA4 (g : alternatingGroup (Fin 4)) : Fin 12 :=
   ⟨3 * a + (if b < a then b else b - 1), by split_ifs <;> omega⟩
 
 private lemma idxA4_elemA4 (i : Fin 12) : idxA4 (elemA4 i) = i := by revert i; decide
+
 private lemma card_alternatingGroup_fin_four : Fintype.card (alternatingGroup (Fin 4)) = 12 := by
   rw [card_alternatingGroup]; decide
 
@@ -677,18 +687,23 @@ private lemma a4MaskPerm_spec (k : Fin 24) (b : Fin 11) :
 
 private def repsA4A : List ℕ :=
   [0, 1, 4, 9, 10, 5, 3, 132, 25, 49, 28, 37, 14, 52, 13, 11, 133, 7, 1156, 89, 90, 330]
+
 private def repsA4B : List ℕ :=
   [29, 77, 54, 53, 27, 58, 150, 142, 141, 180, 149, 51, 15, 39, 60, 1157, 43, 135, 94, 93, 118,
    334]
+
 private def repsA4C : List ℕ :=
   [158, 157, 182, 91, 181, 331, 31, 109, 62, 103, 55, 61, 79, 1165, 1166, 143, 59, 151, 188,
    1159, 47, 316]
+
 private def repsA4 : List ℕ := repsA4A ++ repsA4B ++ repsA4C
 
 private lemma sigA4_mono_A :
     isStrictMonoList ((repsA4A ++ [29]).map (tblSig 12 a4CayFun)) = true := by decide
+
 private lemma sigA4_mono_B :
     isStrictMonoList ((repsA4B ++ [158]).map (tblSig 12 a4CayFun)) = true := by decide
+
 private lemma sigA4_mono_C :
     isStrictMonoList (repsA4C.map (tblSig 12 a4CayFun)) = true := by decide
 
@@ -721,34 +736,49 @@ private def checkA4Mask (m : ℕ) : Bool :=
 
 private lemma a4Cover_0 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 0)) = true := by
   decide
+
 private lemma a4Cover_1 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 1)) = true := by
   decide
+
 private lemma a4Cover_2 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 2)) = true := by
   decide
+
 private lemma a4Cover_3 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 3)) = true := by
   decide
+
 private lemma a4Cover_4 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 4)) = true := by
   decide
+
 private lemma a4Cover_5 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 5)) = true := by
   decide
+
 private lemma a4Cover_6 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 6)) = true := by
   decide
+
 private lemma a4Cover_7 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 7)) = true := by
   decide
+
 private lemma a4Cover_8 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 8)) = true := by
   decide
+
 private lemma a4Cover_9 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 9)) = true := by
   decide
+
 private lemma a4Cover_10 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 10)) = true := by
   decide
+
 private lemma a4Cover_11 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 11)) = true := by
   decide
+
 private lemma a4Cover_12 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 12)) = true := by
   decide
+
 private lemma a4Cover_13 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 13)) = true := by
   decide
+
 private lemma a4Cover_14 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 14)) = true := by
   decide
+
 private lemma a4Cover_15 : (List.range 128).all (fun i ↦ checkA4Mask (i + 128 * 15)) = true := by
   decide
 
@@ -836,6 +866,7 @@ end AlternatingFourDCI
 section SL2ThreeAndSemidirect
 
 private abbrev SL2Three := Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)
+
 private abbrev SL2Tup := ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3
 
 private def sl2Tuple (X : SL2Three) : SL2Tup := (X.1 0 0, X.1 0 1, X.1 1 0, X.1 1 1)
@@ -861,6 +892,7 @@ private lemma sl2_mul_val (X Y : SL2Three) (i j : Fin 2) :
   Fin.sum_univ_two (fun k ↦ X.1 i k * Y.1 k j)
 
 private lemma sl2Tuple_one : sl2Tuple 1 = (1, 0, 0, 1) := rfl
+
 private lemma sl2Tuple_mul (X Y : SL2Three) :
     sl2Tuple (X * Y) = mulSL2Tup (sl2Tuple X) (sl2Tuple Y) := by
   simp only [sl2Tuple, mulSL2Tup, sl2_mul_val]
@@ -881,20 +913,27 @@ private def sl2ThreeEquivTuple :
 
 private def sl2NegI : SL2Three :=
   ⟨Matrix.of ![![2, 0], ![0, 2]], by rw [Matrix.det_fin_two]; decide⟩
+
 private def sl2B0 : SL2Three :=
   ⟨Matrix.of ![![0, 1], ![2, 2]], by rw [Matrix.det_fin_two]; decide⟩
+
 private def sl2U0 : SL2Three :=
   ⟨Matrix.of ![![0, 1], ![2, 0]], by rw [Matrix.det_fin_two]; decide⟩
+
 private def sl2V0 : SL2Three :=
   ⟨Matrix.of ![![1, 1], ![1, 2]], by rw [Matrix.det_fin_two]; decide⟩
 
 private lemma sl2Tuple_negI : sl2Tuple sl2NegI = (2, 0, 0, 2) := rfl
+
 private lemma sl2Tuple_B0 : sl2Tuple sl2B0 = (0, 1, 2, 2) := rfl
+
 private lemma sl2Tuple_U0 : sl2Tuple sl2U0 = (0, 1, 2, 0) := rfl
+
 private lemma sl2Tuple_V0 : sl2Tuple sl2V0 = (1, 1, 1, 2) := rfl
 
 private lemma sl2NegI_mul_self : sl2NegI * sl2NegI = 1 :=
   sl2Tuple_injective (by rw [sl2Tuple_mul, sl2Tuple_negI, sl2Tuple_one]; decide)
+
 private lemma sl2NegI_inv : sl2NegI⁻¹ = sl2NegI := inv_eq_of_mul_eq_one_right sl2NegI_mul_self
 
 private lemma sl2NegI_comm (X : SL2Three) : sl2NegI * X = X * sl2NegI := by
@@ -965,10 +1004,13 @@ private lemma sl2Switch_step {U V : SL2Three}
 
 private lemma sl2B0_cube : sl2B0 ^ 3 = 1 :=
   sl2Tuple_injective (by rw [sl2Tuple_pow, sl2Tuple_B0, sl2Tuple_one]; decide)
+
 private lemma sl2U0_pow_four : sl2U0 ^ 4 = 1 :=
   sl2Tuple_injective (by rw [sl2Tuple_pow, sl2Tuple_U0, sl2Tuple_one]; decide)
+
 private lemma sl2V0_sq_eq_U0_sq : sl2V0 ^ 2 = sl2U0 ^ 2 :=
   sl2Tuple_injective (by rw [sl2Tuple_pow, sl2Tuple_pow, sl2Tuple_V0, sl2Tuple_U0]; decide)
+
 private lemma sl2V0_conj_U0 : sl2V0 * sl2U0 * sl2V0⁻¹ = sl2U0⁻¹ := by
   have hm : sl2U0 * (sl2V0 * sl2U0) = sl2V0 :=
     sl2Tuple_injective (by rw [sl2Tuple_mul, sl2Tuple_mul, sl2Tuple_U0, sl2Tuple_V0]; decide)

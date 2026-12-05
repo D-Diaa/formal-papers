@@ -130,27 +130,36 @@ section WeightedScytheChain
 namespace QGraph
 variable {r : ℕ} {V : Type*}
 private def IsStrongIndep (w : QGraph r V) (I : Finset V) : Prop := ∀ e, 0 < w.weight e → ¬ e ⊆ I
+
 private noncomputable def phiWeight (m j : ℕ) : ℝ :=
   (2 : ℝ) ^ (m.choose 2 - 1) * (2 : ℝ) ^ (-((j - 1).choose 2 : ℤ))
+
 private lemma phiWeight_nonneg (m j : ℕ) : 0 ≤ phiWeight m j := by rw [phiWeight]; positivity
+
 private lemma card_eq_of_weight_pos {w : QGraph r V} {e : Finset V} (he : 0 < w.weight e) :
     #e = r := by by_contra hne; linarith [w.weight_eq_zero_of_card_ne e hne]
+
 private def induce [DecidableEq V] (w : QGraph r V) (U : Finset V) : QGraph r V :=
   ⟨fun e ↦ if e ⊆ U then w.weight e else 0,
     fun e ↦ by split_ifs; exacts [w.weight_nonneg e, le_rfl],
     fun e he ↦ by split_ifs; exacts [w.weight_eq_zero_of_card_ne e he, rfl]⟩
+
 private lemma weight_sub_induce [DecidableEq V] (w : QGraph r V) (C e : Finset V) : w.weight e -
     (w.induce C).weight e = if ¬ e ⊆ C then w.weight e else 0 := by
   dsimp only [induce]; split_ifs <;> ring
+
 private def ofUniform [DecidableEq V] (H : UniformHypergraph r V) : QGraph r V where
   weight e := if e ∈ H.edges then 1 else 0
   weight_nonneg _ := by split_ifs <;> norm_num
   weight_eq_zero_of_card_ne e he := ite_eq_right_iff.mpr fun hm ↦ absurd (H.edge_card e hm) he
+
 private lemma isStrongIndep_ofUniform_iff [DecidableEq V] (H : UniformHypergraph r V) (I : Finset V)
     : (ofUniform H).IsStrongIndep I ↔ H.IsStrongIndep I := by
   simp only [IsStrongIndep, ofUniform, isStrongIndep_iff]; exact ⟨fun h e he ↦ h e (by simp [he]),
     fun h e hp ↦ by by_cases he : e ∈ H.edges; exacts [h e he, by simp [he] at hp]⟩
+
 private def totalWeight [Fintype V] (w : QGraph r V) : ℝ := ∑ e : Finset V, w.weight e
+
 private lemma totalWeight_nonneg [Fintype V] (w : QGraph r V) : 0 ≤ w.totalWeight := sum_nonneg fun
   e _ ↦ w.weight_nonneg e
 
@@ -158,37 +167,47 @@ section Finite
 variable [Fintype V] [DecidableEq V]
 private def codegree (w : QGraph r V) (T : Finset V) : ℝ := ∑ e : Finset V, if T ⊆ e then w.weight e
   else 0
+
 private noncomputable def vertexMaxCodegree (w : QGraph r V) (j : ℕ) (v : V) : ℝ := if h : (((univ :
   Finset V).powersetCard j).filter (v ∈ ·)).Nonempty then (((univ : Finset V).powersetCard j).filter
   (v ∈ ·)).sup' h w.codegree else 0
+
 private noncomputable def phiSum (w : QGraph r V) (τ : ℝ) : ℝ := ∑ j ∈ Finset.Icc 2 r, phiWeight r j
   * (1 / τ ^ (j - 1)) * ∑ v : V, w.vertexMaxCodegree j v
+
 private lemma codegree_nonneg (w : QGraph r V) (T : Finset V) : 0 ≤ w.codegree T :=
   sum_nonneg fun e _ ↦ by split_ifs; exacts [w.weight_nonneg e, le_rfl]
+
 private lemma weight_le_codegree (w : QGraph r V) {T e : Finset V} (hTe : T ⊆ e) :
     w.weight e ≤ w.codegree T :=
   (by simp [hTe] : w.weight e = if T ⊆ e then w.weight e else 0).trans_le <|
     single_le_sum (f := fun e' ↦ if T ⊆ e' then w.weight e' else 0)
       (fun e' _ ↦ by split_ifs; exacts [w.weight_nonneg e', le_rfl]) (mem_univ e)
+
 private lemma vertexMaxCodegree_nonneg (w : QGraph r V) (j : ℕ) (v : V) : 0 ≤ w.vertexMaxCodegree j
     v := by
   dsimp only [vertexMaxCodegree]; split_ifs with h
   exacts [let ⟨T, hT⟩ := h; (w.codegree_nonneg T).trans (le_sup' w.codegree hT), le_rfl]
+
 private lemma phiSum_nonneg (w : QGraph r V) {τ : ℝ} (hτ : 0 ≤ τ) : 0 ≤ w.phiSum τ := sum_nonneg fun
   j _ ↦ mul_nonneg (mul_nonneg (phiWeight_nonneg r j) (by positivity)) (sum_nonneg fun v _ ↦
   w.vertexMaxCodegree_nonneg j v)
+
 private lemma phiSum_one (w : QGraph 1 V) (τ : ℝ) : w.phiSum τ = 0 := by simp [phiSum]
+
 private lemma codegree_le_vertexMaxCodegree (w : QGraph r V) {j : ℕ} {v : V} {T : Finset V} (hT : #T
     = j) (hvT : v ∈ T) : w.codegree T ≤ w.vertexMaxCodegree j v := by
   have hmem : T ∈ ((univ : Finset V).powersetCard j).filter (v ∈ ·) := mem_filter.mpr
     ⟨mem_powersetCard.mpr ⟨subset_univ T, hT⟩, hvT⟩
   have hne : (((univ : Finset V).powersetCard j).filter (v ∈ ·)).Nonempty := ⟨T, hmem⟩
   dsimp only [vertexMaxCodegree]; split_ifs; exact le_sup' w.codegree hmem
+
 private lemma vertexMaxCodegree_le_of_forall (w : QGraph r V) {j : ℕ} {v : V} {B : ℝ} (hB : 0 ≤ B)
     (hle : ∀ T : Finset V, #T = j → v ∈ T → w.codegree T ≤ B) : w.vertexMaxCodegree j v ≤ B := by
   dsimp only [vertexMaxCodegree]; split_ifs with h
   exacts [sup'_le h w.codegree fun T hT ↦ hle T (mem_powersetCard.mp (mem_filter.mp hT).1).2
     (mem_filter.mp hT).2, hB]
+
 private lemma sum_vertexMaxCodegree_two_le (w : QGraph (r + 1) V) (hr : 1 ≤ r)
     {τ : ℝ} (hτ : 0 < τ) : ∑ v : V, w.vertexMaxCodegree 2 v ≤
       (1 / (2 : ℝ) ^ ((r + 1).choose 2 - 1)) * τ * w.phiSum τ := by
@@ -202,6 +221,7 @@ private lemma sum_vertexMaxCodegree_two_le (w : QGraph (r + 1) V) (hr : 1 ≤ r)
   have h2pos : (0 : ℝ) < (2 : ℝ) ^ ((r + 1).choose 2 - 1) := by positivity
   exact (le_of_eq (by field_simp [h2pos.ne', hτ.ne'])).trans (mul_le_mul_of_nonneg_left hsingle
     (by positivity))
+
 private lemma sum_codegree_powersetCard (w : QGraph r V) (ℓ : ℕ) : ∑ T ∈ (univ : Finset
     V).powersetCard ℓ, w.codegree T = (r.choose ℓ : ℝ) * w.totalWeight := by
   simp only [codegree, totalWeight]; rw [sum_comm, mul_sum]; refine sum_congr rfl fun e _ ↦ ?_
@@ -210,12 +230,14 @@ private lemma sum_codegree_powersetCard (w : QGraph r V) (ℓ : ℕ) : ∑ T ∈
       ext T; simp only [mem_filter, mem_powersetCard, subset_univ, true_and, and_comm],
       sum_const, card_powersetCard, her, nsmul_eq_mul]
   · simp [w.weight_eq_zero_of_card_ne e her]
+
 private lemma sum_codegree_singleton (w : QGraph r V) : ∑ v : V, w.codegree {v} = (r : ℝ) *
     w.totalWeight := by
   rw [sum_bij (fun v (_ : v ∈ univ) ↦ ({v} : Finset V)) (fun v _ ↦ mem_powersetCard.mpr ⟨subset_univ
     _, card_singleton v⟩) (fun _ _ _ _ hEq ↦ singleton_injective hEq)
     (fun T hT ↦ let ⟨v, hv⟩ := card_eq_one.mp (mem_powersetCard.mp hT).2; ⟨v, mem_univ v, hv.symm⟩)
     (fun _ _ ↦ rfl), sum_codegree_powersetCard, Nat.choose_one_right]
+
 private lemma totalWeight_sub_induce_le_sum_codegree (w : QGraph r V) (C : Finset V) : w.totalWeight
     - (w.induce C).totalWeight ≤ ∑ v ∈ univ \ C, w.codegree {v} := by
   rw [totalWeight, totalWeight, ← sum_sub_distrib, show ∑ v ∈ univ \ C, w.codegree {v} = ∑ e :
@@ -229,6 +251,7 @@ private lemma totalWeight_sub_induce_le_sum_codegree (w : QGraph r V) (C : Finse
       single_le_sum (f := fun u ↦ if u ∈ e then w.weight e else 0)
         (fun _ _ ↦ by split_ifs; exacts [w.weight_nonneg e, le_rfl])
         (mem_sdiff.mpr ⟨mem_univ v, hvC⟩)
+
 private lemma sum_codegree_le_mul_totalWeight_sub_induce (w : QGraph r V) (C : Finset V) : ∑ v ∈
     univ \ C, w.codegree {v} ≤ (r : ℝ) * (w.totalWeight - (w.induce C).totalWeight) := by
   rw [totalWeight, totalWeight, ← sum_sub_distrib, mul_sum, show ∑ v ∈ univ \ C, w.codegree {v} = ∑
@@ -244,15 +267,18 @@ private lemma sum_codegree_le_mul_totalWeight_sub_induce (w : QGraph r V) (C : F
         (Nat.cast_le.mpr (w.card_eq_of_weight_pos hpos ▸ card_le_card fun _ hv ↦
           (mem_filter.mp hv).2)) hpos.le
   · simp [le_antisymm (not_lt.mp hpos) (w.weight_nonneg e)]
+
 private lemma totalWeight_ofUniform (H : UniformHypergraph r V) : (ofUniform H).totalWeight =
     (#H.edges : ℝ) := by
   simp only [totalWeight, ofUniform, ← sum_filter, filter_mem_eq_inter, univ_inter, sum_const,
     nsmul_eq_mul, mul_one]
+
 private lemma totalWeight_induce_ofUniform (H : UniformHypergraph r V) (U : Finset V) : ((ofUniform
     H).induce U).totalWeight = (#(H.induce U).edges : ℝ) := by
   rw [show (ofUniform H).induce U = ofUniform (H.induce U) by
     ext e; simp only [induce, ofUniform, mem_induce_edges_iff]
     by_cases hU : e ⊆ U <;> by_cases hH : e ∈ H.edges <;> simp [hU, hH], totalWeight_ofUniform]
+
 private lemma codegree_ofUniform (H : UniformHypergraph r V) (T : Finset V) : (ofUniform H).codegree
     T = (H.codegree T : ℝ) := by
   simp only [codegree, ofUniform, UniformHypergraph.codegree_def]
@@ -261,6 +287,7 @@ private lemma codegree_ofUniform (H : UniformHypergraph r V) (T : Finset V) : (o
     rw [sum_filter, ← sum_subset (subset_univ H.edges)]
     · exact sum_congr rfl fun e he ↦ by by_cases hT : T ⊆ e <;> simp [he, hT]
     · exact fun e _ he ↦ by by_cases hT : T ⊆ e <;> simp [he, hT]]; simp
+
 private lemma phiSum_ofUniform_le {H : UniformHypergraph r V} (hr : 2 ≤ r) (hne : H.edges.Nonempty)
     {B τ : ℝ} (hB : 1 ≤ B) (hτ : 0 < τ) :
     (ofUniform H).phiSum (B * τ) ≤ ((r : ℝ) / B) * (#H.edges : ℝ) * H.codegreeFunction τ := by
@@ -295,11 +322,13 @@ end QGraph
 
 private lemma choose_two_succ (m : ℕ) : (m + 1).choose 2 = m.choose 2 + m := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ', Nat.choose_one_right, add_comm]
+
 private lemma phiWeight_mul_two_pow {r ℓ : ℕ} (hr : 2 ≤ r) : QGraph.phiWeight r ℓ * (2 : ℝ) ^ r =
     QGraph.phiWeight (r + 1) ℓ := by
   have hch : (r + 1).choose 2 - 1 = (r.choose 2 - 1) + r := by
     have := Nat.choose_pos hr; have := choose_two_succ r; omega
   dsimp only [QGraph.phiWeight]; rw [hch, pow_add]; ring
+
 private lemma phiWeight_le_half_succ {r ℓ : ℕ} (h2 : 2 ≤ ℓ) (hℓr : ℓ ≤ r) : QGraph.phiWeight r ℓ ≤
     (1 / 2) * QGraph.phiWeight (r + 1) (ℓ + 1) := by
   have hc1 := Nat.choose_pos (h2.trans hℓr); have hc2 := choose_two_succ r
@@ -310,6 +339,7 @@ private lemma phiWeight_le_half_succ {r ℓ : ℕ} (h2 : 2 ≤ ℓ) (hℓr : ℓ
     ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0),
     ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), show ((ℓ + 1) - 1 : ℕ) = ℓ by omega]
   exact zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega)
+
 private lemma factorial_mul_two_le_pow_choose {r : ℕ} (hr : 2 ≤ r) : ((r - 1).factorial : ℝ) * 2 ≤
     (2 : ℝ) ^ ((r + 1).choose 2 - 1) := by
   suffices hnat : (r - 1).factorial * 2 ≤ 2 ^ ((r + 1).choose 2 - 1) by exact_mod_cast hnat
@@ -323,23 +353,30 @@ private lemma factorial_mul_two_le_pow_choose {r : ℕ} (hr : 2 ≤ r) : ((r - 1
       rw [Nat.add_sub_cancel, ← Nat.mul_factorial_pred (by omega), mul_assoc], hch, Nat.pow_add]
     exact Nat.mul_le_mul ((Nat.lt_two_pow_self (n := m)).le.trans (Nat.pow_le_pow_right (by omega)
       (by omega))) ih
+
 private structure QScytheState (V : Type*) where
   (act : Finset (Finset V)) (aWeight : Finset V → ℝ) (S W : Finset V) (E2 : Finset (Finset V))
 
 section ScytheStep
 variable {r : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
 private def qActWeight (w : QGraph (r + 1) V) (act : Finset (Finset V)) : ℝ := ∑ e ∈ act, w.weight e
+
 private def qActDeg (w : QGraph (r + 1) V) (act : Finset (Finset V)) (v : V) : ℝ := ∑ e ∈ act, if v
   ∈ e then w.weight e else 0
+
 private def qCodegreeFn (a : Finset V → ℝ) (T : Finset V) : ℝ := ∑ e : Finset V, if T ⊆ e then a e
   else 0
+
 private noncomputable def qPickMaxDeg (hVne : (univ : Finset V).Nonempty) (w : QGraph (r + 1) V)
   (act : Finset (Finset V)) : V := (Finset.exists_max_image univ (qActDeg w act) hVne).choose
+
 private noncomputable def qAddLink (w : QGraph (r + 1) V) (act : Finset (Finset V)) (v : V) (a :
   Finset V → ℝ) (e' : Finset V) : ℝ := a e' + if v ∉ e' ∧ insert v e' ∈ act then w.weight (insert v
   e') else 0
+
 private noncomputable def qCap (r : ℕ) (w : QGraph (r + 1) V) (τ : ℝ) (T : Finset V) : ℝ := (if #T =
   1 then (r : ℝ) else (2 : ℝ) ^ r) * τ * w.codegree T
+
 private noncomputable def qScytheStep (hVne : (univ : Finset V).Nonempty) (w : QGraph (r + 1) V) (D
     : Finset V → ℝ) (X : Finset V) (st : QScytheState V) : QScytheState V := by
   classical
@@ -349,6 +386,7 @@ private noncomputable def qScytheStep (hVne : (univ : Finset V).Nonempty) (w : Q
     ⟨st.act.filter fun e ↦ v ∉ e ∧ ∀ T ∈ e.powerset, 1 ≤ #T → #T ≤ r → qCodegreeFn a' T < D T, a',
       insert v st.S, st.W, st.E2 ∪ st.act.filter (v ∈ ·)⟩
   else ⟨st.act.filter (v ∉ ·), st.aWeight, st.S, insert v st.W, st.E2⟩
+
 private noncomputable def qScytheLoop (hVne : (univ : Finset V).Nonempty) (w : QGraph (r + 1) V) (D
   : Finset V → ℝ) (X : Finset V) : ℕ → QScytheState V → QScytheState V
   | 0, st => st
@@ -356,6 +394,7 @@ private noncomputable def qScytheLoop (hVne : (univ : Finset V).Nonempty) (w : Q
     classical
     exact if 4 * qActWeight w st.act ≤ w.totalWeight then st else qScytheLoop hVne w D X
       k (qScytheStep hVne w D X st)
+
 private lemma qScytheLoop_S_subset (hVne : (univ : Finset V).Nonempty) (w : QGraph (r + 1) V) (D :
   Finset V → ℝ) (X : Finset V) : ∀ (k : ℕ) (st : QScytheState V), st.S ⊆ (qScytheLoop hVne w D X k
   st).S
@@ -365,6 +404,7 @@ private lemma qScytheLoop_S_subset (hVne : (univ : Finset V).Nonempty) (w : QGra
     dsimp only [qScytheLoop]; split_ifs
     exacts [Subset.rfl, (by dsimp only [qScytheStep]; split_ifs; exacts [subset_insert _ _,
       Subset.rfl] : st.S ⊆ _).trans (qScytheLoop_S_subset hVne w D X k _)]
+
 private lemma qScytheLoop_congr (hVne : (univ : Finset V).Nonempty) (w : QGraph (r + 1) V) (D :
   Finset V → ℝ) {I T : Finset V} : ∀ (k : ℕ) (st : QScytheState V), (qScytheLoop hVne w D I k st).S
   ⊆ T → T ⊆ I → qScytheLoop hVne w D T k st = qScytheLoop hVne w D I k st
@@ -378,6 +418,7 @@ private lemma qScytheLoop_congr (hVne : (univ : Finset V).Nonempty) (w : QGraph 
       rw [show qScytheStep hVne w D T st = qScytheStep hVne w D I st by
         dsimp only [qScytheStep]; by_cases hvI : v ∈ I <;> simp [v, hvI, hiff]]
       exact qScytheLoop_congr hVne w D k _ hST hTI
+
 private lemma qActDeg_pickMaxDeg_gt (hVne : (univ : Finset V).Nonempty)
     {w : QGraph (r + 1) V} {act : Finset (Finset V)} (hcard : ∀ e ∈ act, #e = r + 1)
     (hnot : ¬ 4 * qActWeight w act ≤ w.totalWeight) :
@@ -395,6 +436,7 @@ private lemma qActDeg_pickMaxDeg_gt (hVne : (univ : Finset V).Nonempty)
       (mem_univ u)).trans_eq (by rw [sum_const, card_univ, nsmul_eq_mul]; rfl)
   rw [div_lt_iff₀ (by positivity)]
   nlinarith [not_le.mp hnot, show (0 : ℝ) < ((r + 1 : ℕ) : ℝ) by positivity]
+
 private lemma qScytheLoop_halted (hVne : (univ : Finset V).Nonempty)
     {w : QGraph (r + 1) V} (hwpos : 0 < w.totalWeight) (D : Finset V → ℝ) (X : Finset V) :
     ∀ (k : ℕ) (st : QScytheState V), (∀ e ∈ st.act, #e = r + 1) → 4 * qActWeight w (qScytheLoop hVne
@@ -420,6 +462,7 @@ private lemma qScytheLoop_halted (hVne : (univ : Finset V).Nonempty)
         (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun hEq ↦ hnotmem (hEq ▸ he₀act)⟩)
       exact (qScytheLoop_halted hVne hwpos D X k _ fun e he ↦ hcard e (hsub he)).elim Or.inl fun h2
         ↦ Or.inr (by omega)
+
 private lemma qCodegreeFn_addLink_eq (w : QGraph (r + 1) V) (act : Finset (Finset V)) (v : V) (a :
     Finset V → ℝ) (T : Finset V) : qCodegreeFn (qAddLink w act v a) T = qCodegreeFn a T + if v ∈ T
     then 0 else ∑ e ∈ act, if insert v T ⊆ e then w.weight e else 0 := by
@@ -442,9 +485,11 @@ private lemma qCodegreeFn_addLink_eq (w : QGraph (r + 1) V) (act : Finset (Finse
         ⟨e.erase v, mem_filter.mpr ⟨mem_univ _, fun x hx ↦ mem_erase.mpr ⟨fun hxv ↦ hvT (hxv ▸ hx),
           hsub (mem_insert_of_mem hx)⟩, notMem_erase v e, by rwa [insert_erase hve]⟩,
           insert_erase hve⟩) fun _ _ ↦ rfl
+
 private lemma sum_qAddLink_eq (w : QGraph (r + 1) V) (act : Finset (Finset V)) (v : V) (a : Finset V
     → ℝ) : ∑ e' : Finset V, qAddLink w act v a e' = (∑ e' : Finset V, a e') + qActDeg w act v := by
   simpa [qCodegreeFn, qActDeg] using qCodegreeFn_addLink_eq w act v a ∅
+
 private structure QScytheInv (w : QGraph (r + 1) V) (supp : Finset (Finset V))
     (τ : ℝ) (st : QScytheState V) : Prop where
   (act_sub : st.act ⊆ supp) (a_nonneg : ∀ e', 0 ≤ st.aWeight e')
@@ -459,6 +504,7 @@ private structure QScytheInv (w : QGraph (r + 1) V) (supp : Finset (Finset V))
   E2_sum : ∑ e ∈ st.E2, w.weight e = ∑ e' : Finset V, st.aWeight e'
   removed : ∀ e ∈ supp, e ∉ st.act → (∃ u ∈ e, u ∈ st.W) ∨ e ∈ st.E2 ∨
     (∃ T ⊆ e, 1 ≤ #T ∧ #T ≤ r ∧ qCap r w τ T ≤ qCodegreeFn st.aWeight T)
+
 private lemma qScytheInv_init (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : Finset (Finset V)} {τ : ℝ}
     (hτ0 : 0 < τ) (hsupp : ∀ e, e ∈ supp ↔ 0 < w.weight e) :
     QScytheInv w supp τ ⟨supp, fun _ ↦ 0, ∅, ∅, ∅⟩ :=
@@ -476,6 +522,7 @@ private lemma qScytheInv_init (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : Fins
     S_disj := fun _ hv ↦ absurd hv (notMem_empty _), S_card_le := by simp,
     E2_disj := disjoint_empty_left _, E2_sub := empty_subset _, E2_sum := by simp,
     removed := fun _ he hne ↦ absurd he hne }
+
 private lemma qScytheInv_step (hVne : (univ : Finset V).Nonempty) {w : QGraph (r + 1) V}
     {supp : Finset (Finset V)} {τ : ℝ} (hwpos : 0 < w.totalWeight)
     (hsupp : ∀ e, e ∈ supp ↔ 0 < w.weight e) (X : Finset V) {st : QScytheState V}
@@ -563,6 +610,7 @@ private lemma qScytheInv_step (hVne : (univ : Finset V).Nonempty) {w : QGraph (r
             mem_insert_self v st.W⟩
         · exact (hinv.removed e hesupp heact).elim (fun ⟨u, hue, huW⟩ ↦ Or.inl ⟨u, hue,
             mem_insert_of_mem huW⟩) Or.inr }
+
 private lemma qScytheInv_loop (hVne : (univ : Finset V).Nonempty) {w : QGraph (r + 1) V}
     {supp : Finset (Finset V)} {τ : ℝ} (hwpos : 0 < w.totalWeight)
     (hsupp : ∀ e, e ∈ supp ↔ 0 < w.weight e) (X : Finset V) : ∀ (k : ℕ) (st : QScytheState V),
@@ -573,9 +621,11 @@ private lemma qScytheInv_loop (hVne : (univ : Finset V).Nonempty) {w : QGraph (r
     dsimp only [qScytheLoop]; split_ifs with hhalt
     exacts [hinv, qScytheInv_loop hVne hwpos hsupp X k _
       (qScytheInv_step hVne hwpos hsupp X hinv hhalt)]
+
 private structure QScytheIndepInv (w : QGraph (r + 1) V) (I : Finset V)
     (st : QScytheState V) : Prop where
   (S_sub : st.S ⊆ I) (W_disj : Disjoint st.W I) (a_indep : ∀ e', 0 < st.aWeight e' → ¬ e' ⊆ I)
+
 private lemma qScytheIndepInv_loop (hVne : (univ : Finset V).Nonempty) {w : QGraph (r + 1) V}
     (D : Finset V → ℝ) {I : Finset V} (hI : w.IsStrongIndep I) : ∀ (k : ℕ) (st : QScytheState V),
     (∀ e', 0 ≤ st.aWeight e') → QScytheIndepInv w I st →
@@ -595,6 +645,7 @@ private lemma qScytheIndepInv_loop (hVne : (univ : Finset V).Nonempty) {w : QGra
         · rw [le_antisymm (not_lt.mp hold) (ha_nn e'), zero_add] at hpos; split_ifs at hpos
           exacts [hI (insert v e') hpos (insert_subset hvI he'I), absurd hpos (lt_irrefl 0)]
       · exact ⟨hind.S_sub, Finset.disjoint_insert_left.mpr ⟨hvI, hind.W_disj⟩, hind.a_indep⟩
+
 private lemma sum_biUnion_le_nonneg {ι α : Type*} [DecidableEq α] {f : α → ℝ} (hf : ∀ x, 0 ≤ f x)
     (s : Finset ι) (g : ι → Finset α) : ∑ x ∈ s.biUnion g, f x ≤ ∑ i ∈ s, ∑ x ∈ g i, f x := by
   classical
@@ -604,6 +655,7 @@ private lemma sum_biUnion_le_nonneg {ι α : Type*} [DecidableEq α] {f : α →
     rw [biUnion_insert, sum_insert ha]
     linarith [sum_union_inter (s₁ := g a) (s₂ := s.biUnion g) (f := f),
       sum_nonneg fun x (_ : x ∈ g a ∩ s.biUnion g) ↦ hf x]
+
 private lemma qScythe_card_S_le (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : Finset (Finset V)}
     {τ : ℝ} (hτ0 : 0 < τ) (hwpos : 0 < w.totalWeight) (hVpos : (0 : ℝ) < (Fintype.card V : ℝ))
     (hphi : w.phiSum τ ≤ w.totalWeight) {st : QScytheState V} (hinv : QScytheInv w supp τ st) :
@@ -631,6 +683,7 @@ private lemma qScythe_card_S_le (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : Fi
   exact le_of_mul_le_mul_right (a := ((r + 1 : ℕ) : ℝ) * w.totalWeight)
     (by nlinarith [show (0 : ℝ) ≤ τ * (Fintype.card V : ℝ) * w.totalWeight by positivity])
     (by positivity)
+
 private lemma qScythe_loss_bound (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : Finset (Finset V)}
     {τ : ℝ} (hτ0 : 0 < τ) (hτhalf : τ ≤ 1 / 2) (hsupp : ∀ e, e ∈ supp ↔ 0 < w.weight e)
     {st : QScytheState V} (hinv : QScytheInv w supp τ st)
@@ -701,6 +754,7 @@ private lemma qScythe_loss_bound (hr : 1 ≤ r) {w : QGraph (r + 1) V} {supp : F
   change (3 / 4) * w.totalWeight ≤ (∑ e ∈ A₁, w.weight e) + (5 / (2 * τ)) * aHyp.totalWeight
   linarith [show (1 / (2 * τ)) * aHyp.totalWeight + (2 / τ) * aHyp.totalWeight = (5 / (2 * τ)) *
     aHyp.totalWeight by field_simp [hτ0.ne']; ring]
+
 private lemma qScythe_a_phiSum_le {w : QGraph (r + 1) V} {supp : Finset (Finset V)}
     {τ : ℝ} (hτ0 : 0 < τ) {st : QScytheState V} (hinv : QScytheInv w supp τ st) :
     (⟨st.aWeight, hinv.a_nonneg, hinv.a_card⟩ : QGraph r V).phiSum τ ≤ (3 / 2) * τ * w.phiSum τ :=
@@ -758,6 +812,7 @@ private lemma qScythe_a_phiSum_le {w : QGraph (r + 1) V} {supp : Finset (Finset 
         exact sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_left (by omega)) fun j hj _ ↦
           mul_nonneg (by positivity) (hnn j hj)
     linarith
+
 private lemma qScythe_case1_weight {w : QGraph (r + 1) V} {supp : Finset (Finset V)} (W : Finset V)
     (hcase1 : w.totalWeight / 4 ≤ ∑ e ∈ supp.filter (fun e ↦ ∃ u ∈ e, u ∈ W), w.weight e) :
     (w.induce (univ \ W)).totalWeight ≤ (3 / 4) * w.totalWeight := by
@@ -776,6 +831,7 @@ private def HasTelescopingStep {m : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
   ℝ) ≤ 6 * ((m - 1 : ℕ) : ℝ) * τ * (Fintype.card V : ℝ) ∧ I ⊆ g I ∧ w.totalWeight ≤ (5 : ℝ) ^ (m -
   1) * ((m - 1).factorial : ℝ) * (∑ v ∈ univ \ g I, w.codegree {v}) + (10 : ℝ) ^ (m - 1) * w.phiSum
   τ ∧ (∀ T : Finset V, f I ⊆ T → T ⊆ I → f T = f I ∧ g T = g I)
+
 private lemma exists_telescoping_step_one.{u} : ∀ {V : Type u} [Fintype V] [DecidableEq V]
     (w : QGraph 1 V) {τ : ℝ}, 0 < τ → τ ≤ 1 / 2 → (10 : ℝ) ^ (1 - 1) * w.phiSum τ ≤ w.totalWeight →
     HasTelescopingStep w τ := by
@@ -795,6 +851,7 @@ private lemma exists_telescoping_step_one.{u} : ∀ {V : Type u} [Fintype V] [De
     · exact w.weight_eq_zero_of_card_ne e he1
   have hsub := w.totalWeight_sub_induce_le_sum_codegree g₀
   rw [hzero, sub_zero] at hsub; simpa [w.phiSum_one τ] using hsub
+
 private lemma telescoping_combine {r : ℕ} (hr : 1 ≤ r) {τ W A Sa Sw Pa Pw : ℝ} (hτ0 : 0 < τ)
     (hPw : 0 ≤ Pw) (hr1_z : r = 1 → Pa = 0) (hw_le : W ≤ (5 / τ) * A)
     (ha_tele : A ≤ (5 : ℝ) ^ (r - 1) * ((r - 1).factorial : ℝ) * Sa + (10 : ℝ) ^ (r - 1) * Pa)
@@ -834,6 +891,7 @@ private lemma telescoping_combine {r : ℕ} (hr : 1 ≤ r) {τ W A Sa Sw Pa Pw :
       (by nlinarith [show (0 : ℝ) ≤ (5 : ℝ) ^ r by positivity]) hPw
     have hmul_tele := mul_le_mul_of_nonneg_left ha_tele (by positivity : 0 ≤ 5 / τ)
     rw [mul_add] at hmul_tele; nlinarith [show (0 : ℝ) ≤ (10 : ℝ) ^ r by positivity]
+
 private lemma exists_telescoping_step_succ.{u} {r : ℕ} (hr : 1 ≤ r) (ih : ∀ {V : Type u} [Fintype V]
     [DecidableEq V] (w : QGraph r V) {τ : ℝ}, 0 < τ → τ ≤ 1 / 2 → (10 : ℝ) ^ (r - 1) * w.phiSum τ ≤
     w.totalWeight → HasTelescopingStep w τ) : ∀ {V : Type u} [Fintype V] [DecidableEq V] (w : QGraph
@@ -950,6 +1008,7 @@ private lemma exists_telescoping_step_succ.{u} {r : ℕ} (hr : 1 ≤ r) (ih : �
         obtain ⟨hfaT, hgaT⟩ := ha_rep T (subset_union_right.trans hT1) hT2
         change f_ih T = f_ih I at hfaT; change g_ih T = g_ih I at hgaT
         simp [hendEq, not_le.mpr hcase1, haEq, hsub_eq, hfaT, hgaT]
+
 private theorem exists_telescoping_step.{u} : ∀ m : ℕ, 1 ≤ m → ∀ {V : Type u} [Fintype V]
   [DecidableEq V] (w : QGraph m V) {τ : ℝ}, 0 < τ → τ ≤ 1 / 2 → (10 : ℝ) ^ (m - 1) * w.phiSum τ ≤
   w.totalWeight → HasTelescopingStep w τ
@@ -962,12 +1021,16 @@ end WeightedScytheChain
 section MainTheorem
 private noncomputable def bScale (k : ℕ) : ℝ :=
   1 + (10 : ℝ) ^ (k - 1) / (6 * ((k - 1).factorial : ℝ))
+
 private noncomputable def stepDropInv (k : ℕ) : ℝ := 2 * (5 : ℝ) ^ (k - 1) * (k.factorial : ℝ)
+
 private noncomputable def qConst (k : ℕ) : ℝ :=
   if k = 1 then 1 else stepDropInv k * 6 * ((k - 1 : ℕ) : ℝ) * bScale k
+
 private lemma one_le_bScale (k : ℕ) : 1 ≤ bScale k := by
   dsimp only [bScale]
   linarith [show (0 : ℝ) ≤ (10 : ℝ) ^ (k - 1) / (6 * ((k - 1).factorial : ℝ)) by positivity]
+
 private lemma ten_pow_le_mul_factorial (m : ℕ) : 10 ^ m ≤ 2760 * m.factorial := by
   by_cases hm : m < 10
   · exact (by decide : ∀ n ∈ range 10, 10 ^ n ≤ 2760 * n.factorial) m (mem_range.mpr hm)
@@ -977,22 +1040,26 @@ private lemma ten_pow_le_mul_factorial (m : ℕ) : 10 ^ m ≤ 2760 * m.factorial
       rw [Nat.pow_succ, Nat.factorial_succ]
       exact (Nat.mul_le_mul_right 10 ih).trans
         ((Nat.mul_le_mul_left _ (by omega : 10 ≤ n + 1)).trans_eq (by ring))
+
 private lemma bScale_le (k : ℕ) : bScale k ≤ 461 := by
   dsimp only [bScale]
   have hfpos : (0 : ℝ) < ((k - 1).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos (k - 1)
   have h10 : (10 : ℝ) ^ (k - 1) ≤ 2760 * ((k - 1).factorial : ℝ) := by
     exact_mod_cast ten_pow_le_mul_factorial (k - 1)
   rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ (by positivity)]; linarith
+
 private lemma twenty_le_stepDropInv {k : ℕ} (hk : 2 ≤ k) : 20 ≤ stepDropInv k := by
   dsimp only [stepDropInv]
   nlinarith [show (5 : ℝ) ≤ (5 : ℝ) ^ (k - 1) from le_self_pow₀ (by norm_num) (by omega),
     show (2 : ℝ) ≤ (k.factorial : ℝ) by exact_mod_cast Nat.factorial_le hk]
+
 private lemma log_two_le_three_fourths : Real.log 2 ≤ 3 / 4 := by
   have h16 : (2 : ℝ) ^ 4 < Real.exp 3 := (by norm_num : (2 : ℝ) ^ 4 < (2.7182818283 : ℝ) ^ 3).trans
     ((pow_lt_pow_left₀ Real.exp_one_gt_d9 (by norm_num) (by omega)).trans_eq ((Real.exp_nat_mul 1
     3).symm.trans (by ring_nf)))
   have hlog := Real.log_lt_log (by positivity) h16
   rw [Real.log_pow, Real.log_exp] at hlog; norm_num at hlog; linarith
+
 private lemma five_pow_le_factorial_sq {k : ℕ} (hk : 2 ≤ k) :
     12 * 5 ^ (k - 1) ≤ 500 * k.factorial ^ 2 := by
   induction k, hk using Nat.le_induction with
@@ -1004,6 +1071,7 @@ private lemma five_pow_le_factorial_sq {k : ℕ} (hk : 2 ≤ k) :
       _ ≤ (m + 1) ^ 2 * (500 * m.factorial ^ 2) :=
           (Nat.mul_le_mul_left 5 ih).trans (Nat.mul_le_mul_right _ (by nlinarith))
       _ = 500 * ((m + 1) * m.factorial) ^ 2 := by ring
+
 private lemma fifty_pow_le_factorial_cube {k : ℕ} (hk : 2 ≤ k) :
     (k - 1) * 50 ^ (k - 1) ≤ 250 * k.factorial ^ 3 := by
   by_cases hk3 : k ≤ 3
@@ -1023,6 +1091,7 @@ private lemma fifty_pow_le_factorial_cube {k : ℕ} (hk : 2 ≤ k) :
         _ ≤ (m + 1) ^ 3 * ((m - 1) * 50 ^ (m - 1)) :=
             (Nat.mul_le_mul_right _ hstep).trans_eq (by ring)
         _ ≤ 250 * ((m + 1) * m.factorial) ^ 3 := (Nat.mul_le_mul_left _ ih).trans_eq (by ring)
+
 private lemma qConst_pos_and_le {k : ℕ} (hk : 1 ≤ k) :
     0 < qConst k ∧ qConst k ≤ 1000 * (k.factorial : ℝ) ^ 3 * (k : ℝ) := by
   by_cases hk1 : k = 1
@@ -1054,6 +1123,7 @@ private lemma qConst_pos_and_le {k : ℕ} (hk : 1 ≤ k) :
     have h2R : ((k - 1 : ℕ) : ℝ) * (50 : ℝ) ^ (k - 1) ≤ 250 * (k.factorial : ℝ) ^ 3 := by
       exact_mod_cast fifty_pow_le_factorial_cube hk2
     nlinarith [show (0 : ℝ) ≤ (k : ℝ) by positivity]
+
 private lemma exists_uniform_step.{u} {k : ℕ} (hk : 2 ≤ k) {V : Type u} [Fintype V] [DecidableEq V]
     (G : UniformHypergraph k V) (hne : G.edges.Nonempty) {τ : ℝ} (hτ0 : 0 < τ)
     (hτub : τ < 1 / (200 * (k.factorial : ℝ) ^ 2 * (k : ℝ)))
@@ -1103,14 +1173,17 @@ private lemma exists_uniform_step.{u} {k : ℕ} (hk : 2 ≤ k) {V : Type u} [Fin
     rw [div_le_iff₀ hdpos]; dsimp only [stepDropInv]; linarith
   linarith [show (1 - 1 / stepDropInv k) * (#G.edges : ℝ) = (#G.edges : ℝ) - (#G.edges : ℝ) /
     stepDropInv k by ring]
+
 private noncomputable def outerU {V : Type*} [Fintype V] [DecidableEq V] (stepPair : Finset V →
   (Finset V → Finset V) × (Finset V → Finset V)) : ℕ → Finset V → Finset V
   | 0, _ => univ
   | t + 1, X => let U := outerU stepPair t X; U ∩ (stepPair U).2 X
+
 private noncomputable def outerS {V : Type*} [Fintype V] [DecidableEq V] (stepPair : Finset V →
   (Finset V → Finset V) × (Finset V → Finset V)) : ℕ → Finset V → Finset V
   | 0, _ => ∅
   | t + 1, I => outerS stepPair t I ∪ (stepPair (outerU stepPair t I)).1 I
+
 private lemma exists_iterated_containers.{u} {k : ℕ} (hk2 : 2 ≤ k) {V : Type u} [Fintype V]
     [DecidableEq V] (H : UniformHypergraph k V) (hne : H.edges.Nonempty) {ε τ : ℝ} (hε0 : 0 < ε)
     (hτ0 : 0 < τ) (hτub : τ < 1 / (200 * (k.factorial : ℝ) ^ 2 * (k : ℝ)))

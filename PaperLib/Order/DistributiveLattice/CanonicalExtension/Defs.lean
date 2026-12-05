@@ -90,6 +90,7 @@ def OpenElems : Set C := {u : C | ∃ S : Set A, u = sSup (e '' S)}
 def ClosedElems : Set C := {u : C | ∃ S : Set A, u = sInf (e '' S)}
 
 lemma openElems_def : OpenElems e = {u : C | ∃ S : Set A, u = sSup (e '' S)} := rfl
+
 lemma closedElems_def : ClosedElems e = {u : C | ∃ S : Set A, u = sInf (e '' S)} := rfl
 
 @[grind =]
@@ -159,11 +160,16 @@ section OpenClosedBasics
 variable {A C : Type*} [DistribLattice A] [BoundedOrder A] [CompleteLattice C]
 
 lemma embed_mem_openElems (e : BoundedLatticeHom A C) (a : A) : e a ∈ OpenElems e := ⟨{a}, by simp⟩
+
 lemma embed_mem_closedElems (e : BoundedLatticeHom A C) (a : A) :
     e a ∈ ClosedElems e := ⟨{a}, by simp⟩
+
 lemma bot_mem_openElems (e : BoundedLatticeHom A C) : (⊥ : C) ∈ OpenElems e := ⟨∅, by simp⟩
+
 lemma top_mem_openElems (e : BoundedLatticeHom A C) : (⊤ : C) ∈ OpenElems e := ⟨{⊤}, by simp⟩
+
 lemma bot_mem_closedElems (e : BoundedLatticeHom A C) : (⊥ : C) ∈ ClosedElems e := ⟨{⊥}, by simp⟩
+
 lemma top_mem_closedElems (e : BoundedLatticeHom A C) : (⊤ : C) ∈ ClosedElems e := ⟨∅, by simp⟩
 
 /-- `OpenElems e` is closed under arbitrary suprema. -/

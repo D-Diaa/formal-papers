@@ -55,44 +55,61 @@ variable {m}
 
 /-- Definitional unfolding of `MonomialOrder.tail`. -/
 theorem tail_def (f : MvPolynomial σ R) : m.tail f = f - m.leadingTerm f := rfl
+
 @[simp, grind =] theorem tail_zero : m.tail (0 : MvPolynomial σ R) = 0 := by simp [tail_def]
+
 @[simp] theorem tail_C (c : R) : m.tail (C c : MvPolynomial σ R) = 0 := by simp [tail_def]
+
 @[simp] theorem tail_monomial (a : σ →₀ ℕ) (c : R) : m.tail (monomial a c) = 0 := by
   simp [tail_def]
+
 @[simp] theorem tail_X (i : σ) : m.tail (X i : MvPolynomial σ R) = 0 := by simp [tail_def]
+
 @[simp] theorem tail_leadingTerm (f : MvPolynomial σ R) : m.tail (m.leadingTerm f) = 0 := by
   simp [tail_def]
+
 /-- Splitting `f` as its leading term plus its tail. -/
 theorem leadingTerm_add_tail (f : MvPolynomial σ R) : m.leadingTerm f + m.tail f = f := by
   rw [tail_def, add_sub_cancel]
+
 /-- Splitting `f` as its tail plus its leading term. -/
 theorem tail_add_leadingTerm (f : MvPolynomial σ R) : m.tail f + m.leadingTerm f = f := by
   rw [tail_def, sub_add_cancel]
+
 @[simp] theorem tail_neg (f : MvPolynomial σ R) : m.tail (-f) = -m.tail f := by
   simp [tail_def, sub_eq_add_neg, add_comm]
+
 theorem tail_eq_zero_iff (f : MvPolynomial σ R) : m.tail f = 0 ↔ f = m.leadingTerm f :=
   sub_eq_zero
+
 @[simp] theorem coeff_tail_degree (f : MvPolynomial σ R) : (m.tail f).coeff (m.degree f) = 0 := by
   classical
   simp [tail_def, leadingTerm, leadingCoeff]
+
 theorem not_degree_mem_support_tail (f : MvPolynomial σ R) :
     m.degree f ∉ (m.tail f).support := by simp [mem_support_iff]
+
 theorem coeff_tail_of_ne {f : MvPolynomial σ R} {a : σ →₀ ℕ} (ha : a ≠ m.degree f) :
     (m.tail f).coeff a = f.coeff a := by
   classical
   simp [tail_def, leadingTerm, ha.symm]
+
 theorem mem_support_tail_iff {f : MvPolynomial σ R} {a : σ →₀ ℕ} :
     a ∈ (m.tail f).support ↔ a ∈ f.support ∧ a ≠ m.degree f := by
   rcases eq_or_ne a (m.degree f) with rfl | ha <;> simp [mem_support_iff, coeff_tail_of_ne, *]
+
 theorem support_tail_subset (f : MvPolynomial σ R) : (m.tail f).support ⊆ f.support :=
   fun _ ha ↦ (mem_support_tail_iff.1 ha).1
+
 theorem degree_tail_le (f : MvPolynomial σ R) : m.degree (m.tail f) ≼[m] m.degree f := by
   rw [tail_def]; exact m.degree_sub_leadingTerm_le f
+
 /-- When the tail of `f` is nonzero, its leading exponent is strictly smaller than `m.degree f`. -/
 theorem degree_tail_lt {f : MvPolynomial σ R} (h : m.tail f ≠ 0) :
     m.degree (m.tail f) ≺[m] m.degree f := by
   rw [tail_def] at h ⊢
   exact m.degree_sub_leadingTerm_lt_degree (m.degree_ne_zero_of_sub_leadingTerm_ne_zero h)
+
 /-- The tail of `f` has strictly smaller leading exponent than `f` iff `m.degree f ≠ 0`. -/
 theorem degree_tail_lt_iff (f : MvPolynomial σ R) :
     m.degree (m.tail f) ≺[m] m.degree f ↔ m.degree f ≠ 0 := by
@@ -115,15 +132,19 @@ noncomputable def leadingMonomialSet (R : Type v) [CommSemiring R]
 /-- Definitional unfolding of `MonomialOrder.leadingMonomialSet`. -/
 theorem leadingMonomialSet_def (R : Type v) [CommSemiring R] (G : Set (MvPolynomial σ R)) :
     m.leadingMonomialSet R G = (fun f ↦ monomial (m.degree f) (1 : R)) '' (G \ {0}) := rfl
+
 theorem mem_leadingMonomialSet_iff {R : Type v} [CommSemiring R] {G : Set (MvPolynomial σ R)}
     {p : MvPolynomial σ R} : p ∈ m.leadingMonomialSet R G ↔
       ∃ f ∈ G, f ≠ 0 ∧ monomial (m.degree f) (1 : R) = p := by
   simp [leadingMonomialSet_def, Set.mem_image, and_assoc]
+
 @[simp] theorem leadingMonomialSet_empty (R : Type v) [CommSemiring R] :
     m.leadingMonomialSet R (∅ : Set (MvPolynomial σ R)) = ∅ := by simp [leadingMonomialSet_def]
+
 @[simp] theorem leadingMonomialSet_sdiff_singleton_zero (R : Type v) [CommSemiring R]
     (G : Set (MvPolynomial σ R)) :
     m.leadingMonomialSet R (G \ {0}) = m.leadingMonomialSet R G := by simp [leadingMonomialSet_def]
+
 theorem leadingMonomialSet_mono {m : MonomialOrder.{u, w} σ} {R : Type v} [CommSemiring R]
     {G H : Set (MvPolynomial σ R)} (hGH : G ⊆ H) :
     m.leadingMonomialSet R G ⊆ m.leadingMonomialSet R H :=
@@ -200,63 +221,80 @@ variable {m} {f g : MvPolynomial σ k} {G H : Set (MvPolynomial σ k)}
 theorem isInterreduced_iff : m.IsInterreduced G ↔ (0 : MvPolynomial σ k) ∉ G ∧
     ∀ f ∈ G, monomial (m.degree f) (1 : k) ∉ Algebra.adjoin k (m.leadingTerm '' (G \ {f})) :=
   Iff.rfl
+
 theorem isInterreduced_iff_degree_notMem_closure :
     m.IsInterreduced G ↔ (0 : MvPolynomial σ k) ∉ G ∧
       ∀ f ∈ G, m.degree f ∉ AddSubmonoid.closure (m.degree '' (G \ {f})) := by
   rw [isInterreduced_iff]; refine and_congr_right fun h0 ↦ forall₂_congr fun f _ ↦ ?_
   have hs : (G \ {f}) \ {0} = G \ {f} := Set.sdiff_singleton_eq_self fun h ↦ h0 h.1
   rw [monomial_one_mem_adjoin_leadingTerm_iff, hs]
+
 theorem IsInterreduced.ne_zero (h : m.IsInterreduced G) (hf : f ∈ G) : f ≠ 0 :=
   fun h0 ↦ h.1 (h0 ▸ hf)
+
 theorem IsInterreduced.degree_ne_zero (h : m.IsInterreduced G) (hf : f ∈ G) : m.degree f ≠ 0 :=
   fun hd ↦ h.2 f hf (by rw [hd, monomial_zero']; exact Subalgebra.one_mem _)
+
 theorem IsInterreduced.degree_injective (h : m.IsInterreduced G) : Set.InjOn m.degree G := by
   intro f hf g hg hfg; by_contra hne
   exact (isInterreduced_iff_degree_notMem_closure.1 h).2 f hf
     (AddSubmonoid.subset_closure ⟨g, ⟨hg, fun hgf ↦ hne hgf.symm⟩, hfg.symm⟩)
+
 theorem IsInterreduced.mono (h : m.IsInterreduced G) (hHG : H ⊆ G) : m.IsInterreduced H :=
   ⟨fun h0 ↦ h.1 (hHG h0), fun f hf hm ↦
     h.2 f (hHG hf) (Algebra.adjoin_mono (Set.image_mono (Set.sdiff_subset_sdiff_left hHG)) hm)⟩
+
 @[simp] theorem isInterreduced_empty (m : MonomialOrder.{u, w} σ) :
     m.IsInterreduced (∅ : Set (MvPolynomial σ k)) :=
   ⟨Set.notMem_empty 0, fun _ h ↦ False.elim (Set.notMem_empty _ h)⟩
+
 theorem isInterreduced_singleton_iff :
     m.IsInterreduced ({f} : Set (MvPolynomial σ k)) ↔ m.degree f ≠ 0 := by
   rw [isInterreduced_iff_degree_notMem_closure]
   refine ⟨fun h hd ↦ (h.2 f rfl) (by simp [hd]), fun hd ↦
     ⟨by simpa [eq_comm] using m.ne_zero_of_degree_ne_zero hd, fun g hg ↦ ?_⟩⟩
   obtain rfl : g = f := hg; simpa [Set.sdiff_self] using hd
+
 @[simp] theorem isInterreduced_singleton_X (m : MonomialOrder.{u, w} σ) (i : σ) :
     m.IsInterreduced ({X i} : Set (MvPolynomial σ k)) := by
   rw [isInterreduced_singleton_iff, m.degree_X]; exact Finsupp.single_ne_zero.2 one_ne_zero
 
 theorem isReducedWithRespectTo_iff : m.IsReducedWithRespectTo f G ↔
     ∀ a ∈ f.support, a ∉ AddSubmonoid.closure (m.degree '' (G \ {0})) := Iff.rfl
+
 theorem isReducedWithRespectTo_iff_monomial_notMem_adjoin :
     m.IsReducedWithRespectTo f G ↔
       ∀ a ∈ f.support, monomial a (1 : k) ∉ Algebra.adjoin k (m.leadingTerm '' G) := by
   simp only [isReducedWithRespectTo_iff, monomial_one_mem_adjoin_leadingTerm_iff]
+
 @[simp] theorem isReducedWithRespectTo_zero : m.IsReducedWithRespectTo (0 : MvPolynomial σ k) G :=
   by simp [isReducedWithRespectTo_iff]
+
 theorem isReducedWithRespectTo_empty :
     m.IsReducedWithRespectTo f (∅ : Set (MvPolynomial σ k)) ↔ f.coeff 0 = 0 := by
   simp only [isReducedWithRespectTo_iff, Set.empty_sdiff, Set.image_empty,
     AddSubmonoid.closure_empty, AddSubmonoid.mem_bot, mem_support_iff]
   exact ⟨fun h ↦ not_not.1 fun hc ↦ h 0 hc rfl, fun h a ha h0 ↦ ha (h0 ▸ h)⟩
+
 theorem IsReducedWithRespectTo.add (hf : m.IsReducedWithRespectTo f G)
     (hg : m.IsReducedWithRespectTo g G) : m.IsReducedWithRespectTo (f + g) G := by
   classical
   intro a ha; exact (Finset.mem_union.1 (support_add ha)).elim (hf a) (hg a)
+
 theorem IsReducedWithRespectTo.neg (hf : m.IsReducedWithRespectTo f G) :
     m.IsReducedWithRespectTo (-f) G := fun a ha ↦ hf a (by rwa [support_neg] at ha)
+
 theorem IsReducedWithRespectTo.sub (hf : m.IsReducedWithRespectTo f G)
     (hg : m.IsReducedWithRespectTo g G) : m.IsReducedWithRespectTo (f - g) G :=
   (sub_eq_add_neg f g).symm ▸ hf.add hg.neg
+
 theorem IsReducedWithRespectTo.smul (hf : m.IsReducedWithRespectTo f G) (c : k) :
     m.IsReducedWithRespectTo (c • f) G := fun a ha ↦ hf a (support_smul ha)
+
 theorem IsReducedWithRespectTo.mono (h : m.IsReducedWithRespectTo f G) (hHG : H ⊆ G) :
     m.IsReducedWithRespectTo f H := fun a ha haH ↦
   h a ha (AddSubmonoid.closure_mono (Set.image_mono (Set.sdiff_subset_sdiff_left hHG)) haH)
+
 theorem IsReducedWithRespectTo.congr_adjoin_leadingTerm {G₁ G₂ : Set (MvPolynomial σ k)}
     (hadj : Algebra.adjoin k (m.leadingTerm '' G₁) = Algebra.adjoin k (m.leadingTerm '' G₂)) :
     m.IsReducedWithRespectTo f G₁ ↔ m.IsReducedWithRespectTo f G₂ := by
@@ -273,45 +311,65 @@ theorem IsSubduction.isReducedWithRespectTo {ι : Type*} {b : ι → MvPolynomia
 
 theorem isReducedSet_iff : m.IsReducedSet G ↔ m.IsInterreduced G ∧
     ∀ f ∈ G, m.Monic f ∧ m.IsReducedWithRespectTo (m.tail f) G := Iff.rfl
+
 theorem IsReducedSet.isInterreduced (h : m.IsReducedSet G) : m.IsInterreduced G := h.1
+
 theorem IsReducedSet.monic (h : m.IsReducedSet G) (hf : f ∈ G) : m.Monic f := (h.2 f hf).1
+
 theorem IsReducedSet.isReducedWithRespectTo_tail (h : m.IsReducedSet G) (hf : f ∈ G) :
     m.IsReducedWithRespectTo (m.tail f) G := (h.2 f hf).2
+
 theorem IsReducedSet.ne_zero (h : m.IsReducedSet G) (hf : f ∈ G) : f ≠ 0 := h.1.ne_zero hf
+
 theorem IsReducedSet.degree_ne_zero (h : m.IsReducedSet G) (hf : f ∈ G) : m.degree f ≠ 0 :=
   h.1.degree_ne_zero hf
+
 theorem IsReducedSet.degree_injective (h : m.IsReducedSet G) : Set.InjOn m.degree G :=
   h.1.degree_injective
+
 theorem IsReducedSet.mono (h : m.IsReducedSet G) (hHG : H ⊆ G) : m.IsReducedSet H :=
   ⟨h.1.mono hHG,
     fun _ hf ↦ ⟨h.monic (hHG hf), (h.isReducedWithRespectTo_tail (hHG hf)).mono hHG⟩⟩
+
 @[simp] theorem isReducedSet_empty (m : MonomialOrder.{u, w} σ) :
     m.IsReducedSet (∅ : Set (MvPolynomial σ k)) :=
   ⟨m.isInterreduced_empty, fun _ h ↦ False.elim (Set.notMem_empty _ h)⟩
+
 @[simp] theorem isReducedSet_singleton_X (m : MonomialOrder.{u, w} σ) (i : σ) :
     m.IsReducedSet ({X i} : Set (MvPolynomial σ k)) := by
   refine ⟨m.isInterreduced_singleton_X i, fun f hf ↦ ?_⟩; obtain rfl : f = X i := hf; simp
 
 theorem isReducedSAGBIBasis_iff :
     m.IsReducedSAGBIBasis G A ↔ m.IsSAGBIBasis G A ∧ m.IsReducedSet G := Iff.rfl
+
 theorem IsReducedSAGBIBasis.isSAGBIBasis (h : m.IsReducedSAGBIBasis G A) :
     m.IsSAGBIBasis G A := h.1
+
 theorem IsReducedSAGBIBasis.isReducedSet (h : m.IsReducedSAGBIBasis G A) : m.IsReducedSet G := h.2
+
 theorem IsReducedSAGBIBasis.isInterreduced (h : m.IsReducedSAGBIBasis G A) :
     m.IsInterreduced G := h.2.1
+
 theorem IsReducedSAGBIBasis.subset (h : m.IsReducedSAGBIBasis G A) : G ⊆ A := h.1.subset
+
 theorem IsReducedSAGBIBasis.adjoin_eq (h : m.IsReducedSAGBIBasis G A) :
     Algebra.adjoin k G = A := h.1.adjoin_eq
+
 theorem IsReducedSAGBIBasis.monic (h : m.IsReducedSAGBIBasis G A) (hf : f ∈ G) :
     m.Monic f := h.2.monic hf
+
 theorem IsReducedSAGBIBasis.ne_zero (h : m.IsReducedSAGBIBasis G A) (hf : f ∈ G) : f ≠ 0 :=
   h.2.ne_zero hf
+
 theorem IsReducedSAGBIBasis.degree_ne_zero (h : m.IsReducedSAGBIBasis G A) (hf : f ∈ G) :
     m.degree f ≠ 0 := h.2.degree_ne_zero hf
+
 theorem IsReducedSAGBIBasis.degree_injective (h : m.IsReducedSAGBIBasis G A) :
     Set.InjOn m.degree G := h.2.degree_injective
+
 theorem IsReducedSAGBIBasis.isReducedWithRespectTo_tail (h : m.IsReducedSAGBIBasis G A)
     (hf : f ∈ G) : m.IsReducedWithRespectTo (m.tail f) G := h.2.isReducedWithRespectTo_tail hf
+
 @[simp] theorem isReducedSAGBIBasis_empty_bot (m : MonomialOrder.{u, w} σ) :
     m.IsReducedSAGBIBasis (∅ : Set (MvPolynomial σ k)) ⊥ :=
   ⟨isSAGBIBasis_iff.2 ⟨Set.empty_subset _, by simp⟩, m.isReducedSet_empty⟩
@@ -518,9 +576,11 @@ private lemma interreduceSet_props (B : Set (MvPolynomial σ k)) :
 /-- Every element of `m.interreduceSet B` belongs to `B`. -/
 theorem interreduceSet_subset (B : Set (MvPolynomial σ k)) : m.interreduceSet B ⊆ B :=
   (interreduceSet_props B).1
+
 /-- Interreduction preserves finiteness. -/
 theorem finite_interreduceSet (hB : B.Finite) : (m.interreduceSet B).Finite :=
   hB.subset (interreduceSet_subset B)
+
 /-- The interreduction of any set `B` is interreduced. -/
 theorem isInterreduced_interreduceSet (B : Set (MvPolynomial σ k)) :
     m.IsInterreduced (m.interreduceSet B) :=

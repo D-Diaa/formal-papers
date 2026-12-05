@@ -1226,6 +1226,7 @@ theorem HasWeakMGradientLp.ae_eq_zero_of_eq_zero {p : ℝ} (hp : 1 < p)
     (by rw [chartGradientRep_zero, ← hyg, hlev (hyv.trans hu0)])
 
 private def smoothPosPart (ε t : ℝ) : ℝ := if t ≤ 0 then 0 else Real.sqrt (t ^ 2 + ε ^ 2) - ε
+
 private def smoothPosPartDeriv (ε t : ℝ) : ℝ := if t ≤ 0 then 0 else t / Real.sqrt (t ^ 2 + ε ^ 2)
 
 private lemma hasDerivAt_smoothPosPart {ε : ℝ} (hε : 0 < ε) (t : ℝ) :

@@ -200,10 +200,14 @@ section WeakFisherKPPAPI
 variable {f : ℝ → ℝ}
 
 theorem IsWeakFisherKPP.contDiffOn (hf : IsWeakFisherKPP f) : ContDiffOn ℝ 1 f (Icc 0 1) := hf.1
+
 theorem IsWeakFisherKPP.continuousOn (hf : IsWeakFisherKPP f) : ContinuousOn f (Icc 0 1) :=
   hf.1.continuousOn
+
 theorem IsWeakFisherKPP.map_zero (hf : IsWeakFisherKPP f) : f 0 = 0 := hf.2.1
+
 theorem IsWeakFisherKPP.map_one (hf : IsWeakFisherKPP f) : f 1 = 0 := hf.2.2.1
+
 theorem IsWeakFisherKPP.pos_of_mem_Ioo (hf : IsWeakFisherKPP f) {s : ℝ} (hs : s ∈ Ioo 0 1) :
     0 < f s := hf.2.2.2.1 s hs
 
@@ -258,10 +262,14 @@ variable {f : ℝ → ℝ}
 
 theorem IsCompactMonostable.contDiffOn (hf : IsCompactMonostable f) :
     ContDiffOn ℝ 1 f (Icc 0 1) := hf.1
+
 theorem IsCompactMonostable.continuousOn (hf : IsCompactMonostable f) : ContinuousOn f (Icc 0 1) :=
   hf.1.continuousOn
+
 theorem IsCompactMonostable.map_zero (hf : IsCompactMonostable f) : f 0 = 0 := hf.2.1
+
 theorem IsCompactMonostable.map_one (hf : IsCompactMonostable f) : f 1 = 0 := hf.2.2.1
+
 theorem IsCompactMonostable.pos_of_mem_Ioo (hf : IsCompactMonostable f) {s : ℝ}
     (hs : s ∈ Ioo 0 1) : 0 < f s := hf.2.2.2.1 s hs
 

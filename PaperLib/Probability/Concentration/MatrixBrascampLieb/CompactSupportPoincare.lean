@@ -74,7 +74,9 @@ namespace PaperLib.ProbabilityTheory
 /-! ### 1. Matrix Square-Root, Cauchy--Schwarz, Weak Compactness, and Constancy Helpers -/
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Vec (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev eVec {n : ℕ} (i : Fin n) : E n := EuclideanSpace.single i (1 : ℝ)
 
 private lemma sqrt_isHermitian {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.PosSemidef) :

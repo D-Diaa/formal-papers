@@ -163,8 +163,10 @@ theorem isAnticommutativeMul :
 @[simp, grind =]
 theorem mul_self (a : FreeMetabelianAnticommAlgebra R X) : a * a = 0 :=
   isAnticommutativeMul R X a
+
 theorem mul_add_swap (a b : FreeMetabelianAnticommAlgebra R X) : a * b + b * a = 0 :=
   (isAnticommutativeMul R X).mul_add_swap a b
+
 theorem mul_swap (a b : FreeMetabelianAnticommAlgebra R X) : a * b = -(b * a) :=
   (isAnticommutativeMul R X).mul_swap a b
 
@@ -211,10 +213,12 @@ to a unique non-unital `R`-algebra homomorphism `FreeMetabelianAnticommAlgebra R
 theorem lift_mkFromFreeAnticomm_apply (hAnti : _root_.NonAssocAlg.IsAnticommutativeMul A)
     (hMet : _root_.NonAssocAlg.IsMetabelianAlg A) (f : X → A) (b : FreeAnticommAlgebra R X) :
     lift R hAnti hMet f (mkFromFreeAnticomm R b) = FreeAnticommAlgebra.lift R hAnti f b := rfl
+
 @[simp, grind =]
 theorem lift_of_apply (hAnti : _root_.NonAssocAlg.IsAnticommutativeMul A)
     (hMet : _root_.NonAssocAlg.IsMetabelianAlg A) (f : X → A) (x : X) :
     lift R hAnti hMet f (of R x) = f x := FreeAnticommAlgebra.lift_of_apply R hAnti f x
+
 @[simp, grind =]
 theorem lift_symm_apply (hAnti : _root_.NonAssocAlg.IsAnticommutativeMul A)
     (hMet : _root_.NonAssocAlg.IsMetabelianAlg A)
@@ -434,15 +438,18 @@ theorem descendMetabelianEnd_mk (φ : FreeAnticommAlgebra R X →ₙₐ[R] FreeA
     (b : FreeAnticommAlgebra R X) :
     descendMetabelianEnd φ (FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R b) =
       FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R (φ b) := rfl
+
 @[simp, grind =]
 theorem descendMetabelianEnd_of (φ : FreeAnticommAlgebra R X →ₙₐ[R] FreeAnticommAlgebra R X)
     (x : X) :
     descendMetabelianEnd φ (FreeMetabelianAnticommAlgebra.of R x) =
       FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R (φ (of R x)) := rfl
+
 @[simp, grind =] theorem descendMetabelianEnd_id :
     descendMetabelianEnd (_root_.NonUnitalAlgHom.id R (FreeAnticommAlgebra R X)) =
       _root_.NonUnitalAlgHom.id R (FreeMetabelianAnticommAlgebra R X) :=
   NonAssocIdeal.Quotient.mapEnd_id _
+
 @[simp, grind =]
 theorem descendMetabelianEnd_comp (ψ φ : FreeAnticommAlgebra R X →ₙₐ[R] FreeAnticommAlgebra R X) :
     descendMetabelianEnd (ψ.comp φ) =
@@ -463,20 +470,24 @@ theorem descendMetabelianAut_mk (φ : FreeAnticommAlgebra R X ≃ₙₐ[R] FreeA
     (b : FreeAnticommAlgebra R X) :
     descendMetabelianAut φ (FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R b) =
       FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R (φ b) := rfl
+
 @[simp, grind =]
 theorem descendMetabelianAut_of (φ : FreeAnticommAlgebra R X ≃ₙₐ[R] FreeAnticommAlgebra R X)
     (x : X) :
     descendMetabelianAut φ (FreeMetabelianAnticommAlgebra.of R x) =
       FreeMetabelianAnticommAlgebra.mkFromFreeAnticomm R (φ (of R x)) := rfl
+
 @[simp, grind =] theorem descendMetabelianAut_refl :
     descendMetabelianAut (_root_.NonUnitalAlgEquiv.refl R (FreeAnticommAlgebra R X)) =
       _root_.NonUnitalAlgEquiv.refl R (FreeMetabelianAnticommAlgebra R X) :=
   NonAssocIdeal.Quotient.mapAut_refl _
+
 @[simp, grind =] theorem descendMetabelianAut_trans
     (φ ψ : FreeAnticommAlgebra R X ≃ₙₐ[R] FreeAnticommAlgebra R X) :
     descendMetabelianAut (φ.trans ψ) =
       (descendMetabelianAut φ).trans (descendMetabelianAut ψ) :=
   NonAssocIdeal.Quotient.mapAut_trans _ φ ψ _ _ _ _
+
 @[simp, grind =] theorem descendMetabelianAut_symm
     (φ : FreeAnticommAlgebra R X ≃ₙₐ[R] FreeAnticommAlgebra R X) :
     (descendMetabelianAut φ).symm = descendMetabelianAut φ.symm :=

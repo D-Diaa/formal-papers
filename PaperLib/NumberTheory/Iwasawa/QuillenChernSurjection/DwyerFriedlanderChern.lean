@@ -97,7 +97,9 @@ lemma souleChernFactor_def (i : ℕ) :
     souleChernFactor i = (-1 : ℤ) ^ (i - 1) * ((i - 1).factorial : ℤ) := rfl
 
 @[simp] theorem souleChernFactor_one : souleChernFactor 1 = 1 := rfl
+
 @[simp] theorem souleChernFactor_two : souleChernFactor 2 = -1 := rfl
+
 @[simp] theorem souleChernFactor_three : souleChernFactor 3 = 2 := rfl
 
 /-- Weight-`i` Soulé integral Chern homomorphism `souleChernFactor i • ch`. -/

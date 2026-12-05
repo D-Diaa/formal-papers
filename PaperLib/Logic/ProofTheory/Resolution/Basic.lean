@@ -68,27 +68,38 @@ variable {α : Type u}
 
 /-- Negates the polarity of a literal while keeping its variable fixed. -/
 def neg (l : Literal α) : Literal α := ⟨l.var, !l.polarity⟩
+
 /-- Definitional unfolding of `PropositionalResolution.Literal.neg`. -/
 theorem neg_def : (neg : Literal α → Literal α) = fun l ↦ ⟨l.var, !l.polarity⟩ := by rfl
+
 @[simp] theorem neg_var (l : Literal α) : l.neg.var = l.var := by rfl
+
 @[simp] theorem neg_polarity (l : Literal α) : l.neg.polarity = !l.polarity := by rfl
+
 @[simp] theorem neg_neg (l : Literal α) : l.neg.neg = l := by cases l; simp [neg]
 
 /-- Evaluates a literal `l` under a Boolean assignment `σ : α → Bool`. -/
 def eval (l : Literal α) (σ : α → Bool) : Bool := σ l.var == l.polarity
+
 /-- Unapplied definitional unfolding of `PropositionalResolution.Literal.eval`. -/
 theorem eval_def :
     (eval : Literal α → (α → Bool) → Bool) = fun l σ ↦ (σ l.var == l.polarity) := by rfl
+
 /-- Applied definitional unfolding of `PropositionalResolution.Literal.eval`. -/
 theorem eval_apply (l : Literal α) (σ : α → Bool) : l.eval σ = (σ l.var == l.polarity) := by rfl
+
 @[simp] theorem eval_eq_true_iff (l : Literal α) (σ : α → Bool) :
     l.eval σ = true ↔ σ l.var = l.polarity := by simp [eval]
+
 @[simp] theorem eval_eq_false_iff (l : Literal α) (σ : α → Bool) :
     l.eval σ = false ↔ σ l.var ≠ l.polarity := by simp [eval]
+
 @[simp] theorem eval_mk_true (v : α) (σ : α → Bool) : (Literal.mk v true).eval σ = σ v := by
   simp [eval]
+
 @[simp] theorem eval_mk_false (v : α) (σ : α → Bool) : (Literal.mk v false).eval σ = !σ v := by
   simp [eval]
+
 @[simp] theorem eval_neg (l : Literal α) (σ : α → Bool) : l.neg.eval σ = !l.eval σ := by
   rcases l with ⟨v, _ | _⟩ <;> simp [eval, neg]
 
@@ -98,12 +109,15 @@ def equivProd : Literal α ≃ α × Bool where
   invFun p := ⟨p.1, p.2⟩
   left_inv l := by cases l; rfl
   right_inv p := by cases p; rfl
+
 /-- Definitional unfolding of `PropositionalResolution.Literal.equivProd`. -/
 theorem equivProd_def :
     (equivProd : Literal α ≃ α × Bool) =
       ⟨fun l ↦ (l.var, l.polarity), fun p ↦ ⟨p.1, p.2⟩,
         fun l ↦ by cases l; rfl, fun p ↦ by cases p; rfl⟩ := by rfl
+
 @[simp] theorem equivProd_apply (l : Literal α) : equivProd l = (l.var, l.polarity) := by rfl
+
 @[simp] theorem equivProd_symm_apply (p : α × Bool) :
     (equivProd : Literal α ≃ α × Bool).symm p = ⟨p.1, p.2⟩ := by rfl
 
@@ -124,21 +138,26 @@ def equivBooleanLiteral (d : ℕ) : Literal (Fin d) ≃ BooleanFunction.Literal 
   invFun l := ⟨l.var, l.polarity⟩
   left_inv l := by cases l; rfl
   right_inv l := by cases l; rfl
+
 /-- Definitional unfolding of `PropositionalResolution.equivBooleanLiteral`. -/
 theorem equivBooleanLiteral_def (d : ℕ) :
     equivBooleanLiteral d =
       ⟨fun l ↦ ⟨l.var, l.polarity⟩, fun l ↦ ⟨l.var, l.polarity⟩,
         fun l ↦ by cases l; rfl, fun l ↦ by cases l; rfl⟩ := by rfl
+
 @[simp] theorem equivBooleanLiteral_apply (d : ℕ) (l : Literal (Fin d)) :
     equivBooleanLiteral d l = ⟨l.var, l.polarity⟩ := by rfl
+
 @[simp] theorem equivBooleanLiteral_symm_apply (d : ℕ) (l : BooleanFunction.Literal d) :
     (equivBooleanLiteral d).symm l = ⟨l.var, l.polarity⟩ := by rfl
+
 /-- Evaluation agrees with `BooleanFunction.Literal.eval` under `equivBooleanLiteral`. -/
 theorem eval_equivBooleanLiteral (d : ℕ) (l : Literal (Fin d)) (σ : Fin d → Bool) :
     (equivBooleanLiteral d l).eval σ = l.eval σ := by cases l; rfl
 
 /-- A propositional clause is a finite set (disjunction) of literals. -/
 abbrev Clause (α : Type u) := Finset (Literal α)
+
 /-- A CNF formula is a finite set (conjunction) of clauses. -/
 abbrev CNFFormula (α : Type u) := Finset (Clause α)
 
@@ -147,36 +166,46 @@ variable {α : Type u}
 /-- Evaluates a clause `C` (disjunction of its literals) under an assignment `σ`. -/
 def evalClause (C : Clause α) (σ : α → Bool) : Bool :=
   by classical exact decide (∃ l ∈ C, l.eval σ = true)
+
 /-- Definitional unfolding of `PropositionalResolution.evalClause`. -/
 theorem evalClause_def :
     (evalClause : Clause α → (α → Bool) → Bool) =
       fun C σ ↦ by classical exact decide (∃ l ∈ C, l.eval σ = true) := by rfl
+
 @[simp] theorem evalClause_eq_true_iff (C : Clause α) (σ : α → Bool) :
     evalClause C σ = true ↔ ∃ l ∈ C, l.eval σ = true := by classical simp [evalClause]
+
 @[simp] theorem evalClause_eq_false_iff (C : Clause α) (σ : α → Bool) :
     evalClause C σ = false ↔ ∀ l ∈ C, l.eval σ = false := by classical simp [evalClause]
+
 @[simp] theorem evalClause_empty (σ : α → Bool) : evalClause (∅ : Clause α) σ = false := by simp
 
 /-- The finite set of variables occurring in a clause `C`. -/
 def clauseVars [DecidableEq α] (C : Clause α) : Finset α := C.image Literal.var
+
 /-- Definitional unfolding of `PropositionalResolution.clauseVars`. -/
 theorem clauseVars_def [DecidableEq α] :
     (clauseVars : Clause α → Finset α) = fun C ↦ C.image Literal.var := by rfl
+
 @[simp] theorem mem_clauseVars [DecidableEq α] {C : Clause α} {v : α} :
     v ∈ clauseVars C ↔ ∃ l ∈ C, l.var = v := by simp [clauseVars]
+
 @[simp] theorem clauseVars_empty [DecidableEq α] : clauseVars (∅ : Clause α) = ∅ := by
   simp [clauseVars]
 
 /-- A clause is a tautology if it contains both polarities of some variable. -/
 def IsTautology (C : Clause α) : Prop :=
   ∃ v : α, (⟨v, true⟩ : Literal α) ∈ C ∧ (⟨v, false⟩ : Literal α) ∈ C
+
 /-- Definitional unfolding of `PropositionalResolution.IsTautology`. -/
 theorem isTautology_def :
     (IsTautology : Clause α → Prop) =
       fun C ↦ ∃ v : α, (⟨v, true⟩ : Literal α) ∈ C ∧ (⟨v, false⟩ : Literal α) ∈ C := by rfl
+
 @[simp] theorem isTautology_iff (C : Clause α) :
     IsTautology C ↔ ∃ v : α, (⟨v, true⟩ : Literal α) ∈ C ∧ (⟨v, false⟩ : Literal α) ∈ C := by
   rfl
+
 theorem not_isTautology_empty : ¬ IsTautology (∅ : Clause α) := by simp [IsTautology]
 
 /-- A non-tautological clause contains at most one literal per variable. -/
@@ -192,40 +221,50 @@ theorem card_eq_card_clauseVars_of_not_isTautology [DecidableEq α] {C : Clause 
 
 /-- An assignment `σ` satisfies a CNF formula `F` if it satisfies every clause in `F`. -/
 def Satisfies (F : CNFFormula α) (σ : α → Bool) : Prop := ∀ C ∈ F, evalClause C σ = true
+
 /-- Definitional unfolding of `PropositionalResolution.Satisfies`. -/
 theorem satisfies_def :
     (Satisfies : CNFFormula α → (α → Bool) → Prop) =
       fun F σ ↦ ∀ C ∈ F, evalClause C σ = true := by rfl
+
 @[simp] theorem satisfies_iff (F : CNFFormula α) (σ : α → Bool) :
     Satisfies F σ ↔ ∀ C ∈ F, evalClause C σ = true := by rfl
 
 /-- A CNF formula is satisfiable if some Boolean assignment satisfies all its clauses. -/
 def IsSatisfiable (F : CNFFormula α) : Prop := ∃ σ : α → Bool, Satisfies F σ
+
 /-- Definitional unfolding of `PropositionalResolution.IsSatisfiable`. -/
 theorem isSatisfiable_def :
     (IsSatisfiable : CNFFormula α → Prop) = fun F ↦ ∃ σ : α → Bool, Satisfies F σ := by rfl
+
 @[simp] theorem isSatisfiable_iff (F : CNFFormula α) :
     IsSatisfiable F ↔ ∃ σ : α → Bool, Satisfies F σ := by rfl
 
 /-- A CNF formula `F` semantically entails a clause `C`. -/
 def EntailsClause (F : CNFFormula α) (C : Clause α) : Prop :=
   ∀ σ : α → Bool, Satisfies F σ → evalClause C σ = true
+
 /-- Definitional unfolding of `PropositionalResolution.EntailsClause`. -/
 theorem entailsClause_def :
     (EntailsClause : CNFFormula α → Clause α → Prop) =
       fun F C ↦ ∀ σ : α → Bool, Satisfies F σ → evalClause C σ = true := by rfl
+
 @[simp] theorem entailsClause_iff (F : CNFFormula α) (C : Clause α) :
     EntailsClause F C ↔ ∀ σ : α → Bool, Satisfies F σ → evalClause C σ = true := by rfl
+
 theorem entailsClause_empty_iff (F : CNFFormula α) :
     EntailsClause F (∅ : Clause α) ↔ ¬ IsSatisfiable F := by simp [EntailsClause, IsSatisfiable]
 
 /-- The maximum clause width among clauses of a CNF formula `F`. -/
 def maxClauseWidth (F : CNFFormula α) : ℕ := F.sup Finset.card
+
 /-- Definitional unfolding of `PropositionalResolution.maxClauseWidth`. -/
 theorem maxClauseWidth_def :
     (maxClauseWidth : CNFFormula α → ℕ) = fun F ↦ F.sup Finset.card := by rfl
+
 theorem card_le_maxClauseWidth {F : CNFFormula α} {C : Clause α} (hC : C ∈ F) :
     C.card ≤ maxClauseWidth F := Finset.le_sup (f := Finset.card) hC
+
 theorem maxClauseWidth_le_iff {F : CNFFormula α} {k : ℕ} :
     maxClauseWidth F ≤ k ↔ ∀ C ∈ F, C.card ≤ k := Finset.sup_le_iff
 
@@ -240,10 +279,12 @@ variable {α : Type u}
 /-- The resolvent of clauses `C₁` and `C₂` on pivot variable `v`. -/
 def resolvent [DecidableEq α] (C₁ C₂ : Clause α) (v : α) : Clause α :=
   (C₁.erase ⟨v, true⟩) ∪ (C₂.erase ⟨v, false⟩)
+
 /-- Unapplied definitional unfolding of `PropositionalResolution.resolvent`. -/
 theorem resolvent_def [DecidableEq α] :
     (resolvent : Clause α → Clause α → α → Clause α) =
       fun C₁ C₂ v ↦ (C₁.erase ⟨v, true⟩) ∪ (C₂.erase ⟨v, false⟩) := by rfl
+
 /-- Applied definitional unfolding of `PropositionalResolution.resolvent`. -/
 theorem resolvent_apply [DecidableEq α] (C₁ C₂ : Clause α) (v : α) :
     resolvent C₁ C₂ v = (C₁.erase ⟨v, true⟩) ∪ (C₂.erase ⟨v, false⟩) := by rfl
@@ -252,12 +293,14 @@ theorem resolvent_apply [DecidableEq α] (C₁ C₂ : Clause α) (v : α) :
 `R = resolvent C₁ C₂ v`. -/
 def IsResolvent [DecidableEq α] (C₁ C₂ : Clause α) (v : α) (R : Clause α) : Prop :=
   (⟨v, true⟩ : Literal α) ∈ C₁ ∧ (⟨v, false⟩ : Literal α) ∈ C₂ ∧ R = resolvent C₁ C₂ v
+
 /-- Definitional unfolding of `PropositionalResolution.IsResolvent`. -/
 theorem isResolvent_def [DecidableEq α] :
     (IsResolvent : Clause α → Clause α → α → Clause α → Prop) =
       fun C₁ C₂ v R ↦
         (⟨v, true⟩ : Literal α) ∈ C₁ ∧ (⟨v, false⟩ : Literal α) ∈ C₂ ∧
           R = resolvent C₁ C₂ v := by rfl
+
 @[simp] theorem isResolvent_iff [DecidableEq α] (C₁ C₂ : Clause α) (v : α) (R : Clause α) :
     IsResolvent C₁ C₂ v R ↔
       (⟨v, true⟩ : Literal α) ∈ C₁ ∧ (⟨v, false⟩ : Literal α) ∈ C₂ ∧ R = resolvent C₁ C₂ v := by
@@ -294,9 +337,11 @@ structure Derivation [DecidableEq α] (F : CNFFormula α) where
 
 /-- The size (number of steps) of a Resolution derivation. -/
 def Derivation.size [DecidableEq α] {F : CNFFormula α} (π : Derivation F) : ℕ := π.steps.length
+
 /-- Unapplied definitional unfolding of `PropositionalResolution.Derivation.size`. -/
 theorem Derivation.size_def [DecidableEq α] {F : CNFFormula α} :
     (Derivation.size : Derivation F → ℕ) = fun π ↦ π.steps.length := by rfl
+
 /-- Applied equality `π.size = π.steps.length`. -/
 @[simp] theorem Derivation.size_eq_length [DecidableEq α] {F : CNFFormula α}
     (π : Derivation F) : π.size = π.steps.length := by rfl
@@ -304,13 +349,16 @@ theorem Derivation.size_def [DecidableEq α] {F : CNFFormula α} :
 /-- The width (maximum clause cardinality) of a Resolution derivation. -/
 def Derivation.width [DecidableEq α] {F : CNFFormula α} (π : Derivation F) : ℕ :=
   (π.steps.map Finset.card).foldr max 0
+
 /-- Unapplied definitional unfolding of `PropositionalResolution.Derivation.width`. -/
 theorem Derivation.width_def [DecidableEq α] {F : CNFFormula α} :
     (Derivation.width : Derivation F → ℕ) =
       fun π ↦ (π.steps.map Finset.card).foldr max 0 := by rfl
+
 /-- Applied equality `π.width = (π.steps.map Finset.card).foldr max 0`. -/
 theorem Derivation.width_apply [DecidableEq α] {F : CNFFormula α} (π : Derivation F) :
     π.width = (π.steps.map Finset.card).foldr max 0 := by rfl
+
 /-- The empty derivation has width `0`. -/
 @[simp] theorem Derivation.width_eq_zero_of_steps_nil [DecidableEq α] {F : CNFFormula α}
     (π : Derivation F) (h : π.steps = []) : π.width = 0 := by
@@ -401,11 +449,13 @@ private theorem width_snoc_le [DecidableEq α] {F : CNFFormula α} {π : Derivat
 /-- Restriction of a CNF formula `F` under fixing variable `x` to `b`. -/
 def restrictCNF [DecidableEq α] (F : CNFFormula α) (x : α) (b : Bool) : CNFFormula α :=
   (F.filter (fun C ↦ (⟨x, b⟩ : Literal α) ∉ C)).image (fun C ↦ C.erase ⟨x, !b⟩)
+
 /-- Definitional unfolding of `PropositionalResolution.restrictCNF`. -/
 theorem restrictCNF_def [DecidableEq α] :
     (restrictCNF : CNFFormula α → α → Bool → CNFFormula α) =
       fun F x b ↦
         (F.filter (fun C ↦ (⟨x, b⟩ : Literal α) ∉ C)).image (fun C ↦ C.erase ⟨x, !b⟩) := by rfl
+
 @[simp] theorem mem_restrictCNF [DecidableEq α] {F : CNFFormula α} {x : α} {b : Bool}
     {D : Clause α} :
     D ∈ restrictCNF F x b ↔ ∃ C ∈ F, (⟨x, b⟩ : Literal α) ∉ C ∧ C.erase ⟨x, !b⟩ = D := by
@@ -649,6 +699,7 @@ theorem nonempty_refutation_iff_not_isSatisfiable [Finite α] [DecidableEq α]
 /-- Minimum width among all Resolution refutations of `F`. -/
 noncomputable def minRefutationWidth [DecidableEq α] (F : CNFFormula α) : ℕ :=
   sInf {w : ℕ | ∃ π : Refutation F, π.width ≤ w}
+
 /-- Definitional unfolding of `PropositionalResolution.minRefutationWidth`. -/
 theorem minRefutationWidth_def [DecidableEq α] :
     (minRefutationWidth : CNFFormula α → ℕ) =
@@ -657,6 +708,7 @@ theorem minRefutationWidth_def [DecidableEq α] :
 /-- Minimum size among all Resolution refutations of `F`. -/
 noncomputable def minRefutationSize [DecidableEq α] (F : CNFFormula α) : ℕ :=
   sInf {s : ℕ | ∃ π : Refutation F, π.size ≤ s}
+
 /-- Definitional unfolding of `PropositionalResolution.minRefutationSize`. -/
 theorem minRefutationSize_def [DecidableEq α] :
     (minRefutationSize : CNFFormula α → ℕ) =
@@ -703,11 +755,13 @@ variable {α : Type u}
 /-- The clause boundary of a subformula `G`: variables occurring in exactly one clause of `G`. -/
 def clauseBoundary [DecidableEq α] (G : CNFFormula α) : Finset α :=
   (G.biUnion clauseVars).filter (fun v ↦ (G.filter (fun D ↦ v ∈ clauseVars D)).card = 1)
+
 /-- Definitional unfolding of `PropositionalResolution.clauseBoundary`. -/
 theorem clauseBoundary_def [DecidableEq α] :
     (clauseBoundary : CNFFormula α → Finset α) =
       fun G ↦ (G.biUnion clauseVars).filter
         (fun v ↦ (G.filter (fun D ↦ v ∈ clauseVars D)).card = 1) := by rfl
+
 @[simp] theorem mem_clauseBoundary [DecidableEq α] {G : CNFFormula α} {v : α} :
     v ∈ clauseBoundary G ↔
       v ∈ G.biUnion clauseVars ∧ (G.filter (fun D ↦ v ∈ clauseVars D)).card = 1 := by

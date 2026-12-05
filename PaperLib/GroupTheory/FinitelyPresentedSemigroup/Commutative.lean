@@ -52,6 +52,7 @@ variable {R : Type u} [Semiring R]
 private lemma sum_support_single {F : Type v} (f : AddMonoidAlgebra R F) :
     ∑ u ∈ f.coeff.support, AddMonoidAlgebra.single u (f.coeff u) = f := by
   classical ext w; simp [Finsupp.single_apply, eq_comm]
+
 private lemma mapDomain_finset_sum {M N ι : Type*} (g : M → N) (s : Finset ι)
     (x : ι → AddMonoidAlgebra R M) :
     AddMonoidAlgebra.mapDomain g (∑ i ∈ s, x i) = ∑ i ∈ s, AddMonoidAlgebra.mapDomain g (x i) := by
@@ -70,9 +71,11 @@ variable (R : Type u) [CommRing R] {F : Type v} [AddMonoid F]
 noncomputable def binomialIdeal (c : AddCon F) : Ideal (AddMonoidAlgebra R F) :=
   Ideal.span {x : AddMonoidAlgebra R F | ∃ u v : F, c u v ∧
     x = AddMonoidAlgebra.single u 1 - AddMonoidAlgebra.single v 1}
+
 lemma binomialIdeal_def (c : AddCon F) :
     c.binomialIdeal R = Ideal.span {x : AddMonoidAlgebra R F | ∃ u v : F, c u v ∧
       x = AddMonoidAlgebra.single u 1 - AddMonoidAlgebra.single v 1} := rfl
+
 /-- Any congruent pair `c u v` gives a binomial generator in `c.binomialIdeal R`. -/
 theorem sub_single_mem_binomialIdeal {c : AddCon F} {u v : F} (huv : c u v) :
     AddMonoidAlgebra.single u (1 : R) - AddMonoidAlgebra.single v 1 ∈ c.binomialIdeal R :=
@@ -165,6 +168,7 @@ end AddCon
 section CommutativeMonoids
 private def commMonoidRel (n : ℕ) (x y : FreeMonoid (Fin n)) : Prop :=
   ∃ i j : Fin n, x = FreeMonoid.of i * FreeMonoid.of j ∧ y = FreeMonoid.of j * FreeMonoid.of i
+
 private lemma finite_commMonoidRel (n : ℕ) :
     Set.Finite {p : FreeMonoid (Fin n) × FreeMonoid (Fin n) | commMonoidRel n p.1 p.2} :=
   (Set.finite_range fun q : Fin n × Fin n ↦
@@ -227,6 +231,7 @@ private def comapOfAdd {M : Type u} [Monoid M] {n : ℕ} (π : Multiplicative (F
   r u v := c (π (Multiplicative.ofAdd u)) (π (Multiplicative.ofAdd v))
   iseqv := ⟨fun _ ↦ c.refl _, fun h ↦ c.symm h, fun h₁ h₂ ↦ c.trans h₁ h₂⟩
   add' h₁ h₂ := by rw [ofAdd_add, ofAdd_add, map_mul π, map_mul π]; exact c.mul h₁ h₂
+
 private lemma comapOfAdd_rel {M : Type u} [Monoid M] {n : ℕ} (π : Multiplicative (Fin n →₀ ℕ) →* M)
     (c : Con M) (u v : Fin n →₀ ℕ) :
     comapOfAdd π c u v ↔ c (π (Multiplicative.ofAdd u)) (π (Multiplicative.ofAdd v)) := Iff.rfl
@@ -343,10 +348,12 @@ theorem CommMonoid.isFinitelyPresented_of_fg {M : Type u} [CommMonoid M] [Monoid
       fun a b hab ↦ ConGen.Rel.of _ _ (Or.inr ⟨(a, b), hab, rfl, rfl⟩)
     exact (conGen rels).trans (hword_rep u)
       ((conGen rels).trans (hle hc) ((conGen rels).symm (hword_rep v)))
+
 /-- A commutative monoid is finitely presented if and only if it is finitely generated. -/
 theorem CommMonoid.isFinitelyPresented_iff_fg {M : Type u} [CommMonoid M] :
     Monoid.IsFinitelyPresented M ↔ Monoid.FG M :=
   ⟨fun h ↦ h.fg, fun h ↦ by let _ : Monoid.FG M := h; exact isFinitelyPresented_of_fg⟩
+
 /-- Any finitely generated commutative submonoid of a monoid is finitely presented. -/
 theorem Submonoid.FG.isFinitelyPresented_of_comm {M : Type u} [Monoid M] {N : Submonoid M}
     (hFG : N.FG) (hcomm : ∀ x y : N, x * y = y * x) : Monoid.IsFinitelyPresented N := by
@@ -360,14 +367,17 @@ namespace SemigroupPresentation
 def commRels (α : Type u) : Set (FreeSemigroup α × FreeSemigroup α) :=
   Set.range fun p : α × α ↦
     (FreeSemigroup.of p.1 * FreeSemigroup.of p.2, FreeSemigroup.of p.2 * FreeSemigroup.of p.1)
+
 lemma commRels_def (α : Type u) :
     commRels α = Set.range fun p : α × α ↦
       (FreeSemigroup.of p.1 * FreeSemigroup.of p.2,
        FreeSemigroup.of p.2 * FreeSemigroup.of p.1) := rfl
+
 @[simp, grind =] theorem mem_commRels_iff {α : Type u} {q : FreeSemigroup α × FreeSemigroup α} :
     q ∈ commRels α ↔ ∃ a b : α,
       q = (FreeSemigroup.of a * FreeSemigroup.of b, FreeSemigroup.of b * FreeSemigroup.of a) :=
   ⟨fun ⟨⟨a, b⟩, h⟩ ↦ ⟨a, b, h.symm⟩, fun ⟨a, b, h⟩ ↦ ⟨(a, b), h.symm⟩⟩
+
 /-- When `α` is finite, `SemigroupPresentation.commRels α` is finite. -/
 theorem finite_commRels (α : Type u) [Finite α] : (commRels α).Finite := Set.finite_range _
 end SemigroupPresentation
@@ -407,13 +417,16 @@ noncomputable def commRelsMulEquivFreeCommSemigroup (α : Type u) :
     (FreeCommSemigroup.ext_hom fun a ↦ by
       change fwd (bwd (FreeCommSemigroup.of a)) = FreeCommSemigroup.of a
       rw [FreeCommSemigroup.lift_of, lift_of])
+
 @[simp, grind =] theorem commRelsMulEquivFreeCommSemigroup_apply_of (α : Type u) (a : α) :
     commRelsMulEquivFreeCommSemigroup α (of (SemigroupPresentation.commRels α) a) =
       FreeCommSemigroup.of a := rfl
+
 @[simp, grind =] theorem commRelsMulEquivFreeCommSemigroup_apply_mk (α : Type u)
     (w : FreeSemigroup α) :
     commRelsMulEquivFreeCommSemigroup α (mk (SemigroupPresentation.commRels α) w) =
       FreeSemigroup.lift FreeCommSemigroup.of w := rfl
+
 @[simp, grind =] theorem commRelsMulEquivFreeCommSemigroup_symm_apply_of (α : Type u) (a : α) :
     (commRelsMulEquivFreeCommSemigroup α).symm (FreeCommSemigroup.of a) =
       of (SemigroupPresentation.commRels α) a := by
@@ -535,6 +548,7 @@ theorem isFinitelyPresented_of_commSemigroup_isMulFG {S : Type u} [CommSemigroup
       · exact (SemigroupPresentation.con R).trans (hword_rep u)
           ((SemigroupPresentation.con R).trans hcon_rep
             ((SemigroupPresentation.con R).symm (hword_rep v)))
+
 /-- A commutative semigroup is finitely presented iff it is finitely generated (`IsMulFG`). -/
 theorem isFinitelyPresented_iff_isMulFG_of_commSemigroup {S : Type u} [CommSemigroup S] :
     IsFinitelyPresented S ↔ IsMulFG S :=
@@ -551,6 +565,7 @@ theorem Subsemigroup.FG.isFinitelyPresented_of_comm {S : Type u} [Semigroup S]
 
 /-! ### 4. Sit--Siu Theorem for Subsemigroups of $\mathbb{N}_+$ -/
 private def mkPNat (k : ℕ) (hk : 0 < k) : ℕ+ := ⟨k, hk⟩
+
 @[simp] private lemma mkPNat_coe (k : ℕ) (hk : 0 < k) : (mkPNat k hk : ℕ) = k := rfl
 section SubsemigroupsOfPNat
 /-- **Sit--Siu theorem**: every subsemigroup `T` of `Multiplicative ℕ+` is finitely generated. -/
@@ -595,6 +610,7 @@ theorem Subsemigroup.fg_multiplicative_pnat (T : Subsemigroup (Multiplicative �
     have hn_eq : mkPNat (a + (m : ℕ) * q) (Nat.add_pos_left ha_pos _) = n :=
       PNat.eq (by rw [mkPNat_coe]; omega)
     have hq_mem := hstep q; rwa [hn_eq, ofAdd_toAdd] at hq_mem
+
 /-- Every additive subsemigroup of `ℕ+` is finitely generated (`IsAddFG`). -/
 theorem AddSubsemigroup.fg_pnat (T : AddSubsemigroup ℕ+) : IsAddFG T := by
   let T_mul : Subsemigroup (Multiplicative ℕ+) :=
@@ -605,10 +621,12 @@ theorem AddSubsemigroup.fg_pnat (T : AddSubsemigroup ℕ+) : IsAddFG T := by
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl }
   exact isMulFG_multiplicative_iff.mp
     ((isMulFG_congr e).mpr (Subsemigroup.fg_multiplicative_pnat T_mul))
+
 /-- Every subsemigroup `T` of `Multiplicative ℕ+` is finitely presented as a semigroup. -/
 theorem Subsemigroup.isFinitelyPresented_multiplicative_pnat
     (T : Subsemigroup (Multiplicative ℕ+)) : Semigroup.IsFinitelyPresented T :=
   (Subsemigroup.fg_multiplicative_pnat T).isFinitelyPresented_of_comm fun x y ↦ mul_comm x y
+
 /-- In any semigroup isomorphic to `Multiplicative ℕ+`, every subsemigroup is `FG` and finitely
 presented. -/
 theorem Semigroup.fg_and_isFinitelyPresented_of_mulEquiv_multiplicative_pnat
@@ -626,6 +644,7 @@ theorem Semigroup.fg_and_isFinitelyPresented_of_mulEquiv_multiplicative_pnat
   have hFP := (Semigroup.mulEquiv_isFinitelyPresented_iff eT).mpr
     (Subsemigroup.isFinitelyPresented_multiplicative_pnat T')
   exact ⟨hFP.subsemigroup_fg, hFP⟩
+
 /-- Any semigroup admitting an injective homomorphism into `Multiplicative ℕ+` is finitely
 generated (`IsMulFG`) and finitely presented. -/
 theorem Semigroup.isMulFG_and_isFinitelyPresented_of_injective_multiplicative_pnat
@@ -645,8 +664,10 @@ namespace Subsemigroup
 `Multiplicative ℕ+`, consisting of all positive integers $n \ge 2$. -/
 def numericalTwoThree : Subsemigroup (Multiplicative ℕ+) :=
   Subsemigroup.closure {Multiplicative.ofAdd (2 : ℕ+), Multiplicative.ofAdd (3 : ℕ+)}
+
 lemma numericalTwoThree_def : numericalTwoThree =
     Subsemigroup.closure {Multiplicative.ofAdd (2 : ℕ+), Multiplicative.ofAdd (3 : ℕ+)} := rfl
+
 private lemma ofAdd_add_two_mem_numericalTwoThree :
     ∀ d : ℕ, Multiplicative.ofAdd (mkPNat (d + 2) (by omega)) ∈ numericalTwoThree
   | 0 => Subsemigroup.subset_closure (Or.inl rfl)
@@ -657,6 +678,7 @@ private lemma ofAdd_add_two_mem_numericalTwoThree :
     rw [hsplit, ofAdd_add]
     exact numericalTwoThree.mul_mem (ofAdd_add_two_mem_numericalTwoThree m)
       (Subsemigroup.subset_closure (Or.inl rfl))
+
 @[simp, grind =] theorem mem_numericalTwoThree_iff (x : Multiplicative ℕ+) :
     x ∈ numericalTwoThree ↔ (2 : ℕ+) ≤ Multiplicative.toAdd x := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
@@ -675,12 +697,15 @@ private lemma ofAdd_add_two_mem_numericalTwoThree :
     have heq : Multiplicative.ofAdd (mkPNat ((n : ℕ) - 2 + 2) (by omega)) = x := by
       rw [show mkPNat ((n : ℕ) - 2 + 2) _ = n from PNat.eq (by rw [mkPNat_coe]; omega), ofAdd_toAdd]
     exact heq ▸ ofAdd_add_two_mem_numericalTwoThree ((n : ℕ) - 2)
+
 /-- The element `1` (`Multiplicative.ofAdd 1`) is excluded from `Subsemigroup.numericalTwoThree`. -/
 theorem one_notMem_numericalTwoThree : Multiplicative.ofAdd (1 : ℕ+) ∉ numericalTwoThree := by
   rw [mem_numericalTwoThree_iff, toAdd_ofAdd]; decide
+
 /-- `Subsemigroup.numericalTwoThree` is a proper subsemigroup of `Multiplicative ℕ+`. -/
 theorem numericalTwoThree_ne_top : numericalTwoThree ≠ ⊤ := fun h ↦
   one_notMem_numericalTwoThree (h ▸ Subsemigroup.mem_top _)
+
 /-- `Subsemigroup.numericalTwoThree` is nontrivial, witnessed by `2 ≠ 3`. -/
 instance instNontrivialNumericalTwoThree : Nontrivial numericalTwoThree :=
   ⟨⟨⟨Multiplicative.ofAdd 2, by rw [mem_numericalTwoThree_iff, toAdd_ofAdd]⟩,
@@ -688,8 +713,10 @@ instance instNontrivialNumericalTwoThree : Nontrivial numericalTwoThree :=
     fun h ↦ by
       have hval := congrArg (fun z : numericalTwoThree ↦ Multiplicative.toAdd z.1) h
       simp only [toAdd_ofAdd] at hval; exact absurd hval (by decide)⟩⟩
+
 /-- `Subsemigroup.numericalTwoThree` is finitely generated. -/
 theorem fg_numericalTwoThree : numericalTwoThree.FG := fg_multiplicative_pnat numericalTwoThree
+
 /-- `Subsemigroup.numericalTwoThree` is finitely presented as a semigroup. -/
 theorem isFinitelyPresented_numericalTwoThree : Semigroup.IsFinitelyPresented numericalTwoThree :=
   isFinitelyPresented_multiplicative_pnat numericalTwoThree
@@ -704,6 +731,7 @@ private lemma exists_coord_eq_zero_of_finset {ι : Type*} (S : Finset ι) (f : �
   have hle : id (supp.sup id + 1) ≤ supp.sup id :=
     Finset.le_sup (Finset.mem_biUnion.mpr ⟨x, hx, hkx⟩)
   dsimp at hle; omega
+
 /-- Sharpness of `[Monoid.FG M]`: `Multiplicative (ℕ →₀ ℕ)` is commutative but not finitely
 presented as a monoid. -/
 theorem Monoid.not_isFinitelyPresented_multiplicative_finsupp_nat :
@@ -720,6 +748,7 @@ theorem Monoid.not_isFinitelyPresented_multiplicative_finsupp_nat :
   have hmem : Multiplicative.ofAdd (Finsupp.single k 1) ∈ P := (hS ▸ hle) (Submonoid.mem_top _)
   change (Finsupp.single k 1) k = 0 at hmem
   rw [Finsupp.single_eq_same] at hmem; exact one_ne_zero hmem
+
 /-- Sharpness of `[IsMulFG S]`: `FreeCommSemigroup ℕ` is commutative but not finitely presented as a
 semigroup. -/
 theorem Semigroup.not_isFinitelyPresented_freeCommSemigroup_nat :

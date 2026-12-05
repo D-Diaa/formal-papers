@@ -262,11 +262,14 @@ theorem le_measureReal_isSampleJCCFeasible
 `(1 / (2 * (γHat - γ) ^ 2)) * Real.log (1 / δ)`. -/
 noncomputable def luedtkeAhmedLowerSampleBound (γ γHat δ : ℝ) : ℝ :=
   (1 / (2 * (γHat - γ) ^ 2)) * Real.log (1 / δ)
+
 theorem luedtkeAhmedLowerSampleBound_def (γ γHat δ : ℝ) :
     luedtkeAhmedLowerSampleBound γ γHat δ =
       (1 / (2 * (γHat - γ) ^ 2)) * Real.log (1 / δ) := by rfl
+
 @[simp, grind =] theorem luedtkeAhmedLowerSampleBound_one (γ γHat : ℝ) :
     luedtkeAhmedLowerSampleBound γ γHat 1 = 0 := by simp [luedtkeAhmedLowerSampleBound_def]
+
 @[simp, grind =] theorem luedtkeAhmedLowerSampleBound_self (γ δ : ℝ) :
     luedtkeAhmedLowerSampleBound γ γ δ = 0 := by simp [luedtkeAhmedLowerSampleBound_def]
 
@@ -279,15 +282,20 @@ theorem luedtkeAhmedLowerSampleBound_nonneg {γ γHat δ : ℝ} (hδ0 : 0 < δ) 
 `max 1 (Nat.ceil (luedtkeAhmedLowerSampleBound γ γHat δ))`. -/
 noncomputable def luedtkeAhmedLowerSampleSize (γ γHat δ : ℝ) : ℕ :=
   max 1 (Nat.ceil (luedtkeAhmedLowerSampleBound γ γHat δ))
+
 theorem luedtkeAhmedLowerSampleSize_def (γ γHat δ : ℝ) :
     luedtkeAhmedLowerSampleSize γ γHat δ =
       max 1 (Nat.ceil (luedtkeAhmedLowerSampleBound γ γHat δ)) := by rfl
+
 @[simp, grind =] theorem luedtkeAhmedLowerSampleSize_one (γ γHat : ℝ) :
     luedtkeAhmedLowerSampleSize γ γHat 1 = 1 := by simp [luedtkeAhmedLowerSampleSize_def]
+
 @[simp, grind =] theorem luedtkeAhmedLowerSampleSize_self (γ δ : ℝ) :
     luedtkeAhmedLowerSampleSize γ γ δ = 1 := by simp [luedtkeAhmedLowerSampleSize_def]
+
 @[simp] theorem luedtkeAhmedLowerSampleSize_pos (γ γHat δ : ℝ) :
     0 < luedtkeAhmedLowerSampleSize γ γHat δ := lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
+
 @[simp] theorem one_le_luedtkeAhmedLowerSampleSize (γ γHat δ : ℝ) :
     1 ≤ luedtkeAhmedLowerSampleSize γ γHat δ := le_max_left _ _
 
@@ -537,9 +545,11 @@ variable {X Ξ : Type*} {N : ℕ} (h : X → Ξ → ℝ) (x : X) (ξ : Fin N →
 `h x (ξ n) + βPlus n - βMinus n = 0` for every sample `n : Fin N`. -/
 def IsViolationSplit (βPlus βMinus : Fin N → ℝ) : Prop :=
   (∀ n, 0 ≤ βPlus n ∧ 0 ≤ βMinus n) ∧ ∀ n, h x (ξ n) + βPlus n - βMinus n = 0
+
 theorem isViolationSplit_def (βPlus βMinus : Fin N → ℝ) :
     IsViolationSplit h x ξ βPlus βMinus ↔
       (∀ n, 0 ≤ βPlus n ∧ 0 ≤ βMinus n) ∧ ∀ n, h x (ξ n) + βPlus n - βMinus n = 0 := Iff.rfl
+
 theorem isViolationSplit_iff {h : X → Ξ → ℝ} {x : X} {ξ : Fin N → Ξ}
     {βPlus βMinus : Fin N → ℝ} :
     IsViolationSplit h x ξ βPlus βMinus ↔
@@ -547,16 +557,20 @@ theorem isViolationSplit_iff {h : X → Ξ → ℝ} {x : X} {ξ : Fin N → Ξ}
 
 /-- Canonical tight violation slack `max (h x (ξ n)) 0`. -/
 def tightViolationSlack (n : Fin N) : ℝ := max (h x (ξ n)) 0
+
 theorem tightViolationSlack_def :
     tightViolationSlack h x ξ = fun n ↦ max (h x (ξ n)) 0 := by rfl
+
 @[simp, grind =]
 theorem tightViolationSlack_apply (n : Fin N) :
     tightViolationSlack h x ξ n = max (h x (ξ n)) 0 := by rfl
 
 /-- Canonical tight surplus slack `max (-h x (ξ n)) 0`. -/
 def tightSurplusSlack (n : Fin N) : ℝ := max (-h x (ξ n)) 0
+
 theorem tightSurplusSlack_def :
     tightSurplusSlack h x ξ = fun n ↦ max (-h x (ξ n)) 0 := by rfl
+
 @[simp, grind =]
 theorem tightSurplusSlack_apply (n : Fin N) :
     tightSurplusSlack h x ξ n = max (-h x (ξ n)) 0 := by rfl
@@ -761,10 +775,12 @@ at upper tail level `δ`: `pHat + Φ⁻¹(1 - δ) * √(pHat * (1 - pHat) / N)`.
 noncomputable def binomialNormalUpperBound (pHat δ : ℝ) (N : ℕ) : ℝ :=
   pHat + (ProbabilityTheory.gaussianReal 0 1).quantile (1 - δ) *
     Real.sqrt (pHat * (1 - pHat) / (N : ℝ))
+
 theorem binomialNormalUpperBound_def (pHat δ : ℝ) (N : ℕ) :
     binomialNormalUpperBound pHat δ N =
       pHat + (ProbabilityTheory.gaussianReal 0 1).quantile (1 - δ) *
         Real.sqrt (pHat * (1 - pHat) / (N : ℝ)) := by rfl
+
 theorem binomialNormalUpperBound_apply (pHat δ : ℝ) (N : ℕ) :
     binomialNormalUpperBound pHat δ N =
       pHat + (ProbabilityTheory.gaussianReal 0 1).quantile (1 - δ) *

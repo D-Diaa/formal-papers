@@ -55,20 +55,25 @@ $N_t^{g, Y}(\omega) = Y_t(\omega) + \int_0^t g(s, \omega, Y_s(\omega))\,\mathrm{
 noncomputable def bsdeForwardCompensated (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
   Y t ω + ∫ s in (0 : ℝ)..(t : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)
+
 /-- Definitional equality for `bsdeForwardCompensated`. -/
 lemma bsdeForwardCompensated_def (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ≥0 → Ω → ℝ) :
     bsdeForwardCompensated g Y = fun t ω ↦
       Y t ω + ∫ s in (0 : ℝ)..(t : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω) := rfl
+
 /-- Pointwise evaluation of `bsdeForwardCompensated` at $(t, \omega)$. -/
 @[simp, grind =] lemma bsdeForwardCompensated_apply (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) : bsdeForwardCompensated g Y t ω =
       Y t ω + ∫ s in (0 : ℝ)..(t : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω) := rfl
+
 /-- At time $t = 0$, the forward compensated process equals $Y_0(\omega)$. -/
 lemma bsdeForwardCompensated_zero (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     bsdeForwardCompensated g Y 0 ω = Y 0 ω := by simp [bsdeForwardCompensated_apply]
+
 /-- Under the zero driver, `bsdeForwardCompensated` reduces to $Y_t(\omega)$. -/
 lemma bsdeForwardCompensated_zero_driver (Y : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     bsdeForwardCompensated 0 Y t ω = Y t ω := by simp [bsdeForwardCompensated_apply]
+
 /-- Pathwise increment identity for `ProbabilityTheory.bsdeForwardCompensated` over $[t, r]$. -/
 lemma bsdeForwardCompensated_sub (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ≥0 → Ω → ℝ) {t r : ℝ≥0} {ω : Ω}
     (ht : IntervalIntegrable
@@ -79,12 +84,15 @@ lemma bsdeForwardCompensated_sub (g : ℝ≥0 → Ω → ℝ → ℝ) (Y : ℝ�
       ∫ s in (t : ℝ)..(r : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω) := by
   rw [bsdeForwardCompensated_apply, bsdeForwardCompensated_apply,
     ← intervalIntegral.integral_add_adjacent_intervals ht htr]; ring
+
 /-- Linear discounting BSDE driver $g_{\mathrm{lin}}(t, \omega, y) = -r(t)\,y$ associated with a
 deterministic short-rate function $r : \mathbb{R} \to \mathbb{R}$. -/
 def linearRateBSDEDriver (r : ℝ → ℝ) (t : ℝ≥0) : Ω → ℝ → ℝ := fun _ y ↦ -r (t : ℝ) * y
+
 /-- Definitional equality for `linearRateBSDEDriver`. -/
 lemma linearRateBSDEDriver_def (r : ℝ → ℝ) :
     linearRateBSDEDriver (Ω := Ω) r = fun (t : ℝ≥0) (_ : Ω) (y : ℝ) ↦ -r (t : ℝ) * y := rfl
+
 /-- Pointwise evaluation of `linearRateBSDEDriver` at $(t, \omega, y)$. -/
 @[simp, grind =] lemma linearRateBSDEDriver_apply (r : ℝ → ℝ) (t : ℝ≥0) (ω : Ω) (y : ℝ) :
     linearRateBSDEDriver r t ω y = -r (t : ℝ) * y := rfl
@@ -104,6 +112,7 @@ def IsBSDEMartingaleSolution (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (T 
         ∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) P ∧
       (Y t =ᵐ[P] fun ω ↦ ξ ω +
         (∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) - (M T ω - M t ω))
+
 /-- Explicit definitional equivalence for `IsBSDEMartingaleSolution`. -/
 lemma isBSDEMartingaleSolution_def (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (T : ℝ≥0) (ξ : Ω → ℝ)
     (g : ℝ≥0 → Ω → ℝ → ℝ) (Y M : ℝ≥0 → Ω → ℝ) : IsBSDEMartingaleSolution ℱ P T ξ g Y M ↔
@@ -114,6 +123,7 @@ lemma isBSDEMartingaleSolution_def (ℱ : Filtration ℝ≥0 mΩ) (P : Measure �
             ∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) P ∧
           (Y t =ᵐ[P] fun ω ↦ ξ ω + (∫ s in (t : ℝ)..(T : ℝ),
             g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) - (M T ω - M t ω)) := Iff.rfl
+
 /-- Simp characterization of `IsBSDEMartingaleSolution`. -/
 @[simp, grind =] lemma isBSDEMartingaleSolution_iff {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {T : ℝ≥0} {ξ : Ω → ℝ} {g : ℝ≥0 → Ω → ℝ → ℝ} {Y M : ℝ≥0 → Ω → ℝ} :
@@ -125,6 +135,7 @@ lemma isBSDEMartingaleSolution_def (ℱ : Filtration ℝ≥0 mΩ) (P : Measure �
             ∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) P ∧
           (Y t =ᵐ[P] fun ω ↦ ξ ω + (∫ s in (t : ℝ)..(T : ℝ),
             g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) - (M T ω - M t ω)) := Iff.rfl
+
 /-- The zero pair $(0, 0)$ solves the backward martingale equation with zero data. -/
 lemma isBSDEMartingaleSolution_zero (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (T : ℝ≥0) :
     IsBSDEMartingaleSolution ℱ P T 0 0 0 0 :=
@@ -132,27 +143,32 @@ lemma isBSDEMartingaleSolution_zero (ℱ : Filtration ℝ≥0 mΩ) (P : Measure 
     fun _ _ ↦ ⟨.of_forall fun _ ↦ IntervalIntegrable.zero,
       by simp only [Pi.zero_apply, intervalIntegral.integral_zero]; exact integrable_zero _ _ _,
       .of_forall fun _ ↦ by simp⟩⟩
+
 /-- Integrated $L^1(P)$ driver discrepancy $\Delta_g(t) = \int_\Omega (\int_t^T |g_1(s, \omega,
 Y_{1, s}(\omega)) - g_2(s, \omega, Y_{1, s}(\omega))|\,\mathrm{d}s)\,\mathrm{d}P$. -/
 noncomputable def bsdeDriverDiscrepancy (P : Measure Ω) (T : ℝ≥0) (g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ)
     (Y₁ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) : ℝ :=
   ∫ ω, (∫ s in (t : ℝ)..(T : ℝ), |g₁ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω) -
     g₂ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω)|) ∂P
+
 /-- Definitional equality for `bsdeDriverDiscrepancy`. -/
 lemma bsdeDriverDiscrepancy_def (P : Measure Ω) (T : ℝ≥0) (g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ)
     (Y₁ : ℝ≥0 → Ω → ℝ) : bsdeDriverDiscrepancy P T g₁ g₂ Y₁ = fun t : ℝ≥0 ↦
       ∫ ω, (∫ s in (t : ℝ)..(T : ℝ), |g₁ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω) -
         g₂ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω)|) ∂P := rfl
+
 /-- Pointwise evaluation of `bsdeDriverDiscrepancy` at $t$. -/
 @[simp, grind =] lemma bsdeDriverDiscrepancy_apply (P : Measure Ω) (T : ℝ≥0)
     (g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ) (Y₁ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) :
     bsdeDriverDiscrepancy P T g₁ g₂ Y₁ t = ∫ ω, (∫ s in (t : ℝ)..(T : ℝ),
       |g₁ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω) -
         g₂ (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω)|) ∂P := rfl
+
 /-- The driver discrepancy vanishes when both drivers coincide. -/
 lemma bsdeDriverDiscrepancy_self (P : Measure Ω) (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ → ℝ)
     (Y₁ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) : bsdeDriverDiscrepancy P T g g Y₁ t = 0 := by
   simp [bsdeDriverDiscrepancy_apply]
+
 /-- The driver discrepancy vanishes at the terminal horizon $t = T$. -/
 lemma bsdeDriverDiscrepancy_at_horizon (P : Measure Ω) (T : ℝ≥0)
     (g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ) (Y₁ : ℝ≥0 → Ω → ℝ) : bsdeDriverDiscrepancy P T g₁ g₂ Y₁ T = 0 := by
@@ -165,41 +181,50 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} 
 
 /-- The value process $Y$ is strongly $\mathcal{F}$-adapted. -/
 lemma stronglyAdapted (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) : StronglyAdapted ℱ Y := h.1.1
+
 /-- For every $t \ge 0$, $Y_t$ is strongly $\mathcal{F}_t$-measurable. -/
 lemma stronglyMeasurable (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) (t : ℝ≥0) :
     StronglyMeasurable[ℱ t] (Y t) := h.1.1 t
+
 /-- For every $t \le T$, $Y_t$ is $P$-integrable. -/
 lemma integrable_eval (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0} (ht : t ≤ T) :
     Integrable (Y t) P := h.1.2 t ht
+
 /-- The martingale component $M$ is an $\mathcal{F}$-martingale under $P$. -/
 lemma martingale (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) : Martingale M ℱ P := h.2.1
+
 /-- Pathwise $P$-a.e. interval-integrability of the driver along $Y$ on $[t, T]$. -/
 lemma ae_intervalIntegrable (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂P, IntervalIntegrable
       (fun s : ℝ ↦ g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) volume (t : ℝ) (T : ℝ) :=
   (h.2.2 t ht).1
+
 /-- Pathwise $P$-a.e. `IntegrableOn` regularity of the driver along $Y$ on $[t, T]$. -/
 lemma ae_integrableOn_Icc (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂P, IntegrableOn
       (fun s : ℝ ↦ g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) (Icc (t : ℝ) (T : ℝ)) volume :=
   (h.ae_intervalIntegrable ht).mono fun _ hω ↦
     (intervalIntegrable_iff_integrableOn_Icc_of_le (NNReal.coe_le_coe.mpr ht)).mp hω
+
 /-- $L^1(P)$ integrability of the driver time integral over $[t, T]$. -/
 lemma integrable_driver_integral (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0}
     (ht : t ≤ T) : Integrable
       (fun ω ↦ ∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) P :=
   (h.2.2 t ht).2.1
+
 /-- Almost-everywhere backward martingale identity at time $t \le T$. -/
 lemma ae_eq (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0} (ht : t ≤ T) :
     Y t =ᵐ[P] fun ω ↦ ξ ω +
       (∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) -
         (M T ω - M t ω) := (h.2.2 t ht).2.2
+
 /-- Congruence under almost-everywhere equal terminal random variables. -/
 lemma congr_terminal (h : IsBSDEMartingaleSolution ℱ P T ξ₁ g Y M) (hξ : ξ₁ =ᵐ[P] ξ₂) :
     IsBSDEMartingaleSolution ℱ P T ξ₂ g Y M :=
   ⟨⟨h.stronglyAdapted, fun _ ht ↦ h.integrable_eval ht⟩, h.martingale, fun _ ht ↦
     ⟨h.ae_intervalIntegrable ht, h.integrable_driver_integral ht,
       (h.ae_eq ht).trans (hξ.mono fun _ hξω ↦ by dsimp only; rw [hξω])⟩⟩
+
 /-- Congruence when two drivers agree almost surely along $Y$ on $[0, T]$. -/
 lemma congr_driver (h : IsBSDEMartingaleSolution ℱ P T ξ g₁ Y M)
     (hg : ∀ᵐ ω ∂P, ∀ s ≤ T, g₁ s ω (Y s ω) = g₂ s ω (Y s ω)) :
@@ -216,6 +241,7 @@ lemma congr_driver (h : IsBSDEMartingaleSolution ℱ P T ξ g₁ Y M)
   have h₂' : (∫ s in (t : ℝ)..(T : ℝ), g₁ (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) =
       ∫ s in (t : ℝ)..(T : ℝ), g₂ (Real.toNNReal s) ω (Y (Real.toNNReal s) ω) := h₂
   rw [h₁, h₂']
+
 /-- Scalar multiplication when $g'(s, \omega, c Y_s(\omega)) = c g(s, \omega, Y_s(\omega))$. -/
 lemma smul {g' : ℝ≥0 → Ω → ℝ → ℝ} (c : ℝ) (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
     (hg : ∀ s ≤ T, ∀ ω, g' s ω (c * Y s ω) = c * g s ω (Y s ω)) :
@@ -228,10 +254,12 @@ lemma smul {g' : ℝ≥0 → Ω → ℝ → ℝ} (c : ℝ) (h : IsBSDEMartingale
         (h.ae_eq ht).mono fun _ hω ↦ by
           simp only [Pi.smul_apply, smul_eq_mul, intervalIntegral.integral_const_mul]
           rw [hω]; ring⟩⟩ (.of_forall fun ω s hs ↦ (hg s hs ω).symm)
+
 /-- Negation under $(s, \omega, y) \mapsto -g(s, \omega, -y)$. -/
 lemma neg (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) :
     IsBSDEMartingaleSolution ℱ P T (-ξ) (fun s ω y ↦ -g s ω (-y)) (-Y) (-M) := by
   simpa only [neg_one_smul] using h.smul (-1) (g' := fun s ω y ↦ -g s ω (-y)) (fun _ _ _ ↦ by simp)
+
 /-- Addition when $g'$ agrees with $g_1 + g_2$ along $(Y_1, Y_2)$ on $[0, T]$. -/
 lemma add {g' : ℝ≥0 → Ω → ℝ → ℝ} (h₁ : IsBSDEMartingaleSolution ℱ P T ξ₁ g₁ Y₁ M₁)
     (h₂ : IsBSDEMartingaleSolution ℱ P T ξ₂ g₂ Y₂ M₂)
@@ -254,6 +282,7 @@ lemma add {g' : ℝ≥0 → Ω → ℝ → ℝ} (h₁ : IsBSDEMartingaleSolution
     ((h₁.integrable_driver_integral ht).add (h₂.integrable_driver_integral ht)).congr hint_eq, ?_⟩
   filter_upwards [h₁.ae_eq ht, h₂.ae_eq ht, hint_eq] with _ he₁ he₂ hi
   simp only [Pi.add_apply] at hi ⊢; rw [← hi, he₁, he₂]; ring
+
 /-- Subtraction when $g'$ agrees with $g_1 - g_2$ along $(Y_1, Y_2)$ on $[0, T]$. -/
 lemma sub {g' : ℝ≥0 → Ω → ℝ → ℝ} (h₁ : IsBSDEMartingaleSolution ℱ P T ξ₁ g₁ Y₁ M₁)
     (h₂ : IsBSDEMartingaleSolution ℱ P T ξ₂ g₂ Y₂ M₂)
@@ -261,12 +290,15 @@ lemma sub {g' : ℝ≥0 → Ω → ℝ → ℝ} (h₁ : IsBSDEMartingaleSolution
     IsBSDEMartingaleSolution ℱ P T (ξ₁ - ξ₂) g' (Y₁ - Y₂) (M₁ - M₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg (g' := g') fun s hs ω ↦ by
     simpa only [Pi.neg_apply, neg_neg, ← sub_eq_add_neg] using hg s hs ω
+
 /-- Terminal identity: at maturity $t = T$, $Y_T = \xi$ $P$-almost everywhere. -/
 theorem terminal_ae_eq (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) : Y T =ᵐ[P] ξ :=
   (h.ae_eq le_rfl).mono fun _ hω ↦ by simpa using hω
+
 /-- Integrability of the terminal condition $\xi \in L^1(P)$ on $[0, T]$. -/
 theorem integrable_terminal (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) : Integrable ξ P :=
   (h.integrable_eval le_rfl).congr h.terminal_ae_eq
+
 /-- Conditional-expectation representation: when $(\mathcal{F}_t)$ is $\sigma$-finite, for every
 $t \le T$, $Y_t = P[\xi + \int_t^T g(s, \cdot, Y_s)\,\mathrm{d}s \mid \mathcal{F}_t]$ $P$-a.e. -/
 theorem condExp_ae_eq [SigmaFiniteFiltration P ℱ] (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
@@ -285,6 +317,7 @@ theorem condExp_ae_eq [SigmaFiniteFiltration P ℱ] (h : IsBSDEMartingaleSolutio
     h.martingale.condExp_ae_eq ht, hMt_cond] with ω hY hEq hsub hsubM hMT hMt
   change P[Y t | ℱ t] ω = P[G - (M T - M t) | ℱ t] ω at hEq
   simp only [Pi.sub_apply] at hsub hsubM; change Y t ω = P[G | ℱ t] ω; linarith
+
 /-- Set-integral identity over any $\mathcal{F}_t$-measurable event $A$ for $t \le T$. -/
 theorem setIntegral_eval_eq [SigmaFiniteFiltration P ℱ]
     (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t : ℝ≥0} (ht : t ≤ T)
@@ -296,11 +329,13 @@ theorem setIntegral_eval_eq [SigmaFiniteFiltration P ℱ]
   rw [setIntegral_congr_ae (ℱ.le t A hA) ((h.condExp_ae_eq ht).mono fun _ hω _ ↦ hω),
     setIntegral_condExp (ℱ.le t) hint hA,
     integral_add h.integrable_terminal.integrableOn (h.integrable_driver_integral ht).integrableOn]
+
 /-- Unconditional expectation identity on a finite measure space for $t \le T$. -/
 theorem integral_eval_eq [IsFiniteMeasure P] (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
     {t : ℝ≥0} (ht : t ≤ T) : ∫ ω, Y t ω ∂P = (∫ ω, ξ ω ∂P) +
       ∫ ω, (∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω)) ∂P := by
   simpa using h.setIntegral_eval_eq ht MeasurableSet.univ
+
 /-- Two-date pathwise-a.e. interval-integrability of the driver on $[t, r]$ ($t \le r \le T$). -/
 lemma ae_intervalIntegrable_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
     {t r : ℝ≥0} (htr : t ≤ r) (hrT : r ≤ T) : ∀ᵐ ω ∂P, IntervalIntegrable
@@ -308,6 +343,7 @@ lemma ae_intervalIntegrable_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P T ξ
   (h.ae_integrableOn_Icc (htr.trans hrT)).mono fun _ hω ↦
     (intervalIntegrable_iff_integrableOn_Icc_of_le (NNReal.coe_le_coe.mpr htr)).mpr
       (hω.mono_set (Icc_subset_Icc_right (NNReal.coe_le_coe.mpr hrT)))
+
 /-- Two-date $L^1(P)$ integrability of the driver integral over $[t, r]$ for $t \le r \le T$. -/
 lemma integrable_driver_integral_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
     {t r : ℝ≥0} (htr : t ≤ r) (hrT : r ≤ T) : Integrable
@@ -317,6 +353,7 @@ lemma integrable_driver_integral_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P
   filter_upwards [h.ae_intervalIntegrable_of_le_of_le htr hrT, h.ae_intervalIntegrable hrT]
     with _ h₁ h₂
   simp only [Pi.sub_apply]; rw [← intervalIntegral.integral_add_adjacent_intervals h₁ h₂]; ring
+
 /-- Dynamic-programming two-time backward martingale relation for $0 \le t \le r \le T$. -/
 theorem ae_eq_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t r : ℝ≥0}
     (htr : t ≤ r) (hrT : r ≤ T) : Y t =ᵐ[P] fun ω ↦ Y r ω +
@@ -326,6 +363,7 @@ theorem ae_eq_of_le_of_le (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t r :
     h.ae_intervalIntegrable_of_le_of_le htr hrT, h.ae_intervalIntegrable hrT]
     with _ ht_eq hr_eq h₁ h₂
   rw [ht_eq, hr_eq, ← intervalIntegral.integral_add_adjacent_intervals h₁ h₂]; ring
+
 /-- Semigroup / dynamic-programming horizon restriction: for every $r \le T$, $(Y, M)$ solves the
 backward martingale equation on $[0, r]$ with terminal condition $Y_r$ and driver $g$. -/
 theorem restrict_horizon (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {r : ℝ≥0} (hr : r ≤ T) :
@@ -333,12 +371,14 @@ theorem restrict_horizon (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {r : �
   ⟨⟨h.stronglyAdapted, fun _ ht ↦ h.integrable_eval (ht.trans hr)⟩, h.martingale,
     fun _ ht ↦ ⟨h.ae_intervalIntegrable_of_le_of_le ht hr,
       h.integrable_driver_integral_of_le_of_le ht hr, h.ae_eq_of_le_of_le ht hr⟩⟩
+
 /-- Dynamic-programming conditional expectation identity for $0 \le t \le r \le T$. -/
 theorem condExp_intermediate_ae_eq [SigmaFiniteFiltration P ℱ]
     (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M) {t r : ℝ≥0} (htr : t ≤ r) (hrT : r ≤ T) :
     Y t =ᵐ[P] P[fun ω ↦ Y r ω +
       ∫ s in (t : ℝ)..(r : ℝ), g (Real.toNNReal s) ω (Y (Real.toNNReal s) ω) | ℱ t] :=
   (h.restrict_horizon hrT).condExp_ae_eq htr
+
 /-- Forward compensated increments equal martingale increments: for $0 \le t \le r \le T$,
 $N_r^{g, Y} - N_t^{g, Y} = M_r - M_t$ $P$-almost everywhere. -/
 theorem bsdeForwardCompensated_sub_ae_eq (h : IsBSDEMartingaleSolution ℱ P T ξ g Y M)
@@ -370,6 +410,7 @@ theorem isBSDEMartingaleSolution_condExp_zero {Ω : Type*} {mΩ : MeasurableSpac
   change P[ξ | ℱ (min t T)] ω = ξ ω + (∫ s in (t : ℝ)..(T : ℝ), (0 : ℝ≥0 → Ω → ℝ → ℝ)
     (Real.toNNReal s) ω (P[ξ | ℱ (min (Real.toNNReal s) T)] ω)) - (P[ξ | ℱ T] ω - P[ξ | ℱ t] ω)
   rw [min_eq_left ht]; simp only [Pi.zero_apply, intervalIntegral.integral_zero, add_zero]; linarith
+
 /-- Two-stage `Bool` filtration with $\mathcal{F}_0 = \bot$ and $\mathcal{F}_t = \top$ ($t > 0$). -/
 noncomputable def boolStepFiltration : Filtration ℝ≥0 (inferInstance : MeasurableSpace Bool) where
   seq t := if t = 0 then ⊥ else ⊤
@@ -379,36 +420,46 @@ noncomputable def boolStepFiltration : Filtration ℝ≥0 (inferInstance : Measu
       [exact le_rfl; exact bot_le; exact (hi (le_antisymm (hij.trans (hj ▸ le_rfl)) zero_le)).elim;
         exact le_rfl]
   le' _ := by split_ifs <;> [exact bot_le; exact le_rfl]
+
 /-- Definitional equality for the underlying sequence of `boolStepFiltration`. -/
 lemma boolStepFiltration_def :
     boolStepFiltration.seq = fun t : ℝ≥0 ↦ if t = 0 then ⊥ else ⊤ := rfl
+
 /-- Pointwise evaluation of `boolStepFiltration` at time $t$. -/
 @[simp, grind =] lemma boolStepFiltration_apply (t : ℝ≥0) :
     boolStepFiltration t = if t = 0 then ⊥ else ⊤ := rfl
+
 /-- Uniform probability measure $\frac{1}{2}(\delta_{\mathrm{false}} + \delta_{\mathrm{true}})$
 on `Bool`. -/
 noncomputable def boolUniformMeasure : Measure Bool :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true)
+
 /-- Definitional equality for `boolUniformMeasure`. -/
 lemma boolUniformMeasure_def :
     boolUniformMeasure = (2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true) := rfl
+
 /-- Evaluation of `boolUniformMeasure` on a subset $s \subseteq \mathrm{Bool}$. -/
 @[simp, grind =] lemma boolUniformMeasure_apply (s : Set Bool) : boolUniformMeasure s =
     (2 : ℝ≥0∞)⁻¹ * ((Measure.dirac false) s + (Measure.dirac true) s) := by
   simp only [boolUniformMeasure_def, smul_apply, add_apply, smul_eq_mul]
+
 /-- `boolUniformMeasure` is a probability measure on `Bool`. -/
 instance instIsProbabilityMeasureBoolUniformMeasure : IsProbabilityMeasure boolUniformMeasure where
   measure_univ := by
     simp only [boolUniformMeasure_apply, Measure.dirac_apply' _ MeasurableSet.univ,
       indicator_of_mem (mem_univ _), Pi.one_apply]
     rw [show (1 : ℝ≥0∞) + 1 = 2 from one_add_one_eq_two, ENNReal.inv_mul_cancel] <;> norm_num
+
 /-- Constant-in-time anticipative indicator process on `Bool`. -/
 def boolAnticipativeProcess : ℝ≥0 → Bool → ℝ := fun _ ω ↦ if ω then 1 else 0
+
 /-- Definitional equality for `boolAnticipativeProcess`. -/
 lemma boolAnticipativeProcess_def : boolAnticipativeProcess = fun _ ω ↦ if ω then 1 else 0 := rfl
+
 /-- Pointwise evaluation of `boolAnticipativeProcess` at $(t, \omega)$. -/
 @[simp, grind =] lemma boolAnticipativeProcess_apply (t : ℝ≥0) (ω : Bool) :
     boolAnticipativeProcess t ω = if ω then 1 else 0 := rfl
+
 /-- Positive `[Nontrivial]` witness on `(Bool, boolStepFiltration, boolUniformMeasure)`: Doob's
 conditional expectation process solves the zero-driver backward martingale equation at $T = 1$. -/
 theorem exists_isBSDEMartingaleSolution_bool :
@@ -420,6 +471,7 @@ theorem exists_isBSDEMartingaleSolution_bool :
     rw [htop]; exact Measurable.stronglyMeasurable fun _ _ ↦ trivial
   exact ⟨_, _,
     isBSDEMartingaleSolution_condExp_zero boolStepFiltration 1 hmeas Integrable.of_finite⟩
+
 /-- Negative `[Nontrivial]` witness on `(Bool, boolStepFiltration, boolUniformMeasure)`: the
 constant anticipative process $Y_t(\omega) = \mathbf{1}_{\{\mathrm{true}\}}(\omega)$ fails to
 solve the zero-driver backward martingale equation at horizon $T = 1$ for every $M$. -/
@@ -449,6 +501,7 @@ private lemma backward_gronwall_le_mul_exp {φ : ℝ → ℝ} {a b c K : ℝ}
       exact h (b - τ) ⟨by linarith [hτ.2], by linarith [hτ.1]⟩
   simpa using TauCeti.le_mul_exp_of_le_add_mul_integral hψ_cont hK hψ_ineq (b - s)
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
+
 private lemma fubini_intervalIntegral_of_integrableOn {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] {T : ℝ≥0} {f : ℝ → Ω → ℝ}
     (hf : IntegrableOn (Function.uncurry f) (Icc 0 (T : ℝ) ×ˢ univ) (volume.prod P))
@@ -465,6 +518,7 @@ private lemma fubini_intervalIntegral_of_integrableOn {Ω : Type*} {mΩ : Measur
     (intervalIntegral_integral_swap hprod).symm⟩
   simpa only [Function.uncurry_apply_pair, intervalIntegral.integral_of_le hs.2, uIoc_of_le hs.2]
     using hprod.integral_prod_right
+
 private lemma sub_ae_eq_condExp_and_integrable {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [SigmaFiniteFiltration P ℱ] {T : ℝ≥0}
     {ξ₁ ξ₂ : Ω → ℝ} {g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ} {Y₁ M₁ Y₂ M₂ : ℝ≥0 → Ω → ℝ}
@@ -486,6 +540,7 @@ private lemma sub_ae_eq_condExp_and_integrable {Ω : Type*} {mΩ : MeasurableSpa
       (.of_forall fun _ ↦ by simp only [Pi.sub_apply, G₁, G₂, F]; ring)] with ω e₁ e₂ es ec
   change Y₁ s ω = P[G₁ | ℱ s] ω at e₁; change Y₂ s ω = P[G₂ | ℱ s] ω at e₂
   simp only [Pi.sub_apply] at es ⊢; rw [e₁, e₂, ← es, ec]
+
 private lemma integral_posPart_le_of_ae_eq_condExp {Ω : Type*} {m mΩ : MeasurableSpace Ω}
     {P : Measure Ω} (hm : m ≤ mΩ) [SigmaFinite (P.trim hm)] {Z F : Ω → ℝ}
     (hZ_meas : StronglyMeasurable[m] Z) (hF_int : Integrable F P) (hEq : Z =ᵐ[P] P[F | m]) :
@@ -501,6 +556,7 @@ private lemma integral_posPart_le_of_ae_eq_condExp {Ω : Type*} {m mΩ : Measura
   exact (setIntegral_mono_on hF_int.integrableOn hF_int.pos_part.integrableOn hA
     fun _ _ ↦ le_max_left _ _).trans
     (setIntegral_le_integral hF_int.pos_part (.of_forall fun _ ↦ le_max_right _ _))
+
 private lemma joint_integrableOn_of_continuousOn_dom {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsFiniteMeasure P] {T : ℝ≥0} {Y : ℝ≥0 → Ω → ℝ} {D : Ω → ℝ}
     (hY_meas : ∀ s ≤ T, StronglyMeasurable (Y s))
@@ -554,6 +610,7 @@ private lemma joint_integrableOn_of_continuousOn_dom {Ω : Type*} {mΩ : Measura
   filter_upwards [hae_mem, QuasiMeasurePreserving.tendsto_ae
     Measure.quasiMeasurePreserving_snd |>.eventually hunif_dom] with p hp hdom
   simpa only [Real.norm_eq_abs] using hdom _ (Real.toNNReal_le_iff_le_coe.mpr hp.2)
+
 private lemma bondPrice_inv_mul_eq_of_integral_eq {r μ : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ b)
     (hr : Continuous r) (hμ : ContinuousOn μ (Icc a b))
     (heq : ∀ s ∈ Icc a b, μ s = c - ∫ u in s..b, r u * μ u) :
@@ -598,6 +655,7 @@ private lemma bondPrice_inv_mul_eq_of_integral_eq {r μ : ℝ → ℝ} {a b c : 
   have hb_b := (TauCeti.Finance.bondPrice_pos zero_lt_one r b).ne'
   rw [heqB, TauCeti.Finance.bondPrice_eq_mul_exp_integral (hr.intervalIntegrable 0 a)
     (hr.intervalIntegrable a b) 1]; field_simp
+
 private lemma abs_bsde_diff_le {Ω : Type*} {T : ℝ≥0} {ξ₁ ξ₂ : Ω → ℝ} {g₁ g₂ : ℝ≥0 → Ω → ℝ → ℝ}
     {Y₁ Y₂ : ℝ≥0 → Ω → ℝ} {L t s : ℝ} {ω : Ω} (hts : t ≤ s) (hsT : s ≤ (T : ℝ))
     (htT : t ≤ (T : ℝ)) (hLip : ∀ u ≤ T, ∀ ω y₁ y₂, |g₂ u ω y₁ - g₂ u ω y₂| ≤ L * |y₁ - y₂|)
@@ -731,6 +789,7 @@ private lemma setIntegral_bondPrice_inv_eq (hr : Continuous r)
       hset, hlhs, hfub, hrhs, sub_eq_add_neg]
   simpa only [μA, Real.toNNReal_coe, integral_indicator hA_m] using
     bondPrice_inv_mul_eq_of_integral_eq (NNReal.coe_le_coe.mpr ht) hr hμA_cont hμA_ode
+
 /-- Discounted conditional-expectation pricing representation in bond-numeraire form: if $(Y, M)$
 solves the backward martingale equation on $[0, T]$ with continuous short rate $r$ and linear
 driver $g_{\mathrm{lin}}(t, \omega, y) = -r(t)\,y$, $Y$ has $P$-a.e. continuous paths on $[0, T]$,
@@ -759,6 +818,7 @@ theorem ae_eq_bondPrice_mul_condExp_of_isBSDEMartingaleSolution
   have hβ_ne : β (t : ℝ) ≠ 0 := (TauCeti.Finance.bondPrice_pos zero_lt_one r (t : ℝ)).ne'
   calc Y t ω = β (t : ℝ) * ((β (t : ℝ))⁻¹ * Y t ω) := by field_simp
     _ = β (t : ℝ) * P[fun ω' ↦ (β (T : ℝ))⁻¹ * ξ ω' | ℱ t] ω := by rw [hω]
+
 /-- Discounted conditional-expectation pricing representation in exponential discount-factor form:
 under the hypotheses of `ae_eq_bondPrice_mul_condExp_of_isBSDEMartingaleSolution`, for every
 $t \le T$, $Y_t = P[\mathrm{e}^{-\int_t^T r(u)\,\mathrm{d}u}\,\xi \mid \mathcal{F}_t]$ $P$-a.e. -/
@@ -860,6 +920,7 @@ theorem integral_abs_sub_le_of_isBSDEMartingaleSolution
   simpa only [φ, Real.toNNReal_coe, mul_comm c, c] using
     backward_gronwall_le_mul_exp (hcont.mono (Icc_subset_Icc_left t.coe_nonneg))
       hL hφ_ineq (t : ℝ) ⟨le_rfl, ht_coe⟩
+
 /-- Uniqueness of solutions and martingale increments for Lipschitz filtered backward martingale
 equations: if $(Y_1, M_1)$ and $(Y_2, M_2)$ solve the backward martingale equation on $[0, T]$ with
 $\xi_1 = \xi_2$ $P$-a.e. and common $y$-Lipschitz driver $g$, then $Y_{1, t} = Y_{2, t}$ and
@@ -917,6 +978,7 @@ theorem ae_eq_of_isBSDEMartingaleSolution
   have eg' : (∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y₁ (Real.toNNReal s) ω)) =
       ∫ s in (t : ℝ)..(T : ℝ), g (Real.toNNReal s) ω (Y₂ (Real.toNNReal s) ω) := eg
   linarith
+
 /-- Almost-sure monotone comparison principle for filtered backward martingale equations: if
 $(Y_1, M_1)$ and $(Y_2, M_2)$ solve the backward martingale equations on $[0, T]$ for
 $(\xi_1, g_1)$ and $(\xi_2, g_2)$ on a finite measure space with $\xi_1 \le \xi_2$ $P$-a.e.,

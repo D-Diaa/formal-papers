@@ -44,7 +44,9 @@ instance instFintype : Fintype Symbol := ⟨{.L, .C, .R}, fun x ↦ by cases x <
 def rank : Symbol → ℕ | .L => 0 | .C => 1 | .R => 2
 
 @[simp, grind =] lemma rank_L : rank .L = 0 := rfl
+
 @[simp, grind =] lemma rank_C : rank .C = 1 := rfl
+
 @[simp, grind =] lemma rank_R : rank .R = 2 := rfl
 
 lemma rank_injective : Function.Injective rank := fun a b h ↦ by
@@ -67,9 +69,13 @@ instance instLinearOrder : LinearOrder Symbol where
   compare a b := compare a.rank b.rank
 
 @[simp] lemma L_lt_C : Symbol.L < Symbol.C := by decide
+
 @[simp] lemma C_lt_R : Symbol.C < Symbol.R := by decide
+
 @[simp] lemma L_lt_R : Symbol.L < Symbol.R := by decide
+
 @[simp] lemma L_le (s : Symbol) : Symbol.L ≤ s := by cases s <;> decide
+
 @[simp] lemma le_R (s : Symbol) : s ≤ Symbol.R := by cases s <;> decide
 
 end Symbol
@@ -88,6 +94,7 @@ abbrev Seq := ℕ → Symbol
 def shift (s : Seq) : Seq := fun n ↦ s (n + 1)
 
 lemma shift_def (s : Seq) : shift s = fun n ↦ s (n + 1) := rfl
+
 @[simp, grind =] lemma shift_apply (s : Seq) (n : ℕ) : shift s n = s (n + 1) := rfl
 
 /-- The $k$-fold iterate of `shift` evaluates at index $n$ by shifting by $k$. -/
@@ -101,6 +108,7 @@ def countR (s : Seq) (n : ℕ) : ℕ := ((Finset.range n).filter (fun i ↦ s i 
 
 lemma countR_def (s : Seq) (n : ℕ) :
     countR s n = ((Finset.range n).filter (fun i ↦ s i = Symbol.R)).card := rfl
+
 @[simp] lemma countR_zero (s : Seq) : countR s 0 = 0 := by simp [countR]
 
 lemma countR_succ (s : Seq) (n : ℕ) :
@@ -126,10 +134,13 @@ lemma countR_add (s : Seq) (m n : ℕ) :
 def wordCountR (w : List Symbol) : ℕ := w.count Symbol.R
 
 lemma wordCountR_def (w : List Symbol) : wordCountR w = w.count Symbol.R := rfl
+
 @[simp] lemma wordCountR_nil : wordCountR [] = 0 := rfl
+
 @[simp] lemma wordCountR_cons (a : Symbol) (w : List Symbol) :
     wordCountR (a :: w) = wordCountR w + if a = Symbol.R then 1 else 0 := by
   cases a <;> simp [wordCountR]
+
 @[simp] lemma wordCountR_append (u v : List Symbol) :
     wordCountR (u ++ v) = wordCountR u + wordCountR v := by simp [wordCountR, List.count_append]
 
@@ -236,14 +247,17 @@ theorem kneadingLt_trichotomous (s t : Seq) : kneadingLt s t ∨ s = t ∨ knead
 
 /-- `kneadingLe` is reflexive. -/
 theorem kneadingLe_refl (s : Seq) : kneadingLe s s := Or.inl rfl
+
 /-- `kneadingLe` is antisymmetric. -/
 theorem kneadingLe_antisymm {s t : Seq} (h₁ : kneadingLe s t) (h₂ : kneadingLe t s) : s = t :=
   h₁.elim id fun h₁ ↦ h₂.elim Eq.symm fun h₂ ↦ absurd h₂ (kneadingLt_asymm h₁)
+
 /-- `kneadingLe` is transitive. -/
 theorem kneadingLe_trans {s t u : Seq} (h₁ : kneadingLe s t) (h₂ : kneadingLe t u) :
     kneadingLe s u :=
   h₁.elim (fun h ↦ h ▸ h₂) fun h₁ ↦
     h₂.elim (fun h ↦ Or.inr (h ▸ h₁)) fun h₂ ↦ Or.inr (kneadingLt_trans h₁ h₂)
+
 /-- `kneadingLe` is total on `Seq`. -/
 theorem kneadingLe_total (s t : Seq) : kneadingLe s t ∨ kneadingLe t s :=
   (kneadingLt_trichotomous s t).elim (Or.inl ∘ Or.inr)
@@ -322,15 +336,20 @@ noncomputable def address (c x : ℝ) : Symbol :=
 
 lemma address_def (c x : ℝ) :
     address c x = if x < c then Symbol.L else if x = c then Symbol.C else Symbol.R := rfl
+
 lemma address_of_lt {c x : ℝ} (h : x < c) : address c x = Symbol.L := by simp [address, h]
+
 @[simp] lemma address_self (c : ℝ) : address c c = Symbol.C := by simp [address]
+
 lemma address_of_gt {c x : ℝ} (h : c < x) : address c x = Symbol.R := by
   simp [address, not_lt_of_gt h, ne_of_gt h]
 
 lemma address_eq_L_iff {c x : ℝ} : address c x = Symbol.L ↔ x < c := by
   unfold address; split_ifs with h₁ h₂ <;> simp [h₁]
+
 lemma address_eq_C_iff {c x : ℝ} : address c x = Symbol.C ↔ x = c := by
   unfold address; split_ifs with h₁ h₂ <;> simp [*, ne_of_lt]
+
 lemma address_eq_R_iff {c x : ℝ} : address c x = Symbol.R ↔ c < x := by
   unfold address; split_ifs with h₁ h₂
   · exact iff_of_false (by decide) (not_lt_of_gt h₁)
@@ -351,8 +370,10 @@ noncomputable def itinerary (f : ℝ → ℝ) (c x : ℝ) : Seq := fun n ↦ add
 
 lemma itinerary_def (f : ℝ → ℝ) (c x : ℝ) :
     itinerary f c x = fun n ↦ address c ((f^[n]) x) := rfl
+
 @[simp, grind =] lemma itinerary_apply (f : ℝ → ℝ) (c x : ℝ) (n : ℕ) :
     itinerary f c x n = address c ((f^[n]) x) := rfl
+
 @[simp] lemma shift_iterate_itinerary (f : ℝ → ℝ) (c x : ℝ) (k : ℕ) :
     (shift^[k]) (itinerary f c x) = itinerary f c ((f^[k]) x) := by
   funext n; simp [shift_iterate, itinerary_apply, Function.iterate_add_apply]
@@ -362,9 +383,11 @@ noncomputable def kneadingInvariant (f : ℝ → ℝ) (c : ℝ) : Seq := itinera
 
 lemma kneadingInvariant_def (f : ℝ → ℝ) (c : ℝ) :
     kneadingInvariant f c = itinerary f c (f c) := rfl
+
 @[simp, grind =] lemma kneadingInvariant_apply (f : ℝ → ℝ) (c : ℝ) (n : ℕ) :
     kneadingInvariant f c n = address c ((f^[n + 1]) c) := by
   simp [kneadingInvariant, itinerary_apply, Function.iterate_succ_apply]
+
 @[simp] lemma shift_iterate_kneadingInvariant (f : ℝ → ℝ) (c : ℝ) (k : ℕ) :
     (shift^[k]) (kneadingInvariant f c) = itinerary f c ((f^[k + 1]) c) := by
   simp [kneadingInvariant, shift_iterate_itinerary, Function.iterate_succ_apply]
@@ -452,16 +475,21 @@ def periodicSeq (w : List Symbol) (hw : 0 < w.length) : Seq :=
 
 lemma periodicSeq_def (w : List Symbol) (hw : 0 < w.length) :
     periodicSeq w hw = fun n ↦ w[n % w.length]'(Nat.mod_lt n hw) := rfl
+
 @[simp, grind =] lemma periodicSeq_apply (w : List Symbol) (hw : 0 < w.length) (n : ℕ) :
     periodicSeq w hw n = w[n % w.length]'(Nat.mod_lt n hw) := rfl
+
 lemma periodicSeq_apply_of_lt {w : List Symbol} {hw : 0 < w.length} {n : ℕ} (hn : n < w.length) :
     periodicSeq w hw n = w[n] := by simp [periodicSeq_apply, Nat.mod_eq_of_lt hn]
+
 lemma periodicSeq_append_left {W : List Symbol} (a : Symbol) {i : ℕ} (hi : i < W.length) :
     periodicSeq (W ++ [a]) (length_append_singleton_pos W a) i = W[i] := by
   rw [periodicSeq_apply_of_lt (by simp; omega), List.getElem_append_left hi]
+
 lemma periodicSeq_append_self (W : List Symbol) (a : Symbol) :
     periodicSeq (W ++ [a]) (length_append_singleton_pos W a) W.length = a := by
   rw [periodicSeq_apply_of_lt (by simp), List.getElem_append_right le_rfl]; simp
+
 lemma shift_iterate_periodicSeq_mul (w : List Symbol) (hw : 0 < w.length) (q : ℕ) :
     (shift^[q * w.length]) (periodicSeq w hw) = periodicSeq w hw := by
   funext n; simp [shift_iterate, periodicSeq_apply, Nat.add_mul_mod_self_right]
@@ -472,8 +500,10 @@ def tailConstSeq (u : List Symbol) (a : Symbol) : Seq :=
 
 lemma tailConstSeq_def (u : List Symbol) (a : Symbol) :
     tailConstSeq u a = fun n ↦ if h : n < u.length then u[n] else a := rfl
+
 @[simp] lemma tailConstSeq_apply_of_lt {u : List Symbol} {a : Symbol} {n : ℕ}
     (hn : n < u.length) : tailConstSeq u a n = u[n] := by simp [tailConstSeq, hn]
+
 @[simp] lemma tailConstSeq_apply_of_le {u : List Symbol} {a : Symbol} {n : ℕ}
     (hn : u.length ≤ n) : tailConstSeq u a n = a := by simp [tailConstSeq, not_lt_of_ge hn]
 
@@ -481,7 +511,9 @@ lemma tailConstSeq_def (u : List Symbol) (a : Symbol) :
 def constRSeq : Seq := fun _ ↦ Symbol.R
 
 lemma constRSeq_def : constRSeq = fun _ ↦ Symbol.R := rfl
+
 @[simp, grind =] lemma constRSeq_apply (n : ℕ) : constRSeq n = Symbol.R := rfl
+
 @[simp] lemma shift_iterate_constRSeq (k : ℕ) : (shift^[k]) constRSeq = constRSeq := by
   funext n; simp [shift_iterate]
 
@@ -501,8 +533,10 @@ def saddleNodeTailSymbol (W : List Symbol) : Symbol :=
 
 lemma saddleNodeTailSymbol_def (W : List Symbol) :
     saddleNodeTailSymbol W = if Even (wordCountR W) then Symbol.L else Symbol.R := rfl
+
 lemma saddleNodeTailSymbol_ne_C (W : List Symbol) : saddleNodeTailSymbol W ≠ Symbol.C := by
   unfold saddleNodeTailSymbol; split_ifs <;> decide
+
 lemma even_wordCountR_append_saddleNodeTailSymbol (W : List Symbol) :
     Even (wordCountR (W ++ [saddleNodeTailSymbol W])) := by
   rw [wordCountR_append, wordCountR_cons, wordCountR_nil, Nat.zero_add, saddleNodeTailSymbol_def]
@@ -514,11 +548,14 @@ lemma even_wordCountR_append_saddleNodeTailSymbol (W : List Symbol) :
 def repeatList (w : List Symbol) : ℕ → List Symbol | 0 => [] | n + 1 => w ++ repeatList w n
 
 @[simp] lemma repeatList_zero (w : List Symbol) : repeatList w 0 = [] := rfl
+
 @[simp] lemma repeatList_succ (w : List Symbol) (n : ℕ) :
     repeatList w (n + 1) = w ++ repeatList w n := rfl
+
 @[simp] lemma length_repeatList (w : List Symbol) (n : ℕ) :
     (repeatList w n).length = n * w.length := by
   induction n with | zero => simp | succ n ih => simp [ih, Nat.succ_mul, Nat.add_comm]
+
 lemma wordCountR_repeatList (w : List Symbol) (n : ℕ) :
     wordCountR (repeatList w n) = n * wordCountR w := by
   induction n with | zero => simp | succ n ih => simp [ih, Nat.succ_mul, Nat.add_comm]
@@ -546,6 +583,7 @@ lemma misiurewiczSeq_def (W : List Symbol) (n : ℕ) :
 
 private abbrev pWE (W : List Symbol) : Seq :=
   periodicSeq (W ++ [saddleNodeTailSymbol W]) (length_append_singleton_pos W _)
+
 private abbrev pWC (W : List Symbol) : Seq :=
   periodicSeq (W ++ [Symbol.C]) (length_append_singleton_pos W _)
 

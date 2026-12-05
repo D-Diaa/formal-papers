@@ -53,28 +53,35 @@ section FullCycles
 Fintype.card α` (empty when `Fintype.card α ≤ 1`). -/
 noncomputable def fullCycles (α : Type*) [Fintype α] [DecidableEq α] : Finset (Equiv.Perm α) := by
   classical exact Finset.univ.filter fun σ ↦ σ.IsCycle ∧ σ.support.card = Fintype.card α
+
 /-- Unfolding identity for `ProbabilityTheory.fullCycles`. -/
 theorem fullCycles_def (α : Type*) [Fintype α] [DecidableEq α] : fullCycles α = by
     classical exact Finset.univ.filter fun σ ↦ σ.IsCycle ∧ σ.support.card = Fintype.card α := rfl
+
 @[simp, grind =] theorem mem_fullCycles {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Equiv.Perm α} : σ ∈ fullCycles α ↔ σ.IsCycle ∧ σ.support.card = Fintype.card α := by
   classical simp only [fullCycles, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- When `Fintype.card α ≤ 1`, `fullCycles α` is empty. -/
 theorem fullCycles_eq_empty_of_card_le_one {α : Type*} [Fintype α] [DecidableEq α]
     (hcard : Fintype.card α ≤ 1) : fullCycles α = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]; intro σ hσ
   obtain ⟨hcyc, hsup⟩ := mem_fullCycles.mp hσ; have := hcyc.two_le_card_support; omega
+
 /-- Permutations acting transitively in a single orbit on `α` (`σ.IsCycleOn Set.univ`), coinciding
 with `fullCycles α` for `2 ≤ Fintype.card α` and `{1}` for `Fintype.card α ≤ 1`. -/
 noncomputable def singleOrbitPerms (α : Type*) [Fintype α] [DecidableEq α] :
     Finset (Equiv.Perm α) := by
   classical exact Finset.univ.filter fun σ ↦ σ.IsCycleOn Set.univ
+
 /-- Unfolding identity for `ProbabilityTheory.singleOrbitPerms`. -/
 theorem singleOrbitPerms_def (α : Type*) [Fintype α] [DecidableEq α] :
     singleOrbitPerms α = by classical exact Finset.univ.filter fun σ ↦ σ.IsCycleOn Set.univ := rfl
+
 @[simp, grind =] theorem mem_singleOrbitPerms {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Equiv.Perm α} : σ ∈ singleOrbitPerms α ↔ σ.IsCycleOn Set.univ := by
   classical simp only [singleOrbitPerms, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- For `2 ≤ Fintype.card α`, `σ ∈ fullCycles α ↔ σ.IsCycleOn Set.univ`. -/
 theorem mem_fullCycles_iff_isCycleOn {α : Type*} [Fintype α] [DecidableEq α]
     (hcard : 2 ≤ Fintype.card α) {σ : Equiv.Perm α} :
@@ -91,10 +98,12 @@ theorem mem_fullCycles_iff_isCycleOn {α : Type*} [Fintype α] [DecidableEq α]
       ext x; simp [Equiv.Perm.mem_support, hon.apply_ne hnt (Set.mem_univ x)]
     exact ⟨Equiv.Perm.isCycle_iff_exists_isCycleOn.mpr
       ⟨Set.univ, hnt, hon, fun _ _ ↦ Set.mem_univ _⟩, by rw [hsup, card_univ]⟩
+
 /-- For `2 ≤ Fintype.card α`, `singleOrbitPerms α = fullCycles α`. -/
 theorem singleOrbitPerms_eq_fullCycles {α : Type*} [Fintype α] [DecidableEq α]
     (hcard : 2 ≤ Fintype.card α) : singleOrbitPerms α = fullCycles α := by
   ext σ; rw [mem_singleOrbitPerms, mem_fullCycles_iff_isCycleOn hcard]
+
 private def extendFix {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) : Equiv.Perm α where
   toFun x := if hx : x = a then a else (τ ⟨x, hx⟩).1
@@ -107,24 +116,31 @@ private def extendFix {α : Type*} [DecidableEq α] (a : α)
     by_cases hx : x = a
     · simp [hx]
     · dsimp only; rw [dite_eq_right hx, dite_eq_right (τ⁻¹ ⟨x, hx⟩).2]; simp
+
 @[simp] private lemma extendFix_self {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) : extendFix a τ a = a := by simp [extendFix]
+
 private lemma extendFix_of_ne {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) {x : α} (hx : x ≠ a) :
     extendFix a τ x = (τ ⟨x, hx⟩).1 := by simp [extendFix, hx]
+
 private def insertCycle {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) (u : {x : α // x ≠ a}) : Equiv.Perm α :=
   extendFix a τ * Equiv.swap a u.1
+
 private lemma insertCycle_apply_self {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) (u : {x : α // x ≠ a}) :
     insertCycle a τ u a = (τ u).1 := by simp [insertCycle, extendFix_of_ne a τ u.2]
+
 private lemma insertCycle_apply_target {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) (u : {x : α // x ≠ a}) :
     insertCycle a τ u u.1 = a := by simp [insertCycle]
+
 private lemma insertCycle_apply_of_ne {α : Type*} [DecidableEq α] (a : α)
     (τ : Equiv.Perm {x : α // x ≠ a}) (u : {x : α // x ≠ a}) {x : α}
     (hxa : x ≠ a) (hxu : x ≠ u.1) : insertCycle a τ u x = (τ ⟨x, hxa⟩).1 := by
   simp [insertCycle, Equiv.swap_apply_of_ne_of_ne hxa hxu, extendFix_of_ne a τ hxa]
+
 private lemma isCycleOn_pow_inj {β : Type*} [Fintype β]
     {ρ : Equiv.Perm β} (hρ : ρ.IsCycleOn Set.univ) (b : β) :
     Function.Injective (fun j : Fin (Fintype.card β) ↦ (ρ ^ j.1) b) := by
@@ -140,6 +156,7 @@ private lemma isCycleOn_pow_inj {β : Type*} [Fintype β]
       rw [Finset.card_univ] at hdvd; exact absurd (Nat.le_of_dvd (by omega) hdvd) (by omega)
   intro j₁ j₂ hjeq; rcases le_total j₁.1 j₂.1 with hle | hle
   exacts [haux j₁ j₂ hle hjeq, (haux j₂ j₁ hle hjeq.symm).symm]
+
 private lemma insertCycle_isCycleOn {α : Type*} [Finite α] [DecidableEq α] (a : α)
     {τ : Equiv.Perm {x : α // x ≠ a}} (hτ : τ.IsCycleOn Set.univ) (u : {x : α // x ≠ a}) :
     (insertCycle a τ u).IsCycleOn Set.univ := by
@@ -175,6 +192,7 @@ private lemma insertCycle_isCycleOn {α : Type*} [Finite α] [DecidableEq α] (a
       · exact ⟨j.1, by rw [zpow_natCast, hpow_step j.1 hjpos j.2.le]; exact congrArg Subtype.val hj⟩
   exact ⟨Set.bijOn_univ.mpr (insertCycle a τ u).bijective,
     fun x _ y _ ↦ (hsame x).symm.trans (hsame y)⟩
+
 private noncomputable def cycleInsertEquiv {α : Type*} [Fintype α] [DecidableEq α]
     (a : α) (ha : 2 ≤ Fintype.card α) :
     singleOrbitPerms {x : α // x ≠ a} × {x : α // x ≠ a} ≃ singleOrbitPerms α where
@@ -242,6 +260,7 @@ private noncomputable def cycleInsertEquiv {α : Type*} [Fintype α] [DecidableE
     · simp only [Equiv.Perm.subtypePerm_apply, Equiv.Perm.mul_apply]
       change (σ.1 * Equiv.swap a (σ.1⁻¹ a)) ((Equiv.swap a (σ.1⁻¹ a)) x) = σ.1 x
       rw [← Equiv.Perm.mul_apply, mul_assoc, Equiv.swap_mul_self, mul_one]
+
 /-- Exact cardinality of `singleOrbitPerms α`: `(Fintype.card α - 1)!` for `1 ≤ Fintype.card α`. -/
 theorem card_singleOrbitPerms {α : Type*} [Fintype α] [DecidableEq α] :
     ∀ n : ℕ, Fintype.card α = n → 1 ≤ n → (singleOrbitPerms α).card = (n - 1)!
@@ -261,6 +280,7 @@ theorem card_singleOrbitPerms {α : Type*} [Fintype α] [DecidableEq α] :
       card_singleOrbitPerms (α := T) (m + 1) hcardT (by omega), hcardT] at heq
     rw [heq, show m + 2 - 1 = m + 1 by omega, show m + 1 - 1 = m by omega,
       Nat.factorial_succ, mul_comm]
+
 /-- Exact cardinality of `fullCycles α` for `2 ≤ Fintype.card α`: `(Fintype.card α - 1)!`. -/
 theorem card_fullCycles {α : Type*} [Fintype α] [DecidableEq α] (hcard : 2 ≤ Fintype.card α) :
     (fullCycles α).card = (Fintype.card α - 1)! := by
@@ -321,11 +341,13 @@ theorem cauchy_cycle_identity {𝕂 ι : Type*} [Field 𝕂] [Fintype ι] [Decid
   simp_rw [hterm']
   rw [← Finset.mul_sum, Finset.sum_sub_distrib,
     Equiv.sum_comp τ (fun u : T ↦ (z a - z u.1)⁻¹), sub_self, mul_zero]
+
 /-- Specialization of `ProbabilityTheory.cauchy_cycle_identity` to `Fin m` (`3 ≤ m`). -/
 theorem cauchy_cycle_identity_fin {𝕂 : Type*} [Field 𝕂] {m : ℕ} (hm : 3 ≤ m)
     {z : Fin m → 𝕂} (hz : Function.Injective z) :
     ∑ σ ∈ fullCycles (Fin m), ∏ r : Fin m, (z r - z (σ r))⁻¹ = 0 :=
   cauchy_cycle_identity (by simpa using hm) hz
+
 /-- Concrete `Fin 3` witness over `ℂ` for `ProbabilityTheory.cauchy_cycle_identity`. -/
 theorem cauchy_cycle_identity_fin3_witness :
     ∑ σ ∈ fullCycles (Fin 3),
@@ -396,6 +418,7 @@ theorem det_one_add_eq_sum_submatrix {ι R : Type*} [Fintype ι] [DecidableEq ι
       rw [Equiv.Perm.sign_ofSubtype]; congr 1; simp only [Matrix.submatrix_apply]
       rw [← Finset.prod_coe_sort I (fun i ↦ B ((Equiv.Perm.ofSubtype τ) i) i)]
       exact Finset.prod_congr rfl fun i _ ↦ by rw [Equiv.Perm.ofSubtype_apply_of_mem τ i.2])).symm
+
 /-- Principal-minor expansion of `(1 + Matrix.diagonal v * A).det`. -/
 theorem det_one_add_diagonal_mul_eq_sum_submatrix {ι R : Type*} [Fintype ι] [DecidableEq ι]
     [CommRing R] (v : ι → R) (A : Matrix ι ι R) :
@@ -406,6 +429,7 @@ theorem det_one_add_diagonal_mul_eq_sum_submatrix {ι R : Type*} [Fintype ι] [D
       Matrix.diagonal (fun r : I ↦ v r.1) * A.submatrix ((↑) : I → ι) ((↑) : I → ι) := by
     ext r q; simp [Matrix.diagonal_mul]
   rw [hsub, Matrix.det_mul, Matrix.det_diagonal, Finset.prod_coe_sort I v]
+
 /-- Measurable `{0, 1}`-valued random variables on a finite measure space have integrable finite
 products over every `I : Finset ι`. -/
 theorem integrable_finset_prod_of_mem_zero_one {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -419,6 +443,7 @@ theorem integrable_finset_prod_of_mem_zero_one {ι Ω : Type*} {mΩ : Measurable
   | empty => simp
   | insert r s hrs ih =>
     rw [Finset.prod_insert hrs, abs_mul]; rcases h01 r ω with h | h <;> simp [h, ih]
+
 /-- **Generating polynomial expansion**: under integrable determinantal moment
 identities, `∫ ω, ∏ r : ι, (1 + v r * X r ω) ∂μ = (1 + Matrix.diagonal v * A).det`. -/
 theorem integral_prod_one_add_mul_eq_det {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -432,6 +457,7 @@ theorem integral_prod_one_add_mul_eq_det {ι Ω : Type*} {mΩ : MeasurableSpace 
     ext ω; rw [Finset.prod_one_add]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.prod_mul_distrib
   rw [hexp, integral_finsetSum Finset.univ fun I _ ↦ (hInt I).const_mul _]
   simp_rw [integral_const_mul, hdet]; exact (det_one_add_diagonal_mul_eq_sum_submatrix v A).symm
+
 /-- Generating polynomial expansion specialized to `{0, 1}`-valued measurable
 random variables on a probability space. -/
 theorem integral_prod_one_add_mul_eq_det_of_zero_one {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -464,6 +490,7 @@ theorem sum_finpartition_neg_one_pow_factorial_card_eq {α : Type*} [DecidableEq
       (by ext x; simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_erase]
           exact ⟨fun h ↦ h.elim (· ▸ ha) (·.2), fun hx ↦ by by_cases hxa : x = a <;> tauto⟩)
       (fun _ _ _ _ ↦ by ring)
+
 /-- **`coeff 1` Stirling cancellation identity** via `TauCeti.RingTheory.Polynomial.Pochhammer`. -/
 theorem sum_stirlingSecond_mul_neg_one_pow_factorial (c : ℕ) :
     ∑ k ∈ Finset.Icc 1 c, (Nat.stirlingSecond c k : ℝ) * (-1 : ℝ) ^ (k - 1) * ((k - 1)! : ℝ) =
@@ -502,9 +529,11 @@ theorem sum_stirlingSecond_mul_neg_one_pow_factorial (c : ℕ) :
   refine (Finset.sum_congr rfl fun m _ ↦ ?_).trans
     (hcoeff.symm.trans (by by_cases hc : c = 1 <;> simp [hc, eq_comm]))
   rw [hdesc_coeff (m + 1), ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel, mul_assoc]
+
 private def sameCycleSetoid {ι : Type*} (σ : Equiv.Perm ι) : Setoid ι where
   r x y := σ.SameCycle x y
   iseqv := ⟨fun _ ↦ Equiv.Perm.SameCycle.rfl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 private lemma sameCycle_mem_of_forall_mem {ι : Type*} {σ : Equiv.Perm ι}
     {I : Finset ι} (hI : ∀ r ∈ I, σ r ∈ I) {x y : ι} (hx : x ∈ I)
     (hsc : σ.SameCycle x y) : y ∈ I := by
@@ -518,6 +547,7 @@ private lemma sameCycle_mem_of_forall_mem {ι : Type*} {σ : Equiv.Perm ι}
     rw [sub_eq_add_neg, add_comm _ (-1 : ℤ), zpow_add, zpow_neg_one, Equiv.Perm.mul_apply]
     rw [← himg, Finset.mem_image] at ih; obtain ⟨w, hw, hweq⟩ := ih
     rwa [← hweq, ← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
+
 private noncomputable def finpartitionQuotientEquiv {ι : Type*} [Fintype ι] [DecidableEq ι]
     (σ : Equiv.Perm ι) [DecidableRel (sameCycleSetoid σ).r]
     [DecidableEq (Quotient (sameCycleSetoid σ))] :
@@ -581,6 +611,7 @@ private noncomputable def finpartitionQuotientEquiv {ι : Type*} [Fintype ι] [D
     ext1; ext I; simp only [Finset.mem_image]
     exact ⟨by rintro ⟨_, ⟨I', hI', rfl⟩, rfl⟩; rwa [heq (P.2 I' hI')],
       fun hI ↦ ⟨I.image (Quotient.mk _), ⟨I, hI, rfl⟩, heq (P.2 I hI)⟩⟩
+
 private lemma finpartitionQuotientEquiv_card_parts {ι : Type*} [Fintype ι] [DecidableEq ι]
     (σ : Equiv.Perm ι) [DecidableRel (sameCycleSetoid σ).r]
     [DecidableEq (Quotient (sameCycleSetoid σ))]
@@ -591,6 +622,7 @@ private lemma finpartitionQuotientEquiv_card_parts {ι : Type*} [Fintype ι] [De
     have hmem : r ∈ Finset.univ.filter (fun r : ι ↦ Quotient.mk (sameCycleSetoid σ) r ∈ J₁) ↔
         r ∈ Finset.univ.filter (fun r : ι ↦ Quotient.mk (sameCycleSetoid σ) r ∈ J₂) := by rw [h]
     simpa using hmem
+
 private noncomputable def finpartitionPermEquiv {ι : Type*} [Fintype ι] [DecidableEq ι] :
     (Σ P : Finpartition (Finset.univ : Finset ι), (I : P.parts) → Equiv.Perm I.1) ≃
       (Σ σ : Equiv.Perm ι,
@@ -635,6 +667,7 @@ private noncomputable def finpartitionPermEquiv {ι : Type*} [Fintype ι] [Decid
       ⟨r.1, P.mem_part_self.mpr (Finset.mem_univ r.1)⟩ r rfl
   right_inv := fun ⟨_, _⟩ ↦
     Sigma.ext (Equiv.Perm.ext fun _ ↦ rfl) ((Subtype.heq_iff_coe_eq (fun _ ↦ Iff.rfl)).mpr rfl)
+
 private lemma finpartitionPermEquiv_sign_and_prod {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (P : Finpartition (Finset.univ : Finset ι))
     (τ : (I : P.parts) → Equiv.Perm I.1) :
@@ -694,6 +727,7 @@ private lemma finpartitionPermEquiv_sign_and_prod {ι : Type*} [Fintype ι] [Dec
     (Fintype.prod_sigma (α := fun I : P.parts ↦ I.1) fun p ↦ A p.2.1 (σ p.2.1)).symm
   rw [hsig2]; exact Fintype.prod_equiv (P.equivSigmaParts.symm.trans
     (Equiv.subtypeUnivEquiv Finset.mem_univ)) _ _ fun _ ↦ rfl
+
 /-- **Exact single-cycle joint cumulant formula** for `1 ≤ Fintype.card ι`. -/
 theorem jointCumulant_eq_sum_singleOrbitPerms {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
     [Fintype ι] [DecidableEq ι] (hcard : 1 ≤ Fintype.card ι)
@@ -783,6 +817,7 @@ theorem jointCumulant_eq_sum_singleOrbitPerms {ι Ω : Type*} {mΩ : MeasurableS
   simp_rw [hinner, ← Finset.sum_filter, ← Finset.mul_sum]
   exact congrArg ((-1 : ℝ) ^ (Fintype.card ι - 1) * ·)
     (Finset.sum_congr (by ext σ; simp) fun _ _ ↦ rfl)
+
 /-- **Exact single-cycle joint cumulant formula** for `2 ≤ Fintype.card ι`. -/
 theorem jointCumulant_eq_sum_fullCycles {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
     [Fintype ι] [DecidableEq ι] (hcard : 2 ≤ Fintype.card ι)
@@ -793,6 +828,7 @@ theorem jointCumulant_eq_sum_fullCycles {ι Ω : Type*} {mΩ : MeasurableSpace �
       (-1 : ℝ) ^ (Fintype.card ι - 1) * ∑ σ ∈ fullCycles ι, ∏ r : ι, A r (σ r) := by
   rw [← singleOrbitPerms_eq_fullCycles hcard]
   exact jointCumulant_eq_sum_singleOrbitPerms (by omega) hdet
+
 private noncomputable def finpartitionSingletonEquiv {α : Type*} [DecidableEq α]
     {I : Finset α} {r₀ : α} (hr₀ : r₀ ∈ I) :
     Finpartition (I.erase r₀) ≃ { P : Finpartition I // {r₀} ∈ P.parts } where
@@ -810,6 +846,7 @@ private noncomputable def finpartitionSingletonEquiv {α : Type*} [DecidableEq �
       (Finset.mem_erase.mp (Q.le h (Finset.mem_singleton_self r₀))).1 rfl
     simp [Finset.erase_insert hnot])
   right_inv P := Subtype.ext (Finpartition.ext (by simp [Finset.insert_erase P.2]))
+
 private lemma jointCumulant_update_sub_const {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
     [DecidableEq ι] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {S : Finset ι} (hS : 2 ≤ S.card) {r₀ : ι} (hr₀ : r₀ ∈ S) (a : ℝ) {X : ι → Ω → ℝ}
@@ -913,6 +950,7 @@ private lemma jointCumulant_update_sub_const {ι Ω : Type*} {mΩ : MeasurableSp
   rw [jointCumulant_def]
   calc setCumulant S ψ' = κ' S := hind S.card S Subset.rfl (Finset.card_pos.mp (by omega)) rfl
     _ = jointCumulant S X μ := by rw [jointCumulant_def]; simp [κ', κ₀, hS_ne, ψ]
+
 /-- **Shift invariance of joint cumulants**: for `2 ≤ S.card`, `IsProbabilityMeasure μ`, and
 integrable sub-products on `S`,
 `jointCumulant S (fun r ω ↦ X r ω - c r) μ = jointCumulant S X μ`. -/
@@ -955,6 +993,7 @@ theorem jointCumulant_sub_const {ι Ω : Type*} {mΩ : MeasurableSpace Ω} [Deci
         rw [jointCumulant_def, jointCumulant_def]
         exact setCumulant_congr fun _ _ _ ↦ jointMomentSetFun_congr fun r _ ω ↦ hY_eq r ω
       rw [hcongr, jointCumulant_update_sub_const hS hr₀S (c r₀) ih_int, ih_cum]
+
 /-- **Centered determinantal edge-indicator joint cumulant formula** for
 `2 ≤ Fintype.card ι`. -/
 theorem jointCumulant_sub_const_eq_sum_fullCycles {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -967,6 +1006,7 @@ theorem jointCumulant_sub_const_eq_sum_fullCycles {ι Ω : Type*} {mΩ : Measura
       (-1 : ℝ) ^ (Fintype.card ι - 1) * ∑ σ ∈ fullCycles ι, ∏ r : ι, A r (σ r) := by
   rw [jointCumulant_sub_const (by simpa using hcard) c (fun I _ hI ↦ hInt I hI),
     jointCumulant_eq_sum_fullCycles hcard hdet]
+
 /-- Concrete `Fin 2` witness on a `Fin 4` probability space with cumulant `-1 / 16`. -/
 theorem exists_det_indicator_cumulant_fin2_witness :
     ∃ (μ : Measure (Fin 4)) (_ : IsProbabilityMeasure μ) (A : Matrix (Fin 2) (Fin 2) ℝ)

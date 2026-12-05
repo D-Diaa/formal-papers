@@ -48,15 +48,19 @@ def equivOnePoint : P1 K ≃ OnePoint K where
 /-- Definitional unfolding of `P1.equivOnePoint`. -/
 lemma equivOnePoint_def (z : P1 K) :
     equivOnePoint z = match z with | finite x => (x : OnePoint K) | infty => ∞ := rfl
+
 /-- Evaluation of `P1.equivOnePoint` on affine points `P1.finite x`. -/
 @[simp, grind =] lemma equivOnePoint_apply_finite (x : K) :
     equivOnePoint (P1.finite x) = (x : OnePoint K) := rfl
+
 /-- Evaluation of `P1.equivOnePoint` at `P1.infty`. -/
 @[simp, grind =] lemma equivOnePoint_apply_infty :
     equivOnePoint (P1.infty : P1 K) = (∞ : OnePoint K) := rfl
+
 /-- Inverse evaluation of `P1.equivOnePoint` on coerced affine points `(x : OnePoint K)`. -/
 @[simp, grind =] lemma equivOnePoint_symm_apply_coe (x : K) :
     equivOnePoint.symm (x : OnePoint K) = P1.finite x := rfl
+
 /-- Inverse evaluation of `P1.equivOnePoint` at `(∞ : OnePoint K)`. -/
 @[simp, grind =] lemma equivOnePoint_symm_apply_infty :
     equivOnePoint.symm (∞ : OnePoint K) = P1.infty := rfl
@@ -149,31 +153,38 @@ variable {R : Type*} [CommRing R]
 
 /-- Fractional linear numerator polynomial $L_M(X) := m_{00} X + m_{01} \in R[X]$. -/
 noncomputable def mobiusNum (M : Matrix (Fin 2) (Fin 2) R) : R[X] := C (M 0 0) * X + C (M 0 1)
+
 /-- Definitional unfolding of `Polynomial.mobiusNum`. -/
 lemma mobiusNum_def (M : Matrix (Fin 2) (Fin 2) R) : mobiusNum M = C (M 0 0) * X + C (M 0 1) := rfl
 
 /-- Fractional linear denominator polynomial $D_M(X) := m_{10} X + m_{11} \in R[X]$. -/
 noncomputable def mobiusDen (M : Matrix (Fin 2) (Fin 2) R) : R[X] := C (M 1 0) * X + C (M 1 1)
+
 /-- Definitional unfolding of `Polynomial.mobiusDen`. -/
 lemma mobiusDen_def (M : Matrix (Fin 2) (Fin 2) R) : mobiusDen M = C (M 1 0) * X + C (M 1 1) := rfl
 
 /-- The numerator polynomial of the identity matrix $I_2$ is $X$. -/
 @[simp, grind =] lemma mobiusNum_one : mobiusNum (1 : Matrix (Fin 2) (Fin 2) R) = X := by
   simp [mobiusNum]
+
 /-- The denominator polynomial of the identity matrix $I_2$ is $1$. -/
 @[simp, grind =] lemma mobiusDen_one : mobiusDen (1 : Matrix (Fin 2) (Fin 2) R) = 1 := by
   simp [mobiusDen]
+
 /-- Scalar multiplication linearity $L_{c M}(X) = c L_M(X)$. -/
 @[simp] lemma mobiusNum_smul (c : R) (M : Matrix (Fin 2) (Fin 2) R) :
     mobiusNum (c • M) = C c * mobiusNum M := by
   simp only [mobiusNum, Matrix.smul_apply, smul_eq_mul, C_mul]; ring
+
 /-- Scalar multiplication linearity $D_{c M}(X) = c D_M(X)$. -/
 @[simp] lemma mobiusDen_smul (c : R) (M : Matrix (Fin 2) (Fin 2) R) :
     mobiusDen (c • M) = C c * mobiusDen M := by
   simp only [mobiusDen, Matrix.smul_apply, smul_eq_mul, C_mul]; ring
+
 /-- The numerator polynomial of a scalar matrix $c I_2$ is $c X$. -/
 lemma mobiusNum_scalar (c : R) : mobiusNum (Matrix.scalar (Fin 2) c) = C c * X := by
   simp [mobiusNum]
+
 /-- The denominator polynomial of a scalar matrix $c I_2$ is the constant $c$. -/
 lemma mobiusDen_scalar (c : R) : mobiusDen (Matrix.scalar (Fin 2) c) = C c := by
   simp [mobiusDen]
@@ -191,23 +202,28 @@ lemma natDegree_mobiusDen_le (M : Matrix (Fin 2) (Fin 2) R) : (mobiusDen M).natD
 /-- Base change of `Polynomial.mobiusNum` along a commutative ring homomorphism $\varphi$. -/
 lemma map_mobiusNum {S : Type*} [CommRing S] (φ : R →+* S) (M : Matrix (Fin 2) (Fin 2) R) :
     (mobiusNum M).map φ = mobiusNum (φ.mapMatrix M) := by simp [mobiusNum]
+
 /-- Base change of `Polynomial.mobiusDen` along a commutative ring homomorphism $\varphi$. -/
 lemma map_mobiusDen {S : Type*} [CommRing S] (φ : R →+* S) (M : Matrix (Fin 2) (Fin 2) R) :
     (mobiusDen M).map φ = mobiusDen (φ.mapMatrix M) := by simp [mobiusDen]
+
 /-- Degree-$1$ homogenized composition of `mobiusNum M` with $(A, B)$ is $m_{00} A + m_{01} B$. -/
 lemma homComp_one_mobiusNum (M : Matrix (Fin 2) (Fin 2) R) (A B : R[X]) :
     homComp 1 (mobiusNum M) A B = C (M 0 0) * A + C (M 0 1) * B := by
   rw [mobiusNum, homComp_add, homComp_C_mul, homComp_one_X, homComp_C, pow_one]
+
 /-- Degree-$1$ homogenized composition of `mobiusDen M` with $(A, B)$ is $m_{10} A + m_{11} B$. -/
 lemma homComp_one_mobiusDen (M : Matrix (Fin 2) (Fin 2) R) (A B : R[X]) :
     homComp 1 (mobiusDen M) A B = C (M 1 0) * A + C (M 1 1) * B := by
   rw [mobiusDen, homComp_add, homComp_C_mul, homComp_one_X, homComp_C, pow_one]
+
 /-- Composing `mobiusNum M` with `(mobiusNum N, mobiusDen N)` yields `mobiusNum (M * N)`. -/
 lemma homComp_one_mobiusNum_mobius (M N : Matrix (Fin 2) (Fin 2) R) :
     homComp 1 (mobiusNum M) (mobiusNum N) (mobiusDen N) = mobiusNum (M * N) := by
   rw [homComp_one_mobiusNum]
   simp only [mobiusNum, mobiusDen, Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue, C_add, C_mul]
   ring
+
 /-- Composing `mobiusDen M` with `(mobiusNum N, mobiusDen N)` yields `mobiusDen (M * N)`. -/
 lemma homComp_one_mobiusDen_mobius (M N : Matrix (Fin 2) (Fin 2) R) :
     homComp 1 (mobiusDen M) (mobiusNum N) (mobiusDen N) = mobiusDen (M * N) := by
@@ -219,13 +235,16 @@ lemma homComp_one_mobiusDen_mobius (M N : Matrix (Fin 2) (Fin 2) R) :
 m_{11} q)$. -/
 noncomputable def pairLeftAct (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) : R[X] × R[X] :=
   (C (M 0 0) * pq.1 + C (M 0 1) * pq.2, C (M 1 0) * pq.1 + C (M 1 1) * pq.2)
+
 /-- Definitional unfolding of `Polynomial.pairLeftAct`. -/
 lemma pairLeftAct_def (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     pairLeftAct M pq =
       (C (M 0 0) * pq.1 + C (M 0 1) * pq.2, C (M 1 0) * pq.1 + C (M 1 1) * pq.2) := rfl
+
 /-- First component of `Polynomial.pairLeftAct M pq`. -/
 @[simp, grind =] lemma pairLeftAct_fst (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     (pairLeftAct M pq).1 = C (M 0 0) * pq.1 + C (M 0 1) * pq.2 := rfl
+
 /-- Second component of `Polynomial.pairLeftAct M pq`. -/
 @[simp, grind =] lemma pairLeftAct_snd (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     (pairLeftAct M pq).2 = C (M 1 0) * pq.1 + C (M 1 1) * pq.2 := rfl
@@ -240,15 +259,18 @@ lemma pairLeftAct_eq_homComp (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) 
 noncomputable def pairRightComp (d : ℕ) (pq : R[X] × R[X]) (M : Matrix (Fin 2) (Fin 2) R) :
     R[X] × R[X] :=
   (homComp d pq.1 (mobiusNum M) (mobiusDen M), homComp d pq.2 (mobiusNum M) (mobiusDen M))
+
 /-- Definitional unfolding of `Polynomial.pairRightComp`. -/
 lemma pairRightComp_def (d : ℕ) (pq : R[X] × R[X]) (M : Matrix (Fin 2) (Fin 2) R) :
     pairRightComp d pq M =
       (homComp d pq.1 (mobiusNum M) (mobiusDen M), homComp d pq.2 (mobiusNum M) (mobiusDen M)) :=
   rfl
+
 /-- First component of `Polynomial.pairRightComp d pq M`. -/
 @[simp, grind =] lemma pairRightComp_fst (d : ℕ) (pq : R[X] × R[X])
     (M : Matrix (Fin 2) (Fin 2) R) :
     (pairRightComp d pq M).1 = homComp d pq.1 (mobiusNum M) (mobiusDen M) := rfl
+
 /-- Second component of `Polynomial.pairRightComp d pq M`. -/
 @[simp, grind =] lemma pairRightComp_snd (d : ℕ) (pq : R[X] × R[X])
     (M : Matrix (Fin 2) (Fin 2) R) :
@@ -258,14 +280,17 @@ lemma pairRightComp_def (d : ℕ) (pq : R[X] × R[X]) (M : Matrix (Fin 2) (Fin 2
 M^{\mathrm{adj}})$. -/
 noncomputable def pairAdjConj (d : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     R[X] × R[X] := pairLeftAct M (pairRightComp d pq M.adjugate)
+
 /-- Definitional unfolding of `Polynomial.pairAdjConj`. -/
 lemma pairAdjConj_def (d : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     pairAdjConj d M pq = pairLeftAct M (pairRightComp d pq M.adjugate) := rfl
+
 /-- First component of `Polynomial.pairAdjConj d M pq`. -/
 @[simp, grind =] lemma pairAdjConj_fst (d : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     (pairAdjConj d M pq).1 =
       C (M 0 0) * homComp d pq.1 (mobiusNum M.adjugate) (mobiusDen M.adjugate) +
         C (M 0 1) * homComp d pq.2 (mobiusNum M.adjugate) (mobiusDen M.adjugate) := rfl
+
 /-- Second component of `Polynomial.pairAdjConj d M pq`. -/
 @[simp, grind =] lemma pairAdjConj_snd (d : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X]) :
     (pairAdjConj d M pq).2 =
@@ -276,10 +301,12 @@ lemma pairAdjConj_def (d : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (pq : R[X] × R[X
 g^{-1})$. -/
 noncomputable def pairMobiusConj (d : ℕ) (g : GL (Fin 2) R) (pq : R[X] × R[X]) : R[X] × R[X] :=
   pairLeftAct (g : Matrix (Fin 2) (Fin 2) R) (pairRightComp d pq (↑g⁻¹ : Matrix (Fin 2) (Fin 2) R))
+
 /-- Definitional unfolding of `Polynomial.pairMobiusConj`. -/
 lemma pairMobiusConj_def (d : ℕ) (g : GL (Fin 2) R) (pq : R[X] × R[X]) :
     pairMobiusConj d g pq = pairLeftAct (g : Matrix (Fin 2) (Fin 2) R)
       (pairRightComp d pq (↑g⁻¹ : Matrix (Fin 2) (Fin 2) R)) := rfl
+
 /-- First component of `Polynomial.pairMobiusConj d g pq`. -/
 @[simp, grind =] lemma pairMobiusConj_fst (d : ℕ) (g : GL (Fin 2) R) (pq : R[X] × R[X]) :
     (pairMobiusConj d g pq).1 =
@@ -287,6 +314,7 @@ lemma pairMobiusConj_def (d : ℕ) (g : GL (Fin 2) R) (pq : R[X] × R[X]) :
           (mobiusDen (↑g⁻¹ : Matrix (Fin 2) (Fin 2) R)) +
         C (g 0 1) * homComp d pq.2 (mobiusNum (↑g⁻¹ : Matrix (Fin 2) (Fin 2) R))
           (mobiusDen (↑g⁻¹ : Matrix (Fin 2) (Fin 2) R)) := rfl
+
 /-- Second component of `Polynomial.pairMobiusConj d g pq`. -/
 @[simp, grind =] lemma pairMobiusConj_snd (d : ℕ) (g : GL (Fin 2) R) (pq : R[X] × R[X]) :
     (pairMobiusConj d g pq).2 =
@@ -391,6 +419,7 @@ lemma pairRightComp_C_mul_left (d : ℕ) (c : R) (pq : R[X] × R[X]) (M : Matrix
     pairRightComp d (C c * pq.1, C c * pq.2) M =
       (C c * (pairRightComp d pq M).1, C c * (pairRightComp d pq M).2) :=
   Prod.ext (by simp [homComp_C_mul]) (by simp [homComp_C_mul])
+
 /-- Scaling the matrix by $c \in R$ multiplies `pairRightComp d pq M` by $c^d$. -/
 lemma pairRightComp_smul (d : ℕ) (pq : R[X] × R[X]) (c : R) (M : Matrix (Fin 2) (Fin 2) R) :
     pairRightComp d pq (c • M) =
@@ -567,10 +596,13 @@ theorem resultant_pairLeftAct (M : Matrix (Fin 2) (Fin 2) R) {d : ℕ} {p q : R[
   rw [hdet, hdet_end, mul_comm]
 
 private abbrev UnivIdx (d : ℕ) := Fin (d + 1) ⊕ Fin (d + 1) ⊕ Fin 2 × Fin 2
+
 private noncomputable def univPolyP (d : ℕ) : (MvPolynomial (UnivIdx d) ℤ)[X] :=
   ∑ i : Fin (d + 1), C (MvPolynomial.X (Sum.inl i)) * X ^ (i : ℕ)
+
 private noncomputable def univPolyQ (d : ℕ) : (MvPolynomial (UnivIdx d) ℤ)[X] :=
   ∑ i : Fin (d + 1), C (MvPolynomial.X (Sum.inr (Sum.inl i))) * X ^ (i : ℕ)
+
 private noncomputable def univMat (d : ℕ) : Matrix (Fin 2) (Fin 2) (MvPolynomial (UnivIdx d) ℤ) :=
   Matrix.of fun r s ↦ MvPolynomial.X (Sum.inr (Sum.inr (r, s)))
 

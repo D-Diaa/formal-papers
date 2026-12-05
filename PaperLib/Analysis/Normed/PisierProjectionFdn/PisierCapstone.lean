@@ -47,17 +47,27 @@ namespace TaylorComplexification
 variable {E : Type*} [NormedAddCommGroup E]
 
 instance : Zero (TaylorComplexification E) := ⟨⟨0, 0⟩⟩
+
 instance : Add (TaylorComplexification E) := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+
 instance : Neg (TaylorComplexification E) := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+
 instance : Sub (TaylorComplexification E) := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
 
 @[simp] lemma zero_re : (0 : TaylorComplexification E).re = 0 := rfl
+
 @[simp] lemma zero_im : (0 : TaylorComplexification E).im = 0 := rfl
+
 @[simp] lemma add_re (z w : TaylorComplexification E) : (z + w).re = z.re + w.re := rfl
+
 @[simp] lemma add_im (z w : TaylorComplexification E) : (z + w).im = z.im + w.im := rfl
+
 @[simp] lemma neg_re (z : TaylorComplexification E) : (-z).re = -z.re := rfl
+
 @[simp] lemma neg_im (z : TaylorComplexification E) : (-z).im = -z.im := rfl
+
 @[simp] lemma sub_re (z w : TaylorComplexification E) : (z - w).re = z.re - w.re := rfl
+
 @[simp] lemma sub_im (z w : TaylorComplexification E) : (z - w).im = z.im - w.im := rfl
 
 instance : AddCommGroup (TaylorComplexification E) where
@@ -80,10 +90,13 @@ instance : SMul ℝ (TaylorComplexification E) :=
 
 @[simp] lemma smul_re (c : ℂ) (z : TaylorComplexification E) :
     (c • z).re = c.re • z.re - c.im • z.im := rfl
+
 @[simp] lemma smul_im (c : ℂ) (z : TaylorComplexification E) :
     (c • z).im = c.re • z.im + c.im • z.re := rfl
+
 @[simp] lemma real_smul_re (r : ℝ) (z : TaylorComplexification E) :
     (r • z).re = r • z.re := rfl
+
 @[simp] lemma real_smul_im (r : ℝ) (z : TaylorComplexification E) :
     (r • z).im = r • z.im := rfl
 

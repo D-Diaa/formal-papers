@@ -79,6 +79,7 @@ def toPrecrossedModule (C : CrossedModule R M L) : PrecrossedModule R M L :=
 
 @[simp, grind =] theorem toPrecrossedModule_bdry (C : CrossedModule R M L) :
     C.toPrecrossedModule.bdry = C.bdry := rfl
+
 @[simp, grind =] theorem toPrecrossedModule_act (C : CrossedModule R M L) :
     C.toPrecrossedModule.act = C.act := rfl
 end ToPrecrossed
@@ -138,6 +139,7 @@ theorem peifferBracket_def (m n : M) : P.peifferBracket m n = ⁅m, n⁆ - P.act
 
 @[simp, grind =] theorem peifferBracket_zero_left (n : M) : P.peifferBracket 0 n = 0 := by
   simp [peifferBracket_def]
+
 @[simp, grind =] theorem peifferBracket_zero_right (m : M) : P.peifferBracket m 0 = 0 := by
   simp [peifferBracket_def]
 
@@ -173,8 +175,10 @@ def toCrossedModule (h : ∀ m n : M, P.peifferBracket m n = 0) : CrossedModule 
 
 @[simp, grind =] theorem toCrossedModule_bdry (h : ∀ m n : M, P.peifferBracket m n = 0) :
     (P.toCrossedModule h).bdry = P.bdry := rfl
+
 @[simp, grind =] theorem toCrossedModule_act (h : ∀ m n : M, P.peifferBracket m n = 0) :
     (P.toCrossedModule h).act = P.act := rfl
+
 @[simp, grind =] theorem toCrossedModule_toPrecrossedModule
     (h : ∀ m n : M, P.peifferBracket m n = 0) :
     (P.toCrossedModule h).toPrecrossedModule = P := rfl
@@ -190,9 +194,11 @@ def zeroPrecrossedModule (R M L : Type*) [CommRing R]
 @[simp, grind =] theorem zeroPrecrossedModule_bdry (R M L : Type*) [CommRing R]
     [LieRing M] [LieAlgebra R M] [LieRing L] [LieAlgebra R L] :
     (zeroPrecrossedModule R M L).bdry = 0 := rfl
+
 @[simp, grind =] theorem zeroPrecrossedModule_act (R M L : Type*) [CommRing R]
     [LieRing M] [LieAlgebra R M] [LieRing L] [LieAlgebra R L] :
     (zeroPrecrossedModule R M L).act = 0 := rfl
+
 @[simp, grind =] theorem peifferBracket_zeroPrecrossedModule {R M L : Type*} [CommRing R]
     [LieRing M] [LieAlgebra R M] [LieRing L] [LieAlgebra R L] (m n : M) :
     (zeroPrecrossedModule R M L).peifferBracket m n = ⁅m, n⁆ := by simp [peifferBracket_def]
@@ -214,6 +220,7 @@ namespace CrossedModule
     {R M L : Type*} [CommRing R] [LieRing M] [LieAlgebra R M] [LieRing L] [LieAlgebra R L]
     (C : CrossedModule R M L) (m n : M) : C.toPrecrossedModule.peifferBracket m n = 0 :=
   (C.toPrecrossedModule.peifferBracket_eq_zero_iff m n).mpr (C.act_bdry m n)
+
 @[simp, grind =] theorem toPrecrossedModule_toCrossedModule
     {R M L : Type*} [CommRing R] [LieRing M] [LieAlgebra R M] [LieRing L] [LieAlgebra R L]
     (C : CrossedModule R M L) :
@@ -306,6 +313,7 @@ theorem actL_lie_left (x₁ x₂ : G) (z : L) :
 def basePrecrossedModule : PrecrossedModule R H G := ⟨T.α, T.actH, T.α_actH⟩
 
 @[simp, grind =] theorem basePrecrossedModule_bdry : T.basePrecrossedModule.bdry = T.α := rfl
+
 @[simp, grind =] theorem basePrecrossedModule_act : T.basePrecrossedModule.act = T.actH := rfl
 
 /-- `T.β` maps `{y₁, y₂}` to the Peiffer bracket of `basePrecrossedModule`. -/
@@ -342,6 +350,7 @@ def inducedActDer (y : H) : LieDerivation R L L where
 
 /-- Definitional characterization of `inducedActDer`. -/
 theorem inducedActDer_def (y : H) (z : L) : T.inducedActDer y z = -T.peifferLift (T.β z) y := rfl
+
 @[simp, grind =] theorem inducedActDer_apply (y : H) (z : L) :
     T.inducedActDer y z = -T.peifferLift (T.β z) y := rfl
 
@@ -397,6 +406,7 @@ def inducedCrossedModule : CrossedModule R L H :=
   ⟨T.β, T.inducedAct, T.β_inducedAct, T.inducedAct_β⟩
 
 @[simp, grind =] theorem inducedCrossedModule_bdry : T.inducedCrossedModule.bdry = T.β := rfl
+
 @[simp, grind =] theorem inducedCrossedModule_act : T.inducedCrossedModule.act = T.inducedAct := rfl
 
 /-- Predicate stating that `(H, G; α, actH)` satisfies `(α y₁) · y₂ = ⁅y₁, y₂⁆`. -/
@@ -422,8 +432,10 @@ def IsCrossedBase.baseCrossedModule {T : TwoCrossedModule R L H G} (h : T.IsCros
 
 @[simp, grind =] theorem IsCrossedBase.baseCrossedModule_bdry
     {T : TwoCrossedModule R L H G} (h : T.IsCrossedBase) : h.baseCrossedModule.bdry = T.α := rfl
+
 @[simp, grind =] theorem IsCrossedBase.baseCrossedModule_act
     {T : TwoCrossedModule R L H G} (h : T.IsCrossedBase) : h.baseCrossedModule.act = T.actH := rfl
+
 @[simp, grind =] theorem IsCrossedBase.baseCrossedModule_toPrecrossedModule
     {T : TwoCrossedModule R L H G} (h : T.IsCrossedBase) :
     h.baseCrossedModule.toPrecrossedModule = T.basePrecrossedModule := rfl
@@ -432,42 +444,57 @@ def IsCrossedBase.baseCrossedModule {T : TwoCrossedModule R L H G} (h : T.IsCros
 
 /-- The kernel of `T.β` as a Lie ideal of `L`. -/
 def kerβIdeal : LieIdeal R L := T.β.ker
+
 /-- Definitional identity `T.kerβIdeal = T.β.ker`. -/
 theorem kerβIdeal_def : T.kerβIdeal = T.β.ker := rfl
+
 @[simp, grind =] theorem mem_kerβIdeal (z : L) : z ∈ T.kerβIdeal ↔ T.β z = 0 := LieHom.mem_ker
+
 /-- `T.kerβIdeal` coincides with `T.inducedCrossedModule.kerIdeal`. -/
 theorem kerβIdeal_eq_inducedCrossedModule_kerIdeal :
     T.kerβIdeal = T.inducedCrossedModule.kerIdeal := rfl
+
 /-- Elements of `T.kerβIdeal` commute on the left with all of `L`. -/
 theorem lie_eq_zero_of_mem_kerβIdeal {z : L} (hz : z ∈ T.kerβIdeal) (z' : L) : ⁅z, z'⁆ = 0 :=
   T.inducedCrossedModule.lie_eq_zero_of_mem_kerIdeal hz z'
+
 /-- Elements of `T.kerβIdeal` commute on the right with all of `L`. -/
 theorem lie_eq_zero_of_mem_kerβIdeal_right (z : L) {z' : L} (hz' : z' ∈ T.kerβIdeal) :
     ⁅z, z'⁆ = 0 := T.inducedCrossedModule.lie_eq_zero_of_mem_kerIdeal_right z hz'
+
 /-- The kernel ideal `ker β` of a 2-crossed module is central in `L`. -/
 theorem kerβIdeal_le_center : T.kerβIdeal ≤ LieAlgebra.center R L :=
   T.inducedCrossedModule.kerIdeal_le_center
+
 /-- `T.kerβIdeal` is an abelian Lie algebra. -/
 instance instIsLieAbelianKerβIdeal : IsLieAbelian T.kerβIdeal :=
   LieAlgebra.abelian_of_le_center R L T.kerβIdeal T.kerβIdeal_le_center
+
 /-- The derivation action `T.actL` of `G` preserves `T.kerβIdeal`. -/
 theorem actL_mem_kerβIdeal (x : G) {z : L} (hz : z ∈ T.kerβIdeal) : T.actL x z ∈ T.kerβIdeal := by
   rw [mem_kerβIdeal, T.β_actL, (T.mem_kerβIdeal z).mp hz, map_zero]
+
 /-- The induced action `T.inducedAct` of `H` annihilates `T.kerβIdeal`. -/
 theorem inducedAct_eq_zero_of_mem_kerβIdeal (y : H) {z : L} (hz : z ∈ T.kerβIdeal) :
     T.inducedAct y z = 0 := by
   rw [inducedAct_apply, (T.mem_kerβIdeal z).mp hz, map_zero, LinearMap.zero_apply, neg_zero]
+
 /-- Under `T.IsCrossedBase`, all values of `T.peifferLift` lie in `T.kerβIdeal`. -/
 theorem peifferLift_mem_kerβIdeal_of_isCrossedBase (h : T.IsCrossedBase) (y₁ y₂ : H) :
     T.peifferLift y₁ y₂ ∈ T.kerβIdeal :=
   (T.mem_kerβIdeal _).mpr ((T.isCrossedBase_iff_β_peifferLift_eq_zero.mp h) y₁ y₂)
+
 /-- The image of `T.α` as a Lie ideal of `G`. -/
 def rangeαIdeal : LieIdeal R G := T.basePrecrossedModule.rangeIdeal
+
 @[simp, grind =] theorem mem_rangeαIdeal (x : G) : x ∈ T.rangeαIdeal ↔ ∃ y : H, T.α y = x := Iff.rfl
+
 /-- Every element in the image of `T.α` belongs to `T.rangeαIdeal`. -/
 theorem α_mem_rangeαIdeal (y : H) : T.α y ∈ T.rangeαIdeal := ⟨y, rfl⟩
+
 /-- The base boundary homomorphism `T.α` is an ideal morphism. -/
 theorem α_isIdealMorphism : T.α.IsIdealMorphism := T.basePrecrossedModule.bdry_isIdealMorphism
+
 /-- `T.rangeαIdeal` agrees with `T.α.idealRange`. -/
 theorem rangeαIdeal_eq_idealRange : T.rangeαIdeal = T.α.idealRange :=
   T.basePrecrossedModule.rangeIdeal_eq_idealRange
@@ -531,8 +558,10 @@ def id (T : TwoCrossedModule R L₁ H₁ G₁) : Hom T T :=
 
 @[simp, grind =] theorem id_toFunL (T : TwoCrossedModule R L₁ H₁ G₁) :
     (id T).toFunL = LieHom.id := rfl
+
 @[simp, grind =] theorem id_toFunH (T : TwoCrossedModule R L₁ H₁ G₁) :
     (id T).toFunH = LieHom.id := rfl
+
 @[simp, grind =] theorem id_toFunG (T : TwoCrossedModule R L₁ H₁ G₁) :
     (id T).toFunG = LieHom.id := rfl
 
@@ -548,12 +577,17 @@ def comp (g : Hom T₂ T₃) (f : Hom T₁ T₂) : Hom T₁ T₃ where
 
 @[simp, grind =] theorem comp_toFunL (g : Hom T₂ T₃) (f : Hom T₁ T₂) :
     (g.comp f).toFunL = g.toFunL.comp f.toFunL := rfl
+
 @[simp, grind =] theorem comp_toFunH (g : Hom T₂ T₃) (f : Hom T₁ T₂) :
     (g.comp f).toFunH = g.toFunH.comp f.toFunH := rfl
+
 @[simp, grind =] theorem comp_toFunG (g : Hom T₂ T₃) (f : Hom T₁ T₂) :
     (g.comp f).toFunG = g.toFunG.comp f.toFunG := rfl
+
 @[simp, grind =] theorem id_comp (f : Hom T₁ T₂) : (id T₂).comp f = f := by ext <;> rfl
+
 @[simp, grind =] theorem comp_id (f : Hom T₁ T₂) : f.comp (id T₁) = f := by ext <;> rfl
+
 @[simp, grind =] theorem comp_assoc (h : Hom T₃ T₄) (g : Hom T₂ T₃) (f : Hom T₁ T₂) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext <;> rfl
 
@@ -566,19 +600,25 @@ theorem comm_inducedAct (f : Hom T₁ T₂) (y : H₁) (z : L₁) :
 def toInducedCrossedModuleHom (f : Hom T₁ T₂) :
     CrossedModule.Hom T₁.inducedCrossedModule T₂.inducedCrossedModule :=
   ⟨f.toFunL, f.toFunH, f.comm_β, f.comm_inducedAct⟩
+
 @[simp, grind =] theorem toInducedCrossedModuleHom_toFunM (f : Hom T₁ T₂) :
     f.toInducedCrossedModuleHom.toFunM = f.toFunL := rfl
+
 @[simp, grind =] theorem toInducedCrossedModuleHom_toFunL (f : Hom T₁ T₂) :
     f.toInducedCrossedModuleHom.toFunL = f.toFunH := rfl
+
 @[simp, grind =] theorem toInducedCrossedModuleHom_id (T : TwoCrossedModule R L₁ H₁ G₁) :
     (id T).toInducedCrossedModuleHom = CrossedModule.Hom.id T.inducedCrossedModule := by
   ext <;> rfl
+
 @[simp, grind =] theorem toInducedCrossedModuleHom_comp (g : Hom T₂ T₃) (f : Hom T₁ T₂) :
     (g.comp f).toInducedCrossedModuleHom =
       g.toInducedCrossedModuleHom.comp f.toInducedCrossedModuleHom := by ext <;> rfl
+
 /-- A morphism of 2-crossed modules carries `kerβIdeal` into `kerβIdeal`. -/
 theorem toFunL_mem_kerβIdeal (f : Hom T₁ T₂) {z : L₁} (hz : z ∈ T₁.kerβIdeal) :
     f.toFunL z ∈ T₂.kerβIdeal := f.toInducedCrossedModuleHom.toFunM_mem_kerIdeal hz
+
 /-- A morphism of 2-crossed modules carries `rangeαIdeal` into `rangeαIdeal`. -/
 theorem toFunG_mem_rangeαIdeal (f : Hom T₁ T₂) {x : G₁} (hx : x ∈ T₁.rangeαIdeal) :
     f.toFunG x ∈ T₂.rangeαIdeal := by
@@ -607,12 +647,16 @@ def ofCrossedModule (C : CrossedModule R H G) : TwoCrossedModule R PUnit.{1} H G
 
 @[simp, grind =] theorem ofCrossedModule_β (C : CrossedModule R H G) :
     (ofCrossedModule C).β = 0 := rfl
+
 @[simp, grind =] theorem ofCrossedModule_α (C : CrossedModule R H G) :
     (ofCrossedModule C).α = C.bdry := rfl
+
 @[simp, grind =] theorem ofCrossedModule_actH (C : CrossedModule R H G) :
     (ofCrossedModule C).actH = C.act := rfl
+
 @[simp, grind =] theorem ofCrossedModule_actL (C : CrossedModule R H G) :
     (ofCrossedModule C).actL = 0 := rfl
+
 @[simp, grind =] theorem ofCrossedModule_peifferLift (C : CrossedModule R H G) :
     (ofCrossedModule C).peifferLift = 0 := rfl
 
@@ -654,14 +698,20 @@ def selfId : TwoCrossedModule R G G G where
     rw [← lie_skew z y]; abel
 
 @[simp, grind =] theorem selfId_β : (selfId R G).β = LieHom.id := rfl
+
 @[simp, grind =] theorem selfId_α : (selfId R G).α = 0 := rfl
+
 @[simp, grind =] theorem selfId_actH : (selfId R G).actH = LieDerivation.ad R G := rfl
+
 @[simp, grind =] theorem selfId_actL : (selfId R G).actL = LieDerivation.ad R G := rfl
+
 /-- The Peiffer lifting of `selfId R G` as a bilinear map is `LieModule.toEnd R G G`. -/
 @[grind =] theorem selfId_peifferLift : (selfId R G).peifferLift = LieModule.toEnd R G G :=
   rfl
+
 @[simp, grind =] theorem selfId_peifferLift_apply (y₁ y₂ : G) :
     (selfId R G).peifferLift y₁ y₂ = ⁅y₁, y₂⁆ := rfl
+
 @[simp, grind =] theorem selfId_inducedAct :
     inducedAct (selfId R G) = LieDerivation.ad R G := by
   ext y z
@@ -697,9 +747,13 @@ def ofAbelianTop : TwoCrossedModule R L PUnit.{1} PUnit.{1} where
   peifferLift_β_add _ _ := by simp
 
 @[simp, grind =] theorem ofAbelianTop_β : (ofAbelianTop R L).β = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianTop_α : (ofAbelianTop R L).α = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianTop_actH : (ofAbelianTop R L).actH = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianTop_actL : (ofAbelianTop R L).actL = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianTop_peifferLift : (ofAbelianTop R L).peifferLift = 0 := rfl
 
 /-- `ofAbelianTop R L` satisfies `IsCrossedBase`. -/
@@ -714,9 +768,13 @@ def ofAbelianMid : TwoCrossedModule R PUnit.{1} H PUnit.{1} :=
   ofCrossedModule (CrossedModule.ofZero (L := PUnit.{1}) 0)
 
 @[simp, grind =] theorem ofAbelianMid_β : (ofAbelianMid R H).β = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianMid_α : (ofAbelianMid R H).α = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianMid_actH : (ofAbelianMid R H).actH = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianMid_actL : (ofAbelianMid R H).actL = 0 := rfl
+
 @[simp, grind =] theorem ofAbelianMid_peifferLift : (ofAbelianMid R H).peifferLift = 0 := rfl
 
 /-- `ofAbelianMid R H` satisfies `IsCrossedBase`. -/
@@ -732,9 +790,13 @@ def ofLieAlgebraBase : TwoCrossedModule R PUnit.{1} PUnit.{1} G :=
   ofCrossedModule (CrossedModule.ofLieAlgebra R G)
 
 @[simp, grind =] theorem ofLieAlgebraBase_β : (ofLieAlgebraBase R G).β = 0 := rfl
+
 @[simp, grind =] theorem ofLieAlgebraBase_α : (ofLieAlgebraBase R G).α = 0 := rfl
+
 @[simp, grind =] theorem ofLieAlgebraBase_actH : (ofLieAlgebraBase R G).actH = 0 := rfl
+
 @[simp, grind =] theorem ofLieAlgebraBase_actL : (ofLieAlgebraBase R G).actL = 0 := rfl
+
 @[simp, grind =] theorem ofLieAlgebraBase_peifferLift :
     (ofLieAlgebraBase R G).peifferLift = 0 := rfl
 
@@ -798,14 +860,18 @@ def prod (T₁ : TwoCrossedModule R L₁ H₁ G₁) (T₂ : TwoCrossedModule R L
 
 @[simp, grind =] theorem prod_β (T₁ : TwoCrossedModule R L₁ H₁ G₁)
     (T₂ : TwoCrossedModule R L₂ H₂ G₂) : (T₁.prod T₂).β = T₁.β.prodMap T₂.β := rfl
+
 @[simp, grind =] theorem prod_α (T₁ : TwoCrossedModule R L₁ H₁ G₁)
     (T₂ : TwoCrossedModule R L₂ H₂ G₂) : (T₁.prod T₂).α = T₁.α.prodMap T₂.α := rfl
+
 @[simp, grind =] theorem prod_actH_apply (T₁ : TwoCrossedModule R L₁ H₁ G₁)
     (T₂ : TwoCrossedModule R L₂ H₂ G₂) (x : G₁ × G₂) (y : H₁ × H₂) :
     (T₁.prod T₂).actH x y = (T₁.actH x.1 y.1, T₂.actH x.2 y.2) := rfl
+
 @[simp, grind =] theorem prod_actL_apply (T₁ : TwoCrossedModule R L₁ H₁ G₁)
     (T₂ : TwoCrossedModule R L₂ H₂ G₂) (x : G₁ × G₂) (z : L₁ × L₂) :
     (T₁.prod T₂).actL x z = (T₁.actL x.1 z.1, T₂.actL x.2 z.2) := rfl
+
 @[simp, grind =] theorem prod_peifferLift_apply (T₁ : TwoCrossedModule R L₁ H₁ G₁)
     (T₂ : TwoCrossedModule R L₂ H₂ G₂) (y y' : H₁ × H₂) :
     (T₁.prod T₂).peifferLift y y' = (T₁.peifferLift y.1 y'.1, T₂.peifferLift y.2 y'.2) := rfl
@@ -837,14 +903,18 @@ def heisenbergBdry : TauCeti.heisenberg R →ₗ⁅R⁆ AbelianLie (R × R) wher
 theorem heisenbergBdry_def (A : TauCeti.heisenberg R) :
     heisenbergBdry R A =
       ⟨((A : Matrix (Fin 3) (Fin 3) R) 0 1, (A : Matrix (Fin 3) (Fin 3) R) 1 2)⟩ := rfl
+
 /-- Coordinate formula for `heisenbergBdry` in terms of superdiagonal matrix entries. -/
 @[grind =] theorem heisenbergBdry_apply (A : TauCeti.heisenberg R) :
     heisenbergBdry R A =
       ⟨((A : Matrix (Fin 3) (Fin 3) R) 0 1, (A : Matrix (Fin 3) (Fin 3) R) 1 2)⟩ := rfl
+
 @[simp, grind =] theorem heisenbergBdry_heisenbergX :
     heisenbergBdry R (TauCeti.heisenbergX R) = ⟨(1, 0)⟩ := by ext <;> simp [heisenbergBdry_apply]
+
 @[simp, grind =] theorem heisenbergBdry_heisenbergY :
     heisenbergBdry R (TauCeti.heisenbergY R) = ⟨(0, 1)⟩ := by ext <;> simp [heisenbergBdry_apply]
+
 @[simp, grind =] theorem heisenbergBdry_heisenbergZ :
     heisenbergBdry R (TauCeti.heisenbergZ R) = 0 := by ext <;> simp [heisenbergBdry_apply]
 
@@ -870,6 +940,7 @@ def heisenbergPeifferLift :
 theorem heisenbergPeifferLift_def (u v : AbelianLie (R × R)) :
     heisenbergPeifferLift R u v =
       (u.val.1 * v.val.2 - v.val.1 * u.val.2) • TauCeti.heisenbergZ R := rfl
+
 @[simp, grind =] theorem heisenbergPeifferLift_apply (u v : AbelianLie (R × R)) :
     heisenbergPeifferLift R u v =
       (u.val.1 * v.val.2 - v.val.1 * u.val.2) • TauCeti.heisenbergZ R := rfl
@@ -905,9 +976,13 @@ def heisenbergTwoCrossed :
 
 @[simp, grind =] theorem heisenbergTwoCrossed_β :
     (heisenbergTwoCrossed R).β = heisenbergBdry R := rfl
+
 @[simp, grind =] theorem heisenbergTwoCrossed_α : (heisenbergTwoCrossed R).α = 0 := rfl
+
 @[simp, grind =] theorem heisenbergTwoCrossed_actH : (heisenbergTwoCrossed R).actH = 0 := rfl
+
 @[simp, grind =] theorem heisenbergTwoCrossed_actL : (heisenbergTwoCrossed R).actL = 0 := rfl
+
 @[simp, grind =] theorem heisenbergTwoCrossed_peifferLift :
     (heisenbergTwoCrossed R).peifferLift = heisenbergPeifferLift R := rfl
 

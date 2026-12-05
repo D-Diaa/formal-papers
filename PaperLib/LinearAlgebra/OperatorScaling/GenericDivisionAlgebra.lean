@@ -14,29 +14,31 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 /-!
-# Noncommutative Rational Expressions, Amitsur's Universal Free Skew Field, and Linearization
+# Noncommutative Rational Expressions and the Generic Cyclic Division Algebra Bridge
 
 Syntactic noncommutative rational expressions, partial matrix evaluation across algebraically closed
-extensions, Amitsur's universal free skew field via cyclic generic division subrings, Hua's
-identity, and computable affine matrix-pencil formula linearization:
+extensions, closure properties of non-degenerate expressions, and the generic cyclic division
+subring specialization bridge:
 - `NoncommRatExpr`: syntactic rational expressions (`const`, `var`, `neg`, `add`, `mul`, `inv`)
-  with gate count `formulaSize`, constant predicate `AllConsts`, subexpression list `subexprs`,
-  partial matrix evaluation `evalMatrix`, invertibility domain `InDomain`, generic non-degeneracy
-  `IsNonDegenerate`, and universal matrix vanishing `IsRatIdentity`.
-- `FreeSkewField`: Amitsur's universal free skew field `F ⧏ X ⧐` constructed as the quotient of
-  non-degenerate rational expressions modulo agreement on common matrix domains over
-  `AlgebraicClosure F`, equipped with `DivisionRing`, `Algebra F`, and `CharZero` instances,
-  faithful embedding `FreeAlgebra.toFreeSkewField`, rational identity characterization
-  `NoncommRatExpr.toFreeSkewField_eq_zero_iff_isRatIdentity`, and `FreeSkewField.hua_identity`.
-- `NoncommRatExpr.linearize` and `evalLinearBlock`: computable block-gadget linearization of size
-  `s ≤ 2 * r.formulaSize` (`≤ 2 * r.formulaSize + 2`) with degree-`≤ 1` entries over `{0, 1, -1}`
-  and formula constants, recovering matrix evaluations and `FreeSkewField` elements via the top
-  right `(0, s - 1)` entry of the inverse.
+  with gate count `formulaSize`, constant predicate `AllConsts`, partial matrix evaluation
+  `evalMatrix`, invertibility domain `InDomain`, generic non-degeneracy `IsNonDegenerate`, and
+  universal matrix vanishing `IsRatIdentity`.
+- Closure and equivalence properties of non-degenerate rational expressions:
+  `isNonDegenerate_const`, `isNonDegenerate_var`, `IsNonDegenerate.neg`, `IsNonDegenerate.add`,
+  `IsNonDegenerate.mul`, `isNonDegenerate_inv_of_not_isRatIdentity`, and transitivity of agreement
+  on common matrix domains (`amitsur_rel_trans`).
+- `exists_generic_divRing_eval`: generic cyclic division algebra specialization bridge constructing
+  a division subring inside matrices over a rational function field that contains all generic
+  rational evaluations, reflects nonzero elements to non-identities, and dominates all matrix block
+  ranks.
 
 ## Main declarations
 
 - `NoncommRatExpr`, `formulaSize`, `one_le_formulaSize`, `AllConsts`, `evalMatrix`,
-  `evalMatrix_inv_eq_some_iff`, `evalMatrix_inv_of_isUnit`, `InDomain`.
+  `evalMatrix_inv_eq_some_iff`, `evalMatrix_inv_of_isUnit`, `InDomain`, `IsNonDegenerate`,
+  `IsRatIdentity`.
+- `IsNonDegenerate.add`, `IsNonDegenerate.mul`, `isNonDegenerate_inv_of_not_isRatIdentity`,
+  `amitsur_rel_trans`, `exists_generic_divRing_eval`.
 -/
 
 @[expose] public section
@@ -340,7 +342,9 @@ private lemma exists_coeff_cyclicBasisMat {K : Type*} [Field K] [CharZero K] {d 
   rw [hinner, mul_comm (M i j), ← mul_assoc, inv_mul_cancel₀ hd_ne, one_mul]
 
 private abbrev GenVar (X : Type*) (d : ℕ) : Type _ := (X × Fin d × Fin d) ⊕ Fin 2
+
 private abbrev GenPoly (K X : Type*) [CommRing K] (d : ℕ) : Type _ := MvPolynomial (GenVar X d) K
+
 private abbrev GenField (K X : Type*) [CommRing K] (d : ℕ) : Type _ := FractionRing (GenPoly K X d)
 
 private def IsDCentral {K X : Type*} [CommRing K] (d : ℕ) (p : GenPoly K X d) : Prop :=

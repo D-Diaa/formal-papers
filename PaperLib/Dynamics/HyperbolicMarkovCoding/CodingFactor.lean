@@ -49,14 +49,18 @@ section MarkovZeroCylinderDefs
 variable {A : Type*}
 /-- The active time-zero single-symbol cylinder `{ω ∈ Σ_T | ω 0 = a}` in `TwoSidedMarkovSpace T`. -/
 def markovZeroCylinder (T : A → A → Prop) (a : A) : Set (TwoSidedMarkovSpace T) := {ω | ω.1 0 = a}
+
 lemma markovZeroCylinder_def (T : A → A → Prop) (a : A) :
     markovZeroCylinder T a = {ω | ω.1 0 = a} := rfl
+
 @[simp, grind =] lemma mem_markovZeroCylinder_iff {T : A → A → Prop} {a : A}
     {ω : TwoSidedMarkovSpace T} : ω ∈ markovZeroCylinder T a ↔ ω.1 0 = a := Iff.rfl
+
 /-- `markovZeroCylinder T a` coincides with the length-`1` word cylinder anchored at `0`. -/
 theorem markovZeroCylinder_eq_markovWordCylinder (T : A → A → Prop) (a : A) :
     markovZeroCylinder T a = markovWordCylinder T 0 (fun _ : Fin 1 ↦ a) := by
   ext ω; simp [markovZeroCylinder_def, mem_markovWordCylinder_iff]
+
 private def spliceMarkovZero {T : A → A → Prop} {ω ω' : TwoSidedMarkovSpace T}
     (h0 : ω.1 0 = ω'.1 0) : TwoSidedMarkovSpace T :=
   ⟨fun k : ℤ ↦ if 0 ≤ k then ω.1 k else ω'.1 k, by
@@ -68,9 +72,11 @@ private def spliceMarkovZero {T : A → A → Prop} {ω ω' : TwoSidedMarkovSpac
         rw [ite_eq_right hk0, ite_eq_left hk1, show (-1 : ℤ) + 1 = 0 by omega, h0]
         exact twoSidedMarkovSpace_step ω' (-1)
       · rw [ite_eq_right hk0, ite_eq_right hk1]; exact twoSidedMarkovSpace_step ω' k⟩
+
 private lemma coe_spliceMarkovZero_apply {T : A → A → Prop} {ω ω' : TwoSidedMarkovSpace T}
     (h0 : ω.1 0 = ω'.1 0) (k : ℤ) :
     (spliceMarkovZero h0 : ℤ → A) k = if 0 ≤ k then ω.1 k else ω'.1 k := rfl
+
 /-- Under irreducibility over finite `A`, every `markovZeroCylinder T a` is nonempty. -/
 theorem nonempty_markovZeroCylinder_of_isIrreducible [Finite A] {T : A → A → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (a : A) :
@@ -86,6 +92,7 @@ variable {A : Type*} [TopologicalSpace A] [DiscreteTopology A]
 theorem isClopen_markovZeroCylinder (T : A → A → Prop) (a : A) :
     IsClopen (markovZeroCylinder T a) := by
   rw [markovZeroCylinder_eq_markovWordCylinder]; exact isClopen_markovWordCylinder T 0 _
+
 /-- Over discrete `A`, `interior (markovZeroCylinder T a) = markovZeroCylinder T a`. -/
 @[simp] theorem interior_markovZeroCylinder (T : A → A → Prop) (a : A) :
     interior (markovZeroCylinder T a) = markovZeroCylinder T a :=
@@ -99,6 +106,7 @@ private lemma dist_twoSidedMarkovSpace_le_half_iff {T : A → A → Prop}
     ← PiNat.mem_cylinder_iff_dist_le, PiNat.mem_cylinder_iff]
   refine ⟨fun h ↦ by simpa only [φ, intNatEquiv_symm_zero] using h 0 zero_lt_one, fun h m hm ↦ ?_⟩
   obtain rfl : m = 0 := Nat.lt_one_iff.mp hm; simpa only [φ, intNatEquiv_symm_zero] using h
+
 private lemma mem_inter_plaques_twoSidedMarkovShift_half_iff {T : A → A → Prop}
     {ω ω' η : TwoSidedMarkovSpace T} (h0 : ω.1 0 = ω'.1 0) :
     η ∈ localStableSet (twoSidedMarkovShift T) (1 / 2) ω ∩
@@ -117,12 +125,14 @@ private lemma mem_inter_plaques_twoSidedMarkovShift_half_iff {T : A → A → Pr
       cases n with
       | zero => simpa only [Nat.cast_zero, neg_zero, le_refl, ite_true] using h0.symm
       | succ m => rw [ite_eq_right (by omega : ¬ (0 : ℤ) ≤ -((m + 1 : ℕ) : ℤ))]
+
 private lemma localBracket_twoSidedMarkovShift_half_of_apply_zero_eq {T : A → A → Prop}
     {ω ω' : TwoSidedMarkovSpace T} (h0 : ω.1 0 = ω'.1 0) :
     localBracket (twoSidedMarkovShift T) (1 / 2) ω ω' = spliceMarkovZero h0 :=
   (eq_localBracket_of_inter_eq_singleton
     (Set.ext fun _ ↦ (mem_inter_plaques_twoSidedMarkovShift_half_iff h0).trans
       mem_singleton_iff.symm)).symm
+
 /-- `(1 / 2, 1 / 2)` is a Smale bracket scale pair for `twoSidedMarkovShift T` over discrete `A`. -/
 theorem isSmaleBracketScale_twoSidedMarkovShift_half (T : A → A → Prop) :
     IsSmaleBracketScale (twoSidedMarkovShift T) (1 / 2) (1 / 2) := by
@@ -148,6 +158,7 @@ theorem isSmaleBracketScale_twoSidedMarkovShift_half (T : A → A → Prop) :
       · exact (continuous_apply k).comp (continuous_subtype_val.comp
           (continuous_snd.comp continuous_subtype_val))
     exact Continuous.subtype_mk hval _
+
 /-- Whenever every `markovZeroCylinder T a` is nonempty, `markovZeroCylinder T` is a clopen Markov
 partition for `twoSidedMarkovShift T` at scale `1 / 2`. -/
 theorem isMarkovPartition_markovZeroCylinder {T : A → A → Prop}
@@ -191,6 +202,7 @@ theorem isMarkovPartition_markovZeroCylinder {T : A → A → Prop}
         simp only [dist_twoSidedMarkovSpace_le_half_iff, twoSidedMarkovShift_zpow_coe_apply,
           twoSidedMarkovShift_coe_apply, Nat.cast_one, zero_add, neg_add_cancel] at h1
         exact h1.symm.trans hω.1
+
 /-- Nonempty `markovZeroCylinder T a` cylinders recover transition relation `T`. -/
 theorem markovTransitionRel_markovZeroCylinder {T : A → A → Prop}
     (hne : ∀ a, (markovZeroCylinder T a).Nonempty) :
@@ -240,6 +252,7 @@ theorem IsMarkovPartition.iterate_mem_interior_and_rectStableSlice {ε δ : ℝ}
         simpa using hy (Fin.last (n + 1))⟩
     simpa only [Fin.val_last, Function.iterate_succ_apply'] using
       hpart.apply_mem_interior_and_rectStableSlice hscale hdiam hy_step (hprev (Fin.last n))
+
 /-- **Finite-word open interior cylinder realization (`iterate` form)**: every `T`-admissible word
 `w : Fin (n + 1) → ι` has nonempty `⋂ j, (⇑f)^[j] ⁻¹' interior (R (w j))`. -/
 theorem nonempty_iInter_iterate_interior_of_isMarkovWord {c ε δ : ℝ} {f : M ≃ₜ M}
@@ -279,6 +292,7 @@ theorem nonempty_iInter_iterate_interior_of_isMarkovWord {c ε δ : ℝ} {f : M 
     refine ⟨f.symm u', mem_iInter.mpr fun j ↦ Fin.cases (by simpa using hx_0) (fun i ↦ ?_) j⟩
     rw [mem_preimage, Fin.val_succ, Function.iterate_succ_apply, f.apply_symm_apply]
     exact (hprop i).1
+
 /-- **Finite-word open interior cylinder realization (`zpow` form)**: every `T`-admissible word
 `w : Fin (n + 1) → ι` has nonempty `⋂ j, (f ^ (j : ℤ)) ⁻¹' interior (R (w j))`. -/
 theorem nonempty_iInter_interior_of_isMarkovWord {c ε δ : ℝ} {f : M ≃ₜ M}
@@ -296,11 +310,14 @@ variable {X ι : Type*} [TopologicalSpace X]
 /-- The bilateral itinerary cylinder `⋂ k : ℤ, (f ^ k)⁻¹(R (ω k))` of a sequence `ω : ℤ → ι`. -/
 def markovCodingCylinder (f : X ≃ₜ X) (R : ι → Set X) (ω : ℤ → ι) : Set X :=
   ⋂ k : ℤ, ⇑(f ^ k) ⁻¹' R (ω k)
+
 lemma markovCodingCylinder_def (f : X ≃ₜ X) (R : ι → Set X) (ω : ℤ → ι) :
     markovCodingCylinder f R ω = ⋂ k : ℤ, ⇑(f ^ k) ⁻¹' R (ω k) := rfl
+
 @[simp, grind =] lemma mem_markovCodingCylinder_iff {f : X ≃ₜ X} {R : ι → Set X} {ω : ℤ → ι}
     {x : X} : x ∈ markovCodingCylinder f R ω ↔ ∀ k : ℤ, (f ^ k) x ∈ R (ω k) := by
   simp only [markovCodingCylinder_def, mem_iInter, mem_preimage]
+
 /-- When every set `R i` is closed, `markovCodingCylinder f R ω` is closed in `X`. -/
 theorem isClosed_markovCodingCylinder (f : X ≃ₜ X) {R : ι → Set X}
     (hR : ∀ i, IsClosed (R i)) (ω : ℤ → ι) : IsClosed (markovCodingCylinder f R ω) :=
@@ -316,6 +333,7 @@ theorem subsingleton_markovCodingCylinder {c : ℝ} {f : X ≃ₜ X} {R : ι →
     (markovCodingCylinder f R ω).Subsingleton := fun _ hx _ hy ↦
   hf.2 fun k ↦ hdiam (ω k) (mem_markovCodingCylinder_iff.mp hx k)
     (mem_markovCodingCylinder_iff.mp hy k)
+
 /-- The **Bowen–Sinai Markov coding map** `π_R : Σ_T → X` associated with `f : X ≃ₜ X` and
 `R : ι → Set X`, choosing the point of `markovCodingCylinder f R ω.1` when nonempty. -/
 noncomputable def markovCodingMap (f : X ≃ₜ X) (R : ι → Set X)
@@ -323,6 +341,7 @@ noncomputable def markovCodingMap (f : X ≃ₜ X) (R : ι → Set X)
   classical exact
     if h : (markovCodingCylinder f R ω.1).Nonempty then h.some
     else (markovTransitionRel_iff.mp (twoSidedMarkovSpace_step ω 0)).some
+
 lemma markovCodingMap_def (f : X ≃ₜ X) (R : ι → Set X)
     (ω : TwoSidedMarkovSpace (markovTransitionRel f R)) : markovCodingMap f R ω = by
       classical exact if h : (markovCodingCylinder f R ω.1).Nonempty then h.some
@@ -362,6 +381,7 @@ theorem existsUnique_mem_markovCodingCylinder {c ε δ : ℝ} {f : M ≃ₜ M} {
   have hδc : δ ≤ c := hscale.delta_le.trans (by linarith [hscale.eps_pos])
   exact ⟨x, hx_cyl, fun y hy ↦ subsingleton_markovCodingCylinder hf
     (fun i _ _ hu hv ↦ (hdiam i hu hv).le.trans hδc) ω.1 hy hx_cyl⟩
+
 /-- `markovCodingMap f R ω` belongs to `markovCodingCylinder f R ω.1`. -/
 theorem markovCodingMap_mem_markovCodingCylinder {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -373,6 +393,7 @@ theorem markovCodingMap_mem_markovCodingCylinder {c ε δ : ℝ} {f : M ≃ₜ M
   obtain ⟨x, hx, -⟩ := existsUnique_mem_markovCodingCylinder hf hscale h4ε hpart hdiam ω
   have hne : (markovCodingCylinder f R ω.1).Nonempty := ⟨x, hx⟩
   rw [markovCodingMap_def, dite_eq_left hne]; exact hne.some_mem
+
 /-- At every integer time `k : ℤ`, `(f ^ k) (markovCodingMap f R ω) ∈ R (ω.1 k)`. -/
 theorem zpow_markovCodingMap_mem {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -382,6 +403,7 @@ theorem zpow_markovCodingMap_mem {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Se
     (f ^ k) (markovCodingMap f R ω) ∈ R (ω.1 k) :=
   mem_markovCodingCylinder_iff.mp
     (markovCodingMap_mem_markovCodingCylinder hf hscale h4ε hpart hdiam ω) k
+
 /-- `x = markovCodingMap f R ω` holds if and only if `x ∈ markovCodingCylinder f R ω.1`. -/
 theorem eq_markovCodingMap_iff {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -392,6 +414,7 @@ theorem eq_markovCodingMap_iff {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set 
   obtain ⟨_, _, huniq⟩ := existsUnique_mem_markovCodingCylinder hf hscale h4ε hpart hdiam ω
   have hmem := markovCodingMap_mem_markovCodingCylinder hf hscale h4ε hpart hdiam ω
   exact ⟨fun h ↦ h ▸ hmem, fun hx ↦ (huniq x hx).trans (huniq _ hmem).symm⟩
+
 /-- Every admissible itinerary cylinder equals the singleton `{markovCodingMap f R ω}`. -/
 theorem markovCodingCylinder_eq_singleton {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -401,6 +424,7 @@ theorem markovCodingCylinder_eq_singleton {c ε δ : ℝ} {f : M ≃ₜ M} {R : 
     markovCodingCylinder f R ω.1 = {markovCodingMap f R ω} :=
   Set.ext fun _ ↦
     (eq_markovCodingMap_iff hf hscale h4ε hpart hdiam).symm.trans mem_singleton_iff.symm
+
 /-- **Unique symbolic coding over the residual interior core**: every `x ∈ markovResidualCore f R`
 has a unique preimage `ω` under `markovCodingMap f R`. -/
 theorem existsUnique_markovCodingMap_eq_of_mem_markovResidualCore {c ε δ : ℝ} {f : M ≃ₜ M}
@@ -427,6 +451,7 @@ theorem existsUnique_markovCodingMap_eq_of_mem_markovResidualCore {c ε δ : ℝ
   obtain ⟨z, hz0, hz'⟩ :=
     mem_closure_iff.mp hxk_cl (interior (R (ω₀.1 k))) isOpen_interior (hseq k)
   by_contra hne; exact Set.disjoint_left.mp (hpart.pairwise_disjoint_interior hne) hz' hz0
+
 /-- If `x ∈ markovResidualCore f R` and `markovCodingMap f R ω = x`, then `(f ^ k) x` lies in
 `interior (R (ω.1 k))` for every `k : ℤ`. -/
 theorem zpow_mem_interior_of_mem_markovResidualCore {c ε δ : ℝ} {f : M ≃ₜ M}
@@ -444,6 +469,7 @@ theorem zpow_mem_interior_of_mem_markovResidualCore {c ε δ : ℝ} {f : M ≃�
   have heq : ω.1 k = i := by
     by_contra hne; exact Set.disjoint_left.mp (hpart.pairwise_disjoint_interior hne) hzω hzi
   rwa [heq]
+
 /-- `markovCodingMap f R` restricts to a bijection between `markovCodingMap f R ⁻¹'
 markovResidualCore f R` and `markovResidualCore f R`. -/
 theorem bijOn_markovCodingMap_markovResidualCore {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
@@ -475,6 +501,7 @@ theorem semiconj_markovCodingMap {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Se
     show (f ^ k) (f (markovCodingMap f R ω)) = (f ^ (k + 1)) (markovCodingMap f R ω) by
       rw [homeomorph_zpow_add_apply, zpow_one]]
   exact zpow_markovCodingMap_mem hf hscale h4ε hpart hdiam ω (k + 1)
+
 /-- Pointwise forward shift equivariance `π_R (σ_T ω) = f (π_R ω)`. -/
 theorem markovCodingMap_twoSidedMarkovShift {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -483,6 +510,7 @@ theorem markovCodingMap_twoSidedMarkovShift {c ε δ : ℝ} {f : M ≃ₜ M} {R 
     (ω : TwoSidedMarkovSpace (markovTransitionRel f R)) :
     markovCodingMap f R (twoSidedMarkovShift (markovTransitionRel f R) ω) =
       f (markovCodingMap f R ω) := semiconj_markovCodingMap hf hscale h4ε hpart hdiam ω
+
 /-- Pointwise backward shift equivariance `π_R (σ_T⁻¹ ω) = f⁻¹ (π_R ω)`. -/
 theorem markovCodingMap_twoSidedMarkovShift_symm {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -494,6 +522,7 @@ theorem markovCodingMap_twoSidedMarkovShift_symm {c ε δ : ℝ} {f : M ≃ₜ M
   f.injective (by
     rw [f.apply_symm_apply, ← markovCodingMap_twoSidedMarkovShift hf hscale h4ε hpart hdiam,
       (twoSidedMarkovShift (markovTransitionRel f R)).apply_symm_apply])
+
 /-- Natural-iterate equivariance `π_R (σ_T^[n] ω) = f^[n] (π_R ω)`. -/
 theorem markovCodingMap_twoSidedMarkovShift_iterate {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -503,6 +532,7 @@ theorem markovCodingMap_twoSidedMarkovShift_iterate {c ε δ : ℝ} {f : M ≃�
     markovCodingMap f R ((⇑(twoSidedMarkovShift (markovTransitionRel f R)))^[n] ω) =
       (⇑f)^[n] (markovCodingMap f R ω) :=
   (semiconj_markovCodingMap hf hscale h4ε hpart hdiam).iterate_right n ω
+
 /-- Integer-iterate equivariance `π_R ((σ_T ^ n) ω) = (f ^ n) (π_R ω)` for all `n : ℤ`. -/
 theorem markovCodingMap_twoSidedMarkovShift_zpow {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -523,6 +553,7 @@ theorem markovCodingMap_twoSidedMarkovShift_zpow {c ε δ : ℝ} {f : M ≃ₜ M
     exact (show Function.Semiconj (markovCodingMap f R)
       ⇑(twoSidedMarkovShift (markovTransitionRel f R)).symm ⇑f.symm from
       markovCodingMap_twoSidedMarkovShift_symm hf hscale h4ε hpart hdiam).iterate_right (m + 1) ω
+
 /-- **Continuity of the Bowen–Sinai coding map** over discrete `ι`. -/
 theorem continuous_markovCodingMap [DiscreteTopology ι] {c ε δ : ℝ} {f : M ≃ₜ M}
     {R : ι → Set M} (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ)
@@ -643,6 +674,7 @@ theorem eq_on_Icc_of_markovCodingMap_eq {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι
     by_contra hne
     exact Set.disjoint_left.mp (hpart.pairwise_disjoint_interior hne) (hw_fwd j_f).1 hw_v
   simpa only [u, v, show -(N : ℤ) + (j_f.1 : ℤ) = k by dsimp [j_f]; omega] using h_eq_uv
+
 private lemma card_finset_fiber_le_sq [Fintype ι] {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
     (hpart : IsMarkovPartition f ε R)
@@ -672,6 +704,7 @@ private lemma card_finset_fiber_le_sq [Fintype ι] {c ε δ : ℝ} {f : M ≃ₜ
   calc s.card = Fintype.card ↥s := (Fintype.card_coe s).symm
     _ ≤ Fintype.card (ι × ι) := Fintype.card_le_of_injective φ hφ_inj
     _ = Fintype.card ι ^ 2 := by rw [Fintype.card_prod, sq]
+
 /-- **Finiteness of coding fibers** under finite `ι` and rectangle diameters `< δ`, `< ε / 3`. -/
 theorem finite_fiber_markovCodingMap [Finite ι] {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
     (hf : IsTwoSidedExpansiveWith c f) (hscale : IsSmaleBracketScale f ε δ) (h4ε : 4 * ε ≤ c)
@@ -684,6 +717,7 @@ theorem finite_fiber_markovCodingMap [Finite ι] {c ε δ : ℝ} {f : M ≃ₜ M
   obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq ↥(markovCodingMap f R ⁻¹' {x})
     (Fintype.card ι ^ 2 + 1)
   have hle := card_finset_fiber_le_sq hf hscale h4ε hpart hdiam hdiam3 x s; omega
+
 /-- **Bowen's uniform `|ι| ^ 2` fiber bound**: under rectangle diameters `< δ` and `< ε / 3`,
 `Nat.card ↥(markovCodingMap f R ⁻¹' {x}) ≤ Fintype.card ι ^ 2`. -/
 theorem card_fiber_markovCodingMap_le_sq [Fintype ι] {c ε δ : ℝ} {f : M ≃ₜ M} {R : ι → Set M}
@@ -696,6 +730,7 @@ theorem card_fiber_markovCodingMap_le_sq [Fintype ι] {c ε δ : ℝ} {f : M ≃
   let _ : Fintype ↥(markovCodingMap f R ⁻¹' {x}) := hfin.fintype
   rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
   exact card_finset_fiber_le_sq hf hscale h4ε hpart hdiam hdiam3 x Finset.univ
+
 /-- **Periodic-point lifting**: every period-`p` point `x` (`p > 0`) lifts to a period-`(q * p)`
 point `ω` (`q > 0`) of `twoSidedMarkovShift` with `markovCodingMap f R ω = x`. -/
 theorem exists_isPeriodicPt_twoSidedMarkovShift_of_isPeriodicPt [Finite ι] [TopologicalSpace ι]
@@ -730,6 +765,7 @@ theorem exists_isPeriodicPt_twoSidedMarkovShift_of_isPeriodicPt [Finite ι] [Top
   · obtain ⟨q, hq, hqp, hper⟩ := helper m₁ m₂ hlt heq_val; exact ⟨q, ω₀, hq, hqp, hper, hω₀⟩
   · exact absurd rfl hne
   · obtain ⟨q, hq, hqp, hper⟩ := helper m₂ m₁ hgt heq_val.symm; exact ⟨q, ω₀, hq, hqp, hper, hω₀⟩
+
 /-- **Bowen–Dinaburg topological entropy bound**: `coverEntropy ⇑f Set.univ` is bounded above by
 `coverEntropy ⇑(twoSidedMarkovShift (markovTransitionRel f R)) Set.univ`. -/
 theorem coverEntropy_le_twoSidedMarkovShift [Finite ι] [UniformSpace ι] [DiscreteTopology ι]
@@ -752,8 +788,10 @@ section WindowTwoShiftWitness
 /-- The centered `5`-symbol cylinder `{ω : ℤ → A | ∀ j : Fin 5, ω (-2 + j) = w j}` in `ℤ → A`. -/
 def shiftWindowTwoCylinder (A : Type*) (w : Fin 5 → A) : Set (ℤ → A) :=
   {ω : ℤ → A | ∀ j : Fin 5, ω (-2 + (j.1 : ℤ)) = w j}
+
 lemma shiftWindowTwoCylinder_def (A : Type*) (w : Fin 5 → A) :
     shiftWindowTwoCylinder A w = {ω : ℤ → A | ∀ j : Fin 5, ω (-2 + (j.1 : ℤ)) = w j} := rfl
+
 @[simp, grind =] lemma mem_shiftWindowTwoCylinder_iff {A : Type*} {w : Fin 5 → A} {ω : ℤ → A} :
     ω ∈ shiftWindowTwoCylinder A w ↔ ∀ j : Fin 5, ω (-2 + (j.1 : ℤ)) = w j := Iff.rfl
 section DiscreteWindow
@@ -766,10 +804,12 @@ theorem isClopen_shiftWindowTwoCylinder (w : Fin 5 → A) :
       ⋂ j : Fin 5, (fun ω : ℤ → A ↦ ω (-2 + (j.1 : ℤ))) ⁻¹' {w j} by ext ω; simp]
   exact ⟨isClosed_iInter fun _ ↦ isClosed_singleton.preimage (continuous_apply _),
     isOpen_iInter_of_finite fun _ ↦ (isOpen_discrete _).preimage (continuous_apply _)⟩
+
 /-- Over discrete `A`, `interior (shiftWindowTwoCylinder A w) = shiftWindowTwoCylinder A w`. -/
 @[simp] theorem interior_shiftWindowTwoCylinder (w : Fin 5 → A) :
     interior (shiftWindowTwoCylinder A w) = shiftWindowTwoCylinder A w :=
   (isClopen_shiftWindowTwoCylinder A w).isOpen.interior_eq
+
 private lemma dist_twoSidedShift_le_eighth_iff {x y : ℤ → A} :
     dist x y ≤ (1 / 8 : ℝ) ↔ x (-1) = y (-1) ∧ x 0 = y 0 ∧ x 1 = y 1 := by
   let _ : MetricSpace (ℕ → A) := oneSidedShiftMetricSpace A
@@ -783,6 +823,7 @@ private lemma dist_twoSidedShift_le_eighth_iff {x y : ℤ → A} :
       by simpa only [φ, hm0] using h 0 (by omega),
       by simpa only [φ, hm1] using h 1 (by omega)⟩, fun ⟨h_neg1, h0, h1⟩ m hm ↦ ?_⟩
   match m with | 0 => exact h0 | 1 => exact h1 | 2 => exact h_neg1 | m + 3 => omega
+
 private lemma dist_shiftWindowTwoCylinder_le {w : Fin 5 → A} {x y : ℤ → A}
     (hx : x ∈ shiftWindowTwoCylinder A w) (hy : y ∈ shiftWindowTwoCylinder A w) :
     dist x y ≤ (1 / 32 : ℝ) := by
@@ -796,6 +837,7 @@ private lemma dist_shiftWindowTwoCylinder_le {w : Fin 5 → A} {x y : ℤ → A}
   match m with
   | 0 => exact heq 2 | 1 => exact heq 3 | 2 => exact heq 1 | 3 => exact heq 4 | 4 => exact heq 0
   | m + 5 => omega
+
 private lemma mem_localStableSet_twoSidedShift_eighth_iff {x z : ℤ → A} :
     z ∈ localStableSet (twoSidedShift A) (1 / 8) x ↔ ∀ k : ℤ, -1 ≤ k → z k = x k := by
   simp only [mem_localStableSet_iff, dist_twoSidedShift_le_eighth_iff, twoSidedShift_zpow_apply]
@@ -804,6 +846,7 @@ private lemma mem_localStableSet_twoSidedShift_eighth_iff {x z : ℤ → A} :
   by_cases hk0 : k = -1
   · subst hk0; simpa using (h 0).1.symm
   · have heq := (h k.toNat).2.1.symm; rwa [zero_add, Int.toNat_of_nonneg (by omega)] at heq
+
 private lemma mem_localUnstableSet_twoSidedShift_eighth_iff {y z : ℤ → A} :
     z ∈ localUnstableSet (twoSidedShift A) (1 / 8) y ↔ ∀ k : ℤ, k ≤ 1 → z k = y k := by
   simp only [mem_localUnstableSet_iff, dist_twoSidedShift_le_eighth_iff, twoSidedShift_zpow_apply]
@@ -813,6 +856,7 @@ private lemma mem_localUnstableSet_twoSidedShift_eighth_iff {y z : ℤ → A} :
   · subst hk1; simpa using (h 0).2.2.symm
   · have heq := (h (-k).toNat).2.1.symm
     rwa [zero_add, Int.toNat_of_nonneg (by omega), neg_neg] at heq
+
 private lemma mem_inter_plaques_twoSidedShift_eighth_iff {x y z : ℤ → A}
     (h_neg1 : x (-1) = y (-1)) (h0 : x 0 = y 0) (h1 : x 1 = y 1) :
     z ∈ localStableSet (twoSidedShift A) (1 / 8) x ∩
@@ -831,12 +875,14 @@ private lemma mem_inter_plaques_twoSidedShift_eighth_iff {x y z : ℤ → A}
     · dsimp only; by_cases hk0 : 0 ≤ k
       · rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> rw [ite_eq_left hk0] <;> assumption
       · exact ite_eq_right hk0
+
 private lemma localBracket_twoSidedShift_eighth_of_agree {x y : ℤ → A}
     (h_neg1 : x (-1) = y (-1)) (h0 : x 0 = y 0) (h1 : x 1 = y 1) :
     localBracket (twoSidedShift A) (1 / 8) x y = fun k : ℤ ↦ if 0 ≤ k then x k else y k :=
   (eq_localBracket_of_inter_eq_singleton
     (Set.ext fun _ ↦ (mem_inter_plaques_twoSidedShift_eighth_iff A h_neg1 h0 h1).trans
       mem_singleton_iff.symm)).symm
+
 /-- Over discrete `A`, `(1 / 8, 1 / 8)` is a Smale bracket scale pair for `twoSidedShift A`. -/
 theorem isSmaleBracketScale_twoSidedShift_eighth :
     IsSmaleBracketScale (twoSidedShift A) (1 / 8) (1 / 8) := by
@@ -855,6 +901,7 @@ theorem isSmaleBracketScale_twoSidedShift_eighth :
     exact hcont.continuousOn.congr fun p hp ↦ by
       obtain ⟨h_neg1, h0, h1⟩ := (dist_twoSidedShift_le_eighth_iff A).mp hp.le
       exact localBracket_twoSidedShift_eighth_of_agree A h_neg1 h0 h1
+
 /-- Over discrete `A`, `shiftWindowTwoCylinder A` is a clopen Markov partition at scale `1 / 8`. -/
 theorem isMarkovPartition_shiftWindowTwoCylinder :
     IsMarkovPartition (twoSidedShift A) (1 / 8) (shiftWindowTwoCylinder A) := by
@@ -902,6 +949,7 @@ theorem isMarkovPartition_shiftWindowTwoCylinder :
           simpa using (hyR 3).trans ((hx.2 3).symm.trans (hx.1 4))
         · have hy_eq := hyu (-2 + (j.1 : ℤ) - 1) (by omega)
           rw [twoSidedShift_apply, sub_add_cancel] at hy_eq; exact hy_eq.trans (hx.1 j)
+
 /-- Every centered `5`-symbol cylinder `shiftWindowTwoCylinder A w` has diameter `< (1 / 8) / 3`. -/
 theorem dist_lt_twenty_fourth_of_mem_shiftWindowTwoCylinder (w : Fin 5 → A) {x y : ℤ → A}
     (hx : x ∈ shiftWindowTwoCylinder A w) (hy : y ∈ shiftWindowTwoCylinder A w) :
@@ -949,6 +997,7 @@ theorem exists_nontrivial_bowen_markov_coding :
     @card_fiber_markovCodingMap_le_sq (ℤ → Bool) (Fin 5 → Bool) ms inferInstance inferInstance
       (1 / 2) (1 / 8) (1 / 8) (twoSidedShift Bool) (shiftWindowTwoCylinder Bool)
       hexp hscale h4ε hpart hdiam hdiam3⟩
+
 /-- Golden-mean zero-cylinder specialization recovering `GoldenMeanRel` at scale `1 / 2`. -/
 theorem isMarkovPartition_and_transitionRel_goldenMeanRel :
     let _ : MetricSpace _ := twoSidedMarkovMetricSpace GoldenMeanRel

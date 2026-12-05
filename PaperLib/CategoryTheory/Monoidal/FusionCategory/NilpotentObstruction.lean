@@ -6,22 +6,22 @@ public import PaperLib.CategoryTheory.Monoidal.FusionCategory.TransparentBosons
 public import PaperLib.CategoryTheory.Monoidal.FusionCategory.CenterDivisibility
 
 /-!
-# Coprime Subcategory Uniqueness and the Prime-Exponent Obstruction
+# Coprime Subcategory Uniqueness and Nilpotent Obstruction Helpers
 
-This module establishes two key structural results for braided nilpotent complex fusion
-categories used in the proof of the Drinfeld–Gelaki–Nikshych–Ostrik prime-power factorization
-theorem (`[DGNO10, Theorem 1.1]`):
+This module establishes coprime subcategory uniqueness for weakly integral complex braided fusion
+categories together with supporting lemmas on tensor powers, prime-order invertible objects,
+Frobenius reciprocity, and subsemigroup descent:
 
-1. **Coprime subcategory uniqueness** (`coprime_subcat_unique`): if a weakly integral complex
-   braided fusion category `C` (with canonical positive pivotal structure) admits coprime fusion
+1. **Elementary helpers** (`cyclicBosonDataOfInvertible`,
+   `exists_prime_order_invertible_of_fpDim_prime`, `subsemigroup_pow_snd_eq_one`,
+   `iso_tensor_of_pow_iso_tensor`, `exists_nonzero_hom_tensor_rightDual_iff`): packaging
+   transparent bosonic invertible objects of prime order as `CyclicBosonAlgebra C`, existence of
+   prime-order invertible simple objects in fusion subcategories of prime Frobenius–Perron
+   dimension, and tensor-power / subsemigroup lemmas.
+2. **Coprime subcategory uniqueness** (`coprime_subcat_unique`): if a weakly integral complex
+   braided fusion category `C` (with canonical positive pivotal structure) admits fusion
    subcategories `A, B` with `FPdim(A) = d₁`, `FPdim(B) = d₂`, `Nat.Coprime d₁ d₂`, and
    `FPdim(C) = d₁ * d₂`, then every fusion subcategory `F` of `C` with `FPdim(F) = d₂` equals `B`.
-   In particular, in a cyclic de-equivariantization `Mod C d.algebra`, any coprime factor is
-   automatically Galois-invariant under `comapSubcat`.
-2. **Prime-exponent obstruction** (`braidedNilpotent_not_prime_adjoint_split`): a braided
-   nilpotent complex fusion category `C` of Frobenius–Perron dimension `q * N` (`q` prime,
-   `Nat.Coprime q N`) with `Nat.Coprime q |U(C)|` cannot have its adjoint subcategory `C_ad`
-   split as `A ⊠ D` with `FPdim(A) = q` and `FPdim(D) = N / |U(C)|`.
 
 ## References
 

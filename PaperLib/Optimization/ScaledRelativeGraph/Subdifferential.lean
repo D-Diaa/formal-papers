@@ -79,12 +79,15 @@ lower-semicontinuous functionals $f \in \Gamma_0(H)$ across real Hilbert spaces 
 def convexSubdiffClass : Set HilbertOperator.{u} :=
   {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
     A.op = TauCeti.subdifferential (innerₗ A.Space) f}
+
 theorem convexSubdiffClass_def :
     convexSubdiffClass.{u} = {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
       A.op = TauCeti.subdifferential (innerₗ A.Space) f} := rfl
+
 @[simp, grind =] theorem mem_convexSubdiffClass_iff {A : HilbertOperator.{u}} :
     A ∈ convexSubdiffClass.{u} ↔ ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
       A.op = TauCeti.subdifferential (innerₗ A.Space) f := Iff.rfl
+
 theorem mem_onSpace_convexSubdiffClass_iff {H : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {B : H → Set H} :
     B ∈ onSpace H convexSubdiffClass.{u} ↔
@@ -97,17 +100,20 @@ def stronglyConvexSubdiffClass (μ : ℝ) : Set HilbertOperator.{u} :=
   {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
     VariationalAnalysis.IsStronglyConvexWith μ f ∧
     A.op = TauCeti.subdifferential (innerₗ A.Space) f}
+
 theorem stronglyConvexSubdiffClass_def (μ : ℝ) :
     stronglyConvexSubdiffClass.{u} μ =
       {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
         VariationalAnalysis.IsStronglyConvexWith μ f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f} := rfl
+
 @[simp, grind =] theorem mem_stronglyConvexSubdiffClass_iff {μ : ℝ}
     {A : HilbertOperator.{u}} :
     A ∈ stronglyConvexSubdiffClass.{u} μ ↔
       ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
         VariationalAnalysis.IsStronglyConvexWith μ f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f := Iff.rfl
+
 theorem mem_onSpace_stronglyConvexSubdiffClass_iff {H : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {μ : ℝ} {B : H → Set H} :
     B ∈ onSpace H (stronglyConvexSubdiffClass.{u} μ) ↔
@@ -138,17 +144,20 @@ def smoothConvexSubdiffClass (L : ℝ) : Set HilbertOperator.{u} :=
   {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
     VariationalAnalysis.IsStronglySmoothWith L f ∧
     A.op = TauCeti.subdifferential (innerₗ A.Space) f}
+
 theorem smoothConvexSubdiffClass_def (L : ℝ) :
     smoothConvexSubdiffClass.{u} L =
       {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
         VariationalAnalysis.IsStronglySmoothWith L f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f} := rfl
+
 @[simp, grind =] theorem mem_smoothConvexSubdiffClass_iff {L : ℝ}
     {A : HilbertOperator.{u}} :
     A ∈ smoothConvexSubdiffClass.{u} L ↔
       ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
         VariationalAnalysis.IsStronglySmoothWith L f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f := Iff.rfl
+
 theorem mem_onSpace_smoothConvexSubdiffClass_iff {H : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {L : ℝ} {B : H → Set H} :
     B ∈ onSpace H (smoothConvexSubdiffClass.{u} L) ↔
@@ -174,12 +183,14 @@ def stronglyConvexSmoothSubdiffClass (μ L : ℝ) : Set HilbertOperator.{u} :=
     VariationalAnalysis.IsStronglyConvexWith μ f ∧
     VariationalAnalysis.IsStronglySmoothWith L f ∧
     A.op = TauCeti.subdifferential (innerₗ A.Space) f}
+
 theorem stronglyConvexSmoothSubdiffClass_def (μ L : ℝ) :
     stronglyConvexSmoothSubdiffClass.{u} μ L =
       {A | ∃ f : A.Space → EReal, VariationalAnalysis.InGamma0 f ∧
         VariationalAnalysis.IsStronglyConvexWith μ f ∧
         VariationalAnalysis.IsStronglySmoothWith L f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f} := rfl
+
 @[simp, grind =] theorem mem_stronglyConvexSmoothSubdiffClass_iff {μ L : ℝ}
     {A : HilbertOperator.{u}} :
     A ∈ stronglyConvexSmoothSubdiffClass.{u} μ L ↔
@@ -187,6 +198,7 @@ theorem stronglyConvexSmoothSubdiffClass_def (μ L : ℝ) :
         VariationalAnalysis.IsStronglyConvexWith μ f ∧
         VariationalAnalysis.IsStronglySmoothWith L f ∧
         A.op = TauCeti.subdifferential (innerₗ A.Space) f := Iff.rfl
+
 theorem mem_onSpace_stronglyConvexSmoothSubdiffClass_iff {H : Type u}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {μ L : ℝ} {B : H → Set H} :
     B ∈ onSpace H (stronglyConvexSmoothSubdiffClass.{u} μ L) ↔

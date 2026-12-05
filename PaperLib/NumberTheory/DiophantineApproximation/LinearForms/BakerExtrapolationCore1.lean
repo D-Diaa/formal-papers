@@ -1118,7 +1118,7 @@ theorem exists_baker_auxPoly_numberField (K : Type*) [Field K] [NumberField K] :
       positivity
 
 /-!
-## Part II: Schwarz's Lemma, Cauchy Derivative Bounds, and Analytic Extrapolation
+## Part II: Holomorphic Zero-Factorization
 -/
 
 /-- The polynomial vanishing factor `∏ a ∈ Z, (z - a) ^ T` with roots of order `T` at

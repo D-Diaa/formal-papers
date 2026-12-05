@@ -943,6 +943,7 @@ private noncomputable def lpBackwardShift : ComplexL2 →L[ℂ] ComplexL2 :=
 
 private noncomputable def twoBackwardShift : ComplexL2 →L[ℂ] ComplexL2 :=
   (2 : ℂ) • lpBackwardShift
+
 private noncomputable def halfForwardShift : ComplexL2 →L[ℂ] ComplexL2 :=
   (2 : ℂ)⁻¹ • lpForwardShift
 

@@ -65,11 +65,14 @@ def innerRightMul (d : A) : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) := (LinearMap.mu
 
 /-- Explicit `rTensor` formula for `TauCeti.outerLeftMul`. -/
 theorem outerLeftMul_def (a : A) : outerLeftMul R A a = (LinearMap.mulLeft R a).rTensor A := (rfl)
+
 /-- Explicit `lTensor` formula for `TauCeti.outerRightMul`. -/
 theorem outerRightMul_def (b : A) :
     outerRightMul R A b = (LinearMap.mulRight R b).lTensor A := (rfl)
+
 /-- Explicit `lTensor` formula for `TauCeti.innerLeftMul`. -/
 theorem innerLeftMul_def (c : A) : innerLeftMul R A c = (LinearMap.mulLeft R c).lTensor A := (rfl)
+
 /-- Explicit `rTensor` formula for `TauCeti.innerRightMul`. -/
 theorem innerRightMul_def (d : A) :
     innerRightMul R A d = (LinearMap.mulRight R d).rTensor A := (rfl)

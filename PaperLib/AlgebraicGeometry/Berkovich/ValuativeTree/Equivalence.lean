@@ -110,14 +110,17 @@ private def castPrimeComplPair (h : μ.IsEquiv ν)
     (p : ↥μ.supp.primeCompl × ↥μ.supp.primeCompl) : ↥ν.supp.primeCompl × ↥ν.supp.primeCompl :=
   (⟨p.1.1, mt (ν.mem_supp_iff _).mpr (h.ne_top.mp (mt (μ.mem_supp_iff _).mp p.1.2))⟩,
     ⟨p.2.1, mt (ν.mem_supp_iff _).mpr (h.ne_top.mp (mt (μ.mem_supp_iff _).mp p.2.2))⟩)
+
 private theorem pairDiff_castPrimeComplPair_le_iff (h : μ.IsEquiv ν)
     (p q : ↥μ.supp.primeCompl × ↥μ.supp.primeCompl) :
     ν.pairDiff (castPrimeComplPair h p) ≤ ν.pairDiff (castPrimeComplPair h q) ↔
       μ.pairDiff p ≤ μ.pairDiff q := by
   rw [pairDiff_le_iff, pairDiff_le_iff]; exact (isEquiv_iff_forall_le_iff.mp h _ _).symm
+
 private noncomputable def valueGroupFunOfIsEquiv (h : μ.IsEquiv ν) (x : μ.valueGroup) :
     ν.valueGroup :=
   ν.pairDiff (castPrimeComplPair h (Function.surjInv μ.pairDiff_surjective x))
+
 private theorem valueGroupFunOfIsEquiv_pairDiff (h : μ.IsEquiv ν)
     (p : ↥μ.supp.primeCompl × ↥μ.supp.primeCompl) :
     valueGroupFunOfIsEquiv h (μ.pairDiff p) = ν.pairDiff (castPrimeComplPair h p) := by

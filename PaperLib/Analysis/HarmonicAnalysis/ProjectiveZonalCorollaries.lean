@@ -748,7 +748,9 @@ theorem ballJacobiTerm_le_ballNumberVariance (P : Finset X)
       (Polynomial.projJacobiMult_pos S.neg_one_lt_α S.neg_one_lt_β (k + 1)).le)
       (Polynomial.eval_one_jacobiPoly_pos S.neg_one_lt_α S.β (k + 1)).le) (sq_nonneg _))
       (S.jacobiP_doubleSum_nonneg P (k + 1))
+
 /-! ### 4. Weyl Equidistribution Equivalence -/
+
 private def polySubalgebra : Subalgebra ℝ C(X, ℝ) where
   carrier := (⨆ n : ℕ, S.polySubmodule n : Submodule ℝ C(X, ℝ))
   one_mem' := Submodule.mem_iSup_of_mem 0 (S.one_mem_polySubmodule 0)
@@ -1282,7 +1284,9 @@ theorem weyl_equidistribution_tfae (P : ℕ → Finset X)
   tfae_have 2 → 1 := fun hreal x r hr ↦ S.weyl_real_to_cap hreal x hr
   tfae_have 2 ↔ 3 := S.weyl_real_iff_complex
   tfae_finish
+
 /-! ### 5. Uniform Jacobi Expansion of `sin (dist x y)` -/
+
 /-- Uniformly convergent Jacobi zonal series expansion of
 `(∫ z, sin (dist y z) ∂σ) - sin (dist x y)`. The coefficient
 `2 * Polynomial.negSinJacobiCoeff S.α S.β (n + 1)` accounts for the factor of `2` in

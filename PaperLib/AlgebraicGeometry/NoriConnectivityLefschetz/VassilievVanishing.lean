@@ -56,16 +56,26 @@ private lemma CPolyRing.ext {σ : Type} {a b : CPolyRing σ}
   cases a; cases b; simp only [mk.injEq]; exact ⟨h1, h2⟩
 
 private instance {σ : Type} : Zero (CPolyRing σ) := ⟨⟨0, 0⟩⟩
+
 private instance {σ : Type} : One (CPolyRing σ) := ⟨⟨1, 0⟩⟩
+
 private instance {σ : Type} : Add (CPolyRing σ) := ⟨fun a b ↦ ⟨a.re + b.re, a.im + b.im⟩⟩
+
 private instance {σ : Type} : Neg (CPolyRing σ) := ⟨fun a ↦ ⟨-a.re, -a.im⟩⟩
+
 private instance {σ : Type} : Sub (CPolyRing σ) := ⟨fun a b ↦ ⟨a.re - b.re, a.im - b.im⟩⟩
+
 private instance {σ : Type} : Mul (CPolyRing σ) :=
   ⟨fun a b ↦ ⟨a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re⟩⟩
+
 private instance {σ : Type} : NatCast (CPolyRing σ) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 private instance {σ : Type} : IntCast (CPolyRing σ) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 private instance {σ : Type} : SMul ℕ (CPolyRing σ) := ⟨fun n a ↦ ⟨n • a.re, n • a.im⟩⟩
+
 private instance {σ : Type} : SMul ℤ (CPolyRing σ) := ⟨fun n a ↦ ⟨n • a.re, n • a.im⟩⟩
+
 private instance {σ : Type} : Pow (CPolyRing σ) ℕ := ⟨fun a n ↦ npowRec n a⟩
 
 private instance {σ : Type} : CommRing (CPolyRing σ) where

@@ -400,6 +400,7 @@ noncomputable instance instBoundedOrder : BoundedOrder (DoubleNegClosed L) where
     ((a ⊓ b : DoubleNegClosed L) : L) = (a : L) ⊓ b := rfl
 
 @[simp, norm_cast] theorem coe_top : ((⊤ : DoubleNegClosed L) : L) = ⊤ := rfl
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : DoubleNegClosed L) : L) = ⊥ := rfl
 
 /-- `DoubleNegClosed L` inherits `IsImplicativeSemilattice` via ambient `semilatticeImp`. -/

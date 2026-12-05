@@ -137,16 +137,22 @@ instance instT2SpaceSLocalIdeleGroup (S : Finset (HeightOneSpectrum (𝓞 K))) :
 /- Verify local compactness, Hausdorffness, and second countability on all three carriers. -/
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : LocallyCompactSpace (SLocalFiniteRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : T2Space (SLocalFiniteRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : SecondCountableTopology (SLocalFiniteRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : LocallyCompactSpace (SLocalAdeleRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : T2Space (SLocalAdeleRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : SecondCountableTopology (SLocalAdeleRing K S) :=
   inferInstance
+
 example (S : Finset (HeightOneSpectrum (𝓞 K))) : LocallyCompactSpace (SLocalIdeleGroup K S) :=
   inferInstance
 

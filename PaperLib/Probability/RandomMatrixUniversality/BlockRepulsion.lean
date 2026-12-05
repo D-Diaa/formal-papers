@@ -387,7 +387,7 @@ theorem goeCondBlockMeasure_real_le_of_rightWallShift {N a K : ℕ} (ha : 1 ≤ 
     ENNReal.toReal_pos hZ_pos.ne' hZ_ne
   rwa [div_le_iff₀ hZ_toReal_pos]
 
-/-! ### 3. Harmonic sum, factor-by-factor weight domination, and wall-repulsion theorem -/
+/-! ### 3. Harmonic sum and factor-by-factor weight domination -/
 
 theorem sum_inv_succ_le_one_add_log (N : ℕ) (hN : 1 ≤ N) :
     ∑ m ∈ Finset.range N, ((m + 1 : ℕ) : ℝ)⁻¹ ≤ 1 + Real.log (N : ℝ) := by

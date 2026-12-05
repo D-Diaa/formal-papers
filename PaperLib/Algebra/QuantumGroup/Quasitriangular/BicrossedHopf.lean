@@ -40,6 +40,7 @@ variable {R H₁ H₂ : Type*} [CommSemiring R] [Semiring H₁] [HopfAlgebra R H
 private noncomputable def antipodeBase (r : WeakRMatrix R H₁ H₂) : H₁ ⊗[R] H₂ →ₗ[R] H₁ ⊗[R] H₂ :=
   LinearMap.mulLeft R r.invElem ∘ₗ LinearMap.mulRight R r.rElem ∘ₗ
     HopfAlgebra.antipode R (A := H₁ ⊗[R] H₂)
+
 private lemma antipodeBase_apply (r : WeakRMatrix R H₁ H₂) (z : H₁ ⊗[R] H₂) :
     antipodeBase r z = r.invElem * HopfAlgebra.antipode R z * r.rElem := (mul_assoc _ _ _).symm
 
@@ -49,6 +50,7 @@ noncomputable def antipodeLinearMap {r : WeakRMatrix R H₁ H₂} :
     BicrossedCoproduct r →ₗ[R] BicrossedCoproduct r :=
   (toTensorAlgEquiv (r := r)).symm.toLinearMap ∘ₗ antipodeBase r ∘ₗ
     (toTensorAlgEquiv (r := r)).toLinearMap
+
 /-- Equational definition of `BicrossedCoproduct.antipodeLinearMap`. -/
 theorem antipodeLinearMap_def {r : WeakRMatrix R H₁ H₂} (x : BicrossedCoproduct r) :
     antipodeLinearMap x = ofTensor (r.invElem * HopfAlgebra.antipode R x.toTensor * r.rElem) := by
@@ -284,6 +286,7 @@ noncomputable instance instHopfAlgebra {r : WeakRMatrix R H₁ H₂} :
     HopfAlgebra.antipode R (ofTensor z : BicrossedCoproduct r) =
       ofTensor (r.invElem * HopfAlgebra.antipode R z * r.rElem) :=
   antipodeLinearMap_def (ofTensor z)
+
 /-- Evaluation of the antipode on a pure tensor `ofTensor (b₁ ⊗ₜ[R] b₂)`. -/
 theorem antipode_ofTensor_tmul {r : WeakRMatrix R H₁ H₂} (b₁ : H₁) (b₂ : H₂) :
     HopfAlgebra.antipode R (ofTensor (b₁ ⊗ₜ[R] b₂) : BicrossedCoproduct r) =

@@ -63,26 +63,35 @@ variable {V : Type*}
 `Rel.interedges` via classical choice to avoid `[DecidableRel D.Adj]` in signatures. -/
 noncomputable def interedges (D : Digraph V) (B C : Finset V) : Finset (V × V) := by
   classical exact Rel.interedges D.Adj B C
+
 lemma interedges_def (D : Digraph V) [DecidableRel D.Adj] (B C : Finset V) :
     D.interedges B C = Rel.interedges D.Adj B C := by
   classical ext p; simp only [interedges, Rel.mem_interedges_iff]
+
 @[simp, grind =] theorem mem_interedges_iff {D : Digraph V} {B C : Finset V} {p : V × V} :
     p ∈ D.interedges B C ↔ p.1 ∈ B ∧ p.2 ∈ C ∧ D.Adj p.1 p.2 := by
   classical simp only [interedges, Rel.mem_interedges_iff]
+
 theorem mk_mem_interedges_iff {D : Digraph V} {B C : Finset V} {u v : V} :
     (u, v) ∈ D.interedges B C ↔ u ∈ B ∧ v ∈ C ∧ D.Adj u v := mem_interedges_iff
+
 @[simp] theorem interedges_empty_left (D : Digraph V) (C : Finset V) :
     D.interedges ∅ C = ∅ := by ext p; simp
+
 @[simp] theorem interedges_empty_right (D : Digraph V) (B : Finset V) :
     D.interedges B ∅ = ∅ := by ext p; simp
+
 @[simp] theorem interedges_bot (B C : Finset V) : (⊥ : Digraph V).interedges B C = ∅ := by
   ext p; simp
+
 @[simp] theorem interedges_top (B C : Finset V) : (⊤ : Digraph V).interedges B C = B ×ˢ C := by
   ext p; simp
+
 /-- `Digraph.interedges` is monotone in the digraph and in both vertex subsets. -/
 theorem interedges_mono {D₁ D₂ : Digraph V} (hD : D₁ ≤ D₂) {B₁ B₂ C₁ C₂ : Finset V}
     (hB : B₁ ⊆ B₂) (hC : C₁ ⊆ C₂) : D₁.interedges B₁ C₁ ⊆ D₂.interedges B₂ C₂ := fun _ hp ↦ by
   rw [mem_interedges_iff] at hp ⊢; exact ⟨hB hp.1, hC hp.2.1, hD hp.2.2⟩
+
 /-- Reversing a digraph swaps the endpoints of interedges between `B` and `C`. -/
 theorem interedges_reverse (D : Digraph V) (B C : Finset V) :
     D.reverse.interedges B C = (D.interedges C B).map ⟨Prod.swap, Prod.swap_injective⟩ := by
@@ -91,13 +100,16 @@ theorem interedges_reverse (D : Digraph V) (B C : Finset V) :
     Prod.swap_prod_mk, Prod.mk.injEq]
   exact ⟨fun ⟨hu, hv, hvu⟩ ↦ ⟨v, u, ⟨hv, hu, hvu⟩, rfl, rfl⟩,
     by rintro ⟨_, _, ⟨ha, hb, hab⟩, rfl, rfl⟩; exact ⟨hb, ha, hab⟩⟩
+
 @[simp] theorem card_interedges_reverse (D : Digraph V) (B C : Finset V) :
     #(D.reverse.interedges B C) = #(D.interedges C B) := by rw [interedges_reverse, card_map]
+
 /-- The number of arcs from `B` to `C` is at most `#B * #C`. -/
 theorem card_interedges_le_mul (D : Digraph V) (B C : Finset V) :
     #(D.interedges B C) ≤ #B * #C :=
   (card_le_card fun _ hp ↦ mem_product.mpr ⟨(mem_interedges_iff.mp hp).1,
     (mem_interedges_iff.mp hp).2.1⟩).trans_eq (card_product B C)
+
 @[simp] theorem card_interedges_univ [Fintype V] (D : Digraph V) :
     #(D.interedges univ univ) = D.arcCount := by
   classical rw [D.arcCount_eq_card_filter]; exact congrArg card (by ext p; simp)
@@ -106,33 +118,44 @@ theorem card_interedges_le_mul (D : Digraph V) (B C : Finset V) :
 `1`: entry `(u, v)` is `1` if `D.Adj u v` and `0` otherwise. -/
 noncomputable def adjMatrix (D : Digraph V) (R : Type*) [Zero R] [One R] : Matrix V V R := by
   classical exact Matrix.of fun u v ↦ if D.Adj u v then 1 else 0
+
 lemma adjMatrix_def (D : Digraph V) (R : Type*) [Zero R] [One R] [DecidableRel D.Adj] :
     D.adjMatrix R = Matrix.of fun u v ↦ if D.Adj u v then 1 else 0 := by
   classical ext u v; simp only [adjMatrix, Matrix.of_apply]; split_ifs <;> rfl
+
 @[simp] theorem adjMatrix_apply (D : Digraph V) (R : Type*) [Zero R] [One R] [DecidableRel D.Adj]
     (u v : V) : D.adjMatrix R u v = if D.Adj u v then 1 else 0 := by
   rw [adjMatrix_def, Matrix.of_apply]
+
 theorem adjMatrix_apply_of_adj {D : Digraph V} {R : Type*} [Zero R] [One R] {u v : V}
     (h : D.Adj u v) : D.adjMatrix R u v = 1 := by classical simp [h]
+
 theorem adjMatrix_apply_of_not_adj {D : Digraph V} {R : Type*} [Zero R] [One R] {u v : V}
     (h : ¬ D.Adj u v) : D.adjMatrix R u v = 0 := by classical simp [h]
+
 /-- Mapping a `(0, 1)`-preserving function over `D.adjMatrix R` yields `D.adjMatrix S`. -/
 theorem map_adjMatrix {R S : Type*} [Zero R] [One R] [Zero S] [One S] (D : Digraph V) (f : R → S)
     (h0 : f 0 = 0) (h1 : f 1 = 1) : (D.adjMatrix R).map f = D.adjMatrix S := by
   classical ext u v; simp only [Matrix.map_apply, adjMatrix_apply]; split_ifs <;> assumption
+
 @[simp] theorem natCast_adjMatrix_apply {R : Type*} [AddCommMonoidWithOne R] (D : Digraph V)
     (u v : V) : (D.adjMatrix ℕ u v : R) = D.adjMatrix R u v := by
   classical simp only [adjMatrix_apply]; split_ifs <;> simp
+
 @[simp] theorem ofReal_adjMatrix_apply (D : Digraph V) (u v : V) :
     ((D.adjMatrix ℝ u v : ℝ) : ℂ) = D.adjMatrix ℂ u v := by
   classical simp only [adjMatrix_apply]; split_ifs <;> simp
+
 @[simp] theorem adjMatrix_bot (R : Type*) [Zero R] [One R] :
     (⊥ : Digraph V).adjMatrix R = 0 := by classical ext u v; simp
+
 @[simp] theorem adjMatrix_top (R : Type*) [Zero R] [One R] :
     (⊤ : Digraph V).adjMatrix R = Matrix.of fun _ _ ↦ (1 : R) := by classical ext u v; simp
+
 /-- Transposing the adjacency matrix of `D` yields the adjacency matrix of `D.reverse`. -/
 @[simp] theorem adjMatrix_transpose (D : Digraph V) (R : Type*) [Zero R] [One R] :
     (D.adjMatrix R)ᵀ = D.reverse.adjMatrix R := by classical ext u v; simp
+
 @[simp] theorem adjMatrix_conjTranspose (D : Digraph V) :
     (D.adjMatrix ℂ)ᴴ = D.reverse.adjMatrix ℂ := by
   classical ext u v; simp only [Matrix.conjTranspose_apply, adjMatrix_apply, reverse_adj]
@@ -147,26 +170,31 @@ theorem natCast_card_interedges_eq_sum {R : Type*} [AddCommMonoidWithOne R] (D :
   rw [hnat, Nat.cast_sum]
   exact sum_congr rfl fun u _ ↦ by
     rw [Nat.cast_sum]; exact sum_congr rfl fun v _ ↦ by rw [adjMatrix_apply]; split_ifs <;> simp
+
 /-- Natural-number interedge count as the double sum of `D.adjMatrix ℕ` entries over `B` and `C`. -/
 theorem card_interedges_eq_sum (D : Digraph V) (B C : Finset V) :
     #(D.interedges B C) = ∑ u ∈ B, ∑ v ∈ C, D.adjMatrix ℕ u v := by
   simpa using natCast_card_interedges_eq_sum (R := ℕ) D B C
+
 /-- Each row sum of `D.adjMatrix R` equals the outdegree of the corresponding vertex. -/
 theorem sum_adjMatrix_row [Fintype V] (D : Digraph V) (R : Type*) [AddCommMonoidWithOne R]
     (u : V) : ∑ v : V, D.adjMatrix R u v = (D.outDegree u : R) := by
   classical
   rw [D.outDegree_eq_card_filter, card_filter, Nat.cast_sum]
   exact sum_congr rfl fun v _ ↦ by rw [adjMatrix_apply]; split_ifs <;> simp
+
 /-- Each column sum of `D.adjMatrix R` equals the indegree of the corresponding vertex. -/
 theorem sum_adjMatrix_col [Fintype V] (D : Digraph V) (R : Type*) [AddCommMonoidWithOne R]
     (v : V) : ∑ u : V, D.adjMatrix R u v = (D.inDegree v : R) := by
   classical
   rw [D.inDegree_eq_card_filter, card_filter, Nat.cast_sum]
   exact sum_congr rfl fun u _ ↦ by rw [adjMatrix_apply]; split_ifs <;> simp
+
 /-- The total sum of all entries of `D.adjMatrix R` equals `D.arcCount`. -/
 theorem sum_adjMatrix [Fintype V] (D : Digraph V) (R : Type*) [AddCommMonoidWithOne R] :
     ∑ u : V, ∑ v : V, D.adjMatrix R u v = (D.arcCount : R) := by
   simpa [card_interedges_univ] using (natCast_card_interedges_eq_sum (R := R) D univ univ).symm
+
 /-- Entry `(u, v)` of `A * Aᵀ` counts common out-neighbors of `u` and `v` (`Set.ncard` form). -/
 theorem adjMatrix_mul_transpose_apply [Fintype V] (D : Digraph V) (R : Type*) [Semiring R]
     (u v : V) :
@@ -179,12 +207,14 @@ theorem adjMatrix_mul_transpose_apply [Fintype V] (D : Digraph V) (R : Type*) [S
   rw [hncard, Matrix.mul_apply, card_filter, Nat.cast_sum]
   exact sum_congr rfl fun w _ ↦ by
     simp only [Matrix.transpose_apply, adjMatrix_apply]; split_ifs <;> simp_all
+
 /-- Entry `(u, v)` of `A * Aᵀ` counts common out-neighbors of `u` and `v` (`Finset.filter` form). -/
 theorem adjMatrix_mul_transpose_apply_eq_card_filter [Fintype V] (D : Digraph V) (R : Type*)
     [Semiring R] [DecidableRel D.Adj] (u v : V) :
     (D.adjMatrix R * (D.adjMatrix R)ᵀ) u v =
       (#(univ.filter fun w : V ↦ D.Adj u w ∧ D.Adj v w) : R) := by
   rw [adjMatrix_mul_transpose_apply, ← Set.ncard_coe_finset]; congr 2; ext w; simp
+
 /-- Entry `(u, v)` of `Aᵀ * A` counts common in-neighbors of `u` and `v` (`Set.ncard` form). -/
 theorem transpose_mul_adjMatrix_apply [Fintype V] (D : Digraph V) (R : Type*) [Semiring R]
     (u v : V) :
@@ -192,6 +222,7 @@ theorem transpose_mul_adjMatrix_apply [Fintype V] (D : Digraph V) (R : Type*) [S
       ((D.inNeighborSet u ∩ D.inNeighborSet v).ncard : R) := by
   simpa [adjMatrix_transpose, Matrix.transpose_transpose] using
     adjMatrix_mul_transpose_apply D.reverse R u v
+
 /-- Entry `(u, v)` of `Aᵀ * A` counts common in-neighbors of `u` and `v` (`Finset.filter` form). -/
 theorem transpose_mul_adjMatrix_apply_eq_card_filter [Fintype V] (D : Digraph V) (R : Type*)
     [Semiring R] [DecidableRel D.Adj] (u v : V) :
@@ -210,51 +241,66 @@ variable {V W : Type*}
 vertex has both outdegree `d` and indegree `d`. -/
 def IsRegularOfDegree [Fintype V] (D : Digraph V) (d : ℕ) : Prop :=
   ∀ v, D.outDegree v = d ∧ D.inDegree v = d
+
 lemma isRegularOfDegree_def [Fintype V] (D : Digraph V) (d : ℕ) :
     D.IsRegularOfDegree d = ∀ v, D.outDegree v = d ∧ D.inDegree v = d := rfl
+
 @[grind =] theorem isRegularOfDegree_iff [Fintype V] {D : Digraph V} {d : ℕ} :
     D.IsRegularOfDegree d ↔ ∀ v, D.outDegree v = d ∧ D.inDegree v = d := .rfl
+
 theorem IsRegularOfDegree.outDegree_eq [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) (v : V) : D.outDegree v = d := (h v).1
+
 theorem IsRegularOfDegree.inDegree_eq [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) (v : V) : D.inDegree v = d := (h v).2
+
 /-- On a nonempty finite vertex type, the regularity degree of a digraph is unique. -/
 theorem IsRegularOfDegree.unique [Fintype V] [Nonempty V] {D : Digraph V} {d₁ d₂ : ℕ}
     (h₁ : D.IsRegularOfDegree d₁) (h₂ : D.IsRegularOfDegree d₂) : d₁ = d₂ :=
   let ⟨v⟩ := ‹Nonempty V›; (h₁.outDegree_eq v).symm.trans (h₂.outDegree_eq v)
+
 /-- On a nonempty finite vertex type, the regularity degree is at most `Fintype.card V`. -/
 theorem IsRegularOfDegree.le_card [Fintype V] [Nonempty V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) : d ≤ Fintype.card V :=
   let ⟨v⟩ := ‹Nonempty V›; h.outDegree_eq v ▸ (outDegree_mono le_top v).trans_eq (outDegree_top v)
+
 @[simp] theorem isRegularOfDegree_reverse_iff [Fintype V] {D : Digraph V} {d : ℕ} :
     D.reverse.IsRegularOfDegree d ↔ D.IsRegularOfDegree d := by
   simp only [isRegularOfDegree_iff, outDegree_reverse, inDegree_reverse, and_comm]
+
 @[simp] theorem isRegularOfDegree_bot_zero [Fintype V] :
     (⊥ : Digraph V).IsRegularOfDegree 0 := fun _ ↦ by simp
+
 @[simp] theorem isRegularOfDegree_top [Fintype V] :
     (⊤ : Digraph V).IsRegularOfDegree (Fintype.card V) := fun _ ↦ by simp
+
 /-- Digraph isomorphisms preserve and reflect `d`-regularity. -/
 theorem Iso.isRegularOfDegree_iff [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {d : ℕ} : D.IsRegularOfDegree d ↔ E.IsRegularOfDegree d := by
   refine ⟨fun h w ↦ ?_, fun h v ↦ ?_⟩
   · obtain ⟨v, rfl⟩ := φ.surjective w; rw [φ.outDegree_eq v, φ.inDegree_eq v]; exact h v
   · rw [← φ.outDegree_eq v, ← φ.inDegree_eq v]; exact h (φ v)
+
 theorem IsRegularOfDegree.sum_adjMatrix_row [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) (R : Type*) [AddCommMonoidWithOne R] (u : V) :
     ∑ v : V, D.adjMatrix R u v = (d : R) := by rw [D.sum_adjMatrix_row R u, h.outDegree_eq u]
+
 theorem IsRegularOfDegree.sum_adjMatrix_col [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) (R : Type*) [AddCommMonoidWithOne R] (v : V) :
     ∑ u : V, D.adjMatrix R u v = (d : R) := by rw [D.sum_adjMatrix_col R v, h.inDegree_eq v]
+
 /-- Left multiplication of a constant vector by `D.adjMatrix R` scales it by `d`. -/
 theorem IsRegularOfDegree.adjMatrix_mulVec_const [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) {R : Type*} [Semiring R] (c : R) :
     D.adjMatrix R *ᵥ const V c = const V ((d : R) * c) := by
   ext u; simp only [Matrix.mulVec, dotProduct, const_apply, ← sum_mul, h.sum_adjMatrix_row R u]
+
 /-- Right multiplication of a constant row vector by `D.adjMatrix R` scales it by `d`. -/
 theorem IsRegularOfDegree.vecMul_const_adjMatrix [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) {R : Type*} [Semiring R] (c : R) :
     const V c ᵥ* D.adjMatrix R = const V (c * (d : R)) := by
   ext v; simp only [Matrix.vecMul, dotProduct, const_apply, ← mul_sum, h.sum_adjMatrix_col R v]
+
 /-- A `d`-regular digraph on `V` has exactly `Fintype.card V * d` directed arcs. -/
 theorem IsRegularOfDegree.arcCount_eq [Fintype V] {D : Digraph V} {d : ℕ}
     (h : D.IsRegularOfDegree d) : D.arcCount = Fintype.card V * d := by
@@ -277,33 +323,40 @@ def IsSpectralExpander [Fintype V] (D : Digraph V) (d : ℕ) (μ : ℝ) : Prop :
     ∀ (x y : V → ℂ), (∑ u : V, x u = 0) → (∑ v : V, y v = 0) →
       ‖∑ u : V, ∑ v : V, D.adjMatrix ℂ u v * x u * y v‖ ≤
         μ * Real.sqrt (∑ u : V, ‖x u‖ ^ 2) * Real.sqrt (∑ v : V, ‖y v‖ ^ 2)
+
 lemma isSpectralExpander_def [Fintype V] (D : Digraph V) (d : ℕ) (μ : ℝ) :
     D.IsSpectralExpander d μ =
       (0 ≤ μ ∧ D.IsRegularOfDegree d ∧
         ∀ (x y : V → ℂ), (∑ u : V, x u = 0) → (∑ v : V, y v = 0) →
           ‖∑ u : V, ∑ v : V, D.adjMatrix ℂ u v * x u * y v‖ ≤
             μ * Real.sqrt (∑ u : V, ‖x u‖ ^ 2) * Real.sqrt (∑ v : V, ‖y v‖ ^ 2)) := rfl
+
 @[grind =] theorem isSpectralExpander_iff [Fintype V] {D : Digraph V} {d : ℕ} {μ : ℝ} :
     D.IsSpectralExpander d μ ↔
       0 ≤ μ ∧ D.IsRegularOfDegree d ∧
         ∀ (x y : V → ℂ), (∑ u : V, x u = 0) → (∑ v : V, y v = 0) →
           ‖∑ u : V, ∑ v : V, D.adjMatrix ℂ u v * x u * y v‖ ≤
             μ * Real.sqrt (∑ u : V, ‖x u‖ ^ 2) * Real.sqrt (∑ v : V, ‖y v‖ ^ 2) := .rfl
+
 theorem IsSpectralExpander.nonneg [Fintype V] {D : Digraph V} {d : ℕ} {μ : ℝ}
     (h : D.IsSpectralExpander d μ) : 0 ≤ μ := h.1
+
 theorem IsSpectralExpander.isRegularOfDegree [Fintype V] {D : Digraph V} {d : ℕ} {μ : ℝ}
     (h : D.IsSpectralExpander d μ) : D.IsRegularOfDegree d := h.2.1
+
 theorem IsSpectralExpander.bilinear_bound [Fintype V] {D : Digraph V} {d : ℕ} {μ : ℝ}
     (h : D.IsSpectralExpander d μ) {x y : V → ℂ} (hx : ∑ u : V, x u = 0)
     (hy : ∑ v : V, y v = 0) :
     ‖∑ u : V, ∑ v : V, D.adjMatrix ℂ u v * x u * y v‖ ≤
       μ * Real.sqrt (∑ u : V, ‖x u‖ ^ 2) * Real.sqrt (∑ v : V, ‖y v‖ ^ 2) := h.2.2 x y hx hy
+
 /-- Monotonicity of `IsSpectralExpander` in the spectral parameter `μ`. -/
 theorem IsSpectralExpander.mono [Fintype V] {D : Digraph V} {d : ℕ} {μ μ' : ℝ}
     (h : D.IsSpectralExpander d μ) (hle : μ ≤ μ') : D.IsSpectralExpander d μ' :=
   ⟨h.nonneg.trans hle, h.isRegularOfDegree, fun _ _ hx hy ↦ (h.bilinear_bound hx hy).trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (Real.sqrt_nonneg _))
       (Real.sqrt_nonneg _))⟩
+
 /-- Arc reversal preserves and reflects spectral expansion. -/
 @[simp] theorem isSpectralExpander_reverse_iff [Fintype V] {D : Digraph V} {d : ℕ} {μ : ℝ} :
     D.reverse.IsSpectralExpander d μ ↔ D.IsSpectralExpander d μ := by
@@ -488,6 +541,7 @@ theorem IsRegularOfDegree.isSpectralExpander_self [Fintype V] {D : Digraph V} {d
 @[simp] theorem isSpectralExpander_bot_zero [Fintype V] :
     (⊥ : Digraph V).IsSpectralExpander 0 0 := by
   simpa using isRegularOfDegree_bot_zero.isSpectralExpander_self
+
 @[simp] theorem isSpectralExpander_top_zero [Fintype V] :
     (⊤ : Digraph V).IsSpectralExpander (Fintype.card V) 0 := by
   refine ⟨le_rfl, isRegularOfDegree_top, fun x y hx _ ↦ ?_⟩
@@ -699,6 +753,7 @@ theorem IsSpectralExpander.abs_card_interedges_sub_le_density [Fintype V] {D : D
   have hy_eq : ∑ v : V, yC v ^ 2 = (#C : ℝ) * (1 - (#C : ℝ) / Fintype.card V) := by
     simpa only [yC, indC, hsum_ind] using hsq_ind C
   rwa [hbil, hx_eq, hy_eq] at hbd
+
 /-- **Directed expander mixing lemma (standard ratio form)**: holds for every finite vertex type `V`
 (including empty `V`). -/
 theorem IsSpectralExpander.abs_card_interedges_sub_div_le_mul_sqrt_card [Fintype V]
@@ -723,6 +778,7 @@ theorem IsSpectralExpander.abs_card_interedges_sub_div_le_mul_sqrt_card [Fintype
             (mul_nonneg hD.nonneg (Real.sqrt_nonneg _))
       _ = μ * Real.sqrt ((#B : ℝ) * (#C : ℝ)) := by
           rw [mul_assoc, ← Real.sqrt_mul (Nat.cast_nonneg _)]
+
 /-- **Directed expander mixing lemma (cleared-denominator form)**: division-free bound holding for
 every finite vertex type `V` (including empty `V`). -/
 theorem IsSpectralExpander.abs_card_mul_interedges_sub_le [Fintype V] {D : Digraph V}
@@ -750,15 +806,20 @@ end ExpanderMixing
 section WitnessesAndDeBruijn
 /-- The directed $2$-cycle on `Fin 2`, with an arc `u → v` if and only if `u ≠ v`. -/
 def directedCycleTwo : Digraph (Fin 2) where Adj u v := u ≠ v
+
 lemma directedCycleTwo_def : directedCycleTwo = ⟨fun u v : Fin 2 ↦ u ≠ v⟩ := rfl
+
 @[simp, grind =] theorem directedCycleTwo_adj (u v : Fin 2) :
     directedCycleTwo.Adj u v ↔ u ≠ v := .rfl
+
 instance instDecidableRelDirectedCycleTwo : DecidableRel directedCycleTwo.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v))
+
 /-- The directed $2$-cycle on `Fin 2` is $1$-regular. -/
 theorem isRegularOfDegree_directedCycleTwo : directedCycleTwo.IsRegularOfDegree 1 := by
   intro v; rw [directedCycleTwo.outDegree_eq_card_filter, directedCycleTwo.inDegree_eq_card_filter]
   simp only [directedCycleTwo_adj]; revert v; decide
+
 /-- The directed $2$-cycle on `Fin 2` is a `(1, μ)`-spectral expander if and only if `1 ≤ μ`. -/
 theorem isSpectralExpander_directedCycleTwo_iff {μ : ℝ} :
     directedCycleTwo.IsSpectralExpander 1 μ ↔ 1 ≤ μ := by
@@ -772,15 +833,19 @@ theorem isSpectralExpander_directedCycleTwo_iff {μ : ℝ} :
   have hnorm : ∑ u : Fin 2, x u ^ 2 = 2 := by simp [x]
   rw [hsum, hnorm, mul_assoc, Real.mul_self_sqrt (by norm_num)] at hbd
   norm_num at hbd; linarith
+
 /-- The directed $2$-cycle on `Fin 2` is a `(1, 1)`-spectral expander. -/
 theorem isSpectralExpander_directedCycleTwo_one : directedCycleTwo.IsSpectralExpander 1 1 :=
   isSpectralExpander_directedCycleTwo_iff.mpr le_rfl
+
 /-- The directed $2$-cycle on `Fin 2` is not a `(1, 0)`-spectral expander. -/
 theorem not_isSpectralExpander_directedCycleTwo_zero : ¬ directedCycleTwo.IsSpectralExpander 1 0 :=
   fun h ↦ by linarith [isSpectralExpander_directedCycleTwo_iff.mp h]
+
 /-- The complete looped digraph `⊤` on `Fin 2` is a `(2, 0)`-spectral expander. -/
 theorem isSpectralExpander_top_fin_two : (⊤ : Digraph (Fin 2)).IsSpectralExpander 2 0 := by
   simpa using isSpectralExpander_top_zero (V := Fin 2)
+
 /-- Nontrivial positive and negative witnesses for `Digraph.IsRegularOfDegree` on `Fin 2`. -/
 theorem exists_fin_two_isRegularOfDegree_and_not_isRegularOfDegree :
     (∃ D : Digraph (Fin 2), D.IsRegularOfDegree 1) ∧
@@ -792,6 +857,7 @@ theorem exists_fin_two_isRegularOfDegree_and_not_isRegularOfDegree :
   have h1 : (⟨fun u v : Fin 2 ↦ u = 0 ∧ v = 1⟩ : Digraph (Fin 2)).outDegree 1 = 0 := by
     classical rw [Digraph.outDegree_eq_card_filter]; decide
   have hd0 := hd.outDegree_eq 0; have hd1 := hd.outDegree_eq 1; omega
+
 /-- Nontrivial positive and negative witnesses for `Digraph.IsSpectralExpander` on `Fin 2`. -/
 theorem exists_fin_two_isSpectralExpander_and_not_isSpectralExpander :
     (∃ D : Digraph (Fin 2), D.IsSpectralExpander 2 0) ∧
@@ -799,20 +865,26 @@ theorem exists_fin_two_isSpectralExpander_and_not_isSpectralExpander :
   ⟨⟨⊤, isSpectralExpander_top_fin_two⟩,
     ⟨directedCycleTwo, isSpectralExpander_directedCycleTwo_one,
       not_isSpectralExpander_directedCycleTwo_zero⟩⟩
+
 /-- The $4$-vertex $2$-regular binary de Bruijn digraph on `Fin 2 × Fin 2`, with an arc
 `(a, b) → (c, d)` if and only if `b = c`. -/
 def deBruijnDigraphTwo : Digraph (Fin 2 × Fin 2) where Adj u v := u.2 = v.1
+
 lemma deBruijnDigraphTwo_def :
     deBruijnDigraphTwo = ⟨fun u v : Fin 2 × Fin 2 ↦ u.2 = v.1⟩ := rfl
+
 @[simp, grind =] theorem deBruijnDigraphTwo_adj (u v : Fin 2 × Fin 2) :
     deBruijnDigraphTwo.Adj u v ↔ u.2 = v.1 := .rfl
+
 instance instDecidableRelDeBruijnDigraphTwo : DecidableRel deBruijnDigraphTwo.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u.2 = v.1))
+
 /-- The binary de Bruijn digraph `deBruijnDigraphTwo` is $2$-regular. -/
 theorem isRegularOfDegree_deBruijnDigraphTwo : deBruijnDigraphTwo.IsRegularOfDegree 2 := by
   intro v
   rw [deBruijnDigraphTwo.outDegree_eq_card_filter, deBruijnDigraphTwo.inDegree_eq_card_filter]
   simp only [deBruijnDigraphTwo_adj]; revert v; decide
+
 /-- Every ordered pair of vertices in `deBruijnDigraphTwo` is joined by a directed walk of
 length $2$ (strong connectivity of diameter $2$). -/
 theorem exists_walk_two_deBruijnDigraphTwo (u v : Fin 2 × Fin 2) :
@@ -835,6 +907,7 @@ theorem adjMatrix_sq_deBruijnDigraphTwo (R : Type*) [Semiring R] :
       · have h2 : w.2 ≠ v.1 := fun h2 ↦ hne (Prod.ext h1.symm h2); simp [h1, h2]
       · simp [h1]
   simp_rw [heq]; simp
+
 /-- The adjacency matrix of `deBruijnDigraphTwo` is not normal: `A * Aᵀ ≠ Aᵀ * A` over `ℝ`. -/
 theorem adjMatrix_mul_transpose_ne_transpose_mul_deBruijnDigraphTwo :
     deBruijnDigraphTwo.adjMatrix ℝ * (deBruijnDigraphTwo.adjMatrix ℝ)ᵀ ≠
@@ -848,6 +921,7 @@ theorem adjMatrix_mul_transpose_ne_transpose_mul_deBruijnDigraphTwo :
   have hin : #(univ.filter fun w : Fin 2 × Fin 2 ↦
       deBruijnDigraphTwo.Adj w (0, 0) ∧ deBruijnDigraphTwo.Adj w (1, 0)) = 0 := by decide
   rw [hout, hin] at hpt; norm_num at hpt
+
 /-- Every complex eigenvalue of `deBruijnDigraphTwo.adjMatrix ℂ` is either `2` or `0`. -/
 theorem eq_two_or_eq_zero_of_mulVec_deBruijnDigraphTwo {μ : ℂ} {v : (Fin 2 × Fin 2) → ℂ}
     (hv : v ≠ 0) (heig : deBruijnDigraphTwo.adjMatrix ℂ *ᵥ v = μ • v) : μ = 2 ∨ μ = 0 := by
@@ -870,6 +944,7 @@ theorem eq_two_or_eq_zero_of_mulVec_deBruijnDigraphTwo {μ : ℂ} {v : (Fin 2 ×
   rcases mul_eq_zero.mp ((mul_eq_zero.mp hpoly).resolve_right hu₀) with h0 | h2
   · exact Or.inr (sq_eq_zero_iff.mp h0)
   · exact Or.inl (sub_eq_zero.mp h2)
+
 /-- The `2`-eigenspace of `deBruijnDigraphTwo.adjMatrix ℂ` consists precisely of constant
 vectors. -/
 theorem mulVec_eq_two_smul_iff_const_deBruijnDigraphTwo (v : (Fin 2 × Fin 2) → ℂ) :
@@ -888,6 +963,7 @@ theorem mulVec_eq_two_smul_iff_const_deBruijnDigraphTwo (v : (Fin 2 × Fin 2) �
     simp only [const_apply]; linear_combination -hpt / 4
   · rintro ⟨c, rfl⟩
     rw [isRegularOfDegree_deBruijnDigraphTwo.adjMatrix_mulVec_const]; ext u; simp
+
 private lemma card_interedges_deBruijn_witness :
     let B : Finset (Fin 2 × Fin 2) := {(0, 0), (1, 0)}
     let C : Finset (Fin 2 × Fin 2) := {(0, 0), (0, 1)}
@@ -901,6 +977,7 @@ private lemma card_interedges_deBruijn_witness :
     simp only [mem_product, deBruijnDigraphTwo_adj, B, C, mem_insert, mem_singleton]
     fin_cases i₁ <;> fin_cases j₁ <;> fin_cases i₂ <;> fin_cases j₂ <;> decide
   exact ⟨by rw [heq, card_product, hB, hC], hB, hC⟩
+
 /-- Exact spectral-expansion threshold for `deBruijnDigraphTwo`: despite every non-trivial complex
 eigenvalue being `0`, `deBruijnDigraphTwo` is a `(2, μ)`-spectral expander if and only if `2 ≤ μ`.
 -/
@@ -918,10 +995,12 @@ theorem isSpectralExpander_deBruijnDigraphTwo_iff {μ : ℝ} :
     μ * Real.sqrt ((#B : ℝ) * (1 - (#B : ℝ) / Fintype.card (Fin 2 × Fin 2))) *
       Real.sqrt ((#C : ℝ) * (1 - (#C : ℝ) / Fintype.card (Fin 2 × Fin 2))) at hmix
   rw [hE, hB, hC, hV] at hmix; norm_num at hmix; exact hmix
+
 /-- `deBruijnDigraphTwo` is not a `(2, 0)`-spectral expander. -/
 theorem not_isSpectralExpander_deBruijnDigraphTwo_zero :
     ¬ deBruijnDigraphTwo.IsSpectralExpander 2 0 :=
   fun h ↦ by linarith [isSpectralExpander_deBruijnDigraphTwo_iff.mp h]
+
 /-- Counterexample to the eigenvalue-only formulation of directed expander mixing:
 `deBruijnDigraphTwo` is a strongly connected $2$-regular digraph on $4$ vertices whose complex
 adjacency matrix has simple eigenvalue `2` (constant eigenspace) and all other complex eigenvalues

@@ -1375,7 +1375,7 @@ theorem complete_irm (Φ : PCNF) (hΦ : Φ ∈ FalsePCNF) :
   refine ⟨out', checkIRMDerivB_eq_true_iff.2 ⟨hwf, by simp [out'], hout.append_step hstepLast,
     by simp [out']⟩⟩
 
-/-! ### Cook–Reckhow proof system `irm` and naturalness -/
+/-! ### Cook–Reckhow proof system `irm` -/
 
 /-- Beyersdorff–Chew–Janota Instantiation Resolution with Merging (`IRM`) as a Cook–Reckhow QBF
 refutation system. -/

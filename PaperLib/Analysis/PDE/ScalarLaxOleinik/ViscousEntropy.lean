@@ -49,14 +49,21 @@ open MeasureTheory Filter Set Topology
 open scoped ENNReal ContDiff
 
 private lemma one_le_two_enat : (1 : WithTop ℕ∞) ≤ 2 := by norm_num
+
 private lemma two_le_infty_enat : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_le_infty_enat : (1 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_ne_zero_enat : (1 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma two_ne_zero_enat : (2 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma infty_ne_zero_enat : (∞ : WithTop ℕ∞) ≠ 0 := by simp
 
 private def smoothAbs (α s : ℝ) : ℝ := Real.sqrt (s ^ 2 + α ^ 2) - α
+
 private def smoothAbsDeriv (α s : ℝ) : ℝ := s / Real.sqrt (s ^ 2 + α ^ 2)
+
 private def smoothAbsDeriv2 (α s : ℝ) : ℝ := α ^ 2 / (Real.sqrt (s ^ 2 + α ^ 2)) ^ 3
 
 private lemma sqrt_sq_add_sq_pos {α : ℝ} (hα : 0 < α) (s : ℝ) :

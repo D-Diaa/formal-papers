@@ -372,17 +372,24 @@ variable {n T : ℕ} {μ : Measure (Fin n → ℝ)} {Ω : Type*} [MeasurableSpac
   {Ξ : Type*} [MeasurableSpace Ξ] {ξ : Ω → Ξ} {X : Fin T → Ω → Fin n → ℝ} {σ : Fin T → Ω → ℝ}
 
 lemma IsOnlineAlgorithm.isProb (h : IsOnlineAlgorithm μ P ξ X σ) : IsProbabilityMeasure P := h.1
+
 lemma IsOnlineAlgorithm.measurable_aux (h : IsOnlineAlgorithm μ P ξ X σ) : Measurable ξ := h.2.1
+
 lemma IsOnlineAlgorithm.measurable_arrival (h : IsOnlineAlgorithm μ P ξ X σ) (t : Fin T) :
     Measurable (X t) := h.2.2.1 t
+
 lemma IsOnlineAlgorithm.measurable_arrivals (h : IsOnlineAlgorithm μ P ξ X σ) :
     Measurable (fun ω t ↦ X t ω) := Measurable.of_eval h.measurable_arrival
+
 lemma IsOnlineAlgorithm.map_arrivals (h : IsOnlineAlgorithm μ P ξ X σ) :
     Measure.map (fun ω t ↦ X t ω) P = Measure.pi (fun _ : Fin T ↦ μ) := h.2.2.2.1
+
 lemma IsOnlineAlgorithm.indepFun_aux (h : IsOnlineAlgorithm μ P ξ X σ) :
     ProbabilityTheory.IndepFun ξ (fun ω t ↦ X t ω) P := h.2.2.2.2.1
+
 lemma IsOnlineAlgorithm.isSignVector (h : IsOnlineAlgorithm μ P ξ X σ) (ω : Ω) :
     IsSignVector (fun t ↦ σ t ω) := h.2.2.2.2.2.1 ω
+
 lemma IsOnlineAlgorithm.measurable_sign_onlineFiltration (h : IsOnlineAlgorithm μ P ξ X σ)
     (t : Fin T) : Measurable[onlineFiltration ξ X (t.1 + 1)] (σ t) := h.2.2.2.2.2.2 t
 
@@ -884,6 +891,7 @@ end DiscrepancyFunctionals
 section Benchmark
 
 private def diagVecPos : Fin 2 → ℝ := fun _ ↦ 1
+
 private def diagVecNeg : Fin 2 → ℝ := ![1, -1]
 
 private lemma norm_diagVecPos : ‖diagVecPos‖ = 1 :=

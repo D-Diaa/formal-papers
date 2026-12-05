@@ -52,16 +52,19 @@ lemma pluckerWeight_def {r₁ r₂ s : ℕ} (α : Fin r₁ → ℤ) (β : Fin r�
 /-- The Plücker weight of zero weight functions is zero. -/
 @[simp] lemma pluckerWeight_zero {r₁ r₂ s : ℕ} (I : PluckerIdx (r₁ * r₂) s) :
     pluckerWeight (0 : Fin r₁ → ℤ) (0 : Fin r₂ → ℤ) I = 0 := by simp [pluckerWeight]
+
 /-- Additivity of `pluckerWeight` in the weight functions. -/
 lemma pluckerWeight_add {r₁ r₂ s : ℕ} (α₁ α₂ : Fin r₁ → ℤ) (β₁ β₂ : Fin r₂ → ℤ)
     (I : PluckerIdx (r₁ * r₂) s) :
     pluckerWeight (α₁ + α₂) (β₁ + β₂) I = pluckerWeight α₁ β₁ I + pluckerWeight α₂ β₂ I := by
   simp only [pluckerWeight, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- A matrix `M` is weight-upper-triangular for `w` if `M p q ≠ 0` implies `w q ≤ w p`. -/
 def isWeightUpperTriangular {R : Type*} [Zero R] {r : ℕ} (w : Fin r → ℤ)
     (M : Matrix (Fin r) (Fin r) R) : Prop :=
   ∀ p q, M p q ≠ 0 → w q ≤ w p
+
 /-- Characterization of `isWeightUpperTriangular`. -/
 lemma isWeightUpperTriangular_iff {R : Type*} [Zero R] {r : ℕ} (w : Fin r → ℤ)
     (M : Matrix (Fin r) (Fin r) R) :
@@ -89,13 +92,16 @@ def weightDiagPart {R : Type*} [Zero R] {r : ℕ} (w : Fin r → ℤ)
 @[simp] lemma weightDiagPart_apply {R : Type*} [Zero R] {r : ℕ} (w : Fin r → ℤ)
     (M : Matrix (Fin r) (Fin r) R) (p q : Fin r) :
     weightDiagPart w M p q = if w p = w q then M p q else 0 := rfl
+
 /-- The weight-diagonal part of the identity matrix is the identity matrix. -/
 @[simp] lemma weightDiagPart_one {R : Type*} [Zero R] [One R] {r : ℕ} (w : Fin r → ℤ) :
     weightDiagPart w (1 : Matrix (Fin r) (Fin r) R) = 1 := by
   ext p q; simp only [weightDiagPart_apply, Matrix.one_apply]; by_cases hpq : p = q <;> simp [hpq]
+
 /-- Block-constant weight vector on `Fin r` obtained from `α : Fin a → ℤ` via `blockEquiv`. -/
 def blockWeight {a r : ℕ} {n : Fin a → ℕ} (hn : ∑ i, n i = r) (α : Fin a → ℤ) : Fin r → ℤ :=
   fun p ↦ α ((blockEquiv n hn).symm p).1
+
 /-- Pointwise evaluation of `blockWeight`. -/
 lemma blockWeight_apply {a r : ℕ} {n : Fin a → ℕ} (hn : ∑ i, n i = r)
     (α : Fin a → ℤ) (p : Fin r) : blockWeight hn α p = α ((blockEquiv n hn).symm p).1 := rfl

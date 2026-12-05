@@ -155,16 +155,19 @@ def discountedCostBellmanOp (W : BeliefValueFun S) : BeliefValueFun S :=
       refine (abs_add_le _ _).trans ?_; rw [abs_mul]
       exact add_le_add (beliefValueFun_abs_apply_le_norm f b)
         (mul_le_mul_of_nonneg_left hfut (abs_nonneg γ))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.discountedCostBellmanOp`. -/
 lemma discountedCostBellmanOp_def (W : BeliefValueFun S) :
     (discountedCostBellmanOp T O γ π f W : PMF S → ℝ) = fun b ↦ f b + γ * ∑ a : A,
       (π b a).toReal * ∑ y : Y, (pomdpObsMarginal O b a y).toReal *
         W (pomdpPosteriorBelief T O b a y) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.discountedCostBellmanOp`. -/
 @[simp, grind =]
 lemma discountedCostBellmanOp_apply (W : BeliefValueFun S) (b : PMF S) :
     discountedCostBellmanOp T O γ π f W b = f b + γ * ∑ a : A, (π b a).toReal *
       ∑ y : Y, (pomdpObsMarginal O b a y).toReal * W (pomdpPosteriorBelief T O b a y) := by rfl
+
 /-- Constant-shift equivariance
 $T_{f, \pi}(W + c\,\mathbf{1}) = T_{f, \pi} W + \gamma c\,\mathbf{1}$. -/
 theorem discountedCostBellmanOp_add_const (W : BeliefValueFun S) (c : ℝ) :
@@ -186,12 +189,14 @@ end BellmanOp
 theorem discountedCostBellmanOp_mono {γ : ℝ} (hγ₀ : 0 ≤ γ) (π : PMF S → PMF A)
     (f : BeliefValueFun S) : Monotone (discountedCostBellmanOp T O γ π f) := fun _ _ hVW b ↦ by
   rw [discountedCostBellmanOp_apply, discountedCostBellmanOp_apply]; gcongr with a _ y; exact hVW _
+
 /-- Supremum-norm Lipschitz bound $\|T_{f, \pi} V - T_{f, \pi} W\| \le \gamma \|V - W\|$. -/
 theorem norm_discountedCostBellmanOp_sub_le {γ : ℝ} (hγ₀ : 0 ≤ γ) (π : PMF S → PMF A)
     (f V W : BeliefValueFun S) :
     ‖discountedCostBellmanOp T O γ π f V - discountedCostBellmanOp T O γ π f W‖ ≤ γ * ‖V - W‖ :=
   norm_beliefOp_sub_le_of_mono_add_const hγ₀ (discountedCostBellmanOp_mono T O hγ₀ π f)
     (discountedCostBellmanOp_add_const T O γ π f) V W
+
 /-- For $\gamma \in [0, 1)$, `discountedCostBellmanOp` is a $\gamma$-contraction. -/
 theorem contractingWith_discountedCostBellmanOp {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
     (π : PMF S → PMF A) (f : BeliefValueFun S) :
@@ -209,16 +214,19 @@ for $\gamma \in [0, 1)$. -/
 def discountedCostOp (f : BeliefValueFun S) : BeliefValueFun S :=
   (contractingWith_discountedCostBellmanOp T O hγ₀ hγ₁ π f).fixedPoint
     (discountedCostBellmanOp T O γ π f)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.discountedCostOp`. -/
 lemma discountedCostOp_def (f : BeliefValueFun S) : discountedCostOp T O γ hγ₀ hγ₁ π f =
     (contractingWith_discountedCostBellmanOp T O hγ₀ hγ₁ π f).fixedPoint
       (discountedCostBellmanOp T O γ π f) := by rfl
+
 /-- Fixed-point equation $T_{f, \pi} C_f(\pi, \cdot) = C_f(\pi, \cdot)$. -/
 @[simp, grind =]
 theorem discountedCostOp_eq (f : BeliefValueFun S) :
     discountedCostBellmanOp T O γ π f (discountedCostOp T O γ hγ₀ hγ₁ π f) =
       discountedCostOp T O γ hγ₀ hγ₁ π f :=
   (contractingWith_discountedCostBellmanOp T O hγ₀ hγ₁ π f).fixedPoint_isFixedPt
+
 /-- Pointwise fixed-point expansion of `discountedCostOp` at belief `b`. -/
 theorem discountedCostOp_apply_eq (f : BeliefValueFun S) (b : PMF S) :
     discountedCostOp T O γ hγ₀ hγ₁ π f b = f b + γ * ∑ a : A, (π b a).toReal *
@@ -226,10 +234,12 @@ theorem discountedCostOp_apply_eq (f : BeliefValueFun S) (b : PMF S) :
         discountedCostOp T O γ hγ₀ hγ₁ π f (pomdpPosteriorBelief T O b a y) := by
   conv_lhs => rw [← discountedCostOp_eq T O γ hγ₀ hγ₁ π f]
   rfl
+
 /-- Uniqueness of `discountedCostOp` among fixed points of `discountedCostBellmanOp`. -/
 theorem discountedCostOp_unique (f : BeliefValueFun S) {W : BeliefValueFun S}
     (hW : discountedCostBellmanOp T O γ π f W = W) : W = discountedCostOp T O γ hγ₀ hγ₁ π f :=
   (contractingWith_discountedCostBellmanOp T O hγ₀ hγ₁ π f).fixedPoint_unique hW
+
 /-- Monotonicity of `discountedCostOp`: $f_1 \le f_2 \implies C_{f_1} \le C_{f_2}$. -/
 theorem discountedCostOp_mono : Monotone (discountedCostOp T O γ hγ₀ hγ₁ π) := fun f₁ f₂ hf ↦
   fixedPoint_beliefOp_le_of_op_le (discountedCostBellmanOp_mono T O hγ₀ π f₁)
@@ -238,16 +248,19 @@ theorem discountedCostOp_mono : Monotone (discountedCostOp T O γ hγ₀ hγ₁ 
         discountedCostBellmanOp T O γ π f₁ (discountedCostOp T O γ hγ₀ hγ₁ π f₂) b ≤
           discountedCostBellmanOp T O γ π f₂ (discountedCostOp T O γ hγ₀ hγ₁ π f₂) b)).trans_eq
         (DFunLike.congr_fun (discountedCostOp_eq T O γ hγ₀ hγ₁ π f₂) b)
+
 /-- Cumulative discounted cost of the zero function is zero. -/
 @[simp]
 theorem discountedCostOp_zero : discountedCostOp T O γ hγ₀ hγ₁ π 0 = 0 := by
   symm; refine discountedCostOp_unique T O γ hγ₀ hγ₁ π 0 ?_; ext b; simp
+
 /-- Nonnegativity of `discountedCostOp`: $0 \le f \implies 0 \le C_f(\pi, b)$. -/
 theorem discountedCostOp_nonneg {f : BeliefValueFun S} (hf : ∀ b, 0 ≤ f b) (b : PMF S) :
     0 ≤ discountedCostOp T O γ hγ₀ hγ₁ π f b := by
   have h := discountedCostOp_mono T O γ hγ₀ hγ₁ π
     (fun b' ↦ by rw [WeightedSupFun.coe_zero]; exact hf b' : (0 : BeliefValueFun S) ≤ f) b
   rwa [discountedCostOp_zero, WeightedSupFun.coe_zero] at h
+
 /-- Additivity of `discountedCostOp`: $C_{f_1 + f_2} = C_{f_1} + C_{f_2}$. -/
 theorem discountedCostOp_add (f₁ f₂ : BeliefValueFun S) :
     discountedCostOp T O γ hγ₀ hγ₁ π (f₁ + f₂) =
@@ -258,6 +271,7 @@ theorem discountedCostOp_add (f₁ f₂ : BeliefValueFun S) :
     discountedCostOp_apply_eq T O γ hγ₀ hγ₁ π f₂ b]
   simp_rw [WeightedSupFun.coe_add, mul_add, Finset.sum_add_distrib]
   simp_rw [mul_add, Finset.sum_add_distrib]; ring
+
 /-- Scalar homogeneity of `discountedCostOp`: $C_{c \cdot f} = c \cdot C_f$. -/
 theorem discountedCostOp_smul (c : ℝ) (f : BeliefValueFun S) :
     discountedCostOp T O γ hγ₀ hγ₁ π (c • f) = c • discountedCostOp T O γ hγ₀ hγ₁ π f := by
@@ -266,6 +280,7 @@ theorem discountedCostOp_smul (c : ℝ) (f : BeliefValueFun S) :
   conv_rhs => rw [discountedCostOp_apply_eq T O γ hγ₀ hγ₁ π f b]
   simp_rw [WeightedSupFun.coe_smul, mul_add, Finset.mul_sum]
   congr 1; refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_; ring
+
 /-- Pointwise evaluation on a constant cost: $C_{c\,\mathbf{1}}(\pi, b) = c / (1 - \gamma)$. -/
 theorem discountedCostOp_const (c : ℝ) (b : PMF S) :
     discountedCostOp T O γ hγ₀ hγ₁ π (pomdpConstFun S c) b = c / (1 - γ) := by
@@ -277,6 +292,7 @@ theorem discountedCostOp_const (c : ℝ) (b : PMF S) :
     rw [← Finset.sum_mul, PMF.sum_toReal_eq_one, one_mul]
     have h1γ : 1 - γ ≠ 0 := sub_ne_zero.mpr hγ₁.ne'; field_simp; ring
   rw [← heq, pomdpConstFun_apply]
+
 /-- Stationary point-mass reduction $C_f(\pi, \delta_s) = f(\delta_s) / (1 - \gamma)$. -/
 theorem discountedCostOp_stationary_pure (f : BeliefValueFun S) (s : S) :
     discountedCostOp (fun s' _ ↦ PMF.pure s') O γ hγ₀ hγ₁ π f (PMF.pure s) =
@@ -399,15 +415,18 @@ def pomdpOneStepRegret : BeliefValueFun S :=
         (Finset.single_le_sum (f := fun s' : S ↦ ∑ a' : A, |optValue T r hγ₀ hγ₁ s' -
           bellmanActionVal T r γ (optValue T r hγ₀ hγ₁) s' a'|)
           (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ s))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.pomdpOneStepRegret`. -/
 lemma pomdpOneStepRegret_def : (pomdpOneStepRegret T r γ hγ₀ hγ₁ π : PMF S → ℝ) =
     fun b ↦ ∑ a : A, (π b a).toReal * ∑ s : S, (b s).toReal *
       (optValue T r hγ₀ hγ₁ s - bellmanActionVal T r γ (optValue T r hγ₀ hγ₁) s a) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.pomdpOneStepRegret`. -/
 @[simp, grind =]
 lemma pomdpOneStepRegret_apply (b : PMF S) : pomdpOneStepRegret T r γ hγ₀ hγ₁ π b =
     ∑ a : A, (π b a).toReal * ∑ s : S, (b s).toReal *
       (optValue T r hγ₀ hγ₁ s - bellmanActionVal T r γ (optValue T r hγ₀ hγ₁) s a) := by rfl
+
 /-- Nonnegativity of `pomdpOneStepRegret`: $0 \le \Delta(\pi, b)$. -/
 theorem pomdpOneStepRegret_nonneg (b : PMF S) : 0 ≤ pomdpOneStepRegret T r γ hγ₀ hγ₁ π b := by
   rw [pomdpOneStepRegret_apply]
@@ -415,6 +434,7 @@ theorem pomdpOneStepRegret_nonneg (b : PMF S) : 0 ≤ pomdpOneStepRegret T r γ 
     Finset.sum_nonneg fun s _ ↦ mul_nonneg ENNReal.toReal_nonneg <| sub_nonneg.mpr ?_
   exact (bellmanActionVal_le_optBellmanOp T r γ (optValue T r hγ₀ hγ₁) s a).trans_eq
     (congr_fun (optBellmanOp_optValue T r hγ₀ hγ₁) s)
+
 /-- One-step Bellman regret recursion:
 $\mathcal{R}(\pi, b) = \Delta(\pi, b) + \gamma \sum_a \pi(a \mid b) \sum_y p_b(y \mid a)
 \mathcal{R}(\pi, b'_{ay})$. -/
@@ -457,6 +477,7 @@ theorem pomdpRegret_recursion [Fintype Y] (O : S → A → PMF Y) (b : PMF S) :
   rw [pomdpRegret_def, hv_avg, ← hVπ_fix, ← Finset.sum_sub_distrib, pomdpOneStepRegret_apply]
   simp_rw [← mul_sub, hterm, mul_add]; rw [Finset.sum_add_distrib]
   congr 1; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a _ ↦ by ring
+
 /-- Policy regret equals the cumulative discounted cost of `pomdpOneStepRegret`:
 $\mathcal{R}(\pi, b) = C_{\Delta(\pi, \cdot)}(\pi, b)$. -/
 theorem pomdpRegret_eq_discountedCostOp [Fintype Y] (O : S → A → PMF Y) (b : PMF S) :
@@ -514,19 +535,23 @@ variable {S Y A : Type*} [Fintype S]
 $D_{\mathrm{KL}}(p \Vert q) = \sum_{s \in S} p(s) \log(p(s) / q(s))$. -/
 def pmfRelEntropyReal (p q : PMF S) : ℝ :=
   ∑ s : S, (p s).toReal * Real.log ((p s).toReal / (q s).toReal)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.pmfRelEntropyReal`. -/
 lemma pmfRelEntropyReal_def (p q : PMF S) :
     pmfRelEntropyReal p q = ∑ s : S, (p s).toReal * Real.log ((p s).toReal / (q s).toReal) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.pmfRelEntropyReal`. -/
 @[simp, grind =]
 lemma pmfRelEntropyReal_apply (p q : PMF S) :
     pmfRelEntropyReal p q = ∑ s : S, (p s).toReal * Real.log ((p s).toReal / (q s).toReal) := by rfl
+
 /-- Relative entropy of a distribution with respect to itself vanishes. -/
 theorem pmfRelEntropyReal_self (p : PMF S) : pmfRelEntropyReal p p = 0 := by
   rw [pmfRelEntropyReal_apply]; refine Finset.sum_eq_zero fun s _ ↦ ?_
   rcases eq_or_ne (p s) 0 with hs | hs
   · simp [hs]
   · rw [div_self (ENNReal.toReal_pos hs (p.apply_ne_top s)).ne', Real.log_one, mul_zero]
+
 /-- **Gibbs' inequality**: when `p.support ⊆ q.support`, `0 ≤ pmfRelEntropyReal p q`. -/
 theorem pmfRelEntropyReal_nonneg {p q : PMF S} (hsupp : p.support ⊆ q.support) :
     0 ≤ pmfRelEntropyReal p q := by
@@ -550,6 +575,7 @@ theorem pmfRelEntropyReal_nonneg {p q : PMF S} (hsupp : p.support ⊆ q.support)
         rw [Finset.sum_sub_distrib, PMF.sum_toReal_eq_one, PMF.sum_toReal_eq_one, sub_self]
     _ ≤ ∑ s : S, (p s).toReal * Real.log ((p s).toReal / (q s).toReal) :=
         Finset.sum_le_sum fun s _ ↦ hterm s
+
 /-- Support preservation of Bayes posterior updates relative to the predicted prior belief. -/
 lemma support_pomdpPosteriorBelief_subset_pomdpPredBelief (T : S → A → PMF S) (O : S → A → PMF Y)
     (b : PMF S) (a : A) (y : Y) :
@@ -565,6 +591,7 @@ lemma support_pomdpPosteriorBelief_subset_pomdpPredBelief (T : S → A → PMF S
     rw [hpred, nonpos_iff_eq_zero] at hle
     calc b s * O s a y * T s a s' = (b s * T s a s') * O s a y := by ring
       _ = 0 := by rw [hle, zero_mul]
+
 /-- **Bregman / KL conditional mutual information identity**:
 $\sum_y p_b(y \mid a) D_{\mathrm{KL}}(b'_{ay} \Vert \hat{b}_a)
 = H(\hat{b}_a) - \sum_y p_b(y \mid a) H(b'_{ay})$. -/
@@ -616,17 +643,20 @@ def discountedInfoGain (b : PMF S) : ℝ :=
   (1 - γ) * pmfShannonEntropyReal b + γ * ∑ a : A, (π b a).toReal *
     ∑ y : Y, (pomdpObsMarginal O b a y).toReal *
       pmfRelEntropyReal (pomdpPosteriorBelief T O b a y) (pomdpPredBelief T b a)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.discountedInfoGain`. -/
 lemma discountedInfoGain_def : discountedInfoGain T O γ π = fun b ↦
     (1 - γ) * pmfShannonEntropyReal b + γ * ∑ a : A, (π b a).toReal *
       ∑ y : Y, (pomdpObsMarginal O b a y).toReal *
         pmfRelEntropyReal (pomdpPosteriorBelief T O b a y) (pomdpPredBelief T b a) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.discountedInfoGain`. -/
 @[simp, grind =]
 lemma discountedInfoGain_apply (b : PMF S) : discountedInfoGain T O γ π b =
     (1 - γ) * pmfShannonEntropyReal b + γ * ∑ a : A, (π b a).toReal *
       ∑ y : Y, (pomdpObsMarginal O b a y).toReal *
         pmfRelEntropyReal (pomdpPosteriorBelief T O b a y) (pomdpPredBelief T b a) := by rfl
+
 /-- Prior-drift plus entropy-telescoping decomposition of `discountedInfoGain`. -/
 theorem discountedInfoGain_eq_sub (b : PMF S) : discountedInfoGain T O γ π b =
     γ * ∑ a : A, (π b a).toReal * (pmfShannonEntropyReal (pomdpPredBelief T b a) -
@@ -636,6 +666,7 @@ theorem discountedInfoGain_eq_sub (b : PMF S) : discountedInfoGain T O γ π b =
   rw [discountedInfoGain_apply]
   simp_rw [sum_pomdpObsMarginal_mul_pmfRelEntropyReal, mul_sub, Finset.sum_sub_distrib,
     ← Finset.sum_mul, PMF.sum_toReal_eq_one, one_mul]; ring
+
 /-- One-step discounted entropy difference
 $g_\pi(b) = H(b) - \gamma \sum_a \pi(a \mid b) \sum_y p_b(y \mid a) H(b'_{ay})$
 in `BeliefValueFun S`. -/
@@ -653,11 +684,13 @@ def entropyDiffFun : BeliefValueFun S :=
       exact add_le_add (hH b) (mul_le_mul_of_nonneg_left
         (abs_sum_pmf_toReal_mul_le (π b) fun a ↦
           abs_sum_pmf_toReal_mul_le (pomdpObsMarginal O b a) fun y ↦ hH _) (abs_nonneg γ))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.entropyDiffFun`. -/
 lemma entropyDiffFun_def : (entropyDiffFun T O γ π : PMF S → ℝ) = fun b ↦
     pmfShannonEntropyReal b - γ * ∑ a : A, (π b a).toReal *
       ∑ y : Y, (pomdpObsMarginal O b a y).toReal *
         pmfShannonEntropyReal (pomdpPosteriorBelief T O b a y) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.entropyDiffFun`. -/
 @[simp, grind =]
 lemma entropyDiffFun_apply (b : PMF S) : entropyDiffFun T O γ π b =
@@ -679,12 +712,14 @@ theorem discountedInfoGain_nonneg {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ �
     (b : PMF S) : 0 ≤ discountedInfoGain T O γ π b :=
   add_nonneg (mul_nonneg (sub_nonneg.mpr hγ₁) (pmfShannonEntropyReal_nonneg b))
     (mul_nonneg hγ₀ (sum_pomdp_kl_nonneg T O π b))
+
 /-- Strict positivity of `discountedInfoGain` whenever $\gamma \in [0, 1)$ and $H(b) > 0$. -/
 theorem discountedInfoGain_pos_of_entropy_pos {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
     (π : PMF S → PMF A) {b : PMF S} (hb : 0 < pmfShannonEntropyReal b) :
     0 < discountedInfoGain T O γ π b :=
   add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr hγ₁) hb)
     (mul_nonneg hγ₀ (sum_pomdp_kl_nonneg T O π b))
+
 /-- **Entropy telescoping identity**: cumulative discounted entropy difference equals initial
 Shannon entropy $C_{g_\pi}(\pi, b) = H(b)$. -/
 theorem discountedCostOp_entropyDiffFun_eq (γ : ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
@@ -731,40 +766,49 @@ def pomdpInfoRatio (b : PMF S) : ℝ :=
   else if α = 1 then pomdpOneStepRegret T r γ hγ₀ hγ₁ π b
   else (pomdpOneStepRegret T r γ hγ₀ hγ₁ π b) ^ (1 / α) /
     (discountedInfoGain T O γ π b) ^ (1 / α - 1)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.pomdpInfoRatio`. -/
 lemma pomdpInfoRatio_def : pomdpInfoRatio T O r γ hγ₀ hγ₁ α π = fun b ↦
     if α = 0 then pomdpOneStepRegret T r γ hγ₀ hγ₁ π b / discountedInfoGain T O γ π b
     else if α = 1 then pomdpOneStepRegret T r γ hγ₀ hγ₁ π b
     else (pomdpOneStepRegret T r γ hγ₀ hγ₁ π b) ^ (1 / α) /
       (discountedInfoGain T O γ π b) ^ (1 / α - 1) := by rfl
+
 /-- Nonnegativity of `pomdpInfoRatio`: $0 \le \Psi_\alpha(\pi, b)$. -/
 theorem pomdpInfoRatio_nonneg (b : PMF S) : 0 ≤ pomdpInfoRatio T O r γ hγ₀ hγ₁ α π b := by
   have hΔ := pomdpOneStepRegret_nonneg T r γ hγ₀ hγ₁ π b
   have hΘ := discountedInfoGain_nonneg T O hγ₀ hγ₁.le π b
   dsimp only [pomdpInfoRatio]; split_ifs
   exacts [div_nonneg hΔ hΘ, hΔ, div_nonneg (Real.rpow_nonneg hΔ _) (Real.rpow_nonneg hΘ _)]
+
 /-- Policy supremum of the generalized $\alpha$-information ratio:
 $\Psi_\alpha(\pi) = \sup_{b \in \Delta_S} \Psi_\alpha(\pi, b)$. -/
 def pomdpSupInfoRatio : ℝ := ⨆ b : PMF S, pomdpInfoRatio T O r γ hγ₀ hγ₁ α π b
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.pomdpSupInfoRatio`. -/
 lemma pomdpSupInfoRatio_def :
     pomdpSupInfoRatio T O r γ hγ₀ hγ₁ α π =
       ⨆ b : PMF S, pomdpInfoRatio T O r γ hγ₀ hγ₁ α π b := by rfl
+
 /-- Nonnegativity of `pomdpSupInfoRatio`: $0 \le \Psi_\alpha(\pi)$. -/
 theorem pomdpSupInfoRatio_nonneg : 0 ≤ pomdpSupInfoRatio T O r γ hγ₀ hγ₁ α π :=
   Real.iSup_nonneg fun b ↦ pomdpInfoRatio_nonneg T O r γ hγ₀ hγ₁ α π b
+
 /-- Pointwise upper bound `pomdpInfoRatio ... b ≤ pomdpSupInfoRatio ...` under boundedness. -/
 theorem pomdpInfoRatio_le_pomdpSupInfoRatio
     (hbdd : BddAbove (Set.range (pomdpInfoRatio T O r γ hγ₀ hγ₁ α π))) (b : PMF S) :
     pomdpInfoRatio T O r γ hγ₀ hγ₁ α π b ≤ pomdpSupInfoRatio T O r γ hγ₀ hγ₁ α π :=
   le_ciSup hbdd b
+
 /-- Monotone rescaled $\alpha$-IDS objective
 $\Phi_\alpha(\pi, b) = \Delta(\pi, b)^{1/(1 - \alpha)} / \Theta(\pi, b)$. -/
 def pomdpIDSObj (b : PMF S) : ℝ :=
   (pomdpOneStepRegret T r γ hγ₀ hγ₁ π b) ^ (1 / (1 - α)) / discountedInfoGain T O γ π b
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.pomdpIDSObj`. -/
 lemma pomdpIDSObj_def : pomdpIDSObj T O r γ hγ₀ hγ₁ α π = fun b ↦
     (pomdpOneStepRegret T r γ hγ₀ hγ₁ π b) ^ (1 / (1 - α)) / discountedInfoGain T O γ π b := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.pomdpIDSObj`. -/
 @[simp, grind =]
 lemma pomdpIDSObj_apply (b : PMF S) : pomdpIDSObj T O r γ hγ₀ hγ₁ α π b =
@@ -777,17 +821,20 @@ end RatioDefs
 lemma pomdpInfoRatio_zero (π : PMF S → PMF A) (b : PMF S) :
     pomdpInfoRatio T O r γ hγ₀ hγ₁ 0 π b =
       pomdpOneStepRegret T r γ hγ₀ hγ₁ π b / discountedInfoGain T O γ π b := ite_eq_left rfl
+
 /-- Evaluation of `pomdpInfoRatio` at $\alpha = 1$: $\Psi_1(\pi, b) = \Delta(\pi, b)$. -/
 @[simp, grind =]
 lemma pomdpInfoRatio_one (π : PMF S → PMF A) (b : PMF S) :
     pomdpInfoRatio T O r γ hγ₀ hγ₁ 1 π b = pomdpOneStepRegret T r γ hγ₀ hγ₁ π b :=
   (ite_eq_right one_ne_zero).trans (ite_eq_left rfl)
+
 /-- Evaluation of `pomdpInfoRatio` for $\alpha \notin \{0, 1\}$. -/
 lemma pomdpInfoRatio_of_ne {α : ℝ} (hα₀ : α ≠ 0) (hα₁ : α ≠ 1) (π : PMF S → PMF A) (b : PMF S) :
     pomdpInfoRatio T O r γ hγ₀ hγ₁ α π b =
       (pomdpOneStepRegret T r γ hγ₀ hγ₁ π b) ^ (1 / α) /
         (discountedInfoGain T O γ π b) ^ (1 / α - 1) :=
   (ite_eq_right hα₀).trans (ite_eq_right hα₁)
+
 /-- Monotone power equivalence $\Phi_\alpha(\pi, b) = \Psi_\alpha(\pi, b)^{\alpha / (1 - \alpha)}$
 for $0 < \alpha < 1$. -/
 theorem pomdpIDSObj_eq_rpow_pomdpInfoRatio {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1)
@@ -801,6 +848,7 @@ theorem pomdpIDSObj_eq_rpow_pomdpInfoRatio {α : ℝ} (hα₀ : 0 < α) (hα₁ 
     Real.div_rpow (Real.rpow_nonneg hΔ _) (Real.rpow_nonneg hΘ _), ← Real.rpow_mul hΔ,
     ← Real.rpow_mul hΘ, show (1 / α) * (α / (1 - α)) = 1 / (1 - α) by field_simp,
     show (1 / α - 1) * (α / (1 - α)) = 1 by field_simp, Real.rpow_one]
+
 /-- **Discounted $\mathrm{IDS}(1)$ regret bound**:
 $\mathcal{R}(\pi, b) \le \Psi_1(\pi) / (1 - \gamma)$. -/
 theorem pomdpRegret_le_infoRatio_bound_one (π : PMF S → PMF A) (b : PMF S) :

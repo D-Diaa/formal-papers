@@ -66,15 +66,18 @@ section NatIntArithmetic
 /-- The canonical bijection `Equiv.intEquivNatSumNat : ℤ ≃ ℕ ⊕ ℕ` is primitive recursive. -/
 theorem primrec_intEquivNatSumNat : Primrec Equiv.intEquivNatSumNat :=
   Primrec.encode_iff.1 <| Primrec.encode.of_eq fun z ↦ by cases z <;> rfl
+
 private lemma primrec_intEquivNatSumNat_symm : Primrec Equiv.intEquivNatSumNat.symm :=
   Primrec.encode_iff.1 <| Primrec.encode.of_eq fun s ↦ by rcases s with n | n <;> rfl
 
 /-- The canonical constructor `Int.ofNat : ℕ → ℤ` is primitive recursive. -/
 theorem primrec_int_ofNat : Primrec Int.ofNat :=
   (primrec_intEquivNatSumNat_symm.comp Primrec.sumInl).of_eq fun _ ↦ rfl
+
 /-- The negative-successor constructor `Int.negSucc : ℕ → ℤ` is primitive recursive. -/
 theorem primrec_int_negSucc : Primrec Int.negSucc :=
   (primrec_intEquivNatSumNat_symm.comp Primrec.sumInr).of_eq fun _ ↦ rfl
+
 /-- Integer absolute value `Int.natAbs : ℤ → ℕ` is primitive recursive. -/
 theorem primrec_int_natAbs : Primrec Int.natAbs :=
   (Primrec.sumCasesOn primrec_intEquivNatSumNat Primrec.snd.to₂
@@ -88,17 +91,22 @@ theorem primrec_int_neg : Primrec ((- ·) : ℤ → ℤ) := by
     primrec_int_ofNat.comp (Primrec.succ.comp Primrec.snd)
   refine (Primrec.sumCasesOn primrec_intEquivNatSumNat hpos.to₂ hneg.to₂).of_eq fun z ↦ ?_
   rcases z with (_ | n) | n <;> rfl
+
 private def subNatToInt (m n : ℕ) : ℤ :=
   if n ≤ m then Int.ofNat (m - n) else Int.negSucc (n - m - 1)
+
 private lemma subNatToInt_eq (m n : ℕ) : subNatToInt m n = (m : ℤ) - (n : ℤ) := by
   simp only [subNatToInt, Int.ofNat_eq_natCast]; split_ifs <;> omega
+
 private lemma primrec_subNatToInt : Primrec₂ subNatToInt :=
   (Primrec.ite (Primrec.nat_le.comp Primrec.snd Primrec.fst)
     (primrec_int_ofNat.comp (Primrec.nat_sub.comp Primrec.fst Primrec.snd))
     (primrec_int_negSucc.comp
       (Primrec.pred.comp (Primrec.nat_sub.comp Primrec.snd Primrec.fst)))).to₂
+
 private lemma intEquivNatSumNat_natCast (m : ℕ) :
     Equiv.intEquivNatSumNat (m : ℤ) = Sum.inl m := rfl
+
 private lemma intEquivNatSumNat_negSucc (m : ℕ) :
     Equiv.intEquivNatSumNat (Int.negSucc m) = Sum.inr m := rfl
 
@@ -132,10 +140,12 @@ theorem primrec_int_add : Primrec₂ ((· + ·) : ℤ → ℤ → ℤ) := by
 theorem primrec_int_sub : Primrec₂ ((· - ·) : ℤ → ℤ → ℤ) :=
   primrec₂_mk (primrec_int_add.comp Primrec.fst (primrec_int_neg.comp Primrec.snd))
     fun a b ↦ (sub_eq_add_neg a b).symm
+
 private lemma primrecPred_int_nonneg : PrimrecPred fun z : ℤ ↦ 0 ≤ z :=
   ((Primrec.sumCasesOn primrec_intEquivNatSumNat
     (Primrec.const true).to₂ (Primrec.const false).to₂).of_eq
     fun z ↦ by cases z <;> rfl).primrecPred
+
 private lemma primrecRel_int_le : PrimrecRel ((· ≤ ·) : ℤ → ℤ → Prop) :=
   (primrecPred_int_nonneg.comp (primrec_int_sub.comp Primrec.snd Primrec.fst)).primrecRel.of_eq
     fun _ _ ↦ sub_nonneg
@@ -169,16 +179,22 @@ section RatArithmetic
 private lemma int_ofNat_encode (z : ℤ) :
     Denumerable.ofNat ℤ (@Encodable.encode ℤ Int.encodable z) = z :=
   Equiv.intEquivNat.symm_apply_apply z
+
 private lemma int_encode_ofNat (k : ℕ) :
     @Encodable.encode ℤ Int.encodable (Denumerable.ofNat ℤ k) = k :=
   Equiv.intEquivNat.apply_symm_apply k
+
 private abbrev ratRawEncode (q : ℚ) : ℕ := @Encodable.encode ℚ Rat.instEncodable q
+
 private lemma ratRawEncode_eq (q : ℚ) :
     ratRawEncode q = Nat.pair (@Encodable.encode ℤ Int.encodable q.num) q.den := rfl
+
 private def isRatRawCode (k : ℕ) : Prop :=
   0 < k.unpair.2 ∧ (Denumerable.ofNat ℤ k.unpair.1).natAbs.Coprime k.unpair.2
+
 private instance instDecidablePredIsRatRawCode : DecidablePred isRatRawCode := fun k ↦ by
   dsimp only [isRatRawCode]; infer_instance
+
 private lemma mem_range_ratRawEncode_iff {k : ℕ} :
     k ∈ Set.range ratRawEncode ↔ isRatRawCode k := by
   refine ⟨fun ⟨q, hq⟩ ↦ ?_, fun ⟨hpos, hcop⟩ ↦ ?_⟩
@@ -186,6 +202,7 @@ private lemma mem_range_ratRawEncode_iff {k : ℕ} :
     exact ⟨q.den_pos, q.reduced⟩
   · refine ⟨⟨Denumerable.ofNat ℤ k.unpair.1, k.unpair.2, Nat.ne_of_gt hpos, hcop⟩, ?_⟩
     simp only [ratRawEncode_eq, int_encode_ofNat, Nat.pair_unpair]
+
 private lemma primrecPred_isRatRawCode : PrimrecPred isRatRawCode := by
   have hpos : PrimrecPred fun k : ℕ ↦ 0 < k.unpair.2 :=
     Primrec.nat_lt.comp (Primrec.const 0) (Primrec.snd.comp Primrec.unpair)
@@ -195,18 +212,22 @@ private lemma primrecPred_isRatRawCode : PrimrecPred isRatRawCode := by
       (primrec_int_natAbs.comp ((Primrec.ofNat ℤ).comp (Primrec.fst.comp Primrec.unpair)))
       (Primrec.snd.comp Primrec.unpair)
   exact hpos.and hcop
+
 private def countRawCodesBelow (k : ℕ) : ℕ :=
   (List.range k).countP fun j ↦ decide (isRatRawCode j)
+
 private lemma primrec_countRawCodesBelow : Primrec countRawCodesBelow :=
   (Primrec.list_length.comp
     ((Primrec.listFilter primrecPred_isRatRawCode).comp Primrec.list_range)).of_eq
     fun _ ↦ List.countP_eq_length_filter.symm
+
 private lemma rat_encode_eq_countRawCodesBelow (q : ℚ) :
     @Encodable.encode ℚ Primcodable.toEncodable q = countRawCodesBelow (ratRawEncode q) := by
   change (List.range (ratRawEncode q)).countP
       (fun j ↦ @decide (j ∈ Set.range ratRawEncode) (Encodable.decidableRangeEncode ℚ j)) =
     (List.range (ratRawEncode q)).countP (fun j ↦ decide (isRatRawCode j))
   congr 1; funext j; simp only [mem_range_ratRawEncode_iff]
+
 private lemma countRawCodesBelow_lt_of_lt {k₁ k₂ : ℕ}
     (h₁ : isRatRawCode k₁) (hlt : k₁ < k₂) :
     countRawCodesBelow k₁ < countRawCodesBelow k₂ := by
@@ -214,6 +235,7 @@ private lemma countRawCodesBelow_lt_of_lt {k₁ k₂ : ℕ}
   induction k₂, hle using Nat.le_induction with
   | base => simp [countRawCodesBelow, List.range_succ, h₁]
   | succ m _ ih => exact ih.trans_le (by simp [countRawCodesBelow, List.range_succ])
+
 private lemma eq_of_isRatRawCode_of_countRawCodesBelow_eq {k₁ k₂ : ℕ}
     (h₁ : isRatRawCode k₁) (h₂ : isRatRawCode k₂)
     (heq : countRawCodesBelow k₁ = countRawCodesBelow k₂) : k₁ = k₂ := by
@@ -221,11 +243,13 @@ private lemma eq_of_isRatRawCode_of_countRawCodesBelow_eq {k₁ k₂ : ℕ}
   · exact absurd heq (countRawCodesBelow_lt_of_lt h₁ hlt).ne
   · rfl
   · exact absurd heq.symm (countRawCodesBelow_lt_of_lt h₂ hgt).ne
+
 private lemma exists_ratRawCode_of_rat (q : ℚ) :
     ∃ k : ℕ, isRatRawCode k ∧
       countRawCodesBelow k = @Encodable.encode ℚ Primcodable.toEncodable q :=
   ⟨ratRawEncode q, mem_range_ratRawEncode_iff.mp ⟨q, rfl⟩,
     (rat_encode_eq_countRawCodesBelow q).symm⟩
+
 private lemma computable_ratRawEncode : Computable ratRawEncode := by
   have hpred : PrimrecPred fun p : ℚ × ℕ ↦
       isRatRawCode p.2 ∧
@@ -248,13 +272,18 @@ theorem computable_rat_num : Computable Rat.num :=
 theorem computable_rat_den : Computable Rat.den :=
   (Computable.snd.comp (Computable.unpair.comp computable_ratRawEncode)).of_eq fun q ↦ by
     simp only [ratRawEncode_eq, Nat.unpair_pair]
+
 private def ratDenInt (q : ℚ) : ℤ := q.den
+
 private lemma ratDenInt_eq (q : ℚ) : ratDenInt q = (q.den : ℤ) := rfl
+
 private lemma computable_ratDenInt : Computable ratDenInt :=
   primrec_int_ofNat.to_comp.comp computable_rat_den
+
 private def divIntEqBool (p : (ℤ × ℤ) × ℕ) : Bool :=
   let q := Denumerable.ofNat ℚ p.2
   if p.1.2 = 0 then decide (q.num = 0) else decide (q.num * p.1.2 = p.1.1 * ratDenInt q)
+
 private lemma divIntEqBool_eq_true_iff (p : (ℤ × ℤ) × ℕ) :
     divIntEqBool p = true ↔ Denumerable.ofNat ℚ p.2 = Rat.divInt p.1.1 p.1.2 := by
   dsimp only [divIntEqBool]; set q := Denumerable.ofNat ℚ p.2
@@ -263,6 +292,7 @@ private lemma divIntEqBool_eq_true_iff (p : (ℤ × ℤ) × ℕ) :
   · rw [ite_eq_right_iff.mpr fun h ↦ (hb0 h).elim, decide_eq_true_eq, ratDenInt_eq]
     conv_rhs => rw [← Rat.num_divInt_den q]
     exact (Rat.divInt_eq_divInt_iff (Nat.cast_ne_zero.mpr q.den_nz) hb0).symm
+
 private lemma computable_divIntEqBool : Computable divIntEqBool := by
   have hq : Computable fun p : (ℤ × ℤ) × ℕ ↦ Denumerable.ofNat ℚ p.2 :=
     (Computable.ofNat ℚ).comp Computable.snd
@@ -276,6 +306,7 @@ private lemma computable_divIntEqBool : Computable divIntEqBool := by
     (primrec_int_mul.to_comp.comp (Computable.fst.comp Computable.fst) hden)
   refine (Computable.cond hb0 hzero hcross).of_eq fun p ↦ ?_
   dsimp only [divIntEqBool]; by_cases h : p.1.2 = 0 <;> simp [h]
+
 private lemma exists_divIntEqBool (ab : ℤ × ℤ) : ∃ m : ℕ, divIntEqBool (ab, m) = true :=
   ⟨@Encodable.encode ℚ Primcodable.toEncodable (Rat.divInt ab.1 ab.2),
     (divIntEqBool_eq_true_iff _).mpr (Denumerable.ofNat_encode _)⟩
@@ -295,6 +326,7 @@ theorem computable_divInt : Computable₂ Rat.divInt := by
 theorem computable_rat_ofInt : Computable (Int.cast : ℤ → ℚ) :=
   (computable_divInt.comp Computable.id (Computable.const 1)).of_eq fun z ↦
     (Rat.intCast_eq_divInt z).symm
+
 /-- Natural-number coercion `(Nat.cast : ℕ → ℚ)` is computable. -/
 theorem computable_rat_ofNat : Computable (Nat.cast : ℕ → ℚ) :=
   (computable_rat_ofInt.comp primrec_int_ofNat.to_comp).of_eq fun _ ↦ rfl
@@ -304,8 +336,11 @@ theorem computable_rat_neg : Computable ((- ·) : ℚ → ℚ) :=
   (computable_divInt.comp (primrec_int_neg.to_comp.comp computable_rat_num)
     computable_ratDenInt).of_eq fun q ↦ by
     rw [ratDenInt_eq]; conv_rhs => rw [← Rat.num_divInt_den q, Rat.neg_divInt]
+
 private def ratCrossMul (p : ℚ × ℚ) : ℤ := p.1.num * ratDenInt p.2
+
 private lemma ratCrossMul_eq (p : ℚ × ℚ) : ratCrossMul p = p.1.num * (p.2.den : ℤ) := rfl
+
 private lemma computable_ratCrossMul : Computable ratCrossMul :=
   primrec_int_mul.to_comp.comp (computable_rat_num.comp Computable.fst)
     (computable_ratDenInt.comp Computable.snd)
@@ -342,17 +377,23 @@ theorem computable_rat_mul : Computable₂ ((· * ·) : ℚ → ℚ → ℚ) := 
 theorem computable_rat_inv : Computable ((·⁻¹) : ℚ → ℚ) :=
   (computable_divInt.comp computable_ratDenInt computable_rat_num).of_eq fun q ↦
     (Rat.inv_def q).symm
+
 /-- Totalized rational division `(· / ·) : ℚ → ℚ → ℚ` (`p / 0 = 0`) is computable. -/
 theorem computable_rat_div : Computable₂ ((· / ·) : ℚ → ℚ → ℚ) :=
   Computable₂.mk <|
     (computable_rat_mul.comp Computable.fst (computable_rat_inv.comp Computable.snd)).of_eq
       fun p ↦ (div_eq_mul_inv p.1 p.2).symm
+
 private def intLeBool (x y : ℤ) : Bool := decide (x ≤ y)
+
 private lemma primrec_intLeBool : Primrec₂ intLeBool := primrecRel_int_le.decide
+
 private def ratLeBool (p : ℚ × ℚ) : Bool := intLeBool (ratCrossMul p) (ratCrossMul (p.2, p.1))
+
 private lemma computable_ratLeBool : Computable ratLeBool :=
   primrec_intLeBool.to_comp.comp computable_ratCrossMul
     (computable_ratCrossMul.comp (Computable.snd.pair Computable.fst))
+
 private lemma ratLeBool_eq_true_iff (p : ℚ × ℚ) : ratLeBool p = true ↔ p.1 ≤ p.2 := by
   rw [ratLeBool, intLeBool, decide_eq_true_eq, ratCrossMul_eq, ratCrossMul_eq]
   have hp : (0 : ℤ) < p.1.den := Nat.cast_pos.mpr p.1.den_pos
@@ -448,9 +489,11 @@ def ratCombAdd : List ℚ → List ℚ → List ℚ
 /-- Adding the empty coefficient list on the left leaves a list unchanged. -/
 @[simp, grind =] theorem ratCombAdd_nil_left (l : List ℚ) : ratCombAdd [] l = l := by
   cases l <;> rfl
+
 /-- Adding the empty coefficient list on the right leaves a list unchanged. -/
 @[simp, grind =] theorem ratCombAdd_nil_right (l : List ℚ) : ratCombAdd l [] = l := by
   cases l <;> rfl
+
 /-- Coordinatewise addition of two nonempty rational coefficient lists adds their heads and
 recurses on their tails. -/
 @[simp, grind =] theorem ratCombAdd_cons_cons (a b : ℚ) (l₁ l₂ : List ℚ) :
@@ -488,10 +531,13 @@ theorem ratCombAdd_def (l₁ l₂ : List ℚ) :
 
 /-- Coordinatewise scalar multiplication of a rational coefficient list by `r : ℚ`. -/
 def ratCombSMul (r : ℚ) (c : List ℚ) : List ℚ := c.map (r * ·)
+
 /-- Unfolded list-map definition of `ratCombSMul`. -/
 theorem ratCombSMul_def (r : ℚ) (c : List ℚ) : ratCombSMul r c = c.map (r * ·) := by rfl
+
 /-- Scaling the empty rational coefficient list produces the empty list. -/
 @[simp, grind =] theorem ratCombSMul_nil (r : ℚ) : ratCombSMul r [] = [] := by rfl
+
 /-- Scaling a nonempty rational coefficient list multiplies its head by `r` and recurses on its
 tail. -/
 @[simp, grind =] theorem ratCombSMul_cons (r a : ℚ) (c : List ℚ) :
@@ -499,26 +545,33 @@ tail. -/
 
 /-- Coordinatewise negation of a rational coefficient list. -/
 def ratCombNeg (c : List ℚ) : List ℚ := c.map (- ·)
+
 /-- Unfolded list-map definition of `ratCombNeg`. -/
 theorem ratCombNeg_def (c : List ℚ) : ratCombNeg c = c.map (- ·) := by rfl
+
 /-- Negating the empty rational coefficient list produces the empty list. -/
 @[simp, grind =] theorem ratCombNeg_nil : ratCombNeg [] = [] := by rfl
+
 /-- Negating a nonempty rational coefficient list negates its head and recurses on its tail. -/
 @[simp, grind =] theorem ratCombNeg_cons (a : ℚ) (c : List ℚ) :
     ratCombNeg (a :: c) = (-a) :: ratCombNeg c := by rfl
 
 /-- Coordinatewise subtraction of rational coefficient lists. -/
 def ratCombSub (c₁ c₂ : List ℚ) : List ℚ := ratCombAdd c₁ (ratCombNeg c₂)
+
 /-- Definition of `ratCombSub` in terms of `ratCombAdd` and `ratCombNeg`. -/
 @[simp, grind =] theorem ratCombSub_def (c₁ c₂ : List ℚ) :
     ratCombSub c₁ c₂ = ratCombAdd c₁ (ratCombNeg c₂) := by rfl
 
 /-- The `k`-th standard basis coefficient list `0, …, 0, 1` with `1` at index `k`. -/
 def ratCombBasis (k : ℕ) : List ℚ := List.replicate k 0 ++ [1]
+
 /-- Unfolded definition of `ratCombBasis`. -/
 theorem ratCombBasis_def (k : ℕ) : ratCombBasis k = List.replicate k 0 ++ [1] := by rfl
+
 /-- The `0`-th standard basis coefficient list is `[1]`. -/
 @[simp, grind =] theorem ratCombBasis_zero : ratCombBasis 0 = [1] := by rfl
+
 /-- The `(k + 1)`-st standard basis coefficient list prepends `0` to `ratCombBasis k`. -/
 @[simp, grind =] theorem ratCombBasis_succ (k : ℕ) :
     ratCombBasis (k + 1) = 0 :: ratCombBasis k := by rfl
@@ -541,9 +594,11 @@ theorem computable_ratCombAdd : Computable₂ ratCombAdd := by
 theorem computable_ratCombSMul : Computable₂ ratCombSMul :=
   Computable₂.mk <| Computable.list_map Computable.snd
     (computable_rat_mul.comp (Computable.fst.comp Computable.fst) Computable.snd).to₂
+
 /-- Coordinatewise negation `ratCombNeg` on `List ℚ` is computable. -/
 theorem computable_ratCombNeg : Computable ratCombNeg :=
   Computable.list_map Computable.id (computable_rat_neg.comp Computable.snd).to₂
+
 /-- Coordinatewise subtraction `ratCombSub` on `List ℚ` is computable. -/
 theorem computable_ratCombSub : Computable₂ ratCombSub :=
   (computable_ratCombAdd.comp Computable.fst (computable_ratCombNeg.comp Computable.snd)).to₂
@@ -563,9 +618,11 @@ section BinaryWordsAndTrees
 private def natToBinaryWord : ℕ → List Bool
   | 0 => []
   | n + 1 => (n % 2 == 1) :: natToBinaryWord (n / 2)
+
 private def binaryWordToNat : List Bool → ℕ
   | [] => 0
   | b :: w => if b then 2 * binaryWordToNat w + 2 else 2 * binaryWordToNat w + 1
+
 private lemma binaryWordToNat_natToBinaryWord (n : ℕ) :
     binaryWordToNat (natToBinaryWord n) = n := by
   induction n using Nat.strong_induction_on with
@@ -575,6 +632,7 @@ private lemma binaryWordToNat_natToBinaryWord (n : ℕ) :
     | succ k =>
       rw [natToBinaryWord, binaryWordToNat, ih (k / 2) (by omega)]
       rcases Nat.mod_two_eq_zero_or_one k with hk | hk <;> simp [hk] <;> omega
+
 private lemma natToBinaryWord_binaryWordToNat (w : List Bool) :
     natToBinaryWord (binaryWordToNat w) = w := by
   induction w with
@@ -601,29 +659,36 @@ theorem binaryWordEquiv_def (n : ℕ) :
     binaryWordEquiv n =
       match n with | 0 => [] | k + 1 => (k % 2 == 1) :: binaryWordEquiv (k / 2) := by
   cases n <;> simp [binaryWordEquiv, natToBinaryWord]
+
 /-- `binaryWordEquiv` sends `0` to the empty binary word `[]`. -/
 @[simp, grind =] theorem binaryWordEquiv_zero : binaryWordEquiv 0 = [] := by
   simp [binaryWordEquiv, natToBinaryWord]
+
 /-- `binaryWordEquiv` sends `2 * m + 1` to `false :: binaryWordEquiv m`. -/
 @[simp, grind =] theorem binaryWordEquiv_two_mul_add_one (m : ℕ) :
     binaryWordEquiv (2 * m + 1) = false :: binaryWordEquiv m := by
   rw [binaryWordEquiv_def (2 * m + 1)]; simp [Nat.mul_mod_right]
+
 /-- `binaryWordEquiv` sends `2 * m + 2` to `true :: binaryWordEquiv m`. -/
 @[simp, grind =] theorem binaryWordEquiv_two_mul_add_two (m : ℕ) :
     binaryWordEquiv (2 * m + 2) = true :: binaryWordEquiv m := by
   have hmod : (2 * m + 1) % 2 = 1 := by omega
   have hdiv : (2 * m + 1) / 2 = m := by omega
   rw [binaryWordEquiv_def (2 * m + 1 + 1)]; simp [hmod, hdiv]
+
 /-- The inverse of `binaryWordEquiv` sends the empty binary word `[]` to `0`. -/
 @[simp, grind =] theorem binaryWordEquiv_symm_nil : binaryWordEquiv.symm [] = 0 := by
   simp [binaryWordEquiv, binaryWordToNat]
+
 /-- Recursive formula for `binaryWordEquiv.symm` on a nonempty binary word `b :: w`. -/
 @[simp, grind =] theorem binaryWordEquiv_symm_cons (b : Bool) (w : List Bool) :
     binaryWordEquiv.symm (b :: w) =
       if b then 2 * binaryWordEquiv.symm w + 2 else 2 * binaryWordEquiv.symm w + 1 := by
   simp [binaryWordEquiv, binaryWordToNat]
+
 private def binaryWordStep (p : ℕ × List Bool) : ℕ × List Bool :=
   if p.1 = 0 then p else ((p.1 - 1) / 2, ((p.1 - 1) % 2 == 1) :: p.2)
+
 private lemma binaryWordStep_inv (p : ℕ × List Bool) :
     (binaryWordStep p).2.reverse ++ binaryWordEquiv (binaryWordStep p).1 =
       p.2.reverse ++ binaryWordEquiv p.1 := by
@@ -633,12 +698,14 @@ private lemma binaryWordStep_inv (p : ℕ × List Bool) :
     dsimp only [binaryWordStep]; rw [binaryWordEquiv_def (k + 1)]
     simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel, List.reverse_cons,
       List.append_assoc, List.singleton_append]
+
 private lemma binaryWordStep_iterate_inv (t : ℕ) (p : ℕ × List Bool) :
     (binaryWordStep^[t] p).2.reverse ++ binaryWordEquiv (binaryWordStep^[t] p).1 =
       p.2.reverse ++ binaryWordEquiv p.1 := by
   induction t generalizing p with
   | zero => rfl
   | succ t ih => rw [Function.iterate_succ_apply, ih, binaryWordStep_inv]
+
 private lemma binaryWordStep_iterate_fst_eq_zero (t : ℕ) (p : ℕ × List Bool) (hp : p.1 ≤ t) :
     (binaryWordStep^[t] p).1 = 0 := by
   induction t generalizing p with
@@ -679,6 +746,7 @@ theorem primrec_binaryWordEquiv_symm : Primrec binaryWordEquiv.symm := by
 
 /-- Decoding natural numbers via `binaryWordEquiv` is computable. -/
 theorem computable_binaryWordEquiv : Computable binaryWordEquiv := primrec_binaryWordEquiv.to_comp
+
 /-- Encoding finite binary words via `binaryWordEquiv.symm` is computable. -/
 theorem computable_binaryWordEquiv_symm : Computable binaryWordEquiv.symm :=
   primrec_binaryWordEquiv_symm.to_comp
@@ -687,8 +755,10 @@ theorem computable_binaryWordEquiv_symm : Computable binaryWordEquiv.symm :=
 def allBinaryWords : ℕ → List (List Bool)
   | 0 => [[]]
   | d + 1 => (allBinaryWords d).map (false :: ·) ++ (allBinaryWords d).map (true :: ·)
+
 /-- The only binary word of length `0` is the empty word `[]`. -/
 @[simp, grind =] theorem allBinaryWords_zero : allBinaryWords 0 = [[]] := by rfl
+
 /-- Recursive step for `allBinaryWords` on `d + 1`. -/
 theorem allBinaryWords_succ (d : ℕ) :
     allBinaryWords (d + 1) =
@@ -720,9 +790,11 @@ theorem primrec_allBinaryWords : Primrec allBinaryWords := by
 initial prefixes. -/
 def IsBinaryTree (T : Set (List Bool)) : Prop :=
   ∀ ⦃u v : List Bool⦄, u <+: v → v ∈ T → u ∈ T
+
 /-- Unfolded prefix-closure characterization of `IsBinaryTree`. -/
 theorem isBinaryTree_def (T : Set (List Bool)) :
     IsBinaryTree T ↔ ∀ ⦃u v : List Bool⦄, u <+: v → v ∈ T → u ∈ T := Iff.rfl
+
 /-- A set of binary words is a binary tree iff it is closed under initial prefixes. -/
 @[simp, grind =] theorem isBinaryTree_iff {T : Set (List Bool)} :
     IsBinaryTree T ↔ ∀ ⦃u v : List Bool⦄, u <+: v → v ∈ T → u ∈ T := Iff.rfl
@@ -731,10 +803,12 @@ theorem isBinaryTree_def (T : Set (List Bool)) :
 `T`. -/
 def infinitePaths (T : Set (List Bool)) : Set (ℕ → Bool) :=
   {X : ℕ → Bool | ∀ n : ℕ, List.ofFn (fun i : Fin n ↦ X i) ∈ T}
+
 /-- Unfolded set-builder definition of `infinitePaths`. -/
 theorem infinitePaths_def (T : Set (List Bool)) :
     infinitePaths T =
       {X : ℕ → Bool | ∀ n : ℕ, List.ofFn (fun i : Fin n ↦ X i) ∈ T} := by rfl
+
 /-- An infinite binary sequence belongs to `infinitePaths T` iff all of its finite prefixes belong
 to `T`. -/
 @[simp, grind =] theorem mem_infinitePaths_iff {T : Set (List Bool)} {X : ℕ → Bool} :
@@ -810,6 +884,7 @@ theorem IsBinaryTree.nonempty_infinitePaths {T : Set (List Bool)}
       simp only [List.ofFn_succ', Fin.val_castSucc, Fin.val_last, List.concat_eq_append, ih, hstep]
   refine ⟨X, mem_infinitePaths_iff.mpr fun n ↦ ?_⟩
   rw [hofFn]; exact hT.mem_of_infinite_extensions (nodeSeq n).2
+
 private lemma isClosed_levelCylinder (T : Set (List Bool)) (n : ℕ) :
     IsClosed {X : ℕ → Bool | List.ofFn (fun i : Fin n ↦ X i) ∈ T} := by
   have hcont : Continuous (fun (X : ℕ → Bool) (i : Fin n) ↦ X i) :=
@@ -827,6 +902,7 @@ theorem isClosed_infinitePaths (T : Set (List Bool)) : IsClosed (infinitePaths T
 `ℕ → Bool`. -/
 theorem isCompact_infinitePaths (T : Set (List Bool)) : IsCompact (infinitePaths T) :=
   (isClosed_infinitePaths T).isCompact
+
 private lemma ofFn_prefix_of_le (X : ℕ → Bool) {m n : ℕ} (hmn : m ≤ n) :
     List.ofFn (fun i : Fin m ↦ X i) <+: List.ofFn (fun i : Fin n ↦ X i) := by
   induction n, hmn using Nat.le_induction with
@@ -856,6 +932,7 @@ theorem IsBinaryTree.exists_level_subset_of_infinitePaths_subset_isOpen {T : Set
 theorem exists_isBinaryTree :
     ∃ T : Set (List Bool), Nontrivial (Set (List Bool)) ∧ T.Infinite ∧ IsBinaryTree T :=
   ⟨Set.univ, inferInstance, Set.infinite_univ, by simp⟩
+
 /-- Non-tautology witness: there exists a nonempty set of binary words that is not a binary tree. -/
 theorem exists_not_isBinaryTree :
     ∃ T : Set (List Bool), Nontrivial (Set (List Bool)) ∧ T.Nonempty ∧ ¬ IsBinaryTree T := by

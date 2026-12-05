@@ -169,6 +169,7 @@ private lemma finitePresentation_frobeniusPushforward_quotient_localization
       rw [hx_eq]; exact Submodule.sum_mem _ fun β _ ↦ Submodule.smul_mem _ _
         (Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem gen (by simp))))⟩
   exact Module.finitePresentation_of_finite R (Ring.FrobeniusPushforward R p hpR)
+
 /-- **Fedder's criterion at the origin**: for every ideal `I`, Frobenius splitting of `S ⧸ I S`,
 $F$-purity, `¬ (I^[p] : I) ≤ 𝔪^[p]`, and `¬ ((I S)^[p] : I S) ≤ (𝔪 S)^[p]` are equivalent. -/
 theorem tfae_fedder_criterion (I : Ideal (MvPolynomial σ k)) : List.TFAE
@@ -204,6 +205,7 @@ theorem tfae_fedder_criterion (I : Ideal (MvPolynomial σ k)) : List.TFAE
     exact fedder_criterion I
   tfae_have 3 ↔ 4 := not_congr hle_iff.symm
   tfae_finish
+
 /-- **Fedder ($F$-purity)**: for every ideal `I`, `S ⧸ I S` is $F$-pure iff
 `¬ (I^[p] : I) ≤ 𝔪^[p]`. -/
 theorem isFPure_quotient_localization_idealOfVars_iff (I : Ideal (MvPolynomial σ k)) :
@@ -211,6 +213,7 @@ theorem isFPure_quotient_localization_idealOfVars_iff (I : Ideal (MvPolynomial �
     (MvPolynomial σ k) (Localization.AtPrime (idealOfVars σ k)))) p ↔ ¬ (I.frobeniusBracketPow p
     1).colon (I : Set (MvPolynomial σ k)) ≤ (idealOfVars σ k).frobeniusBracketPow p 1 :=
   (tfae_fedder_criterion I).out 2 3
+
 /-- **Fedder (splitting)**: for every ideal `I`, `S ⧸ I S` is split iff
 `¬ (I^[p] : I) ≤ 𝔪^[p]`. -/
 theorem isRingFrobeniusSplit_quotient_localization_idealOfVars_iff (I : Ideal (MvPolynomial σ k)) :
@@ -219,6 +222,7 @@ theorem isRingFrobeniusSplit_quotient_localization_idealOfVars_iff (I : Ideal (M
     (I.frobeniusBracketPow p 1).colon (I : Set (MvPolynomial σ k)) ≤ (idealOfVars σ
     k).frobeniusBracketPow p 1 :=
   (tfae_fedder_criterion I).out 1 3
+
 /-- **Hypersurface Fedder**: `S ⧸ (f) S` is $F$-pure iff `f = 0 ∨ f ^ (p - 1) ∉ 𝔪^[p]`. -/
 theorem isFPure_quotient_span_localization_idealOfVars_iff (f : MvPolynomial σ k) :
     Ring.IsFPure (Localization.AtPrime (idealOfVars σ k) ⧸ Ideal.span
@@ -243,6 +247,7 @@ theorem isFPure_quotient_span_localization_idealOfVars_iff (f : MvPolynomial σ 
         Submodule.mem_colon_singleton, smul_eq_mul, Ideal.mem_span_singleton,
         Ideal.mem_span_singleton, ← hp_sub, pow_succ, mul_dvd_mul_iff_right hf0]; simp
     rw [hcolon, Ideal.span_singleton_le_iff_mem]
+
 /-- **Hypersurface Fedder (splitting)**: `S ⧸ (f) S` is split iff `f = 0 ∨ f ^ (p - 1) ∉ 𝔪^[p]`. -/
 theorem isRingFrobeniusSplit_quotient_span_localization_idealOfVars_iff (f : MvPolynomial σ k) :
     TauCeti.IsRingFrobeniusSplit (Localization.AtPrime (idealOfVars σ k) ⧸
@@ -271,15 +276,19 @@ theorem mem_frobeniusBracketPow_idealOfVars_iff {R σ : Type*} [CommSemiring R] 
 section PrimeWitnesses
 variable (p : ℕ) [Fact p.Prime]
 private abbrev Poly2 := MvPolynomial (Fin 2) (ZMod p)
+
 private abbrev Loc2 := Localization.AtPrime (idealOfVars (Fin 2) (ZMod p))
+
 /-- Localized coordinate-axes ring `P_𝔪 ⧸ (X 0 * X 1) P_𝔪` over `ZMod p`. -/
 abbrev LocalCoordinateAxes : Type := Localization.AtPrime (idealOfVars (Fin 2) (ZMod p)) ⧸
   Ideal.span {(algebraMap (MvPolynomial (Fin 2) (ZMod p))
     (Localization.AtPrime (idealOfVars (Fin 2) (ZMod p))) (X 0 * X 1))}
+
 /-- Localized plane-cusp ring `P_𝔪 ⧸ (X 0 ^ 2 - X 1 ^ 3) P_𝔪` over `ZMod p`. -/
 abbrev LocalPlaneCusp : Type := Localization.AtPrime (idealOfVars (Fin 2) (ZMod p)) ⧸
   Ideal.span {(algebraMap (MvPolynomial (Fin 2) (ZMod p))
     (Localization.AtPrime (idealOfVars (Fin 2) (ZMod p))) (X 0 ^ 2 - X 1 ^ 3))}
+
 /-- `(X 0 * X 1) ^ (p - 1) ∉ (idealOfVars (Fin 2) (ZMod p)).frobeniusBracketPow p 1`. -/
 theorem mul_X_pow_pred_notMem_frobeniusBracketPow_idealOfVars : ((X 0 * X 1 : MvPolynomial (Fin 2)
     (ZMod p)) ^ (p - 1)) ∉ (idealOfVars (Fin 2) (ZMod p)).frobeniusBracketPow p 1 := by
@@ -291,18 +300,23 @@ theorem mul_X_pow_pred_notMem_frobeniusBracketPow_idealOfVars : ((X 0 * X 1 : Mv
     rw [hmon, mem_support_iff, coeff_monomial]; simp
   obtain ⟨i, hi⟩ := hall d hd_supp; have := (Fact.out : p.Prime).pos
   fin_cases i <;> (simp only [d, pow_one, Finsupp.coe_add, Pi.add_apply] at hi; simp at hi; omega)
+
 private lemma var_mem_idealOfVars (i : Fin 2) : (X i : Poly2 p) ∈ idealOfVars (Fin 2) (ZMod p) :=
   Ideal.subset_span ⟨i, rfl⟩
+
 private lemma mul_X_mem_idealOfVars : (X 0 * X 1 : Poly2 p) ∈ idealOfVars (Fin 2) (ZMod p) :=
   Ideal.mul_mem_right _ _ (var_mem_idealOfVars p 0)
+
 /-- The localized coordinate axes `LocalCoordinateAxes p` is Frobenius split at `p`. -/
 theorem isRingFrobeniusSplit_localCoordinateAxes : TauCeti.IsRingFrobeniusSplit
     (LocalCoordinateAxes p) p :=
   (isRingFrobeniusSplit_quotient_span_localization_idealOfVars_iff (X 0 * X 1 : Poly2 p)).mpr
     (Or.inr (mul_X_pow_pred_notMem_frobeniusBracketPow_idealOfVars p))
+
 /-- The localized coordinate axes `LocalCoordinateAxes p` is $F$-pure at `p`. -/
 theorem isFPure_localCoordinateAxes : Ring.IsFPure (LocalCoordinateAxes p) p :=
   (isRingFrobeniusSplit_localCoordinateAxes p).isFPure
+
 /-- The localized coordinate axes `LocalCoordinateAxes p` is not an integral domain. -/
 theorem not_isDomain_localCoordinateAxes : ¬ IsDomain (LocalCoordinateAxes p) := by
   let 𝔪 := idealOfVars (Fin 2) (ZMod p); let φ := algebraMap (Poly2 p) (Loc2 p)
@@ -321,10 +335,12 @@ theorem not_isDomain_localCoordinateAxes : ¬ IsDomain (LocalCoordinateAxes p) :
       change u ∈ idealOfVars (Fin 2) (ZMod p)
       rw [← ker_constantCoeff, RingHom.mem_ker, hu_eq, map_mul, constantCoeff_X, zero_mul])
   exact (mul_eq_zero.mp hprod).elim (hnot 0 1 rfl) (hnot 1 0 (mul_comm _ _))
+
 /-- The localized coordinate axes `LocalCoordinateAxes p` is not a regular local ring. -/
 theorem not_isRegularLocalRing_localCoordinateAxes :
     ¬ IsRegularLocalRing (LocalCoordinateAxes p) := fun hreg ↦
   not_isDomain_localCoordinateAxes p (@TauCeti.IsRegularLocalRing.isDomain _ _ hreg)
+
 /-- `(X 0 ^ 2 - X 1 ^ 3) ^ (p - 1) ∈ (idealOfVars (Fin 2) (ZMod p)).frobeniusBracketPow p 1`. -/
 theorem cusp_pow_pred_mem_frobeniusBracketPow_idealOfVars : ((X 0 ^ 2 - X 1 ^ 3 : MvPolynomial (Fin
     2) (ZMod p)) ^ (p - 1)) ∈ (idealOfVars (Fin 2) (ZMod p)).frobeniusBracketPow p 1 := by
@@ -349,14 +365,18 @@ theorem cusp_pow_pred_mem_frobeniusBracketPow_idealOfVars : ((X 0 ^ 2 - X 1 ^ 3 
         (((X 0 : Poly2 p) ^ 2) ^ k * (-1 : Poly2 p) ^ (p - 1 - k) * (X 1 : Poly2 p) ^ r *
           ↑((p - 1).choose k)) * (X 1 : Poly2 p) ^ p by ring]
     exact Ideal.mul_mem_left _ _ (hXp 1)
+
 private lemma isPrime_cusp_ideal : (Ideal.span ({X 0 ^ 2 - X 1 ^ 3} : Set (Poly2 p))).IsPrime :=
   (Ideal.Quotient.isDomain_iff_prime _).mp
     (MvPolynomial.injective_and_not_flat_frobenius_plane_cusp p).2.1
+
 private lemma cusp_mem_idealOfVars :
     (X 0 ^ 2 - X 1 ^ 3 : Poly2 p) ∈ idealOfVars (Fin 2) (ZMod p) := by
   rw [← ker_constantCoeff, RingHom.mem_ker]; simp
+
 private lemma cusp_ne_zero : (X 0 ^ 2 - X 1 ^ 3 : Poly2 p) ≠ 0 := fun h0 ↦ by
   have hev := congrArg (eval ![(1 : ZMod p), 0]) h0; simp at hev
+
 /-- The localized plane cusp `LocalPlaneCusp p` is an integral domain. -/
 theorem isDomain_localPlaneCusp : IsDomain (LocalPlaneCusp p) := by
   let 𝔪 := idealOfVars (Fin 2) (ZMod p); let φ := algebraMap (Poly2 p) (Loc2 p)
@@ -368,23 +388,28 @@ theorem isDomain_localPlaneCusp : IsDomain (LocalPlaneCusp p) := by
     rw [Ideal.map_span, Set.image_singleton]
   exact (Ideal.Quotient.isDomain_iff_prime _).mpr (hmap ▸
     IsLocalization.isPrime_of_isPrime_disjoint 𝔪.primeCompl _ Q (isPrime_cusp_ideal p) hdisj)
+
 /-- The localized plane cusp `LocalPlaneCusp p` is `[Nontrivial]`. -/
 theorem nontrivial_localPlaneCusp : Nontrivial (LocalPlaneCusp p) :=
   @IsDomain.toNontrivial _ _ (isDomain_localPlaneCusp p)
+
 /-- The localized plane cusp `LocalPlaneCusp p` is a Noetherian ring. -/
 theorem isNoetherianRing_localPlaneCusp : IsNoetherianRing (LocalPlaneCusp p) :=
   have : IsNoetherianRing (Loc2 p) :=
     IsLocalization.isNoetherianRing (idealOfVars (Fin 2) (ZMod p)).primeCompl _ inferInstance
   inferInstance
+
 /-- By Fedder's criterion, `LocalPlaneCusp p` is not $F$-pure at `p`. -/
 theorem not_isFPure_localPlaneCusp : ¬ Ring.IsFPure (LocalPlaneCusp p) p := by
   rw [isFPure_quotient_span_localization_idealOfVars_iff (X 0 ^ 2 - X 1 ^ 3 : Poly2 p)]
   exact fun h ↦ h.elim (cusp_ne_zero p)
     (fun hnot ↦ hnot (cusp_pow_pred_mem_frobeniusBracketPow_idealOfVars p))
+
 /-- `LocalPlaneCusp p` is not Frobenius split at `p`. -/
 theorem not_isRingFrobeniusSplit_localPlaneCusp :
     ¬ TauCeti.IsRingFrobeniusSplit (LocalPlaneCusp p) p := fun hsplit ↦
   not_isFPure_localPlaneCusp p hsplit.isFPure
+
 /-- `MvPolynomial (Fin 2) (ZMod p) ⧸ (X 0 ^ 2 - X 1 ^ 3)` is not cyclically $F$-pure at `p`. -/
 theorem not_isCyclicallyFPure_planeCusp : ¬ Ring.IsCyclicallyFPure (MvPolynomial (Fin 2) (ZMod p) ⧸
     Ideal.span ({X 0 ^ 2 - X 1 ^ 3} : Set (MvPolynomial (Fin 2) (ZMod p)))) p := by
@@ -395,6 +420,7 @@ theorem not_isCyclicallyFPure_planeCusp : ¬ Ring.IsCyclicallyFPure (MvPolynomia
     congr 1; simp [swapEquiv]
   rw [(Ideal.quotientEquiv _ _ swapEquiv.toRingEquiv hmap.symm).isCyclicallyFPure_iff]
   exact CuspidalCubicRing.not_isCyclicallyFPure p
+
 /-- The localized plane cusp `LocalPlaneCusp p` is not cyclically $F$-pure at `p`. -/
 theorem not_isCyclicallyFPure_localPlaneCusp : ¬ Ring.IsCyclicallyFPure (LocalPlaneCusp p) p := by
   let swapEquiv := MvPolynomial.renameEquiv (ZMod p) (Equiv.swap (0 : Fin 2) 1)

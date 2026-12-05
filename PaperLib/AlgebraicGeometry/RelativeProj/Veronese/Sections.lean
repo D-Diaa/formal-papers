@@ -47,10 +47,12 @@ private lemma eqToHom_app_comp {M N P : X.Modules} (h1 : M = N) (h2 : N = P) (U 
     (x : Γ(M, U)) :
     (eqToHom h2).app U ((eqToHom h1).app U x) = (eqToHom (h1.trans h2)).app U x := by
   subst h1 h2; simp
+
 private lemma eqToHom_map_apply {M N : X.Modules} (h : M = N) {U V : X.Opens} (i : V ⟶ U)
     (s : Γ(M, U)) :
     (eqToHom h).app V (M.val.map i.op s) = N.val.map i.op ((eqToHom h).app U s) := by
   subst h; simp; rfl
+
 private lemma directSum_of_eqToHom_app {A : CommMon (GradedObject ℕ X.Modules)}
     (U : X.Opens) {a b : ℕ} (h : a = b) (x : Γ(A.X a, U)) :
     DirectSum.of (fun n ↦ Γ(A.X n, U)) b ((eqToHom (congrArg A.X h)).app U x) =
@@ -66,6 +68,7 @@ def veroneseSectionCast (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ) (U 
   invFun s := (eqToHom (A.veronese_X d n).symm).app U s
   left_inv s := (eqToHom_app_comp (A.veronese_X d n) (A.veronese_X d n).symm U s).trans <| by simp
   right_inv s := (eqToHom_app_comp (A.veronese_X d n).symm (A.veronese_X d n) U s).trans <| by simp
+
 /-- Evaluation of `veroneseSectionCast A d U n` via the degreewise equality `A.veronese_X d n`. -/
 @[simp]
 theorem veroneseSectionCast_apply (A : CommMon (GradedObject ℕ X.Modules))
@@ -97,6 +100,7 @@ private def veroneseSectionsPieceLinearMap (A : CommMon (GradedObject ℕ X.Modu
     rw [map_smul]
     exact DirectSum.of_smul (M := fun m ↦ Γ(A.X m, U)) _ (n * d) r
       (veroneseSectionCast A d U n x))
+
 private lemma veroneseSectionsPieceLinearMap_one (A : CommMon (GradedObject ℕ X.Modules))
     (d : ℕ) (U : X.Opens) :
     veroneseSectionsPieceLinearMap A d U 0
@@ -117,6 +121,7 @@ private lemma veroneseSectionsPieceLinearMap_one (A : CommMon (GradedObject ℕ 
     (directSum_of_eqToHom_app U (Nat.zero_mul d).symm _).trans <|
       (congrArg (DirectSum.of (fun m ↦ Γ(A.X m, U)) 0) (CommMon.sections_gOne_def A U).symm).trans
         (DirectSum.of_zero_one (fun m ↦ Γ(A.X m, U)))
+
 private lemma veroneseSectionsPieceLinearMap_mul (A : CommMon (GradedObject ℕ X.Modules))
     (d : ℕ) (U : X.Opens) {i j : ℕ}
     (x : Γ((A.veronese d).X i, U)) (y : Γ((A.veronese d).X j, U)) :
@@ -171,11 +176,13 @@ def veroneseSectionsToSubalgebra (A : CommMon (GradedObject ℕ X.Modules))
   DirectSum.toAlgebra _ _ (veroneseSectionsPieceLinearMap A d U)
     (veroneseSectionsPieceLinearMap_one A d U)
     (fun {_ _} x y ↦ veroneseSectionsPieceLinearMap_mul A d U x y)
+
 private theorem veroneseSectionsToSubalgebra_of (A : CommMon (GradedObject ℕ X.Modules))
     (d : ℕ) (U : X.Opens) (n : ℕ) (x : Γ((A.veronese d).X n, U)) :
     A.veroneseSectionsToSubalgebra d U (DirectSum.of _ n x) =
       veroneseSectionsPieceLinearMap A d U n x :=
   (DirectSum.toAlgebra_apply _ _ _ _ _ _).trans (DirectSum.toSemiring_of _ _ _ _ _)
+
 /-- Evaluating `veroneseSectionsToSubalgebra` on a degree-`n` section embeds it into degree `n * d`.
 -/
 @[simp] theorem coe_veroneseSectionsToSubalgebra_of (A : CommMon (GradedObject ℕ X.Modules))
@@ -185,6 +192,7 @@ private theorem veroneseSectionsToSubalgebra_of (A : CommMon (GradedObject ℕ X
         ⨁ m, Γ(A.X m, U)) =
       DirectSum.of (fun m ↦ Γ(A.X m, U)) (n * d) (veroneseSectionCast A d U n x) :=
   congrArg Subtype.val (veroneseSectionsToSubalgebra_of A d U n x)
+
 /-- For `[NeZero d]`, the degree-`(n * d)` component of `veroneseSectionsToSubalgebra A d U z` is
 `veroneseSectionCast A d U n (z n)`. -/
 @[simp] theorem coe_veroneseSectionsToSubalgebra_apply (A : CommMon (GradedObject ℕ X.Modules))
@@ -205,6 +213,7 @@ private theorem veroneseSectionsToSubalgebra_of (A : CommMon (GradedObject ℕ X
       rw [DirectSum.of_eq_of_ne (β := fun m ↦ Γ(A.X m, U)) _ _ _ hmul,
         DirectSum.of_eq_of_ne (β := fun m ↦ Γ((A.veronese d).X m, U)) _ _ _ (Ne.symm hkn), map_zero]
   | add _ _ hx hy => simp only [map_add, Subalgebra.coe_add, DirectSum.add_apply, hx, hy]
+
 private lemma coe_decompose_gradedSectionsGrading (A : CommMon (GradedObject ℕ X.Modules))
     (U : X.Opens) (y : ⨁ k, Γ(A.X k, U)) (m : ℕ) :
     ((DirectSum.decompose (A.gradedSectionsGrading U) y m :

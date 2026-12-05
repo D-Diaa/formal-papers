@@ -74,9 +74,11 @@ lemma dicksonBinomCoeff_def (k i : ℕ) :
 /-- Base value $c(0, 0) = 2$ of `Pell.dicksonBinomCoeff`. -/
 @[simp, grind =]
 lemma dicksonBinomCoeff_zero_zero : dicksonBinomCoeff 0 0 = 2 := rfl
+
 /-- Constant-index value $c(k + 1, 0) = 1$ of `Pell.dicksonBinomCoeff`. -/
 @[simp, grind =]
 lemma dicksonBinomCoeff_succ_zero (k : ℕ) : dicksonBinomCoeff (k + 1) 0 = 1 := rfl
+
 /-- Vanishing $c(0, i + 1) = 0$ of `Pell.dicksonBinomCoeff`. -/
 @[simp, grind =]
 lemma dicksonBinomCoeff_zero_succ (i : ℕ) : dicksonBinomCoeff 0 (i + 1) = 0 := rfl
@@ -219,9 +221,11 @@ lemma signedPellPoly_def {R : Type*} [CommRing R] (ε : R) (k : ℕ) :
 /-- The $0$-th signed Pell polynomial $P_0^\varepsilon(X)$ equals $1$. -/
 @[simp, grind =]
 lemma signedPellPoly_zero {R : Type*} [CommRing R] (ε : R) : signedPellPoly ε 0 = 1 := rfl
+
 /-- The $1$-st signed Pell polynomial $P_1^\varepsilon(X)$ equals $X$. -/
 @[simp, grind =]
 lemma signedPellPoly_one {R : Type*} [CommRing R] (ε : R) : signedPellPoly ε 1 = X := rfl
+
 /-- Three-term recurrence $P_{k + 2}^\varepsilon(X) = 2 X P_{k + 1}^\varepsilon(X) -
 \varepsilon P_k^\varepsilon(X)$ for `Pell.signedPellPoly`. -/
 @[simp, grind =]
@@ -730,6 +734,7 @@ noncomputable def minPellFourN (d : ℕ) : ℕ :=
 /-- Definitional formula for `Pell.minPellFourM`. -/
 lemma minPellFourM_def (d : ℕ) :
     minPellFourM d = sInf {m : ℕ | ∃ n : ℕ, IsPellFourSol d m n} := rfl
+
 /-- Definitional formula for `Pell.minPellFourN`. -/
 lemma minPellFourN_def (d : ℕ) :
     minPellFourN d = sInf {n : ℕ | IsPellFourSol d (minPellFourM d) n} := rfl

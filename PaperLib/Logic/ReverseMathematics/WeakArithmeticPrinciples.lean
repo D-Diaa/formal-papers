@@ -58,28 +58,33 @@ theorem ModelsDelta1CA.mem_of_isSigma0 (hCA : ModelsDelta1CA M 𝒮) {m k : ℕ}
 theorem ModelsDelta1CA.empty_mem (hCA : ModelsDelta1CA M 𝒮) : (∅ : Set M) ∈ 𝒮 := by
   convert hCA.mem_of_isSigma0 .falsum .falsum Fin.elim0 Fin.elim0 (fun j ↦ Fin.elim0 j) using 1
   ext; simp
+
 /-- Every model of $\Delta^0_1\text{-}\mathsf{CA}$ contains the universe `Set.univ`. -/
 theorem ModelsDelta1CA.univ_mem (hCA : ModelsDelta1CA M 𝒮) : (Set.univ : Set M) ∈ 𝒮 := by
   convert hCA.mem_of_isSigma0 .top .top Fin.elim0 Fin.elim0 (fun j ↦ Fin.elim0 j) using 1
   ext; simp
+
 /-- Every model of $\Delta^0_1\text{-}\mathsf{CA}$ is closed under set complements. -/
 theorem ModelsDelta1CA.compl_mem (hCA : ModelsDelta1CA M 𝒮) {A : Set M} (hA : A ∈ 𝒮) :
     Aᶜ ∈ 𝒮 := by
   convert hCA.mem_of_isSigma0 (.not (.mem 0 (.var 0))) (.not (.mem _ _)) Fin.elim0 ![A]
     (fun j ↦ by fin_cases j; exact hA) using 1
   ext x; simp [show Fin.snoc (α := fun _ ↦ M) Fin.elim0 x 0 = x from rfl]
+
 /-- Every model of $\Delta^0_1\text{-}\mathsf{CA}$ is closed under binary unions. -/
 theorem ModelsDelta1CA.union_mem (hCA : ModelsDelta1CA M 𝒮) {A B : Set M}
     (hA : A ∈ 𝒮) (hB : B ∈ 𝒮) : A ∪ B ∈ 𝒮 := by
   convert hCA.mem_of_isSigma0 (.or (.mem 0 (.var 0)) (.mem 1 (.var 0))) (.or (.mem _ _) (.mem _ _))
     Fin.elim0 ![A, B] (fun j ↦ by fin_cases j <;> assumption) using 1
   ext x; simp [show Fin.snoc (α := fun _ ↦ M) Fin.elim0 x 0 = x from rfl]
+
 /-- Every model of $\Delta^0_1\text{-}\mathsf{CA}$ is closed under binary intersections. -/
 theorem ModelsDelta1CA.inter_mem (hCA : ModelsDelta1CA M 𝒮) {A B : Set M}
     (hA : A ∈ 𝒮) (hB : B ∈ 𝒮) : A ∩ B ∈ 𝒮 := by
   convert hCA.mem_of_isSigma0 (.and (.mem 0 (.var 0)) (.mem 1 (.var 0)))
     (.and (.mem _ _) (.mem _ _)) Fin.elim0 ![A, B] (fun j ↦ by fin_cases j <;> assumption) using 1
   ext x; simp [show Fin.snoc (α := fun _ ↦ M) Fin.elim0 x 0 = x from rfl]
+
 /-- Every model of $\Delta^0_1\text{-}\mathsf{CA}$ is closed under pointwise implication sets
 $\{x \in M \mid x \in A \to x \in B\}$. -/
 theorem ModelsDelta1CA.imp_mem (hCA : ModelsDelta1CA M 𝒮) {A B : Set M}
@@ -106,16 +111,19 @@ namespace ExpArith
 def mPairMemFormula {m k : ℕ} (j : Fin k) (tx ty : L2Term m) : L2Formula m k :=
   L2Formula.bdExLe (.add (.mul (.add tx ty) (.add (.add tx ty) .one)) (.mul (.add .one .one) ty))
     (.and (mPairEqFormula tx.lift ty.lift (.var (Fin.last m))) (.mem j (.var (Fin.last m))))
+
 /-- Definitional unfolding of `ExpArith.mPairMemFormula`. -/
 theorem mPairMemFormula_def {m k : ℕ} (j : Fin k) (tx ty : L2Term m) :
     mPairMemFormula j tx ty = L2Formula.bdExLe
       (.add (.mul (.add tx ty) (.add (.add tx ty) .one)) (.mul (.add .one .one) ty))
       (.and (mPairEqFormula tx.lift ty.lift (.var (Fin.last m)))
         (.mem j (.var (Fin.last m)))) := rfl
+
 /-- `mPairMemFormula` is $\Sigma^0_0$. -/
 theorem isSigma0_mPairMemFormula {m k : ℕ} (j : Fin k) (tx ty : L2Term m) :
     (mPairMemFormula j tx ty).IsSigma0 :=
   .bdExLe _ (.and (isSigma0_mPairEqFormula _ _ _) (.mem _ _))
+
 /-- Semantic characterization of `mPairMemFormula` under $\mathsf{I}\Sigma^0_0$. -/
 theorem holds_mPairMemFormula_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
     (hI0 : ModelsISigma 0 M 𝒮) {m k : ℕ} (j : Fin k) (tx ty : L2Term m) (v : Fin m → M)
@@ -135,18 +143,23 @@ variable {M : Type*} [ExpArith M]
 
 /-- Length-$t$ prefix code of a base-$2^K$ sequence code $c$: `modM c (exp2 (K * t))`. -/
 noncomputable def seqPrefix (K c t : M) : M := modM c (exp2 (K * t))
+
 /-- Definitional unfolding of `ExpArith.seqPrefix`. -/
 theorem seqPrefix_def (K c t : M) : seqPrefix K c t = modM c (exp2 (K * t)) := rfl
+
 /-- Upper bound `seqPrefix K c t < exp2 (K * t)` under $\mathsf{I}\Sigma^0_0$. -/
 theorem seqPrefix_lt {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (K c t : M) :
     seqPrefix K c t < exp2 (K * t) := modM_lt hI0 (exp2_pos (K * t))
+
 /-- The length-$0$ prefix of any sequence code is $0$. -/
 @[simp, grind =] theorem seqPrefix_zero (K c : M) : seqPrefix K c 0 = 0 := by
   rw [seqPrefix_def, mul_zero, exp2_zero]
   exact (divM_eq_and_modM_eq (q := c) (r := 0) (by simp) zero_lt_one).2
+
 /-- Any sequence code $c < 2^{K t}$ equals its own length-$t$ prefix. -/
 theorem seqPrefix_eq_self {K c t : M} (hc : c < exp2 (K * t)) : seqPrefix K c t = c :=
   (divM_eq_and_modM_eq (q := 0) (r := c) (by simp) hc).2
+
 /-- Extracting coordinate $i < t$ from `seqPrefix K c t` agrees with `seqAt K c i`. -/
 theorem seqAt_seqPrefix {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {K c t i : M} (hi : i < t) :
     seqAt K (seqPrefix K c t) i = seqAt K c i := by
@@ -170,6 +183,7 @@ theorem seqAt_seqPrefix {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {K c 
   calc q + exp2 K * (exp2 (K * d) * Q) = exp2 K * q' + v + exp2 K * (exp2 (K * d) * Q) := by
         rw [hqv]
     _ = exp2 K * (q' + exp2 (K * d) * Q) + v := by ring
+
 /-- Extending a prefix from length $t$ to $t + 1$ appends `seqAt K c t` in digit position $t$. -/
 theorem seqPrefix_append {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (K c t : M) :
     seqPrefix K c (t + 1) = seqPrefix K c t + exp2 (K * t) * seqAt K c t := by
@@ -182,6 +196,7 @@ theorem seqPrefix_append {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (K c
   calc c = exp2 (K * t) * (exp2 K * q' + v) + r := by rw [hqv, hcr]
     _ = exp2 (K * t) * exp2 K * q' + (r + exp2 (K * t) * v) := by ring
     _ = exp2 (K * (t + 1)) * q' + (r + exp2 (K * t) * v) := by rw [← exp2_add, mul_add, mul_one]
+
 /-- Nested prefix truncation: for $s \le t$, truncating a length-$t$ prefix to length $s$ yields
 the length-$s$ prefix. -/
 theorem seqPrefix_seqPrefix {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {K c t s : M}
@@ -203,14 +218,17 @@ end SeqPrefix
 def seqPrefixEqFormula {m k : ℕ} (tK tc tt tr : L2Term m) : L2Formula m k :=
   .and (.lt tr (.exp2 (.mul tK tt))) (L2Formula.bdExLe tc
     (.eq tc.lift (.add (.mul (.exp2 (.mul tK.lift tt.lift)) (.var (Fin.last m))) tr.lift)))
+
 /-- Definitional unfolding of `ExpArith.seqPrefixEqFormula`. -/
 theorem seqPrefixEqFormula_def {m k : ℕ} (tK tc tt tr : L2Term m) :
     seqPrefixEqFormula (k := k) tK tc tt tr = .and (.lt tr (.exp2 (.mul tK tt)))
       (L2Formula.bdExLe tc (.eq tc.lift
         (.add (.mul (.exp2 (.mul tK.lift tt.lift)) (.var (Fin.last m))) tr.lift))) := rfl
+
 /-- `seqPrefixEqFormula` is $\Sigma^0_0$. -/
 theorem isSigma0_seqPrefixEqFormula {m k : ℕ} (tK tc tt tr : L2Term m) :
     (seqPrefixEqFormula (k := k) tK tc tt tr).IsSigma0 := .and (.lt _ _) (.bdExLe _ (.eq _ _))
+
 /-- Semantic characterization of `seqPrefixEqFormula` under $\mathsf{I}\Sigma^0_0$. -/
 theorem holds_seqPrefixEqFormula_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
     (hI0 : ModelsISigma 0 M 𝒮) {m k : ℕ} (tK tc tt tr : L2Term m) (v : Fin m → M)
@@ -281,15 +299,18 @@ private theorem exists_seq_reencode_append (hI0 : ModelsISigma 0 M 𝒮) {K c n 
 
 private def stepGraph (step : M → M → M) : Set M :=
   {p : M | ∃ x : M, p = ExpArith.mPair x (step (ExpArith.mUnpair1 x) (ExpArith.mUnpair2 x))}
+
 private def stepGraphFormula : L2Formula 3 1 :=
   L2Formula.bdExLe
     (.add (.mul (.add (.var 0) (.var 1)) (.add (.add (.var 0) (.var 1)) .one))
       (.mul (.add .one .one) (.var 1)))
     (.and (ExpArith.mPairEqFormula (.var 0) (.var 1) (.var 3))
       (ExpArith.mPairMemFormula 0 (.var 3) (.var 2)))
+
 private theorem isSigma0_stepGraphFormula : stepGraphFormula.IsSigma0 :=
   .bdExLe _ (.and (ExpArith.isSigma0_mPairEqFormula _ _ _)
     (ExpArith.isSigma0_mPairMemFormula _ _ _))
+
 private theorem holds_stepGraphFormula_iff (hI0 : ModelsISigma 0 M 𝒮) (step : M → M → M)
     (i s s' : M) :
     stepGraphFormula.Holds (Fin.snoc (Fin.snoc (Fin.snoc Fin.elim0 i) s) s') ![stepGraph step] ↔
@@ -525,9 +546,11 @@ section OmegaModelBridges
 private def natPairEqFormula {m k : ℕ} (ta tb tp : L2Term m) : L2Formula m k :=
   (L2Formula.and (.lt ta tb) (.eq tp (.add (.mul tb tb) ta))).or
     (.and (.le tb ta) (.eq tp (.add (.add (.mul ta ta) ta) tb)))
+
 private theorem isSigma0_natPairEqFormula {m k : ℕ} (ta tb tp : L2Term m) :
     (natPairEqFormula (k := k) ta tb tp).IsSigma0 :=
   .or (.and (.lt _ _) (.eq _ _)) (.and (.le _ _) (.eq _ _))
+
 private theorem holds_natPairEqFormula_iff {m k : ℕ} (ta tb tp : L2Term m) (v : Fin m → ℕ)
     (S : Fin k → Set ℕ) :
     (natPairEqFormula ta tb tp).Holds v S ↔ Nat.pair (ta.eval v) (tb.eval v) = tp.eval v := by
@@ -538,6 +561,7 @@ private theorem holds_natPairEqFormula_iff {m k : ℕ} (ta tb tp : L2Term m) (v 
       fun heq ↦ Or.inl ⟨h, heq.symm⟩⟩
   · exact ⟨fun h' ↦ h'.elim (fun h1 ↦ absurd h1.1 h) (fun h2 ↦ h2.2.symm),
       fun heq ↦ Or.inr ⟨not_lt.mp h, heq.symm⟩⟩
+
 private theorem exists_bound_forall_lt {n : ℕ} {P : ℕ → ℕ → Prop}
     (h : ∀ k < n, ∃ w : ℕ, P k w) (hmono : ∀ k w₁ w₂, w₁ ≤ w₂ → P k w₁ → P k w₂) :
     ∃ W : ℕ, ∀ k < n, P k W := by
@@ -549,6 +573,7 @@ private theorem exists_bound_forall_lt {n : ℕ} {P : ℕ → ℕ → Prop}
     refine ⟨max W₁ W₂, fun k hk ↦ (Nat.lt_succ_iff_lt_or_eq.mp hk).elim
       (fun hlt ↦ hmono k W₁ _ (le_max_left _ _) (hW₁ k hlt))
       (fun hkn ↦ hkn ▸ hmono n W₂ _ (le_max_right _ _) hW₂)⟩
+
 private theorem exists_seqAt_of_list (σ : List ℕ) :
     ∃ K s : ℕ, s < 2 ^ (K * σ.length) ∧ ∀ k < σ.length, ExpArith.seqAt K s k = σ.getD k 0 := by
   obtain ⟨M, hM⟩ := exists_bound_forall_lt (n := σ.length) (P := fun k M ↦ σ.getD k 0 ≤ M)
@@ -563,12 +588,16 @@ private theorem exists_seqAt_of_list (σ : List ℕ) :
       (lt_of_le_of_lt (hM n (Nat.lt_of_succ_le hn)) Nat.lt_two_pow_self)
     exact ⟨s + 2 ^ (M * n) * σ.getD n 0, hs', fun k hk ↦ (Nat.lt_succ_iff_lt_or_eq.mp hk).elim
       (fun hlt ↦ (hold k hlt).trans (hprev k hlt)) (fun hkn ↦ hkn ▸ hnat)⟩
+
 private abbrev bdEx₂ {m k : ℕ} (b : L2Term m) (φ : L2Formula (m + 2) k) : L2Formula m k :=
   L2Formula.bdExLe b (L2Formula.bdExLe b.lift φ)
+
 private abbrev bdEx₃ {m k : ℕ} (b : L2Term m) (φ : L2Formula (m + 3) k) : L2Formula m k :=
   L2Formula.bdExLe b (bdEx₂ b.lift φ)
+
 private theorem isSigma0_bdEx₂ {m k : ℕ} {b : L2Term m} {φ : L2Formula (m + 2) k}
     (h : φ.IsSigma0) : (bdEx₂ b φ).IsSigma0 := .bdExLe _ (.bdExLe _ h)
+
 private theorem isSigma0_bdEx₃ {m k : ℕ} {b : L2Term m} {φ : L2Formula (m + 3) k}
     (h : φ.IsSigma0) : (bdEx₃ b φ).IsSigma0 := .bdExLe _ (isSigma0_bdEx₂ h)
 
@@ -833,10 +862,12 @@ private theorem isTuringIdeal_of_modelsDelta1CA_nat {𝒮 : Set (Set ℕ)}
 private def finJoin : ∀ {k : ℕ}, (Fin k → Set ℕ) → Set ℕ
   | 0, _ => ∅
   | _ + 1, S => (S 0).turingJoin (finJoin (S ∘ Fin.succ))
+
 private theorem finJoin_mem {𝒮 : Set (Set ℕ)} (hT : IsTuringIdeal 𝒮) :
     ∀ {k : ℕ} {S : Fin k → Set ℕ}, (∀ j, S j ∈ 𝒮) → finJoin S ∈ 𝒮
   | 0, _, _ => hT.empty_mem
   | _ + 1, _, hS => hT.turingJoin_mem (hS 0) (finJoin_mem hT fun j ↦ hS j.succ)
+
 private theorem turingReducible_finJoin :
     ∀ {k : ℕ} (S : Fin k → Set ℕ) (j : Fin k), (S j).oracle ≤ᵀ (finJoin S).oracle
   | 0, _, j => Fin.elim0 j
@@ -846,6 +877,7 @@ private theorem turingReducible_finJoin :
     | succ j =>
       exact (turingReducible_finJoin (S ∘ Fin.succ) j).trans
         (Set.oracle_turingJoin_turingReducible_iff.1 (TuringReducible.refl _)).2
+
 private theorem primrec_two_pow : Primrec (fun n : ℕ ↦ 2 ^ n) :=
   (Primrec.nat_iff.2 Nat.Primrec.pow).comp
     (Primrec₂.natPair.comp (Primrec.const 2) Primrec.id) |>.of_eq fun n ↦ by simp
@@ -860,6 +892,7 @@ private theorem computableIn_l2Term_eval {Z : Set ℕ} {α : Type*} [Primcodable
   | add _ _ ih₁ ih₂ => exact Primrec.nat_add.computableIn.comp (ih₁.pair ih₂)
   | mul _ _ ih₁ ih₂ => exact Primrec.nat_mul.computableIn.comp (ih₁.pair ih₂)
   | exp2 _ ih => exact primrec_two_pow.computableIn.comp ih
+
 private theorem computableIn_allLe {Z : Set ℕ} {α : Type*} [Primcodable α]
     {p : α × ℕ → Bool} {b : α → ℕ}
     (hp : ComputableIn {Z.oracle} p) (hb : ComputableIn {Z.oracle} b) :
@@ -881,12 +914,14 @@ private theorem computableIn_allLe {Z : Set ℕ} {α : Type*} [Primcodable α]
     simp only [Bool.and_eq_true, ih]
     exact ⟨fun ⟨h1, h2⟩ x hx ↦ (Nat.lt_succ_iff_lt_or_eq.mp hx).elim (h1 x) (fun h ↦ h ▸ h2),
       fun h ↦ ⟨fun x hx ↦ h x (Nat.lt_succ_of_lt hx), h n (Nat.lt_succ_self n)⟩⟩
+
 private theorem computableIn_snoc {Z : Set ℕ} {α : Type*} [Primcodable α] {m : ℕ}
     {g : α → Fin m → ℕ} (hg : ∀ i, ComputableIn {Z.oracle} (fun a ↦ g a i)) (i : Fin (m + 1)) :
     ComputableIn {Z.oracle} (fun p : α × ℕ ↦ Fin.snoc (α := fun _ ↦ ℕ) (g p.1) p.2 i) := by
   cases i using Fin.lastCases with
   | last => simpa using ComputableIn.snd
   | cast i => simpa using (hg i).comp ComputableIn.fst
+
 private theorem computableIn_l2Formula_isSigma0 {Z : Set ℕ} {m k : ℕ} {φ : L2Formula m k}
     (hφ : φ.IsSigma0) :
     ∀ {S : Fin k → Set ℕ}, (∀ j, (S j).oracle ≤ᵀ Z.oracle) →
@@ -935,6 +970,7 @@ private theorem computableIn_l2Formula_isSigma0 {Z : Set ℕ} {m k : ℕ} {φ : 
     rw [L2Formula.holds_bdExLe, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, hfiff]; push Not
     exact exists_congr fun x ↦ and_congr_right fun _ ↦ by
       cases h : bψ (a, x) <;> simp [h, ← hψ (a, x)]
+
 private theorem modelsDelta1CA_nat_of_isTuringIdeal {𝒮 : Set (Set ℕ)} (hT : IsTuringIdeal 𝒮) :
     ModelsDelta1CA ℕ 𝒮 := by
   intro m k φ ψ hφ hψ v S hS hequiv
@@ -994,12 +1030,14 @@ satisfies $\Delta^0_1$-comprehension iff $\mathcal{S}$ is a Turing ideal. -/
 theorem modelsDelta1CA_nat_iff_isTuringIdeal {𝒮 : Set (Set ℕ)} :
     ModelsDelta1CA ℕ 𝒮 ↔ IsTuringIdeal 𝒮 :=
   ⟨isTuringIdeal_of_modelsDelta1CA_nat, modelsDelta1CA_nat_of_isTuringIdeal⟩
+
 /-- **$\omega$-model bridge for $\mathsf{RCA}_0^*$**: $(\mathbb{N}, \mathcal{S})$ models
 $\mathsf{RCA}_0^*$ iff $\mathcal{S}$ is a Turing ideal. -/
 theorem modelsRCA0Star_nat_iff_isTuringIdeal {𝒮 : Set (Set ℕ)} :
     ModelsRCA0Star ℕ 𝒮 ↔ IsTuringIdeal 𝒮 :=
   ⟨fun h ↦ modelsDelta1CA_nat_iff_isTuringIdeal.mp h.2,
    fun h ↦ ⟨modelsISigma_nat 0 𝒮, modelsDelta1CA_nat_iff_isTuringIdeal.mpr h⟩⟩
+
 /-- **$\omega$-model bridge for $\mathsf{RCA}_0$** (Friedman): $(\mathbb{N}, \mathcal{S})$ models
 $\mathsf{RCA}_0$ iff $\mathcal{S}$ is a Turing ideal. -/
 theorem modelsRCA0_nat_iff_isTuringIdeal {𝒮 : Set (Set ℕ)} :
@@ -1024,15 +1062,18 @@ private theorem mem_exists_of_jump {𝒮 : Set (Set ℕ)} (hT : IsTuringIdeal �
 private def decodeTupleSnoc : ∀ (m : ℕ), ℕ → Fin m → ℕ
   | 0, _ => Fin.elim0
   | m + 1, u => Fin.snoc (decodeTupleSnoc m u.unpair.1) u.unpair.2
+
 private def encodeTupleSnoc : ∀ {m : ℕ}, (Fin m → ℕ) → ℕ
   | 0, _ => 0
   | _ + 1, v => Nat.pair (encodeTupleSnoc (fun i ↦ v i.castSucc)) (v (Fin.last _))
+
 private theorem decodeTupleSnoc_encodeTupleSnoc :
     ∀ {m : ℕ} (v : Fin m → ℕ), decodeTupleSnoc m (encodeTupleSnoc v) = v
   | 0, _ => funext fun i ↦ Fin.elim0 i
   | _ + 1, v => by
     simp only [decodeTupleSnoc, encodeTupleSnoc, Nat.unpair_pair, decodeTupleSnoc_encodeTupleSnoc]
     ext i; cases i using Fin.lastCases <;> simp
+
 private theorem primrec_decodeTupleSnoc :
     ∀ {m : ℕ} (i : Fin m), Primrec (fun u : ℕ ↦ decodeTupleSnoc m u i)
   | 0, i => Fin.elim0 i
@@ -1041,6 +1082,7 @@ private theorem primrec_decodeTupleSnoc :
     | last => simpa [decodeTupleSnoc] using Primrec.snd.comp Primrec.unpair
     | cast i => simpa [decodeTupleSnoc] using
         (primrec_decodeTupleSnoc i).comp (Primrec.fst.comp Primrec.unpair)
+
 private theorem primrec_l2Term_decodeTupleSnoc {m : ℕ} (t : L2Term m) :
     Primrec (fun u : ℕ ↦ t.eval (decodeTupleSnoc m u)) := by
   induction t with
@@ -1103,6 +1145,7 @@ theorem modelsACA0_nat_iff_isTuringIdeal_jump {𝒮 : Set (Set ℕ)} :
 private def decodeTupleCons : ∀ (m : ℕ), ℕ → Fin m → ℕ
   | 0, _ => Fin.elim0
   | m + 1, u => Fin.cons u.unpair.1 (decodeTupleCons m u.unpair.2)
+
 private theorem primrec_decodeTupleCons :
     ∀ {m : ℕ} (i : Fin m), Primrec (fun u : ℕ ↦ decodeTupleCons m u i)
   | 0, i => Fin.elim0 i
@@ -1266,17 +1309,21 @@ theorem isACA0Model_iff_isTuringIdeal_jump {𝒮 : Set (Set ℕ)} :
 theorem modelsACA0_nat_iff_isACA0Model {𝒮 : Set (Set ℕ)} :
     ModelsACA0 ℕ 𝒮 ↔ IsACA0Model 𝒮 :=
   modelsACA0_nat_iff_isTuringIdeal_jump.trans isACA0Model_iff_isTuringIdeal_jump.symm
+
 /-- Non-vacuity witness: the computable $\omega$-model $\mathsf{REC}$ satisfies $\mathsf{RCA}_0$. -/
 theorem modelsRCA0_nat_computableOmegaModel : ModelsRCA0 ℕ computableOmegaModel :=
   modelsRCA0_nat_iff_isTuringIdeal.mpr isTuringIdeal_computableOmegaModel
+
 /-- Separation witness: $\mathsf{REC}$ refutes $\mathsf{ACA}_0$. -/
 theorem not_modelsACA0_nat_computableOmegaModel : ¬ ModelsACA0 ℕ computableOmegaModel :=
   fun h ↦ not_isACA0Model_computableOmegaModel (modelsACA0_nat_iff_isACA0Model.mp h)
+
 /-- Strict separation of $\mathsf{RCA}_0$ from $\mathsf{ACA}_0$ on $\omega$-models. -/
 theorem exists_modelsRCA0_not_modelsACA0 :
     ∃ 𝒮 : Set (Set ℕ), ModelsRCA0 ℕ 𝒮 ∧ ¬ ModelsACA0 ℕ 𝒮 :=
   ⟨computableOmegaModel, modelsRCA0_nat_computableOmegaModel,
     not_modelsACA0_nat_computableOmegaModel⟩
+
 /-- Nonstandard separation witness: `(ElemCut, ElemCut.Delta1Def)` models $\mathsf{RCA}_0^*$
 while refuting $\mathsf{RCA}_0$. -/
 theorem modelsRCA0Star_elemCut_and_not_modelsRCA0 :

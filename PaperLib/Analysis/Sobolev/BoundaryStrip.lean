@@ -64,25 +64,35 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- The **regularized boundary distance** $\widetilde{\delta}_{s, h}(x) = h + \delta_s(x)$
 relative to $s \subseteq X$ at scale $h \in \mathbb{R}$. -/
 def regBoundaryDist (s : Set X) (h : ℝ) (x : X) : ℝ := h + boundaryDist s x
+
 lemma regBoundaryDist_def (s : Set X) (h : ℝ) :
     regBoundaryDist s h = fun x ↦ h + boundaryDist s x := rfl
+
 @[simp, grind =] lemma regBoundaryDist_apply (s : Set X) (h : ℝ) (x : X) :
     regBoundaryDist s h x = h + boundaryDist s x := rfl
+
 @[grind =] lemma regBoundaryDist_zero (s : Set X) (x : X) :
     regBoundaryDist s 0 x = boundaryDist s x := by simp
+
 @[grind =] lemma regBoundaryDist_univ (h : ℝ) (x : X) :
     regBoundaryDist (Set.univ : Set X) h x = h := by simp
+
 @[grind =] lemma regBoundaryDist_empty (h : ℝ) (x : X) :
     regBoundaryDist (∅ : Set X) h x = h := by simp
+
 lemma regBoundaryDist_eq_of_notMem {s : Set X} (h : ℝ) {x : X} (hx : x ∉ s) :
     regBoundaryDist s h x = h := by
   rw [regBoundaryDist_apply, boundaryDist_eq_zero_of_notMem hx, add_zero]
+
 lemma regBoundaryDist_pos_of_pos (s : Set X) {h : ℝ} (hh : 0 < h) (x : X) :
     0 < regBoundaryDist s h x := add_pos_of_pos_of_nonneg hh (boundaryDist_nonneg s x)
+
 lemma regBoundaryDist_nonneg_of_nonneg (s : Set X) {h : ℝ} (hh : 0 ≤ h) (x : X) :
     0 ≤ regBoundaryDist s h x := add_nonneg hh (boundaryDist_nonneg s x)
+
 lemma le_regBoundaryDist (s : Set X) (h : ℝ) (x : X) : h ≤ regBoundaryDist s h x :=
   le_add_of_nonneg_right (boundaryDist_nonneg s x)
+
 lemma boundaryDist_le_regBoundaryDist_of_nonneg (s : Set X) {h : ℝ} (hh : 0 ≤ h) (x : X) :
     boundaryDist s x ≤ regBoundaryDist s h x := le_add_of_nonneg_left hh
 
@@ -92,47 +102,61 @@ lemma lipschitzWith_one_regBoundaryDist (s : Set X) (h : ℝ) :
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa only [regBoundaryDist_apply, Real.dist_eq, add_sub_add_left_eq_sub, NNReal.coe_one,
       one_mul] using abs_boundaryDist_sub_le s x y
+
 @[continuity, fun_prop]
 lemma continuous_regBoundaryDist (s : Set X) (h : ℝ) : Continuous (regBoundaryDist s h) :=
   (lipschitzWith_one_regBoundaryDist s h).continuous
+
 @[continuity, fun_prop]
 lemma continuous_regBoundaryDist_rpow (s : Set X) {h : ℝ} (hh : 0 < h) (p : ℝ) :
     Continuous fun x ↦ regBoundaryDist s h x ^ p :=
   (continuous_regBoundaryDist s h).rpow continuous_const fun x ↦
     Or.inl (regBoundaryDist_pos_of_pos s hh x).ne'
+
 @[continuity, fun_prop]
 lemma continuous_rpow_regBoundaryDist (s : Set X) {h : ℝ} (hh : 0 < h) (x : X) :
     Continuous fun p : ℝ ↦ regBoundaryDist s h x ^ p :=
   continuous_const.rpow continuous_id fun _ ↦ Or.inl (regBoundaryDist_pos_of_pos s hh x).ne'
+
 lemma measurable_boundaryDist_rpow [MeasurableSpace X] [OpensMeasurableSpace X]
     (s : Set X) (p : ℝ) : Measurable fun x ↦ boundaryDist s x ^ p :=
   (continuous_boundaryDist s).measurable.pow_const p
+
 lemma measurable_regBoundaryDist_rpow [MeasurableSpace X] [OpensMeasurableSpace X]
     (s : Set X) (h p : ℝ) : Measurable fun x ↦ regBoundaryDist s h x ^ p :=
   (continuous_regBoundaryDist s h).measurable.pow_const p
 
 /-- The **boundary strip** $S_h(s) = \{x \in s : \delta_s(x) < h\}$ of width $h$ in $s$. -/
 def boundaryStrip (s : Set X) (h : ℝ) : Set X := {x ∈ s | boundaryDist s x < h}
+
 lemma boundaryStrip_def (s : Set X) (h : ℝ) :
     boundaryStrip s h = {x ∈ s | boundaryDist s x < h} := rfl
+
 @[simp, grind =] lemma mem_boundaryStrip_iff {s : Set X} {h : ℝ} {x : X} :
     x ∈ boundaryStrip s h ↔ x ∈ s ∧ boundaryDist s x < h := Iff.rfl
+
 lemma boundaryStrip_subset (s : Set X) (h : ℝ) : boundaryStrip s h ⊆ s := fun _ hx ↦ hx.1
+
 lemma boundaryStrip_mono_right (s : Set X) {h₁ h₂ : ℝ} (hh : h₁ ≤ h₂) :
     boundaryStrip s h₁ ⊆ boundaryStrip s h₂ := fun _ hx ↦ ⟨hx.1, hx.2.trans_le hh⟩
+
 lemma boundaryStrip_eq_empty_of_nonpos (s : Set X) {h : ℝ} (hh : h ≤ 0) :
     boundaryStrip s h = ∅ := by
   ext x; simp only [mem_boundaryStrip_iff, mem_empty_iff_false, iff_false, not_and, not_lt]
   exact fun _ ↦ hh.trans (boundaryDist_nonneg s x)
+
 @[simp, grind =] lemma boundaryStrip_zero (s : Set X) : boundaryStrip s 0 = ∅ :=
   boundaryStrip_eq_empty_of_nonpos s le_rfl
+
 @[simp, grind =] lemma boundaryStrip_empty (h : ℝ) :
     boundaryStrip (∅ : Set X) h = ∅ := by ext x; simp
+
 /-- Because `Metric.boundaryDist Set.univ x = 0` by totalization of `Metric.infDist`,
 `Metric.boundaryStrip Set.univ h` is `Set.univ` for $h > 0$ and `∅` for $h \le 0$. -/
 lemma boundaryStrip_univ (h : ℝ) :
     boundaryStrip (Set.univ : Set X) h = if 0 < h then Set.univ else ∅ := by
   by_cases hh : 0 < h <;> ext x <;> simp [hh]
+
 @[simp, grind =] lemma boundaryStrip_univ_of_pos {h : ℝ} (hh : 0 < h) :
     boundaryStrip (Set.univ : Set X) h = Set.univ := by ext x; simp [hh]
 
@@ -151,9 +175,11 @@ theorem measurableSet_boundaryStrip [MeasurableSpace X] [OpensMeasurableSpace X]
 lemma regBoundaryDist_le_of_mem_boundaryStrip {s : Set X} {c h : ℝ} {x : X}
     (hx : x ∈ boundaryStrip s (c * h)) : regBoundaryDist s h x ≤ (c + 1) * h := by
   rw [regBoundaryDist_apply]; linarith [(mem_boundaryStrip_iff.mp hx).2]
+
 lemma le_boundaryDist_of_mem_sdiff_boundaryStrip {s : Set X} {r : ℝ} {x : X}
     (hx : x ∈ s \ boundaryStrip s r) : r ≤ boundaryDist s x := by
   rcases hx with ⟨hxs, hnx⟩; rw [mem_boundaryStrip_iff, not_and, not_lt] at hnx; exact hnx hxs
+
 lemma le_regBoundaryDist_of_mem_sdiff_boundaryStrip {s : Set X} {r h : ℝ} (hh : 0 ≤ h)
     {x : X} (hx : x ∈ s \ boundaryStrip s r) : r ≤ regBoundaryDist s h x :=
   (le_add_of_nonneg_left hh).trans
@@ -205,14 +231,17 @@ variable {X : Type*} [PseudoMetricSpace X]
 lemma boundaryDist_rpow_le_regBoundaryDist_rpow (s : Set X) {h p : ℝ} (hh : 0 ≤ h)
     (hp : 0 ≤ p) (x : X) : boundaryDist s x ^ p ≤ regBoundaryDist s h x ^ p :=
   Real.rpow_le_rpow (boundaryDist_nonneg s x) (boundaryDist_le_regBoundaryDist_of_nonneg s hh x) hp
+
 lemma regBoundaryDist_rpow_le_boundaryDist_rpow {s : Set X} {h p : ℝ} {x : X}
     (hd : 0 < boundaryDist s x) (hh : 0 ≤ h) (hp : p ≤ 0) :
     regBoundaryDist s h x ^ p ≤ boundaryDist s x ^ p :=
   Real.rpow_le_rpow_of_nonpos hd (boundaryDist_le_regBoundaryDist_of_nonneg s hh x) hp
+
 lemma regBoundaryDist_rpow_le_boundaryDist_rpow_of_isOpen {s : Set X} (hs : IsOpen s)
     (hne : sᶜ.Nonempty) {h p : ℝ} (hh : 0 ≤ h) (hp : p ≤ 0) {x : X} (hx : x ∈ s) :
     regBoundaryDist s h x ^ p ≤ boundaryDist s x ^ p :=
   regBoundaryDist_rpow_le_boundaryDist_rpow (boundaryDist_pos_of_isOpen hs hne hx) hh hp
+
 lemma regBoundaryDist_rpow_le_rpow_of_nonpos (s : Set X) {h p : ℝ} (hh : 0 < h) (hp : p ≤ 0)
     (x : X) : regBoundaryDist s h x ^ p ≤ h ^ p :=
   Real.rpow_le_rpow_of_nonpos hh (le_regBoundaryDist s h x) hp
@@ -231,27 +260,33 @@ lemma regBoundaryDist_rpow_neg_half_sub_le (s : Set X) {h ε : ℝ} (hh : 0 < h)
     (x : X) : regBoundaryDist s h x ^ (-(1 / 2 : ℝ) - ε) ≤
       h ^ (-ε) * regBoundaryDist s h x ^ (-(1 / 2 : ℝ)) :=
   regBoundaryDist_rpow_sub_le s hh hε x
+
 lemma regBoundaryDist_rpow_neg_half_le (s : Set X) {h ε : ℝ} (hh : 0 < h) (hε : 0 ≤ ε)
     (x : X) : regBoundaryDist s h x ^ (-(1 / 2 : ℝ)) ≤
       h ^ (-ε) * regBoundaryDist s h x ^ (-(1 / 2 : ℝ) + ε) := by
   simpa only [add_sub_cancel_right] using
     regBoundaryDist_rpow_sub_le s (a := -(1 / 2 : ℝ) + ε) hh hε x
+
 lemma boundaryDist_rpow_le_of_mem_boundaryStrip {s : Set X} {r a : ℝ} {x : X}
     (hx : x ∈ boundaryStrip s r) (ha : 0 ≤ a) : boundaryDist s x ^ a ≤ r ^ a :=
   Real.rpow_le_rpow (boundaryDist_nonneg s x) (mem_boundaryStrip_iff.mp hx).2.le ha
+
 lemma regBoundaryDist_rpow_le_of_mem_boundaryStrip {s : Set X} {c h a : ℝ} (hh : 0 ≤ h)
     {x : X} (hx : x ∈ boundaryStrip s (c * h)) (ha : 0 ≤ a) :
     regBoundaryDist s h x ^ a ≤ ((c + 1) * h) ^ a :=
   Real.rpow_le_rpow (regBoundaryDist_nonneg_of_nonneg s hh x)
     (regBoundaryDist_le_of_mem_boundaryStrip hx) ha
+
 lemma rpow_le_regBoundaryDist_rpow_of_mem_sdiff_boundaryStrip {s : Set X} {r h a : ℝ}
     (hr : 0 ≤ r) (hh : 0 ≤ h) {x : X} (hx : x ∈ s \ boundaryStrip s r) (ha : 0 ≤ a) :
     r ^ a ≤ regBoundaryDist s h x ^ a :=
   Real.rpow_le_rpow hr (le_regBoundaryDist_of_mem_sdiff_boundaryStrip hh hx) ha
+
 lemma regBoundaryDist_rpow_le_of_mem_sdiff_boundaryStrip {s : Set X} {r h a : ℝ}
     (hr : 0 < r) (hh : 0 ≤ h) {x : X} (hx : x ∈ s \ boundaryStrip s r) (ha : a ≤ 0) :
     regBoundaryDist s h x ^ a ≤ r ^ a :=
   Real.rpow_le_rpow_of_nonpos hr (le_regBoundaryDist_of_mem_sdiff_boundaryStrip hh hx) ha
+
 lemma regBoundaryDist_rpow_le_add_diam_of_isBounded {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {s : Set E} (hs : IsBounded s) {h p : ℝ} (hh : 0 ≤ h) (hp : 0 ≤ p)
     {x : E} (hx : x ∈ s) : regBoundaryDist s h x ^ p ≤ (h + diam s) ^ p :=

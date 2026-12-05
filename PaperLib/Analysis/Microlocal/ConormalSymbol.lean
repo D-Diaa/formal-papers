@@ -74,34 +74,45 @@ variable {X : Type*}
 /-- Positive homogeneity of degree $d \in \mathbb{R}$ on $\mathbb{R} \setminus \{0\}$. -/
 def IsHomogeneous1D (d : ℝ) (f : ℝ → ℂ) : Prop :=
   ∀ ξ : ℝ, ξ ≠ 0 → ∀ t : ℝ, 0 < t → f (t * ξ) = ((t ^ d : ℝ) : ℂ) * f ξ
+
 lemma isHomogeneous1D_def (d : ℝ) (f : ℝ → ℂ) : IsHomogeneous1D d f =
     (∀ ξ : ℝ, ξ ≠ 0 → ∀ t : ℝ, 0 < t → f (t * ξ) = ((t ^ d : ℝ) : ℂ) * f ξ) := rfl
+
 @[simp, grind =] lemma isHomogeneous1D_iff {d : ℝ} {f : ℝ → ℂ} : IsHomogeneous1D d f ↔
     ∀ ξ : ℝ, ξ ≠ 0 → ∀ t : ℝ, 0 < t → f (t * ξ) = ((t ^ d : ℝ) : ℂ) * f ξ := Iff.rfl
+
 lemma isHomogeneous1D_zero (d : ℝ) : IsHomogeneous1D d (0 : ℝ → ℂ) := fun _ _ _ _ ↦ by simp
+
 lemma IsHomogeneous1D.add {d : ℝ} {f g : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     (hg : IsHomogeneous1D d g) : IsHomogeneous1D d (fun ξ ↦ f ξ + g ξ) :=
   fun ξ hξ t ht ↦ by dsimp only; rw [hf ξ hξ t ht, hg ξ hξ t ht, mul_add]
+
 lemma IsHomogeneous1D.neg {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f) :
     IsHomogeneous1D d (fun ξ ↦ -f ξ) := fun ξ hξ t ht ↦ by dsimp only; rw [hf ξ hξ t ht, mul_neg]
+
 lemma IsHomogeneous1D.sub {d : ℝ} {f g : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     (hg : IsHomogeneous1D d g) : IsHomogeneous1D d (fun ξ ↦ f ξ - g ξ) :=
   fun ξ hξ t ht ↦ by dsimp only; rw [hf ξ hξ t ht, hg ξ hξ t ht, mul_sub]
+
 lemma IsHomogeneous1D.const_mul {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f) (c : ℂ) :
     IsHomogeneous1D d (fun ξ ↦ c * f ξ) := fun ξ hξ t ht ↦ by dsimp only; rw [hf ξ hξ t ht]; ring
+
 lemma IsHomogeneous1D.mul {d₁ d₂ : ℝ} {f g : ℝ → ℂ} (hf : IsHomogeneous1D d₁ f)
     (hg : IsHomogeneous1D d₂ g) : IsHomogeneous1D (d₁ + d₂) (fun ξ ↦ f ξ * g ξ) := fun ξ hξ t ht ↦
   by dsimp only; rw [hf ξ hξ t ht, hg ξ hξ t ht, Real.rpow_add ht, Complex.ofReal_mul]; ring
+
 lemma isHomogeneous1D_sum {ι : Type*} {d : ℝ} (s : Finset ι) {f : ι → ℝ → ℂ}
     (hf : ∀ i ∈ s, IsHomogeneous1D d (f i)) : IsHomogeneous1D d (fun ξ ↦ ∑ i ∈ s, f i ξ) :=
   fun ξ hξ t ht ↦ by
     dsimp only; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i hi ↦ hf i hi ξ hξ t ht
+
 lemma IsHomogeneous1D.eq_rpow_abs_mul {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     {ξ : ℝ} (hξ : ξ ≠ 0) : f ξ = ((|ξ| ^ d : ℝ) : ℂ) * (if 0 < ξ then f 1 else f (-1)) := by
   split_ifs with h
   · simpa [mul_one, abs_of_pos h] using hf 1 one_ne_zero |ξ| (abs_pos.mpr hξ)
   · simpa [abs_of_neg (lt_of_le_of_ne (not_lt.mp h) hξ)] using
       hf (-1) (by norm_num) |ξ| (abs_pos.mpr hξ)
+
 lemma IsHomogeneous1D.norm_le {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     {ξ : ℝ} (hξ : ξ ≠ 0) : ‖f ξ‖ ≤ max ‖f 1‖ ‖f (-1)‖ * |ξ| ^ d := by
   rw [hf.eq_rpow_abs_mul hξ, norm_mul, Complex.norm_real, Real.norm_eq_abs,
@@ -109,9 +120,11 @@ lemma IsHomogeneous1D.norm_le {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D 
   exact mul_le_mul_of_nonneg_right
     (by split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _])
     (Real.rpow_nonneg (abs_nonneg ξ) d)
+
 lemma isHomogeneous1D_rpow_abs (d : ℝ) :
     IsHomogeneous1D d (fun ξ : ℝ ↦ ((|ξ| ^ d : ℝ) : ℂ)) := fun ξ _ t ht ↦ by
   dsimp only; rw [abs_mul, abs_of_pos ht, Real.mul_rpow ht.le (abs_nonneg ξ), Complex.ofReal_mul]
+
 lemma isHomogeneous1D_sign_rpow_abs (d : ℝ) :
     IsHomogeneous1D d (fun ξ : ℝ ↦ ((if 0 < ξ then |ξ| ^ d else -(|ξ| ^ d) : ℝ) : ℂ)) :=
   fun ξ hξ t ht ↦ by
@@ -120,40 +133,51 @@ lemma isHomogeneous1D_sign_rpow_abs (d : ℝ) :
       rw [abs_mul, abs_of_pos ht, Real.mul_rpow ht.le (abs_nonneg ξ)]; push_cast; ring
     · simp only [mul_pos ht hgt, hgt, ↓reduceIte]
       rw [abs_mul, abs_of_pos ht, Real.mul_rpow ht.le (abs_nonneg ξ), Complex.ofReal_mul]
+
 /-- The 1D symbol order bound $\|a(x, \xi)\| \le C |\xi|^m$ on $\{|\xi| \ge 1\}$. -/
 def IsSymbolOrder1D (m : ℝ) (a : X → ℝ → ℂ) : Prop :=
   ∀ x : X, ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : ℝ, 1 ≤ |ξ| → ‖a x ξ‖ ≤ C * |ξ| ^ m
+
 lemma isSymbolOrder1D_def (m : ℝ) (a : X → ℝ → ℂ) : IsSymbolOrder1D m a =
     (∀ x : X, ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : ℝ, 1 ≤ |ξ| → ‖a x ξ‖ ≤ C * |ξ| ^ m) := rfl
+
 @[simp, grind =] lemma isSymbolOrder1D_iff {m : ℝ} {a : X → ℝ → ℂ} : IsSymbolOrder1D m a ↔
     ∀ x : X, ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : ℝ, 1 ≤ |ξ| → ‖a x ξ‖ ≤ C * |ξ| ^ m := Iff.rfl
+
 lemma isSymbolOrder1D_zero (m : ℝ) : IsSymbolOrder1D m (0 : X → ℝ → ℂ) :=
   fun _ ↦ ⟨0, le_rfl, fun _ _ ↦ by simp⟩
+
 lemma IsSymbolOrder1D.mono {m₁ m₂ : ℝ} {a : X → ℝ → ℂ} (ha : IsSymbolOrder1D m₁ a)
     (hm : m₁ ≤ m₂) : IsSymbolOrder1D m₂ a := fun x ↦ let ⟨C, hC, h⟩ := ha x
   ⟨C, hC, fun ξ hξ ↦ (h ξ hξ).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hξ hm) hC)⟩
+
 lemma IsSymbolOrder1D.add {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSymbolOrder1D m a)
     (hb : IsSymbolOrder1D m b) : IsSymbolOrder1D m (fun x ξ ↦ a x ξ + b x ξ) := fun x ↦
   let ⟨C₁, hC₁, h₁⟩ := ha x; let ⟨C₂, hC₂, h₂⟩ := hb x
   ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun ξ hξ ↦ by
     linarith [norm_add_le (a x ξ) (b x ξ), h₁ ξ hξ, h₂ ξ hξ]⟩
+
 lemma IsSymbolOrder1D.neg {m : ℝ} {a : X → ℝ → ℂ} (ha : IsSymbolOrder1D m a) :
     IsSymbolOrder1D m (fun x ξ ↦ -a x ξ) := fun x ↦
   let ⟨C, hC, h⟩ := ha x; ⟨C, hC, fun ξ hξ ↦ by simpa only [norm_neg] using h ξ hξ⟩
+
 lemma IsSymbolOrder1D.sub {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSymbolOrder1D m a)
     (hb : IsSymbolOrder1D m b) : IsSymbolOrder1D m (fun x ξ ↦ a x ξ - b x ξ) := by
   simpa only [sub_eq_add_neg] using ha.add hb.neg
+
 lemma IsSymbolOrder1D.smul_left {m : ℝ} {a : X → ℝ → ℂ} (ha : IsSymbolOrder1D m a) (c : X → ℂ) :
     IsSymbolOrder1D m (fun x ξ ↦ c x * a x ξ) := fun x ↦ let ⟨C, hC, h⟩ := ha x
   ⟨‖c x‖ * C, mul_nonneg (norm_nonneg _) hC, fun ξ hξ ↦ by
     rw [norm_mul, mul_assoc]; exact mul_le_mul_of_nonneg_left (h ξ hξ) (norm_nonneg _)⟩
+
 lemma IsSymbolOrder1D.mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : IsSymbolOrder1D m₁ a)
     (hb : IsSymbolOrder1D m₂ b) : IsSymbolOrder1D (m₁ + m₂) (fun x ξ ↦ a x ξ * b x ξ) := fun x ↦
   let ⟨C₁, hC₁, h₁⟩ := ha x; let ⟨C₂, hC₂, h₂⟩ := hb x
   ⟨C₁ * C₂, mul_nonneg hC₁ hC₂, fun ξ hξ ↦ by
     rw [norm_mul, Real.rpow_add (lt_of_lt_of_le zero_lt_one hξ)]
     exact (mul_le_mul (h₁ ξ hξ) (h₂ ξ hξ) (norm_nonneg _) (by positivity)).trans_eq (by ring)⟩
+
 lemma isSymbolOrder1D_sum {ι : Type*} {m : ℝ} (s : Finset ι) {a : ι → X → ℝ → ℂ}
     (ha : ∀ i ∈ s, IsSymbolOrder1D m (a i)) : IsSymbolOrder1D m (fun x ξ ↦ ∑ i ∈ s, a i x ξ) := by
   classical
@@ -161,36 +185,45 @@ lemma isSymbolOrder1D_sum {ι : Type*} {m : ℝ} (s : Finset ι) {a : ι → X �
   | empty => exact fun _ ↦ ⟨0, le_rfl, fun _ _ ↦ by simp⟩
   | insert i s hi ih => simpa only [Finset.sum_insert hi] using
       (ha i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ ha j (Finset.mem_insert_of_mem hj))
+
 lemma isSymbolOrder1D_of_isHomogeneous1D {d : ℝ} {a : X → ℝ → ℂ}
     (ha : ∀ x, IsHomogeneous1D d (a x)) : IsSymbolOrder1D d a := fun x ↦
   ⟨max ‖a x 1‖ ‖a x (-1)‖, le_trans (norm_nonneg _) (le_max_left _ _), fun _ hξ ↦
     (ha x).norm_le (abs_pos.mp (lt_of_lt_of_le zero_lt_one hξ))⟩
+
 /-- A smooth 1D Hörmander symbol of order $m \in \mathbb{R}$: $\xi \mapsto a(x, \xi)$ is $C^\infty$
 on $\{|\xi| \ge 1\}$ with $\|\partial_\xi^\beta a(x, \xi)\| \le C_\beta |\xi|^{m - \beta}$. -/
 def IsSmoothSymbol1D (m : ℝ) (a : X → ℝ → ℂ) : Prop :=
   ∀ x : X, (∀ ξ : ℝ, 1 ≤ |ξ| → ContDiffAt ℝ ∞ (a x) ξ) ∧
     ∀ β : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : ℝ, 1 ≤ |ξ| → ‖iteratedDeriv β (a x) ξ‖ ≤ C * |ξ| ^ (m - β)
+
 lemma isSmoothSymbol1D_def (m : ℝ) (a : X → ℝ → ℂ) : IsSmoothSymbol1D m a =
     (∀ x : X, (∀ ξ : ℝ, 1 ≤ |ξ| → ContDiffAt ℝ ∞ (a x) ξ) ∧ ∀ β : ℕ, ∃ C : ℝ, 0 ≤ C ∧
       ∀ ξ : ℝ, 1 ≤ |ξ| → ‖iteratedDeriv β (a x) ξ‖ ≤ C * |ξ| ^ (m - β)) := rfl
+
 @[simp, grind =] lemma isSmoothSymbol1D_iff {m : ℝ} {a : X → ℝ → ℂ} : IsSmoothSymbol1D m a ↔
     ∀ x : X, (∀ ξ : ℝ, 1 ≤ |ξ| → ContDiffAt ℝ ∞ (a x) ξ) ∧ ∀ β : ℕ, ∃ C : ℝ, 0 ≤ C ∧
       ∀ ξ : ℝ, 1 ≤ |ξ| → ‖iteratedDeriv β (a x) ξ‖ ≤ C * |ξ| ^ (m - β) := Iff.rfl
+
 lemma IsSmoothSymbol1D.to_isSymbolOrder1D {m : ℝ} {a : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a) :
     IsSymbolOrder1D m a := fun x ↦
   let ⟨C, hC, h⟩ := (ha x).2 0; ⟨C, hC, fun ξ hξ ↦ by simpa using h ξ hξ⟩
+
 lemma isSmoothSymbol1D_zero (m : ℝ) : IsSmoothSymbol1D m (0 : X → ℝ → ℂ) := fun _ ↦
   ⟨fun _ _ ↦ contDiffAt_const, fun _ ↦ ⟨0, le_rfl, fun _ _ ↦ by simp⟩⟩
+
 lemma isSmoothSymbol1D_const (c : X → ℂ) : IsSmoothSymbol1D 0 (fun x (_ : ℝ) ↦ c x) := fun x ↦
   ⟨fun _ _ ↦ contDiffAt_const, fun β ↦ by
     cases β with
     | zero => exact ⟨‖c x‖, norm_nonneg _, fun _ _ ↦ by simp⟩
     | succ k => exact ⟨0, le_rfl, fun _ _ ↦ by simp [iteratedDeriv_succ', deriv_const']⟩⟩
+
 /-- Monotonicity of `IsSmoothSymbol1D` in the order $m_1 \le m_2$. -/
 lemma IsSmoothSymbol1D.mono {m₁ m₂ : ℝ} {a : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m₁ a)
     (hm : m₁ ≤ m₂) : IsSmoothSymbol1D m₂ a := fun x ↦ ⟨(ha x).1, fun β ↦
   let ⟨C, hC, h⟩ := (ha x).2 β; ⟨C, hC, fun ξ hξ ↦ (h ξ hξ).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hξ (by linarith)) hC)⟩⟩
+
 lemma IsSmoothSymbol1D.congr_ne_zero {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a)
     (h : ∀ x ξ, ξ ≠ 0 → a x ξ = b x ξ) : IsSmoothSymbol1D m b := fun x ↦ by
   have heq : ∀ ξ : ℝ, 1 ≤ |ξ| → b x =ᶠ[𝓝 ξ] a x := fun ξ hξ ↦ eventually_of_mem
@@ -198,8 +231,10 @@ lemma IsSmoothSymbol1D.congr_ne_zero {m : ℝ} {a b : X → ℝ → ℂ} (ha : I
   exact ⟨fun ξ hξ ↦ ((ha x).1 ξ hξ).congr_of_eventuallyEq (heq ξ hξ), fun β ↦
     let ⟨C, hC, hb⟩ := (ha x).2 β
     ⟨C, hC, fun ξ hξ ↦ by rw [(heq ξ hξ).iteratedDeriv_eq β]; exact hb ξ hξ⟩⟩
+
 lemma IsSmoothSymbol1D.congr {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a)
     (h : ∀ x ξ, a x ξ = b x ξ) : IsSmoothSymbol1D m b := ha.congr_ne_zero fun x ξ _ ↦ h x ξ
+
 /-- Addition of smooth 1D Hörmander symbols of order $m$. -/
 lemma IsSmoothSymbol1D.add {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a)
     (hb : IsSmoothSymbol1D m b) : IsSmoothSymbol1D m (fun x ξ ↦ a x ξ + b x ξ) := fun x ↦
@@ -210,19 +245,23 @@ lemma IsSmoothSymbol1D.add {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSym
         (((hb x).1 ξ hξ).of_le (mod_cast le_top))]
       linarith [norm_add_le (iteratedDeriv β (a x) ξ) (iteratedDeriv β (b x) ξ),
         h₁ ξ hξ, h₂ ξ hξ]⟩⟩
+
 lemma IsSmoothSymbol1D.neg {m : ℝ} {a : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a) :
     IsSmoothSymbol1D m (fun x ξ ↦ -a x ξ) := fun x ↦
   ⟨fun ξ hξ ↦ ((ha x).1 ξ hξ).neg, fun β ↦ let ⟨C, hC, h⟩ := (ha x).2 β
     ⟨C, hC, fun ξ hξ ↦ by simpa [iteratedDeriv_fun_neg] using h ξ hξ⟩⟩
+
 lemma IsSmoothSymbol1D.sub {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a)
     (hb : IsSmoothSymbol1D m b) : IsSmoothSymbol1D m (fun x ξ ↦ a x ξ - b x ξ) := by
   simpa only [sub_eq_add_neg] using ha.add hb.neg
+
 lemma IsSmoothSymbol1D.smul_left {m : ℝ} {a : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m a) (c : X → ℂ) :
     IsSmoothSymbol1D m (fun x ξ ↦ c x * a x ξ) := fun x ↦
   ⟨fun ξ hξ ↦ contDiffAt_const.mul ((ha x).1 ξ hξ), fun β ↦ let ⟨C, hC, h⟩ := (ha x).2 β
     ⟨‖c x‖ * C, mul_nonneg (norm_nonneg _) hC, fun ξ hξ ↦ by
       rw [iteratedDeriv_const_mul_field, norm_mul, mul_assoc]
       exact mul_le_mul_of_nonneg_left (h ξ hξ) (norm_nonneg _)⟩⟩
+
 lemma isSmoothSymbol1D_sum {ι : Type*} {m : ℝ} (s : Finset ι) {a : ι → X → ℝ → ℂ}
     (ha : ∀ i ∈ s, IsSmoothSymbol1D m (a i)) : IsSmoothSymbol1D m (fun x ξ ↦ ∑ i ∈ s, a i x ξ) := by
   classical
@@ -230,6 +269,7 @@ lemma isSmoothSymbol1D_sum {ι : Type*} {m : ℝ} (s : Finset ι) {a : ι → X 
   | empty => exact (isSmoothSymbol1D_zero (X := X) m).congr fun _ _ ↦ by simp
   | insert i s hi ih => simpa only [Finset.sum_insert hi] using
       (ha i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ ha j (Finset.mem_insert_of_mem hj))
+
 /-- Leibniz closure of smooth 1D Hörmander symbols under pointwise multiplication. -/
 theorem IsSmoothSymbol1D.mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : IsSmoothSymbol1D m₁ a)
     (hb : IsSmoothSymbol1D m₂ b) : IsSmoothSymbol1D (m₁ + m₂) (fun x ξ ↦ a x ξ * b x ξ) := fun x ↦
@@ -248,11 +288,13 @@ theorem IsSmoothSymbol1D.mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : I
     simpa only [norm_mul, Complex.norm_natCast] using hmul.trans_eq (by rw [← hexp]; ring :
       (β.choose i : ℝ) * (C₁ i * |ξ| ^ (m₁ - i)) * (C₂ (β - i) * |ξ| ^ (m₂ - (β - i : ℕ))) =
         (β.choose i : ℝ) * C₁ i * C₂ (β - i) * |ξ| ^ (m₁ + m₂ - β))⟩
+
 private lemma eventuallyEq_abs_linear {ξ : ℝ} (hξ : ξ ≠ 0) :
     ∀ᶠ t in 𝓝 ξ, |t| = (if 0 < ξ then (1 : ℝ) else -1) * t := by
   rcases lt_or_gt_of_ne hξ with hlt | hgt
   · exact eventually_of_mem (Iio_mem_nhds hlt) fun t ht ↦ by simp [abs_of_neg ht, not_lt.mpr hlt.le]
   · exact eventually_of_mem (Ioi_mem_nhds hgt) fun t ht ↦ by simp [abs_of_pos ht, hgt]
+
 private lemma contDiffAt_rpow_add_abs {c : ℝ} (hc : 0 ≤ c) (m : ℝ) {ξ : ℝ} (hξ : ξ ≠ 0) :
     ContDiffAt ℝ ∞ (fun t : ℝ ↦ (((c + |t|) ^ m : ℝ) : ℂ)) ξ := by
   let s : ℝ := if 0 < ξ then 1 else -1
@@ -266,6 +308,7 @@ private lemma contDiffAt_rpow_add_abs {c : ℝ} (hc : 0 ≤ c) (m : ℝ) {ξ : �
     ((Real.contDiffAt_rpow_const_of_ne (p := m) hne).comp ξ
       (contDiff_const.add (contDiff_const.mul contDiff_id)).contDiffAt)).congr_of_eventuallyEq
     ((eventuallyEq_abs_linear hξ).mono fun t ht ↦ by dsimp [Function.comp, s]; rw [ht])
+
 private lemma iteratedDeriv_rpow_add_abs_bound {c : ℝ} (hc : 0 ≤ c) (β : ℕ) : ∀ m : ℝ,
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ξ : ℝ, ξ ≠ 0 →
       ‖iteratedDeriv β (fun t : ℝ ↦ (((c + |t|) ^ m : ℝ) : ℂ)) ξ‖ ≤ C * (c + |ξ|) ^ (m - β) := by
@@ -293,6 +336,7 @@ private lemma iteratedDeriv_rpow_add_abs_bound {c : ℝ} (hc : 0 ≤ c) (β : �
       iteratedDeriv_const_mul_field, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
       Real.norm_eq_abs, Real.norm_eq_abs, show |s| = 1 by dsimp [s]; split_ifs <;> simp, one_mul]
     exact (mul_le_mul_of_nonneg_left (hbound ξ hξ) (abs_nonneg m)).trans_eq (by push_cast; ring_nf)
+
 /-- For any $m \in \mathbb{R}$, $(x, \xi) \mapsto |\xi|^m$ is a smooth 1D symbol of order $m$. -/
 theorem isSmoothSymbol1D_rpow_abs (m : ℝ) :
     IsSmoothSymbol1D m (fun (_ : X) (ξ : ℝ) ↦ ((|ξ| ^ m : ℝ) : ℂ)) := fun _ ↦
@@ -300,6 +344,7 @@ theorem isSmoothSymbol1D_rpow_abs (m : ℝ) :
       simpa using contDiffAt_rpow_add_abs le_rfl m (abs_pos.mp (lt_of_lt_of_le zero_lt_one hξ)),
    fun β ↦ let ⟨C, hC, hb⟩ := iteratedDeriv_rpow_add_abs_bound le_rfl β m
     ⟨C, hC, fun ξ hξ ↦ by simpa using hb ξ (abs_pos.mp (lt_of_lt_of_le zero_lt_one hξ))⟩⟩
+
 /-- For any $m \in \mathbb{R}$, $(x, \xi) \mapsto (1 + |\xi|)^m$ is a smooth 1D symbol. -/
 theorem isSmoothSymbol1D_rpow_one_add_abs (m : ℝ) :
     IsSmoothSymbol1D m (fun (_ : X) (ξ : ℝ) ↦ (((1 + |ξ|) ^ m : ℝ) : ℂ)) := fun _ ↦
@@ -316,6 +361,7 @@ theorem isSmoothSymbol1D_rpow_one_add_abs (m : ℝ) :
       · exact ((Real.rpow_le_rpow_of_nonpos hξpos (by linarith) (le_of_not_ge hexp)).trans_eq
           (one_mul _).symm).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
     exact (hb ξ (abs_pos.mp hξpos)).trans ((mul_le_mul_of_nonneg_left h1 hC).trans_eq (by ring))⟩
+
 private lemma IsHomogeneous1D.eventuallyEq_rpow_abs {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     {ξ : ℝ} (hξ : ξ ≠ 0) :
     f =ᶠ[𝓝 ξ] fun t : ℝ ↦ (if 0 < ξ then f 1 else f (-1)) * ((|t| ^ d : ℝ) : ℂ) := by
@@ -324,10 +370,12 @@ private lemma IsHomogeneous1D.eventuallyEq_rpow_abs {d : ℝ} {f : ℝ → ℂ} 
       simp [hf.eq_rpow_abs_mul ht.ne, not_lt.mpr ht.le, not_lt.mpr hlt.le, mul_comm]
   · exact eventually_of_mem (Ioi_mem_nhds hgt) fun t (ht : 0 < t) ↦ by
       simp [hf.eq_rpow_abs_mul ht.ne', ht, hgt, mul_comm]
+
 lemma IsHomogeneous1D.contDiffAt {d : ℝ} {f : ℝ → ℂ} (hf : IsHomogeneous1D d f)
     {ξ : ℝ} (hξ : ξ ≠ 0) : ContDiffAt ℝ ∞ f ξ :=
   (contDiffAt_const.mul (by simpa using contDiffAt_rpow_add_abs le_rfl d hξ)).congr_of_eventuallyEq
     (hf.eventuallyEq_rpow_abs hξ)
+
 /-- Every positively homogeneous 1D function of degree $d$ is a smooth 1D symbol of order $d$. -/
 theorem isSmoothSymbol1D_of_isHomogeneous1D {d : ℝ} {a : X → ℝ → ℂ}
     (ha : ∀ x, IsHomogeneous1D d (a x)) : IsSmoothSymbol1D d a := fun x ↦ by
@@ -340,6 +388,7 @@ theorem isSmoothSymbol1D_of_isHomogeneous1D {d : ℝ} {a : X → ℝ → ℂ}
     norm_mul, mul_assoc]
   exact mul_le_mul (by split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _])
     (by simpa using hb ξ hξne) (norm_nonneg _) (le_trans (norm_nonneg _) (le_max_left _ _))
+
 /-- Piecewise sign-branch combination preserves `IsSmoothSymbol1D m`. -/
 lemma IsSmoothSymbol1D.signBranch {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     (hPos : IsSmoothSymbol1D m aPos) (hNeg : IsSmoothSymbol1D m aNeg) :
@@ -358,10 +407,12 @@ lemma IsSmoothSymbol1D.signBranch {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
   rw [(hloc ξ (abs_pos.mp (lt_of_lt_of_le zero_lt_one hξ))).iteratedDeriv_eq β]; split_ifs
   · exact (h₁ ξ hξ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
   · exact (h₂ ξ hξ).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
 private lemma contDiffAt_deriv_of_contDiffAt {f : ℝ → ℂ} {x : ℝ} (hf : ContDiffAt ℝ ∞ f x) :
     ContDiffAt ℝ ∞ (deriv f) x :=
   contDiffAt_infty.mpr fun n ↦ ((contDiffAt_infty.mp hf (n + 1)).fderiv_right (by simp)).clm_apply
     contDiffAt_const
+
 private lemma iteratedDeriv_comp_mul_left_real {f : ℝ → ℂ} {c ξ : ℝ} (β : ℕ)
     (hf : ContDiffAt ℝ ∞ f (c * ξ)) :
     iteratedDeriv β (fun t : ℝ ↦ f (c * t)) ξ = ((c ^ β : ℝ) : ℂ) * iteratedDeriv β f (c * ξ) := by
@@ -380,6 +431,7 @@ private lemma iteratedDeriv_comp_mul_left_real {f : ℝ → ℂ} {c ξ : ℝ} (�
     rw [iteratedDeriv_succ', hloc.iteratedDeriv_eq k, iteratedDeriv_const_mul_field,
       ih (contDiffAt_deriv_of_contDiffAt hf), iteratedDeriv_succ', pow_succ', Complex.ofReal_mul,
       mul_assoc]
+
 /-- Frequency dilation $\xi \mapsto a(x, c(x)\xi)$ preserves `IsSmoothSymbol1D m` when
 $a(x, \cdot)$ is $C^\infty$ on $\mathbb{R} \setminus \{0\}$ and $c(x) \neq 0$. -/
 theorem IsSmoothSymbol1D.comp_mul_left {m : ℝ} {a : X → ℝ → ℂ} {c : X → ℝ}
@@ -437,11 +489,13 @@ theorem IsSmoothSymbol1D.comp_mul_left {m : ℝ} {a : X → ℝ → ℂ} {c : X 
       nlinarith [le_max_right M 0]
     exact (mul_le_mul_of_nonneg_left h2 (pow_nonneg (abs_nonneg _) β)).trans (by
       rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+
 /-- Integer powers $\xi^k$ ($k \in \mathbb{Z}$) are smooth 1D symbols of order $k$. -/
 theorem isSmoothSymbol1D_zpow (k : ℤ) :
     IsSmoothSymbol1D (k : ℝ) (fun (_ : X) (ξ : ℝ) ↦ (ξ : ℂ) ^ k) :=
   isSmoothSymbol1D_of_isHomogeneous1D fun _ ξ _ t ht ↦ by
     push_cast; rw [mul_zpow, Real.rpow_intCast, Complex.ofReal_zpow]
+
 /-- Natural powers $\xi^k$ ($k \in \mathbb{N}$) are smooth 1D symbols of order $k$. -/
 theorem isSmoothSymbol1D_pow (k : ℕ) :
     IsSmoothSymbol1D (k : ℝ) (fun (_ : X) (ξ : ℝ) ↦ (ξ : ℂ) ^ k) := by
@@ -455,54 +509,70 @@ positively homogeneous of degree $m - j$ and every remainder is in `IsSmoothSymb
 def HasPolyhomogeneousExpansion (m : ℝ) (a : X → ℝ → ℂ) (terms : ℕ → X → ℝ → ℂ) : Prop :=
   (∀ j : ℕ, ∀ x : X, IsHomogeneous1D (m - j) (terms j x)) ∧
     ∀ N : ℕ, IsSmoothSymbol1D (m - N) (fun x ξ ↦ a x ξ - ∑ j ∈ Finset.range N, terms j x ξ)
+
 lemma hasPolyhomogeneousExpansion_def (m : ℝ) (a : X → ℝ → ℂ) (terms : ℕ → X → ℝ → ℂ) :
     HasPolyhomogeneousExpansion m a terms =
       ((∀ j : ℕ, ∀ x, IsHomogeneous1D (m - j) (terms j x)) ∧ ∀ N : ℕ,
         IsSmoothSymbol1D (m - N) (fun x ξ ↦ a x ξ - ∑ j ∈ Finset.range N, terms j x ξ)) := rfl
+
 @[simp, grind =] lemma hasPolyhomogeneousExpansion_iff {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} : HasPolyhomogeneousExpansion m a terms ↔
       (∀ j : ℕ, ∀ x, IsHomogeneous1D (m - j) (terms j x)) ∧ ∀ N : ℕ,
         IsSmoothSymbol1D (m - N) (fun x ξ ↦ a x ξ - ∑ j ∈ Finset.range N, terms j x ξ) := Iff.rfl
+
 /-- A 1D polyhomogeneous symbol of order $m \in \mathbb{R}$, i.e., $a \in S^m_{\mathrm{phg}}$. -/
 def IsPolyhomogeneous1D (m : ℝ) (a : X → ℝ → ℂ) : Prop :=
   ∃ terms : ℕ → X → ℝ → ℂ, HasPolyhomogeneousExpansion m a terms
+
 lemma isPolyhomogeneous1D_def (m : ℝ) (a : X → ℝ → ℂ) : IsPolyhomogeneous1D m a =
     ∃ terms : ℕ → X → ℝ → ℂ, HasPolyhomogeneousExpansion m a terms := rfl
+
 @[simp, grind =] lemma isPolyhomogeneous1D_iff {m : ℝ} {a : X → ℝ → ℂ} : IsPolyhomogeneous1D m a ↔
     ∃ terms : ℕ → X → ℝ → ℂ, HasPolyhomogeneousExpansion m a terms := Iff.rfl
+
 lemma HasPolyhomogeneousExpansion.to_isSmoothSymbol1D {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (h : HasPolyhomogeneousExpansion m a terms) : IsSmoothSymbol1D m a := by
   simpa using h.2 0
+
 lemma IsPolyhomogeneous1D.to_isSmoothSymbol1D {m : ℝ} {a : X → ℝ → ℂ}
     (h : IsPolyhomogeneous1D m a) : IsSmoothSymbol1D m a := h.choose_spec.to_isSmoothSymbol1D
+
 lemma HasPolyhomogeneousExpansion.to_isSymbolOrder1D {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (h : HasPolyhomogeneousExpansion m a terms) : IsSymbolOrder1D m a :=
   h.to_isSmoothSymbol1D.to_isSymbolOrder1D
+
 lemma IsPolyhomogeneous1D.to_isSymbolOrder1D {m : ℝ} {a : X → ℝ → ℂ} (h : IsPolyhomogeneous1D m a) :
     IsSymbolOrder1D m a := h.to_isSmoothSymbol1D.to_isSymbolOrder1D
+
 lemma HasPolyhomogeneousExpansion.zero (m : ℝ) :
     HasPolyhomogeneousExpansion m (0 : X → ℝ → ℂ) (0 : ℕ → X → ℝ → ℂ) :=
   ⟨fun _ _ ↦ isHomogeneous1D_zero _, fun N ↦
     (isSmoothSymbol1D_zero (m - N)).congr fun _ _ ↦ by simp⟩
+
 lemma IsPolyhomogeneous1D.zero (m : ℝ) : IsPolyhomogeneous1D m (0 : X → ℝ → ℂ) :=
   ⟨0, HasPolyhomogeneousExpansion.zero m⟩
+
 lemma HasPolyhomogeneousExpansion.congr_ne_zero {m : ℝ} {a b : X → ℝ → ℂ} {terms : ℕ → X → ℝ → ℂ}
     (ha : HasPolyhomogeneousExpansion m a terms) (h : ∀ x ξ, ξ ≠ 0 → a x ξ = b x ξ) :
     HasPolyhomogeneousExpansion m b terms :=
   ⟨ha.1, fun N ↦ (ha.2 N).congr_ne_zero fun x ξ hξ ↦ by rw [h x ξ hξ]⟩
+
 lemma HasPolyhomogeneousExpansion.congr {m : ℝ} {a b : X → ℝ → ℂ} {terms : ℕ → X → ℝ → ℂ}
     (ha : HasPolyhomogeneousExpansion m a terms) (h : ∀ x ξ, a x ξ = b x ξ) :
     HasPolyhomogeneousExpansion m b terms := ha.congr_ne_zero fun x ξ _ ↦ h x ξ
+
 /-- Pullback of a polyhomogeneous expansion along a parameter map $f : Y \to X$. -/
 lemma HasPolyhomogeneousExpansion.pullback {Y : Type*} {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m a terms) (f : Y → X) :
     HasPolyhomogeneousExpansion m (fun y ξ ↦ a (f y) ξ) (fun j y ξ ↦ terms j (f y) ξ) :=
   ⟨fun j y ↦ ha.1 j (f y), fun N y ↦ ha.2 N (f y)⟩
+
 /-- Pullback of `IsPolyhomogeneous1D` along a parameter map $f : Y \to X$. -/
 lemma IsPolyhomogeneous1D.pullback {Y : Type*} {m : ℝ} {a : X → ℝ → ℂ}
     (ha : IsPolyhomogeneous1D m a) (f : Y → X) :
     IsPolyhomogeneous1D m (fun y ξ ↦ a (f y) ξ) :=
   ⟨_, ha.choose_spec.pullback f⟩
+
 /-- A positively homogeneous function of degree $d$ bounded by $C |\xi|^{d'}$ ($d' < d$) on
 $|\xi| \ge 1$ vanishes on $\mathbb{R} \setminus \{0\}$. -/
 theorem eq_zero_of_isHomogeneous1D_of_bound_lt {d d' : ℝ} (hdt : d' < d) {f : ℝ → ℂ}
@@ -517,6 +587,7 @@ theorem eq_zero_of_isHomogeneous1D_of_bound_lt {d d' : ℝ} (hdt : d' < d) {f : 
     (Real.rpow_nonneg htp.le d), abs_mul, abs_of_pos htp, Real.mul_rpow htp.le hξpos.le] at h1
   exact le_of_mul_le_mul_left (h1.trans_eq (by rw [Real.rpow_sub htp]; field_simp))
     (Real.rpow_pos_of_pos htp d)
+
 /-- Uniqueness of polyhomogeneous asymptotic terms at every nonzero frequency $\xi \neq 0$. -/
 theorem HasPolyhomogeneousExpansion.unique_terms {m : ℝ} {a : X → ℝ → ℂ}
     {terms₁ terms₂ : ℕ → X → ℝ → ℂ} (h₁ : HasPolyhomogeneousExpansion m a terms₁)
@@ -536,6 +607,7 @@ theorem HasPolyhomogeneousExpansion.unique_terms {m : ℝ} {a : X → ℝ → �
     simpa only [show (a y ζ - ∑ i ∈ Finset.range (n + 1), terms₁ i y ζ) -
         (a y ζ - ∑ i ∈ Finset.range (n + 1), terms₂ i y ζ) = terms₂ n y ζ - terms₁ n y ζ by
       rw [Finset.sum_range_succ, Finset.sum_range_succ, hprev]; ring] using hb ζ hζ
+
 /-- Asymptotic limit $t^{-m} a(x, t\xi) \to \mathrm{terms}_0(x, \xi)$ as $t \to +\infty$. -/
 theorem HasPolyhomogeneousExpansion.tendsto_principalSymbol {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (h : HasPolyhomogeneousExpansion m a terms) (x : X) {ξ : ℝ}
@@ -560,21 +632,26 @@ theorem HasPolyhomogeneousExpansion.tendsto_principalSymbol {m : ℝ} {a : X →
   have hpow : t ^ (-m) * t ^ (m - 1) = t ^ (-1 : ℝ) := by rw [← Real.rpow_add htp]; congr 1; ring
   exact (by rw [← hpow]; ring : t ^ (-m) * (C * (t ^ (m - 1) * |ξ| ^ (m - 1))) =
     C * |ξ| ^ (m - 1) * t ^ (-1 : ℝ)).trans_lt ht
+
 /-- Canonical principal symbol $\sigma_m(a)(x, \xi) = \lim_{t \to +\infty} t^{-m} a(x, t\xi)$. -/
 noncomputable def principalSymbol (m : ℝ) (a : X → ℝ → ℂ) (x : X) (ξ : ℝ) : ℂ :=
   limUnder atTop (fun t : ℝ ↦ ((t ^ (-m) : ℝ) : ℂ) * a x (t * ξ))
+
 lemma principalSymbol_def (m : ℝ) (a : X → ℝ → ℂ) (x : X) (ξ : ℝ) :
     principalSymbol m a x ξ = limUnder atTop (fun t : ℝ ↦ ((t ^ (-m) : ℝ) : ℂ) * a x (t * ξ)) := rfl
+
 /-- `principalSymbol m a x ξ` equals `terms 0 x ξ` for any expansion `terms` at $\xi \neq 0$. -/
 theorem HasPolyhomogeneousExpansion.principalSymbol_eq_of_expansion {m : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (h : HasPolyhomogeneousExpansion m a terms) (x : X) {ξ : ℝ}
     (hξ : ξ ≠ 0) : principalSymbol m a x ξ = terms 0 x ξ :=
   (h.tendsto_principalSymbol x hξ).limUnder_eq
+
 lemma IsPolyhomogeneous1D.isHomogeneous1D_principalSymbol {m : ℝ} {a : X → ℝ → ℂ}
     (ha : IsPolyhomogeneous1D m a) (x : X) : IsHomogeneous1D m (principalSymbol m a x) := by
   obtain ⟨_, hterms⟩ := ha; intro ξ hξ t ht
   rw [hterms.principalSymbol_eq_of_expansion x (mul_ne_zero ht.ne' hξ),
     hterms.principalSymbol_eq_of_expansion x hξ]; simpa using hterms.1 0 x ξ hξ t ht
+
 /-- Addition of polyhomogeneous expansions of order $m$. -/
 theorem HasPolyhomogeneousExpansion.add {m : ℝ} {a b : X → ℝ → ℂ}
     {terms₁ terms₂ : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m a terms₁)
@@ -583,6 +660,7 @@ theorem HasPolyhomogeneousExpansion.add {m : ℝ} {a b : X → ℝ → ℂ}
       (fun j x ξ ↦ terms₁ j x ξ + terms₂ j x ξ) :=
   ⟨fun j x ↦ (ha.1 j x).add (hb.1 j x), fun N ↦ by
     simpa only [Finset.sum_add_distrib, add_sub_add_comm] using (ha.2 N).add (hb.2 N)⟩
+
 /-- Negation of a polyhomogeneous expansion of order $m$. -/
 theorem HasPolyhomogeneousExpansion.neg {m : ℝ} {a : X → ℝ → ℂ} {terms : ℕ → X → ℝ → ℂ}
     (ha : HasPolyhomogeneousExpansion m a terms) :
@@ -590,6 +668,7 @@ theorem HasPolyhomogeneousExpansion.neg {m : ℝ} {a : X → ℝ → ℂ} {terms
   ⟨fun j x ↦ (ha.1 j x).neg, fun N ↦ by
     simpa only [Finset.sum_neg_distrib, neg_sub_neg, sub_eq_add_neg, neg_add, neg_neg] using
       (ha.2 N).neg⟩
+
 /-- Subtraction of polyhomogeneous expansions of order $m$. -/
 theorem HasPolyhomogeneousExpansion.sub {m : ℝ} {a b : X → ℝ → ℂ}
     {terms₁ terms₂ : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m a terms₁)
@@ -597,12 +676,14 @@ theorem HasPolyhomogeneousExpansion.sub {m : ℝ} {a b : X → ℝ → ℂ}
     HasPolyhomogeneousExpansion m (fun x ξ ↦ a x ξ - b x ξ)
       (fun j x ξ ↦ terms₁ j x ξ - terms₂ j x ξ) := by
   simpa only [sub_eq_add_neg] using ha.add hb.neg
+
 /-- Scalar multiplication of a polyhomogeneous expansion by an $X$-dependent coefficient. -/
 theorem HasPolyhomogeneousExpansion.smul {m : ℝ} {a : X → ℝ → ℂ} {terms : ℕ → X → ℝ → ℂ}
     (ha : HasPolyhomogeneousExpansion m a terms) (c : X → ℂ) :
     HasPolyhomogeneousExpansion m (fun x ξ ↦ c x * a x ξ) (fun j x ξ ↦ c x * terms j x ξ) :=
   ⟨fun j x ↦ (ha.1 j x).const_mul (c x), fun N ↦ by
     simpa only [← Finset.mul_sum, ← mul_sub] using (ha.2 N).smul_left c⟩
+
 /-- Cauchy-product multiplication of polyhomogeneous expansions. -/
 theorem HasPolyhomogeneousExpansion.mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ}
     {terms₁ terms₂ : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m₁ a terms₁)
@@ -642,24 +723,30 @@ theorem HasPolyhomogeneousExpansion.mul {m₁ m₂ : ℝ} {a b : X → ℝ → �
       (isSmoothSymbol1D_sum (Finset.range N) fun i hi ↦ ?_)
     convert (isSmoothSymbol1D_of_isHomogeneous1D (ha.1 i)).mul (hb.2 (N - i)) using 1
     rw [Nat.cast_sub (le_of_lt (Finset.mem_range.mp hi))]; ring
+
 /-- Closure of `IsPolyhomogeneous1D` under addition. -/
 theorem IsPolyhomogeneous1D.add {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m a)
     (hb : IsPolyhomogeneous1D m b) : IsPolyhomogeneous1D m (fun x ξ ↦ a x ξ + b x ξ) :=
   ⟨_, ha.choose_spec.add hb.choose_spec⟩
+
 /-- Closure of `IsPolyhomogeneous1D` under subtraction. -/
 theorem IsPolyhomogeneous1D.sub {m : ℝ} {a b : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m a)
     (hb : IsPolyhomogeneous1D m b) : IsPolyhomogeneous1D m (fun x ξ ↦ a x ξ - b x ξ) :=
   ⟨_, ha.choose_spec.sub hb.choose_spec⟩
+
 /-- Closure of `IsPolyhomogeneous1D` under negation. -/
 theorem IsPolyhomogeneous1D.neg {m : ℝ} {a : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m a) :
     IsPolyhomogeneous1D m (fun x ξ ↦ -a x ξ) := ⟨_, ha.choose_spec.neg⟩
+
 /-- Closure of `IsPolyhomogeneous1D` under multiplication by an $X$-dependent coefficient. -/
 theorem IsPolyhomogeneous1D.smul {m : ℝ} {a : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m a)
     (c : X → ℂ) : IsPolyhomogeneous1D m (fun x ξ ↦ c x * a x ξ) := ⟨_, ha.choose_spec.smul c⟩
+
 /-- Closure of `IsPolyhomogeneous1D` under pointwise multiplication. -/
 theorem IsPolyhomogeneous1D.mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m₁ a)
     (hb : IsPolyhomogeneous1D m₂ b) : IsPolyhomogeneous1D (m₁ + m₂) (fun x ξ ↦ a x ξ * b x ξ) :=
   ⟨_, ha.choose_spec.mul hb.choose_spec⟩
+
 /-- Multiplicativity of the principal symbol on polyhomogeneous symbols at every $\xi \neq 0$. -/
 theorem principalSymbol_mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : IsPolyhomogeneous1D m₁ a)
     (hb : IsPolyhomogeneous1D m₂ b) (x : X) {ξ : ℝ} (hξ : ξ ≠ 0) :
@@ -668,6 +755,7 @@ theorem principalSymbol_mul {m₁ m₂ : ℝ} {a b : X → ℝ → ℂ} (ha : Is
   rw [(ha.choose_spec.mul hb.choose_spec).principalSymbol_eq_of_expansion x hξ,
     ha.choose_spec.principalSymbol_eq_of_expansion x hξ,
     hb.choose_spec.principalSymbol_eq_of_expansion x hξ]; simp
+
 /-- A finite sum $\sum_{k < K} h_k$ of homogeneous symbols of degrees $m - k$ is polyhomogeneous. -/
 theorem HasPolyhomogeneousExpansion.of_finite_sum {m : ℝ} (K : ℕ) (h : ℕ → X → ℝ → ℂ)
     (hhom : ∀ k < K, ∀ x : X, IsHomogeneous1D (m - k) (h k x)) :
@@ -694,16 +782,19 @@ theorem HasPolyhomogeneousExpansion.of_finite_sum {m : ℝ} (K : ℕ) (h : ℕ �
     have htail : ∑ j ∈ Finset.Ico K N, (if j < K then h j x ξ else 0) = 0 :=
       Finset.sum_eq_zero fun j hj ↦ by simp [not_lt.mpr (Finset.mem_Ico.mp hj).1]
     rw [← hsplit, hhead, htail, add_zero, sub_self]; rfl
+
 /-- Every positively homogeneous 1D function of degree $m$ has a one-term expansion. -/
 theorem HasPolyhomogeneousExpansion.of_isHomogeneous1D {m : ℝ} {a : X → ℝ → ℂ}
     (ha : ∀ x, IsHomogeneous1D m (a x)) :
     HasPolyhomogeneousExpansion m a (fun j x ξ ↦ if j = 0 then a x ξ else 0) := by
   simpa [Nat.lt_one_iff] using HasPolyhomogeneousExpansion.of_finite_sum (X := X) (m := m) 1
     (fun _ ↦ a) (fun k hk x ↦ by obtain rfl : k = 0 := Nat.lt_one_iff.mp hk; simpa using ha x)
+
 /-- Every positively homogeneous 1D function of degree $m$ is polyhomogeneous of order $m$. -/
 theorem IsPolyhomogeneous1D.of_isHomogeneous1D {m : ℝ} {a : X → ℝ → ℂ}
     (ha : ∀ x, IsHomogeneous1D m (a x)) : IsPolyhomogeneous1D m a :=
   ⟨_, HasPolyhomogeneousExpansion.of_isHomogeneous1D ha⟩
+
 /-- Embedding a polyhomogeneous expansion of order $m - k$ ($k \in \mathbb{N}$) into order $m$. -/
 theorem HasPolyhomogeneousExpansion.of_nat_order_shift {m : ℝ} (k : ℕ) {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion (m - k) a terms) :
@@ -726,10 +817,12 @@ theorem HasPolyhomogeneousExpansion.of_nat_order_shift {m : ℝ} (k : ℕ) {a : 
         Finset.sum_eq_zero fun j hj ↦ by simp [not_le.mpr (Finset.mem_range.mp hj)]
       rw [← hsplit, hhead, zero_add, Finset.sum_Ico_eq_sum_range]; congr 1
       refine Finset.sum_congr rfl fun i _ ↦ ?_; simp
+
 /-- Embedding a polyhomogeneous symbol of order $m - k$ ($k \in \mathbb{N}$) into order $m$. -/
 theorem IsPolyhomogeneous1D.of_nat_order_shift {m : ℝ} (k : ℕ) {a : X → ℝ → ℂ}
     (ha : IsPolyhomogeneous1D (m - k) a) : IsPolyhomogeneous1D m a :=
   ⟨_, ha.choose_spec.of_nat_order_shift k⟩
+
 /-- Multiplying a polyhomogeneous expansion of order $m$ by $|\xi|^s$ shifts the order. -/
 theorem HasPolyhomogeneousExpansion.shift_rpow_abs {m s : ℝ} {a : X → ℝ → ℂ}
     {terms : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m a terms) :
@@ -742,11 +835,13 @@ theorem HasPolyhomogeneousExpansion.shift_rpow_abs {m s : ℝ} {a : X → ℝ �
       fun k x ξ ↦ ((|ξ| ^ s : ℝ) : ℂ) * terms k x ξ by
     ext k x ξ; rw [Finset.sum_eq_single 0 (fun _ _ h ↦ by simp [h])
       (fun h ↦ absurd (Finset.mem_range.mpr (Nat.zero_lt_succ k)) h)]; simp] at hmul
+
 /-- Multiplying a polyhomogeneous symbol of order $m$ by $|\xi|^s$ yields order $m + s$. -/
 theorem IsPolyhomogeneous1D.shift_rpow_abs {m s : ℝ} {a : X → ℝ → ℂ}
     (ha : IsPolyhomogeneous1D m a) :
     IsPolyhomogeneous1D (m + s) (fun x ξ ↦ ((|ξ| ^ s : ℝ) : ℂ) * a x ξ) :=
   ⟨_, ha.choose_spec.shift_rpow_abs⟩
+
 /-- Positive frequency dilation $\xi \mapsto a(x, c(x)\xi)$ ($c(x) > 0$) preserves expansions. -/
 theorem HasPolyhomogeneousExpansion.comp_mul_left {m : ℝ} {a : X → ℝ → ℂ} {c : X → ℝ}
     {terms : ℕ → X → ℝ → ℂ} (ha : HasPolyhomogeneousExpansion m a terms) (hc : ∀ x, 0 < c x)
@@ -757,6 +852,7 @@ theorem HasPolyhomogeneousExpansion.comp_mul_left {m : ℝ} {a : X → ℝ → �
     fun x ξ hξ ↦ (hsmooth x ξ hξ).sub (ContDiffAt.sum fun j _ ↦ (ha.1 j x).contDiffAt hξ)
     ).congr_ne_zero fun x ξ hξ ↦ by
       congr 1; exact Finset.sum_congr rfl fun j _ ↦ ha.1 j x ξ hξ _ (hc x)⟩
+
 /-- Sign-branch combination preserves polyhomogeneous expansions of order $m$. -/
 theorem HasPolyhomogeneousExpansion.signBranch {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     {termsPos termsNeg : ℕ → X → ℝ → ℂ} (hPos : HasPolyhomogeneousExpansion m aPos termsPos)
@@ -775,38 +871,53 @@ section ConormalAndParityFolding
 variable {X : Type*}
 /-- Punctured 1D conormal bundle $N^*\{\phi = 0\} \setminus 0$. -/
 def conormalBundle (ϕ : X → ℝ) : Set (X × ℝ) := {p | ϕ p.1 = 0 ∧ p.2 ≠ 0}
+
 lemma conormalBundle_def (ϕ : X → ℝ) : conormalBundle ϕ = {p | ϕ p.1 = 0 ∧ p.2 ≠ 0} := rfl
+
 @[simp, grind =] lemma mem_conormalBundle_iff {ϕ : X → ℝ} {p : X × ℝ} :
     p ∈ conormalBundle ϕ ↔ ϕ p.1 = 0 ∧ p.2 ≠ 0 := Iff.rfl
+
 /-- Nonzero fiber scaling preserves membership in `conormalBundle`. -/
 lemma smul_mem_conormalBundle_iff {ϕ : X → ℝ} {x : X} {ξ t : ℝ} (ht : t ≠ 0) :
     (x, t * ξ) ∈ conormalBundle ϕ ↔ (x, ξ) ∈ conormalBundle ϕ := by simp [ht]
+
 /-- Two 1D frequencies $\xi_1, \xi_2 \in \mathbb{R}$ are antipodal if $\xi_1 = -\xi_2 \neq 0$. -/
 def IsAntipodalPair (ξ₁ ξ₂ : ℝ) : Prop := ξ₁ = -ξ₂ ∧ ξ₁ ≠ 0
+
 lemma isAntipodalPair_def (ξ₁ ξ₂ : ℝ) : IsAntipodalPair ξ₁ ξ₂ = (ξ₁ = -ξ₂ ∧ ξ₁ ≠ 0) := rfl
+
 @[simp, grind =] lemma isAntipodalPair_iff {ξ₁ ξ₂ : ℝ} :
     IsAntipodalPair ξ₁ ξ₂ ↔ ξ₁ = -ξ₂ ∧ ξ₁ ≠ 0 := Iff.rfl
+
 /-- Symmetry of `IsAntipodalPair`. -/
 lemma IsAntipodalPair.symm {ξ₁ ξ₂ : ℝ} (h : IsAntipodalPair ξ₁ ξ₂) : IsAntipodalPair ξ₂ ξ₁ :=
   ⟨by linarith [h.1], fun h2 ↦ h.2 (by linarith [h.1, h2])⟩
+
 /-- Conormal oscillatory kernel $e^{i \xi \phi(x)} a(x, \xi)$. -/
 noncomputable def oscillatoryKernel (ϕ : X → ℝ) (a : X → ℝ → ℂ) (x : X) (ξ : ℝ) : ℂ :=
   Complex.exp (Complex.I * ((ξ * ϕ x : ℝ) : ℂ)) * a x ξ
+
 lemma oscillatoryKernel_def (ϕ : X → ℝ) (a : X → ℝ → ℂ) (x : X) (ξ : ℝ) :
     oscillatoryKernel ϕ a x ξ = Complex.exp (Complex.I * ((ξ * ϕ x : ℝ) : ℂ)) * a x ξ := rfl
+
 @[simp, grind =] lemma norm_oscillatoryKernel (ϕ : X → ℝ) (a : X → ℝ → ℂ) (x : X) (ξ : ℝ) :
     ‖oscillatoryKernel ϕ a x ξ‖ = ‖a x ξ‖ := by
   rw [oscillatoryKernel_def, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul]
+
 /-- Bilateral parity-folded symbol $a_{\mathrm{fold}}(x, \xi) = a_+(x, \xi)$ ($\xi > 0$) or
 $a_-(x, -\xi)$ ($\xi \le 0$). -/
 noncomputable def parityFoldSymbol (aPos aNeg : X → ℝ → ℂ) (x : X) (ξ : ℝ) : ℂ :=
   if 0 < ξ then aPos x ξ else aNeg x (-ξ)
+
 lemma parityFoldSymbol_def (aPos aNeg : X → ℝ → ℂ) (x : X) (ξ : ℝ) :
     parityFoldSymbol aPos aNeg x ξ = if 0 < ξ then aPos x ξ else aNeg x (-ξ) := rfl
+
 @[simp] lemma parityFoldSymbol_of_pos (aPos aNeg : X → ℝ → ℂ) (x : X) {ξ : ℝ} (hξ : 0 < ξ) :
     parityFoldSymbol aPos aNeg x ξ = aPos x ξ := by simp [parityFoldSymbol_def, hξ]
+
 @[simp] lemma parityFoldSymbol_of_nonpos (aPos aNeg : X → ℝ → ℂ) (x : X) {ξ : ℝ} (hξ : ξ ≤ 0) :
     parityFoldSymbol aPos aNeg x ξ = aNeg x (-ξ) := by simp [parityFoldSymbol_def, not_lt.mpr hξ]
+
 /-- Oscillatory parity folding theorem: folds two half-line oscillatory integrals into
 $\mathbb{R}$. -/
 theorem oscillatory_parity_fold (ϕ : X → ℝ) (aPos aNeg : X → ℝ → ℂ) (x : X)
@@ -840,6 +951,7 @@ theorem oscillatory_parity_fold (ϕ : X → ℝ) (aPos aNeg : X → ℝ → ℂ)
     add_comm (∫ ξ in Iic (0 : ℝ), _)]
   exact congrArg₂ _ (setIntegral_congr_fun measurableSet_Ioi hIoi).symm
     (by rw [setIntegral_congr_fun measurableSet_Iic hIic, integral_comp_neg_Iic, neg_zero])
+
 private lemma isHomogeneous1D_parityFold {d : ℝ} {fPos fNeg : ℝ → ℂ}
     (hPos : IsHomogeneous1D d fPos) (hNeg : IsHomogeneous1D d fNeg) :
     IsHomogeneous1D d (fun ξ ↦ if 0 < ξ then fPos ξ else fNeg (-ξ)) := fun ξ hξ t ht ↦ by
@@ -847,6 +959,7 @@ private lemma isHomogeneous1D_parityFold {d : ℝ} {fPos fNeg : ℝ → ℂ}
   · simp only [not_lt.mpr (mul_neg_of_pos_of_neg ht hlt).le, not_lt.mpr hlt.le, ↓reduceIte]
     rw [show -(t * ξ) = t * (-ξ) by ring]; exact hNeg (-ξ) (neg_ne_zero.mpr hξ) t ht
   · simp only [mul_pos ht hgt, hgt, ↓reduceIte]; exact hPos ξ hξ t ht
+
 lemma IsSymbolOrder1D.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     (hPos : IsSymbolOrder1D m aPos) (hNeg : IsSymbolOrder1D m aNeg) :
     IsSymbolOrder1D m (Microlocal.parityFoldSymbol aPos aNeg) := fun x ↦
@@ -858,6 +971,7 @@ lemma IsSymbolOrder1D.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     · rw [parityFoldSymbol_of_nonpos _ _ _ (not_lt.mp hgt)]
       simpa only [abs_neg] using (h₂ (-ξ) (by simpa only [abs_neg] using hξ)).trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))⟩
+
 lemma IsSmoothSymbol1D.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     (hPos : IsSmoothSymbol1D m aPos) (hNeg : IsSmoothSymbol1D m aNeg) :
     IsSmoothSymbol1D m (Microlocal.parityFoldSymbol aPos aNeg) :=
@@ -867,6 +981,7 @@ lemma IsSmoothSymbol1D.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ
         change ‖iteratedDeriv β (fun t ↦ aNeg x (-t)) ξ‖ ≤ _
         rw [iteratedDeriv_comp_neg, norm_smul, Real.norm_eq_abs, abs_pow, abs_neg, abs_one,
           one_pow, one_mul]; simpa using hb (-ξ) (by simpa using hξ)⟩⟩).congr fun _ _ ↦ rfl
+
 /-- `parityFoldSymbol` preserves polyhomogeneous expansions of order $m$. -/
 theorem HasPolyhomogeneousExpansion.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     {termsPos termsNeg : ℕ → X → ℝ → ℂ} (hPos : HasPolyhomogeneousExpansion m aPos termsPos)
@@ -877,6 +992,7 @@ theorem HasPolyhomogeneousExpansion.parityFoldSymbol {m : ℝ} {aPos aNeg : X �
     ((hPos.2 N).parityFoldSymbol (hNeg.2 N)).congr fun x ξ ↦ by
       by_cases hgt : 0 < ξ <;>
         simp [parityFoldSymbol_of_pos, parityFoldSymbol_of_nonpos, hgt, not_lt.mp]⟩
+
 /-- `parityFoldSymbol` preserves `IsPolyhomogeneous1D m`. -/
 theorem IsPolyhomogeneous1D.parityFoldSymbol {m : ℝ} {aPos aNeg : X → ℝ → ℂ}
     (hPos : IsPolyhomogeneous1D m aPos) (hNeg : IsPolyhomogeneous1D m aNeg) :
@@ -889,20 +1005,25 @@ section HyperbolicSaddleStationaryPhase
 $I_{\mathrm{hyp}}(f, g; \omega) = \iint_{\mathbb{R}^2} e^{i \omega u v} f(u) g(v)\,dv\,du$. -/
 noncomputable def hyperbolicSaddleIntegral (f g : ℝ → ℂ) (w : ℝ) : ℂ :=
   ∫ u : ℝ, ∫ v : ℝ, Complex.exp (Complex.I * ((w * u * v : ℝ) : ℂ)) * f u * g v
+
 lemma hyperbolicSaddleIntegral_def (f g : ℝ → ℂ) (w : ℝ) : hyperbolicSaddleIntegral f g w =
     ∫ u : ℝ, ∫ v : ℝ, Complex.exp (Complex.I * ((w * u * v : ℝ) : ℂ)) * f u * g v := rfl
+
 /-- The $k$-th stationary-phase term
 $\frac{2\pi}{|w|} \frac{i^k}{k!\,w^k} f^{(k)}(0) g^{(k)}(0)$. -/
 noncomputable def hyperbolicSaddleTerm (k : ℕ) (f g : ℝ → ℂ) (w : ℝ) : ℂ :=
   (((2 * Real.pi / |w|) : ℝ) : ℂ) *
     ((Complex.I ^ k / ((k ! : ℂ) * (w : ℂ) ^ k)) * iteratedDeriv k f 0 * iteratedDeriv k g 0)
+
 lemma hyperbolicSaddleTerm_def (k : ℕ) (f g : ℝ → ℂ) (w : ℝ) :
     hyperbolicSaddleTerm k f g w = (((2 * Real.pi / |w|) : ℝ) : ℂ) *
       ((Complex.I ^ k / ((k ! : ℂ) * (w : ℂ) ^ k)) * iteratedDeriv k f 0 * iteratedDeriv k g 0) :=
   rfl
+
 @[simp] lemma hyperbolicSaddleTerm_zero (f g : ℝ → ℂ) (w : ℝ) :
     hyperbolicSaddleTerm 0 f g w = (((2 * Real.pi / |w|) : ℝ) : ℂ) * (f 0 * g 0) := by
   simp [hyperbolicSaddleTerm_def]
+
 lemma isHomogeneous1D_hyperbolicSaddleTerm (k : ℕ) (f g : ℝ → ℂ) :
     IsHomogeneous1D ((-1 : ℝ) - k) (hyperbolicSaddleTerm k f g) := fun ξ hξ t ht ↦ by
   have : ((t ^ ((-1 : ℝ) - k) : ℝ) : ℂ) = ((t : ℂ)⁻¹ * ((t : ℂ) ^ k)⁻¹) := by
@@ -912,6 +1033,7 @@ lemma isHomogeneous1D_hyperbolicSaddleTerm (k : ℕ) (f g : ℝ → ℂ) :
   have := Complex.ofReal_ne_zero.mpr hξ
   have := Nat.cast_ne_zero (R := ℂ).mpr (Nat.factorial_ne_zero k)
   push_cast; rw [mul_pow]; field_simp
+
 /-- Exact Fourier-transform representation of `hyperbolicSaddleIntegral` for $\omega \neq 0$. -/
 theorem hyperbolicSaddleIntegral_eq_fourier_scale (f g : ℝ → ℂ) {w : ℝ} (hw : w ≠ 0) :
     hyperbolicSaddleIntegral f g w =
@@ -932,12 +1054,14 @@ theorem hyperbolicSaddleIntegral_eq_fourier_scale (f g : ℝ → ℂ) {w : ℝ} 
     Measure.integral_comp_mul_left (fun ζ ↦ f (2 * Real.pi * ζ / w) * 𝓕⁻ g ζ) c,
     show |c⁻¹| = 2 * Real.pi / |w| by dsimp [c]; rw [inv_div, abs_div, abs_of_pos h2pi],
     Complex.real_smul]
+
 lemma integrable_iteratedDeriv_schwartz (g : 𝓢(ℝ, ℂ)) (j : ℕ) :
     Integrable (iteratedDeriv j (g : ℝ → ℂ)) :=
   (integrable_norm_iff ((g.smooth ⊤).continuous_iteratedDeriv j
     (mod_cast le_top)).aestronglyMeasurable).mp (by
       simpa [norm_iteratedFDeriv_eq_norm_iteratedDeriv] using
         g.integrable_pow_mul_iteratedFDeriv volume 0 j)
+
 lemma integrable_pow_mul_fourierInv_schwartz (g : 𝓢(ℝ, ℂ)) (k : ℕ) :
     Integrable (fun ζ : ℝ ↦ ((2 * Real.pi * ζ : ℝ) : ℂ) ^ k * 𝓕⁻ (g : ℝ → ℂ) ζ) :=
   (((𝓕⁻ g : 𝓢(ℝ, ℂ)).integrable_pow_mul volume k).const_mul ((2 * Real.pi) ^ k)).mono'
@@ -948,6 +1072,7 @@ lemma integrable_pow_mul_fourierInv_schwartz (g : 𝓢(ℝ, ℂ)) (k : ℕ) :
       rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_mul,
         abs_of_pos (by positivity : 0 < 2 * Real.pi), mul_pow, ← Real.norm_eq_abs,
         ← SchwartzMap.fourierInv_coe, mul_assoc])
+
 /-- Moment identity $\int_{\mathbb{R}} (2\pi \zeta)^k (\mathcal{F}^{-1} g)(\zeta)\,d\zeta =
 i^k g^{(k)}(0)$ for $g \in \mathcal{S}(\mathbb{R}, \mathbb{C})$. -/
 theorem integral_two_pi_pow_mul_fourierInv_schwartz (g : 𝓢(ℝ, ℂ)) (k : ℕ) :
@@ -985,6 +1110,7 @@ theorem integral_two_pi_pow_mul_fourierInv_schwartz (g : 𝓢(ℝ, ℂ)) (k : �
     rw [show Complex.I * (2 * (Real.pi : ℂ) * Complex.I * -(ζ : ℂ)) =
       -(Complex.I * Complex.I) * (2 * (Real.pi : ℂ) * (ζ : ℂ)) by ring, Complex.I_mul_I]
     ring, integral_const_mul]
+
 /-- Differentiating a dominated parameter-dependent Bochner integral at every order on an open
 set $U \subseteq \mathbb{R}$. -/
 theorem hasDerivAt_and_contDiffOn_integral_of_dominated {α : Type*} [MeasurableSpace α]
@@ -1024,11 +1150,13 @@ theorem hasDerivAt_and_contDiffOn_integral_of_dominated {α : Type*} [Measurable
           fun h ↦ by simp at h, (ih (k + 1)).congr fun s hs ↦ (hhas k s hs).deriv⟩
   exact ⟨hhas, hiter, fun k s hs ↦ contDiffAt_infty.mpr fun n ↦
     (hcd n k s hs).contDiffAt (hU.mem_nhds hs)⟩
+
 private lemma contDiff_iteratedDeriv_infty {H : ℝ → ℂ} (hH : ContDiff ℝ ∞ H) (j : ℕ) :
     ContDiff ℝ ∞ (iteratedDeriv j H) := by
   induction j with
   | zero => simpa using hH
   | succ _ ih => rw [iteratedDeriv_succ]; exact (ih.of_le (by simp)).deriv'
+
 private lemma norm_le_pow_of_vanish_derivs {H : ℝ → ℂ} (hH : ContDiff ℝ ∞ H) (N : ℕ)
     (hvan : ∀ k < N, iteratedDeriv k H 0 = 0) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ s : ℝ, |s| ≤ 1 → ‖H s‖ ≤ M * |s| ^ N := by
@@ -1053,6 +1181,7 @@ private lemma norm_le_pow_of_vanish_derivs {H : ℝ → ℂ} (hH : ContDiff ℝ 
       (fun t _ ↦ (hH.differentiable (by simp)).differentiableAt) hseg left_mem_uIcc right_mem_uIcc
     simpa [show H 0 = 0 from by simpa using hvan 0 (Nat.zero_lt_succ n), pow_succ, mul_assoc]
       using hmvt
+
 /-- If $H : \mathbb{R} \to \mathbb{C}$ is $C^\infty$ and vanishes to order $N$ at $0$, then
 $w \mapsto H(w^{-1})$ is a smooth 1D symbol of order $-N$. -/
 theorem isSmoothSymbol1D_comp_inv_of_vanish {X : Type*} {H : ℝ → ℂ} (hH : ContDiff ℝ ∞ H) (N : ℕ)
@@ -1130,6 +1259,7 @@ theorem isSmoothSymbol1D_comp_inv_of_vanish {X : Type*} {H : ℝ → ℂ} (hH : 
   refine fun _ ↦ ⟨fun w hw ↦ hH.contDiffAt.comp w (contDiffAt_inv (𝕜 := ℝ)
       (abs_pos.mp (lt_of_lt_of_le zero_lt_one hw))), fun β ↦
     let ⟨C, hC, hb⟩ := hmain β 0 0 le_rfl; ⟨C, hC, fun w hw ↦ by simpa using hb w hw⟩⟩
+
 /-- Any $C^\infty$ function $H : \mathbb{R} \to \mathbb{C}$ composed with $w \mapsto w^{-1}$
 admits a full smooth polyhomogeneous expansion of order $0$. -/
 theorem hasPolyhomogeneousExpansion_comp_inv {X : Type*} {H : ℝ → ℂ} (hH : ContDiff ℝ ∞ H) :
@@ -1165,6 +1295,7 @@ theorem hasPolyhomogeneousExpansion_comp_inv {X : Type*} {H : ℝ → ℂ} (hH :
     (hH.sub (ContDiff.sum fun k _ ↦ hPt k)) N hvan
   exact (by simpa only [zero_sub] using hsym : IsSmoothSymbol1D ((0 : ℝ) - N) _).congr fun _ w ↦ by
     dsimp only [P]; congr 1; refine Finset.sum_congr rfl fun k _ ↦ ?_; push_cast; rw [inv_pow]; ring
+
 /-- Parametric inverse-composition expansion for $H : X \to \mathbb{R} \to \mathbb{C}$ with
 $H(x, \cdot) \in C^\infty(\mathbb{R}, \mathbb{C})$ for every $x \in X$. -/
 theorem hasPolyhomogeneousExpansion_comp_inv_param {X : Type*} {H : X → ℝ → ℂ}
@@ -1173,6 +1304,7 @@ theorem hasPolyhomogeneousExpansion_comp_inv_param {X : Type*} {H : X → ℝ �
       (fun k x w ↦ ((w ^ k : ℝ) : ℂ)⁻¹ / (k ! : ℂ) * iteratedDeriv k (H x) 0) :=
   ⟨fun k x ↦ (hasPolyhomogeneousExpansion_comp_inv (X := Unit) (hH x)).1 k (),
    fun N x ↦ (hasPolyhomogeneousExpansion_comp_inv (X := Unit) (hH x)).2 N ()⟩
+
 /-- Two-dimensional hyperbolic-saddle stationary phase (full smooth polyhomogeneous expansion). -/
 theorem hasPolyhomogeneousExpansion_hyperbolicSaddleIntegral (f g : 𝓢(ℝ, ℂ)) :
     HasPolyhomogeneousExpansion (-1 : ℝ)
@@ -1226,10 +1358,12 @@ theorem hasPolyhomogeneousExpansion_hyperbolicSaddleIntegral (f g : 𝓢(ℝ, �
   exact hexp.congr_ne_zero fun _ w hw ↦ by
     rw [hyperbolicSaddleIntegral_eq_fourier_scale f g hw, Real.rpow_neg_one]
     simp only [H, F, pow_zero, one_mul, iteratedDeriv_zero, div_eq_mul_inv]; push_cast; ring
+
 /-- `hyperbolicSaddleIntegral f g` is polyhomogeneous of order $-1$ for Schwartz $f, g$. -/
 theorem isPolyhomogeneous1D_hyperbolicSaddleIntegral (f g : 𝓢(ℝ, ℂ)) :
     IsPolyhomogeneous1D (-1 : ℝ) (fun (_ : Unit) (w : ℝ) ↦ hyperbolicSaddleIntegral f g w) :=
   ⟨_, hasPolyhomogeneousExpansion_hyperbolicSaddleIntegral f g⟩
+
 /-- The principal symbol of `hyperbolicSaddleIntegral f g` is $\frac{2\pi}{|\omega|} f(0) g(0)$. -/
 theorem principalSymbol_hyperbolicSaddleIntegral (f g : 𝓢(ℝ, ℂ)) {w : ℝ} (hw : w ≠ 0) :
     principalSymbol (-1 : ℝ) (fun (_ : Unit) (ξ : ℝ) ↦ hyperbolicSaddleIntegral f g ξ) () w =
@@ -1247,6 +1381,7 @@ theorem eval_zero_eq_neg_integral_of_causal {F F' : ℝ → E} {R : ℝ}
     F 0 = -∫ s in (0 : ℝ)..R, F' s := by
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
   rw [hzero, zero_sub] at hftc; rw [hftc, neg_neg]
+
 /-- Causal ray FTC (improper half-line integral). -/
 theorem eval_zero_eq_neg_integral_Ioi_of_causal {F F' : ℝ → E} {R₀ : ℝ} (hR₀ : 0 ≤ R₀)
     (hderiv : ∀ s ∈ uIcc (0 : ℝ) R₀, HasDerivAt F (F' s) s)
@@ -1261,6 +1396,7 @@ theorem eval_zero_eq_neg_integral_Ioi_of_causal {F F' : ℝ → E} {R₀ : ℝ} 
         (fun s hs ↦ (hF'0 s (mem_Ioi.mp hs)).symm) measurableSet_Ioi),
     setIntegral_congr_fun measurableSet_Ioi (fun s hs ↦ hF'0 s (mem_Ioi.mp hs)), integral_zero,
     add_zero]
+
 /-- Abstract Banach-valued Duhamel / variation-of-constants identity. -/
 theorem duhamel_variation_of_constants {W W' : ℝ → (E →L[ℝ] E)} {v v' : ℝ → E} {t : ℝ}
     (hW : ∀ s ∈ uIcc (0 : ℝ) t, HasDerivAt W (W' (t - s)) (t - s))
@@ -1292,6 +1428,7 @@ theorem not_isSymbolOrder1D_exp_abs {X : Type*} [Nonempty X] (m : ℝ) :
   rw [habs_t, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos t)] at hb
   linarith [show 1 ≤ C * (t ^ m / Real.exp t) by
     rw [mul_div_assoc', le_div_iff₀ (Real.exp_pos t), one_mul]; exact hb]
+
 /-- Sharpness witness for derivative decay: $\xi \mapsto e^{i \xi^2}$ is bounded
 (`IsSymbolOrder1D 0`) yet fails `IsSmoothSymbol1D 0` and `IsPolyhomogeneous1D 0`. -/
 theorem isSymbolOrder1D_exp_I_sq_and_not_isSmoothSymbol1D {X : Type*} [Nonempty X] :
@@ -1326,6 +1463,7 @@ theorem isSymbolOrder1D_exp_I_sq_and_not_isSmoothSymbol1D {X : Type*} [Nonempty 
     have hge : C + 1 ≤ ξ := le_max_right 1 (C + 1)
     linarith
   exact ⟨hord, hnot, fun hp ↦ hnot hp.to_isSmoothSymbol1D⟩
+
 /-- Non-vacuity witness on `ℝ`: $|\xi|^m$ is polyhomogeneous, $e^{|\xi|}$ is not. -/
 theorem exists_isPolyhomogeneous1D_and_not (m : ℝ) :
     (∃ a : ℝ → ℝ → ℂ, IsPolyhomogeneous1D m a) ∧
@@ -1333,6 +1471,7 @@ theorem exists_isPolyhomogeneous1D_and_not (m : ℝ) :
   ⟨⟨fun _ ξ ↦ ((|ξ| ^ m : ℝ) : ℂ), IsPolyhomogeneous1D.of_isHomogeneous1D
       fun _ ↦ isHomogeneous1D_rpow_abs m⟩,
    ⟨fun _ ξ ↦ ((Real.exp |ξ| : ℝ) : ℂ), fun h ↦ not_isSymbolOrder1D_exp_abs m h.to_isSymbolOrder1D⟩⟩
+
 /-- Concrete Schwartz Gaussian witness for 2D hyperbolic-saddle stationary phase. -/
 theorem hyperbolicSaddleIntegral_gaussian_principal {w : ℝ} (hw : w ≠ 0) :
     let g : 𝓢(ℝ, ℂ) := SchwartzMap.gaussian (V := ℝ) (b := (1 : ℂ)) (by norm_num)

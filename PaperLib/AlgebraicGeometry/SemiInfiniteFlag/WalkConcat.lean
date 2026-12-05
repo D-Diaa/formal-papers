@@ -153,8 +153,10 @@ def appendIdxLeft (Γ Ξ : List ι) : Fin Γ.length ↪ Fin (Γ ++ Ξ).length wh
 
 lemma appendIdxLeft_def (Γ Ξ : List ι) (t : Fin Γ.length) :
     appendIdxLeft Γ Ξ t = (Fin.castAdd Ξ.length t).cast List.length_append.symm := (rfl)
+
 @[simp, grind =] theorem appendIdxLeft_val (Γ Ξ : List ι) (t : Fin Γ.length) :
     (appendIdxLeft Γ Ξ t).1 = t.1 := (rfl)
+
 theorem getElem_append_appendIdxLeft (Γ Ξ : List ι) (t : Fin Γ.length) :
     (Γ ++ Ξ)[appendIdxLeft Γ Ξ t] = Γ[t] := by
   simp only [Fin.getElem_fin, appendIdxLeft_val]; exact List.getElem_append_left t.2
@@ -168,8 +170,10 @@ def appendIdxRight (Γ Ξ : List ι) : Fin Ξ.length ↪ Fin (Γ ++ Ξ).length w
 
 lemma appendIdxRight_def (Γ Ξ : List ι) (q : Fin Ξ.length) :
     appendIdxRight Γ Ξ q = (Fin.natAdd Γ.length q).cast List.length_append.symm := (rfl)
+
 @[simp, grind =] theorem appendIdxRight_val (Γ Ξ : List ι) (q : Fin Ξ.length) :
     (appendIdxRight Γ Ξ q).1 = Γ.length + q.1 := (rfl)
+
 theorem getElem_append_appendIdxRight (Γ Ξ : List ι) (q : Fin Ξ.length) :
     (Γ ++ Ξ)[appendIdxRight Γ Ξ q] = Ξ[q] := by
   simp only [Fin.getElem_fin, appendIdxRight_val]

@@ -190,21 +190,29 @@ private lemma continuous_const_mulVec {ι κ : Type*} [Fintype κ] (A : Matrix �
 
 /-- Polynomial-exponential growth scale `(t + 1) ^ d * r ^ t` (positive when `r > 0`). -/
 def polyExpScale (d : ℕ) (r : ℝ) (t : ℕ) : ℝ := (t + 1 : ℝ) ^ d * r ^ t
+
 theorem polyExpScale_def (d : ℕ) (r : ℝ) (t : ℕ) :
     polyExpScale d r t = (t + 1 : ℝ) ^ d * r ^ t := rfl
+
 @[simp] theorem polyExpScale_zero_deg (r : ℝ) (t : ℕ) : polyExpScale 0 r t = r ^ t := by
   simp [polyExpScale]
+
 @[simp] theorem polyExpScale_zero_time (d : ℕ) (r : ℝ) : polyExpScale d r 0 = 1 := by
   simp [polyExpScale]
+
 @[simp] theorem polyExpScale_one_right (d t : ℕ) : polyExpScale d 1 t = (t + 1 : ℝ) ^ d := by
   simp [polyExpScale]
+
 theorem polyExpScale_succ_deg (d : ℕ) (r : ℝ) (t : ℕ) :
     polyExpScale (d + 1) r t = (t + 1 : ℝ) * polyExpScale d r t := by
   simp [polyExpScale, pow_succ', mul_assoc]
+
 theorem polyExpScale_nonneg {r : ℝ} (hr : 0 ≤ r) (d t : ℕ) : 0 ≤ polyExpScale d r t :=
   mul_nonneg (pow_nonneg (by positivity) d) (pow_nonneg hr t)
+
 theorem polyExpScale_pos {r : ℝ} (hr : 0 < r) (d t : ℕ) : 0 < polyExpScale d r t :=
   mul_pos (pow_pos (by positivity) d) (pow_pos hr t)
+
 theorem polyExpScale_ne_zero {r : ℝ} (hr : 0 < r) (d t : ℕ) : polyExpScale d r t ≠ 0 :=
   (polyExpScale_pos hr d t).ne'
 

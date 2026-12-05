@@ -49,6 +49,7 @@ def boxLeft (N : ℕ) (i : Fin (2 * N)) : Fin (2 * N + 1) := ⟨i.val, by omega�
 def boxRight (N : ℕ) (i : Fin (2 * N)) : Fin (2 * N + 1) := ⟨i.val + 1, by omega⟩
 
 @[simp] lemma boxLeft_val (N : ℕ) (i : Fin (2 * N)) : (boxLeft N i).val = i.val := rfl
+
 @[simp] lemma boxRight_val (N : ℕ) (i : Fin (2 * N)) : (boxRight N i).val = i.val + 1 := rfl
 
 lemma boxLeft_ne_boxRight (N : ℕ) (i : Fin (2 * N)) : boxLeft N i ≠ boxRight N i := by

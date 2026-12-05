@@ -58,10 +58,13 @@ namespace NumberTheory.Discrepancy
 /-- The axis-aligned half-open box $\prod_{i=1}^d [x_i, y_i) \subset \mathbb{R}^d$. -/
 def axisBox {d : ℕ} (x y : Fin d → ℝ) : Set (Fin d → ℝ) :=
   Set.pi Set.univ fun i ↦ Set.Ico (x i) (y i)
+
 theorem axisBox_def {d : ℕ} (x y : Fin d → ℝ) :
     axisBox x y = Set.pi Set.univ fun i ↦ Set.Ico (x i) (y i) := rfl
+
 @[simp, grind =] theorem mem_axisBox {d : ℕ} {x y z : Fin d → ℝ} :
     z ∈ axisBox x y ↔ ∀ i, z i ∈ Set.Ico (x i) (y i) := by simp [axisBox]
+
 @[measurability] theorem measurableSet_axisBox {d : ℕ} (x y : Fin d → ℝ) :
     MeasurableSet (axisBox x y) := MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
 
@@ -80,12 +83,15 @@ theorem volume_real_axisBox_zero {d : ℕ} {t : Fin d → ℝ} (ht : ∀ i, 0 �
 $[x, 1) \cup [0, y)$ when $y \le x$. -/
 noncomputable def periodicIco (x y : ℝ) : Set ℝ :=
   if x < y then Set.Ico x y else Set.Ico x 1 ∪ Set.Ico 0 y
+
 theorem periodicIco_def (x y : ℝ) :
     periodicIco x y = if x < y then Set.Ico x y else Set.Ico x 1 ∪ Set.Ico 0 y := rfl
+
 @[simp, grind =] theorem mem_periodicIco {x y z : ℝ} :
     z ∈ periodicIco x y ↔
       if x < y then z ∈ Set.Ico x y else z ∈ Set.Ico x 1 ∨ z ∈ Set.Ico 0 y := by
   rw [periodicIco_def]; split_ifs <;> simp
+
 @[measurability] theorem measurableSet_periodicIco (x y : ℝ) :
     MeasurableSet (periodicIco x y) := by
   rw [periodicIco_def]; split_ifs <;>
@@ -113,10 +119,13 @@ theorem volume_real_periodicIco {x y : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1)
 /-- The $d$-dimensional periodic box $\prod_{i=1}^d I(x_i, y_i) \subset [0, 1)^d$. -/
 noncomputable def periodicBox {d : ℕ} (x y : Fin d → ℝ) : Set (Fin d → ℝ) :=
   Set.pi Set.univ fun i ↦ periodicIco (x i) (y i)
+
 theorem periodicBox_def {d : ℕ} (x y : Fin d → ℝ) :
     periodicBox x y = Set.pi Set.univ fun i ↦ periodicIco (x i) (y i) := rfl
+
 @[simp, grind =] theorem mem_periodicBox {d : ℕ} {x y z : Fin d → ℝ} :
     z ∈ periodicBox x y ↔ ∀ i, z i ∈ periodicIco (x i) (y i) := by simp [periodicBox]
+
 @[measurability] theorem measurableSet_periodicBox {d : ℕ} (x y : Fin d → ℝ) :
     MeasurableSet (periodicBox x y) :=
   MeasurableSet.univ_pi fun _ ↦ measurableSet_periodicIco _ _
@@ -140,16 +149,20 @@ configuration `P : Fin N → Fin d → ℝ` lying in `B`. -/
 noncomputable def pointCount {d N : ℕ}
     (P : Fin N → Fin d → ℝ) (B : Set (Fin d → ℝ)) : ℕ := by
   classical exact (Finset.univ.filter fun k ↦ P k ∈ B).card
+
 theorem pointCount_def {d N : ℕ} (P : Fin N → Fin d → ℝ) (B : Set (Fin d → ℝ)) :
     pointCount P B = (@Finset.filter (Fin N) (fun k ↦ P k ∈ B)
       (fun _ ↦ Classical.propDecidable _) Finset.univ).card := rfl
+
 @[simp, grind =] theorem pointCount_eq_card_filter {d N : ℕ}
     (P : Fin N → Fin d → ℝ) (B : Set (Fin d → ℝ))
     [DecidablePred fun k : Fin N ↦ P k ∈ B] :
     pointCount P B = (Finset.univ.filter fun k ↦ P k ∈ B).card := by
   rw [pointCount_def]; exact Subsingleton.elim (fun _ ↦ Classical.propDecidable _) _ ▸ rfl
+
 theorem pointCount_empty {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     pointCount P (∅ : Set (Fin d → ℝ)) = 0 := by classical simp [pointCount_eq_card_filter]
+
 theorem pointCount_univ {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     pointCount P (Set.univ : Set (Fin d → ℝ)) = N := by classical simp [pointCount_eq_card_filter]
 
@@ -178,8 +191,10 @@ theorem pointCount_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ) (B : S
 noncomputable def localDiscrepancy {d N : ℕ}
     (P : Fin N → Fin d → ℝ) (B : Set (Fin d → ℝ)) : ℝ :=
   (pointCount P B : ℝ) - (N : ℝ) * volume.real B
+
 theorem localDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) (B : Set (Fin d → ℝ)) :
     localDiscrepancy P B = (pointCount P B : ℝ) - (N : ℝ) * volume.real B := rfl
+
 @[simp] theorem localDiscrepancy_empty {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     localDiscrepancy P (∅ : Set (Fin d → ℝ)) = 0 := by simp [localDiscrepancy_def]
 
@@ -291,27 +306,34 @@ theorem linfExtremeDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 /-- Nonnegativity of `l2StarDiscrepancySq`. -/
 theorem l2StarDiscrepancySq_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2StarDiscrepancySq P := integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Nonnegativity of `l2ExtremeDiscrepancySq`. -/
 theorem l2ExtremeDiscrepancySq_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2ExtremeDiscrepancySq P := integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Nonnegativity of `l2PeriodicDiscrepancySq`. -/
 theorem l2PeriodicDiscrepancySq_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2PeriodicDiscrepancySq P := integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Nonnegativity of `l2StarDiscrepancy`. -/
 theorem l2StarDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2StarDiscrepancy P := Real.sqrt_nonneg _
+
 /-- Nonnegativity of `l2ExtremeDiscrepancy`. -/
 theorem l2ExtremeDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2ExtremeDiscrepancy P := Real.sqrt_nonneg _
+
 /-- Nonnegativity of `l2PeriodicDiscrepancy`. -/
 theorem l2PeriodicDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2PeriodicDiscrepancy P := Real.sqrt_nonneg _
 
 @[simp, grind =] theorem l2StarDiscrepancy_sq {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2StarDiscrepancy P ^ 2 = l2StarDiscrepancySq P := Real.sq_sqrt (l2StarDiscrepancySq_nonneg P)
+
 @[simp, grind =] theorem l2ExtremeDiscrepancy_sq {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2ExtremeDiscrepancy P ^ 2 = l2ExtremeDiscrepancySq P :=
   Real.sq_sqrt (l2ExtremeDiscrepancySq_nonneg P)
+
 @[simp, grind =] theorem l2PeriodicDiscrepancy_sq {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2PeriodicDiscrepancy P ^ 2 = l2PeriodicDiscrepancySq P :=
   Real.sq_sqrt (l2PeriodicDiscrepancySq_nonneg P)
@@ -320,22 +342,27 @@ theorem l2PeriodicDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 theorem l2StarDiscrepancySq_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2StarDiscrepancySq (P ∘ e) = l2StarDiscrepancySq P := by
   simp_rw [l2StarDiscrepancySq_def, localDiscrepancy_comp_equiv]
+
 /-- Permutation invariance of `l2StarDiscrepancy`. -/
 theorem l2StarDiscrepancy_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2StarDiscrepancy (P ∘ e) = l2StarDiscrepancy P := by
   rw [l2StarDiscrepancy_def, l2StarDiscrepancy_def, l2StarDiscrepancySq_comp_equiv]
+
 /-- Permutation invariance of `l2ExtremeDiscrepancySq`. -/
 theorem l2ExtremeDiscrepancySq_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2ExtremeDiscrepancySq (P ∘ e) = l2ExtremeDiscrepancySq P := by
   simp_rw [l2ExtremeDiscrepancySq_def, localDiscrepancy_comp_equiv]
+
 /-- Permutation invariance of `l2ExtremeDiscrepancy`. -/
 theorem l2ExtremeDiscrepancy_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2ExtremeDiscrepancy (P ∘ e) = l2ExtremeDiscrepancy P := by
   rw [l2ExtremeDiscrepancy_def, l2ExtremeDiscrepancy_def, l2ExtremeDiscrepancySq_comp_equiv]
+
 /-- Permutation invariance of `l2PeriodicDiscrepancySq`. -/
 theorem l2PeriodicDiscrepancySq_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2PeriodicDiscrepancySq (P ∘ e) = l2PeriodicDiscrepancySq P := by
   simp_rw [l2PeriodicDiscrepancySq_def, localDiscrepancy_comp_equiv]
+
 /-- Permutation invariance of `l2PeriodicDiscrepancy`. -/
 theorem l2PeriodicDiscrepancy_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : l2PeriodicDiscrepancy (P ∘ e) = l2PeriodicDiscrepancy P := by
@@ -1258,16 +1285,19 @@ theorem abs_localDiscrepancy_le_linfStarDiscrepancy {d N : ℕ} (P : Fin N → F
     {t : Fin d → ℝ} (ht : t ∈ Set.Icc (0 : Fin d → ℝ) 1) :
     |localDiscrepancy P (axisBox 0 t)| ≤ linfStarDiscrepancy P :=
   le_csSup (bddAbove_star_image P) ⟨t, ht, rfl⟩
+
 /-- Pointwise bound on `|localDiscrepancy P (axisBox x y)|` by `linfExtremeDiscrepancy P`. -/
 theorem abs_localDiscrepancy_le_linfExtremeDiscrepancy {d N : ℕ} (P : Fin N → Fin d → ℝ)
     {x y : Fin d → ℝ} (hx : x ∈ Set.Icc (0 : Fin d → ℝ) 1)
     (hy : y ∈ Set.Icc (0 : Fin d → ℝ) 1) (hxy : ∀ i, x i ≤ y i) :
     |localDiscrepancy P (axisBox x y)| ≤ linfExtremeDiscrepancy P :=
   le_csSup (bddAbove_extreme_set P) ⟨x, hx, y, hy, hxy, rfl⟩
+
 /-- Nonnegativity of `linfStarDiscrepancy`. -/
 theorem linfStarDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ linfStarDiscrepancy P :=
   (abs_nonneg _).trans (abs_localDiscrepancy_le_linfStarDiscrepancy P ⟨le_rfl, fun _ ↦ zero_le_one⟩)
+
 /-- Nonnegativity of `linfExtremeDiscrepancy`. -/
 theorem linfExtremeDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ linfExtremeDiscrepancy P :=
@@ -1360,11 +1390,13 @@ theorem linfExtremeDiscrepancy_le_two_pow_mul_star {d N : ℕ} (P : Fin N → Fi
 theorem l2StarDiscrepancySq_singleton_zero :
     l2StarDiscrepancySq (fun (_ : Fin 1) (_ : Fin 1) ↦ (0 : ℝ)) = 1 / 3 := by
   rw [l2StarDiscrepancySq_eq_warnock (P := fun _ _ ↦ 0) fun _ ↦ zero_mem_unitCube 1]; norm_num
+
 /-- Nontrivial witness: at $d = 1, N = 1, P(0) = 0$, the squared $L_2$ extreme discrepancy is
 $1/12$. -/
 theorem l2ExtremeDiscrepancySq_singleton_zero :
     l2ExtremeDiscrepancySq (fun (_ : Fin 1) (_ : Fin 1) ↦ (0 : ℝ)) = 1 / 12 := by
   rw [l2ExtremeDiscrepancySq_eq_warnock (P := fun _ _ ↦ 0) fun _ ↦ zero_mem_unitCube 1]; norm_num
+
 /-- Nontrivial witness: at $d = 1, N = 1, P(0) = 0$, the squared $L_2$ periodic discrepancy is
 $1/6$. -/
 theorem l2PeriodicDiscrepancySq_singleton_zero :

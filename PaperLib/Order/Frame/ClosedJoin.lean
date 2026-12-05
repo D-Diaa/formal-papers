@@ -248,20 +248,26 @@ section SublocaleAlgebra
 variable {L : Type*} [Order.Frame L]
 
 @[simp, grind =] theorem closedSublocale_bot : closedSublocale (⊥ : L) = ⊤ := by ext x; simp
+
 @[simp, grind =] theorem closedSublocale_top : closedSublocale (⊤ : L) = ⊥ := by ext x; simp
+
 @[simp, grind =] theorem closedSublocale_eq_bot_iff {a : L} : closedSublocale a = ⊥ ↔ a = ⊤ := by
   rw [← le_bot_iff, ← closedSublocale_top, closedSublocale_le_closedSublocale_iff, top_le_iff]
+
 @[simp, grind =] theorem closedSublocale_eq_top_iff {a : L} : closedSublocale a = ⊤ ↔ a = ⊥ := by
   rw [← top_le_iff, ← closedSublocale_bot, closedSublocale_le_closedSublocale_iff, le_bot_iff]
+
 /-- Binary meet of closed sublocales corresponds to binary join of elements:
 `closedSublocale a ⊓ closedSublocale b = closedSublocale (a ⊔ b)`. -/
 @[simp, grind =]
 theorem closedSublocale_inf_closedSublocale (a b : L) :
     closedSublocale a ⊓ closedSublocale b = closedSublocale (a ⊔ b) := by
   ext x; simp [sup_le_iff]
+
 private lemma toNucleus_sup (S T : Sublocale L) :
     (S ⊔ T).toNucleus = S.toNucleus ⊓ T.toNucleus :=
   OrderDual.toDual.injective (nucleusIsoSublocale.symm.map_sup S T)
+
 /-- Binary join of closed sublocales corresponds to binary meet of elements:
 `closedSublocale a ⊔ closedSublocale b = closedSublocale (a ⊓ b)`. -/
 @[simp, grind =]
@@ -271,6 +277,7 @@ theorem closedSublocale_sup_closedSublocale (a b : L) :
     toNucleus_closedSublocale, toNucleus_closedSublocale, toNucleus_closedSublocale,
     ← Nucleus.closedNucleus_inf]
   exact ⟨le_rfl, le_rfl⟩
+
 /-- Arbitrary infimum of closed sublocales corresponds to supremum of elements:
 `sInf (closedSublocale '' s) = closedSublocale (sSup s)`. -/
 @[simp]
@@ -279,10 +286,14 @@ theorem closedSublocale_sInf_image (s : Set L) :
   ext x
   simp only [mem_sInf, Set.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
     mem_closedSublocale_iff, sSup_le_iff]
+
 @[simp, grind =] theorem openSublocale_top : openSublocale (⊤ : L) = ⊤ := by ext x; simp
+
 @[simp, grind =] theorem openSublocale_bot : openSublocale (⊥ : L) = ⊥ := by ext x; simp [eq_comm]
+
 @[simp, grind =] theorem openSublocale_eq_top_iff {a : L} : openSublocale a = ⊤ ↔ a = ⊤ := by
   rw [← top_le_iff, ← openSublocale_top, openSublocale_le_openSublocale_iff, top_le_iff]
+
 @[simp, grind =] theorem openSublocale_eq_bot_iff {a : L} : openSublocale a = ⊥ ↔ a = ⊥ := by
   rw [← le_bot_iff, ← openSublocale_bot, openSublocale_le_openSublocale_iff, le_bot_iff]
 
@@ -452,8 +463,10 @@ theorem isClosedJoin_iff_eq_sSup_closedSublocale_le {S : Sublocale L} :
 
 /-- The least sublocale `⊥` is a join of closed sublocales (`sSup ∅`). -/
 @[simp] theorem isClosedJoin_bot : (⊥ : Sublocale L).IsClosedJoin := ⟨∅, by simp⟩
+
 /-- The greatest sublocale `⊤` is a join of closed sublocales (`closedSublocale ⊥`). -/
 @[simp] theorem isClosedJoin_top : (⊤ : Sublocale L).IsClosedJoin := ⟨{⊥}, by simp⟩
+
 /-- Every closed sublocale is a join of closed sublocales. -/
 @[simp] theorem isClosedJoin_closedSublocale (a : L) : (closedSublocale a).IsClosedJoin :=
   ⟨{a}, by simp⟩
@@ -573,30 +586,46 @@ variable {L : Type*} [Order.Frame L]
 
 /-- Coercion from `ClosedJoin L` to `Sublocale L`. -/
 @[coe] def val (S : ClosedJoin L) : Sublocale L := S.toSublocale
+
 /-- Definitional formula for `ClosedJoin.val`. -/
 lemma val_def (S : ClosedJoin L) : S.val = S.toSublocale := rfl
+
 instance instCoeOut : CoeOut (ClosedJoin L) (Sublocale L) := ⟨val⟩
+
 /-- Coercion `ClosedJoin L → Sublocale L` is injective. -/
 lemma coe_injective : Function.Injective ((↑) : ClosedJoin L → Sublocale L) := by
   rintro ⟨_, _⟩ ⟨_, _⟩ (rfl : _ = _); rfl
+
 @[simp, norm_cast] lemma coe_inj {S T : ClosedJoin L} : (S : Sublocale L) = T ↔ S = T :=
   coe_injective.eq_iff
+
 instance instPartialOrder : PartialOrder (ClosedJoin L) :=
   PartialOrder.lift ((↑) : ClosedJoin L → Sublocale L) coe_injective
+
 @[simp, norm_cast] lemma coe_le_coe {S T : ClosedJoin L} : (S : Sublocale L) ≤ T ↔ S ≤ T := Iff.rfl
+
 @[simp, norm_cast] lemma coe_lt_coe {S T : ClosedJoin L} : (S : Sublocale L) < T ↔ S < T := Iff.rfl
+
 instance instMax : Max (ClosedJoin L) where
   max S T := ⟨(S : Sublocale L) ⊔ T, S.isClosedJoin.sup T.isClosedJoin⟩
+
 instance instBot : Bot (ClosedJoin L) where bot := ⟨⊥, isClosedJoin_bot⟩
+
 instance instTop : Top (ClosedJoin L) where top := ⟨⊤, isClosedJoin_top⟩
+
 instance instSupSet : SupSet (ClosedJoin L) where
   sSup 𝒮 := ⟨sSup ((↑) '' 𝒮), isClosedJoin_sSup (by rintro _ ⟨S, _, rfl⟩; exact S.isClosedJoin)⟩
+
 @[simp, norm_cast, grind =] lemma coe_sSup (𝒮 : Set (ClosedJoin L)) :
     ((sSup 𝒮 : ClosedJoin L) : Sublocale L) = sSup ((↑) '' 𝒮) := rfl
+
 @[simp, norm_cast, grind =] theorem coe_bot : ((⊥ : ClosedJoin L) : Sublocale L) = ⊥ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_top : ((⊤ : ClosedJoin L) : Sublocale L) = ⊤ := rfl
+
 @[simp, norm_cast, grind =] theorem coe_sup (S T : ClosedJoin L) :
     ((S ⊔ T : ClosedJoin L) : Sublocale L) = (S : Sublocale L) ⊔ T := rfl
+
 instance instCompleteLattice : CompleteLattice (ClosedJoin L) where
   sup := (· ⊔ ·)
   le_sup_left S T := coe_le_coe.mp (_root_.le_sup_left : (S : Sublocale L) ≤ (S : Sublocale L) ⊔ T)
@@ -611,23 +640,33 @@ instance instCompleteLattice : CompleteLattice (ClosedJoin L) where
     ⟨fun S hS ↦ coe_le_coe.mp (_root_.le_sSup (Set.mem_image_of_mem val hS)),
      fun U hU ↦ coe_le_coe.mp (_root_.sSup_le (by
        rintro _ ⟨T, hT, rfl⟩; exact coe_le_coe.mpr (hU hT)))⟩
+
 @[simp, norm_cast, grind =] theorem coe_iSup {ι : Sort*} (f : ι → ClosedJoin L) :
     ((⨆ i, f i : ClosedJoin L) : Sublocale L) = ⨆ i, (f i : Sublocale L) := by
   rw [iSup, coe_sSup, ← Set.range_comp, iSup]; rfl
+
 instance instNontrivial [Nontrivial L] : Nontrivial (ClosedJoin L) :=
   ⟨⟨⊥, ⊤, fun h ↦ bot_ne_top (congrArg val h)⟩⟩
+
 /-- Embed `a : L` as the closed sublocale `closedSublocale a` inside `ClosedJoin L`. -/
 def closed (a : L) : ClosedJoin L := ⟨closedSublocale a, isClosedJoin_closedSublocale a⟩
+
 /-- Definitional formula for `ClosedJoin.closed`. -/
 lemma closed_def (a : L) : closed a = ⟨closedSublocale a, isClosedJoin_closedSublocale a⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_closed (a : L) :
     (closed a : Sublocale L) = closedSublocale a := rfl
+
 @[simp, grind =] theorem closed_le_closed_iff {a b : L} : closed a ≤ closed b ↔ b ≤ a :=
   closedSublocale_le_closedSublocale_iff
+
 @[simp] theorem closed_top : closed (⊤ : L) = ⊥ := coe_injective (by simp)
+
 @[simp] theorem closed_bot : closed (⊥ : L) = ⊤ := coe_injective (by simp)
+
 @[simp] theorem closed_eq_bot_iff {a : L} : closed a = ⊥ ↔ a = ⊤ := by
   rw [← coe_inj, coe_closed, coe_bot, closedSublocale_eq_bot_iff]
+
 @[simp] theorem closed_eq_top_iff {a : L} : closed a = ⊤ ↔ a = ⊥ := by
   rw [← coe_inj, coe_closed, coe_top, closedSublocale_eq_top_iff]
 

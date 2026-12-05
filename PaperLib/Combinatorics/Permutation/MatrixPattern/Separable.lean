@@ -6,7 +6,7 @@ public import PaperLib.Combinatorics.Permutation.MatrixPattern.Symmetry
 # Once-Separable Zero-One Matrix Patterns
 
 Block-diagonal (`blockDiagZero`) and block-antidiagonal (`blockAntiDiagZero`) decompositions of
-`0`-`1` matrices, the `IsOnceSeparable` predicate, its explicit cut-index characterization
+Boolean `0`-`1` matrices, the `IsOnceSeparable` predicate, its explicit cut-index characterization
 (`isOnceSeparable_iff_cut`), dihedral invariance laws, the corner-entry separability criterion for
 permutation matrices (`isOnceSeparable_of_corner_one_of_isPermMatrix`), and computable decidability
 (`instDecidableIsOnceSeparable`).
@@ -20,10 +20,9 @@ permutation matrices (`isOnceSeparable_of_corner_one_of_isPermMatrix`), and comp
 ## Main results
 
 * `isOnceSeparable_iff_cut`: explicit cut-index characterization of `IsOnceSeparable`.
-* `isOnceSeparable_transpose_iff`, `isOnceSeparable_reflectRows_iff`,
-  `isOnceSeparable_reflectCols_iff`, `isOnceSeparable_rotate90CW_iff`,
-  `isOnceSeparable_rotate90CCW_iff`, `isOnceSeparable_rotate180_iff`: dihedral invariance of
-  once-separability.
+* `isOnceSeparable_reflectCols_iff`, `isOnceSeparable_rotate90CW_iff`,
+  `isOnceSeparable_rotate90CCW_iff`, `isOnceSeparable_rotate180_iff` (along with invariance under
+  transposition and row reflection): dihedral invariance of once-separability.
 * `isOnceSeparable_of_corner_one_of_isPermMatrix`: every `k × k` (`k ≥ 2`) permutation matrix
   having a `true` entry in any of its four corners is once-separable.
 
@@ -60,6 +59,7 @@ def blockDiagZero {p₁ q₁ p₂ q₂ : ℕ}
       if hj : j.val < q₁ then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else false
     else
       if hj : j.val < q₁ then false else B ⟨i.val - p₁, by omega⟩ ⟨j.val - q₁, by omega⟩
+
 theorem blockDiagZero_def {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool) :
     blockDiagZero A B = Matrix.of fun i j ↦
@@ -67,6 +67,7 @@ theorem blockDiagZero_def {p₁ q₁ p₂ q₂ : ℕ}
         if hj : j.val < q₁ then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else false
       else if hj : j.val < q₁ then false else B ⟨i.val - p₁, by omega⟩ ⟨j.val - q₁, by omega⟩ :=
   rfl
+
 theorem blockDiagZero_apply {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool)
     (i : Fin (p₁ + p₂)) (j : Fin (q₁ + q₂)) : blockDiagZero A B i j =
@@ -74,21 +75,25 @@ theorem blockDiagZero_apply {p₁ q₁ p₂ q₂ : ℕ}
         if hj : j.val < q₁ then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else false
       else if hj : j.val < q₁ then false else B ⟨i.val - p₁, by omega⟩ ⟨j.val - q₁, by omega⟩ :=
   rfl
+
 @[simp, grind =] theorem blockDiagZero_apply_topLeft {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool)
     (i : Fin p₁) (j : Fin q₁) :
     blockDiagZero A B ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ = A i j := by
   simp [blockDiagZero_apply]
+
 @[simp, grind =] theorem blockDiagZero_apply_topRight {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool)
     (i : Fin p₁) (j : Fin q₂) :
     blockDiagZero A B ⟨i.val, by omega⟩ ⟨q₁ + j.val, by omega⟩ = false := by
   simp only [blockDiagZero_apply, i.isLt, ↓reduceDIte]; split_ifs <;> [omega; rfl]
+
 @[simp, grind =] theorem blockDiagZero_apply_botLeft {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool)
     (i : Fin p₂) (j : Fin q₁) :
     blockDiagZero A B ⟨p₁ + i.val, by omega⟩ ⟨j.val, by omega⟩ = false := by
   simp only [blockDiagZero_apply]; split_ifs <;> first | rfl | omega
+
 @[simp, grind =] theorem blockDiagZero_apply_botRight {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool)
     (i : Fin p₂) (j : Fin q₂) :
@@ -107,6 +112,7 @@ def blockAntiDiagZero {p₁ q₁ p₂ q₂ : ℕ}
       if hj : j.val < q₁ then false else A ⟨i.val, hi⟩ ⟨j.val - q₁, by omega⟩
     else
       if hj : j.val < q₁ then B ⟨i.val - p₁, by omega⟩ ⟨j.val, hj⟩ else false
+
 theorem blockAntiDiagZero_def {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool) :
     blockAntiDiagZero A B = Matrix.of fun i j ↦
@@ -114,6 +120,7 @@ theorem blockAntiDiagZero_def {p₁ q₁ p₂ q₂ : ℕ}
         if hj : j.val < q₁ then false else A ⟨i.val, hi⟩ ⟨j.val - q₁, by omega⟩
       else if hj : j.val < q₁ then B ⟨i.val - p₁, by omega⟩ ⟨j.val, hj⟩ else false :=
   rfl
+
 theorem blockAntiDiagZero_apply {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool)
     (i : Fin (p₁ + p₂)) (j : Fin (q₁ + q₂)) : blockAntiDiagZero A B i j =
@@ -121,23 +128,27 @@ theorem blockAntiDiagZero_apply {p₁ q₁ p₂ q₂ : ℕ}
         if hj : j.val < q₁ then false else A ⟨i.val, hi⟩ ⟨j.val - q₁, by omega⟩
       else if hj : j.val < q₁ then B ⟨i.val - p₁, by omega⟩ ⟨j.val, hj⟩ else false :=
   rfl
+
 @[simp, grind =] theorem blockAntiDiagZero_apply_topLeft {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool)
     (i : Fin p₁) (j : Fin q₁) :
     blockAntiDiagZero A B ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ = false := by
   simp [blockAntiDiagZero_apply]
+
 @[simp, grind =] theorem blockAntiDiagZero_apply_topRight {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool)
     (i : Fin p₁) (j : Fin q₂) :
     blockAntiDiagZero A B ⟨i.val, by omega⟩ ⟨q₁ + j.val, by omega⟩ = A i j := by
   simp only [blockAntiDiagZero_apply, i.isLt, ↓reduceDIte]
   split_ifs <;> first | omega | (congr 1; exact Fin.ext (by dsimp; omega))
+
 @[simp, grind =] theorem blockAntiDiagZero_apply_botLeft {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool)
     (i : Fin p₂) (j : Fin q₁) :
     blockAntiDiagZero A B ⟨p₁ + i.val, by omega⟩ ⟨j.val, by omega⟩ = B i j := by
   simp only [blockAntiDiagZero_apply]
   split_ifs <;> first | omega | (congr 1; exact Fin.ext (by dsimp; omega))
+
 @[simp, grind =] theorem blockAntiDiagZero_apply_botRight {p₁ q₁ p₂ q₂ : ℕ}
     (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool)
     (i : Fin p₂) (j : Fin q₂) :
@@ -154,6 +165,7 @@ def IsOnceSeparable {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   (∃ (p₁ q₁ p₂ q₂ : ℕ) (A : Matrix (Fin p₁) (Fin q₂) Bool) (B : Matrix (Fin p₂) (Fin q₁) Bool),
     IsPattern A ∧ IsPattern B ∧ ∃ (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q),
       ∀ i j, P (i.cast hp) (j.cast hq) = blockAntiDiagZero A B i j)
+
 theorem isOnceSeparable_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable P ↔
     (∃ (p₁ q₁ p₂ q₂ : ℕ) (A : Matrix (Fin p₁) (Fin q₁) Bool) (B : Matrix (Fin p₂) (Fin q₂) Bool),
       IsPattern A ∧ IsPattern B ∧ ∃ (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q),
@@ -308,18 +320,22 @@ private theorem isOnceSeparable_reflectRows_imp {p q : ℕ} (P : Matrix (Fin p) 
     (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable (reflectRows P) ↔ IsOnceSeparable P :=
   ⟨fun h ↦ by simpa only [reflectRows_reflectRows] using isOnceSeparable_reflectRows_imp _ h,
    isOnceSeparable_reflectRows_imp P⟩
+
 @[simp, grind =] theorem isOnceSeparable_reflectCols_iff {p q : ℕ}
     (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable (reflectCols P) ↔ IsOnceSeparable P := by
   rw [← isOnceSeparable_transpose_iff (reflectCols P), reflectCols_transpose]
   simp only [isOnceSeparable_reflectRows_iff, isOnceSeparable_transpose_iff]
+
 @[simp, grind =] theorem isOnceSeparable_rotate90CW_iff {p q : ℕ}
     (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable (rotate90CW P) ↔ IsOnceSeparable P := by
   rw [rotate90CW_eq_transpose_reflectRows]
   simp only [isOnceSeparable_transpose_iff, isOnceSeparable_reflectRows_iff]
+
 @[simp, grind =] theorem isOnceSeparable_rotate90CCW_iff {p q : ℕ}
     (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable (rotate90CCW P) ↔ IsOnceSeparable P := by
   rw [rotate90CCW_eq_reflectRows_transpose]
   simp only [isOnceSeparable_reflectRows_iff, isOnceSeparable_transpose_iff]
+
 @[simp, grind =] theorem isOnceSeparable_rotate180_iff {p q : ℕ}
     (P : Matrix (Fin p) (Fin q) Bool) : IsOnceSeparable (rotate180 P) ↔ IsOnceSeparable P := by
   rw [rotate180_def]

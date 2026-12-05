@@ -73,8 +73,10 @@ section Subshift
 /-- Symbolic subshift `{x ∈ [0, 1) | ∀ n ≥ 1, cfDigit x n ∈ A}` of the Gauss map over `A ⊆ ℕ`. -/
 def gaussSubshift (A : Set ℕ) : Set ℝ :=
   {x ∈ Set.Ico (0 : ℝ) 1 | ∀ n, 1 ≤ n → cfDigit x n ∈ A}
+
 theorem gaussSubshift_def (A : Set ℕ) :
     gaussSubshift A = {x ∈ Set.Ico (0 : ℝ) 1 | ∀ n, 1 ≤ n → cfDigit x n ∈ A} := by rfl
+
 @[simp, grind =] theorem mem_gaussSubshift_iff {A : Set ℕ} {x : ℝ} :
     x ∈ gaussSubshift A ↔ x ∈ Set.Ico (0 : ℝ) 1 ∧ ∀ n, 1 ≤ n → cfDigit x n ∈ A := by
   rw [gaussSubshift_def]; rfl
@@ -89,6 +91,7 @@ theorem gaussSubshift_mono {A B : Set ℕ} (hAB : A ⊆ B) : gaussSubshift A ⊆
 
 /-- The full Gauss subshift `{x ∈ [0, 1) | ∀ n ≥ 1, 1 ≤ cfDigit x n}` over `ℕ_{>0}`. -/
 def gaussFullSubshift : Set ℝ := gaussSubshift {k : ℕ | 1 ≤ k}
+
 theorem gaussFullSubshift_def : gaussFullSubshift = gaussSubshift {k : ℕ | 1 ≤ k} := by rfl
 
 /-- Characterization of `gaussFullSubshift` as the set of irrational numbers in `[0, 1)`. -/
@@ -149,17 +152,22 @@ private lemma cfDigit_iterate_gaussMap (x : ℝ) (n : ℕ) {m : ℕ} (hm : 1 ≤
 outside `{1, …, n}`. -/
 def gaussWordSeq {n : ℕ} (w : Fin n → ℕ) (k : ℕ) : ℕ :=
   if h : 1 ≤ k ∧ k ≤ n then w ⟨k - 1, by omega⟩ else 1
+
 theorem gaussWordSeq_def {n : ℕ} (w : Fin n → ℕ) (k : ℕ) :
     gaussWordSeq w k = if h : 1 ≤ k ∧ k ≤ n then w ⟨k - 1, by omega⟩ else 1 := by rfl
+
 @[simp, grind =] theorem gaussWordSeq_zero {n : ℕ} (w : Fin n → ℕ) : gaussWordSeq w 0 = 1 := by
   simp [gaussWordSeq_def]
+
 @[simp, grind =] theorem gaussWordSeq_succ {n : ℕ} (w : Fin n → ℕ) (i : Fin n) :
     gaussWordSeq w (i.1 + 1) = w i := by
   have h : 1 ≤ i.1 + 1 ∧ i.1 + 1 ≤ n := ⟨by omega, by omega⟩
   simp [gaussWordSeq_def, h]
+
 /-- On `{1, …, n}`, `gaussWordSeq w k` evaluates to `w ⟨k - 1, _⟩`. -/
 theorem gaussWordSeq_of_mem {n : ℕ} (w : Fin n → ℕ) {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     gaussWordSeq w k = w ⟨k - 1, by omega⟩ := by simp [gaussWordSeq_def, hk1, hkn]
+
 /-- Positivity preservation `1 ≤ gaussWordSeq w k` when `∀ i, 1 ≤ w i`. -/
 theorem one_le_gaussWordSeq {n : ℕ} {w : Fin n → ℕ} (hw : ∀ i, 1 ≤ w i) (k : ℕ) :
     1 ≤ gaussWordSeq w k := by rw [gaussWordSeq_def]; split_ifs <;> [exact hw _; exact le_rfl]
@@ -168,10 +176,13 @@ theorem one_le_gaussWordSeq {n : ℕ} {w : Fin n → ℕ} (hw : ∀ i, 1 ≤ w i
 with a finite word `w : Fin n → ℕ`. -/
 noncomputable def gaussWordParam (n : ℕ) (w : Fin n → ℕ) (x : ℝ) : ℝ :=
   cylinderParamEval (gaussWordSeq w) n x
+
 theorem gaussWordParam_def (n : ℕ) (w : Fin n → ℕ) (x : ℝ) :
     gaussWordParam n w x = cylinderParamEval (gaussWordSeq w) n x := by rfl
+
 @[simp, grind =] theorem gaussWordParam_zero (w : Fin 0 → ℕ) (x : ℝ) :
     gaussWordParam 0 w x = x := by rw [gaussWordParam_def, cylinderParamEval_zero]
+
 @[simp, grind =] theorem gaussWordParam_one (w : Fin 1 → ℕ) (x : ℝ) :
     gaussWordParam 1 w x = gaussBranch (w 0 : ℝ) x := by
   rw [gaussWordParam_def, cylinderParamEval_one]
@@ -468,10 +479,13 @@ section PressureDefs
 /-- Level-`n` Birkhoff ergodic sum `S_n ψ(x) = ∑_{k < n} ψ(T^k(x))` under `gaussMap`. -/
 noncomputable def gaussBirkhoffSum (ψ : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n, ψ (gaussMap^[k] x)
+
 theorem gaussBirkhoffSum_def (ψ : ℝ → ℝ) (n : ℕ) (x : ℝ) :
     gaussBirkhoffSum ψ n x = ∑ k ∈ Finset.range n, ψ (gaussMap^[k] x) := by rfl
+
 @[simp, grind =] theorem gaussBirkhoffSum_zero (ψ : ℝ → ℝ) (x : ℝ) :
     gaussBirkhoffSum ψ 0 x = 0 := by simp [gaussBirkhoffSum_def]
+
 @[simp, grind =] theorem gaussBirkhoffSum_one (ψ : ℝ → ℝ) (x : ℝ) :
     gaussBirkhoffSum ψ 1 x = ψ x := by simp [gaussBirkhoffSum_def]
 
@@ -488,6 +502,7 @@ theorem gaussBirkhoffSum_def (ψ : ℝ → ℝ) (n : ℕ) (x : ℝ) :
 noncomputable def gaussCylinderVar (ψ : ℝ → ℝ) (n : ℕ) : ℝ≥0∞ :=
   ⨆ (x ∈ gaussFullSubshift) (y ∈ gaussFullSubshift)
     (_ : ∀ k, 1 ≤ k → k ≤ n → cfDigit x k = cfDigit y k), ENNReal.ofReal |ψ x - ψ y|
+
 theorem gaussCylinderVar_def (ψ : ℝ → ℝ) (n : ℕ) :
     gaussCylinderVar ψ n =
       ⨆ (x ∈ gaussFullSubshift) (y ∈ gaussFullSubshift)
@@ -504,6 +519,7 @@ theorem gaussCylinderVar_antitone (ψ : ℝ → ℝ) : Antitone (gaussCylinderVa
 noncomputable def gaussPartitionSum (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ) : ℝ≥0∞ :=
   ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},
     ⨆ x ∈ gaussSubshift A, ENNReal.ofReal (Real.exp (gaussBirkhoffSum ψ n (gaussWordParam n w.1 x)))
+
 theorem gaussPartitionSum_def (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ) :
     gaussPartitionSum A ψ n =
       ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},
@@ -514,6 +530,7 @@ theorem gaussPartitionSum_def (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ) :
 noncomputable def gaussPointwisePartitionSum (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ) (x₀ : ℝ) : ℝ≥0∞ :=
   ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},
     ENNReal.ofReal (Real.exp (gaussBirkhoffSum ψ n (gaussWordParam n w.1 x₀)))
+
 theorem gaussPointwisePartitionSum_def (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ) (x₀ : ℝ) :
     gaussPointwisePartitionSum A ψ n x₀ =
       ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},
@@ -523,18 +540,22 @@ theorem gaussPointwisePartitionSum_def (A : Set ℕ) (ψ : ℝ → ℝ) (n : ℕ
 `0` to `⊥`. -/
 noncomputable def gaussPressureRatio (Z : ℝ≥0∞) (n : ℕ) : EReal :=
   if Z = ⊤ then ⊤ else if Z = 0 then ⊥ else ((Real.log Z.toReal / (n : ℝ) : ℝ) : EReal)
+
 theorem gaussPressureRatio_def (Z : ℝ≥0∞) (n : ℕ) :
     gaussPressureRatio Z n =
       if Z = ⊤ then ⊤ else if Z = 0 then ⊥
       else ((Real.log Z.toReal / (n : ℝ) : ℝ) : EReal) := by rfl
+
 @[simp, grind =] theorem gaussPressureRatio_top (n : ℕ) : gaussPressureRatio ⊤ n = ⊤ := by
   simp [gaussPressureRatio_def]
+
 @[simp, grind =] theorem gaussPressureRatio_zero (n : ℕ) : gaussPressureRatio 0 n = ⊥ := by
   simp [gaussPressureRatio_def]
 
 /-- Subsystem topological pressure `P_A(T, ψ) ∈ EReal` of `ψ` on `(gaussSubshift A, gaussMap)`. -/
 noncomputable def gaussSubsystemPressure (A : Set ℕ) (ψ : ℝ → ℝ) : EReal :=
   limsup (fun n : ℕ ↦ gaussPressureRatio (gaussPartitionSum A ψ n) n) atTop
+
 theorem gaussSubsystemPressure_def (A : Set ℕ) (ψ : ℝ → ℝ) :
     gaussSubsystemPressure A ψ =
       limsup (fun n : ℕ ↦ gaussPressureRatio (gaussPartitionSum A ψ n) n) atTop := by rfl
@@ -542,6 +563,7 @@ theorem gaussSubsystemPressure_def (A : Set ℕ) (ψ : ℝ → ℝ) :
 /-- Full Gauss topological pressure `P(T, ψ) = P_{ℕ_{>0}}(T, ψ)` in `EReal`. -/
 noncomputable def gaussPressure (ψ : ℝ → ℝ) : EReal :=
   gaussSubsystemPressure {k : ℕ | 1 ≤ k} ψ
+
 theorem gaussPressure_def (ψ : ℝ → ℝ) :
     gaussPressure ψ = gaussSubsystemPressure {k : ℕ | 1 ≤ k} ψ := by rfl
 
@@ -1166,6 +1188,7 @@ section GeometricPotential
 
 /-- Affine geometric potential `ψ_{s, c}(x) = -s * log |T'(x)| + c` of the Gauss map. -/
 noncomputable def gaussGeomPotential (s c x : ℝ) : ℝ := -s * Real.log |deriv gaussMap x| + c
+
 theorem gaussGeomPotential_def (s c x : ℝ) :
     gaussGeomPotential s c x = -s * Real.log |deriv gaussMap x| + c := by rfl
 
@@ -1311,6 +1334,7 @@ theorem tendsto_gaussCylinderVar_gaussGeomPotential (s c : ℝ) :
 noncomputable def gaussContinuantSum (A : Set ℕ) (s c : ℝ) (n : ℕ) : ℝ≥0∞ :=
   ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},
     ENNReal.ofReal (Real.exp ((n : ℝ) * c) * (((cfDenSeq (gaussWordSeq w.1) n : ℝ) ^ 2) ^ (-s)))
+
 theorem gaussContinuantSum_def (A : Set ℕ) (s c : ℝ) (n : ℕ) :
     gaussContinuantSum A s c n =
       ∑' w : {u : Fin n → ℕ // ∀ i, u i ∈ A},

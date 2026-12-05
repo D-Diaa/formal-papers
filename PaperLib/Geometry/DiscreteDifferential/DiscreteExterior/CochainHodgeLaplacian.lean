@@ -132,9 +132,13 @@ theorem toCochain_injective :
   fun _ _ h ↦ HodgeCochainSpace.ext h
 
 instance instZero : Zero (HodgeCochainSpace C k) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (HodgeCochainSpace C k) := ⟨fun α β ↦ ⟨α.toCochain + β.toCochain⟩⟩
+
 instance instNeg : Neg (HodgeCochainSpace C k) := ⟨fun α ↦ ⟨-α.toCochain⟩⟩
+
 instance instSub : Sub (HodgeCochainSpace C k) := ⟨fun α β ↦ ⟨α.toCochain - β.toCochain⟩⟩
+
 instance instSMul {M : Type*} [SMul M (C.Cochain k)] : SMul M (HodgeCochainSpace C k) :=
   ⟨fun r α ↦ ⟨r • α.toCochain⟩⟩
 

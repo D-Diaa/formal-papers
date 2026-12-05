@@ -70,7 +70,9 @@ noncomputable def lindleyIdle (w₀ : ℝ) (S A : ℕ → ℝ) : ℕ → ℝ
 lemma lindleyWait_def (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyWait w₀ S A n = match n with
       | 0 => w₀ | k + 1 => max 0 (lindleyWait w₀ S A k + S k - A k) := by cases n <;> rfl
+
 @[simp, grind =] lemma lindleyWait_zero (w₀ : ℝ) (S A : ℕ → ℝ) : lindleyWait w₀ S A 0 = w₀ := rfl
+
 @[simp, grind =] lemma lindleyWait_succ (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyWait w₀ S A (n + 1) = max 0 (lindleyWait w₀ S A n + S n - A n) := rfl
 
@@ -78,29 +80,36 @@ lemma lindleyWait_def (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
 lemma lindleyIdle_def (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyIdle w₀ S A n = match n with
       | 0 => 0 | k + 1 => max 0 (A k - (lindleyWait w₀ S A k + S k)) := by cases n <;> rfl
+
 @[simp, grind =] lemma lindleyIdle_zero (w₀ : ℝ) (S A : ℕ → ℝ) : lindleyIdle w₀ S A 0 = 0 := rfl
+
 @[simp, grind =] lemma lindleyIdle_succ (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyIdle w₀ S A (n + 1) = max 0 (A n - (lindleyWait w₀ S A n + S n)) := rfl
 
 /-- Unconditional nonnegativity of `lindleyWait w₀ S A (n + 1)`. -/
 theorem lindleyWait_succ_nonneg (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     0 ≤ lindleyWait w₀ S A (n + 1) := le_max_left 0 _
+
 /-- Nonnegativity of `lindleyWait w₀ S A n` whenever `0 ≤ w₀`. -/
 theorem lindleyWait_nonneg {w₀ : ℝ} (hw₀ : 0 ≤ w₀) (S A : ℕ → ℝ) :
     ∀ n : ℕ, 0 ≤ lindleyWait w₀ S A n
   | 0 => hw₀
   | n + 1 => lindleyWait_succ_nonneg w₀ S A n
+
 /-- Unconditional nonnegativity of `lindleyIdle w₀ S A n` for all `n`. -/
 theorem lindleyIdle_nonneg (w₀ : ℝ) (S A : ℕ → ℝ) : ∀ n : ℕ, 0 ≤ lindleyIdle w₀ S A n
   | 0 => le_rfl
   | _ + 1 => le_max_left 0 _
+
 /-- Lower bound $W_n + S_n - A_n \le W_{n+1}$. -/
 theorem le_lindleyWait_succ (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyWait w₀ S A n + S n - A n ≤ lindleyWait w₀ S A (n + 1) := le_max_right 0 _
+
 /-- Zero-wait characterization: $W_{n+1} = 0 \iff W_n + S_n \le A_n$. -/
 theorem lindleyWait_succ_eq_zero_iff (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyWait w₀ S A (n + 1) = 0 ↔ lindleyWait w₀ S A n + S n ≤ A n := by
   rw [lindleyWait_succ, max_eq_left_iff, sub_nonpos]
+
 /-- Zero-idle characterization: $I_{n+1} = 0 \iff A_n \le W_n + S_n$. -/
 theorem lindleyIdle_succ_eq_zero_iff (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyIdle w₀ S A (n + 1) = 0 ↔ A n ≤ lindleyWait w₀ S A n + S n := by
@@ -167,19 +176,24 @@ section ReichPartialSumFormula
 /-- Partial net-work sum $\sum_{j=k}^{n-1} (S_j - A_j)$ over `[k, n)`. -/
 noncomputable def lindleyPartialSum (S A : ℕ → ℝ) (k n : ℕ) : ℝ :=
   ∑ j ∈ Finset.Ico k n, (S j - A j)
+
 /-- Definitional formula for `ProbabilityTheory.lindleyPartialSum`. -/
 lemma lindleyPartialSum_def (S A : ℕ → ℝ) (k n : ℕ) :
     lindleyPartialSum S A k n = ∑ j ∈ Finset.Ico k n, (S j - A j) := rfl
+
 @[simp, grind =] lemma lindleyPartialSum_self (S A : ℕ → ℝ) (n : ℕ) :
     lindleyPartialSum S A n n = 0 := by simp [lindleyPartialSum_def]
+
 /-- `lindleyPartialSum S A k n = 0` whenever `n ≤ k`. -/
 theorem lindleyPartialSum_eq_zero_of_le (S A : ℕ → ℝ) {k n : ℕ} (h : n ≤ k) :
     lindleyPartialSum S A k n = 0 := by
   rw [lindleyPartialSum_def, Finset.Ico_eq_empty_of_le h, Finset.sum_empty]
+
 /-- Extending the right endpoint of `lindleyPartialSum` by one step adds `S n - A n`. -/
 theorem lindleyPartialSum_succ_right (S A : ℕ → ℝ) {k n : ℕ} (h : k ≤ n) :
     lindleyPartialSum S A k (n + 1) = lindleyPartialSum S A k n + (S n - A n) := by
   rw [lindleyPartialSum_def, lindleyPartialSum_def, Finset.sum_Ico_succ_top h]
+
 /-- Cocycle additivity of `lindleyPartialSum` on contiguous windows `k ≤ m ≤ n`. -/
 theorem lindleyPartialSum_add_eq (S A : ℕ → ℝ) {k m n : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) :
     lindleyPartialSum S A k m + lindleyPartialSum S A m n = lindleyPartialSum S A k n := by
@@ -301,10 +315,12 @@ theorem lindleyWait_mono {w₁ w₂ : ℝ} {S₁ S₂ A₁ A₂ : ℕ → ℝ} {
 /-- `lindleyWait` is monotone in its initial wait `w₀`. -/
 theorem lindleyWait_mono_init (S A : ℕ → ℝ) (n : ℕ) : Monotone (fun w₀ ↦ lindleyWait w₀ S A n) :=
   fun _ _ hw ↦ lindleyWait_mono hw (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl)
+
 /-- `lindleyWait` is monotone in the service-time sequence `S`. -/
 theorem lindleyWait_mono_service (w₀ : ℝ) (A : ℕ → ℝ) (n : ℕ) :
     Monotone (fun S ↦ lindleyWait w₀ S A n) :=
   fun _ _ hS ↦ lindleyWait_mono le_rfl (fun j _ ↦ hS j) (fun _ _ ↦ le_rfl)
+
 /-- `lindleyWait` is antitone in the inter-arrival sequence `A`. -/
 theorem lindleyWait_anti_interarrival (w₀ : ℝ) (S : ℕ → ℝ) (n : ℕ) :
     Antitone (fun A ↦ lindleyWait w₀ S A n) :=
@@ -359,16 +375,19 @@ theorem lindleyWait_add_const (w₀ : ℝ) (S A c : ℕ → ℝ) (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih => simp only [lindleyWait_succ, ih]; congr 1; ring
+
 /-- Shift invariance of `lindleyIdle` under adding a common sequence `c : ℕ → ℝ`. -/
 theorem lindleyIdle_add_const (w₀ : ℝ) (S A c : ℕ → ℝ) (n : ℕ) :
     lindleyIdle w₀ (fun j ↦ S j + c j) (fun j ↦ A j + c j) n = lindleyIdle w₀ S A n := by
   cases n with
   | zero => rfl
   | succ n => simp only [lindleyIdle_succ, lindleyWait_add_const]; congr 1; ring
+
 /-- Scalar shift invariance of `lindleyWait` (`S + c`, `A + c` for constant `c : ℝ`). -/
 theorem lindleyWait_add_scalar (w₀ : ℝ) (S A : ℕ → ℝ) (c : ℝ) (n : ℕ) :
     lindleyWait w₀ (fun j ↦ S j + c) (fun j ↦ A j + c) n = lindleyWait w₀ S A n :=
   lindleyWait_add_const w₀ S A (fun _ ↦ c) n
+
 /-- Scalar shift invariance of `lindleyIdle` (`S + c`, `A + c` for constant `c : ℝ`). -/
 theorem lindleyIdle_add_scalar (w₀ : ℝ) (S A : ℕ → ℝ) (c : ℝ) (n : ℕ) :
     lindleyIdle w₀ (fun j ↦ S j + c) (fun j ↦ A j + c) n = lindleyIdle w₀ S A n :=
@@ -381,6 +400,7 @@ theorem lindleyWait_const_mul {c : ℝ} (hc : 0 ≤ c) (w₀ : ℝ) (S A : ℕ �
   | zero => rfl
   | succ n ih =>
     simp only [lindleyWait_succ, ih]; rw [mul_max_of_nonneg _ _ hc, mul_zero]; congr 1; ring
+
 /-- Positive homogeneity of `lindleyIdle` for `c ≥ 0`. -/
 theorem lindleyIdle_const_mul {c : ℝ} (hc : 0 ≤ c) (w₀ : ℝ) (S A : ℕ → ℝ) (n : ℕ) :
     lindleyIdle (c * w₀) (fun j ↦ c * S j) (fun j ↦ c * A j) n = c * lindleyIdle w₀ S A n := by
@@ -565,10 +585,12 @@ theorem lindleyWait_const_of_le {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀) (hΔL : �
     rw [lindleyWait_succ, ih, max_eq_right]
     · push_cast; ring
     · have := mul_nonneg (Nat.cast_nonneg n) (sub_nonneg.mpr hΔL); linarith
+
 /-- Overload $D/D/1$ regime with zero initial wait (`Δ ≤ L`): $W_n = n(L - \Delta)$. -/
 theorem lindleyWait_zero_const_of_le {L Δ : ℝ} (hΔL : Δ ≤ L) (n : ℕ) :
     lindleyWait 0 (fun _ ↦ L) (fun _ ↦ Δ) n = (n : ℝ) * (L - Δ) := by
   simpa using lindleyWait_const_of_le le_rfl hΔL n
+
 /-- Overload $D/D/1$ regime (`Δ ≤ L`, `0 ≤ w₀`): server idle time vanishes identically. -/
 theorem lindleyIdle_const_of_le {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀) (hΔL : Δ ≤ L) (n : ℕ) :
     lindleyIdle w₀ (fun _ ↦ L) (fun _ ↦ Δ) n = 0 := by
@@ -577,6 +599,7 @@ theorem lindleyIdle_const_of_le {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀) (hΔL : �
   | succ n =>
     rw [lindleyIdle_succ_eq_zero_iff, lindleyWait_const_of_le hw₀ hΔL n]
     have := mul_nonneg (Nat.cast_nonneg n) (sub_nonneg.mpr hΔL); linarith
+
 /-- Strict overload $D/D/1$ regime (`Δ < L`, `0 ≤ w₀`): waiting times strictly increase. -/
 theorem strictMono_lindleyWait_const_of_lt {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀) (hΔL : Δ < L) :
     StrictMono (lindleyWait w₀ (fun _ ↦ L) (fun _ ↦ Δ)) := fun m n hmn ↦ by
@@ -587,9 +610,11 @@ theorem strictMono_lindleyWait_const_of_lt {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀
 theorem lindleyWait_const_self_of_nonneg {w₀ : ℝ} (hw₀ : 0 ≤ w₀) (L : ℝ) (n : ℕ) :
     lindleyWait w₀ (fun _ ↦ L) (fun _ ↦ L) n = w₀ := by
   simpa using lindleyWait_const_of_le hw₀ (le_refl L) n
+
 /-- Critical $D/D/1$ regime (`Δ = L`, `w₀ = 0`): waiting time vanishes identically. -/
 theorem lindleyWait_const_self (L : ℝ) (n : ℕ) : lindleyWait 0 (fun _ ↦ L) (fun _ ↦ L) n = 0 :=
   lindleyWait_const_self_of_nonneg le_rfl L n
+
 /-- Critical $D/D/1$ regime (`Δ = L`, `0 ≤ w₀`): server idle time vanishes identically. -/
 theorem lindleyIdle_const_self {w₀ : ℝ} (hw₀ : 0 ≤ w₀) (L : ℝ) (n : ℕ) :
     lindleyIdle w₀ (fun _ ↦ L) (fun _ ↦ L) n = 0 := lindleyIdle_const_of_le hw₀ (le_refl L) n
@@ -605,19 +630,23 @@ theorem lindleyWait_const_of_ge_of_nonneg {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀)
     rcases le_total 0 (w₀ - (n : ℝ) * (Δ - L)) with h | h
     · rw [max_eq_right h]; congr 1; push_cast; ring
     · rw [max_eq_left h, max_eq_left (by linarith), max_eq_left (by push_cast; linarith)]
+
 /-- Underload $D/D/1$ regime (`L ≤ Δ`, `w₀ = 0`): waiting time vanishes identically. -/
 theorem lindleyWait_const_of_ge {L Δ : ℝ} (hLΔ : L ≤ Δ) (n : ℕ) :
     lindleyWait 0 (fun _ ↦ L) (fun _ ↦ Δ) n = 0 := by
   rw [lindleyWait_const_of_ge_of_nonneg le_rfl hLΔ n, max_eq_left]
   have := mul_nonneg (Nat.cast_nonneg n) (sub_nonneg.mpr hLΔ); linarith
+
 /-- Underload $D/D/1$ regime (`L ≤ Δ`, `w₀ = 0`): every post-initial cycle has idle `Δ - L`. -/
 theorem lindleyIdle_const_succ_of_ge {L Δ : ℝ} (hLΔ : L ≤ Δ) (n : ℕ) :
     lindleyIdle 0 (fun _ ↦ L) (fun _ ↦ Δ) (n + 1) = Δ - L := by
   rw [lindleyIdle_succ, lindleyWait_const_of_ge hLΔ n, zero_add, max_eq_right (sub_nonneg.mpr hLΔ)]
+
 /-- Strict underload $D/D/1$ regime (`L < Δ`, `w₀ = 0`): strictly positive idle time. -/
 theorem lindleyIdle_const_succ_pos_of_gt {L Δ : ℝ} (hLΔ : L < Δ) (n : ℕ) :
     0 < lindleyIdle 0 (fun _ ↦ L) (fun _ ↦ Δ) (n + 1) := by
   rw [lindleyIdle_const_succ_of_ge hLΔ.le n]; exact sub_pos.mpr hLΔ
+
 /-- Eventual emptying in the underloaded $D/D/1$ queue once `w₀ ≤ n * (Δ - L)`. -/
 theorem lindleyWait_const_eq_zero_of_le_mul {w₀ L Δ : ℝ} (hw₀ : 0 ≤ w₀) (hLΔ : L ≤ Δ)
     {n : ℕ} (hn : w₀ ≤ (n : ℝ) * (Δ - L)) : lindleyWait w₀ (fun _ ↦ L) (fun _ ↦ Δ) n = 0 := by
@@ -631,12 +660,16 @@ section TrafficIntensityAndKingman
 
 /-- Number of regularly scheduled arrivals $N(T, \Delta) = \lfloor T / \Delta \rfloor$. -/
 noncomputable def scheduledArrivalCount (T Δ : ℝ) : ℕ := Nat.floor (T / Δ)
+
 /-- Definitional formula for `ProbabilityTheory.scheduledArrivalCount`. -/
 lemma scheduledArrivalCount_def (T Δ : ℝ) : scheduledArrivalCount T Δ = Nat.floor (T / Δ) := rfl
+
 @[simp, grind =] lemma scheduledArrivalCount_zero_left (Δ : ℝ) :
     scheduledArrivalCount 0 Δ = 0 := by simp [scheduledArrivalCount_def]
+
 @[simp, grind =] lemma scheduledArrivalCount_zero_right (T : ℝ) :
     scheduledArrivalCount T 0 = 0 := by simp [scheduledArrivalCount_def]
+
 /-- Lower-bound floor property: `N(T, Δ) * Δ ≤ T` for `0 ≤ T` and `0 ≤ Δ`. -/
 theorem scheduledArrivalCount_mul_le {T Δ : ℝ} (hT : 0 ≤ T) (hΔ : 0 ≤ Δ) :
     (scheduledArrivalCount T Δ : ℝ) * Δ ≤ T := by
@@ -644,21 +677,25 @@ theorem scheduledArrivalCount_mul_le {T Δ : ℝ} (hT : 0 ≤ T) (hΔ : 0 ≤ Δ
   rcases hΔ.eq_or_lt with rfl | hpos
   · simp [hT]
   · exact (le_div_iff₀ hpos).mp (Nat.floor_le (div_nonneg hT hpos.le))
+
 /-- Upper-bound floor property: `T < (N(T, Δ) + 1) * Δ` for `0 < Δ`. -/
 theorem lt_succ_scheduledArrivalCount_mul (T : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) :
     T < ((scheduledArrivalCount T Δ + 1 : ℕ) : ℝ) * Δ := by
   rw [scheduledArrivalCount_def, Nat.cast_add, Nat.cast_one]
   exact (div_lt_iff₀ hΔ).mp (Nat.lt_floor_add_one (T / Δ))
+
 /-- Antitonicity of `scheduledArrivalCount` in the inter-arrival spacing `Δ > 0` (`0 ≤ T`). -/
 theorem scheduledArrivalCount_anti {T Δ₁ Δ₂ : ℝ} (hT : 0 ≤ T) (hΔ₁ : 0 < Δ₁) (hΔ : Δ₁ ≤ Δ₂) :
     scheduledArrivalCount T Δ₂ ≤ scheduledArrivalCount T Δ₁ := by
   rw [scheduledArrivalCount_def, scheduledArrivalCount_def]
   exact Nat.floor_mono (div_le_div_of_nonneg_left hT hΔ₁ hΔ)
+
 /-- Monotonicity of `scheduledArrivalCount` in the horizon `T` (`0 ≤ Δ`). -/
 theorem scheduledArrivalCount_mono {T₁ T₂ Δ : ℝ} (hΔ : 0 ≤ Δ) (hT : T₁ ≤ T₂) :
     scheduledArrivalCount T₁ Δ ≤ scheduledArrivalCount T₂ Δ := by
   rw [scheduledArrivalCount_def, scheduledArrivalCount_def]
   exact Nat.floor_mono (div_le_div_of_nonneg_right hT hΔ)
+
 /-- Exact bracket characterization of `scheduledArrivalCount T Δ = k` for `0 < Δ`, `0 ≤ T`. -/
 theorem scheduledArrivalCount_eq_iff {T Δ : ℝ} {k : ℕ} (hΔ : 0 < Δ) (hT : 0 ≤ T) :
     scheduledArrivalCount T Δ = k ↔ (k : ℝ) * Δ ≤ T ∧ T < ((k + 1 : ℕ) : ℝ) * Δ := by
@@ -667,33 +704,43 @@ theorem scheduledArrivalCount_eq_iff {T Δ : ℝ} {k : ℕ} (hΔ : 0 < Δ) (hT :
 
 /-- Single-server traffic intensity (utilization) $\rho(L, \Delta) = L / \Delta$. -/
 noncomputable def singleServerTrafficIntensity (L Δ : ℝ) : ℝ := L / Δ
+
 /-- Definitional formula for `ProbabilityTheory.singleServerTrafficIntensity`. -/
 lemma singleServerTrafficIntensity_def (L Δ : ℝ) :
     singleServerTrafficIntensity L Δ = L / Δ := rfl
+
 @[simp, grind =] lemma singleServerTrafficIntensity_zero_left (Δ : ℝ) :
     singleServerTrafficIntensity 0 Δ = 0 := by simp [singleServerTrafficIntensity_def]
+
 @[simp, grind =] lemma singleServerTrafficIntensity_zero_right (L : ℝ) :
     singleServerTrafficIntensity L 0 = 0 := by simp [singleServerTrafficIntensity_def]
+
 @[simp, grind =] lemma singleServerTrafficIntensity_one_right (L : ℝ) :
     singleServerTrafficIntensity L 1 = L := by simp [singleServerTrafficIntensity_def]
+
 /-- Nonnegativity of traffic intensity for `0 ≤ L` and `0 ≤ Δ`. -/
 theorem singleServerTrafficIntensity_nonneg {L Δ : ℝ} (hL : 0 ≤ L) (hΔ : 0 ≤ Δ) :
     0 ≤ singleServerTrafficIntensity L Δ := div_nonneg hL hΔ
+
 /-- Strict positivity of traffic intensity for `0 < L` and `0 < Δ`. -/
 theorem singleServerTrafficIntensity_pos {L Δ : ℝ} (hL : 0 < L) (hΔ : 0 < Δ) :
     0 < singleServerTrafficIntensity L Δ := div_pos hL hΔ
+
 /-- Stability threshold: for `0 < Δ`, $\rho(L, \Delta) < 1 \iff L < \Delta$. -/
 theorem singleServerTrafficIntensity_lt_one_iff {L Δ : ℝ} (hΔ : 0 < Δ) :
     singleServerTrafficIntensity L Δ < 1 ↔ L < Δ := by
   rw [singleServerTrafficIntensity_def, div_lt_one hΔ]
+
 /-- At `Δ = L ≠ 0`, traffic intensity equals `1`. -/
 theorem singleServerTrafficIntensity_self {L : ℝ} (hL : L ≠ 0) :
     singleServerTrafficIntensity L L = 1 := div_self hL
+
 /-- Exact utilization factor reduction: $\rho / (1 - \rho) = L / (\Delta - L)$ (`Δ ≠ 0, Δ ≠ L`). -/
 theorem singleServerTrafficIntensity_div_sub_eq {L Δ : ℝ} (hΔ : Δ ≠ 0) (hΔL : Δ ≠ L) :
     singleServerTrafficIntensity L Δ / (1 - singleServerTrafficIntensity L Δ) = L / (Δ - L) := by
   rw [singleServerTrafficIntensity_def]; have hsub : Δ - L ≠ 0 := sub_ne_zero.mpr hΔL
   field_simp [hΔ, hsub]
+
 /-- Traffic intensity is strictly antitone in `Δ > 0` when `0 < L`. -/
 theorem strictAntiOn_singleServerTrafficIntensity {L : ℝ} (hL : 0 < L) :
     StrictAntiOn (singleServerTrafficIntensity L) (Set.Ioi 0) :=
@@ -701,29 +748,37 @@ theorem strictAntiOn_singleServerTrafficIntensity {L : ℝ} (hL : 0 < L) :
 
 /-- Long-run single-server idle fraction $1 - \rho(L, \Delta) = 1 - L / \Delta$. -/
 noncomputable def singleServerIdleFraction (L Δ : ℝ) : ℝ := 1 - singleServerTrafficIntensity L Δ
+
 /-- Definitional formula for `ProbabilityTheory.singleServerIdleFraction`. -/
 lemma singleServerIdleFraction_def (L Δ : ℝ) :
     singleServerIdleFraction L Δ = 1 - singleServerTrafficIntensity L Δ := rfl
+
 @[simp, grind =] lemma singleServerIdleFraction_zero_left (Δ : ℝ) :
     singleServerIdleFraction 0 Δ = 1 := by simp [singleServerIdleFraction_def]
+
 @[simp, grind =] lemma singleServerIdleFraction_zero_right (L : ℝ) :
     singleServerIdleFraction L 0 = 1 := by simp [singleServerIdleFraction_def]
+
 /-- Fraction form `1 - L / Δ = (Δ - L) / Δ` for `Δ ≠ 0`. -/
 theorem singleServerIdleFraction_eq_sub_div {L Δ : ℝ} (hΔ : Δ ≠ 0) :
     singleServerIdleFraction L Δ = (Δ - L) / Δ := by
   rw [singleServerIdleFraction_def, singleServerTrafficIntensity_def]; field_simp [hΔ]
+
 /-- For `0 < Δ`, the idle fraction is strictly positive iff `L < Δ`. -/
 theorem singleServerIdleFraction_pos_iff {L Δ : ℝ} (hΔ : 0 < Δ) :
     0 < singleServerIdleFraction L Δ ↔ L < Δ := by
   rw [singleServerIdleFraction_def, sub_pos, singleServerTrafficIntensity_lt_one_iff hΔ]
+
 /-- Strict positivity of the idle fraction when `0 < Δ` and `L < Δ`. -/
 theorem singleServerIdleFraction_pos {L Δ : ℝ} (hΔ : 0 < Δ) (hLΔ : L < Δ) :
     0 < singleServerIdleFraction L Δ := (singleServerIdleFraction_pos_iff hΔ).mpr hLΔ
+
 /-- Strict monotonicity of the idle fraction `Δ ↦ 1 - L / Δ` on `(0, ∞)` when `0 < L`. -/
 theorem strictMonoOn_singleServerIdleFraction {L : ℝ} (hL : 0 < L) :
     StrictMonoOn (singleServerIdleFraction L) (Set.Ioi 0) := fun _ hΔ₁ _ _ hlt ↦ by
   rw [singleServerIdleFraction_def, singleServerIdleFraction_def]
   linarith [strictAntiOn_singleServerTrafficIntensity hL hΔ₁ (hΔ₁.trans hlt) hlt]
+
 /-- Partition-of-unity identity: traffic intensity plus idle fraction equals `1`. -/
 theorem singleServerTrafficIntensity_add_idleFraction (L Δ : ℝ) :
     singleServerTrafficIntensity L Δ + singleServerIdleFraction L Δ = 1 := by
@@ -733,33 +788,43 @@ theorem singleServerTrafficIntensity_add_idleFraction (L Δ : ℝ) :
 $W_q \approx \frac{\rho}{1 - \rho}\,\frac{c_a^2 + c_s^2}{2}\,L$. -/
 noncomputable def kingmanWaitingApprox (ρ caSq csSq L : ℝ) : ℝ :=
   (ρ / (1 - ρ)) * ((caSq + csSq) / 2) * L
+
 /-- Definitional formula for `ProbabilityTheory.kingmanWaitingApprox`. -/
 lemma kingmanWaitingApprox_def (ρ caSq csSq L : ℝ) :
     kingmanWaitingApprox ρ caSq csSq L = (ρ / (1 - ρ)) * ((caSq + csSq) / 2) * L := rfl
+
 @[simp, grind =] lemma kingmanWaitingApprox_zero_rho (caSq csSq L : ℝ) :
     kingmanWaitingApprox 0 caSq csSq L = 0 := by simp [kingmanWaitingApprox_def]
+
 @[simp, grind =] lemma kingmanWaitingApprox_zero_mean (ρ caSq csSq : ℝ) :
     kingmanWaitingApprox ρ caSq csSq 0 = 0 := by simp [kingmanWaitingApprox_def]
+
 /-- Nonnegativity of `kingmanWaitingApprox` under standard queueing parameter ranges. -/
 theorem kingmanWaitingApprox_nonneg {ρ caSq csSq L : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hca : 0 ≤ caSq) (hcs : 0 ≤ csSq) (hL : 0 ≤ L) : 0 ≤ kingmanWaitingApprox ρ caSq csSq L := by
   rw [kingmanWaitingApprox_def]; have h1 : 0 < 1 - ρ := sub_pos.mpr hρ1; positivity
+
 /-- Strict positivity of `kingmanWaitingApprox` when `0 < ρ < 1`, `0 < caSq + csSq`, `0 < L`. -/
 theorem kingmanWaitingApprox_pos {ρ caSq csSq L : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
     (hvar : 0 < caSq + csSq) (hL : 0 < L) : 0 < kingmanWaitingApprox ρ caSq csSq L := by
   rw [kingmanWaitingApprox_def]; have h1 : 0 < 1 - ρ := sub_pos.mpr hρ1; positivity
+
 /-- Exact $M/M/1$ specialization ($c_a^2 = c_s^2 = 1$): Pollaczek–Khinchin mean waiting time. -/
 theorem kingmanWaitingApprox_mm1_eq (ρ L : ℝ) :
     kingmanWaitingApprox ρ 1 1 L = (ρ / (1 - ρ)) * L := by rw [kingmanWaitingApprox_def]; norm_num
 
 /-- Kingman's $D/G/1$ waiting-time formula $W_q(\Delta) = \frac{\sigma^2}{2(\Delta - L)}$. -/
 noncomputable def dg1KingmanWaiting (L σ Δ : ℝ) : ℝ := σ ^ 2 / (2 * (Δ - L))
+
 /-- Definitional formula for `ProbabilityTheory.dg1KingmanWaiting`. -/
 lemma dg1KingmanWaiting_def (L σ Δ : ℝ) : dg1KingmanWaiting L σ Δ = σ ^ 2 / (2 * (Δ - L)) := rfl
+
 @[simp, grind =] lemma dg1KingmanWaiting_zero_sigma (L Δ : ℝ) :
     dg1KingmanWaiting L 0 Δ = 0 := by simp [dg1KingmanWaiting_def]
+
 @[simp, grind =] lemma dg1KingmanWaiting_self (L σ : ℝ) :
     dg1KingmanWaiting L σ L = 0 := by simp [dg1KingmanWaiting_def]
+
 /-- First algebraic reduction of Kingman's $D/G/1$ formula ($c_a^2 = 0$, $c_s^2 = \sigma^2 / L^2$)
 for `L ≠ 0`, `Δ ≠ 0`, and `Δ ≠ L`. -/
 theorem kingmanWaitingApprox_dg1_eq_mul_div {L Δ : ℝ} (σ : ℝ)
@@ -769,10 +834,12 @@ theorem kingmanWaitingApprox_dg1_eq_mul_div {L Δ : ℝ} (σ : ℝ)
   rw [kingmanWaitingApprox_def, singleServerTrafficIntensity_div_sub_eq hΔ hΔL, zero_add,
     mul_assoc]
   congr 1; field_simp [hL]
+
 /-- Second algebraic reduction canceling `L` for `L ≠ 0` and `Δ ≠ L`. -/
 theorem dg1_mul_div_eq_dg1KingmanWaiting {L Δ : ℝ} (σ : ℝ) (hL : L ≠ 0) (hΔL : Δ ≠ L) :
     (L / (Δ - L)) * (σ ^ 2 / (2 * L)) = dg1KingmanWaiting L σ Δ := by
   rw [dg1KingmanWaiting_def]; have hsub : Δ - L ≠ 0 := sub_ne_zero.mpr hΔL; field_simp [hL, hsub]
+
 /-- Exact algebraic bridge from `kingmanWaitingApprox` at $c_a^2 = 0, c_s^2 = \sigma^2 / L^2$
 to `dg1KingmanWaiting` for `L ≠ 0`, `Δ ≠ 0`, and `Δ ≠ L`. -/
 theorem kingmanWaitingApprox_dg1_eq {L Δ : ℝ} (σ : ℝ)
@@ -781,15 +848,18 @@ theorem kingmanWaitingApprox_dg1_eq {L Δ : ℝ} (σ : ℝ)
       dg1KingmanWaiting L σ Δ :=
   (kingmanWaitingApprox_dg1_eq_mul_div σ hL hΔ hΔL).trans
     (dg1_mul_div_eq_dg1KingmanWaiting σ hL hΔL)
+
 /-- Nonnegativity of `dg1KingmanWaiting` in the underload region `L < Δ`. -/
 theorem dg1KingmanWaiting_nonneg {L Δ : ℝ} (σ : ℝ) (hLΔ : L < Δ) :
     0 ≤ dg1KingmanWaiting L σ Δ := by
   rw [dg1KingmanWaiting_def]; have hsub : 0 < Δ - L := sub_pos.mpr hLΔ; positivity
+
 /-- Strict positivity of `dg1KingmanWaiting` when `L < Δ` and `σ ≠ 0`. -/
 theorem dg1KingmanWaiting_pos {L σ Δ : ℝ} (hLΔ : L < Δ) (hσ : σ ≠ 0) :
     0 < dg1KingmanWaiting L σ Δ := by
   rw [dg1KingmanWaiting_def]
   exact div_pos (sq_pos_of_ne_zero hσ) (mul_pos two_pos (sub_pos.mpr hLΔ))
+
 /-- Strict antitonicity of `dg1KingmanWaiting L σ` on `(L, ∞)` when `σ ≠ 0`. -/
 theorem strictAntiOn_dg1KingmanWaiting {L σ : ℝ} (hσ : σ ≠ 0) :
     StrictAntiOn (dg1KingmanWaiting L σ) (Set.Ioi L) := fun _ hΔ₁ _ _ hlt ↦ by

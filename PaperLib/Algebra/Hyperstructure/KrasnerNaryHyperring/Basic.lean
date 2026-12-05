@@ -291,10 +291,15 @@ instance instOne [One R] : One (NaryKrasner m n R) := ⟨⟨1⟩⟩
 instance instNeg [Neg R] : Neg (NaryKrasner m n R) := ⟨fun x ↦ ⟨-x.val⟩⟩
 
 @[simp, grind =] theorem val_zero [Zero R] : (0 : NaryKrasner m n R).val = 0 := rfl
+
 @[simp, grind =] theorem val_one [One R] : (1 : NaryKrasner m n R).val = 1 := rfl
+
 @[simp, grind =] theorem val_neg [Neg R] (x : NaryKrasner m n R) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem mk_zero [Zero R] : (⟨0⟩ : NaryKrasner m n R) = 0 := rfl
+
 @[simp, grind =] theorem mk_one [One R] : (⟨1⟩ : NaryKrasner m n R) = 1 := rfl
+
 @[simp, grind =] theorem mk_neg [Neg R] (a : R) : (⟨-a⟩ : NaryKrasner m n R) = -⟨a⟩ := rfl
 
 /-- $m$-ary hyperaddition on `NaryKrasner m n R` induced by `haddList`. -/

@@ -65,6 +65,7 @@ abbrev CVec (d : ℕ) := EuclideanSpace ℂ (Fin d)
 
 private abbrev toE (d : ℕ) (k : Fin d) : ℂ →L[ℂ] CVec d :=
   toSpanSingleton ℂ (EuclideanSpace.single k (1 : ℂ))
+
 private abbrev projE (d : ℕ) (k : Fin d) : CVec d →L[ℂ] ℂ := EuclideanSpace.proj k
 
 /-! ### Section 1: The `d`-Dimensional Leray Matrix Symbol -/

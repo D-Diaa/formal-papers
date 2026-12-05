@@ -510,6 +510,7 @@ variable {A E F G : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 
 lemma ker_def (T : _root_.CStarModule.AdjointableMap A E F) :
     ker T = LinearMap.ker (T.toContinuousLinearMap : E →ₗ[ℂ] F) := rfl
+
 lemma range_def (T : _root_.CStarModule.AdjointableMap A E F) :
     range T = LinearMap.range (T.toContinuousLinearMap : E →ₗ[ℂ] F) := rfl
 

@@ -524,14 +524,19 @@ instance instSMulReal : SMul ℝ (DiskWeightedBergmanSpace p α) where
     f.memLp.const_smul c, fun _ hz ↦ by simp [f.eq_zero_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskWeightedBergmanSpace p α) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : DiskWeightedBergmanSpace p α) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : DiskWeightedBergmanSpace p α) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskWeightedBergmanSpace p α) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskWeightedBergmanSpace p α) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : DiskWeightedBergmanSpace p α) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f z = _; rw [Complex.real_smul]
 
@@ -654,6 +659,7 @@ instance instFactOneLeOfReal : Fact ((1 : ℝ≥0∞) ≤ ENNReal.ofReal p) :=
   ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (Fact.out : 1 ≤ p)⟩
 
 private lemma p_pos : 0 < p := lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ p)
+
 private lemma ofReal_p_ne_zero : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr p_pos).ne'
 
 /-- `NormedAddCommGroup` structure on `DiskWeightedBergmanSpace p α` induced by its embedding

@@ -41,13 +41,19 @@ open TauCeti.UpperTriangularGroup (diag diag_apply_val diag_eq_one_iff
   upperUnitriangularGroup_le_upperTriangularGroup)
 open HeckeCosetModule (DominantCoweight iwasawaWeight)
 private abbrev Mat (n : ℕ) (R : Type*) := Matrix (Fin n) (Fin n) R
+
 private abbrev UTG (n : ℕ) (R : Type*) [CommRing R] := TauCeti.upperTriangularGroup (Fin n) R
+
 private abbrev UNG (n : ℕ) (R : Type*) [CommRing R] := TauCeti.upperUnitriangularGroup (Fin n) R
+
 private noncomputable abbrev GLInt (n : ℕ) (F : Type*) [Field F] [ValuativeRel F] :=
   integralSubgroup (Fin n) 𝒪[F]
+
 private abbrev topEl {G : Type*} [Monoid G] (g : G) : (⊤ : Submonoid G) := ⟨g, Submonoid.mem_top g⟩
+
 private lemma dominantCoweight_ext {n : ℕ} {a b : DominantCoweight n} (h : a.val = b.val) :
     a = b := by cases a; cases b; congr 1
+
 private lemma sum_fin_eq_of_zero {α : Type*} [AddCommMonoid α] {m n : ℕ} (hmn : m ≤ n)
     (f : Fin n → α) (hf : ∀ i : Fin n, ¬ (i : ℕ) < m → f i = 0) :
     ∑ i : Fin n, f i = ∑ i : Fin m, f ⟨i.1, lt_of_lt_of_le i.isLt hmn⟩ := by
@@ -59,14 +65,18 @@ private lemma sum_fin_eq_of_zero {α : Type*} [AddCommMonoid α] {m n : ℕ} (hm
 section LocalFieldHelpers
 variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
 private lemma residueCard_ne_zero : (Nat.card 𝓀[F] : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+
 private lemma residueCard_cpow_ne_zero (s : ℂ) : (Nat.card 𝓀[F] : ℂ) ^ s ≠ 0 :=
   Complex.cpow_ne_zero_iff.mpr (Or.inl (residueCard_ne_zero F))
+
 private lemma sqrt_residueCard_ne_zero : (Real.sqrt (Nat.card 𝓀[F] : ℝ) : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Nat.card_pos)).ne'
+
 private lemma sqrt_residueCard_sq :
     (Real.sqrt (Nat.card 𝓀[F] : ℝ) : ℂ) ^ (2 : ℤ) = (Nat.card 𝓀[F] : ℂ) := by
   rw [zpow_two, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _),
     Complex.ofReal_natCast]
+
 private lemma cpow_neg_two_mul (s : ℂ) :
     (Nat.card 𝓀[F] : ℂ) ^ (-(2 * s)) = ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ 2 := by
   rw [show -(2 * s) = (-s) + (-s) by ring, Complex.cpow_add _ _ (residueCard_ne_zero F), sq]
@@ -74,6 +84,7 @@ variable {F}
 private lemma val_zpow_unif_local {π : Fˣ} (hπ : IsUniformizer (K := F) π) (k : ℤ) :
     (normalizedValuation F (π ^ k)).toAdd = k := by
   rw [TauCeti.normalizedValuation_zpow_of_eq_ofAdd_one ((isUniformizer_def π).mp hπ), toAdd_ofAdd]
+
 private lemma cpow_mul_laurentSchurEval {m : ℕ} (β : Fin m → ℂˣ) (s : ℂ)
     (lam : DominantNonnegWeight m) :
     ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ (∑ i : Fin m, toAdd lam.toDominantCoweight.val i) *
@@ -86,12 +97,14 @@ private lemma cpow_mul_laurentSchurEval {m : ℕ} (β : Fin m → ℂˣ) (s : �
       fun j => (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s) from
       funext fun j => by simp [qS, mul_comm]] at h1
   rw [h1]; congr 1; rw [Units.val_zpow_eq_zpow_val]; rfl
+
 private lemma uw_left {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ}
     (hψ : IsUnramifiedAddChar F ψ) (α : Fin n → ℂˣ) (u : UNG n F) (g : GL (Fin n) F) :
     unramifiedWhittaker F π ψ α ((u : GL (Fin n) F) * g) =
       genericUnipotentChar n ψ u * unramifiedWhittaker F π ψ α g :=
   (isSphericalWhittaker_iff.mp
     (isSphericalWhittaker_unramifiedWhittaker hπ (isUnramifiedAddChar_iff.mp hψ).1 α)).1 u g
+
 private lemma uw_right {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ}
     (hψ : IsUnramifiedAddChar F ψ) (α : Fin n → ℂˣ) (g : GL (Fin n) F) {k : GL (Fin n) F}
     (hk : k ∈ GLInt n F) : unramifiedWhittaker F π ψ α (g * k) = unramifiedWhittaker F π ψ α g :=
@@ -105,17 +118,21 @@ variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchi
 /-- Unramified determinant power character `g ↦ |det g|_F^s = (q^{-s})^{v(det g)}` on `GL_n(F)`. -/
 noncomputable def absDetPow {n : ℕ} (s : ℂ) (g : GL (Fin n) F) : ℂ :=
   ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ (toAdd (normalizedValuation F (Matrix.GeneralLinearGroup.det g)))
+
 /-- Pointwise evaluation of `absDetPow`. -/
 theorem absDetPow_apply {n : ℕ} (s : ℂ) (g : GL (Fin n) F) : absDetPow F s g =
     ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ (toAdd (normalizedValuation F (Matrix.GeneralLinearGroup.det g)))
     := by rfl
+
 /-- Multiplicativity of `absDetPow`. -/
 theorem absDetPow_mul {n : ℕ} (s : ℂ) (g₁ g₂ : GL (Fin n) F) :
     absDetPow F s (g₁ * g₂) = absDetPow F s g₁ * absDetPow F s g₂ := by
   simp only [absDetPow, map_mul, toAdd_mul]; exact zpow_add₀ (residueCard_cpow_ne_zero F (-s)) _ _
+
 /-- Value of `absDetPow` at the identity matrix. -/
 @[simp, grind =] theorem absDetPow_one {n : ℕ} (s : ℂ) : absDetPow F s (1 : GL (Fin n) F) = 1 :=
   by simp [absDetPow]
+
 /-- `absDetPow` is trivial on the upper-unitriangular subgroup `U_n(F)`. -/
 theorem absDetPow_of_mem_upperUnitriangular {n : ℕ} (s : ℂ)
     (u : TauCeti.upperUnitriangularGroup (Fin n) F) : absDetPow F s (u : GL (Fin n) F) = 1 := by
@@ -124,6 +141,7 @@ theorem absDetPow_of_mem_upperUnitriangular {n : ℕ} (s : ℂ)
     rw [Matrix.det_of_isUpperTriangular (TauCeti.UpperUnitriangularGroup.isUpperTriangular u)]
     exact Finset.prod_eq_one fun i _ => TauCeti.UpperUnitriangularGroup.apply_diag u i)
   rw [absDetPow, hdet, map_one, toAdd_one, zpow_zero]
+
 /-- `absDetPow` is trivial on the maximal compact subgroup `GL_n(𝒪[F])`. -/
 theorem absDetPow_of_mem_integralSubgroup {n : ℕ} (s : ℂ) {k : GL (Fin n) F}
     (hk : k ∈ integralSubgroup (Fin n) 𝒪[F]) : absDetPow F s k = 1 := by
@@ -140,6 +158,7 @@ theorem absDetPow_of_mem_integralSubgroup {n : ℕ} (s : ℂ) {k : GL (Fin n) F}
     exact (Valuation.Integers.isUnit_iff_valuation_eq_one
       (Valuation.integer.integers (valuation F))).mp (Matrix.GeneralLinearGroup.det k0).isUnit
   rw [absDetPow, hval, toAdd_one, zpow_zero]
+
 /-- Evaluation of `absDetPow` on a Cartan diagonal element `π^μ`. -/
 theorem absDetPow_cartanDiag {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π) (s : ℂ)
     (μ : Multiplicative (Fin n → ℤ)) :
@@ -150,6 +169,7 @@ theorem absDetPow_cartanDiag {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) 
     change (cartanDiag π μ : Mat n F).det = _; rw [coe_cartanDiag, Matrix.det_diagonal])
   rw [absDetPow, hdet, map_prod, toAdd_prod]
   congr 1; exact Finset.sum_congr rfl fun _ _ => val_zpow_unif_local hπ _
+
 /-- Bridge between `((q : ℂ) ^ (-s)) ^ k` and `((q ^ (-k) : ℝ) : ℂ) ^ s`. -/
 theorem absDetPow_eq_cpow_norm (s : ℂ) (k : ℤ) :
     ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ k = (((Nat.card 𝓀[F] : ℝ) ^ (-k) : ℝ) : ℂ) ^ s := by
@@ -160,19 +180,23 @@ theorem absDetPow_eq_cpow_norm (s : ℂ) (k : ℤ) :
     Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hqk.ne'), ← Complex.exp_int_mul,
     ← Complex.ofReal_log hq.le, ← Complex.ofReal_log hqk.le, Real.log_zpow]
   congr 1; push_cast; ring
+
 /-- The modular character `δ_B = (δ_B^{1/2})²` on coweights `ℤⁿ`. -/
 noncomputable def modularChar (n : ℕ) : Multiplicative (Fin n → ℤ) →* ℂˣ :=
   modularHalfChar F n * modularHalfChar F n
+
 /-- `modularChar` is the pointwise square of `modularHalfChar`. -/
 theorem modularChar_eq_sq_modularHalfChar (n : ℕ) (μ : Multiplicative (Fin n → ℤ)) :
     (modularChar F n μ : ℂ) = (modularHalfChar F n μ : ℂ) ^ 2 := by
   change ((modularHalfChar F n μ * modularHalfChar F n μ : ℂˣ) : ℂ) = _; rw [Units.val_mul, sq]
+
 /-- Explicit complex evaluation of `modularChar F n μ`. -/
 theorem modularChar_apply (n : ℕ) (μ : Multiplicative (Fin n → ℤ)) :
     (modularChar F n μ : ℂ) = (Nat.card 𝓀[F] : ℂ) ^
       (-∑ i : Fin n, ∑ j ∈ Finset.univ.filter (i < ·), (toAdd μ i - toAdd μ j)) := by
   rw [modularChar_eq_sq_modularHalfChar, modularHalfChar_apply, ← zpow_natCast,
     ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, Nat.cast_ofNat, sqrt_residueCard_sq]
+
 /-- Exact `δ_B`-cancellation law: `δ_B(μ)⁻¹ · δ_B^{1/2}(μ) · δ_B^{1/2}(μ) = 1`. -/
 theorem modularChar_inv_mul_half_mul_half (n : ℕ) (μ : Multiplicative (Fin n → ℤ)) :
     ((modularChar F n μ : ℂ)⁻¹) * (modularHalfChar F n μ : ℂ) * (modularHalfChar F n μ : ℂ) = 1 :=
@@ -219,6 +243,7 @@ theorem existsUnique_iwasawa_doubleCoset {m : ℕ} {π : Fˣ} (hπ : IsUniformiz
   refine ⟨μ, ⟨u, k, hk, hgeq⟩, fun μ' ⟨u', k', hk', hgeq'⟩ => ?_⟩
   have h1 := iwasawaWeight_decomp F hπ u μ hk
   rw [← hgeq, hgeq'] at h1; exact (iwasawaWeight_decomp F hπ u' μ' hk').symm.trans h1
+
 /-- Uniformizer independence of `f (cartanDiag π μ)` for right-`K₀`-invariant functions. -/
 theorem cartanDiag_uniformizer_indep {m : ℕ} {π₁ π₂ : Fˣ}
     (hπ₁ : IsUniformizer (K := F) π₁) (hπ₂ : IsUniformizer (K := F) π₂) {f : GL (Fin m) F → ℂ}
@@ -251,13 +276,16 @@ variable (F)
 /-- The `μ`-th Iwasawa quotient summand `δ_B(μ)⁻¹ · f(π^μ)` on `U_m(F) \ GL_m(F) / K₀`. -/
 noncomputable def iwasawaQuotientTerm {m : ℕ} (π : Fˣ) (f : GL (Fin m) F → ℂ)
     (μ : Multiplicative (Fin m → ℤ)) : ℂ := ((modularChar F m μ : ℂ)⁻¹) * f (cartanDiag π μ)
+
 /-- Pointwise evaluation of `iwasawaQuotientTerm`. -/
 @[simp, grind =] theorem iwasawaQuotientTerm_apply {m : ℕ} (π : Fˣ) (f : GL (Fin m) F → ℂ)
     (μ : Multiplicative (Fin m → ℤ)) :
     iwasawaQuotientTerm F π f μ = ((modularChar F m μ : ℂ)⁻¹) * f (cartanDiag π μ) := by rfl
+
 /-- The discrete Iwasawa quotient integral `∑'_{μ ∈ ℤ^m} δ_B(μ)⁻¹ · f(π^μ)`. -/
 noncomputable def iwasawaQuotientIntegral {m : ℕ} (π : Fˣ) (f : GL (Fin m) F → ℂ) : ℂ :=
   ∑' μ : Multiplicative (Fin m → ℤ), iwasawaQuotientTerm F π f μ
+
 /-- Unfolding of `iwasawaQuotientIntegral`. -/
 theorem iwasawaQuotientIntegral_def {m : ℕ} (π : Fˣ) (f : GL (Fin m) F → ℂ) :
     iwasawaQuotientIntegral F π f = ∑' μ, iwasawaQuotientTerm F π f μ := by rfl
@@ -269,6 +297,7 @@ theorem iwasawaQuotientTerm_uniformizer_indep {m : ℕ} {π₁ π₂ : Fˣ}
     (μ : Multiplicative (Fin m →
       ℤ)) : iwasawaQuotientTerm F π₁ f μ = iwasawaQuotientTerm F π₂ f μ :=
   by simp only [iwasawaQuotientTerm, cartanDiag_uniformizer_indep hπ₁ hπ₂ hK μ]
+
 /-- Uniformizer independence of `iwasawaQuotientIntegral` for right-`K₀`-invariant functions. -/
 theorem iwasawaQuotientIntegral_uniformizer_indep {m : ℕ} {π₁ π₂ : Fˣ}
     (hπ₁ : IsUniformizer (K := F) π₁) (hπ₂ : IsUniformizer (K := F) π₂) {f : GL (Fin m) F → ℂ}
@@ -283,20 +312,25 @@ private lemma vecMul_single_one {R : Type*} [Semiring R] {n : ℕ} (e : Fin n) (
     (j : Fin n) : Matrix.vecMul (Pi.single e (1 : R)) M j = M e j := by
   rw [Matrix.vecMul, dotProduct, Finset.sum_eq_single e
     (fun i _ hie => by simp [Pi.single_eq_of_ne hie]) (by simp)]; simp
+
 /-- The unramified Schwartz indicator `Φ₀ = 1_{𝒪[F]^n} : F^n → ℂ`. -/
 noncomputable def schwartzIndicatorIntegers (F : Type*) [Field F] [ValuativeRel F] (n : ℕ)
     (v : Fin n → F) : ℂ := by classical exact if ∀ i : Fin n, v i ∈ 𝒪[F] then 1 else 0
+
 /-- Pointwise evaluation of `schwartzIndicatorIntegers`. -/
 theorem schwartzIndicatorIntegers_apply (F : Type*) [Field F] [ValuativeRel F] (n : ℕ)
     (v : Fin n → F) [Decidable (∀ i : Fin n, v i ∈ 𝒪[F])] :
     schwartzIndicatorIntegers F n v = if ∀ i : Fin n, v i ∈ 𝒪[F] then 1 else 0 := by
   classical simp [schwartzIndicatorIntegers]
+
 /-- The last standard basis row vector `e_n = (0, …, 0, 1) ∈ F^n` for `n > 0`. -/
 def lastBasisRow (F : Type*) [Semiring F] {n : ℕ} (hn : 0 < n) : Fin n → F :=
   Pi.single ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ 1
+
 /-- Unfolding of `lastBasisRow`. -/
 theorem lastBasisRow_def (F : Type*) [Semiring F] {n : ℕ} (hn : 0 < n) :
     lastBasisRow F hn = Pi.single ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ 1 := by rfl
+
 /-- Right-multiplication by an upper-unitriangular matrix fixes the last standard basis row. -/
 theorem vecMul_lastBasisRow_upperUnitriangular {F : Type*} [CommRing F] {n : ℕ} (hn : 0 < n)
     (u : TauCeti.upperUnitriangularGroup (Fin n) F) :
@@ -308,6 +342,7 @@ theorem vecMul_lastBasisRow_upperUnitriangular {F : Type*} [CommRing F] {n : ℕ
   · rw [Pi.single_eq_of_ne hje]; exact TauCeti.UpperUnitriangularGroup.isUpperTriangular u
       (Fin.lt_def.mpr (by
         have := j.isLt; have : j.1 ≠ n - 1 := fun h => hje (Fin.ext h); dsimp [e]; omega))
+
 /-- The Schwartz indicator `1_{𝒪[F]^n}` is right-invariant under `GL_n(𝒪[F])`. -/
 theorem schwartzIndicatorIntegers_vecMul_integral {F : Type*} [Field F] [ValuativeRel F] {n : ℕ}
     (v : Fin n → F) {k : GL (Fin n) F} (hk : k ∈ integralSubgroup (Fin n) 𝒪[F]) :
@@ -329,21 +364,26 @@ variable (F : Type*) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchi
 /-- Local unramified Rankin–Selberg Euler factor `∏_{i, j} (1 - α_i β_j q^{-s})⁻¹`. -/
 noncomputable def rankinSelbergEulerFactor {n m : ℕ} (α : Fin n → ℂˣ) (β : Fin m → ℂˣ) (s : ℂ) :
     ℂ := ∏ i : Fin n, ∏ j : Fin m, (1 - (α i : ℂ) * (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹
+
 /-- Unfolding of `rankinSelbergEulerFactor`. -/
 theorem rankinSelbergEulerFactor_def {n m : ℕ} (α : Fin n → ℂˣ) (β : Fin m → ℂˣ) (s : ℂ) :
     rankinSelbergEulerFactor F α β s = ∏ i : Fin n, ∏ j : Fin m,
       (1 - (α i : ℂ) * (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹ := by rfl
+
 /-- Local unramified zeta factor `ζ_F(s) = (1 - q^{-s})⁻¹`. -/
 noncomputable def localZetaFactor (s : ℂ) : ℂ := (1 - (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹
+
 /-- Unfolding of `localZetaFactor`. -/
 theorem localZetaFactor_def (s : ℂ) :
     localZetaFactor F s = (1 - (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹ := by rfl
+
 /-- The `GL_n × GL_n` JPSS unramified Rankin–Selberg integrand. -/
 noncomputable def glnRankinSelbergIntegrand {n : ℕ} (π : Fˣ) (ψ : AddChar F ℂ) (hn : 0 < n)
     (α β : Fin n → ℂˣ) (s : ℂ) (g : GL (Fin n) F) : ℂ :=
   unramifiedWhittaker F π ψ α g * unramifiedWhittaker F π (negAddChar ψ) β g *
     schwartzIndicatorIntegers F n (Matrix.vecMul (lastBasisRow F hn) (g : Mat n F)) *
     absDetPow F s g
+
 /-- Pointwise evaluation of `glnRankinSelbergIntegrand`. -/
 theorem glnRankinSelbergIntegrand_apply {n : ℕ} (π : Fˣ) (ψ : AddChar F ℂ) (hn : 0 < n)
     (α β : Fin n → ℂˣ) (s : ℂ) (g : GL (Fin n) F) :
@@ -373,6 +413,7 @@ theorem schwartzIndicatorIntegers_lastBasisRow_cartanDiag {n : ℕ} (hn : 0 < n)
                  exact hmem.mp he,
       fun h0 j => by rw [hvec j]; split_ifs; exacts [hmem.mpr h0, zero_mem _]⟩
   simp only [schwartzIndicatorIntegers, hiff]; rfl
+
 /-- Left `U_n(F)`-invariance of `glnRankinSelbergIntegrand`. -/
 theorem glnRankinSelbergIntegrand_left_unipotent {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) (hn : 0 < n) (α β : Fin n → ℂˣ) (s : ℂ)
@@ -388,6 +429,7 @@ theorem glnRankinSelbergIntegrand_left_unipotent {n : ℕ} {π : Fˣ} (hπ : IsU
   linear_combination (unramifiedWhittaker F π ψ α g * unramifiedWhittaker F π (negAddChar ψ) β g *
     schwartzIndicatorIntegers F n (Matrix.vecMul (lastBasisRow F hn) (g : Mat n F)) *
     absDetPow F s g) * hchar
+
 /-- Right `GL_n(𝒪[F])`-invariance of `glnRankinSelbergIntegrand`. -/
 theorem glnRankinSelbergIntegrand_right_integral {n : ℕ} {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) (hn : 0 < n) (α β : Fin n → ℂˣ) (s : ℂ)
@@ -398,8 +440,10 @@ theorem glnRankinSelbergIntegrand_right_integral {n : ℕ} {π : Fˣ} (hπ : IsU
     uw_right hπ (isUnramifiedAddChar_negAddChar hψ) β g hk, Units.val_mul, ← Matrix.vecMul_vecMul,
     schwartzIndicatorIntegers_vecMul_integral _ hk, absDetPow_mul,
     absDetPow_of_mem_integralSubgroup F s hk, mul_one]
+
 private lemma padZero_refl {n : ℕ} (lam : DominantNonnegWeight n) : lam.padZero le_rfl = lam := by
   ext i; exact DominantNonnegWeight.padZero_val_of_lt le_rfl lam i i.isLt
+
 private lemma padZero_padZero {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
     (lam : DominantNonnegWeight a) :
     (lam.padZero hab).padZero hbc = lam.padZero (hab.trans hbc) := by
@@ -411,6 +455,7 @@ private lemma padZero_padZero {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
         DominantNonnegWeight.padZero_val_of_ge (hab.trans hbc) lam i (not_lt.mp ha)]
   · rw [DominantNonnegWeight.padZero_val_of_ge hbc _ i (not_lt.mp hb),
       DominantNonnegWeight.padZero_val_of_ge (hab.trans hbc) lam i (by omega)]
+
 private lemma hasSum_cauchy_nonnegSchur_of_le {m n : ℕ} (hmn : m ≤ n)
     {α : Fin n → ℂ} {β : Fin m → ℂ} (hαβ : ∀ i j, ‖α i * β j‖ < 1) :
     HasSum (fun lam : DominantNonnegWeight m =>
@@ -423,6 +468,7 @@ private lemma hasSum_cauchy_nonnegSchur_of_le {m n : ℕ} (hmn : m ≤ n)
   exact e.hasSum_iff.mp (by
     simpa only [Function.comp_def, e, Equiv.coe_fn_mk, padZero_padZero] using
       hasSum_cauchy_nonnegSchur hαβ)
+
 private lemma hasSum_euler_of_dom_terms {m n : ℕ} (hmn : m ≤ n) {α : Fin n → ℂˣ} {β : Fin m → ℂˣ}
     {s : ℂ} (hconv : ∀ i j, ‖(α i : ℂ) * (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s)‖ < 1)
     {t : Multiplicative (Fin m → ℤ) → ℂ}
@@ -439,6 +485,7 @@ private lemma hasSum_euler_of_dom_terms {m n : ℕ} (hmn : m ≤ n) {α : Fin n 
     (β := fun j => (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s))
     (fun i j => by simpa [mul_assoc] using hconv i j) using 1
   simp only [rankinSelbergEulerFactor, mul_assoc]
+
 /-- `GL_n × GL_n` JPSS Rankin–Selberg Euler factor (`HasSum` form). -/
 theorem hasSum_gln_rankinSelberg_euler {n : ℕ} (hn : 0 < n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ)
@@ -473,6 +520,7 @@ theorem hasSum_gln_rankinSelberg_euler {n : ℕ} (hn : 0 < n) {π : Fˣ}
       laurentSchurEval β lam.toDominantCoweight *
       ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ (∑ i : Fin n, toAdd lam.toDominantCoweight.val i)) *
       modularChar_inv_mul_half_mul_half F n lam.toDominantCoweight.val
+
 /-- `GL_n × GL_n` JPSS Rankin–Selberg Euler factor (`tsum` form). -/
 theorem iwasawaQuotientIntegral_gln_rankinSelberg {n : ℕ} (hn : 0 < n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ)
@@ -491,10 +539,12 @@ def padZeroInt {m n : ℕ} (_hmn : m ≤ n) :
   toFun μ := ofAdd fun i : Fin n => if h : (i : ℕ) < m then toAdd μ ⟨i, h⟩ else 0
   map_one' := toAdd.injective <| funext fun i => by simp
   map_mul' a b := toAdd.injective <| funext fun i => by simp; split_ifs <;> simp
+
 /-- Coordinate evaluation of `padZeroInt`. -/
 @[simp, grind =] theorem toAdd_padZeroInt {m n : ℕ} (hmn : m ≤ n)
     (μ : Multiplicative (Fin m → ℤ)) (i : Fin n) :
     toAdd (padZeroInt hmn μ) i = if h : (i : ℕ) < m then toAdd μ ⟨i, h⟩ else 0 := by rfl
+
 private def embedUpperLeftMatHom (R : Type*) [Semiring R] {m n : ℕ} (hmn : m ≤ n) :
     Mat m R →* Mat n R where
   toFun A := Matrix.of fun i j =>
@@ -517,9 +567,11 @@ private def embedUpperLeftMatHom (R : Type*) [Semiring R] {m n : ℕ} (hmn : m �
         exact Finset.sum_eq_zero fun k _ => by by_cases hk : (k : ℕ) < m <;> simp [hk]
     · simp only [hi, ↓reduceDIte]; symm
       rw [Finset.sum_eq_single i (fun k _ hki => by simp [Ne.symm hki]) (by simp)]; simp [hi]
+
 /-- Upper-left block embedding `ι_{m, n} : GL_m(R) →* GL_n(R)` sending `h ↦ diag(h, I_{n-m})`. -/
 def embedUpperLeft {R : Type*} [CommRing R] {m n : ℕ} (hmn : m ≤ n) :
     GL (Fin m) R →* GL (Fin n) R := Units.map (embedUpperLeftMatHom R hmn)
+
 /-- Entrywise evaluation of `embedUpperLeft`. -/
 theorem embedUpperLeft_apply {R : Type*} [CommRing R] {m n : ℕ} (hmn : m ≤ n)
     (h : GL (Fin m) R) (i j : Fin n) :
@@ -527,6 +579,7 @@ theorem embedUpperLeft_apply {R : Type*} [CommRing R] {m n : ℕ} (hmn : m ≤ n
       if hi : (i : ℕ) < m then
         if hj : (j : ℕ) < m then (h : Matrix (Fin m) (Fin m) R) ⟨i, hi⟩ ⟨j, hj⟩ else 0
       else if i = j then 1 else 0 := by rfl
+
 /-- `embedUpperLeft` maps `U_m(R)` into `U_n(R)`. -/
 theorem embedUpperLeft_mem_upperUnitriangular {R : Type*} [CommRing R] {m n : ℕ} (hmn : m ≤ n)
     (u : TauCeti.upperUnitriangularGroup (Fin m) R) :
@@ -542,6 +595,7 @@ theorem embedUpperLeft_mem_upperUnitriangular {R : Type*} [CommRing R] {m n : �
     · exact TauCeti.UpperUnitriangularGroup.apply_diag u ⟨i, hi⟩
     · rfl
     · exact absurd rfl ‹_›⟩
+
 /-- Compatibility of `genericUnipotentChar` with `embedUpperLeft`. -/
 theorem genericUnipotentChar_embedUpperLeft {R C : Type*} [CommRing R] [CommMonoid C]
     {m n : ℕ} (hmn : m ≤ n) (ψ : AddChar R C) (u : TauCeti.upperUnitriangularGroup (Fin m) R) :
@@ -557,6 +611,7 @@ theorem genericUnipotentChar_embedUpperLeft {R C : Type*} [CommRing R] [CommMono
   simp only [i.isLt, ↓reduceDIte, Finset.sum_filter]
   rw [sum_fin_eq_of_zero hmn _ (fun j hj => by simp [hj])]
   exact Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+
 /-- `embedUpperLeft` maps `GL_m(𝒪[F])` into `GL_n(𝒪[F])`. -/
 theorem embedUpperLeft_mem_integralSubgroup {F : Type*} [Field F] [ValuativeRel F]
     {m n : ℕ} (hmn : m ≤ n) {k : GL (Fin m) F} (hk : k ∈ integralSubgroup (Fin m) 𝒪[F]) :
@@ -567,6 +622,7 @@ theorem embedUpperLeft_mem_integralSubgroup {F : Type*} [Field F] [ValuativeRel 
       rw [embedUpperLeft_apply]; split_ifs; exacts [hg _ _, zero_mem _, one_mem _, zero_mem _]
   rw [mem_integralSubgroup_iff] at hk ⊢
   exact ⟨hstep k hk.1, by rw [← map_inv]; exact hstep k⁻¹ hk.2⟩
+
 /-- `embedUpperLeft` sends `cartanDiag π μ` to `cartanDiag π (padZeroInt hmn μ)`. -/
 theorem embedUpperLeft_cartanDiag {F : Type*} [Field F] {m n : ℕ} (hmn : m ≤ n)
     (π : Fˣ) (μ : Multiplicative (Fin m → ℤ)) :
@@ -612,11 +668,13 @@ theorem modularHalfChar_padZeroInt {m n : ℕ} (hmn : m ≤ n) (μ : Multiplicat
     rw [hset, Finset.sum_congr rfl (g := fun _ => toAdd μ i) fun j hj => by
       simp [toAdd_padZeroInt, i.isLt, not_lt.mpr (Finset.mem_filter.mp hj).2],
       Finset.sum_const, hcard, nsmul_eq_mul]
+
 /-- The `GL_n × GL_m` (`m ≤ n`) JPSS unramified Rankin–Selberg integrand. -/
 noncomputable def glnmRankinSelbergIntegrand {m n : ℕ} (π : Fˣ) (ψ : AddChar F ℂ)
     (hmn : m ≤ n) (α : Fin n → ℂˣ) (β : Fin m → ℂˣ) (s : ℂ) (h : GL (Fin m) F) : ℂ :=
   unramifiedWhittaker F π ψ α (embedUpperLeft hmn h) *
     unramifiedWhittaker F π (negAddChar ψ) β h * absDetPow F (s - ((n - m : ℕ) : ℂ) / 2) h
+
 /-- Pointwise evaluation of `glnmRankinSelbergIntegrand`. -/
 theorem glnmRankinSelbergIntegrand_apply {m n : ℕ} (π : Fˣ) (ψ : AddChar F ℂ)
     (hmn : m ≤ n) (α : Fin n → ℂˣ) (β : Fin m → ℂˣ) (s : ℂ) (h : GL (Fin m) F) :
@@ -643,6 +701,7 @@ theorem glnmRankinSelbergIntegrand_left_unipotent {m n : ℕ} {π : Fˣ}
   rw [uw_left hπ hψ]
   linear_combination (unramifiedWhittaker F π ψ α (embedUpperLeft hmn h) *
     unramifiedWhittaker F π (negAddChar ψ) β h * absDetPow F (s - ((n - m : ℕ) : ℂ) / 2) h) * hchar
+
 /-- Right `GL_m(𝒪[F])`-invariance of `glnmRankinSelbergIntegrand`. -/
 theorem glnmRankinSelbergIntegrand_right_integral {m n : ℕ} {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ)
@@ -654,6 +713,7 @@ theorem glnmRankinSelbergIntegrand_right_integral {m n : ℕ} {π : Fˣ}
     uw_right hπ hψ α (embedUpperLeft hmn h) (embedUpperLeft_mem_integralSubgroup hmn hk),
     uw_right hπ (isUnramifiedAddChar_negAddChar hψ) β h hk, absDetPow_mul,
     absDetPow_of_mem_integralSubgroup F _ hk, mul_one]
+
 /-- `GL_n × GL_m` (`m < n`) JPSS Rankin–Selberg Euler factor (`HasSum` form). -/
 theorem hasSum_glnm_rankinSelberg_euler {m n : ℕ} (hmn : m < n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ)
@@ -705,6 +765,7 @@ theorem hasSum_glnm_rankinSelberg_euler {m n : ℕ} (hmn : m < n) {π : Fˣ}
       laurentSchurEval β lam.toDominantCoweight * ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ S) *
       ((sq ^ (-(((n - m : ℕ) : ℤ) * S)) * sq ^ (((n - m : ℕ) : ℤ) * S)) *
         modularChar_inv_mul_half_mul_half F m lam.toDominantCoweight.val + hsq)
+
 /-- `GL_n × GL_m` (`m < n`) JPSS Rankin–Selberg Euler factor (`tsum` form). -/
 theorem iwasawaQuotientIntegral_glnm_rankinSelberg {m n : ℕ} (hmn : m < n) {π : Fˣ}
     (hπ : IsUniformizer (K := F) π) {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ)
@@ -742,6 +803,7 @@ theorem gl2ProjectiveTerm_eq_schur {π : Fˣ} (hπ : IsUniformizer (K := F) π)
   linear_combination (laurentSchurEval α (rowWeightTwo k).toDominantCoweight *
     laurentSchurEval β (rowWeightTwo k).toDominantCoweight * ((Nat.card 𝓀[F] : ℂ) ^ (-s)) ^ k) *
     modularChar_inv_mul_half_mul_half F 2 (rowWeightTwo k).toDominantCoweight.val
+
 private def equivDominantTwo : DominantNonnegWeight 2 ≃ ℕ × ℕ where
   toFun lam := (lam.val 0 - lam.val 1, lam.val 1)
   invFun p := ⟨![p.1 + p.2, p.2], fun i j hij => by fin_cases i <;> fin_cases j <;> simp at hij ⊢⟩
@@ -749,6 +811,7 @@ private def equivDominantTwo : DominantNonnegWeight 2 ≃ ℕ × ℕ where
     have hle : lam.val 1 ≤ lam.val 0 := lam.antitone (by decide : (0 : Fin 2) ≤ 1)
     ext i; fin_cases i <;> simp [Nat.sub_add_cancel hle]
   right_inv p := by ext <;> simp
+
 private lemma gl2_central_bounds {α β : Fin 2 → ℂˣ} {s : ℂ}
     (hconv : ∀ i j, ‖(α i : ℂ) * (β j : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s)‖ < 1) :
     let r : ℂ := (α 0 : ℂ) * (α 1 : ℂ) * (β 0 : ℂ) * (β 1 : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-(2 * s))
@@ -761,6 +824,7 @@ private lemma gl2_central_bounds {α β : Fin 2 → ℂˣ} {s : ℂ}
     nlinarith [norm_nonneg ((α 0 : ℂ) * (β 0 : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s)),
       norm_nonneg ((α 1 : ℂ) * (β 1 : ℂ) * (Nat.card 𝓀[F] : ℂ) ^ (-s)), hconv 0 0, hconv 1 1]
   exact ⟨hr, sub_ne_zero.mpr fun h => hr.ne (by rw [← h, norm_one])⟩
+
 /-- Projective `GL_2 × GL_2` Rankin–Selberg sum. -/
 theorem hasSum_gl2_x_gl2_projective {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α β : Fin 2 → ℂˣ} {s : ℂ}
@@ -810,6 +874,7 @@ theorem hasSum_gl2_x_gl2_projective {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (∑' k : ℕ, gl2ProjectiveTerm F π ψ α β s k)
   exact (show ∑' k, gl2ProjectiveTerm F π ψ α β s k = (1 - r) * rankinSelbergEulerFactor F α β s by
     rw [← h2.unique h1, mul_inv_cancel_left₀ h1r_ne]) ▸ hsumm_k.hasSum
+
 /-- Eisenstein cancellation for `GL_2 × GL_2`. -/
 theorem gl2_x_gl2_eisenstein_cancellation {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α β : Fin 2 → ℂˣ} {s : ℂ}
@@ -818,6 +883,7 @@ theorem gl2_x_gl2_eisenstein_cancellation {π : Fˣ} (hπ : IsUniformizer (K := 
       (∑' k : ℕ, gl2ProjectiveTerm F π ψ α β s k) = rankinSelbergEulerFactor F α β s := by
   rw [(hasSum_gl2_x_gl2_projective hπ hψ hconv).tsum_eq,
     inv_mul_cancel_left₀ (gl2_central_bounds hconv).2]
+
 /-- Trivial-central-character `ζ_F(2s)` cancellation for `GL_2 × GL_2`. -/
 theorem gl2_x_gl2_trivialCentral_zeta_cancellation {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α β : Fin 2 → ℂˣ} {s : ℂ}
@@ -826,6 +892,7 @@ theorem gl2_x_gl2_trivialCentral_zeta_cancellation {π : Fˣ} (hπ : IsUniformiz
     localZetaFactor F (2 * s) * (∑' k : ℕ, gl2ProjectiveTerm F π ψ α β s k) =
       rankinSelbergEulerFactor F α β s := by
   simpa only [localZetaFactor, hcent, one_mul] using gl2_x_gl2_eisenstein_cancellation hπ hψ hconv
+
 /-- Concrete `ℚ_[2]` witness for `GL_2 × GL_2` and `GL_3 × GL_2` at `s = 1`, `α = β = 1`. -/
 private theorem gl2_x_gl2_and_gl3_x_gl2_padic_witness :
     let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

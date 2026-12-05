@@ -45,9 +45,11 @@ variable {K H : Type*} [CommRing K] [NonUnitalRing H] [Module K H]
 /-- The $N$-th partial Eulerian sum $E_N = \sum_{k=0}^{N-1} (-1)^k \Psi_k \in \mathrm{End}_K(H)$. -/
 def eulerianPartialSum (Δ : H →ₗ[K] H ⊗[K] H) (N : ℕ) : H →ₗ[K] H :=
   ∑ k ∈ Finset.range N, (-1 : K) ^ k • iteratedMulComul Δ k
+
 /-- Definitional unfolding of `InfinitesimalBialgebra.eulerianPartialSum`. -/
 theorem eulerianPartialSum_def (Δ : H →ₗ[K] H ⊗[K] H) (N : ℕ) :
     eulerianPartialSum Δ N = ∑ k ∈ Finset.range N, (-1 : K) ^ k • iteratedMulComul Δ k := rfl
+
 /-- The $0$-th partial Eulerian sum `eulerianPartialSum Δ 0` is `0`. -/
 @[simp, grind =] theorem eulerianPartialSum_zero (Δ : H →ₗ[K] H ⊗[K] H) :
     eulerianPartialSum Δ 0 = 0 := by simp [eulerianPartialSum_def]
@@ -57,11 +59,13 @@ theorem eulerianPartialSum_succ (Δ : H →ₗ[K] H ⊗[K] H) (N : ℕ) :
     eulerianPartialSum Δ (N + 1) =
       eulerianPartialSum Δ N + (-1 : K) ^ N • iteratedMulComul Δ N := by
   rw [eulerianPartialSum_def, Finset.sum_range_succ, ← eulerianPartialSum_def]
+
 /-- The first partial Eulerian sum `eulerianPartialSum Δ 1` is `LinearMap.id`. -/
 @[simp, grind =] theorem eulerianPartialSum_one (Δ : H →ₗ[K] H ⊗[K] H) :
     eulerianPartialSum Δ 1 = LinearMap.id := by
   rw [eulerianPartialSum_succ, eulerianPartialSum_zero, zero_add, pow_zero, one_smul,
     iteratedMulComul_zero]
+
 /-- Pointwise evaluation of `eulerianPartialSum Δ N` as the alternating sum
 `∑ k ∈ Finset.range N, (-1 : K) ^ k • iteratedMulComul Δ k x`. -/
 theorem eulerianPartialSum_apply (Δ : H →ₗ[K] H ⊗[K] H) (N : ℕ) (x : H) :
@@ -83,6 +87,7 @@ theorem eulerianPartialSum_eq_of_mem_primFiltration (Δ : H →ₗ[K] H ⊗[K] H
     eulerianPartialSum Δ p x = eulerianPartialSum Δ q x :=
   (eulerianPartialSum_eq_of_mem_primFiltration_of_le Δ hxp (le_max_left p q)).symm.trans
     (eulerianPartialSum_eq_of_mem_primFiltration_of_le Δ hxq (le_max_right p q))
+
 private lemma eulerianPartialSum_choose_eq {Δ : H →ₗ[K] H ⊗[K] H}
     (hconn : IsConnectedCoalgebra Δ) {p : ℕ} {x : H} (hx : x ∈ primFiltration Δ p) :
     eulerianPartialSum Δ ((isConnectedCoalgebra_iff Δ).1 hconn x).choose x =
@@ -106,6 +111,7 @@ noncomputable def eulerianIdempotent {Δ : H →ₗ[K] H ⊗[K] H} (hconn : IsCo
     obtain ⟨p, hp⟩ := (isConnectedCoalgebra_iff Δ).1 hconn x
     rw [eulerianPartialSum_choose_eq hconn (Submodule.smul_mem _ r hp),
       eulerianPartialSum_choose_eq hconn hp, map_smul, RingHom.id_apply]
+
 /-- Pointwise defining formula of `InfinitesimalBialgebra.eulerianIdempotent` via a filtration
 witness from `hconn`. -/
 theorem eulerianIdempotent_def {Δ : H →ₗ[K] H ⊗[K] H} (hconn : IsConnectedCoalgebra Δ) (x : H) :
@@ -122,15 +128,18 @@ theorem eulerianIdempotent_eq_eulerianPartialSum {Δ : H →ₗ[K] H ⊗[K] H}
 noncomputable def eulerianConvPow {Δ : H →ₗ[K] H ⊗[K] H} (hconn : IsConnectedCoalgebra Δ)
     (k : ℕ) : H →ₗ[K] H :=
   iteratedMul K H k ∘ₗ iteratedTensorMap (eulerianIdempotent hconn) k ∘ₗ iteratedComul Δ k
+
 /-- Definitional composition formula for `InfinitesimalBialgebra.eulerianConvPow`. -/
 theorem eulerianConvPow_def {Δ : H →ₗ[K] H ⊗[K] H} (hconn : IsConnectedCoalgebra Δ) (k : ℕ) :
     eulerianConvPow hconn k = iteratedMul K H k ∘ₗ
       iteratedTensorMap (eulerianIdempotent hconn) k ∘ₗ iteratedComul Δ k := rfl
+
 /-- Evaluating `eulerianConvPow hconn k` at `x : H` applies `iteratedMul`,
 `iteratedTensorMap (eulerianIdempotent hconn) k`, and `iteratedComul`. -/
 @[simp, grind =] theorem eulerianConvPow_apply {Δ : H →ₗ[K] H ⊗[K] H}
     (hconn : IsConnectedCoalgebra Δ) (k : ℕ) (x : H) : eulerianConvPow hconn k x =
   iteratedMul K H k (iteratedTensorMap (eulerianIdempotent hconn) k (iteratedComul Δ k x)) := rfl
+
 /-- The convolution power `eulerianConvPow hconn 0` equals `eulerianIdempotent hconn`. -/
 @[simp, grind =] theorem eulerianConvPow_zero {Δ : H →ₗ[K] H ⊗[K] H}
     (hconn : IsConnectedCoalgebra Δ) : eulerianConvPow hconn 0 = eulerianIdempotent hconn := by
@@ -169,11 +178,13 @@ $\mathrm{Prim}(H)^{\cdot (k+2)} = \mathrm{Prim}(H)^{\cdot (k+1)} \cdot \mathrm{P
 def primPow (Δ : H →ₗ[K] H ⊗[K] H) : ℕ → Submodule K H
   | 0 => prim Δ
   | k + 1 => Submodule.map₂ (LinearMap.mul K H) (primPow Δ k) (prim Δ)
+
 /-- Definitional recursive formula for `InfinitesimalBialgebra.primPow`. -/
 theorem primPow_def (Δ : H →ₗ[K] H ⊗[K] H) (k : ℕ) :
     primPow Δ k = match k with
       | 0 => prim Δ
       | k + 1 => Submodule.map₂ (LinearMap.mul K H) (primPow Δ k) (prim Δ) := by cases k <;> rfl
+
 /-- The $0$-th primitive-power submodule `primPow Δ 0` is `prim Δ`. -/
 @[simp, grind =] theorem primPow_zero (Δ : H →ₗ[K] H ⊗[K] H) : primPow Δ 0 = prim Δ := rfl
 
@@ -192,6 +203,7 @@ private lemma mul'_rTensor_lTensor_mulRight (Δ : H →ₗ[K] H ⊗[K] H) (f : H
   LinearMap.congr_fun (TensorProduct.ext' fun _ _ ↦ by simp [mul_assoc] :
     LinearMap.mul' K H ∘ₗ f.rTensor H ∘ₗ (LinearMap.mulRight K y).lTensor H =
       LinearMap.mulRight K y ∘ₗ LinearMap.mul' K H ∘ₗ f.rTensor H) (Δ x)
+
 private lemma mul'_rTensor_rTensor_mulLeft (Δ : H →ₗ[K] H ⊗[K] H) (f : H →ₗ[K] H) (x y : H) :
     LinearMap.mul' K H (f.rTensor H ((LinearMap.mulLeft K x).rTensor H (Δ y))) =
       convMulRight Δ (f ∘ₗ LinearMap.mulLeft K x) y := by
@@ -235,12 +247,14 @@ theorem iteratedMulComul_succ_mul {Δ : H →ₗ[K] H ⊗[K] H}
       (f := fun ij ↦ iteratedMulComul Δ ij.1 x * iteratedMulComul Δ ij.2 y)
     conv_rhs => rw [h1, h2]
     simp only [iteratedMulComul_zero, LinearMap.id_apply]; abel
+
 private def rightAssocMulOp (Δ : H →ₗ[K] H ⊗[K] H) :
     (H →ₗ[K] H ⊗[K] H) →ₗ[K] (H →ₗ[K] H ⊗[K] H) where
   toFun g := (LinearMap.mul' K H).lTensor H ∘ₗ (TensorProduct.assoc K H H H).toLinearMap ∘ₗ
     g.rTensor H ∘ₗ Δ
   map_add' _ _ := by ext x; simp [LinearMap.rTensor_add]
   map_smul' _ _ := by ext x; simp [LinearMap.rTensor_smul]
+
 private lemma comul_comp_convMulRight {Δ : H →ₗ[K] H ⊗[K] H}
     (hLR : IsNonUnitalInfinitesimalBialgebra Δ) (f : H →ₗ[K] H) :
     Δ ∘ₗ convMulRight Δ f = TensorProduct.map (convMulRight Δ f) (iteratedMulComul Δ 0) ∘ₗ Δ +
@@ -315,6 +329,7 @@ theorem comul_comp_iteratedMulComul_succ {Δ : H →ₗ[K] H ⊗[K] H}
       (f := fun ij ↦ TensorProduct.map (iteratedMulComul Δ ij.1) (iteratedMulComul Δ ij.2) ∘ₗ Δ)
     conv_rhs => rw [h1, h2]
     abel
+
 private lemma support_subset_range {M : Type*} [Zero M] {f : ℕ → M} {p : ℕ}
     (h : ∀ k, p ≤ k → f k = 0) : Function.support f ⊆ (Finset.range p : Set ℕ) :=
   fun k hk ↦ Finset.mem_coe.2 <| Finset.mem_range.2 <| by
@@ -345,6 +360,7 @@ theorem eulerianIdempotent_apply_of_mem_prim {Δ : H →ₗ[K] H ⊗[K] H}
     eulerianIdempotent hconn x = x := by
   rw [eulerianIdempotent_eq_eulerianPartialSum hconn ((primFiltration_one Δ).symm ▸ hx),
     eulerianPartialSum_one, LinearMap.id_apply]
+
 private lemma eulerianPartialSum_succ_add_convMulLeft {Δ : H →ₗ[K] H ⊗[K] H}
     (hΔ : IsCoassociativeComul Δ) (N : ℕ) :
     eulerianPartialSum Δ (N + 1) + convMulLeft Δ (eulerianPartialSum Δ N) = LinearMap.id := by
@@ -379,6 +395,7 @@ theorem eulerianIdempotent_add_convMulLeft {Δ : H →ₗ[K] H ⊗[K] H}
     hconv]
   simpa only [LinearMap.add_apply, LinearMap.id_apply] using
     LinearMap.congr_fun (eulerianPartialSum_succ_add_convMulLeft hΔ p) x
+
 private lemma alternating_telescope {M : Type*} [AddCommGroup M] [Module K M] (N : ℕ) (a b : M) :
     (-1 : K) ^ N • a + (-1 : K) ^ (N + 1) • (b + a) = (-1 : K) ^ (N + 1) • b := by
   rw [pow_succ, mul_neg, mul_one, neg_smul, neg_smul, smul_add]; abel
@@ -467,17 +484,20 @@ noncomputable def eulerianIdempotentPrim {Δ : H →ₗ[K] H ⊗[K] H}
     (hLR : IsNonUnitalInfinitesimalBialgebra Δ) (hconn : IsConnectedCoalgebra Δ) :
     H →ₗ[K] prim Δ :=
   (eulerianIdempotent hconn).codRestrict (prim Δ) (eulerianIdempotent_mem_prim hLR hconn)
+
 /-- Definitional `LinearMap.codRestrict` construction of
 `InfinitesimalBialgebra.eulerianIdempotentPrim`. -/
 theorem eulerianIdempotentPrim_def {Δ : H →ₗ[K] H ⊗[K] H}
     (hLR : IsNonUnitalInfinitesimalBialgebra Δ) (hconn : IsConnectedCoalgebra Δ) :
     eulerianIdempotentPrim hLR hconn =
       (eulerianIdempotent hconn).codRestrict (prim Δ) (eulerianIdempotent_mem_prim hLR hconn) := rfl
+
 /-- Coercing `eulerianIdempotentPrim hLR hconn x` back to `H` yields
 `eulerianIdempotent hconn x`. -/
 @[simp, grind =] theorem coe_eulerianIdempotentPrim {Δ : H →ₗ[K] H ⊗[K] H}
     (hLR : IsNonUnitalInfinitesimalBialgebra Δ) (hconn : IsConnectedCoalgebra Δ) (x : H) :
     (eulerianIdempotentPrim hLR hconn x : H) = eulerianIdempotent hconn x := rfl
+
 /-- Composing the primitive inclusion `(prim Δ).subtype` with `eulerianIdempotentPrim hLR hconn`
 recovers `eulerianIdempotent hconn`. -/
 @[simp, grind =] theorem subtype_comp_eulerianIdempotentPrim {Δ : H →ₗ[K] H ⊗[K] H}
@@ -528,6 +548,7 @@ theorem hasFiniteSupport_eulerianConvPow_apply {Δ : H →ₗ[K] H ⊗[K] H}
   obtain ⟨p, hp⟩ := (isConnectedCoalgebra_iff Δ).1 hconn x
   exact (Set.finite_lt_nat p).subset fun k hk ↦ not_le.1 fun hpk ↦
     hk (eulerianConvPow_eq_zero_of_mem_primFiltration hconn hp hpk)
+
 private lemma id_eq_sum_eulerianConvPow_add_convMulLeft {Δ : H →ₗ[K] H ⊗[K] H}
     (hΔ : IsCoassociativeComul Δ) (hconn : IsConnectedCoalgebra Δ) (m : ℕ) :
     (LinearMap.id : H →ₗ[K] H) =
@@ -588,6 +609,7 @@ theorem eulerianConvPow_mem_primPow {Δ : H →ₗ[K] H ⊗[K] H}
       (fun a b ↦ Submodule.apply_mem_map₂ (LinearMap.mul K H) (ih a)
         (eulerianIdempotent_mem_prim hLR hconn b))
       (fun _ _ hu hv ↦ by rw [map_add, map_add]; exact Submodule.add_mem _ hu hv)
+
 private lemma primPow_le_primFiltration {Δ : H →ₗ[K] H ⊗[K] H}
     (hLR : IsNonUnitalInfinitesimalBialgebra Δ) (k : ℕ) :
     primPow Δ k ≤ primFiltration Δ (k + 1) := by
@@ -635,16 +657,19 @@ noncomputable def pnatMulFinsupp (R : Type*) [CommRing R] :
     (ℕ →₀ R) →ₗ[R] (ℕ →₀ R) →ₗ[R] (ℕ →₀ R) :=
   Finsupp.lsum R fun i ↦
     (LinearMap.lsmul R ((ℕ →₀ R) →ₗ[R] (ℕ →₀ R))).flip (Finsupp.lmapDomain R R fun j ↦ i + j + 1)
+
 /-- Definitional `Finsupp.lsum` formula for `InfinitesimalBialgebra.pnatMulFinsupp`. -/
 theorem pnatMulFinsupp_def (R : Type*) [CommRing R] :
     pnatMulFinsupp R = Finsupp.lsum R fun i ↦
       (LinearMap.lsmul R ((ℕ →₀ R) →ₗ[R] (ℕ →₀ R))).flip
         (Finsupp.lmapDomain R R fun j ↦ i + j + 1) := rfl
+
 /-- Multiplying single-supported elements under `pnatMulFinsupp R` shifts indices by
 `i + j + 1` and multiplies coefficients. -/
 @[simp, grind =] theorem pnatMulFinsupp_single (R : Type*) [CommRing R] (i j : ℕ) (a b : R) :
     pnatMulFinsupp R (Finsupp.single i a) (Finsupp.single j b) =
       Finsupp.single (i + j + 1) (a * b) := by simp [pnatMulFinsupp_def, smul_eq_mul]
+
 private lemma pnatMulFinsupp_assoc (R : Type*) [CommRing R] (x y z : ℕ →₀ R) :
     pnatMulFinsupp R (pnatMulFinsupp R x y) z = pnatMulFinsupp R x (pnatMulFinsupp R y z) := by
   induction x using Finsupp.induction_linear with
@@ -710,14 +735,18 @@ section PNatBasic
 variable {R : Type*} [CommRing R]
 /-- The underlying finitely supported function of `0 : PNatDeconcat R` is `0`. -/
 @[simp, grind =] theorem toFinsupp_zero : (0 : PNatDeconcat R).toFinsupp = 0 := rfl
+
 /-- Addition in `PNatDeconcat R` acts pointwise on `toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_add (x y : PNatDeconcat R) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 /-- Negation in `PNatDeconcat R` acts pointwise on `toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_neg (x : PNatDeconcat R) : (-x).toFinsupp = -x.toFinsupp := rfl
+
 /-- Subtraction in `PNatDeconcat R` acts pointwise on `toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_sub (x y : PNatDeconcat R) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 /-- Scalar multiplication in `PNatDeconcat R` acts pointwise on `toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_smul (r : R) (x : PNatDeconcat R) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
@@ -727,9 +756,11 @@ variable (R) in
 noncomputable def toFinsuppLinearEquiv : PNatDeconcat R ≃ₗ[R] (ℕ →₀ R) where
   toFun := PNatDeconcat.toFinsupp; invFun := PNatDeconcat.mk
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Applying `toFinsuppLinearEquiv R` to `x` returns `x.toFinsupp`. -/
 @[simp, grind =] theorem toFinsuppLinearEquiv_apply (x : PNatDeconcat R) :
     toFinsuppLinearEquiv R x = x.toFinsupp := rfl
+
 /-- Applying `(toFinsuppLinearEquiv R).symm` to `f` returns `⟨f⟩`. -/
 @[simp, grind =] theorem toFinsuppLinearEquiv_symm_apply (f : ℕ →₀ R) :
     (toFinsuppLinearEquiv R).symm f = ⟨f⟩ := rfl
@@ -737,12 +768,15 @@ noncomputable def toFinsuppLinearEquiv : PNatDeconcat R ≃ₗ[R] (ℕ →₀ R)
 variable (R) in
 /-- The $k$-th standard basis element $b_k = t^{k+1}$ of `InfinitesimalBialgebra.PNatDeconcat`. -/
 noncomputable def basisElem (k : ℕ) : PNatDeconcat R := ⟨Finsupp.single k 1⟩
+
 /-- Definitional formula `⟨Finsupp.single k 1⟩` for
 `InfinitesimalBialgebra.basisElem R k`. -/
 theorem basisElem_def (k : ℕ) : basisElem R k = ⟨Finsupp.single k 1⟩ := rfl
+
 /-- The underlying finitely supported function of `basisElem R k` is `Finsupp.single k 1`. -/
 @[simp, grind =] theorem toFinsupp_basisElem (k : ℕ) :
     (basisElem R k).toFinsupp = Finsupp.single k 1 := rfl
+
 /-- Multiplying basis elements `basisElem R i` and `basisElem R j` yields
 `basisElem R (i + j + 1)`. -/
 @[simp, grind =] theorem basisElem_mul_basisElem (i j : ℕ) :
@@ -750,6 +784,7 @@ theorem basisElem_def (k : ℕ) : basisElem R k = ⟨Finsupp.single k 1⟩ := rf
   PNatDeconcat.ext (by
     change pnatMulFinsupp R (Finsupp.single i 1) (Finsupp.single j 1) = Finsupp.single (i + j + 1) 1
     rw [pnatMulFinsupp_single, mul_one])
+
 private lemma eq_sum_smul_basisElem (x : PNatDeconcat R) :
     x = ∑ k ∈ x.toFinsupp.support, x.toFinsupp k • basisElem R k := by
   apply PNatDeconcat.ext
@@ -776,6 +811,7 @@ noncomputable def deconcatComul : PNatDeconcat R →ₗ[R] PNatDeconcat R ⊗[R]
     | m + 1 => (LinearMap.lsmul R _).flip
         (∑ ij ∈ Finset.antidiagonal m, basisElem R ij.1 ⊗ₜ[R] basisElem R ij.2)) ∘ₗ
     (toFinsuppLinearEquiv R).toLinearMap
+
 /-- Definitional `Finsupp.lsum` formula for `InfinitesimalBialgebra.deconcatComul`. -/
 theorem deconcatComul_def : deconcatComul R =
     Finsupp.lsum R (fun (k : ℕ) ↦ match k with
@@ -783,9 +819,11 @@ theorem deconcatComul_def : deconcatComul R =
       | m + 1 => (LinearMap.lsmul R _).flip
           (∑ ij ∈ Finset.antidiagonal m, basisElem R ij.1 ⊗ₜ[R] basisElem R ij.2)) ∘ₗ
       (toFinsuppLinearEquiv R).toLinearMap := rfl
+
 /-- Reduced deconcatenation sends the initial basis element `basisElem R 0` to `0`. -/
 @[simp, grind =] theorem deconcatComul_basisElem_zero :
     deconcatComul R (basisElem R 0) = 0 := by simp [deconcatComul_def]
+
 /-- Reduced deconcatenation sends `basisElem R (m + 1)` to
 `∑ ij ∈ Finset.antidiagonal m, basisElem R ij.1 ⊗ₜ[R] basisElem R ij.2`. -/
 @[simp, grind =] theorem deconcatComul_basisElem_succ (m : ℕ) :
@@ -842,6 +880,7 @@ theorem isCoassociativeComul_deconcatComul : IsCoassociativeComul (deconcatComul
     rw [hbk, deconcatComul_mul_basisElem_zero, map_add, map_add, map_add, LinearMap.rTensor_tmul,
       deconcatComul_basisElem_zero, TensorProduct.zero_tmul, map_zero, add_zero,
       LinearMap.lTensor_tmul, h1, h2, ih]
+
 private lemma deconcatComul_basisElem_mul (a : ℕ) (y : P) :
     deconcatComul R (basisElem R a * y) =
       (LinearMap.mulLeft R (basisElem R a)).rTensor P (deconcatComul R y) +

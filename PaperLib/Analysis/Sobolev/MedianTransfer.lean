@@ -899,6 +899,7 @@ theorem boolSignedMedianWitness_def (b : Bool) :
     boolSignedMedianWitness b = if b then 1 else -1 := by cases b <;> rfl
 
 @[simp, grind =] theorem boolSignedMedianWitness_false : boolSignedMedianWitness false = -1 := rfl
+
 @[simp, grind =] theorem boolSignedMedianWitness_true : boolSignedMedianWitness true = 1 := rfl
 
 /-- Concrete `[Nontrivial]` two-point counting-measure witness on `Bool` (`V = 2 > 0`) verifying

@@ -11,39 +11,31 @@ import TauCeti.Analysis.VonNeumannAlgebra.Adjoin
 import TauCeti.Analysis.VonNeumannAlgebra.Lattice
 
 /-!
-# Popa Deformation–Rigidity, Strong Solidity of Free Group Factors, and $W^*$-Superrigidity
+# Popa Deformation–Rigidity and Strong Solidity of Free Group Factors
 
-Pure-proof under standard Lean axioms of Popa's Cartan subalgebra unitary conjugacy theorem
-together with the remaining
-canonical missing-pillar megatheorems and `@[megatheorem_corollary]` consequences for Popa's
-deformation–rigidity theory on `VonNeumannAlgebra`:
+Proofs of Popa's Cartan subalgebra unitary conjugacy theorem, Ozawa–Popa strong solidity of free
+group factors, and their structural consequences on `VonNeumannAlgebra`, together with base-case
+and sharpness witnesses:
 
 - **Ozawa–Popa strong solidity** (`ozawa_popa_freeGroup_isStronglySolid`): for every countable
   nontrivial index type `α`, the free group factor $L(\mathbb{F}_\alpha)$ is strongly solid.
-- **Popa's Cartan subalgebra unitary conjugacy** (`popa_cartan_unitary_conjugacy`, proved under
-  standard Lean axioms
-  ): in a Type $\mathrm{II}_1$ factor $M$ on a separable Hilbert space, two Cartan subalgebras
-  $A, B \le M$ satisfying $A \prec_M B$ are unitarily conjugate in $M$.
-- **Ioana–Popa–Vaes $W^*$-superrigidity** (`ioana_popa_vaes_exists_wStarSuperrigidGroup`):
-  existence of an infinite countable ICC $W^*$-superrigid group.
+- **Popa's Cartan subalgebra unitary conjugacy** (`popa_cartan_unitary_conjugacy`): in a
+  Type $\mathrm{II}_1$ factor $M$ on a separable Hilbert space with a faithful tracial state `τ`
+  and a `τ`-preserving conditional expectation `E : M → B`, two Cartan subalgebras $A, B \le M$
+  satisfying $A \prec_M B$ are unitarily conjugate in $M$.
 
 ## Main declarations
 
-- Base-case (under standard Lean axioms), sharpness witnesses, and Cartan conjugacy theorem
-  (unmarked, zero
-  `.megatheoremAx`): `VonNeumannAlgebra.isStronglySolid_bot`,
+- Base-case and sharpness witnesses: `VonNeumannAlgebra.isStronglySolid_bot`,
   `VonNeumannAlgebra.isStronglySolid_top_euclideanSpace`,
   `VonNeumannAlgebra.stronglySolid_cartan_sharpness_fin_two`,
   `VonNeumannAlgebra.popa_cartan_conjugacy_base_case_fin_two`,
-  `VonNeumannAlgebra.wStarSuperrigid_base_and_sharpness`,
-  `VonNeumannAlgebra.popa_cartan_unitary_conjugacy`,
-  `VonNeumannAlgebra.popa_cartan_starAlgEquiv_and_asymptoticOrthogonal`.
-- Canonical `megatheorem` pillars:
-  `VonNeumannAlgebra.ozawa_popa_freeGroup_isStronglySolid`,
-  `VonNeumannAlgebra.ioana_popa_vaes_exists_wStarSuperrigidGroup`.
-- Standard `@[megatheorem_corollary]` consequences:
+  `VonNeumannAlgebra.wStarSuperrigid_base_and_sharpness`.
+- Main theorems: `VonNeumannAlgebra.ozawa_popa_freeGroup_isStronglySolid`,
+  `VonNeumannAlgebra.popa_cartan_unitary_conjugacy`.
+- Structural consequences:
   `VonNeumannAlgebra.freeGroup_no_cartan_prime_and_spatial_obstructions`,
-  `VonNeumannAlgebra.exists_infinite_nonabelian_factor_wStarSuperrigidGroup`.
+  `VonNeumannAlgebra.popa_cartan_starAlgEquiv_and_asymptoticOrthogonal`.
 -/
 
 @[expose] public section
@@ -124,7 +116,7 @@ theorem wStarSuperrigid_base_and_sharpness :
 
 end StandardAxiomsWitnesses
 
-/-! ### Section 2: Canonical Popa–Ozawa–Ioana–Vaes Megatheorems -/
+/-! ### Section 2: Strong Solidity of Free Group Factors and Popa's Cartan Conjugacy -/
 
 section PopaMegatheorems
 

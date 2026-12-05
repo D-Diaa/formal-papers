@@ -293,30 +293,39 @@ private lemma strictMono_fourTwoTuple : StrictMono fourTwoTuple := by
 @[simp] theorem coe_lexOrderEmb_four_two_zero :
     (lexOrderEmb 4 2 ⟨0, by decide⟩ : Fin 2 → Fin 4) = ![0, 1] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_two_one :
     (lexOrderEmb 4 2 ⟨1, by decide⟩ : Fin 2 → Fin 4) = ![0, 2] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_two_two :
     (lexOrderEmb 4 2 ⟨2, by decide⟩ : Fin 2 → Fin 4) = ![0, 3] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_two_three :
     (lexOrderEmb 4 2 ⟨3, by decide⟩ : Fin 2 → Fin 4) = ![1, 2] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_two_four :
     (lexOrderEmb 4 2 ⟨4, by decide⟩ : Fin 2 → Fin 4) = ![1, 3] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_two_five :
     (lexOrderEmb 4 2 ⟨5, by decide⟩ : Fin 2 → Fin 4) = ![2, 3] := by
   rw [eq_lexOrderEmb_of_strictMono fourTwoTuple strictMono_fourTwoTuple]; rfl
+
 @[simp] theorem coe_lexOrderEmb_four_three_zero :
     (lexOrderEmb 4 3 ⟨0, by decide⟩ : Fin 3 → Fin 4) = ![0, 1, 2] := by
   rw [coe_lexOrderEmb_succ (m := 3) (by decide) ⟨0, by decide⟩]; ext i; fin_cases i <;> rfl
+
 @[simp] theorem coe_lexOrderEmb_four_three_one :
     (lexOrderEmb 4 3 ⟨1, by decide⟩ : Fin 3 → Fin 4) = ![0, 1, 3] := by
   rw [coe_lexOrderEmb_succ (m := 3) (by decide) ⟨1, by decide⟩]; ext i; fin_cases i <;> rfl
+
 @[simp] theorem coe_lexOrderEmb_four_three_two :
     (lexOrderEmb 4 3 ⟨2, by decide⟩ : Fin 3 → Fin 4) = ![0, 2, 3] := by
   rw [coe_lexOrderEmb_succ (m := 3) (by decide) ⟨2, by decide⟩]; ext i; fin_cases i <;> rfl
+
 @[simp] theorem coe_lexOrderEmb_four_three_three :
     (lexOrderEmb 4 3 ⟨3, by decide⟩ : Fin 3 → Fin 4) = ![1, 2, 3] := by
   rw [coe_lexOrderEmb_succ (m := 3) (by decide) ⟨3, by decide⟩]; ext i; fin_cases i <;> rfl

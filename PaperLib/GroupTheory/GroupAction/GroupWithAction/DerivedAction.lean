@@ -178,40 +178,51 @@ variable {B'' B' B A : Type*} [AddGroup B''] [GroupWithAction B'']
 /-- Every element of `B` fixes `0 : A` under `smul`. -/
 lemma smul_zero (ξ : DerivedAction B A) (b : B) : ξ.smul b 0 = 0 :=
   add_left_cancel (a := ξ.smul b 0) (by rw [← ξ.smul_add, zero_add, add_zero])
+
 /-- Unconditional collapse of the additive action in any `DerivedAction`: `ξ.smul b a = a`. -/
 @[simp, grind =] theorem smul_eq_self (ξ : DerivedAction B A) (b : B) (a : A) : ξ.smul b a = a := by
   by_cases h : ∃ y : A, y ≠ 0
   · obtain ⟨y, hy⟩ := h; rw [← act_dualAct_cancel y a, ξ.smul_act_of_ne_zero b (dualAct y a) hy]
   · have ha : a = 0 := by by_contra hne; exact h ⟨a, hne⟩
     rw [ha, ξ.smul_zero]
+
 /-- Vanishing `0^a = 0` for `bAct` in the first argument. -/
 @[simp, grind =] theorem zero_bAct (ξ : DerivedAction B A) (a : A) : ξ.bAct 0 a = 0 :=
   add_left_cancel (a := ξ.bAct 0 a) (by
     have h := ξ.add_bAct 0 0 a; rw [zero_add, ξ.zero_smul] at h
     exact h.symm.trans (add_zero _).symm)
+
 /-- Vanishing `b^0 = 0` for `bAct` in the second argument. -/
 @[simp, grind =] theorem bAct_zero (ξ : DerivedAction B A) (b : B) : ξ.bAct b 0 = 0 :=
   add_left_cancel (a := ξ.bAct b 0) (by
     have h := ξ.bAct_add b 0 0; rw [zero_add, act_zero] at h
     exact h.symm.trans (add_zero _).symm)
+
 /-- Vanishing `0^b = 0` for `aAct` in the first argument. -/
 @[simp, grind =] theorem zero_aAct (ξ : DerivedAction B A) (b : B) : ξ.aAct 0 b = 0 :=
   add_left_cancel (a := ξ.aAct 0 b) (by rw [← ξ.add_aAct, zero_add, add_zero])
+
 /-- `aAct` commutes with negation in `A`: `(-a)^b = -(a^b)`. -/
 @[simp, grind =] theorem neg_aAct (ξ : DerivedAction B A) (a : A) (b : B) :
     ξ.aAct (-a) b = -ξ.aAct a b :=
   eq_neg_of_add_eq_zero_left (by rw [← ξ.add_aAct, neg_add_cancel, ξ.zero_aAct])
+
 @[simp, grind =] lemma aAct_neg_cancel (ξ : DerivedAction B A) (a : A) (b : B) :
     ξ.aAct (ξ.aAct a b) (-b) = a := by rw [← ξ.aAct_add, add_neg_cancel, ξ.aAct_zero]
+
 lemma aAct_injective (ξ : DerivedAction B A) (b : B) :
     Function.Injective (fun a : A ↦ ξ.aAct a b) :=
   fun _ _ heq ↦ by simpa [aAct_neg_cancel] using congrArg (fun x ↦ ξ.aAct x (-b)) heq
+
 lemma act_aAct_eq (ξ : DerivedAction B A) (a₁ : A) (b : B) (a₂ : A) :
     act (ξ.aAct a₁ b) a₂ = ξ.aAct (act a₁ a₂) b := by simpa using ξ.act_aAct a₁ b a₂
+
 lemma add_bAct_eq (ξ : DerivedAction B A) (b₁ b₂ : B) (a : A) :
     ξ.bAct (b₁ + b₂) a = ξ.bAct b₁ a + ξ.bAct b₂ a := by simpa using ξ.add_bAct b₁ b₂ a
+
 lemma bAct_act_eq (ξ : DerivedAction B A) (b₁ b₂ : B) (a : A) :
     ξ.bAct (act b₁ b₂) a = ξ.aAct (ξ.bAct b₁ a) b₂ := by simpa using ξ.bAct_act b₁ b₂ a
+
 /-- Two derived actions are equal iff they agree on `bAct` and `aAct`. -/
 theorem ext_bAct_aAct {ξ₁ ξ₂ : DerivedAction B A}
     (hb : ∀ (b : B) (a : A), ξ₁.bAct b a = ξ₂.bAct b a)
@@ -235,13 +246,18 @@ theorem ext_bAct_aAct {ξ₁ ξ₂ : DerivedAction B A}
 
 /-- `Zero` instance on `DerivedAction B A` given by `DerivedAction.trivial`. -/
 instance instZero : Zero (DerivedAction B A) := ⟨trivial⟩
+
 /-- `Inhabited` instance on `DerivedAction B A` via `0`. -/
 instance instInhabited : Inhabited (DerivedAction B A) := ⟨0⟩
+
 @[simp, grind =] lemma trivial_bAct (b : B) (a : A) :
     (trivial : DerivedAction B A).bAct b a = 0 := rfl
+
 @[simp, grind =] lemma trivial_aAct (a : A) (b : B) :
     (trivial : DerivedAction B A).aAct a b = a := rfl
+
 @[simp, grind =] lemma zero_bAct_apply (b : B) (a : A) : (0 : DerivedAction B A).bAct b a = 0 := rfl
+
 @[simp, grind =] lemma zero_aAct_apply (a : A) (b : B) : (0 : DerivedAction B A).aAct a b = a := rfl
 
 /-- Pullback `f^*(\xi)` of `ξ : DerivedAction B A` along `f : GroupWithActionHom B' B`. -/
@@ -271,12 +287,16 @@ instance instInhabited : Inhabited (DerivedAction B A) := ⟨0⟩
 
 lemma comap_smul (f : GroupWithActionHom B' B) (ξ : DerivedAction B A) (b' : B') (a : A) :
     (ξ.comap f).smul b' a = ξ.smul (f b') a := rfl
+
 @[simp, grind =] lemma comap_bAct (f : GroupWithActionHom B' B) (ξ : DerivedAction B A)
     (b' : B') (a : A) : (ξ.comap f).bAct b' a = ξ.bAct (f b') a := rfl
+
 @[simp, grind =] lemma comap_aAct (f : GroupWithActionHom B' B) (ξ : DerivedAction B A)
     (a : A) (b' : B') : (ξ.comap f).aAct a b' = ξ.aAct a (f b') := rfl
+
 @[simp, grind =] lemma comap_id (ξ : DerivedAction B A) :
     ξ.comap (GroupWithActionHom.id B) = ξ := by ext <;> rfl
+
 @[simp, grind =] lemma comap_comp (f : GroupWithActionHom B' B) (g : GroupWithActionHom B'' B')
     (ξ : DerivedAction B A) : ξ.comap (f.comp g) = (ξ.comap f).comap g := by ext <;> rfl
 
@@ -409,6 +429,7 @@ end ReducedCharacterization
 
 @[grind =] lemma derivedActionFunctor_obj (A B : ReducedGrpWithActionCat.{u}) :
     (derivedActionFunctor A).obj (op B) = DerivedAction B A := rfl
+
 @[simp, grind =] lemma derivedActionFunctor_map_apply (A : ReducedGrpWithActionCat.{u})
     {B' B : ReducedGrpWithActionCat.{u}} (f : B' ⟶ B) (ξ : DerivedAction B A) :
     (derivedActionFunctor A).map f.op ξ = ξ.comap f.hom := rfl
@@ -443,13 +464,17 @@ variable {B A : Type u} [AddGroup B] [GroupWithAction B] [IsReducedGroupWithActi
 
 @[simp, grind =] lemma proj_inl_apply (S : SplitExtension B A) (a : A) : S.proj (S.inl a) = 0 :=
   DFunLike.congr_fun S.proj_comp_inl a
+
 @[simp, grind =] lemma proj_sectionHom_apply (S : SplitExtension B A) (b : B) :
     S.proj (S.sectionHom b) = b := DFunLike.congr_fun S.proj_comp_sectionHom b
+
 /-- `S.inl` packaged as a morphism in `ReducedGrpWithActionCat`. -/
 @[expose] def inlCat (S : SplitExtension B A) : ReducedGrpWithActionCat.of A ⟶ S.extObj := ⟨S.inl⟩
+
 /-- `S.proj` packaged as a morphism in `ReducedGrpWithActionCat`. -/
 @[expose] def projCat (S : SplitExtension B A) : S.extObj ⟶ ReducedGrpWithActionCat.of B :=
   ⟨S.proj⟩
+
 lemma inlCat_comp_projCat (S : SplitExtension B A) : S.inlCat ≫ S.projCat = 0 :=
   ReducedGrpWithActionCat.hom_ext S.proj_comp_inl
 
@@ -472,10 +497,12 @@ def ofIsLimitKernelFork {extObj : ReducedGrpWithActionCat.{u}}
 lemma proj_conj_eq_zero (S : SplitExtension B A) (b : B) (a : A) :
     S.proj (S.sectionHom b + S.inl a - S.sectionHom b) = 0 := by
   rw [map_sub, map_add, S.proj_sectionHom_apply, S.proj_inl_apply, add_zero, sub_self]
+
 lemma proj_act_sub_eq_zero (S : SplitExtension B A) (b : B) (a : A) :
     S.proj (act (S.sectionHom b) (S.inl a) - S.sectionHom b) = 0 := by
   rw [map_sub, map_groupWithAction_act, S.proj_sectionHom_apply, S.proj_inl_apply, act_zero,
     sub_self]
+
 lemma proj_act_inl_eq_zero (S : SplitExtension B A) (a : A) (b : B) :
     S.proj (act (S.inl a) (S.sectionHom b)) = 0 := by
   rw [map_groupWithAction_act, S.proj_inl_apply, zero_act]
@@ -551,9 +578,11 @@ noncomputable def toDerivedAction (S : SplitExtension B A) : DerivedAction B A :
 lemma inl_toDerivedAction_smul (S : SplitExtension B A) (b : B) (a : A) :
     S.inl (S.toDerivedAction.smul b a) = S.sectionHom b + S.inl a - S.sectionHom b :=
   (S.exact_ker _ (S.proj_conj_eq_zero b a)).choose_spec
+
 @[simp, grind =] lemma inl_toDerivedAction_bAct (S : SplitExtension B A) (b : B) (a : A) :
     S.inl (S.toDerivedAction.bAct b a) = act (S.sectionHom b) (S.inl a) - S.sectionHom b :=
   (S.exact_ker _ (S.proj_act_sub_eq_zero b a)).choose_spec
+
 @[simp, grind =] lemma inl_toDerivedAction_aAct (S : SplitExtension B A) (a : A) (b : B) :
     S.inl (S.toDerivedAction.aAct a b) = act (S.inl a) (S.sectionHom b) :=
   (S.exact_ker _ (S.proj_act_inl_eq_zero a b)).choose_spec
@@ -585,30 +614,46 @@ variable {B A : Type*} [AddGroup B] [GroupWithAction B] [AddGroup A] [GroupWithA
 
 /-- Coordinatewise zero `⟨0, 0⟩` on `Semidirect ξ`. -/
 instance instZero : Zero (Semidirect ξ) := ⟨⟨0, 0⟩⟩
+
 /-- Semidirect addition `(a₁, b₁) + (a₂, b₂) = (a₁ + b₁ · a₂, b₁ + b₂)` on `Semidirect ξ`. -/
 instance instAdd : Add (Semidirect ξ) := ⟨fun x y ↦ ⟨x.fst + ξ.smul x.snd y.fst, x.snd + y.snd⟩⟩
+
 /-- Semidirect negation `-(a, b) = ((-b) · (-a), -b)` on `Semidirect ξ`. -/
 instance instNeg : Neg (Semidirect ξ) := ⟨fun x ↦ ⟨ξ.smul (-x.snd) (-x.fst), -x.snd⟩⟩
+
 /-- Semidirect subtraction on `Semidirect ξ`. -/
 instance instSub : Sub (Semidirect ξ) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Coordinatewise `ℕ`-scalar multiplication on `Semidirect ξ`. -/
 instance instSMulNat : SMul ℕ (Semidirect ξ) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 /-- Coordinatewise `ℤ`-scalar multiplication on `Semidirect ξ`. -/
 instance instSMulInt : SMul ℤ (Semidirect ξ) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 
 @[simp, grind =] lemma zero_fst : (0 : Semidirect ξ).fst = 0 := rfl
+
 @[simp, grind =] lemma zero_snd : (0 : Semidirect ξ).snd = 0 := rfl
+
 @[simp, grind =] lemma add_fst (x y : Semidirect ξ) : (x + y).fst = x.fst + y.fst :=
   congrArg (x.fst + ·) (ξ.smul_eq_self x.snd y.fst)
+
 @[simp, grind =] lemma add_snd (x y : Semidirect ξ) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] lemma neg_fst (x : Semidirect ξ) : (-x).fst = -x.fst :=
   ξ.smul_eq_self (-x.snd) (-x.fst)
+
 @[simp, grind =] lemma neg_snd (x : Semidirect ξ) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] lemma sub_fst (x y : Semidirect ξ) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] lemma sub_snd (x y : Semidirect ξ) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] lemma nsmul_fst (n : ℕ) (x : Semidirect ξ) : (n • x).fst = n • x.fst := rfl
+
 @[simp, grind =] lemma nsmul_snd (n : ℕ) (x : Semidirect ξ) : (n • x).snd = n • x.snd := rfl
+
 @[simp, grind =] lemma zsmul_fst (n : ℤ) (x : Semidirect ξ) : (n • x).fst = n • x.fst := rfl
+
 @[simp, grind =] lemma zsmul_snd (n : ℤ) (x : Semidirect ξ) : (n • x).snd = n • x.snd := rfl
 end Ops
 
@@ -657,6 +702,7 @@ instance instGroupWithAction : GroupWithAction (Semidirect ξ) where
 
 @[simp, grind =] lemma act_fst (x y : Semidirect ξ) :
     (act x y).fst = ξ.aAct (act x.fst y.fst + ξ.bAct x.snd y.fst) y.snd := rfl
+
 @[simp, grind =] lemma act_snd (x y : Semidirect ξ) : (act x y).snd = act x.snd y.snd := rfl
 
 /-- The semidirect product `Semidirect ξ` of reduced groups with action is reduced. -/
@@ -679,19 +725,26 @@ instance instIsReducedGroupWithAction : IsReducedGroupWithAction (Semidirect ξ)
 @[expose] def inlHom : GroupWithActionHom A (Semidirect ξ) where
   toFun a := ⟨a, 0⟩; map_zero' := rfl; map_add' _ _ := by ext <;> simp
   map_act' _ _ := by ext <;> simp
+
 /-- Canonical projection `x ↦ x.snd` from `Semidirect ξ` onto `B`. -/
 @[expose] def sndHom : GroupWithActionHom (Semidirect ξ) B where
   toFun x := x.snd; map_zero' := rfl; map_add' _ _ := rfl; map_act' _ _ := rfl
+
 /-- Canonical splitting `b ↦ ⟨0, b⟩` from `B` into `Semidirect ξ`. -/
 @[expose] def inrHom : GroupWithActionHom B (Semidirect ξ) where
   toFun b := ⟨0, b⟩; map_zero' := rfl; map_add' _ _ := by ext <;> simp
   map_act' _ _ := by ext <;> simp
 
 @[simp, grind =] lemma inlHom_apply (a : A) : inlHom ξ a = ⟨a, 0⟩ := rfl
+
 @[simp, grind =] lemma sndHom_apply (x : Semidirect ξ) : sndHom ξ x = x.snd := rfl
+
 @[simp, grind =] lemma inrHom_apply (b : B) : inrHom ξ b = ⟨0, b⟩ := rfl
+
 lemma inlHom_injective : Function.Injective (inlHom ξ) := fun _ _ h ↦ congrArg fst h
+
 @[simp] lemma sndHom_comp_inlHom : (sndHom ξ).comp (inlHom ξ) = 0 := by ext; rfl
+
 @[simp] lemma sndHom_comp_inrHom : (sndHom ξ).comp (inrHom ξ) = GroupWithActionHom.id B := by
   ext; rfl
 end ReducedSemidirect
@@ -751,10 +804,13 @@ instance Hom.instFunLike {S₁ S₂ : SplitExtension B A} :
   coe θ := θ.hom; coe_injective _ _ h := Hom.ext (DFunLike.coe_injective h)
 
 @[simp, grind =] lemma Hom.coe_hom {S₁ S₂ : SplitExtension B A} (θ : Hom S₁ S₂) : ⇑θ.hom = θ := rfl
+
 @[simp, grind =] lemma Hom.hom_inl {S₁ S₂ : SplitExtension B A} (θ : Hom S₁ S₂) (a : A) :
     θ (S₁.inl a) = S₂.inl a := DFunLike.congr_fun θ.hom_comp_inl a
+
 @[simp, grind =] lemma Hom.proj_hom {S₁ S₂ : SplitExtension B A} (θ : Hom S₁ S₂) (e : S₁.extObj) :
     S₂.proj (θ e) = S₁.proj e := DFunLike.congr_fun θ.proj_comp_hom e
+
 @[simp, grind =] lemma Hom.hom_sectionHom {S₁ S₂ : SplitExtension B A} (θ : Hom S₁ S₂) (b : B) :
     θ (S₁.sectionHom b) = S₂.sectionHom b := DFunLike.congr_fun θ.hom_comp_sectionHom b
 
@@ -762,6 +818,7 @@ instance Hom.instFunLike {S₁ S₂ : SplitExtension B A} :
 @[expose] def Hom.id (S : SplitExtension B A) : Hom S S :=
   ⟨GroupWithActionHom.id S.extObj, GroupWithActionHom.id_comp S.inl,
    GroupWithActionHom.comp_id S.proj, GroupWithActionHom.id_comp S.sectionHom⟩
+
 @[simp, grind =] lemma Hom.id_apply (S : SplitExtension B A) (e : S.extObj) : Hom.id S e = e := rfl
 
 /-- Composition of morphisms of split extensions. -/
@@ -772,6 +829,7 @@ instance Hom.instFunLike {S₁ S₂ : SplitExtension B A} :
   proj_comp_hom := by rw [← GroupWithActionHom.comp_assoc, θ₂.proj_comp_hom, θ₁.proj_comp_hom]
   hom_comp_sectionHom := by
     rw [GroupWithActionHom.comp_assoc, θ₁.hom_comp_sectionHom, θ₂.hom_comp_sectionHom]
+
 @[simp, grind =] lemma Hom.comp_apply {S₁ S₂ S₃ : SplitExtension B A}
     (θ₂ : Hom S₂ S₃) (θ₁ : Hom S₁ S₂) (e : S₁.extObj) : θ₂.comp θ₁ e = θ₂ (θ₁ e) := rfl
 
@@ -815,9 +873,11 @@ structure Iso (S₁ S₂ : SplitExtension B A) where
 
 /-- Reflexivity of `SplitExtension.Iso`. -/
 def Iso.refl (S : SplitExtension B A) : Iso S S := ⟨Hom.id S, Hom.id S, rfl, rfl⟩
+
 /-- Symmetry of `SplitExtension.Iso`. -/
 def Iso.symm {S₁ S₂ : SplitExtension B A} (e : Iso S₁ S₂) : Iso S₂ S₁ :=
   ⟨e.inv, e.hom, e.inv_hom_id, e.hom_inv_id⟩
+
 /-- Transitivity of `SplitExtension.Iso`. -/
 def Iso.trans {S₁ S₂ S₃ : SplitExtension B A} (e₁ : Iso S₁ S₂) (e₂ : Iso S₂ S₃) : Iso S₁ S₃ where
   hom := e₂.hom.comp e₁.hom; inv := e₁.inv.comp e₂.inv
@@ -967,27 +1027,36 @@ variable {B'' B' B A : Type u} [AddGroup B''] [GroupWithAction B''] [IsReducedGr
 
 /-- Isomorphism class `[S] : SplExt B A` of `S : SplitExtension B A`. -/
 @[expose] def mk (S : SplitExtension B A) : SplExt B A := Quotient.mk'' S
+
 /-- `Inhabited` instance on `SplExt B A` via the trivial semidirect split extension. -/
 instance instInhabited : Inhabited (SplExt B A) := ⟨mk (0 : DerivedAction B A).toSplitExtension⟩
+
 @[simp, grind =] theorem mk_eq_mk_iff {S₁ S₂ : SplitExtension B A} :
     mk S₁ = mk S₂ ↔ Nonempty (SplitExtension.Iso S₁ S₂) := Quotient.eq''
+
 /-- Well-defined derived action associated to an isomorphism class `c : SplExt B A`. -/
 @[expose] noncomputable def toDerivedAction : SplExt B A → DerivedAction B A :=
   Quotient.lift SplitExtension.toDerivedAction fun _ _ ⟨e⟩ ↦ e.hom.toDerivedAction_eq
+
 @[simp, grind =] lemma toDerivedAction_mk (S : SplitExtension B A) :
     (mk S).toDerivedAction = S.toDerivedAction := rfl
+
 /-- Pullback of isomorphism classes of split extensions along `f : GroupWithActionHom B' B`. -/
 @[expose] def comap (f : GroupWithActionHom B' B) : SplExt B A → SplExt B' A :=
   Quotient.map' (SplitExtension.pullback f) fun _ _ ⟨e⟩ ↦ ⟨SplitExtension.pullbackIso f e⟩
+
 @[simp, grind =] lemma comap_mk (f : GroupWithActionHom B' B) (S : SplitExtension B A) :
     comap f (mk S) = mk (S.pullback f) := rfl
+
 @[simp, grind =] lemma toDerivedAction_comap (f : GroupWithActionHom B' B) (c : SplExt B A) :
     (comap f c).toDerivedAction = c.toDerivedAction.comap f :=
   Quotient.inductionOn c fun S ↦ S.toDerivedAction_pullback f
+
 @[simp, grind =] lemma comap_id (c : SplExt B A) : comap (GroupWithActionHom.id B) c = c :=
   Quotient.inductionOn c fun S ↦
     mk_eq_mk_iff.mpr <| (SplitExtension.nonempty_iso_iff_toDerivedAction_eq _ _).mpr <| by
       rw [SplitExtension.toDerivedAction_pullback, DerivedAction.comap_id]
+
 @[simp, grind =] lemma comap_comp (f : GroupWithActionHom B' B) (g : GroupWithActionHom B'' B')
     (c : SplExt B A) : comap (f.comp g) c = comap g (comap f c) :=
   Quotient.inductionOn c fun S ↦
@@ -1006,10 +1075,13 @@ variable {B' B A : Type u} [AddGroup B'] [GroupWithAction B'] [IsReducedGroupWit
   toFun ξ := SplExt.mk ξ.toSplitExtension; invFun := SplExt.toDerivedAction
   left_inv ξ := ξ.toDerivedAction_toSplitExtension
   right_inv c := Quotient.inductionOn c fun S ↦ SplExt.mk_eq_mk_iff.mpr ⟨S.canonicalIso⟩
+
 @[simp, grind =] lemma derivedActionEquivSplExt_apply (ξ : DerivedAction B A) :
     derivedActionEquivSplExt ξ = SplExt.mk ξ.toSplitExtension := rfl
+
 @[simp, grind =] lemma derivedActionEquivSplExt_symm_apply (c : SplExt B A) :
     derivedActionEquivSplExt.symm c = c.toDerivedAction := rfl
+
 /-- Naturality of `derivedActionEquivSplExt` with respect to pullback along morphisms. -/
 theorem derivedActionEquivSplExt_comap (f : GroupWithActionHom B' B) (ξ : DerivedAction B A) :
     SplExt.comap f (derivedActionEquivSplExt ξ) = derivedActionEquivSplExt (ξ.comap f) :=
@@ -1031,6 +1103,7 @@ end SplExtEquivalence
 
 @[grind =] lemma splExtFunctor_obj (A B : ReducedGrpWithActionCat.{u}) :
     (splExtFunctor A).obj (op B) = SplExt B A := rfl
+
 @[simp, grind =] lemma splExtFunctor_map_apply (A : ReducedGrpWithActionCat.{u})
     {B' B : ReducedGrpWithActionCat.{u}} (f : B' ⟶ B) (c : SplExt B A) :
     (splExtFunctor A).map f.op c = SplExt.comap f.hom c := rfl
@@ -1063,14 +1136,17 @@ variable {R A : Type u} [AddGroup R] [GroupWithAction R] [AddGroup A] [GroupWith
     ξUniv.IsUniversal ↔
       ∀ {B : Type u} [AddGroup B] [GroupWithAction B] [IsReducedGroupWithAction B]
         (ξ : DerivedAction B A), ∃! φ : GroupWithActionHom B R, ξUniv.comap φ = ξ := Iff.rfl
+
 /-- Unique classifying homomorphism `B → R` associated to `ξ : DerivedAction B A`. -/
 noncomputable def IsUniversal.classify {ξUniv : DerivedAction R A} (hUniv : ξUniv.IsUniversal)
     {B : Type u} [AddGroup B] [GroupWithAction B] [IsReducedGroupWithAction B]
     (ξ : DerivedAction B A) : GroupWithActionHom B R := (hUniv ξ).choose
+
 @[simp, grind =] theorem IsUniversal.comap_classify {ξUniv : DerivedAction R A}
     (hUniv : ξUniv.IsUniversal) {B : Type u} [AddGroup B] [GroupWithAction B]
     [IsReducedGroupWithAction B] (ξ : DerivedAction B A) :
     ξUniv.comap (IsUniversal.classify hUniv ξ) = ξ := (hUniv ξ).choose_spec.1
+
 /-- Uniqueness of `IsUniversal.classify`. -/
 theorem IsUniversal.eq_classify_of_comap_eq {ξUniv : DerivedAction R A}
     (hUniv : ξUniv.IsUniversal) {B : Type u} [AddGroup B] [GroupWithAction B]
@@ -1113,6 +1189,7 @@ structure ActionRepresenter (A : Type u) [AddGroup A] [GroupWithAction A]
 nonempty. -/
 def IsActionRepresentable (A : Type u) [AddGroup A] [GroupWithAction A]
     [IsReducedGroupWithAction A] : Prop := Nonempty (ActionRepresenter A)
+
 @[simp, grind =] theorem isActionRepresentable_iff (A : Type u) [AddGroup A] [GroupWithAction A]
     [IsReducedGroupWithAction A] :
     IsActionRepresentable A ↔ Nonempty (ActionRepresenter A) := Iff.rfl
@@ -1162,9 +1239,11 @@ instance instEquivLike {ξ₁ : DerivedAction R₁ A} {ξ₂ : DerivedAction R�
 def toActionPreservingHom {ξ₁ : DerivedAction R₁ A} {ξ₂ : DerivedAction R₂ A}
     (e : ActionPreservingEquiv ξ₁ ξ₂) : ActionPreservingHom ξ₁ ξ₂ :=
   ⟨e.toGroupWithActionEquiv.toGroupWithActionHom, e.comap_eq⟩
+
 /-- Identity action-preserving equivalence on `(R₁, ξ₁)`. -/
 def refl (ξ₁ : DerivedAction R₁ A) : ActionPreservingEquiv ξ₁ ξ₁ :=
   ⟨GroupWithActionEquiv.refl R₁, ξ₁.comap_id⟩
+
 /-- Inverse action-preserving equivalence `(R₂, ξ₂) ≃ (R₁, ξ₁)`. -/
 def symm {ξ₁ : DerivedAction R₁ A} {ξ₂ : DerivedAction R₂ A}
     (e : ActionPreservingEquiv ξ₁ ξ₂) : ActionPreservingEquiv ξ₂ ξ₁ :=
@@ -1173,6 +1252,7 @@ def symm {ξ₁ : DerivedAction R₁ A} {ξ₂ : DerivedAction R₂ A}
      e.comap_eq.symm).trans <| (ξ₂.comap_comp _ _).symm.trans <|
        (congrArg ξ₂.comap e.toGroupWithActionEquiv.toGroupWithActionHom_comp_symm).trans
          ξ₂.comap_id⟩
+
 /-- Composition of action-preserving equivalences. -/
 def trans {ξ₁ : DerivedAction R₁ A} {ξ₂ : DerivedAction R₂ A} {ξ₃ : DerivedAction R₃ A}
     (e₁ : ActionPreservingEquiv ξ₁ ξ₂) (e₂ : ActionPreservingEquiv ξ₂ ξ₃) :
@@ -1269,14 +1349,17 @@ theorem SplitExtension.isUniversal_iff_forall_splitExtension (SUniv : SplitExten
 @[simp, grind =] theorem SplitExtension.isUniversal_iff_toDerivedAction
     (SUniv : SplitExtension R A) : SUniv.IsUniversal ↔ SUniv.toDerivedAction.IsUniversal :=
   SplExt.isUniversal_iff_toDerivedAction (SplExt.mk SUniv)
+
 /-- If `ξUniv : DerivedAction R A` is universal, then `ξUniv.toSplitExtension` is universal. -/
 theorem DerivedAction.IsUniversal.toSplitExtension {ξUniv : DerivedAction R A}
     (h : ξUniv.IsUniversal) : ξUniv.toSplitExtension.IsUniversal := by
   rwa [SplitExtension.isUniversal_iff_toDerivedAction, ξUniv.toDerivedAction_toSplitExtension]
+
 /-- If `SUniv : SplitExtension R A` is universal, then `SUniv.toDerivedAction` is universal. -/
 theorem SplitExtension.IsUniversal.toDerivedAction {SUniv : SplitExtension R A}
     (h : SUniv.IsUniversal) : SUniv.toDerivedAction.IsUniversal :=
   (SplitExtension.isUniversal_iff_toDerivedAction SUniv).mp h
+
 /-- `ξUniv.toSplitExtension` is universal iff `ξUniv` is universal. -/
 @[grind =] theorem DerivedAction.isUniversal_toSplitExtension_iff
     (ξUniv : DerivedAction R A) : ξUniv.toSplitExtension.IsUniversal ↔ ξUniv.IsUniversal := by
@@ -1377,8 +1460,10 @@ theorem isActionRepresentable_of_subsingleton (A : Type u) [AddGroup A] [GroupWi
 /-- Canonical action representer $\mathbb{AR}(\{0\}) = \{0\}$ (`PUnit`). -/
 @[expose] def ActionRepresenter.punit : ActionRepresenter PUnit.{u + 1} :=
   ActionRepresenter.ofSubsingleton PUnit.{u + 1}
+
 @[simp, grind =] lemma ActionRepresenter.punit_repObj :
     ActionRepresenter.punit.{u}.repObj = ReducedGrpWithActionCat.of PUnit.{u + 1} := rfl
+
 /-- The zero object `PUnit` in $\mathbf{rGr}^\bullet$ is action representable. -/
 theorem isActionRepresentable_punit : IsActionRepresentable PUnit.{u + 1} :=
   ⟨ActionRepresenter.punit⟩

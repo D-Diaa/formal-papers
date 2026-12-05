@@ -306,8 +306,10 @@ theorem modularHankelCoeff_zero (k : ℝ) : modularHankelCoeff k 0 = 1 := by
 private noncomputable def modularPhaseA1 (k : ℝ) : ℂ[X] :=
   Polynomial.C (-(1 / 2 : ℂ) * Complex.I) * Polynomial.X ^ 3 +
     Polynomial.C ((k : ℂ) * Complex.I) * Polynomial.X
+
 private noncomputable def modularPhaseA2 (k : ℝ) : ℂ[X] :=
   Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 4 + Polynomial.C (-(k : ℂ) / 2) * Polynomial.X ^ 2
+
 private noncomputable def modularPhaseA3 (k : ℝ) : ℂ[X] :=
   Polynomial.C ((1 / 2 : ℂ) * Complex.I) * Polynomial.X ^ 5 +
     Polynomial.C (-((k : ℂ) / 3) * Complex.I) * Polynomial.X ^ 3

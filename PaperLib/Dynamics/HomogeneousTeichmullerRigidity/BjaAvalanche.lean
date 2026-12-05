@@ -590,6 +590,7 @@ private lemma log_div_near_one_le {t δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1
   | k + 1 => A k * matPrefixProd A k
 
 lemma matPrefixProd_zero (A : ℕ → SL2ℂ) : matPrefixProd A 0 = 1 := rfl
+
 lemma matPrefixProd_succ (A : ℕ → SL2ℂ) (k : ℕ) :
     matPrefixProd A (k + 1) = A k * matPrefixProd A k := rfl
 

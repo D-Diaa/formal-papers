@@ -46,6 +46,7 @@ section LeftJumpFunctional
 /-- `f : ℝ → ℤ` has strict left limit `c` at `t` if `f = c` on `(t - δ, t)` for some `δ > 0`. -/
 def HasLeftLim (f : ℝ → ℤ) (t : ℝ) (c : ℤ) : Prop :=
   ∃ δ > 0, ∀ s ∈ Set.Ioo (t - δ) t, f s = c
+
 lemma hasLeftLim_def (f : ℝ → ℤ) (t : ℝ) (c : ℤ) :
     HasLeftLim f t c ↔ ∃ δ > 0, ∀ s ∈ Set.Ioo (t - δ) t, f s = c := Iff.rfl
 
@@ -61,33 +62,44 @@ theorem hasLeftLim_iff_tendsto {f : ℝ → ℤ} {t : ℝ} {c : ℤ} :
 
 theorem HasLeftLim.leftLim_eq {f : ℝ → ℤ} {t : ℝ} {c : ℤ} (h : HasLeftLim f t c) :
     Function.leftLim f t = c := leftLim_eq_of_tendsto (hasLeftLim_iff_tendsto.mp h)
+
 theorem hasLeftLim_const (c : ℤ) (t : ℝ) : HasLeftLim (fun _ ↦ c) t c :=
   ⟨1, zero_lt_one, fun _ _ ↦ rfl⟩
+
 theorem HasLeftLim.add {f g : ℝ → ℤ} {t : ℝ} {a b : ℤ}
     (hf : HasLeftLim f t a) (hg : HasLeftLim g t b) : HasLeftLim (fun s ↦ f s + g s) t (a + b) :=
   hasLeftLim_iff_tendsto.mpr ((hasLeftLim_iff_tendsto.mp hf).add (hasLeftLim_iff_tendsto.mp hg))
+
 theorem HasLeftLim.smul {f : ℝ → ℤ} {t : ℝ} {a : ℤ} (c : ℤ) (hf : HasLeftLim f t a) :
     HasLeftLim (fun s ↦ c * f s) t (c * a) :=
   let ⟨δ, hδ, hf⟩ := hf; ⟨δ, hδ, fun s hs ↦ by dsimp only; rw [hf s hs]⟩
+
 theorem HasLeftLim.neg {f : ℝ → ℤ} {t : ℝ} {a : ℤ} (hf : HasLeftLim f t a) :
     HasLeftLim (fun s ↦ -f s) t (-a) := by simpa using hf.smul (-1)
+
 theorem HasLeftLim.translate {f : ℝ → ℤ} {t v : ℝ} {c : ℤ} (hf : HasLeftLim f (t - v) c) :
     HasLeftLim (fun s ↦ f (s - v)) t c :=
   let ⟨δ, hδ, hf⟩ := hf; ⟨δ, hδ, fun s hs ↦ hf (s - v) ⟨by linarith [hs.1], by linarith [hs.2]⟩⟩
 
 /-- Left jump of `f : ℝ → ℤ` at `t`: `f t - Function.leftLim f t`. -/
 noncomputable def leftJump (f : ℝ → ℤ) (t : ℝ) : ℤ := f t - Function.leftLim f t
+
 lemma leftJump_def (f : ℝ → ℤ) (t : ℝ) : leftJump f t = f t - Function.leftLim f t := rfl
+
 @[simp] theorem leftJump_const (c : ℤ) (t : ℝ) : leftJump (fun _ ↦ c) t = 0 := by
   rw [leftJump_def, (hasLeftLim_const c t).leftLim_eq, sub_self]
+
 @[simp, grind =] theorem leftJump_zero (t : ℝ) : leftJump (0 : ℝ → ℤ) t = 0 := leftJump_const 0 t
+
 theorem leftJump_add {f g : ℝ → ℤ} {t : ℝ} {a b : ℤ}
     (hf : HasLeftLim f t a) (hg : HasLeftLim g t b) :
     leftJump (fun s ↦ f s + g s) t = leftJump f t + leftJump g t := by
   simp only [leftJump_def, hf.leftLim_eq, hg.leftLim_eq, (hf.add hg).leftLim_eq]; ring
+
 theorem leftJump_smul {f : ℝ → ℤ} {t : ℝ} {a : ℤ} (c : ℤ) (hf : HasLeftLim f t a) :
     leftJump (fun s ↦ c * f s) t = c * leftJump f t := by
   simp only [leftJump_def, hf.leftLim_eq, (hf.smul c).leftLim_eq]; ring
+
 theorem leftJump_neg {f : ℝ → ℤ} {t : ℝ} {a : ℤ} (hf : HasLeftLim f t a) :
     leftJump (fun s ↦ -f s) t = -leftJump f t := by simpa using leftJump_smul (-1) hf
 
@@ -106,6 +118,7 @@ theorem leftJump_translate (f : ℝ → ℤ) (t v : ℝ) :
 /-- Predicate that `f : ℝ → ℤ` has a strict left limit everywhere and finitely many jumps. -/
 def HasFiniteLeftJumps (f : ℝ → ℤ) : Prop :=
   (∀ t : ℝ, ∃ c : ℤ, HasLeftLim f t c) ∧ (Function.support (leftJump f)).Finite
+
 lemma hasFiniteLeftJumps_def (f : ℝ → ℤ) :
     HasFiniteLeftJumps f ↔
       (∀ t : ℝ, ∃ c : ℤ, HasLeftLim f t c) ∧ (Function.support (leftJump f)).Finite := Iff.rfl
@@ -113,7 +126,9 @@ lemma hasFiniteLeftJumps_def (f : ℝ → ℤ) :
 theorem hasFiniteLeftJumps_const (c : ℤ) : HasFiniteLeftJumps (fun _ : ℝ ↦ c) :=
   ⟨fun t ↦ ⟨c, hasLeftLim_const c t⟩, by
     rw [show Function.support (leftJump (fun _ ↦ c)) = ∅ by ext; simp]; exact Set.finite_empty⟩
+
 theorem hasFiniteLeftJumps_zero : HasFiniteLeftJumps (0 : ℝ → ℤ) := hasFiniteLeftJumps_const 0
+
 theorem HasFiniteLeftJumps.add {f g : ℝ → ℤ} (hf : HasFiniteLeftJumps f)
     (hg : HasFiniteLeftJumps g) : HasFiniteLeftJumps (fun s ↦ f s + g s) := by
   refine ⟨fun t ↦ let ⟨a, ha⟩ := hf.1 t; let ⟨b, hb⟩ := hg.1 t; ⟨a + b, ha.add hb⟩,
@@ -122,13 +137,16 @@ theorem HasFiniteLeftJumps.add {f g : ℝ → ℤ} (hf : HasFiniteLeftJumps f)
   simp only [Function.mem_support, ne_eq, leftJump_add ha hb] at ht
   by_contra h; simp only [Set.mem_union, Function.mem_support, not_or, not_ne_iff] at h
   exact ht (by rw [h.1, h.2, add_zero])
+
 theorem HasFiniteLeftJumps.smul {f : ℝ → ℤ} (c : ℤ) (hf : HasFiniteLeftJumps f) :
     HasFiniteLeftJumps (fun s ↦ c * f s) :=
   ⟨fun t ↦ let ⟨a, ha⟩ := hf.1 t; ⟨c * a, ha.smul c⟩, hf.2.subset fun t ht ↦ by
     obtain ⟨_, ha⟩ := hf.1 t; simp only [Function.mem_support, ne_eq, leftJump_smul c ha] at ht ⊢
     exact fun h0 ↦ ht (by rw [h0, mul_zero])⟩
+
 theorem HasFiniteLeftJumps.neg {f : ℝ → ℤ} (hf : HasFiniteLeftJumps f) :
     HasFiniteLeftJumps (fun s ↦ -f s) := by simpa using hf.smul (-1)
+
 theorem hasFiniteLeftJumps_finset_sum {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℤ)
     (hF : ∀ i ∈ s, HasFiniteLeftJumps (F i)) : HasFiniteLeftJumps (fun x ↦ ∑ i ∈ s, F i x) := by
   classical
@@ -141,27 +159,35 @@ theorem hasFiniteLeftJumps_finset_sum {ι : Type*} (s : Finset ι) (F : ι → �
 
 /-- Total left-jump sum `∑ᶠ t : ℝ, leftJump f t` of `f : ℝ → ℤ`. -/
 noncomputable def leftJumpSum (f : ℝ → ℤ) : ℤ := ∑ᶠ t : ℝ, leftJump f t
+
 lemma leftJumpSum_def (f : ℝ → ℤ) : leftJumpSum f = ∑ᶠ t : ℝ, leftJump f t := rfl
+
 @[simp, grind =] theorem leftJumpSum_zero : leftJumpSum (0 : ℝ → ℤ) = 0 := by simp [leftJumpSum_def]
+
 @[simp] theorem leftJumpSum_const (c : ℤ) : leftJumpSum (fun _ : ℝ ↦ c) = 0 := by
   simp [leftJumpSum_def]
+
 theorem leftJumpSum_add {f g : ℝ → ℤ} (hf : HasFiniteLeftJumps f) (hg : HasFiniteLeftJumps g) :
     leftJumpSum (fun s ↦ f s + g s) = leftJumpSum f + leftJumpSum g := by
   rw [leftJumpSum_def, leftJumpSum_def, leftJumpSum_def,
     show leftJump (fun s ↦ f s + g s) = fun t ↦ leftJump f t + leftJump g t from
       funext fun t ↦ let ⟨_, ha⟩ := hf.1 t; let ⟨_, hb⟩ := hg.1 t; leftJump_add ha hb]
   exact finsum_add_distrib hf.2 hg.2
+
 theorem leftJumpSum_smul {f : ℝ → ℤ} (c : ℤ) (hf : HasFiniteLeftJumps f) :
     leftJumpSum (fun s ↦ c * f s) = c * leftJumpSum f := by
   rw [leftJumpSum_def, leftJumpSum_def, show leftJump (fun s ↦ c * f s) = fun t ↦ c * leftJump f t
     from funext fun t ↦ let ⟨_, ha⟩ := hf.1 t; leftJump_smul c ha]
   simpa [smul_eq_mul] using (smul_finsum c (f := leftJump f)).symm
+
 theorem leftJumpSum_neg {f : ℝ → ℤ} (hf : HasFiniteLeftJumps f) :
     leftJumpSum (fun s ↦ -f s) = -leftJumpSum f := by simpa using leftJumpSum_smul (-1) hf
+
 theorem leftJumpSum_sub {f g : ℝ → ℤ} (hf : HasFiniteLeftJumps f) (hg : HasFiniteLeftJumps g) :
     leftJumpSum (fun s ↦ f s - g s) = leftJumpSum f - leftJumpSum g := by
   rw [show (fun s ↦ f s - g s) = fun s ↦ f s + -g s from funext fun _ ↦ sub_eq_add_neg _ _,
     leftJumpSum_add hf hg.neg, leftJumpSum_neg hg, ← sub_eq_add_neg]
+
 theorem leftJumpSum_finset_sum {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℤ)
     (hF : ∀ i ∈ s, HasFiniteLeftJumps (F i)) :
     leftJumpSum (fun x ↦ ∑ i ∈ s, F i x) = ∑ i ∈ s, leftJumpSum (F i) := by
@@ -173,9 +199,11 @@ theorem leftJumpSum_finset_sum {ι : Type*} (s : Finset ι) (F : ι → ℝ → 
       funext fun x ↦ Finset.sum_insert ha, leftJumpSum_add (hF a (Finset.mem_insert_self a s))
         (hasFiniteLeftJumps_finset_sum s F (fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))),
       Finset.sum_insert ha, ih (fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))]
+
 theorem leftJumpSum_translate (f : ℝ → ℤ) (v : ℝ) :
     leftJumpSum (fun s ↦ f (s - v)) = leftJumpSum f := by
   simp only [leftJumpSum_def, leftJump_translate]; exact finsum_comp_equiv (Equiv.subRight v)
+
 theorem leftJumpSum_of_eq_zero_of_ne {f : ℝ → ℤ} {t₀ : ℝ} (h : ∀ t ≠ t₀, f t = 0) :
     leftJumpSum f = f t₀ := by
   have hll : ∀ t, leftJump f t = if t = t₀ then f t₀ else 0 := fun t ↦ by
@@ -255,21 +283,27 @@ section InclusionExclusionAndConvexRing
 /-- Classical indicator returning `1` when `S` is nonempty and `0` when `S` is empty. -/
 noncomputable def nonemptyIndicator {α : Type*} (S : Set α) : ℤ :=
   @ite ℤ S.Nonempty (Classical.propDecidable _) 1 0
+
 lemma nonemptyIndicator_def {α : Type*} (S : Set α) :
     nonemptyIndicator S = @ite ℤ S.Nonempty (Classical.propDecidable _) 1 0 := rfl
+
 @[simp, grind =] theorem nonemptyIndicator_empty {α : Type*} :
     nonemptyIndicator (∅ : Set α) = 0 := by simp [nonemptyIndicator_def]
+
 theorem nonemptyIndicator_of_nonempty {α : Type*} {S : Set α} (h : S.Nonempty) :
     nonemptyIndicator S = 1 := by
   classical rw [nonemptyIndicator_def]; exact ite_eq_left_iff.mpr fun hn ↦ absurd h hn
+
 theorem nonemptyIndicator_of_not_nonempty {α : Type*} {S : Set α} (h : ¬S.Nonempty) :
     nonemptyIndicator S = 0 := by
   classical rw [nonemptyIndicator_def]; exact ite_eq_right_iff.mpr fun hp ↦ absurd hp h
+
 private lemma nonemptyIndicator_congr {α β : Type*} {S : Set α} {T : Set β}
     (h : S.Nonempty ↔ T.Nonempty) : nonemptyIndicator S = nonemptyIndicator T := by
   by_cases hT : T.Nonempty
   · rw [nonemptyIndicator_of_nonempty (h.mpr hT), nonemptyIndicator_of_nonempty hT]
   · rw [nonemptyIndicator_of_not_nonempty (mt h.mp hT), nonemptyIndicator_of_not_nonempty hT]
+
 theorem powerset_filter_nonempty_eq_erase {ι : Type*} [DecidableEq ι] (s : Finset ι) :
     s.powerset.filter Finset.Nonempty = s.powerset.erase ∅ := by
   ext I; simp [Finset.nonempty_iff_ne_empty, and_comm]
@@ -335,30 +369,39 @@ private lemma biInter_isCompact_convex {E ι : Type*} [TopologicalSpace E] [T2Sp
 def IsConvexRing {E : Type*} [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E]
     (K : Set E) : Prop :=
   ∃ s : Finset (Set E), (∀ C ∈ s, IsCompact C ∧ Convex ℝ C) ∧ K = ⋃ C ∈ s, C
+
 lemma isConvexRing_def {E : Type*} [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E]
     (K : Set E) : IsConvexRing K ↔
       ∃ s : Finset (Set E), (∀ C ∈ s, IsCompact C ∧ Convex ℝ C) ∧ K = ⋃ C ∈ s, C := Iff.rfl
+
 /-- One-dimensional convex ring $\mathcal{R}(\mathbb{R})$. -/
 abbrev IsConvexRing1D (K : Set ℝ) : Prop := IsConvexRing K
+
 /-- Two-dimensional convex ring $\mathcal{R}(\mathbb{R}^2)$ on `EuclideanSpace ℝ (Fin 2)`. -/
 abbrev IsConvexRing2D (K : Set (EuclideanSpace ℝ (Fin 2))) : Prop := IsConvexRing K
 
 section ConvexRingBasic
 variable {E : Type*} [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E]
 theorem isConvexRing_empty : IsConvexRing (∅ : Set E) := ⟨∅, by simp, by simp⟩
+
 theorem isConvexRing_of_isCompact_convex {C : Set E} (hc : IsCompact C) (hcv : Convex ℝ C) :
     IsConvexRing C := ⟨{C}, by simpa using And.intro hc hcv, by simp⟩
+
 theorem isConvexRing_singleton (x : E) : IsConvexRing ({x} : Set E) :=
   isConvexRing_of_isCompact_convex isCompact_singleton (convex_singleton x)
+
 theorem IsConvexRing.isCompact {K : Set E} (hK : IsConvexRing K) : IsCompact K :=
   let ⟨s, hs, h⟩ := hK; h ▸ s.isCompact_biUnion fun C hC ↦ (hs C hC).1
+
 theorem IsConvexRing.isClosed [T2Space E] {K : Set E} (hK : IsConvexRing K) : IsClosed K :=
   hK.isCompact.isClosed
+
 theorem IsConvexRing.union {A B : Set E} (hA : IsConvexRing A) (hB : IsConvexRing B) :
     IsConvexRing (A ∪ B) := by
   classical rcases hA with ⟨s, hs, rfl⟩; rcases hB with ⟨t, ht, rfl⟩
   exact ⟨s ∪ t, fun C hC ↦ (Finset.mem_union.mp hC).elim (hs C) (ht C),
     by ext; simp [or_and_right, exists_or]⟩
+
 theorem IsConvexRing.inter [T2Space E] {A B : Set E} (hA : IsConvexRing A) (hB : IsConvexRing B) :
     IsConvexRing (A ∩ B) := by
   classical rcases hA with ⟨s, hs, rfl⟩; rcases hB with ⟨t, ht, rfl⟩
@@ -366,6 +409,7 @@ theorem IsConvexRing.inter [T2Space E] {A B : Set E} (hA : IsConvexRing A) (hB :
   rintro _ hmem; rcases Finset.mem_image.mp hmem with ⟨⟨C, D⟩, hCD, rfl⟩
   rcases Finset.mem_product.mp hCD with ⟨hC, hD⟩
   exact ⟨(hs C hC).1.inter_right (ht D hD).1.isClosed, (hs C hC).2.inter (ht D hD).2⟩
+
 theorem isConvexRing_biUnion {ι : Type*} (s : Finset ι) (F : ι → Set E)
     (hF : ∀ i ∈ s, IsConvexRing (F i)) : IsConvexRing (⋃ i ∈ s, F i) := by
   classical induction s using Finset.induction_on with
@@ -383,18 +427,22 @@ theorem IsConvexRing.vadd {E : Type*} [TopologicalSpace E] [AddCommGroup E]
   refine ⟨s.image (fun C ↦ v +ᵥ C), ?_, by ext x; simp [Set.mem_vadd_set]; aesop⟩
   rintro _ hmem; rcases Finset.mem_image.mp hmem with ⟨C, hC, rfl⟩
   exact ⟨(hs C hC).1.vadd v, (hs C hC).2.translate v⟩
+
 theorem IsConvexRing.image_affineIsometryEquiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Set E} (hK : IsConvexRing K) (e : E ≃ᵃⁱ[ℝ] E) : IsConvexRing (e '' K) := by
   classical rcases hK with ⟨s, hs, rfl⟩
   refine ⟨s.image (fun C ↦ e '' C), ?_, by ext x; simp; aesop⟩
   rintro _ hmem; rcases Finset.mem_image.mp hmem with ⟨C, hC, rfl⟩
   exact ⟨(hs C hC).1.image e.continuous, (hs C hC).2.affine_image e.toAffineMap⟩
+
 theorem IsConvexRing.image_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Set E} (hK : IsConvexRing K) (e : E ≃ₗᵢ[ℝ] E) : IsConvexRing (e '' K) :=
   hK.image_affineIsometryEquiv e.toAffineIsometryEquiv
+
 theorem isConvexRing_closedBall {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [ProperSpace E] (x : E) (r : ℝ) : IsConvexRing (Metric.closedBall x r) :=
   isConvexRing_of_isCompact_convex (isCompact_closedBall x r) (convex_closedBall x r)
+
 theorem isConvexRing_segment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p q : E) :
     IsConvexRing (segment ℝ p q) :=
   isConvexRing_of_isCompact_convex
@@ -410,8 +458,10 @@ private lemma isCompact_convex_eq_Icc {C : Set ℝ} (hc : IsCompact C) (hcv : Co
     (hne : C.Nonempty) : C = Set.Icc (sInf C) (sSup C) :=
   Set.Subset.antisymm (fun _ hx ↦ ⟨csInf_le hc.bddBelow hx, le_csSup hc.bddAbove hx⟩)
     (hcv.ordConnected.out (hc.sInf_mem hne) (hc.sSup_mem hne))
+
 theorem isConvexRing1D_Icc (a b : ℝ) : IsConvexRing1D (Set.Icc a b) :=
   isConvexRing_of_isCompact_convex isCompact_Icc (convex_Icc a b)
+
 theorem not_isConvexRing1D_Ioo_zero_one : ¬IsConvexRing1D (Set.Ioo (0 : ℝ) 1) := fun h ↦ by
   have h0 : (0 : ℝ) ∈ closure (Set.Ioo (0 : ℝ) 1) := by
     rw [closure_Ioo (zero_ne_one' ℝ)]; exact Set.left_mem_Icc.mpr zero_le_one
@@ -419,8 +469,10 @@ theorem not_isConvexRing1D_Ioo_zero_one : ¬IsConvexRing1D (Set.Ioo (0 : ℝ) 1)
 
 /-- 1D Hadwiger Euler characteristic: total left-jump sum of `K.indicator 1`. -/
 noncomputable def eulerChar1D (K : Set ℝ) : ℤ := leftJumpSum (K.indicator (fun _ ↦ (1 : ℤ)))
+
 lemma eulerChar1D_def (K : Set ℝ) :
     eulerChar1D K = leftJumpSum (K.indicator (fun _ ↦ (1 : ℤ))) := rfl
+
 @[simp, grind =] theorem eulerChar1D_empty : eulerChar1D (∅ : Set ℝ) = 0 := by
   simp [eulerChar1D_def]
 
@@ -430,17 +482,21 @@ theorem hasFiniteLeftJumps_indicator_of_isCompact_convex {C : Set ℝ}
   · rw [isCompact_convex_eq_Icc hc hcv hne]
     exact hasFiniteLeftJumps_indicator_Icc (csInf_le_csSup hne hc.bddBelow hc.bddAbove)
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]; simpa using hasFiniteLeftJumps_const 0
+
 theorem eulerChar1D_of_isCompact_convex_nonempty {C : Set ℝ}
     (hc : IsCompact C) (hcv : Convex ℝ C) (hne : C.Nonempty) : eulerChar1D C = 1 := by
   rw [eulerChar1D_def, isCompact_convex_eq_Icc hc hcv hne]
   exact leftJumpSum_indicator_Icc (csInf_le_csSup hne hc.bddBelow hc.bddAbove)
+
 theorem eulerChar1D_of_isCompact_convex {C : Set ℝ} (hc : IsCompact C) (hcv : Convex ℝ C) :
     eulerChar1D C = nonemptyIndicator C := by
   by_cases hne : C.Nonempty
   · rw [eulerChar1D_of_isCompact_convex_nonempty hc hcv hne, nonemptyIndicator_of_nonempty hne]
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, eulerChar1D_empty, nonemptyIndicator_empty]
+
 theorem eulerChar1D_Icc {a b : ℝ} (hab : a ≤ b) : eulerChar1D (Set.Icc a b) = 1 :=
   eulerChar1D_of_isCompact_convex_nonempty isCompact_Icc (convex_Icc a b) (Set.nonempty_Icc.mpr hab)
+
 @[simp, grind =] theorem eulerChar1D_singleton (a : ℝ) : eulerChar1D ({a} : Set ℝ) = 1 :=
   eulerChar1D_of_isCompact_convex_nonempty isCompact_singleton (convex_singleton a)
     (Set.singleton_nonempty a)
@@ -538,8 +594,10 @@ theorem leftJump_indicator_mem_zero_one_of_isClosed {K : Set ℝ} (hK : IsClosed
 theorem eulerChar1D_nonneg_of_isClosed {K : Set ℝ} (hK : IsClosed K) : 0 ≤ eulerChar1D K :=
   finsum_nonneg fun t ↦ by
     rcases leftJump_indicator_mem_zero_one_of_isClosed hK t with h | h <;> linarith
+
 theorem eulerChar1D_nonneg {K : Set ℝ} (hK : IsConvexRing1D K) : 0 ≤ eulerChar1D K :=
   eulerChar1D_nonneg_of_isClosed hK.isClosed
+
 theorem eulerChar1D_union_le {A B : Set ℝ} (hA : IsConvexRing1D A) (hB : IsConvexRing1D B) :
     eulerChar1D (A ∪ B) ≤ eulerChar1D A + eulerChar1D B := by
   linarith [eulerChar1D_union_add_inter hA hB, eulerChar1D_nonneg (hA.inter hB)]
@@ -646,9 +704,13 @@ section PlanarGeometry
 
 /-- Canonical point `(x, y)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def planarPt (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[x, y]
+
 lemma planarPt_def (x y : ℝ) : planarPt x y = !₂[x, y] := rfl
+
 @[simp, grind =] theorem planarPt_apply_zero (x y : ℝ) : planarPt x y 0 = x := rfl
+
 @[simp, grind =] theorem planarPt_apply_one (x y : ℝ) : planarPt x y 1 = y := rfl
+
 @[simp, grind =] theorem planarPt_eta (p : EuclideanSpace ℝ (Fin 2)) :
     planarPt (p 0) (p 1) = p := by ext i; fin_cases i <;> rfl
 
@@ -663,8 +725,10 @@ lemma planarPt_def (x y : ℝ) : planarPt x y = !₂[x, y] := rfl
 /-- Closed axis-aligned rectangle `[a, b] × [c, d]` in `EuclideanSpace ℝ (Fin 2)`. -/
 def closedRect (a b c d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | a ≤ p 0 ∧ p 0 ≤ b ∧ c ≤ p 1 ∧ p 1 ≤ d}
+
 lemma closedRect_def (a b c d : ℝ) :
     closedRect a b c d = {p | a ≤ p 0 ∧ p 0 ≤ b ∧ c ≤ p 1 ∧ p 1 ≤ d} := rfl
+
 @[simp, grind =] theorem mem_closedRect {a b c d : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ closedRect a b c d ↔ a ≤ p 0 ∧ p 0 ≤ b ∧ c ≤ p 1 ∧ p 1 ≤ d := Iff.rfl
 
@@ -688,23 +752,32 @@ theorem isConvexRing2D_closedRect (a b c d : ℝ) : IsConvexRing2D (closedRect a
 /-- Closed unit grid square `[k.1, k.1 + 1] × [k.2, k.2 + 1]`. -/
 def unitSquare (k : ℤ × ℤ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (k.1 : ℝ) ((k.1 : ℝ) + 1) (k.2 : ℝ) ((k.2 : ℝ) + 1)
+
 lemma unitSquare_def (k : ℤ × ℤ) :
     unitSquare k = closedRect (k.1 : ℝ) ((k.1 : ℝ) + 1) (k.2 : ℝ) ((k.2 : ℝ) + 1) := rfl
+
 /-- Closed bottom edge `[k.1, k.1 + 1] × {k.2}` of `unitSquare k`. -/
 def bottomEdge (k : ℤ × ℤ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (k.1 : ℝ) ((k.1 : ℝ) + 1) (k.2 : ℝ) (k.2 : ℝ)
+
 lemma bottomEdge_def (k : ℤ × ℤ) :
     bottomEdge k = closedRect (k.1 : ℝ) ((k.1 : ℝ) + 1) (k.2 : ℝ) (k.2 : ℝ) := rfl
+
 /-- Closed left edge `{k.1} × [k.2, k.2 + 1]` of `unitSquare k`. -/
 def leftEdge (k : ℤ × ℤ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   closedRect (k.1 : ℝ) (k.1 : ℝ) (k.2 : ℝ) ((k.2 : ℝ) + 1)
+
 lemma leftEdge_def (k : ℤ × ℤ) :
     leftEdge k = closedRect (k.1 : ℝ) (k.1 : ℝ) (k.2 : ℝ) ((k.2 : ℝ) + 1) := rfl
+
 /-- L-shaped lower-left boundary `Ĉ_k = bottomEdge k ∪ leftEdge k`. -/
 def lBoundary (k : ℤ × ℤ) : Set (EuclideanSpace ℝ (Fin 2)) := bottomEdge k ∪ leftEdge k
+
 lemma lBoundary_def (k : ℤ × ℤ) : lBoundary k = bottomEdge k ∪ leftEdge k := rfl
+
 /-- Lower-left corner `(k.1, k.2)` of `unitSquare k`. -/
 def gridCorner (k : ℤ × ℤ) : EuclideanSpace ℝ (Fin 2) := planarPt (k.1 : ℝ) (k.2 : ℝ)
+
 lemma gridCorner_def (k : ℤ × ℤ) : gridCorner k = planarPt (k.1 : ℝ) (k.2 : ℝ) := rfl
 
 lemma bottomEdge_inter_leftEdge (k : ℤ × ℤ) : bottomEdge k ∩ leftEdge k = {gridCorner k} := by
@@ -714,12 +787,16 @@ lemma bottomEdge_inter_leftEdge (k : ℤ × ℤ) : bottomEdge k ∩ leftEdge k =
 
 theorem isConvexRing2D_unitSquare (k : ℤ × ℤ) : IsConvexRing2D (unitSquare k) :=
   isConvexRing2D_closedRect _ _ _ _
+
 theorem isConvexRing2D_bottomEdge (k : ℤ × ℤ) : IsConvexRing2D (bottomEdge k) :=
   isConvexRing2D_closedRect _ _ _ _
+
 theorem isConvexRing2D_leftEdge (k : ℤ × ℤ) : IsConvexRing2D (leftEdge k) :=
   isConvexRing2D_closedRect _ _ _ _
+
 theorem isConvexRing2D_lBoundary (k : ℤ × ℤ) : IsConvexRing2D (lBoundary k) :=
   (isConvexRing2D_bottomEdge k).union (isConvexRing2D_leftEdge k)
+
 theorem isConvexRing2D_biUnion_closedBall (ω : Finset (EuclideanSpace ℝ (Fin 2))) (r : ℝ) :
     IsConvexRing2D (⋃ x ∈ ω, Metric.closedBall x r) :=
   isConvexRing_biUnion ω _ fun x _ ↦ isConvexRing_closedBall x r
@@ -742,13 +819,18 @@ section HadwigerEuler
 
 /-- Vertical slice `{y | (t, y) ∈ K}` of a planar set `K` along `x = t`. -/
 def slice2D (K : Set (EuclideanSpace ℝ (Fin 2))) (t : ℝ) : Set ℝ := {y | planarPt t y ∈ K}
+
 lemma slice2D_def (K : Set (EuclideanSpace ℝ (Fin 2))) (t : ℝ) :
     slice2D K t = {y | planarPt t y ∈ K} := rfl
+
 @[simp, grind =] theorem mem_slice2D {K : Set (EuclideanSpace ℝ (Fin 2))} {t y : ℝ} :
     y ∈ slice2D K t ↔ planarPt t y ∈ K := Iff.rfl
+
 @[simp, grind =] theorem slice2D_empty (t : ℝ) : slice2D (∅ : Set _) t = ∅ := rfl
+
 theorem slice2D_biUnion {ι : Type*} (s : Finset ι) (F : ι → Set (EuclideanSpace ℝ (Fin 2)))
     (t : ℝ) : slice2D (⋃ i ∈ s, F i) t = ⋃ i ∈ s, slice2D (F i) t := by ext; simp
+
 theorem slice2D_biInter {ι : Type*} (s : Finset ι) (F : ι → Set (EuclideanSpace ℝ (Fin 2)))
     (t : ℝ) : slice2D (⋂ i ∈ s, F i) t = ⋂ i ∈ s, slice2D (F i) t := by ext; simp
 
@@ -789,6 +871,7 @@ theorem slice2D_vadd (v : EuclideanSpace ℝ (Fin 2)) (K : Set (EuclideanSpace �
 /-- Vertical slice Euler characteristic `t ↦ eulerChar1D (slice2D K t)`. -/
 noncomputable def sliceEuler (K : Set (EuclideanSpace ℝ (Fin 2))) (t : ℝ) : ℤ :=
   eulerChar1D (slice2D K t)
+
 lemma sliceEuler_def (K : Set (EuclideanSpace ℝ (Fin 2))) (t : ℝ) :
     sliceEuler K t = eulerChar1D (slice2D K t) := rfl
 
@@ -845,8 +928,10 @@ theorem hasFiniteLeftJumps_sliceEuler {K : Set (EuclideanSpace ℝ (Fin 2))}
 /-- 2D Hadwiger Euler characteristic via vertical-sweep left-jump sum. -/
 noncomputable def hadwigerEuler (K : Set (EuclideanSpace ℝ (Fin 2))) : ℤ :=
   leftJumpSum (sliceEuler K)
+
 lemma hadwigerEuler_def (K : Set (EuclideanSpace ℝ (Fin 2))) :
     hadwigerEuler K = leftJumpSum (sliceEuler K) := rfl
+
 @[simp, grind =] theorem hadwigerEuler_empty :
     hadwigerEuler (∅ : Set (EuclideanSpace ℝ (Fin 2))) = 0 := by
   rw [hadwigerEuler_def, show sliceEuler ∅ = fun _ ↦ 0 from funext fun t ↦ by
@@ -867,18 +952,22 @@ theorem hadwigerEuler_of_isCompact_convex {C : Set (EuclideanSpace ℝ (Fin 2))}
 theorem hadwigerEuler_of_isCompact_convex_nonempty {C : Set (EuclideanSpace ℝ (Fin 2))}
     (hc : IsCompact C) (hcv : Convex ℝ C) (hne : C.Nonempty) : hadwigerEuler C = 1 := by
   rw [hadwigerEuler_of_isCompact_convex hc hcv, nonemptyIndicator_of_nonempty hne]
+
 @[simp, grind =] theorem hadwigerEuler_singleton (p : EuclideanSpace ℝ (Fin 2)) :
     hadwigerEuler ({p} : Set (EuclideanSpace ℝ (Fin 2))) = 1 :=
   hadwigerEuler_of_isCompact_convex_nonempty isCompact_singleton (convex_singleton p)
     (Set.singleton_nonempty p)
+
 theorem hadwigerEuler_closedBall (x : EuclideanSpace ℝ (Fin 2)) {r : ℝ} (hr : 0 ≤ r) :
     hadwigerEuler (Metric.closedBall x r) = 1 :=
   hadwigerEuler_of_isCompact_convex_nonempty (isCompact_closedBall x r) (convex_closedBall x r)
     (Metric.nonempty_closedBall.mpr hr)
+
 theorem hadwigerEuler_closedRect {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     hadwigerEuler (closedRect a b c d) = 1 :=
   hadwigerEuler_of_isCompact_convex_nonempty (isCompact_closedRect a b c d)
     (convex_closedRect a b c d) ⟨planarPt a c, le_rfl, hab, le_rfl, hcd⟩
+
 theorem hadwigerEuler_unitSquare (k : ℤ × ℤ) : hadwigerEuler (unitSquare k) = 1 :=
   hadwigerEuler_closedRect (by linarith) (by linarith)
 

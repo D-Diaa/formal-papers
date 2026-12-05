@@ -272,12 +272,19 @@ theorem additiveBundle_def (X : C) :
         add_zero_id := add_zero_id X, add_assoc := add_assoc } := rfl
 
 @[simp] theorem additiveBundle_total (X : C) : (additiveBundle X).total = T.obj X := rfl
+
 @[simp] theorem additiveBundle_base (X : C) : (additiveBundle X).base = X := rfl
+
 @[simp] theorem additiveBundle_proj (X : C) : (additiveBundle X).proj = p.app X := rfl
+
 @[simp] theorem additiveBundle_zero (X : C) : (additiveBundle X).zero = zero.app X := rfl
+
 @[simp] theorem additiveBundle_two (X : C) : (additiveBundle X).two = T₂.obj X := rfl
+
 @[simp] theorem additiveBundle_fst (X : C) : (additiveBundle X).fst = π₀.app X := rfl
+
 @[simp] theorem additiveBundle_snd (X : C) : (additiveBundle X).snd = π₁.app X := rfl
+
 @[simp] theorem additiveBundle_add (X : C) : (additiveBundle X).add = add.app X := rfl
 
 /-- The `T`-applied tangent bundle `T(p.app X) : T(T X) ⟶ T X` packaged as an
@@ -342,18 +349,25 @@ theorem appliedAdditiveBundle_def (X : C) :
 
 @[simp] theorem appliedAdditiveBundle_total (X : C) :
     (appliedAdditiveBundle X).total = T.obj (T.obj X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_base (X : C) :
     (appliedAdditiveBundle X).base = T.obj X := rfl
+
 @[simp] theorem appliedAdditiveBundle_proj (X : C) :
     (appliedAdditiveBundle X).proj = T.map (p.app X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_zero (X : C) :
     (appliedAdditiveBundle X).zero = T.map (zero.app X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_two (X : C) :
     (appliedAdditiveBundle X).two = T.obj (T₂.obj X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_fst (X : C) :
     (appliedAdditiveBundle X).fst = T.map (π₀.app X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_snd (X : C) :
     (appliedAdditiveBundle X).snd = T.map (π₁.app X) := rfl
+
 @[simp] theorem appliedAdditiveBundle_add (X : C) :
     (appliedAdditiveBundle X).add = T.map (add.app X) := rfl
 
@@ -367,8 +381,10 @@ def additiveBundleMap {X Y : C} (f : X ⟶ Y) : additiveBundle X ⟶ additiveBun
 
 @[simp] theorem additiveBundleMap_totalHom {X Y : C} (f : X ⟶ Y) :
     (additiveBundleMap f).totalHom = T.map f := by rfl
+
 @[simp] theorem additiveBundleMap_baseHom {X Y : C} (f : X ⟶ Y) :
     (additiveBundleMap f).baseHom = f := by rfl
+
 theorem additiveBundleMap_def {X Y : C} (f : X ⟶ Y) :
     additiveBundleMap f =
       { totalHom := T.map f, baseHom := f, proj_comm := p.naturality f,
@@ -389,8 +405,10 @@ def cBundleHom (X : C) : appliedAdditiveBundle X ⟶ additiveBundle (T.obj X) wh
   add_comm := by dsimp only [appliedAdditiveBundle, additiveBundle]; exact add_c X
 
 @[simp] theorem cBundleHom_totalHom (X : C) : (cBundleHom X).totalHom = c.app X := by rfl
+
 @[simp] theorem cBundleHom_baseHom (X : C) :
     (cBundleHom X).baseHom = 𝟙 (T.obj X) := by rfl
+
 theorem cBundleHom_def (X : C) :
     cBundleHom X =
       { totalHom := c.app X, baseHom := 𝟙 (T.obj X),
@@ -434,8 +452,10 @@ def cBundleHomInv (X : C) : additiveBundle (T.obj X) ⟶ appliedAdditiveBundle X
 
 @[simp] theorem cBundleHomInv_totalHom (X : C) :
     (cBundleHomInv X).totalHom = c.app X := by rfl
+
 @[simp] theorem cBundleHomInv_baseHom (X : C) :
     (cBundleHomInv X).baseHom = 𝟙 (T.obj X) := by rfl
+
 theorem cBundleHomInv_def (X : C) :
     cBundleHomInv X =
       { totalHom := c.app X, baseHom := 𝟙 (T.obj X),
@@ -451,7 +471,9 @@ def cBundleIso (X : C) : appliedAdditiveBundle X ≅ additiveBundle (T.obj X) wh
   inv_hom_id := by apply AdditiveBundle.Hom.ext <;> simp
 
 @[simp] theorem cBundleIso_hom (X : C) : (cBundleIso X).hom = cBundleHom X := by rfl
+
 @[simp] theorem cBundleIso_inv (X : C) : (cBundleIso X).inv = cBundleHomInv X := by rfl
+
 theorem cBundleIso_def (X : C) :
     cBundleIso X =
       { hom := cBundleHom X, inv := cBundleHomInv X,
@@ -473,6 +495,7 @@ theorem ellBundleHom_def (X : C) :
         zero_comm := zero_ℓ X, add_comm := add_ℓ_eq X } := by rfl
 
 @[simp] theorem ellBundleHom_totalHom (X : C) : (ellBundleHom X).totalHom = ℓ.app X := by rfl
+
 @[simp] theorem ellBundleHom_baseHom (X : C) : (ellBundleHom X).baseHom = zero.app X := by rfl
 
 /-- Compatibility condition for the universal lift pullback morphism `μ`. -/

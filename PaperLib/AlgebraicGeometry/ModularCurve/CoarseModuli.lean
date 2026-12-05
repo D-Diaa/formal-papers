@@ -82,6 +82,7 @@ variable (P sB) in
 /-- Setoid of `S`-isomorphism on pairs `(E / S, α)` over `(S, sB : S ⟶ B)`. -/
 def moduliClassSetoid : Setoid (Σ E : EllipticCurveGeom S, P.obj (op ⟨S, sB, E⟩)) :=
   ⟨IsBaseIso P sB, isBaseIso_refl, isBaseIso_symm, isBaseIso_trans⟩
+
 /-- Equivalence relation of `moduliClassSetoid P sB` is `IsBaseIso P sB`. -/
 @[simp] theorem moduliClassSetoid_rel {a b : Σ E : EllipticCurveGeom S, P.obj (op ⟨S, sB, E⟩)} :
     (moduliClassSetoid P sB).r a b ↔ IsBaseIso P sB a b := (Iff.rfl)
@@ -89,6 +90,7 @@ def moduliClassSetoid : Setoid (Σ E : EllipticCurveGeom S, P.obj (op ⟨S, sB, 
 variable (P sB) in
 /-- `S`-isomorphism classes of pairs `(E / S, α)` with `α ∈ P(S, E)` over `(S, sB : S ⟶ B)`. -/
 @[expose] def ModuliClass : Type (u + 1) := Quotient (moduliClassSetoid P sB)
+
 /-- Definitional formula for `ModuliClass P sB` as the quotient by `moduliClassSetoid P sB`. -/
 theorem moduliClass_def (P : ModuliProblem B) (sB : S ⟶ B) :
     ModuliClass P sB = Quotient (moduliClassSetoid P sB) := (rfl)
@@ -96,6 +98,7 @@ theorem moduliClass_def (P : ModuliProblem B) (sB : S ⟶ B) :
 /-- The `S`-isomorphism class of `(E / S, α)` over `(S, sB : S ⟶ B)`. -/
 def ModuliClass.mk (E : EllipticCurveGeom S) (α : P.obj (op ⟨S, sB, E⟩)) : ModuliClass P sB :=
   Quotient.mk (moduliClassSetoid P sB) ⟨E, α⟩
+
 /-- Definitional formula for `ModuliClass.mk E α` as a quotient class. -/
 theorem ModuliClass.mk_def (E : EllipticCurveGeom S) (α : P.obj (op ⟨S, sB, E⟩)) :
     ModuliClass.mk E α = Quotient.mk (moduliClassSetoid P sB) ⟨E, α⟩ := (rfl)
@@ -114,6 +117,7 @@ theorem ModuliClass.ind {motive : ModuliClass P sB → Prop}
 def ModuliClass.map {P' : ModuliProblem B} (φ : P' ⟶ P) : ModuliClass P' sB → ModuliClass P sB :=
   Quotient.map (fun a ↦ ⟨a.1, φ.app (op ⟨S, sB, a.1⟩) a.2⟩) fun _ _ ⟨σ, hσ, hmap⟩ ↦
     ⟨σ, hσ, (NatTrans.naturality_apply φ σ.op _).symm.trans (congrArg (φ.app _) hmap)⟩
+
 /-- Evaluation of `ModuliClass.map φ` on a class `ModuliClass.mk E α`. -/
 @[simp, grind =] theorem ModuliClass.map_mk {P' : ModuliProblem B} (φ : P' ⟶ P)
     (E : EllipticCurveGeom S) (α : P'.obj (op ⟨S, sB, E⟩)) :
@@ -150,13 +154,16 @@ def comp (Φ : P.ClassifyingFamily zB) (g : Z ⟶ Z') (hg : g ≫ zB' = zB) :
   toSchemeHom α := Φ.toSchemeHom α ≫ g
   comp_structureMap α := by rw [Category.assoc, hg, Φ.comp_structureMap]
   naturality f α := by rw [Φ.naturality, Category.assoc]
+
 /-- Definitional formula for `ClassifyingFamily.comp`. -/
 theorem comp_def (Φ : P.ClassifyingFamily zB) (g : Z ⟶ Z') (hg : g ≫ zB' = zB) :
     Φ.comp g hg = ⟨fun α ↦ Φ.toSchemeHom α ≫ g, fun α ↦ by simp [hg], fun f α ↦ by simp⟩ := (rfl)
+
 /-- Underlying scheme morphism of `Φ.comp g hg` at `α`. -/
 @[simp, grind =] theorem comp_toSchemeHom (Φ : P.ClassifyingFamily zB) (g : Z ⟶ Z')
     (hg : g ≫ zB' = zB) {X : EllObj B} (α : P.obj (op X)) :
     (Φ.comp g hg).toSchemeHom α = Φ.toSchemeHom α ≫ g := (rfl)
+
 /-- Postcomposing a classifying family with `𝟙 Z` leaves it unchanged. -/
 @[simp] theorem comp_id (Φ : P.ClassifyingFamily zB) : Φ.comp (𝟙 Z) (Category.id_comp zB) = Φ := by
   ext; exact Category.comp_id _
@@ -174,16 +181,19 @@ def comap (Φ : P.ClassifyingFamily zB) (ψ : P' ⟶ P) : P'.ClassifyingFamily z
   naturality f α :=
     (congrArg Φ.toSchemeHom (NatTrans.naturality_apply ψ f.op α)).trans
       (Φ.naturality f (ψ.app _ α))
+
 /-- Definitional formula for `ClassifyingFamily.comap`. -/
 theorem comap_def (Φ : P.ClassifyingFamily zB) (ψ : P' ⟶ P) :
     Φ.comap ψ = ⟨fun {X} α ↦ Φ.toSchemeHom (ψ.app (op X) α),
       fun α ↦ Φ.comp_structureMap (ψ.app _ α),
       fun f α ↦ (congrArg Φ.toSchemeHom (NatTrans.naturality_apply ψ f.op α)).trans
         (Φ.naturality f (ψ.app _ α))⟩ := (rfl)
+
 /-- Underlying scheme morphism of `Φ.comap ψ` at `α`. -/
 @[simp, grind =] theorem comap_toSchemeHom (Φ : P.ClassifyingFamily zB) (ψ : P' ⟶ P)
     {X : EllObj B} (α : P'.obj (op X)) :
     (Φ.comap ψ).toSchemeHom α = Φ.toSchemeHom (ψ.app (op X) α) := (rfl)
+
 /-- Precomposing a classifying family with `𝟙 P` leaves it unchanged. -/
 @[simp] theorem comap_id (Φ : P.ClassifyingFamily zB) : Φ.comap (𝟙 P) = Φ := by ext; rfl
 
@@ -205,6 +215,7 @@ def structureMapFamily (P : ModuliProblem B) : P.ClassifyingFamily (𝟙 B) wher
   toSchemeHom {X} _ := X.structureMap
   comp_structureMap _ := Category.comp_id _
   naturality f _ := f.base_structureMap.symm
+
 /-- Underlying scheme morphism of `structureMapFamily P` at `α`. -/
 @[simp, grind =] theorem structureMapFamily_toSchemeHom (P : ModuliProblem B)
     {X : EllObj B} (α : P.obj (op X)) :
@@ -218,6 +229,7 @@ def ModuliClass.toHom {P : ModuliProblem B} {Z S : Scheme.{u}} {zB : Z ⟶ B} {s
     (fun a : Σ E : EllipticCurveGeom S, P.obj (op ⟨S, sB, E⟩) ↦
       ⟨Φ.toSchemeHom (X := ⟨S, sB, a.1⟩) a.2, Φ.comp_structureMap (X := ⟨S, sB, a.1⟩) a.2⟩)
     (fun _ _ h ↦ Subtype.ext (Φ.toSchemeHom_eq_of_isBaseIso (moduliClassSetoid_rel.mp h)))
+
 /-- Definitional formula for `ModuliClass.toHom Φ` via `Quotient.lift`. -/
 theorem ModuliClass.toHom_def {P : ModuliProblem B} {Z S : Scheme.{u}} {zB : Z ⟶ B} {sB : S ⟶ B}
     (Φ : P.ClassifyingFamily zB) (c : ModuliClass P sB) :
@@ -227,17 +239,20 @@ theorem ModuliClass.toHom_def {P : ModuliProblem B} {Z S : Scheme.{u}} {zB : Z �
           ⟨Φ.toSchemeHom (X := ⟨S, sB, a.1⟩) a.2, Φ.comp_structureMap (X := ⟨S, sB, a.1⟩) a.2⟩)
         (fun _ _ h ↦ Subtype.ext (Φ.toSchemeHom_eq_of_isBaseIso (moduliClassSetoid_rel.mp h))) c :=
   (rfl)
+
 /-- Evaluation of `ModuliClass.toHom Φ` on `ModuliClass.mk E α`. -/
 @[simp, grind =] theorem ModuliClass.toHom_mk_coe {P : ModuliProblem B} {Z S : Scheme.{u}}
     {zB : Z ⟶ B} {sB : S ⟶ B} (Φ : P.ClassifyingFamily zB) (E : EllipticCurveGeom S)
     (α : P.obj (op ⟨S, sB, E⟩)) :
     ((ModuliClass.mk E α).toHom Φ : S ⟶ Z) = Φ.toSchemeHom α := (rfl)
+
 /-- Compatibility of `ModuliClass.toHom` with postcomposition `Φ.comp g hg`. -/
 @[simp] theorem ModuliClass.toHom_comp_coe {P : ModuliProblem B} {Z Z' S : Scheme.{u}}
     {zB : Z ⟶ B} {zB' : Z' ⟶ B} {sB : S ⟶ B}
     (Φ : P.ClassifyingFamily zB) (g : Z ⟶ Z') (hg : g ≫ zB' = zB) (c : ModuliClass P sB) :
     (c.toHom (Φ.comp g hg) : S ⟶ Z') = (c.toHom Φ : S ⟶ Z) ≫ g := by
   induction c using ModuliClass.ind; simp
+
 /-- Compatibility of `ModuliClass.toHom` with `ModuliClass.map ψ` and `Φ.comap ψ`. -/
 @[simp] theorem ModuliClass.map_toHom_coe {P' P : ModuliProblem B} {Z S : Scheme.{u}}
     {zB : Z ⟶ B} {sB : S ⟶ B} (Φ : P.ClassifyingFamily zB) (ψ : P' ⟶ P) (c : ModuliClass P' sB) :
@@ -256,6 +271,7 @@ def IsCategoricalModuli {M : Scheme.{u}} {mB : M ⟶ B} (π : P.ClassifyingFamil
   ∀ ⦃Z : Scheme.{u}⦄ ⦃zB : Z ⟶ B⦄ (Φ : P.ClassifyingFamily zB),
     ∃! φ : M ⟶ Z, φ ≫ zB = mB ∧
       ∀ {X : EllObj B} (α : P.obj (op X)), π.toSchemeHom α ≫ φ = Φ.toSchemeHom α
+
 /-- Unfolding characterization of `IsCategoricalModuli π`. -/
 @[grind =] theorem isCategoricalModuli_iff {M : Scheme.{u}} {mB : M ⟶ B}
     (π : P.ClassifyingFamily mB) :
@@ -270,13 +286,16 @@ variable {M M' Z : Scheme.{u}} {mB : M ⟶ B} {mB' : M' ⟶ B} {zB : Z ⟶ B}
 
 /-- The unique `B`-morphism `M ⟶ Z` factoring `Φ` through `(M, mB, π)`. -/
 def desc (hπ : IsCategoricalModuli π) (Φ : P.ClassifyingFamily zB) : M ⟶ Z := (hπ Φ).choose
+
 /-- The descended morphism `hπ.desc Φ` commutes with the `B`-structure morphisms. -/
 @[reassoc (attr := simp)] theorem desc_comp_structureMap (hπ : IsCategoricalModuli π)
     (Φ : P.ClassifyingFamily zB) : hπ.desc Φ ≫ zB = mB := (hπ Φ).choose_spec.1.1
+
 /-- The descended morphism `hπ.desc Φ` factors `Φ.toSchemeHom` through `π.toSchemeHom`. -/
 @[reassoc (attr := simp)] theorem toSchemeHom_comp_desc (hπ : IsCategoricalModuli π)
     (Φ : P.ClassifyingFamily zB) {X : EllObj B} (α : P.obj (op X)) :
     π.toSchemeHom α ≫ hπ.desc Φ = Φ.toSchemeHom α := (hπ Φ).choose_spec.1.2 α
+
 /-- Postcomposing `π` with `hπ.desc Φ` recovers `Φ`. -/
 @[simp] theorem comp_desc (hπ : IsCategoricalModuli π) (Φ : P.ClassifyingFamily zB) :
     π.comp (hπ.desc Φ) (hπ.desc_comp_structureMap Φ) = Φ := by
@@ -295,6 +314,7 @@ theorem hom_ext (hπ : IsCategoricalModuli π) {φ ψ : M ⟶ Z}
     φ = ψ :=
   (hπ.desc_unique (π.comp ψ hψB) hφB fun α ↦ h α).trans
     (hπ.desc_unique (π.comp ψ hψB) hψB fun _ ↦ by simp).symm
+
 /-- The unique factoring morphism of `π` through itself is `𝟙 M`. -/
 @[simp] theorem desc_self (hπ : IsCategoricalModuli π) : hπ.desc π = 𝟙 M :=
   (hπ.desc_unique π (Category.id_comp mB) fun _ ↦ Category.comp_id _).symm
@@ -308,9 +328,11 @@ def isoOfIsCategoricalModuli (hπ : IsCategoricalModuli π) (hπ' : IsCategorica
     rw [← Category.assoc, hπ.toSchemeHom_comp_desc, hπ'.toSchemeHom_comp_desc, Category.comp_id]
   inv_hom_id := hπ'.hom_ext (by simp) (Category.id_comp mB') fun α ↦ by
     rw [← Category.assoc, hπ'.toSchemeHom_comp_desc, hπ.toSchemeHom_comp_desc, Category.comp_id]
+
 /-- Forward morphism of `hπ.isoOfIsCategoricalModuli hπ'`. -/
 @[simp] theorem isoOfIsCategoricalModuli_hom (hπ : IsCategoricalModuli π)
     (hπ' : IsCategoricalModuli π') : (hπ.isoOfIsCategoricalModuli hπ').hom = hπ.desc π' := (rfl)
+
 /-- Inverse morphism of `hπ.isoOfIsCategoricalModuli hπ'`. -/
 @[simp] theorem isoOfIsCategoricalModuli_inv (hπ : IsCategoricalModuli π)
     (hπ' : IsCategoricalModuli π') : (hπ.isoOfIsCategoricalModuli hπ').inv = hπ'.desc π := (rfl)
@@ -336,6 +358,7 @@ def IsCoarseModuli {M : Scheme.{u}} {mB : M ⟶ B} (π : P.ClassifyingFamily mB)
   IsCategoricalModuli π ∧
     ∀ (K : Type u) [Field K] [IsAlgClosed K] (xB : Spec (.of K) ⟶ B),
       Function.Bijective (ModuliClass.toHom (sB := xB) π)
+
 /-- Unfolding characterization of `IsCoarseModuli π`. -/
 @[grind =] theorem isCoarseModuli_iff {M : Scheme.{u}} {mB : M ⟶ B}
     (π : P.ClassifyingFamily mB) :
@@ -385,10 +408,12 @@ def representableClassifyingFamily (R_P : P.RepresentableBy U) :
   comp_structureMap α := (R_P.homEquiv.symm α).base_structureMap
   naturality f α :=
     (congrArg EllObj.Hom.base (R_P.comp_homEquiv_symm α f).symm).trans (EllObj.comp_base _ _)
+
 /-- Underlying scheme morphism of `representableClassifyingFamily R_P` at `α`. -/
 @[simp, grind =] theorem representableClassifyingFamily_toSchemeHom (R_P : P.RepresentableBy U)
     {X : EllObj B} (α : P.obj (op X)) :
     (representableClassifyingFamily R_P).toSchemeHom α = (R_P.homEquiv.symm α).base := (rfl)
+
 /-- The Yoneda classifying morphism of `R_P.homEquiv k` is the base morphism `k.base`. -/
 @[reassoc] theorem representableClassifyingFamily_homEquiv (R_P : P.RepresentableBy U)
     {X : EllObj B} (k : X ⟶ U) :
@@ -440,11 +465,13 @@ def moduliClassEquivOfRepresentableBy (R_P : P.RepresentableBy U)
     let ov : Over.mk sB ⟶ (EllObj.forget B).obj U := Over.homMk f.1 f.2
     exact (representableClassifyingFamily_homEquiv R_P (U.baseChangeHom ov)).trans
       (EllObj.baseChangeHom_base U ov)
+
 /-- Forward map of `moduliClassEquivOfRepresentableBy R_P sB` agrees with `ModuliClass.toHom`. -/
 @[simp] theorem moduliClassEquivOfRepresentableBy_apply_coe (R_P : P.RepresentableBy U)
     {S : Scheme.{u}} (sB : S ⟶ B) (c : ModuliClass P sB) :
     (moduliClassEquivOfRepresentableBy R_P sB c : S ⟶ U.base) =
       (c.toHom (representableClassifyingFamily R_P) : S ⟶ U.base) := (rfl)
+
 /-- Inverse map of `moduliClassEquivOfRepresentableBy R_P sB` pulls back `U` along `f`. -/
 @[simp] theorem moduliClassEquivOfRepresentableBy_symm_apply (R_P : P.RepresentableBy U)
     {S : Scheme.{u}} (sB : S ⟶ B) (f : {f : S ⟶ U.base // f ≫ U.structureMap = sB}) :
@@ -495,12 +522,14 @@ def doubleQuotientDesc (hP : P.IsRigid) {Z : Scheme.{u}} {zB : Z ⟶ B}
   (D.isColimitDoubleQuotientCofork R hP).desc
     (Cofork.ofπ (Φ.toSchemeHom ((fst P Q).app (op V) (R.homEquiv (𝟙 V))))
       (universal_classifyingFamily_condition D R Φ))
+
 /-- Composition of `D.doubleQuotientπ R` with `D.doubleQuotientDesc R hP Φ`. -/
 @[reassoc (attr := simp)] theorem doubleQuotientπ_doubleQuotientDesc (hP : P.IsRigid)
     {Z : Scheme.{u}} {zB : Z ⟶ B} (Φ : P.ClassifyingFamily zB) :
     D.doubleQuotientπ R ≫ D.doubleQuotientDesc R hP Φ =
       Φ.toSchemeHom ((fst P Q).app (op V) (R.homEquiv (𝟙 V))) :=
   (D.isColimitDoubleQuotientCofork R hP).fac _ WalkingParallelPair.one
+
 /-- The descended morphism `D.doubleQuotientDesc R hP Φ` is a `B`-morphism. -/
 @[reassoc (attr := simp)] theorem doubleQuotientDesc_comp_structureMap (hP : P.IsRigid)
     {Z : Scheme.{u}} {zB : Z ⟶ B} (Φ : P.ClassifyingFamily zB) :
@@ -518,12 +547,14 @@ def doubleQuotientClassifyingFamily
   toSchemeHom α := D.toDoubleQuotient R hf hl hs α
   comp_structureMap α := D.toDoubleQuotient_doubleQuotientStructureMap R hf hl hs hP α
   naturality f α := D.toDoubleQuotient_map R hf hl hs f α
+
 /-- Underlying scheme morphism of `D.doubleQuotientClassifyingFamily` at `α`. -/
 @[simp, grind =] theorem doubleQuotientClassifyingFamily_toSchemeHom
     (hf : D.HasProperty @Flat) (hl : D.HasProperty @LocallyOfFinitePresentation)
     (hs : D.HasProperty @Surjective) (hP : P.IsRigid) {X : EllObj B} (α : P.obj (op X)) :
     (D.doubleQuotientClassifyingFamily R hf hl hs hP).toSchemeHom α =
       D.toDoubleQuotient R hf hl hs α := (rfl)
+
 /-- Factorization of `Φ.toSchemeHom α` through `D.toDoubleQuotient` and `D.doubleQuotientDesc`. -/
 @[reassoc (attr := simp)] theorem toDoubleQuotient_doubleQuotientDesc
     (hf : D.HasProperty @Flat) (hl : D.HasProperty @LocallyOfFinitePresentation)
@@ -603,12 +634,14 @@ and `D₂.doubleQuotient R₂` for the same rigid moduli problem `P`. -/
 def doubleQuotientIso : D₁.doubleQuotient R₁ ≅ D₂.doubleQuotient R₂ :=
   (D₁.isCategoricalModuli_doubleQuotient R₁ hf₁ hl₁ hs₁ hP).isoOfIsCategoricalModuli
     (D₂.isCategoricalModuli_doubleQuotient R₂ hf₂ hl₂ hs₂ hP)
+
 /-- The canonical isomorphism `doubleQuotientIso` commutes with the `B`-structure morphisms. -/
 @[reassoc (attr := simp)] theorem doubleQuotientIso_hom_structureMap :
     (doubleQuotientIso D₁ D₂ R₁ R₂ hf₁ hl₁ hs₁ hf₂ hl₂ hs₂ hP).hom ≫
       D₂.doubleQuotientStructureMap R₂ hP = D₁.doubleQuotientStructureMap R₁ hP :=
   (D₁.isCategoricalModuli_doubleQuotient R₁ hf₁ hl₁ hs₁ hP).desc_comp_structureMap
     (D₂.doubleQuotientClassifyingFamily R₂ hf₂ hl₂ hs₂ hP)
+
 /-- The canonical isomorphism `doubleQuotientIso` commutes with `toDoubleQuotient`. -/
 @[reassoc (attr := simp)] theorem toDoubleQuotient_doubleQuotientIso_hom
     {X : EllObj B} (α : P.obj (op X)) :
@@ -644,6 +677,7 @@ def representableIsoDoubleQuotient
     (hs : D.HasProperty @Surjective) : U.base ≅ D.doubleQuotient R :=
   (isCategoricalModuli_representable R_P).isoOfIsCategoricalModuli
     (D.isCategoricalModuli_doubleQuotient R hf hl hs (isRigid_of_representableBy R_P))
+
 /-- `representableIsoDoubleQuotient` commutes with the `B`-structure morphisms. -/
 @[reassoc (attr := simp)] theorem representableIsoDoubleQuotient_hom_structureMap
     (hf : D.HasProperty @Flat) (hl : D.HasProperty @LocallyOfFinitePresentation)
@@ -653,6 +687,7 @@ def representableIsoDoubleQuotient
   rw [representableIsoDoubleQuotient, IsCategoricalModuli.isoOfIsCategoricalModuli_hom]
   exact (isCategoricalModuli_representable R_P).desc_comp_structureMap
     (D.doubleQuotientClassifyingFamily R hf hl hs (isRigid_of_representableBy R_P))
+
 /-- `representableIsoDoubleQuotient` intertwines the Yoneda base map and `toDoubleQuotient`. -/
 @[reassoc (attr := simp)] theorem representableIsoDoubleQuotient_comp_toDoubleQuotient
     (hf : D.HasProperty @Flat) (hl : D.HasProperty @LocallyOfFinitePresentation)
@@ -836,6 +871,7 @@ def coarseYClassifyingFamily (hN3 : 3 ≤ N) (hN : ∀ b : B, (N : B.residueFiel
     (gammaTensorGammaOneNaiveRepresentableBy B N M hM4)
     (hasProperty_flat_gammaOneNaiveRelRepData hM) (hasProperty_lfp_gammaOneNaiveRelRepData hM)
     (hasProperty_surjective_gammaOneNaiveRelRepData hM) (isRigid_gamma B N hN hN3)
+
 /-- Underlying scheme morphism of `coarseYClassifyingFamily` at `α`. -/
 @[simp, grind =] theorem coarseYClassifyingFamily_toSchemeHom (hN3 : 3 ≤ N)
     (hN : ∀ b : B, (N : B.residueField b) ≠ 0) (hM4 : 4 ≤ M)
@@ -878,6 +914,7 @@ schemes constructed via any two auxiliary rigidifier levels `M₁, M₂ ≥ 4` i
 def coarseYIso : coarseY B N M₁ hM₁4 ≅ coarseY B N M₂ hM₂4 :=
   (isCategoricalModuli_coarseY B N M₁ hN3 hN hM₁4 hM₁).isoOfIsCategoricalModuli
     (isCategoricalModuli_coarseY B N M₂ hN3 hN hM₂4 hM₂)
+
 /-- The canonical isomorphism `coarseYIso` commutes with the `B`-structure morphisms. -/
 @[reassoc (attr := simp)] theorem coarseYIso_hom_structureMap :
     (coarseYIso B N hN3 hN hM₁4 hM₁ hM₂4 hM₂).hom ≫
@@ -885,6 +922,7 @@ def coarseYIso : coarseY B N M₁ hM₁4 ≅ coarseY B N M₂ hM₂4 :=
   rw [coarseYIso, IsCategoricalModuli.isoOfIsCategoricalModuli_hom]
   exact (isCategoricalModuli_coarseY B N M₁ hN3 hN hM₁4 hM₁).desc_comp_structureMap
     (coarseYClassifyingFamily B N M₂ hN3 hN hM₂4 hM₂)
+
 /-- The canonical `B`-isomorphism `coarseYIso` commutes with the classifying morphisms of
 `[Γ(N)]`-level structures. -/
 @[reassoc] theorem coarseYClassifyingFamily_comp_coarseYIso_hom
@@ -895,6 +933,7 @@ def coarseYIso : coarseY B N M₁ hM₁4 ≅ coarseY B N M₂ hM₂4 :=
   rw [coarseYIso, IsCategoricalModuli.isoOfIsCategoricalModuli_hom]
   exact (isCategoricalModuli_coarseY B N M₁ hN3 hN hM₁4 hM₁).toSchemeHom_comp_desc
     (coarseYClassifyingFamily B N M₂ hN3 hN hM₂4 hM₂) α
+
 /-- The canonical isomorphism `coarseYIso` intertwines the two `toDoubleQuotient` maps. -/
 @[reassoc (attr := simp)] theorem toDoubleQuotient_coarseYIso_hom
     {X : EllObj B} (α : (gamma B N).obj (op X)) :
@@ -955,17 +994,22 @@ def negEnd {B : Scheme.{u}} (X : EllObj B) : X ⟶ X where
   total := X.curve.neg
   isPullback := IsPullback.of_horiz_isIso ⟨by simp⟩
   zero_total := by simp
+
 /-- The base morphism of the negation endomorphism `negEnd X` is `𝟙 X.base`. -/
 @[simp] theorem negEnd_base {B : Scheme.{u}} (X : EllObj B) : (negEnd X).base = 𝟙 X.base := (rfl)
+
 /-- The total-space morphism of the negation endomorphism `negEnd X` is `X.curve.neg`. -/
 @[simp] theorem negEnd_total {B : Scheme.{u}} (X : EllObj B) : (negEnd X).total = X.curve.neg :=
   (rfl)
 
 private def ratWeierstrassCurve : WeierstrassCurve ℚ := ⟨0, 0, 0, -1, 1⟩
+
 private instance instIsEllipticRatWeierstrassCurve : ratWeierstrassCurve.IsElliptic := by
   rw [isElliptic_iff]; norm_num [ratWeierstrassCurve, Δ, b₂, b₄, b₆, b₈]
+
 private def ratEllCurve : EllObj (Spec (.of ℚ)) :=
   ⟨Spec (.of ℚ), 𝟙 _, ratWeierstrassCurve.toEllipticCurveGeom⟩
+
 private lemma negEnd_ratEllCurve_ne_id : negEnd ratEllCurve ≠ 𝟙 ratEllCurve := fun h ↦ by
   have heq : ratWeierstrassCurve.toAffine.Equation 0 1 := by
     rw [WeierstrassCurve.Affine.equation_iff]; norm_num [ratWeierstrassCurve]

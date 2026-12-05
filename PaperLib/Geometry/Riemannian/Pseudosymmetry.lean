@@ -86,44 +86,57 @@ def wedgeEndo (g : BilinForm R V) (x y : V) : V →ₗ[R] V := (g y).smulRight x
 /-- Unfolding identity for `wedgeEndo`. -/
 theorem wedgeEndo_def (g : BilinForm R V) (x y : V) :
     g.wedgeEndo x y = (g y).smulRight x - (g x).smulRight y := (rfl)
+
 @[simp, grind =] theorem wedgeEndo_apply (g : BilinForm R V) (x y z : V) :
     g.wedgeEndo x y z = g y z • x - g x z • y := (rfl)
+
 /-- Swapping the two arguments negates the wedge endomorphism: `y ∧_g x = -(x ∧_g y)`. -/
 theorem wedgeEndo_swap (g : BilinForm R V) (x y : V) : g.wedgeEndo y x = -g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, LinearMap.neg_apply, neg_sub]
+
 @[simp, grind =] theorem wedgeEndo_self (g : BilinForm R V) (x : V) : g.wedgeEndo x x = 0 := by
   ext z; simp only [wedgeEndo_apply, LinearMap.zero_apply, sub_self]
+
 @[simp, grind =] theorem wedgeEndo_zero_left (g : BilinForm R V) (y : V) : g.wedgeEndo 0 y = 0 := by
   ext z; simp only [wedgeEndo_apply, map_zero, LinearMap.zero_apply, smul_zero, zero_smul, sub_self]
+
 @[simp, grind =] theorem wedgeEndo_zero_right (g : BilinForm R V) (x : V) :
     g.wedgeEndo x 0 = 0 := by
   ext z; simp only [wedgeEndo_apply, map_zero, LinearMap.zero_apply, zero_smul, smul_zero, sub_self]
+
 /-- Left additivity of `wedgeEndo`. -/
 theorem wedgeEndo_add_left (g : BilinForm R V) (x₁ x₂ y : V) :
     g.wedgeEndo (x₁ + x₂) y = g.wedgeEndo x₁ y + g.wedgeEndo x₂ y := by
   ext z; simp only [wedgeEndo_apply, map_add, LinearMap.add_apply, smul_add, add_smul]; abel
+
 /-- Right additivity of `wedgeEndo`. -/
 theorem wedgeEndo_add_right (g : BilinForm R V) (x y₁ y₂ : V) :
     g.wedgeEndo x (y₁ + y₂) = g.wedgeEndo x y₁ + g.wedgeEndo x y₂ := by
   ext z; simp only [wedgeEndo_apply, map_add, LinearMap.add_apply, add_smul, smul_add]; abel
+
 @[simp, grind =] theorem wedgeEndo_smul_left (g : BilinForm R V) (c : R) (x y : V) :
     g.wedgeEndo (c • x) y = c • g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_sub,
     smul_smul, mul_comm]
+
 @[simp, grind =] theorem wedgeEndo_smul_right (g : BilinForm R V) (c : R) (x y : V) :
     g.wedgeEndo x (c • y) = c • g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_sub,
     smul_smul, mul_comm]
+
 @[simp, grind =] theorem wedgeEndo_neg_left (g : BilinForm R V) (x y : V) :
     g.wedgeEndo (-x) y = -g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, map_neg, LinearMap.neg_apply, smul_neg, neg_smul, neg_sub]
   abel
+
 @[simp, grind =] theorem wedgeEndo_neg_right (g : BilinForm R V) (x y : V) :
     g.wedgeEndo x (-y) = -g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, map_neg, LinearMap.neg_apply, neg_smul, smul_neg, neg_sub]
   abel
+
 @[simp, grind =] theorem wedgeEndo_zero_form (x y : V) : (0 : BilinForm R V).wedgeEndo x y = 0 := by
   ext z; simp only [wedgeEndo_apply, LinearMap.zero_apply, zero_smul, sub_self]
+
 @[simp, grind =] theorem wedgeEndo_smul_form (c : R) (g : BilinForm R V) (x y : V) :
     (c • g).wedgeEndo x y = c • g.wedgeEndo x y := by
   ext z; simp only [wedgeEndo_apply, LinearMap.smul_apply, smul_eq_mul, smul_sub, mul_smul]
@@ -135,8 +148,10 @@ def wedgeEndoBilin (g : BilinForm R V) : V →ₗ[R] V →ₗ[R] V →ₗ[R] V :
 
 @[simp, grind =] theorem wedgeEndoBilin_apply (g : BilinForm R V) (x y : V) :
     g.wedgeEndoBilin x y = g.wedgeEndo x y := (rfl)
+
 @[simp, grind =] theorem wedgeEndoBilin_zero : (0 : BilinForm R V).wedgeEndoBilin = 0 := by
   ext x y z; simp
+
 @[simp, grind =] theorem wedgeEndoBilin_smul (c : R) (g : BilinForm R V) :
     (c • g).wedgeEndoBilin = c • g.wedgeEndoBilin := by ext x y z; simp
 
@@ -170,31 +185,42 @@ def endoDeriv02 (A : V →ₗ[R] V) (S : BilinForm R V) : BilinForm R V :=
 /-- Unfolding identity for `endoDeriv02`. -/
 theorem endoDeriv02_def (A : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 A S = -(S ∘ₗ A) - (S.flip ∘ₗ A).flip := (rfl)
+
 @[simp, grind =] theorem endoDeriv02_apply (A : V →ₗ[R] V) (S : BilinForm R V) (u v : V) :
     endoDeriv02 A S u v = -S (A u) v - S u (A v) := (rfl)
+
 @[simp, grind =] theorem endoDeriv02_zero_left (S : BilinForm R V) :
     endoDeriv02 (0 : V →ₗ[R] V) S = 0 := by ext u v; simp
+
 @[simp, grind =] theorem endoDeriv02_zero_right (A : V →ₗ[R] V) :
     endoDeriv02 A (0 : BilinForm R V) = 0 := by ext u v; simp
+
 @[simp, grind =] theorem endoDeriv02_neg (A : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 (-A) S = -endoDeriv02 A S := by ext u v; simp; abel
+
 @[simp, grind =] theorem endoDeriv02_neg_right (A : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 A (-S) = -endoDeriv02 A S := by ext u v; simp; abel
+
 /-- Left additivity of `endoDeriv02`. -/
 theorem endoDeriv02_add_left (A₁ A₂ : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 (A₁ + A₂) S = endoDeriv02 A₁ S + endoDeriv02 A₂ S := by ext u v; simp; abel
+
 /-- Right additivity of `endoDeriv02`. -/
 theorem endoDeriv02_add_right (A : V →ₗ[R] V) (S₁ S₂ : BilinForm R V) :
     endoDeriv02 A (S₁ + S₂) = endoDeriv02 A S₁ + endoDeriv02 A S₂ := by ext u v; simp; abel
+
 /-- Left subtraction law for `endoDeriv02`. -/
 theorem endoDeriv02_sub_left (A₁ A₂ : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 (A₁ - A₂) S = endoDeriv02 A₁ S - endoDeriv02 A₂ S := by ext u v; simp; abel
+
 /-- Right subtraction law for `endoDeriv02`. -/
 theorem endoDeriv02_sub_right (A : V →ₗ[R] V) (S₁ S₂ : BilinForm R V) :
     endoDeriv02 A (S₁ - S₂) = endoDeriv02 A S₁ - endoDeriv02 A S₂ := by ext u v; simp; abel
+
 @[simp, grind =] theorem endoDeriv02_smul_left (c : R) (A : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 (c • A) S = c • endoDeriv02 A S := by
   ext u v; simp only [endoDeriv02_apply, LinearMap.smul_apply, map_smul, smul_eq_mul]; ring
+
 @[simp, grind =] theorem endoDeriv02_smul_right (c : R) (A : V →ₗ[R] V) (S : BilinForm R V) :
     endoDeriv02 A (c • S) = c • endoDeriv02 A S := by
   ext u v; simp only [endoDeriv02_apply, LinearMap.smul_apply, smul_eq_mul]; ring
@@ -227,32 +253,43 @@ def endoDeriv13 (A : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) 
 theorem endoDeriv13_def (A : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 A T = T.compr₂ (LinearMap.llcomp R V V V A) - T ∘ₗ A - (T.flip ∘ₗ A).flip -
       T.compr₂ ((LinearMap.llcomp R V V V).flip A) := (rfl)
+
 @[simp, grind =] theorem endoDeriv13_apply (A : V →ₗ[R] V)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (u v w : V) :
     endoDeriv13 A T u v w = A (T u v w) - T (A u) v w - T u (A v) w - T u v (A w) := (rfl)
+
 @[simp, grind =] theorem endoDeriv13_zero_left (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 (0 : V →ₗ[R] V) T = 0 := by ext u v w; simp
+
 @[simp, grind =] theorem endoDeriv13_zero_right (A : V →ₗ[R] V) :
     endoDeriv13 A (0 : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) = 0 := by ext u v w; simp
+
 @[simp, grind =] theorem endoDeriv13_neg (A : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 (-A) T = -endoDeriv13 A T := by ext u v w; simp; abel
+
 @[simp, grind =] theorem endoDeriv13_neg_right (A : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 A (-T) = -endoDeriv13 A T := by ext u v w; simp; abel
+
 /-- Left additivity of `endoDeriv13`. -/
 theorem endoDeriv13_add_left (A₁ A₂ : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 (A₁ + A₂) T = endoDeriv13 A₁ T + endoDeriv13 A₂ T := by ext u v w; simp; abel
+
 /-- Right additivity of `endoDeriv13`. -/
 theorem endoDeriv13_add_right (A : V →ₗ[R] V) (T₁ T₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 A (T₁ + T₂) = endoDeriv13 A T₁ + endoDeriv13 A T₂ := by ext u v w; simp; abel
+
 /-- Left subtraction law for `endoDeriv13`. -/
 theorem endoDeriv13_sub_left (A₁ A₂ : V →ₗ[R] V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 (A₁ - A₂) T = endoDeriv13 A₁ T - endoDeriv13 A₂ T := by ext u v w; simp; abel
+
 /-- Right subtraction law for `endoDeriv13`. -/
 theorem endoDeriv13_sub_right (A : V →ₗ[R] V) (T₁ T₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) :
     endoDeriv13 A (T₁ - T₂) = endoDeriv13 A T₁ - endoDeriv13 A T₂ := by ext u v w; simp; abel
+
 @[simp, grind =] theorem endoDeriv13_smul_left (c : R) (A : V →ₗ[R] V)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) : endoDeriv13 (c • A) T = c • endoDeriv13 A T := by
   ext u v w; simp only [endoDeriv13_apply, LinearMap.smul_apply, map_smul, smul_sub]
+
 @[simp, grind =] theorem endoDeriv13_smul_right (c : R) (A : V →ₗ[R] V)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) : endoDeriv13 A (c • T) = c • endoDeriv13 A T := by
   ext u v w; simp only [endoDeriv13_apply, LinearMap.smul_apply, map_smul, smul_sub]
@@ -299,24 +336,30 @@ def tachibana02 (g S : BilinForm R V) (x y : V) : BilinForm R V :=
 /-- Unfolding identity for `tachibana02`. -/
 theorem tachibana02_def (g S : BilinForm R V) (x y : V) :
     g.tachibana02 S x y = LinearMap.endoDeriv02 (g.wedgeEndo x y) S := (rfl)
+
 @[simp, grind =] theorem tachibana02_apply (g S : BilinForm R V) (x y u v : V) :
     g.tachibana02 S x y u v =
       g x u * S y v - g y u * S x v + (g x v * S u y - g y v * S u x) := by
   simp only [tachibana02_def, LinearMap.endoDeriv02_apply, wedgeEndo_apply, map_sub, map_smul,
     LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]; ring
+
 @[simp, grind =] theorem tachibana02_self (g S : BilinForm R V) (x : V) :
     g.tachibana02 S x x = 0 := by
   rw [tachibana02_def, wedgeEndo_self, LinearMap.endoDeriv02_zero_left]
+
 /-- Skew-symmetry of `tachibana02` in `x` and `y`. -/
 theorem tachibana02_swap (g S : BilinForm R V) (x y : V) :
     g.tachibana02 S y x = -g.tachibana02 S x y := by
   rw [tachibana02_def, wedgeEndo_swap, LinearMap.endoDeriv02_neg, ← tachibana02_def]
+
 @[simp, grind =] theorem tachibana02_zero_right (g : BilinForm R V) (x y : V) :
     g.tachibana02 0 x y = 0 := by rw [tachibana02_def, LinearMap.endoDeriv02_zero_right]
+
 /-- Linearity of `tachibana02` in the bilinear form `S`. -/
 theorem tachibana02_add_right (g S₁ S₂ : BilinForm R V) (x y : V) :
     g.tachibana02 (S₁ + S₂) x y = g.tachibana02 S₁ x y + g.tachibana02 S₂ x y := by
   rw [tachibana02_def, LinearMap.endoDeriv02_add_right, ← tachibana02_def, ← tachibana02_def]
+
 @[simp, grind =] theorem tachibana02_smul_right (g : BilinForm R V) (c : R) (S : BilinForm R V)
     (x y : V) : g.tachibana02 (c • S) x y = c • g.tachibana02 S x y := by
   rw [tachibana02_def, LinearMap.endoDeriv02_smul_right, ← tachibana02_def]
@@ -335,6 +378,7 @@ def tachibana13 (g : BilinForm R V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) 
 /-- Unfolding identity for `tachibana13`. -/
 theorem tachibana13_def (g : BilinForm R V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x y : V) :
     g.tachibana13 T x y = LinearMap.endoDeriv13 (g.wedgeEndo x y) T := (rfl)
+
 @[simp, grind =] theorem tachibana13_apply (g : BilinForm R V)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x y u v w : V) :
     g.tachibana13 T x y u v w =
@@ -342,19 +386,24 @@ theorem tachibana13_def (g : BilinForm R V) (T : V →ₗ[R] V →ₗ[R] V →�
         (g y v • T u x w - g x v • T u y w) - (g y w • T u v x - g x w • T u v y) := by
   simp only [tachibana13_def, LinearMap.endoDeriv13_apply, wedgeEndo_apply, map_sub, map_smul,
     LinearMap.sub_apply, LinearMap.smul_apply]
+
 @[simp, grind =] theorem tachibana13_self (g : BilinForm R V)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x : V) : g.tachibana13 T x x = 0 := by
   rw [tachibana13_def, wedgeEndo_self, LinearMap.endoDeriv13_zero_left]
+
 /-- Skew-symmetry of `tachibana13` in `x` and `y`. -/
 theorem tachibana13_swap (g : BilinForm R V) (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x y : V) :
     g.tachibana13 T y x = -g.tachibana13 T x y := by
   rw [tachibana13_def, wedgeEndo_swap, LinearMap.endoDeriv13_neg, ← tachibana13_def]
+
 @[simp, grind =] theorem tachibana13_zero_right (g : BilinForm R V) (x y : V) :
     g.tachibana13 0 x y = 0 := by rw [tachibana13_def, LinearMap.endoDeriv13_zero_right]
+
 /-- Linearity of `tachibana13` in the `(1, 3)` tensor `T`. -/
 theorem tachibana13_add_right (g : BilinForm R V) (T₁ T₂ : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x y : V) :
     g.tachibana13 (T₁ + T₂) x y = g.tachibana13 T₁ x y + g.tachibana13 T₂ x y := by
   rw [tachibana13_def, LinearMap.endoDeriv13_add_right, ← tachibana13_def, ← tachibana13_def]
+
 @[simp, grind =] theorem tachibana13_smul_right (g : BilinForm R V) (c : R)
     (T : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (x y : V) :
     g.tachibana13 (c • T) x y = c • g.tachibana13 T x y := by
@@ -383,6 +432,7 @@ def scaledProjectiveCurvature (n : R) (Rm : V →ₗ[R] V →ₗ[R] V →ₗ[R] 
 /-- Unfolding identity for `scaledProjectiveCurvature`. -/
 theorem scaledProjectiveCurvature_def (n : R) (Rm : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (S : BilinForm R V) :
     scaledProjectiveCurvature n Rm S = (n - 1) • Rm - S.wedgeEndoBilin := (rfl)
+
 @[simp, grind =] theorem scaledProjectiveCurvature_apply (n : R)
     (Rm : V →ₗ[R] V →ₗ[R] V →ₗ[R] V) (S : BilinForm R V) (u v w : V) :
     scaledProjectiveCurvature n Rm S u v w = (n - 1) • Rm u v w - (S v w • u - S u w • v) := (rfl)
@@ -438,6 +488,7 @@ def projectiveCurvature (n : K) (Rm : V →ₗ[K] V →ₗ[K] V →ₗ[K] V) (S 
 /-- Unfolding identity for `projectiveCurvature`. -/
 theorem projectiveCurvature_def (n : K) (Rm : V →ₗ[K] V →ₗ[K] V →ₗ[K] V) (S : BilinForm K V) :
     projectiveCurvature n Rm S = Rm - (n - 1)⁻¹ • S.wedgeEndoBilin := (rfl)
+
 @[simp, grind =] theorem projectiveCurvature_apply (n : K) (Rm : V →ₗ[K] V →ₗ[K] V →ₗ[K] V)
     (S : BilinForm K V) (u v w : V) :
     projectiveCurvature n Rm S u v w = Rm u v w - (n - 1)⁻¹ • (S v w • u - S u w • v) := (rfl)
@@ -655,11 +706,13 @@ theorem projectiveCurvature_eq_zero_of_finrank_le_one (hdim : Module.finrank ℝ
 
 /-- A smooth connection on the tangent bundle is **projectively flat at `x`** if `P_x = 0`. -/
 def IsProjectivelyFlatAt (x : M) : Prop := cov.projectiveCurvature x = 0
+
 theorem isProjectivelyFlatAt_iff (x : M) :
     cov.IsProjectivelyFlatAt x ↔ cov.projectiveCurvature x = 0 := Iff.rfl
 
 /-- A smooth connection on the tangent bundle is **projectively flat** if `P_x = 0` everywhere. -/
 def IsProjectivelyFlat : Prop := ∀ x : M, cov.IsProjectivelyFlatAt x
+
 theorem isProjectivelyFlat_iff :
     cov.IsProjectivelyFlat ↔ ∀ x : M, cov.projectiveCurvature x = 0 := Iff.rfl
 
@@ -1054,8 +1107,10 @@ private def weylCoeff : Fin 4 → Fin 4 → ℝ
   | _, _ => 0
 
 private def e4 (i : Fin 4) : E4 := EuclideanSpace.single i (1 : ℝ)
+
 private theorem inner_e4 (i : Fin 4) (x : E4) : ⟪e4 i, x⟫ = x i := by
   simp [e4, EuclideanSpace.inner_single_left]
+
 private theorem e4_apply (i k : Fin 4) : e4 i k = if k = i then 1 else 0 := by
   simp [e4, PiLp.single_apply]
 

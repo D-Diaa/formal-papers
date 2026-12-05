@@ -158,17 +158,23 @@ section PreorderSet
 variable {E : Type*} [Preorder E]
 /-- A subset `S : Set E` of a preordered type is *order bounded* if `S ⊆ Set.Icc a b`. -/
 def IsOrderBoundedSet (S : Set E) : Prop := ∃ a b : E, S ⊆ Set.Icc a b
+
 lemma isOrderBoundedSet_def (S : Set E) : IsOrderBoundedSet S = (∃ a b : E, S ⊆ Set.Icc a b) := rfl
+
 @[simp, grind =] lemma isOrderBoundedSet_iff {S : Set E} :
     IsOrderBoundedSet S ↔ ∃ a b : E, S ⊆ Set.Icc a b := Iff.rfl
+
 /-- Every order interval `Set.Icc a b` is order bounded. -/
 theorem isOrderBoundedSet_Icc (a b : E) : IsOrderBoundedSet (Set.Icc a b) := ⟨a, b, Set.Subset.rfl⟩
+
 /-- The empty set is order bounded in any nonempty preordered type. -/
 theorem isOrderBoundedSet_empty [Nonempty E] : IsOrderBoundedSet (∅ : Set E) :=
   let ⟨a⟩ := ‹Nonempty E›; ⟨a, a, Set.empty_subset _⟩
+
 /-- Every singleton is order bounded. -/
 theorem isOrderBoundedSet_singleton (x : E) : IsOrderBoundedSet ({x} : Set E) :=
   ⟨x, x, Set.singleton_subset_iff.mpr ⟨le_rfl, le_rfl⟩⟩
+
 /-- Order boundedness of sets is hereditary under inclusion. -/
 theorem IsOrderBoundedSet.subset {S T : Set E} (hT : IsOrderBoundedSet T) (hST : S ⊆ T) :
     IsOrderBoundedSet S := let ⟨a, b, hab⟩ := hT; ⟨a, b, hST.trans hab⟩
@@ -181,6 +187,7 @@ theorem isOrderBoundedSet_iff_bddBelow_and_bddAbove {S : Set E} :
     IsOrderBoundedSet S ↔ BddBelow S ∧ BddAbove S :=
   ⟨fun ⟨a, b, h⟩ ↦ ⟨⟨a, fun _ hx ↦ (h hx).1⟩, ⟨b, fun _ hx ↦ (h hx).2⟩⟩,
     fun ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ↦ ⟨a, b, fun _ hx ↦ ⟨ha hx, hb hx⟩⟩⟩
+
 /-- Binary unions of order-bounded sets in a lattice are order bounded. -/
 theorem IsOrderBoundedSet.union {S T : Set E} (hS : IsOrderBoundedSet S)
     (hT : IsOrderBoundedSet T) : IsOrderBoundedSet (S ∪ T) :=
@@ -188,6 +195,7 @@ theorem IsOrderBoundedSet.union {S T : Set E} (hS : IsOrderBoundedSet S)
   ⟨a₁ ⊓ a₂, b₁ ⊔ b₂, fun _ hx ↦ hx.elim
     (fun hx ↦ ⟨inf_le_of_left_le (h₁ hx).1, le_sup_of_le_left (h₁ hx).2⟩)
     (fun hx ↦ ⟨inf_le_of_right_le (h₂ hx).1, le_sup_of_le_right (h₂ hx).2⟩)⟩
+
 /-- Finite indexed unions of order-bounded sets in a nonempty lattice are order bounded. -/
 theorem IsOrderBoundedSet.biUnion_finset {ι : Type*} [Nonempty E] (s : Finset ι) {f : ι → Set E}
     (hf : ∀ i ∈ s, IsOrderBoundedSet (f i)) : IsOrderBoundedSet (⋃ i ∈ s, f i) := by
@@ -210,6 +218,7 @@ theorem isOrderBoundedSet_iff_exists_abs_le {S : Set E} :
       (neg_le_neg (hab hx).1).trans ((le_abs_self (-a)).trans ((abs_neg a).le.trans le_sup_left))⟩⟩,
    fun ⟨u, _, hu⟩ ↦ ⟨-u, u, fun x hx ↦
     ⟨neg_le.mp (abs_le'.mp (hu x hx)).2, (abs_le'.mp (hu x hx)).1⟩⟩⟩
+
 /-- Pointwise modulus domination transfers order boundedness along an image. -/
 theorem IsOrderBoundedSet.image_of_abs_le {S : Set α} {f g : α → E}
     (hg : IsOrderBoundedSet (g '' S)) (hle : ∀ x ∈ S, |f x| ≤ |g x|) :
@@ -217,6 +226,7 @@ theorem IsOrderBoundedSet.image_of_abs_le {S : Set α} {f g : α → E}
   let ⟨u, hu0, hu⟩ := isOrderBoundedSet_iff_exists_abs_le.mp hg
   isOrderBoundedSet_iff_exists_abs_le.mpr
     ⟨u, hu0, by rintro _ ⟨x, hx, rfl⟩; exact (hle x hx).trans (hu (g x) ⟨x, hx, rfl⟩)⟩
+
 /-- Pointwise sum of maps with order-bounded images on `S` has an order-bounded image on `S`. -/
 theorem IsOrderBoundedSet.add {S : Set α} {f g : α → E}
     (hf : IsOrderBoundedSet (f '' S)) (hg : IsOrderBoundedSet (g '' S)) :
@@ -226,21 +236,25 @@ theorem IsOrderBoundedSet.add {S : Set α} {f g : α → E}
   isOrderBoundedSet_iff_exists_abs_le.mpr ⟨u + v, add_nonneg hu0 hv0, by
     rintro _ ⟨x, hx, rfl⟩
     exact (abs_add_le (f x) (g x)).trans (add_le_add (hu _ ⟨x, hx, rfl⟩) (hv _ ⟨x, hx, rfl⟩))⟩
+
 /-- Negating a map preserves order boundedness of its image on `S`. -/
 theorem IsOrderBoundedSet.neg {S : Set α} {f : α → E} (hf : IsOrderBoundedSet (f '' S)) :
     IsOrderBoundedSet ((fun x ↦ -f x) '' S) := hf.image_of_abs_le fun x _ ↦ (abs_neg (f x)).le
+
 /-- `ℕ`-scaling preserves order boundedness of images on `S`. -/
 theorem IsOrderBoundedSet.nsmul {S : Set α} {f : α → E} (n : ℕ) (hf : IsOrderBoundedSet (f '' S)) :
     IsOrderBoundedSet ((fun x ↦ n • f x) '' S) := by
   induction n with
   | zero => exact ⟨0, 0, by rintro _ ⟨_, _, rfl⟩; simp⟩
   | succ k ih => exact (funext fun x ↦ succ_nsmul (f x) k) ▸ ih.add hf
+
 /-- `ℤ`-scaling preserves order boundedness of images on `S`. -/
 theorem IsOrderBoundedSet.zsmul {S : Set α} {f : α → E} (z : ℤ) (hf : IsOrderBoundedSet (f '' S)) :
     IsOrderBoundedSet ((fun x ↦ z • f x) '' S) := by
   cases z with
   | ofNat n => exact (funext fun x ↦ natCast_zsmul (f x) n) ▸ hf.nsmul n
   | negSucc n => exact (funext fun x ↦ negSucc_zsmul (f x) n) ▸ (hf.nsmul (n + 1)).neg
+
 /-- Real scalar multiplication preserves order boundedness of images on `S`. -/
 theorem IsOrderBoundedSet.smul [Module ℝ E] [PosSMulMono ℝ E] {S : Set α} {f : α → E} (r : ℝ)
     (hf : IsOrderBoundedSet (f '' S)) : IsOrderBoundedSet ((fun x ↦ r • f x) '' S) :=
@@ -254,10 +268,13 @@ end OrderedGroupSet
 /-- A map `T : E → F` is *order bounded* if it maps order-bounded sets to order-bounded sets. -/
 def IsOrderBounded {E F : Type*} [Preorder E] [Preorder F] (T : E → F) : Prop :=
   ∀ ⦃S : Set E⦄, IsOrderBoundedSet S → IsOrderBoundedSet (T '' S)
+
 lemma isOrderBounded_def {E F : Type*} [Preorder E] [Preorder F] (T : E → F) :
     IsOrderBounded T = (∀ ⦃S : Set E⦄, IsOrderBoundedSet S → IsOrderBoundedSet (T '' S)) := rfl
+
 @[simp, grind =] lemma isOrderBounded_iff {E F : Type*} [Preorder E] [Preorder F] {T : E → F} :
     IsOrderBounded T ↔ ∀ ⦃S : Set E⦄, IsOrderBoundedSet S → IsOrderBoundedSet (T '' S) := Iff.rfl
+
 /-- Symmetric interval criterion for `IsOrderBounded`. -/
 theorem isOrderBounded_iff_Icc_neg_self {E F : Type*} [AddCommGroup E] [Lattice E]
     [IsOrderedAddMonoid E] [Preorder F] {T : E → F} :
@@ -266,9 +283,11 @@ theorem isOrderBounded_iff_Icc_neg_self {E F : Type*} [AddCommGroup E] [Lattice 
     let ⟨_, he0, he⟩ := isOrderBoundedSet_iff_exists_abs_le.mp hS
     (h he0).subset
       (Set.image_mono fun x hx ↦ ⟨neg_le.mp (abs_le'.mp (he x hx)).2, (abs_le'.mp (he x hx)).1⟩)⟩
+
 /-- The zero map is order bounded. -/
 theorem isOrderBounded_zero {E F : Type*} [Preorder E] [Preorder F] [Zero F] :
     IsOrderBounded (0 : E → F) := fun _ _ ↦ ⟨0, 0, by rintro _ ⟨_, _, rfl⟩; exact ⟨le_rfl, le_rfl⟩⟩
+
 /-- Composition of order-bounded maps is order bounded. -/
 theorem IsOrderBounded.comp {E F G : Type*} [Preorder E] [Preorder F] [Preorder G]
     {S : F → G} {T : E → F} (hS : IsOrderBounded S) (hT : IsOrderBounded T) :
@@ -279,18 +298,23 @@ variable {E F : Type*} [Preorder E] [AddCommGroup F] [Lattice F] [IsOrderedAddMo
 /-- Pointwise sums of order-bounded maps are order bounded. -/
 theorem IsOrderBounded.add {S T : E → F} (hS : IsOrderBounded S) (hT : IsOrderBounded T) :
     IsOrderBounded (S + T) := fun _ hA ↦ (hS hA).add (hT hA)
+
 /-- Pointwise negation preserves `IsOrderBounded`. -/
 theorem IsOrderBounded.neg {T : E → F} (hT : IsOrderBounded T) : IsOrderBounded (-T) :=
   fun _ hA ↦ (hT hA).neg
+
 /-- Pointwise differences of order-bounded maps are order bounded. -/
 theorem IsOrderBounded.sub {S T : E → F} (hS : IsOrderBounded S) (hT : IsOrderBounded T) :
     IsOrderBounded (S - T) := sub_eq_add_neg S T ▸ hS.add hT.neg
+
 /-- `ℕ`-scaling preserves `IsOrderBounded`. -/
 theorem IsOrderBounded.nsmul {T : E → F} (n : ℕ) (hT : IsOrderBounded T) :
     IsOrderBounded (n • T) := fun _ hA ↦ (hT hA).nsmul n
+
 /-- `ℤ`-scaling preserves `IsOrderBounded`. -/
 theorem IsOrderBounded.zsmul {T : E → F} (z : ℤ) (hT : IsOrderBounded T) :
     IsOrderBounded (z • T) := fun _ hA ↦ (hT hA).zsmul z
+
 /-- Real scalar multiplication preserves `IsOrderBounded`. -/
 theorem IsOrderBounded.smul [Module ℝ F] [PosSMulMono ℝ F] {T : E → F} (r : ℝ)
     (hT : IsOrderBounded T) : IsOrderBounded (r • T) := fun _ hA ↦ (hT hA).smul r
@@ -301,15 +325,19 @@ variable {E F : Type*} [AddCommGroup E] [Lattice E]
 /-- A map `T : E → F` is *laterally-to-order bounded* if `T '' F_x` is order bounded for all `x`. -/
 def IsLaterallyOrderBounded [Preorder F] (T : E → F) : Prop :=
   ∀ x : E, IsOrderBoundedSet (T '' {y : E | IsFragment y x})
+
 lemma isLaterallyOrderBounded_def [Preorder F] (T : E → F) :
     IsLaterallyOrderBounded T = (∀ x : E, IsOrderBoundedSet (T '' {y : E | IsFragment y x})) := rfl
+
 @[simp, grind =] lemma isLaterallyOrderBounded_iff [Preorder F] {T : E → F} :
     IsLaterallyOrderBounded T ↔ ∀ x : E, IsOrderBoundedSet (T '' {y : E | IsFragment y x}) :=
   Iff.rfl
+
 /-- Every order-bounded map on a lattice-ordered abelian group is laterally-to-order bounded. -/
 theorem IsOrderBounded.toIsLaterallyOrderBounded [IsOrderedAddMonoid E] [Preorder F] {T : E → F}
     (hT : IsOrderBounded T) : IsLaterallyOrderBounded T := fun x ↦
   hT (isOrderBoundedSet_iff_exists_abs_le.mpr ⟨|x|, abs_nonneg x, fun _ hy ↦ hy.abs_le⟩)
+
 /-- The zero map is laterally-to-order bounded. -/
 theorem isLaterallyOrderBounded_zero [Preorder F] [Zero F] : IsLaterallyOrderBounded (0 : E → F) :=
   fun _ ↦ ⟨0, 0, by rintro _ ⟨_, _, rfl⟩; exact ⟨le_rfl, le_rfl⟩⟩
@@ -319,19 +347,24 @@ variable [AddCommGroup F] [Lattice F] [IsOrderedAddMonoid F]
 /-- Pointwise sums of laterally-to-order bounded maps are laterally-to-order bounded. -/
 theorem IsLaterallyOrderBounded.add {S T : E → F} (hS : IsLaterallyOrderBounded S)
     (hT : IsLaterallyOrderBounded T) : IsLaterallyOrderBounded (S + T) := fun x ↦ (hS x).add (hT x)
+
 /-- Pointwise negation preserves `IsLaterallyOrderBounded`. -/
 theorem IsLaterallyOrderBounded.neg {T : E → F} (hT : IsLaterallyOrderBounded T) :
     IsLaterallyOrderBounded (-T) := fun x ↦ (hT x).neg
+
 /-- Pointwise differences of laterally-to-order bounded maps are laterally-to-order bounded. -/
 theorem IsLaterallyOrderBounded.sub {S T : E → F} (hS : IsLaterallyOrderBounded S)
     (hT : IsLaterallyOrderBounded T) : IsLaterallyOrderBounded (S - T) :=
   sub_eq_add_neg S T ▸ hS.add hT.neg
+
 /-- `ℕ`-scaling preserves `IsLaterallyOrderBounded`. -/
 theorem IsLaterallyOrderBounded.nsmul {T : E → F} (n : ℕ) (hT : IsLaterallyOrderBounded T) :
     IsLaterallyOrderBounded (n • T) := fun x ↦ (hT x).nsmul n
+
 /-- `ℤ`-scaling preserves `IsLaterallyOrderBounded`. -/
 theorem IsLaterallyOrderBounded.zsmul {T : E → F} (z : ℤ) (hT : IsLaterallyOrderBounded T) :
     IsLaterallyOrderBounded (z • T) := fun x ↦ (hT x).zsmul z
+
 /-- Real scalar multiplication preserves `IsLaterallyOrderBounded`. -/
 theorem IsLaterallyOrderBounded.smul [Module ℝ F] [PosSMulMono ℝ F] {T : E → F} (r : ℝ)
     (hT : IsLaterallyOrderBounded T) : IsLaterallyOrderBounded (r • T) := fun x ↦ (hT x).smul r
@@ -368,21 +401,27 @@ variable {Γ E : Type*} [Preorder Γ] [AddCommGroup E] [Lattice E]
 /-- A net `x : Γ → E` *laterally converges* to `a` if `x α ⊑ x β ⊑ a` (`α ≤ β`) and `x →^{o} a`. -/
 def LateralTendsto (x : Γ → E) (a : E) : Prop :=
   (∀ ⦃α β : Γ⦄, α ≤ β → IsFragment (x α) (x β)) ∧ (∀ α : Γ, IsFragment (x α) a) ∧ OrderTendsto x a
+
 lemma lateralTendsto_def (x : Γ → E) (a : E) :
     LateralTendsto x a = ((∀ ⦃α β : Γ⦄, α ≤ β → IsFragment (x α) (x β)) ∧
       (∀ α : Γ, IsFragment (x α) a) ∧ OrderTendsto x a) := rfl
+
 @[simp, grind =] lemma lateralTendsto_iff {x : Γ → E} {a : E} :
     LateralTendsto x a ↔ (∀ ⦃α β : Γ⦄, α ≤ β → IsFragment (x α) (x β)) ∧
       (∀ α : Γ, IsFragment (x α) a) ∧ OrderTendsto x a := Iff.rfl
+
 /-- Fragment monotonicity of a laterally convergent net. -/
 theorem LateralTendsto.isFragment_mono {x : Γ → E} {a : E} (h : LateralTendsto x a) {α β : Γ}
     (hαβ : α ≤ β) : IsFragment (x α) (x β) := h.1 hαβ
+
 /-- Every term of a net laterally converging to `a` is a fragment of `a`. -/
 theorem LateralTendsto.isFragment_limit {x : Γ → E} {a : E} (h : LateralTendsto x a) (α : Γ) :
     IsFragment (x α) a := h.2.1 α
+
 /-- Lateral convergence implies order convergence. -/
 theorem LateralTendsto.orderTendsto {x : Γ → E} {a : E} (h : LateralTendsto x a) :
     OrderTendsto x a := h.2.2
+
 /-- A constant net on a nonempty preorder laterally converges to its value. -/
 theorem lateralTendsto_const [Nonempty Γ] [IsOrderedAddMonoid E] (a : E) :
     LateralTendsto (fun _ : Γ ↦ a) a :=
@@ -397,12 +436,15 @@ variable {E : Type u} {F : Type v} [AddCommGroup E] [Lattice E] [AddCommGroup F]
 def IsLaterallyContinuous (f : E → F) : Prop :=
   ∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → E) (a : E),
     LateralTendsto x a → OrderTendsto (f ∘ x) (f a)
+
 lemma isLaterallyContinuous_def (f : E → F) : IsLaterallyContinuous f =
     (∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → E) (a : E),
       LateralTendsto x a → OrderTendsto (f ∘ x) (f a)) := rfl
+
 @[simp, grind =] lemma isLaterallyContinuous_iff {f : E → F} : IsLaterallyContinuous f ↔
     ∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → E) (a : E),
       LateralTendsto x a → OrderTendsto (f ∘ x) (f a) := Iff.rfl
+
 /-- Every order-continuous map is laterally continuous. -/
 theorem IsOrderContinuous.toIsLaterallyContinuous {f : E → F} (hf : IsOrderContinuous f) :
     IsLaterallyContinuous f :=
@@ -416,43 +458,55 @@ section OrthogonallyAdditive
 variable {E V : Type*} [AddCommGroup E] [Lattice E] [AddCommGroup V]
 /-- A map `T : E → V` is *orthogonally additive* if `T (x + y) = T x + T y` when `Disjoint x y`. -/
 def IsOrthogonallyAdditive (T : E → V) : Prop := ∀ ⦃x y : E⦄, Disjoint x y → T (x + y) = T x + T y
+
 lemma isOrthogonallyAdditive_def (T : E → V) :
     IsOrthogonallyAdditive T = (∀ ⦃x y : E⦄, Disjoint x y → T (x + y) = T x + T y) := rfl
+
 @[simp, grind =] lemma isOrthogonallyAdditive_iff {T : E → V} :
     IsOrthogonallyAdditive T ↔ ∀ ⦃x y : E⦄, Disjoint x y → T (x + y) = T x + T y := Iff.rfl
+
 /-- Additivity of an orthogonally additive map on disjoint elements. -/
 theorem IsOrthogonallyAdditive.map_add_of_disjoint {T : E → V} (hT : IsOrthogonallyAdditive T)
     {x y : E} (h : Disjoint x y) : T (x + y) = T x + T y := hT h
+
 /-- If `y ⊑ x`, an orthogonally additive map satisfies `T (x - y) = T x - T y`. -/
 theorem IsOrthogonallyAdditive.map_sub_of_isFragment {T : E → V} (hT : IsOrthogonallyAdditive T)
     {y x : E} (hy : IsFragment y x) : T (x - y) = T x - T y :=
   eq_sub_of_add_eq'
     ((congrArg T (add_sub_cancel y x).symm).trans (hT ((isFragment_iff y x).mp hy))).symm
+
 /-- Precomposing an orthogonally additive map with negation yields an orthogonally additive map. -/
 theorem IsOrthogonallyAdditive.comp_neg {T : E → V} (hT : IsOrthogonallyAdditive T) :
     IsOrthogonallyAdditive (fun x : E ↦ T (-x)) := fun x y hxy ↦ by
   dsimp only; rw [show -(x + y) = -x + -y by abel]
   exact hT (disjoint_neg_left.mpr (disjoint_neg_right.mpr hxy))
+
 /-- Every additive homomorphism `E →+ V` is orthogonally additive. -/
 theorem IsOrthogonallyAdditive.of_addMonoidHom (T : E →+ V) :
     IsOrthogonallyAdditive (T : E → V) := fun x y _ ↦ T.map_add x y
+
 /-- Every real-linear map `E →ₗ[ℝ] V` is orthogonally additive. -/
 theorem IsOrthogonallyAdditive.of_linearMap [Module ℝ E] [Module ℝ V] (T : E →ₗ[ℝ] V) :
     IsOrthogonallyAdditive (T : E → V) := fun x y _ ↦ T.map_add x y
+
 /-- The zero map is orthogonally additive. -/
 theorem isOrthogonallyAdditive_zero : IsOrthogonallyAdditive (0 : E → V) :=
   fun _ _ _ ↦ (add_zero 0).symm
+
 /-- Pointwise sums of orthogonally additive maps are orthogonally additive. -/
 theorem IsOrthogonallyAdditive.add {S T : E → V} (hS : IsOrthogonallyAdditive S)
     (hT : IsOrthogonallyAdditive T) : IsOrthogonallyAdditive (S + T) := fun _ _ hxy ↦ by
   simp only [Pi.add_apply, hS hxy, hT hxy]; abel
+
 /-- Pointwise negation preserves orthogonal additivity. -/
 theorem IsOrthogonallyAdditive.neg {T : E → V} (hT : IsOrthogonallyAdditive T) :
     IsOrthogonallyAdditive (-T) := fun _ _ hxy ↦ by simp only [Pi.neg_apply, hT hxy]; abel
+
 /-- Pointwise differences of orthogonally additive maps are orthogonally additive. -/
 theorem IsOrthogonallyAdditive.sub {S T : E → V} (hS : IsOrthogonallyAdditive S)
     (hT : IsOrthogonallyAdditive T) : IsOrthogonallyAdditive (S - T) :=
   sub_eq_add_neg S T ▸ hS.add hT.neg
+
 /-- Scalar multiplication by any distributive action preserves orthogonal additivity. -/
 theorem IsOrthogonallyAdditive.smul {R : Type*} [DistribSMul R V] {T : E → V} (r : R)
     (hT : IsOrthogonallyAdditive T) : IsOrthogonallyAdditive (r • T) := fun _ _ hxy ↦ by
@@ -463,11 +517,13 @@ variable [IsOrderedAddMonoid E]
 /-- Every orthogonally additive operator maps `0` to `0`. -/
 theorem IsOrthogonallyAdditive.map_zero {T : E → V} (hT : IsOrthogonallyAdditive T) : T 0 = 0 := by
   have h := hT (disjoint_zero_left (0 : E)); rw [add_zero] at h; exact left_eq_add.mp h
+
 /-- Jordan decomposition identity for orthogonally additive maps: `T x = T x⁺ + T (-x⁻)`. -/
 theorem IsOrthogonallyAdditive.map_posPart_add_negPart {T : E → V} (hT : IsOrthogonallyAdditive T)
     (x : E) : T x = T x⁺ + T (-x⁻) := by
   conv_lhs => rw [← posPart_sub_negPart x, sub_eq_add_neg]
   exact hT (disjoint_neg_right.mpr (disjoint_posPart_negPart x))
+
 /-- Finite additivity of an orthogonally additive map on pairwise disjoint families. -/
 theorem IsOrthogonallyAdditive.map_sum {ι : Type*} {T : E → V} (hT : IsOrthogonallyAdditive T)
     (s : Finset ι) (f : ι → E) (hdisj : (s : Set ι).Pairwise (fun i j ↦ Disjoint (f i) (f j))) :
@@ -488,6 +544,7 @@ theorem IsOrthogonallyAdditive.map_sum {ι : Type*} {T : E → V} (hT : IsOrthog
           (iht fun i hi ↦ hmem i (Finset.mem_insert_of_mem hi))
     rw [Finset.sum_insert ha, Finset.sum_insert ha, hT hsum_disj,
       ih (hdisj.mono (Finset.coe_subset.mpr (Finset.subset_insert a s)))]
+
 /-- Precomposing with a band projection preserves orthogonal additivity. -/
 theorem IsOrthogonallyAdditive.comp_bandProj [Module ℝ E] [PosSMulMono ℝ E] {B : Submodule ℝ E}
     (hB : IsProjectionBand B) {T : E → V} (hT : IsOrthogonallyAdditive T) :
@@ -503,6 +560,7 @@ theorem isOrthogonallyAdditive_of_linearOrder_iff {L : Type*} [AddCommGroup L] [
   rcases min_choice |x| |y| with h | h
   · rw [abs_eq_zero.mp (h.symm.trans hmin), zero_add, h0, zero_add]
   · rw [abs_eq_zero.mp (h.symm.trans hmin), add_zero, h0, add_zero]
+
 /-- A map `T : ℝ → V` into an abelian group is orthogonally additive if and only if `T 0 = 0`. -/
 theorem isOrthogonallyAdditive_real_iff {T : ℝ → V} : IsOrthogonallyAdditive T ↔ T 0 = 0 :=
   isOrthogonallyAdditive_of_linearOrder_iff
@@ -521,45 +579,70 @@ section Basic
 variable {E F : Type*} [AddCommGroup E] [Lattice E] [AddCommGroup F]
 instance instFunLike : FunLike (OrthogonallyAdditiveMap E F) E F where
   coe := toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {S T : OrthogonallyAdditiveMap E F} (h : ∀ x, S x = T x) : S = T :=
   DFunLike.ext S T h
+
 @[simp, grind =] lemma toFun_eq_coe (T : OrthogonallyAdditiveMap E F) : T.toFun = T := rfl
+
 @[simp, grind =] lemma coe_mk (f : E → F) (hf) : ⇑(mk f hf) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : E → F) (hf) (x : E) : mk f hf x = f x := rfl
+
 /-- Underlying `IsOrthogonallyAdditive` proof for `T : OrthogonallyAdditiveMap E F`. -/
 theorem isOrthogonallyAdditive (T : OrthogonallyAdditiveMap E F) :
     IsOrthogonallyAdditive (T : E → F) := T.map_add_of_disjoint'
+
 /-- Disjoint additivity of a bundled `OrthogonallyAdditiveMap`. -/
 theorem map_add_of_disjoint (T : OrthogonallyAdditiveMap E F) {x y : E} (h : Disjoint x y) :
     T (x + y) = T x + T y := T.map_add_of_disjoint' h
+
 @[simp] lemma map_zero [IsOrderedAddMonoid E] (T : OrthogonallyAdditiveMap E F) : T 0 = 0 :=
   T.isOrthogonallyAdditive.map_zero
+
 instance instZero : Zero (OrthogonallyAdditiveMap E F) := ⟨⟨0, isOrthogonallyAdditive_zero⟩⟩
+
 instance instAdd : Add (OrthogonallyAdditiveMap E F) :=
   ⟨fun S T ↦ ⟨S + T, S.map_add_of_disjoint'.add T.map_add_of_disjoint'⟩⟩
+
 instance instNeg : Neg (OrthogonallyAdditiveMap E F) := ⟨fun T ↦ ⟨-T, T.map_add_of_disjoint'.neg⟩⟩
+
 instance instSub : Sub (OrthogonallyAdditiveMap E F) :=
   ⟨fun S T ↦ ⟨S - T, S.map_add_of_disjoint'.sub T.map_add_of_disjoint'⟩⟩
+
 instance instSMul {R : Type*} [DistribSMul R F] : SMul R (OrthogonallyAdditiveMap E F) :=
   ⟨fun r T ↦ ⟨r • ⇑T, T.map_add_of_disjoint'.smul r⟩⟩
+
 @[simp, grind =] lemma coe_zero : ⇑(0 : OrthogonallyAdditiveMap E F) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply (x : E) : (0 : OrthogonallyAdditiveMap E F) x = 0 := rfl
+
 @[simp, grind =] lemma coe_add (S T : OrthogonallyAdditiveMap E F) : ⇑(S + T) = S + T := rfl
+
 @[simp, grind =] lemma add_apply (S T : OrthogonallyAdditiveMap E F) (x : E) :
     (S + T) x = S x + T x := rfl
+
 @[simp, grind =] lemma coe_neg (T : OrthogonallyAdditiveMap E F) : ⇑(-T) = -T := rfl
+
 @[simp, grind =] lemma neg_apply (T : OrthogonallyAdditiveMap E F) (x : E) : (-T) x = -T x := rfl
+
 @[simp, grind =] lemma coe_sub (S T : OrthogonallyAdditiveMap E F) : ⇑(S - T) = S - T := rfl
+
 @[simp, grind =] lemma sub_apply (S T : OrthogonallyAdditiveMap E F) (x : E) :
     (S - T) x = S x - T x := rfl
+
 @[simp, grind =] lemma coe_smul {R : Type*} [DistribSMul R F]
     (r : R) (T : OrthogonallyAdditiveMap E F) : ⇑(r • T) = r • ⇑T := rfl
+
 @[simp, grind =] lemma smul_apply {R : Type*} [DistribSMul R F]
     (r : R) (T : OrthogonallyAdditiveMap E F) (x : E) : (r • T) x = r • T x := rfl
+
 instance instInhabited : Inhabited (OrthogonallyAdditiveMap E F) := ⟨0⟩
+
 instance instAddCommGroup : AddCommGroup (OrthogonallyAdditiveMap E F) :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule {R : Type*} [Semiring R] [Module R F] :
     Module R (OrthogonallyAdditiveMap E F) :=
   DFunLike.coe_injective.module R ⟨⟨toFun, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
@@ -571,13 +654,18 @@ variable {E F : Type*} [AddCommGroup E] [Lattice E] [AddCommGroup F] [PartialOrd
 @[instance_reducible] def oaoPartialOrder : PartialOrder (OrthogonallyAdditiveMap E F) where
   le S T := ∀ x : E, S x ≤ T x; le_refl _ _ := le_rfl; le_trans _ _ _ h₁ h₂ x := (h₁ x).trans (h₂ x)
   le_antisymm _ _ h₁ h₂ := ext fun x ↦ le_antisymm (h₁ x) (h₂ x)
+
 instance instPartialOrder : PartialOrder (OrthogonallyAdditiveMap E F) := oaoPartialOrder
+
 @[simp, grind =] lemma le_def {S T : OrthogonallyAdditiveMap E F} : S ≤ T ↔ ∀ x : E, S x ≤ T x :=
   Iff.rfl
+
 lemma nonneg_iff {T : OrthogonallyAdditiveMap E F} : 0 ≤ T ↔ ∀ x : E, 0 ≤ T x := Iff.rfl
+
 instance instIsOrderedAddMonoid [IsOrderedAddMonoid F] :
     IsOrderedAddMonoid (OrthogonallyAdditiveMap E F) where
   add_le_add_left _ _ h U x := add_le_add_left (h x) (U x)
+
 instance instPosSMulMono [Module ℝ F] [PosSMulMono ℝ F] :
     PosSMulMono ℝ (OrthogonallyAdditiveMap E F) :=
   ⟨fun _ hr _ _ h x ↦ smul_le_smul_of_nonneg_left (h x) hr⟩
@@ -596,32 +684,48 @@ namespace PopovMap
 variable {E F : Type*} [AddCommGroup E] [Lattice E] [AddCommGroup F] [Lattice F]
 instance instFunLike : FunLike (PopovMap E F) E F where
   coe := toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {S T : PopovMap E F} (h : ∀ x, S x = T x) : S = T := DFunLike.ext S T h
+
 @[simp, grind =] lemma toFun_eq_coe (T : PopovMap E F) : T.toFun = T := rfl
+
 @[simp, grind =] lemma coe_mk (f : E → F) (h₁ h₂) : ⇑(mk f h₁ h₂) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : E → F) (h₁ h₂) (x : E) : mk f h₁ h₂ x = f x := rfl
+
 /-- Underlying `IsOrthogonallyAdditive` proof for `T : PopovMap E F`. -/
 theorem isOrthogonallyAdditive (T : PopovMap E F) : IsOrthogonallyAdditive (T : E → F) :=
   T.map_add_of_disjoint'
+
 /-- Underlying `IsLaterallyOrderBounded` proof for `T : PopovMap E F`. -/
 theorem isLaterallyOrderBounded (T : PopovMap E F) : IsLaterallyOrderBounded (T : E → F) :=
   T.isLaterallyOrderBounded'
+
 /-- Disjoint additivity of a bundled `PopovMap`. -/
 theorem map_add_of_disjoint (T : PopovMap E F) {x y : E} (h : Disjoint x y) :
     T (x + y) = T x + T y := T.map_add_of_disjoint' h
+
 @[simp] lemma map_zero [IsOrderedAddMonoid E] (T : PopovMap E F) : T 0 = 0 :=
   T.isOrthogonallyAdditive.map_zero
+
 instance instZero : Zero (PopovMap E F) :=
   ⟨⟨0, isOrthogonallyAdditive_zero, isLaterallyOrderBounded_zero⟩⟩
+
 instance instInhabited : Inhabited (PopovMap E F) := ⟨0⟩
+
 /-- Explicit pointwise `PartialOrder` witness on `PopovMap E F`. -/
 @[instance_reducible] def popovPartialOrder : PartialOrder (PopovMap E F) where
   le S T := ∀ x : E, S x ≤ T x; le_refl _ _ := le_rfl; le_trans _ _ _ h₁ h₂ x := (h₁ x).trans (h₂ x)
   le_antisymm _ _ h₁ h₂ := ext fun x ↦ le_antisymm (h₁ x) (h₂ x)
+
 instance instPartialOrder : PartialOrder (PopovMap E F) := popovPartialOrder
+
 @[simp, grind =] lemma coe_zero : ⇑(0 : PopovMap E F) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply (x : E) : (0 : PopovMap E F) x = 0 := rfl
+
 @[simp, grind =] lemma le_def {S T : PopovMap E F} : S ≤ T ↔ ∀ x : E, S x ≤ T x := Iff.rfl
+
 lemma nonneg_iff {T : PopovMap E F} : 0 ≤ T ↔ ∀ x : E, 0 ≤ T x := Iff.rfl
 
 section OrderedCodomain
@@ -629,34 +733,51 @@ variable [IsOrderedAddMonoid F]
 instance instAdd : Add (PopovMap E F) := ⟨fun S T ↦ ⟨S + T,
   S.map_add_of_disjoint'.add T.map_add_of_disjoint',
   S.isLaterallyOrderBounded'.add T.isLaterallyOrderBounded'⟩⟩
+
 instance instNeg : Neg (PopovMap E F) :=
   ⟨fun T ↦ ⟨-T, T.map_add_of_disjoint'.neg, T.isLaterallyOrderBounded'.neg⟩⟩
+
 instance instSub : Sub (PopovMap E F) := ⟨fun S T ↦ ⟨S - T,
   S.map_add_of_disjoint'.sub T.map_add_of_disjoint',
   S.isLaterallyOrderBounded'.sub T.isLaterallyOrderBounded'⟩⟩
+
 instance instNSMul : SMul ℕ (PopovMap E F) :=
   ⟨fun n T ↦ ⟨n • ⇑T, T.map_add_of_disjoint'.smul n, T.isLaterallyOrderBounded'.nsmul n⟩⟩
+
 instance instZSMul : SMul ℤ (PopovMap E F) :=
   ⟨fun z T ↦ ⟨z • ⇑T, T.map_add_of_disjoint'.smul z, T.isLaterallyOrderBounded'.zsmul z⟩⟩
+
 instance instSMul [Module ℝ F] [PosSMulMono ℝ F] : SMul ℝ (PopovMap E F) :=
   ⟨fun r T ↦ ⟨r • ⇑T, T.map_add_of_disjoint'.smul r, T.isLaterallyOrderBounded'.smul r⟩⟩
+
 @[simp, grind =] lemma coe_add (S T : PopovMap E F) : ⇑(S + T) = S + T := rfl
+
 @[simp, grind =] lemma add_apply (S T : PopovMap E F) (x : E) : (S + T) x = S x + T x := rfl
+
 @[simp, grind =] lemma coe_neg (T : PopovMap E F) : ⇑(-T) = -T := rfl
+
 @[simp, grind =] lemma neg_apply (T : PopovMap E F) (x : E) : (-T) x = -T x := rfl
+
 @[simp, grind =] lemma coe_sub (S T : PopovMap E F) : ⇑(S - T) = S - T := rfl
+
 @[simp, grind =] lemma sub_apply (S T : PopovMap E F) (x : E) : (S - T) x = S x - T x := rfl
+
 @[simp, grind =] lemma coe_smul [Module ℝ F] [PosSMulMono ℝ F] (r : ℝ) (T : PopovMap E F) :
     ⇑(r • T) = r • ⇑T := rfl
+
 @[simp, grind =] lemma smul_apply [Module ℝ F] [PosSMulMono ℝ F] (r : ℝ) (T : PopovMap E F)
     (x : E) : (r • T) x = r • T x := rfl
+
 instance instAddCommGroup : AddCommGroup (PopovMap E F) :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule [Module ℝ F] [PosSMulMono ℝ F] : Module ℝ (PopovMap E F) :=
   DFunLike.coe_injective.module ℝ ⟨⟨toFun, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (PopovMap E F) where
   add_le_add_left _ _ h U x := add_le_add_left (h x) (U x)
+
 instance instPosSMulMono [Module ℝ F] [PosSMulMono ℝ F] : PosSMulMono ℝ (PopovMap E F) :=
   ⟨fun _ hr _ _ h x ↦ smul_le_smul_of_nonneg_left (h x) hr⟩
 
@@ -665,16 +786,21 @@ variable [Module ℝ F] [PosSMulMono ℝ F]
 /-- Canonical injective order-preserving real-linear embedding $P(E, F) \hookrightarrow O(E, F)$. -/
 def toOrthogonallyAdditiveMap : PopovMap E F →ₗ[ℝ] OrthogonallyAdditiveMap E F where
   toFun T := ⟨T.toFun, T.map_add_of_disjoint'⟩; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 lemma toOrthogonallyAdditiveMap_def (T : PopovMap E F) :
     toOrthogonallyAdditiveMap T = ⟨T.toFun, T.map_add_of_disjoint'⟩ := rfl
+
 @[simp, grind =] lemma coe_toOrthogonallyAdditiveMap (T : PopovMap E F) :
     ⇑(toOrthogonallyAdditiveMap T) = T := rfl
+
 @[simp, grind =] lemma toOrthogonallyAdditiveMap_apply (T : PopovMap E F) (x : E) :
     toOrthogonallyAdditiveMap T x = T x := rfl
+
 /-- `PopovMap.toOrthogonallyAdditiveMap` is injective. -/
 theorem toOrthogonallyAdditiveMap_injective :
     Function.Injective (toOrthogonallyAdditiveMap (E := E) (F := F)) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
+
 @[grind =] lemma toOrthogonallyAdditiveMap_le_iff {S T : PopovMap E F} :
     toOrthogonallyAdditiveMap S ≤ toOrthogonallyAdditiveMap T ↔ S ≤ T := Iff.rfl
 end ModuleCodomain
@@ -693,39 +819,59 @@ namespace UrysonMap
 variable {E F : Type*} [AddCommGroup E] [Lattice E] [AddCommGroup F] [Lattice F]
 instance instFunLike : FunLike (UrysonMap E F) E F where
   coe := toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {S T : UrysonMap E F} (h : ∀ x, S x = T x) : S = T := DFunLike.ext S T h
+
 @[simp, grind =] lemma toFun_eq_coe (T : UrysonMap E F) : T.toFun = T := rfl
+
 @[simp, grind =] lemma coe_mk (f : E → F) (h₁ h₂) : ⇑(mk f h₁ h₂) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : E → F) (h₁ h₂) (x : E) : mk f h₁ h₂ x = f x := rfl
+
 /-- Underlying `IsOrthogonallyAdditive` proof for `T : UrysonMap E F`. -/
 theorem isOrthogonallyAdditive (T : UrysonMap E F) : IsOrthogonallyAdditive (T : E → F) :=
   T.map_add_of_disjoint'
+
 /-- Underlying `IsOrderBounded` proof for `T : UrysonMap E F`. -/
 theorem isOrderBounded (T : UrysonMap E F) : IsOrderBounded (T : E → F) := T.isOrderBounded'
+
 /-- Every bundled `UrysonMap` is laterally-to-order bounded. -/
 theorem isLaterallyOrderBounded [IsOrderedAddMonoid E] (T : UrysonMap E F) :
     IsLaterallyOrderBounded (T : E → F) := T.isOrderBounded'.toIsLaterallyOrderBounded
+
 /-- Disjoint additivity of a bundled `UrysonMap`. -/
 theorem map_add_of_disjoint (T : UrysonMap E F) {x y : E} (h : Disjoint x y) :
     T (x + y) = T x + T y := T.map_add_of_disjoint' h
+
 @[simp] lemma map_zero [IsOrderedAddMonoid E] (T : UrysonMap E F) : T 0 = 0 :=
   T.isOrthogonallyAdditive.map_zero
+
 instance instZero : Zero (UrysonMap E F) := ⟨⟨0, isOrthogonallyAdditive_zero, isOrderBounded_zero⟩⟩
+
 instance instInhabited : Inhabited (UrysonMap E F) := ⟨0⟩
+
 /-- Explicit pointwise `PartialOrder` witness on `UrysonMap E F`. -/
 @[instance_reducible] def urysonPartialOrder : PartialOrder (UrysonMap E F) where
   le S T := ∀ x : E, S x ≤ T x; le_refl _ _ := le_rfl; le_trans _ _ _ h₁ h₂ x := (h₁ x).trans (h₂ x)
   le_antisymm _ _ h₁ h₂ := ext fun x ↦ le_antisymm (h₁ x) (h₂ x)
+
 instance instPartialOrder : PartialOrder (UrysonMap E F) := urysonPartialOrder
+
 @[simp, grind =] lemma coe_zero : ⇑(0 : UrysonMap E F) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply (x : E) : (0 : UrysonMap E F) x = 0 := rfl
+
 @[simp, grind =] lemma le_def {S T : UrysonMap E F} : S ≤ T ↔ ∀ x : E, S x ≤ T x := Iff.rfl
+
 lemma nonneg_iff {T : UrysonMap E F} : 0 ≤ T ↔ ∀ x : E, 0 ≤ T x := Iff.rfl
+
 /-- Forgetful inclusion of `UrysonMap E F` into `PopovMap E F` without scalar hypotheses on `F`. -/
 def toPopov [IsOrderedAddMonoid E] (T : UrysonMap E F) : PopovMap E F :=
   ⟨T.toFun, T.map_add_of_disjoint', T.isOrderBounded'.toIsLaterallyOrderBounded⟩
+
 @[simp, grind =] lemma coe_toPopov [IsOrderedAddMonoid E] (T : UrysonMap E F) :
     ⇑(toPopov T) = T := rfl
+
 @[simp, grind =] lemma toPopov_apply [IsOrderedAddMonoid E] (T : UrysonMap E F) (x : E) :
     toPopov T x = T x := rfl
 
@@ -733,33 +879,50 @@ section OrderedCodomain
 variable [IsOrderedAddMonoid F]
 instance instAdd : Add (UrysonMap E F) := ⟨fun S T ↦ ⟨S + T,
   S.map_add_of_disjoint'.add T.map_add_of_disjoint', S.isOrderBounded'.add T.isOrderBounded'⟩⟩
+
 instance instNeg : Neg (UrysonMap E F) :=
   ⟨fun T ↦ ⟨-T, T.map_add_of_disjoint'.neg, T.isOrderBounded'.neg⟩⟩
+
 instance instSub : Sub (UrysonMap E F) := ⟨fun S T ↦ ⟨S - T,
   S.map_add_of_disjoint'.sub T.map_add_of_disjoint', S.isOrderBounded'.sub T.isOrderBounded'⟩⟩
+
 instance instNSMul : SMul ℕ (UrysonMap E F) :=
   ⟨fun n T ↦ ⟨n • ⇑T, T.map_add_of_disjoint'.smul n, T.isOrderBounded'.nsmul n⟩⟩
+
 instance instZSMul : SMul ℤ (UrysonMap E F) :=
   ⟨fun z T ↦ ⟨z • ⇑T, T.map_add_of_disjoint'.smul z, T.isOrderBounded'.zsmul z⟩⟩
+
 instance instSMul [Module ℝ F] [PosSMulMono ℝ F] : SMul ℝ (UrysonMap E F) :=
   ⟨fun r T ↦ ⟨r • ⇑T, T.map_add_of_disjoint'.smul r, T.isOrderBounded'.smul r⟩⟩
+
 @[simp, grind =] lemma coe_add (S T : UrysonMap E F) : ⇑(S + T) = S + T := rfl
+
 @[simp, grind =] lemma add_apply (S T : UrysonMap E F) (x : E) : (S + T) x = S x + T x := rfl
+
 @[simp, grind =] lemma coe_neg (T : UrysonMap E F) : ⇑(-T) = -T := rfl
+
 @[simp, grind =] lemma neg_apply (T : UrysonMap E F) (x : E) : (-T) x = -T x := rfl
+
 @[simp, grind =] lemma coe_sub (S T : UrysonMap E F) : ⇑(S - T) = S - T := rfl
+
 @[simp, grind =] lemma sub_apply (S T : UrysonMap E F) (x : E) : (S - T) x = S x - T x := rfl
+
 @[simp, grind =] lemma coe_smul [Module ℝ F] [PosSMulMono ℝ F] (r : ℝ) (T : UrysonMap E F) :
     ⇑(r • T) = r • ⇑T := rfl
+
 @[simp, grind =] lemma smul_apply [Module ℝ F] [PosSMulMono ℝ F] (r : ℝ) (T : UrysonMap E F)
     (x : E) : (r • T) x = r • T x := rfl
+
 instance instAddCommGroup : AddCommGroup (UrysonMap E F) :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule [Module ℝ F] [PosSMulMono ℝ F] : Module ℝ (UrysonMap E F) :=
   DFunLike.coe_injective.module ℝ ⟨⟨toFun, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (UrysonMap E F) where
   add_le_add_left _ _ h U x := add_le_add_left (h x) (U x)
+
 instance instPosSMulMono [Module ℝ F] [PosSMulMono ℝ F] : PosSMulMono ℝ (UrysonMap E F) :=
   ⟨fun _ hr _ _ h x ↦ smul_le_smul_of_nonneg_left (h x) hr⟩
 
@@ -768,26 +931,36 @@ variable [Module ℝ F] [PosSMulMono ℝ F]
 /-- Canonical injective order-preserving real-linear embedding $U(E, F) \hookrightarrow P(E, F)$. -/
 def toPopovMap [IsOrderedAddMonoid E] : UrysonMap E F →ₗ[ℝ] PopovMap E F where
   toFun := toPopov; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 lemma toPopovMap_def [IsOrderedAddMonoid E] (T : UrysonMap E F) : toPopovMap T = toPopov T := rfl
+
 @[simp, grind =] lemma coe_toPopovMap [IsOrderedAddMonoid E] (T : UrysonMap E F) :
     ⇑(toPopovMap T) = T := rfl
+
 @[simp, grind =] lemma toPopovMap_apply [IsOrderedAddMonoid E] (T : UrysonMap E F) (x : E) :
     toPopovMap T x = T x := rfl
+
 /-- `UrysonMap.toPopovMap` is injective. -/
 theorem toPopovMap_injective [IsOrderedAddMonoid E] :
     Function.Injective (toPopovMap (E := E) (F := F)) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
+
 @[grind =] lemma toPopovMap_le_iff [IsOrderedAddMonoid E] {S T : UrysonMap E F} :
     toPopovMap S ≤ toPopovMap T ↔ S ≤ T := Iff.rfl
+
 /-- Canonical injective order-preserving real-linear embedding $U(E, F) \hookrightarrow O(E, F)$. -/
 def toOrthogonallyAdditiveMap : UrysonMap E F →ₗ[ℝ] OrthogonallyAdditiveMap E F where
   toFun T := ⟨T.toFun, T.map_add_of_disjoint'⟩; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 lemma toOrthogonallyAdditiveMap_def (T : UrysonMap E F) :
     toOrthogonallyAdditiveMap T = ⟨T.toFun, T.map_add_of_disjoint'⟩ := rfl
+
 @[simp, grind =] lemma coe_toOrthogonallyAdditiveMap (T : UrysonMap E F) :
     ⇑(toOrthogonallyAdditiveMap T) = T := rfl
+
 @[simp, grind =] lemma toOrthogonallyAdditiveMap_apply (T : UrysonMap E F) (x : E) :
     toOrthogonallyAdditiveMap T x = T x := rfl
+
 /-- `UrysonMap.toOrthogonallyAdditiveMap` is injective. -/
 theorem toOrthogonallyAdditiveMap_injective :
     Function.Injective (toOrthogonallyAdditiveMap (E := E) (F := F)) :=
@@ -806,10 +979,13 @@ def sqUrysonReal : UrysonMap ℝ ℝ where
   isOrderBounded' := isOrderBounded_iff_Icc_neg_self.mpr fun e _ ↦ ⟨0, e ^ 2, by
     rintro _ ⟨x, hx, rfl⟩
     exact ⟨sq_nonneg x, sq_le_sq.mpr ((abs_le.mpr hx).trans (le_abs_self e))⟩⟩
+
 @[simp, grind =] lemma sqUrysonReal_apply (x : ℝ) : sqUrysonReal x = x ^ 2 := rfl
+
 /-- Positive/nonlinear witness: `sqUrysonReal` is not additive on `(1, 1)`. -/
 theorem sqUrysonReal_not_additive : sqUrysonReal (1 + 1) ≠ sqUrysonReal 1 + sqUrysonReal 1 := by
   simp only [sqUrysonReal_apply]; norm_num
+
 /-- Negative witness: `x ↦ x + 1` on `ℝ` is not orthogonally additive. -/
 theorem not_isOrthogonallyAdditive_add_one_real :
     ¬ IsOrthogonallyAdditive (fun x : ℝ ↦ x + 1) := fun h ↦ by
@@ -825,6 +1001,7 @@ noncomputable def invPopovReal : PopovMap ℝ ℝ where
     · subst hx; simp [(isFragment_zero y).antisymm hy]
     · rcases (isWeakAtom_iff.mp (isAtom_of_linearOrder hx).toIsWeakAtom).2 hy with rfl | rfl <;>
         simp⟩
+
 @[simp, grind =] lemma invPopovReal_apply (x : ℝ) : invPopovReal x = x⁻¹ := rfl
 
 /-- Separation witness ($P(\mathbb{R}, \mathbb{R}) \not\subseteq U(\mathbb{R}, \mathbb{R})$):

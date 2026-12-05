@@ -82,8 +82,10 @@ variable {R : Type*} [CommRing R]
 /-- Coordinate projections of the 3D cross product `a ⨯₃ b`. -/
 @[simp, grind =] theorem crossProduct_apply_zero (a b : Fin 3 → R) :
     (a ⨯₃ b) 0 = a 1 * b 2 - a 2 * b 1 := by rfl
+
 @[simp, grind =] theorem crossProduct_apply_one (a b : Fin 3 → R) :
     (a ⨯₃ b) 1 = a 2 * b 0 - a 0 * b 2 := by rfl
+
 @[simp, grind =] theorem crossProduct_apply_two (a b : Fin 3 → R) :
     (a ⨯₃ b) 2 = a 0 * b 1 - a 1 * b 0 := by rfl
 
@@ -91,20 +93,26 @@ variable {R : Type*} [CommRing R]
 `[-A 1 2, A 0 2, -A 0 1]`. -/
 @[expose]
 def skewAxialVec (A : Matrix (Fin 3) (Fin 3) R) : Fin 3 → R := ![-A 1 2, A 0 2, -A 0 1]
+
 theorem skewAxialVec_def (A : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec A = ![-A 1 2, A 0 2, -A 0 1] := by rfl
+
 @[simp, grind =] theorem skewAxialVec_zero (A : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec A 0 = -A 1 2 := by rfl
+
 @[simp, grind =] theorem skewAxialVec_one (A : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec A 1 = A 0 2 := by rfl
+
 @[simp, grind =] theorem skewAxialVec_two (A : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec A 2 = -A 0 1 := by rfl
 
 /-- `PaperLib.Dynamics.skewAxialVec` sends zero to zero, commutes with negation, and is additive. -/
 @[simp] theorem skewAxialVec_zero_matrix : skewAxialVec (0 : Matrix (Fin 3) (Fin 3) R) = 0 := by
   ext i; fin_cases i <;> simp
+
 @[simp] theorem skewAxialVec_neg (A : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec (-A) = -skewAxialVec A := by ext i; fin_cases i <;> simp
+
 theorem skewAxialVec_add (A B : Matrix (Fin 3) (Fin 3) R) :
     skewAxialVec (A + B) = skewAxialVec A + skewAxialVec B := by
   ext i; fin_cases i <;> simp <;> ring
@@ -166,8 +174,10 @@ $J_w(x) = \widehat{w(x)}$. -/
 @[expose]
 def crossProductOperatorField (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ := TauCeti.crossProductMatrix ℝ (w x)
+
 theorem crossProductOperatorField_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) :
     crossProductOperatorField w = fun x ↦ TauCeti.crossProductMatrix ℝ (w x) := by rfl
+
 @[simp, grind =] theorem crossProductOperatorField_apply (w : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (x : Fin 3 → ℝ) : crossProductOperatorField w x = TauCeti.crossProductMatrix ℝ (w x) := by rfl
 
@@ -175,8 +185,10 @@ theorem crossProductOperatorField_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) :
 @[expose]
 noncomputable def crossHamiltonianVec (w : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (H : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ := w x ⨯₃ grad H x
+
 theorem crossHamiltonianVec_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (H : (Fin 3 → ℝ) → ℝ) :
     crossHamiltonianVec w H = fun x ↦ w x ⨯₃ grad H x := by rfl
+
 @[simp, grind =] theorem crossHamiltonianVec_apply (w : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (H : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : crossHamiltonianVec w H x = w x ⨯₃ grad H x := by rfl
 
@@ -184,8 +196,10 @@ theorem crossHamiltonianVec_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (H : (Fi
 @[expose]
 noncomputable def crossBracket (w : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (f g : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : ℝ := dotProduct (grad f x) (w x ⨯₃ grad g x)
+
 theorem crossBracket_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (f g : (Fin 3 → ℝ) → ℝ) :
     crossBracket w f g = fun x ↦ dotProduct (grad f x) (w x ⨯₃ grad g x) := by rfl
+
 theorem crossBracket_apply (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (f g : (Fin 3 → ℝ) → ℝ)
     (x : Fin 3 → ℝ) : crossBracket w f g x = dotProduct (grad f x) (w x ⨯₃ grad g x) := by rfl
 
@@ -193,8 +207,10 @@ theorem crossBracket_apply (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (f g : (Fin 3
 @[expose]
 def skewOperatorAxialField (J : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (x : Fin 3 → ℝ) :
     Fin 3 → ℝ := skewAxialVec (J x)
+
 theorem skewOperatorAxialField_def (J : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) :
     skewOperatorAxialField J = fun x ↦ skewAxialVec (J x) := by rfl
+
 @[simp, grind =] theorem skewOperatorAxialField_apply
     (J : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (x : Fin 3 → ℝ) :
     skewOperatorAxialField J x = skewAxialVec (J x) := by rfl
@@ -282,15 +298,19 @@ noncomputable def curl3D (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → 
   ![partialDeriv 1 (fun y ↦ F y 2) x - partialDeriv 2 (fun y ↦ F y 1) x,
     partialDeriv 2 (fun y ↦ F y 0) x - partialDeriv 0 (fun y ↦ F y 2) x,
     partialDeriv 0 (fun y ↦ F y 1) x - partialDeriv 1 (fun y ↦ F y 0) x]
+
 theorem curl3D_def (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     curl3D F x =
       ![partialDeriv 1 (fun y ↦ F y 2) x - partialDeriv 2 (fun y ↦ F y 1) x,
         partialDeriv 2 (fun y ↦ F y 0) x - partialDeriv 0 (fun y ↦ F y 2) x,
         partialDeriv 0 (fun y ↦ F y 1) x - partialDeriv 1 (fun y ↦ F y 0) x] := by rfl
+
 @[simp, grind =] theorem curl3D_apply_zero (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     curl3D F x 0 = partialDeriv 1 (fun y ↦ F y 2) x - partialDeriv 2 (fun y ↦ F y 1) x := by rfl
+
 @[simp, grind =] theorem curl3D_apply_one (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     curl3D F x 1 = partialDeriv 2 (fun y ↦ F y 0) x - partialDeriv 0 (fun y ↦ F y 2) x := by rfl
+
 @[simp, grind =] theorem curl3D_apply_two (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     curl3D F x 2 = partialDeriv 0 (fun y ↦ F y 1) x - partialDeriv 1 (fun y ↦ F y 0) x := by rfl
 
@@ -348,8 +368,10 @@ theorem curl3D_smul_grad {lam C : (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ}
 @[expose]
 noncomputable def helicityDensity (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   dotProduct (w x) (curl3D w x)
+
 theorem helicityDensity_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) :
     helicityDensity w = fun x ↦ dotProduct (w x) (curl3D w x) := by rfl
+
 theorem helicityDensity_apply (w : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     helicityDensity w x = dotProduct (w x) (curl3D w x) := by rfl
 
@@ -358,8 +380,10 @@ $w(x) \cdot (\nabla \times w)(x) = 0$ everywhere on $\mathbb{R}^3$. -/
 @[expose]
 def SatisfiesFrobeniusHelicity (w : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
   ∀ x, helicityDensity w x = 0
+
 theorem satisfiesFrobeniusHelicity_def (w : (Fin 3 → ℝ) → Fin 3 → ℝ) :
     SatisfiesFrobeniusHelicity w = (∀ x, helicityDensity w x = 0) := by rfl
+
 @[grind =] theorem satisfiesFrobeniusHelicity_iff {w : (Fin 3 → ℝ) → Fin 3 → ℝ} :
     SatisfiesFrobeniusHelicity w ↔ ∀ x, helicityDensity w x = 0 := by rfl
 
@@ -651,12 +675,14 @@ top Lie–Poisson structure on $\mathbb{R}^3 \cong \mathfrak{so}(3)^*$. -/
 @[expose]
 noncomputable def rigidBodyCasimir (x : Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2)
+
 theorem rigidBodyCasimir_def (x : Fin 3 → ℝ) :
     rigidBodyCasimir x = (1 / 2 : ℝ) * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) := by rfl
 
 /-- The radial axial vector field $w(x) = x$ of the Euler rigid-body Lie–Poisson bracket. -/
 @[expose]
 def rigidBodyKernelField (x : Fin 3 → ℝ) : Fin 3 → ℝ := x
+
 theorem rigidBodyKernelField_def (x : Fin 3 → ℝ) : rigidBodyKernelField x = x := by rfl
 
 /-- `PaperLib.Dynamics.rigidBodyCasimir` is of class `C^2` on $\mathbb{R}^3$. -/
@@ -737,12 +763,16 @@ theorem isInvariantMeasureDensity_one_rigidBody {H : (Fin 3 → ℝ) → ℝ} (h
 $\mathbb{R}^3$, which has constant nonzero helicity density $2$. -/
 @[expose]
 def contactHelicityField (x : Fin 3 → ℝ) : Fin 3 → ℝ := ![-x 1, x 0, 1]
+
 theorem contactHelicityField_def (x : Fin 3 → ℝ) :
     contactHelicityField x = ![-x 1, x 0, 1] := by rfl
+
 @[simp, grind =] theorem contactHelicityField_zero (x : Fin 3 → ℝ) :
     contactHelicityField x 0 = -x 1 := by rfl
+
 @[simp, grind =] theorem contactHelicityField_one (x : Fin 3 → ℝ) :
     contactHelicityField x 1 = x 0 := by rfl
+
 @[simp, grind =] theorem contactHelicityField_two (x : Fin 3 → ℝ) :
     contactHelicityField x 2 = 1 := by rfl
 

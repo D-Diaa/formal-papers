@@ -479,30 +479,43 @@ theorem vecConj_def (u : EuclideanSpace ℂ (Fin d)) :
 
 @[simp, grind =] theorem vecRe_apply (u : EuclideanSpace ℂ (Fin d)) (i : Fin d) :
     vecRe u i = (u i).re := rfl
+
 @[simp, grind =] theorem vecIm_apply (u : EuclideanSpace ℂ (Fin d)) (i : Fin d) :
     vecIm u i = (u i).im := rfl
+
 @[simp, grind =] theorem ofRealVec_apply (u : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     ofRealVec u i = (u i : ℂ) := rfl
+
 @[simp, grind =] theorem vecConj_apply (u : EuclideanSpace ℂ (Fin d)) (i : Fin d) :
     vecConj u i = star (u i) := rfl
 
 @[simp] theorem vecRe_zero : vecRe (0 : EuclideanSpace ℂ (Fin d)) = 0 := by ext i; simp
+
 @[simp] theorem vecIm_zero : vecIm (0 : EuclideanSpace ℂ (Fin d)) = 0 := by ext i; simp
+
 @[simp] theorem ofRealVec_zero : ofRealVec (0 : EuclideanSpace ℝ (Fin d)) = 0 := by ext i; simp
+
 @[simp] theorem vecConj_zero : vecConj (0 : EuclideanSpace ℂ (Fin d)) = 0 := by ext i; simp
 
 @[simp] theorem vecRe_add (u v : EuclideanSpace ℂ (Fin d)) :
     vecRe (u + v) = vecRe u + vecRe v := by ext i; simp
+
 @[simp] theorem vecIm_add (u v : EuclideanSpace ℂ (Fin d)) :
     vecIm (u + v) = vecIm u + vecIm v := by ext i; simp
+
 @[simp] theorem vecRe_sub (u v : EuclideanSpace ℂ (Fin d)) :
     vecRe (u - v) = vecRe u - vecRe v := by ext i; simp
+
 @[simp] theorem vecIm_sub (u v : EuclideanSpace ℂ (Fin d)) :
     vecIm (u - v) = vecIm u - vecIm v := by ext i; simp
+
 @[simp] theorem vecRe_neg (u : EuclideanSpace ℂ (Fin d)) : vecRe (-u) = -vecRe u := by ext i; simp
+
 @[simp] theorem vecIm_neg (u : EuclideanSpace ℂ (Fin d)) : vecIm (-u) = -vecIm u := by ext i; simp
+
 @[simp] theorem vecRe_smul_real (c : ℝ) (u : EuclideanSpace ℂ (Fin d)) :
     vecRe (c • u) = c • vecRe u := by ext i; simp
+
 @[simp] theorem vecIm_smul_real (c : ℝ) (u : EuclideanSpace ℂ (Fin d)) :
     vecIm (c • u) = c • vecIm u := by ext i; simp
 
@@ -522,20 +535,28 @@ theorem ofRealVec_vecRe_add_I_smul_vecIm (u : EuclideanSpace ℂ (Fin d)) :
 
 @[simp] theorem vecRe_vecConj (u : EuclideanSpace ℂ (Fin d)) :
     vecRe (vecConj u) = vecRe u := by ext i; simp
+
 @[simp] theorem vecIm_vecConj (u : EuclideanSpace ℂ (Fin d)) :
     vecIm (vecConj u) = -vecIm u := by ext i; simp
+
 @[simp] theorem vecConj_vecConj (u : EuclideanSpace ℂ (Fin d)) :
     vecConj (vecConj u) = u := by ext i; simp
+
 @[simp] theorem vecConj_add (u v : EuclideanSpace ℂ (Fin d)) :
     vecConj (u + v) = vecConj u + vecConj v := by ext i; simp
+
 @[simp] theorem vecConj_sub (u v : EuclideanSpace ℂ (Fin d)) :
     vecConj (u - v) = vecConj u - vecConj v := by ext i; simp
+
 @[simp] theorem vecConj_neg (u : EuclideanSpace ℂ (Fin d)) :
     vecConj (-u) = -vecConj u := by ext i; simp
+
 @[simp] theorem vecConj_smul_complex (c : ℂ) (u : EuclideanSpace ℂ (Fin d)) :
     vecConj (c • u) = star c • vecConj u := by ext i; simp
+
 @[simp] theorem vecConj_smul_real (c : ℝ) (u : EuclideanSpace ℂ (Fin d)) :
     vecConj (c • u) = c • vecConj u := by ext i; simp
+
 @[simp] theorem vecConj_eq_zero_iff (u : EuclideanSpace ℂ (Fin d)) : vecConj u = 0 ↔ u = 0 :=
   ⟨fun h ↦ by simpa using congrArg vecConj h, fun h ↦ by simp [h]⟩
 
@@ -567,7 +588,9 @@ theorem inner_vecConj (u v : EuclideanSpace ℂ (Fin d)) :
     { toFun := vecConj, map_add' := vecConj_add, map_smul' := vecConj_smul_real }
 
 @[simp] theorem vecReCLM_apply (u : EuclideanSpace ℂ (Fin d)) : vecReCLM d u = vecRe u := rfl
+
 @[simp] theorem vecImCLM_apply (u : EuclideanSpace ℂ (Fin d)) : vecImCLM d u = vecIm u := rfl
+
 @[simp] theorem vecConjCLM_apply (u : EuclideanSpace ℂ (Fin d)) : vecConjCLM d u = vecConj u := rfl
 
 private lemma partialDeriv_complex_re {f : EuclideanSpace ℝ (Fin d) → ℂ}

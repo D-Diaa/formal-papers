@@ -353,9 +353,9 @@ lemma laxQMinus_def (y yp ypp u ζ : ℂ) :
     laxQMinus y yp ypp u ζ = yp + ypp / (2 * u ^ 2) - 1 / (4 * (ζ + 2 * y)) := by rfl
 
 /-- Exact algebraic gauge identity for the $\lambda$-equation:
-when $u^4 = \lambda + 2y$, $u \neq 0$, and $y'' = 6y^2 - x$, the vector
-$\psi = e^{-\Phi} T(u) m$ satisfies $\psi' = A \psi$ if and only if
-$m_1' = 2 \Phi' m_1 + q_+ m_2$ and $m_2' = q_- m_1$. -/
+when $u^4 = \lambda + 2y$, $u \neq 0$, and $y'' = 6y^2 - x$, if
+$m_1' = \gamma' (2 \Phi' m_1 + q_+ m_2)$ and $m_2' = \gamma' q_- m_1$,
+then $\psi = e^{-\Phi} T(u) m$ satisfies $\psi' = \gamma' A \psi$. -/
 lemma hasDerivAt_lax_gauge_ode {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
     {x y yp ypp : ℂ} (hpi : ypp = 6 * y ^ 2 - x)
     {γ u φ : 𝕜 → ℂ} {m : 𝕜 → ℂ × ℂ} {t₀ : 𝕜} {γ' : ℂ}
@@ -492,7 +492,7 @@ lemma hasDerivAt_laxPhase_y {x ζ : ℂ} {u : ℂ → ℂ} {y₀ : ℂ}
 
 end LaxAlgebra
 
-/-! ### 2. Global Linear ODE Existence, Uniqueness, and $x$-Transport for the Lax Equation -/
+/-! ### 2. Global Linear ODE Existence and Uniqueness for the Lax Equation -/
 
 section LinearOdeGlobal
 
@@ -1086,7 +1086,7 @@ lemma eq_smul_of_laxDet_eq_zero {x y yp : ℂ} {u v : ℂ → ℂ × ℂ}
 
 end LinearOdeGlobal
 
-/-! ### 3. Abstract Linear Resolvent and Unified 1-Step Ray Volterra Contraction -/
+/-! ### 3. Abstract Linear Resolvent -/
 
 section RayVolterra
 

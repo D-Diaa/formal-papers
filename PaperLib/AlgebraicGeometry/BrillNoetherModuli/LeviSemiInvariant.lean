@@ -39,7 +39,9 @@ private def leviBlockSizes {a b : ℕ} (n : Fin a → ℕ) (m : Fin b → ℕ) :
     else 1
 
 private def leviIdxA {a b : ℕ} (i : Fin a) : Fin (a + b + 1) := ⟨i.1, by omega⟩
+
 private def leviIdxB {a b : ℕ} (j : Fin b) : Fin (a + b + 1) := ⟨a + j.1, by omega⟩
+
 private def leviIdxT (a b : ℕ) : Fin (a + b + 1) := ⟨a + b, by omega⟩
 
 private lemma leviBlockSizes_idxA {a b : ℕ} (n : Fin a → ℕ) (m : Fin b → ℕ) (i : Fin a) :

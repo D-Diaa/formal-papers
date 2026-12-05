@@ -934,8 +934,8 @@ theorem defectSingleConst_nonneg (d e N : ℕ) (M : ℝ) : 0 ≤ defectSingleCon
   unfold defectSingleConst
   positivity [termConst_nonneg d e N M, prodHolderConst_nonneg N M]
 
-/-- Explicit constant for the two-path almost-multiplicativity defect difference bound of
-`taylorFormApprox`. -/
+/-- Explicit constant $3 (N + 1)^4 (\mathrm{termConst})^2 (1 + \mathrm{prodHolderConst})$
+used in two-path defect difference estimates for `taylorFormApprox`. -/
 noncomputable def defectDiffConst (d e N : ℕ) (M : ℝ) : ℝ :=
   3 * ((N + 1 : ℕ) : ℝ) ^ 4 * termConst d e N M ^ 2 * (1 + prodHolderConst N M)
 

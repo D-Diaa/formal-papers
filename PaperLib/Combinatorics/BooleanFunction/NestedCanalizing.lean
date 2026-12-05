@@ -95,12 +95,15 @@ variable {ι : Type*}
 $f(x) = b$ for all $x \in X$ with $x_i = a$. -/
 def IsCanalizingOnAt (X : Set (ι → Bool)) (f : X → Bool) (i : ι) (a b : Bool) : Prop :=
   ∀ x : X, x.1 i = a → f x = b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsCanalizingOnAt`. -/
 lemma isCanalizingOnAt_def (X : Set (ι → Bool)) (f : X → Bool) (i : ι) (a b : Bool) :
     IsCanalizingOnAt X f i a b = (∀ x : X, x.1 i = a → f x = b) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsCanalizingOnAt`. -/
 @[grind =] lemma isCanalizingOnAt_iff {X : Set (ι → Bool)} {f : X → Bool} {i : ι}
     {a b : Bool} : IsCanalizingOnAt X f i a b ↔ ∀ x : X, x.1 i = a → f x = b := Iff.rfl
+
 /-- Domain monotonicity for `PaperLib.BooleanFunction.IsCanalizingOnAt`. -/
 lemma IsCanalizingOnAt.mono {X Y : Set (ι → Bool)} {f : Y → Bool} {i : ι} {a b : Bool}
     (hf : IsCanalizingOnAt Y f i a b) (hXY : X ⊆ Y) :
@@ -110,12 +113,15 @@ lemma IsCanalizingOnAt.mono {X Y : Set (ι → Bool)} {f : Y → Bool} {i : ι} 
 `PaperLib.BooleanFunction.IsCanalizingOnAt` at some $(i, a, b)$. -/
 def IsCanalizingOn (X : Set (ι → Bool)) (f : X → Bool) : Prop :=
   ∃ i a b, IsCanalizingOnAt X f i a b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsCanalizingOn`. -/
 lemma isCanalizingOn_def (X : Set (ι → Bool)) (f : X → Bool) :
     IsCanalizingOn X f = (∃ i a b, IsCanalizingOnAt X f i a b) := by rfl
+
 /-- Existential characterization of `PaperLib.BooleanFunction.IsCanalizingOn`. -/
 lemma isCanalizingOn_iff {X : Set (ι → Bool)} {f : X → Bool} :
     IsCanalizingOn X f ↔ ∃ i a b, IsCanalizingOnAt X f i a b := Iff.rfl
+
 /-- Domain monotonicity for `PaperLib.BooleanFunction.IsCanalizingOn`. -/
 lemma IsCanalizingOn.mono {X Y : Set (ι → Bool)} {f : Y → Bool}
     (hf : IsCanalizingOn Y f) (hXY : X ⊆ Y) :
@@ -126,9 +132,11 @@ lemma IsCanalizingOn.mono {X Y : Set (ι → Bool)} {f : Y → Bool}
 $x_i \ne a$ with $f(x) \ne b$. -/
 def IsStrictCanalizingAt (f : (ι → Bool) → Bool) (i : ι) (a b : Bool) : Prop :=
   (∀ x, x i = a → f x = b) ∧ ∃ x, x i ≠ a ∧ f x ≠ b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsStrictCanalizingAt`. -/
 lemma isStrictCanalizingAt_def (f : (ι → Bool) → Bool) (i : ι) (a b : Bool) :
     IsStrictCanalizingAt f i a b = ((∀ x, x i = a → f x = b) ∧ ∃ x, x i ≠ a ∧ f x ≠ b) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsStrictCanalizingAt`. -/
 @[grind =] lemma isStrictCanalizingAt_iff {f : (ι → Bool) → Bool} {i : ι} {a b : Bool} :
     IsStrictCanalizingAt f i a b ↔ (∀ x, x i = a → f x = b) ∧ ∃ x, x i ≠ a ∧ f x ≠ b := Iff.rfl
@@ -136,9 +144,11 @@ lemma isStrictCanalizingAt_def (f : (ι → Bool) → Bool) (i : ι) (a b : Bool
 /-- A total Boolean function is strictly canalizing if it satisfies
 `PaperLib.BooleanFunction.IsStrictCanalizingAt` at some $(i, a, b)$. -/
 def IsStrictCanalizing (f : (ι → Bool) → Bool) : Prop := ∃ i a b, IsStrictCanalizingAt f i a b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsStrictCanalizing`. -/
 lemma isStrictCanalizing_def (f : (ι → Bool) → Bool) :
     IsStrictCanalizing f = (∃ i a b, IsStrictCanalizingAt f i a b) := by rfl
+
 /-- Existential characterization of `PaperLib.BooleanFunction.IsStrictCanalizing`. -/
 lemma isStrictCanalizing_iff {f : (ι → Bool) → Bool} :
     IsStrictCanalizing f ↔ ∃ i a b, IsStrictCanalizingAt f i a b := Iff.rfl
@@ -149,6 +159,7 @@ lemma IsStrictCanalizingAt.isCanalizingOnAt {f : (ι → Bool) → Bool} {i : ι
     (hf : IsStrictCanalizingAt f i a b) :
     IsCanalizingOnAt Set.univ (fun x : (Set.univ : Set (ι → Bool)) ↦ f x.1) i a b :=
   fun x hx ↦ hf.1 x.1 hx
+
 /-- Every strictly canalizing Boolean function is canalizing on `Set.univ`. -/
 lemma IsStrictCanalizing.isCanalizingOn {f : (ι → Bool) → Bool} (hf : IsStrictCanalizing f) :
     IsCanalizingOn Set.univ (fun x : (Set.univ : Set (ι → Bool)) ↦ f x.1) :=
@@ -188,12 +199,14 @@ def IsPartialNestedCanalizingWith (X : Set (ι → Bool)) (f : X → Bool)
     (σ : Fin (Fintype.card ι) ≃ ι) (a b : Fin (Fintype.card ι) → Bool) : Prop :=
   ∀ (r : Fin (Fintype.card ι)) (x : X),
     (∀ j < r, x.1 (σ j) ≠ a j) → x.1 (σ r) = a r → f x = b r
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsPartialNestedCanalizingWith`. -/
 lemma isPartialNestedCanalizingWith_def (X : Set (ι → Bool)) (f : X → Bool)
     (σ : Fin (Fintype.card ι) ≃ ι) (a b : Fin (Fintype.card ι) → Bool) :
     IsPartialNestedCanalizingWith X f σ a b =
       (∀ (r : Fin (Fintype.card ι)) (x : X),
         (∀ j < r, x.1 (σ j) ≠ a j) → x.1 (σ r) = a r → f x = b r) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsPartialNestedCanalizingWith`. -/
 @[grind =] lemma isPartialNestedCanalizingWith_iff {X : Set (ι → Bool)} {f : X → Bool}
     {σ : Fin (Fintype.card ι) ≃ ι} {a b : Fin (Fintype.card ι) → Bool} :
@@ -214,12 +227,15 @@ lemma IsPartialNestedCanalizingWith.isCanalizingOnAt_zero [Nonempty ι] {X : Set
 there exist $\sigma, a, b$ witnessing `PaperLib.BooleanFunction.IsPartialNestedCanalizingWith`. -/
 def IsPartialNestedCanalizing (X : Set (ι → Bool)) (f : X → Bool) : Prop :=
   ∃ σ a b, IsPartialNestedCanalizingWith X f σ a b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsPartialNestedCanalizing`. -/
 lemma isPartialNestedCanalizing_def (X : Set (ι → Bool)) (f : X → Bool) :
     IsPartialNestedCanalizing X f = (∃ σ a b, IsPartialNestedCanalizingWith X f σ a b) := by rfl
+
 /-- Existential characterization of `PaperLib.BooleanFunction.IsPartialNestedCanalizing`. -/
 lemma isPartialNestedCanalizing_iff {X : Set (ι → Bool)} {f : X → Bool} :
     IsPartialNestedCanalizing X f ↔ ∃ σ a b, IsPartialNestedCanalizingWith X f σ a b := Iff.rfl
+
 /-- Every partial nested canalizing function on a nonempty index type $\iota$ is canalizing on
 $X$ at its leading variable $\sigma(0)$. -/
 lemma IsPartialNestedCanalizing.isCanalizingOn [Nonempty ι] {X : Set (ι → Bool)}
@@ -230,10 +246,12 @@ lemma IsPartialNestedCanalizing.isCanalizingOn [Nonempty ι] {X : Set (ι → Bo
 function $x \mapsto F(x)_j$ satisfies `PaperLib.BooleanFunction.IsPartialNestedCanalizing`. -/
 def IsPartialNestedCanalizingNet (X : Set (ι → Bool)) (F : X → X) : Prop :=
   ∀ j : ι, IsPartialNestedCanalizing X (fun x ↦ (F x).1 j)
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsPartialNestedCanalizingNet`. -/
 lemma isPartialNestedCanalizingNet_def (X : Set (ι → Bool)) (F : X → X) :
     IsPartialNestedCanalizingNet X F =
       (∀ j : ι, IsPartialNestedCanalizing X (fun x ↦ (F x).1 j)) := by rfl
+
 /-- Coordinatewise characterization of `PaperLib.BooleanFunction.IsPartialNestedCanalizingNet`. -/
 lemma isPartialNestedCanalizingNet_iff {X : Set (ι → Bool)} {F : X → X} :
     IsPartialNestedCanalizingNet X F ↔
@@ -245,18 +263,21 @@ def IsNestedCanalizingWith (f : (ι → Bool) → Bool) (σ : Fin (Fintype.card 
     (a b : Fin (Fintype.card ι) → Bool) : Prop :=
   ∀ (r : Fin (Fintype.card ι)) (x : ι → Bool),
     (∀ j < r, x (σ j) ≠ a j) → x (σ r) = a r → f x = b r
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsNestedCanalizingWith`. -/
 lemma isNestedCanalizingWith_def (f : (ι → Bool) → Bool) (σ : Fin (Fintype.card ι) ≃ ι)
     (a b : Fin (Fintype.card ι) → Bool) :
     IsNestedCanalizingWith f σ a b =
       (∀ (r : Fin (Fintype.card ι)) (x : ι → Bool),
         (∀ j < r, x (σ j) ≠ a j) → x (σ r) = a r → f x = b r) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsNestedCanalizingWith`. -/
 @[grind =] lemma isNestedCanalizingWith_iff {f : (ι → Bool) → Bool}
     {σ : Fin (Fintype.card ι) ≃ ι} {a b : Fin (Fintype.card ι) → Bool} :
     IsNestedCanalizingWith f σ a b ↔
       ∀ (r : Fin (Fintype.card ι)) (x : ι → Bool),
         (∀ j < r, x (σ j) ≠ a j) → x (σ r) = a r → f x = b r := Iff.rfl
+
 /-- Equivalence between `PaperLib.BooleanFunction.IsNestedCanalizingWith` and
 `PaperLib.BooleanFunction.IsPartialNestedCanalizingWith` on `Set.univ`. -/
 lemma isNestedCanalizingWith_iff_partial_univ (f : (ι → Bool) → Bool)
@@ -270,12 +291,15 @@ lemma isNestedCanalizingWith_iff_partial_univ (f : (ι → Bool) → Bool)
 canalizing if there exist $\sigma, a, b$ witnessing
 `PaperLib.BooleanFunction.IsNestedCanalizingWith`. -/
 def IsNestedCanalizing (f : (ι → Bool) → Bool) : Prop := ∃ σ a b, IsNestedCanalizingWith f σ a b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsNestedCanalizing`. -/
 lemma isNestedCanalizing_def (f : (ι → Bool) → Bool) :
     IsNestedCanalizing f = (∃ σ a b, IsNestedCanalizingWith f σ a b) := by rfl
+
 /-- Existential characterization of `PaperLib.BooleanFunction.IsNestedCanalizing`. -/
 lemma isNestedCanalizing_iff {f : (ι → Bool) → Bool} :
     IsNestedCanalizing f ↔ ∃ σ a b, IsNestedCanalizingWith f σ a b := Iff.rfl
+
 /-- Total nested canalizing functions coincide with partial nested canalizing functions on
 `Set.univ`. -/
 theorem isNestedCanalizing_iff_partial_univ (f : (ι → Bool) → Bool) :
@@ -290,12 +314,15 @@ nested canalizing if each coordinate function $x \mapsto F(x)_j$ satisfies
 `PaperLib.BooleanFunction.IsNestedCanalizing`. -/
 def IsNestedCanalizingNet (F : (ι → Bool) → (ι → Bool)) : Prop :=
   ∀ j : ι, IsNestedCanalizing (fun x ↦ F x j)
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsNestedCanalizingNet`. -/
 lemma isNestedCanalizingNet_def (F : (ι → Bool) → (ι → Bool)) :
     IsNestedCanalizingNet F = (∀ j : ι, IsNestedCanalizing (fun x ↦ F x j)) := by rfl
+
 /-- Coordinatewise characterization of `PaperLib.BooleanFunction.IsNestedCanalizingNet`. -/
 lemma isNestedCanalizingNet_iff {F : (ι → Bool) → (ι → Bool)} :
     IsNestedCanalizingNet F ↔ ∀ j : ι, IsNestedCanalizing (fun x ↦ F x j) := Iff.rfl
+
 /-- Total nested canalizing networks coincide with partial nested canalizing networks on
 `Set.univ`. -/
 theorem isNestedCanalizingNet_iff_partial_univ (F : (ι → Bool) → (ι → Bool)) :
@@ -313,6 +340,7 @@ def IsStrictNestedCanalizingWith (f : (ι → Bool) → Bool) (σ : Fin (Fintype
   IsNestedCanalizingWith f σ a b ∧
     ∀ x, (∀ j, x (σ j) ≠ a j) →
       ∀ hk : 0 < Fintype.card ι, f x = !(b ⟨Fintype.card ι - 1, Nat.sub_lt hk Nat.zero_lt_one⟩)
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsStrictNestedCanalizingWith`. -/
 lemma isStrictNestedCanalizingWith_def (f : (ι → Bool) → Bool)
     (σ : Fin (Fintype.card ι) ≃ ι) (a b : Fin (Fintype.card ι) → Bool) :
@@ -321,6 +349,7 @@ lemma isStrictNestedCanalizingWith_def (f : (ι → Bool) → Bool)
         ∀ x, (∀ j, x (σ j) ≠ a j) →
           ∀ hk : 0 < Fintype.card ι,
             f x = !(b ⟨Fintype.card ι - 1, Nat.sub_lt hk Nat.zero_lt_one⟩)) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsStrictNestedCanalizingWith`. -/
 lemma isStrictNestedCanalizingWith_iff {f : (ι → Bool) → Bool}
     {σ : Fin (Fintype.card ι) ≃ ι} {a b : Fin (Fintype.card ι) → Bool} :
@@ -334,12 +363,15 @@ lemma isStrictNestedCanalizingWith_iff {f : (ι → Bool) → Bool}
 `PaperLib.BooleanFunction.IsStrictNestedCanalizingWith` at some $(\sigma, a, b)$. -/
 def IsStrictNestedCanalizing (f : (ι → Bool) → Bool) : Prop :=
   ∃ σ a b, IsStrictNestedCanalizingWith f σ a b
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsStrictNestedCanalizing`. -/
 lemma isStrictNestedCanalizing_def (f : (ι → Bool) → Bool) :
     IsStrictNestedCanalizing f = (∃ σ a b, IsStrictNestedCanalizingWith f σ a b) := by rfl
+
 /-- Existential characterization of `PaperLib.BooleanFunction.IsStrictNestedCanalizing`. -/
 lemma isStrictNestedCanalizing_iff {f : (ι → Bool) → Bool} :
     IsStrictNestedCanalizing f ↔ ∃ σ a b, IsStrictNestedCanalizingWith f σ a b := Iff.rfl
+
 /-- Every strictly nested canalizing Boolean function is nested canalizing. -/
 lemma IsStrictNestedCanalizing.isNestedCanalizing {f : (ι → Bool) → Bool}
     (hf : IsStrictNestedCanalizing f) : IsNestedCanalizing f :=
@@ -378,11 +410,13 @@ section PermNestedCanalizing
 def IsPartialNestedCanalizingPermWith {k : ℕ} (X : Set (Fin k → Bool)) (f : X → Bool)
     (σ : Equiv.Perm (Fin k)) (a b : Fin k → Bool) : Prop :=
   ∀ (r : Fin k) (x : X), (∀ j < r, x.1 (σ j) ≠ a j) → x.1 (σ r) = a r → f x = b r
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.IsPartialNestedCanalizingPermWith`. -/
 lemma isPartialNestedCanalizingPermWith_def {k : ℕ} (X : Set (Fin k → Bool)) (f : X → Bool)
     (σ : Equiv.Perm (Fin k)) (a b : Fin k → Bool) :
     IsPartialNestedCanalizingPermWith X f σ a b =
       (∀ (r : Fin k) (x : X), (∀ j < r, x.1 (σ j) ≠ a j) → x.1 (σ r) = a r → f x = b r) := by rfl
+
 /-- Logical characterization of `PaperLib.BooleanFunction.IsPartialNestedCanalizingPermWith`. -/
 @[grind =] lemma isPartialNestedCanalizingPermWith_iff {k : ℕ} {X : Set (Fin k → Bool)}
     {f : X → Bool} {σ : Equiv.Perm (Fin k)} {a b : Fin k → Bool} :
@@ -413,11 +447,13 @@ lemma IsPartialNestedCanalizingWith.mono {ι : Type*} [Fintype ι] {X Y : Set (�
     (hf : IsPartialNestedCanalizingWith Y f σ a b) (hXY : X ⊆ Y) :
     IsPartialNestedCanalizingWith X (fun x ↦ f ⟨x.1, hXY x.2⟩) σ a b :=
   fun r x hlt hr ↦ hf r ⟨x.1, hXY x.2⟩ hlt hr
+
 /-- Domain monotonicity for `PaperLib.BooleanFunction.IsPartialNestedCanalizing`. -/
 theorem IsPartialNestedCanalizing.mono {ι : Type*} [Fintype ι] {X Y : Set (ι → Bool)}
     {f : Y → Bool} (hf : IsPartialNestedCanalizing Y f) (hXY : X ⊆ Y) :
     IsPartialNestedCanalizing X (fun x ↦ f ⟨x.1, hXY x.2⟩) :=
   let ⟨σ, a, b, h⟩ := hf; ⟨σ, a, b, h.mono hXY⟩
+
 /-- Any total nested canalizing function restricts to a partial nested canalizing function on every
 domain $X \subseteq (\iota \to \mathrm{Bool})$. -/
 lemma IsNestedCanalizing.partial_of_subset {ι : Type*} [Fintype ι] {f : (ι → Bool) → Bool}
@@ -460,6 +496,7 @@ theorem IsPartialNestedCanalizing.congr_index {ι ι' : Type*} [Fintype ι] [Fin
       (fun y ↦ f ⟨y.1 ∘ e, y.2⟩) :=
   let ⟨σ, a, b, h⟩ := hf
   ⟨_, _, _, (isPartialNestedCanalizingWith_congr_index_iff X f e σ a b).mpr h⟩
+
 /-- Partial nested canalization is invariant under index-type equivalence transport. -/
 theorem isPartialNestedCanalizing_congr_index_iff {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (X : Set (ι → Bool)) (f : X → Bool) (e : ι ≃ ι') :
@@ -483,6 +520,7 @@ theorem IsNestedCanalizing.congr_index {ι ι' : Type*} [Fintype ι] [Fintype ι
     IsNestedCanalizing (fun y : ι' → Bool ↦ f (y ∘ e)) :=
   (isNestedCanalizing_iff_partial_univ _).mpr
     (((isNestedCanalizing_iff_partial_univ f).mp hf).congr_index e)
+
 /-- Total nested canalization is invariant under index-type equivalence transport. -/
 theorem isNestedCanalizing_congr_index_iff {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (f : (ι → Bool) → Bool) (e : ι ≃ ι') :
@@ -498,12 +536,15 @@ variable {ι : Type*} [DecidableEq ι]
 by pinning coordinate $i_0$ to $c$. -/
 def pinEmbed (i₀ : ι) (c : Bool) (y : {j : ι // j ≠ i₀} → Bool) (i : ι) : Bool :=
   if h : i = i₀ then c else y ⟨i, h⟩
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.pinEmbed`. -/
 lemma pinEmbed_def (i₀ : ι) (c : Bool) (y : {j : ι // j ≠ i₀} → Bool) :
     pinEmbed i₀ c y = fun i ↦ if h : i = i₀ then c else y ⟨i, h⟩ := by rfl
+
 /-- Evaluating `PaperLib.BooleanFunction.pinEmbed` at the pinned coordinate $i_0$ yields $c$. -/
 @[simp, grind =] lemma pinEmbed_self (i₀ : ι) (c : Bool) (y : {j : ι // j ≠ i₀} → Bool) :
     pinEmbed i₀ c y i₀ = c := by simp [pinEmbed]
+
 /-- Evaluating `PaperLib.BooleanFunction.pinEmbed` at a coordinate $j \ne i_0$ yields $y_j$. -/
 @[simp, grind =] lemma pinEmbed_ne {i₀ j : ι} (c : Bool) (y : {k : ι // k ≠ i₀} → Bool)
     (hj : j ≠ i₀) : pinEmbed i₀ c y j = y ⟨j, hj⟩ := by simp [pinEmbed, hj]
@@ -513,17 +554,23 @@ lemma pinEmbed_def (i₀ : ι) (c : Bool) (y : {j : ι // j ≠ i₀} → Bool) 
 @[expose] def pinSet (X : Set (ι → Bool)) (i₀ : ι) (c : Bool) :
     Set ({j : ι // j ≠ i₀} → Bool) :=
   pinEmbed i₀ c ⁻¹' X
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.pinSet`. -/
 lemma pinSet_def (X : Set (ι → Bool)) (i₀ : ι) (c : Bool) :
     pinSet X i₀ c = pinEmbed i₀ c ⁻¹' X := rfl
+
 /-- Membership characterization for `PaperLib.BooleanFunction.pinSet`. -/
 @[simp, grind =] lemma mem_pinSet_iff {X : Set (ι → Bool)} {i₀ : ι} {c : Bool}
     {y : {j : ι // j ≠ i₀} → Bool} : y ∈ pinSet X i₀ c ↔ pinEmbed i₀ c y ∈ X := Iff.rfl
+
 @[simp] lemma pinSet_univ (i₀ : ι) (c : Bool) : pinSet Set.univ i₀ c = Set.univ := rfl
+
 @[simp] lemma pinSet_empty (i₀ : ι) (c : Bool) : pinSet ∅ i₀ c = ∅ := rfl
+
 /-- Domain monotonicity for `PaperLib.BooleanFunction.pinSet`. -/
 lemma pinSet_mono {X Y : Set (ι → Bool)} (hXY : X ⊆ Y) (i₀ : ι) (c : Bool) :
     pinSet X i₀ c ⊆ pinSet Y i₀ c := fun _ hy ↦ hXY hy
+
 /-- `PaperLib.BooleanFunction.pinEmbed` is injective. -/
 lemma pinEmbed_injective (i₀ : ι) (c : Bool) : Function.Injective (pinEmbed i₀ c) := by
   intro y₁ y₂ h; ext j; simpa [pinEmbed_ne c _ j.2] using congr_fun h j.1
@@ -709,20 +756,26 @@ section Witnesses
 
 /-- Finite Boolean conjunction on $\iota \to \mathrm{Bool}$. -/
 def andBool {ι : Type*} [Fintype ι] (z : ι → Bool) : Bool := decide (∀ i : ι, z i = true)
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.andBool`. -/
 lemma andBool_def {ι : Type*} [Fintype ι] (z : ι → Bool) :
     andBool z = decide (∀ i : ι, z i = true) := by rfl
+
 @[grind =] lemma andBool_eq_true_iff {ι : Type*} [Fintype ι] {z : ι → Bool} :
     andBool z = true ↔ ∀ i : ι, z i = true := decide_eq_true_iff
+
 @[grind =] lemma andBool_eq_false_iff {ι : Type*} [Fintype ι] {z : ι → Bool} :
     andBool z = false ↔ ∃ i : ι, z i = false := by simp [andBool]
+
 @[simp, grind =] lemma andBool_true {ι : Type*} [Fintype ι] :
     andBool (fun _ : ι ↦ true) = true := by simp [andBool]
 
 /-- Two-variable exclusive-or on $\mathrm{Fin}\,2 \to \mathrm{Bool}$. -/
 def xorBool (x : Fin 2 → Bool) : Bool := xor (x 0) (x 1)
+
 /-- Definitional unfolding of `PaperLib.BooleanFunction.xorBool`. -/
 lemma xorBool_def (x : Fin 2 → Bool) : xorBool x = xor (x 0) (x 1) := by rfl
+
 @[simp, grind =] lemma xorBool_apply (x : Fin 2 → Bool) : xorBool x = xor (x 0) (x 1) := by rfl
 
 /-- Every constant Boolean function on a finite index type $\iota$ is nested canalizing. -/

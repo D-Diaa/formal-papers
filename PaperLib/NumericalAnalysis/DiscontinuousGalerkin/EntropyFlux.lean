@@ -283,12 +283,18 @@ namespace IsUniformlyConvexEntropyOn
 variable {U B : Set E} {η : E → ℝ} {μ ν : ℝ}
 
 theorem isOpen (h : IsUniformlyConvexEntropyOn U B η μ ν) : IsOpen U := h.1
+
 theorem convex (h : IsUniformlyConvexEntropyOn U B η μ ν) : Convex ℝ B := h.2.1
+
 theorem subset (h : IsUniformlyConvexEntropyOn U B η μ ν) : B ⊆ U := h.2.2.1
+
 theorem contDiffOn (h : IsUniformlyConvexEntropyOn U B η μ ν) : ContDiffOn ℝ 2 η U :=
   h.2.2.2.1
+
 theorem mu_pos (h : IsUniformlyConvexEntropyOn U B η μ ν) : 0 < μ := h.2.2.2.2.1
+
 theorem mu_le_nu (h : IsUniformlyConvexEntropyOn U B η μ ν) : μ ≤ ν := h.2.2.2.2.2.1
+
 theorem nu_pos (h : IsUniformlyConvexEntropyOn U B η μ ν) : 0 < ν :=
   h.mu_pos.trans_le h.mu_le_nu
 

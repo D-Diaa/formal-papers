@@ -493,7 +493,9 @@ def standardSeq (d : ℕ → ℕ) : ℕ → List Bool
   | k + 2 => (standardSeq d (k + 1)).wordPow (d (k + 1)) ++ standardSeq d k
 
 @[simp, grind =] lemma standardSeq_zero (d : ℕ → ℕ) : standardSeq d 0 = [true] := rfl
+
 @[simp, grind =] lemma standardSeq_one (d : ℕ → ℕ) : standardSeq d 1 = [false] := rfl
+
 @[simp, grind =] lemma standardSeq_add_two (d : ℕ → ℕ) (k : ℕ) :
     standardSeq d (k + 2) =
       (standardSeq d (k + 1)).wordPow (d (k + 1)) ++ standardSeq d k := rfl
@@ -508,6 +510,7 @@ def standardWord (d : ℕ → ℕ) (k : ℤ) : List Bool :=
   if k < -1 then [] else standardSeq d (k + 1).toNat
 
 @[simp, grind =] lemma standardWord_neg_one (d : ℕ → ℕ) : standardWord d (-1) = [true] := rfl
+
 @[simp, grind =] lemma standardWord_zero (d : ℕ → ℕ) : standardWord d 0 = [false] := rfl
 
 lemma standardWord_natCast_succ (d : ℕ → ℕ) (n : ℕ) :

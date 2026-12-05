@@ -44,39 +44,52 @@ theorem hermiteKernel_def (N : ℕ) (x y : ℝ) :
     hermiteKernel N x y =
       ∑ j ∈ Finset.range N, TauCeti.hermiteFunction j x * TauCeti.hermiteFunction j y := by
   rfl
+
 /-- The GUE soft-edge coordinate map `x_N(u) = √(2 N) + u / (√2 N^{1/6})`. -/
 def gueEdgeScale (N : ℕ) (u : ℝ) : ℝ :=
   Real.sqrt (2 * N) + u / (Real.sqrt 2 * (N : ℝ) ^ ((1 : ℝ) / 6))
+
 /-- The edge-rescaled Hermite correlation kernel at the GUE soft edge. -/
 def rescaledHermiteKernel (N : ℕ) (u v : ℝ) : ℝ :=
   (1 / (Real.sqrt 2 * (N : ℝ) ^ ((1 : ℝ) / 6))) *
     hermiteKernel N (gueEdgeScale N u) (gueEdgeScale N v)
+
 /-- The edge-rescaled `n`-th Hermite function `2^{-1/4} N^{1/12} ψ_n(x_N(u))`. -/
 def rescaledHermiteFunc (N n : ℕ) (u : ℝ) : ℝ :=
   (2 : ℝ) ^ (-(1 : ℝ) / 4) * (N : ℝ) ^ ((1 : ℝ) / 12) *
     TauCeti.hermiteFunction n (gueEdgeScale N u)
+
 /-- The Airy function via the shifted contour `t = w + i`:
 `Ai(u) = (2 π)⁻¹ Re ∫ exp(i ((w + i)^3 / 3 + u (w + i))) dw`. -/
 def airyEdgeFunc (u : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ *
     (∫ w : ℝ, Complex.exp
       (Complex.I * (((w : ℂ) + Complex.I) ^ 3 / 3 + (u : ℂ) * ((w : ℂ) + Complex.I)))).re
+
 /-- The Airy correlation kernel `K_Ai(u, v) = ∫_{0}^{∞} Ai(u + w) Ai(v + w) dw`. -/
 def airyEdgeKernel (u v : ℝ) : ℝ :=
   ∫ w in Set.Ioi (0 : ℝ), airyEdgeFunc (u + w) * airyEdgeFunc (v + w)
+
 @[simp] theorem hermiteKernel_zero (x y : ℝ) : hermiteKernel 0 x y = 0 := by simp [hermiteKernel]
+
 theorem hermiteKernel_symm (N : ℕ) (x y : ℝ) : hermiteKernel N x y = hermiteKernel N y x := by
   simp only [hermiteKernel, mul_comm]
+
 @[simp] theorem gueEdgeScale_zero_arg (N : ℕ) : gueEdgeScale N 0 = Real.sqrt (2 * N) := by
   simp [gueEdgeScale]
+
 @[simp] theorem rescaledHermiteKernel_zero (u v : ℝ) : rescaledHermiteKernel 0 u v = 0 := by
   simp [rescaledHermiteKernel]
+
 theorem rescaledHermiteKernel_symm (N : ℕ) (u v : ℝ) :
     rescaledHermiteKernel N u v = rescaledHermiteKernel N v u := by
   simp only [rescaledHermiteKernel, hermiteKernel_symm]
+
 theorem airyEdgeKernel_symm (u v : ℝ) : airyEdgeKernel u v = airyEdgeKernel v u := by
   simp only [airyEdgeKernel, mul_comm]
+
 /-! ### Elementary real and complex analytic helpers -/
+
 private lemma nonneg_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} (hf0 : 0 ≤ f 0)
     (hd : ∀ x ∈ Ici (0 : ℝ), HasDerivAt f (f' x) x) (hf' : ∀ x ∈ Ici (0 : ℝ), 0 ≤ f' x)
     {t : ℝ} (ht : 0 ≤ t) : 0 ≤ f t :=
@@ -85,9 +98,11 @@ private lemma nonneg_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} (hf0 : 0 ≤ f 0)
     (fun x hx ↦ (hd x (interior_subset hx)).differentiableAt.differentiableWithinAt)
     (fun x hx ↦ by rw [(hd x (interior_subset hx)).deriv]; exact hf' x (interior_subset hx))
     (by simp) ht ht
+
 private lemma hasDerivAt_log_one_add {x : ℝ} (hx : 0 ≤ x) :
     HasDerivAt (fun y : ℝ ↦ Real.log (1 + y)) (1 / (1 + x)) x := by
   simpa using ((hasDerivAt_id' x).const_add (1 : ℝ)).log (by linarith)
+
 private lemma hasDerivAt_pow_div_const (k : ℕ) (c : ℝ) (hc : c = (k + 1 : ℝ)) (x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ y ^ (k + 1) / c) (x ^ k) x := by
   have hne : c ≠ 0 := by rw [hc]; positivity
@@ -101,6 +116,7 @@ private lemma quad_le_log_one_add {t : ℝ} (ht : 0 ≤ t) : t - t ^ 2 / 2 ≤ R
         ((hasDerivAt_id' x).fun_sub (hasDerivAt_pow_div_const 1 2 (by norm_num) x)) using 1
       field_simp [hpos]; ring) (fun x hx ↦ by have := mem_Ici.mp hx; positivity) ht
   linarith
+
 private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
     Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
   have h := nonneg_of_hasDerivAt_nonneg (f := fun x ↦ x - x ^ 2 / 2 + x ^ 3 / 3 - Real.log (1 + x))
@@ -111,6 +127,7 @@ private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
         (hasDerivAt_log_one_add (mem_Ici.mp hx)) using 1
       field_simp [hpos]; ring) (fun x hx ↦ by have := mem_Ici.mp hx; positivity) ht
   linarith
+
 private lemma quartic_le_log_one_add {t : ℝ} (ht : 0 ≤ t) :
     t - t ^ 2 / 2 + t ^ 3 / 3 - t ^ 4 / 4 ≤ Real.log (1 + t) := by
   have h := nonneg_of_hasDerivAt_nonneg
@@ -149,6 +166,7 @@ private lemma abs_arctan_sub_cubic_le (θ : ℝ) :
     rw [show Real.arctan (-θ) - (-θ - (-θ) ^ 3 / 3) = -(Real.arctan θ - (θ - θ ^ 3 / 3)) by
       rw [Real.arctan_neg]; ring] at h1 h2
     rw [← abs_neg, abs_of_nonneg h1, ← abs_neg, abs_of_nonneg (neg_nonneg.mpr hθ)]; exact h2
+
 private lemma one_sub_I_mul_pow (n : ℕ) (θ : ℝ) :
     (1 - Complex.I * (θ : ℂ)) ^ n =
       Complex.exp ((((n : ℝ) / 2 * Real.log (1 + θ ^ 2) : ℝ) : ℂ) -
@@ -167,11 +185,13 @@ private lemma one_sub_I_mul_pow (n : ℕ) (θ : ℝ) :
       Real.cos_neg, Real.sin_neg, Real.cos_arctan, Real.sin_arctan]
     apply Complex.ext <;> simp [mul_inv_cancel₀ hsp.ne', mul_div_cancel₀ _ hsp.ne']
   rw [← h1, ← Complex.exp_nat_mul]; congr 1; push_cast; ring
+
 private lemma integrable_abs_pow_mul_exp_neg_mul_sq (m : ℕ) {b : ℝ} (hb : 0 < b) :
     Integrable (fun t : ℝ ↦ |t| ^ m * Real.exp (-b * t ^ 2)) :=
   ((integrable_rpow_mul_exp_neg_mul_sq hb (s := (m : ℝ))
     (by linarith [Nat.cast_nonneg (α := ℝ) m])).norm).congr
     (ae_of_all _ fun t ↦ by simp [Real.rpow_natCast, abs_of_pos (Real.exp_pos _)])
+
 private lemma pow_add_le_two_pow_mul {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (m : ℕ) :
     (a + b) ^ m ≤ (2 : ℝ) ^ m * (a ^ m + b ^ m) := by
   have h1 := (pow_le_pow_left₀ (by linarith)
@@ -182,12 +202,14 @@ private lemma pow_add_le_two_pow_mul {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (
     · rw [max_eq_right hab]; linarith [pow_nonneg ha m]
     · rw [max_eq_left hba]; linarith [pow_nonneg hb m]
   exact h1.trans (by gcongr)
+
 private lemma mul_exp_mul_exp (C c u v w : ℝ) :
     (C * Real.exp (-c * (u + w))) * (C * Real.exp (-c * (v + w))) =
       C ^ 2 * Real.exp (-c * (u + v)) * Real.exp (-(2 * c) * w) := by
   rw [show (C * Real.exp (-c * (u + w))) * (C * Real.exp (-c * (v + w))) =
       C ^ 2 * (Real.exp (-c * (u + w)) * Real.exp (-c * (v + w))) by ring,
     ← Real.exp_add, mul_assoc, ← Real.exp_add]; congr 2; ring
+
 private lemma re_neg_sq_div_two_add (y x v : ℝ) :
     (-(((x : ℂ) + Complex.I * (v : ℂ)) ^ 2 / 2) +
       Complex.I * (y : ℂ) * ((x : ℂ) + Complex.I * (v : ℂ))).re =
@@ -198,20 +220,25 @@ private lemma re_neg_sq_div_two_add (y x v : ℝ) :
         Complex.I * ((x * (y - v) : ℝ) : ℂ) by push_cast; ring_nf; rw [Complex.I_sq]; ring]
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
     Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero]
+
 /-! ### Properties of `airyEdgeFunc` and `airyEdgeKernel` -/
+
 private def airyEdgeIntegrand (u w : ℝ) : ℂ :=
   Complex.exp (Complex.I * (((w : ℂ) + Complex.I) ^ 3 / 3 + (u : ℂ) * ((w : ℂ) + Complex.I)))
+
 private lemma airyEdgeExponent_eq (u w : ℝ) :
     Complex.I * (((w : ℂ) + Complex.I) ^ 3 / 3 + (u : ℂ) * ((w : ℂ) + Complex.I)) =
       ((-w ^ 2 + 1 / 3 - u : ℝ) : ℂ) + Complex.I * ((w ^ 3 / 3 + (u - 1) * w : ℝ) : ℂ) := by
   push_cast; ring_nf
   rw [show Complex.I ^ 4 = (Complex.I ^ 2) ^ 2 by ring,
     show Complex.I ^ 3 = Complex.I ^ 2 * Complex.I by ring, Complex.I_sq]; ring
+
 private lemma norm_airyEdgeIntegrand (u w : ℝ) :
     ‖airyEdgeIntegrand u w‖ = Real.exp (-w ^ 2 + 1 / 3 - u) := by
   simp only [airyEdgeIntegrand, airyEdgeExponent_eq, Complex.norm_exp, Complex.add_re,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
     zero_mul, mul_zero, sub_zero, add_zero]
+
 private lemma abs_airyEdgeFunc_le (u : ℝ) :
     |airyEdgeFunc u| ≤ (Real.exp (1 / 3) / (2 * Real.sqrt Real.pi)) * Real.exp (-u) := by
   have hint : ∫ w : ℝ, ‖airyEdgeIntegrand u w‖ =
@@ -307,11 +334,14 @@ theorem continuous_airyEdgeKernel : Continuous (Function.uncurry airyEdgeKernel)
         simpa [one_mul, neg_one_mul] using mul_exp_mul_exp C₀ 1 p.1 p.2 w
     _ ≤ C₀ ^ 2 * Real.exp (2 - p₀.1 - p₀.2) * Real.exp (-2 * w) := by
         gcongr; linarith [(abs_lt.mp h1).1, (abs_lt.mp h2).1]
+
 /-! ### Positivity, Cauchy--Schwarz, and telescoping integral formula for `hermiteKernel` -/
+
 /-- The diagonal of the edge-rescaled Hermite kernel is nonnegative. -/
 theorem rescaledHermiteKernel_nonneg_diag (N : ℕ) (u : ℝ) : 0 ≤ rescaledHermiteKernel N u u := by
   unfold rescaledHermiteKernel hermiteKernel
   exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _)
+
 /-- Cauchy--Schwarz bound `|K̃_N(u, v)| ≤ √(K̃_N(u, u) K̃_N(v, v))` for `rescaledHermiteKernel`. -/
 theorem abs_rescaledHermiteKernel_le_sqrt (N : ℕ) (u v : ℝ) :
     |rescaledHermiteKernel N u v| ≤
@@ -329,6 +359,7 @@ theorem abs_rescaledHermiteKernel_le_sqrt (N : ℕ) (u v : ℝ) :
       (s * hermiteKernel N (gueEdgeScale N v) (gueEdgeScale N v))
   linarith [mul_le_mul_of_nonneg_left hcs (sq_nonneg s),
     mul_pow s (hermiteKernel N (gueEdgeScale N u) (gueEdgeScale N v)) 2]
+
 private lemma tendsto_hermiteFunction_atTop (n : ℕ) :
     Tendsto (TauCeti.hermiteFunction n) atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := (TauCeti.hermiteSchwartzMap n).decay' 1 0
@@ -341,6 +372,7 @@ private lemma tendsto_hermiteFunction_atTop (n : ℕ) :
   rw [TauCeti.hermiteSchwartzMap_apply] at hdec; rw [Real.dist_eq, sub_zero]
   refine ((le_div_iff₀' hxpos).mpr hdec).trans_lt ?_; rw [div_lt_iff₀ hxpos]
   linarith [(div_le_iff₀ hε).mp ((le_max_right 1 _).trans hx), le_abs_self C]
+
 /-- **Telescoping integral formula for `hermiteKernel`**: differentiating `t ↦ K_N(x + t, y + t)`
 telescopes via `TauCeti.hasDerivAt_hermiteFunction`, so FTC on `(0, ∞)` yields the exact integral
 representation. -/
@@ -460,6 +492,7 @@ private lemma rescaledHermiteKernel_eq_integral_Ioi {N : ℕ} (hN : 1 ≤ N) (u 
 
 private def hermiteFourierIntegrand (n : ℕ) (y : ℝ) (z : ℂ) : ℂ :=
   (-Complex.I * z) ^ n * Complex.exp (-(z ^ 2 / 2) + Complex.I * (y : ℂ) * z)
+
 private lemma hermiteFourier_norm_le (n : ℕ) (y x v c : ℝ) (hv : |v| ≤ |c|) :
     ‖hermiteFourierIntegrand n y ((x : ℂ) + Complex.I * (v : ℂ))‖ ≤
     Real.exp (c ^ 2 / 2 + |y| * |c|) * (2 : ℝ) ^ n *
@@ -478,6 +511,7 @@ private lemma hermiteFourier_norm_le (n : ℕ) (y x v c : ℝ) (hv : |v| ≤ |c|
       Real.exp (c ^ 2 / 2 + |y| * |c|) * Real.exp (-(1 / 2 : ℝ) * x ^ 2) := by
     rw [← Real.exp_add]; exact Real.exp_le_exp.mpr (by linarith)
   exact (mul_le_mul hpow hexp (Real.exp_pos _).le (by positivity)).trans_eq (by ring)
+
 private lemma integrable_hermiteFourier (n : ℕ) (y c : ℝ) :
     Integrable (fun s : ℝ ↦ hermiteFourierIntegrand n y ((s : ℂ) + Complex.I * (c : ℂ))) :=
   Integrable.mono'
@@ -485,6 +519,7 @@ private lemma integrable_hermiteFourier (n : ℕ) (y c : ℝ) :
       ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul _)).const_mul _)
     (by unfold hermiteFourierIntegrand; fun_prop : Continuous _).aestronglyMeasurable
     (ae_of_all _ fun s ↦ hermiteFourier_norm_le n y s c c le_rfl)
+
 private lemma hermite_fourier_integral_complex (n : ℕ) (y : ℝ) :
     ∫ t : ℝ, hermiteFourierIntegrand n y (t : ℂ) =
       ((Real.sqrt (2 * Real.pi) * Polynomial.aeval y (Polynomial.hermite n) *
@@ -641,15 +676,20 @@ theorem hermite_fourier_integral_shift (n : ℕ) (y c : ℝ) :
 /-! ### Saddle-point representation, uniform exponential tail, and pointwise Airy limit -/
 
 private def rSixth (N : ℕ) : ℝ := (N : ℝ) ^ ((1 : ℝ) / 6)
+
 private lemma rSixth_pos {N : ℕ} (hN : 1 ≤ N) : 0 < rSixth N := by unfold rSixth; positivity
+
 private lemma one_le_rSixth {N : ℕ} (hN : 1 ≤ N) : 1 ≤ rSixth N :=
   Real.one_le_rpow (by exact_mod_cast hN) (by norm_num)
+
 private lemma rSixth_cube {N : ℕ} (hN : 1 ≤ N) : (rSixth N) ^ 3 = Real.sqrt (N : ℝ) := by
   have hNpos : (0 : ℝ) < (N : ℝ) := by positivity
   rw [rSixth, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hNpos.le]; norm_num
+
 private lemma rSixth_six {N : ℕ} (hN : 1 ≤ N) : (rSixth N) ^ 6 = (N : ℝ) := by
   have hNpos : (0 : ℝ) < (N : ℝ) := by positivity
   rw [rSixth, ← Real.rpow_natCast, ← Real.rpow_mul hNpos.le]; norm_num
+
 private lemma gueEdgeScale_mul_sqrt_two {N : ℕ} (hN : 1 ≤ N) (u : ℝ) :
     gueEdgeScale N u * Real.sqrt 2 = 2 * (rSixth N) ^ 3 + u / rSixth N := by
   have hs2 : Real.sqrt 2 ≠ 0 := by positivity
@@ -657,6 +697,7 @@ private lemma gueEdgeScale_mul_sqrt_two {N : ℕ} (hN : 1 ≤ N) (u : ℝ) :
     mul_comm (Real.sqrt 2) (Real.sqrt (N : ℝ)), mul_assoc,
     Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2), mul_comm (Real.sqrt (N : ℝ)) 2,
     ← rSixth_cube hN, rSixth]; congr 1; field_simp [hs2]
+
 private lemma log_rSixth_le {N : ℕ} (hN : 1 ≤ N) :
     (N : ℝ) * Real.log (1 + 1 / (rSixth N) ^ 2) ≤ (rSixth N) ^ 4 - (rSixth N) ^ 2 / 2 + 1 / 3 := by
   have hr_pos := rSixth_pos hN; rw [← rSixth_six hN]
@@ -719,14 +760,17 @@ private lemma stirling_prefactor_eq {N : ℕ} (hN : 1 ≤ N) :
           ← show Real.pi ^ ((1 : ℝ) / 4) * Real.pi ^ ((1 : ℝ) / 2) = Real.pi ^ ((3 : ℝ) / 4) by
             rw [← Real.rpow_add Real.pi_pos]; norm_num]
     _ = _ := by ring
+
 private def shiftExponent (N : ℕ) (u c : ℝ) : ℝ :=
   let y : ℝ := gueEdgeScale N u * Real.sqrt 2
   y ^ 2 / 4 + c ^ 2 / 2 - c * y + (N : ℝ) / 2 + (N : ℝ) * Real.log (c / Real.sqrt (N : ℝ))
+
 private def shiftedIntegrand (N n : ℕ) (u c s : ℝ) : ℂ :=
   let y : ℝ := gueEdgeScale N u * Real.sqrt 2
   ((Real.sqrt (N : ℝ) : ℂ) / ((c : ℂ) - Complex.I * (s : ℂ))) ^ (N - n) *
     (1 - Complex.I * ((s / c : ℝ) : ℂ)) ^ N *
     Complex.exp (-((s : ℂ) ^ 2 / 2) + Complex.I * ((y - c : ℝ) : ℂ) * (s : ℂ))
+
 private lemma rescaledHermiteFunc_shifted_eq {N n : ℕ} (hN : 1 ≤ N) (hn : n = N ∨ n = N - 1)
     (u c : ℝ) (hc : 0 < c) :
     rescaledHermiteFunc N n u =
@@ -790,6 +834,7 @@ private lemma rescaledHermiteFunc_shifted_eq {N n : ℕ} (hN : 1 ≤ N) (hn : n 
         field_simp [pow_ne_zero (N - n) hsqrtN_pos.ne',
           TauCeti.sqrt_factorial_mul_sqrt_pi_ne_zero N, hpi_ne]
     _ = _ := by rw [stirling_prefactor_eq hN, hlog]; ring
+
 private lemma abs_rescaledHermiteFunc_le_master {N n : ℕ} (hN : 1 ≤ N) (hn : n = N ∨ n = N - 1)
     (u c : ℝ) (hc : Real.sqrt (N : ℝ) < c) :
     |rescaledHermiteFunc N n u| ≤
@@ -872,6 +917,7 @@ private lemma abs_rescaledHermiteFunc_le_master {N n : ℕ} (hN : 1 ≤ N) (hn :
   calc _ ≤ (1 / (2 * Real.pi)) * (rSixth N)⁻¹ * Real.exp (shiftExponent N u c) *
           Real.sqrt (2 * Real.pi / (1 - (N : ℝ) / c ^ 2)) := by gcongr
     _ = _ := by ring
+
 private lemma rSixth_inv_sqrt_div_le {N : ℕ} (hN : 1 ≤ N) {m α : ℝ} (hm : 0 < m)
     (hα : 1 / (m * (rSixth N) ^ 2) ≤ α) :
     (rSixth N)⁻¹ * Real.sqrt (2 * Real.pi / α) ≤ Real.sqrt (2 * m * Real.pi) := by
@@ -985,6 +1031,7 @@ theorem exists_exp_bound_rescaledHermiteFunc (a : ℝ) :
           hm.trans (by gcongr)
       _ = Real.sqrt (2 / Real.pi) * Real.exp (-(1 / 8) * u) := by rw [hpi_eq]
       _ ≤ C * Real.exp (-(1 / 8) * u) := by gcongr
+
 private def saddleIntegrand (N k : ℕ) (u w : ℝ) : ℂ :=
   let r : ℝ := rSixth N; let c : ℝ := r ^ 3 + r; let y : ℝ := 2 * r ^ 3 + u / r
   let E : ℝ := -r ^ 4 + r ^ 2 / 2 - u + u ^ 2 / (4 * r ^ 2) + (N : ℝ) * Real.log (1 + 1 / r ^ 2)
@@ -992,6 +1039,7 @@ private def saddleIntegrand (N k : ℕ) (u w : ℝ) : ℂ :=
   ((r ^ 3 : ℝ) / ((c : ℂ) - Complex.I * ((w * r : ℝ) : ℂ))) ^ k *
     Complex.exp ((E : ℂ) + (((N : ℝ) / 2 * Real.log (1 + θ ^ 2) - (w * r) ^ 2 / 2 : ℝ) : ℂ) +
       Complex.I * ((-(N : ℝ) * Real.arctan θ + (w * r) * (y - c) : ℝ) : ℂ))
+
 private lemma rescaledHermiteFunc_eq_saddleIntegral {N n : ℕ} (hN : 1 ≤ N)
     (hn : n = N ∨ n = N - 1) (u : ℝ) :
     rescaledHermiteFunc N n u =
@@ -1022,6 +1070,7 @@ private lemma rescaledHermiteFunc_eq_saddleIntegral {N n : ℕ} (hN : 1 ≤ N)
   rw [rescaledHermiteFunc_shifted_eq hN hn u c (by positivity), hE_eq]
   linear_combination (1 / (2 * Real.pi ^ ((3 : ℝ) / 4) * Real.sqrt (Stirling.stirlingSeq N))) *
     hint_eq
+
 private lemma norm_saddleIntegrand_le {N : ℕ} (hN : 1 ≤ N) (k : ℕ) (u w : ℝ) :
     ‖saddleIntegrand N k u w‖ ≤
       Real.exp (1 / 3 - u + u ^ 2 / 4) * Real.exp (-(1 / 4 : ℝ) * w ^ 2) := by
@@ -1065,13 +1114,17 @@ private lemma norm_saddleIntegrand_le {N : ℕ} (hN : 1 ≤ N) (k : ℕ) (u w : 
         mul_le_mul hratio (Real.exp_le_exp.mpr (add_le_add hE_le hw_le))
           (Real.exp_pos _).le zero_le_one
     _ = _ := by rw [one_mul, Real.exp_add]
+
 private def invR2 (N : ℕ) : ℝ := 1 / (rSixth (N + 1)) ^ 2
+
 private lemma tendsto_invR2 : Tendsto invR2 atTop (𝓝 0) :=
   tendsto_const_nhds.div_atTop <| (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp <|
     (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp <|
       tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
+
 private lemma tendsto_one_add_invR2 : Tendsto (fun N : ℕ ↦ 1 + invR2 N) atTop (𝓝 1) := by
   simpa only [add_zero] using (tendsto_const_nhds (x := (1 : ℝ))).add tendsto_invR2
+
 private lemma tendsto_saddle_re (u w : ℝ) :
     Tendsto (fun N : ℕ ↦
       (-(rSixth (N + 1)) ^ 4 + (rSixth (N + 1)) ^ 2 / 2 - u + u ^ 2 / (4 * (rSixth (N + 1)) ^ 2) +
@@ -1149,6 +1202,7 @@ private lemma tendsto_saddle_re (u w : ℝ) :
       linarith only [hle, halg_eq N]
   have hsum := hE_lim.add hre_w_lim
   rwa [show (1 / 3 - u) + -w ^ 2 = -w ^ 2 + 1 / 3 - u by ring] at hsum
+
 private lemma tendsto_saddle_im (u w : ℝ) :
     Tendsto (fun N : ℕ ↦
       -((N + 1 : ℕ) : ℝ) * Real.arctan (w / ((rSixth (N + 1)) ^ 2 + 1)) +
@@ -1204,6 +1258,7 @@ private lemma tendsto_saddle_im (u w : ℝ) :
     (by simpa only [add_zero] using hmain.add herr)
     (fun N ↦ by linarith only [(abs_le.mp (hdiff N)).1])
     (fun N ↦ by linarith only [(abs_le.mp (hdiff N)).2])
+
 private lemma tendsto_saddleIntegrand (k : ℕ) (u w : ℝ) :
     Tendsto (fun N : ℕ ↦ saddleIntegrand (N + 1) k u w) atTop (𝓝 (airyEdgeIntegrand u w)) := by
   have hratio : Tendsto (fun N : ℕ ↦
@@ -1246,6 +1301,7 @@ private lemma tendsto_saddleIntegrand (k : ℕ) (u w : ℝ) :
       rw [airyEdgeIntegrand, airyEdgeExponent_eq]] at hlim
     refine hlim.congr fun N ↦ ?_; simp only [Function.comp_def]; congr 1; push_cast; ring
   simpa only [one_mul, saddleIntegrand] using hratio.mul hcexp
+
 private lemma tendsto_stirling_prefactor :
     Tendsto (fun N : ℕ ↦
       1 / (2 * Real.pi ^ ((3 : ℝ) / 4) * Real.sqrt (Stirling.stirlingSeq (N + 1))))
@@ -1260,6 +1316,7 @@ private lemma tendsto_stirling_prefactor :
   rw [mul_assoc, show Real.pi ^ ((3 : ℝ) / 4) * Real.pi ^ ((1 : ℝ) / 4) = Real.pi by
     rw [← Real.rpow_add Real.pi_pos]; norm_num] at hden
   simpa only [one_div] using hden.inv₀ (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+
 private lemma tendsto_saddleIntegral (k : ℕ) (u : ℝ) :
     Tendsto (fun N : ℕ ↦ ∫ w : ℝ, saddleIntegrand (N + 1) k u w)
       atTop (𝓝 (∫ w : ℝ, airyEdgeIntegrand u w)) := by
@@ -1292,6 +1349,7 @@ theorem tendsto_rescaledHermiteFunc_self (u : ℝ) :
     ((Complex.continuous_re.tendsto _).comp (tendsto_saddleIntegral 0 u))).congr fun N ↦ ?_
   simpa [Nat.sub_self] using (rescaledHermiteFunc_eq_saddleIntegral (N := N + 1) (n := N + 1)
     (Nat.succ_pos N) (Or.inl rfl) u).symm
+
 /-- Pointwise convergence of the `(N - 1)`-st edge-rescaled Hermite function to `airyEdgeFunc u`. -/
 theorem tendsto_rescaledHermiteFunc_pred (u : ℝ) :
     Tendsto (fun N ↦ rescaledHermiteFunc N (N - 1) u) atTop (𝓝 (airyEdgeFunc u)) := by
@@ -1301,10 +1359,13 @@ theorem tendsto_rescaledHermiteFunc_pred (u : ℝ) :
   have hsub : (N + 1) - N = 1 := by omega
   simpa [Nat.add_sub_cancel, hsub] using (rescaledHermiteFunc_eq_saddleIntegral (N := N + 1)
     (n := N) (Nat.succ_pos N) (Or.inr rfl) u).symm
+
 /-! ### Edge limit and uniform exponential diagonal bound for `rescaledHermiteKernel` -/
+
 private lemma continuous_rescaledHermiteFunc (N n : ℕ) : Continuous (rescaledHermiteFunc N n) := by
   unfold rescaledHermiteFunc gueEdgeScale
   exact continuous_const.mul ((TauCeti.continuous_hermiteFunction n).comp (by fun_prop))
+
 /-- **Soft-edge GUE Airy limit**: for all `u, v : ℝ`, `rescaledHermiteKernel N u v` converges to
 `airyEdgeKernel u v` as `N → ∞`. -/
 theorem tendsto_rescaledHermiteKernel (u v : ℝ) :
@@ -1356,6 +1417,7 @@ theorem tendsto_rescaledHermiteKernel (u v : ℝ) :
   refine hdom.congr fun k ↦ ?_
   rw [rescaledHermiteKernel_eq_integral_Ioi ((le_max_right N₀ 1).trans (Nat.le_add_left M k)),
     ← integral_const_mul]
+
 /-- Uniform exponential right-tail bound for the diagonal of `rescaledHermiteKernel`. -/
 theorem exists_exp_bound_rescaledHermiteKernel_diag (a : ℝ) :
     ∃ C > 0, ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ u ≥ a,

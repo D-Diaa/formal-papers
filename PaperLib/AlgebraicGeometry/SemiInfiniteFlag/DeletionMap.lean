@@ -70,14 +70,21 @@ def delVtx2 : Fin ((pre ++ [α, β] ++ suf).length + 1) :=
   ⟨pre.length + 2, by simp only [List.length_append, List.length_cons, List.length_nil]; omega⟩
 
 @[simp] theorem delIdx0_val : (delIdx0 pre suf α β).1 = pre.length := (rfl)
+
 @[simp] theorem delIdx1_val : (delIdx1 pre suf α β).1 = pre.length + 1 := (rfl)
+
 @[simp] theorem delVtx0_val : (delVtx0 pre suf α β).1 = pre.length := (rfl)
+
 @[simp] theorem delVtx1_val : (delVtx1 pre suf α β).1 = pre.length + 1 := (rfl)
+
 @[simp] theorem delVtx2_val : (delVtx2 pre suf α β).1 = pre.length + 2 := (rfl)
 
 @[simp] theorem delIdx0_castSucc : (delIdx0 pre suf α β).castSucc = delVtx0 pre suf α β := (rfl)
+
 @[simp] theorem delIdx0_succ : (delIdx0 pre suf α β).succ = delVtx1 pre suf α β := (rfl)
+
 @[simp] theorem delIdx1_castSucc : (delIdx1 pre suf α β).castSucc = delVtx1 pre suf α β := (rfl)
+
 @[simp] theorem delIdx1_succ : (delIdx1 pre suf α β).succ = delVtx2 pre suf α β := (rfl)
 
 /-- The root at `delIdx0` in `pre ++ [α, β] ++ suf` is `α` (`ℕ`-indexed form). -/

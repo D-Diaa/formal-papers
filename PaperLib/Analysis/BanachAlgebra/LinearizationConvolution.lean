@@ -145,8 +145,11 @@ instance instAddCommGroup : AddCommGroup (WeightedAddConv w A) where
   add_comm _ _ := congrArg mk (add_comm _ _)
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : WeightedAddConv w A) = 0 := by rfl
+
 @[simp, grind =] theorem coe_add (u v : WeightedAddConv w A) : ⇑(u + v) = ⇑u + ⇑v := by rfl
+
 @[simp, grind =] theorem coe_neg (u : WeightedAddConv w A) : ⇑(-u) = -⇑u := by rfl
+
 @[simp, grind =] theorem coe_sub (u v : WeightedAddConv w A) : ⇑(u - v) = ⇑u - ⇑v := by rfl
 
 instance instNormedAddCommGroup : NormedAddCommGroup (WeightedAddConv w A) :=
@@ -158,6 +161,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (WeightedAddConv w A) :=
       eq_zero_of_map_eq_zero' := fun _ hu ↦ congrArg mk (norm_eq_zero.mp hu) }
 
 @[simp] theorem norm_toLp (u : WeightedAddConv w A) : ‖u.toLp‖ = ‖u‖ := by rfl
+
 theorem norm_eq_tsum (u : WeightedAddConv w A) : ‖u‖ = ∑' g : G, ‖u g‖ * w g := by rfl
 
 instance instNormedSpace {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 A] :
@@ -684,8 +688,11 @@ instance instAddCommGroup : AddCommGroup (WeightedKernelConv K A) where
   add_comm _ _ := congrArg mk (add_comm _ _)
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : WeightedKernelConv K A) = 0 := by rfl
+
 @[simp, grind =] theorem coe_add (x y : WeightedKernelConv K A) : ⇑(x + y) = ⇑x + ⇑y := by rfl
+
 @[simp, grind =] theorem coe_neg (x : WeightedKernelConv K A) : ⇑(-x) = -⇑x := by rfl
+
 @[simp, grind =] theorem coe_sub (x y : WeightedKernelConv K A) : ⇑(x - y) = ⇑x - ⇑y := by rfl
 
 instance instNormedAddCommGroup : NormedAddCommGroup (WeightedKernelConv K A) :=
@@ -697,6 +704,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (WeightedKernelConv K A) :=
       eq_zero_of_map_eq_zero' := fun _ hx ↦ congrArg mk (norm_eq_zero.mp hx) }
 
 @[simp] theorem norm_toLp (x : WeightedKernelConv K A) : ‖x.toLp‖ = ‖x‖ := by rfl
+
 theorem norm_eq_tsum (x : WeightedKernelConv K A) : ‖x‖ = ∑' i : ι, ‖x i‖ * w i := by rfl
 
 instance instNormedSpace {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 A] :

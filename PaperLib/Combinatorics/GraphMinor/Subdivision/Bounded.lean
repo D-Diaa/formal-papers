@@ -143,6 +143,7 @@ theorem Adj.isInducedSubdivisionModelWith_subdivideEdge {G : SimpleGraph V} {u v
 theorem Adj.isInducedSubdivision_subdivideEdge {G : SimpleGraph V} {u v : V} (hadj : G.Adj u v) :
     IsInducedSubdivision G (G.subdivideEdge s(u, v)) :=
   ⟨Sum.inl, hadj.isInducedSubdivisionModelWith_subdivideEdge trivial fun _ _ _ _ ↦ trivial⟩
+
 /-- For `p ≤ 1` and `2 ≤ q`, `G` is a `(p, q)`-bounded induced subdivision of
 `G.subdivideEdge s(u, v)`. -/
 theorem Adj.isBoundedInducedSubdivision_subdivideEdge {G : SimpleGraph V} {u v : V} {p q : ℝ}
@@ -151,6 +152,7 @@ theorem Adj.isBoundedInducedSubdivision_subdivideEdge {G : SimpleGraph V} {u v :
   ⟨Sum.inl, hadj.isInducedSubdivisionModelWith_subdivideEdge
     ⟨hp.trans (by norm_num), by simpa using hq⟩
     fun _ _ _ _ ↦ ⟨by simpa using hp, by simpa using (by norm_num : (1 : ℝ) ≤ 2).trans hq⟩⟩
+
 /-- For `u ~ v` outside `T.edgeSet`, `G` is a `T`-relative induced subdivision of
 `G.subdivideEdge s(u, v)`. -/
 theorem Adj.isRelInducedSubdivision_subdivideEdge {G T : SimpleGraph V} {u v : V}
@@ -158,6 +160,7 @@ theorem Adj.isRelInducedSubdivision_subdivideEdge {G T : SimpleGraph V} {u v : V
     IsRelInducedSubdivision G T (G.subdivideEdge s(u, v)) :=
   ⟨Sum.inl, hadj.isInducedSubdivisionModelWith_subdivideEdge (fun hm ↦ absurd hm hnot)
     fun _ _ _ _ _ ↦ rfl⟩
+
 /-- If `G.subdivideEdge s(u, v)` is `H`-induced-subdivision-free (`u ~ v`), then so is `G`. -/
 theorem IsInducedSubdivisionFree.of_subdivideEdge {G : SimpleGraph V} {H : SimpleGraph W}
     {u v : V} (hfree : (G.subdivideEdge s(u, v)).IsInducedSubdivisionFree H) (hadj : G.Adj u v) :
@@ -204,12 +207,14 @@ theorem IsBoundedInducedSubdivision.subdivideEdge_add_one {H : SimpleGraph W} {G
   exact ⟨hk_lo.trans (by exact_mod_cast hlo), by
     have hhiR : ((pairs.map Prod.snd).sum : ℝ) ≤ (k : ℝ) + 1 := by exact_mod_cast hhi
     linarith⟩
+
 /-- Contrapositive form of `SimpleGraph.IsBoundedInducedSubdivision.subdivideEdge_add_one`. -/
 theorem IsBoundedInducedSubdivisionFree.of_subdivideEdge_add_one {G : SimpleGraph V}
     {H : SimpleGraph W} {p q : ℝ} {u v : V}
     (hfree : (G.subdivideEdge s(u, v)).IsBoundedInducedSubdivisionFree H p (q + 1))
     (hadj : G.Adj u v) : G.IsBoundedInducedSubdivisionFree H p q :=
   fun h ↦ hfree (h.subdivideEdge_add_one hadj)
+
 /-- Subdividing an edge preserves `CliqueFree t` for every `4 ≤ t`. -/
 theorem CliqueFree.subdivideEdge {G : SimpleGraph V} {t : ℕ} (ht : 4 ≤ t) (hG : G.CliqueFree t)
     (e : Sym2 V) : (G.subdivideEdge e).CliqueFree t := by
@@ -256,6 +261,7 @@ theorem isInducedSubdivisionWith_bot_iff (G : SimpleGraph V) (L : Sym2 W → ℕ
   ⟨fun ⟨f, hf⟩ ↦ ⟨⟨⟨f, hf.injective⟩, fun {_ _} ↦
     ⟨fun h ↦ False.elim (hf.not_adj_of_not_adj (by simp) h), fun h ↦ False.elim h⟩⟩⟩,
    fun h ↦ h.isInducedSubdivisionWith fun {_ _} hadj ↦ False.elim hadj⟩
+
 /-- Any `(p, q)`-bounded induced subdivision with upper bound `q < 2` yields `H ⊴ G`. -/
 theorem IsBoundedInducedSubdivision.isIndContained_of_lt_two {H : SimpleGraph W}
     {G : SimpleGraph V} {p q : ℝ} (h : IsBoundedInducedSubdivision H G p q) (hq : q < 2) :
@@ -266,11 +272,13 @@ theorem IsBoundedInducedSubdivision.isIndContained_of_lt_two {H : SimpleGraph W}
   · have hlt : (P hH).length < 2 := by exact_mod_cast (hlen hH).2.trans_lt hq
     have hpos := pos_length_of_ne (P hH) (hinj.ne hH.ne)
     exact adj_of_walk_length_eq_one (P hH) (by omega)
+
 /-- `(1, 1)`-bounded induced subdivisions coincide with induced subgraph containment `H ⊴ G`. -/
 theorem isBoundedInducedSubdivision_one_iff_isIndContained (H : SimpleGraph W)
     (G : SimpleGraph V) : IsBoundedInducedSubdivision H G 1 1 ↔ H ⊴ G :=
   ⟨fun h ↦ h.isIndContained_of_lt_two (by norm_num),
     fun h ↦ h.isBoundedInducedSubdivision le_rfl le_rfl⟩
+
 /-- Self-relative induced subdivisions `IsRelInducedSubdivision H H G` coincide with `H ⊴ G`. -/
 theorem isRelInducedSubdivision_self_iff_isIndContained (H : SimpleGraph W) (G : SimpleGraph V) :
     IsRelInducedSubdivision H H G ↔ H ⊴ G := by
@@ -279,11 +287,13 @@ theorem isRelInducedSubdivision_self_iff_isIndContained (H : SimpleGraph W) (G :
   refine ⟨⟨⟨f, hinj⟩, fun {u v} ↦ ⟨fun hG ↦ ?_, fun hH ↦
     adj_of_walk_length_eq_one (P hH) (hlen hH hH)⟩⟩⟩
   by_contra hnot; exact hfc.not_adj_of_not_adj hnot hG
+
 /-- If `H ≠ ⊥` and `q < p`, then `G` has no `(p, q)`-bounded induced subdivision of `H`. -/
 theorem IsBoundedInducedSubdivisionFree.of_lt_of_ne_bot {G : SimpleGraph V} {H : SimpleGraph W}
     {p q : ℝ} (hH : H ≠ ⊥) (hqp : q < p) : G.IsBoundedInducedSubdivisionFree H p q := by
   rintro ⟨_, _, P, _, _, hlen, _⟩; obtain ⟨_, _, hadj⟩ := exists_adj_of_ne_bot hH
   linarith [(hlen hadj).1, (hlen hadj).2]
+
 /-- If `H ≠ ⊥` and `q < 1`, then `G` has no `(p, q)`-bounded induced subdivision of `H`. -/
 theorem IsBoundedInducedSubdivisionFree.of_lt_one {G : SimpleGraph V} {H : SimpleGraph W}
     {p q : ℝ} (hH : H ≠ ⊥) (hq : q < 1) : G.IsBoundedInducedSubdivisionFree H p q := by
@@ -291,12 +301,14 @@ theorem IsBoundedInducedSubdivisionFree.of_lt_one {G : SimpleGraph V} {H : Simpl
   have h1 : (1 : ℝ) ≤ ((P hadj).length : ℝ) := by
     exact_mod_cast pos_length_of_ne (P hadj) (hinj.ne hadj.ne)
   linarith [(hlen hadj).2]
+
 /-- Complete graphs exclude `(p, q)`-bounded induced subdivisions of any `H ≠ ⊥` for `2 ≤ p`. -/
 theorem IsBoundedInducedSubdivisionFree.of_completeGraph {H : SimpleGraph W} {p q : ℝ}
     (hH : H ≠ ⊥) (hp : 2 ≤ p) : (completeGraph V).IsBoundedInducedSubdivisionFree H p q := by
   rintro ⟨f, hf⟩; obtain ⟨u, v, hadj⟩ := exists_adj_of_ne_bot hH
   exact hf.not_adj_of_two_le_length hadj (fun _ hn ↦ by exact_mod_cast hp.trans hn.1)
     ((completeGraph_eq_top (V := V)).symm ▸ (top_adj (f u) (f v)).mpr (hf.injective.ne hadj.ne))
+
 /-- Any `(p, q)`-bounded induced subdivision of `completeGraph (Fin t)` (`2 ≤ p`) contains every
 finite pattern `H` on at most `t` vertices as a `(p, q)`-bounded induced subdivision. -/
 theorem IsBoundedInducedSubdivision.of_completeGraph_fin [Finite W] {H : SimpleGraph W}
@@ -306,6 +318,7 @@ theorem IsBoundedInducedSubdivision.of_completeGraph_fin [Finite W] {H : SimpleG
   let e : W → Fin t := Fin.castLE ht ∘ Finite.equivFin W
   have he : Function.Injective e := (Fin.castLE_injective ht).comp (Finite.equivFin W).injective
   exact h.of_copy ⟨⟨e, fun hadj ↦ he.ne hadj.ne⟩, he⟩ hp
+
 /-- If `G` excludes `(p, q)`-bounded induced subdivisions of a finite pattern `H` on at most `t`
 vertices (`2 ≤ p`), then `G` excludes `(p, q)`-bounded induced subdivisions of
 `completeGraph (Fin t)`. -/
@@ -314,6 +327,7 @@ theorem IsBoundedInducedSubdivisionFree.completeGraph_fin_of_natCard_le [Finite 
     (h : G.IsBoundedInducedSubdivisionFree H p q) (ht : Nat.card W ≤ t) (hp : 2 ≤ p) :
     G.IsBoundedInducedSubdivisionFree (completeGraph (Fin t)) p q :=
   fun hK ↦ h (hK.of_completeGraph_fin ht hp)
+
 /-- `CliqueFree t` excludes `completeGraph (Fin t)`-relative induced subdivisions of
 `completeGraph (Fin t)`. -/
 theorem CliqueFree.isRelInducedSubdivisionFree_completeGraph {G : SimpleGraph V} {t : ℕ}
@@ -322,12 +336,14 @@ theorem CliqueFree.isRelInducedSubdivisionFree_completeGraph {G : SimpleGraph V}
   rw [isRelInducedSubdivisionFree_iff, isRelInducedSubdivision_self_iff_isIndContained,
     top_isIndContained_iff_top_isContained, ← not_cliqueFree_iff_top_isContained]
   exact not_not.mpr hG
+
 /-- `CliqueFree t` excludes `(p, q)`-bounded induced subdivisions of `completeGraph (Fin t)`
 for `q < 2`. -/
 theorem CliqueFree.isBoundedInducedSubdivisionFree_completeGraph {G : SimpleGraph V} {t : ℕ}
     {p q : ℝ} (hG : G.CliqueFree t) (hq : q < 2) :
     G.IsBoundedInducedSubdivisionFree (completeGraph (Fin t)) p q :=
   fun h ↦ hG.free_top_fin ((h.isIndContained_of_lt_two hq).isContained)
+
 /-- Non-`CliqueFree t` graphs contain `(p, q)`-bounded induced subdivisions of
 `completeGraph (Fin t)` whenever `p ≤ 1 ≤ q`. -/
 theorem isBoundedInducedSubdivision_completeGraph_of_not_cliqueFree {G : SimpleGraph V} {t : ℕ}
@@ -335,6 +351,7 @@ theorem isBoundedInducedSubdivision_completeGraph_of_not_cliqueFree {G : SimpleG
     IsBoundedInducedSubdivision (completeGraph (Fin t)) G p q :=
   (top_isIndContained_iff_top_isContained.mpr
     ((not_cliqueFree_iff_top_isContained t).mp hG)).isBoundedInducedSubdivision hp hq
+
 /-- `CliqueFree t` (`4 ≤ t`) persists under edge subdivision, excluding `(p, q)`-bounded induced
 subdivisions of `completeGraph (Fin t)` for `q < 2`. -/
 theorem CliqueFree.isBoundedInducedSubdivisionFree_subdivideEdge {G : SimpleGraph V} {t : ℕ}
@@ -525,6 +542,7 @@ private lemma isInducedSubdivisionWith_cycleGraph_three_of_isCycle {G : SimpleGr
       simp [p₀₁, p₁₂, p₂₀, Walk.edges_take, Walk.edges_drop, Walk.edges_copy, List.append_assoc]
     rw [hedges, List.mem_append, List.mem_append] at hed; rcases hed with (h | h) | h
     exacts [⟨0, 1, by decide, h⟩, ⟨1, 2, by decide, h⟩, ⟨2, 0, by decide, h⟩]
+
 private lemma exists_isCycle_of_cycleGraph_three_model {G : SimpleGraph V}
     {L : Sym2 (Fin 3) → ℕ → Prop} {f : Fin 3 → V}
     (hf : IsInducedSubdivisionModelWith (cycleGraph 3) G L f) :
@@ -583,6 +601,7 @@ private lemma exists_isCycle_of_cycleGraph_three_model {G : SimpleGraph V}
     absurd rfl hab.ne, .inl (.inr hmem), .inr hmem,
     by rw [hsymm h12, Walk.edges_reverse, List.mem_reverse] at hmem; exact .inl (.inr hmem),
     absurd rfl hab.ne]
+
 /-- Induced subdivisions of `cycleGraph 3` in `G` are exact chordless cycles in `G`. -/
 theorem isInducedSubdivision_cycleGraph_three_iff_exists_isCycle {G : SimpleGraph V} :
     IsInducedSubdivision (cycleGraph 3) G ↔ ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧
@@ -664,15 +683,18 @@ theorem cycleGraph_isInducedSubdivision_cycleGraph_three {n : ℕ} (hn : 3 ≤ n
   rw [isInducedSubdivision_cycleGraph_three_iff_exists_isCycle]
   exact ⟨0, cycleGraph.cycle k, cycleGraph.isCycle_cycle, fun _ _ _ _ h ↦
     cycleGraph_cycle_adj_mem_edges k h⟩
+
 /-- Acyclic graphs are `cycleGraph 3`-induced-subdivision-free. -/
 theorem IsAcyclic.isInducedSubdivisionFree_cycleGraph_three {G : SimpleGraph V}
     (hG : G.IsAcyclic) : G.IsInducedSubdivisionFree (cycleGraph 3) := by
   rw [isInducedSubdivisionFree_iff, isInducedSubdivision_cycleGraph_three_iff_exists_isCycle]
   rintro ⟨_, c, hc, _⟩; exact hG c hc
+
 /-- Acyclic graphs are `completeGraph (Fin 3)`-induced-subdivision-free. -/
 theorem IsAcyclic.isInducedSubdivisionFree_completeGraph_fin3 {G : SimpleGraph V}
     (hG : G.IsAcyclic) : G.IsInducedSubdivisionFree (completeGraph (Fin 3)) := by
   have hc := hG.isInducedSubdivisionFree_cycleGraph_three; rwa [cycleGraph_three_eq_top] at hc
+
 /-- Any induced `pathGraph 4` inside `G` yields a `(3, 3)`-bounded induced subdivision of
 `completeGraph (Fin 2)` in `G`. -/
 theorem pathGraph_four_embedding_imp_isBoundedInducedSubdivision {G : SimpleGraph V}
@@ -684,6 +706,7 @@ theorem pathGraph_four_embedding_imp_isBoundedInducedSubdivision {G : SimpleGrap
       (Walk.cons (v := (2 : Fin 4)) (by decide) (Walk.cons (v := (3 : Fin 4)) (by decide) .nil)),
     by rw [Walk.isPath_def]; decide, by simp, by norm_num, by norm_num, fun x y _ _ hadj ↦ ?_⟩
   fin_cases x <;> fin_cases y <;> revert hadj <;> decide
+
 /-- Any induced `pathGraph 4` inside `G` yields a `(1, 1)`-bounded induced subdivision of
 `pathGraph 4` in `G`. -/
 theorem pathGraph_four_embedding_imp_isBoundedInducedSubdivision_self {G : SimpleGraph V}
@@ -700,6 +723,7 @@ section Witnesses
 theorem isBoundedInducedSubdivision_completeGraph_fin2_pathGraph_four :
     IsBoundedInducedSubdivision (completeGraph (Fin 2)) (pathGraph 4) 3 3 :=
   pathGraph_four_embedding_imp_isBoundedInducedSubdivision ⟨Embedding.refl⟩
+
 /-- Negative bounded witness: `K₃` excludes `(p, q)`-bounded induced subdivisions of `K₂` for
 `2 ≤ p`. -/
 theorem isBoundedInducedSubdivisionFree_completeGraph_fin2_completeGraph_three {p q : ℝ}
@@ -707,6 +731,7 @@ theorem isBoundedInducedSubdivisionFree_completeGraph_fin2_completeGraph_three {
     (completeGraph (Fin 3)).IsBoundedInducedSubdivisionFree (completeGraph (Fin 2)) p q :=
   IsBoundedInducedSubdivisionFree.of_completeGraph
     (by rw [ne_bot_iff_exists_adj]; exact ⟨0, 1, by decide⟩) hp
+
 /-- Negative sharpness witness showing `2 ≤ p` in
 `SimpleGraph.IsBoundedInducedSubdivision.of_completeGraph_fin` cannot be relaxed to `p = 1`:
 `completeGraph (Fin 2)` embeds into itself at `(1, 1)`, whereas `(⊥ : SimpleGraph (Fin 2))` does
@@ -717,6 +742,7 @@ theorem not_isBoundedInducedSubdivision_bot_fin2_completeGraph_fin2 :
   rintro ⟨e⟩
   exact (e.map_adj_iff (v := 0) (w := 1)).mp
     (by simp only [completeGraph_eq_top, top_adj]; exact e.injective.ne (by decide))
+
 /-- Positive bounded cycle witness: `cycleGraph 3` embeds as a `(2, 2)`-bounded induced
 subdivision of `cycleGraph 6`. -/
 theorem isBoundedInducedSubdivision_cycleGraph_three_cycleGraph_six :
@@ -725,16 +751,19 @@ theorem isBoundedInducedSubdivision_cycleGraph_three_cycleGraph_six :
     (G := cycleGraph 6) (a := 2) (b := 2) (by decide)).mpr ⟨0, cycleGraph.cycle 3,
     cycleGraph.isCycle_cycle, by simp, by simp,
     fun _ _ _ _ hadj ↦ cycleGraph_cycle_adj_mem_edges 3 hadj⟩
+
 /-- Positive induced subdivision witness: `cycleGraph 3` is an induced subdivision of
 `cycleGraph 6`. -/
 theorem isInducedSubdivision_cycleGraph_three_cycleGraph_six :
     IsInducedSubdivision (cycleGraph 3) (cycleGraph 6) :=
   cycleGraph_isInducedSubdivision_cycleGraph_three (by decide)
+
 /-- Negative induced subdivision witness: `pathGraph 4` is `completeGraph (Fin 3)`-induced-
 subdivision-free. -/
 theorem isInducedSubdivisionFree_completeGraph_fin3_pathGraph_four :
     (pathGraph 4).IsInducedSubdivisionFree (completeGraph (Fin 3)) :=
   IsAcyclic.isInducedSubdivisionFree_completeGraph_fin3 (isAcyclic_pathGraph 4)
+
 /-- Positive relative witness: `completeGraph (Fin 3)` embeds as a `(pathGraph 3)`-relative
 induced subdivision of `cycleGraph 5`. -/
 theorem isRelInducedSubdivision_completeGraph_fin3_pathGraph_three_cycleGraph_five :
@@ -746,6 +775,7 @@ theorem isRelInducedSubdivision_completeGraph_fin3_pathGraph_three_cycleGraph_fi
     (l₁ := 1) (l₂ := 1) (l₃ := 3) (by decide) (by decide) (by decide)
     (by simp [cycleGraph.length_cycle]) (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun h ↦ by exfalso; revert h; decide)
+
 /-- Negative relative witness: `cycleGraph 5` excludes `(completeGraph (Fin 3))`-relative induced
 subdivisions of `completeGraph (Fin 3)`. -/
 theorem isRelInducedSubdivisionFree_completeGraph_fin3_cycleGraph_five :
@@ -764,12 +794,14 @@ theorem isRelInducedSubdivisionFree_completeGraph_fin3_cycleGraph_five :
     | (rw [h2, h1] at h3; revert h3; generalize e 0 = a; fin_cases a <;> decide)
     | (have he0 : e 0 = e 2 + 1 + 1 := by rw [h1, h2, add_assoc]
        rw [he0] at h3; revert h3; generalize e 2 = c; fin_cases c <;> decide)
+
 /-- Edge-subdivision creation witness: `completeGraph (Fin 3)` excludes induced subdivisions of
 `pathGraph 3`. -/
 theorem isInducedSubdivisionFree_pathGraph_three_completeGraph_fin3 :
     (completeGraph (Fin 3)).IsInducedSubdivisionFree (pathGraph 3) := by
   rintro ⟨f, hf⟩
   exact hf.not_adj_of_not_adj (by decide : ¬ (pathGraph 3).Adj 0 2) (hf.injective.ne (by decide))
+
 /-- Elementary edge subdivision of `completeGraph (Fin 3)` contains an induced `pathGraph 3`. -/
 theorem isInducedSubdivision_pathGraph_three_subdivideEdge_completeGraph_fin3 :
     IsInducedSubdivision (pathGraph 3) ((completeGraph (Fin 3)).subdivideEdge s(0, 1)) := by

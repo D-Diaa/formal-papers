@@ -230,10 +230,13 @@ variable {ι : Type*}
 /-- Constant phase offset $\theta_0 \in \{0, \pi\}$ of the leading real constant $c$. -/
 noncomputable def SplitRatMap.leadArg (φ : SplitRatMap ι) : ℝ :=
   let _ := Classical.propDecidable; if 0 < φ.leadConst then 0 else Real.pi
+
 lemma SplitRatMap.leadArg_of_pos {φ : SplitRatMap ι} (hc : 0 < φ.leadConst) :
     φ.leadArg = 0 := ite_eq_left hc
+
 lemma SplitRatMap.leadArg_of_neg {φ : SplitRatMap ι} (hc : φ.leadConst < 0) :
     φ.leadArg = Real.pi := ite_eq_right (not_lt.mpr hc.le)
+
 @[simp, grind =] lemma SplitRatMap.leadArg_inv (φ : SplitRatMap ι) :
     φ.inv.leadArg = φ.leadArg := by
   simp only [leadArg, inv_leadConst, inv_pos]
@@ -241,6 +244,7 @@ lemma SplitRatMap.leadArg_of_neg {φ : SplitRatMap ι} (hc : φ.leadConst < 0) :
 /-- Harmonic argument $\Theta(z) = \theta_0 + \sum_{k \in \iota} \lambda_k \arg(a_k + b_k z)$. -/
 noncomputable def SplitRatMap.harmonicArg [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) : ℝ :=
   φ.leadArg + ∑ k : ι, (φ.mult k : ℝ) * Complex.arg (φ.factorEval k z)
+
 lemma SplitRatMap.harmonicArg_def [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) :
     φ.harmonicArg z = φ.leadArg + ∑ k : ι, (φ.mult k : ℝ) * Complex.arg (φ.factorEval k z) := (rfl)
 
@@ -248,12 +252,15 @@ lemma SplitRatMap.harmonicArg_def [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) :
 $\Lambda(z) = \log |c| + \sum_{k \in \iota} \lambda_k \log |a_k + b_k z|$. -/
 noncomputable def SplitRatMap.logModulus [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) : ℝ :=
   Real.log |φ.leadConst| + ∑ k : ι, (φ.mult k : ℝ) * Real.log ‖φ.factorEval k z‖
+
 lemma SplitRatMap.logModulus_def [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) :
     φ.logModulus z =
       Real.log |φ.leadConst| + ∑ k : ι, (φ.mult k : ℝ) * Real.log ‖φ.factorEval k z‖ := (rfl)
+
 @[simp, grind =] lemma SplitRatMap.logModulus_conj [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) :
     φ.logModulus (conj z) = φ.logModulus z := by
   simp [logModulus_def]
+
 @[simp, grind =] lemma SplitRatMap.logModulus_inv [Fintype ι] (φ : SplitRatMap ι) (z : ℂ) :
     φ.inv.logModulus z = -φ.logModulus z := by
   simp [logModulus_def, abs_inv, Real.log_inv, Finset.sum_neg_distrib]; ring
@@ -336,6 +343,7 @@ noncomputable def SplitRatMap.factorBoundaryArg (φ : SplitRatMap ι) (k : ι) (
 $\mathbb{H}$. -/
 noncomputable def SplitRatMap.boundaryArg [Fintype ι] (φ : SplitRatMap ι) (x : ℝ) : ℝ :=
   φ.leadArg + ∑ k : ι, (φ.mult k : ℝ) * φ.factorBoundaryArg k x
+
 lemma SplitRatMap.boundaryArg_def [Fintype ι] (φ : SplitRatMap ι) (x : ℝ) :
     φ.boundaryArg x = φ.leadArg + ∑ k : ι, (φ.mult k : ℝ) * φ.factorBoundaryArg k x := (rfl)
 
@@ -425,6 +433,7 @@ private lemma isRegular_witnessSplitRatMap : witnessSplitRatMap.IsRegular := by
 /-- Positive witness for `SplitRatMap.IsRegular` on `SplitRatMap (Fin 3)`. -/
 theorem exists_isRegular_splitRatMap : ∃ φ : SplitRatMap (Fin 3), φ.IsRegular :=
   ⟨witnessSplitRatMap, isRegular_witnessSplitRatMap⟩
+
 /-- Negative witness for `SplitRatMap.IsRegular`. -/
 theorem exists_not_isRegular_splitRatMap : ∃ φ : SplitRatMap (Fin 3), ¬ φ.IsRegular :=
   ⟨⟨0, 0, 0, 0⟩, fun h ↦ h.leadConst_ne_zero rfl⟩

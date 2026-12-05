@@ -61,12 +61,14 @@ variable (C : Type u) [Category.{v} C] [MonoidalCategory C] [HasShift C ℤ]
 
 /-- Degree-`d` homogeneous piece `𝟙_ C ⟶ (𝟙_ C)⟦d⟧` of the `ℤ`-graded unit endomorphism ring. -/
 abbrev EndGradedPiece (d : ℤ) : Type v := 𝟙_ C ⟶ (𝟙_ C)⟦d⟧
+
 /-- Definitional unfolding of `EndGradedPiece C d`. -/
 lemma endGradedPiece_def (d : ℤ) : EndGradedPiece C d = (𝟙_ C ⟶ (𝟙_ C)⟦d⟧) := rfl
 
 /-- Degree-`n` homogeneous piece `𝟙_ C ⟶ (𝟙_ C)⟦(n : ℤ)⟧` of the `ℕ`-graded unit
 endomorphism ring. -/
 abbrev NatEndGradedPiece (n : ℕ) : Type v := 𝟙_ C ⟶ (𝟙_ C)⟦(n : ℤ)⟧
+
 /-- Definitional unfolding of `NatEndGradedPiece C n`. -/
 lemma natEndGradedPiece_def (n : ℕ) : NatEndGradedPiece C n = (𝟙_ C ⟶ (𝟙_ C)⟦(n : ℤ)⟧) := rfl
 
@@ -113,10 +115,12 @@ private lemma endGradedMul_assoc (i j k : ℤ)
 /-- Graded unit `GradedMonoid.GOne` on `EndGradedPiece C`. -/
 noncomputable instance instGOneEndGradedPiece : GradedMonoid.GOne (EndGradedPiece C) where
   one := (shiftFunctorZero C ℤ).inv.app (𝟙_ C)
+
 /-- Graded multiplication `GradedMonoid.GMul` on `EndGradedPiece C`. -/
 noncomputable instance instGMulEndGradedPiece : GradedMonoid.GMul (EndGradedPiece C) where
   mul {i j} f g :=
     f ≫ g⟦i⟧' ≫ (shiftFunctorAdd' C j i (i + j) (add_comm j i)).inv.app (𝟙_ C)
+
 /-- Graded monoid `GradedMonoid.GMonoid` on `EndGradedPiece C`. -/
 noncomputable instance instGMonoidEndGradedPiece : GradedMonoid.GMonoid (EndGradedPiece C) where
   one_mul := fun ⟨j, g⟩ ↦ by
@@ -132,11 +136,13 @@ noncomputable instance instGMonoidEndGradedPiece : GradedMonoid.GMonoid (EndGrad
 /-- Graded unit `GradedMonoid.GOne` on `NatEndGradedPiece C`. -/
 noncomputable instance instGOneNatEndGradedPiece : GradedMonoid.GOne (NatEndGradedPiece C) where
   one := (shiftFunctorZero C ℤ).inv.app (𝟙_ C)
+
 /-- Graded multiplication `GradedMonoid.GMul` on `NatEndGradedPiece C`. -/
 noncomputable instance instGMulNatEndGradedPiece : GradedMonoid.GMul (NatEndGradedPiece C) where
   mul {m n} f g :=
     f ≫ g⟦(m : ℤ)⟧' ≫
       (shiftFunctorAdd' C (n : ℤ) (m : ℤ) ((m + n : ℕ) : ℤ) (by push_cast; ring)).inv.app (𝟙_ C)
+
 /-- Graded monoid `GradedMonoid.GMonoid` on `NatEndGradedPiece C`. -/
 noncomputable instance instGMonoidNatEndGradedPiece :
     GradedMonoid.GMonoid (NatEndGradedPiece C) where
@@ -200,14 +206,17 @@ noncomputable instance instGMonoidNatEndGradedPiece :
 @[simp] lemma endGradedPiece_mul {i j : ℤ} (f : EndGradedPiece C i) (g : EndGradedPiece C j) :
     GradedMonoid.GMul.mul f g =
       f ≫ g⟦i⟧' ≫ (shiftFunctorAdd' C j i (i + j) (add_comm j i)).inv.app (𝟙_ C) := rfl
+
 @[simp] lemma endGradedPiece_one :
     (GradedMonoid.GOne.one : EndGradedPiece C 0) = (shiftFunctorZero C ℤ).inv.app (𝟙_ C) := rfl
+
 @[simp] lemma natEndGradedPiece_mul {m n : ℕ}
     (f : NatEndGradedPiece C m) (g : NatEndGradedPiece C n) :
     GradedMonoid.GMul.mul f g =
       f ≫ g⟦(m : ℤ)⟧' ≫
         (shiftFunctorAdd' C (n : ℤ) (m : ℤ) ((m + n : ℕ) : ℤ)
           (by push_cast; ring)).inv.app (𝟙_ C) := rfl
+
 @[simp] lemma natEndGradedPiece_one :
     (GradedMonoid.GOne.one : NatEndGradedPiece C 0) = (shiftFunctorZero C ℤ).inv.app (𝟙_ C) := rfl
 
@@ -217,11 +226,13 @@ variable (C : Type u) [Category.{v} C] [MonoidalCategory C] [HasShift C ℤ] [Pr
 
 /-- The `ℤ`-graded endomorphism ring `⨁ d : ℤ, EndGradedPiece C d` of `𝟙_ C`. -/
 abbrev EndGradedRing : Type v := ⨁ d : ℤ, EndGradedPiece C d
+
 /-- Definitional unfolding of `EndGradedRing C`. -/
 lemma endGradedRing_def : EndGradedRing C = (⨁ d : ℤ, EndGradedPiece C d) := rfl
 
 /-- The `ℕ`-graded endomorphism ring `⨁ n : ℕ, NatEndGradedPiece C n` of `𝟙_ C`. -/
 abbrev NatEndGradedRing : Type v := ⨁ n : ℕ, NatEndGradedPiece C n
+
 /-- Definitional unfolding of `NatEndGradedRing C`. -/
 lemma natEndGradedRing_def : NatEndGradedRing C = (⨁ n : ℕ, NatEndGradedPiece C n) := rfl
 
@@ -312,6 +323,7 @@ variable {M : Type w} {C : Type u} [Category.{v} C] [MonoidalCategory C]
 ring attached to `τ : Discrete (Multiplicative M) ⥤ C`. -/
 abbrev TwistedSectionPiece (τ : Discrete (Multiplicative M) ⥤ C) (m : M) : Type v :=
   𝟙_ C ⟶ τ.obj ⟨Multiplicative.ofAdd m⟩
+
 /-- Definitional unfolding of `TwistedSectionPiece τ m`. -/
 lemma twistedSectionPiece_def (τ : Discrete (Multiplicative M) ⥤ C) (m : M) :
     TwistedSectionPiece τ m = (𝟙_ C ⟶ τ.obj ⟨Multiplicative.ofAdd m⟩) := rfl
@@ -322,6 +334,7 @@ variable [Preadditive C]
 abbrev TwistedSectionRing (τ : Discrete (Multiplicative M) ⥤ C) :
     Type (max v w) :=
   ⨁ m : M, TwistedSectionPiece τ m
+
 /-- Definitional unfolding of `TwistedSectionRing τ`. -/
 lemma twistedSectionRing_def (τ : Discrete (Multiplicative M) ⥤ C) :
     TwistedSectionRing τ = (⨁ m : M, TwistedSectionPiece τ m) := rfl
@@ -387,11 +400,13 @@ private lemma twistedMul_assoc (m₁ m₂ m₃ : M) (f : TwistedSectionPiece τ 
 /-- Graded unit `GradedMonoid.GOne` on `TwistedSectionPiece τ`. -/
 noncomputable instance instGOneTwistedSectionPiece : GradedMonoid.GOne (TwistedSectionPiece τ) where
   one := Functor.LaxMonoidal.ε τ
+
 /-- Graded multiplication `GradedMonoid.GMul` on `TwistedSectionPiece τ`. -/
 noncomputable instance instGMulTwistedSectionPiece : GradedMonoid.GMul (TwistedSectionPiece τ) where
   mul {m₁ m₂} f g :=
     (λ_ (𝟙_ C)).inv ≫ (f ⊗ₘ g) ≫
       Functor.LaxMonoidal.μ τ ⟨Multiplicative.ofAdd m₁⟩ ⟨Multiplicative.ofAdd m₂⟩
+
 /-- Graded monoid `GradedMonoid.GMonoid` on `TwistedSectionPiece τ`. -/
 noncomputable instance instGMonoidTwistedSectionPiece :
     GradedMonoid.GMonoid (TwistedSectionPiece τ) where
@@ -411,6 +426,7 @@ noncomputable instance instGMonoidTwistedSectionPiece :
     GradedMonoid.GMul.mul f g =
       (λ_ (𝟙_ C)).inv ≫ (f ⊗ₘ g) ≫
         Functor.LaxMonoidal.μ τ ⟨Multiplicative.ofAdd m₁⟩ ⟨Multiplicative.ofAdd m₂⟩ := rfl
+
 @[simp] lemma twistedSectionPiece_one :
     (GradedMonoid.GOne.one : TwistedSectionPiece τ 0) = Functor.LaxMonoidal.ε τ := rfl
 
@@ -542,8 +558,10 @@ noncomputable def unitEndEquiv : End (𝟙_ (PeriodicVectorCat K)) ≃+* K where
 @[grind =] lemma unitEndEquiv_apply (f : End (𝟙_ (PeriodicVectorCat K))) :
     unitEndEquiv K f =
       ((forget₂ (FGModuleCat.{0} K) (ModuleCat.{0} K)).map f.asHom).hom (1 : K) := rfl
+
 @[simp, grind =] lemma unitEndEquiv_symm_apply (c : K) :
     (unitEndEquiv K).symm c = End.of (FGModuleCat.ofHom (LinearMap.mulLeft K c)) := rfl
+
 lemma unitEndEquiv_of_id :
     unitEndEquiv K (End.of (𝟙 (𝟙_ (PeriodicVectorCat K)))) = 1 := (unitEndEquiv K).map_one
 
@@ -777,24 +795,33 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasShi
 
 /-- Chosen mapping cone `coneObj f` completing `f : X ⟶ Y` to a distinguished triangle. -/
 noncomputable def coneObj {X Y : C} (f : X ⟶ Y) : C := (distinguished_cocone_triangle f).choose
+
 /-- Canonical inclusion `Y ⟶ coneObj f`. -/
 noncomputable def coneIn {X Y : C} (f : X ⟶ Y) : Y ⟶ coneObj f :=
   (distinguished_cocone_triangle f).choose_spec.choose
+
 /-- Canonical connecting morphism `coneObj f ⟶ X⟦1⟧`. -/
 noncomputable def coneOut {X Y : C} (f : X ⟶ Y) : coneObj f ⟶ X⟦(1 : ℤ)⟧ :=
   (distinguished_cocone_triangle f).choose_spec.choose_spec.choose
+
 /-- Chosen distinguished triangle `X —f→ Y —coneIn f→ coneObj f —coneOut f→ X⟦1⟧`. -/
 noncomputable def coneTriangle {X Y : C} (f : X ⟶ Y) : Triangle C :=
   Triangle.mk f (coneIn f) (coneOut f)
+
 /-- `coneTriangle f` is distinguished in `C`. -/
 lemma coneDistTriang {X Y : C} (f : X ⟶ Y) : coneTriangle f ∈ distTriang C :=
   (distinguished_cocone_triangle f).choose_spec.choose_spec.choose_spec
 
 @[simp] lemma coneTriangle_obj₁ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).obj₁ = X := rfl
+
 @[simp] lemma coneTriangle_obj₂ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).obj₂ = Y := rfl
+
 @[simp] lemma coneTriangle_obj₃ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).obj₃ = coneObj f := rfl
+
 @[simp] lemma coneTriangle_mor₁ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).mor₁ = f := rfl
+
 @[simp] lemma coneTriangle_mor₂ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).mor₂ = coneIn f := rfl
+
 @[simp] lemma coneTriangle_mor₃ {X Y : C} (f : X ⟶ Y) : (coneTriangle f).mor₃ = coneOut f := rfl
 
 /-- Any distinguished triangle with first morphism isomorphic to `f` satisfies
@@ -837,29 +864,35 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasShi
 /-- The **Balmer cone support** $\mathrm{supp}(\mathrm{cone}(f))$ of `f : X ⟶ Y`. -/
 noncomputable def balmerSupportCone {X Y : C} (f : X ⟶ Y) : Set (BalmerSpectrum C) :=
   balmerSupport (coneObj f)
+
 /-- Definitional unfolding of `balmerSupportCone f`. -/
 lemma balmerSupportCone_def {X Y : C} (f : X ⟶ Y) :
     balmerSupportCone f = balmerSupport (coneObj f) := rfl
+
 @[simp, grind =] lemma mem_balmerSupportCone_iff {X Y : C} (P : BalmerSpectrum C) (f : X ⟶ Y) :
     P ∈ balmerSupportCone f ↔ ¬ P.carrier (coneObj f) := Iff.rfl
 
 /-- The **Balmer cone open locus** $U(\mathrm{cone}(f))$ of `f : X ⟶ Y`. -/
 noncomputable def balmerOpenCone {X Y : C} (f : X ⟶ Y) : Set (BalmerSpectrum C) :=
   balmerOpen (coneObj f)
+
 /-- Definitional unfolding of `balmerOpenCone f`. -/
 lemma balmerOpenCone_def {X Y : C} (f : X ⟶ Y) :
     balmerOpenCone f = balmerOpen (coneObj f) := rfl
+
 @[simp, grind =] lemma mem_balmerOpenCone_iff {X Y : C} (P : BalmerSpectrum C) (f : X ⟶ Y) :
     P ∈ balmerOpenCone f ↔ P.carrier (coneObj f) := Iff.rfl
 
 lemma balmerOpenCone_eq_compl_balmerSupportCone {X Y : C} (f : X ⟶ Y) :
     balmerOpenCone f = (balmerSupportCone f)ᶜ := balmerOpen_eq_compl_balmerSupport (coneObj f)
+
 lemma balmerSupportCone_eq_compl_balmerOpenCone {X Y : C} (f : X ⟶ Y) :
     balmerSupportCone f = (balmerOpenCone f)ᶜ := balmerSupport_eq_compl_balmerOpen (coneObj f)
 
 /-- Every `balmerOpenCone f` is open in `BalmerSpectrum C`. -/
 theorem isOpen_balmerOpenCone {X Y : C} (f : X ⟶ Y) : IsOpen (balmerOpenCone f) :=
   isOpen_balmerOpen (coneObj f)
+
 /-- Every `balmerSupportCone f` is closed in `BalmerSpectrum C`. -/
 theorem isClosed_balmerSupportCone {X Y : C} (f : X ⟶ Y) : IsClosed (balmerSupportCone f) :=
   isClosed_balmerSupport (coneObj f)
@@ -961,6 +994,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 /-- Tensor product `(λ_ (𝟙_ C)).inv ≫ (f ⊗ₘ g) : 𝟙_ C ⟶ L₁ ⊗ L₂` of two global sections. -/
 def sectionTensor {L₁ L₂ : C} (f : 𝟙_ C ⟶ L₁) (g : 𝟙_ C ⟶ L₂) : 𝟙_ C ⟶ L₁ ⊗ L₂ :=
   (λ_ (𝟙_ C)).inv ≫ (f ⊗ₘ g)
+
 /-- Definitional unfolding of `sectionTensor f g`. -/
 lemma sectionTensor_def {L₁ L₂ : C} (f : 𝟙_ C ⟶ L₁) (g : 𝟙_ C ⟶ L₂) :
     sectionTensor f g = (λ_ (𝟙_ C)).inv ≫ (f ⊗ₘ g) := rfl

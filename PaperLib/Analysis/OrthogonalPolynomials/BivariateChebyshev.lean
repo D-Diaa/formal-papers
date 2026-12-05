@@ -90,6 +90,7 @@ theorem bivariateU_def (k : ℕ) (x y : A) :
   | succ n => cases n <;> rfl
 
 @[simp] theorem bivariateU_zero (x y : A) : bivariateU 0 x y = 1 := rfl
+
 @[simp] theorem bivariateU_one (x y : A) : bivariateU 1 x y = x := rfl
 
 @[simp]
@@ -113,6 +114,7 @@ theorem bivariateUPrev_def (k : ℕ) (x y : A) :
   cases k <;> rfl
 
 @[simp] theorem bivariateUPrev_zero (x y : A) : bivariateUPrev 0 x y = 0 := rfl
+
 @[simp] theorem bivariateUPrev_succ (k : ℕ) (x y : A) :
     bivariateUPrev (k + 1) x y = bivariateU k x y := rfl
 

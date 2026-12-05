@@ -238,25 +238,37 @@ theorem le_iff {I J : ClosedTwoSidedIdeal A} : I ≤ J ↔ (I : Set A) ⊆ J := 
 
 @[simp, grind =] theorem toTwoSidedIdeal_le_iff {I J : ClosedTwoSidedIdeal A} :
     I.toTwoSidedIdeal ≤ J.toTwoSidedIdeal ↔ I ≤ J := Iff.rfl
+
 @[simp, grind =] theorem toTwoSidedIdeal_bot :
     (⊥ : ClosedTwoSidedIdeal A).toTwoSidedIdeal = ⊥ := rfl
+
 @[simp, grind =] theorem toTwoSidedIdeal_top :
     (⊤ : ClosedTwoSidedIdeal A).toTwoSidedIdeal = ⊤ := rfl
+
 @[simp, grind =] theorem toTwoSidedIdeal_inf (I J : ClosedTwoSidedIdeal A) :
     (I ⊓ J).toTwoSidedIdeal = I.toTwoSidedIdeal ⊓ J.toTwoSidedIdeal := rfl
+
 @[simp, grind =] theorem toTwoSidedIdeal_sup (I J : ClosedTwoSidedIdeal A) :
     (I ⊔ J).toTwoSidedIdeal = I.toTwoSidedIdeal ⊔ J.toTwoSidedIdeal := rfl
+
 @[simp, grind =] theorem coe_bot : ((⊥ : ClosedTwoSidedIdeal A) : Set A) = {0} := rfl
+
 @[simp, grind =] theorem mem_bot {a : A} : a ∈ (⊥ : ClosedTwoSidedIdeal A) ↔ a = 0 := Iff.rfl
+
 @[simp, grind =] theorem coe_top : ((⊤ : ClosedTwoSidedIdeal A) : Set A) = Set.univ := rfl
+
 @[simp, grind .] theorem mem_top (a : A) : a ∈ (⊤ : ClosedTwoSidedIdeal A) := trivial
+
 @[simp, grind =] theorem coe_inf (I J : ClosedTwoSidedIdeal A) :
     ((I ⊓ J : ClosedTwoSidedIdeal A) : Set A) = (I : Set A) ∩ J := rfl
+
 @[simp, grind =] theorem mem_inf {I J : ClosedTwoSidedIdeal A} {a : A} :
     a ∈ I ⊓ J ↔ a ∈ I ∧ a ∈ J := Iff.rfl
+
 @[simp, grind =] theorem coe_sup (I J : ClosedTwoSidedIdeal A) :
     ((I ⊔ J : ClosedTwoSidedIdeal A) : Set A) = {z : A | ∃ x ∈ I, ∃ y ∈ J, x + y = z} :=
   TwoSidedIdeal.coe_sup_eq I.toTwoSidedIdeal J.toTwoSidedIdeal
+
 @[grind =] theorem mem_sup_iff {I J : ClosedTwoSidedIdeal A} {z : A} :
     z ∈ I ⊔ J ↔ ∃ x ∈ I, ∃ y ∈ J, x + y = z := TwoSidedIdeal.mem_sup
 
@@ -529,11 +541,14 @@ theorem fell_def (I : ClosedTwoSidedIdeal A) :
 
 @[simp, grind =] theorem mem_fell {I : ClosedTwoSidedIdeal A} {P : PrimIdealSpace A} :
     P ∈ I.fell ↔ I.toTwoSidedIdeal ≤ P.ideal := by rfl
+
 @[simp, grind =] theorem coe_fell (I : ClosedTwoSidedIdeal A) :
     (I.fell : Set (PrimIdealSpace A)) = {P : PrimIdealSpace A | I.toTwoSidedIdeal ≤ P.ideal} := by
   rfl
+
 @[simp] theorem fell_bot : (⊥ : ClosedTwoSidedIdeal A).fell = ⊤ :=
   SetLike.ext' <| Set.ext fun P ↦ by simp
+
 @[simp] theorem fell_top : (⊤ : ClosedTwoSidedIdeal A).fell = ⊥ :=
   SetLike.ext' <| Set.ext fun P ↦ by simp [P.isPrimitive.ne_top]
 

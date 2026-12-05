@@ -62,8 +62,10 @@ def mul : Sign → Sign → Sign
 
 /-- The multiplicative identity `.pos` on `Graph.Sign`. -/
 instance instOne : One Sign := ⟨.pos⟩
+
 /-- Multiplication on `Graph.Sign` given by `Graph.Sign.mul`. -/
 instance instMul : Mul Sign := ⟨mul⟩
+
 /-- Inversion on `Graph.Sign` (every sign is self-inverse). -/
 instance instInv : Inv Sign := ⟨id⟩
 
@@ -84,30 +86,43 @@ instance instInvolutiveNeg : InvolutiveNeg Sign where
 
 /-- Definitional unfolding of multiplication on `Graph.Sign`. -/
 theorem mul_def (s t : Sign) : s * t = mul s t := rfl
+
 /-- The multiplicative identity of `Graph.Sign` is `.pos`. -/
 @[simp] theorem one_eq_pos : (1 : Sign) = .pos := rfl
+
 /-- Every element of `Graph.Sign` is its own multiplicative inverse. -/
 @[simp] theorem inv_eq_self (s : Sign) : s⁻¹ = s := rfl
+
 /-- Squaring any sign yields `.pos`. -/
 @[simp] theorem mul_self_eq_pos (s : Sign) : s * s = .pos := by cases s <;> rfl
+
 /-- Multiplying on the left by `.pos` is the identity. -/
 @[simp] theorem pos_mul (s : Sign) : .pos * s = s := rfl
+
 /-- Multiplying on the right by `.pos` is the identity. -/
 @[simp] theorem mul_pos (s : Sign) : s * .pos = s := by cases s <;> rfl
+
 /-- Negating `.pos` yields `.neg`. -/
 @[simp] theorem neg_pos : -Sign.pos = .neg := rfl
+
 /-- Negating `.neg` yields `.pos`. -/
 @[simp] theorem neg_neg : -Sign.neg = .pos := rfl
+
 /-- Negating a sign equals multiplying on the left by `.neg`. -/
 theorem neg_eq_neg_mul (s : Sign) : -s = .neg * s := by cases s <;> rfl
+
 /-- Multiplication on `Graph.Sign` commutes with right negation. -/
 theorem mul_neg (s t : Sign) : s * (-t) = -(s * t) := by cases s <;> cases t <;> rfl
+
 /-- Multiplication on `Graph.Sign` commutes with left negation. -/
 theorem neg_mul (s t : Sign) : (-s) * t = -(s * t) := by cases s <;> cases t <;> rfl
+
 /-- Negating both factors of a product leaves the product unchanged. -/
 theorem neg_mul_neg (s t : Sign) : (-s) * (-t) = s * t := by cases s <;> cases t <;> rfl
+
 /-- A product of two signs is `.pos` iff the signs are equal. -/
 theorem mul_eq_pos_iff {s t : Sign} : s * t = .pos ↔ s = t := by cases s <;> cases t <;> simp
+
 /-- A product of two signs is `.neg` iff the signs are distinct. -/
 theorem mul_eq_neg_iff {s t : Sign} : s * t = .neg ↔ s ≠ t := by cases s <;> cases t <;> simp
 
@@ -132,58 +147,78 @@ variable {α : Type u} {β : Type v} (G : Graph α β) (Sg Sg₁ Sg₂ Sg₃ : S
 
 /-- The all-positive signed multigraph on `G`. -/
 def allPos : SignedGraph α β := ⟨G, fun _ ↦ .pos⟩
+
 /-- Definitional unfolding of `SignedGraph.allPos`. -/
 theorem allPos_def : allPos G = ⟨G, fun _ ↦ .pos⟩ := rfl
+
 /-- The underlying multigraph of `allPos G` is `G`. -/
 @[simp] theorem graph_allPos : (allPos G).graph = G := rfl
+
 /-- Every edge label of `allPos G` has sign `.pos`. -/
 @[simp] theorem sign_allPos (e : β) : (allPos G).sign e = .pos := rfl
+
 /-- The positive edge set of `allPos G` is `E(G)`. -/
 @[simp] theorem posEdgeSet_allPos : (allPos G).posEdgeSet = E(G) := by ext; simp
+
 /-- The negative edge set of `allPos G` is empty. -/
 @[simp] theorem negEdgeSet_allPos : (allPos G).negEdgeSet = ∅ := by ext; simp
+
 /-- The positive subgraph of `allPos G` is `G`. -/
 @[simp] theorem posGraph_allPos : (allPos G).posGraph = G := by ext <;> simp
 
 /-- The all-negative signed multigraph on `G`. -/
 def allNeg : SignedGraph α β := ⟨G, fun _ ↦ .neg⟩
+
 /-- Definitional unfolding of `SignedGraph.allNeg`. -/
 theorem allNeg_def : allNeg G = ⟨G, fun _ ↦ .neg⟩ := rfl
+
 /-- The underlying multigraph of `allNeg G` is `G`. -/
 @[simp] theorem graph_allNeg : (allNeg G).graph = G := rfl
+
 /-- Every edge label of `allNeg G` has sign `.neg`. -/
 @[simp] theorem sign_allNeg (e : β) : (allNeg G).sign e = .neg := rfl
+
 /-- The positive edge set of `allNeg G` is empty. -/
 @[simp] theorem posEdgeSet_allNeg : (allNeg G).posEdgeSet = ∅ := by ext; simp
+
 /-- The negative edge set of `allNeg G` is `E(G)`. -/
 @[simp] theorem negEdgeSet_allNeg : (allNeg G).negEdgeSet = E(G) := by ext; simp
 
 /-- Negation of a signed multigraph, retaining `Sg.graph` and flipping every edge sign. -/
 def neg : SignedGraph α β := ⟨Sg.graph, fun e ↦ -Sg.sign e⟩
+
 /-- Definitional unfolding of `SignedGraph.neg`. -/
 theorem neg_def : Sg.neg = ⟨Sg.graph, fun e ↦ -Sg.sign e⟩ := rfl
+
 /-- The underlying multigraph of `Sg.neg` is `Sg.graph`. -/
 @[simp] theorem graph_neg : Sg.neg.graph = Sg.graph := rfl
+
 /-- Each edge sign of `Sg.neg` is the negated edge sign of `Sg`. -/
 @[simp] theorem sign_neg (e : β) : Sg.neg.sign e = -Sg.sign e := rfl
+
 /-- The positive edge set of `Sg.neg` equals `Sg.negEdgeSet`. -/
 @[simp] theorem posEdgeSet_neg : Sg.neg.posEdgeSet = Sg.negEdgeSet := by
   ext e; simp only [mem_posEdgeSet_iff, graph_neg, sign_neg, mem_negEdgeSet_iff]
   cases Sg.sign e <;> simp
+
 /-- The negative edge set of `Sg.neg` equals `Sg.posEdgeSet`. -/
 @[simp] theorem negEdgeSet_neg : Sg.neg.negEdgeSet = Sg.posEdgeSet := by
   ext e; simp only [mem_negEdgeSet_iff, graph_neg, sign_neg, mem_posEdgeSet_iff]
   cases Sg.sign e <;> simp
+
 /-- Negating a signed multigraph twice recovers `Sg`. -/
 @[simp] theorem neg_neg : Sg.neg.neg = Sg := by ext <;> simp
+
 /-- Negating `allPos G` yields `allNeg G`. -/
 @[simp] theorem neg_allPos : (allPos G).neg = allNeg G := by ext <;> simp
+
 /-- Negating `allNeg G` yields `allPos G`. -/
 @[simp] theorem neg_allNeg : (allNeg G).neg = allPos G := by ext <;> simp
 
 /-- `Sg₁` is a signed subgraph of `Sg₂` if `Sg₁.graph ≤ Sg₂.graph` and signs agree on edges. -/
 def IsSignedSubgraph : Prop :=
   Sg₁.graph ≤ Sg₂.graph ∧ ∀ e ∈ E(Sg₁.graph), Sg₁.sign e = Sg₂.sign e
+
 /-- Definitional unfolding of `SignedGraph.IsSignedSubgraph`. -/
 theorem isSignedSubgraph_def :
     Sg₁.IsSignedSubgraph Sg₂ ↔
@@ -191,15 +226,19 @@ theorem isSignedSubgraph_def :
 variable {Sg₁ Sg₂ Sg₃}
 /-- The underlying graph of a signed subgraph is a subgraph of the ambient graph. -/
 theorem IsSignedSubgraph.graph_le (h : Sg₁.IsSignedSubgraph Sg₂) : Sg₁.graph ≤ Sg₂.graph := h.1
+
 /-- Edge signs of a signed subgraph agree with the ambient signed graph on `E(Sg₁.graph)`. -/
 theorem IsSignedSubgraph.sign_eq (h : Sg₁.IsSignedSubgraph Sg₂) {e : β}
     (he : e ∈ E(Sg₁.graph)) : Sg₁.sign e = Sg₂.sign e := h.2 e he
+
 /-- `IsSignedSubgraph` is reflexive. -/
 @[refl] theorem IsSignedSubgraph.refl : Sg.IsSignedSubgraph Sg := ⟨le_rfl, fun _ _ ↦ rfl⟩
+
 /-- `IsSignedSubgraph` is transitive. -/
 @[trans] theorem IsSignedSubgraph.trans (h₁₂ : Sg₁.IsSignedSubgraph Sg₂)
     (h₂₃ : Sg₂.IsSignedSubgraph Sg₃) : Sg₁.IsSignedSubgraph Sg₃ :=
   ⟨h₁₂.1.trans h₂₃.1, fun e he ↦ (h₁₂.2 e he).trans (h₂₃.2 e (h₁₂.1.edgeSet_mono he))⟩
+
 /-- Deleting an edge set `F` yields a signed subgraph of `Sg`. -/
 theorem deleteEdges_isSignedSubgraph (F : Set β) : (Sg.deleteEdges F).IsSignedSubgraph Sg :=
   ⟨Graph.deleteEdges_le, fun _ _ ↦ rfl⟩
@@ -225,35 +264,44 @@ namespace Hom
 /-- The identity homomorphism on a signed multigraph. -/
 def id (Sg : SignedGraph α₁ β₁) : Sg.Hom Sg where
   toGraphHom := Graph.Hom.id Sg.graph; map_sign _ := by simp
+
 /-- The underlying graph homomorphism of `Hom.id Sg` is `Graph.Hom.id Sg.graph`. -/
 @[simp] theorem id_toGraphHom (Sg : SignedGraph α₁ β₁) :
     (Hom.id Sg).toGraphHom = Graph.Hom.id Sg.graph := rfl
+
 /-- Composition of signed multigraph homomorphisms. -/
 def comp (ψ : Sg₂.Hom Sg₃) (φ : Sg₁.Hom Sg₂) : Sg₁.Hom Sg₃ where
   toGraphHom := ψ.toGraphHom.comp φ.toGraphHom
   map_sign e := by
     rw [Graph.Hom.comp_edgeFun]
     exact (ψ.map_sign (φ.toGraphHom.edgeFun e)).trans (φ.map_sign e)
+
 /-- The underlying graph homomorphism of `ψ.comp φ` is `ψ.toGraphHom.comp φ.toGraphHom`. -/
 @[simp] theorem comp_toGraphHom (ψ : Sg₂.Hom Sg₃) (φ : Sg₁.Hom Sg₂) :
     (ψ.comp φ).toGraphHom = ψ.toGraphHom.comp φ.toGraphHom := rfl
+
 /-- Left identity law for signed multigraph homomorphism composition. -/
 @[simp] theorem id_comp (φ : Sg₁.Hom Sg₂) : (Hom.id Sg₂).comp φ = φ := by ext <;> simp
+
 /-- Right identity law for signed multigraph homomorphism composition. -/
 @[simp] theorem comp_id (φ : Sg₁.Hom Sg₂) : φ.comp (Hom.id Sg₁) = φ := by ext <;> simp
+
 /-- Associativity of signed multigraph homomorphism composition. -/
 theorem comp_assoc {α₄ : Type*} {β₄ : Type*} {Sg₄ : SignedGraph α₄ β₄}
     (χ : Sg₃.Hom Sg₄) (ψ : Sg₂.Hom Sg₃) (φ : Sg₁.Hom Sg₂) :
     (χ.comp ψ).comp φ = χ.comp (ψ.comp φ) := by ext <;> simp [Graph.Hom.comp_assoc]
+
 /-- Canonical inclusion homomorphism associated to `Sg₁.IsSignedSubgraph Sg₂`. -/
 def ofIsSignedSubgraph {Sg₁ Sg₂ : SignedGraph α₁ β₁} (h : Sg₁.IsSignedSubgraph Sg₂) :
     Sg₁.Hom Sg₂ where
   toGraphHom := Graph.Hom.ofLE h.1
   map_sign e := by rw [Graph.Hom.ofLE_edgeFun]; exact (h.2 e.1 e.2).symm
+
 /-- The underlying graph homomorphism of `Hom.ofIsSignedSubgraph h` is `Graph.Hom.ofLE h.1`. -/
 @[simp] theorem ofIsSignedSubgraph_toGraphHom {Sg₁ Sg₂ : SignedGraph α₁ β₁}
     (h : Sg₁.IsSignedSubgraph Sg₂) :
     (ofIsSignedSubgraph h).toGraphHom = Graph.Hom.ofLE h.1 := rfl
+
 /-- Sign preservation for an actual edge given explicit membership `e ∈ E(Sg₁.graph)`. -/
 theorem map_sign_of_mem (φ : Sg₁.Hom Sg₂) {e : β₁} (he : e ∈ E(Sg₁.graph)) :
     Sg₂.sign (φ.toGraphHom.edgeFun ⟨e, he⟩).1 = Sg₁.sign e := φ.map_sign ⟨e, he⟩
@@ -273,6 +321,7 @@ namespace Iso
 /-- The identity isomorphism of a signed multigraph. -/
 @[refl] def refl (Sg : SignedGraph α₁ β₁) : Sg.Iso Sg where
   toGraphIso := Graph.Iso.refl Sg.graph; map_sign _ := by simp
+
 /-- The inverse of a signed multigraph isomorphism. -/
 @[symm] def symm (Φ : Sg₁.Iso Sg₂) : Sg₂.Iso Sg₁ where
   toGraphIso := Φ.toGraphIso.symm
@@ -280,52 +329,69 @@ namespace Iso
     rw [Graph.Iso.symm_edgeEquiv]
     have h := Φ.map_sign (Φ.toGraphIso.edgeEquiv.symm e)
     rw [Equiv.apply_symm_apply] at h; exact h.symm
+
 /-- Composition of signed multigraph isomorphisms. -/
 @[trans] def trans (Φ : Sg₁.Iso Sg₂) (Ψ : Sg₂.Iso Sg₃) : Sg₁.Iso Sg₃ where
   toGraphIso := Φ.toGraphIso.trans Ψ.toGraphIso
   map_sign e := by
     rw [Graph.Iso.trans_edgeEquiv, Equiv.trans_apply]
     exact (Ψ.map_sign (Φ.toGraphIso.edgeEquiv e)).trans (Φ.map_sign e)
+
 /-- The underlying signed multigraph homomorphism of an isomorphism. -/
 def toHom (Φ : Sg₁.Iso Sg₂) : Sg₁.Hom Sg₂ where
   toGraphHom := Φ.toGraphIso.toHom
   map_sign e := by rw [Graph.Iso.toHom_edgeFun]; exact Φ.map_sign e
+
 /-- The underlying graph isomorphism of `Iso.refl Sg` is `Graph.Iso.refl Sg.graph`. -/
 @[simp] theorem refl_toGraphIso (Sg : SignedGraph α₁ β₁) :
     (Iso.refl Sg).toGraphIso = Graph.Iso.refl Sg.graph := rfl
+
 /-- The underlying graph isomorphism of `Φ.symm` is `Φ.toGraphIso.symm`. -/
 @[simp] theorem symm_toGraphIso (Φ : Sg₁.Iso Sg₂) : Φ.symm.toGraphIso = Φ.toGraphIso.symm := rfl
+
 /-- The underlying graph isomorphism of `Φ.trans Ψ` is `Φ.toGraphIso.trans Ψ.toGraphIso`. -/
 @[simp] theorem trans_toGraphIso (Φ : Sg₁.Iso Sg₂) (Ψ : Sg₂.Iso Sg₃) :
     (Φ.trans Ψ).toGraphIso = Φ.toGraphIso.trans Ψ.toGraphIso := rfl
+
 /-- The underlying graph homomorphism of `Φ.toHom` is `Φ.toGraphIso.toHom`. -/
 @[simp] theorem toHom_toGraphHom (Φ : Sg₁.Iso Sg₂) : Φ.toHom.toGraphHom = Φ.toGraphIso.toHom := rfl
+
 /-- The homomorphism underlying `Iso.refl Sg` is `Hom.id Sg`. -/
 @[simp] theorem refl_toHom (Sg : SignedGraph α₁ β₁) : (Iso.refl Sg).toHom = Hom.id Sg := by
   ext <;> simp
+
 /-- Converting a composite isomorphism to a homomorphism yields the composite homomorphism. -/
 @[simp] theorem trans_toHom (Φ : Sg₁.Iso Sg₂) (Ψ : Sg₂.Iso Sg₃) :
     (Φ.trans Ψ).toHom = Ψ.toHom.comp Φ.toHom := by ext <;> simp
+
 /-- Left-inverse law for the homomorphism induced by an isomorphism and its inverse. -/
 @[simp] theorem symm_toHom_comp (Φ : Sg₁.Iso Sg₂) : Φ.symm.toHom.comp Φ.toHom = Hom.id Sg₁ := by
   rw [← trans_toHom]; ext <;> simp
+
 /-- Right-inverse law for the homomorphism induced by an isomorphism and its inverse. -/
 @[simp] theorem toHom_comp_symm (Φ : Sg₁.Iso Sg₂) : Φ.toHom.comp Φ.symm.toHom = Hom.id Sg₂ := by
   rw [← trans_toHom]; ext <;> simp
+
 /-- Inverting a signed multigraph isomorphism twice returns `Φ`. -/
 @[simp] theorem symm_symm (Φ : Sg₁.Iso Sg₂) : Φ.symm.symm = Φ := by ext <;> simp
+
 /-- Left identity law for signed multigraph isomorphism composition. -/
 @[simp] theorem refl_trans (Φ : Sg₁.Iso Sg₂) : (Iso.refl Sg₁).trans Φ = Φ := by ext <;> simp
+
 /-- Right identity law for signed multigraph isomorphism composition. -/
 @[simp] theorem trans_refl (Φ : Sg₁.Iso Sg₂) : Φ.trans (Iso.refl Sg₂) = Φ := by ext <;> simp
+
 /-- Composing a signed multigraph isomorphism with its inverse yields the identity. -/
 @[simp] theorem self_trans_symm (Φ : Sg₁.Iso Sg₂) : Φ.trans Φ.symm = Iso.refl Sg₁ := by ext <;> simp
+
 /-- Composing the inverse of a signed multigraph isomorphism with it yields the identity. -/
 @[simp] theorem symm_trans_self (Φ : Sg₁.Iso Sg₂) : Φ.symm.trans Φ = Iso.refl Sg₂ := by ext <;> simp
+
 /-- An isomorphism `Φ : Sg₁.Iso Sg₂` induces an isomorphism `Sg₁.neg.Iso Sg₂.neg`. -/
 def neg (Φ : Sg₁.Iso Sg₂) : Sg₁.neg.Iso Sg₂.neg where
   toGraphIso := Φ.toGraphIso
   map_sign e := by simp only [sign_neg]; exact congrArg (-·) (Φ.map_sign e)
+
 /-- An isomorphism `Φ : Sg₁.Iso Sg₂` induces an isomorphism between positive subgraphs. -/
 def posGraphIso (Φ : Sg₁.Iso Sg₂) : Sg₁.posGraph.Iso Sg₂.posGraph where
   vertexEquiv := Φ.toGraphIso.vertexEquiv
@@ -355,13 +421,16 @@ variable {α : Type u} {β : Type v} (Sg : SignedGraph α β)
 noncomputable def switch (X : Set α) : SignedGraph α β :=
   ⟨Sg.graph, fun e ↦
     @ite Graph.Sign (e ∈ Sg.graph.edgeCut X) (Classical.propDecidable _) (-Sg.sign e) (Sg.sign e)⟩
+
 /-- Definitional unfolding of `SignedGraph.switch`. -/
 theorem switch_def (X : Set α) :
     Sg.switch X = ⟨Sg.graph, fun e ↦
       @ite Graph.Sign (e ∈ Sg.graph.edgeCut X) (Classical.propDecidable _)
         (-Sg.sign e) (Sg.sign e)⟩ := rfl
+
 /-- Switching preserves the underlying multigraph `Sg.graph`. -/
 @[simp] theorem graph_switch (X : Set α) : (Sg.switch X).graph = Sg.graph := rfl
+
 /-- Evaluation of `(Sg.switch X).sign e`. -/
 theorem sign_switch (X : Set α) (e : β) [Decidable (e ∈ Sg.graph.edgeCut X)] :
     (Sg.switch X).sign e = if e ∈ Sg.graph.edgeCut X then -Sg.sign e else Sg.sign e := by
@@ -372,14 +441,17 @@ variable {Sg}
 /-- On an edge belonging to `Sg.graph.edgeCut X`, switching negates its sign. -/
 theorem sign_switch_of_mem_edgeCut {X : Set α} {e : β} (he : e ∈ Sg.graph.edgeCut X) :
     (Sg.switch X).sign e = -Sg.sign e := by classical rw [sign_switch]; simp [he]
+
 /-- On an edge outside `Sg.graph.edgeCut X`, switching leaves its sign unchanged. -/
 theorem sign_switch_of_notMem_edgeCut {X : Set α} {e : β} (he : e ∉ Sg.graph.edgeCut X) :
     (Sg.switch X).sign e = Sg.sign e := by classical rw [sign_switch]; simp [he]
+
 /-- On a link `Sg.graph.IsLink e x y`, switching preserves `Sg.sign e` iff `x ∈ X ↔ y ∈ X`. -/
 theorem sign_switch_of_isLink {X : Set α} {e : β} {x y : α} (hxy : Sg.graph.IsLink e x y)
     [Decidable (x ∈ X ↔ y ∈ X)] :
     (Sg.switch X).sign e = if x ∈ X ↔ y ∈ X then Sg.sign e else -Sg.sign e := by
   classical rw [sign_switch, hxy.mem_edgeCut_iff]; split_ifs <;> tauto
+
 /-- Multiplicative factorization of switching along a link `Sg.graph.IsLink e x y`. -/
 theorem sign_switch_mul_of_isLink {X : Set α} {e : β} {x y : α} (hxy : Sg.graph.IsLink e x y)
     [DecidablePred (· ∈ X)] :
@@ -387,13 +459,16 @@ theorem sign_switch_mul_of_isLink {X : Set α} {e : β} {x y : α} (hxy : Sg.gra
       (if x ∈ X then .neg else .pos) * Sg.sign e * (if y ∈ X then .neg else .pos) := by
   classical rw [sign_switch_of_isLink hxy]
   by_cases hx : x ∈ X <;> by_cases hy : y ∈ X <;> cases hs : Sg.sign e <;> simp [hx, hy]
+
 /-- Switching along the empty vertex set leaves `Sg` unchanged. -/
 @[simp] theorem switch_empty (Sg : SignedGraph α β) : Sg.switch ∅ = Sg :=
   SignedGraph.ext rfl (funext fun _ ↦ sign_switch_of_notMem_edgeCut (by simp))
+
 /-- Switching along `Set.univ` leaves `Sg` unchanged. -/
 @[simp] theorem switch_univ (Sg : SignedGraph α β) : Sg.switch Set.univ = Sg := by
   refine SignedGraph.ext rfl (funext fun e ↦ sign_switch_of_notMem_edgeCut fun h ↦ ?_)
   obtain ⟨_, _, _, _, hv⟩ := Graph.mem_edgeCut_iff.mp h; exact hv (mem_univ _)
+
 /-- Switching along `Xᶜ` coincides with switching along `X`. -/
 theorem switch_compl (Sg : SignedGraph α β) (X : Set α) : Sg.switch Xᶜ = Sg.switch X := by
   have hcut : Sg.graph.edgeCut Xᶜ = Sg.graph.edgeCut X := by
@@ -402,11 +477,13 @@ theorem switch_compl (Sg : SignedGraph α β) (X : Set α) : Sg.switch Xᶜ = Sg
       fun ⟨u, v, huv, hu, hv⟩ ↦ ⟨v, u, huv.symm, hv, hu⟩⟩
   refine SignedGraph.ext rfl (funext fun _ ↦ ?_)
   classical rw [sign_switch, sign_switch, hcut]
+
 /-- Switching along `V(Sg.graph) \ X` coincides with switching along `X`. -/
 theorem switch_vertexSet_diff (Sg : SignedGraph α β) (X : Set α) :
     Sg.switch (V(Sg.graph) \ X) = Sg.switch X := by
   refine SignedGraph.ext rfl (funext fun _ ↦ ?_)
   classical rw [sign_switch, sign_switch, Graph.edgeCut_vertexSet_diff]
+
 /-- Iterated switching along `X` then `Y` equals switching along `symmDiff X Y`. -/
 theorem switch_switch (Sg : SignedGraph α β) (X Y : Set α) :
     (Sg.switch X).switch Y = Sg.switch (symmDiff X Y) := by
@@ -414,9 +491,11 @@ theorem switch_switch (Sg : SignedGraph α β) (X Y : Set α) :
   classical
   rw [sign_switch, graph_switch, sign_switch, sign_switch, Graph.edgeCut_symmDiff, Set.mem_symmDiff]
   by_cases hX : e ∈ Sg.graph.edgeCut X <;> by_cases hY : e ∈ Sg.graph.edgeCut Y <;> simp [hX, hY]
+
 /-- Switching twice along `X` recovers `Sg`. -/
 @[simp] theorem switch_idem (Sg : SignedGraph α β) (X : Set α) : (Sg.switch X).switch X = Sg := by
   rw [switch_switch, symmDiff_self, bot_eq_empty, switch_empty]
+
 /-- On a loopless signed multigraph, switching at `{v}` negates edges incident to `v`. -/
 theorem sign_switch_singleton_of_loopless (Sg : SignedGraph α β) [Sg.graph.Loopless]
     (v : α) (e : β) [Decidable (Sg.graph.Inc e v)] :
@@ -449,20 +528,24 @@ variable {Sg₁ Sg₂ Sg₃ : SignedGraph α β}
 for some `X : Set α`, edge signs of `Sg₂` and `Sg₁.switch X` agree on `E(Sg₁.graph)`. -/
 def SwitchingEquiv (Sg₁ Sg₂ : SignedGraph α β) : Prop :=
   ∃ X : Set α, Sg₂.graph = Sg₁.graph ∧ ∀ e ∈ E(Sg₁.graph), Sg₂.sign e = (Sg₁.switch X).sign e
+
 /-- Definitional unfolding of `SignedGraph.SwitchingEquiv`. -/
 theorem switchingEquiv_def (Sg₁ Sg₂ : SignedGraph α β) :
     Sg₁.SwitchingEquiv Sg₂ ↔
       ∃ X : Set α, Sg₂.graph = Sg₁.graph ∧
         ∀ e ∈ E(Sg₁.graph), Sg₂.sign e = (Sg₁.switch X).sign e := Iff.rfl
+
 /-- Switching equivalence is reflexive. -/
 @[refl] theorem SwitchingEquiv.refl (Sg : SignedGraph α β) : Sg.SwitchingEquiv Sg :=
   ⟨∅, rfl, fun _ _ ↦ by rw [switch_empty]⟩
+
 /-- Switching equivalence is symmetric. -/
 @[symm] theorem SwitchingEquiv.symm (h : Sg₁.SwitchingEquiv Sg₂) : Sg₂.SwitchingEquiv Sg₁ := by
   obtain ⟨X, hG, hsign⟩ := h; refine ⟨X, hG.symm, fun e he ↦ ?_⟩
   classical
   have hcut : Sg₂.graph.edgeCut X = Sg₁.graph.edgeCut X := by rw [hG]
   rw [sign_switch, hcut, hsign e (hG ▸ he), sign_switch]; split_ifs <;> simp
+
 /-- Switching equivalence is transitive. -/
 @[trans] theorem SwitchingEquiv.trans (h₁₂ : Sg₁.SwitchingEquiv Sg₂)
     (h₂₃ : Sg₂.SwitchingEquiv Sg₃) : Sg₁.SwitchingEquiv Sg₃ := by
@@ -474,6 +557,7 @@ theorem switchingEquiv_def (Sg₁ Sg₂ : SignedGraph α β) :
       if e ∈ Sg₁.graph.edgeCut Y then -(Sg₁.switch X).sign e else (Sg₁.switch X).sign e := by
     rw [sign_switch, graph_switch]
   rw [hs₂₃ e (hG₁₂ ▸ he), sign_switch, hcut, hs₁₂ e he, ← hlhs, switch_switch]
+
 /-- Every signed multigraph is switching equivalent to `Sg.switch X`. -/
 theorem switchingEquiv_switch (Sg : SignedGraph α β) (X : Set α) :
     Sg.SwitchingEquiv (Sg.switch X) := ⟨X, rfl, fun _ _ ↦ rfl⟩
@@ -491,10 +575,12 @@ def isoOfEq (hG : Sg₁.graph = Sg₂.graph)
         exact (fun {e' x' y'} ↦ by rw [hG] :
           ∀ {e' x' y'}, Sg₁.graph.IsLink e' x' y' ↔ Sg₂.graph.IsLink e' x' y').symm }
   map_sign e := (hsign e.1 e.2).symm
+
 /-- Construct an isomorphism `(Sg₁.switch X).Iso Sg₂` from switching-equivalence data. -/
 noncomputable def SwitchingEquiv.isoOfEq {X : Set α}
     (hG : Sg₂.graph = Sg₁.graph) (hsign : ∀ e ∈ E(Sg₁.graph), Sg₂.sign e = (Sg₁.switch X).sign e) :
     (Sg₁.switch X).Iso Sg₂ := SignedGraph.isoOfEq hG.symm fun e he ↦ (hsign e he).symm
+
 /-- Every switching equivalence `Sg₁.SwitchingEquiv Sg₂` yields `(Sg₁.switch X).Iso Sg₂`. -/
 theorem SwitchingEquiv.exists_iso_switch (h : Sg₁.SwitchingEquiv Sg₂) :
     ∃ X : Set α, Nonempty ((Sg₁.switch X).Iso Sg₂) :=
@@ -511,27 +597,34 @@ variable {α : Type u} {β : Type v} {Sg : SignedGraph α β} {C : Set β}
 /-- The product of edge signs along a walk `w : Sg.graph.Walk u v`. -/
 def walkSign (Sg : SignedGraph α β) {u v : α} (w : Sg.graph.Walk u v) : Graph.Sign :=
   (w.edges.map Sg.sign).prod
+
 /-- Definitional unfolding of `SignedGraph.walkSign`. -/
 theorem walkSign_def (Sg : SignedGraph α β) {u v : α} (w : Sg.graph.Walk u v) :
     Sg.walkSign w = (w.edges.map Sg.sign).prod := rfl
+
 /-- The walk sign of `.nil` is `.pos`. -/
 @[simp] theorem walkSign_nil (Sg : SignedGraph α β) (u : α) :
     Sg.walkSign (.nil : Sg.graph.Walk u u) = .pos := by simp [walkSign]
+
 /-- The walk sign of `.cons e h w` is `Sg.sign e * Sg.walkSign w`. -/
 @[simp] theorem walkSign_cons (Sg : SignedGraph α β) {u v z : α} (e : β)
     (h : Sg.graph.IsLink e u v) (w : Sg.graph.Walk v z) :
     Sg.walkSign (.cons e h w) = Sg.sign e * Sg.walkSign w := by simp [walkSign]
+
 /-- Walk sign is multiplicative under walk concatenation. -/
 @[simp] theorem walkSign_append (Sg : SignedGraph α β) {u v z : α} (w₁ : Sg.graph.Walk u v)
     (w₂ : Sg.graph.Walk v z) : Sg.walkSign (w₁.append w₂) = Sg.walkSign w₁ * Sg.walkSign w₂ := by
   simp [walkSign]
+
 /-- Reversing a walk preserves its walk sign. -/
 @[simp] theorem walkSign_reverse (Sg : SignedGraph α β) {u v : α} (w : Sg.graph.Walk u v) :
     Sg.walkSign w.reverse = Sg.walkSign w := by simp [walkSign, List.prod_reverse]
+
 /-- The walk sign of a single-edge walk `h.toWalk` is `Sg.sign e`. -/
 @[simp] theorem walkSign_toWalk (Sg : SignedGraph α β) {e : β} {u v : α}
     (h : Sg.graph.IsLink e u v) : Sg.walkSign h.toWalk = Sg.sign e := by
   simp [Graph.IsLink.toWalk_eq_cons]
+
 /-- Changing walk endpoints via `Walk.copy` preserves the walk sign. -/
 @[simp] theorem walkSign_copy (Sg : SignedGraph α β) {u v u' v' : α} (w : Sg.graph.Walk u v)
     (hu : u = u') (hv : v = v') : Sg.walkSign (w.copy hu hv) = Sg.walkSign w := by simp [walkSign]
@@ -610,6 +703,7 @@ private theorem walkSign_eq_pos_iff_even_ncard_of_isTrail {u v : α} {w : Sg.gra
 /-- A circle `C` of `Sg.graph` is balanced if it contains an even number of negative edges. -/
 def IsBalancedCircle (Sg : SignedGraph α β) (C : Set β) : Prop :=
   Sg.graph.IsCircle C ∧ Even (C ∩ Sg.negEdgeSet).ncard
+
 /-- Definitional unfolding of `SignedGraph.IsBalancedCircle`. -/
 theorem isBalancedCircle_def (Sg : SignedGraph α β) (C : Set β) :
     Sg.IsBalancedCircle C ↔ Sg.graph.IsCircle C ∧ Even (C ∩ Sg.negEdgeSet).ncard := Iff.rfl
@@ -691,6 +785,7 @@ theorem isBalancedCircle_switch_iff (Sg : SignedGraph α β) (X : Set α) (C : S
 /-- A signed multigraph `Sg` is balanced if every circle of `Sg.graph` is balanced. -/
 def IsBalanced (Sg : SignedGraph α β) : Prop :=
   ∀ C : Set β, Sg.graph.IsCircle C → Sg.IsBalancedCircle C
+
 /-- Definitional unfolding of `SignedGraph.IsBalanced`. -/
 theorem isBalanced_def (Sg : SignedGraph α β) :
     Sg.IsBalanced ↔ ∀ C : Set β, Sg.graph.IsCircle C → Sg.IsBalancedCircle C := Iff.rfl
@@ -971,21 +1066,27 @@ def digonGraph (G : Graph α β) : SignedGraph α (β × Graph.Sign) where
 
 /-- The vertex set of `(digonGraph G).graph` is `V(G)`. -/
 @[simp] theorem vertexSet_digonGraph (G : Graph α β) : V((digonGraph G).graph) = V(G) := rfl
+
 /-- The edge set of `(digonGraph G).graph` is `E(G) ×ˢ Set.univ`. -/
 @[simp] theorem edgeSet_digonGraph (G : Graph α β) :
     E((digonGraph G).graph) = E(G) ×ˢ Set.univ := rfl
+
 /-- Link characterization of `(digonGraph G).graph`. -/
 @[simp] theorem digonGraph_isLink (G : Graph α β) (e : β × Graph.Sign) (x y : α) :
     (digonGraph G).graph.IsLink e x y ↔ G.IsLink e.1 x y := Iff.rfl
+
 /-- Sign characterization of `digonGraph G`. -/
 @[simp] theorem sign_digonGraph (G : Graph α β) (e : β × Graph.Sign) :
     (digonGraph G).sign e = e.2 := rfl
+
 /-- If `G` is loopless, then `(digonGraph G).graph` is loopless. -/
 theorem digonGraph_loopless (G : Graph α β) [G.Loopless] : (digonGraph G).graph.Loopless :=
   ⟨fun e x h ↦ G.not_isLoopAt e.1 x h⟩
+
 /-- If `V(G)` is finite, then `V((digonGraph G).graph)` is finite. -/
 theorem digonGraph_finite_vertexSet (G : Graph α β) [Finite V(G)] :
     Finite V((digonGraph G).graph) := by rw [vertexSet_digonGraph]; infer_instance
+
 /-- If `E(G)` is finite, then `E((digonGraph G).graph)` is finite. -/
 theorem digonGraph_finite_edgeSet (G : Graph α β) [Finite E(G)] :
     Finite E((digonGraph G).graph) := by

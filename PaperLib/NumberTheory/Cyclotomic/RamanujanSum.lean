@@ -255,16 +255,20 @@ lemma ramanujanExpSum_def (m r : ℕ) :
 /-- At modulus $m = 0$, `PaperLib.Complex.fullExpSum 0 r = 0`. -/
 @[simp, grind =]
 theorem fullExpSum_zero_left (r : ℕ) : fullExpSum 0 r = 0 := by simp [fullExpSum_def]
+
 /-- At modulus $m = 1$, `PaperLib.Complex.fullExpSum 1 r = 1`. -/
 @[simp, grind =]
 theorem fullExpSum_one_left (r : ℕ) : fullExpSum 1 r = 1 := by
   simp [fullExpSum_def, exp_two_pi_mul_I]
+
 /-- At frequency $r = 0$, `PaperLib.Complex.fullExpSum m 0 = m`. -/
 @[simp, grind =]
 theorem fullExpSum_zero_right (m : ℕ) : fullExpSum m 0 = ↑m := by simp [fullExpSum_def]
+
 /-- At modulus $m = 0$, `PaperLib.Complex.ramanujanExpSum 0 r = 0`. -/
 @[simp, grind =]
 theorem ramanujanExpSum_zero_left (r : ℕ) : ramanujanExpSum 0 r = 0 := by simp [ramanujanExpSum_def]
+
 /-- At modulus $m = 1$, `PaperLib.Complex.ramanujanExpSum 1 r = 1`. -/
 @[simp, grind =]
 theorem ramanujanExpSum_one_left (r : ℕ) : ramanujanExpSum 1 r = 1 := by
@@ -304,6 +308,7 @@ private lemma exp_two_pi_I_div_pow_mul_add_mul (m a r k : ℕ) :
 @[simp, grind =]
 theorem fullExpSum_add_mul_right (m r k : ℕ) : fullExpSum m (r + k * m) = fullExpSum m r := by
   simp only [fullExpSum_def, exp_two_pi_I_div_pow_mul_add_mul]
+
 /-- Shifting the frequency by $m$ preserves `Complex.fullExpSum`. -/
 @[simp, grind =]
 theorem fullExpSum_add_right (m r : ℕ) : fullExpSum m (r + m) = fullExpSum m r := by
@@ -317,6 +322,7 @@ theorem fullExpSum_periodic (m : ℕ) : Function.Periodic (fullExpSum m) m := fu
 theorem ramanujanExpSum_add_mul_right (m r k : ℕ) :
     ramanujanExpSum m (r + k * m) = ramanujanExpSum m r := by
   simp only [ramanujanExpSum_def, exp_two_pi_I_div_pow_mul_add_mul]
+
 /-- Shifting the frequency by $m$ preserves `Complex.ramanujanExpSum`. -/
 @[simp, grind =]
 theorem ramanujanExpSum_add_right (m r : ℕ) : ramanujanExpSum m (r + m) = ramanujanExpSum m r := by
@@ -404,6 +410,7 @@ theorem ramanujanExpSum_of_dvd {m r : ℕ} (h : m ∣ r) :
 @[simp, grind =]
 theorem ramanujanExpSum_zero_right (m : ℕ) : ramanujanExpSum m 0 = (m.totient : ℂ) :=
   ramanujanExpSum_of_dvd (dvd_zero m)
+
 /-- At frequency $r = m$, `Complex.ramanujanExpSum m m = m.totient`. -/
 @[simp, grind =]
 theorem ramanujanExpSum_self (m : ℕ) : ramanujanExpSum m m = (m.totient : ℂ) :=
@@ -539,9 +546,11 @@ theorem mem_range_ratCast_of_forall_coprime_aeval_exp_pow_eq {m : ℕ} (hm : 0 <
 theorem isIntegral_exp_two_pi_I_div {m : ℕ} (hm : 0 < m) :
     _root_.IsIntegral ℤ (exp (2 * π * I / m)) :=
   (isPrimitiveRoot_exp m hm.ne').isIntegral hm
+
 /-- For $m \ge 1$ and $a \in \mathbb{N}$, $(e^{2\pi i / m})^a$ is integral over $\mathbb{Z}$. -/
 theorem isIntegral_exp_two_pi_I_div_pow {m : ℕ} (hm : 0 < m) (a : ℕ) :
     _root_.IsIntegral ℤ (exp (2 * π * I / m) ^ a) := (isIntegral_exp_two_pi_I_div hm).pow a
+
 /-- For $m \ge 1$, $a \in \mathbb{N}$, and $P \in \mathbb{Z}[X]$, $P((e^{2\pi i / m})^a)$ is
 integral over $\mathbb{Z}$. -/
 theorem isIntegral_aeval_exp_two_pi_I_div_pow {m : ℕ} (hm : 0 < m) (a : ℕ) (P : ℤ[X]) :

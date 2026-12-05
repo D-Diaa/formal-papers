@@ -55,9 +55,11 @@ namespace PaperLib.Analysis.PDE.MultiSpeciesBoltzmann
 
 /-- Variable hard sphere (VHS) exponent $\gamma(k, d) = (k - (2 d - 1)) / (k - 1)$. -/
 noncomputable def inversePowerVhsExponent (k d : ℝ) : ℝ := (k - (2 * d - 1)) / (k - 1)
+
 /-- Unfolding identity for `inversePowerVhsExponent`. -/
 theorem inversePowerVhsExponent_def :
     inversePowerVhsExponent = fun k d ↦ (k - (2 * d - 1)) / (k - 1) := by rfl
+
 /-- Pointwise evaluation formula for `inversePowerVhsExponent`. -/
 @[simp, grind =] lemma inversePowerVhsExponent_apply (k d : ℝ) :
     inversePowerVhsExponent k d = (k - (2 * d - 1)) / (k - 1) := by rfl
@@ -83,9 +85,11 @@ theorem tendsto_inversePowerVhsExponent_atTop (d : ℝ) :
 /-- Variable hard sphere (VHS) collision kernel $B(z, \sigma) = C \lVert z \rVert^\gamma$. -/
 noncomputable def vhsCollisionKernel (C γ : ℝ) {d : ℕ}
     (z _σ : EuclideanSpace ℝ (Fin d)) : ℝ := C * ‖z‖ ^ γ
+
 /-- Unfolding identity for `vhsCollisionKernel`. -/
 theorem vhsCollisionKernel_def (C γ : ℝ) {d : ℕ} :
     vhsCollisionKernel (d := d) C γ = fun z _ ↦ C * ‖z‖ ^ γ := by rfl
+
 /-- Pointwise evaluation formula for `vhsCollisionKernel`. -/
 @[simp, grind =] lemma vhsCollisionKernel_apply (C γ : ℝ) {d : ℕ}
     (z σ : EuclideanSpace ℝ (Fin d)) : vhsCollisionKernel C γ z σ = C * ‖z‖ ^ γ := by rfl
@@ -93,11 +97,13 @@ theorem vhsCollisionKernel_def (C γ : ℝ) {d : ℕ} :
 /-- Pseudo-Maxwellian specialization $\gamma = 0$: `vhsCollisionKernel C 0 z σ = C`. -/
 lemma vhsCollisionKernel_zero (C : ℝ) {d : ℕ} (z σ : EuclideanSpace ℝ (Fin d)) :
     vhsCollisionKernel C 0 z σ = C := by simp [vhsCollisionKernel_apply]
+
 /-- Pseudo-Maxwellian VHS kernel equals `C * constBoltzmannKernel d`. -/
 lemma vhsCollisionKernel_zero_eq_constBoltzmannKernel (C : ℝ) {d : ℕ}
     (z σ : EuclideanSpace ℝ (Fin d)) :
     vhsCollisionKernel C 0 z σ = C * constBoltzmannKernel d z σ := by
   simp [vhsCollisionKernel_apply, constBoltzmannKernel_apply]
+
 /-- Hard-sphere specialization $\gamma = 1$: `vhsCollisionKernel C 1 z σ = C * ‖z‖`. -/
 lemma vhsCollisionKernel_one (C : ℝ) {d : ℕ} (z σ : EuclideanSpace ℝ (Fin d)) :
     vhsCollisionKernel C 1 z σ = C * ‖z‖ := by simp [vhsCollisionKernel_apply]
@@ -180,6 +186,7 @@ theorem isBoltzmannCollisionKernel_vhsCollisionKernel {C γ : ℝ} (hC : 0 ≤ C
 theorem isBoltzmannCollisionKernel_vhsCollisionKernel_zero {C : ℝ} (hC : 0 ≤ C) (d : ℕ) :
     IsBoltzmannCollisionKernel (vhsCollisionKernel (d := d) C 0) :=
   isBoltzmannCollisionKernel_vhsCollisionKernel hC le_rfl (by norm_num) d
+
 /-- Hard-sphere VHS kernel $B(z, \sigma) = C \lVert z \rVert$ ($C \ge 0$) is a Boltzmann kernel. -/
 theorem isBoltzmannCollisionKernel_vhsCollisionKernel_one {C : ℝ} (hC : 0 ≤ C) (d : ℕ) :
     IsBoltzmannCollisionKernel (vhsCollisionKernel (d := d) C 1) :=
@@ -188,9 +195,11 @@ theorem isBoltzmannCollisionKernel_vhsCollisionKernel_one {C : ℝ} (hC : 0 ≤ 
 /-- Isotropic angular collision kernel $B(z, \sigma) = b(\lVert z \rVert, \cos\theta)$. -/
 noncomputable def isotropicCollisionKernel (b : ℝ → ℝ → ℝ) {d : ℕ}
     (z σ : EuclideanSpace ℝ (Fin d)) : ℝ := b ‖z‖ (collCosTheta z 0 σ)
+
 /-- Unfolding identity for `isotropicCollisionKernel`. -/
 theorem isotropicCollisionKernel_def (b : ℝ → ℝ → ℝ) {d : ℕ} :
     isotropicCollisionKernel (d := d) b = fun z σ ↦ b ‖z‖ (collCosTheta z 0 σ) := by rfl
+
 /-- Pointwise evaluation formula for `isotropicCollisionKernel`. -/
 @[simp, grind =] lemma isotropicCollisionKernel_apply (b : ℝ → ℝ → ℝ) {d : ℕ}
     (z σ : EuclideanSpace ℝ (Fin d)) :
@@ -347,6 +356,7 @@ variable (m₁ m₂ : ℝ) (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace �
 /-- Unfolding identity for `multiBoltzmannLossOp`. -/
 theorem multiBoltzmannLossOp_def : multiBoltzmannLossOp m₁ m₂ B f g = fun v ↦
     f v * ∫ vStar, boltzmannAngularIntegral B (v - vStar) * g vStar := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannLossOp`. -/
 @[simp, grind =] lemma multiBoltzmannLossOp_apply (v : EuclideanSpace ℝ (Fin d)) :
     multiBoltzmannLossOp m₁ m₂ B f g v =
@@ -356,10 +366,12 @@ theorem multiBoltzmannLossOp_def : multiBoltzmannLossOp m₁ m₂ B f g = fun v 
 noncomputable def multiBoltzmannGainOp (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ vStar, ∫ σ, B (v - vStar) σ * f (multiSigmaPostVel m₁ m₂ v vStar σ) *
     g (multiSigmaPostVelStar m₁ m₂ v vStar σ) ∂sphereSurfaceMeasure d
+
 /-- Unfolding identity for `multiBoltzmannGainOp`. -/
 theorem multiBoltzmannGainOp_def : multiBoltzmannGainOp m₁ m₂ B f g = fun v ↦
     ∫ vStar, ∫ σ, B (v - vStar) σ * f (multiSigmaPostVel m₁ m₂ v vStar σ) *
       g (multiSigmaPostVelStar m₁ m₂ v vStar σ) ∂sphereSurfaceMeasure d := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannGainOp`. -/
 @[simp, grind =] lemma multiBoltzmannGainOp_apply (v : EuclideanSpace ℝ (Fin d)) :
     multiBoltzmannGainOp m₁ m₂ B f g v = ∫ vStar, ∫ σ, B (v - vStar) σ *
@@ -369,9 +381,11 @@ theorem multiBoltzmannGainOp_def : multiBoltzmannGainOp m₁ m₂ B f g = fun v 
 /-- Multi-species Boltzmann collision operator $Q_{12} = Q_{12}^+ - Q_{12}^-$. -/
 noncomputable def multiBoltzmannCollisionOp (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   multiBoltzmannGainOp m₁ m₂ B f g v - multiBoltzmannLossOp m₁ m₂ B f g v
+
 /-- Unfolding identity for `multiBoltzmannCollisionOp`. -/
 theorem multiBoltzmannCollisionOp_def : multiBoltzmannCollisionOp m₁ m₂ B f g = fun v ↦
     multiBoltzmannGainOp m₁ m₂ B f g v - multiBoltzmannLossOp m₁ m₂ B f g v := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannCollisionOp`. -/
 @[simp, grind =] lemma multiBoltzmannCollisionOp_apply (v : EuclideanSpace ℝ (Fin d)) :
     multiBoltzmannCollisionOp m₁ m₂ B f g v =
@@ -382,11 +396,13 @@ noncomputable def multiBoltzmannGainIntegrand (ψ : EuclideanSpace ℝ (Fin d) �
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) : ℝ :=
   B (q.1.1 - q.1.2) q.2 * f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
     g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2) * ψ q.1.1
+
 /-- Unfolding identity for `multiBoltzmannGainIntegrand`. -/
 theorem multiBoltzmannGainIntegrand_def (ψ : EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannGainIntegrand m₁ m₂ B f g ψ = fun q ↦ B (q.1.1 - q.1.2) q.2 *
       f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
       g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2) * ψ q.1.1 := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannGainIntegrand`. -/
 @[simp, grind =] lemma multiBoltzmannGainIntegrand_apply (ψ : EuclideanSpace ℝ (Fin d) → ℝ)
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) :
@@ -400,12 +416,14 @@ noncomputable def multiBoltzmannGainSmulIntegrand {E : Type*}
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) : E :=
   (B (q.1.1 - q.1.2) q.2 * f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
     g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) • ψ q.1.1
+
 /-- Unfolding identity for `multiBoltzmannGainSmulIntegrand`. -/
 theorem multiBoltzmannGainSmulIntegrand_def {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : EuclideanSpace ℝ (Fin d) → E) :
     multiBoltzmannGainSmulIntegrand m₁ m₂ B f g ψ = fun q ↦ (B (q.1.1 - q.1.2) q.2 *
       f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
       g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) • ψ q.1.1 := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannGainSmulIntegrand`. -/
 @[simp, grind =] lemma multiBoltzmannGainSmulIntegrand_apply {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : EuclideanSpace ℝ (Fin d) → E)
@@ -423,10 +441,12 @@ variable (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
 noncomputable def multiBoltzmannLossIntegrand (ψ : EuclideanSpace ℝ (Fin d) → ℝ)
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) : ℝ :=
   B (q.1.1 - q.1.2) q.2 * f q.1.1 * g q.1.2 * ψ q.1.1
+
 /-- Unfolding identity for `multiBoltzmannLossIntegrand`. -/
 theorem multiBoltzmannLossIntegrand_def (ψ : EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannLossIntegrand B f g ψ = fun q ↦
       B (q.1.1 - q.1.2) q.2 * f q.1.1 * g q.1.2 * ψ q.1.1 := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannLossIntegrand`. -/
 @[simp, grind =] lemma multiBoltzmannLossIntegrand_apply (ψ : EuclideanSpace ℝ (Fin d) → ℝ)
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) :
@@ -438,11 +458,13 @@ noncomputable def multiBoltzmannLossSmulIntegrand {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : EuclideanSpace ℝ (Fin d) → E)
     (q : (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d)) : E :=
   (B (q.1.1 - q.1.2) q.2 * f q.1.1 * g q.1.2) • ψ q.1.1
+
 /-- Unfolding identity for `multiBoltzmannLossSmulIntegrand`. -/
 theorem multiBoltzmannLossSmulIntegrand_def {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : EuclideanSpace ℝ (Fin d) → E) :
     multiBoltzmannLossSmulIntegrand B f g ψ = fun q ↦
       (B (q.1.1 - q.1.2) q.2 * f q.1.1 * g q.1.2) • ψ q.1.1 := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannLossSmulIntegrand`. -/
 @[simp, grind =] lemma multiBoltzmannLossSmulIntegrand_apply {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (ψ : EuclideanSpace ℝ (Fin d) → E)

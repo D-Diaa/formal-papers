@@ -37,8 +37,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 private lemma upd3_0 {α : Type*} (a' a b c : α) :
     Function.update ![a, b, c] 0 a' = ![a', b, c] := by ext i; fin_cases i <;> rfl
+
 private lemma upd3_1 {α : Type*} (b' a b c : α) :
     Function.update ![a, b, c] 1 b' = ![a, b', c] := by ext i; fin_cases i <;> rfl
+
 private lemma upd3_2 {α : Type*} (c' a b c : α) :
     Function.update ![a, b, c] 2 c' = ![a, b, c'] := by ext i; fin_cases i <;> rfl
 
@@ -366,6 +368,7 @@ private lemma sum_φ_update_add {x : M} (φ : RoughForm I M F k)
       (∑ i : Fin k, φ x (Function.update v i (a i))) +
         ∑ i : Fin k, φ x (Function.update v i (b i)) := by
   rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ ↦ (φ x).map_update_add _ i _ _
+
 private lemma sum_φ_update_smul {x : M} (φ : RoughForm I M F k) (c : ℝ)
     (v a : Fin k → TangentSpace I x) :
     (∑ i : Fin k, φ x (Function.update v i (c • a i))) =
@@ -375,6 +378,7 @@ variable [IsManifold I 2 M]
 private abbrev FormEvalDiffAt (φ : RoughForm I M F k) (x : M) : Prop :=
   ∀ Y : Fin k → Π y : M, TangentSpace I y,
     (∀ j, MDiffAt (T% (Y j)) x) → MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ φ y (fun j ↦ Y j y)) x
+
 private lemma mdiff_update {x : M} {Y : Fin k → Π y : M, TangentSpace I y}
     (hY : ∀ j, MDiffAt (T% (Y j)) x) {i : Fin k} {Z : Π y : M, TangentSpace I y}
     (hZ : MDiffAt (T% Z) x) (j : Fin k) :
@@ -395,6 +399,7 @@ private def covDerivFormAux (x : M) (X : TangentSpace I x)
     (Y : Fin k → Π y : M, TangentSpace I y) : F :=
   mvfderiv I (fun y ↦ φ y (fun i ↦ Y i y)) x X -
     ∑ i : Fin k, φ x (Function.update (fun j ↦ Y j x) i (cov (Y i) x X))
+
 private lemma covDerivFormAux_tensorialAt_slot {x : M} (hφ : FormEvalDiffAt φ x)
     (X : TangentSpace I x) (Y : Fin k → Π y : M, TangentSpace I y)
     (hY : ∀ j, MDiffAt (T% (Y j)) x) (i : Fin k) :
@@ -445,6 +450,7 @@ private lemma covDerivFormAux_tensorialAt_slot {x : M} (hφ : FormEvalDiffAt φ 
       · subst hji; simp [cov.isCovariantDerivativeOnUniv.add hZ₁ hZ₂]
       · simp [hji, Function.update_comm (Ne.symm hji)]
     rw [hmv, hsum]; abel
+
 private lemma covDerivFormAux_eq_zero_of_eq {x : M} (X : TangentSpace I x)
     (v : Fin k → TangentSpace I x) {i j : Fin k} (hv : v i = v j) (hij : i ≠ j) :
     covDerivFormAux cov φ x X (fun m ↦ extend E (v m)) = 0 := by
@@ -495,6 +501,7 @@ private lemma covDerivFormAux_pointwise {x : M} (hφ : FormEvalDiffAt φ x) (X :
           have hlt := lt_of_lt_of_le j.isLt (not_lt.mp hn)
           simp [mix, hlt, Nat.lt_succ_of_lt hlt], ih]
   rw [show Y' = mix k from funext fun j ↦ by simp [mix, j.isLt], hstep k]
+
 private lemma covDerivFormAux_extend_update {x : M} (hφ : FormEvalDiffAt φ x)
     (X : TangentSpace I x) (v : Fin k → TangentSpace I x) (i : Fin k)
     (Z : Π y : M, TangentSpace I y) (hZ : MDiffAt (T% Z) x) :
@@ -503,6 +510,7 @@ private lemma covDerivFormAux_extend_update {x : M} (hφ : FormEvalDiffAt φ x)
   covDerivFormAux_pointwise cov φ hφ X (fun _ ↦ mdifferentiableAt_extend I E _)
     (mdiff_update (fun _ ↦ mdifferentiableAt_extend I E _) hZ)
     fun j ↦ by by_cases hji : j = i <;> simp [hji]
+
 private lemma covDerivFormAux_update_add {x : M} (hφ : FormEvalDiffAt φ x)
     (X : TangentSpace I x) (v : Fin k → TangentSpace I x) (i : Fin k)
     (u₁ u₂ : TangentSpace I x) :
@@ -517,6 +525,7 @@ private lemma covDerivFormAux_update_add {x : M} (hφ : FormEvalDiffAt φ x)
   simp only [Pi.add_apply, extend_apply_self] at h1 h2
   rw [h1, (covDerivFormAux_tensorialAt_slot cov φ hφ X (fun j ↦ extend E (v j))
     (fun _ ↦ mdifferentiableAt_extend I E _) i).add hu₁ hu₂, ← h2 u₁, ← h2 u₂]
+
 private lemma covDerivFormAux_update_smul {x : M} (hφ : FormEvalDiffAt φ x)
     (X : TangentSpace I x) (v : Fin k → TangentSpace I x) (i : Fin k)
     (c : ℝ) (u : TangentSpace I x) :
@@ -530,6 +539,7 @@ private lemma covDerivFormAux_update_smul {x : M} (hφ : FormEvalDiffAt φ x)
   simp only [extend_apply_self] at h2
   rw [h1, (covDerivFormAux_tensorialAt_slot cov φ hφ X (fun j ↦ extend E (v j))
     (fun _ ↦ mdifferentiableAt_extend I E _) i).smul (mdifferentiableAt_const (c := c)) hu, ← h2]
+
 private def covDerivLMOfDiff {x : M} (hφ : FormEvalDiffAt φ x) :
     TangentSpace I x →L[ℝ] (TangentSpace I x [⋀^Fin k]→L[ℝ] F) := by
   let e := VectorBundle.continuousLinearEquivAt ℝ E (TangentSpace I) x
@@ -907,6 +917,7 @@ omit [FiniteDimensional ℝ E] in
 private lemma removeNth_succ_vecCons {α : Type*} (u : α) (v : Fin (k + 1) → α) (j : Fin (k + 1)) :
     j.succ.removeNth (Matrix.vecCons u v) = Matrix.vecCons u (j.removeNth v) := by
   ext i; cases i using Fin.cases <;> simp [Fin.removeNth]
+
 omit [FiniteDimensional ℝ E] in
 private lemma sum_sign_vecCons_removeNth {x : M}
     (f : TangentSpace I x [⋀^Fin (k + 1)]→L[ℝ] F) (v : Fin (k + 1) → TangentSpace I x) :
@@ -1146,8 +1157,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 private lemma vecCons_fin0 {α : Type*} (v : α) (w : Fin 0 → α) : Matrix.vecCons v w = ![v] := by
   ext i; fin_cases i; rfl
+
 private lemma update_fin1 {α : Type*} (a b : α) :
     Function.update (![a] : Fin 1 → α) 0 b = ![b] := by ext i; fin_cases i; rfl
+
 private lemma contorsionForm_torsion_antisymm_of_isSkewTorsion
     {g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := I) (M := M)}
     {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
@@ -1160,6 +1173,7 @@ private lemma contorsionForm_torsion_antisymm_of_isSkewTorsion
   rw [cov.torsion_antisymm u w] at h1
   rw [cov.torsion_antisymm v w, cov.torsion_antisymm u v] at h2
   simp only [map_neg, neg_apply] at h1 h2; rw [map_add, add_apply]; linarith
+
 private lemma isTorsionfulKillingYano_one_addOneForm_iff
     (g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := I) (M := M))
     (K : Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] TangentSpace I x)
@@ -1312,6 +1326,7 @@ private lemma leviCivita_ofRiemannianBundle_const_model_space
   ext u; change g.leviCivitaConnection V x u = 0
   rw [g.leviCivitaConnection_apply_eq_of_apply_eq_inner
     (ContMDiffNondegenerateMetric.ofRiemannianBundle_apply 𝓘(ℝ, F) F) hV u]; simp [V]
+
 private lemma covariantDeriv_const_ofRiemannianBundle_eq_zero
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
     {k : ℕ} (A : F [⋀^Fin k]→L[ℝ] ℝ) (x : F) (X : TangentSpace 𝓘(ℝ, F) x) :

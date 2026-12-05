@@ -618,6 +618,7 @@ private def witnessMatDeriv : Matrix (Fin 3) (Fin 3) ℂ :=
   symmEntryPerturb (0 : Fin 3) 1 + (-3 : ℂ) • symmEntryPerturb (1 : Fin 3) 2
 
 private def witnessPhi (ε θ : ℝ) : ℝ := Real.arctan (2 * θ / ε) / 2
+
 private def witnessEigval (ε θ : ℝ) : ℝ := 1 + ε / 2 + Real.sqrt ((ε / 2) ^ 2 + θ ^ 2)
 
 private def witnessEigvec (ε θ : ℝ) : EuclideanSpace ℂ (Fin 3) :=

@@ -54,9 +54,11 @@ $r_\mu(\boldsymbol{\alpha}, w) = \bigl(\sum_{i \in s} w_i (\alpha_i + \mu^{-1})^
 \mu^{-1}$ on $[0, \infty]$ (`0⁻¹ = ∞`, `∞⁻¹ = 0`, `0 * ∞ = 0`). -/
 noncomputable def scalarResolventAverage (s : Finset ι) (α w : ι → ℝ≥0∞) (μ : ℝ≥0∞) : ℝ≥0∞ :=
   (∑ i ∈ s, w i * (α i + μ⁻¹)⁻¹)⁻¹ - μ⁻¹
+
 /-- Definitional unfolding of `scalarResolventAverage`. -/
 theorem scalarResolventAverage_def (s : Finset ι) (α w : ι → ℝ≥0∞) (μ : ℝ≥0∞) :
     scalarResolventAverage s α w μ = (∑ i ∈ s, w i * (α i + μ⁻¹)⁻¹)⁻¹ - μ⁻¹ := rfl
+
 /-- Evaluation formula for `scalarResolventAverage`. -/
 @[simp, grind =] theorem scalarResolventAverage_apply (s : Finset ι) (α w : ι → ℝ≥0∞) (μ : ℝ≥0∞) :
     scalarResolventAverage s α w μ = (∑ i ∈ s, w i * (α i + μ⁻¹)⁻¹)⁻¹ - μ⁻¹ := rfl
@@ -74,6 +76,7 @@ theorem inv_le_inv_sum_mul_inv_add_inv (hw : ∑ i ∈ s, w i ≤ 1) :
     _ = (∑ i ∈ s, w i) * μ := (Finset.sum_mul s w μ).symm
     _ ≤ 1 * μ := by gcongr
     _ = μ := one_mul μ
+
 /-- Exact additive cancellation when $\sum_{i \in s} w_i \le 1$. -/
 theorem scalarResolventAverage_add_inv (hw : ∑ i ∈ s, w i ≤ 1) :
     scalarResolventAverage s α w μ + μ⁻¹ = (∑ i ∈ s, w i * (α i + μ⁻¹)⁻¹)⁻¹ :=
@@ -162,12 +165,14 @@ theorem scalarResolventAverage_const_mul {c : ℝ≥0∞} (hc₀ : c ≠ 0) (hct
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum,
     ENNReal.mul_inv (Or.inl (ENNReal.inv_ne_zero.mpr hct)) (Or.inl (ENNReal.inv_ne_top.mpr hc₀)),
     inv_inv, ← hcm]; exact (ENNReal.mul_sub fun _ _ ↦ hct).symm
+
 /-- Unit-parameter reduction: $r_\mu(\boldsymbol{\alpha}, w) = \mu^{-1} r_1(\mu \boldsymbol{\alpha},
 w)$ for $0 < \mu < \infty$. -/
 theorem scalarResolventAverage_eq_inv_mul_one (hμ₀ : μ ≠ 0) (hμt : μ ≠ ⊤) :
     scalarResolventAverage s α w μ = μ⁻¹ * scalarResolventAverage s (fun i ↦ μ * α i) w 1 := by
   have h := scalarResolventAverage_const_mul (s := s) (α := α) (w := w) (c := μ) (μ := 1) hμ₀ hμt
   rw [mul_one] at h; rw [h, ← mul_assoc, ENNReal.inv_mul_cancel hμ₀ hμt, one_mul]
+
 /-- `scalarResolventAverage s α w μ = ⊤` iff `∀ i ∈ s, α i = ⊤` (positive weights, `μ ≠ 0`). -/
 theorem scalarResolventAverage_eq_top_iff (hw : ∀ i ∈ s, 0 < w i) (hμ₀ : μ ≠ 0) :
     scalarResolventAverage s α w μ = ⊤ ↔ ∀ i ∈ s, α i = ⊤ := by
@@ -179,11 +184,13 @@ theorem scalarResolventAverage_eq_top_iff (hw : ∀ i ∈ s, 0 < w i) (hμ₀ : 
   · exact absurd hw0 (hw i hi).ne'
   · exact hα
   · exact absurd hμ' hμ₀
+
 /-- `scalarResolventAverage s α w μ < ⊤` iff `∃ i ∈ s, α i < ⊤` (positive weights, `μ ≠ 0`). -/
 theorem scalarResolventAverage_lt_top_iff (hw : ∀ i ∈ s, 0 < w i) (hμ₀ : μ ≠ 0) :
     scalarResolventAverage s α w μ < ⊤ ↔ ∃ i ∈ s, α i < ⊤ := by
   rw [lt_top_iff_ne_top, ne_eq, scalarResolventAverage_eq_top_iff hw hμ₀]
   push Not; exact exists_congr fun _ ↦ and_congr_right fun _ ↦ lt_top_iff_ne_top.symm
+
 /-- `scalarResolventAverage s α w μ = 0` iff `∀ i ∈ s, α i = 0`. -/
 theorem scalarResolventAverage_eq_zero_iff (hw_pos : ∀ i ∈ s, 0 < w i)
     (hw_sum : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0) (hμt : μ ≠ ⊤) :
@@ -191,41 +198,48 @@ theorem scalarResolventAverage_eq_zero_iff (hw_pos : ∀ i ∈ s, 0 < w i)
   rw [← ENNReal.inv_eq_top, scalarResolventAverage_inv hw_sum hμ₀ hμt,
     scalarResolventAverage_eq_top_iff hw_pos (ENNReal.inv_ne_zero.mpr hμt)]
   exact forall₂_congr fun _ _ ↦ ENNReal.inv_eq_top
+
 /-- Dominance of positivity: `0 < scalarResolventAverage s α w μ` iff `∃ i ∈ s, 0 < α i`. -/
 theorem scalarResolventAverage_pos_iff (hw_pos : ∀ i ∈ s, 0 < w i)
     (hw_sum : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0) (hμt : μ ≠ ⊤) :
     0 < scalarResolventAverage s α w μ ↔ ∃ i ∈ s, 0 < α i := by
   rw [pos_iff_ne_zero, ne_eq, scalarResolventAverage_eq_zero_iff hw_pos hw_sum hμ₀ hμt]
   push Not; exact exists_congr fun _ ↦ and_congr_right fun _ ↦ pos_iff_ne_zero.symm
+
 /-- Monotonicity of `scalarResolventAverage` in $\boldsymbol{\alpha}$. -/
 theorem scalarResolventAverage_mono (h : ∀ i ∈ s, α i ≤ β i) :
     scalarResolventAverage s α w μ ≤ scalarResolventAverage s β w μ := by
   simp only [scalarResolventAverage_apply]
   refine tsub_le_tsub_right (ENNReal.inv_le_inv.mpr (Finset.sum_le_sum fun i hi ↦ ?_)) μ⁻¹
   gcongr; exact h i hi
+
 /-- Constant-input identity: $r_\mu((a)_{i \in s}, w) = a$ when $\sum_{i \in s} w_i = 1$,
 $\mu \ne 0$. -/
 theorem scalarResolventAverage_const (hw : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0) (a : ℝ≥0∞) :
     scalarResolventAverage s (fun _ ↦ a) w μ = a := by
   simp only [scalarResolventAverage_apply, ← Finset.sum_mul, hw, one_mul, inv_inv]
   exact ENNReal.add_sub_cancel_right (ENNReal.inv_ne_top.mpr hμ₀)
+
 /-- Singleton formula for `scalarResolventAverage` when $w_i = 1$ and $\mu \ne 0$. -/
 theorem scalarResolventAverage_singleton (i : ι) (α w : ι → ℝ≥0∞) (hw : w i = 1) (hμ₀ : μ ≠ 0) :
     scalarResolventAverage {i} α w μ = α i := by
   have h : scalarResolventAverage {i} α w μ = scalarResolventAverage {i} (fun _ ↦ α i) w μ := by
     simp [scalarResolventAverage_apply]
   rw [h]; exact scalarResolventAverage_const (by simpa using hw) hμ₀ (α i)
+
 /-- Two-term formula for `scalarResolventAverage` on a pair `{i, j}` (`i ≠ j`). -/
 theorem scalarResolventAverage_pair [DecidableEq ι] {i j : ι} (hij : i ≠ j)
     (α w : ι → ℝ≥0∞) (μ : ℝ≥0∞) :
     scalarResolventAverage {i, j} α w μ =
       (w i * (α i + μ⁻¹)⁻¹ + w j * (α j + μ⁻¹)⁻¹)⁻¹ - μ⁻¹ := by
   simp [scalarResolventAverage_apply, Finset.sum_pair hij]
+
 /-- Two-term formula for `scalarResolventAverage` on `Fin 2`. -/
 theorem scalarResolventAverage_finTwo (α w : Fin 2 → ℝ≥0∞) (μ : ℝ≥0∞) :
     scalarResolventAverage Finset.univ α w μ =
       (w 0 * (α 0 + μ⁻¹)⁻¹ + w 1 * (α 1 + μ⁻¹)⁻¹)⁻¹ - μ⁻¹ := by
   simp [scalarResolventAverage_apply, Fin.sum_univ_two]
+
 /-- Lower bound: if $a \le \alpha_i$ for all $i \in s$, then $a \le r_\mu(\boldsymbol{\alpha}, w)$.
 -/
 theorem le_scalarResolventAverage_of_forall_le {a : ℝ≥0∞}
@@ -233,6 +247,7 @@ theorem le_scalarResolventAverage_of_forall_le {a : ℝ≥0∞}
     a ≤ scalarResolventAverage s α w μ := by
   simpa only [scalarResolventAverage_const hw hμ₀ a] using
     scalarResolventAverage_mono (w := w) (μ := μ) ha
+
 /-- Upper bound: if $\alpha_i \le b$ for all $i \in s$, then $r_\mu(\boldsymbol{\alpha}, w) \le b$.
 -/
 theorem scalarResolventAverage_le_of_forall_le {b : ℝ≥0∞}
@@ -240,10 +255,12 @@ theorem scalarResolventAverage_le_of_forall_le {b : ℝ≥0∞}
     scalarResolventAverage s α w μ ≤ b := by
   simpa only [scalarResolventAverage_const hw hμ₀ b] using
     scalarResolventAverage_mono (w := w) (μ := μ) hb
+
 /-- Minimum bound: $\min_{i \in s} \alpha_i \le r_\mu(\boldsymbol{\alpha}, w)$. -/
 theorem inf'_le_scalarResolventAverage (hs : s.Nonempty) (hw : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0) :
     s.inf' hs α ≤ scalarResolventAverage s α w μ :=
   le_scalarResolventAverage_of_forall_le hw hμ₀ fun _ hi ↦ Finset.inf'_le α hi
+
 /-- Maximum bound: $r_\mu(\boldsymbol{\alpha}, w) \le \max_{i \in s} \alpha_i$. -/
 theorem scalarResolventAverage_le_sup' (hs : s.Nonempty) (hw : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0) :
     scalarResolventAverage s α w μ ≤ s.sup' hs α :=
@@ -303,6 +320,7 @@ theorem scalarResolventAverage_le_sum_mul (hw : ∑ i ∈ s, w i = 1) (hμ₀ : 
   calc S⁻¹ = S⁻¹ * 1 := (mul_one _).symm
     _ ≤ S⁻¹ * (S * (A + μ⁻¹)) := by gcongr
     _ = A + μ⁻¹ := by rw [← mul_assoc, ENNReal.inv_mul_cancel hS0 hSt, one_mul]
+
 /-- Harmonic mean lower bound: $\bigl(\sum_{i \in s} w_i \alpha_i^{-1}\bigr)^{-1} \le
 r_\mu(\boldsymbol{\alpha}, w)$ for $\sum_{i \in s} w_i = 1$ and $0 < \mu < \infty$. -/
 theorem inv_sum_mul_inv_le_scalarResolventAverage (hw : ∑ i ∈ s, w i = 1) (hμ₀ : μ ≠ 0)
@@ -311,6 +329,7 @@ theorem inv_sum_mul_inv_le_scalarResolventAverage (hw : ∑ i ∈ s, w i = 1) (h
     (ENNReal.inv_ne_zero.mpr hμt) (ENNReal.inv_ne_top.mpr hμ₀)
   rw [← scalarResolventAverage_inv hw hμ₀ hμt] at h
   simpa only [inv_inv] using ENNReal.inv_le_inv.mpr h
+
 /-- Real-valued formula for `scalarResolventAverage` on finite nonnegative inputs. -/
 theorem toReal_scalarResolventAverage_ofReal {a lam : ι → ℝ} {m : ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i) (hlam : ∀ i ∈ s, 0 ≤ lam i) (hsum : ∑ i ∈ s, lam i = 1) (hm : 0 < m) :
@@ -353,14 +372,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 epigraph. -/
 def IsStronglyConvexWith (ε : ℝ) (f : H → EReal) : Prop :=
   Convex ℝ {p : H × ℝ | f p.1 - (((ε / 2) * ‖p.1‖ ^ 2 : ℝ) : EReal) ≤ p.2}
+
 /-- Definitional unfolding of `IsStronglyConvexWith`. -/
 theorem isStronglyConvexWith_def (ε : ℝ) (f : H → EReal) :
     IsStronglyConvexWith ε f =
       Convex ℝ {p : H × ℝ | f p.1 - (((ε / 2) * ‖p.1‖ ^ 2 : ℝ) : EReal) ≤ p.2} := rfl
+
 /-- Characterization of `IsStronglyConvexWith`. -/
 @[simp, grind =] theorem isStronglyConvexWith_iff {ε : ℝ} {f : H → EReal} :
     IsStronglyConvexWith ε f ↔
       Convex ℝ {p : H × ℝ | f p.1 - (((ε / 2) * ‖p.1‖ ^ 2 : ℝ) : EReal) ≤ p.2} := Iff.rfl
+
 /-- At $\varepsilon = 0$, `IsStronglyConvexWith 0 f` is convexity of the real epigraph of $f$. -/
 theorem isStronglyConvexWith_zero_iff {f : H → EReal} :
     IsStronglyConvexWith 0 f ↔ Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} := by
@@ -401,10 +423,12 @@ theorem IsStronglyConvexWith.mono {ε₁ ε₂ : ℝ} {f : H → EReal}
     rw [← EReal.coe_sub, EReal.coe_le_coe_iff]
     have hmul := mul_le_mul_of_nonneg_left hqnorm (show 0 ≤ δ / 2 by positivity)
     dsimp only [δ] at hcomb hmul; linarith
+
 /-- Every $\varepsilon$-strongly convex function with $\varepsilon \ge 0$ has convex epigraph. -/
 theorem IsStronglyConvexWith.convex_epigraph {ε : ℝ} {f : H → EReal}
     (hε : 0 ≤ ε) (hf : IsStronglyConvexWith ε f) : Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} :=
   isStronglyConvexWith_zero_iff.mp (hf.mono hε)
+
 /-- Bridge with Mathlib's `StrongConvexOn` for $f$ never taking $-\infty$. -/
 theorem isStronglyConvexWith_iff_strongConvexOn {ε : ℝ} {f : H → EReal} (hbot : ∀ x, f x ≠ ⊥) :
     IsStronglyConvexWith ε f ↔ StrongConvexOn {x : H | f x ≠ ⊤} ε (fun x ↦ (f x).toReal) := by
@@ -420,11 +444,13 @@ theorem isStronglyConvexWith_iff_strongConvexOn {ε : ℝ} {f : H → EReal} (hb
   rw [strongConvexOn_iff_convex, TauCeti.convexOn_iff_convex_epigraph_ite, isStronglyConvexWith_iff]
   exact iff_of_eq (congrArg (Convex ℝ) (Set.ext fun p ↦ by
     change f p.1 - (q p.1 : EReal) ≤ p.2 ↔ _; rw [hg_ite p.1]; rfl))
+
 /-- Real-valued `StrongConvexOn` bridge for coerced functions `fun x ↦ (g x : EReal)`. -/
 theorem isStronglyConvexWith_coe_iff {ε : ℝ} {g : H → ℝ} :
     IsStronglyConvexWith ε (fun x ↦ (g x : EReal)) ↔ StrongConvexOn Set.univ ε g := by
   rw [isStronglyConvexWith_iff_strongConvexOn (fun _ ↦ EReal.coe_ne_bot _)]
   simp only [ne_eq, EReal.coe_ne_top, not_false_eq_true, Set.ofPred_true, EReal.toReal_coe]
+
 /-- Direct convex-combination inequality characterization of `IsStronglyConvexWith`. -/
 theorem isStronglyConvexWith_iff_forall_comb {ε : ℝ} {f : H → EReal} (hbot : ∀ x, f x ≠ ⊥) :
     IsStronglyConvexWith ε f ↔
@@ -444,6 +470,7 @@ theorem isStronglyConvexWith_iff_forall_comb {ε : ℝ} {f : H → EReal} (hbot 
       rw [ht, EReal.top_add_coe] at hle; exact EReal.coe_ne_top _ (top_le_iff.mp hle)
     rw [← EReal.coe_toReal hmem (hbot _), ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
     simp only [smul_eq_mul]; linarith
+
 /-- Paraboloid subgradient inequality for `IsStronglyConvexWith ε f` ($\varepsilon \in \mathbb{R}$).
 -/
 theorem IsStronglyConvexWith.toReal_add_inner_add_sq_le {ε : ℝ} {f : H → EReal}
@@ -469,6 +496,7 @@ theorem IsStronglyConvexWith.toReal_add_inner_add_sq_le {ε : ℝ} {f : H → ER
       (𝓝 ((f x).toReal + ⟪y - x, u⟫_ℝ + (1 - 0) * ((ε / 2) * ‖y - x‖ ^ 2))) :=
     (by fun_prop : Continuous _).continuousWithinAt
   simpa using le_of_tendsto hlim hev
+
 /-- The subdifferential of an $\varepsilon$-strongly convex function is $\varepsilon$-strongly
 monotone ($\varepsilon \in \mathbb{R}$, without completeness or lower semicontinuity). -/
 theorem IsStronglyConvexWith.isSetStronglyMonotone_subdifferential {ε : ℝ} {f : H → EReal}
@@ -485,24 +513,30 @@ theorem IsStronglyConvexWith.isSetStronglyMonotone_subdifferential {ε : ℝ} {f
 $\varepsilon = \infty$. -/
 def IsEpsConvex (ε : ℝ≥0∞) (f : H → EReal) : Prop :=
   if ε = ⊤ then {x : H | f x ≠ ⊤}.Subsingleton else IsStronglyConvexWith ε.toReal f
+
 /-- Definitional unfolding of `IsEpsConvex`. -/
 theorem isEpsConvex_def (ε : ℝ≥0∞) (f : H → EReal) :
     IsEpsConvex ε f =
       (if ε = ⊤ then {x : H | f x ≠ ⊤}.Subsingleton else IsStronglyConvexWith ε.toReal f) := rfl
+
 /-- Characterization of `IsEpsConvex`. -/
 @[simp, grind =] theorem isEpsConvex_iff {ε : ℝ≥0∞} {f : H → EReal} :
     IsEpsConvex ε f ↔
       if ε = ⊤ then {x : H | f x ≠ ⊤}.Subsingleton else IsStronglyConvexWith ε.toReal f := Iff.rfl
+
 /-- At $\varepsilon = 0$, `IsEpsConvex 0 f` is convexity of the real epigraph of $f$. -/
 theorem isEpsConvex_zero_iff {f : H → EReal} :
     IsEpsConvex 0 f ↔ Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} := by simp [isEpsConvex_iff]
+
 /-- For $c \ge 0$, `IsEpsConvex (ENNReal.ofReal c) f` coincides with `IsStronglyConvexWith c f`. -/
 theorem isEpsConvex_ofReal_iff {c : ℝ} (hc : 0 ≤ c) {f : H → EReal} :
     IsEpsConvex (ENNReal.ofReal c) f ↔ IsStronglyConvexWith c f := by
   simp [isEpsConvex_iff, ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hc]
+
 /-- At $\varepsilon = \infty$, `IsEpsConvex ⊤ f` says `{x | f x ≠ ⊤}` is a subsingleton. -/
 theorem isEpsConvex_top_iff {f : H → EReal} :
     IsEpsConvex ⊤ f ↔ {x : H | f x ≠ ⊤}.Subsingleton := by simp [isEpsConvex_iff]
+
 /-- A subsingleton effective domain is `c`-strongly convex for every real `c`. -/
 theorem isStronglyConvexWith_of_subsingleton_effDom {f : H → EReal}
     (hs : {x : H | f x ≠ ⊤}.Subsingleton) (c : ℝ) : IsStronglyConvexWith c f := by
@@ -525,6 +559,7 @@ theorem isStronglyConvexWith_of_subsingleton_effDom {f : H → EReal}
     have : a * (s - c / 2 * ‖p.1‖ ^ 2) + b * (s - c / 2 * ‖p.1‖ ^ 2) =
         s - c / 2 * ‖p.1‖ ^ 2 := by rw [← add_mul, hab, one_mul]
     linarith
+
 /-- For $f$ never taking $-\infty$, `IsEpsConvex ⊤ f` iff `IsStronglyConvexWith c f` for all
 $c \ge 0$. -/
 theorem isEpsConvex_top_iff_forall {f : H → EReal} (hbot : ∀ x, f x ≠ ⊥) :
@@ -541,6 +576,7 @@ theorem isEpsConvex_top_iff_forall {f : H → EReal} (hbot : ∀ x, f x ≠ ⊥)
   simp only [smul_eq_mul] at hle
   have hgt : 8 * (M + 1) ≤ c * ‖x - y‖ ^ 2 := (div_le_iff₀ hpos).mp (le_max_right _ _)
   dsimp only [M, m] at hgt; linarith
+
 /-- Antitonicity of `IsEpsConvex` in $\varepsilon \in [0, \infty]$. -/
 theorem IsEpsConvex.mono {ε₁ ε₂ : ℝ≥0∞} {f : H → EReal}
     (h : ε₁ ≤ ε₂) (hf : IsEpsConvex ε₂ f) : IsEpsConvex ε₁ f := by
@@ -552,9 +588,11 @@ theorem IsEpsConvex.mono {ε₁ ε₂ : ℝ≥0∞} {f : H → EReal}
   · have h1 : ε₁ ≠ ⊤ := ne_top_of_le_ne_top h2 h
     simp only [isEpsConvex_iff, h2, h1, ↓reduceIte] at hf ⊢
     exact hf.mono (ENNReal.toReal_mono h2 h)
+
 /-- Every $\varepsilon$-convex function ($\varepsilon \in [0, \infty]$) has convex epigraph. -/
 theorem IsEpsConvex.convex_epigraph {ε : ℝ≥0∞} {f : H → EReal} (hf : IsEpsConvex ε f) :
     Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} := isEpsConvex_zero_iff.mp (hf.mono bot_le)
+
 /-- Proper functions with `IsEpsConvex ⊤ f` are precisely shifted singleton indicators. -/
 theorem isEpsConvex_top_iff_eq_indicator {f : H → EReal} (hprop : IsProperPotential f) :
     IsEpsConvex ⊤ f ↔ ∃ (x₀ : H) (c : ℝ), ∀ x : H,
@@ -575,30 +613,36 @@ domain for $\varepsilon = \infty$. -/
 def IsSetEpsMonotone (ε : ℝ≥0∞) (A : H → Set H) : Prop :=
   if ε = ⊤ then ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x = y
   else MonotoneOperator.IsSetStronglyMonotone ε.toReal A
+
 /-- Definitional unfolding of `IsSetEpsMonotone`. -/
 theorem isSetEpsMonotone_def (ε : ℝ≥0∞) (A : H → Set H) :
     IsSetEpsMonotone ε A =
       (if ε = ⊤ then ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x = y
         else MonotoneOperator.IsSetStronglyMonotone ε.toReal A) := rfl
+
 /-- Characterization of `IsSetEpsMonotone`. -/
 @[simp, grind =] theorem isSetEpsMonotone_iff {ε : ℝ≥0∞} {A : H → Set H} :
     IsSetEpsMonotone ε A ↔
       if ε = ⊤ then ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x = y
       else MonotoneOperator.IsSetStronglyMonotone ε.toReal A := Iff.rfl
+
 /-- At $\varepsilon = 0$, `IsSetEpsMonotone 0 A` is `MonotoneOperator.IsSetMonotone A`. -/
 theorem isSetEpsMonotone_zero_iff {A : H → Set H} :
     IsSetEpsMonotone 0 A ↔ MonotoneOperator.IsSetMonotone A := by
   simp [isSetEpsMonotone_iff, MonotoneOperator.isSetStronglyMonotone_iff,
     MonotoneOperator.isSetMonotone_iff]
+
 /-- For $c \ge 0$, `IsSetEpsMonotone (ENNReal.ofReal c) A` coincides with
 `MonotoneOperator.IsSetStronglyMonotone c A`. -/
 theorem isSetEpsMonotone_ofReal_iff {c : ℝ} (hc : 0 ≤ c) {A : H → Set H} :
     IsSetEpsMonotone (ENNReal.ofReal c) A ↔ MonotoneOperator.IsSetStronglyMonotone c A := by
   simp [isSetEpsMonotone_iff, ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hc]
+
 /-- At $\varepsilon = \infty$, `IsSetEpsMonotone ⊤ A` means `dom A` is a subsingleton. -/
 theorem isSetEpsMonotone_top_iff {A : H → Set H} :
     IsSetEpsMonotone ⊤ A ↔ ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → x = y := by
   simp [isSetEpsMonotone_iff]
+
 /-- Antitonicity of `IsSetEpsMonotone` in $\varepsilon \in [0, \infty]$. -/
 theorem IsSetEpsMonotone.mono {ε₁ ε₂ : ℝ≥0∞} {A : H → Set H}
     (h : ε₁ ≤ ε₂) (hA : IsSetEpsMonotone ε₂ A) : IsSetEpsMonotone ε₁ A := by
@@ -611,9 +655,11 @@ theorem IsSetEpsMonotone.mono {ε₁ ε₂ : ℝ≥0∞} {A : H → Set H}
     simp only [isSetEpsMonotone_iff, h2, h1, ↓reduceIte] at hA ⊢
     exact fun _ _ _ _ hu hv ↦
       (mul_le_mul_of_nonneg_right (ENNReal.toReal_mono h2 h) (sq_nonneg _)).trans (hA hu hv)
+
 /-- Every $\varepsilon$-monotone set-valued operator ($\varepsilon \in [0, \infty]$) is monotone. -/
 theorem IsSetEpsMonotone.isSetMonotone {ε : ℝ≥0∞} {A : H → Set H} (hA : IsSetEpsMonotone ε A) :
     MonotoneOperator.IsSetMonotone A := isSetEpsMonotone_zero_iff.mp (hA.mono bot_le)
+
 /-- For any $\varepsilon \in [0, \infty]$, `IsEpsConvex ε f` implies `IsSetEpsMonotone ε (∂f)`. -/
 theorem IsEpsConvex.isSetEpsMonotone_subdifferential {ε : ℝ≥0∞} {f : H → EReal}
     (hf : IsEpsConvex ε f) : IsSetEpsMonotone ε (TauCeti.subdifferential (innerₗ H) f) := by
@@ -638,25 +684,31 @@ $x \mapsto \frac{L}{2} \|x\|^2 - (f(x)).\mathrm{toReal}$ is convex on $H$. -/
 def IsStronglySmoothWith (L : ℝ) (f : H → EReal) : Prop :=
   (∀ x : H, f x ≠ ⊥ ∧ f x ≠ ⊤) ∧
     ConvexOn ℝ Set.univ (fun x : H ↦ (L / 2) * ‖x‖ ^ 2 - (f x).toReal)
+
 /-- Definitional unfolding of `IsStronglySmoothWith`. -/
 theorem isStronglySmoothWith_def (L : ℝ) (f : H → EReal) :
     IsStronglySmoothWith L f =
       ((∀ x : H, f x ≠ ⊥ ∧ f x ≠ ⊤) ∧
         ConvexOn ℝ Set.univ (fun x : H ↦ (L / 2) * ‖x‖ ^ 2 - (f x).toReal)) := rfl
+
 /-- Characterization of `IsStronglySmoothWith`. -/
 @[simp, grind =] theorem isStronglySmoothWith_iff {L : ℝ} {f : H → EReal} :
     IsStronglySmoothWith L f ↔
       (∀ x : H, f x ≠ ⊥ ∧ f x ≠ ⊤) ∧
         ConvexOn ℝ Set.univ (fun x : H ↦ (L / 2) * ‖x‖ ^ 2 - (f x).toReal) := Iff.rfl
+
 /-- An $L$-strongly smooth function never takes $-\infty$. -/
 theorem IsStronglySmoothWith.ne_bot {L : ℝ} {f : H → EReal}
     (hf : IsStronglySmoothWith L f) (x : H) : f x ≠ ⊥ := (hf.1 x).1
+
 /-- An $L$-strongly smooth function never takes $+\infty$. -/
 theorem IsStronglySmoothWith.ne_top {L : ℝ} {f : H → EReal}
     (hf : IsStronglySmoothWith L f) (x : H) : f x ≠ ⊤ := (hf.1 x).2
+
 /-- Every $L$-strongly smooth function is proper. -/
 theorem IsStronglySmoothWith.isProperPotential {L : ℝ} {f : H → EReal}
     (hf : IsStronglySmoothWith L f) : IsProperPotential f := ⟨hf.ne_bot, 0, hf.ne_top 0⟩
+
 /-- Equivalence between `IsStronglySmoothWith L f` and Mathlib's `StrongConcaveOn univ (-L)`. -/
 theorem isStronglySmoothWith_iff_strongConcaveOn {L : ℝ} {f : H → EReal} :
     IsStronglySmoothWith L f ↔
@@ -666,15 +718,18 @@ theorem isStronglySmoothWith_iff_strongConcaveOn {L : ℝ} {f : H → EReal} :
   have hfun : -(fun x : H ↦ (f x).toReal + (-L) / 2 * ‖x‖ ^ 2) =
       fun x : H ↦ (L / 2) * ‖x‖ ^ 2 - (f x).toReal := by ext x; simp only [Pi.neg_apply]; ring
   rw [hfun]
+
 /-- Monotonicity of `IsStronglySmoothWith` in $L$. -/
 theorem IsStronglySmoothWith.mono {L₁ L₂ : ℝ} {f : H → EReal}
     (h : L₁ ≤ L₂) (hf : IsStronglySmoothWith L₁ f) : IsStronglySmoothWith L₂ f := by
   rw [isStronglySmoothWith_iff_strongConcaveOn] at hf ⊢; exact ⟨hf.1, hf.2.mono (neg_le_neg h)⟩
+
 /-- At $L = 0$, `IsStronglySmoothWith 0 f` means $f$ is everywhere finite and concave. -/
 theorem isStronglySmoothWith_zero_iff {f : H → EReal} :
     IsStronglySmoothWith 0 f ↔
       (∀ x : H, f x ≠ ⊥ ∧ f x ≠ ⊤) ∧ ConcaveOn ℝ Set.univ (fun x ↦ (f x).toReal) := by
   rw [isStronglySmoothWith_iff_strongConcaveOn, neg_zero, strongConcaveOn_zero]
+
 /-- Smoothness convex-combination characterization of `IsStronglySmoothWith L f`. -/
 theorem isStronglySmoothWith_iff_forall_comb {L : ℝ} {f : H → EReal} :
     IsStronglySmoothWith L f ↔
@@ -688,6 +743,7 @@ theorem isStronglySmoothWith_iff_forall_comb {L : ℝ} {f : H → EReal} :
   · have hle := h.2 (mem_univ x) (mem_univ y) ha hb hab; simp only [smul_eq_mul, neg_div] at hle
     linarith
   · have hle := h (x := x) (y := y) ha hb hab; simp only [smul_eq_mul, neg_div]; linarith
+
 /-- Every everywhere-finite function with `HasLipschitzGrad L` is $L$-strongly smooth. -/
 theorem isStronglySmoothWith_of_hasLipschitzGrad {L : ℝ} {f : H → EReal} {g : H → H}
     (hfin : ∀ x : H, f x ≠ ⊥ ∧ f x ≠ ⊤)
@@ -712,6 +768,7 @@ theorem isStronglySmoothWith_of_hasLipschitzGrad {L : ℝ} {f : H → EReal} {g 
     rw [show a * (L / 2 * (b ^ 2 * ‖x - y‖ ^ 2)) + b * (L / 2 * (a ^ 2 * ‖x - y‖ ^ 2)) =
       (a + b) * (a * b * (L / 2) * ‖x - y‖ ^ 2) by ring, hab, one_mul]
   linarith
+
 /-- Sandwich differentiability (without completeness): if $g(y) \in \partial h(y)$ everywhere and
 $g$ is $L$-Lipschitz ($L \ge 0$), then $h$ is finite everywhere with `HasLipschitzGrad L`. -/
 theorem hasLipschitzGrad_of_mem_subdifferential_lipschitz {h : H → EReal} {g : H → H} {L : ℝ}
@@ -743,6 +800,7 @@ theorem hasLipschitzGrad_of_mem_subdifferential_lipschitz {h : H → EReal} {g :
       ≤ L * ‖z - y‖ ^ 2 := hdl
     _ ≤ (L + 1) * ‖z - y‖ * ‖z - y‖ := by nlinarith [sq_nonneg ‖z - y‖]
     _ ≤ c * ‖z - y‖ := mul_le_mul_of_nonneg_right hlt.le (norm_nonneg _)
+
 /-- Direct conjugate strong convexity from strong smoothness ($L > 0$, without completeness or
 lower semicontinuity): if $f$ is $L$-strongly smooth, then $f^\star$ is $L^{-1}$-strongly convex. -/
 theorem isStronglyConvexWith_fenchelConjugate_of_isStronglySmoothWith {L : ℝ} (hL : 0 < L)
@@ -794,30 +852,37 @@ convention conjugate to `IsEpsConvex`: epigraph-convex, and for $\varepsilon > 0
 `IsStronglySmoothWith (ε⁻¹).toReal f`. -/
 def IsEpsSmooth (ε : ℝ≥0∞) (f : H → EReal) : Prop :=
   Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} ∧ (ε = 0 ∨ IsStronglySmoothWith (ε⁻¹).toReal f)
+
 /-- Definitional unfolding of `IsEpsSmooth`. -/
 theorem isEpsSmooth_def (ε : ℝ≥0∞) (f : H → EReal) :
     IsEpsSmooth ε f =
       (Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} ∧ (ε = 0 ∨ IsStronglySmoothWith (ε⁻¹).toReal f)) := rfl
+
 /-- Characterization of `IsEpsSmooth`. -/
 @[simp, grind =] theorem isEpsSmooth_iff {ε : ℝ≥0∞} {f : H → EReal} :
     IsEpsSmooth ε f ↔
       Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} ∧ (ε = 0 ∨ IsStronglySmoothWith (ε⁻¹).toReal f) := Iff.rfl
+
 /-- Every $\varepsilon$-smooth function has convex real epigraph. -/
 theorem IsEpsSmooth.convex_epigraph {ε : ℝ≥0∞} {f : H → EReal} (hf : IsEpsSmooth ε f) :
     Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} := hf.1
+
 /-- At $\varepsilon = 0$, `IsEpsSmooth 0 f` is convexity of the real epigraph of $f$. -/
 theorem isEpsSmooth_zero_iff {f : H → EReal} :
     IsEpsSmooth 0 f ↔ Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} := by simp [isEpsSmooth_iff]
+
 /-- For $c > 0$, `IsEpsSmooth (ENNReal.ofReal c) f` means epigraph-convex and $c^{-1}$-smooth. -/
 theorem isEpsSmooth_ofReal_iff {c : ℝ} (hc : 0 < c) {f : H → EReal} :
     IsEpsSmooth (ENNReal.ofReal c) f ↔
       Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} ∧ IsStronglySmoothWith c⁻¹ f := by
   simp [isEpsSmooth_iff, (ENNReal.ofReal_pos.mpr hc).ne', ENNReal.toReal_inv,
     ENNReal.toReal_ofReal hc.le]
+
 /-- At $\varepsilon = \infty$, `IsEpsSmooth ⊤ f` means epigraph-convex and $0$-strongly smooth. -/
 theorem isEpsSmooth_top_iff {f : H → EReal} :
     IsEpsSmooth ⊤ f ↔ Convex ℝ {p : H × ℝ | f p.1 ≤ p.2} ∧ IsStronglySmoothWith 0 f := by
   simp [isEpsSmooth_iff]
+
 /-- Antitonicity of `IsEpsSmooth` in $\varepsilon \in [0, \infty]$. -/
 theorem IsEpsSmooth.mono {ε₁ ε₂ : ℝ≥0∞} {f : H → EReal}
     (h : ε₁ ≤ ε₂) (hf : IsEpsSmooth ε₂ f) : IsEpsSmooth ε₁ f := by
@@ -993,11 +1058,13 @@ theorem isStronglyConvexWith_iff_isSetStronglyMonotone_subdifferential {ε : ℝ
           MonotoneOperator.isSetMonotone_subdifferential f,
       fun _ ↦ isStronglyConvexWith_zero_iff.mpr hconv⟩
   · exact (tfae_isStronglyConvexWith_pos hprop hconv hlsc hpos).out 1 2
+
 /-- For $\varepsilon > 0$, `IsStronglyConvexWith ε f ↔ IsStronglySmoothWith ε⁻¹ f*`. -/
 theorem isStronglyConvexWith_iff_isStronglySmoothWith_fenchelConjugate {ε : ℝ} (hε : 0 < ε) :
     IsStronglyConvexWith ε f ↔
       IsStronglySmoothWith ε⁻¹ (TauCeti.fenchelConjugate (innerₗ H) f) :=
   (tfae_isStronglyConvexWith_pos hprop hconv hlsc hε).out 1 3
+
 /-- For $\varepsilon > 0$, `IsStronglyConvexWith ε f` iff $f^\star$ is everywhere finite with
 $\varepsilon^{-1}$-Lipschitz Fréchet gradient. -/
 theorem isStronglyConvexWith_iff_hasLipschitzGrad_fenchelConjugate {ε : ℝ} (hε : 0 < ε) :
@@ -1006,6 +1073,7 @@ theorem isStronglyConvexWith_iff_hasLipschitzGrad_fenchelConjugate {ε : ℝ} (h
         ∃ g : H → H, TauCeti.HasLipschitzGrad ε⁻¹
           (fun y ↦ (TauCeti.fenchelConjugate (innerₗ H) f y).toReal) g :=
   (tfae_isStronglyConvexWith_pos hprop hconv hlsc hε).out 1 4
+
 /-- For $\varepsilon > 0$, `IsStronglyConvexWith ε f` iff $\partial(f^\star)$ is single-valued and
 $\varepsilon$-cocoercive. -/
 theorem isStronglyConvexWith_iff_exists_isCocoercive_subdifferential_fenchelConjugate
@@ -1015,6 +1083,7 @@ theorem isStronglyConvexWith_iff_exists_isCocoercive_subdifferential_fenchelConj
         (∀ y : H, TauCeti.subdifferential (innerₗ H)
           (TauCeti.fenchelConjugate (innerₗ H) f) y = {g y}) ∧ IsCocoercive ε g :=
   (tfae_isStronglyConvexWith_pos hprop hconv hlsc hε).out 1 5
+
 /-- Explicit gradient characterization of the conjugate of an $\varepsilon$-strongly convex
 proper lsc function ($\varepsilon > 0$). -/
 theorem isStronglyConvexWith_fenchelConjugate_gradient_spec {ε : ℝ} (hε : 0 < ε)
@@ -1110,6 +1179,7 @@ theorem tfae_isEpsConvex_top :
     rw [hsing u, Set.mem_singleton_iff] at hx; rw [hsing v, Set.mem_singleton_iff] at hy
     exact hx.trans hy.symm
   tfae_finish
+
 /-- Characterization of $0$-strong smoothness: $f$ is $0$-strongly smooth iff continuously affine.
 -/
 theorem isStronglySmoothWith_zero_iff_affine :
@@ -1156,14 +1226,17 @@ theorem tfae_isEpsConvex (ε : ℝ≥0∞) :
     tfae_have 1 ↔ 2 := h1.trans ((ht.out 1 2).trans h2.symm)
     tfae_have 1 ↔ 3 := h1.trans ((ht.out 1 3).trans h3.symm)
     tfae_have 2 ↔ 4 := Iff.rfl; tfae_finish
+
 /-- For any $\varepsilon \in [0, \infty]$, `IsEpsConvex ε f ↔ IsSetEpsMonotone ε (∂f)`. -/
 theorem isEpsConvex_iff_isSetEpsMonotone_subdifferential (ε : ℝ≥0∞) :
     IsEpsConvex ε f ↔ IsSetEpsMonotone ε (TauCeti.subdifferential (innerₗ H) f) :=
   (tfae_isEpsConvex hprop hconv hlsc ε).out 1 2
+
 /-- For any $\varepsilon \in [0, \infty]$, `IsEpsConvex ε f ↔ IsEpsSmooth ε (f*)`. -/
 theorem isEpsConvex_iff_isEpsSmooth_fenchelConjugate (ε : ℝ≥0∞) :
     IsEpsConvex ε f ↔ IsEpsSmooth ε (TauCeti.fenchelConjugate (innerₗ H) f) :=
   (tfae_isEpsConvex hprop hconv hlsc ε).out 1 3
+
 /-- Symmetric dual: for any $\varepsilon \in [0, \infty]$, `IsEpsSmooth ε f ↔ IsEpsConvex ε (f*)`.
 -/
 theorem isEpsSmooth_iff_isEpsConvex_fenchelConjugate (ε : ℝ≥0∞) :
@@ -1172,6 +1245,7 @@ theorem isEpsSmooth_iff_isEpsConvex_fenchelConjugate (ε : ℝ≥0∞) :
   have hbi := TauCeti.fenchelConjugate_innerₗ_fenchelConjugate_innerₗ hconv hlsc hprop.ne_bot
   have h := isEpsConvex_iff_isEpsSmooth_fenchelConjugate hreg.1 hreg.2.1 hreg.2.2 ε
   rw [hbi] at h; exact h.symm
+
 /-- Unified smoothness–conjugate duality for all $L \ge 0$ (including $L = 0$ affine functions). -/
 theorem tfae_isStronglySmoothWith_nonneg {L : ℝ} (hL : 0 ≤ L) :
     List.TFAE [
@@ -1239,6 +1313,7 @@ theorem scalarResolventAverage_witness_strict_bounds :
     rw [Fin.sum_univ_two]; simp [one_div, ENNReal.inv_mul_cancel]
   rw [hval, hharm, harith]; refine ⟨ENNReal.div_pos one_ne_zero (by norm_num), ?_⟩
   rw [← ENNReal.toReal_lt_toReal h12 ENNReal.one_ne_top, ENNReal.toReal_div]; norm_num
+
 /-- Concrete boundary witness: $r_1((0, \infty), (1/2, 1/2)) = 1$. -/
 theorem scalarResolventAverage_witness_zero_top :
     scalarResolventAverage Finset.univ ![(0 : ℝ≥0∞), ⊤] ![1 / 2, 1 / 2] 1 = 1 := by
@@ -1254,6 +1329,7 @@ theorem isStronglyConvexWith_half_mul_norm_sq (c : ℝ) :
     IsStronglyConvexWith c (fun x : H ↦ (((c / 2) * ‖x‖ ^ 2 : ℝ) : EReal)) := by
   rw [isStronglyConvexWith_coe_iff, strongConvexOn_iff_convex]
   simpa using convexOn_const (0 : ℝ) (convex_univ (𝕜 := ℝ) (E := H))
+
 /-- On a nontrivial inner product space, $x \mapsto \frac{c}{2} \|x\|^2$ is NOT $c'$-strongly
 convex whenever $c < c'$. -/
 theorem not_isStronglyConvexWith_half_mul_norm_sq_of_lt [Nontrivial H] {c c' : ℝ} (h : c < c') :
@@ -1266,6 +1342,7 @@ theorem not_isStronglyConvexWith_half_mul_norm_sq_of_lt [Nontrivial H] {c c' : �
     show v - (-v) = (2 : ℝ) • v by module, norm_smul, Real.norm_ofNat, norm_neg] at hle
   simp only [smul_eq_mul] at hle
   have hvpos : 0 < ‖v‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hv); nlinarith
+
 /-- Positive and negative witnesses for `IsStronglyConvexWith ε`. -/
 theorem exists_nontrivial_isStronglyConvexWith_and_not [Nontrivial H] {ε : ℝ} :
     (∃ f : H → EReal, IsProperPotential f ∧ IsStronglyConvexWith ε f) ∧
@@ -1275,6 +1352,7 @@ theorem exists_nontrivial_isStronglyConvexWith_and_not [Nontrivial H] {ε : ℝ}
     ⟨fun x ↦ ((((ε - 1) / 2) * ‖x‖ ^ 2 : ℝ) : EReal),
       ⟨fun _ ↦ EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩,
       not_isStronglyConvexWith_half_mul_norm_sq_of_lt (by linarith)⟩⟩
+
 /-- Positive and negative witnesses for `IsEpsConvex ε` across all $\varepsilon \in [0, \infty]$.
 -/
 theorem exists_nontrivial_isEpsConvex_and_not [Nontrivial H] (ε : ℝ≥0∞) :
@@ -1295,6 +1373,7 @@ theorem exists_nontrivial_isEpsConvex_and_not [Nontrivial H] (ε : ℝ≥0∞) :
       ⟨fun _ ↦ EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩, ?_⟩
     simp only [isEpsConvex_iff, htop, ↓reduceIte]
     exact not_isStronglyConvexWith_half_mul_norm_sq_of_lt (by linarith)
+
 /-- Positive and negative witnesses for `IsSetEpsMonotone ε` across all
 $\varepsilon \in [0, \infty]$. -/
 theorem exists_nontrivial_isSetEpsMonotone_and_not [Nontrivial H] (ε : ℝ≥0∞) :
@@ -1316,6 +1395,7 @@ theorem exists_nontrivial_isSetEpsMonotone_and_not [Nontrivial H] (ε : ℝ≥0�
     simp only [sub_zero, inner_neg_right, real_inner_self_eq_norm_sq] at hle
     have hvpos : 0 < ‖v‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hv)
     nlinarith [ENNReal.toReal_nonneg (a := ε)]
+
 /-- The scaled half-squared norm $x \mapsto \frac{L}{2} \|x\|^2$ is $L$-strongly smooth. -/
 theorem isStronglySmoothWith_half_mul_norm_sq (L : ℝ) :
     IsStronglySmoothWith L (fun x : H ↦ (((L / 2) * ‖x‖ ^ 2 : ℝ) : EReal)) := by
@@ -1323,6 +1403,7 @@ theorem isStronglySmoothWith_half_mul_norm_sq (L : ℝ) :
   have hfun : (fun x : H ↦ L / 2 * ‖x‖ ^ 2 - ((((L / 2) * ‖x‖ ^ 2 : ℝ) : EReal)).toReal) =
       fun _ ↦ 0 := funext fun x ↦ by rw [EReal.toReal_coe, sub_self]
   rw [hfun]; exact convexOn_const (0 : ℝ) convex_univ
+
 /-- On a nontrivial inner product space, $x \mapsto \frac{L}{2} \|x\|^2$ is NOT $L'$-strongly
 smooth whenever $L' < L$. -/
 theorem not_isStronglySmoothWith_half_mul_norm_sq_of_lt [Nontrivial H] {L' L : ℝ} (h : L' < L) :
@@ -1332,6 +1413,7 @@ theorem not_isStronglySmoothWith_half_mul_norm_sq_of_lt [Nontrivial H] {L' L : �
     convert hconv using 1; ext x; rw [EReal.toReal_coe]; ring
   exact not_isStronglyConvexWith_half_mul_norm_sq_of_lt (sub_neg.mpr h)
     (isStronglyConvexWith_coe_iff.mpr (strongConvexOn_zero.mpr h0))
+
 /-- Positive and negative witnesses for `IsStronglySmoothWith L`. -/
 theorem exists_nontrivial_isStronglySmoothWith_and_not [Nontrivial H] (L : ℝ) :
     (∃ f : H → EReal, IsProperPotential f ∧ IsStronglySmoothWith L f) ∧
@@ -1341,6 +1423,7 @@ theorem exists_nontrivial_isStronglySmoothWith_and_not [Nontrivial H] (L : ℝ) 
     ⟨fun x ↦ ((((L + 1) / 2) * ‖x‖ ^ 2 : ℝ) : EReal),
       ⟨fun _ ↦ EReal.coe_ne_bot _, 0, EReal.coe_ne_top _⟩,
       not_isStronglySmoothWith_half_mul_norm_sq_of_lt (by linarith)⟩⟩
+
 /-- Positive and negative witnesses for `IsEpsSmooth ε` across all $\varepsilon \in [0, \infty]$.
 -/
 theorem exists_nontrivial_isEpsSmooth_and_not [Nontrivial H] (ε : ℝ≥0∞) :

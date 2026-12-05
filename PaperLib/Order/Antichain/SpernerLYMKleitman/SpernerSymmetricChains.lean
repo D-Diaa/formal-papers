@@ -329,6 +329,7 @@ private lemma eq_biUnion_id_iff_card_eq {n : ℕ} {C : Finset (Finset (Fin n))}
       (hcard.trans (card_biUnion_id_eq_top hC himg).symm)⟩
 
 private def liftZero {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n + 1)) := A.map Fin.castSuccEmb
+
 private def liftLast {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n + 1)) :=
   insert (Fin.last n) (liftZero A)
 

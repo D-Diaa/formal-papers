@@ -42,12 +42,16 @@ namespace KnotTheory.ConcordanceTorusVassiliev
 /-! ### 1. Chord Diagrams, 1T & 4T Relations, and Small-Degree Dimensions -/
 /-- Unoriented chord diagrams of order `n`. -/
 abbrev ChordDiagram (n : ℕ) : Type := Combinatorics.ChordDiagram n
+
 theorem chordDiagram_def (n : ℕ) : ChordDiagram n = Combinatorics.ChordDiagram n := rfl
+
 /-- `R`-valued four-term weight systems of order `n`. -/
 abbrev FourTermWeightSystem (n : ℕ) (R : Type*) [AddCommGroup R] : Type _ :=
   Combinatorics.WeightSystem n R
+
 theorem fourTermWeightSystem_def (n : ℕ) (R : Type*) [AddCommGroup R] :
     FourTermWeightSystem n R = Combinatorics.WeightSystem n R := rfl
+
 private theorem hasIsolatedChord_perm_iterate {m : ℕ} (k : ℕ) (p : PerfectMatching (Fin m)) :
     (∃ i : Fin m, ((PerfectMatching.cyclicShift^[k]) p).val i = finRotate m i) ↔
       (∃ i : Fin m, p.val i = finRotate m i) := by
@@ -60,17 +64,21 @@ private theorem hasIsolatedChord_perm_iterate {m : ℕ} (k : ℕ) (p : PerfectMa
       fun ⟨i, hi⟩ ↦ ⟨(finRotate m).symm i, by
         rw [PerfectMatching.cyclicShift_val_apply, Equiv.symm_apply_eq,
           (finRotate m).apply_symm_apply, hi]⟩⟩
+
 /-- A chord diagram has an **isolated chord** when some representative pairs adjacent darts. -/
 @[expose] def HasIsolatedChord {n : ℕ} (d : ChordDiagram n) : Prop :=
   ∃ p : PerfectMatching (Fin (2 * n)),
     Combinatorics.ChordDiagram.mk p = d ∧ ∃ i : Fin (2 * n), p.val i = finRotate (2 * n) i
+
 theorem hasIsolatedChord_def {n : ℕ} (d : ChordDiagram n) :
     HasIsolatedChord d ↔ ∃ p : PerfectMatching (Fin (2 * n)),
       Combinatorics.ChordDiagram.mk p = d ∧ ∃ i : Fin (2 * n), p.val i = finRotate (2 * n) i :=
   Iff.rfl
+
 /-- Decidability of having an isolated chord. -/
 instance instDecidablePredHasIsolatedChord (n : ℕ) : DecidablePred (@HasIsolatedChord n) :=
   fun _ ↦ Fintype.decidableExistsFintype
+
 @[simp] theorem hasIsolatedChord_mk {n : ℕ} (p : PerfectMatching (Fin (2 * n))) :
     HasIsolatedChord (Combinatorics.ChordDiagram.mk p) ↔
       ∃ i : Fin (2 * n), p.val i = finRotate (2 * n) i := by
@@ -78,22 +86,27 @@ instance instDecidablePredHasIsolatedChord (n : ℕ) : DecidablePred (@HasIsolat
   obtain ⟨k, rfl⟩ := (PerfectMatching.cyclicEquiv_iff n q p).mp
     ((Combinatorics.ChordDiagram.mk_eq_iff).mp hq)
   exact (hasIsolatedChord_perm_iterate k q).mpr hi
+
 /-- A function satisfies the **one-term relation** (`1T`) when it vanishes on isolated chords. -/
 @[expose] def SatisfiesOneTerm {n : ℕ} {R : Type*} [AddCommGroup R]
     (w : ChordDiagram n → R) : Prop :=
   ∀ d : ChordDiagram n, HasIsolatedChord d → w d = 0
+
 @[simp] theorem satisfiesOneTerm_iff {n : ℕ} {R : Type*} [AddCommGroup R]
     (w : ChordDiagram n → R) :
     SatisfiesOneTerm w ↔ ∀ d : ChordDiagram n, HasIsolatedChord d → w d = 0 := Iff.rfl
+
 /-- An **unframed weight system** of order `n` over `R` (satisfying both `4T` and `1T`). -/
 abbrev UnframedWeightSystem (n : ℕ) (R : Type*) [AddCommGroup R] : Type _ :=
   {w : ChordDiagram n → R // Combinatorics.SatisfiesFourTerm w ∧ SatisfiesOneTerm w}
 namespace UnframedWeightSystem
 @[ext] theorem ext {n : ℕ} {R : Type*} [AddCommGroup R] {w₁ w₂ : UnframedWeightSystem n R}
     (h : ∀ d, w₁.1 d = w₂.1 d) : w₁ = w₂ := Subtype.ext (funext h)
+
 /-- Underlying four-term weight system of an unframed weight system. -/
 @[expose] def toFourTermWeightSystem {n : ℕ} {R : Type*} [AddCommGroup R]
     (w : UnframedWeightSystem n R) : FourTermWeightSystem n R := ⟨w.1, w.2.1⟩
+
 /-- Additive subgroup of unframed weight systems inside `ChordDiagram n → R`. -/
 @[expose] def addSubgroup (n : ℕ) (R : Type*) [AddCommGroup R] :
     AddSubgroup (ChordDiagram n → R) where
@@ -108,22 +121,28 @@ namespace UnframedWeightSystem
       simp only [Pi.neg_apply]
       rw [show -w c₁ - -w c₂ + -w c₃ - -w c₄ = -(w c₁ - w c₂ + w c₃ - w c₄) by abel, hw.1 h,
         neg_zero], fun d hd ↦ by simp [hw.2 d hd]⟩
+
 /-- Additive commutative group structure on `UnframedWeightSystem n R`. -/
 instance instAddCommGroup (n : ℕ) (R : Type*) [AddCommGroup R] :
     AddCommGroup (UnframedWeightSystem n R) := (addSubgroup n R).toAddCommGroup
+
 /-- `R`-submodule of unframed weight systems inside `ChordDiagram n → R`. -/
 @[expose] def submodule (n : ℕ) (R : Type*) [CommRing R] : Submodule R (ChordDiagram n → R) where
   __ := addSubgroup n R
   smul_mem' _ {_} hw := ⟨fun _ _ _ _ h ↦ by
       simp only [Pi.smul_apply, ← smul_sub, ← smul_add, hw.1 h, smul_zero],
     fun d hd ↦ by simp [hw.2 d hd]⟩
+
 /-- `R`-module structure on `UnframedWeightSystem n R`. -/
 instance instModule (n : ℕ) (R : Type*) [CommRing R] :
     Module R (UnframedWeightSystem n R) := (submodule n R).module
+
 @[simp] theorem coe_zero {n : ℕ} {R : Type*} [AddCommGroup R] :
     ((0 : UnframedWeightSystem n R) : ChordDiagram n → R) = 0 := rfl
+
 @[simp] theorem coe_add {n : ℕ} {R : Type*} [AddCommGroup R] (w₁ w₂ : UnframedWeightSystem n R) :
     ((w₁ + w₂ : UnframedWeightSystem n R) : ChordDiagram n → R) = w₁.1 + w₂.1 := rfl
+
 @[simp] theorem coe_smul {n : ℕ} {R : Type*} [CommRing R] (r : R)
     (w : UnframedWeightSystem n R) :
     ((r • w : UnframedWeightSystem n R) : ChordDiagram n → R) = r • w.1 := rfl
@@ -133,9 +152,11 @@ noncomputable def oneTermSubmodule (n : ℕ) (R : Type*) [CommRing R] :
     Submodule R (Combinatorics.VassilievModule n R) :=
   Submodule.span R {x | ∃ d : ChordDiagram n,
     HasIsolatedChord d ∧ x = Combinatorics.VassilievModule.of n R d}
+
 /-- The **unframed chord algebra** (Vassiliev module modulo `1T`) of order `n` over `R`. -/
 noncomputable abbrev UnframedChordAlgebra (n : ℕ) (R : Type*) [CommRing R] : Type _ :=
   Combinatorics.VassilievModule n R ⧸ oneTermSubmodule n R
+
 private theorem vassilievModule_span_eq_top (n : ℕ) (𝕜 : Type*) [Field 𝕜] :
     Submodule.span 𝕜 (Set.range (Combinatorics.VassilievModule.of n 𝕜)) = ⊤ := by
   rw [Submodule.eq_top_iff']; intro x; by_contra hx
@@ -156,14 +177,17 @@ namespace UnframedChordAlgebra
 /-- Canonical generator class of a chord diagram `d` in `UnframedChordAlgebra n R`. -/
 noncomputable def of (n : ℕ) (R : Type*) [CommRing R] (d : ChordDiagram n) :
     UnframedChordAlgebra n R := Submodule.Quotient.mk (Combinatorics.VassilievModule.of n R d)
+
 theorem fourTerm {n : ℕ} {R : Type*} [CommRing R] {c₁ c₂ c₃ c₄ : ChordDiagram n}
     (h : Combinatorics.IsFourTermTuple c₁ c₂ c₃ c₄) :
     of n R c₁ - of n R c₂ + of n R c₃ - of n R c₄ = 0 := by
   simp only [of, ← Submodule.Quotient.mk_sub, ← Submodule.Quotient.mk_add,
     Combinatorics.VassilievModule.fourTerm h, Submodule.Quotient.mk_zero]
+
 theorem oneTerm {n : ℕ} {R : Type*} [CommRing R] {d : ChordDiagram n}
     (h : HasIsolatedChord d) : of n R d = 0 :=
   (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span ⟨d, h, rfl⟩)
+
 theorem induction_on {n : ℕ} {𝕜 : Type*} [Field 𝕜] {P : UnframedChordAlgebra n 𝕜 → Prop}
     (x : UnframedChordAlgebra n 𝕜) (h0 : P 0) (hadd : ∀ a b, P a → P b → P (a + b))
     (hsmul : ∀ (r : 𝕜) a, P a → P (r • a)) (hgen : ∀ d : ChordDiagram n, P (of n 𝕜 d)) : P x := by
@@ -174,6 +198,7 @@ theorem induction_on {n : ℕ} {𝕜 : Type*} [Field 𝕜] {P : UnframedChordAlg
     (fun _ hz ↦ by rcases hz with ⟨d, rfl⟩; exact hgen d) (by simpa using h0)
     (fun _ _ _ _ a b ↦ by rw [Submodule.Quotient.mk_add]; exact hadd _ _ a b)
     (fun r _ _ a ↦ by rw [Submodule.Quotient.mk_smul]; exact hsmul r _ a) hy
+
 /-- **Universal property of `UnframedChordAlgebra`.** -/
 noncomputable def liftEquiv (n : ℕ) (R : Type*) [CommRing R] :
     UnframedWeightSystem n R ≃ (UnframedChordAlgebra n R →ₗ[R] R) where
@@ -205,6 +230,7 @@ noncomputable def liftEquiv (n : ℕ) (R : Type*) [CommRing R] :
     induction x using Submodule.Quotient.induction_on with | _ z =>
     change (oneTermSubmodule n R).liftQ (e _) _ (Submodule.Quotient.mk z) = _
     rw [Submodule.liftQ_apply, hw0]; exact LinearMap.congr_fun (e.apply_symm_apply ψ) z
+
 @[simp] theorem liftEquiv_of {n : ℕ} {R : Type*} [CommRing R] (w : UnframedWeightSystem n R)
     (d : ChordDiagram n) : liftEquiv n R w (of n R d) = w.1 d := by
   change (oneTermSubmodule n R).liftQ _ _ (Submodule.Quotient.mk _) = w.1 d
@@ -213,43 +239,58 @@ end UnframedChordAlgebra
 /-- Unique perfect matching on `Fin 0`. -/
 @[expose] def emptyMatching : PerfectMatching (Fin (2 * 0)) :=
   PerfectMatching.mk 1 (fun x ↦ Fin.elim0 x) (fun x ↦ Fin.elim0 x)
+
 /-- Unique order-`0` chord diagram. -/
 @[expose] def emptyChordDiagram : ChordDiagram 0 := Combinatorics.ChordDiagram.mk emptyMatching
+
 /-- Unique perfect matching on `Fin 2`. -/
 @[expose] def singleMatching : PerfectMatching (Fin (2 * 1)) :=
   PerfectMatching.mk (Equiv.swap 0 1) (by decide) (by decide)
+
 /-- Unique order-`1` chord diagram. -/
 @[expose] def singleChordDiagram : ChordDiagram 1 := Combinatorics.ChordDiagram.mk singleMatching
+
 /-- Parallel two-chord matching `(0 1)(2 3)` on `Fin 4`. -/
 @[expose] def parallelMatching2 : PerfectMatching (Fin (2 * 2)) :=
   PerfectMatching.mk (Equiv.swap 0 1 * Equiv.swap 2 3) (by decide) (by decide)
+
 /-- Crossed two-chord matching `(0 2)(1 3)` on `Fin 4`. -/
 @[expose] def crossedMatching2 : PerfectMatching (Fin (2 * 2)) :=
   PerfectMatching.mk (Equiv.swap 0 2 * Equiv.swap 1 3) (by decide) (by decide)
+
 /-- Parallel order-`2` chord diagram (has an isolated chord). -/
 @[expose] def parallelTwoChord : ChordDiagram 2 := Combinatorics.ChordDiagram.mk parallelMatching2
+
 /-- Crossed order-`2` chord diagram (no isolated chords). -/
 @[expose] def crossedTwoChord : ChordDiagram 2 := Combinatorics.ChordDiagram.mk crossedMatching2
+
 theorem not_hasIsolatedChord_empty : ¬ HasIsolatedChord emptyChordDiagram := by
   rw [emptyChordDiagram, hasIsolatedChord_mk]; rintro ⟨i, _⟩; exact Fin.elim0 i
+
 theorem hasIsolatedChord_single : HasIsolatedChord singleChordDiagram :=
   (hasIsolatedChord_mk _).mpr ⟨0, by simp [singleMatching, PerfectMatching.val_mk]⟩
+
 theorem hasIsolatedChord_parallelTwoChord : HasIsolatedChord parallelTwoChord :=
   (hasIsolatedChord_mk _).mpr ⟨0, by simp only [parallelMatching2, PerfectMatching.val_mk]; decide⟩
+
 theorem not_hasIsolatedChord_crossedTwoChord : ¬ HasIsolatedChord crossedTwoChord := by
   rw [crossedTwoChord, hasIsolatedChord_mk]; rintro ⟨i, hi⟩
   simp only [crossedMatching2, PerfectMatching.val_mk] at hi
   fin_cases i <;> exact absurd hi (by decide)
+
 theorem parallelTwoChord_ne_crossedTwoChord : parallelTwoChord ≠ crossedTwoChord :=
   fun h ↦ not_hasIsolatedChord_crossedTwoChord (h ▸ hasIsolatedChord_parallelTwoChord)
+
 theorem eq_emptyChordDiagram (d : ChordDiagram 0) : d = emptyChordDiagram := by
   induction d using Quotient.inductionOn with | _ p =>
   exact congrArg Combinatorics.ChordDiagram.mk (Subtype.ext (Equiv.ext fun i ↦ Fin.elim0 i))
+
 theorem eq_singleChordDiagram (d : ChordDiagram 1) : d = singleChordDiagram := by
   induction d using Quotient.inductionOn with | _ p =>
   refine congrArg Combinatorics.ChordDiagram.mk (Subtype.ext (Equiv.ext fun x ↦ ?_))
   have h0 : p.val 0 = 1 := (Fin.exists_fin_two.mp ⟨p.val 0, rfl⟩).resolve_left (p.apply_ne 0)
   fin_cases x <;> simp [singleMatching, PerfectMatching.val_mk, h0, p.apply_eq_of_apply_eq h0]
+
 theorem eq_parallelTwoChord_or_crossedTwoChord (d : ChordDiagram 2) :
     d = parallelTwoChord ∨ d = crossedTwoChord := by
   induction d using Quotient.inductionOn with | _ p =>
@@ -262,14 +303,18 @@ theorem eq_parallelTwoChord_or_crossedTwoChord (d : ChordDiagram 2) :
       rw [PerfectMatching.cyclicShift_val_apply, h]
       simp only [parallelMatching2, PerfectMatching.val_mk]; fin_cases x <;> decide)
     rw [← Combinatorics.ChordDiagram.mk_def, hcs, Combinatorics.ChordDiagram.mk_cyclicShift]; rfl
+
 theorem card_chordDiagram_zero : Fintype.card (ChordDiagram 0) = 1 := by
   have : Unique _ := ⟨⟨emptyChordDiagram⟩, eq_emptyChordDiagram⟩; exact Fintype.card_unique
+
 theorem card_chordDiagram_one : Fintype.card (ChordDiagram 1) = 1 := by
   have : Unique _ := ⟨⟨singleChordDiagram⟩, eq_singleChordDiagram⟩; exact Fintype.card_unique
+
 theorem card_chordDiagram_two : Fintype.card (ChordDiagram 2) = 2 := by
   have hu : (Finset.univ : Finset (ChordDiagram 2)) = {parallelTwoChord, crossedTwoChord} := by
     ext d; simp [eq_parallelTwoChord_or_crossedTwoChord d]
   rw [← Finset.card_univ, hu, Finset.card_pair parallelTwoChord_ne_crossedTwoChord]
+
 /-- Every function `ChordDiagram 2 → R` automatically satisfies `4T`. -/
 theorem satisfiesFourTerm_two {R : Type*} [AddCommGroup R] (w : ChordDiagram 2 → R) :
     Combinatorics.SatisfiesFourTerm w := by
@@ -296,6 +341,7 @@ theorem satisfiesFourTerm_two {R : Type*} [AddCommGroup R] (w : ChordDiagram 2 �
   change w (cfg0.chordDiagram 0) - w (cfg0.chordDiagram 1) +
     w (cfg0.chordDiagram 2) - w (cfg0.chordDiagram 3) = 0
   rw [hiso 0 (Or.inl rfl), h12, hiso 3 (Or.inr rfl)]; abel
+
 /-- The canonical **Conway `c_2` unframed weight system** of order `2` over a ring `R`. -/
 def conwayC2WeightSystem (R : Type*) [Ring R] : UnframedWeightSystem 2 R :=
   ⟨fun d ↦ if d = crossedTwoChord then 1 else 0,
@@ -303,17 +349,21 @@ def conwayC2WeightSystem (R : Type*) [Ring R] : UnframedWeightSystem 2 R :=
       rcases eq_parallelTwoChord_or_crossedTwoChord d with rfl | rfl
       · simp [parallelTwoChord_ne_crossedTwoChord]
       · exact absurd hd not_hasIsolatedChord_crossedTwoChord⟩⟩
+
 @[simp] theorem conwayC2WeightSystem_crossedTwoChord (R : Type*) [Ring R] :
     (conwayC2WeightSystem R).1 crossedTwoChord = 1 := ite_eq_left_iff.mpr fun h ↦ absurd rfl h
+
 @[simp] theorem conwayC2WeightSystem_parallelTwoChord (R : Type*) [Ring R] :
     (conwayC2WeightSystem R).1 parallelTwoChord = 0 :=
   ite_eq_right_iff.mpr fun h ↦ absurd h parallelTwoChord_ne_crossedTwoChord
+
 /-- **Uniqueness of the Conway `c_2` weight system.** -/
 theorem unframedWeightSystem_two_eq_smul (R : Type*) [CommRing R]
     (w : UnframedWeightSystem 2 R) : w = (w.1 crossedTwoChord) • conwayC2WeightSystem R := by
   ext d; rcases eq_parallelTwoChord_or_crossedTwoChord d with rfl | rfl
   · simp [w.2.2 parallelTwoChord hasIsolatedChord_parallelTwoChord]
   · simp
+
 private theorem finrank_unframedChordAlgebra_eq_one {n : ℕ} (𝕜 : Type*) [Field 𝕜]
     (d₀ : ChordDiagram n) (w : UnframedWeightSystem n 𝕜) (hw : w.1 d₀ = 1)
     (hgen : ∀ d : ChordDiagram n,
@@ -331,6 +381,7 @@ private theorem finrank_unframedChordAlgebra_eq_one {n : ℕ} (𝕜 : Type*) [Fi
         rw [map_smul, UnframedChordAlgebra.liftEquiv_of, hw, smul_eq_mul, mul_one]
       map_add' := map_add _, map_smul' := map_smul _ }
   rw [e.finrank_eq, Module.finrank_self]
+
 theorem finrank_unframedChordAlgebra_zero (𝕜 : Type*) [Field 𝕜] :
     Module.finrank 𝕜 (UnframedChordAlgebra 0 𝕜) = 1 :=
   finrank_unframedChordAlgebra_eq_one 𝕜 emptyChordDiagram
@@ -338,6 +389,7 @@ theorem finrank_unframedChordAlgebra_zero (𝕜 : Type*) [Field 𝕜] :
      ⟨fun _ _ _ _ h ↦ by rw [Combinatorics.isFourTermTuple_def] at h; obtain ⟨_, _, _⟩ := h; omega,
       fun d hd ↦ absurd (eq_emptyChordDiagram d ▸ hd) not_hasIsolatedChord_empty⟩⟩
     rfl (fun d ↦ by rw [eq_emptyChordDiagram d, one_smul])
+
 theorem finrank_unframedChordAlgebra_one (𝕜 : Type*) [Field 𝕜] :
     Module.finrank 𝕜 (UnframedChordAlgebra 1 𝕜) = 0 := by
   have : Subsingleton (UnframedChordAlgebra 1 𝕜) := ⟨fun x y ↦ by
@@ -346,6 +398,7 @@ theorem finrank_unframedChordAlgebra_one (𝕜 : Type*) [Field 𝕜] :
     | h0 => rfl | hadd _ _ a b => rw [a, b, add_zero] | hsmul _ _ a => rw [a, smul_zero]
     | hgen d => rw [eq_singleChordDiagram d, UnframedChordAlgebra.oneTerm hasIsolatedChord_single]⟩
   exact Module.finrank_zero_of_subsingleton
+
 theorem finrank_unframedChordAlgebra_two (𝕜 : Type*) [Field 𝕜] :
     Module.finrank 𝕜 (UnframedChordAlgebra 2 𝕜) = 1 :=
   finrank_unframedChordAlgebra_eq_one 𝕜 crossedTwoChord (conwayC2WeightSystem 𝕜)
@@ -874,6 +927,7 @@ bilinear form `B` on a Lie algebra `𝔤` over a field `𝕜`. -/
 @[expose] def IsMetricLieForm {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤] [LieAlgebra 𝕜 𝔤]
     (B : LinearMap.BilinForm 𝕜 𝔤) : Prop :=
   B.IsSymm ∧ B.Nondegenerate ∧ ∀ x y z : 𝔤, B ⁅x, y⁆ z + B y ⁅x, z⁆ = 0
+
 @[simp] theorem isMetricLieForm_iff {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤] [LieAlgebra 𝕜 𝔤]
     (B : LinearMap.BilinForm 𝕜 𝔤) :
     IsMetricLieForm B ↔ B.IsSymm ∧ B.Nondegenerate ∧ ∀ x y z : 𝔤, B ⁅x, y⁆ z + B y ⁅x, z⁆ = 0 :=
@@ -902,6 +956,7 @@ private theorem casimir_symm (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 
           LinearMap.BilinForm.apply_dualBasis_left]; simp [eq_comm])
   exact (f.sum_apply_dualBasis_eq hB.2.1 b (B.dualBasis hB.2.1 b)).trans
     (Finset.sum_congr rfl fun i _ ↦ by rw [hdd i])
+
 private theorem casimir_ad_invariant (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤)
     (f : 𝔤 →ₗ[𝕜] 𝔤 →ₗ[𝕜] W) (x : 𝔤) :
     ∑ i, (f ⁅x, b i⁆ (B.dualBasis hB.2.1 b i) + f (b i) ⁅x, B.dualBasis hB.2.1 b i⁆) = 0 := by
@@ -913,6 +968,7 @@ private theorem casimir_ad_invariant (hB : IsMetricLieForm B) (b : Module.Basis 
   change ∑ i, f ⁅x, b i⁆ (B.dualBasis hB.2.1 b i) =
     ∑ i, f (b i) (-⁅x, B.dualBasis hB.2.1 b i⁆) at h
   simp only [map_neg] at h; rw [Finset.sum_add_distrib, h, Finset.sum_neg_distrib, neg_add_cancel]
+
 private noncomputable def traceSandwichBilin (V : Type*) [AddCommGroup V] [Module 𝕜 V]
     [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] (A B C : Module.End 𝕜 V) : 𝔤 →ₗ[𝕜] 𝔤 →ₗ[𝕜] 𝕜 :=
   let ρ := LieModule.toEnd 𝕜 𝔤 V
@@ -921,17 +977,20 @@ private noncomputable def traceSandwichBilin (V : Type*) [AddCommGroup V] [Modul
     (fun _ _ _ ↦ by simp [Algebra.mul_smul_comm, Algebra.smul_mul_assoc])
     (fun _ _ _ ↦ by simp [mul_add, add_mul])
     (fun _ _ _ ↦ by simp [Algebra.mul_smul_comm, Algebra.smul_mul_assoc])
+
 private noncomputable def chordEval (V : Type*) {α : Type*} [AddCommGroup V] [Module 𝕜 V]
     [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤)
     (pm : PerfectMatching α) (o : α → Bool) (ho : ∀ a, o (pm.val a) = !(o a))
     (c : {a : α // o a = true} → ι) (a : α) : Module.End 𝕜 V :=
   LieModule.toEnd 𝕜 𝔤 V (if h : o a = true then b (c ⟨a, h⟩)
     else B.dualBasis hB.2.1 b (c ⟨pm.val a, by rw [ho]; cases hh : o a <;> simp_all⟩))
+
 private noncomputable def lieWeightOriented (V : Type*) {α : Type*} [Fintype α] [DecidableEq α]
     [AddCommGroup V] [Module 𝕜 V] [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] (hB : IsMetricLieForm B)
     (b : Module.Basis ι 𝕜 𝔤) (pm : PerfectMatching α) (l : List α) (o : α → Bool)
     (ho : ∀ a, o (pm.val a) = !(o a)) : 𝕜 :=
   ∑ c : {a : α // o a = true} → ι, LinearMap.trace 𝕜 V ((l.map (chordEval V hB b pm o ho c)).prod)
+
 private theorem list_nodup_split_two {α : Type*} {l : List α} (hnd : l.Nodup) {u v : α}
     (hu : u ∈ l) (hv : v ∈ l) (huv : u ≠ v) :
     (∃ l₁ l₂ l₃, l = l₁ ++ u :: l₂ ++ v :: l₃ ∧
@@ -955,6 +1014,7 @@ private theorem list_nodup_split_two {α : Type*} {l : List α} (hnd : l.Nodup) 
   · obtain ⟨r₁, r₂, rfl⟩ := List.mem_iff_append.mp hvr
     obtain ⟨hu1, hu2, hu3, hv1, hv2, hv3⟩ := h1 hnd
     exact Or.inl ⟨a, r₁, r₂, by simp [List.append_assoc], hu1, hu2, hu3, hv1, hv2, hv3⟩
+
 private theorem trace_prod_split {V α : Type*} [AddCommGroup V] [Module 𝕜 V]
     [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] {l₁ l₂ l₃ : List α} {u v : α}
     {g f : α → Module.End 𝕜 V} {xu xv : 𝔤}
@@ -965,6 +1025,7 @@ private theorem trace_prod_split {V α : Type*} [AddCommGroup V] [Module 𝕜 V]
   simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons,
     List.map_congr_left h1, List.map_congr_left h2, List.map_congr_left h3, hu, hv,
     traceSandwichBilin, LinearMap.mk₂_apply, mul_assoc]
+
 private theorem lieWeightOriented_flip (V : Type*) {α : Type*} [Fintype α] [DecidableEq α]
     [AddCommGroup V] [Module 𝕜 V] [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V]
     (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤) (pm : PerfectMatching α) (l : List α)
@@ -1043,6 +1104,7 @@ private theorem lieWeightOriented_flip (V : Type*) {α : Type*} [Fintype α] [De
       (hm_eq hx3 hm3 i).1 (h1m i) (h1x i)).trans ((casimir_symm hB b _).symm.trans
         (Finset.sum_congr rfl fun i _ ↦ (trace_prod_split (hm_eq hx1 hm1 i).2 (hm_eq hx2 hm2 i).2
           (hm_eq hx3 hm3 i).2 (h2m i) (h2x i)).symm))
+
 private theorem lieWeightOriented_orient_indep (V : Type*) {α : Type*} [Fintype α] [DecidableEq α]
     [AddCommGroup V] [Module 𝕜 V] [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V]
     (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤) (pm : PerfectMatching α) (l : List α)
@@ -1089,6 +1151,7 @@ private theorem lieWeightOriented_orient_indep (V : Type*) {α : Type*} [Fintype
             cases ho2 : o₂ x <;> [exact hc' ho2.symm; exact hxne (hx.trans ho2.symm)]⟩
       exact (lieWeightOriented_flip V hB b pm l hnd hcov o₁ h1 x hx).trans
         (ih o₁' _ (Nat.le_of_lt_succ (lt_of_lt_of_le (Finset.card_lt_card hsub) hc)))
+
 private theorem lieWeightOriented_congr (V : Type*) {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] [AddCommGroup V] [Module 𝕜 V]
     [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤)
@@ -1105,6 +1168,7 @@ private theorem lieWeightOriented_congr (V : Type*) {α β : Type*} [Fintype α]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   congr 2; rw [List.map_map]; refine List.map_congr_left fun a _ ↦ ?_
   by_cases ha : o (e a) = true <;> simp [chordEval, Function.comp_def, ha, eS]
+
 private theorem lieWeightOriented_cyclic (V : Type*) {α : Type*} [Fintype α] [DecidableEq α]
     [AddCommGroup V] [Module 𝕜 V] [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V]
     (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤) (pm : PerfectMatching α) (a : α) (t : List α)
@@ -1113,14 +1177,17 @@ private theorem lieWeightOriented_cyclic (V : Type*) {α : Type*} [Fintype α] [
   Finset.sum_congr rfl fun _ _ ↦ by
     simp only [List.map_append, List.map_cons, List.map_nil, List.prod_append, List.prod_cons,
       List.prod_nil, mul_one, LinearMap.trace_mul_comm]
+
 private def stdOrient {N : ℕ} (p : PerfectMatching (Fin N)) : Fin N → Bool :=
   fun k ↦ decide (k < p.val k)
+
 private theorem stdOrient_matching {N : ℕ} (p : PerfectMatching (Fin N)) (k : Fin N) :
     stdOrient p (p.val k) = !(stdOrient p k) := by
   dsimp only [stdOrient]; by_cases h : k < p.val k
   · rw [decide_eq_true h, decide_eq_false (by rw [p.apply_apply]; exact lt_asymm h)]; rfl
   · rw [decide_eq_false h, decide_eq_true (by
       rw [p.apply_apply]; exact lt_of_le_of_ne (not_lt.mp h) (p.apply_ne k))]; rfl
+
 private theorem lieWeightOriented_cyclicShift (V : Type*) {n : ℕ} [AddCommGroup V] [Module 𝕜 V]
     [LieRingModule 𝔤 V] [LieModule 𝕜 𝔤 V] (hB : IsMetricLieForm B) (b : Module.Basis ι 𝕜 𝔤)
     (p : PerfectMatching (Fin (2 * n))) :
@@ -1163,6 +1230,7 @@ private theorem lieWeightOriented_cyclicShift (V : Type*) {n : ℕ} [AddCommGrou
     refine h1.trans (h2.trans (h3.trans ?_))
     rw [show (L.map r).map r.symm = L by rw [List.map_map]; simp [Function.comp_def]]
     generalize PerfectMatching.congr r.symm p = q at hcs ⊢; subst hcs; rfl
+
 private def modelOrient {m : ℕ} (ρ : PerfectMatching (Fin (2 * m))) :
     Combinatorics.FourTermConfig.ModelDart m → Bool
   | none => false | some (Sum.inl ⟨0, _⟩) => true | some (Sum.inl ⟨1, _⟩) => true
@@ -1182,6 +1250,7 @@ noncomputable def lieRepWeightSystem {n : ℕ} {𝕜 𝔤 V : Type*} [Field 𝕜
     | succ k ih =>
       rw [Function.iterate_succ_apply, ← ih p.cyclicShift]
       exact lieWeightOriented_cyclicShift V hB (Module.finBasis 𝕜 𝔤) p
+
 /-- **Bar-Natan's four-term theorem** for any Lie representation `V` of `(𝔤, B)`. -/
 theorem lieRepWeightSystem_satisfies_fourTerm {n : ℕ} {𝕜 𝔤 V : Type*} [Field 𝕜] [LieRing 𝔤]
     [LieAlgebra 𝕜 𝔤] [FiniteDimensional 𝕜 𝔤] [AddCommGroup V] [Module 𝕜 V] [LieRingModule 𝔤 V]
@@ -1289,26 +1358,31 @@ theorem lieRepWeightSystem_satisfies_fourTerm {n : ℕ} {𝕜 𝔤 V : Type*} [F
     mul_one, traceSandwichBilin, LinearMap.mk₂_apply, LieHom.map_lie, Ring.lie_def, A, B', C, ρ,
     ← map_sub, ← map_add]
   congr 1; simp only [mul_sub, sub_mul, mul_assoc]; abel
+
 /-- **Bar-Natan's quadratic Lie algebra weight system** (adjoint representation `V = 𝔤`). -/
 noncomputable def quadraticLieWeightSystem {n : ℕ} {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤]
     [LieAlgebra 𝕜 𝔤] [FiniteDimensional 𝕜 𝔤] {B : LinearMap.BilinForm 𝕜 𝔤}
     (hB : IsMetricLieForm B) : ChordDiagram n → 𝕜 :=
   lieRepWeightSystem (V := 𝔤) hB
+
 theorem quadraticLieWeightSystem_def {n : ℕ} {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤]
     [LieAlgebra 𝕜 𝔤] [FiniteDimensional 𝕜 𝔤] {B : LinearMap.BilinForm 𝕜 𝔤}
     (hB : IsMetricLieForm B) :
     quadraticLieWeightSystem (n := n) hB = lieRepWeightSystem (V := 𝔤) hB := by rfl
+
 /-- **Four-term theorem for quadratic Lie algebra weight systems** (Bar-Natan). -/
 theorem quadraticLieWeightSystem_satisfies_fourTerm {n : ℕ} {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤]
     [LieAlgebra 𝕜 𝔤] [FiniteDimensional 𝕜 𝔤] {B : LinearMap.BilinForm 𝕜 𝔤}
     (hB : IsMetricLieForm B) :
     Combinatorics.SatisfiesFourTerm (quadraticLieWeightSystem (n := n) hB) :=
   lieRepWeightSystem_satisfies_fourTerm (V := 𝔤) hB
+
 /-- Bundled `FourTermWeightSystem` attached to a metric Lie algebra `(𝔤, B)`. -/
 noncomputable def quadraticLieFourTermWeightSystem {n : ℕ} {𝕜 𝔤 : Type*} [Field 𝕜] [LieRing 𝔤]
     [LieAlgebra 𝕜 𝔤] [FiniteDimensional 𝕜 𝔤] {B : LinearMap.BilinForm 𝕜 𝔤}
     (hB : IsMetricLieForm B) : FourTermWeightSystem n 𝕜 :=
   ⟨quadraticLieWeightSystem hB, quadraticLieWeightSystem_satisfies_fourTerm hB⟩
+
 /-- **Concrete non-vacuity witness (`𝔰𝔩₂`):** over any characteristic-zero field `𝕜`, the Killing
 form on `𝔰𝔩₂(𝕜)` is a metric Lie form whose quadratic weight system is nonzero on
 `crossedTwoChord`. -/

@@ -97,16 +97,19 @@ theorem treePairHomeomorph_def (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     (treePairHomeomorph D R σ : (ℕ → Bool) → (ℕ → Bool)) =
       fun x ↦ PiNat.prependWord (R.leafAddr (σ (D.leafIdx x))) (D.leafTail x) := by rfl
+
 theorem treePairHomeomorph_apply (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (x : ℕ → Bool) :
     treePairHomeomorph D R σ x =
       PiNat.prependWord (R.leafAddr (σ (D.leafIdx x))) (D.leafTail x) := by rfl
+
 /-- On sequences beginning with `D.leafAddr i`, `treePairHomeomorph D R σ` substitutes the prefix
 `R.leafAddr (σ i)` and leaves the tail `w` intact. -/
 @[simp, grind =] theorem treePairHomeomorph_prependWord (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (i : Fin D.numLeaves) (w : ℕ → Bool) :
     treePairHomeomorph D R σ (PiNat.prependWord (D.leafAddr i) w) =
       PiNat.prependWord (R.leafAddr (σ i)) w := by simp [treePairHomeomorph_apply]
+
 /-- `treePairHomeomorph D R σ` maps each domain leaf cone `PiNat.wordCylinder (D.leafAddr i)` onto
 the corresponding range leaf cone `PiNat.wordCylinder (R.leafAddr (σ i))`. -/
 theorem image_treePairHomeomorph_wordCylinder (D R : BinaryTree Unit)
@@ -115,21 +118,26 @@ theorem image_treePairHomeomorph_wordCylinder (D R : BinaryTree Unit)
       PiNat.wordCylinder (R.leafAddr (σ i)) := by
   rw [← PiNat.range_prependWord, ← PiNat.range_prependWord, ← Set.range_comp]
   exact congrArg Set.range (funext (treePairHomeomorph_prependWord D R σ i))
+
 @[simp] theorem symm_treePairHomeomorph (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     (treePairHomeomorph D R σ).symm = treePairHomeomorph R D σ.symm := by rfl
+
 @[simp] theorem inv_treePairHomeomorph (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     (treePairHomeomorph D R σ)⁻¹ = treePairHomeomorph R D σ.symm := by rfl
+
 /-- Preimage of a range leaf cone under `treePairHomeomorph D R σ`. -/
 theorem preimage_treePairHomeomorph_wordCylinder (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (j : Fin R.numLeaves) :
     treePairHomeomorph D R σ ⁻¹' PiNat.wordCylinder (R.leafAddr j) =
       PiNat.wordCylinder (D.leafAddr (σ.symm j)) := by
   rw [← Homeomorph.image_symm, symm_treePairHomeomorph, image_treePairHomeomorph_wordCylinder]
+
 @[simp] theorem treePairHomeomorph_refl (D : BinaryTree Unit) :
     treePairHomeomorph D D (Equiv.refl _) = 1 := by
   ext x; simp [treePairHomeomorph_apply, Homeomorph.one_apply]
+
 /-- Composition of two tree-pair homeomorphisms sharing a common intermediate tree `M` corresponds
 to `σ.trans τ` in `(ℕ → Bool) ≃ₜ (ℕ → Bool)`. -/
 theorem treePairHomeomorph_mul_same (D M R : BinaryTree Unit)
@@ -152,6 +160,7 @@ theorem leafAddr_eq_of_treePairHomeomorph_eq {D R₁ R₂ : BinaryTree Unit}
   apply wordCylinder_bool_inj
   rw [← image_treePairHomeomorph_wordCylinder D R₁ σ₁ i,
     ← image_treePairHomeomorph_wordCylinder D R₂ σ₂ i, h]
+
 /-- Equal-domain uniqueness of the range tree: if `treePairHomeomorph D R₁ σ₁` and
 `treePairHomeomorph D R₂ σ₂` agree on `ℕ → Bool`, then `R₁ = R₂`. -/
 theorem range_eq_of_treePairHomeomorph_eq {D R₁ R₂ : BinaryTree Unit}
@@ -163,6 +172,7 @@ theorem range_eq_of_treePairHomeomorph_eq {D R₁ R₂ : BinaryTree Unit}
       by simpa [h₁] using (leafAddr_eq_of_treePairHomeomorph_eq h (σ₁.symm j₁)).symm⟩,
     fun ⟨j₂, h₂⟩ ↦ ⟨σ₁ (σ₂.symm j₂),
       by simpa [h₂] using leafAddr_eq_of_treePairHomeomorph_eq h (σ₂.symm j₂)⟩⟩
+
 /-- Equal-domain uniqueness of both range tree and leaf bijection for `treePairHomeomorph`. -/
 theorem treePairHomeomorph_eq_iff_same_domain {D R₁ R₂ : BinaryTree Unit}
     {σ₁ : Fin D.numLeaves ≃ Fin R₁.numLeaves} {σ₂ : Fin D.numLeaves ≃ Fin R₂.numLeaves} :
@@ -171,10 +181,12 @@ theorem treePairHomeomorph_eq_iff_same_domain {D R₁ R₂ : BinaryTree Unit}
   obtain rfl := range_eq_of_treePairHomeomorph_eq h
   exact ⟨rfl, heq_of_eq (Equiv.ext fun i ↦ R₁.leafAddr_injective
     (leafAddr_eq_of_treePairHomeomorph_eq h i))⟩
+
 /-- For fixed domain and range trees `D` and `R`, `treePairHomeomorph D R` is injective. -/
 theorem treePairHomeomorph_injective_right (D R : BinaryTree Unit) :
     Function.Injective (treePairHomeomorph D R) := fun _ _ h ↦
   eq_of_heq (treePairHomeomorph_eq_iff_same_domain.mp h).2
+
 @[simp, grind =] theorem treePairHomeomorph_inj_right {D R : BinaryTree Unit}
     {σ₁ σ₂ : Fin D.numLeaves ≃ Fin R.numLeaves} :
     treePairHomeomorph D R σ₁ = treePairHomeomorph D R σ₂ ↔ σ₁ = σ₂ :=
@@ -189,11 +201,14 @@ private lemma eq_of_fin_equiv {m n : ℕ} (σ : Fin m ≃ Fin n) : m = n := by
 `(σ i : ℕ) = (i.1 + k) % n` for all `i : Fin m`. -/
 def IsCyclicEquiv {m n : ℕ} (σ : Fin m ≃ Fin n) : Prop :=
   ∃ k : ℕ, ∀ i : Fin m, (σ i : ℕ) = (i.1 + k) % n
+
 /-- Definitional expansion of `ThompsonGroupV.IsCyclicEquiv`. -/
 theorem isCyclicEquiv_def {m n : ℕ} (σ : Fin m ≃ Fin n) :
     IsCyclicEquiv σ = ∃ k : ℕ, ∀ i : Fin m, (σ i : ℕ) = (i.1 + k) % n := by rfl
+
 @[grind =] theorem isCyclicEquiv_iff {m n : ℕ} {σ : Fin m ≃ Fin n} :
     IsCyclicEquiv σ ↔ ∃ k : ℕ, ∀ i : Fin m, (σ i : ℕ) = (i.1 + k) % n := by rfl
+
 @[simp] theorem isCyclicEquiv_refl (n : ℕ) : IsCyclicEquiv (Equiv.refl (Fin n)) :=
   ⟨0, fun i ↦ by simp [Nat.mod_eq_of_lt i.2]⟩
 
@@ -228,25 +243,33 @@ theorem IsCyclicEquiv.trans {l m n : ℕ} {σ : Fin l ≃ Fin m} {τ : Fin m ≃
 /-- A bijection `σ : Fin m ≃ Fin n` is the order-preserving identity bijection if
 `(σ i : ℕ) = i.1` for every `i : Fin m`. -/
 def IsOrderEquiv {m n : ℕ} (σ : Fin m ≃ Fin n) : Prop := ∀ i : Fin m, (σ i : ℕ) = i.1
+
 /-- Definitional expansion of `ThompsonGroupV.IsOrderEquiv`. -/
 theorem isOrderEquiv_def {m n : ℕ} (σ : Fin m ≃ Fin n) :
     IsOrderEquiv σ = ∀ i : Fin m, (σ i : ℕ) = i.1 := by rfl
+
 @[grind =] theorem isOrderEquiv_iff {m n : ℕ} {σ : Fin m ≃ Fin n} :
     IsOrderEquiv σ ↔ ∀ i : Fin m, (σ i : ℕ) = i.1 := by rfl
+
 @[simp] theorem isOrderEquiv_refl (n : ℕ) : IsOrderEquiv (Equiv.refl (Fin n)) := fun _ ↦ rfl
+
 /-- The inverse of an order-preserving leaf bijection is order-preserving. -/
 theorem IsOrderEquiv.symm {m n : ℕ} {σ : Fin m ≃ Fin n} (h : IsOrderEquiv σ) :
     IsOrderEquiv σ.symm := fun j ↦ by simpa using (h (σ.symm j)).symm
+
 @[simp] theorem isOrderEquiv_symm_iff {m n : ℕ} {σ : Fin m ≃ Fin n} :
     IsOrderEquiv σ.symm ↔ IsOrderEquiv σ := ⟨fun h ↦ h.symm, IsOrderEquiv.symm⟩
+
 /-- Composition of two order-preserving leaf bijections is order-preserving. -/
 theorem IsOrderEquiv.trans {l m n : ℕ} {σ : Fin l ≃ Fin m} {τ : Fin m ≃ Fin n}
     (hσ : IsOrderEquiv σ) (hτ : IsOrderEquiv τ) : IsOrderEquiv (σ.trans τ) :=
   fun i ↦ (hτ (σ i)).trans (hσ i)
+
 /-- Every order-preserving leaf bijection is a cyclic shift (with shift `0`). -/
 theorem IsOrderEquiv.isCyclicEquiv {m n : ℕ} {σ : Fin m ≃ Fin n} (h : IsOrderEquiv σ) :
     IsCyclicEquiv σ := by
   obtain rfl := eq_of_fin_equiv σ; exact ⟨0, fun i ↦ by simp [h i, Nat.mod_eq_of_lt i.2]⟩
+
 /-- On `Fin n ≃ Fin n`, `IsOrderEquiv σ` holds iff `σ = Equiv.refl (Fin n)`. -/
 theorem isOrderEquiv_iff_eq_refl {n : ℕ} {σ : Fin n ≃ Fin n} :
     IsOrderEquiv σ ↔ σ = Equiv.refl (Fin n) :=
@@ -687,11 +710,13 @@ adjacency break count `cyclicBreakCountEquiv`. -/
     obtain ⟨k, rfl⟩ := exists_splitPhi_of_ne hp_ne
     refine ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ k, fun heq ↦ hp ?_⟩, rfl⟩
     rw [finSucc_splitPhi, splitLeafEquiv_splitEta, splitLeafEquiv_splitPhi, finSucc_splitPhi, heq]
+
 @[simp] theorem isCyclicEquiv_splitLeafEquiv_iff (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (i : Fin D.numLeaves) :
     IsCyclicEquiv (splitLeafEquiv D R σ i) ↔ IsCyclicEquiv σ := by
   rw [← cyclicBreakCountEquiv_eq_zero_iff (D.splitLeaf i).numLeaves_pos,
     ← cyclicBreakCountEquiv_eq_zero_iff D.numLeaves_pos, cyclicBreakCountEquiv_splitLeafEquiv]
+
 /-- Simultaneous caret splitting preserves and reflects `IsOrderEquiv`. -/
 @[simp] theorem isOrderEquiv_splitLeafEquiv_iff (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (i : Fin D.numLeaves) :
@@ -797,6 +822,7 @@ theorem cyclicBreakCountEquiv_eq_of_treePairHomeomorph_eq {D₁ R₁ D₂ R₂ :
     (h : treePairHomeomorph D₁ R₁ σ₁ = treePairHomeomorph D₂ R₂ σ₂) :
     cyclicBreakCountEquiv σ₁ = cyclicBreakCountEquiv σ₂ := by
   obtain ⟨_, _, h₁, h₂, _, _⟩ := exists_common_domain_eq h; exact h₁.symm.trans h₂
+
 /-- **Common-refinement confluence for cyclic shifts**: any two tree-pair triples defining the same
 Cantor-space homeomorphism agree on `IsCyclicEquiv`. -/
 theorem isCyclicEquiv_iff_of_treePairHomeomorph_eq {D₁ R₁ D₂ R₂ : BinaryTree Unit}
@@ -806,6 +832,7 @@ theorem isCyclicEquiv_iff_of_treePairHomeomorph_eq {D₁ R₁ D₂ R₂ : Binary
   rw [← cyclicBreakCountEquiv_eq_zero_iff D₁.numLeaves_pos,
     ← cyclicBreakCountEquiv_eq_zero_iff D₂.numLeaves_pos,
     cyclicBreakCountEquiv_eq_of_treePairHomeomorph_eq h]
+
 /-- **Common-refinement confluence for order equivalences**: any two tree-pair triples defining the
 same Cantor-space homeomorphism agree on `IsOrderEquiv`. -/
 theorem isOrderEquiv_iff_of_treePairHomeomorph_eq {D₁ R₁ D₂ R₂ : BinaryTree Unit}
@@ -912,40 +939,50 @@ bijection `σ : Fin D.numLeaves ≃ Fin R.numLeaves`. -/
 def mkTreePair (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) : ThompsonGroupV :=
   ⟨treePairHomeomorph D R σ, D, R, σ, rfl⟩
+
 @[simp, grind =] theorem coe_mkTreePair (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     (mkTreePair D R σ : (ℕ → Bool) ≃ₜ (ℕ → Bool)) = treePairHomeomorph D R σ := by rfl
+
 /-- Action of `g : ThompsonGroupV` on `x : ℕ → Bool` agrees with evaluating the underlying
 homeomorphism `(g : (ℕ → Bool) ≃ₜ (ℕ → Bool))`. -/
 theorem smul_def (g : ThompsonGroupV) (x : ℕ → Bool) :
     g • x = (g : (ℕ → Bool) ≃ₜ (ℕ → Bool)) x := by rfl
+
 @[simp, grind =] theorem mkTreePair_smul_prependWord (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (i : Fin D.numLeaves) (w : ℕ → Bool) :
     mkTreePair D R σ • PiNat.prependWord (D.leafAddr i) w =
       PiNat.prependWord (R.leafAddr (σ i)) w := treePairHomeomorph_prependWord D R σ i w
+
 @[simp] theorem mkTreePair_refl (D : BinaryTree Unit) :
     mkTreePair D D (Equiv.refl _) = 1 := Subtype.ext (treePairHomeomorph_refl D)
+
 @[simp] theorem mkTreePair_inv (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     (mkTreePair D R σ)⁻¹ = mkTreePair R D σ.symm := Subtype.ext (inv_treePairHomeomorph D R σ)
+
 /-- Multiplication of two elements of `ThompsonGroupV` sharing a common intermediate tree `M`. -/
 theorem mkTreePair_mul_same (D M R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin M.numLeaves) (τ : Fin M.numLeaves ≃ Fin R.numLeaves) :
     mkTreePair M R τ * mkTreePair D M σ = mkTreePair D R (σ.trans τ) :=
   Subtype.ext (treePairHomeomorph_mul_same D M R σ τ)
+
 @[simp] theorem mkTreePair_splitLeaf (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) (i : Fin D.numLeaves) :
     mkTreePair (D.splitLeaf i) (R.splitLeaf (σ i)) (splitLeafEquiv D R σ i) = mkTreePair D R σ :=
   Subtype.ext (treePairHomeomorph_splitLeaf D R σ i)
+
 /-- Every element of `ThompsonGroupV` is represented by some tree-pair triple `(D, R, σ)`. -/
 theorem exists_mkTreePair (g : ThompsonGroupV) :
     ∃ (D R : BinaryTree Unit) (σ : Fin D.numLeaves ≃ Fin R.numLeaves), mkTreePair D R σ = g := by
   obtain ⟨D, R, σ, h⟩ := g.2; exact ⟨D, R, σ, Subtype.ext h⟩
+
 /-- Equal-domain uniqueness of `mkTreePair`. -/
 theorem mkTreePair_eq_iff_same_domain {D R₁ R₂ : BinaryTree Unit}
     {σ₁ : Fin D.numLeaves ≃ Fin R₁.numLeaves} {σ₂ : Fin D.numLeaves ≃ Fin R₂.numLeaves} :
     mkTreePair D R₁ σ₁ = mkTreePair D R₂ σ₂ ↔ R₁ = R₂ ∧ HEq σ₁ σ₂ := by
   rw [Subtype.ext_iff, coe_mkTreePair, coe_mkTreePair, treePairHomeomorph_eq_iff_same_domain]
+
 @[simp, grind =] theorem mkTreePair_inj_right {D R : BinaryTree Unit}
     {σ₁ σ₂ : Fin D.numLeaves ≃ Fin R.numLeaves} :
     mkTreePair D R σ₁ = mkTreePair D R σ₂ ↔ σ₁ = σ₂ := by
@@ -955,25 +992,31 @@ theorem mkTreePair_eq_iff_same_domain {D R₁ R₂ : BinaryTree Unit}
 chosen representing tree-pair triple. -/
 noncomputable def cyclicBreakCount (g : ThompsonGroupV) : ℕ :=
   cyclicBreakCountEquiv (exists_mkTreePair g).choose_spec.choose_spec.choose
+
 @[simp, grind =] theorem cyclicBreakCount_mkTreePair (D R : BinaryTree Unit)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     cyclicBreakCount (mkTreePair D R σ) = cyclicBreakCountEquiv σ :=
   cyclicBreakCountEquiv_eq_of_treePairHomeomorph_eq <| congrArg Subtype.val
     (exists_mkTreePair (mkTreePair D R σ)).choose_spec.choose_spec.choose_spec
+
 /-- Characterizing equation for `ThompsonGroupV.cyclicBreakCount`. -/
 theorem cyclicBreakCount_def (g : ThompsonGroupV) :
     cyclicBreakCount g =
       cyclicBreakCountEquiv (exists_mkTreePair g).choose_spec.choose_spec.choose := by rfl
+
 @[simp] theorem cyclicBreakCount_one : cyclicBreakCount 1 = 0 := by
   rw [← mkTreePair_refl .nil, cyclicBreakCount_mkTreePair, cyclicBreakCountEquiv_refl]
+
 @[simp] theorem cyclicBreakCount_inv (g : ThompsonGroupV) :
     cyclicBreakCount g⁻¹ = cyclicBreakCount g := by
   obtain ⟨D, R, σ, rfl⟩ := exists_mkTreePair g
   rw [mkTreePair_inv, cyclicBreakCount_mkTreePair, cyclicBreakCount_mkTreePair,
     cyclicBreakCountEquiv_symm]
+
 /-- **Spectral gap on $V$ (part 1)**: `cyclicBreakCount g ≠ 1` for every `g : ThompsonGroupV`. -/
 theorem cyclicBreakCount_ne_one (g : ThompsonGroupV) : cyclicBreakCount g ≠ 1 := by
   obtain ⟨D, R, σ, rfl⟩ := exists_mkTreePair g; simpa using cyclicBreakCountEquiv_ne_one σ
+
 /-- **Spectral gap on $V$ (part 2)**: `cyclicBreakCount g ≠ 2` for every `g : ThompsonGroupV`. -/
 theorem cyclicBreakCount_ne_two (g : ThompsonGroupV) : cyclicBreakCount g ≠ 2 := by
   obtain ⟨D, R, σ, rfl⟩ := exists_mkTreePair g; simpa using cyclicBreakCountEquiv_ne_two σ
@@ -1011,21 +1054,25 @@ def thompsonT : Subgroup ThompsonGroupV where
     obtain ⟨D', R', σ₁', σ₂', hmul, _, _, hcyc₁, hcyc₂, _, _⟩ :=
       exists_common_mid_mkTreePair D₁ M₁ M₂ R₂ σ₁ σ₂
     exact ⟨D', R', σ₁'.trans σ₂', (hcyc₁.mpr hσ₁).trans (hcyc₂.mpr hσ₂), hmul.symm⟩
+
 @[grind =] theorem mem_thompsonT_iff {g : ThompsonGroupV} :
     g ∈ thompsonT ↔ ∃ (D R : BinaryTree Unit) (σ : Fin D.numLeaves ≃ Fin R.numLeaves),
       IsCyclicEquiv σ ∧ mkTreePair D R σ = g := by rfl
+
 @[simp, grind =] theorem mkTreePair_mem_thompsonT_iff {D R : BinaryTree Unit}
     {σ : Fin D.numLeaves ≃ Fin R.numLeaves} :
     mkTreePair D R σ ∈ thompsonT ↔ IsCyclicEquiv σ :=
   ⟨fun ⟨_, _, _, hσ', heq⟩ ↦
     (isCyclicEquiv_iff_of_treePairHomeomorph_eq (congrArg Subtype.val heq)).mp hσ',
    fun hσ ↦ ⟨D, R, σ, hσ, rfl⟩⟩
+
 /-- An element `g : ThompsonGroupV` belongs to `thompsonT` iff `cyclicBreakCount g = 0`. -/
 theorem mem_thompsonT_iff_cyclicBreakCount_eq_zero {g : ThompsonGroupV} :
     g ∈ thompsonT ↔ cyclicBreakCount g = 0 := by
   obtain ⟨D, R, σ, rfl⟩ := exists_mkTreePair g
   rw [mkTreePair_mem_thompsonT_iff, cyclicBreakCount_mkTreePair,
     cyclicBreakCountEquiv_eq_zero_iff D.numLeaves_pos]
+
 /-- **Spectral gap characterization of $V \setminus T$**: `g ∉ thompsonT` iff
 `3 ≤ cyclicBreakCount g`. -/
 theorem notMem_thompsonT_iff_three_le_cyclicBreakCount {g : ThompsonGroupV} :
@@ -1033,6 +1080,7 @@ theorem notMem_thompsonT_iff_three_le_cyclicBreakCount {g : ThompsonGroupV} :
   obtain ⟨D, R, σ, rfl⟩ := exists_mkTreePair g
   rw [mkTreePair_mem_thompsonT_iff, cyclicBreakCount_mkTreePair,
     not_isCyclicEquiv_iff_three_le_cyclicBreakCountEquiv D.numLeaves_pos]
+
 /-- Left multiplication by an element of `thompsonT` preserves `cyclicBreakCount`. -/
 theorem cyclicBreakCount_mul_left_of_mem_thompsonT {t g : ThompsonGroupV} (ht : t ∈ thompsonT) :
     cyclicBreakCount (t * g) = cyclicBreakCount g := by
@@ -1041,11 +1089,13 @@ theorem cyclicBreakCount_mul_left_of_mem_thompsonT {t g : ThompsonGroupV} (ht : 
     exists_common_mid_mkTreePair D₁ M₁ M₂ R₂ σ₁ σ₂
   rw [hmul, cyclicBreakCount_mkTreePair, cyclicBreakCount_mkTreePair,
     cyclicBreakCountEquiv_trans_of_isCyclicEquiv_right σ₁' (hcyc₂.mpr hσ₂), hcnt₁]
+
 /-- Right multiplication by an element of `thompsonT` preserves `cyclicBreakCount`. -/
 theorem cyclicBreakCount_mul_right_of_mem_thompsonT {g t : ThompsonGroupV} (ht : t ∈ thompsonT) :
     cyclicBreakCount (g * t) = cyclicBreakCount g := by
   rw [← cyclicBreakCount_inv (g * t), mul_inv_rev,
     cyclicBreakCount_mul_left_of_mem_thompsonT (thompsonT.inv_mem ht), cyclicBreakCount_inv]
+
 /-- Two-sided $T$-bi-invariance of `cyclicBreakCount` on `ThompsonGroupV`. -/
 theorem cyclicBreakCount_mul_left_right_of_mem_thompsonT {t₁ g t₂ : ThompsonGroupV}
     (ht₁ : t₁ ∈ thompsonT) (ht₂ : t₂ ∈ thompsonT) :
@@ -1066,15 +1116,18 @@ def thompsonF : Subgroup ThompsonGroupV where
     obtain ⟨D', R', σ₁', σ₂', hmul, _, _, _, _, hord₁, hord₂⟩ :=
       exists_common_mid_mkTreePair D₁ M₁ M₂ R₂ σ₁ σ₂
     exact ⟨D', R', σ₁'.trans σ₂', (hord₁.mpr hσ₁).trans (hord₂.mpr hσ₂), hmul.symm⟩
+
 @[grind =] theorem mem_thompsonF_iff {g : ThompsonGroupV} :
     g ∈ thompsonF ↔ ∃ (D R : BinaryTree Unit) (σ : Fin D.numLeaves ≃ Fin R.numLeaves),
       IsOrderEquiv σ ∧ mkTreePair D R σ = g := by rfl
+
 @[simp, grind =] theorem mkTreePair_mem_thompsonF_iff {D R : BinaryTree Unit}
     {σ : Fin D.numLeaves ≃ Fin R.numLeaves} :
     mkTreePair D R σ ∈ thompsonF ↔ IsOrderEquiv σ :=
   ⟨fun ⟨_, _, _, hσ', heq⟩ ↦
     (isOrderEquiv_iff_of_treePairHomeomorph_eq (congrArg Subtype.val heq)).mp hσ',
    fun hσ ↦ ⟨D, R, σ, hσ, rfl⟩⟩
+
 /-- Subgroup inclusion $F \le T$ inside `ThompsonGroupV`. -/
 theorem thompsonF_le_thompsonT : thompsonF ≤ thompsonT := by
   rintro _ ⟨D, R, σ, hσ, rfl⟩; exact ⟨D, R, σ, hσ.isCyclicEquiv, rfl⟩
@@ -1142,17 +1195,21 @@ theorem mem_thompsonF_iff_strictMono_toLex {g : ThompsonGroupV} :
 /-- The root-caret swap $c \in T \setminus F$ exchanging `0 w` and `1 w` on `.nil △ .nil`. -/
 def rootSwap : ThompsonGroupV :=
   mkTreePair (.nil △ .nil) (.nil △ .nil) (Equiv.swap ⟨0, by decide⟩ ⟨1, by decide⟩)
+
 /-- `rootSwap` belongs to `thompsonT`. -/
 theorem rootSwap_mem_thompsonT : rootSwap ∈ thompsonT := by
   rw [mem_thompsonT_iff_cyclicBreakCount_eq_zero, rootSwap, cyclicBreakCount_mkTreePair]; decide
+
 /-- `rootSwap` does not belong to `thompsonF`. -/
 theorem rootSwap_notMem_thompsonF : rootSwap ∉ thompsonF := by
   rw [rootSwap, mkTreePair_mem_thompsonF_iff, isOrderEquiv_iff]
   intro h; have h0 := h ⟨0, by decide⟩; revert h0; decide
+
 /-- Strict subgroup inclusion $F < T$ inside `ThompsonGroupV`. -/
 theorem thompsonF_lt_thompsonT : thompsonF < thompsonT :=
   lt_of_le_not_ge thompsonF_le_thompsonT fun hle ↦
     rootSwap_notMem_thompsonF (hle rootSwap_mem_thompsonT)
+
 /-- `thompsonF` is a proper subgroup of `thompsonT`. -/
 theorem thompsonF_ne_thompsonT : thompsonF ≠ thompsonT := thompsonF_lt_thompsonT.ne
 
@@ -1161,17 +1218,21 @@ theorem thompsonF_ne_thompsonT : thompsonF ≠ thompsonT := thompsonF_lt_thompso
 def swapZeroZeroZeroOne : ThompsonGroupV :=
   mkTreePair ((.nil △ .nil) △ .nil) ((.nil △ .nil) △ .nil)
     (Equiv.swap ⟨0, by decide⟩ ⟨1, by decide⟩)
+
 /-- The cone swap `swapZeroZeroZeroOne` has cyclic adjacency break count $3$. -/
 @[simp] theorem cyclicBreakCount_swapZeroZeroZeroOne :
     cyclicBreakCount swapZeroZeroZeroOne = 3 := by
   rw [swapZeroZeroZeroOne, cyclicBreakCount_mkTreePair]; decide
+
 /-- `swapZeroZeroZeroOne` does not belong to `thompsonT`. -/
 theorem swapZeroZeroZeroOne_notMem_thompsonT : swapZeroZeroZeroOne ∉ thompsonT := by
   rw [notMem_thompsonT_iff_three_le_cyclicBreakCount, cyclicBreakCount_swapZeroZeroZeroOne]
+
 /-- Strict subgroup inclusion $T < V$ (`thompsonT < ⊤`) inside `ThompsonGroupV`. -/
 theorem thompsonT_lt_top : thompsonT < ⊤ :=
   lt_top_iff_ne_top.mpr fun htop ↦
     swapZeroZeroZeroOne_notMem_thompsonT (htop ▸ Subgroup.mem_top _)
+
 /-- `thompsonT` is a proper subgroup of `ThompsonGroupV`. -/
 theorem thompsonT_ne_top : thompsonT ≠ ⊤ := thompsonT_lt_top.ne
 
@@ -1180,13 +1241,16 @@ theorem thompsonT_ne_top : thompsonT ≠ ⊤ := thompsonT_lt_top.ne
 def swapZeroZeroOneZero : ThompsonGroupV :=
   mkTreePair ((.nil △ .nil) △ (.nil △ .nil)) ((.nil △ .nil) △ (.nil △ .nil))
     (Equiv.swap ⟨0, by decide⟩ ⟨2, by decide⟩)
+
 /-- The cone swap `swapZeroZeroOneZero` has cyclic adjacency break count $4$. -/
 @[simp] theorem cyclicBreakCount_swapZeroZeroOneZero :
     cyclicBreakCount swapZeroZeroOneZero = 4 := by
   rw [swapZeroZeroOneZero, cyclicBreakCount_mkTreePair]; decide
+
 /-- `swapZeroZeroOneZero` does not belong to `thompsonT`. -/
 theorem swapZeroZeroOneZero_notMem_thompsonT : swapZeroZeroOneZero ∉ thompsonT := by
   rw [notMem_thompsonT_iff_three_le_cyclicBreakCount, cyclicBreakCount_swapZeroZeroOneZero]; omega
+
 /-- Separation of $(T, T)$-double cosets in $V$: `swapZeroZeroZeroOne` (break count $3$) and
 `swapZeroZeroOneZero` (break count $4$) lie in disjoint double cosets $T g T$. -/
 theorem mul_swapZeroZeroZeroOne_mul_ne_swapZeroZeroOneZero {t₁ t₂ : ThompsonGroupV}

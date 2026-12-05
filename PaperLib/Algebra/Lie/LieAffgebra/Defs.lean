@@ -98,6 +98,7 @@ def ofTangentSpace (R : Type*) {H : Type*} (o : H) : TangentSpace R o ≃ H :=
 
 @[simp] theorem toTangentSpace_ofTangentSpace {R H : Type*} (o : H) (a : TangentSpace R o) :
     toTangentSpace R o (ofTangentSpace R o a) = a := by rfl
+
 @[simp] theorem ofTangentSpace_toTangentSpace {R H : Type*} (o : H) (x : H) :
     ofTangentSpace R o (toTangentSpace R o x) = x := by rfl
 
@@ -105,6 +106,7 @@ instance instZeroTangentSpace {R H : Type*} (o : H) : Zero (TangentSpace R o) :=
   ⟨toTangentSpace R o o⟩
 
 @[simp] theorem ofTangentSpace_zero {R H : Type*} (o : H) : ofTangentSpace R o 0 = o := by rfl
+
 @[simp] theorem toTangentSpace_self {R H : Type*} (o : H) : toTangentSpace R o o = 0 := by rfl
 
 section General
@@ -113,6 +115,7 @@ variable {R H : Type*} [Ring R] [AffineModule R H]
 
 @[simp, grind =] theorem haction_zero_apply (x y : H) :
     haction (0 : R) x y = x := haction_zero x y
+
 @[simp, grind =] theorem haction_one_apply (x y : H) : haction (1 : R) x y = y := haction_one x y
 
 /-- Acting at equal base and target fixes the point: `haction α x x = x`. -/
@@ -121,8 +124,10 @@ variable {R H : Type*} [Ring R] [AffineModule R H]
 
 instance instAddTangentSpace (o : H) : Add (TangentSpace R o) :=
   ⟨fun a b ↦ toTangentSpace R o (Ternar.br (ofTangentSpace R o a) o (ofTangentSpace R o b))⟩
+
 instance instNegTangentSpace (o : H) : Neg (TangentSpace R o) :=
   ⟨fun a ↦ toTangentSpace R o (Ternar.br o (ofTangentSpace R o a) o)⟩
+
 instance instSubTangentSpace (o : H) : Sub (TangentSpace R o) :=
   ⟨fun a b ↦ toTangentSpace R o (Ternar.br (ofTangentSpace R o a) (ofTangentSpace R o b) o)⟩
 
@@ -144,8 +149,10 @@ instance instAddCommGroupTangentSpace (o : H) : AddCommGroup (TangentSpace R o) 
 @[simp] theorem ofTangentSpace_add (o : H) (a b : TangentSpace R o) :
     ofTangentSpace R o (a + b) = Ternar.br (ofTangentSpace R o a) o (ofTangentSpace R o b) := by
   rfl
+
 @[simp] theorem ofTangentSpace_neg (o : H) (a : TangentSpace R o) :
     ofTangentSpace R o (-a) = Ternar.br o (ofTangentSpace R o a) o := by rfl
+
 @[simp] theorem ofTangentSpace_sub (o : H) (a b : TangentSpace R o) :
     ofTangentSpace R o (a - b) = Ternar.br (ofTangentSpace R o a) (ofTangentSpace R o b) o := by
   rfl
@@ -285,10 +292,13 @@ instance instFunLike : FunLike (AffineModuleHom R H₁ H₂) H₁ H₂ where
   coe_injective f g h := by rcases f with ⟨⟨_, _⟩, _⟩; rcases g with ⟨⟨_, _⟩, _⟩; congr
 
 @[simp] theorem coe_toTernarHom (f : AffineModuleHom R H₁ H₂) : ⇑f.toTernarHom = f := by rfl
+
 @[ext] theorem ext {f g : AffineModuleHom R H₁ H₂} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem map_br (f : AffineModuleHom R H₁ H₂) (a b c : H₁) :
     f (Ternar.br a b c) = Ternar.br (f a) (f b) (f c) := f.map_br' a b c
+
 @[simp, grind =] theorem map_haction (f : AffineModuleHom R H₁ H₂) (α : R) (x y : H₁) :
     f (AffineModule.haction α x y) = AffineModule.haction α (f x) (f y) := f.map_haction' α x y
 
@@ -319,6 +329,7 @@ def ternar (f g h : AffineModuleHom R H₁ H₂) : AffineModuleHom R H₁ H₂ w
 
 theorem ternar_def (f g h : AffineModuleHom R H₁ H₂) :
     ⇑(ternar f g h) = fun x ↦ Ternar.br (f x) (g x) (h x) := by rfl
+
 @[simp, grind =] theorem ternar_apply (f g h : AffineModuleHom R H₁ H₂) (x : H₁) :
     ternar f g h x = Ternar.br (f x) (g x) (h x) := by rfl
 
@@ -627,6 +638,7 @@ def ofTangent {K V P : Type*} [AddCommGroup V] [AffineSpace V P] (o : P) :
 
 @[simp] theorem toTangent_ofTangent {K V P : Type*} [AddCommGroup V] [AffineSpace V P]
     (o : P) (a : TangentFibre K P o) : toTangent (K := K) o (ofTangent o a) = a := by rfl
+
 @[simp] theorem ofTangent_toTangent {K V P : Type*} [AddCommGroup V] [AffineSpace V P]
     (o : P) (x : P) : ofTangent (K := K) o (toTangent (K := K) o x) = x := by rfl
 
@@ -637,6 +649,7 @@ instance instZero {K V P : Type*} [AddCommGroup V] [AffineSpace V P] (o : P) :
 
 @[simp] theorem ofTangent_zero {K V P : Type*} [AddCommGroup V] [AffineSpace V P] (o : P) :
     ofTangent (K := K) o 0 = o := by rfl
+
 @[simp] theorem toTangent_self {K V P : Type*} [AddCommGroup V] [AffineSpace V P] (o : P) :
     toTangent (K := K) o o = 0 := by rfl
 
@@ -646,8 +659,10 @@ variable {K V P : Type*} [AddCommGroup V] [AffineSpace V P]
 
 instance instAdd (o : P) : Add (TangentFibre K P o) :=
   ⟨fun a b ↦ toTangent (K := K) o ((ofTangent o a -ᵥ o) +ᵥ ofTangent o b)⟩
+
 instance instNeg (o : P) : Neg (TangentFibre K P o) :=
   ⟨fun a ↦ toTangent (K := K) o (-(ofTangent o a -ᵥ o) +ᵥ o)⟩
+
 instance instSub (o : P) : Sub (TangentFibre K P o) :=
   ⟨fun a b ↦ toTangent (K := K) o ((ofTangent o a -ᵥ ofTangent o b) +ᵥ o)⟩
 
@@ -673,8 +688,10 @@ instance instAddCommGroup (o : P) : AddCommGroup (TangentFibre K P o) where
 
 @[simp] theorem ofTangent_add (o : P) (a b : TangentFibre K P o) :
     ofTangent o (a + b) = (ofTangent o a -ᵥ o) +ᵥ ofTangent o b := by rfl
+
 @[simp] theorem ofTangent_neg (o : P) (a : TangentFibre K P o) :
     ofTangent o (-a) = -(ofTangent o a -ᵥ o) +ᵥ o := by rfl
+
 @[simp] theorem ofTangent_sub (o : P) (a b : TangentFibre K P o) :
     ofTangent o (a - b) = (ofTangent o a -ᵥ ofTangent o b) +ᵥ o := by rfl
 
@@ -724,6 +741,7 @@ def toVectorLinearEquiv (o : P) : TangentFibre K P o ≃ₗ[K] V where
 
 @[simp, grind =] theorem toVectorLinearEquiv_apply (o : P) (a : TangentFibre K P o) :
     toVectorLinearEquiv (K := K) o a = ofTangent o a -ᵥ o := by rfl
+
 @[simp, grind =] theorem toVectorLinearEquiv_symm_apply (o : P) (v : V) :
     (toVectorLinearEquiv (K := K) o).symm v = toTangent o (v +ᵥ o) := by rfl
 
@@ -978,7 +996,9 @@ instance instFunLike : FunLike (Hom K P₁ P₂) P₁ P₂ where
     rcases f with ⟨_, _⟩; rcases g with ⟨_, _⟩; congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toAffineMap (f : Hom K P₁ P₂) : ⇑f.toAffineMap = f := by rfl
+
 @[ext] theorem ext {f g : Hom K P₁ P₂} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_ibracket (f : Hom K P₁ P₂) (a b : P₁) :
     f (ibracket (K := K) a b) = ibracket (K := K) (f a) (f b) := f.map_ibracket' a b
 
@@ -1031,8 +1051,10 @@ instance instEquivLike : EquivLike (Equiv K P₁ P₂) P₁ P₂ where
 def toHom (e : Equiv K P₁ P₂) : Hom K P₁ P₂ := ⟨e.toAffineEquiv.toAffineMap, e.map_ibracket'⟩
 
 @[simp] theorem coe_toHom (e : Equiv K P₁ P₂) : ⇑e.toHom = e := by rfl
+
 @[ext] theorem ext {e₁ e₂ : Equiv K P₁ P₂} (h : ∀ x, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem map_ibracket (e : Equiv K P₁ P₂) (a b : P₁) :
     e (ibracket (K := K) a b) = ibracket (K := K) (e a) (e b) := e.map_ibracket' a b
 
@@ -1054,6 +1076,7 @@ def symm (e : Equiv K P₁ P₂) : Equiv K P₂ P₁ where
 
 @[simp] theorem symm_apply_apply (e : Equiv K P₁ P₂) (x : P₁) : e.symm (e x) = x :=
   e.toAffineEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : Equiv K P₁ P₂) (y : P₂) : e (e.symm y) = y :=
   e.toAffineEquiv.apply_symm_apply y
 

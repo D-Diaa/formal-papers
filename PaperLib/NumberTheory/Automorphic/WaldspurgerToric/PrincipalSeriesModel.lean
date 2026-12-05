@@ -638,9 +638,13 @@ section TrivialQuatInstances
 variable (d b : F)
 
 instance : Zero (TrivialQuatSpace F C d b) := ⟨⟨0⟩⟩
+
 instance : Add (TrivialQuatSpace F C d b) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (TrivialQuatSpace F C d b) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (TrivialQuatSpace F C d b) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance : SMul C (TrivialQuatSpace F C d b) := ⟨fun r u ↦ ⟨r * u.val⟩⟩
 
 instance : AddCommGroup (TrivialQuatSpace F C d b) where

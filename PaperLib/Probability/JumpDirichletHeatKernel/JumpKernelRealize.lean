@@ -10,14 +10,16 @@ import PaperLib.Probability.JumpDirichletHeatKernel.NonlocalGenerator
 # Riesz Realization of the Killed Jump Heat-Kernel Family
 
 Constructs the canonical open-domain killed transition densities `pDCan hadm` and whole-space
-transition density `pCan hadm` by Riesz representation of `dirichletSemigroupRep`, and proves
-Clauses 1, 2, and 3 of `IsJumpHuntHeatKernel`:
+transition density `pCan hadm` by Riesz representation (`kernelRep`) of `dirichletSemigroupRep`,
+and establishes their core properties:
 
-1. `IsConservativeKilledHeatKernelFamily (pCan hadm) (pDCan hadm)` (including symmetry,
-   nonnegativity, joint measurability, joint continuity on `(0, ∞) × D × D`, Chapman–Kolmogorov,
-   sub-Markov bound `survivalProb ≤ 1`, domain monotonicity, and whole-space conservativity);
-2. Small-time Dirichlet-form convergence `tendsto_dirichletForm_pDCan` on compactly supported
-   Lipschitz test functions.
+- symmetry (`pDCan_symm`) and nonnegativity (`pDCan_nonneg`);
+- domain monotonicity (`pDCan_mono_domain`);
+- integrability and the sub-Markov bound `survivalProb ≤ 1`
+  (`pDCan_integrableOn_and_survivalProb_le_one`);
+- the Chapman–Kolmogorov identity (`pDCan_chapman`, `pDCan_chapman_integrable`);
+- joint continuity on `(0, ∞) × D × D` (`continuousOn_pDCan`) and joint measurability
+  (`measurable_pDCan`).
 -/
 
 @[expose] public section

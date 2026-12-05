@@ -759,11 +759,15 @@ instance instModule : Module ℝ (MinkowskiSpace N) where
   zero_smul x := MinkowskiSpace.ext (zero_smul ℝ x.toVec)
 
 @[simp, grind =] theorem toVec_zero : (0 : MinkowskiSpace N).toVec = 0 := rfl
+
 @[simp, grind =] theorem toVec_add (x y : MinkowskiSpace N) :
     (x + y).toVec = x.toVec + y.toVec := rfl
+
 @[simp, grind =] theorem toVec_neg (x : MinkowskiSpace N) : (-x).toVec = -x.toVec := rfl
+
 @[simp, grind =] theorem toVec_sub (x y : MinkowskiSpace N) :
     (x - y).toVec = x.toVec - y.toVec := rfl
+
 @[simp, grind =] theorem toVec_smul (r : ℝ) (x : MinkowskiSpace N) :
     (r • x).toVec = r • x.toVec := rfl
 

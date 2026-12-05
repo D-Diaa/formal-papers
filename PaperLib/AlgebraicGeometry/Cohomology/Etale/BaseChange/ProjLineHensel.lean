@@ -60,38 +60,48 @@ attribute [local instance high]
 private lemma subsingleton_of_inj_h {α β : Sort*} {f : α → β} (hf : Function.Injective f)
     (h : Subsingleton β) : Subsingleton α :=
   ⟨fun x y ↦ hf (h.elim (f x) (f y))⟩
+
 private lemma bijective_of_subsingleton_h {α β : Type*} [Nonempty α]
     (hα : Subsingleton α) (hβ : Subsingleton β) (f : α → β) : Function.Bijective f :=
   ⟨fun _ _ _ ↦ hα.elim _ _, fun _ ↦ ⟨Classical.arbitrary α, hβ.elim _ _⟩⟩
+
 private lemma sheafH_nonempty_h {X : Scheme.{u}} (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u})
     (q : ℕ) : Nonempty (F.H q) :=
   ⟨0⟩
+
 private lemma isSepClosed_res_of_field_h (k : Type u) [Field k] [IsSepClosed k] :
     IsSepClosed (IsLocalRing.ResidueField k) :=
   IsSepClosed.of_ringEquiv <| RingEquiv.ofBijective (IsLocalRing.residue k)
     ⟨(IsLocalRing.residue k).injective, IsLocalRing.residue_surjective⟩
+
 private lemma isUnit_nat_map_hom_h {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {n : ℕ} (hn : IsUnit (n : R)) : IsUnit (n : S) := by
   simpa only [map_natCast] using hn.map φ
+
 private lemma neZero_of_isUnit_nat_h {R : Type u} [CommRing R] [Nontrivial R] {n : ℕ}
     (hn : IsUnit (n : R)) : NeZero n :=
   ⟨by rintro rfl; simp at hn⟩
+
 private def sheafHAddEquiv_h {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     F.H q ≃+ G.H q :=
   ((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv
+
 private lemma sheafH_map_bijective_of_isIso_h {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (φ : F ⟶ G) [IsIso φ] (q : ℕ) :
     Function.Bijective (Sheaf.H.map φ q) :=
   (sheafHAddEquiv_h (asIso φ) q).bijective
+
 private lemma sheafH_iso_bijective_h {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     Function.Bijective (Sheaf.H.map e.hom q) :=
   sheafH_map_bijective_of_isIso_h e.hom q
+
 private lemma sheafH_iso_inv_bijective_h {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     Function.Bijective (Sheaf.H.map e.inv q) :=
   sheafH_map_bijective_of_isIso_h e.inv q
+
 private lemma map_nsmul_eq_h {X : Scheme.{u}} {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}}
     (φ : F ⟶ G) (n q : ℕ) (x : F.H q) :
     Sheaf.H.map (n • φ) q x = n • Sheaf.H.map φ q x := by
@@ -110,20 +120,24 @@ private lemma map_nsmul_eq_h {X : Scheme.{u}} {F G : Sheaf X.smallEtaleTopology 
 private def pbFast {X Y : Scheme.{u}} (f : X ⟶ Y) (n r q : ℕ) :
     (smallEtaleMuTensor Y n r).H q →+ (smallEtaleMuTensor X n r).H q :=
   smallEtaleMuTensorCohomologyPullback f n r q
+
 private def ctFast (R : Type u) [CommRing R] (n : ℕ)
     (hn : IsUnit (n : Γ(projectiveLine R, ⊤))) (s : ℕ) :
     muTensorGroup R n s →+ (smallEtaleMuTensor (projectiveLine R) n (s + 1)).H 2 :=
   chernTwistMap R n hn s
+
 private def muH0Fast {R : Type u} [CommRing R] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of R)) (n r : ℕ) :
     muTensorGroup R n r →+ (smallEtaleMuTensor X n r).H 0 :=
   muTensorToH0 π n r
+
 private lemma ctFast_pullback {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) (n : ℕ)
     (hnR : IsUnit (n : Γ(projectiveLine R, ⊤))) (hnS : IsUnit (n : Γ(projectiveLine S, ⊤)))
     (s : ℕ) (a : muTensorGroup R n s) :
     pbFast (projectiveLineMap φ) n (s + 1) 2 (ctFast R n hnR s a) =
       ctFast S n hnS s (muTensorGroupMap φ n s a) :=
   chernTwistMap_pullback φ n hnR hnS s a
+
 private lemma scheme_fast_bridges {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (∀ (n r q : ℕ) (P : ∀ {α β : Type u}, (α → β) → Prop),
       P (pbFast f n r q) ↔ P (smallEtaleMuTensorCohomologyPullback f n r q)) ∧
@@ -144,11 +158,13 @@ private lemma scheme_fast_bridges {X Y : Scheme.{u}} (f : X ⟶ Y) :
    fun φ πX πY hsq n r a ↦ muTensorToH0_pullback φ f πX πY hsq n r a,
    fun _ _ _ _ ↦ Iff.rfl,
    fun _ α β hsq q x ↦ smallEtaleSheafCohomologyPullback_naturality f α β hsq q x⟩
+
 private lemma muH0Fast_pullback {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) (n r : ℕ) (a : muTensorGroup R n r) :
     pbFast f n r 0 (muH0Fast πY n r a) = muH0Fast πX n r (muTensorGroupMap φ n r a) :=
   (scheme_fast_bridges f).2.1 φ πX πY hsq n r a
+
 private lemma projLine_fast_bridges (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] :
     (∀ {n : ℕ}, IsUnit (n : A) → ∀ r : ℕ,
@@ -188,39 +204,47 @@ private lemma projLine_fast_bridges (A : Type u) [CommRing A] [HenselianLocalRin
     fun hn r ↦ projLine_H1_muTensor_subsingleton A hn r,
     fun hcard n hn s a g ↦ projectiveLineGL2Aut_fixes_chernTwistMap A hcard n hn s a g,
     fun hn r q hvan ↦ projLine_H_add_three_muTensor_subsingleton_of_mu A hn r q hvan⟩
+
 private lemma muH0Fast_bij (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     Function.Bijective (muH0Fast (projectiveLine A ↘ Spec (.of A)) n r) :=
   (projLine_fast_bridges A).1 hn r
+
 private lemma ctFast_inj (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (s : ℕ) :
     Function.Injective (ctFast A n (isUnit_nat_projectiveLine hn) s) :=
   (projLine_fast_bridges A).2.1 hn s
+
 private lemma ctFast_bij_res (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ}
     (hnk : IsUnit (n : IsLocalRing.ResidueField A)) (s : ℕ) :
     Function.Bijective (ctFast (IsLocalRing.ResidueField A) n (isUnit_nat_projectiveLine hnk) s) :=
   (projLine_fast_bridges A).2.2.1 hnk s
+
 private lemma projLine_H_add_three_res_subsingleton (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ}
     (hnk : IsUnit (n : IsLocalRing.ResidueField A)) (r d : ℕ) :
     Subsingleton ((smallEtaleMuTensor (projectiveLine (IsLocalRing.ResidueField A)) n r).H
       (d + 3)) :=
   (projLine_fast_bridges A).2.2.2.1 hnk r d
+
 private lemma ctFast_bij_iff_pbFast (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (s : ℕ) :
     Function.Bijective (ctFast A n (isUnit_nat_projectiveLine hn) s) ↔
       Function.Injective (pbFast (projectiveLineClosedFiber A) n 1 2) :=
   (projLine_fast_bridges A).2.2.2.2.2.1 hn s
+
 private lemma projLine_H1_subsingleton (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
     Subsingleton ((smallEtaleMuTensor (projectiveLine A) n r).H 1) :=
   (projLine_fast_bridges A).2.2.2.2.2.2.1 hn r
+
 private lemma projLine_H_add_three_muTensor_fast (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) (r q : ℕ)
     (hvan : Subsingleton (((projectiveLine A).smallEtaleMu n).H (q + 3))) :
     Subsingleton ((smallEtaleMuTensor (projectiveLine A) n r).H (q + 3)) :=
   (projLine_fast_bridges A).2.2.2.2.2.2.2.2 hn r q hvan
+
 private def zmodAddEquivRootsOfUnity_h {A : Type u} [CommRing A] [Nontrivial A] {n : ℕ}
     (hn : IsUnit (n : A)) (ζ : rootsOfUnity n A)
     (hsep : ∀ i j : Fin n, i ≠ j → IsUnit (((ζ : Aˣ) : A) ^ i.val - ((ζ : Aˣ) : A) ^ j.val))
@@ -230,6 +254,7 @@ private def zmodAddEquivRootsOfUnity_h {A : Type u} [CommRing A] [Nontrivial A] 
   have : IsCyclic (rootsOfUnity n A) :=
     ⟨⟨ζ, fun u ↦ let ⟨i, hi⟩ := hpow u; ⟨i.val, by simp [hi]⟩⟩⟩
   (isPrimitiveRoot_of_sep hn ζ hsep).zmodEquivRootsOfUnity
+
 private def smallEtaleMuTensorOneIsoConst_h {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) :
@@ -242,6 +267,7 @@ private def smallEtaleMuTensorOneIsoConst_h {A : Type u} [CommRing A] [Henselian
       (zmodAddEquivRootsOfUnity_h hn hζ.choose hζ.choose_spec.1 hζ.choose_spec.2)).symm
   (asIso (smallEtaleMuTensorConstHom π n 1)).symm ≪≫
     (constantSheaf X.smallEtaleTopology AddCommGrpCat.{u}).mapIso e1.toAddCommGrpIso
+
 private def smallEtaleMuTensorZeroIsoMu {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) :
@@ -250,12 +276,14 @@ private def smallEtaleMuTensorZeroIsoMu {A : Type u} [CommRing A] [HenselianLoca
   (asIso (smallEtaleMuTensorConstHom π n 0)).symm ≪≫
     (smallEtaleMuTensorOneIsoConst_h π hn).symm ≪≫
     smallEtaleMuTensorOneIso X n
+
 private lemma inv_ΓSpecIso_comp_SpecMap_appTop {R S : Type u} [CommRing R] [CommRing S]
     (φ : R →+* S) :
     (Scheme.ΓSpecIso (.of R)).inv ≫ (Spec.map (CommRingCat.ofHom φ)).appTop =
       CommRingCat.ofHom φ ≫ (Scheme.ΓSpecIso (.of S)).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   exact Scheme.ΓSpecIso_naturality (CommRingCat.ofHom φ)
+
 private lemma baseRing_comp_over {R : Type u} [CommRing R] {X : Scheme.{u}} (π : X ⟶ Spec (.of R))
     {U V : X.Etaleᵒᵖ} (ψ : U ⟶ V) :
     ((Scheme.ΓSpecIso (.of R)).inv ≫ (V.unop.hom ≫ π).appTop).hom =
@@ -264,6 +292,7 @@ private lemma baseRing_comp_over {R : Type u} [CommRing R] {X : Scheme.{u}} (π 
   congrArg CommRingCat.Hom.hom (by
     rw [← MorphismProperty.Over.w ψ.unop, Category.assoc, Scheme.Hom.comp_appTop,
       ← Category.assoc]; rfl)
+
 private lemma baseRing_pushHom_comm {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) (U : Y.Etaleᵒᵖ) :
@@ -288,6 +317,7 @@ private lemma baseRing_pushHom_comm {R S : Type u} [CommRing R] [CommRing S] (φ
           (congrArg Scheme.Hom.appTop hscheme).trans (Scheme.Hom.comp_appTop _ _))).trans <|
       (Category.assoc _ _ _).symm.trans <|
         (congrArg (· ≫ _) (inv_ΓSpecIso_comp_SpecMap_appTop φ)).trans (Category.assoc _ _ _)
+
 private def muZeroToOnePresheaf {R : Type u} [CommRing R] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of R)) {n : ℕ} (ζ : rootsOfUnity n R) :
     muTensorPresheaf X n 0 ⟶ muTensorPresheaf X n 1 where
@@ -303,10 +333,12 @@ private def muZeroToOnePresheaf {R : Type u} [CommRing R] {X : Scheme.{u}}
       (ZMod.map_smul (restrictRootsOfUnity ψ.unop.left.appTop.hom n).toAdditive c.down _).symm
     apply Additive.toMul.injective; apply Subtype.ext; apply Units.ext
     exact congrArg (fun g ↦ g ((ζ : Rˣ) : R)) (baseRing_comp_over π ψ)
+
 private def muZeroToOne {R : Type u} [CommRing R] {X : Scheme.{u}}
     (π : X ⟶ Spec (.of R)) {n : ℕ} (ζ : rootsOfUnity n R) :
     smallEtaleMuTensor X n 0 ⟶ smallEtaleMuTensor X n 1 :=
   (presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{u}).map (muZeroToOnePresheaf π ζ)
+
 private lemma muZeroToOne_pushHom_sq {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) {n : ℕ} (ζ : rootsOfUnity n R) :
@@ -342,6 +374,7 @@ private lemma muZeroToOne_pushHom_sq {R S : Type u} [CommRing R] [CommRing S] (�
     n).toAdditive c.down _).trans (congrArg (c.down • ·) ?_)
   apply Additive.toMul.injective; apply Subtype.ext; apply Units.ext
   exact congrArg (fun g ↦ g ((ζ : Rˣ) : R)) (baseRing_pushHom_comm φ f πX πY hsq U)
+
 private lemma muZeroToOne_pullback {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) {n : ℕ} (ζ : rootsOfUnity n R) (q : ℕ)
@@ -350,6 +383,7 @@ private lemma muZeroToOne_pullback {R S : Type u} [CommRing R] [CommRing S] (φ 
       Sheaf.H.map (muZeroToOne πX (restrictRootsOfUnity φ n ζ)) q (pbFast f n 0 q x) :=
   (scheme_fast_bridges f).2.2.2 n (muZeroToOne πY ζ)
     (muZeroToOne πX (restrictRootsOfUnity φ n ζ)) (muZeroToOne_pushHom_sq φ f πX πY hsq ζ) q x
+
 private lemma isIso_muZeroToOne {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) (ζ : rootsOfUnity n A)
@@ -384,6 +418,7 @@ private lemma isIso_muZeroToOne {A : Type u} [CommRing A] [HenselianLocalRing A]
       (hprim.coe_zmodEquivRootsOfUnity_apply_intCast k).symm
   have : IsIso (smallEtaleMuTensorConstHom π n 0 ≫ muZeroToOne π ζ) := hsq ▸ inferInstance
   exact IsIso.of_isIso_comp_left (smallEtaleMuTensorConstHom π n 0) (muZeroToOne π ζ)
+
 private lemma isIso_muZeroToOne_map {A B : Type u} [CommRing A] [CommRing B]
     [HenselianLocalRing B] [IsSepClosed (IsLocalRing.ResidueField B)] (ψ : A →+* B)
     {X : Scheme.{u}} (π : X ⟶ Spec (.of B)) {n : ℕ} (hnA : IsUnit (n : A)) (ζ : rootsOfUnity n A)
@@ -394,6 +429,7 @@ private lemma isIso_muZeroToOne_map {A B : Type u} [CommRing A] [CommRing B]
       change IsUnit (ψ (((ζ : Aˣ) : A)) ^ i.val - ψ (((ζ : Aˣ) : A)) ^ j.val)
       rw [← map_pow, ← map_pow, ← map_sub]; exact (hsep i j hij).map ψ)
     (rootsOfUnity_eq_pow_of_isLocalRing ψ hnA ζ hsep)
+
 private lemma muZeroToOne_pow {R : Type u} [CommRing R] {X : Scheme.{u}} (π : X ⟶ Spec (.of R))
     {n : ℕ} (ζ : rootsOfUnity n R) (k : ℕ) :
     muZeroToOne π (ζ ^ k) = k • muZeroToOne π ζ := by
@@ -414,6 +450,7 @@ private lemma muZeroToOne_pow {R : Type u} [CommRing R] {X : Scheme.{u}} (π : X
   induction k with
   | zero => rw [zero_nsmul, zero_nsmul, Functor.map_zero]
   | succ m ih => rw [succ_nsmul, succ_nsmul, Functor.map_add, ih]
+
 private lemma pbFast_surj_zero_of_one {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) {n q : ℕ} (ζ : rootsOfUnity n R)
@@ -425,6 +462,7 @@ private lemma pbFast_surj_zero_of_one {R S : Type u} [CommRing R] [CommRing S] (
   exact ⟨x₀, (sheafH_map_bijective_of_isIso_h (muZeroToOne πX (restrictRootsOfUnity φ n ζ)) q).1 <|
     (muZeroToOne_pullback φ f πX πY hsq ζ q x₀).symm.trans
       ((congrArg (pbFast f n 1 q) hx₀).trans hx₁)⟩
+
 private lemma pbFast_inj_zero_of_one {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) {n q : ℕ} (ζ : rootsOfUnity n R)
@@ -434,6 +472,7 @@ private lemma pbFast_inj_zero_of_one {R S : Type u} [CommRing R] [CommRing S] (�
     (muZeroToOne_pullback φ f πX πY hsq ζ q x).trans <|
       (congrArg (Sheaf.H.map (muZeroToOne πX (restrictRootsOfUnity φ n ζ)) q) hxy).trans
         (muZeroToOne_pullback φ f πX πY hsq ζ q y).symm
+
 private lemma pbFast_square_zero_of_one {R₁ R₂ S₁ S₂ : Type u} [CommRing R₁] [CommRing R₂]
     [CommRing S₁] [CommRing S₂] (φ₁ : R₁ →+* R₂) (φ₂ : R₂ →+* S₂) (ψ₁ : R₁ →+* S₁)
     (ψ₂ : S₁ →+* S₂) (hcomp : φ₂.comp φ₁ = ψ₂.comp ψ₁)
@@ -465,6 +504,7 @@ private lemma pbFast_square_zero_of_one {R₁ R₂ S₁ S₂ : Type u} [CommRing
   have hD := muZeroToOne_pullback ψ₂ g₂ πY₂ πY₁ hg₂ (restrictRootsOfUnity ψ₁ n ζ) q
     (pbFast g₁ n 0 q x)
   rw [← hζL] at *; rw [← hA, ← hB, h1, hC, hD, hζR]
+
 private lemma pbFast_id_zero_of_one {R : Type u} [CommRing R] {X : Scheme.{u}} (f : X ⟶ X)
     (π : X ⟶ Spec (.of R)) (hsq : f ≫ π = π ≫ Spec.map (CommRingCat.ofHom (RingHom.id R)))
     {n q : ℕ} (ζ : rootsOfUnity n R) [IsIso (muZeroToOne π ζ)]
@@ -476,6 +516,7 @@ private lemma pbFast_id_zero_of_one {R : Type u} [CommRing R] {X : Scheme.{u}} (
   have hpb := muZeroToOne_pullback (RingHom.id R) f π π hsq ζ q x
   rw [hζ] at hpb
   exact hpb.symm.trans (h1 (Sheaf.H.map (muZeroToOne π ζ) q x))
+
 private lemma subsingleton_of_pbFast_desc {X : Scheme.{u}} {n q : ℕ}
     (h : ∀ x : (smallEtaleMuTensor X n 0).H q,
       ∃ (Y : Scheme.{u}) (f : X ⟶ Y) (y : (smallEtaleMuTensor Y n 0).H q),
@@ -484,6 +525,7 @@ private lemma subsingleton_of_pbFast_desc {X : Scheme.{u}} {n q : ℕ}
   subsingleton_of_forall_eq 0 fun x ↦ by
     obtain ⟨_, f, y, hY, hy⟩ := h x
     exact hy.symm.trans ((congrArg (pbFast f n 0 q) (hY.elim y 0)).trans (map_zero _))
+
 private lemma muZeroToOne_pullback_pow {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {X Y : Scheme.{u}} (f : X ⟶ Y) (πX : X ⟶ Spec (.of S)) (πY : Y ⟶ Spec (.of R))
     (hsq : f ≫ πY = πX ≫ Spec.map (CommRingCat.ofHom φ)) {n : ℕ} (ζR : rootsOfUnity n R)
@@ -494,10 +536,12 @@ private lemma muZeroToOne_pullback_pow {R S : Type u} [CommRing R] [CommRing S] 
       Sheaf.H.map (muZeroToOne πX ζS) q x₀ := by
   have hpb := muZeroToOne_pullback φ f πX πY hsq ζR q y₀
   rw [hpb, hy₀, ← map_nsmul_eq_h, ← muZeroToOne_pow, ← hk]
+
 private lemma ctFast_nsmul (R : Type u) [CommRing R] (n : ℕ)
     (hn : IsUnit (n : Γ(projectiveLine R, ⊤))) (s k : ℕ) (a : muTensorGroup R n s) :
     ctFast R n hn s (k • a) = k • ctFast R n hn s a :=
   map_nsmul (ctFast R n hn s) k a
+
 private lemma exists_unit_ne_one_of_isSepClosed (k : Type u) [Field k] [IsSepClosed k] :
     ∃ c : kˣ, c ≠ 1 := by
   by_cases h2 : (2 : k) = 0
@@ -784,7 +828,7 @@ private lemma projLine_noetherian_core (A : Type u) [CommRing A] [HenselianLocal
 
 end HenselCore
 
-/-! ### Section 2: Chern-Twist Equivalence, Unified Proper Base Change, and Noetherian Reduction -/
+/-! ### Section 2: Proper Base Change Consequences and Noetherian Reduction -/
 
 section NoetherianReduction
 

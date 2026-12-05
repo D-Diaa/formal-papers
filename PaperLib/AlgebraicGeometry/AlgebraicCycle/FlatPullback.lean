@@ -358,6 +358,7 @@ theorem coe_fiberMultiplicity_of_maximal (f : X ⟶ Y) {x : X}
 @[simp] theorem fiberMultiplicity_eq_zero_iff (f : X ⟶ Y) (x : X) :
     f.fiberMultiplicity x = 0 ↔ ¬ Maximal (fun z : X ↦ f z = f x) x := by
   rw [← not_iff_not, ← ne_eq, ← Nat.pos_iff_ne_zero, fiberMultiplicity_pos_iff, not_not]
+
 private theorem finite_maximal_preimage_inter_affineOpen (f : X ⟶ Y) (U : X.Opens)
     (hU : IsAffineOpen U) (y : Y) :
     ({x : X | x ∈ U ∧ f x = y ∧ Maximal (fun z : X ↦ f z = y) x}).Finite := by
@@ -632,6 +633,7 @@ private lemma length_and_finrank_of_arrowIso {A₁ B₁ A₂ B₂ : CommRingCat.
       ResidueField.map eB.toRingHom (IsLocalRing.residue B₁ (φ₁.hom a))
     rw [ResidueField.map_residue, ResidueField.map_residue, ResidueField.map_residue]
     exact (congrArg (IsLocalRing.residue B₂) (congrFun (congrArg DFunLike.coe hw_hom) a)).symm
+
 private lemma maximal_fiber_of_locallyQuasiFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyQuasiFinite f] (x : X) : Maximal (fun z : X ↦ f z = f x) x := by
   refine ⟨rfl, fun z hfz hxz ↦ ?_⟩
@@ -642,6 +644,7 @@ private lemma maximal_fiber_of_locallyQuasiFinite {X Y : Scheme.{u}} (f : X ⟶ 
       (specializes_iff_mem_closure.mp
         (IsEmbedding.subtypeVal.specializes_iff.mp (Scheme.le_iff_specializes.mp hxz)))
   exact le_of_eq (congrArg Subtype.val (Set.mem_singleton_iff.mp hmem)).symm
+
 private lemma finsum_fiberMultiplicity_spec {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B] [Module.Finite A B] [Module.Flat A B] (p : PrimeSpectrum A) :
     let g : Spec (.of B) ⟶ Spec (.of A) := Spec.map (CommRingCat.ofHom (algebraMap A B))
@@ -699,6 +702,7 @@ private lemma finsum_fiberMultiplicity_spec {A B : Type u} [CommRing A] [CommRin
           @Module.finrank (q.1.under A).ResidueField q.1.ResidueField _ _ inst.toModule) halg)
       rw [hdeg1, ← Ideal.inertiaDeg_def q.1 A]
     exact (congrArg₂ (· * ·) hmult hres).symm
+
 private lemma fiberMultiplicity_and_residueDegree_of_isPullback_openImmersion
     {U V X Y : Scheme.{u}} (g : U ⟶ V) (iU : U ⟶ X) (iV : V ⟶ Y) (f : X ⟶ Y)
     [IsOpenImmersion iU] [IsOpenImmersion iV] (H : IsPullback g iU iV f) (u : U) :

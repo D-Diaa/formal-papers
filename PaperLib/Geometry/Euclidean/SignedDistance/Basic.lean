@@ -57,19 +57,25 @@ variable {α : Type*}
 
 /-- The $h$-level set $\{x \mid \varphi(x) = h\}$ of a real-valued function $\varphi$. -/
 def levelSet (φ : α → ℝ) (h : ℝ) : Set α := {x | φ x = h}
+
 lemma levelSet_def (φ : α → ℝ) (h : ℝ) : levelSet φ h = {x | φ x = h} := rfl
+
 @[simp, grind =]
 lemma mem_levelSet_iff {φ : α → ℝ} {h : ℝ} {x : α} : x ∈ levelSet φ h ↔ φ x = h := Iff.rfl
 
 /-- The open $R$-tubular neighborhood $\{x \mid |\varphi(x)| < R\}$ of the zero level set. -/
 def openTube (φ : α → ℝ) (R : ℝ) : Set α := {x | |φ x| < R}
+
 lemma openTube_def (φ : α → ℝ) (R : ℝ) : openTube φ R = {x | |φ x| < R} := rfl
+
 @[simp, grind =]
 lemma mem_openTube_iff {φ : α → ℝ} {R : ℝ} {x : α} : x ∈ openTube φ R ↔ |φ x| < R := Iff.rfl
 
 /-- The closed $R$-tubular neighborhood $\{x \mid |\varphi(x)| \le R\}$ of the zero level set. -/
 def closedTube (φ : α → ℝ) (R : ℝ) : Set α := {x | |φ x| ≤ R}
+
 lemma closedTube_def (φ : α → ℝ) (R : ℝ) : closedTube φ R = {x | |φ x| ≤ R} := rfl
+
 @[simp, grind =]
 lemma mem_closedTube_iff {φ : α → ℝ} {R : ℝ} {x : α} : x ∈ closedTube φ R ↔ |φ x| ≤ R := Iff.rfl
 
@@ -103,8 +109,10 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 satisfies $\|\nabla \varphi(x)\| = 1$ for all $x \in U$. -/
 def IsEikonalOn (φ : V → ℝ) (U : Set V) : Prop :=
   DifferentiableOn ℝ φ U ∧ ∀ x ∈ U, ‖gradient φ x‖ = 1
+
 lemma isEikonalOn_def (φ : V → ℝ) (U : Set V) :
     IsEikonalOn φ U = (DifferentiableOn ℝ φ U ∧ ∀ x ∈ U, ‖gradient φ x‖ = 1) := rfl
+
 @[simp, grind =]
 lemma isEikonalOn_iff {φ : V → ℝ} {U : Set V} :
     IsEikonalOn φ U ↔ DifferentiableOn ℝ φ U ∧ ∀ x ∈ U, ‖gradient φ x‖ = 1 := Iff.rfl
@@ -114,44 +122,53 @@ lemma IsEikonalOn.mono {φ : V → ℝ} {U W : Set V} (h : IsEikonalOn φ U) (hW
 
 /-- The closest-point retraction $P_\varphi(x) = x - \varphi(x)\,\nabla\varphi(x)$. -/
 noncomputable def closestPointMap (φ : V → ℝ) (x : V) : V := x - φ x • gradient φ x
+
 lemma closestPointMap_def (φ : V → ℝ) (x : V) :
     closestPointMap φ x = x - φ x • gradient φ x := rfl
 
 /-- The level-retraction map $R_{\varphi,h}(x) = x - h\,\nabla\varphi(x)$. -/
 noncomputable def levelRetractMap (φ : V → ℝ) (h : ℝ) (x : V) : V := x - h • gradient φ x
+
 lemma levelRetractMap_def (φ : V → ℝ) (h : ℝ) (x : V) :
     levelRetractMap φ h x = x - h • gradient φ x := rfl
 
 /-- The level-shift map $S_{\varphi,h}(y) = y + h\,\nabla\varphi(y)$. -/
 noncomputable def levelShiftMap (φ : V → ℝ) (h : ℝ) (y : V) : V := y + h • gradient φ y
+
 lemma levelShiftMap_def (φ : V → ℝ) (h : ℝ) (y : V) :
     levelShiftMap φ h y = y + h • gradient φ y := rfl
 
 /-- The normal ray $\gamma_{\varphi,y}(t) = y + t\,\nabla\varphi(y)$. -/
 noncomputable def normalRay (φ : V → ℝ) (y : V) (t : ℝ) : V := y + t • gradient φ y
+
 lemma normalRay_def (φ : V → ℝ) (y : V) (t : ℝ) :
     normalRay φ y t = y + t • gradient φ y := rfl
 
 @[simp, grind =]
 lemma normalRay_zero (φ : V → ℝ) (y : V) : normalRay φ y 0 = y := by simp [normalRay_def]
+
 @[simp, grind =]
 lemma levelRetractMap_zero (φ : V → ℝ) (x : V) : levelRetractMap φ 0 x = x := by
   simp [levelRetractMap_def]
+
 @[simp, grind =]
 lemma levelShiftMap_zero (φ : V → ℝ) (y : V) : levelShiftMap φ 0 y = y := by
   simp [levelShiftMap_def]
 
 lemma levelShiftMap_eq_normalRay (φ : V → ℝ) (h : ℝ) (y : V) :
     levelShiftMap φ h y = normalRay φ y h := rfl
+
 lemma levelRetractMap_eq_normalRay (φ : V → ℝ) (h : ℝ) (x : V) :
     levelRetractMap φ h x = normalRay φ x (-h) := by
   simp [levelRetractMap_def, normalRay_def, sub_eq_add_neg]
+
 lemma closestPointMap_eq_normalRay (φ : V → ℝ) (x : V) :
     closestPointMap φ x = normalRay φ x (-φ x) := by
   simp [closestPointMap_def, normalRay_def, sub_eq_add_neg]
 
 lemma closestPointMap_of_mem_levelSet_zero {φ : V → ℝ} {x : V} (hx : x ∈ levelSet φ 0) :
     closestPointMap φ x = x := by simp [closestPointMap_def, mem_levelSet_iff.mp hx]
+
 lemma closestPointMap_eq_levelRetractMap_of_mem_levelSet {φ : V → ℝ} {h : ℝ} {x : V}
     (hx : x ∈ levelSet φ h) : closestPointMap φ x = levelRetractMap φ h x := by
   simp [closestPointMap_def, levelRetractMap_def, mem_levelSet_iff.mp hx]
@@ -596,21 +613,29 @@ variable {d : ℕ}
 
 /-- The $i$-th standard basis vector $e_i \in \mathbb{R}^d$ in `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def stdBasisVec (i : Fin d) : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single i 1
+
 lemma stdBasisVec_def (i : Fin d) : stdBasisVec i = EuclideanSpace.single i (1 : ℝ) := rfl
+
 @[simp, grind =]
 lemma stdBasisVec_apply (i j : Fin d) : stdBasisVec i j = if j = i then (1 : ℝ) else 0 := by
   simp [stdBasisVec_def, PiLp.single_apply]
+
 lemma stdBasisVec_eq_basisFun (i : Fin d) :
     stdBasisVec i = EuclideanSpace.basisFun (Fin d) ℝ i := by
   ext j; simp [EuclideanSpace.basisFun_apply]
+
 @[simp] lemma norm_stdBasisVec (i : Fin d) : ‖stdBasisVec i‖ = 1 := by simp [stdBasisVec_def]
+
 @[simp] lemma inner_stdBasisVec_left (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     ⟪stdBasisVec i, x⟫ = x i := by simp [stdBasisVec_def, EuclideanSpace.inner_single_left]
+
 @[simp] lemma inner_stdBasisVec_right (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     ⟪x, stdBasisVec i⟫ = x i := by simp [stdBasisVec_def, EuclideanSpace.inner_single_right]
+
 lemma inner_stdBasisVec (i j : Fin d) :
     ⟪stdBasisVec i, stdBasisVec j⟫ = if i = j then (1 : ℝ) else 0 := by
   rw [inner_stdBasisVec_left, stdBasisVec_apply]
+
 lemma sum_smul_stdBasisVec (x : EuclideanSpace ℝ (Fin d)) :
     ∑ i : Fin d, x i • stdBasisVec i = x := by ext j; simp [stdBasisVec_apply]
 
@@ -618,43 +643,57 @@ lemma sum_smul_stdBasisVec (x : EuclideanSpace ℝ (Fin d)) :
 noncomputable def matVecMul (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) A v
+
 lemma matVecMul_def (A : Matrix (Fin d) (Fin d) ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul A v = Matrix.toEuclideanCLM (𝕜 := ℝ) A v := rfl
+
 @[simp, grind =]
 lemma matVecMul_apply (A : Matrix (Fin d) (Fin d) ℝ) (v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     matVecMul A v i = ∑ j : Fin d, A i j * v j := by
   change (WithLp.ofLp (Matrix.toEuclideanCLM (𝕜 := ℝ) A v)) i = _
   rw [Matrix.ofLp_toEuclideanCLM]; rfl
+
 @[simp, grind =] lemma matVecMul_zero_matrix (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (0 : Matrix (Fin d) (Fin d) ℝ) v = 0 := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_zero (A : Matrix (Fin d) (Fin d) ℝ) :
     matVecMul A 0 = 0 := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_one (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (1 : Matrix (Fin d) (Fin d) ℝ) v = v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_add (A : Matrix (Fin d) (Fin d) ℝ)
     (u v : EuclideanSpace ℝ (Fin d)) :
     matVecMul A (u + v) = matVecMul A u + matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_sub (A : Matrix (Fin d) (Fin d) ℝ)
     (u v : EuclideanSpace ℝ (Fin d)) :
     matVecMul A (u - v) = matVecMul A u - matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_neg (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul A (-v) = -matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_smul (A : Matrix (Fin d) (Fin d) ℝ) (c : ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul A (c • v) = c • matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma add_matVecMul (A B : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (A + B) v = matVecMul A v + matVecMul B v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma sub_matVecMul (A B : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (A - B) v = matVecMul A v - matVecMul B v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma neg_matVecMul (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (-A) v = -matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma smul_matVecMul (c : ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (c • A) v = c • matVecMul A v := by simp [matVecMul_def]
+
 @[simp, grind =] lemma matVecMul_mul (A B : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matVecMul (A * B) v = matVecMul A (matVecMul B v) := by simp [matVecMul_def]
@@ -662,6 +701,7 @@ lemma matVecMul_apply (A : Matrix (Fin d) (Fin d) ℝ) (v : EuclideanSpace ℝ (
 lemma matVecMul_inv_mul {A : Matrix (Fin d) (Fin d) ℝ} (hA : IsUnit A.det)
     (v : EuclideanSpace ℝ (Fin d)) : matVecMul A⁻¹ (matVecMul A v) = v := by
   rw [← matVecMul_mul, Matrix.nonsing_inv_mul _ hA, matVecMul_one]
+
 lemma matVecMul_mul_inv {A : Matrix (Fin d) (Fin d) ℝ} (hA : IsUnit A.det)
     (v : EuclideanSpace ℝ (Fin d)) : matVecMul A (matVecMul A⁻¹ v) = v := by
   rw [← matVecMul_mul, Matrix.mul_nonsing_inv _ hA, matVecMul_one]
@@ -679,15 +719,19 @@ lemma inner_matVecMul_right (A : Matrix (Fin d) (Fin d) ℝ) (u v : EuclideanSpa
     ⟪u, matVecMul A v⟫ = ⟪matVecMul Aᵀ u, v⟫ := by
   rw [matVecMul_def, matVecMul_def, ← adjoint_toEuclideanCLM,
     ContinuousLinearMap.adjoint_inner_left]
+
 lemma inner_matVecMul_left (A : Matrix (Fin d) (Fin d) ℝ) (u v : EuclideanSpace ℝ (Fin d)) :
     ⟪matVecMul A u, v⟫ = ⟪u, matVecMul Aᵀ v⟫ := by
   rw [matVecMul_def, matVecMul_def, ← adjoint_toEuclideanCLM,
     ContinuousLinearMap.adjoint_inner_right]
+
 lemma inner_matVecMul_of_isSymm {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsSymm)
     (u v : EuclideanSpace ℝ (Fin d)) : ⟪matVecMul A u, v⟫ = ⟪u, matVecMul A v⟫ := by
   rw [inner_matVecMul_left, hA.eq]
+
 lemma matVecMul_stdBasisVec_apply (A : Matrix (Fin d) (Fin d) ℝ) (i j : Fin d) :
     matVecMul A (stdBasisVec j) i = A i j := by simp [matVecMul_apply, stdBasisVec_apply]
+
 lemma inner_stdBasisVec_matVecMul_stdBasisVec (A : Matrix (Fin d) (Fin d) ℝ) (i j : Fin d) :
     ⟪stdBasisVec i, matVecMul A (stdBasisVec j)⟫ = A i j := by
   rw [inner_stdBasisVec_left, matVecMul_stdBasisVec_apply]
@@ -697,6 +741,7 @@ $F \colon \mathbb{R}^d \to \mathbb{R}^d$. -/
 noncomputable def euclideanDiv (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i 1)
+
 lemma euclideanDiv_def (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     euclideanDiv F x = ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i 1) := rfl
@@ -731,9 +776,11 @@ theorem euclideanDiv_eq_trace {F : EuclideanSpace ℝ (Fin d) → EuclideanSpace
 
 @[simp] lemma euclideanDiv_const (c x : EuclideanSpace ℝ (Fin d)) :
     euclideanDiv (fun _ ↦ c) x = 0 := by simp [euclideanDiv_def]
+
 @[simp] lemma euclideanDiv_id (x : EuclideanSpace ℝ (Fin d)) :
     euclideanDiv (id : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) x = (d : ℝ) := by
   rw [euclideanDiv_eq_sum_inner differentiableAt_id]; simp
+
 @[simp] lemma euclideanDiv_matVecMul (A : Matrix (Fin d) (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : euclideanDiv (matVecMul A) x = A.trace := by
   have hclm : matVecMul A = Matrix.toEuclideanCLM (𝕜 := ℝ) A := funext (matVecMul_def A)
@@ -749,9 +796,11 @@ function $\varphi \colon \mathbb{R}^d \to \mathbb{R}$. -/
 noncomputable def euclideanHessian (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ gradient φ y i) x (EuclideanSpace.single j 1)
+
 lemma euclideanHessian_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     euclideanHessian φ x =
       Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ gradient φ y i) x (EuclideanSpace.single j 1) := rfl
+
 @[simp, grind =]
 lemma euclideanHessian_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d))
     (i j : Fin d) :
@@ -812,12 +861,16 @@ section CanonicalModels
 
 /-- Hyperplane signed-distance function $\varphi(x) = x_0$ on $\mathbb{R}^{d+1}$. -/
 def coordSignedDist (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) : ℝ := x 0
+
 lemma coordSignedDist_def (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
     coordSignedDist d x = x 0 := rfl
+
 @[simp, grind =] lemma coordSignedDist_apply (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
     coordSignedDist d x = x 0 := rfl
+
 lemma continuous_coordSignedDist (d : ℕ) : Continuous (coordSignedDist d) :=
   (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin (d + 1) ↦ ℝ) 0).continuous
+
 lemma contDiff_coordSignedDist (d : ℕ) : ContDiff ℝ ⊤ (coordSignedDist d) :=
   (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin (d + 1) ↦ ℝ) 0).contDiff
 
@@ -839,6 +892,7 @@ theorem isEikonalOn_coordSignedDist (d : ℕ) (U : Set (EuclideanSpace ℝ (Fin 
 
 lemma closestPointMap_coordSignedDist (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
     closestPointMap (coordSignedDist d) x = x - x 0 • stdBasisVec 0 := by simp [closestPointMap_def]
+
 @[simp] lemma euclideanHessian_coordSignedDist (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
     euclideanHessian (coordSignedDist d) x = 0 := by ext i j; simp [euclideanHessian_apply]
 
@@ -865,12 +919,16 @@ theorem closestPointMap_coordSignedDist_eq_nearestPointProj (d : ℕ)
 
 /-- Sphere signed-distance function $\varphi_r(x) = \|x\| - r$ on $\mathbb{R}^d$. -/
 noncomputable def sphereSignedDist {d : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ := ‖x‖ - r
+
 lemma sphereSignedDist_def {d : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     sphereSignedDist r x = ‖x‖ - r := rfl
+
 @[simp, grind =] lemma sphereSignedDist_apply {d : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     sphereSignedDist r x = ‖x‖ - r := rfl
+
 lemma continuous_sphereSignedDist {d : ℕ} (r : ℝ) : Continuous (sphereSignedDist (d := d) r) :=
   continuous_norm.sub continuous_const
+
 @[simp] lemma levelSet_zero_sphereSignedDist {d : ℕ} (r : ℝ) :
     levelSet (sphereSignedDist (d := d) r) 0 = Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) r := by
   ext x; simp [mem_levelSet_iff, sub_eq_zero]

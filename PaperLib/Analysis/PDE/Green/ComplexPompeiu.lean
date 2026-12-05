@@ -60,25 +60,31 @@ def complexContourFun (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) : F := deriv 
 @[simp, grind =]
 theorem complexContourFun_apply (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     complexContourFun f γ t = deriv γ t • f (γ t) := by rfl
+
 /-- The complex contour integrand of the zero field vanishes identically. -/
 @[simp] theorem complexContourFun_zero (γ : ℝ → ℂ) : complexContourFun (0 : ℂ → F) γ = 0 := by
   ext t; simp
+
 /-- Pointwise additivity of `complexContourFun` in `f`. -/
 theorem complexContourFun_add (f₁ f₂ : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     complexContourFun (f₁ + f₂) γ t = complexContourFun f₁ γ t + complexContourFun f₂ γ t := by
   simp only [complexContourFun_apply, Pi.add_apply, smul_add]
+
 /-- Pointwise subtraction of `complexContourFun` in `f`. -/
 theorem complexContourFun_sub (f₁ f₂ : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     complexContourFun (f₁ - f₂) γ t = complexContourFun f₁ γ t - complexContourFun f₂ γ t := by
   simp only [complexContourFun_apply, Pi.sub_apply, smul_sub]
+
 /-- Pointwise negation of `complexContourFun` in `f`. -/
 theorem complexContourFun_neg (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     complexContourFun (-f) γ t = -complexContourFun f γ t := by
   simp only [complexContourFun_apply, Pi.neg_apply, smul_neg]
+
 /-- Complex-scalar homogeneity of `complexContourFun`. -/
 theorem complexContourFun_const_smul (c : ℂ) (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     complexContourFun (fun z ↦ c • f z) γ t = c • complexContourFun f γ t := by
   rw [complexContourFun_apply, complexContourFun_apply, smul_comm]
+
 /-- Decomposition of `f(z) dz = f(z) dx + (I • f(z)) dy` as `vectorCirculationFun`. -/
 theorem complexContourFun_eq_vectorCirculationFun (f : ℂ → F) (γ : ℝ → ℂ) :
     complexContourFun f γ = vectorCirculationFun f (fun z ↦ Complex.I • f z) γ := by
@@ -86,6 +92,7 @@ theorem complexContourFun_eq_vectorCirculationFun (f : ℂ → F) (γ : ℝ → 
   rw [complexContourFun_apply, vectorCirculationFun_apply]
   conv_lhs => rw [(Complex.re_add_im (deriv γ t)).symm]
   rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
+
 /-- At any real-differentiable point `z`, `vectorCurl f (I • f) z = (2 * I) • ∂̄f(z)(1)`. -/
 theorem vectorCurl_I_smul {f : ℂ → F} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     vectorCurl f (fun w ↦ Complex.I • f w) z =
@@ -99,6 +106,7 @@ theorem vectorCurl_I_smul {f : ℂ → F} {z : ℂ} (hf : DifferentiableAt ℝ f
   rw [vectorCurl_apply, hIf, TauCeti.conjWirtingerDeriv_apply]
   simp only [smul_apply, smul_eq_mul, mul_one, smul_add, smul_smul, hc1, hc2, neg_one_smul]
   abel
+
 /-- The raw conjugate-complex contour integrand `conj(deriv γ t) • f (γ t)` (`f(z) d z̄`). -/
 def conjContourFun (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) : F := starRingEnd ℂ (deriv γ t) • f (γ t)
 
@@ -106,25 +114,31 @@ def conjContourFun (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) : F := starRingE
 @[simp, grind =]
 theorem conjContourFun_apply (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     conjContourFun f γ t = starRingEnd ℂ (deriv γ t) • f (γ t) := by rfl
+
 /-- The conjugate-complex contour integrand of the zero field vanishes identically. -/
 @[simp] theorem conjContourFun_zero (γ : ℝ → ℂ) : conjContourFun (0 : ℂ → F) γ = 0 := by
   ext t; simp
+
 /-- Pointwise additivity of `conjContourFun` in `f`. -/
 theorem conjContourFun_add (f₁ f₂ : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     conjContourFun (f₁ + f₂) γ t = conjContourFun f₁ γ t + conjContourFun f₂ γ t := by
   simp only [conjContourFun_apply, Pi.add_apply, smul_add]
+
 /-- Pointwise subtraction of `conjContourFun` in `f`. -/
 theorem conjContourFun_sub (f₁ f₂ : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     conjContourFun (f₁ - f₂) γ t = conjContourFun f₁ γ t - conjContourFun f₂ γ t := by
   simp only [conjContourFun_apply, Pi.sub_apply, smul_sub]
+
 /-- Pointwise negation of `conjContourFun` in `f`. -/
 theorem conjContourFun_neg (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     conjContourFun (-f) γ t = -conjContourFun f γ t := by
   simp only [conjContourFun_apply, Pi.neg_apply, smul_neg]
+
 /-- Complex-scalar homogeneity of `conjContourFun`. -/
 theorem conjContourFun_const_smul (c : ℂ) (f : ℂ → F) (γ : ℝ → ℂ) (t : ℝ) :
     conjContourFun (fun z ↦ c • f z) γ t = c • conjContourFun f γ t := by
   rw [conjContourFun_apply, conjContourFun_apply, smul_comm]
+
 /-- Decomposition of `f(z) d z̄ = f(z) dx - (I • f(z)) dy` as `vectorCirculationFun`. -/
 theorem conjContourFun_eq_vectorCirculationFun (f : ℂ → F) (γ : ℝ → ℂ) :
     conjContourFun f γ = vectorCirculationFun f (fun z ↦ -(Complex.I • f z)) γ := by
@@ -134,6 +148,7 @@ theorem conjContourFun_eq_vectorCirculationFun (f : ℂ → F) (γ : ℝ → ℂ
     apply Complex.ext <;> simp
   conv_lhs => rw [hv]
   rw [sub_eq_add_neg, add_smul, neg_smul, mul_smul, Complex.coe_smul, Complex.coe_smul, smul_neg]
+
 /-- At any real-differentiable point `z`, `vectorCurl f (-(I • f)) z = -(2 * I) • ∂f(z)(1)`. -/
 theorem vectorCurl_neg_I_smul {f : ℂ → F} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
     vectorCurl f (fun w ↦ -(Complex.I • f w)) z =
@@ -198,6 +213,7 @@ theorem green_ac_complex_winding_sum {ι : Type*} {s : Finset ι} {γ : ι → �
       ∑ i ∈ s, (w i : ℝ) • ∫ t in a i..b i, complexContourFun f (γ i) t :=
     Finset.sum_congr rfl fun i _ ↦ by rw [← Complex.ofReal_intCast, Complex.coe_smul]; rfl
   rw [hlhs, h.2.2, setIntegral_congr_fun hU.measurableSet hcurl, integral_smul]
+
 /-- **Banach-valued complex Green–Stokes theorem** (`∮ f dz = 2i ∬ w_γ ∂̄f`) on `U`. -/
 theorem green_ac_complex_winding {γ : ℝ → ℂ} {a b : ℝ} {U : Set ℂ} {f : ℂ → F}
     (hab : a < b) (hγ : AbsolutelyContinuousOnInterval γ a b) (hclosed : γ a = γ b)
@@ -214,6 +230,7 @@ theorem green_ac_complex_winding {γ : ℝ → ℂ} {a b : ℝ} {U : Set ℂ} {f
     (fun z hz ↦ by simpa using hindex z hz)
   simpa only [Finset.sum_singleton, Int.cast_one, one_mul, one_smul, Finset.mem_singleton,
     forall_eq, forall_const, true_implies] using h
+
 /-- **Global Banach-valued complex Green–Stokes theorem** for globally `C¹` fields `f : ℂ → F`. -/
 theorem green_ac_complex {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → F}
     (hab : a < b) (hγ : AbsolutelyContinuousOnInterval γ a b) (hclosed : γ a = γ b)
@@ -226,6 +243,7 @@ theorem green_ac_complex {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → F}
   simpa only [IntegrableOn, Measure.restrict_univ, setIntegral_univ] using
     green_ac_complex_winding hab hγ hclosed isOpen_univ (subset_univ _) hf.contDiffOn
       (fun z hz ↦ False.elim (hz (mem_univ z)))
+
 /-- **Banach-valued complex Jordan–Green–Stokes theorem** for a simple closed AC curve. -/
 theorem green_ac_complex_jordan {γ : ℝ → ℂ} {a b : ℝ} {U : Set ℂ} {f : ℂ → F}
     (hab : a < b) (hγ : AbsolutelyContinuousOnInterval γ a b) (hclosed : γ a = γ b)

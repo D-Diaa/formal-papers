@@ -113,13 +113,16 @@ def IsStochasticMatrix (P : V → V → ℝ) : Prop :=
 
 theorem isStochasticMatrix_def (P : V → V → ℝ) :
     IsStochasticMatrix P = ((∀ u v, 0 ≤ P u v) ∧ ∀ u, Summable (P u) ∧ ∑' v, P u v = 1) := rfl
+
 @[simp, grind =] theorem isStochasticMatrix_iff {P : V → V → ℝ} :
     IsStochasticMatrix P ↔ (∀ u v, 0 ≤ P u v) ∧ ∀ u, Summable (P u) ∧ ∑' v, P u v = 1 := Iff.rfl
 
 theorem IsStochasticMatrix.nonneg {P : V → V → ℝ} (hP : IsStochasticMatrix P) (u v : V) :
     0 ≤ P u v := hP.1 u v
+
 theorem IsStochasticMatrix.summable {P : V → V → ℝ} (hP : IsStochasticMatrix P) (u : V) :
     Summable (P u) := (hP.2 u).1
+
 theorem IsStochasticMatrix.tsum_eq_one {P : V → V → ℝ} (hP : IsStochasticMatrix P) (u : V) :
     ∑' v, P u v = 1 := (hP.2 u).2
 
@@ -138,6 +141,7 @@ def IsRowFiniteMatrix (P : V → V → ℝ) : Prop :=
 
 theorem isRowFiniteMatrix_def (P : V → V → ℝ) :
     IsRowFiniteMatrix P = (∀ u, {v : V | P u v ≠ 0}.Finite) := rfl
+
 @[simp, grind =] theorem isRowFiniteMatrix_iff {P : V → V → ℝ} :
     IsRowFiniteMatrix P ↔ ∀ u, {v : V | P u v ≠ 0}.Finite := Iff.rfl
 
@@ -156,6 +160,7 @@ def IsLevelIncreasing (P : V → V → ℝ) (lvl : V → ℕ) : Prop :=
 
 theorem isLevelIncreasing_def (P : V → V → ℝ) (lvl : V → ℕ) :
     IsLevelIncreasing P lvl = (∀ u v, 0 < P u v → lvl u < lvl v) := rfl
+
 @[simp, grind =] theorem isLevelIncreasing_iff {P : V → V → ℝ} {lvl : V → ℕ} :
     IsLevelIncreasing P lvl ↔ ∀ u v, 0 < P u v → lvl u < lvl v := Iff.rfl
 
@@ -166,6 +171,7 @@ def IsMatrixHarmonic (P : V → V → ℝ) (h : V → ℝ) : Prop :=
 
 theorem isMatrixHarmonic_def (P : V → V → ℝ) (h : V → ℝ) :
     IsMatrixHarmonic P h = (∀ u, Summable (fun v ↦ P u v * h v) ∧ ∑' v, P u v * h v = h u) := rfl
+
 @[simp, grind =] theorem isMatrixHarmonic_iff {P : V → V → ℝ} {h : V → ℝ} :
     IsMatrixHarmonic P h ↔
       ∀ u, Summable (fun v ↦ P u v * h v) ∧ ∑' v, P u v * h v = h u := Iff.rfl
@@ -275,6 +281,7 @@ noncomputable def matrixPow (P : V → V → ℝ) (n : ℕ) (u v : V) : ℝ :=
 
 theorem matrixPow_def (P : V → V → ℝ) (n : ℕ) (u v : V) :
     matrixPow P n u v = (((transitionKernelOfMatrix P) ^ n) u {v}).toReal := rfl
+
 theorem matrixPow_nonneg (P : V → V → ℝ) (n : ℕ) (u v : V) : 0 ≤ matrixPow P n u v :=
   ENNReal.toReal_nonneg
 
@@ -481,6 +488,7 @@ def firstVisitAtEvent (v : V) (n : ℕ) : Set (ℕ → V) := {ω | ω n = v ∧ 
 
 @[simp, grind =] theorem mem_visitEvent {v : V} {ω : ℕ → V} :
     ω ∈ visitEvent v ↔ ∃ n : ℕ, ω n = v := Iff.rfl
+
 @[simp, grind =] theorem mem_firstVisitAtEvent {v : V} {n : ℕ} {ω : ℕ → V} :
     ω ∈ firstVisitAtEvent v n ↔ ω n = v ∧ ∀ k < n, ω k ≠ v := Iff.rfl
 
@@ -592,7 +600,9 @@ noncomputable def greenFun (P : V → V → ℝ) (u v : V) : ℝ :=
 
 theorem greenFun_def (P : V → V → ℝ) (u v : V) :
     greenFun P u v = (greenFunENNReal P u v).toReal := rfl
+
 theorem greenFun_nonneg (P : V → V → ℝ) (u v : V) : 0 ≤ greenFun P u v := ENNReal.toReal_nonneg
+
 theorem ofReal_greenFun {P : V → V → ℝ} {u v : V} (hfin : greenFunENNReal P u v ≠ ⊤) :
     ENNReal.ofReal (greenFun P u v) = greenFunENNReal P u v := ENNReal.ofReal_toReal hfin
 
@@ -617,6 +627,7 @@ noncomputable def visitProb (P : V → V → ℝ) (u v : V) : ℝ :=
 
 theorem visitProb_def (P : V → V → ℝ) (u v : V) :
     visitProb P u v = (pathLaw P u).real (visitEvent v) := rfl
+
 theorem visitProb_nonneg (P : V → V → ℝ) (u v : V) : 0 ≤ visitProb P u v :=
   MeasureTheory.measureReal_nonneg
 
@@ -667,6 +678,7 @@ def IsTransientChain (P : V → V → ℝ) : Prop :=
 
 theorem isTransientChain_def (P : V → V → ℝ) :
     IsTransientChain P = (∀ u : V, greenFunENNReal P u u < ⊤) := rfl
+
 @[simp, grind =] theorem isTransientChain_iff {P : V → V → ℝ} :
     IsTransientChain P ↔ ∀ u : V, greenFunENNReal P u u < ⊤ := Iff.rfl
 
@@ -847,6 +859,7 @@ def IsReachableFrom (P : V → V → ℝ) (o : V) : Prop :=
 
 theorem isReachableFrom_def (P : V → V → ℝ) (o : V) :
     IsReachableFrom P o = (∀ u : V, ∃ n : ℕ, 0 < matrixPow P n o u) := rfl
+
 @[simp, grind =] theorem isReachableFrom_iff {P : V → V → ℝ} {o : V} :
     IsReachableFrom P o ↔ ∀ u : V, ∃ n : ℕ, 0 < matrixPow P n o u := Iff.rfl
 
@@ -977,6 +990,7 @@ noncomputable def martinKernel (P : V → V → ℝ) (o u v : V) : ℝ :=
 
 theorem martinKernel_def (P : V → V → ℝ) (o u v : V) :
     martinKernel P o u v = greenFun P u v / greenFun P o v := rfl
+
 theorem martinKernel_nonneg (P : V → V → ℝ) (o u v : V) : 0 ≤ martinKernel P o u v :=
   div_nonneg (greenFun_nonneg P u v) (greenFun_nonneg P o v)
 
@@ -994,10 +1008,13 @@ noncomputable def martinBound (P : V → V → ℝ) (o u : V) : ℝ :=
 
 theorem martinBound_def (P : V → V → ℝ) (o u : V) :
     martinBound P o u = (visitProb P o u)⁻¹ := rfl
+
 theorem martinBound_nonneg (P : V → V → ℝ) (o u : V) : 0 ≤ martinBound P o u :=
   inv_nonneg.mpr (visitProb_nonneg P o u)
+
 theorem martinBound_pos {P : V → V → ℝ} {o u : V} (hu : 0 < visitProb P o u) :
     0 < martinBound P o u := inv_pos.mpr hu
+
 theorem martinBound_root {P : V → V → ℝ} (hP : IsStochasticMatrix P) (o : V) :
     martinBound P o o = 1 := by rw [martinBound_def, visitProb_self hP o, inv_one]
 
@@ -1044,6 +1061,7 @@ def IsMartinWeight (P : V → V → ℝ) (o : V) (w : V → ℝ) : Prop :=
 theorem isMartinWeight_def (P : V → V → ℝ) (o : V) (w : V → ℝ) :
     IsMartinWeight P o w = ((∀ u : V, 0 < w u) ∧ Summable w ∧
       Summable (fun u : V ↦ w u * (martinBound P o u + 1))) := rfl
+
 @[simp, grind =] theorem isMartinWeight_iff {P : V → V → ℝ} {o : V} {w : V → ℝ} :
     IsMartinWeight P o w ↔ (∀ u : V, 0 < w u) ∧ Summable w ∧
       Summable (fun u : V ↦ w u * (martinBound P o u + 1)) := Iff.rfl

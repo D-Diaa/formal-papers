@@ -111,19 +111,28 @@ variable {pNorm : ℝ → Seminorm 𝕜 X} {T : ℝ → ℝ → X →L[𝕜] X} 
 include h
 
 lemma K_pos : 0 < K := h.1
+
 lemma a_pos : 0 < a := h.2.1
+
 lemma diag (t : ℝ) : T t t = ContinuousLinearMap.id 𝕜 X := h.2.2.1 t
+
 lemma diag_apply (t : ℝ) (x : X) : T t t x = x := by rw [h.diag t, ContinuousLinearMap.id_apply]
+
 lemma comp {t s τ : ℝ} (hτs : τ ≤ s) (hst : s ≤ t) : T t s ∘L T s τ = T t τ :=
   h.2.2.2.1 t s τ hτs hst
+
 lemma comp_apply {t s τ : ℝ} (hτs : τ ≤ s) (hst : s ≤ t) (x : X) :
     T t s (T s τ x) = T t τ x := DFunLike.congr_fun (h.comp hτs hst) x
+
 lemma continuousOn_right (x : X) (τ : ℝ) : ContinuousOn (fun t ↦ T t τ x) (Set.Ici τ) :=
   (h.2.2.2.2.1 x τ).1
+
 lemma continuousOn_left (x : X) (τ : ℝ) : ContinuousOn (fun s ↦ T τ s x) (Set.Iic τ) :=
   (h.2.2.2.2.1 x τ).2
+
 lemma bound {t τ : ℝ} (hτt : τ ≤ t) (x : X) :
     pNorm t (T t τ x) ≤ K * Real.exp (a * (t - τ)) * pNorm τ x := h.2.2.2.2.2 t τ hτt x
+
 lemma toIsTimedEvolutionFamily : IsTimedEvolutionFamily pNorm T := ⟨K, a, h⟩
 
 /-- Operator norm bound $\|T(t, s)\| \le K C e^{a(t - s) + \varepsilon |s|}$ for $s \le t$ when
@@ -148,13 +157,18 @@ variable {pNorm : ℝ → Seminorm 𝕜 X} {T : ℝ → ℝ → X →L[𝕜] X}
 include h
 
 lemma diag (t : ℝ) : T t t = ContinuousLinearMap.id 𝕜 X := let ⟨_, _, h'⟩ := h; h'.diag t
+
 lemma diag_apply (t : ℝ) (x : X) : T t t x = x := let ⟨_, _, h'⟩ := h; h'.diag_apply t x
+
 lemma comp {t s τ : ℝ} (hτs : τ ≤ s) (hst : s ≤ t) : T t s ∘L T s τ = T t τ :=
   let ⟨_, _, h'⟩ := h; h'.comp hτs hst
+
 lemma comp_apply {t s τ : ℝ} (hτs : τ ≤ s) (hst : s ≤ t) (x : X) :
     T t s (T s τ x) = T t τ x := let ⟨_, _, h'⟩ := h; h'.comp_apply hτs hst x
+
 lemma continuousOn_right (x : X) (τ : ℝ) : ContinuousOn (fun t ↦ T t τ x) (Set.Ici τ) :=
   let ⟨_, _, h'⟩ := h; h'.continuousOn_right x τ
+
 lemma continuousOn_left (x : X) (τ : ℝ) : ContinuousOn (fun s ↦ T τ s x) (Set.Iic τ) :=
   let ⟨_, _, h'⟩ := h; h'.continuousOn_left x τ
 

@@ -934,6 +934,7 @@ private theorem koikeMatrixB_det_eq_rhs {N p q : ℕ} (hN : p + q ≤ N) (t : Fi
 private theorem sum_partition_cast {n m : ℕ} (h : n = m) {M : Type*} [AddCommMonoid M]
     (f : YoungDiagram → M) :
     (∑ ν : n.Partition, f (ofPartition ν)) = ∑ ν : m.Partition, f (ofPartition ν) := by subst h; rfl
+
 private theorem coeff_lr_mul_alternant_betaFinsupp (γ : YoungDiagram) {k m : ℕ}
     (μ : k.Partition) (ν : m.Partition) :
     (diagramSchurPoly (γ.colLen 0) ℂ (ofPartition μ) *
@@ -1193,11 +1194,13 @@ private theorem unitaryWeylChar_one (N : ℕ) (l : DominantWeight N) :
 
 private theorem ofPartition_partition_zero (ν : Nat.Partition 0) : ofPartition ν = ⊥ :=
   YoungDiagram.ext ((card_eq_zero.mp (card_ofPartition ν)).trans YoungDiagram.cells_bot.symm)
+
 private theorem sum_partition_zero {M : Type*} [AddCommMonoid M] (f : Nat.Partition 0 → M) :
     (∑ ν : Nat.Partition 0, f ν) = f default :=
   sum_eq_single default (fun ν _ hne ↦ absurd (YoungDiagram.ofPartition_injective
     ((ofPartition_partition_zero ν).trans (ofPartition_partition_zero default).symm)) hne)
     (fun h ↦ absurd (mem_univ _) h)
+
 private theorem partition_one_eq_indiscrete (ν : Nat.Partition 1) :
     ν = Nat.Partition.indiscrete 1 := by
   apply Nat.Partition.ext; have hsum : ν.parts.sum = 1 := ν.parts_sum
@@ -1206,6 +1209,7 @@ private theorem partition_one_eq_indiscrete (ν : Nat.Partition 1) :
   have hne : ν.parts.card ≠ 0 := fun h0 ↦ by rw [Multiset.card_eq_zero.mp h0] at hsum; simp at hsum
   obtain ⟨x, hx⟩ := Multiset.card_eq_one.mp (by omega : ν.parts.card = 1)
   rw [hx] at hsum ⊢; simp only [Multiset.sum_singleton] at hsum; subst hsum; simp
+
 private theorem sum_partition_one {M : Type*} [AddCommMonoid M] (f : Nat.Partition 1 → M) :
     (∑ ν : Nat.Partition 1, f ν) = f (Nat.Partition.indiscrete 1) :=
   sum_eq_single (Nat.Partition.indiscrete 1)
@@ -1297,6 +1301,7 @@ noncomputable def hookContentPoly (γ : YoungDiagram) : Polynomial ℚ :=
 theorem hookContentPoly_def (γ : YoungDiagram) :
     hookContentPoly γ = ∏ c ∈ γ.cells,
       Polynomial.C ((γ.hookLength c : ℚ)⁻¹) * (Polynomial.X + Polynomial.C ((c.2 : ℚ) - c.1)) := rfl
+
 /-- The degree of `TauCeti.hookContentPoly γ` is `γ.card`. -/
 @[simp]
 theorem natDegree_hookContentPoly (γ : YoungDiagram) : (hookContentPoly γ).natDegree = γ.card := by
@@ -1306,6 +1311,7 @@ theorem natDegree_hookContentPoly (γ : YoungDiagram) : (hookContentPoly γ).nat
     rw [(monic_X_add_C _).leadingCoeff_C_mul]; exact hne c)]
   simp only [natDegree_C_mul (hne _), natDegree_X_add_C, sum_const, smul_eq_mul, mul_one,
     YoungDiagram.card]
+
 /-- The leading coefficient of `TauCeti.hookContentPoly γ` equals `f^γ / |γ|!`. -/
 theorem leadingCoeff_hookContentPoly (γ : YoungDiagram) :
     (hookContentPoly γ).leadingCoeff =
@@ -1314,17 +1320,20 @@ theorem leadingCoeff_hookContentPoly (γ : YoungDiagram) :
   simp only [(monic_X_add_C _).leadingCoeff_C_mul, prod_inv_distrib]
   rw [← standardCount_def, cast_standardCount_eq_factorial_div_prod_hookLength (K := ℚ) γ]
   field_simp
+
 /-- The leading coefficient of `TauCeti.hookContentPoly γ` is strictly positive. -/
 theorem leadingCoeff_hookContentPoly_pos (γ : YoungDiagram) :
     0 < (hookContentPoly γ).leadingCoeff := by
   rw [leadingCoeff_hookContentPoly, ← standardCount_def]
   have := Nat.pos_of_ne_zero (standardCount_ne_zero γ); positivity
+
 /-- For `γ.colLen 0 ≤ N`, evaluating `TauCeti.hookContentPoly γ` at `N` gives
 `weylDimension (weightOfShape N γ)`. -/
 theorem eval_hookContentPoly {N : ℕ} (γ : YoungDiagram) (hγ : γ.colLen 0 ≤ N) :
     (hookContentPoly γ).eval (N : ℚ) = (weylDimension (weightOfShape N γ) : ℚ) := by
   rw [hookContentPoly_def, eval_prod, weylDimension_weightOfShape_eq_prod_div hγ]
   exact prod_congr rfl fun _ _ ↦ by simp only [eval_mul, eval_C, eval_add, eval_X]; ring
+
 /-- **Magee's composite dimension polynomial** for fixed Young diagrams `α, β`:
 the signed linear combination of products `hookContentPoly α₁ * hookContentPoly β₁`
 coming from Koike's rational Schur theorem. -/
@@ -1336,6 +1345,7 @@ noncomputable def koikeDimensionPoly (α β : YoungDiagram) : Polynomial ℚ :=
         (Nat.card (LRTableau (ofPartition μ) α (ofPartition α₁)) : ℚ) *
         (Nat.card (LRTableau (ofPartition μ.conjugate) β (ofPartition β₁)) : ℚ)) *
         (hookContentPoly (ofPartition α₁) * hookContentPoly (ofPartition β₁))
+
 theorem koikeDimensionPoly_def (α β : YoungDiagram) :
     koikeDimensionPoly α β =
       ∑ p₁ ∈ Finset.range (min α.card β.card + 1),
@@ -1344,12 +1354,14 @@ theorem koikeDimensionPoly_def (α β : YoungDiagram) :
             (Nat.card (LRTableau (ofPartition μ) α (ofPartition α₁)) : ℚ) *
             (Nat.card (LRTableau (ofPartition μ.conjugate) β (ofPartition β₁)) : ℚ)) *
             (hookContentPoly (ofPartition α₁) * hookContentPoly (ofPartition β₁)) := rfl
+
 private noncomputable def koikeDimensionPolyTail (α β : YoungDiagram) : Polynomial ℚ :=
   ∑ p₁ ∈ (range (min α.card β.card + 1)).erase 0,
     ∑ μ : p₁.Partition, ∑ α₁ : (α.card - p₁).Partition, ∑ β₁ : (β.card - p₁).Partition,
       C ((-1 : ℚ) ^ p₁ * (Nat.card (LRTableau (ofPartition μ) α (ofPartition α₁)) : ℚ) *
         (Nat.card (LRTableau (ofPartition μ.conjugate) β (ofPartition β₁)) : ℚ)) *
         (hookContentPoly (ofPartition α₁) * hookContentPoly (ofPartition β₁))
+
 private theorem sum_lr_bot_left_poly (γ : YoungDiagram) (f : YoungDiagram → Polynomial ℚ) :
     (∑ δ : (γ.card - 0).Partition,
       C (Nat.card (LRTableau ⊥ γ (ofPartition δ)) : ℚ) * f (ofPartition δ)) = f γ := by
@@ -1360,6 +1372,7 @@ private theorem sum_lr_bot_left_poly (γ : YoungDiagram) (f : YoungDiagram → P
           (h.symm.trans (ofPartition_shapePartition γ).symm))])
       (fun h ↦ absurd (mem_univ _) h),
     ofPartition_shapePartition, natCard_lrTableau_bot_left γ γ]; simp
+
 private theorem koikeDimensionPoly_split (α β : YoungDiagram) :
     koikeDimensionPoly α β =
       hookContentPoly α * hookContentPoly β + koikeDimensionPolyTail α β := by
@@ -1373,6 +1386,7 @@ private theorem koikeDimensionPoly_split (α β : YoungDiagram) :
       hookContentPoly γ * hookContentPoly β from
       fun γ ↦ sum_lr_bot_left_poly β (fun δ ↦ hookContentPoly γ * hookContentPoly δ)]
   exact sum_lr_bot_left_poly α (fun γ ↦ hookContentPoly γ * hookContentPoly β)
+
 private theorem degree_hookContentPoly_mul (α β : YoungDiagram) :
     (hookContentPoly α * hookContentPoly β).degree = ((α.card + β.card : ℕ) : WithBot ℕ) := by
   have hne := mul_ne_zero (leadingCoeff_hookContentPoly_pos α).ne'
@@ -1381,9 +1395,11 @@ private theorem degree_hookContentPoly_mul (α β : YoungDiagram) :
     (leadingCoeff_ne_zero.mp (leadingCoeff_hookContentPoly_pos α).ne')
     (leadingCoeff_ne_zero.mp (leadingCoeff_hookContentPoly_pos β).ne')), natDegree_mul' hne,
     natDegree_hookContentPoly, natDegree_hookContentPoly]
+
 private theorem degree_sum_lt_coe {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℚ) (n : ℕ)
     (h : ∀ i ∈ s, (f i).degree < (n : WithBot ℕ)) : (∑ i ∈ s, f i).degree < (n : WithBot ℕ) :=
   (degree_sum_le s f).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe n)).mpr h)
+
 private theorem degree_C_mul_hookContentPoly_mul_lt {α β : YoungDiagram} {p₁ : ℕ} (hp₁_pos : 0 < p₁)
     (hp₁_le : p₁ ≤ min α.card β.card) (c : ℚ) (α₁ : (α.card - p₁).Partition)
     (β₁ : (β.card - p₁).Partition) :
@@ -1395,6 +1411,7 @@ private theorem degree_C_mul_hookContentPoly_mul_lt {α β : YoungDiagram} {p₁
     exact WithBot.coe_lt_coe.mpr (Nat.add_lt_add_of_lt_of_le
       (Nat.sub_lt (lt_of_lt_of_le hp₁_pos (hp₁_le.trans (min_le_left _ _))) hp₁_pos)
       (Nat.sub_le _ _))
+
 private theorem degree_koikeDimensionPolyTail_lt (α β : YoungDiagram) :
     (koikeDimensionPolyTail α β).degree < (hookContentPoly α * hookContentPoly β).degree := by
   rw [degree_hookContentPoly_mul, koikeDimensionPolyTail]

@@ -417,18 +417,24 @@ instance instGroup : Group (GreitherPareigisSkewBrace G N) where
   div_eq_mul_inv _ _ := rfl
 
 @[simp, grind =] theorem toG_one : (1 : GreitherPareigisSkewBrace G N).toG = 1 := rfl
+
 @[simp, grind =] theorem toG_mul (x y : GreitherPareigisSkewBrace G N) :
     (x * y).toG = x.toG * y.toG := rfl
+
 @[simp, grind =] theorem toG_inv (x : GreitherPareigisSkewBrace G N) : x⁻¹.toG = x.toG⁻¹ := rfl
+
 @[simp, grind =] theorem toG_div (x y : GreitherPareigisSkewBrace G N) :
     (x / y).toG = x.toG * y.toG⁻¹ := rfl
 
 @[simp, grind =] theorem toNEquiv_zero : toNEquiv (0 : GreitherPareigisSkewBrace G N) = 1 :=
   toNEquiv.apply_symm_apply 1
+
 @[simp, grind =] theorem toNEquiv_add (x y : GreitherPareigisSkewBrace G N) :
     toNEquiv (x + y) = toNEquiv x * toNEquiv y := toNEquiv.apply_symm_apply _
+
 @[simp, grind =] theorem toNEquiv_neg (x : GreitherPareigisSkewBrace G N) :
     toNEquiv (-x) = (toNEquiv x)⁻¹ := toNEquiv.apply_symm_apply _
+
 @[simp, grind =] theorem toNEquiv_sub (x y : GreitherPareigisSkewBrace G N) :
     toNEquiv (x - y) = toNEquiv x * (toNEquiv y)⁻¹ := toNEquiv.apply_symm_apply _
 

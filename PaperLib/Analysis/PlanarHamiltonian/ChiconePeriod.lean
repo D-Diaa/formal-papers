@@ -50,24 +50,30 @@ namespace ODE
 
 /-- Chicone's auxiliary function `W(v) / W'(v) ^ 2` measuring local anharmonicity of `W`. -/
 noncomputable def chiconeAux (W W' : ℝ → ℝ) (v : ℝ) : ℝ := W v / (W' v) ^ 2
+
 theorem chiconeAux_def (W W' : ℝ → ℝ) : chiconeAux W W' = fun v ↦ W v / (W' v) ^ 2 := rfl
+
 @[simp, grind =] theorem chiconeAux_apply (W W' : ℝ → ℝ) (v : ℝ) :
     chiconeAux W W' v = W v / (W' v) ^ 2 := rfl
 
 /-- First derivative `(W'(v) ^ 2 - 2 * W(v) * W''(v)) / W'(v) ^ 3` of `chiconeAux W W'`. -/
 noncomputable def chiconeAuxDeriv (W W' W'' : ℝ → ℝ) (v : ℝ) : ℝ :=
   ((W' v) ^ 2 - 2 * W v * W'' v) / (W' v) ^ 3
+
 theorem chiconeAuxDeriv_def (W W' W'' : ℝ → ℝ) :
     chiconeAuxDeriv W W' W'' = fun v ↦ ((W' v) ^ 2 - 2 * W v * W'' v) / (W' v) ^ 3 := rfl
+
 @[simp, grind =] theorem chiconeAuxDeriv_apply (W W' W'' : ℝ → ℝ) (v : ℝ) :
     chiconeAuxDeriv W W' W'' v = ((W' v) ^ 2 - 2 * W v * W'' v) / (W' v) ^ 3 := rfl
 
 /-- Continuous extension of `chiconeAuxDeriv` across a nondegenerate center `v₀`. -/
 noncomputable def chiconeAuxDerivExt (W W' W'' W''' : ℝ → ℝ) (v₀ v : ℝ) : ℝ :=
   if v = v₀ then -W''' v₀ / (3 * (W'' v₀) ^ 2) else chiconeAuxDeriv W W' W'' v
+
 theorem chiconeAuxDerivExt_def (W W' W'' W''' : ℝ → ℝ) (v₀ : ℝ) :
     chiconeAuxDerivExt W W' W'' W''' v₀ =
       fun v ↦ if v = v₀ then -W''' v₀ / (3 * (W'' v₀) ^ 2) else chiconeAuxDeriv W W' W'' v := rfl
+
 @[simp, grind =] theorem chiconeAuxDerivExt_apply (W W' W'' W''' : ℝ → ℝ) (v₀ v : ℝ) :
     chiconeAuxDerivExt W W' W'' W''' v₀ v =
       if v = v₀ then -W''' v₀ / (3 * (W'' v₀) ^ 2) else chiconeAuxDeriv W W' W'' v := rfl
@@ -76,9 +82,11 @@ theorem chiconeAuxDerivExt_def (W W' W'' W''' : ℝ → ℝ) (v₀ : ℝ) :
 `N(v) = 6 * W(v) * W''(v) ^ 2 - 3 * W'(v) ^ 2 * W''(v) - 2 * W(v) * W'(v) * W'''(v)`. -/
 def chiconeNumerator (W W' W'' W''' : ℝ → ℝ) (v : ℝ) : ℝ :=
   6 * W v * (W'' v) ^ 2 - 3 * (W' v) ^ 2 * W'' v - 2 * W v * W' v * W''' v
+
 theorem chiconeNumerator_def (W W' W'' W''' : ℝ → ℝ) :
     chiconeNumerator W W' W'' W''' =
       fun v ↦ 6 * W v * (W'' v) ^ 2 - 3 * (W' v) ^ 2 * W'' v - 2 * W v * W' v * W''' v := rfl
+
 @[simp, grind =] theorem chiconeNumerator_apply (W W' W'' W''' : ℝ → ℝ) (v : ℝ) :
     chiconeNumerator W W' W'' W''' v =
       6 * W v * (W'' v) ^ 2 - 3 * (W' v) ^ 2 * W'' v - 2 * W v * W' v * W''' v := rfl
@@ -318,8 +326,10 @@ theorem isHamiltonianWell_iff {W W' W'' W''' : ℝ → ℝ} {v_lo v_hi v₀ E_ma
 /-- Chicone's signed square-root coordinate `u(v) = sgn(v - v₀) * √(W v)`. -/
 noncomputable def chiconeCoord (W : ℝ → ℝ) (v₀ v : ℝ) : ℝ :=
   if v < v₀ then -Real.sqrt (W v) else Real.sqrt (W v)
+
 theorem chiconeCoord_def (W : ℝ → ℝ) (v₀ : ℝ) :
     chiconeCoord W v₀ = fun v ↦ if v < v₀ then -Real.sqrt (W v) else Real.sqrt (W v) := rfl
+
 @[simp, grind =] theorem chiconeCoord_apply (W : ℝ → ℝ) (v₀ v : ℝ) :
     chiconeCoord W v₀ v = if v < v₀ then -Real.sqrt (W v) else Real.sqrt (W v) := rfl
 
@@ -327,9 +337,11 @@ theorem chiconeCoord_def (W : ℝ → ℝ) (v₀ : ℝ) :
 at `v = v₀`. -/
 noncomputable def chiconeCoordDeriv (W W' W'' : ℝ → ℝ) (v₀ v : ℝ) : ℝ :=
   if v = v₀ then Real.sqrt (W'' v₀ / 2) else W' v / (2 * chiconeCoord W v₀ v)
+
 theorem chiconeCoordDeriv_def (W W' W'' : ℝ → ℝ) (v₀ : ℝ) :
     chiconeCoordDeriv W W' W'' v₀ =
       fun v ↦ if v = v₀ then Real.sqrt (W'' v₀ / 2) else W' v / (2 * chiconeCoord W v₀ v) := rfl
+
 @[simp, grind =] theorem chiconeCoordDeriv_apply (W W' W'' : ℝ → ℝ) (v₀ v : ℝ) :
     chiconeCoordDeriv W W' W'' v₀ v =
       if v = v₀ then Real.sqrt (W'' v₀ / 2) else W' v / (2 * chiconeCoord W v₀ v) := rfl
@@ -339,6 +351,7 @@ to the unique `v ∈ (v_lo, v_hi)` with `chiconeCoord W v₀ v = u` (so `W(g u) 
 noncomputable def chiconeInv (W : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ) : ℝ := by
   classical
   exact if h : ∃ v ∈ Ioo v_lo v_hi, chiconeCoord W v₀ v = u then Classical.choose h else v₀
+
 theorem chiconeInv_def (W : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ)
     [Decidable (∃ v ∈ Ioo v_lo v_hi, chiconeCoord W v₀ v = u)] :
     chiconeInv W v_lo v_hi v₀ u =
@@ -349,10 +362,12 @@ theorem chiconeInv_def (W : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ)
 `√(2 / W''(v₀))` at `u = 0`. -/
 noncomputable def chiconeInvDeriv (W W' W'' : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ) : ℝ :=
   if u = 0 then Real.sqrt (2 / W'' v₀) else 2 * u / W' (chiconeInv W v_lo v_hi v₀ u)
+
 theorem chiconeInvDeriv_def (W W' W'' : ℝ → ℝ) (v_lo v_hi v₀ : ℝ) :
     chiconeInvDeriv W W' W'' v_lo v_hi v₀ =
       fun u ↦ if u = 0 then Real.sqrt (2 / W'' v₀) else 2 * u / W' (chiconeInv W v_lo v_hi v₀ u) :=
   rfl
+
 @[simp, grind =] theorem chiconeInvDeriv_apply (W W' W'' : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ) :
     chiconeInvDeriv W W' W'' v_lo v_hi v₀ u =
       if u = 0 then Real.sqrt (2 / W'' v₀) else 2 * u / W' (chiconeInv W v_lo v_hi v₀ u) := rfl
@@ -360,9 +375,11 @@ theorem chiconeInvDeriv_def (W W' W'' : ℝ → ℝ) (v_lo v_hi v₀ : ℝ) :
 /-- Explicit second derivative `g''(u) = 2 * chiconeAuxDerivExt W W' W'' W''' v₀ (g u)`. -/
 noncomputable def chiconeInvSecondDeriv (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ) : ℝ :=
   2 * chiconeAuxDerivExt W W' W'' W''' v₀ (chiconeInv W v_lo v_hi v₀ u)
+
 theorem chiconeInvSecondDeriv_def (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v₀ : ℝ) :
     chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ = fun u ↦
       2 * chiconeAuxDerivExt W W' W'' W''' v₀ (chiconeInv W v_lo v_hi v₀ u) := rfl
+
 @[simp, grind =] theorem chiconeInvSecondDeriv_apply
     (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v₀ u : ℝ) :
     chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ u =
@@ -411,6 +428,7 @@ private lemma IsHamiltonianWell.tendsto_auxDeriv_center :
     (hw.continuousOn_deriv3.continuousAt (Ioo_mem_nhds hw.v_lo_lt hw.v₀_lt))
 
 theorem chiconeCoord_center : chiconeCoord W v₀ v₀ = 0 := by simp [hw.pot_center]
+
 theorem chiconeCoord_sq {v : ℝ} (hv : v ∈ Ioo v_lo v_hi) : (chiconeCoord W v₀ v) ^ 2 = W v := by
   rw [chiconeCoord_apply]; split_ifs <;> simp [Real.sq_sqrt (hw.pot_nonneg hv)]
 
@@ -536,8 +554,10 @@ theorem chiconeInv_spec {u : ℝ} (hu : u ∈ Ioo (-Real.sqrt E_max) (Real.sqrt 
 
 theorem chiconeInv_mem_Ioo {u : ℝ} (hu : u ∈ Ioo (-Real.sqrt E_max) (Real.sqrt E_max)) :
     chiconeInv W v_lo v_hi v₀ u ∈ Ioo v_lo v_hi := (chiconeInv_spec hw hu).1
+
 theorem chiconeCoord_chiconeInv {u : ℝ} (hu : u ∈ Ioo (-Real.sqrt E_max) (Real.sqrt E_max)) :
     chiconeCoord W v₀ (chiconeInv W v_lo v_hi v₀ u) = u := (chiconeInv_spec hw hu).2
+
 theorem chiconeInv_eq_of_coord_eq {u v : ℝ} (hu : u ∈ Ioo (-Real.sqrt E_max) (Real.sqrt E_max))
     (hv : v ∈ Ioo v_lo v_hi) (heq : chiconeCoord W v₀ v = u) :
     chiconeInv W v_lo v_hi v₀ u = v :=
@@ -714,8 +734,10 @@ end WellProperties
 `T(E) = 2 * ∫ v in y..z, (Real.sqrt (2 * (E - W v)))⁻¹`. -/
 noncomputable def hamiltonianPeriod (W : ℝ → ℝ) (E y z : ℝ) : ℝ :=
   2 * ∫ v in y..z, (Real.sqrt (2 * (E - W v)))⁻¹
+
 theorem hamiltonianPeriod_def (W : ℝ → ℝ) :
     hamiltonianPeriod W = fun E y z ↦ 2 * ∫ v in y..z, (Real.sqrt (2 * (E - W v)))⁻¹ := rfl
+
 @[simp, grind =] theorem hamiltonianPeriod_apply (W : ℝ → ℝ) (E y z : ℝ) :
     hamiltonianPeriod W E y z = 2 * ∫ v in y..z, (Real.sqrt (2 * (E - W v)))⁻¹ := rfl
 
@@ -732,12 +754,14 @@ noncomputable def chiconePeriodDeriv (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v�
   (Real.sqrt (2 * E))⁻¹ * ∫ θ in (0 : ℝ)..(Real.pi / 2),
     (chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ (Real.sqrt E * Real.sin θ) -
       chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ (-(Real.sqrt E * Real.sin θ))) * Real.sin θ
+
 theorem chiconePeriodDeriv_def (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v₀ : ℝ) :
     chiconePeriodDeriv W W' W'' W''' v_lo v_hi v₀ = fun E ↦
       (Real.sqrt (2 * E))⁻¹ * ∫ θ in (0 : ℝ)..(Real.pi / 2),
         (chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ (Real.sqrt E * Real.sin θ) -
           chiconeInvSecondDeriv W W' W'' W''' v_lo v_hi v₀ (-(Real.sqrt E * Real.sin θ))) *
           Real.sin θ := rfl
+
 @[simp, grind =] theorem chiconePeriodDeriv_apply
     (W W' W'' W''' : ℝ → ℝ) (v_lo v_hi v₀ E : ℝ) :
     chiconePeriodDeriv W W' W'' W''' v_lo v_hi v₀ E =

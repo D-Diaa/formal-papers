@@ -350,13 +350,21 @@ def realBasisN2 : Fin 9 → ℝ → ℝ → ℝ
   | ⟨8, _⟩ => sphericalHarmonicRe 2 2
 
 @[simp, grind =] theorem realBasisN2_zero : realBasisN2 0 = sphericalHarmonicRe 0 0 := rfl
+
 @[simp, grind =] theorem realBasisN2_one : realBasisN2 1 = sphericalHarmonicIm 1 1 := rfl
+
 @[simp, grind =] theorem realBasisN2_two : realBasisN2 2 = sphericalHarmonicRe 1 0 := rfl
+
 @[simp, grind =] theorem realBasisN2_three : realBasisN2 3 = sphericalHarmonicRe 1 1 := rfl
+
 @[simp, grind =] theorem realBasisN2_four : realBasisN2 4 = sphericalHarmonicIm 2 2 := rfl
+
 @[simp, grind =] theorem realBasisN2_five : realBasisN2 5 = sphericalHarmonicIm 2 1 := rfl
+
 @[simp, grind =] theorem realBasisN2_six : realBasisN2 6 = sphericalHarmonicRe 2 0 := rfl
+
 @[simp, grind =] theorem realBasisN2_seven : realBasisN2 7 = sphericalHarmonicRe 2 1 := rfl
+
 @[simp, grind =] theorem realBasisN2_eight : realBasisN2 8 = sphericalHarmonicRe 2 2 := rfl
 
 private lemma one_sub_cos_sq_rpow_half_eq_sin {φ : ℝ} (hφ : φ ∈ Set.Icc 0 π) :

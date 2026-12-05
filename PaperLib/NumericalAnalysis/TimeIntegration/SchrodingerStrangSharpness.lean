@@ -163,12 +163,17 @@ private def stdGauss : 𝓢(ℝ, ℂ) :=
   SchwartzMap.gaussian (by simpa using Real.pi_pos : 0 < (Real.pi : ℂ).re)
 
 private def stdGaussLp : Lp ℂ 2 (volume : Measure ℝ) := stdGauss.toLp 2 volume
+
 private def g2pi (η : ℝ) : ℝ := Real.exp (-(2 * Real.pi) * η ^ 2)
+
 private def oscI0 : ℝ := ∫ η : ℝ, g2pi η
+
 private def oscKerr : ℝ :=
   8 * Real.pi ^ 3 * (∫ η : ℝ, η ^ 2 * g2pi η) +
     8 * Real.pi ^ 2 * (∫ η : ℝ, |η| * g2pi η) + 2 * Real.pi * oscI0
+
 private def cRem : ℝ := 1 / (4 * Real.pi ^ 2) + 1 / (48 * Real.pi ^ 3) + 2 * Real.pi
+
 private def modGauss (a x : ℝ) : ℂ :=
   Complex.exp (-(Real.pi : ℂ) * (x : ℂ) ^ 2 + Complex.I * (a : ℂ) * (x : ℂ))
 

@@ -708,12 +708,15 @@ section Witnesses
 
 /-- Darts of `segment` form a finite type (`Bool`). -/
 local instance instFintypeSegmentDartEdgeZeta : Fintype segment.E := inferInstanceAs (Fintype Bool)
+
 /-- Vertices of `segment` carry decidable equality (`Bool`). -/
 local instance instDecidableEqSegmentVEdgeZeta : DecidableEq segment.V :=
   inferInstanceAs (DecidableEq Bool)
+
 /-- Darts of `rose Unit` form a finite type (`Unit × Bool`). -/
 local instance instFintypeRoseUnitDartEdgeZeta : Fintype (rose Unit).E :=
   inferInstanceAs (Fintype (Unit × Bool))
+
 /-- Vertices of `rose Unit` carry decidable equality (`PUnit`). -/
 local instance instDecidableEqRoseUnitVEdgeZeta : DecidableEq (rose Unit).V :=
   inferInstanceAs (DecidableEq PUnit)

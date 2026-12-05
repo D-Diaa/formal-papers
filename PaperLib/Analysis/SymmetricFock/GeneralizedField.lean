@@ -61,18 +61,23 @@ def qMap (J : H ≃ₗᵢ⋆[ℂ] H) : H →ₗ[ℝ] WithLp 2 (H × H) where
   map_add' f g := WithLp.ofLp_injective 2 <| Prod.ext rfl (map_add J f g)
   map_smul' r f := WithLp.ofLp_injective 2 <| Prod.ext rfl (by
     change J ((r : ℂ) • f) = (r : ℂ) • J f; rw [map_smulₛₗ, Complex.conj_ofReal])
+
 theorem qMap_def (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) : qMap J f = WithLp.toLp 2 (f, J f) := by rfl
+
 @[simp, grind =] theorem qMap_apply (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) :
     qMap J f = WithLp.toLp 2 (f, J f) := by rfl
+
 /-- Norm formula `‖qMap J f‖ = Real.sqrt 2 * ‖f‖`. -/
 theorem norm_qMap (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) : ‖qMap J f‖ = Real.sqrt 2 * ‖f‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp <| by
     rw [qMap_apply, WithLp.prod_norm_sq_eq_of_L2, mul_pow, Real.sq_sqrt (by norm_num)]; simp; ring
+
 /-- Inner product of two diagonal vectors: `⟪qMap J x, qMap J y⟫_ℂ = 2 * Re ⟪x, y⟫_ℂ`. -/
 theorem inner_qMap_qMap (J : H ≃ₗᵢ⋆[ℂ] H) (x y : H) :
     ⟪qMap J x, qMap J y⟫_ℂ = ((2 * (⟪x, y⟫_ℂ).re : ℝ) : ℂ) := by
   rw [qMap_apply, qMap_apply, WithLp.prod_inner_apply]
   simp only [inner_conjLinearIsometryEquiv]; rw [← inner_conj_symm y x, Complex.add_conj]
+
 /-- Swapped antiunitary equivalence `(f, g) ↦ (J g, J f)` on `WithLp 2 (H × H)`. -/
 def swapConj (J : H ≃ₗᵢ⋆[ℂ] H) : WithLp 2 (H × H) ≃ₗᵢ⋆[ℂ] WithLp 2 (H × H) where
   toFun F := WithLp.toLp 2 (J F.snd, J F.fst)
@@ -84,36 +89,46 @@ def swapConj (J : H ≃ₗᵢ⋆[ℂ] H) : WithLp 2 (H × H) ≃ₗᵢ⋆[ℂ] W
   right_inv _ := WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
   norm_map' F := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2]; simp; ring
+
 theorem swapConj_def (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     swapConj J F = WithLp.toLp 2 (J F.snd, J F.fst) := by rfl
+
 @[simp, grind =] theorem swapConj_apply (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     swapConj J F = WithLp.toLp 2 (J F.snd, J F.fst) := by rfl
+
 /-- `swapConj J` is an antiunitary conjugation whenever `J` is a conjugation. -/
 theorem isConjugation_swapConj {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) :
     IsConjugation (swapConj J) := fun _ ↦
   WithLp.ofLp_injective 2 <| Prod.ext (by simp [hJ.apply_apply]) (by simp [hJ.apply_apply])
+
 /-- Diagonal vectors `qMap J f` are fixed by `swapConj J` when `J` is a conjugation. -/
 theorem swapConj_qMap {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (f : H) :
     swapConj J (qMap J f) = qMap J f :=
   WithLp.ofLp_injective 2 <| Prod.ext (by simp [hJ.apply_apply]) (by simp)
+
 /-- Inner product identity `⟪qMap J η, swapConj J F⟫_ℂ = conj ⟪qMap J η, F⟫_ℂ`. -/
 theorem inner_qMap_swapConj {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (η : H)
     (F : WithLp 2 (H × H)) : ⟪qMap J η, swapConj J F⟫_ℂ = starRingEnd ℂ ⟪qMap J η, F⟫_ℂ := by
   conv_lhs => rw [← swapConj_qMap hJ η]
   rw [inner_conjLinearIsometryEquiv, inner_conj_symm]
+
 theorem symplecticSign_def :
     symplecticSign H = ContinuousLinearMap.blockOp (1 : H →L[ℂ] H) 0 0 (-1) := by rfl
+
 @[simp, grind =] theorem symplecticSign_apply (F : WithLp 2 (H × H)) :
     symplecticSign H F = WithLp.toLp 2 (F.fst, -F.snd) := by
   rw [symplecticSign_def, ContinuousLinearMap.blockOp_apply]; simp
+
 /-- `symplecticSign H` is self-adjoint on a complete Hilbert space `H`. -/
 theorem isSelfAdjoint_symplecticSign [CompleteSpace H] : IsSelfAdjoint (symplecticSign H) :=
   (ContinuousLinearMap.isSelfAdjoint_blockOp_iff ..).mpr
     ⟨IsSelfAdjoint.one _, (IsSelfAdjoint.one _).neg, by simp⟩
+
 /-- `symplecticSign H` squares to the identity operator. -/
 theorem symplecticSign_sq : symplecticSign H ∘L symplecticSign H = 1 := by
   rw [symplecticSign_def, ContinuousLinearMap.blockOp_comp_blockOp]
   ext F; exact WithLp.ofLp_injective 2 <| Prod.ext (by simp) (by simp)
+
 theorem inner_symplecticSign_apply (F₁ F₂ : WithLp 2 (H × H)) :
     ⟪F₁, symplecticSign H F₂⟫_ℂ = ⟪F₁.fst, F₂.fst⟫_ℂ - ⟪F₁.snd, F₂.snd⟫_ℂ := by
   rw [symplecticSign_apply, WithLp.prod_inner_apply]
@@ -128,27 +143,35 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- The $k$-th half-power number-operator domain $\mathcal{D}(\mathcal{N}^{k/2})$. -/
 def numberOpPowDomain (k : ℕ) : Submodule ℂ (SymFock H) :=
   fockWeightDomain (fun n : ℕ ↦ (((Real.sqrt (n : ℝ)) ^ k : ℝ) : ℂ))
+
 theorem numberOpPowDomain_def (k : ℕ) : numberOpPowDomain (H := H) k =
     fockWeightDomain (fun n : ℕ ↦ (((Real.sqrt (n : ℝ)) ^ k : ℝ) : ℂ)) := by rfl
+
 private lemma mem_powDom_cast {k m : ℕ} (h : k = m) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain k) : Ψ ∈ numberOpPowDomain m := h ▸ hΨ
+
 private lemma lp_norm_sq_summable (Ψ : SymFock H) : Summable (fun n : ℕ ↦ ‖Ψ n‖ ^ 2) := by
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
     (lp.memℓp Ψ).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+
 @[simp, grind =] theorem mem_numberOpPowDomain_iff (k : ℕ) (Ψ : SymFock H) :
     Ψ ∈ numberOpPowDomain k ↔ Summable (fun n : ℕ ↦ (n : ℝ) ^ k * ‖Ψ n‖ ^ 2) := by
   rw [numberOpPowDomain_def, mem_fockWeightDomain_iff_summable]; refine summable_congr fun n ↦ ?_
   rw [Complex.norm_real, Real.norm_of_nonneg (pow_nonneg (Real.sqrt_nonneg _) k),
     ← pow_mul, mul_comm k 2, pow_mul, Real.sq_sqrt (Nat.cast_nonneg n)]
+
 @[simp] theorem numberOpPowDomain_zero_eq_top : numberOpPowDomain (H := H) 0 = ⊤ := by
   ext Ψ; simp only [mem_numberOpPowDomain_iff, pow_zero, one_mul, Submodule.mem_top, iff_true]
   exact lp_norm_sq_summable Ψ
+
 @[simp] theorem numberOpPowDomain_one_eq_numberOpSqrt :
     numberOpPowDomain (H := H) 1 = (numberOpSqrt (H := H)).domain := by
   ext Ψ; simp [mem_numberOpSqrt_domain_iff]
+
 @[simp] theorem numberOpPowDomain_two_eq_numberOp :
     numberOpPowDomain (H := H) 2 = (numberOp (H := H)).domain := by
   ext Ψ; simp [mem_numberOp_domain_iff]
+
 /-- The domains `numberOpPowDomain k` form an antitone filtration in `k : ℕ`. -/
 theorem numberOpPowDomain_antitone {k m : ℕ} (hkm : k ≤ m) :
     numberOpPowDomain (H := H) m ≤ numberOpPowDomain (H := H) k := fun Ψ hΨ ↦ by
@@ -161,12 +184,15 @@ theorem numberOpPowDomain_antitone {k m : ℕ} (hkm : k ≤ m) :
     · simp only [Nat.cast_zero, zero_pow hk.ne', zero_mul]; positivity
   · nlinarith [mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ (Nat.one_le_cast.mpr hn) hkm) (sq_nonneg ‖Ψ n‖), sq_nonneg ‖Ψ n‖]
+
 theorem numberOpPowDomain_le_numberOpSqrt {k : ℕ} (hk : 1 ≤ k) :
     numberOpPowDomain (H := H) k ≤ (numberOpSqrt (H := H)).domain :=
   numberOpPowDomain_one_eq_numberOpSqrt (H := H) ▸ numberOpPowDomain_antitone hk
+
 theorem numberOpPowDomain_le_numberOp {k : ℕ} (hk : 2 ≤ k) :
     numberOpPowDomain (H := H) k ≤ (numberOp (H := H)).domain :=
   numberOpPowDomain_two_eq_numberOp (H := H) ▸ numberOpPowDomain_antitone hk
+
 /-- Every coherent vector `expVec f` belongs to `numberOpPowDomain k` for all `k : ℕ`. -/
 theorem expVec_mem_numberOpPowDomain (k : ℕ) (f : H) : expVec f ∈ numberOpPowDomain k := by
   rw [numberOpPowDomain_def]
@@ -178,15 +204,18 @@ theorem expVec_mem_numberOpPowDomain (k : ℕ) (f : H) : expVec f ∈ numberOpPo
     (by positivity)
   exact pow_le_pow_left₀ (Real.sqrt_nonneg _)
     (h1.trans (by exact_mod_cast Nat.lt_two_pow_self (n := n))) k
+
 /-- The Fock vacuum belongs to `numberOpPowDomain k` for every `k : ℕ`. -/
 theorem vacuum_mem_numberOpPowDomain (k : ℕ) : (vacuum : SymFock H) ∈ numberOpPowDomain k :=
   expVec_zero_vec (H := H) ▸ expVec_mem_numberOpPowDomain k 0
+
 /-- Every finite-particle vector belongs to `numberOpPowDomain k` for every `k : ℕ`. -/
 theorem finiteParticleSubmodule_le_numberOpPowDomain (k : ℕ) :
     FiniteParticleSubmodule H ≤ numberOpPowDomain (H := H) k := fun Ψ hΨ ↦
   (mem_numberOpPowDomain_iff k Ψ).mpr <|
     summable_of_ne_finset_zero (s := (mem_finiteParticleSubmodule_iff.mp hΨ).toFinset) fun n hn ↦
       by simp [of_not_not fun hne ↦ hn ((Set.Finite.mem_toFinset _).mpr hne)]
+
 private lemma mem_numberOpPowDomain_add_two_iff (k : ℕ) (Ψ : SymFock H) :
     Ψ ∈ numberOpPowDomain (k + 2) ↔
       ∃ hΨ : Ψ ∈ (numberOp (H := H)).domain, numberOp ⟨Ψ, hΨ⟩ ∈ numberOpPowDomain k := by
@@ -197,6 +226,7 @@ private lemma mem_numberOpPowDomain_add_two_iff (k : ℕ) (Ψ : SymFock H) :
       (((mem_numberOpPowDomain_iff (k + 2) Ψ).mp h).congr fun n ↦ (heq _ n).symm)⟩,
     fun ⟨hΨ, hk⟩ ↦ (mem_numberOpPowDomain_iff _ _).mpr
       (((mem_numberOpPowDomain_iff k _).mp hk).congr (heq hΨ))⟩
+
 /-- `annihilOp f` maps `numberOpPowDomain (k + 1)` into `numberOpPowDomain k`. -/
 theorem annihilOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain (k + 1)) :
@@ -214,6 +244,7 @@ theorem annihilOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
   change (n : ℝ) ^ k * ‖annihilSector n f (Ψ (n + 1))‖ ^ 2 ≤ _
   nlinarith [mul_le_mul_of_nonneg_left h2 (pow_nonneg (Nat.cast_nonneg (α := ℝ) n) k),
     mul_le_mul_of_nonneg_right hpow (mul_nonneg (sq_nonneg ‖f‖) (sq_nonneg ‖Ψ (n + 1)‖))]
+
 /-- `createOp f` maps `numberOpPowDomain (k + 1)` into `numberOpPowDomain k`. -/
 theorem createOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain (k + 1)) :
@@ -237,6 +268,7 @@ theorem createOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
   rw [pow_succ ((n : ℝ) + 1) k] at hpow
   nlinarith [mul_le_mul_of_nonneg_left h2 (pow_nonneg (by positivity : (0 : ℝ) ≤ n + 1) k),
     mul_le_mul_of_nonneg_right hpow (mul_nonneg (sq_nonneg ‖f‖) (sq_nonneg ‖Ψ n‖))]
+
 /-- `dGammaBounded A` maps `numberOpPowDomain (k + 2)` into `numberOpPowDomain k`. -/
 theorem dGammaBounded_mem_numberOpPowDomain (k : ℕ) (A : H →L[ℂ] H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain (k + 2)) :
@@ -260,92 +292,114 @@ private lemma annihilOp_add_vec (f₁ f₂ : H) (Ψ : (numberOpSqrt (H := H)).do
     annihilOp (f₁ + f₂) Ψ = annihilOp f₁ Ψ + annihilOp f₂ Ψ := lp.ext <| funext fun n ↦ by
   change annihilSector n (f₁ + f₂) _ = annihilSector n f₁ _ + annihilSector n f₂ _
   rw [annihilSector_add_vec, add_apply]
+
 private lemma annihilOp_smul_vec (c : ℂ) (f : H) (Ψ : (numberOpSqrt (H := H)).domain) :
     annihilOp (c • f) Ψ = starRingEnd ℂ c • annihilOp f Ψ := lp.ext <| funext fun n ↦ by
   change annihilSector n (c • f) _ = starRingEnd ℂ c • annihilSector n f _
   rw [annihilSector_smul_vec, smul_apply]
+
 private lemma createOp_add_vec (f₁ f₂ : H) (Ψ : (numberOpSqrt (H := H)).domain) :
     createOp (f₁ + f₂) Ψ = createOp f₁ Ψ + createOp f₂ Ψ := lp.ext <| funext fun n ↦ by
   rcases n with _ | m
   · simp [createOp_apply_zero]
   · rw [lp.coeFn_add, Pi.add_apply, createOp_apply_succ, createOp_apply_succ,
       createOp_apply_succ, createSector_add_vec, add_apply]
+
 private lemma createOp_smul_vec (c : ℂ) (f : H) (Ψ : (numberOpSqrt (H := H)).domain) :
     createOp (c • f) Ψ = c • createOp f Ψ := lp.ext <| funext fun n ↦ by
   rcases n with _ | m
   · simp [createOp_apply_zero]
   · rw [lp.coeFn_smul, Pi.smul_apply, createOp_apply_succ, createOp_apply_succ,
       createSector_smul_vec, smul_apply]
+
 /-- Generalized bosonic creation operator $A_J^\star(F) = a^*(F_1) + a(J F_2)$. -/
 @[expose] def genCreateOp (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     SymFock H →ₗ.[ℂ] SymFock H :=
   ⟨(numberOpSqrt (H := H)).domain, createOpLinear F.fst + annihilOpLinear (J F.snd)⟩
+
 /-- Generalized bosonic annihilation operator $A_J(F) = a(F_1) + a^*(J F_2)$. -/
 @[expose] def genAnnihilOp (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     SymFock H →ₗ.[ℂ] SymFock H :=
   ⟨(numberOpSqrt (H := H)).domain, annihilOpLinear F.fst + createOpLinear (J F.snd)⟩
+
 theorem genCreateOp_def (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     genCreateOp J F = ⟨(numberOpSqrt (H := H)).domain,
       createOpLinear F.fst + annihilOpLinear (J F.snd)⟩ := by rfl
+
 theorem genAnnihilOp_def (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     genAnnihilOp J F = ⟨(numberOpSqrt (H := H)).domain,
       annihilOpLinear F.fst + createOpLinear (J F.snd)⟩ := by rfl
+
 @[simp, grind =] theorem genCreateOp_domain (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     (genCreateOp J F).domain = (numberOpSqrt (H := H)).domain := by rfl
+
 @[simp, grind =] theorem genAnnihilOp_domain (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     (genAnnihilOp J F).domain = (numberOpSqrt (H := H)).domain := by rfl
+
 @[simp, grind =] theorem genCreateOp_apply (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genCreateOp J F Ψ = createOp F.fst Ψ + annihilOp (J F.snd) Ψ := by rfl
+
 @[simp, grind =] theorem genAnnihilOp_apply (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genAnnihilOp J F Ψ = annihilOp F.fst Ψ + createOp (J F.snd) Ψ := by rfl
+
 private lemma genAnnihilOp_congr_val (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ Φ : SymFock H} (hΨ : Ψ ∈ (numberOpSqrt (H := H)).domain)
     (hΦ : Φ ∈ (numberOpSqrt (H := H)).domain) (h : Ψ = Φ) :
     genAnnihilOp J F ⟨Ψ, hΨ⟩ = genAnnihilOp J F ⟨Φ, hΦ⟩ := by subst h; rfl
+
 private lemma annihilOp_congr_val (f : H) {Ψ Φ : SymFock H}
     (hΨ : Ψ ∈ (numberOpSqrt (H := H)).domain) (hΦ : Φ ∈ (numberOpSqrt (H := H)).domain)
     (h : Ψ = Φ) : annihilOp f ⟨Ψ, hΨ⟩ = annihilOp f ⟨Φ, hΦ⟩ := by subst h; rfl
+
 theorem genCreateOp_add (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genCreateOp J (F₁ + F₂) Ψ = genCreateOp J F₁ Ψ + genCreateOp J F₂ Ψ := by
   rw [genCreateOp_apply, genCreateOp_apply, genCreateOp_apply, WithLp.add_fst, WithLp.add_snd,
     map_add J, createOp_add_vec, annihilOp_add_vec]; abel
+
 theorem genCreateOp_smul (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genCreateOp J (c • F) Ψ = c • genCreateOp J F Ψ := by
   rw [genCreateOp_apply, genCreateOp_apply, WithLp.smul_fst, WithLp.smul_snd, map_smulₛₗ J,
     createOp_smul_vec, annihilOp_smul_vec, Complex.conj_conj, smul_add]
+
 theorem genAnnihilOp_add (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genAnnihilOp J (F₁ + F₂) Ψ = genAnnihilOp J F₁ Ψ + genAnnihilOp J F₂ Ψ := by
   rw [genAnnihilOp_apply, genAnnihilOp_apply, genAnnihilOp_apply, WithLp.add_fst, WithLp.add_snd,
     map_add J, annihilOp_add_vec, createOp_add_vec]; abel
+
 theorem genAnnihilOp_smul (J : H ≃ₗᵢ⋆[ℂ] H) (c : ℂ) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
     genAnnihilOp J (c • F) Ψ = starRingEnd ℂ c • genAnnihilOp J F Ψ := by
   rw [genAnnihilOp_apply, genAnnihilOp_apply, WithLp.smul_fst, WithLp.smul_snd, map_smulₛₗ J,
     annihilOp_smul_vec, createOp_smul_vec, smul_add]
+
 private lemma genAnnihilOp_apply_eq_genCreateOp_swapConj {J : H ≃ₗᵢ⋆[ℂ] H}
     (hJ : IsConjugation J) (F : WithLp 2 (H × H)) (Ψ : (numberOpSqrt (H := H)).domain) :
     genAnnihilOp J F Ψ = genCreateOp J (swapConj J F) Ψ := by
   change annihilOp F.fst Ψ + createOp (J F.snd) Ψ =
     createOp (J F.snd) Ψ + annihilOp (J (J F.fst)) Ψ
   rw [hJ.apply_apply, add_comm]
+
 /-- Symmetry relation $A_J(F) = A_J^\star(\mathcal{J} F)$ when `J` is a conjugation. -/
 theorem genAnnihilOp_eq_genCreateOp_swapConj {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J)
     (F : WithLp 2 (H × H)) : genAnnihilOp J F = genCreateOp J (swapConj J F) :=
   LinearPMap.ext rfl fun Ψ h₁ _ ↦ genAnnihilOp_apply_eq_genCreateOp_swapConj hJ F ⟨Ψ, h₁⟩
+
 /-- On diagonal vectors `qMap J f`, `genCreateOp J` reduces to `fieldOp f`. -/
 theorem genCreateOp_qMap {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (f : H) :
     genCreateOp J (qMap J f) = fieldOp f := LinearPMap.ext rfl fun Ψ h₁ _ ↦ by
   change createOp f ⟨Ψ, h₁⟩ + annihilOp (J (J f)) ⟨Ψ, h₁⟩ =
     createOp f ⟨Ψ, h₁⟩ + annihilOp f ⟨Ψ, h₁⟩; rw [hJ.apply_apply]
+
 /-- On diagonal vectors `qMap J f`, `genAnnihilOp J` reduces to `fieldOp f`. -/
 theorem genAnnihilOp_qMap {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (f : H) :
     genAnnihilOp J (qMap J f) = fieldOp f := by
   rw [genAnnihilOp_eq_genCreateOp_swapConj hJ, swapConj_qMap hJ, genCreateOp_qMap hJ]
+
 /-- Formal adjointness identity `⟪genAnnihilOp J F Ψ, Φ⟫_ℂ = ⟪Ψ, genCreateOp J F Φ⟫_ℂ`. -/
 theorem inner_genAnnihilOp_eq_inner_genCreateOp (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     (Ψ Φ : (numberOpSqrt (H := H)).domain) :
@@ -354,11 +408,13 @@ theorem inner_genAnnihilOp_eq_inner_genCreateOp (J : H ≃ₗᵢ⋆[ℂ] H) (F :
     inner_annihilOp_eq_inner_createOp F.fst Ψ Φ,
     ← inner_conj_symm (Ψ : SymFock H) (annihilOp (J F.snd) Φ),
     inner_annihilOp_eq_inner_createOp (J F.snd) Φ Ψ, inner_conj_symm]
+
 omit [InnerProductSpace ℂ H] in
 private lemma norm_fst_add_norm_snd_le (F : WithLp 2 (H × H)) :
     ‖F.fst‖ + ‖F.snd‖ ≤ Real.sqrt 2 * ‖F‖ := by
   rw [← sq_le_sq₀ (by positivity) (by positivity), mul_pow, Real.sq_sqrt (by norm_num),
     WithLp.prod_norm_sq_eq_of_L2]; nlinarith [sq_nonneg (‖F.fst‖ - ‖F.snd‖)]
+
 /-- Relative bound `‖genCreateOp J F Ψ‖ ≤ √2 * ‖F‖ * ‖(N + 1)^{1/2} Ψ‖`. -/
 theorem norm_genCreateOp_le (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
@@ -367,6 +423,7 @@ theorem norm_genCreateOp_le (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
   have h2 := norm_annihilOp_le_shiftSqrt (J F.snd) Ψ; rw [J.norm_map] at h2
   exact ((norm_add_le _ _).trans (by linarith)).trans
     (mul_le_mul_of_nonneg_right (norm_fst_add_norm_snd_le F) (norm_nonneg _))
+
 /-- Relative bound `‖genAnnihilOp J F Ψ‖ ≤ √2 * ‖F‖ * ‖(N + 1)^{1/2} Ψ‖`. -/
 theorem norm_genAnnihilOp_le (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     (Ψ : (numberOpSqrt (H := H)).domain) :
@@ -375,6 +432,7 @@ theorem norm_genAnnihilOp_le (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
   have h2 := norm_createOp_le (J F.snd) Ψ; rw [J.norm_map] at h2
   exact ((norm_add_le _ _).trans (by linarith)).trans
     (mul_le_mul_of_nonneg_right (norm_fst_add_norm_snd_le F) (norm_nonneg _))
+
 /-- `genAnnihilOp J F` maps `numberOpPowDomain (k + 1)` into `numberOpPowDomain k`. -/
 theorem genAnnihilOp_mem_numberOpPowDomain (k : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ numberOpPowDomain (k + 1)) :
@@ -382,6 +440,7 @@ theorem genAnnihilOp_mem_numberOpPowDomain (k : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H)
       (Nat.succ_le_succ (Nat.zero_le k)) hΨ⟩ ∈ numberOpPowDomain k :=
   (numberOpPowDomain k).add_mem
     (annihilOp_mem_numberOpPowDomain k F.fst hΨ) (createOp_mem_numberOpPowDomain k (J F.snd) hΨ)
+
 /-- `genCreateOp J F` maps `numberOpPowDomain (k + 1)` into `numberOpPowDomain k`. -/
 theorem genCreateOp_mem_numberOpPowDomain (k : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ numberOpPowDomain (k + 1)) :
@@ -389,18 +448,21 @@ theorem genCreateOp_mem_numberOpPowDomain (k : ℕ) (J : H ≃ₗᵢ⋆[ℂ] H) 
       (Nat.succ_le_succ (Nat.zero_le k)) hΨ⟩ ∈ numberOpPowDomain k :=
   (numberOpPowDomain k).add_mem
     (createOp_mem_numberOpPowDomain k F.fst hΨ) (annihilOp_mem_numberOpPowDomain k (J F.snd) hΨ)
+
 theorem genAnnihilOp_mem_numberOpSqrt_domain (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
     genAnnihilOp J F ⟨Ψ, numberOp_domain_le_numberOpSqrt_domain hΨ⟩ ∈
       (numberOpSqrt (H := H)).domain :=
   (numberOpSqrt (H := H)).domain.add_mem
     (annihilOp_mem_numberOpSqrt_domain F.fst hΨ) (createOp_mem_numberOpSqrt_domain (J F.snd) hΨ)
+
 theorem genCreateOp_mem_numberOpSqrt_domain (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
     genCreateOp J F ⟨Ψ, numberOp_domain_le_numberOpSqrt_domain hΨ⟩ ∈
       (numberOpSqrt (H := H)).domain :=
   (numberOpSqrt (H := H)).domain.add_mem
     (createOp_mem_numberOpSqrt_domain F.fst hΨ) (annihilOp_mem_numberOpSqrt_domain (J F.snd) hΨ)
+
 /-- **Generalized bosonic CCR**: `[A_J(F₁), A_J^*(F₂)] Ψ = ⟪F₁, S F₂⟫_ℂ • Ψ`. -/
 theorem genAnnihilOp_genCreateOp_sub (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
@@ -433,6 +495,7 @@ theorem genAnnihilOp_genCreateOp_sub (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : Wi
     createOp_comm_on_numberOp_domain (J F₁.snd) F₂.fst hΨ
   exact (congrArg₂ HSub.hSub hA hB).trans <| by
     rw [inner_symplecticSign_apply, sub_smul, ← hccr1, ← hccr2, hca, hcc]; abel
+
 /-- Commutator $[A_J(F_1), A_J(F_2)]\Psi = \langle F_1, S \mathcal{J} F_2\rangle \Psi$. -/
 theorem genAnnihilOp_comm_sub {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J)
     (F₁ F₂ : WithLp 2 (H × H)) {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
@@ -455,14 +518,19 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The Weyl shift operator `weylShift η = (weylOp η).symm`. -/
 def weylShift (η : H) : SymFock H ≃ₗᵢ[ℂ] SymFock H := (weylOp η).symm
+
 theorem weylShift_def (η : H) : weylShift η = (weylOp η).symm := by rfl
+
 @[simp, grind =] theorem weylShift_apply (η : H) (Ψ : SymFock H) :
     weylShift η Ψ = (weylOp η).symm Ψ := by rfl
+
 @[simp] theorem weylShift_symm (η : H) : (weylShift η).symm = weylOp η := by rfl
+
 theorem weylShift_symm_mem_numberOpSqrt_domain (η : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ (numberOpSqrt (H := H)).domain) :
     (weylShift η).symm Ψ ∈ (numberOpSqrt (H := H)).domain := by
   rw [weylShift_symm]; exact weylOp_mem_numberOpSqrt_domain η hΨ
+
 private theorem eq_zero_of_summable_norm_of_hasSum_real_pow {a : ℕ → ℂ}
     (ha : Summable (fun k : ℕ ↦ ‖a k‖))
     (hs : ∀ t : ℝ, HasSum (fun k : ℕ ↦ a k * (t : ℂ) ^ k) 0) (m : ℕ) : a m = 0 := by
@@ -500,13 +568,16 @@ private theorem eq_zero_of_summable_norm_of_hasSum_real_pow {a : ℕ → ℂ}
     have hss := Summable.of_nonneg_of_le (fun _ ↦ by positivity) hbd (htail.mul_left t)
     rw [eq_neg_of_add_eq_zero_left h0, norm_neg, ← tsum_mul_left]
     exact (norm_tsum_le_tsum_norm hss).trans (Summable.tsum_le_tsum hbd hss (htail.mul_left t))
+
 private lemma weylOp_expVec_mem_numberOp_domain (f g : H) :
     weylOp f (expVec g) ∈ (numberOp (H := H)).domain := by
   rw [weylOp_expVec]; exact (numberOp (H := H)).domain.smul_mem _ (expVec_mem_numberOp_domain _)
+
 private def weylShiftNumberRHS (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ (numberOp (H := H)).domain) : SymFock H :=
   numberOp ⟨Ψ, hΨ⟩ + fieldOp f ⟨Ψ, numberOp_domain_le_numberOpSqrt_domain hΨ⟩ +
     ((‖f‖ ^ 2 : ℝ) : ℂ) • Ψ
+
 private lemma weylOp_symm_numberOp_weylOp_expVec (f g : H) :
     (weylOp f).symm (numberOp ⟨weylOp f (expVec g), weylOp_expVec_mem_numberOp_domain f g⟩) =
       weylShiftNumberRHS f (expVec_mem_numberOp_domain g) := by
@@ -528,6 +599,7 @@ private lemma weylOp_symm_numberOp_weylOp_expVec (f g : H) :
       (numberOp_expVec_eq_createOp_expVec g).symm,
     inner_add_right, add_smul, (annihilOp_expVec f g).symm, inner_self_eq_norm_sq_to_K]
   change _ = _ + (createOp f e + annihilOp f e) + _; push_cast; abel
+
 private theorem weylOp_numberOp_sector_eq (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ (numberOp (H := H)).domain) (n : ℕ) :
     (n : ℂ) • (weylOp f Ψ) n = (weylOp f (weylShiftNumberRHS f hΨ)) n := by
@@ -584,6 +656,7 @@ private theorem weylOp_numberOp_sector_eq (f : H) {Ψ : SymFock H}
   have h0 := (mul_eq_zero.mp
     (eq_zero_of_summable_norm_of_hasSum_real_pow ha_sum hsum n)).resolve_left hne
   rwa [inner_sub_left, sub_eq_zero] at h0
+
 /-- `weylOp f` preserves `(numberOp (H := H)).domain`. -/
 theorem weylOp_mem_numberOp_domain (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ (numberOp (H := H)).domain) : weylOp f Ψ ∈ (numberOp (H := H)).domain := by
@@ -591,6 +664,7 @@ theorem weylOp_mem_numberOp_domain (f : H) {Ψ : SymFock H}
   rw [show (fun n : ℕ ↦ (n : ℂ) • (weylOp f Ψ) n) = ⇑(weylOp f (weylShiftNumberRHS f hΨ)) from
     funext (weylOp_numberOp_sector_eq f hΨ)]
   exact lp.memℓp _
+
 /-- Exact Bogoliubov-Weyl conjugation `W(f)⁻¹ N W(f) Ψ = N Ψ + fieldOp f Ψ + ‖f‖² Ψ`. -/
 theorem weylOp_symm_numberOp_weylOp (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
@@ -599,6 +673,7 @@ theorem weylOp_symm_numberOp_weylOp (f : H) {Ψ : SymFock H}
         ((‖f‖ ^ 2 : ℝ) : ℂ) • Ψ := by
   apply (weylOp f).injective; rw [(weylOp f).apply_symm_apply]
   exact lp.ext (funext (weylOp_numberOp_sector_eq f hΨ))
+
 /-- Unitary Weyl operators `weylOp f` preserve `numberOpPowDomain k` for every `k : ℕ`. -/
 theorem weylOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain k) : weylOp f Ψ ∈ numberOpPowDomain k := by
@@ -621,10 +696,12 @@ theorem weylOp_mem_numberOpPowDomain (k : ℕ) (f : H) {Ψ : SymFock H}
       exact ih m (by omega) <| (numberOpPowDomain m).add_mem
         ((numberOpPowDomain m).add_mem hm (numberOpPowDomain_antitone (Nat.le_succ m) hfld))
         ((numberOpPowDomain m).smul_mem _ (numberOpPowDomain_antitone (by omega) hΨ_m2))
+
 /-- `weylShift η` preserves `numberOpPowDomain k` for every `k : ℕ`. -/
 theorem weylShift_mem_numberOpPowDomain (k : ℕ) (η : H) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain k) : weylShift η Ψ ∈ numberOpPowDomain k := by
   rw [weylShift_apply, weylOp_symm]; exact weylOp_mem_numberOpPowDomain k (-η) hΨ
+
 /-- **Weyl shift of the generalized creation operator**. -/
 theorem weylShift_genCreateOp_weylShift_symm {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (η : H)
     (F : WithLp 2 (H × H)) (Ψ : (numberOpSqrt (H := H)).domain) :
@@ -645,6 +722,7 @@ theorem weylShift_genCreateOp_weylShift_symm {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : I
     rw [qMap_apply, WithLp.prod_inner_apply]; simp only [WithLp.ofLp_fst, WithLp.ofLp_snd]
     rw [hJ.inner_left F.snd η]
   rw [hinner, add_smul]; abel
+
 /-- **Weyl shift of the generalized annihilation operator**. -/
 theorem weylShift_genAnnihilOp_weylShift_symm {J : H ≃ₗᵢ⋆[ℂ] H} (hJ : IsConjugation J) (η : H)
     (F : WithLp 2 (H × H)) (Ψ : (numberOpSqrt (H := H)).domain) :
@@ -674,6 +752,7 @@ private def genAnnihilProdAux (J : H ≃ₗᵢ⋆[ℂ] H) :
     ⟨genAnnihilOp J (F 0) ⟨Φ.1,
         numberOpPowDomain_le_numberOpSqrt (Nat.succ_le_succ (Nat.zero_le k)) Φ.2⟩,
       genAnnihilOp_mem_numberOpPowDomain k J (F 0) Φ.2⟩
+
 private lemma genAnnihilProdAux_val_eq (J : H ≃ₗᵢ⋆[ℂ] H) :
     ∀ (n k₁ k₂ : ℕ) (F : Fin n → WithLp 2 (H × H)) {Ψ : SymFock H}
       (h₁ : Ψ ∈ numberOpPowDomain (n + k₁)) (h₂ : Ψ ∈ numberOpPowDomain (n + k₂)),
@@ -683,12 +762,15 @@ private lemma genAnnihilProdAux_val_eq (J : H ≃ₗᵢ⋆[ℂ] H) :
   | n + 1, k₁, k₂, F, _, h₁, h₂ => genAnnihilOp_congr_val J (F 0) _ _ <|
       genAnnihilProdAux_val_eq J n (k₁ + 1) (k₂ + 1) (F ∘ Fin.succ)
         (mem_powDom_cast (Nat.succ_add n k₁) h₁) (mem_powDom_cast (Nat.succ_add n k₂) h₂)
+
 /-- Iterated product $A_J(F_0) A_J(F_1) \cdots A_J(F_{n-1}) \Psi$ on `numberOpPowDomain n`. -/
 def genAnnihilProd (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ) (F : Fin n → WithLp 2 (H × H))
     (Ψ : numberOpPowDomain (H := H) n) : SymFock H :=
   (genAnnihilProdAux J n 0 F Ψ : SymFock H)
+
 @[simp, grind =] theorem genAnnihilProd_zero (J : H ≃ₗᵢ⋆[ℂ] H) (F : Fin 0 → WithLp 2 (H × H))
     (Ψ : numberOpPowDomain (H := H) 0) : genAnnihilProd J 0 F Ψ = (Ψ : SymFock H) := by rfl
+
 /-- `genAnnihilProd J n F` maps `numberOpPowDomain (n + k)` into `numberOpPowDomain k`. -/
 theorem genAnnihilProd_mem_numberOpPowDomain (J : H ≃ₗᵢ⋆[ℂ] H) (k n : ℕ)
     (F : Fin n → WithLp 2 (H × H)) {Ψ : SymFock H} (hΨ : Ψ ∈ numberOpPowDomain (n + k)) :
@@ -698,12 +780,14 @@ theorem genAnnihilProd_mem_numberOpPowDomain (J : H ≃ₗᵢ⋆[ℂ] H) (k n : 
       (genAnnihilProdAux J n k F ⟨Ψ, hΨ⟩ : SymFock H) from
     genAnnihilProdAux_val_eq J n 0 k F _ hΨ]
   exact (genAnnihilProdAux J n k F ⟨Ψ, hΨ⟩).2
+
 theorem genAnnihilProd_mem_numberOpSqrt_domain (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ)
     (F : Fin n → WithLp 2 (H × H)) {Ψ : SymFock H} (hΨ : Ψ ∈ numberOpPowDomain (n + 1)) :
     genAnnihilProd J n F ⟨Ψ, numberOpPowDomain_antitone (Nat.le_succ n) hΨ⟩ ∈
       (numberOpSqrt (H := H)).domain :=
   numberOpPowDomain_one_eq_numberOpSqrt (H := H) ▸
     genAnnihilProd_mem_numberOpPowDomain J 1 n F hΨ
+
 /-- Recursive step for `genAnnihilProd`: peeling off the leftmost factor `F 0`. -/
 theorem genAnnihilProd_succ (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ) (F : Fin (n + 1) → WithLp 2 (H × H))
     (Ψ : numberOpPowDomain (H := H) (n + 1)) :
@@ -713,6 +797,7 @@ theorem genAnnihilProd_succ (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ) (F : Fin (n + 
         genAnnihilProd_mem_numberOpSqrt_domain J n (F ∘ Fin.succ) Ψ.2⟩ :=
   genAnnihilOp_congr_val J (F 0) _ _ (genAnnihilProdAux_val_eq J n 1 0 (F ∘ Fin.succ)
     (mem_powDom_cast (Nat.succ_add n 0) Ψ.2) (numberOpPowDomain_antitone (Nat.le_succ n) Ψ.2))
+
 @[simp] theorem genAnnihilProd_zero_vec (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ)
     (F : Fin n → WithLp 2 (H × H)) : genAnnihilProd J n F 0 = 0 := by
   induction n with
@@ -721,20 +806,25 @@ theorem genAnnihilProd_succ (J : H ≃ₗᵢ⋆[ℂ] H) (n : ℕ) (F : Fin (n + 
     rw [genAnnihilProd_succ]
     exact (genAnnihilOp_congr_val J (F 0) _ (0 : (numberOpSqrt (H := H)).domain).2
       (ih (F ∘ Fin.succ))).trans (genAnnihilOp J (F 0)).map_zero
+
 /-- Vacuum contraction $\omega_J(F_1, F_2) = \langle F_{1,1}, J F_{2,2} \rangle$. -/
 def vacuumPair (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H)) : ℂ := ⟪F₁.fst, J F₂.snd⟫_ℂ
+
 theorem vacuumPair_def (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H)) :
     vacuumPair J F₁ F₂ = ⟪F₁.fst, J F₂.snd⟫_ℂ := by rfl
+
 private lemma inner_vacuum_createOp (f : H) (Ψ : (numberOpSqrt (H := H)).domain) :
     ⟪(vacuum : SymFock H), createOp f Ψ⟫_ℂ = 0 := by
   rw [← inner_annihilOp_eq_inner_createOp f ⟨vacuum, vacuum_mem_numberOpSqrt_domain⟩ Ψ]
   exact (congrArg (⟪·, (Ψ : SymFock H)⟫_ℂ) (annihilOp_vacuum f)).trans (inner_zero_left _)
+
 private lemma inner_vacuum_genAnnihilOp (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOpSqrt (H := H)).domain) :
     ⟪(vacuum : SymFock H), genAnnihilOp J F ⟨Ψ, hΨ⟩⟫_ℂ =
       ⟪(vacuum : SymFock H), annihilOp F.fst ⟨Ψ, hΨ⟩⟫_ℂ :=
   ((inner_add_right _ _ _).trans
     (congrArg _ (inner_vacuum_createOp (J F.snd) ⟨Ψ, hΨ⟩))).trans (add_zero _)
+
 private lemma annihilOp_genAnnihilOp_comm (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) (G : WithLp 2 (H × H))
     {Ψ : SymFock H} (hΨ : Ψ ∈ (numberOp (H := H)).domain) :
     annihilOp f ⟨genAnnihilOp J G ⟨Ψ, numberOp_domain_le_numberOpSqrt_domain hΨ⟩,
@@ -756,6 +846,7 @@ private lemma annihilOp_genAnnihilOp_comm (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) (G
     annihilOp G.fst ⟨annihilOp f Ψs, annihilOp_mem_numberOpSqrt_domain f hΨ⟩ +
       createOp (J G.snd) ⟨annihilOp f Ψs, annihilOp_mem_numberOpSqrt_domain f hΨ⟩ + _
   rw [h1, (annihilOp f).map_add, hcomm, sub_eq_iff_eq_add.mp hccr]; abel
+
 private lemma annihilOp_genAnnihilProd (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) :
     ∀ (m : ℕ) (G : Fin (m + 1) → WithLp 2 (H × H)) (Ψ : numberOpPowDomain (H := H) (m + 2)),
       annihilOp f ⟨genAnnihilProd J (m + 1) G
@@ -818,6 +909,7 @@ private lemma annihilOp_genAnnihilProd (J : H ≃ₗᵢ⋆[ℂ] H) (f : H) :
       exact genAnnihilOp_congr_val J (G 0) _ _ (by simp only [hcomp])
     rw [hG0, hhead, hsum]; conv_rhs => rw [Fin.sum_univ_succ]
     rw [add_assoc, add_comm (∑ j : Fin (m + 1), _)]; rfl
+
 private theorem wick_recurrence (J : H ≃ₗᵢ⋆[ℂ] H) (k : ℕ) (F : Fin (k + 2) → WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H),
         genAnnihilProd J (k + 2) F ⟨vacuum, vacuum_mem_numberOpPowDomain (k + 2)⟩⟫_ℂ =
@@ -830,6 +922,7 @@ private theorem wick_recurrence (J : H ≃ₗᵢ⋆[ℂ] H) (k : ℕ) (F : Fin (
     show (⟨annihilOp (F 0).fst ⟨vacuum, _⟩, _⟩ : numberOpPowDomain (H := H) (k + 1)) = 0 from
       Subtype.ext (annihilOp_vacuum (F 0).fst), genAnnihilProd_zero_vec, zero_add, inner_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [inner_smul_right]; rfl
+
 /-- **Odd Vacuum Wick's Theorem**: the vacuum expectation of any odd-length product vanishes. -/
 theorem inner_vacuum_genAnnihilProd_odd (J : H ≃ₗᵢ⋆[ℂ] H) :
     ∀ (m : ℕ) (F : Fin (2 * m + 1) → WithLp 2 (H × H)),
@@ -853,14 +946,17 @@ def Pairings (m : ℕ) : Finset (Equiv.Perm (Fin (2 * m))) :=
   Finset.univ.filter fun σ ↦
     (∀ j : Fin (m - 1), σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * (j.1 + 1), by omega⟩) ∧
     (∀ j : Fin m, σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * j.1 + 1, by omega⟩)
+
 theorem pairings_def (m : ℕ) :
     Pairings m = Finset.univ.filter fun σ : Equiv.Perm (Fin (2 * m)) ↦
       (∀ j : Fin (m - 1), σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * (j.1 + 1), by omega⟩) ∧
       (∀ j : Fin m, σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * j.1 + 1, by omega⟩) := by rfl
+
 @[simp, grind =] theorem mem_pairings_iff {m : ℕ} {σ : Equiv.Perm (Fin (2 * m))} :
     σ ∈ Pairings m ↔
       (∀ j : Fin (m - 1), σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * (j.1 + 1), by omega⟩) ∧
       (∀ j : Fin m, σ ⟨2 * j.1, by omega⟩ < σ ⟨2 * j.1 + 1, by omega⟩) := by simp [Pairings]
+
 private lemma pairing_apply_zero {m : ℕ} {σ : Equiv.Perm (Fin (2 * (m + 1)))}
     (hσ : σ ∈ Pairings (m + 1)) : σ ⟨0, by omega⟩ = ⟨0, by omega⟩ := by
   rw [mem_pairings_iff] at hσ
@@ -874,11 +970,13 @@ private lemma pairing_apply_zero {m : ℕ} {σ : Equiv.Perm (Fin (2 * (m + 1)))}
       exact (heven _ (by omega)).trans (hσ.2 ⟨k.1 / 2, by omega⟩).le
   have hle := hall (σ.symm ⟨0, by omega⟩); rw [Equiv.apply_symm_apply] at hle
   exact Fin.ext (Nat.eq_zero_of_le_zero hle)
+
 private def consPairingNat (m : ℕ) (p : Fin (2 * m + 1)) (τ : Equiv.Perm (Fin (2 * m))) :
     ∀ n : ℕ, n < 2 * (m + 1) → Fin (2 * (m + 1))
   | 0, _ => ⟨0, by omega⟩
   | 1, _ => p.succ.cast (by omega)
   | r + 2, _ => (p.succAbove (τ ⟨r, by omega⟩)).succ.cast (by omega)
+
 private lemma consPairingNat_injective (m : ℕ) (p : Fin (2 * m + 1))
     (τ : Equiv.Perm (Fin (2 * m))) :
     Function.Injective (fun k : Fin (2 * (m + 1)) ↦ consPairingNat m p τ k.1 k.2) := by
@@ -896,15 +994,19 @@ private lemma consPairingNat_injective (m : ℕ) (p : Fin (2 * m + 1))
     have hfin := congrArg Fin.val (τ.injective (Fin.succAbove_right_injective
       (Fin.ext (by omega) : p.succAbove (τ ⟨r, by omega⟩) = p.succAbove (τ ⟨s, by omega⟩))))
     exact Fin.ext (by dsimp only [Fin.val_mk] at hfin ⊢; omega)
+
 private def consPairing (m : ℕ) (p : Fin (2 * m + 1)) (τ : Equiv.Perm (Fin (2 * m))) :
     Equiv.Perm (Fin (2 * (m + 1))) :=
   Equiv.ofBijective (fun k ↦ consPairingNat m p τ k.1 k.2)
     (Finite.injective_iff_bijective.mp (consPairingNat_injective m p τ))
+
 private lemma consPairing_one (m : ℕ) (p : Fin (2 * m + 1)) (τ : Equiv.Perm (Fin (2 * m))) :
     consPairing m p τ ⟨1, by omega⟩ = p.succ.cast (by omega) := rfl
+
 private lemma consPairing_add_two (m : ℕ) (p : Fin (2 * m + 1)) (τ : Equiv.Perm (Fin (2 * m)))
     (k : Fin (2 * m)) :
     consPairing m p τ ⟨k.1 + 2, by omega⟩ = (p.succAbove (τ k)).succ.cast (by omega) := rfl
+
 private lemma consPairing_mem {m : ℕ} {p : Fin (2 * m + 1)} {τ : Equiv.Perm (Fin (2 * m))}
     (hτ : τ ∈ Pairings m) : consPairing m p τ ∈ Pairings (m + 1) := by
   rw [mem_pairings_iff] at hτ ⊢; refine ⟨fun ⟨r, hr⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ?_⟩
@@ -914,8 +1016,10 @@ private lemma consPairing_mem {m : ℕ} {p : Fin (2 * m + 1)} {τ : Equiv.Perm (
   · rcases r with _ | s
     · exact Nat.zero_lt_succ _
     · exact Nat.succ_lt_succ (p.succAboveOrderEmb.strictMono (hτ.2 ⟨s, by omega⟩))
+
 private def unSuccAbove {k : ℕ} (p y : Fin (k + 1)) (hy : y ≠ p) : Fin k :=
   if h : y.1 < p.1 then ⟨y.1, by omega⟩ else ⟨y.1 - 1, by omega⟩
+
 private lemma succAbove_unSuccAbove {k : ℕ} (p y : Fin (k + 1)) (hy : y ≠ p) :
     p.succAbove (unSuccAbove p y hy) = y := by
   unfold unSuccAbove; split_ifs with h
@@ -923,6 +1027,7 @@ private lemma succAbove_unSuccAbove {k : ℕ} (p y : Fin (k + 1)) (hy : y ≠ p)
   · have hgt : p.1 < y.1 := lt_of_le_of_ne (Nat.le_of_not_lt h) (fun e ↦ hy (Fin.ext e.symm))
     rw [Fin.succAbove_of_le_castSucc _ _ (Nat.le_sub_one_of_lt hgt)]
     exact Fin.ext (by simp; omega)
+
 private lemma consPairing_surj {m : ℕ} {σ : Equiv.Perm (Fin (2 * (m + 1)))}
     (hσ : σ ∈ Pairings (m + 1)) :
     ∃ p : Fin (2 * m + 1), ∃ τ ∈ Pairings m, consPairing m p τ = σ := by
@@ -964,6 +1069,7 @@ private lemma consPairing_surj {m : ℕ} {σ : Equiv.Perm (Fin (2 * (m + 1)))}
       have := hne0 1 (by omega) one_ne_zero
       dsimp only [p, Fin.val_cast, Fin.val_succ, Fin.val_mk]; omega)
   | r + 2 => exact hspec ⟨r, by omega⟩
+
 private theorem sum_pairings_succ (m : ℕ) (w : Fin (2 * (m + 1)) → Fin (2 * (m + 1)) → ℂ) :
     ∑ σ ∈ Pairings (m + 1),
         ∏ j : Fin (m + 1), w (σ ⟨2 * j.1, by omega⟩) (σ ⟨2 * j.1 + 1, by omega⟩) =
@@ -989,6 +1095,7 @@ private theorem sum_pairings_succ (m : ℕ) (w : Fin (2 * (m + 1)) → Fin (2 * 
   · rw [Fin.prod_univ_succ]
     exact congrArg (w ⟨0, by omega⟩ (x.1.succ.cast (by omega)) * ·)
       (Finset.prod_congr rfl fun _ _ ↦ rfl)
+
 /-- **Even Vacuum Wick's Theorem**: sum over canonical pairings `Pairings m` of contractions. -/
 theorem inner_vacuum_genAnnihilProd_even (J : H ≃ₗᵢ⋆[ℂ] H) :
     ∀ (m : ℕ) (F : Fin (2 * m) → WithLp 2 (H × H)),
@@ -1010,16 +1117,19 @@ theorem inner_vacuum_genAnnihilProd_even (J : H ≃ₗᵢ⋆[ℂ] H) :
     rw [wick_recurrence J (2 * m) F', sum_pairings_succ m (fun a b ↦ vacuumPair J (F a) (F b))]
     exact Finset.sum_congr rfl fun p _ ↦ by
       rw [inner_vacuum_genAnnihilProd_even J m (F' ∘ Fin.succ ∘ p.succAbove)]; rfl
+
 private lemma inner_vacuum_genAnnihilProd_two (J : H ≃ₗᵢ⋆[ℂ] H) (G : Fin 2 → WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H), genAnnihilProd J 2 G ⟨vacuum, vacuum_mem_numberOpPowDomain 2⟩⟫_ℂ =
       vacuumPair J (G 0) (G 1) := by
   rw [wick_recurrence J 0 G, Fin.sum_univ_one, genAnnihilProd_zero, inner_vacuum_self, mul_one]
   rfl
+
 /-- One-point vacuum expectation vanishes: `⟪vacuum, A_J(F) vacuum⟫_ℂ = 0`. -/
 theorem inner_vacuum_genAnnihilOp_one (J : H ≃ₗᵢ⋆[ℂ] H) (F : WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H), genAnnihilOp J F ⟨vacuum, vacuum_mem_numberOpSqrt_domain⟩⟫_ℂ = 0 :=
   (inner_vacuum_genAnnihilOp J F vacuum_mem_numberOpSqrt_domain).trans <|
     (congrArg (⟪(vacuum : SymFock H), ·⟫_ℂ) (annihilOp_vacuum F.fst)).trans (inner_zero_right _)
+
 /-- Two-point vacuum expectation: `⟪vacuum, A_J(F₁) A_J(F₂) vacuum⟫_ℂ = vacuumPair J F₁ F₂`. -/
 theorem inner_vacuum_genAnnihilOp_two (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H),
@@ -1030,6 +1140,7 @@ theorem inner_vacuum_genAnnihilOp_two (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ : W
     (inner_vacuum_genAnnihilProd_two J ![F₁, F₂])
   symm; rw [genAnnihilProd_succ]
   exact genAnnihilOp_congr_val J F₁ _ _ (by rw [genAnnihilProd_succ]; rfl)
+
 /-- Three-point vacuum expectation vanishes: `⟪vacuum, A_J(F₁) A_J(F₂) A_J(F₃) vacuum⟫_ℂ = 0`. -/
 theorem inner_vacuum_genAnnihilOp_three (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ F₃ : WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H), genAnnihilOp J F₁ ⟨genAnnihilOp J F₂
@@ -1044,6 +1155,7 @@ theorem inner_vacuum_genAnnihilOp_three (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ F
     (inner_vacuum_genAnnihilProd_odd J 1 ![F₁, F₂, F₃])
   symm; rw [genAnnihilProd_succ]; apply genAnnihilOp_congr_val J F₁
   rw [genAnnihilProd_succ]; apply genAnnihilOp_congr_val J F₂; rw [genAnnihilProd_succ]; rfl
+
 /-- Four-point Vacuum Wick identity. -/
 theorem inner_vacuum_genAnnihilOp_four (J : H ≃ₗᵢ⋆[ℂ] H) (F₁ F₂ F₃ F₄ : WithLp 2 (H × H)) :
     ⟪(vacuum : SymFock H), genAnnihilOp J F₁ ⟨genAnnihilOp J F₂ ⟨genAnnihilOp J F₃
@@ -1076,6 +1188,7 @@ theorem genAnnihilOp_four_complex_witness :
   intro F; have h : vacuumPair complexConjEquiv F F = 1 := by simp [F, vacuumPair_def, qMap_apply]
   rw [wick_recurrence complexConjEquiv 2 (fun _ ↦ F), Fin.sum_univ_three]
   simp only [inner_vacuum_genAnnihilProd_two, Function.comp_apply, h]; norm_num
+
 /-- Concrete nontrivial generalized CCR witness on `H = ℂ`: `[A_J(1,0), A_J^*(1,0)] Ω = Ω`. -/
 theorem genAnnihilOp_genCreateOp_sub_complex_witness :
     let F : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 ((1 : ℂ), (0 : ℂ))

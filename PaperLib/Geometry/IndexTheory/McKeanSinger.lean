@@ -80,24 +80,32 @@ variable {R Epos Eneg : Type*} [Semiring R]
 /-- The **positive chiral Laplacian** `Δ⁺ := D⁻ ∘ D⁺ : Epos →ₗ[R] Epos`. -/
 def chiralLaplacianPos (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) : Epos →ₗ[R] Epos :=
   Dneg.comp Dpos
+
 theorem chiralLaplacianPos_def (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     chiralLaplacianPos Dpos Dneg = Dneg.comp Dpos := rfl
+
 @[simp, grind =] theorem chiralLaplacianPos_apply (Dpos : Epos →ₗ[R] Eneg)
     (Dneg : Eneg →ₗ[R] Epos) (u : Epos) : chiralLaplacianPos Dpos Dneg u = Dneg (Dpos u) := rfl
+
 @[simp] theorem chiralLaplacianPos_zero_left (Dneg : Eneg →ₗ[R] Epos) :
     chiralLaplacianPos (0 : Epos →ₗ[R] Eneg) Dneg = 0 := by ext; simp
+
 @[simp] theorem chiralLaplacianPos_zero_right (Dpos : Epos →ₗ[R] Eneg) :
     chiralLaplacianPos Dpos (0 : Eneg →ₗ[R] Epos) = 0 := by ext; simp
 
 /-- The **negative chiral Laplacian** `Δ⁻ := D⁺ ∘ D⁻ : Eneg →ₗ[R] Eneg`. -/
 def chiralLaplacianNeg (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) : Eneg →ₗ[R] Eneg :=
   Dpos.comp Dneg
+
 theorem chiralLaplacianNeg_def (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     chiralLaplacianNeg Dpos Dneg = Dpos.comp Dneg := rfl
+
 @[simp, grind =] theorem chiralLaplacianNeg_apply (Dpos : Epos →ₗ[R] Eneg)
     (Dneg : Eneg →ₗ[R] Epos) (v : Eneg) : chiralLaplacianNeg Dpos Dneg v = Dpos (Dneg v) := rfl
+
 @[simp] theorem chiralLaplacianNeg_zero_left (Dneg : Eneg →ₗ[R] Epos) :
     chiralLaplacianNeg (0 : Epos →ₗ[R] Eneg) Dneg = 0 := by ext; simp
+
 @[simp] theorem chiralLaplacianNeg_zero_right (Dpos : Epos →ₗ[R] Eneg) :
     chiralLaplacianNeg Dpos (0 : Eneg →ₗ[R] Epos) = 0 := by ext; simp
 
@@ -105,10 +113,12 @@ theorem chiralLaplacianNeg_def (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[
 theorem chiralLaplacianNeg_eq_chiralLaplacianPos_swap
     (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     chiralLaplacianNeg Dpos Dneg = chiralLaplacianPos Dneg Dpos := rfl
+
 /-- `Dpos` intertwines `chiralLaplacianPos` with `chiralLaplacianNeg`. -/
 theorem comp_chiralLaplacianPos (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     Dpos.comp (chiralLaplacianPos Dpos Dneg) = (chiralLaplacianNeg Dpos Dneg).comp Dpos :=
   (LinearMap.comp_assoc Dpos Dneg Dpos).symm
+
 /-- `Dneg` intertwines `chiralLaplacianNeg` with `chiralLaplacianPos`. -/
 theorem comp_chiralLaplacianNeg (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     Dneg.comp (chiralLaplacianNeg Dpos Dneg) = (chiralLaplacianPos Dpos Dneg).comp Dneg :=
@@ -119,6 +129,7 @@ if `Dpos ∘ Tpos = Tneg ∘ Dpos` and `Dneg ∘ Tneg = Tpos ∘ Dneg`. -/
 def IsChiralIntertwiner (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos)
     (Tpos : Epos →ₗ[R] Epos) (Tneg : Eneg →ₗ[R] Eneg) : Prop :=
   Dpos.comp Tpos = Tneg.comp Dpos ∧ Dneg.comp Tneg = Tpos.comp Dneg
+
 @[grind =] theorem isChiralIntertwiner_iff {Dpos : Epos →ₗ[R] Eneg} {Dneg : Eneg →ₗ[R] Epos}
     {Tpos : Epos →ₗ[R] Epos} {Tneg : Eneg →ₗ[R] Eneg} :
     IsChiralIntertwiner Dpos Dneg Tpos Tneg ↔
@@ -135,12 +146,16 @@ include hT
 
 /-- Positive intertwining identity `Dpos ∘ Tpos = Tneg ∘ Dpos`. -/
 theorem comp_pos : Dpos.comp Tpos = Tneg.comp Dpos := hT.1
+
 /-- Negative intertwining identity `Dneg ∘ Tneg = Tpos ∘ Dneg`. -/
 theorem comp_neg : Dneg.comp Tneg = Tpos.comp Dneg := hT.2
+
 /-- Pointwise positive intertwining identity `Dpos (Tpos u) = Tneg (Dpos u)`. -/
 theorem apply_pos (u : Epos) : Dpos (Tpos u) = Tneg (Dpos u) := LinearMap.congr_fun hT.1 u
+
 /-- Pointwise negative intertwining identity `Dneg (Tneg v) = Tpos (Dneg v)`. -/
 theorem apply_neg (v : Eneg) : Dneg (Tneg v) = Tpos (Dneg v) := LinearMap.congr_fun hT.2 v
+
 /-- Swapping chiralities sends a chiral intertwiner for `(Dpos, Dneg)` to one for `(Dneg, Dpos)`. -/
 theorem symm : IsChiralIntertwiner Dneg Dpos Tneg Tpos := ⟨hT.2, hT.1⟩
 
@@ -148,6 +163,7 @@ theorem symm : IsChiralIntertwiner Dneg Dpos Tneg Tpos := ⟨hT.2, hT.1⟩
 theorem commute_chiralLaplacianPos : Commute Tpos (chiralLaplacianPos Dpos Dneg) := by
   change Tpos.comp (Dneg.comp Dpos) = (Dneg.comp Dpos).comp Tpos
   rw [← LinearMap.comp_assoc, ← hT.2, LinearMap.comp_assoc, ← hT.1, ← LinearMap.comp_assoc]
+
 /-- The negative component `Tneg` of a chiral intertwiner commutes with `chiralLaplacianNeg`. -/
 theorem commute_chiralLaplacianNeg : Commute Tneg (chiralLaplacianNeg Dpos Dneg) :=
   hT.symm.commute_chiralLaplacianPos
@@ -155,6 +171,7 @@ theorem commute_chiralLaplacianNeg : Commute Tneg (chiralLaplacianNeg Dpos Dneg)
 /-- The positive component `Tpos` of a chiral intertwiner preserves `LinearMap.ker Dpos`. -/
 theorem mapsTo_ker_pos : ∀ u ∈ LinearMap.ker Dpos, Tpos u ∈ LinearMap.ker Dpos := fun u hu ↦ by
   rw [LinearMap.mem_ker] at hu ⊢; rw [hT.apply_pos, hu, map_zero]
+
 /-- The negative component `Tneg` of a chiral intertwiner preserves `LinearMap.ker Dneg`. -/
 theorem mapsTo_ker_neg : ∀ v ∈ LinearMap.ker Dneg, Tneg v ∈ LinearMap.ker Dneg :=
   hT.symm.mapsTo_ker_pos
@@ -164,9 +181,11 @@ end Single
 /-- The pair of identity endomorphisms intertwines every chiral pair. -/
 protected theorem id (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     IsChiralIntertwiner Dpos Dneg LinearMap.id LinearMap.id := ⟨by ext; simp, by ext; simp⟩
+
 /-- The pair of zero endomorphisms intertwines every chiral pair. -/
 protected theorem zero (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     IsChiralIntertwiner Dpos Dneg 0 0 := ⟨by ext; simp, by ext; simp⟩
+
 /-- The chiral Laplacians `(Δ⁺, Δ⁻)` themselves form a canonical chiral intertwiner. -/
 theorem chiralLaplacian (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     IsChiralIntertwiner Dpos Dneg (chiralLaplacianPos Dpos Dneg) (chiralLaplacianNeg Dpos Dneg) :=
@@ -246,6 +265,7 @@ variable {𝕜 Epos Eneg : Type*} [RCLike 𝕜]
 spaces form a **formal adjoint chiral pair** if `⟪Dpos u, v⟫_𝕜 = ⟪u, Dneg v⟫_𝕜` for all `u, v`. -/
 def IsChiralAdjointPair (Dpos : Epos →ₗ[𝕜] Eneg) (Dneg : Eneg →ₗ[𝕜] Epos) : Prop :=
   ∀ (u : Epos) (v : Eneg), ⟪Dpos u, v⟫_𝕜 = ⟪u, Dneg v⟫_𝕜
+
 @[grind =] theorem isChiralAdjointPair_iff {Dpos : Epos →ₗ[𝕜] Eneg}
     {Dneg : Eneg →ₗ[𝕜] Epos} :
     IsChiralAdjointPair Dpos Dneg ↔ ∀ (u : Epos) (v : Eneg), ⟪Dpos u, v⟫_𝕜 = ⟪u, Dneg v⟫_𝕜 :=
@@ -256,6 +276,7 @@ namespace IsChiralAdjointPair
 /-- The pair of zero maps forms a formal adjoint chiral pair. -/
 protected theorem zero : IsChiralAdjointPair (0 : Epos →ₗ[𝕜] Eneg) (0 : Eneg →ₗ[𝕜] Epos) :=
   fun _ _ ↦ by simp
+
 /-- The identity map on an inner product space forms a chiral adjoint pair with itself. -/
 protected theorem id : IsChiralAdjointPair (LinearMap.id : Epos →ₗ[𝕜] Epos) LinearMap.id :=
   fun _ _ ↦ rfl
@@ -268,6 +289,7 @@ variable {Dpos₁ Dpos₂ : Epos →ₗ[𝕜] Eneg} {Dneg₁ Dneg₂ : Eneg →�
 theorem add (h₁ : IsChiralAdjointPair Dpos₁ Dneg₁) (h₂ : IsChiralAdjointPair Dpos₂ Dneg₂) :
     IsChiralAdjointPair (Dpos₁ + Dpos₂) (Dneg₁ + Dneg₂) := fun u v ↦ by
   rw [LinearMap.add_apply, LinearMap.add_apply, inner_add_left, inner_add_right, h₁ u v, h₂ u v]
+
 /-- Formal adjoint chiral pairs are closed under subtraction. -/
 theorem sub (h₁ : IsChiralAdjointPair Dpos₁ Dneg₁) (h₂ : IsChiralAdjointPair Dpos₂ Dneg₂) :
     IsChiralAdjointPair (Dpos₁ - Dpos₂) (Dneg₁ - Dneg₂) := fun u v ↦ by
@@ -290,14 +312,18 @@ include hD
 
 /-- Formal adjointness `⟪Dpos u, v⟫_𝕜 = ⟪u, Dneg v⟫_𝕜`. -/
 theorem inner_eq (u : Epos) (v : Eneg) : ⟪Dpos u, v⟫_𝕜 = ⟪u, Dneg v⟫_𝕜 := hD u v
+
 /-- Swapping `(Dpos, Dneg)` preserves formal adjointness via conjugate symmetry. -/
 theorem symm : IsChiralAdjointPair Dneg Dpos := fun v u ↦ by
   apply (starRingEnd 𝕜).injective; simpa only [inner_conj_symm] using (hD u v).symm
+
 /-- Conjugate-transposed inner-product relation `⟪v, Dpos u⟫_𝕜 = ⟪Dneg v, u⟫_𝕜`. -/
 theorem inner_eq_right (u : Epos) (v : Eneg) : ⟪v, Dpos u⟫_𝕜 = ⟪Dneg v, u⟫_𝕜 := (hD.symm v u).symm
+
 /-- Formal adjoint chiral pairs are closed under negation. -/
 theorem neg : IsChiralAdjointPair (-Dpos) (-Dneg) := fun u v ↦ by
   rw [LinearMap.neg_apply, LinearMap.neg_apply, inner_neg_left, inner_neg_right, hD u v]
+
 /-- Scaling `Dpos` by `c : 𝕜` and `Dneg` by `starRingEnd 𝕜 c` preserves `IsChiralAdjointPair`. -/
 theorem smul (c : 𝕜) : IsChiralAdjointPair (c • Dpos) (starRingEnd 𝕜 c • Dneg) := fun u v ↦ by
   rw [LinearMap.smul_apply, LinearMap.smul_apply, inner_smul_left, inner_smul_right, hD u v]
@@ -305,13 +331,16 @@ theorem smul (c : 𝕜) : IsChiralAdjointPair (c • Dpos) (starRingEnd 𝕜 c �
 /-- Bilinear Dirichlet identity `⟪Δ⁺ u₁, u₂⟫_𝕜 = ⟪Dpos u₁, Dpos u₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianPos_left (u₁ u₂ : Epos) :
     ⟪chiralLaplacianPos Dpos Dneg u₁, u₂⟫_𝕜 = ⟪Dpos u₁, Dpos u₂⟫_𝕜 := hD.symm (Dpos u₁) u₂
+
 /-- Bilinear Dirichlet identity `⟪u₁, Δ⁺ u₂⟫_𝕜 = ⟪Dpos u₁, Dpos u₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianPos_right (u₁ u₂ : Epos) :
     ⟪u₁, chiralLaplacianPos Dpos Dneg u₂⟫_𝕜 = ⟪Dpos u₁, Dpos u₂⟫_𝕜 := (hD u₁ (Dpos u₂)).symm
+
 /-- Bilinear Dirichlet identity `⟪Δ⁻ v₁, v₂⟫_𝕜 = ⟪Dneg v₁, Dneg v₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianNeg_left (v₁ v₂ : Eneg) :
     ⟪chiralLaplacianNeg Dpos Dneg v₁, v₂⟫_𝕜 = ⟪Dneg v₁, Dneg v₂⟫_𝕜 :=
   hD.symm.inner_chiralLaplacianPos_left v₁ v₂
+
 /-- Bilinear Dirichlet identity `⟪v₁, Δ⁻ v₂⟫_𝕜 = ⟪Dneg v₁, Dneg v₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianNeg_right (v₁ v₂ : Eneg) :
     ⟪v₁, chiralLaplacianNeg Dpos Dneg v₂⟫_𝕜 = ⟪Dneg v₁, Dneg v₂⟫_𝕜 :=
@@ -321,14 +350,17 @@ theorem inner_chiralLaplacianNeg_right (v₁ v₂ : Eneg) :
 theorem inner_chiralLaplacianPos_self (u : Epos) :
     ⟪chiralLaplacianPos Dpos Dneg u, u⟫_𝕜 = (‖Dpos u‖ : 𝕜) ^ 2 := by
   rw [hD.inner_chiralLaplacianPos_left, inner_self_eq_norm_sq_to_K]
+
 /-- Quadratic identity `⟪u, Δ⁺ u⟫_𝕜 = (‖Dpos u‖ : 𝕜) ^ 2`. -/
 theorem inner_self_chiralLaplacianPos (u : Epos) :
     ⟪u, chiralLaplacianPos Dpos Dneg u⟫_𝕜 = (‖Dpos u‖ : 𝕜) ^ 2 := by
   rw [hD.inner_chiralLaplacianPos_right, inner_self_eq_norm_sq_to_K]
+
 /-- Quadratic identity `⟪Δ⁻ v, v⟫_𝕜 = (‖Dneg v‖ : 𝕜) ^ 2`. -/
 theorem inner_chiralLaplacianNeg_self (v : Eneg) :
     ⟪chiralLaplacianNeg Dpos Dneg v, v⟫_𝕜 = (‖Dneg v‖ : 𝕜) ^ 2 :=
   hD.symm.inner_chiralLaplacianPos_self v
+
 /-- Quadratic identity `⟪v, Δ⁻ v⟫_𝕜 = (‖Dneg v‖ : 𝕜) ^ 2`. -/
 theorem inner_self_chiralLaplacianNeg (v : Eneg) :
     ⟪v, chiralLaplacianNeg Dpos Dneg v⟫_𝕜 = (‖Dneg v‖ : 𝕜) ^ 2 :=
@@ -338,10 +370,12 @@ theorem inner_self_chiralLaplacianNeg (v : Eneg) :
 theorem re_inner_chiralLaplacianPos_self (u : Epos) :
     RCLike.re ⟪chiralLaplacianPos Dpos Dneg u, u⟫_𝕜 = ‖Dpos u‖ ^ 2 := by
   rw [hD.inner_chiralLaplacianPos_left, inner_self_eq_norm_sq]
+
 /-- Nonnegativity `0 ≤ RCLike.re ⟪Δ⁺ u, u⟫_𝕜` of the positive chiral Laplacian quadratic form. -/
 theorem re_inner_chiralLaplacianPos_self_nonneg (u : Epos) :
     0 ≤ RCLike.re ⟪chiralLaplacianPos Dpos Dneg u, u⟫_𝕜 := by
   rw [hD.re_inner_chiralLaplacianPos_self]; exact sq_nonneg ‖Dpos u‖
+
 /-- Nonnegativity `0 ≤ RCLike.re ⟪Δ⁻ v, v⟫_𝕜` of the negative chiral Laplacian quadratic form. -/
 theorem re_inner_chiralLaplacianNeg_self_nonneg (v : Eneg) :
     0 ≤ RCLike.re ⟪chiralLaplacianNeg Dpos Dneg v, v⟫_𝕜 :=
@@ -350,13 +384,16 @@ theorem re_inner_chiralLaplacianNeg_self_nonneg (v : Eneg) :
 /-- The positive chiral Laplacian `Δ⁺` of a formal adjoint chiral pair is formally self-adjoint. -/
 theorem isSymmetric_chiralLaplacianPos : (chiralLaplacianPos Dpos Dneg).IsSymmetric :=
   fun u₁ u₂ ↦ by rw [hD.inner_chiralLaplacianPos_left, hD.inner_chiralLaplacianPos_right]
+
 /-- The negative chiral Laplacian `Δ⁻` of a formal adjoint chiral pair is formally self-adjoint. -/
 theorem isSymmetric_chiralLaplacianNeg : (chiralLaplacianNeg Dpos Dneg).IsSymmetric :=
   hD.symm.isSymmetric_chiralLaplacianPos
+
 /-- Formal self-adjointness `⟪Δ⁺ u₁, u₂⟫_𝕜 = ⟪u₁, Δ⁺ u₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianPos_eq (u₁ u₂ : Epos) :
     ⟪chiralLaplacianPos Dpos Dneg u₁, u₂⟫_𝕜 = ⟪u₁, chiralLaplacianPos Dpos Dneg u₂⟫_𝕜 :=
   hD.isSymmetric_chiralLaplacianPos u₁ u₂
+
 /-- Formal self-adjointness `⟪Δ⁻ v₁, v₂⟫_𝕜 = ⟪v₁, Δ⁻ v₂⟫_𝕜`. -/
 theorem inner_chiralLaplacianNeg_eq (v₁ v₂ : Eneg) :
     ⟪chiralLaplacianNeg Dpos Dneg v₁, v₂⟫_𝕜 = ⟪v₁, chiralLaplacianNeg Dpos Dneg v₂⟫_𝕜 :=
@@ -382,6 +419,7 @@ namespace IsChiralAdjointPair
 theorem range_neg_le_orthogonal_ker_pos : LinearMap.range Dneg ≤ (LinearMap.ker Dpos)ᗮ := by
   rintro _ ⟨v, rfl⟩; rw [Submodule.mem_orthogonal]; intro u hu
   rw [← hD u v, LinearMap.mem_ker.mp hu, inner_zero_left]
+
 /-- The image of `Dpos` is orthogonal to `LinearMap.ker Dneg`. -/
 theorem range_pos_le_orthogonal_ker_neg : LinearMap.range Dpos ≤ (LinearMap.ker Dneg)ᗮ :=
   hD.symm.range_neg_le_orthogonal_ker_pos
@@ -393,6 +431,7 @@ theorem ker_chiralLaplacianPos_eq_ker :
   have hnorm : ‖Dpos u‖ ^ 2 = 0 := by
     rw [← hD.re_inner_chiralLaplacianPos_self, hu, inner_zero_left, map_zero]
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm)
+
 /-- Negative zero-mode kernel identity `ker (chiralLaplacianNeg Dpos Dneg) = ker Dneg`. -/
 theorem ker_chiralLaplacianNeg_eq_ker :
     LinearMap.ker (chiralLaplacianNeg Dpos Dneg) = LinearMap.ker Dneg :=
@@ -402,6 +441,7 @@ theorem ker_chiralLaplacianNeg_eq_ker :
 theorem eigenspace_chiralLaplacianPos_zero :
     Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) 0 = LinearMap.ker Dpos := by
   rw [Module.End.eigenspace_zero, hD.ker_chiralLaplacianPos_eq_ker]
+
 /-- The `0`-eigenspace of `chiralLaplacianNeg Dpos Dneg` equals `LinearMap.ker Dneg`. -/
 theorem eigenspace_chiralLaplacianNeg_zero :
     Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) 0 = LinearMap.ker Dneg :=
@@ -426,6 +466,7 @@ theorem eigenvalue_eq_ofReal_div_of_mem_eigenspace_pos {μ : 𝕜} {u : Epos} (h
 theorem im_eq_zero_of_mem_eigenspace_chiralLaplacianPos {μ : 𝕜} {u : Epos} (hu : u ≠ 0)
     (hu_mem : u ∈ Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ) : RCLike.im μ = 0 := by
   rw [hD.eigenvalue_eq_ofReal_div_of_mem_eigenspace_pos hu hu_mem, RCLike.ofReal_im]
+
 /-- Every eigenvalue `μ` of `chiralLaplacianPos` with a nonzero eigenvector has `0 ≤ re μ`. -/
 theorem re_nonneg_of_mem_eigenspace_chiralLaplacianPos {μ : 𝕜} {u : Epos} (hu : u ≠ 0)
     (hu_mem : u ∈ Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ) : 0 ≤ RCLike.re μ := by
@@ -453,10 +494,12 @@ theorem eq_zero_iff_map_eq_zero_of_mem_eigenspace_pos {μ : 𝕜} {u : Epos} (hu
 theorem im_eq_zero_of_mem_eigenspace_chiralLaplacianNeg {μ : 𝕜} {v : Eneg} (hv : v ≠ 0)
     (hv_mem : v ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ) : RCLike.im μ = 0 :=
   hD.symm.im_eq_zero_of_mem_eigenspace_chiralLaplacianPos hv hv_mem
+
 /-- Every eigenvalue `μ` of `chiralLaplacianNeg` with a nonzero eigenvector has `0 ≤ re μ`. -/
 theorem re_nonneg_of_mem_eigenspace_chiralLaplacianNeg {μ : 𝕜} {v : Eneg} (hv : v ≠ 0)
     (hv_mem : v ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ) : 0 ≤ RCLike.re μ :=
   hD.symm.re_nonneg_of_mem_eigenspace_chiralLaplacianPos hv hv_mem
+
 /-- For a nonzero `μ`-eigenvector `v` of `chiralLaplacianNeg`, `μ = 0 ↔ Dneg v = 0`. -/
 theorem eq_zero_iff_map_eq_zero_of_mem_eigenspace_neg {μ : 𝕜} {v : Eneg} (hv : v ≠ 0)
     (hv_mem : v ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ) : μ = 0 ↔ Dneg v = 0 :=
@@ -479,6 +522,7 @@ theorem mapsTo_eigenspace_chiralLaplacianPos (Dpos : Epos →ₗ[R] Eneg) (Dneg 
       Dpos u ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ := fun u hu ↦ by
   rw [Module.End.mem_eigenspace_iff] at hu ⊢
   change Dpos (chiralLaplacianPos Dpos Dneg u) = μ • Dpos u; rw [hu, map_smul]
+
 /-- `Dneg` maps `eigenspace Δ⁻ μ` into `eigenspace Δ⁺ μ`. -/
 theorem mapsTo_eigenspace_chiralLaplacianNeg (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos)
     (μ : R) : ∀ v ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ,
@@ -501,6 +545,7 @@ theorem IsChiralIntertwiner.mapsTo_eigenspace_pos (μ : R) :
       = Tpos (chiralLaplacianPos Dpos Dneg u) :=
           (LinearMap.congr_fun hT.commute_chiralLaplacianPos u).symm
     _ = μ • Tpos u := by rw [hu, map_smul]
+
 /-- `Tneg` preserves every `μ`-eigenspace of `chiralLaplacianNeg`. -/
 theorem IsChiralIntertwiner.mapsTo_eigenspace_neg (μ : R) :
     ∀ v ∈ Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ,
@@ -512,18 +557,23 @@ def chiralIntertwinerPosEigenspace (μ : R) :
     Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ →ₗ[R]
       Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ :=
   Tpos.restrict (hT.mapsTo_eigenspace_pos μ)
+
 theorem chiralIntertwinerPosEigenspace_def (μ : R) :
     chiralIntertwinerPosEigenspace hT μ = Tpos.restrict (hT.mapsTo_eigenspace_pos μ) := rfl
+
 @[simp, grind =] theorem coe_chiralIntertwinerPosEigenspace_apply (μ : R)
     (u : Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ) :
     (chiralIntertwinerPosEigenspace hT μ u : Epos) = Tpos u := rfl
+
 /-- Restriction of `Tneg` to `eigenspace (chiralLaplacianNeg Dpos Dneg) μ`. -/
 def chiralIntertwinerNegEigenspace (μ : R) :
     Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ →ₗ[R]
       Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ :=
   Tneg.restrict (hT.mapsTo_eigenspace_neg μ)
+
 theorem chiralIntertwinerNegEigenspace_def (μ : R) :
     chiralIntertwinerNegEigenspace hT μ = Tneg.restrict (hT.mapsTo_eigenspace_neg μ) := rfl
+
 @[simp, grind =] theorem coe_chiralIntertwinerNegEigenspace_apply (μ : R)
     (v : Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ) :
     (chiralIntertwinerNegEigenspace hT μ v : Eneg) = Tneg v := rfl
@@ -531,15 +581,20 @@ theorem chiralIntertwinerNegEigenspace_def (μ : R) :
 /-- Restriction of `Tpos` to `LinearMap.ker Dpos`. -/
 def chiralIntertwinerPosKer : LinearMap.ker Dpos →ₗ[R] LinearMap.ker Dpos :=
   Tpos.restrict hT.mapsTo_ker_pos
+
 theorem chiralIntertwinerPosKer_def :
     chiralIntertwinerPosKer hT = Tpos.restrict hT.mapsTo_ker_pos := rfl
+
 @[simp, grind =] theorem coe_chiralIntertwinerPosKer_apply (u : LinearMap.ker Dpos) :
     (chiralIntertwinerPosKer hT u : Epos) = Tpos u := rfl
+
 /-- Restriction of `Tneg` to `LinearMap.ker Dneg`. -/
 def chiralIntertwinerNegKer : LinearMap.ker Dneg →ₗ[R] LinearMap.ker Dneg :=
   Tneg.restrict hT.mapsTo_ker_neg
+
 theorem chiralIntertwinerNegKer_def :
     chiralIntertwinerNegKer hT = Tneg.restrict hT.mapsTo_ker_neg := rfl
+
 @[simp, grind =] theorem coe_chiralIntertwinerNegKer_apply (v : LinearMap.ker Dneg) :
     (chiralIntertwinerNegKer hT v : Eneg) = Tneg v := rfl
 
@@ -549,6 +604,7 @@ noncomputable def chiralModeSupertrace (μ : R) : R :=
       (chiralIntertwinerPosEigenspace hT μ) -
     LinearMap.trace R (Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ)
       (chiralIntertwinerNegEigenspace hT μ)
+
 theorem chiralModeSupertrace_def (μ : R) :
     chiralModeSupertrace hT μ =
       LinearMap.trace R (Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ)
@@ -560,6 +616,7 @@ theorem chiralModeSupertrace_def (μ : R) :
 noncomputable def chiralZeroModeSupertrace : R :=
   LinearMap.trace R (LinearMap.ker Dpos) (chiralIntertwinerPosKer hT) -
     LinearMap.trace R (LinearMap.ker Dneg) (chiralIntertwinerNegKer hT)
+
 theorem chiralZeroModeSupertrace_def :
     chiralZeroModeSupertrace hT =
       LinearMap.trace R (LinearMap.ker Dpos) (chiralIntertwinerPosKer hT) -
@@ -570,11 +627,14 @@ end IntertwinerRestriction
 @[simp] theorem chiralIntertwinerPosEigenspace_id (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos)
     (μ : R) : chiralIntertwinerPosEigenspace (IsChiralIntertwiner.id Dpos Dneg) μ = LinearMap.id :=
   by ext; rfl
+
 @[simp] theorem chiralIntertwinerNegEigenspace_id (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos)
     (μ : R) : chiralIntertwinerNegEigenspace (IsChiralIntertwiner.id Dpos Dneg) μ = LinearMap.id :=
   by ext; rfl
+
 @[simp] theorem chiralIntertwinerPosKer_id (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     chiralIntertwinerPosKer (IsChiralIntertwiner.id Dpos Dneg) = LinearMap.id := by ext; rfl
+
 @[simp] theorem chiralIntertwinerNegKer_id (Dpos : Epos →ₗ[R] Eneg) (Dneg : Eneg →ₗ[R] Epos) :
     chiralIntertwinerNegKer (IsChiralIntertwiner.id Dpos Dneg) = LinearMap.id := by ext; rfl
 
@@ -604,10 +664,12 @@ def mcKeanSingerEigenspaceEquiv (Dpos : Epos →ₗ[𝕜] Eneg) (Dneg : Eneg →
     change Dpos (μ⁻¹ • Dneg v.1) = v.1; rw [map_smul]
     change μ⁻¹ • chiralLaplacianNeg Dpos Dneg v.1 = v.1
     rw [Module.End.mem_eigenspace_iff.mp v.2, smul_smul, inv_mul_cancel₀ hμ, one_smul]
+
 @[simp, grind =] theorem coe_mcKeanSingerEigenspaceEquiv_apply (Dpos : Epos →ₗ[𝕜] Eneg)
     (Dneg : Eneg →ₗ[𝕜] Epos) {μ : 𝕜} (hμ : μ ≠ 0)
     (u : Module.End.eigenspace (chiralLaplacianPos Dpos Dneg) μ) :
     (mcKeanSingerEigenspaceEquiv Dpos Dneg hμ u : Eneg) = Dpos u := rfl
+
 @[simp, grind =] theorem coe_mcKeanSingerEigenspaceEquiv_symm_apply (Dpos : Epos →ₗ[𝕜] Eneg)
     (Dneg : Eneg →ₗ[𝕜] Epos) {μ : 𝕜} (hμ : μ ≠ 0)
     (v : Module.End.eigenspace (chiralLaplacianNeg Dpos Dneg) μ) :

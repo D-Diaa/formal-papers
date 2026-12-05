@@ -106,6 +106,7 @@ theorem ext_of_leaf_prongs {F₁ F₂ : SingularFoliation S}
 /-- The Euler–Poincaré singular index sum `I(F) := ∑ s ∈ Sing(F), (2 - P_F(s)) ∈ ℤ`. -/
 noncomputable def eulerPoincareSum (F : SingularFoliation S) : ℤ :=
   ∑ s ∈ F.finite_singularities.toFinset, (2 - (F.prongs s : ℤ))
+
 /-- Definitional equation for `SingularFoliation.eulerPoincareSum`. -/
 theorem eulerPoincareSum_def (F : SingularFoliation S) :
     F.eulerPoincareSum = ∑ s ∈ F.finite_singularities.toFinset, (2 - (F.prongs s : ℤ)) := rfl
@@ -241,6 +242,7 @@ theorem injOn_Icc_of_locally_injOn {g : ℝ → ℝ} (hcont : ContinuousOn g (Se
 injective on `[0, 1]` with `γ([0, 1]) = J`. -/
 def IsTopologicalArc {S : Type*} [TopologicalSpace S] (γ : ℝ → S) (J : Set S) : Prop :=
   ContinuousOn γ (Set.Icc 0 1) ∧ Set.InjOn γ (Set.Icc 0 1) ∧ γ '' Set.Icc 0 1 = J
+
 /-- Definitional equation for `IsTopologicalArc`. -/
 theorem isTopologicalArc_def {S : Type*} [TopologicalSpace S] (γ : ℝ → S) (J : Set S) :
     IsTopologicalArc γ J =

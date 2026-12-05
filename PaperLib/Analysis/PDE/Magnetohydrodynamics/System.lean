@@ -93,64 +93,95 @@ section StateAndThermodynamics
 
 /-- Mass density $\rho = U_0$ of a conservative MHD state $U \in \mathbb{R}^8$. -/
 def density (U : Fin 8 → ℝ) : ℝ := U 0
+
 /-- Three-dimensional momentum vector $(\rho u_1, \rho u_2, \rho u_3) = (U_1, U_2, U_3)$ of $U$. -/
 def momentum (U : Fin 8 → ℝ) : Fin 3 → ℝ := ![U 1, U 2, U 3]
+
 /-- Total energy density $E = U_4$ (internal, kinetic, and magnetic) of $U$. -/
 def totalEnergy (U : Fin 8 → ℝ) : ℝ := U 4
+
 /-- Three-dimensional magnetic field $\mathbf{B} = (B_1, B_2, B_3) = (U_5, U_6, U_7)$ of $U$. -/
 def magneticField (U : Fin 8 → ℝ) : Fin 3 → ℝ := ![U 5, U 6, U 7]
+
 /-- Fluid velocity vector $\mathbf{u} = (U_1 / U_0, U_2 / U_0, U_3 / U_0)$ of $U$. -/
 def velocity (U : Fin 8 → ℝ) : Fin 3 → ℝ := ![U 1 / U 0, U 2 / U 0, U 3 / U 0]
+
 /-- Kinetic energy density $\frac{1}{2}\rho\|\mathbf{u}\|^2 = (U_1^2 + U_2^2 + U_3^2) / (2 U_0)$. -/
 def kineticEnergy (U : Fin 8 → ℝ) : ℝ := ((U 1) ^ 2 + (U 2) ^ 2 + (U 3) ^ 2) / (2 * U 0)
+
 /-- Magnetic energy density $\frac{1}{2}\|\mathbf{B}\|^2 = (U_5^2 + U_6^2 + U_7^2) / 2$. -/
 def magneticEnergy (U : Fin 8 → ℝ) : ℝ := ((U 5) ^ 2 + (U 6) ^ 2 + (U 7) ^ 2) / 2
+
 /-- Ideal-gas thermal pressure $p = (\gamma - 1)(E - \frac{1}{2}\rho\|\mathbf{u}\|^2 -
 \frac{1}{2}\|\mathbf{B}\|^2)$. -/
 def pressure (γ : ℝ) (U : Fin 8 → ℝ) : ℝ :=
   (γ - 1) * (U 4 - kineticEnergy U - magneticEnergy U)
+
 /-- Acoustic sound speed $a = \sqrt{\gamma p / \rho}$ of a conservative MHD state $U$. -/
 def soundSpeed (γ : ℝ) (U : Fin 8 → ℝ) : ℝ := Real.sqrt (γ * pressure γ U / U 0)
+
 /-- Plasma parameter $\beta = 2p / \|\mathbf{B}\|^2$ measuring thermal-to-magnetic pressure ratio
 (totalized to $0$ when $\mathbf{B} = 0$). -/
 def plasmaBeta (γ : ℝ) (U : Fin 8 → ℝ) : ℝ :=
   2 * pressure γ U / (magneticField U ⬝ᵥ magneticField U)
+
 /-- Physical admissibility of a conservative MHD state: $\gamma > 1$, $\rho > 0$, and $p > 0$. -/
 def IsPhysical (γ : ℝ) (U : Fin 8 → ℝ) : Prop := 1 < γ ∧ 0 < U 0 ∧ 0 < pressure γ U
 
 section
 variable (γ : ℝ) (U : Fin 8 → ℝ)
 theorem density_def : density U = U 0 := by rfl
+
 theorem momentum_def : momentum U = ![U 1, U 2, U 3] := by rfl
+
 theorem totalEnergy_def : totalEnergy U = U 4 := by rfl
+
 theorem magneticField_def : magneticField U = ![U 5, U 6, U 7] := by rfl
+
 theorem velocity_def : velocity U = ![U 1 / U 0, U 2 / U 0, U 3 / U 0] := by rfl
+
 theorem kineticEnergy_def : kineticEnergy U = ((U 1) ^ 2 + (U 2) ^ 2 + (U 3) ^ 2) / (2 * U 0) := by
   rfl
+
 theorem magneticEnergy_def : magneticEnergy U = ((U 5) ^ 2 + (U 6) ^ 2 + (U 7) ^ 2) / 2 := by rfl
+
 theorem pressure_def : pressure γ U = (γ - 1) * (U 4 - kineticEnergy U - magneticEnergy U) := by rfl
+
 theorem soundSpeed_def : soundSpeed γ U = Real.sqrt (γ * pressure γ U / U 0) := by rfl
+
 theorem plasmaBeta_def :
     plasmaBeta γ U = 2 * pressure γ U / (magneticField U ⬝ᵥ magneticField U) := by rfl
+
 @[simp, grind =] theorem momentum_zero : momentum U 0 = U 1 := by rfl
+
 @[simp, grind =] theorem momentum_one : momentum U 1 = U 2 := by rfl
+
 @[simp, grind =] theorem momentum_two : momentum U 2 = U 3 := by rfl
+
 @[simp, grind =] theorem velocity_zero : velocity U 0 = U 1 / U 0 := by rfl
+
 @[simp, grind =] theorem velocity_one : velocity U 1 = U 2 / U 0 := by rfl
+
 @[simp, grind =] theorem velocity_two : velocity U 2 = U 3 / U 0 := by rfl
+
 @[simp, grind =] theorem magneticField_zero : magneticField U 0 = U 5 := by rfl
+
 @[simp, grind =] theorem magneticField_one : magneticField U 1 = U 6 := by rfl
+
 @[simp, grind =] theorem magneticField_two : magneticField U 2 = U 7 := by rfl
 
 /-- Squared Euclidean norm $\mathbf{B} \cdot \mathbf{B} = B_1^2 + B_2^2 + B_3^2$. -/
 theorem magneticField_dot_magneticField :
     magneticField U ⬝ᵥ magneticField U = (U 5) ^ 2 + (U 6) ^ 2 + (U 7) ^ 2 := by
   simp [dotProduct, Fin.sum_univ_three]; ring
+
 /-- The squared magnetic field norm $\mathbf{B} \cdot \mathbf{B}$ is always nonnegative. -/
 theorem magneticField_dot_nonneg : 0 ≤ magneticField U ⬝ᵥ magneticField U := by
   rw [magneticField_dot_magneticField]; positivity
+
 /-- The acoustic sound speed is always nonnegative. -/
 theorem soundSpeed_nonneg : 0 ≤ soundSpeed γ U := Real.sqrt_nonneg _
+
 /-- Plasma $\beta$ is nonnegative whenever thermal pressure $p \ge 0$. -/
 theorem plasmaBeta_nonneg {γ : ℝ} {U : Fin 8 → ℝ} (hp : 0 ≤ pressure γ U) :
     0 ≤ plasmaBeta γ U :=
@@ -161,19 +192,29 @@ section
 variable {γ : ℝ} {U : Fin 8 → ℝ}
 @[grind =] theorem isPhysical_iff :
     IsPhysical γ U ↔ 1 < γ ∧ 0 < U 0 ∧ 0 < pressure γ U := Iff.rfl
+
 theorem IsPhysical.one_lt_gamma (h : IsPhysical γ U) : 1 < γ := h.1
+
 theorem IsPhysical.density_pos (h : IsPhysical γ U) : 0 < U 0 := h.2.1
+
 theorem IsPhysical.pressure_pos (h : IsPhysical γ U) : 0 < pressure γ U := h.2.2
+
 theorem IsPhysical.density_ne_zero (h : IsPhysical γ U) : U 0 ≠ 0 := ne_of_gt h.density_pos
+
 theorem IsPhysical.gamma_pos (h : IsPhysical γ U) : 0 < γ := lt_trans zero_lt_one h.one_lt_gamma
+
 theorem IsPhysical.gamma_sub_one_pos (h : IsPhysical γ U) : 0 < γ - 1 := sub_pos.mpr h.one_lt_gamma
+
 theorem IsPhysical.gamma_ne_one (h : IsPhysical γ U) : γ ≠ 1 := ne_of_gt h.one_lt_gamma
+
 /-- Every physically admissible ideal MHD state has strictly positive acoustic sound speed. -/
 theorem soundSpeed_pos (hU : IsPhysical γ U) : 0 < soundSpeed γ U :=
   Real.sqrt_pos.mpr (div_pos (mul_pos hU.gamma_pos hU.pressure_pos) hU.density_pos)
+
 /-- Square of the acoustic sound speed on any physically admissible ideal MHD state. -/
 theorem soundSpeed_sq (hU : IsPhysical γ U) : (soundSpeed γ U) ^ 2 = γ * pressure γ U / U 0 :=
   Real.sq_sqrt (le_of_lt (div_pos (mul_pos hU.gamma_pos hU.pressure_pos) hU.density_pos))
+
 /-- Every physically admissible ideal MHD state with non-vanishing magnetic field has strictly
 positive plasma $\beta$. -/
 theorem plasmaBeta_pos (hU : IsPhysical γ U) (hB : magneticField U ≠ 0) :
@@ -202,6 +243,7 @@ def primToCons (γ : ℝ) (V : Fin 8 → ℝ) : Fin 8 → ℝ :=
     V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2 +
       ((V 5) ^ 2 + (V 6) ^ 2 + (V 7) ^ 2) / 2,
     V 5, V 6, V 7]
+
 /-- Map from conservative variables $U$ to primitive variables
 $V = (\rho, u_1, u_2, u_3, p, B_1, B_2, B_3)$. -/
 def consToPrim (γ : ℝ) (U : Fin 8 → ℝ) : Fin 8 → ℝ :=
@@ -214,30 +256,50 @@ theorem primToCons_def :
       V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2 +
         ((V 5) ^ 2 + (V 6) ^ 2 + (V 7) ^ 2) / 2,
       V 5, V 6, V 7] := by rfl
+
 theorem consToPrim_def :
     consToPrim γ U = ![U 0, U 1 / U 0, U 2 / U 0, U 3 / U 0, pressure γ U, U 5, U 6, U 7] := by rfl
+
 @[simp, grind =] theorem primToCons_zero : primToCons γ V 0 = V 0 := by rfl
+
 @[simp, grind =] theorem primToCons_one : primToCons γ V 1 = V 0 * V 1 := by rfl
+
 @[simp, grind =] theorem primToCons_two : primToCons γ V 2 = V 0 * V 2 := by rfl
+
 @[simp, grind =] theorem primToCons_three : primToCons γ V 3 = V 0 * V 3 := by rfl
+
 @[simp, grind =] theorem primToCons_four :
     primToCons γ V 4 =
       V 4 / (γ - 1) + V 0 * ((V 1) ^ 2 + (V 2) ^ 2 + (V 3) ^ 2) / 2 +
         ((V 5) ^ 2 + (V 6) ^ 2 + (V 7) ^ 2) / 2 := by rfl
+
 @[simp, grind =] theorem primToCons_five : primToCons γ V 5 = V 5 := by rfl
+
 @[simp, grind =] theorem primToCons_six : primToCons γ V 6 = V 6 := by rfl
+
 @[simp, grind =] theorem primToCons_seven : primToCons γ V 7 = V 7 := by rfl
+
 @[simp, grind =] theorem consToPrim_zero : consToPrim γ U 0 = U 0 := by rfl
+
 @[simp, grind =] theorem consToPrim_one : consToPrim γ U 1 = U 1 / U 0 := by rfl
+
 @[simp, grind =] theorem consToPrim_two : consToPrim γ U 2 = U 2 / U 0 := by rfl
+
 @[simp, grind =] theorem consToPrim_three : consToPrim γ U 3 = U 3 / U 0 := by rfl
+
 @[simp, grind =] theorem consToPrim_four : consToPrim γ U 4 = pressure γ U := by rfl
+
 @[simp, grind =] theorem consToPrim_five : consToPrim γ U 5 = U 5 := by rfl
+
 @[simp, grind =] theorem consToPrim_six : consToPrim γ U 6 = U 6 := by rfl
+
 @[simp, grind =] theorem consToPrim_seven : consToPrim γ U 7 = U 7 := by rfl
+
 @[simp, grind =] theorem density_primToCons : density (primToCons γ V) = V 0 := by rfl
+
 @[simp, grind =] theorem magneticField_primToCons :
     magneticField (primToCons γ V) = ![V 5, V 6, V 7] := by rfl
+
 @[simp, grind =] theorem magneticEnergy_primToCons :
     magneticEnergy (primToCons γ V) = ((V 5) ^ 2 + (V 6) ^ 2 + (V 7) ^ 2) / 2 := by rfl
 end
@@ -247,6 +309,7 @@ $\rho \neq 0$. -/
 theorem velocity_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hρ : V 0 ≠ 0) :
     velocity (primToCons γ V) = ![V 1, V 2, V 3] := by
   ext i; fin_cases i <;> simp [hρ]
+
 /-- Kinetic energy density of a conservative state converted from primitive variables with
 $\rho \neq 0$. -/
 theorem kineticEnergy_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hρ : V 0 ≠ 0) :
@@ -254,6 +317,7 @@ theorem kineticEnergy_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hρ : V 0 ≠ 0
   rw [kineticEnergy_def]
   simp only [primToCons_zero, primToCons_one, primToCons_two, primToCons_three]
   field_simp [hρ]
+
 /-- Pressure recovery on a conservative state converted from primitive variables whenever
 $\gamma \neq 1$ and $\rho \neq 0$. -/
 theorem pressure_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hγ : γ ≠ 1) (hρ : V 0 ≠ 0) :
@@ -261,6 +325,7 @@ theorem pressure_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hγ : γ ≠ 1) (hρ
   have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
   rw [pressure_def, kineticEnergy_primToCons hρ, magneticEnergy_primToCons, primToCons_four]
   field_simp [hγ1]; ring
+
 /-- Left-inverse identity: `primToCons γ (consToPrim γ U) = U` whenever $\gamma \neq 1$ and
 $\rho \neq 0$. -/
 theorem primToCons_consToPrim {γ : ℝ} {U : Fin 8 → ℝ} (hγ : γ ≠ 1) (hρ : U 0 ≠ 0) :
@@ -270,11 +335,13 @@ theorem primToCons_consToPrim {γ : ℝ} {U : Fin 8 → ℝ} (hγ : γ ≠ 1) (h
     simp [consToPrim_def, pressure_def, kineticEnergy_def, magneticEnergy_def] <;>
     field_simp [hρ, hγ1]
   ring
+
 /-- Right-inverse identity: `consToPrim γ (primToCons γ V) = V` whenever $\gamma \neq 1$ and
 $\rho \neq 0$. -/
 theorem consToPrim_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hγ : γ ≠ 1) (hρ : V 0 ≠ 0) :
     consToPrim γ (primToCons γ V) = V := by
   ext i; fin_cases i <;> simp [mul_div_cancel_left₀ _ hρ, pressure_primToCons hγ hρ]
+
 /-- A primitive state $V = (\rho, u_1, u_2, u_3, p, B_1, B_2, B_3)$ yields a physically admissible
 conservative state iff $\gamma > 1$, $\rho > 0$, and $p > 0$. -/
 theorem isPhysical_primToCons_iff {γ : ℝ} {V : Fin 8 → ℝ} :
@@ -286,6 +353,7 @@ theorem isPhysical_primToCons_iff {γ : ℝ} {V : Fin 8 → ℝ} :
     exact ⟨hγ, hρ, hp⟩
   · rintro ⟨hγ, hρ, hp⟩
     exact ⟨hγ, hρ, by rwa [pressure_primToCons (ne_of_gt hγ) (ne_of_gt hρ)]⟩
+
 /-- Primitive-variable formula for plasma $\beta = 2p / (B_1^2 + B_2^2 + B_3^2)$. -/
 theorem plasmaBeta_primToCons {γ : ℝ} {V : Fin 8 → ℝ} (hγ : γ ≠ 1) (hρ : V 0 ≠ 0) :
     plasmaBeta γ (primToCons γ V) = 2 * V 4 / ((V 5) ^ 2 + (V 6) ^ 2 + (V 7) ^ 2) := by
@@ -304,8 +372,10 @@ def totalPressureTensor (γ : ℝ) (U : Fin 8 → ℝ) : Matrix (Fin 3) (Fin 3) 
   Matrix.of fun i j ↦
     (if i = j then pressure γ U + magneticEnergy U else 0) -
       magneticField U i * magneticField U j
+
 /-- Convective electric-field induction term $\Lambda = \mathbf{u} \times \mathbf{B}$. -/
 def electricFieldTerm (U : Fin 8 → ℝ) : Fin 3 → ℝ := velocity U ⨯₃ magneticField U
+
 /-- Directional 3D ideal MHD fluxes $F_0(U), F_1(U), F_2(U) \in \mathbb{R}^8$ in conservative
 variables. -/
 def mhdFlux (γ : ℝ) (U : Fin 8 → ℝ) (dir : Fin 3) : Fin 8 → ℝ :=
@@ -314,6 +384,7 @@ def mhdFlux (γ : ℝ) (U : Fin 8 → ℝ) (dir : Fin 3) : Fin 8 → ℝ :=
   ![m dir, m dir * u 0 + P dir 0, m dir * u 1 + P dir 1, m dir * u 2 + P dir 2,
     (U 4 + pressure γ U + magneticEnergy U) * u dir - B dir * (u ⬝ᵥ B),
     u dir * B 0 - u 0 * B dir, u dir * B 1 - u 1 * B dir, u dir * B 2 - u 2 * B dir]
+
 /-- Normal 3D ideal MHD flux $\sum_{j=0}^{2} n_j F_j(U)$ in direction $n \in \mathbb{R}^3$. -/
 def normalMhdFlux (γ : ℝ) (U : Fin 8 → ℝ) (n : Fin 3 → ℝ) : Fin 8 → ℝ :=
   ∑ j : Fin 3, n j • mhdFlux γ U j
@@ -323,40 +394,51 @@ variable (γ : ℝ) (U : Fin 8 → ℝ) (n : Fin 3 → ℝ)
 theorem totalPressureTensor_def : totalPressureTensor γ U = Matrix.of fun i j ↦
     (if i = j then pressure γ U + magneticEnergy U else 0) -
       magneticField U i * magneticField U j := by rfl
+
 @[simp, grind =] theorem totalPressureTensor_apply (i j : Fin 3) :
     totalPressureTensor γ U i j =
       (if i = j then pressure γ U + magneticEnergy U else 0) -
         magneticField U i * magneticField U j := by rfl
+
 theorem electricFieldTerm_def : electricFieldTerm U = velocity U ⨯₃ magneticField U := by rfl
+
 @[simp, grind =] theorem electricFieldTerm_zero :
     electricFieldTerm U 0 = (U 2 / U 0) * U 7 - (U 3 / U 0) * U 6 := by rfl
+
 @[simp, grind =] theorem electricFieldTerm_one :
     electricFieldTerm U 1 = (U 3 / U 0) * U 5 - (U 1 / U 0) * U 7 := by rfl
+
 @[simp, grind =] theorem electricFieldTerm_two :
     electricFieldTerm U 2 = (U 1 / U 0) * U 6 - (U 2 / U 0) * U 5 := by rfl
+
 theorem mhdFlux_def (dir : Fin 3) : mhdFlux γ U dir =
     let u := velocity U; let B := magneticField U; let m := momentum U
     let P := totalPressureTensor γ U
     ![m dir, m dir * u 0 + P dir 0, m dir * u 1 + P dir 1, m dir * u 2 + P dir 2,
       (U 4 + pressure γ U + magneticEnergy U) * u dir - B dir * (u ⬝ᵥ B),
       u dir * B 0 - u 0 * B dir, u dir * B 1 - u 1 * B dir, u dir * B 2 - u 2 * B dir] := by rfl
+
 theorem normalMhdFlux_def : normalMhdFlux γ U n = ∑ j : Fin 3, n j • mhdFlux γ U j := by rfl
 
 /-- Symmetry of the total pressure tensor $\Pi^{\mathsf{T}} = \Pi$. -/
 theorem totalPressureTensor_symm : (totalPressureTensor γ U).IsSymm := by
   ext i j; simp [eq_comm, mul_comm]
+
 /-- Diagonal component $\Pi_{00} = p + \frac{1}{2}(B_2^2 + B_3^2 - B_1^2)$. -/
 theorem totalPressureTensor_diag_zero :
     totalPressureTensor γ U 0 0 = pressure γ U + ((U 6) ^ 2 + (U 7) ^ 2 - (U 5) ^ 2) / 2 := by
   simp [magneticEnergy_def]; ring
+
 /-- Diagonal component $\Pi_{11} = p + \frac{1}{2}(B_1^2 + B_3^2 - B_2^2)$. -/
 theorem totalPressureTensor_diag_one :
     totalPressureTensor γ U 1 1 = pressure γ U + ((U 5) ^ 2 + (U 7) ^ 2 - (U 6) ^ 2) / 2 := by
   simp [magneticEnergy_def]; ring
+
 /-- Diagonal component $\Pi_{22} = p + \frac{1}{2}(B_1^2 + B_2^2 - B_3^2)$. -/
 theorem totalPressureTensor_diag_two :
     totalPressureTensor γ U 2 2 = pressure γ U + ((U 5) ^ 2 + (U 6) ^ 2 - (U 7) ^ 2) / 2 := by
   simp [magneticEnergy_def]; ring
+
 /-- Off-diagonal entry $\Pi_{ij} = -B_i B_j$ for $i \neq j$. -/
 theorem totalPressureTensor_offDiag {i j : Fin 3} (hij : i ≠ j) :
     totalPressureTensor γ U i j = -(magneticField U i * magneticField U j) := by
@@ -372,6 +454,7 @@ theorem totalPressureTensor_offDiag {i j : Fin 3} (hij : i ≠ j) :
       0, electricFieldTerm U 2, -electricFieldTerm U 1] := by
   ext i; fin_cases i <;>
     simp [mhdFlux, mul_div_assoc', electricFieldTerm_one, electricFieldTerm_two]
+
 /-- Explicit $y$-directional ideal MHD flux $G(U) = \mathrm{mhdFlux}_\gamma(U, 1)$. -/
 @[simp, grind =] theorem mhdFlux_one : mhdFlux γ U 1 =
     ![U 2, U 2 * U 1 / U 0 + totalPressureTensor γ U 1 0,
@@ -382,6 +465,7 @@ theorem totalPressureTensor_offDiag {i j : Fin 3} (hij : i ≠ j) :
       -electricFieldTerm U 2, 0, electricFieldTerm U 0] := by
   ext i; fin_cases i <;>
     simp [mhdFlux, mul_div_assoc', electricFieldTerm_zero, electricFieldTerm_two]
+
 /-- Explicit $z$-directional ideal MHD flux $H(U) = \mathrm{mhdFlux}_\gamma(U, 2)$. -/
 @[simp, grind =] theorem mhdFlux_two : mhdFlux γ U 2 =
     ![U 3, U 3 * U 1 / U 0 + totalPressureTensor γ U 2 0,
@@ -403,14 +487,19 @@ theorem mhdFlux_four_eq_tensor (dir : Fin 3) :
 
 /-- First induction component of the $x$-flux: $F(U)_5 = 0$. -/
 theorem mhdFlux_zero_5 : mhdFlux γ U 0 5 = 0 := by simp
+
 /-- Second induction component of the $x$-flux: $F(U)_6 = \Lambda_3$. -/
 theorem mhdFlux_zero_6 : mhdFlux γ U 0 6 = electricFieldTerm U 2 := by simp
+
 /-- Third induction component of the $x$-flux: $F(U)_7 = -\Lambda_2$. -/
 theorem mhdFlux_zero_7 : mhdFlux γ U 0 7 = -electricFieldTerm U 1 := by simp
+
 /-- First induction component of the $y$-flux: $G(U)_5 = -\Lambda_3$. -/
 theorem mhdFlux_one_5 : mhdFlux γ U 1 5 = -electricFieldTerm U 2 := by simp
+
 /-- Second induction component of the $y$-flux: $G(U)_6 = 0$. -/
 theorem mhdFlux_one_6 : mhdFlux γ U 1 6 = 0 := by simp
+
 /-- Third induction component of the $y$-flux: $G(U)_7 = \Lambda_1$. -/
 theorem mhdFlux_one_7 : mhdFlux γ U 1 7 = electricFieldTerm U 0 := by simp
 end
@@ -443,6 +532,7 @@ theorem mhdFlux_primToCons_zero (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
   ext i; fin_cases i <;>
     simp [mhdFlux_zero, hp, magneticEnergy_def, dotProduct, Fin.sum_univ_three] <;>
     field_simp [hρ] <;> ring
+
 /-- Primitive-variable formula for the $y$-directional ideal MHD flux $G(U)$. -/
 theorem mhdFlux_primToCons_one (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
     mhdFlux γ (primToCons γ ![ρ, u₁, u₂, u₃, p, B₁, B₂, B₃]) 1 =
@@ -457,6 +547,7 @@ theorem mhdFlux_primToCons_one (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
   ext i; fin_cases i <;>
     simp [mhdFlux_one, hp, magneticEnergy_def, dotProduct, Fin.sum_univ_three] <;>
     field_simp [hρ] <;> ring
+
 /-- Primitive-variable formula for the $z$-directional ideal MHD flux $H(U)$. -/
 theorem mhdFlux_primToCons_two (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
     mhdFlux γ (primToCons γ ![ρ, u₁, u₂, u₃, p, B₁, B₂, B₃]) 2 =
@@ -470,6 +561,7 @@ theorem mhdFlux_primToCons_two (hγ : γ ≠ 1) (hρ : ρ ≠ 0) :
   ext i; fin_cases i <;>
     simp [mhdFlux_two, hp, magneticEnergy_def, dotProduct, Fin.sum_univ_three] <;>
     field_simp [hρ] <;> ring
+
 /-- Primitive-variable formula for the normal ideal MHD flux $\sum_{j=0}^2 n_j F_j(U)$. -/
 theorem normalMhdFlux_primToCons (hγ : γ ≠ 1) (hρ : ρ ≠ 0) (n : Fin 3 → ℝ) :
     normalMhdFlux γ (primToCons γ ![ρ, u₁, u₂, u₃, p, B₁, B₂, B₃]) n =
@@ -498,22 +590,27 @@ def gravSourceLinear (gVec : Fin 3 → ℝ) : (Fin 8 → ℝ) →ₗ[ℝ] (Fin 8
     -(U 1 * gVec 0 + U 2 * gVec 1 + U 3 * gVec 2), 0, 0, 0]
   map_add' U V := by ext i; fin_cases i <;> simp <;> ring
   map_smul' c U := by ext i; fin_cases i <;> simp <;> ring
+
 /-- Vertical gravitational source $S_g(U) = (0, 0, -\rho g, 0, -\rho u_2 g, 0, 0, 0)^{\mathsf{T}}$
 corresponding to gravitational potential $\phi_x = 0$, $\phi_y = g$. -/
 def verticalGravSource (g : ℝ) : (Fin 8 → ℝ) →ₗ[ℝ] (Fin 8 → ℝ) :=
   gravSourceLinear ![0, g, 0]
+
 @[simp, grind =] theorem gravSourceLinear_apply (gVec : Fin 3 → ℝ) (U : Fin 8 → ℝ) :
     gravSourceLinear gVec U = ![0, -U 0 * gVec 0, -U 0 * gVec 1, -U 0 * gVec 2,
       -(U 1 * gVec 0 + U 2 * gVec 1 + U 3 * gVec 2), 0, 0, 0] := by rfl
+
 @[simp, grind =] theorem verticalGravSource_apply (g : ℝ) (U : Fin 8 → ℝ) :
     verticalGravSource g U = ![0, 0, -U 0 * g, 0, -(U 2 * g), 0, 0, 0] := by
   ext i; fin_cases i <;> simp [verticalGravSource]
+
 /-- Action of `verticalGravSource g` on primitive variables $(\rho, u_1, u_2, u_3, p, B_1, B_2,
 B_3)$. -/
 theorem verticalGravSource_primToCons (γ g ρ u₁ u₂ u₃ p B₁ B₂ B₃ : ℝ) :
     verticalGravSource g (primToCons γ ![ρ, u₁, u₂, u₃, p, B₁, B₂, B₃]) =
       ![0, 0, -ρ * g, 0, -(ρ * u₂ * g), 0, 0, 0] := by
   simp [mul_assoc]
+
 /-- Two-dimensional solenoidality ($\partial_x B_1 + \partial_y B_2 = 0$) of a magnetic field
 $B : \mathbb{R}^2 \to \mathbb{R}^3$ on $\Omega \subseteq \mathbb{R}^2$, with pointwise
 partial differentiability along the coordinate axes. -/
@@ -521,10 +618,12 @@ def IsSolenoidal2D (B : ℝ → ℝ → Fin 3 → ℝ) (Ω : Set (ℝ × ℝ)) :
   ∀ x y, (x, y) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ B s y 0) x ∧ DifferentiableAt ℝ (fun s ↦ B x s 1) y ∧
       deriv (fun s ↦ B s y 0) x + deriv (fun s ↦ B x s 1) y = 0
+
 theorem isSolenoidal2D_iff (B : ℝ → ℝ → Fin 3 → ℝ) (Ω : Set (ℝ × ℝ)) :
     IsSolenoidal2D B Ω ↔ ∀ x y, (x, y) ∈ Ω →
       DifferentiableAt ℝ (fun s ↦ B s y 0) x ∧ DifferentiableAt ℝ (fun s ↦ B x s 1) y ∧
         deriv (fun s ↦ B s y 0) x + deriv (fun s ↦ B x s 1) y = 0 := Iff.rfl
+
 /-- Every spatially constant magnetic field is solenoidal on any domain $\Omega$. -/
 theorem isSolenoidal2D_const (b₀ : Fin 3 → ℝ) (Ω : Set (ℝ × ℝ)) :
     IsSolenoidal2D (fun _ _ ↦ b₀) Ω := fun _ _ _ ↦
@@ -607,6 +706,7 @@ theorem isClassicalMHDSolution2D_iff :
       DifferentiableAt ℝ (fun s ↦ mhdFlux γ (U x s t) 1) y ∧
       deriv (fun s ↦ U x y s) t + deriv (fun s ↦ mhdFlux γ (U s y t) 0) x +
         deriv (fun s ↦ mhdFlux γ (U x s t) 1) y = verticalGravSource g (U x y t) := Iff.rfl
+
 /-- Constructor for `IsClassicalMHDSolution2D` from explicit `HasDerivAt` witnesses. -/
 theorem isClassicalMHDSolution2D_of_hasDerivAt
     (h : ∀ x y t, (x, y, t) ∈ Ω → IsPhysical γ (U x y t) ∧
@@ -618,6 +718,7 @@ theorem isClassicalMHDSolution2D_of_hasDerivAt
   intro x y t hmem; rcases h x y t hmem with ⟨hphys, dUt, dFx, dGy, hdt, hdx, hdy, hpde⟩
   refine ⟨hphys, hdt.differentiableAt, hdx.differentiableAt, hdy.differentiableAt, ?_⟩
   rw [hdt.deriv, hdx.deriv, hdy.deriv]; exact hpde
+
 /-- Restriction monotonicity of `IsClassicalMHDSolution2D` to subsets. -/
 theorem IsClassicalMHDSolution2D.mono (hU : IsClassicalMHDSolution2D γ g U Ω)
     (hsub : Ω' ⊆ Ω) : IsClassicalMHDSolution2D γ g U Ω' :=
@@ -871,6 +972,7 @@ theorem isPhysical_uniformMHD :
     IsPhysical (7 / 5) U ∧ plasmaBeta (7 / 5) U = 2 := by
   refine ⟨isPhysical_primToCons_iff.mpr (by norm_num), ?_⟩
   rw [plasmaBeta_primToCons (by norm_num) (by norm_num)]; norm_num
+
 /-- Any constant physically admissible state solves the homogeneous ($g = 0$) 2D
 ideal MHD equations classically on $\mathbb{R}^2 \times \mathbb{R}$. -/
 theorem isClassicalMHDSolution2D_uniform {γ : ℝ} {U₀ : Fin 8 → ℝ} (hU₀ : IsPhysical γ U₀) :
@@ -878,6 +980,7 @@ theorem isClassicalMHDSolution2D_uniform {γ : ℝ} {U₀ : Fin 8 → ℝ} (hU�
   apply isClassicalMHDSolution2D_of_hasDerivAt; intro _ _ _ _
   refine ⟨hU₀, 0, 0, 0, hasDerivAt_const _ _, hasDerivAt_const _ _, hasDerivAt_const _ _, ?_⟩
   ext i; fin_cases i <;> simp
+
 /-- With nonzero gravity ($g \neq 0$), the isothermal magnetized hydrostatic
 atmosphere $\rho(y) = \rho_0 e^{-y/H}$, $p(y) = p_0 e^{-y/H}$, $\mathbf{u} = 0$,
 $\mathbf{B} = (0, \mu, 0)$ with scale height $H = p_0 / (g \rho_0)$ is a classical 2D MHD
@@ -917,14 +1020,17 @@ theorem isClassicalMHDSolution2D_hydrostatic {γ g ρ₀ p₀ μ : ℝ}
   refine ⟨hphys, 0, 0, ![0, 0, -(ρ₀ * Real.exp (-y / H) * g), 0, 0, 0, 0, 0],
     hasDerivAt_const t _, hasDerivAt_const x _, hdy, ?_⟩
   ext i; fin_cases i <;> simp [neg_mul]
+
 /-- Negative witness: the zero conservative state is not physically admissible. -/
 theorem not_isPhysical_zero : ¬ IsPhysical (7 / 5) 0 := by
   rintro ⟨_, hρ, _⟩; exact lt_irrefl 0 hρ
+
 /-- Negative witness: positive density and magnetic field with zero thermal pressure is not
 physically admissible. -/
 theorem not_isPhysical_zero_pressure : ¬ IsPhysical (7 / 5) ![1, 0, 0, 0, 0, 0, 1, 0] := by
   rintro ⟨_, _, hp⟩
   simp [pressure_def, kineticEnergy_def, magneticEnergy_def] at hp; norm_num at hp
+
 /-- Negative witness: a uniform state with positive density fails `IsClassicalMHDSolution2D`
 whenever $g \neq 0$. -/
 theorem not_isClassicalMHDSolution2D_uniform_of_ne_zero {γ g : ℝ} {U₀ : Fin 8 → ℝ}
@@ -933,6 +1039,7 @@ theorem not_isClassicalMHDSolution2D_uniform_of_ne_zero {γ g : ℝ} {U₀ : Fin
   intro hsol; rcases hsol 0 0 0 (Set.mem_univ _) with ⟨_, _, _, _, hpde⟩
   have h2 := congr_fun hpde 2; simp [deriv_const] at h2
   exact hg (h2.resolve_left (ne_of_gt hρ))
+
 /-- Negative witness: the radial magnetic field $B(x, y) = (x, y, 0)$ has
 $\nabla \cdot B = 2 \neq 0$ and is not solenoidal. -/
 theorem not_isSolenoidal2D_radial : ¬ IsSolenoidal2D (fun x y ↦ ![x, y, 0]) Set.univ := by

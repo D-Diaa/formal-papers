@@ -56,6 +56,7 @@ universe u
 namespace PaperLib.Order.ProjectiveGeometry
 
 private abbrev PG (P : Type u) := _root_.Order.ProjectiveGeometry P
+
 private abbrev Sub {P : Type u} (G : PG P) := _root_.Order.ProjectiveGeometry.Subspace G
 
 /-! ### 1. Rank and Subspace Incidence -/

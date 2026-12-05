@@ -56,6 +56,7 @@ class IsModPDieudonnePair (F : M →ₛₗ[σ.toRingHom] M) (V : M →ₛₗ[σ.
   ker_frob_eq_range_verschiebung : LinearMap.ker F = LinearMap.range V
   /-- Exactness at Verschiebung: `ker V = im F`. -/
   ker_verschiebung_eq_range_frob : LinearMap.ker V = LinearMap.range F
+
 /-- A `ℤ/2`-graded Dieudonné pair on `M = M₁ ⊕ M₂` has complementary summands swapped by `F, V`. -/
 class IsZ2GradedDieudonnePair (M₁ M₂ : Submodule R M)
     (F : M →ₛₗ[σ.toRingHom] M) (V : M →ₛₗ[σ.symm.toRingHom] M) : Prop where
@@ -76,17 +77,20 @@ variable {M₁ M₂ : Submodule R M} {F : M →ₛₗ[σ.toRingHom] M} {V : M �
     IsModPDieudonnePair F V ↔
       LinearMap.ker F = LinearMap.range V ∧ LinearMap.ker V = LinearMap.range F :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 /-- Every exact mod-`p` Dieudonné pair is a Frobenius–Verschiebung pair at parameter `0 : R`. -/
 theorem IsModPDieudonnePair.toIsFrobVerschiebungPair [h : IsModPDieudonnePair F V] :
     IsFrobVerschiebungPair (0 : R) F V :=
   ⟨map_zero σ, fun x ↦ (LinearMap.mem_ker.mp (h.1 ▸ ⟨x, rfl⟩)).trans (zero_smul R x).symm,
     fun x ↦ (LinearMap.mem_ker.mp (h.2 ▸ ⟨x, rfl⟩)).trans (zero_smul R x).symm⟩
+
 /-- Characterization of `PaperLib.DieudonneModule.IsZ2GradedDieudonnePair`. -/
 @[grind =] theorem isZ2GradedDieudonnePair_iff :
     IsZ2GradedDieudonnePair M₁ M₂ F V ↔
       IsCompl M₁ M₂ ∧ Submodule.map F M₁ ≤ M₂ ∧ Submodule.map F M₂ ≤ M₁ ∧
         Submodule.map V M₁ ≤ M₂ ∧ Submodule.map V M₂ ≤ M₁ :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩⟩
+
 /-- Swapping `(M₁, M₂) ↦ (M₂, M₁)` preserves `IsZ2GradedDieudonnePair`. -/
 theorem IsZ2GradedDieudonnePair.swap (h : IsZ2GradedDieudonnePair M₁ M₂ F V) :
     IsZ2GradedDieudonnePair M₂ M₁ F V := ⟨h.1.symm, h.3, h.2, h.5, h.4⟩
@@ -94,12 +98,14 @@ end PairLemmas
 private lemma ker_semilinearProdMap {τ : R →+* R} (f : M →ₛₗ[τ] M) (g : N →ₛₗ[τ] N) :
     LinearMap.ker (semilinearProdMap f g) = (LinearMap.ker f).prod (LinearMap.ker g) := by
   ext ⟨x, y⟩; simp [LinearMap.mem_ker, Prod.ext_iff]
+
 private lemma range_semilinearProdMap {τ : R →+* R} [RingHomSurjective τ]
     (f : M →ₛₗ[τ] M) (g : N →ₛₗ[τ] N) :
     LinearMap.range (semilinearProdMap f g) = (LinearMap.range f).prod (LinearMap.range g) := by
   ext ⟨x, y⟩; simp only [LinearMap.mem_range, Submodule.mem_prod, semilinearProdMap_apply,
     Prod.ext_iff]
   exact ⟨fun ⟨⟨a, b⟩, ha, hb⟩ ↦ ⟨⟨a, ha⟩, ⟨b, hb⟩⟩, fun ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ↦ ⟨(a, b), ha, hb⟩⟩
+
 /-- Direct products of exact mod-`p` Dieudonné pairs inherit an exact mod-`p` pair structure. -/
 instance instIsModPDieudonnePairProd {F₁ : M →ₛₗ[σ.toRingHom] M} {V₁ : M →ₛₗ[σ.symm.toRingHom] M}
     {F₂ : N →ₛₗ[σ.toRingHom] N} {V₂ : N →ₛₗ[σ.symm.toRingHom] N}
@@ -107,6 +113,7 @@ instance instIsModPDieudonnePairProd {F₁ : M →ₛₗ[σ.toRingHom] M} {V₁ 
     IsModPDieudonnePair (semilinearProdMap F₁ F₂) (semilinearProdMap V₁ V₂) :=
   ⟨by rw [ker_semilinearProdMap, range_semilinearProdMap, h₁.1, h₂.1],
    by rw [ker_semilinearProdMap, range_semilinearProdMap, h₁.2, h₂.2]⟩
+
 private lemma isCompl_prod_submodule {M₁ M₂ : Submodule R M} {N₁ N₂ : Submodule R N}
     (hM : IsCompl M₁ M₂) (hN : IsCompl N₁ N₂) : IsCompl (M₁.prod N₁) (M₂.prod N₂) :=
   ⟨by rw [disjoint_iff, Submodule.eq_bot_iff]; rintro ⟨x, y⟩ ⟨⟨hx₁, hy₁⟩, ⟨hx₂, hy₂⟩⟩
@@ -115,11 +122,13 @@ private lemma isCompl_prod_submodule {M₁ M₂ : Submodule R M} {N₁ N₂ : Su
       obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp (show x ∈ M₁ ⊔ M₂ by simp [hM.2.eq_top])
       obtain ⟨c, hc, d, hd, rfl⟩ := Submodule.mem_sup.mp (show y ∈ N₁ ⊔ N₂ by simp [hN.2.eq_top])
       exact Submodule.mem_sup.mpr ⟨(a, c), ⟨ha, hc⟩, (b, d), ⟨hb, hd⟩, rfl⟩⟩
+
 private lemma map_semilinearProdMap_le {τ : R →+* R} [RingHomSurjective τ]
     {f : M →ₛₗ[τ] M} {g : N →ₛₗ[τ] N} {A₁ A₂ : Submodule R M} {B₁ B₂ : Submodule R N}
     (hf : Submodule.map f A₁ ≤ A₂) (hg : Submodule.map g B₁ ≤ B₂) :
     Submodule.map (semilinearProdMap f g) (A₁.prod B₁) ≤ A₂.prod B₂ := by
   rintro _ ⟨⟨x, y⟩, ⟨hx, hy⟩, rfl⟩; exact ⟨hf ⟨x, hx, rfl⟩, hg ⟨y, hy, rfl⟩⟩
+
 /-- Direct products of `ℤ/2`-graded Dieudonné pairs inherit a componentwise `ℤ/2`-grading. -/
 instance instIsZ2GradedDieudonnePairProd {M₁ M₂ : Submodule R M} {N₁ N₂ : Submodule R N}
     {F₁ : M →ₛₗ[σ.toRingHom] M} {V₁ : M →ₛₗ[σ.symm.toRingHom] M}
@@ -153,6 +162,7 @@ variable {a b : ℕ} {M₁ M₂ : Submodule k M}
         Module.finrank k M₁ = a + b ∧ Module.finrank k M₂ = a + b ∧
         Module.finrank k (M₁ ⊓ LinearMap.ker F : Submodule k M) = b ∧
         Module.finrank k (M₂ ⊓ LinearMap.ker F : Submodule k M) = a := Iff.rfl
+
 /-- Conjugate swapping `(M₁, M₂) ↦ (M₂, M₁)` swaps signature `(a, b) ↦ (b, a)`. -/
 theorem IsUnitaryModPDieudonne.swap (h : IsUnitaryModPDieudonne a b M₁ M₂ F V) :
     IsUnitaryModPDieudonne b a M₂ M₁ F V :=
@@ -167,6 +177,7 @@ private lemma finrank_prod_submodule [FiniteDimensional k M] [FiniteDimensional 
       invFun := fun y : A × B ↦ ⟨(y.1.1, y.2.1), ⟨y.1.2, y.2.2⟩⟩,
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }).trans Module.finrank_prod
+
 /-- Direct products of finite-dimensional unitary mod-`p` Dieudonné modules add signatures. -/
 theorem IsUnitaryModPDieudonne.prod [FiniteDimensional k M] [FiniteDimensional k N]
     {a₁ b₁ a₂ b₂ : ℕ} {M₁ M₂ : Submodule k M} {N₁ N₂ : Submodule k N}
@@ -186,6 +197,7 @@ theorem IsUnitaryModPDieudonne.prod [FiniteDimensional k M] [FiniteDimensional k
     by rw [finrank_prod_submodule, h₁.2.2.2.1, h₂.2.2.2.1]; omega,
     by rw [hinf, finrank_prod_submodule, h₁.2.2.2.2.1, h₂.2.2.2.2.1],
     by rw [hinf, finrank_prod_submodule, h₁.2.2.2.2.2, h₂.2.2.2.2.2]⟩
+
 private lemma ker_eq_range_map_equiv {τ₁ τ₂ : k →+* k} [RingHomSurjective τ₂]
     {A_M : M →ₛₗ[τ₁] M} {B_M : M →ₛₗ[τ₂] M} {A_N : N →ₛₗ[τ₁] N} {B_N : N →ₛₗ[τ₂] N}
     (e : M ≃ₗ[k] N) (hA : ∀ x, e (A_M x) = A_N (e x)) (hB : ∀ x, e (B_M x) = B_N (e x))
@@ -199,6 +211,7 @@ private lemma ker_eq_range_map_equiv {τ₁ τ₂ : k →+* k} [RingHomSurjectiv
     exact ⟨e x, by rw [← hB x, hx, e.apply_symm_apply]⟩
   · rw [LinearMap.mem_ker, ← hz, ← e.symm.map_eq_zero_iff, hsymm hA, hsymm hB]
     exact LinearMap.mem_ker.mp (hker ▸ ⟨e.symm z, rfl⟩)
+
 /-- Transport of `IsUnitaryModPDieudonne` along a graded intertwining linear equivalence. -/
 theorem IsUnitaryModPDieudonne.map_equiv {a b : ℕ} {M₁ M₂ : Submodule k M} {N₁ N₂ : Submodule k N}
     {F_M : M →ₛₗ[σ.toRingHom] M} {V_M : M →ₛₗ[σ.symm.toRingHom] M}
@@ -251,11 +264,13 @@ theorem finrank_map_add_finrank_inf_ker_semilinear [FiniteDimensional k M]
       fun ⟨hxW, hfx⟩ ↦ ⟨⟨x, hxW⟩, Subtype.ext hfx, rfl⟩⟩
   have hquot := Submodule.finrank_quotient_add_finrank (LinearMap.ker g)
   rwa [hfin_q, ← Submodule.finrank_map_subtype_eq W (LinearMap.ker g), hker_eq] at hquot
+
 /-- A **final filtration** of length `d`: complete flag closed under `F`-image and `V`-preimage. -/
 @[expose] def IsFinalFiltration {d : ℕ} (F : M →ₛₗ[σ.toRingHom] M) (V : M →ₛₗ[σ.symm.toRingHom] M)
     (W : Fin (d + 1) → Submodule k M) : Prop :=
   W 0 = ⊥ ∧ W (Fin.last d) = ⊤ ∧ StrictMono W ∧ (∀ i, Module.finrank k (W i) = i.val) ∧
     (∀ i, ∃ j, Submodule.map F (W i) = W j) ∧ (∀ i, ∃ j, Submodule.comap V (W i) = W j)
+
 /-- A **self-dual final filtration** relative to `B` satisfies `W_i^⊥ = W_{2q - i}`. -/
 @[expose] def IsSelfDualFinalFiltration {q : ℕ} (B : LinearMap.BilinForm k M)
     (F : M →ₛₗ[σ.toRingHom] M) (V : M →ₛₗ[σ.symm.toRingHom] M)
@@ -266,12 +281,15 @@ variable {d : ℕ} (F : M →ₛₗ[σ.toRingHom] M)
 /-- Jump function `η_W(i) = dim (W_i ∩ ker F)` attached to a filtration `W` and Frobenius `F`. -/
 @[expose] noncomputable def etaFun (W : Fin (d + 1) → Submodule k M) (i : Fin (d + 1)) : ℕ :=
   Module.finrank k (W i ⊓ LinearMap.ker F : Submodule k M)
+
 /-- Definitional unfolding of `PaperLib.DieudonneModule.etaFun`. -/
 theorem etaFun_def (W : Fin (d + 1) → Submodule k M) (i : Fin (d + 1)) :
     etaFun F W i = Module.finrank k (W i ⊓ LinearMap.ker F : Submodule k M) := rfl
+
 /-- When `W 0 = ⊥`, the jump function vanishes at `0`. -/
 theorem etaFun_zero {W : Fin (d + 1) → Submodule k M} (h0 : W 0 = ⊥) : etaFun F W 0 = 0 := by
   rw [etaFun_def, h0, bot_inf_eq, finrank_bot]
+
 /-- On a finite-dimensional space, any monotone filtration induces a monotone jump function. -/
 theorem etaFun_mono [FiniteDimensional k M] {W : Fin (d + 1) → Submodule k M} (hW : Monotone W) :
     Monotone (etaFun F W) := fun _ _ hij ↦ Submodule.finrank_mono (inf_le_inf_right _ (hW hij))
@@ -284,12 +302,14 @@ variable {d q : ℕ} {F : M →ₛₗ[σ.toRingHom] M} {V : M →ₛₗ[σ.symm.
       W 0 = ⊥ ∧ W (Fin.last d) = ⊤ ∧ StrictMono W ∧ (∀ i, Module.finrank k (W i) = i.val) ∧
         (∀ i, ∃ j, Submodule.map F (W i) = W j) ∧ (∀ i, ∃ j, Submodule.comap V (W i) = W j) :=
   Iff.rfl
+
 /-- Characterization of `PaperLib.DieudonneModule.IsSelfDualFinalFiltration`. -/
 @[grind =] theorem isSelfDualFinalFiltration_iff {B : LinearMap.BilinForm k M}
     {W : Fin (2 * q + 1) → Submodule k M} :
     IsSelfDualFinalFiltration B F V W ↔
       IsFinalFiltration F V W ∧ ∀ i : Fin (2 * q + 1), B.orthogonal (W i) = W (Fin.rev i) :=
   Iff.rfl
+
 /-- Across any unit-dimension step of a final filtration, `etaFun` increases by at most `1`. -/
 theorem etaFun_step_le_one [FiniteDimensional k M] {W : Fin (d + 1) → Submodule k M}
     (hW : IsFinalFiltration F V W) (i : Fin d) :
@@ -299,6 +319,7 @@ theorem etaFun_step_le_one [FiniteDimensional k M] {W : Fin (d + 1) → Submodul
   have hsup := Submodule.finrank_mono (sup_le hle (inf_le_left : W i.succ ⊓ LinearMap.ker F ≤ _))
   rw [← inf_assoc, inf_eq_left.mpr hle, hW.2.2.2.1 i.castSucc, Fin.val_castSucc] at hmod
   rw [hW.2.2.2.1 i.succ, Fin.val_succ] at hsup; rw [etaFun_def, etaFun_def]; omega
+
 /-- Restricting `etaFun` of a length-`2q` final filtration to `Fin (q + 1)` gives an Oort
 elementary sequence (`PaperLib.EkedahlOort.IsElementarySeq`). -/
 theorem isElementarySeq_etaFun_half [FiniteDimensional k M]
@@ -308,6 +329,7 @@ theorem isElementarySeq_etaFun_half [FiniteDimensional k M]
   rw [show (⟨i.castSucc.val, by omega⟩ : Fin (2 * q + 1)) = i'.castSucc from Fin.ext rfl,
     show (⟨i.succ.val, by omega⟩ : Fin (2 * q + 1)) = i'.succ from Fin.ext rfl]
   exact ⟨etaFun_mono F hW.2.2.1.monotone (Fin.castSucc_le_succ i'), etaFun_step_le_one hW i'⟩
+
 /-- **Symplectic duality of `etaFun`:** for a `2q`-dimensional polarized exact mod-`p` Dieudonné
 module with nondegenerate `B` and self-dual final filtration `W`, `η_W(2q - i) + i = η_W(i) + q`. -/
 theorem etaFun_symplectic_duality [FiniteDimensional k M]
@@ -338,6 +360,7 @@ theorem etaFun_symplectic_duality [FiniteDimensional k M]
   have horth_dim := LinearMap.BilinForm.finrank_orthogonal hB (Submodule.map F (W i))
   rw [horth_sub, hW.2 i, hdim] at horth_dim
   have := hdim ▸ Submodule.finrank_le (Submodule.map F (W i)); omega
+
 /-- **`F`-nilpotency criterion on a final filtration:** for `d ≥ 1`, `F` is nilpotent iff
 `η_W(1) = 1`. -/
 theorem isNilpotent_frob_iff_etaFun_one [FiniteDimensional k M] (hd : 1 ≤ d)
@@ -391,6 +414,7 @@ section OortFiltrationDef
   zero_mem' _ _ := rfl
   add_mem' ha hb i hi := by simp [ha i hi, hb i hi]
   smul_mem' _ _ ha i hi := by simp [ha i hi]
+
 /-- Dimension of the `j`-th filtration step: `dim (oortFiltration k m n j) = j`. -/
 theorem finrank_oortFiltration (k : Type*) [Field k] (m n : ℕ) (j : Fin (m + n + 1)) :
     Module.finrank k (oortFiltration k m n j) = j.val :=
@@ -418,18 +442,22 @@ variable (σ : k ≃+* k) (m n : ℕ)
   map_add' _ _ := by ext i; dsimp only [Pi.add_apply]; split_ifs <;> simp [map_add]
   map_smul' _ _ := by
     ext i; dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> simp [map_mul]
+
 /-- Coordinate evaluation of `PaperLib.DieudonneModule.oortF`. -/
 @[simp, grind =] theorem oortF_apply (v : Fin (m + n) → k) (i : Fin (m + n)) :
     oortF σ m n v i = if h : i.val < m then σ (v ⟨i.val + n, by omega⟩) else 0 := rfl
+
 /-- Verschiebung operator `V` of Oort's elementary mod-`p` Dieudonné module `M_{m, n}`. -/
 @[expose] def oortV : (Fin (m + n) → k) →ₛₗ[σ.symm.toRingHom] (Fin (m + n) → k) where
   toFun v i := if h : i.val < n then σ.symm (v ⟨i.val + m, by omega⟩) else 0
   map_add' _ _ := by ext i; dsimp only [Pi.add_apply]; split_ifs <;> simp [map_add]
   map_smul' _ _ := by
     ext i; dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> simp [map_mul]
+
 /-- Coordinate evaluation of `PaperLib.DieudonneModule.oortV`. -/
 @[simp, grind =] theorem oortV_apply (v : Fin (m + n) → k) (i : Fin (m + n)) :
     oortV σ m n v i = if h : i.val < n then σ.symm (v ⟨i.val + m, by omega⟩) else 0 := rfl
+
 /-- Action of `oortF σ m n` on the canonical flag: `F(W_j) = W_{j - n}`. -/
 theorem oortFiltration_map_frob (j : Fin (m + n + 1)) :
     Submodule.map (oortF σ m n) (oortFiltration k m n j) =
@@ -444,6 +472,7 @@ theorem oortFiltration_map_frob (j : Fin (m + n + 1)) :
   ext i; rw [oortF_apply]; by_cases hi : i.val < m
   · simp [hi, show n ≤ i.val + n by omega]
   · rw [dite_eq_right hi]; exact (hw i (by omega)).symm
+
 /-- Preimage action of `oortV σ m n` on `oortFiltration`: `V⁻¹(W_j) = W_{min(m + n, m + j)}`. -/
 theorem oortFiltration_comap_verschiebung (j : Fin (m + n + 1)) :
     Submodule.comap (oortV σ m n) (oortFiltration k m n j) =
@@ -455,6 +484,7 @@ theorem oortFiltration_comap_verschiebung (j : Fin (m + n + 1)) :
   rw [dite_eq_left (by omega : i.val - m < n),
     show (⟨i.val - m + m, by omega⟩ : Fin (m + n)) = i from Fin.ext (by dsimp; omega)] at h
   exact σ.symm.injective (h.trans (map_zero σ.symm).symm)
+
 /-- Exact kernel characterization `ker (oortF σ m n) = W_n`. -/
 theorem oortFiltration_ker_frob :
     LinearMap.ker (oortF σ m n) = oortFiltration k m n ⟨n, by omega⟩ := by
@@ -466,6 +496,7 @@ theorem oortFiltration_ker_frob :
   rw [dite_eq_left (by omega : i.val - n < m),
     show (⟨i.val - n + n, by omega⟩ : Fin (m + n)) = i from Fin.ext (by dsimp; omega)] at h
   exact σ.injective (h.trans (map_zero σ).symm)
+
 /-- The standard coordinate flag `oortFiltration k m n` is a final filtration of `M_{m, n}`. -/
 theorem isFinalFiltration_oortFiltration :
     IsFinalFiltration (oortF σ m n) (oortV σ m n) (oortFiltration k m n) := by
@@ -479,6 +510,7 @@ theorem isFinalFiltration_oortFiltration :
   have h1 : (Pi.single ⟨j₁.val, by omega⟩ 1 : Fin (m + n) → k) ∈ oortFiltration k m n j₁ :=
     heq ▸ fun i hi ↦ Pi.single_eq_of_ne (fun h ↦ by cases h; exact absurd hi (not_le.mpr hlt)) _
   simpa using h1 ⟨j₁.val, by omega⟩ le_rfl
+
 /-- Oort's elementary module `M_{m, n}` is an exact mod-`p` Dieudonné pair for all `m, n : ℕ`. -/
 instance instIsModPDieudonnePairOort : IsModPDieudonnePair (oortF σ m n) (oortV σ m n) where
   ker_frob_eq_range_verschiebung := by
@@ -502,14 +534,18 @@ variable (m n : ℕ)
   | [] => m + n
   | true :: ws => oortWordDim ws - n
   | false :: ws => min (m + n) (m + oortWordDim ws)
+
 /-- Base case of `PaperLib.DieudonneModule.oortWordDim`. -/
 @[simp, grind =] theorem oortWordDim_nil : oortWordDim m n [] = m + n := rfl
+
 /-- Frobenius (`true`) step of `PaperLib.DieudonneModule.oortWordDim`. -/
 @[simp, grind =] theorem oortWordDim_cons_true (ws : List Bool) :
     oortWordDim m n (true :: ws) = oortWordDim m n ws - n := rfl
+
 /-- Inverse Verschiebung (`false`) step of `PaperLib.DieudonneModule.oortWordDim`. -/
 @[simp, grind =] theorem oortWordDim_cons_false (ws : List Bool) :
     oortWordDim m n (false :: ws) = min (m + n) (m + oortWordDim m n ws) := rfl
+
 /-- Every word dimension on `M_{m, n}` is bounded above by `m + n`. -/
 theorem oortWordDim_le (w : List Bool) : oortWordDim m n w ≤ m + n := by
   induction w with
@@ -524,11 +560,14 @@ variable {σ : k ≃+* k} {M : Type*} [AddCommGroup M] [Module k M]
   | [] => ⊤
   | true :: ws => Submodule.map F (oortWordSubmodule ws)
   | false :: ws => Submodule.comap V (oortWordSubmodule ws)
+
 /-- Base case of `PaperLib.DieudonneModule.oortWordSubmodule`. -/
 @[simp, grind =] theorem oortWordSubmodule_nil : oortWordSubmodule F V [] = ⊤ := rfl
+
 /-- Frobenius (`true`) step of `PaperLib.DieudonneModule.oortWordSubmodule`. -/
 @[simp, grind =] theorem oortWordSubmodule_cons_true (ws : List Bool) :
     oortWordSubmodule F V (true :: ws) = Submodule.map F (oortWordSubmodule F V ws) := rfl
+
 /-- Inverse Verschiebung (`false`) step of `PaperLib.DieudonneModule.oortWordSubmodule`. -/
 @[simp, grind =] theorem oortWordSubmodule_cons_false (ws : List Bool) :
     oortWordSubmodule F V (false :: ws) = Submodule.comap V (oortWordSubmodule F V ws) := rfl
@@ -552,23 +591,28 @@ variable {R : Type*} [CommRing R] (τ : R →+* R)
 @[expose] def ringHomIterate : ℕ → (R →+* R)
   | 0 => RingHom.id R
   | n + 1 => τ.comp (ringHomIterate n)
+
 /-- Evaluation of `PaperLib.DieudonneModule.ringHomIterate` matches `Function.iterate`. -/
 @[simp, grind =] theorem ringHomIterate_apply (n : ℕ) (r : R) :
     ringHomIterate τ n r = (⇑τ)^[n] r := by
   induction n <;> simp_all [ringHomIterate, Function.iterate_succ_apply']
+
 /-- Composition triple witnessing `τ ∘ ringHomIterate τ n = ringHomIterate τ (n + 1)`. -/
 instance instRingHomCompTripleRingHomIterate (n : ℕ) :
     RingHomCompTriple (ringHomIterate τ n) τ (ringHomIterate τ (n + 1)) := ⟨rfl⟩
+
 /-- Surjectivity of a ring endomorphism is preserved by `ringHomIterate`. -/
 instance instRingHomSurjectiveRingHomIterate [hτ : RingHomSurjective τ] (n : ℕ) :
     RingHomSurjective (ringHomIterate τ n) :=
   ⟨by induction n with | zero => exact Function.surjective_id
                        | succ _ ih => exact hτ.is_surjective.comp ih⟩
+
 /-- The `n`-th iterate of a `τ`-semilinear endomorphism `f`. -/
 @[expose] def semilinearIterate {τ : R →+* R} {M : Type*} [AddCommGroup M] [Module R M]
     (f : M →ₛₗ[τ] M) : (n : ℕ) → M →ₛₗ[ringHomIterate τ n] M
   | 0 => LinearMap.id
   | n + 1 => f.comp (semilinearIterate f n)
+
 /-- Pointwise evaluation of `PaperLib.DieudonneModule.semilinearIterate` matches
 `Function.iterate`. -/
 @[simp, grind =] theorem semilinearIterate_apply {τ : R →+* R} {M : Type*} [AddCommGroup M]
@@ -584,20 +628,24 @@ variable {R : Type*} [CommRing R] {d : ℕ}
   toFun v := A.mulVec (fun i ↦ τ (v i))
   map_add' _ _ := by ext i; simp [Matrix.mulVec, dotProduct, mul_add, Finset.sum_add_distrib]
   map_smul' _ _ := by ext i; simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm]
+
 /-- Evaluation of `PaperLib.DieudonneModule.matrixSemilinearMap` on a vector `v`. -/
 @[simp, grind =] theorem matrixSemilinearMap_apply (τ : R →+* R) (A : Matrix (Fin d) (Fin d) R)
     (v : Fin d → R) : matrixSemilinearMap τ A v = A.mulVec (fun i ↦ τ (v i)) := rfl
+
 private lemma map_mulVec_int (τ : R →+* R) (B : Matrix (Fin d) (Fin d) ℤ) (w : Fin d → R) :
     (fun i ↦ τ (((B.map (Int.castRingHom R)).mulVec w) i)) =
       (B.map (Int.castRingHom R)).mulVec (fun j ↦ τ (w j)) := by
   ext i; simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul, map_intCast,
     Int.coe_castRingHom]
+
 private lemma map_smul_one_mulVec (p : ℤ) (v : Fin d → R) :
     ((p • (1 : Matrix (Fin d) (Fin d) ℤ)).map (Int.castRingHom R)).mulVec v = (p : R) • v := by
   ext i; simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.smul_apply,
     Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Int.coe_castRingHom, Pi.smul_apply,
     apply_ite (Int.cast : ℤ → R), Int.cast_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ↓reduceIte]
+
 /-- Composition of integer-matrix semilinear operators multiplies matrices and composes `τ`. -/
 theorem matrixSemilinearMap_int_comp (τ₁ τ₂ : R →+* R) (A B : Matrix (Fin d) (Fin d) ℤ)
     (v : Fin d → R) :
@@ -606,6 +654,7 @@ theorem matrixSemilinearMap_int_comp (τ₁ τ₂ : R →+* R) (A B : Matrix (Fi
       matrixSemilinearMap (τ₁.comp τ₂) ((A * B).map (Int.castRingHom R)) v := by
   simp only [matrixSemilinearMap_apply, map_mulVec_int, Matrix.mulVec_mulVec,
     ← Matrix.map_mul, RingHom.comp_apply]
+
 /-- Iterating an integer-matrix semilinear operator raises `A` to `n` and iterates `τ`. -/
 theorem matrixSemilinearMap_int_iterate (τ : R →+* R) (A : Matrix (Fin d) (Fin d) ℤ)
     (n : ℕ) (v : Fin d → R) :
@@ -617,6 +666,7 @@ theorem matrixSemilinearMap_int_iterate (τ : R →+* R) (A : Matrix (Fin d) (Fi
       Matrix.map_one _ (map_zero _) (map_one _)]; simp [Matrix.one_mulVec]
   | succ _ ih =>
     rw [Function.iterate_succ_apply', ih, matrixSemilinearMap_int_comp, ← pow_succ', ringHomIterate]
+
 /-- Two integer matrices with `A_F * A_V = p • 1` and `A_V * A_F = p • 1` induce an `(F, V)`-pair
 at `(p : R)` on `Fin d → R`. -/
 theorem isFrobVerschiebungPair_matrixSemilinearMap_int (σ : R ≃+* R) (p : ℤ)
@@ -691,6 +741,7 @@ theorem isPelPolarizationPairing_matrixSemilinearMap_int (σ : R ≃+* R)
             map_sum, map_mul, map_intCast]
           refine Finset.sum_congr rfl fun _ _ ↦ congrArg _ (Finset.sum_congr rfl fun j _ ↦
             congrArg _ (σ.apply_symm_apply (y j)).symm)
+
 private lemma pow_smul_cancel_of_torsion_free {M : Type*} [AddCommGroup M] [Module R M]
     {p : R} (hp_tors : ∀ x : M, p • x = 0 → x = 0) (k : ℕ) {x y : M}
     (h : p ^ k • x = p ^ k • y) : x = y := by
@@ -700,6 +751,7 @@ private lemma pow_smul_cancel_of_torsion_free {M : Type*} [AddCommGroup M] [Modu
     exact ih <| sub_eq_zero.mp <| hp_tors _ <| by
       rw [smul_sub, show p • (p ^ k • x) = p • (p ^ k • y) by
         simpa [pow_succ', mul_smul] using h, sub_self]
+
 /-- **Zink slope-`1/2` iterate formula:** `V^[2 * r] x = u • (p ^ r • x)` implies
 `V^[2 * r * m] x = (u ^ m) • (p ^ (r * m) • x)` for every `m : ℕ`. -/
 theorem zink_slope_half_iterate {τ : R →+* R} {M : Type*} [AddCommGroup M] [Module R M]
@@ -713,6 +765,7 @@ theorem zink_slope_half_iterate {τ : R →+* R} {M : Type*} [AddCommGroup M] [M
       smul_smul, smul_smul, smul_smul, smul_smul]; congr 1
     simp only [Units.val_pow_eq_pow_val, pow_succ, Units.val_mul,
       show r * (m + 1) = r * m + r by ring, pow_add]; ring
+
 /-- **Zink slope-`1/2` periodicity criterion:** for surjective `τ` and `τ`-semilinear `V`,
 `∀ x, V^[2 * r] x = u • (p ^ r • x)` implies `V^[2 * r * m](⊤) = pSubmodule (p ^ (r * m)) M`. -/
 theorem zink_slope_half_map_top {τ : R →+* R} [RingHomSurjective τ] {M : Type*}
@@ -727,6 +780,7 @@ theorem zink_slope_half_map_top {τ : R →+* R} [RingHomSurjective τ] {M : Typ
     fun ⟨z, hz⟩ ↦ ⟨(((u ^ m)⁻¹ : Rˣ) : R) • z, by
       rw [zink_slope_half_iterate p V r u hV m, smul_comm (p ^ (r * m)), smul_smul,
         ← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul, hz]⟩⟩
+
 /-- **Zink slope-`1/2` Frobenius periodicity:** on a `p`-torsion-free `(F, V)`-pair, `V`-periodicity
 forces matching `F`-periodicity `F^[2 * r * m](⊤) = pSubmodule (p ^ (r * m)) M`. -/
 theorem zink_slope_half_frob_map_top {σ : R ≃+* R} {M : Type*} [AddCommGroup M] [Module R M]
@@ -753,6 +807,7 @@ theorem zink_slope_half_frob_map_top {σ : R ≃+* R} {M : Type*} [AddCommGroup 
       (by rw [h1, ← mul_smul, ← pow_add, show r + r = 2 * r by omega])
   rw [← one_smul R ((⇑F)^[2 * r] x), ← show (uF : R) * ringHomIterate σ.toRingHom (2 * r) (u : R) =
     1 from congrArg Units.val (inv_mul_cancel _), mul_smul, h2]
+
 /-- Coordinate divisibility characterization for Zink slope-`1/2` periodicity on `Fin d → R`. -/
 theorem zink_slope_half_mem_map_top_fin_iff {τ : R →+* R} [RingHomSurjective τ] (p : R)
     (V : (Fin d → R) →ₛₗ[τ] (Fin d → R)) (r : ℕ) (u : Rˣ)
@@ -762,6 +817,7 @@ theorem zink_slope_half_mem_map_top_fin_iff {τ : R →+* R} [RingHomSurjective 
   rw [zink_slope_half_map_top p V r u hV m, mem_pSubmodule_iff]
   refine ⟨fun ⟨z, hz⟩ i ↦ ⟨z i, by rw [← hz]; rfl⟩, fun hdvd ↦ ?_⟩
   choose z hz using hdvd; exact ⟨z, funext fun i ↦ (hz i).symm⟩
+
 /-- On a free rank-`d` module (`d ≥ 1`) over a `p`-torsion-free ring in which `p` is not a unit,
 `pSubmodule (p ^ a) (Fin d → R) ≤ pSubmodule (p ^ b) (Fin d → R) ↔ b ≤ a`. -/
 theorem pSubmodule_pow_le_iff_fin {p : R} (hp_tors : ∀ a : R, p * a = 0 → a = 0)
@@ -781,6 +837,7 @@ theorem pSubmodule_pow_le_iff_fin {p : R} (hp_tors : ∀ a : R, p * a = 0 → a 
   · obtain ⟨z, rfl⟩ := (mem_pSubmodule_iff (p := p ^ a)).mp hy
     exact (mem_pSubmodule_iff (p := p ^ b)).mpr
       ⟨(p ^ (a - b)) • z, by rw [smul_smul, ← pow_add, Nat.add_sub_of_le hba]⟩
+
 /-- Exact Zink divisibility equivalence on `Fin d → R` (`d ≥ 1`):
 `V^{2rm}(⊤) ≤ pSubmodule (p ^ k) (Fin d → R) ↔ k ≤ r * m`. -/
 theorem zink_slope_half_le_pSubmodule_iff {τ : R →+* R} [RingHomSurjective τ] {p : R}
@@ -791,6 +848,7 @@ theorem zink_slope_half_le_pSubmodule_iff {τ : R →+* R} [RingHomSurjective τ
       pSubmodule (p ^ k) (Fin d → R) ↔ k ≤ r * m := by
   rw [zink_slope_half_map_top p V r u hV m]
   exact pSubmodule_pow_le_iff_fin hp_tors hp_unit hd (r * m) k
+
 /-- Strict descent of the Zink slope-`1/2` lattice filtration on `Fin d → R` (`d ≥ 1`, `r ≥ 1`)
 whenever `R` is `p`-torsion-free and `p` is not a unit. -/
 theorem zink_slope_half_strictAnti_fin {τ : R →+* R} [RingHomSurjective τ] {p : R}
@@ -824,6 +882,7 @@ theorem exists_isModPDieudonnePair_rat :
       IsModPDieudonnePair F V :=
   ⟨oortF (RingEquiv.refl ℚ) 1 1, oortV (RingEquiv.refl ℚ) 1 1,
     instIsModPDieudonnePairOort (RingEquiv.refl ℚ) 1 1⟩
+
 /-- Negative witness for `IsModPDieudonnePair`: `(0, 0)` on `Fin 1 → ℚ` fails `ker F = im V`. -/
 theorem exists_not_isModPDieudonnePair_rat :
     ∃ (F : (Fin 1 → ℚ) →ₛₗ[(RingEquiv.refl ℚ).toRingHom] (Fin 1 → ℚ))
@@ -832,13 +891,16 @@ theorem exists_not_isModPDieudonnePair_rat :
   ⟨0, 0, fun h ↦ one_ne_zero (congrFun ((Submodule.mem_bot ℚ).mp
     (show (fun _ : Fin 1 ↦ (1 : ℚ)) ∈ (⊥ : Submodule ℚ (Fin 1 → ℚ)) from
       (LinearMap.ker_zero.symm.trans (h.1.trans LinearMap.range_zero)) ▸ Submodule.mem_top)) 0)⟩
+
 private def oortComplPiece : Submodule ℚ (Fin 2 → ℚ) := LinearMap.ker (LinearMap.proj (0 : Fin 2))
+
 private lemma isCompl_oortPieces : IsCompl (oortFiltration ℚ 1 1 ⟨1, by omega⟩) oortComplPiece :=
   ⟨by rw [disjoint_iff, Submodule.eq_bot_iff]; intro v ⟨h1, h2⟩
       exact funext fun i ↦ by fin_cases i <;> first | exact h2 | exact h1 1 le_rfl,
    by rw [codisjoint_iff, Submodule.eq_top_iff']; intro v
       refine Submodule.mem_sup.mpr ⟨Pi.single 0 (v 0), fun i hi ↦ by fin_cases i <;> simp at hi ⊢,
         Pi.single 1 (v 1), by simp [oortComplPiece], funext fun i ↦ by fin_cases i <;> simp⟩⟩
+
 /-- Positive witness for `IsUnitaryModPDieudonne`: signature `(1, 1)` on `(Fin 2 → ℚ)²`. -/
 theorem exists_isUnitaryModPDieudonne_rat :
     ∃ (M₁ M₂ : Submodule ℚ ((Fin 2 → ℚ) × (Fin 2 → ℚ)))
@@ -865,6 +927,7 @@ theorem exists_isUnitaryModPDieudonne_rat :
      by rw [oortFiltration_ker_frob, inf_idem]; exact finrank_oortFiltration ℚ 1 1 ⟨1, by omega⟩,
      by rw [oortFiltration_ker_frob, isCompl_oortPieces.symm.disjoint.eq_bot, finrank_bot]⟩
   exact ⟨_, _, _, _, h01.prod h01.swap⟩
+
 /-- Negative witness for `IsZ2GradedDieudonnePair`: identity on `Fin 2 → ℚ` fails grading swap. -/
 theorem exists_not_isZ2GradedDieudonnePair_rat :
     ∃ (M₁ M₂ : Submodule ℚ (Fin 2 → ℚ))
@@ -874,6 +937,7 @@ theorem exists_not_isZ2GradedDieudonnePair_rat :
   ⟨oortFiltration ℚ 1 1 ⟨1, by omega⟩, oortComplPiece, LinearMap.id, LinearMap.id,
     isCompl_oortPieces, fun h ↦ one_ne_zero (h.map_frob_left
       ⟨Pi.single 0 1, fun i hi ↦ by fin_cases i <;> simp at hi ⊢, rfl⟩)⟩
+
 /-- Active witness for `IsSelfDualFinalFiltration`, `etaFun_symplectic_duality`, and
 `isNilpotent_frob_iff_etaFun_one` on `Fin 2 → ℚ`. -/
 theorem exists_isSelfDualFinalFiltration_rat :
@@ -922,6 +986,7 @@ theorem exists_isSelfDualFinalFiltration_rat :
     (isNilpotent_frob_iff_etaFun_one (d := 2) (by omega) hfin).mpr (by
       dsimp only [W]; rw [etaFun_def, oortFiltration_ker_frob, inf_idem]
       exact finrank_oortFiltration ℚ 1 1 ⟨1, by omega⟩)⟩
+
 /-- Negative witness for `IsFinalFiltration`: constant `⊥` on `Fin 2 → ℚ` fails. -/
 theorem exists_not_isFinalFiltration_rat :
     ∃ W : Fin 3 → Submodule ℚ (Fin 2 → ℚ),
@@ -929,6 +994,7 @@ theorem exists_not_isFinalFiltration_rat :
   ⟨fun _ ↦ ⊥, fun h ↦ one_ne_zero (congrFun ((Submodule.mem_bot ℚ).mp
     (show (fun _ : Fin 2 ↦ (1 : ℚ)) ∈ (⊥ : Submodule ℚ (Fin 2 → ℚ)) from
       (show (⊥ : Submodule ℚ (Fin 2 → ℚ)) = ⊤ from h.2.1) ▸ Submodule.mem_top)) 0)⟩
+
 /-- Concrete witness over `ℤ` at `p = 5`: supersingular matrices satisfy the `(F, V)`-pair
 criterion, PEL polarization criterion, and Zink slope-`1/2` strict descent on `Fin 2 → ℤ`. -/
 private theorem exists_intFive_zink_slope_half_witness :

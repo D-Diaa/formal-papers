@@ -49,6 +49,7 @@ namespace PaperLib.LatticePointDiscrepancy
 /-! ### 1. Local Boundary Signed Distance and Tilted Graph Gaussian Curvature -/
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private lemma inner_appendCoord_eq (z₁ z₂ : E2) (s₁ s₂ : ℝ) :

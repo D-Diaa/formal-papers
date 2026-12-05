@@ -68,7 +68,9 @@ private def vec3 {R : Type*} (a b c : R) : Fin 3 → R
   | 2 => c
 
 private lemma vec3_zero {R : Type*} (a b c : R) : vec3 a b c 0 = a := rfl
+
 private lemma vec3_one {R : Type*} (a b c : R) : vec3 a b c 1 = b := rfl
+
 private lemma vec3_two {R : Type*} (a b c : R) : vec3 a b c 2 = c := rfl
 
 private lemma polarCH3_00_scalar {R : Type*} [CommRing R]

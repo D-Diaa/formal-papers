@@ -56,9 +56,11 @@ section GlobalOOBBroadcast
 noncomputable def oobBroadcastWQ {d : ℕ} (hd : 0 < d) (m n : ℕ) : Fin 2 → Fin d → Fin 1 → ℝ :=
   fun h r _ ↦ if h = 0 ∧ r = ⟨0, hd⟩ then
     Real.log (2 * (m : ℝ) + 1) / ((3 / 4) * (10000 * (n : ℝ) ^ 2)) else 0
+
 lemma oobBroadcastWQ_def {d : ℕ} (hd : 0 < d) (m n : ℕ) : oobBroadcastWQ hd m n = fun h r _ ↦
     if h = 0 ∧ r = ⟨0, hd⟩ then Real.log (2 * (m : ℝ) + 1) / ((3 / 4) * (10000 * (n : ℝ) ^ 2))
     else 0 := by rfl
+
 @[simp, grind =]
 lemma oobBroadcastWQ_apply {d : ℕ} (hd : 0 < d) (m n : ℕ) (h : Fin 2) (r : Fin d) (k : Fin 1) :
     oobBroadcastWQ hd m n h r k = if h = 0 ∧ r = ⟨0, hd⟩ then
@@ -67,8 +69,10 @@ lemma oobBroadcastWQ_apply {d : ℕ} (hd : 0 < d) (m n : ℕ) (h : Fin 2) (r : F
 /-- Shared coordinate-`0` key/value projection selecting head `0`, coordinate `0`. -/
 def coordZeroProj {d : ℕ} (hd : 0 < d) : Fin 2 → Fin d → Fin 1 → ℝ :=
   fun h r _ ↦ if h = 0 ∧ r = ⟨0, hd⟩ then 1 else 0
+
 lemma coordZeroProj_def {d : ℕ} (hd : 0 < d) :
     coordZeroProj hd = fun h r _ ↦ if h = 0 ∧ r = ⟨0, hd⟩ then 1 else 0 := by rfl
+
 @[simp, grind =]
 lemma coordZeroProj_apply {d : ℕ} (hd : 0 < d) (h : Fin 2) (r : Fin d) (k : Fin 1) :
     coordZeroProj hd h r k = if h = 0 ∧ r = ⟨0, hd⟩ then 1 else 0 := by rfl
@@ -76,8 +80,10 @@ lemma coordZeroProj_apply {d : ℕ} (hd : 0 < d) (h : Fin 2) (r : Fin d) (k : Fi
 /-- Output projection routing head `0` scaled by `α` into coordinate `0`. -/
 def coordZeroOut {d : ℕ} (hd : 0 < d) (α : ℝ) : Fin 2 → Fin 1 → Fin d → ℝ :=
   fun h _ r ↦ if h = 0 ∧ r = ⟨0, hd⟩ then α else 0
+
 lemma coordZeroOut_def {d : ℕ} (hd : 0 < d) (α : ℝ) :
     coordZeroOut hd α = fun h _ r ↦ if h = 0 ∧ r = ⟨0, hd⟩ then α else 0 := by rfl
+
 @[simp, grind =]
 lemma coordZeroOut_apply {d : ℕ} (hd : 0 < d) (α : ℝ) (h : Fin 2) (l : Fin 1) (r : Fin d) :
     coordZeroOut hd α h l r = if h = 0 ∧ r = ⟨0, hd⟩ then α else 0 := by rfl
@@ -102,6 +108,7 @@ noncomputable def oobBroadcastAttn {d : ℕ} (hd : 0 < d) (m n : ℕ) {m' : ℕ}
     (X : Fin m' → Fin d → ℝ) : Fin m' → Fin d → ℝ :=
   X + Function.multiHeadAttention (oobBroadcastWQ hd m n) (coordZeroProj hd)
     (coordZeroProj hd) (coordZeroOut hd (1 / (4 * (n : ℝ)))) (fun _ ↦ 1) X
+
 lemma oobBroadcastAttn_def {d : ℕ} (hd : 0 < d) (m n : ℕ) {m' : ℕ} (X : Fin m' → Fin d → ℝ) :
     oobBroadcastAttn hd m n X = X + Function.multiHeadAttention (oobBroadcastWQ hd m n)
       (coordZeroProj hd) (coordZeroProj hd) (coordZeroOut hd (1 / (4 * (n : ℝ))))
@@ -130,6 +137,7 @@ noncomputable def oobCleanupFFNs {d : ℕ} (hd : 0 < d) (n : ℕ) : List (FeedFo
   (((List.range n).map (· + 1)).map fun ℓ : ℕ ↦
     flattenIntervalFFN ⟨0, hd⟩ (ℓ : ℝ) ((ℓ : ℝ) + 1 / 2) (1 / 4)) ++
       [upperClampFFN ⟨0, hd⟩ (125 * (n : ℝ))]
+
 lemma oobCleanupFFNs_def {d : ℕ} (hd : 0 < d) (n : ℕ) : oobCleanupFFNs hd n =
     (((List.range n).map (· + 1)).map fun ℓ : ℕ ↦
       flattenIntervalFFN ⟨0, hd⟩ (ℓ : ℝ) ((ℓ : ℝ) + 1 / 2) (1 / 4)) ++
@@ -239,6 +247,7 @@ theorem oobCleanupFFNs_eval_zero_of_ge {d : ℕ} (hd : 0 < d) {n : ℕ} (hn : 1 
 noncomputable def globalOOBBroadcastStep {d : ℕ} (hd : 0 < d) (m n : ℕ)
     (X : Fin m → Fin d → ℝ) : Fin m → Fin d → ℝ :=
   evalFFNResidualStack (oobCleanupFFNs hd n) (oobBroadcastAttn hd m n X)
+
 lemma globalOOBBroadcastStep_def {d : ℕ} (hd : 0 < d) (m n : ℕ) (X : Fin m → Fin d → ℝ) :
     globalOOBBroadcastStep hd m n X =
       evalFFNResidualStack (oobCleanupFFNs hd n) (oobBroadcastAttn hd m n X) := by rfl
@@ -356,10 +365,13 @@ section ContextualHashMap
 /-- Base-`(m + 2)` exponential spike height `1 / (2 * (n + 1) * (m + 1) * (m + 2) ^ ℓ)`. -/
 noncomputable def contextualSpikeHeight (m n ℓ : ℕ) : ℝ :=
   1 / (2 * ((n + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * ((m + 2 : ℕ) : ℝ) ^ ℓ)
+
 lemma contextualSpikeHeight_def (m n ℓ : ℕ) : contextualSpikeHeight m n ℓ =
     1 / (2 * ((n + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * ((m + 2 : ℕ) : ℝ) ^ ℓ) := by rfl
+
 theorem contextualSpikeHeight_pos (m n ℓ : ℕ) : 0 < contextualSpikeHeight m n ℓ := by
   rw [contextualSpikeHeight_def]; positivity
+
 theorem contextualSpikeHeight_le (m n ℓ : ℕ) :
     contextualSpikeHeight m n ℓ ≤ 1 / (2 * ((n + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ)) := by
   rw [contextualSpikeHeight_def]
@@ -382,6 +394,7 @@ noncomputable def contextualSpikeFFNs {d : ℕ} (hd : 0 < d) (m n : ℕ) :
     List (FeedForwardSublayer d 4) :=
   ((List.range n).map (· + 1)).map fun ℓ : ℕ ↦
     spikeTentFFN ⟨0, hd⟩ ⟨0, hd⟩ (ℓ : ℝ) (1 / 4) (contextualSpikeHeight m n ℓ)
+
 lemma contextualSpikeFFNs_def {d : ℕ} (hd : 0 < d) (m n : ℕ) : contextualSpikeFFNs hd m n =
     ((List.range n).map (· + 1)).map fun ℓ : ℕ ↦
       spikeTentFFN ⟨0, hd⟩ ⟨0, hd⟩ (ℓ : ℝ) (1 / 4) (contextualSpikeHeight m n ℓ) := by rfl
@@ -500,6 +513,7 @@ noncomputable def uniformAvgCoordAttn {d : ℕ} (hd : 0 < d) (n : ℕ) {m' : ℕ
   X + Function.multiHeadAttention (0 : Fin 2 → Fin d → Fin 1 → ℝ)
     (0 : Fin 2 → Fin d → Fin 1 → ℝ) (coordZeroProj hd)
     (coordZeroOut hd (1 / (4 * (n : ℝ)))) (fun _ ↦ 1) X
+
 lemma uniformAvgCoordAttn_def {d : ℕ} (hd : 0 < d) (n : ℕ) {m' : ℕ} (X : Fin m' → Fin d → ℝ) :
     uniformAvgCoordAttn hd n X = X + Function.multiHeadAttention (0 : Fin 2 → Fin d → Fin 1 → ℝ)
       (0 : Fin 2 → Fin d → Fin 1 → ℝ) (coordZeroProj hd)
@@ -530,18 +544,21 @@ theorem uniformAvgCoordAttn_apply_zero {d : ℕ} (hd : 0 < d) (n : ℕ) {m' : �
 noncomputable def contextualHash (m n : ℕ) (L : Fin m → ℕ) (i : Fin m) : ℝ :=
   (L i : ℝ) + contextualSpikeHeight m n (L i) +
     (1 / (4 * (n : ℝ))) * ((m : ℝ)⁻¹ * ∑ j : Fin m, ((L j : ℝ) + contextualSpikeHeight m n (L j)))
+
 lemma contextualHash_def (m n : ℕ) (L : Fin m → ℕ) (i : Fin m) : contextualHash m n L i =
     (L i : ℝ) + contextualSpikeHeight m n (L i) + (1 / (4 * (n : ℝ))) *
       ((m : ℝ)⁻¹ * ∑ j : Fin m, ((L j : ℝ) + contextualSpikeHeight m n (L j))) := by rfl
 
 /-- Fixed out-of-bounds value `125 * (n : ℝ) + 125 / 4` produced by Stage 4. -/
 noncomputable def contextualOOBVal (n : ℕ) : ℝ := 125 * (n : ℝ) + 125 / 4
+
 lemma contextualOOBVal_def (n : ℕ) : contextualOOBVal n = 125 * (n : ℝ) + 125 / 4 := by rfl
 
 /-- Combined Stage 4 contextual spike + uniform-average attention step. -/
 noncomputable def contextualMapStep {d : ℕ} (hd : 0 < d) (m n : ℕ)
     (X : Fin m → Fin d → ℝ) : Fin m → Fin d → ℝ :=
   uniformAvgCoordAttn hd n (evalFFNResidualStack (contextualSpikeFFNs hd m n) X)
+
 lemma contextualMapStep_def {d : ℕ} (hd : 0 < d) (m n : ℕ) (X : Fin m → Fin d → ℝ) :
     contextualMapStep hd m n X =
       uniformAvgCoordAttn hd n (evalFFNResidualStack (contextualSpikeFFNs hd m n) X) := by rfl
@@ -557,6 +574,7 @@ theorem contextualMapStep_apply_ne {d : ℕ} (hd : 0 < d) (m n : ℕ) (X : Fin m
 noncomputable def finsetMinGap (s : Finset ℝ) : ℝ :=
   if h : (s.offDiag.image fun p ↦ |p.1 - p.2|).Nonempty then
     (s.offDiag.image fun p ↦ |p.1 - p.2|).min' h else 1
+
 lemma finsetMinGap_def (s : Finset ℝ) : finsetMinGap s =
     if h : (s.offDiag.image fun p ↦ |p.1 - p.2|).Nonempty then
       (s.offDiag.image fun p ↦ |p.1 - p.2|).min' h else 1 := by rfl
@@ -799,6 +817,7 @@ noncomputable def finalLookupClampFFN {d : ℕ} (hd : 0 < d) (M_f Q_oob : ℝ) :
     FeedForwardSublayer d 4 :=
   singleCoordFFN ⟨0, hd⟩ ![1, 1, 0, 0] ![0, -(Q_oob + 2), 0, 0]
     ![-(1 + M_f / (Q_oob + 2)), 1 + M_f / (Q_oob + 2), 0, 0] 0
+
 lemma finalLookupClampFFN_def {d : ℕ} (hd : 0 < d) (M_f Q_oob : ℝ) :
     finalLookupClampFFN hd M_f Q_oob = singleCoordFFN ⟨0, hd⟩ ![1, 1, 0, 0] ![0, -(Q_oob + 2), 0, 0]
       ![-(1 + M_f / (Q_oob + 2)), 1 + M_f / (Q_oob + 2), 0, 0] 0 := by rfl
@@ -866,6 +885,7 @@ noncomputable def valueLookupFFNs {d : ℕ} (hd : 0 < d) (vals : Finset ℝ) (ρ
     ((vals.sort (· ≥ ·)).map fun v : ℝ ↦
       pointMoverFFN ⟨0, hd⟩ v (Q_oob + M_f + 2 + val v ⟨0, hd⟩) ρ) ++
     [finalLookupClampFFN hd M_f Q_oob]
+
 lemma valueLookupFFNs_def {d : ℕ} (hd : 0 < d) (vals : Finset ℝ) (ρ M_f Q_oob : ℝ)
     (val : ℝ → Fin d → ℝ) : valueLookupFFNs hd vals ρ M_f Q_oob val =
       (((List.finRange d).filter (fun r ↦ r ≠ ⟨0, hd⟩)).map fun r ↦ zeroNonnegCoordFFN r) ++

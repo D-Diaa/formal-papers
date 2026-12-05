@@ -103,27 +103,33 @@ variable {C : Type u} [Category.{v} C] {D : Type u₁} [Category.{v₁} D]
 `F : C ⥤ SingleObj (Multiplicative M)`. -/
 @[expose] def Functor.degree (F : C ⥤ SingleObj (Multiplicative M)) {X Y : C} (a : X ⟶ Y) : M :=
   Multiplicative.toAdd (show Multiplicative M from F.map a)
+
 /-- Definitional formula for `PaperLib.CategoryTheory.Functor.degree`. -/
 theorem Functor.degree_def (F : C ⥤ SingleObj (Multiplicative M)) {X Y : C} (a : X ⟶ Y) :
     Functor.degree F a = Multiplicative.toAdd (show Multiplicative M from F.map a) := rfl
+
 /-- Every identity morphism has degree `0`. -/
 @[simp, grind =] theorem Functor.degree_id (F : C ⥤ SingleObj (Multiplicative M)) (X : C) :
     Functor.degree F (𝟙 X) = 0 := by
   rw [Functor.degree_def, F.map_id, SingleObj.id_as_one, toAdd_one]
+
 /-- Every `eqToHom` morphism has degree `0`. -/
 @[simp] theorem Functor.degree_eqToHom (F : C ⥤ SingleObj (Multiplicative M)) {X Y : C}
     (h : X = Y) : Functor.degree F (eqToHom h) = 0 := by
   subst h; simp
+
 /-- Under diagrammatical composition `f ≫ g` ($g \circ f$ in functional order), `Functor.degree F`
 satisfies $\delta(g \circ f) = \delta(g) + \delta(f)$. -/
 @[simp, grind =] theorem Functor.degree_comp (F : C ⥤ SingleObj (Multiplicative M)) {X Y Z : C}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     Functor.degree F (f ≫ g) = Functor.degree F g + Functor.degree F f := by
   rw [Functor.degree_def, F.map_comp, SingleObj.comp_as_mul, toAdd_mul]; rfl
+
 /-- On `SingleObj (Multiplicative M)`, the identity functor has degree `Multiplicative.toAdd`. -/
 @[simp] theorem Functor.id_singleObj_degree {X Y : SingleObj (Multiplicative M)} (a : X ⟶ Y) :
     Functor.degree (𝟭 (SingleObj (Multiplicative M))) a =
       Multiplicative.toAdd (show Multiplicative M from a) := rfl
+
 /-- Two functors into `SingleObj (Multiplicative M)` are equal if they assign the same degree to
 every morphism. -/
 theorem Functor.degree_ext {F G : C ⥤ SingleObj (Multiplicative M)}
@@ -132,6 +138,7 @@ theorem Functor.degree_ext {F G : C ⥤ SingleObj (Multiplicative M)}
     have ha : (show Multiplicative M from F.map a) = (show Multiplicative M from G.map a) :=
       Multiplicative.toAdd.injective (h a)
     simpa using ha
+
 /-- Construct a degree functor `C ⥤ SingleObj (Multiplicative M)` from an additive degree map
 `d` on morphisms satisfying `d (𝟙 X) = 0` and `d (f ≫ g) = d g + d f`. -/
 @[expose] def Functor.ofDegree (d : ∀ ⦃X Y : C⦄, (X ⟶ Y) → M) (hid : ∀ X : C, d (𝟙 X) = 0)
@@ -141,6 +148,7 @@ theorem Functor.degree_ext {F G : C ⥤ SingleObj (Multiplicative M)}
   map f := Multiplicative.ofAdd (d f)
   map_id X := by simp [SingleObj.id_as_one, hid]
   map_comp f g := by simp [SingleObj.comp_as_mul, hcomp, ofAdd_add]
+
 /-- Definitional formula for `PaperLib.CategoryTheory.Functor.ofDegree`. -/
 theorem Functor.ofDegree_def (d : ∀ ⦃X Y : C⦄, (X ⟶ Y) → M) (hid : ∀ X : C, d (𝟙 X) = 0)
     (hcomp : ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : Y ⟶ Z), d (f ≫ g) = d g + d f) :
@@ -149,16 +157,19 @@ theorem Functor.ofDegree_def (d : ∀ ⦃X Y : C⦄, (X ⟶ Y) → M) (hid : ∀
         map := fun f ↦ Multiplicative.ofAdd (d f)
         map_id := fun X ↦ by simp [SingleObj.id_as_one, hid]
         map_comp := fun f g ↦ by simp [SingleObj.comp_as_mul, hcomp, ofAdd_add] } := rfl
+
 @[simp, grind =] theorem Functor.degree_ofDegree (d : ∀ ⦃X Y : C⦄, (X ⟶ Y) → M)
     (hid : ∀ X : C, d (𝟙 X) = 0)
     (hcomp : ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : Y ⟶ Z), d (f ≫ g) = d g + d f)
     {X Y : C} (a : X ⟶ Y) :
     Functor.degree (Functor.ofDegree d hid hcomp) a = d a := rfl
+
 @[simp] theorem Functor.ofDegree_degree (F : C ⥤ SingleObj (Multiplicative M)) :
     Functor.ofDegree (fun _ _ a ↦ Functor.degree F a) (Functor.degree_id F)
         (fun _ _ _ f g ↦ Functor.degree_comp F f g) =
       F :=
   Functor.degree_ext fun _ _ _ ↦ rfl
+
 variable (C M) in
 /-- Equivalence between functors `C ⥤ SingleObj (Multiplicative M)` and bundled additive degree
 maps on morphisms of `C`. -/
@@ -173,19 +184,23 @@ maps on morphisms of `C`. -/
   invFun d := Functor.ofDegree d.1 d.2.1 d.2.2
   left_inv F := Functor.ofDegree_degree F
   right_inv _ := Subtype.ext rfl
+
 @[simp] theorem Functor.degreeEquiv_apply_coe (F : C ⥤ SingleObj (Multiplicative M)) {X Y : C}
     (a : X ⟶ Y) : (Functor.degreeEquiv C M F).1 a = Functor.degree F a := rfl
+
 @[simp] theorem Functor.degreeEquiv_symm_degree
     (d : {d : ∀ ⦃X Y : C⦄, (X ⟶ Y) → M //
       (∀ X : C, d (𝟙 X) = 0) ∧
         ∀ ⦃X Y Z : C⦄ (f : X ⟶ Y) (g : Y ⟶ Z), d (f ≫ g) = d g + d f})
     {X Y : C} (a : X ⟶ Y) :
     Functor.degree ((Functor.degreeEquiv C M).symm d) a = d.1 a := rfl
+
 /-- Precomposing a degree functor `F` with `G : D ⥤ C` evaluates `Functor.degree F` on
 `G.map a`. -/
 @[simp, grind =] theorem Functor.degree_comp_functor (G : D ⥤ C)
     (F : C ⥤ SingleObj (Multiplicative M)) {X Y : D} (a : X ⟶ Y) :
     Functor.degree (G ⋙ F) a = Functor.degree F (G.map a) := rfl
+
 variable (C) in
 /-- Canonical equivalence between `(Fin 1 → ℕ)`-valued degree functors and `ℕ`-valued degree
 functors on `C`. -/
@@ -197,9 +212,11 @@ functors on `C`. -/
     (fun _ ↦ by ext; simp) (fun _ _ _ _ _ ↦ by ext; simp)
   left_inv F := Functor.degree_ext fun _ _ a ↦ by ext i; rw [Fin.eq_zero i]; simp
   right_inv G := Functor.degree_ext fun _ _ _ ↦ by simp
+
 @[simp, grind =] theorem Functor.finOneDegreeEquivNat_degree
     (F : C ⥤ SingleObj (Multiplicative (Fin 1 → ℕ))) {X Y : C} (a : X ⟶ Y) :
     Functor.degree (Functor.finOneDegreeEquivNat C F) a = Functor.degree F a 0 := rfl
+
 @[simp, grind =] theorem Functor.finOneDegreeEquivNat_symm_degree
     (G : C ⥤ SingleObj (Multiplicative ℕ)) {X Y : C} (a : X ⟶ Y) (i : Fin 1) :
     Functor.degree ((Functor.finOneDegreeEquivNat C).symm G) a i = Functor.degree G a := rfl
@@ -211,33 +228,40 @@ morphisms are precisely the isomorphisms of `C`. -/
 class IsSizeFunctor (F : C ⥤ SingleObj (Multiplicative M)) : Prop where
   /-- A morphism has degree zero if and only if it is an isomorphism. -/
   degree_eq_zero_iff_isIso : ∀ ⦃X Y : C⦄ (a : X ⟶ Y), Functor.degree F a = 0 ↔ IsIso a
+
 /-- Unfolded characterization of `PaperLib.CategoryTheory.IsSizeFunctor`. -/
 theorem isSizeFunctor_iff (F : C ⥤ SingleObj (Multiplicative M)) :
     IsSizeFunctor F ↔ ∀ ⦃X Y : C⦄ (a : X ⟶ Y), Functor.degree F a = 0 ↔ IsIso a :=
   ⟨fun h ↦ h.degree_eq_zero_iff_isIso, fun h ↦ ⟨h⟩⟩
+
 /-- Under a size functor, every isomorphism has degree `0`. -/
 theorem IsSizeFunctor.degree_eq_zero_of_isIso {F : C ⥤ SingleObj (Multiplicative M)}
     [IsSizeFunctor F] {X Y : C} (a : X ⟶ Y) [h : IsIso a] : Functor.degree F a = 0 :=
   (IsSizeFunctor.degree_eq_zero_iff_isIso a).mpr h
+
 /-- Under a size functor, any morphism of degree `0` is an isomorphism. -/
 theorem IsSizeFunctor.isIso_of_degree_eq_zero {F : C ⥤ SingleObj (Multiplicative M)}
     [IsSizeFunctor F] {X Y : C} {a : X ⟶ Y} (ha : Functor.degree F a = 0) : IsIso a :=
   (IsSizeFunctor.degree_eq_zero_iff_isIso a).mp ha
+
 @[simp, grind =] theorem degree_eq_zero_iff {F : C ⥤ SingleObj (Multiplicative M)} [IsSizeFunctor F]
     {X Y : C} {a : X ⟶ Y} : Functor.degree F a = 0 ↔ IsIso a :=
   IsSizeFunctor.degree_eq_zero_iff_isIso a
+
 /-- Pre-composing with an isomorphism in diagrammatical order ($a \circ g$ in functional order)
 leaves the degree under a size functor unchanged. -/
 theorem degree_isIso_comp {F : C ⥤ SingleObj (Multiplicative M)} [IsSizeFunctor F]
     {X Y Z : C} (g : X ⟶ Y) [IsIso g] (a : Y ⟶ Z) :
     Functor.degree F (g ≫ a) = Functor.degree F a := by
   rw [Functor.degree_comp F, IsSizeFunctor.degree_eq_zero_of_isIso g, add_zero]
+
 /-- Post-composing with an isomorphism in diagrammatical order ($g \circ a$ in functional order)
 leaves the degree under a size functor unchanged. -/
 theorem degree_comp_isIso {F : C ⥤ SingleObj (Multiplicative M)} [IsSizeFunctor F]
     {X Y Z : C} (a : X ⟶ Y) (g : Y ⟶ Z) [IsIso g] :
     Functor.degree F (a ≫ g) = Functor.degree F a := by
   rw [Functor.degree_comp F, IsSizeFunctor.degree_eq_zero_of_isIso g, zero_add]
+
 /-- `Functor.finOneDegreeEquivNat` preserves and reflects `IsSizeFunctor`. -/
 theorem isSizeFunctor_finOneDegreeEquivNat_iff
     (F : C ⥤ SingleObj (Multiplicative (Fin 1 → ℕ))) :
@@ -248,6 +272,7 @@ theorem isSizeFunctor_finOneDegreeEquivNat_iff
     exact ⟨fun ha ↦ congrFun ha 0, fun ha ↦ funext fun i ↦ Fin.eq_zero i ▸ ha⟩
   · rw [← h a]
     exact ⟨fun ha ↦ funext fun i ↦ Fin.eq_zero i ▸ ha, fun ha ↦ congrFun ha 0⟩
+
 theorem isSizeFunctor_finOneDegreeEquivNat_symm_iff
     (G : C ⥤ SingleObj (Multiplicative ℕ)) :
     IsSizeFunctor ((Functor.finOneDegreeEquivNat C).symm G) ↔ IsSizeFunctor G := by
@@ -265,23 +290,30 @@ theorem natPi_le_iff_exists_add {k : ℕ} {m n : Fin k → ℕ} :
   refine ⟨fun h ↦ ⟨n - m, funext fun i ↦ Nat.add_sub_of_le (h i)⟩, ?_⟩
   rintro ⟨p, rfl⟩ i
   exact Nat.le_add_right (m i) (p i)
+
 /-- The $\ell^1$-length $|m|_1 = \sum_{i=1}^k m_i$ of a degree tuple `m : Fin k → ℕ`. -/
 @[expose] def l1Norm {k : ℕ} (m : Fin k → ℕ) : ℕ := ∑ i, m i
+
 /-- Definitional formula for `PaperLib.CategoryTheory.HigherRankGraph.l1Norm`. -/
 theorem l1Norm_def {k : ℕ} (m : Fin k → ℕ) : l1Norm m = ∑ i, m i := rfl
+
 @[simp, grind =] theorem l1Norm_zero (k : ℕ) : l1Norm (0 : Fin k → ℕ) = 0 := by simp [l1Norm_def]
+
 @[simp, grind =] theorem l1Norm_add {k : ℕ} (m n : Fin k → ℕ) :
     l1Norm (m + n) = l1Norm m + l1Norm n := by
   simp [l1Norm_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem l1Norm_eq_zero_iff {k : ℕ} {m : Fin k → ℕ} : l1Norm m = 0 ↔ m = 0 := by
   rw [l1Norm_def, Finset.sum_eq_zero_iff]
   exact ⟨fun h ↦ funext fun i ↦ h i (Finset.mem_univ i), fun h i _ ↦ congrFun h i⟩
+
 @[simp, grind =] theorem l1Norm_single {k : ℕ} (i : Fin k) (c : ℕ) :
     l1Norm (Pi.single i c) = c := by
   rw [l1Norm_def, Finset.sum_eq_single i]
   · simp
   · intro j _ hj; simp [hj]
   · intro hi; exact absurd (Finset.mem_univ i) hi
+
 /-- Every nonzero tuple `m : Fin k → ℕ` decomposes as `Pi.single i 1 + p` for some coordinate `i`
 and remainder `p : Fin k → ℕ`. -/
 theorem exists_single_one_add_of_ne_zero {k : ℕ} {m : Fin k → ℕ} (hm : m ≠ 0) :
@@ -295,6 +327,7 @@ theorem exists_single_one_add_of_ne_zero {k : ℕ} {m : Fin k → ℕ} (hm : m �
     · rw [Pi.single_eq_of_ne hji]; exact Nat.zero_le _
   obtain ⟨p, hp⟩ := natPi_le_iff_exists_add.mp hle
   exact ⟨i, p, hp.symm⟩
+
 /-- A tuple `m : Fin k → ℕ` is a standard basis vector `Pi.single i 1` if and only if
 `l1Norm m = 1`. -/
 theorem exists_eq_single_one_iff_l1Norm_eq_one {k : ℕ} {m : Fin k → ℕ} :
@@ -306,6 +339,7 @@ theorem exists_eq_single_one_iff_l1Norm_eq_one {k : ℕ} {m : Fin k → ℕ} :
     have hp0 : l1Norm p = 0 := by rw [l1Norm_add, l1Norm_single] at h1; omega
     rw [l1Norm_eq_zero_iff.mp hp0, add_zero]
     exact ⟨i, rfl⟩
+
 /-- Coordinatewise characterization of `m = Pi.single i 1` via `l1Norm m = 1` and `m i = 1`. -/
 theorem eq_single_one_iff {k : ℕ} {m : Fin k → ℕ} {i : Fin k} :
     m = Pi.single i 1 ↔ l1Norm m = 1 ∧ m i = 1 := by
@@ -315,6 +349,7 @@ theorem eq_single_one_iff {k : ℕ} {m : Fin k → ℕ} {i : Fin k} :
     by_cases hij : i = j
     · subst hij; rfl
     · rw [Pi.single_eq_of_ne hij] at hmi; omega
+
 /-- Any additive splitting `b + c = Pi.single i 1` in `Fin k → ℕ` forces one summand to be `0`
 and the other to be `Pi.single i 1`. -/
 theorem add_eq_single_one_iff {k : ℕ} {b c : Fin k → ℕ} {i : Fin k} :
@@ -365,6 +400,7 @@ variable {C : Type u} [Category.{v} C] {M : Type w} [AddMonoid M]
 theorem DegreeFactorization.degree_eq_add (d : DegreeFactorization F a m n) :
     Functor.degree F a = m + n := by
   rw [← d.fac, Functor.degree_comp F, d.degree_left, d.degree_right]
+
 /-- Equality criterion for `DegreeFactorization` from an equality of intermediate objects and
 `eqToHom`-transported factor equalities. -/
 theorem DegreeFactorization.ext_of_mid_eq {d₁ d₂ : DegreeFactorization F a m n}
@@ -376,6 +412,7 @@ theorem DegreeFactorization.ext_of_mid_eq {d₁ d₂ : DegreeFactorization F a m
   subst hmid
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hleft hright
   subst hleft hright; rfl
+
 /-- Two degree-`(m, n)` factorizations are equal if and only if their `left` and `right` arrows
 coincide in `Arrow C`. -/
 theorem DegreeFactorization.ext_iff {d₁ d₂ : DegreeFactorization F a m n} :
@@ -385,14 +422,17 @@ theorem DegreeFactorization.ext_iff {d₁ d₂ : DegreeFactorization F a m n} :
   obtain ⟨hmid, _, hleft⟩ := (Arrow.mk_eq_mk_iff d₁.left d₂.left).mp hl
   obtain ⟨_, _, hright⟩ := (Arrow.mk_eq_mk_iff d₁.right d₂.right).mp hr
   exact DegreeFactorization.ext_of_mid_eq hmid (by simpa using hleft) (by simpa using hright)
+
 @[ext] theorem DegreeFactorization.ext {d₁ d₂ : DegreeFactorization F a m n}
     (hleft : Arrow.mk d₁.left = Arrow.mk d₂.left)
     (hright : Arrow.mk d₁.right = Arrow.mk d₂.right) : d₁ = d₂ :=
   DegreeFactorization.ext_iff.mpr ⟨hleft, hright⟩
+
 /-- Trivial `(0, Functor.degree F a)` factorization `a = 𝟙 B ∘ a` (`a ≫ 𝟙 B = a`). -/
 @[expose] def DegreeFactorization.idLeft (F : C ⥤ SingleObj (Multiplicative M)) {A B : C}
     (a : A ⟶ B) : DegreeFactorization F a 0 (Functor.degree F a) :=
   ⟨B, 𝟙 B, a, Category.comp_id a, Functor.degree_id F B, rfl⟩
+
 /-- Trivial `(Functor.degree F a, 0)` factorization `a = a ∘ 𝟙 A` (`𝟙 A ≫ a = a`). -/
 @[expose] def DegreeFactorization.idRight (F : C ⥤ SingleObj (Multiplicative M)) {A B : C}
     (a : A ⟶ B) : DegreeFactorization F a (Functor.degree F a) 0 :=
@@ -425,6 +465,7 @@ theorem isHigherRankGraph_iff (F : C ⥤ SingleObj (Multiplicative (Fin k → �
     exact ⟨u.default, trivial, fun d _ ↦ u.uniq d⟩
   · obtain ⟨d, -, hd⟩ := h a m n ha
     exact ⟨{ default := d, uniq := fun d' ↦ hd d' trivial }⟩
+
 /-- In a higher-rank `k`-graph, `DegreeFactorization F a m n` is a subsingleton for all `m, n`. -/
 @[expose] instance IsHigherRankGraph.instSubsingletonDegreeFactorization
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F]
@@ -433,6 +474,7 @@ theorem isHigherRankGraph_iff (F : C ⥤ SingleObj (Multiplicative (Fin k → �
   ⟨fun d₁ d₂ ↦
     let ⟨u⟩ := IsHigherRankGraph.unique_factorization a m n d₁.degree_eq_add
     (u.uniq d₁).trans (u.uniq d₂).symm⟩
+
 /-- The unique degree-`(m, n)` factorization of `a : A ⟶ B` in a higher-rank `k`-graph when
 `Functor.degree F a = m + n`. -/
 @[expose] noncomputable def IsHigherRankGraph.factorization
@@ -440,22 +482,26 @@ theorem isHigherRankGraph_iff (F : C ⥤ SingleObj (Multiplicative (Fin k → �
     {A B : C} (a : A ⟶ B) (m n : Fin k → ℕ) (h : Functor.degree F a = m + n) :
     DegreeFactorization F a m n :=
   (Classical.choice (IsHigherRankGraph.unique_factorization a m n h)).default
+
 @[simp] theorem IsHigherRankGraph.factorization_fac
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F]
     {A B : C} (a : A ⟶ B) (m n : Fin k → ℕ) (h : Functor.degree F a = m + n) :
     (IsHigherRankGraph.factorization F a m n h).right ≫
       (IsHigherRankGraph.factorization F a m n h).left = a :=
   (IsHigherRankGraph.factorization F a m n h).fac
+
 @[simp] theorem IsHigherRankGraph.factorization_degree_left
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F]
     {A B : C} (a : A ⟶ B) (m n : Fin k → ℕ) (h : Functor.degree F a = m + n) :
     Functor.degree F (IsHigherRankGraph.factorization F a m n h).left = m :=
   (IsHigherRankGraph.factorization F a m n h).degree_left
+
 @[simp] theorem IsHigherRankGraph.factorization_degree_right
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F]
     {A B : C} (a : A ⟶ B) (m n : Fin k → ℕ) (h : Functor.degree F a = m + n) :
     Functor.degree F (IsHigherRankGraph.factorization F a m n h).right = n :=
   (IsHigherRankGraph.factorization F a m n h).degree_right
+
 /-- Uniqueness of `IsHigherRankGraph.factorization`: every `d : DegreeFactorization F a m n`
 equals `IsHigherRankGraph.factorization F a m n h`. -/
 theorem IsHigherRankGraph.factorization_unique
@@ -464,10 +510,12 @@ theorem IsHigherRankGraph.factorization_unique
     (d : DegreeFactorization F a m n) :
     d = IsHigherRankGraph.factorization F a m n h :=
   Subsingleton.elim d _
+
 private lemma hom_eq_of_arrow_mk_eq {X Y : C} {f g : X ⟶ Y} (h : Arrow.mk f = Arrow.mk g) :
     f = g := by
   obtain ⟨_, _, hfg⟩ := (Arrow.mk_eq_mk_iff f g).mp h
   simpa using hfg
+
 /-- **Kumjian–Pask Property (1)**: in a higher-rank `k`-graph, a morphism `a : A ⟶ B` has degree
 `0` if and only if it coincides with `𝟙 A` in `Arrow C`. -/
 theorem IsHigherRankGraph.degree_eq_zero_iff_eq_id
@@ -484,6 +532,7 @@ theorem IsHigherRankGraph.degree_eq_zero_iff_eq_id
     subst hBA
     simp only [eqToHom_refl, Category.comp_id] at ha
     subst ha; exact Functor.degree_id F _
+
 /-- Variant of `IsHigherRankGraph.degree_eq_zero_iff_eq_id` via `eqToHom`. -/
 theorem IsHigherRankGraph.degree_eq_zero_iff_exists_eqToHom
     {F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))} [IsHigherRankGraph F]
@@ -492,6 +541,7 @@ theorem IsHigherRankGraph.degree_eq_zero_iff_exists_eqToHom
   rw [IsHigherRankGraph.degree_eq_zero_iff_eq_id, Arrow.mk_eq_mk_iff]
   refine ⟨fun ⟨_, hB, ha⟩ ↦ ⟨hB.symm, by subst hB; simpa using ha⟩, ?_⟩
   rintro ⟨rfl, rfl⟩; exact ⟨rfl, rfl, by simp⟩
+
 /-- Same-object specialization of `IsHigherRankGraph.degree_eq_zero_iff_eq_id`: an endomorphism
 `a : A ⟶ A` in a higher-rank `k`-graph has degree `0` if and only if `a = 𝟙 A`. -/
 theorem IsHigherRankGraph.degree_eq_zero_iff_eq_id_same
@@ -500,6 +550,7 @@ theorem IsHigherRankGraph.degree_eq_zero_iff_eq_id_same
     Functor.degree F a = 0 ↔ a = 𝟙 A := by
   rw [IsHigherRankGraph.degree_eq_zero_iff_exists_eqToHom]
   exact ⟨fun ⟨_, ha⟩ ↦ by simpa using ha, fun ha ↦ ⟨rfl, by simpa using ha⟩⟩
+
 /-- **Kumjian–Pask Property (2)**: every isomorphism in a higher-rank `k`-graph is an identity
 morphism. -/
 theorem IsHigherRankGraph.isIso_iff_eq_id
@@ -518,6 +569,7 @@ theorem IsHigherRankGraph.isIso_iff_eq_id
     subst hBA
     simp only [eqToHom_refl, Category.comp_id] at ha
     subst ha; infer_instance
+
 /-- Variant of `IsHigherRankGraph.isIso_iff_eq_id` via `eqToHom`. -/
 theorem IsHigherRankGraph.isIso_iff_exists_eqToHom
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F]
@@ -526,6 +578,7 @@ theorem IsHigherRankGraph.isIso_iff_exists_eqToHom
   (IsHigherRankGraph.isIso_iff_eq_id F a).trans
     ((IsHigherRankGraph.degree_eq_zero_iff_eq_id (F := F) a).symm.trans
       (IsHigherRankGraph.degree_eq_zero_iff_exists_eqToHom (F := F) a))
+
 /-- An endomorphism `a : A ⟶ A` in a higher-rank `k`-graph is an isomorphism if and only if
 `a = 𝟙 A`. -/
 theorem IsHigherRankGraph.isIso_iff_eq_id_same
@@ -535,6 +588,7 @@ theorem IsHigherRankGraph.isIso_iff_eq_id_same
   (IsHigherRankGraph.isIso_iff_eq_id F a).trans
     ((IsHigherRankGraph.degree_eq_zero_iff_eq_id (F := F) a).symm.trans
       (IsHigherRankGraph.degree_eq_zero_iff_eq_id_same (F := F) a))
+
 /-- **Kumjian–Pask Property (3)**: the degree functor of any higher-rank `k`-graph is a size
 functor. -/
 @[expose] instance (priority := 100) IsHigherRankGraph.instIsSizeFunctor
@@ -543,6 +597,7 @@ functor. -/
   degree_eq_zero_iff_isIso _ _ a :=
     (IsHigherRankGraph.degree_eq_zero_iff_eq_id (F := F) a).trans
       (IsHigherRankGraph.isIso_iff_eq_id F a).symm
+
 /-- **Kumjian–Pask Property (4a)**: every higher-rank `k`-graph is left cancellative. -/
 theorem IsHigherRankGraph.isLeftCancellativeCategory
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F] :
@@ -556,6 +611,7 @@ theorem IsHigherRankGraph.isLeftCancellativeCategory
     let d₂ : DegreeFactorization F (x ≫ a) (Functor.degree F a) (Functor.degree F x) :=
       ⟨Y, a, y, hxy.symm, rfl, hdeg.symm⟩
     exact hom_eq_of_arrow_mk_eq (DegreeFactorization.ext_iff.mp (Subsingleton.elim d₁ d₂)).2
+
 /-- **Kumjian–Pask Property (4b)**: every higher-rank `k`-graph is right cancellative. -/
 theorem IsHigherRankGraph.isRightCancellativeCategory
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F] :
@@ -569,6 +625,7 @@ theorem IsHigherRankGraph.isRightCancellativeCategory
     let d₂ : DegreeFactorization F (b ≫ x) (Functor.degree F x) (Functor.degree F b) :=
       ⟨Y, y, b, hxy.symm, hdeg.symm, rfl⟩
     exact hom_eq_of_arrow_mk_eq (DegreeFactorization.ext_iff.mp (Subsingleton.elim d₁ d₂)).1
+
 /-- **Kumjian–Pask Property (4)**: every higher-rank `k`-graph is two-sided cancellative. -/
 theorem IsHigherRankGraph.isCancellativeCategory
     (F : C ⥤ SingleObj (Multiplicative (Fin k → ℕ))) [IsHigherRankGraph F] :
@@ -576,6 +633,7 @@ theorem IsHigherRankGraph.isCancellativeCategory
   isCancellativeCategory_iff.mpr
     ⟨IsHigherRankGraph.isLeftCancellativeCategory F,
       IsHigherRankGraph.isRightCancellativeCategory F⟩
+
 /-- **Kumjian–Pask Property (5)**: the atoms of a higher-rank `k`-graph are precisely the
 morphisms of standard basis degree `Pi.single i 1`. -/
 theorem IsHigherRankGraph.isAtom_iff
@@ -641,6 +699,7 @@ private lemma oneGraph_equidivisible_aux
     exact (by rw [Category.assoc, ← hleft', facA.fac] : (facA.right ≫ eqToHom hmid) ≫ c = a).symm
   · have hright' : b ≫ facA.right = d ≫ eqToHom hmid.symm := by simpa using hright
     rw [← Category.assoc, hright', Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 /-- Every higher-rank $1$-graph `(C, F)` is an equidivisible category. -/
 theorem IsHigherRankGraph.toIsEquidivisibleCategory
     (F : C ⥤ SingleObj (Multiplicative (Fin 1 → ℕ))) [IsHigherRankGraph F] :
@@ -733,6 +792,7 @@ by concatenating the degree tuples of `F₁` and `F₂` via `Fin.append`. -/
     (fun _ _ a ↦ Fin.append (Functor.degree F₁ a.1) (Functor.degree F₂ a.2))
     (fun _ ↦ by ext i; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) i <;> simp)
     (fun _ _ _ _ _ ↦ by ext i; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) i <;> simp)
+
 /-- Definitional formula for `PaperLib.CategoryTheory.prodDegreeFunctor`. -/
 theorem prodDegreeFunctor_def
     (F₁ : C₁ ⥤ SingleObj (Multiplicative (Fin k₁ → ℕ)))
@@ -743,24 +803,28 @@ theorem prodDegreeFunctor_def
         (fun _ ↦ by ext i; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) i <;> simp)
         (fun _ _ _ _ _ ↦ by ext i; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) i <;> simp) :
           C₁ × C₂ ⥤ SingleObj (Multiplicative (Fin (k₁ + k₂) → ℕ))) := rfl
+
 @[simp, grind =] theorem prodDegreeFunctor_degree
     (F₁ : C₁ ⥤ SingleObj (Multiplicative (Fin k₁ → ℕ)))
     (F₂ : C₂ ⥤ SingleObj (Multiplicative (Fin k₂ → ℕ)))
     {X Y : C₁ × C₂} (a : X ⟶ Y) :
     Functor.degree (prodDegreeFunctor F₁ F₂) a =
       Fin.append (Functor.degree F₁ a.1) (Functor.degree F₂ a.2) := rfl
+
 theorem prodDegreeFunctor_degree_castAdd
     (F₁ : C₁ ⥤ SingleObj (Multiplicative (Fin k₁ → ℕ)))
     (F₂ : C₂ ⥤ SingleObj (Multiplicative (Fin k₂ → ℕ)))
     {X Y : C₁ × C₂} (a : X ⟶ Y) (i : Fin k₁) :
     Functor.degree (prodDegreeFunctor F₁ F₂) a (Fin.castAdd k₂ i) =
       Functor.degree F₁ a.1 i := by simp
+
 theorem prodDegreeFunctor_degree_natAdd
     (F₁ : C₁ ⥤ SingleObj (Multiplicative (Fin k₁ → ℕ)))
     (F₂ : C₂ ⥤ SingleObj (Multiplicative (Fin k₂ → ℕ)))
     {X Y : C₁ × C₂} (a : X ⟶ Y) (j : Fin k₂) :
     Functor.degree (prodDegreeFunctor F₁ F₂) a (Fin.natAdd k₁ j) =
       Functor.degree F₂ a.2 j := by simp
+
 /-- The Cartesian product of two `(Fin k → ℕ)`-valued size functors is a size functor. -/
 @[expose] instance instIsSizeFunctorProdDegreeFunctor
     (F₁ : C₁ ⥤ SingleObj (Multiplicative (Fin k₁ → ℕ)))
@@ -774,6 +838,7 @@ theorem prodDegreeFunctor_degree_natAdd
     · simpa using congrFun h (Fin.castAdd k₂ i)
     · simpa using congrFun h (Fin.natAdd k₁ j)
     · ext idx; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) idx <;> simp [h₁, h₂]
+
 /-- The Cartesian product `(C₁ × C₂, prodDegreeFunctor F₁ F₂)` of a `k₁`-graph and a `k₂`-graph
 is a higher-rank `(k₁ + k₂)`-graph. -/
 @[expose] instance instIsHigherRankGraphProdDegreeFunctor
@@ -854,6 +919,7 @@ sending each word `w : FreeMonoid α` to `fun _ ↦ w.toList.length`. -/
     (fun _ _ w _ ↦ (show FreeMonoid α from w).toList.length)
     (fun _ ↦ rfl)
     (fun _ _ _ _ _ ↦ funext fun _ ↦ List.length_append)
+
 /-- Definitional formula for `PaperLib.CategoryTheory.freeMonoidDegreeFunctor`. -/
 theorem freeMonoidDegreeFunctor_def (α : Type u) :
     freeMonoidDegreeFunctor α =
@@ -861,10 +927,12 @@ theorem freeMonoidDegreeFunctor_def (α : Type u) :
         (fun _ _ w _ ↦ (show FreeMonoid α from w).toList.length)
         (fun _ ↦ rfl)
         (fun _ _ _ _ _ ↦ funext fun _ ↦ List.length_append) := rfl
+
 @[simp, grind =] theorem freeMonoidDegreeFunctor_degree (α : Type u)
     {X Y : SingleObj (FreeMonoid α)} (w : X ⟶ Y) (i : Fin 1) :
     Functor.degree (freeMonoidDegreeFunctor α) w i =
       (show FreeMonoid α from w).toList.length := rfl
+
 /-- The free word monoid category `(SingleObj (FreeMonoid α), freeMonoidDegreeFunctor α)` is a
 higher-rank $1$-graph via unique prefix-suffix splitting of lists. -/
 @[expose] instance instIsHigherRankGraphFreeMonoidDegreeFunctor (α : Type u) :
@@ -897,6 +965,7 @@ higher-rank $1$-graph via unique prefix-suffix splitting of lists. -/
           FreeMonoid.ext (by rw [← happ, ← hul, FreeMonoid.toList_ofList, List.drop_left])
         exact DegreeFactorization.ext_of_mid_eq rfl (by simpa using hleft_eq)
           (by simpa using hright_eq) }⟩
+
 /-- For any nontrivial alphabet `α`, `SingleObj (FreeMonoid α)` has non-commuting morphisms. -/
 theorem exists_hom_comp_ne_freeMonoid (α : Type u) [Nontrivial α] :
     ∃ u v : SingleObj.star (FreeMonoid α) ⟶ SingleObj.star (FreeMonoid α), u ≫ v ≠ v ≫ u := by
@@ -904,6 +973,7 @@ theorem exists_hom_comp_ne_freeMonoid (α : Type u) [Nontrivial α] :
   refine ⟨(FreeMonoid.of x : FreeMonoid α), (FreeMonoid.of y : FreeMonoid α), fun h ↦ hxy ?_⟩
   have hlist : [y, x] = [x, y] := congrArg FreeMonoid.toList h
   exact (List.cons.inj hlist).1.symm
+
 /-- Length-pair degree functor
 `SingleObj (FreeMonoid α × FreeMonoid β) ⥤ SingleObj (Multiplicative (Fin 2 → ℕ))` sending
 `(w₁, w₂)` to `(w₁.toList.length, w₂.toList.length)`. -/
@@ -925,6 +995,7 @@ theorem exists_hom_comp_ne_freeMonoid (α : Type u) [Nontrivial α] :
         exact List.length_append
       · rw [Fin.append_right, Pi.add_apply, Fin.append_right, Fin.append_right]
         exact List.length_append)
+
 /-- Definitional formula for `PaperLib.CategoryTheory.wordPairDegreeFunctor`. -/
 theorem wordPairDegreeFunctor_def (α : Type u₁) (β : Type u₂) :
     wordPairDegreeFunctor α β =
@@ -944,6 +1015,7 @@ theorem wordPairDegreeFunctor_def (α : Type u₁) (β : Type u₂) :
             exact List.length_append
           · rw [Fin.append_right, Pi.add_apply, Fin.append_right, Fin.append_right]
             exact List.length_append) := rfl
+
 /-- Explicit formula for `Functor.degree (wordPairDegreeFunctor α β)` via `Fin.append`. -/
 theorem wordPairDegreeFunctor_degree (α : Type u₁) (β : Type u₂)
     {X Y : SingleObj (FreeMonoid α × FreeMonoid β)} (w : X ⟶ Y) :
@@ -951,18 +1023,21 @@ theorem wordPairDegreeFunctor_degree (α : Type u₁) (β : Type u₂)
       Fin.append
         (fun _ : Fin 1 ↦ (show FreeMonoid α × FreeMonoid β from w).1.toList.length)
         (fun _ : Fin 1 ↦ (show FreeMonoid α × FreeMonoid β from w).2.toList.length) := rfl
+
 @[simp, grind =] theorem wordPairDegreeFunctor_degree_zero (α : Type u₁) (β : Type u₂)
     {X Y : SingleObj (FreeMonoid α × FreeMonoid β)} (w : X ⟶ Y) :
     Functor.degree (wordPairDegreeFunctor α β) w 0 =
       (show FreeMonoid α × FreeMonoid β from w).1.toList.length := by
   rw [wordPairDegreeFunctor_degree]
   exact Fin.append_left _ _ (0 : Fin 1)
+
 @[simp, grind =] theorem wordPairDegreeFunctor_degree_one (α : Type u₁) (β : Type u₂)
     {X Y : SingleObj (FreeMonoid α × FreeMonoid β)} (w : X ⟶ Y) :
     Functor.degree (wordPairDegreeFunctor α β) w 1 =
       (show FreeMonoid α × FreeMonoid β from w).2.toList.length := by
   rw [wordPairDegreeFunctor_degree]
   exact Fin.append_right _ _ (0 : Fin 1)
+
 /-- The word-pair category `(SingleObj (FreeMonoid α × FreeMonoid β), wordPairDegreeFunctor α β)`
 is a higher-rank $2$-graph, obtained from `prodDegreeFunctor` applied to the $1$-graphs
 `freeMonoidDegreeFunctor α` and `freeMonoidDegreeFunctor β`. -/
@@ -1004,6 +1079,7 @@ is a higher-rank $2$-graph, obtained from `prodDegreeFunctor` applied to the $1$
         exact DegreeFactorization.ext_of_mid_eq rfl
           (by rw [eqToHom_refl, Category.id_comp]; exact hleft_eq)
           (by rw [eqToHom_refl, Category.comp_id]; exact hright_eq) }⟩
+
 /-- When the first alphabet `α` has at least two distinct letters, the word-pair $2$-graph
 `SingleObj (FreeMonoid α × FreeMonoid β)` is non-commutative. -/
 theorem exists_hom_comp_ne_wordPair_left (α : Type u₁) (β : Type u₂) [Nontrivial α] :
@@ -1013,6 +1089,7 @@ theorem exists_hom_comp_ne_wordPair_left (α : Type u₁) (β : Type u₂) [Nont
   refine ⟨((show FreeMonoid α from u₁), (1 : FreeMonoid β)),
     ((show FreeMonoid α from v₁), (1 : FreeMonoid β)), fun h ↦ huv ?_⟩
   exact congrArg _root_.Prod.fst h
+
 /-- When the second alphabet `β` has at least two distinct letters, the word-pair $2$-graph
 `SingleObj (FreeMonoid α × FreeMonoid β)` is non-commutative. -/
 theorem exists_hom_comp_ne_wordPair_right (α : Type u₁) (β : Type u₂) [Nontrivial β] :
@@ -1022,6 +1099,7 @@ theorem exists_hom_comp_ne_wordPair_right (α : Type u₁) (β : Type u₂) [Non
   refine ⟨((1 : FreeMonoid α), (show FreeMonoid β from u₂)),
     ((1 : FreeMonoid α), (show FreeMonoid β from v₂)), fun h ↦ huv ?_⟩
   exact congrArg _root_.Prod.snd h
+
 /-- Whenever `α` or `β` has at least two distinct letters, the word-pair $2$-graph
 `SingleObj (FreeMonoid α × FreeMonoid β)` is non-commutative. -/
 theorem exists_hom_comp_ne_wordPair {α : Type u₁} {β : Type u₂}

@@ -214,10 +214,12 @@ theorem universallyInjective_def :
 @[simp, grind =] theorem universallyInjective_iff :
     Algebra.UniversallyInjective R S ↔ (Algebra.linearMap R S).UniversallyInjective :=
   ⟨fun h ↦ h.out, fun h ↦ ⟨h⟩⟩
+
 private theorem mk_flip_one_eq_lTensor (N : Type w) [AddCommMonoid N] [Module R N] :
     (_root_.TensorProduct.mk R N S).flip (1 : S) =
       (Algebra.linearMap R S).lTensor N ∘ₗ (_root_.TensorProduct.rid R N).symm.toLinearMap := by
   ext; simp
+
 private theorem mk_one_eq_rTensor (N : Type w) [AddCommMonoid N] [Module R N] :
     _root_.TensorProduct.mk R S N (1 : S) =
       (Algebra.linearMap R S).rTensor N ∘ₗ (_root_.TensorProduct.lid R N).symm.toLinearMap := by

@@ -83,8 +83,11 @@ namespace ElementaryInterval
 @[expose] def unit (a : ℤ) : ElementaryInterval := ⟨a, true⟩
 
 @[simp] lemma point_base (a : ℤ) : (point a).base = a := rfl
+
 @[simp] lemma point_isNondegen (a : ℤ) : (point a).isNondegen = false := rfl
+
 @[simp] lemma unit_base (a : ℤ) : (unit a).base = a := rfl
+
 @[simp] lemma unit_isNondegen (a : ℤ) : (unit a).isNondegen = true := rfl
 
 /-- Every elementary interval is either `point a` or `unit a` for some `a : ℤ`. -/
@@ -103,6 +106,7 @@ lemma upperBase_def (I : ElementaryInterval) :
     I.upperBase = if I.isNondegen then I.base + 1 else I.base := rfl
 
 @[simp] lemma upperBase_point (a : ℤ) : (point a).upperBase = a := rfl
+
 @[simp] lemma upperBase_unit (a : ℤ) : (unit a).upperBase = a + 1 := rfl
 
 /-- The underlying closed interval `[(I.base : ℝ), (I.upperBase : ℝ)]` of `I` in `ℝ`. -/
@@ -186,6 +190,7 @@ lemma midpoint_def (I : ElementaryInterval) :
     I.midpoint = if I.isNondegen then (I.base : ℝ) + 1 / 2 else (I.base : ℝ) := rfl
 
 @[simp] lemma midpoint_point (a : ℤ) : (point a).midpoint = (a : ℝ) := rfl
+
 @[simp] lemma midpoint_unit (a : ℤ) : (unit a).midpoint = (a : ℝ) + 1 / 2 := rfl
 
 /-- Every elementary interval contains its midpoint. -/
@@ -242,8 +247,11 @@ theorem le_iff_midpoint_mem {I J : ElementaryInterval} : I ≤ J ↔ I.midpoint 
 @[expose] def upperFace (I : ElementaryInterval) : ElementaryInterval := point I.upperBase
 
 @[simp] lemma lowerFace_base (I : ElementaryInterval) : I.lowerFace.base = I.base := rfl
+
 @[simp] lemma lowerFace_isNondegen (I : ElementaryInterval) : I.lowerFace.isNondegen = false := rfl
+
 @[simp] lemma upperFace_base (I : ElementaryInterval) : I.upperFace.base = I.upperBase := rfl
+
 @[simp] lemma upperFace_isNondegen (I : ElementaryInterval) : I.upperFace.isNondegen = false := rfl
 
 /-- The lower endpoint `I.lowerFace` is a sub-interval of `I`. -/

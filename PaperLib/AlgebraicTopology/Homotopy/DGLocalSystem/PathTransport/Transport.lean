@@ -92,13 +92,16 @@ def pathChainPrependHomotopyEquiv (γ : MoorePathBetween B a b) (c : B) :
     pathChainPrependHomotopyCochain R γ.symm c, pathChainPrependHomotopyCochain R γ c,
     fun x ↦ by have h := pathChainPrependHomotopy_spec (R := R) γ.symm c x; rwa [γ.symm_symm] at h,
     pathChainPrependHomotopy_spec (R := R) γ c⟩
+
 /-- The forward morphism of `pathChainPrependHomotopyEquiv R γ c` is `pathChainPrepend R γ c`. -/
 @[simp, grind =] theorem pathChainPrependHomotopyEquiv_hom (γ : MoorePathBetween B a b) (c : B) :
     (pathChainPrependHomotopyEquiv R γ c).hom = pathChainPrepend R γ c := by rfl
+
 /-- The inverse morphism of `pathChainPrependHomotopyEquiv R γ c` is
 `pathChainPrepend R γ.symm c`. -/
 @[simp, grind =] theorem pathChainPrependHomotopyEquiv_inv (γ : MoorePathBetween B a b) (c : B) :
     (pathChainPrependHomotopyEquiv R γ c).inv = pathChainPrepend R γ.symm c := by rfl
+
 /-- Reversing `pathChainPrependHomotopyEquiv R γ c` yields
 `pathChainPrependHomotopyEquiv R γ.symm c`. -/
 @[simp] theorem pathChainPrependHomotopyEquiv_symm (γ : MoorePathBetween B a b) (c : B) :
@@ -139,8 +142,10 @@ variable (B : Type u) [TopologicalSpace B] (a b c : B) (R : Type v) [CommRing R]
 
 private def loopToPathMap : C(MooreLoopSpace B b, MoorePathBetween B b b) :=
   MoorePathBetween.loopHomeomorph b
+
 private def pathToLoopMap : C(MoorePathBetween B b b, MooreLoopSpace B b) :=
   (MoorePathBetween.loopHomeomorph b).symm
+
 private theorem map_crossProduct_id_right {X Y Z : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace Z] {p q : ℕ} (f : C(X, Y))
     (c : NormalizedCubicalChain X R p) (d : NormalizedCubicalChain Z R q) :
@@ -150,6 +155,7 @@ private theorem map_crossProduct_id_right {X Y Z : Type*} [TopologicalSpace X]
   conv_lhs => rw [show d = NormalizedCubicalChain.map R (ContinuousMap.id Z) q d by
     rw [NormalizedCubicalChain.map_id, LinearMap.id_apply]]
   exact (NormalizedCubicalChain.map_crossProduct R f (ContinuousMap.id Z) c d).symm
+
 private theorem map_crossProduct_id_left {X Y Z : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace Z] {p q : ℕ} (g : C(Y, Z))
     (c : NormalizedCubicalChain X R p) (d : NormalizedCubicalChain Y R q) :
@@ -159,6 +165,7 @@ private theorem map_crossProduct_id_left {X Y Z : Type*} [TopologicalSpace X]
   conv_lhs => rw [show c = NormalizedCubicalChain.map R (ContinuousMap.id X) p c by
     rw [NormalizedCubicalChain.map_id, LinearMap.id_apply]]
   exact (NormalizedCubicalChain.map_crossProduct R (ContinuousMap.id X) g c d).symm
+
 private def pathChainDiagRightLinearEquiv :
     pathChainBimodule B b b R ≃ₗ[(loopChainAlgebra B b R)ᵐᵒᵖ] loopChainAlgebra B b R where
   toFun x := cubicalChainSumMap R (pathToLoopMap B b)
@@ -242,6 +249,7 @@ def pathChainDiagBimoduleIso :
             ← NormalizedCubicalChain.map_comp, ← NormalizedCubicalChain.map_comp]
           exact congrArg (fun k ↦ NormalizedCubicalChain.map R k (p + q) _)
             (ContinuousMap.ext fun ⟨η, γ⟩ ↦ MooreLoopSpace.ext (by simp [pathToLoopMap])))
+
 /-- Action of `(pathChainDiagBimoduleIso B b R).hom` on a degree-`n` normalized cubical chain
 generator. -/
 @[simp, grind =] theorem pathChainDiagBimoduleIso_hom_lof {n : ℕ}
@@ -256,6 +264,7 @@ generator. -/
     (pathChainDiagRightLinearEquiv B b R) _ _ _ _).trans ?_
   dsimp only [pathChainDiagRightLinearEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
   rw [cubicalChainModuleEquiv_lof, cubicalChainSumMap_lof]; rfl
+
 /-- Action of `(pathChainDiagBimoduleIso B b R).inv` on a degree-`n` normalized cubical loop-chain
 generator. -/
 @[simp, grind =] theorem pathChainDiagBimoduleIso_inv_lof {n : ℕ}
@@ -269,6 +278,7 @@ generator. -/
     (pathChainDiagRightLinearEquiv B b R) _ _ _ _).trans ?_
   dsimp only [pathChainDiagRightLinearEquiv, LinearEquiv.coe_symm_mk]
   rw [cubicalChainSumMap_lof, cubicalChainModuleEquiv_symm_lof]; rfl
+
 private def regularBimoduleLinearEquivTensorUnit :
     (DGBimoduleCat.of (loopChain_isDGAlgebra B b R).isDGBimodule : Type _) ≃ₗ[
         (loopChainAlgebra B b R)ᵐᵒᵖ]
@@ -278,6 +288,7 @@ private def regularBimoduleLinearEquivTensorUnit :
       let U := DGBimoduleCat.tensorUnitEquiv.{max u v} (loopChain_isDGAlgebra B b R)
       change U (op ω.unop • x) = op ω.unop • U x; apply U.symm.injective
       rw [DGBimoduleCat.tensorUnitEquiv_symm_op_smul, U.symm_apply_apply, U.symm_apply_apply] }
+
 private def loopChainRegularIsoTensorUnit :
     DGBimoduleCat.of (loopChain_isDGAlgebra B b R).isDGBimodule ≅
       DGBimoduleCat.tensorUnit.{max u v} (loopChain_isDGAlgebra B b R) :=
@@ -302,6 +313,7 @@ private def loopChainRegularIsoTensorUnit :
 def pathChainDiagTensorUnitIso :
     pathChainBimodule B b b R ≅ DGBimoduleCat.tensorUnit.{max u v} (loopChain_isDGAlgebra B b R) :=
   pathChainDiagBimoduleIso B b R ≪≫ loopChainRegularIsoTensorUnit B b R
+
 /-- Lowering `((pathChainDiagTensorUnitIso B b R).hom m).down` recovers
 `(pathChainDiagBimoduleIso B b R).hom m`. -/
 @[simp, grind =] theorem pathChainDiagTensorUnitIso_hom_down (m : pathChainBimodule B b b R) :
@@ -315,6 +327,7 @@ def pathChainDiagTensorUnitIso :
       (regularBimoduleLinearEquivTensorUnit B b R) _ _ _ x
   rw [pathChainDiagTensorUnitIso, Iso.trans_hom, DGBimoduleCat.comp_apply, hreg,
     DGBimoduleCat.tensorUnitEquiv_apply]
+
 /-- Evaluating `(pathChainDiagTensorUnitIso B b R).inv x` yields
 `(pathChainDiagBimoduleIso B b R).inv x.down`. -/
 @[simp, grind =] theorem pathChainDiagTensorUnitIso_inv_apply
@@ -332,13 +345,16 @@ def pathChainDiagTensorUnitIso :
 /-- Covariant basepoint transport from `a` to `b` via balanced tensor with `pathChainBimodule`. -/
 abbrev pathTensorTransport : DGLocalSystem.{uM} B a R ⥤ DGLocalSystem.{max uM (max u v)} B b R :=
   DGRightModuleCat.tensorBimoduleFunctor.flip.obj (pathChainBimodule B a b R)
+
 /-- Defining equation for `pathTensorTransport`. -/
 theorem pathTensorTransport_def : pathTensorTransport.{u, v, uM} B a b R =
     DGRightModuleCat.tensorBimoduleFunctor.flip.obj (pathChainBimodule B a b R) := rfl
+
 /-- Object evaluation of `pathTensorTransport` as a balanced tensor product. -/
 theorem pathTensorTransport_obj (M : DGLocalSystem.{uM} B a R) :
     (pathTensorTransport B a b R).obj M =
       DGRightModuleCat.tensorBimoduleObj M (pathChainBimodule B a b R) := rfl
+
 /-- Morphism evaluation of `pathTensorTransport` as `tensorBimoduleMap` along `𝟙`. -/
 theorem pathTensorTransport_map {M N : DGLocalSystem.{uM} B a R} (f : M ⟶ N) :
     (pathTensorTransport B a b R).map f =
@@ -347,12 +363,15 @@ theorem pathTensorTransport_map {M N : DGLocalSystem.{uM} B a R} (f : M ⟶ N) :
 /-- Contravariant internal-Hom basepoint transport from `b` to `a` out of `pathChainBimodule`. -/
 abbrev pathHomTransport : DGLocalSystem.{uM} B b R ⥤ DGLocalSystem.{max (max u v) uM} B a R :=
   (pathChainBimodule B a b R).internalHom
+
 /-- Defining equation for `pathHomTransport`. -/
 theorem pathHomTransport_def :
     pathHomTransport.{u, v, uM} B a b R = (pathChainBimodule B a b R).internalHom := rfl
+
 /-- Object evaluation of `pathHomTransport` as `internalHomObj`. -/
 theorem pathHomTransport_obj (N : DGLocalSystem.{uM} B b R) :
     (pathHomTransport B a b R).obj N = (pathChainBimodule B a b R).internalHomObj N := rfl
+
 /-- Morphism evaluation of `pathHomTransport` as `InternalHom.map` along `𝟙`. -/
 theorem pathHomTransport_map {N N' : DGLocalSystem.{uM} B b R} (g : N ⟶ N') :
     (pathHomTransport B a b R).map g =
@@ -362,18 +381,21 @@ theorem pathHomTransport_map {N N' : DGLocalSystem.{uM} B b R} (g : N ⟶ N') :
 def pathTensorHomAdjunction :
     pathTensorTransport.{u, v, max u v} B a b R ⊣ pathHomTransport.{u, v, max u v} B a b R :=
   DGBimoduleCat.tensorInternalHomAdjunction (M := pathChainBimodule B a b R)
+
 /-- The Hom-set equivalence of `pathTensorHomAdjunction` is `DGBimoduleCat.tensorHomEquiv`. -/
 @[simp] theorem pathTensorHomAdjunction_homEquiv
     (L : DGLocalSystem.{max u v} B a R) (N : DGLocalSystem.{max u v} B b R) :
     (pathTensorHomAdjunction B a b R).homEquiv L N =
       DGBimoduleCat.tensorHomEquiv (M := pathChainBimodule B a b R) L N := by
   rw [pathTensorHomAdjunction]; exact DGBimoduleCat.tensorInternalHomAdjunction_homEquiv L N
+
 private def rightUnitorRightIso (M : DGLocalSystem.{max u v} B b R) :
     DGRightModuleCat.tensorBimoduleObj M
       (DGBimoduleCat.tensorUnit.{max u v} (loopChain_isDGAlgebra B b R)) ≅ M :=
   DGBimoduleCat.forgetToRightModuleCat.mapIso
     (DGBimoduleCat.tensorRightUnitor.{max u v} (isDGAlgebra_trivialGrading R)
       (loopChain_isDGAlgebra B b R) M.toScalarBimodule)
+
 private def pathTensorTransportSelfIsoApp (M : DGLocalSystem.{max u v} B b R) :
     DGRightModuleCat.tensorBimoduleObj M (pathChainBimodule B b b R) ≅ M where
   hom := DGRightModuleCat.tensorBimoduleMap (𝟙 M) (pathChainDiagTensorUnitIso B b R).hom ≫
@@ -391,6 +413,7 @@ private def pathTensorTransportSelfIsoApp (M : DGLocalSystem.{max u v} B b R) :
       Category.id_comp, (pathChainDiagTensorUnitIso B b R).inv_hom_id,
       DGRightModuleCat.tensorBimoduleMap_id, Category.id_comp,
       (rightUnitorRightIso B b R M).inv_hom_id]
+
 private theorem pathTensorTransportSelfIsoApp_hom_tmul (M : DGLocalSystem.{max u v} B b R)
     (m : M) (p : pathChainBimodule B b b R) :
     (pathTensorTransportSelfIsoApp B b R M).hom (tmul R (loopChainAlgebra B b R) m p) =
@@ -415,6 +438,7 @@ def pathTensorTransportSelfIso :
     rw [DGRightModuleCat.comp_apply, DGRightModuleCat.comp_apply,
       DGRightModuleCat.tensorBimoduleMap_tmul, DGBimoduleCat.id_apply,
       pathTensorTransportSelfIsoApp_hom_tmul, pathTensorTransportSelfIsoApp_hom_tmul, map_smul]
+
 /-- Evaluating `(pathTensorTransportSelfIso B b R).hom.app M` on a pure tensor `m ⊗ p` acts by
 `op ((pathChainDiagBimoduleIso B b R).hom p) • m`. -/
 @[simp↓, grind =] theorem pathTensorTransportSelfIso_hom_app_tmul
@@ -422,6 +446,7 @@ def pathTensorTransportSelfIso :
     (pathTensorTransportSelfIso B b R).hom.app M (tmul R (loopChainAlgebra B b R) m p) =
       op ((pathChainDiagBimoduleIso B b R).hom p) • m :=
   pathTensorTransportSelfIsoApp_hom_tmul B b R M m p
+
 /-- Evaluating `(pathTensorTransportSelfIso B b R).inv.app M` on `m` tensors `m` with the image
 of `1` under `(pathChainDiagBimoduleIso B b R).inv`. -/
 @[simp↓, grind =] theorem pathTensorTransportSelfIso_inv_app_apply
@@ -446,6 +471,7 @@ def pathHomTransportSelfIso :
     pathHomTransport.{u, v, max u v} B b b R ≅ 𝟭 (DGLocalSystem.{max u v} B b R) :=
   conjugateIsoEquiv (pathTensorHomAdjunction B b b R) Adjunction.id
     (pathTensorTransportSelfIso B b R).symm
+
 /-- Evaluating `(pathHomTransportSelfIso B b R).hom.app M` on `f` evaluates `f` at the image of `1`
 under `(pathChainDiagBimoduleIso B b R).inv`. -/
 @[simp↓, grind =] theorem pathHomTransportSelfIso_hom_app_apply
@@ -455,6 +481,7 @@ under `(pathChainDiagBimoduleIso B b R).inv`. -/
     conjugateEquiv_adjunction_id, Iso.symm_hom, DGRightModuleCat.comp_apply,
     pathTensorTransportSelfIso_inv_app_apply,
     DGBimoduleCat.tensorInternalHomAdjunction_counit_app_tmul]
+
 /-- Evaluating `((pathHomTransportSelfIso B b R).inv.app M m) p` yields
 `op ((pathChainDiagBimoduleIso B b R).hom p) • m`. -/
 @[simp↓, grind =] theorem pathHomTransportSelfIso_inv_app_apply
@@ -474,6 +501,7 @@ under `(pathChainDiagBimoduleIso B b R).inv`. -/
     (DGBimoduleCat.tensorInternalHomAdjunction_unit_app_apply_apply
       (M := pathChainBimodule B b b R) M m p)).trans
     (pathTensorTransportSelfIso_hom_app_tmul B b R M m p)
+
 private def pathTensorTransportConcatHomApp (M : DGLocalSystem.{uM} B a R) :
     DGRightModuleCat.tensorBimoduleObj
       (DGRightModuleCat.tensorBimoduleObj M (pathChainBimodule B a b R))
@@ -482,6 +510,7 @@ private def pathTensorTransportConcatHomApp (M : DGLocalSystem.{uM} B a R) :
   (DGBimoduleCat.tensorAssoc M.toScalarBimodule
     (pathChainBimodule B a b R) (pathChainBimodule B b c R)).hom.val ≫
     DGRightModuleCat.tensorBimoduleMap (𝟙 M) (pathChainConcat B a b c R)
+
 attribute [local instance 50] BalancedTensorProduct.leftModule BalancedTensorProduct.rightModule in
 private theorem pathTensorTransportConcatHomApp_tmul (M : DGLocalSystem.{uM} B a R)
     (m : M) (p : pathChainBimodule B a b R) (q : pathChainBimodule B b c R) :
@@ -517,6 +546,7 @@ def pathTensorTransportConcatHom :
         DGRightModuleCat.tensorBimoduleMap_tmul, DGBimoduleCat.id_apply,
         pathTensorTransportConcatHomApp_tmul, pathTensorTransportConcatHomApp_tmul,
         DGRightModuleCat.tensorBimoduleMap_tmul, DGBimoduleCat.id_apply]
+
 attribute [local instance 50] BalancedTensorProduct.rightModule in
 /-- Evaluating `(pathTensorTransportConcatHom B a b c R).app M` on `(m ⊗ p) ⊗ q` concatenates `p`
 and `q` via `pathChainConcat B a b c R`. -/
@@ -642,6 +672,7 @@ def pathChainConcatHomotopyEquiv (γ : MoorePathBetween B a b) (c : B) :
           pathChainPrependHomotopyEquiv_hom, Category.assoc,
           ← tensorBimoduleMap_pathChainPrepend_comp_pathChainConcat R γ c]
       exact ((e₁.toHomotopyInvHom.compRight cab).comm z).trans (by rw [← heq, Category.id_comp])⟩
+
 /-- The forward morphism of `pathChainConcatHomotopyEquiv R γ c` is
 `(pathChainConcat B a b c R).val`. -/
 @[simp, grind =] theorem pathChainConcatHomotopyEquiv_hom (γ : MoorePathBetween B a b) (c : B) :
@@ -686,6 +717,7 @@ scoped instance instIsEmptyMoorePathBetweenBoolFalseTrue :
       (Set.mem_univ (0 : ℝ≥0)) (Set.mem_univ γ.toMoorePath.length)
     rw [← MoorePath.source_def, ← MoorePath.target_def, γ.source, γ.target] at h0
     exact Bool.false_ne_true h0
+
 private theorem subsingleton_cubicalChainModule_of_isEmpty {X G : Type*} [TopologicalSpace X]
     [IsEmpty X] : Subsingleton (cubicalChainModule X G R) where
   allEq _ _ := (cubicalChainModuleEquiv X G R).injective <| by
@@ -702,6 +734,7 @@ theorem subsingleton_tensor_pathChainBimodule_bool :
   have := subsingleton_cubicalChainModule_of_isEmpty (X := MoorePathBetween Bool false true)
     (G := MooreLoopSpace Bool true) R
   inferInstance
+
 private theorem not_isQuasiIso_of_subsingleton_left {R' A' : Type*} [CommRing R'] [Ring A']
     [Algebra R' A'] {𝒜' : ℤ → Submodule R' A'} [GradedAlgebra 𝒜'] {d' : A' →ₗ[R'] A'}
     {hA' : IsDGAlgebra 𝒜' d'} {M N : DGRightModuleCat hA'} (f : M ⟶ N) [Subsingleton M] (c₀ : N)

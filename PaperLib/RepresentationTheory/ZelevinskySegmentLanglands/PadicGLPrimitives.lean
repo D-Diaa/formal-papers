@@ -119,27 +119,34 @@ variable {R : Type*} [CommRing R]
 /-- Value of `gl1MulEquivUnits` on a matrix in $\mathrm{GL}_1(R)$. -/
 @[simp, grind =] theorem gl1MulEquivUnits_apply (g : GL (Fin 1) R) :
     (gl1MulEquivUnits R g : R) = g.val 0 0 := rfl
+
 /-- Underlying matrix of `(gl1MulEquivUnits R).symm a`. -/
 @[simp, grind =] theorem gl1MulEquivUnits_symm_val (a : Rˣ) :
     ((gl1MulEquivUnits R).symm a).val = Matrix.of fun _ _ ↦ (a : R) := rfl
+
 /-- Reindexing isomorphism $\mathrm{GL}_m(R) \simeq \mathrm{GL}_n(R)$ along $m = n$. -/
 @[expose] def glCastEquiv {m n : ℕ} (h : m = n) : GL (Fin m) R ≃* GL (Fin n) R :=
   Units.mapEquiv (Matrix.reindexRingEquiv R (finCongr h)).toMulEquiv
+
 /-- Underlying matrix of `glCastEquiv h g`. -/
 @[simp, grind =] theorem glCastEquiv_val {m n : ℕ} (h : m = n) (g : GL (Fin m) R) :
     (glCastEquiv h g).val = g.val.submatrix (finCongr h).symm (finCongr h).symm := rfl
+
 /-- Reindexing along a reflexive equality $n = n$ is the identity on $\mathrm{GL}_n(R)$. -/
 @[simp, grind =] theorem glCastEquiv_rfl {n : ℕ} (h : n = n) (g : GL (Fin n) R) :
     glCastEquiv h g = g := Units.ext <| by ext i j; rfl
+
 /-- Diagonal matrix in $\mathrm{GL}_n(R)$ with unit diagonal entries `d : Fin n → Rˣ`. -/
 @[expose] def diagUnit {n : ℕ} (d : Fin n → Rˣ) : GL (Fin n) R where
   val := Matrix.diagonal fun i ↦ (d i : R)
   inv := Matrix.diagonal fun i ↦ (((d i)⁻¹ : Rˣ) : R)
   val_inv := by rw [Matrix.diagonal_mul_diagonal]; simp
   inv_val := by rw [Matrix.diagonal_mul_diagonal]; simp
+
 /-- Underlying matrix of `diagUnit d`. -/
 @[simp, grind =] theorem diagUnit_val {n : ℕ} (d : Fin n → Rˣ) :
     (diagUnit d).val = Matrix.diagonal fun i ↦ (d i : R) := rfl
+
 /-- Determinant of `diagUnit d` as a product of its diagonal units. -/
 @[simp, grind =] theorem det_diagUnit {n : ℕ} (d : Fin n → Rˣ) :
     (diagUnit d).det = ∏ i : Fin n, d i := Units.ext <| by
@@ -169,11 +176,13 @@ sending $(A, B) \mapsto \mathrm{diag}(A, B)$. -/
       (Matrix.fromBlocks p.1.val 0 0 p.2.val).submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
       (Matrix.fromBlocks q.1.val 0 0 q.2.val).submatrix finSumFinEquiv.symm finSumFinEquiv.symm
     rw [Matrix.submatrix_mul_equiv, Matrix.fromBlocks_multiply]; simp
+
 /-- Defining matrix formula for `embedBlockDiag`. -/
 lemma embedBlockDiag_def (a b : ℕ) (p : GL (Fin a) R × GL (Fin b) R) :
     (embedBlockDiag a b p).val =
       (Matrix.fromBlocks p.1.val 0 0 p.2.val).submatrix
         finSumFinEquiv.symm finSumFinEquiv.symm := rfl
+
 /-- Entrywise evaluation of `embedBlockDiag a b p`. -/
 @[simp, grind =] lemma embedBlockDiag_apply {a b : ℕ} (p : GL (Fin a) R × GL (Fin b) R)
     (i j : Fin (a + b)) :
@@ -194,25 +203,31 @@ lemma embedBlockDiag_def (a b : ℕ) (p : GL (Fin a) R × GL (Fin b) R) :
   · rw [(hsymm i).1 hi, (hsymm j).2 hj]; simp [hi, hj]
   · rw [(hsymm i).2 hi, (hsymm j).1 hj]; simp [hi, hj]
   · rw [(hsymm i).2 hi, (hsymm j).2 hj]; simp [hi, hj]
+
 /-- Upper-left block embedding $\mathrm{GL}_r(R) \to \mathrm{GL}_{r+1}(R)$ sending
 $g \mapsto \mathrm{diag}(g, 1)$. -/
 @[expose] def embedUpperLeft (r : ℕ) : GL (Fin r) R →* GL (Fin (r + 1)) R :=
   (embedBlockDiag r 1).comp (MonoidHom.inl (GL (Fin r) R) (GL (Fin 1) R))
+
 /-- Defining formula for `embedUpperLeft`. -/
 lemma embedUpperLeft_def (r : ℕ) (g : GL (Fin r) R) :
     embedUpperLeft r g = embedBlockDiag r 1 (g, 1) := rfl
+
 /-- Evaluation of `embedUpperLeft r g`. -/
 @[simp, grind =] lemma embedUpperLeft_apply {r : ℕ} (g : GL (Fin r) R) :
     embedUpperLeft r g = embedBlockDiag r 1 (g, 1) := rfl
+
 /-- The odd-model symplectic subgroup $\mathrm{Sp}_{2n}(R) \le \mathrm{GL}_{2n+1}(R)$ obtained
 as the image of `PadicGL.antiDiagSymplectic R n` under $g \mapsto \mathrm{diag}(g, 1)$. -/
 @[expose] def antiDiagSymplecticOdd (R : Type*) [CommRing R] (n : ℕ) :
     Subgroup (GL (Fin (2 * n + 1)) R) :=
   (PadicGL.antiDiagSymplectic R n).map (embedUpperLeft (R := R) (2 * n))
+
 /-- Defining formula for `antiDiagSymplecticOdd`. -/
 lemma antiDiagSymplecticOdd_def (R : Type*) [CommRing R] (n : ℕ) :
     antiDiagSymplecticOdd R n =
       (PadicGL.antiDiagSymplectic R n).map (embedUpperLeft (2 * n)) := rfl
+
 /-- Membership characterization for `antiDiagSymplecticOdd R n`. -/
 @[grind =] lemma mem_antiDiagSymplecticOdd_iff (R : Type*) [CommRing R] {n : ℕ}
     {g : GL (Fin (2 * n + 1)) R} :
@@ -231,11 +246,13 @@ variable {F : Type*} [Field F] [ValuativeRel F] [TopologicalSpace F]
 
 /-- Over a non-Archimedean local field $F$, $\mathrm{GL}_n(F)$ is Hausdorff. -/
 scoped instance instT2SpaceGL (n : ℕ) : T2Space (GL (Fin n) F) := inferInstance
+
 /-- Over a non-Archimedean local field $F$, $\mathrm{GL}_n(F)$ is locally compact. -/
 scoped instance instLocallyCompactSpaceGL (n : ℕ) : LocallyCompactSpace (GL (Fin n) F) := by
   have _ : LocallyCompactSpace (Matrix (Fin n) (Fin n) F) :=
     inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → F))
   exact Units.isClosedEmbedding_embedProduct.locallyCompactSpace
+
 /-- Over a non-Archimedean local field $F$, $\mathrm{GL}_n(F)$ is second countable. -/
 scoped instance instSecondCountableTopologyGL (n : ℕ) :
     SecondCountableTopology (GL (Fin n) F) := by
@@ -299,17 +316,21 @@ $\mathrm{GL}_n(F)$. -/
   map_mul' g₁ g₂ := by
     change ((TauCeti.normalizedAbsoluteValue F ((g₁ * g₂).det : F) : ℚ≥0) : ℝ≥0) = _
     rw [map_mul, Units.val_mul, map_mul, NNRat.cast_mul]
+
 /-- Unapplied formula for `nuChar F n`. -/
 theorem nuChar_def (n : ℕ) : (nuChar F n : GL (Fin n) F → ℝ≥0) =
     fun g ↦ ((TauCeti.normalizedAbsoluteValue F (g.det : F) : ℚ≥0) : ℝ≥0) := rfl
+
 variable {F} in
 /-- Evaluation of `nuChar F n` at `g : GL (Fin n) F`. -/
 @[simp, grind =] theorem nuChar_apply {n : ℕ} (g : GL (Fin n) F) :
     nuChar F n g = ((TauCeti.normalizedAbsoluteValue F (g.det : F) : ℚ≥0) : ℝ≥0) := rfl
+
 variable {F} in
 /-- `nuChar F n g` is strictly positive for every `g : GL (Fin n) F`. -/
 theorem nuChar_pos {n : ℕ} (g : GL (Fin n) F) : 0 < nuChar F n g := by
   rw [nuChar_apply]; exact_mod_cast (TauCeti.normalizedAbsoluteValue F).pos (Units.ne_zero g.det)
+
 private lemma isOpen_ker_nuChar (n : ℕ) : IsOpen ((nuChar F n).ker : Set (GL (Fin n) F)) := by
   have heq : ((nuChar F n).ker : Set (GL (Fin n) F)) =
       (fun g : GL (Fin n) F ↦ (g.det : F)) ⁻¹' {x : F | valuation F x = 1} := by
@@ -318,6 +339,7 @@ private lemma isOpen_ker_nuChar (n : ℕ) : IsOpen ((nuChar F n).ker : Set (GL (
     exact_mod_cast Iff.rfl
   rw [heq]; exact (isOpen_valuation_eq_one F).preimage
     (Units.continuous_val (M := Matrix (Fin n) (Fin n) F)).matrix_det
+
 /-- `nuChar F n` is locally constant on $\mathrm{GL}_n(F)$. -/
 theorem isLocallyConstant_nuChar (n : ℕ) : IsLocallyConstant (nuChar F n) := by
   rw [IsLocallyConstant.iff_eventually_eq]
@@ -329,9 +351,11 @@ theorem isLocallyConstant_nuChar (n : ℕ) : IsLocallyConstant (nuChar F n) := b
   calc nuChar F n x = nuChar F n (g * (g⁻¹ * x)) := by rw [mul_inv_cancel_left]
     _ = nuChar F n g * nuChar F n (g⁻¹ * x) := map_mul _ _ _
     _ = nuChar F n g := by rw [hker, mul_one]
+
 /-- `nuChar F n` is continuous on $\mathrm{GL}_n(F)$. -/
 @[fun_prop] theorem continuous_nuChar (n : ℕ) : Continuous (nuChar F n) :=
   (isLocallyConstant_nuChar F n).continuous
+
 /-- Complex power $\nu^s(g) = |\det g|_F^s \in \mathbb{C}^\times$. -/
 @[expose] noncomputable def nuComplexChar (n : ℕ) (s : ℂ) : GL (Fin n) F →* ℂˣ where
   toFun g := Units.mk0 (((nuChar F n g : ℝ) : ℂ) ^ s) <| by
@@ -344,19 +368,23 @@ theorem isLocallyConstant_nuChar (n : ℕ) : IsLocallyConstant (nuChar F n) := b
       (((nuChar F n g₁ : ℝ) : ℂ) ^ s) * (((nuChar F n g₂ : ℝ) : ℂ) ^ s)
     rw [map_mul, NNReal.coe_mul, Complex.ofReal_mul]
     exact Complex.mul_cpow_ofReal_nonneg (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) s
+
 variable {F} in
 /-- Coercion of `nuComplexChar F n s g` to $\mathbb{C}$. -/
 @[simp, grind =] theorem coe_nuComplexChar {n : ℕ} (s : ℂ) (g : GL (Fin n) F) :
     (nuComplexChar F n s g : ℂ) = ((nuChar F n g : ℝ) : ℂ) ^ s := rfl
+
 variable {F} in
 /-- For real $r$, `nuComplexChar F n (r : ℂ) g` coincides with the real power $|\det g|_F^r$. -/
 theorem coe_nuComplexChar_ofReal {n : ℕ} (r : ℝ) (g : GL (Fin n) F) :
     (nuComplexChar F n (r : ℂ) g : ℂ) = (((nuChar F n g : ℝ) ^ r : ℝ) : ℂ) := by
   rw [coe_nuComplexChar, Complex.ofReal_cpow (NNReal.coe_nonneg _)]
+
 variable {F} in
 /-- At exponent $0$, `nuComplexChar F n 0` is the trivial character. -/
 @[simp, grind =] theorem nuComplexChar_zero {n : ℕ} : nuComplexChar F n 0 = 1 :=
   MonoidHom.ext fun g ↦ Units.ext <| by simp [coe_nuComplexChar]
+
 variable {F} in
 /-- Additivity of `nuComplexChar` in the complex exponent. -/
 theorem nuComplexChar_add {n : ℕ} (s t : ℂ) :
@@ -365,12 +393,14 @@ theorem nuComplexChar_add {n : ℕ} (s t : ℂ) :
     simp only [coe_nuComplexChar, MonoidHom.mul_apply, Units.val_mul]
     exact Complex.cpow_add _ _
       (Complex.ofReal_ne_zero.mpr (ne_of_gt (NNReal.coe_pos.mpr (nuChar_pos g))))
+
 variable {F} in
 /-- Negating the complex exponent inverts `nuComplexChar`. -/
 theorem nuComplexChar_neg {n : ℕ} (s : ℂ) :
     nuComplexChar F n (-s) = (nuComplexChar F n s)⁻¹ :=
   MonoidHom.ext fun g ↦ eq_inv_of_mul_eq_one_left <| by
     rw [← MonoidHom.mul_apply, ← nuComplexChar_add, neg_add_cancel, nuComplexChar_zero]; rfl
+
 /-- The kernel of `nuComplexChar F n s` is open in $\mathrm{GL}_n(F)$. -/
 theorem isOpen_ker_nuComplexChar (n : ℕ) (s : ℂ) :
     IsOpen ((nuComplexChar F n s).ker : Set (GL (Fin n) F)) := by
@@ -385,25 +415,31 @@ section TwoBlockParabolic
 /-- Two-block partition of `Fin (a + b)` sending indices $< a$ to $0$ and $\ge a$ to $1$. -/
 @[expose] def twoBlockPartition (a b : ℕ) : AutomorphicForm.ParabolicBlockPartition (a + b) :=
   ⟨2, fun i ↦ if i.val < a then 0 else 1⟩
+
 /-- Defining formula for `twoBlockPartition`. -/
 lemma twoBlockPartition_def (a b : ℕ) :
     twoBlockPartition a b = ⟨2, fun i ↦ if i.val < a then 0 else 1⟩ := rfl
+
 /-- Block index value of `twoBlockPartition a b` at `i : Fin (a + b)`. -/
 @[simp, grind =] lemma twoBlockPartition_blockOf_val (a b : ℕ) (i : Fin (a + b)) :
     ((twoBlockPartition a b).blockOf i).val = if i.val < a then 0 else 1 := by
   change (if i.val < a then (0 : Fin 2) else 1).val = _; split_ifs <;> rfl
+
 private lemma twoBlockPartition_lt_iff {a b : ℕ} (i j : Fin (a + b)) :
     (twoBlockPartition a b).blockOf j < (twoBlockPartition a b).blockOf i ↔
       a ≤ i.val ∧ j.val < a := by
   dsimp only [twoBlockPartition]; split_ifs with hj hi hi <;> omega
+
 /-- Standard two-block upper parabolic subgroup $P_{a, b}(R) \le \mathrm{GL}_{a + b}(R)$. -/
 @[expose] def twoBlockParabolic (R : Type*) [CommRing R] (a b : ℕ) :
     Subgroup (GL (Fin (a + b)) R) :=
   AutomorphicForm.blockParabolicSubgroup (twoBlockPartition a b) R
+
 /-- Defining formula for `twoBlockParabolic`. -/
 lemma twoBlockParabolic_def (R : Type*) [CommRing R] (a b : ℕ) :
     twoBlockParabolic R a b = AutomorphicForm.blockParabolicSubgroup (twoBlockPartition a b) R :=
   rfl
+
 /-- Membership characterization for `twoBlockParabolic R a b` over a commutative ring. -/
 theorem mem_twoBlockParabolic_iff {R : Type*} [CommRing R] {a b : ℕ}
     {g : GL (Fin (a + b)) R} :
@@ -417,6 +453,7 @@ theorem mem_twoBlockParabolic_iff {R : Type*} [CommRing R] {a b : ℕ}
     fun ⟨h1, h2⟩ ↦
       ⟨fun i j hij ↦ let ⟨hi, hj⟩ := (twoBlockPartition_lt_iff i j).mp hij; h1 i j hi hj,
        fun i j hij ↦ let ⟨hi, hj⟩ := (twoBlockPartition_lt_iff i j).mp hij; h2 i j hi hj⟩⟩
+
 /-- Over a field $F$, membership in `twoBlockParabolic F a b` depends only on vanishing of the
 lower-left $b \times a$ block of $g$. -/
 theorem mem_twoBlockParabolic_iff_of_field {F : Type*} [Field F] {a b : ℕ}
@@ -467,6 +504,7 @@ theorem mem_twoBlockParabolic_iff_of_field {F : Type*} [Field F] {a b : ℕ}
   rw [← hi_eq, ← hj_eq]
   simpa [Matrix.submatrix_apply, M', Matrix.fromBlocks_apply₂₁] using
     congrFun (congrFun hinv_eq (Sum.inr i')) (Sum.inl j')
+
 lemma twoBlock_mul_upperLeft {R : Type*} [CommRing R] {a b : ℕ}
     {M₁ M₂ : Matrix (Fin (a + b)) (Fin (a + b)) R}
     (h₂ : ∀ i j : Fin (a + b), a ≤ i.val → j.val < a → M₂ i j = 0) :
@@ -481,6 +519,7 @@ lemma twoBlock_mul_upperLeft {R : Type*} [CommRing R] {a b : ℕ}
       rw [h₂ _ _ (by simp [finSumFinEquiv_apply_right]) (by simp), mul_zero]
   rw [hzero, add_zero]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [finSumFinEquiv_apply_left]
+
 lemma twoBlock_mul_lowerRight {R : Type*} [CommRing R] {a b : ℕ}
     {M₁ M₂ : Matrix (Fin (a + b)) (Fin (a + b)) R}
     (h₁ : ∀ i j : Fin (a + b), a ≤ i.val → j.val < a → M₁ i j = 0) :
@@ -495,6 +534,7 @@ lemma twoBlock_mul_lowerRight {R : Type*} [CommRing R] {a b : ℕ}
       rw [h₁ _ _ (by simp) (by simp [finSumFinEquiv_apply_left]), zero_mul]
   rw [hzero, zero_add]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [finSumFinEquiv_apply_right]
+
 /-- Levi projection $P_{a, b}(R) \to \mathrm{GL}_a(R) \times \mathrm{GL}_b(R)$ extracting the
 two diagonal blocks. -/
 @[expose] def twoBlockLeviProj (R : Type*) [CommRing R] (a b : ℕ) :
@@ -522,28 +562,34 @@ two diagonal blocks. -/
   map_mul' p₁ p₂ := Prod.ext
     (Units.ext <| twoBlock_mul_upperLeft (mem_twoBlockParabolic_iff.mp p₂.2).1)
     (Units.ext <| twoBlock_mul_lowerRight (mem_twoBlockParabolic_iff.mp p₁.2).1)
+
 /-- Defining block matrix formulas for `twoBlockLeviProj`. -/
 lemma twoBlockLeviProj_def (R : Type*) [CommRing R] {a b : ℕ} (p : twoBlockParabolic R a b) :
     (twoBlockLeviProj R a b p).1.val = p.1.val.submatrix (Fin.castAdd b) (Fin.castAdd b) ∧
     (twoBlockLeviProj R a b p).2.val = p.1.val.submatrix (Fin.natAdd a) (Fin.natAdd a) :=
   ⟨rfl, rfl⟩
+
 /-- Entries of the first ($\mathrm{GL}_a$) block of `twoBlockLeviProj`. -/
 @[simp, grind =] theorem twoBlockLeviProj_fst_apply (R : Type*) [CommRing R] {a b : ℕ}
     (p : twoBlockParabolic R a b) (i j : Fin a) :
     (twoBlockLeviProj R a b p).1.val i j = p.1.val (Fin.castAdd b i) (Fin.castAdd b j) := by rfl
+
 /-- Entries of the second ($\mathrm{GL}_b$) block of `twoBlockLeviProj`. -/
 @[simp, grind =] theorem twoBlockLeviProj_snd_apply (R : Type*) [CommRing R] {a b : ℕ}
     (p : twoBlockParabolic R a b) (i j : Fin b) :
     (twoBlockLeviProj R a b p).2.val i j = p.1.val (Fin.natAdd a i) (Fin.natAdd a j) := by rfl
+
 /-- The unipotent radical $U_{a,b}(R) = \ker(\mathrm{twoBlockLeviProj}) \le \mathrm{GL}_{a+b}(R)$
 of the two-block parabolic $P_{a,b}(R)$. -/
 @[expose] def twoBlockUnipotent (R : Type*) [CommRing R] (a b : ℕ) :
     Subgroup (GL (Fin (a + b)) R) :=
   (twoBlockLeviProj R a b).ker.map (twoBlockParabolic R a b).subtype
+
 /-- Defining formula for `twoBlockUnipotent`. -/
 lemma twoBlockUnipotent_def (R : Type*) [CommRing R] (a b : ℕ) :
     twoBlockUnipotent R a b = (twoBlockLeviProj R a b).ker.map (twoBlockParabolic R a b).subtype :=
   rfl
+
 /-- Membership characterization for `twoBlockUnipotent R a b`. -/
 @[grind =] lemma mem_twoBlockUnipotent_iff (R : Type*) [CommRing R] {a b : ℕ}
     {u : GL (Fin (a + b)) R} :
@@ -552,6 +598,7 @@ lemma twoBlockUnipotent_def (R : Type*) [CommRing R] (a b : ℕ) :
   simp only [twoBlockUnipotent, Subgroup.mem_map, MonoidHom.mem_ker, Subgroup.coe_subtype]
   exact ⟨fun ⟨⟨v, hv⟩, hker, hveq⟩ ↦ by subst hveq; exact ⟨hv, hker⟩,
     fun ⟨hu, hker⟩ ↦ ⟨⟨u, hu⟩, hker, rfl⟩⟩
+
 /-- The two-block parabolic subgroup $P_{a,b}(R)$ is closed in $\mathrm{GL}_{a+b}(R)$. -/
 theorem isClosed_twoBlockParabolic (R : Type*) [CommRing R] (a b : ℕ)
     [TopologicalSpace R] [T1Space R] :
@@ -574,6 +621,7 @@ theorem isClosed_twoBlockParabolic (R : Type*) [CommRing R] (a b : ℕ)
       isClosed_iInter fun _ ↦ isClosed_singleton.preimage ?_
     exact (continuous_apply j).comp ((continuous_apply i).comp
       (Units.continuous_coe_inv : Continuous fun g : GL (Fin (a + b)) R ↦ g.inv))
+
 /-- The Levi projection $P_{a, b}(R) \to \mathrm{GL}_a(R) \times \mathrm{GL}_b(R)$ is
 surjective. -/
 theorem twoBlockLeviProj_surjective (R : Type*) [CommRing R] (a b : ℕ) :
@@ -615,6 +663,7 @@ theorem twoBlockLeviProj_surjective (R : Type*) [CommRing R] (a b : ℕ) :
       (finSumFinEquiv.symm (Fin.natAdd a i)) (finSumFinEquiv.symm (Fin.natAdd a j)) = g₂.val i j
     rw [← finSumFinEquiv_apply_right, ← finSumFinEquiv_apply_right, Equiv.symm_apply_apply,
       Equiv.symm_apply_apply]; rfl
+
 private lemma mem_stdSpan_iff {F : Type*} [Field F] {a b : ℕ} (v : Fin (a + b) → F) :
     v ∈ Submodule.span F (Set.range fun j : Fin a ↦ Pi.single (Fin.castAdd b j) (1 : F)) ↔
       ∀ i : Fin (a + b), a ≤ i.1 → v i = 0 := by
@@ -644,6 +693,7 @@ private lemma mem_stdSpan_iff {F : Type*} [Field F] {a b : ℕ} (v : Fin (a + b)
         simp [hne]
     rw [hdecomp]
     exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+
 private lemma map_stdSpan_eq_of_blockUpper {F : Type*} [Field F] {a b : ℕ}
     (g : GL (Fin (a + b)) F) (hg : ∀ i j : Fin (a + b), a ≤ i.1 → j.1 < a → g.val i j = 0) :
     (Submodule.span F (Set.range fun j : Fin a ↦ Pi.single (Fin.castAdd b j) (1 : F))).map
@@ -668,6 +718,7 @@ private lemma map_stdSpan_eq_of_blockUpper {F : Type*} [Field F] {a b : ℕ}
     · rw [hg i k hi hk, zero_mul]
     · rw [hv' k (not_lt.mp hk), mul_zero]
   exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq f E)
+
 /-- Over a field $F$, $g \in P_{a,b}(F)$ if and only if $g$ stabilizes the standard coordinate
 subspace $E_a = \mathrm{span}\{e_1, \dots, e_a\} \subseteq F^{a+b}$. -/
 theorem twoBlockParabolic_eq_stabilizer_span (F : Type*) [Field F] (a b : ℕ)
@@ -688,6 +739,7 @@ theorem twoBlockParabolic_eq_stabilizer_span (F : Type*) [Field F] (a b : ℕ)
     rw [← heq]; exact Submodule.mem_map_of_mem hej
   have h0 := (mem_stdSpan_iff _).mp himg i hi
   simpa [Matrix.toLin'_apply, Matrix.mulVec_single_one] using h0
+
 /-- Square-root modular character
 $\delta_{P_{a, b}}^{1/2}(g_1, g_2) = |\det g_1|_F^{b/2} |\det g_2|_F^{-a/2}$. -/
 @[expose] noncomputable def twoBlockModularSqrtUnit (F : Type u) [Field F] [ValuativeRel F]
@@ -696,11 +748,13 @@ $\delta_{P_{a, b}}^{1/2}(g_1, g_2) = |\det g_1|_F^{b/2} |\det g_2|_F^{-a/2}$. -/
   toFun m := nuComplexChar F a ((b : ℂ) / 2) m.1 * nuComplexChar F b (-(a : ℂ) / 2) m.2
   map_one' := by simp
   map_mul' _ _ := by simp only [Prod.fst_mul, Prod.snd_mul, map_mul]; exact mul_mul_mul_comm _ _ _ _
+
 /-- Evaluation formula for `twoBlockModularSqrtUnit`. -/
 @[simp, grind =] theorem twoBlockModularSqrtUnit_apply {F : Type u} [Field F] [ValuativeRel F]
     [TopologicalSpace F] [IsNonarchimedeanLocalField F] {a b : ℕ}
     (m : GL (Fin a) F × GL (Fin b) F) : twoBlockModularSqrtUnit F a b m =
       nuComplexChar F a ((b : ℂ) / 2) m.1 * nuComplexChar F b (-(a : ℂ) / 2) m.2 := rfl
+
 /-- The kernel of `twoBlockModularSqrtUnit F a b` is open in
 $\mathrm{GL}_a(F) \times \mathrm{GL}_b(F)$. -/
 theorem isOpen_ker_twoBlockModularSqrtUnit (F : Type u) [Field F] [ValuativeRel F]
@@ -723,12 +777,15 @@ section Representations
   toFun g := LinearMap.mulLeft ℂ (χ g)
   map_one' := LinearMap.ext fun z ↦ by simp
   map_mul' g₁ g₂ := LinearMap.ext fun z ↦ by simp
+
 /-- Unapplied formula for `charRep χ`. -/
 theorem charRep_def {G : Type*} [Group G] (χ : G →* ℂ) :
     (charRep χ : G → ℂ →ₗ[ℂ] ℂ) = fun g ↦ LinearMap.mulLeft ℂ (χ g) := rfl
+
 /-- Action of `charRep χ` on scalars $z \in \mathbb{C}$. -/
 @[simp, grind =] theorem charRep_apply {G : Type*} [Group G] (χ : G →* ℂ) (g : G) (z : ℂ) :
     charRep χ g z = χ g * z := rfl
+
 /-- Every one-dimensional character representation `charRep χ` is irreducible. -/
 theorem isIrreducible_charRep {G : Type*} [Group G] (χ : G →* ℂ) :
     (charRep χ).IsIrreducible := by
@@ -742,6 +799,7 @@ theorem isIrreducible_charRep {G : Type*} [Group G] (χ : G →* ℂ) :
     obtain ⟨z, hzW, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
     refine Subrepresentation.toSubmodule_injective (eq_top_iff.mpr fun w _ ↦ ?_)
     simpa [smul_eq_mul, mul_assoc, inv_mul_cancel₀ hz0] using W.toSubmodule.smul_mem (w * z⁻¹) hzW
+
 /-- External tensor product $\sigma_1 \boxtimes \sigma_2$ of representations of $G_1$ and $G_2$,
 reusing canonical `TauCeti` `Representation.externalTensor`. -/
 noncomputable abbrev extTensor {G₁ G₂ V₁ V₂ : Type*} [Group G₁] [Group G₂]
@@ -749,6 +807,7 @@ noncomputable abbrev extTensor {G₁ G₂ V₁ V₂ : Type*} [Group G₁] [Group
     (σ₁ : Representation ℂ G₁ V₁) (σ₂ : Representation ℂ G₂ V₂) :
     Representation ℂ (G₁ × G₂) (V₁ ⊗[ℂ] V₂) :=
   Representation.externalTensor σ₁ σ₂
+
 /-- Action of `extTensor σ₁ σ₂` on pure tensors. -/
 theorem extTensor_tmul {G₁ G₂ V₁ V₂ : Type*} [Group G₁] [Group G₂]
     [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂]
@@ -771,33 +830,40 @@ $\mathrm{GL}_{a + b}(F)$. -/
         (twoBlockLeviProj F a b) (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂)) :=
   Representation.smoothParabolicInd (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
     (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂)
+
 /-- Defining formula for `parabolicInd`. -/
 theorem parabolicInd_def {a b : ℕ} (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (σ₂ : Representation ℂ (GL (Fin b) F) V₂) : parabolicInd σ₁ σ₂ =
       Representation.smoothParabolicInd (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
         (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂) := rfl
+
 /-- Normalized parabolic induction `parabolicInd σ₁ σ₂` is always smooth. -/
 theorem isSmooth_parabolicInd {a b : ℕ} (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (σ₂ : Representation ℂ (GL (Fin b) F) V₂) : (parabolicInd σ₁ σ₂).IsSmooth :=
   Representation.isSmooth_smoothParabolicInd (twoBlockParabolic F a b)
     (twoBlockLeviProj F a b) (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂)
+
 /-- Twist of a representation $\pi$ of $\mathrm{GL}_r(F)$ by the character $\nu^s$,
 reusing canonical `TauCeti` `Representation.charTwist`. -/
 @[expose] noncomputable def nuTwist {r : ℕ} (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     Representation ℂ (GL (Fin r) F) V :=
   π.charTwist (nuComplexChar F r s)
+
 /-- Action of `nuTwist s π` on elements of $\mathrm{GL}_r(F)$. -/
 @[simp, grind =] theorem nuTwist_apply {r : ℕ} (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V)
     (g : GL (Fin r) F) : nuTwist s π g = (nuComplexChar F r s g : ℂ) • π g :=
   Representation.charTwist_apply (nuComplexChar F r s) π g
+
 /-- Twisting by $\nu^0$ is the identity on representations. -/
 @[simp, grind =] theorem nuTwist_zero {r : ℕ} (π : Representation ℂ (GL (Fin r) F) V) :
     nuTwist (0 : ℂ) π = π := by
   rw [nuTwist, nuComplexChar_zero, Representation.charTwist_one]
+
 /-- Iterated $\nu$-twists add their complex exponents. -/
 theorem nuTwist_nuTwist {r : ℕ} (s t : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     nuTwist s (nuTwist t π) = nuTwist (s + t) π := by
   rw [nuTwist, nuTwist, nuTwist, Representation.charTwist_charTwist, nuComplexChar_add]
+
 /-- An equivalence of $\mathrm{GL}_r(F)$-representations induces one on $\nu^s$-twists. -/
 noncomputable def nuTwistEquivOfEquiv {r : ℕ} (s : ℂ)
     {π₁ : Representation ℂ (GL (Fin r) F) V₁} {π₂ : Representation ℂ (GL (Fin r) F) V₂}
@@ -806,19 +872,23 @@ noncomputable def nuTwistEquivOfEquiv {r : ℕ} (s : ℂ)
   isIntertwining' g := LinearMap.ext fun v ↦ by
     simp only [LinearMap.comp_apply, nuTwist_apply, LinearMap.smul_apply, map_smul]
     congr 1; exact LinearMap.congr_fun (e.isIntertwining' g) v
+
 /-- Underlying linear equivalence of `nuTwistEquivOfEquiv`. -/
 @[simp, grind =] theorem nuTwistEquivOfEquiv_toLinearEquiv {r : ℕ} (s : ℂ)
     {π₁ : Representation ℂ (GL (Fin r) F) V₁} {π₂ : Representation ℂ (GL (Fin r) F) V₂}
     (e : π₁.Equiv π₂) :
     (nuTwistEquivOfEquiv s e).toLinearEquiv = e.toLinearEquiv := by rfl
+
 /-- Forward action of `nuTwistEquivOfEquiv`. -/
 @[simp, grind =] theorem nuTwistEquivOfEquiv_apply {r : ℕ} (s : ℂ)
     {π₁ : Representation ℂ (GL (Fin r) F) V₁} {π₂ : Representation ℂ (GL (Fin r) F) V₂}
     (e : π₁.Equiv π₂) (v : V₁) : nuTwistEquivOfEquiv s e v = e v := by rfl
+
 /-- Inverse action of `nuTwistEquivOfEquiv`. -/
 @[simp, grind =] theorem nuTwistEquivOfEquiv_symm_apply {r : ℕ} (s : ℂ)
     {π₁ : Representation ℂ (GL (Fin r) F) V₁} {π₂ : Representation ℂ (GL (Fin r) F) V₂}
     (e : π₁.Equiv π₂) (w : V₂) : (nuTwistEquivOfEquiv s e).symm w = e.symm w := by rfl
+
 /-- Twisting a smooth representation by $\nu^s$ preserves smoothness. -/
 theorem IsSmooth.nuTwist {r : ℕ} {π : Representation ℂ (GL (Fin r) F) V}
     (hπ : π.IsSmooth) (s : ℂ) : (PaperLib.ZelevinskyLanglands.nuTwist s π).IsSmooth := by
@@ -827,6 +897,7 @@ theorem IsSmooth.nuTwist {r : ℕ} {π : Representation ℂ (GL (Fin r) F) V}
   refine ⟨U ⊓ ⟨(nuComplexChar F r s).ker, isOpen_ker_nuComplexChar F r s⟩, fun g hg ↦ ?_⟩
   rw [nuTwist_apply, LinearMap.smul_apply, show (nuComplexChar F r s g : ℂ) = 1 from
     congrArg Units.val hg.2, one_smul, hU g hg.1]
+
 /-- Twisting an irreducible representation by $\nu^s$ preserves irreducibility. -/
 theorem IsIrreducible.nuTwist {r : ℕ} {π : Representation ℂ (GL (Fin r) F) V}
     (hπ : π.IsIrreducible) (s : ℂ) :
@@ -865,6 +936,7 @@ def IsSupercuspidal {r : ℕ} (π : Representation ℂ (GL (Fin r) F) V) : Prop 
   π.IsSmooth ∧ ∀ a b : ℕ, 0 < a → 0 < b → ∀ h : a + b = r,
     Representation.IsSupercuspidalAlong (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
       (π.comp (glCastEquiv h).toMonoidHom)
+
 /-- Characterization of `IsSupercuspidal` via vanishing unipotent coinvariants. -/
 theorem isSupercuspidal_iff_jacquet_eq_zero {r : ℕ} (π : Representation ℂ (GL (Fin r) F) V) :
     IsSupercuspidal π ↔
@@ -874,6 +946,7 @@ theorem isSupercuspidal_iff_jacquet_eq_zero {r : ℕ} (π : Representation ℂ (
             (Representation.unipotentRad (twoBlockParabolic F a b)
               (twoBlockLeviProj F a b)).subtype)) := by
   simp only [IsSupercuspidal, Representation.isSupercuspidalAlong_iff]
+
 /-- Every smooth representation of $\mathrm{GL}_1(F)$ is supercuspidal. -/
 theorem isSupercuspidal_gl1_of_isSmooth {π : Representation ℂ (GL (Fin 1) F) V}
     (hπ : π.IsSmooth) : IsSupercuspidal π := ⟨hπ, fun a b ha hb hab ↦ by omega⟩
@@ -891,21 +964,25 @@ section WhittakerAndCompact
     change ψ (AutomorphicForm.superdiagSum (1 : Matrix (Fin r) (Fin r) R)) = 1
     rw [AutomorphicForm.superdiagSum_one, AddChar.map_zero_eq_one]
   map_mul' u v := by rw [AutomorphicForm.superdiagSum_mul, AddChar.map_add_eq_mul]
+
 /-- Evaluation formula for `genericUnipotentChar`. -/
 @[simp, grind =] theorem genericUnipotentChar_apply {R : Type*} [CommRing R] {r : ℕ}
     (ψ : AddChar R ℂ) (u : AutomorphicForm.maxUnipotentSubgroup R r) :
     genericUnipotentChar R r ψ u = ψ (AutomorphicForm.superdiagSum u.1.val) := rfl
+
 /-- Space of $\psi$-Whittaker functionals on a representation $\pi$ of $\mathrm{GL}_r(R)$. -/
 abbrev WhittakerSpace {R : Type*} [CommRing R] {r : ℕ} (ψ : AddChar R ℂ)
     {V : Type*} [AddCommGroup V] [Module ℂ V] (π : Representation ℂ (GL (Fin r) R) V) :=
   Representation.IntertwiningMap
     (π.comp (AutomorphicForm.maxUnipotentSubgroup R r).subtype)
     (charRep (genericUnipotentChar R r ψ))
+
 /-- A representation $\pi$ of $\mathrm{GL}_r(R)$ is $\psi$-generic if it admits a nonzero
 $\psi$-Whittaker functional. -/
 def IsGeneric {R : Type*} [CommRing R] {r : ℕ} (ψ : AddChar R ℂ)
     {V : Type*} [AddCommGroup V] [Module ℂ V] (π : Representation ℂ (GL (Fin r) R) V) : Prop :=
   Nontrivial (WhittakerSpace ψ π)
+
 /-- Equivalence characterization of `IsGeneric`. -/
 @[simp, grind =] theorem isGeneric_iff {R : Type*} [CommRing R] {r : ℕ} {ψ : AddChar R ℂ}
     {V : Type*} [AddCommGroup V] [Module ℂ V] {π : Representation ℂ (GL (Fin r) R) V} :
@@ -925,6 +1002,7 @@ variable (F : Type u) [Field F] [ValuativeRel F]
   one_mem' := ⟨fun i j ↦ by by_cases h : i = j <;> simp [h, zero_mem, one_mem],
     fun i j ↦ by by_cases h : i = j <;> simp [h, zero_mem, one_mem]⟩
   inv_mem' ha := ⟨ha.2, ha.1⟩
+
 variable {F} in
 /-- Membership characterization for `glIntCompactSubgroup F r`. -/
 @[grind =] theorem mem_glIntCompactSubgroup_iff {r : ℕ} {k : GL (Fin r) F} :
@@ -948,6 +1026,7 @@ theorem isOpen_glIntCompactSubgroup (r : ℕ) :
       hO.preimage ((continuous_apply j).comp ((continuous_apply i).comp hval))).inter
     (isOpen_iInter_of_finite fun i ↦ isOpen_iInter_of_finite fun j ↦
       hO.preimage ((continuous_apply j).comp ((continuous_apply i).comp hinv)))
+
 /-- The integral subgroup $\mathrm{GL}_r(\mathcal{O}_F)$ is compact in $\mathrm{GL}_r(F)$. -/
 theorem isCompact_glIntCompactSubgroup (r : ℕ) :
     IsCompact (glIntCompactSubgroup F r : Set (GL (Fin r) F)) := by
@@ -993,16 +1072,19 @@ omitting the boundary entry $(a - 1, a)$. -/
     (u : Matrix (Fin (a + b)) (Fin (a + b)) R) : R :=
   ∑ i : Fin (a + b), ∑ j ∈ Finset.univ.filter (fun j : Fin (a + b) ↦
     j.1 = i.1 + 1 ∧ (j.1 < a ∨ a ≤ i.1)), u i j
+
 /-- Defining sum formula for `splitSuperdiagSum`. -/
 lemma splitSuperdiagSum_def {R : Type*} [AddCommMonoid R] (a b : ℕ)
     (u : Matrix (Fin (a + b)) (Fin (a + b)) R) :
     splitSuperdiagSum a b u =
       ∑ i : Fin (a + b), ∑ j ∈ Finset.univ.filter (fun j : Fin (a + b) ↦
         j.1 = i.1 + 1 ∧ (j.1 < a ∨ a ≤ i.1)), u i j := rfl
+
 /-- The split superdiagonal sum of the zero matrix vanishes. -/
 @[simp, grind =] lemma splitSuperdiagSum_zero {R : Type*} [AddCommMonoid R] (a b : ℕ) :
     splitSuperdiagSum a b (0 : Matrix (Fin (a + b)) (Fin (a + b)) R) = 0 := by
   simp [splitSuperdiagSum]
+
 /-- The split superdiagonal sum of the identity matrix vanishes. -/
 @[simp, grind =] theorem splitSuperdiagSum_one (R : Type*) [Semiring R] (a b : ℕ) :
     splitSuperdiagSum a b (1 : Matrix (Fin (a + b)) (Fin (a + b)) R) = 0 :=
@@ -1048,10 +1130,12 @@ $u \mapsto \psi(\mathrm{splitSuperdiagSum}_{a,b}(u))$. -/
     change ψ (splitSuperdiagSum a b (u * v).1.val) =
       ψ (splitSuperdiagSum a b u.1.val) * ψ (splitSuperdiagSum a b v.1.val)
     rw [splitSuperdiagSum_mul, AddChar.map_add_eq_mul]
+
 /-- Defining formula for `splitGenericChar`. -/
 lemma splitGenericChar_def {R : Type*} [CommRing R] (a b : ℕ) (ψ : AddChar R ℂ)
     (u : AutomorphicForm.maxUnipotentSubgroup R (a + b)) :
     splitGenericChar a b ψ u = ψ (splitSuperdiagSum a b u.1.val) := rfl
+
 /-- Evaluation of `splitGenericChar`. -/
 @[simp, grind =] lemma splitGenericChar_apply {R : Type*} [CommRing R] (a b : ℕ)
     (ψ : AddChar R ℂ) (u : AutomorphicForm.maxUnipotentSubgroup R (a + b)) :
@@ -1183,9 +1267,11 @@ variable {F : Type*} [Field F] {r : ℕ}
   invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Forward map of `symplecticAffineGroup.toProdEquiv`. -/
 @[simp, grind =] lemma toProdEquiv_apply (x : symplecticAffineGroup F r) :
     toProdEquiv x = (x.symp, x.vec) := rfl
+
 /-- Inverse map of `symplecticAffineGroup.toProdEquiv`. -/
 @[simp, grind =] lemma toProdEquiv_symm_apply
     (p : PadicGL.antiDiagSymplectic F r × (Fin (2 * r) → F)) :
@@ -1220,21 +1306,28 @@ instance instGroup : Group (symplecticAffineGroup F r) where
       have hmul : (x.symp⁻¹ : PadicGL.antiDiagSymplectic F r).1.val * x.symp.1.val = 1 :=
         x.symp.1.inv_val
       rw [hmul, Matrix.vecMul_one, neg_add_cancel]
+
 /-- Defining multiplication formula for `symplecticAffineGroup`. -/
 lemma mul_def (x y : symplecticAffineGroup F r) :
     x * y = ⟨x.symp * y.symp, Matrix.vecMul x.vec y.symp.1.val + y.vec⟩ := rfl
+
 /-- Symplectic component of a product in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma mul_symp (x y : symplecticAffineGroup F r) :
     (x * y).symp = x.symp * y.symp := rfl
+
 /-- Dual vector component of a product in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma mul_vec (x y : symplecticAffineGroup F r) :
     (x * y).vec = Matrix.vecMul x.vec y.symp.1.val + y.vec := rfl
+
 /-- Symplectic component of `1` in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma one_symp : (1 : symplecticAffineGroup F r).symp = 1 := rfl
+
 /-- Dual vector component of `1` in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma one_vec : (1 : symplecticAffineGroup F r).vec = 0 := rfl
+
 /-- Symplectic component of `x⁻¹` in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma inv_symp (x : symplecticAffineGroup F r) : x⁻¹.symp = x.symp⁻¹ := rfl
+
 /-- Dual vector component of `x⁻¹` in `symplecticAffineGroup`. -/
 @[simp, grind =] lemma inv_vec (x : symplecticAffineGroup F r) :
     x⁻¹.vec = -Matrix.vecMul x.vec (x.symp⁻¹ : PadicGL.antiDiagSymplectic F r).1.val := rfl
@@ -1246,6 +1339,7 @@ variable [TopologicalSpace F]
 `PadicGL.antiDiagSymplectic F r × (Fin (2 * r) → F)`. -/
 instance instTopologicalSpace : TopologicalSpace (symplecticAffineGroup F r) :=
   TopologicalSpace.induced toProdEquiv inferInstance
+
 /-- Homeomorphism identifying `symplecticAffineGroup F r` with the product space
 `PadicGL.antiDiagSymplectic F r × (Fin (2 * r) → F)`. -/
 @[expose] def toProdHomeomorph :
@@ -1253,10 +1347,12 @@ instance instTopologicalSpace : TopologicalSpace (symplecticAffineGroup F r) :=
   toEquiv := toProdEquiv
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.mpr continuous_id
+
 /-- Continuity of the symplectic component projection. -/
 @[fun_prop] lemma continuous_symp :
     Continuous (symp : symplecticAffineGroup F r → PadicGL.antiDiagSymplectic F r) :=
   continuous_fst.comp toProdHomeomorph.continuous
+
 /-- Continuity of the dual vector component projection. -/
 @[fun_prop] lemma continuous_vec :
     Continuous (vec : symplecticAffineGroup F r → Fin (2 * r) → F) :=
@@ -1287,6 +1383,7 @@ variable [ValuativeRel F] [IsNonarchimedeanLocalField F]
 /-- Over a non-Archimedean local field $F$, `symplecticAffineGroup F r` is Hausdorff. -/
 instance instT2Space : T2Space (symplecticAffineGroup F r) :=
   toProdHomeomorph.isEmbedding.t2Space
+
 /-- Over a non-Archimedean local field $F$, `symplecticAffineGroup F r` is locally compact. -/
 instance instLocallyCompactSpace : LocallyCompactSpace (symplecticAffineGroup F r) := by
   have hclosed : IsClosed ((PadicGL.antiDiagSymplectic F r : Subgroup (GL (Fin (2 * r)) F)) :
@@ -1294,6 +1391,7 @@ instance instLocallyCompactSpace : LocallyCompactSpace (symplecticAffineGroup F 
   have _ : LocallyCompactSpace (PadicGL.antiDiagSymplectic F r) :=
     hclosed.isClosedEmbedding_subtypeVal.locallyCompactSpace
   exact toProdHomeomorph.locallyCompactSpace_iff.mpr inferInstance
+
 /-- Over a non-Archimedean local field $F$, `symplecticAffineGroup F r` is second countable. -/
 instance instSecondCountableTopology : SecondCountableTopology (symplecticAffineGroup F r) := by
   have _ : SecondCountableTopology (PadicGL.antiDiagSymplectic F r) :=
@@ -1317,6 +1415,7 @@ theorem exists_twoBlockParabolic_nontrivial :
   have hval : g.val = (1 : Matrix (Fin 2) (Fin 2) ℚ) := congrArg Units.val h
   have h11 : g.val 1 1 = (1 : Matrix (Fin 2) (Fin 2) ℚ) 1 1 := congrFun (congrFun hval 1) 1
   norm_num [g] at h11
+
 /-- Concrete `[Nontrivial]` witness: over `ℚ`, `twoBlockParabolic ℚ 1 1` contains a non-identity
 element and excludes the anti-diagonal swap `PadicGL.antiDiagUnit ℚ 2`. -/
 theorem exists_twoBlockParabolic_and_not_mem :
@@ -1339,6 +1438,7 @@ theorem exists_twoBlockParabolic_and_not_mem :
   · intro hw
     have h10 := (mem_twoBlockParabolic_iff.mp hw).1 1 0 (by decide) (by decide)
     simp [PadicGL.coe_antiDiagUnit, PadicGL.antiDiagMat_apply] at h10
+
 /-- Concrete `[Nontrivial]` witness: over `ℚ`, `symplecticAffineGroup ℚ 1` contains a non-identity
 element `(1, e_1)`. -/
 theorem exists_symplecticAffineGroup_nontrivial :
@@ -1346,6 +1446,7 @@ theorem exists_symplecticAffineGroup_nontrivial :
   refine ⟨⟨1, Pi.single 0 1⟩, fun h ↦ ?_⟩
   have hv := congrFun (congrArg symplecticAffineGroup.vec h) 0
   simp at hv
+
 /-- Non-vacuity witness: every character representation of $\mathrm{GL}_1(R)$ is $\psi$-generic
 for every additive character $\psi : R \to \mathbb{C}$. -/
 theorem isGeneric_charRep_gl1 {R : Type*} [CommRing R] (ψ : AddChar R ℂ)

@@ -82,12 +82,14 @@ variable {𝕜 : Type*} {N₁ N₂ N₃ : ℕ}
 /-- Extract the `(i, j, k)` scalar coordinate of `A : ThirdOrderTensor 𝕜 N₁ N₂ N₃`. -/
 def entry (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : 𝕜 :=
   A.ofLp (i, j, k)
+
 theorem entry_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     A.entry i j k = A.ofLp (i, j, k) := rfl
 
 /-- Construct a third-order tensor from its coordinate function `Fin N₁ → Fin N₂ → Fin N₃ → 𝕜`. -/
 def ofFn (f : Fin N₁ → Fin N₂ → Fin N₃ → 𝕜) : ThirdOrderTensor 𝕜 N₁ N₂ N₃ :=
   WithLp.toLp 2 (fun p ↦ f p.1 p.2.1 p.2.2)
+
 theorem ofFn_def (f : Fin N₁ → Fin N₂ → Fin N₃ → 𝕜) :
     ofFn f = WithLp.toLp 2 (fun p ↦ f p.1 p.2.1 p.2.2) := rfl
 
@@ -98,8 +100,10 @@ theorem ext {A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃}
 
 @[simp, grind =] theorem entry_ofFn (f : Fin N₁ → Fin N₂ → Fin N₃ → 𝕜)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : (ofFn f).entry i j k = f i j k := rfl
+
 @[simp] theorem ofFn_entry (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : ofFn A.entry = A := by
   apply ThirdOrderTensor.ext; intro i j k; rfl
+
 @[simp, grind =] theorem entry_smul {R : Type*} [SMul R 𝕜]
     (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (c • A).entry i j k = c • A.entry i j k := rfl
@@ -109,14 +113,18 @@ variable [AddCommGroup 𝕜]
 
 @[simp, grind =] theorem entry_zero (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃).entry i j k = 0 := rfl
+
 @[simp, grind =] theorem entry_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (A + B).entry i j k = A.entry i j k + B.entry i j k := rfl
+
 @[simp, grind =] theorem entry_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (A - B).entry i j k = A.entry i j k - B.entry i j k := rfl
+
 @[simp, grind =] theorem entry_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : (-A).entry i j k = -A.entry i j k := rfl
+
 @[simp] theorem entry_sum {ι : Type*} (s : Finset ι) (f : ι → ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (∑ x ∈ s, f x).entry i j k = ∑ x ∈ s, (f x).entry i j k := by
@@ -158,8 +166,10 @@ variable {𝕜 : Type*} {N₁ N₂ N₃ : ℕ}
 /-- The `k`-th frontal slice `A^{(k)} : Matrix (Fin N₁) (Fin N₂) 𝕜` of a third-order tensor `A`. -/
 def frontalSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) : Matrix (Fin N₁) (Fin N₂) 𝕜 :=
   Matrix.of fun i j ↦ A.entry i j k
+
 theorem frontalSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     A.frontalSlice k = Matrix.of fun i j ↦ A.entry i j k := rfl
+
 @[simp, grind =] theorem frontalSlice_apply (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (k : Fin N₃) (i : Fin N₁) (j : Fin N₂) : A.frontalSlice k i j = A.entry i j k := rfl
 
@@ -167,23 +177,30 @@ theorem frontalSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N�
 `Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜`. -/
 def ofFrontalSlices (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) : ThirdOrderTensor 𝕜 N₁ N₂ N₃ :=
   ofFn fun i j k ↦ S k i j
+
 theorem ofFrontalSlices_def (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) :
     ofFrontalSlices S = ofFn fun i j k ↦ S k i j := rfl
+
 @[simp, grind =] theorem entry_ofFrontalSlices (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : (ofFrontalSlices S).entry i j k = S k i j := rfl
+
 @[simp] theorem frontalSlice_ofFrontalSlices (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜)
     (k : Fin N₃) : (ofFrontalSlices S).frontalSlice k = S k := by ext i j; rfl
+
 @[simp] theorem ofFrontalSlices_frontalSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     ofFrontalSlices A.frontalSlice = A := by apply ThirdOrderTensor.ext; intro i j k; rfl
 
 theorem ofFrontalSlices_injective :
     Function.Injective (ofFrontalSlices : (Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) → _) :=
   fun _ _ h ↦ funext fun k ↦ by simpa using congrArg (fun T ↦ T.frontalSlice k) h
+
 @[simp] theorem ofFrontalSlices_inj {S T : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜} :
     ofFrontalSlices S = ofFrontalSlices T ↔ S = T := ofFrontalSlices_injective.eq_iff
+
 @[simp] theorem frontalSlice_smul {R : Type*} [SMul R 𝕜]
     (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     (c • A).frontalSlice k = c • A.frontalSlice k := rfl
+
 @[simp] theorem ofFrontalSlices_smul {R : Type*} [SMul R 𝕜]
     (c : R) (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) :
     ofFrontalSlices (c • S) = c • ofFrontalSlices S := rfl
@@ -191,8 +208,10 @@ theorem ofFrontalSlices_injective :
 /-- The `i`-th horizontal slice `A(i, :, :) : ThirdOrderTensor 𝕜 1 N₂ N₃` of `A`. -/
 def horizSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) : ThirdOrderTensor 𝕜 1 N₂ N₃ :=
   ofFn fun _ j k ↦ A.entry i j k
+
 theorem horizSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) :
     A.horizSlice i = ofFn fun _ j k ↦ A.entry i j k := rfl
+
 @[simp, grind =] theorem entry_horizSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (u : Fin 1) (j : Fin N₂) (k : Fin N₃) :
     (A.horizSlice i).entry u j k = A.entry i j k := rfl
@@ -201,19 +220,25 @@ theorem horizSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁)
 `Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃`. -/
 def ofHorizSlices (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) : ThirdOrderTensor 𝕜 N₁ N₂ N₃ :=
   ofFn fun i j k ↦ (H i).entry 0 j k
+
 theorem ofHorizSlices_def (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
     ofHorizSlices H = ofFn fun i j k ↦ (H i).entry 0 j k := rfl
+
 @[simp, grind =] theorem entry_ofHorizSlices (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) :
     (ofHorizSlices H).entry i j k = (H i).entry 0 j k := rfl
+
 @[simp] theorem horizSlice_ofHorizSlices (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) (i : Fin N₁) :
     (ofHorizSlices H).horizSlice i = H i := by
   apply ThirdOrderTensor.ext; intro u j k; rw [Subsingleton.elim u 0]; rfl
+
 @[simp] theorem ofHorizSlices_horizSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     ofHorizSlices A.horizSlice = A := by apply ThirdOrderTensor.ext; intro i j k; rfl
+
 @[simp] theorem horizSlice_smul {R : Type*} [SMul R 𝕜]
     (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) :
     (c • A).horizSlice i = c • A.horizSlice i := rfl
+
 @[simp] theorem ofHorizSlices_smul {R : Type*} [SMul R 𝕜]
     (c : R) (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
     ofHorizSlices (c • H) = c • ofHorizSlices H := rfl
@@ -221,11 +246,14 @@ theorem ofHorizSlices_def (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
 /-- The `j`-th lateral slice `A(:, j, :) : ThirdOrderTensor 𝕜 N₁ 1 N₃` of `A`. -/
 def lateralSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) : ThirdOrderTensor 𝕜 N₁ 1 N₃ :=
   ofFn fun i _ k ↦ A.entry i j k
+
 theorem lateralSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) :
     A.lateralSlice j = ofFn fun i _ k ↦ A.entry i j k := rfl
+
 @[simp, grind =] theorem entry_lateralSlice (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (j : Fin N₂) (i : Fin N₁) (u : Fin 1) (k : Fin N₃) :
     (A.lateralSlice j).entry i u k = A.entry i j k := rfl
+
 @[simp] theorem lateralSlice_smul {R : Type*} [SMul R 𝕜]
     (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) :
     (c • A).lateralSlice j = c • A.lateralSlice j := rfl
@@ -234,10 +262,13 @@ theorem lateralSlice_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N�
 def tubeFiber (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     EuclideanSpace 𝕜 (Fin N₃) :=
   WithLp.toLp 2 (fun k ↦ A.entry i j k)
+
 theorem tubeFiber_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     A.tubeFiber i j = WithLp.toLp 2 (fun k ↦ A.entry i j k) := rfl
+
 @[simp, grind =] theorem tubeFiber_apply (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : A.tubeFiber i j k = A.entry i j k := rfl
+
 @[simp] theorem tubeFiber_smul {R : Type*} [SMul R 𝕜]
     (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     (c • A).tubeFiber i j = c • A.tubeFiber i j := rfl
@@ -246,50 +277,73 @@ section SliceAddGroup
 variable [AddCommGroup 𝕜]
 @[simp] theorem frontalSlice_zero (k : Fin N₃) :
     (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃).frontalSlice k = 0 := rfl
+
 @[simp] theorem frontalSlice_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     (A + B).frontalSlice k = A.frontalSlice k + B.frontalSlice k := rfl
+
 @[simp] theorem frontalSlice_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     (A - B).frontalSlice k = A.frontalSlice k - B.frontalSlice k := rfl
+
 @[simp] theorem frontalSlice_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     (-A).frontalSlice k = -A.frontalSlice k := rfl
+
 @[simp] theorem ofFrontalSlices_zero :
     ofFrontalSlices (0 : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) = 0 := rfl
+
 @[simp] theorem ofFrontalSlices_add (S T : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) :
     ofFrontalSlices (S + T) = ofFrontalSlices S + ofFrontalSlices T := rfl
+
 @[simp] theorem ofFrontalSlices_sub (S T : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) :
     ofFrontalSlices (S - T) = ofFrontalSlices S - ofFrontalSlices T := rfl
+
 @[simp] theorem ofFrontalSlices_neg (S : Fin N₃ → Matrix (Fin N₁) (Fin N₂) 𝕜) :
     ofFrontalSlices (-S) = -ofFrontalSlices S := rfl
+
 @[simp] theorem horizSlice_zero (i : Fin N₁) :
     (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃).horizSlice i = 0 := rfl
+
 @[simp] theorem horizSlice_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) :
     (A + B).horizSlice i = A.horizSlice i + B.horizSlice i := rfl
+
 @[simp] theorem horizSlice_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) :
     (A - B).horizSlice i = A.horizSlice i - B.horizSlice i := rfl
+
 @[simp] theorem horizSlice_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) :
     (-A).horizSlice i = -A.horizSlice i := rfl
+
 @[simp] theorem ofHorizSlices_zero :
     ofHorizSlices (0 : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) = 0 := rfl
+
 @[simp] theorem ofHorizSlices_add (H G : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
     ofHorizSlices (H + G) = ofHorizSlices H + ofHorizSlices G := rfl
+
 @[simp] theorem ofHorizSlices_sub (H G : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
     ofHorizSlices (H - G) = ofHorizSlices H - ofHorizSlices G := rfl
+
 @[simp] theorem ofHorizSlices_neg (H : Fin N₁ → ThirdOrderTensor 𝕜 1 N₂ N₃) :
     ofHorizSlices (-H) = -ofHorizSlices H := rfl
+
 @[simp] theorem lateralSlice_zero (j : Fin N₂) :
     (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃).lateralSlice j = 0 := rfl
+
 @[simp] theorem lateralSlice_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) :
     (A + B).lateralSlice j = A.lateralSlice j + B.lateralSlice j := rfl
+
 @[simp] theorem lateralSlice_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) :
     (A - B).lateralSlice j = A.lateralSlice j - B.lateralSlice j := rfl
+
 @[simp] theorem lateralSlice_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (j : Fin N₂) :
     (-A).lateralSlice j = -A.lateralSlice j := rfl
+
 @[simp] theorem tubeFiber_zero (i : Fin N₁) (j : Fin N₂) :
     (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃).tubeFiber i j = 0 := rfl
+
 @[simp] theorem tubeFiber_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     (A + B).tubeFiber i j = A.tubeFiber i j + B.tubeFiber i j := rfl
+
 @[simp] theorem tubeFiber_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     (A - B).tubeFiber i j = A.tubeFiber i j - B.tubeFiber i j := rfl
+
 @[simp] theorem tubeFiber_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (i : Fin N₁) (j : Fin N₂) :
     (-A).tubeFiber i j = -A.tubeFiber i j := rfl
 end SliceAddGroup
@@ -336,8 +390,10 @@ variable {𝕜 : Type*} {N₁ N₂ K M N₃ : ℕ}
 /-- Rectangular block-circulant operator `bcirc A` generated by the frontal slices of `A`. -/
 def bcirc (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : Matrix (Fin N₃ × Fin N₁) (Fin N₃ × Fin N₂) 𝕜 :=
   Matrix.blockCirculant A.frontalSlice
+
 theorem bcirc_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     bcirc A = Matrix.blockCirculant A.frontalSlice := rfl
+
 @[simp, grind =] theorem bcirc_apply (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (r s : Fin N₃) (i : Fin N₁) (j : Fin N₂) :
     bcirc A (r, i) (s, j) = A.entry i j (r - s) := rfl
@@ -347,8 +403,10 @@ theorem bcirc_injective [NeZero N₃] :
   intro A B h
   have hS : A.frontalSlice = B.frontalSlice := Matrix.blockCirculant_injective h
   rw [← ofFrontalSlices_frontalSlice A, ← ofFrontalSlices_frontalSlice B, hS]
+
 @[simp] theorem bcirc_inj [NeZero N₃] {A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃} :
     bcirc A = bcirc B ↔ A = B := bcirc_injective.eq_iff
+
 @[simp] theorem bcirc_smul {R : Type*} [SMul R 𝕜] (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     bcirc (c • A) = c • bcirc A := rfl
 
@@ -356,8 +414,10 @@ theorem bcirc_injective [NeZero N₃] :
 slices of `A` vertically (`unfold A (k, i) j = A.entry i j k`). -/
 def unfold (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜 :=
   Matrix.of fun p j ↦ A.entry p.2 j p.1
+
 theorem unfold_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     unfold A = Matrix.of fun p j ↦ A.entry p.2 j p.1 := rfl
+
 @[simp, grind =] theorem unfold_apply (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (k : Fin N₃) (i : Fin N₁) (j : Fin N₂) : unfold A (k, i) j = A.entry i j k := rfl
 
@@ -365,8 +425,10 @@ theorem unfold_def (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
 `ThirdOrderTensor 𝕜 N₁ N₂ N₃`. -/
 def fold (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) : ThirdOrderTensor 𝕜 N₁ N₂ N₃ :=
   ofFn fun i j k ↦ P (k, i) j
+
 theorem fold_def (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) :
     fold P = ofFn fun i j k ↦ P (k, i) j := rfl
+
 @[simp, grind =] theorem entry_fold (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜)
     (i : Fin N₁) (j : Fin N₂) (k : Fin N₃) : (fold P).entry i j k = P (k, i) j := rfl
 
@@ -380,36 +442,52 @@ theorem fold_def (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) :
 
 theorem unfold_injective : Function.Injective (unfold : ThirdOrderTensor 𝕜 N₁ N₂ N₃ → _) :=
   Function.LeftInverse.injective fold_unfold
+
 @[simp] theorem unfold_inj {A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃} :
     unfold A = unfold B ↔ A = B := unfold_injective.eq_iff
+
 theorem fold_injective : Function.Injective (fold : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜 → _) :=
   Function.LeftInverse.injective unfold_fold
+
 @[simp] theorem fold_inj {P Q : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜} :
     fold P = fold Q ↔ P = Q := fold_injective.eq_iff
+
 @[simp] theorem unfold_smul {R : Type*} [SMul R 𝕜] (c : R) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     unfold (c • A) = c • unfold A := rfl
+
 @[simp] theorem fold_smul {R : Type*} [SMul R 𝕜]
     (c : R) (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) : fold (c • P) = c • fold P := rfl
 
 section UnfoldAddGroup
 variable [AddCommGroup 𝕜]
 @[simp] theorem bcirc_zero : bcirc (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃) = 0 := rfl
+
 @[simp] theorem bcirc_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     bcirc (A + B) = bcirc A + bcirc B := rfl
+
 @[simp] theorem bcirc_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     bcirc (A - B) = bcirc A - bcirc B := rfl
+
 @[simp] theorem bcirc_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : bcirc (-A) = -bcirc A := rfl
+
 @[simp] theorem unfold_zero : unfold (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃) = 0 := rfl
+
 @[simp] theorem unfold_add (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     unfold (A + B) = unfold A + unfold B := rfl
+
 @[simp] theorem unfold_sub (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     unfold (A - B) = unfold A - unfold B := rfl
+
 @[simp] theorem unfold_neg (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : unfold (-A) = -unfold A := rfl
+
 @[simp] theorem fold_zero : fold (0 : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) = 0 := rfl
+
 @[simp] theorem fold_add (P Q : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) :
     fold (P + Q) = fold P + fold Q := rfl
+
 @[simp] theorem fold_sub (P Q : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) :
     fold (P - Q) = fold P - fold Q := rfl
+
 @[simp] theorem fold_neg (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) : fold (-P) = -fold P := rfl
 end UnfoldAddGroup
 
@@ -448,6 +526,7 @@ noncomputable def unfoldLinearIsometryEquiv [RCLike 𝕜] :
 
 @[simp] theorem unfoldLinearIsometryEquiv_apply [RCLike 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     unfoldLinearIsometryEquiv A = unfold A := by ext ⟨k, i⟩ j; rfl
+
 @[simp] theorem unfoldLinearIsometryEquiv_symm_apply [RCLike 𝕜]
     (P : Matrix (Fin N₃ × Fin N₁) (Fin N₂) 𝕜) :
     unfoldLinearIsometryEquiv.symm P = fold P := by apply ThirdOrderTensor.ext; intro i j k; rfl
@@ -456,11 +535,14 @@ noncomputable def unfoldLinearIsometryEquiv [RCLike 𝕜] :
 reverses-and-conjugate-transposes the remaining frontal slices via `k ↦ (A.frontalSlice (-k))ᴴ`. -/
 def tConjTranspose [Star 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) : ThirdOrderTensor 𝕜 N₂ N₁ N₃ :=
   ofFrontalSlices fun k ↦ (A.frontalSlice (-k))ᴴ
+
 theorem tConjTranspose_def [Star 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tConjTranspose A = ofFrontalSlices fun k ↦ (A.frontalSlice (-k))ᴴ := rfl
+
 @[simp, grind =] theorem frontalSlice_tConjTranspose [Star 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (k : Fin N₃) :
     (tConjTranspose A).frontalSlice k = (A.frontalSlice (-k))ᴴ := rfl
+
 @[simp, grind =] theorem entry_tConjTranspose [Star 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
     (j : Fin N₂) (i : Fin N₁) (k : Fin N₃) :
     (tConjTranspose A).entry j i k = star (A.entry i j (-k)) := rfl
@@ -482,18 +564,22 @@ theorem tConjTranspose_def [Star 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃
 @[simp] theorem tConjTranspose_zero [AddCommGroup 𝕜] [StarAddMonoid 𝕜] :
     tConjTranspose (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃) = 0 := by
   apply ThirdOrderTensor.ext; intro j i k; simp
+
 @[simp] theorem tConjTranspose_add [AddCommGroup 𝕜] [StarAddMonoid 𝕜]
     (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tConjTranspose (A + B) = tConjTranspose A + tConjTranspose B := by
   apply ThirdOrderTensor.ext; intro j i k; simp
+
 @[simp] theorem tConjTranspose_neg [AddCommGroup 𝕜] [StarAddMonoid 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tConjTranspose (-A) = -tConjTranspose A := by
   apply ThirdOrderTensor.ext; intro j i k; simp
+
 @[simp] theorem tConjTranspose_sub [AddCommGroup 𝕜] [StarAddMonoid 𝕜]
     (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tConjTranspose (A - B) = tConjTranspose A - tConjTranspose B := by
   apply ThirdOrderTensor.ext; intro j i k; simp
+
 @[simp] theorem tConjTranspose_smul [CommSemiring 𝕜] [StarRing 𝕜]
     (c : 𝕜) (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tConjTranspose (c • A) = star c • tConjTranspose A := by
@@ -512,9 +598,12 @@ theorem tConjTranspose_def [Star 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃
 /-- Kilmer–Martin real tensor transpose `tTranspose A := tConjTranspose A` on
 `ThirdOrderTensor ℝ N₁ N₂ N₃`. -/
 def tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃) : ThirdOrderTensor ℝ N₂ N₁ N₃ := tConjTranspose A
+
 theorem tTranspose_def (A : ThirdOrderTensor ℝ N₁ N₂ N₃) : tTranspose A = tConjTranspose A := rfl
+
 @[simp, grind =] theorem frontalSlice_tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃) (k : Fin N₃) :
     (tTranspose A).frontalSlice k = (A.frontalSlice (-k))ᵀ := rfl
+
 @[simp, grind =] theorem entry_tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃)
     (j : Fin N₂) (i : Fin N₁) (k : Fin N₃) :
     (tTranspose A).entry j i k = A.entry i j (-k) := rfl
@@ -523,8 +612,10 @@ theorem tTranspose_def (A : ThirdOrderTensor ℝ N₁ N₂ N₃) : tTranspose A 
 @[simp] theorem bcirc_tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     bcirc (tTranspose A) = (bcirc A)ᵀ := by
   rw [tTranspose_def, bcirc_tConjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
+
 @[simp] theorem tTranspose_tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     tTranspose (tTranspose A) = A := tConjTranspose_tConjTranspose A
+
 @[simp] theorem norm_tTranspose (A : ThirdOrderTensor ℝ N₁ N₂ N₃) :
     ‖tTranspose A‖ = ‖A‖ := norm_tConjTranspose A
 
@@ -532,6 +623,7 @@ theorem tTranspose_def (A : ThirdOrderTensor ℝ N₁ N₂ N₃) : tTranspose A 
 def tProd [NonUnitalNonAssocSemiring 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     ThirdOrderTensor 𝕜 N₁ K N₃ := fold (bcirc A * unfold C)
+
 theorem tProd_def [NonUnitalNonAssocSemiring 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd A C = fold (bcirc A * unfold C) := rfl
@@ -581,17 +673,22 @@ theorem tProd_assoc [Semiring 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
 
 @[simp] theorem zero_tProd [NonUnitalNonAssocRing 𝕜] (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd (0 : ThirdOrderTensor 𝕜 N₁ N₂ N₃) C = 0 := by apply unfold_injective; simp
+
 @[simp] theorem tProd_zero [NonUnitalNonAssocRing 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tProd A (0 : ThirdOrderTensor 𝕜 N₂ K N₃) = 0 := by apply unfold_injective; simp
+
 @[simp] theorem neg_tProd [NonUnitalNonAssocRing 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd (-A) C = -tProd A C := by apply unfold_injective; simp
+
 @[simp] theorem tProd_neg [NonUnitalNonAssocRing 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd A (-C) = -tProd A C := by apply unfold_injective; simp
+
 @[simp] theorem sub_tProd [NonUnitalNonAssocRing 𝕜]
     (A B : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd (A - B) C = tProd A C - tProd B C := by apply unfold_injective; simp [Matrix.sub_mul]
+
 @[simp] theorem tProd_sub [NonUnitalNonAssocRing 𝕜]
     (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) (C D : ThirdOrderTensor 𝕜 N₂ K N₃) :
     tProd A (C - D) = tProd A C - tProd A D := by apply unfold_injective; simp [Matrix.mul_sub]
@@ -626,10 +723,13 @@ theorem tProd_assoc [Semiring 𝕜] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃)
 remaining frontal slices vanish. -/
 def tIdentity (𝕜 : Type*) [Zero 𝕜] [One 𝕜] (N₁ N₃ : ℕ) [NeZero N₃] :
     ThirdOrderTensor 𝕜 N₁ N₁ N₃ := ofFrontalSlices (Pi.single 0 1)
+
 theorem tIdentity_def (𝕜 : Type*) [Zero 𝕜] [One 𝕜] (N₁ N₃ : ℕ) [NeZero N₃] :
     tIdentity 𝕜 N₁ N₃ = ofFrontalSlices (Pi.single 0 1) := rfl
+
 @[simp] theorem frontalSlice_tIdentity_zero [Zero 𝕜] [One 𝕜] (N₁ N₃ : ℕ) [NeZero N₃] :
     (tIdentity 𝕜 N₁ N₃).frontalSlice 0 = 1 := by simp [tIdentity_def]
+
 theorem frontalSlice_tIdentity_of_ne [Zero 𝕜] [One 𝕜] [NeZero N₃] {k : Fin N₃} (hk : k ≠ 0) :
     (tIdentity 𝕜 N₁ N₃).frontalSlice k = 0 := by simp [tIdentity_def, Pi.single_eq_of_ne hk]
 
@@ -647,6 +747,7 @@ theorem frontalSlice_tIdentity_of_ne [Zero 𝕜] [One 𝕜] [NeZero N₃] {k : F
 /-- Right identity law for `tIdentity` under `tProd`. -/
 @[simp] theorem tProd_tIdentity [Semiring 𝕜] [NeZero N₃] (A : ThirdOrderTensor 𝕜 N₁ N₂ N₃) :
     tProd A (tIdentity 𝕜 N₂ N₃) = A := by apply bcirc_injective; simp
+
 @[simp] theorem tConjTranspose_tIdentity [Semiring 𝕜] [StarRing 𝕜] (N₁ N₃ : ℕ) [NeZero N₃] :
     tConjTranspose (tIdentity 𝕜 N₁ N₃) = tIdentity 𝕜 N₁ N₃ := by apply bcirc_injective; simp
 
@@ -709,9 +810,11 @@ noncomputable def squeezeMode3 :
   right_inv P := by ext i j; rfl
   norm_map' A := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [norm_sq_eq_sum_frontalSlice, Fin.sum_univ_one]; rfl
+
 @[simp, grind =] theorem squeezeMode3_apply
     (A : ThirdOrderTensor 𝕜 N₁ N₂ 1) (i : Fin N₁) (j : Fin N₂) :
     squeezeMode3 A i j = A.entry i j 0 := rfl
+
 @[simp, grind =] theorem entry_squeezeMode3_symm
     (P : Matrix (Fin N₁) (Fin N₂) 𝕜) (i : Fin N₁) (j : Fin N₂) (k : Fin 1) :
     (squeezeMode3.symm P).entry i j k = P i j := rfl
@@ -721,6 +824,7 @@ noncomputable def squeezeMode3 :
     (A : ThirdOrderTensor 𝕜 N₁ N₂ 1) (C : ThirdOrderTensor 𝕜 N₂ K 1) :
     squeezeMode3 (tProd A C) = squeezeMode3 A * squeezeMode3 C := by
   ext i l; rw [squeezeMode3_apply, entry_tProd, Fin.sum_univ_one, Matrix.mul_apply]; rfl
+
 @[simp] theorem squeezeMode3_tConjTranspose (A : ThirdOrderTensor 𝕜 N₁ N₂ 1) :
     squeezeMode3 (tConjTranspose A) = (squeezeMode3 A)ᴴ := by ext j i; simp
 
@@ -739,8 +843,10 @@ noncomputable def squeezeVec :
   norm_map' A := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [Fin.sum_univ_one, Fin.sum_univ_one]; rfl
+
 @[simp, grind =] theorem squeezeVec_apply (A : ThirdOrderTensor 𝕜 N₁ 1 1) (i : Fin N₁) :
     squeezeVec A i = A.entry i 0 0 := rfl
+
 @[simp, grind =] theorem entry_squeezeVec_symm
     (v : EuclideanSpace 𝕜 (Fin N₁)) (i : Fin N₁) (j : Fin 1) (k : Fin 1) :
     (squeezeVec.symm v).entry i j k = v i := rfl
@@ -766,8 +872,10 @@ noncomputable def squeezeTube :
   right_inv v := by ext k; rfl
   norm_map' A := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     rw [PiLp.norm_sq_eq_of_L2, norm_sq_eq_sum, Fin.sum_univ_one, Fin.sum_univ_one]; rfl
+
 @[simp, grind =] theorem squeezeTube_apply (A : ThirdOrderTensor 𝕜 1 1 N₃) (k : Fin N₃) :
     squeezeTube A k = A.entry 0 0 k := rfl
+
 @[simp, grind =] theorem entry_squeezeTube_symm
     (v : EuclideanSpace 𝕜 (Fin N₃)) (i : Fin 1) (j : Fin 1) (k : Fin N₃) :
     (squeezeTube.symm v).entry i j k = v k := rfl
@@ -799,6 +907,7 @@ noncomputable def squeezeMode1 :
 @[simp, grind =] theorem squeezeMode1_apply
     (C : ThirdOrderTensor 𝕜 1 K N₃) (l : Fin K) (k : Fin N₃) :
     squeezeMode1 C l k = C.entry 0 l k := rfl
+
 @[simp, grind =] theorem entry_squeezeMode1_symm
     (P : Matrix (Fin K) (Fin N₃) 𝕜) (i : Fin 1) (l : Fin K) (k : Fin N₃) :
     (squeezeMode1.symm P).entry i l k = P l k := rfl
@@ -830,6 +939,7 @@ noncomputable def squeezeMode2 :
 @[simp, grind =] theorem squeezeMode2_apply
     (A : ThirdOrderTensor 𝕜 N₁ 1 N₃) (i : Fin N₁) (k : Fin N₃) :
     squeezeMode2 A i k = A.entry i 0 k := rfl
+
 @[simp, grind =] theorem entry_squeezeMode2_symm
     (P : Matrix (Fin N₁) (Fin N₃) 𝕜) (i : Fin N₁) (j : Fin 1) (k : Fin N₃) :
     (squeezeMode2.symm P).entry i j k = P i k := rfl

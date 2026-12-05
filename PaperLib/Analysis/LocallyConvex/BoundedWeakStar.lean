@@ -93,64 +93,95 @@ namespace BoundedWeakStar
 theorem toStrongDual_injective : Function.Injective
     (BoundedWeakStar.toStrongDual : BoundedWeakStar 𝕜 E → StrongDual 𝕜 E) :=
   fun _ _ ↦ BoundedWeakStar.ext
+
 @[simp, grind =] theorem toStrongDual_inj {x y : BoundedWeakStar 𝕜 E} :
     x.toStrongDual = y.toStrongDual ↔ x = y := toStrongDual_injective.eq_iff
+
 /-- Equivalence between `StrongDual 𝕜 E` and `BoundedWeakStar 𝕜 E`. -/
 def ofStrongDual : StrongDual 𝕜 E ≃ BoundedWeakStar 𝕜 E :=
   ⟨BoundedWeakStar.mk, BoundedWeakStar.toStrongDual, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem ofStrongDual_def : (ofStrongDual : StrongDual 𝕜 E ≃ BoundedWeakStar 𝕜 E) =
     ⟨BoundedWeakStar.mk, BoundedWeakStar.toStrongDual, fun _ ↦ rfl, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] theorem toStrongDual_ofStrongDual (f : StrongDual 𝕜 E) :
     (ofStrongDual f).toStrongDual = f := by rfl
+
 @[simp, grind =] theorem ofStrongDual_toStrongDual (x : BoundedWeakStar 𝕜 E) :
     ofStrongDual x.toStrongDual = x := by rfl
+
 @[simp, grind =] theorem ofStrongDual_symm_apply (x : BoundedWeakStar 𝕜 E) :
     ofStrongDual.symm x = x.toStrongDual := by rfl
+
 /-- View an element of `BoundedWeakStar 𝕜 E` in `WeakDual 𝕜 E`. -/
 def toWeakDual (x : BoundedWeakStar 𝕜 E) : WeakDual 𝕜 E := StrongDual.toWeakDual x.toStrongDual
+
 theorem toWeakDual_def : (toWeakDual : BoundedWeakStar 𝕜 E → WeakDual 𝕜 E) =
     fun x ↦ StrongDual.toWeakDual x.toStrongDual := by rfl
+
 @[simp, grind =] theorem toWeakDual_ofStrongDual (f : StrongDual 𝕜 E) :
     (ofStrongDual f).toWeakDual = StrongDual.toWeakDual f := by rfl
+
 @[simp, grind =] theorem toStrongDual_toWeakDual (x : BoundedWeakStar 𝕜 E) :
     WeakDual.toStrongDual x.toWeakDual = x.toStrongDual := by rfl
+
 /-- Injectivity of `toWeakDual`. -/
 theorem toWeakDual_injective : Function.Injective
     (toWeakDual : BoundedWeakStar 𝕜 E → WeakDual 𝕜 E) :=
   fun _ _ h ↦ toStrongDual_injective (congrArg WeakDual.toStrongDual h)
+
 @[simp, grind =] theorem toWeakDual_inj {x y : BoundedWeakStar 𝕜 E} :
     x.toWeakDual = y.toWeakDual ↔ x = y := toWeakDual_injective.eq_iff
+
 instance instInhabited : Inhabited (BoundedWeakStar 𝕜 E) := ⟨ofStrongDual 0⟩
+
 instance instZero : Zero (BoundedWeakStar 𝕜 E) := ⟨ofStrongDual 0⟩
+
 instance instAdd : Add (BoundedWeakStar 𝕜 E) := ⟨fun x y ↦ ofStrongDual (x.1 + y.1)⟩
+
 instance instNeg : Neg (BoundedWeakStar 𝕜 E) := ⟨fun x ↦ ofStrongDual (-x.1)⟩
+
 instance instSub : Sub (BoundedWeakStar 𝕜 E) := ⟨fun x y ↦ ofStrongDual (x.1 - y.1)⟩
+
 instance instSMul {R : Type*} [SMul R (StrongDual 𝕜 E)] : SMul R (BoundedWeakStar 𝕜 E) :=
   ⟨fun c x ↦ ofStrongDual (c • x.1)⟩
+
 @[simp, grind =] theorem toStrongDual_zero : (0 : BoundedWeakStar 𝕜 E).toStrongDual = 0 := by rfl
+
 @[simp, grind =] theorem toStrongDual_add (x y : BoundedWeakStar 𝕜 E) :
     (x + y).toStrongDual = x.toStrongDual + y.toStrongDual := by rfl
+
 @[simp, grind =] theorem toStrongDual_neg (x : BoundedWeakStar 𝕜 E) :
     (-x).toStrongDual = -x.toStrongDual := by rfl
+
 @[simp, grind =] theorem toStrongDual_sub (x y : BoundedWeakStar 𝕜 E) :
     (x - y).toStrongDual = x.toStrongDual - y.toStrongDual := by rfl
+
 @[simp, grind =] theorem toStrongDual_smul {R : Type*} [SMul R (StrongDual 𝕜 E)] (c : R)
     (x : BoundedWeakStar 𝕜 E) : (c • x).toStrongDual = c • x.toStrongDual := by rfl
+
 @[simp, grind =] theorem toWeakDual_zero : (0 : BoundedWeakStar 𝕜 E).toWeakDual = 0 := by rfl
+
 @[simp, grind =] theorem toWeakDual_add (x y : BoundedWeakStar 𝕜 E) :
     (x + y).toWeakDual = x.toWeakDual + y.toWeakDual := by rfl
+
 @[simp, grind =] theorem toWeakDual_neg (x : BoundedWeakStar 𝕜 E) :
     (-x).toWeakDual = -x.toWeakDual := by rfl
+
 @[simp, grind =] theorem toWeakDual_sub (x y : BoundedWeakStar 𝕜 E) :
     (x - y).toWeakDual = x.toWeakDual - y.toWeakDual := by rfl
+
 @[simp, grind =] theorem toWeakDual_smul (c : 𝕜) (x : BoundedWeakStar 𝕜 E) :
     (c • x).toWeakDual = c • x.toWeakDual := by rfl
+
 instance instAddCommGroup : AddCommGroup (BoundedWeakStar 𝕜 E) :=
   toStrongDual_injective.addCommGroup _ toStrongDual_zero toStrongDual_add toStrongDual_neg
     toStrongDual_sub (fun x n ↦ toStrongDual_smul n x) (fun x n ↦ toStrongDual_smul n x)
+
 instance instModule : Module 𝕜 (BoundedWeakStar 𝕜 E) := toStrongDual_injective.module 𝕜
   { toFun := BoundedWeakStar.toStrongDual, map_zero' := toStrongDual_zero
     map_add' := toStrongDual_add } fun c x ↦ toStrongDual_smul c x
+
 /-- Linear equivalence identifying `BoundedWeakStar 𝕜 E` with `StrongDual 𝕜 E`. -/
 def toStrongDualLinearEquiv : BoundedWeakStar 𝕜 E ≃ₗ[𝕜] StrongDual 𝕜 E where
   toFun := BoundedWeakStar.toStrongDual
@@ -159,23 +190,29 @@ def toStrongDualLinearEquiv : BoundedWeakStar 𝕜 E ≃ₗ[𝕜] StrongDual �
   right_inv := toStrongDual_ofStrongDual
   map_add' := toStrongDual_add
   map_smul' := toStrongDual_smul
+
 theorem toStrongDualLinearEquiv_def :
     (toStrongDualLinearEquiv : BoundedWeakStar 𝕜 E ≃ₗ[𝕜] StrongDual 𝕜 E) =
       { toFun := BoundedWeakStar.toStrongDual, invFun := ofStrongDual,
         left_inv := ofStrongDual_toStrongDual, right_inv := toStrongDual_ofStrongDual,
         map_add' := toStrongDual_add, map_smul' := toStrongDual_smul } := by rfl
+
 @[simp, grind =] theorem toStrongDualLinearEquiv_apply (x : BoundedWeakStar 𝕜 E) :
     toStrongDualLinearEquiv x = x.toStrongDual := by rfl
+
 @[simp, grind =] theorem toStrongDualLinearEquiv_symm_apply (f : StrongDual 𝕜 E) :
     (toStrongDualLinearEquiv (𝕜 := 𝕜) (E := E)).symm f = ofStrongDual f := by rfl
+
 instance instTopologicalSpace : TopologicalSpace (BoundedWeakStar 𝕜 E) :=
   ⨆ r : {r : ℝ // 0 < r}, TopologicalSpace.coinduced
     (fun x : {f : WeakDual 𝕜 E // ‖WeakDual.toStrongDual f‖ ≤ r.1} ↦
       ofStrongDual (WeakDual.toStrongDual x.1)) inferInstance
+
 theorem topologicalSpace_def : (instTopologicalSpace : TopologicalSpace (BoundedWeakStar 𝕜 E)) =
     ⨆ r : {r : ℝ // 0 < r}, TopologicalSpace.coinduced
       (fun x : {f : WeakDual 𝕜 E // ‖WeakDual.toStrongDual f‖ ≤ r.1} ↦
         ofStrongDual (WeakDual.toStrongDual x.1)) instTopologicalSpaceSubtype := by rfl
+
 /-- `g : BoundedWeakStar 𝕜 E → Y` is continuous iff it is `w*`-continuous on closed balls. -/
 theorem continuous_iff_forall_closedBall {Y : Type*} [TopologicalSpace Y]
     {g : BoundedWeakStar 𝕜 E → Y} : Continuous g ↔ ∀ r : ℝ, 0 < r →
@@ -183,15 +220,18 @@ theorem continuous_iff_forall_closedBall {Y : Type*} [TopologicalSpace Y]
         g (ofStrongDual (WeakDual.toStrongDual x.1))) := by
   rw [topologicalSpace_def, continuous_iSup_dom]; simp only [continuous_coinduced_dom]
   exact ⟨fun h r hr ↦ h ⟨r, hr⟩, fun h ⟨r, hr⟩ ↦ h r hr⟩
+
 /-- The bounded weak-star topology is finer than the weak-star topology. -/
 theorem continuous_toWeakDual : Continuous (toWeakDual : BoundedWeakStar 𝕜 E → WeakDual 𝕜 E) :=
   continuous_iff_forall_closedBall.mpr fun _ _ ↦ by
     simpa only [toWeakDual_ofStrongDual, WeakDual.toWeakDual_toStrongDual] using
       continuous_subtype_val
+
 /-- Any weak-star continuous map out of `WeakDual 𝕜 E` pulls back to a `bw*`-continuous map. -/
 theorem continuous_of_continuous_weakDual {Y : Type*} [TopologicalSpace Y] {g : WeakDual 𝕜 E → Y}
     (hg : Continuous g) : Continuous (fun x : BoundedWeakStar 𝕜 E ↦ g x.toWeakDual) :=
   hg.comp continuous_toWeakDual
+
 /-- The norm topology on `StrongDual 𝕜 E` is finer than the bounded weak-star topology. -/
 theorem continuous_ofStrongDual :
     Continuous (ofStrongDual : StrongDual 𝕜 E → BoundedWeakStar 𝕜 E) := by
@@ -413,9 +453,11 @@ def clmOfContinuousBoundedWeakStar (T : StrongDual 𝕜 E →ₗ[𝕜] F)
       (isCompact_image_closedBall_of_continuous (continuous_unitBall_of_bw hT)).isBounded
     exact exists_bound_of_closedBall_one_bound T fun f hf ↦
       hC (T f) (mem_image_of_mem T (mem_closedBall_zero_iff.mpr hf))
+
 theorem clmOfContinuousBoundedWeakStar_toLinearMap (T : StrongDual 𝕜 E →ₗ[𝕜] F)
     (hT : Continuous (fun x : BoundedWeakStar 𝕜 E ↦ T x.toStrongDual)) :
     (clmOfContinuousBoundedWeakStar T hT : StrongDual 𝕜 E →ₗ[𝕜] F) = T := by rfl
+
 @[simp, grind =] theorem clmOfContinuousBoundedWeakStar_apply (T : StrongDual 𝕜 E →ₗ[𝕜] F)
     (hT : Continuous (fun x : BoundedWeakStar 𝕜 E ↦ T x.toStrongDual)) (f : StrongDual 𝕜 E) :
     clmOfContinuousBoundedWeakStar T hT f = T f := by rfl
@@ -433,9 +475,11 @@ def clmOfContinuousWeakDualWeakSpace (T : StrongDual 𝕜 E →ₗ[𝕜] F)
       (𝕜 := 𝕜) (E := E) 0 1).image hT).isBounded_toWeakSpace_preimage
     exact exists_bound_of_closedBall_one_bound T fun f hf ↦
       hC (T f) ⟨StrongDual.toWeakDual f, by simpa [mem_closedBall_zero_iff] using hf, by simp⟩
+
 theorem clmOfContinuousWeakDualWeakSpace_toLinearMap (T : StrongDual 𝕜 E →ₗ[𝕜] F)
     (hT : Continuous (fun x : WeakDual 𝕜 E ↦ toWeakSpace 𝕜 F (T (WeakDual.toStrongDual x)))) :
     (clmOfContinuousWeakDualWeakSpace T hT : StrongDual 𝕜 E →ₗ[𝕜] F) = T := by rfl
+
 @[simp, grind =] theorem clmOfContinuousWeakDualWeakSpace_apply (T : StrongDual 𝕜 E →ₗ[𝕜] F)
     (hT : Continuous (fun x : WeakDual 𝕜 E ↦ toWeakSpace 𝕜 F (T (WeakDual.toStrongDual x))))
     (f : StrongDual 𝕜 E) : clmOfContinuousWeakDualWeakSpace T hT f = T f := by rfl
@@ -505,20 +549,26 @@ variable {𝕜 E F : Type*} [Semiring 𝕜] [SeminormedAddCommGroup E] [Module �
   [SeminormedAddCommGroup F] [Module 𝕜 F]
 /-- `T : E →L[𝕜] F` is a **metric injection** if `‖T x‖ = ‖x‖` for all `x`. -/
 def IsMetricInjection (T : E →L[𝕜] F) : Prop := ∀ x : E, ‖T x‖ = ‖x‖
+
 theorem isMetricInjection_def (T : E →L[𝕜] F) :
     T.IsMetricInjection ↔ ∀ x : E, ‖T x‖ = ‖x‖ := Iff.rfl
+
 @[simp] theorem IsMetricInjection.norm_map {T : E →L[𝕜] F} (hT : T.IsMetricInjection) (x : E) :
     ‖T x‖ = ‖x‖ := hT x
+
 /-- A bounded linear operator is a metric injection iff it is an isometry. -/
 theorem isMetricInjection_iff_isometry (T : E →L[𝕜] F) : T.IsMetricInjection ↔ Isometry T :=
   ⟨AddMonoidHomClass.isometry_of_norm T, fun h x ↦ by simpa [dist_zero_right] using h.dist_eq x 0⟩
+
 /-- `T : E →L[𝕜] F` is a **metric surjection** if it is surjective and
 `‖T x‖ = inf {‖y‖ | T y = T x}` for all `x`. -/
 def IsMetricSurjection (T : E →L[𝕜] F) : Prop :=
   Function.Surjective T ∧ ∀ x : E, ‖T x‖ = sInf {r : ℝ | ∃ y : E, T y = T x ∧ r = ‖y‖}
+
 theorem isMetricSurjection_def (T : E →L[𝕜] F) : T.IsMetricSurjection ↔
     Function.Surjective T ∧ ∀ x : E, ‖T x‖ = sInf {r : ℝ | ∃ y : E, T y = T x ∧ r = ‖y‖} :=
   Iff.rfl
+
 /-- A metric surjection is surjective. -/
 theorem IsMetricSurjection.surjective {T : E →L[𝕜] F} (hT : T.IsMetricSurjection) :
     Function.Surjective T := hT.1
@@ -526,6 +576,7 @@ end MetricBasic
 
 @[simp] theorem isMetricInjection_id (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E]
     [Module 𝕜 E] : (ContinuousLinearMap.id 𝕜 E).IsMetricInjection := fun _ ↦ rfl
+
 @[simp] theorem isMetricSurjection_id (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E]
     [Module 𝕜 E] : (ContinuousLinearMap.id 𝕜 E).IsMetricSurjection :=
   ⟨Function.surjective_id, fun x ↦ le_antisymm (le_csInf ⟨‖x‖, x, rfl, rfl⟩ fun _ ⟨_, hy, hr⟩ ↦ by
@@ -544,11 +595,13 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGro
 /-- Every metric injection has operator norm at most `1`. -/
 theorem IsMetricInjection.opNorm_le_one {T : E →L[𝕜] F} (hT : T.IsMetricInjection) : ‖T‖ ≤ 1 :=
   opNorm_le_bound T zero_le_one fun x ↦ by rw [one_mul, hT.norm_map]
+
 /-- Every metric surjection has operator norm at most `1`. -/
 theorem IsMetricSurjection.opNorm_le_one {T : E →L[𝕜] F} (hT : T.IsMetricSurjection) : ‖T‖ ≤ 1 :=
   opNorm_le_bound T zero_le_one fun x ↦ by
     rw [one_mul, hT.2 x]
     exact csInf_le ⟨0, fun _ ⟨_, _, hz⟩ ↦ hz ▸ norm_nonneg _⟩ (a := ‖x‖) ⟨x, rfl, rfl⟩
+
 /-- Characterization of `IsMetricSurjection` via `‖T‖ ≤ 1` and approximate lifts. -/
 theorem isMetricSurjection_iff_norm_le_one_and_forall (T : E →L[𝕜] F) :
     T.IsMetricSurjection ↔ ‖T‖ ≤ 1 ∧ ∀ y : F, ∀ ε > 0, ∃ x : E, T x = y ∧ ‖x‖ ≤ ‖y‖ + ε := by

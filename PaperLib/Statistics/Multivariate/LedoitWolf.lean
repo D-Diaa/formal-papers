@@ -17,10 +17,13 @@ section NormalizedFrobenius
 variable {ι : Type*} [Fintype ι]
 /-- Dimension-normalized squared Frobenius norm `p⁻¹ * ∑ i, ∑ j, (A i j) ^ 2` of a real matrix. -/
 def normFrobSq (A : Matrix ι ι ℝ) : ℝ := (Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, ∑ j : ι, (A i j) ^ 2
+
 lemma normFrobSq_def (A : Matrix ι ι ℝ) :
     normFrobSq A = (Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, ∑ j : ι, (A i j) ^ 2 := by rfl
+
 theorem normFrobSq_nonneg (A : Matrix ι ι ℝ) : 0 ≤ normFrobSq A := mul_nonneg (inv_nonneg.mpr
     (Nat.cast_nonneg _)) (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 private lemma normFrobSq_eq_zero_iff [Nonempty ι] {A : Matrix ι ι ℝ} : normFrobSq A = 0 ↔ A = 0 :=
     by
   have hp : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero; refine
@@ -28,6 +31,7 @@ private lemma normFrobSq_eq_zero_iff [Nonempty ι] {A : Matrix ι ι ℝ} : norm
     h).resolve_left (inv_ne_zero hp); have hi := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp hs i (Finset.mem_univ i); exact sq_eq_zero_iff.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hi j (Finset.mem_univ j))
+
 open scoped Matrix.Norms.Frobenius in
 theorem normFrobSq_eq_frobenius_norm_sq (A : Matrix ι ι ℝ) : normFrobSq A = (Fintype.card ι : ℝ)⁻¹ *
     ‖A‖ ^ 2 := by
@@ -49,6 +53,7 @@ private lemma l2_opNorm_sq_le_sum_sq_aux [DecidableEq ι] (A : Matrix ι ι ℝ)
       Real.norm_eq_abs, sq_abs]; exact (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun j ↦ A i j)
       (fun j ↦ x.ofLp j)).trans_eq (by simp [Real.norm_eq_abs, sq_abs])
   exact (pow_le_pow_left₀ (norm_nonneg A) hle 2).trans_eq (Real.sq_sqrt hsum)
+
 theorem l2_opNorm_le_sqrt_card_mul_normFrobSq [DecidableEq ι] (A : Matrix ι ι ℝ) : ‖A‖ ≤ Real.sqrt
     ((Fintype.card ι : ℝ) * normFrobSq A) := by
   rw [← Real.sqrt_sq (norm_nonneg A)]; refine Real.sqrt_le_sqrt ?_; rcases isEmpty_or_nonempty ι
@@ -56,12 +61,16 @@ theorem l2_opNorm_le_sqrt_card_mul_normFrobSq [DecidableEq ι] (A : Matrix ι ι
   · simp [Subsingleton.elim A 0, normFrobSq]
   · rw [normFrobSq, ← mul_assoc, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero),
       one_mul]; exact l2_opNorm_sq_le_sum_sq_aux A
+
 /-- Population Ledoit–Wolf isotropic scale `m = tr(M) / p`. -/
 def ledoitWolfScale (M : Matrix ι ι ℝ) : ℝ := M.trace / (Fintype.card ι : ℝ)
+
 lemma ledoitWolfScale_def (M : Matrix ι ι ℝ) :
     ledoitWolfScale M = M.trace / (Fintype.card ι : ℝ) := by rfl
+
 private lemma ledoitWolfScale_sub (A B : Matrix ι ι ℝ) : ledoitWolfScale (A - B) = ledoitWolfScale A
     - ledoitWolfScale B := (by simp only [ledoitWolfScale, Matrix.trace_sub, sub_div])
+
 theorem sq_ledoitWolfScale_le_normFrobSq (D : Matrix ι ι ℝ) : (ledoitWolfScale D) ^ 2 ≤ normFrobSq D
     := by
   rcases isEmpty_or_nonempty ι with _ | _
@@ -91,19 +100,24 @@ private lemma sum_sq_ledoitWolfScale_smul_one_le (D : Matrix ι ι ℝ) : ∑ i 
       (by simp [Matrix.one_apply]); simp only [Matrix.smul_apply, smul_eq_mul, mul_pow, ←
       Finset.mul_sum, h1]; rw [normFrobSq, ← mul_assoc, mul_inv_cancel₀ hp.ne', one_mul] at h;
       linarith
+
 /-- Population Ledoit–Wolf non-isotropy parameter `a² = normFrobSq (M - ledoitWolfScale M • 1)`. -/
 def ledoitWolfDispersionSq (M : Matrix ι ι ℝ) : ℝ := (Fintype.card ι : ℝ)⁻¹ * ∑ i, ∑ j, (M i j -
     ledoitWolfScale M * (1 : Matrix ι ι ℝ) i j) ^ 2
+
 lemma ledoitWolfDispersionSq_def (M : Matrix ι ι ℝ) :
     ledoitWolfDispersionSq M =
       (Fintype.card ι : ℝ)⁻¹ * ∑ i, ∑ j,
         (M i j - ledoitWolfScale M * (1 : Matrix ι ι ℝ) i j) ^ 2 := by
   rfl
+
 private lemma ledoitWolfDispersionSq_eq_normFrobSq (M : Matrix ι ι ℝ) : ledoitWolfDispersionSq M =
     normFrobSq
     (M - ledoitWolfScale M • 1) := (by simp [ledoitWolfDispersionSq, normFrobSq])
+
 theorem ledoitWolfDispersionSq_nonneg (M : Matrix ι ι ℝ) : 0 ≤ ledoitWolfDispersionSq M :=
     (by rw [ledoitWolfDispersionSq_eq_normFrobSq]; exact normFrobSq_nonneg _)
+
 theorem normFrobSq_sub_smul_one_eq [Nonempty ι] (S : Matrix ι ι ℝ) (c : ℝ) : normFrobSq (S - c • (1
     : Matrix ι ι ℝ)) = normFrobSq (S - ledoitWolfScale S • (1 : Matrix ι ι ℝ)) + (ledoitWolfScale S
     - c) ^ 2 := by
@@ -125,13 +139,16 @@ theorem normFrobSq_sub_smul_one_eq [Nonempty ι] (S : Matrix ι ι ℝ) (c : ℝ
     (by simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring); simp only [normFrobSq];
     simp_rw [hsq, Finset.sum_add_distrib, ← Finset.mul_sum, hcross, h1, mul_zero, add_zero]; rw
     [mul_add, mul_comm ((m - c) ^ 2), ← mul_assoc, inv_mul_cancel₀ hp, one_mul]
+
 theorem normFrobSq_sub_ledoitWolfScale_smul_one [Nonempty ι] (S M : Matrix ι ι ℝ) : normFrobSq (S -
     ledoitWolfScale M • 1) = normFrobSq (S - ledoitWolfScale S • 1) + (ledoitWolfScale S -
     ledoitWolfScale M) ^ 2 := normFrobSq_sub_smul_one_eq S _
+
 theorem ledoitWolfDispersionSq_eq_zero_iff [Nonempty ι] {M : Matrix ι ι ℝ}
     : ledoitWolfDispersionSq M = 0 ↔ M
     = ledoitWolfScale M • 1 :=
     (by rw [ledoitWolfDispersionSq_eq_normFrobSq, normFrobSq_eq_zero_iff, sub_eq_zero])
+
 theorem ledoitWolfDispersionSq_pos_iff [Nonempty ι] {M : Matrix ι ι ℝ}
     : 0 < ledoitWolfDispersionSq M ↔ M ≠
     ledoitWolfScale M • 1 := by
@@ -170,6 +187,7 @@ private lemma integral_normFrobSq_lin (a b : ℝ) : ∫ ω, normFrobSq (a • (S
     integral_finsetSum _ fun q _ ↦ ((hLp q.1 q.2).sub (memLp_const _)).integrable_sq]; simp_rw
     [Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun q _ ↦ by rw [(hentry q).2]; simp only [C, Matrix.sub_apply]; ring
+
 theorem oracleShrinkageRisk_eq (δ : ℝ) : ∫ ω, normFrobSq (covShrinkage δ (S ω) (ledoitWolfScale M •
     1) - M) ∂P = (1 - δ) ^ 2 * (∫ ω, normFrobSq (S ω - M) ∂P) +
       δ ^ 2 * ledoitWolfDispersionSq M := by
@@ -178,9 +196,11 @@ theorem oracleShrinkageRisk_eq (δ : ℝ) : ∫ ω, normFrobSq (covShrinkage δ 
     ext i j; simp only [Matrix.sub_apply, covShrinkage_apply, Matrix.add_apply, Matrix.smul_apply,
       smul_eq_mul]; ring
   simp_rw [h]; rw [integral_normFrobSq_lin S M hLp hunb (1 - δ) (-δ), neg_sq]
+
 theorem oracleShrinkageDistSq_eq_add : ∫ ω, normFrobSq (S ω - ledoitWolfScale M • 1) ∂P = (∫ ω,
     normFrobSq (S ω - M) ∂P) + ledoitWolfDispersionSq M :=
     (by simpa [one_smul] using integral_normFrobSq_lin S M hLp hunb 1 1)
+
 theorem oracleShrinkageRisk_ge_min (δ : ℝ) (hd : 0 < (∫ ω, normFrobSq (S ω - M) ∂P) +
     ledoitWolfDispersionSq M) :
     let bSq := ∫ ω, normFrobSq (S ω - M) ∂P
@@ -211,6 +231,7 @@ private lemma sampleMeanVec_translate_aux (hN : 0 < N) (x : SVec ι N) (c : Eucl
   ext i; simp only [sampleMeanVec_apply, PiLp.add_apply, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_add]
   rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr hN.ne')]
+
 private lemma empiricalCovMatrix_eq_sub_aux (hN : 0 < N) (x : SVec ι N) (i j : ι) :
     empiricalCovMatrix x i j = ((N : ℝ)⁻¹ * ∑ k : Fin N, (x k).ofLp i * (x k).ofLp j) -
       (sampleMeanVec x).ofLp i * (sampleMeanVec x).ofLp j := by
@@ -228,10 +249,12 @@ private lemma empiricalCovMatrix_eq_sub_aux (hN : 0 < N) (x : SVec ι N) (i j : 
       Finset.mul_sum, ← Finset.mul_sum, hsi, hsj, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]; ring
   rw [hexp, mul_sub, inv_mul_cancel_left₀ hN_ne]
+
 private lemma continuous_sampleMeanVec_aux [Finite ι] : Continuous (sampleMeanVec : SVec ι N →
     EuclideanSpace ℝ ι) := by
   cases nonempty_fintype ι; unfold sampleMeanVec
   exact (continuous_finsetSum _ fun k _ ↦ continuous_apply k).const_smul ((N : ℝ)⁻¹)
+
 private lemma continuous_empiricalCovMatrix_entry_aux [Finite ι] (i j : ι) : Continuous (fun x :
     SVec ι N ↦ empiricalCovMatrix x i j) := by
   cases nonempty_fintype ι
@@ -246,31 +269,38 @@ variable {ι : Type*} [Fintype ι] {N : ℕ}
 /-- Empirical Ledoit–Wolf isotropic scale `m̂ = tr(S) / p`. -/
 def sampleLedoitWolfScale (x : Fin N → EuclideanSpace ℝ ι) : ℝ := ledoitWolfScale
     (empiricalCovMatrix x)
+
 lemma sampleLedoitWolfScale_def (x : Fin N → EuclideanSpace ℝ ι) :
     sampleLedoitWolfScale x = ledoitWolfScale (empiricalCovMatrix x) := by rfl
+
 theorem sampleLedoitWolfScale_nonneg (x : Fin N → EuclideanSpace ℝ ι) : 0 ≤ sampleLedoitWolfScale x
     := by
   rw [sampleLedoitWolfScale, ledoitWolfScale]; refine div_nonneg (Finset.sum_nonneg fun i _ ↦ ?_)
     (Nat.cast_nonneg _); rw [Matrix.diag_apply, empiricalCovMatrix_apply]; exact mul_nonneg
     (inv_nonneg.mpr (Nat.cast_nonneg _)) (Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _)
+
 /-- Untruncated Ledoit–Wolf fourth-moment plug-in variance proxy `b̄²`. -/
 def sampleLedoitWolfBetaBarSq (x : Fin N → EuclideanSpace ℝ ι) : ℝ := ((Fintype.card ι : ℝ) * (N :
     ℝ) ^ 2)⁻¹ * ∑ k : Fin N, ∑ i : ι, ∑ j : ι, ((x k - sampleMeanVec x).ofLp i * (x k -
     sampleMeanVec x).ofLp j - empiricalCovMatrix x i j) ^ 2
+
 lemma sampleLedoitWolfBetaBarSq_def (x : Fin N → EuclideanSpace ℝ ι) :
     sampleLedoitWolfBetaBarSq x = ((Fintype.card ι : ℝ) * (N : ℝ) ^ 2)⁻¹ *
       ∑ k : Fin N, ∑ i : ι, ∑ j : ι, ((x k - sampleMeanVec x).ofLp i *
         (x k - sampleMeanVec x).ofLp j - empiricalCovMatrix x i j) ^ 2 := by rfl
+
 theorem sampleLedoitWolfBetaBarSq_nonneg (x : Fin N → EuclideanSpace ℝ ι) : 0 ≤
     sampleLedoitWolfBetaBarSq x := mul_nonneg (inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg _)
     (sq_nonneg _))) (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _
     _ ↦ sq_nonneg _)
+
 private lemma sampleLedoitWolfBetaBarSq_translate (x : SVec ι N) (c : EuclideanSpace ℝ ι) :
     sampleLedoitWolfBetaBarSq (fun k ↦ x k + c) = sampleLedoitWolfBetaBarSq x := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · congr 1; funext k; exact k.elim0
   · simp only [sampleLedoitWolfBetaBarSq, sampleMeanVec_translate_aux hN x c,
       empiricalCovMatrix_translate, add_sub_add_right_eq_sub]
+
 theorem sampleLedoitWolfBetaBarSq_fin2_eq_zero (x : Fin 2 → EuclideanSpace ℝ ι) :
     sampleLedoitWolfBetaBarSq x = 0 := by
   rw [sampleLedoitWolfBetaBarSq]
@@ -280,10 +310,12 @@ theorem sampleLedoitWolfBetaBarSq_fin2_eq_zero (x : Fin 2 → EuclideanSpace ℝ
   intro k i j; rw [empiricalCovMatrix_apply, Fin.sum_univ_two]; fin_cases k <;> simp only
     [Fin.zero_eta, Fin.mk_one, PiLp.sub_apply, sampleMeanVec_apply, Fin.sum_univ_two,
     Nat.cast_ofNat] <;> ring
+
 private lemma continuous_sampleLedoitWolfScale : Continuous (sampleLedoitWolfScale : SVec ι N → ℝ)
     := by
   unfold sampleLedoitWolfScale ledoitWolfScale Matrix.trace; dsimp only [Matrix.diag_apply]; exact
     (continuous_finsetSum _ fun i _ ↦ continuous_empiricalCovMatrix_entry_aux i i).div_const _
+
 private lemma continuous_sampleLedoitWolfBetaBarSq : Continuous (sampleLedoitWolfBetaBarSq : SVec ι
     N → ℝ) := by
   have hp (r : ι) : Continuous (fun v : EuclideanSpace ℝ ι ↦ v.ofLp r) := (continuous_apply r).comp
@@ -298,59 +330,75 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {N : ℕ}
 /-- Empirical Ledoit–Wolf dispersion `d̂² = ledoitWolfDispersionSq S = normFrobSq (S - m̂ • 1)`. -/
 def sampleLedoitWolfDistSq (x : Fin N → EuclideanSpace ℝ ι) : ℝ := ledoitWolfDispersionSq
     (empiricalCovMatrix x)
+
 lemma sampleLedoitWolfDistSq_def (x : Fin N → EuclideanSpace ℝ ι) :
     sampleLedoitWolfDistSq x = ledoitWolfDispersionSq (empiricalCovMatrix x) := by rfl
+
 /-- Truncated Ledoit–Wolf variance proxy `b̂² = min(b̄², d̂²)`. -/
 def sampleLedoitWolfBetaSq (x : Fin N → EuclideanSpace ℝ ι) : ℝ := min (sampleLedoitWolfBetaBarSq x)
     (sampleLedoitWolfDistSq x)
+
 lemma sampleLedoitWolfBetaSq_def (x : Fin N → EuclideanSpace ℝ ι) :
     sampleLedoitWolfBetaSq x =
       min (sampleLedoitWolfBetaBarSq x) (sampleLedoitWolfDistSq x) := by rfl
+
 /-- Data-driven Ledoit–Wolf shrinkage intensity `δ̂ = b̂² / d̂²` (`1` when `d̂² = 0`). -/
 def sampleLedoitWolfDelta (x : Fin N → EuclideanSpace ℝ ι) : ℝ := if sampleLedoitWolfDistSq x = 0
     then 1 else sampleLedoitWolfBetaSq x / sampleLedoitWolfDistSq x
+
 lemma sampleLedoitWolfDelta_def (x : Fin N → EuclideanSpace ℝ ι) :
     sampleLedoitWolfDelta x = if sampleLedoitWolfDistSq x = 0 then 1
       else sampleLedoitWolfBetaSq x / sampleLedoitWolfDistSq x := by rfl
+
 theorem sampleLedoitWolfDelta_nonneg (x : Fin N → EuclideanSpace ℝ ι) : 0 ≤ sampleLedoitWolfDelta x
     := by
   rw [sampleLedoitWolfDelta]; split_ifs
   · exact zero_le_one
   · exact div_nonneg (le_min (sampleLedoitWolfBetaBarSq_nonneg x) (ledoitWolfDispersionSq_nonneg _))
       (ledoitWolfDispersionSq_nonneg _)
+
 theorem sampleLedoitWolfDelta_le_one (x : Fin N → EuclideanSpace ℝ ι) : sampleLedoitWolfDelta x ≤ 1
     := by
   rw [sampleLedoitWolfDelta]; split_ifs with h0
   · exact le_rfl
   · exact (div_le_one (lt_of_le_of_ne (ledoitWolfDispersionSq_nonneg _)
       (Ne.symm h0))).mpr (min_le_right _ _)
+
 theorem sq_sampleLedoitWolfDelta_le (x : Fin N → EuclideanSpace ℝ ι) : (sampleLedoitWolfDelta x) ^ 2
     ≤ sampleLedoitWolfDelta x :=
     (by nlinarith [sampleLedoitWolfDelta_nonneg x, sampleLedoitWolfDelta_le_one x])
+
 /-- Data-driven Ledoit–Wolf linear covariance shrinkage estimator `(1 - δ̂) • S + δ̂ • (m̂ • 1)`. -/
 def ledoitWolfEstimator (x : Fin N → EuclideanSpace ℝ ι) : Matrix ι ι ℝ := covShrinkage
     (sampleLedoitWolfDelta x) (empiricalCovMatrix x) (sampleLedoitWolfScale x • 1)
+
 lemma ledoitWolfEstimator_def (x : Fin N → EuclideanSpace ℝ ι) :
     ledoitWolfEstimator x =
       covShrinkage (sampleLedoitWolfDelta x) (empiricalCovMatrix x)
         (sampleLedoitWolfScale x • 1) := by
   rfl
+
 @[simp, grind =] theorem ledoitWolfEstimator_apply (x : Fin N → EuclideanSpace ℝ ι) (i j : ι) :
     ledoitWolfEstimator x i j = (1 - sampleLedoitWolfDelta x) * empiricalCovMatrix x i j +
     sampleLedoitWolfDelta x * (sampleLedoitWolfScale x * (1 : Matrix ι ι ℝ) i j) :=
     (by simp [ledoitWolfEstimator])
+
 theorem isSymm_ledoitWolfEstimator (x : Fin N → EuclideanSpace ℝ ι) : (ledoitWolfEstimator x).IsSymm
     := isSymm_covShrinkage _ (isSymm_empiricalCovMatrix x) (Matrix.isSymm_one.smul _)
+
 theorem isHermitian_ledoitWolfEstimator (x : Fin N → EuclideanSpace ℝ ι) : (ledoitWolfEstimator
     x).IsHermitian := Matrix.isHermitian_iff_isSymm.mpr (isSymm_ledoitWolfEstimator x)
+
 theorem posSemidef_ledoitWolfEstimator (x : Fin N → EuclideanSpace ℝ ι) : (ledoitWolfEstimator
     x).PosSemidef := PosSemidef.covShrinkage (sampleLedoitWolfDelta_nonneg x)
     (sampleLedoitWolfDelta_le_one x) (posSemidef_empiricalCovMatrix x)
     (Matrix.PosDef.one.posSemidef.smul (sampleLedoitWolfScale_nonneg x))
+
 theorem posDef_ledoitWolfEstimator {x : Fin N → EuclideanSpace ℝ ι} (hδ : 0 < sampleLedoitWolfDelta
     x) (hm : 0 < sampleLedoitWolfScale x) : (ledoitWolfEstimator x).PosDef :=
     PosSemidef.posDef_covShrinkage_right hδ (sampleLedoitWolfDelta_le_one x)
     (posSemidef_empiricalCovMatrix x) (Matrix.PosDef.one.smul hm)
+
 theorem ledoitWolfEstimator_translate (x : Fin N → EuclideanSpace ℝ ι) (c : EuclideanSpace ℝ ι) :
     ledoitWolfEstimator (fun k ↦ x k + c) = ledoitWolfEstimator x := by
   have hδ : sampleLedoitWolfDelta (fun k ↦ x k + c) = sampleLedoitWolfDelta x := by
@@ -359,6 +407,7 @@ theorem ledoitWolfEstimator_translate (x : Fin N → EuclideanSpace ℝ ι) (c :
       empiricalCovMatrix_translate, sampleLedoitWolfBetaBarSq_translate]
   rw [ledoitWolfEstimator, ledoitWolfEstimator, hδ, sampleLedoitWolfScale, sampleLedoitWolfScale,
     empiricalCovMatrix_translate]
+
 private lemma measurable_sampleLedoitWolfDelta : Measurable (sampleLedoitWolfDelta : SVec ι N → ℝ)
     := by
   have hd : Continuous (sampleLedoitWolfDistSq : SVec ι N → ℝ) := by
@@ -370,16 +419,20 @@ private lemma measurable_sampleLedoitWolfDelta : Measurable (sampleLedoitWolfDel
   have hb := (continuous_sampleLedoitWolfBetaBarSq (ι := ι) (N := N)).min hd; exact Measurable.ite
     (measurableSet_eq_fun hd.measurable measurable_const) measurable_const (hb.measurable.div
     hd.measurable)
+
 private lemma measurable_ledoitWolfEstimator_apply (i j : ι) : Measurable (fun x : SVec ι N ↦
     ledoitWolfEstimator x i j) := by
   have hδ := measurable_sampleLedoitWolfDelta (ι := ι) (N := N); simp_rw
     [ledoitWolfEstimator_apply]; exact ((measurable_const.sub hδ).mul
     (continuous_empiricalCovMatrix_entry_aux i j).measurable).add (hδ.mul
     (continuous_sampleLedoitWolfScale.measurable.mul measurable_const))
+
 theorem measurable_ledoitWolfEstimator : Measurable (ledoitWolfEstimator : (Fin N → EuclideanSpace ℝ
     ι) → Matrix ι ι ℝ) := Measurable.of_eval fun i ↦ Measurable.of_eval fun j ↦
     measurable_ledoitWolfEstimator_apply i j
+
 /-! ### 3. Deterministic Decomposition and Non-Asymptotic Sub-Gaussian Risk Bounds -/
+
 theorem sum_sq_ledoitWolfEstimator_sub_le (x : Fin N → EuclideanSpace ℝ ι) (M : Matrix ι ι ℝ) : ∑ i
     : ι, ∑ j : ι, (ledoitWolfEstimator x i j - M i j) ^ 2 ≤ 2 * ∑ i : ι, ∑ j : ι,
     (empiricalCovMatrix x i j - M i j) ^ 2 + 2 * (sampleLedoitWolfDelta x) ^ 2 * ∑ i : ι, ∑ j : ι,
@@ -404,6 +457,7 @@ theorem sum_sq_ledoitWolfEstimator_sub_le (x : Fin N → EuclideanSpace ℝ ι) 
     Finset.univ) ↦ hpt i j; simp only [Finset.sum_add_distrib, ← Finset.mul_sum, mul_add, mul_assoc]
     at hsum; have htr := mul_le_mul_of_nonneg_left (sum_sq_ledoitWolfScale_smul_one_le (S - M)) hδ0;
     simp only [Matrix.sub_apply] at htr; linarith
+
 theorem sampleLedoitWolfDelta_le_add_indicator {Ω : Type*} (X : Fin N → Ω → EuclideanSpace ℝ ι) {M :
     Matrix ι ι ℝ} (ha : 0 < ledoitWolfDispersionSq M) (ω : Ω)
       : sampleLedoitWolfDelta (fun k ↦ X k ω) ≤ 2
@@ -419,6 +473,7 @@ theorem sampleLedoitWolfDelta_le_add_indicator {Ω : Type*} (X : Fin N → Ω �
       ite_eq_right_iff.mpr fun h0 ↦ absurd h0 hd_pos.ne']; exact (div_le_div_of_nonneg_right
       (min_le_left _ _) hd_pos.le).trans ((div_le_div_of_nonneg_left
       (sampleLedoitWolfBetaBarSq_nonneg x) (half_pos ha) hE.le).trans_eq (by ring))
+
 private lemma sq_sampleLedoitWolfDelta_mul_alphaSq_le [Nonempty ι] (x : SVec ι N) (M : Matrix ι ι ℝ)
     : (sampleLedoitWolfDelta x) ^ 2 * ledoitWolfDispersionSq M ≤
       2 * sampleLedoitWolfBetaBarSq x + 12 *
@@ -450,6 +505,7 @@ private lemma sq_sampleLedoitWolfDelta_mul_alphaSq_le [Nonempty ι] (x : SVec ι
           _)
     have h1 := mul_le_mul_of_nonneg_right hδ ha_pos.le; rw [add_mul, div_mul_cancel₀ _ ha_pos.ne']
       at h1; linarith
+
 theorem sum_sq_ledoitWolfEstimator_sub_le_linear (x : Fin N → EuclideanSpace ℝ ι) (M : Matrix ι ι ℝ)
     : ∑ i : ι, ∑ j : ι, (ledoitWolfEstimator x i j - M i j) ^ 2 ≤ 26 * ∑ i : ι, ∑ j : ι,
     (empiricalCovMatrix x i j - M i j) ^ 2 + 4 * (Fintype.card ι : ℝ) * sampleLedoitWolfBetaBarSq x
@@ -475,6 +531,7 @@ private lemma integral_finsetSum_le_const {α : Type*} (s : Finset α) {f : α �
     a ∈ s, f a ω) ∂P ≤ (s.card : ℝ) * B := ⟨integrable_finsetSum s fun a ha ↦ (hf a ha).1,
     (integral_finsetSum s fun a ha ↦ (hf a ha).1).trans_le
     ((Finset.sum_le_sum fun a ha ↦ (hf a ha).2).trans_eq (by simp))⟩
+
 private lemma int_and_le_lin2 {f g₁ g₂ : Ω → ℝ} {a₁ a₂ B₁ B₂ : ℝ} (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hf
     : AEStronglyMeasurable f P) (hf0 : ∀ ω, 0 ≤ f ω) (hg₁ : Integrable g₁ P ∧ ∫ ω, g₁ ω ∂P ≤ B₁)
     (hg₂ : Integrable g₂ P ∧ ∫ ω, g₂ ω ∂P ≤ B₂) (hdom : ∀ ω, f ω ≤ a₁ * g₁ ω + a₂ * g₂ ω) :
@@ -485,10 +542,12 @@ private lemma int_and_le_lin2 {f g₁ g₂ : Ω → ℝ} {a₁ a₂ B₁ B₂ : 
     integral_mono hint hmaj hdom; rw [integral_add ht₁ ht₂, integral_const_mul, integral_const_mul]
     at hi; exact ⟨hint, hi.trans (add_le_add (mul_le_mul_of_nonneg_left hg₁.2 ha₁)
     (mul_le_mul_of_nonneg_left hg₂.2 ha₂))⟩
+
 private lemma integrable_pow_four_of_subG {Z : Ω → ℝ} {c : ℝ≥0} (hZ : HasSubgaussianMGF Z c P) :
     Integrable (fun ω ↦ (Z ω) ^ 4) P := by
   simpa only [Real.norm_eq_abs, Even.pow_abs (by decide : Even 4)] using (hZ.memLp
     4).integrable_norm_pow (by norm_num : (4 : ℕ) ≠ 0)
+
 private lemma integral_pow_four_le_of_hasSubgaussianMGF {Z : Ω → ℝ} {c :
     ℝ≥0} (hZ : HasSubgaussianMGF Z c P) : ∫ ω, (Z ω) ^ 4 ∂P ≤ 36 * (c : ℝ) ^ 2 := by
   rcases eq_zero_or_pos c with rfl | hc
@@ -523,6 +582,7 @@ private lemma integral_pow_four_le_of_hasSubgaussianMGF {Z : Ω → ℝ} {c :
       (integrable_pow_four_of_subG hZ).aestronglyMeasurable (fun _ ↦ by positivity)
       ⟨hZ.integrable_exp_mul t, hm1⟩ ⟨hZ.integrable_exp_mul (-t), hm2⟩
       (fun ω ↦ by linarith [hpt ω])).2; nlinarith [Real.exp_one_lt_d9, sq_nonneg (c : ℝ)]
+
 private lemma integral_mul_sq_le_of_hasSubgaussianMGF {U V : Ω → ℝ} {c :
     ℝ≥0} (hU : HasSubgaussianMGF U c P) (hV : HasSubgaussianMGF V c P) : Integrable (fun ω ↦ (U ω *
     V ω) ^ 2) P ∧ ∫ ω, (U ω * V ω) ^ 2 ∂P ≤ 36 * (c : ℝ) ^ 2 := by
@@ -532,6 +592,7 @@ private lemma integral_mul_sq_le_of_hasSubgaussianMGF {U V : Ω → ℝ} {c :
     hU⟩ ⟨integrable_pow_four_of_subG hV, integral_pow_four_le_of_hasSubgaussianMGF hV⟩
     (fun ω ↦ by nlinarith [sq_nonneg ((U ω) ^ 2 - (V ω) ^ 2)])
   exact ⟨hi, hle.trans_eq (by ring)⟩
+
 private lemma covMatrix_map_eq_integral_centered [IsProbabilityMeasure P] {X₀ : Ω → EuclideanSpace ℝ
     ι} {c : ℝ≥0} (h_subG : IsSubgaussianVec (fun ω ↦ X₀ ω - ∫ ω', X₀ ω' ∂P) c P) (i j : ι) :
     covMatrix (P.map X₀) i j = ∫ ω, ((X₀ ω - ∫ ω', X₀ ω' ∂P).ofLp i * (X₀ ω - ∫ ω', X₀ ω' ∂P).ofLp
@@ -547,6 +608,7 @@ private lemma covMatrix_map_eq_integral_centered [IsProbabilityMeasure P] {X₀ 
     j).measurable.aestronglyMeasurable hX_aemeas]
   simp only [Function.comp_def, covariance, (eval_integral_piLp (q := 2) hX_int i).symm,
     (eval_integral_piLp (q := 2) hX_int j).symm, PiLp.sub_apply]; rfl
+
 private lemma hasSubgaussianMGF_sampleMean_coord_div [NeZero N] {Y : Fin N → Ω → EuclideanSpace ℝ ι}
     (hY_indep : iIndepFun Y P) {c : ℝ≥0} (hY_subG : ∀ k : Fin N, IsSubgaussianVec (Y k) c P) (i : ι)
     : HasSubgaussianMGF (fun ω ↦ (sampleMeanVec (fun k ↦ Y k ω)).ofLp i) (c / (N : ℝ≥0)) P :=
@@ -560,6 +622,7 @@ private lemma hasSubgaussianMGF_sampleMean_coord_div [NeZero N] {Y : Fin N → �
     (((N : ℝ≥0) : ℝ) * (c : ℝ)) ≤ (c : ℝ) / ((N : ℝ≥0) : ℝ); have halg : ((N : ℝ)⁻¹) ^ 2 * ((N : ℝ)
     * (c : ℝ)) = ((N : ℝ)⁻¹ * (N : ℝ)) * ((c : ℝ) / (N : ℝ)) := (by rw [div_eq_mul_inv]; ring); rw
     [NNReal.coe_natCast, halg, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne N)), one_mul]
+
 private lemma centered_iid_subG [NeZero N] {X : Fin N → Ω → EuclideanSpace ℝ ι} (h_indep : iIndepFun
     X P) (h_ident : ∀ k : Fin N, IdentDistrib (X k) (X 0) P P) {c : ℝ≥0} (h_subG : IsSubgaussianVec
     (fun ω ↦ X 0 ω - ∫ ω', X 0 ω' ∂P) c P) :
@@ -640,6 +703,7 @@ private lemma empiricalCovMatrix_frobSq_integral_le_aux : Integrable (fun ω ↦
   obtain ⟨hint, hle⟩ := integral_finsetSum_le_const Finset.univ fun i _ ↦
     integral_finsetSum_le_const Finset.univ fun j _ ↦ hcov_entry i j; exact
     ⟨hint, hle.trans_eq (by simp only [Finset.card_univ]; ring)⟩
+
 omit [IsProbabilityMeasure P] in
 theorem sampleLedoitWolfBetaBarSq_integral_le : Integrable (fun ω ↦ sampleLedoitWolfBetaBarSq (fun k
     ↦ X k ω)) P ∧ ∫ ω, sampleLedoitWolfBetaBarSq (fun k ↦ X k ω) ∂P ≤ 576 * (c : ℝ) ^ 2 *
@@ -720,6 +784,7 @@ theorem sampleLedoitWolfDelta_sq_integral_le [Nonempty ι]
     2 * (p ^ 2 / (N : ℝ))) = (1152 + p⁻¹ * p * 1728) * (c : ℝ) ^ 2 * (p / ((N : ℝ) * aSq)) :=
     (by simp only [div_eq_mul_inv, mul_inv]; ring); refine hle.trans_eq ?_; rw [halg,
     inv_mul_cancel₀ hp]; ring
+
 /-- Non-asymptotic $O(1/N)$ squared Frobenius risk bound for `ledoitWolfEstimator`. -/
 theorem ledoitWolf_frobSq_integral_le : Integrable (fun ω ↦ ∑ i : ι, ∑ j : ι, (ledoitWolfEstimator
     (fun k ↦ X k ω) i j - covMatrix (P.map (X 0)) i j) ^ 2) P ∧ ∫ ω, ∑ i : ι, ∑ j : ι,
@@ -736,6 +801,7 @@ theorem ledoitWolf_frobSq_integral_le : Integrable (fun ω ↦ ∑ i : ι, ∑ j
     (sampleLedoitWolfBetaBarSq_integral_le h_indep h_ident h_subG) fun ω ↦
     sum_sq_ledoitWolfEstimator_sub_le_linear (fun k ↦ X k ω) _; exact
     ⟨hint_F, hle.trans_eq (by ring)⟩
+
 theorem ledoitWolf_normFrobSq_integral_le : ∫ ω, normFrobSq (ledoitWolfEstimator (fun k ↦ X k ω) -
     covMatrix (P.map (X 0))) ∂P ≤ 6048 * (c : ℝ) ^ 2 * ((Fintype.card ι : ℝ) / (N : ℝ)) := by
   rcases isEmpty_or_nonempty ι with _ | _
@@ -746,6 +812,7 @@ theorem ledoitWolf_normFrobSq_integral_le : ∫ ω, normFrobSq (ledoitWolfEstima
       Matrix.sub_apply, integral_const_mul]; refine (mul_le_mul_of_nonneg_left
       (ledoitWolf_frobSq_integral_le h_indep h_ident h_subG).2 (inv_nonneg.mpr (Nat.cast_nonneg
       _))).trans_eq ?_; rw [halg, inv_mul_cancel₀ hp, one_mul]
+
 private lemma memLp_two_norm_ledoitWolfEstimator_sub : MemLp (fun ω ↦ ‖ledoitWolfEstimator (fun k ↦
     X k ω) - covMatrix (P.map (X 0))‖) 2 P := by
   have hmeas_op : AEStronglyMeasurable (fun ω ↦ ‖ledoitWolfEstimator (fun k ↦ X k ω) - covMatrix
@@ -759,9 +826,11 @@ private lemma memLp_two_norm_ledoitWolfEstimator_sub : MemLp (fun ω ↦ ‖ledo
       rw [Real.norm_of_nonneg (sq_nonneg _)]; exact l2_opNorm_sq_le_sum_sq_aux _
   exact (memLp_two_iff_integrable_sq hmeas_op).2 (Integrable.mono' (ledoitWolf_frobSq_integral_le
     h_indep h_ident h_subG).1 (hmeas_op.pow 2) hdom)
+
 theorem integrable_norm_ledoitWolfEstimator_sub : Integrable (fun ω ↦ ‖ledoitWolfEstimator (fun k ↦
     X k ω) - covMatrix (P.map (X 0))‖) P := (memLp_two_norm_ledoitWolfEstimator_sub h_indep h_ident
     h_subG).integrable one_le_two
+
 /-- Non-asymptotic $O(1/\sqrt{N})$ expected operator-norm error bound for `ledoitWolfEstimator`. -/
 theorem ledoitWolf_l2_opNorm_integral_le : ∫ ω, ‖ledoitWolfEstimator (fun k ↦ X k ω) - covMatrix
     (P.map (X 0))‖ ∂P ≤ 78 * (c : ℝ) * (Fintype.card ι : ℝ) / Real.sqrt (N : ℝ) := by

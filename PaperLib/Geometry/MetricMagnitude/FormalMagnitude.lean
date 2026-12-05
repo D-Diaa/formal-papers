@@ -90,13 +90,17 @@ defined as `AddMonoidAlgebra.single r 1`. -/
 noncomputable def genPolyMonomial (r : NNReal) : GenPoly := AddMonoidAlgebra.single r 1
 
 lemma genPolyMonomial_def (r : NNReal) : genPolyMonomial r = AddMonoidAlgebra.single r 1 := rfl
+
 @[simp, grind =] lemma coeff_genPolyMonomial (r : NNReal) :
     (genPolyMonomial r).coeff = Finsupp.single r 1 := rfl
+
 @[simp, grind =] theorem genPolyMonomial_zero : genPolyMonomial 0 = 1 := rfl
+
 @[simp, grind =] theorem genPolyMonomial_add (r s : NNReal) :
     genPolyMonomial (r + s) = genPolyMonomial r * genPolyMonomial s := by
   rw [genPolyMonomial_def, genPolyMonomial_def, genPolyMonomial_def,
     AddMonoidAlgebra.single_mul_single, mul_one]
+
 @[simp] theorem genPolyMonomial_ne_zero (r : NNReal) : genPolyMonomial r ≠ 0 := by
   rw [genPolyMonomial_def, AddMonoidAlgebra.single_ne_zero]; exact one_ne_zero
 
@@ -119,11 +123,14 @@ noncomputable def genRatMonomial (r : NNReal) : GenRat :=
 
 lemma genRatMonomial_def (r : NNReal) :
     genRatMonomial r = algebraMap GenPoly GenRat (genPolyMonomial r) := rfl
+
 @[simp, grind =] theorem genRatMonomial_zero : genRatMonomial 0 = 1 := by
   rw [genRatMonomial_def, genPolyMonomial_zero, map_one]
+
 @[simp, grind =] theorem genRatMonomial_add (r s : NNReal) :
     genRatMonomial (r + s) = genRatMonomial r * genRatMonomial s := by
   rw [genRatMonomial_def, genPolyMonomial_add, map_mul, genRatMonomial_def, genRatMonomial_def]
+
 @[simp] theorem genRatMonomial_ne_zero (r : NNReal) : genRatMonomial r ≠ 0 := by
   rw [genRatMonomial_def, ne_eq, IsFractionRing.to_map_eq_zero_iff]
   exact genPolyMonomial_ne_zero r
@@ -157,10 +164,12 @@ lemma evalGenPoly_def (q : ℝ) (hq : 0 < q) :
           map_one' := by simp
           map_mul' := fun x y ↦ by rw [toAdd_mul, NNReal.coe_add, Real.rpow_add hq] }).toRingHom :=
   rfl
+
 @[simp, grind =] theorem evalGenPoly_single (q : ℝ) (hq : 0 < q) (r : NNReal) (c : ℤ) :
     evalGenPoly q hq (AddMonoidAlgebra.single r c) = (c : ℝ) * q ^ (r : ℝ) := by
   change AddMonoidAlgebra.lift ℤ ℝ NNReal _ (AddMonoidAlgebra.single r c) = _
   rw [AddMonoidAlgebra.lift_single]; simp [zsmul_eq_mul]
+
 @[simp, grind =] theorem evalGenPoly_monomial (q : ℝ) (hq : 0 < q) (r : NNReal) :
     evalGenPoly q hq (genPolyMonomial r) = q ^ (r : ℝ) := by
   rw [genPolyMonomial_def, evalGenPoly_single, Int.cast_one, one_mul]
@@ -201,11 +210,14 @@ def genPolyConstTerm : GenPoly →+* ℤ where
   map_add' _ _ := rfl
 
 lemma genPolyConstTerm_apply (f : GenPoly) : genPolyConstTerm f = f.coeff 0 := rfl
+
 @[simp, grind =] theorem genPolyConstTerm_single_zero (c : ℤ) :
     genPolyConstTerm (AddMonoidAlgebra.single 0 c) = c := by simp [genPolyConstTerm_apply]
+
 @[simp, grind =] theorem genPolyConstTerm_single_of_ne_zero {r : NNReal} (hr : r ≠ 0) (c : ℤ) :
     genPolyConstTerm (AddMonoidAlgebra.single r c) = 0 := by
   rw [genPolyConstTerm_apply, AddMonoidAlgebra.coeff_single, Finsupp.single_eq_of_ne hr.symm]
+
 @[simp, grind =] theorem genPolyConstTerm_monomial_of_ne_zero {r : NNReal} (hr : r ≠ 0) :
     genPolyConstTerm (genPolyMonomial r) = 0 := genPolyConstTerm_single_of_ne_zero hr 1
 
@@ -379,6 +391,7 @@ lemma GenRat.isDefinedAt_def (r : GenRat) (q : ℝ) (hq : 0 < q) :
       ∃ a b : GenPoly,
         r = algebraMap GenPoly GenRat a / algebraMap GenPoly GenRat b ∧ evalGenPoly q hq b ≠ 0 :=
   rfl
+
 @[grind =] lemma GenRat.isDefinedAt_iff {r : GenRat} {q : ℝ} {hq : 0 < q} :
     r.IsDefinedAt q hq ↔
       ∃ a b : GenPoly,
@@ -439,37 +452,50 @@ theorem evalGenRat_div {q : ℝ} (hq : 0 < q) {a b : GenPoly} (hb : evalGenPoly 
 
 @[simp] theorem GenRat.isDefinedAt_algebraMap (a : GenPoly) (q : ℝ) (hq : 0 < q) :
     (algebraMap GenPoly GenRat a).IsDefinedAt q hq := ⟨a, 1, by simp, by simp⟩
+
 @[simp, grind =] theorem evalGenRat_algebraMap (q : ℝ) (hq : 0 < q) (a : GenPoly) :
     evalGenRat q hq (algebraMap GenPoly GenRat a) = evalGenPoly q hq a := by
   simpa using evalGenRat_div hq (a := a) (show evalGenPoly q hq (1 : GenPoly) ≠ 0 by simp)
+
 @[simp] theorem GenRat.isDefinedAt_genRatMonomial (r : NNReal) (q : ℝ) (hq : 0 < q) :
     (genRatMonomial r).IsDefinedAt q hq := GenRat.isDefinedAt_algebraMap (genPolyMonomial r) q hq
+
 @[simp, grind =] theorem evalGenRat_genRatMonomial (q : ℝ) (hq : 0 < q) (r : NNReal) :
     evalGenRat q hq (genRatMonomial r) = q ^ (r : ℝ) := by
   rw [genRatMonomial_def, evalGenRat_algebraMap, evalGenPoly_monomial]
+
 @[simp] theorem GenRat.isDefinedAt_zero (q : ℝ) (hq : 0 < q) : (0 : GenRat).IsDefinedAt q hq := by
   simpa using GenRat.isDefinedAt_algebraMap 0 q hq
+
 @[simp, grind =] theorem evalGenRat_zero (q : ℝ) (hq : 0 < q) : evalGenRat q hq 0 = 0 := by
   simpa using evalGenRat_algebraMap q hq 0
+
 @[simp] theorem GenRat.isDefinedAt_one (q : ℝ) (hq : 0 < q) : (1 : GenRat).IsDefinedAt q hq := by
   simpa using GenRat.isDefinedAt_algebraMap 1 q hq
+
 @[simp, grind =] theorem evalGenRat_one (q : ℝ) (hq : 0 < q) : evalGenRat q hq 1 = 1 := by
   simpa using evalGenRat_algebraMap q hq 1
+
 @[simp] theorem GenRat.isDefinedAt_natCast (n : ℕ) (q : ℝ) (hq : 0 < q) :
     (n : GenRat).IsDefinedAt q hq := by
   simpa only [map_natCast] using GenRat.isDefinedAt_algebraMap (n : GenPoly) q hq
+
 @[simp, grind =] theorem evalGenRat_natCast (q : ℝ) (hq : 0 < q) (n : ℕ) :
     evalGenRat q hq (n : GenRat) = (n : ℝ) := by
   simpa only [map_natCast] using evalGenRat_algebraMap q hq (n : GenPoly)
+
 @[simp] theorem GenRat.isDefinedAt_intCast (n : ℤ) (q : ℝ) (hq : 0 < q) :
     (n : GenRat).IsDefinedAt q hq := by
   simpa only [map_intCast] using GenRat.isDefinedAt_algebraMap (n : GenPoly) q hq
+
 @[simp, grind =] theorem evalGenRat_intCast (q : ℝ) (hq : 0 < q) (n : ℤ) :
     evalGenRat q hq (n : GenRat) = (n : ℝ) := by
   simpa only [map_intCast] using evalGenRat_algebraMap q hq (n : GenPoly)
+
 @[simp] theorem GenRat.isDefinedAt_ratCast (z : ℚ) (q : ℝ) (hq : 0 < q) :
     (z : GenRat).IsDefinedAt q hq :=
   ⟨(z.num : GenPoly), (z.den : GenPoly), by simp [Rat.cast_def], by simp [z.den_nz]⟩
+
 @[simp, grind =] theorem evalGenRat_ratCast (q : ℝ) (hq : 0 < q) (z : ℚ) :
     evalGenRat q hq (z : GenRat) = (z : ℝ) := by
   have hden : evalGenPoly q hq (z.den : GenPoly) ≠ 0 := by simp [z.den_nz]

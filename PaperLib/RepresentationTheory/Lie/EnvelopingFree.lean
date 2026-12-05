@@ -714,15 +714,19 @@ structure AffineLineShiftModule : Type u where
 
 /-- Zero element of `AffineLineShiftModule K`. -/
 noncomputable instance instZeroAffineLineShiftModule : Zero (AffineLineShiftModule K) := ⟨⟨0⟩⟩
+
 /-- Addition on `AffineLineShiftModule K`. -/
 noncomputable instance instAddAffineLineShiftModule : Add (AffineLineShiftModule K) :=
   ⟨fun x y ↦ ⟨x.toPolynomial + y.toPolynomial⟩⟩
+
 /-- Negation on `AffineLineShiftModule K`. -/
 noncomputable instance instNegAffineLineShiftModule : Neg (AffineLineShiftModule K) :=
   ⟨fun x ↦ ⟨-x.toPolynomial⟩⟩
+
 /-- Subtraction on `AffineLineShiftModule K`. -/
 noncomputable instance instSubAffineLineShiftModule : Sub (AffineLineShiftModule K) :=
   ⟨fun x y ↦ ⟨x.toPolynomial - y.toPolynomial⟩⟩
+
 /-- Scalar multiplication on `AffineLineShiftModule K`. -/
 instance instSMulAffineLineShiftModule {R₀ : Type*} [SMul R₀ (Polynomial K)] :
     SMul R₀ (AffineLineShiftModule K) := ⟨fun r x ↦ ⟨r • x.toPolynomial⟩⟩

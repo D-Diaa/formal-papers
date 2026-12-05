@@ -457,26 +457,36 @@ instance instSMulReal : SMul ℝ (DiskDirichletSpace p) where
       fun _ hz ↦ by simp [f.apply_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskDirichletSpace p) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : DiskDirichletSpace p) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : DiskDirichletSpace p) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskDirichletSpace p) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskDirichletSpace p) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : DiskDirichletSpace p) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f z = _; rw [Complex.real_smul]
 
 @[simp, grind =] theorem derivBergman_zero :
     (0 : DiskDirichletSpace p).derivBergman = 0 := rfl
+
 @[simp, grind =] theorem derivBergman_add (f g : DiskDirichletSpace p) :
     (f + g).derivBergman = f.derivBergman + g.derivBergman := rfl
+
 @[simp, grind =] theorem derivBergman_neg (f : DiskDirichletSpace p) :
     (-f).derivBergman = -f.derivBergman := rfl
+
 @[simp, grind =] theorem derivBergman_sub (f g : DiskDirichletSpace p) :
     (f - g).derivBergman = f.derivBergman - g.derivBergman := rfl
+
 @[simp, grind =] theorem derivBergman_smul (c : ℂ) (f : DiskDirichletSpace p) :
     (c • f).derivBergman = c • f.derivBergman := rfl
+
 @[simp, grind =] theorem derivBergman_real_smul (c : ℝ) (f : DiskDirichletSpace p) :
     (c • f).derivBergman = c • f.derivBergman := rfl
 

@@ -47,10 +47,12 @@ variable {V : Type*} [Fintype V]
 def IsEdgeRegularWith (G : SimpleGraph V) [DecidableRel G.Adj] (v k l : ℕ) : Prop :=
   Fintype.card V = v ∧ 0 < v ∧ G.IsRegularOfDegree k ∧
     ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = l
+
 /-- Definitional unfolding of `SimpleGraph.IsEdgeRegularWith`. -/
 theorem isEdgeRegularWith_def (G : SimpleGraph V) [DecidableRel G.Adj] (v k l : ℕ) :
     G.IsEdgeRegularWith v k l = (Fintype.card V = v ∧ 0 < v ∧ G.IsRegularOfDegree k ∧
       ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = l) := rfl
+
 @[simp, grind =]
 theorem isEdgeRegularWith_iff {G : SimpleGraph V} [DecidableRel G.Adj] {v k l : ℕ} :
     G.IsEdgeRegularWith v k l ↔ Fintype.card V = v ∧ 0 < v ∧ G.IsRegularOfDegree k ∧
@@ -59,9 +61,11 @@ theorem isEdgeRegularWith_iff {G : SimpleGraph V} [DecidableRel G.Adj] {v k l : 
 /-- A finite simple graph `G` is edge-regular if it is edge-regular for some `(v, k, l)`. -/
 def IsEdgeRegular (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v k l, G.IsEdgeRegularWith v k l
+
 /-- Definitional unfolding of `SimpleGraph.IsEdgeRegular`. -/
 theorem isEdgeRegular_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsEdgeRegular = (∃ v k l, G.IsEdgeRegularWith v k l) := rfl
+
 @[simp, grind =]
 theorem isEdgeRegular_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsEdgeRegular ↔ ∃ v k l, G.IsEdgeRegularWith v k l := Iff.rfl
@@ -70,9 +74,11 @@ theorem isEdgeRegular_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
 parameters `(v, k, l, μ)`. -/
 def IsStronglyRegular (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v k l μ, G.IsSRGWith v k l μ
+
 /-- Definitional unfolding of `SimpleGraph.IsStronglyRegular`. -/
 theorem isStronglyRegular_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsStronglyRegular = (∃ v k l μ, G.IsSRGWith v k l μ) := rfl
+
 @[simp, grind =]
 theorem isStronglyRegular_iff {G : SimpleGraph V} [DecidableRel G.Adj] :
     G.IsStronglyRegular ↔ ∃ v k l μ, G.IsSRGWith v k l μ := Iff.rfl
@@ -85,27 +91,35 @@ variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {v k l
 
 /-- Vertex count of an edge-regular graph. -/
 theorem IsEdgeRegularWith.card_eq (h : G.IsEdgeRegularWith v k l) : Fintype.card V = v := h.1
+
 /-- Strict positivity of the vertex count of an edge-regular graph. -/
 theorem IsEdgeRegularWith.pos (h : G.IsEdgeRegularWith v k l) : 0 < v := h.2.1
+
 /-- An edge-regular graph has a nonempty vertex type. -/
 theorem IsEdgeRegularWith.nonempty (h : G.IsEdgeRegularWith v k l) : Nonempty V :=
   Fintype.card_pos_iff.mp (h.card_eq ▸ h.pos)
+
 /-- Regularity projection from `IsEdgeRegularWith`. -/
 theorem IsEdgeRegularWith.regular (h : G.IsEdgeRegularWith v k l) : G.IsRegularOfDegree k := h.2.2.1
+
 /-- Every vertex in a `(v, k, l)`-edge-regular graph has degree `k`. -/
 theorem IsEdgeRegularWith.degree_eq (h : G.IsEdgeRegularWith v k l) (x : V) : G.degree x = k :=
   h.regular x
+
 /-- Every vertex in a `(v, k, l)`-edge-regular graph has neighbor finset cardinality `k`. -/
 theorem IsEdgeRegularWith.card_neighborFinset_eq (h : G.IsEdgeRegularWith v k l) (x : V) :
     (G.neighborFinset x).card = k := by rw [card_neighborFinset_eq_degree, h.degree_eq x]
+
 /-- Every adjacent pair in a `(v, k, l)`-edge-regular graph has `l` common neighbors. -/
 theorem IsEdgeRegularWith.card_commonNeighbors_eq (h : G.IsEdgeRegularWith v k l) {x y : V}
     (hxy : G.Adj x y) : Fintype.card (G.commonNeighbors x y) = l := h.2.2.2 x y hxy
+
 /-- Neighbor-finset intersection version of `IsEdgeRegularWith.card_commonNeighbors_eq`. -/
 theorem IsEdgeRegularWith.card_neighborFinset_inter_eq [DecidableEq V]
     (h : G.IsEdgeRegularWith v k l) {x y : V} (hxy : G.Adj x y) :
     (G.neighborFinset x ∩ G.neighborFinset y).card = l := by
   rw [G.card_neighborFinset_inter_eq_card_commonNeighbors x y, h.card_commonNeighbors_eq hxy]
+
 /-- Forgetful bridge from `IsEdgeRegularWith` to `IsEdgeRegular`. -/
 theorem IsEdgeRegularWith.isEdgeRegular (h : G.IsEdgeRegularWith v k l) : G.IsEdgeRegular :=
   ⟨v, k, l, h⟩
@@ -113,19 +127,24 @@ theorem IsEdgeRegularWith.isEdgeRegular (h : G.IsEdgeRegularWith v k l) : G.IsEd
 /-- Forgetful bridge from `IsSRGWith` to `IsStronglyRegular`. -/
 theorem IsSRGWith.isStronglyRegular (h : G.IsSRGWith v k l μ) : G.IsStronglyRegular :=
   ⟨v, k, l, μ, h⟩
+
 /-- Upward bridge from `IsSRGWith` with `0 < v` to `IsEdgeRegularWith`. -/
 theorem IsSRGWith.isEdgeRegularWith (h : G.IsSRGWith v k l μ) (hv : 0 < v) :
     G.IsEdgeRegularWith v k l := ⟨h.card, hv, h.regular, h.of_adj⟩
+
 /-- Upward bridge from `IsSRGWith` on a nonempty vertex type to `IsEdgeRegularWith`. -/
 theorem IsSRGWith.isEdgeRegularWith_of_nonempty [Nonempty V] (h : G.IsSRGWith v k l μ) :
     G.IsEdgeRegularWith v k l := h.isEdgeRegularWith (h.card ▸ Fintype.card_pos)
+
 /-- Upward bridge from `IsSRGWith` on a nonempty vertex type to `IsEdgeRegular`. -/
 theorem IsSRGWith.isEdgeRegular [Nonempty V] (h : G.IsSRGWith v k l μ) : G.IsEdgeRegular :=
   h.isEdgeRegularWith_of_nonempty.isEdgeRegular
+
 /-- Every nonempty strongly regular graph satisfies `IsEdgeRegularWith` for some parameters. -/
 theorem IsStronglyRegular.exists_isEdgeRegularWith [Nonempty V] (h : G.IsStronglyRegular) :
     ∃ v k l, G.IsEdgeRegularWith v k l :=
   let ⟨v, k, l, _, h'⟩ := h; ⟨v, k, l, h'.isEdgeRegularWith_of_nonempty⟩
+
 /-- Every nonempty strongly regular graph is edge-regular. -/
 theorem IsStronglyRegular.isEdgeRegular [Nonempty V] (h : G.IsStronglyRegular) :
     G.IsEdgeRegular := h.exists_isEdgeRegularWith
@@ -198,13 +217,16 @@ variable {V W : Type*} [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGr
 theorem Iso.isEdgeRegularWith_iff (φ : G ≃g H) {v k l : ℕ} :
     G.IsEdgeRegularWith v k l ↔ H.IsEdgeRegularWith v k l :=
   ⟨iso_isEdgeRegularWith_mp φ, iso_isEdgeRegularWith_mp φ.symm⟩
+
 /-- Graph isomorphisms preserve and reflect `IsEdgeRegular`. -/
 theorem Iso.isEdgeRegular_iff (φ : G ≃g H) : G.IsEdgeRegular ↔ H.IsEdgeRegular :=
   exists₃_congr fun _ _ _ ↦ φ.isEdgeRegularWith_iff
+
 /-- Graph isomorphisms preserve and reflect `IsSRGWith`. -/
 theorem Iso.isSRGWith_iff (φ : G ≃g H) {v k l μ : ℕ} :
     G.IsSRGWith v k l μ ↔ H.IsSRGWith v k l μ :=
   ⟨iso_isSRGWith_mp φ, iso_isSRGWith_mp φ.symm⟩
+
 /-- Graph isomorphisms preserve and reflect `IsStronglyRegular`. -/
 theorem Iso.isStronglyRegular_iff (φ : G ≃g H) : G.IsStronglyRegular ↔ H.IsStronglyRegular :=
   exists₄_congr fun _ _ _ _ ↦ φ.isSRGWith_iff
@@ -221,6 +243,7 @@ variable {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
 def IsERegularClique (C : Finset V) (e : ℕ) : Prop :=
   G.IsClique (C : Set V) ∧ C.Nonempty ∧ 0 < e ∧
     ∀ x ∉ C, (G.neighborFinset x ∩ C).card = e
+
 /-- Definitional unfolding of `SimpleGraph.IsERegularClique`. -/
 theorem isERegularClique_def (C : Finset V) (e : ℕ) :
     G.IsERegularClique C e = (G.IsClique (C : Set V) ∧ C.Nonempty ∧ 0 < e ∧
@@ -228,12 +251,14 @@ theorem isERegularClique_def (C : Finset V) (e : ℕ) :
 
 /-- `C` is a regular clique of order `c` and nexus `e` in `G`. -/
 def IsRegularCliqueWith (C : Finset V) (c e : ℕ) : Prop := G.IsERegularClique C e ∧ C.card = c
+
 /-- Definitional unfolding of `SimpleGraph.IsRegularCliqueWith`. -/
 theorem isRegularCliqueWith_def (C : Finset V) (c e : ℕ) :
     G.IsRegularCliqueWith C c e = (G.IsERegularClique C e ∧ C.card = c) := rfl
 
 /-- `C` is a regular clique in `G` for some positive nexus `e`. -/
 def IsRegularClique (C : Finset V) : Prop := ∃ e, G.IsERegularClique C e
+
 /-- Definitional unfolding of `SimpleGraph.IsRegularClique`. -/
 theorem isRegularClique_def (C : Finset V) :
     G.IsRegularClique C = (∃ e, G.IsERegularClique C e) := rfl
@@ -249,9 +274,11 @@ variable {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] [DecidableEq V] {C : 
 theorem isERegularClique_iff :
     G.IsERegularClique C e ↔ G.IsClique (C : Set V) ∧ C.Nonempty ∧ 0 < e ∧
       ∀ x ∉ C, (G.neighborFinset x ∩ C).card = e := Iff.rfl
+
 @[simp, grind =]
 theorem isRegularCliqueWith_iff :
     G.IsRegularCliqueWith C c e ↔ G.IsERegularClique C e ∧ C.card = c := Iff.rfl
+
 /-- Characterization of `SimpleGraph.IsRegularCliqueWith` via `SimpleGraph.IsNClique`. -/
 theorem isRegularCliqueWith_iff_isNClique :
     G.IsRegularCliqueWith C c e ↔
@@ -260,6 +287,7 @@ theorem isRegularCliqueWith_iff_isNClique :
       ⟨⟨hc, hcard⟩, hcard ▸ hne.card_pos, he, hreg⟩,
     fun ⟨⟨hc, hcard⟩, hcpos, he, hreg⟩ ↦
       ⟨⟨hc, Finset.card_pos.mp (hcard ▸ hcpos), he, hreg⟩, hcard⟩⟩
+
 @[simp, grind =]
 theorem isRegularClique_iff : G.IsRegularClique C ↔ ∃ e, G.IsERegularClique C e := Iff.rfl
 
@@ -270,10 +298,12 @@ partitioning the vertex set `V`. -/
 def IsCliqueSpread {V : Type*} (G : SimpleGraph V) (S : Finset (Finset V)) : Prop :=
   (∀ C ∈ S, G.IsClique (C : Set V) ∧ C.Nonempty) ∧
     (S : Set (Finset V)).PairwiseDisjoint id ∧ ∀ x : V, ∃ C ∈ S, x ∈ C
+
 /-- Definitional unfolding of `SimpleGraph.IsCliqueSpread`. -/
 theorem isCliqueSpread_def {V : Type*} (G : SimpleGraph V) (S : Finset (Finset V)) :
     G.IsCliqueSpread S = ((∀ C ∈ S, G.IsClique (C : Set V) ∧ C.Nonempty) ∧
       (S : Set (Finset V)).PairwiseDisjoint id ∧ ∀ x : V, ∃ C ∈ S, x ∈ C) := rfl
+
 @[simp, grind =]
 theorem isCliqueSpread_iff {V : Type*} {G : SimpleGraph V} {S : Finset (Finset V)} :
     G.IsCliqueSpread S ↔ (∀ C ∈ S, G.IsClique (C : Set V) ∧ C.Nonempty) ∧
@@ -283,11 +313,13 @@ theorem isCliqueSpread_iff {V : Type*} {G : SimpleGraph V} {S : Finset (Finset V
 def IsRegularCliqueSpreadWith {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     (S : Finset (Finset V)) (c e : ℕ) : Prop :=
   G.IsCliqueSpread S ∧ ∀ C ∈ S, G.IsRegularCliqueWith C c e
+
 /-- Definitional unfolding of `SimpleGraph.IsRegularCliqueSpreadWith`. -/
 theorem isRegularCliqueSpreadWith_def {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (S : Finset (Finset V)) (c e : ℕ) :
     G.IsRegularCliqueSpreadWith S c e =
       (G.IsCliqueSpread S ∧ ∀ C ∈ S, G.IsRegularCliqueWith C c e) := rfl
+
 @[simp, grind =]
 theorem isRegularCliqueSpreadWith_iff {V : Type*} {G : SimpleGraph V} [G.LocallyFinite]
     [DecidableEq V] {S : Finset (Finset V)} {c e : ℕ} :
@@ -301,21 +333,28 @@ variable {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] [DecidableEq V] {C : 
 
 /-- Clique projection from `IsERegularClique`. -/
 theorem IsERegularClique.isClique (h : G.IsERegularClique C e) : G.IsClique (C : Set V) := h.1
+
 /-- Nonemptiness projection from `IsERegularClique`. -/
 theorem IsERegularClique.nonempty (h : G.IsERegularClique C e) : C.Nonempty := h.2.1
+
 /-- Strict positivity of `C.card` from `IsERegularClique`. -/
 theorem IsERegularClique.card_pos (h : G.IsERegularClique C e) : 0 < C.card := h.nonempty.card_pos
+
 /-- Strict positivity of the nexus from `IsERegularClique`. -/
 theorem IsERegularClique.pos (h : G.IsERegularClique C e) : 0 < e := h.2.2.1
+
 /-- Nexus degree outside `C` from `IsERegularClique`. -/
 theorem IsERegularClique.card_neighborFinset_inter_eq (h : G.IsERegularClique C e)
     {x : V} (hx : x ∉ C) : (G.neighborFinset x ∩ C).card = e := h.2.2.2 x hx
+
 /-- Forgetful bridge from `IsERegularClique` to `IsRegularClique`. -/
 theorem IsERegularClique.isRegularClique (h : G.IsERegularClique C e) : G.IsRegularClique C :=
   ⟨e, h⟩
+
 /-- Promotion from `IsERegularClique` to `IsRegularCliqueWith` using `C.card`. -/
 theorem IsERegularClique.isRegularCliqueWith (h : G.IsERegularClique C e) :
     G.IsRegularCliqueWith C C.card e := ⟨h, rfl⟩
+
 /-- Any vertex outside an `e`-regular clique `C` yields `e ≤ C.card`. -/
 theorem IsERegularClique.le_card (h : G.IsERegularClique C e) {x : V}
     (hx : x ∉ C) : e ≤ C.card :=
@@ -324,28 +363,37 @@ theorem IsERegularClique.le_card (h : G.IsERegularClique C e) {x : V}
 /-- Underlying `IsERegularClique` from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.isERegularClique (h : G.IsRegularCliqueWith C c e) :
     G.IsERegularClique C e := h.1
+
 /-- Cardinality projection from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.card_eq (h : G.IsRegularCliqueWith C c e) : C.card = c := h.2
+
 /-- Clique projection from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.isClique (h : G.IsRegularCliqueWith C c e) : G.IsClique (C : Set V) :=
   h.1.isClique
+
 /-- `IsNClique` projection from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.isNClique (h : G.IsRegularCliqueWith C c e) : G.IsNClique c C :=
   ⟨h.isClique, h.card_eq⟩
+
 /-- Nonemptiness projection from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.nonempty (h : G.IsRegularCliqueWith C c e) : C.Nonempty := h.1.nonempty
+
 /-- Strict positivity of the clique order `c` from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.card_pos (h : G.IsRegularCliqueWith C c e) : 0 < c :=
   h.card_eq ▸ h.1.card_pos
+
 /-- Strict positivity of the nexus `e` from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.pos (h : G.IsRegularCliqueWith C c e) : 0 < e := h.1.pos
+
 /-- Nexus degree outside `C` from `IsRegularCliqueWith`. -/
 theorem IsRegularCliqueWith.card_neighborFinset_inter_eq (h : G.IsRegularCliqueWith C c e)
     {x : V} (hx : x ∉ C) : (G.neighborFinset x ∩ C).card = e :=
   h.1.card_neighborFinset_inter_eq hx
+
 /-- Forgetful bridge from `IsRegularCliqueWith` to `IsRegularClique`. -/
 theorem IsRegularCliqueWith.isRegularClique (h : G.IsRegularCliqueWith C c e) :
     G.IsRegularClique C := h.1.isRegularClique
+
 /-- Any vertex outside a `(c, e)`-regular clique yields `e ≤ c`. -/
 theorem IsRegularCliqueWith.le_card (h : G.IsRegularCliqueWith C c e) {x : V} (hx : x ∉ C) :
     e ≤ c := h.card_eq ▸ h.1.le_card hx
@@ -353,9 +401,11 @@ theorem IsRegularCliqueWith.le_card (h : G.IsRegularCliqueWith C c e) {x : V} (h
 /-- Parameter extraction from `IsRegularClique`. -/
 theorem IsRegularClique.exists_isRegularCliqueWith (h : G.IsRegularClique C) :
     ∃ c e, G.IsRegularCliqueWith C c e := let ⟨e, he⟩ := h; ⟨C.card, e, he, rfl⟩
+
 /-- Clique projection from `IsRegularClique`. -/
 theorem IsRegularClique.isClique (h : G.IsRegularClique C) : G.IsClique (C : Set V) :=
   let ⟨_, he⟩ := h; he.isClique
+
 /-- Nonemptiness projection from `IsRegularClique`. -/
 theorem IsRegularClique.nonempty (h : G.IsRegularClique C) : C.Nonempty :=
   let ⟨_, he⟩ := h; he.nonempty
@@ -369,23 +419,29 @@ variable {V : Type*} {G : SimpleGraph V} {S : Finset (Finset V)}
 /-- Every member of a clique spread is a clique in `G`. -/
 theorem IsCliqueSpread.isClique (h : G.IsCliqueSpread S) {C : Finset V} (hC : C ∈ S) :
     G.IsClique (C : Set V) := (h.1 C hC).1
+
 /-- Every member of a clique spread is nonempty. -/
 theorem IsCliqueSpread.nonempty (h : G.IsCliqueSpread S) {C : Finset V}
     (hC : C ∈ S) : C.Nonempty := (h.1 C hC).2
+
 /-- Distinct cliques in a clique spread are pairwise disjoint. -/
 theorem IsCliqueSpread.pairwiseDisjoint (h : G.IsCliqueSpread S) :
     (S : Set (Finset V)).PairwiseDisjoint id := h.2.1
+
 /-- Every vertex belongs to some clique in a clique spread. -/
 theorem IsCliqueSpread.exists_mem (h : G.IsCliqueSpread S) (x : V) : ∃ C ∈ S, x ∈ C := h.2.2 x
+
 /-- Every vertex belongs to a unique clique in a clique spread. -/
 theorem IsCliqueSpread.existsUnique_mem (h : G.IsCliqueSpread S) (x : V) :
     ∃! C, C ∈ S ∧ x ∈ C := by
   obtain ⟨C, hCS, hxC⟩ := h.exists_mem x
   refine ⟨C, ⟨hCS, hxC⟩, fun D ⟨hDS, hxD⟩ ↦ ?_⟩
   by_contra hDC; exact Finset.disjoint_left.mp (h.pairwiseDisjoint hDS hCS hDC) hxD hxC
+
 /-- The union of a clique spread equals `Finset.univ` on a finite vertex type. -/
 theorem IsCliqueSpread.biUnion_eq_univ [Fintype V] [DecidableEq V] (h : G.IsCliqueSpread S) :
     S.biUnion id = Finset.univ := Finset.ext fun x ↦ by simpa using h.exists_mem x
+
 /-- The sum of clique sizes across a clique spread equals `Fintype.card V`. -/
 theorem IsCliqueSpread.sum_card_eq_card [Fintype V] (h : G.IsCliqueSpread S) :
     ∑ C ∈ S, C.card = Fintype.card V := by
@@ -399,23 +455,28 @@ variable [G.LocallyFinite] [DecidableEq V] {c e : ℕ}
 /-- Underlying `IsCliqueSpread` from `IsRegularCliqueSpreadWith`. -/
 theorem IsRegularCliqueSpreadWith.isCliqueSpread (h : G.IsRegularCliqueSpreadWith S c e) :
     G.IsCliqueSpread S := h.1
+
 /-- Every member of a `(c, e)`-regular clique spread satisfies `IsRegularCliqueWith C c e`. -/
 theorem IsRegularCliqueSpreadWith.isRegularCliqueWith
     (h : G.IsRegularCliqueSpreadWith S c e) {C : Finset V} (hC : C ∈ S) :
     G.IsRegularCliqueWith C c e := h.2 C hC
+
 /-- Every member of a `(c, e)`-regular clique spread satisfies `IsERegularClique C e`. -/
 theorem IsRegularCliqueSpreadWith.isERegularClique
     (h : G.IsRegularCliqueSpreadWith S c e) {C : Finset V} (hC : C ∈ S) :
     G.IsERegularClique C e := (h.isRegularCliqueWith hC).isERegularClique
+
 /-- Every member of a `(c, e)`-regular clique spread satisfies `IsRegularClique C`. -/
 theorem IsRegularCliqueSpreadWith.isRegularClique
     (h : G.IsRegularCliqueSpreadWith S c e) {C : Finset V} (hC : C ∈ S) :
     G.IsRegularClique C := (h.isRegularCliqueWith hC).isRegularClique
+
 /-- On a nonempty vertex type, a regular clique spread yields a regular clique. -/
 theorem IsRegularCliqueSpreadWith.exists_isRegularCliqueWith [Nonempty V]
     (h : G.IsRegularCliqueSpreadWith S c e) : ∃ C, G.IsRegularCliqueWith C c e :=
   let ⟨x⟩ := ‹Nonempty V›; let ⟨C, hCS, _⟩ := h.isCliqueSpread.exists_mem x
   ⟨C, h.isRegularCliqueWith hCS⟩
+
 /-- Counting vertices via a `(c, e)`-regular clique spread gives `S.card * c = Fintype.card V`. -/
 theorem IsRegularCliqueSpreadWith.card_mul_eq [Fintype V]
     (h : G.IsRegularCliqueSpreadWith S c e) : S.card * c = Fintype.card V := by

@@ -63,17 +63,23 @@ private def delEdge (H : SimpleGraph V) (u v : V) : SimpleGraph V where
 
 private theorem addEdge_comm (H : SimpleGraph V) (u v : V) : addEdge H u v = addEdge H v u := by
   ext x y; simp only [addEdge]; grind
+
 private theorem delEdge_comm (H : SimpleGraph V) (u v : V) : delEdge H u v = delEdge H v u := by
   ext x y; simp only [delEdge]; tauto
+
 private theorem delEdge_le (H : SimpleGraph V) (u v : V) : delEdge H u v ≤ H := fun _ _ h ↦ h.1
+
 private theorem addEdge_le {G H : SimpleGraph V} {u v : V} (hH : H ≤ G) (huv : G.Adj u v) :
     addEdge H u v ≤ G := fun _ _ hxy ↦ by
   rcases hxy with hxy | ⟨_, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩; exacts [hH hxy, huv, huv.symm]
 
 private noncomputable def ndeg (H : SimpleGraph V) (v : V) : ℕ := (H.neighborSet v).ncard
+
 private def IsStarPacking (G H : SimpleGraph V) : Prop :=
   H ≤ G ∧ (∀ v, ndeg H v ≤ 2) ∧ (∀ v w, H.Adj v w → ndeg H v = 2 → ndeg H w = 1)
+
 private def covered (H : SimpleGraph V) : Set V := {v | 0 < ndeg H v}
+
 private def uncovered (H : SimpleGraph V) : Set V := {v | ndeg H v = 0}
 
 private theorem ndeg_eq_of_adj_iff {H₁ H₂ : SimpleGraph V} {u : V}
@@ -138,9 +144,12 @@ private def AltList.empty (G H : SimpleGraph V) : AltList G H :=
     fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
 
 private def AltList.S {G H : SimpleGraph V} (L : AltList G H) : Set V := {v | v ∈ L.cs}
+
 private def AltList.I_lt {G H : SimpleGraph V} (L : AltList G H) (k : ℕ) : Set V :=
   uncovered H ∪ ⋃ (i : Fin L.cs.length) (_ : i.val < k), ({L.a i, L.b i} : Set V)
+
 private def AltList.I {G H : SimpleGraph V} (L : AltList G H) : Set V := L.I_lt L.cs.length
+
 private def AltList.B_lt {G H : SimpleGraph V} (L : AltList G H) (k : ℕ) : Set V :=
   uncovered H ∪ ⋃ (i : Fin L.cs.length) (_ : i.val < k), ({L.cs[i], L.a i, L.b i} : Set V)
 

@@ -382,17 +382,27 @@ theorem toCLM_inj {x y : P.Carrier} : x.toCLM = y.toCLM ↔ x = y :=
   toCLM_injective.eq_iff
 
 instance : Zero P.Carrier := ⟨⟨0, P.zero_mem⟩⟩
+
 instance : Add P.Carrier := ⟨fun x y ↦ ⟨x.toCLM + y.toCLM, P.add_mem x.mem y.mem⟩⟩
+
 instance : Neg P.Carrier := ⟨fun x ↦ ⟨-x.toCLM, P.neg_mem x.mem⟩⟩
+
 instance : Sub P.Carrier := ⟨fun x y ↦ ⟨x.toCLM - y.toCLM, P.sub_mem x.mem y.mem⟩⟩
+
 instance : Mul P.Carrier := ⟨fun x y ↦ ⟨x.toCLM.comp y.toCLM, P.comp_left_mem x.toCLM y.mem⟩⟩
+
 instance : SMul 𝕜 P.Carrier := ⟨fun c x ↦ ⟨c • x.toCLM, P.smul_mem c x.mem⟩⟩
 
 @[simp] theorem toCLM_zero : (0 : P.Carrier).toCLM = 0 := by rfl
+
 @[simp] theorem toCLM_add (x y : P.Carrier) : (x + y).toCLM = x.toCLM + y.toCLM := by rfl
+
 @[simp] theorem toCLM_neg (x : P.Carrier) : (-x).toCLM = -x.toCLM := by rfl
+
 @[simp] theorem toCLM_sub (x y : P.Carrier) : (x - y).toCLM = x.toCLM - y.toCLM := by rfl
+
 @[simp] theorem toCLM_mul (x y : P.Carrier) : (x * y).toCLM = x.toCLM.comp y.toCLM := by rfl
+
 @[simp] theorem toCLM_smul (c : 𝕜) (x : P.Carrier) : (c • x).toCLM = c • x.toCLM := by rfl
 
 @[simp]
@@ -594,9 +604,12 @@ private lemma PreCarrier.ext {x y : PreCarrier P} (h : x.toCLM = y.toCLM) : x = 
   cases x; cases y; cases h; rfl
 
 private instance instZeroPreCarrier : Zero (PreCarrier P) := ⟨⟨0, P.zero_mem⟩⟩
+
 private instance instAddPreCarrier : Add (PreCarrier P) :=
   ⟨fun x y ↦ ⟨x.toCLM + y.toCLM, P.add_mem x.mem y.mem⟩⟩
+
 private instance instNegPreCarrier : Neg (PreCarrier P) := ⟨fun x ↦ ⟨-x.toCLM, P.neg_mem x.mem⟩⟩
+
 private instance instSubPreCarrier : Sub (PreCarrier P) :=
   ⟨fun x y ↦ ⟨x.toCLM - y.toCLM, P.sub_mem x.mem y.mem⟩⟩
 
@@ -981,7 +994,9 @@ instance : Group P.FredholmGroup where
   inv_mul_cancel _ := FredholmGroup.ext (inv_mul_cancel _)
 
 @[simp] theorem toUnit_one : (1 : P.FredholmGroup).toUnit = 1 := by rfl
+
 @[simp] theorem toUnit_mul (S T : P.FredholmGroup) : (S * T).toUnit = S.toUnit * T.toUnit := by rfl
+
 @[simp] theorem toUnit_inv (T : P.FredholmGroup) : (T⁻¹).toUnit = T.toUnit⁻¹ := by rfl
 
 @[simp]

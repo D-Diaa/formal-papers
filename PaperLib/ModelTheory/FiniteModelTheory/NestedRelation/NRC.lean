@@ -131,27 +131,37 @@ def size {α : NRType → Type v} : ∀ {Γ : List NRType} {t : NRType}, NRCBoun
 
 @[simp] lemma size_var {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (x : α t ⊕ BVar Γ t) : (NRCBoundedExpr.var x).size = 1 := by rfl
+
 @[simp] lemma size_unit {α : NRType → Type v} {Γ : List NRType} :
     (NRCBoundedExpr.unit (α := α) (Γ := Γ)).size = 1 := by rfl
+
 @[simp] lemma size_pair {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e₁ : NRCBoundedExpr α Γ t₁) (e₂ : NRCBoundedExpr α Γ t₂) :
     (NRCBoundedExpr.pair e₁ e₂).size = 1 + e₁.size + e₂.size := by rfl
+
 @[simp] lemma size_fst {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.fst.size = 1 + e.size := by rfl
+
 @[simp] lemma size_snd {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.snd.size = 1 + e.size := by rfl
+
 @[simp] lemma size_singleton {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ t) : e.singleton.size = 1 + e.size := by rfl
+
 @[simp] lemma size_get {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ (.set t)) : e.get.size = 1 + e.size := by rfl
+
 @[simp] lemma size_bigUnion {α : NRType → Type v} {Γ : List NRType} {s t : NRType}
     (body : NRCBoundedExpr α (s :: Γ) (.set t)) (dom : NRCBoundedExpr α Γ (.set s)) :
     (NRCBoundedExpr.bigUnion body dom).size = 1 + body.size + dom.size := by rfl
+
 @[simp] lemma size_empty {α : NRType → Type v} {Γ : List NRType} (t : NRType) :
     (NRCBoundedExpr.empty (α := α) (Γ := Γ) t).size = 1 := by rfl
+
 @[simp] lemma size_union {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.union e₁ e₂).size = 1 + e₁.size + e₂.size := by rfl
+
 @[simp] lemma size_diff {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.diff e₁ e₂).size = 1 + e₁.size + e₂.size := by rfl
@@ -178,27 +188,37 @@ def IsGetFree {α : NRType → Type v} :
 
 @[simp] lemma isGetFree_var {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (x : α t ⊕ BVar Γ t) : (NRCBoundedExpr.var x).IsGetFree := trivial
+
 @[simp] lemma isGetFree_unit {α : NRType → Type v} {Γ : List NRType} :
     (NRCBoundedExpr.unit (α := α) (Γ := Γ)).IsGetFree := trivial
+
 @[simp] lemma isGetFree_pair {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e₁ : NRCBoundedExpr α Γ t₁) (e₂ : NRCBoundedExpr α Γ t₂) :
     (NRCBoundedExpr.pair e₁ e₂).IsGetFree ↔ e₁.IsGetFree ∧ e₂.IsGetFree := Iff.rfl
+
 @[simp] lemma isGetFree_fst {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.fst.IsGetFree ↔ e.IsGetFree := Iff.rfl
+
 @[simp] lemma isGetFree_snd {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.snd.IsGetFree ↔ e.IsGetFree := Iff.rfl
+
 @[simp] lemma isGetFree_singleton {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ t) : e.singleton.IsGetFree ↔ e.IsGetFree := Iff.rfl
+
 @[simp] lemma not_isGetFree_get {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ (.set t)) : ¬ e.get.IsGetFree := not_false
+
 @[simp] lemma isGetFree_bigUnion {α : NRType → Type v} {Γ : List NRType} {s t : NRType}
     (body : NRCBoundedExpr α (s :: Γ) (.set t)) (dom : NRCBoundedExpr α Γ (.set s)) :
     (NRCBoundedExpr.bigUnion body dom).IsGetFree ↔ body.IsGetFree ∧ dom.IsGetFree := Iff.rfl
+
 @[simp] lemma isGetFree_empty {α : NRType → Type v} {Γ : List NRType} (t : NRType) :
     (NRCBoundedExpr.empty (α := α) (Γ := Γ) t).IsGetFree := trivial
+
 @[simp] lemma isGetFree_union {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.union e₁ e₂).IsGetFree ↔ e₁.IsGetFree ∧ e₂.IsGetFree := Iff.rfl
+
 @[simp] lemma isGetFree_diff {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.diff e₁ e₂).IsGetFree ↔ e₁.IsGetFree ∧ e₂.IsGetFree := Iff.rfl
@@ -220,27 +240,37 @@ def IsUrGetOnly {α : NRType → Type v} :
 
 @[simp] lemma isUrGetOnly_var {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (x : α t ⊕ BVar Γ t) : (NRCBoundedExpr.var x).IsUrGetOnly := trivial
+
 @[simp] lemma isUrGetOnly_unit {α : NRType → Type v} {Γ : List NRType} :
     (NRCBoundedExpr.unit (α := α) (Γ := Γ)).IsUrGetOnly := trivial
+
 @[simp] lemma isUrGetOnly_pair {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e₁ : NRCBoundedExpr α Γ t₁) (e₂ : NRCBoundedExpr α Γ t₂) :
     (NRCBoundedExpr.pair e₁ e₂).IsUrGetOnly ↔ e₁.IsUrGetOnly ∧ e₂.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_fst {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.fst.IsUrGetOnly ↔ e.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_snd {α : NRType → Type v} {Γ : List NRType} {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) : e.snd.IsUrGetOnly ↔ e.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_singleton {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ t) : e.singleton.IsUrGetOnly ↔ e.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_get {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e : NRCBoundedExpr α Γ (.set t)) : e.get.IsUrGetOnly ↔ t = .ur ∧ e.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_bigUnion {α : NRType → Type v} {Γ : List NRType} {s t : NRType}
     (body : NRCBoundedExpr α (s :: Γ) (.set t)) (dom : NRCBoundedExpr α Γ (.set s)) :
     (NRCBoundedExpr.bigUnion body dom).IsUrGetOnly ↔ body.IsUrGetOnly ∧ dom.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_empty {α : NRType → Type v} {Γ : List NRType} (t : NRType) :
     (NRCBoundedExpr.empty (α := α) (Γ := Γ) t).IsUrGetOnly := trivial
+
 @[simp] lemma isUrGetOnly_union {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.union e₁ e₂).IsUrGetOnly ↔ e₁.IsUrGetOnly ∧ e₂.IsUrGetOnly := Iff.rfl
+
 @[simp] lemma isUrGetOnly_diff {α : NRType → Type v} {Γ : List NRType} {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.diff e₁ e₂).IsUrGetOnly ↔ e₁.IsUrGetOnly ∧ e₂.IsUrGetOnly := Iff.rfl
@@ -279,39 +309,49 @@ def mapVars {α : NRType → Type v} {β : NRType → Type w} :
 @[simp] lemma mapVars_var {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t : NRType} (x : α t ⊕ BVar Γ t) :
     (NRCBoundedExpr.var x).mapVars g = .var (g x) := by rfl
+
 @[simp] lemma mapVars_unit {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) :
     (NRCBoundedExpr.unit (α := α) (Γ := Γ)).mapVars g = .unit := by rfl
+
 @[simp] lemma mapVars_pair {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t₁ t₂ : NRType}
     (e₁ : NRCBoundedExpr α Γ t₁) (e₂ : NRCBoundedExpr α Γ t₂) :
     (NRCBoundedExpr.pair e₁ e₂).mapVars g = .pair (e₁.mapVars g) (e₂.mapVars g) := by rfl
+
 @[simp] lemma mapVars_fst {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) :
     e.fst.mapVars g = (e.mapVars g).fst := by rfl
+
 @[simp] lemma mapVars_snd {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t₁ t₂ : NRType}
     (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) :
     e.snd.mapVars g = (e.mapVars g).snd := by rfl
+
 @[simp] lemma mapVars_singleton {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t : NRType} (e : NRCBoundedExpr α Γ t) :
     e.singleton.mapVars g = (e.mapVars g).singleton := by rfl
+
 @[simp] lemma mapVars_get {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t : NRType} (e : NRCBoundedExpr α Γ (.set t)) :
     e.get.mapVars g = (e.mapVars g).get := by rfl
+
 @[simp] lemma mapVars_bigUnion {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {s t : NRType}
     (body : NRCBoundedExpr α (s :: Γ) (.set t)) (dom : NRCBoundedExpr α Γ (.set s)) :
     (NRCBoundedExpr.bigUnion body dom).mapVars g =
       .bigUnion (body.mapVars (BVar.liftVarMap g)) (dom.mapVars g) := by rfl
+
 @[simp] lemma mapVars_empty {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) (t : NRType) :
     (NRCBoundedExpr.empty (α := α) (Γ := Γ) t).mapVars g = .empty t := by rfl
+
 @[simp] lemma mapVars_union {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.union e₁ e₂).mapVars g = .union (e₁.mapVars g) (e₂.mapVars g) := by rfl
+
 @[simp] lemma mapVars_diff {α : NRType → Type v} {β : NRType → Type w} {Γ Δ : List NRType}
     (g : ∀ ⦃t⦄, α t ⊕ BVar Γ t → β t ⊕ BVar Δ t) {t : NRType}
     (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
@@ -389,43 +429,53 @@ noncomputable def eval {α : NRType → Type v} {U : Type u} (d : U) :
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t : NRType} (x : α t ⊕ BVar Γ t) :
     (NRCBoundedExpr.var x).eval d v xs = Delta0BoundedFormula.envSum v xs t x := by rfl
+
 @[simp] lemma eval_unit {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t) :
     (NRCBoundedExpr.unit (α := α) (Γ := Γ)).eval d v xs = PUnit.unit := by rfl
+
 @[simp] lemma eval_pair {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t₁ t₂ : NRType} (e₁ : NRCBoundedExpr α Γ t₁) (e₂ : NRCBoundedExpr α Γ t₂) :
     (NRCBoundedExpr.pair e₁ e₂).eval d v xs = (e₁.eval d v xs, e₂.eval d v xs) := by rfl
+
 @[simp] lemma eval_fst {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t₁ t₂ : NRType} (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) :
     e.fst.eval d v xs = (e.eval d v xs).1 := by rfl
+
 @[simp] lemma eval_snd {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t₁ t₂ : NRType} (e : NRCBoundedExpr α Γ (.prod t₁ t₂)) :
     e.snd.eval d v xs = (e.eval d v xs).2 := by rfl
+
 @[simp] lemma eval_singleton {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t : NRType} (e : NRCBoundedExpr α Γ t) :
     e.singleton.eval d v xs = ({e.eval d v xs} : Set (NRVal U t)) := by rfl
+
 @[simp] lemma eval_get {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t : NRType} (e : NRCBoundedExpr α Γ (.set t)) :
     e.get.eval d v xs = singletonGet d (e.eval d v xs) := by rfl
+
 @[simp] lemma eval_bigUnion {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ r, α r → NRVal U r) (xs : ∀ ⦃r⦄, BVar Γ r → NRVal U r) {s t : NRType}
     (body : NRCBoundedExpr α (s :: Γ) (.set t)) (dom : NRCBoundedExpr α Γ (.set s)) :
     (NRCBoundedExpr.bigUnion body dom).eval d v xs =
       ⋃ x ∈ (dom.eval d v xs : Set (NRVal U s)),
         (body.eval d v (BVar.cons x xs) : Set (NRVal U t)) := by rfl
+
 @[simp] lemma eval_empty {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t) (t : NRType) :
     (NRCBoundedExpr.empty (α := α) (Γ := Γ) t).eval d v xs = (∅ : Set (NRVal U t)) := by rfl
+
 @[simp] lemma eval_union {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t : NRType} (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :
     (NRCBoundedExpr.union e₁ e₂).eval d v xs =
       (e₁.eval d v xs : Set (NRVal U t)) ∪ (e₂.eval d v xs : Set (NRVal U t)) := by rfl
+
 @[simp] lemma eval_diff {α : NRType → Type v} {U : Type u} (d : U) {Γ : List NRType}
     (v : ∀ t, α t → NRVal U t) (xs : ∀ ⦃t⦄, BVar Γ t → NRVal U t)
     {t : NRType} (e₁ e₂ : NRCBoundedExpr α Γ (.set t)) :

@@ -32,6 +32,7 @@ open scoped ContDiff ENNReal FourierTransform NNReal RealInnerProductSpace Schwa
 namespace PDE
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev ST (N : ℕ) := WithLp 2 (Euc N × ℝ)
 
 section FullRange

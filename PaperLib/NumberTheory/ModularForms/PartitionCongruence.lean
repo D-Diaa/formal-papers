@@ -645,10 +645,14 @@ private noncomputable def uPow11 (z : ℤ) : PowerSeries (ZMod 11) :=
   ((u11 ^ z : (PowerSeries (ZMod 11))ˣ) : PowerSeries (ZMod 11))
 
 private lemma uPow11_zero : uPow11 0 = 1 := by simp [uPow11]
+
 private lemma uPow11_neg_one : uPow11 (-1) = e6_11 := by simp [uPow11, u11]
+
 private lemma uPow11_add (a b : ℤ) : uPow11 (a + b) = uPow11 a * uPow11 b := by
   simp [uPow11, zpow_add]
+
 private lemma uPow11_natCast (n : ℕ) : uPow11 n = e4_11 ^ n := by simp [uPow11, u11]
+
 private lemma uPow11_neg_natCast (n : ℕ) : uPow11 (-n) = e6_11 ^ n := by simp [uPow11, u11]
 
 private noncomputable def theta11 :

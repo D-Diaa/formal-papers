@@ -68,15 +68,19 @@ def prodCongr (e₁ : L₁ ≃ₗ⁅R⁆ L₁') (e₂ : L₂ ≃ₗ⁅R⁆ L₂'
 
 @[simp] theorem prodCongr_apply (e₁ : L₁ ≃ₗ⁅R⁆ L₁') (e₂ : L₂ ≃ₗ⁅R⁆ L₂') (x : L₁ × L₂) :
     e₁.prodCongr e₂ x = (e₁ x.1, e₂ x.2) := rfl
+
 @[simp] theorem prodCongr_symm (e₁ : L₁ ≃ₗ⁅R⁆ L₁') (e₂ : L₂ ≃ₗ⁅R⁆ L₂') :
     (e₁.prodCongr e₂).symm = e₁.symm.prodCongr e₂.symm := rfl
+
 @[simp] theorem prodCongr_refl :
     (LieEquiv.refl (R := R) (L₁ := L₁)).prodCongr (LieEquiv.refl (R := R) (L₁ := L₂)) =
       LieEquiv.refl := LieEquiv.ext fun _ ↦ rfl
+
 @[simp] theorem prodCongr_trans (e₁ : L₁ ≃ₗ⁅R⁆ L₁') (e₂ : L₂ ≃ₗ⁅R⁆ L₂')
     (f₁ : L₁' ≃ₗ⁅R⁆ L₁'') (f₂ : L₂' ≃ₗ⁅R⁆ L₂'') :
     (e₁.prodCongr e₂).trans (f₁.prodCongr f₂) = (e₁.trans f₁).prodCongr (e₂.trans f₂) :=
   LieEquiv.ext fun _ ↦ rfl
+
 @[simp] theorem toLieHom_prodCongr (e₁ : L₁ ≃ₗ⁅R⁆ L₁') (e₂ : L₂ ≃ₗ⁅R⁆ L₂') :
     ((e₁.prodCongr e₂ : (L₁ × L₂) ≃ₗ⁅R⁆ (L₁' × L₂')) : (L₁ × L₂) →ₗ⁅R⁆ (L₁' × L₂')) =
       (e₁ : L₁ →ₗ⁅R⁆ L₁').prodMap (e₂ : L₂ →ₗ⁅R⁆ L₂') := LieHom.ext fun _ ↦ rfl
@@ -97,19 +101,24 @@ def IsAutSubgroup (G : Set (L ≃ₗ⁅R⁆ L)) : Prop :=
 theorem isAutSubgroup_def (G : Set (L ≃ₗ⁅R⁆ L)) :
     IsAutSubgroup G ↔
       LieEquiv.refl ∈ G ∧ (∀ g ∈ G, g.symm ∈ G) ∧ (∀ g ∈ G, ∀ h ∈ G, g.trans h ∈ G) := Iff.rfl
+
 theorem IsAutSubgroup.refl_mem {G : Set (L ≃ₗ⁅R⁆ L)} (hG : IsAutSubgroup G) :
     LieEquiv.refl ∈ G := hG.1
+
 theorem IsAutSubgroup.symm_mem {G : Set (L ≃ₗ⁅R⁆ L)} (hG : IsAutSubgroup G)
     {g : L ≃ₗ⁅R⁆ L} (hg : g ∈ G) : g.symm ∈ G := hG.2.1 g hg
+
 theorem IsAutSubgroup.trans_mem {G : Set (L ≃ₗ⁅R⁆ L)} (hG : IsAutSubgroup G)
     {g h : L ≃ₗ⁅R⁆ L} (hg : g ∈ G) (hh : h ∈ G) : g.trans h ∈ G := hG.2.2 g hg h hh
 
 /-- The full automorphism set `Set.univ` is an automorphism subgroup. -/
 theorem isAutSubgroup_univ : IsAutSubgroup (Set.univ : Set (L ≃ₗ⁅R⁆ L)) :=
   ⟨trivial, fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial⟩
+
 /-- The trivial automorphism set `{LieEquiv.refl}` is an automorphism subgroup. -/
 theorem isAutSubgroup_singleton_refl : IsAutSubgroup ({LieEquiv.refl} : Set (L ≃ₗ⁅R⁆ L)) :=
   ⟨rfl, by rintro _ rfl; rfl, by rintro _ rfl _ rfl; exact LieEquiv.ext fun _ ↦ rfl⟩
+
 /-- The empty set of automorphisms is not an automorphism subgroup. -/
 theorem not_isAutSubgroup_empty : ¬ IsAutSubgroup (∅ : Set (L ≃ₗ⁅R⁆ L)) := fun h ↦ h.1
 
@@ -119,9 +128,11 @@ def AreConjugateUnder (G : Set (L ≃ₗ⁅R⁆ L)) (H₁ H₂ : LieSubalgebra R
 
 theorem areConjugateUnder_iff (G : Set (L ≃ₗ⁅R⁆ L)) (H₁ H₂ : LieSubalgebra R L) :
     AreConjugateUnder G H₁ H₂ ↔ ∃ g ∈ G, H₁.map (g : L →ₗ⁅R⁆ L) = H₂ := Iff.rfl
+
 theorem areConjugateUnder_mono {G G' : Set (L ≃ₗ⁅R⁆ L)} (hGG' : G ⊆ G')
     {H₁ H₂ : LieSubalgebra R L} (h : AreConjugateUnder G H₁ H₂) : AreConjugateUnder G' H₁ H₂ :=
   let ⟨g, hg, hmap⟩ := h; ⟨g, hGG' hg, hmap⟩
+
 theorem AreConjugateUnder.refl {G : Set (L ≃ₗ⁅R⁆ L)} (h1 : LieEquiv.refl ∈ G)
     (H : LieSubalgebra R L) : AreConjugateUnder G H H :=
   ⟨LieEquiv.refl, h1, by ext x; simp [LieSubalgebra.mem_map]⟩
@@ -376,6 +387,7 @@ variable {R}
 
 @[simp] theorem soThreeBasis_apply (i : Fin 3) :
     soThreeBasis R i = TauCeti.soThreeEquiv R (Pi.single i 1) := by simp [soThreeBasis]
+
 @[simp] theorem soThreeBasis_repr_soThreeEquiv (u : Fin 3 → R) (i : Fin 3) :
     (soThreeBasis R).repr (TauCeti.soThreeEquiv R u) i = u i := by simp [soThreeBasis]
 
@@ -388,20 +400,25 @@ theorem lie_soThreeBasis_0_1 :
     ⁅soThreeBasis R 0, soThreeBasis R 1⁆ = soThreeBasis R 2 := by
   simp only [soThreeBasis_apply, TauCeti.lie_soThreeEquiv]
   congr 1; ext i; fin_cases i <;> simp [cross_apply]
+
 theorem lie_soThreeBasis_1_2 :
     ⁅soThreeBasis R 1, soThreeBasis R 2⁆ = soThreeBasis R 0 := by
   simp only [soThreeBasis_apply, TauCeti.lie_soThreeEquiv]
   congr 1; ext i; fin_cases i <;> simp [cross_apply]
+
 theorem lie_soThreeBasis_2_0 :
     ⁅soThreeBasis R 2, soThreeBasis R 0⁆ = soThreeBasis R 1 := by
   simp only [soThreeBasis_apply, TauCeti.lie_soThreeEquiv]
   congr 1; ext i; fin_cases i <;> simp [cross_apply]
+
 theorem lie_soThreeBasis_1_0 :
     ⁅soThreeBasis R 1, soThreeBasis R 0⁆ = -soThreeBasis R 2 := by
   rw [← lie_skew, lie_soThreeBasis_0_1]
+
 theorem lie_soThreeBasis_2_1 :
     ⁅soThreeBasis R 2, soThreeBasis R 1⁆ = -soThreeBasis R 0 := by
   rw [← lie_skew, lie_soThreeBasis_1_2]
+
 theorem lie_soThreeBasis_0_2 :
     ⁅soThreeBasis R 0, soThreeBasis R 2⁆ = -soThreeBasis R 1 := by
   rw [← lie_skew, lie_soThreeBasis_2_0]
@@ -506,14 +523,17 @@ def soThreeRotEquiv (Q : Matrix.specialOrthogonalGroup (Fin 3) R) :
     (Q : Matrix.specialOrthogonalGroup (Fin 3) R) (u : Fin 3 → R) :
     soThreeRotEquiv Q (TauCeti.soThreeEquiv R u) = TauCeti.soThreeEquiv R (Q.1 *ᵥ u) := by
   change TauCeti.soThreeEquiv R (Q.1 *ᵥ (TauCeti.soThreeEquiv R).symm _) = _; simp
+
 @[simp] theorem soThreeRotEquiv_one :
     soThreeRotEquiv (1 : Matrix.specialOrthogonalGroup (Fin 3) R) = LieEquiv.refl :=
   LieEquiv.ext fun x ↦ by obtain ⟨u, rfl⟩ := (TauCeti.soThreeEquiv R).surjective x; simp
+
 @[simp] theorem soThreeRotEquiv_symm (Q : Matrix.specialOrthogonalGroup (Fin 3) R) :
     (soThreeRotEquiv Q).symm = soThreeRotEquiv Q⁻¹ := LieEquiv.ext fun x ↦ by
   obtain ⟨u, rfl⟩ := (TauCeti.soThreeEquiv R).surjective x
   change TauCeti.soThreeEquiv R (Q.1ᵀ *ᵥ (TauCeti.soThreeEquiv R).symm _) = _
   rw [LinearEquiv.symm_apply_apply, soThreeRotEquiv_apply_soThreeEquiv]; rfl
+
 @[simp] theorem soThreeRotEquiv_mul (Q₁ Q₂ : Matrix.specialOrthogonalGroup (Fin 3) R) :
     soThreeRotEquiv (Q₁ * Q₂) = (soThreeRotEquiv Q₂).trans (soThreeRotEquiv Q₁) :=
   LieEquiv.ext fun x ↦ by
@@ -542,9 +562,11 @@ variable (R) in
 /-- The inner Lie automorphism subgroup of `so (Fin 3) R` given by the adjoint `SO(3)` action. -/
 def soThreeInnerAutSet : Set (so (Fin 3) R ≃ₗ⁅R⁆ so (Fin 3) R) :=
   Set.range (soThreeRotEquiv (R := R))
+
 theorem mem_soThreeInnerAutSet_iff (e : so (Fin 3) R ≃ₗ⁅R⁆ so (Fin 3) R) :
     e ∈ soThreeInnerAutSet R ↔
       ∃ Q : Matrix.specialOrthogonalGroup (Fin 3) R, soThreeRotEquiv Q = e := Iff.rfl
+
 variable (R) in
 theorem isAutSubgroup_soThreeInnerAutSet : LieSubalgebra.IsAutSubgroup (soThreeInnerAutSet R) :=
   ⟨⟨1, soThreeRotEquiv_one⟩,
@@ -557,11 +579,13 @@ def prodSoThreeInnerAutSet (A : Type*) [LieRing A] [LieAlgebra R A] :
     Set ((A × so (Fin 3) R) ≃ₗ⁅R⁆ (A × so (Fin 3) R)) :=
   Set.range fun Q : Matrix.specialOrthogonalGroup (Fin 3) R ↦
     (LieEquiv.refl (R := R) (L₁ := A)).prodCongr (soThreeRotEquiv Q)
+
 theorem mem_prodSoThreeInnerAutSet_iff {A : Type*} [LieRing A] [LieAlgebra R A]
     (e : (A × so (Fin 3) R) ≃ₗ⁅R⁆ (A × so (Fin 3) R)) :
     e ∈ prodSoThreeInnerAutSet R A ↔
       ∃ Q : Matrix.specialOrthogonalGroup (Fin 3) R,
         (LieEquiv.refl (R := R) (L₁ := A)).prodCongr (soThreeRotEquiv Q) = e := Iff.rfl
+
 variable (R) in
 theorem isAutSubgroup_prodSoThreeInnerAutSet (A : Type*) [LieRing A] [LieAlgebra R A] :
     LieSubalgebra.IsAutSubgroup (prodSoThreeInnerAutSet R A) :=
@@ -617,11 +641,13 @@ theorem rotMat0_mulVec (s : ℝ) (u : Fin 3 → ℝ) :
     rotMat0 s *ᵥ u =
       ![u 0, Real.cos s * u 1 + Real.sin s * u 2, -Real.sin s * u 1 + Real.cos s * u 2] := by
   ext i; fin_cases i <;> simp [rotMat0, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
 theorem rotMat1_mulVec (s : ℝ) (u : Fin 3 → ℝ) :
     rotMat1 s *ᵥ u =
       ![Real.cos s * u 0 - Real.sin s * u 2, u 1, Real.sin s * u 0 + Real.cos s * u 2] := by
   ext i; fin_cases i <;>
     simp [rotMat1, Matrix.mulVec, dotProduct, Fin.sum_univ_three, sub_eq_add_neg]
+
 theorem rotMat2_mulVec (s : ℝ) (u : Fin 3 → ℝ) :
     rotMat2 s *ᵥ u =
       ![Real.cos s * u 0 + Real.sin s * u 1, -Real.sin s * u 0 + Real.cos s * u 1, u 2] := by
@@ -660,8 +686,10 @@ noncomputable def rotAxis (i : Fin 3) (s : ℝ) : Matrix.specialOrthogonalGroup 
 
 @[simp] theorem coe_rotAxis_zero_idx (s : ℝ) :
     (rotAxis 0 s : Matrix (Fin 3) (Fin 3) ℝ) = rotMat0 s := rfl
+
 @[simp] theorem coe_rotAxis_one_idx (s : ℝ) :
     (rotAxis 1 s : Matrix (Fin 3) (Fin 3) ℝ) = rotMat1 s := rfl
+
 @[simp] theorem coe_rotAxis_two_idx (s : ℝ) :
     (rotAxis 2 s : Matrix (Fin 3) (Fin 3) ℝ) = rotMat2 s := rfl
 
@@ -863,9 +891,12 @@ noncomputable def basis : Basis (Fin 2) K (AffineLine K) :=
   (Basis.finTwoProd K).map (LinearEquiv.refl K (K × K))
 
 @[simp] theorem basis_zero : basis K 0 = dilation K := by ext <;> simp [basis, Basis.finTwoProd]
+
 @[simp] theorem basis_one : basis K 1 = translation K := by ext <;> simp [basis, Basis.finTwoProd]
+
 @[simp] theorem basis_repr_zero (u : AffineLine K) : (basis K).repr u 0 = u.1 := by
   simp [basis, Basis.finTwoProd]
+
 @[simp] theorem basis_repr_one (u : AffineLine K) : (basis K).repr u 1 = u.2 := by
   simp [basis, Basis.finTwoProd]
 
@@ -879,8 +910,10 @@ noncomputable def negDilationBasis : Basis (Fin 2) K (AffineLine K) :=
 
 @[simp] theorem negDilationBasis_zero : negDilationBasis K 0 = -dilation K := by
   ext <;> simp [negDilationBasis]
+
 @[simp] theorem negDilationBasis_one : negDilationBasis K 1 = translation K := by
   ext <;> simp [negDilationBasis]
+
 theorem lie_negDilationBasis :
     ⁅negDilationBasis K 0, negDilationBasis K 1⁆ = -negDilationBasis K 1 := by
   simp [lie_dilation_translation]

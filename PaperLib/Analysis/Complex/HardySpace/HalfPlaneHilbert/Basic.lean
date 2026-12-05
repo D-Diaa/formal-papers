@@ -58,8 +58,11 @@ open TauCeti
 namespace Hardy
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev L2R := Lp ℂ 2 (volume : Measure ℝ)
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma haar_vol : (volume : Measure UnitAddCircle) = μT := by
@@ -82,6 +85,7 @@ def cayleyHalfPlaneToDisk (s : ℂ) : ℂ := (1 - s) / (1 + s)
 
 /-- Explicit formula for `Hardy.cayleyDiskToHalfPlane`. -/
 theorem cayleyDiskToHalfPlane_def (z : ℂ) : cayleyDiskToHalfPlane z = (1 - z) / (1 + z) := by rfl
+
 /-- Explicit formula for `Hardy.cayleyHalfPlaneToDisk`. -/
 theorem cayleyHalfPlaneToDisk_def (s : ℂ) : cayleyHalfPlaneToDisk s = (1 - s) / (1 + s) := by rfl
 
@@ -98,6 +102,7 @@ theorem one_add_ne_zero_of_re_nonneg {s : ℂ} (hs : 0 ≤ s.re) : 1 + s ≠ 0 :
 /-- On the open right half-plane, $1 + s \ne 0$. -/
 theorem one_add_ne_zero_of_re_pos {s : ℂ} (hs : 0 < s.re) : 1 + s ≠ 0 :=
   one_add_ne_zero_of_re_nonneg hs.le
+
 /-- On the imaginary axis, $1 + i y \ne 0$ for every $y \in \mathbb{R}$. -/
 theorem one_add_I_mul_ne_zero (y : ℝ) : (1 : ℂ) + Complex.I * (y : ℂ) ≠ 0 :=
   one_add_ne_zero_of_re_nonneg (by simp)
@@ -116,6 +121,7 @@ theorem one_add_cayleyHalfPlaneToDisk {s : ℂ} (hs : 1 + s ≠ 0) :
 @[simp] theorem cayleyHalfPlaneToDisk_cayleyDiskToHalfPlane {z : ℂ} (hz : 1 + z ≠ 0) :
     cayleyHalfPlaneToDisk (cayleyDiskToHalfPlane z) = z := by
   rw [cayleyHalfPlaneToDisk_def, cayleyDiskToHalfPlane_def]; field_simp [hz]; ring
+
 /-- The Cayley transform is right-involutive wherever $1 + s \ne 0$. -/
 @[simp] theorem cayleyDiskToHalfPlane_cayleyHalfPlaneToDisk {s : ℂ} (hs : 1 + s ≠ 0) :
     cayleyDiskToHalfPlane (cayleyHalfPlaneToDisk s) = s :=
@@ -125,6 +131,7 @@ theorem one_add_cayleyHalfPlaneToDisk {s : ℂ} (hs : 1 + s ≠ 0) :
 @[simp] theorem cayleyDiskToHalfPlane_conj (z : ℂ) :
     cayleyDiskToHalfPlane (starRingEnd ℂ z) = starRingEnd ℂ (cayleyDiskToHalfPlane z) := by
   simp [cayleyDiskToHalfPlane_def]
+
 /-- Complex conjugation commutes with `cayleyHalfPlaneToDisk`. -/
 @[simp] theorem cayleyHalfPlaneToDisk_conj (s : ℂ) :
     cayleyHalfPlaneToDisk (starRingEnd ℂ s) = starRingEnd ℂ (cayleyHalfPlaneToDisk s) := by
@@ -215,12 +222,14 @@ theorem differentiableOn_cayleyDiskToHalfPlane :
   ((differentiableOn_const 1).sub differentiableOn_id).div
     ((differentiableOn_const 1).add differentiableOn_id) fun _ hz ↦
       one_add_ne_zero_of_norm_lt_one (mem_ball_zero_iff.mp hz)
+
 /-- `cayleyHalfPlaneToDisk` is holomorphic on the open right half-plane. -/
 theorem differentiableOn_cayleyHalfPlaneToDisk :
     DifferentiableOn ℂ cayleyHalfPlaneToDisk Complex.openRightHalfPlane :=
   ((differentiableOn_const 1).sub differentiableOn_id).div
     ((differentiableOn_const 1).add differentiableOn_id) fun _ hs ↦
       one_add_ne_zero_of_re_pos (Complex.mem_openRightHalfPlane_iff.mp hs)
+
 /-- `cayleyHalfPlaneToDisk` is analytic on the open right half-plane. -/
 theorem analyticOnNhd_cayleyHalfPlaneToDisk :
     AnalyticOnNhd ℂ cayleyHalfPlaneToDisk Complex.openRightHalfPlane :=
@@ -269,6 +278,7 @@ private lemma neg_arctan_div_pi_mem_Ioc (y : ℝ) :
 theorem continuous_cayleyRealToCircle : Continuous cayleyRealToCircle :=
   Continuous.comp continuous_quotient_mk'
     (continuous_neg.comp (Real.continuous_arctan.div_const Real.pi))
+
 /-- `cayleyRealToCircle` is measurable. -/
 theorem measurable_cayleyRealToCircle : Measurable cayleyRealToCircle :=
   continuous_cayleyRealToCircle.measurable
@@ -622,6 +632,7 @@ private lemma memLp_cayleyL2InvFn (g : L2R) : MemLp (cayleyL2InvFn g) 2 μT := b
   exact Lp.eLpNorm_lt_top g
 
 private def cayleyL2Fwd (h : L2T) : L2R := (memLp_cayleyL2FwdFn h).toLp (cayleyL2FwdFn h)
+
 private def cayleyL2Inv (g : L2R) : L2T := (memLp_cayleyL2InvFn g).toLp (cayleyL2InvFn g)
 
 private lemma cayleyL2Fwd_ae (h : L2T) : (cayleyL2Fwd h : ℝ → ℂ) =ᵐ[volume] cayleyL2FwdFn h :=
@@ -743,6 +754,7 @@ def cayleyHardyEquiv : HardySpace ≃ₗᵢ[ℂ] HalfPlaneHardy where
 @[simp, grind =] theorem coe_cayleyHardyEquiv (h : HardySpace) :
     ((cayleyHardyEquiv h : HalfPlaneHardy) : Lp ℂ 2 (volume : Measure ℝ)) =
       cayleyL2Equiv (h : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) := by rfl
+
 /-- Coercing `cayleyHardyEquiv.symm g` to circle `L²` equals applying `cayleyL2Equiv.symm`. -/
 @[simp, grind =] theorem coe_cayleyHardyEquiv_symm (g : HalfPlaneHardy) :
     ((cayleyHardyEquiv.symm g : HardySpace) : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) =
@@ -793,6 +805,7 @@ theorem halfPlaneFunction_def (s : ℂ) :
     g.halfPlaneFunction s =
       (1 / ((Real.sqrt Real.pi : ℂ) * (1 + s))) *
         (cayleyHardyEquiv.symm g).diskFunction (cayleyHalfPlaneToDisk s) := by rfl
+
 /-- Evaluating `halfPlaneFunction` on `cayleyHardyEquiv h` directly in terms of `h.diskFunction`. -/
 @[simp] theorem halfPlaneFunction_cayleyHardyEquiv (h : HardySpace) (s : ℂ) :
     (cayleyHardyEquiv h).halfPlaneFunction s =
@@ -825,19 +838,23 @@ theorem analyticOnNhd_halfPlaneFunction :
 theorem differentiableOn_halfPlaneFunction :
     DifferentiableOn ℂ g.halfPlaneFunction Complex.openRightHalfPlane :=
   g.analyticOnNhd_halfPlaneFunction.differentiableOn
+
 /-- The half-plane function of $0 \in H^2(\mathbb{C}_+)$ vanishes identically. -/
 @[simp] theorem halfPlaneFunction_zero (s : ℂ) : (0 : HalfPlaneHardy).halfPlaneFunction s = 0 := by
   simp [halfPlaneFunction_def]
+
 /-- Scalar multiplication pulls out of `halfPlaneFunction` at every $s \in \mathbb{C}$. -/
 @[simp] theorem halfPlaneFunction_smul (c : ℂ) (s : ℂ) :
     (c • g).halfPlaneFunction s = c * g.halfPlaneFunction s := by
   rw [halfPlaneFunction_def, map_smul, HardySpace.diskFunction_smul, halfPlaneFunction_def]; ring
+
 /-- `halfPlaneFunction` is additive on the open right half-plane. -/
 theorem halfPlaneFunction_add {s : ℂ} (hs : 0 < s.re) :
     (g₁ + g₂).halfPlaneFunction s = g₁.halfPlaneFunction s + g₂.halfPlaneFunction s := by
   rw [halfPlaneFunction_def, map_add,
     HardySpace.diskFunction_add _ _ (norm_cayleyHalfPlaneToDisk_lt_one hs),
     halfPlaneFunction_def, halfPlaneFunction_def, mul_add]
+
 /-- `halfPlaneFunction` preserves subtraction on the open right half-plane. -/
 theorem halfPlaneFunction_sub {s : ℂ} (hs : 0 < s.re) :
     (g₁ - g₂).halfPlaneFunction s = g₁.halfPlaneFunction s - g₂.halfPlaneFunction s := by

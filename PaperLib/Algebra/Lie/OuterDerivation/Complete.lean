@@ -71,18 +71,23 @@ def derivationCongr (e : L ≃ₗ⁅R⁆ L') :
 
 @[simp, grind =] theorem derivationCongr_apply (e : L ≃ₗ⁅R⁆ L') (D : LieDerivation R L L)
     (x : L') : e.derivationCongr D x = e (D (e.symm x)) := (rfl)
+
 @[simp, grind =] theorem derivationCongr_symm (e : L ≃ₗ⁅R⁆ L') :
     e.derivationCongr.symm = e.symm.derivationCongr := (rfl)
+
 /-- Explicit inverse evaluation of `LieEquiv.derivationCongr`. -/
 theorem derivationCongr_symm_apply (e : L ≃ₗ⁅R⁆ L') (D : LieDerivation R L' L') (x : L) :
     e.derivationCongr.symm D x = e.symm (D (e x)) := (rfl)
+
 @[simp, grind =] theorem derivationCongr_ad (e : L ≃ₗ⁅R⁆ L') (x : L) :
     e.derivationCongr (LieDerivation.ad R L x) = LieDerivation.ad R L' (e x) := by
   ext y
   rw [derivationCongr_apply, LieDerivation.ad_apply_apply, LieDerivation.ad_apply_apply,
     e.map_lie, e.apply_symm_apply]
+
 @[simp] theorem derivationCongr_refl :
     (LieEquiv.refl : L ≃ₗ⁅R⁆ L).derivationCongr = LieEquiv.refl := by ext D x; rfl
+
 @[simp] theorem derivationCongr_trans (e₁ : L ≃ₗ⁅R⁆ L') (e₂ : L' ≃ₗ⁅R⁆ L'') :
     (e₁.trans e₂).derivationCongr = e₁.derivationCongr.trans e₂.derivationCongr := by ext D x; rfl
 
@@ -96,17 +101,20 @@ theorem derivationCongr_symm_apply (e : L ≃ₗ⁅R⁆ L') (D : LieDerivation R
     LieDerivation.mem_innerIdeal_iff]
   exact ⟨by rintro ⟨_, ⟨x, rfl⟩, rfl⟩; exact ⟨e x, (e.derivationCongr_ad x).symm⟩,
     by rintro ⟨y, rfl⟩; exact ⟨LieDerivation.ad R L (e.symm y), ⟨e.symm y, rfl⟩, by simp⟩⟩
+
 private def outerDerivationHom (e : L ≃ₗ⁅R⁆ L') :
     LieDerivation.OuterDerivation R L →ₗ⁅R⁆ LieDerivation.OuterDerivation R L' :=
   (LieDerivation.innerIdeal R L).liftQ
     ((LieDerivation.outerMk R L').comp e.derivationCongr.toLieHom) <| by
       intro D hD; rw [LieHom.mem_ker, LieHom.comp_apply]
       obtain ⟨x, rfl⟩ := LieDerivation.mem_innerIdeal_iff.mp hD; simp
+
 private lemma outerDerivationHom_outerMk (e : L ≃ₗ⁅R⁆ L') (D : LieDerivation R L L) :
     outerDerivationHom e (LieDerivation.outerMk R L D) =
       LieDerivation.outerMk R L' (e.derivationCongr D) := by
   rw [LieDerivation.outerMk_def]
   exact (LieDerivation.innerIdeal R L).liftQ_apply _ _ D
+
 private lemma outerDerivationHom_comp_symm (e : L ≃ₗ⁅R⁆ L')
     (q : LieDerivation.OuterDerivation R L) :
     outerDerivationHom e.symm (outerDerivationHom e q) = q := by
@@ -127,11 +135,14 @@ def outerDerivationCongr (e : L ≃ₗ⁅R⁆ L') :
     e.outerDerivationCongr (LieDerivation.outerMk R L D) =
       LieDerivation.outerMk R L' (e.derivationCongr D) :=
   outerDerivationHom_outerMk e D
+
 @[simp, grind =] theorem outerDerivationCongr_symm (e : L ≃ₗ⁅R⁆ L') :
     e.outerDerivationCongr.symm = e.symm.outerDerivationCongr := (rfl)
+
 @[simp] theorem outerDerivationCongr_refl :
     (LieEquiv.refl : L ≃ₗ⁅R⁆ L).outerDerivationCongr = LieEquiv.refl := by
   refine LieEquiv.ext fun q ↦ ?_; obtain ⟨D, rfl⟩ := LieDerivation.outerMk_surjective R L q; simp
+
 @[simp] theorem outerDerivationCongr_trans (e₁ : L ≃ₗ⁅R⁆ L') (e₂ : L' ≃ₗ⁅R⁆ L'') :
     (e₁.trans e₂).outerDerivationCongr =
       e₁.outerDerivationCongr.trans e₂.outerDerivationCongr := by
@@ -161,13 +172,16 @@ def equivOneCocycle : LieDerivation R L M ≃ₗ[R] oneCocycle R L M where
 
 @[simp, grind =] theorem coe_equivOneCocycle_apply (D : LieDerivation R L M) (x : L) :
     (equivOneCocycle R L M D).1 x = D x := (rfl)
+
 @[simp, grind =] theorem equivOneCocycle_symm_apply (f : oneCocycle R L M) (x : L) :
     (equivOneCocycle R L M).symm f x = f.1 x :=
   congrFun (coe_ofD₁₂EqZero (R := R) (L := L) (M := M) f.1 _) x
+
 @[simp] theorem equivOneCocycle_ad (x : L) :
     equivOneCocycle R L L (LieDerivation.ad R L x) = d₀₁Cocycle R L L (-x) := by
   apply Subtype.ext; ext y
   rw [coe_equivOneCocycle_apply, d₀₁Cocycle_coe, d₀₁_apply]; simp [lie_skew]
+
 @[simp] theorem equivOneCocycle_symm_d₀₁Cocycle (x : L) :
     (equivOneCocycle R L L).symm (d₀₁Cocycle R L L x) = LieDerivation.ad R L (-x) := by
   ext y; rw [equivOneCocycle_symm_apply, d₀₁Cocycle_coe, d₀₁_apply]; simp [lie_skew]
@@ -207,6 +221,7 @@ def outerEquivFirstCohomology : OuterDerivation R L ≃ₗ[R] firstCohomology R 
     outerEquivFirstCohomology R L (outerMk R L D) =
       firstCohomologyMk R L L (equivOneCocycle R L L D) := by
   rw [outerMk_def]; rfl
+
 @[simp, grind =] theorem outerEquivFirstCohomology_symm_mk (f : oneCocycle R L L) :
     (outerEquivFirstCohomology R L).symm (firstCohomologyMk R L L f) =
       outerMk R L ((equivOneCocycle R L L).symm f) :=
@@ -225,6 +240,7 @@ variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 theorem isComplete_iff_bijective_ad :
     LieAlgebra.IsComplete R L ↔ Function.Bijective (LieDerivation.ad R L) := by
   rw [isComplete_iff, Function.Bijective, ← LieHom.ker_eq_bot, LieDerivation.ad_ker_eq_center]
+
 private lemma bijective_ad_of_lieEquiv {L' : Type*} [LieRing L'] [LieAlgebra R L']
     (e : L ≃ₗ⁅R⁆ L') (hL : Function.Bijective (LieDerivation.ad R L)) :
     Function.Bijective (LieDerivation.ad R L') := by
@@ -250,10 +266,12 @@ noncomputable def adEquivOfIsComplete [LieAlgebra.IsComplete R L] :
 
 @[simp, grind =] theorem adEquivOfIsComplete_apply [LieAlgebra.IsComplete R L] (x : L) :
     adEquivOfIsComplete R L x = LieDerivation.ad R L x := (rfl)
+
 /-- Applying `LieDerivation.ad R L` to `(adEquivOfIsComplete R L).symm D` recovers `D`. -/
 theorem ad_adEquivOfIsComplete_symm [LieAlgebra.IsComplete R L] (D : LieDerivation R L L) :
     LieDerivation.ad R L ((adEquivOfIsComplete R L).symm D) = D :=
   (adEquivOfIsComplete R L).apply_symm_apply D
+
 @[simp, grind =] theorem adEquivOfIsComplete_symm_ad [LieAlgebra.IsComplete R L] (x : L) :
     (adEquivOfIsComplete R L).symm (LieDerivation.ad R L x) = x :=
   (adEquivOfIsComplete R L).symm_apply_apply x
@@ -301,9 +319,11 @@ theorem centralizer_def (I : LieIdeal R L) : I.centralizer = (LieIdeal.ad I).ker
 
 @[simp, grind =] theorem mem_centralizer_iff (I : LieIdeal R L) {y : L} :
     y ∈ I.centralizer ↔ ∀ x ∈ I, ⁅y, x⁆ = 0 := Iff.rfl
+
 /-- An element of `I.centralizer` has zero bracket on the left with any element of `I`. -/
 theorem lie_eq_zero_of_mem_centralizer {I : LieIdeal R L} {y x : L}
     (hy : y ∈ I.centralizer) (hx : x ∈ I) : ⁅y, x⁆ = 0 := hy x hx
+
 /-- An element of `I` has zero bracket on the left with any element of `I.centralizer`. -/
 theorem lie_eq_zero_of_mem_of_mem_centralizer {I : LieIdeal R L} {x y : L}
     (hx : x ∈ I) (hy : y ∈ I.centralizer) : ⁅x, y⁆ = 0 := by
@@ -321,15 +341,18 @@ theorem lie_eq_zero_of_mem_of_mem_centralizer {I : LieIdeal R L} {x y : L}
 /-- Canonical `R`-Lie algebra retraction `L →ₗ⁅R⁆ I` onto a complete Lie ideal `I`. -/
 noncomputable def completeProj (I : LieIdeal R L) [LieAlgebra.IsComplete R I] : L →ₗ⁅R⁆ I :=
   (LieAlgebra.adEquivOfIsComplete R I).symm.toLieHom.comp (LieIdeal.ad I)
+
 /-- Unfolded definition of `LieIdeal.completeProj`. -/
 theorem completeProj_def (I : LieIdeal R L) [LieAlgebra.IsComplete R I] :
     I.completeProj = (LieAlgebra.adEquivOfIsComplete R I).symm.toLieHom.comp (LieIdeal.ad I) :=
   (rfl)
+
 @[simp, grind =] theorem completeProj_coe (I : LieIdeal R L) [LieAlgebra.IsComplete R I] (x : I) :
     I.completeProj (x : L) = x := by
   have had : LieIdeal.ad I (x : L) = LieDerivation.ad R I x := by ext y; simp
   rw [completeProj_def, LieHom.comp_apply, had]
   exact LieAlgebra.adEquivOfIsComplete_symm_ad R I x
+
 @[simp] theorem lie_completeProj (I : LieIdeal R L) [LieAlgebra.IsComplete R I] (z : L) (x : I) :
     ⁅(I.completeProj z : L), (x : L)⁆ = ⁅z, (x : L)⁆ := by
   rw [completeProj_def, LieHom.comp_apply, LieEquiv.coe_toLieHom]
@@ -341,6 +364,7 @@ theorem sub_completeProj_mem_centralizer (I : LieIdeal R L) [LieAlgebra.IsComple
     z - (I.completeProj z : L) ∈ I.centralizer := by
   rw [mem_centralizer_iff]; intro x hx
   rw [sub_lie, show x = (⟨x, hx⟩ : I) from rfl, lie_completeProj, sub_self]
+
 @[simp] theorem ker_completeProj (I : LieIdeal R L) [LieAlgebra.IsComplete R I] :
     I.completeProj.ker = I.centralizer := by rw [centralizer_def]; ext z; simp [completeProj_def]
 
@@ -421,6 +445,7 @@ noncomputable def completeProdCentralizerEquiv (I : LieIdeal R L) [LieAlgebra.Is
 @[simp, grind =] theorem completeProdCentralizerEquiv_apply (I : LieIdeal R L)
     [LieAlgebra.IsComplete R I] (p : I × I.centralizer) :
     I.completeProdCentralizerEquiv p = (p.1 : L) + (p.2 : L) := (rfl)
+
 @[simp, grind =] theorem completeProdCentralizerEquiv_symm_apply (I : LieIdeal R L)
     [LieAlgebra.IsComplete R I] (z : L) :
     I.completeProdCentralizerEquiv.symm z = (I.completeProj z, I.centralizerProj z) := (rfl)
@@ -469,6 +494,7 @@ noncomputable def holomorphEquivProdOfIsComplete [LieAlgebra.IsComplete R L] :
     holomorphEquivProdOfIsComplete R L z =
       (z.left + (adEquivOfIsComplete R L).symm z.right,
         (adEquivOfIsComplete R L).symm z.right) := (rfl)
+
 @[simp, grind =] theorem holomorphEquivProdOfIsComplete_symm_apply [LieAlgebra.IsComplete R L]
     (p : L × L) :
     (holomorphEquivProdOfIsComplete R L).symm p = ⟨p.1 - p.2, LieDerivation.ad R L p.2⟩ := (rfl)
@@ -566,9 +592,11 @@ theorem heisenbergGradingDerivation_apply (A : heisenberg R) :
 @[simp, grind =] theorem heisenbergGradingDerivation_heisenbergX :
     heisenbergGradingDerivation R (heisenbergX R) = heisenbergX R := by
   simp [heisenbergGradingDerivation_apply]
+
 @[simp, grind =] theorem heisenbergGradingDerivation_heisenbergY :
     heisenbergGradingDerivation R (heisenbergY R) = heisenbergY R := by
   simp [heisenbergGradingDerivation_apply]
+
 @[simp, grind =] theorem heisenbergGradingDerivation_heisenbergZ :
     heisenbergGradingDerivation R (heisenbergZ R) = (2 : R) • heisenbergZ R := by
   simp [heisenbergGradingDerivation_apply]

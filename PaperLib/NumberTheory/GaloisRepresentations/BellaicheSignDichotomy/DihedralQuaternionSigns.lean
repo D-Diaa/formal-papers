@@ -79,14 +79,17 @@ private lemma mat2_scalar {K : Type*} [CommRing K] (c : K) :
   mat2_ext (by simp) (by simp) (by simp) (by simp)
 
 private lemma mult_zmod2_ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
+
 private lemma mult_zmod2_dichotomy (u : Multiplicative (ZMod 2)) :
     u = 1 ∨ u = Multiplicative.ofAdd 1 := by
   revert u
   decide
+
 private lemma mult_zmod2_mul_eq_one_of_ne_one {u v : Multiplicative (ZMod 2)}
     (hu : u ≠ 1) (hv : v ≠ 1) : u * v = 1 := by
   rw [(mult_zmod2_dichotomy u).resolve_left hu, (mult_zmod2_dichotomy v).resolve_left hv]
   decide
+
 private lemma mult_zmod2_inv_eq_self (u : Multiplicative (ZMod 2)) : u⁻¹ = u := by
   revert u
   decide
@@ -115,11 +118,14 @@ variable {Δ K : Type*} [Group Δ] [CommRing K]
 theorem QuadInduction.eta_t_ne_one (B : QuadInduction Δ K) : B.η B.t ≠ 1 := by
   rw [B.ht]
   exact mult_zmod2_ofAdd_one_ne_one
+
 theorem QuadInduction.t_sq_mem_ker (B : QuadInduction Δ K) : B.t ^ 2 ∈ B.η.ker := by
   rw [MonoidHom.mem_ker, sq, map_mul]
   exact mult_zmod2_mul_eq_one_of_ne_one B.eta_t_ne_one B.eta_t_ne_one
+
 /-- The square $t_0 = t^2$ as an element of $H = \ker \eta$. -/
 def QuadInduction.tSq (B : QuadInduction Δ K) : B.η.ker := ⟨B.t ^ 2, B.t_sq_mem_ker⟩
+
 theorem QuadInduction.tSq_coe (B : QuadInduction Δ K) : (B.tSq : Δ) = B.t ^ 2 := rfl
 
 theorem QuadInduction.conj_mem_ker (B : QuadInduction Δ K) {δ : Δ} (hδ : δ ∈ B.η.ker) :
@@ -343,8 +349,10 @@ variable {Δ K : Type*} [Group Δ] [CommRing K]
 def IsScalarMat2 (A : Matrix (Fin 2) (Fin 2) K) : Prop := ∃ c : K, A = Matrix.scalar (Fin 2) c
 
 theorem isScalarMat2_scalar (c : K) : IsScalarMat2 (Matrix.scalar (Fin 2) c) := ⟨c, rfl⟩
+
 @[simp] theorem isScalarMat2_one : IsScalarMat2 (1 : Matrix (Fin 2) (Fin 2) K) :=
   ⟨1, (map_one (Matrix.scalar (Fin 2))).symm⟩
+
 @[simp] theorem isScalarMat2_zero : IsScalarMat2 (0 : Matrix (Fin 2) (Fin 2) K) :=
   ⟨0, (map_zero (Matrix.scalar (Fin 2))).symm⟩
 
@@ -390,6 +398,7 @@ theorem exists_tConj_ne_of_isSchurIrreducible2_quadInducedRep [Nontrivial K]
 end SchurCommRing
 
 theorem isScalarMat2_one_rat : IsScalarMat2 (1 : Matrix (Fin 2) (Fin 2) ℚ) := isScalarMat2_one
+
 theorem isScalarMat2_one_complex : IsScalarMat2 (1 : Matrix (Fin 2) (Fin 2) ℂ) := isScalarMat2_one
 
 section SchurField
@@ -452,22 +461,29 @@ theorem mu_t_sq_eq_psi_tSq_sq {B : QuadInduction Δ K} {μ : Δ →* Kˣ}
 
 /-- Fröhlich–BLGGT–Bellaïche–Chenevier induced sign $\kappa(B, \mu) = \mu(t)^{-1}\psi(t^2)$. -/
 def inducedSign (B : QuadInduction Δ K) (μ : Δ →* Kˣ) : Kˣ := (μ B.t)⁻¹ * B.ψ B.tSq
+
 theorem inducedSign_def (B : QuadInduction Δ K) (μ : Δ →* Kˣ) :
     inducedSign B μ = (μ B.t)⁻¹ * B.ψ B.tSq := rfl
+
 theorem inducedSign_sq_eq_one {B : QuadInduction Δ K} {μ : Δ →* Kˣ}
     (hμ : IsNormCompatible B μ) : (inducedSign B μ) ^ 2 = 1 := by
   rw [inducedSign_def, mul_pow, inv_pow, mu_t_sq_eq_psi_tSq_sq hμ, inv_mul_cancel]
+
 private lemma coe_inducedSign_mul_self {B : QuadInduction Δ K} {μ : Δ →* Kˣ}
     (hμ : IsNormCompatible B μ) : (inducedSign B μ : K) * (inducedSign B μ : K) = 1 := by
   rw [← Units.val_mul, ← sq, inducedSign_sq_eq_one hμ, Units.val_one]
+
 theorem inducedSign_mul_mu_t (B : QuadInduction Δ K) (μ : Δ →* Kˣ) :
     inducedSign B μ * μ B.t = B.ψ B.tSq := by
   rw [inducedSign_def, mul_comm (μ B.t)⁻¹ (B.ψ B.tSq), mul_assoc, inv_mul_cancel, mul_one]
+
 theorem inducedSign_mul_psi_tSq {B : QuadInduction Δ K} {μ : Δ →* Kˣ}
     (hμ : IsNormCompatible B μ) : inducedSign B μ * B.ψ B.tSq = μ B.t := by
   rw [← inducedSign_mul_mu_t B μ, ← mul_assoc, ← sq, inducedSign_sq_eq_one hμ, one_mul]
+
 theorem inducedSign_eq_one_iff (B : QuadInduction Δ K) (μ : Δ →* Kˣ) :
     inducedSign B μ = 1 ↔ μ B.t = B.ψ B.tSq := by rw [inducedSign_def, inv_mul_eq_one]
+
 theorem inducedSign_eq_neg_one_iff (B : QuadInduction Δ K) (μ : Δ →* Kˣ) :
     inducedSign B μ = -1 ↔ μ B.t = -B.ψ B.tSq :=
   ⟨fun hκ ↦ by
@@ -819,6 +835,7 @@ def dihedralEta : DihedralGroup 4 →* Multiplicative (ZMod 2) where
 def dihedralRotIdx : DihedralGroup 4 → ZMod 4
   | DihedralGroup.r i => i
   | DihedralGroup.sr i => i
+
 private lemma dihedral_eq_r_of_mem_ker (h : dihedralEta.ker) :
     (h : DihedralGroup 4) = DihedralGroup.r (dihedralRotIdx (h : DihedralGroup 4)) := by
   rcases h with ⟨i | i, hi⟩
@@ -831,12 +848,14 @@ def dihedralTrivialInd : QuadInduction (DihedralGroup 4) ℚ where
   t := DihedralGroup.sr 0
   ht := rfl
   ψ := 1
+
 private lemma quadInducedMat_dihedralTrivial_r (i : ZMod 4) :
     quadInducedMat dihedralTrivialInd (DihedralGroup.r i) = 1 := by
   let h : dihedralTrivialInd.η.ker := ⟨DihedralGroup.r i, rfl⟩
   change quadInducedMat dihedralTrivialInd (h : DihedralGroup 4) = 1
   rw [quadInducedMat_of_mem]
   exact mat2_one
+
 private lemma quadInducedMat_dihedralTrivial_sr (i : ZMod 4) :
     quadInducedMat dihedralTrivialInd (DihedralGroup.sr i) =
       Matrix.of ![![(0 : ℚ), 1], ![1, 0]] :=
@@ -903,6 +922,7 @@ def dihedralKleinEta : DihedralGroup 4 →* Multiplicative (ZMod 2) where
 
 /-- Unit sign $(-1)^b \in K^\times$ attached to a Boolean parity $b$. -/
 def boolSignUnit (K : Type*) [CommRing K] (b : Bool) : Kˣ := if b then -1 else 1
+
 private lemma boolSignUnit_xor (K : Type*) [CommRing K] (b₁ b₂ : Bool) :
     boolSignUnit K (xor b₁ b₂) = boolSignUnit K b₁ * boolSignUnit K b₂ := by
   cases b₁
@@ -912,8 +932,10 @@ private lemma boolSignUnit_xor (K : Type*) [CommRing K] (b₁ b₂ : Bool) :
   · cases b₂
     · simp [boolSignUnit]
     · simp [boolSignUnit]
+
 /-- Boolean indicator of rotation index $2 \in \mathbb{Z}/4\mathbb{Z}$ on $D_8$. -/
 def kleinIsTwo (g : DihedralGroup 4) : Bool := (dihedralRotIdx g).val == 2
+
 private lemma kleinIsTwo_mul (x y : DihedralGroup 4)
     (hx : x ∈ dihedralKleinEta.ker) (hy : y ∈ dihedralKleinEta.ker) :
     kleinIsTwo (x * y) = xor (kleinIsTwo x) (kleinIsTwo y) := by
@@ -983,20 +1005,26 @@ def complexIUnit : ℂˣ where
   inv_val := by simp [Complex.I_mul_I]
 
 private lemma coe_complexIUnit : (complexIUnit : ℂ) = Complex.I := rfl
+
 private lemma complexIUnit_sq : complexIUnit ^ 2 = -1 :=
   Units.ext (by simp [sq, coe_complexIUnit, Complex.I_mul_I])
+
 private lemma complexIUnit_cubed : complexIUnit ^ 3 = -complexIUnit := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, pow_add, pow_one, complexIUnit_sq, neg_one_mul]
+
 private lemma complexIUnit_pow_four : complexIUnit ^ 4 = 1 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, complexIUnit_sq, neg_one_sq]
+
 private lemma complexIUnit_pow_zmod4_add (i j : ZMod 4) :
     complexIUnit ^ (i + j).val = complexIUnit ^ i.val * complexIUnit ^ j.val := by
   rw [ZMod.val_add, ← pow_add]
   conv_rhs => rw [(Nat.div_add_mod (i.val + j.val) 4).symm]
   rw [pow_add, pow_mul, complexIUnit_pow_four, one_pow, one_mul]
+
 private lemma complexIUnit_mul_neg_pow (i : ZMod 4) :
     complexIUnit ^ i.val * complexIUnit ^ (-i).val = 1 := by
   rw [← complexIUnit_pow_zmod4_add, add_neg_cancel, ZMod.val_zero, pow_zero]
+
 private lemma complexIUnit_ne_inv : complexIUnit ^ (3 : ℕ) ≠ complexIUnit := fun heq ↦ by
   rw [complexIUnit_cubed] at heq
   exact Complex.I_ne_zero (eq_zero_of_eq_neg two_ne_zero (congr_arg Units.val heq).symm)
@@ -1143,6 +1171,7 @@ def quaternionEta : QuaternionGroup 2 →* Multiplicative (ZMod 2) where
 def quaternionRotIdx : QuaternionGroup 2 → ZMod 4
   | QuaternionGroup.a i => i
   | QuaternionGroup.xa i => i
+
 private lemma quaternion_eq_a_of_mem_ker (h : quaternionEta.ker) :
     (h : QuaternionGroup 2) = QuaternionGroup.a (quaternionRotIdx (h : QuaternionGroup 2)) := by
   rcases h with ⟨i | i, hi⟩

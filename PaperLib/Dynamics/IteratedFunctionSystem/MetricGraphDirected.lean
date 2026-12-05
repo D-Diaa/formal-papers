@@ -98,6 +98,7 @@ $i \in V$. -/
 def gdEdgesFrom (I : Gamma → V) (i : V) : Set Gamma := {η : Gamma | I η = i}
 
 lemma gdEdgesFrom_def (I : Gamma → V) (i : V) : gdEdgesFrom I i = {η : Gamma | I η = i} := rfl
+
 @[simp, grind =] lemma mem_gdEdgesFrom_iff {I : Gamma → V} {i : V} {η : Gamma} :
     η ∈ gdEdgesFrom I i ↔ I η = i := Iff.rfl
 
@@ -107,6 +108,7 @@ def gdEdgesBetween (I T : Gamma → V) (i j : V) : Set Gamma := {η : Gamma | I 
 
 lemma gdEdgesBetween_def (I T : Gamma → V) (i j : V) :
     gdEdgesBetween I T i j = {η : Gamma | I η = i ∧ T η = j} := rfl
+
 @[simp, grind =] lemma mem_gdEdgesBetween_iff {I T : Gamma → V} {i j : V} {η : Gamma} :
     η ∈ gdEdgesBetween I T i j ↔ I η = i ∧ T η = j := Iff.rfl
 
@@ -116,8 +118,10 @@ def gdEdgesFromFinset [Fintype Gamma] [DecidableEq V] (I : Gamma → V) (i : V) 
 
 lemma gdEdgesFromFinset_def [Fintype Gamma] [DecidableEq V] (I : Gamma → V) (i : V) :
     gdEdgesFromFinset I i = Finset.univ.filter (fun η : Gamma ↦ I η = i) := rfl
+
 @[simp, grind =] lemma mem_gdEdgesFromFinset_iff [Fintype Gamma] [DecidableEq V] {I : Gamma → V}
     {i : V} {η : Gamma} : η ∈ gdEdgesFromFinset I i ↔ I η = i := by simp [gdEdgesFromFinset]
+
 lemma coe_gdEdgesFromFinset [Fintype Gamma] [DecidableEq V] (I : Gamma → V) (i : V) :
     (gdEdgesFromFinset I i : Set Gamma) = gdEdgesFrom I i := by ext η; simp
 
@@ -127,9 +131,11 @@ def gdEdgesBetweenFinset [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) (i 
 
 lemma gdEdgesBetweenFinset_def [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) (i j : V) :
     gdEdgesBetweenFinset I T i j = Finset.univ.filter (fun η : Gamma ↦ I η = i ∧ T η = j) := rfl
+
 @[simp, grind =] lemma mem_gdEdgesBetweenFinset_iff [Fintype Gamma] [DecidableEq V]
     {I T : Gamma → V} {i j : V} {η : Gamma} :
     η ∈ gdEdgesBetweenFinset I T i j ↔ I η = i ∧ T η = j := by simp [gdEdgesBetweenFinset]
+
 lemma coe_gdEdgesBetweenFinset [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) (i j : V) :
     (gdEdgesBetweenFinset I T i j : Set Gamma) = gdEdgesBetween I T i j := by ext η; simp
 
@@ -155,9 +161,11 @@ def IsAdmissibleGDFrom (I T : Gamma → V) : V → List Gamma → Prop
 
 @[simp, grind =] lemma isAdmissibleGDFrom_nil (I T : Gamma → V) (i : V) :
     IsAdmissibleGDFrom I T i [] ↔ True := Iff.rfl
+
 @[simp, grind =] lemma isAdmissibleGDFrom_cons (I T : Gamma → V) (i : V) (η : Gamma)
     (w : List Gamma) :
     IsAdmissibleGDFrom I T i (η :: w) ↔ I η = i ∧ IsAdmissibleGDFrom I T (T η) w := Iff.rfl
+
 @[grind =] lemma isAdmissibleGDFrom_singleton (I T : Gamma → V) (i : V) (η : Gamma) :
     IsAdmissibleGDFrom I T i [η] ↔ I η = i := by simp
 
@@ -169,8 +177,10 @@ def IsAdmissibleGDWord (I T : Gamma → V) : List Gamma → Prop
 
 @[simp, grind =] lemma isAdmissibleGDWord_nil (I T : Gamma → V) :
     IsAdmissibleGDWord I T [] ↔ True := Iff.rfl
+
 @[simp, grind =] lemma isAdmissibleGDWord_cons (I T : Gamma → V) (η : Gamma) (w : List Gamma) :
     IsAdmissibleGDWord I T (η :: w) ↔ IsAdmissibleGDFrom I T (T η) w := Iff.rfl
+
 lemma isAdmissibleGDWord_of_from {I T : Gamma → V} {i : V} {w : List Gamma}
     (hw : IsAdmissibleGDFrom I T i w) : IsAdmissibleGDWord I T w := by
   cases w with | nil => trivial | cons _ _ => exact hw.2
@@ -182,8 +192,10 @@ def gdPathInit (I : Gamma → V) (i : V) : List Gamma → V
   | η :: _ => I η
 
 @[simp, grind =] lemma gdPathInit_nil (I : Gamma → V) (i : V) : gdPathInit I i [] = i := rfl
+
 @[simp, grind =] lemma gdPathInit_cons (I : Gamma → V) (i : V) (η : Gamma) (w : List Gamma) :
     gdPathInit I i (η :: w) = I η := rfl
+
 lemma gdPathInit_eq_of_isAdmissibleGDFrom {I T : Gamma → V} {i : V} {w : List Gamma}
     (hw : IsAdmissibleGDFrom I T i w) : gdPathInit I i w = i := by
   cases w with | nil => rfl | cons _ _ => exact hw.1
@@ -195,13 +207,17 @@ def gdPathTerm (T : Gamma → V) (i : V) : List Gamma → V
   | η :: w => gdPathTerm T (T η) w
 
 @[simp, grind =] lemma gdPathTerm_nil (T : Gamma → V) (i : V) : gdPathTerm T i [] = i := rfl
+
 @[simp, grind =] lemma gdPathTerm_cons (T : Gamma → V) (i : V) (η : Gamma) (w : List Gamma) :
     gdPathTerm T i (η :: w) = gdPathTerm T (T η) w := rfl
+
 @[simp, grind =] lemma gdPathTerm_singleton (T : Gamma → V) (i : V) (η : Gamma) :
     gdPathTerm T i [η] = T η := rfl
+
 @[simp, grind =] lemma gdPathTerm_append (T : Gamma → V) (i : V) (w₁ w₂ : List Gamma) :
     gdPathTerm T i (w₁ ++ w₂) = gdPathTerm T (gdPathTerm T i w₁) w₂ := by
   induction w₁ generalizing i with | nil => rfl | cons η _ ih => exact ih (T η)
+
 @[grind =] lemma gdPathTerm_concat (T : Gamma → V) (i : V) (w : List Gamma) (η : Gamma) :
     gdPathTerm T i (w ++ [η]) = T η := by rw [gdPathTerm_append, gdPathTerm_singleton]
 
@@ -223,8 +239,10 @@ def gdWordsFrom (I T : Gamma → V) (i : V) (m : ℕ) : Set (List Gamma) :=
 
 lemma gdWordsFrom_def (I T : Gamma → V) (i : V) (m : ℕ) :
     gdWordsFrom I T i m = {w : List Gamma | w.length = m ∧ IsAdmissibleGDFrom I T i w} := rfl
+
 @[simp, grind =] lemma mem_gdWordsFrom_iff {I T : Gamma → V} {i : V} {m : ℕ} {w : List Gamma} :
     w ∈ gdWordsFrom I T i m ↔ w.length = m ∧ IsAdmissibleGDFrom I T i w := Iff.rfl
+
 @[simp] lemma gdWordsFrom_zero (I T : Gamma → V) (i : V) : gdWordsFrom I T i 0 = {[]} := by
   ext w; simp only [mem_gdWordsFrom_iff, List.length_eq_zero_iff, mem_singleton_iff]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, h ▸ trivial⟩⟩
@@ -276,9 +294,12 @@ lemma coe_gdWordsFromFinset [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) 
 def gdWordTruncate (w : List Gamma) (n : ℕ) : List Gamma := w.take n
 
 lemma gdWordTruncate_def (w : List Gamma) (n : ℕ) : gdWordTruncate w n = w.take n := rfl
+
 @[simp, grind =] lemma gdWordTruncate_zero (w : List Gamma) : gdWordTruncate w 0 = [] := rfl
+
 @[simp, grind =] lemma length_gdWordTruncate (w : List Gamma) (n : ℕ) :
     (gdWordTruncate w n).length = min n w.length := List.length_take
+
 lemma isAdmissibleGDFrom_gdWordTruncate {I T : Gamma → V} {i : V} {w : List Gamma}
     (hw : IsAdmissibleGDFrom I T i w) (n : ℕ) :
     IsAdmissibleGDFrom I T i (gdWordTruncate w n) := by
@@ -297,11 +318,15 @@ def gdWordMap (Φ : Gamma → X → X) (w : List Gamma) : X → X := w.foldr (fu
 
 lemma gdWordMap_def (Φ : Gamma → X → X) (w : List Gamma) :
     gdWordMap Φ w = w.foldr (fun η g ↦ Φ η ∘ g) id := rfl
+
 @[simp, grind =] lemma gdWordMap_nil (Φ : Gamma → X → X) : gdWordMap Φ [] = id := rfl
+
 @[simp, grind =] lemma gdWordMap_cons (Φ : Gamma → X → X) (η : Gamma) (w : List Gamma) :
     gdWordMap Φ (η :: w) = Φ η ∘ gdWordMap Φ w := rfl
+
 @[simp, grind =] lemma gdWordMap_singleton (Φ : Gamma → X → X) (η : Gamma) :
     gdWordMap Φ [η] = Φ η := rfl
+
 @[simp, grind =] lemma gdWordMap_append (Φ : Gamma → X → X) (w₁ w₂ : List Gamma) :
     gdWordMap Φ (w₁ ++ w₂) = gdWordMap Φ w₁ ∘ gdWordMap Φ w₂ := by
   induction w₁ with
@@ -315,11 +340,14 @@ def gdCell (T : Gamma → V) (Φ : Gamma → X → X) (D : V → Set X) (i : V) 
 
 lemma gdCell_def (T : Gamma → V) (Φ : Gamma → X → X) (D : V → Set X) (i : V) (w : List Gamma) :
     gdCell T Φ D i w = gdWordMap Φ w '' D (gdPathTerm T i w) := rfl
+
 @[simp, grind =] lemma gdCell_nil (T : Gamma → V) (Φ : Gamma → X → X) (D : V → Set X) (i : V) :
     gdCell T Φ D i [] = D i := by simp [gdCell]
+
 @[simp, grind =] lemma gdCell_cons (T : Gamma → V) (Φ : Gamma → X → X) (D : V → Set X) (i : V)
     (η : Gamma) (w : List Gamma) : gdCell T Φ D i (η :: w) = Φ η '' gdCell T Φ D (T η) w := by
   simp [gdCell, image_comp]
+
 lemma gdCell_append (T : Gamma → V) (Φ : Gamma → X → X) (D : V → Set X) (i : V)
     (w₁ w₂ : List Gamma) :
     gdCell T Φ D i (w₁ ++ w₂) = gdWordMap Φ w₁ '' gdCell T Φ D (gdPathTerm T i w₁) w₂ := by
@@ -353,6 +381,7 @@ lemma isMetricGraphDirected_def [MetricSpace X] (I T : Gamma → V) (Φ : Gamma 
       (∀ η : Gamma, LipschitzWith (Real.toNNReal (c η)) (Φ η)) ∧
       (∀ i : V, (D i).Nonempty ∧ IsCompact (D i) ∧
         D i = ⋃ η ∈ gdEdgesFrom I i, Φ η '' D (T η))) := rfl
+
 @[simp, grind =] lemma isMetricGraphDirected_iff [MetricSpace X] {I T : Gamma → V}
     {Φ : Gamma → X → X} {c : Gamma → ℝ} {D : V → Set X} :
     IsMetricGraphDirected I T Φ c D ↔ (∀ i : V, (gdEdgesFrom I i).Nonempty) ∧
@@ -360,27 +389,35 @@ lemma isMetricGraphDirected_def [MetricSpace X] (I T : Gamma → V) (Φ : Gamma 
       (∀ η : Gamma, LipschitzWith (Real.toNNReal (c η)) (Φ η)) ∧
       (∀ i : V, (D i).Nonempty ∧ IsCompact (D i) ∧
         D i = ⋃ η ∈ gdEdgesFrom I i, Φ η '' D (T η)) := Iff.rfl
+
 lemma IsMetricGraphDirected.edgesFrom_nonempty [MetricSpace X] {I T : Gamma → V}
     {Φ : Gamma → X → X} {c : Gamma → ℝ} {D : V → Set X}
     (h : IsMetricGraphDirected I T Φ c D) (i : V) : (gdEdgesFrom I i).Nonempty := h.1 i
+
 lemma IsMetricGraphDirected.pos [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (η : Gamma) :
     0 < c η := (h.2.1 η).1
+
 lemma IsMetricGraphDirected.lt_one [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (η : Gamma) :
     c η < 1 := (h.2.1 η).2
+
 lemma IsMetricGraphDirected.lipschitzWith [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (η : Gamma) :
     LipschitzWith (Real.toNNReal (c η)) (Φ η) := h.2.2.1 η
+
 lemma IsMetricGraphDirected.continuous [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (η : Gamma) :
     Continuous (Φ η) := (h.lipschitzWith η).continuous
+
 lemma IsMetricGraphDirected.nonempty [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (i : V) :
     (D i).Nonempty := (h.2.2.2 i).1
+
 lemma IsMetricGraphDirected.isCompact [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (i : V) :
     IsCompact (D i) := (h.2.2.2 i).2.1
+
 lemma IsMetricGraphDirected.eq_biUnion [MetricSpace X] {I T : Gamma → V} {Φ : Gamma → X → X}
     {c : Gamma → ℝ} {D : V → Set X} (h : IsMetricGraphDirected I T Φ c D) (i : V) :
     D i = ⋃ η ∈ gdEdgesFrom I i, Φ η '' D (T η) := (h.2.2.2 i).2.2
@@ -514,8 +551,10 @@ def gdIncidenceMatrix [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) : Matr
 
 lemma gdIncidenceMatrix_def [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) :
     gdIncidenceMatrix I T = Matrix.of fun i j ↦ ((gdEdgesBetweenFinset I T i j).card : ℝ) := rfl
+
 @[simp, grind =] lemma gdIncidenceMatrix_apply [Fintype Gamma] [DecidableEq V] (I T : Gamma → V)
     (i j : V) : gdIncidenceMatrix I T i j = ((gdEdgesBetweenFinset I T i j).card : ℝ) := rfl
+
 lemma gdIncidenceMatrix_nonneg [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) (i j : V) :
     0 ≤ gdIncidenceMatrix I T i j := Nat.cast_nonneg _
 
@@ -538,6 +577,7 @@ noncomputable def gdNormalizedMatrix [Fintype Gamma] [DecidableEq V] (I T : Gamm
 
 lemma gdNormalizedMatrix_def [Fintype Gamma] [DecidableEq V] (I T : Gamma → V) (ψ : ℝ) :
     gdNormalizedMatrix I T ψ = ψ⁻¹ • gdIncidenceMatrix I T := rfl
+
 @[simp, grind =] lemma gdNormalizedMatrix_apply [Fintype Gamma] [DecidableEq V] (I T : Gamma → V)
     (ψ : ℝ) (i j : V) :
     gdNormalizedMatrix I T ψ i j = ψ⁻¹ * ((gdEdgesBetweenFinset I T i j).card : ℝ) := rfl
@@ -557,8 +597,10 @@ noncomputable def gdCylinderWeight (T : Gamma → V) (ψ : ℝ) (b : V → ℝ) 
 
 lemma gdCylinderWeight_def (T : Gamma → V) (ψ : ℝ) (b : V → ℝ) (i : V) (w : List Gamma) :
     gdCylinderWeight T ψ b i w = b (gdPathTerm T i w) / ψ ^ w.length := rfl
+
 @[simp, grind =] lemma gdCylinderWeight_nil (T : Gamma → V) (ψ : ℝ) (b : V → ℝ) (i : V) :
     gdCylinderWeight T ψ b i [] = b i := by simp [gdCylinderWeight]
+
 lemma gdCylinderWeight_pos {T : Gamma → V} {ψ : ℝ} {b : V → ℝ}
     (hψ : 0 < ψ) (hb : ∀ j : V, 0 < b j) (i : V) (w : List Gamma) :
     0 < gdCylinderWeight T ψ b i w := div_pos (hb _) (pow_pos hψ _)
@@ -623,6 +665,7 @@ lemma isGDReferenceMeasure_def [MeasurableSpace X] [Fintype V] [Fintype Gamma] [
         (∀ i : V, IsFiniteMeasure (κ i)) ∧ (∀ i : V, κ i (D i)ᶜ = 0) ∧
         (∀ (i : V) (w : List Gamma), IsAdmissibleGDFrom I T i w →
           (κ i).real (gdCell T Φ D i w) = gdCylinderWeight T ψ b i w)) := rfl
+
 @[simp, grind =] lemma isGDReferenceMeasure_iff [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} :
@@ -631,24 +674,30 @@ lemma isGDReferenceMeasure_def [MeasurableSpace X] [Fintype V] [Fintype Gamma] [
         (∀ i : V, IsFiniteMeasure (κ i)) ∧ (∀ i : V, κ i (D i)ᶜ = 0) ∧
         (∀ (i : V) (w : List Gamma), IsAdmissibleGDFrom I T i w →
           (κ i).real (gdCell T Φ D i w) = gdCylinderWeight T ψ b i w) := Iff.rfl
+
 lemma IsGDReferenceMeasure.psi_pos [MeasurableSpace X] [Fintype V] [Fintype Gamma] [DecidableEq V]
     {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ} {κ : V → Measure X}
     (h : IsGDReferenceMeasure I T Φ D ψ b κ) : 0 < ψ := h.1
+
 lemma IsGDReferenceMeasure.eigenvector_pos [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} (h : IsGDReferenceMeasure I T Φ D ψ b κ) (i : V) : 0 < b i := h.2.1 i
+
 lemma IsGDReferenceMeasure.eigenvector_eq [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} (h : IsGDReferenceMeasure I T Φ D ψ b κ) :
     gdNormalizedMatrix I T ψ *ᵥ b = b := h.2.2.1
+
 lemma IsGDReferenceMeasure.isFiniteMeasure [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} (h : IsGDReferenceMeasure I T Φ D ψ b κ) (i : V) :
     IsFiniteMeasure (κ i) := h.2.2.2.1 i
+
 lemma IsGDReferenceMeasure.measure_compl [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} (h : IsGDReferenceMeasure I T Φ D ψ b κ) (i : V) :
     κ i (D i)ᶜ = 0 := h.2.2.2.2.1 i
+
 lemma IsGDReferenceMeasure.measureReal_gdCell [MeasurableSpace X] [Fintype V] [Fintype Gamma]
     [DecidableEq V] {I T : Gamma → V} {Φ : Gamma → X → X} {D : V → Set X} {ψ : ℝ} {b : V → ℝ}
     {κ : V → Measure X} (h : IsGDReferenceMeasure I T Φ D ψ b κ)
@@ -701,12 +750,14 @@ open scoped NNReal
 def twoCycleInit : Fin 2 → Fin 2 := id
 
 lemma twoCycleInit_def : twoCycleInit = id := rfl
+
 @[simp, grind =] lemma twoCycleInit_apply (η : Fin 2) : twoCycleInit η = η := rfl
 
 /-- Terminal vertex map on the two-vertex directed cycle, exchanging `0` and `1`. -/
 def twoCycleTerm : Fin 2 → Fin 2 := fun η ↦ 1 - η
 
 lemma twoCycleTerm_def : twoCycleTerm = fun η : Fin 2 ↦ 1 - η := rfl
+
 @[simp, grind =] lemma twoCycleTerm_apply (η : Fin 2) : twoCycleTerm η = 1 - η := rfl
 
 /-- Two-branch contracting maps $\Phi_0(x) = x / 2$ and $\Phi_1(x) = (x + 1) / 2$ on
@@ -714,6 +765,7 @@ $\mathbb{R}$. -/
 noncomputable def twoCycleMaps (η : Fin 2) (x : ℝ) : ℝ := (x + (η : ℝ)) / 2
 
 lemma twoCycleMaps_def : twoCycleMaps = fun (η : Fin 2) (x : ℝ) ↦ (x + (η : ℝ)) / 2 := rfl
+
 @[simp, grind =] lemma twoCycleMaps_apply (η : Fin 2) (x : ℝ) :
     twoCycleMaps η x = (x + (η : ℝ)) / 2 := rfl
 
@@ -724,6 +776,7 @@ noncomputable def twoCycleAttractor : Fin 2 → Set ℝ
   | 1 => {(2 / 3 : ℝ)}
 
 lemma twoCycleAttractor_zero : twoCycleAttractor 0 = {(1 / 3 : ℝ)} := rfl
+
 lemma twoCycleAttractor_one : twoCycleAttractor 1 = {(2 / 3 : ℝ)} := rfl
 
 /-- Positive witness: the two-cycle system on $\mathbb{R}$ satisfies

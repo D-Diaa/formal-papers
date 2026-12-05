@@ -407,10 +407,15 @@ namespace IsContractionOnHalfOpen
 variable {a : ℝ} {f : ℝ → ℝ}
 
 lemma pos (hf : IsContractionOnHalfOpen a f) : 0 < a := hf.1
+
 lemma mapsTo (hf : IsContractionOnHalfOpen a f) : MapsTo f (Ico 0 a) (Ico 0 a) := hf.2.1
+
 lemma continuousOn (hf : IsContractionOnHalfOpen a f) : ContinuousOn f (Ico 0 a) := hf.2.2.1
+
 lemma strictMonoOn (hf : IsContractionOnHalfOpen a f) : StrictMonoOn f (Ico 0 a) := hf.2.2.2.1
+
 lemma map_zero (hf : IsContractionOnHalfOpen a f) : f 0 = 0 := hf.2.2.2.2.1
+
 lemma lt_self (hf : IsContractionOnHalfOpen a f) {x : ℝ} (hx : x ∈ Ioo 0 a) : f x < x :=
   hf.2.2.2.2.2 x hx
 

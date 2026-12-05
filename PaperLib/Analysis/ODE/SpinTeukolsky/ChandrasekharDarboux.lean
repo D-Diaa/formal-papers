@@ -77,45 +77,55 @@ namespace PaperLib.SpinTeukolsky
 
 /-- Forward Darboux operator $(\mathcal{D}^+_\beta u)(x) := u'(x) + \beta(x) u(x)$. -/
 def darbouxForwardOp (β u : ℝ → ℂ) (x : ℝ) : ℂ := deriv u x + β x * u x
+
 /-- Function-level defining formula for `darbouxForwardOp`. -/
 theorem darbouxForwardOp_def (β u : ℝ → ℂ) :
     darbouxForwardOp β u = fun x ↦ deriv u x + β x * u x := (rfl)
+
 /-- Pointwise evaluation of `darbouxForwardOp β u` at $x$. -/
 @[grind =] theorem darbouxForwardOp_apply (β u : ℝ → ℂ) (x : ℝ) :
     darbouxForwardOp β u x = deriv u x + β x * u x := (rfl)
 
 /-- Backward Darboux operator $(\mathcal{D}^-_\beta u)(x) := -u'(x) + \beta(x) u(x)$. -/
 def darbouxBackwardOp (β u : ℝ → ℂ) (x : ℝ) : ℂ := -deriv u x + β x * u x
+
 /-- Function-level defining formula for `darbouxBackwardOp`. -/
 theorem darbouxBackwardOp_def (β u : ℝ → ℂ) :
     darbouxBackwardOp β u = fun x ↦ -deriv u x + β x * u x := (rfl)
+
 /-- Pointwise evaluation of `darbouxBackwardOp β u` at $x$. -/
 @[grind =] theorem darbouxBackwardOp_apply (β u : ℝ → ℂ) (x : ℝ) :
     darbouxBackwardOp β u x = -deriv u x + β x * u x := (rfl)
 
 /-- Minus Riccati partner potential $V^-_\beta(x) := \beta(x)^2 - \beta'(x)$. -/
 def riccatiMinusPotential (β : ℝ → ℂ) (x : ℝ) : ℂ := β x ^ 2 - deriv β x
+
 /-- Function-level defining formula for `riccatiMinusPotential`. -/
 theorem riccatiMinusPotential_def (β : ℝ → ℂ) :
     riccatiMinusPotential β = fun x ↦ β x ^ 2 - deriv β x := (rfl)
+
 /-- Pointwise evaluation of `riccatiMinusPotential β` at $x$. -/
 @[grind =] theorem riccatiMinusPotential_apply (β : ℝ → ℂ) (x : ℝ) :
     riccatiMinusPotential β x = β x ^ 2 - deriv β x := (rfl)
 
 /-- Plus Riccati partner potential $V^+_\beta(x) := \beta(x)^2 + \beta'(x)$. -/
 def riccatiPlusPotential (β : ℝ → ℂ) (x : ℝ) : ℂ := β x ^ 2 + deriv β x
+
 /-- Function-level defining formula for `riccatiPlusPotential`. -/
 theorem riccatiPlusPotential_def (β : ℝ → ℂ) :
     riccatiPlusPotential β = fun x ↦ β x ^ 2 + deriv β x := (rfl)
+
 /-- Pointwise evaluation of `riccatiPlusPotential β` at $x$. -/
 @[grind =] theorem riccatiPlusPotential_apply (β : ℝ → ℂ) (x : ℝ) :
     riccatiPlusPotential β x = β x ^ 2 + deriv β x := (rfl)
 
 /-- One-dimensional Schrödinger operator $(\mathcal{H}_V u)(x) := -u''(x) + V(x) u(x)$. -/
 def schrodinger1DOp (V u : ℝ → ℂ) (x : ℝ) : ℂ := -deriv (deriv u) x + V x * u x
+
 /-- Function-level defining formula for `schrodinger1DOp`. -/
 theorem schrodinger1DOp_def (V u : ℝ → ℂ) :
     schrodinger1DOp V u = fun x ↦ -deriv (deriv u) x + V x * u x := (rfl)
+
 /-- Pointwise evaluation of `schrodinger1DOp V u` at $x$. -/
 @[grind =] theorem schrodinger1DOp_apply (V u : ℝ → ℂ) (x : ℝ) :
     schrodinger1DOp V u x = -deriv (deriv u) x + V x * u x := (rfl)
@@ -131,6 +141,7 @@ theorem isSchrodingerEigenmodeOn_def (V : ℝ → ℂ) (μ : ℂ) (U : Set ℝ) 
     IsSchrodingerEigenmodeOn V μ U u =
       (DifferentiableOn ℝ u U ∧ DifferentiableOn ℝ (deriv u) U ∧
         ∀ x ∈ U, schrodinger1DOp V u x = μ * u x) := (rfl)
+
 /-- Equivalence characterizing `IsSchrodingerEigenmodeOn`. -/
 theorem isSchrodingerEigenmodeOn_iff (V : ℝ → ℂ) (μ : ℂ) (U : Set ℝ) (u : ℝ → ℂ) :
     IsSchrodingerEigenmodeOn V μ U u ↔
@@ -139,6 +150,7 @@ theorem isSchrodingerEigenmodeOn_iff (V : ℝ → ℂ) (μ : ℂ) (U : Set ℝ) 
 
 /-- Chandrasekhar's spectral shift $\kappa_{\mathrm{C}}(M, n) := \frac{n (n + 1)}{3 M}$. -/
 def chandrasekharShift (M n : ℝ) : ℝ := n * (n + 1) / (3 * M)
+
 /-- Evaluation of `chandrasekharShift M n`. -/
 @[grind =] theorem chandrasekharShift_apply (M n : ℝ) :
     chandrasekharShift M n = n * (n + 1) / (3 * M) := (rfl)
@@ -152,6 +164,7 @@ def chandrasekharSuperpotential (M n r : ℝ) : ℝ :=
 /-- Function-level defining formula for `chandrasekharSuperpotential`. -/
 theorem chandrasekharSuperpotential_def (M n : ℝ) : chandrasekharSuperpotential M n = fun r ↦
       3 * M * (r - 2 * M) / (r ^ 2 * (n * r + 3 * M)) + chandrasekharShift M n := (rfl)
+
 /-- Pointwise evaluation of `chandrasekharSuperpotential M n` at $r$. -/
 @[grind =] theorem chandrasekharSuperpotential_apply (M n r : ℝ) :
     chandrasekharSuperpotential M n r =
@@ -160,9 +173,11 @@ theorem chandrasekharSuperpotential_def (M n : ℝ) : chandrasekharSuperpotentia
 /-- Axial Regge–Wheeler gravitational perturbation potential $V_{\mathrm{RW}}(M, n; r) := \frac{r
 - 2 M}{r} \left(\frac{2 n + 2}{r^2} - \frac{6 M}{r^3}\right)$. -/
 def reggeWheelerPotential (M n r : ℝ) : ℝ := (r - 2 * M) / r * ((2 * n + 2) / r ^ 2 - 6 * M / r ^ 3)
+
 /-- Function-level defining formula for `reggeWheelerPotential`. -/
 theorem reggeWheelerPotential_def (M n : ℝ) : reggeWheelerPotential M n = fun r ↦
       (r - 2 * M) / r * ((2 * n + 2) / r ^ 2 - 6 * M / r ^ 3) := (rfl)
+
 /-- Pointwise evaluation of `reggeWheelerPotential M n` at $r$. -/
 @[grind =] theorem reggeWheelerPotential_apply (M n r : ℝ) : reggeWheelerPotential M n r =
       (r - 2 * M) / r * ((2 * n + 2) / r ^ 2 - 6 * M / r ^ 3) := (rfl)
@@ -179,6 +194,7 @@ theorem zerilliPotential_def (M n : ℝ) : zerilliPotential M n = fun r ↦
       (r - 2 * M) / r *
         ((2 * n ^ 2 * (n + 1) * r ^ 3 + 6 * n ^ 2 * M * r ^ 2 +
           18 * n * M ^ 2 * r + 18 * M ^ 3) / (r ^ 3 * (n * r + 3 * M) ^ 2)) := (rfl)
+
 /-- Pointwise evaluation of `zerilliPotential M n` at $r$. -/
 @[grind =] theorem zerilliPotential_apply (M n r : ℝ) : zerilliPotential M n r =
       (r - 2 * M) / r *
@@ -524,6 +540,7 @@ def schrodingerEigenmodeSubmodule (V : ℝ → ℂ) (μ : ℂ) : Submodule ℂ (
 theorem schrodingerEigenmodeSubmodule_def (V : ℝ → ℂ) (μ : ℂ) :
     (schrodingerEigenmodeSubmodule V μ : Set (ℝ → ℂ)) =
       {u | IsSchrodingerEigenmodeOn V μ univ u} := (rfl)
+
 /-- Membership characterization for `schrodingerEigenmodeSubmodule V μ`. -/
 @[simp, grind =] theorem mem_schrodingerEigenmodeSubmodule_iff {V : ℝ → ℂ} {μ : ℂ} {u : ℝ → ℂ} :
     u ∈ schrodingerEigenmodeSubmodule V μ ↔ IsSchrodingerEigenmodeOn V μ univ u := (Iff.rfl)
@@ -553,6 +570,7 @@ def darbouxEigenmodeLinearEquiv (β : ℝ → ℂ) (hβ : Differentiable ℝ β)
 @[simp] theorem darbouxEigenmodeLinearEquiv_apply (β : ℝ → ℂ) (hβ : Differentiable ℝ β)
     {μ : ℂ} (hμ : μ ≠ 0) (u : schrodingerEigenmodeSubmodule (riccatiMinusPotential β) μ) :
     (darbouxEigenmodeLinearEquiv β hβ hμ u : ℝ → ℂ) = darbouxForwardOp β u.1 := (rfl)
+
 /-- Inverse map evaluation of `darbouxEigenmodeLinearEquiv` as `μ⁻¹ • darbouxBackwardOp`. -/
 @[simp] theorem darbouxEigenmodeLinearEquiv_symm_apply (β : ℝ → ℂ) (hβ : Differentiable ℝ β)
     {μ : ℂ} (hμ : μ ≠ 0) (v : schrodingerEigenmodeSubmodule (riccatiPlusPotential β) μ) :

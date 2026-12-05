@@ -57,12 +57,16 @@ def IsGridPartition (T : ℝ≥0) {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) : Pro
 @[simp, grind =]
 theorem isGridPartition_iff (T : ℝ≥0) {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) :
     IsGridPartition T τ ↔ Monotone τ ∧ τ 0 = 0 ∧ τ (Fin.last n) = T := Iff.rfl
+
 theorem IsGridPartition.monotone {T : ℝ≥0} {n : ℕ} {τ : Fin (n + 1) → ℝ≥0}
     (h : IsGridPartition T τ) : Monotone τ := h.1
+
 theorem IsGridPartition.zero_eq {T : ℝ≥0} {n : ℕ} {τ : Fin (n + 1) → ℝ≥0}
     (h : IsGridPartition T τ) : τ 0 = 0 := h.2.1
+
 theorem IsGridPartition.last_eq {T : ℝ≥0} {n : ℕ} {τ : Fin (n + 1) → ℝ≥0}
     (h : IsGridPartition T τ) : τ (Fin.last n) = T := h.2.2
+
 theorem IsGridPartition.mem_Icc {T : ℝ≥0} {n : ℕ} {τ : Fin (n + 1) → ℝ≥0}
     (h : IsGridPartition T τ) (j : Fin (n + 1)) : τ j ∈ Icc 0 T :=
   ⟨bot_le, h.last_eq ▸ h.monotone (Fin.le_last j)⟩
@@ -74,15 +78,19 @@ def partitionMesh {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) : ℝ≥0 :=
 
 theorem partitionMesh_def {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) :
     partitionMesh τ = Finset.univ.sup fun i : Fin n ↦ τ i.succ - τ i.castSucc := rfl
+
 @[simp, grind =]
 theorem partitionMesh_zero (τ : Fin 1 → ℝ≥0) : partitionMesh τ = 0 := by simp [partitionMesh_def]
+
 theorem sub_le_partitionMesh {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) (i : Fin n) :
     τ i.succ - τ i.castSucc ≤ partitionMesh τ :=
   Finset.le_sup (f := fun j : Fin n ↦ τ j.succ - τ j.castSucc) (Finset.mem_univ i)
+
 theorem coe_sub_coe_le_partitionMesh {n : ℕ} {τ : Fin (n + 1) → ℝ≥0} (hτ : Monotone τ)
     (i : Fin n) : (τ i.succ : ℝ) - τ i.castSucc ≤ partitionMesh τ := by
   have h := NNReal.coe_le_coe.mpr (sub_le_partitionMesh τ i)
   rwa [NNReal.coe_sub (hτ (Fin.castSucc_le_succ i))] at h
+
 theorem partitionMesh_le_iff {n : ℕ} (τ : Fin (n + 1) → ℝ≥0) {δ : ℝ≥0} :
     partitionMesh τ ≤ δ ↔ ∀ i : Fin n, τ i.succ - τ i.castSucc ≤ δ := by simp [partitionMesh_def]
 
@@ -92,14 +100,17 @@ def uniformNNRealGrid (T : ℝ≥0) (n : ℕ) (i : Fin (2 ^ n + 1)) : ℝ≥0 :=
 
 theorem uniformNNRealGrid_def (T : ℝ≥0) (n : ℕ) :
     uniformNNRealGrid T n = fun i : Fin (2 ^ n + 1) ↦ (i : ℝ≥0) * T / (2 : ℝ≥0) ^ n := rfl
+
 @[simp, grind =]
 theorem uniformNNRealGrid_apply (T : ℝ≥0) (n : ℕ) (i : Fin (2 ^ n + 1)) :
     uniformNNRealGrid T n i = (i : ℝ≥0) * T / (2 : ℝ≥0) ^ n := rfl
+
 theorem isGridPartition_uniformNNRealGrid (T : ℝ≥0) (n : ℕ) :
     IsGridPartition T (uniformNNRealGrid T n) :=
   ⟨fun _ _ hij ↦ div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hij) zero_le) zero_le,
     by simp, by simp [uniformNNRealGrid]⟩
+
 theorem partitionMesh_uniformNNRealGrid_le (T : ℝ≥0) (n : ℕ) :
     partitionMesh (uniformNNRealGrid T n) ≤ T / (2 : ℝ≥0) ^ n := by
   refine (partitionMesh_le_iff _).mpr fun i ↦ ?_
@@ -108,6 +119,7 @@ theorem partitionMesh_uniformNNRealGrid_le (T : ℝ≥0) (n : ℕ) :
   simp only [uniformNNRealGrid_apply, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_natCast,
     NNReal.coe_pow, NNReal.coe_ofNat, Fin.val_succ, Fin.val_castSucc]
   push_cast; exact le_of_eq (by ring)
+
 theorem tendsto_partitionMesh_uniformNNRealGrid (T : ℝ≥0) :
     Tendsto (fun n ↦ partitionMesh (uniformNNRealGrid T n)) atTop (𝓝 0) := by
   rw [← NNReal.tendsto_coe, NNReal.coe_zero]
@@ -126,17 +138,20 @@ theorem interleaveGrid_def {N₁ N₂ : ℕ → ℕ} (τ₁ : ∀ k, Fin (N₁ k
     (τ₂ : ∀ k, Fin (N₂ k + 1) → ℝ≥0) (k : ℕ) :
     interleaveGrid τ₁ τ₂ k =
       if k % 2 = 0 then ⟨N₁ (k / 2), τ₁ (k / 2)⟩ else ⟨N₂ (k / 2), τ₂ (k / 2)⟩ := rfl
+
 @[simp, grind =]
 theorem interleaveGrid_two_mul {N₁ N₂ : ℕ → ℕ} (τ₁ : ∀ k, Fin (N₁ k + 1) → ℝ≥0)
     (τ₂ : ∀ k, Fin (N₂ k + 1) → ℝ≥0) (m : ℕ) :
     interleaveGrid τ₁ τ₂ (2 * m) = ⟨N₁ m, τ₁ m⟩ := by
   rw [interleaveGrid_def, ite_eq_left (by omega : (2 * m) % 2 = 0), show 2 * m / 2 = m by omega]
+
 @[simp, grind =]
 theorem interleaveGrid_two_mul_add_one {N₁ N₂ : ℕ → ℕ} (τ₁ : ∀ k, Fin (N₁ k + 1) → ℝ≥0)
     (τ₂ : ∀ k, Fin (N₂ k + 1) → ℝ≥0) (m : ℕ) :
     interleaveGrid τ₁ τ₂ (2 * m + 1) = ⟨N₂ m, τ₂ m⟩ := by
   rw [interleaveGrid_def, ite_eq_right (by omega : (2 * m + 1) % 2 ≠ 0),
     show (2 * m + 1) / 2 = m by omega]
+
 theorem isGridPartition_interleaveGrid {T : ℝ≥0} {N₁ N₂ : ℕ → ℕ}
     {τ₁ : ∀ k, Fin (N₁ k + 1) → ℝ≥0} {τ₂ : ∀ k, Fin (N₂ k + 1) → ℝ≥0}
     (h₁ : ∀ k, IsGridPartition T (τ₁ k)) (h₂ : ∀ k, IsGridPartition T (τ₂ k)) (k : ℕ) :
@@ -192,6 +207,7 @@ section CadlagAndRunningMax
 
 theorem bddAbove_image_Icc_of_isCadlag {f : ℝ≥0 → ℝ} (hf : IsCadlag f) (T : ℝ≥0) :
     BddAbove (f '' Icc 0 T) := (isBounded_image_of_isCadlag_of_isCompact hf isCompact_Icc).bddAbove
+
 theorem bddBelow_image_Icc_of_isCadlag {f : ℝ≥0 → ℝ} (hf : IsCadlag f) (T : ℝ≥0) :
     BddBelow (f '' Icc 0 T) := (isBounded_image_of_isCadlag_of_isCompact hf isCompact_Icc).bddBelow
 
@@ -399,8 +415,10 @@ def runningMaxStieltjes {f : ℝ≥0 → ℝ} (hf : IsCadlag f) : StieltjesFunct
   mono' := monotone_processRunningMax_of_isCadlag hf
   right_continuous' t :=
     continuousWithinAt_Ioi_iff_Ici.mp (isRightContinuous_processRunningMax hf t)
+
 theorem runningMaxStieltjes_def {f : ℝ≥0 → ℝ} (hf : IsCadlag f) :
     (runningMaxStieltjes hf : ℝ≥0 → ℝ) = fun t ↦ processRunningMax (fun u _ ↦ f u) t () := rfl
+
 @[simp, grind =]
 theorem runningMaxStieltjes_apply {f : ℝ≥0 → ℝ} (hf : IsCadlag f) (t : ℝ≥0) :
     runningMaxStieltjes hf t = processRunningMax (fun u _ ↦ f u) t () := rfl
@@ -413,9 +431,11 @@ def compStieltjes (m : StieltjesFunction ℝ≥0) {φ : ℝ → ℝ}
   mono' _ _ hst := hmono (m.mono bot_le) (m.mono bot_le) (m.mono hst)
   right_continuous' t :=
     (hcont (m t) (m.mono bot_le)).comp (m.right_continuous t) (fun _ _ ↦ m.mono bot_le)
+
 theorem compStieltjes_def (m : StieltjesFunction ℝ≥0) {φ : ℝ → ℝ}
     (hmono : MonotoneOn φ (Ici (m 0))) (hcont : ContinuousOn φ (Ici (m 0))) :
     (compStieltjes m hmono hcont : ℝ≥0 → ℝ) = fun t ↦ φ (m t) := rfl
+
 @[simp, grind =]
 theorem compStieltjes_apply (m : StieltjesFunction ℝ≥0) {φ : ℝ → ℝ}
     (hmono : MonotoneOn φ (Ici (m 0))) (hcont : ContinuousOn φ (Ici (m 0))) (t : ℝ≥0) :
@@ -426,8 +446,10 @@ def rpowStieltjes (m : StieltjesFunction ℝ≥0) (hm0 : 0 ≤ m 0) {q : ℝ} (h
     StieltjesFunction ℝ≥0 :=
   compStieltjes m (fun _ hx _ _ hxy ↦ Real.rpow_le_rpow (hm0.trans hx) hxy hq)
     (Real.continuous_rpow_const hq).continuousOn
+
 theorem rpowStieltjes_def (m : StieltjesFunction ℝ≥0) (hm0 : 0 ≤ m 0) {q : ℝ} (hq : 0 ≤ q) :
     (rpowStieltjes m hm0 hq : ℝ≥0 → ℝ) = fun t ↦ (m t) ^ q := rfl
+
 @[simp, grind =]
 theorem rpowStieltjes_apply (m : StieltjesFunction ℝ≥0) (hm0 : 0 ≤ m 0) {q : ℝ} (hq : 0 ≤ q)
     (t : ℝ≥0) : rpowStieltjes m hm0 hq t = (m t) ^ q := rfl
@@ -436,8 +458,10 @@ theorem rpowStieltjes_apply (m : StieltjesFunction ℝ≥0) (hm0 : 0 ≤ m 0) {q
 def logStieltjes (m : StieltjesFunction ℝ≥0) (hm0 : 0 < m 0) : StieltjesFunction ℝ≥0 :=
   compStieltjes m (fun _ hx _ _ hxy ↦ Real.log_le_log (hm0.trans_le hx) hxy)
     (fun _ hx ↦ (Real.continuousAt_log (hm0.trans_le hx).ne').continuousWithinAt)
+
 theorem logStieltjes_def (m : StieltjesFunction ℝ≥0) (hm0 : 0 < m 0) :
     (logStieltjes m hm0 : ℝ≥0 → ℝ) = fun t ↦ Real.log (m t) := rfl
+
 @[simp, grind =]
 theorem logStieltjes_apply (m : StieltjesFunction ℝ≥0) (hm0 : 0 < m 0) (t : ℝ≥0) :
     logStieltjes m hm0 t = Real.log (m t) := rfl
@@ -639,14 +663,17 @@ theorem pathwiseLeftStieltjesIntegral_def (g : StieltjesFunction ℝ≥0) (f : �
 @[simp, grind =]
 theorem pathwiseLeftStieltjesIntegral_zero_time (g : StieltjesFunction ℝ≥0) (f : ℝ≥0 → ℝ) :
     pathwiseLeftStieltjesIntegral g f 0 = 0 := by simp [pathwiseLeftStieltjesIntegral_def]
+
 @[simp, grind =]
 theorem pathwiseLeftStieltjesIntegral_zero_right (g : StieltjesFunction ℝ≥0) (T : ℝ≥0) :
     pathwiseLeftStieltjesIntegral g 0 T = 0 := by simp [pathwiseLeftStieltjesIntegral_def]
+
 @[simp]
 theorem pathwiseLeftStieltjesIntegral_const_right (g : StieltjesFunction ℝ≥0) (c : ℝ)
     (T : ℝ≥0) : pathwiseLeftStieltjesIntegral g (fun _ ↦ c) T = 0 := by
   rw [pathwiseLeftStieltjesIntegral_def, setIntegral_const, smul_eq_mul, Measure.real,
     g.measure_Ioc, ENNReal.toReal_ofReal (sub_nonneg.mpr (g.mono zero_le))]; ring
+
 @[simp]
 theorem pathwiseLeftStieltjesIntegral_const_mul_right (g : StieltjesFunction ℝ≥0) (c : ℝ)
     (f : ℝ≥0 → ℝ) (T : ℝ≥0) :
@@ -654,11 +681,13 @@ theorem pathwiseLeftStieltjesIntegral_const_mul_right (g : StieltjesFunction ℝ
       c * pathwiseLeftStieltjesIntegral g f T := by
   rw [pathwiseLeftStieltjesIntegral_def, pathwiseLeftStieltjesIntegral_def, integral_const_mul]
   ring
+
 @[simp]
 theorem pathwiseLeftStieltjesIntegral_neg_right (g : StieltjesFunction ℝ≥0) (f : ℝ≥0 → ℝ)
     (T : ℝ≥0) : pathwiseLeftStieltjesIntegral g (-f) T = -pathwiseLeftStieltjesIntegral g f T := by
   rw [show (-f : ℝ≥0 → ℝ) = fun t ↦ (-1 : ℝ) * f t by ext t; simp]
   simpa using pathwiseLeftStieltjesIntegral_const_mul_right g (-1) f T
+
 theorem pathwiseLeftStieltjesIntegral_add_right (g : StieltjesFunction ℝ≥0) {f₁ f₂ : ℝ≥0 → ℝ}
     {T : ℝ≥0} (hf₁ : IntegrableOn f₁ (Ioc 0 T) g.measure)
     (hf₂ : IntegrableOn f₂ (Ioc 0 T) g.measure) :
@@ -666,6 +695,7 @@ theorem pathwiseLeftStieltjesIntegral_add_right (g : StieltjesFunction ℝ≥0) 
       pathwiseLeftStieltjesIntegral g f₁ T + pathwiseLeftStieltjesIntegral g f₂ T := by
   rw [pathwiseLeftStieltjesIntegral_def, pathwiseLeftStieltjesIntegral_def,
     pathwiseLeftStieltjesIntegral_def, integral_add' hf₁ hf₂]; simp only [Pi.add_apply]; ring
+
 theorem pathwiseLeftStieltjesIntegral_sub_right (g : StieltjesFunction ℝ≥0) {f₁ f₂ : ℝ≥0 → ℝ}
     {T : ℝ≥0} (hf₁ : IntegrableOn f₁ (Ioc 0 T) g.measure)
     (hf₂ : IntegrableOn f₂ (Ioc 0 T) g.measure) :

@@ -45,38 +45,53 @@ section Minkowski13
 
 /-- Minkowski signature vector `![-1, 1, 1, 1]` of signature `(-, +, +, +)` on `Fin 4`. -/
 def minkowski13Sign : Fin 4 → ℝ := ![-1, 1, 1, 1]
+
 lemma minkowski13Sign_def : minkowski13Sign = ![-1, 1, 1, 1] := rfl
+
 @[simp, grind =] lemma minkowski13Sign_zero : minkowski13Sign 0 = -1 := rfl
+
 @[simp, grind =] lemma minkowski13Sign_one : minkowski13Sign 1 = 1 := rfl
+
 @[simp, grind =] lemma minkowski13Sign_two : minkowski13Sign 2 = 1 := rfl
+
 @[simp, grind =] lemma minkowski13Sign_three : minkowski13Sign 3 = 1 := rfl
+
 /-- `minkowski13Sign` is a causal sign vector (`ε i ^ 2 = 1`). -/
 theorem isCausalSignVec_minkowski13Sign : IsCausalSignVec minkowski13Sign :=
   fun i ↦ by fin_cases i <;> norm_num
+
 /-- The product of the four coordinates of `minkowski13Sign` equals `-1`. -/
 theorem prod_minkowski13Sign : ∏ i : Fin 4, minkowski13Sign i = -1 := by
   rw [Fin.prod_univ_four]; norm_num
 
 /-- Minkowski bilinear form `signedBilinForm minkowski13Sign` of signature `(-, +, +, +)`. -/
 def minkowskiBilin : LinearMap.BilinForm ℝ (Fin 4 → ℝ) := signedBilinForm minkowski13Sign
+
 lemma minkowskiBilin_def : minkowskiBilin = signedBilinForm minkowski13Sign := rfl
+
 lemma isSymm_minkowskiBilin : minkowskiBilin.IsSymm := isSymm_signedBilinForm minkowski13Sign
+
 lemma nondegenerate_minkowskiBilin : minkowskiBilin.Nondegenerate :=
   nondegenerate_signedBilinForm isCausalSignVec_minkowski13Sign
+
 lemma bijective_minkowskiBilin : Function.Bijective minkowskiBilin :=
   bijective_signedBilinForm isCausalSignVec_minkowski13Sign
 
 /-- Minkowski inner product `-u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3` on `Fin 4 → ℝ`. -/
 def minkowskiInner (u v : Fin 4 → ℝ) : ℝ := signedInner minkowski13Sign u v
+
 lemma minkowskiInner_def (u v : Fin 4 → ℝ) :
     minkowskiInner u v = signedInner minkowski13Sign u v := rfl
+
 @[simp, grind =] lemma minkowskiInner_apply (u v : Fin 4 → ℝ) :
     minkowskiInner u v = -u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 := by
   rw [minkowskiInner_def, signedInner_apply, Fin.sum_univ_four]
   simp only [minkowski13Sign_zero, minkowski13Sign_one, minkowski13Sign_two, minkowski13Sign_three]
   ring
+
 lemma minkowskiInner_comm (u v : Fin 4 → ℝ) : minkowskiInner u v = minkowskiInner v u :=
   signedInner_comm minkowski13Sign u v
+
 /-- Product rule for differentiating `minkowskiInner` along curves `ℝ → Fin 4 → ℝ`. -/
 theorem hasDerivAt_minkowskiInner {u v : ℝ → Fin 4 → ℝ} {u' v' : Fin 4 → ℝ} {t : ℝ}
     (hu : HasDerivAt u u' t) (hv : HasDerivAt v v' t) :
@@ -88,10 +103,13 @@ section CausalBridges
 variable (u : Fin 4 → ℝ)
 lemma isSpacelikeVec_minkowskiBilin_iff :
     IsSpacelikeVec minkowskiBilin u ↔ 0 < minkowskiInner u u := isSpacelikeVec_iff _ u
+
 lemma isTimelikeVec_minkowskiBilin_iff :
     IsTimelikeVec minkowskiBilin u ↔ minkowskiInner u u < 0 := isTimelikeVec_iff _ u
+
 lemma isNullVec_minkowskiBilin_iff : IsNullVec minkowskiBilin u ↔ minkowskiInner u u = 0 :=
   isNullVec_iff _ u
+
 lemma isNonNullVec_minkowskiBilin_iff : IsNonNullVec minkowskiBilin u ↔ minkowskiInner u u ≠ 0 :=
   isNonNullVec_iff _ u
 end CausalBridges
@@ -100,21 +118,30 @@ section Norm
 variable {m : ℕ} (ε x : Fin m → ℝ)
 /-- Pseudo-Euclidean norm `‖x‖_ε = √|⟨x, x⟩_ε|` on `Fin m → ℝ`. -/
 noncomputable def signedNorm : ℝ := Real.sqrt |signedInner ε x x|
+
 lemma signedNorm_def : signedNorm ε x = Real.sqrt |signedInner ε x x| := rfl
+
 @[simp, grind =] lemma signedNorm_apply :
     signedNorm ε x = Real.sqrt |∑ i : Fin m, ε i * x i * x i| := by
   rw [signedNorm_def, signedInner_apply]
+
 lemma signedNorm_nonneg : 0 ≤ signedNorm ε x := Real.sqrt_nonneg _
+
 lemma sq_signedNorm : signedNorm ε x ^ 2 = |signedInner ε x x| := Real.sq_sqrt (abs_nonneg _)
+
 lemma signedNorm_smul (c : ℝ) : signedNorm ε (c • x) = |c| * signedNorm ε x := by
   rw [signedNorm_def, signedNorm_def, signedInner_smul_left, signedInner_smul_right,
     ← mul_assoc, ← sq, abs_mul, abs_sq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 lemma signedNorm_neg : signedNorm ε (-x) = signedNorm ε x := by
   rw [signedNorm_def, signedNorm_def, signedInner_neg_left, signedInner_neg_right, neg_neg]
+
 lemma signedNorm_zero : signedNorm ε 0 = 0 := by
   rw [signedNorm_def, signedInner_zero_left, abs_zero, Real.sqrt_zero]
+
 lemma signedNorm_pos_iff : 0 < signedNorm ε x ↔ signedInner ε x x ≠ 0 := by
   rw [signedNorm_def, Real.sqrt_pos, abs_pos]
+
 lemma signedNorm_pos_iff_isNonNullVec :
     0 < signedNorm ε x ↔ IsNonNullVec (signedBilinForm ε) x :=
   (signedNorm_pos_iff ε x).trans (isNonNullVec_iff (signedBilinForm ε) x).symm
@@ -122,7 +149,9 @@ end Norm
 
 /-- Minkowski norm `‖x‖ = √|minkowskiInner x x|` on `Fin 4 → ℝ`. -/
 noncomputable def minkowskiNorm (x : Fin 4 → ℝ) : ℝ := signedNorm minkowski13Sign x
+
 lemma minkowskiNorm_def (x : Fin 4 → ℝ) : minkowskiNorm x = signedNorm minkowski13Sign x := rfl
+
 @[simp, grind =] lemma minkowskiNorm_apply (x : Fin 4 → ℝ) :
     minkowskiNorm x = Real.sqrt |-x 0 * x 0 + x 1 * x 1 + x 2 * x 2 + x 3 * x 3| := by
   rw [minkowskiNorm_def, signedNorm_def, ← minkowskiInner_def, minkowskiInner_apply]
@@ -137,9 +166,12 @@ section GeneralQuadric
 variable {m : ℕ} (ε p : Fin m → ℝ) (r : ℝ)
 /-- Centered pseudo-sphere `{x | ⟨x - p, x - p⟩_ε = r ^ 2}` in `(ℝ^m, ⟨·, ·⟩_ε)`. -/
 def pseudoSphere : Set (Fin m → ℝ) := {x | signedInner ε (x - p) (x - p) = r ^ 2}
+
 lemma pseudoSphere_def : pseudoSphere ε p r = {x | signedInner ε (x - p) (x - p) = r ^ 2} := rfl
+
 /-- Centered pseudo-hyperbolic sphere `{x | ⟨x - p, x - p⟩_ε = -r ^ 2}` in `(ℝ^m, ⟨·, ·⟩_ε)`. -/
 def pseudoHyperbolicSphere : Set (Fin m → ℝ) := {x | signedInner ε (x - p) (x - p) = -(r ^ 2)}
+
 lemma pseudoHyperbolicSphere_def :
     pseudoHyperbolicSphere ε p r = {x | signedInner ε (x - p) (x - p) = -(r ^ 2)} := rfl
 end GeneralQuadric
@@ -148,22 +180,29 @@ section Translations
 variable {m : ℕ} {ε p x : Fin m → ℝ} {r : ℝ}
 @[simp, grind =] lemma mem_pseudoSphere_iff :
     x ∈ pseudoSphere ε p r ↔ signedInner ε (x - p) (x - p) = r ^ 2 := Iff.rfl
+
 @[simp, grind =] lemma mem_pseudoHyperbolicSphere_iff :
     x ∈ pseudoHyperbolicSphere ε p r ↔ signedInner ε (x - p) (x - p) = -(r ^ 2) := Iff.rfl
+
 lemma mem_pseudoSphere_iff_sub_mem_zero : x ∈ pseudoSphere ε p r ↔ x - p ∈ pseudoSphere ε 0 r := by
   simp only [mem_pseudoSphere_iff, sub_zero]
+
 lemma add_mem_pseudoSphere_iff : x + p ∈ pseudoSphere ε p r ↔ x ∈ pseudoSphere ε 0 r := by
   simp only [mem_pseudoSphere_iff, add_sub_cancel_right, sub_zero]
+
 lemma image_add_pseudoSphere (ε p : Fin m → ℝ) (r : ℝ) :
     (· + p) '' pseudoSphere ε 0 r = pseudoSphere ε p r :=
   Set.ext fun y ↦ ⟨fun ⟨_, hx, hxy⟩ ↦ hxy ▸ add_mem_pseudoSphere_iff.mpr hx,
     fun hy ↦ ⟨y - p, mem_pseudoSphere_iff_sub_mem_zero.mp hy, sub_add_cancel y p⟩⟩
+
 lemma mem_pseudoHyperbolicSphere_iff_sub_mem_zero :
     x ∈ pseudoHyperbolicSphere ε p r ↔ x - p ∈ pseudoHyperbolicSphere ε 0 r := by
   simp only [mem_pseudoHyperbolicSphere_iff, sub_zero]
+
 lemma add_mem_pseudoHyperbolicSphere_iff :
     x + p ∈ pseudoHyperbolicSphere ε p r ↔ x ∈ pseudoHyperbolicSphere ε 0 r := by
   simp only [mem_pseudoHyperbolicSphere_iff, add_sub_cancel_right, sub_zero]
+
 lemma image_add_pseudoHyperbolicSphere (ε p : Fin m → ℝ) (r : ℝ) :
     (· + p) '' pseudoHyperbolicSphere ε 0 r = pseudoHyperbolicSphere ε p r :=
   Set.ext fun y ↦ ⟨fun ⟨_, hx, hxy⟩ ↦ hxy ▸ add_mem_pseudoHyperbolicSphere_iff.mpr hx,
@@ -173,22 +212,29 @@ end Translations
 /-- Pseudo-Riemannian hypersphere `S_1^3(p, r)` in Minkowski spacetime `E_1^4`. -/
 def pseudoHypersphere (p : Fin 4 → ℝ) (r : ℝ) : Set (Fin 4 → ℝ) :=
   pseudoSphere minkowski13Sign p r
+
 lemma pseudoHypersphere_def (p : Fin 4 → ℝ) (r : ℝ) :
     pseudoHypersphere p r = pseudoSphere minkowski13Sign p r := rfl
+
 @[simp, grind =] lemma mem_pseudoHypersphere_iff {p x : Fin 4 → ℝ} {r : ℝ} :
     x ∈ pseudoHypersphere p r ↔ minkowskiInner (x - p) (x - p) = r ^ 2 := Iff.rfl
+
 /-- Pseudo-Riemannian hyperbolic hypersphere `H_0^3(p, r)` in `E_1^4`. -/
 def pseudoHyperbolicHypersphere (p : Fin 4 → ℝ) (r : ℝ) : Set (Fin 4 → ℝ) :=
   pseudoHyperbolicSphere minkowski13Sign p r
+
 lemma pseudoHyperbolicHypersphere_def (p : Fin 4 → ℝ) (r : ℝ) :
     pseudoHyperbolicHypersphere p r = pseudoHyperbolicSphere minkowski13Sign p r := rfl
+
 @[simp, grind =] lemma mem_pseudoHyperbolicHypersphere_iff {p x : Fin 4 → ℝ} {r : ℝ} :
     x ∈ pseudoHyperbolicHypersphere p r ↔ minkowskiInner (x - p) (x - p) = -(r ^ 2) := Iff.rfl
+
 /-- Nonzero-radius displacements on `pseudoHypersphere` are spacelike. -/
 theorem isSpacelikeVec_sub_of_mem_pseudoHypersphere {p x : Fin 4 → ℝ} {r : ℝ} (hr : r ≠ 0)
     (hx : x ∈ pseudoHypersphere p r) : IsSpacelikeVec minkowskiBilin (x - p) := by
   rw [isSpacelikeVec_minkowskiBilin_iff, mem_pseudoHypersphere_iff.mp hx]
   exact sq_pos_of_ne_zero hr
+
 /-- Nonzero-radius displacements on `pseudoHyperbolicHypersphere` are timelike. -/
 theorem isTimelikeVec_sub_of_mem_pseudoHyperbolicHypersphere {p x : Fin 4 → ℝ} {r : ℝ}
     (hr : r ≠ 0) (hx : x ∈ pseudoHyperbolicHypersphere p r) :
@@ -201,6 +247,7 @@ theorem splitSignedEquiv_mem_pseudoSphere_iff {s r : ℕ} {c : ℝ} (p : (Fin s 
     splitSignedEquiv s r ℝ p ∈ pseudoSphere (pseudoEuclideanSign (r + s) s) 0 c ↔
       p ∈ hyperbolicQuadric s r (c ^ 2) := by
   rw [mem_pseudoSphere_iff, sub_zero, signedInner_def, ← mem_hyperbolicQuadric_iff_signedBilinForm]
+
 /-- Bridge from centered `pseudoHyperbolicSphere` at `0` to `hyperbolicQuadric`. -/
 theorem splitSignedEquiv_mem_pseudoHyperbolicSphere_iff {s r : ℕ} {c : ℝ}
     (p : (Fin s → ℝ) × (Fin r → ℝ)) :
@@ -218,21 +265,26 @@ def minkowskiSplitEquiv : ((Fin 1 → ℝ) × (Fin 3 → ℝ)) ≃ₗ[ℝ] (Fin 
   right_inv v := by ext i; cases i using Fin.cases <;> rfl
   map_add' p q := by ext i; cases i using Fin.cases <;> rfl
   map_smul' c p := by ext i; cases i using Fin.cases <;> rfl
+
 @[simp, grind =] lemma minkowskiSplitEquiv_apply (p : (Fin 1 → ℝ) × (Fin 3 → ℝ)) :
     minkowskiSplitEquiv p = Fin.cons (p.1 0) p.2 := rfl
+
 @[simp, grind =] lemma minkowskiSplitEquiv_symm_apply (v : Fin 4 → ℝ) :
     minkowskiSplitEquiv.symm v = (fun _ ↦ v 0, fun j ↦ v j.succ) := rfl
+
 /-- `minkowskiSplitEquiv` intertwines `minkowskiInner` with `signatureBilin 1 3 ℝ`. -/
 theorem minkowskiInner_minkowskiSplitEquiv (p q : (Fin 1 → ℝ) × (Fin 3 → ℝ)) :
     minkowskiInner (minkowskiSplitEquiv p) (minkowskiSplitEquiv q) = signatureBilin 1 3 ℝ p q := by
   simp only [minkowskiInner_apply, signatureBilin_apply, Fin.sum_univ_one, Fin.sum_univ_three,
     minkowskiSplitEquiv_apply, Fin.cons_zero]
   change -(p.1 0) * q.1 0 + p.2 0 * q.2 0 + p.2 1 * q.2 1 + p.2 2 * q.2 2 = _; ring
+
 /-- Bridge identifying centered `pseudoHypersphere 0 r` with `hyperbolicQuadric 1 3 (r ^ 2)`. -/
 theorem minkowskiSplitEquiv_mem_pseudoHypersphere_iff (p : (Fin 1 → ℝ) × (Fin 3 → ℝ)) (r : ℝ) :
     minkowskiSplitEquiv p ∈ pseudoHypersphere 0 r ↔ p ∈ hyperbolicQuadric 1 3 (r ^ 2) := by
   rw [mem_pseudoHypersphere_iff, sub_zero, minkowskiInner_minkowskiSplitEquiv,
     mem_hyperbolicQuadric_iff, signatureQuad_eq_signatureBilin_self]
+
 /-- Bridge identifying `pseudoHyperbolicHypersphere 0 r` with `hyperbolicQuadric 1 3 (-(r ^ 2))`. -/
 theorem minkowskiSplitEquiv_mem_pseudoHyperbolicHypersphere_iff
     (p : (Fin 1 → ℝ) × (Fin 3 → ℝ)) (r : ℝ) :
@@ -251,12 +303,16 @@ section SignedCross4
 coordinatewise as `k ↦ ε k * (-1) ^ (k : ℕ) * det (submatrix ![x, y, z] id (Fin.succAbove k))`. -/
 def signedCross4 (ε x y z : Fin 4 → ℝ) : Fin 4 → ℝ :=
   fun k ↦ ε k * (-1 : ℝ) ^ (k : ℕ) * Matrix.det (Matrix.submatrix ![x, y, z] id (Fin.succAbove k))
+
 lemma signedCross4_def (ε x y z : Fin 4 → ℝ) : signedCross4 ε x y z = fun k ↦
     ε k * (-1 : ℝ) ^ (k : ℕ) * Matrix.det (Matrix.submatrix ![x, y, z] id (Fin.succAbove k)) := rfl
+
 lemma signedCross4_apply (ε x y z : Fin 4 → ℝ) (k : Fin 4) : signedCross4 ε x y z k =
     ε k * (-1 : ℝ) ^ (k : ℕ) * Matrix.det (Matrix.submatrix ![x, y, z] id (Fin.succAbove k)) := rfl
+
 /-- Lorentzian ternary cross product on `E_1^4` (`signedCross4 minkowski13Sign`). -/
 def lorentzCross4 (x y z : Fin 4 → ℝ) : Fin 4 → ℝ := signedCross4 minkowski13Sign x y z
+
 lemma lorentzCross4_def (x y z : Fin 4 → ℝ) :
     lorentzCross4 x y z = signedCross4 minkowski13Sign x y z := rfl
 
@@ -271,18 +327,22 @@ private lemma cross_expand (k : Fin 4) :
       x (k.succAbove 2) * y (k.succAbove 0) * z (k.succAbove 1) -
       x (k.succAbove 2) * y (k.succAbove 1) * z (k.succAbove 0)) := by
   rw [signedCross4_apply, Matrix.det_fin_three]; rfl
+
 @[simp, grind =] lemma signedCross4_apply_zero :
     signedCross4 ε x y z 0 = ε 0 * (x 1 * y 2 * z 3 - x 1 * y 3 * z 2 - x 2 * y 1 * z 3 +
       x 2 * y 3 * z 1 + x 3 * y 1 * z 2 - x 3 * y 2 * z 1) := by
   rw [cross_expand]; dsimp only [Fin.succAbove]; norm_num
+
 @[simp, grind =] lemma signedCross4_apply_one :
     signedCross4 ε x y z 1 = -(ε 1 * (x 0 * y 2 * z 3 - x 0 * y 3 * z 2 - x 2 * y 0 * z 3 +
       x 2 * y 3 * z 0 + x 3 * y 0 * z 2 - x 3 * y 2 * z 0)) := by
   rw [cross_expand]; dsimp only [Fin.succAbove]; norm_num
+
 @[simp, grind =] lemma signedCross4_apply_two :
     signedCross4 ε x y z 2 = ε 2 * (x 0 * y 1 * z 3 - x 0 * y 3 * z 1 - x 1 * y 0 * z 3 +
       x 1 * y 3 * z 0 + x 3 * y 0 * z 1 - x 3 * y 1 * z 0) := by
   rw [cross_expand]; dsimp only [Fin.succAbove]; norm_num
+
 @[simp, grind =] lemma signedCross4_apply_three :
     signedCross4 ε x y z 3 = -(ε 3 * (x 0 * y 1 * z 2 - x 0 * y 2 * z 1 - x 1 * y 0 * z 2 +
       x 1 * y 2 * z 0 + x 2 * y 0 * z 1 - x 2 * y 1 * z 0)) := by
@@ -299,6 +359,7 @@ def signedCross4Alt (ε : Fin 4 → ℝ) : AlternatingMap ℝ (Fin 4 → ℝ) (F
   map_update_add' v i a b := by ext k; exact (coordAlt ε k).map_update_add v i a b
   map_update_smul' v i c a := by ext k; exact (coordAlt ε k).map_update_smul v i c a
   map_eq_zero_of_eq' v i j hv hij := by ext k; exact (coordAlt ε k).map_eq_zero_of_eq v hv hij
+
 @[simp, grind =] lemma signedCross4Alt_apply (ε x y z : Fin 4 → ℝ) :
     signedCross4Alt ε ![x, y, z] = signedCross4 ε x y z := rfl
 
@@ -306,48 +367,65 @@ section CrossProps
 variable (ε : Fin 4 → ℝ)
 private lemma upd0 (y z u : Fin 4 → ℝ) : Function.update ![0, y, z] 0 u = ![u, y, z] := by
   ext i; fin_cases i <;> rfl
+
 private lemma upd1 (x z u : Fin 4 → ℝ) : Function.update ![x, 0, z] 1 u = ![x, u, z] := by
   ext i; fin_cases i <;> rfl
+
 private lemma upd2 (x y u : Fin 4 → ℝ) : Function.update ![x, y, 0] 2 u = ![x, y, u] := by
   ext i; fin_cases i <;> rfl
+
 private lemma swap_aux (u v : Fin 3 → Fin 4 → ℝ) {i j : Fin 3} (hij : i ≠ j)
     (heq : u = v ∘ Equiv.swap i j) : signedCross4Alt ε u = -signedCross4Alt ε v :=
   heq ▸ (signedCross4Alt ε).map_swap v hij
+
 lemma signedCross4_add_left (x₁ x₂ y z : Fin 4 → ℝ) :
     signedCross4 ε (x₁ + x₂) y z = signedCross4 ε x₁ y z + signedCross4 ε x₂ y z := by
   simpa [upd0] using (signedCross4Alt ε).map_update_add ![0, y, z] 0 x₁ x₂
+
 lemma signedCross4_add_mid (x y₁ y₂ z : Fin 4 → ℝ) :
     signedCross4 ε x (y₁ + y₂) z = signedCross4 ε x y₁ z + signedCross4 ε x y₂ z := by
   simpa [upd1] using (signedCross4Alt ε).map_update_add ![x, 0, z] 1 y₁ y₂
+
 lemma signedCross4_add_right (x y z₁ z₂ : Fin 4 → ℝ) :
     signedCross4 ε x y (z₁ + z₂) = signedCross4 ε x y z₁ + signedCross4 ε x y z₂ := by
   simpa [upd2] using (signedCross4Alt ε).map_update_add ![x, y, 0] 2 z₁ z₂
+
 lemma signedCross4_smul_left (c : ℝ) (x y z : Fin 4 → ℝ) :
     signedCross4 ε (c • x) y z = c • signedCross4 ε x y z := by
   simpa [upd0] using (signedCross4Alt ε).map_update_smul ![0, y, z] 0 c x
+
 lemma signedCross4_smul_mid (c : ℝ) (x y z : Fin 4 → ℝ) :
     signedCross4 ε x (c • y) z = c • signedCross4 ε x y z := by
   simpa [upd1] using (signedCross4Alt ε).map_update_smul ![x, 0, z] 1 c y
+
 lemma signedCross4_smul_right (c : ℝ) (x y z : Fin 4 → ℝ) :
     signedCross4 ε x y (c • z) = c • signedCross4 ε x y z := by
   simpa [upd2] using (signedCross4Alt ε).map_update_smul ![x, y, 0] 2 c z
 variable (x y z : Fin 4 → ℝ)
 @[simp, grind =] lemma signedCross4_zero_left : signedCross4 ε 0 y z = 0 := by
   simpa using signedCross4_smul_left ε 0 0 y z
+
 @[simp, grind =] lemma signedCross4_zero_mid : signedCross4 ε x 0 z = 0 := by
   simpa using signedCross4_smul_mid ε 0 x 0 z
+
 @[simp, grind =] lemma signedCross4_zero_right : signedCross4 ε x y 0 = 0 := by
   simpa using signedCross4_smul_right ε 0 x y 0
+
 @[simp, grind =] lemma signedCross4_self_left_mid : signedCross4 ε x x z = 0 :=
   (signedCross4Alt ε).map_eq_zero_of_eq ![x, x, z] (i := 0) (j := 1) rfl (by decide)
+
 @[simp, grind =] lemma signedCross4_self_mid_right : signedCross4 ε x y y = 0 :=
   (signedCross4Alt ε).map_eq_zero_of_eq ![x, y, y] (i := 1) (j := 2) rfl (by decide)
+
 @[simp, grind =] lemma signedCross4_self_left_right : signedCross4 ε x y x = 0 :=
   (signedCross4Alt ε).map_eq_zero_of_eq ![x, y, x] (i := 0) (j := 2) rfl (by decide)
+
 lemma signedCross4_swap_left_mid : signedCross4 ε y x z = -signedCross4 ε x y z :=
   swap_aux ε ![y, x, z] ![x, y, z] (i := 0) (j := 1) (by decide) (by ext i; fin_cases i <;> rfl)
+
 lemma signedCross4_swap_mid_right : signedCross4 ε x z y = -signedCross4 ε x y z :=
   swap_aux ε ![x, z, y] ![x, y, z] (i := 1) (j := 2) (by decide) (by ext i; fin_cases i <;> rfl)
+
 lemma signedCross4_swap_left_right : signedCross4 ε z y x = -signedCross4 ε x y z :=
   swap_aux ε ![z, y, x] ![x, y, z] (i := 0) (j := 2) (by decide) (by ext i; fin_cases i <;> rfl)
 end CrossProps
@@ -369,10 +447,13 @@ private lemma cross_orth {ε : Fin 4 → ℝ} (hε : IsCausalSignVec ε) {x y z 
     {j : Fin 4} (hj : 0 ≠ j) (h : (![w, x, y, z] : Matrix (Fin 4) (Fin 4) ℝ) 0 = ![w, x, y, z] j) :
     signedInner ε (signedCross4 ε x y z) w = 0 := by
   rw [signedInner_signedCross4 hε]; exact Matrix.det_zero_of_row_eq hj h
+
 lemma signedInner_signedCross4_left {ε : Fin 4 → ℝ} (hε : IsCausalSignVec ε) (x y z : Fin 4 → ℝ) :
     signedInner ε (signedCross4 ε x y z) x = 0 := cross_orth hε (j := 1) (by decide) rfl
+
 lemma signedInner_signedCross4_mid {ε : Fin 4 → ℝ} (hε : IsCausalSignVec ε) (x y z : Fin 4 → ℝ) :
     signedInner ε (signedCross4 ε x y z) y = 0 := cross_orth hε (j := 2) (by decide) rfl
+
 lemma signedInner_signedCross4_right {ε : Fin 4 → ℝ} (hε : IsCausalSignVec ε) (x y z : Fin 4 → ℝ) :
     signedInner ε (signedCross4 ε x y z) z = 0 := cross_orth hε (j := 3) (by decide) rfl
 
@@ -470,23 +551,30 @@ section UnitVecs
 variable (v w : ℝ)
 /-- Hyperbolic unit-quadric parametrization `(cosh v cosh w, sinh w, sinh v cosh w)` in `ℝ³`. -/
 noncomputable def hyperbolicUnitVec3 : Fin 3 → ℝ := ![cosh v * cosh w, sinh w, sinh v * cosh w]
+
 lemma hyperbolicUnitVec3_def :
     hyperbolicUnitVec3 v w = ![cosh v * cosh w, sinh w, sinh v * cosh w] := rfl
+
 @[simp, grind =] lemma hyperbolicUnitVec3_zero : hyperbolicUnitVec3 v w 0 = cosh v * cosh w := rfl
+
 @[simp, grind =] lemma hyperbolicUnitVec3_one : hyperbolicUnitVec3 v w 1 = sinh w := rfl
+
 @[simp, grind =] lemma hyperbolicUnitVec3_two : hyperbolicUnitVec3 v w 2 = sinh v * cosh w := rfl
+
 /-- Quadratic Lorentz identity `-h₀² + h₁² + h₂² = -1` for `hyperbolicUnitVec3`. -/
 theorem hyperbolicUnitVec3_lorentz_sq :
     -(hyperbolicUnitVec3 v w 0) ^ 2 + (hyperbolicUnitVec3 v w 1) ^ 2 +
       (hyperbolicUnitVec3 v w 2) ^ 2 = -1 := by
   simp only [hyperbolicUnitVec3_zero, hyperbolicUnitVec3_one, hyperbolicUnitVec3_two]
   linear_combination -(cosh w ^ 2) * Real.cosh_sq_sub_sinh_sq v - Real.cosh_sq_sub_sinh_sq w
+
 /-- Partial derivative of `hyperbolicUnitVec3` with respect to `v`. -/
 theorem hasDerivAt_hyperbolicUnitVec3_v :
     HasDerivAt (fun t ↦ hyperbolicUnitVec3 t w) ![sinh v * cosh w, 0, cosh v * cosh w] v := by
   refine hasDerivAt_pi.mpr fun i ↦ ?_; fin_cases i
   exacts [(Real.hasDerivAt_cosh v).mul_const _, hasDerivAt_const _ _,
     (Real.hasDerivAt_sinh v).mul_const _]
+
 /-- Partial derivative of `hyperbolicUnitVec3` with respect to `w`. -/
 theorem hasDerivAt_hyperbolicUnitVec3_w :
     HasDerivAt (fun t ↦ hyperbolicUnitVec3 v t) ![cosh v * sinh w, cosh w, sinh v * sinh w] w := by
@@ -496,23 +584,30 @@ theorem hasDerivAt_hyperbolicUnitVec3_w :
 
 /-- Spherical unit-quadric parametrization `(cos v cos w, sin v cos w, sin w)` in `ℝ³`. -/
 noncomputable def sphericalUnitVec3 : Fin 3 → ℝ := ![cos v * cos w, sin v * cos w, sin w]
+
 lemma sphericalUnitVec3_def :
     sphericalUnitVec3 v w = ![cos v * cos w, sin v * cos w, sin w] := rfl
+
 @[simp, grind =] lemma sphericalUnitVec3_zero : sphericalUnitVec3 v w 0 = cos v * cos w := rfl
+
 @[simp, grind =] lemma sphericalUnitVec3_one : sphericalUnitVec3 v w 1 = sin v * cos w := rfl
+
 @[simp, grind =] lemma sphericalUnitVec3_two : sphericalUnitVec3 v w 2 = sin w := rfl
+
 /-- Euclidean unit-sphere identity `s₀² + s₁² + s₂² = 1` for `sphericalUnitVec3`. -/
 theorem sphericalUnitVec3_sq_sum :
     (sphericalUnitVec3 v w 0) ^ 2 + (sphericalUnitVec3 v w 1) ^ 2 +
       (sphericalUnitVec3 v w 2) ^ 2 = 1 := by
   simp only [sphericalUnitVec3_zero, sphericalUnitVec3_one, sphericalUnitVec3_two]
   linear_combination (cos w ^ 2) * Real.cos_sq_add_sin_sq v + Real.cos_sq_add_sin_sq w
+
 /-- Partial derivative of `sphericalUnitVec3` with respect to `v`. -/
 theorem hasDerivAt_sphericalUnitVec3_v :
     HasDerivAt (fun t ↦ sphericalUnitVec3 t w) ![-sin v * cos w, cos v * cos w, 0] v := by
   refine hasDerivAt_pi.mpr fun i ↦ ?_; fin_cases i
   exacts [(Real.hasDerivAt_cos v).mul_const _, (Real.hasDerivAt_sin v).mul_const _,
     hasDerivAt_const _ _]
+
 /-- Partial derivative of `sphericalUnitVec3` with respect to `w`. -/
 theorem hasDerivAt_sphericalUnitVec3_w :
     HasDerivAt (fun t ↦ sphericalUnitVec3 v t) ![-cos v * sin w, -sin v * sin w, cos w] w := by
@@ -668,10 +763,13 @@ private lemma eq_zero_of_signed5_combo {σ : ℝ} (hσ : σ ^ 2 = 1) {c s : ℝ 
 
 private lemma hyp_dc (t : ℝ) : HasDerivAt cosh (1 * sinh t) t := by
   simpa using Real.hasDerivAt_cosh t
+
 private lemma hyp_id (t : ℝ) : cosh t ^ 2 - 1 * sinh t ^ 2 = 1 := by
   simp [Real.cosh_sq_sub_sinh_sq]
+
 private lemma cir_dc (t : ℝ) : HasDerivAt cos (-1 * sin t) t :=
   (Real.hasDerivAt_cos t).congr_deriv (by ring)
+
 private lemma cir_id (t : ℝ) : cos t ^ 2 - (-1) * sin t ^ 2 = 1 := by
   linear_combination Real.cos_sq_add_sin_sq t
 
@@ -679,15 +777,18 @@ private lemma cir_id (t : ℝ) : cos t ^ 2 - (-1) * sin t ^ 2 = 1 := by
 theorem eq_zero_of_coshSinh_combo_of_isOpen {V : Set ℝ} (hV : IsOpen V) (hVne : V.Nonempty)
     {c₁ c₂ : ℝ} (h : ∀ t ∈ V, c₁ * cosh t + c₂ * sinh t = 0) : c₁ = 0 ∧ c₂ = 0 :=
   eq_zero_of_signed2_combo (σ := 1) hyp_dc Real.hasDerivAt_sinh hyp_id hV hVne h
+
 /-- Univariate open-set linear independence of `{cos, sin}` on any nonempty open `V ⊆ ℝ`. -/
 theorem eq_zero_of_cosSin_combo_of_isOpen {V : Set ℝ} (hV : IsOpen V) (hVne : V.Nonempty)
     {c₁ c₂ : ℝ} (h : ∀ t ∈ V, c₁ * cos t + c₂ * sin t = 0) : c₁ = 0 ∧ c₂ = 0 :=
   eq_zero_of_signed2_combo (σ := -1) cir_dc Real.hasDerivAt_sin cir_id hV hVne h
+
 /-- Univariate open-set linear independence of `{cosh², cosh, sinh cosh, sinh², sinh}`. -/
 theorem eq_zero_of_coshSinh5_combo_of_isOpen {W : Set ℝ} (hW : IsOpen W) (hWne : W.Nonempty)
     {a b c d e : ℝ} (h : ∀ t ∈ W, a * cosh t ^ 2 + b * cosh t + c * (sinh t * cosh t) +
       d * sinh t ^ 2 + e * sinh t = 0) : a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 ∧ e = 0 :=
   eq_zero_of_signed5_combo (σ := 1) (by norm_num) hyp_dc Real.hasDerivAt_sinh hyp_id hW hWne h
+
 /-- Univariate open-set linear independence of `{cos², cos, sin cos, sin², sin}`. -/
 theorem eq_zero_of_cosSin5_combo_of_isOpen {W : Set ℝ} (hW : IsOpen W) (hWne : W.Nonempty)
     {a b c d e : ℝ} (h : ∀ t ∈ W, a * cos t ^ 2 + b * cos t + c * (sin t * cos t) +
@@ -718,6 +819,7 @@ theorem eq_zero_of_hyperbolicAffine_of_isOpen {V W : Set ℝ} (hV : IsOpen V) (h
     Real.hasDerivAt_sinh hyp_id hV hVne hW hWne (c₀ := c₀) (c₁ := c₁) (c₂ := c₃) (c₃ := c₂)
     fun v hv w hw ↦ by linear_combination h v hv w hw
   exact ⟨h0, h1, h2, h3⟩
+
 /-- Bivariate open-set linear independence of `{1, cos v cos w, sin v cos w, sin w}`. -/
 theorem eq_zero_of_sphericalAffine_of_isOpen {V W : Set ℝ} (hV : IsOpen V) (hVne : V.Nonempty)
     (hW : IsOpen W) (hWne : W.Nonempty) {c₀ c₁ c₂ c₃ : ℝ}
@@ -750,6 +852,7 @@ private lemma eq_zero_of_signed9 {σ : ℝ} (hσ : σ ^ 2 = 1) {c s : ℝ → �
 private lemma sum_fin9 (f : Fin 9 → ℝ) :
     ∑ i : Fin 9, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 := by
   rw [show (Finset.univ : Finset (Fin 9)) = {0, 1, 2, 3, 4, 5, 6, 7, 8} by decide]; simp [add_assoc]
+
 private lemma sum_fin10 (f : Fin 10 → ℝ) :
     ∑ i : Fin 10, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 := by
   rw [show (Finset.univ : Finset (Fin 10)) = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9} by decide]
@@ -761,6 +864,7 @@ noncomputable def hyperbolicBasis10 : Fin 10 → ℝ × ℝ → ℝ :=
     fun p ↦ sinh p.1 ^ 2 * cosh p.2 ^ 2, fun p ↦ cosh p.1 * sinh p.2 * cosh p.2,
     fun p ↦ sinh p.1 * cosh p.1 * cosh p.2 ^ 2, fun p ↦ sinh p.1 * sinh p.2 * cosh p.2,
     fun p ↦ cosh p.1 * cosh p.2, fun p ↦ sinh p.2, fun p ↦ sinh p.1 * cosh p.2, fun _ ↦ 1]
+
 lemma hyperbolicBasis10_def :
     hyperbolicBasis10 = ![fun p ↦ cosh p.1 ^ 2 * cosh p.2 ^ 2, fun p ↦ sinh p.2 ^ 2,
       fun p ↦ sinh p.1 ^ 2 * cosh p.2 ^ 2, fun p ↦ cosh p.1 * sinh p.2 * cosh p.2,
@@ -770,18 +874,27 @@ section Hyp10Eval
 variable (p : ℝ × ℝ)
 @[simp, grind =] lemma hyperbolicBasis10_zero :
     hyperbolicBasis10 0 p = cosh p.1 ^ 2 * cosh p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_one : hyperbolicBasis10 1 p = sinh p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_two :
     hyperbolicBasis10 2 p = sinh p.1 ^ 2 * cosh p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_three :
     hyperbolicBasis10 3 p = cosh p.1 * sinh p.2 * cosh p.2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_four :
     hyperbolicBasis10 4 p = sinh p.1 * cosh p.1 * cosh p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_five :
     hyperbolicBasis10 5 p = sinh p.1 * sinh p.2 * cosh p.2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_six : hyperbolicBasis10 6 p = cosh p.1 * cosh p.2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_seven : hyperbolicBasis10 7 p = sinh p.2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_eight : hyperbolicBasis10 8 p = sinh p.1 * cosh p.2 := rfl
+
 @[simp, grind =] lemma hyperbolicBasis10_nine : hyperbolicBasis10 9 p = 1 := rfl
 end Hyp10Eval
 
@@ -800,6 +913,7 @@ theorem hyperbolicBasis10_syzygy (p : ℝ × ℝ) :
   simp only [hyperbolicUnitVec3_zero, hyperbolicUnitVec3_one, hyperbolicUnitVec3_two] at h
   simp only [hyperbolicBasis10_zero, hyperbolicBasis10_one, hyperbolicBasis10_two,
     hyperbolicBasis10_nine]; linear_combination -h
+
 /-- The full `10`-element family `hyperbolicBasis10` is **linearly dependent** over `ℝ`. -/
 theorem not_linearIndependent_hyperbolicBasis10 : ¬ LinearIndependent ℝ hyperbolicBasis10 := by
   intro hli; let g : Fin 10 → ℝ := ![1, -1, -1, 0, 0, 0, 0, 0, 0, -1]
@@ -811,6 +925,7 @@ theorem not_linearIndependent_hyperbolicBasis10 : ¬ LinearIndependent ℝ hyper
       (-1) * hyperbolicBasis10 9 p = 0
     linear_combination hyperbolicBasis10_syzygy p
   have h0 := (Fintype.linearIndependent_iff.mp hli) g hsum 0; norm_num [g] at h0
+
 /-- Linear independence of the first `9` entries of `hyperbolicBasis10` on open `V × W ⊆ ℝ²`. -/
 theorem eq_zero_of_sum_hyperbolicBasis9_of_isOpen {V W : Set ℝ} (hV : IsOpen V) (hVne : V.Nonempty)
     (hW : IsOpen W) (hWne : W.Nonempty) {c : Fin 9 → ℝ}
@@ -824,6 +939,7 @@ theorem eq_zero_of_sum_hyperbolicBasis9_of_isOpen {V W : Set ℝ} (hV : IsOpen V
         hyperbolicBasis10_six, hyperbolicBasis10_seven, hyperbolicBasis10_eight] at hvw
       linear_combination hvw
   ext i; fin_cases i <;> assumption
+
 /-- Exact kernel characterization for `hyperbolicBasis10` on any nonempty open rectangle `V × W`. -/
 theorem sum_hyperbolicBasis10_eq_zero_of_isOpen_iff {V W : Set ℝ} (hV : IsOpen V)
     (hVne : V.Nonempty) (hW : IsOpen W) (hWne : W.Nonempty) (c : Fin 10 → ℝ) :
@@ -857,6 +973,7 @@ noncomputable def sphericalBasis9 : Fin 9 → ℝ × ℝ → ℝ :=
     fun p ↦ cos p.1 * sin p.1 * cos p.2 ^ 2, fun p ↦ cos p.1 * sin p.2 * cos p.2,
     fun p ↦ sin p.1 * sin p.2 * cos p.2, fun p ↦ cos p.1 * cos p.2, fun p ↦ sin p.1 * cos p.2,
     fun p ↦ sin p.2]
+
 lemma sphericalBasis9_def :
     sphericalBasis9 = ![fun p ↦ cos p.1 ^ 2 * cos p.2 ^ 2, fun p ↦ sin p.1 ^ 2 * cos p.2 ^ 2,
       fun p ↦ sin p.2 ^ 2, fun p ↦ cos p.1 * sin p.1 * cos p.2 ^ 2,
@@ -866,17 +983,25 @@ section Sph9Eval
 variable (p : ℝ × ℝ)
 @[simp, grind =] lemma sphericalBasis9_zero :
     sphericalBasis9 0 p = cos p.1 ^ 2 * cos p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_one :
     sphericalBasis9 1 p = sin p.1 ^ 2 * cos p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_two : sphericalBasis9 2 p = sin p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_three :
     sphericalBasis9 3 p = cos p.1 * sin p.1 * cos p.2 ^ 2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_four :
     sphericalBasis9 4 p = cos p.1 * sin p.2 * cos p.2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_five :
     sphericalBasis9 5 p = sin p.1 * sin p.2 * cos p.2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_six : sphericalBasis9 6 p = cos p.1 * cos p.2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_seven : sphericalBasis9 7 p = sin p.1 * cos p.2 := rfl
+
 @[simp, grind =] lemma sphericalBasis9_eight : sphericalBasis9 8 p = sin p.2 := rfl
 end Sph9Eval
 
@@ -886,6 +1011,7 @@ theorem sphericalBasis9_sq_sum (p : ℝ × ℝ) :
   have h := sphericalUnitVec3_sq_sum p.1 p.2
   simp only [sphericalUnitVec3_zero, sphericalUnitVec3_one, sphericalUnitVec3_two] at h
   simp only [sphericalBasis9_zero, sphericalBasis9_one, sphericalBasis9_two]; linear_combination h
+
 /-- Linear independence of the `9` spherical quadratic-linear functions `sphericalBasis9` on any
 nonempty open rectangle `V × W ⊆ ℝ²`. -/
 theorem eq_zero_of_sum_sphericalBasis9_of_isOpen {V W : Set ℝ} (hV : IsOpen V) (hVne : V.Nonempty)

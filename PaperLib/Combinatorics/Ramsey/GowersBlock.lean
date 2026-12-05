@@ -177,7 +177,9 @@ lemma apply_le (p : SubBlock k) (n : ℕ) : p n ≤ k := p.le_top n
 instance instZero : Zero (SubBlock k) := ⟨⟨0, fun _ ↦ Nat.zero_le k⟩⟩
 
 @[simp] lemma toFinsupp_zero : (0 : SubBlock k).toFinsupp = 0 := by rfl
+
 @[simp, grind =] lemma zero_apply (n : ℕ) : (0 : SubBlock k) n = 0 := by rfl
+
 @[simp, grind =] lemma support_zero : (0 : SubBlock k).support = ∅ := Finsupp.support_zero
 
 @[simp]
@@ -202,9 +204,13 @@ lemma support_max (p q : SubBlock k) : (p ⊔ q).support = p.support ∪ q.suppo
   classical exact Finsupp.support_sup p.toFinsupp q.toFinsupp
 
 lemma max_comm (p q : SubBlock k) : p ⊔ q = q ⊔ p := by ext n; simp [Nat.max_comm]
+
 lemma max_assoc (p q r : SubBlock k) : (p ⊔ q) ⊔ r = p ⊔ (q ⊔ r) := by ext n; simp [Nat.max_assoc]
+
 lemma max_idem (p : SubBlock k) : p ⊔ p = p := by ext n; simp
+
 @[simp] lemma zero_max (p : SubBlock k) : 0 ⊔ p = p := by ext n; simp
+
 @[simp] lemma max_zero (p : SubBlock k) : p ⊔ 0 = p := by ext n; simp
 
 /-- The tetris operation $T(p)(n) = \max(p(n) - 1, 0)$ on `SubBlock k`. -/
@@ -225,6 +231,7 @@ lemma tetris_iterate_apply (p : SubBlock k) (i n : ℕ) : (tetris^[i] p) n = p n
   | succ i ih => rw [Function.iterate_succ_apply, ih, tetris_apply]; omega
 
 @[simp] lemma tetris_zero : tetris (0 : SubBlock k) = 0 := by ext n; simp
+
 @[simp] lemma tetris_iterate_zero (i : ℕ) : tetris^[i] (0 : SubBlock k) = 0 := by ext n; simp
 
 lemma tetris_iterate_eq_zero_of_le {p : SubBlock k} {i : ℕ} (hi : k ≤ i) :
@@ -418,6 +425,7 @@ namespace FinBlock
 variable {k : ℕ}
 
 lemma coe_eq (p : FinBlock k) : (p : ℕ → ℕ) = p.toSubBlock := by rfl
+
 @[simp, grind =] lemma toSubBlock_apply (p : FinBlock k) (n : ℕ) : p.toSubBlock n = p n := by rfl
 
 lemma toSubBlock_injective : Function.Injective (toSubBlock : FinBlock k → SubBlock k) :=
@@ -465,10 +473,14 @@ noncomputable instance instMax : Max (FinBlock k) :=
 
 @[simp] lemma toSubBlock_max (p q : FinBlock k) :
     (p ⊔ q).toSubBlock = p.toSubBlock ⊔ q.toSubBlock := by rfl
+
 @[simp, grind =] lemma max_apply (p q : FinBlock k) (n : ℕ) : (p ⊔ q) n = max (p n) (q n) := by rfl
+
 @[simp, grind =] lemma support_max (p q : FinBlock k) : (p ⊔ q).support = p.support ∪ q.support :=
   SubBlock.support_max p.toSubBlock q.toSubBlock
+
 lemma max_comm (p q : FinBlock k) : p ⊔ q = q ⊔ p := toSubBlock_injective (SubBlock.max_comm _ _)
+
 lemma max_assoc (p q r : FinBlock k) : (p ⊔ q) ⊔ r = p ⊔ (q ⊔ r) :=
   toSubBlock_injective (SubBlock.max_assoc _ _ _)
 
@@ -935,7 +947,9 @@ def tail (P : BlockSeq k) (n : ℕ) : BlockSeq k where
   strictMono_support _ _ hij := P.strictMono_support (Nat.add_lt_add_left hij n)
 
 @[simp] lemma tail_apply (P : BlockSeq k) (n m : ℕ) : P.tail n m = P (n + m) := by rfl
+
 lemma tail_zero (P : BlockSeq k) : P.tail 0 = P := by ext n; simp [tail_apply]
+
 lemma tail_tail (P : BlockSeq k) (m n : ℕ) : (P.tail m).tail n = P.tail (m + n) := by
   ext r; simp [tail_apply, add_assoc]
 

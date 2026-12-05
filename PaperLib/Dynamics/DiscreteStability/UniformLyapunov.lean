@@ -34,14 +34,12 @@ Chapter 2, Theorem 2.19; Grimm, Messina, Tuna & Teel, *IEEE Trans. Automat. Cont
    `Dynamics.IsPositiveInvariantSet`, uniform $\varepsilon$–$\delta$ Lyapunov stability, asymptotic
    convergence `σ (g^[k] x₀) → 0` and `V (g^[k] x₀) → 0`, and point-to-set distance convergence
    `Metric.infDist (g^[k] x₀) G → 0`.
-4. **Contraction and descent-sharpness results
-   (`Dynamics.isDiscreteLyapunovOn_smul_norm_sq`,
-   `Dynamics.not_isDiscreteLyapunovOn_id_norm_of_nontrivial`,
-   `Dynamics.euclideanHalfContraction_isDiscreteLyapunovOn`,
+4. **Planar contraction and descent-sharpness witnesses
+   (`Dynamics.euclideanHalfContraction_isDiscreteLyapunovOn`,
    `Dynamics.not_isDiscreteLyapunovOn_id_norm`)**:
-   quadratic Lyapunov verification for linear contractions `g x = c • x` (`0 ≤ c < 1`) on real
-   normed spaces (and specifically `(1 / 2) • x` on `EuclideanSpace ℝ (Fin 2)`), and sharpness of
-   the strict class-$\mathcal{K}$ descent term `- αV (σ x)` via `g = id` and `V x = ‖x‖`.
+   quadratic Lyapunov verification for the linear contraction `g x = (1 / 2 : ℝ) • x` on
+   `EuclideanSpace ℝ (Fin 2)`, and sharpness of the strict class-$\mathcal{K}$ descent term
+   `- αV (σ x)` via `g = id` and `σ x = V x = ‖x‖` on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
 
@@ -68,9 +66,7 @@ Chapter 2, Theorem 2.19; Grimm, Messina, Tuna & Teel, *IEEE Trans. Automat. Cont
   `Dynamics.IsDiscreteLyapunovOn.tendsto_measure_zero`,
   `Dynamics.IsDiscreteLyapunovOn.tendsto_value_zero`,
   `Dynamics.IsDiscreteLyapunovOn.tendsto_infDist_zero`.
-* `Dynamics.isDiscreteLyapunovOn_smul_norm_sq`,
-  `Dynamics.not_isDiscreteLyapunovOn_id_norm_of_nontrivial`,
-  `Dynamics.euclideanHalfContraction_isDiscreteLyapunovOn`,
+* `Dynamics.euclideanHalfContraction_isDiscreteLyapunovOn`,
   `Dynamics.not_isDiscreteLyapunovOn_id_norm`.
 -/
 
@@ -93,10 +89,12 @@ strictly positive. -/
 theorem isClassK_pos_iff {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) {r : ℝ} (hr : 0 ≤ r) :
     0 < γ r ↔ 0 < r :=
   ⟨fun h ↦ hγ.lt_of_apply_lt le_rfl hr (by simpa only [hγ.map_zero] using h), hγ.pos⟩
+
 /-- A class-$\mathcal{K}$ function preserves and reflects non-strict order on `[0, ∞)`. -/
 theorem isClassK_le_iff_le {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) {r₁ r₂ : ℝ}
     (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂) : γ r₁ ≤ γ r₂ ↔ r₁ ≤ r₂ :=
   ⟨hγ.le_of_apply_le hr₁ hr₂, fun h ↦ hγ.monotoneOn hr₁ hr₂ h⟩
+
 /-- A class-$\mathcal{K}$ function preserves and reflects strict order on `[0, ∞)`. -/
 theorem isClassK_lt_iff_lt {γ : ℝ → ℝ} (hγ : ODE.IsClassK γ) {r₁ r₂ : ℝ}
     (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂) : γ r₁ < γ r₂ ↔ r₁ < r₂ :=
@@ -116,6 +114,7 @@ theorem isClassKInf_iff_unbounded {γ : ℝ → ℝ} :
 
 /-- The rational saturation map `r ↦ r / (1 + r)` belongs to class $\mathcal{K}$. -/
 theorem isClassK_saturator : ODE.IsClassK (fun r : ℝ ↦ r / (1 + r)) := ODE.isClassK_div_one_add
+
 /-- The rational saturation map `r ↦ r / (1 + r)` is bounded above by `1` on `[0, ∞)`,
 hence does not belong to class $\mathcal{K}_\infty$. -/
 theorem not_isClassKInf_saturator : ¬ ODE.IsClassKInf (fun r : ℝ ↦ r / (1 + r)) := by
@@ -160,14 +159,18 @@ variable {X : Type*} [TopologicalSpace X] {G R : Set X} {σ : X → ℝ}
 
 /-- Continuity of `σ` on the region `R`. -/
 theorem continuousOn (h : IsStateMeasureOn G R σ) : ContinuousOn σ R := h.1
+
 /-- Nonnegativity of `σ` on `R`. -/
 theorem nonneg (h : IsStateMeasureOn G R σ) {x : X} (hx : x ∈ R) : 0 ≤ σ x := h.2.1 x hx
+
 /-- On `R`, `σ x = 0` if and only if `x ∈ G`. -/
 theorem eq_zero_iff (h : IsStateMeasureOn G R σ) {x : X} (hx : x ∈ R) : σ x = 0 ↔ x ∈ G :=
   h.2.2 x hx
+
 /-- Points of `G ∩ R` have zero state measure. -/
 theorem eq_zero_of_mem (h : IsStateMeasureOn G R σ) {x : X} (hxR : x ∈ R) (hxG : x ∈ G) :
     σ x = 0 := (h.eq_zero_iff hxR).mpr hxG
+
 /-- Any point of `R` with zero state measure belongs to `G`. -/
 theorem mem_of_eq_zero (h : IsStateMeasureOn G R σ) {x : X} (hxR : x ∈ R) (hσ : σ x = 0) :
     x ∈ G := (h.eq_zero_iff hxR).mp hσ
@@ -278,9 +281,11 @@ variable {X : Type*} {g : X → X} {R : Set X} {σ V : X → ℝ}
 
 /-- The region `R` is mapped into itself by `g`. -/
 theorem mapsTo (h : IsDiscreteLyapunovOn g R σ V) : Set.MapsTo g R R := h.1
+
 /-- Every forward iterate `g^[k] x` starting in `R` remains in `R`. -/
 theorem iterate_mem (h : IsDiscreteLyapunovOn g R σ V) {x : X} (hx : x ∈ R) (k : ℕ) :
     g^[k] x ∈ R := h.mapsTo.iterate k hx
+
 /-- The state measure `σ` is nonnegative on `R`. -/
 theorem nonneg_measure (h : IsDiscreteLyapunovOn g R σ V) {x : X} (hx : x ∈ R) : 0 ≤ σ x :=
   h.2.1 x hx
@@ -314,6 +319,7 @@ theorem antitone_iterate (h : IsDiscreteLyapunovOn g R σ V) {x : X} (hx : x ∈
 theorem sublevel_le_invariant (h : IsDiscreteLyapunovOn g R σ V) (c : ℝ) :
     IsPositiveInvariantSet g R {x ∈ R | V x ≤ c} :=
   ⟨Set.sep_subset R _, fun _ hx ↦ ⟨h.mapsTo hx.1, (h.step_le hx.1).trans hx.2⟩⟩
+
 /-- Open sublevel sets `{x ∈ R | V x < c}` are positively invariant inside `R` under `g`. -/
 theorem sublevel_lt_invariant (h : IsDiscreteLyapunovOn g R σ V) (c : ℝ) :
     IsPositiveInvariantSet g R {x ∈ R | V x < c} :=

@@ -281,6 +281,7 @@ end Putnam
 section Sharpness
 
 private noncomputable def e1Putnam : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (1, 0)
+
 private noncomputable def e2Putnam : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (0, 1)
 
 private lemma shift2Op_adjoint_apply (x : WithLp 2 (ℂ × ℂ)) :

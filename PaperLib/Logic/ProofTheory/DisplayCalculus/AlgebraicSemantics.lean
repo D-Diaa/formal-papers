@@ -34,8 +34,10 @@ def orientedLe {L : Type v} [LE L] : SortTag → L → L → Prop
 
 @[simp] theorem orientedLe_fSort {L : Type v} [LE L] (x y : L) :
     orientedLe .fSort x y ↔ x ≤ y := by rfl
+
 @[simp] theorem orientedLe_gSort {L : Type v} [LE L] (x y : L) :
     orientedLe .gSort x y ↔ y ≤ x := by rfl
+
 @[simp] theorem orientedLe_flip {L : Type v} [LE L] (s : SortTag) (x y : L) :
     orientedLe s.flip x y ↔ orientedLe s y x := by cases s <;> rfl
 
@@ -71,6 +73,7 @@ namespace LEAlgebra
 variable {sig : LESig.{u}}
 
 instance instLattice (A : LEAlgebra.{u, v} sig) : Lattice A.Carrier := A.lattice
+
 instance instBoundedOrder (A : LEAlgebra.{u, v} sig) : BoundedOrder A.Carrier := A.boundedOrder
 
 /-- Every primitive operation of an `LEAlgebra` is order-type monotone of type `sig.ot o`. -/
@@ -224,6 +227,7 @@ def interpStructOp (C : CompleteLEAlgebra.{u, v} sig) :
 @[simp] theorem interpStructOp_prim (C : CompleteLEAlgebra.{u, v} sig)
     {s : SortTag} (o : sig.Op s) (v : Fin (sig.arity o) → C.Carrier) :
     C.interpStructOp (.prim o) v = C.interp o v := by rfl
+
 @[simp] theorem interpStructOp_res (C : CompleteLEAlgebra.{u, v} sig) {s : SortTag} (o : sig.Op s)
     (k : Fin (sig.arity o)) (hnone : sig.primRes o k = none) (v : Fin (sig.arity o) → C.Carrier) :
     C.interpStructOp (.res o k hnone) v = C.resOp o k v (v k) := by rfl
@@ -474,14 +478,19 @@ def evalFormula (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) : Formula si
 
 @[simp] theorem evalFormula_atom (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) (a : α) :
     evalFormula A val (.atom a) = val a := by rfl
+
 @[simp] theorem evalFormula_bot (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) :
     evalFormula A val .bot = ⊥ := by rfl
+
 @[simp] theorem evalFormula_top (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) :
     evalFormula A val .top = ⊤ := by rfl
+
 @[simp] theorem evalFormula_and (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) (φ ψ) :
     evalFormula A val (.and φ ψ) = evalFormula A val φ ⊓ evalFormula A val ψ := by rfl
+
 @[simp] theorem evalFormula_or (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier) (φ ψ) :
     evalFormula A val (.or φ ψ) = evalFormula A val φ ⊔ evalFormula A val ψ := by rfl
+
 @[simp] theorem evalFormula_app (A : LEAlgebra.{u, v} sig) (val : α → A.Carrier)
     {s : SortTag} (o : sig.Op s) (args : Fin (sig.arity o) → Formula sig α) :
     evalFormula A val (.app o args) = A.interp o (fun i => evalFormula A val (args i)) := by rfl
@@ -516,14 +525,18 @@ def evalStruct (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier) :
 
 @[simp] theorem evalStruct_form (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier) (s A) :
     evalStruct C val (.form s A) = evalFormula C.toLEAlgebra val A := by rfl
+
 @[simp] theorem evalStruct_topHat (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier) :
     evalStruct C val .topHat = ⊤ := by rfl
+
 @[simp] theorem evalStruct_botCheck (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier) :
     evalStruct C val .botCheck = ⊥ := by rfl
+
 @[simp] theorem evalStruct_op (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier)
     {s : SortTag} (so : StructOp sig s) (args) :
     evalStruct C val (.op so args) = C.interpStructOp so (fun i => evalStruct C val (args i)) := by
   rfl
+
 @[simp] theorem evalStruct_cast (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carrier)
     {s₁ s₂ : SortTag} (h : s₁ = s₂) (X : Struct sig α s₁) :
     evalStruct C val (cast (congrArg (Struct sig α) h) X) = evalStruct C val X := by subst h; rfl
@@ -536,6 +549,7 @@ def evalMStruct (C : CompleteLEAlgebra.{u, v} sig) (ρ : (t : SortTag) → ℕ �
 
 @[simp] theorem evalMStruct_mvar (C : CompleteLEAlgebra.{u, v} sig) (ρ) (s : SortTag) (id : ℕ) :
     evalMStruct C ρ (.mvar s id) = ρ s id := by rfl
+
 @[simp] theorem evalMStruct_op (C : CompleteLEAlgebra.{u, v} sig) (ρ) {s : SortTag}
     (so : StructOp sig s) (args) :
     evalMStruct C ρ (.op so args) = C.interpStructOp so (fun i => evalMStruct C ρ (args i)) := by
@@ -552,16 +566,20 @@ theorem evalStruct_inst (C : CompleteLEAlgebra.{u, v} sig) (val : α → C.Carri
 /-- Formula-sequent validity `A ⊨ φ ≤ ψ` in an `LEAlgebra`. -/
 def ValidFormula (A : LEAlgebra.{u, v} sig) (φ ψ : Formula sig α) : Prop :=
   ∀ val : α → A.Carrier, evalFormula A val φ ≤ evalFormula A val ψ
+
 theorem validFormula_def (A : LEAlgebra.{u, v} sig) (φ ψ : Formula sig α) :
     ValidFormula A φ ψ = (∀ val, evalFormula A val φ ≤ evalFormula A val ψ) := by rfl
+
 @[simp] theorem validFormula_iff {A : LEAlgebra.{u, v} sig} {φ ψ : Formula sig α} :
     ValidFormula A φ ψ ↔ ∀ val, evalFormula A val φ ≤ evalFormula A val ψ := by rfl
 
 /-- Validity of a set of formula-sequent axioms `ax` in an `LEAlgebra`. -/
 def ValidAxioms (A : LEAlgebra.{u, v} sig) (ax : Set (Formula sig α × Formula sig α)) : Prop :=
   ∀ p ∈ ax, ValidFormula A p.1 p.2
+
 theorem validAxioms_def (A : LEAlgebra.{u, v} sig) (ax : Set (Formula sig α × Formula sig α)) :
     ValidAxioms A ax = (∀ p ∈ ax, ValidFormula A p.1 p.2) := by rfl
+
 @[simp] theorem validAxioms_iff {A : LEAlgebra.{u, v} sig}
     {ax : Set (Formula sig α × Formula sig α)} :
     ValidAxioms A ax ↔ ∀ p ∈ ax, ValidFormula A p.1 p.2 := by rfl
@@ -569,8 +587,10 @@ theorem validAxioms_def (A : LEAlgebra.{u, v} sig) (ax : Set (Formula sig α × 
 /-- Structural sequent validity `C ⊨ Γ ≤ Δ` in a `CompleteLEAlgebra`. -/
 def ValidSequent (C : CompleteLEAlgebra.{u, v} sig) (S : Sequent sig α) : Prop :=
   ∀ val : α → C.Carrier, evalStruct C val S.1 ≤ evalStruct C val S.2
+
 theorem validSequent_def (C : CompleteLEAlgebra.{u, v} sig) (S : Sequent sig α) :
     ValidSequent C S = (∀ val, evalStruct C val S.1 ≤ evalStruct C val S.2) := by rfl
+
 @[simp] theorem validSequent_iff {C : CompleteLEAlgebra.{u, v} sig} {S : Sequent sig α} :
     ValidSequent C S ↔ ∀ val, evalStruct C val S.1 ≤ evalStruct C val S.2 := by rfl
 
@@ -579,10 +599,12 @@ def ValidRule (C : CompleteLEAlgebra.{u, v} sig) (r : AnalyticStructuralRule sig
   ∀ ρ : (t : SortTag) → ℕ → C.Carrier,
     (∀ i : Fin r.numPrem, evalMStruct C ρ (r.premises i).1 ≤ evalMStruct C ρ (r.premises i).2) →
     evalMStruct C ρ r.concl.1 ≤ evalMStruct C ρ r.concl.2
+
 theorem validRule_def (C : CompleteLEAlgebra.{u, v} sig) (r : AnalyticStructuralRule sig) :
     ValidRule C r = (∀ ρ : (t : SortTag) → ℕ → C.Carrier,
       (∀ i : Fin r.numPrem, evalMStruct C ρ (r.premises i).1 ≤ evalMStruct C ρ (r.premises i).2) →
       evalMStruct C ρ r.concl.1 ≤ evalMStruct C ρ r.concl.2) := by rfl
+
 @[simp] theorem validRule_iff {C : CompleteLEAlgebra.{u, v} sig} {r : AnalyticStructuralRule sig} :
     ValidRule C r ↔ ∀ ρ : (t : SortTag) → ℕ → C.Carrier,
       (∀ i : Fin r.numPrem, evalMStruct C ρ (r.premises i).1 ≤ evalMStruct C ρ (r.premises i).2) →
@@ -591,9 +613,11 @@ theorem validRule_def (C : CompleteLEAlgebra.{u, v} sig) (r : AnalyticStructural
 /-- Validity of a set of analytic structural rules `RSet` in a `CompleteLEAlgebra`. -/
 def ValidRuleSet (C : CompleteLEAlgebra.{u, v} sig) (RSet : Set (AnalyticStructuralRule sig)) :
     Prop := ∀ r ∈ RSet, ValidRule C r
+
 theorem validRuleSet_def (C : CompleteLEAlgebra.{u, v} sig)
     (RSet : Set (AnalyticStructuralRule sig)) :
     ValidRuleSet C RSet = (∀ r ∈ RSet, ValidRule C r) := by rfl
+
 @[simp] theorem validRuleSet_iff {C : CompleteLEAlgebra.{u, v} sig}
     {RSet : Set (AnalyticStructuralRule sig)} :
     ValidRuleSet C RSet ↔ ∀ r ∈ RSet, ValidRule C r := by rfl
@@ -629,10 +653,14 @@ instance instFunLike : FunLike (LEAlgebraHom A B) A.Carrier B.Carrier where
 
 @[simp] theorem map_sup (h : LEAlgebraHom A B) (x y : A.Carrier) : h (x ⊔ y) = h x ⊔ h y :=
   h.map_sup' x y
+
 @[simp] theorem map_inf (h : LEAlgebraHom A B) (x y : A.Carrier) : h (x ⊓ y) = h x ⊓ h y :=
   h.map_inf' x y
+
 @[simp] theorem map_bot (h : LEAlgebraHom A B) : h ⊥ = ⊥ := h.map_bot'
+
 @[simp] theorem map_top (h : LEAlgebraHom A B) : h ⊤ = ⊤ := h.map_top'
+
 @[simp] theorem map_interp (h : LEAlgebraHom A B) {s : SortTag} (o : sig.Op s)
     (v : Fin (sig.arity o) → A.Carrier) : h (A.interp o v) = B.interp o (h ∘ v) := h.map_interp' o v
 
@@ -917,10 +945,13 @@ private theorem leLogicDeriv_app_mono_all {ax : Set (Formula sig α × Formula s
 
 private abbrev LindQ (sig : LESig.{u}) {α : Type w} (ax : Set (Formula sig α × Formula sig α)) :=
   Quotient (lindenbaumSetoid sig ax)
+
 private def lindMk {ax : Set (Formula sig α × Formula sig α)} (φ : Formula sig α) :
     LindQ sig ax := Quotient.mk (lindenbaumSetoid sig ax) φ
+
 private noncomputable def lindOut {ax : Set (Formula sig α × Formula sig α)} (x : LindQ sig ax) :
     Formula sig α := Quotient.out (s := lindenbaumSetoid sig ax) x
+
 private theorem lindMk_out {ax : Set (Formula sig α × Formula sig α)} (x : LindQ sig ax) :
     lindMk (ax := ax) (lindOut x) = x := Quotient.out_eq x
 
@@ -928,11 +959,13 @@ private def lindLe {ax : Set (Formula sig α × Formula sig α)} :
     LindQ sig ax → LindQ sig ax → Prop :=
   Quotient.lift₂ (LELogicDeriv sig ax) fun _ _ _ _ h₁ h₂ =>
     propext ⟨fun h => .trans h₁.2 (.trans h h₂.1), fun h => .trans h₁.1 (.trans h h₂.2)⟩
+
 private def lindSup {ax : Set (Formula sig α × Formula sig α)} :
     LindQ sig ax → LindQ sig ax → LindQ sig ax :=
   Quotient.lift₂ (fun φ ψ => lindMk (.or φ ψ)) fun _ _ _ _ h₁ h₂ => Quotient.sound
     ⟨.orL (.trans h₁.1 (.orR₁ _ _)) (.trans h₂.1 (.orR₂ _ _)),
      .orL (.trans h₁.2 (.orR₁ _ _)) (.trans h₂.2 (.orR₂ _ _))⟩
+
 private def lindInf {ax : Set (Formula sig α × Formula sig α)} :
     LindQ sig ax → LindQ sig ax → LindQ sig ax :=
   Quotient.lift₂ (fun φ ψ => lindMk (.and φ ψ)) fun _ _ _ _ h₁ h₂ => Quotient.sound

@@ -37,24 +37,30 @@ variable {V : Type*}
 /-- A graph $G$ *contains a $K_k$-immersion* if it contains an immersion of $K_k$ on `Fin k`. -/
 def HasCliqueImmersion (G : SimpleGraph V) (k : ℕ) : Prop :=
   G.HasImmersion (⊤ : SimpleGraph (Fin k))
+
 lemma hasCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
     G.HasCliqueImmersion k = G.HasImmersion (⊤ : SimpleGraph (Fin k)) := rfl
+
 @[grind =] lemma hasCliqueImmersion_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasCliqueImmersion k ↔ G.HasImmersion (⊤ : SimpleGraph (Fin k)) := Iff.rfl
 
 /-- A graph $G$ *contains a strong $K_k$-immersion* if it contains a strong immersion of $K_k$. -/
 def HasStrongCliqueImmersion (G : SimpleGraph V) (k : ℕ) : Prop :=
   G.HasStrongImmersion (⊤ : SimpleGraph (Fin k))
+
 lemma hasStrongCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
     G.HasStrongCliqueImmersion k = G.HasStrongImmersion (⊤ : SimpleGraph (Fin k)) := rfl
+
 @[grind =] lemma hasStrongCliqueImmersion_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasStrongCliqueImmersion k ↔ G.HasStrongImmersion (⊤ : SimpleGraph (Fin k)) := Iff.rfl
 
 /-- A graph $G$ *contains a totally odd $K_k$-immersion*. -/
 def HasTotallyOddCliqueImmersion (G : SimpleGraph V) (k : ℕ) : Prop :=
   G.HasTotallyOddImmersion (⊤ : SimpleGraph (Fin k))
+
 lemma hasTotallyOddCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
     G.HasTotallyOddCliqueImmersion k = G.HasTotallyOddImmersion (⊤ : SimpleGraph (Fin k)) := rfl
+
 @[grind =] lemma hasTotallyOddCliqueImmersion_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasTotallyOddCliqueImmersion k ↔ G.HasTotallyOddImmersion (⊤ : SimpleGraph (Fin k)) :=
   Iff.rfl
@@ -62,9 +68,11 @@ lemma hasTotallyOddCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
 /-- A graph $G$ *contains a strong totally odd $K_k$-immersion*. -/
 def HasStrongTotallyOddCliqueImmersion (G : SimpleGraph V) (k : ℕ) : Prop :=
   G.HasStrongTotallyOddImmersion (⊤ : SimpleGraph (Fin k))
+
 lemma hasStrongTotallyOddCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
     G.HasStrongTotallyOddCliqueImmersion k =
       G.HasStrongTotallyOddImmersion (⊤ : SimpleGraph (Fin k)) := rfl
+
 @[grind =] lemma hasStrongTotallyOddCliqueImmersion_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasStrongTotallyOddCliqueImmersion k ↔
       G.HasStrongTotallyOddImmersion (⊤ : SimpleGraph (Fin k)) := Iff.rfl
@@ -72,25 +80,31 @@ lemma hasStrongTotallyOddCliqueImmersion_def (G : SimpleGraph V) (k : ℕ) :
 /-- A subset $B \subseteq V$ supports a *clique immersion* in $G$. -/
 def HasCliqueImmersionOn (G : SimpleGraph V) (B : Set V) : Prop :=
   IsImmersion (⊤ : SimpleGraph B) G Subtype.val
+
 lemma hasCliqueImmersionOn_def (G : SimpleGraph V) (B : Set V) :
     G.HasCliqueImmersionOn B = IsImmersion (⊤ : SimpleGraph B) G Subtype.val := rfl
+
 @[grind =] lemma hasCliqueImmersionOn_iff (G : SimpleGraph V) (B : Set V) :
     G.HasCliqueImmersionOn B ↔ IsImmersion (⊤ : SimpleGraph B) G Subtype.val := Iff.rfl
 
 /-- A subset $B \subseteq V$ supports a *strong clique immersion* in $G$. -/
 def HasStrongCliqueImmersionOn (G : SimpleGraph V) (B : Set V) : Prop :=
   IsStrongImmersion (⊤ : SimpleGraph B) G Subtype.val
+
 lemma hasStrongCliqueImmersionOn_def (G : SimpleGraph V) (B : Set V) :
     G.HasStrongCliqueImmersionOn B = IsStrongImmersion (⊤ : SimpleGraph B) G Subtype.val := rfl
+
 @[grind =] lemma hasStrongCliqueImmersionOn_iff (G : SimpleGraph V) (B : Set V) :
     G.HasStrongCliqueImmersionOn B ↔ IsStrongImmersion (⊤ : SimpleGraph B) G Subtype.val := Iff.rfl
 
 /-- A subset $B \subseteq V$ supports a *totally odd clique immersion* in $G$. -/
 def HasTotallyOddCliqueImmersionOn (G : SimpleGraph V) (B : Set V) : Prop :=
   IsTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val
+
 lemma hasTotallyOddCliqueImmersionOn_def (G : SimpleGraph V) (B : Set V) :
     G.HasTotallyOddCliqueImmersionOn B =
       IsTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val := rfl
+
 @[grind =] lemma hasTotallyOddCliqueImmersionOn_iff (G : SimpleGraph V) (B : Set V) :
     G.HasTotallyOddCliqueImmersionOn B ↔
       IsTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val := Iff.rfl
@@ -98,9 +112,11 @@ lemma hasTotallyOddCliqueImmersionOn_def (G : SimpleGraph V) (B : Set V) :
 /-- A subset $B \subseteq V$ supports a *strong totally odd clique immersion* in $G$. -/
 def HasStrongTotallyOddCliqueImmersionOn (G : SimpleGraph V) (B : Set V) : Prop :=
   IsStrongTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val
+
 lemma hasStrongTotallyOddCliqueImmersionOn_def (G : SimpleGraph V) (B : Set V) :
     G.HasStrongTotallyOddCliqueImmersionOn B =
       IsStrongTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val := rfl
+
 @[grind =] lemma hasStrongTotallyOddCliqueImmersionOn_iff (G : SimpleGraph V) (B : Set V) :
     G.HasStrongTotallyOddCliqueImmersionOn B ↔
       IsStrongTotallyOddImmersion (⊤ : SimpleGraph B) G Subtype.val := Iff.rfl
@@ -171,18 +187,21 @@ theorem HasCliqueImmersion.anti_le (hle : k₁ ≤ k₂) (h : G.HasCliqueImmersi
   HasImmersion.comapHom h
     (topHomOfInjective (Fin.castLEEmb hle) (Fin.castLEEmb hle).injective)
     (Fin.castLEEmb hle).injective
+
 /-- Antitonicity of `SimpleGraph.HasStrongCliqueImmersion` in the clique order. -/
 theorem HasStrongCliqueImmersion.anti_le (hle : k₁ ≤ k₂) (h : G.HasStrongCliqueImmersion k₂) :
     G.HasStrongCliqueImmersion k₁ :=
   HasStrongImmersion.comapHom h
     (topHomOfInjective (Fin.castLEEmb hle) (Fin.castLEEmb hle).injective)
     (Fin.castLEEmb hle).injective
+
 /-- Antitonicity of `SimpleGraph.HasTotallyOddCliqueImmersion` in the clique order. -/
 theorem HasTotallyOddCliqueImmersion.anti_le (hle : k₁ ≤ k₂)
     (h : G.HasTotallyOddCliqueImmersion k₂) : G.HasTotallyOddCliqueImmersion k₁ :=
   HasTotallyOddImmersion.comapHom h
     (topHomOfInjective (Fin.castLEEmb hle) (Fin.castLEEmb hle).injective)
     (Fin.castLEEmb hle).injective
+
 /-- Antitonicity of `SimpleGraph.HasStrongTotallyOddCliqueImmersion` in the clique order. -/
 theorem HasStrongTotallyOddCliqueImmersion.anti_le (hle : k₁ ≤ k₂)
     (h : G.HasStrongTotallyOddCliqueImmersion k₂) : G.HasStrongTotallyOddCliqueImmersion k₁ :=
@@ -195,18 +214,21 @@ theorem HasCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂) (h : G.HasCliqueImmer
     G.HasCliqueImmersionOn B₁ :=
   IsImmersion.comapHom h (topHomOfInjective (Set.inclusion hsub) (Set.inclusion_injective hsub))
     (Set.inclusion_injective hsub)
+
 /-- Subset heredity of `SimpleGraph.HasStrongCliqueImmersionOn`. -/
 theorem HasStrongCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂) (h : G.HasStrongCliqueImmersionOn B₂) :
     G.HasStrongCliqueImmersionOn B₁ :=
   IsStrongImmersion.comapHom h
     (topHomOfInjective (Set.inclusion hsub) (Set.inclusion_injective hsub))
     (Set.inclusion_injective hsub)
+
 /-- Subset heredity of `SimpleGraph.HasTotallyOddCliqueImmersionOn`. -/
 theorem HasTotallyOddCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂)
     (h : G.HasTotallyOddCliqueImmersionOn B₂) : G.HasTotallyOddCliqueImmersionOn B₁ :=
   IsTotallyOddImmersion.comapHom h
     (topHomOfInjective (Set.inclusion hsub) (Set.inclusion_injective hsub))
     (Set.inclusion_injective hsub)
+
 /-- Subset heredity of `SimpleGraph.HasStrongTotallyOddCliqueImmersionOn`. -/
 theorem HasStrongTotallyOddCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂)
     (h : G.HasStrongTotallyOddCliqueImmersionOn B₂) : G.HasStrongTotallyOddCliqueImmersionOn B₁ :=
@@ -218,11 +240,14 @@ theorem HasStrongTotallyOddCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂)
     G.HasStrongTotallyOddCliqueImmersion 0 :=
   ⟨Fin.elim0, fun u ↦ u.elim0, fun u _ _ ↦ u.elim0, fun u _ _ ↦ u.elim0,
     fun u _ _ ↦ u.elim0, fun u _ _ _ ↦ u.elim0, fun u _ _ ↦ u.elim0, fun u _ _ _ _ ↦ u.elim0⟩
+
 @[simp] lemma hasStrongCliqueImmersion_zero (G : SimpleGraph V) : G.HasStrongCliqueImmersion 0 :=
   (hasStrongTotallyOddCliqueImmersion_zero G).hasStrongCliqueImmersion
+
 @[simp] lemma hasTotallyOddCliqueImmersion_zero (G : SimpleGraph V) :
     G.HasTotallyOddCliqueImmersion 0 :=
   (hasStrongTotallyOddCliqueImmersion_zero G).hasTotallyOddCliqueImmersion
+
 @[simp] lemma hasCliqueImmersion_zero (G : SimpleGraph V) : G.HasCliqueImmersion 0 :=
   (hasStrongTotallyOddCliqueImmersion_zero G).hasCliqueImmersion
 
@@ -233,12 +258,15 @@ theorem HasStrongTotallyOddCliqueImmersionOn.subset (hsub : B₁ ⊆ B₂)
     fun u v h ↦ (h (Subsingleton.elim u v)).elim, fun u v h ↦ (h (Subsingleton.elim u v)).elim,
     fun u v h ↦ (h (Subsingleton.elim u v)).elim, fun u v h _ ↦ (h (Subsingleton.elim u v)).elim,
     fun u v h ↦ (h (Subsingleton.elim u v)).elim, fun u v _ _ h ↦ (h (Subsingleton.elim u v)).elim⟩
+
 @[simp] lemma hasStrongCliqueImmersion_one [Nonempty V] (G : SimpleGraph V) :
     G.HasStrongCliqueImmersion 1 :=
   (hasStrongTotallyOddCliqueImmersion_one G).hasStrongCliqueImmersion
+
 @[simp] lemma hasTotallyOddCliqueImmersion_one [Nonempty V] (G : SimpleGraph V) :
     G.HasTotallyOddCliqueImmersion 1 :=
   (hasStrongTotallyOddCliqueImmersion_one G).hasTotallyOddCliqueImmersion
+
 @[simp] lemma hasCliqueImmersion_one [Nonempty V] (G : SimpleGraph V) : G.HasCliqueImmersion 1 :=
   (hasStrongTotallyOddCliqueImmersion_one G).hasCliqueImmersion
 
@@ -247,10 +275,12 @@ theorem HasStrongTotallyOddCliqueImmersionOn.of_isClique (hB : G.IsClique B) :
     G.HasStrongTotallyOddCliqueImmersionOn B :=
   (Copy.mk ⟨Subtype.val, fun {u v} huv ↦ hB u.2 v.2 (Subtype.coe_ne_coe.mpr huv)⟩
     Subtype.val_injective).isStrongTotallyOddImmersion
+
 /-- Every clique $B$ in $G$ supports a strong clique immersion on $B$. -/
 theorem HasStrongCliqueImmersionOn.of_isClique (hB : G.IsClique B) :
     G.HasStrongCliqueImmersionOn B :=
   (HasStrongTotallyOddCliqueImmersionOn.of_isClique hB).hasStrongCliqueImmersionOn
+
 /-- Every clique $B$ in $G$ supports a clique immersion on $B$. -/
 theorem HasCliqueImmersionOn.of_isClique (hB : G.IsClique B) : G.HasCliqueImmersionOn B :=
   (HasStrongTotallyOddCliqueImmersionOn.of_isClique hB).hasCliqueImmersionOn
@@ -258,24 +288,30 @@ theorem HasCliqueImmersionOn.of_isClique (hB : G.IsClique B) : G.HasCliqueImmers
 @[simp] lemma hasStrongTotallyOddCliqueImmersionOn_empty (G : SimpleGraph V) :
     G.HasStrongTotallyOddCliqueImmersionOn ∅ :=
   HasStrongTotallyOddCliqueImmersionOn.of_isClique (G := G) isClique_empty
+
 @[simp] lemma hasStrongCliqueImmersionOn_empty (G : SimpleGraph V) :
     G.HasStrongCliqueImmersionOn ∅ :=
   (hasStrongTotallyOddCliqueImmersionOn_empty G).hasStrongCliqueImmersionOn
+
 @[simp] lemma hasTotallyOddCliqueImmersionOn_empty (G : SimpleGraph V) :
     G.HasTotallyOddCliqueImmersionOn ∅ :=
   (hasStrongTotallyOddCliqueImmersionOn_empty G).hasTotallyOddCliqueImmersionOn
+
 @[simp] lemma hasCliqueImmersionOn_empty (G : SimpleGraph V) : G.HasCliqueImmersionOn ∅ :=
   (hasStrongTotallyOddCliqueImmersionOn_empty G).hasCliqueImmersionOn
 
 @[simp] lemma hasStrongTotallyOddCliqueImmersionOn_singleton (G : SimpleGraph V) (v : V) :
     G.HasStrongTotallyOddCliqueImmersionOn {v} :=
   HasStrongTotallyOddCliqueImmersionOn.of_isClique (G := G) (isClique_singleton v)
+
 @[simp] lemma hasStrongCliqueImmersionOn_singleton (G : SimpleGraph V) (v : V) :
     G.HasStrongCliqueImmersionOn {v} :=
   (hasStrongTotallyOddCliqueImmersionOn_singleton G v).hasStrongCliqueImmersionOn
+
 @[simp] lemma hasTotallyOddCliqueImmersionOn_singleton (G : SimpleGraph V) (v : V) :
     G.HasTotallyOddCliqueImmersionOn {v} :=
   (hasStrongTotallyOddCliqueImmersionOn_singleton G v).hasTotallyOddCliqueImmersionOn
+
 @[simp] lemma hasCliqueImmersionOn_singleton (G : SimpleGraph V) (v : V) :
     G.HasCliqueImmersionOn {v} :=
   (hasStrongTotallyOddCliqueImmersionOn_singleton G v).hasCliqueImmersionOn
@@ -287,10 +323,12 @@ theorem HasStrongTotallyOddCliqueImmersion.of_isNClique {s : Finset V} (hs : G.I
   exact ⟨Subtype.val ∘ e, IsStrongTotallyOddImmersion.comapHom
     (HasStrongTotallyOddCliqueImmersionOn.of_isClique hs.isClique)
     (topHomOfInjective e e.injective) e.injective⟩
+
 /-- Every $k$-clique in $G$ yields a strong $K_k$-immersion in $G$. -/
 theorem HasStrongCliqueImmersion.of_isNClique {s : Finset V} (hs : G.IsNClique k s) :
     G.HasStrongCliqueImmersion k :=
   (HasStrongTotallyOddCliqueImmersion.of_isNClique hs).hasStrongCliqueImmersion
+
 /-- Every $k$-clique in $G$ yields a $K_k$-immersion in $G$. -/
 theorem HasCliqueImmersion.of_isNClique {s : Finset V} (hs : G.IsNClique k s) :
     G.HasCliqueImmersion k :=
@@ -301,10 +339,12 @@ theorem HasStrongTotallyOddCliqueImmersion.of_le_cliqueNum (hk : k ≤ G.cliqueN
     G.HasStrongTotallyOddCliqueImmersion k :=
   let ⟨_, hs⟩ := G.exists_isNClique_cliqueNum
   (HasStrongTotallyOddCliqueImmersion.of_isNClique hs).anti_le hk
+
 /-- If $k \le \omega(G)$, then $G$ contains a strong $K_k$-immersion. -/
 theorem HasStrongCliqueImmersion.of_le_cliqueNum (hk : k ≤ G.cliqueNum) :
     G.HasStrongCliqueImmersion k :=
   (HasStrongTotallyOddCliqueImmersion.of_le_cliqueNum hk).hasStrongCliqueImmersion
+
 /-- If $k \le \omega(G)$, then $G$ contains a $K_k$-immersion. -/
 theorem HasCliqueImmersion.of_le_cliqueNum (hk : k ≤ G.cliqueNum) : G.HasCliqueImmersion k :=
   (HasStrongTotallyOddCliqueImmersion.of_le_cliqueNum hk).hasCliqueImmersion
@@ -316,12 +356,15 @@ theorem HasCliqueImmersion.card_le [Fintype V] (h : G.HasCliqueImmersion k) :
 /-- Subgraph monotonicity of `SimpleGraph.HasCliqueImmersion`. -/
 theorem HasCliqueImmersion.mono (hGG' : G ≤ G') (h : G.HasCliqueImmersion k) :
     G'.HasCliqueImmersion k := HasImmersion.mono hGG' h
+
 /-- Subgraph monotonicity of `SimpleGraph.HasStrongCliqueImmersion`. -/
 theorem HasStrongCliqueImmersion.mono (hGG' : G ≤ G') (h : G.HasStrongCliqueImmersion k) :
     G'.HasStrongCliqueImmersion k := HasStrongImmersion.mono hGG' h
+
 /-- Subgraph monotonicity of `SimpleGraph.HasTotallyOddCliqueImmersion`. -/
 theorem HasTotallyOddCliqueImmersion.mono (hGG' : G ≤ G') (h : G.HasTotallyOddCliqueImmersion k) :
     G'.HasTotallyOddCliqueImmersion k := HasTotallyOddImmersion.mono hGG' h
+
 /-- Subgraph monotonicity of `SimpleGraph.HasStrongTotallyOddCliqueImmersion`. -/
 theorem HasStrongTotallyOddCliqueImmersion.mono (hGG' : G ≤ G')
     (h : G.HasStrongTotallyOddCliqueImmersion k) : G'.HasStrongTotallyOddCliqueImmersion k :=
@@ -331,14 +374,17 @@ theorem HasStrongTotallyOddCliqueImmersion.mono (hGG' : G ≤ G')
 theorem HasCliqueImmersion.mapHom (h : G.HasCliqueImmersion k)
     (φ : G →g G₂) (hφ : Function.Injective φ) : G₂.HasCliqueImmersion k :=
   HasImmersion.mapHom h φ hφ
+
 /-- Pushing `SimpleGraph.HasStrongCliqueImmersion` forward along an injective homomorphism. -/
 theorem HasStrongCliqueImmersion.mapHom (h : G.HasStrongCliqueImmersion k)
     (φ : G →g G₂) (hφ : Function.Injective φ) : G₂.HasStrongCliqueImmersion k :=
   HasStrongImmersion.mapHom h φ hφ
+
 /-- Pushing `SimpleGraph.HasTotallyOddCliqueImmersion` forward along an injective homomorphism. -/
 theorem HasTotallyOddCliqueImmersion.mapHom (h : G.HasTotallyOddCliqueImmersion k)
     (φ : G →g G₂) (hφ : Function.Injective φ) : G₂.HasTotallyOddCliqueImmersion k :=
   HasTotallyOddImmersion.mapHom h φ hφ
+
 /-- Pushing `SimpleGraph.HasStrongTotallyOddCliqueImmersion` forward along an injective hom. -/
 theorem HasStrongTotallyOddCliqueImmersion.mapHom (h : G.HasStrongTotallyOddCliqueImmersion k)
     (φ : G →g G₂) (hφ : Function.Injective φ) : G₂.HasStrongTotallyOddCliqueImmersion k :=
@@ -347,13 +393,16 @@ theorem HasStrongTotallyOddCliqueImmersion.mapHom (h : G.HasStrongTotallyOddCliq
 /-- Graph isomorphism invariance of `SimpleGraph.HasCliqueImmersion`. -/
 theorem Iso.hasCliqueImmersion_iff (e : G₁ ≃g G₂) :
     G₁.HasCliqueImmersion k ↔ G₂.HasCliqueImmersion k := e.hasImmersion_iff
+
 /-- Graph isomorphism invariance of `SimpleGraph.HasStrongCliqueImmersion`. -/
 theorem Iso.hasStrongCliqueImmersion_iff (e : G₁ ≃g G₂) :
     G₁.HasStrongCliqueImmersion k ↔ G₂.HasStrongCliqueImmersion k := e.hasStrongImmersion_iff
+
 /-- Graph isomorphism invariance of `SimpleGraph.HasTotallyOddCliqueImmersion`. -/
 theorem Iso.hasTotallyOddCliqueImmersion_iff (e : G₁ ≃g G₂) :
     G₁.HasTotallyOddCliqueImmersion k ↔ G₂.HasTotallyOddCliqueImmersion k :=
   e.hasTotallyOddImmersion_iff
+
 /-- Graph isomorphism invariance of `SimpleGraph.HasStrongTotallyOddCliqueImmersion`. -/
 theorem Iso.hasStrongTotallyOddCliqueImmersion_iff (e : G₁ ≃g G₂) :
     G₁.HasStrongTotallyOddCliqueImmersion k ↔ G₂.HasStrongTotallyOddCliqueImmersion k :=
@@ -363,14 +412,17 @@ theorem Iso.hasStrongTotallyOddCliqueImmersion_iff (e : G₁ ≃g G₂) :
 theorem HasCliqueImmersion.of_induce (h : (G.induce S).HasCliqueImmersion k) :
     G.HasCliqueImmersion k :=
   h.mapHom (Embedding.induce (G := G) S).toHom (Embedding.induce (G := G) S).injective
+
 /-- Lifting a strong $K_k$-immersion from an induced subgraph `G.induce S` to $G$. -/
 theorem HasStrongCliqueImmersion.of_induce (h : (G.induce S).HasStrongCliqueImmersion k) :
     G.HasStrongCliqueImmersion k :=
   h.mapHom (Embedding.induce (G := G) S).toHom (Embedding.induce (G := G) S).injective
+
 /-- Lifting a totally odd $K_k$-immersion from an induced subgraph `G.induce S` to $G$. -/
 theorem HasTotallyOddCliqueImmersion.of_induce (h : (G.induce S).HasTotallyOddCliqueImmersion k) :
     G.HasTotallyOddCliqueImmersion k :=
   h.mapHom (Embedding.induce (G := G) S).toHom (Embedding.induce (G := G) S).injective
+
 /-- Lifting a strong totally odd $K_k$-immersion from an induced subgraph `G.induce S` to $G$. -/
 theorem HasStrongTotallyOddCliqueImmersion.of_induce
     (h : (G.induce S).HasStrongTotallyOddCliqueImmersion k) :
@@ -445,16 +497,19 @@ theorem hasStrongTotallyOddCliqueImmersion_iff_exists_finset (G : SimpleGraph V)
 theorem HasCliqueImmersionOn.hasCliqueImmersion_card {B : Finset V}
     (h : G.HasCliqueImmersionOn (B : Set V)) : G.HasCliqueImmersion B.card :=
   (hasCliqueImmersion_iff_exists_finset G B.card).mpr ⟨B, rfl, h⟩
+
 /-- Converting a strong branch-set clique immersion on a `Finset` into
 `HasStrongCliqueImmersion`. -/
 theorem HasStrongCliqueImmersionOn.hasStrongCliqueImmersion_card {B : Finset V}
     (h : G.HasStrongCliqueImmersionOn (B : Set V)) : G.HasStrongCliqueImmersion B.card :=
   (hasStrongCliqueImmersion_iff_exists_finset G B.card).mpr ⟨B, rfl, h⟩
+
 /-- Converting a totally odd branch-set clique immersion on a `Finset` into
 `HasTotallyOddCliqueImmersion`. -/
 theorem HasTotallyOddCliqueImmersionOn.hasTotallyOddCliqueImmersion_card {B : Finset V}
     (h : G.HasTotallyOddCliqueImmersionOn (B : Set V)) : G.HasTotallyOddCliqueImmersion B.card :=
   (hasTotallyOddCliqueImmersion_iff_exists_finset G B.card).mpr ⟨B, rfl, h⟩
+
 /-- Converting a strong totally odd branch-set clique immersion on a `Finset` into
 `HasStrongTotallyOddCliqueImmersion`. -/
 theorem HasStrongTotallyOddCliqueImmersionOn.hasStrongTotallyOddCliqueImmersion_card {B : Finset V}
@@ -467,18 +522,21 @@ theorem HasCliqueImmersionOn.hasCliqueImmersion_ncard (hBfin : B.Finite)
     (h : G.HasCliqueImmersionOn B) : G.HasCliqueImmersion B.ncard := by
   rw [← hBfin.coe_toFinset] at h
   simpa [Set.ncard_eq_toFinset_card B hBfin] using h.hasCliqueImmersion_card
+
 /-- Converting a strong branch-set clique immersion on a finite set into
 `HasStrongCliqueImmersion`. -/
 theorem HasStrongCliqueImmersionOn.hasStrongCliqueImmersion_ncard (hBfin : B.Finite)
     (h : G.HasStrongCliqueImmersionOn B) : G.HasStrongCliqueImmersion B.ncard := by
   rw [← hBfin.coe_toFinset] at h
   simpa [Set.ncard_eq_toFinset_card B hBfin] using h.hasStrongCliqueImmersion_card
+
 /-- Converting a totally odd branch-set clique immersion on a finite set into
 `HasTotallyOddCliqueImmersion`. -/
 theorem HasTotallyOddCliqueImmersionOn.hasTotallyOddCliqueImmersion_ncard (hBfin : B.Finite)
     (h : G.HasTotallyOddCliqueImmersionOn B) : G.HasTotallyOddCliqueImmersion B.ncard := by
   rw [← hBfin.coe_toFinset] at h
   simpa [Set.ncard_eq_toFinset_card B hBfin] using h.hasTotallyOddCliqueImmersion_card
+
 /-- Converting a strong totally odd branch-set clique immersion on a finite set into
 `HasStrongTotallyOddCliqueImmersion`. -/
 theorem HasStrongTotallyOddCliqueImmersionOn.hasStrongTotallyOddCliqueImmersion_ncard

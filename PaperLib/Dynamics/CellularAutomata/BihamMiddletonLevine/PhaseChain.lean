@@ -79,8 +79,11 @@ namespace ParticleType
   | .type2 => .type1
 
 @[simp] theorem flip_type1 : ParticleType.type1.flip = .type2 := rfl
+
 @[simp] theorem flip_type2 : ParticleType.type2.flip = .type1 := rfl
+
 @[simp] theorem flip_flip (s : ParticleType) : s.flip.flip = s := by cases s <;> rfl
+
 theorem flip_ne_self (s : ParticleType) : s.flip ≠ s := by cases s <;> decide
 
 /-- Canonical natural-number encoding of `ParticleType`: `type1 ↦ 0`, `type2 ↦ 1`. -/
@@ -89,7 +92,9 @@ theorem flip_ne_self (s : ParticleType) : s.flip ≠ s := by cases s <;> decide
   | .type2 => 1
 
 @[simp] theorem toNat_type1 : ParticleType.type1.toNat = 0 := rfl
+
 @[simp] theorem toNat_type2 : ParticleType.type2.toNat = 1 := rfl
+
 theorem toNat_lt (s : ParticleType) : s.toNat < 2 := by cases s <;> decide
 
 theorem toNat_injective : Function.Injective ParticleType.toNat := by
@@ -111,7 +116,9 @@ theorem toNat_injective : Function.Injective ParticleType.toNat := by
 
 @[simp] theorem equivFinTwo_apply (s : ParticleType) :
     s.equivFinTwo = ⟨s.toNat, s.toNat_lt⟩ := rfl
+
 @[simp] theorem equivFinTwo_symm_zero : ParticleType.equivFinTwo.symm 0 = .type1 := rfl
+
 @[simp] theorem equivFinTwo_symm_one : ParticleType.equivFinTwo.symm 1 = .type2 := rfl
 
 instance instFintype : Fintype ParticleType := Fintype.ofEquiv (Fin 2) equivFinTwo.symm
@@ -140,8 +147,10 @@ theorem phaseStep_def {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂) :
 
 @[simp] theorem phaseStep_type1 {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
     phaseStep (X, .type1) = (horizStep X, .type2) := rfl
+
 @[simp] theorem phaseStep_type2 {N₁ N₂ : ℕ} (U : BMLConfig N₁ N₂) :
     phaseStep (U, .type2) = (vertStep U, .type1) := rfl
+
 @[simp] theorem phaseStep_snd {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂) :
     (phaseStep st).2 = st.2.flip := by rcases st with ⟨X, s⟩; cases s <;> rfl
 
@@ -177,6 +186,7 @@ theorem phaseUpdateMap_def {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂) :
 
 @[simp] theorem phaseUpdateMap_type1 {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
     phaseUpdateMap (X, .type1) = (horizStep X, .type1) := rfl
+
 @[simp] theorem phaseUpdateMap_type2 {N₁ N₂ : ℕ} (U : BMLConfig N₁ N₂) :
     phaseUpdateMap (U, .type2) = (vertStep U, .type2) := rfl
 
@@ -259,6 +269,7 @@ theorem phaseCellMap_def {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂) (p : Z
 @[simp] theorem phaseCellMap_type1 {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) (p : ZMod N₁ × ZMod N₂) :
     phaseCellMap (X, .type1) p =
       if X p.1 p.2 = .east ∧ X p.1 (p.2 + 1) = .empty then (p.1, p.2 + 1) else p := rfl
+
 @[simp] theorem phaseCellMap_type2 {N₁ N₂ : ℕ} (U : BMLConfig N₁ N₂) (p : ZMod N₁ × ZMod N₂) :
     phaseCellMap (U, .type2) p =
       if U p.1 p.2 = .south ∧ U (p.1 + 1) p.2 = .empty then (p.1 + 1, p.2) else p := rfl
@@ -279,6 +290,7 @@ theorem phaseCellMoved_def {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂) (p :
 
 @[simp] theorem phaseCellMoved_type1 {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) (p : ZMod N₁ × ZMod N₂) :
     phaseCellMoved (X, .type1) p = decide (X p.1 p.2 = .east ∧ X p.1 (p.2 + 1) = .empty) := rfl
+
 @[simp] theorem phaseCellMoved_type2 {N₁ N₂ : ℕ} (U : BMLConfig N₁ N₂) (p : ZMod N₁ × ZMod N₂) :
     phaseCellMoved (U, .type2) p = decide (U p.1 p.2 = .south ∧ U (p.1 + 1) p.2 = .empty) := rfl
 
@@ -301,6 +313,7 @@ private theorem ne_empty_of_phaseCellMoved {N₁ N₂ : ℕ} {st : BMLPhaseState
 
 @[simp] theorem phaseParticlePos_zero {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂)
     (p : ZMod N₁ × ZMod N₂) : phaseParticlePos st p 0 = p := rfl
+
 @[simp] theorem phaseParticlePos_succ {N₁ N₂ : ℕ} (st : BMLPhaseState N₁ N₂)
     (p : ZMod N₁ × ZMod N₂) (k : ℕ) :
     phaseParticlePos st p (k + 1) = phaseCellMap (phaseStep^[k] st) (phaseParticlePos st p k) := rfl
@@ -331,6 +344,7 @@ during `phaseStep st`. -/
 
 @[simp] theorem phaseMoveEquiv_type1 {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
     phaseMoveEquiv (X, .type1) = horizMoveEquiv X := rfl
+
 @[simp] theorem phaseMoveEquiv_type2 {N₁ N₂ : ℕ} (U : BMLConfig N₁ N₂) :
     phaseMoveEquiv (U, .type2) = vertMoveEquiv U := rfl
 
@@ -472,8 +486,11 @@ end CellTransport
 section TwoByTwoStructure
 
 private theorem zmod2_zero_sub_one : (0 : ZMod 2) - 1 = 1 := rfl
+
 private theorem zmod2_zero_add_one : (0 : ZMod 2) + 1 = 1 := rfl
+
 private theorem zmod2_one_sub_one : (1 : ZMod 2) - 1 = 0 := rfl
+
 private theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
 
 private theorem horizStep_two_aux (a b : BMLCell) :
@@ -560,8 +577,10 @@ def phasePermTwoByTwo : Equiv.Perm (BMLPhaseState 2 2) where
 
 @[simp] theorem phasePermTwoByTwo_apply (st : BMLPhaseState 2 2) :
     phasePermTwoByTwo st = phaseStep st := by rfl
+
 @[simp] theorem phasePermTwoByTwo_symm_type1 (X : BMLConfig 2 2) :
     phasePermTwoByTwo.symm (X, .type1) = (vertStep X, .type2) := by rfl
+
 @[simp] theorem phasePermTwoByTwo_symm_type2 (U : BMLConfig 2 2) :
     phasePermTwoByTwo.symm (U, .type2) = (horizStep U, .type1) := by rfl
 
@@ -663,9 +682,12 @@ theorem card_bmlPhaseState_twoByTwo : Fintype.card (BMLPhaseState 2 2) = 162 :=
 
 private def rowHorizA : ZMod 3 → BMLCell
   | ⟨0, _⟩ => .east | ⟨1, _⟩ => .empty | ⟨2, _⟩ => .south
+
 private def rowHorizB : ZMod 3 → BMLCell
   | ⟨0, _⟩ => .empty | ⟨1, _⟩ => .east | ⟨2, _⟩ => .south
+
 private def nonInjHorizA (N₁ : ℕ) : BMLConfig N₁ 3 := Matrix.of fun _ j => rowHorizA j
+
 private def nonInjHorizB (N₁ : ℕ) : BMLConfig N₁ 3 := Matrix.of fun _ j => rowHorizB j
 
 private theorem horizStep_rowHorizA_eq_rowHorizB (j : ZMod 3) :
@@ -694,9 +716,12 @@ theorem exists_not_injective_horizStep_three (N₁ : ℕ) :
 
 private def colVertA : ZMod 3 → BMLCell
   | ⟨0, _⟩ => .south | ⟨1, _⟩ => .empty | ⟨2, _⟩ => .east
+
 private def colVertB : ZMod 3 → BMLCell
   | ⟨0, _⟩ => .empty | ⟨1, _⟩ => .south | ⟨2, _⟩ => .east
+
 private def nonInjVertA (N₂ : ℕ) : BMLConfig 3 N₂ := Matrix.of fun i _ => colVertA i
+
 private def nonInjVertB (N₂ : ℕ) : BMLConfig 3 N₂ := Matrix.of fun i _ => colVertB i
 
 private theorem vertStep_colVertA_eq_colVertB (i : ZMod 3) :
@@ -801,8 +826,11 @@ theorem detStep_shiftVert {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
   | .empty => .empty | .east => .south | .south => .east
 
 @[simp] theorem BMLCell.dual_empty : BMLCell.empty.dual = .empty := rfl
+
 @[simp] theorem BMLCell.dual_east : BMLCell.east.dual = .south := rfl
+
 @[simp] theorem BMLCell.dual_south : BMLCell.south.dual = .east := rfl
+
 @[simp] theorem BMLCell.dual_dual (c : BMLCell) : c.dual.dual = c := by cases c <;> rfl
 
 /-- Transpose-color duality `(D X)_{i,j} = (X_{j,i}).dual` mapping `BMLConfig N₁ N₂` to
@@ -816,6 +844,7 @@ theorem transposeDual_def {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
 
 @[simp] theorem transposeDual_apply {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂)
     (i : ZMod N₂) (j : ZMod N₁) : transposeDual X i j = (X j i).dual := rfl
+
 @[simp] theorem transposeDual_transposeDual {N₁ N₂ : ℕ} (X : BMLConfig N₁ N₂) :
     transposeDual (transposeDual X) = X := by ext i j; simp
 

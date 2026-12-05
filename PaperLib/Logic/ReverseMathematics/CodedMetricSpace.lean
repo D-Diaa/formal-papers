@@ -131,10 +131,12 @@ private theorem lt_of_mul_lt_pos_right {M₀ : Type*} [ExpArith M₀] {a b c : M
 
 /-- Numerator $\mathrm{mUnpair1}(q)$ of a nonnegative rational code $q \in M_0$. -/
 noncomputable def qNum {M₀ : Type*} [ExpArith M₀] (q : M₀) : M₀ := ExpArith.mUnpair1 q
+
 theorem qNum_def {M₀ : Type*} [ExpArith M₀] (q : M₀) : qNum q = ExpArith.mUnpair1 q := by rfl
 
 /-- Positive denominator $\mathrm{mUnpair2}(q) + 1$ of a nonnegative rational code $q \in M_0$. -/
 noncomputable def qDen {M₀ : Type*} [ExpArith M₀] (q : M₀) : M₀ := ExpArith.mUnpair2 q + 1
+
 theorem qDen_def {M₀ : Type*} [ExpArith M₀] (q : M₀) : qDen q = ExpArith.mUnpair2 q + 1 := by rfl
 
 /-- Every rational code has strictly positive denominator. -/
@@ -144,25 +146,32 @@ theorem qDen_pos {M₀ : Type*} [ExpArith M₀] (q : M₀) : 0 < qDen q :=
 /-- Encodes the fraction $\mathrm{num} / (\mathrm{denPred} + 1)$. -/
 noncomputable def qMake {M₀ : Type*} [ExpArith M₀] (num denPred : M₀) : M₀ :=
   ExpArith.mPair num denPred
+
 theorem qMake_def {M₀ : Type*} [ExpArith M₀] (num denPred : M₀) :
     qMake num denPred = ExpArith.mPair num denPred := by rfl
+
 theorem qNum_qMake {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (num denPred : M₀) : qNum (qMake num denPred) = num := ExpArith.mUnpair1_mPair hI0 num denPred
+
 theorem qDen_qMake {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (num denPred : M₀) : qDen (qMake num denPred) = denPred + 1 := by
   rw [qDen_def, qMake_def, ExpArith.mUnpair2_mPair hI0]
 
 /-- Canonical rational code for $0 = 0 / 1$. -/
 noncomputable def qZero {M₀ : Type*} [ExpArith M₀] : M₀ := qMake 0 0
+
 theorem qZero_def {M₀ : Type*} [ExpArith M₀] : (qZero : M₀) = qMake 0 0 := by rfl
 
 /-- Canonical rational code for $2^{-k} = 1 / 2^k$. -/
 noncomputable def qPow2Neg {M₀ : Type*} [ExpArith M₀] (k : M₀) : M₀ :=
   qMake 1 (ExpArith.subM (ExpArith.exp2 k) 1)
+
 theorem qPow2Neg_def {M₀ : Type*} [ExpArith M₀] (k : M₀) :
     qPow2Neg k = qMake 1 (ExpArith.subM (ExpArith.exp2 k) 1) := by rfl
+
 theorem qNum_qPow2Neg {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (k : M₀) : qNum (qPow2Neg k) = 1 := qNum_qMake hI0 1 _
+
 theorem qDen_qPow2Neg {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (k : M₀) : qDen (qPow2Neg k) = ExpArith.exp2 k := by
   rw [qPow2Neg_def, qDen_qMake hI0]
@@ -171,28 +180,34 @@ theorem qDen_qPow2Neg {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI
 /-- Weak inequality $q_1 \le_{\mathbb{Q}} q_2$ on nonnegative rational codes. -/
 def qLe {M₀ : Type*} [ExpArith M₀] (q₁ q₂ : M₀) : Prop :=
   qNum q₁ * qDen q₂ ≤ qNum q₂ * qDen q₁
+
 @[simp, grind =] theorem qLe_iff {M₀ : Type*} [ExpArith M₀] {q₁ q₂ : M₀} :
     qLe q₁ q₂ ↔ qNum q₁ * qDen q₂ ≤ qNum q₂ * qDen q₁ := by rfl
 
 /-- Strict inequality $q_1 <_{\mathbb{Q}} q_2$ on nonnegative rational codes. -/
 def qLt {M₀ : Type*} [ExpArith M₀] (q₁ q₂ : M₀) : Prop :=
   qNum q₁ * qDen q₂ < qNum q₂ * qDen q₁
+
 @[simp, grind =] theorem qLt_iff {M₀ : Type*} [ExpArith M₀] {q₁ q₂ : M₀} :
     qLt q₁ q₂ ↔ qNum q₁ * qDen q₂ < qNum q₂ * qDen q₁ := by rfl
 
 /-- Equality $q_1 =_{\mathbb{Q}} q_2$ of represented nonnegative rationals. -/
 def qEq {M₀ : Type*} [ExpArith M₀] (q₁ q₂ : M₀) : Prop :=
   qNum q₁ * qDen q₂ = qNum q₂ * qDen q₁
+
 @[simp, grind =] theorem qEq_iff {M₀ : Type*} [ExpArith M₀] {q₁ q₂ : M₀} :
     qEq q₁ q₂ ↔ qNum q₁ * qDen q₂ = qNum q₂ * qDen q₁ := by rfl
 
 /-- Formal sum of two nonnegative rational codes. -/
 noncomputable def qAdd {M₀ : Type*} [ExpArith M₀] (q₁ q₂ : M₀) : M₀ :=
   qMake (qNum q₁ * qDen q₂ + qNum q₂ * qDen q₁) (ExpArith.subM (qDen q₁ * qDen q₂) 1)
+
 theorem qAdd_def {M₀ : Type*} [ExpArith M₀] (q₁ q₂ : M₀) : qAdd q₁ q₂ =
     qMake (qNum q₁ * qDen q₂ + qNum q₂ * qDen q₁) (ExpArith.subM (qDen q₁ * qDen q₂) 1) := by rfl
+
 theorem qNum_qAdd {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (q₁ q₂ : M₀) : qNum (qAdd q₁ q₂) = qNum q₁ * qDen q₂ + qNum q₂ * qDen q₁ := qNum_qMake hI0 _ _
+
 theorem qDen_qAdd {M₀ : Type*} [ExpArith M₀] {𝒮 : Set (Set M₀)} (hI0 : ModelsISigma 0 M₀ 𝒮)
     (q₁ q₂ : M₀) : qDen (qAdd q₁ q₂) = qDen q₁ * qDen q₂ := by
   rw [qAdd_def, qDen_qMake hI0]
@@ -231,9 +246,11 @@ theorem qLt_of_qLe_of_qLt {M₀ : Type*} [ExpArith M₀] {q₁ q₂ q₃ : M₀}
 /-- Internal numerator operator `opQNum` in `M`. -/
 noncomputable def opQNum {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps) :
     M.carrier (.base ⇒ .base) := opMUnpair1 hC hA
+
 theorem evalNat1_opQNum {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (hQF : M.ModelsQFIA) {𝒮 : Set (Set M.natCarrier)} (hI0 : ModelsISigma 0 M.natCarrier 𝒮)
     (q : M.natCarrier) : M.evalNat1 (opQNum hC hA) q = qNum q := evalNat1_opMUnpair1 hC hA hQF hI0 q
+
 theorem app_opQNum {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (hQF : M.ModelsQFIA) {𝒮 : Set (Set M.natCarrier)} (hI0 : ModelsISigma 0 M.natCarrier 𝒮)
     (q : M.natCarrier) : M.app (opQNum hC hA) (M.ofNat q) = M.ofNat (qNum q) :=
@@ -244,11 +261,13 @@ noncomputable def opQDen {M : TypeStructure} (hC : M.HasCombinators) (hA : M.Has
     M.carrier (.base ⇒ .base) :=
   (CombTerm.lam hC <|
     .app (.app (.val (opAdd hA)) (.app (.val (opMUnpair2 hC hA)) .here)) (.val (M.ofNat 1))).compile
+
 theorem evalNat1_opQDen {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (hQF : M.ModelsQFIA) {𝒮 : Set (Set M.natCarrier)} (hI0 : ModelsISigma 0 M.natCarrier 𝒮)
     (q : M.natCarrier) : M.evalNat1 (opQDen hC hA) q = qDen q := by
   simp only [opQDen, M.evalNat1_def, CombTerm.compile_lam, CombTerm.eval_app, CombTerm.eval_val,
     CombTerm.eval_here, app_opMUnpair2 hC hA hQF hI0, toNat_app_opAdd]; rfl
+
 theorem app_opQDen {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
     (hQF : M.ModelsQFIA) {𝒮 : Set (Set M.natCarrier)} (hI0 : ModelsISigma 0 M.natCarrier 𝒮)
     (q : M.natCarrier) : M.app (opQDen hC hA) (M.ofNat q) = M.ofNat (qDen q) :=
@@ -388,29 +407,37 @@ variable {M : TypeStructure} (X : CodedCSMS M)
 
 /-- Predicate $a \in A$ asserting that $a \in M_0$ belongs to the dense base of `X`. -/
 def InBase (a : M.natCarrier) : Prop := M.evalNat1 X.memBase a = 1
+
 @[simp, grind =] theorem inBase_iff {a : M.natCarrier} :
     X.InBase a ↔ M.evalNat1 X.memBase a = 1 := by rfl
+
 theorem inBase_basePt : X.InBase X.basePt := X.memBase_basePt
 
 /-- Evaluates `X.distApprox` at `(a, b, k)` in `M.natCarrier`. -/
 def u (a b k : M.natCarrier) : M.natCarrier :=
   M.toNat (M.app (M.app (M.app X.distApprox (M.ofNat a)) (M.ofNat b)) (M.ofNat k))
+
 theorem u_def (a b k : M.natCarrier) : X.u a b k =
     M.toNat (M.app (M.app (M.app X.distApprox (M.ofNat a)) (M.ofNat b)) (M.ofNat k)) := by rfl
+
 theorem u_self {a : M.natCarrier} (ha : X.InBase a) (k : M.natCarrier) : X.u a a k = 0 :=
   X.dist_self a k ha
+
 theorem u_symm {a b : M.natCarrier} (ha : X.InBase a) (hb : X.InBase b) (k : M.natCarrier) :
     X.u a b k = X.u b a k := X.dist_symm a b k ha hb
+
 theorem u_cauchy {a b : M.natCarrier} (ha : X.InBase a) (hb : X.InBase b) (k m : M.natCarrier) :
     X.u a b k * ExpArith.exp2 m ≤
       X.u a b m * ExpArith.exp2 k + ExpArith.exp2 m + ExpArith.exp2 k :=
   X.dist_cauchy a b k m ha hb
+
 theorem u_triangle {a b c : M.natCarrier} (ha : X.InBase a) (hb : X.InBase b) (hc : X.InBase c)
     (k : M.natCarrier) : X.u a c k ≤ X.u a b k + X.u b c k + 1 := X.dist_triangle a b c k ha hb hc
 
 /-- Base inequality $d_A(a, b) \le 2^{-j}$ expressed across all dyadic precisions $k$. -/
 def BaseDistLePow2 (a b j : M.natCarrier) : Prop :=
   ∀ k : M.natCarrier, X.u a b k * ExpArith.exp2 j ≤ ExpArith.exp2 k + ExpArith.exp2 j
+
 @[simp, grind =] theorem baseDistLePow2_iff {a b j : M.natCarrier} : X.BaseDistLePow2 a b j ↔
     ∀ k : M.natCarrier, X.u a b k * ExpArith.exp2 j ≤ ExpArith.exp2 k + ExpArith.exp2 j := by rfl
 
@@ -418,6 +445,7 @@ def BaseDistLePow2 (a b j : M.natCarrier) : Prop :=
 def IsPoint (x : M.carrier (.base ⇒ .base)) : Prop :=
   (∀ k : M.natCarrier, X.InBase (M.evalNat1 x k)) ∧
     ∀ k m : M.natCarrier, k ≤ m → X.BaseDistLePow2 (M.evalNat1 x k) (M.evalNat1 x m) k
+
 @[simp, grind =] theorem isPoint_iff {x : M.carrier (.base ⇒ .base)} : X.IsPoint x ↔
     (∀ k : M.natCarrier, X.InBase (M.evalNat1 x k)) ∧ ∀ k m : M.natCarrier, k ≤ m →
       X.BaseDistLePow2 (M.evalNat1 x k) (M.evalNat1 x m) k := by rfl
@@ -433,6 +461,7 @@ noncomputable def ofBaseOp (hC : M.HasCombinators) (hA : M.HasArithOps) :
 /-- Constant-sequence embedding `X.ofBase hC hA a` of a base code $a \in M_0$ into `X`. -/
 noncomputable def ofBase (hC : M.HasCombinators) (hA : M.HasArithOps) (a : M.natCarrier) :
     M.carrier (.base ⇒ .base) := M.app (X.ofBaseOp hC hA) (M.ofNat a)
+
 @[simp, grind =] theorem app_ofBaseOp (hC : M.HasCombinators) (hA : M.HasArithOps)
     (a : M.natCarrier) : M.app (X.ofBaseOp hC hA) (M.ofNat a) = X.ofBase hC hA a := by rfl
 
@@ -467,10 +496,13 @@ theorem isPoint_ofBase (hC : M.HasCombinators) (hA : M.HasArithOps) (a : M.natCa
 $2^{k+3} d_X(x, y)$ within $\pm 8$. -/
 def dNum (x y : M.carrier (.base ⇒ .base)) (k : M.natCarrier) : M.natCarrier :=
   X.u (M.evalNat1 x (k + 3)) (M.evalNat1 y (k + 3)) (k + 3)
+
 theorem dNum_def (x y : M.carrier (.base ⇒ .base)) (k : M.natCarrier) :
     X.dNum x y k = X.u (M.evalNat1 x (k + 3)) (M.evalNat1 y (k + 3)) (k + 3) := by rfl
+
 theorem dNum_self {x : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (k : M.natCarrier) :
     X.dNum x x k = 0 := X.u_self (hx.1 (k + 3)) (k + 3)
+
 theorem dNum_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     (k : M.natCarrier) : X.dNum x y k = X.dNum y x k :=
   X.u_symm (hx.1 (k + 3)) (hy.1 (k + 3)) (k + 3)
@@ -543,6 +575,7 @@ theorem dNum_triangle {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (
 /-- Strict rational metric inequality $d_X(x, y) < r$ ($\Sigma^0_1$ in `M`). -/
 def DistLt (x y : M.carrier (.base ⇒ .base)) (r : M.natCarrier) : Prop :=
   ∃ k : M.natCarrier, (X.dNum x y k + 8) * qDen r < qNum r * ExpArith.exp2 (k + 3)
+
 @[simp, grind =] theorem distLt_iff {x y : M.carrier (.base ⇒ .base)} {r : M.natCarrier} :
     X.DistLt x y r ↔
       ∃ k : M.natCarrier, (X.dNum x y k + 8) * qDen r < qNum r * ExpArith.exp2 (k + 3) := by rfl
@@ -550,18 +583,21 @@ def DistLt (x y : M.carrier (.base ⇒ .base)) (r : M.natCarrier) : Prop :=
 /-- Strict rational metric lower bound $d_X(x, y) > r$ ($\Sigma^0_1$ in `M`). -/
 def DistGt (x y : M.carrier (.base ⇒ .base)) (r : M.natCarrier) : Prop :=
   ∃ k : M.natCarrier, qNum r * ExpArith.exp2 (k + 3) + 8 * qDen r < X.dNum x y k * qDen r
+
 @[simp, grind =] theorem distGt_iff {x y : M.carrier (.base ⇒ .base)} {r : M.natCarrier} :
     X.DistGt x y r ↔ ∃ k : M.natCarrier,
       qNum r * ExpArith.exp2 (k + 3) + 8 * qDen r < X.dNum x y k * qDen r := by rfl
 
 /-- Weak rational metric inequality $d_X(x, y) \le r$ ($\Pi^0_1$ negation of `DistGt`). -/
 def DistLe (x y : M.carrier (.base ⇒ .base)) (r : M.natCarrier) : Prop := ¬ X.DistGt x y r
+
 @[simp, grind =] theorem distLe_iff {x y : M.carrier (.base ⇒ .base)} {r : M.natCarrier} :
     X.DistLe x y r ↔ ¬ X.DistGt x y r := by rfl
 
 /-- Dyadic strict metric inequality $d_X(x, y) < 2^{-m}$. -/
 def DistLtPow2 (x y : M.carrier (.base ⇒ .base)) (m : M.natCarrier) : Prop :=
   ∃ k : M.natCarrier, (X.dNum x y k + 8) * ExpArith.exp2 m < ExpArith.exp2 (k + 3)
+
 @[simp, grind =] theorem distLtPow2_iff {x y : M.carrier (.base ⇒ .base)} {m : M.natCarrier} :
     X.DistLtPow2 x y m ↔
       ∃ k : M.natCarrier, (X.dNum x y k + 8) * ExpArith.exp2 m < ExpArith.exp2 (k + 3) := by rfl
@@ -569,17 +605,20 @@ def DistLtPow2 (x y : M.carrier (.base ⇒ .base)) (m : M.natCarrier) : Prop :=
 /-- Dyadic strict metric lower bound $d_X(x, y) > 2^{-m}$. -/
 def DistGtPow2 (x y : M.carrier (.base ⇒ .base)) (m : M.natCarrier) : Prop :=
   ∃ k : M.natCarrier, ExpArith.exp2 (k + 3) + 8 * ExpArith.exp2 m < X.dNum x y k * ExpArith.exp2 m
+
 @[simp, grind =] theorem distGtPow2_iff {x y : M.carrier (.base ⇒ .base)} {m : M.natCarrier} :
     X.DistGtPow2 x y m ↔ ∃ k : M.natCarrier,
       ExpArith.exp2 (k + 3) + 8 * ExpArith.exp2 m < X.dNum x y k * ExpArith.exp2 m := by rfl
 
 /-- Dyadic weak metric inequality $d_X(x, y) \le 2^{-m}$. -/
 def DistLePow2 (x y : M.carrier (.base ⇒ .base)) (m : M.natCarrier) : Prop := ¬ X.DistGtPow2 x y m
+
 @[simp, grind =] theorem distLePow2_iff {x y : M.carrier (.base ⇒ .base)} {m : M.natCarrier} :
     X.DistLePow2 x y m ↔ ¬ X.DistGtPow2 x y m := by rfl
 
 /-- Point equality $d_X(x, y) = 0$ on `X` (Simpson II.5.1). -/
 def PointEq (x y : M.carrier (.base ⇒ .base)) : Prop := ∀ m : M.natCarrier, X.DistLtPow2 x y m
+
 @[simp, grind =] theorem pointEq_iff {x y : M.carrier (.base ⇒ .base)} :
     X.PointEq x y ↔ ∀ m : M.natCarrier, X.DistLtPow2 x y m := by rfl
 
@@ -649,31 +688,41 @@ theorem distLtPow2_self {x : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (m 
 
 theorem pointEq_refl {x : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) : X.PointEq x x :=
   fun m ↦ X.distLtPow2_self hx m
+
 theorem distLt_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {r : M.natCarrier} (h : X.DistLt x y r) : X.DistLt y x r :=
   let ⟨k, _⟩ := h; ⟨k, by rwa [X.dNum_symm hy hx k]⟩
+
 theorem distGt_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {r : M.natCarrier} (h : X.DistGt x y r) : X.DistGt y x r :=
   let ⟨k, _⟩ := h; ⟨k, by rwa [X.dNum_symm hy hx k]⟩
+
 theorem distLe_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {r : M.natCarrier} (h : X.DistLe x y r) : X.DistLe y x r := fun hg ↦ h (X.distGt_symm hy hx hg)
+
 theorem distLtPow2_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {m : M.natCarrier} (h : X.DistLtPow2 x y m) : X.DistLtPow2 y x m :=
   let ⟨k, _⟩ := h; ⟨k, by rwa [X.dNum_symm hy hx k]⟩
+
 theorem distGtPow2_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {m : M.natCarrier} (h : X.DistGtPow2 x y m) : X.DistGtPow2 y x m :=
   let ⟨k, _⟩ := h; ⟨k, by rwa [X.dNum_symm hy hx k]⟩
+
 theorem distLePow2_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {m : M.natCarrier} (h : X.DistLePow2 x y m) : X.DistLePow2 y x m :=
   fun hg ↦ h (X.distGtPow2_symm hy hx hg)
+
 theorem pointEq_symm {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     (h : X.PointEq x y) : X.PointEq y x := fun m ↦ X.distLtPow2_symm hx hy (h m)
+
 theorem distLe_of_distLt {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     {r : M.natCarrier} (h : X.DistLt x y r) : X.DistLe x y r :=
   fun hg ↦ X.not_distLt_and_distGt hx hy r ⟨h, hg⟩
+
 theorem distLePow2_of_distLtPow2 {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x)
     (hy : X.IsPoint y) {m : M.natCarrier} (h : X.DistLtPow2 x y m) : X.DistLePow2 x y m :=
   fun hg ↦ X.not_distLtPow2_and_distGtPow2 hx hy m ⟨h, hg⟩
+
 theorem distLtPow2_mono {x y : M.carrier (.base ⇒ .base)} {m n : M.natCarrier} (hmn : m ≤ n)
     (h : X.DistLtPow2 x y n) : X.DistLtPow2 x y m :=
   let ⟨k, hk⟩ := h
@@ -885,18 +934,22 @@ theorem exists_distLtPow2_slack {x y : M.carrier (.base ⇒ .base)} (hx : X.IsPo
 theorem pointEq_trans {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x) (hy : X.IsPoint y)
     (hz : X.IsPoint z) (h₁ : X.PointEq x y) (h₂ : X.PointEq y z) : X.PointEq x z :=
   fun m ↦ X.distLtPow2_triangle hx hy hz (h₁ (m + 1)) (h₂ (m + 1))
+
 theorem distLt_congr_right {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x)
     (hy : X.IsPoint y) (hz : X.IsPoint z) (hyz : X.PointEq y z) {r : M.natCarrier}
     (h : X.DistLt x y r) : X.DistLt x z r :=
   let ⟨m, hm⟩ := X.exists_distLt_slack hx hy h; hm z hz (hyz m)
+
 theorem distLt_congr_left {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x)
     (hy : X.IsPoint y) (hz : X.IsPoint z) (hxy : X.PointEq x y) {r : M.natCarrier}
     (h : X.DistLt x z r) : X.DistLt y z r :=
   X.distLt_symm hz hy (X.distLt_congr_right hz hx hy hxy (X.distLt_symm hx hz h))
+
 theorem distLtPow2_congr_right {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x)
     (hy : X.IsPoint y) (hz : X.IsPoint z) (hyz : X.PointEq y z) {m : M.natCarrier}
     (h : X.DistLtPow2 x y m) : X.DistLtPow2 x z m :=
   let ⟨m', hm'⟩ := X.exists_distLtPow2_slack hx hy h; hm' z hz (hyz m')
+
 theorem distLtPow2_congr_left {x y z : M.carrier (.base ⇒ .base)} (hx : X.IsPoint x)
     (hy : X.IsPoint y) (hz : X.IsPoint z) (hxy : X.PointEq x y) {m : M.natCarrier}
     (h : X.DistLtPow2 x z m) : X.DistLtPow2 y z m :=
@@ -1060,6 +1113,7 @@ theorem evalNat1_opDistGtPow2Wit_eq_zero_iff (hC : M.HasCombinators) (hA : M.Has
 def TendstoMetric (P : M.carrier (.base ⇒ .base ⇒ .base)) (x : M.carrier (.base ⇒ .base)) : Prop :=
   ∀ k : M.natCarrier, ∃ N : M.natCarrier, ∀ n : M.natCarrier, N ≤ n →
     X.DistLtPow2 (M.app P (M.ofNat n)) x k
+
 @[simp, grind =] theorem tendstoMetric_iff {P : M.carrier (.base ⇒ .base ⇒ .base)}
     {x : M.carrier (.base ⇒ .base)} : X.TendstoMetric P x ↔
     ∀ k : M.natCarrier, ∃ N : M.natCarrier, ∀ n : M.natCarrier, N ≤ n →
@@ -1140,6 +1194,7 @@ def IsCompactWitness (lenSeq : M.carrier (.base ⇒ .base))
     X.IsPoint (M.app (M.app ptNet (M.ofNat i)) (M.ofNat j))) ∧
   ∀ z : M.carrier (.base ⇒ .base), X.IsPoint z → ∀ j : M.natCarrier,
     ∃ i ≤ M.evalNat1 lenSeq j, X.DistLtPow2 (M.app (M.app ptNet (M.ofNat i)) (M.ofNat j)) z j
+
 @[simp, grind =] theorem isCompactWitness_iff {lenSeq : M.carrier (.base ⇒ .base)}
     {ptNet : M.carrier (.base ⇒ .base ⇒ .base ⇒ .base)} : X.IsCompactWitness lenSeq ptNet ↔
     (∀ j i : M.natCarrier, i ≤ M.evalNat1 lenSeq j →
@@ -1153,6 +1208,7 @@ def IsCompactWitness (lenSeq : M.carrier (.base ⇒ .base))
 def IsCompact : Prop :=
   ∃ (lenSeq : M.carrier (.base ⇒ .base)) (ptNet : M.carrier (.base ⇒ .base ⇒ .base ⇒ .base)),
     X.IsCompactWitness lenSeq ptNet
+
 @[simp, grind =] theorem isCompact_iff : X.IsCompact ↔
     ∃ (lenSeq : M.carrier (.base ⇒ .base)) (ptNet : M.carrier (.base ⇒ .base ⇒ .base ⇒ .base)),
       X.IsCompactWitness lenSeq ptNet := by rfl

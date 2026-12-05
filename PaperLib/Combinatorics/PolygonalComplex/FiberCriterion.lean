@@ -55,6 +55,7 @@ def id (C : PolygonalComplex) : OneSkeletonMap C C where
   src_eq_tgt_of_mapE_eq_none h := by cases h
 
 @[simp] theorem id_mapV (C : PolygonalComplex) (v : C.graph.V) : (id C).mapV v = v := rfl
+
 @[simp] theorem id_mapE (C : PolygonalComplex) (e : C.graph.E) : (id C).mapE e = some e := rfl
 
 /-- The identity $1$-skeleton map acts as the identity on all paths. -/
@@ -73,6 +74,7 @@ def const (M B : PolygonalComplex) (c : B.graph.V) : OneSkeletonMap M B where
 
 @[simp] theorem const_mapV (M B : PolygonalComplex) (c : B.graph.V) (v : M.graph.V) :
     (const M B c).mapV v = c := rfl
+
 @[simp] theorem const_mapE (M B : PolygonalComplex) (c : B.graph.V) (e : M.graph.E) :
     (const M B c).mapE e = none := rfl
 

@@ -1225,7 +1225,9 @@ private def bits7 (n : Fin 128) : Fin 7 → Bool
   | 6 => decide ((n.1 / 64) % 2 = 1)
 
 private def b2n (b : Bool) : ℕ := if b then 1 else 0
+
 private lemma b2n_true : b2n true = 1 := rfl
+
 private lemma b2n_false : b2n false = 0 := rfl
 
 private def enc7 (x : Fin 7 → Bool) : Fin 128 :=

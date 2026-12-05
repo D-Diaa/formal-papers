@@ -81,10 +81,14 @@ lemma isConcaveVanishing_iff {ζ : ℝ → ℝ} :
 namespace IsConcaveVanishing
 variable {ζ : ℝ → ℝ}
 lemma concaveOn (hζ : IsConcaveVanishing ζ) : ConcaveOn ℝ (Ici 0) ζ := hζ.1
+
 lemma nonneg (hζ : IsConcaveVanishing ζ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ζ t := hζ.2.1 t ht
+
 lemma tendsto_zero (hζ : IsConcaveVanishing ζ) : Tendsto ζ (𝓝[≥] 0) (𝓝 0) := hζ.2.2.1
+
 lemma tendsto_div_atTop (hζ : IsConcaveVanishing ζ) : Tendsto (fun t ↦ ζ t / t) atTop (𝓝 0) :=
   hζ.2.2.2
+
 lemma map_zero (hζ : IsConcaveVanishing ζ) : ζ 0 = 0 :=
   (tendsto_nhds_unique (hζ.tendsto_zero.mono_left (pure_le_nhdsWithin self_mem_Ici))
     (tendsto_pure_nhds ζ 0)).symm
@@ -279,12 +283,17 @@ lemma isConvexDecreasingVanishing_iff {ζ : ℝ → ℝ≥0∞} :
 namespace IsConvexDecreasingVanishing
 variable {ζ : ℝ → ℝ≥0∞}
 lemma antitoneOn (hζ : IsConvexDecreasingVanishing ζ) : AntitoneOn ζ (Ici 0) := hζ.1
+
 lemma pos (hζ : IsConvexDecreasingVanishing ζ) {t : ℝ} (ht : 0 ≤ t) : 0 < ζ t := hζ.2.1 t ht
+
 lemma ne_top (hζ : IsConvexDecreasingVanishing ζ) {t : ℝ} (ht : 0 < t) : ζ t ≠ ⊤ := hζ.2.2.1 t ht
+
 lemma convexOn_toReal (hζ : IsConvexDecreasingVanishing ζ) :
     ConvexOn ℝ (Ioi 0) (fun t ↦ (ζ t).toReal) := hζ.2.2.2.1
+
 lemma tendsto_zero (hζ : IsConvexDecreasingVanishing ζ) : Tendsto ζ (𝓝[>] 0) (𝓝 (ζ 0)) :=
   hζ.2.2.2.2.1
+
 lemma tendsto_atTop (hζ : IsConvexDecreasingVanishing ζ) : Tendsto ζ atTop (𝓝 0) := hζ.2.2.2.2.2
 
 /-- A convex decreasing vanishing profile is continuous on `(0, ∞)`. -/

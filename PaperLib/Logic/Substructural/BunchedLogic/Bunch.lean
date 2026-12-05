@@ -105,10 +105,14 @@ instance instNontrivial : Nontrivial (Bunch α) := ⟨⟨addUnit, mulUnit, addUn
   | add Γ Δ | mul Γ Δ => Γ.size + Δ.size + 1
 
 @[simp, grind =] theorem size_leaf (a : α) : (leaf a).size = 1 := rfl
+
 @[simp, grind =] theorem size_addUnit : (addUnit : Bunch α).size = 1 := rfl
+
 @[simp, grind =] theorem size_mulUnit : (mulUnit : Bunch α).size = 1 := rfl
+
 @[simp, grind =] theorem size_add (Γ Δ : Bunch α) :
     (add Γ Δ).size = Γ.size + Δ.size + 1 := rfl
+
 @[simp, grind =] theorem size_mul (Γ Δ : Bunch α) :
     (mul Γ Δ).size = Γ.size + Δ.size + 1 := rfl
 
@@ -126,12 +130,16 @@ theorem size_pos (Γ : Bunch α) : 0 < Γ.size := by
 
 @[simp, grind =] theorem map_leaf (f : α → β) (a : α) :
     (leaf a).map f = leaf (f a) := rfl
+
 @[simp, grind =] theorem map_addUnit (f : α → β) :
     (addUnit : Bunch α).map f = addUnit := rfl
+
 @[simp, grind =] theorem map_mulUnit (f : α → β) :
     (mulUnit : Bunch α).map f = mulUnit := rfl
+
 @[simp, grind =] theorem map_add (f : α → β) (Γ Δ : Bunch α) :
     (add Γ Δ).map f = add (Γ.map f) (Δ.map f) := rfl
+
 @[simp, grind =] theorem map_mul (f : α → β) (Γ Δ : Bunch α) :
     (mul Γ Δ).map f = mul (Γ.map f) (Δ.map f) := rfl
 
@@ -183,12 +191,16 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) :
 
 @[simp, grind =] theorem bind_leaf (f : α → Bunch β) (a : α) :
     (leaf a).bind f = f a := rfl
+
 @[simp, grind =] theorem bind_addUnit (f : α → Bunch β) :
     (addUnit : Bunch α).bind f = addUnit := rfl
+
 @[simp, grind =] theorem bind_mulUnit (f : α → Bunch β) :
     (mulUnit : Bunch α).bind f = mulUnit := rfl
+
 @[simp, grind =] theorem bind_add (f : α → Bunch β) (Γ Δ : Bunch α) :
     (add Γ Δ).bind f = add (Γ.bind f) (Δ.bind f) := rfl
+
 @[simp, grind =] theorem bind_mul (f : α → Bunch β) (Γ Δ : Bunch α) :
     (mul Γ Δ).bind f = mul (Γ.bind f) (Δ.bind f) := rfl
 
@@ -208,12 +220,16 @@ theorem map_eq_bind (f : α → β) (Γ : Bunch α) : Γ.map f = Γ.bind (leaf �
 
 @[simp, grind =] theorem leafFinset_leaf [DecidableEq α] (a : α) :
     (leaf a).leafFinset = {a} := rfl
+
 @[simp, grind =] theorem leafFinset_addUnit [DecidableEq α] :
     (addUnit : Bunch α).leafFinset = ∅ := rfl
+
 @[simp, grind =] theorem leafFinset_mulUnit [DecidableEq α] :
     (mulUnit : Bunch α).leafFinset = ∅ := rfl
+
 @[simp, grind =] theorem leafFinset_add [DecidableEq α] (Γ Δ : Bunch α) :
     (add Γ Δ).leafFinset = Γ.leafFinset ∪ Δ.leafFinset := rfl
+
 @[simp, grind =] theorem leafFinset_mul [DecidableEq α] (Γ Δ : Bunch α) :
     (mul Γ Δ).leafFinset = Γ.leafFinset ∪ Δ.leafFinset := rfl
 
@@ -240,10 +256,14 @@ theorem map_eq_bind (f : α → β) (Γ : Bunch α) : Γ.map f = Γ.bind (leaf �
   | mul Γ Δ => Γ.hasMulUnit ∧ Δ.hasMulUnit
 
 @[simp, grind =] theorem hasMulUnit_leaf (a : α) : (leaf a).hasMulUnit ↔ False := Iff.rfl
+
 @[simp, grind =] theorem hasMulUnit_addUnit : (addUnit : Bunch α).hasMulUnit ↔ False := Iff.rfl
+
 @[simp, grind =] theorem hasMulUnit_mulUnit : (mulUnit : Bunch α).hasMulUnit ↔ True := Iff.rfl
+
 @[simp, grind =] theorem hasMulUnit_add (Γ Δ : Bunch α) :
     (add Γ Δ).hasMulUnit ↔ Γ.hasMulUnit ∨ Δ.hasMulUnit := Iff.rfl
+
 @[simp, grind =] theorem hasMulUnit_mul (Γ Δ : Bunch α) :
     (mul Γ Δ).hasMulUnit ↔ Γ.hasMulUnit ∧ Δ.hasMulUnit := Iff.rfl
 
@@ -284,14 +304,19 @@ variable {α : Type u}
 
 @[simp, grind =] theorem holeCount_leaf_none :
     (leaf (none : Option α)).holeCount = 1 := rfl
+
 @[simp, grind =] theorem holeCount_leaf_some (a : α) :
     (leaf (some a)).holeCount = 0 := rfl
+
 @[simp, grind =] theorem holeCount_addUnit :
     (addUnit : Bunch (Option α)).holeCount = 0 := rfl
+
 @[simp, grind =] theorem holeCount_mulUnit :
     (mulUnit : Bunch (Option α)).holeCount = 0 := rfl
+
 @[simp, grind =] theorem holeCount_add (Γ Δ : Bunch (Option α)) :
     (add Γ Δ).holeCount = Γ.holeCount + Δ.holeCount := rfl
+
 @[simp, grind =] theorem holeCount_mul (Γ Δ : Bunch (Option α)) :
     (mul Γ Δ).holeCount = Γ.holeCount + Δ.holeCount := rfl
 
@@ -312,14 +337,19 @@ variable {α : Type u}
 
 @[simp, grind =] theorem eraseHole_leaf_none :
     (leaf (none : Option α)).eraseHole = addUnit := rfl
+
 @[simp, grind =] theorem eraseHole_leaf_some (a : α) :
     (leaf (some a)).eraseHole = leaf a := rfl
+
 @[simp, grind =] theorem eraseHole_addUnit :
     (addUnit : Bunch (Option α)).eraseHole = addUnit := rfl
+
 @[simp, grind =] theorem eraseHole_mulUnit :
     (mulUnit : Bunch (Option α)).eraseHole = mulUnit := rfl
+
 @[simp, grind =] theorem eraseHole_add (Γ Δ : Bunch (Option α)) :
     (add Γ Δ).eraseHole = add Γ.eraseHole Δ.eraseHole := rfl
+
 @[simp, grind =] theorem eraseHole_mul (Γ Δ : Bunch (Option α)) :
     (mul Γ Δ).eraseHole = mul Γ.eraseHole Δ.eraseHole := rfl
 
@@ -357,14 +387,19 @@ unwrapping `leaf (some a)` to `leaf a`. -/
 
 @[simp, grind =] theorem substHole_leaf_none (Θ : Bunch α) :
     (leaf (none : Option α)).substHole Θ = Θ := rfl
+
 @[simp, grind =] theorem substHole_leaf_some (a : α) (Θ : Bunch α) :
     (leaf (some a)).substHole Θ = leaf a := rfl
+
 @[simp, grind =] theorem substHole_addUnit (Θ : Bunch α) :
     (addUnit : Bunch (Option α)).substHole Θ = addUnit := rfl
+
 @[simp, grind =] theorem substHole_mulUnit (Θ : Bunch α) :
     (mulUnit : Bunch (Option α)).substHole Θ = mulUnit := rfl
+
 @[simp, grind =] theorem substHole_add (Γ Δ : Bunch (Option α)) (Θ : Bunch α) :
     (add Γ Δ).substHole Θ = add (Γ.substHole Θ) (Δ.substHole Θ) := rfl
+
 @[simp, grind =] theorem substHole_mul (Γ Δ : Bunch (Option α)) (Θ : Bunch α) :
     (mul Γ Δ).substHole Θ = mul (Γ.substHole Θ) (Δ.substHole Θ) := rfl
 
@@ -417,12 +452,16 @@ instance instInhabited : Inhabited (BunchContext α) := ⟨.hole⟩
 
 @[simp, grind =] theorem fill_hole (Θ : Bunch α) :
     (hole : BunchContext α).fill Θ = Θ := rfl
+
 @[simp, grind =] theorem fill_addLeft (C : BunchContext α) (Δ Θ : Bunch α) :
     (addLeft C Δ).fill Θ = .add (C.fill Θ) Δ := rfl
+
 @[simp, grind =] theorem fill_addRight (Γ : Bunch α) (C : BunchContext α) (Θ : Bunch α) :
     (addRight Γ C).fill Θ = .add Γ (C.fill Θ) := rfl
+
 @[simp, grind =] theorem fill_mulLeft (C : BunchContext α) (Δ Θ : Bunch α) :
     (mulLeft C Δ).fill Θ = .mul (C.fill Θ) Δ := rfl
+
 @[simp, grind =] theorem fill_mulRight (Γ : Bunch α) (C : BunchContext α) (Θ : Bunch α) :
     (mulRight Γ C).fill Θ = .mul Γ (C.fill Θ) := rfl
 
@@ -443,12 +482,16 @@ instance instInhabited : Inhabited (BunchContext α) := ⟨.hole⟩
   | mulRight Γ C₁, C₂ => mulRight Γ (C₁.comp C₂)
 
 @[simp, grind =] theorem hole_comp (C : BunchContext α) : hole.comp C = C := rfl
+
 @[simp, grind =] theorem comp_addLeft (C₁ : BunchContext α) (Δ : Bunch α) (C₂ : BunchContext α) :
     (addLeft C₁ Δ).comp C₂ = addLeft (C₁.comp C₂) Δ := rfl
+
 @[simp, grind =] theorem comp_addRight (Γ : Bunch α) (C₁ C₂ : BunchContext α) :
     (addRight Γ C₁).comp C₂ = addRight Γ (C₁.comp C₂) := rfl
+
 @[simp, grind =] theorem comp_mulLeft (C₁ : BunchContext α) (Δ : Bunch α) (C₂ : BunchContext α) :
     (mulLeft C₁ Δ).comp C₂ = mulLeft (C₁.comp C₂) Δ := rfl
+
 @[simp, grind =] theorem comp_mulRight (Γ : Bunch α) (C₁ C₂ : BunchContext α) :
     (mulRight Γ C₁).comp C₂ = mulRight Γ (C₁.comp C₂) := rfl
 
@@ -476,12 +519,16 @@ theorem comp_assoc (C₁ C₂ C₃ : BunchContext α) :
 
 @[simp, grind =] theorem map_hole (f : α → β) :
     (hole : BunchContext α).map f = hole := rfl
+
 @[simp, grind =] theorem map_addLeft (f : α → β) (C : BunchContext α) (Δ : Bunch α) :
     (addLeft C Δ).map f = addLeft (C.map f) (Δ.map f) := rfl
+
 @[simp, grind =] theorem map_addRight (f : α → β) (Γ : Bunch α) (C : BunchContext α) :
     (addRight Γ C).map f = addRight (Γ.map f) (C.map f) := rfl
+
 @[simp, grind =] theorem map_mulLeft (f : α → β) (C : BunchContext α) (Δ : Bunch α) :
     (mulLeft C Δ).map f = mulLeft (C.map f) (Δ.map f) := rfl
+
 @[simp, grind =] theorem map_mulRight (f : α → β) (Γ : Bunch α) (C : BunchContext α) :
     (mulRight Γ C).map f = mulRight (Γ.map f) (C.map f) := rfl
 
@@ -512,12 +559,16 @@ theorem map_comp_context (f : α → β) (C₁ C₂ : BunchContext α) :
 
 @[simp, grind =] theorem leafFinset_hole [DecidableEq α] :
     (hole : BunchContext α).leafFinset = ∅ := rfl
+
 @[simp, grind =] theorem leafFinset_addLeft [DecidableEq α] (C : BunchContext α) (Δ : Bunch α) :
     (addLeft C Δ).leafFinset = C.leafFinset ∪ Δ.leafFinset := rfl
+
 @[simp, grind =] theorem leafFinset_addRight [DecidableEq α] (Γ : Bunch α) (C : BunchContext α) :
     (addRight Γ C).leafFinset = Γ.leafFinset ∪ C.leafFinset := rfl
+
 @[simp, grind =] theorem leafFinset_mulLeft [DecidableEq α] (C : BunchContext α) (Δ : Bunch α) :
     (mulLeft C Δ).leafFinset = C.leafFinset ∪ Δ.leafFinset := rfl
+
 @[simp, grind =] theorem leafFinset_mulRight [DecidableEq α] (Γ : Bunch α) (C : BunchContext α) :
     (mulRight Γ C).leafFinset = Γ.leafFinset ∪ C.leafFinset := rfl
 

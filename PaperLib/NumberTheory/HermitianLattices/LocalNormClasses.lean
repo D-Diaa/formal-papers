@@ -1103,15 +1103,25 @@ section Instances
 variable {R : Type*} [CommRing R]
 
 instance instZero : Zero (SplitStarRing R) := ⟨⟨0, 0⟩⟩
+
 instance instOne : One (SplitStarRing R) := ⟨⟨1, 1⟩⟩
+
 instance instAdd : Add (SplitStarRing R) := ⟨fun x y ↦ ⟨x.1 + y.1, x.2 + y.2⟩⟩
+
 instance instNeg : Neg (SplitStarRing R) := ⟨fun x ↦ ⟨-x.1, -x.2⟩⟩
+
 instance instSub : Sub (SplitStarRing R) := ⟨fun x y ↦ ⟨x.1 - y.1, x.2 - y.2⟩⟩
+
 instance instMul : Mul (SplitStarRing R) := ⟨fun x y ↦ ⟨x.1 * y.1, x.2 * y.2⟩⟩
+
 instance instNatCast : NatCast (SplitStarRing R) := ⟨fun n ↦ ⟨n, n⟩⟩
+
 instance instIntCast : IntCast (SplitStarRing R) := ⟨fun n ↦ ⟨n, n⟩⟩
+
 instance instPowNat : Pow (SplitStarRing R) ℕ := ⟨fun x n ↦ ⟨x.1 ^ n, x.2 ^ n⟩⟩
+
 instance instSMulNat : SMul ℕ (SplitStarRing R) := ⟨fun n x ↦ ⟨n • x.1, n • x.2⟩⟩
+
 instance instSMulInt : SMul ℤ (SplitStarRing R) := ⟨fun n x ↦ ⟨n • x.1, n • x.2⟩⟩
 
 /-- Coordinatewise `CommRing` (`\label{def:local-norm-split-and-complex}`). -/

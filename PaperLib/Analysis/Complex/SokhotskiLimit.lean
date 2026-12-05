@@ -42,8 +42,10 @@ theorem balancedHeaviside_def (x : ℝ) :
 
 @[simp, grind =] theorem balancedHeaviside_of_pos {x : ℝ} (hx : 0 < x) :
     balancedHeaviside x = 1 := ite_eq_left hx
+
 @[simp, grind =] theorem balancedHeaviside_zero : balancedHeaviside 0 = 1 / 2 := by
   rw [balancedHeaviside_def, ite_eq_right (lt_irrefl 0), ite_eq_left rfl]
+
 @[simp, grind =] theorem balancedHeaviside_of_neg {x : ℝ} (hx : x < 0) :
     balancedHeaviside x = 0 := by
   rw [balancedHeaviside_def, ite_eq_right hx.not_gt, ite_eq_right hx.ne]
@@ -91,6 +93,7 @@ theorem ae_eq_balancedHeaviside_indicator :
 
 /-- Positive evaluation witness `U₊(1) = 1`. -/
 theorem balancedHeaviside_one : balancedHeaviside 1 = 1 := balancedHeaviside_of_pos one_pos
+
 /-- Negative evaluation witness `U₊(-1) = 0`. -/
 theorem balancedHeaviside_neg_one : balancedHeaviside (-1) = 0 :=
   balancedHeaviside_of_neg (by norm_num)
@@ -101,44 +104,57 @@ section SokhotskiRealKernels
 
 /-- The regularized Sokhotski--Plemelj principal-value kernel `ω / (ω ^ 2 + ε ^ 2)`. -/
 noncomputable def sokhotskiRealKernel (ε ω : ℝ) : ℝ := ω / (ω ^ 2 + ε ^ 2)
+
 /-- The regularized Sokhotski--Plemelj Lorentzian (Poisson) kernel `ε / (ω ^ 2 + ε ^ 2)`. -/
 noncomputable def sokhotskiDeltaKernel (ε ω : ℝ) : ℝ := ε / (ω ^ 2 + ε ^ 2)
+
 /-- Definitional formula for `Real.sokhotskiRealKernel`. -/
 theorem sokhotskiRealKernel_def (ε ω : ℝ) : sokhotskiRealKernel ε ω = ω / (ω ^ 2 + ε ^ 2) := rfl
+
 /-- Definitional formula for `Real.sokhotskiDeltaKernel`. -/
 theorem sokhotskiDeltaKernel_def (ε ω : ℝ) : sokhotskiDeltaKernel ε ω = ε / (ω ^ 2 + ε ^ 2) := rfl
 
 @[simp, grind =] theorem sokhotskiRealKernel_zero_right (ε : ℝ) :
     sokhotskiRealKernel ε 0 = 0 := by simp [sokhotskiRealKernel_def]
+
 @[simp, grind =] theorem sokhotskiRealKernel_neg_left (ε ω : ℝ) :
     sokhotskiRealKernel (-ε) ω = sokhotskiRealKernel ε ω := by simp [sokhotskiRealKernel_def]
+
 @[simp, grind =] theorem sokhotskiRealKernel_neg_right (ε ω : ℝ) :
     sokhotskiRealKernel ε (-ω) = -sokhotskiRealKernel ε ω := by
   simp [sokhotskiRealKernel_def, neg_div]
+
 @[simp, grind =] theorem sokhotskiDeltaKernel_zero_left (ω : ℝ) :
     sokhotskiDeltaKernel 0 ω = 0 := by simp [sokhotskiDeltaKernel_def]
+
 @[simp, grind =] theorem sokhotskiDeltaKernel_neg_left (ε ω : ℝ) :
     sokhotskiDeltaKernel (-ε) ω = -sokhotskiDeltaKernel ε ω := by
   simp [sokhotskiDeltaKernel_def, neg_div]
+
 @[simp, grind =] theorem sokhotskiDeltaKernel_neg_right (ε ω : ℝ) :
     sokhotskiDeltaKernel ε (-ω) = sokhotskiDeltaKernel ε ω := by simp [sokhotskiDeltaKernel_def]
 
 /-- The principal-value kernel `ω ↦ ω / (ω ^ 2 + ε ^ 2)` is odd in `ω`. -/
 theorem odd_sokhotskiRealKernel (ε : ℝ) : Function.Odd (sokhotskiRealKernel ε) :=
   sokhotskiRealKernel_neg_right ε
+
 /-- The Lorentzian kernel `ω ↦ ε / (ω ^ 2 + ε ^ 2)` is even in `ω`. -/
 theorem even_sokhotskiDeltaKernel (ε : ℝ) : Function.Even (sokhotskiDeltaKernel ε) :=
   sokhotskiDeltaKernel_neg_right ε
+
 /-- The Lorentzian kernel is nonnegative when `0 ≤ ε`. -/
 theorem sokhotskiDeltaKernel_nonneg {ε : ℝ} (hε : 0 ≤ ε) (ω : ℝ) :
     0 ≤ sokhotskiDeltaKernel ε ω := by rw [sokhotskiDeltaKernel_def]; positivity
+
 /-- The Lorentzian kernel is strictly positive when `0 < ε`. -/
 theorem sokhotskiDeltaKernel_pos {ε : ℝ} (hε : 0 < ε) (ω : ℝ) :
     0 < sokhotskiDeltaKernel ε ω := by rw [sokhotskiDeltaKernel_def]; positivity
+
 /-- The principal-value kernel is continuous for every nonzero `ε`. -/
 theorem continuous_sokhotskiRealKernel {ε : ℝ} (hε : ε ≠ 0) : Continuous (sokhotskiRealKernel ε) :=
   continuous_id.div (by fun_prop) fun ω ↦
     (add_pos_of_nonneg_of_pos (sq_nonneg ω) (sq_pos_of_ne_zero hε)).ne'
+
 /-- The Lorentzian kernel is continuous for every nonzero `ε`. -/
 theorem continuous_sokhotskiDeltaKernel {ε : ℝ} (hε : ε ≠ 0) :
     Continuous (sokhotskiDeltaKernel ε) :=
@@ -181,11 +197,14 @@ section SokhotskiComplexKernels
 
 /-- The regularized upper-half-plane Sokhotski--Plemelj Cauchy kernel `(ω - i ε)⁻¹`. -/
 noncomputable def sokhotskiKernelSub (ε ω : ℝ) : ℂ := ((ω : ℂ) - Complex.I * (ε : ℂ))⁻¹
+
 /-- The regularized lower-half-plane Sokhotski--Plemelj Cauchy kernel `(ω + i ε)⁻¹`. -/
 noncomputable def sokhotskiKernelAdd (ε ω : ℝ) : ℂ := ((ω : ℂ) + Complex.I * (ε : ℂ))⁻¹
+
 /-- Definitional formula for `Complex.sokhotskiKernelSub`. -/
 theorem sokhotskiKernelSub_def (ε ω : ℝ) :
     sokhotskiKernelSub ε ω = ((ω : ℂ) - Complex.I * (ε : ℂ))⁻¹ := rfl
+
 /-- Definitional formula for `Complex.sokhotskiKernelAdd`. -/
 theorem sokhotskiKernelAdd_def (ε ω : ℝ) :
     sokhotskiKernelAdd ε ω = ((ω : ℂ) + Complex.I * (ε : ℂ))⁻¹ := rfl
@@ -193,19 +212,24 @@ theorem sokhotskiKernelAdd_def (ε ω : ℝ) :
 @[simp, grind =] theorem sokhotskiKernelSub_neg_left (ε ω : ℝ) :
     sokhotskiKernelSub (-ε) ω = sokhotskiKernelAdd ε ω := by
   simp [sokhotskiKernelSub_def, sokhotskiKernelAdd_def, sub_neg_eq_add]
+
 @[simp, grind =] theorem sokhotskiKernelAdd_neg_left (ε ω : ℝ) :
     sokhotskiKernelAdd (-ε) ω = sokhotskiKernelSub ε ω := by
   simp [sokhotskiKernelSub_def, sokhotskiKernelAdd_def, sub_eq_add_neg]
+
 @[simp, grind =] theorem sokhotskiKernelSub_neg_right (ε ω : ℝ) :
     sokhotskiKernelSub ε (-ω) = -sokhotskiKernelAdd ε ω := by
   rw [sokhotskiKernelSub_def, sokhotskiKernelAdd_def, ← inv_neg]; congr 1; push_cast; ring
+
 @[simp, grind =] theorem sokhotskiKernelAdd_neg_right (ε ω : ℝ) :
     sokhotskiKernelAdd ε (-ω) = -sokhotskiKernelSub ε ω := by
   rw [sokhotskiKernelAdd_def, sokhotskiKernelSub_def, ← inv_neg]; congr 1; push_cast; ring
+
 @[simp, grind =] theorem conj_sokhotskiKernelSub (ε ω : ℝ) :
     starRingEnd ℂ (sokhotskiKernelSub ε ω) = sokhotskiKernelAdd ε ω := by
   rw [sokhotskiKernelSub_def, sokhotskiKernelAdd_def, map_inv₀, map_sub, map_mul,
     Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I]; ring_nf
+
 @[simp, grind =] theorem conj_sokhotskiKernelAdd (ε ω : ℝ) :
     starRingEnd ℂ (sokhotskiKernelAdd ε ω) = sokhotskiKernelSub ε ω := by
   rw [sokhotskiKernelAdd_def, sokhotskiKernelSub_def, map_inv₀, map_add, map_mul,
@@ -238,12 +262,15 @@ theorem sokhotskiKernelAdd_eq_sub (ε ω : ℝ) :
 @[simp] theorem re_sokhotskiKernelSub (ε ω : ℝ) :
     (sokhotskiKernelSub ε ω).re = Real.sokhotskiRealKernel ε ω := by
   rw [sokhotskiKernelSub_eq_add]; simp
+
 @[simp] theorem im_sokhotskiKernelSub (ε ω : ℝ) :
     (sokhotskiKernelSub ε ω).im = Real.sokhotskiDeltaKernel ε ω := by
   rw [sokhotskiKernelSub_eq_add]; simp
+
 @[simp] theorem re_sokhotskiKernelAdd (ε ω : ℝ) :
     (sokhotskiKernelAdd ε ω).re = Real.sokhotskiRealKernel ε ω := by
   rw [sokhotskiKernelAdd_eq_sub]; simp
+
 @[simp] theorem im_sokhotskiKernelAdd (ε ω : ℝ) :
     (sokhotskiKernelAdd ε ω).im = -Real.sokhotskiDeltaKernel ε ω := by
   rw [sokhotskiKernelAdd_eq_sub]; simp
@@ -267,23 +294,28 @@ theorem continuous_sokhotskiKernelAdd {ε : ℝ} (hε : ε ≠ 0) : Continuous (
 theorem norm_sokhotskiKernelSub_eq (ε ω : ℝ) :
     ‖sokhotskiKernelSub ε ω‖ = (Real.sqrt (ω ^ 2 + ε ^ 2))⁻¹ := by
   rw [sokhotskiKernelSub_def, norm_inv, Complex.norm_def, Complex.normSq_apply]; simp [pow_two]
+
 /-- Exact modulus of `(ω + i ε)⁻¹`: `‖(ω + i ε)⁻¹‖ = (√(ω ^ 2 + ε ^ 2))⁻¹`. -/
 theorem norm_sokhotskiKernelAdd_eq (ε ω : ℝ) :
     ‖sokhotskiKernelAdd ε ω‖ = (Real.sqrt (ω ^ 2 + ε ^ 2))⁻¹ := by
   rw [← sokhotskiKernelSub_neg_left, norm_sokhotskiKernelSub_eq, neg_sq]
+
 /-- For nonzero `ω`, `‖(ω - i ε)⁻¹‖ ≤ |ω|⁻¹` uniformly in `ε ∈ ℝ`. -/
 theorem norm_sokhotskiKernelSub_le_inv_abs {ε ω : ℝ} (hω : ω ≠ 0) :
     ‖sokhotskiKernelSub ε ω‖ ≤ |ω|⁻¹ := by
   rw [norm_sokhotskiKernelSub_eq, ← Real.sqrt_sq_eq_abs ω]
   exact inv_anti₀ (Real.sqrt_pos.mpr (sq_pos_of_ne_zero hω))
     (Real.sqrt_le_sqrt (le_add_of_nonneg_right (sq_nonneg ε)))
+
 /-- For nonzero `ω`, `‖(ω + i ε)⁻¹‖ ≤ |ω|⁻¹` uniformly in `ε ∈ ℝ`. -/
 theorem norm_sokhotskiKernelAdd_le_inv_abs {ε ω : ℝ} (hω : ω ≠ 0) :
     ‖sokhotskiKernelAdd ε ω‖ ≤ |ω|⁻¹ := by
   rw [← sokhotskiKernelSub_neg_left]; exact norm_sokhotskiKernelSub_le_inv_abs hω
+
 /-- Explicit evaluation witness `sokhotskiKernelSub 1 0 = i`. -/
 theorem sokhotskiKernelSub_one_zero : sokhotskiKernelSub 1 0 = Complex.I := by
   rw [sokhotskiKernelSub_eq_add]; simp [Real.sokhotskiRealKernel_def, Real.sokhotskiDeltaKernel_def]
+
 /-- Explicit evaluation witness `sokhotskiKernelSub 1 1 = (1 + i) / 2`. -/
 theorem sokhotskiKernelSub_one_one : sokhotskiKernelSub 1 1 = (1 + Complex.I) / 2 := by
   rw [sokhotskiKernelSub_eq_add]

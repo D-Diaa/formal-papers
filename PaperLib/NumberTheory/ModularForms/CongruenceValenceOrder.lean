@@ -979,10 +979,12 @@ private lemma mem_etaElevenStab_of_c_eq_eleven {γ : SL(2, ℤ)} (hc : γ 1 0 = 
 
 private lemma dedekindSum_one_eleven : TauCeti.dedekindSum 1 11 = 15 / 22 := by
   rw [TauCeti.dedekindSum_one_left (by decide)]; norm_num
+
 private lemma dedekindSum_two_eleven : TauCeti.dedekindSum 2 11 = 5 / 22 := by
   have h := TauCeti.dedekindSum_add_dedekindSum (h := 2) (c := 11) (by decide) (by decide)
     (by decide)
   rw [TauCeti.dedekindSum_two_right] at h; linarith
+
 private lemma dedekindSum_three_eleven : TauCeti.dedekindSum 3 11 = 3 / 22 := by
   have h := TauCeti.dedekindSum_add_dedekindSum (h := 3) (c := 11) (by decide) (by decide)
     (by decide)
@@ -990,14 +992,17 @@ private lemma dedekindSum_three_eleven : TauCeti.dedekindSum 3 11 = 3 / 22 := by
     rw [TauCeti.dedekindSum_congr (d₁ := 11) (d₂ := -1) (by decide), TauCeti.dedekindSum_neg,
       TauCeti.dedekindSum_one_left (by decide)]; norm_num
   linarith
+
 private lemma dedekindSum_four_eleven : TauCeti.dedekindSum 4 11 = 3 / 22 := by
   rw [← TauCeti.dedekindSum_eq_of_mul_modEq_one (d := 3) (d' := 4) (c := 11) (by decide),
     dedekindSum_three_eleven]
+
 private lemma dedekindSum_five_eleven : TauCeti.dedekindSum 5 11 = -(5 / 22) := by
   have h := TauCeti.dedekindSum_eq_of_mul_modEq_one (d := 2) (d' := -5) (c := 11) (by decide)
   rw [TauCeti.dedekindSum_neg] at h; linarith [dedekindSum_two_eleven]
 
 private def symMod11 (j : ZMod 11) : ℤ := if j.val ≤ 5 then (j.val : ℤ) else (j.val : ℤ) - 11
+
 private lemma symMod11_cast (j : ZMod 11) : (symMod11 j : ZMod 11) = j := by
   have h11 : (11 : ZMod 11) = 0 := by decide
   unfold symMod11; split_ifs <;> simp [h11]

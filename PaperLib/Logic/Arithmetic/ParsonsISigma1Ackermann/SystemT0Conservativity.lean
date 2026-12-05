@@ -38,9 +38,12 @@ namespace Logic.ParsonsGLDialectica
 open FirstOrder Language Structure BoundedFormula FirstOrder.Arithmetic
 
 private abbrev ATerm (k : ℕ) := Language.arithmetic.Term (Empty ⊕ Fin k)
+
 private abbrev AForm (k : ℕ) := Language.arithmetic.BoundedFormula Empty k
+
 private abbrev bf {M : Type*} [Language.arithmetic.Structure M] (c i r : M) : Prop :=
   betaFormula.Realize Empty.elim ![c, i, r]
+
 private abbrev p2m {M : Type*} [Add M] [Mul M] (a b : M) : M := (a + b) * (a + b) + a
 
 private lemma rsub {M : Type*} [Language.arithmetic.Structure M] {k m : ℕ} (φ : AForm k)
@@ -48,31 +51,40 @@ private lemma rsub {M : Type*} [Language.arithmetic.Structure M] {k m : ℕ} (φ
     (h : ∀ i, (σ i).realize (Sum.elim Empty.elim xs) = ys i) :
     (φ.substBound σ).Realize Empty.elim xs ↔ φ.Realize Empty.elim ys := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (funext h))
+
 private lemma rvar {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (xs : Fin n → M)
     (i : Fin n) : Term.realize (Sum.elim Empty.elim xs) (&i : ATerm n) = xs i := rfl
+
 private lemma rsub2 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 2)
     (t₀ t₁ : ATerm n) (xs : Fin n → M) : (φ.substBound ![t₀, t₁]).Realize Empty.elim xs ↔
       φ.Realize Empty.elim ![t₀.realize (Sum.elim Empty.elim xs),
         t₁.realize (Sum.elim Empty.elim xs)] := rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma rsub3 {M : Type*} [Language.arithmetic.Structure M] {n : ℕ} (φ : AForm 3)
     (t₀ t₁ t₂ : ATerm n) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁, t₂]).Realize Empty.elim xs ↔ φ.Realize Empty.elim
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs)] := rsub φ _ (fun k ↦ by fin_cases k <;> rfl)
+
 private lemma d0_eq {k : ℕ} (a b : ATerm k) : (a =' b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.equal a b).isOrderDelta0
+
 private lemma d0_le {k : ℕ} (a b : ATerm k) : (a.le b).IsOrderDelta0 :=
   (BoundedFormula.IsAtomic.rel leSymb ![a, b]).isOrderDelta0
+
 private lemma d0_lt {k : ℕ} (a b : ATerm k) : (a.lt b).IsOrderDelta0 :=
   (d0_le a b).inf (d0_le b a).not
+
 private lemma one_le_pos {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
     [M ⊨ paMinusTheory] {x : M} (hx : 0 < x) : (1 : M) ≤ x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   simpa only [zero_add] using Order.add_one_le_iff.mpr hx
+
 private lemma pos_nz {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M]
     [M ⊨ paMinusTheory] {x : M} (hx : x ≠ 0) : (0 : M) < x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact lt_of_le_of_ne zero_le hx.symm
+
 private lemma realize_sigma_ind_c {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] {n k : ℕ} [M ⊨ iSigmaTheory n] {φ : AForm (k + 1)}
     (hφ : φ.IsArithSigma n) (u : Fin k → M) (h0 : φ.Realize Empty.elim (Fin.snoc u 0))
@@ -82,6 +94,7 @@ private lemma realize_sigma_ind_c {M : Type*} [CommSemiring M] [LinearOrder M]
     (mem_iSigmaTheory_iff.mpr (Or.inr (mem_sigmaInductionSchema_iff.mpr ⟨k, φ, hφ, rfl⟩))) (M := M)
   rw [realize_inductionSentence, Subsingleton.elim (default : Empty → M) Empty.elim] at hind
   exact hind u ⟨h0, hs⟩ x
+
 private lemma realize_alls_iff {L : Language} {M : Type*} [L.Structure M] :
     ∀ {k : ℕ} (φ : L.BoundedFormula Empty k), M ⊨ φ.alls ↔ ∀ xs : Fin k → M, φ.Realize Empty.elim xs
   | 0, φ => by
@@ -128,6 +141,7 @@ inductive T0Env : List T0Type → Type
 
 /-- The empty environment for closed `T0Term`s. -/
 @[expose] def envEmpty : T0Env [] := .nil
+
 theorem envEmpty_def : envEmpty = T0Env.nil := by rfl
 
 /-- Variable lookup in a `T0Env`. -/
@@ -146,56 +160,74 @@ theorem envEmpty_def : envEmpty = T0Env.nil := by rfl
 
 @[simp, grind =] theorem T0Var.eval_vz {Γ α} (x : α.eval) (ρ : T0Env Γ) :
     (T0Var.vz : T0Var (α :: Γ) α).eval (.cons x ρ) = x := rfl
+
 @[simp, grind =] theorem T0Var.eval_vs {Γ α β} (v : T0Var Γ α) (x : β.eval) (ρ : T0Env Γ) :
     (T0Var.vs v : T0Var (β :: Γ) α).eval (.cons x ρ) = v.eval ρ := rfl
+
 @[simp, grind =] theorem T0Term.eval_var {Γ α} (v : T0Var Γ α) (ρ : T0Env Γ) :
     (T0Term.var v).eval ρ = v.eval ρ := rfl
+
 @[simp, grind =] theorem T0Term.eval_zero {Γ} (ρ : T0Env Γ) : (T0Term.zero : T0Term Γ .nat).eval ρ =
   0 := rfl
+
 @[simp, grind =] theorem T0Term.eval_succ {Γ} (t : T0Term Γ .nat) (ρ : T0Env Γ) :
     (T0Term.succ t).eval ρ = t.eval ρ + 1 := rfl
+
 @[simp, grind =] theorem T0Term.eval_lam {Γ α β} (t : T0Term (α :: Γ) β) (ρ : T0Env Γ) (x : α.eval)
   :
     (T0Term.lam t).eval ρ x = t.eval (.cons x ρ) := rfl
+
 @[simp, grind =] theorem T0Term.eval_app {Γ α β} (f : T0Term Γ (.arrow α β)) (a : T0Term Γ α)
   (ρ : T0Env Γ) :
     (T0Term.app f a).eval ρ = (f.eval ρ) (a.eval ρ) := rfl
+
 @[simp, grind =] theorem T0Term.eval_rec0 {Γ} (b : T0Term Γ .nat)
     (s : T0Term Γ (.arrow .nat (.arrow .nat .nat))) (n : T0Term Γ .nat) (ρ : T0Env Γ) :
     (T0Term.rec0 b s n).eval ρ = Nat.rec (b.eval ρ) (fun k ih ↦ s.eval ρ k ih) (n.eval ρ) := rfl
 
 /-- Context renaming between System $T_0$ variable contexts. -/
 abbrev T0Ren (Γ Δ : List T0Type) := ∀ {α}, T0Var Γ α → T0Var Δ α
+
 private def renId {Γ} : T0Ren Γ Γ := fun v ↦ v
+
 private def renComp {Γ Δ Ξ} (r₂ : T0Ren Δ Ξ) (r₁ : T0Ren Γ Δ) : T0Ren Γ Ξ := fun v ↦ r₂ (r₁ v)
+
 /-- Weakening renaming shifting variables into an extended context. -/
 @[expose] def t0RenWk {Γ α} : T0Ren Γ (α :: Γ) := fun v ↦ .vs v
+
 private def renLift {Γ Δ α} (r : T0Ren Γ Δ) : T0Ren (α :: Γ) (α :: Δ)
   | _, .vz => .vz | _, .vs v => .vs (r v)
+
 /-- Pull back a System $T_0$ environment along a context renaming. -/
 @[expose] def t0RenEnv : ∀ {Γ Δ}, T0Ren Γ Δ → T0Env Δ → T0Env Γ
   | [], _, _, _ => .nil
   | _ :: _, _, r, ρ => .cons ((r .vz).eval ρ) (t0RenEnv (fun v ↦ r (.vs v)) ρ)
+
 private lemma eval_renEnv {Γ Δ α} (r : T0Ren Γ Δ) (v : T0Var Γ α) (ρ : T0Env Δ) :
     v.eval (t0RenEnv r ρ) = (r v).eval ρ := by
   induction v with | vz => rfl | vs v ih => exact ih (fun w ↦ r (.vs w))
+
 /-- Pulling back an extended environment along a shifted renaming ignores the head entry. -/
 theorem t0RenEnv_cons_vs {Γ Δ} {α : T0Type} (r : T0Ren Γ Δ) (x : α.eval) (ρ : T0Env Δ) :
     t0RenEnv (fun v ↦ T0Var.vs (r v)) (T0Env.cons x ρ) = t0RenEnv r ρ := by
   induction Γ with | nil => rfl | cons _ _ ih => exact congrArg (T0Env.cons _) (ih _)
+
 private lemma renEnv_id {Γ} (ρ : T0Env Γ) : t0RenEnv renId ρ = ρ := by
   induction ρ with | nil => rfl | cons x ρ ih =>
     change T0Env.cons x (t0RenEnv (fun v ↦ T0Var.vs (renId v)) (.cons x ρ)) =
       .cons x ρ; rw [t0RenEnv_cons_vs, ih]
+
 /-- Pulling back an extended environment along `t0RenWk` drops the head entry. -/
 theorem t0RenEnv_wk {Γ} {α : T0Type} (x : α.eval) (ρ : T0Env Γ) :
     t0RenEnv (t0RenWk (α := α)) (.cons x ρ) = ρ := by
   change t0RenEnv (fun v ↦ T0Var.vs (renId v)) (.cons x ρ) = ρ; rw [t0RenEnv_cons_vs, renEnv_id]
+
 private lemma renEnv_comp {Γ Δ Ξ} (r₂ : T0Ren Δ Ξ) (r₁ : T0Ren Γ Δ) (ρ : T0Env Ξ) :
     t0RenEnv r₁ (t0RenEnv r₂ ρ) = t0RenEnv (renComp r₂ r₁) ρ := by
   induction Γ with
   | nil => rfl
   | cons _ _ ih => exact congrArg₂ T0Env.cons (eval_renEnv r₂ _ ρ) (ih (fun v ↦ r₁ (.vs v)))
+
 private lemma renEnv_lift {Γ Δ} {α : T0Type} (r : T0Ren Γ Δ) (x : α.eval) (ρ : T0Env Δ) :
     t0RenEnv (renLift r) (.cons x ρ) = .cons x (t0RenEnv r ρ) := by
   change T0Env.cons x (t0RenEnv (fun v ↦ T0Var.vs (r v)) (.cons x ρ)) = _; rw [t0RenEnv_cons_vs]
@@ -220,24 +252,30 @@ theorem eval_renTerm {Γ Δ α} (r : T0Ren Γ Δ) (t : T0Term Γ α) (ρ : T0Env
   | app f a ihf iha => exact congrArg₂ (· ·) (ihf r ρ) (iha r ρ)
 
 private abbrev Subst (Γ Δ : List T0Type) := ∀ {α}, T0Var Γ α → T0Term Δ α
+
 private def substLift {Γ Δ α} (σ : Subst Γ Δ) : Subst (α :: Γ) (α :: Δ)
   | _, .vz => .var .vz | _, .vs v => (σ v).ren t0RenWk
+
 private def t0Subst : ∀ {Γ Δ α}, Subst Γ Δ → T0Term Γ α → T0Term Δ α
   | _, _, _, σ, .var v => σ v | _, _, _, _, .zero => .zero | _, _, _, σ,
     .succ t => .succ (t0Subst σ t)
   | _, _, _, σ, .rec0 b s n => .rec0 (t0Subst σ b) (t0Subst σ s) (t0Subst σ n)
   | _, _, _, σ, .lam t => .lam (t0Subst (substLift σ) t) | _, _, _, σ,
     .app f a => .app (t0Subst σ f) (t0Subst σ a)
+
 private def substEnv : ∀ {Γ Δ}, Subst Γ Δ → T0Env Δ → T0Env Γ
   | [], _, _, _ => .nil
   | _ :: _, _, σ, ρ => .cons ((σ .vz).eval ρ) (substEnv (fun v ↦ σ (.vs v)) ρ)
+
 private lemma eval_substEnv {Γ Δ α} (σ : Subst Γ Δ) (v : T0Var Γ α) (ρ : T0Env Δ) :
     v.eval (substEnv σ ρ) = (σ v).eval ρ := by
   induction v with | vz => rfl | vs v ih => exact ih (fun w ↦ σ (.vs w))
+
 private lemma substEnv_wk {Γ Δ} {α : T0Type} (σ : Subst Γ Δ) (x : α.eval) (ρ : T0Env Δ) :
     substEnv (fun v ↦ (σ v).ren (t0RenWk (α := α))) (.cons x ρ) = substEnv σ ρ := by
   induction Γ with | nil => rfl | cons _ _ ih =>
     refine congrArg₂ T0Env.cons ?_ (ih (fun v ↦ σ (.vs v))); rw [eval_renTerm, t0RenEnv_wk]
+
 private lemma eval_t0Subst {Γ Δ α} (σ : Subst Γ Δ) (t : T0Term Γ α) (ρ : T0Env Δ) :
     (t0Subst σ t).eval ρ = t.eval (substEnv σ ρ) := by
   induction t generalizing Δ with

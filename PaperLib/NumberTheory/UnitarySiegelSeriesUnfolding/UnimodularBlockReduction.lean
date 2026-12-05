@@ -52,10 +52,13 @@ section BlockOneReduction
 
 @[simp] theorem blockOneHerm_zero_zero {R : Type*} [Zero R] [One R] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) R) : blockOneHerm B 0 0 = 1 := rfl
+
 @[simp] theorem blockOneHerm_zero_succ {R : Type*} [Zero R] [One R] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) R) (j : Fin n) : blockOneHerm B 0 j.succ = 0 := rfl
+
 @[simp] theorem blockOneHerm_succ_zero {R : Type*} [Zero R] [One R] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) R) (i : Fin n) : blockOneHerm B i.succ 0 = 0 := rfl
+
 @[simp] theorem blockOneHerm_succ_succ {R : Type*} [Zero R] [One R] {n : ℕ}
     (B : Matrix (Fin n) (Fin n) R) (i j : Fin n) : blockOneHerm B i.succ j.succ = B i j := rfl
 
@@ -93,6 +96,7 @@ private theorem isUnit_star_of_isUnit {R : Type*} [CommRing R] [StarRing R] {x :
   exact ⟨⟨star (u : R), star ((u⁻¹ : Rˣ) : R),
     by rw [← star_mul, mul_comm, Units.mul_inv, star_one],
     by rw [← star_mul, mul_comm, Units.inv_mul, star_one]⟩, rfl⟩
+
 private theorem exists_gl_col0_of_unit_entry {R : Type*} [CommRing R] {m : ℕ}
     (v : Fin (m + 1) → R) {i₀ : Fin (m + 1)} (hu : IsUnit (v i₀)) :
     ∃ P : GL (Fin (m + 1)) R, ∀ i, P.val i 0 = v i := by
@@ -125,6 +129,7 @@ private theorem exists_gl_col0_of_unit_entry {R : Type*} [CommRing R] {m : ℕ}
   rw [Finset.sum_eq_single (σ i) (fun l _ hl ↦ by simp [show i ≠ σ l from
     fun h ↦ hl (by rw [h, Equiv.swap_apply_self])]) (fun h ↦ absurd (Finset.mem_univ _) h)]
   simp [σ, v']
+
 private theorem exists_unitary_col0 (U : UnramifiedQuadEtale O F O_E E) {m : ℕ}
     (v₁ : Matrix (Fin (m + 1)) (Fin 1) O_E) (hv₁ : v₁ᴴ * v₁ = 1) :
     ∃ Q : Matrix (Fin (m + 1)) (Fin (m + 1)) O_E,
@@ -216,6 +221,7 @@ private theorem exists_unitary_col0 (U : UnramifiedQuadEtale O F O_E E) {m : ℕ
       simp [Matrix.one_apply, (Fin.succ_ne_zero _).symm, Fin.succ_ne_zero]
   exact ⟨Q, hQH_Q, mul_eq_one_comm.mp hQH_Q,
     fun i ↦ by simp [Q, Matrix.mul_apply, Fin.sum_univ_succ, hP₁0]⟩
+
 private theorem repCount_blockOneHerm (U : UnramifiedQuadEtale O F O_E E) {e m n : ℕ}
     (he : 1 ≤ e) (B : Matrix (Fin n) (Fin n) O_E) :
     repCount U e (m + 1) (blockOneHerm B) =
@@ -344,6 +350,7 @@ private theorem repCount_blockOneHerm (U : UnramifiedQuadEtale O F O_E E) {e m n
       Nat.card_eq_fintype_card, Fintype.card_sigma,
       Finset.sum_congr rfl fun _ _ ↦ (Nat.card_eq_fintype_card).symm]
   simp only [hfiber, Finset.sum_const, Finset.card_univ, smul_eq_mul, ← Nat.card_eq_fintype_card]
+
 private theorem repDensity_blockOneHerm (U : UnramifiedQuadEtale O F O_E E) {e m n : ℕ}
     (he : 1 ≤ e) (B : Matrix (Fin n) (Fin n) O_E) :
     repDensity U e (m + 1) (blockOneHerm B) =
@@ -357,6 +364,7 @@ private theorem repDensity_blockOneHerm (U : UnramifiedQuadEtale O F O_E E) {e m
           ((U.resCard : ℂ) ^ (2 * 1 * (m + 1) * e) * (U.resCard : ℂ) ^ (2 * n * m * e)) =
         ((U.resCard : ℂ) ^ (1 ^ 2 * e) * (U.resCard : ℂ) ^ (n ^ 2 * e)) *
           (U.resCard : ℂ) ^ (2 * (n + 1) * (m + 1) * e))
+
 private theorem eval_map_C_mul_X_int (a : ℤ) (z : ℂ) :
     ((Polynomial.C a * Polynomial.X).map (Int.castRingHom ℂ)).eval z = (a : ℂ) * z := by simp
 

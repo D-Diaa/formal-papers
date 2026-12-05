@@ -715,11 +715,14 @@ lemma le_iff_boxSet_subset {N : ℕ} {p q : CohenBox N} : p ≤ q ↔ boxSet p �
 
 -- Non-vacuity checks on intended-domain instances (`ℤ`, `ℝ`, nontrivial coboundary, `CohenBox 2`).
 example : IsBorelAddGroup ℤ := inferInstance
+
 example : IsBorelAddGroup ℝ := inferInstance
+
 example : ∃ C : AbelianCocycle ℤ ℤ, C (1, 1) ≠ 0 :=
   ⟨⟨coboundary (fun x : ℤ ↦ x ^ 2), isAbelianCocycle_coboundary (by decide)⟩, by
     simp only [AbelianCocycle.coe_mk, coboundary_apply]
     decide⟩
+
 example : ∃ p q : CohenBox 2, p ≤ q ∧ p ≠ q ∧ (boxSet p).Nonempty := by
   let p : CohenBox 2 := ![⟨1, 2, by norm_num⟩, ⟨1, 2, by norm_num⟩]
   let q : CohenBox 2 := ![⟨0, 3, by norm_num⟩, ⟨0, 3, by norm_num⟩]

@@ -60,6 +60,7 @@ def IsDeltaStep (β γ : MarkovBraid) : Prop :=
         sigma i.succ ^ (ε : ℤ)) * c⟩ ∧
       γ = ⟨n + 2, b * (sigma i.castSucc ^ (ε : ℤ) * sigma i.succ ^ (-(ε : ℤ)) *
         sigma i.castSucc ^ (ε : ℤ)) * c⟩)
+
 /-- Defining equation for `MarkovBraid.IsDeltaStep`. -/
 theorem isDeltaStep_def (β γ : MarkovBraid) :
     IsDeltaStep β γ =
@@ -72,6 +73,7 @@ theorem isDeltaStep_def (β γ : MarkovBraid) :
             sigma i.succ ^ (ε : ℤ)) * c⟩ ∧
           γ = ⟨n + 2, b * (sigma i.castSucc ^ (ε : ℤ) * sigma i.succ ^ (-(ε : ℤ)) *
             sigma i.castSucc ^ (ε : ℤ)) * c⟩)) := (rfl)
+
 /-- Characterization of `MarkovBraid.IsDeltaStep`. -/
 theorem isDeltaStep_iff (β γ : MarkovBraid) :
     IsDeltaStep β γ ↔
@@ -84,11 +86,13 @@ theorem isDeltaStep_iff (β γ : MarkovBraid) :
             sigma i.succ ^ (ε : ℤ)) * c⟩ ∧
           γ = ⟨n + 2, b * (sigma i.castSucc ^ (ε : ℤ) * sigma i.succ ^ (-(ε : ℤ)) *
             sigma i.castSucc ^ (ε : ℤ)) * c⟩) := Iff.rfl
+
 /-- `IsDeltaStep` is symmetric. -/
 theorem IsDeltaStep.symm {β γ : MarkovBraid} (h : IsDeltaStep β γ) : IsDeltaStep γ β := by
   obtain ⟨n, b, c, i, ε, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := h
   · exact ⟨n, b, c, i, ε, Or.inr ⟨rfl, rfl⟩⟩
   · exact ⟨n, b, c, i, ε, Or.inl ⟨rfl, rfl⟩⟩
+
 /-- Symmetry equivalence for `MarkovBraid.IsDeltaStep`. -/
 theorem isDeltaStep_comm {β γ : MarkovBraid} : IsDeltaStep β γ ↔ IsDeltaStep γ β :=
   ⟨IsDeltaStep.symm, IsDeltaStep.symm⟩
@@ -99,6 +103,7 @@ private theorem permHom_sigma_zpow_unit {n : ℕ} (j : Fin n) (ε : ℤˣ) :
   · simp
   · rw [Units.val_neg, Units.val_one, zpow_neg_one, map_inv, permHom_sigma,
       inv_eq_of_mul_eq_one_right (transposition_mul_self (n := n + 1) j)]
+
 private theorem permHom_delta_tangle_eq {n : ℕ} (i : Fin (n + 1)) (ε : ℤˣ) :
     permHom (n + 3) (sigma i.castSucc ^ (ε : ℤ) * sigma i.succ ^ (-(ε : ℤ)) *
         sigma i.castSucc ^ (ε : ℤ)) =
@@ -109,6 +114,7 @@ private theorem permHom_delta_tangle_eq {n : ℕ} (i : Fin (n + 1)) (ε : ℤˣ)
     simpa only [Units.val_neg] using permHom_sigma_zpow_unit (n := n + 2) j (-ε)
   simp only [map_mul, permHom_sigma_zpow_unit (n := n + 2), hneg]
   exact transposition_braid (n := n + 3) (Or.inl rfl)
+
 /-- A $\Delta$-step preserves the number of closure components. -/
 theorem IsDeltaStep.componentCount_eq {β γ : MarkovBraid} (h : IsDeltaStep β γ) :
     β.componentCount = γ.componentCount := by
@@ -116,12 +122,15 @@ theorem IsDeltaStep.componentCount_eq {β γ : MarkovBraid} (h : IsDeltaStep β 
   · rw [componentCount_eq_orbitCount, componentCount_eq_orbitCount]
     change orbitCount (permHom (n + 3) _) = orbitCount (permHom (n + 3) _)
     simp only [map_mul (permHom (n + 3)) b, map_mul (permHom (n + 3)) _ c, permHom_delta_tangle_eq]
+
 /-- A $\Delta$-step preserves the knot predicate. -/
 theorem IsDeltaStep.isKnot_iff {β γ : MarkovBraid} (h : IsDeltaStep β γ) :
     β.IsKnot ↔ γ.IsKnot := by simp [h.componentCount_eq]
+
 private theorem mirror_sigma_zpow {n : ℕ} (j : Fin (n - 1)) (k : ℤ) :
     BraidGroup.mirror (sigma (n := n) j ^ k) = sigma j ^ (-k) := by
   rw [map_zpow, BraidGroup.mirror_sigma, inv_zpow', zpow_neg]
+
 /-- Mirror reflection preserves `MarkovBraid.IsDeltaStep`. -/
 theorem IsDeltaStep.mirror {β γ : MarkovBraid} (h : IsDeltaStep β γ) :
     IsDeltaStep β.mirror γ.mirror := by
@@ -132,17 +141,20 @@ theorem IsDeltaStep.mirror {β γ : MarkovBraid} (h : IsDeltaStep β γ) :
   · exact ⟨n, BraidGroup.mirror b, BraidGroup.mirror c, i, -ε,
       Or.inr ⟨by simp [mirror_mk, map_mul, mirror_sigma_zpow],
         by simp [mirror_mk, map_mul, mirror_sigma_zpow]⟩⟩
+
 private theorem IsDeltaStep.mul_left_right {n : ℕ} {g₁ g₂ : BraidGroup (n + 3)}
     (h : IsDeltaStep ⟨n + 2, g₁⟩ ⟨n + 2, g₂⟩) (l r : BraidGroup (n + 3)) :
     IsDeltaStep ⟨n + 2, l * g₁ * r⟩ ⟨n + 2, l * g₂ * r⟩ := by
   obtain ⟨n', b, c, i, ε, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := h <;> (cases h1; cases h2)
   · refine ⟨n, l * b, c * r, i, ε, Or.inl ⟨?_, ?_⟩⟩ <;> simp [mul_assoc]
   · refine ⟨n, l * b, c * r, i, ε, Or.inr ⟨?_, ?_⟩⟩ <;> simp [mul_assoc]
+
 /-- Positive witness for `MarkovBraid.IsDeltaStep`: the elementary $3$-strand $\Delta$-step. -/
 theorem isDeltaStep_three_strand :
     IsDeltaStep ⟨2, sigma (0 : Fin 2) * (sigma (1 : Fin 2))⁻¹ * sigma (0 : Fin 2)⟩
       ⟨2, sigma (1 : Fin 2) * (sigma (0 : Fin 2))⁻¹ * sigma (1 : Fin 2)⟩ := by
   refine ⟨0, 1, 1, 0, 1, Or.inl ⟨?_, ?_⟩⟩ <;> simp
+
 /-- Negative witness for `MarkovBraid.IsDeltaStep`: unequal component counts preclude a step. -/
 theorem not_isDeltaStep_of_componentCount_ne {β γ : MarkovBraid}
     (h : β.componentCount ≠ γ.componentCount) : ¬ IsDeltaStep β γ := fun hs ↦ h hs.componentCount_eq
@@ -153,40 +165,51 @@ namespace MarkovQuotient
 
 /-- The unknot class in `MarkovQuotient`, represented by the one-strand trivial braid. -/
 def unknot : MarkovQuotient := MarkovBraid.toMarkovQuotient ⟨0, 1⟩
+
 /-- Defining equation for `MarkovQuotient.unknot`. -/
 theorem unknot_def : unknot = MarkovBraid.toMarkovQuotient ⟨0, 1⟩ := (rfl)
+
 /-- The unknot has a single component. -/
 @[simp, grind =] theorem componentCount_unknot : unknot.componentCount = 1 := by simp [unknot_def]
+
 /-- The unknot is amphicheiral: its mirror equals itself. -/
 @[simp, grind =] theorem mirror_unknot : unknot.mirror = unknot := by simp [unknot_def]
 
 /-- A Markov class presents a knot when its closure has exactly one component. -/
 def IsKnot (K : MarkovQuotient) : Prop := K.componentCount = 1
+
 /-- Defining equation for `MarkovQuotient.IsKnot`. -/
 theorem isKnot_def (K : MarkovQuotient) : K.IsKnot = (K.componentCount = 1) := (rfl)
+
 /-- A Markov class presents a knot if and only if it has one component. -/
 @[simp, grind =] theorem isKnot_iff (K : MarkovQuotient) : K.IsKnot ↔ K.componentCount = 1 :=
   Iff.rfl
+
 /-- Compatibility of `MarkovQuotient.IsKnot` with `MarkovBraid.IsKnot`. -/
 @[grind =] theorem isKnot_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).IsKnot ↔ β.IsKnot := by
   rw [isKnot_iff, TauCeti.MarkovBraid.isKnot_iff, componentCount_toMarkovQuotient]
+
 /-- Positive witness for `MarkovQuotient.IsKnot`: the unknot is a knot. -/
 theorem isKnot_unknot : unknot.IsKnot := componentCount_unknot
+
 /-- Negative witness for `MarkovQuotient.IsKnot`: the two-component unlink is not a knot. -/
 theorem not_isKnot_two_unlink : ¬ (MarkovBraid.toMarkovQuotient ⟨1, 1⟩).IsKnot := by simp
 
 /-- The Conway polynomial descended to `MarkovQuotient`. -/
 noncomputable def conwayPolynomial : MarkovQuotient → ℤ[X] :=
   Quotient.lift TauCeti.MarkovBraid.conwayPolynomial fun _ _ h ↦ MarkovEquiv.conwayPolynomial_eq h
+
 /-- Defining equation for `MarkovQuotient.conwayPolynomial`. -/
 theorem conwayPolynomial_def :
     conwayPolynomial =
       Quotient.lift TauCeti.MarkovBraid.conwayPolynomial
         fun _ _ h ↦ MarkovEquiv.conwayPolynomial_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.conwayPolynomial` on a representative braid. -/
 @[simp, grind =] theorem conwayPolynomial_toMarkovQuotient (β : MarkovBraid) :
     (MarkovBraid.toMarkovQuotient β).conwayPolynomial = β.conwayPolynomial := (rfl)
+
 /-- The Conway polynomial of the unknot is `1`. -/
 @[simp, grind =] theorem conwayPolynomial_unknot : unknot.conwayPolynomial = 1 := by
   simp [unknot_def]
@@ -197,6 +220,7 @@ def IsDeltaMove (K L : MarkovQuotient) : Prop :=
   ∃ β γ : MarkovBraid,
     MarkovBraid.IsDeltaStep β γ ∧
       MarkovBraid.toMarkovQuotient β = K ∧ MarkovBraid.toMarkovQuotient γ = L
+
 /-- Defining equation for `MarkovQuotient.IsDeltaMove`. -/
 theorem isDeltaMove_def (K L : MarkovQuotient) :
     IsDeltaMove K L =
@@ -204,6 +228,7 @@ theorem isDeltaMove_def (K L : MarkovQuotient) :
         MarkovBraid.IsDeltaStep β γ ∧
           MarkovBraid.toMarkovQuotient β = K ∧ MarkovBraid.toMarkovQuotient γ = L) :=
   (rfl)
+
 /-- Characterization of `MarkovQuotient.IsDeltaMove` via representing braids. -/
 theorem isDeltaMove_iff (K L : MarkovQuotient) :
     IsDeltaMove K L ↔
@@ -225,16 +250,20 @@ namespace MarkovQuotient
 /-- `MarkovQuotient.IsDeltaMove` is symmetric. -/
 theorem IsDeltaMove.symm {K L : MarkovQuotient} (h : IsDeltaMove K L) : IsDeltaMove L K := by
   obtain ⟨β, γ, hstep, rfl, rfl⟩ := h; exact ⟨γ, β, hstep.symm, rfl, rfl⟩
+
 /-- Symmetry equivalence for `MarkovQuotient.IsDeltaMove`. -/
 theorem isDeltaMove_comm {K L : MarkovQuotient} : IsDeltaMove K L ↔ IsDeltaMove L K :=
   ⟨IsDeltaMove.symm, IsDeltaMove.symm⟩
+
 /-- A $\Delta$-move preserves the number of closure components. -/
 theorem IsDeltaMove.componentCount_eq {K L : MarkovQuotient} (h : IsDeltaMove K L) :
     K.componentCount = L.componentCount := by
   obtain ⟨β, γ, hstep, rfl, rfl⟩ := h; simpa using hstep.componentCount_eq
+
 /-- A $\Delta$-move preserves the knot predicate. -/
 theorem IsDeltaMove.isKnot_iff {K L : MarkovQuotient} (h : IsDeltaMove K L) :
     K.IsKnot ↔ L.IsKnot := by simp [h.componentCount_eq]
+
 /-- Mirror reflection preserves `MarkovQuotient.IsDeltaMove`. -/
 theorem IsDeltaMove.mirror {K L : MarkovQuotient} (h : IsDeltaMove K L) :
     IsDeltaMove K.mirror L.mirror := by
@@ -273,6 +302,7 @@ theorem isDeltaMove_trefoil_unknot :
 /-- Negative witness for `MarkovQuotient.IsDeltaMove`: unequal component counts preclude a move. -/
 theorem not_isDeltaMove_of_componentCount_ne {K L : MarkovQuotient}
     (h : K.componentCount ≠ L.componentCount) : ¬ IsDeltaMove K L := fun hm ↦ h hm.componentCount_eq
+
 /-- The unknot and the two-component unlink do not differ by a $\Delta$-move. -/
 theorem not_isDeltaMove_unknot_two_unlink :
     ¬ IsDeltaMove unknot (MarkovBraid.toMarkovQuotient ⟨1, 1⟩) :=
@@ -283,6 +313,7 @@ def deltaMoveGraph : SimpleGraph MarkovQuotient where
   Adj K L := K ≠ L ∧ IsDeltaMove K L
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Adjacency in `deltaMoveGraph` iff distinct and related by a $\Delta$-move. -/
 @[simp] theorem deltaMoveGraph_adj {K L : MarkovQuotient} :
     deltaMoveGraph.Adj K L ↔ K ≠ L ∧ IsDeltaMove K L := Iff.rfl
@@ -293,13 +324,16 @@ def deltaMoveGraphMirrorIso : deltaMoveGraph ≃g deltaMoveGraph where
   map_rel_iff' {K L} :=
     ⟨fun h ↦ ⟨fun hKL ↦ h.1 (congrArg mirror hKL), by simpa using h.2.mirror⟩,
       fun h ↦ ⟨fun hKL ↦ h.1 (by simpa using congrArg mirror hKL), h.2.mirror⟩⟩
+
 /-- Evaluating `deltaMoveGraphMirrorIso` gives `MarkovQuotient.mirror`. -/
 @[simp, grind =] theorem deltaMoveGraphMirrorIso_apply (K : MarkovQuotient) :
     deltaMoveGraphMirrorIso K = K.mirror := (rfl)
+
 /-- Mirror reflection preserves extended distance in `deltaMoveGraph`. -/
 @[simp] theorem edist_mirror (K L : MarkovQuotient) :
     deltaMoveGraph.edist K.mirror L.mirror = deltaMoveGraph.edist K L :=
   deltaMoveGraphMirrorIso.edist_eq K L
+
 /-- Classes related by a single $\Delta$-move are at $\Delta$-distance at most `1`. -/
 theorem edist_le_one_of_isDeltaMove {K L : MarkovQuotient} (h : IsDeltaMove K L) :
     deltaMoveGraph.edist K L ≤ 1 := by
@@ -309,19 +343,24 @@ theorem edist_le_one_of_isDeltaMove {K L : MarkovQuotient} (h : IsDeltaMove K L)
 /-- The **$\Delta$-unknotting number** $u_\Delta(K) \in \mathbb{N}_\infty$: extended distance to
 the unknot in `deltaMoveGraph`. -/
 noncomputable def deltaUnknottingNumber (K : MarkovQuotient) : ℕ∞ := deltaMoveGraph.edist K unknot
+
 /-- Defining equation for `MarkovQuotient.deltaUnknottingNumber`. -/
 theorem deltaUnknottingNumber_def (K : MarkovQuotient) :
     K.deltaUnknottingNumber = deltaMoveGraph.edist K unknot := (rfl)
+
 /-- A Markov class has $\Delta$-unknotting number `0` iff it is the unknot. -/
 @[simp] theorem deltaUnknottingNumber_eq_zero_iff {K : MarkovQuotient} :
     K.deltaUnknottingNumber = 0 ↔ K = unknot := SimpleGraph.edist_eq_zero_iff
+
 /-- The unknot has $\Delta$-unknotting number `0`. -/
 @[simp] theorem deltaUnknottingNumber_unknot : unknot.deltaUnknottingNumber = 0 :=
   deltaUnknottingNumber_eq_zero_iff.mpr rfl
+
 /-- Mirror reflection preserves the $\Delta$-unknotting number. -/
 @[simp] theorem deltaUnknottingNumber_mirror (K : MarkovQuotient) :
     K.mirror.deltaUnknottingNumber = K.deltaUnknottingNumber := by
   rw [deltaUnknottingNumber_def, ← mirror_unknot, edist_mirror]; rfl
+
 /-- A single $\Delta$-move changes the $\Delta$-unknotting number by at most `1`. -/
 theorem IsDeltaMove.deltaUnknottingNumber_le {K L : MarkovQuotient} (h : IsDeltaMove K L) :
     K.deltaUnknottingNumber ≤ L.deltaUnknottingNumber + 1 :=
@@ -334,6 +373,7 @@ private theorem componentCount_eq_of_reachable {K L : MarkovQuotient}
   induction h with
   | refl => rfl
   | tail _ hadj ih => exact ih.trans hadj.2.componentCount_eq
+
 /-- Any Markov class with finite $\Delta$-unknotting number is a knot. -/
 theorem isKnot_of_deltaUnknottingNumber_ne_top {K : MarkovQuotient}
     (h : K.deltaUnknottingNumber ≠ ⊤) : K.IsKnot := by
@@ -347,6 +387,7 @@ namespace MarkovBraid
 /-- The **$\Delta$-unknotting number** of a Markov braid, defined on its Markov class. -/
 noncomputable def deltaUnknottingNumber (β : MarkovBraid) : ℕ∞ :=
   (toMarkovQuotient β).deltaUnknottingNumber
+
 /-- Defining equation for `MarkovBraid.deltaUnknottingNumber`. -/
 theorem deltaUnknottingNumber_def (β : MarkovBraid) :
     deltaUnknottingNumber β = (toMarkovQuotient β).deltaUnknottingNumber := (rfl)
@@ -369,16 +410,19 @@ open TauCeti.MarkovBraid
 @[simp] theorem deltaUnknottingNumber_unknot :
     deltaUnknottingNumber ⟨0, 1⟩ = 0 :=
   MarkovQuotient.deltaUnknottingNumber_unknot
+
 /-- A Markov braid has $\Delta$-unknotting number `0` iff it is Markov equivalent to the unknot. -/
 @[simp] theorem deltaUnknottingNumber_eq_zero_iff {β : MarkovBraid} :
     deltaUnknottingNumber β = 0 ↔ MarkovEquiv β ⟨0, 1⟩ := by
   rw [deltaUnknottingNumber_def, MarkovQuotient.deltaUnknottingNumber_eq_zero_iff,
     MarkovQuotient.unknot_def, toMarkovQuotient_eq_iff]
+
 /-- Mirror reflection preserves the $\Delta$-unknotting number of a Markov braid. -/
 @[simp] theorem deltaUnknottingNumber_mirror (β : MarkovBraid) :
     deltaUnknottingNumber β.mirror = deltaUnknottingNumber β := by
   rw [deltaUnknottingNumber_def, deltaUnknottingNumber_def,
     ← MarkovQuotient.mirror_toMarkovQuotient, MarkovQuotient.deltaUnknottingNumber_mirror]
+
 /-- Any Markov braid with finite $\Delta$-unknotting number presents a knot. -/
 theorem isKnot_of_deltaUnknottingNumber_ne_top {β : MarkovBraid}
     (h : deltaUnknottingNumber β ≠ ⊤) : β.IsKnot :=
@@ -494,6 +538,7 @@ theorem natAbs_coeff_two_conwayPolynomial_sub_le_edist (K L : MarkovQuotient) :
     ((K.conwayPolynomial.coeff 2 - L.conwayPolynomial.coeff 2).natAbs : ℕ∞) ≤
       deltaMoveGraph.edist K L :=
   le_iInf fun w ↦ Nat.cast_le.mpr (natAbs_coeff_two_sub_le_walk_length w)
+
 /-- **Okada's lower bound on $\Delta$-unknotting number**: $|a_2(K)| \le u_\Delta(K)$. -/
 theorem natAbs_coeff_two_conwayPolynomial_le_deltaUnknottingNumber (K : MarkovQuotient) :
     ((K.conwayPolynomial.coeff 2).natAbs : ℕ∞) ≤ K.deltaUnknottingNumber := by
@@ -528,12 +573,14 @@ namespace BraidGroup
 
 private theorem sigma_eq_sigmaNat {n : ℕ} (i : Fin (n - 1)) : sigma i = sigmaNat n i.val :=
   (sigmaNat_eq_sigma i.isLt).symm
+
 private theorem commute_sigmaNat_ascSweep_of_lt {n r i len : ℕ} (h : r + 1 < i) :
     Commute (sigmaNat n r) (ascSweep n i len) := by
   induction len with
   | zero => simp
   | succ len ih =>
     rw [ascSweep_succ]; exact ih.mul_right (sigmaNat_mul_sigmaNat_comm (Or.inl (by omega)))
+
 private theorem commute_sigmaNat_ascSweep_of_gt {n r i len : ℕ} (h : i + len < r) :
     Commute (sigmaNat n r) (ascSweep n i len) := by
   induction len with
@@ -541,6 +588,7 @@ private theorem commute_sigmaNat_ascSweep_of_gt {n r i len : ℕ} (h : i + len <
   | succ len ih =>
     rw [ascSweep_succ]
     exact (ih (by omega)).mul_right (sigmaNat_mul_sigmaNat_comm (Or.inr (by omega)))
+
 private theorem sigmaNat_succ_mul_ascSweep {n i len r : ℕ} (hir : i ≤ r) (hr : r + 1 < i + len)
     (hn : i + len ≤ n - 1) :
     sigmaNat n (r + 1) * ascSweep n i len = ascSweep n i len * sigmaNat n r := by
@@ -567,14 +615,17 @@ private theorem sigmaNat_succ_mul_ascSweep {n i len r : ℕ} (hir : i ≤ r) (hr
 def claspTop (m : ℕ) (p : Fin (m + 1)) : BraidGroup (m + 2) :=
   ascSweep (m + 2) p.val (m - p.val) * sigma (Fin.last m) ^ 2 *
     (ascSweep (m + 2) p.val (m - p.val))⁻¹
+
 /-- Defining equation for `BraidGroup.claspTop`. -/
 theorem claspTop_def (m : ℕ) (p : Fin (m + 1)) :
     claspTop m p =
       ascSweep (m + 2) p.val (m - p.val) * sigma (Fin.last m) ^ 2 *
         (ascSweep (m + 2) p.val (m - p.val))⁻¹ := (rfl)
+
 /-- At the topmost original strand `Fin.last m`, the top clasp is simply $\sigma_m^2$. -/
 @[simp] theorem claspTop_last (m : ℕ) : claspTop m (Fin.last m) = sigma (Fin.last m) ^ 2 := by
   simp [claspTop_def]
+
 /-- Conjugating `claspTop m r.succ` by `sigma r.castSucc` yields `claspTop m r.castSucc`. -/
 theorem sigma_mul_claspTop_succ_mul_inv {m : ℕ} (r : Fin m) :
     sigma (n := m + 2) r.castSucc * claspTop m r.succ * (sigma (n := m + 2) r.castSucc)⁻¹ =
@@ -584,10 +635,12 @@ theorem sigma_mul_claspTop_succ_mul_inv {m : ℕ} (r : Fin m) :
     rw [show m - r.val = 1 + (m - (r.val + 1)) by have := r.isLt; omega, ascSweep_add,
       ascSweep_one, sigmaNat_eq_sigma (by have := r.isLt; omega)]; rfl
   simp only [claspTop_def, Fin.val_castSucc, Fin.val_succ, hsw, mul_inv_rev]; group
+
 /-- Conjugating `claspTop m r.castSucc` by `(sigma r.castSucc)⁻¹` yields `claspTop m r.succ`. -/
 theorem sigma_inv_mul_claspTop_castSucc_mul {m : ℕ} (r : Fin m) :
     (sigma (n := m + 2) r.castSucc)⁻¹ * claspTop m r.castSucc * sigma (n := m + 2) r.castSucc =
       claspTop m r.succ := by rw [← sigma_mul_claspTop_succ_mul_inv r]; group
+
 /-- A generator below `p - 1` commutes with `claspTop m p`. -/
 theorem commute_sigma_claspTop_of_lt {m : ℕ} {r : Fin m} {p : Fin (m + 1)}
     (h : r.val + 1 < p.val) : Commute (sigma (n := m + 2) r.castSucc) (claspTop m p) := by
@@ -596,6 +649,7 @@ theorem commute_sigma_claspTop_of_lt {m : ℕ} {r : Fin m} {p : Fin (m + 1)}
   have h2 : Commute (sigma (n := m + 2) r.castSucc) (sigma (Fin.last m) ^ 2) :=
     Commute.pow_right (sigma_mul_sigma_comm (Or.inl (by simp; have := p.isLt; omega))) 2
   rw [claspTop_def]; exact (h1.mul_right h2).mul_right h1.inv_right
+
 /-- A generator strictly above `p` commutes with `claspTop m p`. -/
 theorem commute_sigma_claspTop_of_gt {m : ℕ} {r : Fin m} {p : Fin (m + 1)}
     (h : p.val < r.val) : Commute (sigma (n := m + 2) r.castSucc) (claspTop m p) := by
@@ -636,14 +690,17 @@ private theorem braid_conj_sq {G : Type*} [Group G] {a b : G} (h : a * b * a = b
       _ = a ^ 2 * b * a := by rw [sq]; group
   calc a * b ^ 2 * a⁻¹ = b⁻¹ * (b * a * b ^ 2) * a⁻¹ := by group
     _ = b⁻¹ * a ^ 2 * b := by rw [h1]; group
+
 private theorem braid_conj_sq_left {n : ℕ} (k : Fin (n + 1)) :
     sigma (n := n + 3) k.castSucc * sigma k.succ ^ 2 * (sigma k.castSucc)⁻¹ =
       (sigma k.succ)⁻¹ * sigma k.castSucc ^ 2 * sigma k.succ :=
   braid_conj_sq (sigma_braid (Or.inl rfl))
+
 private theorem braid_conj_sq_right {n : ℕ} (k : Fin (n + 1)) :
     (sigma (n := n + 3) k.castSucc)⁻¹ * sigma k.succ ^ 2 * sigma k.castSucc =
       sigma k.succ * sigma k.castSucc ^ 2 * (sigma k.succ)⁻¹ :=
   (braid_conj_sq (sigma_braid (Or.inr rfl))).symm
+
 private theorem isDeltaStep_claspFlip {n : ℕ} (k : Fin (n + 1)) :
     MarkovBraid.IsDeltaStep
       ⟨n + 2, (sigma (n := n + 3) k.castSucc)⁻¹ * sigma k.succ ^ 2 * sigma k.castSucc⟩
@@ -657,6 +714,7 @@ private theorem isDeltaStep_claspFlip {n : ℕ} (k : Fin (n + 1)) :
       _ = (x * y * x) * y⁻¹ * x * y⁻¹ := by rw [hb, sq]; group
       _ = _ := by dsimp only [x, y]; group
   · exact congrArg (MarkovBraid.mk (n + 2)) (by dsimp only [x, y]; rw [sq]; group)
+
 private theorem claspTop_eq_inv_ascSweep_mul_sigma_sq {m : ℕ} (p : Fin (m + 1)) :
     claspTop m p = (ascSweep (m + 2) (p.val + 1) (m - p.val))⁻¹ * sigma p ^ 2 *
       ascSweep (m + 2) (p.val + 1) (m - p.val) := by
@@ -690,6 +748,7 @@ private theorem claspTop_eq_inv_ascSweep_mul_sigma_sq {m : ℕ} (p : Fin (m + 1)
       _ = s⁻¹ * (sigma r.castSucc * sigma r.succ ^ 2 * (sigma r.castSucc)⁻¹) * s := by
             rw [hcomm.inv_right.eq, hcomm.inv_left.symm.eq]; group
       _ = _ := by rw [braid_conj_sq_left r, hrc]; group
+
 private theorem isDeltaStep_sigma_inv_mul_claspTop_succ {n : ℕ} (r : Fin (n + 1)) :
     MarkovBraid.IsDeltaStep
       ⟨n + 2, (sigma (n := n + 3) r.castSucc)⁻¹ * claspTop (n + 1) r.succ⟩
@@ -711,6 +770,7 @@ private theorem isDeltaStep_sigma_inv_mul_claspTop_succ {n : ℕ} (r : Fin (n + 
       calc _ = (c * sigma r.castSucc) * sigma r.succ ^ 2 *
           ((sigma r.castSucc)⁻¹ * c⁻¹) * (sigma r.castSucc)⁻¹ := by group
         _ = _ := by rw [hcomm.symm.eq, hcomm.inv_left.inv_right.eq]; group] at hbase
+
 private theorem isDeltaStep_sigma_mul_claspTop_castSucc {n : ℕ} (r : Fin (n + 1)) :
     MarkovBraid.IsDeltaStep
       ⟨n + 2, sigma (n := n + 3) r.castSucc * claspTop (n + 1) r.castSucc⟩
@@ -731,9 +791,11 @@ def pushCost {m : ℕ} : BraidWord (m + 1) → Fin (m + 1) → ℕ
   | (r, ε) :: t, p =>
     let q := permHom (m + 1) (toBraid (n := m + 1) t) p
     (if (ε = 1 ∧ r.val = q.val) ∨ (ε = -1 ∧ r.val + 1 = q.val) then 1 else 0) + pushCost t p
+
 /-- Pushing cost across the empty word is `0`. -/
 @[simp, grind =] theorem pushCost_nil {m : ℕ} (p : Fin (m + 1)) :
     pushCost ([] : BraidWord (m + 1)) p = 0 := (rfl)
+
 /-- Recursive formula for `BraidWord.pushCost` on a cons word. -/
 @[simp] theorem pushCost_cons {m : ℕ} (r : Fin m) (ε : ℤˣ) (t : BraidWord (m + 1))
     (p : Fin (m + 1)) :
@@ -741,6 +803,7 @@ def pushCost {m : ℕ} : BraidWord (m + 1) → Fin (m + 1) → ℕ
       (if (ε = 1 ∧ r.val = (permHom (m + 1) t.toBraid p).val) ∨
           (ε = -1 ∧ r.val + 1 = (permHom (m + 1) t.toBraid p).val) then 1 else 0) +
         pushCost t p := (rfl)
+
 /-- Summing `pushCost α p` over all strands `p` equals the word length `α.length`. -/
 theorem sum_pushCost {m : ℕ} (α : BraidWord (m + 1)) :
     ∑ p : Fin (m + 1), pushCost α p = α.length := by
@@ -890,6 +953,7 @@ private theorem ascSweep_inv_mul_sigma_inv_mul_ascSweep {m : ℕ} (k : ℕ) (hk 
 private def pivotE {n : ℕ} (q : Fin (n + 2)) (ε : ℤˣ) : BraidGroup (n + 3) :=
   strandIncl (ascSweep (n + 2) q.val (n + 1 - q.val)) * sigma (Fin.last (n + 1)) ^ (ε : ℤ) *
     (strandIncl (ascSweep (n + 2) q.val (n + 1 - q.val)))⁻¹
+
 private theorem markovEquiv_mul_pivotE {n : ℕ} (b : BraidGroup (n + 2)) (q : Fin (n + 2))
     (ε : ℤˣ) : MarkovEquiv ⟨n + 2, strandIncl b * pivotE q ε⟩ ⟨n + 1, b⟩ := by
   let u : BraidGroup (n + 2) := ascSweep (n + 2) q.val (n + 1 - q.val)
@@ -899,6 +963,7 @@ private theorem markovEquiv_mul_pivotE {n : ℕ} (b : BraidGroup (n + 2)) (q : F
     simp only [pivotE, u, map_mul, map_inv, inv_inv]; group] at hc1
   have hc2 := (IsMarkovMove.conj b u⁻¹).markovEquiv; rw [inv_inv] at hc2
   exact hc1.symm.trans ((MarkovBraid.markovEquiv_strandIncl_mul_sigma_last_zpow _ ε).trans hc2)
+
 private theorem markovEquiv_mul_pivotE_mul_strandIncl {n : ℕ} (b d : BraidGroup (n + 2))
     (q : Fin (n + 2)) (ε : ℤˣ) :
     MarkovEquiv ⟨n + 2, strandIncl b * pivotE q ε * strandIncl d⟩ ⟨n + 1, b * d⟩ := by
@@ -909,12 +974,14 @@ private theorem markovEquiv_mul_pivotE_mul_strandIncl {n : ℕ} (b d : BraidGrou
   have hc2 := (IsMarkovMove.conj (d * b) b).markovEquiv
   rw [show b * (d * b) * b⁻¹ = b * d by group] at hc2
   exact hc1.symm.trans ((markovEquiv_mul_pivotE (d * b) q ε).trans hc2.symm)
+
 private theorem pivotE_mul_claspTop_self {n : ℕ} (q : Fin (n + 2)) :
     pivotE q (-1) * claspTop (n + 1) q = pivotE q 1 := by
   have hstr : strandIncl (ascSweep (n + 2) q.val (n + 1 - q.val)) =
       ascSweep (n + 3) q.val (n + 1 - q.val) := strandIncl_ascSweep (by have := q.isLt; omega)
   simp only [pivotE, claspTop_def, hstr, Units.val_neg, Units.val_one, zpow_neg_one, zpow_one, sq]
   group
+
 private theorem commute_ascSweep_claspTop_of_lt {n : ℕ} {p : Fin (n + 2)} {s len : ℕ}
     (hp : p.val < s) (hlen : s + len ≤ n + 1) :
     Commute (ascSweep (n + 3) s len) (claspTop (n + 1) p) := by
@@ -924,10 +991,12 @@ private theorem commute_ascSweep_claspTop_of_lt {n : ℕ} {p : Fin (n + 2)} {s l
     rw [ascSweep_succ, sigmaNat_eq_sigma (by omega)]
     exact (ih (by omega)).mul_left
       (commute_sigma_claspTop_of_gt (r := ⟨s + len, by omega⟩) (by simp; omega))
+
 private theorem commute_sigma_last_strandIncl_ascSweep {n s len : ℕ} (h : s + len ≤ n) :
     Commute (sigma (n := n + 3) (Fin.last n).succ) (strandIncl (ascSweep (n + 2) s len)) := by
   rw [strandIncl_ascSweep (by omega), sigma_eq_sigmaNat]
   exact commute_sigmaNat_ascSweep_of_gt (by simp; omega)
+
 private theorem conj_pivot_eq_strandIncl {n : ℕ} {A M g : BraidGroup (n + 3)}
     {u v : BraidGroup (n + 2)}
     (huA : (strandIncl u)⁻¹ * A * strandIncl u = strandIncl v * M * (strandIncl v)⁻¹)
@@ -942,6 +1011,7 @@ private theorem conj_pivot_eq_strandIncl {n : ℕ} {A M g : BraidGroup (n + 3)}
     _ = strandIncl u * (strandIncl v * (g * M * g⁻¹) * (strandIncl v)⁻¹) * (strandIncl u)⁻¹ := by
         rw [hvg.eq, hvg.inv_left.inv_right.symm.eq]; group
     _ = _ := by rw [hM]
+
 private theorem pivotE_conj_claspTop_of_lt {n : ℕ} {p q : Fin (n + 2)} (hlt : p.val < q.val) :
     let u : BraidGroup (n + 2) := ascSweep (n + 2) q.val (n + 1 - q.val)
     let v : BraidGroup (n + 2) := ascSweep (n + 2) p.val (n - p.val)

@@ -68,6 +68,7 @@ namespace MeasureTheory
 open TauCeti TauCeti.PDE
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 /-! ### Three-Dimensional Boundary Normal Derivative and Laplace Layer Potentials -/

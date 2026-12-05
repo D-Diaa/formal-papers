@@ -47,12 +47,17 @@ section MooreAndOuterTotalistic
 
 /-- The $3 \times 3$ Moore window `{-1, 0, 1} ×ˢ {-1, 0, 1}` around the origin in `ℤ × ℤ`. -/
 def mooreWindow : Finset (ℤ × ℤ) := ({-1, 0, 1} : Finset ℤ) ×ˢ ({-1, 0, 1} : Finset ℤ)
+
 /-- Definitional expansion of `Dynamics.mooreWindow`. -/
 theorem mooreWindow_def : mooreWindow = ({-1, 0, 1} : Finset ℤ) ×ˢ ({-1, 0, 1} : Finset ℤ) := rfl
+
 @[simp, grind =] theorem card_mooreWindow : mooreWindow.card = 9 := by decide
+
 @[simp] theorem zero_mem_mooreWindow : (0 : ℤ × ℤ) ∈ mooreWindow := by decide
+
 /-- Explicit pair form `(0, 0) ∈ mooreWindow`. -/
 theorem zero_zero_mem_mooreWindow : (0, 0) ∈ mooreWindow := zero_mem_mooreWindow
+
 /-- Membership in `Dynamics.mooreWindow` is equivalent to both coordinates lying in `[-1, 1]`. -/
 theorem mem_mooreWindow_iff {d : ℤ × ℤ} :
     d ∈ mooreWindow ↔ -1 ≤ d.1 ∧ d.1 ≤ 1 ∧ -1 ≤ d.2 ∧ d.2 ≤ 1 := by
@@ -61,18 +66,25 @@ theorem mem_mooreWindow_iff {d : ℤ × ℤ} :
 /-- The punctured $8$-cell Moore neighborhood `({-1, 0, 1} ×ˢ {-1, 0, 1}).erase (0, 0)`. -/
 def mooreNeighbors : Finset (ℤ × ℤ) :=
   (({-1, 0, 1} : Finset ℤ) ×ˢ ({-1, 0, 1} : Finset ℤ)).erase (0, 0)
+
 /-- Definitional expansion of `Dynamics.mooreNeighbors`. -/
 theorem mooreNeighbors_def :
     mooreNeighbors = (({-1, 0, 1} : Finset ℤ) ×ˢ ({-1, 0, 1} : Finset ℤ)).erase (0, 0) := rfl
+
 /-- `Dynamics.mooreNeighbors` equals `mooreWindow.erase (0, 0)`. -/
 theorem mooreNeighbors_eq_erase_mooreWindow : mooreNeighbors = mooreWindow.erase (0, 0) := rfl
+
 @[simp, grind =] theorem card_mooreNeighbors : mooreNeighbors.card = 8 := by decide
+
 @[simp] theorem zero_notMem_mooreNeighbors : (0 : ℤ × ℤ) ∉ mooreNeighbors := by decide
+
 /-- Explicit pair form `(0, 0) ∉ mooreNeighbors`. -/
 theorem zero_zero_notMem_mooreNeighbors : (0, 0) ∉ mooreNeighbors := zero_notMem_mooreNeighbors
+
 /-- Every offset in `Dynamics.mooreNeighbors` belongs to `Dynamics.mooreWindow`. -/
 theorem mem_mooreWindow_of_mem_mooreNeighbors {d : ℤ × ℤ} (hd : d ∈ mooreNeighbors) :
     d ∈ mooreWindow := Finset.mem_of_mem_erase hd
+
 /-- Membership characterization for `Dynamics.mooreNeighbors`: nonzero offsets in `[-1, 1]²`. -/
 theorem mem_mooreNeighbors_iff {d : ℤ × ℤ} :
     d ∈ mooreNeighbors ↔ d ≠ (0, 0) ∧ -1 ≤ d.1 ∧ d.1 ≤ 1 ∧ -1 ≤ d.2 ∧ d.2 ≤ 1 := by
@@ -81,22 +93,27 @@ theorem mem_mooreNeighbors_iff {d : ℤ × ℤ} :
 /-- Number of live (`true`) Moore neighbors of cell `c : ℤ × ℤ` in configuration `x`. -/
 def mooreLiveCount (x : ℤ × ℤ → Bool) (c : ℤ × ℤ) : ℕ :=
   (mooreNeighbors.filter fun d ↦ x (c + d) = true).card
+
 /-- Definitional expansion of `Dynamics.mooreLiveCount`. -/
 theorem mooreLiveCount_def (x : ℤ × ℤ → Bool) (c : ℤ × ℤ) :
     mooreLiveCount x c = (mooreNeighbors.filter fun d ↦ x (c + d) = true).card := rfl
+
 /-- Every cell has at most `8` live Moore neighbors. -/
 theorem mooreLiveCount_le_eight (x : ℤ × ℤ → Bool) (c : ℤ × ℤ) : mooreLiveCount x c ≤ 8 :=
   (Finset.card_filter_le _ _).trans_eq card_mooreNeighbors
+
 /-- Pointwise locality of `Dynamics.mooreLiveCount` on `c + mooreNeighbors`. -/
 theorem mooreLiveCount_congr {x₁ x₂ : ℤ × ℤ → Bool} {c : ℤ × ℤ}
     (h : ∀ d ∈ mooreNeighbors, x₁ (c + d) = x₂ (c + d)) :
     mooreLiveCount x₁ c = mooreLiveCount x₂ c :=
   congrArg Finset.card (Finset.filter_congr fun d hd ↦ by rw [h d hd])
+
 @[simp, grind =] theorem mooreLiveCount_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) (c : ℤ × ℤ) :
     mooreLiveCount (SymbolicDynamics.FullShift.shift v x) c = mooreLiveCount x (v + c) := by
   rw [mooreLiveCount_def, mooreLiveCount_def]
   refine congrArg Finset.card (Finset.filter_congr fun d _ ↦ ?_)
   rw [SymbolicDynamics.FullShift.shift_apply, add_assoc]
+
 /-- `mooreLiveCount x c = 0` if and only if all `8` Moore neighbors of `c` are `false`. -/
 theorem mooreLiveCount_eq_zero_iff {x : ℤ × ℤ → Bool} {c : ℤ × ℤ} :
     mooreLiveCount x c = 0 ↔ ∀ d ∈ mooreNeighbors, x (c + d) = false := by
@@ -108,6 +125,7 @@ def outerTotalisticRule (B S : Finset ℕ) (w : mooreWindow → Bool) : Bool :=
   let liveCount := (mooreNeighbors.attach.filter fun d ↦
     w ⟨d.1, mem_mooreWindow_of_mem_mooreNeighbors d.2⟩ = true).card
   if w ⟨(0, 0), zero_zero_mem_mooreWindow⟩ then decide (liveCount ∈ S) else decide (liveCount ∈ B)
+
 /-- Definitional expansion of `Dynamics.outerTotalisticRule`. -/
 theorem outerTotalisticRule_def (B S : Finset ℕ) (w : mooreWindow → Bool) :
     outerTotalisticRule B S w =
@@ -120,6 +138,7 @@ theorem outerTotalisticRule_def (B S : Finset ℕ) (w : mooreWindow → Bool) :
 survival set `S`, realized as the global sliding-block code on `mooreWindow`. -/
 def outerTotalisticCA (B S : Finset ℕ) : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool) :=
   SymbolicDynamics.FullShift.slidingBlockCode mooreWindow (outerTotalisticRule B S)
+
 /-- Definitional expansion of `Dynamics.outerTotalisticCA`. -/
 theorem outerTotalisticCA_def (B S : Finset ℕ) :
     outerTotalisticCA B S =
@@ -145,21 +164,25 @@ theorem outerTotalisticCA_apply_congr (B S : Finset ℕ) {x₁ x₂ : ℤ × ℤ
     (h : ∀ d ∈ mooreWindow, x₁ (c + d) = x₂ (c + d)) :
     outerTotalisticCA B S x₁ c = outerTotalisticCA B S x₂ c :=
   SymbolicDynamics.FullShift.slidingBlockCode_apply_congr (outerTotalisticRule B S) h
+
 /-- Every outer-totalistic cellular automaton is continuous on `ℤ × ℤ → Bool`. -/
 @[fun_prop] theorem continuous_outerTotalisticCA (B S : Finset ℕ) :
     Continuous (outerTotalisticCA B S) :=
   SymbolicDynamics.FullShift.continuous_slidingBlockCode_of_discrete mooreWindow
     (outerTotalisticRule B S)
+
 /-- Every outer-totalistic cellular automaton commutes with all lattice shifts on `ℤ × ℤ`. -/
 theorem outerTotalisticCA_shift (B S : Finset ℕ) (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
     outerTotalisticCA B S (SymbolicDynamics.FullShift.shift v x) =
       SymbolicDynamics.FullShift.shift v (outerTotalisticCA B S x) :=
   SymbolicDynamics.FullShift.slidingBlockCode_shift mooreWindow (outerTotalisticRule B S) v x
+
 /-- Every iterate of an outer-totalistic cellular automaton commutes with all lattice shifts. -/
 theorem outerTotalisticCA_iterate_shift (B S : Finset ℕ) (t : ℕ) (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
     (outerTotalisticCA B S)^[t] (SymbolicDynamics.FullShift.shift v x) =
       SymbolicDynamics.FullShift.shift v ((outerTotalisticCA B S)^[t] x) :=
   Function.Commute.iterate_left (outerTotalisticCA_shift B S v) t x
+
 /-- When `0 ∉ B`, the empty configuration `fun _ ↦ false` is fixed by `outerTotalisticCA B S`. -/
 theorem outerTotalisticCA_false_of_zero_notMem {B S : Finset ℕ} (hB : 0 ∉ B) :
     outerTotalisticCA B S (fun _ ↦ false) = fun _ ↦ false := by
@@ -176,13 +199,17 @@ section DihedralSymmetries
 /-- $90^\circ$ rotation `rot90Config x p = x (-p.2, p.1)` moving a live cell `(a, b)` to `(b, -a)`.
 -/
 def rot90Config (x : ℤ × ℤ → Bool) : ℤ × ℤ → Bool := fun p ↦ x (-p.2, p.1)
+
 /-- Definitional expansion of `Dynamics.rot90Config`. -/
 theorem rot90Config_def (x : ℤ × ℤ → Bool) : rot90Config x = fun p ↦ x (-p.2, p.1) := rfl
+
 @[simp, grind =]
 theorem rot90Config_apply (x : ℤ × ℤ → Bool) (p : ℤ × ℤ) : rot90Config x p = x (-p.2, p.1) := rfl
+
 /-- Fourfold $90^\circ$ rotation equals the identity on `ℤ × ℤ → Bool`. -/
 @[simp] theorem rot90Config_iterate_four (x : ℤ × ℤ → Bool) : rot90Config^[4] x = x := by
   funext ⟨a, b⟩; simp [Function.iterate_succ_apply']
+
 /-- Intertwining identity between `rot90Config` and `SymbolicDynamics.FullShift.shift`. -/
 theorem rot90Config_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
     rot90Config (SymbolicDynamics.FullShift.shift v x) =
@@ -192,15 +219,20 @@ theorem rot90Config_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
 
 /-- Horizontal reflection `flipXConfig x p = x (-p.1, p.2)` on `ℤ × ℤ → Bool`. -/
 def flipXConfig (x : ℤ × ℤ → Bool) : ℤ × ℤ → Bool := fun p ↦ x (-p.1, p.2)
+
 /-- Definitional expansion of `Dynamics.flipXConfig`. -/
 theorem flipXConfig_def (x : ℤ × ℤ → Bool) : flipXConfig x = fun p ↦ x (-p.1, p.2) := rfl
+
 @[simp, grind =]
 theorem flipXConfig_apply (x : ℤ × ℤ → Bool) (p : ℤ × ℤ) : flipXConfig x p = x (-p.1, p.2) := rfl
+
 /-- `flipXConfig` is an involution on `ℤ × ℤ → Bool`. -/
 theorem flipXConfig_involutive : Function.Involutive flipXConfig := fun x ↦ by
   funext ⟨a, b⟩; simp
+
 @[simp, grind =] theorem flipXConfig_flipXConfig (x : ℤ × ℤ → Bool) :
     flipXConfig (flipXConfig x) = x := flipXConfig_involutive x
+
 /-- Intertwining identity between `flipXConfig` and `SymbolicDynamics.FullShift.shift`. -/
 theorem flipXConfig_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
     flipXConfig (SymbolicDynamics.FullShift.shift v x) =
@@ -247,14 +279,17 @@ theorem flipXConfig_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
 theorem outerTotalisticCA_rot90Config (B S : Finset ℕ) (x : ℤ × ℤ → Bool) :
     outerTotalisticCA B S (rot90Config x) = rot90Config (outerTotalisticCA B S x) :=
   funext fun _ ↦ by simp [outerTotalisticCA_apply]
+
 /-- Every iterate of an outer-totalistic cellular automaton commutes with `rot90Config`. -/
 theorem outerTotalisticCA_iterate_rot90Config (B S : Finset ℕ) (t : ℕ) (x : ℤ × ℤ → Bool) :
     (outerTotalisticCA B S)^[t] (rot90Config x) = rot90Config ((outerTotalisticCA B S)^[t] x) :=
   Function.Commute.iterate_left (outerTotalisticCA_rot90Config B S) t x
+
 /-- Every outer-totalistic cellular automaton commutes with `flipXConfig`. -/
 theorem outerTotalisticCA_flipXConfig (B S : Finset ℕ) (x : ℤ × ℤ → Bool) :
     outerTotalisticCA B S (flipXConfig x) = flipXConfig (outerTotalisticCA B S x) :=
   funext fun _ ↦ by simp [outerTotalisticCA_apply]
+
 /-- Every iterate of an outer-totalistic cellular automaton commutes with `flipXConfig`. -/
 theorem outerTotalisticCA_iterate_flipXConfig (B S : Finset ℕ) (t : ℕ) (x : ℤ × ℤ → Bool) :
     (outerTotalisticCA B S)^[t] (flipXConfig x) = flipXConfig ((outerTotalisticCA B S)^[t] x) :=
@@ -268,34 +303,45 @@ section DynamicalDefinitions
 
 /-- Pointwise Boolean disjunction `c ↦ x c || y c` of two configurations on `ℤ × ℤ`. -/
 def configUnion (x y : ℤ × ℤ → Bool) : ℤ × ℤ → Bool := fun c ↦ x c || y c
+
 /-- Definitional expansion of `Dynamics.configUnion`. -/
 theorem configUnion_def (x y : ℤ × ℤ → Bool) : configUnion x y = fun c ↦ x c || y c := rfl
+
 @[simp, grind =] theorem configUnion_apply (x y : ℤ × ℤ → Bool) (c : ℤ × ℤ) :
     configUnion x y c = (x c || y c) := rfl
+
 /-- Commutativity of `Dynamics.configUnion`. -/
 theorem configUnion_comm (x y : ℤ × ℤ → Bool) : configUnion x y = configUnion y x :=
   funext fun c ↦ Bool.or_comm (x c) (y c)
+
 /-- Associativity of `Dynamics.configUnion`. -/
 theorem configUnion_assoc (x y z : ℤ × ℤ → Bool) :
     configUnion (configUnion x y) z = configUnion x (configUnion y z) :=
   funext fun c ↦ Bool.or_assoc (x c) (y c) (z c)
+
 @[simp] theorem configUnion_false_left (x : ℤ × ℤ → Bool) : configUnion (fun _ ↦ false) x = x :=
   funext fun c ↦ Bool.false_or (x c)
+
 @[simp] theorem configUnion_false_right (x : ℤ × ℤ → Bool) : configUnion x (fun _ ↦ false) = x :=
   funext fun c ↦ Bool.or_false (x c)
 
 /-- Finite-family Boolean union `c ↦ decide (∃ i ∈ s, xs i c = true)` of configurations. -/
 def configIUnion {ι : Type*} (s : Finset ι) (xs : ι → ℤ × ℤ → Bool) : ℤ × ℤ → Bool :=
   fun c ↦ decide (∃ i ∈ s, xs i c = true)
+
 /-- Definitional expansion of `Dynamics.configIUnion`. -/
 theorem configIUnion_def {ι : Type*} (s : Finset ι) (xs : ι → ℤ × ℤ → Bool) :
     configIUnion s xs = fun c ↦ decide (∃ i ∈ s, xs i c = true) := rfl
+
 @[simp, grind =] theorem configIUnion_apply {ι : Type*} (s : Finset ι) (xs : ι → ℤ × ℤ → Bool)
     (c : ℤ × ℤ) : configIUnion s xs c = decide (∃ i ∈ s, xs i c = true) := rfl
+
 @[simp] theorem configIUnion_empty {ι : Type*} (xs : ι → ℤ × ℤ → Bool) :
     configIUnion (∅ : Finset ι) xs = fun _ ↦ false := funext fun _ ↦ by simp
+
 @[simp] theorem configIUnion_singleton {ι : Type*} (i : ι) (xs : ι → ℤ × ℤ → Bool) :
     configIUnion ({i} : Finset ι) xs = xs i := funext fun _ ↦ by simp
+
 /-- Inserting an index into `Dynamics.configIUnion` splits off a `Dynamics.configUnion`. -/
 theorem configIUnion_insert {ι : Type*} [DecidableEq ι] (a : ι) (s : Finset ι)
     (xs : ι → ℤ × ℤ → Bool) :
@@ -306,13 +352,17 @@ theorem configIUnion_insert {ι : Type*} [DecidableEq ι] (a : ι) (s : Finset �
 
 /-- Indicator configuration `c ↦ decide (c ∈ P)` of a finite set `P : Finset (ℤ × ℤ)`. -/
 def patternOfFinset (P : Finset (ℤ × ℤ)) : ℤ × ℤ → Bool := fun c ↦ decide (c ∈ P)
+
 /-- Definitional expansion of `Dynamics.patternOfFinset`. -/
 theorem patternOfFinset_def (P : Finset (ℤ × ℤ)) : patternOfFinset P = fun c ↦ decide (c ∈ P) := rfl
+
 @[simp, grind =] theorem patternOfFinset_apply (P : Finset (ℤ × ℤ)) (c : ℤ × ℤ) :
     patternOfFinset P c = decide (c ∈ P) := rfl
+
 @[simp] theorem configUnion_patternOfFinset (P Q : Finset (ℤ × ℤ)) :
     configUnion (patternOfFinset P) (patternOfFinset Q) = patternOfFinset (P ∪ Q) := by
   funext c; simp [configUnion_apply, Bool.decide_or]
+
 /-- Shifting `patternOfFinset P` by `v` translates the live cell finset by `-v`. -/
 theorem shift_patternOfFinset (v : ℤ × ℤ) (P : Finset (ℤ × ℤ)) :
     SymbolicDynamics.FullShift.shift v (patternOfFinset P) =
@@ -327,6 +377,7 @@ def stepFinset (B S : Finset ℕ) (P : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ
   (P.biUnion fun p ↦ mooreWindow.image fun d ↦ p - d).filter fun c ↦
     if c ∈ P then (mooreNeighbors.filter fun d ↦ c + d ∈ P).card ∈ S
     else (mooreNeighbors.filter fun d ↦ c + d ∈ P).card ∈ B
+
 /-- Definitional expansion of `Dynamics.stepFinset`. -/
 theorem stepFinset_def (B S : Finset ℕ) (P : Finset (ℤ × ℤ)) :
     stepFinset B S P =
@@ -368,35 +419,43 @@ theorem outerTotalisticCA_iterate_patternOfFinset {B S : Finset ℕ} (hB : 0 ∉
 
 /-- A configuration `x : ℤ × ℤ → Bool` is a **finite pattern** if `{c | x c = true}` is finite. -/
 def IsFinitePattern (x : ℤ × ℤ → Bool) : Prop := {c | x c = true}.Finite
+
 /-- Definitional expansion of `Dynamics.IsFinitePattern`. -/
 theorem isFinitePattern_def (x : ℤ × ℤ → Bool) : IsFinitePattern x = {c | x c = true}.Finite := rfl
+
 /-- The all-`false` configuration is a finite pattern. -/
 theorem IsFinitePattern.false : IsFinitePattern (fun _ ↦ false) := by simp [isFinitePattern_def]
+
 /-- Every `patternOfFinset P` is a finite pattern. -/
 theorem isFinitePattern_patternOfFinset (P : Finset (ℤ × ℤ)) :
     IsFinitePattern (patternOfFinset P) :=
   P.finite_toSet.subset fun _ hc ↦ by simpa [patternOfFinset_apply] using hc
+
 /-- Finite patterns are closed under `Dynamics.configUnion`. -/
 theorem IsFinitePattern.configUnion {x y : ℤ × ℤ → Bool}
     (hx : IsFinitePattern x) (hy : IsFinitePattern y) :
     IsFinitePattern (Dynamics.configUnion x y) :=
   (hx.union hy).subset fun _ hc ↦ by
     simpa [Set.mem_ofPred_eq, configUnion_apply, Bool.or_eq_true] using hc
+
 /-- Finite patterns are closed under `Dynamics.configIUnion`. -/
 theorem IsFinitePattern.configIUnion {ι : Type*} (s : Finset ι) {xs : ι → ℤ × ℤ → Bool}
     (h : ∀ i ∈ s, IsFinitePattern (xs i)) : IsFinitePattern (Dynamics.configIUnion s xs) := by
   refine (s.finite_toSet.biUnion h).subset fun c hc ↦ ?_
   simp only [Set.mem_ofPred_eq, configIUnion_apply, decide_eq_true_eq] at hc
   rcases hc with ⟨i, hi, hxi⟩; exact Set.mem_biUnion hi hxi
+
 /-- Finite patterns are preserved under `SymbolicDynamics.FullShift.shift v`. -/
 theorem IsFinitePattern.shift (v : ℤ × ℤ) {x : ℤ × ℤ → Bool} (hx : IsFinitePattern x) :
     IsFinitePattern (SymbolicDynamics.FullShift.shift v x) :=
   hx.preimage (add_right_injective v).injOn
+
 /-- Finite patterns are preserved under `Dynamics.rot90Config`. -/
 theorem IsFinitePattern.rot90Config {x : ℤ × ℤ → Bool} (hx : IsFinitePattern x) :
     IsFinitePattern (Dynamics.rot90Config x) :=
   hx.preimage fun _ _ _ _ h ↦ Prod.ext (by have := congrArg Prod.snd h; omega)
     (by have := congrArg Prod.fst h; omega)
+
 /-- Finite patterns are preserved under `Dynamics.flipXConfig`. -/
 theorem IsFinitePattern.flipXConfig {x : ℤ × ℤ → Bool} (hx : IsFinitePattern x) :
     IsFinitePattern (Dynamics.flipXConfig x) :=
@@ -430,32 +489,41 @@ theorem isFinitePattern_outerTotalisticCA_iterate {B S : Finset ℕ} (hB : 0 ∉
 and `Function.minimalPeriod F x = p`. -/
 def IsOscillator (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) : Prop :=
   (∃ c, x c = true) ∧ 0 < p ∧ Function.minimalPeriod F x = p
+
 /-- Definitional expansion of `Dynamics.IsOscillator`. -/
 theorem isOscillator_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) :
     IsOscillator F x p = ((∃ c, x c = true) ∧ 0 < p ∧ Function.minimalPeriod F x = p) := rfl
+
 @[simp, grind =] theorem isOscillator_iff {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool}
     {p : ℕ} : IsOscillator F x p ↔ (∃ c, x c = true) ∧ 0 < p ∧ Function.minimalPeriod F x = p :=
   Iff.rfl
+
 /-- Positivity-guarded equivalence for `Dynamics.IsOscillator`. -/
 theorem isOscillator_iff_of_pos {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} {p : ℕ}
     (hp : 0 < p) : IsOscillator F x p ↔ (∃ c, x c = true) ∧ Function.minimalPeriod F x = p :=
   ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun ⟨hne, hmin⟩ ↦ ⟨hne, hp, hmin⟩⟩
+
 /-- Every oscillator has at least one live cell. -/
 theorem IsOscillator.nonempty {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} {p : ℕ}
     (h : IsOscillator F x p) : ∃ c, x c = true := h.1
+
 /-- Every oscillator has strictly positive period `0 < p`. -/
 theorem IsOscillator.pos {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} {p : ℕ}
     (h : IsOscillator F x p) : 0 < p := h.2.1
+
 /-- Minimal period extraction for `Dynamics.IsOscillator`. -/
 theorem IsOscillator.minimalPeriod_eq {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)}
     {x : ℤ × ℤ → Bool} {p : ℕ} (h : IsOscillator F x p) : Function.minimalPeriod F x = p := h.2.2
+
 /-- An oscillator of period `p` is a `p`-periodic point of `F`. -/
 theorem IsOscillator.periodic {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} {p : ℕ}
     (h : IsOscillator F x p) : Function.IsPeriodicPt F p x :=
   h.2.2 ▸ Function.isPeriodicPt_minimalPeriod F x
+
 /-- An oscillator of period `p` satisfies `F^[p] x = x`. -/
 theorem IsOscillator.iterate_eq {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} {p : ℕ}
     (h : IsOscillator F x p) : F^[p] x = x := h.periodic
+
 /-- The forward orbit `t ↦ F^[t] x` of an oscillator of period `p` has exact least period `p`. -/
 theorem IsOscillator.hasLeastPeriod_iterate {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)}
     {x : ℤ × ℤ → Bool} {p : ℕ} (h : IsOscillator F x p) : HasLeastPeriod (fun t ↦ F^[t] x) p := by
@@ -491,9 +559,11 @@ theorem isOscillator_of_prime_dvd_ne {F : (ℤ × ℤ → Bool) → (ℤ × ℤ 
 -/
 def IsFiniteOscillator (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) : Prop :=
   IsFinitePattern x ∧ IsOscillator F x p
+
 /-- Definitional expansion of `Dynamics.IsFiniteOscillator`. -/
 theorem isFiniteOscillator_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) :
     IsFiniteOscillator F x p = (IsFinitePattern x ∧ IsOscillator F x p) := rfl
+
 @[simp, grind =] theorem isFiniteOscillator_iff {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)}
     {x : ℤ × ℤ → Bool} {p : ℕ} :
     IsFiniteOscillator F x p ↔ IsFinitePattern x ∧ IsOscillator F x p := Iff.rfl
@@ -501,9 +571,11 @@ theorem isFiniteOscillator_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bo
 /-- A **still life** under `F` is a finite oscillator of period `1`. -/
 def IsStillLife (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) : Prop :=
   IsFiniteOscillator F x 1
+
 /-- Definitional expansion of `Dynamics.IsStillLife`. -/
 theorem isStillLife_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) :
     IsStillLife F x = IsFiniteOscillator F x 1 := rfl
+
 /-- `x` is a still life of `F` if and only if `x` is a nonempty finite pattern fixed by `F`. -/
 theorem isStillLife_iff {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool} :
     IsStillLife F x ↔ IsFinitePattern x ∧ (∃ c, x c = true) ∧ F x = x := by
@@ -522,6 +594,7 @@ def IsSpaceship (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ �
   IsFinitePattern x ∧ (∃ c, x c = true) ∧ 0 < p ∧ v ≠ 0 ∧
     F^[p] x = SymbolicDynamics.FullShift.shift (-v) x ∧
     ∀ k, 0 < k → k < p → ∀ w, F^[k] x ≠ SymbolicDynamics.FullShift.shift w x
+
 /-- Definitional expansion of `Dynamics.IsSpaceship`. -/
 theorem isSpaceship_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ)
     (v : ℤ × ℤ) :
@@ -535,11 +608,13 @@ forward orbit has exact least positive cell period `p`. -/
 def IsStrictlyVolatile (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) : Prop :=
   IsFiniteOscillator F x p ∧
     ∀ c, (∃ t, (F^[t] x) c = true) → HasLeastPeriod (fun t ↦ (F^[t] x) c) p
+
 /-- Definitional expansion of `Dynamics.IsStrictlyVolatile`. -/
 theorem isStrictlyVolatile_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) (x : ℤ × ℤ → Bool) (p : ℕ) :
     IsStrictlyVolatile F x p =
       (IsFiniteOscillator F x p ∧
         ∀ c, (∃ t, (F^[t] x) c = true) → HasLeastPeriod (fun t ↦ (F^[t] x) c) p) := rfl
+
 /-- Every still life is strictly volatile of period `1`. -/
 theorem IsStillLife.isStrictlyVolatile {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} {x : ℤ × ℤ → Bool}
     (h : IsStillLife F x) : IsStrictlyVolatile F x 1 := by
@@ -552,9 +627,11 @@ theorem IsStillLife.isStrictlyVolatile {F : (ℤ × ℤ → Bool) → (ℤ × �
 `p ≥ 1`. -/
 def IsOmniperiodic (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) : Prop :=
   ∀ p : ℕ, 1 ≤ p → ∃ x, IsFiniteOscillator F x p
+
 /-- Definitional expansion of `Dynamics.IsOmniperiodic`. -/
 theorem isOmniperiodic_def (F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)) :
     IsOmniperiodic F = ∀ p : ℕ, 1 ≤ p → ∃ x, IsFiniteOscillator F x p := rfl
+
 @[simp, grind =] theorem isOmniperiodic_iff {F : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool)} :
     IsOmniperiodic F ↔ ∀ p : ℕ, 1 ≤ p → ∃ x, IsFiniteOscillator F x p := Iff.rfl
 
@@ -568,14 +645,17 @@ section DecouplingAndLCM
 `a ∈ A` and `b ∈ B` satisfy `d ≤ max (a.1 - b.1).natAbs (a.2 - b.2).natAbs`. -/
 def IsSeparated (A B : Set (ℤ × ℤ)) (d : ℕ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ B, d ≤ max (a.1 - b.1).natAbs (a.2 - b.2).natAbs
+
 /-- Definitional expansion of `Dynamics.IsSeparated`. -/
 theorem isSeparated_def (A B : Set (ℤ × ℤ)) (d : ℕ) :
     IsSeparated A B d = ∀ a ∈ A, ∀ b ∈ B, d ≤ max (a.1 - b.1).natAbs (a.2 - b.2).natAbs := rfl
+
 /-- Symmetry of `Dynamics.IsSeparated`. -/
 theorem isSeparated_symm {A B : Set (ℤ × ℤ)} {d : ℕ} (h : IsSeparated A B d) :
     IsSeparated B A d := fun b hb a ha ↦ by
   have hab := h a ha b hb
   rwa [← Int.natAbs_neg (a.1 - b.1), neg_sub, ← Int.natAbs_neg (a.2 - b.2), neg_sub] at hab
+
 /-- Monotonicity of `Dynamics.IsSeparated` under shrinking sets and decreasing separation bound. -/
 theorem isSeparated_mono {A₁ A₂ B₁ B₂ : Set (ℤ × ℤ)} {d₁ d₂ : ℕ}
     (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) (hd : d₁ ≤ d₂) (h : IsSeparated A₂ B₂ d₂) :
@@ -757,36 +837,45 @@ section ConwayLifeAndWitnesses
 
 /-- **Conway's Game of Life** (`B3/S23`): `outerTotalisticCA {3} {2, 3}` on `ℤ × ℤ → Bool`. -/
 def conwayLife : (ℤ × ℤ → Bool) → (ℤ × ℤ → Bool) := outerTotalisticCA {3} {2, 3}
+
 /-- Definitional expansion of `Dynamics.conwayLife`. -/
 theorem conwayLife_def : conwayLife = outerTotalisticCA {3} {2, 3} := rfl
+
 @[simp, grind =] theorem conwayLife_apply (x : ℤ × ℤ → Bool) (c : ℤ × ℤ) :
     conwayLife x c =
       if x c then decide (mooreLiveCount x c = 2 ∨ mooreLiveCount x c = 3)
       else decide (mooreLiveCount x c = 3) := by simp [conwayLife_def, outerTotalisticCA_apply]
+
 /-- `Dynamics.conwayLife` is continuous for the product topology on `ℤ × ℤ → Bool`. -/
 @[fun_prop] theorem continuous_conwayLife : Continuous conwayLife :=
   continuous_outerTotalisticCA {3} {2, 3}
+
 /-- `Dynamics.conwayLife` commutes with all lattice shifts on `ℤ × ℤ`. -/
 theorem conwayLife_shift (v : ℤ × ℤ) (x : ℤ × ℤ → Bool) :
     conwayLife (SymbolicDynamics.FullShift.shift v x) =
       SymbolicDynamics.FullShift.shift v (conwayLife x) :=
   outerTotalisticCA_shift {3} {2, 3} v x
+
 /-- `Dynamics.conwayLife` commutes with $90^\circ$ rotation `rot90Config`. -/
 theorem conwayLife_rot90Config (x : ℤ × ℤ → Bool) :
     conwayLife (rot90Config x) = rot90Config (conwayLife x) :=
   outerTotalisticCA_rot90Config {3} {2, 3} x
+
 /-- `Dynamics.conwayLife` commutes with horizontal reflection `flipXConfig`. -/
 theorem conwayLife_flipXConfig (x : ℤ × ℤ → Bool) :
     conwayLife (flipXConfig x) = flipXConfig (conwayLife x) :=
   outerTotalisticCA_flipXConfig {3} {2, 3} x
+
 /-- `Dynamics.conwayLife` preserves finite patterns. -/
 theorem isFinitePattern_conwayLife {x : ℤ × ℤ → Bool} (hx : IsFinitePattern x) :
     IsFinitePattern (conwayLife x) := isFinitePattern_outerTotalisticCA (by decide) hx
 
 /-- The $2 \times 2$ block configuration `{(0, 0), (1, 0), (0, 1), (1, 1)}` in `ℤ × ℤ → Bool`. -/
 def blockConfig : ℤ × ℤ → Bool := patternOfFinset {(0, 0), (1, 0), (0, 1), (1, 1)}
+
 /-- Definitional expansion of `Dynamics.blockConfig`. -/
 theorem blockConfig_def : blockConfig = patternOfFinset {(0, 0), (1, 0), (0, 1), (1, 1)} := rfl
+
 /-- `blockConfig` is a still life of `conwayLife`. -/
 theorem isStillLife_blockConfig : IsStillLife conwayLife blockConfig := by
   rw [isStillLife_iff]
@@ -796,8 +885,10 @@ theorem isStillLife_blockConfig : IsStillLife conwayLife blockConfig := by
 
 /-- The horizontal $3$-cell blinker configuration `{(-1, 0), (0, 0), (1, 0)}` in `ℤ × ℤ → Bool`. -/
 def blinkerConfig : ℤ × ℤ → Bool := patternOfFinset {(-1, 0), (0, 0), (1, 0)}
+
 /-- Definitional expansion of `Dynamics.blinkerConfig`. -/
 theorem blinkerConfig_def : blinkerConfig = patternOfFinset {(-1, 0), (0, 0), (1, 0)} := rfl
+
 /-- `blinkerConfig` is a finite oscillator of period `2` in Conway's Game of Life. -/
 theorem isFiniteOscillator_blinkerConfig : IsFiniteOscillator conwayLife blinkerConfig 2 := by
   refine ⟨isFinitePattern_patternOfFinset _,
@@ -833,6 +924,7 @@ theorem not_isStrictlyVolatile_blinkerConfig :
 /-- The $5$-cell glider configuration `{(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)}` in `ℤ × ℤ → Bool`.
 -/
 def gliderConfig : ℤ × ℤ → Bool := patternOfFinset {(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)}
+
 /-- Definitional expansion of `Dynamics.gliderConfig`. -/
 theorem gliderConfig_def :
     gliderConfig = patternOfFinset {(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)} := rfl

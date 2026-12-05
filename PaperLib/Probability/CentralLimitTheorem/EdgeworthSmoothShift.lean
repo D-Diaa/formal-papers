@@ -48,25 +48,31 @@ namespace ProbabilityTheory
 /-- Smooth symmetric plateau equal to `1` on `[-2, 2]` and supported in `[-3, 3]`. -/
 noncomputable def smoothPlateau (u : ℝ) : ℝ :=
   Real.smoothTransition (3 + u) * Real.smoothTransition (3 - u)
+
 /-- Definitional unfolding of `ProbabilityTheory.smoothPlateau`. -/
 theorem smoothPlateau_def : smoothPlateau = fun u : ℝ ↦
     Real.smoothTransition (3 + u) * Real.smoothTransition (3 - u) := rfl
+
 /-- Evaluation of `ProbabilityTheory.smoothPlateau`. -/
 @[simp, grind =] theorem smoothPlateau_apply (u : ℝ) :
     smoothPlateau u = Real.smoothTransition (3 + u) * Real.smoothTransition (3 - u) := rfl
+
 /-- `ProbabilityTheory.smoothPlateau` is smooth of arbitrary order. -/
 theorem contDiff_smoothPlateau {k : ℕ∞} : ContDiff ℝ k smoothPlateau :=
   (smoothTransition.contDiff.comp (contDiff_const.add contDiff_id)).mul
     (smoothTransition.contDiff.comp (contDiff_const.sub contDiff_id))
+
 /-- `smoothPlateau u = 1` whenever `|u| ≤ 2`. -/
 theorem smoothPlateau_of_abs_le_two {u : ℝ} (hu : |u| ≤ 2) : smoothPlateau u = 1 := by
   have ⟨_, _⟩ := abs_le.mp hu; simp [smoothTransition.one_of_one_le (by linarith : 1 ≤ 3 + u),
     smoothTransition.one_of_one_le (by linarith : 1 ≤ 3 - u)]
+
 /-- `smoothPlateau u = 0` whenever `3 ≤ |u|`. -/
 theorem smoothPlateau_of_three_le_abs {u : ℝ} (hu : 3 ≤ |u|) : smoothPlateau u = 0 := by
   rcases le_abs.mp hu with h | h
   · simp [smoothTransition.zero_of_nonpos (by linarith : 3 - u ≤ 0)]
   · simp [smoothTransition.zero_of_nonpos (by linarith : 3 + u ≤ 0)]
+
 /-- `smoothPlateau u ∈ [0, 1]` for every `u : ℝ`. -/
 theorem smoothPlateau_mem_Icc (u : ℝ) : smoothPlateau u ∈ Set.Icc 0 1 :=
   ⟨mul_nonneg (smoothTransition.nonneg _) (smoothTransition.nonneg _), by
@@ -75,32 +81,40 @@ theorem smoothPlateau_mem_Icc (u : ℝ) : smoothPlateau u ∈ Set.Icc 0 1 :=
 
 /-- Smoothly truncated quadratic cutoff `v ^ 2 * smoothPlateau (v / M)`. -/
 noncomputable def quadSmoothCutoff (M v : ℝ) : ℝ := v ^ 2 * smoothPlateau (v / M)
+
 /-- Definitional unfolding of `ProbabilityTheory.quadSmoothCutoff`. -/
 theorem quadSmoothCutoff_def (M : ℝ) :
     quadSmoothCutoff M = fun v : ℝ ↦ v ^ 2 * smoothPlateau (v / M) := rfl
+
 /-- Evaluation of `ProbabilityTheory.quadSmoothCutoff`. -/
 @[simp, grind =] theorem quadSmoothCutoff_apply (M v : ℝ) :
     quadSmoothCutoff M v = v ^ 2 * smoothPlateau (v / M) := rfl
+
 /-- `quadSmoothCutoff M` is smooth of arbitrary order whenever `M ≠ 0`. -/
 theorem contDiff_quadSmoothCutoff {M : ℝ} (hM : M ≠ 0) {k : ℕ∞} :
     ContDiff ℝ k (quadSmoothCutoff M) :=
   (contDiff_id.pow 2).mul (contDiff_smoothPlateau.comp (contDiff_id.div contDiff_const fun _ ↦ hM))
+
 /-- For `0 < M` and `|v| ≤ 2 * M`, `quadSmoothCutoff M v = v ^ 2`. -/
 theorem quadSmoothCutoff_of_abs_le {M v : ℝ} (hM : 0 < M) (hv : |v| ≤ 2 * M) :
     quadSmoothCutoff M v = v ^ 2 := by
   rw [quadSmoothCutoff_apply, smoothPlateau_of_abs_le_two
     (by rwa [abs_div, abs_of_pos hM, div_le_iff₀ hM]), mul_one]
+
 /-- For `0 < M` and `3 * M ≤ |v|`, `quadSmoothCutoff M v = 0`. -/
 theorem quadSmoothCutoff_of_three_mul_le_abs {M v : ℝ} (hM : 0 < M) (hv : 3 * M ≤ |v|) :
     quadSmoothCutoff M v = 0 := by
   rw [quadSmoothCutoff_apply, smoothPlateau_of_three_le_abs
     (by rwa [abs_div, abs_of_pos hM, le_div_iff₀ hM]), mul_zero]
+
 /-- `quadSmoothCutoff M v` is always non-negative. -/
 theorem quadSmoothCutoff_nonneg (M v : ℝ) : 0 ≤ quadSmoothCutoff M v :=
   mul_nonneg (sq_nonneg v) (smoothPlateau_mem_Icc (v / M)).1
+
 /-- `quadSmoothCutoff M v ≤ v ^ 2` for all `M, v : ℝ`. -/
 theorem quadSmoothCutoff_le_sq (M v : ℝ) : quadSmoothCutoff M v ≤ v ^ 2 := by
   simpa using mul_le_mul_of_nonneg_left (smoothPlateau_mem_Icc (v / M)).2 (sq_nonneg v)
+
 /-- Truncation error bound `|quadSmoothCutoff M v - v ^ 2| ≤ v ^ 4 / (4 * M ^ 2)` for `0 < M`. -/
 theorem abs_quadSmoothCutoff_sub_sq_le {M v : ℝ} (hM : 0 < M) :
     |quadSmoothCutoff M v - v ^ 2| ≤ v ^ 4 / (4 * M ^ 2) := by
@@ -113,37 +127,45 @@ theorem abs_quadSmoothCutoff_sub_sq_le {M v : ℝ} (hM : 0 < M) :
 /-- Smoothly truncated cubically dominating cutoff `(√(v ^ 2 + 1)) ^ 3 * smoothPlateau (v / M)`. -/
 noncomputable def cubicDomSmoothCutoff (M v : ℝ) : ℝ :=
   (Real.sqrt (v ^ 2 + 1)) ^ 3 * smoothPlateau (v / M)
+
 /-- Definitional unfolding of `ProbabilityTheory.cubicDomSmoothCutoff`. -/
 theorem cubicDomSmoothCutoff_def (M : ℝ) : cubicDomSmoothCutoff M = fun v : ℝ ↦
     (Real.sqrt (v ^ 2 + 1)) ^ 3 * smoothPlateau (v / M) := rfl
+
 /-- Evaluation of `ProbabilityTheory.cubicDomSmoothCutoff`. -/
 @[simp, grind =] theorem cubicDomSmoothCutoff_apply (M v : ℝ) :
     cubicDomSmoothCutoff M v = (Real.sqrt (v ^ 2 + 1)) ^ 3 * smoothPlateau (v / M) := rfl
+
 /-- `cubicDomSmoothCutoff M` is smooth of arbitrary order whenever `M ≠ 0`. -/
 theorem contDiff_cubicDomSmoothCutoff {M : ℝ} (hM : M ≠ 0) {k : ℕ∞} :
     ContDiff ℝ k (cubicDomSmoothCutoff M) :=
   ((ContDiff.sqrt ((contDiff_id.pow 2).add contDiff_const) fun _ ↦ by positivity).pow 3).mul
     (contDiff_smoothPlateau.comp (contDiff_id.div contDiff_const fun _ ↦ hM))
+
 /-- On `|v| ≤ M` (`0 < M`), `cubicDomSmoothCutoff M v` dominates `|v| ^ 3`. -/
 theorem abs_pow_three_le_cubicDomSmoothCutoff {M v : ℝ} (hM : 0 < M) (hv : |v| ≤ M) :
     |v| ^ 3 ≤ cubicDomSmoothCutoff M v := by
   rw [cubicDomSmoothCutoff_apply, smoothPlateau_of_abs_le_two
     (by rw [abs_div, abs_of_pos hM, div_le_iff₀ hM]; linarith), mul_one]
   exact pow_le_pow_left₀ (abs_nonneg v) (sqrt_sq_eq_abs v ▸ sqrt_le_sqrt (by linarith)) 3
+
 /-- For `0 < M` and `3 * M ≤ |v|`, `cubicDomSmoothCutoff M v = 0`. -/
 theorem cubicDomSmoothCutoff_of_three_mul_le_abs {M v : ℝ} (hM : 0 < M) (hv : 3 * M ≤ |v|) :
     cubicDomSmoothCutoff M v = 0 := by
   rw [cubicDomSmoothCutoff_apply, smoothPlateau_of_three_le_abs
     (by rwa [abs_div, abs_of_pos hM, le_div_iff₀ hM]), mul_zero]
+
 /-- `cubicDomSmoothCutoff M v` is always non-negative. -/
 theorem cubicDomSmoothCutoff_nonneg (M v : ℝ) : 0 ≤ cubicDomSmoothCutoff M v :=
   mul_nonneg (pow_nonneg (sqrt_nonneg _) 3) (smoothPlateau_mem_Icc (v / M)).1
+
 /-- Global quartic upper bound `cubicDomSmoothCutoff M v ≤ 2 * (v ^ 4 + 1)`. -/
 theorem cubicDomSmoothCutoff_le (M v : ℝ) : cubicDomSmoothCutoff M v ≤ 2 * (v ^ 4 + 1) := by
   refine (mul_le_of_le_one_right (by positivity) (smoothPlateau_mem_Icc (v / M)).2).trans
     (le_of_sq_le_sq ?_ (by positivity))
   rw [← pow_mul, mul_comm, pow_mul, sq_sqrt (by positivity)]
   nlinarith [sq_nonneg (2 * v ^ 4 - v ^ 2 / 4), sq_nonneg (v ^ 2 - 1 / 2), sq_nonneg v]
+
 /-- Weighted bound `cubicDomSmoothCutoff M v ^ 2 ≤ 20 * M ^ 2 * (v ^ 4 + 1)` (`1 ≤ M`). -/
 theorem sq_cubicDomSmoothCutoff_le {M : ℝ} (hM : 1 ≤ M) (v : ℝ) :
     cubicDomSmoothCutoff M v ^ 2 ≤ 20 * M ^ 2 * (v ^ 4 + 1) := by
@@ -161,8 +183,10 @@ theorem sq_cubicDomSmoothCutoff_le {M : ℝ} (hM : 1 ≤ M) (v : ℝ) :
 
 private lemma norm_cexp_I (a : ℝ) : ‖Complex.exp (I * (a : ℂ))‖ = 1 := by
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
+
 private lemma norm_cexp_I_mul (a b : ℝ) : ‖Complex.exp (I * (a : ℂ) * (b : ℂ))‖ = 1 := by
   rw [mul_assoc, ← Complex.ofReal_mul, norm_cexp_I]
+
 private lemma hasDerivAt_deriv_cd2 {g : ℝ → ℝ} (hg : ContDiff ℝ (2 : ℕ) g) (x : ℝ) :
     HasDerivAt (deriv g) (iteratedDeriv 2 g x) x := by
   rw [iteratedDeriv_succ, iteratedDeriv_one]
@@ -373,6 +397,7 @@ theorem exists_fourierWeight_bound_cubicDomSmoothCutoff :
 private noncomputable def shiftLin {Ω : Type*} (Y : ℕ → Ω → ℝ) (n : ℕ) (x : ℝ) (S : Finset ℕ)
     (u : Ω) : ℝ := (sqrt (n : ℝ))⁻¹ * ∑ i ∈ S,
   (-sqrt (1 + x ^ 2 / (n : ℝ)) * Y i u + (-x / (2 * sqrt (n : ℝ))) * (Y i u ^ 2 - 1))
+
 private noncomputable def shiftQuad {Ω : Type*} (Y : ℕ → Ω → ℝ) (n : ℕ) (S : Finset ℕ)
     (u : Ω) : ℝ := (sqrt (n : ℝ))⁻¹ * ∑ i ∈ S, (Y i u ^ 2 - 1)
 
@@ -442,12 +467,14 @@ private lemma shiftQuad_split {Ω : Type*} (Y : ℕ → Ω → ℝ) (n : ℕ) (u
     shiftQuad Y n (Finset.range (n / 2)) u + shiftQuad Y n (Finset.Ico (n / 2) n) u =
       shiftQuad Y n (Finset.range n) u := by
   dsimp [shiftQuad]; rw [← mul_add, Finset.sum_range_add_sum_Ico _ (Nat.div_le_self n 2)]
+
 private lemma shiftLin_split {Ω : Type*} (Y : ℕ → Ω → ℝ) (n : ℕ) (x : ℝ) (u : Ω) :
     shiftLin Y n x (Finset.range (n / 2)) u + shiftLin Y n x (Finset.Ico (n / 2) n) u =
       (sqrt (n : ℝ))⁻¹ * ∑ i ∈ Finset.range n, (-sqrt (1 + x ^ 2 / (n : ℝ)) * Y i u -
         (x / (2 * sqrt (n : ℝ))) * (Y i u ^ 2 - 1)) := by
   dsimp [shiftLin]; rw [← mul_add, Finset.sum_range_add_sum_Ico _ (Nat.div_le_self n 2)]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma studentizedSmoothShift_good_cubic_diff {Ω : Type*} (Y : ℕ → Ω → ℝ) {n : ℕ}
     (hn : 16 ≤ n) (x β : ℝ) {u : Ω}
     (hV1 : |shiftQuad Y n (Finset.range (n / 2)) u| ≤ sqrt (n : ℝ) / 4)
@@ -511,13 +538,16 @@ private lemma rpow_neg_three_halves_eq {y : ℝ} (hy : 0 ≤ y) :
   rcases eq_or_lt_of_le hy with rfl | hp
   · simp [zero_rpow (by norm_num : (-(3 / 2 : ℝ)) ≠ 0)]
   · rw [rpow_neg hy, show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, rpow_add hp, rpow_one, sqrt_eq_rpow]
+
 private lemma one_le_log_of_sixteen_le {n : ℕ} (hn : 16 ≤ n) : 1 ≤ log (n : ℝ) :=
   (show (1 : ℝ) ≤ log 16 by
     have := one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
     rw [show (16 : ℝ) = 2 ^ 4 by norm_num, log_pow]; push_cast; linarith).trans
     (log_le_log (by norm_num) (by exact_mod_cast hn))
+
 private lemma sqrt_le_self_nat {n : ℕ} (hn : 1 ≤ n) : sqrt (n : ℝ) ≤ (n : ℝ) :=
   sqrt_le_iff.mpr ⟨by positivity, by nlinarith [show (1 : ℝ) ≤ n by exact_mod_cast hn]⟩
+
 private lemma norm_cexp_I_mul_sub_one_sub_I_mul_le (t r : ℝ) :
     ‖Complex.exp (I * (t : ℂ) * (r : ℂ)) - 1 - I * (t : ℂ) * (r : ℂ)‖ ≤ (t ^ 2 / 2) * r ^ 2 := by
   have ht := norm_exp_I_mul_sub_sum_range_le 1 (t * r)
@@ -527,6 +557,7 @@ private lemma norm_cexp_I_mul_sub_one_sub_I_mul_le (t r : ℝ) :
     Complex.exp (I * ((t * r : ℝ) : ℂ)) - (1 + I * ((t * r : ℝ) : ℂ)) by
     push_cast; simp [sub_sub, mul_assoc]]
   exact ht.trans_eq (by rw [abs_mul, mul_pow, sq_abs t, sq_abs]; ring)
+
 private lemma integrableOn_Ioc_nonneg_mono {u v : ℝ → ℝ} {a b : ℝ}
     (huc : ContinuousOn u (Ioc a b)) (hu0 : ∀ t ∈ Ioc a b, 0 ≤ u t) (hv : IntegrableOn v (Ioc a b))
     (hle : ∀ t, a < t → t ≤ b → u t ≤ v t) :
@@ -535,6 +566,7 @@ private lemma integrableOn_Ioc_nonneg_mono {u v : ℝ → ℝ} {a b : ℝ}
     ((ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun t ht ↦
       (Real.norm_of_nonneg (hu0 t ht)).trans_le (hle t ht.1 ht.2)))
   ⟨hint, setIntegral_mono_on hint hv measurableSet_Ioc fun t ht ↦ hle t ht.1 ht.2⟩
+
 private lemma integrable_lower_powers_of_pow_four {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : AEMeasurable f P)
     (hf4 : Integrable (fun u ↦ f u ^ 4) P) :
@@ -547,30 +579,37 @@ private lemma integrable_lower_powers_of_pow_four {Ω : Type*} [MeasurableSpace 
   · rw [sq_abs]; nlinarith [sq_nonneg (f u ^ 2 - 1)]
   · nlinarith [abs_nonneg (f u), sq_abs (f u), sq_nonneg (f u ^ 2 - 1), sq_nonneg (|f u| - 1),
       show |f u| ^ 3 = |f u| ^ 2 * |f u| by ring]
+
 private lemma aemeasurable_shiftLin {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Y : ℕ → Ω → ℝ}
     (hY : ∀ i, AEMeasurable (Y i) P) (n : ℕ) (x : ℝ) (S : Finset ℕ) :
     AEMeasurable (shiftLin Y n x S) P := (Finset.aemeasurable_fun_sum S fun i _ ↦
   ((hY i).const_mul _).add (((hY i).pow_const 2).sub_const 1 |>.const_mul _)).const_mul _
+
 private lemma aemeasurable_shiftQuad {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Y : ℕ → Ω → ℝ}
     (hY : ∀ i, AEMeasurable (Y i) P) (n : ℕ) (S : Finset ℕ) : AEMeasurable (shiftQuad Y n S) P :=
   (Finset.aemeasurable_fun_sum S fun i _ ↦ ((hY i).pow_const 2).sub_const 1).const_mul _
+
 private lemma aesm_comp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f : Ω → ℝ} {g : ℝ → ℂ}
     (hf : AEMeasurable f P) (hg : Continuous g) : AEStronglyMeasurable (fun u ↦ g (f u)) P :=
   (hg.measurable.comp_aemeasurable hf).aestronglyMeasurable
+
 private lemma aesm_comp₂ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f₁ f₂ : Ω → ℝ}
     {h : ℝ → ℝ → ℂ} (hf₁ : AEMeasurable f₁ P) (hf₂ : AEMeasurable f₂ P)
     (hh : Continuous fun p : ℝ × ℝ ↦ h p.1 p.2) :
     AEStronglyMeasurable (fun u ↦ h (f₁ u) (f₂ u)) P :=
   (hh.measurable.comp_aemeasurable (hf₁.prodMk hf₂)).aestronglyMeasurable
+
 private lemma aesm_cexp_I_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f : Ω → ℝ}
     (hf : AEMeasurable f P) (t : ℝ) :
     AEStronglyMeasurable (fun u ↦ Complex.exp (I * (t : ℂ) * (f u : ℂ))) P := by
   simpa only [mul_assoc, Complex.ofReal_mul] using aesm_comp (hf.const_mul t)
     (by fun_prop : Continuous fun z : ℝ ↦ Complex.exp (I * (z : ℂ)))
+
 private lemma integrable_cexp_I_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : AEMeasurable f P) (t : ℝ) :
     Integrable (fun u ↦ Complex.exp (I * (t : ℂ) * (f u : ℂ))) P :=
   (integrable_const 1).mono' (aesm_cexp_I_mul hf t) (ae_of_all _ fun _ ↦ (norm_cexp_I_mul t _).le)
+
 private lemma integral_Ioc_lin_const_gauss_le {a₁ a₂ a₃ c T : ℝ} (hT : 0 ≤ T) (ha₃ : 0 ≤ a₃)
     (hc : 0 < c) : IntegrableOn (fun t : ℝ ↦ a₁ * t + a₂ + a₃ * exp (-c * t ^ 2)) (Ioc 0 T) ∧
       ∫ t in Ioc 0 T, (a₁ * t + a₂ + a₃ * exp (-c * t ^ 2)) ≤
@@ -595,6 +634,7 @@ private lemma integral_Ioc_lin_const_gauss_le {a₁ a₂ a₃ c T : ℝ} (hT : 0
       (integrable_exp_neg_mul_sq hc).integrableOn (ae_of_all _ fun _ ↦ exp_nonneg _)
       (Eventually.of_forall Ioc_subset_Ioi_self)).trans_eq (integral_gaussian_Ioi c)) ha₃
   linarith
+
 private lemma integral_cexp_shiftBlock_eq_bivPow {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Y : ℕ → Ω → ℝ} (hYi : iIndepFun Y P)
     (hid : ∀ i : ℕ, IdentDistrib (Y i) (Y 0) P P) (hYa : ∀ i : ℕ, AEMeasurable (Y i) P)
@@ -617,6 +657,7 @@ private lemma integral_cexp_shiftBlock_eq_bivPow {Ω : Type*} [MeasurableSpace �
   simp_rw [show ∀ i : S, ∫ u, f (Y i.1 u) ∂P = bivCharFun P (Y 0) (fun u ↦ Y 0 u ^ 2 - 1) s₁ s₂
     from fun i ↦ ((hid i.1).comp hfm).integral_eq, Finset.prod_const, Finset.card_univ,
     Fintype.card_coe]; rfl
+
 private lemma integral_mul_shiftBlock_eq_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Y : ℕ → Ω → ℝ} (hYi : iIndepFun Y P) (hYa : ∀ i, AEMeasurable (Y i) P)
     {S₁ S₂ : Finset ℕ} (hdisj : Disjoint S₁ S₂) {f₁ f₂ : ℝ → ℝ → ℂ}

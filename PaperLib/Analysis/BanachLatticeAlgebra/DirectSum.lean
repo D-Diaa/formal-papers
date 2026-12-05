@@ -76,7 +76,9 @@ variable {ι : Type*} {A : ι → Type*} [∀ i, NormedAddCommGroup (A i)] {p : 
 def ofLp (x : lp A p) : DirectSumLp A p := ⟨x⟩
 
 theorem ofLp_def (x : lp A p) : ofLp x = ⟨x⟩ := by rw [ofLp]
+
 @[simp, grind =] theorem toLp_ofLp (x : lp A p) : (ofLp x).toLp = x := by rw [ofLp]
+
 @[simp, grind =] theorem ofLp_toLp (x : DirectSumLp A p) : ofLp x.toLp = x := by rw [ofLp]
 
 /-- `DirectSumLp.toLp` is injective. -/
@@ -89,6 +91,7 @@ instance instDFunLike : DFunLike (DirectSumLp A p) ι A where
   coe_injective _ _ h := toLp_injective (Subtype.ext h)
 
 @[simp, grind =] theorem coe_toLp (x : DirectSumLp A p) (i : ι) : x.toLp i = x i := by rfl
+
 @[simp, grind =] theorem ofLp_apply (x : lp A p) (i : ι) : ofLp x i = x i := by rw [ofLp]; rfl
 
 @[ext]
@@ -136,6 +139,7 @@ instance instLattice [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
 
 @[simp, grind =] theorem sup_apply [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
     [∀ i, HasSolidNorm (A i)] (x y : DirectSumLp A p) (i : ι) : (x ⊔ y) i = x i ⊔ y i := by rfl
+
 @[simp, grind =] theorem inf_apply [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
     [∀ i, HasSolidNorm (A i)] (x y : DirectSumLp A p) (i : ι) : (x ⊓ y) i = x i ⊓ y i := by rfl
 
@@ -179,23 +183,35 @@ instance instNormedAddCommGroup : NormedAddCommGroup (DirectSumLp A p) where
 instance instInhabited : Inhabited (DirectSumLp A p) := ⟨0⟩
 
 @[simp, grind =] theorem toLp_zero : (0 : DirectSumLp A p).toLp = 0 := by rfl
+
 @[simp, grind =] theorem toLp_add (x y : DirectSumLp A p) :
     (x + y).toLp = x.toLp + y.toLp := by rfl
+
 @[simp, grind =] theorem toLp_neg (x : DirectSumLp A p) : (-x).toLp = -x.toLp := by rfl
+
 @[simp, grind =] theorem toLp_sub (x y : DirectSumLp A p) :
     (x - y).toLp = x.toLp - y.toLp := by rfl
+
 @[simp, grind =] theorem zero_apply (i : ι) : (0 : DirectSumLp A p) i = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (x y : DirectSumLp A p) (i : ι) :
     (x + y) i = x i + y i := by rfl
+
 @[simp, grind =] theorem neg_apply (x : DirectSumLp A p) (i : ι) : (-x) i = -x i := by rfl
+
 @[simp, grind =] theorem sub_apply (x y : DirectSumLp A p) (i : ι) :
     (x - y) i = x i - y i := by rfl
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (x : DirectSumLp A p) (i : ι) :
     (n • x) i = n • x i := by rfl
+
 @[simp, grind =] theorem zsmul_apply (z : ℤ) (x : DirectSumLp A p) (i : ι) :
     (z • x) i = z • x i := by rfl
+
 theorem norm_def (x : DirectSumLp A p) : ‖x‖ = ‖x.toLp‖ := by rfl
+
 @[simp, grind =] theorem norm_toLp (x : DirectSumLp A p) : ‖x.toLp‖ = ‖x‖ := by rfl
+
 @[simp, grind =] theorem norm_ofLp (x : lp A p) : ‖ofLp x‖ = ‖x‖ := by rw [ofLp_def]; rfl
 
 @[simp, grind =] theorem single_zero (i : ι) : single p i (0 : A i) = 0 := by
@@ -214,6 +230,7 @@ def isometryEquivLp : DirectSumLp A p ≃ᵢ lp A p where
 
 @[simp, grind =] theorem isometryEquivLp_apply (x : DirectSumLp A p) :
     isometryEquivLp x = x.toLp := by rw [isometryEquivLp]; rfl
+
 @[simp, grind =] theorem isometryEquivLp_symm_apply (x : lp A p) :
     isometryEquivLp.symm x = ofLp x := by rw [isometryEquivLp]; rfl
 
@@ -241,6 +258,7 @@ instance instNormedSpace [∀ i, NormedSpace ℝ (A i)] : NormedSpace ℝ (Direc
 
 @[simp, grind =] theorem toLp_smul [∀ i, NormedSpace ℝ (A i)] (c : ℝ) (x : DirectSumLp A p) :
     (c • x).toLp = c • x.toLp := by rfl
+
 @[simp, grind =] theorem smul_apply [∀ i, NormedSpace ℝ (A i)] (c : ℝ) (x : DirectSumLp A p)
     (i : ι) : (c • x) i = c • x i := by rfl
 
@@ -256,6 +274,7 @@ def linearIsometryEquivLp [∀ i, NormedSpace ℝ (A i)] : DirectSumLp A p ≃�
 
 @[simp, grind =] theorem linearIsometryEquivLp_apply [∀ i, NormedSpace ℝ (A i)]
     (x : DirectSumLp A p) : linearIsometryEquivLp x = x.toLp := by rw [linearIsometryEquivLp]; rfl
+
 @[simp, grind =] theorem linearIsometryEquivLp_symm_apply [∀ i, NormedSpace ℝ (A i)]
     (x : lp A p) : linearIsometryEquivLp.symm x = ofLp x := by rw [linearIsometryEquivLp]; rfl
 
@@ -274,8 +293,10 @@ instance instPosSMulMono [∀ i, NormedSpace ℝ (A i)] [∀ i, PartialOrder (A 
 
 @[simp, grind =] theorem abs_apply [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
     [∀ i, HasSolidNorm (A i)] (x : DirectSumLp A p) (i : ι) : |x| i = |x i| := by rfl
+
 @[simp, grind =] theorem posPart_apply [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
     [∀ i, HasSolidNorm (A i)] (x : DirectSumLp A p) (i : ι) : x⁺ i = (x i)⁺ := by rfl
+
 @[simp, grind =] theorem negPart_apply [∀ i, Lattice (A i)] [∀ i, IsOrderedAddMonoid (A i)]
     [∀ i, HasSolidNorm (A i)] (x : DirectSumLp A p) (i : ι) : x⁻ i = (x i)⁻ := by rfl
 
@@ -410,6 +431,7 @@ instance instOneInfty {ι : Type*} {A : ι → Type*} [∀ i, NormedRing (A i)]
 
 @[simp, grind =] theorem toLp_one {ι : Type*} {A : ι → Type*} [∀ i, NormedRing (A i)]
     [∀ i, NormOneClass (A i)] : (1 : DirectSumLp A ∞).toLp = 1 := by rfl
+
 @[simp, grind =] theorem one_apply {ι : Type*} {A : ι → Type*} [∀ i, NormedRing (A i)]
     [∀ i, NormOneClass (A i)] (i : ι) : (1 : DirectSumLp A ∞) i = 1 := by rfl
 

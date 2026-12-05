@@ -114,45 +114,61 @@ theorem phaseJoin_apply_inr {d : ℕ} (x ω : EuclideanSpace ℝ (Fin d)) (i : F
 
 @[simp] theorem phaseFst_zero (d : ℕ) :
     phaseFst (0 : EuclideanSpace ℝ (Fin (d + d))) = 0 := by simp [phaseFst_def]
+
 @[simp] theorem phaseSnd_zero (d : ℕ) :
     phaseSnd (0 : EuclideanSpace ℝ (Fin (d + d))) = 0 := by simp [phaseSnd_def]
+
 @[simp] theorem phaseFst_add {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     phaseFst (z + w) = phaseFst z + phaseFst w := by simp [phaseFst_def]
+
 @[simp] theorem phaseSnd_add {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     phaseSnd (z + w) = phaseSnd z + phaseSnd w := by simp [phaseSnd_def]
+
 @[simp] theorem phaseFst_sub {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     phaseFst (z - w) = phaseFst z - phaseFst w := by simp [phaseFst_def]
+
 @[simp] theorem phaseSnd_sub {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     phaseSnd (z - w) = phaseSnd z - phaseSnd w := by simp [phaseSnd_def]
+
 @[simp] theorem phaseFst_neg {d : ℕ} (z : EuclideanSpace ℝ (Fin (d + d))) :
     phaseFst (-z) = -phaseFst z := by simp [phaseFst_def]
+
 @[simp] theorem phaseSnd_neg {d : ℕ} (z : EuclideanSpace ℝ (Fin (d + d))) :
     phaseSnd (-z) = -phaseSnd z := by simp [phaseSnd_def]
+
 @[simp] theorem phaseFst_smul {d : ℕ} (c : ℝ) (z : EuclideanSpace ℝ (Fin (d + d))) :
     phaseFst (c • z) = c • phaseFst z := by simp [phaseFst_def]
+
 @[simp] theorem phaseSnd_smul {d : ℕ} (c : ℝ) (z : EuclideanSpace ℝ (Fin (d + d))) :
     phaseSnd (c • z) = c • phaseSnd z := by simp [phaseSnd_def]
 
 @[simp] theorem phaseJoin_zero (d : ℕ) : phaseJoin d (0, 0) = 0 := (phaseJoin d).map_zero
+
 @[simp] theorem phaseJoin_add {d : ℕ} (x₁ ω₁ x₂ ω₂ : EuclideanSpace ℝ (Fin d)) :
     phaseJoin d (x₁ + x₂, ω₁ + ω₂) = phaseJoin d (x₁, ω₁) + phaseJoin d (x₂, ω₂) := by
   simpa using (phaseJoin d).map_add (x₁, ω₁) (x₂, ω₂)
+
 @[simp] theorem phaseJoin_sub {d : ℕ} (x₁ ω₁ x₂ ω₂ : EuclideanSpace ℝ (Fin d)) :
     phaseJoin d (x₁ - x₂, ω₁ - ω₂) = phaseJoin d (x₁, ω₁) - phaseJoin d (x₂, ω₂) := by
   simpa using (phaseJoin d).map_sub (x₁, ω₁) (x₂, ω₂)
+
 @[simp] theorem phaseJoin_neg {d : ℕ} (x ω : EuclideanSpace ℝ (Fin d)) :
     phaseJoin d (-x, -ω) = -phaseJoin d (x, ω) := by
   simpa using (phaseJoin d).map_neg (x, ω)
+
 @[simp] theorem phaseJoin_smul {d : ℕ} (c : ℝ) (x ω : EuclideanSpace ℝ (Fin d)) :
     phaseJoin d (c • x, c • ω) = c • phaseJoin d (x, ω) := by
   simpa using (phaseJoin d).map_smul c (x, ω)
 
 @[fun_prop] theorem continuous_phaseFst (d : ℕ) : Continuous (phaseFst (d := d)) :=
   continuous_fst.comp (phaseJoin d).symm.continuous
+
 @[fun_prop] theorem continuous_phaseSnd (d : ℕ) : Continuous (phaseSnd (d := d)) :=
   continuous_snd.comp (phaseJoin d).symm.continuous
+
 @[fun_prop] theorem measurable_phaseFst (d : ℕ) : Measurable (phaseFst (d := d)) :=
   (continuous_phaseFst d).measurable
+
 @[fun_prop] theorem measurable_phaseSnd (d : ℕ) : Measurable (phaseSnd (d := d)) :=
   (continuous_phaseSnd d).measurable
 
@@ -275,22 +291,31 @@ theorem sympForm_skew {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
 
 @[simp] theorem sympForm_zero_left {d : ℕ} (w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm 0 w = 0 := by simp [sympForm_def]
+
 @[simp] theorem sympForm_zero_right {d : ℕ} (z : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm z 0 = 0 := by simp [sympForm_def]
+
 theorem sympForm_add_left {d : ℕ} (z₁ z₂ w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm (z₁ + z₂) w = sympForm z₁ w + sympForm z₂ w := by simp [sympForm_def, inner_add_left]
+
 theorem sympForm_add_right {d : ℕ} (z w₁ w₂ : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm z (w₁ + w₂) = sympForm z w₁ + sympForm z w₂ := by simp [sympForm_def, inner_add_right]
+
 theorem sympForm_sub_left {d : ℕ} (z₁ z₂ w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm (z₁ - z₂) w = sympForm z₁ w - sympForm z₂ w := by simp [sympForm_def, inner_sub_left]
+
 theorem sympForm_sub_right {d : ℕ} (z w₁ w₂ : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm z (w₁ - w₂) = sympForm z w₁ - sympForm z w₂ := by simp [sympForm_def, inner_sub_right]
+
 @[simp] theorem sympForm_neg_left {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm (-z) w = -sympForm z w := by simp [sympForm_def]
+
 @[simp] theorem sympForm_neg_right {d : ℕ} (z w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm z (-w) = -sympForm z w := by simp [sympForm_def]
+
 @[simp] theorem sympForm_smul_left {d : ℕ} (c : ℝ) (z w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm (c • z) w = c * sympForm z w := by simp [sympForm_def, real_inner_smul_left]
+
 @[simp] theorem sympForm_smul_right {d : ℕ} (c : ℝ) (z w : EuclideanSpace ℝ (Fin (d + d))) :
     sympForm z (c • w) = c * sympForm z w := by simp [sympForm_def, real_inner_smul_right]
 

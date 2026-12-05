@@ -60,21 +60,29 @@ namespace PaperLib.CuntzKrieger
 
 section UniversalConstruction
 private abbrev CKLetter (k : ℕ) : Type u := ULift.{u} (Fin k × Bool)
+
 private def starLetter {k : ℕ} (p : CKLetter.{u} k) : CKLetter.{u} k :=
   ⟨(p.down.1, !p.down.2)⟩
+
 private lemma starLetter_involutive {k : ℕ} (p : CKLetter.{u} k) :
     starLetter (starLetter p) = p := by
   rcases p with ⟨⟨i, b⟩⟩; cases b <;> rfl
+
 private def starWordHom (k : ℕ) :
     FreeMonoid (CKLetter.{u} k) →* (FreeMonoid (CKLetter.{u} k))ᵐᵒᵖ :=
   FreeMonoid.lift fun p ↦ op (FreeMonoid.of (starLetter p))
+
 private def starWord {k : ℕ} (w : FreeMonoid (CKLetter.{u} k)) : FreeMonoid (CKLetter.{u} k) :=
   (starWordHom k w).unop
+
 private lemma starWord_one {k : ℕ} : starWord (1 : FreeMonoid (CKLetter.{u} k)) = 1 := rfl
+
 private lemma starWord_of {k : ℕ} (p : CKLetter.{u} k) :
     starWord (FreeMonoid.of p) = FreeMonoid.of (starLetter p) := rfl
+
 private lemma starWord_mul {k : ℕ} (u v : FreeMonoid (CKLetter.{u} k)) :
     starWord (u * v) = starWord v * starWord u := by simp [starWord, starWordHom]
+
 private lemma starWord_involutive {k : ℕ} (w : FreeMonoid (CKLetter.{u} k)) :
     starWord (starWord w) = w := by
   rcases w with ⟨l⟩
@@ -83,57 +91,79 @@ private lemma starWord_involutive {k : ℕ} (w : FreeMonoid (CKLetter.{u} k)) :
   | cons p l ih =>
     rw [FreeMonoid.ofList_cons, starWord_mul, starWord_mul, starWord_of, starWord_of,
       starLetter_involutive, ih]
+
 private def CKWordAlg (k : ℕ) : Type u :=
   MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))
 namespace CKWordAlg
 variable {k : ℕ}
 private def ofMA : MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k)) ≃ CKWordAlg.{u} k := Equiv.refl _
+
 private def toMA : CKWordAlg.{u} k ≃ MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k)) := Equiv.refl _
+
 private noncomputable instance : Ring (CKWordAlg.{u} k) :=
   inferInstanceAs (Ring (MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))))
+
 private noncomputable instance : Algebra ℂ (CKWordAlg.{u} k) :=
   inferInstanceAs (Algebra ℂ (MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))))
+
 private lemma ofMA_zero : ofMA (k := k) 0 = 0 := rfl
+
 private lemma ofMA_add (x y : MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))) :
     ofMA (x + y) = ofMA x + ofMA y := rfl
+
 private lemma ofMA_mul (x y : MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))) :
     ofMA (x * y) = ofMA x * ofMA y := rfl
+
 private lemma ofMA_smul (c : ℂ) (x : MonoidAlgebra ℂ (FreeMonoid (CKLetter.{u} k))) :
     ofMA (c • x) = c • ofMA x := rfl
+
 private lemma toMA_zero : toMA (0 : CKWordAlg.{u} k) = 0 := rfl
+
 private lemma toMA_add (x y : CKWordAlg.{u} k) : toMA (x + y) = toMA x + toMA y := rfl
+
 private noncomputable def single (w : FreeMonoid (CKLetter.{u} k)) (c : ℂ) : CKWordAlg.{u} k :=
   ofMA (MonoidAlgebra.single w c)
+
 private lemma single_zero (w : FreeMonoid (CKLetter.{u} k)) : single w (0 : ℂ) = 0 := by
   simp [single, ofMA_zero]
+
 private lemma single_add (w : FreeMonoid (CKLetter.{u} k)) (c₁ c₂ : ℂ) :
     single w (c₁ + c₂) = single w c₁ + single w c₂ := by
   simp [single, MonoidAlgebra.single_add, ofMA_add]
+
 private lemma smul_single (c : ℂ) (w : FreeMonoid (CKLetter.{u} k)) (r : ℂ) :
     c • single w r = single w (c * r) := by
   simp [single, ← ofMA_smul, MonoidAlgebra.smul_single]
+
 private lemma single_mul_single (u v : FreeMonoid (CKLetter.{u} k)) (c₁ c₂ : ℂ) :
     single u c₁ * single v c₂ = single (u * v) (c₁ * c₂) := by
   simp [single, ← ofMA_mul]
+
 private noncomputable def genWord (i : Fin k) : CKWordAlg.{u} k :=
   single (FreeMonoid.of ⟨(i, false)⟩) 1
+
 private noncomputable def starOp (x : CKWordAlg.{u} k) : CKWordAlg.{u} k :=
   (toMA x).coeff.sum fun w c ↦ single (starWord w) (star c)
+
 private lemma starOp_zero : starOp (0 : CKWordAlg.{u} k) = 0 := by simp [starOp, toMA_zero]
+
 private lemma starOp_single (w : FreeMonoid (CKLetter.{u} k)) (c : ℂ) :
     starOp (single w c) = single (starWord w) (star c) := by
   change (MonoidAlgebra.single w c).coeff.sum (fun w' c' ↦ single (starWord w') (star c')) = _
   rw [MonoidAlgebra.coeff_single, Finsupp.sum_single_index]
   rw [star_zero, single_zero]
+
 private lemma starOp_add (x y : CKWordAlg.{u} k) : starOp (x + y) = starOp x + starOp y := by
   change ((toMA x).coeff + (toMA y).coeff).sum (fun w c ↦ single (starWord w) (star c)) = _
   rw [Finsupp.sum_add_index' (fun _ ↦ by rw [star_zero, single_zero])
     (fun _ _ _ ↦ by rw [star_add, single_add])]
   rfl
+
 private lemma starOp_smul (c : ℂ) (x : CKWordAlg.{u} k) : starOp (c • x) = star c • starOp x := by
   change (c • (toMA x).coeff).sum (fun w r ↦ single (starWord w) (star r)) = _
   rw [Finsupp.sum_smul_index' (fun _ ↦ by rw [star_zero, single_zero]), starOp, Finsupp.smul_sum]
   exact Finsupp.sum_congr fun _ _ ↦ by rw [smul_eq_mul, star_mul, mul_comm, ← smul_single]
+
 private lemma ind_finsupp {motive : CKWordAlg.{u} k → Prop} (x : CKWordAlg.{u} k)
     (h0 : motive 0) (hadd : ∀ a b, motive a → motive b → motive (a + b))
     (hsingle : ∀ (w : FreeMonoid (CKLetter.{u} k)) (c : ℂ), motive (single w c)) : motive x :=
@@ -141,6 +171,7 @@ private lemma ind_finsupp {motive : CKWordAlg.{u} k → Prop} (x : CKWordAlg.{u}
     (toMA x).coeff (by simpa [ofMA_zero] using h0)
     (fun f₁ f₂ h₁ h₂ ↦ by simpa [ofMA_add] using hadd _ _ h₁ h₂)
     (fun w c ↦ by simpa [single] using hsingle w c)
+
 private lemma starOp_mul (x y : CKWordAlg.{u} k) : starOp (x * y) = starOp y * starOp x := by
   refine ind_finsupp (motive := fun u ↦ starOp (u * y) = starOp y * starOp u) x
     (by simp [starOp_zero])
@@ -151,22 +182,28 @@ private lemma starOp_mul (x y : CKWordAlg.{u} k) : starOp (x * y) = starOp y * s
     (fun a b ha hb ↦ by rw [mul_add, starOp_add, starOp_add, add_mul, ha, hb]) fun w₂ c₂ ↦ ?_
   rw [single_mul_single, starOp_single, starOp_single, starOp_single, single_mul_single,
     starWord_mul, star_mul]
+
 private lemma starOp_involutive (x : CKWordAlg.{u} k) : starOp (starOp x) = x :=
   ind_finsupp (motive := fun u ↦ starOp (starOp u) = u) x (by simp [starOp_zero])
     (fun a b ha hb ↦ by rw [starOp_add, starOp_add, ha, hb])
     (fun w c ↦ by rw [starOp_single, starOp_single, starWord_involutive, star_star])
+
 private noncomputable instance : StarRing (CKWordAlg.{u} k) where
   star := starOp
   star_involutive := starOp_involutive
   star_mul := starOp_mul
   star_add := starOp_add
+
 private noncomputable instance : StarModule ℂ (CKWordAlg.{u} k) where
   star_smul := starOp_smul
+
 private lemma star_single (w : FreeMonoid (CKLetter.{u} k)) (c : ℂ) :
     star (single w c) = single (starWord w) (star c) := starOp_single w c
+
 private lemma star_genWord (i : Fin k) :
     star (genWord.{u} i) = single (FreeMonoid.of ⟨(i, true)⟩) 1 := by
   simp [genWord, star_single, starWord_of, starLetter]
+
 private lemma induction_on {motive : CKWordAlg.{u} k → Prop} (x : CKWordAlg.{u} k)
     (h0 : motive 0) (h1 : motive 1)
     (hgen : ∀ i : Fin k, motive (genWord i)) (hgenStar : ∀ i : Fin k, motive (star (genWord i)))
@@ -184,6 +221,7 @@ private lemma induction_on {motive : CKWordAlg.{u} k → Prop} (x : CKWordAlg.{u
       · rw [← star_genWord]; exact hgenStar i
   refine ind_finsupp x h0 hadd fun w c ↦ ?_
   rw [← mul_one c, ← smul_single]; exact hsmul c _ (hword w)
+
 private lemma starAlgHom_ext {D : Type*} [Ring D] [StarRing D] [Algebra ℂ D]
     {φ ψ : CKWordAlg.{u} k →⋆ₐ[ℂ] D} (h : ∀ i : Fin k, φ (genWord i) = ψ (genWord i)) :
     φ = ψ :=
@@ -197,11 +235,14 @@ section EvalWord
 variable {D : Type*} [Ring D] [StarRing D] (S : Fin k → D)
 private def evalLetter (p : CKLetter.{u} k) : D :=
   if p.down.2 then star (S p.down.1) else S p.down.1
+
 private lemma evalLetter_starLetter (p : CKLetter.{u} k) :
     evalLetter S (starLetter p) = star (evalLetter S p) := by
   rcases p with ⟨⟨i, b⟩⟩; cases b <;> simp [evalLetter, starLetter]
+
 private def evalWord : FreeMonoid (CKLetter.{u} k) →* D :=
   FreeMonoid.lift (evalLetter S)
+
 private lemma evalWord_starWord (w : FreeMonoid (CKLetter.{u} k)) :
     evalWord S (starWord w) = star (evalWord S w) := by
   rcases w with ⟨l⟩; induction l with
@@ -222,13 +263,16 @@ private noncomputable def evalStarAlgHom : CKWordAlg.{u} k →⋆ₐ[ℂ] D :=
       (by rw [star_zero, map_zero, star_zero])
       (fun a b ha hb ↦ by rw [star_add, map_add, map_add, star_add, ha, hb])
       (fun w c ↦ by rw [star_single, hsing, hsing, evalWord_starWord, star_smul]) }
+
 private lemma evalStarAlgHom_single (w : FreeMonoid (CKLetter.{u} k)) (c : ℂ) :
     evalStarAlgHom S (single w c) = c • evalWord S w :=
   MonoidAlgebra.lift_single (R := ℂ) (evalWord S) w c
+
 private lemma evalStarAlgHom_genWord (i : Fin k) :
     evalStarAlgHom S (genWord.{u} i) = S i := by
   simpa [genWord, evalWord, evalLetter] using
     evalStarAlgHom_single S (FreeMonoid.of ⟨(i, false)⟩) 1
+
 private lemma evalStarAlgHom_eq_sum (x : CKWordAlg.{u} k) :
     evalStarAlgHom S x = (toMA x).coeff.sum fun w c ↦ c • evalWord S w := by
   refine ind_finsupp (motive := fun y ↦
@@ -244,6 +288,7 @@ private lemma norm_one_le_one (D : Type*) [CStarAlgebra D] : ‖(1 : D)‖ ≤ 1
   rcases subsingleton_or_nontrivial D with _ | _
   · rw [Subsingleton.elim (1 : D) 0, norm_zero]; exact zero_le_one
   · exact CStarRing.norm_one.le
+
 private lemma norm_evalWord_le_one {D : Type*} [CStarAlgebra D] {A : Matrix (Fin k) (Fin k) ℕ}
     {S : Fin k → D} (hS : IsCuntzKriegerFamily A S) (w : FreeMonoid (CKLetter.{u} k)) :
     ‖evalWord S w‖ ≤ 1 := by
@@ -255,6 +300,7 @@ private lemma norm_evalWord_le_one {D : Type*} [CStarAlgebra D] {A : Matrix (Fin
       rcases p with ⟨⟨i, b⟩⟩; cases b <;> simpa [evalWord, evalLetter] using hS.norm_le_one i
     exact (norm_mul_le _ _).trans ((mul_le_mul hp ih (norm_nonneg _) zero_le_one).trans_eq
       (one_mul 1))
+
 private noncomputable def l1Seminorm (k : ℕ) : Seminorm ℂ (CKWordAlg.{u} k) :=
   Seminorm.of (fun x ↦ (toMA x).coeff.sum fun _ c ↦ ‖c‖)
     (fun x y ↦ by
@@ -276,6 +322,7 @@ private noncomputable def l1Seminorm (k : ℕ) : Seminorm ℂ (CKWordAlg.{u} k) 
       change (c • (toMA x).coeff).sum (fun _ r ↦ ‖r‖) = _
       rw [Finsupp.sum_smul_index' (by intro _; simp)]
       simp only [Finsupp.sum, Finset.mul_sum, smul_eq_mul, norm_mul])
+
 private lemma norm_evalStarAlgHom_le_l1Seminorm {D : Type*} [CStarAlgebra D]
     {A : Matrix (Fin k) (Fin k) ℕ} {S : Fin k → D} (hS : IsCuntzKriegerFamily A S)
     (x : CKWordAlg.{u} k) : ‖evalStarAlgHom S x‖ ≤ l1Seminorm k x := by
@@ -292,23 +339,30 @@ private def LiftedCStar (B : Type*) : Type _ := ULift.{u} B
 namespace LiftedCStar
 private noncomputable instance {B : Type*} [NormedRing B] : NormedRing (LiftedCStar.{u} B) :=
   inferInstanceAs (NormedRing (ULift.{u} B))
+
 private noncomputable instance {B : Type*} [NormedRing B] [NormedAlgebra ℂ B] :
     NormedAlgebra ℂ (LiftedCStar.{u} B) :=
   inferInstanceAs (NormedAlgebra ℂ (ULift.{u} B))
+
 private instance {B : Type*} [NormedRing B] [CompleteSpace B] :
     CompleteSpace (LiftedCStar.{u} B) :=
   inferInstanceAs (CompleteSpace (ULift.{u} B))
+
 private instance {B : Type*} [Star B] : Star (LiftedCStar.{u} B) where
   star x := ULift.up (star (ULift.down x))
+
 private instance {B : Type*} [NormedRing B] [StarRing B] : StarRing (LiftedCStar.{u} B) where
   star_involutive x := ULift.ext (star_star x.down)
   star_mul x y := ULift.ext (star_mul x.down y.down)
   star_add x y := ULift.ext (star_add x.down y.down)
+
 private instance {B : Type*} [NormedRing B] [NormedAlgebra ℂ B] [StarRing B] [StarModule ℂ B] :
     StarModule ℂ (LiftedCStar.{u} B) where
   star_smul c x := ULift.ext (star_smul c x.down)
+
 private noncomputable instance {B : Type*} [CStarAlgebra B] : CStarAlgebra (LiftedCStar.{u} B) where
   norm_mul_self_le x := CStarRing.norm_mul_self_le (x := x.down)
+
 private def upStarAlgEquiv (B : Type*) [CStarAlgebra B] : B ≃⋆ₐ[ℂ] LiftedCStar.{u} B where
   toFun := ULift.up
   invFun := ULift.down
@@ -325,13 +379,16 @@ private noncomputable def ckRepSeminorms {k : ℕ} (A : Matrix (Fin k) (Fin k) �
   {p | ∃ (D : Type u) (_ : CStarAlgebra D) (S : Fin k → D),
     IsCuntzKriegerFamily A S ∧
       p = (normSeminorm ℂ D).comp (CKWordAlg.evalStarAlgHom S : CKWordAlg.{u} k →ₗ[ℂ] D)}
+
 private lemma bddAbove_ckRepSeminorms {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     BddAbove (ckRepSeminorms.{u} A) :=
   ⟨CKWordAlg.l1Seminorm k, by
     rintro _ ⟨_, _, _, hS, rfl⟩ x; exact CKWordAlg.norm_evalStarAlgHom_le_l1Seminorm hS x⟩
+
 private noncomputable def ckUnivSeminorm {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     Seminorm ℂ (CKWordAlg.{u} k) :=
   sSup (ckRepSeminorms.{u} A)
+
 private lemma norm_evalStarAlgHom_le_ckUnivSeminorm {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S)
     (x : CKWordAlg.{u} k) : ‖CKWordAlg.evalStarAlgHom S x‖ ≤ ckUnivSeminorm.{u} A x := by
@@ -339,6 +396,7 @@ private lemma norm_evalStarAlgHom_le_ckUnivSeminorm {k : ℕ} {A : Matrix (Fin k
       (normSeminorm ℂ D).comp (CKWordAlg.evalStarAlgHom S : CKWordAlg.{u} k →ₗ[ℂ] D) ∈
         ckRepSeminorms.{u} A := ⟨D, inferInstance, S, hS, rfl⟩
   exact le_csSup (bddAbove_ckRepSeminorms.{u} A) hmem x
+
 private lemma ckUnivSeminorm_le_iff {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {x : CKWordAlg.{u} k} {c : ℝ} :
     ckUnivSeminorm.{u} A x ≤ c ↔
@@ -351,6 +409,7 @@ private lemma ckUnivSeminorm_le_iff {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     isCuntzKriegerFamily_zero_of_subsingleton A
   refine Real.iSup_le (fun ⟨_, D, _, S, hS, hp⟩ ↦ ?_) ((norm_nonneg _).trans (h D₀ _ h0))
   subst hp; exact h D S hS
+
 private lemma ckUnivSeminorm_mul_le {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     (x y : CKWordAlg.{u} k) :
     ckUnivSeminorm.{u} A (x * y) ≤ ckUnivSeminorm.{u} A x * ckUnivSeminorm.{u} A y :=
@@ -358,12 +417,14 @@ private lemma ckUnivSeminorm_mul_le {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     rw [map_mul]
     exact (norm_mul_le _ _).trans (mul_le_mul (norm_evalStarAlgHom_le_ckUnivSeminorm hS x)
       (norm_evalStarAlgHom_le_ckUnivSeminorm hS y) (norm_nonneg _) (apply_nonneg _ x))
+
 private lemma ckUnivSeminorm_star {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (x : CKWordAlg.{u} k) :
     ckUnivSeminorm.{u} A (star x) = ckUnivSeminorm.{u} A x := by
   have key : ∀ y : CKWordAlg.{u} k, ckUnivSeminorm.{u} A (star y) ≤ ckUnivSeminorm.{u} A y :=
     fun y ↦ ckUnivSeminorm_le_iff.2 fun _ _ _ hS ↦ by
       rw [map_star, norm_star]; exact norm_evalStarAlgHom_le_ckUnivSeminorm hS y
   exact le_antisymm (key x) (by simpa using key (star x))
+
 private lemma ckUnivSeminorm_star_mul_self {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     (x : CKWordAlg.{u} k) :
     ckUnivSeminorm.{u} A (star x * x) = ckUnivSeminorm.{u} A x * ckUnivSeminorm.{u} A x := by
@@ -376,56 +437,80 @@ private lemma ckUnivSeminorm_star_mul_self {k : ℕ} (A : Matrix (Fin k) (Fin k)
       ≤ √(ckUnivSeminorm.{u} A (star x * x)) * √(ckUnivSeminorm.{u} A (star x * x)) :=
         mul_le_mul hsqrt hsqrt (apply_nonneg _ x) (Real.sqrt_nonneg _)
     _ = ckUnivSeminorm.{u} A (star x * x) := Real.mul_self_sqrt (apply_nonneg _ _)
+
 private def SeminormedCKWordAlg {k : ℕ} (_A : Matrix (Fin k) (Fin k) ℕ) : Type u :=
   CKWordAlg.{u} k
 namespace SeminormedCKWordAlg
 variable {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
 private def toS : CKWordAlg.{u} k ≃ SeminormedCKWordAlg.{u} A := Equiv.refl _
+
 private def ofS : SeminormedCKWordAlg.{u} A ≃ CKWordAlg.{u} k := Equiv.refl _
+
 private noncomputable instance : Ring (SeminormedCKWordAlg.{u} A) :=
   inferInstanceAs (Ring (CKWordAlg.{u} k))
+
 private noncomputable instance : Algebra ℂ (SeminormedCKWordAlg.{u} A) :=
   inferInstanceAs (Algebra ℂ (CKWordAlg.{u} k))
+
 private noncomputable instance : StarRing (SeminormedCKWordAlg.{u} A) :=
   inferInstanceAs (StarRing (CKWordAlg.{u} k))
+
 private noncomputable instance : StarModule ℂ (SeminormedCKWordAlg.{u} A) :=
   inferInstanceAs (StarModule ℂ (CKWordAlg.{u} k))
+
 private lemma toS_zero : toS (A := A) 0 = 0 := rfl
+
 private lemma toS_one : toS (A := A) 1 = 1 := rfl
+
 private lemma toS_add (x y : CKWordAlg.{u} k) : toS (A := A) (x + y) = toS x + toS y := rfl
+
 private lemma toS_mul (x y : CKWordAlg.{u} k) : toS (A := A) (x * y) = toS x * toS y := rfl
+
 private lemma toS_smul (c : ℂ) (x : CKWordAlg.{u} k) : toS (A := A) (c • x) = c • toS x := rfl
+
 private lemma toS_star (x : CKWordAlg.{u} k) : toS (A := A) (star x) = star (toS x) := rfl
+
 private lemma ofS_mul (x y : SeminormedCKWordAlg.{u} A) : ofS (x * y) = ofS x * ofS y := rfl
+
 private lemma ofS_star (x : SeminormedCKWordAlg.{u} A) : ofS (star x) = star (ofS x) := rfl
+
 private noncomputable def ofSLinearMap : SeminormedCKWordAlg.{u} A →ₗ[ℂ] CKWordAlg.{u} k where
   toFun := ofS
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 private noncomputable instance : SeminormedAddCommGroup (SeminormedCKWordAlg.{u} A) :=
   @AddGroupSeminorm.toSeminormedAddCommGroup (SeminormedCKWordAlg.{u} A) _
     (ckUnivSeminorm.{u} A).toAddGroupSeminorm
+
 private lemma norm_toS (x : CKWordAlg.{u} k) : ‖toS (A := A) x‖ = ckUnivSeminorm.{u} A x := rfl
+
 private lemma norm_def (x : SeminormedCKWordAlg.{u} A) :
     ‖x‖ = ckUnivSeminorm.{u} A (ofS x) := rfl
+
 private noncomputable instance : NormedSpace ℂ (SeminormedCKWordAlg.{u} A) where
   __ : Module ℂ (SeminormedCKWordAlg.{u} A) := inferInstance
   norm_smul_le c x := (map_smul_eq_mul (ckUnivSeminorm.{u} A) c (ofS x)).le
+
 private noncomputable instance : SeminormedRing (SeminormedCKWordAlg.{u} A) where
   __ : SeminormedAddCommGroup (SeminormedCKWordAlg.{u} A) := inferInstance
   __ : Ring (SeminormedCKWordAlg.{u} A) := inferInstance
   norm_mul_le x y := ckUnivSeminorm_mul_le A (ofS x) (ofS y)
+
 private noncomputable instance : NormedStarGroup (SeminormedCKWordAlg.{u} A) where
   norm_star_le x := (ckUnivSeminorm_star A (ofS x)).le
+
 private lemma norm_star_mul_self (x : SeminormedCKWordAlg.{u} A) : ‖star x * x‖ = ‖x‖ * ‖x‖ := by
   simpa only [norm_def, ofS_mul, ofS_star] using ckUnivSeminorm_star_mul_self A (ofS x)
 end SeminormedCKWordAlg
 private noncomputable instance {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     NormedAlgebra ℂ (Completion (SeminormedCKWordAlg.{u} A)) where
   norm_smul_le := norm_smul_le
+
 private noncomputable instance {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     CStarAlgebra (Completion (SeminormedCKWordAlg.{u} A)) where
   toCStarRing := Completion.cstarRing fun x ↦ (SeminormedCKWordAlg.norm_star_mul_self x).ge
+
 private abbrev UnivCK {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) : Type u :=
   Completion (SeminormedCKWordAlg.{u} A)
 namespace UnivCK
@@ -444,17 +529,21 @@ private noncomputable def ofWord (A : Matrix (Fin k) (Fin k) ℕ) :
       Completion.coe_smul, Completion.coe_one (SeminormedCKWordAlg.{u} A),
       ← Algebra.algebraMap_eq_smul_one]
   map_star' x := by rw [SeminormedCKWordAlg.toS_star]; exact Completion.coe_star _
+
 private lemma norm_ofWord (x : CKWordAlg.{u} k) :
     ‖ofWord.{u} A x‖ = ckUnivSeminorm.{u} A x :=
   (Completion.norm_coe (SeminormedCKWordAlg.toS (A := A) x)).trans
     (SeminormedCKWordAlg.norm_toS x)
+
 private lemma denseRange_ofWord : DenseRange (ofWord.{u} A) :=
   Completion.denseRange_coe.comp (SeminormedCKWordAlg.toS (A := A)).surjective.denseRange
     (Completion.continuous_coe _)
+
 @[elab_as_elim]
 private lemma induction_on {p : UnivCK.{u} A → Prop} (x : UnivCK.{u} A)
     (hp : IsClosed {y | p y}) (ih : ∀ w : CKWordAlg.{u} k, p (ofWord.{u} A w)) : p x :=
   Completion.induction_on (p := p) x hp fun w ↦ ih (SeminormedCKWordAlg.ofS w)
+
 private noncomputable def liftCLM {D : Type u} [CStarAlgebra D] {S : Fin k → D}
     (hS : IsCuntzKriegerFamily A S) : SeminormedCKWordAlg.{u} A →L[ℂ] D :=
   (((CKWordAlg.evalStarAlgHom S : CKWordAlg.{u} k →ₗ[ℂ] D).comp
@@ -462,11 +551,13 @@ private noncomputable def liftCLM {D : Type u} [CStarAlgebra D] {S : Fin k → D
     fun w ↦ by
       rw [one_mul, SeminormedCKWordAlg.norm_def]
       exact norm_evalStarAlgHom_le_ckUnivSeminorm hS (SeminormedCKWordAlg.ofS w))
+
 private lemma fromCompletion_liftCLM_ofWord {D : Type u} [CStarAlgebra D] {S : Fin k → D}
     (hS : IsCuntzKriegerFamily A S) (w : CKWordAlg.{u} k) :
     (liftCLM hS).fromCompletion (ofWord.{u} A w) = CKWordAlg.evalStarAlgHom S w :=
   (ContinuousLinearMap.fromCompletion_apply_coe (liftCLM hS)
     (SeminormedCKWordAlg.toS (A := A) w)).trans rfl
+
 private noncomputable def lift {D : Type u} [CStarAlgebra D] {S : Fin k → D}
     (hS : IsCuntzKriegerFamily A S) : UnivCK.{u} A →⋆ₐ[ℂ] D where
   toFun := (liftCLM hS).fromCompletion
@@ -491,6 +582,7 @@ private noncomputable def lift {D : Type u} [CStarAlgebra D] {S : Fin k → D}
     refine induction_on x (isClosed_eq (φ.continuous.comp continuous_star)
       (continuous_star.comp φ.continuous)) fun w ↦ ?_
     simp only [← map_star, fromCompletion_liftCLM_ofWord]
+
 private lemma lift_ofWord {D : Type u} [CStarAlgebra D] {S : Fin k → D}
     (hS : IsCuntzKriegerFamily A S) (w : CKWordAlg.{u} k) :
     lift hS (ofWord.{u} A w) = CKWordAlg.evalStarAlgHom S w :=
@@ -513,29 +605,36 @@ namespace CuntzKriegerAlgebra
 noncomputable instance instCStarAlgebra {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     CStarAlgebra (CuntzKriegerAlgebra.{u} A) :=
   inferInstanceAs (CStarAlgebra (UnivCK.{u} A))
+
 /-- Spectral partial order on `CuntzKriegerAlgebra.{u} A`. -/
 noncomputable instance instPartialOrder {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     PartialOrder (CuntzKriegerAlgebra.{u} A) :=
   CStarAlgebra.spectralOrder (CuntzKriegerAlgebra.{u} A)
+
 /-- Spectral star-ordered ring structure on `CuntzKriegerAlgebra.{u} A`. -/
 noncomputable instance instStarOrderedRing {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     StarOrderedRing (CuntzKriegerAlgebra.{u} A) :=
   CStarAlgebra.spectralOrderedRing (CuntzKriegerAlgebra.{u} A)
+
 private noncomputable def ofWord {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     CKWordAlg.{u} k →⋆ₐ[ℂ] CuntzKriegerAlgebra.{u} A :=
   UnivCK.ofWord.{u} A
+
 private lemma denseRange_ofWord {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     DenseRange (ofWord.{u} A) :=
   UnivCK.denseRange_ofWord (A := A)
+
 @[elab_as_elim]
 private lemma induction_on {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {p : CuntzKriegerAlgebra.{u} A → Prop} (x : CuntzKriegerAlgebra.{u} A)
     (hp : IsClosed {y | p y}) (ih : ∀ w : CKWordAlg.{u} k, p (ofWord.{u} A w)) : p x :=
   UnivCK.induction_on (A := A) (p := p) x hp ih
+
 /-- The `i`-th canonical generator $s_i \in \mathcal{O}_A$ of `CuntzKriegerAlgebra.{u} A`. -/
 noncomputable def gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (i : Fin k) :
     CuntzKriegerAlgebra.{u} A :=
   ofWord.{u} A (CKWordAlg.genWord i)
+
 /-- **Universal property of $\mathcal{O}_A$.** Any Cuntz–Krieger `A`-family `S : Fin k → D` in a
 unital `C*`-algebra `D : Type u` lifts to a unital `⋆`-algebra homomorphism
 `CuntzKriegerAlgebra.{u} A →⋆ₐ[ℂ] D` sending `gen A i` to `S i`. -/
@@ -543,16 +642,19 @@ noncomputable def lift {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S) :
     CuntzKriegerAlgebra.{u} A →⋆ₐ[ℂ] D :=
   UnivCK.lift hS
+
 private lemma lift_ofWord {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S)
     (w : CKWordAlg.{u} k) :
     lift hS (ofWord.{u} A w) = CKWordAlg.evalStarAlgHom S w :=
   UnivCK.lift_ofWord hS w
+
 @[simp, grind =]
 theorem lift_gen {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S) (i : Fin k) :
     lift hS (gen.{u} A i) = S i :=
   (lift_ofWord hS (CKWordAlg.genWord i)).trans (CKWordAlg.evalStarAlgHom_genWord S i)
+
 /-- Supremum characterization of the `C*`-norm on `CuntzKriegerAlgebra.{u} A` over all
 Cuntz–Krieger `A`-families in `Type u`. -/
 theorem norm_le_iff {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
@@ -578,6 +680,7 @@ theorem norm_le_iff {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
             ((NonUnitalStarAlgHom.norm_apply_le (lift hS).toNonUnitalStarAlgHom _).trans hw'.le)
   calc ‖x‖ ≤ ‖ofWord.{u} A w‖ + ‖x - ofWord.{u} A w‖ := norm_le_insert' x (ofWord.{u} A w)
     _ < c + ε := by linarith
+
 /-- Two elements of `CuntzKriegerAlgebra.{u} A` are equal if their images under `lift hS` agree for
 every Cuntz–Krieger `A`-family `S` in `Type u`. -/
 theorem eq_of_lift_eq {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
@@ -587,6 +690,7 @@ theorem eq_of_lift_eq {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
   rw [← sub_eq_zero, ← norm_eq_zero]
   refine le_antisymm (norm_le_iff.2 fun D _ S hS ↦ ?_) (norm_nonneg _)
   rw [map_sub, h D S hS, sub_self, norm_zero]
+
 /-- The canonical generators `gen A : Fin k → CuntzKriegerAlgebra.{u} A` form a Cuntz–Krieger
 `A`-family. -/
 theorem isCuntzKriegerFamily_gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
@@ -598,6 +702,7 @@ theorem isCuntzKriegerFamily_gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     simp only [map_sum, map_mul, map_star, map_one, lift_gen]; exact hS.sum_mul_star
   · refine eq_of_lift_eq fun D _ S hS ↦ ?_
     simp only [map_mul, map_star, map_sum, map_nsmul, lift_gen]; exact hS.star_mul_self j
+
 /-- Uniqueness of unital `⋆`-homomorphisms out of `CuntzKriegerAlgebra.{u} A` agreeing on the
 canonical generators `gen A i`. -/
 theorem hom_ext {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ} {D : Type*} [CStarAlgebra D]
@@ -607,6 +712,7 @@ theorem hom_ext {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ} {D : Type*} [CStarAlg
   exact StarAlgHom.ext fun x ↦
     induction_on x (isClosed_eq (map_continuous φ) (map_continuous ψ)) fun w ↦
       DFunLike.congr_fun hcomp w
+
 private lemma ofWord_mem_adjoin_gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (w : CKWordAlg.{u} k) :
     ofWord.{u} A w ∈ StarAlgebra.adjoin ℂ (Set.range (gen.{u} A)) := by
   let S := StarAlgebra.adjoin ℂ (Set.range (gen.{u} A))
@@ -617,6 +723,7 @@ private lemma ofWord_mem_adjoin_gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (
     (fun _ _ h₁ h₂ ↦ by rw [map_add]; exact S.add_mem h₁ h₂)
     (fun _ _ h₁ h₂ ↦ by rw [map_mul]; exact S.mul_mem h₁ h₂)
     (fun c _ hc ↦ by rw [map_smul]; exact S.smul_mem hc c)
+
 /-- `CuntzKriegerAlgebra.{u} A` is topologically generated as a unital `⋆`-algebra by `gen A`. -/
 theorem adjoin_gen_topologicalClosure {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) :
     (StarAlgebra.adjoin ℂ (Set.range (gen.{u} A))).topologicalClosure = ⊤ := by
@@ -625,6 +732,7 @@ theorem adjoin_gen_topologicalClosure {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     (StarAlgebra.adjoin ℂ (Set.range (gen.{u} A))).isClosed_topologicalClosure fun w ↦
       (StarAlgebra.adjoin ℂ (Set.range (gen.{u} A))).le_topologicalClosure
         (ofWord_mem_adjoin_gen A w)
+
 /-- Every element in the image of `CuntzKriegerAlgebra.lift hS` belongs to the norm-closed unital
 `⋆`-subalgebra generated by `Set.range S`. -/
 theorem lift_mem_adjoin_topologicalClosure {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
@@ -647,6 +755,7 @@ theorem lift_mem_adjoin_topologicalClosure {k : ℕ} {A : Matrix (Fin k) (Fin k)
     (fun _ _ h₁ h₂ ↦ by rw [map_add, map_add]; exact B₀.add_mem h₁ h₂)
     (fun _ _ h₁ h₂ ↦ by rw [map_mul, map_mul]; exact B₀.mul_mem h₁ h₂)
     (fun c _ hc ↦ by rw [map_smul, map_smul]; exact B₀.smul_mem hc c)
+
 /-- The canonical unital `⋆`-homomorphism from `CuntzKriegerAlgebra.{u} A` onto the generated
 unital $C^*$-subalgebra `(StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure` of `D`. -/
 noncomputable def liftToAdjoin {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
@@ -654,6 +763,7 @@ noncomputable def liftToAdjoin {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     CuntzKriegerAlgebra.{u} A →⋆ₐ[ℂ] (StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure :=
   (lift hS).codRestrict (StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure
     (lift_mem_adjoin_topologicalClosure hS)
+
 /-- Definitional unfolding of `CuntzKriegerAlgebra.liftToAdjoin`. -/
 theorem liftToAdjoin_def {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S) :
@@ -661,12 +771,14 @@ theorem liftToAdjoin_def {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
       (lift hS).codRestrict (StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure
         (lift_mem_adjoin_topologicalClosure hS) := by
   unfold liftToAdjoin; rfl
+
 @[simp, grind =]
 theorem coe_liftToAdjoin_apply {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S)
     (x : CuntzKriegerAlgebra.{u} A) :
     (liftToAdjoin hS x : D) = lift hS x := by
   unfold liftToAdjoin; rfl
+
 @[simp, grind =]
 theorem liftToAdjoin_gen {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
     {D : Type u} [CStarAlgebra D] {S : Fin k → D} (hS : IsCuntzKriegerFamily A S) (i : Fin k) :
@@ -674,6 +786,7 @@ theorem liftToAdjoin_gen {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
       ⟨S i, (StarAlgebra.adjoin ℂ (Set.range S)).le_topologicalClosure
         (StarAlgebra.subset_adjoin ℂ _ ⟨i, rfl⟩)⟩ :=
   Subtype.ext (lift_gen hS i)
+
 /-- For every unital `C*`-algebra `D : Type u` and Cuntz–Krieger `A`-family `S : Fin k → D`, the
 corestricted `⋆`-homomorphism `liftToAdjoin hS` onto
 `(StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure` is **surjective**. -/
@@ -696,7 +809,9 @@ theorem surjective_liftToAdjoin {k : ℕ} {A : Matrix (Fin k) (Fin k) ℕ}
   obtain ⟨d, hd, hdist⟩ := Metric.mem_closure_iff.mp y.2 ε hε
   obtain ⟨x, rfl⟩ := hadj_sub hd
   exact ⟨x, by simpa only [Subtype.dist_eq, coe_liftToAdjoin_apply] using hdist⟩
+
 /-! ### Circle Gauge Action on $\mathcal{O}_A$ -/
+
 /-- The **circle gauge automorphism** $\gamma_z \in \mathrm{Aut}(\mathcal{O}_A)$ (`z : Circle`)
 scaling each generator `gen A i` by `(z : ℂ)`. -/
 noncomputable def gaugeAut {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z : Circle) :
@@ -725,14 +840,17 @@ noncomputable def gaugeAut {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z : Circl
     map_add' := map_add _
     map_smul' := map_smul _
     map_star' := map_star _ }
+
 @[simp, grind =]
 theorem gaugeAut_gen {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z : Circle) (i : Fin k) :
     gaugeAut.{u} A z (gen.{u} A i) = (z : ℂ) • gen.{u} A i :=
   lift_gen ((isCuntzKriegerFamily_gen.{u} A).smul_circle z) i
+
 @[simp, grind =]
 theorem gaugeAut_symm {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z : Circle) :
     (gaugeAut.{u} A z).symm = gaugeAut.{u} A z⁻¹ :=
   StarAlgEquiv.ext fun _ ↦ rfl
+
 @[simp, grind =]
 theorem gaugeAut_one_circle {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     (x : CuntzKriegerAlgebra.{u} A) :
@@ -742,6 +860,7 @@ theorem gaugeAut_one_circle {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
       change gaugeAut.{u} A 1 (gen.{u} A i) = gen.{u} A i
       rw [gaugeAut_gen, Circle.coe_one, one_smul]
   exact DFunLike.congr_fun heq x
+
 /-- Group law $\gamma_{z_1 z_2}(x) = \gamma_{z_1}(\gamma_{z_2}(x))$ for the circle gauge action on
 `CuntzKriegerAlgebra.{u} A`. -/
 theorem gaugeAut_mul_circle {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z₁ z₂ : Circle)
@@ -755,6 +874,7 @@ theorem gaugeAut_mul_circle {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ) (z₁ z�
       rw [gaugeAut_gen, gaugeAut_gen, map_smul, gaugeAut_gen, Circle.coe_mul, smul_smul,
         mul_comm (z₁ : ℂ) (z₂ : ℂ)]
   exact DFunLike.congr_fun heq x
+
 private lemma continuous_gaugeAut_ofWord {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
     (w : CKWordAlg.{u} k) :
     Continuous (fun z : Circle ↦ gaugeAut.{u} A z (ofWord.{u} A w)) := by
@@ -792,6 +912,7 @@ private lemma continuous_gaugeAut_ofWord {k : ℕ} (A : Matrix (Fin k) (Fin k) �
           fun z ↦ c • gaugeAut.{u} A z (ofWord.{u} A u) :=
         funext fun _ ↦ by rw [map_smul, map_smul]
       rw [h]; exact (continuous_const : Continuous fun _ : Circle ↦ c).smul ih)
+
 /-- **Point-norm continuity of the circle gauge action.** For every `x : CuntzKriegerAlgebra.{u} A`,
 the orbit map `z ↦ gaugeAut A z x` is norm-continuous on `Circle`. -/
 theorem continuous_gaugeAut_orbit {k : ℕ} (A : Matrix (Fin k) (Fin k) ℕ)
@@ -830,19 +951,24 @@ namespace CuntzAlgebra
 /-- Unital `C*`-algebra structure on `CuntzAlgebra.{u} n`. -/
 noncomputable instance instCStarAlgebra (n : ℕ) : CStarAlgebra (CuntzAlgebra.{u} n) :=
   inferInstanceAs (CStarAlgebra (CuntzKriegerAlgebra.{u} (allOnesMatrix n)))
+
 /-- Spectral partial order on `CuntzAlgebra.{u} n`. -/
 noncomputable instance instPartialOrder (n : ℕ) : PartialOrder (CuntzAlgebra.{u} n) :=
   inferInstanceAs (PartialOrder (CuntzKriegerAlgebra.{u} (allOnesMatrix n)))
+
 /-- Spectral star-ordered ring structure on `CuntzAlgebra.{u} n`. -/
 noncomputable instance instStarOrderedRing (n : ℕ) : StarOrderedRing (CuntzAlgebra.{u} n) :=
   inferInstanceAs (StarOrderedRing (CuntzKriegerAlgebra.{u} (allOnesMatrix n)))
+
 /-- The `i`-th canonical generator $s_i \in \mathcal{O}_n$ of `CuntzAlgebra.{u} n`. -/
 noncomputable def gen (n : ℕ) (i : Fin n) : CuntzAlgebra.{u} n :=
   CuntzKriegerAlgebra.gen.{u} (allOnesMatrix n) i
+
 /-- Definitional unfolding of `CuntzAlgebra.gen`. -/
 theorem gen_def (n : ℕ) (i : Fin n) :
     gen.{u} n i = CuntzKriegerAlgebra.gen.{u} (allOnesMatrix n) i := by
   unfold gen; rfl
+
 /-- For `1 ≤ n`, the canonical generators `gen n : Fin n → CuntzAlgebra.{u} n` form a Cuntz family.
 -/
 theorem isCuntzFamily_gen {n : ℕ} (hn : 1 ≤ n) :
@@ -850,52 +976,61 @@ theorem isCuntzFamily_gen {n : ℕ} (hn : 1 ≤ n) :
   unfold gen
   exact (isCuntzKriegerFamily_allOnesMatrix_iff hn).mp
     (CuntzKriegerAlgebra.isCuntzKriegerFamily_gen.{u} (allOnesMatrix n))
+
 /-- `CuntzAlgebra.{u} n` is topologically generated as a unital `⋆`-algebra by `gen n`. -/
 theorem adjoin_gen_topologicalClosure (n : ℕ) :
     (StarAlgebra.adjoin ℂ (Set.range (gen.{u} n))).topologicalClosure = ⊤ := by
   unfold gen
   exact CuntzKriegerAlgebra.adjoin_gen_topologicalClosure.{u} (allOnesMatrix n)
+
 /-- **Universal property of $\mathcal{O}_n$.** Any Cuntz family `S : Fin n → D` in a unital
 `C*`-algebra `D : Type u` lifts to a unital `⋆`-algebra homomorphism
 `CuntzAlgebra.{u} n →⋆ₐ[ℂ] D` sending `gen n i` to `S i`. -/
 noncomputable def lift {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) : CuntzAlgebra.{u} n →⋆ₐ[ℂ] D :=
   CuntzKriegerAlgebra.lift (isCuntzKriegerFamily_of_isCuntzFamily hS)
+
 /-- Definitional unfolding of `CuntzAlgebra.lift`. -/
 theorem lift_def {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) :
     lift hS = CuntzKriegerAlgebra.lift (isCuntzKriegerFamily_of_isCuntzFamily hS) := by
   unfold lift; rfl
+
 @[simp, grind =]
 theorem lift_gen {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) (i : Fin n) :
     lift hS (gen.{u} n i) = S i := by
   unfold lift gen
   exact CuntzKriegerAlgebra.lift_gen (isCuntzKriegerFamily_of_isCuntzFamily hS) i
+
 /-- Uniqueness of unital `⋆`-homomorphisms out of `CuntzAlgebra.{u} n` agreeing on `gen n i`. -/
 theorem hom_ext {n : ℕ} {D : Type*} [CStarAlgebra D]
     {φ ψ : CuntzAlgebra.{u} n →⋆ₐ[ℂ] D}
     (h : ∀ i : Fin n, φ (gen.{u} n i) = ψ (gen.{u} n i)) : φ = ψ := by
   unfold gen at h
   exact CuntzKriegerAlgebra.hom_ext h
+
 /-- The canonical unital `⋆`-homomorphism from `CuntzAlgebra.{u} n` onto the generated unital
 $C^*$-subalgebra `(StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure` of `D`. -/
 noncomputable def liftToAdjoin {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) :
     CuntzAlgebra.{u} n →⋆ₐ[ℂ] (StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure :=
   CuntzKriegerAlgebra.liftToAdjoin (isCuntzKriegerFamily_of_isCuntzFamily hS)
+
 /-- Definitional unfolding of `CuntzAlgebra.liftToAdjoin`. -/
 theorem liftToAdjoin_def {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) :
     liftToAdjoin hS =
       CuntzKriegerAlgebra.liftToAdjoin (isCuntzKriegerFamily_of_isCuntzFamily hS) := by
   unfold liftToAdjoin; rfl
+
 @[simp, grind =]
 theorem coe_liftToAdjoin_apply {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) (x : CuntzAlgebra.{u} n) :
     (liftToAdjoin hS x : D) = lift hS x := by
   unfold liftToAdjoin lift
   exact CuntzKriegerAlgebra.coe_liftToAdjoin_apply (isCuntzKriegerFamily_of_isCuntzFamily hS) x
+
 @[simp, grind =]
 theorem liftToAdjoin_gen {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → D}
     (hS : StarAlgHom.IsCuntzFamily S) (i : Fin n) :
@@ -904,6 +1039,7 @@ theorem liftToAdjoin_gen {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin n → 
         (StarAlgebra.subset_adjoin ℂ _ ⟨i, rfl⟩)⟩ := by
   unfold liftToAdjoin gen
   exact CuntzKriegerAlgebra.liftToAdjoin_gen (isCuntzKriegerFamily_of_isCuntzFamily hS) i
+
 /-- For every Cuntz family `S : Fin n → D` in a unital `C*`-algebra `D : Type u`, the corestricted
 `⋆`-homomorphism `CuntzAlgebra.liftToAdjoin hS` onto
 `(StarAlgebra.adjoin ℂ (Set.range S)).topologicalClosure` is **surjective**. -/
@@ -912,41 +1048,49 @@ theorem surjective_liftToAdjoin {n : ℕ} {D : Type u} [CStarAlgebra D] {S : Fin
     Function.Surjective (liftToAdjoin hS) := by
   unfold liftToAdjoin
   exact CuntzKriegerAlgebra.surjective_liftToAdjoin (isCuntzKriegerFamily_of_isCuntzFamily hS)
+
 /-- The **circle gauge automorphism** $\gamma_z \in \mathrm{Aut}(\mathcal{O}_n)$ (`z : Circle`)
 scaling each generator `gen n i` by `(z : ℂ)`. -/
 noncomputable def gaugeAut (n : ℕ) (z : Circle) :
     CuntzAlgebra.{u} n ≃⋆ₐ[ℂ] CuntzAlgebra.{u} n :=
   CuntzKriegerAlgebra.gaugeAut.{u} (allOnesMatrix n) z
+
 /-- Definitional unfolding of `CuntzAlgebra.gaugeAut`. -/
 theorem gaugeAut_def (n : ℕ) (z : Circle) :
     gaugeAut.{u} n z = CuntzKriegerAlgebra.gaugeAut.{u} (allOnesMatrix n) z := by
   unfold gaugeAut; rfl
+
 @[simp, grind =]
 theorem gaugeAut_gen (n : ℕ) (z : Circle) (i : Fin n) :
     gaugeAut.{u} n z (gen.{u} n i) = (z : ℂ) • gen.{u} n i := by
   unfold gaugeAut gen
   exact CuntzKriegerAlgebra.gaugeAut_gen (allOnesMatrix n) z i
+
 @[simp, grind =]
 theorem gaugeAut_symm (n : ℕ) (z : Circle) :
     (gaugeAut.{u} n z).symm = gaugeAut.{u} n z⁻¹ := by
   unfold gaugeAut
   exact CuntzKriegerAlgebra.gaugeAut_symm (allOnesMatrix n) z
+
 @[simp, grind =]
 theorem gaugeAut_one_circle (n : ℕ) (x : CuntzAlgebra.{u} n) :
     gaugeAut.{u} n 1 x = x := by
   unfold gaugeAut
   exact CuntzKriegerAlgebra.gaugeAut_one_circle (allOnesMatrix n) x
+
 /-- Group law $\gamma_{z_1 z_2}(x) = \gamma_{z_1}(\gamma_{z_2}(x))$ for the circle gauge action on
 `CuntzAlgebra.{u} n`. -/
 theorem gaugeAut_mul_circle (n : ℕ) (z₁ z₂ : Circle) (x : CuntzAlgebra.{u} n) :
     gaugeAut.{u} n (z₁ * z₂) x = gaugeAut.{u} n z₁ (gaugeAut.{u} n z₂ x) := by
   unfold gaugeAut
   exact CuntzKriegerAlgebra.gaugeAut_mul_circle (allOnesMatrix n) z₁ z₂ x
+
 /-- Point-norm continuity of `z ↦ gaugeAut n z x` on `Circle`. -/
 theorem continuous_gaugeAut_orbit (n : ℕ) (x : CuntzAlgebra.{u} n) :
     Continuous (fun z : Circle ↦ gaugeAut.{u} n z x) := by
   unfold gaugeAut
   exact CuntzKriegerAlgebra.continuous_gaugeAut_orbit (allOnesMatrix n) x
+
 /-- **Nontriviality of $\mathcal{O}_n$ (`1 ≤ n`).** Every `CuntzAlgebra.{u} n` with `1 ≤ n` is
 nontrivial, witnessed by lifting the `n`-adic shift Cuntz family on `ℓ²(ℕ, ℂ)`. -/
 theorem nontrivial {n : ℕ} (hn : 1 ≤ n) : Nontrivial (CuntzAlgebra.{u} n) := by
@@ -967,6 +1111,7 @@ theorem nontrivial {n : ℕ} (hn : 1 ≤ n) : Nontrivial (CuntzAlgebra.{u} n) :=
     (DFunLike.congr_fun hmap (lp.single 2 0 (1 : ℂ)))
   simp only [one_apply_eq_self, zero_apply, lp.coeFn_zero, Pi.zero_apply] at happ
   exact one_ne_zero happ
+
 /-- Sharpness at `n = 0`: `CuntzAlgebra.{u} 0` is a subsingleton (`1 = 0`). -/
 theorem subsingleton_zero : Subsingleton (CuntzAlgebra.{u} 0) := by
   have h1 : (1 : CuntzAlgebra.{u} 0) = 0 := by

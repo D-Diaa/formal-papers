@@ -102,8 +102,10 @@ def closedNeighborhoodHypergraph (G : SimpleGraph V) : Hypergraph V :=
 
 @[simp] theorem closedNeighborhoodHypergraph_vertexSet (G : SimpleGraph V) :
     V(G.closedNeighborhoodHypergraph) = Set.univ := rfl
+
 theorem closedNeighborhoodHypergraph_edgeSet (G : SimpleGraph V) :
     E(G.closedNeighborhoodHypergraph) = Set.range G.closedNeighborSet := rfl
+
 @[simp, grind =] lemma mem_closedNeighborhoodHypergraph_edgeSet_iff (G : SimpleGraph V)
     {e : Set V} : e ∈ E(G.closedNeighborhoodHypergraph) ↔ ∃ v : V, G.closedNeighborSet v = e :=
   Iff.rfl
@@ -112,6 +114,7 @@ theorem closedNeighborhoodHypergraph_edgeSet (G : SimpleGraph V) :
 theorem hasNonemptyEdges_closedNeighborhoodHypergraph (G : SimpleGraph V) :
     G.closedNeighborhoodHypergraph.HasNonemptyEdges :=
   fun _ ⟨v, hv⟩ ↦ hv ▸ ⟨v, G.self_mem_closedNeighborSet v⟩
+
 /-- `G.closedNeighborhoodHypergraph` is edge-covering. -/
 theorem isEdgeCovering_closedNeighborhoodHypergraph (G : SimpleGraph V) :
     G.closedNeighborhoodHypergraph.IsEdgeCovering :=
@@ -145,8 +148,10 @@ def openNeighborhoodHypergraph (G : SimpleGraph V) : Hypergraph V :=
 
 @[simp] theorem openNeighborhoodHypergraph_vertexSet (G : SimpleGraph V) :
     V(G.openNeighborhoodHypergraph) = Set.univ := rfl
+
 theorem openNeighborhoodHypergraph_edgeSet (G : SimpleGraph V) :
     E(G.openNeighborhoodHypergraph) = Set.range G.neighborSet := rfl
+
 @[simp, grind =] lemma mem_openNeighborhoodHypergraph_edgeSet_iff (G : SimpleGraph V)
     {e : Set V} : e ∈ E(G.openNeighborhoodHypergraph) ↔ ∃ v : V, G.neighborSet v = e := Iff.rfl
 
@@ -183,12 +188,16 @@ lemma coBipartiteDouble_def (G : SimpleGraph V) :
     G.coBipartiteDouble.Adj = fun x y ↦ match x, y with
       | Sum.inl u, Sum.inl v => u ≠ v | Sum.inr u, Sum.inr v => u ≠ v
       | Sum.inl u, Sum.inr v => G.Adj u v | Sum.inr u, Sum.inl v => G.Adj u v := rfl
+
 @[simp, grind =] lemma coBipartiteDouble_adj_inl_inl {G : SimpleGraph V} {u v : V} :
     G.coBipartiteDouble.Adj (Sum.inl u) (Sum.inl v) ↔ u ≠ v := Iff.rfl
+
 @[simp, grind =] lemma coBipartiteDouble_adj_inr_inr {G : SimpleGraph V} {u v : V} :
     G.coBipartiteDouble.Adj (Sum.inr u) (Sum.inr v) ↔ u ≠ v := Iff.rfl
+
 @[simp, grind =] lemma coBipartiteDouble_adj_inl_inr {G : SimpleGraph V} {u v : V} :
     G.coBipartiteDouble.Adj (Sum.inl u) (Sum.inr v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] lemma coBipartiteDouble_adj_inr_inl {G : SimpleGraph V} {u v : V} :
     G.coBipartiteDouble.Adj (Sum.inr u) (Sum.inl v) ↔ G.Adj u v := Iff.rfl
 
@@ -200,9 +209,11 @@ private def coBipartiteDoubleSwapIso (G : SimpleGraph V) :
 private lemma mem_closedNeighborSet_coBipartiteDouble_inl_inl {G : SimpleGraph V} (u v : V) :
     Sum.inl v ∈ G.coBipartiteDouble.closedNeighborSet (Sum.inl u) :=
   (em (v = u)).elim (fun h ↦ Or.inl (congrArg Sum.inl h)) (fun h ↦ Or.inr (Ne.symm h))
+
 private lemma mem_closedNeighborSet_coBipartiteDouble_inr_inr {G : SimpleGraph V} (u v : V) :
     Sum.inr v ∈ G.coBipartiteDouble.closedNeighborSet (Sum.inr u) :=
   (em (v = u)).elim (fun h ↦ Or.inl (congrArg Sum.inr h)) (fun h ↦ Or.inr (Ne.symm h))
+
 private lemma mem_closedNeighborSet_coBipartiteDouble_inl_inr {G : SimpleGraph V} (u v : V) :
     Sum.inr v ∈ G.coBipartiteDouble.closedNeighborSet (Sum.inl u) ↔ G.Adj u v := by simp
 
@@ -356,9 +367,11 @@ theorem totalGrundyDominationNumber_tensorProd_le_coBipartiteDouble_strongProd
 /-- Positive witness on `pathGraph 2` for `coBipartiteDouble`. -/
 theorem coBipartiteDouble_adj_pathGraph_two :
     (pathGraph 2).coBipartiteDouble.Adj (Sum.inl 0) (Sum.inr 1) := by simp [pathGraph_adj]
+
 /-- Negative witness on `⊥ : SimpleGraph (Fin 2)` for `coBipartiteDouble`. -/
 theorem not_coBipartiteDouble_adj_bot_fin_two :
     ¬ (⊥ : SimpleGraph (Fin 2)).coBipartiteDouble.Adj (Sum.inl 0) (Sum.inr 1) := by simp
+
 /-- Exact evaluation on `⊤ : SimpleGraph (Fin 2)`: $\gamma_{\mathrm{gr}}(\mathrm{coBip}(K_2))=2$. -/
 theorem coBipartiteDouble_grundyDominationNumber_top_fin_two :
     (⊤ : SimpleGraph (Fin 2)).coBipartiteDouble.grundyDominationNumber = 2 := by
@@ -384,18 +397,22 @@ def dual (H : Hypergraph V) : Hypergraph E(H) :=
     fun _ _ ↦ Set.subset_univ _⟩
 
 @[simp] theorem dual_vertexSet (H : Hypergraph V) : V(H.dual) = Set.univ := rfl
+
 theorem dual_edgeSet (H : Hypergraph V) :
     E(H.dual) = Set.range fun v : V(H) ↦ {e : E(H) | (v : V) ∈ (e : Set V)} := rfl
+
 @[simp, grind =] lemma mem_dual_edgeSet_iff (H : Hypergraph V) {s : Set E(H)} :
     s ∈ E(H.dual) ↔ ∃ v : V(H), {e : E(H) | (v : V) ∈ (e : Set V)} = s := Iff.rfl
 
 /-- If `V(H)` is finite, then `V(H.dual)` is finite. -/
 theorem dual_finite_vertexSet {H : Hypergraph V} (hV : V(H).Finite) : V(H.dual).Finite :=
   Set.finite_univ_iff.mpr (H.finite_edgeSet_of_finite_vertexSet hV).to_subtype
+
 /-- The dual of an edge-covering hypergraph has nonempty hyperedges. -/
 theorem hasNonemptyEdges_dual {H : Hypergraph V} (hcov : H.IsEdgeCovering) :
     H.dual.HasNonemptyEdges := fun _ ⟨v, hv⟩ ↦
   let ⟨e, he, hve⟩ := (isEdgeCovering_iff_forall_mem H).mp hcov v.1 v.2; hv ▸ ⟨⟨e, he⟩, hve⟩
+
 /-- The dual of a hypergraph with nonempty hyperedges is edge-covering. -/
 theorem isEdgeCovering_dual {H : Hypergraph V} (hne : H.HasNonemptyEdges) :
     H.dual.IsEdgeCovering :=
@@ -795,10 +812,12 @@ theorem product_grundy_multiplicativity_tfae :
 theorem strongProd_grundy_iff_directProd_totalGrundy :
     SimpleGraph.GrundyStrongProductConjecture ↔ SimpleGraph.TotalGrundyDirectProductConjecture :=
   product_grundy_multiplicativity_tfae.out 1 2
+
 /-- Equivalence between `GrundyStrongProductConjecture` and `Hypergraph.GrundyProductConjecture`. -/
 theorem strongProd_grundy_iff_hypergraphProd :
     SimpleGraph.GrundyStrongProductConjecture ↔ Hypergraph.GrundyProductConjecture :=
   product_grundy_multiplicativity_tfae.out 1 4
+
 /-- Equivalence between `TotalGrundyDirectProductConjecture` and `GrundyProductConjecture`. -/
 theorem directProd_totalGrundy_iff_hypergraphProd :
     SimpleGraph.TotalGrundyDirectProductConjecture ↔ Hypergraph.GrundyProductConjecture :=

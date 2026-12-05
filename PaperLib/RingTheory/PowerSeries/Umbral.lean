@@ -117,15 +117,24 @@ theorem divX_mul_X_eq_self {f : R⟦X⟧} (hf : constantCoeff f = 0) : divX f * 
   by simpa [hf] using divX_mul_X_add_C f
 
 @[simp] theorem divX_X_mul (f : R⟦X⟧) : divX (X * f) = f := by ext n; simp [coeff_succ_X_mul]
+
 @[simp] theorem divX_mul_X (f : R⟦X⟧) : divX (f * X) = f := by ext n; simp [coeff_succ_mul_X]
+
 @[simp] theorem divX_C (r : R) : divX (C r) = 0 := by ext n; simp
+
 @[simp] theorem divX_zero : divX (0 : R⟦X⟧) = 0 := by ext n; simp
+
 @[simp] theorem divX_one : divX (1 : R⟦X⟧) = 0 := by rw [← map_one C, divX_C]
+
 @[simp] theorem divX_X : divX (X : R⟦X⟧) = 1 := by simpa using divX_X_mul (1 : R⟦X⟧)
+
 @[simp] theorem divX_add (f g : R⟦X⟧) : divX (f + g) = divX f + divX g := by ext n; simp
+
 @[simp] theorem divX_smul (r : R) (f : R⟦X⟧) : divX (r • f) = r • divX f := by ext n; simp
+
 @[simp] theorem divX_sub {S : Type*} [Ring S] (f g : S⟦X⟧) : divX (f - g) = divX f - divX g := by
   ext n; simp
+
 @[simp] theorem divX_neg {S : Type*} [Ring S] (f : S⟦X⟧) : divX (-f) = -divX f := by ext n; simp
 end DivX
 

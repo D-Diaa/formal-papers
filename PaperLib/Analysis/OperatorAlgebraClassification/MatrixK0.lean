@@ -100,6 +100,7 @@ theorem exists_isometry_decomp_of_isStarProjection_complex {m : Type*} [Fintype 
       fun k ↦ by simp [W]
   exact ⟨S.card, W, S.card_le_univ, hW_left, hW_right, by
     rw [← hW_right, Matrix.trace_mul_comm, hW_left, Matrix.trace_one, Fintype.card_fin]⟩
+
 /-- Spectral rank decomposition of $p \in \mathcal{P}(\mathrm{M}_n(\mathbb{C}))$:
 $\mathrm{Tr}(p) = r$ and $[n, p] = r \cdot u_{\mathcal{V}}(\mathbb{C})$ for some $r \le n$. -/
 theorem exists_nat_trace_and_ofProj_eq_nsmul_complex {n : ℕ}
@@ -112,6 +113,7 @@ theorem exists_nat_trace_and_ofProj_eq_nsmul_complex {n : ℕ}
       ProjectionMonoid.ofProj (1 : Matrix (Fin r) (Fin r) ℂ) (.one _) :=
     (ProjectionMonoid.ofProj_eq_ofProj_iff.mpr ⟨W, hW_left, hW_right⟩).symm
   exact ⟨r, by simpa using hr_le, htr, heqv.trans (ProjectionMonoid.ofProj_one r)⟩
+
 /-- Canonical additive monoid isomorphism $\mathcal{V}(\mathbb{C}) \simeq_+ \mathbb{N}$. -/
 noncomputable def projectionMonoidComplexEquivNat : ProjectionMonoid ℂ ≃+ ℕ :=
   let nsmulHom : ℕ →+ ProjectionMonoid ℂ :=
@@ -123,17 +125,21 @@ noncomputable def projectionMonoidComplexEquivNat : ProjectionMonoid ℂ ≃+ �
       obtain ⟨r, _, _, hr⟩ :=
         exists_nat_trace_and_ofProj_eq_nsmul_complex P.proj P.isStarProjection
       exact ⟨r, hr.symm⟩) x⟩).symm
+
 /-- Evaluation of the inverse equivalence `projectionMonoidComplexEquivNat.symm`. -/
 @[simp] lemma projectionMonoidComplexEquivNat_symm_apply (r : ℕ) :
     projectionMonoidComplexEquivNat.symm r = r • ProjectionMonoid.unitClass ℂ := rfl
+
 /-- The unit class of $\mathbb{C}$ has rank `1` under `projectionMonoidComplexEquivNat`. -/
 @[simp] lemma projectionMonoidComplexEquivNat_unitClass :
     projectionMonoidComplexEquivNat (ProjectionMonoid.unitClass ℂ) = 1 :=
   projectionMonoidComplexEquivNat.symm.injective (by simp)
+
 /-- $(\mathrm{rk}([n, p]) : \mathbb{C}) = \mathrm{Tr}(p)$ for every complex matrix projection. -/
 @[simp] theorem natCast_projectionMonoidComplexEquivNat (x : ProjectionMonoid ℂ) :
     (projectionMonoidComplexEquivNat x : ℂ) = ProjectionMonoid.traceHom ℂ x := by
   obtain ⟨r, rfl⟩ := projectionMonoidComplexEquivNat.symm.surjective x; simp
+
 /-- $\mathbb{C}$ is stably finite. -/
 theorem isStablyFinite_complex : IsStablyFinite ℂ := fun n ↦
   ⟨.one _, fun q hq _ heq ↦ by
@@ -146,9 +152,11 @@ theorem isStablyFinite_complex : IsStablyFinite ℂ := fun n ↦
     rw [Nat.cast_injective (R := ℂ) (htr_sub.symm.trans htr0), zero_nsmul,
       ProjectionMonoid.ofProj_eq_zero_iff] at hcls
     exact (sub_eq_zero.mp hcls).symm⟩
+
 /-- Pointedness `Fact` instance for `positiveCone ℂ`. -/
 instance instFactIsPointedPositiveConeComplex : Fact (positiveCone ℂ).IsPointed :=
   ⟨isPointed_positiveCone_of_isStablyFinite isStablyFinite_complex⟩
+
 /-- Lift $\mathcal{V}(A) \simeq_+ \mathbb{N}$ to $K_0(A) \simeq_+ \mathbb{Z}$. -/
 noncomputable def orderedK0EquivIntOfEquivNat {A : Type*} [NonUnitalSemiring A] [StarRing A]
     (e : ProjectionMonoid A ≃+ ℕ) : OrderedK0 A ≃+ ℤ where
@@ -169,14 +177,17 @@ noncomputable def orderedK0EquivIntOfEquivNat {A : Type*} [NonUnitalSemiring A] 
     have h1 : fwd (toOrderedK0 (e.symm 1)) = 1 := by simp [fwd]
     rw [map_zsmul, h1, zsmul_eq_mul, mul_one, Int.cast_id]
   map_add' := map_add _
+
 /-- Evaluation of `orderedK0EquivIntOfEquivNat e` on `toOrderedK0 x`. -/
 @[simp] lemma orderedK0EquivIntOfEquivNat_toOrderedK0 {A : Type*} [NonUnitalSemiring A]
     [StarRing A] (e : ProjectionMonoid A ≃+ ℕ) (x : ProjectionMonoid A) :
     orderedK0EquivIntOfEquivNat e (toOrderedK0 x) = (e x : ℤ) := OrderedK0.lift_toOrderedK0 _ x
+
 /-- Evaluation of `(orderedK0EquivIntOfEquivNat e).symm` on `z : ℤ`. -/
 @[simp] lemma orderedK0EquivIntOfEquivNat_symm_apply {A : Type*} [NonUnitalSemiring A]
     [StarRing A] (e : ProjectionMonoid A ≃+ ℕ) (z : ℤ) :
     (orderedK0EquivIntOfEquivNat e).symm z = z • toOrderedK0 (e.symm 1) := rfl
+
 /-- Nonnegativity under `orderedK0EquivIntOfEquivNat e` characterizes membership in
 `positiveCone A`. -/
 lemma orderedK0EquivIntOfEquivNat_nonneg_iff {A : Type*} [NonUnitalSemiring A] [StarRing A]
@@ -187,6 +198,7 @@ lemma orderedK0EquivIntOfEquivNat_nonneg_iff {A : Type*} [NonUnitalSemiring A] [
   have hg : g = toOrderedK0 (e.symm r) := (orderedK0EquivIntOfEquivNat e).injective (by
     rw [← hr, orderedK0EquivIntOfEquivNat_toOrderedK0, AddEquiv.apply_symm_apply])
   rw [hg]; exact toOrderedK0_mem_positiveCone _
+
 /-- Unitally ordered group isomorphism $(K_0(\mathbb{C}), K_0(\mathbb{C})_+) \simeq_{+o}
 (\mathbb{Z}, \mathbb{N})$ sending $u_{\mathbb{C}} \mapsto 1$. -/
 noncomputable def orderedK0ComplexIsoInt : Order.WithCone (positiveCone ℂ) ≃+o ℤ where
@@ -199,10 +211,12 @@ noncomputable def orderedK0ComplexIsoInt : Order.WithCone (positiveCone ℂ) ≃
         (Order.WithCone.ofCone (positiveCone ℂ) y) ↔ x ≤ y
     rw [← sub_nonneg, ← map_sub, orderedK0EquivIntOfEquivNat_nonneg_iff,
       Order.WithCone.le_iff_sub_mem]
+
 /-- Evaluation of `orderedK0ComplexIsoInt` on a positive cone element `toOrderedK0 x`. -/
 @[simp] lemma orderedK0ComplexIsoInt_toCone_toOrderedK0 (x : ProjectionMonoid ℂ) :
     orderedK0ComplexIsoInt (Order.WithCone.toCone (positiveCone ℂ) (toOrderedK0 x)) =
       (projectionMonoidComplexEquivNat x : ℤ) := OrderedK0.lift_toOrderedK0 _ x
+
 /-- `orderedK0ComplexIsoInt` maps the unit class `k0Unit ℂ` to `1`. -/
 @[simp] lemma orderedK0ComplexIsoInt_k0Unit :
     orderedK0ComplexIsoInt (Order.WithCone.toCone (positiveCone ℂ) (k0Unit ℂ)) = 1 := by
@@ -215,10 +229,12 @@ def ProjectionMonoid.piEvalStarRingHom {ι : Type*} (A : ι → Type*)
     [∀ i, NonUnitalNonAssocSemiring (A i)] [∀ i, StarRing (A i)] (i : ι) :
     (∀ j, A j) →⋆ₙ+* A i :=
   ⟨⟨⟨fun x ↦ x i, fun _ _ ↦ rfl⟩, rfl, fun _ _ ↦ rfl⟩, fun _ ↦ rfl⟩
+
 /-- Pointwise evaluation of `ProjectionMonoid.piEvalStarRingHom`. -/
 @[simp] lemma ProjectionMonoid.piEvalStarRingHom_apply {ι : Type*} (A : ι → Type*)
     [∀ i, NonUnitalNonAssocSemiring (A i)] [∀ i, StarRing (A i)] (i : ι) (x : ∀ j, A j) :
     ProjectionMonoid.piEvalStarRingHom A i x = x i := rfl
+
 /-- $i$-th coordinate single-summand inclusion $A_i \to \prod_j A_j$. -/
 noncomputable def ProjectionMonoid.piSingleStarRingHom {ι : Type*} (A : ι → Type*)
     [∀ i, NonUnitalNonAssocSemiring (A i)] [∀ i, StarRing (A i)] (i : ι) :
@@ -236,11 +252,13 @@ noncomputable def ProjectionMonoid.piSingleStarRingHom {ι : Type*} (A : ι → 
     by_cases h : j = i
     · subst h; simp
     · simp [Pi.single_eq_of_ne h]
+
 /-- Evaluating `ProjectionMonoid.piSingleStarRingHom A i a` at coordinate `i` recovers `a`. -/
 lemma ProjectionMonoid.piSingleStarRingHom_apply_same {ι : Type*} (A : ι → Type*)
     [∀ i, NonUnitalNonAssocSemiring (A i)] [∀ i, StarRing (A i)] (i : ι) (a : A i) :
     ProjectionMonoid.piSingleStarRingHom A i a i = a := by
   classical exact Pi.single_eq_same i a
+
 /-- Evaluating `ProjectionMonoid.piSingleStarRingHom A i a` at `j ≠ i` yields `0`. -/
 lemma ProjectionMonoid.piSingleStarRingHom_apply_of_ne {ι : Type*} (A : ι → Type*)
     [∀ i, NonUnitalNonAssocSemiring (A i)] [∀ i, StarRing (A i)] {i j : ι} (h : j ≠ i)
@@ -310,6 +328,7 @@ private noncomputable def piProjMonoidAddEquiv (A : ι → Type*) [∀ i, NonUni
         ProjectionMonoid.mk_eq_zero_iff.mpr (Matrix.ext fun _ _ ↦ rfl)) (f i)
     · intro hj; exact absurd (Finset.mem_univ j) hj
   map_add' x y := funext fun _ ↦ map_add _ x y
+
 /-- Finite product decomposition $K_0(\prod_i A_i) \simeq_+ \prod_i K_0(A_i)$. -/
 noncomputable def OrderedK0.piAddEquiv (A : ι → Type*) [∀ i, NonUnitalSemiring (A i)]
     [∀ i, StarRing (A i)] :
@@ -354,15 +373,18 @@ noncomputable def OrderedK0.piAddEquiv (A : ι → Type*) [∀ i, NonUnitalSemir
       rw [hmap0 a, hmap0 b, sub_self]
     · intro hj; exact absurd (Finset.mem_univ j) hj
   map_add' g₁ g₂ := funext fun _ ↦ map_add _ g₁ g₂
+
 /-- Coordinatewise evaluation of `StarProjection.OrderedK0.piAddEquiv`. -/
 @[simp, grind =] lemma OrderedK0.piAddEquiv_apply (A : ι → Type*) [∀ i, NonUnitalSemiring (A i)]
     [∀ i, StarRing (A i)] (g : OrderedK0 (∀ i, A i)) (i : ι) :
     OrderedK0.piAddEquiv A g i = OrderedK0.map (ProjectionMonoid.piEvalStarRingHom A i) g := rfl
+
 /-- Evaluation of `(StarProjection.OrderedK0.piAddEquiv A).symm`. -/
 @[simp, grind =] lemma OrderedK0.piAddEquiv_symm_apply (A : ι → Type*)
     [∀ i, NonUnitalSemiring (A i)] [∀ i, StarRing (A i)] (f : ∀ i, OrderedK0 (A i)) :
     (OrderedK0.piAddEquiv A).symm f =
       ∑ i : ι, OrderedK0.map (ProjectionMonoid.piSingleStarRingHom A i) (f i) := rfl
+
 /-- Positive cone membership in a finite product is equivalent to coordinatewise positive cone
 membership under `OrderedK0.piAddEquiv`. -/
 lemma OrderedK0.piAddEquiv_mem_positiveCone_iff (A : ι → Type*) [∀ i, NonUnitalSemiring (A i)]
@@ -389,6 +411,7 @@ def flattenRect {m n k : ℕ} {A : Type*}
   Matrix.of fun a b ↦
     X (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1
       (finProdFinEquiv.symm a).2 (finProdFinEquiv.symm b).2
+
 /-- Entrywise evaluation of `CStarMatrix.flattenRect`. -/
 @[simp] lemma flattenRect_apply {m n k : ℕ} {A : Type*}
     (X : Matrix (Fin m) (Fin n) (CStarMatrix (Fin k) (Fin k) A))
@@ -396,11 +419,13 @@ def flattenRect {m n k : ℕ} {A : Type*}
     flattenRect X a b =
       X (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1
         (finProdFinEquiv.symm a).2 (finProdFinEquiv.symm b).2 := rfl
+
 private lemma flattenRect_conjTranspose {m n k : ℕ} {A : Type*} [Star A]
     (X : Matrix (Fin m) (Fin n) (CStarMatrix (Fin k) (Fin k) A)) :
     (flattenRect X)ᴴ = flattenRect Xᴴ := Matrix.ext fun a b ↦ by
   rw [Matrix.conjTranspose_apply, flattenRect_apply, flattenRect_apply,
     Matrix.conjTranspose_apply, CStarMatrix.star_apply]
+
 private lemma flattenRect_mul {l m n k : ℕ} {A : Type*} [NonUnitalNonAssocSemiring A]
     (X : Matrix (Fin l) (Fin m) (CStarMatrix (Fin k) (Fin k) A))
     (Y : Matrix (Fin m) (Fin n) (CStarMatrix (Fin k) (Fin k) A)) :
@@ -414,6 +439,7 @@ private lemma flattenRect_mul {l m n k : ℕ} {A : Type*} [NonUnitalNonAssocSemi
   exact h1.trans ((Fintype.sum_prod_type f).symm.trans
     (Fintype.sum_equiv finProdFinEquiv f (fun c ↦ flattenRect X a c * flattenRect Y c b) fun p ↦ by
       dsimp only [f]; rw [flattenRect_apply, flattenRect_apply, Equiv.symm_apply_apply]))
+
 /-- Block flattening preserves $*$-projections. -/
 lemma isStarProjection_flattenRect {n k : ℕ} {A : Type*}
     [NonUnitalNonAssocSemiring A] [StarRing A]
@@ -422,19 +448,23 @@ lemma isStarProjection_flattenRect {n k : ℕ} {A : Type*}
   ⟨by rw [IsIdempotentElem, ← flattenRect_mul, hp.1.eq],
    by rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, flattenRect_conjTranspose,
         ← Matrix.star_eq_conjTranspose, hp.2.star_eq]⟩
+
 private lemma trace_flattenRect {n k : ℕ}
     (X : Matrix (Fin n) (Fin n) (CStarMatrix (Fin k) (Fin k) ℂ)) :
     (flattenRect X).trace = ∑ i : Fin n, ∑ a : Fin k, X i i a a :=
   (Fintype.sum_equiv finProdFinEquiv.symm _ (fun p : Fin n × Fin k ↦ X p.1 p.1 p.2 p.2)
     fun _ ↦ rfl).trans (Fintype.sum_prod_type _)
+
 /-- Flatten a matrix projection over $\mathrm{M}_k(A)$ to one over $A$. -/
 def flattenMatrixProjection (k : ℕ) {A : Type*} [NonUnitalNonAssocSemiring A] [StarRing A]
     (P : MatrixProjection (CStarMatrix (Fin k) (Fin k) A)) : MatrixProjection A :=
   MatrixProjection.mk (flattenRect P.proj) (isStarProjection_flattenRect P.isStarProjection)
+
 /-- Underlying projection matrix of `CStarMatrix.flattenMatrixProjection`. -/
 @[simp] lemma proj_flattenMatrixProjection (k : ℕ) {A : Type*} [NonUnitalNonAssocSemiring A]
     [StarRing A] (P : MatrixProjection (CStarMatrix (Fin k) (Fin k) A)) :
     (flattenMatrixProjection k P).proj = flattenRect P.proj := rfl
+
 /-- Flattening respects and reflects stable Murray–von Neumann equivalence of matrix projections. -/
 lemma stablyEquiv_flattenMatrixProjection_iff {k : ℕ} {A : Type*}
     [NonUnitalNonAssocSemiring A] [StarRing A]
@@ -466,6 +496,7 @@ lemma stablyEquiv_flattenMatrixProjection_iff {k : ℕ} {A : Type*}
     rw [flattenRect_conjTranspose, ← flattenRect_mul, hVP]
   · change flattenRect V * (flattenRect V)ᴴ = flattenRect Q.proj
     rw [flattenRect_conjTranspose, ← flattenRect_mul, hVQ]
+
 /-- Exact additive monoid isomorphism $\mathcal{V}(\mathrm{M}_k(\mathbb{C})) \simeq_+ \mathbb{N}$
 sending $[1, \mathrm{diag}(I_k)] \mapsto k$ for $k \ge 1$. -/
 noncomputable def projectionMonoidEquivNat (k : ℕ) [NeZero k] :
@@ -518,12 +549,14 @@ noncomputable def projectionMonoidEquivNat (k : ℕ) [NeZero k] :
         · intro b _ hb; simp [e₀, hb.symm]
         · intro h0; exact absurd (Finset.mem_univ 0) h0
       exact ⟨r • gen, by rw [map_nsmul, hgen, smul_eq_mul, mul_one]⟩⟩
+
 /-- The complex cast of `projectionMonoidEquivNat k` recovers the trace of the flattened
 projection. -/
 @[simp] lemma natCast_projectionMonoidEquivNat_mk (k : ℕ) [NeZero k]
     (P : MatrixProjection (CStarMatrix (Fin k) (Fin k) ℂ)) :
     (projectionMonoidEquivNat k (ProjectionMonoid.mk P) : ℂ) = (flattenRect P.proj).trace :=
   natCast_projectionMonoidComplexEquivNat (ProjectionMonoid.mk (flattenMatrixProjection k P))
+
 /-- `projectionMonoidEquivNat k` maps the unit class of $\mathrm{M}_k(\mathbb{C})$ to `k`. -/
 @[simp] lemma projectionMonoidEquivNat_unitClass (k : ℕ) [NeZero k] :
     projectionMonoidEquivNat k
@@ -533,6 +566,7 @@ projection. -/
     natCast_projectionMonoidEquivNat_mk]
   change (flattenRect (1 : Matrix (Fin 1) (Fin 1) (CStarMatrix (Fin k) (Fin k) ℂ))).trace = k
   rw [trace_flattenRect, Fin.sum_univ_one]; simp
+
 /-- $\mathrm{M}_k(\mathbb{C})$ is stably finite for every $k \in \mathbb{N}$. -/
 theorem isStablyFinite (k : ℕ) : IsStablyFinite (CStarMatrix (Fin k) (Fin k) ℂ) := by
   rcases eq_or_ne k 0 with rfl | hk
@@ -550,29 +584,35 @@ theorem isStablyFinite (k : ℕ) : IsStablyFinite (CStarMatrix (Fin k) (Fin k) �
       (projectionMonoidEquivNat k).injective ((by omega : projectionMonoidEquivNat k _ = 0).trans
         (map_zero _).symm)
     exact (sub_eq_zero.mp (ProjectionMonoid.ofProj_eq_zero_iff.mp hzero)).symm
+
 /-- Pointedness `Fact` instance for `positiveCone (CStarMatrix (Fin k) (Fin k) ℂ)`. -/
 instance instFactIsPointedPositiveCone (k : ℕ) :
     Fact (positiveCone (CStarMatrix (Fin k) (Fin k) ℂ)).IsPointed :=
   ⟨isPointed_positiveCone_of_isStablyFinite (isStablyFinite k)⟩
+
 /-- Additive group isomorphism $K_0(\mathrm{M}_k(\mathbb{C})) \simeq_+ \mathbb{Z}$ sending
 $[I_k]_0 \mapsto k$ for $k \ge 1$. -/
 noncomputable def orderedK0AddEquivInt (k : ℕ) [NeZero k] :
     OrderedK0 (CStarMatrix (Fin k) (Fin k) ℂ) ≃+ ℤ :=
   orderedK0EquivIntOfEquivNat (projectionMonoidEquivNat k)
+
 /-- Evaluation of `orderedK0AddEquivInt k` on `toOrderedK0 x`. -/
 @[simp] lemma orderedK0AddEquivInt_toOrderedK0 (k : ℕ) [NeZero k]
     (x : ProjectionMonoid (CStarMatrix (Fin k) (Fin k) ℂ)) :
     orderedK0AddEquivInt k (toOrderedK0 x) = (projectionMonoidEquivNat k x : ℤ) :=
   OrderedK0.lift_toOrderedK0 _ x
+
 /-- `orderedK0AddEquivInt k` maps the $K_0$-unit class of $\mathrm{M}_k(\mathbb{C})$ to `k`. -/
 @[simp] lemma orderedK0AddEquivInt_k0Unit (k : ℕ) [NeZero k] :
     orderedK0AddEquivInt k (k0Unit (CStarMatrix (Fin k) (Fin k) ℂ)) = (k : ℤ) := by
   rw [k0Unit_def, orderedK0AddEquivInt_toOrderedK0, projectionMonoidEquivNat_unitClass]
+
 /-- Nonnegativity under `orderedK0AddEquivInt k` characterizes `positiveCone` membership. -/
 lemma orderedK0AddEquivInt_nonneg_iff (k : ℕ) [NeZero k]
     (g : OrderedK0 (CStarMatrix (Fin k) (Fin k) ℂ)) :
     0 ≤ orderedK0AddEquivInt k g ↔ g ∈ positiveCone (CStarMatrix (Fin k) (Fin k) ℂ) :=
   orderedK0EquivIntOfEquivNat_nonneg_iff (projectionMonoidEquivNat k) g
+
 /-- Ordered abelian group isomorphism
 $(K_0(\mathrm{M}_k(\mathbb{C})), K_0(\mathrm{M}_k(\mathbb{C}))_+) \simeq_{+o}
 (\mathbb{Z}, \mathbb{N})$ sending $[I_k]_0 \mapsto k$ for $k \ge 1$. -/
@@ -583,14 +623,17 @@ noncomputable def orderedK0IsoInt (k : ℕ) [NeZero k] :
     change orderedK0AddEquivInt k (Order.WithCone.ofCone _ x) ≤
         orderedK0AddEquivInt k (Order.WithCone.ofCone _ y) ↔ x ≤ y
     rw [← sub_nonneg, ← map_sub, orderedK0AddEquivInt_nonneg_iff, Order.WithCone.le_iff_sub_mem]
+
 /-- Evaluation of `orderedK0IsoInt k` on `Order.WithCone.toCone _ g`. -/
 @[simp] lemma orderedK0IsoInt_toCone (k : ℕ) [NeZero k]
     (g : OrderedK0 (CStarMatrix (Fin k) (Fin k) ℂ)) :
     orderedK0IsoInt k (Order.WithCone.toCone _ g) = orderedK0AddEquivInt k g := rfl
+
 /-- `orderedK0IsoInt k` maps the $K_0$-unit class of $\mathrm{M}_k(\mathbb{C})$ to `k`. -/
 lemma orderedK0IsoInt_k0Unit (k : ℕ) [NeZero k] :
     orderedK0IsoInt k (Order.WithCone.toCone _ (k0Unit (CStarMatrix (Fin k) (Fin k) ℂ))) =
       (k : ℤ) := orderedK0AddEquivInt_k0Unit k
+
 /-- Under `orderedK0AddEquivInt k`, the scale $\Sigma(\mathrm{M}_k(\mathbb{C}))$ maps onto
 $\{z \in \mathbb{Z} : 0 \le z \le k\}$. -/
 theorem image_orderedK0IsoInt_k0Scale (k : ℕ) [NeZero k] :
@@ -645,6 +688,7 @@ theorem image_orderedK0IsoInt_k0Scale (k : ℕ) [NeZero k] :
     exact (Fintype.card_coe S).symm.trans ((Fintype.card_of_bijective
       ⟨f.injective, fun ⟨⟨m, _⟩, hm⟩ ↦ ⟨⟨m, (Finset.mem_filter.mp hm).2⟩, rfl⟩⟩).symm.trans
       (Fintype.card_fin r))
+
 private lemma int_orderAddMonoidIso_eq_refl (α : ℤ ≃+o ℤ) : α = OrderAddMonoidIso.refl ℤ := by
   have hpos1 : 0 ≤ α 1 := by simpa using (map_le_map_iff α).mpr (zero_le_one : (0 : ℤ) ≤ 1)
   have hprod : α 1 * α.symm 1 = 1 := by
@@ -655,6 +699,7 @@ private lemma int_orderAddMonoidIso_eq_refl (α : ℤ ≃+o ℤ) : α = OrderAdd
   ext z
   calc α z = α (z • 1) := congrArg α (zsmul_one z).symm
     _ = z := by rw [map_zsmul, ha1, zsmul_eq_mul, mul_one, Int.cast_id]
+
 /-- Equivalence between unital $*$-isomorphism $\mathrm{M}_k(\mathbb{C}) \simeq_{\star a}
 \mathrm{M}_m(\mathbb{C})$ and unit-preserving ordered $K_0$-isomorphism ($k, m \ge 1$). -/
 theorem nonempty_starAlgEquiv_iff_orderedK0_iso (k m : ℕ) [NeZero k] [NeZero m] :
@@ -672,6 +717,7 @@ theorem nonempty_starAlgEquiv_iff_orderedK0_iso (k m : ℕ) [NeZero k] [NeZero m
         orderedK0IsoInt_k0Unit m]
     rw [int_orderAddMonoidIso_eq_refl α] at hα
     have hkm : k = m := Int.ofNat.inj hα; subst hkm; exact ⟨StarAlgEquiv.refl ℂ _⟩
+
 /-- Equivalence $\mathrm{M}_k(\mathbb{C}) \simeq_{\star a} \mathrm{M}_m(\mathbb{C}) \iff k = m$
 for $k, m \ge 1$. -/
 theorem nonempty_starAlgEquiv_iff_eq (k m : ℕ) [NeZero k] [NeZero m] :
@@ -683,6 +729,7 @@ theorem nonempty_starAlgEquiv_iff_eq (k m : ℕ) [NeZero k] [NeZero m] :
     dsimp [α]; rw [← orderedK0IsoInt_k0Unit k, OrderAddMonoidIso.symm_apply_apply, hu,
       orderedK0IsoInt_k0Unit m]
   rw [int_orderAddMonoidIso_eq_refl α] at hα; exact Int.ofNat.inj hα
+
 /-- Three-way classification of finite-dimensional complex matrix $C^*$-algebras
 $\mathrm{M}_k(\mathbb{C})$ and $\mathrm{M}_m(\mathbb{C})$ ($k, m \ge 1$) by ordered $K_0$. -/
 theorem nonempty_starAlgEquiv_tfae (k m : ℕ) [NeZero k] [NeZero m] :
@@ -705,6 +752,7 @@ section BratteliMultiMatrix
 $A_c = \prod_{j=1}^m \mathrm{M}_{c_j}(\mathbb{C})$. -/
 abbrev MultiMatrixCStar {m : ℕ} (c : Fin m → ℕ) : Type :=
   ∀ j : Fin m, CStarMatrix (Fin (c j)) (Fin (c j)) ℂ
+
 /-- Every finite-dimensional multi-matrix $C^*$-algebra $A_c$ is stably finite. -/
 theorem isStablyFinite_multiMatrixCStar {m : ℕ} (c : Fin m → ℕ) :
     IsStablyFinite (MultiMatrixCStar c) := by
@@ -730,10 +778,12 @@ theorem isStablyFinite_multiMatrixCStar {m : ℕ} (c : Fin m → ℕ) :
   by_cases hab : a = b
   · subst hab; simpa using hj
   · simpa [Matrix.one_apply_ne hab] using hj
+
 /-- Pointedness `Fact` instance for `positiveCone (MultiMatrixCStar c)`. -/
 instance instFactIsPointedPositiveConeMultiMatrix {m : ℕ} (c : Fin m → ℕ) :
     Fact (positiveCone (MultiMatrixCStar c)).IsPointed :=
   ⟨isPointed_positiveCone_of_isStablyFinite (isStablyFinite_multiMatrixCStar c)⟩
+
 /-- Ordered abelian group isomorphism
 $(K_0(A_c), K_0(A_c)_+) \simeq_{+o} (\mathbb{Z}^m, \mathbb{N}^m)$ sending
 $[1_{A_c}]_0 \mapsto c$. -/
@@ -750,6 +800,7 @@ noncomputable def orderedK0MultiMatrixIsoPi {m : ℕ} (c : Fin m → ℕ) [∀ j
       exact forall_congr' fun j ↦ by
         rw [← sub_nonneg, ← Pi.sub_apply, ← map_sub totalEquiv,
           ← orderedK0AddEquivInt_nonneg_iff (c j)]; rfl }
+
 /-- Coordinatewise evaluation of `orderedK0MultiMatrixIsoPi c` on positive cone elements. -/
 @[simp] lemma orderedK0MultiMatrixIsoPi_toCone_apply {m : ℕ} (c : Fin m → ℕ) [∀ j, NeZero (c j)]
     (g : OrderedK0 (MultiMatrixCStar c)) (j : Fin m) :
@@ -757,6 +808,7 @@ noncomputable def orderedK0MultiMatrixIsoPi {m : ℕ} (c : Fin m → ℕ) [∀ j
       orderedK0AddEquivInt (c j)
         (OrderedK0.map (ProjectionMonoid.piEvalStarRingHom
           (fun i ↦ CStarMatrix (Fin (c i)) (Fin (c i)) ℂ) j) g) := rfl
+
 /-- Under `orderedK0MultiMatrixIsoPi c`, $[1_{A_c}]_0$ maps to `fun j ↦ (c j : ℤ)`. -/
 @[simp] theorem orderedK0MultiMatrixIsoPi_k0Unit {m : ℕ} (c : Fin m → ℕ) [∀ j, NeZero (c j)] :
     orderedK0MultiMatrixIsoPi c
@@ -770,6 +822,7 @@ noncomputable def orderedK0MultiMatrixIsoPi {m : ℕ} (c : Fin m → ℕ) [∀ j
       (fun i ↦ CStarMatrix (Fin (c i)) (Fin (c i)) ℂ) j) = OrderedK0.map π :=
     OrderedK0.map_congr fun _ ↦ rfl
   rw [hπ, OrderedK0.map_k0Unit, orderedK0AddEquivInt_k0Unit]
+
 /-- Canonical index equivalence for a Bratteli multiplicity row $\sum_j M_{ij} c_j = B$. -/
 def bratteliBlockIndexEquiv {m : ℕ} (row c : Fin m → ℕ) {B : ℕ} (hrow : ∑ j, row j * c j = B) :
     (Σ p : (Σ j : Fin m, Fin (row j)), Fin (c p.1)) ≃ Fin B :=
@@ -777,6 +830,7 @@ def bratteliBlockIndexEquiv {m : ℕ} (row c : Fin m → ℕ) {B : ℕ} (hrow : 
     ((Equiv.sigmaCongrRight (fun j ↦
       (Equiv.sigmaEquivProd (Fin (row j)) (Fin (c j))).trans finProdFinEquiv)).trans
       (finSigmaFinEquiv.trans (finCongr hrow)))
+
 /-- Single-row block-diagonal unital $*$-homomorphism $A_c \to \mathrm{M}_B(\mathbb{C})$. -/
 def bratteliRowHom {m : ℕ} (row c : Fin m → ℕ) {B : ℕ} (hrow : ∑ j, row j * c j = B) :
     MultiMatrixCStar c →⋆ₐ[ℂ] CStarMatrix (Fin B) (Fin B) ℂ :=
@@ -801,6 +855,7 @@ def bratteliRowHom {m : ℕ} (row c : Fin m → ℕ) {B : ℕ} (hrow : ∑ j, ro
       map_star' := fun _ ↦
         congrArg CStarMatrix.ofMatrix (Matrix.blockDiagonal'_conjTranspose _).symm }
   (CStarMatrix.reindexₐ ℂ ℂ (bratteliBlockIndexEquiv row c hrow)).toStarAlgHom.comp diagHom
+
 /-- Standard Bratteli block-diagonal unital $*$-homomorphism $\Phi_M : A_c \to A_b$. -/
 def bratteliMultiMatrixHom {n m : ℕ} {c : Fin m → ℕ} {b : Fin n → ℕ}
     (M : Matrix (Fin n) (Fin m) ℕ) (hM : ∀ i : Fin n, ∑ j : Fin m, M i j * c j = b i) :
@@ -812,11 +867,13 @@ def bratteliMultiMatrixHom {n m : ℕ} {c : Fin m → ℕ} {b : Fin n → ℕ}
   map_add' x y := funext fun i ↦ map_add (bratteliRowHom (M i) c (hM i)) x y
   commutes' r := funext fun i ↦ (bratteliRowHom (M i) c (hM i)).commutes r
   map_star' x := funext fun i ↦ map_star (bratteliRowHom (M i) c (hM i)) x
+
 /-- Coordinatewise evaluation of `CStarMatrix.bratteliMultiMatrixHom`. -/
 @[simp] lemma bratteliMultiMatrixHom_apply {n m : ℕ} {c : Fin m → ℕ} {b : Fin n → ℕ}
     (M : Matrix (Fin n) (Fin m) ℕ) (hM : ∀ i : Fin n, ∑ j : Fin m, M i j * c j = b i)
     (x : MultiMatrixCStar c) (i : Fin n) :
     bratteliMultiMatrixHom M hM x i = bratteliRowHom (M i) c (hM i) x := rfl
+
 private lemma flattenRect_trace_bratteliRowHom {r m : ℕ} (row c : Fin m → ℕ) {B : ℕ}
     (hrow : ∑ j, row j * c j = B) (P : Matrix (Fin r) (Fin r) (MultiMatrixCStar c)) :
     (flattenRect (P.map (bratteliRowHom row c hrow))).trace =
@@ -840,6 +897,7 @@ private lemma flattenRect_trace_bratteliRowHom {r m : ℕ} (row c : Fin m → �
         refine Finset.sum_congr rfl fun j _ ↦ ?_
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, trace_flattenRect]
         rfl
+
 /-- Under the simplicial identifications $K_0(A_c) \simeq_{+o} \mathbb{Z}^m$ and
 $K_0(A_b) \simeq_{+o} \mathbb{Z}^n$, $\Phi_M$ induces $v \mapsto M v$. -/
 theorem orderedK0MultiMatrixIsoPi_map_bratteliMultiMatrixHom {n m : ℕ}
@@ -887,6 +945,7 @@ theorem orderedK0MultiMatrixIsoPi_map_bratteliMultiMatrixHom {n m : ℕ}
           (orderedK0MultiMatrixIsoPi c
             (Order.WithCone.toCone _ (toOrderedK0 z₁ - toOrderedK0 z₂))) := by
         rw [hon_proj z₁, hon_proj z₂, ← Matrix.mulVec_sub]; simp only [map_sub]
+
 /-- Compatibility of the Bratteli matrix action $v \mapsto M v$ with $c \mapsto b$. -/
 theorem bratteliMatrix_k0Unit {n m : ℕ}
     {c : Fin m → ℕ} {b : Fin n → ℕ} [∀ j, NeZero (c j)] [∀ i, NeZero (b i)]

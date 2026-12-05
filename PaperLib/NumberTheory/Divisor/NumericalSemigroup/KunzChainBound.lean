@@ -1095,19 +1095,26 @@ end PresburgerAndMasterCert
 section ConcreteRegimeCertificates
 private def u_D3_hi_A : Fin 4 → Fin 4 → ℝ := ![![0, 0, 214, 128], ![0, 162, 128, 77], ![75, 70,
   51, 30], ![24, 19, 13, 8]]
+
 private def u_D3_hi_B : Fin 3 → Fin 3 → ℝ := ![![0, 256, 154], ![185, 154, 92], ![72, 54, 33]]
+
 private def u_D3_lo_A : Fin 4 → Fin 4 → ℝ := ![![0, 0, 208, 130], ![0, 155, 130, 81], ![71, 70,
   54, 34], ![24, 21, 15, 9]]
+
 private def u_D3_lo_B : Fin 3 → Fin 3 → ℝ := ![![0, 249, 156], ![177, 156, 97], ![72, 58, 36]]
+
 private def u_D4_A : Fin 5 → Fin 5 → ℝ := ![![0, 0, 0, 189, 118], ![0, 0, 144, 118, 74], ![0,
   73, 68, 51, 32], ![27, 28, 23, 16, 10], ![8, 7, 6, 4, 2]]
+
 private def u_D4_B : Fin 4 → Fin 4 → ℝ := ![![0, 0, 208, 130], ![0, 155, 130, 81], ![71, 70,
   54, 34], ![24, 21, 15, 9]]
+
 private noncomputable def v2_D3_hi_A1 : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 69810844 / 1000000000, 41886507 / 1000000000],
     ![0, 54898716 / 1000000000, 41886507 / 1000000000, 25131904 / 1000000000],
     ![30045170 / 1000000000, 25832123 / 1000000000, 18309081 / 1000000000, 10985449 / 1000000000],
     ![11841557 / 1000000000, 9229388 / 1000000000, 6302437 / 1000000000, 3781462 / 1000000000]]
+
 private theorem chain_bound_D3_hi_A1 (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((3 : ℝ) / 5) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1116,11 +1123,13 @@ private theorem chain_bound_D3_hi_A1 (n : ℕ) :
       else ((275481 : ℝ) / 390625) * (2657 / 2000) * ((1249 : ℝ) / 2000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 999) (u := u_D3_hi_A) (v₂ := v2_D3_hi_A1)
     (by norm_num [gridStep, u_D3_hi_A, v2_D3_hi_A1, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private noncomputable def v2_D3_hi_A2 : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 45285996 / 1000000000, 27171598 / 1000000000],
     ![0, 34921079 / 1000000000, 27171598 / 1000000000, 16302959 / 1000000000],
     ![17646217 / 1000000000, 15935251 / 1000000000, 11486258 / 1000000000, 6891755 / 1000000000],
     ![6491897 / 1000000000, 5297388 / 1000000000, 3683243 / 1000000000, 2209946 / 1000000000]]
+
 private theorem chain_bound_D3_hi_A2 (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((3 : ℝ) / 5) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (1 ≤ px.1 ∧ 1 ≤ py.1) then
@@ -1129,10 +1138,12 @@ private theorem chain_bound_D3_hi_A2 (n : ℕ) :
       else ((194481 : ℝ) / 390625) * (2299 / 2000) * ((1249 : ℝ) / 2000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 999) (u := u_D3_hi_A) (v₂ := v2_D3_hi_A2)
     (by norm_num [gridStep, u_D3_hi_A, v2_D3_hi_A2, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private noncomputable def v2_D3_hi_Ball : Fin 3 → Fin 3 → ℝ :=
   ![![0, 191743243 / 1000000000, 115045946 / 1000000000],
     ![139098004 / 1000000000, 115045946 / 1000000000, 69027568 / 1000000000],
     ![54822022 / 1000000000, 41536258 / 1000000000, 24921755 / 1000000000]]
+
 private theorem chain_bound_D3_hi_Ball (n : ℕ) :
     ∑ x : Fin 3, ∑ y : Fin 3, iterGridStep 1 ((3 : ℝ) / 5) n
       (fun px py ↦ if 1 ≤ px.1 + py.1 ∧ (True) then
@@ -1141,10 +1152,12 @@ private theorem chain_bound_D3_hi_Ball (n : ℕ) :
       else ((15984 : ℝ) / 15625) * (1021 / 1000) * ((17 : ℝ) / 20) ^ n :=
   iterGridStep_sum_le_of_midpoint 1 (sum_u := 1000) (u := u_D3_hi_B) (v₂ := v2_D3_hi_Ball)
     (by norm_num [gridStep, u_D3_hi_B, v2_D3_hi_Ball, Fin.forall_fin_succ, Fin.sum_univ_three]) n
+
 private noncomputable def v2_D3_hi_B1 : Fin 3 → Fin 3 → ℝ :=
   ![![0, 140387305 / 1000000000, 84232383 / 1000000000],
     ![103221407 / 1000000000, 84232383 / 1000000000, 50539430 / 1000000000],
     ![42970651 / 1000000000, 32335725 / 1000000000, 19401435 / 1000000000]]
+
 private theorem chain_bound_D3_hi_B1 (n : ℕ) :
     ∑ x : Fin 3, ∑ y : Fin 3, iterGridStep 1 ((3 : ℝ) / 5) n
       (fun px py ↦ if 1 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1153,11 +1166,13 @@ private theorem chain_bound_D3_hi_B1 (n : ℕ) :
       else ((10584 : ℝ) / 15625) * (1139 / 1000) * ((17 : ℝ) / 20) ^ n :=
   iterGridStep_sum_le_of_midpoint 1 (sum_u := 1000) (u := u_D3_hi_B) (v₂ := v2_D3_hi_B1)
     (by norm_num [gridStep, u_D3_hi_B, v2_D3_hi_B1, Fin.forall_fin_succ, Fin.sum_univ_three]) n
+
 private noncomputable def v2_D3_lo_A1 : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 122995013 / 1000000000, 76871883 / 1000000000],
     ![0, 95548362 / 1000000000, 76871883 / 1000000000, 48044927 / 1000000000],
     ![51633720 / 1000000000, 47088397 / 1000000000, 35218265 / 1000000000, 22011416 / 1000000000],
     ![21390022 / 1000000000, 17696259 / 1000000000, 12750589 / 1000000000, 7969119 / 1000000000]]
+
 private theorem chain_bound_D3_lo_A1 (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((5 : ℝ) / 8) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1166,11 +1181,13 @@ private theorem chain_bound_D3_lo_A1 (n : ℕ) :
       else ((14560625 : ℝ) / 16777216) * (631 / 500) * ((771 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 1002) (u := u_D3_lo_A) (v₂ := v2_D3_lo_A1)
     (by norm_num [gridStep, u_D3_lo_A, v2_D3_lo_A1, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private noncomputable def v2_D3_lo_A2 : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 80777373 / 1000000000, 50485858 / 1000000000],
     ![0, 61484464 / 1000000000, 50485858 / 1000000000, 31553662 / 1000000000],
     ![30615810 / 1000000000, 29406686 / 1000000000, 22391603 / 1000000000, 13994752 / 1000000000],
     ![11862053 / 1000000000, 10309793 / 1000000000, 7574874 / 1000000000, 4734296 / 1000000000]]
+
 private theorem chain_bound_D3_lo_A2 (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((5 : ℝ) / 8) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (1 ≤ px.1 ∧ 1 ≤ py.1) then
@@ -1179,10 +1196,12 @@ private theorem chain_bound_D3_lo_A2 (n : ℕ) :
       else ((10400625 : ℝ) / 16777216) * (277 / 250) * ((771 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 1002) (u := u_D3_lo_A) (v₂ := v2_D3_lo_A2)
     (by norm_num [gridStep, u_D3_lo_A, v2_D3_lo_A2, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private noncomputable def v2_D3_lo_Ball : Fin 3 → Fin 3 → ℝ :=
   ![![0, 295552528 / 1000000000, 184720330 / 1000000000],
     ![211491714 / 1000000000, 184720330 / 1000000000, 115450207 / 1000000000],
     ![87613528 / 1000000000, 70185026 / 1000000000, 43865641 / 1000000000]]
+
 private theorem chain_bound_D3_lo_Ball (n : ℕ) :
     ∑ x : Fin 3, ∑ y : Fin 3, iterGridStep 1 ((5 : ℝ) / 8) n
       (fun px py ↦ if 1 ≤ px.1 + py.1 ∧ (True) then
@@ -1191,10 +1210,12 @@ private theorem chain_bound_D3_lo_Ball (n : ℕ) :
       else ((313625 : ℝ) / 262144) * (2051 / 2000) * ((987 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 1 (sum_u := 1001) (u := u_D3_lo_B) (v₂ := v2_D3_lo_Ball)
     (by norm_num [gridStep, u_D3_lo_B, v2_D3_lo_Ball, Fin.forall_fin_succ, Fin.sum_univ_three]) n
+
 private noncomputable def v2_D3_lo_B1 : Fin 3 → Fin 3 → ℝ :=
   ![![0, 218558117 / 1000000000, 136598824 / 1000000000],
     ![158513648 / 1000000000, 136598824 / 1000000000, 85374265 / 1000000000],
     ![69281526 / 1000000000, 55119300 / 1000000000, 34449562 / 1000000000]]
+
 private theorem chain_bound_D3_lo_B1 (n : ℕ) :
     ∑ x : Fin 3, ∑ y : Fin 3, iterGridStep 1 ((5 : ℝ) / 8) n
       (fun px py ↦ if 1 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1203,6 +1224,7 @@ private theorem chain_bound_D3_lo_B1 (n : ℕ) :
       else ((209625 : ℝ) / 262144) * (2297 / 2000) * ((987 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 1 (sum_u := 1001) (u := u_D3_lo_B) (v₂ := v2_D3_lo_B1)
     (by norm_num [gridStep, u_D3_lo_B, v2_D3_lo_B1, Fin.forall_fin_succ, Fin.sum_univ_three]) n
+
 private noncomputable def v2_D4_A1 : Fin 5 → Fin 5 → ℝ :=
   ![![0, 0, 0, 52737477 / 1000000000, 32960923 / 1000000000],
     ![0, 0, 42640361 / 1000000000, 32960923 / 1000000000, 20600577 / 1000000000],
@@ -1212,6 +1234,7 @@ private noncomputable def v2_D4_A1 : Fin 5 → Fin 5 → ℝ :=
       4215085 / 1000000000],
     ![5222174 / 1000000000, 4320376 / 1000000000, 3146390 / 1000000000, 2140773 / 1000000000,
       1337983 / 1000000000]]
+
 private theorem chain_bound_D4_A1 (n : ℕ) :
     ∑ x : Fin 5, ∑ y : Fin 5, iterGridStep 3 ((5 : ℝ) / 8) n
       (fun px py ↦ if 3 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1220,6 +1243,7 @@ private theorem chain_bound_D4_A1 (n : ℕ) :
       else ((839215625 : ℝ) / 1073741824) * (2597 / 2000) * ((149 : ℝ) / 250) ^ n :=
   iterGridStep_sum_le_of_midpoint 3 (sum_u := 998) (u := u_D4_A) (v₂ := v2_D4_A1)
     (by norm_num [gridStep, u_D4_A, v2_D4_A1, Fin.forall_fin_succ, Fin.sum_univ_five]) n
+
 private noncomputable def v2_D4_A2 : Fin 5 → Fin 5 → ℝ :=
   ![![0, 0, 0, 38895896 / 1000000000, 24309935 / 1000000000],
     ![0, 0, 30923857 / 1000000000, 24309935 / 1000000000, 15193710 / 1000000000],
@@ -1228,6 +1252,7 @@ private noncomputable def v2_D4_A2 : Fin 5 → Fin 5 → ℝ :=
       2886005 / 1000000000],
     ![2896010 / 1000000000, 2517040 / 1000000000, 1882788 / 1000000000, 1297695 / 1000000000,
       811059 / 1000000000]]
+
 private theorem chain_bound_D4_A2 (n : ℕ) :
     ∑ x : Fin 5, ∑ y : Fin 5, iterGridStep 3 ((5 : ℝ) / 8) n
       (fun px py ↦ if 3 ≤ px.1 + py.1 ∧ (1 ≤ px.1 ∧ 1 ≤ py.1) then
@@ -1236,11 +1261,13 @@ private theorem chain_bound_D4_A2 (n : ℕ) :
       else ((672815625 : ℝ) / 1073741824) * (437 / 400) * ((149 : ℝ) / 250) ^ n :=
   iterGridStep_sum_le_of_midpoint 3 (sum_u := 998) (u := u_D4_A) (v₂ := v2_D4_A2)
     (by norm_num [gridStep, u_D4_A, v2_D4_A2, Fin.forall_fin_succ, Fin.sum_univ_five]) n
+
 private noncomputable def v2_D4_Ball : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 141792477 / 1000000000, 88620298 / 1000000000],
     ![0, 108482460 / 1000000000, 88620298 / 1000000000, 55387687 / 1000000000],
     ![55186434 / 1000000000, 51563984 / 1000000000, 38896421 / 1000000000, 24310263 / 1000000000],
     ![21390022 / 1000000000, 17696259 / 1000000000, 12750589 / 1000000000, 7969119 / 1000000000]]
+
 private theorem chain_bound_D4_Ball (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((5 : ℝ) / 8) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (True) then
@@ -1249,11 +1276,13 @@ private theorem chain_bound_D4_Ball (n : ℕ) :
       else ((18720625 : ℝ) / 16777216) * (2161 / 2000) * ((771 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 1002) (u := u_D4_B) (v₂ := v2_D4_Ball)
     (by norm_num [gridStep, u_D4_B, v2_D4_Ball, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private noncomputable def v2_D4_B1 : Fin 4 → Fin 4 → ℝ :=
   ![![0, 0, 122995013 / 1000000000, 76871883 / 1000000000],
     ![0, 95548362 / 1000000000, 76871883 / 1000000000, 48044927 / 1000000000],
     ![51633720 / 1000000000, 47088397 / 1000000000, 35218265 / 1000000000, 22011416 / 1000000000],
     ![21390022 / 1000000000, 17696259 / 1000000000, 12750589 / 1000000000, 7969119 / 1000000000]]
+
 private theorem chain_bound_D4_B1 (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((5 : ℝ) / 8) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ (1 ≤ px.1) then
@@ -1262,6 +1291,7 @@ private theorem chain_bound_D4_B1 (n : ℕ) :
       else ((14560625 : ℝ) / 16777216) * (631 / 500) * ((771 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_midpoint 2 (sum_u := 1002) (u := u_D4_B) (v₂ := v2_D4_B1)
     (by norm_num [gridStep, u_D4_B, v2_D4_B1, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private theorem chain_bound_D3_hi_Aexc (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((3 : ℝ) / 5) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ px.1 = 0 then
@@ -1269,6 +1299,7 @@ private theorem chain_bound_D3_hi_Aexc (n : ℕ) :
       2 * ((1249 : ℝ) / 2000) ^ n :=
   iterGridStep_sum_le_of_zero_step 2 (sum_u := 999) (u := u_D3_hi_A)
     (by norm_num [gridStep, u_D3_hi_A, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private theorem chain_bound_D3_lo_Aexc (n : ℕ) :
     ∑ x : Fin 4, ∑ y : Fin 4, iterGridStep 2 ((5 : ℝ) / 8) n
       (fun px py ↦ if 2 ≤ px.1 + py.1 ∧ px.1 = 0 then
@@ -1276,6 +1307,7 @@ private theorem chain_bound_D3_lo_Aexc (n : ℕ) :
       2 * ((771 : ℝ) / 1000) ^ n :=
   iterGridStep_sum_le_of_zero_step 2 (sum_u := 1002) (u := u_D3_lo_A)
     (by norm_num [gridStep, u_D3_lo_A, Fin.forall_fin_succ, Fin.sum_univ_four]) n
+
 private theorem chain_bound_D4_Aexc (n : ℕ) :
     ∑ x : Fin 5, ∑ y : Fin 5, iterGridStep 3 ((5 : ℝ) / 8) n
       (fun px py ↦ if 3 ≤ px.1 + py.1 ∧ px.1 = 0 then
@@ -1283,6 +1315,7 @@ private theorem chain_bound_D4_Aexc (n : ℕ) :
       2 * ((149 : ℝ) / 250) ^ n :=
   iterGridStep_sum_le_of_zero_step 3 (sum_u := 998) (u := u_D4_A)
     (by norm_num [gridStep, u_D4_A, Fin.forall_fin_succ, Fin.sum_univ_five]) n
+
 /-- Rescaled `(D = 3, z = 3 / 5)` reflection-pair partition bound for `D3_hi`. -/
 theorem prod_kunzPairChain_D3_hi_le {g m r₀ a₁ : ℕ} (_hr₀_pos : 1 ≤ r₀) (_hr₀_lt : r₀ < m)
     (ha₁_pos : 1 ≤ a₁) (_ha₁_lt : a₁ < m) (hg_hi : 9 * g ≤ 20 * m) :
@@ -1302,6 +1335,7 @@ theorem prod_kunzPairChain_D3_hi_le {g m r₀ a₁ : ℕ} (_hr₀_pos : 1 ≤ r�
     (by
       dsimp only
       omega)
+
 /-- Rescaled `(D = 3, z = 5 / 8)` reflection-pair partition bound for `D3_lo`. -/
 theorem prod_kunzPairChain_D3_lo_le {g m r₀ a₁ : ℕ} (_hr₀_pos : 1 ≤ r₀) (_hr₀_lt : r₀ < m)
     (ha₁_pos : 1 ≤ a₁) (_ha₁_lt : a₁ < m) (hg_lo : 20 * m ≤ 9 * g) :
@@ -1321,6 +1355,7 @@ theorem prod_kunzPairChain_D3_lo_le {g m r₀ a₁ : ℕ} (_hr₀_pos : 1 ≤ r�
     (by
       dsimp only
       omega)
+
 /-- Rescaled `(D = 4, z = 5 / 8)` reflection-pair partition bound for `D4`. -/
 theorem prod_kunzPairChain_D4_le {g m r₀ a₁ : ℕ} (_hr₀_pos : 1 ≤ r₀) (_hr₀_lt : r₀ < m)
     (ha₁_pos : 1 ≤ a₁) (_ha₁_lt : a₁ < m) :

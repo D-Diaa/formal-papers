@@ -214,6 +214,7 @@ def sameGalaxySetoid (L : Type u) [LinearOrder L] [SuccOrder L] : Setoid L :=
 
 theorem sameGalaxySetoid_def (L : Type u) [LinearOrder L] [SuccOrder L] :
     (sameGalaxySetoid L).r = sameGalaxy L := rfl
+
 @[simp] theorem sameGalaxySetoid_r_iff (L : Type u) [LinearOrder L] [SuccOrder L] (x y : L) :
     (sameGalaxySetoid L).r x y ↔ sameGalaxy L x y := Iff.rfl
 
@@ -225,6 +226,7 @@ def sameGalaxyCondensation (L : Type u) [LinearOrder L] [SuccOrder L] :
 
 theorem sameGalaxyCondensation_def (L : Type u) [LinearOrder L] [SuccOrder L] :
     (sameGalaxyCondensation L).r = sameGalaxy L := rfl
+
 @[simp] theorem sameGalaxyCondensation_r_iff (L : Type u) [LinearOrder L] [SuccOrder L]
     (x y : L) : (sameGalaxyCondensation L).r x y ↔ sameGalaxy L x y := Iff.rfl
 
@@ -238,8 +240,10 @@ namespace GalaxyQuotient
 noncomputable instance instLinearOrder (L : Type u) [LinearOrder L] [SuccOrder L] :
     LinearOrder (GalaxyQuotient L) :=
   inferInstanceAs (LinearOrder (sameGalaxyCondensation L).Quotient)
+
 instance instNonempty (L : Type u) [LinearOrder L] [SuccOrder L] [Nonempty L] :
     Nonempty (GalaxyQuotient L) := inferInstanceAs (Nonempty (sameGalaxyCondensation L).Quotient)
+
 instance instIsEmpty (L : Type u) [LinearOrder L] [SuccOrder L] [IsEmpty L] :
     IsEmpty (GalaxyQuotient L) := inferInstanceAs (IsEmpty (sameGalaxyCondensation L).Quotient)
 
@@ -255,6 +259,7 @@ def mkOrderHom (L : Type u) [LinearOrder L] [SuccOrder L] : L →o GalaxyQuotien
 
 @[simp] theorem mkOrderHom_apply (L : Type u) [LinearOrder L] [SuccOrder L] (x : L) :
     mkOrderHom L x = mk x := rfl
+
 theorem surjective_mk (L : Type u) [LinearOrder L] [SuccOrder L] :
     Function.Surjective (mk : L → GalaxyQuotient L) := (sameGalaxyCondensation L).surjective_mk
 
@@ -269,15 +274,19 @@ variable {L : Type u} [LinearOrder L] [SuccOrder L]
 
 @[simp] theorem mk_eq_mk_iff {x y : L} : mk x = mk y ↔ sameGalaxy L x y :=
   (sameGalaxyCondensation L).mk_eq_mk_iff
+
 theorem mk_le_mk_iff {x y : L} : mk x ≤ mk y ↔ x ≤ y ∨ sameGalaxy L x y :=
   (sameGalaxyCondensation L).mk_le_mk_iff
+
 theorem mk_lt_mk_iff {x y : L} : mk x < mk y ↔ x < y ∧ ¬ sameGalaxy L x y :=
   (sameGalaxyCondensation L).mk_lt_mk_iff
+
 theorem mk_mono : Monotone (mk : L → GalaxyQuotient L) := (mkOrderHom L).monotone
 
 @[elab_as_elim]
 theorem ind {motive : GalaxyQuotient L → Prop} (h : ∀ x : L, motive (mk x))
     (g : GalaxyQuotient L) : motive g := (sameGalaxyCondensation L).ind h g
+
 @[elab_as_elim]
 theorem ind₂ {motive : GalaxyQuotient L → GalaxyQuotient L → Prop}
     (h : ∀ x y : L, motive (mk x) (mk y)) (g₁ g₂ : GalaxyQuotient L) : motive g₁ g₂ :=
@@ -286,19 +295,25 @@ theorem ind₂ {motive : GalaxyQuotient L → GalaxyQuotient L → Prop}
 instance instOrderBot [OrderBot L] : OrderBot (GalaxyQuotient L) where
   bot := mk (⊥ : L)
   bot_le g := by induction g using ind with | h x => exact mk_mono bot_le
+
 theorem bot_eq [OrderBot L] : (⊥ : GalaxyQuotient L) = mk (⊥ : L) := rfl
 
 instance instOrderTop [OrderTop L] : OrderTop (GalaxyQuotient L) where
   top := mk (⊤ : L)
   le_top g := by induction g using ind with | h x => exact mk_mono le_top
+
 theorem top_eq [OrderTop L] : (⊤ : GalaxyQuotient L) = mk (⊤ : L) := rfl
 
 @[ext] theorem fiber_ext {g : GalaxyQuotient L} {x y : g.Fiber} (h : x.1 = y.1) : x = y :=
   Subtype.ext h
+
 instance instLinearOrderFiber (g : GalaxyQuotient L) : LinearOrder g.Fiber :=
   inferInstanceAs (LinearOrder {x : L // mk x = g})
+
 @[simp] theorem fiber_le_iff {g : GalaxyQuotient L} {x y : g.Fiber} : x ≤ y ↔ x.1 ≤ y.1 := Iff.rfl
+
 @[simp] theorem fiber_lt_iff {g : GalaxyQuotient L} {x y : g.Fiber} : x < y ↔ x.1 < y.1 := Iff.rfl
+
 instance instNonemptyFiber (g : GalaxyQuotient L) : Nonempty g.Fiber :=
   let ⟨x, hx⟩ := surjective_mk L g; ⟨⟨x, hx⟩⟩
 
@@ -309,6 +324,7 @@ theorem ordConnected_fiberSet (g : GalaxyQuotient L) : Set.OrdConnected {x : L |
 
 noncomputable instance instSuccOrderFiber (g : GalaxyQuotient L) : SuccOrder g.Fiber :=
   @Set.OrdConnected.succOrder L _ {x : L | mk x = g} ⟨(ordConnected_fiberSet g).out'⟩ _
+
 noncomputable instance instPredOrderFiber [PredOrder L] (g : GalaxyQuotient L) :
     PredOrder g.Fiber :=
   @Set.OrdConnected.predOrder L _ {x : L | mk x = g} ⟨(ordConnected_fiberSet g).out'⟩ _
@@ -372,8 +388,11 @@ def GalaxyType.Model : GalaxyType → Type
   | .int => ℤ | .nat => ℕ | .natDual => ℕᵒᵈ | .fin k => Fin (k + 1)
 
 @[simp] theorem GalaxyType.Model_int : GalaxyType.Model .int = ℤ := rfl
+
 @[simp] theorem GalaxyType.Model_nat : GalaxyType.Model .nat = ℕ := rfl
+
 @[simp] theorem GalaxyType.Model_natDual : GalaxyType.Model .natDual = ℕᵒᵈ := rfl
+
 @[simp] theorem GalaxyType.Model_fin (k : ℕ) : GalaxyType.Model (.fin k) = Fin (k + 1) := rfl
 
 instance GalaxyType.instLinearOrderModel : ∀ t : GalaxyType, LinearOrder t.Model
@@ -412,8 +431,11 @@ def GalaxyType.IntInterval : GalaxyType → Set ℤ
   | .int => Set.univ | .nat => Set.Ici 0 | .natDual => Set.Iic 0 | .fin k => Set.Icc 0 (k : ℤ)
 
 @[simp] theorem GalaxyType.IntInterval_int : GalaxyType.IntInterval .int = Set.univ := rfl
+
 @[simp] theorem GalaxyType.IntInterval_nat : GalaxyType.IntInterval .nat = Set.Ici 0 := rfl
+
 @[simp] theorem GalaxyType.IntInterval_natDual : GalaxyType.IntInterval .natDual = Set.Iic 0 := rfl
+
 @[simp] theorem GalaxyType.IntInterval_fin (k : ℕ) :
     GalaxyType.IntInterval (.fin k) = Set.Icc (0 : ℤ) (k : ℤ) := rfl
 
@@ -439,6 +461,7 @@ def orderIsoNatIciZero : ℕ ≃o ↥(Set.Ici (0 : ℤ)) where
   map_rel_iff' := by intro _ _; exact Int.ofNat_le
 
 @[simp] theorem orderIsoNatIciZero_apply (n : ℕ) : (orderIsoNatIciZero n : ℤ) = (n : ℤ) := rfl
+
 @[simp] theorem orderIsoNatIciZero_symm_apply (z : ↥(Set.Ici (0 : ℤ))) :
     orderIsoNatIciZero.symm z = z.1.toNat := rfl
 
@@ -457,6 +480,7 @@ def orderIsoNatDualIicZero : ℕᵒᵈ ≃o ↥(Set.Iic (0 : ℤ)) where
 
 @[simp] theorem orderIsoNatDualIicZero_apply (n : ℕᵒᵈ) :
     (orderIsoNatDualIicZero n : ℤ) = -((OrderDual.ofDual n : ℕ) : ℤ) := rfl
+
 @[simp] theorem orderIsoNatDualIicZero_symm_apply (z : ↥(Set.Iic (0 : ℤ))) :
     orderIsoNatDualIicZero.symm z = OrderDual.toDual (-z.1).toNat := rfl
 
@@ -472,6 +496,7 @@ def orderIsoFinIccZero (k : ℕ) : Fin (k + 1) ≃o ↥(Set.Icc (0 : ℤ) (k : �
 
 @[simp] theorem orderIsoFinIccZero_apply (k : ℕ) (i : Fin (k + 1)) :
     (orderIsoFinIccZero k i : ℤ) = (i.1 : ℤ) := rfl
+
 @[simp] theorem orderIsoFinIccZero_symm_apply_val (k : ℕ) (z : ↥(Set.Icc (0 : ℤ) (k : ℤ))) :
     ((orderIsoFinIccZero k).symm z).1 = z.1.toNat := rfl
 

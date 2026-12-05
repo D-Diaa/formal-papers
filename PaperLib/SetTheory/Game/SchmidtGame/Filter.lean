@@ -102,18 +102,22 @@ private lemma bob_subset_alice_of_lt_prefix {α β : ℝ} {n : ℕ} {B : Fin (n 
 /-! ### 2-adic interleaving schedule and Schmidt's countable intersection theorem -/
 
 private def scheduleIdx (k m : ℕ) : ℕ := 2 ^ k * (2 * m + 1) - 1
+
 private lemma scheduleIdx_add_one (k m : ℕ) : scheduleIdx k m + 1 = 2 ^ k * (2 * m + 1) := by
   have hpos : 1 ≤ 2 ^ k * (2 * m + 1) := Nat.mul_pos (Nat.two_pow_pos k) (Nat.succ_pos _)
   dsimp [scheduleIdx]; omega
+
 private lemma scheduleIdx_succ (k m : ℕ) :
     scheduleIdx k (m + 1) = scheduleIdx k m + 2 ^ (k + 1) := by
   have h1 := scheduleIdx_add_one k (m + 1)
   have h2 := scheduleIdx_add_one k m
   have h3 : 2 ^ k * (2 * (m + 1) + 1) = 2 ^ k * (2 * m + 1) + 2 ^ (k + 1) := by ring
   omega
+
 private lemma scheduleIdx_strictMono (k : ℕ) : StrictMono (scheduleIdx k) :=
   strictMono_nat_of_lt_succ fun m ↦ by
     rw [scheduleIdx_succ]; exact Nat.lt_add_of_pos_right (Nat.two_pow_pos (k + 1))
+
 private lemma scheduleIdx_mono (k : ℕ) {j m : ℕ} (h : j ≤ m) :
     scheduleIdx k j ≤ scheduleIdx k m :=
   (scheduleIdx_strictMono k).monotone h
@@ -125,6 +129,7 @@ private def twoAdicSplit : ℕ → ℕ × ℕ
       let p := twoAdicSplit ((n + 1) / 2)
       (p.1 + 1, p.2)
     else (0, n / 2)
+
 private lemma twoAdicSplit_spec (N : ℕ) (hN : 0 < N) :
     2 ^ (twoAdicSplit N).1 * (2 * (twoAdicSplit N).2 + 1) = N := by
   induction N using Nat.strong_induction_on with
@@ -138,6 +143,7 @@ private lemma twoAdicSplit_spec (N : ℕ) (hN : 0 < N) :
         have hih := ih ((n + 1) / 2) (Nat.div_lt_self (Nat.succ_pos n) (by decide)) (by omega)
         rw [pow_succ', mul_assoc, hih]; omega
       · simp only [he, ↓reduceIte, pow_zero, one_mul]; omega
+
 private lemma twoAdicSplit_mul_odd (k m : ℕ) :
     twoAdicSplit (2 ^ k * (2 * m + 1)) = (k, m) := by
   induction k with
@@ -157,23 +163,28 @@ private lemma twoAdicSplit_mul_odd (k m : ℕ) :
     simp only [hev, ↓reduceIte, hdiv, ih]
 
 private def sched (n : ℕ) : ℕ × ℕ := twoAdicSplit (n + 1)
+
 private lemma scheduleIdx_sched (n : ℕ) : scheduleIdx (sched n).1 (sched n).2 = n := by
   have h1 := scheduleIdx_add_one (sched n).1 (sched n).2
   have h2 := twoAdicSplit_spec (n + 1) (Nat.succ_pos n)
   dsimp [sched] at h1 ⊢; omega
+
 private lemma sched_scheduleIdx (k m : ℕ) : sched (scheduleIdx k m) = (k, m) := by
   dsimp [sched]; rw [scheduleIdx_add_one]; exact twoAdicSplit_mul_odd k m
 
 private noncomputable def effBeta (α β : ℝ) (k : ℕ) : ℝ :=
   β * (α * β) ^ (2 ^ (k + 1) - 1)
+
 private lemma effBeta_pos {α β : ℝ} (hα0 : 0 < α) (hβ0 : 0 < β) (k : ℕ) :
     0 < effBeta α β k :=
   mul_pos hβ0 (pow_pos (mul_pos hα0 hβ0) _)
+
 private lemma effBeta_lt_one {α β : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hβ0 : 0 < β) (hβ1 : β < 1) (k : ℕ) : effBeta α β k < 1 := by
   have hpow : (α * β) ^ (2 ^ (k + 1) - 1) ≤ 1 :=
     pow_le_one₀ (mul_nonneg hα0.le hβ0.le) ((mul_le_of_le_one_left hβ0.le hα1).trans hβ1.le)
   exact (mul_le_of_le_one_right hβ0.le hpow).trans_lt hβ1
+
 private lemma effBeta_mul_alpha (α β : ℝ) (k : ℕ) :
     effBeta α β k * α = (α * β) ^ (2 ^ (k + 1)) := by
   dsimp [effBeta]
@@ -188,12 +199,14 @@ private def interleaveStrategy (τ : ℕ → AliceStrategy) : AliceStrategy :=
       B ⟨scheduleIdx (sched n).1 i.val,
         Nat.lt_succ_of_le ((scheduleIdx_mono (sched n).1
           (Nat.lt_succ_iff.mp i.isLt)).trans_eq (scheduleIdx_sched n))⟩
+
 private lemma aliceStrategy_eval_eq (τ : ℕ → AliceStrategy)
     {k₁ k₂ m₁ m₂ : ℕ} (hk : k₁ = k₂) (hm : m₁ = m₂)
     {B₁ : Fin (m₁ + 1) → Interval} {B₂ : Fin (m₂ + 1) → Interval}
     (hB : ∀ i : ℕ, (h1 : i < m₁ + 1) → (h2 : i < m₂ + 1) → B₁ ⟨i, h1⟩ = B₂ ⟨i, h2⟩) :
     τ k₁ m₁ B₁ = τ k₂ m₂ B₂ := by
   subst hk; subst hm; congr 1; funext i; exact hB i.val i.isLt i.isLt
+
 private lemma interleaveStrategy_at_scheduleIdx (τ : ℕ → AliceStrategy)
     (k m : ℕ) (B : Fin (scheduleIdx k m + 1) → Interval) :
     interleaveStrategy τ (scheduleIdx k m) B =
@@ -204,6 +217,7 @@ private lemma interleaveStrategy_at_scheduleIdx (τ : ℕ → AliceStrategy)
   have hk : (sched (scheduleIdx k m)).1 = k := congrArg Prod.fst hs
   exact aliceStrategy_eval_eq τ hk (congrArg Prod.snd hs) fun i _ _ ↦ by
     congr 1; ext; dsimp only; rw [hk]
+
 private lemma playAlice_interleaveStrategy (τ : ℕ → AliceStrategy)
     (B : ℕ → Interval) (k m : ℕ) :
     playAlice (interleaveStrategy τ) B (scheduleIdx k m) =
@@ -483,19 +497,24 @@ theorem IsAlphaWinning.mono_alpha {α' α : ℝ} {T : Set ℝ}
 /-! ### Reflection invariance -/
 
 private def reflectInterval (I : Interval) : Interval := ⟨-I.right, -I.left⟩
+
 private lemma reflectInterval_invol (I : Interval) :
     reflectInterval (reflectInterval I) = I := by ext <;> simp [reflectInterval]
+
 private lemma length_reflectInterval (I : Interval) :
     (reflectInterval I).length = I.length := by
   rw [Interval.length_def, Interval.length_def]; dsimp only [reflectInterval]; ring
+
 private lemma toSet_reflectInterval (I : Interval) :
     (reflectInterval I).toSet = Neg.neg '' I.toSet := by
   ext x; simp only [Interval.mem_toSet_iff, Set.mem_image, reflectInterval]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨-x, ⟨by linarith [h2], by linarith [h1]⟩, neg_neg x⟩,
     fun ⟨_, ⟨h1, h2⟩, hy⟩ ↦ ⟨by linarith [h2, hy], by linarith [h1, hy]⟩⟩
+
 private lemma isPosInterval_reflectInterval_iff (I : Interval) :
     IsPosInterval (reflectInterval I) ↔ IsPosInterval I := by
   rw [isPosInterval_iff, isPosInterval_iff, length_reflectInterval]
+
 private lemma isLegalMove_reflectInterval_iff (r : ℝ) (I J : Interval) :
     IsLegalMove r (reflectInterval I) (reflectInterval J) ↔ IsLegalMove r I J := by
   simp only [isLegalMove_iff, isPosInterval_reflectInterval_iff, length_reflectInterval,

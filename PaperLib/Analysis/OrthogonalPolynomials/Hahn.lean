@@ -88,15 +88,20 @@ private lemma neg_one_pow_sq {R : Type*} [CommRing R] (k : ℕ) : ((-1 : R) ^ k)
   rw [← pow_mul, mul_comm, pow_mul]; norm_num
 
 private noncomputable def fwdDiff {R : Type*} [CommRing R] (P : R[X]) : R[X] := P.comp (X + 1) - P
+
 private lemma fwdDiff_fun {R : Type*} [CommRing R] :
     (fwdDiff : R[X] → R[X]) = fun P ↦ P.comp (X + 1) - P := rfl
+
 private lemma eval_fwdDiff {R : Type*} [CommRing R] (P : R[X]) (x : R) :
     (fwdDiff P).eval x = P.eval (x + 1) - P.eval x := by simp [fwdDiff]
+
 private lemma fwdDiff_sum {R ι : Type*} [CommRing R] (s : Finset ι) (P : ι → R[X]) :
     fwdDiff (∑ i ∈ s, P i) = ∑ i ∈ s, fwdDiff (P i) := by
   simp only [fwdDiff, sum_comp, sum_sub_distrib]
+
 private lemma fwdDiff_C_mul {R : Type*} [CommRing R] (c : R) (P : R[X]) :
     fwdDiff (C c * P) = C c * fwdDiff P := by simp only [fwdDiff, mul_comp, C_comp]; ring
+
 private lemma fwdDiff_C {R : Type*} [CommRing R] (c : R) : fwdDiff (C c) = 0 := by simp [fwdDiff]
 
 private lemma fwdDiff_X_pow_succ {R : Type*} [CommRing R] (n : ℕ) :

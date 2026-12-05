@@ -70,58 +70,74 @@ namespace CircleHardy
 /-! ### Private circle and $L^p$ helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma haar_vol : (volume : Measure UnitAddCircle) = μT := by
   simp [μT, AddCircle.volume_eq_smul_haarAddCircle]
+
 private lemma cont_toC : Continuous toC :=
   continuous_subtype_val.comp AddCircle.continuous_toCircle
+
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeq_pos (n : ℕ) : 0 < radialSeq n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp [radialSeq]; linarith
+
 private lemma radialSeq_lt_one (n : ℕ) : radialSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
       fun n ↦ by simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]; ring
   change Tendsto (fun n : ℕ ↦ 1 - 1 / ((n : ℝ) + 2)) atTop (𝓝 1)
   simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+
 private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : ℝ)) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_radialSeq
     (Eventually.of_forall radialSeq_lt_one)
+
 private lemma mul_circle_mem_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (z : Circle) :
     (r : ℂ) * (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rwa [mem_ball_zero_iff, norm_mul, Circle.norm_coe, mul_one, Complex.norm_of_nonneg hr0.le]
+
 private lemma exists_radialSeq_tendsto_ae (x : HardySpace) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ t ∂μT,
       Tendsto (fun k ↦ x.diskFunction ((radialSeq (ns k) : ℂ) * toC t)) atTop (𝓝 ((x : L2T) t)) :=
   (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero
     (x.tendsto_eLpNorm_diskFunction_sub.comp tendsto_radialSeq_nhdsLT)).exists_seq_tendsto_ae
+
 private lemma coe_toeplitz_hardyBasis_zero_ae {a : LinfT} (ha : a ∈ hardyMultiplierAlgebra) :
     ((toeplitz a (hardyBasis 0) : HardySpace) : L2T) =ᵐ[μT] (a : UnitAddCircle → ℂ) := by
   rw [coe_toeplitz_apply_of_mem_hardyMultiplierAlgebra ha]
   filter_upwards [Lp.multiplicationOperator_ae a ((hardyBasis 0 : HardySpace) : L2T),
     coeFn_fourierLp (T := 1) 2 0] with t ht h0
   rw [ht, coe_hardyBasis, coe_fourierBasis, Nat.cast_zero, h0, fourier_zero, smul_eq_mul, mul_one]
+
 private lemma star_lpSMul (a : LinfT) (g : L2T) : star (a • g) = star a • star g := by
   apply Lp.ext
   filter_upwards [Lp.coeFn_star (a • g), Lp.coeFn_lpSMul (r := 2) a g,
     Lp.coeFn_lpSMul (r := 2) (star a) (star g), Lp.coeFn_star a, Lp.coeFn_star g]
     with t h1 h2 h3 h4 h5
   simp only [h1, h2, h3, h4, h5, Pi.star_apply, Pi.smul_apply', smul_eq_mul, star_mul']
+
 private lemma lpSMul_lpSMul (a b : LinfT) (g : L2T) : a • (b • g) = (a * b) • g := by
   apply Lp.ext
   filter_upwards [Lp.coeFn_lpSMul (r := 2) a (b • g), Lp.coeFn_lpSMul (r := 2) b g,
     Lp.coeFn_lpSMul (r := 2) (a * b) g, Lp.coeFn_mul a b] with t h1 h2 h3 h4
   simp only [h1, h2, h3, h4, Pi.smul_apply', Pi.mul_apply, smul_eq_mul, mul_assoc]
+
 private lemma one_lpSMul (h : L2T) : (1 : LinfT) • h = h := by
   apply Lp.ext
   filter_upwards [Lp.coeFn_lpSMul (r := 2) (1 : LinfT) h,
     Lp.coeFn_one (E := ℂ) (μ := μT)] with t h1 h2
   simp [h1, h2]
+
 private lemma fourierLp_neg_one_smul_star_involutive (h : L2T) :
     fourierLp (T := 1) ∞ (-1) • star (fourierLp (T := 1) ∞ (-1) • star h) = h := by
   rw [star_lpSMul, star_star, star_fourierLp, neg_neg, lpSMul_lpSMul,
@@ -343,29 +359,36 @@ theorem coanalyticConjFlip_bijective : Function.Bijective coanalyticConjFlip :=
 
 @[simp] theorem coanalyticConjFlip_zero :
     coanalyticConjFlip (0 : ↥hardySubmoduleᗮ) = 0 := Subtype.ext (by simp)
+
 @[simp] theorem coanalyticConjFlip_add (f₁ f₂ : ↥hardySubmoduleᗮ) :
     coanalyticConjFlip (f₁ + f₂) = coanalyticConjFlip f₁ + coanalyticConjFlip f₂ :=
   Subtype.ext <| by
     simp only [coe_coanalyticConjFlip, Submodule.coe_add, star_add,
       ← Lp.multiplicationOperator_apply, map_add]
+
 @[simp] theorem coanalyticConjFlip_neg (f : ↥hardySubmoduleᗮ) :
     coanalyticConjFlip (-f) = -coanalyticConjFlip f := Subtype.ext (by simp)
+
 @[simp] theorem coanalyticConjFlip_sub (f₁ f₂ : ↥hardySubmoduleᗮ) :
     coanalyticConjFlip (f₁ - f₂) = coanalyticConjFlip f₁ - coanalyticConjFlip f₂ :=
   Subtype.ext (by simp [sub_eq_add_neg])
+
 @[simp] theorem coanalyticConjFlip_smul (c : ℂ) (f : ↥hardySubmoduleᗮ) :
     coanalyticConjFlip (c • f) = starRingEnd ℂ c • coanalyticConjFlip f :=
   Subtype.ext <| by
     simp only [coe_coanalyticConjFlip, Submodule.coe_smul_of_tower, star_smul,
       ← Lp.multiplicationOperator_apply, map_smul, RCLike.star_def]
+
 @[simp] theorem coanalyticConjFlipSymm_zero :
     coanalyticConjFlipSymm (0 : HardySpace) = 0 := Subtype.ext (by simp)
+
 @[simp] theorem coanalyticConjFlipSymm_add (g₁ g₂ : HardySpace) :
     coanalyticConjFlipSymm (g₁ + g₂) =
       coanalyticConjFlipSymm g₁ + coanalyticConjFlipSymm g₂ :=
   Subtype.ext <| by
     simp only [coe_coanalyticConjFlipSymm, Submodule.coe_add, star_add,
       ← Lp.multiplicationOperator_apply, map_add]
+
 @[simp] theorem coanalyticConjFlipSymm_smul (c : ℂ) (g : HardySpace) :
     coanalyticConjFlipSymm (c • g) = starRingEnd ℂ c • coanalyticConjFlipSymm g :=
   Subtype.ext <| by
@@ -445,6 +468,7 @@ private lemma fourierCoeff_hardyConjFn (g : L2T) (k : ℤ) :
       (Measure.measurePreserving_neg μT) g) : L2T) : UnitAddCircle → ℂ) k =
       starRingEnd ℂ (fourierCoeff g k) := by
   rw [Lp.fourierCoeff_star, Lp.fourierCoeff_compMeasurePreserving_neg, neg_neg, RCLike.star_def]
+
 private def hardyConj (g : HardySpace) : HardySpace :=
   ⟨star (Lp.compMeasurePreserving (fun t : UnitAddCircle ↦ -t)
       (Measure.measurePreserving_neg μT) (g : L2T)), by
@@ -452,28 +476,35 @@ private def hardyConj (g : HardySpace) : HardySpace :=
     change fourierCoeff ((star (Lp.compMeasurePreserving (fun t : UnitAddCircle ↦ -t)
       (Measure.measurePreserving_neg μT) (g : L2T)) : L2T) : UnitAddCircle → ℂ) k = 0
     rw [fourierCoeff_hardyConjFn, HardySpace.fourierCoeff_eq_zero g hk, map_zero]⟩
+
 private lemma hardyBasis_repr_hardyConj (g : HardySpace) (n : ℕ) :
     hardyBasis.repr (hardyConj g) n = starRingEnd ℂ (hardyBasis.repr g n) := by
   rw [hardyBasis_repr, hardyBasis_repr]; exact fourierCoeff_hardyConjFn (g : L2T) (n : ℤ)
+
 private lemma hardyConj_involutive (g : HardySpace) : hardyConj (hardyConj g) = g := by
   apply hardyBasis.repr.injective; ext n; simp [hardyBasis_repr_hardyConj]
+
 private lemma hardyConj_add (g₁ g₂ : HardySpace) :
     hardyConj (g₁ + g₂) = hardyConj g₁ + hardyConj g₂ := by
   apply hardyBasis.repr.injective; ext n; simp [hardyBasis_repr_hardyConj]
+
 private lemma hardyConj_smul (c : ℂ) (g : HardySpace) :
     hardyConj (c • g) = starRingEnd ℂ c • hardyConj g := by
   apply hardyBasis.repr.injective; ext n; simp [hardyBasis_repr_hardyConj]
+
 private lemma norm_hardyConj (g : HardySpace) : ‖hardyConj g‖ = ‖g‖ := by
   rw [← Submodule.norm_coe, ← Submodule.norm_coe g]
   change ‖star (Lp.compMeasurePreserving (fun t : UnitAddCircle ↦ -t)
     (Measure.measurePreserving_neg μT) (g : L2T))‖ = ‖(g : L2T)‖
   rw [norm_star, Lp.norm_compMeasurePreserving]
+
 private lemma continuous_hardyConj : Continuous hardyConj := by
   let φ : HardySpace →+ HardySpace :=
     { toFun := hardyConj
       map_zero' := by apply hardyBasis.repr.injective; ext n; simp [hardyBasis_repr_hardyConj]
       map_add' := hardyConj_add }
   exact (AddMonoidHomClass.isometry_of_norm φ norm_hardyConj).continuous
+
 private lemma hardyConj_hardyShift_pow (n : ℕ) (g : HardySpace) :
     hardyConj ((hardyShift ^ n) g) = (hardyShift ^ n) (hardyConj g) := by
   apply hardyBasis.repr.injective; ext k
@@ -485,6 +516,7 @@ private lemma hardyConj_hardyShift_pow (n : ℕ) (g : HardySpace) :
       HardySpace.fourierCoeff_eq_zero (hardyConj g) (by omega), map_zero]
   · obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ (k : ℤ) - n)
     rw [hm, ← hardyBasis_repr, ← hardyBasis_repr, hardyBasis_repr_hardyConj]
+
 private lemma isOuterHardy_hardyConj_of_isOuterHardy {g : HardySpace} (hg : IsOuterHardy g) :
     IsOuterHardy (hardyConj g) := by
   rw [isOuterHardy_iff]
@@ -514,6 +546,7 @@ private lemma isOuterHardy_hardyConj_of_isOuterHardy {g : HardySpace} (hg : IsOu
   have hw := htop_N (Submodule.mem_top (x := hardyConj w))
   change hardyConj (hardyConj w) ∈ M at hw
   rwa [hardyConj_involutive] at hw
+
 private lemma hardyConj_hardyFlip (f : ↥hardySubmoduleᗮ) :
     hardyConj (hardyFlip f) = coanalyticConjFlip f := by
   apply hardyBasis.repr.injective; ext n
@@ -1194,6 +1227,7 @@ private lemma max_log_le_self {r : ℝ} (hr : 0 ≤ r) : max (Real.log r) 0 ≤ 
   rcases eq_or_lt_of_le hr with rfl | hrpos
   · simp
   · exact (Real.log_le_sub_one_of_pos hrpos).trans (by linarith)
+
 private lemma exp_neg_max_log_mul_le_one {r : ℝ} (hr : 0 ≤ r) :
     Real.exp (-max (Real.log r) 0) * r ≤ 1 := by
   rcases le_or_gt r 1 with hr1 | hr1

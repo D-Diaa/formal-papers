@@ -102,10 +102,12 @@ fibers of any continuous surjection between Hausdorff spaces to the domain. -/
 def IsInverseFiberProperty (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : Prop :=
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
     {f : X → Y}, Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
       [T2Space X] [T2Space Y] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
@@ -115,10 +117,12 @@ lemma isInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → 
 def IsCompactInverseFiberProperty (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : Prop :=
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
     [CompactSpace X] {f : X → Y}, Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isCompactInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
       [T2Space X] [T2Space Y] [CompactSpace X] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsCompactInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
@@ -131,10 +135,12 @@ def IsCountablyCompactInverseFiberProperty
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
     [CountablyCompactSpace X] {f : X → Y},
     Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isCountablyCompactInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsCountablyCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X]
       [TopologicalSpace Y] [T2Space X] [T2Space Y] [CountablyCompactSpace X] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isCountablyCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsCountablyCompactInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
@@ -146,10 +152,12 @@ def IsSeqCompactInverseFiberProperty (P : (Z : Type u) → [TopologicalSpace Z] 
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
     [SeqCompactSpace X] {f : X → Y},
     Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isSeqCompactInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsSeqCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
       [T2Space X] [T2Space Y] [SeqCompactSpace X] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isSeqCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsSeqCompactInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [T2Space X] [T2Space Y]
@@ -160,10 +168,12 @@ lemma isSeqCompactInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpa
 def IsRegularInverseFiberProperty (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : Prop :=
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
     [T2Space Y] {f : X → Y}, Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isRegularInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
       [RegularSpace X] [T2Space X] [T2Space Y] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isRegularInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsRegularInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
@@ -176,10 +186,12 @@ def IsRegularCompactInverseFiberProperty
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
     [T2Space Y] [CompactSpace X] {f : X → Y},
     Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isRegularCompactInverseFiberProperty_def (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X]
       [TopologicalSpace Y] [RegularSpace X] [T2Space X] [T2Space Y] [CompactSpace X] {f : X → Y},
       Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isRegularCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) : IsRegularCompactInverseFiberProperty P ↔
       ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
@@ -192,11 +204,13 @@ def IsRegularCountablyCompactInverseFiberProperty
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
     [T2Space Y] [CountablyCompactSpace X] {f : X → Y},
     Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isRegularCountablyCompactInverseFiberProperty_def
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularCountablyCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X]
       [TopologicalSpace Y] [RegularSpace X] [T2Space X] [T2Space Y] [CountablyCompactSpace X]
       {f : X → Y}, Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isRegularCountablyCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularCountablyCompactInverseFiberProperty P ↔ ∀ {X Y : Type u} [TopologicalSpace X]
@@ -209,11 +223,13 @@ def IsRegularSeqCompactInverseFiberProperty
   ∀ {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] [RegularSpace X] [T2Space X]
     [T2Space Y] [SeqCompactSpace X] {f : X → Y},
     Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X
+
 lemma isRegularSeqCompactInverseFiberProperty_def
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularSeqCompactInverseFiberProperty P = (∀ {X Y : Type u} [TopologicalSpace X]
       [TopologicalSpace Y] [RegularSpace X] [T2Space X] [T2Space Y] [SeqCompactSpace X]
       {f : X → Y}, Continuous f → Surjective f → P Y → (∀ y : Y, P (f ⁻¹' {y})) → P X) := by rfl
+
 @[grind =] theorem isRegularSeqCompactInverseFiberProperty_iff
     (P : (Z : Type u) → [TopologicalSpace Z] → Prop) :
     IsRegularSeqCompactInverseFiberProperty P ↔ ∀ {X Y : Type u} [TopologicalSpace X]
@@ -225,51 +241,64 @@ variable {P : (Z : Type u) → [TopologicalSpace Z] → Prop}
 /-- Any inverse fiber property holds on compact Hausdorff domains. -/
 theorem IsInverseFiberProperty.isCompactInverseFiberProperty (h : IsInverseFiberProperty P) :
     IsCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any inverse fiber property holds on countably compact Hausdorff domains. -/
 theorem IsInverseFiberProperty.isCountablyCompactInverseFiberProperty
     (h : IsInverseFiberProperty P) : IsCountablyCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any inverse fiber property holds on sequentially compact Hausdorff domains. -/
 theorem IsInverseFiberProperty.isSeqCompactInverseFiberProperty (h : IsInverseFiberProperty P) :
     IsSeqCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any inverse fiber property is a regular inverse fiber property. -/
 theorem IsInverseFiberProperty.isRegularInverseFiberProperty (h : IsInverseFiberProperty P) :
     IsRegularInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any countably compact inverse fiber property holds on compact domains. -/
 theorem IsCountablyCompactInverseFiberProperty.isCompactInverseFiberProperty
     (h : IsCountablyCompactInverseFiberProperty P) :
     IsCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any countably compact inverse fiber property holds on sequentially compact domains. -/
 theorem IsCountablyCompactInverseFiberProperty.isSeqCompactInverseFiberProperty
     (h : IsCountablyCompactInverseFiberProperty P) :
     IsSeqCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any countably compact inverse fiber property is regular countably compact. -/
 theorem IsCountablyCompactInverseFiberProperty.isRegularCountablyCompactInverseFiberProperty
     (h : IsCountablyCompactInverseFiberProperty P) :
     IsRegularCountablyCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any compact inverse fiber property is regular compact. -/
 theorem IsCompactInverseFiberProperty.isRegularCompactInverseFiberProperty
     (h : IsCompactInverseFiberProperty P) :
     IsRegularCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any sequentially compact inverse fiber property is regular sequentially compact. -/
 theorem IsSeqCompactInverseFiberProperty.isRegularSeqCompactInverseFiberProperty
     (h : IsSeqCompactInverseFiberProperty P) :
     IsRegularSeqCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any regular inverse fiber property holds on regular compact domains. -/
 theorem IsRegularInverseFiberProperty.isRegularCompactInverseFiberProperty
     (h : IsRegularInverseFiberProperty P) :
     IsRegularCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any regular inverse fiber property holds on regular countably compact domains. -/
 theorem IsRegularInverseFiberProperty.isRegularCountablyCompactInverseFiberProperty
     (h : IsRegularInverseFiberProperty P) :
     IsRegularCountablyCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any regular inverse fiber property holds on regular sequentially compact domains. -/
 theorem IsRegularInverseFiberProperty.isRegularSeqCompactInverseFiberProperty
     (h : IsRegularInverseFiberProperty P) :
     IsRegularSeqCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any regular countably compact inverse fiber property holds on regular compact domains. -/
 theorem IsRegularCountablyCompactInverseFiberProperty.isRegularCompactInverseFiberProperty
     (h : IsRegularCountablyCompactInverseFiberProperty P) :
     IsRegularCompactInverseFiberProperty P := fun hf hs ↦ h hf hs
+
 /-- Any regular countably compact inverse fiber property holds on regular sequentially compact
 domains. -/
 theorem IsRegularCountablyCompactInverseFiberProperty.isRegularSeqCompactInverseFiberProperty
@@ -714,19 +743,26 @@ namespace OmegaSeqSplitSpace
 
 /-- Canonical inclusion of `FirstUncountableOrdinal × OnePoint ℕ` into `OmegaSeqSplitSpace`. -/
 def inl (p : FirstUncountableOrdinal × OnePoint ℕ) : OmegaSeqSplitSpace := Sum.inl p
+
 theorem inl_def (p : FirstUncountableOrdinal × OnePoint ℕ) : inl p = Sum.inl p := by rfl
+
 /-- The unique non-isolated apex `Sum.inr ()` of `OmegaSeqSplitSpace`. -/
 def apex : OmegaSeqSplitSpace := Sum.inr ()
+
 theorem apex_def : apex = Sum.inr () := by rfl
+
 /-- Base ordinal `0` in `FirstUncountableOrdinal`. -/
 def zeroOrd : FirstUncountableOrdinal := ⟨0, by rw [Cardinal.ord_aleph]; exact Ordinal.omega_pos 1⟩
 
 @[simp, grind =] theorem inl_inj {p q : FirstUncountableOrdinal × OnePoint ℕ} :
     inl p = inl q ↔ p = q := Sum.inl_injective.eq_iff
+
 @[simp] theorem inl_ne_apex (p : FirstUncountableOrdinal × OnePoint ℕ) :
     inl p ≠ apex := Sum.inl_ne_inr
+
 @[simp] theorem apex_ne_inl (p : FirstUncountableOrdinal × OnePoint ℕ) :
     apex ≠ inl p := Sum.inr_ne_inl
+
 /-- `OmegaSeqSplitSpace.inl` is injective. -/
 theorem inl_injective : Injective inl := Sum.inl_injective
 
@@ -741,15 +777,19 @@ theorem eq_inl_or_apex (x : OmegaSeqSplitSpace) : (∃ p, x = inl p) ∨ x = ape
 def basicNbhd (β : FirstUncountableOrdinal) (N : ℕ) : Set OmegaSeqSplitSpace :=
   {apex} ∪ {x : OmegaSeqSplitSpace | ∃ (α : FirstUncountableOrdinal) (n : ℕ),
     β < α ∧ N ≤ n ∧ x = inl (α, (n : OnePoint ℕ))}
+
 theorem basicNbhd_def (β : FirstUncountableOrdinal) (N : ℕ) :
     basicNbhd β N = {apex} ∪ {x : OmegaSeqSplitSpace | ∃ (α : FirstUncountableOrdinal) (n : ℕ),
       β < α ∧ N ≤ n ∧ x = inl (α, (n : OnePoint ℕ))} := by rfl
+
 @[simp] theorem apex_mem_basicNbhd (β : FirstUncountableOrdinal) (N : ℕ) :
     apex ∈ basicNbhd β N := Or.inl rfl
+
 @[grind =] theorem mem_basicNbhd_iff {β : FirstUncountableOrdinal} {N : ℕ}
     {x : OmegaSeqSplitSpace} : x ∈ basicNbhd β N ↔ x = apex ∨
       ∃ (α : FirstUncountableOrdinal) (n : ℕ), β < α ∧ N ≤ n ∧ x = inl (α, (n : OnePoint ℕ)) :=
   Iff.rfl
+
 @[simp, grind =] theorem inl_coe_mem_basicNbhd_iff {β α : FirstUncountableOrdinal} {N n : ℕ} :
     inl (α, (n : OnePoint ℕ)) ∈ basicNbhd β N ↔ β < α ∧ N ≤ n :=
   ⟨fun h ↦ by
@@ -758,6 +798,7 @@ theorem basicNbhd_def (β : FirstUncountableOrdinal) (N : ℕ) :
     · obtain ⟨rfl, hn⟩ := Prod.ext_iff.mp (inl_inj.mp hEq)
       exact ⟨hβα', (OnePoint.coe_eq_coe.mp hn) ▸ hNn'⟩,
    fun ⟨hβα, hNn⟩ ↦ Or.inr ⟨α, n, hβα, hNn, rfl⟩⟩
+
 @[simp] theorem inl_infty_notMem_basicNbhd (β α : FirstUncountableOrdinal) (N : ℕ) :
     inl (α, ∞) ∉ basicNbhd β N := fun h ↦ by
   rcases h with hEq | ⟨_, n, _, _, hEq⟩
@@ -933,10 +974,13 @@ namespace OmegaSeqSplitSpace
 def proj : OmegaSeqSplitSpace → OnePoint ℕ
   | Sum.inl p => p.2
   | Sum.inr () => ∞
+
 lemma proj_def (x : OmegaSeqSplitSpace) :
     proj x = match x with | Sum.inl p => p.2 | Sum.inr () => ∞ := by rfl
+
 @[simp] theorem proj_inl (α : FirstUncountableOrdinal) (y : OnePoint ℕ) :
     proj (inl (α, y)) = y := by rfl
+
 @[simp] theorem proj_apex : proj apex = ∞ := by rfl
 
 /-- `OmegaSeqSplitSpace.proj` is continuous. -/

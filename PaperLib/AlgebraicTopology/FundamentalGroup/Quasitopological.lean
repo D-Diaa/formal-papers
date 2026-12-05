@@ -210,7 +210,9 @@ instance instContinuousEval (x₀ : X) : ContinuousEval (BasedLoop x₀) I X :=
     (show BasedLoop x₀ from ⟨γ, h⟩) t = γ t := (rfl)
 
 @[simp] theorem val_apply (γ : BasedLoop x₀) (t : I) : γ.1 t = γ t := (rfl)
+
 @[simp, grind =] theorem source (γ : BasedLoop x₀) : γ 0 = x₀ := γ.2.1
+
 @[simp, grind =] theorem target (γ : BasedLoop x₀) : γ 1 = x₀ := γ.2.2
 
 @[ext] theorem ext {γ γ' : BasedLoop x₀} (h : ∀ t, γ t = γ' t) : γ = γ' :=
@@ -270,6 +272,7 @@ theorem continuous_iff {Y : Type*} [TopologicalSpace Y] {f : Y → BasedLoop x�
   target' := γ.2.2
 
 theorem toPath_def (γ : BasedLoop x₀) : γ.toPath = ⟨γ.1, γ.2.1, γ.2.2⟩ := (rfl)
+
 @[simp, grind =] theorem toPath_apply (γ : BasedLoop x₀) (t : I) : γ.toPath t = γ t := (rfl)
 
 /-- Package an ordinary loop `γ : Path x₀ x₀` as an element of `BasedLoop x₀`. -/
@@ -277,9 +280,11 @@ theorem toPath_def (γ : BasedLoop x₀) : γ.toPath = ⟨γ.1, γ.2.1, γ.2.2�
   ⟨γ.toContinuousMap, γ.source, γ.target⟩
 
 theorem ofPath_def (γ : Path x₀ x₀) : ofPath γ = ⟨γ.toContinuousMap, γ.source, γ.target⟩ := (rfl)
+
 @[simp, grind =] theorem ofPath_apply (γ : Path x₀ x₀) (t : I) : ofPath γ t = γ t := (rfl)
 
 @[simp, grind =] theorem toPath_ofPath (γ : Path x₀ x₀) : (ofPath γ).toPath = γ := by ext; rfl
+
 @[simp, grind =] theorem ofPath_toPath (γ : BasedLoop x₀) : ofPath γ.toPath = γ := by ext; rfl
 
 /-- Canonical bijection `BasedLoop x₀ ≃ Path x₀ x₀`. -/
@@ -290,6 +295,7 @@ def equivPath (x₀ : X) : BasedLoop x₀ ≃ Path x₀ x₀ where
   right_inv := toPath_ofPath
 
 @[simp, grind =] theorem equivPath_apply (γ : BasedLoop x₀) : equivPath x₀ γ = γ.toPath := (rfl)
+
 @[simp, grind =] theorem equivPath_symm_apply (γ : Path x₀ x₀) :
     (equivPath x₀).symm γ = ofPath γ := (rfl)
 
@@ -297,8 +303,11 @@ def equivPath (x₀ : X) : BasedLoop x₀ ≃ Path x₀ x₀ where
 @[expose] def refl (x₀ : X) : BasedLoop x₀ := ofPath (Path.refl x₀)
 
 theorem refl_def (x₀ : X) : refl x₀ = ofPath (Path.refl x₀) := (rfl)
+
 @[simp, grind =] theorem refl_apply (x₀ : X) (t : I) : refl x₀ t = x₀ := (rfl)
+
 @[simp, grind =] theorem toPath_refl (x₀ : X) : (refl x₀).toPath = Path.refl x₀ := (rfl)
+
 @[simp, grind =] theorem ofPath_refl (x₀ : X) : ofPath (Path.refl x₀) = refl x₀ := (rfl)
 
 /-- `BasedLoop x₀` is inhabited by the constant loop `refl x₀`. -/
@@ -308,10 +317,13 @@ instance instInhabited (x₀ : X) : Inhabited (BasedLoop x₀) := ⟨refl x₀�
 @[expose] def toBasedPath (γ : BasedLoop x₀) : BasedPath x₀ := ⟨γ.1, γ.2.1⟩
 
 theorem toBasedPath_def (γ : BasedLoop x₀) : γ.toBasedPath = ⟨γ.1, γ.2.1⟩ := (rfl)
+
 @[simp, grind =] theorem toBasedPath_apply (γ : BasedLoop x₀) (t : I) :
     γ.toBasedPath t = γ t := (rfl)
+
 @[simp, grind =] theorem endpoint_toBasedPath (γ : BasedLoop x₀) :
     BasedPath.endpoint γ.toBasedPath = x₀ := γ.2.2
+
 @[simp, grind =] theorem toBasedPath_ofPath (γ : Path x₀ x₀) :
     (ofPath γ).toBasedPath = BasedPath.ofPath γ := (rfl)
 
@@ -358,8 +370,11 @@ def symm : BasedLoop x₀ ≃ₜ BasedLoop x₀ where
   ext; rfl
 
 theorem symm_apply (γ : BasedLoop x₀) (t : I) : symm γ t = γ (unitInterval.symm t) := (rfl)
+
 @[simp, grind =] theorem symm_symm (γ : BasedLoop x₀) : symm (symm γ) = γ := symm.left_inv γ
+
 @[simp, grind =] theorem symm_eq_symm : (symm (x₀ := x₀)).symm = symm := by ext; rfl
+
 @[simp, grind =] theorem symm_refl (x₀ : X) : symm (refl x₀) = refl x₀ := by ext; rfl
 
 /-- Loop concatenation `Ω(X, x₀) × Ω(X, x₀) → Ω(X, x₀)` sending `(α, β)` to `α · β`. -/
@@ -418,6 +433,7 @@ theorem mapOfEq_def {x₀ : X} {y₀ : Y} (f : C(X, Y)) (hf : f x₀ = y₀) :
 def map (f : C(X, Y)) (x₀ : X) : C(BasedLoop x₀, BasedLoop (f x₀)) := mapOfEq f rfl
 
 theorem map_def (f : C(X, Y)) (x₀ : X) : map f x₀ = mapOfEq f rfl := (rfl)
+
 @[simp, grind =] theorem mapOfEq_rfl (f : C(X, Y)) (x₀ : X) :
     mapOfEq f (rfl : f x₀ = f x₀) = map f x₀ := (rfl)
 
@@ -552,22 +568,30 @@ instance instInhabited : Inhabited (QuasitopologicalFundamentalGroup X x₀) := 
 
 @[simp, grind =] theorem toFundamentalGroup_one :
     (1 : QuasitopologicalFundamentalGroup X x₀).toFundamentalGroup = 1 := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_mul (a b : QuasitopologicalFundamentalGroup X x₀) :
     (a * b).toFundamentalGroup = a.toFundamentalGroup * b.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_inv (a : QuasitopologicalFundamentalGroup X x₀) :
     a⁻¹.toFundamentalGroup = a.toFundamentalGroup⁻¹ := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_div (a b : QuasitopologicalFundamentalGroup X x₀) :
     (a / b).toFundamentalGroup = a.toFundamentalGroup / b.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_pow
     (a : QuasitopologicalFundamentalGroup X x₀) (n : ℕ) :
     (a ^ n).toFundamentalGroup = a.toFundamentalGroup ^ n := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_zpow
     (a : QuasitopologicalFundamentalGroup X x₀) (n : ℤ) :
     (a ^ n).toFundamentalGroup = a.toFundamentalGroup ^ n := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_one :
     ofFundamentalGroup (1 : FundamentalGroup X x₀) = 1 := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_mul (g h : FundamentalGroup X x₀) :
     ofFundamentalGroup (g * h) = ofFundamentalGroup g * ofFundamentalGroup h := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_inv (g : FundamentalGroup X x₀) :
     ofFundamentalGroup g⁻¹ = (ofFundamentalGroup g)⁻¹ := (rfl)
 
@@ -582,6 +606,7 @@ def equivFundamentalGroup : QuasitopologicalFundamentalGroup X x₀ ≃* Fundame
 
 @[simp, grind =] theorem equivFundamentalGroup_apply (a : QuasitopologicalFundamentalGroup X x₀) :
     equivFundamentalGroup a = a.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem equivFundamentalGroup_symm_apply (g : FundamentalGroup X x₀) :
     equivFundamentalGroup.symm g = ofFundamentalGroup g := (rfl)
 
@@ -738,8 +763,10 @@ def invHomeomorph :
 
 @[simp, grind =] theorem invHomeomorph_apply (g : QuasitopologicalFundamentalGroup X x₀) :
     invHomeomorph g = g⁻¹ := (rfl)
+
 @[grind =] theorem invHomeomorph_symm_apply (g : QuasitopologicalFundamentalGroup X x₀) :
     invHomeomorph.symm g = g⁻¹ := (rfl)
+
 @[simp, grind =] theorem invHomeomorph_symm :
     (invHomeomorph (X := X) (x₀ := x₀)).symm = invHomeomorph := by ext : 1; rfl
 
@@ -774,8 +801,10 @@ def mulLeftHomeomorph (g : QuasitopologicalFundamentalGroup X x₀) :
 
 @[simp, grind =] theorem mulLeftHomeomorph_apply (g h : QuasitopologicalFundamentalGroup X x₀) :
     mulLeftHomeomorph g h = g * h := (rfl)
+
 @[grind =] theorem mulLeftHomeomorph_symm_apply
     (g h : QuasitopologicalFundamentalGroup X x₀) : (mulLeftHomeomorph g).symm h = g⁻¹ * h := (rfl)
+
 @[simp, grind =] theorem mulLeftHomeomorph_symm (g : QuasitopologicalFundamentalGroup X x₀) :
     (mulLeftHomeomorph g).symm = mulLeftHomeomorph g⁻¹ := by ext : 1; rfl
 
@@ -792,8 +821,10 @@ def mulRightHomeomorph (g : QuasitopologicalFundamentalGroup X x₀) :
 
 @[simp, grind =] theorem mulRightHomeomorph_apply (g h : QuasitopologicalFundamentalGroup X x₀) :
     mulRightHomeomorph g h = h * g := (rfl)
+
 @[grind =] theorem mulRightHomeomorph_symm_apply
     (g h : QuasitopologicalFundamentalGroup X x₀) : (mulRightHomeomorph g).symm h = h * g⁻¹ := (rfl)
+
 @[simp, grind =] theorem mulRightHomeomorph_symm (g : QuasitopologicalFundamentalGroup X x₀) :
     (mulRightHomeomorph g).symm = mulRightHomeomorph g⁻¹ := by ext : 1; rfl
 

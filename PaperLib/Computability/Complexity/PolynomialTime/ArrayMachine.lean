@@ -48,7 +48,9 @@ def unaryUnit (n : ℕ) : List Unit := List.replicate n ()
 lemma unaryUnit_def (n : ℕ) : unaryUnit n = List.replicate n () := by rfl
 
 @[simp, grind =] lemma length_unaryUnit (n : ℕ) : (unaryUnit n).length = n := by simp [unaryUnit]
+
 @[simp, grind =] lemma unaryUnit_zero : unaryUnit 0 = [] := by rfl
+
 @[simp, grind =] lemma unaryUnit_succ (n : ℕ) : unaryUnit (n + 1) = () :: unaryUnit n := by rfl
 
 /-- Bounded forward unary iteration: starting from `init x`, repeatedly applies
@@ -314,6 +316,7 @@ private noncomputable def revTailBoolComputableInPolyTime :
 /-! ### Bounded unary iteration core machine (`FinTM2`, strictly finite alphabets) -/
 
 private abbrev IterK (K : Type) := K ⊕ Fin 8
+
 private abbrev IterΛ (Λ : Type) := Λ ⊕ Fin 11
 
 private abbrev iterΓ {K : Type} (Γ : K → Type) (αΓ : Type) : IterK K → Type
@@ -855,9 +858,11 @@ namespace Computability
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
 

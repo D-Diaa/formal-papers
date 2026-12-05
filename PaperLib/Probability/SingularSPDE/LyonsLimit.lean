@@ -232,6 +232,7 @@ induced by $A : \mathbb{R}^d \to \mathbb{R}^e$. -/
 def tensorLinearMap (A : (Fin d → ℝ) →L[ℝ] (Fin e → ℝ)) (u : TruncatedTensor d N) :
     TruncatedTensor e N :=
   fun k w ↦ ∑ σ : Fin k.1 → Fin d, (∏ r : Fin k.1, A (Pi.single (σ r) 1) (w r)) * u k σ
+
 /-- Definitional unfolding of `tensorLinearMap`. -/
 lemma tensorLinearMap_def (A : (Fin d → ℝ) →L[ℝ] (Fin e → ℝ)) (u : TruncatedTensor d N) :
     tensorLinearMap A u = fun k w ↦
@@ -333,6 +334,7 @@ noncomputable def pRoughPathLinearMap (A : (Fin d → ℝ) →L[ℝ] (Fin e → 
     rw [hz, hz2, sub_zero, sub_zero] at h0
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (pow_nonneg (by positivity) _)]
     exact ENNReal.ofReal_le_ofReal h0⟩⟩
+
 /-- Definitional unfolding of `pRoughPathLinearMap`. -/
 lemma pRoughPathLinearMap_def (A : (Fin d → ℝ) →L[ℝ] (Fin e → ℝ)) (X : PRoughPath d hp a b) :
     (pRoughPathLinearMap A X).toFun = fun s t ↦ tensorLinearMap A (X.toFun s t) := by rfl
@@ -779,6 +781,7 @@ noncomputable def rotatingWaveSol (n : ℕ) (t : ℝ) : Fin 3 → ℝ :=
     ∫ r in (0 : ℝ)..t,
       Real.sin (rotatingWave n r 0) * deriv (rotatingWave n) r 1 -
         Real.sin (rotatingWave n r 1) * deriv (rotatingWave n) r 0]
+
 /-- Definitional unfolding of `rotatingWaveSol`. -/
 lemma rotatingWaveSol_def (n : ℕ) (t : ℝ) :
     rotatingWaveSol n t = ![rotatingWave n t 0, rotatingWave n t 1,
@@ -1001,6 +1004,7 @@ theorem not_exists_continuous_supNorm_itoMap :
 $V(y)(v) = 2\sqrt{\min(|y_0|, 1)}\,v$. -/
 noncomputable def peanoSqrtVF (y : Fin 1 → ℝ) : (Fin 1 → ℝ) →L[ℝ] (Fin 1 → ℝ) :=
   (2 * Real.sqrt (min |y 0| 1)) • ContinuousLinearMap.id ℝ (Fin 1 → ℝ)
+
 /-- Definitional unfolding of `peanoSqrtVF`. -/
 lemma peanoSqrtVF_def (y : Fin 1 → ℝ) :
     peanoSqrtVF y = (2 * Real.sqrt (min |y 0| 1)) • ContinuousLinearMap.id ℝ (Fin 1 → ℝ) := by rfl

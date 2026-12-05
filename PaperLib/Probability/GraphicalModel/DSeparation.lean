@@ -39,85 +39,109 @@ variable {V : Type*}
 /-- The ancestral closure $\mathrm{an}_D(S) = \{u \in V : \exists s \in S,\, u \to^* s\}$ in $D$. -/
 def ancestralClosure (D : Digraph V) (S : Set V) : Set V :=
   {u : V | ∃ s ∈ S, ReflTransGen D.Adj u s}
+
 /-- Definitional equality for `Digraph.ancestralClosure`. -/
 lemma ancestralClosure_def (D : Digraph V) (S : Set V) :
     D.ancestralClosure S = {u : V | ∃ s ∈ S, ReflTransGen D.Adj u s} := rfl
+
 /-- Membership characterization of `D.ancestralClosure S` via directed reachability. -/
 @[simp, grind =] theorem mem_ancestralClosure_iff {D : Digraph V} {S : Set V} {u : V} :
     u ∈ D.ancestralClosure S ↔ ∃ s ∈ S, ReflTransGen D.Adj u s := .rfl
+
 /-- Every vertex subset $S$ is contained in its ancestral closure $\mathrm{an}_D(S)$. -/
 theorem subset_ancestralClosure (D : Digraph V) (S : Set V) : S ⊆ D.ancestralClosure S :=
   fun u hu ↦ ⟨u, hu, .refl⟩
+
 /-- Ancestral closure is monotone with respect to subset inclusion. -/
 @[gcongr, mono] theorem ancestralClosure_mono {D : Digraph V} {S T : Set V} (hST : S ⊆ T) :
     D.ancestralClosure S ⊆ D.ancestralClosure T := fun _ ⟨s, hs, hus⟩ ↦ ⟨s, hST hs, hus⟩
+
 /-- Ancestral closure distributes over binary union. -/
 @[simp, grind =] theorem ancestralClosure_union (D : Digraph V) (S T : Set V) :
     D.ancestralClosure (S ∪ T) = D.ancestralClosure S ∪ D.ancestralClosure T := by
   ext u; simp only [mem_ancestralClosure_iff, Set.mem_union]
   exact ⟨fun ⟨s, hs, hus⟩ ↦ hs.elim (fun h ↦ .inl ⟨s, h, hus⟩) (fun h ↦ .inr ⟨s, h, hus⟩),
     fun h ↦ h.elim (fun ⟨s, hs, hus⟩ ↦ ⟨s, .inl hs, hus⟩) (fun ⟨s, ht, hus⟩ ↦ ⟨s, .inr ht, hus⟩)⟩
+
 /-- The ancestral closure of `∅` is `∅`. -/
 @[simp, grind =] theorem ancestralClosure_empty (D : Digraph V) : D.ancestralClosure ∅ = ∅ := by
   ext; simp
+
 /-- The ancestral closure of `Set.univ` is `Set.univ`. -/
 @[simp] theorem ancestralClosure_univ (D : Digraph V) : D.ancestralClosure Set.univ = Set.univ :=
   Set.eq_univ_of_univ_subset (D.subset_ancestralClosure Set.univ)
+
 /-- Ancestral closure is idempotent: $\mathrm{an}_D(\mathrm{an}_D(S)) = \mathrm{an}_D(S)$. -/
 @[simp, grind =] theorem ancestralClosure_idem (D : Digraph V) (S : Set V) :
     D.ancestralClosure (D.ancestralClosure S) = D.ancestralClosure S :=
   Set.Subset.antisymm (fun _ ⟨_, ⟨t, ht, hst⟩, hus⟩ ↦ ⟨t, ht, hus.trans hst⟩)
     (D.subset_ancestralClosure _)
+
 /-- A subset $U \subseteq V$ is ancestral in $D$ if $u \to v$ and $v \in U$ imply $u \in U$. -/
 def IsAncestral (D : Digraph V) (U : Set V) : Prop := ∀ ⦃u v : V⦄, D.Adj u v → v ∈ U → u ∈ U
+
 /-- Definitional equality for `Digraph.IsAncestral`. -/
 lemma isAncestral_def (D : Digraph V) (U : Set V) :
     D.IsAncestral U = ∀ ⦃u v : V⦄, D.Adj u v → v ∈ U → u ∈ U := rfl
+
 /-- Backward-closure characterization of `Digraph.IsAncestral`. -/
 @[simp, grind =] theorem isAncestral_iff {D : Digraph V} {U : Set V} :
     D.IsAncestral U ↔ ∀ ⦃u v : V⦄, D.Adj u v → v ∈ U → u ∈ U := .rfl
+
 /-- An ancestral subset $U$ is backward closed under reflexive-transitive reachability. -/
 theorem IsAncestral.mem_of_reflTransGen {D : Digraph V} {U : Set V} (hU : D.IsAncestral U)
     {u v : V} (huv : ReflTransGen D.Adj u v) (hv : v ∈ U) : u ∈ U := by
   induction huv with
   | refl => exact hv
   | tail _ hxy ih => exact ih (hU hxy hv)
+
 /-- A subset $U \subseteq V$ is ancestral in $D$ if and only if $\mathrm{an}_D(U) = U$. -/
 theorem isAncestral_iff_ancestralClosure_eq {D : Digraph V} {U : Set V} :
     D.IsAncestral U ↔ D.ancestralClosure U = U := by
   refine ⟨fun hU ↦ Set.Subset.antisymm (fun _ ⟨s, hs, hus⟩ ↦ hU.mem_of_reflTransGen hus hs)
     (D.subset_ancestralClosure U), fun heq u v huv hv ↦ ?_⟩
   rw [← heq]; exact ⟨v, hv, .single huv⟩
+
 /-- For every subset $S \subseteq V$, $\mathrm{an}_D(S)$ is ancestral in $D$. -/
 theorem isAncestral_ancestralClosure (D : Digraph V) (S : Set V) :
     D.IsAncestral (D.ancestralClosure S) := fun _ _ huv ⟨s, hs, hvs⟩ ↦ ⟨s, hs, .head huv hvs⟩
+
 /-- The empty subset is ancestral in any digraph. -/
 theorem isAncestral_empty (D : Digraph V) : D.IsAncestral ∅ := fun _ _ _ hv ↦ hv
+
 /-- The full vertex set is ancestral in any digraph. -/
 theorem isAncestral_univ (D : Digraph V) : D.IsAncestral Set.univ := fun _ _ _ _ ↦ trivial
+
 /-- Binary intersections of ancestral subsets are ancestral. -/
 theorem IsAncestral.inter {D : Digraph V} {U₁ U₂ : Set V} (h₁ : D.IsAncestral U₁)
     (h₂ : D.IsAncestral U₂) : D.IsAncestral (U₁ ∩ U₂) :=
   fun _ _ huv ⟨hv₁, hv₂⟩ ↦ ⟨h₁ huv hv₁, h₂ huv hv₂⟩
+
 /-- Binary unions of ancestral subsets are ancestral. -/
 theorem IsAncestral.union {D : Digraph V} {U₁ U₂ : Set V} (h₁ : D.IsAncestral U₁)
     (h₂ : D.IsAncestral U₂) : D.IsAncestral (U₁ ∪ U₂) :=
   fun _ _ huv hv ↦ hv.elim (fun h ↦ .inl (h₁ huv h)) (fun h ↦ .inr (h₂ huv h))
+
 /-- The strict non-descendants $\mathrm{nd}_D(v) = \{w \in V : \neg (v \to^* w)\}$ of $v$ in $D$. -/
 def nonDescendants (D : Digraph V) (v : V) : Set V := {w : V | ¬ ReflTransGen D.Adj v w}
+
 /-- Definitional equality for `Digraph.nonDescendants`. -/
 lemma nonDescendants_def (D : Digraph V) (v : V) :
     D.nonDescendants v = {w : V | ¬ ReflTransGen D.Adj v w} := rfl
+
 /-- Membership characterization of `D.nonDescendants v` via non-reachability from `v`. -/
 @[simp, grind =] theorem mem_nonDescendants_iff {D : Digraph V} {v w : V} :
     w ∈ D.nonDescendants v ↔ ¬ ReflTransGen D.Adj v w := .rfl
+
 /-- A vertex never belongs to its own strict non-descendant set $\mathrm{nd}_D(v)$. -/
 theorem notMem_nonDescendants_self (D : Digraph V) (v : V) : v ∉ D.nonDescendants v :=
   fun h ↦ h .refl
+
 /-- In an acyclic digraph $D$, $\mathrm{pa}_D(v) \subseteq \mathrm{nd}_D(v)$. -/
 theorem IsAcyclic.inNeighborSet_subset_nonDescendants {D : Digraph V} (hD : D.IsAcyclic) (v : V) :
     D.inNeighborSet v ⊆ D.nonDescendants v :=
   fun u hu hvu ↦ hD.not_transGen_self u (TransGen.head' (mem_inNeighborSet_iff.mp hu) hvu)
+
 /-- In an acyclic digraph $D$, $\{v\} \cup \mathrm{nd}_D(v)$ is ancestral in $D$. -/
 theorem IsAcyclic.isAncestral_insert_nonDescendants {D : Digraph V} (hD : D.IsAcyclic) (v : V) :
     D.IsAncestral (insert v (D.nonDescendants v)) := by
@@ -127,6 +151,7 @@ theorem IsAcyclic.isAncestral_insert_nonDescendants {D : Digraph V} (hD : D.IsAc
     exact Set.mem_insert_of_mem w
       (hD.inNeighborSet_subset_nonDescendants w (mem_inNeighborSet_iff.mpr huw))
   · exact Set.mem_insert_of_mem v fun hvu ↦ hwnd (hvu.tail huw)
+
 /-- In an acyclic digraph $D$, $v$ is a sink in $D[\{v\} \cup \mathrm{nd}_D(v)]$. -/
 theorem IsAcyclic.isSink_induce_insert_nonDescendants {D : Digraph V} (hD : D.IsAcyclic) (v : V) :
     (D.induce (insert v (D.nonDescendants v))).IsSink ⟨v, Set.mem_insert v _⟩ := by
@@ -134,29 +159,37 @@ theorem IsAcyclic.isSink_induce_insert_nonDescendants {D : Digraph V} (hD : D.Is
   have hvw' : D.Adj v w := induce_adj.mp hvw
   rcases Set.mem_insert_iff.mp hw with heq | hwnd
   exacts [hD.isLoopless.not_adj_self v (heq ▸ hvw'), hwnd (.single hvw')]
+
 private lemma moralGraph_induce_adj_iff {D : Digraph V} {U : Set V} {x y : U} :
     (D.induce U).moralGraph.Adj x y ↔
       x ≠ y ∧ (D.Adj x.1 y.1 ∨ D.Adj y.1 x.1 ∨ ∃ w : U, D.Adj x.1 w.1 ∧ D.Adj y.1 w.1) := by
   simp only [moralGraph_adj, induce_adj]
+
 private lemma toSimpleGraphInclusive_adj_iff {D : Digraph V} {u v : V} :
     D.toSimpleGraphInclusive.Adj u v ↔ u ≠ v ∧ (D.Adj u v ∨ D.Adj v u) := by
   simp [toSimpleGraphInclusive, SimpleGraph.fromRel_adj]
+
 private lemma IsAcyclic.adj_toSimpleGraphInclusive {D : Digraph V} (hD : D.IsAcyclic) {u v : V}
     (huv : D.Adj u v) : D.toSimpleGraphInclusive.Adj u v :=
   toSimpleGraphInclusive_adj_iff.mpr ⟨hD.isLoopless.ne_of_adj huv, .inl huv⟩
+
 /-- An immorality (unshielded collider) $(u, w, v)$ in $D$: $u \ne v$, $u \to w \leftarrow v$, and
 no arc between $u$ and $v$. -/
 def IsImmorality (D : Digraph V) (u w v : V) : Prop :=
   u ≠ v ∧ D.Adj u w ∧ D.Adj v w ∧ ¬ D.Adj u v ∧ ¬ D.Adj v u
+
 /-- Definitional equality for `Digraph.IsImmorality`. -/
 lemma isImmorality_def (D : Digraph V) (u w v : V) :
     D.IsImmorality u w v = (u ≠ v ∧ D.Adj u w ∧ D.Adj v w ∧ ¬ D.Adj u v ∧ ¬ D.Adj v u) := rfl
+
 /-- Adjacency characterization of `Digraph.IsImmorality`. -/
 @[simp, grind =] theorem isImmorality_iff {D : Digraph V} {u w v : V} :
     D.IsImmorality u w v ↔ u ≠ v ∧ D.Adj u w ∧ D.Adj v w ∧ ¬ D.Adj u v ∧ ¬ D.Adj v u := .rfl
+
 /-- Swapping the outer parents preserves an immorality $(u, w, v)$. -/
 theorem IsImmorality.symm {D : Digraph V} {u w v : V} (h : D.IsImmorality u w v) :
     D.IsImmorality v w u := ⟨h.1.symm, h.2.2.1, h.2.1, h.2.2.2.2, h.2.2.2.1⟩
+
 /-- For every vertex $v \in V$, $\{v\} \cup \mathrm{pa}_D(v)$ is a clique of $D^{\mathrm{m}}$. -/
 theorem isClique_moralGraph_insert_inNeighborSet (D : Digraph V) (v : V) :
     D.moralGraph.IsClique (insert v (D.inNeighborSet v)) := by
@@ -166,6 +199,7 @@ theorem isClique_moralGraph_insert_inNeighborSet (D : Digraph V) (v : V) :
   exacts [(hne rfl).elim, .inr (.inl (mem_inNeighborSet_iff.mp hypa)),
     .inl (mem_inNeighborSet_iff.mp hxpa),
     .inr (.inr ⟨v, mem_inNeighborSet_iff.mp hxpa, mem_inNeighborSet_iff.mp hypa⟩)]
+
 /-- The moral graph $D^{\mathrm{m}}$ equals $\mathrm{skel}(D)$ iff $D$ has no immoralities. -/
 theorem moralGraph_eq_toSimpleGraphInclusive_iff {D : Digraph V} :
     D.moralGraph = D.toSimpleGraphInclusive ↔ ¬ ∃ u w v, D.IsImmorality u w v := by
@@ -191,6 +225,7 @@ private def IsInteriorActive (D : Digraph V) (C : Set V) {a b : V}
         p.getVert (k + 1) ∈ D.ancestralClosure C) ∧
       (¬ (D.Adj (p.getVert k) (p.getVert (k + 1)) ∧
           D.Adj (p.getVert (k + 2)) (p.getVert (k + 1))) → p.getVert (k + 1) ∉ C)
+
 /-- A walk $p$ in $\mathrm{skel}(D)$ from $a$ to $b$ is an active walk in $D$ given $C$ if
 $a \notin C$, $b \notin C$, every interior collider belongs to $\mathrm{an}_D(C)$, and every
 interior non-collider avoids $C$. -/
@@ -201,6 +236,7 @@ def IsActiveWalk (D : Digraph V) (C : Set V) {a b : V}
         p.getVert (k + 1) ∈ D.ancestralClosure C) ∧
       (¬ (D.Adj (p.getVert k) (p.getVert (k + 1)) ∧
           D.Adj (p.getVert (k + 2)) (p.getVert (k + 1))) → p.getVert (k + 1) ∉ C)
+
 /-- Definitional equality for `Digraph.IsActiveWalk`. -/
 lemma isActiveWalk_def (D : Digraph V) (C : Set V) {a b : V}
     (p : D.toSimpleGraphInclusive.Walk a b) :
@@ -209,6 +245,7 @@ lemma isActiveWalk_def (D : Digraph V) (C : Set V) {a b : V}
           p.getVert (k + 1) ∈ D.ancestralClosure C) ∧
         (¬ (D.Adj (p.getVert k) (p.getVert (k + 1)) ∧
             D.Adj (p.getVert (k + 2)) (p.getVert (k + 1))) → p.getVert (k + 1) ∉ C)) := rfl
+
 /-- Endpoint and interior-collider characterization of `Digraph.IsActiveWalk`. -/
 @[simp, grind =] theorem isActiveWalk_iff {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} :
@@ -217,15 +254,19 @@ lemma isActiveWalk_def (D : Digraph V) (C : Set V) {a b : V}
           p.getVert (k + 1) ∈ D.ancestralClosure C) ∧
         (¬ (D.Adj (p.getVert k) (p.getVert (k + 1)) ∧
             D.Adj (p.getVert (k + 2)) (p.getVert (k + 1))) → p.getVert (k + 1) ∉ C) := .rfl
+
 /-- The start vertex of an active walk given $C$ does not belong to $C$. -/
 theorem IsActiveWalk.start_notMem {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveWalk C p) : a ∉ C := hp.1
+
 /-- The end vertex of an active walk given $C$ does not belong to $C$. -/
 theorem IsActiveWalk.end_notMem {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveWalk C p) : b ∉ C := hp.2.1
+
 private lemma IsInteriorActive.copy {D : Digraph V} {C : Set V} {a b a' b' : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsInteriorActive C p) (ha : a = a')
     (hb : b = b') : D.IsInteriorActive C (p.copy ha hb) := by subst ha hb; exact hp
+
 private lemma IsInteriorActive.reverse {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsInteriorActive C p) :
     D.IsInteriorActive C p.reverse := by
@@ -237,75 +278,96 @@ private lemma IsInteriorActive.reverse {D : Digraph V} {C : Set V} {a b : V}
   rw [h0, h1, SimpleGraph.Walk.getVert_reverse p (k + 2)]
   obtain ⟨hcol, hnon⟩ := hp (p.length - (k + 2)) (by omega)
   exact ⟨fun h ↦ hcol ⟨h.2, h.1⟩, fun h ↦ hnon fun hc ↦ h ⟨hc.2, hc.1⟩⟩
+
 /-- Reversing an active walk given $C$ yields an active walk given $C$. -/
 theorem IsActiveWalk.reverse {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveWalk C p) :
     D.IsActiveWalk C p.reverse := ⟨hp.2.1, hp.1, IsInteriorActive.reverse hp.2.2⟩
+
 /-- A walk is active given $C$ in $D$ if and only if its reverse is active. -/
 theorem isActiveWalk_reverse_iff {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} :
     D.IsActiveWalk C p.reverse ↔ D.IsActiveWalk C p :=
   ⟨fun h ↦ by simpa using h.reverse, IsActiveWalk.reverse⟩
+
 /-- An active trail in $D$ given $C$ is a vertex-simple active walk (`IsPath`). -/
 def IsActiveTrail (D : Digraph V) (C : Set V) {a b : V}
     (p : D.toSimpleGraphInclusive.Walk a b) : Prop := D.IsActiveWalk C p ∧ p.IsPath
+
 /-- Definitional equality for `Digraph.IsActiveTrail`. -/
 lemma isActiveTrail_def (D : Digraph V) (C : Set V) {a b : V}
     (p : D.toSimpleGraphInclusive.Walk a b) :
     D.IsActiveTrail C p = (D.IsActiveWalk C p ∧ p.IsPath) := rfl
+
 /-- Characterization of `Digraph.IsActiveTrail` as an active walk that is a simple path. -/
 @[simp, grind =] theorem isActiveTrail_iff {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} :
     D.IsActiveTrail C p ↔ D.IsActiveWalk C p ∧ p.IsPath := .rfl
+
 /-- Every active trail is an active walk. -/
 theorem IsActiveTrail.isActiveWalk {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveTrail C p) : D.IsActiveWalk C p := hp.1
+
 /-- Every active trail is a simple path in $\mathrm{skel}(D)$. -/
 theorem IsActiveTrail.isPath {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveTrail C p) : p.IsPath := hp.2
+
 /-- Reversing an active trail given $C$ yields an active trail given $C$. -/
 theorem IsActiveTrail.reverse {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsActiveTrail C p) :
     D.IsActiveTrail C p.reverse := ⟨hp.1.reverse, hp.2.reverse⟩
+
 /-- A walk is an active trail given $C$ in $D$ if and only if its reverse is an active trail. -/
 theorem isActiveTrail_reverse_iff {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} :
     D.IsActiveTrail C p.reverse ↔ D.IsActiveTrail C p :=
   ⟨fun h ↦ by simpa using h.reverse, IsActiveTrail.reverse⟩
+
 /-- Subsets $A$ and $B$ are d-separated given $C$ in $D$ if no active trail in $D$ given $C$
 connects any vertex of $A$ to any vertex of $B$. -/
 def DSeparated (D : Digraph V) (A B C : Set V) : Prop :=
   ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → ∀ p : D.toSimpleGraphInclusive.Walk a b, ¬ D.IsActiveTrail C p
+
 /-- Definitional equality for `Digraph.DSeparated`. -/
 lemma dSeparated_def (D : Digraph V) (A B C : Set V) :
     D.DSeparated A B C = (∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B →
       ∀ p : D.toSimpleGraphInclusive.Walk a b, ¬ D.IsActiveTrail C p) := rfl
+
 /-- Active-trail characterization of `Digraph.DSeparated`. -/
 @[simp, grind =] theorem dSeparated_iff {D : Digraph V} {A B C : Set V} :
     D.DSeparated A B C ↔ ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B →
       ∀ p : D.toSimpleGraphInclusive.Walk a b, ¬ D.IsActiveTrail C p := .rfl
+
 /-- Symmetry of d-separation in its first two arguments. -/
 @[symm] theorem DSeparated.symm {D : Digraph V} {A B C : Set V} (h : D.DSeparated A B C) :
     D.DSeparated B A C := fun _ hb _ ha p hp ↦ h ha hb p.reverse hp.reverse
+
 /-- Equivalence form of symmetry for `Digraph.DSeparated`. -/
 theorem dSeparated_comm {D : Digraph V} {A B C : Set V} :
     D.DSeparated A B C ↔ D.DSeparated B A C := ⟨DSeparated.symm, DSeparated.symm⟩
+
 /-- The empty set is d-separated from every subset $B$ given $C$ in $D$. -/
 theorem dSeparated_empty_left (D : Digraph V) (B C : Set V) : D.DSeparated ∅ B C := by simp
+
 /-- Every subset $A$ is d-separated from the empty set given $C$ in $D$. -/
 theorem dSeparated_empty_right (D : Digraph V) (A C : Set V) : D.DSeparated A ∅ C := by simp
+
 /-- Left subset monotonicity of d-separation in $D$. -/
 theorem DSeparated.mono_left {D : Digraph V} {A A' B C : Set V} (hA : A' ⊆ A)
     (h : D.DSeparated A B C) : D.DSeparated A' B C := fun _ ha _ hb p ↦ h (hA ha) hb p
+
 /-- Right subset monotonicity of d-separation in $D$. -/
 theorem DSeparated.mono_right {D : Digraph V} {A B B' C : Set V} (hB : B' ⊆ B)
     (h : D.DSeparated A B C) : D.DSeparated A B' C := fun _ ha _ hb p ↦ h ha (hB hb) p
+
 /-- Left reflexivity of d-separation: $A \subseteq C$ implies `D.DSeparated A B C`. -/
 theorem dSeparated_of_subset_left {D : Digraph V} {A B C : Set V} (hAC : A ⊆ C) :
     D.DSeparated A B C := fun _ ha _ _ _ hp ↦ hp.1.1 (hAC ha)
+
 /-- Right reflexivity of d-separation: $B \subseteq C$ implies `D.DSeparated A B C`. -/
 theorem dSeparated_of_subset_right {D : Digraph V} {A B C : Set V} (hBC : B ⊆ C) :
     D.DSeparated A B C := fun _ _ _ hb _ hp ↦ hp.1.2.1 (hBC hb)
+
 private lemma IsInteriorActive.take {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsInteriorActive C p) (i : ℕ) :
     D.IsInteriorActive C (p.take i) := by
@@ -314,6 +376,7 @@ private lemma IsInteriorActive.take {D : Digraph V} {C : Set V} {a b : V}
   simp only [SimpleGraph.Walk.take_getVert, Nat.min_eq_right (by omega : k ≤ i),
     Nat.min_eq_right (by omega : k + 1 ≤ i), Nat.min_eq_right (by omega : k + 2 ≤ i)]
   exact hp k hkp
+
 private lemma IsInteriorActive.drop {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsInteriorActive C p) (j : ℕ) :
     D.IsInteriorActive C (p.drop j) := by
@@ -321,13 +384,16 @@ private lemma IsInteriorActive.drop {D : Digraph V} {C : Set V} {a b : V}
   simp only [SimpleGraph.Walk.drop_getVert, show j + (k + 1) = j + k + 1 by omega,
     show j + (k + 2) = j + k + 2 by omega]
   exact hp (j + k) (by omega)
+
 private lemma getVert_append_left {G : SimpleGraph V} {a x b : V} (p : G.Walk a x) (q : G.Walk x b)
     {i : ℕ} (hi : i ≤ p.length) : (p.append q).getVert i = p.getVert i := by
   simp only [SimpleGraph.Walk.getVert_append', hi, ↓reduceIte]
+
 private lemma getVert_append_right {G : SimpleGraph V} {a x b : V} (p : G.Walk a x) (q : G.Walk x b)
     {i : ℕ} (hi : p.length ≤ i) : (p.append q).getVert i = q.getVert (i - p.length) := by
   have hnot : ¬ i < p.length := not_lt_of_ge hi
   simp only [SimpleGraph.Walk.getVert_append, hnot, ↓reduceIte]
+
 private lemma isInteriorActive_append {D : Digraph V} {C : Set V} {a x b : V}
     {p : D.toSimpleGraphInclusive.Walk a x} {q : D.toSimpleGraphInclusive.Walk x b}
     (hp : D.IsInteriorActive C p) (hq : D.IsInteriorActive C q)
@@ -354,6 +420,7 @@ private lemma isInteriorActive_append {D : Digraph V} {C : Set V} {a x b : V}
     have h2 : (p.append q).getVert (k + 2) = q.getVert (j + 2) := by
       rw [getVert_append_right p q (by omega)]; congr 1; omega
     rw [getVert_append_right p q (by omega), h1, h2]; exact hq j (by omega)
+
 private lemma exists_lt_getVert_eq_of_not_isPath {G : SimpleGraph V} {a b : V} {p : G.Walk a b}
     (hnot : ¬ p.IsPath) : ∃ i j : ℕ, i < j ∧ j ≤ p.length ∧ p.getVert i = p.getVert j := by
   by_contra hno; push Not at hno; rw [SimpleGraph.Walk.isPath_def] at hnot
@@ -363,6 +430,7 @@ private lemma exists_lt_getVert_eq_of_not_isPath {G : SimpleGraph V} {a b : V} {
   have hj' : j ≤ p.length := by have := p.length_support; omega
   rcases lt_trichotomy i j with hlt | rfl | hgt
   exacts [(hno i j hlt hj' heq).elim, rfl, (hno j i hgt hi' heq.symm).elim]
+
 private lemma directed_chain_or_collider_between {D : Digraph V} {C : Set V} {a b : V}
     {p : D.toSimpleGraphInclusive.Walk a b} (hp : D.IsInteriorActive C p) :
     ∀ d : ℕ, ∀ s j : ℕ, j - s = d → 0 < s → s < j → j < p.length →
@@ -380,6 +448,7 @@ private lemma directed_chain_or_collider_between {D : Digraph V} {C : Set V} {a 
     · have hcol := (hp (s - 1) (by omega)).1
       rw [show s - 1 + 1 = s by omega, show s - 1 + 2 = s + 1 by omega] at hcol
       exact .inr (hcol ⟨hprev, hbwd⟩)
+
 /-- **Loop erasure of active walks (pointwise form)**: in an acyclic digraph $D$, any active walk
 given $C$ from $a$ to $b$ can be loop-erased to an active trail given $C$ from $a$ to $b$. -/
 theorem IsAcyclic.exists_isActiveTrail_of_isActiveWalk {D : Digraph V} (hD : D.IsAcyclic)
@@ -421,6 +490,7 @@ theorem IsAcyclic.exists_isActiveTrail_of_isActiveWalk {D : Digraph V} (hD : D.I
       · have hnon := (hp.2.2 (i - 1) (by omega)).2
         rw [show i - 1 + 1 = i by omega, show i - 1 + 2 = i + 1 by omega] at hnon
         exact hnon fun hc ↦ hin_l hc.1
+
 /-- **Loop erasure of active walks**: in an acyclic digraph $D$, an active walk given $C$ from $A$
 to $B$ exists if and only if an active trail given $C$ from $A$ to $B$ exists. -/
 theorem IsAcyclic.exists_isActiveWalk_iff_exists_isActiveTrail {D : Digraph V} (hD : D.IsAcyclic)
@@ -430,6 +500,7 @@ theorem IsAcyclic.exists_isActiveWalk_iff_exists_isActiveTrail {D : Digraph V} (
   ⟨fun ⟨a, ha, b, hb, p, hp⟩ ↦
     let ⟨q, hq⟩ := hD.exists_isActiveTrail_of_isActiveWalk (p := p) hp; ⟨a, ha, b, hb, q, hq⟩,
     fun ⟨a, ha, b, hb, p, hp⟩ ↦ ⟨a, ha, b, hb, p, hp.1⟩⟩
+
 /-- In an acyclic digraph $D$, $A$ and $B$ are d-separated given $C$ if and only if no active walk
 given $C$ connects $A$ to $B$. -/
 theorem IsAcyclic.dSeparated_iff_forall_not_isActiveWalk {D : Digraph V} (hD : D.IsAcyclic)
@@ -445,10 +516,13 @@ section LDLLAndGraphoid
 variable {V : Type*}
 private def IsForwardWalk (D : Digraph V) {u v : V} (δ : D.toSimpleGraphInclusive.Walk u v) :
     Prop := ∀ k < δ.length, D.Adj (δ.getVert k) (δ.getVert (k + 1))
+
 private def HasCAvoidingForwardTo (D : Digraph V) (C S : Set V) (u : V) : Prop :=
   ∃ s ∈ S, ∃ δ : D.toSimpleGraphInclusive.Walk u s, D.IsForwardWalk δ ∧ ∀ x ∈ δ.support, x ∉ C
+
 private lemma isForwardWalk_nil (D : Digraph V) (u : V) : D.IsForwardWalk (.nil (u := u)) :=
   fun _ hk ↦ (Nat.not_lt_zero _ hk).elim
+
 private lemma IsAcyclic.isForwardWalk_cons {D : Digraph V} (hD : D.IsAcyclic) {u v w : V}
     (huv : D.Adj u v) {δ : D.toSimpleGraphInclusive.Walk v w} (hδ : D.IsForwardWalk δ) :
     D.IsForwardWalk (.cons (hD.adj_toSimpleGraphInclusive huv) δ) := by
@@ -456,6 +530,7 @@ private lemma IsAcyclic.isForwardWalk_cons {D : Digraph V} (hD : D.IsAcyclic) {u
   cases k with
   | zero => simpa using huv
   | succ k' => exact hδ k' (by omega)
+
 private lemma IsAcyclic.hasCAvoidingForwardTo_step {D : Digraph V} (hD : D.IsAcyclic)
     {C S : Set V} {x y : V} (hxC : x ∉ C) (hxy : D.Adj x y)
     (hy : D.HasCAvoidingForwardTo C S y) : D.HasCAvoidingForwardTo C S x := by
@@ -464,11 +539,13 @@ private lemma IsAcyclic.hasCAvoidingForwardTo_step {D : Digraph V} (hD : D.IsAcy
     fun z hz ↦ ?_⟩
   rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hz
   exact hz.elim (fun h ↦ h ▸ hxC) (hnoC z)
+
 private lemma IsAcyclic.isInteriorActive_of_isForwardWalk {D : Digraph V} (hD : D.IsAcyclic)
     {C : Set V} {u v : V} {δ : D.toSimpleGraphInclusive.Walk u v} (hδ : D.IsForwardWalk δ)
     (hnoC : ∀ x ∈ δ.support, x ∉ C) : D.IsInteriorActive C δ :=
   fun k hk ↦ ⟨fun hc ↦ (hD.isOriented.not_adj_symm (hδ (k + 1) hk) hc.2).elim,
     fun _ ↦ hnoC _ (SimpleGraph.Walk.getVert_mem_support _ _)⟩
+
 private lemma IsAcyclic.mem_ancestralClosure_trichotomy {D : Digraph V} (hD : D.IsAcyclic)
     {A B C : Set V} {u : V} (hu : u ∈ D.ancestralClosure (A ∪ B ∪ C)) :
     u ∈ D.ancestralClosure C ∨
@@ -488,6 +565,7 @@ private lemma IsAcyclic.mem_ancestralClosure_trichotomy {D : Digraph V} (hD : D.
     exacts [.inl ((D.isAncestral_ancestralClosure C) hxy hyC),
       .inr (.inl (hD.hasCAvoidingForwardTo_step hxC hxy hyA)),
       .inr (.inr (hD.hasCAvoidingForwardTo_step hxC hxy hyB))]
+
 private lemma activeWalk_right_mem_ancestralClosure {D : Digraph V} {A B C : Set V} {a b : V}
     (hb : b ∈ B) {γ : D.toSimpleGraphInclusive.Walk a b} (hγ : D.IsInteriorActive C γ) :
     ∀ d : ℕ, ∀ j : ℕ, γ.length - j = d → j < γ.length →
@@ -505,6 +583,7 @@ private lemma activeWalk_right_mem_ancestralClosure {D : Digraph V} {A B C : Set
       · exact hancU hfwd
           (activeWalk_right_mem_ancestralClosure hb hγ d (j + 1) (by omega) hlt hnext)
       · exact hancU hfwd (ancestralClosure_mono Set.subset_union_right ((hγ j hlt).1 ⟨hfwd, hbwd⟩))
+
 private lemma activeWalk_getVert_mem_ancestralClosure {D : Digraph V} {A B C : Set V} {a b : V}
     (ha : a ∈ A) (hb : b ∈ B) {γ : D.toSimpleGraphInclusive.Walk a b} (hγ : D.IsActiveWalk C γ)
     (i : ℕ) (hi : i ≤ γ.length) : γ.getVert i ∈ D.ancestralClosure (A ∪ B ∪ C) := by
@@ -536,6 +615,7 @@ private lemma activeWalk_getVert_mem_ancestralClosure {D : Digraph V} {A B C : S
   have hcol := (hγ.2.2 (i - 1) (by omega)).1
   rw [hi1, show i - 1 + 2 = i + 1 by omega] at hcol
   exact ancestralClosure_mono Set.subset_union_right (hcol ⟨hin_l, hin_r⟩)
+
 private lemma IsAcyclic.exists_moralWalk_avoiding_of_isActiveTrail {D : Digraph V}
     (hD : D.IsAcyclic) {A B C : Set V} {a b : V} (ha : a ∈ A) (hb : b ∈ B)
     {γ : D.toSimpleGraphInclusive.Walk a b} (hγ : D.IsActiveTrail C γ) :
@@ -596,6 +676,7 @@ private lemma IsAcyclic.exists_moralWalk_avoiding_of_isActiveTrail {D : Digraph 
     D.subset_ancestralClosure _ (Or.inl (Or.inr hb)),
     w.copy (Subtype.ext γ.getVert_zero) (Subtype.ext γ.getVert_length),
     fun u hu ↦ hw u (by simpa using hu)⟩
+
 private noncomputable def expandMoralStep {D : Digraph V} (hD : D.IsAcyclic) {U : Set V}
     {x y : U} (hxy : (D.induce U).moralGraph.Adj x y) :
     D.toSimpleGraphInclusive.Walk x.1 y.1 := by
@@ -610,6 +691,7 @@ private noncomputable def expandMoralStep {D : Digraph V} (hD : D.IsAcyclic) {U 
     have hz := Classical.choose_spec hex
     .cons (hD.adj_toSimpleGraphInclusive hz.1)
       (.cons (hD.adj_toSimpleGraphInclusive hz.2).symm .nil)
+
 private lemma isInteriorActive_expandMoralStep {D : Digraph V} (hD : D.IsAcyclic) {U C : Set V}
     {x y : U} (hxy : (D.induce U).moralGraph.Adj x y)
     (hspouse : ∀ z : U, D.Adj x.1 z.1 → D.Adj y.1 z.1 → z.1 ∈ D.ancestralClosure C) :
@@ -625,6 +707,7 @@ private lemma isInteriorActive_expandMoralStep {D : Digraph V} (hD : D.IsAcyclic
     obtain rfl : k = 0 := by omega
     simp only [SimpleGraph.Walk.getVert_zero, SimpleGraph.Walk.getVert_cons_succ]
     exact ⟨fun _ ↦ hspouse (Classical.choose hex) hz.1 hz.2, fun hnot ↦ (hnot hz).elim⟩
+
 private lemma exists_expanded_middle_walk {D : Digraph V} (hD : D.IsAcyclic) {U C : Set V}
     {a b : U} (w : (D.induce U).moralGraph.Walk a b) :
     ∀ d : ℕ, ∀ q p : ℕ, p - q = d → q ≤ p → p ≤ w.length →
@@ -651,6 +734,7 @@ private lemma exists_expanded_middle_walk {D : Digraph V} (hD : D.IsAcyclic) {U 
       have hjunc := hinter (q + 1) (Nat.lt_succ_self q) hq1lt
       exact ⟨step.append μ',
         isInteriorActive_append hstep hμ' fun _ _ ↦ ⟨fun _ ↦ hjunc.1, fun _ ↦ hjunc.2⟩⟩
+
 private lemma hasCAvoidingForwardTo_of_eq {D : Digraph V} {C S : Set V} {u s : V} (hu : u = s)
     (hs : s ∈ S) (hnoC : s ∉ C) : D.HasCAvoidingForwardTo C S u :=
   ⟨s, hs, SimpleGraph.Walk.nil.copy hu.symm rfl,
@@ -659,6 +743,7 @@ private lemma hasCAvoidingForwardTo_of_eq {D : Digraph V} {C S : Set V} {u s : V
     fun x hx ↦ by
       simp only [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_nil,
         List.mem_singleton] at hx; exact hx ▸ hnoC⟩
+
 /-- **Lauritzen–Dawid–Larsen–Leimer ancestral-moral equivalence**: in any acyclic digraph $D$,
 vertex subsets $A$ and $B$ are d-separated given $C$ if and only if $C$ separates $A$ from $B$ in
 the moral graph $(D[\mathrm{an}_D(A \cup B \cup C)])^{\mathrm{m}}$. -/
@@ -730,6 +815,7 @@ theorem IsAcyclic.dSeparated_iff_separates_moralGraph_induce_ancestralClosure {D
     obtain ⟨haU, hbU, w, hw⟩ := hD.exists_moralWalk_avoiding_of_isActiveTrail ha hb hγ
     obtain ⟨u, huw, huC⟩ := SimpleGraph.setSeparates_iff.mp hsep ha hb w
     exact hw u huw huC
+
 private lemma exists_cAvoidingForward_of_mem_ancestralClosure {D : Digraph V} (hD : D.IsAcyclic)
     {C E : Set V} {v : V} (hvE : v ∈ D.ancestralClosure E) (hvC : v ∉ D.ancestralClosure C) :
     D.HasCAvoidingForwardTo C E v := by
@@ -741,6 +827,7 @@ private lemma exists_cAvoidingForward_of_mem_ancestralClosure {D : Digraph V} (h
   | @head x y hxy _ ih =>
     exact hD.hasCAvoidingForwardTo_step (fun h ↦ hvC (D.subset_ancestralClosure C h)) hxy
       (ih fun hy ↦ hvC ((D.isAncestral_ancestralClosure C) hxy hy))
+
 private lemma IsAcyclic.dSeparated_weak_union {D : Digraph V} (hD : D.IsAcyclic)
     {A B E C : Set V} (h : D.DSeparated A (B ∪ E) C) : D.DSeparated A B (C ∪ E) := by
   intro a ha b hb γ hγ
@@ -777,6 +864,7 @@ private lemma IsAcyclic.dSeparated_weak_union {D : Digraph V} (hD : D.IsAcyclic)
         fun _ ↦ hδ_noC (γ.getVert r) δ.start_mem_support⟩
     exact hD.dSeparated_iff_forall_not_isActiveWalk.mp h ha (.inr heE) _
       ⟨fun hC ↦ hγ.1.1 (.inl hC), hδ_noC e δ.end_mem_support, hfull_int⟩
+
 private lemma exists_first_prefix_sdiff {D : Digraph V} {C S : Set V} {a x : V}
     {γ : D.toSimpleGraphInclusive.Walk a x} (hγ : D.IsActiveTrail C γ) (hxS : x ∈ S) :
     ∃ k : ℕ, k ≤ γ.length ∧ γ.getVert k ∈ S \ C ∧
@@ -788,6 +876,7 @@ private lemma exists_first_prefix_sdiff {D : Digraph V} {C S : Set V} {a x : V}
   obtain ⟨hkle, hkSC⟩ := Nat.find_spec hex
   exact ⟨k, hkle, hkSC, ⟨⟨hγ.1.1, hkSC.2, IsInteriorActive.take hγ.1.2.2 k⟩, hγ.2.take k⟩,
     fun i hi hmem ↦ Nat.find_min hex hi ⟨le_trans (le_of_lt hi) hkle, hmem⟩⟩
+
 private lemma isActiveTrail_take_of_min_notMem {D : Digraph V} {C T C' : Set V} {a x : V}
     {γ : D.toSimpleGraphInclusive.Walk a x} (hγ : D.IsActiveTrail C γ) {k : ℕ}
     (hkle : k ≤ γ.length) (hqk : D.IsActiveTrail C (γ.take k)) (hkT : γ.getVert k ∉ T)
@@ -806,6 +895,7 @@ private lemma isActiveTrail_take_of_min_notMem {D : Digraph V} {C T C' : Set V} 
   rw [SimpleGraph.Walk.take_length, Nat.min_eq_left hkle] at hj
   rw [SimpleGraph.Walk.take_getVert, Nat.min_eq_right (le_of_lt hj)] at hjT hnotC
   exact hminT (j + 1) hj ⟨hjT, hnotC⟩
+
 /-- **Compositional graphoid structure of d-separation**: on every acyclic digraph $D$, the
 d-separation relation `D.DSeparated` is a compositional graphoid on $V$. -/
 theorem IsAcyclic.isCompositionalGraphoid_dSeparated {D : Digraph V} (hD : D.IsAcyclic) :
@@ -836,13 +926,16 @@ theorem IsAcyclic.isCompositionalGraphoid_dSeparated {D : Digraph V} (hD : D.IsA
     · exact hAE ha hxE (γ.take k)
         (isActiveTrail_take_of_min_notMem hγ hkle hqk (Set.disjoint_right.mp hBE hxE)
           (fun i hi ⟨hiB, hiC⟩ ↦ hmin i hi ⟨.inl hiB, hiC⟩) Set.subset_union_left Set.Subset.rfl)
+
 /-- On every acyclic digraph $D$, d-separation forms a graphoid on $V$. -/
 theorem IsAcyclic.isGraphoid_dSeparated {D : Digraph V} (hD : D.IsAcyclic) :
     ProbabilityTheory.IsGraphoid D.DSeparated := hD.isCompositionalGraphoid_dSeparated.isGraphoid
+
 /-- On every acyclic digraph $D$, d-separation forms a semi-graphoid on $V$. -/
 theorem IsAcyclic.isSemiGraphoid_dSeparated {D : Digraph V} (hD : D.IsAcyclic) :
     ProbabilityTheory.IsSemiGraphoid D.DSeparated :=
   hD.isCompositionalGraphoid_dSeparated.isSemiGraphoid
+
 /-- **Local directed separation property**: in any acyclic digraph $D$, every vertex $\{v\}$ is
 d-separated from $\mathrm{nd}_D(v) \setminus \mathrm{pa}_D(v)$ given $\mathrm{pa}_D(v)$. -/
 theorem IsAcyclic.dSeparated_singleton_nonDescendants {D : Digraph V} (hD : D.IsAcyclic) (v : V) :
@@ -875,15 +968,19 @@ end LDLLAndGraphoid
 section Witnesses
 /-- The canonical 3-vertex collider digraph $0 \to 2 \leftarrow 1$ on `Fin 3`. -/
 def colliderDigraph : Digraph (Fin 3) where Adj u v := (u = 0 ∨ u = 1) ∧ v = 2
+
 /-- Definitional equality for `Digraph.colliderDigraph`. -/
 lemma colliderDigraph_def :
     colliderDigraph = ⟨fun u v : Fin 3 ↦ (u = 0 ∨ u = 1) ∧ v = 2⟩ := rfl
+
 /-- Adjacency characterization of `Digraph.colliderDigraph`. -/
 @[simp, grind =] theorem colliderDigraph_adj {u v : Fin 3} :
     colliderDigraph.Adj u v ↔ (u = 0 ∨ u = 1) ∧ v = 2 := .rfl
+
 /-- `colliderDigraph` on `Fin 3` is acyclic. -/
 theorem isAcyclic_colliderDigraph : colliderDigraph.IsAcyclic :=
   isAcyclic_iff_exists_linearOrder.mpr ⟨inferInstance, by rintro u v ⟨rfl | rfl, rfl⟩ <;> decide⟩
+
 /-- Nontrivial positive and negative witnesses for `IsAncestral` on `Fin 3`: `{0, 1}` is ancestral
 in `colliderDigraph`, whereas `{2}` is not ancestral. -/
 theorem isAncestral_and_not_isAncestral_colliderDigraph :
@@ -892,6 +989,7 @@ theorem isAncestral_and_not_isAncestral_colliderDigraph :
   refine ⟨by rintro u v ⟨_, rfl⟩ hv; simp at hv, fun h ↦ ?_⟩
   have h0 : (0 : Fin 3) ∈ ({2} : Set (Fin 3)) := h ⟨.inl rfl, rfl⟩ (Set.mem_singleton 2)
   simp at h0
+
 /-- Nontrivial positive and negative witnesses for `IsImmorality` and moralization vs. skeleton on
 `Fin 3`: $(0, 2, 1)$ is an immorality of `colliderDigraph`, whereas $0 \to 1 \to 2$ has no
 immoralities and satisfies $D^{\mathrm{m}} = \mathrm{skel}(D)$. -/
@@ -912,13 +1010,16 @@ theorem isImmorality_colliderDigraph_and_chain_moralGraph_eq :
     · rw [moralGraph_eq_toSimpleGraphInclusive_iff]
       rintro ⟨u, w, v, hne, huw, hvw, -, -⟩
       exact hne (Fin.ext (by change u.1 + 1 = w.1 at huw; change v.1 + 1 = w.1 at hvw; omega))
+
 /-- The two-edge skeleton trail $0 \to 2 \leftarrow 1$ in `colliderDigraph`. -/
 def colliderTrail : colliderDigraph.toSimpleGraphInclusive.Walk 0 1 :=
   .cons ⟨by decide, .inl ⟨.inl rfl, rfl⟩⟩ (.cons ⟨by decide, .inr ⟨.inr rfl, rfl⟩⟩ .nil)
+
 /-- Definitional equality for `Digraph.colliderTrail`. -/
 lemma colliderTrail_def :
     colliderTrail =
       .cons ⟨by decide, .inl ⟨.inl rfl, rfl⟩⟩ (.cons ⟨by decide, .inr ⟨.inr rfl, rfl⟩⟩ .nil) := rfl
+
 /-- Conditioning on `{2}` activates `colliderTrail`, whereas conditioning on `∅` blocks it. -/
 theorem isActiveTrail_singleton_and_not_isActiveWalk_empty_colliderTrail :
     colliderDigraph.IsActiveTrail {2} colliderTrail ∧
@@ -931,6 +1032,7 @@ theorem isActiveTrail_singleton_and_not_isActiveWalk_empty_colliderTrail :
   · have hmem : (2 : Fin 3) ∈ colliderDigraph.ancestralClosure ∅ :=
       (h.2.2 0 (by decide)).1 ⟨⟨.inl rfl, rfl⟩, ⟨.inr rfl, rfl⟩⟩
     simp at hmem
+
 /-- `{0}` and `{1}` are d-separated given `∅` in `colliderDigraph` (`0 → 2 ← 1`). -/
 theorem dSeparated_colliderDigraph_empty :
     colliderDigraph.DSeparated ({0} : Set (Fin 3)) ({1} : Set (Fin 3)) ∅ := by
@@ -951,6 +1053,7 @@ theorem dSeparated_colliderDigraph_empty :
     · have hu_mem := u.2; simp [hau.2] at hu_mem
     · have ha_mem := a.2; simp [hua.2] at ha_mem
     · have hz_mem := z.2; simp [haz.2] at hz_mem
+
 /-- Conditioning on `{2}` destroys d-separation of `{0}` and `{1}` in `colliderDigraph`. -/
 theorem not_dSeparated_colliderDigraph_singleton :
     ¬ colliderDigraph.DSeparated ({0} : Set (Fin 3)) ({1} : Set (Fin 3)) {2} :=

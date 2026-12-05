@@ -431,8 +431,10 @@ def BarsottiTateGroup.IsMultiplicative {h : ℕ} (G : BarsottiTateGroup R p h) :
 
 theorem BarsottiTateGroup.isConnected_def {h : ℕ} (G : BarsottiTateGroup R p h) :
     G.IsConnected ↔ ∀ n : ℕ, IsLocalRing (coordinateHopfAlgebra R (G.level n)) := Iff.rfl
+
 theorem BarsottiTateGroup.isEtale_def {h : ℕ} (G : BarsottiTateGroup R p h) :
     G.IsEtale ↔ ∀ n : ℕ, Etale (G.level n).obj.obj.X.hom := Iff.rfl
+
 theorem BarsottiTateGroup.isMultiplicative_def {h : ℕ} (G : BarsottiTateGroup R p h) :
     G.IsMultiplicative ↔ (serreDual G).IsEtale := Iff.rfl
 

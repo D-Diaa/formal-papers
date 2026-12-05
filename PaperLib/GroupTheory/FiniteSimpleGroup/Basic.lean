@@ -84,6 +84,7 @@ theorem Group.IsNonabelianSimple.of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [G
   have : IsSimpleGroup G₂ := e.symm.isSimpleGroup
   exact ⟨fun hc ↦ h.not_isMulCommutative <|
     .of_comm fun a b ↦ e.injective (by rw [map_mul, map_mul, mul_comm])⟩
+
 /-- Two isomorphic groups are simultaneously nonabelian simple groups. -/
 theorem MulEquiv.isNonabelianSimple_iff {G₁ G₂ : Type*} [Group G₁] [Group G₂] (e : G₁ ≃* G₂) :
     Group.IsNonabelianSimple G₁ ↔ Group.IsNonabelianSimple G₂ :=
@@ -96,16 +97,20 @@ variable {G : Type*} [Group G]
 /-- Every prime-order cyclic simple group is finite. -/
 theorem finite (h : Group.IsPrimeCyclicSimple G) : Finite G := by
   obtain ⟨p, hp, ⟨e⟩⟩ := h; have : NeZero p := ⟨hp.ne_zero⟩; exact Finite.of_equiv _ e.symm.toEquiv
+
 /-- Every prime-order cyclic simple group is cyclic. -/
 theorem isCyclic (h : Group.IsPrimeCyclicSimple G) : IsCyclic G := by
   obtain ⟨_, _, ⟨e⟩⟩ := h; exact isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
+
 /-- Every prime-order cyclic simple group is commutative. -/
 theorem isMulCommutative (h : Group.IsPrimeCyclicSimple G) : IsMulCommutative G :=
   have := h.isCyclic; IsCyclic.isMulCommutative
+
 /-- Every prime-order cyclic simple group has prime `Nat.card`. -/
 theorem prime_natCard (h : Group.IsPrimeCyclicSimple G) : (Nat.card G).Prime :=
   let ⟨_, hp, ⟨e⟩⟩ := h
   by rwa [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
+
 /-- Every prime-order cyclic simple group is a simple group. -/
 theorem isSimpleGroup (h : Group.IsPrimeCyclicSimple G) : IsSimpleGroup G :=
   have : Fact (Nat.card G).Prime := ⟨h.prime_natCard⟩; isSimpleGroup_of_prime_card rfl
@@ -136,17 +141,22 @@ variable {T : Type*} [Group T] [hT : Group.IsNonabelianSimple T]
 /-- Every nonabelian simple group is perfect ($[T, T] = T$). -/
 instance instIsPerfect : Group.IsPerfect T :=
   TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hT.not_isMulCommutative
+
 /-- The commutator subgroup of a nonabelian simple group $T$ equals $\top$. -/
 theorem commutator_eq_top : commutator T = ⊤ := Group.IsPerfect.commutator_eq_top
+
 /-- Every nonabelian simple group is centerless ($Z(T) = \bot$). -/
 @[simp]
 theorem center_eq_bot : Subgroup.center T = ⊥ :=
   TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hT.not_isMulCommutative
+
 /-- Every nonabelian simple group is quasisimple. -/
 instance instIsQuasisimple : Group.IsQuasisimple T :=
   Group.IsQuasisimple.of_isSimpleGroup hT.not_isMulCommutative
+
 /-- No nonabelian simple group is solvable. -/
 theorem not_isSolvable : ¬ Group.IsSolvable T := Group.IsPerfect.not_isSolvable T
+
 /-- The derived series of a nonabelian simple group $T$ stabilizes identically at $\top$. -/
 theorem derivedSeries_eq_top (n : ℕ) : Subgroup.derivedSeries T n = ⊤ :=
   Group.IsPerfect.derivedSeries_eq_top T n
@@ -170,10 +180,12 @@ variable {G G' : Type*} [Group G] [Group G']
 theorem Subgroup.le_socle_of_isMinimalNormal {N : Subgroup G}
     (hN : PaperLib.Subgroup.IsMinimalNormal N) :
     N ≤ Subgroup.socle G := le_sSup hN
+
 /-- `Subgroup.socle G ≤ H` iff every minimal normal subgroup of $G$ is contained in $H$. -/
 theorem Subgroup.socle_le_iff {H : Subgroup G} :
     Subgroup.socle G ≤ H ↔ ∀ N : Subgroup G, PaperLib.Subgroup.IsMinimalNormal N → N ≤ H :=
   sSup_le_iff
+
 /-- The socle of a subsingleton group is trivial. -/
 @[simp, grind =]
 theorem Subgroup.socle_eq_bot_of_subsingleton [Subsingleton G] : Subgroup.socle G = ⊥ :=
@@ -191,6 +203,7 @@ theorem PaperLib.Subgroup.IsMinimalNormal.map_mulEquiv {N : Subgroup G}
     obtain ⟨n, hn, hne⟩ := hle hg; exact e.injective hne ▸ hn
   exact (hN.eq_bot_or_eq_self (hK'.comap _) hKN).imp
     (fun hbot ↦ by rw [← hmap, hbot, Subgroup.map_bot]) (fun heq ↦ by rw [← hmap, heq])
+
 /-- `N.map e` is minimal normal in $G'$ if and only if $N$ is minimal normal in $G$. -/
 @[simp, grind =]
 theorem MulEquiv.isMinimalNormal_map_iff (e : G ≃* G') {N : Subgroup G} :
@@ -261,10 +274,12 @@ theorem Subgroup.exists_isMinimalNormal_le_of_normal_of_ne_bot {K : Subgroup G} 
     (eq_bot_or_exists_atom_le (⟨K, hK⟩ : PaperLib.NormalSubgroup G)).resolve_left
       fun h ↦ hne (congrArg PaperLib.NormalSubgroup.toSubgroup h)
   exact ⟨A.toSubgroup, (PaperLib.NormalSubgroup.isAtom_iff A).mp hAtom, hAK⟩
+
 /-- The socle of any nontrivial finite group $G$ is nontrivial ($\mathrm{Soc}(G) \neq \bot$). -/
 theorem Subgroup.socle_ne_bot_of_finite [Nontrivial G] : Subgroup.socle G ≠ ⊥ :=
   let ⟨_, hN, _⟩ := Subgroup.exists_isMinimalNormal_le_of_normal_of_ne_bot (K := ⊤) top_ne_bot
   ne_bot_of_le_ne_bot hN.ne_bot (Subgroup.le_socle_of_isMinimalNormal hN)
+
 /-- For a finite group $G$, $\mathrm{Soc}(G) = \bot$ if and only if $G$ is trivial. -/
 @[simp]
 theorem Subgroup.socle_eq_bot_iff_of_finite : Subgroup.socle G = ⊥ ↔ Subsingleton G :=
@@ -277,6 +292,7 @@ subgroups. -/
 class Group.IsCharacteristicallySimple (G : Type*) [Group G] : Prop extends Nontrivial G where
   /-- Every characteristic subgroup of a characteristically simple group is `⊥` or `⊤`. -/
   eq_bot_or_eq_top_of_characteristic : ∀ C : Subgroup G, C.Characteristic → C = ⊥ ∨ C = ⊤
+
 /-- Characterization of `Group.IsCharacteristicallySimple` via nontriviality and triviality of
 proper characteristic subgroups. -/
 @[simp, grind =]
@@ -299,6 +315,7 @@ theorem Group.IsCharacteristicallySimple.of_mulEquiv {G₁ G₂ : Type*} [Group 
     exact (h.eq_bot_or_eq_top_of_characteristic _ hC₁).imp
       (fun hbot ↦ by rw [← hmap, hbot, Subgroup.map_bot])
       (fun htop ↦ by rw [← hmap, htop]; exact Subgroup.map_top_of_surjective _ e.surjective)
+
 /-- Two isomorphic groups are simultaneously characteristically simple. -/
 theorem MulEquiv.isCharacteristicallySimple_iff {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     (e : G₁ ≃* G₂) : Group.IsCharacteristicallySimple G₁ ↔ Group.IsCharacteristicallySimple G₂ :=
@@ -327,6 +344,7 @@ theorem Group.IsCharacteristicallySimple.isMulCommutative_or_isPerfect_and_cente
     refine Or.inr ⟨hperf, (hG.eq_bot_or_eq_top_of_characteristic (Subgroup.center G)
       inferInstance).resolve_right fun hctop ↦
         Group.IsPerfect.not_isMulCommutative G (Subgroup.center_eq_top_iff.mp hctop)⟩
+
 /-- In any nontrivial group $G$, commutativity and perfection are mutually exclusive. -/
 theorem Group.not_isMulCommutative_and_isPerfect_of_nontrivial (G : Type*) [Group G]
     [Nontrivial G] : ¬ (IsMulCommutative G ∧ Group.IsPerfect G) :=
@@ -352,6 +370,7 @@ theorem PaperLib.Subgroup.IsMinimalNormal.isMulCommutative_or_isPerfect_and_cent
     IsMulCommutative N ∨ (Group.IsPerfect N ∧ Subgroup.center N = ⊥) :=
   have := hN.isCharacteristicallySimple
   Group.IsCharacteristicallySimple.isMulCommutative_or_isPerfect_and_center_eq_bot N
+
 /-- Commutativity and perfection of any minimal normal subgroup $N$ are mutually exclusive. -/
 theorem PaperLib.Subgroup.IsMinimalNormal.not_isMulCommutative_and_isPerfect {N : Subgroup G}
     (hN : PaperLib.Subgroup.IsMinimalNormal N) : ¬ (IsMulCommutative N ∧ Group.IsPerfect N) :=
@@ -372,12 +391,14 @@ theorem PaperLib.Subgroup.IsMinimalNormal.disjoint_of_ne {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
     (hN : PaperLib.Subgroup.IsMinimalNormal N) (hne : M ≠ N) : Disjoint M N :=
   disjoint_iff.mpr (hM.inf_eq_bot_of_ne hN hne)
+
 /-- Distinct minimal normal subgroups $M \neq N$ of $G$ satisfy $[M, N] = \bot$. -/
 theorem PaperLib.Subgroup.IsMinimalNormal.commutator_eq_bot_of_ne {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
     (hN : PaperLib.Subgroup.IsMinimalNormal N) (hne : M ≠ N) : ⁅M, N⁆ = ⊥ := by
   have := hM.normal; have := hN.normal; rw [← le_bot_iff, ← hM.inf_eq_bot_of_ne hN hne]
   exact le_inf (Subgroup.commutator_le_left M N) (Subgroup.commutator_le_right M N)
+
 /-- Distinct minimal normal subgroups $M \neq N$ of $G$ centralize one another ($N \le C_G(M)$). -/
 theorem PaperLib.Subgroup.IsMinimalNormal.le_centralizer_of_ne {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
@@ -399,17 +420,21 @@ def Subgroup.IsAlmostSimpleSocle {G : Type*} [Group G] (S : Subgroup G) : Prop :
 theorem Subgroup.isAlmostSimpleSocle_def {G : Type*} [Group G] (S : Subgroup G) :
     S.IsAlmostSimpleSocle =
       (S.Normal ∧ Group.IsNonabelianSimple S ∧ Subgroup.centralizer (S : Set G) = ⊥) := rfl
+
 /-- Characterization of `Subgroup.IsAlmostSimpleSocle`. -/
 @[simp, grind =]
 theorem Subgroup.isAlmostSimpleSocle_iff {G : Type*} [Group G] {S : Subgroup G} :
     S.IsAlmostSimpleSocle ↔
       S.Normal ∧ Group.IsNonabelianSimple S ∧ Subgroup.centralizer (S : Set G) = ⊥ := Iff.rfl
+
 /-- An almost-simple socle $S \le G$ is normal in $G$. -/
 theorem Subgroup.IsAlmostSimpleSocle.normal {G : Type*} [Group G] {S : Subgroup G}
     (hS : S.IsAlmostSimpleSocle) : S.Normal := hS.1
+
 /-- An almost-simple socle $S \le G$ is a nonabelian simple group. -/
 theorem Subgroup.IsAlmostSimpleSocle.isNonabelianSimple {G : Type*} [Group G] {S : Subgroup G}
     (hS : S.IsAlmostSimpleSocle) : Group.IsNonabelianSimple S := hS.2.1
+
 /-- An almost-simple socle $S \le G$ has trivial centralizer in $G$. -/
 theorem Subgroup.IsAlmostSimpleSocle.centralizer_eq_bot {G : Type*} [Group G] {S : Subgroup G}
     (hS : S.IsAlmostSimpleSocle) : Subgroup.centralizer (S : Set G) = ⊥ := hS.2.2
@@ -440,6 +465,7 @@ theorem MulEquiv.isAlmostSimpleSocle_map_iff {G G' : Type*} [Group G] [Group G']
 class Group.IsAlmostSimple (G : Type*) [Group G] : Prop where
   /-- Existence of an almost-simple socle $S \le G$. -/
   exists_isAlmostSimpleSocle : ∃ S : Subgroup G, S.IsAlmostSimpleSocle
+
 /-- Characterization of `Group.IsAlmostSimple` via existence of an almost-simple socle. -/
 @[simp, grind =]
 theorem Group.isAlmostSimple_iff {G : Type*} [Group G] :
@@ -450,6 +476,7 @@ theorem Group.isAlmostSimple_iff {G : Type*} [Group G] :
 theorem Group.IsAlmostSimple.of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     [h : Group.IsAlmostSimple G₁] (e : G₁ ≃* G₂) : Group.IsAlmostSimple G₂ :=
   let ⟨S, hS⟩ := h.exists_isAlmostSimpleSocle; ⟨⟨S.map (e : G₁ →* G₂), hS.map_mulEquiv e⟩⟩
+
 /-- Two isomorphic groups are simultaneously almost simple. -/
 theorem MulEquiv.isAlmostSimple_iff {G₁ G₂ : Type*} [Group G₁] [Group G₂] (e : G₁ ≃* G₂) :
     Group.IsAlmostSimple G₁ ↔ Group.IsAlmostSimple G₂ :=
@@ -461,6 +488,7 @@ theorem Subgroup.isAlmostSimpleSocle_top_of_isNonabelianSimple (T : Type*) [Grou
     [Group.IsNonabelianSimple T] : (⊤ : Subgroup T).IsAlmostSimpleSocle :=
   ⟨Subgroup.normal_top, Group.IsNonabelianSimple.of_mulEquiv Subgroup.topEquiv.symm, by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ, Group.IsNonabelianSimple.center_eq_bot]⟩
+
 /-- Every nonabelian simple group $T$ is almost simple, with socle $\top$. -/
 theorem Group.IsAlmostSimple.of_isNonabelianSimple (T : Type*) [Group T]
     [Group.IsNonabelianSimple T] : Group.IsAlmostSimple T :=
@@ -473,10 +501,12 @@ def Subgroup.socleConjHom (G : Type*) [Group G] : G →* MulAut (Subgroup.socle 
 /-- Definitional equality unfolding `Subgroup.socleConjHom`. -/
 theorem Subgroup.socleConjHom_def (G : Type*) [Group G] :
     Subgroup.socleConjHom G = MulAut.conjNormal := rfl
+
 /-- Action of `Subgroup.socleConjHom G g` on an element of $\mathrm{Soc}(G)$ by conjugation. -/
 @[simp, grind =]
 theorem Subgroup.socleConjHom_apply_coe {G : Type*} [Group G] (g : G) (x : Subgroup.socle G) :
     (Subgroup.socleConjHom G g x : G) = g * x * g⁻¹ := rfl
+
 /-- The kernel of `Subgroup.socleConjHom G` equals $C_G(\mathrm{Soc}(G))$. -/
 @[simp]
 theorem Subgroup.ker_socleConjHom (G : Type*) [Group G] :
@@ -518,6 +548,7 @@ theorem eq_of_isMinimalNormal (hS : S.IsAlmostSimpleSocle) {M : Subgroup G}
   have := hM.normal
   exact (hM.eq_bot_or_eq_self hS.normal (hS.le_of_normal_of_ne_bot hM.ne_bot)).resolve_left
     hS.isMinimalNormal.ne_bot |>.symm
+
 /-- If $G$ is almost simple with socle $S$, then $\mathrm{Soc}(G) = S$. -/
 theorem socle_eq (hS : S.IsAlmostSimpleSocle) : Subgroup.socle G = S :=
   le_antisymm (Subgroup.socle_le_iff.mpr fun _ hM ↦ (hS.eq_of_isMinimalNormal hM).le)
@@ -525,13 +556,16 @@ theorem socle_eq (hS : S.IsAlmostSimpleSocle) : Subgroup.socle G = S :=
 
 /-- Conjugation homomorphism $\theta \colon G \to \mathrm{Aut}(S)$ on an almost-simple socle $S$. -/
 def conjHom (hS : S.IsAlmostSimpleSocle) : G →* MulAut S := @MulAut.conjNormal G _ S hS.normal
+
 /-- Definitional equality unfolding `Subgroup.IsAlmostSimpleSocle.conjHom`. -/
 theorem conjHom_def (hS : S.IsAlmostSimpleSocle) :
     hS.conjHom = @MulAut.conjNormal G _ S hS.normal := rfl
+
 /-- Action of `hS.conjHom g` on an element of $S$ by conjugation. -/
 @[simp, grind =]
 theorem conjHom_apply_coe (hS : S.IsAlmostSimpleSocle) (g : G) (s : S) :
     (hS.conjHom g s : G) = g * s * g⁻¹ := rfl
+
 /-- Conjugation $\theta \colon G \to \mathrm{Aut}(S)$ on an almost-simple socle $S$ is injective. -/
 theorem conjHom_injective (hS : S.IsAlmostSimpleSocle) : Function.Injective hS.conjHom := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hS.centralizer_eq_bot]
@@ -546,6 +580,7 @@ theorem map_conjHom_self (hS : S.IsAlmostSimpleSocle) : S.map hS.conjHom = MulAu
   let _ := hS.normal; ext φ; rw [Subgroup.mem_map, MulAut.mem_innerAut_iff]
   exact ⟨fun ⟨g, hg, hφ⟩ ↦ ⟨⟨g, hg⟩, (MulAut.conjNormal_val (h := ⟨g, hg⟩)).symm.trans hφ⟩,
     fun ⟨s, hs⟩ ↦ ⟨s.1, s.2, (MulAut.conjNormal_val (h := s)).trans hs⟩⟩
+
 /-- **Automorphism sandwich inclusion**: $\mathrm{Inn}(S) \le \theta(G) \le \mathrm{Aut}(S)$. -/
 theorem innerAut_le_range_conjHom (hS : S.IsAlmostSimpleSocle) :
     MulAut.innerAut S ≤ hS.conjHom.range := by
@@ -557,16 +592,19 @@ noncomputable def mulEquivInnerAut (hS : S.IsAlmostSimpleSocle) : S ≃* MulAut.
     (QuotientGroup.quotientMulEquivOfEq
       (@Group.IsNonabelianSimple.center_eq_bot S _ hS.isNonabelianSimple).symm).trans
         (MulAut.quotientCenterMulEquivInnerAut S)
+
 /-- Evaluation of `hS.mulEquivInnerAut` on $s \in S$ as inner conjugation. -/
 @[simp]
 theorem mulEquivInnerAut_apply_coe (hS : S.IsAlmostSimpleSocle) (s : S) :
     (hS.mulEquivInnerAut s : MulAut S) = MulAut.conj s := rfl
+
 /-- Canonical homomorphism $G / S \to \mathrm{Out}(S)$ induced by conjugation on $S$. -/
 def quotientToOutAut [S.Normal] (hS : S.IsAlmostSimpleSocle) : G ⧸ S →* MulAut.OutAut S :=
   QuotientGroup.lift S ((MulAut.outAutMk S).comp hS.conjHom) fun x hx ↦ by
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply]
     change MulAut.outAutMk S (MulAut.conjNormal x) = 1
     rw [MulAut.conjNormal_val (h := ⟨x, hx⟩), MulAut.outAutMk_conj]
+
 /-- Evaluation of `hS.quotientToOutAut` on a coset in $G / S$. -/
 @[simp]
 theorem quotientToOutAut_mk [S.Normal] (hS : S.IsAlmostSimpleSocle) (g : G) :
@@ -587,15 +625,18 @@ theorem quotientToOutAut_injective [S.Normal] (hS : S.IsAlmostSimpleSocle) :
 theorem not_isSolvable (hS : S.IsAlmostSimpleSocle) : ¬ Group.IsSolvable G := by
   have := hS.isNonabelianSimple
   exact fun _ ↦ Group.IsNonabelianSimple.not_isSolvable (T := S) inferInstance
+
 /-- In any finite almost simple group $G$ with socle $S$, $\mathrm{Sol}(G) = \bot$. -/
 theorem solvableRadical_eq_bot [Finite G] (hS : S.IsAlmostSimpleSocle) :
     Subgroup.solvableRadical G = ⊥ := by
   have := hS.isNonabelianSimple; by_contra hne
   exact Group.IsNonabelianSimple.not_isSolvable (Group.isSolvable_of_isSolvable_injective
     (Subgroup.inclusion_injective (hS.le_of_normal_of_ne_bot hne)))
+
 /-- In an almost simple group $G$ with socle $S$, $|S| = |\mathrm{Soc}(G)|$ divides $|G|$. -/
 theorem natCard_dvd (hS : S.IsAlmostSimpleSocle) : Nat.card S ∣ Nat.card G := by
   rw [← hS.socle_eq]; exact Subgroup.card_subgroup_dvd_card _
+
 /-- In an almost simple group $G$ with socle $S$, $|G|$ divides $|\mathrm{Aut}(S)|$. -/
 theorem natCard_dvd_natCard_mulAut (hS : S.IsAlmostSimpleSocle) :
     Nat.card G ∣ Nat.card (MulAut S) := by
@@ -620,6 +661,7 @@ noncomputable def MulAut.innerAutSubgroupOfMulEquiv {A : Subgroup (MulAut T)}
     (MulAut.quotientCenterMulEquivInnerAut T).symm.trans <|
       (QuotientGroup.quotientMulEquivOfEq Group.IsNonabelianSimple.center_eq_bot).trans
         QuotientGroup.quotientBot
+
 /-- Evaluation of the inverse of `MulAut.innerAutSubgroupOfMulEquiv` as inner conjugation. -/
 @[simp]
 theorem MulAut.innerAutSubgroupOfMulEquiv_symm_apply_coe {A : Subgroup (MulAut T)}
@@ -649,6 +691,7 @@ theorem MulAut.isAlmostSimpleSocle_innerAut_subgroupOf {A : Subgroup (MulAut T)}
 theorem MulAut.isAlmostSimple_of_innerAut_le {A : Subgroup (MulAut T)}
     (hA : MulAut.innerAut T ≤ A) : Group.IsAlmostSimple A :=
   ⟨⟨(MulAut.innerAut T).subgroupOf A, MulAut.isAlmostSimpleSocle_innerAut_subgroupOf hA⟩⟩
+
 variable (T) in
 /-- For nonabelian simple $T$, $\mathrm{Inn}(T)$ is an almost-simple socle of $\mathrm{Aut}(T)$. -/
 theorem MulAut.isAlmostSimpleSocle_innerAut : (MulAut.innerAut T).IsAlmostSimpleSocle := by
@@ -677,13 +720,16 @@ variable {G : Type*} [Group G] [Group.IsAlmostSimple G]
 /-- Every almost simple group is non-solvable. -/
 theorem not_isSolvable : ¬ Group.IsSolvable G :=
   (Group.isAlmostSimple_iff_isAlmostSimpleSocle_socle.mp ‹_›).not_isSolvable
+
 /-- Every finite almost simple group has trivial solvable radical ($\mathrm{Sol}(G) = \bot$). -/
 @[simp]
 theorem solvableRadical_eq_bot [Finite G] : Subgroup.solvableRadical G = ⊥ :=
   (Group.isAlmostSimple_iff_isAlmostSimpleSocle_socle.mp ‹_›).solvableRadical_eq_bot
+
 /-- In any almost simple group $G$, $|\mathrm{Soc}(G)|$ divides $|G|$. -/
 theorem natCard_socle_dvd : Nat.card (Subgroup.socle G) ∣ Nat.card G :=
   (Group.isAlmostSimple_iff_isAlmostSimpleSocle_socle.mp ‹_›).natCard_dvd
+
 /-- In any almost simple group $G$, $|G|$ divides $|\mathrm{Aut}(\mathrm{Soc}(G))|$. -/
 theorem natCard_dvd_natCard_mulAut_socle :
     Nat.card G ∣ Nat.card (MulAut (Subgroup.socle G)) :=
@@ -756,6 +802,7 @@ theorem Equiv.Perm.not_isSimpleGroup_fin_five : ¬ IsSimpleGroup (Equiv.Perm (Fi
     Subgroup.isAlmostSimpleSocle_alternatingGroup_fin_five.isMinimalNormal.ne_bot fun htop ↦ by
       have hidx := congrArg Subgroup.index htop
       rw [alternatingGroup.index_eq_two, Subgroup.index_top] at hidx; omega
+
 /-- The symmetric group $\mathrm{Sym}(5)$ is not quasisimple. -/
 theorem Equiv.Perm.not_isQuasisimple_fin_five : ¬ Group.IsQuasisimple (Equiv.Perm (Fin 5)) := by
   intro hQ
@@ -767,15 +814,18 @@ theorem Equiv.Perm.not_isQuasisimple_fin_five : ¬ Group.IsQuasisimple (Equiv.Pe
 /-- $\mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$ is prime-order cyclic simple. -/
 theorem Group.isPrimeCyclicSimple_multiplicative_zmod_two :
     Group.IsPrimeCyclicSimple (Multiplicative (ZMod 2)) := ⟨2, Nat.prime_two, ⟨MulEquiv.refl _⟩⟩
+
 /-- $\mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$ is not a nonabelian simple group. -/
 theorem Group.not_isNonabelianSimple_multiplicative_zmod_two :
     ¬ Group.IsNonabelianSimple (Multiplicative (ZMod 2)) :=
   fun h ↦ h.not_isMulCommutative inferInstance
+
 /-- $\mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$ is not a perfect group. -/
 theorem Group.not_isPerfect_multiplicative_zmod_two :
     ¬ Group.IsPerfect (Multiplicative (ZMod 2)) :=
   have := Group.isPrimeCyclicSimple_multiplicative_zmod_two.isSimpleGroup.toNontrivial
   fun _ ↦ Group.IsPerfect.not_isMulCommutative (Multiplicative (ZMod 2)) inferInstance
+
 /-- $\mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$ is not an almost simple group. -/
 theorem Group.not_isAlmostSimple_multiplicative_zmod_two :
     ¬ Group.IsAlmostSimple (Multiplicative (ZMod 2)) :=
@@ -831,6 +881,7 @@ theorem Equiv.Perm.not_isQuasisimple_fin_three : ¬ Group.IsQuasisimple (Equiv.P
   have hnt : Nontrivial (Equiv.Perm (Fin 3)) := ⟨1, Equiv.swap 0 1, by decide⟩
   have hsolv := Subgroup.solvableRadical_eq_top_iff.mp Subgroup.solvableRadical_perm_fin_three
   fun hQ ↦ @Group.IsPerfect.not_isSolvable _ _ hnt hQ.isPerfect hsolv
+
 /-- The symmetric group $\mathrm{Sym}(3)$ is not almost simple. -/
 theorem Equiv.Perm.not_isAlmostSimple_fin_three : ¬ Group.IsAlmostSimple (Equiv.Perm (Fin 3)) :=
   have hsolv := Subgroup.solvableRadical_eq_top_iff.mp Subgroup.solvableRadical_perm_fin_three
@@ -917,6 +968,7 @@ theorem Subgroup.socle_alternatingGroup_fin_four :
   le_antisymm (Subgroup.socle_le_iff.mpr fun _ hM ↦
       (Subgroup.eq_kleinFour_of_isMinimalNormal_fin_four hM).le)
     (Subgroup.le_socle_of_isMinimalNormal Subgroup.isMinimalNormal_kleinFour_fin_four)
+
 /-- The Klein four-subgroup $V_4 \le A_4$ is characteristically simple (though not simple). -/
 theorem Group.isCharacteristicallySimple_kleinFour_fin_four :
     Group.IsCharacteristicallySimple (alternatingGroup.kleinFour (Fin 4)) :=

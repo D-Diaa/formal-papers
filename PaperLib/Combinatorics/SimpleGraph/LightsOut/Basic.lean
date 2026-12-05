@@ -106,11 +106,15 @@ variable {V : Type*}
 def complementConfig (c : V → ZMod 2) : V → ZMod 2 := c + 1
 
 lemma complementConfig_def (c : V → ZMod 2) : complementConfig c = c + 1 := by rfl
+
 @[simp, grind =] lemma complementConfig_apply (c : V → ZMod 2) (v : V) :
     complementConfig c v = c v + 1 := by rfl
+
 @[simp] lemma complementConfig_complementConfig (c : V → ZMod 2) :
     complementConfig (complementConfig c) = c := by ext v; simp [add_assoc, ZModModule.add_self]
+
 @[simp] lemma complementConfig_zero : complementConfig (0 : V → ZMod 2) = 1 := by ext v; simp
+
 @[simp] lemma complementConfig_one : complementConfig (1 : V → ZMod 2) = 0 := by
   ext v; simp [ZModModule.add_self]
 
@@ -121,20 +125,28 @@ noncomputable def unitConfig (u : V) : V → ZMod 2 :=
 
 lemma unitConfig_def (u : V) :
     unitConfig u = fun v ↦ by classical exact if v = u then 1 else 0 := by rfl
+
 @[simp] lemma unitConfig_self (u : V) : unitConfig u u = 1 := by classical simp [unitConfig_def]
+
 lemma unitConfig_of_ne {u v : V} (h : v ≠ u) : unitConfig u v = 0 := by
   classical simp [unitConfig_def, h]
+
 lemma unitConfig_of_ne' {u v : V} (h : u ≠ v) : unitConfig u v = 0 := unitConfig_of_ne h.symm
+
 lemma unitConfig_apply [DecidableEq V] (u v : V) :
     unitConfig u v = if v = u then 1 else 0 := by classical simp [unitConfig_def]
+
 lemma unitConfig_eq_piSingle [DecidableEq V] (u : V) : unitConfig u = Pi.single u 1 := by
   ext v; by_cases h : v = u
   · subst h; simp
   · simp [unitConfig_of_ne h, h]
+
 lemma complementConfig_unitConfig_self (u : V) : complementConfig (unitConfig u) u = 0 := by
   simp [ZModModule.add_self]
+
 lemma complementConfig_unitConfig_of_ne {u v : V} (h : v ≠ u) :
     complementConfig (unitConfig u) v = 1 := by simp [unitConfig_of_ne h]
+
 lemma complementConfig_unitConfig_of_ne' {u v : V} (h : u ≠ v) :
     complementConfig (unitConfig u) v = 1 := complementConfig_unitConfig_of_ne h.symm
 
@@ -145,6 +157,7 @@ section OperatorAndSolvability
 variable {V : Type*} [Fintype V]
 
 private lemma zmod_two_eq_zero_of_ne_one : ∀ {a : ZMod 2}, a ≠ 1 → a = 0 := by decide
+
 private lemma zmod_two_mul_self : ∀ a : ZMod 2, a * a = a := by decide
 
 /-- The support $\mathrm{supp}(\mathbf{x}) = \{v \in V : x_v = 1\}$ of `x : V → ZMod 2`. -/
@@ -152,6 +165,7 @@ def lightsOutSupport (x : V → ZMod 2) : Finset V := Finset.univ.filter fun v �
 
 lemma lightsOutSupport_def (x : V → ZMod 2) :
     lightsOutSupport x = Finset.univ.filter fun v ↦ x v = 1 := by rfl
+
 @[simp, grind =] lemma mem_lightsOutSupport {x : V → ZMod 2} {v : V} :
     v ∈ lightsOutSupport x ↔ x v = 1 := by simp [lightsOutSupport_def]
 
@@ -159,17 +173,23 @@ lemma lightsOutSupport_def (x : V → ZMod 2) :
 def lightsOutWeight (x : V → ZMod 2) : ℕ := (lightsOutSupport x).card
 
 lemma lightsOutWeight_def (x : V → ZMod 2) : lightsOutWeight x = (lightsOutSupport x).card := by rfl
+
 @[simp] lemma lightsOutSupport_zero : lightsOutSupport (0 : V → ZMod 2) = ∅ := by ext v; simp
+
 @[simp] lemma lightsOutWeight_zero : lightsOutWeight (0 : V → ZMod 2) = 0 := by
   simp [lightsOutWeight_def]
+
 @[simp] lemma lightsOutSupport_one : lightsOutSupport (1 : V → ZMod 2) = Finset.univ := by
   ext v; simp
+
 @[simp] lemma lightsOutWeight_one : lightsOutWeight (1 : V → ZMod 2) = Fintype.card V := by
   simp [lightsOutWeight_def]
+
 @[simp] lemma lightsOutSupport_unitConfig (u : V) : lightsOutSupport (unitConfig u) = {u} := by
   ext v; by_cases h : v = u
   · subst h; simp
   · simp [unitConfig_of_ne h, h]
+
 @[simp] lemma lightsOutWeight_unitConfig (u : V) : lightsOutWeight (unitConfig u) = 1 := by
   simp [lightsOutWeight_def]
 
@@ -281,6 +301,7 @@ theorem mem_ker_lightsOutMap_iff_forall_even_card [DecidableEq V] (G : SimpleGra
 
 /-- A pattern `p` is a solving pattern for `c` on `G` if $L_G(\mathbf{p}) = \mathbf{c}$. -/
 def IsSolvingPattern (G : SimpleGraph V) (p c : V → ZMod 2) : Prop := lightsOutMap G p = c
+
 @[simp, grind =] lemma isSolvingPattern_iff (G : SimpleGraph V) (p c : V → ZMod 2) :
     IsSolvingPattern G p c ↔ lightsOutMap G p = c := by rfl
 
@@ -297,9 +318,11 @@ theorem isSolvingPattern_one_iff_forall_odd_card [DecidableEq V] (G : SimpleGrap
 \mathbf{c}\}$ of all solving patterns for `c` on `G`. -/
 noncomputable def solvingPatterns (G : SimpleGraph V) (c : V → ZMod 2) : Finset (V → ZMod 2) := by
   classical exact Finset.univ.filter fun p ↦ lightsOutMap G p = c
+
 lemma solvingPatterns_def (G : SimpleGraph V) (c : V → ZMod 2) :
     solvingPatterns G c = by classical exact Finset.univ.filter fun p ↦ lightsOutMap G p = c := by
   rfl
+
 @[simp, grind =] lemma mem_solvingPatterns (G : SimpleGraph V) {c p : V → ZMod 2} :
     p ∈ solvingPatterns G c ↔ lightsOutMap G p = c := by classical simp [solvingPatterns_def]
 
@@ -320,12 +343,14 @@ theorem isNeighborhoodWinnable_zmod2_iff_solvingPatterns_nonempty (G : SimpleGra
 /-- The Lights Out nullity (parity dimension) $\nu(G) = \dim_{\mathbb{F}_2} \ker L_G$. -/
 noncomputable def lightsOutNullity (G : SimpleGraph V) : ℕ :=
   Module.finrank (ZMod 2) (LinearMap.ker (lightsOutMap G))
+
 lemma lightsOutNullity_def (G : SimpleGraph V) :
     lightsOutNullity G = Module.finrank (ZMod 2) (LinearMap.ker (lightsOutMap G)) := by rfl
 
 /-- The Lights Out rank $r(G) = \dim_{\mathbb{F}_2} \mathrm{im}\, L_G$. -/
 noncomputable def lightsOutRank (G : SimpleGraph V) : ℕ :=
   Module.finrank (ZMod 2) (LinearMap.range (lightsOutMap G))
+
 lemma lightsOutRank_def (G : SimpleGraph V) :
     lightsOutRank G = Module.finrank (ZMod 2) (LinearMap.range (lightsOutMap G)) := by rfl
 
@@ -542,16 +567,20 @@ def Iso.lightsOutEquiv {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
 
 @[simp] lemma Iso.lightsOutEquiv_apply {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (x : V → ZMod 2) (w : W) : Iso.lightsOutEquiv e x w = x (e.symm w) := by rfl
+
 @[simp] lemma Iso.lightsOutEquiv_symm_apply {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (y : W → ZMod 2) (v : V) : (Iso.lightsOutEquiv e).symm y v = y (e v) := by rfl
+
 @[simp] lemma Iso.lightsOutEquiv_one {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     Iso.lightsOutEquiv e 1 = 1 := by ext w; simp
+
 @[simp] lemma Iso.lightsOutEquiv_unitConfig {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
     (u : V) : Iso.lightsOutEquiv e (unitConfig u) = unitConfig (e u) := by
   ext w
   have heq : e.symm w = u ↔ w = e u :=
     ⟨fun h ↦ by rw [← h, e.apply_symm_apply], fun h ↦ by rw [h, e.symm_apply_apply]⟩
   classical simp [unitConfig_def, Iso.lightsOutEquiv_apply, heq]
+
 @[simp] lemma Iso.lightsOutEquiv_complementConfig {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (c : V → ZMod 2) :
     Iso.lightsOutEquiv e (complementConfig c) = complementConfig (Iso.lightsOutEquiv e c) := by
@@ -812,6 +841,7 @@ variable {V : Type*}
 
 private lemma eq_bot_of_subsingleton [Subsingleton V] (G : SimpleGraph V) : G = ⊥ := by
   ext u v; simp [Subsingleton.elim u v]
+
 private lemma one_ne_zero_of_nonempty [Nonempty V] : (1 : V → ZMod 2) ≠ 0 := fun h ↦
   let ⟨v⟩ := ‹Nonempty V›; zero_ne_one (congr_fun h v).symm
 
@@ -829,9 +859,11 @@ variable {V : Type*} [Fintype V]
 /-- On an empty vertex type, the Lights Out operator is the identity map. -/
 theorem lightsOutMap_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     lightsOutMap G = LinearMap.id := by ext p u; exact isEmptyElim u
+
 /-- On an empty vertex type, the Lights Out nullity is `0`. -/
 theorem lightsOutNullity_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : lightsOutNullity G = 0 := by
   have h := lightsOutNullity_add_lightsOutRank G; rw [Fintype.card_eq_zero] at h; omega
+
 /-- On an empty vertex type, the Lights Out rank is `0`. -/
 theorem lightsOutRank_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : lightsOutRank G = 0 := by
   have h := lightsOutNullity_add_lightsOutRank G; rw [Fintype.card_eq_zero] at h; omega
@@ -848,6 +880,7 @@ theorem lightsOutRank_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : lightsOutRank
 /-- The edgeless graph `⊥` has Lights Out nullity `0`. -/
 @[simp] theorem lightsOutNullity_bot : lightsOutNullity (⊥ : SimpleGraph V) = 0 := by
   simp [lightsOutNullity_def]
+
 /-- The edgeless graph `⊥` has Lights Out rank `|V|`. -/
 @[simp] theorem lightsOutRank_bot : lightsOutRank (⊥ : SimpleGraph V) = Fintype.card V := by
   rw [lightsOutRank_def, lightsOutMap_bot, LinearMap.range_id, finrank_top, Module.finrank_pi]
@@ -885,12 +918,15 @@ variable {V : Type*} [Fintype V]
 /-- On the edgeless graph `⊥`, `c` is the unique solving pattern for `c`. -/
 @[simp] theorem solvingPatterns_bot (c : V → ZMod 2) :
     solvingPatterns (⊥ : SimpleGraph V) c = {c} := by ext p; simp
+
 /-- Every simple graph on a singleton vertex type has Lights Out nullity `0`. -/
 theorem lightsOutNullity_of_unique [Unique V] (G : SimpleGraph V) : lightsOutNullity G = 0 := by
   rw [eq_bot_of_subsingleton G, lightsOutNullity_bot]
+
 /-- Every simple graph on a singleton vertex type has Lights Out rank `1`. -/
 theorem lightsOutRank_of_unique [Unique V] (G : SimpleGraph V) : lightsOutRank G = 1 := by
   rw [eq_bot_of_subsingleton G, lightsOutRank_bot, Fintype.card_unique]
+
 /-- On the complete graph `⊤`, $L_{K_V}(\mathbf{p}) = (\mathbf{1} \cdot \mathbf{p})\,\mathbf{1}$. -/
 theorem lightsOutMap_top (p : V → ZMod 2) :
     lightsOutMap (⊤ : SimpleGraph V) p = (1 ⬝ᵥ p) • 1 := by

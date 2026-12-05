@@ -58,27 +58,36 @@ private def complexLinearIsometryEquiv : E₂ ≃ₗᵢ[ℝ] ℂ where
     have hz : ‖(x 0 : ℂ) + Complex.I * (x 1 : ℂ)‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
       rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; simp; ring
     exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hz.trans hx.symm)
+
 private lemma complexLinearIsometryEquiv_apply (x : E₂) :
     complexLinearIsometryEquiv x = (x 0 : ℂ) + Complex.I * (x 1 : ℂ) := rfl
+
 /-- The canonical homogeneous harmonic profile `h_m` on `ℝ^2` associated with `dihedralChamber m`:
 `Im((x₀ + i x₁)^m)` for `m` even and `Re((x₀ + i x₁)^m)` for `m` odd. -/
 @[expose] def dihedralHarmonicProfile (m : ℕ) (x : E₂) : ℝ :=
   if Even m then (((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) ^ m).im
   else (((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) ^ m).re
+
 theorem dihedralHarmonicProfile_def (m : ℕ) (x : E₂) :
     dihedralHarmonicProfile m x =
       if Even m then (((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) ^ m).im
       else (((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) ^ m).re := rfl
+
 @[simp] theorem dihedralHarmonicProfile_zero (x : E₂) : dihedralHarmonicProfile 0 x = 0 := by
   simp [dihedralHarmonicProfile_def]
+
 @[simp] theorem dihedralHarmonicProfile_one (x : E₂) : dihedralHarmonicProfile 1 x = x 0 := by
   simp [dihedralHarmonicProfile_def, show ¬ Even 1 by decide]
+
 @[simp] theorem dihedralHarmonicProfile_two (x : E₂) :
     dihedralHarmonicProfile 2 x = 2 * x 0 * x 1 := by
   rw [dihedralHarmonicProfile_def, ite_eq_left (by decide : Even 2), sq]
   simp [Complex.mul_im]; ring
+
 private lemma ofReal_mul_I_im (r : ℝ) : ((r : ℂ) * Complex.I).im = r := by simp
+
 private lemma ofReal_mul_I_re (r : ℝ) : ((r : ℂ) * Complex.I).re = 0 := by simp
+
 /-- Polynomial binomial expansion of `dihedralHarmonicProfile m` for even `m`. -/
 theorem dihedralHarmonicProfile_even_eq_sum {m : ℕ} (hm : Even m) (x : E₂) :
     dihedralHarmonicProfile m x =
@@ -110,6 +119,7 @@ theorem dihedralHarmonicProfile_even_eq_sum {m : ℕ} (hm : Even m) (x : E₂) :
       rw [Finset.mem_filter, Finset.mem_range] at hk; rcases hk.2 with ⟨j, rfl⟩
       exact ⟨j, Finset.mem_range.mpr (by omega), rfl⟩)
     (fun j _ ↦ by rw [show (2 * j + 1) / 2 = j by omega, Nat.sub_sub])).symm
+
 /-- Polynomial binomial expansion of `dihedralHarmonicProfile m` for odd `m`. -/
 theorem dihedralHarmonicProfile_odd_eq_sum {m : ℕ} (hm : Odd m) (x : E₂) :
     dihedralHarmonicProfile m x =
@@ -143,6 +153,7 @@ theorem dihedralHarmonicProfile_odd_eq_sum {m : ℕ} (hm : Odd m) (x : E₂) :
       rw [Finset.mem_filter, Finset.mem_range] at hk; rcases hk.2 with ⟨j, rfl⟩
       exact ⟨j, Finset.mem_range.mpr (by omega), by omega⟩)
     (fun j _ ↦ by rw [show (2 * j) / 2 = j by omega])).symm
+
 /-- Degree-`m` homogeneity of `dihedralHarmonicProfile m`. -/
 theorem dihedralHarmonicProfile_smul (m : ℕ) (c : ℝ) (x : E₂) :
     dihedralHarmonicProfile m (c • x) = c ^ m * dihedralHarmonicProfile m x := by
@@ -154,6 +165,7 @@ theorem dihedralHarmonicProfile_smul (m : ℕ) (c : ℝ) (x : E₂) :
   rw [dihedralHarmonicProfile_def, dihedralHarmonicProfile_def, hpow]
   split_ifs <;> simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, add_zero, sub_zero]
+
 /-- Polar representation: `h_m(ρ u(θ)) = ρ^m sin(m θ)` (`m` even) and `ρ^m cos(m θ)` (`m` odd). -/
 theorem dihedralHarmonicProfile_polar (m : ℕ) (ρ θ : ℝ) :
     dihedralHarmonicProfile m (ρ • planarUnitVec θ) =
@@ -185,6 +197,7 @@ theorem contDiff_dihedralHarmonicProfile (m : ℕ) : ContDiff ℝ ∞ (dihedralH
   rw [hfun]; by_cases hm : Even m
   · simp only [hm, ↓reduceIte]; exact Complex.imCLM.contDiff.comp hpow
   · simp only [hm, ↓reduceIte]; exact Complex.reCLM.contDiff.comp hpow
+
 /-- The profile `dihedralHarmonicProfile m` has identically zero Laplacian on `ℝ^2`. -/
 theorem laplacian_dihedralHarmonicProfile (m : ℕ) (x : E₂) :
     Δ (dihedralHarmonicProfile m) x = 0 := by
@@ -198,11 +211,13 @@ theorem laplacian_dihedralHarmonicProfile (m : ℕ) (x : E₂) :
     · simpa [g, hm] using han.harmonicAt_im
     · simpa [g, hm] using han.harmonicAt_re
   exact hharm.2.self_of_nhds
+
 /-- For every `m : ℕ` and `s ⊆ ℝ^2`, `dihedralHarmonicProfile m` is harmonic on a nhd of `s`. -/
 theorem harmonicOnNhd_dihedralHarmonicProfile (m : ℕ) (s : Set E₂) :
     InnerProductSpace.HarmonicOnNhd (dihedralHarmonicProfile m) s := fun x _ ↦
   ⟨(contDiff_dihedralHarmonicProfile m).contDiffAt.of_le (by simp),
     Filter.Eventually.of_forall (laplacian_dihedralHarmonicProfile m)⟩
+
 private lemma coord_zero_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤ m) {x : E₂}
     (hx : x ∈ dihedralChamber m) : 0 < x 0 := by
   by_cases hm1 : m = 1; · subst hm1; exact mem_dihedralChamber_one_iff.mp hx
@@ -226,6 +241,7 @@ private lemma coord_zero_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤ m) {x 
         by rw [div_lt_div_iff_of_pos_left Real.pi_pos (by positivity) (by norm_num)]; linarith⟩
     exact pos_of_mul_pos_left (lt_of_le_of_lt (mul_nonneg (abs_nonneg (x 1)) hcos.le)
       ((mem_dihedralChamber_odd_iff hm3 hodd).mp hx)) hsin.le
+
 private lemma eq_norm_smul_planarUnitVec_arg (x : E₂) :
     x = ‖x‖ • planarUnitVec (complexLinearIsometryEquiv x).arg := by
   have hnorm : ‖complexLinearIsometryEquiv x‖ = ‖x‖ := complexLinearIsometryEquiv.norm_map x
@@ -236,6 +252,7 @@ private lemma eq_norm_smul_planarUnitVec_arg (x : E₂) :
   · change x 1 = ‖x‖ * planarUnitVec (complexLinearIsometryEquiv x).arg 1
     rw [planarUnitVec_apply_one, ← hnorm, Complex.norm_mul_sin_arg]
     simp [complexLinearIsometryEquiv_apply]
+
 /-- For `1 ≤ m`, `dihedralHarmonicProfile m` is strictly positive on `dihedralChamber m`. -/
 theorem dihedralHarmonicProfile_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤ m) {x : E₂}
     (hx : x ∈ dihedralChamber m) : 0 < dihedralHarmonicProfile m x := by
@@ -259,6 +276,7 @@ theorem dihedralHarmonicProfile_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤
     have hlt : |(m : ℝ) * θ| < Real.pi / 2 := by
       rw [abs_mul, abs_of_pos hm0]; rw [lt_div_iff₀ (by positivity)] at hθ_abs; linarith
     exact mul_pos (pow_pos hρ m) (Real.cos_pos_of_mem_Ioo (abs_lt.mp hlt))
+
 private lemma dihedralHarmonicProfile_odd_ray_zero {m : ℕ} (hm : 2 ≤ m) (hnev : ¬ Even m)
     {x : E₂} {φ : ℝ} (hφ : φ = Real.pi / (2 * (m : ℝ)) ∨ φ = -(Real.pi / (2 * (m : ℝ))))
     (heq : x 0 * Real.sin φ = x 1 * Real.cos φ) : dihedralHarmonicProfile m x = 0 := by
@@ -279,6 +297,7 @@ private lemma dihedralHarmonicProfile_odd_ray_zero {m : ℕ} (hm : 2 ≤ m) (hne
       Real.cos_pi_div_two, mul_zero]
   · rw [mul_neg, show (m : ℝ) * (Real.pi / (2 * (m : ℝ))) = Real.pi / 2 by field_simp,
       Real.cos_neg (Real.pi / 2), Real.cos_pi_div_two, mul_zero]
+
 /-- For `1 ≤ m`, `dihedralHarmonicProfile m` vanishes on `frontier (dihedralChamber m)`. -/
 theorem dihedralHarmonicProfile_eq_zero_of_mem_frontier {m : ℕ} (hm : 1 ≤ m) {x : E₂}
     (hx : x ∈ frontier (dihedralChamber m)) : dihedralHarmonicProfile m x = 0 := by
@@ -341,16 +360,20 @@ section RootSlopesAndFactorization
 @[expose] def dihedralRootSlope (m j : ℕ) : ℝ :=
   if Even m then (Real.tan (Real.pi * (j : ℝ) / (m : ℝ)))⁻¹
   else (Real.tan (Real.pi * ((j : ℝ) + 1 / 2) / (m : ℝ)))⁻¹
+
 theorem dihedralRootSlope_def (m j : ℕ) :
     dihedralRootSlope m j =
       if Even m then (Real.tan (Real.pi * (j : ℝ) / (m : ℝ)))⁻¹
       else (Real.tan (Real.pi * ((j : ℝ) + 1 / 2) / (m : ℝ)))⁻¹ := rfl
+
 theorem dihedralRootSlope_even {m : ℕ} (hm : Even m) (j : ℕ) :
     dihedralRootSlope m j = (Real.tan (Real.pi * (j : ℝ) / (m : ℝ)))⁻¹ := by
   simp [dihedralRootSlope_def, hm]
+
 theorem dihedralRootSlope_odd {m : ℕ} (hm : Odd m) (j : ℕ) :
     dihedralRootSlope m j = (Real.tan (Real.pi * ((j : ℝ) + 1 / 2) / (m : ℝ)))⁻¹ := by
   simp [dihedralRootSlope_def, Nat.not_even_iff_odd.mpr hm]
+
 theorem dihedralRootSlope_pos_of_even {m j : ℕ} (hm : Even m) (hj1 : 1 ≤ j) (hj2 : j < m / 2) :
     0 < dihedralRootSlope m j := by
   rw [dihedralRootSlope_even hm, inv_pos]; obtain ⟨r, rfl⟩ := hm
@@ -360,6 +383,7 @@ theorem dihedralRootSlope_pos_of_even {m j : ℕ} (hm : Even m) (hj1 : 1 ≤ j) 
   have hm_pos : (0 : ℝ) < (r + r : ℕ) := by positivity
   refine Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) ?_
   rw [div_lt_div_iff₀ hm_pos (by norm_num : (0 : ℝ) < 2)]; push_cast; nlinarith [Real.pi_pos]
+
 theorem dihedralRootSlope_pos_of_odd {m j : ℕ} (hm : Odd m) (hj : j < (m - 1) / 2) :
     0 < dihedralRootSlope m j := by
   rw [dihedralRootSlope_odd hm, inv_pos]; obtain ⟨r, rfl⟩ := hm
@@ -367,11 +391,13 @@ theorem dihedralRootSlope_pos_of_odd {m j : ℕ} (hm : Odd m) (hj : j < (m - 1) 
   have hm_pos : (0 : ℝ) < (2 * r + 1 : ℕ) := by positivity
   refine Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) ?_
   rw [div_lt_div_iff₀ hm_pos (by norm_num : (0 : ℝ) < 2)]; push_cast; nlinarith [Real.pi_pos]
+
 private lemma inv_tan_strictAnti_of_Ioo {a b : ℝ} (ha0 : 0 < a) (hab : a < b)
     (hb : b < Real.pi / 2) : (Real.tan b)⁻¹ < (Real.tan a)⁻¹ := by
   have hta : 0 < Real.tan a := Real.tan_pos_of_pos_of_lt_pi_div_two ha0 (hab.trans hb)
   have hlt := Real.strictMonoOn_tan ⟨by linarith, hab.trans hb⟩ ⟨by linarith, hb⟩ hab
   exact inv_strictAntiOn hta (hta.trans hlt) hlt
+
 /-- For even `m`, `j ↦ dihedralRootSlope m j` is strictly decreasing on `1 ≤ j < m / 2`. -/
 theorem strictAntiOn_dihedralRootSlope_even {m : ℕ} (hm : Even m) :
     StrictAntiOn (dihedralRootSlope m) (Set.Ico 1 (m / 2)) := by
@@ -384,6 +410,7 @@ theorem strictAntiOn_dihedralRootSlope_even {m : ℕ} (hm : Even m) :
   refine inv_tan_strictAnti_of_Ioo (by positivity)
     (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (mod_cast hlt) Real.pi_pos) hm_pos) ?_
   rw [div_lt_div_iff₀ hm_pos (by norm_num : (0 : ℝ) < 2)]; push_cast; nlinarith [Real.pi_pos]
+
 /-- For odd `m`, `j ↦ dihedralRootSlope m j` is strictly decreasing on `0 ≤ j < (m - 1) / 2`. -/
 theorem strictAntiOn_dihedralRootSlope_odd {m : ℕ} (hm : Odd m) :
     StrictAntiOn (dihedralRootSlope m) (Set.Iio ((m - 1) / 2)) := by
@@ -395,12 +422,15 @@ theorem strictAntiOn_dihedralRootSlope_odd {m : ℕ} (hm : Odd m) :
     (div_lt_div_of_pos_right
       (mul_lt_mul_of_pos_left (by linarith [(mod_cast hlt : (j₁ : ℝ) < j₂)]) Real.pi_pos) hm_pos) ?_
   rw [div_lt_div_iff₀ hm_pos (by norm_num : (0 : ℝ) < 2)]; push_cast; nlinarith [Real.pi_pos]
+
 @[simp] theorem dihedralRootSlope_four_one : dihedralRootSlope 4 1 = 1 := by
   rw [dihedralRootSlope_even (by decide)]; norm_num [Real.tan_pi_div_four]
+
 @[simp] theorem dihedralRootSlope_three_zero : dihedralRootSlope 3 0 = Real.sqrt 3 := by
   rw [dihedralRootSlope_odd (by decide),
     show Real.pi * ((0 : ℕ) + 1 / 2) / ((3 : ℕ) : ℝ) = Real.pi / 6 by push_cast; ring,
     Real.tan_pi_div_six, one_div, inv_inv]
+
 private lemma dihedral_poly_eval_eq_prod {d : ℕ} {c : ℝ} (hc0 : c ≠ 0) {P : Polynomial ℝ}
     (hP_deg : P.degree = (d : ℕ)) (hP_lead : P.leadingCoeff = c) {ι : Type*} (s : Finset ι)
     (u : ι → ℝ) (hu_pos : ∀ j ∈ s, 0 < u j) (hu_inj : Set.InjOn u s)
@@ -445,6 +475,7 @@ private lemma dihedral_poly_eval_eq_prod {d : ℕ} {c : ℝ} (hc0 : c ≠ 0) {P 
     Finset.prod_image (fun j₁ hj₁ j₂ hj₂ h ↦ hu_inj hj₁ hj₂ (neg_inj.mp h))] at heval
   simpa only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_zero, sub_neg_eq_add,
     ← Finset.prod_mul_distrib, mul_assoc] using heval
+
 private lemma vec_cot_one_eq_smul {θ : ℝ} (hsin : Real.sin θ ≠ 0) :
     (WithLp.toLp 2 ![(Real.tan θ)⁻¹, 1] : E₂) = (Real.sin θ)⁻¹ • planarUnitVec θ ∧
     (WithLp.toLp 2 ![-(Real.tan θ)⁻¹, 1] : E₂) =
@@ -455,6 +486,7 @@ private lemma vec_cot_one_eq_smul {θ : ℝ} (hsin : Real.sin θ ≠ 0) :
   · change (1 : ℝ) = _ * Real.sin _; field_simp
   · change -(Real.tan θ)⁻¹ = _ * Real.cos _; rw [hcot, Real.cos_pi_sub]; field_simp
   · change (1 : ℝ) = _ * Real.sin _; rw [Real.sin_pi_sub]; field_simp
+
 private lemma dihedralHarmonicProfile_slope_roots_even {m : ℕ} (hm : Even m)
     {j : ℕ} (hj1 : 1 ≤ j) (hj2 : j < m / 2) :
     dihedralHarmonicProfile m (WithLp.toLp 2 ![dihedralRootSlope m j, 1]) = 0 ∧
@@ -478,6 +510,7 @@ private lemma dihedralHarmonicProfile_slope_roots_even {m : ℕ} (hm : Even m)
       show ((r + r : ℕ) : ℝ) * (Real.pi - θ) = ((r + r - j : ℕ) : ℝ) * Real.pi by
         dsimp [θ]; push_cast [hjle]; field_simp [hr_ne],
       Real.sin_nat_mul_pi, mul_zero]⟩
+
 private lemma dihedralHarmonicProfile_slope_roots_odd {m : ℕ} (hm : Odd m)
     {j : ℕ} (hj : j < (m - 1) / 2) :
     dihedralHarmonicProfile m (WithLp.toLp 2 ![dihedralRootSlope m j, 1]) = 0 ∧
@@ -500,6 +533,7 @@ private lemma dihedralHarmonicProfile_slope_roots_odd {m : ℕ} (hm : Odd m)
       show ((2 * r + 1 : ℕ) : ℝ) * (Real.pi - θ) = ((2 * r - j : ℕ) : ℝ) * Real.pi + Real.pi / 2 by
         dsimp [θ]; push_cast [hjle]; field_simp [hm_pos.ne']; ring,
       Real.cos_add_pi_div_two, Real.sin_nat_mul_pi, neg_zero, mul_zero]⟩
+
 private lemma poly_deg_lead_of_split {d : ℕ} {c : ℝ} (hc0 : c ≠ 0) {P R : Polynomial ℝ}
     (hsplit : P = Polynomial.C c * Polynomial.X ^ d + R) (hR : R.degree < (d : WithBot ℕ)) :
     P.degree = (d : WithBot ℕ) ∧ P.leadingCoeff = c := by
@@ -511,6 +545,7 @@ private lemma poly_deg_lead_of_split {d : ℕ} {c : ℝ} (hc0 : c ≠ 0) {P R : 
   rw [Polynomial.leadingCoeff, Polynomial.natDegree_eq_of_degree_eq_some hdeg, hsplit,
     Polynomial.coeff_add, Polynomial.coeff_C_mul_X_pow, ite_eq_left rfl,
     Polynomial.coeff_eq_zero_of_degree_lt hR, add_zero]
+
 private lemma homogenize_profile_eq_prod {m k : ℕ} {c : ℝ} {s : Finset ℕ} {x : E₂}
     (hx1 : x 1 ≠ 0) (hm_eq : m = k + 1 + 2 * s.card)
     (hfac : dihedralHarmonicProfile m (WithLp.toLp 2 ![x 0 / x 1, 1]) =
@@ -533,6 +568,7 @@ private lemma homogenize_profile_eq_prod {m k : ℕ} {c : ℝ} {s : Finset ℕ} 
           (x 0 / x 1 - dihedralRootSlope m j) * (x 0 / x 1 + dihedralRootSlope m j)) := by
         rw [hm_eq, pow_add, pow_add, pow_one]; ring
     _ = _ := by rw [mul_div_cancel₀ _ hx1, hprod]
+
 /-- Linear factorization of `dihedralHarmonicProfile m` for even `m ≥ 2`. -/
 theorem dihedralHarmonicProfile_even_eq_prod {m : ℕ} (hm : 2 ≤ m) (heven : Even m) (x : E₂) :
     dihedralHarmonicProfile m x = (m : ℝ) * x 0 * x 1 *
@@ -570,6 +606,7 @@ theorem dihedralHarmonicProfile_even_eq_prod {m : ℕ} (hm : 2 ≤ m) (heven : E
   rw [heval_P] at hfac
   simpa only [pow_one] using homogenize_profile_eq_prod (k := 1) hx1
     (by simp only [Nat.card_Ico]; omega) hfac
+
 /-- Linear factorization of `dihedralHarmonicProfile m` for odd `m ≥ 1`. -/
 theorem dihedralHarmonicProfile_odd_eq_prod {m : ℕ} (hm : 1 ≤ m) (hodd : Odd m) (x : E₂) :
     dihedralHarmonicProfile m x = x 0 *
@@ -627,6 +664,7 @@ section LinearFactors
     if j.1 = 0 then x 0
     else if Odd j.1 then x 0 - dihedralRootSlope m ((j.1 - 1) / 2) * x 1
     else x 0 + dihedralRootSlope m ((j.1 - 1) / 2) * x 1
+
 theorem dihedralHarmonicFactor_def (m : ℕ) (j : Fin m) (x : E₂) :
     dihedralHarmonicFactor m j x =
       if Even m then
@@ -637,33 +675,40 @@ theorem dihedralHarmonicFactor_def (m : ℕ) (j : Fin m) (x : E₂) :
         if j.1 = 0 then x 0
         else if Odd j.1 then x 0 - dihedralRootSlope m ((j.1 - 1) / 2) * x 1
         else x 0 + dihedralRootSlope m ((j.1 - 1) / 2) * x 1 := rfl
+
 @[simp] theorem dihedralHarmonicFactor_zero {m : ℕ} (hm : 1 ≤ m) (x : E₂) :
     dihedralHarmonicFactor m ⟨0, hm⟩ x = x 0 := by
   by_cases he : Even m <;> simp [dihedralHarmonicFactor_def, he]
+
 @[simp] theorem dihedralHarmonicFactor_one_of_even {m : ℕ} (hm : 2 ≤ m) (heven : Even m)
     (x : E₂) : dihedralHarmonicFactor m ⟨1, by omega⟩ x = x 1 := by
   simp [dihedralHarmonicFactor_def, heven]
+
 theorem dihedralHarmonicFactor_two_mul_of_even {m k : ℕ} (heven : Even m) (hk1 : 1 ≤ k)
     (hk2 : 2 * k < m) (x : E₂) :
     dihedralHarmonicFactor m ⟨2 * k, hk2⟩ x = x 0 - dihedralRootSlope m k * x 1 := by
   simp [dihedralHarmonicFactor_def, heven, show 2 * k ≠ 0 by omega, show 2 * k ≠ 1 by omega,
     show (2 * k) / 2 = k by omega]
+
 theorem dihedralHarmonicFactor_two_mul_add_one_of_even {m k : ℕ} (heven : Even m) (hk1 : 1 ≤ k)
     (hk2 : 2 * k + 1 < m) (x : E₂) :
     dihedralHarmonicFactor m ⟨2 * k + 1, hk2⟩ x = x 0 + dihedralRootSlope m k * x 1 := by
   have hne : ¬ Even (2 * k + 1) := by simp
   simp [dihedralHarmonicFactor_def, heven, show k ≠ 0 by omega, hne,
     show (2 * k + 1) / 2 = k by omega]
+
 theorem dihedralHarmonicFactor_two_mul_add_one_of_odd {m k : ℕ} (hodd : Odd m)
     (hk : 2 * k + 1 < m) (x : E₂) :
     dihedralHarmonicFactor m ⟨2 * k + 1, hk⟩ x = x 0 - dihedralRootSlope m k * x 1 := by
   simp [dihedralHarmonicFactor_def, Nat.not_even_iff_odd.mpr hodd]
+
 theorem dihedralHarmonicFactor_two_mul_add_two_of_odd {m k : ℕ} (hodd : Odd m)
     (hk : 2 * k + 2 < m) (x : E₂) :
     dihedralHarmonicFactor m ⟨2 * k + 2, hk⟩ x = x 0 + dihedralRootSlope m k * x 1 := by
   have hno : ¬ Odd (2 * k + 2) := by simp [show 2 * k + 2 = 2 * (k + 1) by omega]
   simp [dihedralHarmonicFactor_def, Nat.not_even_iff_odd.mpr hodd, hno,
     show (2 * k + 1) / 2 = k by omega]
+
 /-- Every factor `dihedralHarmonicFactor m j` (`1 ≤ m`) is strictly positive on
 `dihedralChamber m`. -/
 theorem dihedralHarmonicFactor_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤ m) (j : Fin m)
@@ -711,6 +756,7 @@ theorem dihedralHarmonicFactor_pos_of_mem_dihedralChamber {m : ℕ} (hm : 1 ≤ 
       rw [abs_mul, abs_of_pos (dihedralRootSlope_pos_of_odd hodd hk)]
       exact (mul_le_mul_of_nonneg_right hslope_le (abs_nonneg _)).trans_lt hu0
     rcases abs_lt.mp hkx_abs with ⟨_, _⟩; split_ifs <;> linarith
+
 private lemma prod_fin_two_mul (n : ℕ) (g : Fin (2 * n) → ℝ) :
     ∏ i : Fin (2 * n), g i =
       ∏ k : Fin n, g ⟨2 * k.1, by omega⟩ * g ⟨2 * k.1 + 1, by omega⟩ := by
@@ -718,6 +764,7 @@ private lemma prod_fin_two_mul (n : ℕ) (g : Fin (2 * n) → ℝ) :
   rw [← Fintype.prod_equiv e (fun p ↦ g ⟨2 * p.1.1 + p.2.1, by omega⟩) g
     (fun p ↦ by congr 1; ext; simp [e, finProdFinEquiv]; omega), Fintype.prod_prod_type]
   exact Finset.prod_congr rfl fun k _ ↦ by rw [Fin.prod_univ_two]; rfl
+
 /-- Product identity recovering `dihedralHarmonicProfile m` from `dihedralHarmonicFactor m j`. -/
 theorem dihedralHarmonicProfile_eq_mul_prod_dihedralHarmonicFactor (m : ℕ) (x : E₂) :
     dihedralHarmonicProfile m x =

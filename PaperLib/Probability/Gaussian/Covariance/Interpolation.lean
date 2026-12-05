@@ -81,47 +81,64 @@ variable {ι : Type*}
 /-- Duplicated mean vector `(μ, μ)` in `EuclideanSpace ℝ (ι ⊕ ι)` for the interpolated pair. -/
 def gaussianInterpMean (μ : EuclideanSpace ℝ ι) : EuclideanSpace ℝ (ι ⊕ ι) :=
   toLp 2 (Sum.elim μ.ofLp μ.ofLp)
+
 /-- Definitional unfolding of `gaussianInterpMean`. -/
 theorem gaussianInterpMean_def (μ : EuclideanSpace ℝ ι) :
     gaussianInterpMean μ = toLp 2 (Sum.elim μ.ofLp μ.ofLp) := by rw [gaussianInterpMean]
+
 @[simp, grind =] theorem gaussianInterpMean_inl (μ : EuclideanSpace ℝ ι) (i : ι) :
     gaussianInterpMean μ (Sum.inl i) = μ i := by rw [gaussianInterpMean]; rfl
+
 @[simp, grind =] theorem gaussianInterpMean_inr (μ : EuclideanSpace ℝ ι) (i : ι) :
     gaussianInterpMean μ (Sum.inr i) = μ i := by rw [gaussianInterpMean]; rfl
+
 /-- Under `EuclideanSpace.sumEquivProd`, `gaussianInterpMean μ` corresponds to `(μ, μ)`. -/
 theorem sumEquivProd_gaussianInterpMean [Fintype ι] (μ : EuclideanSpace ℝ ι) :
     sumEquivProd (gaussianInterpMean μ) = (μ, μ) := by ext i <;> rfl
+
 /-- Block covariance matrix `[[S, α • S], [α • S, S]]` on `ι ⊕ ι`. -/
 def gaussianInterpCov (S : Matrix ι ι ℝ) (α : ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   fromBlocks S (α • S) (α • S) S
+
 /-- Definitional unfolding of `gaussianInterpCov`. -/
 theorem gaussianInterpCov_def (S : Matrix ι ι ℝ) (α : ℝ) :
     gaussianInterpCov S α = fromBlocks S (α • S) (α • S) S := by rw [gaussianInterpCov]
+
 @[simp, grind =] theorem gaussianInterpCov_inl_inl (S : Matrix ι ι ℝ) (α : ℝ) (i j : ι) :
     gaussianInterpCov S α (Sum.inl i) (Sum.inl j) = S i j := by rw [gaussianInterpCov]; rfl
+
 @[simp, grind =] theorem gaussianInterpCov_inl_inr (S : Matrix ι ι ℝ) (α : ℝ) (i j : ι) :
     gaussianInterpCov S α (Sum.inl i) (Sum.inr j) = α * S i j := by rw [gaussianInterpCov]; rfl
+
 @[simp, grind =] theorem gaussianInterpCov_inr_inl (S : Matrix ι ι ℝ) (α : ℝ) (i j : ι) :
     gaussianInterpCov S α (Sum.inr i) (Sum.inl j) = α * S i j := by rw [gaussianInterpCov]; rfl
+
 @[simp, grind =] theorem gaussianInterpCov_inr_inr (S : Matrix ι ι ℝ) (α : ℝ) (i j : ι) :
     gaussianInterpCov S α (Sum.inr i) (Sum.inr j) = S i j := by rw [gaussianInterpCov]; rfl
+
 @[simp, grind =] theorem submatrix_inl_inl_gaussianInterpCov (S : Matrix ι ι ℝ) (α : ℝ) :
     (gaussianInterpCov S α).submatrix Sum.inl Sum.inl = S := by ext i j; simp
+
 @[simp, grind =] theorem submatrix_inl_inr_gaussianInterpCov (S : Matrix ι ι ℝ) (α : ℝ) :
     (gaussianInterpCov S α).submatrix Sum.inl Sum.inr = α • S := by ext i j; simp
+
 @[simp, grind =] theorem submatrix_inr_inl_gaussianInterpCov (S : Matrix ι ι ℝ) (α : ℝ) :
     (gaussianInterpCov S α).submatrix Sum.inr Sum.inl = α • S := by ext i j; simp
+
 @[simp, grind =] theorem submatrix_inr_inr_gaussianInterpCov (S : Matrix ι ι ℝ) (α : ℝ) :
     (gaussianInterpCov S α).submatrix Sum.inr Sum.inr = S := by ext i j; simp
+
 /-- Affine decomposition of `gaussianInterpCov S α` into `α = 1` and `α = 0` blocks. -/
 theorem gaussianInterpCov_eq_convex_comb (S : Matrix ι ι ℝ) (α : ℝ) :
     gaussianInterpCov S α = α • fromBlocks S S S S + (1 - α) • fromBlocks S 0 0 S := by
   ext (i | i) (j | j) <;> simp <;> ring
+
 private lemma posSemidef_fromBlocks_same {S : Matrix ι ι ℝ} (hS : S.PosSemidef) :
     (fromBlocks S S S S).PosSemidef :=
   (by ext (i | i) (j | j) <;> rfl :
     S.submatrix (Sum.elim id id) (Sum.elim id id) = fromBlocks S S S S) ▸
       hS.submatrix (Sum.elim id id)
+
 private lemma posSemidef_fromBlocks_neg {S : Matrix ι ι ℝ} (hS : S.PosSemidef) :
     (fromBlocks S (-S) (-S) S).PosSemidef := by
   classical
@@ -141,6 +158,7 @@ private lemma posSemidef_fromBlocks_neg {S : Matrix ι ι ℝ} (hS : S.PosSemide
     intro j _; simp only [y, Finsupp.onFinset_apply, star_trivial]
     linear_combination (x i * x j) * hdQ i j
   exact hsum_eq ▸ (posSemidef_fromBlocks_same hS).2 y
+
 /-- Whenever `S` is positive semidefinite and `α ∈ [-1, 1]`, `gaussianInterpCov S α` is positive
 semidefinite. -/
 theorem posSemidef_gaussianInterpCov {S : Matrix ι ι ℝ} (hS : S.PosSemidef) {α : ℝ}
@@ -149,9 +167,11 @@ theorem posSemidef_gaussianInterpCov {S : Matrix ι ι ℝ} (hS : S.PosSemidef) 
     ((1 - α) / 2) • fromBlocks S (-S) (-S) S by ext (i | i) (j | j) <;> simp <;> ring]
   exact ((posSemidef_fromBlocks_same hS).smul (by linarith [hα.1])).add
     ((posSemidef_fromBlocks_neg hS).smul (by linarith [hα.2]))
+
 private def gaussianReflPair (θ : ℝ) (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι × EuclideanSpace ℝ ι :=
   (Real.cos θ • p.1 + Real.sin θ • p.2, Real.sin θ • p.1 - Real.cos θ • p.2)
+
 private lemma gaussianReflPair_involutive (θ : ℝ) (p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
     gaussianReflPair θ (gaussianReflPair θ p) = p := by
   have hcs := Real.cos_sq_add_sin_sq θ; ext i
@@ -166,6 +186,7 @@ variable {ι : Type*} [Fintype ι]
 private lemma inner_sumEquivProd_symm (p q : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
     ⟪sumEquivProd.symm p, sumEquivProd.symm q⟫_ℝ = ⟪p.1, q.1⟫_ℝ + ⟪p.2, q.2⟫_ℝ := by
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fintype.sum_sum_type]; rfl
+
 private lemma map_sumEquivProd_symm_stdGaussian_prod :
     ((stdGaussian (EuclideanSpace ℝ ι)).prod (stdGaussian (EuclideanSpace ℝ ι))).map
       sumEquivProd.symm = stdGaussian (EuclideanSpace ℝ (ι ⊕ ι)) := by
@@ -188,19 +209,23 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 private lemma ofLp_toEuclideanLin {κ γ : Type*} [Fintype γ] [DecidableEq γ]
     (M : Matrix κ γ ℝ) (v : EuclideanSpace ℝ γ) : (M.toEuclideanLin v).ofLp = M *ᵥ v.ofLp := by
   simpa only [Matrix.toLin'_apply] using Matrix.ofLp_toLpLin (p := 2) (q := 2) M v
+
 /-- Joint multivariate Gaussian law on `EuclideanSpace ℝ (ι ⊕ ι)` with mean `(μ, μ)` and
 interpolated block covariance `[[S, α • S], [α • S, S]]`. -/
 def gaussianInterpLaw (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (α : ℝ) :
     Measure (EuclideanSpace ℝ (ι ⊕ ι)) :=
   multivariateGaussian (gaussianInterpMean μ) (gaussianInterpCov S α)
+
 /-- Definitional unfolding of `gaussianInterpLaw`. -/
 theorem gaussianInterpLaw_def (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (α : ℝ) :
     gaussianInterpLaw μ S α =
       multivariateGaussian (gaussianInterpMean μ) (gaussianInterpCov S α) := by
   rw [gaussianInterpLaw]
+
 /-- `gaussianInterpLaw μ S α` is a Gaussian measure for all `μ`, `S`, and `α`. -/
 instance instIsGaussianGaussianInterpLaw (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (α : ℝ) :
     IsGaussian (gaussianInterpLaw μ S α) := by rw [gaussianInterpLaw_def]; infer_instance
+
 /-- Pushing the product of two independent standard Gaussian laws on `EuclideanSpace ℝ ι` forward
 along `(z₁, z₂) ↦ (μ + √S z₁, μ + √S (α z₁ + √(1 - α²) z₂))` yields `gaussianInterpLaw μ S α`
 whenever `S` is positive semidefinite and `α ∈ [-1, 1]`. -/
@@ -246,6 +271,7 @@ theorem map_stdGaussian_prod_eq_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {
     ← multivariateGaussian_zero_one,
     map_affine_multivariateGaussian 0 PosSemidef.one L (gaussianInterpMean μ),
     map_zero, zero_add, hLcov, gaussianInterpLaw_def]
+
 /-- For positive-semidefinite `S` and `α ∈ [-1, 1]`, the first coordinate block of
 `gaussianInterpLaw μ S α` has marginal law `multivariateGaussian μ S`. -/
 theorem measurePreserving_fst_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -256,6 +282,7 @@ theorem measurePreserving_fst_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S 
   map_eq := by
     simpa [gaussianInterpLaw_def] using map_comp_multivariateGaussian (gaussianInterpMean μ)
       (posSemidef_gaussianInterpCov hS hα) Sum.inl
+
 /-- For positive-semidefinite `S` and `α ∈ [-1, 1]`, the second coordinate block of
 `gaussianInterpLaw μ S α` has marginal law `multivariateGaussian μ S`. -/
 theorem measurePreserving_snd_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -266,6 +293,7 @@ theorem measurePreserving_snd_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S 
   map_eq := by
     simpa [gaussianInterpLaw_def] using map_comp_multivariateGaussian (gaussianInterpMean μ)
       (posSemidef_gaussianInterpCov hS hα) Sum.inr
+
 /-- For positive-semidefinite `S`, the two coordinate blocks of `gaussianInterpLaw μ S 0` are
 independent. -/
 theorem indepFun_fst_snd_gaussianInterpLaw_zero (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -274,6 +302,7 @@ theorem indepFun_fst_snd_gaussianInterpLaw_zero (μ : EuclideanSpace ℝ ι) {S 
       (gaussianInterpLaw μ S 0) := by
   rw [gaussianInterpLaw_def, indepFun_sumEquivProd_multivariateGaussian_iff (gaussianInterpMean μ)
     (posSemidef_gaussianInterpCov hS (by norm_num))]; simp
+
 /-- For positive-semidefinite `S` and functions `f, g` integrable under `multivariateGaussian μ S`,
 the expectation of `f(X) g(Y)` under `gaussianInterpLaw μ S 0` factors into the product of marginal
 expectations. -/
@@ -294,6 +323,7 @@ theorem integral_mul_gaussianInterpLaw_zero (μ : EuclideanSpace ℝ ι) {S : Ma
   exact (integral_map (φ := sumEquivProd) (f := fun p ↦ f p.1 * g p.2) (by fun_prop)
     (by rw [hprod]; exact
       (hf.aestronglyMeasurable.comp_fst).mul (hg.aestronglyMeasurable.comp_snd))).symm
+
 /-- For positive-semidefinite `S`, pushing `multivariateGaussian μ S` forward along `x ↦ (x, x)`
 yields `gaussianInterpLaw μ S 1`. -/
 theorem map_diag_multivariateGaussian (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -307,6 +337,7 @@ theorem map_diag_multivariateGaussian (μ : EuclideanSpace ℝ ι) {S : Matrix �
   have hcov : S.submatrix (Sum.elim id id) (Sum.elim id id) = gaussianInterpCov S 1 := by
     ext (i | i) (j | j) <;> simp
   rwa [hfun, hμ, hcov, ← gaussianInterpLaw_def] at h
+
 /-- For positive-semidefinite `S`, the two coordinate blocks of `gaussianInterpLaw μ S 1` agree
 almost everywhere. -/
 theorem ae_fst_eq_snd_gaussianInterpLaw_one (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -319,6 +350,7 @@ theorem ae_fst_eq_snd_gaussianInterpLaw_one (μ : EuclideanSpace ℝ ι) {S : Ma
     {z | (sumEquivProd z).1 ≠ (sumEquivProd z).2} = 0
   rw [Measure.map_apply (by fun_prop) hmeas]
   convert measure_empty (μ := multivariateGaussian μ S); ext x; simp
+
 /-- For positive-semidefinite `S` and functions `f, g` whose pointwise product is a.e. strongly
 measurable under `multivariateGaussian μ S`, integrating `f(X) g(Y)` under
 `gaussianInterpLaw μ S 1` reduces to integrating `f(X) g(X)` under `multivariateGaussian μ S`. -/
@@ -345,12 +377,14 @@ private lemma dotProduct_mulVec_eq_inner_toEuclideanLin {S : Matrix ι ι ℝ} (
   rw [PiLp.inner_apply]; simp only [RCLike.inner_apply, conj_trivial]
   change _ = v.ofLp ⬝ᵥ (S.toEuclideanLin u).ofLp
   rw [ofLp_toEuclideanLin S, dotProduct_mulVec, ← mulVec_transpose, hsymm, _root_.dotProduct_comm]
+
 private lemma inner_toEuclideanLin_comm {S : Matrix ι ι ℝ} (hS : S.IsHermitian)
     (u v : EuclideanSpace ℝ ι) : ⟪S.toEuclideanLin u, v⟫_ℝ = ⟪S.toEuclideanLin v, u⟫_ℝ := by
   have hS' : Sᵀ = S := by simpa only [conjTranspose_eq_transpose_of_trivial] using hS.eq
   rw [← dotProduct_mulVec_eq_inner_toEuclideanLin hS,
     ← dotProduct_mulVec_eq_inner_toEuclideanLin hS,
     dotProduct_mulVec, ← mulVec_transpose, hS', _root_.dotProduct_comm]
+
 private lemma quadForm_gaussianInterpCov {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (α : ℝ)
     (t s : EuclideanSpace ℝ ι) : (sumEquivProd.symm (t, s)).ofLp ⬝ᵥ
       gaussianInterpCov S α *ᵥ (sumEquivProd.symm (t, s)).ofLp =
@@ -365,6 +399,7 @@ private lemma quadForm_gaussianInterpCov {S : Matrix ι ι ℝ} (hS : S.PosSemid
   simp only [smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul,
     dotProduct_mulVec_eq_inner_toEuclideanLin hS.isHermitian,
     inner_toEuclideanLin_comm hS.isHermitian s t]; ring
+
 /-- Closed-form characteristic function of `gaussianInterpLaw μ S α` at `(t, s)` for
 positive-semidefinite `S` and `α ∈ [-1, 1]`. -/
 theorem charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -375,6 +410,7 @@ theorem charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι
   rw [gaussianInterpLaw_def, charFun_multivariateGaussian (posSemidef_gaussianInterpCov hS hα),
     show gaussianInterpMean μ = sumEquivProd.symm (μ, μ) by ext (i | i) <;> simp,
     inner_sumEquivProd_symm, ← inner_add_left, quadForm_gaussianInterpCov hS α t s]
+
 /-- For positive-semidefinite `S`, the characteristic function of `gaussianInterpLaw μ S 0` at
 `(t, s)` factors into the product of the marginal characteristic functions at `t` and `s`. -/
 theorem charFun_gaussianInterpLaw_zero (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -385,6 +421,7 @@ theorem charFun_gaussianInterpLaw_zero (μ : EuclideanSpace ℝ ι) {S : Matrix 
     charFun_multivariateGaussian hS s, dotProduct_mulVec_eq_inner_toEuclideanLin hS.isHermitian,
     dotProduct_mulVec_eq_inner_toEuclideanLin hS.isHermitian, ← Complex.exp_add, inner_add_left]
   congr 1; push_cast; ring
+
 /-- For positive-semidefinite `S`, the characteristic function of `gaussianInterpLaw μ S 1` at
 `(t, s)` equals the marginal characteristic function at `t + s`. -/
 theorem charFun_gaussianInterpLaw_one (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -395,6 +432,7 @@ theorem charFun_gaussianInterpLaw_one (μ : EuclideanSpace ℝ ι) {S : Matrix �
     dotProduct_mulVec_eq_inner_toEuclideanLin hS.isHermitian, map_add]
   simp only [inner_add_left, inner_add_right, inner_toEuclideanLin_comm hS.isHermitian s t]
   congr 1; push_cast; ring
+
 /-- For positive-semidefinite `S`, centered Gaussians (`μ = 0`), and `α ∈ [0, 1]`, the interpolated
 characteristic function is the geometric interpolation of its endpoint values at `α = 1` and `0`. -/
 theorem charFun_gaussianInterpLaw_zero_mean_cpow {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
@@ -411,9 +449,11 @@ theorem charFun_gaussianInterpLaw_zero_mean_cpow {S : Matrix ι ι ℝ} (hS : S.
   simp only [inner_zero_right, ofReal_zero, zero_mul, zero_sub]
   have hexp (q : ℝ) : -((q : ℂ) / 2) = ((-q / 2 : ℝ) : ℂ) := by push_cast; ring
   rw [hexp, hexp, hexp, hcpow, hcpow, ← Complex.exp_add]; congr 1; push_cast; ring
+
 private def interpCharExp (μ t s : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (α : ℝ) : ℂ :=
   Complex.exp ((⟪t + s, μ⟫_ℝ : ℂ) * I - ((⟪S.toEuclideanLin t, t⟫_ℝ +
     2 * α * ⟪S.toEuclideanLin t, s⟫_ℝ + ⟪S.toEuclideanLin s, s⟫_ℝ : ℝ) : ℂ) / 2)
+
 private lemma hasDerivAt_charFun_exp_formula (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ)
     (α : ℝ) (t s : EuclideanSpace ℝ ι) :
     HasDerivAt (interpCharExp μ t s S) (-(⟪S.toEuclideanLin t, s⟫_ℝ : ℂ) *
@@ -426,6 +466,7 @@ private lemma hasDerivAt_charFun_exp_formula (μ : EuclideanSpace ℝ ι) (S : M
   have hd : HasDerivAt (fun β : ℝ ↦ c₀ + (β : ℂ) * c₁) c₁ α := by
     simpa using ((Complex.ofRealCLM.hasDerivAt (x := α)).mul_const c₁).const_add c₀
   exact hd.cexp.congr_deriv (by dsimp [c₁]; ring)
+
 /-- For positive-semidefinite `S` and `α ∈ [-1, 1]`, derivative of
 `β ↦ charFun (gaussianInterpLaw μ S β) (t, s)` within `[-1, 1]` at `α`. -/
 theorem hasDerivWithinAt_charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -438,6 +479,7 @@ theorem hasDerivWithinAt_charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) 
   exact (hasDerivAt_charFun_exp_formula μ S α t s).hasDerivWithinAt.congr
     (fun β hβ ↦ charFun_gaussianInterpLaw μ hS hβ t s)
     (charFun_gaussianInterpLaw μ hS hα t s)
+
 /-- For positive-semidefinite `S` and `α ∈ (-1, 1)`, derivative of
 `β ↦ charFun (gaussianInterpLaw μ S β) (t, s)` at `α`. -/
 theorem hasDerivAt_charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -450,6 +492,7 @@ theorem hasDerivAt_charFun_gaussianInterpLaw (μ : EuclideanSpace ℝ ι) {S : M
   refine (hasDerivAt_charFun_exp_formula μ S α t s).congr_of_eventuallyEq ?_
   filter_upwards [Ioo_mem_nhds hα.1 hα.2] with β hβ
   exact charFun_gaussianInterpLaw μ hS ⟨hβ.1.le, hβ.2.le⟩ t s
+
 /-- For positive-semidefinite `S`, integral interpolation identity between `α = 1` and `α = 0` for
 the characteristic function of `gaussianInterpLaw μ S α`. -/
 theorem charFun_gaussianInterpLaw_one_sub_zero (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
@@ -497,19 +540,24 @@ local notation "ν₂" => Measure.prod (stdGaussian (EuclideanSpace ℝ ι))
   (stdGaussian (EuclideanSpace ℝ ι))
 @[fun_prop] private lemma measurable_gradient_euclidean (f : Eᵢ → ℝ) : Measurable (gradient f) :=
   (toDual ℝ Eᵢ).symm.continuous.measurable.comp (measurable_fderiv ℝ f)
+
 @[fun_prop] private lemma measurable_gradient_comp {α : Type*} [MeasurableSpace α] (f : Eᵢ → ℝ)
     {φ : α → Eᵢ} (hφ : Measurable φ) : Measurable (fun a ↦ gradient f (φ a)) :=
   (measurable_gradient_euclidean f).comp hφ
+
 @[fun_prop] private lemma measurable_fderiv_comp {α : Type*} [MeasurableSpace α] (f : Eᵢ → ℝ)
     {φ : α → Eᵢ} (hφ : Measurable φ) : Measurable (fun a ↦ fderiv ℝ f (φ a)) :=
   (measurable_fderiv ℝ f).comp hφ
+
 @[fun_prop] private lemma measurable_toEuclideanLin_comp [DecidableEq ι] {α : Type*}
     [MeasurableSpace α] (S : Matrix ι ι ℝ) {φ : α → Eᵢ} (hφ : Measurable φ) :
     Measurable (fun a ↦ S.toEuclideanLin (φ a)) :=
   (Matrix.toEuclideanCLM (𝕜 := ℝ) S).continuous.measurable.comp hφ
+
 private lemma gradient_coord_eq_fderiv_single [DecidableEq ι] (h : Eᵢ → ℝ) (x : Eᵢ) (i : ι) :
     (gradient h x).ofLp i = fderiv ℝ h x (single i 1) := by
   rw [← inner_gradient_left, inner_single_right]; simp
+
 private lemma gradient_comp_const_add_selfAdjoint {h : Eᵢ → ℝ} (hh : Differentiable ℝ h) (c : Eᵢ)
     {A : Eᵢ →L[ℝ] Eᵢ} (hA : IsSelfAdjoint A) (x : Eᵢ) :
     gradient (fun y ↦ h (c + A y)) x = A (gradient h (c + A x)) := by
@@ -518,6 +566,7 @@ private lemma gradient_comp_const_add_selfAdjoint {h : Eᵢ → ℝ} (hh : Diffe
     (by simpa using A.hasFDerivAt.const_add c)).congr_fderiv ?_
   ext v; simp only [ContinuousLinearMap.comp_apply, toDual_apply_apply]
   rw [← ContinuousLinearMap.adjoint_inner_left, hA.adjoint_eq]
+
 private lemma abs_le_of_norm_gradient_le {f : Eᵢ → ℝ} {M : ℝ} (hf : Differentiable ℝ f)
     (hM : ∀ x, ‖gradient f x‖ ≤ M) (x : Eᵢ) : |f x| ≤ |f 0| + M * ‖x‖ := by
   have hfderiv (z : Eᵢ) : ‖fderiv ℝ f z‖ ≤ M := by
@@ -525,12 +574,14 @@ private lemma abs_le_of_norm_gradient_le {f : Eᵢ → ℝ} {M : ℝ} (hf : Diff
   have hsub := Convex.norm_image_sub_le_of_norm_fderiv_le (s := Set.univ)
     (fun z _ ↦ hf z) (fun z _ ↦ hfderiv z) convex_univ (mem_univ 0) (mem_univ x)
   rw [Real.norm_eq_abs, sub_zero] at hsub; linarith [abs_sub_abs_le_abs_sub (f x) (f 0)]
+
 private lemma memLp_two_of_linear_growth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {ν : Measure E} [IsGaussian ν]
     {f : E → ℝ} {C M : ℝ} (hf : Continuous f) (hbound : ∀ x, |f x| ≤ C + M * ‖x‖) : MemLp f 2 ν :=
   ((memLp_const C).add (((IsGaussian.memLp_two_id (μ := ν)).norm).const_mul M)).mono'
     hf.aestronglyMeasurable (.of_forall fun x ↦ by
       simpa only [Real.norm_eq_abs, Pi.add_apply, id_eq] using hbound x)
+
 private lemma integrable_smul_id_stdGaussian {h : Eᵢ → ℝ} {B : ℝ} (hh : Differentiable ℝ h)
     (hB : ∀ x, ‖gradient h x‖ ≤ B) : Integrable (fun x : Eᵢ ↦ h x • x) (stdGaussian Eᵢ) :=
   ((memLp_two_of_linear_growth hh.continuous
@@ -538,6 +589,7 @@ private lemma integrable_smul_id_stdGaussian {h : Eᵢ → ℝ} {B : ℝ} (hh : 
     (IsGaussian.memLp_two_id (μ := stdGaussian Eᵢ)).norm).mono'
     (hh.continuous.aestronglyMeasurable.smul aestronglyMeasurable_id)
     (.of_forall fun x ↦ by simp [norm_smul])
+
 private lemma integrable_inner_gradient_comp {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {f g : Eᵢ → ℝ} {Mf Mg : ℝ}
     (hMf : ∀ x, ‖gradient f x‖ ≤ Mf) (hMg : ∀ x, ‖gradient g x‖ ≤ Mg)
@@ -547,6 +599,7 @@ private lemma integrable_inner_gradient_comp {Ω : Type*} [MeasurableSpace Ω] {
     (.of_forall fun z ↦ by
       rw [Real.norm_eq_abs]; exact (abs_real_inner_le_norm _ _).trans
         (mul_le_mul (hMf _) (hMg _) (norm_nonneg _) ((norm_nonneg _).trans (hMf 0))))
+
 private lemma measurePreserving_gaussianReflPair (θ : ℝ) :
     MeasurePreserving (gaussianReflPair (ι := ι) θ) ν₂ ν₂ := by
   have hrot : MeasurePreserving (ContinuousLinearMap.rotation θ) ν₂ ν₂ :=
@@ -555,6 +608,7 @@ private lemma measurePreserving_gaussianReflPair (θ : ℝ) :
     ⟨by fun_prop, IsGaussian.map_neg_eq_self _ (by simp)⟩
   convert ((MeasurePreserving.id (stdGaussian Eᵢ)).prod hneg).comp hrot using 1
   funext p; simp [gaussianReflPair, ContinuousLinearMap.rotation_apply, sub_eq_add_neg, add_comm]
+
 private lemma integral_smul_stdGaussian {h : Eᵢ → ℝ} {B : ℝ} (hh : Differentiable ℝ h)
     (hB : ∀ x, ‖gradient h x‖ ≤ B) :
     ∫ x, h x • x ∂stdGaussian Eᵢ = ∫ x, gradient h x ∂stdGaussian Eᵢ := by
@@ -611,12 +665,15 @@ private lemma integral_smul_stdGaussian {h : Eᵢ → ℝ} {B : ℝ} (hh : Diffe
     ∫ y, (gradient h (toLp 2 (Function.update w i y))).ofLp i ∂gaussianReal 0 1
   simp_rw [Function.update_self, gradient_coord_eq_fderiv_single, hupd, mul_comm (h _) _]
   rwa [hψ_d_eq] at hibp
+
 private lemma memLp_fst_stdGaussianProd : MemLp (fun p : Eᵢ × Eᵢ ↦ ‖p.1‖) 2 ν₂ :=
   ((IsGaussian.memLp_two_id (μ := stdGaussian Eᵢ)).norm).comp_measurePreserving
     measurePreserving_fst
+
 private lemma memLp_snd_stdGaussianProd : MemLp (fun p : Eᵢ × Eᵢ ↦ ‖p.2‖) 2 ν₂ :=
   ((IsGaussian.memLp_two_id (μ := stdGaussian Eᵢ)).norm).comp_measurePreserving
     measurePreserving_snd
+
 private lemma hasDerivAt_stdGaussian_rotInterp_raw {f g : Eᵢ → ℝ} {Mf Mg : ℝ}
     (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (hMf : ∀ x, ‖gradient f x‖ ≤ Mf) (hMg : ∀ x, ‖gradient g x‖ ≤ Mg) (θ : ℝ) :
@@ -661,6 +718,7 @@ private lemma hasDerivAt_stdGaussian_rotInterp_raw {f g : Eᵢ → ℝ} {Mf Mg :
     have h2 := (hg (Real.cos t • p.1 + Real.sin t • p.2)).hasGradientAt.hasFDerivAt
       |>.comp_hasDerivAt t h1
     exact ((hasDerivAt_const t (f p.1)).mul h2).congr_deriv (by simp [F'])
+
 private lemma integral_stdGaussian_rotInterp_deriv {f g : Eᵢ → ℝ} {Mf Mg : ℝ}
     (hf : Differentiable ℝ f) (hMf : ∀ x, ‖gradient f x‖ ≤ Mf) (hMg : ∀ x, ‖gradient g x‖ ≤ Mg)
     (θ : ℝ) : ∫ p, f p.1 * ⟪gradient g (Real.cos θ • p.1 + Real.sin θ • p.2),
@@ -724,6 +782,7 @@ private lemma integral_stdGaussian_rotInterp_deriv {f g : Eᵢ → ℝ} {Mf Mg :
   refine integral_congr_ae (.of_forall fun p ↦ ?_)
   have hinv := congrArg Prod.fst (gaussianReflPair_involutive θ p)
   dsimp only [Function.comp_apply, K, gaussianReflPair, c, s] at hinv ⊢; rw [hinv, real_inner_comm]
+
 private lemma covariance_stdGaussian_eq_intervalIntegral_prod {f g : Eᵢ → ℝ}
     (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (hfb : ∃ M, ∀ x, ‖gradient f x‖ ≤ M) (hgb : ∃ M, ∀ x, ‖gradient g x‖ ≤ M) :
@@ -764,8 +823,10 @@ private lemma covariance_stdGaussian_eq_intervalIntegral_prod {f g : Eᵢ → �
     simp only [Real.cos_pi_div_two, Real.sin_pi_div_two, zero_smul, one_smul, zero_add]
     exact integral_prod_mul (μ := stdGaussian Eᵢ) (ν := stdGaussian Eᵢ) f g
   rw [← hψ0, ← hψpi]; exact hftc
+
 private def lipShrinkConv (f : Eᵢ → ℝ) (n : ℕ) : Eᵢ → ℝ :=
   (ContDiffBump.shrinking (c := (0 : Eᵢ)) one_pos n).normed volume ⋆[lsmul ℝ ℝ, volume] f
+
 private lemma ae_tendsto_gradient_lipShrinkConv {K : ℝ≥0} {f : Eᵢ → ℝ} (hf : LipschitzWith K f) :
     ∀ᵐ x ∂(volume : Measure Eᵢ),
       Tendsto (fun n ↦ gradient (lipShrinkConv f n) x) atTop (𝓝 (gradient f x)) := by
@@ -786,6 +847,7 @@ private lemma ae_tendsto_gradient_lipShrinkConv {K : ℝ≥0} {f : Eᵢ → ℝ}
   have hcomp := (equiv ι ℝ).symm.continuous.continuousAt.tendsto.comp hpi
   rw [ContinuousLinearEquiv.symm_apply_apply] at hcomp
   exact hcomp.congr fun _ ↦ ContinuousLinearEquiv.symm_apply_apply _ _
+
 private lemma lipschitz_lipShrinkConv_abs_le {K : ℝ≥0} {f : Eᵢ → ℝ}
     (hf : LipschitzWith K f) (n : ℕ) (x : Eᵢ) : |lipShrinkConv f n x| ≤ |f x| + K := by
   have hrOut : (ContDiffBump.shrinking (c := (0 : Eᵢ)) one_pos n).rOut ≤ 1 := by
@@ -797,6 +859,7 @@ private lemma lipschitz_lipShrinkConv_abs_le {K : ℝ≥0} {f : Eᵢ → ℝ}
         (mul_le_mul_of_nonneg_left ((Metric.mem_ball.mp hy).le.trans hrOut) K.coe_nonneg).trans_eq
           (mul_one _)
   rw [Real.dist_eq] at hd; linarith [abs_sub_abs_le_abs_sub (lipShrinkConv f n x) (f x)]
+
 private lemma memLp_abs_add_const_of_lipschitz {ν : Measure Eᵢ} [IsGaussian ν]
     {K : ℝ≥0} {f : Eᵢ → ℝ} (hf : LipschitzWith K f) : MemLp (fun x ↦ |f x| + (K : ℝ)) 2 ν :=
   memLp_two_of_linear_growth (hf.continuous.norm.add continuous_const) (C := |f 0| + K) (M := K)
@@ -804,16 +867,19 @@ private lemma memLp_abs_add_const_of_lipschitz {ν : Measure Eᵢ} [IsGaussian �
       have hd := hf.dist_le_mul x 0; rw [Real.dist_eq, dist_zero_right] at hd
       rw [abs_of_nonneg (add_nonneg (abs_nonneg _) K.coe_nonneg)]
       linarith [abs_sub_abs_le_abs_sub (f x) (f 0)]
+
 private lemma differentiable_lipShrinkConv {K : ℝ≥0} {f : Eᵢ → ℝ} (hf : LipschitzWith K f)
     (n : ℕ) : Differentiable ℝ (lipShrinkConv f n) :=
   ((ContDiffBump.shrinking (c := (0 : Eᵢ)) one_pos
     n).hasCompactSupport_normed.contDiff_convolution_left (lsmul ℝ ℝ)
     (ContDiffBump.shrinking one_pos n).contDiff_normed hf.continuous.locallyIntegrable
     (n := (⊤ : ℕ∞))).differentiable (by simp)
+
 private lemma norm_gradient_lipShrinkConv_le {K : ℝ≥0} {f : Eᵢ → ℝ} (hf : LipschitzWith K f)
     (n : ℕ) (x : Eᵢ) : ‖gradient (lipShrinkConv f n) x‖ ≤ K := by
   rw [gradient, LinearIsometryEquiv.norm_map]
   exact norm_fderiv_le_of_lipschitz ℝ (hf.normed_convolution _)
+
 private lemma tendsto_integral_lipShrinkConv {ν : Measure Eᵢ} [IsGaussian ν] {K : ℝ≥0}
     {f : Eᵢ → ℝ} (hf : LipschitzWith K f) :
     Tendsto (fun n ↦ ∫ x, lipShrinkConv f n x ∂ν) atTop (𝓝 (∫ x, f x ∂ν)) :=
@@ -833,6 +899,7 @@ local notation "Eᵢ" => EuclideanSpace ℝ ι
 private def interpGradInner (μ : Eᵢ) (S : Matrix ι ι ℝ) (f g : Eᵢ → ℝ) (α : ℝ) : ℝ :=
   ∫ z, ⟪S.toEuclideanLin (gradient f (sumEquivProd z).1), gradient g (sumEquivProd z).2⟫_ℝ
     ∂gaussianInterpLaw μ S α
+
 private lemma interpGradInner_eq_stdGaussian (μ : Eᵢ) {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
     {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 1) (f g : Eᵢ → ℝ) :
     interpGradInner μ S f g α =
@@ -847,6 +914,7 @@ private lemma interpGradInner_eq_stdGaussian (μ : Eᵢ) {S : Matrix ι ι ℝ} 
       gradient g (sumEquivProd z).2⟫_ℝ) (Measurable.aestronglyMeasurable (by fun_prop))
   rw [hm]; exact integral_congr_ae (.of_forall fun p ↦ by
     simp only [ContinuousLinearEquiv.apply_symm_apply])
+
 /-- **Multivariate Gaussian covariance representation**: for a positive-semidefinite covariance
 matrix `S` and differentiable functions `f, g : EuclideanSpace ℝ ι → ℝ` with bounded gradients,
 the covariance of `f` and `g` under `multivariateGaussian μ S` equals the `[0, 1]`-integral of
@@ -893,6 +961,7 @@ theorem covariance_multivariateGaussian_eq_integral_inner_gradient
   rw [gradient_comp_const_add_selfAdjoint hf μ hA_self p.1,
     gradient_comp_const_add_selfAdjoint hg μ hA_self (α • p.1 + Real.sqrt (1 - α ^ 2) • p.2), hAA]
   rfl
+
 /-- **Multivariate Gaussian covariance representation for Lipschitz functions**: when `S` is
 positive definite and `f, g : EuclideanSpace ℝ ι → ℝ` are Lipschitz (without assuming everywhere
 differentiability), the covariance of `f` and `g` under `multivariateGaussian μ S` equals the
@@ -1028,6 +1097,7 @@ theorem hasGradientAt_stdGaussianMehler {g : EuclideanSpace ℝ ι → ℝ} (hg 
     (toDual ℝ Eᵢ) (∫ y, gradient g (a • x + b • y) ∂stdGaussian Eᵢ) at hcomm
   simp_rw [toDual_gradient] at hcomm
   exact congrArg (Real.exp (-t) • ·) hcomm
+
 /-- For a differentiable function `g` with bounded gradient, interchanging the Euclidean gradient
 with the Ornstein–Uhlenbeck semigroup `stdGaussianMehler` gives
 `∇(P_t g)(x) = e^{-t} E[∇g(e^{-t} x + √(1 - e^{-2t}) Y)]`. -/
@@ -1124,6 +1194,7 @@ theorem covariance_stdGaussian_eq_integral_exp_neg_stdGaussianMehler
       (.of_forall fun _ ↦ hMg _)
   simp_rw [hsq]
   simpa only [toDual_apply_apply] using (toDual ℝ Eᵢ (gradient f x)).integral_comp_comm hint_y
+
 /-- **Ornstein–Uhlenbeck semigroup covariance identity**: on `stdGaussian (EuclideanSpace ℝ ι)`,
 for Lipschitz `f` and differentiable `g` with bounded gradient, the covariance of `f` and `g` equals
 `∫_{0}^{∞} E[⟪∇f(X), ∇(P_t g)(X)⟫] dt`, where `P_t = stdGaussianMehler t`. -/

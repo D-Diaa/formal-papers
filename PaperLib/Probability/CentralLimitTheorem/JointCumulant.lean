@@ -68,20 +68,27 @@ variable {S : Finset α}
 instance instDecidableEq (S : Finset α) : DecidableEq (CyclicFinpartition S) := fun c₁ c₂ ↦
   decidable_of_iff (c₁.toFinpartition = c₂.toFinpartition ∧ c₁.cycle = c₂.cycle)
     ⟨fun ⟨h₁, h₂⟩ ↦ CyclicFinpartition.ext h₁ h₂, fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
+
 /-- The finset of blocks of a cyclically ordered partition. -/
 def parts (c : CyclicFinpartition S) : Finset (Finset α) := c.toFinpartition.parts
+
 /-- The number of blocks of a cyclically ordered partition. -/
 def card (c : CyclicFinpartition S) : ℕ := c.parts.card
+
 @[simp, grind =] theorem parts_eq (c : CyclicFinpartition S) :
     c.parts = c.toFinpartition.parts := by rfl
+
 @[simp, grind =] theorem card_eq (c : CyclicFinpartition S) :
     c.card = c.toFinpartition.parts.card := by rfl
+
 /-- Every block of a cyclically ordered partition is nonempty. -/
 theorem nonempty_of_mem_parts {c : CyclicFinpartition S} {I : Finset α} (hI : I ∈ c.parts) :
     I.Nonempty := c.toFinpartition.nonempty_of_mem_parts hI
+
 /-- Every block of a cyclically ordered partition of `S` is a subset of `S`. -/
 theorem subset_of_mem_parts {c : CyclicFinpartition S} {I : Finset α} (hI : I ∈ c.parts) :
     I ⊆ S := c.toFinpartition.le hI
+
 /-- A cyclically ordered partition of a nonempty finset has at least one block. -/
 theorem card_pos_of_nonempty (hS : S.Nonempty) (c : CyclicFinpartition S) : 0 < c.card :=
   Finset.card_pos.mpr (c.toFinpartition.parts_nonempty hS.ne_empty)
@@ -97,8 +104,10 @@ private lemma exists_anchoredList {y₀ : α} (hy₀ : y₀ ∈ S) (c : CyclicFi
     by rw [← hl, Cycle.coe_eq_coe]; exact List.IsRotated.forall l _,
     by rw [List.rotate_eq_drop_append_take hlt.le, List.head?_append_of_ne_nil _ (by simp [hlt]),
       List.head?_drop, List.getElem?_eq_getElem hlt, List.getElem_idxOf]⟩
+
 private noncomputable def anchoredList {y₀ : α} (hy₀ : y₀ ∈ S) (c : CyclicFinpartition S) :
     List (Finset α) := (exists_anchoredList hy₀ c).choose
+
 private lemma anchoredList_spec {y₀ : α} (hy₀ : y₀ ∈ S) (c : CyclicFinpartition S) :
     (anchoredList hy₀ c : Cycle (Finset α)) = c.cycle ∧
       (anchoredList hy₀ c).head? = some (c.toFinpartition.part y₀) ∧
@@ -110,6 +119,7 @@ private lemma anchoredList_spec {y₀ : α} (hy₀ : y₀ ∈ S) (c : CyclicFinp
     rw [← Cycle.coe_toFinset, hcoe, c.toFinset_eq, parts_eq]
   exact ⟨hcoe, (exists_anchoredList hy₀ c).choose_spec.2, hnd, htf,
     by rw [← List.toFinset_card_of_nodup hnd, htf, card_eq, parts_eq]⟩
+
 private lemma anchoredList_eq_of_coe_head? {y₀ : α} (hy₀ : y₀ ∈ S) (c : CyclicFinpartition S)
     {l : List (Finset α)} (hcoe : (l : Cycle (Finset α)) = c.cycle)
     (hhead : l.head? = some (c.toFinpartition.part y₀)) : anchoredList hy₀ c = l := by
@@ -124,6 +134,7 @@ private lemma anchoredList_eq_of_coe_head? {y₀ : α} (hy₀ : y₀ ∈ S) (c :
     rwa [List.rotate_eq_drop_append_take hm.le, List.head?_append_of_ne_nil _ (by simp [hm]),
       List.head?_drop, List.getElem?_eq_getElem hm] at hhead)
   simp [(List.Nodup.getElem_inj_iff hs.2.2.1).mp (hmeq.trans h0.symm)]
+
 private lemma anchoredList_injective {y₀ : α} (hy₀ : y₀ ∈ S) :
     Function.Injective (anchoredList hy₀) := fun c₁ c₂ h ↦ by
   have hc : c₁.cycle = c₂.cycle := by
@@ -206,15 +217,19 @@ end CyclicFinpartition
 /-- Multiplicative extension of `ψ : Finset α → ℝ` to a cyclically ordered partition. -/
 def extSetFun {S : Finset α} (ψ : Finset α → ℝ) (c : CyclicFinpartition S) : ℝ :=
   ∏ I ∈ c.parts, ψ I
+
 /-- Unfolding equation for `extSetFun`. -/
 theorem extSetFun_def {S : Finset α} (ψ : Finset α → ℝ) (c : CyclicFinpartition S) :
     extSetFun ψ c = ∏ I ∈ c.parts, ψ I := by rfl
+
 /-- Congruence for `extSetFun` on blocks of `c`. -/
 theorem extSetFun_congr {S : Finset α} {ψ₁ ψ₂ : Finset α → ℝ} {c : CyclicFinpartition S}
     (h : ∀ I ∈ c.parts, ψ₁ I = ψ₂ I) : extSetFun ψ₁ c = extSetFun ψ₂ c := Finset.prod_congr rfl h
+
 /-- The combinatorial set cumulant of `ψ : Finset α → ℝ` on `S : Finset α`. -/
 noncomputable def setCumulant (S : Finset α) (ψ : Finset α → ℝ) : ℝ :=
   ∑ c : CyclicFinpartition S, (-1 : ℝ) ^ (c.card - 1) * extSetFun ψ c
+
 /-- Unfolding equation for `setCumulant`. -/
 theorem setCumulant_def (S : Finset α) (ψ : Finset α → ℝ) :
     setCumulant S ψ = ∑ c : CyclicFinpartition S, (-1 : ℝ) ^ (c.card - 1) * extSetFun ψ c := by rfl
@@ -234,19 +249,23 @@ theorem setCumulant_eq_sum_finpartition (S : Finset α) (ψ : Finset α → ℝ)
 private lemma finpartition_heq {S T : Finset α} {P : Finpartition S} {Q : Finpartition T}
     (hST : S = T) (hp : P.parts = Q.parts) : HEq P Q := by
   subst hST; exact heq_of_eq (Finpartition.ext hp)
+
 private lemma finpartition_empty_eq (P : Finpartition (∅ : Finset α)) :
     P = Finpartition.empty (Finset α) := by ext I; simp [Finpartition.parts_eq_empty_iff.mpr rfl]
+
 private lemma eq_indiscrete_of_card_parts_eq_one {S : Finset α} (hS : S.Nonempty)
     {P : Finpartition S} (h1 : P.parts.card = 1) : P = Finpartition.indiscrete hS.ne_empty := by
   obtain ⟨B, hB⟩ := Finset.card_eq_one.mp h1
   have hBS : B = S := by have := P.sup_parts; rw [hB] at this; simpa using this
   ext I; simp [hB, hBS]
+
 private lemma finpartition_singleton_eq (a : α) (P : Finpartition ({a} : Finset α)) :
     P = Finpartition.indiscrete (Finset.singleton_ne_empty a) :=
   eq_indiscrete_of_card_parts_eq_one ⟨a, Finset.mem_singleton_self a⟩ (by
     have h1 := P.card_parts_le_card
     have h2 := Finset.one_le_card.mpr (P.parts_nonempty (Finset.singleton_ne_empty a))
     simp at h1; omega)
+
 private lemma eq_indiscrete_of_mem {S : Finset α} (hS : S ≠ ⊥) {P : Finpartition S}
     (h : S ∈ P.parts) : P = Finpartition.indiscrete hS := by
   ext J; simp only [Finpartition.indiscrete_parts, Finset.mem_singleton]
@@ -290,6 +309,7 @@ private def finpartitionInsertEquiv {S : Finset α} {a : α} (ha : a ∈ S) :
     setCumulant (∅ : Finset α) ψ = 1 := by
   rw [setCumulant_eq_sum_finpartition, show (Finset.univ : Finset (Finpartition (∅ : Finset α))) =
     {Finpartition.empty _} by ext P; simp [finpartition_empty_eq P]]; simp
+
 @[simp, grind =] theorem setCumulant_singleton (a : α) (ψ : Finset α → ℝ) :
     setCumulant ({a} : Finset α) ψ = ψ {a} := by
   rw [setCumulant_eq_sum_finpartition, show (Finset.univ : Finset (Finpartition ({a} : Finset α))) =
@@ -387,11 +407,14 @@ variable {α : Type u} [DecidableEq α]
 /-- Speed conditioning of `ψ` along a partition `Q : Finpartition S`. -/
 def condSetFun {S : Finset α} (Q : Finpartition S) (ψ : Finset α → ℝ) (I : Finset α) : ℝ :=
   ∏ J ∈ Q.parts, ψ (I ∩ J)
+
 /-- Unfolding equation for `condSetFun`. -/
 theorem condSetFun_def {S : Finset α} (Q : Finpartition S) (ψ : Finset α → ℝ) (I : Finset α) :
     condSetFun Q ψ I = ∏ J ∈ Q.parts, ψ (I ∩ J) := by rfl
+
 @[simp, grind =] theorem condSetFun_empty {S : Finset α} (Q : Finpartition S) {ψ : Finset α → ℝ}
     (hψ : ψ ∅ = 1) : condSetFun Q ψ ∅ = 1 := by simp [condSetFun_def, hψ]
+
 /-- Congruence for `condSetFun`. -/
 theorem condSetFun_congr {S : Finset α} (Q : Finpartition S) {ψ₁ ψ₂ : Finset α → ℝ} {I : Finset α}
     (h : ∀ J ∈ Q.parts, ψ₁ (I ∩ J) = ψ₂ (I ∩ J)) : condSetFun Q ψ₁ I = condSetFun Q ψ₂ I :=
@@ -896,13 +919,17 @@ variable {ι Ω : Type*} [MeasurableSpace Ω]
 /-- Joint moment set function `I ↦ ∫ ω, ∏ i ∈ I, f i ω ∂μ`. -/
 noncomputable def jointMomentSetFun (f : ι → Ω → ℝ) (μ : Measure Ω) (I : Finset ι) : ℝ :=
   ∫ ω, ∏ i ∈ I, f i ω ∂μ
+
 /-- Unfolding equation for `jointMomentSetFun`. -/
 theorem jointMomentSetFun_def (f : ι → Ω → ℝ) (μ : Measure Ω) (I : Finset ι) :
     jointMomentSetFun f μ I = ∫ ω, ∏ i ∈ I, f i ω ∂μ := by rfl
+
 @[simp, grind =] theorem jointMomentSetFun_empty (f : ι → Ω → ℝ) (μ : Measure Ω) :
     jointMomentSetFun f μ ∅ = μ.real Set.univ := by simp [jointMomentSetFun_def]
+
 @[simp, grind =] theorem jointMomentSetFun_singleton (f : ι → Ω → ℝ) (μ : Measure Ω) (i : ι) :
     jointMomentSetFun f μ {i} = ∫ ω, f i ω ∂μ := by simp [jointMomentSetFun_def]
+
 /-- Congruence for `jointMomentSetFun`. -/
 theorem jointMomentSetFun_congr {f g : ι → Ω → ℝ} {μ : Measure Ω} {I : Finset ι}
     (h : ∀ i ∈ I, ∀ ω, f i ω = g i ω) : jointMomentSetFun f μ I = jointMomentSetFun g μ I :=
@@ -911,9 +938,11 @@ theorem jointMomentSetFun_congr {f g : ι → Ω → ℝ} {μ : Measure Ω} {I :
 /-- Joint cumulant of a finite subset `S` of real random variables `f : ι → Ω → ℝ` under `μ`. -/
 noncomputable def jointCumulant [DecidableEq ι] (S : Finset ι) (f : ι → Ω → ℝ) (μ : Measure Ω) :
     ℝ := setCumulant S (jointMomentSetFun f μ)
+
 /-- Unfolding equation for `jointCumulant`. -/
 theorem jointCumulant_def [DecidableEq ι] (S : Finset ι) (f : ι → Ω → ℝ) (μ : Measure Ω) :
     jointCumulant S f μ = setCumulant S (jointMomentSetFun f μ) := by rfl
+
 /-- Partition-lattice expansion of `jointCumulant`. -/
 theorem jointCumulant_eq_sum_finpartition [DecidableEq ι] (S : Finset ι) (f : ι → Ω → ℝ)
     (μ : Measure Ω) :
@@ -921,9 +950,11 @@ theorem jointCumulant_eq_sum_finpartition [DecidableEq ι] (S : Finset ι) (f : 
       (-1 : ℝ) ^ (P.parts.card - 1) * ((P.parts.card - 1).factorial : ℝ) *
         ∏ I ∈ P.parts, ∫ ω, ∏ i ∈ I, f i ω ∂μ :=
   setCumulant_eq_sum_finpartition S (jointMomentSetFun f μ)
+
 @[simp, grind =] theorem jointCumulant_singleton [DecidableEq ι] (i : ι) (f : ι → Ω → ℝ)
     (μ : Measure Ω) : jointCumulant {i} f μ = ∫ ω, f i ω ∂μ := by
   rw [jointCumulant_def, setCumulant_singleton, jointMomentSetFun_singleton]
+
 /-- Two-variable joint cumulant equals covariance `∫ f_i f_j - (∫ f_i)(∫ f_j)`. -/
 theorem jointCumulant_pair [DecidableEq ι] {i j : ι} (hij : i ≠ j) (f : ι → Ω → ℝ)
     (μ : Measure Ω) :
@@ -934,9 +965,11 @@ theorem jointCumulant_pair [DecidableEq ι] {i j : ι} (hij : i ≠ j) (f : ι �
 /-- Order-`r` diagonal cumulant of a single real random variable `f : Ω → ℝ` under `μ`. -/
 noncomputable def diagCumulant (r : ℕ) (f : Ω → ℝ) (μ : Measure Ω) : ℝ :=
   jointCumulant (Finset.univ : Finset (Fin r)) (fun _ ↦ f) μ
+
 /-- Unfolding equation for `diagCumulant`. -/
 theorem diagCumulant_def (r : ℕ) (f : Ω → ℝ) (μ : Measure Ω) :
     diagCumulant r f μ = jointCumulant (Finset.univ : Finset (Fin r)) (fun _ ↦ f) μ := by rfl
+
 /-- Any constant-family joint cumulant over `I` equals `diagCumulant I.card f μ`. -/
 theorem jointCumulant_const_eq_diagCumulant [DecidableEq ι] (I : Finset ι) (f : Ω → ℝ)
     (μ : Measure Ω) : jointCumulant I (fun _ ↦ f) μ = diagCumulant I.card f μ := by
@@ -949,9 +982,11 @@ theorem jointCumulant_const_eq_diagCumulant [DecidableEq ι] (I : Finset ι) (f 
   have hfun : (fun J : Finset (Fin I.card) ↦ jointMomentSetFun (fun _ : ι ↦ f) μ (J.map e)) =
       jointMomentSetFun (fun _ : Fin I.card ↦ f) μ := funext fun J ↦ by simp [jointMomentSetFun_def]
   rw [hfun]; convert rfl
+
 @[simp, grind =] theorem diagCumulant_one (f : Ω → ℝ) (μ : Measure Ω) :
     diagCumulant 1 f μ = ∫ ω, f ω ∂μ := by
   rw [diagCumulant_def, show (Finset.univ : Finset (Fin 1)) = {0} from rfl, jointCumulant_singleton]
+
 /-- The second diagonal cumulant is `∫ f ^ 2 - (∫ f) ^ 2`. -/
 theorem diagCumulant_two (f : Ω → ℝ) (μ : Measure Ω) :
     diagCumulant 2 f μ = (∫ ω, f ω ^ 2 ∂μ) - (∫ ω, f ω ∂μ) ^ 2 := by

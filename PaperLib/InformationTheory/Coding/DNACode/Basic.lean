@@ -109,13 +109,19 @@ theorem card_eq : Fintype.card Nucleotide = 4 := by
   decide
 
 @[simp] theorem equivFin4_A : equivFin4 A = 0 := rfl
+
 @[simp] theorem equivFin4_C : equivFin4 C = 1 := rfl
+
 @[simp] theorem equivFin4_T : equivFin4 T = 2 := rfl
+
 @[simp] theorem equivFin4_G : equivFin4 G = 3 := rfl
 
 @[simp] theorem equivFin4_symm_zero : equivFin4.symm 0 = A := rfl
+
 @[simp] theorem equivFin4_symm_one : equivFin4.symm 1 = C := rfl
+
 @[simp] theorem equivFin4_symm_two : equivFin4.symm 2 = T := rfl
+
 @[simp] theorem equivFin4_symm_three : equivFin4.symm 3 = G := rfl
 
 /-- The Watson–Crick complement $x^c$ on `Nucleotide`:
@@ -127,8 +133,11 @@ theorem card_eq : Fintype.card Nucleotide = 4 := by
   | G => C
 
 @[simp] theorem compl_A : compl A = T := rfl
+
 @[simp] theorem compl_T : compl T = A := rfl
+
 @[simp] theorem compl_C : compl C = G := rfl
+
 @[simp] theorem compl_G : compl G = C := rfl
 
 /-- Watson–Crick complement is an involution: $(x^c)^c = x$. -/
@@ -152,8 +161,11 @@ theorem compl_bijective : Function.Bijective compl :=
   | T => false
 
 @[simp] theorem isGC_A : isGC A = false := rfl
+
 @[simp] theorem isGC_T : isGC T = false := rfl
+
 @[simp] theorem isGC_C : isGC C = true := rfl
+
 @[simp] theorem isGC_G : isGC G = true := rfl
 
 /-- Watson–Crick complement preserves `isGC`. -/

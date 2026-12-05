@@ -62,18 +62,24 @@ outcomes $y$ over a finite sample set $s$, returning $0$ when $s = \emptyset$ by
 division. -/
 noncomputable def brierScore (s : Finset ι) (y p : ι → ℝ) : ℝ :=
   (∑ i ∈ s, (y i - p i) ^ 2) / (s.card : ℝ)
+
 lemma brierScore_def (s : Finset ι) (y p : ι → ℝ) :
     brierScore s y p = (∑ i ∈ s, (y i - p i) ^ 2) / (s.card : ℝ) := rfl
+
 @[simp, grind =]
 lemma brierScore_empty (y p : ι → ℝ) : brierScore (∅ : Finset ι) y p = 0 := by simp [brierScore_def]
+
 @[simp, grind =]
 lemma brierScore_self (s : Finset ι) (y : ι → ℝ) : brierScore s y y = 0 := by simp [brierScore_def]
+
 /-- Nonnegativity of `Statistics.brierScore`. -/
 lemma brierScore_nonneg (s : Finset ι) (y p : ι → ℝ) : 0 ≤ brierScore s y p :=
   div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
+
 /-- Symmetry of `Statistics.brierScore` in its outcome and forecast arguments. -/
 lemma brierScore_symm (s : Finset ι) (y p : ι → ℝ) : brierScore s y p = brierScore s p y :=
   congrArg (· / (s.card : ℝ)) (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 lemma brierScore_congr {s : Finset ι} {y₁ y₂ p₁ p₂ : ι → ℝ}
     (hy : ∀ i ∈ s, y₁ i = y₂ i) (hp : ∀ i ∈ s, p₁ i = p₂ i) :
     brierScore s y₁ p₁ = brierScore s y₂ p₂ :=
@@ -115,12 +121,14 @@ theorem brierScore_pos_iff {s : Finset ι} (hs : s.Nonempty) (y p : ι → ℝ) 
 /-- Reindexing a sample set along an equivalence preserves `Statistics.brierScore`. -/
 lemma brierScore_map_equiv {ι' : Type*} (e : ι' ≃ ι) (s : Finset ι') (y p : ι → ℝ) :
     brierScore (s.map e.toEmbedding) y p = brierScore s (y ∘ e) (p ∘ e) := by simp [brierScore_def]
+
 /-- Reindexing along a bijection between finite index types preserves `Statistics.brierScore` on
 `Finset.univ`. -/
 lemma brierScore_comp_equiv {ι' : Type*} [Fintype ι] [Fintype ι'] (e : ι' ≃ ι) (y p : ι → ℝ) :
     brierScore Finset.univ (y ∘ e) (p ∘ e) = brierScore Finset.univ y p := by
   simp only [brierScore_def, Function.comp_apply, Finset.card_univ, Fintype.card_congr e]
   rw [e.sum_comp fun i ↦ (y i - p i) ^ 2]
+
 /-- On a `[Fintype ι]`, `Statistics.brierScore Finset.univ y p` equals
 `Statistics.residualSumSquares y p` divided by `Fintype.card ι`. -/
 lemma brierScore_eq_residualSumSquares_div [Fintype ι] (y p : ι → ℝ) :
@@ -137,8 +145,10 @@ section ProperScoringRule
 a Bernoulli outcome with true success probability $q$. -/
 noncomputable def expectedBinaryBrier (q p : ℝ) : ℝ :=
   q * (1 - p) ^ 2 + (1 - q) * p ^ 2
+
 lemma expectedBinaryBrier_def (q p : ℝ) :
     expectedBinaryBrier q p = q * (1 - p) ^ 2 + (1 - q) * p ^ 2 := rfl
+
 @[simp, grind =]
 lemma expectedBinaryBrier_self (q : ℝ) : expectedBinaryBrier q q = q * (1 - q) := by
   rw [expectedBinaryBrier_def]; ring
@@ -154,11 +164,13 @@ lemma expectedBinaryBrier_nonneg {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) (p :
     0 ≤ expectedBinaryBrier q p := by
   rw [expectedBinaryBrier_def]; have : 0 ≤ 1 - q := by linarith [hq.2]
   have := hq.1; positivity
+
 /-- Unit upper bound `Statistics.expectedBinaryBrier q p ≤ 1` for $q, p \in [0, 1]$. -/
 lemma expectedBinaryBrier_le_one {q p : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1)
     (hp : p ∈ Set.Icc (0 : ℝ) 1) : expectedBinaryBrier q p ≤ 1 := by
   rw [expectedBinaryBrier_def]; obtain ⟨hq0, hq1⟩ := hq; obtain ⟨hp0, hp1⟩ := hp
   nlinarith [sq_nonneg p, sq_nonneg (1 - p)]
+
 /-- The Bernoulli variance $q(1 - q) = \mathrm{expectedBinaryBrier}(q, q)$ is bounded by $1/4$. -/
 lemma expectedBinaryBrier_self_le_quarter (q : ℝ) : expectedBinaryBrier q q ≤ 1 / 4 := by
   rw [expectedBinaryBrier_self]; nlinarith [sq_nonneg (q - 1 / 2)]
@@ -190,8 +202,10 @@ variable {ι : Type*}
 of a probability forecast $p$ under weights $\mu$ and true event probabilities $q$. -/
 noncomputable def weightedExpectedBrier (s : Finset ι) (μ q p : ι → ℝ) : ℝ :=
   ∑ i ∈ s, μ i * expectedBinaryBrier (q i) (p i)
+
 lemma weightedExpectedBrier_def (s : Finset ι) (μ q p : ι → ℝ) :
     weightedExpectedBrier s μ q p = ∑ i ∈ s, μ i * expectedBinaryBrier (q i) (p i) := rfl
+
 @[simp, grind =]
 lemma weightedExpectedBrier_empty (μ q p : ι → ℝ) :
     weightedExpectedBrier (∅ : Finset ι) μ q p = 0 := by simp [weightedExpectedBrier_def]
@@ -292,35 +306,44 @@ variable {ι : Type*}
 mapping probabilities $p_i \ge \tau$ to $1$ and $p_i < \tau$ to $0$. -/
 noncomputable def thresholdPred (τ : ℝ) (p : ι → ℝ) (i : ι) : ℝ :=
   if τ ≤ p i then 1 else 0
+
 lemma thresholdPred_def (τ : ℝ) (p : ι → ℝ) :
     thresholdPred τ p = fun i ↦ if τ ≤ p i then 1 else 0 := rfl
+
 lemma thresholdPred_apply (τ : ℝ) (p : ι → ℝ) (i : ι) :
     thresholdPred τ p i = if τ ≤ p i then 1 else 0 := rfl
+
 @[simp, grind =]
 lemma thresholdPred_of_le {τ : ℝ} {p : ι → ℝ} {i : ι} (h : τ ≤ p i) :
     thresholdPred τ p i = 1 := by simp [thresholdPred_apply, h]
+
 @[simp, grind =]
 lemma thresholdPred_of_lt {τ : ℝ} {p : ι → ℝ} {i : ι} (h : p i < τ) :
     thresholdPred τ p i = 0 := by simp [thresholdPred_apply, not_le_of_gt h]
+
 @[simp, grind =]
 lemma thresholdPred_eq_one_iff (τ : ℝ) (p : ι → ℝ) (i : ι) :
     thresholdPred τ p i = 1 ↔ τ ≤ p i := by
   rw [thresholdPred_apply]; split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false zero_ne_one h
+
 @[simp, grind =]
 lemma thresholdPred_eq_zero_iff (τ : ℝ) (p : ι → ℝ) (i : ι) :
     thresholdPred τ p i = 0 ↔ p i < τ := by
   rw [thresholdPred_apply]; split_ifs with h
   · exact iff_of_false one_ne_zero (not_lt_of_ge h)
   · exact iff_of_true rfl (lt_of_not_ge h)
+
 lemma thresholdPred_mem_zero_one (τ : ℝ) (p : ι → ℝ) (i : ι) :
     thresholdPred τ p i = 0 ∨ thresholdPred τ p i = 1 :=
   (le_or_gt τ (p i)).elim (fun h ↦ Or.inr (thresholdPred_of_le h))
     (fun h ↦ Or.inl (thresholdPred_of_lt h))
+
 lemma thresholdPred_mem_Icc (τ : ℝ) (p : ι → ℝ) (i : ι) :
     thresholdPred τ p i ∈ Set.Icc (0 : ℝ) 1 := by
   rcases thresholdPred_mem_zero_one τ p i with h | h <;> rw [h] <;> norm_num
+
 lemma thresholdPred_eq_iff (τ : ℝ) (p₁ p₂ : ι → ℝ) (i : ι) :
     thresholdPred τ p₁ i = thresholdPred τ p₂ i ↔ (τ ≤ p₁ i ↔ τ ≤ p₂ i) := by
   rcases le_or_gt τ (p₁ i) with h₁ | h₁ <;> rcases le_or_gt τ (p₂ i) with h₂ | h₂
@@ -328,6 +351,7 @@ lemma thresholdPred_eq_iff (τ : ℝ) (p₁ p₂ : ι → ℝ) (i : ι) :
   · simp [h₁, h₂, not_le_of_gt h₂]
   · simp [h₁, h₂, not_le_of_gt h₁]
   · simp [h₁, h₂, not_le_of_gt h₁, not_le_of_gt h₂]
+
 lemma thresholdPred_eq_iff_or (τ : ℝ) (p : ι → ℝ) (i : ι) (y : ℝ) :
     thresholdPred τ p i = y ↔ (τ ≤ p i ∧ y = 1) ∨ (p i < τ ∧ y = 0) := by
   rcases le_or_gt τ (p i) with h | h
@@ -409,25 +433,31 @@ variable {ι α : Type*}
 $s = \emptyset$ by totalized division. -/
 noncomputable def orderAgreement (s : Finset ι) (cFwd cRev : ι → α) [DecidableEq α] : ℝ :=
   ((s.filter fun i ↦ cFwd i = cRev i).card : ℝ) / (s.card : ℝ)
+
 lemma orderAgreement_def (s : Finset ι) (cFwd cRev : ι → α) [DecidableEq α] :
     orderAgreement s cFwd cRev =
       ((s.filter fun i ↦ cFwd i = cRev i).card : ℝ) / (s.card : ℝ) := rfl
+
 /-- Bridge from `Statistics.orderAgreement` to `ProbabilityTheory.classificationAccuracy`. -/
 lemma orderAgreement_eq_classificationAccuracy [DecidableEq α] (s : Finset ι) (cFwd cRev : ι → α) :
     orderAgreement s cFwd cRev = ProbabilityTheory.classificationAccuracy s cFwd cRev := by
   rw [orderAgreement_def, ProbabilityTheory.classificationAccuracy_apply]
+
 @[simp, grind =]
 lemma orderAgreement_empty [DecidableEq α] (cFwd cRev : ι → α) :
     orderAgreement (∅ : Finset ι) cFwd cRev = 0 := by simp [orderAgreement_def]
+
 lemma orderAgreement_symm [DecidableEq α] (s : Finset ι) (cFwd cRev : ι → α) :
     orderAgreement s cFwd cRev = orderAgreement s cRev cFwd :=
   congrArg (fun t : Finset ι ↦ (t.card : ℝ) / (s.card : ℝ))
     (Finset.filter_congr fun _ _ ↦ eq_comm)
+
 /-- Nonnegativity of `Statistics.orderAgreement`. -/
 lemma orderAgreement_nonneg [DecidableEq α] (s : Finset ι) (cFwd cRev : ι → α) :
     0 ≤ orderAgreement s cFwd cRev :=
   orderAgreement_eq_classificationAccuracy s cFwd cRev ▸
     ProbabilityTheory.classificationAccuracy_nonneg s cFwd cRev
+
 /-- Upper bound `Statistics.orderAgreement s cFwd cRev ≤ 1`. -/
 lemma orderAgreement_le_one [DecidableEq α] (s : Finset ι) (cFwd cRev : ι → α) :
     orderAgreement s cFwd cRev ≤ 1 :=
@@ -441,6 +471,7 @@ theorem orderAgreement_eq_one_iff [DecidableEq α] {s : Finset ι} (hs : s.Nonem
     orderAgreement s cFwd cRev = 1 ↔ ∀ i ∈ s, cFwd i = cRev i :=
   orderAgreement_eq_classificationAccuracy s cFwd cRev ▸
     ProbabilityTheory.classificationAccuracy_eq_one_iff hs cFwd cRev
+
 /-- On any nonempty sample `s`, an order-invariant judge attains `orderAgreement = 1`. -/
 @[simp]
 lemma orderAgreement_self [DecidableEq α] {s : Finset ι} (hs : s.Nonempty) (c : ι → α) :
@@ -466,11 +497,13 @@ noncomputable def pairedOptionOneRate [DecidableEq α] (s : Finset ι)
   (((s ×ˢ (Finset.univ : Finset Bool)).filter fun p ↦
     if p.2 then cFwd p.1 = left p.1 else cRev p.1 = right p.1).card : ℝ) /
       ((s ×ˢ (Finset.univ : Finset Bool)).card : ℝ)
+
 lemma pairedOptionOneRate_def [DecidableEq α] (s : Finset ι) (left right cFwd cRev : ι → α) :
     pairedOptionOneRate s left right cFwd cRev =
       (((s ×ˢ (Finset.univ : Finset Bool)).filter fun p ↦
         if p.2 then cFwd p.1 = left p.1 else cRev p.1 = right p.1).card : ℝ) /
           ((s ×ˢ (Finset.univ : Finset Bool)).card : ℝ) := rfl
+
 @[simp, grind =]
 lemma pairedOptionOneRate_empty [DecidableEq α] (left right cFwd cRev : ι → α) :
     pairedOptionOneRate (∅ : Finset ι) left right cFwd cRev = 0 := by simp [pairedOptionOneRate_def]
@@ -494,11 +527,13 @@ theorem pairedOptionOneRate_eq_average [DecidableEq α] (s : Finset ι)
     ProbabilityTheory.classificationAccuracy_apply, Finset.card_product,
     Finset.card_univ, Fintype.card_bool, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
   ring
+
 lemma pairedOptionOneRate_nonneg [DecidableEq α] (s : Finset ι) (left right cFwd cRev : ι → α) :
     0 ≤ pairedOptionOneRate s left right cFwd cRev := by
   rw [pairedOptionOneRate_eq_average]
   linarith [ProbabilityTheory.classificationAccuracy_nonneg s cFwd left,
     ProbabilityTheory.classificationAccuracy_nonneg s cRev right]
+
 lemma pairedOptionOneRate_le_one [DecidableEq α] (s : Finset ι) (left right cFwd cRev : ι → α) :
     pairedOptionOneRate s left right cFwd cRev ≤ 1 := by
   rw [pairedOptionOneRate_eq_average]
@@ -569,16 +604,20 @@ p_{\mathrm{rev}}(i))$ across forward and reversed presentations of pairs in `s`,
 when $s = \emptyset$ by totalized division. -/
 noncomputable def expectedOptionOneRate (s : Finset ι) (pFwd pRev : ι → ℝ) : ℝ :=
   (∑ i ∈ s, (pFwd i + pRev i)) / (2 * (s.card : ℝ))
+
 lemma expectedOptionOneRate_def (s : Finset ι) (pFwd pRev : ι → ℝ) :
     expectedOptionOneRate s pFwd pRev =
       (∑ i ∈ s, (pFwd i + pRev i)) / (2 * (s.card : ℝ)) := rfl
+
 @[simp, grind =]
 lemma expectedOptionOneRate_empty (pFwd pRev : ι → ℝ) :
     expectedOptionOneRate (∅ : Finset ι) pFwd pRev = 0 := by simp [expectedOptionOneRate_def]
+
 lemma expectedOptionOneRate_nonneg {s : Finset ι} {pFwd pRev : ι → ℝ}
     (hfwd : ∀ i ∈ s, 0 ≤ pFwd i) (hrev : ∀ i ∈ s, 0 ≤ pRev i) :
     0 ≤ expectedOptionOneRate s pFwd pRev :=
   div_nonneg (Finset.sum_nonneg fun i hi ↦ add_nonneg (hfwd i hi) (hrev i hi)) (by positivity)
+
 lemma expectedOptionOneRate_le_one {s : Finset ι} {pFwd pRev : ι → ℝ}
     (hfwd : ∀ i ∈ s, pFwd i ≤ 1) (hrev : ∀ i ∈ s, pRev i ≤ 1) :
     expectedOptionOneRate s pFwd pRev ≤ 1 := by

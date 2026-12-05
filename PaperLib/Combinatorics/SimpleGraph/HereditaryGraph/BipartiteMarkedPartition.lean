@@ -479,6 +479,7 @@ def monoNat {d' : ℕ} (P : ForwardJoinTemplate G z d) (hd : d ≤ d') :
 
 @[simp] lemma monoNat_bagA {d' : ℕ} (P : ForwardJoinTemplate G z d) (hd : d ≤ d') :
     (P.monoNat hd).bagA = P.bagA := by rfl
+
 @[simp] lemma monoNat_bagB {d' : ℕ} (P : ForwardJoinTemplate G z d) (hd : d ≤ d') :
     (P.monoNat hd).bagB = P.bagB := by rfl
 

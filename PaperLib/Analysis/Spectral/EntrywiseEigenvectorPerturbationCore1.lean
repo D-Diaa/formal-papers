@@ -1113,9 +1113,9 @@ lemma sinTheta_frobNorm_le_davisKahan {Astar E A : Matrix ι ι ℝ} {Ustar U : 
           rw [one_mul, mul_comm (opNorm E), div_eq_mul_inv]
 
 /-- **Davis-Kahan Subspace Perturbation Theorem.**
-For `A = A⋆ + E` where `A⋆ = U⋆ Λ⋆ U⋆ᵀ` has orthonormal columns `U⋆` and `A U = U Λ` with
-eigenvalues bounded below in magnitude by `δ > 0`, there exists an orthogonal matrix
-`O ∈ O(κ)` simultaneously satisfying Frobenius, operator, and quadratic alignment bounds. -/
+For `A = A⋆ + E` where `A⋆ = U⋆ Λ⋆ U⋆ᵀ`, `U⋆` and `U` have orthonormal columns, and `A U = U Λ`
+with `|Λ j| ≥ δ > 0`, there exists `O ∈ O(κ)` simultaneously satisfying Frobenius, operator,
+and quadratic alignment bounds in terms of `opNorm E / δ`. -/
 theorem davisKahan_subspace_perturbation {Astar E A : Matrix ι ι ℝ} {Ustar U : Matrix ι κ ℝ}
     {Λstar Λ : κ → ℝ} {δ : ℝ} (hA : A = Astar + E)
     (hAstar : Astar = Ustar * Matrix.diagonal Λstar * Ustarᵀ)

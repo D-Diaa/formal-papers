@@ -84,17 +84,20 @@ polynomial `Q : MvPolynomial (Fin m) R` evaluating to `F ω` at `(gen (b i) ω)_
 def IsPolyDeterminedBy (gen : β → Ω → R) (P : β → Prop) (F : Ω → R) : Prop :=
   ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
     (∀ i : Fin m, P (b i)) ∧ ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem isPolyDeterminedBy_def (gen : β → Ω → R) (P : β → Prop) (F : Ω → R) :
     IsPolyDeterminedBy gen P F =
       ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
         (∀ i : Fin m, P (b i)) ∧ ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q := by
   rfl
+
 @[simp, grind =] theorem isPolyDeterminedBy_iff {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     IsPolyDeterminedBy gen P F ↔
       ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
         (∀ i : Fin m, P (b i)) ∧ ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q := by
   rfl
+
 /-- Pointwise polynomial witness extraction at a distinguished state `ω₀ : Ω`, retaining the global
 evaluation identity across all `ω : Ω`. -/
 theorem IsPolyDeterminedBy.exists_mvPolynomial_eval {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
@@ -104,16 +107,19 @@ theorem IsPolyDeterminedBy.exists_mvPolynomial_eval {gen : β → Ω → R} {P :
       (∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q) ∧
       F ω₀ = MvPolynomial.eval (fun i ↦ gen (b i) ω₀) Q := by
   rcases h with ⟨m, b, Q, hb, hQ⟩; exact ⟨m, b, Q, hb, hQ, hQ ω₀⟩
+
 /-- Pointwise equality transfers `AlgebraicGeometry.IsPolyDeterminedBy` to a target functional `G`.
 -/
 theorem IsPolyDeterminedBy.of_eq {gen : β → Ω → R} {P : β → Prop} {F G : Ω → R}
     (hF : IsPolyDeterminedBy gen P F) (hGF : ∀ ω : Ω, G ω = F ω) :
     IsPolyDeterminedBy gen P G := by
   rcases hF with ⟨m, b, Q, hb, hQ⟩; exact ⟨m, b, Q, hb, fun ω ↦ (hGF ω).trans (hQ ω)⟩
+
 /-- Pointwise equality of functionals preserves `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem IsPolyDeterminedBy.congr {gen : β → Ω → R} {P : β → Prop} {F G : Ω → R}
     (hFG : ∀ ω : Ω, F ω = G ω) : IsPolyDeterminedBy gen P F ↔ IsPolyDeterminedBy gen P G :=
   ⟨fun h ↦ h.of_eq fun ω ↦ (hFG ω).symm, fun h ↦ h.of_eq hFG⟩
+
 /-- Pointwise agreement of two generator families on `P` transfers
 `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem IsPolyDeterminedBy.congr_gen {gen₁ gen₂ : β → Ω → R} {P : β → Prop} {F : Ω → R}
@@ -133,6 +139,7 @@ private lemma append_admissible {P : β → Prop} {m₁ m₂ : ℕ} {b₁ : Fin 
     P (Fin.append b₁ b₂ k) :=
   Fin.addCases (fun i ↦ by simpa only [Fin.append_left] using hb₁ i)
     (fun j ↦ by simpa only [Fin.append_right] using hb₂ j) k
+
 private lemma eval_rename_castAdd_append (gen : β → Ω → R) {m₁ m₂ : ℕ}
     (b₁ : Fin m₁ → β) (b₂ : Fin m₂ → β) (Q₁ : MvPolynomial (Fin m₁) R) (ω : Ω) :
     MvPolynomial.eval (fun k ↦ gen (Fin.append b₁ b₂ k) ω)
@@ -141,6 +148,7 @@ private lemma eval_rename_castAdd_append (gen : β → Ω → R) {m₁ m₂ : �
   have hfun : ((fun k ↦ gen (Fin.append b₁ b₂ k) ω) ∘ Fin.castAdd m₂) =
       fun i ↦ gen (b₁ i) ω := funext fun i ↦ congrArg (fun x ↦ gen x ω) (Fin.append_left b₁ b₂ i)
   rw [MvPolynomial.eval_rename, hfun]
+
 private lemma eval_rename_natAdd_append (gen : β → Ω → R) {m₁ m₂ : ℕ}
     (b₁ : Fin m₁ → β) (b₂ : Fin m₂ → β) (Q₂ : MvPolynomial (Fin m₂) R) (ω : Ω) :
     MvPolynomial.eval (fun k ↦ gen (Fin.append b₁ b₂ k) ω)
@@ -149,26 +157,32 @@ private lemma eval_rename_natAdd_append (gen : β → Ω → R) {m₁ m₂ : ℕ
   have hfun : ((fun k ↦ gen (Fin.append b₁ b₂ k) ω) ∘ Fin.natAdd m₁) =
       fun j ↦ gen (b₂ j) ω := funext fun j ↦ congrArg (fun x ↦ gen x ω) (Fin.append_right b₁ b₂ j)
   rw [MvPolynomial.eval_rename, hfun]
+
 /-- Every admissible generator `gen b₀` (`P b₀`) is polynomially determined via `m = 1` and
 `MvPolynomial.X 0`. -/
 theorem IsPolyDeterminedBy.self {gen : β → Ω → R} {P : β → Prop} {b₀ : β} (hb₀ : P b₀) :
     IsPolyDeterminedBy gen P (gen b₀) :=
   ⟨1, fun _ ↦ b₀, MvPolynomial.X 0, fun _ ↦ hb₀, fun _ ↦ by simp⟩
+
 /-- Every constant functional `fun _ ↦ c` is polynomially determined via `m = 0` and
 `MvPolynomial.C c`. -/
 theorem IsPolyDeterminedBy.const {gen : β → Ω → R} {P : β → Prop} (c : R) :
     IsPolyDeterminedBy gen P (fun _ ↦ c) :=
   ⟨0, Fin.elim0, MvPolynomial.C c, fun i ↦ Fin.elim0 i, fun _ ↦ by simp⟩
+
 /-- The zero functional `0 : Ω → R` is universally polynomially determined. -/
 theorem IsPolyDeterminedBy.zero {gen : β → Ω → R} {P : β → Prop} : IsPolyDeterminedBy gen P 0 :=
   IsPolyDeterminedBy.const 0
+
 /-- The unit functional `1 : Ω → R` is universally polynomially determined. -/
 theorem IsPolyDeterminedBy.one {gen : β → Ω → R} {P : β → Prop} : IsPolyDeterminedBy gen P 1 :=
   IsPolyDeterminedBy.const 1
+
 /-- Natural-number constant functionals `(n : Ω → R)` are universally polynomially determined. -/
 theorem IsPolyDeterminedBy.natCast {gen : β → Ω → R} {P : β → Prop} (n : ℕ) :
     IsPolyDeterminedBy gen P (n : Ω → R) :=
   IsPolyDeterminedBy.const (n : R)
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under pointwise addition via `Fin.append` and
 `MvPolynomial.rename` along `Fin.castAdd` and `Fin.natAdd`. -/
 theorem IsPolyDeterminedBy.add {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
@@ -180,6 +194,7 @@ theorem IsPolyDeterminedBy.add {gen : β → Ω → R} {P : β → Prop} {F₁ F
     append_admissible hb₁ hb₂, fun ω ↦ ?_⟩
   simp only [Pi.add_apply, map_add, eval_rename_castAdd_append, eval_rename_natAdd_append,
     ← hQ₁ ω, ← hQ₂ ω]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under pointwise multiplication via
 `Fin.append` and `MvPolynomial.rename` along `Fin.castAdd` and `Fin.natAdd`. -/
 theorem IsPolyDeterminedBy.mul {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
@@ -191,24 +206,28 @@ theorem IsPolyDeterminedBy.mul {gen : β → Ω → R} {P : β → Prop} {F₁ F
     append_admissible hb₁ hb₂, fun ω ↦ ?_⟩
   simp only [Pi.mul_apply, map_mul, eval_rename_castAdd_append, eval_rename_natAdd_append,
     ← hQ₁ ω, ← hQ₂ ω]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under scalar multiplication by `c : R`. -/
 theorem IsPolyDeterminedBy.smul {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (c : R) (h : IsPolyDeterminedBy gen P F) : IsPolyDeterminedBy gen P (c • F) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, c • Q, hb, fun ω ↦ ?_⟩
   simp only [Pi.smul_apply, smul_eq_mul, MvPolynomial.smul_eval, ← hQ ω]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under `ℕ`-scalar multiplication. -/
 theorem IsPolyDeterminedBy.nsmul {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (n : ℕ) (h : IsPolyDeterminedBy gen P F) : IsPolyDeterminedBy gen P (n • F) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, n • Q, hb, fun ω ↦ ?_⟩
   simp only [Pi.smul_apply, map_nsmul, ← hQ ω]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under natural powers `F ^ n`. -/
 theorem IsPolyDeterminedBy.pow {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (h : IsPolyDeterminedBy gen P F) (n : ℕ) : IsPolyDeterminedBy gen P (F ^ n) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, Q ^ n, hb, fun ω ↦ ?_⟩
   simp only [Pi.pow_apply, map_pow, ← hQ ω]
+
 /-- The unital `Subsemiring (Ω → R)` of functionals universally polynomially determined by `gen` on
 `P`. -/
 def polyDeterminedSubsemiring (gen : β → Ω → R) (P : β → Prop) : Subsemiring (Ω → R) where
@@ -217,27 +236,34 @@ def polyDeterminedSubsemiring (gen : β → Ω → R) (P : β → Prop) : Subsem
   one_mem' := IsPolyDeterminedBy.one
   add_mem' h₁ h₂ := h₁.add h₂
   zero_mem' := IsPolyDeterminedBy.zero
+
 /-- Underlying carrier characterization of `AlgebraicGeometry.polyDeterminedSubsemiring`. -/
 theorem polyDeterminedSubsemiring_def (gen : β → Ω → R) (P : β → Prop) :
     (polyDeterminedSubsemiring gen P : Set (Ω → R)) = {F : Ω → R | IsPolyDeterminedBy gen P F} := by
   rfl
+
 @[simp, grind =]
 theorem mem_polyDeterminedSubsemiring_iff {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     F ∈ polyDeterminedSubsemiring gen P ↔ IsPolyDeterminedBy gen P F := by rfl
+
 /-- The commutative `R`-`Subalgebra R (Ω → R)` of functionals universally polynomially determined by
 `gen` on `P`. -/
 def polyDeterminedSubalgebra (gen : β → Ω → R) (P : β → Prop) : Subalgebra R (Ω → R) where
   toSubsemiring := polyDeterminedSubsemiring gen P
   algebraMap_mem' c := IsPolyDeterminedBy.const c
+
 /-- Underlying carrier characterization of `AlgebraicGeometry.polyDeterminedSubalgebra`. -/
 theorem polyDeterminedSubalgebra_def (gen : β → Ω → R) (P : β → Prop) :
     (polyDeterminedSubalgebra gen P : Set (Ω → R)) = {F : Ω → R | IsPolyDeterminedBy gen P F} := by
   rfl
+
 @[simp] theorem toSubsemiring_polyDeterminedSubalgebra (gen : β → Ω → R) (P : β → Prop) :
     (polyDeterminedSubalgebra gen P).toSubsemiring = polyDeterminedSubsemiring gen P := by rfl
+
 @[simp, grind =]
 theorem mem_polyDeterminedSubalgebra_iff {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     F ∈ polyDeterminedSubalgebra gen P ↔ IsPolyDeterminedBy gen P F := by rfl
+
 /-- `AlgebraicGeometry.polyDeterminedSubalgebra gen P` is canonically equal to the `R`-subalgebra
 `Algebra.adjoin R (gen '' {b | P b})` generated by the admissible functionals. -/
 theorem polyDeterminedSubalgebra_eq_adjoin (gen : β → Ω → R) (P : β → Prop) :
@@ -257,33 +283,39 @@ theorem polyDeterminedSubalgebra_eq_adjoin (gen : β → Ω → R) (P : β → P
       exact (hQ ω).trans heval.symm
     exact hFG ▸ G.2
   · rw [Algebra.adjoin_le_iff]; rintro _ ⟨b, hb, rfl⟩; exact IsPolyDeterminedBy.self hb
+
 /-- Membership in `Algebra.adjoin R (gen '' {b | P b})` is equivalent to
 `AlgebraicGeometry.IsPolyDeterminedBy gen P`. -/
 theorem isPolyDeterminedBy_iff_mem_adjoin {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     IsPolyDeterminedBy gen P F ↔ F ∈ Algebra.adjoin R (gen '' {b : β | P b}) := by
   rw [← polyDeterminedSubalgebra_eq_adjoin, mem_polyDeterminedSubalgebra_iff]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under finite sums `∑ i ∈ s, F i`. -/
 theorem IsPolyDeterminedBy.finset_sum {ι : Type*} {gen : β → Ω → R} {P : β → Prop}
     {s : Finset ι} {F : ι → Ω → R} (h : ∀ i ∈ s, IsPolyDeterminedBy gen P (F i)) :
     IsPolyDeterminedBy gen P (∑ i ∈ s, F i) :=
   mem_polyDeterminedSubsemiring_iff.mp (sum_mem (S := polyDeterminedSubsemiring gen P)
     fun i hi ↦ mem_polyDeterminedSubsemiring_iff.mpr (h i hi))
+
 /-- Pointwise finite-sum closure of `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem IsPolyDeterminedBy.finset_sum_apply {ι : Type*} {gen : β → Ω → R} {P : β → Prop}
     {s : Finset ι} {F : ι → Ω → R} (h : ∀ i ∈ s, IsPolyDeterminedBy gen P (F i)) :
     IsPolyDeterminedBy gen P (fun ω ↦ ∑ i ∈ s, F i ω) :=
   (IsPolyDeterminedBy.finset_sum h).of_eq fun ω ↦ (Finset.sum_apply ω s F).symm
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under finite products `∏ i ∈ s, F i`. -/
 theorem IsPolyDeterminedBy.finset_prod {ι : Type*} {gen : β → Ω → R} {P : β → Prop}
     {s : Finset ι} {F : ι → Ω → R} (h : ∀ i ∈ s, IsPolyDeterminedBy gen P (F i)) :
     IsPolyDeterminedBy gen P (∏ i ∈ s, F i) :=
   mem_polyDeterminedSubsemiring_iff.mp (prod_mem (S := polyDeterminedSubsemiring gen P)
     fun i hi ↦ mem_polyDeterminedSubsemiring_iff.mpr (h i hi))
+
 /-- Pointwise finite-product closure of `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem IsPolyDeterminedBy.finset_prod_apply {ι : Type*} {gen : β → Ω → R} {P : β → Prop}
     {s : Finset ι} {F : ι → Ω → R} (h : ∀ i ∈ s, IsPolyDeterminedBy gen P (F i)) :
     IsPolyDeterminedBy gen P (fun ω ↦ ∏ i ∈ s, F i ω) :=
   (IsPolyDeterminedBy.finset_prod h).of_eq fun ω ↦ (Finset.prod_apply ω s F).symm
+
 /-- General finite-index wall-crossing polynomial combination lemma: if
 `F ω = F₀ ω + ∑ i ∈ s, c i * ∏ j ∈ t i, G i j ω` pointwise on `Ω` and `F₀` together with all active
 factors `G i j` are polynomially determined by `(gen, P)`, then so is `F`. -/
@@ -297,6 +329,7 @@ theorem IsPolyDeterminedBy.of_add_finset_sum_mul_prod
   have hterm : ∀ i ∈ s, IsPolyDeterminedBy gen P (fun ω ↦ c i * ∏ j ∈ t i, G i j ω) :=
     fun i hi ↦ (IsPolyDeterminedBy.finset_prod_apply (hG i hi)).smul (c i)
   exact (hF₀.add (IsPolyDeterminedBy.finset_sum_apply hterm)).of_eq hF
+
 /-- Large-volume wall-crossing polynomial combination lemma: if
 `F ω = F₀ ω + ∑ i : Fin k, c i * ∏ j : Fin (r i), G i j ω` for all `ω : Ω`, and `F₀` and every
 factor `G i j` are polynomially determined by `(gen, P)`, then `F` is polynomially determined by
@@ -319,32 +352,38 @@ theorem IsPolyDeterminedBy.neg {gen : β → Ω → R} {P : β → Prop} {F : Ω
     (h : IsPolyDeterminedBy gen P F) : IsPolyDeterminedBy gen P (-F) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, -Q, hb, fun ω ↦ ?_⟩; simp only [Pi.neg_apply, map_neg, ← hQ ω]
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under pointwise subtraction over a commutative
 ring. -/
 theorem IsPolyDeterminedBy.sub {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
     (h₁ : IsPolyDeterminedBy gen P F₁) (h₂ : IsPolyDeterminedBy gen P F₂) :
     IsPolyDeterminedBy gen P (F₁ - F₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Closure of `AlgebraicGeometry.IsPolyDeterminedBy` under `ℤ`-scalar multiplication over a
 commutative ring. -/
 theorem IsPolyDeterminedBy.zsmul {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (z : ℤ) (h : IsPolyDeterminedBy gen P F) : IsPolyDeterminedBy gen P (z • F) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, z • Q, hb, fun ω ↦ ?_⟩; simp only [Pi.smul_apply, map_zsmul, ← hQ ω]
+
 /-- Integer constant functionals `(z : Ω → R)` are universally polynomially determined over a
 commutative ring. -/
 theorem IsPolyDeterminedBy.intCast {gen : β → Ω → R} {P : β → Prop} (z : ℤ) :
     IsPolyDeterminedBy gen P (z : Ω → R) :=
   IsPolyDeterminedBy.const (z : R)
+
 /-- The unital `Subring (Ω → R)` of functionals universally polynomially determined by `gen` on `P`
 over a commutative ring `R`. -/
 def polyDeterminedSubring (gen : β → Ω → R) (P : β → Prop) : Subring (Ω → R) where
   toSubsemiring := polyDeterminedSubsemiring gen P
   neg_mem' h := h.neg
+
 /-- Underlying carrier characterization of `AlgebraicGeometry.polyDeterminedSubring`. -/
 theorem polyDeterminedSubring_def (gen : β → Ω → R) (P : β → Prop) :
     (polyDeterminedSubring gen P : Set (Ω → R)) = {F : Ω → R | IsPolyDeterminedBy gen P F} := by
   rfl
+
 @[simp, grind =]
 theorem mem_polyDeterminedSubring_iff {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     F ∈ polyDeterminedSubring gen P ↔ IsPolyDeterminedBy gen P F := by rfl
@@ -358,12 +397,14 @@ theorem IsPolyDeterminedBy.mono_pred {gen : β → Ω → R} {P P' : β → Prop
     (h : IsPolyDeterminedBy gen P F) (hPP' : ∀ x : β, P x → P' x) :
     IsPolyDeterminedBy gen P' F := by
   rcases h with ⟨m, b, Q, hb, hQ⟩; exact ⟨m, b, Q, fun i ↦ hPP' (b i) (hb i), hQ⟩
+
 /-- Monotonicity of `AlgebraicGeometry.polyDeterminedSubalgebra` in the admissibility predicate. -/
 theorem polyDeterminedSubalgebra_mono {gen : β → Ω → R} {P P' : β → Prop}
     (hPP' : ∀ x : β, P x → P' x) :
     polyDeterminedSubalgebra gen P ≤ polyDeterminedSubalgebra gen P' :=
   fun _ hF ↦ mem_polyDeterminedSubalgebra_iff.mpr
     ((mem_polyDeterminedSubalgebra_iff.mp hF).mono_pred hPP')
+
 /-- Pushforward of `AlgebraicGeometry.IsPolyDeterminedBy` along an index map `g : β → γ` compatible
 with the generator families on `P₁`. -/
 theorem IsPolyDeterminedBy.map_index {gen₁ : β → Ω → R} {P₁ : β → Prop}
@@ -377,11 +418,13 @@ theorem IsPolyDeterminedBy.map_index {gen₁ : β → Ω → R} {P₁ : β → P
   have hfun : (fun i : Fin m ↦ gen₁ (b i) ω) = fun i : Fin m ↦ gen₂ (g (b i)) ω :=
     funext fun i ↦ hggen (b i) (hb i) ω
   simpa only [Function.comp_apply, ← hfun] using hQ ω
+
 /-- Contravariant state pullback of `AlgebraicGeometry.IsPolyDeterminedBy` along `f : Ω' → Ω`. -/
 theorem IsPolyDeterminedBy.comp_state {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (h : IsPolyDeterminedBy gen P F) (f : Ω' → Ω) :
     IsPolyDeterminedBy (fun b ω' ↦ gen b (f ω')) P (fun ω' ↦ F (f ω')) := by
   rcases h with ⟨m, b, Q, hb, hQ⟩; exact ⟨m, b, Q, hb, fun ω' ↦ hQ (f ω')⟩
+
 /-- Covariant base change of `AlgebraicGeometry.IsPolyDeterminedBy` along a ring homomorphism
 `φ : R →+* S` via `MvPolynomial.map φ`. -/
 theorem IsPolyDeterminedBy.map_ringHom {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
@@ -390,6 +433,7 @@ theorem IsPolyDeterminedBy.map_ringHom {gen : β → Ω → R} {P : β → Prop}
   rcases h with ⟨m, b, Q, hb, hQ⟩
   refine ⟨m, b, MvPolynomial.map φ Q, hb, fun ω ↦ ?_⟩
   dsimp only; rw [hQ ω, MvPolynomial.map_eval]; rfl
+
 /-- **Universal multivariable polynomial transitivity**: if `F` is polynomially determined by
 `(gen₁, P₁)` and every `P₁`-admissible generator `gen₁ b` is polynomially determined by
 `(gen₂, P₂)`, then `F` is polynomially determined by `(gen₂, P₂)`. -/
@@ -409,6 +453,7 @@ theorem IsPolyDeterminedBy.trans {gen₁ : β → Ω → R} {P₁ : β → Prop}
       rw [MvPolynomial.comp_aeval_apply]; rfl
     exact (hQ ω).trans heval.symm
   exact hFG ▸ mem_polyDeterminedSubalgebra_iff.mp G.2
+
 /-- **State-locus restricted polynomial transitivity**: if `F` is polynomially determined by
 `(gen₁, P₁)` on `Ω` and, on a state locus `U : Set Ω`, each `P₁`-admissible generator `gen₁ b` is
 polynomially determined by `(gen₂, P₂)`, then the restriction of `F` to `U` is polynomially
@@ -433,11 +478,13 @@ theorem IsPolyDeterminedBy.eq_of_forall_gen_eq {gen : β → Ω → R} {P : β �
   have hfun : (fun i : Fin m ↦ gen (b i) ω₁) = fun i : Fin m ↦ gen (b i) ω₂ :=
     funext fun i ↦ hω (b i) (hb i)
   rw [hQ ω₁, hQ ω₂, hfun]
+
 /-- Unbundled two-point separation criterion refuting `AlgebraicGeometry.IsPolyDeterminedBy`. -/
 theorem not_isPolyDeterminedBy_of_sep {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     {ω₁ ω₂ : Ω} (hω : ∀ b : β, P b → gen b ω₁ = gen b ω₂) (hne : F ω₁ ≠ F ω₂) :
     ¬ IsPolyDeterminedBy gen P F :=
   fun h ↦ hne (h.eq_of_forall_gen_eq hω)
+
 /-- **Two-point separation sharpness criterion**: if there exist two states `ω₁, ω₂ : Ω` agreeing on
 all `P`-admissible generators while `F ω₁ ≠ F ω₂`, then `F` is not polynomially determined by
 `(gen, P)`. -/
@@ -445,6 +492,7 @@ theorem not_isPolyDeterminedBy_of_exists_sep {gen : β → Ω → R} {P : β →
     (hsep : ∃ ω₁ ω₂ : Ω, (∀ b : β, P b → gen b ω₁ = gen b ω₂) ∧ F ω₁ ≠ F ω₂) :
     ¬ IsPolyDeterminedBy gen P F := by
   rcases hsep with ⟨ω₁, ω₂, hω, hne⟩; exact not_isPolyDeterminedBy_of_sep hω hne
+
 /-- A functional `F : Ω → R` is **homogeneously** (zero-constant-term) **polynomially determined**
 by `(gen, P)` if it is universally represented by a multivariable polynomial `Q` satisfying
 `MvPolynomial.constantCoeff Q = 0` on `P`-admissible generators. -/
@@ -452,36 +500,43 @@ def IsHomogPolyDeterminedBy (gen : β → Ω → R) (P : β → Prop) (F : Ω �
   ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
     MvPolynomial.constantCoeff Q = 0 ∧ (∀ i : Fin m, P (b i)) ∧
       ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsHomogPolyDeterminedBy`. -/
 theorem isHomogPolyDeterminedBy_def (gen : β → Ω → R) (P : β → Prop) (F : Ω → R) :
     IsHomogPolyDeterminedBy gen P F =
       ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
         MvPolynomial.constantCoeff Q = 0 ∧ (∀ i : Fin m, P (b i)) ∧
           ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q := by rfl
+
 @[simp, grind =]
 theorem isHomogPolyDeterminedBy_iff {gen : β → Ω → R} {P : β → Prop} {F : Ω → R} :
     IsHomogPolyDeterminedBy gen P F ↔
       ∃ (m : ℕ) (b : Fin m → β) (Q : MvPolynomial (Fin m) R),
         MvPolynomial.constantCoeff Q = 0 ∧ (∀ i : Fin m, P (b i)) ∧
           ∀ ω : Ω, F ω = MvPolynomial.eval (fun i ↦ gen (b i) ω) Q := by rfl
+
 /-- Every homogeneously polynomially determined functional is polynomially determined. -/
 theorem IsHomogPolyDeterminedBy.toIsPolyDeterminedBy {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (h : IsHomogPolyDeterminedBy gen P F) : IsPolyDeterminedBy gen P F := by
   rcases h with ⟨m, b, Q, _, hb, hQ⟩; exact ⟨m, b, Q, hb, hQ⟩
+
 /-- Pointwise equality transfers `AlgebraicGeometry.IsHomogPolyDeterminedBy`. -/
 theorem IsHomogPolyDeterminedBy.of_eq {gen : β → Ω → R} {P : β → Prop} {F G : Ω → R}
     (hF : IsHomogPolyDeterminedBy gen P F) (hGF : ∀ ω : Ω, G ω = F ω) :
     IsHomogPolyDeterminedBy gen P G := by
   rcases hF with ⟨m, b, Q, hQ0, hb, hQ⟩; exact ⟨m, b, Q, hQ0, hb, fun ω ↦ (hGF ω).trans (hQ ω)⟩
+
 /-- Every admissible generator `gen b₀` (`P b₀`) is homogeneously polynomially determined via
 `MvPolynomial.X 0`. -/
 theorem IsHomogPolyDeterminedBy.self {gen : β → Ω → R} {P : β → Prop} {b₀ : β} (hb₀ : P b₀) :
     IsHomogPolyDeterminedBy gen P (gen b₀) :=
   ⟨1, fun _ ↦ b₀, MvPolynomial.X 0, MvPolynomial.constantCoeff_X R 0, fun _ ↦ hb₀, fun _ ↦ by simp⟩
+
 /-- The zero functional `0 : Ω → R` is homogeneously polynomially determined. -/
 theorem IsHomogPolyDeterminedBy.zero {gen : β → Ω → R} {P : β → Prop} :
     IsHomogPolyDeterminedBy gen P 0 :=
   ⟨0, Fin.elim0, 0, map_zero _, fun i ↦ Fin.elim0 i, fun _ ↦ by simp⟩
+
 /-- Closure of `AlgebraicGeometry.IsHomogPolyDeterminedBy` under pointwise addition. -/
 theorem IsHomogPolyDeterminedBy.add {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
     (h₁ : IsHomogPolyDeterminedBy gen P F₁) (h₂ : IsHomogPolyDeterminedBy gen P F₂) :
@@ -493,6 +548,7 @@ theorem IsHomogPolyDeterminedBy.add {gen : β → Ω → R} {P : β → Prop} {F
   · simp only [map_add, MvPolynomial.constantCoeff_rename, hQ₁0, hQ₂0, add_zero]
   · simp only [Pi.add_apply, map_add, eval_rename_castAdd_append, eval_rename_natAdd_append,
       ← hQ₁ ω, ← hQ₂ ω]
+
 /-- Ideal-like right absorption: multiplying a homogeneously determined functional `F₁` by any
 polynomially determined functional `F₂` yields a homogeneously determined functional `F₁ * F₂`. -/
 theorem IsHomogPolyDeterminedBy.mul_right {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
@@ -505,17 +561,20 @@ theorem IsHomogPolyDeterminedBy.mul_right {gen : β → Ω → R} {P : β → Pr
   · simp only [map_mul, MvPolynomial.constantCoeff_rename, hQ₁0, zero_mul]
   · simp only [Pi.mul_apply, map_mul, eval_rename_castAdd_append, eval_rename_natAdd_append,
       ← hQ₁ ω, ← hQ₂ ω]
+
 /-- Ideal-like left absorption: multiplying any polynomially determined functional `F₁` by a
 homogeneously determined functional `F₂` yields a homogeneously determined functional `F₁ * F₂`. -/
 theorem IsHomogPolyDeterminedBy.mul_left {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
     (h₁ : IsPolyDeterminedBy gen P F₁) (h₂ : IsHomogPolyDeterminedBy gen P F₂) :
     IsHomogPolyDeterminedBy gen P (F₁ * F₂) :=
   (h₂.mul_right h₁).of_eq fun ω ↦ mul_comm (F₁ ω) (F₂ ω)
+
 /-- Closure of `AlgebraicGeometry.IsHomogPolyDeterminedBy` under pointwise multiplication. -/
 theorem IsHomogPolyDeterminedBy.mul {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
     (h₁ : IsHomogPolyDeterminedBy gen P F₁) (h₂ : IsHomogPolyDeterminedBy gen P F₂) :
     IsHomogPolyDeterminedBy gen P (F₁ * F₂) :=
   h₁.mul_right h₂.toIsPolyDeterminedBy
+
 /-- Closure of `AlgebraicGeometry.IsHomogPolyDeterminedBy` under scalar multiplication by `c : R`.
 -/
 theorem IsHomogPolyDeterminedBy.smul {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
@@ -524,6 +583,7 @@ theorem IsHomogPolyDeterminedBy.smul {gen : β → Ω → R} {P : β → Prop} {
   refine ⟨m, b, c • Q, ?_, hb, fun ω ↦ ?_⟩
   · simp only [MvPolynomial.constantCoeff_smul, hQ0, smul_zero]
   · simp only [Pi.smul_apply, smul_eq_mul, MvPolynomial.smul_eval, ← hQ ω]
+
 /-- Closure of `AlgebraicGeometry.IsHomogPolyDeterminedBy` under positive powers `F ^ n` (`n ≠ 0`).
 -/
 theorem IsHomogPolyDeterminedBy.pow {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
@@ -533,17 +593,20 @@ theorem IsHomogPolyDeterminedBy.pow {gen : β → Ω → R} {P : β → Prop} {F
   refine ⟨m, b, Q ^ n, ?_, hb, fun ω ↦ ?_⟩
   · rw [map_pow, hQ0, zero_pow hn]
   · simp only [Pi.pow_apply, map_pow, ← hQ ω]
+
 /-- Predicate monotonicity for `AlgebraicGeometry.IsHomogPolyDeterminedBy`. -/
 theorem IsHomogPolyDeterminedBy.mono_pred {gen : β → Ω → R} {P P' : β → Prop} {F : Ω → R}
     (h : IsHomogPolyDeterminedBy gen P F) (hPP' : ∀ x : β, P x → P' x) :
     IsHomogPolyDeterminedBy gen P' F := by
   rcases h with ⟨m, b, Q, hQ0, hb, hQ⟩; exact ⟨m, b, Q, hQ0, fun i ↦ hPP' (b i) (hb i), hQ⟩
+
 /-- Contravariant state pullback for `AlgebraicGeometry.IsHomogPolyDeterminedBy` along `f : Ω' → Ω`.
 -/
 theorem IsHomogPolyDeterminedBy.comp_state {gen : β → Ω → R} {P : β → Prop} {F : Ω → R}
     (h : IsHomogPolyDeterminedBy gen P F) (f : Ω' → Ω) :
     IsHomogPolyDeterminedBy (fun b ω' ↦ gen b (f ω')) P (fun ω' ↦ F (f ω')) := by
   rcases h with ⟨m, b, Q, hQ0, hb, hQ⟩; exact ⟨m, b, Q, hQ0, hb, fun ω' ↦ hQ (f ω')⟩
+
 /-- **Zero-state vanishing**: if `F` is homogeneously polynomially determined by `(gen, P)` and
 every `P`-admissible generator vanishes at `ω₀ : Ω`, then `F ω₀ = 0`. -/
 theorem IsHomogPolyDeterminedBy.apply_eq_zero_of_forall_gen_eq_zero
@@ -553,6 +616,7 @@ theorem IsHomogPolyDeterminedBy.apply_eq_zero_of_forall_gen_eq_zero
   rcases h with ⟨m, b, Q, hQ0, hb, hQ⟩
   have hfun : (fun i : Fin m ↦ gen (b i) ω₀) = 0 := funext fun i ↦ hω₀ (b i) (hb i)
   rw [hQ ω₀, hfun, MvPolynomial.eval_zero, hQ0]
+
 /-- Non-zero constant functionals fail `AlgebraicGeometry.IsHomogPolyDeterminedBy` whenever some
 state `ω₀ : Ω` annihilates all `P`-admissible generators, strictly separating
 `IsHomogPolyDeterminedBy` from `IsPolyDeterminedBy`. -/
@@ -560,6 +624,7 @@ theorem not_isHomogPolyDeterminedBy_const_of_ne_zero {gen : β → Ω → R} {P 
     (hc : c ≠ 0) {ω₀ : Ω} (hω₀ : ∀ b : β, P b → gen b ω₀ = 0) :
     ¬ IsHomogPolyDeterminedBy gen P (fun _ ↦ c) :=
   fun h ↦ hc (h.apply_eq_zero_of_forall_gen_eq_zero hω₀)
+
 /-- **Homogeneous multivariable polynomial transitivity**: composing zero-constant-term polynomial
 determinations via `MvPolynomial.bind₁` preserves zero constant terms and admissibility. -/
 theorem IsHomogPolyDeterminedBy.trans {gen₁ : β → Ω → R} {P₁ : β → Prop}
@@ -613,6 +678,7 @@ theorem IsHomogPolyDeterminedBy.neg {gen : β → Ω → R} {P : β → Prop} {F
   refine ⟨m, b, -Q, ?_, hb, fun ω ↦ ?_⟩
   · simp only [map_neg, hQ0, neg_zero]
   · simp only [Pi.neg_apply, map_neg, ← hQ ω]
+
 /-- Closure of `AlgebraicGeometry.IsHomogPolyDeterminedBy` under pointwise subtraction over a
 commutative ring. -/
 theorem IsHomogPolyDeterminedBy.sub {gen : β → Ω → R} {P : β → Prop} {F₁ F₂ : Ω → R}
@@ -644,6 +710,7 @@ theorem isHomogPolyDeterminedBy_rank_two_to_zero {Ω : Type*} (I : ℤ × ℤ �
       dsimp only [Pi.smul_apply, Pi.mul_apply]; ring
   have hcub := (h01.pow (by decide : (3 : ℕ) ≠ 0)).smul (1 / 6 : ℚ)
   exact ((hquad.sub hcub).add h02n).of_eq h20
+
 /-- Step 2 of rank-graded reduction on `ℤ × ℤ`: every rank-`0` functional `I v` (`v.1 = 0`)
 satisfying `I (0, d) = I (-1, d) * I (-1, -d) + d * I (-1, d + 1)` is homogeneously polynomially
 determined by rank-`-1` classes `{u : ℤ × ℤ | u.1 = -1}`. -/
@@ -660,6 +727,7 @@ theorem isHomogPolyDeterminedBy_rank_zero_to_neg_one {Ω : Type*} (I : ℤ × �
   have hm1dp1 : IsHomogPolyDeterminedBy I (fun u : ℤ × ℤ ↦ u.1 = -1) (I (-1, d + 1)) :=
     IsHomogPolyDeterminedBy.self rfl
   exact ((hm1d.mul hm1nd).add (hm1dp1.smul (d : ℚ))).of_eq (h0m1 d)
+
 /-- Step 3 of rank-graded reduction on `ℤ × ℤ`: every rank-`-1` functional `I u` (`u.1 = -1`)
 satisfying `I (-1, k) = I (1, -k) - (1 / 2) * I (1, 0) * I (1, 1 - k)` is homogeneously polynomially
 determined by rank-`1` classes `{w : ℤ × ℤ | w.1 = 1}`. -/
@@ -680,6 +748,7 @@ theorem isHomogPolyDeterminedBy_rank_neg_one_to_one {Ω : Type*} (I : ℤ × ℤ
     ((h10.mul h11k).smul (1 / 2 : ℚ)).of_eq fun ω ↦ by
       dsimp only [Pi.smul_apply, Pi.mul_apply]; ring
   exact (h1nk.sub hprod).of_eq (hm11 k)
+
 /-- **Three-step homogeneous rank reduction (`rk = 2 → 0 → -1 → 1`)**: chaining the quadratic--cubic
 rank-`2`-to-`0`, rank-`0`-to-`-1`, and rank-`-1`-to-`1` wall-crossing relations yields homogeneous
 polynomial determination of `I (2, n)` by rank-`1` classes `Prod.fst = 1`. -/
@@ -695,6 +764,7 @@ theorem isHomogPolyDeterminedBy_rank_two_to_one {Ω : Type*} (I : ℤ × ℤ →
   ((isHomogPolyDeterminedBy_rank_two_to_zero I n h20).trans
     (isHomogPolyDeterminedBy_rank_zero_to_neg_one I h0m1)).trans
     (isHomogPolyDeterminedBy_rank_neg_one_to_one I hm11)
+
 /-- **Three-step universal polynomial rank reduction (`rk = 2 → 0 → -1 → 1`)**: any rank-graded
 invariant family `I : ℤ × ℤ → Ω → ℚ` satisfying the three wall-crossing relations has `I (2, n)`
 universally polynomially determined by rank-`1` classes `Prod.fst = 1`. -/
@@ -708,13 +778,17 @@ theorem isPolyDeterminedBy_rank_two_to_one {Ω : Type*} (I : ℤ × ℤ → Ω �
       I (-1, k) ω = I (1, -k) ω - (1 / 2 : ℚ) * I (1, 0) ω * I (1, 1 - k) ω) :
     IsPolyDeterminedBy I (fun w : ℤ × ℤ ↦ w.1 = 1) (I (2, n)) :=
   (isHomogPolyDeterminedBy_rank_two_to_one I n h20 h0m1 hm11).toIsPolyDeterminedBy
+
 private def rankTowerNegOne (φ : ℤ → ℚ) (k : ℤ) : ℚ :=
   φ (-k) - (1 / 2 : ℚ) * φ 0 * φ (1 - k)
+
 private def rankTowerZero (φ : ℤ → ℚ) (d : ℤ) : ℚ :=
   rankTowerNegOne φ d * rankTowerNegOne φ (-d) + (d : ℚ) * rankTowerNegOne φ (d + 1)
+
 private def rankTowerTwo (φ : ℤ → ℚ) (n : ℤ) : ℚ :=
   (1 / 2 : ℚ) * rankTowerZero φ n * rankTowerZero φ (n - 1) -
     (1 / 6 : ℚ) * rankTowerZero φ 1 ^ 3 + rankTowerZero φ (2 * n)
+
 /-- Canonical `(ℤ × ℤ)`-indexed `ℚ`-valued functional family on the infinite-dimensional space
 `Ω = (ℤ → ℚ)` of rank-`1` degree profiles, extending every `φ : ℤ → ℚ` across ranks `1`, `-1`, `0`,
 and `2` by the three-step quadratic--cubic wall-crossing tower. -/
@@ -724,31 +798,39 @@ def rankTowerInv (v : ℤ × ℤ) (φ : ℤ → ℚ) : ℚ :=
   else if v.1 = 0 then rankTowerZero φ v.2
   else if v.1 = 2 then rankTowerTwo φ v.2
   else 0
+
 private lemma rankTowerInv_neg_one_aux (k : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (-1, k) φ = rankTowerNegOne φ k := by simp [rankTowerInv]
+
 private lemma rankTowerInv_zero_aux (d : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (0, d) φ = rankTowerZero φ d := by simp [rankTowerInv]
+
 private lemma rankTowerInv_two_aux (n : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (2, n) φ = rankTowerTwo φ n := by simp [rankTowerInv]
+
 @[simp, grind =] theorem rankTowerInv_one (d : ℤ) (φ : ℤ → ℚ) : rankTowerInv (1, d) φ = φ d := by
   simp [rankTowerInv]
+
 @[simp, grind =] theorem rankTowerInv_neg_one (k : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (-1, k) φ =
       rankTowerInv (1, -k) φ - (1 / 2 : ℚ) * rankTowerInv (1, 0) φ * rankTowerInv (1, 1 - k) φ := by
   rw [rankTowerInv_neg_one_aux, rankTowerNegOne,
     rankTowerInv_one, rankTowerInv_one, rankTowerInv_one]
+
 @[simp, grind =] theorem rankTowerInv_zero (d : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (0, d) φ =
       rankTowerInv (-1, d) φ * rankTowerInv (-1, -d) φ +
         (d : ℚ) * rankTowerInv (-1, d + 1) φ := by
   rw [rankTowerInv_zero_aux, rankTowerZero,
     rankTowerInv_neg_one_aux, rankTowerInv_neg_one_aux, rankTowerInv_neg_one_aux]
+
 @[simp, grind =] theorem rankTowerInv_two (n : ℤ) (φ : ℤ → ℚ) :
     rankTowerInv (2, n) φ =
       (1 / 2 : ℚ) * rankTowerInv (0, n) φ * rankTowerInv (0, n - 1) φ -
         (1 / 6 : ℚ) * rankTowerInv (0, 1) φ ^ 3 + rankTowerInv (0, 2 * n) φ := by
   rw [rankTowerInv_two_aux, rankTowerTwo, rankTowerInv_zero_aux, rankTowerInv_zero_aux,
     rankTowerInv_zero_aux, rankTowerInv_zero_aux]
+
 /-- Unconditional concrete positive witness: for every `n : ℤ`, the rank-`2` functional
 `rankTowerInv (2, n)` on `ℤ → ℚ` is homogeneously polynomially determined by the rank-`1` classes
 `{w : ℤ × ℤ | w.1 = 1}`. -/
@@ -756,20 +838,24 @@ theorem isHomogPolyDeterminedBy_rankTowerInv_two (n : ℤ) :
     IsHomogPolyDeterminedBy rankTowerInv (fun w : ℤ × ℤ ↦ w.1 = 1) (rankTowerInv (2, n)) :=
   isHomogPolyDeterminedBy_rank_two_to_one rankTowerInv n
     (rankTowerInv_two n) rankTowerInv_zero rankTowerInv_neg_one
+
 /-- Unconditional concrete positive witness: for every `n : ℤ`, `rankTowerInv (2, n)` is universally
 polynomially determined by the rank-`1` classes `{w : ℤ × ℤ | w.1 = 1}`. -/
 theorem isPolyDeterminedBy_rankTowerInv_two (n : ℤ) :
     IsPolyDeterminedBy rankTowerInv (fun w : ℤ × ℤ ↦ w.1 = 1) (rankTowerInv (2, n)) :=
   (isHomogPolyDeterminedBy_rankTowerInv_two n).toIsPolyDeterminedBy
+
 /-- At the zero rank-`1` profile `0 : ℤ → ℚ`, `rankTowerInv (2, 0)` vanishes. -/
 theorem rankTowerInv_two_zero_at_zero : rankTowerInv (2, 0) 0 = 0 :=
   (isHomogPolyDeterminedBy_rankTowerInv_two 0).apply_eq_zero_of_forall_gen_eq_zero
     fun ⟨r, d⟩ hr ↦ by dsimp only at hr; subst hr; exact rankTowerInv_one d 0
+
 /-- At the constant unit rank-`1` profile `fun _ ↦ 1`, `rankTowerInv (2, 0)` evaluates to
 `19 / 128`. -/
 theorem rankTowerInv_two_zero_at_const_one : rankTowerInv (2, 0) (fun _ ↦ 1) = 19 / 128 := by
   simp only [rankTowerInv_two, rankTowerInv_zero, rankTowerInv_neg_one, rankTowerInv_one]
   norm_num
+
 /-- Non-constancy witness for `AlgebraicGeometry.rankTowerInv`: `rankTowerInv (2, 0)` takes distinct
 rational values across `ℤ → ℚ`, confirming non-degenerate joint inhabitation of the three-step
 rank-reduction hypotheses. -/
@@ -778,34 +864,46 @@ theorem exists_rankTowerInv_ne :
   refine ⟨0, fun _ ↦ 1, ?_⟩
   rw [rankTowerInv_two_zero_at_zero, rankTowerInv_two_zero_at_const_one]
   norm_num
+
 /-- First linear `ℚ`-valued functional `(r, d) ↦ d` on the rank--degree lattice `ℤ × ℤ`. -/
 def rankOneSepLeft (v : ℤ × ℤ) : ℚ := v.2
+
 /-- Definitional unfolding of `AlgebraicGeometry.rankOneSepLeft`. -/
 theorem rankOneSepLeft_def (v : ℤ × ℤ) : rankOneSepLeft v = v.2 := by rfl
+
 @[simp, grind =] theorem rankOneSepLeft_apply (r d : ℤ) : rankOneSepLeft (r, d) = d := by rfl
+
 /-- Second linear `ℚ`-valued functional `(r, d) ↦ d + (r - 1)` on `ℤ × ℤ`, agreeing with
 `rankOneSepLeft` on all rank-`1` classes (`r = 1`) while shifting higher ranks. -/
 def rankOneSepRight (v : ℤ × ℤ) : ℚ := v.2 + (v.1 - 1)
+
 /-- Definitional unfolding of `AlgebraicGeometry.rankOneSepRight`. -/
 theorem rankOneSepRight_def (v : ℤ × ℤ) : rankOneSepRight v = v.2 + (v.1 - 1) := by rfl
+
 @[simp, grind =]
 theorem rankOneSepRight_apply (r d : ℤ) : rankOneSepRight (r, d) = d + (r - 1) := by rfl
+
 /-- Two-element `Bool`-indexed family of `ℚ`-valued functions on `ℤ × ℤ` pairing `rankOneSepLeft`
 (`false`) with `rankOneSepRight` (`true`). -/
 def rankOneSepFamily : Bool → ℤ × ℤ → ℚ
   | false => rankOneSepLeft
   | true => rankOneSepRight
+
 /-- Definitional unfolding of `AlgebraicGeometry.rankOneSepFamily`. -/
 theorem rankOneSepFamily_def (b : Bool) :
     rankOneSepFamily b = Bool.rec rankOneSepLeft rankOneSepRight b := by cases b <;> rfl
+
 @[simp, grind =]
 theorem rankOneSepFamily_false (v : ℤ × ℤ) : rankOneSepFamily false v = rankOneSepLeft v := by rfl
+
 @[simp, grind =]
 theorem rankOneSepFamily_true (v : ℤ × ℤ) : rankOneSepFamily true v = rankOneSepRight v := by rfl
+
 /-- `rankOneSepLeft` and `rankOneSepRight` agree identically on every rank-`1` class (`v.1 = 1`). -/
 theorem rankOneSepLeft_eq_rankOneSepRight_of_fst_eq_one {v : ℤ × ℤ} (hv : v.1 = 1) :
     rankOneSepLeft v = rankOneSepRight v := by
   rcases v with ⟨r, d⟩; dsimp only at hv; subst hv; simp
+
 /-- **Negative sharpness witness on `{rankOneSepLeft, rankOneSepRight}`**: on the two-function
 family `rankOneSepFamily`, the rank-`2` value at `(2, 0)` is not polynomially determined by the
 rank-`1` classes `Prod.fst = 1`. -/
@@ -815,6 +913,7 @@ theorem not_isPolyDeterminedBy_rankOneSepFamily_two_zero :
   refine not_isPolyDeterminedBy_of_exists_sep ⟨false, true, ?_, ?_⟩
   · intro v hv; exact rankOneSepLeft_eq_rankOneSepRight_of_fst_eq_one hv
   · norm_num
+
 /-- **Negative sharpness witness on `(ℤ × ℤ) → ℚ`**: on the ambient space of all `ℚ`-valued
 functions on `ℤ × ℤ`, evaluation at `(2, 0)` is not polynomially determined by evaluations on
 rank-`1` classes `Prod.fst = 1`, proving that rank reduction is non-tautological without

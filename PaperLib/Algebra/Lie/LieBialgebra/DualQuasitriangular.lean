@@ -952,12 +952,19 @@ section ModuleAndCoalgebra
 variable {R : Type u} {C : Type v} [CommRing R] [AddCommGroup C] [Module R C]
 
 instance : Zero (DualQuasitriangular C) := ⟨⟨0⟩⟩
+
 instance : Add (DualQuasitriangular C) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (DualQuasitriangular C) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (DualQuasitriangular C) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (DualQuasitriangular C) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (DualQuasitriangular C) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+
 instance : SMul R (DualQuasitriangular C) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance : Inhabited (DualQuasitriangular C) := ⟨0⟩
 
 /-- Coordinatewise `AddCommGroup` structure on `DualQuasitriangular C`. -/
@@ -976,11 +983,15 @@ instance instNontrivial [Nontrivial C] : Nontrivial (DualQuasitriangular C) :=
   ⟨⟨x⟩, ⟨y⟩, fun h ↦ hxy (congrArg val h)⟩
 
 @[simp, grind =] theorem val_zero : (0 : DualQuasitriangular C).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (x y : DualQuasitriangular C) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem val_neg (x : DualQuasitriangular C) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem val_sub (x y : DualQuasitriangular C) :
     (x - y).val = x.val - y.val := by rfl
+
 @[simp, grind =] theorem val_smul (r : R) (x : DualQuasitriangular C) :
     (r • x).val = r • x.val := by rfl
 
@@ -992,6 +1003,7 @@ def toLinearEquiv : DualQuasitriangular C ≃ₗ[R] C :=
 
 @[simp, grind =] theorem toLinearEquiv_apply (x : DualQuasitriangular C) :
     toLinearEquiv R C x = x.val := by rfl
+
 @[simp, grind =] theorem toLinearEquiv_symm_apply (x : C) :
     (toLinearEquiv R C).symm x = ⟨x⟩ := by rfl
 
@@ -1028,6 +1040,7 @@ def toLieCoalgEquiv [LieCoalgebraStruct R C] : DualQuasitriangular C ≃ₗ⁅R�
 @[simp, grind =] theorem toLieCoalgEquiv_apply [LieCoalgebraStruct R C]
     (x : DualQuasitriangular C) : toLieCoalgEquiv R C x = x.val :=
   LieCoalgEquiv.ofLinearEquiv_apply _ _ x
+
 @[simp, grind =] theorem toLieCoalgEquiv_symm_apply [LieCoalgebraStruct R C] (x : C) :
     (toLieCoalgEquiv R C).symm x = ⟨x⟩ :=
   LieCoalgEquiv.ofLinearEquiv_symm_apply _ _ x
@@ -1140,12 +1153,16 @@ theorem rMatrixBilinForm_def (r : L ⊗[R] L) :
 
 @[simp, grind =] theorem rMatrixBilinForm_apply (r : L ⊗[R] L) (α β : Module.Dual R L) :
     rMatrixBilinForm r α β = pairDualEval α β r := apply_rMatrixSharp r α β
+
 @[simp, grind =] theorem rMatrixBilinForm_zero : rMatrixBilinForm (0 : L ⊗[R] L) = 0 := by
   ext; simp
+
 @[simp, grind =] theorem rMatrixBilinForm_add (r s : L ⊗[R] L) :
     rMatrixBilinForm (r + s) = rMatrixBilinForm r + rMatrixBilinForm s := by ext; simp
+
 @[simp, grind =] theorem rMatrixBilinForm_smul (c : R) (r : L ⊗[R] L) :
     rMatrixBilinForm (c • r) = c • rMatrixBilinForm r := by ext; simp
+
 @[simp, grind =] theorem rMatrixBilinForm_neg (r : L ⊗[R] L) :
     rMatrixBilinForm (-r) = -rMatrixBilinForm r := by ext; simp
 

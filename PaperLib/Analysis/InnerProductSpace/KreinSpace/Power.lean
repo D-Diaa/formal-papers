@@ -183,37 +183,54 @@ instance instFunLike : FunLike (KreinPow ι H) ι H where
   coe_injective x y h := by cases x; cases y; congr
 
 @[simp, grind =] theorem val_eq_coe (x : KreinPow ι H) : x.val = ⇑x := by rfl
+
 @[simp, grind =] theorem mk_apply (v : ι → H) (hv : IsSquareSummable v) (i : ι) :
     (⟨v, hv⟩ : KreinPow ι H) i = v i := by rfl
+
 /-- Coordinatewise extensionality on `KreinPow ι H`. -/
 @[ext] theorem ext {x y : KreinPow ι H} (h : ∀ i, x i = y i) : x = y := DFunLike.ext x y h
+
 /-- Every element of `KreinPow ι H` has square-summable coordinates. -/
 theorem isSquareSummable (x : KreinPow ι H) : IsSquareSummable (fun i ↦ x i) := x.prop
+
 /-- Squared coordinate norms of `x : KreinPow ι H` are summable in every `A : AssocHilbert H`. -/
 theorem summable_norm_sq (A : AssocHilbert H) (x : KreinPow ι H) :
     Summable (fun i ↦ A.norm (x i) ^ 2) := isSquareSummable_iff_forall.mp x.prop A
 
 /-- Zero vector in `KreinPow ι H`. -/
 instance instZero : Zero (KreinPow ι H) := ⟨⟨0, IsSquareSummable.zero⟩⟩
+
 /-- Pointwise addition on `KreinPow ι H`. -/
 instance instAdd : Add (KreinPow ι H) := ⟨fun x y ↦ ⟨x.val + y.val, x.prop.add y.prop⟩⟩
+
 /-- Pointwise negation on `KreinPow ι H`. -/
 instance instNeg : Neg (KreinPow ι H) := ⟨fun x ↦ ⟨-x.val, x.prop.neg⟩⟩
+
 /-- Pointwise subtraction on `KreinPow ι H`. -/
 instance instSub : Sub (KreinPow ι H) := ⟨fun x y ↦ ⟨x.val - y.val, x.prop.sub y.prop⟩⟩
+
 /-- Scalar multiplication by `ℂ` on `KreinPow ι H`. -/
 instance instSMulComplex : SMul ℂ (KreinPow ι H) := ⟨fun c x ↦ ⟨c • x.val, x.prop.smul c⟩⟩
 
 @[simp, grind =] theorem zero_apply (i : ι) : (0 : KreinPow ι H) i = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (x y : KreinPow ι H) (i : ι) : (x + y) i = x i + y i := by rfl
+
 @[simp, grind =] theorem neg_apply (x : KreinPow ι H) (i : ι) : (-x) i = -(x i) := by rfl
+
 @[simp, grind =] theorem sub_apply (x y : KreinPow ι H) (i : ι) : (x - y) i = x i - y i := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (x : KreinPow ι H) (i : ι) :
     (c • x) i = c • x i := by rfl
+
 @[simp] theorem coe_zero : ⇑(0 : KreinPow ι H) = 0 := by rfl
+
 @[simp] theorem coe_add (x y : KreinPow ι H) : ⇑(x + y) = ⇑x + ⇑y := by rfl
+
 @[simp] theorem coe_neg (x : KreinPow ι H) : ⇑(-x) = -⇑x := by rfl
+
 @[simp] theorem coe_sub (x y : KreinPow ι H) : ⇑(x - y) = ⇑x - ⇑y := by rfl
+
 @[simp] theorem coe_smul (c : ℂ) (x : KreinPow ι H) : ⇑(c • x) = c • ⇑x := by rfl
 
 /-- Additive commutative group structure on `KreinPow ι H`. -/
@@ -574,13 +591,16 @@ theorem pow_hasSum_inner (A : AssocHilbert H) (x y : KreinPow ι H) :
 noncomputable def hilbertAdjoint (A : AssocHilbert H) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   A.toCarrier.symm.toContinuousLinearMap.comp
     ((A.conjCLM T).adjoint.comp A.toCarrier.toContinuousLinearMap)
+
 theorem hilbertAdjoint_def (A : AssocHilbert H) (T : H →L[ℂ] H) :
     A.hilbertAdjoint T = A.toCarrier.symm.toContinuousLinearMap.comp
       ((A.conjCLM T).adjoint.comp A.toCarrier.toContinuousLinearMap) := by rfl
+
 @[simp, grind =] theorem toCarrier_hilbertAdjoint_apply (A : AssocHilbert H) (T : H →L[ℂ] H)
     (u : H) : A.toCarrier (A.hilbertAdjoint T u) = (A.conjCLM T).adjoint (A.toCarrier u) := by
   dsimp [hilbertAdjoint]
   rw [ContinuousLinearEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem conjCLM_hilbertAdjoint (A : AssocHilbert H) (T : H →L[ℂ] H) :
     A.conjCLM (A.hilbertAdjoint T) = (A.conjCLM T).adjoint := by
   ext u
@@ -598,6 +618,7 @@ theorem inner_hilbertAdjoint_right (A : AssocHilbert H) (T : H →L[ℂ] H) (x y
 @[simp, grind =] theorem norm_hilbertAdjoint_apply (A : AssocHilbert H) (T : H →L[ℂ] H)
     (u : H) : A.norm (A.hilbertAdjoint T u) = ‖(A.conjCLM T).adjoint (A.toCarrier u)‖ := by
   rw [A.norm_def, A.toCarrier_hilbertAdjoint_apply]
+
 @[simp, grind =] theorem opNorm_hilbertAdjoint (A : AssocHilbert H) (T : H →L[ℂ] H) :
     A.opNorm (A.hilbertAdjoint T) = A.opNorm T := by
   rw [opNorm_def, opNorm_def, conjCLM_hilbertAdjoint, ContinuousLinearMap.adjoint.norm_map]
@@ -658,13 +679,16 @@ noncomputable def eval (i : ι) : KreinPow ι H →L[ℂ] H :=
   A₀.toCarrier.symm.toContinuousLinearMap.comp
     ((lp.evalCLM ℂ (fun _ : ι ↦ A₀.Carrier) 2 i).comp
       (A₀.powEquiv (ι := ι)).toContinuousLinearMap)
+
 theorem eval_def (i : ι) : (eval i : KreinPow ι H → H) = fun x ↦ x i := by
   ext x
   change (Classical.choice (nonempty_assocHilbert H)).toCarrier.symm
     (((Classical.choice (nonempty_assocHilbert H)).powEquiv x) i) = x i
   rw [AssocHilbert.toCarrier_symm_apply, AssocHilbert.powEquiv_apply, AssocHilbert.val_toCarrier]
+
 @[simp, grind =] theorem eval_apply (i : ι) (x : KreinPow ι H) : eval i x = x i :=
   congrFun (eval_def i) x
+
 @[simp, grind =] theorem eval_comp_single_self (i : ι) :
     (eval i).comp (single i) = ContinuousLinearMap.id ℂ H := by ext; simp
 

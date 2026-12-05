@@ -123,8 +123,11 @@ section KPSetFormulas
 
 /-- Formula `&0 = ∅` (empty set predicate), `IsLevyDelta0`. -/
 def isEmptyFormula : Language.setTheory.BoundedFormula Empty 1 := bdAllMem (&0) ⊥
+
 theorem isEmptyFormula_def : isEmptyFormula = bdAllMem (&0) ⊥ := rfl
+
 theorem isLevyDelta0_isEmptyFormula : isEmptyFormula.IsLevyDelta0 := .bdAllMem _ .falsum
+
 @[simp, grind =] theorem realize_isEmptyFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (x : M) :
     isEmptyFormula.Realize Empty.elim ![x] ↔
@@ -134,8 +137,11 @@ theorem isLevyDelta0_isEmptyFormula : isEmptyFormula.IsLevyDelta0 := .bdAllMem _
 /-- Formula `&0 ⊆ &1` (subset predicate), `IsLevyDelta0`. -/
 def subsetFormula : Language.setTheory.BoundedFormula Empty 2 :=
   bdAllMem (&0) (memFormula (&2) (&1))
+
 theorem subsetFormula_def : subsetFormula = bdAllMem (&0) (memFormula (&2) (&1)) := rfl
+
 theorem isLevyDelta0_subsetFormula : subsetFormula.IsLevyDelta0 := .bdAllMem _ (.rel _ _)
+
 @[simp, grind =] theorem realize_subsetFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (x y : M) :
     subsetFormula.Realize Empty.elim ![x, y] ↔
@@ -146,10 +152,13 @@ theorem isLevyDelta0_subsetFormula : subsetFormula.IsLevyDelta0 := .bdAllMem _ (
 /-- Formula `&1 = {&0}` (singleton predicate), `IsLevyDelta0`. -/
 def isSingletonFormula : Language.setTheory.BoundedFormula Empty 2 :=
   memFormula (&0) (&1) ⊓ bdAllMem (&1) (&2 =' &0)
+
 theorem isSingletonFormula_def :
     isSingletonFormula = (memFormula (&0) (&1) ⊓ bdAllMem (&1) (&2 =' &0)) := rfl
+
 theorem isLevyDelta0_isSingletonFormula : isSingletonFormula.IsLevyDelta0 :=
   (isLevyDelta0_memFormula _ _).inf (.bdAllMem _ (.equal _ _))
+
 @[simp, grind =] theorem realize_isSingletonFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (a p : M) :
     isSingletonFormula.Realize Empty.elim ![a, p] ↔
@@ -163,12 +172,15 @@ theorem isLevyDelta0_isSingletonFormula : isSingletonFormula.IsLevyDelta0 :=
 /-- Formula `&2 = {&0, &1}` (unordered pair predicate), `IsLevyDelta0`. -/
 def isUpairFormula : Language.setTheory.BoundedFormula Empty 3 :=
   memFormula (&0) (&2) ⊓ memFormula (&1) (&2) ⊓ bdAllMem (&2) ((&3 =' &0) ⊔ (&3 =' &1))
+
 theorem isUpairFormula_def :
     isUpairFormula = (memFormula (&0) (&2) ⊓ memFormula (&1) (&2) ⊓
       bdAllMem (&2) ((&3 =' &0) ⊔ (&3 =' &1))) := rfl
+
 theorem isLevyDelta0_isUpairFormula : isUpairFormula.IsLevyDelta0 :=
   ((isLevyDelta0_memFormula _ _).inf (isLevyDelta0_memFormula _ _)).inf
     (.bdAllMem _ ((IsLevyDelta0.equal _ _).sup (.equal _ _)))
+
 @[simp, grind =] theorem realize_isUpairFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (a b p : M) :
     isUpairFormula.Realize Empty.elim ![a, b, p] ↔
@@ -187,12 +199,14 @@ def isKuratowskiPairFormula : Language.setTheory.BoundedFormula Empty 3 :=
     (isSingletonFormula.substBound ![&0, &3] ⊓
      isUpairFormula.substBound ![&0, &1, &4] ⊓
      bdAllMem (&2) ((&5 =' &3) ⊔ (&5 =' &4))))
+
 theorem isKuratowskiPairFormula_def :
     isKuratowskiPairFormula =
       bdExMem (&2) (bdExMem (&2)
         (isSingletonFormula.substBound ![&0, &3] ⊓
          isUpairFormula.substBound ![&0, &1, &4] ⊓
          bdAllMem (&2) ((&5 =' &3) ⊔ (&5 =' &4)))) := rfl
+
 theorem isLevyDelta0_isKuratowskiPairFormula : isKuratowskiPairFormula.IsLevyDelta0 :=
   .bdExMem _ (.bdExMem _
     (((isLevyDelta0_substBound isLevyDelta0_isSingletonFormula _).inf
@@ -258,10 +272,13 @@ theorem kuratowskiPair_inj {M : Type*} [Language.setTheory.Structure M]
 /-- Formula `⟨&1, &2⟩ ∈ &0` (membership of a Kuratowski pair in a relation), `IsLevyDelta0`. -/
 def hasPairFormula : Language.setTheory.BoundedFormula Empty 3 :=
   bdExMem (&0) (isKuratowskiPairFormula.substBound ![&1, &2, &3])
+
 theorem hasPairFormula_def :
     hasPairFormula = bdExMem (&0) (isKuratowskiPairFormula.substBound ![&1, &2, &3]) := rfl
+
 theorem isLevyDelta0_hasPairFormula : hasPairFormula.IsLevyDelta0 :=
   .bdExMem _ (isLevyDelta0_substBound isLevyDelta0_isKuratowskiPairFormula _)
+
 @[simp, grind =] theorem realize_hasPairFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (f x y : M) :
     hasPairFormula.Realize Empty.elim ![f, x, y] ↔
@@ -274,14 +291,17 @@ theorem isLevyDelta0_hasPairFormula : hasPairFormula.IsLevyDelta0 :=
 def isBinUnionFormula : Language.setTheory.BoundedFormula Empty 3 :=
   subsetFormula.substBound ![&0, &2] ⊓ subsetFormula.substBound ![&1, &2] ⊓
     bdAllMem (&2) (memFormula (&3) (&0) ⊔ memFormula (&3) (&1))
+
 theorem isBinUnionFormula_def :
     isBinUnionFormula = (subsetFormula.substBound ![&0, &2] ⊓
       subsetFormula.substBound ![&1, &2] ⊓
       bdAllMem (&2) (memFormula (&3) (&0) ⊔ memFormula (&3) (&1))) := rfl
+
 theorem isLevyDelta0_isBinUnionFormula : isBinUnionFormula.IsLevyDelta0 :=
   ((isLevyDelta0_substBound isLevyDelta0_subsetFormula _).inf
     (isLevyDelta0_substBound isLevyDelta0_subsetFormula _)).inf
     (.bdAllMem _ ((isLevyDelta0_memFormula _ _).sup (isLevyDelta0_memFormula _ _)))
+
 @[simp, grind =] theorem realize_isBinUnionFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (a b u : M) :
     isBinUnionFormula.Realize Empty.elim ![a, b, u] ↔
@@ -301,12 +321,15 @@ theorem isLevyDelta0_isBinUnionFormula : isBinUnionFormula.IsLevyDelta0 :=
 def isSuccFormula : Language.setTheory.BoundedFormula Empty 2 :=
   memFormula (&0) (&1) ⊓ subsetFormula.substBound ![&0, &1] ⊓
     bdAllMem (&1) (memFormula (&2) (&0) ⊔ (&2 =' &0))
+
 theorem isSuccFormula_def :
     isSuccFormula = (memFormula (&0) (&1) ⊓ subsetFormula.substBound ![&0, &1] ⊓
       bdAllMem (&1) (memFormula (&2) (&0) ⊔ (&2 =' &0))) := rfl
+
 theorem isLevyDelta0_isSuccFormula : isSuccFormula.IsLevyDelta0 :=
   ((isLevyDelta0_memFormula _ _).inf (isLevyDelta0_substBound isLevyDelta0_subsetFormula _)).inf
     (.bdAllMem _ ((isLevyDelta0_memFormula _ _).sup (.equal _ _)))
+
 @[simp, grind =] theorem realize_isSuccFormula_iff {M : Type*} [Language.setTheory.Structure M]
     (a s : M) :
     isSuccFormula.Realize Empty.elim ![a, s] ↔
@@ -323,10 +346,13 @@ theorem isLevyDelta0_isSuccFormula : isSuccFormula.IsLevyDelta0 :=
 /-- Formula `Trans(&0)` (transitive set predicate), `IsLevyDelta0`. -/
 def isTransitiveFormula : Language.setTheory.BoundedFormula Empty 1 :=
   bdAllMem (&0) (bdAllMem (&1) (memFormula (&2) (&0)))
+
 theorem isTransitiveFormula_def :
     isTransitiveFormula = bdAllMem (&0) (bdAllMem (&1) (memFormula (&2) (&0))) := rfl
+
 theorem isLevyDelta0_isTransitiveFormula : isTransitiveFormula.IsLevyDelta0 :=
   .bdAllMem _ (.bdAllMem _ (.rel _ _))
+
 @[simp, grind =] theorem realize_isTransitiveFormula_iff
     {M : Type*} [Language.setTheory.Structure M] (t : M) :
     isTransitiveFormula.Realize Empty.elim ![t] ↔
@@ -341,11 +367,13 @@ theorem isLevyDelta0_isTransitiveFormula : isTransitiveFormula.IsLevyDelta0 :=
 def isOrdinalFormula : Language.setTheory.BoundedFormula Empty 1 :=
   isTransitiveFormula ⊓ bdAllMem (&0) (isTransitiveFormula.substBound ![&1]) ⊓
     bdAllMem (&0) (bdAllMem (&0) (memFormula (&1) (&2) ⊔ (&1 =' &2) ⊔ memFormula (&2) (&1)))
+
 theorem isOrdinalFormula_def :
     isOrdinalFormula =
       (isTransitiveFormula ⊓ bdAllMem (&0) (isTransitiveFormula.substBound ![&1]) ⊓
         bdAllMem (&0) (bdAllMem (&0)
           (memFormula (&1) (&2) ⊔ (&1 =' &2) ⊔ memFormula (&2) (&1)))) := rfl
+
 theorem isLevyDelta0_isOrdinalFormula : isOrdinalFormula.IsLevyDelta0 :=
   (isLevyDelta0_isTransitiveFormula.inf
     (.bdAllMem _ (isLevyDelta0_substBound isLevyDelta0_isTransitiveFormula _))).inf
@@ -357,11 +385,13 @@ def isFiniteOrdinalFormula : Language.setTheory.BoundedFormula Empty 1 :=
   isOrdinalFormula ⊓ (isEmptyFormula ⊔ bdExMem (&0) (isSuccFormula.substBound ![&1, &0])) ⊓
     bdAllMem (&0) (isEmptyFormula.substBound ![&1] ⊔
       bdExMem (&0) (isSuccFormula.substBound ![&2, &1]))
+
 theorem isFiniteOrdinalFormula_def :
     isFiniteOrdinalFormula = (isOrdinalFormula ⊓
       (isEmptyFormula ⊔ bdExMem (&0) (isSuccFormula.substBound ![&1, &0])) ⊓
       bdAllMem (&0) (isEmptyFormula.substBound ![&1] ⊔
         bdExMem (&0) (isSuccFormula.substBound ![&2, &1]))) := rfl
+
 theorem isLevyDelta0_isFiniteOrdinalFormula : isFiniteOrdinalFormula.IsLevyDelta0 :=
   (isLevyDelta0_isOrdinalFormula.inf
     (isLevyDelta0_isEmptyFormula.sup
@@ -378,6 +408,7 @@ def isFunctionFormula : Language.setTheory.BoundedFormula Empty 1 :=
       ((isKuratowskiPairFormula.substBound ![&4, &5, &1] ⊓
         isKuratowskiPairFormula.substBound ![&7, &8, &2] ⊓
         (&4 =' &7)) ⟹ (&5 =' &8)))))))))
+
 theorem isFunctionFormula_def :
     isFunctionFormula =
       (bdAllMem (&0) (bdExMem (&1) (bdExMem (&2) (bdExMem (&2)
@@ -387,6 +418,7 @@ theorem isFunctionFormula_def :
           ((isKuratowskiPairFormula.substBound ![&4, &5, &1] ⊓
             isKuratowskiPairFormula.substBound ![&7, &8, &2] ⊓
             (&4 =' &7)) ⟹ (&5 =' &8)))))))))) := rfl
+
 theorem isLevyDelta0_isFunctionFormula : isFunctionFormula.IsLevyDelta0 :=
   (IsLevyDelta0.bdAllMem _ (.bdExMem _ (.bdExMem _ (.bdExMem _
     (isLevyDelta0_substBound isLevyDelta0_isKuratowskiPairFormula _))))) |>.inf
@@ -399,8 +431,10 @@ theorem isLevyDelta0_isFunctionFormula : isFunctionFormula.IsLevyDelta0 :=
 /-- Formula `app(&0, &1) = &2` (`Func(&0) ∧ ⟨&1, &2⟩ ∈ &0`), `IsLevyDelta0`. -/
 def isAppFormula : Language.setTheory.BoundedFormula Empty 3 :=
   isFunctionFormula.substBound ![&0] ⊓ hasPairFormula
+
 theorem isAppFormula_def : isAppFormula = (isFunctionFormula.substBound ![&0] ⊓ hasPairFormula) :=
   rfl
+
 theorem isLevyDelta0_isAppFormula : isAppFormula.IsLevyDelta0 :=
   (isLevyDelta0_substBound isLevyDelta0_isFunctionFormula _).inf isLevyDelta0_hasPairFormula
 
@@ -752,6 +786,7 @@ def isAddTableFormula : Language.setTheory.BoundedFormula Empty 4 :=
   bdAllMem (&3) (bdExMem (&4) (bdExMem (&5) (bdExMem (&5)
     (isKuratowskiPairFormula.substBound ![&6, &7, &4] ⊓
       isAddStepFormula.substBound ![&0, &3, &6, &7]))))
+
 theorem isAddTableFormula_def :
     isAddTableFormula =
       (isFunctionFormula.substBound ![&3] ⊓
@@ -760,6 +795,7 @@ theorem isAddTableFormula_def :
       bdAllMem (&3) (bdExMem (&4) (bdExMem (&5) (bdExMem (&5)
         (isKuratowskiPairFormula.substBound ![&6, &7, &4] ⊓
           isAddStepFormula.substBound ![&0, &3, &6, &7]))))) := rfl
+
 theorem isLevyDelta0_isAddTableFormula : isAddTableFormula.IsLevyDelta0 :=
   (((isLevyDelta0_substBound isLevyDelta0_isFunctionFormula _).inf
     (isLevyDelta0_substBound isLevyDelta0_isEmptyPairFormula _)).inf
@@ -771,7 +807,9 @@ theorem isLevyDelta0_isAddTableFormula : isAddTableFormula.IsLevyDelta0 :=
 /-- Formula `&0 + &1 = &2` on finite ordinals (`∃ f, IsAddTable(&0, &1, &2, f)`),
 `IsLevySigma 1`. -/
 def addFormula : Language.setTheory.BoundedFormula Empty 3 := ∃' isAddTableFormula
+
 theorem addFormula_def : addFormula = ∃' isAddTableFormula := rfl
+
 theorem isLevySigma_addFormula : addFormula.IsLevySigma 1 :=
   (isLevyDelta0_isAddTableFormula.isLevySigma 1).ex
 
@@ -849,6 +887,7 @@ def isMulTableFormula : Language.setTheory.BoundedFormula Empty 5 :=
   bdAllMem (&3) (bdExMem (&5) (bdExMem (&6) (bdExMem (&6)
     (isKuratowskiPairFormula.substBound ![&7, &8, &5] ⊓
       isMulStepFormula.substBound ![&0, &3, &4, &7, &8]))))
+
 theorem isMulTableFormula_def :
     isMulTableFormula =
       (isFunctionFormula.substBound ![&3] ⊓
@@ -858,6 +897,7 @@ theorem isMulTableFormula_def :
       bdAllMem (&3) (bdExMem (&5) (bdExMem (&6) (bdExMem (&6)
         (isKuratowskiPairFormula.substBound ![&7, &8, &5] ⊓
           isMulStepFormula.substBound ![&0, &3, &4, &7, &8]))))) := rfl
+
 theorem isLevyDelta0_isMulTableFormula : isMulTableFormula.IsLevyDelta0 :=
   (((isLevyDelta0_substBound isLevyDelta0_isFunctionFormula _).inf
     (.bdExMem _ (.bdExMem _ (.bdExMem _
@@ -871,7 +911,9 @@ theorem isLevyDelta0_isMulTableFormula : isMulTableFormula.IsLevyDelta0 :=
 /-- Formula `&0 * &1 = &2` on finite ordinals (`∃ f G, IsMulTable(&0, &1, &2, f, G)`),
 `IsLevySigma 1`. -/
 def mulFormula : Language.setTheory.BoundedFormula Empty 3 := ∃' ∃' isMulTableFormula
+
 theorem mulFormula_def : mulFormula = ∃' ∃' isMulTableFormula := rfl
+
 theorem isLevySigma_mulFormula : mulFormula.IsLevySigma 1 :=
   ((isLevyDelta0_isMulTableFormula.isLevySigma 1).ex).ex
 

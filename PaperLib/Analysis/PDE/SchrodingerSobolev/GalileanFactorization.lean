@@ -124,17 +124,26 @@ instance instSMulReal : SMul ℝ (WeightedL2 F) where
     rw [hmom, Pi.smul_apply, hu, hto, Pi.smul_apply, smul_comm c x]⟩
 
 @[simp, grind =] theorem toLp_zero : (0 : WeightedL2 F).toLp = 0 := by rfl
+
 @[simp, grind =] theorem momentLp_zero : (0 : WeightedL2 F).momentLp = 0 := by rfl
+
 @[simp, grind =] theorem toLp_add (u v : WeightedL2 F) : (u + v).toLp = u.toLp + v.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_add (u v : WeightedL2 F) :
     (u + v).momentLp = u.momentLp + v.momentLp := by rfl
+
 @[simp, grind =] theorem toLp_neg (u : WeightedL2 F) : (-u).toLp = -u.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_neg (u : WeightedL2 F) : (-u).momentLp = -u.momentLp := by rfl
+
 @[simp, grind =] theorem toLp_sub (u v : WeightedL2 F) : (u - v).toLp = u.toLp - v.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_sub (u v : WeightedL2 F) :
     (u - v).momentLp = u.momentLp - v.momentLp := by rfl
+
 @[simp, grind =] theorem toLp_smul_real (c : ℝ) (u : WeightedL2 F) :
     (c • u).toLp = c • u.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_smul_real (c : ℝ) (u : WeightedL2 F) :
     (c • u).momentLp = c • u.momentLp := by rfl
 
@@ -395,6 +404,7 @@ instance instSMulComplex : SMul ℂ (WeightedL2 F) where
 
 @[simp, grind =] theorem toLp_smul (c : ℂ) (u : WeightedL2 F) :
     (c • u).toLp = c • u.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_smul (c : ℂ) (u : WeightedL2 F) :
     (c • u).momentLp = c • u.momentLp := by rfl
 
@@ -978,8 +988,10 @@ def chirpMulWeighted (t : ℝ) : WeightedL2 ℂ ≃ₗᵢ[ℂ] WeightedL2 ℂ wh
 
 @[simp, grind =] theorem toLp_chirpMulWeighted (t : ℝ) (u : WeightedL2 ℂ) :
     (chirpMulWeighted t u).toLp = chirpMulLp 2 t u.toLp := by rfl
+
 @[simp, grind =] theorem momentLp_chirpMulWeighted (t : ℝ) (u : WeightedL2 ℂ) :
     (chirpMulWeighted t u).momentLp = chirpMulLp 2 t u.momentLp := by rfl
+
 @[simp, grind =] theorem symm_chirpMulWeighted (t : ℝ) :
     (chirpMulWeighted t).symm = chirpMulWeighted (-t) := by
   ext u : 1; apply WeightedL2.ext; rfl

@@ -157,7 +157,9 @@ theorem dysonDim_def (𝔽 : Type*) [DysonDivisionAlgebra 𝔽] :
     dysonDim 𝔽 = DysonDivisionAlgebra.dim (𝔽 := 𝔽) := rfl
 
 @[simp, grind =] theorem dysonDim_real : dysonDim ℝ = 1 := rfl
+
 @[simp, grind =] theorem dysonDim_complex : dysonDim ℂ = 2 := rfl
+
 @[simp, grind =] theorem dysonDim_quaternion : dysonDim ℍ = 4 := rfl
 
 /-- The real dimension of a Dyson division algebra is `1`, `2`, or `4`. -/
@@ -205,8 +207,10 @@ theorem dysonBasis_mul {𝔽 : Type*} [DysonDivisionAlgebra 𝔽] (u v : Fin (dy
 
 theorem dysonBasis_real_apply (u : Fin 1) : dysonBasis (𝔽 := ℝ) u = 1 :=
   OrthonormalBasis.singleton_apply u
+
 theorem dysonBasis_complex_apply (u : Fin 2) :
     dysonBasis (𝔽 := ℂ) u = Complex.orthonormalBasisOneI u := rfl
+
 theorem dysonBasis_quaternion_apply (u : Fin 4) :
     dysonBasis (𝔽 := ℍ) u = Quaternion.orthonormalBasisOneIJK u := rfl
 
@@ -234,8 +238,10 @@ theorem dysonRe_eq_inner_right (x : 𝔽) : dysonRe x = ⟪x, (1 : 𝔽)⟫_ℝ 
   (real_inner_comm (1 : 𝔽) x).symm ▸ rfl
 
 @[simp, grind =] theorem dysonRe_real (x : ℝ) : dysonRe x = x := by simp [dysonRe_def]
+
 @[simp, grind =] theorem dysonRe_complex (z : ℂ) : dysonRe z = z.re := by
   simp [dysonRe_def, Complex.inner]
+
 @[simp, grind =] theorem dysonRe_quaternion (q : ℍ) : dysonRe q = q.re := by
   rw [dysonRe_eq_inner_right, Quaternion.inner_def, star_one, mul_one]
 
@@ -381,10 +387,13 @@ theorem orderedProd_def {R : Type*} [Monoid R] (l : List R) : orderedProd l = l.
 
 @[simp, grind =] theorem orderedProd_nil {R : Type*} [Monoid R] :
     orderedProd ([] : List R) = 1 := List.prod_nil
+
 @[simp, grind =] theorem orderedProd_cons {R : Type*} [Monoid R] (x : R) (l : List R) :
     orderedProd (x :: l) = x * orderedProd l := List.prod_cons
+
 @[simp, grind =] theorem orderedProd_append {R : Type*} [Monoid R] (l₁ l₂ : List R) :
     orderedProd (l₁ ++ l₂) = orderedProd l₁ * orderedProd l₂ := List.prod_append
+
 @[grind =] theorem orderedProd_singleton {R : Type*} [Monoid R] (x : R) :
     orderedProd [x] = x := List.prod_singleton
 

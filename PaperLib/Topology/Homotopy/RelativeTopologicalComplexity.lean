@@ -168,24 +168,28 @@ variable {E E' B : Type*} [TopologicalSpace E] [TopologicalSpace E'] [Topologica
 /-- Every strict sectional cover induces a homotopy sectional cover with the same open sets. -/
 def toSectionalCover (c : StrictSectionalCover p A n) : SectionalCover p A n :=
   ⟨c.opens, c.subset_iUnion, fun i ↦ (c.hasStrictSection i).hasHomotopySectionOn⟩
+
 @[simp, grind =] theorem toSectionalCover_opens (c : StrictSectionalCover p A n) :
     c.toSectionalCover.opens = c.opens := rfl
 
 /-- Restricting a strict sectional cover of `A₂` to a subset `A₁ ⊆ A₂`. -/
 def mono (c : StrictSectionalCover p A₂ n) (h : A₁ ⊆ A₂) : StrictSectionalCover p A₁ n :=
   ⟨c.opens, h.trans c.subset_iUnion, c.hasStrictSection⟩
+
 @[simp, grind =] theorem mono_opens (c : StrictSectionalCover p A₂ n) (h : A₁ ⊆ A₂) :
     (c.mono h).opens = c.opens := rfl
 
 /-- The empty strict sectional cover of `∅` of size `0`. -/
 def empty (p : C(E, B)) : StrictSectionalCover p ∅ 0 :=
   ⟨Fin.elim0, empty_subset _, fun i ↦ i.elim0⟩
+
 theorem nonempty_zero_iff : Nonempty (StrictSectionalCover p A 0) ↔ A = ∅ :=
   ⟨fun ⟨c⟩ ↦ by simpa using c.subset_iUnion, fun h ↦ h ▸ ⟨empty p⟩⟩
 
 /-- Singleton strict sectional cover of `A ⊆ U` from an open `U` admitting a strict section. -/
 def single {p : C(E, B)} (U : Opens B) (hA : A ⊆ U) (hU : p.HasStrictSectionOn U) :
     StrictSectionalCover p A 1 := ⟨fun _ ↦ U, subset_iUnion_of_subset 0 hA, fun _ ↦ hU⟩
+
 @[simp, grind =] theorem single_opens {p : C(E, B)} (U : Opens B) (hA : A ⊆ U)
     (hU : p.HasStrictSectionOn U) (i : Fin 1) : (single U hA hU).opens i = U := rfl
 
@@ -201,6 +205,7 @@ def append (c₁ : StrictSectionalCover p A₁ m) (c₂ : StrictSectionalCover p
   hasStrictSection :=
     Fin.addCases (fun i ↦ by rw [Fin.append_left]; exact c₁.hasStrictSection i)
       (fun i ↦ by rw [Fin.append_right]; exact c₂.hasStrictSection i)
+
 @[simp, grind =] theorem append_opens (c₁ : StrictSectionalCover p A₁ m)
     (c₂ : StrictSectionalCover p A₂ n) :
     (c₁.append c₂).opens = Fin.append c₁.opens c₂.opens := rfl
@@ -219,6 +224,7 @@ def pad (c : StrictSectionalCover p A m) (h : m ≤ n) : StrictSectionalCover p 
 def ofCompRight {p : C(E, B)} {g : C(E', E)} (c : StrictSectionalCover (p.comp g) A n) :
     StrictSectionalCover p A n :=
   ⟨c.opens, c.subset_iUnion, fun i ↦ (c.hasStrictSection i).of_comp_right g⟩
+
 @[simp, grind =] theorem ofCompRight_opens {p : C(E, B)} {g : C(E', E)}
     (c : StrictSectionalCover (p.comp g) A n) : c.ofCompRight.opens = c.opens := rfl
 end StrictSectionalCover
@@ -281,6 +287,7 @@ theorem strictSectionalCategoryCount_eq_top_iff {p : C(E, B)} {A : Set B} :
 /-- Normalized strict sectional category `strictSectionalCategoryCount p univ - 1`. -/
 noncomputable def strictSectionalCategory (p : C(E, B)) : ℕ∞ :=
   strictSectionalCategoryCount p univ - 1
+
 theorem strictSectionalCategory_def (p : C(E, B)) :
     strictSectionalCategory p = strictSectionalCategoryCount p univ - 1 := rfl
 
@@ -371,6 +378,7 @@ variable {E B : Type*} [TopologicalSpace E] [TopologicalSpace B]
 /-- Restricting a closed sectional cover of `A₂` to a subset `A₁ ⊆ A₂`. -/
 def mono (c : ClosedSectionalCover p A₂ n) (h : A₁ ⊆ A₂) : ClosedSectionalCover p A₁ n :=
   ⟨c.sets, c.isClosed, h.trans c.subset_iUnion, c.hasHomotopySection⟩
+
 @[simp, grind =] theorem mono_sets (c : ClosedSectionalCover p A₂ n) (h : A₁ ⊆ A₂) :
     (c.mono h).sets = c.sets := rfl
 
@@ -405,6 +413,7 @@ variable {E B : Type*} [TopologicalSpace E] [TopologicalSpace B]
 cover of `A` for `p`, or `⊤` if none exists. -/
 noncomputable def closedSectionalCategoryCount (p : C(E, B)) (A : Set B) : ℕ∞ :=
   ⨅ (n : ℕ) (_ : Nonempty (ClosedSectionalCover p A n)), (n : ℕ∞)
+
 theorem closedSectionalCategoryCount_def (p : C(E, B)) (A : Set B) :
     closedSectionalCategoryCount p A =
       ⨅ (n : ℕ) (_ : Nonempty (ClosedSectionalCover p A n)), (n : ℕ∞) := rfl
@@ -429,8 +438,10 @@ theorem nonempty_closedSectionalCover_iff {p : C(E, B)} {A : Set B} {n : ℕ} :
 /-- Normalized closed sectional category `closedSectionalCategoryCount p univ - 1`. -/
 noncomputable def closedSectionalCategory (p : C(E, B)) : ℕ∞ :=
   closedSectionalCategoryCount p univ - 1
+
 theorem closedSectionalCategory_def (p : C(E, B)) :
     closedSectionalCategory p = closedSectionalCategoryCount p univ - 1 := rfl
+
 theorem closedSectionalCategory_le_iff {p : C(E, B)} {n : ℕ∞} :
     closedSectionalCategory p ≤ n ↔ closedSectionalCategoryCount p univ ≤ n + 1 := tsub_le_iff_right
 
@@ -552,6 +563,7 @@ variable (X) in
 def relativeDiag (Y : Set X) : C(Y, X × Y) where
   toFun y := (y.1, y)
   continuous_toFun := continuous_subtype_val.prodMk continuous_id
+
 @[simp, grind =] theorem relativeDiag_apply (Y : Set X) (y : Y) :
     relativeDiag X Y y = (y.1, y) := rfl
 
@@ -564,6 +576,7 @@ def constRelativePath (Y : Set X) : C(Y, RelativePathSpace X Y) where
       (ContinuousMap.continuous_of_continuous_uncurry
         (fun y : Y ↦ ContinuousMap.const I y.1) (continuous_subtype_val.comp continuous_fst))
       fun y ↦ y.2
+
 @[simp, grind =] theorem constRelativePath_apply (Y : Set X) (y : Y) (t : I) :
     (constRelativePath X Y y).1 t = y.1 := rfl
 
@@ -572,6 +585,7 @@ variable (X) in
 def terminalRelativePath (Y : Set X) : C(RelativePathSpace X Y, Y) where
   toFun γ := ⟨γ.1 1, γ.2⟩
   continuous_toFun := ((continuous_eval_const 1).comp continuous_subtype_val).subtype_mk _
+
 @[simp, grind =] theorem terminalRelativePath_apply (Y : Set X) (γ : RelativePathSpace X Y) :
     (terminalRelativePath X Y γ : X) = γ.1 1 := rfl
 
@@ -619,6 +633,7 @@ def relativePathHomotopyEquiv (Y : Set X) : Y ≃ₕ RelativePathSpace X Y where
 
 @[simp, grind =] theorem relativePathHomotopyEquiv_toFun (Y : Set X) :
     (relativePathHomotopyEquiv X Y).toFun = constRelativePath X Y := rfl
+
 @[simp, grind =] theorem relativePathHomotopyEquiv_invFun (Y : Set X) :
     (relativePathHomotopyEquiv X Y).invFun = terminalRelativePath X Y := rfl
 
@@ -626,6 +641,7 @@ variable (X) in
 /-- Unnormalized relative topological complexity count `TC_0(X, Y) := secat_0(π_{X, Y}, univ)`. -/
 noncomputable def relativeTopologicalComplexityCount (Y : Set X) : ℕ∞ :=
   sectionalCategoryCount (relativePathEndpoints X Y) univ
+
 variable (X) in
 theorem relativeTopologicalComplexityCount_def (Y : Set X) :
     relativeTopologicalComplexityCount X Y =
@@ -635,6 +651,7 @@ variable (X) in
 /-- Normalized relative topological complexity `TC(X, Y) := secat(π_{X, Y})`. -/
 noncomputable def relativeTopologicalComplexity (Y : Set X) : ℕ∞ :=
   sectionalCategory (relativePathEndpoints X Y)
+
 variable (X) in
 theorem relativeTopologicalComplexity_def (Y : Set X) :
     relativeTopologicalComplexity X Y = sectionalCategory (relativePathEndpoints X Y) := rfl

@@ -50,6 +50,7 @@ private lemma eqOn_iteratedDeriv_neg_log :
     rw [(hd_inv.const_mul ((-1 : ℝ) ^ (n + 1) * (n.factorial : ℝ))).deriv,
       show (t ^ 2)⁻¹ = (t⁻¹) ^ 2 from (inv_pow t 2).symm, Nat.factorial_succ]
     push_cast; ring
+
 private lemma norm_iteratedFDerivWithin_neg_log_one_le (k i : ℕ) (hik : i ≤ k) :
     ‖iteratedFDerivWithin ℝ i (fun t : ℝ ↦ -Real.log t) (Ioi (0 : ℝ)) 1‖ ≤ (k.factorial : ℝ) := by
   rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
@@ -60,6 +61,7 @@ private lemma norm_iteratedFDerivWithin_neg_log_one_le (k i : ℕ) (hik : i ≤ 
     simp only [inv_one, one_pow, mul_one, norm_mul, norm_pow, norm_neg, norm_one, one_mul,
       Real.norm_natCast]
     exact_mod_cast Nat.factorial_le (Nat.le_of_succ_le hik)
+
 private lemma norm_iteratedFDeriv_half_norm_sq_le {d : ℕ} (i : ℕ) (hi1 : 1 ≤ i)
     (u : EuclideanSpace ℝ (Fin d)) :
     ‖iteratedFDeriv ℝ i (fun x : EuclideanSpace ℝ (Fin d) ↦ ‖x‖ ^ 2 / 2) u‖ ≤ (1 + ‖u‖) ^ i := by
@@ -102,6 +104,7 @@ private lemma norm_iteratedFDeriv_half_norm_sq_le {d : ℕ} (i : ℕ) (hi1 : 1 �
           (Fin.init w), hconst]; rfl
     rw [hval, norm_zero]
     exact mul_nonneg (by positivity) (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)
+
 private lemma norm_iteratedFDeriv_exp_inner_le {d : ℕ} (j : ℕ) (y x : EuclideanSpace ℝ (Fin d)) :
     ‖iteratedFDeriv ℝ j (fun z : EuclideanSpace ℝ (Fin d) ↦ Real.exp ⟪y, z⟫) x‖ ≤
       (j.factorial : ℝ) * Real.exp ⟪y, x⟫ * ‖y‖ ^ j := by
@@ -128,6 +131,7 @@ private lemma norm_iteratedFDeriv_exp_inner_le {d : ℕ} (j : ℕ) (y x : Euclid
       positivity
   exact norm_iteratedFDeriv_comp_le hexp_c hL_c (WithTop.coe_le_coe.2 le_top) x
     (fun m _ ↦ hexp_deriv m) hL_deriv
+
 private lemma continuous_iteratedFDeriv_exp_inner {d : ℕ} (i : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) :
     Continuous (fun y : EuclideanSpace ℝ (Fin d) ↦
@@ -170,6 +174,7 @@ private lemma continuous_iteratedFDeriv_exp_inner {d : ℕ} (i : ℕ)
   exact (Real.continuous_exp.comp (continuous_id.inner continuous_const)).smul
     ((map_continuous (ContinuousMultilinearMap.compContinuousLinearMapLRight _)).comp
       (continuous_pi fun _ ↦ (innerSL ℝ).continuous))
+
 private lemma laplace_smooth_and_deriv {d : ℕ}
     {Q : Measure (EuclideanSpace ℝ (Fin d))} {ψ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hψ_m : Measurable ψ)
@@ -285,6 +290,7 @@ private lemma laplace_smooth_and_deriv {d : ℕ}
   exact (norm_integral_le_integral_norm _).trans (integral_mono
     (hrhs_int.mono' (hp_meas x₀ j).norm (ae_of_all _ fun y ↦ by
       rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hpt_F x₀ y j)) hrhs_int (hpt_F x₀ · j))
+
 private lemma IsSchroedingerPotentialPair.swap {d : ℕ} {ε : ℝ≥0}
     {P Q : Measure (EuclideanSpace ℝ (Fin d))} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
     (h : IsSchroedingerPotentialPair ε P Q f g) :
@@ -299,6 +305,7 @@ private lemma IsSchroedingerPotentialPair.swap {d : ℕ} {ε : ℝ≥0}
         fun y ↦ Real.exp ((f x + g y - ‖x - y‖ ^ 2 / 2) / ε) := by
       ext y; rw [norm_sub_rev]; congr 2; ring
     rw [heq]; exact hrow x
+
 private lemma IsNormalizedSchroedingerPair.swap {d : ℕ} {ε : ℝ≥0} (hε : ε ≠ 0)
     {P Q : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     {f g : EuclideanSpace ℝ (Fin d) → ℝ} (h : IsNormalizedSchroedingerPair ε P Q f g) :
@@ -309,6 +316,7 @@ private lemma IsNormalizedSchroedingerPair.swap {d : ℕ} {ε : ℝ≥0} (hε : 
   have hcost : (TauCeti.entropicTransportCost quadraticTransportCost ε Q P).toReal =
       (TauCeti.entropicTransportCost quadraticTransportCost ε P Q).toReal := by linarith
   exact ⟨hswap, hcost ▸ h.2.2, hcost ▸ h.2.1⟩
+
 private lemma euclidPartialDeriv_add {d : ℕ} (α : Fin d → ℕ)
     {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ} (h₁ : ContDiff ℝ (⊤ : ℕ∞) f₁)
     (h₂ : ContDiff ℝ (⊤ : ℕ∞) f₂) (x : EuclideanSpace ℝ (Fin d)) :
@@ -321,6 +329,7 @@ private lemma euclidPartialDeriv_add {d : ℕ} (α : Fin d → ℕ)
       (h₁.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top))
       (h₂.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)),
     add_apply]
+
 private lemma euclidPartialDeriv_sub {d : ℕ} (α : Fin d → ℕ)
     {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ} (h₁ : ContDiff ℝ (⊤ : ℕ∞) f₁)
     (h₂ : ContDiff ℝ (⊤ : ℕ∞) f₂) (x : EuclideanSpace ℝ (Fin d)) :
@@ -333,6 +342,7 @@ private lemma euclidPartialDeriv_sub {d : ℕ} (α : Fin d → ℕ)
       (h₁.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top))
       (h₂.contDiffAt.of_le (WithTop.coe_le_coe.2 le_top)),
     sub_apply]
+
 private lemma euclidPartialDeriv_const_add {d : ℕ} {α : Fin d → ℕ} (hα : 1 ≤ ∑ i, α i)
     (c : ℝ) {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f)
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -679,6 +689,7 @@ private lemma norm_pow_le_factorial_mul_exp_eighth {d : ℕ} [NeZero d] {σ : �
   have hlhs : s ^ j * v ^ j = ‖y‖ ^ j := by
     dsimp only [v]; rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero j hs_pos.ne')]
   rw [hlhs, harg] at hmul; linarith
+
 private lemma shifted_upper_bound {d : ℕ} [NeZero d] {σ : ℝ}
     {P Q : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure Q]
     (hQ : IsEuclideanSubgaussian σ Q) {f g : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -742,6 +753,7 @@ theorem IsNormalizedSchroedingerPair.shifted_le_subgaussian {d : ℕ} [NeZero d]
     f x - ‖x‖ ^ 2 / 2 ≤ (d : ℝ) * σ ^ 2 + 2 * (d : ℝ) * σ * ‖x‖ ∧
       g x - ‖x‖ ^ 2 / 2 ≤ (d : ℝ) * σ ^ 2 + 2 * (d : ℝ) * σ * ‖x‖ :=
   ⟨shifted_upper_bound hQ hfg x, shifted_upper_bound hP (hfg.swap one_ne_zero) x⟩
+
 private lemma shifted_zero_bounds_left {d : ℕ} [NeZero d] {σ : ℝ}
     {P Q : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hP : IsEuclideanSubgaussian σ P) (hQ : IsEuclideanSubgaussian σ Q)
@@ -1217,6 +1229,7 @@ theorem IsNormalizedSchroedingerPair.shifted_and_deriv_bounds_subgaussian
     fun x ↦ ⟨fun hx ↦ ⟨(hf0 x).1 hx, (hg0 x).1 hx⟩, fun hx ↦ ⟨(hf0 x).2 hx, (hg0 x).2 hx⟩⟩,
     fun hk α hα1 hαk x ↦ ⟨fun hx ↦ ⟨(hfk hk α hα1 hαk x).1 hx, (hgk hk α hα1 hαk x).1 hx⟩,
       fun hx ↦ ⟨(hfk hk α hα1 hαk x).2 hx, (hgk hk α hα1 hαk x).2 hx⟩⟩⟩
+
 private lemma one_add_pow_le_two_pow_mul {t : ℝ} (ht : 0 ≤ t) (k : ℕ) :
     (1 + t) ^ k ≤ (2 : ℝ) ^ k * (1 + t ^ k) := by
   by_cases h1 : t ≤ 1
@@ -1356,6 +1369,7 @@ theorem IsNormalizedSchroedingerPair.polynomial_and_deriv_bounds_subgaussian
         (fun hx ↦ ((hder hk α hα1 hαk x).1 hx).1) (fun hx ↦ ((hder hk α hα1 hαk x).2 hx).1),
        hder_one hk g hg_c α hα1 hαk x
         (fun hx ↦ ((hder hk α hα1 hαk x).1 hx).2) (fun hx ↦ ((hder hk α hα1 hαk x).2 hx).2)⟩⟩
+
 private lemma iteratedFDeriv_eq_of_eq_one {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} (hn : n = 1) (f : E → F) (x : E)
     (u : Fin n → E) (v : E) (hu : ∀ k, u k = v) :

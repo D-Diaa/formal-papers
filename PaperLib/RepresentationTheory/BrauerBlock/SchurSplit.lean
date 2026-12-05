@@ -536,6 +536,7 @@ private theorem idealMap_includeRight_eq_range (I : Ideal A) :
     rw [show c ⊗ₜ[k] x.1 = (c ⊗ₜ[k] (1 : A)) * ((1 : L) ⊗ₜ[k] x.1) by
       simp [Algebra.TensorProduct.tmul_mul_tmul]]
     exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ x.2)
+
 private theorem isTwoSided_idealMap_includeRight (I : Ideal A) [I.IsTwoSided] :
     (Ideal.map (Algebra.TensorProduct.includeRight : A →ₐ[k] L ⊗[k] A).toRingHom I).IsTwoSided := by
   refine ⟨fun {b} a hb ↦ ?_⟩
@@ -554,6 +555,7 @@ private theorem isTwoSided_idealMap_includeRight (I : Ideal A) [I.IsTwoSided] :
     | tmul d y =>
       exact ⟨(c * d) ⊗ₜ ⟨x.1 * y, Ideal.mul_mem_right y I x.2⟩, by
         simp [Algebra.TensorProduct.tmul_mul_tmul]⟩
+
 private theorem idealMap_includeRight_pow_le (I : Ideal A) :
     ∀ n : ℕ,
       Ideal.map (Algebra.TensorProduct.includeRight : A →ₐ[k] L ⊗[k] A).toRingHom I ^ n ≤
@@ -584,6 +586,7 @@ private theorem idealMap_includeRight_pow_le (I : Ideal A) :
       | tmul d q =>
         exact ⟨(c * d) ⊗ₜ ⟨p.1 * q.1, Ideal.mul_mem_mul p.2 q.2⟩, by
           simp [Algebra.TensorProduct.tmul_mul_tmul]⟩
+
 private theorem le_jacobson_of_isNilpotent {R : Type*} [Ring R] {I : Ideal R}
     (hI : IsNilpotent I) : I ≤ Ring.jacobson R := by
   have hsup : TauCeti.IsSuperfluous (I : Submodule R R) :=
@@ -594,6 +597,7 @@ private theorem le_jacobson_of_isNilpotent {R : Type*} [Ring R] {I : Ideal R}
   by_contra hIm
   exact hm.1 (hsup.eq_top_of_sup_eq_top (sup_comm I m ▸ hm.2 (m ⊔ I)
     (lt_of_le_of_ne le_sup_left fun h ↦ hIm (le_sup_right.trans_eq h.symm))))
+
 private noncomputable def tensorPiMatrixAlgEquiv {n : ℕ} (d : Fin n → ℕ) :
     L ⊗[k] (∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) k) ≃ₐ[L]
       ∀ i : Fin n, Matrix (Fin (d i)) (Fin (d i)) L := by

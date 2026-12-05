@@ -48,15 +48,18 @@ section EulerianCycleExtraction
 E(H)$, $F$ is finite, and every vertex $v \in V$ is incident to an even number of edges in $F$. -/
 def IsEvenDegreeEdgeSet {V : Type*} (H : SimpleGraph V) (F : Set (Sym2 V)) : Prop :=
   F ⊆ H.edgeSet ∧ F.Finite ∧ ∀ v : V, Even {e ∈ F | v ∈ e}.ncard
+
 /-- Definitional expansion of `IsEvenDegreeEdgeSet`. -/
 theorem isEvenDegreeEdgeSet_def {V : Type*} (H : SimpleGraph V) (F : Set (Sym2 V)) :
     H.IsEvenDegreeEdgeSet F =
       (F ⊆ H.edgeSet ∧ F.Finite ∧ ∀ v : V, Even {e ∈ F | v ∈ e}.ncard) := rfl
+
 /-- Characterization of a finite even-degree edge set `H.IsEvenDegreeEdgeSet F`. -/
 @[simp, grind =] theorem isEvenDegreeEdgeSet_iff {V : Type*} {H : SimpleGraph V}
     {F : Set (Sym2 V)} :
     H.IsEvenDegreeEdgeSet F ↔ F ⊆ H.edgeSet ∧ F.Finite ∧ ∀ v : V, Even {e ∈ F | v ∈ e}.ncard :=
   Iff.rfl
+
 /-- The empty edge set is trivially a finite even-degree edge set in any simple graph. -/
 theorem isEvenDegreeEdgeSet_empty {V : Type*} (H : SimpleGraph V) :
     H.IsEvenDegreeEdgeSet ∅ := by simp
@@ -281,6 +284,7 @@ def gridGraphZ2IsoIntLatticeTwo : gridGraphZ2 ≃g intLatticeGraph 2 where
 /-- Definitional expansion of `gridGraphZ2IsoIntLatticeTwo` on vertices. -/
 @[simp, grind =] theorem gridGraphZ2IsoIntLatticeTwo_apply (u : ℤ × ℤ) :
     gridGraphZ2IsoIntLatticeTwo u = ![u.1, u.2] := rfl
+
 /-- Inverse evaluation of `gridGraphZ2IsoIntLatticeTwo`, sending `f : Fin 2 → ℤ` to `(f 0,
 f 1)`. -/
 @[simp, grind =] theorem gridGraphZ2IsoIntLatticeTwo_symm_apply (f : Fin 2 → ℤ) :
@@ -314,10 +318,12 @@ def vertGridEdge (x y : ℤ) : gridGraphZ2.edgeSet :=
 @[simp] theorem horizGridEdge_inj {x₁ y₁ x₂ y₂ : ℤ} :
     horizGridEdge x₁ y₁ = horizGridEdge x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ := by
   simp only [Subtype.ext_iff, coe_horizGridEdge, Sym2.eq_iff, Prod.ext_iff]; omega
+
 /-- Vertical grid edges are uniquely indexed by their basepoint `(x, y)`. -/
 @[simp] theorem vertGridEdge_inj {x₁ y₁ x₂ y₂ : ℤ} :
     vertGridEdge x₁ y₁ = vertGridEdge x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ := by
   simp only [Subtype.ext_iff, coe_vertGridEdge, Sym2.eq_iff, Prod.ext_iff]; omega
+
 /-- No horizontal grid edge equals any vertical grid edge. -/
 @[simp] theorem horizGridEdge_ne_vertGridEdge (x₁ y₁ x₂ y₂ : ℤ) :
     horizGridEdge x₁ y₁ ≠ vertGridEdge x₂ y₂ := fun h ↦ by
@@ -348,6 +354,7 @@ noncomputable def gridEdgeSumEquiv : ((ℤ × ℤ) ⊕ (ℤ × ℤ)) ≃ gridGra
 /-- Left injection of `gridEdgeSumEquiv` yields `horizGridEdge x y`. -/
 @[simp] theorem gridEdgeSumEquiv_inl (x y : ℤ) :
     gridEdgeSumEquiv (.inl (x, y)) = horizGridEdge x y := rfl
+
 /-- Right injection of `gridEdgeSumEquiv` yields `vertGridEdge x y`. -/
 @[simp] theorem gridEdgeSumEquiv_inr (x y : ℤ) :
     gridEdgeSumEquiv (.inr (x, y)) = vertGridEdge x y := rfl
@@ -390,15 +397,18 @@ $e_{\mathrm{h}}(x, y)^* = e_{\mathrm{v}}(x, y - 1)$. -/
 @[simp, grind =] theorem planarDualEdgeEquiv_horizGridEdge (x y : ℤ) :
     planarDualEdgeEquiv (horizGridEdge x y) = vertGridEdge x (y - 1) := by
   rw [planarDualEdgeEquiv_def, ← gridEdgeSumEquiv_inl, Equiv.symm_apply_apply]
+
 /-- Action of `planarDualEdgeEquiv` on vertical grid edges:
 $e_{\mathrm{v}}(x, y)^* = e_{\mathrm{h}}(x - 1, y)$. -/
 @[simp, grind =] theorem planarDualEdgeEquiv_vertGridEdge (x y : ℤ) :
     planarDualEdgeEquiv (vertGridEdge x y) = horizGridEdge (x - 1) y := by
   rw [planarDualEdgeEquiv_def, ← gridEdgeSumEquiv_inr, Equiv.symm_apply_apply]
+
 /-- Inverse action of `planarDualEdgeEquiv` on vertical dual edges. -/
 @[simp, grind =] theorem planarDualEdgeEquiv_symm_vertGridEdge (a b : ℤ) :
     planarDualEdgeEquiv.symm (vertGridEdge a b) = horizGridEdge a (b + 1) :=
   planarDualEdgeEquiv.injective (by simp)
+
 /-- Inverse action of `planarDualEdgeEquiv` on horizontal dual edges. -/
 @[simp, grind =] theorem planarDualEdgeEquiv_symm_horizGridEdge (a b : ℤ) :
     planarDualEdgeEquiv.symm (horizGridEdge a b) = vertGridEdge (a + 1) b :=
@@ -417,6 +427,7 @@ noncomputable def planarDualConfigEquiv :
     (ω : gridGraphZ2.edgeSet → Bool) (e' : gridGraphZ2.edgeSet) :
     planarDualConfigEquiv ω e' = !ω (planarDualEdgeEquiv.symm e') := by
   simp [planarDualConfigEquiv, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]
+
 /-- Evaluating the dual configuration $\omega^*$ at the dual edge $e^*$ yields $\neg \omega(e)$. -/
 @[grind =] theorem planarDualConfigEquiv_apply_planarDualEdgeEquiv
     (ω : gridGraphZ2.edgeSet → Bool) (e : gridGraphZ2.edgeSet) :
@@ -450,16 +461,20 @@ section PeierlsContours
 
 /-- Positive horizontal dual ray $R_0 = \{\{(k, -1), (k, 0)\} : k \in \mathbb{N}\}$. -/
 def dualRayPos : Set (Sym2 (ℤ × ℤ)) := {e | ∃ k : ℕ, e = s(((k : ℤ), -1), ((k : ℤ), 0))}
+
 /-- Definitional expansion of `dualRayPos`. -/
 theorem dualRayPos_def : dualRayPos = {e | ∃ k : ℕ, e = s(((k : ℤ), -1), ((k : ℤ), 0))} := rfl
+
 /-- Membership characterization of the positive horizontal dual ray `dualRayPos`. -/
 @[simp, grind =] theorem mem_dualRayPos {e : Sym2 (ℤ × ℤ)} :
     e ∈ dualRayPos ↔ ∃ k : ℕ, e = s(((k : ℤ), -1), ((k : ℤ), 0)) := Iff.rfl
 
 /-- Negative horizontal dual ray $R_- = \{\{(k, -1), (k, 0)\} : k \in \mathbb{Z},\, k \le -1\}$. -/
 def dualRayNeg : Set (Sym2 (ℤ × ℤ)) := {e | ∃ k : ℤ, k ≤ -1 ∧ e = s((k, -1), (k, 0))}
+
 /-- Definitional expansion of `dualRayNeg`. -/
 theorem dualRayNeg_def : dualRayNeg = {e | ∃ k : ℤ, k ≤ -1 ∧ e = s((k, -1), (k, 0))} := rfl
+
 /-- Membership characterization of the negative horizontal dual ray `dualRayNeg`. -/
 @[simp, grind =] theorem mem_dualRayNeg {e : Sym2 (ℤ × ℤ)} :
     e ∈ dualRayNeg ↔ ∃ k : ℤ, k ≤ -1 ∧ e = s((k, -1), (k, 0)) := Iff.rfl
@@ -473,9 +488,11 @@ theorem disjoint_dualRayPos_dualRayNeg : Disjoint dualRayPos dualRayNeg := by
 /-- Primal edge boundary $\partial_E S \subseteq E(\mathbb{Z}^2)$ of $S \subseteq \mathbb{Z}^2$. -/
 def primalEdgeBoundary (S : Set (ℤ × ℤ)) : Set gridGraphZ2.edgeSet :=
   {e | ∃ u w : ℤ × ℤ, e.1 = s(u, w) ∧ u ∈ S ∧ w ∉ S}
+
 /-- Definitional expansion of `primalEdgeBoundary`. -/
 theorem primalEdgeBoundary_def (S : Set (ℤ × ℤ)) :
     primalEdgeBoundary S = {e | ∃ u w : ℤ × ℤ, e.1 = s(u, w) ∧ u ∈ S ∧ w ∉ S} := rfl
+
 /-- Membership characterization of the primal edge boundary `primalEdgeBoundary S`. -/
 @[simp, grind =] theorem mem_primalEdgeBoundary {S : Set (ℤ × ℤ)} {e : gridGraphZ2.edgeSet} :
     e ∈ primalEdgeBoundary S ↔ ∃ u w : ℤ × ℤ, e.1 = s(u, w) ∧ u ∈ S ∧ w ∉ S := Iff.rfl
@@ -483,6 +500,7 @@ theorem primalEdgeBoundary_def (S : Set (ℤ × ℤ)) :
 /-- Dual edge boundary $\partial^* S \subseteq E(\mathbb{Z}^2)$ of $S \subseteq \mathbb{Z}^2$. -/
 noncomputable def dualBoundary (S : Set (ℤ × ℤ)) : Set (Sym2 (ℤ × ℤ)) :=
   Subtype.val '' (planarDualEdgeEquiv '' primalEdgeBoundary S)
+
 /-- Definitional expansion of `dualBoundary`. -/
 theorem dualBoundary_def (S : Set (ℤ × ℤ)) :
     dualBoundary S = Subtype.val '' (planarDualEdgeEquiv '' primalEdgeBoundary S) := rfl
@@ -666,11 +684,13 @@ represented by their edge sets $E(c) \subseteq E(\mathbb{Z}^2)$ with $|E(c) \cap
 def oddWindingDualCycles (L : ℕ) : Set (Set (Sym2 (ℤ × ℤ))) :=
   {E | (∃ (u : ℤ × ℤ) (c : gridGraphZ2.Walk u u), c.IsCycle ∧ c.length = L ∧ c.edgeSet = E) ∧
     Odd (E ∩ dualRayPos).ncard}
+
 /-- Definitional expansion of `oddWindingDualCycles`. -/
 theorem oddWindingDualCycles_def (L : ℕ) :
     oddWindingDualCycles L =
       {E | (∃ (u : ℤ × ℤ) (c : gridGraphZ2.Walk u u), c.IsCycle ∧ c.length = L ∧ c.edgeSet = E) ∧
         Odd (E ∩ dualRayPos).ncard} := rfl
+
 /-- Membership characterization of the odd-winding dual cycles `oddWindingDualCycles L`. -/
 @[simp, grind =] theorem mem_oddWindingDualCycles {L : ℕ} {E : Set (Sym2 (ℤ × ℤ))} :
     E ∈ oddWindingDualCycles L ↔

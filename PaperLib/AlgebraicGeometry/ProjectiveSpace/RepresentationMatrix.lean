@@ -266,12 +266,16 @@ variable {σ R : Type*} [CommSemiring R]
 variable `X i` to `C (a i) + C (b i) * X` in `Polynomial R`. -/
 noncomputable def lineEval (a b : σ → R) : MvPolynomial σ R →ₐ[R] Polynomial R :=
   aeval (fun i ↦ Polynomial.C (a i) + Polynomial.C (b i) * Polynomial.X)
+
 theorem lineEval_def (a b : σ → R) :
     lineEval a b = aeval (fun i ↦ Polynomial.C (a i) + Polynomial.C (b i) * Polynomial.X) := rfl
+
 @[simp, grind =] theorem lineEval_X (a b : σ → R) (i : σ) :
     lineEval a b (X i) = Polynomial.C (a i) + Polynomial.C (b i) * Polynomial.X := aeval_X _ i
+
 @[grind =] theorem lineEval_C (a b : σ → R) (c : R) :
     lineEval a b (C c) = Polynomial.C c := by simp [lineEval_def, Polynomial.algebraMap_eq]
+
 @[simp] theorem eval_lineEval (a b : σ → R) (P : MvPolynomial σ R) (t : R) :
     (lineEval a b P).eval t = eval (a + t • b) P := eval_aeval_C_add_C_mul_X P a b t
 
@@ -337,8 +341,10 @@ variable {r c σ R : Type*} [CommSemiring R]
 is homogeneous of degree `d i`. -/
 def IsRowHomogeneous (M : Matrix r c (MvPolynomial σ R)) (d : r → ℕ) : Prop :=
   ∀ i j, (M i j).IsHomogeneous (d i)
+
 theorem isRowHomogeneous_def (M : Matrix r c (MvPolynomial σ R)) (d : r → ℕ) :
     M.IsRowHomogeneous d ↔ ∀ i j, (M i j).IsHomogeneous (d i) := Iff.rfl
+
 @[simp, grind =] theorem isRowHomogeneous_iff {M : Matrix r c (MvPolynomial σ R)} {d : r → ℕ} :
     M.IsRowHomogeneous d ↔ ∀ i j, (M i j).IsHomogeneous (d i) := Iff.rfl
 
@@ -350,12 +356,16 @@ theorem IsRowHomogeneous.submatrix {r' c' : Type*} {M : Matrix r c (MvPolynomial
 homogeneous of degree `d`. -/
 def IsUniformHomogeneous (M : Matrix r c (MvPolynomial σ R)) (d : ℕ) : Prop :=
   ∀ i j, (M i j).IsHomogeneous d
+
 theorem isUniformHomogeneous_def (M : Matrix r c (MvPolynomial σ R)) (d : ℕ) :
     M.IsUniformHomogeneous d ↔ ∀ i j, (M i j).IsHomogeneous d := Iff.rfl
+
 @[simp, grind =] theorem isUniformHomogeneous_iff {M : Matrix r c (MvPolynomial σ R)} {d : ℕ} :
     M.IsUniformHomogeneous d ↔ ∀ i j, (M i j).IsHomogeneous d := Iff.rfl
+
 theorem isUniformHomogeneous_iff_isRowHomogeneous {M : Matrix r c (MvPolynomial σ R)} {d : ℕ} :
     M.IsUniformHomogeneous d ↔ M.IsRowHomogeneous (fun _ ↦ d) := Iff.rfl
+
 theorem IsUniformHomogeneous.isRowHomogeneous {M : Matrix r c (MvPolynomial σ R)} {d : ℕ}
     (hM : M.IsUniformHomogeneous d) : M.IsRowHomogeneous (fun _ ↦ d) := hM
 
@@ -399,10 +409,13 @@ variable {r c σ R L : Type*} [CommSemiring R] [CommSemiring L] [Algebra R L]
 /-- Entrywise evaluation of a polynomial matrix `M` at `x : σ → L`. -/
 noncomputable def evalPolyMatrix (M : Matrix r c (MvPolynomial σ R)) (x : σ → L) : Matrix r c L :=
   M.map (MvPolynomial.aeval x)
+
 theorem evalPolyMatrix_def (M : Matrix r c (MvPolynomial σ R)) (x : σ → L) :
     M.evalPolyMatrix x = M.map (MvPolynomial.aeval x) := rfl
+
 @[simp, grind =] theorem evalPolyMatrix_apply (M : Matrix r c (MvPolynomial σ R)) (x : σ → L)
     (i : r) (j : c) : M.evalPolyMatrix x i j = MvPolynomial.aeval x (M i j) := rfl
+
 @[simp, grind =] theorem submatrix_evalPolyMatrix {r' c' : Type*}
     (M : Matrix r c (MvPolynomial σ R)) (x : σ → L) (f : r' → r) (g : c' → c) :
     (M.evalPolyMatrix x).submatrix f g = (M.submatrix f g).evalPolyMatrix x := rfl
@@ -416,6 +429,7 @@ variable {r c σ R L : Type*} [CommRing R] [CommRing L] [Algebra R L] [Fintype r
 @[simp, grind =] theorem det_evalPolyMatrix (M : Matrix r r (MvPolynomial σ R)) (x : σ → L) :
     (M.evalPolyMatrix x).det = MvPolynomial.aeval x M.det := by
   rw [evalPolyMatrix_def, ← AlgHom.coe_toRingHom, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
+
 @[grind =] theorem det_submatrix_evalPolyMatrix (M : Matrix r c (MvPolynomial σ R))
     (x : σ → L) (e : r → c) :
     ((M.evalPolyMatrix x).submatrix id e).det = MvPolynomial.aeval x (M.submatrix id e).det := by
@@ -429,9 +443,11 @@ section GenericFullRank
 `MvPolynomial σ R`. -/
 def HasGenericFullRank {r c σ R : Type*} [CommSemiring R] (M : Matrix r c (MvPolynomial σ R)) :
     Prop := LinearIndependent (MvPolynomial σ R) M.row
+
 theorem hasGenericFullRank_def {r c σ R : Type*} [CommSemiring R]
     (M : Matrix r c (MvPolynomial σ R)) :
     M.HasGenericFullRank ↔ LinearIndependent (MvPolynomial σ R) M.row := Iff.rfl
+
 @[simp, grind =] theorem hasGenericFullRank_iff {r c σ R : Type*} [CommSemiring R]
     {M : Matrix r c (MvPolynomial σ R)} :
     M.HasGenericFullRank ↔ LinearIndependent (MvPolynomial σ R) M.row := Iff.rfl
@@ -478,9 +494,11 @@ variable (L : Type*) [Field L] {r c σ R : Type*} [CommRing R] [Algebra R L]
 of all maximal minors `(M.submatrix id e).det`. -/
 def rankDropLocus (M : Matrix r c (MvPolynomial σ R)) : Set (Projectivization L (σ → L)) :=
   MvPolynomial.projectiveZeroLocus L {p | ∃ e : r ↪ c, p = (M.submatrix id e).det}
+
 theorem rankDropLocus_def (M : Matrix r c (MvPolynomial σ R)) :
     M.rankDropLocus L =
       MvPolynomial.projectiveZeroLocus L {p | ∃ e : r ↪ c, p = (M.submatrix id e).det} := rfl
+
 @[simp, grind =] theorem mem_rankDropLocus_iff {M : Matrix r c (MvPolynomial σ R)}
     {x : Projectivization L (σ → L)} :
     x ∈ M.rankDropLocus L ↔ ∀ e : r ↪ c, x ∈ ((M.submatrix id e).det).projectiveZeroSet L := by
@@ -532,9 +550,11 @@ generic full row rank and `M.rankDropLocus L = S`. -/
 def IsRepresentationMatrix (M : Matrix r c (MvPolynomial σ R))
     (S : Set (Projectivization L (σ → L))) : Prop :=
   M.HasGenericFullRank ∧ M.rankDropLocus L = S
+
 theorem isRepresentationMatrix_def (M : Matrix r c (MvPolynomial σ R))
     (S : Set (Projectivization L (σ → L))) :
     M.IsRepresentationMatrix L S ↔ M.HasGenericFullRank ∧ M.rankDropLocus L = S := Iff.rfl
+
 @[simp, grind =] theorem isRepresentationMatrix_iff {M : Matrix r c (MvPolynomial σ R)}
     {S : Set (Projectivization L (σ → L))} :
     M.IsRepresentationMatrix L S ↔ M.HasGenericFullRank ∧ M.rankDropLocus L = S := Iff.rfl
@@ -550,9 +570,11 @@ variable {r c R : Type*} [CommRing R] [Fintype r] [DecidableEq r]
 def IsMaximalMinorGCD (M : Matrix r c R) (D : R) : Prop :=
   (∀ e : r ↪ c, D ∣ (M.submatrix id e).det) ∧
     ∀ g, (∀ e : r ↪ c, g ∣ (M.submatrix id e).det) → g ∣ D
+
 theorem isMaximalMinorGCD_def (M : Matrix r c R) (D : R) : M.IsMaximalMinorGCD D ↔
     (∀ e : r ↪ c, D ∣ (M.submatrix id e).det) ∧
       ∀ g, (∀ e : r ↪ c, g ∣ (M.submatrix id e).det) → g ∣ D := Iff.rfl
+
 @[simp, grind =] theorem isMaximalMinorGCD_iff {M : Matrix r c R} {D : R} :
     M.IsMaximalMinorGCD D ↔
       (∀ e : r ↪ c, D ∣ (M.submatrix id e).det) ∧
@@ -561,15 +583,19 @@ theorem isMaximalMinorGCD_def (M : Matrix r c R) (D : R) : M.IsMaximalMinorGCD D
 theorem IsMaximalMinorGCD.associated [IsCancelMulZero R] {M : Matrix r c R} {D₁ D₂ : R}
     (h₁ : M.IsMaximalMinorGCD D₁) (h₂ : M.IsMaximalMinorGCD D₂) : Associated D₁ D₂ :=
   associated_of_dvd_dvd (h₂.2 D₁ h₁.1) (h₁.2 D₂ h₂.1)
+
 theorem IsMaximalMinorGCD.of_associated {M : Matrix r c R} {D₁ D₂ : R}
     (h₁ : M.IsMaximalMinorGCD D₁) (h : Associated D₁ D₂) : M.IsMaximalMinorGCD D₂ :=
   ⟨fun e ↦ h.symm.dvd.trans (h₁.1 e), fun g hg ↦ (h₁.2 g hg).trans h.dvd⟩
+
 theorem isMaximalMinorGCD_minorGcd [NormalizedGCDMonoid R] [Fintype c] (M : Matrix r c R) :
     M.IsMaximalMinorGCD M.minorGcd := ⟨minorGcd_dvd M, fun _ hg ↦ dvd_minorGcd_iff.mpr hg⟩
+
 theorem isMaximalMinorGCD_iff_associated_minorGcd [NormalizedGCDMonoid R] [Fintype c]
     {M : Matrix r c R} {D : R} : M.IsMaximalMinorGCD D ↔ Associated D M.minorGcd :=
   ⟨fun h ↦ h.associated (isMaximalMinorGCD_minorGcd M),
     fun h ↦ (isMaximalMinorGCD_minorGcd M).of_associated h.symm⟩
+
 theorem isMaximalMinorGCD_det_square (M : Matrix r r R) : M.IsMaximalMinorGCD M.det := by
   refine ⟨fun e ↦ ?_, fun g hg ↦ ?_⟩
   · rw [det_submatrix_id_emb_eq_sign_mul_det]; exact dvd_mul_left _ _
@@ -826,15 +852,19 @@ variable (K : Type*) [Field K]
 noncomputable def conicRepWitnessMatrix : Matrix (Fin 2) (Fin 2) (MvPolynomial (Fin 3) K) :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then MvPolynomial.X 0
     else if i = 1 ∧ j = 1 then MvPolynomial.X 2 else MvPolynomial.X 1
+
 theorem conicRepWitnessMatrix_def : conicRepWitnessMatrix K = Matrix.of fun i j ↦
     if i = 0 ∧ j = 0 then MvPolynomial.X 0
     else if i = 1 ∧ j = 1 then MvPolynomial.X 2 else MvPolynomial.X 1 := rfl
+
 @[simp, grind =] theorem conicRepWitnessMatrix_apply (i j : Fin 2) : conicRepWitnessMatrix K i j =
     if i = 0 ∧ j = 0 then MvPolynomial.X 0
     else if i = 1 ∧ j = 1 then MvPolynomial.X 2 else MvPolynomial.X 1 := rfl
+
 theorem isUniformHomogeneous_conicRepWitnessMatrix :
     (conicRepWitnessMatrix K).IsUniformHomogeneous 1 := fun i j ↦ by
   rw [conicRepWitnessMatrix_apply]; split_ifs <;> exact MvPolynomial.isHomogeneous_X K _
+
 theorem det_conicRepWitnessMatrix : (conicRepWitnessMatrix K).det =
     MvPolynomial.X 0 * MvPolynomial.X 2 - MvPolynomial.X 1 ^ 2 := by
   simp [Matrix.det_fin_two, pow_two]
@@ -862,16 +892,20 @@ theorem not_isRowHomogeneous_add_one : ¬ (Matrix.of fun (_ : Fin 1) (_ : Fin 1)
 noncomputable def cofactorLocusWitnessMatrix : Matrix (Fin 1) (Fin 2) (MvPolynomial (Fin 3) K) :=
   Matrix.of fun _ j ↦
     if j = 0 then MvPolynomial.X 0 * MvPolynomial.X 2 else MvPolynomial.X 1 * MvPolynomial.X 2
+
 theorem cofactorLocusWitnessMatrix_def : cofactorLocusWitnessMatrix K = Matrix.of fun _ j ↦
     if j = 0 then MvPolynomial.X 0 * MvPolynomial.X 2
     else MvPolynomial.X 1 * MvPolynomial.X 2 := rfl
+
 @[simp, grind =] theorem cofactorLocusWitnessMatrix_apply (i : Fin 1) (j : Fin 2) :
     cofactorLocusWitnessMatrix K i j = if j = 0 then MvPolynomial.X 0 * MvPolynomial.X 2
     else MvPolynomial.X 1 * MvPolynomial.X 2 := rfl
+
 theorem isUniformHomogeneous_cofactorLocusWitnessMatrix :
     (cofactorLocusWitnessMatrix K).IsUniformHomogeneous 2 := fun i j ↦ by
   rw [cofactorLocusWitnessMatrix_apply]
   split_ifs <;> exact (MvPolynomial.isHomogeneous_X K _).mul (MvPolynomial.isHomogeneous_X K _)
+
 theorem hasGenericFullRank_cofactorLocusWitnessMatrix :
     (cofactorLocusWitnessMatrix K).HasGenericFullRank := by
   rw [hasGenericFullRank_iff_exists_det_submatrix_ne_zero]
@@ -921,11 +955,14 @@ theorem not_isRepresentationMatrix_cofactorLocusWitnessMatrix :
 /-- The `1 × 1` homogeneous degree-`3` matrix `[X 0 * (X 0 ^ 2 + X 1 ^ 2)]` over `ℚ[X₀, X₁]`. -/
 noncomputable def nonAlgClosedWitnessMatrix : Matrix (Fin 1) (Fin 1) (MvPolynomial (Fin 2) ℚ) :=
   Matrix.of fun _ _ ↦ MvPolynomial.X 0 * (MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2)
+
 theorem nonAlgClosedWitnessMatrix_def : nonAlgClosedWitnessMatrix = Matrix.of fun _ _ ↦
     MvPolynomial.X 0 * (MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2) := rfl
+
 @[simp, grind =] theorem nonAlgClosedWitnessMatrix_apply (i j : Fin 1) :
     nonAlgClosedWitnessMatrix i j =
       MvPolynomial.X 0 * (MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2) := rfl
+
 theorem isUniformHomogeneous_nonAlgClosedWitnessMatrix :
     nonAlgClosedWitnessMatrix.IsUniformHomogeneous 3 := fun _ _ ↦
   (MvPolynomial.isHomogeneous_X ℚ 0).mul

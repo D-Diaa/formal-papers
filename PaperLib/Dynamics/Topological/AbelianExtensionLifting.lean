@@ -67,6 +67,7 @@ namespace PowAction
 variable {d M : ℕ} {X : Type*}
 
 @[simp] lemma val_of (x : X) : val (of (d := d) (M := M) x) = x := rfl
+
 @[simp] lemma of_val (x : PowAction d M X) : of x.val = x := rfl
 
 /-- The underlying equivalence `PowAction d M X ≃ X`. -/
@@ -118,14 +119,18 @@ def homeomorph [TopologicalSpace X] : PowAction d M X ≃ₜ X where
 
 @[simp] lemma val_one [Group X] : val (1 : PowAction d M X) = 1 := by
   change (of (1 : X)).val = 1; rfl
+
 @[simp] lemma val_mul [Group X] (x y : PowAction d M X) : val (x * y) = val x * val y := by
   change (of (x.val * y.val)).val = x.val * y.val; rfl
+
 @[simp] lemma val_inv [Group X] (x : PowAction d M X) : val x⁻¹ = (val x)⁻¹ := by
   change (of x.val⁻¹).val = x.val⁻¹; rfl
+
 @[simp] lemma val_pow [Group X] (x : PowAction d M X) (n : ℕ) : val (x ^ n) = val x ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, pow_succ, val_mul, ih]
+
 @[simp] lemma val_zpow [Group X] (x : PowAction d M X) (n : ℤ) : val (x ^ n) = val x ^ n := by
   induction n using Int.induction_on with
   | zero => simp

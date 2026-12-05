@@ -43,17 +43,24 @@ variable {E E' : Type*} [PseudoMetricSpace E] [PseudoMetricSpace E']
 /-- `S` is a radius-`r` sphere packing if `0 < r` and distinct points have distance `≥ 2 * r`. -/
 def IsSpherePacking (r : ℝ) (S : Set E) : Prop :=
   0 < r ∧ S.Pairwise fun x y ↦ 2 * r ≤ dist x y
+
 theorem isSpherePacking_def (r : ℝ) (S : Set E) :
     IsSpherePacking r S = (0 < r ∧ S.Pairwise fun x y ↦ 2 * r ≤ dist x y) := rfl
+
 @[simp, grind =]
 theorem isSpherePacking_iff {r : ℝ} {S : Set E} :
     IsSpherePacking r S ↔ 0 < r ∧ S.Pairwise fun x y ↦ 2 * r ≤ dist x y := Iff.rfl
+
 theorem IsSpherePacking.pos {r : ℝ} {S : Set E} (h : IsSpherePacking r S) : 0 < r := h.1
+
 theorem IsSpherePacking.dist_le {r : ℝ} {S : Set E} (h : IsSpherePacking r S)
     {x y : E} (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y) : 2 * r ≤ dist x y := h.2 hx hy hxy
+
 theorem IsSpherePacking.mono {r : ℝ} {S T : Set E} (h : IsSpherePacking r S) (hTS : T ⊆ S) :
     IsSpherePacking r T := ⟨h.1, h.2.mono hTS⟩
+
 theorem isSpherePacking_empty_iff {r : ℝ} : IsSpherePacking r (∅ : Set E) ↔ 0 < r := by simp
+
 theorem isSpherePacking_singleton_iff {r : ℝ} {x : E} :
     IsSpherePacking r ({x} : Set E) ↔ 0 < r := by simp
 
@@ -62,11 +69,13 @@ theorem IsSpherePacking.image_isometry {r : ℝ} {S : Set E} (h : IsSpherePackin
     {f : E → E'} (hf : Isometry f) : IsSpherePacking r (f '' S) :=
   ⟨h.1, fun _ ⟨_, hx, hx'⟩ _ ⟨_, hy, hy'⟩ hne ↦ hx' ▸ hy' ▸ by
     dsimp only; rw [hf.dist_eq]; exact h.2 hx hy fun hxy ↦ hne (hx' ▸ hy' ▸ congrArg f hxy)⟩
+
 /-- Linear isometric equivalences preserve sphere packings of radius `r`. -/
 theorem IsSpherePacking.image_linearIsometryEquiv {F F' : Type*}
     [SeminormedAddCommGroup F] [NormedSpace ℝ F] [SeminormedAddCommGroup F'] [NormedSpace ℝ F']
     {r : ℝ} {S : Set F} (h : IsSpherePacking r S) (e : F ≃ₗᵢ[ℝ] F') :
     IsSpherePacking r (e '' S) := h.image_isometry e.isometry
+
 /-- Positive dilation by `c > 0` scales a sphere packing of radius `r` to radius `c * r`. -/
 theorem IsSpherePacking.image_smul {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     {r c : ℝ} (hc : 0 < c) {S : Set F} (h : IsSpherePacking r S) :
@@ -74,39 +83,49 @@ theorem IsSpherePacking.image_smul {F : Type*} [SeminormedAddCommGroup F] [Norme
   refine ⟨mul_pos hc h.1, fun _ ⟨x, hx, hx'⟩ _ ⟨y, hy, hy'⟩ hne ↦ ?_⟩
   subst hx'; subst hy'; rw [dist_smul₀, Real.norm_of_nonneg hc.le]
   have hle := h.2 hx hy fun hxy ↦ hne (congrArg (c • ·) hxy); nlinarith
+
 /-- Positive witness on `ℝ`: `{0, 2}` is a sphere packing of radius `1`. -/
 theorem exists_isSpherePacking_real :
     ∃ (r : ℝ) (S : Set ℝ), S.Nontrivial ∧ IsSpherePacking r S :=
   ⟨1, {0, 2}, ⟨0, by simp, 2, by simp, by norm_num⟩, by norm_num, by
     rintro x (rfl | rfl) y (rfl | rfl) h <;> first | exact absurd rfl h | norm_num [Real.dist_eq]⟩
+
 /-- Negative witness on `ℝ`: `{0, 1}` is not a sphere packing of radius `1`. -/
 theorem exists_not_isSpherePacking_real :
     ∃ (r : ℝ) (S : Set ℝ), 0 < r ∧ S.Nontrivial ∧ ¬ IsSpherePacking r S :=
   ⟨1, {0, 1}, by norm_num, ⟨0, by simp, 1, by simp, by norm_num⟩, fun h ↦ by
     have hle := h.dist_le (x := (0 : ℝ)) (y := (1 : ℝ)) (by simp) (by simp) (by norm_num)
     norm_num [Real.dist_eq] at hle⟩
+
 /-- A radius-`r` kissing configuration around `x`: a packing at distance `2 * r` from `x`. -/
 def IsKissingConfiguration (r : ℝ) (x : E) (S : Set E) : Prop :=
   IsSpherePacking r S ∧ ∀ y ∈ S, dist x y = 2 * r
+
 theorem isKissingConfiguration_def (r : ℝ) (x : E) (S : Set E) :
     IsKissingConfiguration r x S = (IsSpherePacking r S ∧ ∀ y ∈ S, dist x y = 2 * r) := rfl
+
 @[simp, grind =]
 theorem isKissingConfiguration_iff {r : ℝ} {x : E} {S : Set E} :
     IsKissingConfiguration r x S ↔ IsSpherePacking r S ∧ ∀ y ∈ S, dist x y = 2 * r := Iff.rfl
+
 theorem IsKissingConfiguration.isSpherePacking {r : ℝ} {x : E} {S : Set E}
     (h : IsKissingConfiguration r x S) : IsSpherePacking r S := h.1
+
 theorem IsKissingConfiguration.dist_eq {r : ℝ} {x : E} {S : Set E}
     (h : IsKissingConfiguration r x S) {y : E} (hy : y ∈ S) : dist x y = 2 * r := h.2 y hy
+
 /-- Inserting the central sphere `x` into a kissing configuration `S` yields a sphere packing. -/
 theorem IsKissingConfiguration.insert_isSpherePacking {r : ℝ} {x : E} {S : Set E}
     (h : IsKissingConfiguration r x S) : IsSpherePacking r (insert x S) :=
   ⟨h.1.1, h.1.2.insert fun y hy _ ↦ ⟨(h.2 y hy).ge, by rw [dist_comm, h.2 y hy]⟩⟩
+
 /-- Positive witness on `ℝ`: `{-2, 2}` is a kissing configuration of radius `1` around `0`. -/
 theorem exists_isKissingConfiguration_real :
     ∃ (r : ℝ) (x : ℝ) (S : Set ℝ), S.Nontrivial ∧ IsKissingConfiguration r x S :=
   ⟨1, 0, {-2, 2}, ⟨-2, by simp, 2, by simp, by norm_num⟩, ⟨by norm_num, by
     rintro a (rfl | rfl) b (rfl | rfl) h <;> first | exact absurd rfl h | norm_num [Real.dist_eq]⟩,
     by rintro y (rfl | rfl) <;> norm_num [Real.dist_eq]⟩
+
 /-- Negative witness on `ℝ`: `{0, 2}` is a sphere packing but not a kissing configuration at `0`. -/
 theorem exists_not_isKissingConfiguration_real :
     ∃ (r : ℝ) (x : ℝ) (S : Set ℝ),
@@ -128,14 +147,17 @@ def sphereContactGraph (r : ℝ) (S : Set E) : SimpleGraph E where
   Adj x y := x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ dist x y = 2 * r
   symm.symm _ _ h := ⟨h.2.1, h.1, h.2.2.1.symm, by rw [dist_comm, h.2.2.2]⟩
   loopless.irrefl _ h := h.2.2.1 rfl
+
 theorem sphereContactGraph_def (r : ℝ) (S : Set E) :
     sphereContactGraph r S =
       SimpleGraph.mk (fun x y ↦ x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ dist x y = 2 * r)
         ⟨fun _ _ h ↦ ⟨h.2.1, h.1, h.2.2.1.symm, by rw [dist_comm, h.2.2.2]⟩⟩
         ⟨fun _ h ↦ h.2.2.1 rfl⟩ := rfl
+
 @[simp, grind =]
 theorem sphereContactGraph_adj {r : ℝ} {S : Set E} {x y : E} :
     (sphereContactGraph r S).Adj x y ↔ x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ dist x y = 2 * r := Iff.rfl
+
 /-- At radius `1 / 2`, `sphereContactGraph (1 / 2) S` is a subgraph of `unitDistGraph M`. -/
 theorem sphereContactGraph_half_le_unitDistGraph {M : Type*} [MetricSpace M] (S : Set M) :
     sphereContactGraph (1 / 2) S ≤ SimpleGraph.unitDistGraph M := fun _ _ h ↦ by
@@ -144,18 +166,24 @@ theorem sphereContactGraph_half_le_unitDistGraph {M : Type*} [MetricSpace M] (S 
 /-- The radius-`r` contact neighbors of `x` within `S`. -/
 def contactNeighbors (r : ℝ) (S : Set E) (x : E) : Set E :=
   { y ∈ S | y ≠ x ∧ dist x y = 2 * r }
+
 theorem contactNeighbors_def (r : ℝ) (S : Set E) (x : E) :
     contactNeighbors r S x = { y ∈ S | y ≠ x ∧ dist x y = 2 * r } := rfl
+
 @[simp, grind =]
 theorem mem_contactNeighbors_iff {r : ℝ} {S : Set E} {x y : E} :
     y ∈ contactNeighbors r S x ↔ y ∈ S ∧ y ≠ x ∧ dist x y = 2 * r := Iff.rfl
+
 @[simp, grind =]
 theorem contactNeighbors_empty (r : ℝ) (x : E) : contactNeighbors r (∅ : Set E) x = ∅ := by
   ext y; simp
+
 theorem contactNeighbors_subset (r : ℝ) (S : Set E) (x : E) :
     contactNeighbors r S x ⊆ S := fun _ hy ↦ hy.1
+
 theorem contactNeighbors_mono {r : ℝ} {S T : Set E} (hTS : T ⊆ S) (x : E) :
     contactNeighbors r T x ⊆ contactNeighbors r S x := fun _ hy ↦ ⟨hTS hy.1, hy.2⟩
+
 private theorem contactNeighbors_image_of_inj {f : E → E'} (hinj : Function.Injective f)
     (hdist : ∀ a b, dist (f a) (f b) = dist a b) (r : ℝ) (S : Set E) (x : E) :
     contactNeighbors r (f '' S) (f x) = f '' contactNeighbors r S x :=
@@ -163,11 +191,13 @@ private theorem contactNeighbors_image_of_inj {f : E → E'} (hinj : Function.In
     ⟨fun ⟨⟨y, hy, hy'⟩, hne, hd⟩ ↦ hy' ▸ ⟨y, ⟨hy, fun h ↦ hne (hy' ▸ congrArg f h),
         by rwa [← hdist, hy']⟩, rfl⟩,
       fun ⟨y, ⟨hy, hne, hd⟩, hy'⟩ ↦ hy' ▸ ⟨⟨y, hy, rfl⟩, hinj.ne hne, by rw [hdist, hd]⟩⟩
+
 /-- Metric isometries commute with contact neighborhoods. -/
 theorem contactNeighbors_image_isometry {M : Type*} [MetricSpace M] {f : M → E'}
     (hf : Isometry f) (r : ℝ) (S : Set M) (x : M) :
     contactNeighbors r (f '' S) (f x) = f '' contactNeighbors r S x :=
   contactNeighbors_image_of_inj hf.injective hf.dist_eq r S x
+
 /-- Linear isometric equivalences commute with contact neighborhoods. -/
 theorem contactNeighbors_image_linearIsometryEquiv {F F' : Type*}
     [SeminormedAddCommGroup F] [NormedSpace ℝ F] [SeminormedAddCommGroup F'] [NormedSpace ℝ F']
@@ -177,20 +207,25 @@ theorem contactNeighbors_image_linearIsometryEquiv {F F' : Type*}
 
 /-- The contact degree of `x` in `S` at radius `r`: `(contactNeighbors r S x).ncard`. -/
 noncomputable def contactDegree (r : ℝ) (S : Set E) (x : E) : ℕ := (contactNeighbors r S x).ncard
+
 theorem contactDegree_def (r : ℝ) (S : Set E) (x : E) :
     contactDegree r S x = (contactNeighbors r S x).ncard := rfl
+
 @[simp, grind =]
 theorem contactDegree_empty (r : ℝ) (x : E) : contactDegree r (∅ : Set E) x = 0 := by
   simp [contactDegree]
+
 theorem contactDegree_mono {r : ℝ} {S T : Set E} (hS : S.Finite) (hTS : T ⊆ S) (x : E) :
     contactDegree r T x ≤ contactDegree r S x :=
   Set.ncard_le_ncard (contactNeighbors_mono hTS x) (hS.subset (contactNeighbors_subset r S x))
+
 /-- Metric isometries preserve contact degrees. -/
 theorem contactDegree_image_isometry {M : Type*} [MetricSpace M] {f : M → E'}
     (hf : Isometry f) (r : ℝ) (S : Set M) (x : M) :
     contactDegree r (f '' S) (f x) = contactDegree r S x := by
   simp [contactDegree, contactNeighbors_image_isometry hf,
     Set.ncard_image_of_injective _ hf.injective]
+
 /-- Linear isometric equivalences preserve contact degrees. -/
 theorem contactDegree_image_linearIsometryEquiv {F F' : Type*}
     [SeminormedAddCommGroup F] [NormedSpace ℝ F] [SeminormedAddCommGroup F'] [NormedSpace ℝ F']
@@ -202,22 +237,29 @@ theorem contactDegree_image_linearIsometryEquiv {F F' : Type*}
 /-- The set of unordered contact pairs of radius `r` in `S`. -/
 def contactPairs (r : ℝ) (S : Set E) : Set (Sym2 E) :=
   { e | ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ dist x y = 2 * r ∧ e = s(x, y) }
+
 theorem contactPairs_def (r : ℝ) (S : Set E) :
     contactPairs r S = { e | ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ dist x y = 2 * r ∧ e = s(x, y) } := rfl
+
 @[simp, grind =]
 theorem mem_contactPairs_iff {r : ℝ} {S : Set E} {e : Sym2 E} :
     e ∈ contactPairs r S ↔ ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ dist x y = 2 * r ∧ e = s(x, y) := Iff.rfl
+
 @[simp, grind =]
 theorem contactPairs_empty (r : ℝ) : contactPairs r (∅ : Set E) = ∅ := by ext e; simp
+
 @[simp, grind =]
 theorem contactPairs_singleton (r : ℝ) (x : E) : contactPairs r ({x} : Set E) = ∅ := by ext e; simp
+
 theorem contactPairs_mono {r : ℝ} {S T : Set E} (hTS : T ⊆ S) :
     contactPairs r T ⊆ contactPairs r S :=
   fun _ ⟨x, hx, y, hy, hne, hd, he⟩ ↦ ⟨x, hTS hx, y, hTS hy, hne, hd, he⟩
+
 /-- A finite set of centers determines finitely many contact pairs. -/
 theorem finite_contactPairs {r : ℝ} {S : Set E} (hS : S.Finite) : (contactPairs r S).Finite :=
   ((hS.prod hS).image fun p : E × E ↦ s(p.1, p.2)).subset
     fun _ ⟨x, hx, y, hy, _, _, he⟩ ↦ ⟨(x, y), ⟨hx, hy⟩, he.symm⟩
+
 private theorem contactPairs_image_of_injOn {f : E → E'} {r r' : ℝ} {S : Set E}
     (hinj : Set.InjOn f S) (hdist : ∀ a b, dist (f a) (f b) = 2 * r' ↔ dist a b = 2 * r) :
     contactPairs r' (f '' S) = Sym2.map f '' contactPairs r S := Set.ext fun _ ↦
@@ -227,11 +269,13 @@ private theorem contactPairs_image_of_injOn {f : E → E'} {r r' : ℝ} {S : Set
     fun ⟨_, ⟨x, hx, y, hy, hne, hd, he⟩, hm⟩ ↦
       ⟨f x, ⟨x, hx, rfl⟩, f y, ⟨y, hy, rfl⟩, fun h ↦ hne (hinj hx hy h), (hdist x y).mpr hd,
         hm ▸ he ▸ rfl⟩⟩
+
 /-- Metric isometries push forward contact pairs via `Sym2.map`. -/
 theorem contactPairs_image_isometry {M : Type*} [MetricSpace M] {f : M → E'}
     (hf : Isometry f) (r : ℝ) (S : Set M) :
     contactPairs r (f '' S) = Sym2.map f '' contactPairs r S :=
   contactPairs_image_of_injOn hf.injective.injOn fun a b ↦ by rw [hf.dist_eq]
+
 private theorem edgeSet_sphereContactGraph (r : ℝ) (S : Set E) :
     (sphereContactGraph r S).edgeSet = contactPairs r S := by
   ext e; induction e using Sym2.ind with
@@ -244,18 +288,24 @@ private theorem edgeSet_sphereContactGraph (r : ℝ) (S : Set E) :
 
 /-- The contact number of `S` at radius `r`: `(contactPairs r S).ncard`. -/
 noncomputable def contactNumber (r : ℝ) (S : Set E) : ℕ := (contactPairs r S).ncard
+
 theorem contactNumber_def :
     (contactNumber : ℝ → Set E → ℕ) = fun r S ↦ (contactPairs r S).ncard := rfl
+
 theorem contactNumber_apply (r : ℝ) (S : Set E) : contactNumber r S = (contactPairs r S).ncard :=
   rfl
+
 @[simp, grind =]
 theorem contactNumber_empty (r : ℝ) : contactNumber r (∅ : Set E) = 0 := by simp [contactNumber]
+
 @[simp, grind =]
 theorem contactNumber_singleton (r : ℝ) (x : E) : contactNumber r ({x} : Set E) = 0 := by
   simp [contactNumber]
+
 theorem contactNumber_mono {r : ℝ} {S T : Set E} (hS : S.Finite) (hTS : T ⊆ S) :
     contactNumber r T ≤ contactNumber r S :=
   Set.ncard_le_ncard (contactPairs_mono hTS) (finite_contactPairs hS)
+
 private theorem contactNumber_eq_card_induce_edgeFinset (r : ℝ) (S : Finset E)
     [DecidableRel ((sphereContactGraph r (S : Set E)).induce (S : Set E)).Adj] :
     contactNumber r (S : Set E) =
@@ -271,6 +321,7 @@ private theorem contactNumber_eq_card_induce_edgeFinset (r : ℝ) (S : Finset E)
      fun ⟨e, he⟩ ↦ by
       induction e using Sym2.ind with
       | _ x y => exact ⟨⟨s(⟨x, he.1⟩, ⟨y, he.2.1⟩), he⟩, rfl⟩⟩)).symm
+
 /-- Any finite center set `S` has at most `S.ncard.choose 2` contact pairs. -/
 theorem contactNumber_le_choose_two {r : ℝ} {S : Set E} (hS : S.Finite) :
     contactNumber r S ≤ S.ncard.choose 2 := by
@@ -280,6 +331,7 @@ theorem contactNumber_le_choose_two {r : ℝ} {S : Set E} (hS : S.Finite) :
     contactNumber_eq_card_induce_edgeFinset r F]
   simpa [Fintype.card_coe] using
     ((sphereContactGraph r (F : Set E)).induce (F : Set E)).card_edgeFinset_le_card_choose_two
+
 /-- Handshaking identity: `2 * contactNumber r S = ∑ x ∈ S, contactDegree r S x`. -/
 theorem two_mul_contactNumber_eq_sum_contactDegree (r : ℝ) (S : Finset E) :
     2 * contactNumber r (S : Set E) = ∑ x ∈ S, contactDegree r (S : Set E) x := by
@@ -291,6 +343,7 @@ theorem two_mul_contactNumber_eq_sum_contactDegree (r : ℝ) (S : Finset E) :
   rw [contactDegree, ← H.card_neighborSet_eq_degree, Set.fintypeCard_eq_ncard]
   exact Set.ncard_congr (fun y _ ↦ (y : E)) (fun ⟨_, hy⟩ hxy ↦ ⟨hy, hxy.2.2.1.symm, hxy.2.2.2⟩)
     (fun _ _ _ _ h ↦ Subtype.ext h) (fun y ⟨hy, hne, hd⟩ ↦ ⟨⟨y, hy⟩, ⟨x.2, hy, hne.symm, hd⟩, rfl⟩)
+
 /-- Degree bound: if `contactDegree r S x ≤ k` on finite `S`, then `2 * c ≤ k * |S|`. -/
 theorem contactNumber_le_of_forall_contactDegree_le {r : ℝ} {S : Set E} {k : ℕ}
     (hS : S.Finite) (hdeg : ∀ x ∈ S, contactDegree r S x ≤ k) :
@@ -299,12 +352,14 @@ theorem contactNumber_le_of_forall_contactDegree_le {r : ℝ} {S : Set E} {k : �
   rw [show S.ncard = F.card by rw [← hF, Set.ncard_coe_finset], ← hF,
     two_mul_contactNumber_eq_sum_contactDegree r F]
   exact (Finset.sum_le_sum fun x hx ↦ hF.symm ▸ hdeg x (hF ▸ hx)).trans (by simp [Nat.mul_comm])
+
 /-- Metric isometries preserve contact numbers. -/
 theorem contactNumber_image_isometry {M : Type*} [MetricSpace M] {f : M → E'}
     (hf : Isometry f) (r : ℝ) (S : Set M) :
     contactNumber r (f '' S) = contactNumber r S := by
   simp [contactNumber, contactPairs_image_isometry hf,
     Set.ncard_image_of_injective _ (Sym2.map.injective hf.injective)]
+
 /-- Linear isometric equivalences preserve contact numbers. -/
 theorem contactNumber_image_linearIsometryEquiv {F F' : Type*}
     [SeminormedAddCommGroup F] [NormedSpace ℝ F] [SeminormedAddCommGroup F'] [NormedSpace ℝ F']
@@ -312,6 +367,7 @@ theorem contactNumber_image_linearIsometryEquiv {F F' : Type*}
     contactNumber r (e '' S) = contactNumber r S := by
   simp [contactNumber, contactPairs_image_of_injOn e.injective.injOn (fun a b ↦ by rw [e.dist_map]),
     Set.ncard_image_of_injective _ (Sym2.map.injective e.injective)]
+
 /-- Positive dilation by `c > 0` preserves contact numbers when the radius scales by `c`. -/
 theorem contactNumber_image_smul {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     {c : ℝ} (hc : 0 < c) (r : ℝ) (S : Set F) :
@@ -331,9 +387,11 @@ section TangentialContact
 /-- Tangential contact points of radius-`r` closed balls centered at distinct points of `S`. -/
 def contactPointSet {E : Type*} [PseudoMetricSpace E] (r : ℝ) (S : Set E) : Set E :=
   { z | ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ z ∈ Metric.closedBall x r ∩ Metric.closedBall y r }
+
 theorem contactPointSet_def {E : Type*} [PseudoMetricSpace E] (r : ℝ) (S : Set E) :
     contactPointSet r S =
       { z | ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ z ∈ Metric.closedBall x r ∩ Metric.closedBall y r } := rfl
+
 @[simp, grind =]
 theorem mem_contactPointSet_iff {E : Type*} [PseudoMetricSpace E] {r : ℝ} {S : Set E} {z : E} :
     z ∈ contactPointSet r S ↔
@@ -365,6 +423,7 @@ theorem inter_closedBall_eq_singleton_of_dist_eq_two_mul {r : ℝ} {x y : E}
   rw [midpoint_eq_smul_add, invOf_eq_inv,
     ← show (2 : ℝ) • z = x + y by rw [two_smul]; exact sub_eq_zero.mp (by rw [← hsum0]; abel),
     inv_smul_smul₀ (by norm_num)]
+
 /-- Distinct closed balls in a sphere packing meet in at most one point. -/
 theorem IsSpherePacking.inter_closedBall_subsingleton {r : ℝ} {S : Set E}
     (hS : IsSpherePacking r S) {x y : E} (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y) :
@@ -373,6 +432,7 @@ theorem IsSpherePacking.inter_closedBall_subsingleton {r : ℝ} {S : Set E}
     (dist_eq_two_mul_of_mem_inter_closedBall hS hx hy hxy hz₁)
   exact (by simpa [heq] using hz₁ : z₁ = midpoint ℝ x y).trans
     (by simpa [heq] using hz₂ : z₂ = midpoint ℝ x y).symm
+
 /-- Canonical bijection `contactPairs r S ≃ contactPointSet r S` sending `s(x, y)` to midpoint. -/
 noncomputable def IsSpherePacking.contactPairsEquivContactPointSet {r : ℝ} {S : Set E}
     (hS : IsSpherePacking r S) : contactPairs r S ≃ contactPointSet r S :=
@@ -408,10 +468,12 @@ noncomputable def IsSpherePacking.contactPairsEquivContactPointSet {r : ℝ} {S 
       have hz_eq : z = midpoint ℝ x y := by
         rwa [inter_closedBall_eq_singleton_of_dist_eq_two_mul hd] at hz
       exact ⟨⟨s(x, y), x, hx, y, hy, hne, hd, rfl⟩, Subtype.ext hz_eq.symm⟩⟩
+
 @[simp, grind =]
 theorem IsSpherePacking.contactPairsEquivContactPointSet_apply {r : ℝ} {S : Set E}
     (hS : IsSpherePacking r S) {x y : E} (h : s(x, y) ∈ contactPairs r S) :
     ((hS.contactPairsEquivContactPointSet ⟨s(x, y), h⟩ : E)) = midpoint ℝ x y := rfl
+
 /-- The number of tangential contact points of a sphere packing equals its contact number. -/
 theorem IsSpherePacking.ncard_contactPointSet_eq_contactNumber {r : ℝ} {S : Set E}
     (hS : IsSpherePacking r S) : (contactPointSet r S).ncard = contactNumber r S := by
@@ -427,45 +489,55 @@ variable {E E' : Type*} [PseudoMetricSpace E] [PseudoMetricSpace E']
 noncomputable def subsetMaxContactNumber (G : Set E) (r : ℝ) (n : ℕ) : ℕ :=
   sSup { m : ℕ | ∃ S : Set E, S ⊆ G ∧ S.Finite ∧ S.ncard = n ∧
     IsSpherePacking r S ∧ contactNumber r S = m }
+
 theorem subsetMaxContactNumber_def (G : Set E) (r : ℝ) (n : ℕ) :
     subsetMaxContactNumber G r n =
       sSup { m : ℕ | ∃ S : Set E, S ⊆ G ∧ S.Finite ∧ S.ncard = n ∧
         IsSpherePacking r S ∧ contactNumber r S = m } := rfl
+
 private theorem bddAbove_subsetContactNumbers (G : Set E) (r : ℝ) (n : ℕ) :
     BddAbove { m : ℕ | ∃ S : Set E, S ⊆ G ∧ S.Finite ∧ S.ncard = n ∧
       IsSpherePacking r S ∧ contactNumber r S = m } :=
   ⟨n.choose 2, fun _ ⟨_, _, hfin, hcard, _, hm⟩ ↦ hm ▸ hcard ▸ contactNumber_le_choose_two hfin⟩
+
 /-- Every `n`-point packing of radius `r` in `G` has contact number `≤ subsetMaxContactNumber`. -/
 theorem contactNumber_le_subsetMaxContactNumber {G S : Set E} {r : ℝ} {n : ℕ}
     (hSG : S ⊆ G) (hfin : S.Finite) (hcard : S.ncard = n) (hpack : IsSpherePacking r S) :
     contactNumber r S ≤ subsetMaxContactNumber G r n :=
   le_csSup (bddAbove_subsetContactNumbers G r n) ⟨S, hSG, hfin, hcard, hpack, rfl⟩
+
 /-- Unconditional upper-bound principle for `subsetMaxContactNumber G r n`. -/
 theorem subsetMaxContactNumber_le_of_forall {G : Set E} {r : ℝ} {n k : ℕ}
     (h : ∀ S : Set E, S ⊆ G → S.Finite → S.ncard = n → IsSpherePacking r S →
       contactNumber r S ≤ k) : subsetMaxContactNumber G r n ≤ k :=
   csSup_le' fun _ ⟨S, hSG, hfin, hcard, hpack, hm⟩ ↦ hm ▸ h S hSG hfin hcard hpack
+
 /-- Universal binomial upper bound `subsetMaxContactNumber G r n ≤ n.choose 2`. -/
 theorem subsetMaxContactNumber_le_choose_two (G : Set E) (r : ℝ) (n : ℕ) :
     subsetMaxContactNumber G r n ≤ n.choose 2 :=
   subsetMaxContactNumber_le_of_forall fun _ _ hfin hcard _ ↦
     hcard ▸ contactNumber_le_choose_two hfin
+
 @[simp, grind =]
 theorem subsetMaxContactNumber_zero (G : Set E) (r : ℝ) : subsetMaxContactNumber G r 0 = 0 :=
   Nat.eq_zero_of_le_zero (subsetMaxContactNumber_le_choose_two G r 0)
+
 @[simp, grind =]
 theorem subsetMaxContactNumber_one (G : Set E) (r : ℝ) : subsetMaxContactNumber G r 1 = 0 :=
   Nat.eq_zero_of_le_zero (by simpa using subsetMaxContactNumber_le_choose_two G r 1)
+
 theorem subsetMaxContactNumber_mono {G₁ G₂ : Set E} (h : G₁ ⊆ G₂) (r : ℝ) (n : ℕ) :
     subsetMaxContactNumber G₁ r n ≤ subsetMaxContactNumber G₂ r n :=
   subsetMaxContactNumber_le_of_forall fun _ hSG hfin hcard hpack ↦
     contactNumber_le_subsetMaxContactNumber (hSG.trans h) hfin hcard hpack
+
 private theorem injOn_of_isometry_of_isSpherePacking {f : E → E'} (hf : Isometry f)
     {r : ℝ} {S : Set E} (hpack : IsSpherePacking r S) : Set.InjOn f S := fun x hx y hy hxy ↦ by
   by_contra hne
   have hpos : 0 < dist (f x) (f y) := by
     rw [hf.dist_eq]; linarith [hpack.pos, hpack.dist_le hx hy hne]
   rw [hxy, dist_self] at hpos; exact lt_irrefl 0 hpos
+
 private theorem contactNumber_image_isometry_of_isSpherePacking {f : E → E'} (hf : Isometry f)
     {r : ℝ} {S : Set E} (hfin : S.Finite) (hpack : IsSpherePacking r S) :
     contactNumber r (f '' S) = contactNumber r S := by
@@ -477,6 +549,7 @@ private theorem contactNumber_image_isometry_of_isSpherePacking {f : E → E'} (
     · rw [hinj hx₁ hy₂ h1, hinj hy₁ hx₂ h2, Sym2.eq_swap]
   rw [contactNumber, contactPairs_image_of_injOn hinj (fun a b ↦ by rw [hf.dist_eq]),
     (Set.ncard_image_iff (finite_contactPairs hfin)).mpr hmap_inj, contactNumber]
+
 /-- Metric isometries preserve `subsetMaxContactNumber`. -/
 theorem subsetMaxContactNumber_image_isometry {f : E → E'} (hf : Isometry f)
     (G : Set E) (r : ℝ) (n : ℕ) :
@@ -500,12 +573,14 @@ theorem subsetMaxContactNumber_image_isometry {f : E → E'} (hf : Isometry f)
     exact contactNumber_le_subsetMaxContactNumber (Set.image_mono hSG) (hSfin.image f)
       (by rw [(Set.ncard_image_iff hSfin).mpr (injOn_of_isometry_of_isSpherePacking hf hSpack),
         hScard]) (hSpack.image_isometry hf)
+
 /-- Linear isometric equivalences preserve `subsetMaxContactNumber`. -/
 theorem subsetMaxContactNumber_image_linearIsometryEquiv {F F' : Type*}
     [SeminormedAddCommGroup F] [NormedSpace ℝ F] [SeminormedAddCommGroup F'] [NormedSpace ℝ F']
     (e : F ≃ₗᵢ[ℝ] F') (G : Set F) (r : ℝ) (n : ℕ) :
     subsetMaxContactNumber (e '' G) r n = subsetMaxContactNumber G r n :=
   subsetMaxContactNumber_image_isometry e.isometry G r n
+
 /-- Positive dilation by `c > 0` preserves `subsetMaxContactNumber` when radius scales by `c`. -/
 theorem subsetMaxContactNumber_image_smul {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     {c : ℝ} (hc : 0 < c) (G : Set F) (r : ℝ) (n : ℕ) :
@@ -531,9 +606,11 @@ section EuclideanContactNumbers
 /-- The maximal contact number `c(n, d)` of `n` unit-radius spheres in `ℝ^d`. -/
 noncomputable def euclideanMaxContactNumber (n d : ℕ) : ℕ :=
   subsetMaxContactNumber (Set.univ : Set (EuclideanSpace ℝ (Fin d))) 1 n
+
 theorem euclideanMaxContactNumber_def (n d : ℕ) :
     euclideanMaxContactNumber n d =
       subsetMaxContactNumber (Set.univ : Set (EuclideanSpace ℝ (Fin d))) 1 n := rfl
+
 /-- Radius invariance: for any `r > 0`, `subsetMaxContactNumber Set.univ r n = c(n, d)`. -/
 theorem subsetMaxContactNumber_univ_eq_euclideanMaxContactNumber {r : ℝ} (hr : 0 < r) (n d : ℕ) :
     subsetMaxContactNumber (Set.univ : Set (EuclideanSpace ℝ (Fin d))) r n =
@@ -543,18 +620,22 @@ theorem subsetMaxContactNumber_univ_eq_euclideanMaxContactNumber {r : ℝ} (hr :
     exact ⟨r⁻¹ • x, by rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]⟩
   simpa [huniv, euclideanMaxContactNumber] using
     subsetMaxContactNumber_image_smul hr (Set.univ : Set (EuclideanSpace ℝ (Fin d))) 1 n
+
 /-- For any `r > 0` and `G ⊆ ℝ^d`, `subsetMaxContactNumber G r n ≤ c(n, d)`. -/
 theorem subsetMaxContactNumber_le_euclideanMaxContactNumber {d : ℕ} {r : ℝ} (hr : 0 < r)
     (G : Set (EuclideanSpace ℝ (Fin d))) (n : ℕ) :
     subsetMaxContactNumber G r n ≤ euclideanMaxContactNumber n d := by
   rw [← subsetMaxContactNumber_univ_eq_euclideanMaxContactNumber hr n d]
   exact subsetMaxContactNumber_mono (Set.subset_univ G) r n
+
 @[simp, grind =]
 theorem euclideanMaxContactNumber_zero (d : ℕ) : euclideanMaxContactNumber 0 d = 0 :=
   subsetMaxContactNumber_zero _ 1
+
 @[simp, grind =]
 theorem euclideanMaxContactNumber_one (d : ℕ) : euclideanMaxContactNumber 1 d = 0 :=
   subsetMaxContactNumber_one _ 1
+
 /-- Universal binomial upper bound `euclideanMaxContactNumber n d ≤ n.choose 2`. -/
 theorem euclideanMaxContactNumber_le_choose_two (n d : ℕ) :
     euclideanMaxContactNumber n d ≤ n.choose 2 := subsetMaxContactNumber_le_choose_two _ 1 n
@@ -577,6 +658,7 @@ theorem euclideanMaxContactNumber_le_euclideanMaxUnitDistances (n d : ℕ) :
       exact sphereContactGraph_half_le_unitDistGraph (F : Set _) he).trans
       (SimpleGraph.unitDistCount_le_maxUnitDistances_of_card_eq
         (by rw [← Set.ncard_coe_finset, hF, hScard]))
+
 private theorem exists_fin_contactGraph {E : Type*} [PseudoMetricSpace E] {r : ℝ} {n : ℕ}
     {S : Set E} (hSfin : S.Finite) (hScard : S.ncard = n) :
     ∃ (p : Fin n → E) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
@@ -592,6 +674,7 @@ private theorem exists_fin_contactGraph {E : Type*} [PseudoMetricSpace E] {r : �
     fun i j hij ↦ by simpa [G, H] using hij.2.2.2⟩
   rw [← hF, contactNumber_eq_card_induce_edgeFinset r F, ← G.card_edgeSet, ← H.card_edgeSet]
   have he : G ≃g H := ⟨σ, Iff.rfl⟩; exact Fintype.card_congr he.mapEdgeSet
+
 private theorem le_euclideanMaxContactNumber_of_fin {n d : ℕ} {r : ℝ} (hr : 0 < r)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) (adj : Fin n → Fin n → Prop) [DecidableRel adj]
     (hpack : ∀ i j, i ≠ j → 2 * r ≤ dist (p i) (p j))
@@ -616,6 +699,7 @@ private theorem le_euclideanMaxContactNumber_of_fin {n d : ℕ} {r : ℝ} (hr : 
   rw [← subsetMaxContactNumber_univ_eq_euclideanMaxContactNumber hr n d]
   exact (Nat.div_le_of_le_mul hsum).trans (contactNumber_le_subsetMaxContactNumber
     (Set.subset_univ S) hSfin (by rw [Set.ncard_range_of_injective hp_inj, Nat.card_fin]) hSpack)
+
 /-- For `n ≤ d + 1`, `n` unit-radius spheres in `ℝ^d` achieve `n.choose 2` contacts (simplex). -/
 theorem euclideanMaxContactNumber_eq_choose_two {n d : ℕ} (hn : n ≤ d + 1) :
     euclideanMaxContactNumber n d = n.choose 2 := by
@@ -663,12 +747,15 @@ theorem euclideanMaxContactNumber_eq_choose_two {n d : ℕ} (hn : n ≤ d + 1) :
   exact hsum ▸ le_euclideanMaxContactNumber_of_fin (by norm_num : (0 : ℝ) < 1) f (· ≠ ·)
     (fun i j hij ↦ by rw [hf_dist i j hij]; norm_num)
     (fun i j hij ↦ ⟨hij, by rw [hf_dist i j hij]; norm_num⟩)
+
 /-- For `d ≥ 1`, `euclideanMaxContactNumber 2 d = 1`. -/
 theorem euclideanMaxContactNumber_two {d : ℕ} (hd : 1 ≤ d) : euclideanMaxContactNumber 2 d = 1 :=
   (euclideanMaxContactNumber_eq_choose_two (by omega)).trans (by decide)
+
 /-- For `d ≥ 2`, `euclideanMaxContactNumber 3 d = 3`. -/
 theorem euclideanMaxContactNumber_three {d : ℕ} (hd : 2 ≤ d) : euclideanMaxContactNumber 3 d = 3 :=
   (euclideanMaxContactNumber_eq_choose_two (by omega)).trans (by decide)
+
 /-- For `d ≥ 3`, `euclideanMaxContactNumber 4 d = 6`. -/
 theorem euclideanMaxContactNumber_four {d : ℕ} (hd : 3 ≤ d) : euclideanMaxContactNumber 4 d = 6 :=
   (euclideanMaxContactNumber_eq_choose_two (by omega)).trans (by decide)
@@ -727,13 +814,16 @@ theorem euclideanMaxContactNumber_add_two_le (d : ℕ) :
 
 private noncomputable def vec3 (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![x, y, z]
+
 private theorem dist_vec3_sq (x₁ y₁ z₁ x₂ y₂ z₂ : ℝ) :
     dist (vec3 x₁ y₁ z₁) (vec3 x₂ y₂ z₂) ^ 2 = (x₁ - x₂) ^ 2 + (y₁ - y₂) ^ 2 + (z₁ - z₂) ^ 2 := by
   rw [dist_eq_norm, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
   simp [vec3, Real.norm_eq_abs, sq_abs]
+
 private theorem dist_eq_of_sq {E : Type*} [PseudoMetricSpace E] {x y : E} {c : ℝ}
     (hc : 0 ≤ c) (h : dist x y ^ 2 = c ^ 2) : dist x y = c := by
   nlinarith [dist_nonneg (x := x) (y := y)]
+
 private theorem le_dist_of_sq {E : Type*} [PseudoMetricSpace E] {x y : E} {c : ℝ}
     (h : c ^ 2 ≤ dist x y ^ 2) : c ≤ dist x y := by nlinarith [dist_nonneg (x := x) (y := y)]
 
@@ -755,6 +845,7 @@ theorem euclideanMaxContactNumber_five_three : euclideanMaxContactNumber 5 3 = 9
       (fun i j h ↦ ⟨h.1, dist_eq_of_sq (by linarith) (by
         rw [h2r_sq]; fin_cases i <;> fin_cases j <;>
           first | exact absurd h (by decide) | norm_num [p, dist_vec3_sq])⟩)
+
 private theorem orthogonal_four_impossible (w : Fin 4 → EuclideanSpace ℝ (Fin 3))
     (hne : ∀ i, w i ≠ 0) (horth : ∀ i j, i ≠ j → @inner ℝ _ _ (w i) (w j) = 0) : False := by
   have hlin : LinearIndependent ℝ w := Fintype.linearIndependent_iff.mpr fun a ha i ↦ by
@@ -765,6 +856,7 @@ private theorem orthogonal_four_impossible (w : Fin 4 → EuclideanSpace ℝ (Fi
     exact (mul_eq_zero.mp h0).resolve_right fun h ↦ hne i (inner_self_eq_zero.mp h)
   have hle := hlin.fintype_card_le_finrank
   rw [Fintype.card_fin, finrank_euclideanSpace_fin] at hle; omega
+
 private theorem fin6_graph_thirteen_edges_structure (G : SimpleGraph (Fin 6))
     [DecidableRel G.Adj] (hcard : 13 ≤ G.edgeFinset.card) :
     (∃ v : Fin 6, ∀ i j : Fin 6, i ≠ j → i ≠ v → j ≠ v → G.Adj i j) ∨
@@ -837,6 +929,7 @@ private theorem fin6_graph_thirteen_edges_structure (G : SimpleGraph (Fin 6))
         exact hadj x y (by rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp_all)
           (.inr (by rcases hy with rfl | rfl <;> simp_all [Sym2.mem_iff, eq_comm]))
           (.inl (by rcases hx with rfl | rfl <;> simp_all [Sym2.mem_iff]))
+
 /-- Exact 3D contact number for `n = 6`: `euclideanMaxContactNumber 6 3 = 12` (octahedron). -/
 theorem euclideanMaxContactNumber_six_three : euclideanMaxContactNumber 6 3 = 12 := by
   refine le_antisymm (subsetMaxContactNumber_le_of_forall fun S _ hSfin hScard _ ↦ ?_) ?_

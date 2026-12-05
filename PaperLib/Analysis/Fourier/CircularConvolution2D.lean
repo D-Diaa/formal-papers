@@ -44,20 +44,26 @@ section PhaseHelpers
 
 private noncomputable def dftPhase (n : ℕ) (a : ℤ) : ℂ :=
   Complex.exp (-(2 * Real.pi * Complex.I * (a : ℂ) / (n : ℂ)))
+
 private lemma dftPhase_zero (n : ℕ) : dftPhase n 0 = 1 := by simp [dftPhase]
+
 private lemma dftPhase_add (n : ℕ) (a b : ℤ) :
     dftPhase n (a + b) = dftPhase n a * dftPhase n b := by
   rw [dftPhase, dftPhase, dftPhase, ← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma dftPhase_neg (n : ℕ) (a : ℤ) : dftPhase n (-a) = star (dftPhase n a) := by
   rw [dftPhase, dftPhase, Complex.star_def, ← Complex.exp_conj]; congr 1
   simp only [map_neg, map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I,
     map_intCast, map_natCast, Int.cast_neg]; ring
+
 private lemma dftPhase_sub (n : ℕ) (a b : ℤ) :
     dftPhase n (a - b) = dftPhase n a * star (dftPhase n b) := by
   rw [sub_eq_add_neg, dftPhase_add, dftPhase_neg]
+
 private lemma dftPhase_mul_nat (n : ℕ) (a : ℤ) (m : ℕ) :
     dftPhase n (a * m) = (dftPhase n a) ^ m := by
   rw [dftPhase, dftPhase, ← Complex.exp_nat_mul]; congr 1; push_cast; ring
+
 private lemma dftPhase_star_mul_self (n : ℕ) (a : ℤ) : star (dftPhase n a) * dftPhase n a = 1 := by
   rw [← dftPhase_neg, ← dftPhase_add, neg_add_cancel, dftPhase_zero]
 
@@ -137,6 +143,7 @@ private lemma sum_dftPhase_fin (n : ℕ) [NeZero n] (k l : Fin n) :
 
 private lemma star_mul_self_eq_norm_sq (z : ℂ) : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, mul_comm, Complex.mul_conj', Complex.ofReal_pow]
+
 private lemma sqrt_mul_nat (nr nc : ℕ) :
     (Real.sqrt nr : ℂ)⁻¹ * (Real.sqrt nc : ℂ)⁻¹ = (Real.sqrt ((nr * nc : ℕ) : ℝ) : ℂ)⁻¹ := by
   rw [Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg nr), Complex.ofReal_mul, mul_inv, mul_comm]
@@ -163,9 +170,11 @@ $(F_n)_{k, j} = n^{-1/2} \exp(-2\pi i k j / n)$. -/
 noncomputable def unitaryDFT1D (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   of fun k j ↦ (Real.sqrt n : ℂ)⁻¹ *
     Complex.exp (-(2 * ↑Real.pi * Complex.I * (k.val : ℂ) * (j.val : ℂ) / (n : ℂ)))
+
 theorem unitaryDFT1D_def (n : ℕ) :
     unitaryDFT1D n = of fun k j ↦ (Real.sqrt n : ℂ)⁻¹ *
       Complex.exp (-(2 * ↑Real.pi * Complex.I * (k.val : ℂ) * (j.val : ℂ) / (n : ℂ))) := by rfl
+
 @[simp, grind =] theorem unitaryDFT1D_apply (n : ℕ) (k j : Fin n) :
     unitaryDFT1D n k j = (Real.sqrt n : ℂ)⁻¹ *
       Complex.exp (-(2 * ↑Real.pi * Complex.I * (k.val : ℂ) * (j.val : ℂ) / (n : ℂ))) := by rfl
@@ -241,7 +250,9 @@ variable (nr nc : ℕ)
 /-- Rectangular 2D unitary DFT matrix $F_{n_r, n_c} = F_{n_r} \otimes F_{n_c}$. -/
 noncomputable def unitaryDFT2D : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) ℂ :=
   unitaryDFT1D nr ⊗ₖ unitaryDFT1D nc
+
 theorem unitaryDFT2D_def : unitaryDFT2D nr nc = unitaryDFT1D nr ⊗ₖ unitaryDFT1D nc := by rfl
+
 @[simp, grind =] theorem unitaryDFT2D_apply (k j : Fin nr × Fin nc) :
     unitaryDFT2D nr nc k j = unitaryDFT1D nr k.1 j.1 * unitaryDFT1D nc k.2 j.2 := by rfl
 
@@ -254,20 +265,24 @@ private lemma unitaryDFT2D_eq_phase (k j : Fin nr × Fin nc) :
 /-- Symmetry of the 2D unitary DFT matrix: $F_{n_r, n_c}^\top = F_{n_r, n_c}$. -/
 @[simp] theorem unitaryDFT2D_transpose : (unitaryDFT2D nr nc)ᵀ = unitaryDFT2D nr nc := by
   rw [unitaryDFT2D_def, ← kroneckerMap_transpose, unitaryDFT1D_transpose, unitaryDFT1D_transpose]
+
 /-- Right unitarity of the 2D unitary DFT: $F_{n_r, n_c} F_{n_r, n_c}^{\mathrm{H}} = I$. -/
 @[simp] theorem unitaryDFT2D_mul_conjTranspose [NeZero nr] [NeZero nc] :
     unitaryDFT2D nr nc * (unitaryDFT2D nr nc)ᴴ = 1 := by
   rw [unitaryDFT2D_def, conjTranspose_kronecker, ← mul_kronecker_mul,
     unitaryDFT1D_mul_conjTranspose, unitaryDFT1D_mul_conjTranspose, one_kronecker_one]
+
 /-- Left unitarity of the 2D unitary DFT: $F_{n_r, n_c}^{\mathrm{H}} F_{n_r, n_c} = I$. -/
 @[simp] theorem conjTranspose_mul_unitaryDFT2D [NeZero nr] [NeZero nc] :
     (unitaryDFT2D nr nc)ᴴ * unitaryDFT2D nr nc = 1 := by
   rw [unitaryDFT2D_def, conjTranspose_kronecker, ← mul_kronecker_mul,
     conjTranspose_mul_unitaryDFT1D, conjTranspose_mul_unitaryDFT1D, one_kronecker_one]
+
 theorem unitaryDFT2D_conjTranspose_mulVec_self [NeZero nr] [NeZero nc]
     (x : Fin nr × Fin nc → ℂ) :
     (unitaryDFT2D nr nc)ᴴ *ᵥ (unitaryDFT2D nr nc *ᵥ x) = x := by
   rw [mulVec_mulVec, conjTranspose_mul_unitaryDFT2D, one_mulVec]
+
 theorem unitaryDFT2D_mulVec_conjTranspose_self [NeZero nr] [NeZero nc]
     (x : Fin nr × Fin nc → ℂ) :
     unitaryDFT2D nr nc *ᵥ ((unitaryDFT2D nr nc)ᴴ *ᵥ x) = x := by
@@ -311,8 +326,10 @@ theorem star_unitaryDFT2D_mulVec_real [NeZero nr] [NeZero nc] (x : Fin nr × Fin
 /-- Row-major flattened 2D unitary DFT matrix on `Fin (nr * nc)`. -/
 noncomputable def unitaryDFT2DFlat : Matrix (Fin (nr * nc)) (Fin (nr * nc)) ℂ :=
   reindex finProdFinEquiv finProdFinEquiv (unitaryDFT2D nr nc)
+
 theorem unitaryDFT2DFlat_def :
     unitaryDFT2DFlat nr nc = reindex finProdFinEquiv finProdFinEquiv (unitaryDFT2D nr nc) := by rfl
+
 @[simp, grind =] theorem unitaryDFT2DFlat_apply (i j : Fin (nr * nc)) :
     unitaryDFT2DFlat nr nc i j =
       unitaryDFT2D nr nc (finProdFinEquiv.symm i) (finProdFinEquiv.symm j) := by rfl
@@ -320,11 +337,13 @@ theorem unitaryDFT2DFlat_def :
 @[simp] theorem unitaryDFT2DFlat_transpose :
     (unitaryDFT2DFlat nr nc)ᵀ = unitaryDFT2DFlat nr nc := by
   rw [unitaryDFT2DFlat_def, transpose_reindex, unitaryDFT2D_transpose]
+
 /-- Right unitarity of `Matrix.unitaryDFT2DFlat`. -/
 @[simp] theorem unitaryDFT2DFlat_mul_conjTranspose [NeZero nr] [NeZero nc] :
     unitaryDFT2DFlat nr nc * (unitaryDFT2DFlat nr nc)ᴴ = 1 := by
   rw [unitaryDFT2DFlat_def, conjTranspose_reindex, reindex_apply, reindex_apply,
     submatrix_mul_equiv, unitaryDFT2D_mul_conjTranspose, submatrix_one_equiv]
+
 /-- Left unitarity of `Matrix.unitaryDFT2DFlat`. -/
 @[simp] theorem conjTranspose_mul_unitaryDFT2DFlat [NeZero nr] [NeZero nc] :
     (unitaryDFT2DFlat nr nc)ᴴ * unitaryDFT2DFlat nr nc = 1 := by
@@ -372,12 +391,16 @@ variable {R : Type*} {nr nc : ℕ}
 /-- 2D circular shift: `(circShift2D s x) (p₁, p₂) = x (p₁ - s₁, p₂ - s₂)`. -/
 def circShift2D (s : Fin nr × Fin nc) (x : Fin nr × Fin nc → R) : Fin nr × Fin nc → R :=
   fun p ↦ x (p.1 - s.1, p.2 - s.2)
+
 theorem circShift2D_def (s : Fin nr × Fin nc) (x : Fin nr × Fin nc → R) :
     circShift2D s x = fun p ↦ x (p.1 - s.1, p.2 - s.2) := by rfl
+
 @[simp, grind =] theorem circShift2D_apply (s : Fin nr × Fin nc) (x : Fin nr × Fin nc → R)
     (p : Fin nr × Fin nc) : circShift2D s x p = x (p.1 - s.1, p.2 - s.2) := by rfl
+
 @[simp] theorem circShift2D_zero [NeZero nr] [NeZero nc] (x : Fin nr × Fin nc → R) :
     circShift2D (0, 0) x = x := by ext ⟨p1, p2⟩; simp
+
 theorem circShift2D_add [NeZero nr] [NeZero nc] (s t : Fin nr × Fin nc) (x : Fin nr × Fin nc → R) :
     circShift2D (s.1 + t.1, s.2 + t.2) x = circShift2D s (circShift2D t x) := by
   ext ⟨p1, p2⟩; simp [sub_sub]
@@ -403,10 +426,13 @@ theorem unitaryDFT2D_mulVec_circShift2D [NeZero nr] [NeZero nc]
 
 /-- 2D periodic reflection: `(reflect2D x) (p₁, p₂) = x (-p₁, -p₂)`. -/
 def reflect2D (x : Fin nr × Fin nc → R) : Fin nr × Fin nc → R := fun p ↦ x (-p.1, -p.2)
+
 theorem reflect2D_def (x : Fin nr × Fin nc → R) :
     reflect2D x = fun p ↦ x (-p.1, -p.2) := by rfl
+
 @[simp, grind =] theorem reflect2D_apply (x : Fin nr × Fin nc → R) (p : Fin nr × Fin nc) :
     reflect2D x p = x (-p.1, -p.2) := by rfl
+
 @[simp] theorem reflect2D_reflect2D (x : Fin nr × Fin nc → R) : reflect2D (reflect2D x) = x := by
   ext ⟨p1, p2⟩; simp
 
@@ -438,13 +464,17 @@ theorem unitaryDFT2D_mulVec_star_reflect2D [NeZero nr] [NeZero nc]
 /-- 2D circular convolution: `(circConv2D x y) p = ∑ q, x q * y (p.1 - q.1, p.2 - q.2)`. -/
 def circConv2D [AddCommMonoid R] [Mul R] (x y : Fin nr × Fin nc → R) : Fin nr × Fin nc → R :=
   fun p ↦ ∑ q : Fin nr × Fin nc, x q * y (p.1 - q.1, p.2 - q.2)
+
 theorem circConv2D_def [AddCommMonoid R] [Mul R] (x y : Fin nr × Fin nc → R) :
     circConv2D x y = fun p ↦ ∑ q : Fin nr × Fin nc, x q * y (p.1 - q.1, p.2 - q.2) := by rfl
+
 @[simp, grind =] theorem circConv2D_apply [AddCommMonoid R] [Mul R] (x y : Fin nr × Fin nc → R)
     (p : Fin nr × Fin nc) :
     circConv2D x y p = ∑ q : Fin nr × Fin nc, x q * y (p.1 - q.1, p.2 - q.2) := by rfl
+
 @[simp] theorem circConv2D_zero_left [NonUnitalNonAssocSemiring R] (y : Fin nr × Fin nc → R) :
     circConv2D (0 : Fin nr × Fin nc → R) y = 0 := by ext p; simp
+
 @[simp] theorem circConv2D_zero_right [NonUnitalNonAssocSemiring R] (x : Fin nr × Fin nc → R) :
     circConv2D x (0 : Fin nr × Fin nc → R) = 0 := by ext p; simp
 
@@ -523,8 +553,10 @@ variable {nr nc : ℕ}
 /-- Real 2D circular auto-correlation: `(circCorr2D x) l = ∑ p, x p * x (p.1 + l.1, p.2 + l.2)`. -/
 def circCorr2D (x : Fin nr × Fin nc → ℝ) : Fin nr × Fin nc → ℝ :=
   fun l ↦ ∑ p : Fin nr × Fin nc, x p * x (p.1 + l.1, p.2 + l.2)
+
 theorem circCorr2D_def (x : Fin nr × Fin nc → ℝ) :
     circCorr2D x = fun l ↦ ∑ p : Fin nr × Fin nc, x p * x (p.1 + l.1, p.2 + l.2) := by rfl
+
 @[simp, grind =] theorem circCorr2D_apply (x : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     circCorr2D x l = ∑ p : Fin nr × Fin nc, x p * x (p.1 + l.1, p.2 + l.2) := by rfl
 
@@ -532,11 +564,14 @@ theorem circCorr2D_def (x : Fin nr × Fin nc → ℝ) :
 `(circCorr2DComplex x) l = ∑ p, star (x p) * x (p.1 + l.1, p.2 + l.2)`. -/
 def circCorr2DComplex (x : Fin nr × Fin nc → ℂ) : Fin nr × Fin nc → ℂ :=
   fun l ↦ ∑ p : Fin nr × Fin nc, star (x p) * x (p.1 + l.1, p.2 + l.2)
+
 theorem circCorr2DComplex_def (x : Fin nr × Fin nc → ℂ) :
     circCorr2DComplex x =
       fun l ↦ ∑ p : Fin nr × Fin nc, star (x p) * x (p.1 + l.1, p.2 + l.2) := by rfl
+
 @[simp, grind =] theorem circCorr2DComplex_apply (x : Fin nr × Fin nc → ℂ) (l : Fin nr × Fin nc) :
     circCorr2DComplex x l = ∑ p : Fin nr × Fin nc, star (x p) * x (p.1 + l.1, p.2 + l.2) := by rfl
+
 theorem circCorr2DComplex_ofReal (x : Fin nr × Fin nc → ℝ) (l : Fin nr × Fin nc) :
     circCorr2DComplex (fun p ↦ (x p : ℂ)) l = (circCorr2D x l : ℂ) := by
   simp [circCorr2DComplex_apply, circCorr2D_apply]
@@ -544,6 +579,7 @@ theorem circCorr2DComplex_ofReal (x : Fin nr × Fin nc → ℝ) (l : Fin nr × F
 /-- Zero-lag value of `Matrix.circCorr2D`: $(x \star x)_{(0, 0)} = \sum_p x(p)^2$. -/
 theorem circCorr2D_zero [NeZero nr] [NeZero nc] (x : Fin nr × Fin nc → ℝ) :
     circCorr2D x (0, 0) = ∑ p : Fin nr × Fin nc, x p ^ 2 := by simp [circCorr2D_apply, sq]
+
 theorem circCorr2DComplex_zero [NeZero nr] [NeZero nc] (x : Fin nr × Fin nc → ℂ) :
     circCorr2DComplex x (0, 0) = ((∑ p : Fin nr × Fin nc, ‖x p‖ ^ 2 : ℝ) : ℂ) := by
   simp only [circCorr2DComplex_apply, add_zero, Complex.ofReal_sum]
@@ -554,6 +590,7 @@ theorem circCorr2D_smul (c : ℝ) (x : Fin nr × Fin nc → ℝ) :
     circCorr2D (c • x) = (c ^ 2) • circCorr2D x := by
   ext l; simp only [circCorr2D_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by ring
+
 /-- Quadratic modulus scaling of `Matrix.circCorr2DComplex`. -/
 theorem circCorr2DComplex_smul (c : ℂ) (x : Fin nr × Fin nc → ℂ) :
     circCorr2DComplex (c • x) = ((‖c‖ ^ 2 : ℝ) : ℂ) • circCorr2DComplex x := by
@@ -673,9 +710,11 @@ if it is invariant under simultaneous periodic 2D shifts of row and column indic
 def IsBCCB2D (M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) : Prop :=
   ∀ p₁ p₂ s : Fin nr × Fin nc,
     M (p₁.1 + s.1, p₁.2 + s.2) (p₂.1 + s.1, p₂.2 + s.2) = M p₁ p₂
+
 theorem isBCCB2D_def (M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) :
     IsBCCB2D M = ∀ p₁ p₂ s : Fin nr × Fin nc,
       M (p₁.1 + s.1, p₁.2 + s.2) (p₂.1 + s.1, p₂.2 + s.2) = M p₁ p₂ := by rfl
+
 @[simp, grind =] theorem isBCCB2D_iff (M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) :
     IsBCCB2D M ↔ ∀ p₁ p₂ s : Fin nr × Fin nc,
       M (p₁.1 + s.1, p₁.2 + s.2) (p₂.1 + s.1, p₂.2 + s.2) = M p₁ p₂ := by rfl
@@ -683,12 +722,16 @@ theorem isBCCB2D_def (M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) :
 /-- Construct the 2D BCCB matrix generated by its first column $k$: `(p, q) ↦ k (p - q)`. -/
 def bccb2D (k : Fin nr × Fin nc → R) : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R :=
   of fun p q ↦ k (p.1 - q.1, p.2 - q.2)
+
 theorem bccb2D_def (k : Fin nr × Fin nc → R) :
     bccb2D k = of fun p q ↦ k (p.1 - q.1, p.2 - q.2) := by rfl
+
 @[simp, grind =] theorem bccb2D_apply (k : Fin nr × Fin nc → R) (p q : Fin nr × Fin nc) :
     bccb2D k p q = k (p.1 - q.1, p.2 - q.2) := by rfl
+
 /-- `Matrix.bccb2D` coincides with `Matrix.circulant` on `Fin nr × Fin nc`. -/
 theorem bccb2D_eq_circulant (k : Fin nr × Fin nc → R) : bccb2D k = circulant k := by ext p q; rfl
+
 theorem bccb2D_col_zero [NeZero nr] [NeZero nc] (k : Fin nr × Fin nc → R)
     (p : Fin nr × Fin nc) : bccb2D k p (0, 0) = k p := by simp [bccb2D_apply]
 
@@ -726,6 +769,7 @@ theorem isBCCB2D_iff_exists_bccb2D [NeZero nr] [NeZero nc]
 
 theorem isBCCB2D_zero [Zero R] :
     IsBCCB2D (0 : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) := fun _ _ _ ↦ rfl
+
 theorem isBCCB2D_one [Zero R] [One R] :
     IsBCCB2D (1 : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R) := fun p₁ p₂ s ↦ by
   have : NeZero nr := ⟨p₁.1.pos.ne'⟩; have : NeZero nc := ⟨p₁.2.pos.ne'⟩
@@ -733,19 +777,25 @@ theorem isBCCB2D_one [Zero R] [One R] :
     ⟨fun h ↦ by rcases Prod.mk.inj h with ⟨h1, h2⟩
                 exact Prod.ext (add_right_cancel h1) (add_right_cancel h2), fun h ↦ h ▸ rfl⟩
   rw [Matrix.one_apply, Matrix.one_apply, if_congr hiff rfl rfl]
+
 theorem IsBCCB2D.add [Add R] {M₁ M₂ : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R}
     (h₁ : IsBCCB2D M₁) (h₂ : IsBCCB2D M₂) : IsBCCB2D (M₁ + M₂) :=
   fun p₁ p₂ s ↦ by rw [Matrix.add_apply, Matrix.add_apply, h₁ p₁ p₂ s, h₂ p₁ p₂ s]
+
 theorem IsBCCB2D.smul {S : Type*} [SMul S R] (c : S)
     {M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R} (h : IsBCCB2D M) : IsBCCB2D (c • M) :=
   fun p₁ p₂ s ↦ by rw [Matrix.smul_apply, Matrix.smul_apply, h p₁ p₂ s]
+
 theorem IsBCCB2D.map {S : Type*} (f : R → S) {M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R}
     (h : IsBCCB2D M) : IsBCCB2D (M.map f) :=
   fun p₁ p₂ s ↦ by rw [Matrix.map_apply, Matrix.map_apply, h p₁ p₂ s]
+
 theorem IsBCCB2D.transpose {M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R} (h : IsBCCB2D M) :
     IsBCCB2D Mᵀ := fun p₁ p₂ s ↦ h p₂ p₁ s
+
 theorem IsBCCB2D.conjTranspose [Star R] {M : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R}
     (h : IsBCCB2D M) : IsBCCB2D Mᴴ := fun p₁ p₂ s ↦ congrArg star (h p₂ p₁ s)
+
 theorem IsBCCB2D.mul [NonUnitalNonAssocSemiring R]
     {M₁ M₂ : Matrix (Fin nr × Fin nc) (Fin nr × Fin nc) R}
     (h₁ : IsBCCB2D M₁) (h₂ : IsBCCB2D M₂) : IsBCCB2D (M₁ * M₂) := fun p₁ p₂ s ↦ by

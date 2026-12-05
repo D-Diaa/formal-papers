@@ -125,10 +125,13 @@ theorem rpiSaddleMatrix_def (R : Matrix n n ℝ) (P : Matrix n m ℝ) :
 
 @[simp, grind =] theorem rpiSaddleMatrix_inl_inl (R : Matrix n n ℝ) (P : Matrix n m ℝ) (i j : n) :
     rpiSaddleMatrix R P (Sum.inl i) (Sum.inl j) = R i j := rfl
+
 @[simp, grind =] theorem rpiSaddleMatrix_inl_inr (R : Matrix n n ℝ) (P : Matrix n m ℝ) (i : n)
     (k : m) : rpiSaddleMatrix R P (Sum.inl i) (Sum.inr k) = P i k := rfl
+
 @[simp, grind =] theorem rpiSaddleMatrix_inr_inl (R : Matrix n n ℝ) (P : Matrix n m ℝ) (k : m)
     (j : n) : rpiSaddleMatrix R P (Sum.inr k) (Sum.inl j) = P j k := rfl
+
 @[simp, grind =] theorem rpiSaddleMatrix_inr_inr (R : Matrix n n ℝ) (P : Matrix n m ℝ) (k l : m) :
     rpiSaddleMatrix R P (Sum.inr k) (Sum.inr l) = 0 := rfl
 

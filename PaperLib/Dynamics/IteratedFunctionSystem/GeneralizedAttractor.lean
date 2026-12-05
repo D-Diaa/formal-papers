@@ -116,17 +116,22 @@ def evalCode (f : ι → (Fin m → X) → X) :
     ∀ {k : ℕ}, CodePrefix ι m k → ((Fin k → Fin m) → X) → X
   | 0, _, x => x Fin.elim0
   | _ + 1, α, x => f α.rootSymbol (fun i ↦ evalCode f (α.child i) (fun ε ↦ x (Fin.cons i ε)))
+
 lemma evalCode_zero_def (f : ι → (Fin m → X) → X) (α : CodePrefix ι m 0) :
     evalCode f α = fun x : (Fin 0 → Fin m) → X ↦ x Fin.elim0 := rfl
+
 @[simp, grind =] lemma evalCode_zero (f : ι → (Fin m → X) → X) (α : CodePrefix ι m 0)
     (x : (Fin 0 → Fin m) → X) : evalCode f α x = x Fin.elim0 := rfl
+
 lemma evalCode_succ_def (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m (k + 1)) :
     evalCode f α = fun x : (Fin (k + 1) → Fin m) → X ↦
       f α.rootSymbol (fun i ↦ evalCode f (α.child i) (fun ε ↦ x (Fin.cons i ε))) := rfl
+
 @[simp, grind =] lemma evalCode_succ (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m (k + 1))
     (x : (Fin (k + 1) → Fin m) → X) :
     evalCode f α x =
       f α.rootSymbol (fun i ↦ evalCode f (α.child i) (fun ε ↦ x (Fin.cons i ε))) := rfl
+
 private lemma evalCode_reindex (f : ι → (Fin m → X) → X) {k₁ k₂ : ℕ} (hk : k₁ = k₂)
     (α : CodePrefix ι m k₁) (x : (Fin k₂ → Fin m) → X) :
     evalCode f (α.reindex hk) x = evalCode f α (fun ε ↦ x (ε ∘ Fin.cast hk.symm)) := by
@@ -135,11 +140,14 @@ private lemma evalCode_reindex (f : ι → (Fin m → X) → X) {k₁ k₂ : ℕ
 /-- Composed tree map $\tilde{f}_\alpha : X_k \to X$ on `Dynamics.IteratedProduct m X k`. -/
 def evalCodeIterated (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k)
     (x : IteratedProduct m X k) : X := evalCode f α (IteratedProduct.equivFun m X k x)
+
 lemma evalCodeIterated_def (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k)
     (x : IteratedProduct m X k) :
     evalCodeIterated f α x = evalCode f α (IteratedProduct.equivFun m X k x) := rfl
+
 @[simp, grind =] lemma evalCodeIterated_zero (f : ι → (Fin m → X) → X) (α : CodePrefix ι m 0)
     (x : IteratedProduct m X 0) : evalCodeIterated f α x = x := rfl
+
 @[simp, grind =] lemma evalCodeIterated_succ (f : ι → (Fin m → X) → X) {k : ℕ}
     (α : CodePrefix ι m (k + 1)) (x : IteratedProduct m X (k + 1)) :
     evalCodeIterated f α x =
@@ -212,12 +220,16 @@ family $g : \iota \to X \to X$ along a word $w : \mathrm{Fin}\,k \to \iota$. -/
 def evalUnaryWord (g : ι → X → X) : ∀ {k : ℕ}, (Fin k → ι) → X → X
   | 0, _, x => x
   | _ + 1, w, x => g (w 0) (evalUnaryWord g (Fin.tail w) x)
+
 lemma evalUnaryWord_zero_def (g : ι → X → X) (w : Fin 0 → ι) :
     evalUnaryWord g w = fun x : X ↦ x := rfl
+
 @[simp, grind =] lemma evalUnaryWord_zero (g : ι → X → X) (w : Fin 0 → ι) (x : X) :
     evalUnaryWord g w x = x := rfl
+
 lemma evalUnaryWord_succ_def (g : ι → X → X) {k : ℕ} (w : Fin (k + 1) → ι) :
     evalUnaryWord g w = fun x : X ↦ g (w 0) (evalUnaryWord g (Fin.tail w) x) := rfl
+
 @[simp, grind =] lemma evalUnaryWord_succ (g : ι → X → X) {k : ℕ} (w : Fin (k + 1) → ι) (x : X) :
     evalUnaryWord g w x = g (w 0) (evalUnaryWord g (Fin.tail w) x) := rfl
 
@@ -237,37 +249,49 @@ theorem evalCode_unary_eq (g : ι → X → X) :
 /-- Depth-$k$ cube $D_k = \{x : (\mathrm{Fin}\,k \to \mathrm{Fin}\,m) \to X \mid \forall \epsilon,
 x(\epsilon) \in D\}$. -/
 def cubeSet (m k : ℕ) (D : Set X) : Set ((Fin k → Fin m) → X) := {x | ∀ ε, x ε ∈ D}
+
 lemma cubeSet_def (m k : ℕ) (D : Set X) : cubeSet m k D = {x | ∀ ε, x ε ∈ D} := rfl
+
 @[simp, grind =] lemma mem_cubeSet_iff {k : ℕ} {D : Set X} {x : (Fin k → Fin m) → X} :
     x ∈ cubeSet m k D ↔ ∀ ε : Fin k → Fin m, x ε ∈ D := Iff.rfl
+
 private lemma cubeSet_eq_univ_pi (m k : ℕ) (D : Set X) :
     cubeSet m k D = Set.pi Set.univ (fun _ : Fin k → Fin m ↦ D) :=
   Set.ext fun _ ↦ ⟨fun hx ε _ ↦ hx ε, fun hx ε ↦ hx ε trivial⟩
+
 lemma cubeSet_mono {k : ℕ} {D₁ D₂ : Set X} (h : D₁ ⊆ D₂) : cubeSet m k D₁ ⊆ cubeSet m k D₂ :=
   fun _ hx ε ↦ h (hx ε)
+
 lemma cubeSet_nonempty {k : ℕ} {D : Set X} (hD : D.Nonempty) : (cubeSet m k D).Nonempty :=
   let ⟨d, hd⟩ := hD; ⟨fun _ ↦ d, fun _ ↦ hd⟩
 
 /-- Code cylinder image $D_\alpha = f_\alpha(D_k) \subseteq X$ under $\alpha \in {}_k\Omega$. -/
 def codeImage (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k) (D : Set X) : Set X :=
   evalCode f α '' cubeSet m k D
+
 lemma codeImage_def (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k) (D : Set X) :
     codeImage f α D = evalCode f α '' cubeSet m k D := rfl
+
 @[simp, grind =] lemma mem_codeImage_iff (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k)
     (D : Set X) (y : X) : y ∈ codeImage f α D ↔ ∃ x ∈ cubeSet m k D, evalCode f α x = y := Iff.rfl
+
 @[simp, grind =] lemma codeImage_zero (f : ι → (Fin m → X) → X) (α : CodePrefix ι m 0) (D : Set X) :
     codeImage f α D = D :=
   Set.ext fun y ↦ ⟨fun ⟨_, hx, hxy⟩ ↦ hxy ▸ hx Fin.elim0, fun hy ↦ ⟨fun _ ↦ y, fun _ ↦ hy, rfl⟩⟩
+
 lemma codeImage_mono (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k) {D₁ D₂ : Set X}
     (h : D₁ ⊆ D₂) : codeImage f α D₁ ⊆ codeImage f α D₂ := image_mono (cubeSet_mono h)
+
 lemma codeImage_nonempty (f : ι → (Fin m → X) → X) {k : ℕ} (α : CodePrefix ι m k) {D : Set X}
     (hD : D.Nonempty) : (codeImage f α D).Nonempty := (cubeSet_nonempty hD).image (evalCode f α)
 
 /-- Diagonal union set operator $\mathcal{U}_f(S) = \bigcup_{a \in \iota} f_a(S^m)$. -/
 def diagUnionMap (f : ι → (Fin m → X) → X) (S : Set X) : Set X :=
   ⋃ a : ι, f a '' Set.pi Set.univ (fun _ : Fin m ↦ S)
+
 lemma diagUnionMap_def (f : ι → (Fin m → X) → X) (S : Set X) :
     diagUnionMap f S = ⋃ a : ι, f a '' Set.pi Set.univ (fun _ : Fin m ↦ S) := rfl
+
 @[simp, grind =] lemma mem_diagUnionMap_iff (f : ι → (Fin m → X) → X) (S : Set X) (y : X) :
     y ∈ diagUnionMap f S ↔ ∃ (a : ι) (z : Fin m → X), (∀ i, z i ∈ S) ∧ f a z = y := by
   simp [diagUnionMap]
@@ -316,14 +340,18 @@ $d(f_i(x), f_i(y)) \le \varphi(d(x, y))$ for all $i \in \iota$ and $x, y : \math
 -/
 def IsUniformMultiPhiContraction (φ : ℝ → ℝ) (f : ι → (Fin m → X) → X) : Prop :=
   IsComparisonFunction φ ∧ ∀ (i : ι) (x y : Fin m → X), dist (f i x) (f i y) ≤ φ (dist x y)
+
 lemma isUniformMultiPhiContraction_def (φ : ℝ → ℝ) (f : ι → (Fin m → X) → X) :
     IsUniformMultiPhiContraction φ f =
       (IsComparisonFunction φ ∧ ∀ i x y, dist (f i x) (f i y) ≤ φ (dist x y)) := rfl
+
 @[simp, grind =] lemma isUniformMultiPhiContraction_iff :
     IsUniformMultiPhiContraction φ f ↔
       IsComparisonFunction φ ∧ ∀ i x y, dist (f i x) (f i y) ≤ φ (dist x y) := Iff.rfl
+
 lemma IsUniformMultiPhiContraction.isComparisonFunction (h : IsUniformMultiPhiContraction φ f) :
     IsComparisonFunction φ := h.1
+
 lemma IsUniformMultiPhiContraction.dist_le (h : IsUniformMultiPhiContraction φ f) (i : ι)
     (x y : Fin m → X) : dist (f i x) (f i y) ≤ φ (dist x y) := h.2 i x y
 
@@ -331,6 +359,7 @@ lemma IsUniformMultiPhiContraction.dist_le (h : IsUniformMultiPhiContraction φ 
 theorem IsUniformMultiPhiContraction.isMultiStepPhiContraction
     (h : IsUniformMultiPhiContraction φ f) (i : ι) : IsMultiStepPhiContraction φ (f i) :=
   isMultiStepPhiContraction_iff.mpr ⟨h.isComparisonFunction, h.2 i⟩
+
 lemma IsUniformMultiPhiContraction.isGenMatkowskiContraction
     (h : IsUniformMultiPhiContraction φ f) (i : ι) : IsGenMatkowskiContraction (f i) :=
   (h.isMultiStepPhiContraction i).isGenMatkowskiContraction
@@ -339,6 +368,7 @@ lemma IsUniformMultiPhiContraction.isGenMatkowskiContraction
 theorem IsUniformMultiPhiContraction.lipschitzWith_one
     (h : IsUniformMultiPhiContraction φ f) (i : ι) : LipschitzWith 1 (f i) :=
   (h.isMultiStepPhiContraction i).lipschitzWith_one
+
 lemma IsUniformMultiPhiContraction.uniformContinuous
     (h : IsUniformMultiPhiContraction φ f) (i : ι) : UniformContinuous (f i) :=
   (h.isMultiStepPhiContraction i).uniformContinuous
@@ -347,13 +377,16 @@ lemma IsUniformMultiPhiContraction.uniformContinuous
 theorem IsUniformMultiPhiContraction.continuous
     (h : IsUniformMultiPhiContraction φ f) (i : ι) : Continuous (f i) :=
   (h.isMultiStepPhiContraction i).continuous
+
 lemma IsUniformMultiPhiContraction.mono {ψ : ℝ → ℝ} (h : IsUniformMultiPhiContraction φ f)
     (hψ : IsComparisonFunction ψ) (hle : ∀ t ≥ 0, φ t ≤ ψ t) :
     IsUniformMultiPhiContraction ψ f :=
   ⟨hψ, fun i x y ↦ (h.dist_le i x y).trans (hle (dist x y) dist_nonneg)⟩
+
 lemma IsUniformMultiPhiContraction.congr {ψ : ℝ → ℝ} (h : IsUniformMultiPhiContraction φ f)
     (hφ : EqOn φ ψ (Ici 0)) : IsUniformMultiPhiContraction ψ f :=
   ⟨h.isComparisonFunction.congr hφ, fun i x y ↦ (h.dist_le i x y).trans_eq (hφ dist_nonneg)⟩
+
 lemma isUniformMultiPhiContraction_iff_forall [Nonempty ι] :
     IsUniformMultiPhiContraction φ f ↔ ∀ i : ι, IsMultiStepPhiContraction φ (f i) := by
   refine ⟨fun h i ↦ h.isMultiStepPhiContraction i, fun h ↦ ?_⟩
@@ -391,20 +424,27 @@ space $X$ is *hyperbolic with contraction factor $r \in \mathbb{R}_{\ge 0}$* if 
 $f_i$ is $r$-Lipschitz on $\mathrm{Fin}\,m \to X$. -/
 def IsHyperbolicGIFSWith [PseudoEMetricSpace X] (r : ℝ≥0) (f : ι → (Fin m → X) → X) : Prop :=
   r < 1 ∧ ∀ i : ι, LipschitzWith r (f i)
+
 lemma isHyperbolicGIFSWith_def [PseudoEMetricSpace X] (r : ℝ≥0) (f : ι → (Fin m → X) → X) :
     IsHyperbolicGIFSWith r f = (r < 1 ∧ ∀ i : ι, LipschitzWith r (f i)) := rfl
+
 @[simp, grind =] lemma isHyperbolicGIFSWith_iff [PseudoEMetricSpace X] {r : ℝ≥0}
     {f : ι → (Fin m → X) → X} :
     IsHyperbolicGIFSWith r f ↔ r < 1 ∧ ∀ i : ι, LipschitzWith r (f i) := Iff.rfl
+
 lemma IsHyperbolicGIFSWith.lt_one [PseudoEMetricSpace X] {r : ℝ≥0} {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFSWith r f) : r < 1 := h.1
+
 lemma IsHyperbolicGIFSWith.lipschitzWith [PseudoEMetricSpace X] {r : ℝ≥0} {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFSWith r f) (i : ι) : LipschitzWith r (f i) := h.2 i
+
 lemma IsHyperbolicGIFSWith.continuous [PseudoEMetricSpace X] {r : ℝ≥0} {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFSWith r f) (i : ι) : Continuous (f i) := (h.2 i).continuous
+
 lemma IsHyperbolicGIFSWith.dist_le_mul [PseudoMetricSpace X] {r : ℝ≥0} {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFSWith r f) (i : ι) (x y : Fin m → X) :
     dist (f i x) (f i y) ≤ r * dist x y := (h.2 i).dist_le_mul x y
+
 lemma isHyperbolicGIFSWith_of_dist_le [PseudoMetricSpace X] {r : ℝ} {f : ι → (Fin m → X) → X}
     (hr₀ : 0 ≤ r) (hr₁ : r < 1) (h : ∀ i x y, dist (f i x) (f i y) ≤ r * dist x y) :
     IsHyperbolicGIFSWith ⟨r, hr₀⟩ f :=
@@ -414,12 +454,16 @@ lemma isHyperbolicGIFSWith_of_dist_le [PseudoMetricSpace X] {r : ℝ} {f : ι �
 hyperbolic with some contraction factor $r < 1$. -/
 def IsHyperbolicGIFS [PseudoEMetricSpace X] (f : ι → (Fin m → X) → X) : Prop :=
   ∃ r : ℝ≥0, IsHyperbolicGIFSWith r f
+
 lemma isHyperbolicGIFS_def [PseudoEMetricSpace X] (f : ι → (Fin m → X) → X) :
     IsHyperbolicGIFS f = ∃ r : ℝ≥0, IsHyperbolicGIFSWith r f := rfl
+
 @[simp, grind =] lemma isHyperbolicGIFS_iff [PseudoEMetricSpace X] {f : ι → (Fin m → X) → X} :
     IsHyperbolicGIFS f ↔ ∃ r : ℝ≥0, IsHyperbolicGIFSWith r f := Iff.rfl
+
 lemma IsHyperbolicGIFSWith.isHyperbolicGIFS [PseudoEMetricSpace X] {r : ℝ≥0}
     {f : ι → (Fin m → X) → X} (h : IsHyperbolicGIFSWith r f) : IsHyperbolicGIFS f := ⟨r, h⟩
+
 lemma IsHyperbolicGIFS.continuous [PseudoEMetricSpace X] {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFS f) (i : ι) : Continuous (f i) := let ⟨_, hr⟩ := h; hr.continuous i
 
@@ -436,6 +480,7 @@ theorem IsHyperbolicGIFSWith.isGenMatkowskiContraction [PseudoMetricSpace X] {r 
     {f : ι → (Fin m → X) → X} (h : IsHyperbolicGIFSWith r f) (i : ι) :
     IsGenMatkowskiContraction (f i) :=
   h.isUniformMultiPhiContraction.isGenMatkowskiContraction i
+
 lemma IsHyperbolicGIFS.isGenMatkowskiContraction [PseudoMetricSpace X] {f : ι → (Fin m → X) → X}
     (h : IsHyperbolicGIFS f) (i : ι) : IsGenMatkowskiContraction (f i) :=
   let ⟨_, hr⟩ := h; hr.isGenMatkowskiContraction i
@@ -450,21 +495,28 @@ variable {ι X : Type*}
 
 /-- Lift a unary IFS $w : \iota \to X \to X$ to an order-$1$ GIFS via $f_i(u) := w_i(u_0)$. -/
 def liftUnaryIFS (w : ι → X → X) : ι → (Fin 1 → X) → X := fun i u ↦ w i (u 0)
+
 lemma liftUnaryIFS_def (w : ι → X → X) : liftUnaryIFS w = fun i u ↦ w i (u 0) := rfl
+
 @[simp, grind =] lemma liftUnaryIFS_apply (w : ι → X → X) (i : ι) (u : Fin 1 → X) :
     liftUnaryIFS w i u = w i (u 0) := rfl
 
 /-- Project an order-$1$ GIFS $f : \iota \to (\mathrm{Fin}\,1 \to X) \to X$ to a unary IFS via
 $w_i(x) := f_i(r \mapsto x)$. -/
 def projUnaryIFS (f : ι → (Fin 1 → X) → X) : ι → X → X := fun i x ↦ f i (fun _ ↦ x)
+
 lemma projUnaryIFS_def (f : ι → (Fin 1 → X) → X) :
     projUnaryIFS f = fun i x ↦ f i (fun _ ↦ x) := rfl
+
 @[simp, grind =] lemma projUnaryIFS_apply (f : ι → (Fin 1 → X) → X) (i : ι) (x : X) :
     projUnaryIFS f i x = f i (fun _ ↦ x) := rfl
+
 private lemma projUnaryIFS_eq_presicDiag (f : ι → (Fin 1 → X) → X) (i : ι) :
     projUnaryIFS f i = presicDiag (f i) := funext fun x ↦ (presicDiag_apply (f i) x).symm
+
 @[simp, grind =] lemma projUnaryIFS_liftUnaryIFS (w : ι → X → X) :
     projUnaryIFS (liftUnaryIFS w) = w := rfl
+
 @[simp, grind =] lemma liftUnaryIFS_projUnaryIFS (f : ι → (Fin 1 → X) → X) :
     liftUnaryIFS (projUnaryIFS f) = f := by
   ext i u; rw [liftUnaryIFS_apply, projUnaryIFS_apply]
@@ -477,6 +529,7 @@ private lemma projUnaryIFS_eq_presicDiag (f : ι → (Fin 1 → X) → X) (i : �
   invFun := projUnaryIFS
   left_inv := projUnaryIFS_liftUnaryIFS
   right_inv := liftUnaryIFS_projUnaryIFS
+
 lemma equivUnaryIFS_def (ι X : Type*) :
     equivUnaryIFS ι X =
       ⟨liftUnaryIFS, projUnaryIFS, projUnaryIFS_liftUnaryIFS, liftUnaryIFS_projUnaryIFS⟩ := rfl
@@ -494,6 +547,7 @@ theorem isHyperbolicIFSWith_projUnaryIFS_iff [PseudoEMetricSpace X] {r : ℝ≥0
     {f : ι → (Fin 1 → X) → X} :
     IsHyperbolicIFSWith r (projUnaryIFS f) ↔ IsHyperbolicGIFSWith r f := by
   rw [← isHyperbolicGIFSWith_liftUnaryIFS_iff, liftUnaryIFS_projUnaryIFS]
+
 lemma isHyperbolicGIFS_liftUnaryIFS_iff [PseudoEMetricSpace X] {w : ι → X → X} :
     IsHyperbolicGIFS (liftUnaryIFS w) ↔ IsHyperbolicIFS w :=
   exists_congr fun _ ↦ isHyperbolicGIFSWith_liftUnaryIFS_iff
@@ -541,9 +595,11 @@ open scoped NNReal
 \frac{|u_1|}{|u_1|+1}\bigr) + \frac{i}{2}$ on $\mathbb{R}$. -/
 noncomputable def nonlinearBinaryGIFS : Fin 2 → (Fin 2 → ℝ) → ℝ :=
   fun i u ↦ absDivMultiStepMap u + (i : ℝ) / 2
+
 lemma nonlinearBinaryGIFS_def :
     nonlinearBinaryGIFS = fun (i : Fin 2) (u : Fin 2 → ℝ) ↦ absDivMultiStepMap u + (i : ℝ) / 2 :=
   rfl
+
 @[simp, grind =] lemma nonlinearBinaryGIFS_apply (i : Fin 2) (u : Fin 2 → ℝ) :
     nonlinearBinaryGIFS i u = absDivMultiStepMap u + (i : ℝ) / 2 := rfl
 
@@ -560,6 +616,7 @@ theorem isUniformMultiPhiContraction_nonlinearBinaryGIFS :
       dist (absDivMultiStepMap x) (absDivMultiStepMap y) := by
     simp [nonlinearBinaryGIFS_apply, Real.dist_eq]
   rw [hdist]; exact isMultiStepPhiContraction_absDivMultiStepMap.dist_le x y
+
 lemma isGenMatkowskiContraction_nonlinearBinaryGIFS (i : Fin 2) :
     IsGenMatkowskiContraction (nonlinearBinaryGIFS i) :=
   isUniformMultiPhiContraction_nonlinearBinaryGIFS.isGenMatkowskiContraction i
@@ -581,9 +638,11 @@ theorem not_isHyperbolicGIFS_nonlinearBinaryGIFS : ¬ IsHyperbolicGIFS nonlinear
 $\mathbb{R}$. -/
 noncomputable def halfBinaryGIFS : Fin 2 → (Fin 2 → ℝ) → ℝ :=
   fun i u ↦ (1 / 4 : ℝ) * (u 0 + u 1) + (i : ℝ) / 2
+
 lemma halfBinaryGIFS_def :
     halfBinaryGIFS = fun (i : Fin 2) (u : Fin 2 → ℝ) ↦ (1 / 4 : ℝ) * (u 0 + u 1) + (i : ℝ) / 2 :=
   rfl
+
 @[simp, grind =] lemma halfBinaryGIFS_apply (i : Fin 2) (u : Fin 2 → ℝ) :
     halfBinaryGIFS i u = (1 / 4 : ℝ) * (u 0 + u 1) + (i : ℝ) / 2 := rfl
 
@@ -601,13 +660,16 @@ theorem isHyperbolicGIFSWith_halfBinaryGIFS : IsHyperbolicGIFSWith (1 / 2) halfB
     _ ≤ (1 / 4 : ℝ) * dist x y + (1 / 4 : ℝ) * dist x y := by
         gcongr; exacts [dist_le_pi_dist x y 0, dist_le_pi_dist x y 1]
     _ = (1 / 2 : ℝ) * dist x y := by ring
+
 lemma isHyperbolicGIFS_halfBinaryGIFS : IsHyperbolicGIFS halfBinaryGIFS :=
   isHyperbolicGIFSWith_halfBinaryGIFS.isHyperbolicGIFS
 
 /-- Non-contractive binary ($m = 2$) coordinate-projection system $p_i(u_0, u_1) = u_i$ on
 $\mathbb{R}$. -/
 def projBinaryGIFS : Fin 2 → (Fin 2 → ℝ) → ℝ := fun i u ↦ u i
+
 lemma projBinaryGIFS_def : projBinaryGIFS = fun (i : Fin 2) (u : Fin 2 → ℝ) ↦ u i := rfl
+
 @[simp, grind =] lemma projBinaryGIFS_apply (i : Fin 2) (u : Fin 2 → ℝ) :
     projBinaryGIFS i u = u i := rfl
 
@@ -618,9 +680,11 @@ theorem not_forall_isGenMatkowskiContraction_projBinaryGIFS :
   have h0 : projBinaryGIFS 0 = evalZeroMultiStepMap := by
     ext u; rw [projBinaryGIFS_apply, evalZeroMultiStepMap_apply]
   exact not_isGenMatkowskiContraction_evalZeroMultiStepMap (h0 ▸ hf 0)
+
 lemma not_isUniformMultiPhiContraction_projBinaryGIFS (φ : ℝ → ℝ) :
     ¬ IsUniformMultiPhiContraction φ projBinaryGIFS :=
   fun h ↦ not_forall_isGenMatkowskiContraction_projBinaryGIFS h.isGenMatkowskiContraction
+
 lemma not_isHyperbolicGIFSWith_projBinaryGIFS (r : ℝ≥0) :
     ¬ IsHyperbolicGIFSWith r projBinaryGIFS :=
   fun h ↦ not_forall_isGenMatkowskiContraction_projBinaryGIFS h.isGenMatkowskiContraction
@@ -658,6 +722,7 @@ theorem dist_evalCode_le {φ : ℝ → ℝ} (hmaps : MapsTo φ (Ici 0) (Ici 0))
     refine (dist_evalCode_le hmaps hmono hf (α.child i) _ _).trans
       (monotoneOn_iterate_Ici_zero hmaps hmono k dist_nonneg dist_nonneg ?_)
     exact (dist_pi_le_iff dist_nonneg).mpr fun ε ↦ dist_le_pi_dist x y (Fin.cons i ε)
+
 lemma IsUniformMultiPhiContraction.dist_evalCode_le {k : ℕ} {φ : ℝ → ℝ}
     {f : ι → (Fin m → X) → X} (h : IsUniformMultiPhiContraction φ f)
     (α : CodePrefix ι m k) (x y : (Fin k → Fin m) → X) :
@@ -677,6 +742,7 @@ theorem diam_codeImage_le {k : ℕ} {φ : ℝ → ℝ} (hmaps : MapsTo φ (Ici 0
   refine (dist_evalCode_le hmaps hmono hf α x y).trans
     (monotoneOn_iterate_Ici_zero hmaps hmono k dist_nonneg diam_nonneg ?_)
   exact (dist_pi_le_iff diam_nonneg).mpr fun ε ↦ dist_le_diam_of_mem hD (hx ε) (hy ε)
+
 lemma IsUniformMultiPhiContraction.diam_codeImage_le {k : ℕ} {φ : ℝ → ℝ}
     {f : ι → (Fin m → X) → X} (h : IsUniformMultiPhiContraction φ f) (α : CodePrefix ι m k)
     {D : Set X} (hD : Bornology.IsBounded D) :
@@ -783,6 +849,7 @@ theorem coe_presicDiag_multiStepHutchinsonOp {ι X : Type*} [TopologicalSpace X]
     (↑(presicDiag (NonemptyCompacts.multiStepHutchinsonOp f hf) K) : Set X) =
       diagUnionMap f (K : Set X) := by
   rw [presicDiag_apply, NonemptyCompacts.coe_multiStepHutchinsonOp, diagUnionMap_def]
+
 private lemma coe_iterate_presicDiag_multiStepHutchinsonOp {ι X : Type*} [TopologicalSpace X]
     [Finite ι] [Nonempty ι] {m : ℕ} (f : ι → (Fin m → X) → X) (hf : ∀ i : ι, Continuous (f i))
     (K : NonemptyCompacts X) (k : ℕ) :
@@ -793,10 +860,12 @@ private lemma coe_iterate_presicDiag_multiStepHutchinsonOp {ι X : Type*} [Topol
   | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
       coe_presicDiag_multiStepHutchinsonOp, ih]
+
 private lemma continuous_liftUnaryIFS {ι X : Type*} [TopologicalSpace X] {w : ι → X → X}
     (hw : ∀ i : ι, Continuous (w i)) (i : ι) : Continuous (liftUnaryIFS w i) := by
   have heq : liftUnaryIFS w i = fun u : Fin 1 → X ↦ w i (u 0) := funext (liftUnaryIFS_apply w i)
   rw [heq]; exact (hw i).comp (continuous_apply 0)
+
 private lemma presicDiag_multiStepHutchinsonOp_liftUnaryIFS {ι X : Type*} [TopologicalSpace X]
     [Finite ι] [Nonempty ι] (w : ι → X → X) (hw : ∀ i : ι, Continuous (w i))
     (K : NonemptyCompacts X) :
@@ -808,6 +877,7 @@ private lemma presicDiag_multiStepHutchinsonOp_liftUnaryIFS {ι X : Type*} [Topo
     mem_iUnion, mem_image, SetLike.mem_coe, liftUnaryIFS_apply]
   exact exists_congr fun _ ↦
     ⟨fun ⟨u, hu, h⟩ ↦ ⟨u 0, hu 0, h⟩, fun ⟨x, hx, h⟩ ↦ ⟨fun _ ↦ x, fun _ ↦ hx, h⟩⟩
+
 lemma IsUniformMultiPhiContraction.isMultiStepPhiContraction_multiStepHutchinsonOp
     {ι X : Type*} [MetricSpace X] [Finite ι] [Nonempty ι] {m : ℕ} {φ : ℝ → ℝ}
     {f : ι → (Fin m → X) → X} (h : IsUniformMultiPhiContraction φ f) :
@@ -889,17 +959,21 @@ GIFS on a nonempty complete metric space. -/
 noncomputable def branchFixedPoint {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) (i : ι) : X :=
   (hf i).existsUnique_isPresicFixedPoint.choose
+
 lemma branchFixedPoint_def {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) (i : ι) :
     branchFixedPoint hf i = (hf i).existsUnique_isPresicFixedPoint.choose := rfl
+
 lemma isPresicFixedPoint_branchFixedPoint {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) (i : ι) :
     IsPresicFixedPoint (f i) (branchFixedPoint hf i) :=
   (hf i).existsUnique_isPresicFixedPoint.choose_spec.1
+
 lemma apply_const_branchFixedPoint {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) (i : ι) :
     f i (fun _ ↦ branchFixedPoint hf i) = branchFixedPoint hf i :=
   isPresicFixedPoint_iff.mp (isPresicFixedPoint_branchFixedPoint hf i)
+
 /-- `Dynamics.branchFixedPoint hf i` is a fixed point of the branch diagonal `presicDiag (f i)`. -/
 @[grind =] lemma presicDiag_branchFixedPoint {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) (i : ι) :
@@ -987,6 +1061,7 @@ def codeUnionCompacts [Finite ι] [Nonempty ι] (f : ι → (Fin m → X) → X)
     let ⟨α₀⟩ := (inferInstance : Nonempty (CodePrefix ι m k))
     (codeImage_nonempty f α₀ D.nonempty).mono
       (subset_iUnion (fun α : CodePrefix ι m k ↦ codeImage f α (D : Set X)) α₀)
+
 lemma codeUnionCompacts_def [Finite ι] [Nonempty ι] (f : ι → (Fin m → X) → X)
     (hf : ∀ i : ι, Continuous (f i)) (D : NonemptyCompacts X) (k : ℕ) :
     codeUnionCompacts f hf D k =
@@ -995,9 +1070,11 @@ lemma codeUnionCompacts_def [Finite ι] [Nonempty ι] (f : ι → (Fin m → X) 
         let ⟨α₀⟩ := (inferInstance : Nonempty (CodePrefix ι m k))
         (codeImage_nonempty f α₀ D.nonempty).mono
           (subset_iUnion (fun α : CodePrefix ι m k ↦ codeImage f α (D : Set X)) α₀)⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_codeUnionCompacts [Finite ι] [Nonempty ι]
     (f : ι → (Fin m → X) → X) (hf : ∀ i : ι, Continuous (f i)) (D : NonemptyCompacts X) (k : ℕ) :
     (codeUnionCompacts f hf D k : Set X) = ⋃ α : CodePrefix ι m k, codeImage f α (D : Set X) := rfl
+
 @[simp, grind =] lemma mem_codeUnionCompacts_iff [Finite ι] [Nonempty ι] (f : ι → (Fin m → X) → X)
     (hf : ∀ i : ι, Continuous (f i)) {D : NonemptyCompacts X} {k : ℕ} {z : X} :
     z ∈ codeUnionCompacts f hf D k ↔ ∃ α : CodePrefix ι m k, z ∈ codeImage f α (D : Set X) := by
@@ -1065,6 +1142,7 @@ theorem multiStepAttractor_eq_iUnion_codeImage {f : ι → (Fin m → X) → X}
     (NonemptyCompacts.multiStepAttractor hf : Set X) =
       ⋃ α : CodePrefix ι m k, codeImage f α (NonemptyCompacts.multiStepAttractor hf : Set X) :=
   eq_iUnion_codeImage_of_diagUnionMap_eq f (diagUnionMap_multiStepAttractor hf) k
+
 lemma codeImage_multiStepAttractor_subset {f : ι → (Fin m → X) → X}
     (hf : ∀ i : ι, IsGenMatkowskiContraction (f i)) {k : ℕ} (α : CodePrefix ι m k) :
     codeImage f α (NonemptyCompacts.multiStepAttractor hf : Set X) ⊆

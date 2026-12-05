@@ -919,16 +919,22 @@ instance instInfSet : InfSet (ResiduatedIdeal L) where
 instance instInhabited : Inhabited (ResiduatedIdeal L) := ⟨⊥⟩
 
 @[simp, norm_cast] theorem coe_bot : ((⊥ : ResiduatedIdeal L) : Set L) = {⊥} := rfl
+
 @[simp, norm_cast] theorem coe_top : ((⊤ : ResiduatedIdeal L) : Set L) = Set.univ := rfl
+
 @[simp, norm_cast] theorem coe_inf (I J : ResiduatedIdeal L) :
     ((I ⊓ J : ResiduatedIdeal L) : Set L) = (I : Set L) ∩ J := rfl
+
 @[simp, norm_cast] theorem coe_sInf (S : Set (ResiduatedIdeal L)) :
     ((sInf S : ResiduatedIdeal L) : Set L) = ⋂ I ∈ S, (I : Set L) := rfl
 
 @[simp, grind =] theorem mem_bot {x : L} : x ∈ (⊥ : ResiduatedIdeal L) ↔ x = ⊥ := Iff.rfl
+
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : ResiduatedIdeal L) := trivial
+
 @[simp, grind =] theorem mem_inf {I J : ResiduatedIdeal L} {x : L} :
     x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (ResiduatedIdeal L)} {x : L} :
     x ∈ sInf S ↔ ∀ I ∈ S, x ∈ I := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
@@ -1236,12 +1242,17 @@ instance instNontrivial : Nontrivial DrasticFour :=
   ⟨⟨0⟩, ⟨3⟩, fun h ↦ absurd (congrArg val h) (by decide)⟩
 
 @[simp, grind =] theorem val_le_iff {x y : DrasticFour} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 @[simp, grind =] theorem val_bot : (⊥ : DrasticFour).val = 0 := rfl
+
 @[simp, grind =] theorem val_top : (⊤ : DrasticFour).val = 3 := rfl
+
 @[simp, grind =] theorem val_one : (1 : DrasticFour).val = 3 := rfl
+
 @[simp, grind =] theorem val_mul (x y : DrasticFour) :
     (x * y).val = if x.val = 3 then y.val else if y.val = 3 then x.val else 0 := by
   change (mul x y).val = _; rw [mul_def]; split_ifs <;> rfl
+
 @[simp, grind =] theorem val_himp (x y : DrasticFour) :
     (x ⇨ y).val = if x.val ≤ y.val then 3 else if x.val = 3 then y.val else 2 := by
   change (himp x y).val = _; rw [himp_def]; split_ifs <;> rfl

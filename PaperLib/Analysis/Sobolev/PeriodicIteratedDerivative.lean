@@ -71,6 +71,7 @@ theorem coordPartial_apply (j : Fin d) (f : EuclideanSpace ℝ (Fin d) → E)
 @[simp]
 theorem coordPartial_zero (j : Fin d) :
     coordPartial j (0 : EuclideanSpace ℝ (Fin d) → E) = 0 := by ext x; simp
+
 @[simp]
 theorem coordPartial_const (j : Fin d) (c : E) :
     coordPartial j (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) = 0 := by ext x; simp

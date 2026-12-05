@@ -45,6 +45,7 @@ def sl2PlanarAct (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (v : EuclideanSpace
 
 /-- Definitional unfolding of `Dynamics.sl2PlanarAct`. -/
 theorem sl2PlanarAct_def : sl2PlanarAct g v = WithLp.toLp 2 (g.1 *ᵥ v.ofLp) := by rfl
+
 /-- Underlying coordinate vector of `Dynamics.sl2PlanarAct g v`. -/
 @[simp, grind =]
 theorem ofLp_sl2PlanarAct : (sl2PlanarAct g v).ofLp = g.1 *ᵥ v.ofLp := by rfl
@@ -115,15 +116,19 @@ scoped instance instSMulCommClassSL2Planar :
 
 /-- Identification of `g • v` on `EuclideanSpace ℝ (Fin 2)` with `Dynamics.sl2PlanarAct`. -/
 theorem sl2Planar_smul_def : g • v = sl2PlanarAct g v := by rfl
+
 /-- Injectivity of `Dynamics.sl2PlanarAct` for fixed $g \in \mathrm{SL}_2(\mathbb{R})$. -/
 theorem sl2PlanarAct_injective : Function.Injective (sl2PlanarAct g) :=
   Function.LeftInverse.injective (sl2PlanarAct_inv_apply g)
+
 /-- Surjectivity of `Dynamics.sl2PlanarAct` for fixed $g \in \mathrm{SL}_2(\mathbb{R})$. -/
 theorem sl2PlanarAct_surjective : Function.Surjective (sl2PlanarAct g) :=
   Function.RightInverse.surjective (sl2PlanarAct_apply_inv g)
+
 /-- Bijectivity of `Dynamics.sl2PlanarAct` for fixed $g \in \mathrm{SL}_2(\mathbb{R})$. -/
 theorem sl2PlanarAct_bijective : Function.Bijective (sl2PlanarAct g) :=
   ⟨sl2PlanarAct_injective g, sl2PlanarAct_surjective g⟩
+
 /-- `Dynamics.sl2PlanarAct g v = 0` if and only if `v = 0`. -/
 @[simp, grind =]
 theorem sl2PlanarAct_eq_zero_iff : sl2PlanarAct g v = 0 ↔ v = 0 :=
@@ -177,6 +182,7 @@ theorem det_sl2PlanarLinearEquiv : LinearMap.det
 
 /-- Continuity of `Dynamics.sl2PlanarAct` for fixed $g \in \mathrm{SL}_2(\mathbb{R})$. -/
 theorem continuous_sl2PlanarAct : Continuous (sl2PlanarAct g) := (sl2PlanarLinearEquiv g).continuous
+
 /-- Borel measurability of `Dynamics.sl2PlanarAct` for fixed $g \in \mathrm{SL}_2(\mathbb{R})$. -/
 theorem measurable_sl2PlanarAct : Measurable (sl2PlanarAct g) :=
   (continuous_sl2PlanarAct g).measurable
@@ -252,6 +258,7 @@ noncomputable def siegelVeechENNReal (f : EuclideanSpace ℝ (Fin 2) → ℝ≥0
 /-- Definitional unfolding of `Dynamics.siegelVeechENNReal`. -/
 theorem siegelVeechENNReal_def (f : EuclideanSpace ℝ (Fin 2) → ℝ≥0∞) (y : Y) :
     siegelVeechENNReal S f y = ∑' v : S y, f v.1 := by rfl
+
 /-- The extended Siegel–Veech transform of the zero function vanishes. -/
 @[simp, grind =]
 theorem siegelVeechENNReal_zero (y : Y) : siegelVeechENNReal S 0 y = 0 := by
@@ -363,11 +370,13 @@ theorem holonomySystole_def (y : Y) :
 @[simp, grind =]
 theorem holonomySystole_empty (y : Y) : holonomySystole (fun _ ↦ ∅) y = 0 := by
   simp [holonomySystole]
+
 /-- Nonnegativity of `Dynamics.holonomySystole`. -/
 theorem holonomySystole_nonneg (y : Y) : 0 ≤ holonomySystole S y := by
   by_cases hne : (S y).Nonempty
   · exact le_csInf (hne.image _) (by rintro _ ⟨v, _, rfl⟩; exact norm_nonneg v)
   · rw [holonomySystole_def, not_nonempty_iff_eq_empty.mp hne]; simp
+
 /-- Every holonomy vector $v \in \mathcal{S}(y)$ bounds `Dynamics.holonomySystole` from above. -/
 theorem holonomySystole_le_norm {S : Y → Set (EuclideanSpace ℝ (Fin 2))} {y : Y}
     {v : EuclideanSpace ℝ (Fin 2)} (hv : v ∈ S y) : holonomySystole S y ≤ ‖v‖ :=
@@ -423,12 +432,15 @@ variable {S : Y → Set (EuclideanSpace ℝ (Fin 2))} {ν : Measure Y}
 /-- Every holonomy configuration excludes $0 \in \mathbb{R}^2$. -/
 theorem zero_notMem (hS : IsEquivariantHolonomyConfig S ν) (y : Y) :
     (0 : EuclideanSpace ℝ (Fin 2)) ∉ S y := hS.1 y
+
 /-- Every fiber $\mathcal{S}(y)$ is countable. -/
 theorem countable (hS : IsEquivariantHolonomyConfig S ν) (y : Y) : (S y).Countable := hS.2.1 y
+
 /-- Equivariance $\mathcal{S}(g \cdot y) = g \cdot \mathcal{S}(y)$ of the configuration. -/
 theorem equivariant (hS : IsEquivariantHolonomyConfig S ν)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (y : Y) : S (g • y) = sl2PlanarAct g '' S y :=
   hS.2.2.1 g y
+
 /-- Measurability of the Siegel–Veech indicator sum on Borel sets avoiding $0$. -/
 theorem measurable_indicator_punctured (hS : IsEquivariantHolonomyConfig S ν)
     {B : Set (EuclideanSpace ℝ (Fin 2))} (hB : MeasurableSet B)
@@ -445,6 +457,7 @@ theorem measurable_indicator (hS : IsEquivariantHolonomyConfig S ν)
 /-- Almost-everywhere finiteness of $\mathcal{S}(y) \cap \overline{B}(0, R)$ for $R > 0$. -/
 theorem ae_finite_closedBall (hS : IsEquivariantHolonomyConfig S ν) {R : ℝ} (hR : 0 < R) :
     ∀ᵐ y ∂ν, (S y ∩ Metric.closedBall 0 R).Finite := hS.2.2.2.2.1 R hR
+
 /-- Integrability in $L^1(\nu)$ of `Dynamics.holonomyBallCount` for $R > 0$. -/
 theorem integrable_holonomyBallCount (hS : IsEquivariantHolonomyConfig S ν) {R : ℝ} (hR : 0 < R) :
     Integrable (fun y ↦ (holonomyBallCount S y R : ℝ)) ν := hS.2.2.2.2.2 R hR

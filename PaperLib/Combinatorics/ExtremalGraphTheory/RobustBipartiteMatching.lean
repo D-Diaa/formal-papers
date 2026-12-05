@@ -327,8 +327,11 @@ private def adjXZ {m : ℕ} (π : Fin 6 → Equiv.Perm (Fin (6 * m)))
   ∃ i : Fin 6, ∃ j : Fin 2, (eY m (π i (eX m (x, j)))).1 = z
 
 private abbrev V1 (m : ℕ) := Fin (3 * m) ⊕ Fin (2 * m) ⊕ Fin (2 * m)
+
 private abbrev X1 (m : ℕ) : Finset (V1 m) := Finset.univ.image Sum.inl
+
 private abbrev Y1 (m : ℕ) : Finset (V1 m) := Finset.univ.image (fun y ↦ Sum.inr (Sum.inl y))
+
 private abbrev Z1 (m : ℕ) : Finset (V1 m) := Finset.univ.image (fun z ↦ Sum.inr (Sum.inr z))
 
 private def adjOfOmega (m : ℕ) (ω : Omega m) : V1 m → V1 m → Prop

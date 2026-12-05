@@ -248,12 +248,14 @@ def IsFinite (P : PartialApplicative R) : Prop :=
 @[expose] def IsTotal : Prop := ∀ a b : R, (P.papp a b).Dom
 
 lemma isTotal_def : P.IsTotal = ∀ a b : R, (P.papp a b).Dom := by rfl
+
 @[grind =] lemma isTotal_iff : P.IsTotal ↔ ∀ a b : R, (P.papp a b).Dom := Iff.rfl
 
 /-- Triviality: the carrier `R` is a subsingleton and `a ∈ P.papp a a` for all $a \in R$. -/
 def IsTrivial : Prop := Subsingleton R ∧ ∀ a : R, a ∈ P.papp a a
 
 lemma isTrivial_def : P.IsTrivial = (Subsingleton R ∧ ∀ a : R, a ∈ P.papp a a) := by rfl
+
 @[grind =] lemma isTrivial_iff :
     P.IsTrivial ↔ Subsingleton R ∧ ∀ a : R, a ∈ P.papp a a := Iff.rfl
 
@@ -281,6 +283,7 @@ $[c]$. -/
 def HasConst : Prop := ∀ a : R, ∃ c : R, ∀ b : R, a ∈ P.papp c b
 
 lemma hasConst_def : P.HasConst = ∀ a : R, ∃ c : R, ∀ b : R, a ∈ P.papp c b := by rfl
+
 @[grind =] lemma hasConst_iff :
     P.HasConst ↔ ∀ a : R, ∃ c : R, ∀ b : R, a ∈ P.papp c b := Iff.rfl
 
@@ -288,6 +291,7 @@ lemma hasConst_def : P.HasConst = ∀ a : R, ∃ c : R, ∀ b : R, a ∈ P.papp 
 def HasId : Prop := ∃ i : R, ∀ a : R, a ∈ P.papp i a
 
 lemma hasId_def : P.HasId = ∃ i : R, ∀ a : R, a ∈ P.papp i a := by rfl
+
 @[grind =] lemma hasId_iff : P.HasId ↔ ∃ i : R, ∀ a : R, a ∈ P.papp i a := Iff.rfl
 
 /-- Extensionality: elements representing the same partial function coincide ($[r] = [s] \implies
@@ -295,6 +299,7 @@ r = s$). -/
 def HasExt : Prop := ∀ r s : R, P.rep r = P.rep s → r = s
 
 lemma hasExt_def : P.HasExt = ∀ r s : R, P.rep r = P.rep s → r = s := by rfl
+
 @[grind =] lemma hasExt_iff : P.HasExt ↔ ∀ r s : R, P.rep r = P.rep s → r = s := Iff.rfl
 
 /-- Closure under composition of represented partial functions: $[s] \circ [r] = [t]$ for some
@@ -302,6 +307,7 @@ $t \in R$. -/
 def HasComp : Prop := ∀ r s : R, ∃ t : R, (P.rep s).comp (P.rep r) = P.rep t
 
 lemma hasComp_def : P.HasComp = ∀ r s : R, ∃ t : R, (P.rep s).comp (P.rep r) = P.rep t := by rfl
+
 @[grind =] lemma hasComp_iff :
     P.HasComp ↔ ∀ r s : R, ∃ t : R, (P.rep s).comp (P.rep r) = P.rep t := Iff.rfl
 
@@ -309,6 +315,7 @@ lemma hasComp_def : P.HasComp = ∀ r s : R, ∃ t : R, (P.rep s).comp (P.rep r)
 def HasRightId : Prop := ∃ j : R, ∀ a : R, a ∈ P.papp a j
 
 lemma hasRightId_def : P.HasRightId = ∃ j : R, ∀ a : R, a ∈ P.papp a j := by rfl
+
 @[grind =] lemma hasRightId_iff : P.HasRightId ↔ ∃ j : R, ∀ a : R, a ∈ P.papp a j := Iff.rfl
 
 /-- Associativity of partial application: $a \cdot (b \cdot c) \simeq (a \cdot b) \cdot c$. -/
@@ -319,6 +326,7 @@ lemma isAssoc_def :
     P.IsAssoc =
       ∀ a b c : R, (P.papp b c).bind (P.papp a) = (P.papp a b).bind (fun x ↦ P.papp x c) := by
   rfl
+
 @[grind =] lemma isAssoc_iff :
     P.IsAssoc ↔
       ∀ a b c : R, (P.papp b c).bind (P.papp a) = (P.papp a b).bind (fun x ↦ P.papp x c) := Iff.rfl
@@ -327,6 +335,7 @@ lemma isAssoc_def :
 def IsAb : Prop := ∀ a b : R, P.papp a b = P.papp b a
 
 lemma isAb_def : P.IsAb = ∀ a b : R, P.papp a b = P.papp b a := by rfl
+
 @[grind =] lemma isAb_iff : P.IsAb ↔ ∀ a b : R, P.papp a b = P.papp b a := Iff.rfl
 
 /-- Existence of a $K$-combinator $k \in R$ satisfying $(k \cdot a) \cdot b \simeq a$ strictly. -/
@@ -334,6 +343,7 @@ def HasK : Prop := ∃ k : R, ∀ a b : R, a ∈ (P.papp k a).bind (fun ka ↦ P
 
 lemma hasK_def :
     P.HasK = ∃ k : R, ∀ a b : R, a ∈ (P.papp k a).bind (fun ka ↦ P.papp ka b) := by rfl
+
 @[grind =] lemma hasK_iff :
     P.HasK ↔ ∃ k : R, ∀ a b : R, a ∈ (P.papp k a).bind (fun ka ↦ P.papp ka b) := Iff.rfl
 
@@ -366,6 +376,7 @@ lemma hasS_def :
 def IsPCA : Prop := P.HasK ∧ P.HasS
 
 lemma isPCA_def : P.IsPCA = (P.HasK ∧ P.HasS) := by rfl
+
 @[simp, grind =] lemma isPCA_iff : P.IsPCA ↔ P.HasK ∧ P.HasS := Iff.rfl
 
 /-- A monoid partial applicative structure is total, associative, and admits both right and left
@@ -374,6 +385,7 @@ def IsMonoidPAS : Prop := P.IsTotal ∧ P.IsAssoc ∧ P.HasRightId ∧ P.HasId
 
 lemma isMonoidPAS_def :
     P.IsMonoidPAS = (P.IsTotal ∧ P.IsAssoc ∧ P.HasRightId ∧ P.HasId) := by rfl
+
 @[grind =] lemma isMonoidPAS_iff :
     P.IsMonoidPAS ↔ P.IsTotal ∧ P.IsAssoc ∧ P.HasRightId ∧ P.HasId := Iff.rfl
 

@@ -80,12 +80,15 @@ def toIsotopism {ι α β : Type*} [Fintype α] [Fintype β]
 @[simp] lemma toIsotopism_rowEquiv {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) : (φ.toIsotopism r).rowEquiv = φ.rowEquiv := (rfl)
+
 @[simp] lemma toIsotopism_colEquiv {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) : (φ.toIsotopism r).colEquiv = φ.colEquiv := (rfl)
+
 @[simp] lemma toIsotopism_unitary {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) : (φ.toIsotopism r).unitary = φ.unitary r := (rfl)
+
 @[simp] lemma toIsotopism_phase {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) : (φ.toIsotopism r).phase = φ.phase r := (rfl)
@@ -99,10 +102,13 @@ noncomputable def refl {ι α : Type*} [Fintype α] (F : ι → QuantumLatinSqua
 
 @[simp] lemma refl_rowEquiv {ι α : Type*} [Fintype α] (F : ι → QuantumLatinSquareOn α) :
     (FamilyIsotopism.refl F).rowEquiv = Equiv.refl α := (rfl)
+
 @[simp] lemma refl_colEquiv {ι α : Type*} [Fintype α] (F : ι → QuantumLatinSquareOn α) :
     (FamilyIsotopism.refl F).colEquiv = Equiv.refl α := (rfl)
+
 @[simp] lemma refl_unitary {ι α : Type*} [Fintype α] (F : ι → QuantumLatinSquareOn α) (r : ι) :
     (FamilyIsotopism.refl F).unitary r = LinearIsometryEquiv.refl ℂ (EuclideanSpace ℂ α) := (rfl)
+
 @[simp] lemma refl_phase {ι α : Type*} [Fintype α] (F : ι → QuantumLatinSquareOn α)
     (r : ι) (i j : α) : (FamilyIsotopism.refl F).phase r i j = 1 := (rfl)
 
@@ -122,12 +128,15 @@ noncomputable def symm {ι α β : Type*} [Fintype α] [Fintype β]
 @[simp] lemma symm_rowEquiv {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) : φ.symm.rowEquiv = φ.rowEquiv.symm := (rfl)
+
 @[simp] lemma symm_colEquiv {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) : φ.symm.colEquiv = φ.colEquiv.symm := (rfl)
+
 @[simp] lemma symm_unitary {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) : φ.symm.unitary r = (φ.unitary r).symm := (rfl)
+
 @[simp] lemma symm_phase {ι α β : Type*} [Fintype α] [Fintype β]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     (φ : FamilyIsotopism F₁ F₂) (r : ι) (u v : α) :
@@ -150,16 +159,19 @@ noncomputable def trans {ι α β γ : Type*} [Fintype α] [Fintype β] [Fintype
     {F₃ : ι → QuantumLatinSquareOn γ}
     (φ : FamilyIsotopism F₁ F₂) (ψ : FamilyIsotopism F₂ F₃) :
     (φ.trans ψ).rowEquiv = φ.rowEquiv.trans ψ.rowEquiv := (rfl)
+
 @[simp] lemma trans_colEquiv {ι α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     {F₃ : ι → QuantumLatinSquareOn γ}
     (φ : FamilyIsotopism F₁ F₂) (ψ : FamilyIsotopism F₂ F₃) :
     (φ.trans ψ).colEquiv = φ.colEquiv.trans ψ.colEquiv := (rfl)
+
 @[simp] lemma trans_unitary {ι α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     {F₃ : ι → QuantumLatinSquareOn γ}
     (φ : FamilyIsotopism F₁ F₂) (ψ : FamilyIsotopism F₂ F₃) (r : ι) :
     (φ.trans ψ).unitary r = (φ.unitary r).trans (ψ.unitary r) := (rfl)
+
 @[simp] lemma trans_phase {ι α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     {F₁ : ι → QuantumLatinSquareOn α} {F₂ : ι → QuantumLatinSquareOn β}
     {F₃ : ι → QuantumLatinSquareOn γ}
@@ -329,6 +341,7 @@ noncomputable def vecWeight (v : EuclideanSpace ℂ α) : ℕ := (vecSupport v).
 lemma vecWeight_def (v : EuclideanSpace ℂ α) : vecWeight v = (vecSupport v).card := (rfl)
 
 @[simp] lemma vecSupport_zero : vecSupport (0 : EuclideanSpace ℂ α) = ∅ := by ext k; simp
+
 @[simp] lemma vecWeight_zero : vecWeight (0 : EuclideanSpace ℂ α) = 0 := by
   rw [vecWeight_def, vecSupport_zero, Finset.card_empty]
 
@@ -719,8 +732,10 @@ theorem existsNonclassicalMOQLS_maxNonclassicalMOQLS {n : ℕ}
 
 @[simp] theorem maxNonclassicalMOQLS_zero : maxNonclassicalMOQLS 0 = 0 :=
   Nat.eq_zero_of_le_zero (maxNonclassicalMOQLS_le_sub_one 0)
+
 @[simp] theorem maxNonclassicalMOQLS_one : maxNonclassicalMOQLS 1 = 0 :=
   Nat.eq_zero_of_le_zero (maxNonclassicalMOQLS_le_sub_one 1)
+
 @[simp] theorem maxNonclassicalMOQLS_two : maxNonclassicalMOQLS 2 = 0 :=
   Nat.eq_zero_of_le_zero <| maxNonclassicalMOQLS_le_of_forall_classical fun _ _ _ _ ↦
     isClassicalFamily_iff_forall_isClassical.mpr fun _ ↦ isClassical_of_card_le_two (by simp) _

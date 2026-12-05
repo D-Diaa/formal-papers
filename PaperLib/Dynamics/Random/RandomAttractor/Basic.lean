@@ -289,10 +289,13 @@ theorem isParametricFlow_id (Ω₁ : Type*) : IsParametricFlow (fun (_ : ℝ) (�
   ⟨rfl, fun _ _ _ ↦ rfl⟩
 
 lemma IsParametricFlow.map_zero (hθ : IsParametricFlow θ) (ω : Ω₁) : θ 0 ω = ω := congr_fun hθ.1 ω
+
 lemma IsParametricFlow.map_add (hθ : IsParametricFlow θ) (s t : ℝ) (ω : Ω₁) :
     θ (s + t) ω = θ t (θ s ω) := hθ.2 s t ω
+
 lemma IsParametricFlow.map_neg_cancel (hθ : IsParametricFlow θ) (t : ℝ) (ω : Ω₁) :
     θ t (θ (-t) ω) = ω := by rw [← hθ.map_add (-t) t ω, neg_add_cancel, hθ.map_zero]
+
 lemma IsParametricFlow.cancel_neg (hθ : IsParametricFlow θ) (t : ℝ) (ω : Ω₁) :
     θ (-t) (θ t ω) = ω := by rw [← hθ.map_add t (-t) ω, add_neg_cancel, hθ.map_zero]
 
@@ -313,10 +316,13 @@ variable {Ω₂ : Type*} [MeasurableSpace Ω₂] {θ : ℝ → Ω₂ → Ω₂} 
 
 lemma IsMeasurableParametricFlow.isParametricFlow (hθ : IsMeasurableParametricFlow θ P) :
     IsParametricFlow θ := hθ.1
+
 lemma IsMeasurableParametricFlow.measurePreserving (hθ : IsMeasurableParametricFlow θ P)
     (t : ℝ) : MeasurePreserving (θ t) P P := hθ.2.2 t
+
 lemma IsMeasurableParametricFlow.measurable (hθ : IsMeasurableParametricFlow θ P) (t : ℝ) :
     Measurable (θ t) := (hθ.measurePreserving t).measurable
+
 lemma IsMeasurableParametricFlow.quasiMeasurePreserving (hθ : IsMeasurableParametricFlow θ P)
     (t : ℝ) : QuasiMeasurePreserving (θ t) P P := (hθ.measurePreserving t).quasiMeasurePreserving
 
@@ -350,8 +356,10 @@ closed and nonempty and `ω₂ ↦ Metric.infDist x (K ω₁ ω₂)` is measurab
 
 lemma IsNullMeasurableRandomSet.isClosed (hK : IsNullMeasurableRandomSet P K) (ω₁ : Ω₁)
     (ω₂ : Ω₂) : IsClosed (K ω₁ ω₂) := (hK.1 ω₁ ω₂).1
+
 lemma IsNullMeasurableRandomSet.nonempty (hK : IsNullMeasurableRandomSet P K) (ω₁ : Ω₁)
     (ω₂ : Ω₂) : (K ω₁ ω₂).Nonempty := (hK.1 ω₁ ω₂).2
+
 lemma IsNullMeasurableRandomSet.nullMeasurable_infDist (hK : IsNullMeasurableRandomSet P K)
     (x : X) (ω₁ : Ω₁) : NullMeasurable (fun ω₂ ↦ Metric.infDist x (K ω₁ ω₂)) P := hK.2 x ω₁
 
@@ -486,9 +494,11 @@ lemma isContinuousCocycle_iff [MeasurableSpace Ω₂] [TopologicalSpace X] [Meas
 lemma IsContinuousCocycle.measurable [MeasurableSpace Ω₂] [TopologicalSpace X] [MeasurableSpace X]
     (hΦ : IsContinuousCocycle θ₁ θ₂ Φ) (ω₁ : Ω₁) :
     Measurable (fun p : ℝ≥0 × Ω₂ × X ↦ Φ p.1 ω₁ p.2.1 p.2.2) := hΦ.1 ω₁
+
 lemma IsContinuousCocycle.map_add [MeasurableSpace Ω₂] [TopologicalSpace X] [MeasurableSpace X]
     (hΦ : IsContinuousCocycle θ₁ θ₂ Φ) (t τ : ℝ≥0) (ω₁ : Ω₁) (ω₂ : Ω₂) (x : X) :
     Φ (t + τ) ω₁ ω₂ x = Φ t (θ₁ (τ : ℝ) ω₁) (θ₂ (τ : ℝ) ω₂) (Φ τ ω₁ ω₂ x) := hΦ.2.2.1 t τ ω₁ ω₂ x
+
 lemma IsContinuousCocycle.continuous [MeasurableSpace Ω₂] [TopologicalSpace X] [MeasurableSpace X]
     (hΦ : IsContinuousCocycle θ₁ θ₂ Φ) (t : ℝ≥0) (ω₁ : Ω₁) (ω₂ : Ω₂) :
     Continuous (Φ t ω₁ ω₂) := hΦ.2.2.2 t ω₁ ω₂
@@ -510,6 +520,7 @@ lemma isPullbackAbsorbing_iff {𝒟 : Set (Ω₁ → Ω₂ → Set X)} {K : Ω�
 
 lemma IsPullbackAbsorbing.mem {𝒟 : Set (Ω₁ → Ω₂ → Set X)} {K : Ω₁ → Ω₂ → Set X}
     (hK : IsPullbackAbsorbing θ₁ θ₂ Φ 𝒟 K) : K ∈ 𝒟 := hK.1
+
 lemma IsPullbackAbsorbing.absorbs {𝒟 : Set (Ω₁ → Ω₂ → Set X)} {K : Ω₁ → Ω₂ → Set X}
     (hK : IsPullbackAbsorbing θ₁ θ₂ Φ 𝒟 K) (ω₁ : Ω₁) (ω₂ : Ω₂) {B : Ω₁ → Ω₂ → Set X}
     (hB : B ∈ 𝒟) : ∃ T : ℝ≥0, 0 < T ∧ ∀ t : ℝ≥0, T ≤ t →
@@ -564,13 +575,17 @@ every `B ∈ 𝒟` in `Metric.hausdorffESemidist`. -/
         (A ω₁ ω₂)) atTop (𝓝 0) := Iff.rfl
 
 lemma IsPullbackAttractor.mem (hA : IsPullbackAttractor P θ₁ θ₂ Φ 𝒟 A) : A ∈ 𝒟 := hA.1
+
 lemma IsPullbackAttractor.isNullMeasurableRandomSet (hA : IsPullbackAttractor P θ₁ θ₂ Φ 𝒟 A) :
     IsNullMeasurableRandomSet P A := hA.2.1
+
 lemma IsPullbackAttractor.isCompact (hA : IsPullbackAttractor P θ₁ θ₂ Φ 𝒟 A)
     (ω₁ : Ω₁) (ω₂ : Ω₂) : IsCompact (A ω₁ ω₂) := hA.2.2.1 ω₁ ω₂
+
 lemma IsPullbackAttractor.invariant (hA : IsPullbackAttractor P θ₁ θ₂ Φ 𝒟 A)
     (t : ℝ≥0) (ω₁ : Ω₁) (ω₂ : Ω₂) :
     Φ t ω₁ ω₂ '' A ω₁ ω₂ = A (θ₁ (t : ℝ) ω₁) (θ₂ (t : ℝ) ω₂) := hA.2.2.2.1 t ω₁ ω₂
+
 lemma IsPullbackAttractor.attracts (hA : IsPullbackAttractor P θ₁ θ₂ Φ 𝒟 A)
     {B : Ω₁ → Ω₂ → Set X} (hB : B ∈ 𝒟) (ω₁ : Ω₁) (ω₂ : Ω₂) :
     Tendsto (fun t : ℝ≥0 ↦ Metric.hausdorffESemidist

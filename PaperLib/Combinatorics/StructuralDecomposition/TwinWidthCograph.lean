@@ -10,9 +10,8 @@ public import PaperLib.Combinatorics.StructuralDecomposition.TrigraphTwinWidth
 # Structural Laws of Twin-Width, Twins, Sums, Joins, and Cographs
 
 This module develops structural and hereditary laws of `SimpleGraph.HasTwinWidthLe` and
-`SimpleGraph.twinWidth` on canonical `SimpleGraph` and `Trigraph` carriers, culminating in the
-cograph characterization of twin-width `0`. All results are proved unconditionally under standard
-Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`SimpleGraph.twinWidth` on `SimpleGraph` and `Trigraph`, culminating in the cograph
+characterization of twin-width `0`.
 
 ## Main definitions
 
@@ -26,24 +25,25 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   of `HasTwinWidthLe` and `twinWidth`.
 * `SimpleGraph.isRedDegBounded_quotientTrigraph_tracePartition`,
   `SimpleGraph.Embedding.hasTwinWidthLe`, `SimpleGraph.Embedding.twinWidth_le`: trace-partition
-  quotient red-degree monotonicity and induced-embedding pullback bounds.
+  quotient red-degree monotonicity and induced-embedding pullback bounds (with `[Finite W]` for
+  `Embedding.twinWidth_le`).
 * `SimpleGraph.hasTwinWidthLe_induce_compl_singleton_iff_of_neighborSet_eq`,
   `SimpleGraph.twinWidth_eq_induce_compl_singleton_of_neighborSet_eq`,
   `SimpleGraph.hasTwinWidthLe_induce_compl_singleton_iff_of_adj_of_sdiff_eq`,
   `SimpleGraph.twinWidth_eq_induce_compl_singleton_of_adj_of_sdiff_eq`,
   `SimpleGraph.hasTwinWidthLe_iff_induce_of_forall_notMem_exists_falseTwin`,
   `SimpleGraph.twinWidth_induce_eq_of_forall_notMem_exists_falseTwin`: false-twin, true-twin, and
-  batch false-twin deletion invariance.
+  (on finite vertex types) batch false-twin deletion invariance.
 * `SimpleGraph.hasTwinWidthLe_sum_iff`, `SimpleGraph.hasTwinWidthLe_join_iff`,
   `SimpleGraph.twinWidth_sum`, `SimpleGraph.twinWidth_join`: disjoint-sum and complete-join
-  twin-width formulas.
+  twin-width characterizations (with finite vertex types for the `twinWidth` formulas).
 * `SimpleGraph.IsCotree.hasTwinWidthLe_zero`, `SimpleGraph.HasTwinWidthLe.isCograph`,
   `SimpleGraph.hasTwinWidthLe_zero_iff_isCotree`, `SimpleGraph.hasTwinWidthLe_zero_iff_isCograph`,
   `SimpleGraph.twinWidth_eq_zero_iff_isCograph`,
   `SimpleGraph.twinWidth_eq_zero_of_natCard_le_three`, `SimpleGraph.twinWidth_cycleGraph_four`,
-  `SimpleGraph.twinWidth_cycleGraph_five_ne_zero`: cograph and cotree characterization of
-  twin-width `0`, with concrete evaluations on graphs of order `≤ 3`, `cycleGraph 4`, and
-  `cycleGraph 5`.
+  `SimpleGraph.twinWidth_cycleGraph_five_ne_zero`: cotree and (for finite graphs) cograph
+  characterizations of twin-width `0`, with concrete evaluations on finite graphs of order `≤ 3`,
+  `cycleGraph 4`, and `cycleGraph 5`.
 
 ## References
 

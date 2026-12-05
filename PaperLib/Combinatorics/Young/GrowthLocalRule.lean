@@ -57,7 +57,9 @@ variable {α : Type*} [LinearOrder α]
 private def rowZeroStep (w : List α) : List α × List α :=
   w.foldl (fun acc x ↦ ((TauCeti.rowBump x acc.1).1, acc.2 ++ (TauCeti.rowBump x acc.1).2.toList))
     ([], [])
+
 private lemma rowZeroStep_nil : rowZeroStep ([] : List α) = ([], []) := rfl
+
 private lemma rowZeroStep_append_singleton (w : List α) (x : α) :
     rowZeroStep (w ++ [x]) = ((TauCeti.rowBump x (rowZeroStep w).1).1,
       (rowZeroStep w).2 ++ (TauCeti.rowBump x (rowZeroStep w).1).2.toList) := by simp [rowZeroStep]
@@ -146,8 +148,10 @@ private lemma exists_lt_mem_rowZeroStep_fst (w : List α) :
 
 private def hasBoundedDecSublist (w : List α) (n : ℕ) (a : Option α) : Prop :=
   ∃ s, s <+ w ∧ s.SortedGT ∧ s.length = n ∧ ∀ y ∈ s, a.elim True (· < y)
+
 private lemma hasBoundedDecSublist_zero (w : List α) (a : Option α) :
     hasBoundedDecSublist w 0 a := ⟨[], nil_sublist w, sortedGT_nil, rfl, by simp⟩
+
 private lemma hasBoundedDecSublist_mono {w : List α} {n : ℕ} {a b : Option α}
     (hab : ∀ y, b.elim True (· < y) → a.elim True (· < y))
     (h : hasBoundedDecSublist w n b) : hasBoundedDecSublist w n a :=

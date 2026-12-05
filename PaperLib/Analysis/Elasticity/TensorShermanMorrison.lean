@@ -70,10 +70,13 @@ variable {ι : Type*}
 
 /-- Major-index transpose `Cᵀ_{ijkl} = C_{klij}` of a fourth-order tensor `C`. -/
 def majorTranspose (C : FourthOrderTensor ι) : FourthOrderTensor ι := fun i j k l ↦ C k l i j
+
 theorem majorTranspose_def (C : FourthOrderTensor ι) :
     majorTranspose C = fun i j k l ↦ C k l i j := by rfl
+
 @[simp, grind =] theorem majorTranspose_apply (C : FourthOrderTensor ι) (i j k l : ι) :
     majorTranspose C i j k l = C k l i j := by rfl
+
 @[simp, grind =] theorem majorTranspose_majorTranspose (C : FourthOrderTensor ι) :
     majorTranspose (majorTranspose C) = C := by rfl
 
@@ -107,8 +110,10 @@ theorem majorTranspose_tensorComp (A B : FourthOrderTensor ι) :
 /-- Left double contraction `(D : C)_{kl} = applyMatrix (majorTranspose C) D`. -/
 def leftApplyMatrix (C : FourthOrderTensor ι) (D : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   applyMatrix (majorTranspose C) D
+
 theorem leftApplyMatrix_def (C : FourthOrderTensor ι) (D : Matrix ι ι ℝ) :
     leftApplyMatrix C D = applyMatrix (majorTranspose C) D := by rfl
+
 @[simp, grind =] theorem leftApplyMatrix_apply (C : FourthOrderTensor ι) (D : Matrix ι ι ℝ)
     (i j : ι) : leftApplyMatrix C D i j = ∑ k : ι, ∑ l : ι, C k l i j * D k l := by
   simp only [leftApplyMatrix_def, applyMatrix_apply, majorTranspose_apply]
@@ -166,10 +171,12 @@ noncomputable def shermanMorrisonTensor (BInv : FourthOrderTensor ι) (α β : �
     (C D : Matrix ι ι ℝ) : FourthOrderTensor ι :=
   β⁻¹ • BInv - (α / (β ^ 2 + α * β * ⟪D, applyMatrix BInv C⟫_ℝ)) •
     outerProd (applyMatrix BInv C) (leftApplyMatrix BInv D)
+
 theorem shermanMorrisonTensor_def (BInv : FourthOrderTensor ι) (α β : ℝ) (C D : Matrix ι ι ℝ) :
     shermanMorrisonTensor BInv α β C D = β⁻¹ • BInv -
       (α / (β ^ 2 + α * β * ⟪D, applyMatrix BInv C⟫_ℝ)) •
         outerProd (applyMatrix BInv C) (leftApplyMatrix BInv D) := by rfl
+
 @[simp, grind =] theorem shermanMorrisonTensor_apply (BInv : FourthOrderTensor ι) (α β : ℝ)
     (C D : Matrix ι ι ℝ) (i j k l : ι) :
     shermanMorrisonTensor BInv α β C D i j k l = β⁻¹ * BInv i j k l -
@@ -306,8 +313,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Symmetric-identity specialization `shermanMorrisonTensor symmIdentity α β C D`. -/
 noncomputable def shermanMorrisonSymm (α β : ℝ) (C D : Matrix ι ι ℝ) : FourthOrderTensor ι :=
   shermanMorrisonTensor symmIdentity α β C D
+
 theorem shermanMorrisonSymm_def (α β : ℝ) (C D : Matrix ι ι ℝ) :
     shermanMorrisonSymm α β C D = shermanMorrisonTensor symmIdentity α β C D := by rfl
+
 @[simp, grind =] theorem shermanMorrisonSymm_apply (α β : ℝ) (C D : Matrix ι ι ℝ)
     (i j k l : ι) : shermanMorrisonSymm α β C D i j k l =
       shermanMorrisonTensor symmIdentity α β C D i j k l := by rfl

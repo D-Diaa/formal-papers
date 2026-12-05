@@ -57,6 +57,7 @@ def IsSmoothnessModulus (ℓ : ℝ → ℝ) : Prop :=
   (∀ g, 0 < g → 0 < ℓ g) ∧
   (∀ a, 0 ≤ a → ∀ s, 0 ≤ s → IntervalIntegrable (fun v ↦ (ℓ (a + v))⁻¹) volume 0 s) ∧
   (∀ a, 0 ≤ a → Tendsto (fun s ↦ ∫ v in (0 : ℝ)..s, (ℓ (a + v))⁻¹) atTop atTop)
+
 /-- Definitional unfolding of `Optimization.IsSmoothnessModulus`. -/
 theorem isSmoothnessModulus_def (ℓ : ℝ → ℝ) :
     IsSmoothnessModulus ℓ =
@@ -64,6 +65,7 @@ theorem isSmoothnessModulus_def (ℓ : ℝ → ℝ) :
       (∀ g, 0 < g → 0 < ℓ g) ∧
       (∀ a, 0 ≤ a → ∀ s, 0 ≤ s → IntervalIntegrable (fun v ↦ (ℓ (a + v))⁻¹) volume 0 s) ∧
       (∀ a, 0 ≤ a → Tendsto (fun s ↦ ∫ v in (0 : ℝ)..s, (ℓ (a + v))⁻¹) atTop atTop)) := rfl
+
 @[simp, grind =]
 theorem isSmoothnessModulus_iff (ℓ : ℝ → ℝ) :
     IsSmoothnessModulus ℓ ↔
@@ -74,16 +76,22 @@ theorem isSmoothnessModulus_iff (ℓ : ℝ → ℝ) :
 
 variable {ℓ : ℝ → ℝ}
 theorem IsSmoothnessModulus.continuousOn (h : IsSmoothnessModulus ℓ) : ContinuousOn ℓ (Ici 0) := h.1
+
 theorem IsSmoothnessModulus.monotoneOn (h : IsSmoothnessModulus ℓ) : MonotoneOn ℓ (Ici 0) := h.2.1
+
 theorem IsSmoothnessModulus.nonneg (h : IsSmoothnessModulus ℓ) {g : ℝ} (hg : 0 ≤ g) :
     0 ≤ ℓ g := h.2.2.1 g hg
+
 theorem IsSmoothnessModulus.pos (h : IsSmoothnessModulus ℓ) {g : ℝ} (hg : 0 < g) :
     0 < ℓ g := h.2.2.2.1 g hg
+
 theorem IsSmoothnessModulus.intervalIntegrable (h : IsSmoothnessModulus ℓ) {a s : ℝ}
     (ha : 0 ≤ a) (hs : 0 ≤ s) :
     IntervalIntegrable (fun v ↦ (ℓ (a + v))⁻¹) volume 0 s := h.2.2.2.2.1 a ha s hs
+
 theorem IsSmoothnessModulus.tendsto_atTop (h : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     Tendsto (fun s ↦ ∫ v in (0 : ℝ)..s, (ℓ (a + v))⁻¹) atTop atTop := h.2.2.2.2.2 a ha
+
 theorem IsSmoothnessModulus.intervalIntegrable_of_nonneg (h : IsSmoothnessModulus ℓ) {a s₁ s₂ : ℝ}
     (ha : 0 ≤ a) (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂) :
     IntervalIntegrable (fun v ↦ (ℓ (a + v))⁻¹) volume s₁ s₂ :=
@@ -91,10 +99,13 @@ theorem IsSmoothnessModulus.intervalIntegrable_of_nonneg (h : IsSmoothnessModulu
 
 /-- The power-law smoothness modulus `g ↦ L₀ + Lp * g ^ p`. -/
 noncomputable def powerModulus (p L₀ Lp : ℝ) (g : ℝ) : ℝ := L₀ + Lp * g ^ p
+
 /-- Definitional unfolding of `Optimization.powerModulus`. -/
 theorem powerModulus_def (p L₀ Lp g : ℝ) : powerModulus p L₀ Lp g = L₀ + Lp * g ^ p := rfl
+
 @[simp, grind =]
 theorem powerModulus_apply (p L₀ Lp g : ℝ) : powerModulus p L₀ Lp g = L₀ + Lp * g ^ p := rfl
+
 /-- Evaluation of `powerModulus` at `2 * g` for `0 ≤ g`. -/
 theorem powerModulus_two_mul {p L₀ Lp g : ℝ} (hg : 0 ≤ g) :
     powerModulus p L₀ Lp (2 * g) = L₀ + 2 ^ p * Lp * g ^ p := by
@@ -176,18 +187,23 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 operator norm of its Hessian satisfies `‖fderiv ℝ (gradient f) x‖ ≤ ℓ ‖gradient f x‖` everywhere. -/
 def IsGeneralizedSmooth (ℓ : ℝ → ℝ) (f : H → ℝ) : Prop :=
   ContDiff ℝ 2 f ∧ ∀ x : H, ‖fderiv ℝ (gradient f) x‖ ≤ ℓ ‖gradient f x‖
+
 /-- Definitional unfolding of `Optimization.IsGeneralizedSmooth`. -/
 theorem isGeneralizedSmooth_def (ℓ : ℝ → ℝ) (f : H → ℝ) :
     IsGeneralizedSmooth ℓ f =
       (ContDiff ℝ 2 f ∧ ∀ x : H, ‖fderiv ℝ (gradient f) x‖ ≤ ℓ ‖gradient f x‖) := rfl
+
 @[simp, grind =]
 theorem isGeneralizedSmooth_iff (ℓ : ℝ → ℝ) (f : H → ℝ) :
     IsGeneralizedSmooth ℓ f ↔
       ContDiff ℝ 2 f ∧ ∀ x : H, ‖fderiv ℝ (gradient f) x‖ ≤ ℓ ‖gradient f x‖ := Iff.rfl
+
 theorem IsGeneralizedSmooth.contDiff {ℓ : ℝ → ℝ} {f : H → ℝ} (h : IsGeneralizedSmooth ℓ f) :
     ContDiff ℝ 2 f := h.1
+
 theorem IsGeneralizedSmooth.norm_fderiv_gradient_le {ℓ : ℝ → ℝ} {f : H → ℝ}
     (h : IsGeneralizedSmooth ℓ f) (x : H) : ‖fderiv ℝ (gradient f) x‖ ≤ ℓ ‖gradient f x‖ := h.2 x
+
 /-- Monotonicity of `IsGeneralizedSmooth` in the modulus `ℓ`. -/
 theorem IsGeneralizedSmooth.mono {ℓ₁ ℓ₂ : ℝ → ℝ} {f : H → ℝ} (h : IsGeneralizedSmooth ℓ₁ f)
     (hle : ∀ g, 0 ≤ g → ℓ₁ g ≤ ℓ₂ g) : IsGeneralizedSmooth ℓ₂ f :=
@@ -197,14 +213,17 @@ theorem IsGeneralizedSmooth.mono {ℓ₁ ℓ₂ : ℝ → ℝ} {f : H → ℝ} (
 generalized smooth with respect to `powerModulus p L₀ Lp`. -/
 def IsPowerSmooth (p L₀ Lp : ℝ) (f : H → ℝ) : Prop :=
   0 ≤ p ∧ p < 1 ∧ 0 ≤ L₀ ∧ 0 ≤ Lp ∧ IsGeneralizedSmooth (powerModulus p L₀ Lp) f
+
 /-- Definitional unfolding of `Optimization.IsPowerSmooth`. -/
 theorem isPowerSmooth_def (p L₀ Lp : ℝ) (f : H → ℝ) :
     IsPowerSmooth p L₀ Lp f =
       (0 ≤ p ∧ p < 1 ∧ 0 ≤ L₀ ∧ 0 ≤ Lp ∧ IsGeneralizedSmooth (powerModulus p L₀ Lp) f) := rfl
+
 @[simp, grind =]
 theorem isPowerSmooth_iff (p L₀ Lp : ℝ) (f : H → ℝ) :
     IsPowerSmooth p L₀ Lp f ↔
       0 ≤ p ∧ p < 1 ∧ 0 ≤ L₀ ∧ 0 ≤ Lp ∧ IsGeneralizedSmooth (powerModulus p L₀ Lp) f := Iff.rfl
+
 theorem IsPowerSmooth.isGeneralizedSmooth {p L₀ Lp : ℝ} {f : H → ℝ}
     (h : IsPowerSmooth p L₀ Lp f) : IsGeneralizedSmooth (powerModulus p L₀ Lp) f := h.2.2.2.2
 end HilbertSmoothness
@@ -217,9 +236,11 @@ section QTransformAndInverse
 /-- The $q$-transform of a smoothness modulus `ℓ`:
 `qTransform ℓ a s = ∫ v in 0..s, (ℓ (a + v))⁻¹`. -/
 noncomputable def qTransform (ℓ : ℝ → ℝ) (a s : ℝ) : ℝ := ∫ v in (0 : ℝ)..s, (ℓ (a + v))⁻¹
+
 /-- Definitional unfolding of `Optimization.qTransform`. -/
 theorem qTransform_def (ℓ : ℝ → ℝ) (a s : ℝ) :
     qTransform ℓ a s = ∫ v in (0 : ℝ)..s, (ℓ (a + v))⁻¹ := rfl
+
 @[simp, grind =]
 theorem qTransform_zero (ℓ : ℝ → ℝ) (a : ℝ) : qTransform ℓ a 0 = 0 := intervalIntegral.integral_same
 
@@ -228,6 +249,7 @@ variable {ℓ : ℝ → ℝ}
 theorem qTransform_nonneg (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
     0 ≤ qTransform ℓ a s :=
   intervalIntegral.integral_nonneg hs fun _ hv ↦ inv_nonneg.mpr (hℓ.nonneg (by linarith [hv.1]))
+
 private lemma sub_div_le_qTransform_sub (hℓ : IsSmoothnessModulus ℓ) {a s t : ℝ}
     (ha : 0 ≤ a) (hs : 0 ≤ s) (hst : s < t) :
     (t - s) / ℓ (a + t) ≤ qTransform ℓ a t - qTransform ℓ a s := by
@@ -244,26 +266,31 @@ private lemma sub_div_le_qTransform_sub (hℓ : IsSmoothnessModulus ℓ) {a s t 
     inv_anti₀ (hℓ.pos (by linarith [hv.1]))
       (hℓ.monotoneOn (mem_Ici.mpr (by linarith [hv.1])) (mem_Ici.mpr (by linarith))
         (by linarith [hv.2]))
+
 /-- Strict monotonicity of `s ↦ qTransform ℓ a s` on `[0, ∞)`. -/
 theorem strictMonoOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     StrictMonoOn (qTransform ℓ a) (Ici 0) := fun s hs t _ hst ↦ by
   linarith [sub_div_le_qTransform_sub hℓ ha (mem_Ici.mp hs) hst,
     div_pos (sub_pos.mpr hst) (hℓ.pos (by linarith [mem_Ici.mp hs] : 0 < a + t))]
+
 /-- Positivity of `qTransform ℓ a s` for `a ≥ 0` and `s > 0`. -/
 theorem qTransform_pos (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s) :
     0 < qTransform ℓ a s := by
   simpa [qTransform_zero] using strictMonoOn_qTransform hℓ ha (le_refl 0) hs.le hs
+
 /-- Monotonicity lower bound `s / ℓ (a + s) ≤ qTransform ℓ a s` for `a, s ≥ 0`. -/
 theorem div_le_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
     s / ℓ (a + s) ≤ qTransform ℓ a s := by
   rcases eq_or_lt_of_le hs with rfl | hs'
   · simp
   · simpa [qTransform_zero] using sub_div_le_qTransform_sub hℓ ha (le_refl 0) hs'
+
 /-- Lower bound `(ℓ (2 * a))⁻¹ ≤ qTransform ℓ a a / a` for `a > 0`. -/
 theorem inv_le_qTransform_div (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 < a) :
     (ℓ (2 * a))⁻¹ ≤ qTransform ℓ a a / a := by
   have h := div_le_qTransform hℓ ha.le ha.le
   rw [show a + a = 2 * a by ring] at h; rwa [le_div_iff₀ ha, inv_mul_eq_div]
+
 /-- Continuity of `s ↦ qTransform ℓ a s` on `[0, ∞)`. -/
 theorem continuousOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     ContinuousOn (qTransform ℓ a) (Ici 0) := fun s hs ↦ by
@@ -273,6 +300,7 @@ theorem continuousOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha :
   exact (hprim s ⟨mem_Ici.mp hs, by linarith⟩).mono_of_mem_nhdsWithin
     (mem_nhdsWithin_iff_exists_mem_nhds_inter.mpr
       ⟨Iio (s + 1), Iio_mem_nhds (by linarith), fun _ ⟨hx1, hx2⟩ ↦ ⟨hx2, hx1.le⟩⟩)
+
 private lemma hasDerivAt_qTransform_of_Ioi (hℓ : IsSmoothnessModulus ℓ) {a s c : ℝ}
     (ha : 0 ≤ a) (hs : 0 ≤ s) (hac : 0 ≤ a + c) (hcs : c < s) :
     HasDerivAt (qTransform ℓ a) (ℓ (a + s))⁻¹ s := by
@@ -285,14 +313,17 @@ private lemma hasDerivAt_qTransform_of_Ioi (hℓ : IsSmoothnessModulus ℓ) {a s
     exact hcont_Ioi.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Ioi s
   exact intervalIntegral.integral_hasDerivAt_right (hℓ.intervalIntegrable ha hs) hmeas
     (hcont_Ioi.continuousAt (Ioi_mem_nhds hcs))
+
 /-- Derivative of `qTransform ℓ a` at any `s > 0`. -/
 theorem hasDerivAt_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 < s) :
     HasDerivAt (qTransform ℓ a) (ℓ (a + s))⁻¹ s :=
   hasDerivAt_qTransform_of_Ioi hℓ ha hs.le (by linarith) hs
+
 /-- Derivative of `qTransform ℓ a` at any `s ≥ 0` when `a > 0`. -/
 theorem hasDerivAt_qTransform_of_pos (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ}
     (ha : 0 < a) (hs : 0 ≤ s) : HasDerivAt (qTransform ℓ a) (ℓ (a + s))⁻¹ s :=
   hasDerivAt_qTransform_of_Ioi hℓ ha.le hs (c := -a) (by linarith) (by linarith)
+
 /-- Right-hand derivative of `qTransform ℓ a` within `[0, ∞)` at any `s ≥ 0` with
 `ℓ (a + s) > 0`. -/
 theorem hasDerivWithinAt_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ}
@@ -313,6 +344,7 @@ theorem hasDerivWithinAt_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ}
         ((hcont_Ici 0 (le_refl 0)).mono Ioi_subset_Ici_self)
     · exact (hasDerivAt_qTransform_of_pos hℓ ha' (le_refl 0)).hasDerivWithinAt
   · exact (hasDerivAt_qTransform hℓ ha hs').hasDerivWithinAt
+
 /-- Concavity of `s ↦ qTransform ℓ a s` on `[0, ∞)`. -/
 theorem concaveOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     ConcaveOn ℝ (Ici 0) (qTransform ℓ a) := by
@@ -328,9 +360,11 @@ theorem concaveOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 
     rw [interior_Ici]
     exact fun s hs ↦
       (hasDerivAt_qTransform hℓ ha (mem_Ioi.mp hs)).differentiableAt.differentiableWithinAt)
+
 /-- Divergence of `qTransform ℓ a s` to `+∞` as `s → +∞`. -/
 theorem tendsto_qTransform_atTop (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     Tendsto (qTransform ℓ a) atTop atTop := hℓ.tendsto_atTop ha
+
 /-- Surjectivity of `qTransform ℓ a` from `[0, ∞)` onto `[0, ∞)`. -/
 theorem surjOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     SurjOn (qTransform ℓ a) (Ici 0) (Ici 0) := fun τ hτ ↦ by
@@ -339,6 +373,7 @@ theorem surjOn_qTransform (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤
     ((continuousOn_qTransform hℓ ha).mono Icc_subset_Ici_self)
     (by rw [qTransform_zero]; exact ⟨hτ, hM _ (le_max_left M 0)⟩)
   exact ⟨s, hs.1, hqs⟩
+
 /-- Average-slope antitonicity: `qTransform ℓ a s / s ≤ qTransform ℓ a r / r` for `0 < r ≤ s`. -/
 theorem qTransform_div_antitone (hℓ : IsSmoothnessModulus ℓ) {a r s : ℝ}
     (ha : 0 ≤ a) (hr : 0 < r) (hrs : r ≤ s) :
@@ -355,26 +390,32 @@ theorem qTransform_div_antitone (hℓ : IsSmoothnessModulus ℓ) {a r s : ℝ}
 /-- Inverse of `s ↦ qTransform ℓ a s` on `[0, ∞)`, extended by `0` on `(-∞, 0]`. -/
 noncomputable def qInv (ℓ : ℝ → ℝ) (a τ : ℝ) : ℝ :=
   if 0 < τ then Function.invFunOn (qTransform ℓ a) (Ici 0) τ else 0
+
 /-- Definitional unfolding of `Optimization.qInv`. -/
 theorem qInv_def (ℓ : ℝ → ℝ) (a τ : ℝ) :
     qInv ℓ a τ = if 0 < τ then Function.invFunOn (qTransform ℓ a) (Ici 0) τ else 0 := rfl
+
 /-- On `(-∞, 0]`, `qInv ℓ a τ = 0`. -/
 theorem qInv_of_nonpos (ℓ : ℝ → ℝ) (a : ℝ) {τ : ℝ} (hτ : τ ≤ 0) : qInv ℓ a τ = 0 := by
   rw [qInv_def, ite_eq_right (not_lt.mpr hτ)]
+
 @[simp, grind =]
 theorem qInv_zero (ℓ : ℝ → ℝ) (a : ℝ) : qInv ℓ a 0 = 0 := qInv_of_nonpos ℓ a (le_refl 0)
+
 /-- Nonnegativity of `qInv ℓ a τ` for `a ≥ 0` and all `τ : ℝ`. -/
 theorem qInv_nonneg (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) (τ : ℝ) :
     0 ≤ qInv ℓ a τ := by
   rw [qInv_def]; split_ifs with hτ
   · exact Function.invFunOn_mem (surjOn_qTransform hℓ ha hτ.le)
   · exact le_refl 0
+
 /-- Right-inverse identity `qTransform ℓ a (qInv ℓ a τ) = τ` for `a, τ ≥ 0`. -/
 theorem qTransform_qInv (hℓ : IsSmoothnessModulus ℓ) {a τ : ℝ} (ha : 0 ≤ a) (hτ : 0 ≤ τ) :
     qTransform ℓ a (qInv ℓ a τ) = τ := by
   rcases eq_or_lt_of_le hτ with rfl | hτ'
   · simp
   · rw [qInv_def, ite_eq_left hτ']; exact Function.invFunOn_eq (surjOn_qTransform hℓ ha hτ)
+
 /-- Left-inverse identity `qInv ℓ a (qTransform ℓ a s) = s` for `a, s ≥ 0`. -/
 theorem qInv_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
     qInv ℓ a (qTransform ℓ a s) = s := by
@@ -382,16 +423,19 @@ theorem qInv_qTransform (hℓ : IsSmoothnessModulus ℓ) {a s : ℝ} (ha : 0 ≤
   · simp
   · exact (strictMonoOn_qTransform hℓ ha).injOn (qInv_nonneg hℓ ha _) hs
       (qTransform_qInv hℓ ha (qTransform_pos hℓ ha hs').le)
+
 /-- Order equivalence `qInv ℓ a τ ≤ s ↔ τ ≤ qTransform ℓ a s` for `a, τ, s ≥ 0`. -/
 theorem qInv_le_iff (hℓ : IsSmoothnessModulus ℓ) {a τ s : ℝ}
     (ha : 0 ≤ a) (hτ : 0 ≤ τ) (hs : 0 ≤ s) : qInv ℓ a τ ≤ s ↔ τ ≤ qTransform ℓ a s := by
   rw [← (strictMonoOn_qTransform hℓ ha).le_iff_le (qInv_nonneg hℓ ha τ) hs,
     qTransform_qInv hℓ ha hτ]
+
 /-- Order equivalence `s ≤ qInv ℓ a τ ↔ qTransform ℓ a s ≤ τ` for `a, τ, s ≥ 0`. -/
 theorem le_qInv_iff (hℓ : IsSmoothnessModulus ℓ) {a τ s : ℝ}
     (ha : 0 ≤ a) (hτ : 0 ≤ τ) (hs : 0 ≤ s) : s ≤ qInv ℓ a τ ↔ qTransform ℓ a s ≤ τ := by
   rw [← (strictMonoOn_qTransform hℓ ha).le_iff_le hs (qInv_nonneg hℓ ha τ),
     qTransform_qInv hℓ ha hτ]
+
 /-- Strict monotonicity of `τ ↦ qInv ℓ a τ` on `[0, ∞)`. -/
 theorem strictMonoOn_qInv (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     StrictMonoOn (qInv ℓ a) (Ici 0) := fun τ₁ hτ₁ τ₂ hτ₂ hlt ↦ by
@@ -432,6 +476,7 @@ theorem continuousOn_qInv (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤
     have hhi : qInv ℓ a τ < s₀ + ε :=
       hhi_of hτ (by linarith [min_le_left (τ_hi - τ₀) (τ₀ - qTransform ℓ a s_lo)])
     exact ⟨by linarith, by linarith⟩
+
 /-- Convexity of `τ ↦ qInv ℓ a τ` on `[0, ∞)`. -/
 theorem convexOn_qInv (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     ConvexOn ℝ (Ici 0) (qInv ℓ a) := by
@@ -442,6 +487,7 @@ theorem convexOn_qInv (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) 
     (add_nonneg (mul_nonneg hα hsu) (mul_nonneg hβ hsv))]
   simpa only [smul_eq_mul, qTransform_qInv hℓ ha hu, qTransform_qInv hℓ ha hv] using
     (concaveOn_qTransform hℓ ha).2 hsu hsv hα hβ hαβ
+
 /-- Trapezoidal secant upper bound for a continuous convex function `φ` on `[0, ∞)` with `φ 0 = 0`:
 `∫ τ in 0..z, φ τ ≤ z * φ z / 2` for every `z ≥ 0`. -/
 theorem integral_le_half_mul_of_convexOn {φ : ℝ → ℝ} (hconv : ConvexOn ℝ (Ici 0) φ)
@@ -459,6 +505,7 @@ theorem integral_le_half_mul_of_convexOn {φ : ℝ → ℝ} (hconv : ConvexOn �
       linarith [show (τ / z) * φ z = (φ z / z) * τ by ring]
     rw [intervalIntegral.integral_const_mul, integral_id] at hmono
     linarith [show (φ z / z) * ((z ^ 2 - 0 ^ 2) / 2) = z * φ z / 2 by field_simp [hz'.ne']; ring]
+
 private lemma continuousWithinAt_integral_left {g : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
     (hg : IntervalIntegrable g volume 0 b) :
     ContinuousWithinAt (fun t ↦ ∫ s in t..b, g s) (Ici 0) 0 := by
@@ -469,6 +516,7 @@ private lemma continuousWithinAt_integral_left {g : ℝ → ℝ} {b : ℝ} (hb :
   exact (hc' 0 ⟨le_refl 0, hb.le⟩).mono_of_mem_nhdsWithin
     (mem_nhdsWithin_iff_exists_mem_nhds_inter.mpr
       ⟨Iio b, Iio_mem_nhds hb, fun _ ⟨hx1, hx2⟩ ↦ ⟨hx2, hx1.le⟩⟩)
+
 /-- Change-of-variables identity
 `∫ τ in 0..qTransform ℓ a b, qInv ℓ a τ = ∫ s in 0..b, s / ℓ (a + s)`
 for every `a, b ≥ 0` (including the singular case `a = 0, ℓ 0 = 0`). -/
@@ -512,6 +560,7 @@ theorem integral_qInv_qTransform (hℓ : IsSmoothnessModulus ℓ) {a b : ℝ}
       (nhdsWithin_mono 0 Ioi_subset_Ici_self)
     exact tendsto_nhds_unique
       (hlhs.congr' (Filter.eventually_of_mem (Ioo_mem_nhdsGT hb') heq)) hrhs
+
 /-- Integral descent identity
 `b * qTransform ℓ a b - ∫ τ in 0..qTransform ℓ a b, qInv ℓ a τ = ∫ s in 0..b, (b - s) / ℓ (a + s)`
 for `a, b ≥ 0`. -/
@@ -533,6 +582,7 @@ private lemma integral_sub_id (b : ℝ) : ∫ s in (0 : ℝ)..b, (b - s) = b ^ 2
   have hid : IntervalIntegrable (fun s : ℝ ↦ s) volume 0 b := continuous_id.intervalIntegrable 0 b
   rw [intervalIntegral.integral_sub intervalIntegrable_const hid,
     intervalIntegral.integral_const, sub_zero, smul_eq_mul, integral_id]; ring
+
 /-- **Chebyshev synchronous integral inequality** for antitone integrable functions on `[0, L]`. -/
 theorem chebyshev_integral_ge_of_antitoneOn {φ h : ℝ → ℝ} {L : ℝ} (hL : 0 < L)
     (hφ : AntitoneOn φ (Icc 0 L)) (hh : AntitoneOn h (Icc 0 L))
@@ -574,6 +624,7 @@ private lemma contDiff_one_gradient {f : H → ℝ} (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (gradient f) :=
   (InnerProductSpace.toDual ℝ H).symm.toLinearIsometry.toContinuousLinearMap.contDiff.comp
     (hf.fderiv_right (by norm_num))
+
 /-- **Gradient-difference estimate** under generalized smoothness: for every smoothness modulus `ℓ`,
 generalized `ℓ`-smooth function `f : H → ℝ`, and `x, y : H`,
 `‖gradient f y - gradient f x‖ ≤ qInv ℓ ‖gradient f x‖ ‖y - x‖`. -/
@@ -666,6 +717,7 @@ theorem norm_gradient_sub_le_qInv {ℓ : ℝ → ℝ} {f : H → ℝ}
   have hle_R : qTransform ℓ a (v R) ≤ R :=
     le_of_tendsto (by simpa using hlim1.sub hlim2) (eventually_nhdsWithin_of_forall hreg)
   simpa [v, hγR] using (le_qInv_iff hℓ ha hR.le hvR).mpr hle_R
+
 /-- **Integral function-increment estimate** under generalized smoothness: for every smoothness
 modulus `ℓ`, generalized `ℓ`-smooth function `f : H → ℝ`, and `x, y : H`,
 `f y ≤ f x + ⟪gradient f x, y - x⟫_ℝ + ∫ τ in 0..‖y - x‖, qInv ℓ ‖gradient f x‖ τ`. -/
@@ -733,6 +785,7 @@ theorem descent_along_unit_dir {ℓ : ℝ → ℝ} {f : H → ℝ}
       show ⟪gradient f x, x - η • d - x⟫_ℝ = -(b * η) by
         rw [hdiff, inner_neg_right, real_inner_smul_right]; ring] at hinc
   linarith [mul_qTransform_sub_integral_qInv hℓ (norm_nonneg (gradient f x)) hb]
+
 /-- **Chebyshev steepest-descent lower bound**:
 `(a / 2) * qTransform ℓ a a ≤ ∫ s in 0..a, (a - s) / ℓ (a + s)` for every `a > 0`. -/
 theorem half_mul_qTransform_le_integral_descent {ℓ : ℝ → ℝ}
@@ -750,6 +803,7 @@ theorem half_mul_qTransform_le_integral_descent {ℓ : ℝ → ℝ}
       intervalIntegral.integral_congr fun _ _ ↦ (div_eq_mul_inv _ _).symm] at hcheb
   linarith [show (1 / a) * (a ^ 2 / 2) * qTransform ℓ a a = (a / 2) * qTransform ℓ a a by
     field_simp [ha.ne']]
+
 /-- **Monotonicity descent lower bound** for any `0 ≤ b ≤ a` with `a > 0`:
 `b ^ 2 / (2 * ℓ (2 * a)) ≤ ∫ s in 0..b, (b - s) / ℓ (a + s)`. -/
 theorem sq_div_two_mul_le_integral_descent_of_le {ℓ : ℝ → ℝ}
@@ -766,12 +820,14 @@ theorem sq_div_two_mul_le_integral_descent_of_le {ℓ : ℝ → ℝ}
           (by linarith [hs.2]))
   rw [intervalIntegral.integral_div, integral_sub_id b] at hmono
   linarith [show b ^ 2 / 2 / ℓ (2 * a) = b ^ 2 / (2 * ℓ (2 * a)) by ring]
+
 /-- **Monotonicity steepest-descent lower bound**:
 `a ^ 2 / (2 * ℓ (2 * a)) ≤ ∫ s in 0..a, (a - s) / ℓ (a + s)` for `a > 0`. -/
 theorem sq_div_two_mul_le_integral_descent {ℓ : ℝ → ℝ}
     (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 < a) :
     a ^ 2 / (2 * ℓ (2 * a)) ≤ ∫ s in (0 : ℝ)..a, (a - s) / ℓ (a + s) :=
   sq_div_two_mul_le_integral_descent_of_le hℓ ha ha.le (le_refl a)
+
 /-- **Angle-certified directional descent lower bound**: for `a > 0`, `c ≥ 0`, `c * a ≤ b ≤ a`,
 `c ^ 2 * a ^ 2 / (4 * ℓ (2 * a)) ≤ ∫ s in 0..b, (b - s) / ℓ (a + s)`. -/
 theorem angle_certified_le_integral_descent {ℓ : ℝ → ℝ}
@@ -787,6 +843,7 @@ theorem angle_certified_le_integral_descent {ℓ : ℝ → ℝ}
         linarith [show b ^ 2 / (2 * ℓ (2 * a)) = 2 * (b ^ 2 / (4 * ℓ (2 * a))) by ring]
     _ ≤ ∫ s in (0 : ℝ)..b, (b - s) / ℓ (a + s) :=
         sq_div_two_mul_le_integral_descent_of_le hℓ ha ((mul_nonneg hc ha.le).trans hcb) hba
+
 /-- **Projected descent lemma** under generalized smoothness: for closed convex `Ω : Set H`,
 `x ∈ Ω`, `g = gradient f x`, `a = ‖g‖`, step `γ = if a = 0 then 0 else qTransform ℓ a a / a`,
 projected iterate `x⁺ = metricProj Ω (x - γ • g)`, and gradient mapping
@@ -841,20 +898,25 @@ section TwoStageTelescoping
 /-- Stationarity potential `Φ_ℓ(a) = a² / ℓ(2 a)` for `a ≠ 0`, with explicit zero convention
 `Φ_ℓ(0) = 0`. -/
 noncomputable def smoothPhi (ℓ : ℝ → ℝ) (a : ℝ) : ℝ := if a = 0 then 0 else a ^ 2 / ℓ (2 * a)
+
 /-- Definitional unfolding of `Optimization.smoothPhi`. -/
 theorem smoothPhi_def (ℓ : ℝ → ℝ) (a : ℝ) :
     smoothPhi ℓ a = if a = 0 then 0 else a ^ 2 / ℓ (2 * a) := rfl
+
 @[simp, grind =]
 theorem smoothPhi_zero (ℓ : ℝ → ℝ) : smoothPhi ℓ 0 = 0 := ite_eq_left rfl
+
 /-- Evaluation of `smoothPhi` at a nonzero argument. -/
 theorem smoothPhi_of_ne_zero (ℓ : ℝ → ℝ) {a : ℝ} (ha : a ≠ 0) :
     smoothPhi ℓ a = a ^ 2 / ℓ (2 * a) := ite_eq_right ha
+
 /-- Nonnegativity of `smoothPhi ℓ a` for a smoothness modulus `ℓ` and `a ≥ 0`. -/
 theorem smoothPhi_nonneg {ℓ : ℝ → ℝ} (hℓ : IsSmoothnessModulus ℓ) {a : ℝ} (ha : 0 ≤ a) :
     0 ≤ smoothPhi ℓ a := by
   by_cases ha0 : a = 0
   · simp [ha0]
   · rw [smoothPhi_of_ne_zero ℓ ha0]; exact div_nonneg (sq_nonneg a) (hℓ.nonneg (by linarith))
+
 /-- Evaluation of `smoothPhi (powerModulus p L₀ Lp) a` for `a > 0`. -/
 theorem smoothPhi_powerModulus_of_pos {p L₀ Lp a : ℝ} (ha : 0 < a) :
     smoothPhi (powerModulus p L₀ Lp) a = a ^ 2 / (L₀ + 2 ^ p * Lp * a ^ p) := by
@@ -870,12 +932,14 @@ private lemma sum_smoothPhi_filter_le (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (ha : 
     rcases eq_or_lt_of_le (ha t) with h | h
     · simp [← h]
     · rw [smoothPhi_powerModulus_of_pos h]; positivity).trans hsum
+
 private lemma powerDen_pos (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L₀ + Lp) {g : ℝ}
     (hg : 0 < g) : 0 < L₀ + 2 ^ p * Lp * g ^ p := by
   rcases eq_or_lt_of_le hL0 with rfl | hL0'
   · have : 0 < Lp := by linarith
     positivity
   · positivity
+
 /-- **Two-stage telescoping split (small-gradient regime)**: summing `a t ^ 2` over the
 small-gradient iterations `2 ^ p * Lp * (a t) ^ p ≤ L₀` is bounded by `2 * L₀ * C`. -/
 theorem two_stage_small_sum (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L₀ + Lp)
@@ -896,6 +960,7 @@ theorem two_stage_small_sum (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L₀
     _ = 2 * L₀ * ∑ t ∈ S, smoothPhi (powerModulus p L₀ Lp) (a t) := (Finset.mul_sum ..).symm
     _ ≤ 2 * L₀ * C := mul_le_mul_of_nonneg_left
         (sum_smoothPhi_filter_le hL0 hLp ha hsum _) (by linarith)
+
 /-- **Two-stage telescoping split (large-gradient regime)**: summing `(a t) ^ (2 - p)` over the
 large-gradient iterations `L₀ < 2 ^ p * Lp * (a t) ^ p` is bounded by `2 ^ (1 + p) * Lp * C`. -/
 theorem two_stage_large_sum (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (ha : ∀ t, 0 ≤ a t)
@@ -942,6 +1007,7 @@ theorem two_stage_small_inf' (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L�
   have hdiv : m ^ 2 ≤ 2 * L₀ * C / S.card :=
     (le_div_iff₀ (Nat.cast_pos.mpr hne.card_pos)).mpr (by linarith)
   simpa [Real.sqrt_sq hm] using Real.sqrt_le_sqrt hdiv
+
 /-- Existential witness on the small-gradient set `S_T` (when nonempty). -/
 theorem two_stage_small_exists (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L₀ + Lp)
     (ha : ∀ t, 0 ≤ a t)
@@ -952,6 +1018,7 @@ theorem two_stage_small_exists (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (hpos : 0 < L
         ((Finset.range T).filter (fun t ↦ 2 ^ p * Lp * (a t) ^ p ≤ L₀)).card) := by
   obtain ⟨t, ht, hmin⟩ := Finset.exists_mem_eq_inf' hne a
   exact ⟨t, ht, hmin ▸ two_stage_small_inf' hL0 hLp hpos ha hsum hne⟩
+
 /-- Regime-specific minimum bound on the large-gradient set `L_T` (when nonempty). -/
 theorem two_stage_large_inf' (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (ha : ∀ t, 0 ≤ a t)
     (hsum : ∑ t ∈ Finset.range T, smoothPhi (powerModulus p L₀ Lp) (a t) ≤ C)
@@ -974,6 +1041,7 @@ theorem two_stage_large_inf' (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (
     (le_div_iff₀ (Nat.cast_pos.mpr hne.card_pos)).mpr (by linarith)
   have hinv := Real.rpow_le_rpow (Real.rpow_nonneg hm _) hdiv (div_nonneg zero_le_one h2mp.le)
   rwa [← Real.rpow_mul hm, mul_one_div_cancel h2mp.ne', Real.rpow_one] at hinv
+
 /-- Existential witness on the large-gradient set `L_T` (when nonempty). -/
 theorem two_stage_large_exists (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp) (ha : ∀ t, 0 ≤ a t)
     (hsum : ∑ t ∈ Finset.range T, smoothPhi (powerModulus p L₀ Lp) (a t) ≤ C)
@@ -984,6 +1052,7 @@ theorem two_stage_large_exists (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp)
           (1 / (2 - p)) := by
   obtain ⟨t, ht, hmin⟩ := Finset.exists_mem_eq_inf' hne a
   exact ⟨t, ht, hmin ▸ two_stage_large_inf' hp1 hL0 hLp ha hsum hne⟩
+
 /-- **Additive complexity bound** from the two-stage telescoping split: if `T ≥ 1` and
 `2 * L₀ * C / ε ^ 2 + 2 ^ (1 + p) * Lp * C / ε ^ (2 - p) ≤ T`, then `∃ t < T, a t ≤ ε`. -/
 theorem two_stage_additive_complexity {ε : ℝ} (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp)
@@ -1024,6 +1093,7 @@ theorem two_stage_additive_complexity {ε : ℝ} (hp1 : p < 1) (hL0 : 0 ≤ L₀
       rw [hSe, hLe, Finset.card_empty] at hpart; omega
     have hS0' : (S.card : ℝ) = 0 := by simp [hSe]
     linarith [hL_lt hLne, show 0 ≤ 2 * L₀ * C / ε ^ 2 by positivity]
+
 /-- **Explicit no-max convergence rate** from the two-stage telescoping split for `T ≥ 1`:
 `∃ t < T, a t ≤ √(4 L₀ C / T) + (2 ^ (2 + p) Lp C / T) ^ (1 / (2 - p))`. -/
 theorem two_stage_no_max_rate (hp0 : 0 ≤ p) (hp1 : p < 1) (hL0 : 0 ≤ L₀) (hLp : 0 ≤ Lp)
@@ -1083,6 +1153,7 @@ theorem two_stage_large_sum_two_thirds {L₀ L23 C : ℝ} {a : ℕ → ℝ} {T :
   simpa only [show (2 : ℝ) - 2 / 3 = 4 / 3 by norm_num,
     show (1 : ℝ) + 2 / 3 = 5 / 3 by norm_num] using
     two_stage_large_sum (p := (2 : ℝ) / 3) (by norm_num) hL0 hL23 ha hsum
+
 /-- Exact `p = 2 / 3` specialization of `two_stage_additive_complexity`. -/
 theorem two_stage_additive_complexity_two_thirds {L₀ L23 C ε : ℝ} {a : ℕ → ℝ} {T : ℕ}
     (hL0 : 0 ≤ L₀) (hL23 : 0 ≤ L23) (hpos : 0 < L₀ + L23) (hC : 0 ≤ C) (hε : 0 < ε)
@@ -1093,6 +1164,7 @@ theorem two_stage_additive_complexity_two_thirds {L₀ L23 C ε : ℝ} {a : ℕ 
   two_stage_additive_complexity (p := (2 : ℝ) / 3) (by norm_num) hL0 hL23 hpos hC hε hT ha hsum
     (by simpa only [show (1 : ℝ) + 2 / 3 = 5 / 3 by norm_num,
       show (2 : ℝ) - 2 / 3 = 4 / 3 by norm_num] using hcomp)
+
 /-- Exact `p = 2 / 3` specialization of `two_stage_no_max_rate`. -/
 theorem two_stage_no_max_rate_two_thirds {L₀ L23 C : ℝ} {a : ℕ → ℝ} {T : ℕ}
     (hL0 : 0 ≤ L₀) (hL23 : 0 ≤ L23) (hpos : 0 < L₀ + L23) (hC : 0 ≤ C)
@@ -1114,6 +1186,7 @@ theorem isSmoothnessModulus_powerModulus_two_thirds :
     IsSmoothnessModulus (powerModulus (2 / 3) 0 1) :=
   isSmoothnessModulus_powerModulus (by norm_num) (by norm_num) (le_refl 0) (by norm_num)
     (by norm_num)
+
 /-- Negative smoothness-modulus witness: the linear modulus `g ↦ g` fails `IsSmoothnessModulus`
 because `v ↦ v⁻¹` is not integrable near `0`. -/
 theorem not_isSmoothnessModulus_id : ¬ IsSmoothnessModulus (fun g : ℝ ↦ g) := fun h ↦ by
@@ -1122,15 +1195,18 @@ theorem not_isSmoothnessModulus_id : ¬ IsSmoothnessModulus (fun g : ℝ ↦ g) 
   rcases intervalIntegrable_inv_iff.mp hint with h01 | h0
   · norm_num at h01
   · exact h0 (by simp)
+
 private lemma gradient_quartic : gradient (fun x : ℝ ↦ x ^ 4 / 4) = fun x : ℝ ↦ x ^ 3 := by
   ext x; rw [gradient_eq_deriv']
   exact (by convert (hasDerivAt_pow 4 x).div_const (4 : ℝ) using 1; ring :
     HasDerivAt (fun x : ℝ ↦ x ^ 4 / 4) (x ^ 3) x).deriv
+
 private lemma norm_fderiv_gradient_quartic (x : ℝ) :
     ‖fderiv ℝ (gradient (fun t : ℝ ↦ t ^ 4 / 4)) x‖ = 3 * x ^ 2 := by
   rw [gradient_quartic, (show HasDerivAt (fun t : ℝ ↦ t ^ 3) (3 * x ^ 2) x by
     simpa using hasDerivAt_pow 3 x).hasFDerivAt.fderiv, ContinuousLinearMap.norm_toSpanSingleton,
     Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+
 /-- Positive generalized-smoothness witness on `ℝ`: the quartic `x ↦ x ^ 4 / 4` satisfies
 `IsPowerSmooth (2 / 3) 0 3` with exact Hessian-gradient equality `3 x² = 3 |x³|^(2/3)`. -/
 theorem isPowerSmooth_quartic : IsPowerSmooth (2 / 3) 0 3 (fun x : ℝ ↦ x ^ 4 / 4) := by
@@ -1139,6 +1215,7 @@ theorem isPowerSmooth_quartic : IsPowerSmooth (2 / 3) 0 3 (fun x : ℝ ↦ x ^ 4
   rw [norm_fderiv_gradient_quartic, gradient_quartic, powerModulus_apply, zero_add,
     Real.norm_eq_abs, abs_pow, ← Real.rpow_natCast |x| 3, ← Real.rpow_mul (abs_nonneg x)]
   norm_num
+
 /-- Sharpness witness: the quartic `x ↦ x ^ 4 / 4` does not satisfy classical `L`-smoothness
 `IsPowerSmooth 0 L 0` for any `L : ℝ`. -/
 theorem not_isPowerSmooth_zero_quartic (L : ℝ) :
@@ -1146,6 +1223,7 @@ theorem not_isPowerSmooth_zero_quartic (L : ℝ) :
   have hle := h.isGeneralizedSmooth.norm_fderiv_gradient_le (max L 0 + 1)
   rw [norm_fderiv_gradient_quartic, powerModulus_apply, zero_mul, add_zero] at hle
   nlinarith [le_max_right L 0, le_max_left L 0]
+
 /-- Positive witness on `EuclideanSpace ℝ (Fin 2)`: the quadratic `x ↦ (1 / 2) * ‖x‖ ^ 2` satisfies
 classical `1`-smoothness `IsPowerSmooth 0 1 0`. -/
 theorem isPowerSmooth_half_norm_sq :

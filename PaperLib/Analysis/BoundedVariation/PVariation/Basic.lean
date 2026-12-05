@@ -52,50 +52,64 @@ supremum of `∑ i ∈ Finset.range n, edist (f (u (i + 1))) (f (u i)) ^ p` over
 noncomputable def ePVariationOn (p : ℝ) (f : α → M) (s : Set α) : ℝ≥0∞ :=
   ⨆ q : ℕ × { u : ℕ → α // Monotone u ∧ ∀ i, u i ∈ s },
     ∑ i ∈ Finset.range q.1, edist (f (q.2.1 (i + 1))) (f (q.2.1 i)) ^ p
+
 /-- Explicit unfolding of `ePVariationOn`. -/
 theorem ePVariationOn_def (p : ℝ) (f : α → M) (s : Set α) :
     ePVariationOn p f s = ⨆ q : ℕ × { u : ℕ → α // Monotone u ∧ ∀ i, u i ∈ s },
       ∑ i ∈ Finset.range q.1, edist (f (q.2.1 (i + 1))) (f (q.2.1 i)) ^ p := by rfl
+
 /-- A function `f : α → M` has finite $p$-variation on `s : Set α` if `ePVariationOn p f s ≠ ⊤`. -/
 def HasFinitePVariationOn (p : ℝ) (f : α → M) (s : Set α) : Prop := ePVariationOn p f s ≠ ⊤
+
 /-- Characterization of `HasFinitePVariationOn` as `ePVariationOn p f s ≠ ⊤`. -/
 @[simp, grind =] theorem hasFinitePVariationOn_iff {p : ℝ} {f : α → M} {s : Set α} :
     HasFinitePVariationOn p f s ↔ ePVariationOn p f s ≠ ⊤ := Iff.rfl
+
 /-- Characterization of `HasFinitePVariationOn` as `ePVariationOn p f s < ⊤`. -/
 theorem hasFinitePVariationOn_iff_lt_top {p : ℝ} {f : α → M} {s : Set α} :
     HasFinitePVariationOn p f s ↔ ePVariationOn p f s < ⊤ := lt_top_iff_ne_top.symm
+
 /-- If `f` has finite $p$-variation on `s`, then `ePVariationOn p f s < ⊤`. -/
 theorem HasFinitePVariationOn.lt_top {p : ℝ} {f : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) : ePVariationOn p f s < ⊤ := lt_top_iff_ne_top.mpr hf
+
 /-- The real $p$-variation seminorm `(ePVariationOn p f s).toReal ^ (1 / p)` of `f` on `s`. -/
 noncomputable def pVariationSeminorm (p : ℝ) (f : α → M) (s : Set α) : ℝ :=
   (ePVariationOn p f s).toReal ^ (1 / p)
+
 /-- Explicit unfolding of `pVariationSeminorm`. -/
 theorem pVariationSeminorm_def (p : ℝ) (f : α → M) (s : Set α) :
     pVariationSeminorm p f s = (ePVariationOn p f s).toReal ^ (1 / p) := by rfl
+
 /-- `pVariationSeminorm` is nonnegative for all `p : ℝ`, `f`, and `s`. -/
 theorem pVariationSeminorm_nonneg (p : ℝ) (f : α → M) (s : Set α) :
     0 ≤ pVariationSeminorm p f s := Real.rpow_nonneg ENNReal.toReal_nonneg _
+
 /-- At `p = 1`, `ePVariationOn` coincides with `eVariationOn`. -/
 @[simp, grind =] theorem ePVariationOn_one (f : α → M) (s : Set α) :
     ePVariationOn 1 f s = eVariationOn f s := by simp [ePVariationOn_def, eVariationOn]
+
 /-- At `p = 1`, `HasFinitePVariationOn` coincides with `BoundedVariationOn`. -/
 theorem hasFinitePVariationOn_one_iff (f : α → M) (s : Set α) :
     HasFinitePVariationOn 1 f s ↔ BoundedVariationOn f s := by simp [BoundedVariationOn]
+
 /-- At `p = 1`, `pVariationSeminorm` equals `(eVariationOn f s).toReal`. -/
 @[simp, grind =] theorem pVariationSeminorm_one (f : α → M) (s : Set α) :
     pVariationSeminorm 1 f s = (eVariationOn f s).toReal := by simp [pVariationSeminorm_def]
+
 /-- For `0 < p`, `pVariationSeminorm p f s ^ p = (ePVariationOn p f s).toReal`. -/
 theorem pVariationSeminorm_rpow {p : ℝ} (hp : 0 < p) (f : α → M) (s : Set α) :
     pVariationSeminorm p f s ^ p = (ePVariationOn p f s).toReal := by
   rw [pVariationSeminorm_def, ← Real.rpow_mul ENNReal.toReal_nonneg, one_div_mul_cancel hp.ne',
     Real.rpow_one]
+
 /-- For `0 < p` and finite $p$-variation, `ofReal (pVariationSeminorm p f s)` is `V_p ^ (1 / p)`. -/
 theorem ofReal_pVariationSeminorm {p : ℝ} (hp : 0 < p) {f : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) :
     ENNReal.ofReal (pVariationSeminorm p f s) = ePVariationOn p f s ^ (1 / p) := by
   rw [pVariationSeminorm_def, ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg (by positivity),
     ENNReal.ofReal_toReal hf]
+
 /-- For `0 < p` and finite $p$-variation, `ofReal (pVariationSeminorm ^ p)` recovers `V_p`. -/
 theorem ofReal_pVariationSeminorm_rpow {p : ℝ} (hp : 0 < p) {f : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) :
@@ -108,6 +122,7 @@ theorem sum_le {p : ℝ} {f : α → M} {s : Set α} {n : ℕ} {u : ℕ → α}
     (hu : Monotone u) (hus : ∀ i, u i ∈ s) :
     (∑ i ∈ Finset.range n, edist (f (u (i + 1))) (f (u i)) ^ p) ≤ ePVariationOn p f s :=
   le_iSup_of_le ⟨n, u, hu, hus⟩ le_rfl
+
 /-- Monotone chain lower bound over `Finset.Ico m n` for `u` monotone on `Set.Icc m n`. -/
 theorem sum_le_of_monotoneOn_Icc {p : ℝ} {f : α → M} {s : Set α} {m n : ℕ} {u : ℕ → α}
     (hu : MonotoneOn u (Icc m n)) (hus : ∀ i ∈ Icc m n, u i ∈ s) :
@@ -126,6 +141,7 @@ theorem sum_le_of_monotoneOn_Icc {p : ℝ} {f : α → M} {s : Set α} {m n : �
         Finset.sum_mono_set _ (Nat.Iio_eq_range n ▸ Finset.Ico_subset_Iio_self)
     _ ≤ ePVariationOn p f s :=
         sum_le (fun _ _ h ↦ hu (π _).2 (π _).2 (monotone_projIcc hmn h)) fun _ ↦ hus _ (π _).2
+
 /-- Monotone chain lower bound over `Finset.range n` for `u` monotone on `Set.Iic n`. -/
 theorem sum_le_of_monotoneOn_Iic {p : ℝ} {f : α → M} {s : Set α} {n : ℕ} {u : ℕ → α}
     (hu : MonotoneOn u (Iic n)) (hus : ∀ i ≤ n, u i ∈ s) :
@@ -140,6 +156,7 @@ theorem ePVariationOn_le_iff {p : ℝ} {f : α → M} {s : Set α} {B : ℝ≥0�
   ⟨fun h _ _ hu hus ↦ (ePVariationOn.sum_le_of_monotoneOn_Iic hu hus).trans h, fun h ↦ by
     rw [ePVariationOn_def]
     exact iSup_le fun ⟨n, u, hu, hus⟩ ↦ h n u (hu.monotoneOn _) fun i _ ↦ hus i⟩
+
 /-- For `0 < p` and finite $p$-variation, monotone chain sums are bounded by the $p$-th power. -/
 theorem HasFinitePVariationOn.sum_dist_rpow_le {p : ℝ} {f : α → E} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hp : 0 < p) {n : ℕ} {u : ℕ → α}
@@ -148,6 +165,7 @@ theorem HasFinitePVariationOn.sum_dist_rpow_le {p : ℝ} {f : α → E} {s : Set
   rw [← ENNReal.ofReal_le_ofReal_iff (Real.rpow_nonneg (pVariationSeminorm_nonneg p f s) p),
     ofReal_pVariationSeminorm_rpow hp hf, ← sum_edist_rpow_eq_ofReal hp.le]
   exact ePVariationOn.sum_le_of_monotoneOn_Iic hu hus
+
 /-- Uniformly bounded real $p$-variation sums (`0 < p`) imply `HasFinitePVariationOn p f s`. -/
 theorem hasFinitePVariationOn_of_sum_dist_rpow_le {p : ℝ} (hp : 0 < p) {f : α → E} {s : Set α}
     {C : ℝ} (hC : ∀ (n : ℕ) (u : ℕ → α), MonotoneOn u (Iic n) → (∀ i ≤ n, u i ∈ s) →
@@ -156,6 +174,7 @@ theorem hasFinitePVariationOn_of_sum_dist_rpow_le {p : ℝ} (hp : 0 < p) {f : α
   ne_top_of_le_ne_top (b := ENNReal.ofReal C) ENNReal.ofReal_ne_top <|
     ePVariationOn_le_iff.mpr fun n u hu hus ↦
       sum_edist_rpow_eq_ofReal hp.le f n u ▸ ENNReal.ofReal_le_ofReal (hC n u hu hus)
+
 /-- Uniform bound `B ^ p` (`0 < p`, `0 ≤ B`) on monotone chains gives `pVariationSeminorm ≤ B`. -/
 theorem pVariationSeminorm_le_of_sum_dist_rpow_le {p : ℝ} (hp : 0 < p) {f : α → E} {s : Set α}
     {B : ℝ} (hB : 0 ≤ B) (h : ∀ (n : ℕ) (u : ℕ → α), MonotoneOn u (Iic n) → (∀ i ≤ n, u i ∈ s) →
@@ -169,6 +188,7 @@ theorem pVariationSeminorm_le_of_sum_dist_rpow_le {p : ℝ} (hp : 0 < p) {f : α
       ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
   exact (Real.rpow_le_rpow ENNReal.toReal_nonneg htoReal (one_div_nonneg.mpr hp.le)).trans_eq
     (by rw [← Real.rpow_mul hB, mul_one_div_cancel hp.ne', Real.rpow_one])
+
 /-- Upper-bound characterization of `pVariationSeminorm p f s ≤ B` (`0 < p`, `0 ≤ B`, finite
 $p$-variation) via finite monotone chains on `Set.Iic n` in `s`. -/
 theorem pVariationSeminorm_le_iff {p : ℝ} (hp : 0 < p) {f : α → E} {s : Set α}
@@ -178,6 +198,7 @@ theorem pVariationSeminorm_le_iff {p : ℝ} (hp : 0 < p) {f : α → E} {s : Set
   ⟨fun h _ _ hu hus ↦ (hf.sum_dist_rpow_le hp hu hus).trans
     (Real.rpow_le_rpow (pVariationSeminorm_nonneg p f s) h hp.le),
     pVariationSeminorm_le_of_sum_dist_rpow_le hp hB⟩
+
 /-- Two-point lower bound: for `x, y ∈ s`, `edist (f x) (f y) ^ p ≤ ePVariationOn p f s`. -/
 theorem edist_rpow_le_ePVariationOn {p : ℝ} {f : α → M} {s : Set α} {x y : α}
     (hx : x ∈ s) (hy : y ∈ s) : edist (f x) (f y) ^ p ≤ ePVariationOn p f s := by
@@ -188,6 +209,7 @@ theorem edist_rpow_le_ePVariationOn {p : ℝ} {f : α → M} {s : Set α} {x y :
   have hus : ∀ i, u i ∈ s := fun | 0 => hy | (_ + 1) => hx
   simpa only [Finset.sum_range_one, u, zero_add, one_ne_zero, ↓reduceIte] using
     ePVariationOn.sum_le (p := p) (f := f) (n := 1) hu hus
+
 /-- Pointwise oscillation bound (`0 < p`): `dist (f x) (f y) ≤ pVariationSeminorm p f s` on `s`. -/
 theorem HasFinitePVariationOn.dist_le_pVariationSeminorm {p : ℝ} {f : α → E} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hp : 0 < p) {x y : α} (hx : x ∈ s) (hy : y ∈ s) :
@@ -197,6 +219,7 @@ theorem HasFinitePVariationOn.dist_le_pVariationSeminorm {p : ℝ} {f : α → E
   rw [← ENNReal.rpow_mul, mul_one_div_cancel hp.ne', ENNReal.rpow_one,
     ← ofReal_pVariationSeminorm hp hf, edist_dist] at hpow
   exact (ENNReal.ofReal_le_ofReal_iff (pVariationSeminorm_nonneg p f s)).mp hpow
+
 /-- For `0 < p`, `ePVariationOn p f s = 0` iff `edist (f x) (f y) = 0` for all `x, y ∈ s`. -/
 theorem ePVariationOn.eq_zero_iff {p : ℝ} (hp : 0 < p) (f : α → M) {s : Set α} :
     ePVariationOn p f s = 0 ↔ ∀ x ∈ s, ∀ y ∈ s, edist (f x) (f y) = 0 := by
@@ -208,75 +231,92 @@ theorem ePVariationOn.eq_zero_iff {p : ℝ} (hp : 0 < p) (f : α → M) {s : Set
     rintro ⟨n, u, _, hus⟩
     exact Finset.sum_eq_zero fun i _ ↦ by
       rw [h _ (hus (i + 1)) _ (hus i), ENNReal.zero_rpow_of_pos hp]
+
 /-- Extended $p$-variation on the empty set is `0` for every exponent `p : ℝ`. -/
 @[simp, grind =] theorem ePVariationOn_empty (p : ℝ) (f : α → M) : ePVariationOn p f ∅ = 0 := by
   have : IsEmpty (ℕ × { u : ℕ → α // Monotone u ∧ ∀ i, u i ∈ (∅ : Set α) }) := ⟨fun q ↦ q.2.2.2 0⟩
   simp [ePVariationOn_def]
+
 /-- Every function has finite $p$-variation on the empty set for every `p : ℝ`. -/
 theorem hasFinitePVariationOn_empty (p : ℝ) (f : α → M) : HasFinitePVariationOn p f ∅ := by simp
+
 /-- For `0 < p`, `pVariationSeminorm` on the empty set vanishes. -/
 @[simp] theorem pVariationSeminorm_empty {p : ℝ} (hp : 0 < p) (f : α → M) :
     pVariationSeminorm p f ∅ = 0 := by
   rw [pVariationSeminorm_def, ePVariationOn_empty, ENNReal.toReal_zero,
     Real.zero_rpow (one_div_ne_zero hp.ne')]
+
 /-- For `0 < p`, the extended $p$-variation on any subsingleton set is `0`. -/
 theorem ePVariationOn_subsingleton {p : ℝ} (hp : 0 < p) (f : α → M) {s : Set α}
     (hs : s.Subsingleton) : ePVariationOn p f s = 0 :=
   (ePVariationOn.eq_zero_iff hp f).mpr fun x hx y hy ↦ by rw [hs hx hy, edist_self]
+
 /-- For `0 < p`, every function has finite $p$-variation on a subsingleton set. -/
 theorem HasFinitePVariationOn.of_subsingleton {p : ℝ} (hp : 0 < p) (f : α → M) {s : Set α}
     (hs : s.Subsingleton) : HasFinitePVariationOn p f s := by
   simp [ePVariationOn_subsingleton hp f hs]
+
 /-- For `0 < p`, `pVariationSeminorm` on any subsingleton set vanishes. -/
 theorem pVariationSeminorm_subsingleton {p : ℝ} (hp : 0 < p) (f : α → M) {s : Set α}
     (hs : s.Subsingleton) : pVariationSeminorm p f s = 0 := by
   rw [pVariationSeminorm_def, ePVariationOn_subsingleton hp f hs, ENNReal.toReal_zero,
     Real.zero_rpow (one_div_ne_zero hp.ne')]
+
 /-- For `0 < p`, the extended $p$-variation of a constant map is `0`. -/
 @[simp] theorem ePVariationOn_const {p : ℝ} (hp : 0 < p) (c : M) (s : Set α) :
     ePVariationOn p (fun _ ↦ c) s = 0 :=
   (ePVariationOn.eq_zero_iff hp _).mpr fun _ _ _ _ ↦ edist_self c
+
 /-- For `0 < p`, a constant map has finite $p$-variation on any set. -/
 theorem hasFinitePVariationOn_const {p : ℝ} (hp : 0 < p) (c : M) (s : Set α) :
     HasFinitePVariationOn p (fun _ ↦ c) s := by simp [ePVariationOn_const hp]
+
 /-- For `0 < p`, `pVariationSeminorm` of a constant map vanishes. -/
 @[simp] theorem pVariationSeminorm_const {p : ℝ} (hp : 0 < p) (c : M) (s : Set α) :
     pVariationSeminorm p (fun _ ↦ c) s = 0 := by
   rw [pVariationSeminorm_def, ePVariationOn_const hp, ENNReal.toReal_zero,
     Real.zero_rpow (one_div_ne_zero hp.ne')]
+
 /-- Domain monotonicity of `ePVariationOn`. -/
 theorem ePVariationOn.mono {p : ℝ} (f : α → M) {s t : Set α} (hst : s ⊆ t) :
     ePVariationOn p f s ≤ ePVariationOn p f t := by
   rw [ePVariationOn_def]
   exact iSup_le fun ⟨_, _, hu, hus⟩ ↦ ePVariationOn.sum_le hu fun i ↦ hst (hus i)
+
 /-- Domain monotonicity of `HasFinitePVariationOn`. -/
 theorem HasFinitePVariationOn.mono {p : ℝ} {f : α → M} {s t : Set α}
     (hf : HasFinitePVariationOn p f t) (hst : s ⊆ t) : HasFinitePVariationOn p f s :=
   ne_top_of_le_ne_top hf (ePVariationOn.mono f hst)
+
 /-- Domain monotonicity of `pVariationSeminorm` (`0 < p`, `s ⊆ t`). -/
 theorem pVariationSeminorm_mono {p : ℝ} (hp : 0 < p) {f : α → M} {s t : Set α} (hst : s ⊆ t)
     (hf : HasFinitePVariationOn p f t) :
     pVariationSeminorm p f s ≤ pVariationSeminorm p f t :=
   Real.rpow_le_rpow ENNReal.toReal_nonneg (ENNReal.toReal_mono hf (ePVariationOn.mono f hst))
     (one_div_nonneg.mpr hp.le)
+
 /-- `ePVariationOn` depends only on the values of `f` on `s`. -/
 theorem ePVariationOn.congr {p : ℝ} {f g : α → M} {s : Set α} (h : EqOn f g s) :
     ePVariationOn p f s = ePVariationOn p g s := by
   rw [ePVariationOn_def, ePVariationOn_def]
   exact iSup_congr fun q ↦ Finset.sum_congr rfl fun i _ ↦ by
     rw [h (q.2.2.2 (i + 1)), h (q.2.2.2 i)]
+
 /-- `HasFinitePVariationOn` transfers across `EqOn` on `s`. -/
 theorem HasFinitePVariationOn.congr {p : ℝ} {f g : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (h : EqOn f g s) : HasFinitePVariationOn p g s := by
   rwa [hasFinitePVariationOn_iff, ← ePVariationOn.congr h]
+
 /-- Equivalence of `HasFinitePVariationOn` for maps agreeing on `s`. -/
 theorem hasFinitePVariationOn_congr {p : ℝ} {f g : α → M} {s : Set α} (h : EqOn f g s) :
     HasFinitePVariationOn p f s ↔ HasFinitePVariationOn p g s :=
   ⟨fun hf ↦ hf.congr h, fun hg ↦ hg.congr h.symm⟩
+
 /-- `pVariationSeminorm` depends only on the values of `f` on `s`. -/
 theorem pVariationSeminorm_congr {p : ℝ} {f g : α → M} {s : Set α} (h : EqOn f g s) :
     pVariationSeminorm p f s = pVariationSeminorm p g s := by
   rw [pVariationSeminorm_def, pVariationSeminorm_def, ePVariationOn.congr h]
+
 /-- Lower semicontinuity of `ePVariationOn` in `liminf` form under pointwise convergence on `s`. -/
 theorem ePVariationOn_le_liminf_of_tendsto {ι : Type*} {l : Filter ι} {p : ℝ} {F : ι → α → M}
     {f : α → M} {s : Set α} (hF : ∀ x ∈ s, Tendsto (fun j ↦ F j x) l (𝓝 (f x))) :
@@ -290,11 +330,13 @@ theorem ePVariationOn_le_liminf_of_tendsto {ι : Type*} {l : Filter ι} {p : ℝ
     tendsto_finsetSum _ fun i _ ↦
       ((hF (u (i + 1)) (hus (i + 1))).edist (hF (u i) (hus i))).ennrpow_const p
   exact (htend.eventually_const_lt hlt).mono fun _ hj ↦ hj.trans_le (ePVariationOn.sum_le hu hus)
+
 /-- Lower semicontinuity of `ePVariationOn` under pointwise convergence on `s`. -/
 theorem ePVariationOn_le_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {p : ℝ} {F : ι → α → M}
     {f : α → M} {s : Set α} {B : ℝ≥0∞} (hF : ∀ x ∈ s, Tendsto (fun j ↦ F j x) l (𝓝 (f x)))
     (hB : ∀ᶠ j in l, ePVariationOn p (F j) s ≤ B) : ePVariationOn p f s ≤ B :=
   (ePVariationOn_le_liminf_of_tendsto hF).trans (liminf_le_of_frequently_le' hB.frequently)
+
 /-- For `0 < p`, `ePVariationOn p f s` equals the supremum over chains strictly monotone on
 `Set.Iic n`. -/
 theorem ePVariationOn_eq_strictMonoOn {p : ℝ} (hp : 0 < p) (f : α → M) (s : Set α) :
@@ -337,6 +379,7 @@ theorem comp_le_of_monotoneOn {p : ℝ} (f : α → M) {s : Set α} {t : Set β}
   rw [ePVariationOn_def]
   exact iSup_le fun ⟨_, u, hu, ut⟩ ↦
     sum_le (fun _ _ xy ↦ hφ (ut _) (ut _) (hu xy)) fun i ↦ φst (ut i)
+
 /-- Monotone reparametrization invariance onto `φ '' t`. -/
 theorem comp_eq_of_monotoneOn {p : ℝ} (f : α → M) {t : Set β} (φ : β → α) (hφ : MonotoneOn φ t) :
     ePVariationOn p (f ∘ φ) t = ePVariationOn p f (φ '' t) := by
@@ -349,6 +392,7 @@ theorem comp_eq_of_monotoneOn {p : ℝ} (f : α → M) {t : Set β} (φ : β →
   have hψ : MonotoneOn ψ (φ '' t) := Function.monotoneOn_of_rightInvOn_of_mapsTo hφ ψφs ψts
   rw [← Function.comp_id f, ← congr (ψφs.comp_left : EqOn (f ∘ φ ∘ ψ) (f ∘ id) (φ '' t))]
   exact comp_le_of_monotoneOn (f ∘ φ) ψ hψ ψts
+
 /-- Antitone reparametrization upper bound. -/
 theorem comp_le_of_antitoneOn {p : ℝ} (f : α → M) {s : Set α} {t : Set β} (φ : β → α)
     (hφ : AntitoneOn φ t) (φst : MapsTo φ t s) :
@@ -361,6 +405,7 @@ theorem comp_le_of_antitoneOn {p : ℝ} (f : α → M) {s : Set α} {t : Set β}
       (fun _ _ xy ↦ hφ (ut _) (ut _) (hu (Nat.sub_le_sub_left xy n))) fun _ ↦ φst (ut _))
   rw [Finset.mem_range] at hx; dsimp only [Function.comp_apply]; rw [edist_comm]
   exact congrArg (· ^ p) (by congr 4 <;> omega)
+
 /-- Antitone reparametrization invariance onto `φ '' t`. -/
 theorem comp_eq_of_antitoneOn {p : ℝ} (f : α → M) {t : Set β} (φ : β → α) (hφ : AntitoneOn φ t) :
     ePVariationOn p (f ∘ φ) t = ePVariationOn p f (φ '' t) := by
@@ -373,6 +418,7 @@ theorem comp_eq_of_antitoneOn {p : ℝ} (f : α → M) {t : Set β} (φ : β →
   have hψ : AntitoneOn ψ (φ '' t) := Function.antitoneOn_of_rightInvOn_of_mapsTo hφ ψφs ψts
   rw [← Function.comp_id f, ← congr (ψφs.comp_left : EqOn (f ∘ φ ∘ ψ) (f ∘ id) (φ '' t))]
   exact comp_le_of_antitoneOn (f ∘ φ) ψ hψ ψts
+
 /-- Superadditivity of `ePVariationOn` across ordered sets (`∀ x ∈ s, ∀ y ∈ t, x ≤ y`). -/
 theorem add_le_union {p : ℝ} (f : α → M) {s t : Set α} (h : ∀ x ∈ s, ∀ y ∈ t, x ≤ y) :
     ePVariationOn p f s + ePVariationOn p f t ≤ ePVariationOn p f (s ∪ t) := by
@@ -409,16 +455,19 @@ theorem pVariationSeminorm_comp_eq_of_monotoneOn (p : ℝ) (f : α → M) {t : S
     (hφ : MonotoneOn φ t) :
     pVariationSeminorm p (f ∘ φ) t = pVariationSeminorm p f (φ '' t) := by
   rw [pVariationSeminorm_def, pVariationSeminorm_def, ePVariationOn.comp_eq_of_monotoneOn f φ hφ]
+
 /-- Antitone reparametrization invariance of `pVariationSeminorm`. -/
 theorem pVariationSeminorm_comp_eq_of_antitoneOn (p : ℝ) (f : α → M) {t : Set β} (φ : β → α)
     (hφ : AntitoneOn φ t) :
     pVariationSeminorm p (f ∘ φ) t = pVariationSeminorm p f (φ '' t) := by
   rw [pVariationSeminorm_def, pVariationSeminorm_def, ePVariationOn.comp_eq_of_antitoneOn f φ hφ]
+
 /-- Adjacent-interval superadditivity of `ePVariationOn` for `a ≤ c ≤ b`. -/
 theorem ePVariationOn_Icc_add_Icc_le {p : ℝ} (f : α → M) {a b c : α} (hac : a ≤ c) (hcb : c ≤ b) :
     ePVariationOn p f (Icc a c) + ePVariationOn p f (Icc c b) ≤ ePVariationOn p f (Icc a b) := by
   rw [← Icc_union_Icc_eq_Icc hac hcb]
   exact ePVariationOn.add_le_union f fun _ hx _ hy ↦ hx.2.trans hy.1
+
 /-- Adjacent-interval superadditivity of `pVariationSeminorm ^ p` (`0 < p`, `a ≤ c ≤ b`). -/
 theorem pVariationSeminorm_rpow_Icc_add_Icc_le {p : ℝ} (hp : 0 < p) {f : α → M} {a b c : α}
     (hac : a ≤ c) (hcb : c ≤ b) (hf : HasFinitePVariationOn p f (Icc a b)) :

@@ -69,17 +69,22 @@ variable (Y : ControlledPath α a b hab X E) (S : E →L[ℝ] F)
 /-- Definitional expansion of `ControlledPath.mapCLM`. -/
 theorem mapCLM_def : Y.mapCLM S = ofIsControlledPath (fun t ↦ S (Y.path t))
     (fun t ↦ S.comp (Y.deriv t)) (Y.isControlledPath.comp_clm S) := rfl
+
 /-- Underlying trajectory of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_path : (Y.mapCLM S).path = fun t ↦ S (Y.path t) := rfl
+
 /-- Gubinelli derivative of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_deriv : (Y.mapCLM S).deriv = fun t ↦ S.comp (Y.deriv t) := rfl
+
 /-- Pointwise evaluation of `(Y.mapCLM S).derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_mapCLM_apply (st : Set.Icc a b × Set.Icc a b) :
     (Y.mapCLM S).derivIncrement st = S.comp (Y.derivIncrement st) := by
   ext v; simp [derivIncrement_apply]
+
 /-- Pointwise evaluation of `(Y.mapCLM S).remainder`. -/
 @[simp, grind =] theorem remainder_mapCLM_apply (st : Set.Icc a b × Set.Icc a b) :
     (Y.mapCLM S).remainder st = S (Y.remainder st) := by simp [remainder_apply]
+
 /-- Derivative-increment Hölder norm bound for `ControlledPath.mapCLM`. -/
 theorem norm_derivIncrement_mapCLM_le :
     ‖(Y.mapCLM S).derivIncrement‖ ≤ ‖S‖ * ‖Y.derivIncrement‖ :=
@@ -87,25 +92,30 @@ theorem norm_derivIncrement_mapCLM_le :
     rw [derivIncrement_mapCLM_apply]; exact (S.opNorm_comp_le _).trans
       ((mul_le_mul_of_nonneg_left (Y.derivIncrement.norm_apply_le s t) (norm_nonneg S)).trans_eq
         (by simp only [NNReal.coe_mul, coe_nnNorm, mul_assoc]))
+
 /-- Controlled Taylor remainder Hölder norm bound for `ControlledPath.mapCLM`. -/
 theorem norm_remainder_mapCLM_le : ‖(Y.mapCLM S).remainder‖ ≤ ‖S‖ * ‖Y.remainder‖ :=
   TwoParamHolderSpace.norm_le_of_twoParamHolderWith (C := ‖S‖₊ * ‖Y.remainder‖₊) fun s t ↦ by
     rw [remainder_mapCLM_apply]; exact (S.le_opNorm _).trans
       ((mul_le_mul_of_nonneg_left (Y.remainder.norm_apply_le s t) (norm_nonneg S)).trans_eq
         (by simp only [NNReal.coe_mul, coe_nnNorm, mul_assoc]))
+
 /-- Homogeneous controlled seminorm bound for `ControlledPath.mapCLM`. -/
 theorem controlledSeminorm_mapCLM_le :
     (Y.mapCLM S).controlledSeminorm ≤ ‖S‖ * Y.controlledSeminorm := by
   rw [controlledSeminorm_def, controlledSeminorm_def, mul_add]
   exact add_le_add (Y.norm_derivIncrement_mapCLM_le S) (Y.norm_remainder_mapCLM_le S)
+
 /-- Full basepoint-pinned controlled norm bound $\|Y.\mathrm{mapCLM}(S)\| \le \|S\|\,\|Y\|$. -/
 theorem norm_mapCLM_le : ‖Y.mapCLM S‖ ≤ ‖S‖ * ‖Y‖ := by
   rw [norm_def, norm_def]; dsimp only [mapCLM_path, mapCLM_deriv]
   linarith [S.le_opNorm (Y.path (controlledBasepoint hab)),
     S.opNorm_comp_le (Y.deriv (controlledBasepoint hab)),
     Y.norm_derivIncrement_mapCLM_le S, Y.norm_remainder_mapCLM_le S]
+
 /-- Negation linearity of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_neg : (-Y).mapCLM S = -(Y.mapCLM S) := by ext t <;> simp
+
 /-- Real scalar linearity of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_smul (c : ℝ) : (c • Y).mapCLM S = c • Y.mapCLM S := by
   ext t <;> simp
@@ -113,15 +123,19 @@ end MapCLMAPI
 /-- Additivity of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_add (Y₁ Y₂ : ControlledPath α a b hab X E) (S : E →L[ℝ] F) :
     (Y₁ + Y₂).mapCLM S = Y₁.mapCLM S + Y₂.mapCLM S := by ext t <;> simp
+
 /-- Subtraction linearity of `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_sub (Y₁ Y₂ : ControlledPath α a b hab X E) (S : E →L[ℝ] F) :
     (Y₁ - Y₂).mapCLM S = Y₁.mapCLM S - Y₂.mapCLM S := by ext t <;> simp
+
 /-- Pushforward of the zero controlled path vanishes. -/
 @[simp, grind =] theorem mapCLM_zero (S : E →L[ℝ] F) :
     (0 : ControlledPath α a b hab X E).mapCLM S = 0 := by ext t <;> simp
+
 /-- Pushforward along the zero continuous linear map vanishes. -/
 @[simp, grind =] theorem mapCLM_zero_right (Y : ControlledPath α a b hab X E) :
     Y.mapCLM (0 : E →L[ℝ] F) = 0 := by ext t <;> simp
+
 /-- Pushforward along the identity continuous linear map is the identity. -/
 @[simp, grind =] theorem mapCLM_id (Y : ControlledPath α a b hab X E) :
     Y.mapCLM (ContinuousLinearMap.id ℝ E) = Y := by ext t <;> rfl
@@ -134,9 +148,11 @@ section Restriction
 /-- Isometric inclusion of `[u, v]` into `[a, b]` when $a \le u$ and $v \le b$. -/
 def iccIncl {a b u v : ℝ} (au : a ≤ u) (vb : v ≤ b) (t : Set.Icc u v) : Set.Icc a b :=
   ⟨t.1, au.trans t.2.1, t.2.2.trans vb⟩
+
 /-- Definitional expansion of `RoughPath.iccIncl`. -/
 theorem iccIncl_def {a b u v : ℝ} (au : a ≤ u) (vb : v ≤ b) (t : Set.Icc u v) :
     iccIncl au vb t = ⟨t.1, au.trans t.2.1, t.2.2.trans vb⟩ := rfl
+
 /-- Coercion of `RoughPath.iccIncl` to $\mathbb{R}$ preserves the underlying coordinate. -/
 @[simp, grind =] theorem coe_iccIncl {a b u v : ℝ} (au : a ≤ u) (vb : v ≤ b) (t : Set.Icc u v) :
     ((iccIncl au vb t : Set.Icc a b) : ℝ) = (t : ℝ) := rfl
@@ -149,18 +165,22 @@ noncomputable def restrictIcc : TwoParamHolderSpace γ (Set.Icc u v) E :=
   ofHolderWith ‖A‖₊ (fun pq ↦ A (iccIncl au vb pq.1, iccIncl au vb pq.2)) fun p q ↦ by
     simpa only [coe_nnNorm, Subtype.dist_eq, coe_iccIncl] using
       A.norm_apply_le (iccIncl au vb p) (iccIncl au vb q)
+
 /-- Definitional expansion of `TwoParamHolderSpace.restrictIcc`. -/
 theorem restrictIcc_def : A.restrictIcc au vb = ofMem
     (fun pq ↦ A (iccIncl au vb pq.1, iccIncl au vb pq.2))
     (A.restrictIcc au vb).memTwoParamHolder := rfl
+
 /-- Pointwise evaluation of `TwoParamHolderSpace.restrictIcc`. -/
 @[simp, grind =] theorem restrictIcc_apply (pq : Set.Icc u v × Set.Icc u v) :
     A.restrictIcc au vb pq = A (iccIncl au vb pq.1, iccIncl au vb pq.2) := rfl
+
 /-- Subinterval restriction does not increase the two-parameter Hölder norm. -/
 theorem norm_restrictIcc_le : ‖A.restrictIcc au vb‖ ≤ ‖A‖ :=
   norm_le_of_twoParamHolderWith (C := ‖A‖₊) fun p q ↦ by
     simpa only [restrictIcc_apply, coe_nnNorm, Subtype.dist_eq, coe_iccIncl] using
       A.norm_apply_le (iccIncl au vb p) (iccIncl au vb q)
+
 /-- Subtraction preservation for `TwoParamHolderSpace.restrictIcc`. -/
 @[simp, grind =] theorem restrictIcc_sub (A₁ A₂ : TwoParamHolderSpace γ (Set.Icc a b) E)
     (au : a ≤ u) (vb : v ≤ b) :
@@ -175,13 +195,17 @@ variable {V : Type u} {W : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 noncomputable def restrict : HolderRoughPath B α (Set.Icc u v) :=
   ⟨(X.1.1.restrictIcc au vb, X.1.2.restrictIcc au vb), fun p r q ↦
     X.2 (iccIncl au vb p) (iccIncl au vb r) (iccIncl au vb q)⟩
+
 /-- Definitional expansion of `HolderRoughPath.restrict`. -/
 theorem restrict_def : X.restrict au vb = ⟨(X.1.1.restrictIcc au vb, X.1.2.restrictIcc au vb),
     fun p r q ↦ X.2 (iccIncl au vb p) (iccIncl au vb r) (iccIncl au vb q)⟩ := rfl
+
 /-- First-level component of `HolderRoughPath.restrict`. -/
 @[simp, grind =] theorem fst_restrict : (X.restrict au vb).1.1 = X.1.1.restrictIcc au vb := rfl
+
 /-- Second-level component of `HolderRoughPath.restrict`. -/
 @[simp, grind =] theorem snd_restrict : (X.restrict au vb).1.2 = X.1.2.restrictIcc au vb := rfl
+
 /-- Transitivity of `HolderRoughPath.restrict` across nested subintervals. -/
 @[simp, grind =] theorem restrict_restrict {p q : ℝ} (up : u ≤ p) (qv : q ≤ v) :
     (X.restrict au vb).restrict up qv = X.restrict (au.trans up) (qv.trans vb) :=
@@ -199,27 +223,34 @@ noncomputable def restrict : ControlledPath α u v huv (X.restrictIcc au vb) E :
   ofIsControlledPath (X := X.restrictIcc au vb) (fun t ↦ Y.path (iccIncl au vb t))
     (fun t ↦ Y.deriv (iccIncl au vb t)) ⟨(Y.derivIncrement.restrictIcc au vb).memTwoParamHolder,
       (Y.remainder.restrictIcc au vb).memTwoParamHolder⟩
+
 /-- Definitional expansion of `ControlledPath.restrict`. -/
 theorem restrict_def : Y.restrict au huv vb = ofIsControlledPath (X := X.restrictIcc au vb)
     (fun t ↦ Y.path (iccIncl au vb t)) (fun t ↦ Y.deriv (iccIncl au vb t))
     ⟨(Y.derivIncrement.restrictIcc au vb).memTwoParamHolder,
       (Y.remainder.restrictIcc au vb).memTwoParamHolder⟩ := rfl
+
 /-- Underlying trajectory of `ControlledPath.restrict`. -/
 @[simp, grind =] theorem restrict_path :
     (Y.restrict au huv vb).path = fun t ↦ Y.path (iccIncl au vb t) := rfl
+
 /-- Gubinelli derivative of `ControlledPath.restrict`. -/
 @[simp, grind =] theorem restrict_deriv :
     (Y.restrict au huv vb).deriv = fun t ↦ Y.deriv (iccIncl au vb t) := rfl
+
 /-- Derivative increment of `ControlledPath.restrict`. -/
 @[simp, grind =] theorem derivIncrement_restrict :
     (Y.restrict au huv vb).derivIncrement = Y.derivIncrement.restrictIcc au vb := by ext pq; rfl
+
 /-- Controlled Taylor remainder of `ControlledPath.restrict`. -/
 @[simp, grind =] theorem remainder_restrict :
     (Y.restrict au huv vb).remainder = Y.remainder.restrictIcc au vb := by ext pq; rfl
+
 /-- Commutativity of `ControlledPath.restrict` with `ControlledPath.mapCLM`. -/
 @[simp, grind =] theorem mapCLM_restrict {F : Type x} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (S : E →L[ℝ] F) : (Y.restrict au huv vb).mapCLM S = (Y.mapCLM S).restrict au huv vb := by
   ext t <;> rfl
+
 /-- Transitivity of `ControlledPath.restrict` across nested subintervals. -/
 @[simp, grind =] theorem restrict_restrict {p q : ℝ} (up : u ≤ p) (hpq : p ≤ q) (qv : q ≤ v) :
     (Y.restrict au huv vb).restrict up hpq qv =
@@ -292,9 +323,11 @@ private noncomputable def gluePath {G : Type*} (c : ℝ) (f₁ : Set.Icc a c →
     (f₂ : Set.Icc c b → G) (t : Set.Icc a b) : G :=
   let _ := Classical.propDecidable
   if ht : (t : ℝ) ≤ c then f₁ ⟨t.1, t.2.1, ht⟩ else f₂ ⟨t.1, le_of_not_ge ht, t.2.2⟩
+
 private lemma gluePath_of_le {G : Type*} {f₁ : Set.Icc a c → G} {f₂ : Set.Icc c b → G}
     (t : Set.Icc a b) (ht : (t : ℝ) ≤ c) : gluePath c f₁ f₂ t = f₁ ⟨t.1, t.2.1, ht⟩ :=
   dite_eq_left_of_eq_true (eq_true ht)
+
 private lemma gluePath_of_ge {G : Type*} (hac : a ≤ c) (hcb : c ≤ b) {f₁ : Set.Icc a c → G}
     {f₂ : Set.Icc c b → G} (hm : f₁ ⟨c, hac, le_rfl⟩ = f₂ ⟨c, le_rfl, hcb⟩)
     (t : Set.Icc a b) (ht : c ≤ (t : ℝ)) : gluePath c f₁ f₂ t = f₂ ⟨t.1, ht, t.2.2⟩ := by
@@ -446,30 +479,36 @@ variable {hab : a ≤ b} (hac : a ≤ c) (hcb : c ≤ b) {X : TwoParamHolderSpac
 theorem glue_path_of_le (t : Set.Icc a b) (ht : (t : ℝ) ≤ c) :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).path t = Y₁.path ⟨t.1, t.2.1, ht⟩ :=
   gluePath_of_le t ht
+
 /-- Evaluation of `(ControlledPath.glue ...).path` on $c \le t$. -/
 theorem glue_path_of_ge (t : Set.Icc a b) (ht : c ≤ (t : ℝ)) :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).path t = Y₂.path ⟨t.1, ht, t.2.2⟩ :=
   gluePath_of_ge hac hcb hpath t ht
+
 /-- Evaluation of `(ControlledPath.glue ...).deriv` on $t \le c$. -/
 theorem glue_deriv_of_le (t : Set.Icc a b) (ht : (t : ℝ) ≤ c) :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).deriv t = Y₁.deriv ⟨t.1, t.2.1, ht⟩ :=
   gluePath_of_le t ht
+
 /-- Evaluation of `(ControlledPath.glue ...).deriv` on $c \le t$. -/
 theorem glue_deriv_of_ge (t : Set.Icc a b) (ht : c ≤ (t : ℝ)) :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).deriv t = Y₂.deriv ⟨t.1, ht, t.2.2⟩ :=
   gluePath_of_ge hac hcb hderiv t ht
+
 /-- Restricting `ControlledPath.glue` to $[a, c]$ recovers $Y_1$. -/
 @[simp, grind =] theorem restrict_glue_left :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).restrict le_rfl hac hcb = Y₁ :=
   ControlledPath.ext (funext fun t ↦ glue_path_of_le (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv
     (iccIncl le_rfl hcb t) t.2.2) (funext fun t ↦ glue_deriv_of_le (hab := hab) hac hcb hX Y₁ Y₂
       hpath hderiv (iccIncl le_rfl hcb t) t.2.2)
+
 /-- Restricting `ControlledPath.glue` to $[c, b]$ recovers $Y_2$. -/
 @[simp, grind =] theorem restrict_glue_right :
     (glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).restrict hac hcb le_rfl = Y₂ :=
   ControlledPath.ext (funext fun t ↦ glue_path_of_ge (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv
     (iccIncl hac le_rfl t) t.2.1) (funext fun t ↦ glue_deriv_of_ge (hab := hab) hac hcb hX Y₁ Y₂
       hpath hderiv (iccIncl hac le_rfl t) t.2.1)
+
 /-- Subadditive derivative-increment norm bound for `ControlledPath.glue`. -/
 theorem norm_derivIncrement_glue_le :
     ‖(glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).derivIncrement‖ ≤
@@ -478,6 +517,7 @@ theorem norm_derivIncrement_glue_le :
   exact (TwoParamHolderSpace.norm_le_of_twoParamHolderWith
     (fun s t ↦ (glue_holder_bounds hac hcb hX Y₁ Y₂ hpath hderiv).1 s t)).trans_eq
     (by simp only [NNReal.coe_add, coe_nnNorm])
+
 /-- Controlled remainder norm bound for `ControlledPath.glue`. -/
 theorem norm_remainder_glue_le :
     ‖(glue (hab := hab) hac hcb hX Y₁ Y₂ hpath hderiv).remainder‖ ≤

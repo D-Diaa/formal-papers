@@ -53,10 +53,12 @@ scoped instance instNonemptyCongruenceQuotient {M : Type w} [L.Structure M] [Non
 under `c`. -/
 def LogicalMatrix.IsCompatibleCongruence (M : LogicalMatrix L A) (c : L.Congruence A) : Prop :=
   ∀ ⦃a b : A⦄, a ∈ M.designated → c a b → b ∈ M.designated
+
 /-- Definitional expansion of `LogicalMatrix.IsCompatibleCongruence`. -/
 theorem LogicalMatrix.isCompatibleCongruence_def (M : LogicalMatrix L A) (c : L.Congruence A) :
     M.IsCompatibleCongruence c =
       ∀ ⦃a b : A⦄, a ∈ M.designated → c a b → b ∈ M.designated := by rfl
+
 /-- Characterization of `LogicalMatrix.IsCompatibleCongruence`. -/
 @[simp, grind =]
 theorem LogicalMatrix.isCompatibleCongruence_iff (M : LogicalMatrix L A) (c : L.Congruence A) :
@@ -77,6 +79,7 @@ theorem LogicalMatrix.isCompatibleCongruence_bot (M : LogicalMatrix L A) :
 /-- The *Leibniz congruence* $\Omega(\mathbb{M})$: the greatest congruence compatible with `M`. -/
 def LogicalMatrix.leibnizCongruence (M : LogicalMatrix L A) : L.Congruence A :=
   sSup {c : L.Congruence A | M.IsCompatibleCongruence c}
+
 /-- Definitional expansion of `LogicalMatrix.leibnizCongruence`. -/
 theorem LogicalMatrix.leibnizCongruence_def (M : LogicalMatrix L A) :
     M.leibnizCongruence = sSup {c : L.Congruence A | M.IsCompatibleCongruence c} := by rfl
@@ -176,9 +179,11 @@ theorem LogicalMatrix.le_leibnizCongruence_iff (M : LogicalMatrix L A) (c : L.Co
 def LogicalMatrix.reducedMatrix (M : LogicalMatrix L A) :
     LogicalMatrix L M.leibnizCongruence.Quotient where
   designated := M.leibnizCongruence.quotMk '' M.designated
+
 /-- Definitional expansion of `LogicalMatrix.reducedMatrix`. -/
 theorem LogicalMatrix.reducedMatrix_def (M : LogicalMatrix L A) :
     M.reducedMatrix = ⟨M.leibnizCongruence.quotMk '' M.designated⟩ := by rfl
+
 /-- Designated values of `M.reducedMatrix`. -/
 @[simp, grind =]
 theorem LogicalMatrix.designated_reducedMatrix (M : LogicalMatrix L A) :
@@ -195,9 +200,11 @@ theorem LogicalMatrix.quotMk_mem_reducedMatrix_designated_iff (M : LogicalMatrix
 /-- A logical matrix `M` is *reduced* if its Leibniz congruence is `⊥`. -/
 def LogicalMatrix.IsReduced (M : LogicalMatrix L A) : Prop :=
   M.leibnizCongruence = ⊥
+
 /-- Definitional expansion of `LogicalMatrix.IsReduced`. -/
 theorem LogicalMatrix.isReduced_def (M : LogicalMatrix L A) :
     M.IsReduced = (M.leibnizCongruence = ⊥) := by rfl
+
 /-- Characterization of `LogicalMatrix.IsReduced`. -/
 @[simp, grind =]
 theorem LogicalMatrix.isReduced_iff (M : LogicalMatrix L A) :
@@ -262,11 +269,13 @@ variable {L : Language.{u, v}} {A : Type w} [MultiStructure L A] [Nonempty A]
 assigning `a` to `Term.var ()`. -/
 def PNMatrix.evalUnary (_M : PNMatrix L A) (θ : L.Term Unit) (a : A) : Set A :=
   {y | ∃ v : L.Term Unit → A, MultiStructure.IsValuation v ∧ v (Term.var ()) = a ∧ v θ = y}
+
 /-- Definitional expansion of `PNMatrix.evalUnary`. -/
 theorem PNMatrix.evalUnary_def (M : PNMatrix L A) (θ : L.Term Unit) (a : A) :
     M.evalUnary θ a =
       {y | ∃ v : L.Term Unit → A,
         MultiStructure.IsValuation v ∧ v (Term.var ()) = a ∧ v θ = y} := by rfl
+
 /-- Membership characterization for `PNMatrix.evalUnary`. -/
 @[simp, grind =]
 theorem PNMatrix.mem_evalUnary_iff (M : PNMatrix L A) (θ : L.Term Unit) (a y : A) :
@@ -294,11 +303,13 @@ theorem PNMatrix.evalUnary_var_eq_singleton (M : PNMatrix L A)
 def PNMatrix.IsSeparator (M : PNMatrix L A) (θ : L.Term Unit) (x y : A) : Prop :=
   (M.evalUnary θ x ⊆ M.designated ∧ M.evalUnary θ y ⊆ M.designatedᶜ) ∨
     (M.evalUnary θ x ⊆ M.designatedᶜ ∧ M.evalUnary θ y ⊆ M.designated)
+
 /-- Definitional expansion of `PNMatrix.IsSeparator`. -/
 theorem PNMatrix.isSeparator_def (M : PNMatrix L A) (θ : L.Term Unit) (x y : A) :
     M.IsSeparator θ x y =
       ((M.evalUnary θ x ⊆ M.designated ∧ M.evalUnary θ y ⊆ M.designatedᶜ) ∨
         (M.evalUnary θ x ⊆ M.designatedᶜ ∧ M.evalUnary θ y ⊆ M.designated)) := by rfl
+
 /-- Characterization of `PNMatrix.IsSeparator`. -/
 @[simp, grind =]
 theorem PNMatrix.isSeparator_iff (M : PNMatrix L A) (θ : L.Term Unit) (x y : A) :
@@ -342,9 +353,11 @@ theorem PNMatrix.isSeparator_var_of_mem_notMem (M : PNMatrix L A) {x y : A}
 /-- A set of unary schemas `Θ` *separates* `x` and `y` in `M`. -/
 def PNMatrix.Separates (M : PNMatrix L A) (Θ : Set (L.Term Unit)) (x y : A) : Prop :=
   ∃ θ ∈ Θ, M.IsSeparator θ x y
+
 /-- Definitional expansion of `PNMatrix.Separates`. -/
 theorem PNMatrix.separates_def (M : PNMatrix L A) (Θ : Set (L.Term Unit)) (x y : A) :
     M.Separates Θ x y = ∃ θ ∈ Θ, M.IsSeparator θ x y := by rfl
+
 /-- Characterization of `PNMatrix.Separates`. -/
 @[simp, grind =]
 theorem PNMatrix.separates_iff (M : PNMatrix L A) (Θ : Set (L.Term Unit)) (x y : A) :
@@ -364,9 +377,11 @@ theorem PNMatrix.Separates.mono {M : PNMatrix L A} {Θ₁ Θ₂ : Set (L.Term Un
 schema `θ : L.Term Unit`. -/
 def PNMatrix.IsMonadic (M : PNMatrix L A) : Prop :=
   ∀ x y : A, x ≠ y → ∃ θ : L.Term Unit, M.IsSeparator θ x y
+
 /-- Definitional expansion of `PNMatrix.IsMonadic`. -/
 theorem PNMatrix.isMonadic_def (M : PNMatrix L A) :
     M.IsMonadic = ∀ x y : A, x ≠ y → ∃ θ : L.Term Unit, M.IsSeparator θ x y := by rfl
+
 /-- Characterization of `PNMatrix.IsMonadic`. -/
 @[simp, grind =]
 theorem PNMatrix.isMonadic_iff (M : PNMatrix L A) :

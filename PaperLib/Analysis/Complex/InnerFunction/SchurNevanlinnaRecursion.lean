@@ -52,21 +52,30 @@ private structure SMat2 where
   s : ℂ
 
 private def SMat2.one : SMat2 := ⟨1, 0, 0, 1⟩
+
 private def SMat2.J : SMat2 := ⟨1, 0, 0, -1⟩
+
 private def SMat2.smul (c : ℂ) (a : SMat2) : SMat2 := ⟨c * a.p, c * a.q, c * a.r, c * a.s⟩
+
 private def SMat2.mul (a b : SMat2) : SMat2 :=
   ⟨a.p * b.p + a.q * b.r, a.p * b.q + a.q * b.s,
    a.r * b.p + a.s * b.r, a.r * b.q + a.s * b.s⟩
+
 private def SMat2.det (m : SMat2) : ℂ := m.p * m.s - m.q * m.r
+
 private def SMat2.conjTrans (m : SMat2) : SMat2 := ⟨conj m.p, conj m.r, conj m.q, conj m.s⟩
+
 private def SMat2.mobius (m : SMat2) (ω : ℂ) : ℂ := (m.p * ω + m.q) / (m.r * ω + m.s)
 
 private lemma SMat2.ext_iff {a b : SMat2} :
     a = b ↔ a.p = b.p ∧ a.q = b.q ∧ a.r = b.r ∧ a.s = b.s := by cases a; cases b; simp
+
 private lemma SMat2.mul_assoc_m (a b c : SMat2) : (a.mul b).mul c = a.mul (b.mul c) := by
   rw [SMat2.ext_iff]; simp only [SMat2.mul]; refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
+
 private lemma SMat2.det_mul (a b : SMat2) : (a.mul b).det = a.det * b.det := by
   simp only [SMat2.det, SMat2.mul]; ring
+
 private lemma SMat2.conjTrans_mul (a b : SMat2) :
     (a.mul b).conjTrans = b.conjTrans.mul a.conjTrans := by
   rw [SMat2.ext_iff]; simp only [SMat2.conjTrans, SMat2.mul, map_add, map_mul]
@@ -417,10 +426,13 @@ private lemma ball_union_sdiff_subset_schurDomain {a : ℕ → ℂ} (ha : IsBlas
     exact hw.2 ((starRingEnd ℂ).injective (mul_right_cancel₀ hw_ne (h_eq.trans hw1.symm)) ▸ hζK)
 
 private def baseRho (a : ℕ → ℂ) (z₀ : ℂ) (k : ℕ) : ℝ := TauCeti.pseudoHyperbolicExpr z₀ (a k)
+
 private def basePhase (a : ℕ → ℂ) (z₀ : ℂ) (k : ℕ) : ℂ :=
   (baseRho a z₀ k : ℂ) / normalizedBlaschkeFactor (a k) z₀
+
 private def baseFactor (a : ℕ → ℂ) (z₀ : ℂ) (k : ℕ) (z : ℂ) : ℂ :=
   basePhase a z₀ k * normalizedBlaschkeFactor (a k) z
+
 private def baseProd (a : ℕ → ℂ) (z₀ : ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   ∏ k ∈ Finset.range N, baseFactor a z₀ k z
 
@@ -737,6 +749,7 @@ private def schurConst (w : ℂ) : SMat2 :=
   SMat2.smul ((Real.sqrt (1 - ‖w‖ ^ 2) : ℂ)⁻¹) ⟨1, w, conj w, 1⟩
 
 private def diagFactor (b : ℂ) : SMat2 := ⟨b, 0, 0, 1⟩
+
 private def schurStepMat (w b : ℂ) : SMat2 := (schurConst w).mul (diagFactor b)
 
 private lemma schurConst_isJUnitary {w : ℂ} (hw : ‖w‖ < 1) : (schurConst w).IsJUnitary := by

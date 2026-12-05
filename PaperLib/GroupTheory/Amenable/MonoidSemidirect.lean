@@ -69,8 +69,10 @@ def opMulEquiv : Monoid.End T ≃* Monoid.End Tᵐᵒᵖ :=
   { MonoidHom.op with map_mul' := fun _ _ ↦ rfl }
 
 lemma opMulEquiv_def (f : Monoid.End T) : opMulEquiv f = MonoidHom.op f := (rfl)
+
 @[simp, grind =] theorem opMulEquiv_apply (f : Monoid.End T) (x : Tᵐᵒᵖ) :
     opMulEquiv f x = MulOpposite.op (f x.unop) := (rfl)
+
 @[simp, grind =] theorem opMulEquiv_symm_apply (f : Monoid.End Tᵐᵒᵖ) (t : T) :
     opMulEquiv.symm f t = (f (MulOpposite.op t)).unop := (rfl)
 end Opposite
@@ -88,6 +90,7 @@ def opAction (ψ : M →* Monoid.End T) : M →* Monoid.End Tᵐᵒᵖ :=
 
 lemma opAction_def (ψ : M →* Monoid.End T) :
     ψ.opAction = Monoid.End.opMulEquiv.toMonoidHom.comp ψ := (rfl)
+
 @[simp, grind =] theorem opAction_apply (ψ : M →* Monoid.End T) (m : M) (x : Tᵐᵒᵖ) :
     ψ.opAction m x = MulOpposite.op (ψ m x.unop) := (rfl)
 end OpAction
@@ -103,6 +106,7 @@ def toMonoidEnd : MulAut T →* Monoid.End T :=
   ⟨⟨fun e ↦ e.toMonoidHom, rfl⟩, fun _ _ ↦ rfl⟩
 
 lemma toMonoidEnd_def (e : MulAut T) : toMonoidEnd e = e.toMonoidHom := (rfl)
+
 @[simp, grind =] theorem toMonoidEnd_apply (e : MulAut T) (t : T) : toMonoidEnd e t = e t := (rfl)
 
 /-- The forgetful homomorphism `MulAut.toMonoidEnd` is injective. -/
@@ -147,15 +151,20 @@ instance instMonoid : Monoid (SemidirectLeft φ) where
 
 lemma mul_def (a b : SemidirectLeft φ) :
     a * b = ⟨a.left * φ a.right b.left, a.right * b.right⟩ := (rfl)
+
 @[simp, grind =] theorem mk_mul_mk (t₁ t₂ : T) (s₁ s₂ : S) :
     (⟨t₁, s₁⟩ * ⟨t₂, s₂⟩ : SemidirectLeft φ) = ⟨t₁ * φ s₁ t₂, s₁ * s₂⟩ := (rfl)
+
 @[simp, grind =] theorem mul_left (a b : SemidirectLeft φ) :
     (a * b).left = a.left * φ a.right b.left := (rfl)
+
 @[simp, grind =] theorem mul_right (a b : SemidirectLeft φ) :
     (a * b).right = a.right * b.right := (rfl)
 
 lemma one_def : (1 : SemidirectLeft φ) = ⟨1, 1⟩ := (rfl)
+
 @[simp, grind =] theorem one_left : (1 : SemidirectLeft φ).left = 1 := (rfl)
+
 @[simp, grind =] theorem one_right : (1 : SemidirectLeft φ).right = 1 := (rfl)
 
 /-- Default element $(1, 1)$ of `Monoid.SemidirectLeft φ`. -/
@@ -164,20 +173,25 @@ instance instInhabited : Inhabited (SemidirectLeft φ) := ⟨1⟩
 /-- Underlying set-theoretic bijection between `Monoid.SemidirectLeft φ` and `T × S`. -/
 def equivProd : SemidirectLeft φ ≃ T × S :=
   ⟨fun x ↦ (x.left, x.right), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivProd_apply (x : SemidirectLeft φ) :
     equivProd x = (x.left, x.right) := (rfl)
+
 @[simp, grind =] theorem equivProd_symm_apply (p : T × S) :
     (equivProd : SemidirectLeft φ ≃ T × S).symm p = ⟨p.1, p.2⟩ := (rfl)
 
 /-- Finiteness of `Monoid.SemidirectLeft φ` when both factors are finite. -/
 instance instFinite [Finite T] [Finite S] : Finite (SemidirectLeft φ) :=
   Finite.of_equiv (T × S) equivProd.symm
+
 /-- `Fintype` structure on `Monoid.SemidirectLeft φ` transported along `equivProd`. -/
 instance instFintype [Fintype T] [Fintype S] : Fintype (SemidirectLeft φ) :=
   Fintype.ofEquiv (T × S) equivProd.symm
+
 /-- Nontriviality of `Monoid.SemidirectLeft φ` from nontriviality of $T$. -/
 instance instNontrivialLeft [Nontrivial T] : Nontrivial (SemidirectLeft φ) :=
   let ⟨t₁, t₂, hne⟩ := exists_pair_ne T; ⟨⟨⟨t₁, 1⟩, ⟨t₂, 1⟩, fun h ↦ hne (congrArg left h)⟩⟩
+
 /-- Nontriviality of `Monoid.SemidirectLeft φ` from nontriviality of $S$. -/
 instance instNontrivialRight [Nontrivial S] : Nontrivial (SemidirectLeft φ) :=
   let ⟨s₁, s₂, hne⟩ := exists_pair_ne S; ⟨⟨⟨1, s₁⟩, ⟨1, s₂⟩, fun h ↦ hne (congrArg right h)⟩⟩
@@ -186,42 +200,59 @@ instance instNontrivialRight [Nontrivial S] : Nontrivial (SemidirectLeft φ) :=
 isomorphic to the direct product monoid $T \times S$. -/
 def mulEquivProd : SemidirectLeft (1 : S →* Monoid.End T) ≃* T × S :=
   { equivProd with map_mul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem mulEquivProd_apply (x : SemidirectLeft (1 : S →* Monoid.End T)) :
     mulEquivProd x = (x.left, x.right) := (rfl)
+
 @[simp, grind =] theorem mulEquivProd_symm_apply (p : T × S) :
     (mulEquivProd : SemidirectLeft (1 : S →* Monoid.End T) ≃* T × S).symm p = ⟨p.1, p.2⟩ := (rfl)
 
 /-- Canonical left inclusion $T \to^* T \rtimes_\varphi S$ sending $t \mapsto (t, 1)$. -/
 def inl : T →* SemidirectLeft φ := ⟨⟨fun t ↦ ⟨t, 1⟩, rfl⟩, fun _ _ ↦ by ext <;> simp⟩
+
 lemma inl_def (t : T) : (inl t : SemidirectLeft φ) = ⟨t, 1⟩ := (rfl)
+
 @[simp, grind =] theorem left_inl (t : T) : (inl t : SemidirectLeft φ).left = t := (rfl)
+
 @[simp, grind =] theorem right_inl (t : T) : (inl t : SemidirectLeft φ).right = 1 := (rfl)
+
 /-- The canonical inclusion `inl : T →* Monoid.SemidirectLeft φ` is injective. -/
 theorem inl_injective : Function.Injective (inl : T → SemidirectLeft φ) :=
   Function.LeftInverse.injective left_inl
+
 @[simp, grind =] theorem inl_inj {t₁ t₂ : T} :
     (inl t₁ : SemidirectLeft φ) = inl t₂ ↔ t₁ = t₂ := inl_injective.eq_iff
 
 /-- Canonical right section $S \to^* T \rtimes_\varphi S$ sending $s \mapsto (1, s)$. -/
 def inr : S →* SemidirectLeft φ := ⟨⟨fun s ↦ ⟨1, s⟩, rfl⟩, fun _ _ ↦ by ext <;> simp⟩
+
 lemma inr_def (s : S) : (inr s : SemidirectLeft φ) = ⟨1, s⟩ := (rfl)
+
 @[simp, grind =] theorem left_inr (s : S) : (inr s : SemidirectLeft φ).left = 1 := (rfl)
+
 @[simp, grind =] theorem right_inr (s : S) : (inr s : SemidirectLeft φ).right = s := (rfl)
+
 /-- The canonical section `inr : S →* Monoid.SemidirectLeft φ` is injective. -/
 theorem inr_injective : Function.Injective (inr : S → SemidirectLeft φ) :=
   Function.LeftInverse.injective right_inr
+
 @[simp, grind =] theorem inr_inj {s₁ s₂ : S} :
     (inr s₁ : SemidirectLeft φ) = inr s₂ ↔ s₁ = s₂ := inr_injective.eq_iff
 
 /-- Canonical retraction homomorphism $T \rtimes_\varphi S \to^* S$ projecting onto the right
 factor. -/
 def proj : SemidirectLeft φ →* S := ⟨⟨right, rfl⟩, fun _ _ ↦ rfl⟩
+
 lemma proj_def (x : SemidirectLeft φ) : proj x = x.right := (rfl)
+
 @[simp, grind =] theorem proj_apply (x : SemidirectLeft φ) : proj x = x.right := (rfl)
+
 @[simp, grind =] theorem proj_comp_inl : (proj : SemidirectLeft φ →* S).comp inl = 1 := by
   ext; simp
+
 @[simp, grind =] theorem proj_comp_inr :
     (proj : SemidirectLeft φ →* S).comp inr = MonoidHom.id S := by ext; simp
+
 /-- The retraction projection `proj : Monoid.SemidirectLeft φ →* S` is surjective. -/
 theorem proj_surjective : Function.Surjective (proj : SemidirectLeft φ → S) :=
   fun s ↦ ⟨(inr s : SemidirectLeft φ), (rfl)⟩
@@ -230,8 +261,10 @@ theorem proj_surjective : Function.Surjective (proj : SemidirectLeft φ → S) :
 $T \rtimes_\varphi S$. -/
 theorem inl_mul_inr (t : T) (s : S) : (inl t * inr s : SemidirectLeft φ) = ⟨t, s⟩ := by
   ext <;> simp
+
 @[simp, grind =] theorem inl_left_mul_inr_right (x : SemidirectLeft φ) :
     inl x.left * inr x.right = x := by ext <;> simp
+
 /-- Semiconjugation law
 $\mathrm{inr}(s)\,\mathrm{inl}(t) = \mathrm{inl}(\varphi(s)(t))\,\mathrm{inr}(s)$ encoding the
 endomorphism action of $S$ on $T$ inside $T \rtimes_\varphi S$. -/
@@ -257,18 +290,23 @@ def lift (fT : T →* M) (fS : S →* M)
 lemma lift_def (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) (x : SemidirectLeft φ) :
     lift fT fS h x = fT x.left * fS x.right := (rfl)
+
 @[simp, grind =] theorem lift_mk (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) (t : T) (s : S) :
     lift fT fS h ⟨t, s⟩ = fT t * fS s := (rfl)
+
 @[simp, grind =] theorem lift_inl (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) (t : T) :
     lift fT fS h (inl t) = fT t := by simp [lift_def]
+
 @[simp, grind =] theorem lift_comp_inl (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) :
     (lift fT fS h).comp inl = fT := by ext; simp
+
 @[simp, grind =] theorem lift_inr (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) (s : S) :
     lift fT fS h (inr s) = fS s := by simp [lift_def]
+
 @[simp, grind =] theorem lift_comp_inr (fT : T →* M) (fS : S →* M)
     (h : ∀ s t, fS s * fT t = fT (φ s t) * fS s) :
     (lift fT fS h).comp inr = fS := by ext; simp
@@ -293,9 +331,11 @@ def mulEquivSemidirectProduct {N G : Type*} [Group N] [Group G] (φ : G →* Mul
     SemidirectLeft (MulAut.toMonoidEnd.comp φ) ≃* N ⋊[φ] G :=
   ⟨⟨fun x ↦ ⟨x.left, x.right⟩, fun y ↦ ⟨y.left, y.right⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
     fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem mulEquivSemidirectProduct_apply {N G : Type*} [Group N] [Group G]
     (φ : G →* MulAut N) (x : SemidirectLeft (MulAut.toMonoidEnd.comp φ)) :
     mulEquivSemidirectProduct φ x = ⟨x.left, x.right⟩ := (rfl)
+
 @[simp, grind =] theorem mulEquivSemidirectProduct_symm_apply {N G : Type*} [Group N] [Group G]
     (φ : G →* MulAut N) (y : N ⋊[φ] G) :
     (mulEquivSemidirectProduct φ).symm y = ⟨y.left, y.right⟩ := (rfl)
@@ -338,16 +378,21 @@ instance instMonoid : Monoid (SemidirectRight ψ) where
 
 lemma mul_def (a b : SemidirectRight ψ) :
     a * b = ⟨a.left * b.left, ψ (MulOpposite.op b.left) a.right * b.right⟩ := (rfl)
+
 @[simp, grind =] theorem mk_mul_mk (s₁ s₂ : S) (t₁ t₂ : T) :
     (⟨s₁, t₁⟩ * ⟨s₂, t₂⟩ : SemidirectRight ψ) =
       ⟨s₁ * s₂, ψ (MulOpposite.op s₂) t₁ * t₂⟩ := (rfl)
+
 @[simp, grind =] theorem mul_left (a b : SemidirectRight ψ) :
     (a * b).left = a.left * b.left := (rfl)
+
 @[simp, grind =] theorem mul_right (a b : SemidirectRight ψ) :
     (a * b).right = ψ (MulOpposite.op b.left) a.right * b.right := (rfl)
 
 lemma one_def : (1 : SemidirectRight ψ) = ⟨1, 1⟩ := (rfl)
+
 @[simp, grind =] theorem one_left : (1 : SemidirectRight ψ).left = 1 := (rfl)
+
 @[simp, grind =] theorem one_right : (1 : SemidirectRight ψ).right = 1 := (rfl)
 
 /-- Default element $(1, 1)$ of `Monoid.SemidirectRight ψ`. -/
@@ -356,20 +401,25 @@ instance instInhabited : Inhabited (SemidirectRight ψ) := ⟨1⟩
 /-- Underlying set-theoretic bijection between `Monoid.SemidirectRight ψ` and `S × T`. -/
 def equivProd : SemidirectRight ψ ≃ S × T :=
   ⟨fun x ↦ (x.left, x.right), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivProd_apply (x : SemidirectRight ψ) :
     equivProd x = (x.left, x.right) := (rfl)
+
 @[simp, grind =] theorem equivProd_symm_apply (p : S × T) :
     (equivProd : SemidirectRight ψ ≃ S × T).symm p = ⟨p.1, p.2⟩ := (rfl)
 
 /-- Finiteness of `Monoid.SemidirectRight ψ` when both factors are finite. -/
 instance instFinite [Finite S] [Finite T] : Finite (SemidirectRight ψ) :=
   Finite.of_equiv (S × T) equivProd.symm
+
 /-- `Fintype` structure on `Monoid.SemidirectRight ψ` transported along `equivProd`. -/
 instance instFintype [Fintype S] [Fintype T] : Fintype (SemidirectRight ψ) :=
   Fintype.ofEquiv (S × T) equivProd.symm
+
 /-- Nontriviality of `Monoid.SemidirectRight ψ` from nontriviality of $S$. -/
 instance instNontrivialLeft [Nontrivial S] : Nontrivial (SemidirectRight ψ) :=
   let ⟨s₁, s₂, hne⟩ := exists_pair_ne S; ⟨⟨⟨s₁, 1⟩, ⟨s₂, 1⟩, fun h ↦ hne (congrArg left h)⟩⟩
+
 /-- Nontriviality of `Monoid.SemidirectRight ψ` from nontriviality of $T$. -/
 instance instNontrivialRight [Nontrivial T] : Nontrivial (SemidirectRight ψ) :=
   let ⟨t₁, t₂, hne⟩ := exists_pair_ne T; ⟨⟨⟨1, t₁⟩, ⟨1, t₂⟩, fun h ↦ hne (congrArg right h)⟩⟩
@@ -378,44 +428,61 @@ instance instNontrivialRight [Nontrivial T] : Nontrivial (SemidirectRight ψ) :=
 isomorphic to the direct product monoid $S \times T$. -/
 def mulEquivProd : SemidirectRight (1 : Sᵐᵒᵖ →* Monoid.End T) ≃* S × T :=
   { equivProd with map_mul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem mulEquivProd_apply
     (x : SemidirectRight (1 : Sᵐᵒᵖ →* Monoid.End T)) :
     mulEquivProd x = (x.left, x.right) := (rfl)
+
 @[simp, grind =] theorem mulEquivProd_symm_apply (p : S × T) :
     (mulEquivProd : SemidirectRight (1 : Sᵐᵒᵖ →* Monoid.End T) ≃* S × T).symm p =
       ⟨p.1, p.2⟩ := (rfl)
 
 /-- Canonical left section $S \to^* S \ltimes_\psi T$ sending $s \mapsto (s, 1)$. -/
 def inl : S →* SemidirectRight ψ := ⟨⟨fun s ↦ ⟨s, 1⟩, rfl⟩, fun _ _ ↦ by ext <;> simp⟩
+
 lemma inl_def (s : S) : (inl s : SemidirectRight ψ) = ⟨s, 1⟩ := (rfl)
+
 @[simp, grind =] theorem left_inl (s : S) : (inl s : SemidirectRight ψ).left = s := (rfl)
+
 @[simp, grind =] theorem right_inl (s : S) : (inl s : SemidirectRight ψ).right = 1 := (rfl)
+
 /-- The canonical section `inl : S →* Monoid.SemidirectRight ψ` is injective. -/
 theorem inl_injective : Function.Injective (inl : S → SemidirectRight ψ) :=
   Function.LeftInverse.injective left_inl
+
 @[simp, grind =] theorem inl_inj {s₁ s₂ : S} :
     (inl s₁ : SemidirectRight ψ) = inl s₂ ↔ s₁ = s₂ := inl_injective.eq_iff
 
 /-- Canonical right inclusion $T \to^* S \ltimes_\psi T$ sending $t \mapsto (1, t)$. -/
 def inr : T →* SemidirectRight ψ := ⟨⟨fun t ↦ ⟨1, t⟩, rfl⟩, fun _ _ ↦ by ext <;> simp⟩
+
 lemma inr_def (t : T) : (inr t : SemidirectRight ψ) = ⟨1, t⟩ := (rfl)
+
 @[simp, grind =] theorem left_inr (t : T) : (inr t : SemidirectRight ψ).left = 1 := (rfl)
+
 @[simp, grind =] theorem right_inr (t : T) : (inr t : SemidirectRight ψ).right = t := (rfl)
+
 /-- The canonical inclusion `inr : T →* Monoid.SemidirectRight ψ` is injective. -/
 theorem inr_injective : Function.Injective (inr : T → SemidirectRight ψ) :=
   Function.LeftInverse.injective right_inr
+
 @[simp, grind =] theorem inr_inj {t₁ t₂ : T} :
     (inr t₁ : SemidirectRight ψ) = inr t₂ ↔ t₁ = t₂ := inr_injective.eq_iff
 
 /-- Canonical retraction homomorphism $S \ltimes_\psi T \to^* S$ projecting onto the left
 factor. -/
 def proj : SemidirectRight ψ →* S := ⟨⟨left, rfl⟩, fun _ _ ↦ rfl⟩
+
 lemma proj_def (x : SemidirectRight ψ) : proj x = x.left := (rfl)
+
 @[simp, grind =] theorem proj_apply (x : SemidirectRight ψ) : proj x = x.left := (rfl)
+
 @[simp, grind =] theorem proj_comp_inl :
     (proj : SemidirectRight ψ →* S).comp inl = MonoidHom.id S := by ext; simp
+
 @[simp, grind =] theorem proj_comp_inr :
     (proj : SemidirectRight ψ →* S).comp inr = 1 := by ext; simp
+
 /-- The retraction projection `proj : Monoid.SemidirectRight ψ →* S` is surjective. -/
 theorem proj_surjective : Function.Surjective (proj : SemidirectRight ψ → S) :=
   fun s ↦ ⟨(inl s : SemidirectRight ψ), (rfl)⟩
@@ -424,8 +491,10 @@ theorem proj_surjective : Function.Surjective (proj : SemidirectRight ψ → S) 
 $S \ltimes_\psi T$. -/
 theorem inl_mul_inr (s : S) (t : T) : (inl s * inr t : SemidirectRight ψ) = ⟨s, t⟩ := by
   ext <;> simp
+
 @[simp, grind =] theorem inl_left_mul_inr_right (x : SemidirectRight ψ) :
     inl x.left * inr x.right = x := by ext <;> simp
+
 /-- Right-action commutation law
 $\mathrm{inr}(t)\,\mathrm{inl}(s) = \mathrm{inl}(s)\,\mathrm{inr}(\psi(\mathrm{op}\, s)(t))$ in
 $S \ltimes_\psi T$. -/
@@ -454,18 +523,23 @@ lemma lift_def (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t))
     (x : SemidirectRight ψ) :
     lift fS fT h x = fS x.left * fT x.right := (rfl)
+
 @[simp, grind =] theorem lift_mk (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t)) (s : S) (t : T) :
     lift fS fT h ⟨s, t⟩ = fS s * fT t := (rfl)
+
 @[simp, grind =] theorem lift_inl (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t)) (s : S) :
     lift fS fT h (inl s) = fS s := by simp [lift_def]
+
 @[simp, grind =] theorem lift_comp_inl (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t)) :
     (lift fS fT h).comp inl = fS := by ext; simp
+
 @[simp, grind =] theorem lift_inr (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t)) (t : T) :
     lift fS fT h (inr t) = fT t := by simp [lift_def]
+
 @[simp, grind =] theorem lift_comp_inr (fS : S →* M) (fT : T →* M)
     (h : ∀ s t, fT t * fS s = fS s * fT (ψ (MulOpposite.op s) t)) :
     (lift fS fT h).comp inr = fT := by ext; simp
@@ -491,17 +565,22 @@ sending $(s, t) \mapsto \mathrm{op}(\mathrm{op}(t), \mathrm{op}(s))$. -/
 def mulEquivOpLeft : SemidirectRight ψ ≃* (SemidirectLeft ψ.opAction)ᵐᵒᵖ :=
   ⟨⟨fun x ↦ MulOpposite.op ⟨MulOpposite.op x.right, MulOpposite.op x.left⟩,
     fun y ↦ ⟨y.unop.right.unop, y.unop.left.unop⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 lemma mulEquivOpLeft_def (x : SemidirectRight ψ) :
     mulEquivOpLeft x = MulOpposite.op ⟨MulOpposite.op x.right, MulOpposite.op x.left⟩ := (rfl)
+
 @[simp, grind =] theorem mulEquivOpLeft_apply (x : SemidirectRight ψ) :
     mulEquivOpLeft x = MulOpposite.op ⟨MulOpposite.op x.right, MulOpposite.op x.left⟩ := (rfl)
+
 @[simp, grind =] theorem mulEquivOpLeft_symm_apply (y : (SemidirectLeft ψ.opAction)ᵐᵒᵖ) :
     (mulEquivOpLeft : SemidirectRight ψ ≃* (SemidirectLeft ψ.opAction)ᵐᵒᵖ).symm y =
       ⟨y.unop.right.unop, y.unop.left.unop⟩ := (rfl)
+
 /-- `mulEquivOpLeft` sends the left section `inl s` to `op (SemidirectLeft.inr (op s))`. -/
 theorem mulEquivOpLeft_inl (s : S) :
     mulEquivOpLeft (inl s : SemidirectRight ψ) =
       MulOpposite.op (SemidirectLeft.inr (MulOpposite.op s)) := (rfl)
+
 /-- `mulEquivOpLeft` sends the right inclusion `inr t` to `op (SemidirectLeft.inl (op t))`. -/
 theorem mulEquivOpLeft_inr (t : T) :
     mulEquivOpLeft (inr t : SemidirectRight ψ) =
@@ -774,9 +853,11 @@ theorem exists_nontrivial_monoidSemidirect_nonBijective :
     exact hg1 hr.symm
 
 private structure BoolLeftZero where val : Bool deriving DecidableEq
+
 private instance instSemigroupBoolLeftZero : Semigroup BoolLeftZero where
   mul x _ := x
   mul_assoc _ _ _ := rfl
+
 private instance instIsRightCancelMulBoolLeftZero : IsRightCancelMul BoolLeftZero where
   mul_right_cancel _ _ _ h := h
 

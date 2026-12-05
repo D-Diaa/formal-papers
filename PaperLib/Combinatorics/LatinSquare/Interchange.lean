@@ -61,10 +61,12 @@ variable {α β γ : Type*}
 def symbolCells [Fintype α] [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (k : γ) : Finset (α × β) :=
   Finset.univ.filter fun p ↦ P p.1 p.2 = some k
+
 /-- Definitional unfolding of `LatinSquare.symbolCells`. -/
 lemma symbolCells_def [Fintype α] [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (k : γ) :
     symbolCells P k = Finset.univ.filter fun p ↦ P p.1 p.2 = some k := by rfl
+
 /-- Membership characterization for `LatinSquare.symbolCells`. -/
 @[simp, grind =]
 lemma mem_symbolCells_iff [Fintype α] [Fintype β] [DecidableEq γ]
@@ -105,6 +107,7 @@ theorem sum_card_symbolCells_eq_filledCellCount [Fintype α] [Fintype β] [Finty
 def rowColSymbolUnionCard [Fintype α] [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (i : α) (j : β) : ℕ :=
   (LatinTrade.partialRowSymbolFinset P i ∪ LatinTrade.partialColSymbolFinset P j).card
+
 /-- Definitional unfolding of `LatinSquare.rowColSymbolUnionCard`. -/
 lemma rowColSymbolUnionCard_def [Fintype α] [Fintype β] [DecidableEq γ]
     (P : α → β → Option γ) (i : α) (j : β) :
@@ -131,9 +134,11 @@ private lemma vec_self_finThree (t : Fin 3 → α) : ![t 0, t 1, t 2] = t :=
 determined by a partial array `P : α → α → Option α`. -/
 def partialTripleSet (P : α → α → Option α) : Set (Fin 3 → α) :=
   {t | P (t 0) (t 1) = some (t 2)}
+
 /-- Definitional unfolding of `LatinSquare.partialTripleSet`. -/
 lemma partialTripleSet_def (P : α → α → Option α) :
     partialTripleSet P = {t | P (t 0) (t 1) = some (t 2)} := by rfl
+
 /-- Membership characterization for `LatinSquare.partialTripleSet`. -/
 @[simp, grind =]
 lemma mem_partialTripleSet_iff {P : α → α → Option α} {t : Fin 3 → α} :
@@ -159,12 +164,14 @@ noncomputable def parastrophyPartial (π : Equiv.Perm (Fin 3))
   @dite (Option α)
     (∃ z : α, P (![x, y, z] (π 0)) (![x, y, z] (π 1)) = some (![x, y, z] (π 2)))
     (Classical.propDecidable _) (fun h ↦ some (Classical.choose h)) (fun _ ↦ none)
+
 /-- Definitional unfolding of `LatinSquare.parastrophyPartial`. -/
 lemma parastrophyPartial_def (π : Equiv.Perm (Fin 3)) (P : α → α → Option α) :
     parastrophyPartial π P = fun x y ↦
       @dite (Option α)
         (∃ z : α, P (![x, y, z] (π 0)) (![x, y, z] (π 1)) = some (![x, y, z] (π 2)))
         (Classical.propDecidable _) (fun h ↦ some (Classical.choose h)) (fun _ ↦ none) := by rfl
+
 /-- Pointwise evaluation of `LatinSquare.parastrophyPartial`. -/
 lemma parastrophyPartial_apply (π : Equiv.Perm (Fin 3)) (P : α → α → Option α) (x y : α) :
     parastrophyPartial π P x y =
@@ -380,8 +387,10 @@ variable {α : Type*}
 
 /-- A Latin square `L` is symmetric when `L i j = L j i` for all `i, j`. -/
 def IsSymmetric (L : LatinSquare α) : Prop := ∀ i j, L i j = L j i
+
 /-- Definitional unfolding of `LatinSquare.IsSymmetric`. -/
 lemma isSymmetric_def (L : LatinSquare α) : L.IsSymmetric = ∀ i j, L i j = L j i := by rfl
+
 /-- Characterization of `LatinSquare.IsSymmetric`. -/
 @[simp, grind =]
 lemma isSymmetric_iff {L : LatinSquare α} : L.IsSymmetric ↔ ∀ i j, L i j = L j i := Iff.rfl
@@ -399,9 +408,11 @@ theorem isSymmetric_add {A : Type*} [AddCommGroup A] : (LatinSquare.add A).IsSym
 /-- A Latin square `L` is totally symmetric when it is fixed by every parastrophy
 `π : Equiv.Perm (Fin 3)`. -/
 def IsTotallySymmetric (L : LatinSquare α) : Prop := ∀ π : Equiv.Perm (Fin 3), parastrophy π L = L
+
 /-- Definitional unfolding of `LatinSquare.IsTotallySymmetric`. -/
 lemma isTotallySymmetric_def (L : LatinSquare α) :
     L.IsTotallySymmetric = ∀ π : Equiv.Perm (Fin 3), parastrophy π L = L := by rfl
+
 /-- Characterization of `LatinSquare.IsTotallySymmetric`. -/
 @[simp, grind =]
 lemma isTotallySymmetric_iff {L : LatinSquare α} :
@@ -451,12 +462,14 @@ under all permutations of `(i, j, k)`. -/
 def IsTotallySymmetricPartial (P : α → α → Option α) : Prop :=
   ∀ i j k, P i j = some k →
     P j i = some k ∧ P i k = some j ∧ P j k = some i ∧ P k i = some j ∧ P k j = some i
+
 /-- Definitional unfolding of `LatinSquare.IsTotallySymmetricPartial`. -/
 lemma isTotallySymmetricPartial_def (P : α → α → Option α) :
     IsTotallySymmetricPartial P =
       ∀ i j k, P i j = some k →
         P j i = some k ∧ P i k = some j ∧ P j k = some i ∧ P k i = some j ∧ P k j = some i := by
   rfl
+
 /-- Characterization of `LatinSquare.IsTotallySymmetricPartial`. -/
 @[simp, grind =]
 lemma isTotallySymmetricPartial_iff {P : α → α → Option α} :
@@ -474,6 +487,7 @@ section LargestCriticalSet
 /-- The largest critical-set size `lcs(L)` of a finite Latin square `L`. -/
 noncomputable def lcs {α : Type*} [Fintype α] [DecidableEq α] (L : LatinSquare α) : ℕ :=
   sSup {m : ℕ | ∃ P, IsCriticalSet P L ∧ filledCellCount P = m}
+
 /-- Definitional unfolding of `LatinSquare.lcs`. -/
 lemma lcs_def {α : Type*} [Fintype α] [DecidableEq α] (L : LatinSquare α) :
     L.lcs = sSup {m : ℕ | ∃ P, IsCriticalSet P L ∧ filledCellCount P = m} := by rfl
@@ -553,6 +567,7 @@ private lemma exists_latinSquare_fin (n : ℕ) : Nonempty (LatinSquare (Fin n)) 
 
 /-- The maximum critical-set size `lcs(n)` over all Latin squares of order `n`. -/
 noncomputable def lcsOrder (n : ℕ) : ℕ := sSup {m : ℕ | ∃ L : LatinSquare (Fin n), L.lcs = m}
+
 /-- Definitional unfolding of `LatinSquare.lcsOrder`. -/
 lemma lcsOrder_def (n : ℕ) :
     lcsOrder n = sSup {m : ℕ | ∃ L : LatinSquare (Fin n), L.lcs = m} := by rfl
@@ -648,6 +663,7 @@ def IsDisjointMate (P P' : α → β → Option γ) : Prop :=
     (∀ i j s, P i j = some s → P' i j ≠ some s) ∧
     (∀ i, LatinTrade.partialRowSymbols P i = LatinTrade.partialRowSymbols P' i) ∧
     (∀ j, LatinTrade.partialColSymbols P j = LatinTrade.partialColSymbols P' j)
+
 /-- Definitional unfolding of `LatinSquare.IsDisjointMate`. -/
 lemma isDisjointMate_def (P P' : α → β → Option γ) :
     IsDisjointMate P P' =
@@ -656,6 +672,7 @@ lemma isDisjointMate_def (P P' : α → β → Option γ) :
         (∀ i j s, P i j = some s → P' i j ≠ some s) ∧
         (∀ i, LatinTrade.partialRowSymbols P i = LatinTrade.partialRowSymbols P' i) ∧
         (∀ j, LatinTrade.partialColSymbols P j = LatinTrade.partialColSymbols P' j)) := by rfl
+
 /-- Characterization of `LatinSquare.IsDisjointMate`. -/
 @[simp, grind =]
 lemma isDisjointMate_iff {P P' : α → β → Option γ} :
@@ -696,9 +713,11 @@ theorem isDisjointMate_iff_isLatinTrade {P P' : α → β → Option γ} :
 /-- A partial array `I` is a Latin interchange when it is nonempty and admits a disjoint mate. -/
 def IsLatinInterchange (I : α → β → Option γ) : Prop :=
   (∃ r c, (I r c).isSome) ∧ ∃ I', IsDisjointMate I I'
+
 /-- Definitional unfolding of `LatinSquare.IsLatinInterchange`. -/
 lemma isLatinInterchange_def (I : α → β → Option γ) :
     IsLatinInterchange I = ((∃ r c, (I r c).isSome) ∧ ∃ I', IsDisjointMate I I') := by rfl
+
 /-- Characterization of `LatinSquare.IsLatinInterchange`. -/
 @[simp, grind =]
 lemma isLatinInterchange_iff {I : α → β → Option γ} :
@@ -708,9 +727,11 @@ lemma isLatinInterchange_iff {I : α → β → Option γ} :
 `L₁ r c ≠ L₂ r c` and `none` where they agree. -/
 def diffPartial [DecidableEq α] (L₁ L₂ : α → α → α) (r c : α) : Option α :=
   if L₁ r c = L₂ r c then none else some (L₁ r c)
+
 /-- Definitional unfolding of `LatinSquare.diffPartial`. -/
 lemma diffPartial_def [DecidableEq α] (L₁ L₂ : α → α → α) :
     diffPartial L₁ L₂ = fun r c ↦ if L₁ r c = L₂ r c then none else some (L₁ r c) := by rfl
+
 /-- Pointwise evaluation of `LatinSquare.diffPartial`. -/
 @[simp, grind =]
 lemma diffPartial_apply [DecidableEq α] (L₁ L₂ : α → α → α) (r c : α) :
@@ -720,9 +741,11 @@ lemma diffPartial_apply [DecidableEq α] (L₁ L₂ : α → α → α) (r c : �
 entry in `Q` and leaves empty cells of `Q` unchanged. -/
 def overridePartial (L : α → α → α) (Q : α → α → Option α) (r c : α) : α :=
   (Q r c).getD (L r c)
+
 /-- Definitional unfolding of `LatinSquare.overridePartial`. -/
 lemma overridePartial_def (L : α → α → α) (Q : α → α → Option α) :
     overridePartial L Q = fun r c ↦ (Q r c).getD (L r c) := by rfl
+
 /-- Pointwise evaluation of `LatinSquare.overridePartial`. -/
 @[simp, grind =]
 lemma overridePartial_apply (L : α → α → α) (Q : α → α → Option α) (r c : α) :
@@ -732,9 +755,11 @@ lemma overridePartial_apply (L : α → α → α) (Q : α → α → Option α)
 interchange. -/
 def IsLatinInterchangeIn (I : α → α → Option α) (L : LatinSquare α) : Prop :=
   PartialExtends I L ∧ IsLatinInterchange I
+
 /-- Definitional unfolding of `LatinSquare.IsLatinInterchangeIn`. -/
 lemma isLatinInterchangeIn_def (I : α → α → Option α) (L : LatinSquare α) :
     IsLatinInterchangeIn I L = (PartialExtends I L ∧ IsLatinInterchange I) := by rfl
+
 /-- Characterization of `LatinSquare.IsLatinInterchangeIn`. -/
 @[simp, grind =]
 lemma isLatinInterchangeIn_iff {I : α → α → Option α} {L : LatinSquare α} :

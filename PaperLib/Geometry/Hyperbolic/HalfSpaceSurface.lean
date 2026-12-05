@@ -95,10 +95,15 @@ def euclid3Equiv : WithLp 2 (ℝ² × ℝ) ≃ₗᵢ[ℝ] ℝ³ where
     ring
 
 @[simp] theorem euclid3Equiv_apply_zero (p : WithLp 2 (ℝ² × ℝ)) : euclid3Equiv p 0 = p.fst 0 := rfl
+
 @[simp] theorem euclid3Equiv_apply_one (p : WithLp 2 (ℝ² × ℝ)) : euclid3Equiv p 1 = p.fst 1 := rfl
+
 @[simp] theorem euclid3Equiv_apply_two (p : WithLp 2 (ℝ² × ℝ)) : euclid3Equiv p 2 = p.snd := rfl
+
 @[simp] theorem euclid3Equiv_symm_fst_zero (x : ℝ³) : (euclid3Equiv.symm x).fst 0 = x 0 := rfl
+
 @[simp] theorem euclid3Equiv_symm_fst_one (x : ℝ³) : (euclid3Equiv.symm x).fst 1 = x 1 := rfl
+
 @[simp] theorem euclid3Equiv_symm_snd (x : ℝ³) : (euclid3Equiv.symm x).snd = x 2 := rfl
 
 /-- The vertical coordinate basis vector `∂_z = (0, 0, 1)` in `ℝ³`. -/
@@ -108,15 +113,20 @@ def verticalVec : ℝ³ := EuclideanSpace.single 2 1
 theorem verticalVec_def : verticalVec = EuclideanSpace.single 2 1 := rfl
 
 @[simp] theorem verticalVec_zero : verticalVec 0 = 0 := by simp [verticalVec_def]
+
 @[simp] theorem verticalVec_one : verticalVec 1 = 0 := by simp [verticalVec_def]
+
 @[simp] theorem verticalVec_two : verticalVec 2 = 1 := by simp [verticalVec_def]
 
 @[simp] theorem inner_verticalVec_right (u : ℝ³) : inner ℝ u verticalVec = u 2 := by
   rw [verticalVec_def, EuclideanSpace.inner_single_right]; simp
+
 @[simp] theorem inner_verticalVec_left (u : ℝ³) : inner ℝ verticalVec u = u 2 := by
   rw [real_inner_comm, inner_verticalVec_right]
+
 @[simp] theorem norm_verticalVec : ‖verticalVec‖ = 1 := by
   rw [verticalVec_def, PiLp.norm_single, norm_one]
+
 @[simp] theorem euclid3Equiv_toLp_zero_one :
     euclid3Equiv (WithLp.toLp 2 ((0 : ℝ²), (1 : ℝ))) = verticalVec := by
   ext i; fin_cases i <;> simp
@@ -505,13 +515,19 @@ end HyperbolicIsometries
 section ParamHelpers
 
 private def proj0 : ℝ² →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
+
 private def proj1 : ℝ² →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin 2)
 
 @[simp] private lemma proj0_apply (p : ℝ²) : proj0 p = p 0 := rfl
+
 @[simp] private lemma proj1_apply (p : ℝ²) : proj1 p = p 1 := rfl
+
 private lemma proj0_single_zero : proj0 (EuclideanSpace.single 0 1) = 1 := by simp [proj0]
+
 private lemma proj0_single_one : proj0 (EuclideanSpace.single 1 1) = 0 := by simp [proj0]
+
 private lemma proj1_single_zero : proj1 (EuclideanSpace.single 0 1) = 0 := by simp [proj1]
+
 private lemma proj1_single_one : proj1 (EuclideanSpace.single 1 1) = 1 := by simp [proj1]
 
 private lemma hasFDerivAt_comp_proj0 {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -660,8 +676,11 @@ def horosphereParam (c : ℝ) (p : ℝ²) : ℝ³ := !₂[p 0, p 1, c]
 
 /-- Unfolding identity for `HyperbolicSurface.horosphereParam`. -/
 theorem horosphereParam_def (c : ℝ) (p : ℝ²) : horosphereParam c p = !₂[p 0, p 1, c] := rfl
+
 @[simp] theorem horosphereParam_apply_zero (c : ℝ) (p : ℝ²) : horosphereParam c p 0 = p 0 := rfl
+
 @[simp] theorem horosphereParam_apply_one (c : ℝ) (p : ℝ²) : horosphereParam c p 1 = p 1 := rfl
+
 @[simp] theorem horosphereParam_apply_two (c : ℝ) (p : ℝ²) : horosphereParam c p 2 = c := rfl
 
 /-- The horosphere parametrization coincides with the constant graph `TauCeti.graphImmersion`. -/
@@ -708,10 +727,13 @@ def verticalPlaneParam (x₀ y₀ a b : ℝ) (p : ℝ²) : ℝ³ := !₂[x₀ + 
 /-- Unfolding identity for `HyperbolicSurface.verticalPlaneParam`. -/
 theorem verticalPlaneParam_def (x₀ y₀ a b : ℝ) (p : ℝ²) :
     verticalPlaneParam x₀ y₀ a b p = !₂[x₀ + a * p 0, y₀ + b * p 0, p 1] := rfl
+
 @[simp] theorem verticalPlaneParam_apply_zero (x₀ y₀ a b : ℝ) (p : ℝ²) :
     verticalPlaneParam x₀ y₀ a b p 0 = x₀ + a * p 0 := rfl
+
 @[simp] theorem verticalPlaneParam_apply_one (x₀ y₀ a b : ℝ) (p : ℝ²) :
     verticalPlaneParam x₀ y₀ a b p 1 = y₀ + b * p 0 := rfl
+
 @[simp] theorem verticalPlaneParam_apply_two (x₀ y₀ a b : ℝ) (p : ℝ²) :
     verticalPlaneParam x₀ y₀ a b p 2 = p 1 := rfl
 
@@ -945,10 +967,13 @@ def parabolicRuledParam (x z : ℝ → ℝ) (p : ℝ²) : ℝ³ := !₂[x (p 0),
 /-- Unfolding identity for `HyperbolicSurface.parabolicRuledParam`. -/
 theorem parabolicRuledParam_def (x z : ℝ → ℝ) (p : ℝ²) :
     parabolicRuledParam x z p = !₂[x (p 0), p 1, z (p 0)] := rfl
+
 @[simp] theorem parabolicRuledParam_apply_zero (x z : ℝ → ℝ) (p : ℝ²) :
     parabolicRuledParam x z p 0 = x (p 0) := rfl
+
 @[simp] theorem parabolicRuledParam_apply_one (x z : ℝ → ℝ) (p : ℝ²) :
     parabolicRuledParam x z p 1 = p 1 := rfl
+
 @[simp] theorem parabolicRuledParam_apply_two (x z : ℝ → ℝ) (p : ℝ²) :
     parabolicRuledParam x z p 2 = z (p 0) := rfl
 
@@ -1096,10 +1121,13 @@ def sphericalRotParam (x z : ℝ → ℝ) (p : ℝ²) : ℝ³ :=
 /-- Unfolding identity for `HyperbolicSurface.sphericalRotParam`. -/
 theorem sphericalRotParam_def (x z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotParam x z p = !₂[x (p 0) * Real.cos (p 1), x (p 0) * Real.sin (p 1), z (p 0)] := rfl
+
 @[simp] theorem sphericalRotParam_apply_zero (x z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotParam x z p 0 = x (p 0) * Real.cos (p 1) := rfl
+
 @[simp] theorem sphericalRotParam_apply_one (x z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotParam x z p 1 = x (p 0) * Real.sin (p 1) := rfl
+
 @[simp] theorem sphericalRotParam_apply_two (x z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotParam x z p 2 = z (p 0) := rfl
 
@@ -1280,10 +1308,13 @@ def sphericalRotGraphParam (z : ℝ → ℝ) (p : ℝ²) : ℝ³ :=
 /-- Unfolding identity for `HyperbolicSurface.sphericalRotGraphParam`. -/
 theorem sphericalRotGraphParam_def (z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotGraphParam z p = !₂[p 0 * Real.cos (p 1), p 0 * Real.sin (p 1), z (p 0)] := rfl
+
 @[simp] theorem sphericalRotGraphParam_apply_zero (z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotGraphParam z p 0 = p 0 * Real.cos (p 1) := rfl
+
 @[simp] theorem sphericalRotGraphParam_apply_one (z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotGraphParam z p 1 = p 0 * Real.sin (p 1) := rfl
+
 @[simp] theorem sphericalRotGraphParam_apply_two (z : ℝ → ℝ) (p : ℝ²) :
     sphericalRotGraphParam z p 2 = z (p 0) := rfl
 

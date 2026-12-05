@@ -72,13 +72,17 @@ defined as the normalizer of `pauliGroup n` in `Matrix.unitaryGroup (Fin n → B
 @[expose] noncomputable def cliffordGroup (n : ℕ) : Subgroup (Matrix.unitaryGroup (Fin n →
   Bool) ℂ) :=
   Subgroup.normalizer (pauliGroup n)
+
 /-- Definitional expansion of `cliffordGroup`. -/
 lemma cliffordGroup_def (n : ℕ) : cliffordGroup n = Subgroup.normalizer (pauliGroup n) := by rfl
+
 private noncomputable instance fintype_pauliGroup (n : ℕ) : Fintype (pauliGroup n) :=
   @Fintype.ofFinite _ (Nat.finite_of_card_ne_zero (by rw [natCard_pauliGroup]; positivity))
+
 private noncomputable instance fintype_quotientPauliGroup (n : ℕ) :
     Fintype (quotientPauliGroup n) :=
   @Fintype.ofFinite _ (Nat.finite_of_card_ne_zero (by rw [natCard_quotientPauliGroup]; positivity))
+
 private lemma conj_surj_of_fintype_subgroup {G : Type*} [Group G] (H : Subgroup G)
     [Finite H] (g : G) (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) {y : G} (hy : g * y * g⁻¹ ∈ H) : y ∈ H := by
   let _ : Fintype H := Fintype.ofFinite H

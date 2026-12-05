@@ -1076,6 +1076,7 @@ section Witnesses
 open scoped Matrix.Norms.L2Operator
 
 private lemma fin_two_min_eq : min (Fintype.card (Fin 2)) (Fintype.card (Fin 2)) = 2 := by simp
+
 private lemma fin_three_min_eq : min (Fintype.card (Fin 3)) (Fintype.card (Fin 3)) = 3 := by simp
 
 private lemma singularValuesFin_diagonal_fin2 {d₀ d₁ : ℝ} (h0 : 0 ≤ d₀) (h1 : 0 ≤ d₁)

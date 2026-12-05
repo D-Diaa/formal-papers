@@ -287,6 +287,7 @@ def truncPieceSumEquiv {n d : ℕ} (T : GeneralisedTriangulation n (d + 1)) (v :
     | Sum.inr ⟨⟨⟨s, σ⟩, h⟩, j⟩ => .stair s σ h j
   left_inv | .plain _ _ _ => rfl | .stair _ _ _ _ => rfl
   right_inv | Sum.inl _ => rfl | Sum.inr _ => rfl
+
 noncomputable instance {n d : ℕ} (T : GeneralisedTriangulation n (d + 1)) (v : T.Face 0) :
     Fintype (TruncPiece T v) := Fintype.ofEquiv _ (truncPieceSumEquiv T v).symm
 

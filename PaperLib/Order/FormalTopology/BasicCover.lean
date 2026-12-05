@@ -46,12 +46,17 @@ variable {S : Type*} {cov : S → Set S → Prop} {a : S} {U V : Set S}
 (`a ∈ U → cov a U`) and transitivity (`cov a U → (∀ u ∈ U, cov u V) → cov a V`). -/
 def IsBasicCover {S : Type*} (cov : S → Set S → Prop) : Prop :=
   (∀ a U, a ∈ U → cov a U) ∧ ∀ a U V, cov a U → (∀ u ∈ U, cov u V) → cov a V
+
 theorem isBasicCover_def (cov : S → Set S → Prop) : IsBasicCover cov ↔
     (∀ a U, a ∈ U → cov a U) ∧ ∀ a U V, cov a U → (∀ u ∈ U, cov u V) → cov a V := Iff.rfl
+
 theorem IsBasicCover.mem (h : IsBasicCover cov) (ha : a ∈ U) : cov a U := h.1 a U ha
+
 theorem IsBasicCover.trans (h : IsBasicCover cov) (hU : cov a U) (hUV : ∀ u ∈ U, cov u V) :
     cov a V := h.2 a U V hU hUV
+
 theorem IsBasicCover.refl (h : IsBasicCover cov) (a : S) : cov a {a} := h.mem (Set.mem_singleton a)
+
 theorem IsBasicCover.mono (h : IsBasicCover cov) (hUV : U ⊆ V) (ha : cov a U) : cov a V :=
   h.trans ha fun _ hu ↦ h.mem (hUV hu)
 
@@ -71,24 +76,33 @@ attribute [coe] BasicCover.carrier
 namespace BasicCover
 /-- Construct a `BasicCover` from a type, a covering relation, and a proof of `IsBasicCover`. -/
 def of {S : Type u} (cov : S → Set S → Prop) (h : IsBasicCover cov) : BasicCover.{u} := ⟨S, cov, h⟩
+
 theorem mem (𝒮 : BasicCover.{u}) {a : 𝒮} {U : Set 𝒮} (ha : a ∈ U) : 𝒮.cov a U :=
   𝒮.isBasicCover.mem ha
+
 theorem trans (𝒮 : BasicCover.{u}) {a : 𝒮} {U V : Set 𝒮} (hU : 𝒮.cov a U)
     (hUV : ∀ u ∈ U, 𝒮.cov u V) : 𝒮.cov a V := 𝒮.isBasicCover.trans hU hUV
+
 theorem refl (𝒮 : BasicCover.{u}) (a : 𝒮) : 𝒮.cov a {a} := 𝒮.isBasicCover.refl a
+
 theorem mono (𝒮 : BasicCover.{u}) {a : 𝒮} {U V : Set 𝒮} (hUV : U ⊆ V) (ha : 𝒮.cov a U) :
     𝒮.cov a V := 𝒮.isBasicCover.mono hUV ha
 end BasicCover
 
 /-- The discrete (membership) cover on a type `S`: `a` is covered by `U` iff `a ∈ U`. -/
 def memCover {S : Type*} (a : S) (U : Set S) : Prop := a ∈ U
+
 theorem memCover_def (a : S) (U : Set S) : memCover a U ↔ a ∈ U := Iff.rfl
+
 @[simp, grind =] theorem memCover_iff : memCover a U ↔ a ∈ U := Iff.rfl
+
 /-- Membership `memCover` is a basic cover on any type `S`. -/
 theorem isBasicCover_memCover (S : Type*) : IsBasicCover (memCover (S := S)) :=
   ⟨fun _ _ ha ↦ ha, fun _ _ _ ha hUV ↦ hUV _ ha⟩
+
 /-- The discrete basic cover `(S, ∈)` on a type `S`. -/
 def BasicCover.discrete (S : Type u) : BasicCover.{u} := ⟨S, memCover, isBasicCover_memCover S⟩
+
 @[simp, grind =] theorem BasicCover.cov_discrete {S : Type u} (a : S) (U : Set S) :
     (BasicCover.discrete S).cov a U ↔ a ∈ U := Iff.rfl
 
@@ -97,17 +111,23 @@ variable {L : Type*} [CompleteLattice L]
 /-- A subset `B` of a complete lattice `L` is a suplattice base if every `p : L` is the supremum of
 the elements of `B` below `p`. -/
 def IsSuplatticeBase (B : Set L) : Prop := ∀ p : L, sSup {a ∈ B | a ≤ p} = p
+
 theorem isSuplatticeBase_def (B : Set L) :
     IsSuplatticeBase B ↔ ∀ p : L, sSup {a ∈ B | a ≤ p} = p := Iff.rfl
+
 /-- The whole carrier `Set.univ` is a suplattice base of any complete lattice. -/
 theorem isSuplatticeBase_univ : IsSuplatticeBase (Set.univ : Set L) := fun p ↦
   le_antisymm (sSup_le fun _ ha ↦ ha.2) (le_sSup ⟨Set.mem_univ p, le_rfl⟩)
+
 /-- Canonical cover on a subset `B` of a complete lattice `L`: `(a : L) ≤ sSup ((↑) '' U)`. -/
 def baseCover (B : Set L) : B → Set B → Prop := fun a U ↦ (a : L) ≤ sSup (Subtype.val '' U)
+
 theorem baseCover_def (B : Set L) (a : B) (U : Set B) :
     baseCover B a U ↔ (a : L) ≤ sSup (Subtype.val '' U) := Iff.rfl
+
 @[simp, grind =] theorem baseCover_iff {B : Set L} {a : B} {U : Set B} :
     baseCover B a U ↔ (a : L) ≤ sSup (Subtype.val '' U) := Iff.rfl
+
 /-- For any subset `B` of a complete lattice `L`, `baseCover B` is a basic cover. -/
 theorem isBasicCover_baseCover (B : Set L) : IsBasicCover (baseCover B) :=
   ⟨fun _ _ ha ↦ le_sSup (Set.mem_image_of_mem Subtype.val ha),
@@ -117,6 +137,7 @@ end LatticeBase
 /-- The bundled basic cover induced on a subset `B` of a complete lattice `L`. -/
 def BasicCover.ofBase {L : Type u} [CompleteLattice L] (B : Set L) : BasicCover.{u} :=
   ⟨B, baseCover B, isBasicCover_baseCover B⟩
+
 @[simp, grind =] theorem BasicCover.cov_ofBase {L : Type u} [CompleteLattice L] (B : Set L)
     (a : B) (U : Set B) : (BasicCover.ofBase B).cov a U ↔ (a : L) ≤ sSup (Subtype.val '' U) :=
   Iff.rfl
@@ -128,8 +149,10 @@ section SubsetPreorder
 
 /-- Extension of `cov : S → Set S → Prop` to subsets: `U ◁ V` holds iff `∀ u ∈ U, cov u V`. -/
 def SubsetCovers {S : Type*} (cov : S → Set S → Prop) (U V : Set S) : Prop := ∀ u ∈ U, cov u V
+
 theorem subsetCovers_def {S : Type*} (cov : S → Set S → Prop) (U V : Set S) :
     SubsetCovers cov U V ↔ ∀ u ∈ U, cov u V := Iff.rfl
+
 @[simp, grind =] theorem subsetCovers_iff {S : Type*} {cov : S → Set S → Prop} {U V : Set S} :
     SubsetCovers cov U V ↔ ∀ u ∈ U, cov u V := Iff.rfl
 
@@ -137,25 +160,32 @@ namespace SubsetCovers
 section
 variable {S : Type*} {cov : S → Set S → Prop} {U V W : Set S}
 theorem refl (hcov : IsBasicCover cov) (U : Set S) : SubsetCovers cov U U := fun _ hu ↦ hcov.mem hu
+
 theorem trans (hcov : IsBasicCover cov) (hUV : SubsetCovers cov U V) (hVW : SubsetCovers cov V W) :
     SubsetCovers cov U W := fun u hu ↦ hcov.trans (hUV u hu) hVW
+
 theorem of_subset (hcov : IsBasicCover cov) (h : U ⊆ V) : SubsetCovers cov U V :=
   fun _ hu ↦ hcov.mem (h hu)
+
 theorem univ_right (hcov : IsBasicCover cov) (U : Set S) : SubsetCovers cov U Set.univ :=
   fun _ _ ↦ hcov.mem (Set.mem_univ _)
 end
 section
 variable {S : Type*} (cov : S → Set S → Prop)
 theorem empty_left (V : Set S) : SubsetCovers cov ∅ V := fun _ hu ↦ False.elim hu
+
 theorem singleton_left_iff (a : S) (V : Set S) : SubsetCovers cov {a} V ↔ cov a V :=
   ⟨fun h ↦ h a (Set.mem_singleton a), fun h _ hu ↦ by simpa [Set.mem_singleton_iff.mp hu] using h⟩
+
 theorem union_left_iff (U₁ U₂ V : Set S) :
     SubsetCovers cov (U₁ ∪ U₂) V ↔ SubsetCovers cov U₁ V ∧ SubsetCovers cov U₂ V :=
   ⟨fun h ↦ ⟨fun u hu ↦ h u (Or.inl hu), fun u hu ↦ h u (Or.inr hu)⟩,
    fun ⟨h₁, h₂⟩ u hu ↦ hu.elim (h₁ u) (h₂ u)⟩
+
 theorem sUnion_left_iff (ℱ : Set (Set S)) (V : Set S) :
     SubsetCovers cov (⋃₀ ℱ) V ↔ ∀ U ∈ ℱ, SubsetCovers cov U V :=
   ⟨fun h U hU u hu ↦ h u ⟨U, hU, hu⟩, fun h u ⟨U, hU, hu⟩ ↦ h U hU u hu⟩
+
 theorem iUnion_left_iff {ι : Sort*} (f : ι → Set S) (V : Set S) :
     SubsetCovers cov (⋃ i, f i) V ↔ ∀ i, SubsetCovers cov (f i) V :=
   ⟨fun h i u hu ↦ h u (Set.mem_iUnion.mpr ⟨i, hu⟩),
@@ -166,8 +196,10 @@ end SubsetCovers
 /-- Mutual covering equivalence relation `=◁` between subsets of `S`. -/
 def SubsetEquiv {S : Type*} (cov : S → Set S → Prop) (U V : Set S) : Prop :=
   SubsetCovers cov U V ∧ SubsetCovers cov V U
+
 theorem subsetEquiv_def {S : Type*} (cov : S → Set S → Prop) (U V : Set S) :
     SubsetEquiv cov U V ↔ SubsetCovers cov U V ∧ SubsetCovers cov V U := Iff.rfl
+
 @[simp, grind =] theorem subsetEquiv_iff {S : Type*} {cov : S → Set S → Prop} {U V : Set S} :
     SubsetEquiv cov U V ↔ SubsetCovers cov U V ∧ SubsetCovers cov V U := Iff.rfl
 
@@ -175,7 +207,9 @@ namespace SubsetEquiv
 variable {S : Type*} {cov : S → Set S → Prop} {U V W : Set S}
 theorem refl (hcov : IsBasicCover cov) (U : Set S) : SubsetEquiv cov U U :=
   ⟨SubsetCovers.refl hcov U, SubsetCovers.refl hcov U⟩
+
 theorem symm (h : SubsetEquiv cov U V) : SubsetEquiv cov V U := ⟨h.2, h.1⟩
+
 theorem trans (hcov : IsBasicCover cov) (h₁ : SubsetEquiv cov U V) (h₂ : SubsetEquiv cov V W) :
     SubsetEquiv cov U W := ⟨SubsetCovers.trans hcov h₁.1 h₂.1, SubsetCovers.trans hcov h₂.2 h₁.2⟩
 end SubsetEquiv
@@ -193,10 +227,13 @@ variable {𝒮 : BasicCover.{u}}
 
 /-- Quotient projection sending a subset `U : Set 𝒮` to its equivalence class `[U]`. -/
 def mk (U : Set 𝒮) : CoverQuotient 𝒮 := Quotient.mk 𝒮.subsetSetoid U
+
 /-- Induction principle on `CoverQuotient 𝒮`. -/
 @[elab_as_elim] theorem inductionOn {motive : CoverQuotient 𝒮 → Prop} (x : CoverQuotient 𝒮)
     (h : ∀ U : Set 𝒮, motive (mk U)) : motive x := Quotient.inductionOn (s := 𝒮.subsetSetoid) x h
+
 theorem exists_rep (x : CoverQuotient 𝒮) : ∃ U : Set 𝒮, mk U = x := Quotient.exists_rep x
+
 theorem mk_eq_mk_iff {U V : Set 𝒮} : mk U = mk V ↔ SubsetEquiv 𝒮.cov U V :=
   Quotient.eq (r := 𝒮.subsetSetoid)
 
@@ -218,14 +255,17 @@ instance instPartialOrder : PartialOrder (CoverQuotient 𝒮) where
 
 @[simp, grind =] theorem mk_le_mk_iff {U V : Set 𝒮} : mk U ≤ mk V ↔ SubsetCovers 𝒮.cov U V :=
   Iff.rfl
+
 theorem mk_mono {U V : Set 𝒮} (h : U ⊆ V) : mk U ≤ mk V := SubsetCovers.of_subset 𝒮.isBasicCover h
 
 /-- Choice-free supremum operation on `CoverQuotient 𝒮`: `sSup s = [⋃₀ {U | [U] ∈ s}]`. -/
 instance instSupSet : SupSet (CoverQuotient 𝒮) where sSup s := mk (⋃₀ {U : Set 𝒮 | mk U ∈ s})
+
 /-- The choice-free `sSup` on `CoverQuotient 𝒮` is the least upper bound. -/
 theorem isLUB_sSup (s : Set (CoverQuotient 𝒮)) : IsLUB s (sSup s) :=
   ⟨fun x hx ↦ by obtain ⟨_, rfl⟩ := exists_rep x; exact mk_mono (Set.subset_sUnion_of_mem hx),
    fun y hy ↦ by obtain ⟨_, rfl⟩ := exists_rep y; exact fun a ⟨_, hU, ha⟩ ↦ hy hU a ha⟩
+
 /-- Complete lattice structure on `CoverQuotient 𝒮` via `completeLatticeOfSup`. -/
 instance instCompleteLattice : CompleteLattice (CoverQuotient 𝒮) :=
   completeLatticeOfSup (CoverQuotient 𝒮) isLUB_sSup
@@ -233,25 +273,33 @@ instance instCompleteLattice : CompleteLattice (CoverQuotient 𝒮) :=
 @[simp] theorem sSup_mk_image (ℱ : Set (Set 𝒮)) : sSup (mk '' ℱ) = mk (⋃₀ ℱ) :=
   le_antisymm (sSup_le fun _ ⟨_, hU, e⟩ ↦ e ▸ mk_mono (Set.subset_sUnion_of_mem hU))
     (mk_mono (Set.sUnion_mono fun U hU ↦ ⟨U, hU, rfl⟩))
+
 @[simp] theorem iSup_mk {ι : Sort*} (f : ι → Set 𝒮) : ⨆ i, mk (f i) = mk (⋃ i, f i) := by
   have h : Set.range (fun i ↦ mk (f i)) = mk '' Set.range f := by ext x; simp
   rw [iSup, h, sSup_mk_image, Set.sUnion_range]
+
 @[simp] theorem sup_mk (U V : Set 𝒮) : mk U ⊔ mk V = mk (U ∪ V) := by
   rw [← sSup_pair, ← Set.image_pair, sSup_mk_image, Set.sUnion_pair]
+
 @[simp] theorem bot_eq_mk_empty : (⊥ : CoverQuotient 𝒮) = mk ∅ := le_antisymm bot_le <| by
   obtain ⟨U, hU⟩ := exists_rep (⊥ : CoverQuotient 𝒮); rw [← hU]; exact fun _ h ↦ h.elim
+
 @[simp] theorem top_eq_mk_univ : (⊤ : CoverQuotient 𝒮) = mk Set.univ := le_antisymm (by
   obtain ⟨U, hU⟩ := exists_rep (⊤ : CoverQuotient 𝒮); rw [← hU]
   exact SubsetCovers.univ_right 𝒮.isBasicCover U) le_top
 
 /-- The class `[{a}]` of a singleton observable `a : 𝒮`. -/
 def mkSingleton (a : 𝒮) : CoverQuotient 𝒮 := mk {a}
+
 theorem mkSingleton_def (a : 𝒮) : mkSingleton a = mk {a} := rfl
+
 @[simp, grind =] theorem mkSingleton_le_mk_iff {a : 𝒮} {U : Set 𝒮} :
     mkSingleton a ≤ mk U ↔ 𝒮.cov a U := SubsetCovers.singleton_left_iff 𝒮.cov a U
+
 /-- Every class `[U]` is the supremum of the singleton classes of elements in `U`. -/
 theorem mk_eq_iSup_mkSingleton (U : Set 𝒮) : mk U = ⨆ a ∈ U, mkSingleton a := by
   simp_rw [mkSingleton_def, iSup_mk]; congr; ext x; simp
+
 /-- `[U] ≤ x` iff `[{a}] ≤ x` for all `a ∈ U`. -/
 theorem mk_le_iff {U : Set 𝒮} {x : CoverQuotient 𝒮} : mk U ≤ x ↔ ∀ a ∈ U, mkSingleton a ≤ x := by
   rw [mk_eq_iSup_mkSingleton U]
@@ -259,7 +307,9 @@ theorem mk_le_iff {U : Set 𝒮} {x : CoverQuotient 𝒮} : mk U ≤ x ↔ ∀ a
 
 /-- The canonical suplattice base of `CoverQuotient 𝒮`, consisting of singleton classes. -/
 def canonicalBase (𝒮 : BasicCover.{u}) : Set (CoverQuotient 𝒮) := Set.range mkSingleton
+
 theorem canonicalBase_def (𝒮 : BasicCover.{u}) : canonicalBase 𝒮 = Set.range mkSingleton := rfl
+
 /-- The singleton classes form a suplattice base of `CoverQuotient 𝒮`. -/
 theorem isSuplatticeBase_canonicalBase (𝒮 : BasicCover.{u}) :
     IsSuplatticeBase (canonicalBase 𝒮) := fun p ↦ by
@@ -294,6 +344,7 @@ def baseCoverQuotientOrderIso {B : Set L} (hB : IsSuplatticeBase B) :
 
 @[simp] theorem baseCoverQuotientOrderIso_apply_mk {B : Set L} (hB : IsSuplatticeBase B)
     (U : Set B) : baseCoverQuotientOrderIso hB (CoverQuotient.mk U) = sSup (Subtype.val '' U) := rfl
+
 @[simp] theorem baseCoverQuotientOrderIso_symm_apply {B : Set L} (hB : IsSuplatticeBase B)
     (p : L) : (baseCoverQuotientOrderIso hB).symm p = CoverQuotient.mk {a : B | (a : L) ≤ p} := rfl
 
@@ -301,8 +352,10 @@ def baseCoverQuotientOrderIso {B : Set L} (hB : IsSuplatticeBase B) :
 def completeLatticeCoverQuotientOrderIso :
     CoverQuotient (BasicCover.ofBase (Set.univ : Set L)) ≃o L :=
   baseCoverQuotientOrderIso isSuplatticeBase_univ
+
 @[simp] theorem completeLatticeCoverQuotientOrderIso_apply_mk (U : Set (Set.univ : Set L)) :
     completeLatticeCoverQuotientOrderIso (CoverQuotient.mk U) = sSup (Subtype.val '' U) := rfl
+
 @[simp] theorem completeLatticeCoverQuotientOrderIso_symm_apply (p : L) :
     (completeLatticeCoverQuotientOrderIso (L := L)).symm p =
       CoverQuotient.mk {a : (Set.univ : Set L) | (a : L) ≤ p} := rfl
@@ -316,36 +369,52 @@ variable {S₁ S₂ S₃ S₄ : Type*}
 
 /-- Existential inverse image `s⁻ W` of `W : Set S₂` along `s : S₁ → S₂ → Prop`. -/
 def relPreimage (s : S₁ → S₂ → Prop) (W : Set S₂) : Set S₁ := {a | ∃ w ∈ W, s a w}
+
 /-- Direct image `s→ X` of `X : Set S₁` along `s : S₁ → S₂ → Prop`. -/
 def relImage (s : S₁ → S₂ → Prop) (X : Set S₁) : Set S₂ := {b | ∃ a ∈ X, s a b}
+
 /-- Universal inverse image `s∀ W`, the unconditional right adjoint of `relImage s`. -/
 def relUniversalPreimage (s : S₁ → S₂ → Prop) (W : Set S₂) : Set S₁ := {a | ∀ b, s a b → b ∈ W}
+
 /-- Converse (inverse) `s⁻¹` of a binary relation `s : S₁ → S₂ → Prop`. -/
 def relInv (s : S₁ → S₂ → Prop) : S₂ → S₁ → Prop := fun b a ↦ s a b
+
 /-- The identity relation on `S`. -/
 def relId (S : Type*) : S → S → Prop := (· = ·)
+
 /-- Relational composition `t ∘ s` (`relComp t s a c ↔ ∃ b, s a b ∧ t b c`). -/
 def relComp (t : S₂ → S₃ → Prop) (s : S₁ → S₂ → Prop) : S₁ → S₃ → Prop :=
   fun a c ↦ ∃ b, s a b ∧ t b c
+
 /-- The graph relation of a function `f : S₁ → S₂`. -/
 def funRel (f : S₁ → S₂) : S₁ → S₂ → Prop := fun a b ↦ f a = b
+
 /-- A relation `s : S₁ → S₂ → Prop` is total (left-total / serial) if `∀ a, ∃ b, s a b`. -/
 def IsTotalRel (s : S₁ → S₂ → Prop) : Prop := ∀ a, ∃ b, s a b
+
 /-- A relation `s : S₁ → S₂ → Prop` is single-valued if each `a` has at most one related `b`. -/
 def IsSingleValuedRel (s : S₁ → S₂ → Prop) : Prop := ∀ a b₁ b₂, s a b₁ → s a b₂ → b₁ = b₂
 
 section RelDefs
 variable (s : S₁ → S₂ → Prop)
 theorem relPreimage_def (W : Set S₂) : relPreimage s W = {a | ∃ w ∈ W, s a w} := rfl
+
 theorem relImage_def (X : Set S₁) : relImage s X = {b | ∃ a ∈ X, s a b} := rfl
+
 theorem relUniversalPreimage_def (W : Set S₂) :
     relUniversalPreimage s W = {a | ∀ b, s a b → b ∈ W} := rfl
+
 theorem relInv_def : relInv s = fun b a ↦ s a b := rfl
+
 theorem relId_def (S : Type*) : relId S = (· = ·) := rfl
+
 theorem relComp_def (t : S₂ → S₃ → Prop) (s : S₁ → S₂ → Prop) :
     relComp t s = fun a c ↦ ∃ b, s a b ∧ t b c := rfl
+
 theorem funRel_def (f : S₁ → S₂) : funRel f = fun a b ↦ f a = b := rfl
+
 theorem isTotalRel_def : IsTotalRel s ↔ ∀ a, ∃ b, s a b := Iff.rfl
+
 theorem isSingleValuedRel_def : IsSingleValuedRel s ↔ ∀ a b₁ b₂, s a b₁ → s a b₂ → b₁ = b₂ :=
   Iff.rfl
 end RelDefs
@@ -353,16 +422,25 @@ end RelDefs
 section RelSimp
 variable {s : S₁ → S₂ → Prop} {W : Set S₂} {X : Set S₁} {a : S₁} {b : S₂}
 @[simp, grind =] theorem mem_relPreimage : a ∈ relPreimage s W ↔ ∃ w ∈ W, s a w := Iff.rfl
+
 @[simp, grind =] theorem mem_relImage : b ∈ relImage s X ↔ ∃ a ∈ X, s a b := Iff.rfl
+
 @[simp, grind =] theorem mem_relUniversalPreimage :
     a ∈ relUniversalPreimage s W ↔ ∀ b, s a b → b ∈ W := Iff.rfl
+
 @[simp, grind =] theorem relInv_apply : relInv s b a ↔ s a b := Iff.rfl
+
 @[simp, grind =] theorem relInv_relInv (s : S₁ → S₂ → Prop) : relInv (relInv s) = s := rfl
+
 @[simp, grind =] theorem relId_apply {S : Type*} {x y : S} : relId S x y ↔ x = y := Iff.rfl
+
 @[simp, grind =] theorem relComp_apply {t : S₂ → S₃ → Prop} {c : S₃} :
     relComp t s a c ↔ ∃ b, s a b ∧ t b c := Iff.rfl
+
 @[simp, grind =] theorem funRel_apply {f : S₁ → S₂} : funRel f a b ↔ f a = b := Iff.rfl
+
 @[simp, grind =] theorem isTotalRel_iff : IsTotalRel s ↔ ∀ a, ∃ b, s a b := Iff.rfl
+
 @[simp, grind =] theorem isSingleValuedRel_iff :
     IsSingleValuedRel s ↔ ∀ a b₁ b₂, s a b₁ → s a b₂ → b₁ = b₂ := Iff.rfl
 end RelSimp
@@ -370,51 +448,67 @@ end RelSimp
 section AlgebraicLaws
 variable (s : S₁ → S₂ → Prop)
 @[simp] theorem relImage_empty : relImage s ∅ = ∅ := by ext b; simp
+
 @[simp] theorem relImage_singleton (a : S₁) : relImage s {a} = {b | s a b} := by ext b; simp
+
 @[simp] theorem relImage_union (X Y : Set S₁) :
     relImage s (X ∪ Y) = relImage s X ∪ relImage s Y := by ext b; simp [or_and_right, exists_or]
+
 theorem relImage_sUnion (ℱ : Set (Set S₁)) : relImage s (⋃₀ ℱ) = ⋃₀ (relImage s '' ℱ) := by
   ext b; exact ⟨fun ⟨a, ⟨X, hX, h⟩, e⟩ ↦ ⟨_, ⟨X, hX, rfl⟩, a, h, e⟩,
     fun ⟨_, ⟨X, hX, rfl⟩, a, h, e⟩ ↦ ⟨a, ⟨X, hX, h⟩, e⟩⟩
+
 theorem relImage_iUnion {ι : Sort*} (f : ι → Set S₁) :
     relImage s (⋃ i, f i) = ⋃ i, relImage s (f i) := by
   ext b; simp only [mem_relImage, Set.mem_iUnion]
   exact ⟨fun ⟨a, ⟨i, h⟩, e⟩ ↦ ⟨i, a, h, e⟩, fun ⟨i, a, h, e⟩ ↦ ⟨a, ⟨i, h⟩, e⟩⟩
+
 theorem relImage_mono {X Y : Set S₁} (h : X ⊆ Y) : relImage s X ⊆ relImage s Y :=
   fun _ ⟨a, ha, hab⟩ ↦ ⟨a, h ha, hab⟩
 
 @[simp] theorem relPreimage_empty : relPreimage s ∅ = ∅ := by ext a; simp
+
 @[simp] theorem relPreimage_singleton (b : S₂) : relPreimage s {b} = {a | s a b} := by ext a; simp
+
 @[simp] theorem relPreimage_union (U V : Set S₂) :
     relPreimage s (U ∪ V) = relPreimage s U ∪ relPreimage s V := by
   ext a; simp [or_and_right, exists_or]
+
 theorem relPreimage_sUnion (ℱ : Set (Set S₂)) :
     relPreimage s (⋃₀ ℱ) = ⋃₀ (relPreimage s '' ℱ) := by
   ext a; exact ⟨fun ⟨w, ⟨W, hW, h⟩, e⟩ ↦ ⟨_, ⟨W, hW, rfl⟩, w, h, e⟩,
     fun ⟨_, ⟨W, hW, rfl⟩, w, h, e⟩ ↦ ⟨w, ⟨W, hW, h⟩, e⟩⟩
+
 theorem relPreimage_iUnion {ι : Sort*} (f : ι → Set S₂) :
     relPreimage s (⋃ i, f i) = ⋃ i, relPreimage s (f i) := by
   ext a; simp only [mem_relPreimage, Set.mem_iUnion]
   exact ⟨fun ⟨w, ⟨i, h⟩, e⟩ ↦ ⟨i, w, h, e⟩, fun ⟨i, w, h, e⟩ ↦ ⟨w, ⟨i, h⟩, e⟩⟩
+
 theorem relPreimage_mono {U V : Set S₂} (h : U ⊆ V) : relPreimage s U ⊆ relPreimage s V :=
   fun _ ⟨w, hw, haw⟩ ↦ ⟨w, h hw, haw⟩
+
 theorem relPreimage_eq_relImage_relInv (W : Set S₂) : relPreimage s W = relImage (relInv s) W := rfl
 
 @[simp] theorem relUniversalPreimage_univ : relUniversalPreimage s Set.univ = Set.univ := by
   ext a; simp
+
 @[simp] theorem relUniversalPreimage_inter (U V : Set S₂) :
     relUniversalPreimage s (U ∩ V) = relUniversalPreimage s U ∩ relUniversalPreimage s V := by
   ext a; simp [imp_and, forall_and]
+
 theorem relUniversalPreimage_sInter (ℱ : Set (Set S₂)) :
     relUniversalPreimage s (⋂₀ ℱ) = ⋂₀ (relUniversalPreimage s '' ℱ) := by
   ext a; exact ⟨fun ha _ ⟨W, hW, e⟩ ↦ e ▸ fun b hab ↦ ha b hab W hW,
     fun ha b hab W hW ↦ ha (relUniversalPreimage s W) ⟨W, hW, rfl⟩ b hab⟩
+
 theorem relUniversalPreimage_iInter {ι : Sort*} (f : ι → Set S₂) :
     relUniversalPreimage s (⋂ i, f i) = ⋂ i, relUniversalPreimage s (f i) := by
   ext a; simp only [mem_relUniversalPreimage, Set.mem_iInter]
   exact ⟨fun h i b hab ↦ h b hab i, fun h b hab i ↦ h i b hab⟩
+
 theorem relUniversalPreimage_mono {U V : Set S₂} (h : U ⊆ V) :
     relUniversalPreimage s U ⊆ relUniversalPreimage s V := fun _ ha b hab ↦ h (ha b hab)
+
 /-- `relUniversalPreimage s ∅ = ∅` holds iff `s` is total. -/
 theorem relUniversalPreimage_empty_iff : relUniversalPreimage s ∅ = ∅ ↔ IsTotalRel s := by
   rw [Set.eq_empty_iff_forall_notMem]
@@ -428,19 +522,26 @@ variable (t : S₂ → S₃ → Prop) (s : S₁ → S₂ → Prop)
     relImage (relComp t s) X = relImage t (relImage s X) := by
   ext c; exact ⟨fun ⟨a, ha, b, h, h'⟩ ↦ ⟨b, ⟨a, ha, h⟩, h'⟩,
     fun ⟨b, ⟨a, ha, h⟩, h'⟩ ↦ ⟨a, ha, b, h, h'⟩⟩
+
 @[simp] theorem relPreimage_relComp (W : Set S₃) :
     relPreimage (relComp t s) W = relPreimage s (relPreimage t W) := by
   ext a; exact ⟨fun ⟨c, hc, b, h, h'⟩ ↦ ⟨b, ⟨c, hc, h'⟩, h⟩,
     fun ⟨b, ⟨c, hc, h'⟩, h⟩ ↦ ⟨c, hc, b, h, h'⟩⟩
+
 @[simp] theorem relUniversalPreimage_relComp (W : Set S₃) :
     relUniversalPreimage (relComp t s) W = relUniversalPreimage s (relUniversalPreimage t W) := by
   ext a; exact ⟨fun ha b h c h' ↦ ha c ⟨b, h, h'⟩, fun ha c ⟨b, h, h'⟩ ↦ ha b h c h'⟩
+
 @[simp] theorem relImage_relId (X : Set S₁) : relImage (relId S₁) X = X := by ext b; simp
+
 @[simp] theorem relPreimage_relId (W : Set S₁) : relPreimage (relId S₁) W = W := by ext a; simp
+
 @[simp] theorem relUniversalPreimage_relId (W : Set S₁) :
     relUniversalPreimage (relId S₁) W = W := by ext a; simp
+
 @[simp] theorem relComp_id_left : relComp (relId S₂) s = s := by
   funext a c; exact propext ⟨fun ⟨_, h, e⟩ ↦ e ▸ h, fun h ↦ ⟨c, h, rfl⟩⟩
+
 @[simp] theorem relComp_id_right : relComp s (relId S₁) = s := by
   funext a c; exact propext ⟨fun ⟨_, e, h⟩ ↦ e.symm ▸ h, fun h ↦ ⟨a, rfl, h⟩⟩
 end CompAndFun
@@ -457,19 +558,27 @@ theorem funRel_comp (g : S₂ → S₃) (f : S₁ → S₂) :
     fun ⟨_, hb, hc⟩ ↦ by change g (f a) = c; rw [hb]; exact hc⟩
 
 @[simp] theorem relImage_funRel (f : S₁ → S₂) (X : Set S₁) : relImage (funRel f) X = f '' X := rfl
+
 @[simp] theorem relPreimage_funRel (f : S₁ → S₂) (W : Set S₂) :
     relPreimage (funRel f) W = f ⁻¹' W := by ext a; simp
+
 @[simp] theorem relUniversalPreimage_funRel (f : S₁ → S₂) (W : Set S₂) :
     relUniversalPreimage (funRel f) W = f ⁻¹' W := by ext a; simp
+
 theorem isTotalRel_funRel (f : S₁ → S₂) : IsTotalRel (funRel f) := fun a ↦ ⟨f a, rfl⟩
+
 theorem isSingleValuedRel_funRel (f : S₁ → S₂) : IsSingleValuedRel (funRel f) :=
   fun _ _ _ h₁ h₂ ↦ h₁.symm.trans h₂
+
 theorem isTotalRel_relId (S : Type*) : IsTotalRel (relId S) := fun a ↦ ⟨a, rfl⟩
+
 theorem isSingleValuedRel_relId (S : Type*) : IsSingleValuedRel (relId S) :=
   fun _ _ _ h₁ h₂ ↦ h₁.symm.trans h₂
+
 theorem isTotalRel_relComp {t : S₂ → S₃ → Prop} {s : S₁ → S₂ → Prop}
     (ht : IsTotalRel t) (hs : IsTotalRel s) : IsTotalRel (relComp t s) := fun a ↦ by
   rcases hs a with ⟨b, hab⟩; rcases ht b with ⟨c, hbc⟩; exact ⟨c, b, hab, hbc⟩
+
 theorem isSingleValuedRel_relComp {t : S₂ → S₃ → Prop} {s : S₁ → S₂ → Prop}
     (ht : IsSingleValuedRel t) (hs : IsSingleValuedRel s) : IsSingleValuedRel (relComp t s) := by
   rintro a c₁ c₂ ⟨b₁, hab₁, hbc₁⟩ ⟨b₂, hab₂, hbc₂⟩
@@ -479,19 +588,23 @@ theorem isSingleValuedRel_relComp {t : S₂ → S₃ → Prop} {s : S₁ → S�
 theorem galoisConnection_relImage_relUniversalPreimage (s : S₁ → S₂ → Prop) :
     GaloisConnection (relImage s) (relUniversalPreimage s) := fun _ _ ↦
   ⟨fun h _ ha _ hab ↦ h ⟨_, ha, hab⟩, fun h _ ⟨_, ha, hab⟩ ↦ h ha _ hab⟩
+
 /-- For a total relation `s`, `relUniversalPreimage s W ⊆ relPreimage s W`. -/
 theorem relUniversalPreimage_subset_relPreimage {s : S₁ → S₂ → Prop} (hs : IsTotalRel s)
     (W : Set S₂) : relUniversalPreimage s W ⊆ relPreimage s W := fun a ha ↦ by
   rcases hs a with ⟨b, hab⟩; exact ⟨b, ha b hab, hab⟩
+
 /-- For a single-valued relation `s`, `relPreimage s W ⊆ relUniversalPreimage s W`. -/
 theorem relPreimage_subset_relUniversalPreimage {s : S₁ → S₂ → Prop} (hs : IsSingleValuedRel s)
     (W : Set S₂) : relPreimage s W ⊆ relUniversalPreimage s W :=
   fun a ⟨w, hwW, haw⟩ b hab ↦ hs a w b haw hab ▸ hwW
+
 /-- For a total, single-valued relation `s`, universal and existential inverse images coincide. -/
 theorem relUniversalPreimage_eq_relPreimage {s : S₁ → S₂ → Prop} (ht : IsTotalRel s)
     (hsv : IsSingleValuedRel s) (W : Set S₂) : relUniversalPreimage s W = relPreimage s W :=
   Set.Subset.antisymm (relUniversalPreimage_subset_relPreimage ht W)
     (relPreimage_subset_relUniversalPreimage hsv W)
+
 /-- `relImage s` and `relPreimage s` form a Galois connection iff `s` is total and single-valued.
 -/
 theorem galoisConnection_relImage_relPreimage_iff (s : S₁ → S₂ → Prop) :
@@ -507,6 +620,7 @@ theorem galoisConnection_relImage_relPreimage_iff (s : S₁ → S₂ → Prop) :
       exact (Set.mem_singleton_iff.mp ((h {a} {b₁}).mpr hsub ⟨a, Set.mem_singleton a, h₂⟩)).symm
   · rintro ⟨ht, hsv⟩ X W; rw [← relUniversalPreimage_eq_relPreimage ht hsv W]
     exact galoisConnection_relImage_relUniversalPreimage s X W
+
 /-- Universal and existential inverse images coincide (`relUniversalPreimage s = relPreimage s`)
 if and only if `s` is both total and single-valued. -/
 theorem relUniversalPreimage_eq_relPreimage_iff (s : S₁ → S₂ → Prop) :
@@ -535,15 +649,19 @@ section RelCoverProps
 variable (𝒮₁ 𝒮₂ : BasicCover.{u}) (s s' : 𝒮₁ → 𝒮₂ → Prop)
 theorem respectsCovers_def : RespectsCovers 𝒮₁ 𝒮₂ s ↔ ∀ U V : Set 𝒮₂, SubsetCovers 𝒮₂.cov U V →
     SubsetCovers 𝒮₁.cov (relPreimage s U) (relPreimage s V) := Iff.rfl
+
 /-- Elementwise characterization of `RespectsCovers`. -/
 theorem respectsCovers_iff_forall_elem :
     RespectsCovers 𝒮₁ 𝒮₂ s ↔ ∀ a b V, s a b → 𝒮₂.cov b V → 𝒮₁.cov a (relPreimage s V) :=
   ⟨fun h a b V hab hbV ↦ h {b} V ((SubsetCovers.singleton_left_iff 𝒮₂.cov b V).mpr hbV)
       a ⟨b, Set.mem_singleton b, hab⟩, fun h _ V hUV a ⟨b, hbU, hab⟩ ↦ h a b V hab (hUV b hbU)⟩
+
 theorem coverRelEquiv_def : CoverRelEquiv 𝒮₁ 𝒮₂ s s' ↔
     ∀ W : Set 𝒮₂, SubsetEquiv 𝒮₁.cov (relPreimage s W) (relPreimage s' W) := Iff.rfl
+
 theorem coverRelEquiv_refl : CoverRelEquiv 𝒮₁ 𝒮₂ s s :=
   fun W ↦ SubsetEquiv.refl 𝒮₁.isBasicCover (relPreimage s W)
+
 /-- Two relations are `CoverRelEquiv` iff they have equivalent inverse images on singletons. -/
 theorem coverRelEquiv_iff_forall_singleton : CoverRelEquiv 𝒮₁ 𝒮₂ s s' ↔
     ∀ b : 𝒮₂, SubsetEquiv 𝒮₁.cov (relPreimage s {b}) (relPreimage s' {b}) :=
@@ -558,13 +676,17 @@ section RelCoverImplicit
 variable {𝒮₁ 𝒮₂ 𝒮₃ : BasicCover.{u}} {s s' s₁ s₂ s₃ : 𝒮₁ → 𝒮₂ → Prop} {t t' : 𝒮₂ → 𝒮₃ → Prop}
 theorem respectsCovers_relId (𝒮 : BasicCover.{u}) : RespectsCovers 𝒮 𝒮 (relId 𝒮) :=
   fun _ _ hUV ↦ by simpa only [relPreimage_relId] using hUV
+
 theorem respectsCovers_relComp (hs : RespectsCovers 𝒮₁ 𝒮₂ s) (ht : RespectsCovers 𝒮₂ 𝒮₃ t) :
     RespectsCovers 𝒮₁ 𝒮₃ (relComp t s) := fun U V hUV ↦ by
   rw [relPreimage_relComp, relPreimage_relComp]; exact hs _ _ (ht U V hUV)
+
 theorem coverRelEquiv_symm (h : CoverRelEquiv 𝒮₁ 𝒮₂ s s') : CoverRelEquiv 𝒮₁ 𝒮₂ s' s :=
   fun W ↦ (h W).symm
+
 theorem coverRelEquiv_trans (h₁ : CoverRelEquiv 𝒮₁ 𝒮₂ s₁ s₂) (h₂ : CoverRelEquiv 𝒮₁ 𝒮₂ s₂ s₃) :
     CoverRelEquiv 𝒮₁ 𝒮₂ s₁ s₃ := fun W ↦ SubsetEquiv.trans 𝒮₁.isBasicCover (h₁ W) (h₂ W)
+
 /-- Congruence of relational composition under `CoverRelEquiv`. -/
 theorem coverRelEquiv_comp_congr (hs : RespectsCovers 𝒮₁ 𝒮₂ s) (hss' : CoverRelEquiv 𝒮₁ 𝒮₂ s s')
     (htt' : CoverRelEquiv 𝒮₂ 𝒮₃ t t') : CoverRelEquiv 𝒮₁ 𝒮₃ (relComp t s) (relComp t' s') :=
@@ -583,9 +705,11 @@ def relSetoid (𝒮₁ 𝒮₂ : BasicCover.{u}) :
     Setoid {s : 𝒮₁ → 𝒮₂ → Prop // RespectsCovers 𝒮₁ 𝒮₂ s} where
   r x y := CoverRelEquiv 𝒮₁ 𝒮₂ x.1 y.1
   iseqv := ⟨fun x ↦ coverRelEquiv_refl _ _ x.1, coverRelEquiv_symm, coverRelEquiv_trans⟩
+
 /-- Morphisms in `BCov`: equivalence classes of cover-respecting relations modulo `CoverRelEquiv`.
 -/
 def Hom (𝒮₁ 𝒮₂ : BasicCover.{u}) : Type u := Quotient (relSetoid 𝒮₁ 𝒮₂)
+
 /-- Category structure on `BCov`. -/
 instance instCategory : Category.{u} BCov.{u} where
   Hom 𝒮₁ 𝒮₂ := Hom 𝒮₁ 𝒮₂
@@ -615,15 +739,19 @@ variable {𝒮₁ 𝒮₂ 𝒮₃ : BasicCover.{u}}
 /-- Construct a morphism in `BCov` from a cover-respecting relation. -/
 def mkHom (s : 𝒮₁ → 𝒮₂ → Prop) (hs : RespectsCovers 𝒮₁ 𝒮₂ s) : 𝒮₁ ⟶ 𝒮₂ :=
   Quotient.mk (relSetoid 𝒮₁ 𝒮₂) ⟨s, hs⟩
+
 /-- Induction principle on morphisms in `BCov`. -/
 @[elab_as_elim] theorem homInductionOn {motive : (𝒮₁ ⟶ 𝒮₂) → Prop} (f : 𝒮₁ ⟶ 𝒮₂)
     (h : ∀ (s : 𝒮₁ → 𝒮₂ → Prop) (hs : RespectsCovers 𝒮₁ 𝒮₂ s), motive (mkHom s hs)) : motive f :=
   Quotient.inductionOn (s := relSetoid 𝒮₁ 𝒮₂) f fun ⟨s, hs⟩ ↦ h s hs
+
 theorem hom_eq_iff {s s' : 𝒮₁ → 𝒮₂ → Prop} (hs : RespectsCovers 𝒮₁ 𝒮₂ s)
     (hs' : RespectsCovers 𝒮₁ 𝒮₂ s') : mkHom s hs = mkHom s' hs' ↔ CoverRelEquiv 𝒮₁ 𝒮₂ s s' :=
   Quotient.eq (r := relSetoid 𝒮₁ 𝒮₂)
+
 theorem id_eq_mkHom (𝒮 : BasicCover.{u}) :
     (𝟙 𝒮 : 𝒮 ⟶ 𝒮) = mkHom (relId 𝒮) (respectsCovers_relId 𝒮) := rfl
+
 @[simp] theorem comp_mkHom {s : 𝒮₁ → 𝒮₂ → Prop} (hs : RespectsCovers 𝒮₁ 𝒮₂ s)
     {t : 𝒮₂ → 𝒮₃ → Prop} (ht : RespectsCovers 𝒮₂ 𝒮₃ t) :
     mkHom s hs ≫ mkHom t ht = mkHom (relComp t s) (respectsCovers_relComp hs ht) := rfl
@@ -644,12 +772,15 @@ namespace SupLat
 instance : CoeSort SupLat.{u} (Type u) := ⟨SupLat.carrier⟩
 attribute [coe] SupLat.carrier
 theorem coe_of (L : Type u) [CompleteLattice L] : (SupLat.of L : Type u) = L := rfl
+
 /-- Default inhabitant of `SupLat` given by the one-element complete lattice `PUnit`. -/
 instance : Inhabited SupLat.{u} := ⟨SupLat.of PUnit⟩
+
 /-- Morphisms in `SupLat`, wrapping `sSupHom X Y`. -/
 @[ext] structure Hom (X Y : SupLat.{u}) : Type u where
   /-- The underlying `sSup`-preserving homomorphism. -/
   hom : sSupHom X Y
+
 /-- Category structure on `SupLat`. -/
 instance instCategory : Category.{u} SupLat.{u} where
   Hom X Y := Hom X Y
@@ -660,17 +791,24 @@ variable {X Y Z : SupLat.{u}}
 /-- Package a `sSupHom` as a morphism in `SupLat`. -/
 def ofHom {A B : Type u} [CompleteLattice A] [CompleteLattice B] (φ : sSupHom A B) :
     SupLat.of A ⟶ SupLat.of B := ⟨φ⟩
+
 @[ext] theorem ext {f g : X ⟶ Y} (h : ∀ x : X, f.hom x = g.hom x) : f = g := Hom.ext (sSupHom.ext h)
+
 @[simp] theorem hom_id (X : SupLat.{u}) : (𝟙 X : X ⟶ X).hom = sSupHom.id X := rfl
+
 @[simp] theorem hom_comp (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[simp] theorem hom_ofHom {A B : Type u} [CompleteLattice A] [CompleteLattice B]
     (φ : sSupHom A B) : (ofHom φ).hom = φ := rfl
+
 /-- Construct an isomorphism in `SupLat` from an order isomorphism between complete lattices. -/
 def Iso.mk (e : X ≃o Y) : X ≅ Y where
   hom := ⟨⟨e, map_sSup e⟩⟩; inv := ⟨⟨e.symm, map_sSup e.symm⟩⟩
   hom_inv_id := by ext x; exact e.symm_apply_apply x
   inv_hom_id := by ext y; exact e.apply_symm_apply y
+
 @[simp] theorem iso_mk_hom_apply (e : X ≃o Y) (x : X) : (Iso.mk e).hom.hom x = e x := rfl
+
 @[simp] theorem iso_mk_inv_apply (e : X ≃o Y) (y : Y) : (Iso.mk e).inv.hom y = e.symm y := rfl
 end SupLat
 
@@ -700,10 +838,12 @@ def toSupHom (f : 𝒮₁ ⟶ 𝒮₂) : sSupHom (CoverQuotient 𝒮₂) (CoverQ
 @[simp] theorem toSupHom_mkHom_apply_mk (s : 𝒮₁ → 𝒮₂ → Prop) (hs : RespectsCovers 𝒮₁ 𝒮₂ s)
     (U : Set 𝒮₂) : toSupHom (mkHom s hs) (CoverQuotient.mk U) =
       CoverQuotient.mk (relPreimage s U) := rfl
+
 @[simp] theorem toSupHom_id (𝒮 : BasicCover.{u}) :
     toSupHom (𝟙 𝒮 : 𝒮 ⟶ 𝒮) = sSupHom.id (CoverQuotient 𝒮) := by
   ext x; obtain ⟨U, rfl⟩ := CoverQuotient.exists_rep x
   change CoverQuotient.mk (relPreimage (relId 𝒮) U) = CoverQuotient.mk U; rw [relPreimage_relId]
+
 @[simp] theorem toSupHom_comp (f : 𝒮₁ ⟶ 𝒮₂) (g : 𝒮₂ ⟶ 𝒮₃) :
     toSupHom (f ≫ g) = (toSupHom f).comp (toSupHom g) := by
   induction f using homInductionOn with | _ s hs =>
@@ -743,18 +883,23 @@ theorem respectsCovers_supHomRel (φ : sSupHom (CoverQuotient 𝒮₂) (CoverQuo
 /-- Convert a `sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁)` into a `BCov` morphism. -/
 def ofSupHom (φ : sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁)) : 𝒮₁ ⟶ 𝒮₂ :=
   mkHom (supHomRel φ) (respectsCovers_supHomRel φ)
+
 @[simp] theorem toSupHom_ofSupHom (φ : sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁)) :
     toSupHom (ofSupHom φ) = φ := by
   ext x; obtain ⟨U, rfl⟩ := CoverQuotient.exists_rep x; exact mk_relPreimage_supHomRel φ U
+
 @[simp] theorem ofSupHom_toSupHom (f : 𝒮₁ ⟶ 𝒮₂) : ofSupHom (toSupHom f) = f := by
   induction f using homInductionOn with | _ s hs =>
   refine (hom_eq_iff (respectsCovers_supHomRel (toSupHom (mkHom s hs))) hs).mpr fun W ↦ ?_
   rw [← CoverQuotient.mk_eq_mk_iff, mk_relPreimage_supHomRel, toSupHom_mkHom_apply_mk]
+
 theorem toSupHom_injective : Function.Injective (toSupHom (𝒮₁ := 𝒮₁) (𝒮₂ := 𝒮₂)) :=
   fun f g h ↦ by rw [← ofSupHom_toSupHom f, ← ofSupHom_toSupHom g, h]
+
 @[simp] theorem ofSupHom_id (𝒮 : BasicCover.{u}) :
     ofSupHom (sSupHom.id (CoverQuotient 𝒮)) = 𝟙 𝒮 :=
   toSupHom_injective (by rw [toSupHom_ofSupHom, toSupHom_id])
+
 @[simp] theorem ofSupHom_comp (φ : sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁))
     (ψ : sSupHom (CoverQuotient 𝒮₃) (CoverQuotient 𝒮₂)) :
     ofSupHom (φ.comp ψ) = ofSupHom φ ≫ ofSupHom ψ := toSupHom_injective (by
@@ -764,7 +909,9 @@ theorem toSupHom_injective : Function.Injective (toSupHom (𝒮₁ := 𝒮₁) (
 def homEquivSupHom (𝒮₁ 𝒮₂ : BasicCover.{u}) :
     (𝒮₁ ⟶ 𝒮₂) ≃ sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁) :=
   ⟨toSupHom, ofSupHom, ofSupHom_toSupHom, toSupHom_ofSupHom⟩
+
 @[simp] theorem homEquivSupHom_apply (f : 𝒮₁ ⟶ 𝒮₂) : homEquivSupHom 𝒮₁ 𝒮₂ f = toSupHom f := rfl
+
 @[simp] theorem homEquivSupHom_symm_apply (φ : sSupHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁)) :
     (homEquivSupHom 𝒮₁ 𝒮₂).symm φ = ofSupHom φ := rfl
 
@@ -777,10 +924,12 @@ def isoOfCoverQuotientOrderIso (e : CoverQuotient 𝒮₂ ≃o CoverQuotient �
   inv_hom_id := toSupHom_injective <| by
     rw [toSupHom_comp, toSupHom_ofSupHom, toSupHom_ofSupHom, toSupHom_id]
     ext x; exact e.symm_apply_apply x
+
 @[simp] theorem toSupHom_isoOfCoverQuotientOrderIso_hom
     (e : CoverQuotient 𝒮₂ ≃o CoverQuotient 𝒮₁) (x : CoverQuotient 𝒮₂) :
     toSupHom (isoOfCoverQuotientOrderIso e).hom x = e x :=
   DFunLike.congr_fun (toSupHom_ofSupHom ⟨e, map_sSup e⟩) x
+
 @[simp] theorem toSupHom_isoOfCoverQuotientOrderIso_inv
     (e : CoverQuotient 𝒮₂ ≃o CoverQuotient 𝒮₁) (x : CoverQuotient 𝒮₁) :
     toSupHom (isoOfCoverQuotientOrderIso e).inv x = e.symm x :=
@@ -798,6 +947,7 @@ def canonicalBaseIso (𝒮 : BasicCover.{u}) :
     𝒮 ≅ BasicCover.ofBase (CoverQuotient.canonicalBase 𝒮) :=
   isoOfCoverQuotientOrderIso
     (baseCoverQuotientOrderIso (CoverQuotient.isSuplatticeBase_canonicalBase 𝒮))
+
 /-- Any suplattice base `B` of `L` yields `BasicCover.ofBase B ≅ BasicCover.ofBase Set.univ`. -/
 def baseIsoOfIsSuplatticeBase {L : Type u} [CompleteLattice L] {B : Set L}
     (hB : IsSuplatticeBase B) : BasicCover.ofBase B ≅ BasicCover.ofBase (Set.univ : Set L) :=

@@ -64,10 +64,13 @@ variable {R : Type u}
 
 /-- Coordinate-swap involution `(x, y) ↦ (y, x)` on the split quadratic algebra `R × R`. -/
 def cmRingSwap (x : R × R) : R × R := (x.2, x.1)
+
 /-- Definitional expansion of `cmRingSwap`. -/
 theorem cmRingSwap_def (x : R × R) : cmRingSwap x = (x.2, x.1) := rfl
+
 /-- First coordinate of `cmRingSwap`. -/
 theorem cmRingSwap_fst (x : R × R) : (cmRingSwap x).1 = x.2 := rfl
+
 /-- Second coordinate of `cmRingSwap`. -/
 theorem cmRingSwap_snd (x : R × R) : (cmRingSwap x).2 = x.1 := rfl
 
@@ -93,6 +96,7 @@ def cmRingSwapEquiv (R : Type u) [CommRing R] : (R × R) ≃+* (R × R) where
     cases x
     cases y
     rfl
+
 /-- Definitional underlying map of `cmRingSwapEquiv`. -/
 theorem cmRingSwapEquiv_def {R : Type u} [CommRing R] (x : R × R) :
     cmRingSwapEquiv R x = cmRingSwap x := rfl
@@ -103,10 +107,12 @@ variable {R : Type u} [CommRing R] {n : ℕ}
 valued in the split quadratic algebra `R × R`. -/
 def splitHermitianForm (J : Matrix (Fin n) (Fin n) R) (u v : (Fin n → R) × (Fin n → R)) : R × R :=
   (dotProduct u.1 (J.mulVec v.2), dotProduct u.2 (J.transpose.mulVec v.1))
+
 /-- Definitional expansion of `splitHermitianForm`. -/
 theorem splitHermitianForm_def (J : Matrix (Fin n) (Fin n) R) (u v : (Fin n → R) × (Fin n → R)) :
     splitHermitianForm J u v =
       (dotProduct u.1 (J.mulVec v.2), dotProduct u.2 (J.transpose.mulVec v.1)) := rfl
+
 private lemma dotProduct_transpose_mulVec_eq (J : Matrix (Fin n) (Fin n) R) (x y : Fin n → R) :
     dotProduct x (J.transpose.mulVec y) = dotProduct y (J.mulVec x) := by
   rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
@@ -142,6 +148,7 @@ theorem splitHermitianForm_smul_right (J : Matrix (Fin n) (Fin n) R)
 `(u₁, v₂) ↦ u₁ ⬝ᵥ v₂` on `Fin n → R` up to the similitude scalar `c`. -/
 def PreservesSplitPairing (g₁ g₂ : Matrix (Fin n) (Fin n) R) (c : R) : Prop :=
   ∀ u₁ v₂ : Fin n → R, dotProduct (g₁.mulVec u₁) (g₂.mulVec v₂) = c * dotProduct u₁ v₂
+
 /-- Definitional expansion of `PreservesSplitPairing`. -/
 theorem preservesSplitPairing_def (g₁ g₂ : Matrix (Fin n) (Fin n) R) (c : R) :
     PreservesSplitPairing g₁ g₂ c =
@@ -208,6 +215,7 @@ section SplitUnitarySimilitudeGroup
 /-- Predicate stating that `(g₁, g₂)` lies in the split unitary locus `g₁ᵀ * g₂ = 1`. -/
 def IsSplitUnitary {R : Type u} [CommRing R] {n : ℕ} (g₁ g₂ : Matrix (Fin n) (Fin n) R) : Prop :=
   g₁.transpose * g₂ = (1 : Matrix (Fin n) (Fin n) R)
+
 /-- Definitional expansion of `IsSplitUnitary`. -/
 theorem isSplitUnitary_def {R : Type u} [CommRing R] {n : ℕ} (g₁ g₂ : Matrix (Fin n) (Fin n) R) :
     IsSplitUnitary g₁ g₂ = (g₁.transpose * g₂ = (1 : Matrix (Fin n) (Fin n) R)) := rfl
@@ -267,6 +275,7 @@ theorem transpose_g₂_mul_g₁ (u : SplitUnitarySimilitude R n) :
 theorem inv_smul_transpose_g₂_mul_g₁ (u : SplitUnitarySimilitude R n) :
     (((u.c⁻¹ : Rˣ) : R) • u.g₂.transpose) * u.g₁ = 1 := by
   rw [Matrix.smul_mul, u.transpose_g₂_mul_g₁, smul_smul, Units.inv_mul, one_smul]
+
 private lemma inv_smul_transpose_g₂_eq_inv (u : SplitUnitarySimilitude R n) :
     ((u.c⁻¹ : Rˣ) : R) • u.g₂.transpose = u.g₁⁻¹ := by
   calc
@@ -301,19 +310,23 @@ theorem g₂_eq_smul_inv_transpose (u : SplitUnitarySimilitude R n) :
   calc
     u.g₂ = (u.c : R) • (((u.c⁻¹ : Rˣ) : R) • u.g₂) := by rw [smul_smul, Units.mul_inv, one_smul]
     _ = (u.c : R) • u.g₁⁻¹.transpose := by rw [htr']
+
 /-- First factor of `u : SplitUnitarySimilitude R n` promoted constructively to `GL (Fin n) R`. -/
 def toGL₁ (u : SplitUnitarySimilitude R n) : Matrix.GeneralLinearGroup (Fin n) R where
   val := u.g₁
   inv := ((u.c⁻¹ : Rˣ) : R) • u.g₂.transpose
   val_inv := u.g₁_mul_inv_smul_transpose_g₂
   inv_val := u.inv_smul_transpose_g₂_mul_g₁
+
 /-- Definitional expansion of `toGL₁`. -/
 theorem toGL₁_def (u : SplitUnitarySimilitude R n) : u.toGL₁ =
       ⟨u.g₁, ((u.c⁻¹ : Rˣ) : R) • u.g₂.transpose,
         u.g₁_mul_inv_smul_transpose_g₂, u.inv_smul_transpose_g₂_mul_g₁⟩ := rfl
+
 /-- Underlying matrix of `u.toGL₁`. -/
 theorem val_toGL₁ (u : SplitUnitarySimilitude R n) :
     (u.toGL₁ : Matrix (Fin n) (Fin n) R) = u.g₁ := rfl
+
 /-- Underlying matrix of `u.toGL₁⁻¹`. -/
 theorem val_inv_toGL₁ (u : SplitUnitarySimilitude R n) :
     ((u.toGL₁⁻¹ : Matrix.GeneralLinearGroup (Fin n) R) : Matrix (Fin n) (Fin n) R) =
@@ -357,24 +370,33 @@ instance instInv : Inv (SplitUnitarySimilitude R n) where
                 rw [u.g₂_mul_transpose_g₁]
           _ = ((u.c⁻¹ : Rˣ) : R) • (1 : Matrix (Fin n) (Fin n) R) := by
                 rw [smul_smul ((u.c⁻¹ : Rˣ) : R) (u.c : R), Units.inv_mul, one_smul] }
+
 /-- First matrix of `1 : SplitUnitarySimilitude R n`. -/
 @[simp] theorem one_g₁ : (1 : SplitUnitarySimilitude R n).g₁ = 1 := rfl
+
 /-- Second matrix of `1 : SplitUnitarySimilitude R n`. -/
 @[simp] theorem one_g₂ : (1 : SplitUnitarySimilitude R n).g₂ = 1 := rfl
+
 /-- Multiplier of `1 : SplitUnitarySimilitude R n`. -/
 @[simp] theorem one_c : (1 : SplitUnitarySimilitude R n).c = 1 := rfl
+
 /-- First matrix of a product in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem mul_g₁ (u v : SplitUnitarySimilitude R n) : (u * v).g₁ = u.g₁ * v.g₁ := rfl
+
 /-- Second matrix of a product in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem mul_g₂ (u v : SplitUnitarySimilitude R n) : (u * v).g₂ = u.g₂ * v.g₂ := rfl
+
 /-- Multiplier of a product in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem mul_c (u v : SplitUnitarySimilitude R n) : (u * v).c = u.c * v.c := rfl
+
 /-- First matrix of an inverse in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem inv_g₁ (u : SplitUnitarySimilitude R n) :
     u⁻¹.g₁ = ((u.c⁻¹ : Rˣ) : R) • u.g₂.transpose := rfl
+
 /-- Second matrix of an inverse in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem inv_g₂ (u : SplitUnitarySimilitude R n) :
     u⁻¹.g₂ = ((u.c⁻¹ : Rˣ) : R) • u.g₁.transpose := rfl
+
 /-- Multiplier of an inverse in `SplitUnitarySimilitude R n`. -/
 @[simp] theorem inv_c (u : SplitUnitarySimilitude R n) : u⁻¹.c = u.c⁻¹ := rfl
 
@@ -400,6 +422,7 @@ def ofGLAndUnit (g : Matrix.GeneralLinearGroup (Fin n) R) (c : Rˣ) :
   c := c
   is_similitude := by
     rw [Matrix.mul_smul, ← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
+
 /-- Definitional expansion of `ofGLAndUnit`. -/
 theorem ofGLAndUnit_def (g : Matrix.GeneralLinearGroup (Fin n) R) (c : Rˣ) : ofGLAndUnit g c =
       ⟨g.val, (c : R) • (g⁻¹).val.transpose, c, (ofGLAndUnit g c).is_similitude⟩ := rfl
@@ -424,21 +447,27 @@ def equivGLProdUnits :
     ext
     · rfl
     · rfl
+
 /-- Definitional forward action of `equivGLProdUnits`. -/
 theorem equivGLProdUnits_def (u : SplitUnitarySimilitude R n) :
     equivGLProdUnits u = (u.toGL₁, u.c) := rfl
+
 /-- First projection of `equivGLProdUnits`. -/
 theorem equivGLProdUnits_apply_fst (u : SplitUnitarySimilitude R n) :
     (equivGLProdUnits u).1 = u.toGL₁ := rfl
+
 /-- Second projection of `equivGLProdUnits`. -/
 theorem equivGLProdUnits_apply_snd (u : SplitUnitarySimilitude R n) :
     (equivGLProdUnits u).2 = u.c := rfl
+
 /-- First matrix of `equivGLProdUnits.symm (g, c)`. -/
 @[simp] theorem equivGLProdUnits_symm_g₁ (g : Matrix.GeneralLinearGroup (Fin n) R) (c : Rˣ) :
     (equivGLProdUnits.symm (g, c)).g₁ = g.val := rfl
+
 /-- Second matrix of `equivGLProdUnits.symm (g, c)`. -/
 @[simp] theorem equivGLProdUnits_symm_g₂ (g : Matrix.GeneralLinearGroup (Fin n) R) (c : Rˣ) :
     (equivGLProdUnits.symm (g, c)).g₂ = (c : R) • (g⁻¹).val.transpose := rfl
+
 /-- Multiplier of `equivGLProdUnits.symm (g, c)`. -/
 @[simp] theorem equivGLProdUnits_symm_c (g : Matrix.GeneralLinearGroup (Fin n) R) (c : Rˣ) :
     (equivGLProdUnits.symm (g, c)).c = c := rfl
@@ -448,8 +477,10 @@ def similitudeHom : SplitUnitarySimilitude R n →* Rˣ where
   toFun u := u.c
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Definitional expansion of `similitudeHom`. -/
 theorem similitudeHom_def (u : SplitUnitarySimilitude R n) : similitudeHom u = u.c := rfl
+
 /-- Evaluation of `similitudeHom`. -/
 theorem similitudeHom_apply (u : SplitUnitarySimilitude R n) : similitudeHom u = u.c := rfl
 
@@ -461,6 +492,7 @@ def cmSwapEquiv : SplitUnitarySimilitude R n ≃* SplitUnitarySimilitude R n whe
   left_inv _ := SplitUnitarySimilitude.ext rfl rfl rfl
   right_inv _ := SplitUnitarySimilitude.ext rfl rfl rfl
   map_mul' _ _ := SplitUnitarySimilitude.ext rfl rfl rfl
+
 /-- Definitional expansion of `cmSwapEquiv`. -/
 theorem cmSwapEquiv_def (u : SplitUnitarySimilitude R n) :
     (cmSwapEquiv u).g₁ = u.g₂ ∧ (cmSwapEquiv u).g₂ = u.g₁ ∧ (cmSwapEquiv u).c = u.c :=
@@ -496,6 +528,7 @@ end SplitUnitarySimilitudeGroup
 section PolarizedParameters
 /-- Real Harris–Taylor normalization factor `q ^ ((n - 1) / 2)`. -/
 noncomputable def harrisTaylorScale (q : ℝ) (n : ℕ) : ℝ := q ^ (((n : ℝ) - 1) / 2)
+
 /-- Definitional expansion of `harrisTaylorScale`. -/
 theorem harrisTaylorScale_def (q : ℝ) (n : ℕ) :
     harrisTaylorScale q n = q ^ (((n : ℝ) - 1) / 2) := rfl
@@ -516,9 +549,11 @@ theorem harrisTaylorScale_mul_self {q : ℝ} (hq : 0 < q) (n : ℕ) :
 /-- Harris–Taylor geometric twist `β_i = q ^ ((n - 1) / 2) * α_i`. -/
 noncomputable def harrisTaylorTwist (q : ℝ) (n : ℕ) (α : Fin n → ℂ) : Fin n → ℂ :=
   fun i ↦ (harrisTaylorScale q n : ℂ) * α i
+
 /-- Definitional expansion of `harrisTaylorTwist`. -/
 theorem harrisTaylorTwist_def (q : ℝ) (n : ℕ) (α : Fin n → ℂ) :
     harrisTaylorTwist q n α = fun i ↦ (harrisTaylorScale q n : ℂ) * α i := rfl
+
 /-- Coordinatewise evaluation of `harrisTaylorTwist`. -/
 @[simp] theorem harrisTaylorTwist_apply (q : ℝ) (n : ℕ) (α : Fin n → ℂ) (i : Fin n) :
     harrisTaylorTwist q n α i = (harrisTaylorScale q n : ℂ) * α i := rfl
@@ -526,6 +561,7 @@ theorem harrisTaylorTwist_def (q : ℝ) (n : ℕ) (α : Fin n → ℂ) :
 /-- Algebraic conjugate-contragredient Satake duality `α_{w̄,i} = α_{w,i}⁻¹` (`α_{w,i} ≠ 0`). -/
 def IsConjugateDualSatake {n : ℕ} (αW αWBar : Fin n → ℂ) : Prop :=
   ∀ i : Fin n, αW i ≠ 0 ∧ αWBar i = (αW i)⁻¹
+
 /-- Definitional expansion of `IsConjugateDualSatake`. -/
 theorem isConjugateDualSatake_def {n : ℕ} (αW αWBar : Fin n → ℂ) :
     IsConjugateDualSatake αW αWBar = ∀ i : Fin n, αW i ≠ 0 ∧ αWBar i = (αW i)⁻¹ := rfl
@@ -533,6 +569,7 @@ theorem isConjugateDualSatake_def {n : ℕ} (αW αWBar : Fin n → ℂ) :
 /-- Polarized Frobenius eigenvalue duality `β_{w̄,i} = q^(n - 1) * β_{w,i}⁻¹` (`β_{w,i} ≠ 0`). -/
 def IsPolarizedFrobenius {n : ℕ} (q : ℝ) (βW βWBar : Fin n → ℂ) : Prop :=
   ∀ i : Fin n, βW i ≠ 0 ∧ βWBar i = (q : ℂ) ^ ((n : ℤ) - 1) * (βW i)⁻¹
+
 /-- Definitional expansion of `IsPolarizedFrobenius`. -/
 theorem isPolarizedFrobenius_def {n : ℕ} (q : ℝ) (βW βWBar : Fin n → ℂ) :
     IsPolarizedFrobenius q βW βWBar =
@@ -540,9 +577,11 @@ theorem isPolarizedFrobenius_def {n : ℕ} (q : ℝ) (βW βWBar : Fin n → ℂ
 
 /-- Temperedness predicate asserting unit complex modulus `‖α i‖ = 1` for every parameter. -/
 def IsTemperedSatake {n : ℕ} (α : Fin n → ℂ) : Prop := ∀ i : Fin n, ‖α i‖ = 1
+
 /-- Definitional expansion of `IsTemperedSatake`. -/
 theorem isTemperedSatake_def {n : ℕ} (α : Fin n → ℂ) :
     IsTemperedSatake α = ∀ i : Fin n, ‖α i‖ = 1 := rfl
+
 private lemma zpow_sub_one_eq_natPow_of_fin {n : ℕ} (i : Fin n) (x : ℂ) :
     x ^ ((n : ℤ) - 1) = x ^ (n - 1) := by
   have hn : 1 ≤ n := Nat.succ_le_of_lt i.pos
@@ -603,6 +642,7 @@ theorem isConjugateDualSatake_iff_isPolarizedFrobenius {n : ℕ} {q : ℝ} (hq :
       _ = (harrisTaylorScale q n : ℂ) * (αW i)⁻¹ := by
             rw [mul_assoc, ← mul_assoc (harrisTaylorScale q n : ℂ) (harrisTaylorScale q n : ℂ)⁻¹]
             rw [mul_inv_cancel₀ hs_ne, one_mul]
+
 private lemma inv_eq_star_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : z⁻¹ = star z := by
   have hmul : z * star z = 1 := by
     calc
@@ -671,10 +711,12 @@ def glContragredient {R : Type u} [CommRing R] (n : ℕ) :
     ext i j
     change ((g * h)⁻¹).val.transpose i j = ((g⁻¹).val.transpose * (h⁻¹).val.transpose) i j
     rw [mul_inv_rev, Units.val_mul, Matrix.transpose_mul]
+
 /-- Definitional matrix entries of `glContragredient`. -/
 theorem glContragredient_def {R : Type u} [CommRing R] {n : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin n) R) :
     (glContragredient n g).val = (g⁻¹).val.transpose := rfl
+
 /-- Underlying matrix of `glContragredient`. -/
 theorem val_glContragredient {R : Type u} [CommRing R] {n : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin n) R) :
@@ -727,6 +769,7 @@ def ofGLAndForm (phiW polForm : Matrix.GeneralLinearGroup (Fin n) R) (qUnit : R�
     rw [Matrix.mul_assoc, hmul, ← Matrix.mul_assoc]
     rw [Matrix.mul_smul, ← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
     rw [Matrix.smul_mul, Matrix.one_mul]
+
 /-- Definitional projections of `ofGLAndForm`. -/
 theorem ofGLAndForm_def (phiW polForm : Matrix.GeneralLinearGroup (Fin n) R) (qUnit : Rˣ) :
     (ofGLAndForm phiW polForm qUnit).phiW = phiW ∧
@@ -740,6 +783,7 @@ def toSplitUnitarySimilitude (P : SplitPolarizedFrobenius R n) : SplitUnitarySim
   c := P.qUnit ^ ((n : ℤ) - 1)
   is_similitude := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.intertwining, Matrix.smul_mul, Units.mul_inv]
+
 /-- Definitional expansion of `toSplitUnitarySimilitude`. -/
 theorem toSplitUnitarySimilitude_def (P : SplitPolarizedFrobenius R n) :
     P.toSplitUnitarySimilitude.g₁ = P.phiW.val ∧
@@ -763,12 +807,14 @@ theorem conj_phiWBar_eq (P : SplitPolarizedFrobenius R n) : P.polForm * P.phiWBa
       (P.phiW⁻¹).val.transpose = _
     rw [Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
   exact congrFun (congrFun (hmat.trans hrhs.symm) i) j
+
 private lemma charpolyRev_transpose_eq (M : Matrix (Fin n) (Fin n) R) :
     M.transpose.charpolyRev = M.charpolyRev := by
   rw [Matrix.charpolyRev, Matrix.charpolyRev, ← Matrix.det_transpose]
   congr 1
   rw [Matrix.transpose_sub, Matrix.transpose_one, Matrix.transpose_smul]
   rw [Matrix.transpose_map, Matrix.transpose_transpose]
+
 private lemma charpolyRev_conj_gl (J : Matrix.GeneralLinearGroup (Fin n) R)
     (M : Matrix (Fin n) (Fin n) R) :
     (J.val * M * (J⁻¹).val).charpolyRev = M.charpolyRev := by
@@ -1024,14 +1070,17 @@ def upperTriSimilitudeTwo : SplitUnitarySimilitude ℚ 2 where
     else if i = 1 ∧ j = 1 then 2 / 3 else 0
   c := ⟨2, 1 / 2, by norm_num, by norm_num⟩
   is_similitude := matrix_fin2_mul_eq (by norm_num)
+
 /-- Definitional multiplier of `upperTriSimilitudeTwo`. -/
 theorem upperTriSimilitudeTwo_def :
     upperTriSimilitudeTwo.g₁ 0 0 = 2 ∧ upperTriSimilitudeTwo.g₁ 0 1 = 1 ∧
       (upperTriSimilitudeTwo.c : ℚ) = 2 := ⟨rfl, rfl, rfl⟩
+
 /-- First concrete producer for `PreservesSplitPairing` (`n = 2`, `c = 2`, non-diagonal). -/
 theorem preservesSplitPairing_upperTriTwo :
     PreservesSplitPairing upperTriSimilitudeTwo.g₁ upperTriSimilitudeTwo.g₂ 2 :=
   upperTriSimilitudeTwo.preservesSplitPairing
+
 /-- Second concrete non-diagonal producer in `SplitUnitarySimilitude ℚ 3` (`c = 3`). -/
 def upperTriSimilitudeThree : SplitUnitarySimilitude ℚ 3 where
   g₁ := Matrix.of fun i j ↦
@@ -1044,10 +1093,12 @@ def upperTriSimilitudeThree : SplitUnitarySimilitude ℚ 3 where
     else if i = 2 ∧ j = 1 then -1 else if i = 2 ∧ j = 2 then 1 else 0
   c := ⟨3, 1 / 3, by norm_num, by norm_num⟩
   is_similitude := matrix_fin3_mul_eq (by norm_num)
+
 /-- Definitional entries and multiplier of `upperTriSimilitudeThree`. -/
 theorem upperTriSimilitudeThree_def :
     upperTriSimilitudeThree.g₁ 0 0 = 2 ∧ upperTriSimilitudeThree.g₁ 0 1 = 1 ∧
       (upperTriSimilitudeThree.c : ℚ) = 3 := ⟨rfl, rfl, rfl⟩
+
 /-- Second concrete producer for `PreservesSplitPairing` (`n = 3`, `c = 3`, non-diagonal). -/
 theorem preservesSplitPairing_upperTriThree :
     PreservesSplitPairing upperTriSimilitudeThree.g₁ upperTriSimilitudeThree.g₂ 3 :=
@@ -1062,15 +1113,19 @@ theorem det_mul_det_upperTriSimilitudeThree :
 /-- Elementary `2 × 2` upper-triangular unipotent matrix `[[1, 1], [0, 1]]` over `R`. -/
 def unipotentMatTwo (R : Type u) [CommRing R] : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun i j ↦ if i = j then 1 else if i = 0 ∧ j = 1 then 1 else 0
+
 /-- Definitional expansion of `unipotentMatTwo`. -/
 theorem unipotentMatTwo_def {R : Type u} [CommRing R] (i j : Fin 2) :
     unipotentMatTwo R i j = if i = j then 1 else if i = 0 ∧ j = 1 then 1 else 0 := rfl
+
 private def unipotentInvTwo (R : Type u) [CommRing R] : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun i j ↦ if i = j then 1 else if i = 0 ∧ j = 1 then -1 else 0
+
 /-- First concrete integral producer for `IsSplitUnitary` (`n = 2` over `ℤ`). -/
 theorem isSplitUnitary_unipotentIntTwo : IsSplitUnitary (unipotentMatTwo ℤ)
       (Matrix.of fun i j : Fin 2 ↦ if i = j then 1 else if i = 1 ∧ j = 0 then -1 else 0) :=
   matrix_fin2_mul_eq (by norm_num [unipotentMatTwo])
+
 /-- Second concrete integral producer for `IsSplitUnitary` (`n = 3` Heisenberg over `ℤ`). -/
 theorem isSplitUnitary_heisenbergIntThree : IsSplitUnitary (Matrix.of fun i j : Fin 3 ↦
         if i = j then 1 else if i = 0 ∧ j = 1 then 1
@@ -1086,22 +1141,27 @@ def symplecticFormGLTwo : Matrix.GeneralLinearGroup (Fin 2) ℚ where
   inv := Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
   val_inv := matrix_fin2_mul_eq (by norm_num)
   inv_val := matrix_fin2_mul_eq (by norm_num)
+
 /-- Definitional underlying matrix of `symplecticFormGLTwo`. -/
 theorem symplecticFormGLTwo_def (i j : Fin 2) : symplecticFormGLTwo.val i j =
       if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then -1 else 0 := rfl
+
 /-- First concrete non-diagonal producer in `SplitPolarizedFrobenius ℚ 2` (`q = 3`). -/
 def polarizedOperatorSymplecticTwo : SplitPolarizedFrobenius ℚ 2 :=
   SplitPolarizedFrobenius.ofGLAndForm upperTriSimilitudeTwo.toGL₁ symplecticFormGLTwo
     ⟨3, 1 / 3, by norm_num, by norm_num⟩
+
 /-- Definitional projections of `polarizedOperatorSymplecticTwo`. -/
 theorem polarizedOperatorSymplecticTwo_def :
     polarizedOperatorSymplecticTwo.phiW = upperTriSimilitudeTwo.toGL₁ ∧
       polarizedOperatorSymplecticTwo.polForm = symplecticFormGLTwo ∧
       (polarizedOperatorSymplecticTwo.qUnit : ℚ) = 3 := ⟨rfl, rfl, rfl⟩
+
 /-- Second concrete non-diagonal producer in `SplitPolarizedFrobenius ℚ 3` (`q = 2`). -/
 def polarizedOperatorUpperThree : SplitPolarizedFrobenius ℚ 3 :=
   SplitPolarizedFrobenius.ofGLAndForm upperTriSimilitudeThree.toGL₁ 1
     ⟨2, 1 / 2, by norm_num, by norm_num⟩
+
 /-- Definitional projections of `polarizedOperatorUpperThree`. -/
 theorem polarizedOperatorUpperThree_def :
     polarizedOperatorUpperThree.phiW = upperTriSimilitudeThree.toGL₁ ∧
@@ -1118,6 +1178,7 @@ theorem det_product_polarizedOperatorUpperThree : polarizedOperatorUpperThree.ph
 /-- Pythagorean unit Satake tuple `(3/5 + 4/5 i, i)` in `ℂ²`. -/
 noncomputable def pythSatakeWTwo : Fin 2 → ℂ :=
   fun i ↦ if i = 0 then (3 / 5 : ℂ) + (4 / 5 : ℂ) * Complex.I else Complex.I
+
 /-- Definitional expansion of `pythSatakeWTwo`. -/
 theorem pythSatakeWTwo_def (i : Fin 2) :
     pythSatakeWTwo i = if i = 0 then (3 / 5 : ℂ) + (4 / 5 : ℂ) * Complex.I else Complex.I := rfl
@@ -1125,15 +1186,18 @@ theorem pythSatakeWTwo_def (i : Fin 2) :
 /-- Conjugate-dual Pythagorean Satake tuple `(3/5 - 4/5 i, -i)` in `ℂ²`. -/
 noncomputable def pythSatakeWBarTwo : Fin 2 → ℂ :=
   fun i ↦ if i = 0 then (3 / 5 : ℂ) - (4 / 5 : ℂ) * Complex.I else -Complex.I
+
 /-- Definitional expansion of `pythSatakeWBarTwo`. -/
 theorem pythSatakeWBarTwo_def (i : Fin 2) : pythSatakeWBarTwo i =
       if i = 0 then (3 / 5 : ℂ) - (4 / 5 : ℂ) * Complex.I else -Complex.I := rfl
+
 private lemma norm_eq_one_of_re_im {z : ℂ} {a b : ℝ}
     (hre : z.re = a) (him : z.im = b) (hab : a * a + b * b = 1) : ‖z‖ = 1 := by
   have h1 : ‖z‖ ^ 2 = 1 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hre, him, hab]
   have h0 : 0 ≤ ‖z‖ := norm_nonneg z
   nlinarith
+
 /-- First concrete producer for `IsTemperedSatake` (`n = 2`, Pythagorean `(3/5, 4/5)`). -/
 theorem isTemperedSatake_pythTwo : IsTemperedSatake pythSatakeWTwo := by
   intro i
@@ -1141,6 +1205,7 @@ theorem isTemperedSatake_pythTwo : IsTemperedSatake pythSatakeWTwo := by
   · simp only [Fin.zero_eta, pythSatakeWTwo, ↓reduceIte]
     exact norm_eq_one_of_re_im (a := 3 / 5) (b := 4 / 5) (by norm_num) (by norm_num) (by norm_num)
   · simp [pythSatakeWTwo]
+
 /-- First concrete producer for `IsConjugateDualSatake` (`n = 2`, Pythagorean unit tuple). -/
 theorem isConjugateDualSatake_pythTwo :
     IsConjugateDualSatake pythSatakeWTwo pythSatakeWBarTwo := by
@@ -1155,6 +1220,7 @@ theorem isConjugateDualSatake_pythTwo :
   · simp [pythSatakeWTwo, pythSatakeWBarTwo]
     ring
   · simp [pythSatakeWTwo, pythSatakeWBarTwo]
+
 /-- First concrete producer for `IsPolarizedFrobenius` (`n = 2`, `q = 5`). -/
 theorem isPolarizedFrobenius_pythTwo : IsPolarizedFrobenius 5
       (harrisTaylorTwist 5 2 pythSatakeWTwo) (harrisTaylorTwist 5 2 pythSatakeWBarTwo) :=
@@ -1165,6 +1231,7 @@ theorem isPolarizedFrobenius_pythTwo : IsPolarizedFrobenius 5
 noncomputable def pythSatakeWThree : Fin 3 → ℂ := fun i ↦
     if i = 0 then (5 / 13 : ℂ) + (12 / 13 : ℂ) * Complex.I
     else if i = 1 then (3 / 5 : ℂ) - (4 / 5 : ℂ) * Complex.I else -1
+
 /-- Definitional expansion of `pythSatakeWThree`. -/
 theorem pythSatakeWThree_def (i : Fin 3) : pythSatakeWThree i =
       if i = 0 then (5 / 13 : ℂ) + (12 / 13 : ℂ) * Complex.I
@@ -1174,10 +1241,12 @@ theorem pythSatakeWThree_def (i : Fin 3) : pythSatakeWThree i =
 noncomputable def pythSatakeWBarThree : Fin 3 → ℂ := fun i ↦
     if i = 0 then (5 / 13 : ℂ) - (12 / 13 : ℂ) * Complex.I
     else if i = 1 then (3 / 5 : ℂ) + (4 / 5 : ℂ) * Complex.I else -1
+
 /-- Definitional expansion of `pythSatakeWBarThree`. -/
 theorem pythSatakeWBarThree_def (i : Fin 3) : pythSatakeWBarThree i =
       if i = 0 then (5 / 13 : ℂ) - (12 / 13 : ℂ) * Complex.I
       else if i = 1 then (3 / 5 : ℂ) + (4 / 5 : ℂ) * Complex.I else -1 := rfl
+
 /-- Second concrete producer for `IsTemperedSatake` (`n = 3`, Pythagorean `(5/13, 12/13)`). -/
 theorem isTemperedSatake_pythThree : IsTemperedSatake pythSatakeWThree := by
   intro i
@@ -1192,6 +1261,7 @@ theorem isTemperedSatake_pythThree : IsTemperedSatake pythSatakeWThree := by
   · have h20 : (2 : Fin 3) ≠ 0 := by decide
     have h21 : (2 : Fin 3) ≠ 1 := by decide
     simp [pythSatakeWThree, h20, h21]
+
 /-- Second concrete producer for `IsConjugateDualSatake` (`n = 3`, Pythagorean unit tuple). -/
 theorem isConjugateDualSatake_pythThree :
     IsConjugateDualSatake pythSatakeWThree pythSatakeWBarThree := by
@@ -1210,6 +1280,7 @@ theorem isConjugateDualSatake_pythThree :
   · have h20 : (2 : Fin 3) ≠ 0 := by decide
     have h21 : (2 : Fin 3) ≠ 1 := by decide
     simp [pythSatakeWThree, pythSatakeWBarThree, h20, h21]
+
 /-- Second concrete producer for `IsPolarizedFrobenius` (`n = 3`, `q = 7`). -/
 theorem isPolarizedFrobenius_pythThree : IsPolarizedFrobenius 7
       (harrisTaylorTwist 7 3 pythSatakeWThree) (harrisTaylorTwist 7 3 pythSatakeWBarThree) :=
@@ -1244,6 +1315,7 @@ theorem nonTempered_algebraic_conjugate_dual_two :
     have h0 := hT 0
     simp [αW] at h0
   exact ⟨hDual, hPol, hNotTemp⟩
+
 private lemma unipotentMatTwo_inv_eq (R : Type u) [CommRing R] :
     (unipotentMatTwo R)⁻¹ = unipotentInvTwo R := by
   have hmul : unipotentMatTwo R * unipotentInvTwo R = 1 :=

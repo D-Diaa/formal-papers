@@ -45,12 +45,15 @@ private lemma measurableEmbedding_iterate {X : Type*} [MeasurableSpace X] {f : X
     (hf : MeasurableEmbedding f) : ∀ n : ℕ, MeasurableEmbedding (f^[n])
   | 0 => MeasurableEmbedding.id
   | n + 1 => (measurableEmbedding_iterate hf n).comp hf
+
 private lemma equiv_iterate_symm_apply {X : Type*} (e : X ≃ X) (n : ℕ) (x : X) :
     (e : X → X)^[n] ((e.symm : X → X)^[n] x) = x := by
   induction n generalizing x with | zero => rfl | succ n ih =>
     rw [iterate_succ_apply', iterate_succ_apply, ih (e.symm x), e.apply_symm_apply]
+
 private lemma equiv_symm_iterate_apply {X : Type*} (e : X ≃ X) (n : ℕ) (x : X) :
     (e.symm : X → X)^[n] ((e : X → X)^[n] x) = x := equiv_iterate_symm_apply e.symm n x
+
 private lemma measurableEquiv_iterate_image_null {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (e : X ≃ᵐ X) (he : MeasurePreserving e μ μ) (n : ℕ) {S : Set X} (hS : MeasurableSet S)
     (hS0 : μ S = 0) : μ ((e : X → X)^[n] '' S) = 0 := by
@@ -59,6 +62,7 @@ private lemma measurableEquiv_iterate_image_null {X : Type*} [MeasurableSpace X]
       fun hx ↦ ⟨(e.symm : X → X)^[n] x, hx, equiv_iterate_symm_apply e.toEquiv n x⟩⟩
     rw [mem_preimage, ← hyx]; exact (equiv_symm_iterate_apply e.toEquiv n y).symm ▸ hy
   rw [himg, ((he.symm e).iterate n).measure_preimage hS.nullMeasurableSet, hS0]
+
 private lemma zpow_preimage_eq_of_preimage_eq {X : Type*} (e : X ≃ X) {S : Set X}
     (hS : e ⁻¹' S = S) (n : ℤ) : ((e ^ n : Equiv.Perm X) : X → X) ⁻¹' S = S := by
   have hsymm : e.symm ⁻¹' S = S := by
@@ -72,6 +76,7 @@ private lemma zpow_preimage_eq_of_preimage_eq {X : Type*} (e : X ≃ X) {S : Set
     ext x; rw [mem_preimage, sub_eq_add_neg, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply,
       ← mem_preimage, ih]
     simpa [mem_preimage] using Set.ext_iff.mp hsymm x
+
 private lemma orbitSaturation_subset_of_preimage_eq {X : Type*} [MeasurableSpace X] (e : X ≃ᵐ X)
     {S C : Set X} (hSC : S ⊆ C) (hC : e ⁻¹' C = C) : orbitSaturation e S ⊆ C := by
   intro u hu; rw [orbitSaturation_eq_iUnion_zpow] at hu

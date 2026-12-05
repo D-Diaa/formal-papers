@@ -155,11 +155,14 @@ theorem weihrauchReducible_llpo_lpo : WeihrauchReducible llpoProblem lpoProblem 
   strongWeihrauchReducible_llpo_lpo.weihrauchReducible
 
 private def lpoToLimBound (idx : ℕ) : ℕ := idx.unpair.1 + 1
+
 private def lpoToLimVal (w : List ℕ) (idx : ℕ) : ℕ :=
   ((List.range (idx.unpair.1 + 1)).any fun j ↦
     !decide (w[j]? = some 0) && w[j]?.isSome).toNat
+
 private lemma primrec_lpoToLimBound : Primrec lpoToLimBound :=
   Primrec.succ.comp (Primrec.fst.comp Primrec.unpair)
+
 private lemma primrec_lpoToLimVal : Primrec₂ lpoToLimVal := by
   have hbound : Primrec fun p : List ℕ × ℕ ↦ p.2.unpair.1 + 1 :=
     Primrec.succ.comp (Primrec.fst.comp (Primrec.unpair.comp Primrec.snd))

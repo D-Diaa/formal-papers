@@ -434,6 +434,7 @@ def IsVacuumEinstein (Λ : ℝ) : Prop :=
 theorem isVacuumEinstein_def (Λ : ℝ) :
     IsVacuumEinstein g Λ ↔
       ∀ x : M, einsteinTensor g g.leviCivitaConnection x + Λ • (g x).toBilinForm = 0 := Iff.rfl
+
 @[grind =] theorem isVacuumEinstein_iff (Λ : ℝ) :
     IsVacuumEinstein g Λ ↔
       ∀ x : M, einsteinTensor g g.leviCivitaConnection x + Λ • (g x).toBilinForm = 0 := Iff.rfl
@@ -448,6 +449,7 @@ theorem satisfiesEinsteinEquations_def (Λ : ℝ)
     (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     SatisfiesEinsteinEquations g Λ T ↔
       ∀ x : M, einsteinTensor g g.leviCivitaConnection x + Λ • (g x).toBilinForm = T x := Iff.rfl
+
 @[grind =] theorem satisfiesEinsteinEquations_iff (Λ : ℝ)
     (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     SatisfiesEinsteinEquations g Λ T ↔
@@ -546,12 +548,15 @@ variable (g : ContMDiffNondegenerateMetric (I := I) (M := M))
 /-- Pointwise **Null Energy Condition (NEC)**: `T(k, k) ≥ 0` for all lightlike `k`. -/
 def NullEnergyConditionAt (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ k : TangentSpace I x, IsLightlikeVector g x k → 0 ≤ T k k
+
 /-- Global **Null Energy Condition (NEC)** on `M`. -/
 def NullEnergyCondition (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ x : M, NullEnergyConditionAt g x (T x)
+
 /-- Pointwise **Weak Energy Condition (WEC)**: `T(u, u) ≥ 0` for all timelike `u`. -/
 def WeakEnergyConditionAt (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ u : TangentSpace I x, IsTimelikeVector g x u → 0 ≤ T u u
+
 /-- Global **Weak Energy Condition (WEC)** on `M`. -/
 def WeakEnergyCondition (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ x : M, WeakEnergyConditionAt g x (T x)
@@ -559,12 +564,15 @@ def WeakEnergyCondition (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I
 @[grind =] theorem nullEnergyConditionAt_iff (x : M)
     (T : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     NullEnergyConditionAt g x T ↔ ∀ k, IsLightlikeVector g x k → 0 ≤ T k k := Iff.rfl
+
 @[grind =] theorem nullEnergyCondition_iff
     (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     NullEnergyCondition g T ↔ ∀ x, NullEnergyConditionAt g x (T x) := Iff.rfl
+
 @[grind =] theorem weakEnergyConditionAt_iff (x : M)
     (T : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     WeakEnergyConditionAt g x T ↔ ∀ u, IsTimelikeVector g x u → 0 ≤ T u u := Iff.rfl
+
 @[grind =] theorem weakEnergyCondition_iff
     (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     WeakEnergyCondition g T ↔ ∀ x, WeakEnergyConditionAt g x (T x) := Iff.rfl
@@ -603,16 +611,19 @@ def DominantEnergyConditionAt {g : ContMDiffNondegenerateMetric (I := I) (M := M
     (τ : TimeOrientation g) (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ u : TangentSpace I x, IsFutureCausalVector τ x u →
     energyMomentumFlux g x T u = 0 ∨ IsFutureCausalVector τ x (energyMomentumFlux g x T u)
+
 /-- Global **Dominant Energy Condition (DEC)** on `M`. -/
 def DominantEnergyCondition {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     (τ : TimeOrientation g) (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ x : M, DominantEnergyConditionAt τ x (T x)
+
 /-- Pointwise **Strong Energy Condition (SEC)**: for every timelike `u`,
 `T(u, u) - (tr_g(T) / (n - 2)) g(u, u) ≥ 0`. -/
 def StrongEnergyConditionAt (x : M) (T : LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ u : TangentSpace I x, IsTimelikeVector g x u →
     0 ≤ T u u - ((g x).toBilinForm.metricTrace (g.nondegenerate x) T /
       ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)) * g x u u
+
 /-- Global **Strong Energy Condition (SEC)** on `M`. -/
 def StrongEnergyCondition (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) : Prop :=
   ∀ x : M, StrongEnergyConditionAt g x (T x)
@@ -623,15 +634,18 @@ def StrongEnergyCondition (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace
     DominantEnergyConditionAt τ x T ↔ ∀ u, IsFutureCausalVector τ x u →
       energyMomentumFlux g x T u = 0 ∨ IsFutureCausalVector τ x (energyMomentumFlux g x T u) :=
   Iff.rfl
+
 @[grind =] theorem dominantEnergyCondition_iff
     {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     (τ : TimeOrientation g) (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     DominantEnergyCondition τ T ↔ ∀ x, DominantEnergyConditionAt τ x (T x) := Iff.rfl
+
 @[grind =] theorem strongEnergyConditionAt_iff (x : M)
     (T : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     StrongEnergyConditionAt g x T ↔ ∀ u, IsTimelikeVector g x u →
       0 ≤ T u u - ((g x).toBilinForm.metricTrace (g.nondegenerate x) T /
         ((Module.finrank ℝ (TangentSpace I x) : ℝ) - 2)) * g x u u := Iff.rfl
+
 @[grind =] theorem strongEnergyCondition_iff
     (T : (x : M) → LinearMap.BilinForm ℝ (TangentSpace I x)) :
     StrongEnergyCondition g T ↔ ∀ x, StrongEnergyConditionAt g x (T x) := Iff.rfl
@@ -643,22 +657,28 @@ variable [T2Space M] (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace 
 /-- Pointwise **Null Convergence Condition (NCC)**: `Ric(k, k) ≥ 0` for all lightlike `k`. -/
 def NullConvergenceConditionAt (x : M) : Prop :=
   ∀ k : TangentSpace I x, IsLightlikeVector g x k → 0 ≤ cov.ricciTensor x k k
+
 /-- Global **Null Convergence Condition (NCC)** on `M`. -/
 def NullConvergenceCondition : Prop := ∀ x : M, NullConvergenceConditionAt g cov x
+
 /-- Pointwise **Timelike Convergence Condition (TCC)**: `Ric(u, u) ≥ 0` for all timelike `u`. -/
 def TimelikeConvergenceConditionAt (x : M) : Prop :=
   ∀ u : TangentSpace I x, IsTimelikeVector g x u → 0 ≤ cov.ricciTensor x u u
+
 /-- Global **Timelike Convergence Condition (TCC)** on `M`. -/
 def TimelikeConvergenceCondition : Prop := ∀ x : M, TimelikeConvergenceConditionAt g cov x
 
 @[grind =] theorem nullConvergenceConditionAt_iff (x : M) :
     NullConvergenceConditionAt g cov x ↔
       ∀ k, IsLightlikeVector g x k → 0 ≤ cov.ricciTensor x k k := Iff.rfl
+
 @[grind =] theorem nullConvergenceCondition_iff :
     NullConvergenceCondition g cov ↔ ∀ x, NullConvergenceConditionAt g cov x := Iff.rfl
+
 @[grind =] theorem timelikeConvergenceConditionAt_iff (x : M) :
     TimelikeConvergenceConditionAt g cov x ↔
       ∀ u, IsTimelikeVector g x u → 0 ≤ cov.ricciTensor x u u := Iff.rfl
+
 @[grind =] theorem timelikeConvergenceCondition_iff :
     TimelikeConvergenceCondition g cov ↔ ∀ x, TimelikeConvergenceConditionAt g cov x := Iff.rfl
 
@@ -889,11 +909,14 @@ def IsKillingHorizon (S : Set M) (κ : M → ℝ) : Prop :=
 theorem isKillingHorizonAt_def (x : M) (κ : ℝ) :
     IsKillingHorizonAt g cov ξ x κ ↔
       g.IsKillingField cov ξ ∧ IsLightlikeVector g x (ξ x) ∧ cov ξ x (ξ x) = κ • ξ x := Iff.rfl
+
 @[grind =] theorem isKillingHorizonAt_iff (x : M) (κ : ℝ) :
     IsKillingHorizonAt g cov ξ x κ ↔
       g.IsKillingField cov ξ ∧ IsLightlikeVector g x (ξ x) ∧ cov ξ x (ξ x) = κ • ξ x := Iff.rfl
+
 theorem isKillingHorizon_def (S : Set M) (κ : M → ℝ) :
     IsKillingHorizon g cov ξ S κ ↔ ∀ x ∈ S, IsKillingHorizonAt g cov ξ x (κ x) := Iff.rfl
+
 @[grind =] theorem isKillingHorizon_iff (S : Set M) (κ : M → ℝ) :
     IsKillingHorizon g cov ξ S κ ↔ ∀ x ∈ S, IsKillingHorizonAt g cov ξ x (κ x) := Iff.rfl
 
@@ -1083,19 +1106,26 @@ theorem isVacuumEinstein_flatDeSitterMetric_fourD (H : ℝ) :
 
 /-- Schwarzschild lapse function `f(t, r) = 1 - 2 m / r` in Eddington–Finkelstein coordinates. -/
 def schwarzschildLapse (m : ℝ) : ℝ → ℝ → ℝ := fun _ r ↦ 1 - 2 * m / r
+
 /-- Radial derivative `∂_r f(t, r) = 2 m / r²` of the Schwarzschild lapse function. -/
 def schwarzschildLapseDr (m : ℝ) : ℝ → ℝ → ℝ := fun _ r ↦ 2 * m / r ^ 2
+
 /-- Coordinate time-translation vector field `∂_t = (1, 0, 0, 0)` on `Fin 4 → ℝ`. -/
 def efTimeTransVec (_ : Fin 4 → ℝ) : Fin 4 → ℝ := ![1, 0, 0, 0]
 
 theorem schwarzschildLapse_def (m : ℝ) : schwarzschildLapse m = fun _ r ↦ 1 - 2 * m / r := by rfl
+
 @[simp, grind =] theorem schwarzschildLapse_apply (m t r : ℝ) :
     schwarzschildLapse m t r = 1 - 2 * m / r := by rfl
+
 theorem schwarzschildLapseDr_def (m : ℝ) :
     schwarzschildLapseDr m = fun _ r ↦ 2 * m / r ^ 2 := by rfl
+
 @[simp, grind =] theorem schwarzschildLapseDr_apply (m t r : ℝ) :
     schwarzschildLapseDr m t r = 2 * m / r ^ 2 := by rfl
+
 theorem efTimeTransVec_def : efTimeTransVec = fun _ : Fin 4 → ℝ ↦ ![1, 0, 0, 0] := by rfl
+
 @[simp, grind =] theorem efTimeTransVec_apply (x : Fin 4 → ℝ) :
     efTimeTransVec x = ![1, 0, 0, 0] := by rfl
 

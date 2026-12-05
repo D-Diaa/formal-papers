@@ -64,34 +64,47 @@ lemma leviCivita3_def (i j k : Fin 3) :
       | _, _, _ => 0 := rfl
 
 @[simp, grind =] lemma leviCivita3_012 : leviCivita3 0 1 2 = 1 := rfl
+
 @[simp, grind =] lemma leviCivita3_120 : leviCivita3 1 2 0 = 1 := rfl
+
 @[simp, grind =] lemma leviCivita3_201 : leviCivita3 2 0 1 = 1 := rfl
+
 @[simp, grind =] lemma leviCivita3_021 : leviCivita3 0 2 1 = -1 := rfl
+
 @[simp, grind =] lemma leviCivita3_210 : leviCivita3 2 1 0 = -1 := rfl
+
 @[simp, grind =] lemma leviCivita3_102 : leviCivita3 1 0 2 = -1 := rfl
+
 @[simp, grind =] lemma leviCivita3_self_left (i k : Fin 3) : leviCivita3 i i k = 0 := by
   fin_cases i <;> fin_cases k <;> rfl
+
 @[simp, grind =] lemma leviCivita3_self_right (i j : Fin 3) : leviCivita3 i j j = 0 := by
   fin_cases i <;> fin_cases j <;> rfl
+
 @[simp, grind =] lemma leviCivita3_self_outer (i j : Fin 3) : leviCivita3 i j i = 0 := by
   fin_cases i <;> fin_cases j <;> rfl
 
 /-- Antisymmetry of `Matrix.leviCivita3` under swapping the first two indices. -/
 lemma leviCivita3_swap_left (i j k : Fin 3) : leviCivita3 j i k = -leviCivita3 i j k := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> norm_num [leviCivita3]
+
 /-- Antisymmetry of `Matrix.leviCivita3` under swapping the last two indices. -/
 lemma leviCivita3_swap_right (i j k : Fin 3) : leviCivita3 i k j = -leviCivita3 i j k := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> norm_num [leviCivita3]
+
 /-- Antisymmetry of `Matrix.leviCivita3` under swapping the outer two indices. -/
 lemma leviCivita3_swap_outer (i j k : Fin 3) : leviCivita3 k j i = -leviCivita3 i j k := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> norm_num [leviCivita3]
+
 /-- Cyclic invariance of `Matrix.leviCivita3`. -/
 lemma leviCivita3_cyclic (i j k : Fin 3) : leviCivita3 j k i = leviCivita3 i j k := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> rfl
+
 /-- Every value of `Matrix.leviCivita3` belongs to `{1, -1, 0}`. -/
 lemma leviCivita3_mem_values (i j k : Fin 3) :
     leviCivita3 i j k = 1 ∨ leviCivita3 i j k = -1 ∨ leviCivita3 i j k = 0 := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> simp [leviCivita3]
+
 /-- Every value of `Matrix.leviCivita3` has absolute value at most `1`. -/
 lemma abs_leviCivita3_le_one (i j k : Fin 3) : |leviCivita3 i j k| ≤ 1 := by
   rcases leviCivita3_mem_values i j k with h | h | h <;> rw [h] <;> norm_num
@@ -103,11 +116,13 @@ theorem sum_leviCivita3_mul_leviCivita3 (i j p q : Fin 3) :
         (if i = q then 1 else 0) * (if j = p then 1 else 0) := by
   fin_cases i <;> fin_cases j <;> fin_cases p <;> fin_cases q <;>
     simp [Fin.sum_univ_three, leviCivita3]
+
 /-- Two-index $\varepsilon$--$\delta$ contraction identity. -/
 theorem sum_sum_leviCivita3_mul_leviCivita3 (i p : Fin 3) :
     ∑ j : Fin 3, ∑ k : Fin 3, leviCivita3 i j k * leviCivita3 p j k =
       if i = p then (2 : ℝ) else 0 := by
   fin_cases i <;> fin_cases p <;> simp [Fin.sum_univ_three, leviCivita3] <;> norm_num
+
 /-- Full three-index contraction identity: $\sum_{i, j, k} \varepsilon_{ijk}^2 = 6$. -/
 theorem sum_sum_sum_leviCivita3_sq :
     ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3, leviCivita3 i j k ^ 2 = 6 := by
@@ -118,6 +133,7 @@ theorem det_fin_three_eq_leviCivita3 (F : Matrix (Fin 3) (Fin 3) ℝ) :
     F.det = ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
       leviCivita3 i j k * F 0 i * F 1 j * F 2 k := by
   rw [Matrix.det_fin_three]; simp [Fin.sum_univ_three, leviCivita3]; ring
+
 /-- Fully symmetric six-index Levi-Civita expansion of the $3 \times 3$ determinant. -/
 theorem det_fin_three_eq_sixth_leviCivita3 (F : Matrix (Fin 3) (Fin 3) ℝ) :
     F.det = (1 / 6 : ℝ) * ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3,
@@ -137,45 +153,58 @@ theorem det_fin_three_eq_sixth_leviCivita3 (F : Matrix (Fin 3) (Fin 3) ℝ) :
 
 /-- The $3 \times 3$ cofactor matrix $\mathrm{cof}(F) = (\mathrm{adj}\, F)^{\mathsf{T}}$. -/
 def cofactor3 (F : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ := F.adjugateᵀ
+
 /-- Definitional formula for `Matrix.cofactor3` as the transpose of `Matrix.adjugate`. -/
 lemma cofactor3_def (F : Matrix (Fin 3) (Fin 3) ℝ) : cofactor3 F = F.adjugateᵀ := rfl
+
 @[simp, grind =] lemma cofactor3_apply (F : Matrix (Fin 3) (Fin 3) ℝ) (i α : Fin 3) :
     cofactor3 F i α = F.adjugate α i := rfl
+
 @[simp, grind =] lemma cofactor3_zero : cofactor3 0 = 0 := by
   ext i α; rw [cofactor3_apply, Matrix.adjugate_apply, Matrix.det_fin_three]
   fin_cases i <;> fin_cases α <;> simp
+
 @[simp, grind =] lemma cofactor3_one : cofactor3 1 = 1 := by
   rw [cofactor3_def, Matrix.adjugate_one, Matrix.transpose_one]
+
 @[simp, grind =] lemma cofactor3_transpose (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3 Fᵀ = (cofactor3 F)ᵀ := by
   rw [cofactor3_def, cofactor3_def, ← Matrix.adjugate_transpose]
+
 @[simp, grind =] lemma cofactor3_smul (c : ℝ) (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3 (c • F) = c ^ 2 • cofactor3 F := by
   rw [cofactor3_def, cofactor3_def, Matrix.adjugate_smul, Matrix.transpose_smul]
   norm_num [Fintype.card_fin]
+
 @[simp, grind =] lemma cofactor3_neg (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3 (-F) = cofactor3 F := by simpa using cofactor3_smul (-1) F
+
 /-- Multiplicativity of `Matrix.cofactor3`. -/
 theorem cofactor3_mul (A B : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3 (A * B) = cofactor3 A * cofactor3 B := by
   simp only [cofactor3_def, Matrix.adjugate_mul_distrib, Matrix.transpose_mul]
+
 /-- Right cofactor-determinant identity $F (\mathrm{cof}\, F)^{\mathsf{T}} = (\det F)\, I$. -/
 theorem mul_cofactor3_transpose (F : Matrix (Fin 3) (Fin 3) ℝ) :
     F * (cofactor3 F)ᵀ = F.det • 1 := by
   rw [cofactor3_def, Matrix.transpose_transpose, Matrix.mul_adjugate]
+
 /-- Left cofactor-determinant identity $(\mathrm{cof}\, F)^{\mathsf{T}} F = (\det F)\, I$. -/
 theorem cofactor3_transpose_mul (F : Matrix (Fin 3) (Fin 3) ℝ) :
     (cofactor3 F)ᵀ * F = F.det • 1 := by
   rw [cofactor3_def, Matrix.transpose_transpose, Matrix.adjugate_mul]
+
 /-- Cofactor-determinant Frobenius pairing:
 $\langle \mathrm{cof}(F), F \rangle_{\mathrm{F}} = 3 \det F$. -/
 theorem frobInner_cofactor3_self (F : Matrix (Fin 3) (Fin 3) ℝ) :
     frobInner (cofactor3 F) F = 3 * F.det := by
   rw [frobInner_comm, frobInner_def, mul_cofactor3_transpose, Matrix.trace_smul,
     Matrix.trace_one, Fintype.card_fin]; simp only [Nat.cast_ofNat, smul_eq_mul]; ring
+
 /-- Determinant of the $3 \times 3$ cofactor matrix: $\det(\mathrm{cof}\, F) = (\det F)^2$. -/
 theorem det_cofactor3 (F : Matrix (Fin 3) (Fin 3) ℝ) : (cofactor3 F).det = F.det ^ 2 := by
   rw [cofactor3_def, Matrix.det_transpose, Matrix.det_adjugate]; norm_num [Fintype.card_fin]
+
 /-- Exact Levi-Civita formula for `Matrix.cofactor3`. -/
 theorem cofactor3_apply_eq_leviCivita3 (F : Matrix (Fin 3) (Fin 3) ℝ) (i α : Fin 3) :
     cofactor3 F i α =
@@ -189,14 +218,17 @@ theorem cofactor3_apply_eq_leviCivita3 (F : Matrix (Fin 3) (Fin 3) ℝ) (i α : 
 def cofactor3Bilin (F H : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun k γ ↦ ∑ i : Fin 3, ∑ j : Fin 3, ∑ α : Fin 3, ∑ β : Fin 3,
     leviCivita3 i j k * leviCivita3 α β γ * F j β * H i α
+
 /-- Definitional matrix formula for `Matrix.cofactor3Bilin`. -/
 lemma cofactor3Bilin_def (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F H = Matrix.of fun k γ ↦
       ∑ i : Fin 3, ∑ j : Fin 3, ∑ α : Fin 3, ∑ β : Fin 3,
         leviCivita3 i j k * leviCivita3 α β γ * F j β * H i α := rfl
+
 @[simp, grind =] lemma cofactor3Bilin_apply (F H : Matrix (Fin 3) (Fin 3) ℝ) (k γ : Fin 3) :
     cofactor3Bilin F H k γ = ∑ i : Fin 3, ∑ j : Fin 3, ∑ α : Fin 3, ∑ β : Fin 3,
       leviCivita3 i j k * leviCivita3 α β γ * F j β * H i α := rfl
+
 /-- Symmetry of `Matrix.cofactor3Bilin` in its two matrix arguments. -/
 lemma cofactor3Bilin_comm (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F H = cofactor3Bilin H F := by
@@ -205,33 +237,43 @@ lemma cofactor3Bilin_comm (F H : Matrix (Fin 3) (Fin 3) ℝ) :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun α _ ↦ by
     rw [leviCivita3_swap_left i j k, leviCivita3_swap_left α β γ]; ring
+
 @[simp, grind =] lemma cofactor3Bilin_add_left (F₁ F₂ H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin (F₁ + F₂) H = cofactor3Bilin F₁ H + cofactor3Bilin F₂ H := by
   ext k γ; simp only [cofactor3Bilin_apply, Matrix.add_apply, mul_add, add_mul,
     Finset.sum_add_distrib]
+
 @[simp, grind =] lemma cofactor3Bilin_add_right (F H₁ H₂ : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F (H₁ + H₂) = cofactor3Bilin F H₁ + cofactor3Bilin F H₂ := by
   rw [cofactor3Bilin_comm, cofactor3Bilin_add_left, cofactor3Bilin_comm H₁ F,
     cofactor3Bilin_comm H₂ F]
+
 @[simp, grind =] lemma cofactor3Bilin_smul_left (c : ℝ) (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin (c • F) H = c • cofactor3Bilin F H := by
   ext k γ; simp only [cofactor3Bilin_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun β _ ↦ by ring
+
 @[simp, grind =] lemma cofactor3Bilin_smul_right (c : ℝ) (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F (c • H) = c • cofactor3Bilin F H := by
   rw [cofactor3Bilin_comm, cofactor3Bilin_smul_left, cofactor3Bilin_comm]
+
 @[simp, grind =] lemma cofactor3Bilin_zero_left (H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin 0 H = 0 := by ext k γ; simp [cofactor3Bilin_apply]
+
 @[simp, grind =] lemma cofactor3Bilin_zero_right (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F 0 = 0 := by rw [cofactor3Bilin_comm, cofactor3Bilin_zero_left]
+
 @[simp, grind =] lemma cofactor3Bilin_neg_left (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin (-F) H = -cofactor3Bilin F H := by simpa using cofactor3Bilin_smul_left (-1) F H
+
 @[simp, grind =] lemma cofactor3Bilin_neg_right (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F (-H) = -cofactor3Bilin F H := by simpa using cofactor3Bilin_smul_right (-1) F H
+
 @[simp, grind =] lemma cofactor3Bilin_sub_left (F₁ F₂ H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin (F₁ - F₂) H = cofactor3Bilin F₁ H - cofactor3Bilin F₂ H := by
   rw [sub_eq_add_neg, cofactor3Bilin_add_left, cofactor3Bilin_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] lemma cofactor3Bilin_sub_right (F H₁ H₂ : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F (H₁ - H₂) = cofactor3Bilin F H₁ - cofactor3Bilin F H₂ := by
   rw [sub_eq_add_neg, cofactor3Bilin_add_right, cofactor3Bilin_neg_right, sub_eq_add_neg]
@@ -256,6 +298,7 @@ private lemma half_sum_leviCivita3_symm (F H : Matrix (Fin 3) (Fin 3) ℝ) (k γ
       Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun β _ ↦ by
         rw [leviCivita3_cyclic k i j, leviCivita3_cyclic γ α β]
   simp_rw [mul_add, Finset.sum_add_distrib, ← mul_assoc]; rw [hswap, hcyc]; ring
+
 /-- Diagonal evaluation $\mathrm{cofBilin}(F, F) = 2\,\mathrm{cof}(F)$. -/
 theorem cofactor3Bilin_self (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3Bilin F F = (2 : ℝ) • cofactor3 F := by
@@ -263,6 +306,7 @@ theorem cofactor3Bilin_self (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3_apply_eq_leviCivita3]; simp_rw [← mul_assoc, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun β _ ↦ by ring
+
 /-- Exact quadratic expansion of `Matrix.cofactor3` under matrix addition. -/
 theorem cofactor3_add (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactor3 (F + H) = cofactor3 F + cofactor3Bilin F H + cofactor3 H := by
@@ -297,6 +341,7 @@ private lemma frobInner_cofactor3Bilin_self_left (F H : Matrix (Fin 3) (Fin 3) �
   rw [hlhs, hrhs]; simp_rw [h1]; conv_lhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; conv_lhs => rw [Finset.sum_comm]
   conv_rhs => rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm.symm
+
 /-- Exact cubic expansion of the $3 \times 3$ determinant. -/
 theorem det_add_fin_three (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     (F + H).det = F.det + frobInner (cofactor3 F) H + frobInner F (cofactor3 H) + H.det := by
@@ -307,6 +352,7 @@ theorem det_add_fin_three (F H : Matrix (Fin 3) (Fin 3) ℝ) :
   rw [cofactor3_add, frobInner_add_left, frobInner_add_left, frobInner_add_right,
     frobInner_add_right, frobInner_add_right, frobInner_cofactor3_self, frobInner_cofactor3_self,
     h1, h2, frobInner_comm (cofactor3 H) F] at h3; linarith
+
 /-- Exact cubic polynomial expansion of $\det(F + t H)$ for $3 \times 3$ real matrices. -/
 theorem det_add_smul_fin_three (F H : Matrix (Fin 3) (Fin 3) ℝ) (t : ℝ) :
     (F + t • H).det = F.det + t * frobInner (cofactor3 F) H +
@@ -329,10 +375,12 @@ theorem fderiv_det_eq_frobInner_cofactor3 (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     fderiv ℝ Matrix.det F H = frobInner (cofactor3 F) H := by
   rw [Matrix.fderiv_det_apply_adjugate, frobInner_def, cofactor3_def, ← Matrix.transpose_mul,
     Matrix.trace_transpose, Matrix.trace_mul_comm]
+
 /-- Explicit entrywise sum form of Jacobi's formula on `Matrix (Fin 3) (Fin 3) ℝ`. -/
 theorem fderiv_det_eq_sum_cofactor3 (F H : Matrix (Fin 3) (Fin 3) ℝ) :
     fderiv ℝ Matrix.det F H = ∑ i : Fin 3, ∑ α : Fin 3, cofactor3 F i α * H i α := by
   rw [fderiv_det_eq_frobInner_cofactor3, frobInner_eq_sum]
+
 /-- Exact Taylor remainder of `Matrix.det` on `Matrix (Fin 3) (Fin 3) ℝ` at `Fbar`. -/
 theorem det_sub_fderiv_fin_three (F Fbar : Matrix (Fin 3) (Fin 3) ℝ) :
     F.det - Fbar.det - fderiv ℝ Matrix.det Fbar (F - Fbar) =
@@ -363,18 +411,21 @@ private lemma hasFDerivAt_cofactor3_apply_aux (F : Matrix (Fin 3) (Fin 3) ℝ) (
 theorem differentiable_cofactor3_apply (k γ : Fin 3) :
     Differentiable ℝ (fun F : Matrix (Fin 3) (Fin 3) ℝ ↦ cofactor3 F k γ) :=
   fun F ↦ (hasFDerivAt_cofactor3_apply_aux F k γ).differentiableAt
+
 /-- Fréchet derivative of each entry of `Matrix.cofactor3`. -/
 theorem fderiv_cofactor3_apply (F H : Matrix (Fin 3) (Fin 3) ℝ) (k γ : Fin 3) :
     fderiv ℝ (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ cofactor3 M k γ) F H =
       cofactor3Bilin F H k γ := by
   rw [(hasFDerivAt_cofactor3_apply_aux F k γ).fderiv]
   simp only [sum_apply, smul_apply, smul_eq_mul, cofactor3Bilin_apply]; rfl
+
 /-- Explicit Levi-Civita sum formula for the Fréchet derivative of `Matrix.cofactor3`. -/
 theorem fderiv_cofactor3_apply_eq_sum (F H : Matrix (Fin 3) (Fin 3) ℝ) (k γ : Fin 3) :
     fderiv ℝ (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ cofactor3 M k γ) F H =
       ∑ i : Fin 3, ∑ j : Fin 3, ∑ α : Fin 3, ∑ β : Fin 3,
         leviCivita3 i j k * leviCivita3 α β γ * F j β * H i α := by
   rw [fderiv_cofactor3_apply, cofactor3Bilin_apply]
+
 /-- Exact quadratic Taylor remainder of each entry of `Matrix.cofactor3`. -/
 theorem cofactor3_apply_sub_fderiv (F Fbar : Matrix (Fin 3) (Fin 3) ℝ) (k γ : Fin 3) :
     cofactor3 F k γ - cofactor3 Fbar k γ -
@@ -389,15 +440,19 @@ def cofactorFlux3 (α k γ : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, ∑ β : Fin 3,
     leviCivita3 i j k * leviCivita3 α β γ * F j β * v i
+
 /-- Definitional sum formula for `Matrix.cofactorFlux3`. -/
 lemma cofactorFlux3_def (α k γ : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) :
     cofactorFlux3 α k γ F v = ∑ i : Fin 3, ∑ j : Fin 3, ∑ β : Fin 3,
       leviCivita3 i j k * leviCivita3 α β γ * F j β * v i := rfl
+
 @[simp, grind =] lemma cofactorFlux3_zero_left (α k γ : Fin 3) (v : EuclideanSpace ℝ (Fin 3)) :
     cofactorFlux3 α k γ 0 v = 0 := by simp [cofactorFlux3_def]
+
 @[simp, grind =] lemma cofactorFlux3_zero_right (α k γ : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ) :
     cofactorFlux3 α k γ F 0 = 0 := by simp [cofactorFlux3_def]
+
 private lemma hasFDerivAt_cofactorFlux3_aux (α k γ : Fin 3)
     (F : Matrix (Fin 3) (Fin 3) ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     HasFDerivAt (fun p : Matrix (Fin 3) (Fin 3) ℝ × EuclideanSpace ℝ (Fin 3) ↦
@@ -417,11 +472,13 @@ private lemma hasFDerivAt_cofactorFlux3_aux (α k γ : Fin 3)
       (hasFDerivAt_fst (𝕜 := ℝ) (p := (F, v)))).mul
       ((coordCLM i).hasFDerivAt.comp (F, v)
         (hasFDerivAt_snd (𝕜 := ℝ) (p := (F, v))))).const_mul _
+
 /-- `Matrix.cofactorFlux3` is everywhere jointly Fréchet differentiable in `(F, v)`. -/
 theorem differentiable_cofactorFlux3 (α k γ : Fin 3) :
     Differentiable ℝ (fun p : Matrix (Fin 3) (Fin 3) ℝ × EuclideanSpace ℝ (Fin 3) ↦
       cofactorFlux3 α k γ p.1 p.2) :=
   fun p ↦ (hasFDerivAt_cofactorFlux3_aux α k γ p.1 p.2).differentiableAt
+
 /-- Fréchet derivative of the bilinear cofactor flux `Matrix.cofactorFlux3`. -/
 theorem fderiv_cofactorFlux3 (α k γ : Fin 3) (F H : Matrix (Fin 3) (Fin 3) ℝ)
     (v w : EuclideanSpace ℝ (Fin 3)) :
@@ -434,6 +491,7 @@ theorem fderiv_cofactorFlux3 (α k γ : Fin 3) (F H : Matrix (Fin 3) (Fin 3) ℝ
   simp_rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     Finset.sum_congr rfl fun β _ ↦ by change _ * (F j β * w i + v i * H j β) = _; ring
+
 /-- Exact relative-flux Taylor remainder of `Matrix.cofactorFlux3`. -/
 theorem cofactorFlux3_rel (α k γ : Fin 3) (F Fbar : Matrix (Fin 3) (Fin 3) ℝ)
     (v vbar : EuclideanSpace ℝ (Fin 3)) :
@@ -449,13 +507,17 @@ theorem cofactorFlux3_rel (α k γ : Fin 3) (F Fbar : Matrix (Fin 3) (Fin 3) ℝ
 /-- Cubic null-Lagrangian determinant flux $\Phi_\alpha(F, v)$. -/
 def detFlux3 (α : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∑ i : Fin 3, cofactor3 F i α * v i
+
 /-- Definitional sum formula for `Matrix.detFlux3`. -/
 lemma detFlux3_def (α : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     detFlux3 α F v = ∑ i : Fin 3, cofactor3 F i α * v i := rfl
+
 @[simp, grind =] lemma detFlux3_zero_left (α : Fin 3) (v : EuclideanSpace ℝ (Fin 3)) :
     detFlux3 α 0 v = 0 := by simp [detFlux3_def]
+
 @[simp, grind =] lemma detFlux3_zero_right (α : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ) :
     detFlux3 α F 0 = 0 := by simp [detFlux3_def]
+
 private lemma hasFDerivAt_detFlux3_aux (α : Fin 3) (F : Matrix (Fin 3) (Fin 3) ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) :
     HasFDerivAt
@@ -472,11 +534,13 @@ private lemma hasFDerivAt_detFlux3_aux (α : Fin 3) (F : Matrix (Fin 3) (Fin 3) 
     ((differentiable_cofactor3_apply i α F).hasFDerivAt.comp (F, v)
       (hasFDerivAt_fst (𝕜 := ℝ) (p := (F, v)))).mul
       ((coordCLM i).hasFDerivAt.comp (F, v) (hasFDerivAt_snd (𝕜 := ℝ) (p := (F, v))))
+
 /-- `Matrix.detFlux3` is everywhere jointly Fréchet differentiable in `(F, v)`. -/
 theorem differentiable_detFlux3 (α : Fin 3) :
     Differentiable ℝ (fun p : Matrix (Fin 3) (Fin 3) ℝ × EuclideanSpace ℝ (Fin 3) ↦
       detFlux3 α p.1 p.2) :=
   fun p ↦ (hasFDerivAt_detFlux3_aux α p.1 p.2).differentiableAt
+
 /-- Fréchet derivative of the cubic determinant flux `Matrix.detFlux3`. -/
 theorem fderiv_detFlux3 (α : Fin 3) (F H : Matrix (Fin 3) (Fin 3) ℝ)
     (v w : EuclideanSpace ℝ (Fin 3)) :
@@ -489,6 +553,7 @@ theorem fderiv_detFlux3 (α : Fin 3) (F H : Matrix (Fin 3) (Fin 3) ℝ)
     smul_eq_mul, fderiv_cofactor3_apply, detFlux3_def]
   rw [Finset.sum_add_distrib, add_comm]
   congr 1; exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+
 /-- Exact relative-flux Taylor remainder of `Matrix.detFlux3`. -/
 theorem detFlux3_rel (α : Fin 3) (F Fbar : Matrix (Fin 3) (Fin 3) ℝ)
     (v vbar : EuclideanSpace ℝ (Fin 3)) :
@@ -506,6 +571,7 @@ theorem detFlux3_rel (α : Fin 3) (F Fbar : Matrix (Fin 3) (Fin 3) ℝ)
   simp only [detFlux3_def, PiLp.sub_apply]
   simp_rw [hcof, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 /-- Exact Levi-Civita expansion of the relative-flux Taylor remainder of `Matrix.detFlux3`. -/
 theorem detFlux3_rel_eq_leviCivita3 (α : Fin 3) (F Fbar : Matrix (Fin 3) (Fin 3) ℝ)
     (v vbar : EuclideanSpace ℝ (Fin 3)) :
@@ -552,15 +618,18 @@ noncomputable def deformationGrad3
     (y : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i α ↦ fderiv ℝ (fun z ↦ y z i) x (EuclideanSpace.single α 1)
+
 /-- Definitional matrix formula for `Matrix.deformationGrad3`. -/
 lemma deformationGrad3_def (y : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) :
     deformationGrad3 y x =
       Matrix.of fun i α ↦ fderiv ℝ (fun z ↦ y z i) x (EuclideanSpace.single α 1) := rfl
+
 @[simp, grind =] lemma deformationGrad3_apply
     (y : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) (i α : Fin 3) :
     deformationGrad3 y x i α = fderiv ℝ (fun z ↦ y z i) x (EuclideanSpace.single α 1) := rfl
+
 /-- **3D Piola identity for $C^2$ deformations**. -/
 theorem sum_fderiv_cofactor3_deformationGrad3_eq_zero
     {y : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
@@ -600,6 +669,7 @@ private lemma deriv_cofactor3_comp_real (M : ℝ → Matrix (Fin 3) (Fin 3) ℝ)
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun β _ ↦ by
       simp only [Matrix.of_apply]; ring
+
 private lemma deriv_det_comp_real (M : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (t : ℝ)
     (hM : ∀ i α, DifferentiableAt ℝ (fun s ↦ M s i α) t) :
     deriv (fun s ↦ (M s).det) t =
@@ -706,10 +776,12 @@ noncomputable def deformationVel3
     (y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   deriv (fun s ↦ y (s, x)) t
+
 /-- Definitional formula for `Matrix.deformationVel3`. -/
 lemma deformationVel3_def (y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     deformationVel3 y t x = deriv (fun s ↦ y (s, x)) t := rfl
+
 /-- Component evaluation of `Matrix.deformationVel3` at a point of temporal differentiability. -/
 lemma deformationVel3_apply_of_differentiableAt
     {y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
@@ -717,6 +789,7 @@ lemma deformationVel3_apply_of_differentiableAt
     (hy : DifferentiableAt ℝ (fun s ↦ y (s, x)) t) (i : Fin 3) :
     deformationVel3 y t x i = deriv (fun s ↦ y (s, x) i) t :=
   (((coordCLM i).hasFDerivAt.comp_hasDerivAt t hy.hasDerivAt).deriv).symm
+
 private lemma contDiffAt_spacetime_aux
     {y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hy : ContDiffAt ℝ 2 y (t, x)) :
@@ -788,6 +861,7 @@ private lemma contDiffAt_spacetime_aux
       change deriv ((fun p ↦ D i p (0, e α)) ∘ fun s ↦ (s, x)) t = _
       rw [hct.deriv, TauCeti.fderiv_clm_apply_const_apply ((hDi i).differentiableAt one_ne_zero)]
       exact (hyi i).isSymmSndFDerivAt (by norm_num) _ _⟩
+
 /-- **Qin's determinant evolution identity for $C^2$ spacetime deformations**. -/
 theorem deriv_det_deformationGrad3_eq_sum_fderiv_detFlux3
     {y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
@@ -799,6 +873,7 @@ theorem deriv_det_deformationGrad3_eq_sum_fderiv_detFlux3
   exact deriv_det_eq_sum_fderiv_detFlux3_of_comm
     (fun p ↦ deformationGrad3 (fun z ↦ y (p.1, z)) p.2) (fun p ↦ deformationVel3 y p.1 p.2)
     (fun α ↦ EuclideanSpace.single α 1) t x hFt hFx hvx hcurl hcompat
+
 /-- **Qin's cofactor evolution identity for $C^2$ spacetime deformations**. -/
 theorem deriv_cofactor3_deformationGrad3_eq_sum_fderiv_cofactorFlux3
     {y : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
@@ -827,6 +902,7 @@ theorem exists_nondiag_cofactor3_witness :
   have h00 (A : Matrix (Fin 3) (Fin 3) ℝ) (h : cofactor3 M = A) : A 0 0 = 15 := h ▸ hc00
   exact ⟨M, hdet, fun h ↦ by have := h00 _ h; norm_num [M] at this,
     fun h ↦ by have := h00 _ h; norm_num at this, by rw [mul_cofactor3_transpose, hdet]⟩
+
 /-- Sharpness witness: a non-curl-free smooth field with cofactor row divergence $1 \neq 0$. -/
 theorem exists_noncurlfree_cofactor3_div_ne_zero :
     ∃ F : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℝ,
@@ -851,6 +927,7 @@ theorem exists_noncurlfree_cofactor3_div_ne_zero :
     have hd0 := (hasFDerivAt_const (1 : ℝ) (0 : EuclideanSpace ℝ (Fin 3))).fun_add
       (coordCLM 0).hasFDerivAt
     rw [zero_add] at hd0; rw [hd0.fderiv]; simp [coordCLM]
+
 /-- Sharpness witness for the bilinear cross-term in `Matrix.detFlux3_rel`. -/
 theorem exists_detFlux3_rel_cross_term_ne_zero :
     ∃ (F Fbar : Matrix (Fin 3) (Fin 3) ℝ) (v vbar : EuclideanSpace ℝ (Fin 3)),

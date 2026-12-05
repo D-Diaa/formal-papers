@@ -140,21 +140,28 @@ variable {L : Type*}
 def equiv : OfInf L ≃ L := ⟨OfInf.of, OfInf.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] lemma equiv_apply (x : OfInf L) : equiv x = x.of := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (x : L) : equiv.symm x = ⟨x⟩ := rfl
 
 /-- `OfInf L` inherits nontriviality from `L`. -/
 instance instNontrivial [Nontrivial L] : Nontrivial (OfInf L) := equiv.nontrivial
+
 /-- `OfInf L` inherits finiteness from `L`. -/
 instance instFinite [Finite L] : Finite (OfInf L) := Finite.of_equiv L equiv.symm
+
 /-- Complete lattice structure on `OfInf L` transported from `L`. -/
 instance instCompleteLattice [CompleteLattice L] : CompleteLattice (OfInf L) :=
   equiv.completeLattice
 
 @[simp, grind =] lemma of_le_of [CompleteLattice L] {x y : OfInf L} : x.of ≤ y.of ↔ x ≤ y := Iff.rfl
+
 @[simp, grind =] lemma of_bot [CompleteLattice L] : (⊥ : OfInf L).of = ⊥ := rfl
+
 @[simp, grind =] lemma of_top [CompleteLattice L] : (⊤ : OfInf L).of = ⊤ := rfl
+
 @[simp, grind =]
 lemma of_sup [CompleteLattice L] (x y : OfInf L) : (x ⊔ y).of = x.of ⊔ y.of := rfl
+
 @[simp, grind =]
 lemma of_inf [CompleteLattice L] (x y : OfInf L) : (x ⊓ y).of = x.of ⊓ y.of := rfl
 
@@ -162,6 +169,7 @@ lemma of_inf [CompleteLattice L] (x y : OfInf L) : (x ⊓ y).of = x.of ⊓ y.of 
 def orderIso [CompleteLattice L] : OfInf L ≃o L := ⟨equiv, Iff.rfl⟩
 
 @[simp, grind =] lemma orderIso_apply [CompleteLattice L] (x : OfInf L) : orderIso x = x.of := rfl
+
 @[simp, grind =] lemma orderIso_symm_apply [CompleteLattice L] (x : L) :
     orderIso.symm x = ⟨x⟩ := rfl
 
@@ -171,11 +179,14 @@ instance instCommMonoid [CompleteLattice L] : CommMonoid (OfInf L) where
   mul_assoc := inf_assoc; one_mul := top_inf_eq; mul_one := inf_top_eq; mul_comm := inf_comm
 
 @[simp, grind =] lemma mul_eq_inf [CompleteLattice L] (x y : OfInf L) : x * y = x ⊓ y := rfl
+
 @[simp, grind =] lemma of_mul [CompleteLattice L] (x y : OfInf L) : (x * y).of = x.of ⊓ y.of := rfl
+
 @[simp, grind =] lemma one_eq_top_ofInf [CompleteLattice L] : (1 : OfInf L) = ⊤ := rfl
 
 /-- `OfInf L` is integral (`1 = ⊤`). -/
 instance instIsIntegral [CompleteLattice L] : IsIntegral (OfInf L) := ⟨rfl⟩
+
 /-- Every complete lattice `L` becomes a `V`-lattice as `OfInf L` under binary meet `⊓`. -/
 instance instIsVLattice [CompleteLattice L] : IsVLattice (OfInf L) :=
   (isVLattice_iff (OfInf L)).mpr ⟨rfl, fun _ _ c hab ↦ inf_le_inf_right c hab⟩
@@ -207,6 +218,7 @@ instance instBot : Bot Diamond := ⟨bot⟩
 instance instTop : Top Diamond := ⟨top⟩
 
 @[simp] lemma bot_eq : (⊥ : Diamond) = bot := rfl
+
 @[simp] lemma top_eq : (⊤ : Diamond) = top := rfl
 
 /-- Partial order on `MultiplicativeLattice.Diamond`: `x ≤ y ↔ x = bot ∨ y = top ∨ x = y`. -/
@@ -323,6 +335,7 @@ def equivIci (a : L) : Quotient a ≃ Set.Ici a :=
 
 @[simp, grind =] lemma equivIci_apply (a : L) (x : Quotient a) :
     equivIci a x = ⟨x.val, x.le_val⟩ := rfl
+
 @[simp, grind =] lemma equivIci_symm_apply (a : L) (x : Set.Ici a) :
     (equivIci a).symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -333,7 +346,9 @@ instance instPartialOrder {a : L} : PartialOrder (Quotient a) where
   le_antisymm _ _ h₁ h₂ := Quotient.ext (le_antisymm h₁ h₂)
 
 @[simp, grind =] lemma val_le_val {a : L} {x y : Quotient a} : x.val ≤ y.val ↔ x ≤ y := Iff.rfl
+
 @[simp, grind =] lemma val_lt_val {a : L} {x y : Quotient a} : x.val < y.val ↔ x < y := Iff.rfl
+
 @[simp, grind =] lemma mk_le_mk {a x y : L} (hx : a ≤ x) (hy : a ≤ y) :
     (⟨x, hx⟩ : Quotient a) ≤ ⟨y, hy⟩ ↔ x ≤ y := Iff.rfl
 
@@ -342,6 +357,7 @@ def orderIsoIci (a : L) : Quotient a ≃o Set.Ici a := ⟨equivIci a, Iff.rfl⟩
 
 @[simp, grind =] lemma orderIsoIci_apply (a : L) (x : Quotient a) :
     orderIsoIci a x = ⟨x.val, x.le_val⟩ := rfl
+
 @[simp, grind =] lemma orderIsoIci_symm_apply (a : L) (x : Set.Ici a) :
     (orderIsoIci a).symm x = ⟨x.1, x.2⟩ := rfl
 
@@ -368,13 +384,19 @@ instance instCompleteLattice {a : L} : CompleteLattice (Quotient a) where
     fun _ hz ↦ le_sInf fun _ ⟨_, hx, hval⟩ ↦ hval ▸ hz hx⟩
 
 @[simp, grind =] lemma val_bot {a : L} : (⊥ : Quotient a).val = a := rfl
+
 @[simp, grind =] lemma val_top {a : L} : (⊤ : Quotient a).val = ⊤ := rfl
+
 @[simp, grind =] lemma val_sup {a : L} (x y : Quotient a) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+
 @[simp, grind =] lemma val_inf {a : L} (x y : Quotient a) : (x ⊓ y).val = x.val ⊓ y.val := rfl
+
 @[simp, grind =] lemma val_sSup {a : L} (S : Set (Quotient a)) :
     (sSup S).val = sSup (Quotient.val '' S) ⊔ a := rfl
+
 @[simp, grind =] lemma val_sInf {a : L} (S : Set (Quotient a)) :
     (sInf S).val = sInf (Quotient.val '' S) := rfl
+
 @[simp, grind =] lemma lt_top_iff {a : L} {x : Quotient a} : x < ⊤ ↔ x.val < ⊤ := Iff.rfl
 
 private lemma isCompactElement_of_val {a : L} {x : Quotient a} (hx : IsCompactElement x.val) :
@@ -462,6 +484,7 @@ instance instCommMonoid {a : L} : CommMonoid (Quotient a) where
       Quantale.mul_sup_distrib, ← mul_assoc, sup_assoc, sup_eq_right.mpr (mul_le_right x.val a)])
 
 @[simp, grind =] lemma val_mul {a : L} (x y : Quotient a) : (x * y).val = x.val * y.val ⊔ a := rfl
+
 @[simp, grind =] lemma val_one {a : L} : (1 : Quotient a).val = ⊤ := rfl
 
 /-- `Quotient a` is an integral multiplicative lattice (`1 = ⊤`). -/

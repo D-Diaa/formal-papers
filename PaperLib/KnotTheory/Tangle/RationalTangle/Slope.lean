@@ -77,38 +77,54 @@ section HomogeneousSlopes
 
 /-- Canonical homogeneous numerator $N(\alpha) \in \mathbb{Z}$ on $\mathbb{Q} \cup \{\infty\}$. -/
 @[expose] def slopeNum : WithTop ℚ → ℤ | ⊤ => 1 | (q : ℚ) => q.num
+
 lemma slopeNum_def (α : WithTop ℚ) : slopeNum α = match α with | ⊤ => 1 | (q : ℚ) => q.num := rfl
+
 @[simp, grind =] lemma slopeNum_top : slopeNum ⊤ = 1 := rfl
+
 @[simp, grind =] lemma slopeNum_coe (q : ℚ) : slopeNum (q : WithTop ℚ) = q.num := rfl
+
 @[simp, grind =] lemma slopeNum_zero : slopeNum 0 = 0 := rfl
 
 /-- Canonical homogeneous denominator $D(\alpha) \in \mathbb{N}$ on $\mathbb{Q} \cup \{\infty\}$. -/
 @[expose] def slopeDen : WithTop ℚ → ℕ | ⊤ => 0 | (q : ℚ) => q.den
+
 lemma slopeDen_def (α : WithTop ℚ) : slopeDen α = match α with | ⊤ => 0 | (q : ℚ) => q.den := rfl
+
 @[simp, grind =] lemma slopeDen_top : slopeDen ⊤ = 0 := rfl
+
 @[simp, grind =] lemma slopeDen_coe (q : ℚ) : slopeDen (q : WithTop ℚ) = q.den := rfl
+
 @[simp, grind =] lemma slopeDen_zero : slopeDen 0 = 1 := rfl
 
 /-- Homogeneous slope $\mathfrak{h}(p, q) \in \mathbb{Q} \cup \{\infty\}$. -/
 @[expose] def homogeneousSlope (p q : ℤ) : WithTop ℚ :=
   if q = 0 then ⊤ else (((p : ℚ) / (q : ℚ) : ℚ) : WithTop ℚ)
+
 lemma homogeneousSlope_def (p q : ℤ) :
     homogeneousSlope p q = if q = 0 then ⊤ else (((p : ℚ) / (q : ℚ) : ℚ) : WithTop ℚ) := rfl
+
 @[simp, grind =] lemma homogeneousSlope_zero_right (p : ℤ) : homogeneousSlope p 0 = ⊤ := rfl
+
 lemma homogeneousSlope_of_ne_zero {q : ℤ} (hq : q ≠ 0) (p : ℤ) :
     homogeneousSlope p q = (((p : ℚ) / (q : ℚ) : ℚ) : WithTop ℚ) := by simp [homogeneousSlope, hq]
+
 @[simp, grind =] lemma homogeneousSlope_one_right (p : ℤ) :
     homogeneousSlope p 1 = ((p : ℚ) : WithTop ℚ) := by simp [homogeneousSlope]
+
 @[simp, grind =] lemma homogeneousSlope_neg_neg (p q : ℤ) :
     homogeneousSlope (-p) (-q) = homogeneousSlope p q := by
   by_cases hq : q = 0 <;> simp [homogeneousSlope, hq, neg_div_neg_eq]
 
 /-- A projective slope $\alpha$ is integral if $D(\alpha) = 1$. -/
 def IsIntegralSlope (α : WithTop ℚ) : Prop := slopeDen α = 1
+
 lemma isIntegralSlope_def (α : WithTop ℚ) : IsIntegralSlope α = (slopeDen α = 1) := by
   rw [IsIntegralSlope]
+
 @[simp, grind =] lemma isIntegralSlope_iff (α : WithTop ℚ) :
     IsIntegralSlope α ↔ slopeDen α = 1 := Iff.rfl
+
 /-- A projective slope is integral if and only if it is the cast of an integer. -/
 theorem isIntegralSlope_iff_exists_int (α : WithTop ℚ) :
     IsIntegralSlope α ↔ ∃ n : ℤ, α = ((n : ℚ) : WithTop ℚ) := by
@@ -116,36 +132,47 @@ theorem isIntegralSlope_iff_exists_int (α : WithTop ℚ) :
   | top => simp
   | coe q => exact ⟨fun h ↦ ⟨q.num, congrArg WithTop.some ((Rat.den_eq_one_iff q).mp h).symm⟩,
       fun ⟨n, hn⟩ ↦ by simp [hn]⟩
+
 /-- Concrete positive witness: every integer defines an integral projective slope. -/
 theorem isIntegralSlope_intCast (n : ℤ) : IsIntegralSlope ((n : ℚ) : WithTop ℚ) := by simp
+
 /-- Concrete negative witness: $\infty$ is not an integral slope. -/
 theorem not_isIntegralSlope_top : ¬ IsIntegralSlope ⊤ := by simp
 
 /-- A projective slope $\alpha$ is half-integral if $D(\alpha) = 2$. -/
 def IsHalfIntegralSlope (α : WithTop ℚ) : Prop := slopeDen α = 2
+
 lemma isHalfIntegralSlope_def (α : WithTop ℚ) : IsHalfIntegralSlope α = (slopeDen α = 2) := by
   rw [IsHalfIntegralSlope]
+
 @[simp, grind =] lemma isHalfIntegralSlope_iff (α : WithTop ℚ) :
     IsHalfIntegralSlope α ↔ slopeDen α = 2 := Iff.rfl
+
 /-- Concrete positive witness: $1/2$ is a half-integral slope. -/
 theorem isHalfIntegralSlope_one_half : IsHalfIntegralSlope ((1 / 2 : ℚ) : WithTop ℚ) := by
   rw [isHalfIntegralSlope_iff, slopeDen_coe]; norm_num
+
 /-- Concrete negative witness: $0$ is not a half-integral slope. -/
 theorem not_isHalfIntegralSlope_zero : ¬ IsHalfIntegralSlope 0 := by simp
 
 /-- A projective slope $\alpha$ is proper rational if $D(\alpha) > 1$. -/
 def IsProperRationalSlope (α : WithTop ℚ) : Prop := 1 < slopeDen α
+
 lemma isProperRationalSlope_def (α : WithTop ℚ) :
     IsProperRationalSlope α = (1 < slopeDen α) := by
   rw [IsProperRationalSlope]
+
 @[simp, grind =] lemma isProperRationalSlope_iff (α : WithTop ℚ) :
     IsProperRationalSlope α ↔ 1 < slopeDen α := Iff.rfl
+
 /-- Every half-integral slope is proper rational. -/
 theorem IsHalfIntegralSlope.isProperRationalSlope {α : WithTop ℚ} (h : IsHalfIntegralSlope α) :
     IsProperRationalSlope α := by rw [isProperRationalSlope_iff]; have : slopeDen α = 2 := h; omega
+
 /-- Concrete positive witness: $1/2$ is a proper rational slope. -/
 theorem isProperRationalSlope_one_half : IsProperRationalSlope ((1 / 2 : ℚ) : WithTop ℚ) :=
   isHalfIntegralSlope_one_half.isProperRationalSlope
+
 /-- Concrete negative witness: $\infty$ is not a proper rational slope. -/
 theorem not_isProperRationalSlope_top : ¬ IsProperRationalSlope ⊤ := by simp
 
@@ -154,6 +181,7 @@ private lemma gcd_eq_one_of_bezout {p q u v : ℤ} (h : u * p + v * q = 1) : Int
     simpa [h] using Int.natAbs_dvd_natAbs.mpr (dvd_add
       (dvd_mul_of_dvd_right (Int.gcd_dvd_left p q) u)
       (dvd_mul_of_dvd_right (Int.gcd_dvd_right p q) v))
+
 private lemma bezout_swap {p q : ℤ} (h : Int.gcd p q = 1) : p.gcdA q * p + p.gcdB q * q = 1 := by
   have hab : p * p.gcdA q + q * p.gcdB q = 1 := by simpa [h] using (Int.gcd_eq_gcd_ab p q).symm
   linear_combination hab
@@ -162,6 +190,7 @@ private lemma bezout_swap {p q : ℤ} (h : Int.gcd p q = 1) : p.gcdA q * p + p.g
 @[simp, grind =] theorem gcd_slopeNum_slopeDen (α : WithTop ℚ) :
     Int.gcd (slopeNum α) (slopeDen α) = 1 := by
   induction α using WithTop.recTopCoe with | top => rfl | coe q => exact q.reduced
+
 /-- Homogeneous reconstruction $\mathfrak{h}(N(\alpha), D(\alpha)) = \alpha$. -/
 @[simp, grind =] theorem homogeneousSlope_slopeNum_slopeDen (α : WithTop ℚ) :
     homogeneousSlope (slopeNum α) (slopeDen α) = α := by
@@ -216,13 +245,18 @@ private lemma slopeNum_slopeDen_of_coprime {p q : ℤ} (h : Int.gcd p q = 1) :
 
 /-- Projective slope negation fixing $\infty$ and negating finite rationals. -/
 @[expose] def slopeNeg : WithTop ℚ → WithTop ℚ | ⊤ => ⊤ | (q : ℚ) => ((-q : ℚ) : WithTop ℚ)
+
 lemma slopeNeg_def (α : WithTop ℚ) :
     slopeNeg α = match α with | ⊤ => ⊤ | (q : ℚ) => ((-q : ℚ) : WithTop ℚ) := rfl
+
 @[simp, grind =] lemma slopeNeg_top : slopeNeg ⊤ = ⊤ := rfl
+
 @[simp, grind =] lemma slopeNeg_coe (q : ℚ) :
     slopeNeg (q : WithTop ℚ) = ((-q : ℚ) : WithTop ℚ) := rfl
+
 @[simp, grind =] lemma slopeNeg_zero : slopeNeg 0 = 0 := by
   change slopeNeg ((0 : ℚ) : WithTop ℚ) = ((0 : ℚ) : WithTop ℚ); rw [slopeNeg_coe, neg_zero]
+
 @[simp, grind =] lemma slopeNeg_slopeNeg (α : WithTop ℚ) : slopeNeg (slopeNeg α) = α := by
   induction α using WithTop.recTopCoe with
   | top => rfl | coe q => rw [slopeNeg_coe, slopeNeg_coe, neg_neg]
@@ -231,12 +265,17 @@ lemma slopeNeg_def (α : WithTop ℚ) :
 $\mathbb{Q}^\times$. -/
 @[expose] def slopeInv : WithTop ℚ → WithTop ℚ
   | ⊤ => 0 | (q : ℚ) => if q = 0 then ⊤ else ((q⁻¹ : ℚ) : WithTop ℚ)
+
 lemma slopeInv_def (α : WithTop ℚ) : slopeInv α =
     match α with | ⊤ => 0 | (q : ℚ) => if q = 0 then ⊤ else ((q⁻¹ : ℚ) : WithTop ℚ) := rfl
+
 @[simp, grind =] lemma slopeInv_top : slopeInv ⊤ = 0 := rfl
+
 @[simp, grind =] lemma slopeInv_zero : slopeInv 0 = ⊤ := rfl
+
 @[simp, grind =] lemma slopeInv_coe_of_ne_zero {q : ℚ} (hq : q ≠ 0) :
     slopeInv (q : WithTop ℚ) = ((q⁻¹ : ℚ) : WithTop ℚ) := by simp [slopeInv, hq]
+
 @[simp, grind =] lemma slopeInv_slopeInv (α : WithTop ℚ) : slopeInv (slopeInv α) = α := by
   induction α using WithTop.recTopCoe with
   | top => rfl
@@ -244,8 +283,10 @@ lemma slopeInv_def (α : WithTop ℚ) : slopeInv α =
     by_cases hq : q = 0
     · subst hq; rfl
     · simp [hq, inv_ne_zero hq]
+
 @[simp, grind =] lemma slopeInv_eq_top_iff {α : WithTop ℚ} : slopeInv α = ⊤ ↔ α = 0 :=
   ⟨fun h ↦ by simpa [h] using (slopeInv_slopeInv α).symm, fun h ↦ h ▸ rfl⟩
+
 /-- Projective slope inversion commutes with projective slope negation. -/
 lemma slopeInv_slopeNeg (α : WithTop ℚ) :
     slopeInv (slopeNeg α) = slopeNeg (slopeInv α) := by
@@ -260,13 +301,18 @@ lemma slopeInv_slopeNeg (α : WithTop ℚ) :
 /-- Projective slope distance $\Delta(\alpha, \beta)$. -/
 @[expose] def slopeDist (α β : WithTop ℚ) : ℕ :=
   (slopeNum α * slopeDen β - slopeNum β * slopeDen α).natAbs
+
 lemma slopeDist_def (α β : WithTop ℚ) :
     slopeDist α β = (slopeNum α * slopeDen β - slopeNum β * slopeDen α).natAbs := rfl
+
 lemma slopeDist_comm (α β : WithTop ℚ) : slopeDist α β = slopeDist β α := by
   rw [slopeDist_def, slopeDist_def, ← Int.natAbs_neg]; congr 1; ring
+
 @[simp, grind =] lemma slopeDist_self (α : WithTop ℚ) : slopeDist α α = 0 := by simp [slopeDist]
+
 @[simp, grind =] lemma slopeDist_top_right (α : WithTop ℚ) : slopeDist α ⊤ = slopeDen α := by
   simp [slopeDist]
+
 @[simp, grind =] lemma slopeDist_top_left (α : WithTop ℚ) : slopeDist ⊤ α = slopeDen α := by
   simp [slopeDist]
 
@@ -306,6 +352,7 @@ private lemma gl2_det_cases (g : GL (Fin 2) ℤ) : g.val.det = 1 ∨ g.val.det =
   have : (g.val.det).natAbs = 1 :=
     Int.natAbs_of_isUnit ((Matrix.isUnit_iff_isUnit_det g.val).mp g.isUnit)
   omega
+
 private lemma gl2_det_sq (g : GL (Fin 2) ℤ) : g.val.det * g.val.det = 1 := by
   rcases gl2_det_cases g with h | h <;> simp [h]
 
@@ -334,6 +381,7 @@ private lemma gl2Act_coprime (g : GL (Fin 2) ℤ) {p q : ℤ} (hpq : Int.gcd p q
 scoped instance instSMulGL2WithTopRat : SMul (GL (Fin 2) ℤ) (WithTop ℚ) where
   smul g α := homogeneousSlope (g.val 0 0 * slopeNum α + g.val 0 1 * slopeDen α)
     (g.val 1 0 * slopeNum α + g.val 1 1 * slopeDen α)
+
 lemma gl2_smul_def (g : GL (Fin 2) ℤ) (α : WithTop ℚ) :
     g • α = homogeneousSlope (g.val 0 0 * slopeNum α + g.val 0 1 * slopeDen α)
       (g.val 1 0 * slopeNum α + g.val 1 1 * slopeDen α) := rfl
@@ -360,11 +408,14 @@ scoped instance instMulActionGL2WithTopRat : MulAction (GL (Fin 2) ℤ) (WithTop
 induced by the Möbius action. -/
 @[expose] def gl2SlopeAction : GL (Fin 2) ℤ →* Equiv.Perm (WithTop ℚ) :=
   MulAction.toPermHom (GL (Fin 2) ℤ) (WithTop ℚ)
+
 @[simp, grind =] lemma gl2SlopeAction_apply (g : GL (Fin 2) ℤ) (α : WithTop ℚ) :
     gl2SlopeAction g α = g • α := rfl
+
 lemma gl2SlopeAction_def (g : GL (Fin 2) ℤ) (α : WithTop ℚ) :
     gl2SlopeAction g α = homogeneousSlope (g.val 0 0 * slopeNum α + g.val 0 1 * slopeDen α)
       (g.val 1 0 * slopeNum α + g.val 1 1 * slopeDen α) := rfl
+
 @[simp, grind =] lemma gl2_smul_top (g : GL (Fin 2) ℤ) :
     g • (⊤ : WithTop ℚ) = homogeneousSlope (g.val 0 0) (g.val 1 0) := by simp [gl2_smul_def]
 
@@ -387,6 +438,7 @@ private def bezoutGL2 (u v p q : ℤ) (h : u * p + v * q = 1) : GL (Fin 2) ℤ :
   mkGL2 u v (-q) p (by
     have hd : u * p - v * (-q) = 1 := by linear_combination h
     rw [hd]; rfl)
+
 private lemma bezoutGL2_smul_eq_top {u v p q : ℤ} (h : u * p + v * q = 1) :
     bezoutGL2 u v p q h • homogeneousSlope p q = ⊤ := by
   rw [gl2_smul_homogeneousSlope _ (gcd_eq_one_of_bezout h)]

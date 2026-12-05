@@ -117,31 +117,41 @@ variable {a b : ℝ}
 
 /-- Left endpoint `tₖ` of the `k`-th cell of `P`. -/
 def left (P : TaggedPartition a b) (k : Fin P.n) : ℝ := P.pts k.castSucc
+
 /-- Right endpoint `tₖ₊₁` of the `k`-th cell of `P`. -/
 def right (P : TaggedPartition a b) (k : Fin P.n) : ℝ := P.pts k.succ
+
 /-- Forgetful projection from `TaggedPartition a b` to `Partition a b`. -/
 def toPartition (P : TaggedPartition a b) : Partition a b :=
   ⟨P.n, P.hn, P.pts, P.strictMono, P.left_eq, P.right_eq⟩
 
 @[simp, grind =] theorem toPartition_n (P : TaggedPartition a b) : P.toPartition.n = P.n := rfl
+
 @[simp, grind =] theorem toPartition_left (P : TaggedPartition a b) (k : Fin P.n) :
     P.toPartition.left k = P.left k := rfl
+
 @[simp, grind =] theorem toPartition_right (P : TaggedPartition a b) (k : Fin P.n) :
     P.toPartition.right k = P.right k := rfl
+
 /-- Strict order `P.left k < P.right k` on each cell of `P`. -/
 theorem left_lt_right (P : TaggedPartition a b) (k : Fin P.n) : P.left k < P.right k :=
   P.strictMono k.castSucc_lt_succ
+
 /-- Existence of a tagged partition of `[a, b]` implies `a < b`. -/
 theorem hab (P : TaggedPartition a b) : a < b := P.toPartition.lt_of_partition
+
 /-- Every node `P.pts i` belongs to `Set.Icc a b`. -/
 theorem pts_mem_Icc (P : TaggedPartition a b) (i : Fin (P.n + 1)) : P.pts i ∈ Set.Icc a b :=
   P.toPartition.mem_Icc_pts i
+
 /-- Left cell endpoints `P.left k` belong to `Set.Icc a b`. -/
 theorem left_mem_Icc (P : TaggedPartition a b) (k : Fin P.n) : P.left k ∈ Set.Icc a b :=
   P.pts_mem_Icc k.castSucc
+
 /-- Right cell endpoints `P.right k` belong to `Set.Icc a b`. -/
 theorem right_mem_Icc (P : TaggedPartition a b) (k : Fin P.n) : P.right k ∈ Set.Icc a b :=
   P.pts_mem_Icc k.succ
+
 /-- Every tag `P.tag k` belongs to `Set.Icc a b`. -/
 theorem tag_mem_Icc (P : TaggedPartition a b) (k : Fin P.n) : P.tag k ∈ Set.Icc a b :=
   ⟨(P.left_mem_Icc k).1.trans (P.tag_mem k).1, (P.tag_mem k).2.trans (P.right_mem_Icc k).2⟩
@@ -168,10 +178,13 @@ def single {a b : ℝ} (hab : a < b) (x : ℝ) (hx : x ∈ Set.Icc a b) : Tagged
 
 @[simp, grind =] theorem single_n {a b : ℝ} (hab : a < b) (x : ℝ) (hx : x ∈ Set.Icc a b) :
     (single hab x hx).n = 1 := rfl
+
 @[simp, grind =] theorem single_left {a b : ℝ} (hab : a < b) (x : ℝ) (hx : x ∈ Set.Icc a b)
     (k : Fin (single hab x hx).n) : (single hab x hx).left k = a := by fin_cases k; rfl
+
 @[simp, grind =] theorem single_right {a b : ℝ} (hab : a < b) (x : ℝ) (hx : x ∈ Set.Icc a b)
     (k : Fin (single hab x hx).n) : (single hab x hx).right k = b := by fin_cases k; rfl
+
 @[simp, grind =] theorem single_tag {a b : ℝ} (hab : a < b) (x : ℝ) (hx : x ∈ Set.Icc a b)
     (k : Fin (single hab x hx).n) : (single hab x hx).tag k = x := by fin_cases k; rfl
 
@@ -573,14 +586,19 @@ noncomputable def extendZero (a b : ℝ) (g : Set.Icc a b → ℝ) (x : ℝ) : �
 
 @[simp, grind =] theorem extendZero_of_mem {a b : ℝ} (g : Set.Icc a b → ℝ) {x : ℝ}
     (hx : x ∈ Set.Icc a b) : extendZero a b g x = g ⟨x, hx⟩ := by simp [extendZero, hx]
+
 @[simp, grind =] theorem extendZero_of_notMem {a b : ℝ} (g : Set.Icc a b → ℝ) {x : ℝ}
     (hx : x ∉ Set.Icc a b) : extendZero a b g x = 0 := by simp [extendZero, hx]
+
 @[simp] theorem extendZero_zero (a b : ℝ) :
     extendZero a b 0 = 0 := by ext x; by_cases hx : x ∈ Set.Icc a b <;> simp [hx]
+
 @[simp] theorem extendZero_add (a b : ℝ) (g₁ g₂ : Set.Icc a b → ℝ) : extendZero a b (g₁ + g₂) =
     extendZero a b g₁ + extendZero a b g₂ := by ext x; by_cases hx : x ∈ Set.Icc a b <;> simp [hx]
+
 @[simp] theorem extendZero_neg (a b : ℝ) (g : Set.Icc a b → ℝ) :
     extendZero a b (-g) = -extendZero a b g := by ext x; by_cases hx : x ∈ Set.Icc a b <;> simp [hx]
+
 @[simp] theorem extendZero_smul (a b : ℝ) (c : ℝ) (g : Set.Icc a b → ℝ) : extendZero a b (c • g) =
     fun x ↦ c * extendZero a b g x := by ext x; by_cases hx : x ∈ Set.Icc a b <;> simp [hx]
 
@@ -607,6 +625,7 @@ instance : CoeFun (TaggedBVSpace a b p) (fun _ ↦ Set.Icc a b → ℝ) where
 
 @[ext] theorem ext_apply {f g : TaggedBVSpace a b p} (h : ∀ x : Set.Icc a b, f x = g x) :
     f = g := TaggedBVSpace.ext (funext h)
+
 @[simp] theorem map_left (f : TaggedBVSpace a b p) (h : a ≤ b) :
     f ⟨a, left_mem_Icc.mpr h⟩ = 0 := f.map_left' h
 
@@ -710,12 +729,16 @@ variable {a b : ℝ} {p : ℝ → ℝ}
 
 @[simp, grind =] theorem zero_toFun [Fact (∀ x ∈ Set.Icc a b, 1 ≤ p x)] :
     (0 : TaggedBVSpace a b p).toFun = 0 := rfl
+
 @[simp, grind =] theorem add_toFun [Fact (∀ x ∈ Set.Icc a b, 1 ≤ p x)]
     (f g : TaggedBVSpace a b p) : (f + g).toFun = f.toFun + g.toFun := rfl
+
 @[simp, grind =] theorem neg_toFun
     (f : TaggedBVSpace a b p) : (-f).toFun = -f.toFun := rfl
+
 @[simp, grind =] theorem sub_toFun [Fact (∀ x ∈ Set.Icc a b, 1 ≤ p x)]
     (f g : TaggedBVSpace a b p) : (f - g).toFun = f.toFun - g.toFun := sub_eq_add_neg _ _
+
 @[simp, grind =] theorem smul_toFun [Fact (∀ x ∈ Set.Icc a b, 1 ≤ p x)]
     (c : ℝ) (f : TaggedBVSpace a b p) : (c • f).toFun = c • f.toFun := rfl
 

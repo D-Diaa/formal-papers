@@ -41,34 +41,44 @@ namespace ProbabilityTheory
 section IntervalAndBlock
 /-- The half-open index interval `{j : Fin m | a ≤ j.1 ∧ j.1 < b}`. -/
 def finInterval (m a b : ℕ) : Finset (Fin m) := Finset.univ.filter fun j ↦ a ≤ j.1 ∧ j.1 < b
+
 theorem finInterval_def (m a b : ℕ) :
     finInterval m a b = Finset.univ.filter fun j ↦ a ≤ j.1 ∧ j.1 < b := rfl
+
 @[simp, grind =] theorem mem_finInterval_iff {m a b : ℕ} {j : Fin m} :
     j ∈ finInterval m a b ↔ a ≤ j.1 ∧ j.1 < b := by
   simp only [finInterval_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- An empty or inverted interval `[a, b)` with `b ≤ a` is `∅`. -/
 theorem finInterval_eq_empty {m a b : ℕ} (h : b ≤ a) : finInterval m a b = ∅ := by
   ext j; simp only [mem_finInterval_iff, Finset.notMem_empty, iff_false]; omega
+
 @[simp, grind =] theorem finInterval_self (m a : ℕ) : finInterval m a a = ∅ :=
   finInterval_eq_empty le_rfl
+
 /-- A unit interval `[j.1, j.1 + 1)` in `Fin m` is `{j}`. -/
 theorem finInterval_singleton {m : ℕ} (j : Fin m) : finInterval m j.1 (j.1 + 1) = {j} := by
   ext i; simp only [mem_finInterval_iff, Finset.mem_singleton, Fin.ext_iff]; omega
+
 /-- A half-open interval with `a < b ≤ m` is nonempty. -/
 theorem finInterval_nonempty {m a b : ℕ} (ha : a < b) (hb : b ≤ m) :
     (finInterval m a b).Nonempty :=
   ⟨⟨a, lt_of_lt_of_le ha hb⟩, mem_finInterval_iff.mpr ⟨le_rfl, ha⟩⟩
+
 /-- Separated half-open intervals `[a, b)` and `[c, d)` (`b ≤ c`) are disjoint. -/
 theorem disjoint_finInterval {m a b c d : ℕ} (hbc : b ≤ c) :
     Disjoint (finInterval m a b) (finInterval m c d) := Finset.disjoint_left.mpr fun _ h₁ h₂ ↦ by
   have := (mem_finInterval_iff.mp h₁).2; have := (mem_finInterval_iff.mp h₂).1; omega
+
 /-- Union decomposition `finInterval m a c ∪ finInterval m c b = finInterval m a b`. -/
 theorem finInterval_union_finInterval {m a c b : ℕ} (hac : a ≤ c) (hcb : c ≤ b) :
     finInterval m a c ∪ finInterval m c b = finInterval m a b := by
   ext j; simp only [Finset.mem_union, mem_finInterval_iff]; omega
+
 /-- The full interval `[0, m)` equals `Finset.univ : Finset (Fin m)`. -/
 theorem finInterval_zero_eq_univ (m : ℕ) : finInterval m 0 m = Finset.univ := by
   ext j; simp only [mem_finInterval_iff, Nat.zero_le, j.isLt, and_self, Finset.mem_univ]
+
 /-- Extending `[a, b)` by `⟨b, hb⟩` when `a ≤ b` and `b < m`. -/
 theorem finInterval_insert_succ {m a b : ℕ} (hab : a ≤ b) (hb : b < m) :
     finInterval m a (b + 1) = insert ⟨b, hb⟩ (finInterval m a b) := by
@@ -80,28 +90,39 @@ theorem finInterval_insert_succ {m a b : ℕ} (hab : a ≤ b) (hb : b < m) :
   /-- Exclusive right endpoint. -/ right : ℕ
   /-- Cached total weight. -/ weight : ℝ
   /-- Cached weighted mean. -/ mean : ℝ
+
 /-- The finite index set `{j : Fin m | B.left ≤ j.1 ∧ j.1 < B.right}` covered by `B`. -/
 def PavaBlock.finset (m : ℕ) (B : PavaBlock) : Finset (Fin m) :=
   Finset.univ.filter fun j ↦ B.left ≤ j.1 ∧ j.1 < B.right
+
 theorem PavaBlock.finset_def (m : ℕ) (B : PavaBlock) :
     B.finset m = Finset.univ.filter fun j ↦ B.left ≤ j.1 ∧ j.1 < B.right := rfl
+
 theorem PavaBlock.finset_eq_finInterval (m : ℕ) (B : PavaBlock) :
     B.finset m = finInterval m B.left B.right := rfl
+
 @[simp, grind =] theorem PavaBlock.mem_finset_iff {m : ℕ} {B : PavaBlock} {j : Fin m} :
     j ∈ B.finset m ↔ B.left ≤ j.1 ∧ j.1 < B.right := by
   simp only [PavaBlock.finset_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- Merge adjacent blocks `A` and `B` into `[A.left, B.right)` with pooled weight and mean. -/
 noncomputable def PavaBlock.merge (A B : PavaBlock) : PavaBlock := ⟨A.left, B.right,
   A.weight + B.weight, (A.weight * A.mean + B.weight * B.mean) / (A.weight + B.weight)⟩
+
 theorem PavaBlock.merge_def (A B : PavaBlock) : A.merge B = ⟨A.left, B.right, A.weight + B.weight,
     (A.weight * A.mean + B.weight * B.mean) / (A.weight + B.weight)⟩ := rfl
+
 @[simp, grind =] theorem PavaBlock.merge_left (A B : PavaBlock) : (A.merge B).left = A.left := rfl
+
 @[simp, grind =] theorem PavaBlock.merge_right (A B : PavaBlock) :
     (A.merge B).right = B.right := rfl
+
 @[simp, grind =] theorem PavaBlock.merge_weight (A B : PavaBlock) :
     (A.merge B).weight = A.weight + B.weight := rfl
+
 @[simp, grind =] theorem PavaBlock.merge_mean (A B : PavaBlock) :
     (A.merge B).mean = (A.weight * A.mean + B.weight * B.mean) / (A.weight + B.weight) := rfl
+
 /-- Merging contiguous blocks `A` and `B` takes the union of their index finsets. -/
 theorem PavaBlock.finset_merge {m : ℕ} {A B : PavaBlock} (h₁ : A.left ≤ A.right)
     (hadj : A.right = B.left) (h₂ : B.left ≤ B.right) :
@@ -109,23 +130,32 @@ theorem PavaBlock.finset_merge {m : ℕ} {A B : PavaBlock} (h₁ : A.left ≤ A.
   rw [PavaBlock.finset_eq_finInterval, PavaBlock.finset_eq_finInterval,
     PavaBlock.finset_eq_finInterval, PavaBlock.merge_left, PavaBlock.merge_right,
     ← finInterval_union_finInterval h₁ (hadj.trans_le h₂), hadj]
+
 /-- Two-sided mean bounds when merging positive-weight blocks with `A.mean ≤ B.mean`. -/
 theorem le_merge_mean_of_le {A B : PavaBlock} (hw₁ : 0 < A.weight) (hw₂ : 0 < B.weight)
     (hle : A.mean ≤ B.mean) : A.mean ≤ (A.merge B).mean ∧ (A.merge B).mean ≤ B.mean := by
   have hw12 := add_pos hw₁ hw₂
   rw [PavaBlock.merge_mean, le_div_iff₀ hw12, div_le_iff₀ hw12]; constructor <;> nlinarith
+
 /-- Negate the cached mean of `B`, leaving its endpoints and weight unchanged. -/
 def PavaBlock.negMean (B : PavaBlock) : PavaBlock := ⟨B.left, B.right, B.weight, -B.mean⟩
+
 @[simp, grind =] theorem PavaBlock.negMean_left (B : PavaBlock) : B.negMean.left = B.left := rfl
+
 @[simp, grind =] theorem PavaBlock.negMean_right (B : PavaBlock) : B.negMean.right = B.right := rfl
+
 @[simp, grind =] theorem PavaBlock.negMean_weight (B : PavaBlock) :
     B.negMean.weight = B.weight := rfl
+
 @[simp, grind =] theorem PavaBlock.negMean_mean (B : PavaBlock) : B.negMean.mean = -B.mean := rfl
+
 @[simp, grind =] theorem PavaBlock.negMean_negMean (B : PavaBlock) : B.negMean.negMean = B := by
   ext <;> simp [PavaBlock.negMean]
+
 @[simp, grind =] theorem PavaBlock.negMean_merge (A B : PavaBlock) :
     (A.merge B).negMean = A.negMean.merge B.negMean := by
   ext <;> simp [PavaBlock.negMean, PavaBlock.merge]; ring
+
 @[simp, grind =] theorem PavaBlock.finset_negMean (m : ℕ) (B : PavaBlock) :
     B.negMean.finset m = B.finset m := rfl
 end IntervalAndBlock
@@ -138,38 +168,53 @@ noncomputable def pavaPoolRev : List PavaBlock → PavaBlock → List PavaBlock
   | [], B => [B]
   | prev :: rest, B =>
     if prev.mean ≤ B.mean then pavaPoolRev rest (prev.merge B) else B :: prev :: rest
+
 @[simp, grind =] theorem pavaPoolRev_nil (B : PavaBlock) : pavaPoolRev [] B = [B] := rfl
+
 theorem pavaPoolRev_cons (prev : PavaBlock) (rest : List PavaBlock) (B : PavaBlock) :
     pavaPoolRev (prev :: rest) B =
       if prev.mean ≤ B.mean then pavaPoolRev rest (prev.merge B) else B :: prev :: rest := rfl
+
 /-- Pool adjacent violators at the right end of `stk` while `M_{d-1} ≤ M_d`. -/
 noncomputable def pavaPoolTail (stk : List PavaBlock) : List PavaBlock :=
   match stk.reverse with | [] => [] | last :: revInit => (pavaPoolRev revInit last).reverse
+
 theorem pavaPoolTail_def (stk : List PavaBlock) : pavaPoolTail stk =
     match stk.reverse with | [] => [] | last :: revInit => (pavaPoolRev revInit last).reverse := rfl
+
 @[simp, grind =] theorem pavaPoolTail_nil : pavaPoolTail [] = [] := rfl
+
 @[simp, grind =] theorem pavaPoolTail_singleton (B : PavaBlock) : pavaPoolTail [B] = [B] := rfl
+
 /-- Push `B` onto the right end of `stk` and pool any resulting adjacent violators. -/
 noncomputable def pavaPushBlock (stk : List PavaBlock) (B : PavaBlock) : List PavaBlock :=
   (pavaPoolRev stk.reverse B).reverse
+
 theorem pavaPushBlock_def (stk : List PavaBlock) (B : PavaBlock) :
     pavaPushBlock stk B = (pavaPoolRev stk.reverse B).reverse := rfl
+
 @[simp, grind =] theorem pavaPushBlock_nil (B : PavaBlock) : pavaPushBlock [] B = [B] := rfl
+
 /-- Equivalence `pavaPushBlock stk B = pavaPoolTail (stk ++ [B])`. -/
 theorem pavaPushBlock_eq_pavaPoolTail (stk : List PavaBlock) (B : PavaBlock) :
     pavaPushBlock stk B = pavaPoolTail (stk ++ [B]) := by
   rw [pavaPoolTail_def, List.reverse_append, List.reverse_singleton, List.singleton_append,
     pavaPushBlock_def]
+
 /-- Left-to-right block-list PAVA stack fold. -/
 noncomputable def pavaRunBlocks (blocks : List PavaBlock) : List PavaBlock :=
   blocks.foldl pavaPushBlock []
+
 theorem pavaRunBlocks_def (blocks : List PavaBlock) :
     pavaRunBlocks blocks = blocks.foldl pavaPushBlock [] := rfl
+
 @[simp, grind =] theorem pavaRunBlocks_nil : pavaRunBlocks [] = [] := rfl
+
 /-- Appending one block `B` executes one `pavaPushBlock` step. -/
 theorem pavaRunBlocks_append_singleton (blocks : List PavaBlock) (B : PavaBlock) :
     pavaRunBlocks (blocks ++ [B]) = pavaPushBlock (pavaRunBlocks blocks) B := by
   rw [pavaRunBlocks_def, List.foldl_concat, ← pavaRunBlocks_def]
+
 /-- Length bound `(pavaRunBlocks blocks).length ≤ blocks.length`. -/
 theorem pavaRunBlocks_length_le (blocks : List PavaBlock) :
     (pavaRunBlocks blocks).length ≤ blocks.length := by
@@ -182,24 +227,31 @@ theorem pavaRunBlocks_length_le (blocks : List PavaBlock) :
     rw [pavaRunBlocks_append_singleton, List.length_append, List.length_singleton,
       pavaPushBlock_def, List.length_reverse]
     exact (hrev _ B).trans (by rw [List.length_reverse]; omega)
+
 /-- The `m` calibrated singleton blocks `([j, j + 1), w j, z j)` for `j : Fin m`. -/
 def singletonPavaBlocks {m : ℕ} (w z : Fin m → ℝ) : List PavaBlock :=
   (List.finRange m).map fun j ↦ ⟨j.1, j.1 + 1, w j, z j⟩
+
 theorem singletonPavaBlocks_def {m : ℕ} (w z : Fin m → ℝ) :
     singletonPavaBlocks w z = (List.finRange m).map fun j ↦ ⟨j.1, j.1 + 1, w j, z j⟩ := rfl
+
 /-- The prefix of the first `k` singleton blocks `([j, j + 1), w j, z j)`. -/
 def singletonPavaBlocksPrefix {m : ℕ} (w z : Fin m → ℝ) (k : ℕ) : List PavaBlock :=
   ((List.finRange m).take k).map fun j ↦ ⟨j.1, j.1 + 1, w j, z j⟩
+
 theorem singletonPavaBlocksPrefix_def {m : ℕ} (w z : Fin m → ℝ) (k : ℕ) :
     singletonPavaBlocksPrefix w z k =
       ((List.finRange m).take k).map fun j ↦ ⟨j.1, j.1 + 1, w j, z j⟩ := rfl
+
 @[simp, grind =] theorem singletonPavaBlocksPrefix_zero {m : ℕ} (w z : Fin m → ℝ) :
     singletonPavaBlocksPrefix w z 0 = [] := by simp [singletonPavaBlocksPrefix_def]
+
 /-- Taking `m` prefix singleton blocks recovers `singletonPavaBlocks w z`. -/
 theorem singletonPavaBlocksPrefix_eq_singletonPavaBlocks {m k : ℕ} (hk : m ≤ k) (w z : Fin m → ℝ) :
     singletonPavaBlocksPrefix w z k = singletonPavaBlocks w z := by
   rw [singletonPavaBlocksPrefix_def, singletonPavaBlocks_def,
     List.take_of_length_le (by rw [List.length_finRange]; exact hk)]
+
 /-- Extending `singletonPavaBlocksPrefix w z k` by one singleton block when `k < m`. -/
 theorem singletonPavaBlocksPrefix_succ {m k : ℕ} (hk : k < m) (w z : Fin m → ℝ) :
     singletonPavaBlocksPrefix w z (k + 1) =
@@ -207,25 +259,33 @@ theorem singletonPavaBlocksPrefix_succ {m k : ℕ} (hk : k < m) (w z : Fin m →
   rw [singletonPavaBlocksPrefix_def, singletonPavaBlocksPrefix_def, List.take_add_one,
     List.getElem?_eq_getElem (by rw [List.length_finRange]; exact hk), List.getElem_finRange,
     Option.toList_some, List.map_append, List.map_singleton]; rfl
+
 /-- The canonical block stack produced by Standard PAVA on `(w, z)` over `Fin m`. -/
 noncomputable def standardPavaStack {m : ℕ} (w z : Fin m → ℝ) : List PavaBlock :=
   pavaRunBlocks (singletonPavaBlocks w z)
+
 theorem standardPavaStack_def {m : ℕ} (w z : Fin m → ℝ) :
     standardPavaStack w z = pavaRunBlocks (singletonPavaBlocks w z) := rfl
+
 /-- Evaluate a block stack `stk` at `j : Fin m` as `B.mean` for the first `B ∈ stk` covering
 `j.1 ∈ [B.left, B.right)`, or `0` if none. -/
 def pavaEvalStack {m : ℕ} : List PavaBlock → Fin m → ℝ
   | [], _ => 0
   | B :: stk, j => if B.left ≤ j.1 ∧ j.1 < B.right then B.mean else pavaEvalStack stk j
+
 @[simp, grind =] theorem pavaEvalStack_nil {m : ℕ} (j : Fin m) : pavaEvalStack [] j = 0 := rfl
+
 theorem pavaEvalStack_cons {m : ℕ} (B : PavaBlock) (stk : List PavaBlock) (j : Fin m) :
     pavaEvalStack (B :: stk) j =
       if B.left ≤ j.1 ∧ j.1 < B.right then B.mean else pavaEvalStack stk j := rfl
+
 /-- The standard Pool-Adjacent-Violators antitonic least-squares estimator on `Fin m`. -/
 noncomputable def standardPava {m : ℕ} (w z : Fin m → ℝ) : Fin m → ℝ :=
   pavaEvalStack (standardPavaStack w z)
+
 theorem standardPava_def {m : ℕ} (w z : Fin m → ℝ) :
     standardPava w z = pavaEvalStack (standardPavaStack w z) := rfl
+
 @[simp, grind =] theorem standardPava_apply {m : ℕ} (w z : Fin m → ℝ) (j : Fin m) :
     standardPava w z j = pavaEvalStack (standardPavaStack w z) j := rfl
 end StackOps
@@ -239,21 +299,26 @@ inductive IsPavaBlockChain : ℕ → ℕ → List PavaBlock → Prop
   | cons {a b : ℕ} (B : PavaBlock) (rest : List PavaBlock) :
       B.left = a → B.left < B.right → IsPavaBlockChain B.right b rest →
       IsPavaBlockChain a b (B :: rest)
+
 @[simp, grind =] theorem isPavaBlockChain_nil_iff {a b : ℕ} : IsPavaBlockChain a b [] ↔ a = b :=
   ⟨fun h ↦ by cases h; rfl, fun h ↦ h ▸ IsPavaBlockChain.nil a⟩
+
 theorem isPavaBlockChain_cons_iff {a b : ℕ} {B : PavaBlock} {rest : List PavaBlock} :
     IsPavaBlockChain a b (B :: rest) ↔
       B.left = a ∧ B.left < B.right ∧ IsPavaBlockChain B.right b rest :=
   ⟨fun h ↦ by cases h with | cons _ _ h1 h2 h3 => exact ⟨h1, h2, h3⟩,
    fun ⟨h1, h2, h3⟩ ↦ .cons B rest h1 h2 h3⟩
+
 /-- Endpoint ordering `a ≤ b` implied by `IsPavaBlockChain a b stk`. -/
 theorem IsPavaBlockChain.le {a b : ℕ} {stk : List PavaBlock} (h : IsPavaBlockChain a b stk) :
     a ≤ b := by
   induction h with | nil _ => exact le_rfl | cons _ _ h1 h2 _ ih => exact h1 ▸ le_trans h2.le ih
+
 @[simp, grind =] theorem isPavaBlockChain_self_iff {a : ℕ} {stk : List PavaBlock} :
     IsPavaBlockChain a a stk ↔ stk = [] := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ IsPavaBlockChain.nil a⟩
   cases h with | nil _ => rfl | cons _ _ h1 h2 h3 => have := h3.le; omega
+
 /-- Endpoint bounds `a ≤ B.left < B.right ≤ b` for any `B ∈ stk` in a chain. -/
 theorem IsPavaBlockChain.bounds_of_mem {a b : ℕ} {stk : List PavaBlock}
     (h : IsPavaBlockChain a b stk) {B : PavaBlock} (hB : B ∈ stk) :
@@ -264,11 +329,13 @@ theorem IsPavaBlockChain.bounds_of_mem {a b : ℕ} {stk : List PavaBlock}
     rcases List.mem_cons.mp hB with rfl | hB'
     · exact ⟨h1.ge, h2, h3.le⟩
     · obtain ⟨a1, a2, a3⟩ := ih hB'; exact ⟨h1 ▸ le_trans h2.le a1, a2, a3⟩
+
 /-- Concatenating adjacent chains `[a, c)` and `[c, b)` gives a chain on `[a, b)`. -/
 theorem IsPavaBlockChain.append {a c b : ℕ} {stk₁ stk₂ : List PavaBlock}
     (h₁ : IsPavaBlockChain a c stk₁) (h₂ : IsPavaBlockChain c b stk₂) :
     IsPavaBlockChain a b (stk₁ ++ stk₂) := by
   induction h₁ with | nil _ => exact h₂ | cons B _ h1 h2 _ ih => exact .cons B _ h1 h2 (ih h₂)
+
 theorem isPavaBlockChain_append_singleton_iff {a b : ℕ} {stk : List PavaBlock} {B : PavaBlock} :
     IsPavaBlockChain a b (stk ++ [B]) ↔
       B.right = b ∧ B.left < B.right ∧ IsPavaBlockChain a B.left stk := by
@@ -277,6 +344,7 @@ theorem isPavaBlockChain_append_singleton_iff {a b : ℕ} {stk : List PavaBlock}
            exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h3, h2, h1.symm⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h3.symm, h2, h1⟩⟩
   | cons _ _ ih =>
     rw [List.cons_append, isPavaBlockChain_cons_iff, ih, isPavaBlockChain_cons_iff]; tauto
+
 /-- Every index `j : Fin m` in `[a, b)` lies in some block of a chain on `[a, b)`. -/
 theorem IsPavaBlockChain.exists_mem_finset {m a b : ℕ} {stk : List PavaBlock}
     (h : IsPavaBlockChain a b stk) {j : Fin m} (haj : a ≤ j.1) (hjb : j.1 < b) :
@@ -288,6 +356,7 @@ theorem IsPavaBlockChain.exists_mem_finset {m a b : ℕ} {stk : List PavaBlock}
     · exact ⟨B, List.mem_cons_self, PavaBlock.mem_finset_iff.mpr ⟨h1 ▸ haj, hjB⟩⟩
     · obtain ⟨B', hB', hj'⟩ := ih (Nat.le_of_not_lt hjB) hjb
       exact ⟨B', List.mem_cons_of_mem B hB', hj'⟩
+
 /-- Lookup `pavaEvalStack stk j = B.mean` when `B ∈ stk` covers `j` in a chain. -/
 theorem IsPavaBlockChain.pavaEvalStack_eq_mean {m a b : ℕ} {stk : List PavaBlock}
     (h : IsPavaBlockChain a b stk) {B : PavaBlock} (hB : B ∈ stk)
@@ -299,6 +368,7 @@ theorem IsPavaBlockChain.pavaEvalStack_eq_mean {m a b : ℕ} {stk : List PavaBlo
     · split_ifs; rfl
     · obtain ⟨a1, _, _⟩ := h3.bounds_of_mem hB'; split_ifs with h0; · exfalso; omega
       exact ih hB'
+
 /-- Sum of `φ` over `finInterval m a b` decomposes across any chain `IsPavaBlockChain a b stk`. -/
 theorem IsPavaBlockChain.sum_finInterval_eq {m a b : ℕ} {stk : List PavaBlock}
     (h : IsPavaBlockChain a b stk) (φ : Fin m → ℝ) :
@@ -309,6 +379,7 @@ theorem IsPavaBlockChain.sum_finInterval_eq {m a b : ℕ} {stk : List PavaBlock}
     rw [List.map_cons, List.sum_cons, ← ih, PavaBlock.finset_eq_finInterval,
       ← Finset.sum_union (disjoint_finInterval le_rfl),
       finInterval_union_finInterval (h1 ▸ h2.le) h3.le, h1]
+
 /-- A chain `IsPavaBlockChain 0 m stk` with antitone block means evaluates into `antitoneCone id`.
 -/
 theorem IsPavaBlockChain.pavaEvalStack_mem_antitoneCone {m : ℕ} {stk : List PavaBlock}
@@ -334,6 +405,7 @@ theorem IsPavaBlockChain.pavaEvalStack_mem_antitoneCone {m : ℕ} {stk : List Pa
         exact hm.1 B'.mean (List.mem_map_of_mem hB')
       · rw [pavaEvalStack_cons, pavaEvalStack_cons]
         split_ifs <;> [omega; omega; omega; exact ih hm.2 (Nat.le_of_not_lt hiB) hjb]
+
 /-- `singletonPavaBlocksPrefix w z k` forms a chain on `[0, min k m)`. -/
 theorem isPavaBlockChain_singletonPavaBlocksPrefix {m : ℕ} (w z : Fin m → ℝ) (k : ℕ) :
     IsPavaBlockChain 0 (min k m) (singletonPavaBlocksPrefix w z k) := by
@@ -348,6 +420,7 @@ theorem isPavaBlockChain_singletonPavaBlocksPrefix {m : ℕ} (w z : Fin m → �
       rw [singletonPavaBlocksPrefix_eq_singletonPavaBlocks (Nat.le_succ_of_le hm) w z,
         ← singletonPavaBlocksPrefix_eq_singletonPavaBlocks hm w z,
         Nat.min_eq_right (Nat.le_succ_of_le hm)]; simpa only [Nat.min_eq_right hm] using ih
+
 /-- `singletonPavaBlocks w z` forms a chain on `[0, m)`. -/
 theorem isPavaBlockChain_singletonPavaBlocks {m : ℕ} (w z : Fin m → ℝ) :
     IsPavaBlockChain 0 m (singletonPavaBlocks w z) := by
@@ -363,15 +436,18 @@ def IsExactSplitBlock {m : ℕ} (w z : Fin m → ℝ) (B : PavaBlock) : Prop :=
   B.left < B.right ∧ B.right ≤ m ∧ B.weight = setWeight w (B.finset m) ∧
     B.mean = weightedMean w z (B.finset m) ∧
     ∀ r, B.left < r → r < B.right → weightedMean w z (finInterval m B.left r) ≤ B.mean
+
 theorem isExactSplitBlock_def {m : ℕ} (w z : Fin m → ℝ) (B : PavaBlock) :
     IsExactSplitBlock w z B ↔ B.left < B.right ∧ B.right ≤ m ∧
       B.weight = setWeight w (B.finset m) ∧ B.mean = weightedMean w z (B.finset m) ∧
       ∀ r, B.left < r → r < B.right → weightedMean w z (finInterval m B.left r) ≤ B.mean := Iff.rfl
+
 /-- Strictly positive weights give `0 < B.weight` for any `IsExactSplitBlock`. -/
 theorem IsExactSplitBlock.weight_pos {m : ℕ} {w z : Fin m → ℝ} {B : PavaBlock}
     (hw : ∀ j, 0 < w j) (hB : IsExactSplitBlock w z B) : 0 < B.weight := by
   rw [isExactSplitBlock_def] at hB; rw [hB.2.2.1, PavaBlock.finset_eq_finInterval]
   exact setWeight_pos hw (finInterval_nonempty hB.1 hB.2.1)
+
 /-- Prefix-vs-suffix equivalence on `[a, b)` for an interior cut `a < r < b ≤ m`. -/
 theorem weightedMean_finInterval_left_le_iff_le_right {m a r b : ℕ} {w : Fin m → ℝ}
     (hw : ∀ j, 0 < w j) (z : Fin m → ℝ) (har : a < r) (hrb : r < b) (hbm : b ≤ m) :
@@ -387,6 +463,7 @@ theorem weightedMean_finInterval_left_le_iff_le_right {m a r b : ℕ} {w : Fin m
       weightedMean_union_disjoint hw z (disjoint_finInterval le_rfl)],
     le_div_iff₀ (add_pos hw1 hw2), div_le_iff₀ (add_pos hw1 hw2)]
   constructor <;> intro h <;> nlinarith
+
 /-- Equivalent suffix characterization of `IsExactSplitBlock` under strictly positive weights. -/
 theorem isExactSplitBlock_iff_suffix {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j)
     {B : PavaBlock} : IsExactSplitBlock w z B ↔ B.left < B.right ∧ B.right ≤ m ∧
@@ -397,6 +474,7 @@ theorem isExactSplitBlock_iff_suffix {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j
       forall_congr' fun har ↦ forall_congr' fun hrb ↦ ?_
   rw [h4, PavaBlock.finset_eq_finInterval]
   exact weightedMean_finInterval_left_le_iff_le_right hw z har hrb h2
+
 /-- Any singleton block `⟨j.1, j.1 + 1, w j, z j⟩` satisfies `IsExactSplitBlock w z`. -/
 theorem isExactSplitBlock_singleton {m : ℕ} {w : Fin m → ℝ} (hw : ∀ j, 0 < w j)
     (z : Fin m → ℝ) (j : Fin m) : IsExactSplitBlock w z ⟨j.1, j.1 + 1, w j, z j⟩ := by
@@ -405,6 +483,7 @@ theorem isExactSplitBlock_singleton {m : ℕ} {w : Fin m → ℝ} (hw : ∀ j, 0
     rw [PavaBlock.finset_eq_finInterval, finInterval_singleton]
   · exact (setWeight_singleton w j).symm
   · exact (weightedMean_singleton z (hw j)).symm
+
 /-- Any calibrated block `[a, b)` on which `z` is constant satisfies `IsExactSplitBlock w z`. -/
 theorem isExactSplitBlock_of_const {m a b : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j)
     (hab : a < b) (hbm : b ≤ m)
@@ -418,6 +497,7 @@ theorem isExactSplitBlock_of_const {m a b : ℕ} {w z : Fin m → ℝ} (hw : ∀
       ⟨(mem_finInterval_iff.mp hj).1, lt_trans (mem_finInterval_iff.mp hj).2 hrb⟩)),
     weightedMean_const hw (finInterval_nonempty hab hbm),
     weightedMean_const hw (finInterval_nonempty har (le_trans hrb.le hbm))]
+
 /-- Pooling preservation of `IsExactSplitBlock` under `B₁.right = B₂.left` and `B₁.mean ≤ B₂.mean`.
 -/
 theorem IsExactSplitBlock.merge {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j)
@@ -450,9 +530,11 @@ theorem IsExactSplitBlock.merge {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 <
 def IsPavaStack {m : ℕ} (w z : Fin m → ℝ) (a b : ℕ) (stk : List PavaBlock) : Prop :=
   IsPavaBlockChain a b stk ∧ (∀ B ∈ stk, IsExactSplitBlock w z B) ∧
     (stk.map PavaBlock.mean).Pairwise (· > ·)
+
 theorem isPavaStack_def {m : ℕ} (w z : Fin m → ℝ) (a b : ℕ) (stk : List PavaBlock) :
     IsPavaStack w z a b stk ↔ IsPavaBlockChain a b stk ∧
       (∀ B ∈ stk, IsExactSplitBlock w z B) ∧ (stk.map PavaBlock.mean).Pairwise (· > ·) := Iff.rfl
+
 /-- Empty stack invariant on `[a, a)`. -/
 theorem isPavaStack_nil {m : ℕ} (w z : Fin m → ℝ) (a : ℕ) : IsPavaStack w z a a [] :=
   ⟨IsPavaBlockChain.nil a, fun _ h ↦ absurd h List.not_mem_nil, List.Pairwise.nil⟩
@@ -518,6 +600,7 @@ theorem isPavaStack_pavaPushBlock {m c a b : ℕ} {w z : Fin m → ℝ} (hw : �
     (by rw [List.reverse_reverse, hleft]; exact hstk.1)
     (fun A hA ↦ hstk.2.1 A (List.mem_reverse.mp hA))
     (by rw [List.map_reverse, List.pairwise_reverse]; exact hstk.2.2) hB
+
 /-- Pooling the tail of `stk ++ [B]` preserves `IsPavaStack` on `[c, b)`. -/
 theorem isPavaStack_pavaPoolTail_append_singleton {m c a b : ℕ} {w z : Fin m → ℝ}
     (hw : ∀ j, 0 < w j) {stk : List PavaBlock} {B : PavaBlock}
@@ -525,6 +608,7 @@ theorem isPavaStack_pavaPoolTail_append_singleton {m c a b : ℕ} {w z : Fin m �
     (hleft : B.left = a) (hright : B.right = b) :
     IsPavaStack w z c b (pavaPoolTail (stk ++ [B])) := by
   rw [← pavaPushBlock_eq_pavaPoolTail]; exact isPavaStack_pavaPushBlock hw hstk hB hleft hright
+
 /-- `pavaPoolTail` acts as the identity on any stack already satisfying `IsPavaStack`. -/
 theorem pavaPoolTail_eq_self_of_isPavaStack {m a b : ℕ} {w z : Fin m → ℝ}
     {stk : List PavaBlock} (hstk : IsPavaStack w z a b stk) : pavaPoolTail stk = stk := by
@@ -542,6 +626,7 @@ theorem pavaPoolTail_eq_self_of_isPavaStack {m a b : ℕ} {w z : Fin m → ℝ}
       dsimp only; rw [pavaPoolRev_cons]; split_ifs with hle
       · exact absurd (hpair.1 prev.mean (List.mem_map_of_mem List.mem_cons_self)) (not_lt_of_ge hle)
       · rw [← hrev, List.reverse_reverse]
+
 /-- Running `pavaRunBlocks` on a chain of `IsExactSplitBlock` blocks yields `IsPavaStack`. -/
 theorem isPavaStack_pavaRunBlocks {m b : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j)
     {blocks : List PavaBlock} (hchain : IsPavaBlockChain 0 b blocks)
@@ -671,11 +756,13 @@ theorem isPavaStack_standardPavaStack {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ 
   refine isPavaStack_pavaRunBlocks hw (isPavaBlockChain_singletonPavaBlocks w z) fun B hB ↦ ?_
   rw [singletonPavaBlocks_def, List.mem_map] at hB; obtain ⟨j, _, rfl⟩ := hB
   exact isExactSplitBlock_singleton hw z j
+
 /-- Main correctness theorem for Standard PAVA: `standardPava w z = antitoneLSE id w z`. -/
 theorem standardPava_eq_antitoneLSE {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j) :
     standardPava w z = antitoneLSE (id : Fin m → Fin m) w z := by
   rw [standardPava_def]
   exact pavaEvalStack_eq_antitoneLSE_of_isPavaStack hw (isPavaStack_standardPavaStack hw)
+
 /-- The cached block means of `standardPavaStack w z` are strictly decreasing. -/
 theorem pairwise_gt_standardPavaStack_mean {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j) :
     ((standardPavaStack w z).map PavaBlock.mean).Pairwise (· > ·) :=
@@ -995,32 +1082,42 @@ noncomputable def isotonePavaPoolRev : List PavaBlock → PavaBlock → List Pav
   | [], B => [B]
   | prev :: rest, B =>
     if B.mean ≤ prev.mean then isotonePavaPoolRev rest (prev.merge B) else B :: prev :: rest
+
 @[simp, grind =] theorem isotonePavaPoolRev_nil (B : PavaBlock) :
     isotonePavaPoolRev [] B = [B] := rfl
+
 theorem isotonePavaPoolRev_cons (prev : PavaBlock) (rest : List PavaBlock) (B : PavaBlock) :
     isotonePavaPoolRev (prev :: rest) B = if B.mean ≤ prev.mean then
       isotonePavaPoolRev rest (prev.merge B) else B :: prev :: rest := rfl
+
 /-- Pool isotonic adjacent violators (`M_{d-1} ≥ M_d`) at the right end of `stk`. -/
 noncomputable def isotonePavaPoolTail (stk : List PavaBlock) : List PavaBlock :=
   match stk.reverse with | [] => [] | last :: revInit => (isotonePavaPoolRev revInit last).reverse
+
 /-- Push `B` onto the right end of `stk` and pool any resulting isotonic adjacent violators. -/
 noncomputable def isotonePavaPushBlock (stk : List PavaBlock) (B : PavaBlock) : List PavaBlock :=
   (isotonePavaPoolRev stk.reverse B).reverse
+
 /-- Equivalence `isotonePavaPushBlock stk B = isotonePavaPoolTail (stk ++ [B])`. -/
 theorem isotonePavaPushBlock_eq_isotonePavaPoolTail (stk : List PavaBlock) (B : PavaBlock) :
     isotonePavaPushBlock stk B = isotonePavaPoolTail (stk ++ [B]) := by
   rw [isotonePavaPoolTail, List.reverse_append, List.reverse_singleton, List.singleton_append,
     isotonePavaPushBlock]
+
 /-- Left-to-right isotonic block-list PAVA stack fold. -/
 noncomputable def isotonePavaRunBlocks (blocks : List PavaBlock) : List PavaBlock :=
   blocks.foldl isotonePavaPushBlock []
+
 /-- Canonical block stack produced by isotonic Standard PAVA on `(w, z)` over `Fin m`. -/
 noncomputable def isotoneStandardPavaStack {m : ℕ} (w z : Fin m → ℝ) : List PavaBlock :=
   isotonePavaRunBlocks (singletonPavaBlocks w z)
+
 /-- Isotonic standard PAVA estimator `isotoneStandardPava w z := -standardPava w (-z)`. -/
 noncomputable def isotoneStandardPava {m : ℕ} (w z : Fin m → ℝ) : Fin m → ℝ := -standardPava w (-z)
+
 theorem isotoneStandardPava_def {m : ℕ} (w z : Fin m → ℝ) :
     isotoneStandardPava w z = -standardPava w (-z) := rfl
+
 @[simp, grind =] theorem isotoneStandardPava_apply {m : ℕ} (w z : Fin m → ℝ) (j : Fin m) :
     isotoneStandardPava w z j = -standardPava w (-z) j := rfl
 
@@ -1038,6 +1135,7 @@ theorem isotonePavaPoolRev_eq_map_negMean :
     · exact absurd (hc.mp h1) h2
     · exact absurd (hc.mpr h2) h1
     · simp [Function.comp_def]
+
 /-- Sign-duality identification for `isotoneStandardPavaStack w z`. -/
 theorem isotoneStandardPavaStack_eq_map_negMean {m : ℕ} (w z : Fin m → ℝ) :
     isotoneStandardPavaStack w z = (standardPavaStack w (-z)).map PavaBlock.negMean := by
@@ -1068,10 +1166,12 @@ theorem pavaEvalStack_isotoneStandardPavaStack {m : ℕ} (w z : Fin m → ℝ) :
     pavaEvalStack (isotoneStandardPavaStack w z) = isotoneStandardPava w z := by
   ext j; rw [isotoneStandardPavaStack_eq_map_negMean, pavaEvalStack_map_negMean,
     isotoneStandardPava_apply, standardPava_apply]
+
 /-- Isotonic PAVA correctness via sign duality: `isotoneStandardPava w z = isotoneLSE id w z`. -/
 theorem isotoneStandardPava_eq_isotoneLSE {m : ℕ} {w z : Fin m → ℝ} (hw : ∀ j, 0 < w j) :
     isotoneStandardPava w z = isotoneLSE (id : Fin m → Fin m) w z := by
   rw [isotoneStandardPava_def, isotoneLSE_def, standardPava_eq_antitoneLSE hw]
+
 /-- The block means of `isotoneStandardPavaStack w z` are strictly increasing. -/
 theorem pairwise_lt_isotoneStandardPavaStack_mean {m : ℕ} {w z : Fin m → ℝ}
     (hw : ∀ j, 0 < w j) :
@@ -1080,6 +1180,7 @@ theorem pairwise_lt_isotoneStandardPavaStack_mean {m : ℕ} {w z : Fin m → ℝ
     show PavaBlock.mean ∘ PavaBlock.negMean = (fun x ↦ -x) ∘ PavaBlock.mean from rfl,
     ← List.map_map]
   exact (pairwise_gt_standardPavaStack_mean (z := -z) hw).map _ fun _ _ hab ↦ neg_lt_neg hab
+
 /-- Every block `B ∈ isotoneStandardPavaStack w z` satisfies the dual interior-split invariant. -/
 theorem isDualSplitBlock_of_mem_isotoneStandardPavaStack {m : ℕ} {w z : Fin m → ℝ}
     (hw : ∀ j, 0 < w j) {B : PavaBlock} (hB : B ∈ isotoneStandardPavaStack w z) :
@@ -1097,6 +1198,7 @@ theorem isDualSplitBlock_of_mem_isotoneStandardPavaStack {m : ℕ} {w z : Fin m 
   · have h1 := hAs.2.2.2.2 r har hrb
     have h2 := ((isExactSplitBlock_iff_suffix hw).mp hAs).2.2.2.2 r har hrb
     rw [hwm] at h1 h2; exact ⟨neg_le.mp h1, le_neg.mp h2⟩
+
 /-- Every block `B ∈ isotoneStandardPavaStack w z` equals `levelFinset (isotoneLSE id w z) B.mean`.
 -/
 theorem finset_eq_levelFinset_of_mem_isotoneStandardPavaStack {m : ℕ} {w z : Fin m → ℝ}
@@ -1106,6 +1208,7 @@ theorem finset_eq_levelFinset_of_mem_isotoneStandardPavaStack {m : ℕ} {w z : F
   rw [PavaBlock.finset_negMean, finset_eq_levelFinset_of_mem_standardPavaStack hw hA]
   ext j; simp only [mem_levelFinset_iff, isotoneLSE_apply, PavaBlock.negMean_mean]
   exact neg_inj.symm
+
 /-- Concrete `Fin 3` benchmark for Standard PAVA: `w = ![1, 1, 1]`, `z = ![1, 3, 0]` pools `[0, 2)`
 with mean `2` and leaves `[2, 3)` with mean `0`. -/
 theorem standardPavaStack_fin_three_benchmark :
@@ -1122,6 +1225,7 @@ theorem standardPavaStack_fin_three_benchmark :
     pavaPushBlock_nil, h1, pavaPushBlock_def, List.reverse_singleton, pavaPoolRev_cons]
   split_ifs with h2; · exfalso; norm_num at h2
   · simp
+
 /-- Concrete `Fin 3` evaluation benchmark: `standardPava ![1, 1, 1] ![1, 3, 0] = ![2, 2, 0]` and
 equals `antitoneLSE id ![1, 1, 1] ![1, 3, 0]`. -/
 theorem standardPava_fin_three_benchmark :

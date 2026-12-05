@@ -100,6 +100,7 @@ def Edge.tail {G : CoupledCellNetwork C} (e : G.Edge) : C := e.1.1
 def Edge.head {G : CoupledCellNetwork C} (e : G.Edge) : C := e.1.2
 
 theorem Edge.tail_def {G : CoupledCellNetwork C} (e : G.Edge) : e.tail = e.1.1 := rfl
+
 theorem Edge.head_def {G : CoupledCellNetwork C} (e : G.Edge) : e.head = e.1.2 := rfl
 
 @[simp, grind =]

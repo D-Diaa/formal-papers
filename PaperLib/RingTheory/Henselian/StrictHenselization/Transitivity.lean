@@ -143,13 +143,16 @@ variable {R Ω A}
 /-- Unique `R`-algebra lift `A →ₐ[R] algebra R Ω` of `u : A →ₐ[R] Ω` for ind-étale `A`. -/
 noncomputable def indEtaleLift (u : A →ₐ[R] Ω) : A →ₐ[R] algebra R Ω :=
   Function.surjInv (toTarget_comp_bijective_of_indEtale R Ω A).2 u
+
 /-- Explicit characterization of `indEtaleLift` via `Function.surjInv`. -/
 theorem indEtaleLift_def (u : A →ₐ[R] Ω) :
     indEtaleLift u = Function.surjInv (toTarget_comp_bijective_of_indEtale R Ω A).2 u := by rfl
+
 /-- Composing `indEtaleLift u` with `toTarget R Ω` recovers `u`. -/
 @[simp, grind =] theorem toTarget_comp_indEtaleLift (u : A →ₐ[R] Ω) :
     (toTarget R Ω).comp (indEtaleLift u) = u :=
   Function.surjInv_eq (toTarget_comp_bijective_of_indEtale R Ω A).2 u
+
 /-- Pointwise compatibility of `indEtaleLift u` with `toTarget R Ω`. -/
 @[simp, grind =] theorem toTarget_indEtaleLift (u : A →ₐ[R] Ω) (a : A) :
     toTarget R Ω (indEtaleLift u a) = u a := DFunLike.congr_fun (toTarget_comp_indEtaleLift u) a
@@ -174,8 +177,10 @@ private noncomputable def indEtaleBackwardData :
     change toTarget A Ω (algebraMap A (algebra A Ω) (algebraMap R A r)) = algebraMap R Ω r
     rw [(toTarget A Ω).commutes, IsScalarTower.algebraMap_apply R A Ω]
   ⟨φ.toRingHom, φ.commutes, toTarget_indEtaleLift _⟩
+
 private noncomputable def indEtaleBackward : algebra A Ω →+* algebra R Ω :=
   (indEtaleBackwardData R Ω A).1
+
 private theorem indEtaleBackward_algebraMap (a : A) :
     indEtaleBackward R Ω A (algebraMap A (algebra A Ω) a) =
       indEtaleLift (IsScalarTower.toAlgHom R A Ω) a := by
@@ -183,6 +188,7 @@ private theorem indEtaleBackward_algebraMap (a : A) :
     ((indEtaleBackward R Ω A).comp (algebraMap A (algebra A Ω))) (indEtaleBackwardData R Ω A).2.1
   refine DFunLike.congr_fun (eq_indEtaleLift (f := g) (AlgHom.ext fun b ↦ ?_)) a
   exact ((indEtaleBackwardData R Ω A).2.2 _).trans ((toTarget A Ω).commutes b)
+
 private theorem map_comp_indEtaleLift :
     (map (algebraMap R A) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω])).comp
@@ -203,6 +209,7 @@ private theorem map_comp_indEtaleLift :
     (indEtaleLift (IsScalarTower.toAlgHom R A Ω) a)) = toTarget A Ω (algebraMap A (algebra A Ω) a)
   rw [toTarget_map, RingHom.id_apply, toTarget_indEtaleLift, IsScalarTower.toAlgHom_apply,
     (toTarget A Ω).commutes]
+
 private theorem indEtaleBackward_comp_map :
     (indEtaleBackward R Ω A).comp (map (algebraMap R A) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω])) =
@@ -214,6 +221,7 @@ private theorem indEtaleBackward_comp_map :
   · ext x; simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       RingHom.id_apply]
     exact ((indEtaleBackwardData R Ω A).2.2 _).trans (toTarget_map _ _ _ x)
+
 private theorem map_comp_indEtaleBackward :
     (map (algebraMap R A) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω])).comp
@@ -241,27 +249,33 @@ noncomputable def indEtaleAbsorptionRingEquiv : algebra R Ω ≃+* algebra A Ω 
     (map (algebraMap R A) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω]))
     (indEtaleBackward R Ω A) (map_comp_indEtaleBackward R Ω A) (indEtaleBackward_comp_map R Ω A)
+
 /-- Underlying forward ring homomorphism of `indEtaleAbsorptionRingEquiv`. -/
 theorem indEtaleAbsorptionRingEquiv_def :
     (indEtaleAbsorptionRingEquiv R Ω A : algebra R Ω →+* algebra A Ω) = map (algebraMap R A)
       (RingHom.id Ω) (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω]) := by rfl
+
 /-- Pointwise evaluation of `indEtaleAbsorptionRingEquiv R Ω A`. -/
 @[simp, grind =] theorem indEtaleAbsorptionRingEquiv_apply (x : algebra R Ω) :
     indEtaleAbsorptionRingEquiv R Ω A x = map (algebraMap R A) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R A Ω]) x := by rfl
+
 /-- `indEtaleAbsorptionRingEquiv R Ω A` intertwines target evaluations into `Ω`. -/
 @[grind =] theorem toTarget_indEtaleAbsorptionRingEquiv (x : algebra R Ω) :
     toTarget A Ω (indEtaleAbsorptionRingEquiv R Ω A x) = toTarget R Ω x := by
   rw [indEtaleAbsorptionRingEquiv_apply, toTarget_map, RingHom.id_apply]
+
 /-- `indEtaleAbsorptionRingEquiv R Ω A` carries `indEtaleLift` to `algebraMap A (algebra A Ω)`. -/
 @[grind =] theorem indEtaleAbsorptionRingEquiv_indEtaleLift (a : A) :
     indEtaleAbsorptionRingEquiv R Ω A (indEtaleLift (IsScalarTower.toAlgHom R A Ω) a) =
       algebraMap A (algebra A Ω) a := DFunLike.congr_fun (map_comp_indEtaleLift R Ω A) a
+
 /-- The inverse of `indEtaleAbsorptionRingEquiv R Ω A` sends `algebraMap A (algebra A Ω) a` to
 `indEtaleLift (IsScalarTower.toAlgHom R A Ω) a`. -/
 @[simp, grind =] theorem indEtaleAbsorptionRingEquiv_symm_algebraMap (a : A) :
     (indEtaleAbsorptionRingEquiv R Ω A).symm (algebraMap A (algebra A Ω) a) =
       indEtaleLift (IsScalarTower.toAlgHom R A Ω) a := indEtaleBackward_algebraMap R Ω A a
+
 /-- The inverse of `indEtaleAbsorptionRingEquiv R Ω A` intertwines target evaluations into `Ω`. -/
 @[simp, grind =] theorem toTarget_indEtaleAbsorptionRingEquiv_symm (y : algebra A Ω) :
     toTarget R Ω ((indEtaleAbsorptionRingEquiv R Ω A).symm y) = toTarget A Ω y :=
@@ -274,9 +288,11 @@ variable (R Ω A : Type u) [CommRing R] [CommRing Ω] [Algebra R Ω]
 /-- Pointed étale absorption isomorphism `algebra R Ω ≃+* algebra A Ω`. -/
 noncomputable def etaleAbsorptionRingEquiv : algebra R Ω ≃+* algebra A Ω :=
   indEtaleAbsorptionRingEquiv R Ω A
+
 /-- `etaleAbsorptionRingEquiv` specializes `indEtaleAbsorptionRingEquiv` to étale algebras. -/
 theorem etaleAbsorptionRingEquiv_def :
     etaleAbsorptionRingEquiv R Ω A = indEtaleAbsorptionRingEquiv R Ω A := by rfl
+
 /-- Pointwise evaluation of `etaleAbsorptionRingEquiv R Ω A`. -/
 @[simp, grind =] theorem etaleAbsorptionRingEquiv_apply (x : algebra R Ω) :
     etaleAbsorptionRingEquiv R Ω A x = map (algebraMap R A) (RingHom.id Ω)
@@ -298,17 +314,21 @@ noncomputable def targetCongr (e : Ω ≃ₐ[R] Ω') : algebra R Ω ≃ₐ[R] al
     (map (RingHom.id R) e.toRingHom (RingHom.ext fun r ↦ by simp [e.commutes r]))
     (map (RingHom.id R) e.symm.toRingHom (RingHom.ext fun r ↦ by simp [e.symm.commutes r]))
     (map_algEquiv_comp_symm e) (map_algEquiv_comp_symm e.symm)) (fun r ↦ by simp)
+
 /-- Underlying forward ring homomorphism of `targetCongr`. -/
 theorem targetCongr_def (e : Ω ≃ₐ[R] Ω') :
     (targetCongr e : algebra R Ω →+* algebra R Ω') =
       map (RingHom.id R) e.toRingHom (RingHom.ext fun r ↦ by simp [e.commutes r]) := by rfl
+
 /-- Pointwise evaluation of `targetCongr e`. -/
 @[simp, grind =] theorem targetCongr_apply (e : Ω ≃ₐ[R] Ω') (x : algebra R Ω) :
     targetCongr e x =
       map (RingHom.id R) e.toRingHom (RingHom.ext fun r ↦ by simp [e.commutes r]) x := by rfl
+
 /-- The inverse of `targetCongr e` is `targetCongr e.symm`. -/
 @[simp, grind =] theorem targetCongr_symm (e : Ω ≃ₐ[R] Ω') :
     (targetCongr e).symm = targetCongr e.symm := by ext x; rfl
+
 /-- `targetCongr` sends the identity equivalence `AlgEquiv.refl` to `AlgEquiv.refl`. -/
 @[simp, grind =] theorem targetCongr_refl :
     targetCongr (AlgEquiv.refl : Ω ≃ₐ[R] Ω) = AlgEquiv.refl := by
@@ -318,6 +338,7 @@ theorem targetCongr_def (e : Ω ≃ₐ[R] Ω') :
 theorem targetCongr_trans (e₁ : Ω ≃ₐ[R] Ω') (e₂ : Ω' ≃ₐ[R] Ω'') :
     (targetCongr e₁).trans (targetCongr e₂) = targetCongr (e₁.trans e₂) := by
   ext x; simp only [AlgEquiv.trans_apply, targetCongr_apply, map_map]; rfl
+
 /-- `targetCongr e` intertwines `toTarget R Ω` and `toTarget R Ω'` via `e`. -/
 @[grind =] theorem toTarget_targetCongr (e : Ω ≃ₐ[R] Ω') (x : algebra R Ω) :
     toTarget R Ω' (targetCongr e x) = e (toTarget R Ω x) := by
@@ -339,10 +360,12 @@ noncomputable def localizationLift (hM : ∀ m ∈ M, IsUnit (algebraMap R Ω m)
     S →ₐ[R] algebra R Ω :=
   IsLocalization.liftAlgHom (M := M) (f := Algebra.ofId R (algebra R Ω))
     fun m ↦ isUnit_algebraMap_of_isUnit_target (hM m.1 m.2)
+
 /-- Explicit description of `localizationLift` via `IsLocalization.liftAlgHom`. -/
 theorem localizationLift_def (hM : ∀ m ∈ M, IsUnit (algebraMap R Ω m)) :
     localizationLift M S hM = IsLocalization.liftAlgHom (M := M) (f := Algebra.ofId R (algebra R Ω))
       (fun m ↦ isUnit_algebraMap_of_isUnit_target (hM m.1 m.2)) := by rfl
+
 /-- `localizationLift M S hM` commutes with the canonical maps from `R`. -/
 @[grind =] theorem localizationLift_algebraMap
     (hM : ∀ m ∈ M, IsUnit (algebraMap R Ω m)) (r : R) :
@@ -359,24 +382,29 @@ variable [Algebra S Ω] [IsScalarTower R S Ω]
   change toTarget R Ω (localizationLift M S hM (algebraMap R S r)) =
     algebraMap S Ω (algebraMap R S r)
   rw [localizationLift_algebraMap, (toTarget R Ω).commutes, IsScalarTower.algebraMap_apply R S Ω]
+
 private theorem localizationLift_eq_indEtaleLift (hM : ∀ m ∈ M, IsUnit (algebraMap R Ω m)) :
     have : TauCeti.Algebra.IndEtale R S := TauCeti.Algebra.IndEtale.of_isLocalization M
     localizationLift M S hM = indEtaleLift (IsScalarTower.toAlgHom R S Ω) := by
   have : TauCeti.Algebra.IndEtale R S := TauCeti.Algebra.IndEtale.of_isLocalization M
   exact eq_indEtaleLift (AlgHom.ext (toTarget_localizationLift M S hM))
+
 variable (R Ω) in
 /-- Localization invariance `algebra R Ω ≃+* algebra S Ω` for `IsLocalization M S` over `Ω`. -/
 noncomputable def localizationRingEquiv : algebra R Ω ≃+* algebra S Ω :=
   have : TauCeti.Algebra.IndEtale R S := TauCeti.Algebra.IndEtale.of_isLocalization M
   indEtaleAbsorptionRingEquiv R Ω S
+
 /-- Underlying forward ring homomorphism of `localizationRingEquiv`. -/
 theorem localizationRingEquiv_def :
     (localizationRingEquiv R Ω M S : algebra R Ω →+* algebra S Ω) = map (algebraMap R S)
       (RingHom.id Ω) (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R S Ω]) := by rfl
+
 /-- Pointwise evaluation of `localizationRingEquiv R Ω M S`. -/
 @[simp, grind =] theorem localizationRingEquiv_apply (x : algebra R Ω) :
     localizationRingEquiv R Ω M S x = map (algebraMap R S) (RingHom.id Ω)
       (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R S Ω]) x := by rfl
+
 /-- The inverse of `localizationRingEquiv R Ω M S` sends `algebraMap S (algebra S Ω) s` to
 `localizationLift M S _ s`. -/
 @[simp, grind =] theorem localizationRingEquiv_symm_algebraMap (s : S) :
@@ -387,6 +415,7 @@ theorem localizationRingEquiv_def :
   have : TauCeti.Algebra.IndEtale R S := TauCeti.Algebra.IndEtale.of_isLocalization M
   change (indEtaleAbsorptionRingEquiv R Ω S).symm (algebraMap S (algebra S Ω) s) = _
   rw [indEtaleAbsorptionRingEquiv_symm_algebraMap, ← localizationLift_eq_indEtaleLift M S]
+
 /-- `localizationRingEquiv R Ω M S` intertwines target evaluations into `Ω`. -/
 @[grind =] theorem toTarget_localizationRingEquiv (x : algebra R Ω) :
     toTarget S Ω (localizationRingEquiv R Ω M S x) = toTarget R Ω x := by
@@ -434,6 +463,7 @@ noncomputable def primeStalkRingEquiv :
     algebra R Ω ≃+* algebra (Localization.AtPrime (RingHom.ker (algebraMap R Ω))) Ω :=
   localizationRingEquiv R Ω (RingHom.ker (algebraMap R Ω)).primeCompl
     (Localization.AtPrime (RingHom.ker (algebraMap R Ω)))
+
 /-- Underlying forward ring homomorphism of `primeStalkRingEquiv`. -/
 theorem primeStalkRingEquiv_def :
     (primeStalkRingEquiv R Ω :
@@ -441,18 +471,21 @@ theorem primeStalkRingEquiv_def :
       map (algebraMap R (Localization.AtPrime (RingHom.ker (algebraMap R Ω)))) (RingHom.id Ω)
         (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R
           (Localization.AtPrime (RingHom.ker (algebraMap R Ω))) Ω]) := by rfl
+
 /-- Pointwise evaluation of `primeStalkRingEquiv R Ω`. -/
 @[simp, grind =] theorem primeStalkRingEquiv_apply (x : algebra R Ω) :
     primeStalkRingEquiv R Ω x =
       map (algebraMap R (Localization.AtPrime (RingHom.ker (algebraMap R Ω)))) (RingHom.id Ω)
         (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R
           (Localization.AtPrime (RingHom.ker (algebraMap R Ω))) Ω]) x := by rfl
+
 /-- `primeStalkRingEquiv R Ω` intertwines target evaluations into `Ω`. -/
 @[grind =] theorem toTarget_primeStalkRingEquiv (x : algebra R Ω) :
     toTarget (Localization.AtPrime (RingHom.ker (algebraMap R Ω))) Ω
         (primeStalkRingEquiv R Ω x) = toTarget R Ω x :=
   toTarget_localizationRingEquiv (RingHom.ker (algebraMap R Ω)).primeCompl
     (Localization.AtPrime (RingHom.ker (algebraMap R Ω))) x
+
 /-- `primeStalkRingEquiv` carries `maximalIdeal (algebra R Ω)` onto the stalk maximal ideal. -/
 @[simp, grind =] theorem map_maximalIdeal_primeStalkRingEquiv :
     (maximalIdeal (algebra R Ω)).map (primeStalkRingEquiv R Ω :
@@ -519,6 +552,7 @@ noncomputable def pairHenselizationRingEquiv (hIJ : I.map (algebraMap R S) ≤ J
   have : IsScalarTower R (Henselization.algebra I) S :=
     IsScalarTower.of_algebraMap_eq fun r ↦ ((Henselization.lift hIJ).commutes r).symm
   indEtaleAbsorptionRingEquiv R S (Henselization.algebra I)
+
 /-- Underlying forward ring homomorphism of `pairHenselizationRingEquiv`. -/
 theorem pairHenselizationRingEquiv_def (hIJ : I.map (algebraMap R S) ≤ J) :
     let := pairHenselizationAlgebra I J hIJ
@@ -526,6 +560,7 @@ theorem pairHenselizationRingEquiv_def (hIJ : I.map (algebraMap R S) ≤ J) :
       map (algebraMap R (Henselization.algebra I)) (RingHom.id S) (RingHom.ext fun r ↦ by
         change RingHom.id S (algebraMap R S r) =
           Henselization.lift hIJ (algebraMap R (Henselization.algebra I) r); simp) := by rfl
+
 /-- Pointwise evaluation of `pairHenselizationRingEquiv I J hIJ`. -/
 @[simp] theorem pairHenselizationRingEquiv_apply (hIJ : I.map (algebraMap R S) ≤ J)
     (x : algebra R S) :
@@ -534,6 +569,7 @@ theorem pairHenselizationRingEquiv_def (hIJ : I.map (algebraMap R S) ≤ J) :
       map (algebraMap R (Henselization.algebra I)) (RingHom.id S) (RingHom.ext fun r ↦ by
         change RingHom.id S (algebraMap R S r) =
           Henselization.lift hIJ (algebraMap R (Henselization.algebra I) r); simp) x := by rfl
+
 /-- `pairHenselizationRingEquiv` intertwines target evaluations into `S`. -/
 theorem toTarget_pairHenselizationRingEquiv (hIJ : I.map (algebraMap R S) ≤ J)
     (x : algebra R S) :
@@ -544,6 +580,7 @@ theorem toTarget_pairHenselizationRingEquiv (hIJ : I.map (algebraMap R S) ≤ J)
   have : IsScalarTower R (Henselization.algebra I) S :=
     IsScalarTower.of_algebraMap_eq fun r ↦ ((Henselization.lift hIJ).commutes r).symm
   exact toTarget_indEtaleAbsorptionRingEquiv R S (Henselization.algebra I) x
+
 /-- The inverse of `pairHenselizationRingEquiv I J hIJ` sends `algebraMap _ _ y` to
 `indEtaleLift (Henselization.lift hIJ) y`. -/
 @[simp] theorem pairHenselizationRingEquiv_symm_algebraMap (hIJ : I.map (algebraMap R S) ≤ J)
@@ -577,16 +614,19 @@ noncomputable def fromHenselizationAbsorptionAlgEquiv :
     rw [indEtaleAbsorptionRingEquiv_apply, map_algebraMap,
       IsScalarTower.algebraMap_apply R (Henselization.algebra (maximalIdeal R))
         (algebra (Henselization.algebra (maximalIdeal R)) Ω)]
+
 /-- Underlying `RingEquiv` of `fromHenselizationAbsorptionAlgEquiv`. -/
 theorem fromHenselizationAbsorptionAlgEquiv_def :
     (fromHenselizationAbsorptionAlgEquiv R Ω).toRingEquiv =
       indEtaleAbsorptionRingEquiv R Ω (Henselization.algebra (maximalIdeal R)) := by rfl
+
 /-- Pointwise evaluation of `fromHenselizationAbsorptionAlgEquiv R Ω`. -/
 @[simp, grind =] theorem fromHenselizationAbsorptionAlgEquiv_apply (x : algebra R Ω) :
     fromHenselizationAbsorptionAlgEquiv R Ω x =
       map (algebraMap R (Henselization.algebra (maximalIdeal R))) (RingHom.id Ω)
         (RingHom.ext fun r ↦ by simp [IsScalarTower.algebraMap_apply R
           (Henselization.algebra (maximalIdeal R)) Ω]) x := by rfl
+
 /-- `fromHenselizationAbsorptionAlgEquiv R Ω` intertwines target evaluations into `Ω`. -/
 @[grind =] theorem toTarget_fromHenselizationAbsorptionAlgEquiv (x : algebra R Ω) :
     toTarget (Henselization.algebra (maximalIdeal R)) Ω
@@ -605,6 +645,7 @@ image of `y`. -/
     (fromHenselization R Ω y) = _
   rw [← eq_fromHenselization R Ω (indEtaleLift (IsScalarTower.toAlgHom R _ Ω)),
     indEtaleAbsorptionRingEquiv_indEtaleLift]
+
 /-- The inverse of `fromHenselizationAbsorptionAlgEquiv R Ω` sends the structure map image of `y`
 back to `fromHenselization R Ω y`. -/
 @[simp, grind =] theorem fromHenselizationAbsorptionAlgEquiv_symm_algebraMap
@@ -684,9 +725,11 @@ theorem bijective_fromHenselization : Function.Bijective (fromHenselization R Ω
 noncomputable def fromHenselizationAlgEquivOfIsSepClosed :
     Henselization.algebra (maximalIdeal R) ≃ₐ[R] algebra R Ω :=
   AlgEquiv.ofBijective (fromHenselization R Ω) (bijective_fromHenselization R Ω)
+
 /-- Underlying `R`-algebra homomorphism of `fromHenselizationAlgEquivOfIsSepClosed`. -/
 theorem fromHenselizationAlgEquivOfIsSepClosed_def :
     (fromHenselizationAlgEquivOfIsSepClosed R Ω).toAlgHom = fromHenselization R Ω := by rfl
+
 /-- Pointwise evaluation of `fromHenselizationAlgEquivOfIsSepClosed R Ω`. -/
 @[simp, grind =] theorem fromHenselizationAlgEquivOfIsSepClosed_apply
     (x : Henselization.algebra (maximalIdeal R)) :
@@ -717,6 +760,7 @@ noncomputable def towerAlgEquiv
   AlgEquiv.ofRingEquiv (f := indEtaleAbsorptionRingEquiv R Ψ (algebra R Ω)) fun r ↦ by
     rw [indEtaleAbsorptionRingEquiv_apply, map_algebraMap,
       IsScalarTower.algebraMap_apply R (algebra R Ω) (algebra (algebra R Ω) Ψ)]
+
 /-- Underlying forward ring homomorphism of `towerAlgEquiv`. -/
 theorem towerAlgEquiv_def
     (hΨ : algebraMap (algebra R Ω) Ψ = (algebraMap Ω Ψ).comp (toTarget R Ω).toRingHom) :
@@ -725,6 +769,7 @@ theorem towerAlgEquiv_def
         (by have := isScalarTower_of_target_eq R Ω Ψ hΨ
             exact RingHom.ext fun r ↦ by
               simp [IsScalarTower.algebraMap_apply R (algebra R Ω) Ψ]) := by rfl
+
 /-- Pointwise evaluation of `towerAlgEquiv R Ω Ψ hΨ`. -/
 @[simp, grind =] theorem towerAlgEquiv_apply
     (hΨ : algebraMap (algebra R Ω) Ψ = (algebraMap Ω Ψ).comp (toTarget R Ω).toRingHom)
@@ -733,12 +778,14 @@ theorem towerAlgEquiv_def
       (by have := isScalarTower_of_target_eq R Ω Ψ hΨ
           exact RingHom.ext fun r ↦ by
             simp [IsScalarTower.algebraMap_apply R (algebra R Ω) Ψ]) x := by rfl
+
 /-- `towerAlgEquiv R Ω Ψ hΨ` intertwines target evaluations into `Ψ`. -/
 @[grind =] theorem toTarget_towerAlgEquiv
     (hΨ : algebraMap (algebra R Ω) Ψ = (algebraMap Ω Ψ).comp (toTarget R Ω).toRingHom)
     (x : algebra R Ψ) :
     toTarget (algebra R Ω) Ψ (towerAlgEquiv R Ω Ψ hΨ x) = toTarget R Ψ x := by
   rw [towerAlgEquiv_apply, toTarget_map, RingHom.id_apply]
+
 /-- The inverse of `towerAlgEquiv R Ω Ψ hΨ` sends `algebraMap _ _ y` to the functorial map along
 `(id R, algebraMap Ω Ψ)`. -/
 @[simp, grind =] theorem towerAlgEquiv_symm_algebraMap
@@ -768,6 +815,7 @@ noncomputable def towerSelfRingEquiv :
   let : Algebra (algebra R Ω) Ψ := ((algebraMap Ω Ψ).comp (toTarget R Ω).toRingHom).toAlgebra
   have := isScalarTower_of_target_eq R Ω Ψ rfl
   indEtaleAbsorptionRingEquiv R Ψ (algebra R Ω)
+
 /-- Underlying forward ring homomorphism of `towerSelfRingEquiv`. -/
 theorem towerSelfRingEquiv_def :
     let : Algebra (algebra R Ω) Ψ := ((algebraMap Ω Ψ).comp (toTarget R Ω).toRingHom).toAlgebra
@@ -790,11 +838,14 @@ noncomputable def autCongr : (Ω ≃ₐ[R] Ω) →* (algebra R Ω ≃ₐ[R] alge
   toFun := targetCongr
   map_one' := targetCongr_refl
   map_mul' σ τ := (targetCongr_trans τ σ).symm
+
 /-- `autCongr` acts on `σ : Ω ≃ₐ[R] Ω` by `targetCongr σ`. -/
 theorem autCongr_def (σ : Ω ≃ₐ[R] Ω) : autCongr R Ω σ = targetCongr σ := by rfl
+
 /-- Pointwise evaluation of `autCongr R Ω σ`. -/
 @[simp, grind =] theorem autCongr_apply (σ : Ω ≃ₐ[R] Ω) (x : algebra R Ω) :
     autCongr R Ω σ x = targetCongr σ x := by rfl
+
 /-- `autCongr R Ω σ` intertwines `toTarget R Ω` with `σ`. -/
 @[grind =] theorem toTarget_autCongr_apply (σ : Ω ≃ₐ[R] Ω) (x : algebra R Ω) :
     toTarget R Ω (autCongr R Ω σ x) = σ (toTarget R Ω x) := toTarget_targetCongr σ x
@@ -827,12 +878,14 @@ private theorem toResidueFieldAlgHom_commutes
   rw [← ResidueField.algebraMap_eq, ← IsScalarTower.algebraMap_apply R (ResidueField R) Ω,
     ← (toTarget R Ω).commutes r, residueFieldEquiv_symm_toTarget, ResidueField.map_residue,
     AlgHom.toRingHom_eq_coe, RingHom.coe_coe, f.commutes r, residueFieldEquiv_residue]
+
 private noncomputable def localEndToTargetEnd
     (f : {g : algebra R Ω →ₐ[R] algebra R Ω // IsLocalHom g}) : Ω →ₐ[ResidueField R] Ω :=
   have : IsLocalHom f.1.toRingHom := ⟨f.2.map_nonunit⟩
   AlgHom.mk ((residueFieldEquiv R Ω).toRingHom.comp
     ((ResidueField.map f.1.toRingHom).comp (residueFieldEquiv R Ω).symm.toRingHom))
     (toResidueFieldAlgHom_commutes R Ω f.1)
+
 private theorem localEndToTargetEnd_toTarget
     (f : {g : algebra R Ω →ₐ[R] algebra R Ω // IsLocalHom g}) (x : algebra R Ω) :
     localEndToTargetEnd R Ω f (toTarget R Ω x) = toTarget R Ω (f.1 x) := by
@@ -860,20 +913,24 @@ noncomputable def localEndEquiv :
     obtain ⟨x, rfl⟩ := toTarget_surjective R Ω α
     rw [localEndToTargetEnd_toTarget, ← residueFieldEquiv_residue, residue_lift]
     exact (residueFieldEquiv R Ω).apply_symm_apply _
+
 /-- Underlying ring homomorphism of `localEndEquiv R Ω f` via `ResidueField.map`. -/
 theorem localEndEquiv_def (f : {g : algebra R Ω →ₐ[R] algebra R Ω // IsLocalHom g}) :
     have : IsLocalHom f.1.toRingHom := ⟨f.2.map_nonunit⟩
     (localEndEquiv R Ω f : Ω →+* Ω) = (residueFieldEquiv R Ω).toRingHom.comp
       ((ResidueField.map f.1.toRingHom).comp (residueFieldEquiv R Ω).symm.toRingHom) := by rfl
+
 /-- Compatibility of `localEndEquiv R Ω f` with `toTarget R Ω`. -/
 @[simp, grind =] theorem localEndEquiv_apply_toTarget
     (f : {g : algebra R Ω →ₐ[R] algebra R Ω // IsLocalHom g}) (x : algebra R Ω) :
     localEndEquiv R Ω f (toTarget R Ω x) = toTarget R Ω (f.1 x) :=
   localEndToTargetEnd_toTarget R Ω f x
+
 /-- The underlying `R`-algebra endomorphism of `(localEndEquiv R Ω).symm φ`. -/
 @[simp, grind =] theorem localEndEquiv_symm_apply (φ : Ω →ₐ[ResidueField R] Ω) :
     ((localEndEquiv R Ω).symm φ).1 =
       lift R Ω ((residueFieldEquiv R Ω).symm.toAlgHom.comp (φ.restrictScalars R)) := by rfl
+
 private noncomputable def autToTargetAut (σ : algebra R Ω ≃ₐ[R] algebra R Ω) :
     Ω ≃ₐ[ResidueField R] Ω :=
   AlgEquiv.ofAlgHom
@@ -911,16 +968,19 @@ noncomputable def autMulEquiv :
       localEndEquiv R Ω _ (localEndEquiv R Ω _ (toTarget R Ω x))
     rw [localEndEquiv_apply_toTarget, localEndEquiv_apply_toTarget, localEndEquiv_apply_toTarget]
     rfl
+
 /-- Underlying `ResidueField R`-algebra endomorphism of `autMulEquiv R Ω σ`. -/
 theorem autMulEquiv_def (σ : algebra R Ω ≃ₐ[R] algebra R Ω) :
     (autMulEquiv R Ω σ).toAlgHom =
       localEndEquiv R Ω ⟨σ.toAlgHom, ⟨fun _ ha ↦ (MulEquiv.isUnit_map σ.toRingEquiv).mp ha⟩⟩ := by
   rfl
+
 /-- Compatibility of `autMulEquiv R Ω σ` with `toTarget R Ω`. -/
 @[simp, grind =] theorem autMulEquiv_apply_toTarget
     (σ : algebra R Ω ≃ₐ[R] algebra R Ω) (x : algebra R Ω) :
     autMulEquiv R Ω σ (toTarget R Ω x) = toTarget R Ω (σ x) :=
   localEndEquiv_apply_toTarget R Ω ⟨σ.toAlgHom, isLocalHom_of_algEquiv σ⟩ x
+
 /-- Pointwise evaluation of `(autMulEquiv R Ω).symm τ`. -/
 @[simp, grind =] theorem autMulEquiv_symm_apply
     (τ : Ω ≃ₐ[ResidueField R] Ω) (x : algebra R Ω) :
@@ -933,10 +993,12 @@ open Polynomial
 /-- `(5) ⊆ ℤ` is a prime ideal. -/
 scoped instance isPrime_span_five_int : (Ideal.span {(5 : ℤ)}).IsPrime :=
   Ideal.isPrime_span_singleton_of_prime (Nat.prime_iff_prime_int.mp (by decide : Nat.Prime 5))
+
 private instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- The `1`-dimensional local ring `ℤ_{(5)} = Localization.AtPrime (Ideal.span {(5 : ℤ)})`. -/
 abbrev ZLoc5 : Type := Localization.AtPrime (Ideal.span {(5 : ℤ)})
+
 private theorem irreducible_X_sq_sub_two_zmod5 :
     Irreducible (X ^ 2 - C (2 : ZMod 5) : (ZMod 5)[X]) := by
   have hdeg : (X ^ 2 - C (2 : ZMod 5) : (ZMod 5)[X]).natDegree = 2 := by compute_degree!
@@ -952,12 +1014,15 @@ scoped instance fact_irreducible_X_sq_sub_two_zmod5 :
 
 /-- The quadratic separable field extension `𝔽₅[X] ⧸ (X ^ 2 - 2)` of `𝔽₅`. -/
 abbrev QuadF5 : Type := AdjoinRoot (X ^ 2 - C (2 : ZMod 5) : (ZMod 5)[X])
+
 private instance finiteDimensional_quadF5 : FiniteDimensional (ZMod 5) QuadF5 :=
   (AdjoinRoot.powerBasis irreducible_X_sq_sub_two_zmod5.ne_zero).finite
+
 private noncomputable def zloc5ToZMod5 : ZLoc5 →+* ZMod 5 :=
   IsLocalization.lift (M := (Ideal.span {(5 : ℤ)}).primeCompl) (g := Int.castRingHom (ZMod 5))
     fun m ↦ isUnit_iff_ne_zero.mpr fun h0 ↦
       m.2 (Ideal.mem_span_singleton.mpr (by simpa [ZMod.intCast_zmod_eq_zero_iff_dvd] using h0))
+
 private theorem ker_zloc5ToZMod5 : RingHom.ker zloc5ToZMod5 = maximalIdeal ZLoc5 := by
   have : IsLocalHom zloc5ToZMod5 := ((local_hom_tfae zloc5ToZMod5).out 1 3).mpr <| by
     rw [maximalIdeal_eq_bot, ← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map,
@@ -975,6 +1040,7 @@ noncomputable def residueZLoc5Equiv : ResidueField ZLoc5 ≃+* ZMod 5 :=
 /-- Canonical `ResidueField ZLoc5`-algebra structure on `QuadF5` via `residueZLoc5Equiv`. -/
 noncomputable instance algebraResidueZLoc5QuadF5 : Algebra (ResidueField ZLoc5) QuadF5 :=
   ((algebraMap (ZMod 5) QuadF5).comp residueZLoc5Equiv.toRingHom).toAlgebra
+
 private theorem algebraMap_residueZLoc5_quadF5 (k : ResidueField ZLoc5) :
     algebraMap (ResidueField ZLoc5) QuadF5 k =
       algebraMap (ZMod 5) QuadF5 (residueZLoc5Equiv k) := rfl
@@ -994,6 +1060,7 @@ instance isSeparable_residueZLoc5_quadF5 : Algebra.IsSeparable (ResidueField ZLo
       change algebraMap (ResidueField ZLoc5) QuadF5 (residueZLoc5Equiv.symm a) =
         algebraMap (ZMod 5) QuadF5 a
       rw [algebraMap_residueZLoc5_quadF5, residueZLoc5Equiv.apply_symm_apply])
+
 private theorem eval₂_neg_root_X_sq_sub_two :
     (X ^ 2 - C (2 : ZMod 5) : (ZMod 5)[X]).eval₂ (Algebra.ofId (ZMod 5) QuadF5).toRingHom
       (-AdjoinRoot.root (X ^ 2 - C (2 : ZMod 5))) = 0 := by
@@ -1001,12 +1068,15 @@ private theorem eval₂_neg_root_X_sq_sub_two :
   change (X ^ 2 - C (2 : ZMod 5) : (ZMod 5)[X]).eval₂
     (Algebra.ofId (ZMod 5) QuadF5).toRingHom (AdjoinRoot.root _) = 0 at h0
   simpa only [eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, neg_sq] using h0
+
 private noncomputable def quadConjHom : QuadF5 →ₐ[ZMod 5] QuadF5 :=
   AdjoinRoot.liftAlgHom (X ^ 2 - C (2 : ZMod 5)) (Algebra.ofId (ZMod 5) QuadF5)
     (-AdjoinRoot.root (X ^ 2 - C (2 : ZMod 5))) eval₂_neg_root_X_sq_sub_two
+
 private theorem quadConjHom_root :
     quadConjHom (AdjoinRoot.root (X ^ 2 - C (2 : ZMod 5))) =
       -AdjoinRoot.root (X ^ 2 - C (2 : ZMod 5)) := AdjoinRoot.liftAlgHom_root _ _ _ _
+
 private noncomputable def quadConj : QuadF5 ≃ₐ[ResidueField ZLoc5] QuadF5 :=
   let hinv : quadConjHom.comp quadConjHom = AlgHom.id (ZMod 5) QuadF5 :=
     AdjoinRoot.algHom_ext (by
@@ -1015,6 +1085,7 @@ private noncomputable def quadConj : QuadF5 ≃ₐ[ResidueField ZLoc5] QuadF5 :=
   { e5 with
     commutes' := fun k ↦ by
       rw [algebraMap_residueZLoc5_quadF5]; exact e5.commutes (residueZLoc5Equiv k) }
+
 private theorem quadConj_ne_refl : quadConj ≠ AlgEquiv.refl := by
   intro h
   let r : QuadF5 := AdjoinRoot.root (X ^ 2 - C (2 : ZMod 5))
@@ -1029,6 +1100,7 @@ private theorem quadConj_ne_refl : quadConj ≠ AlgEquiv.refl := by
   rw [(mul_eq_zero.mp h2).resolve_left h2ne, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C,
     zero_pow (by decide : 2 ≠ 0), zero_sub, neg_eq_zero, map_ofNat] at h0
   exact h2ne h0
+
 private theorem not_isField_zloc5 : ¬ IsField ZLoc5 := by
   intro hf
   obtain ⟨u, hu⟩ := hf.mul_inv_cancel (a := algebraMap ℤ ZLoc5 5) fun h0 ↦

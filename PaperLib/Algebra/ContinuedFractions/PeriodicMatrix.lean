@@ -318,6 +318,7 @@ theorem cfDenSeqPred_def (a : ℕ → ℕ) (n : ℕ) :
     cfDenSeqPred a n = match n with | 0 => 0 | k + 1 => cfDenSeq a k := by cases n <;> rfl
 
 @[simp, grind =] theorem cfDenSeqPred_zero (a : ℕ → ℕ) : cfDenSeqPred a 0 = 0 := rfl
+
 @[simp, grind =] theorem cfDenSeqPred_succ (a : ℕ → ℕ) (n : ℕ) :
     cfDenSeqPred a (n + 1) = cfDenSeq a n := rfl
 
@@ -331,6 +332,7 @@ theorem cfNumSeqIntPred_def (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
 
 @[simp, grind =] theorem cfNumSeqIntPred_zero (a₀ : ℤ) (a : ℕ → ℕ) :
     cfNumSeqIntPred a₀ a 0 = 1 := rfl
+
 @[simp, grind =] theorem cfNumSeqIntPred_succ (a₀ : ℤ) (a : ℕ → ℕ) (n : ℕ) :
     cfNumSeqIntPred a₀ a (n + 1) = cfNumSeqInt a₀ a n := rfl
 

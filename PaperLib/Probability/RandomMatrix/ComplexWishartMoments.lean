@@ -65,6 +65,7 @@ open scoped BigOperators ComplexOrder ENNReal Matrix MatrixOrder NNReal Probabil
 namespace ProbabilityTheory
 
 private abbrev HermMat (k : ℕ) := selfAdjoint.submodule ℝ (Matrix (Fin k) (Fin k) ℂ)
+
 private abbrev CMat (k : ℕ) := Matrix (Fin k) (Fin k) ℂ
 
 /-! ### 1. Standard complex Gaussian matrices, bi-unitary invariance, and Frobenius moments -/

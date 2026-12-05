@@ -79,11 +79,13 @@ theorem progressIndex_zero_vec {d : ℕ} {α : ℝ} (hα : 0 ≤ α) :
 /-- The progress index never exceeds the ambient dimension `d`. -/
 theorem progressIndex_le_dim (α : ℝ) {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     progressIndex α x ≤ d := by rw [progressIndex_def]; exact Finset.sup_le fun i _ ↦ i.isLt
+
 /-- Any coordinate exceeding threshold `α` gives a lower bound on `progressIndex α x`. -/
 theorem le_progressIndex_of_abs_lt {α : ℝ} {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} {i : Fin d}
     (hi : α < |x i|) : i.val + 1 ≤ progressIndex α x := by
   rw [progressIndex_def]; refine Finset.le_sup (f := fun j : Fin d ↦ j.val + 1) ?_
   rw [Finset.mem_filter]; exact ⟨Finset.mem_univ i, hi⟩
+
 /-- `progressIndex α x = 0` if and only if all coordinates satisfy `|x i| ≤ α`. -/
 theorem progressIndex_eq_zero_iff {α : ℝ} {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     progressIndex α x = 0 ↔ ∀ i : Fin d, |x i| ≤ α := by
@@ -93,10 +95,12 @@ theorem progressIndex_eq_zero_iff {α : ℝ} {d : ℕ} {x : EuclideanSpace ℝ (
     have hemp : Finset.univ.filter (fun i : Fin d ↦ α < |x i|) = ∅ := by
       ext i; simp [not_lt.mpr (h i)]
     rw [hemp, Finset.sup_empty]; rfl
+
 /-- Every coordinate at or past `progressIndex α x` has magnitude at most `α`. -/
 theorem abs_le_of_progressIndex_le {α : ℝ} {d : ℕ} {x : EuclideanSpace ℝ (Fin d)}
     (i : Fin d) (hi : progressIndex α x ≤ i.val) : |x i| ≤ α := by
   by_contra! hlt; have := le_progressIndex_of_abs_lt hlt; omega
+
 /-- If `progressIndex α x > 0`, there is a witness coordinate `i` attaining
 `i.val + 1 = progressIndex α x` with `α < |x i|`. -/
 theorem exists_abs_gt_of_pos_progressIndex {α : ℝ} {d : ℕ} {x : EuclideanSpace ℝ (Fin d)}
@@ -112,31 +116,37 @@ theorem exists_abs_gt_of_pos_progressIndex {α : ℝ} {d : ℕ} {x : EuclideanSp
     omega
   obtain ⟨i, hi_mem, hi_max⟩ := Finset.exists_mem_eq_sup s hs (fun j : Fin d ↦ j.val + 1)
   exact ⟨i, by rw [progressIndex_def]; exact hi_max.symm, (Finset.mem_filter.mp hi_mem).2⟩
+
 /-- `progressIndex α x` is antitone in the threshold `α`. -/
 theorem progressIndex_antitone {α β : ℝ} {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (hαβ : α ≤ β) :
     progressIndex β x ≤ progressIndex α x := by
   rw [progressIndex_def, progressIndex_def]; refine Finset.sup_mono fun i hi ↦ ?_
   rw [Finset.mem_filter] at hi ⊢; exact ⟨hi.1, hαβ.trans_lt hi.2⟩
+
 /-- Positive scalar rescaling shifts the progress-index threshold inversely. -/
 theorem progressIndex_smul {c α : ℝ} (hc : 0 < c) {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     progressIndex α (c • x) = progressIndex (α / c) x := by
   rw [progressIndex_def, progressIndex_def]; congr 1; ext i
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, WithLp.ofLp_smul, Pi.smul_apply,
     smul_eq_mul, abs_mul, abs_of_pos hc, div_lt_iff₀' hc]
+
 /-- For `0 ≤ α`, scaling any vector by `0` yields progress index `0`. -/
 theorem progressIndex_zero_smul {α : ℝ} (hα : 0 ≤ α) {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     progressIndex α ((0 : ℝ) • x) = 0 := by rw [zero_smul, progressIndex_zero_vec hα]
+
 /-- Pointwise implication between active-coordinate predicates implies progress-index ordering. -/
 theorem progressIndex_le_of_abs_lt_imp {α β : ℝ} {d : ℕ} {x y : EuclideanSpace ℝ (Fin d)}
     (himp : ∀ i : Fin d, α < |x i| → β < |y i|) : progressIndex α x ≤ progressIndex β y := by
   rw [progressIndex_def]; refine Finset.sup_le fun i hi ↦ ?_
   rw [Finset.mem_filter] at hi; exact le_progressIndex_of_abs_lt (himp i hi.2)
+
 /-- For `0 ≤ α`, support inclusion `Function.support ⇑x ⊆ Function.support ⇑y` yields
 `progressIndex α x ≤ progressIndex 0 y`. -/
 theorem progressIndex_le_of_support_subset {α : ℝ} (hα : 0 ≤ α) {d : ℕ}
     {x y : EuclideanSpace ℝ (Fin d)} (hsub : Function.support ⇑x ⊆ Function.support ⇑y) :
     progressIndex α x ≤ progressIndex 0 y :=
   progressIndex_le_of_abs_lt_imp fun _ hi ↦ abs_pos.mpr (hsub (abs_pos.mp (hα.trans_lt hi)))
+
 /-- For `0 ≤ α`, if every nonzero coordinate of `x` has index `< k`, then
 `progressIndex α x ≤ k`. -/
 theorem progressIndex_le_of_support_lt {α : ℝ} (hα : 0 ≤ α) {d k : ℕ}
@@ -1180,15 +1190,19 @@ section Scaled
 
 /-- Scalar-dilated objective `x ↦ a * f (lam⁻¹ • x)`. -/
 def scaledFun (a lam : ℝ) {E : Type*} [SMul ℝ E] (f : E → ℝ) (x : E) : ℝ := a * f (lam⁻¹ • x)
+
 /-- Definitional formula for `Optimization.scaledFun`. -/
 theorem scaledFun_def (a lam : ℝ) {E : Type*} [SMul ℝ E] (f : E → ℝ) (x : E) :
     scaledFun a lam f x = a * f (lam⁻¹ • x) := rfl
+
 /-- Scalar-dilated gradient field `x ↦ (a / lam) • g (lam⁻¹ • x)`. -/
 def scaledGrad (a lam : ℝ) {E : Type*} [SMul ℝ E] (g : E → E) (x : E) : E :=
   (a / lam) • g (lam⁻¹ • x)
+
 /-- Definitional formula for `Optimization.scaledGrad`. -/
 theorem scaledGrad_def (a lam : ℝ) {E : Type*} [SMul ℝ E] (g : E → E) (x : E) :
     scaledGrad a lam g x = (a / lam) • g (lam⁻¹ • x) := rfl
+
 /-- Fréchet derivative rule for `scaledFun a lam f` on any real inner product space. -/
 theorem hasFDerivAt_scaledFun {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a lam : ℝ) {f : E → ℝ} {g : E → E} {x : E}
@@ -1199,6 +1213,7 @@ theorem hasFDerivAt_scaledFun {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   simp only [smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_id', id_eq,
     innerSL_apply_apply, smul_eq_mul, scaledGrad_def, real_inner_smul_left, real_inner_smul_right]
   ring
+
 /-- `TauCeti.HasLipschitzGrad` transfer under `scaledFun` / `scaledGrad`. -/
 theorem hasLipschitzGrad_scaledFun {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {a lam L₀ : ℝ} (ha : 0 ≤ a) (hlam : 0 < lam) {f : E → ℝ} {g : E → E}
@@ -1213,23 +1228,29 @@ theorem hasLipschitzGrad_scaledFun {E : Type*} [NormedAddCommGroup E] [InnerProd
   calc a / lam * ‖g (lam⁻¹ • x) - g (lam⁻¹ • y)‖ ≤ a / lam * (L₀ * (lam⁻¹ * ‖x - y‖)) :=
         mul_le_mul_of_nonneg_left hlip (div_nonneg ha hlam.le)
     _ = a * L₀ / lam ^ 2 * ‖x - y‖ := by field_simp [hlam.ne']
+
 /-- Smoothly scaled zero-chain objective `(L * lam^2 / 152) * arjevaniHardChain d (lam⁻¹ • x)`. -/
 def arjevaniScaledChain (d : ℕ) (L lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   scaledFun (L * lam ^ 2 / 152) lam (arjevaniHardChain d) x
+
 /-- Definitional formula for `Optimization.arjevaniScaledChain`. -/
 theorem arjevaniScaledChain_def (d : ℕ) (L lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     arjevaniScaledChain d L lam x = (L * lam ^ 2 / 152) * arjevaniHardChain d (lam⁻¹ • x) := rfl
+
 /-- Explicit gradient field `(L * lam / 152) • arjevaniHardChainGrad d (lam⁻¹ • x)`. -/
 def arjevaniScaledChainGrad (d : ℕ) (L lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := (L * lam / 152) • arjevaniHardChainGrad d (lam⁻¹ • x)
+
 /-- Definitional formula for `Optimization.arjevaniScaledChainGrad`. -/
 theorem arjevaniScaledChainGrad_def (d : ℕ) (L lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     arjevaniScaledChainGrad d L lam x = (L * lam / 152) • arjevaniHardChainGrad d (lam⁻¹ • x) := rfl
+
 /-- Coordinate evaluation formula for `arjevaniScaledChainGrad`. -/
 @[simp, grind =]
 theorem arjevaniScaledChainGrad_apply (d : ℕ) (L lam : ℝ) (x : EuclideanSpace ℝ (Fin d))
     (j : Fin d) : arjevaniScaledChainGrad d L lam x j =
       (L * lam / 152) * arjevaniHardChainGrad d (lam⁻¹ • x) j := rfl
+
 /-- Fréchet differentiability of `arjevaniScaledChain d L lam` for `lam ≠ 0`. -/
 theorem hasFDerivAt_arjevaniScaledChain (d : ℕ) (L : ℝ) {lam : ℝ} (hlam : lam ≠ 0)
     (x : EuclideanSpace ℝ (Fin d)) : HasFDerivAt (arjevaniScaledChain d L lam)
@@ -1240,6 +1261,7 @@ theorem hasFDerivAt_arjevaniScaledChain (d : ℕ) (L : ℝ) {lam : ℝ} (hlam : 
       arjevaniScaledChainGrad d L lam x := by
     rw [scaledGrad_def, arjevaniScaledChainGrad_def]; congr 1; field_simp [hlam]
   rwa [hgrad] at h
+
 /-- **Scaled `L`-smoothness**: for `0 ≤ L` and `0 < lam`, `arjevaniScaledChain d L lam` has
 `TauCeti.HasLipschitzGrad L`. -/
 theorem hasLipschitzGrad_arjevaniScaledChain (d : ℕ) {L lam : ℝ} (hL : 0 ≤ L) (hlam : 0 < lam) :
@@ -1253,17 +1275,20 @@ theorem hasLipschitzGrad_arjevaniScaledChain (d : ℕ) {L lam : ℝ} (hL : 0 ≤
       Pi.smul_apply, smul_eq_mul, show L * lam ^ 2 / 152 / lam = L * lam / 152 by
         field_simp [hlam.ne']]
   rwa [hL_eq, hgrad_eq] at h
+
 /-- Scaled suboptimality bound `arjevaniScaledChain d L lam 0 - arjevaniScaledChain d L lam x`. -/
 theorem arjevaniScaledChain_zero_sub_le (d : ℕ) {L : ℝ} (hL : 0 ≤ L) (lam : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : arjevaniScaledChain d L lam 0 - arjevaniScaledChain d L lam x ≤
       (L * lam ^ 2 / 152) * (12 * (d : ℝ)) := by
   rw [arjevaniScaledChain_def, arjevaniScaledChain_def, smul_zero, ← mul_sub]
   exact mul_le_mul_of_nonneg_left (arjevaniHardChain_zero_sub_le d (lam⁻¹ • x)) (by positivity)
+
 /-- `arjevaniScaledChain d L lam` is bounded below whenever `0 ≤ L`. -/
 theorem bddBelow_range_arjevaniScaledChain (d : ℕ) {L : ℝ} (hL : 0 ≤ L) (lam : ℝ) :
     BddBelow (Set.range (arjevaniScaledChain d L lam)) :=
   ⟨arjevaniScaledChain d L lam 0 - (L * lam ^ 2 / 152) * (12 * (d : ℝ)), fun _ ⟨x, hx⟩ ↦
     hx ▸ by linarith [arjevaniScaledChain_zero_sub_le d hL lam x]⟩
+
 /-- Scaled infimum suboptimality bound for `arjevaniScaledChain d L lam`. -/
 theorem arjevaniScaledChain_zero_sub_sInf_le (d : ℕ) {L : ℝ} (hL : 0 ≤ L) (lam : ℝ) :
     arjevaniScaledChain d L lam 0 - sInf (Set.range (arjevaniScaledChain d L lam)) ≤
@@ -1273,6 +1298,7 @@ theorem arjevaniScaledChain_zero_sub_sInf_le (d : ℕ) {L : ℝ} (hL : 0 ≤ L) 
     le_csInf (Set.range_nonempty _) fun _ ⟨x, hx⟩ ↦ hx ▸ by
       linarith [arjevaniScaledChain_zero_sub_le d hL lam x]
   linarith
+
 /-- Scaled uniform coordinate gradient bound `|arjevaniScaledChainGrad d L lam x j|`. -/
 theorem norm_arjevaniScaledChainGrad_apply_le (d : ℕ) {L lam : ℝ} (hL : 0 ≤ L) (hlam : 0 ≤ lam)
     (x : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
@@ -1280,6 +1306,7 @@ theorem norm_arjevaniScaledChainGrad_apply_le (d : ℕ) {L lam : ℝ} (hL : 0 �
   rw [arjevaniScaledChainGrad_apply, abs_mul, abs_of_nonneg (by positivity), mul_comm 23]
   exact mul_le_mul_of_nonneg_left (norm_arjevaniHardChainGrad_apply_le d (lam⁻¹ • x) j)
     (by positivity)
+
 /-- Scaled one-step zero-chain propagation for `arjevaniScaledChainGrad`. -/
 theorem progressIndex_arjevaniScaledChainGrad_le (d : ℕ) {L lam : ℝ} (hL : 0 < L)
     (hlam : 0 < lam) (x : EuclideanSpace ℝ (Fin d)) :
@@ -1287,6 +1314,7 @@ theorem progressIndex_arjevaniScaledChainGrad_le (d : ℕ) {L lam : ℝ} (hL : 0
   rw [arjevaniScaledChainGrad_def, progressIndex_smul (by positivity : 0 < L * lam / 152), zero_div]
   have h := progressIndex_arjevaniHardChainGrad_le d (lam⁻¹ • x)
   rwa [progressIndex_smul (inv_pos.mpr hlam), show (1 / 2 : ℝ) / lam⁻¹ = lam / 2 by field_simp] at h
+
 /-- Scaled gradient norm lower bound prior to reaching coordinate `d`. -/
 theorem div_le_norm_arjevaniScaledChainGrad (d : ℕ) {L lam : ℝ} (hL : 0 ≤ L) (hlam : 0 < lam)
     (x : EuclideanSpace ℝ (Fin d)) (hprog : progressIndex lam x < d) :

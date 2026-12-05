@@ -201,10 +201,12 @@ lemma strongBundleGaugeIso_def (G : SimpleGraph V) (H : SimpleGraph W)
     (σ : V → V → (H ≃g H)) (hσ : ∀ ⦃u v : V⦄, G.Adj u v → σ v u = (σ u v).symm)
     (φ : V → (H ≃g H)) (p : V × W) :
     strongBundleGaugeIso G H σ hσ φ p = (p.1, (φ p.1).symm p.2) := rfl
+
 @[simp, grind =] lemma strongBundleGaugeIso_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (σ : V → V → (H ≃g H)) (hσ : ∀ ⦃u v : V⦄, G.Adj u v → σ v u = (σ u v).symm)
     (φ : V → (H ≃g H)) (p : V × W) :
     strongBundleGaugeIso G H σ hσ φ p = (p.1, (φ p.1).symm p.2) := rfl
+
 @[simp, grind =] lemma strongBundleGaugeIso_symm_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (σ : V → V → (H ≃g H)) (hσ : ∀ ⦃u v : V⦄, G.Adj u v → σ v u = (σ u v).symm)
     (φ : V → (H ≃g H)) (p : V × W) :
@@ -217,18 +219,23 @@ def strongBundleDiagEmb (σ : V → V → (H ≃g H)) (u : V) : (V × W) ↪ V �
     dsimp only at h; rcases q₁ with ⟨a₁, b₁⟩; rcases q₂ with ⟨a₂, b₂⟩
     have h1 : a₁ = a₂ := congrArg Prod.fst h; subst h1
     exact Prod.ext rfl ((σ u a₁).injective (congrArg Prod.snd h))
+
 @[simp] lemma strongBundleDiagEmb_apply (σ : V → V → (H ≃g H)) (u : V) (q : V × W) :
     strongBundleDiagEmb σ u q = (q.1, σ u q.1 q.2) := rfl
+
 /-- Twisted horizontal neighbor embedding `u' ↦ (u', σ u u' v)`. -/
 def strongBundleHorizEmb (σ : V → V → (H ≃g H)) (u : V) (v : W) : V ↪ V × W where
   toFun u' := (u', σ u u' v)
   inj' _ _ h := congrArg Prod.fst h
+
 @[simp] lemma strongBundleHorizEmb_apply (σ : V → V → (H ≃g H)) (u u' : V) (v : W) :
     strongBundleHorizEmb σ u v u' = (u', σ u u' v) := rfl
+
 /-- Vertical fiber neighbor embedding `v' ↦ (u, v')`. -/
 def strongBundleVertEmb (u : V) : W ↪ V × W where
   toFun v' := (u, v')
   inj' _ _ h := congrArg Prod.snd h
+
 @[simp] lemma strongBundleVertEmb_apply (u : V) (v' : W) :
     strongBundleVertEmb u v' = (u, v') := rfl
 
@@ -464,13 +471,16 @@ theorem cycleTwist_eq_ite_val (m : ℕ) (hm : 3 ≤ m) (α : H ≃g H) (u v : Fi
 
 @[simp, grind =] theorem cycleTwist_last_zero (m : ℕ) (hm : 3 ≤ m) (α : H ≃g H) :
     cycleTwist m hm α ⟨m - 1, by omega⟩ ⟨0, by omega⟩ = α := by simp [cycleTwist_def]
+
 @[simp, grind =] theorem cycleTwist_zero_last (m : ℕ) (hm : 3 ≤ m) (α : H ≃g H) :
     cycleTwist m hm α ⟨0, by omega⟩ ⟨m - 1, by omega⟩ = α.symm := by
   have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨m - 1, by omega⟩ := by simp only [ne_eq, Fin.ext_iff]; omega
   simp [cycleTwist_def, hne]
+
 lemma cycleTwist_of_val_add_one_eq {m : ℕ} (hm : 3 ≤ m) (α : H ≃g H) {u v : Fin m}
     (hu : u.val + 1 = m) (hv : v.val = 0) : cycleTwist m hm α u v = α := by
   rw [cycleTwist_eq_ite_val, ite_eq_left ⟨hu, hv⟩]
+
 lemma cycleTwist_of_val_eq_zero {m : ℕ} (hm : 3 ≤ m) (α : H ≃g H) {u v : Fin m}
     (hu : u.val = 0) (hv : v.val + 1 = m) : cycleTwist m hm α u v = α.symm := by
   have hnot : ¬ (u.val + 1 = m ∧ v.val = 0) := by omega
@@ -483,6 +493,7 @@ theorem cycleTwist_eq_refl_of_pathGraph_adj {m : ℕ} (hm : 3 ≤ m) (α : H ≃
   have h1 : ¬ (u.val + 1 = m ∧ v.val = 0) := by omega
   have h2 : ¬ (u.val = 0 ∧ v.val + 1 = m) := by omega
   rw [cycleTwist_eq_ite_val, ite_eq_right h1, ite_eq_right h2]
+
 @[simp] theorem cycleTwist_refl (m : ℕ) (hm : 3 ≤ m) (u v : Fin m) :
     cycleTwist m hm (Iso.refl : H ≃g H) u v = Iso.refl := by rw [cycleTwist_def]; split_ifs <;> rfl
 
@@ -619,6 +630,7 @@ def cycleStrongBundleRevIso (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W) (α : H
 @[simp, grind =] lemma cycleStrongBundleRevIso_apply (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W)
     (α : H ≃g H) (p : Fin m × W) :
     cycleStrongBundleRevIso m hm H α p = (p.1.rev, p.2) := rfl
+
 @[simp, grind =] lemma cycleStrongBundleRevIso_symm_apply (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W)
     (α : H ≃g H) (p : Fin m × W) :
     (cycleStrongBundleRevIso m hm H α).symm p = (p.1.rev, p.2) := rfl
@@ -643,9 +655,11 @@ def cycleStrongBundleConjIso (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W) (α β
       · ext w; simp
     exact hcongr ▸ (strongBundleGaugeIso (cycleGraph m) H (cycleTwist m hm α)
       (fun u v _ ↦ cycleTwist_symm m hm α u v) (fun _ ↦ β)).map_rel_iff
+
 @[simp, grind =] lemma cycleStrongBundleConjIso_apply (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W)
     (α β : H ≃g H) (p : Fin m × W) :
     cycleStrongBundleConjIso m hm H α β p = (p.1, β.symm p.2) := rfl
+
 @[simp, grind =] lemma cycleStrongBundleConjIso_symm_apply (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W)
     (α β : H ≃g H) (p : Fin m × W) :
     (cycleStrongBundleConjIso m hm H α β).symm p = (p.1, β p.2) := rfl
@@ -658,8 +672,10 @@ def cyclePathTransport {m : ℕ} (σ : Fin m → Fin m → (H ≃g H)) :
   | k + 1, hk =>
       (σ ⟨k, Nat.lt_of_succ_lt hk⟩ ⟨k + 1, hk⟩).comp
         (cyclePathTransport σ k (Nat.lt_of_succ_lt hk))
+
 @[simp, grind =] lemma cyclePathTransport_zero {m : ℕ} (σ : Fin m → Fin m → (H ≃g H))
     (h₀ : 0 < m) : cyclePathTransport σ 0 h₀ = Iso.refl := rfl
+
 @[simp, grind =] lemma cyclePathTransport_succ {m : ℕ} (σ : Fin m → Fin m → (H ≃g H))
     (k : ℕ) (hk : k + 1 < m) :
     cyclePathTransport σ (k + 1) hk =
@@ -754,6 +770,7 @@ def cycleStrongBundleNormalIso (m : ℕ) (hm : 3 ≤ m) (H : SimpleGraph W)
     (hσ : ∀ ⦃u v : Fin m⦄, (cycleGraph m).Adj u v → σ v u = (σ u v).symm) (p : Fin m × W) :
     cycleStrongBundleNormalIso m hm H σ hσ p =
       (p.1, (cyclePathTransport σ p.1.val p.1.isLt).symm p.2) := rfl
+
 @[simp, grind =] lemma cycleStrongBundleNormalIso_symm_apply (m : ℕ)
     (hm : 3 ≤ m) (H : SimpleGraph W) (σ : Fin m → Fin m → (H ≃g H))
     (hσ : ∀ ⦃u v : Fin m⦄, (cycleGraph m).Adj u v → σ v u = (σ u v).symm) (p : Fin m × W) :

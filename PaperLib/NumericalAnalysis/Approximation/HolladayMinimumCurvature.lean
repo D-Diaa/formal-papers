@@ -228,7 +228,9 @@ def threeKnotPartition : Fin 3 → ℝ := ![0, 1, 2]
 theorem threeKnotPartition_def : threeKnotPartition = ![0, 1, 2] := rfl
 
 @[simp] theorem threeKnotPartition_zero : threeKnotPartition 0 = 0 := rfl
+
 @[simp] theorem threeKnotPartition_one : threeKnotPartition 1 = 1 := rfl
+
 @[simp] theorem threeKnotPartition_two : threeKnotPartition 2 = 2 := rfl
 
 /-- Strict monotonicity of `threeKnotPartition`. -/

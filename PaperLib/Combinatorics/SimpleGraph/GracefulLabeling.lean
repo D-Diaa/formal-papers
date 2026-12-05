@@ -52,9 +52,11 @@ namespace SimpleGraph
 def edgeDiffLabel {V : Type*} (f : V → ℕ) : Sym2 V → ℕ :=
   Sym2.lift ⟨fun u v ↦ ((f u : ℤ) - (f v : ℤ)).natAbs,
     fun u v ↦ by dsimp; rw [← Int.natAbs_neg, neg_sub]⟩
+
 theorem edgeDiffLabel_def {V : Type*} (f : V → ℕ) :
     edgeDiffLabel f = Sym2.lift ⟨fun u v ↦ ((f u : ℤ) - (f v : ℤ)).natAbs,
       fun u v ↦ by dsimp; rw [← Int.natAbs_neg, neg_sub]⟩ := by rfl
+
 @[simp, grind =] theorem edgeDiffLabel_mk {V : Type*} (f : V → ℕ) (u v : V) :
     edgeDiffLabel f s(u, v) = ((f u : ℤ) - (f v : ℤ)).natAbs := by rfl
 
@@ -63,9 +65,11 @@ theorem edgeDiffLabel_def {V : Type*} (f : V → ℕ) :
 def intEdgeDiffLabel {V : Type*} (f : V → ℤ) : Sym2 V → ℕ :=
   Sym2.lift ⟨fun u v ↦ (f u - f v).natAbs,
     fun u v ↦ by dsimp; rw [← Int.natAbs_neg, neg_sub]⟩
+
 theorem intEdgeDiffLabel_def {V : Type*} (f : V → ℤ) :
     intEdgeDiffLabel f = Sym2.lift ⟨fun u v ↦ (f u - f v).natAbs,
       fun u v ↦ by dsimp; rw [← Int.natAbs_neg, neg_sub]⟩ := by rfl
+
 @[simp, grind =] theorem intEdgeDiffLabel_mk {V : Type*} (f : V → ℤ) (u v : V) :
     intEdgeDiffLabel f s(u, v) = (f u - f v).natAbs := by rfl
 
@@ -122,10 +126,12 @@ variable {V W : Type*}
 def IsGracefulLabeling (G : SimpleGraph V) (f : V → ℕ) : Prop :=
   Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard) ∧
     Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard)
+
 theorem isGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
     G.IsGracefulLabeling f =
       (Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard) ∧
         Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard)) := by rfl
+
 @[simp, grind =] theorem isGracefulLabeling_iff {G : SimpleGraph V} {f : V → ℕ} :
     G.IsGracefulLabeling f ↔
       Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard) ∧
@@ -133,8 +139,10 @@ theorem isGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
 
 /-- A simple graph `G` is graceful if it admits a graceful vertex labelling. -/
 def IsGraceful (G : SimpleGraph V) : Prop := ∃ f, G.IsGracefulLabeling f
+
 theorem isGraceful_def (G : SimpleGraph V) :
     G.IsGraceful = ∃ f, G.IsGracefulLabeling f := by rfl
+
 @[simp, grind =] theorem isGraceful_iff {G : SimpleGraph V} :
     G.IsGraceful ↔ ∃ f, G.IsGracefulLabeling f := by rfl
 
@@ -146,12 +154,14 @@ def IsNearGracefulLabeling (G : SimpleGraph V) (f : V → ℕ) : Prop :=
     (Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard) ∨
       Set.BijOn (edgeDiffLabel f) G.edgeSet
         (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard}))
+
 theorem isNearGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
     G.IsNearGracefulLabeling f =
       (Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard + 1) ∧
         (Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard) ∨
           Set.BijOn (edgeDiffLabel f) G.edgeSet
             (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard}))) := by rfl
+
 @[simp, grind =] theorem isNearGracefulLabeling_iff {G : SimpleGraph V} {f : V → ℕ} :
     G.IsNearGracefulLabeling f ↔
       Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard + 1) ∧
@@ -161,8 +171,10 @@ theorem isNearGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
 
 /-- A simple graph `G` is near-graceful if it admits a near-graceful vertex labelling. -/
 def IsNearGraceful (G : SimpleGraph V) : Prop := ∃ f, G.IsNearGracefulLabeling f
+
 theorem isNearGraceful_def (G : SimpleGraph V) :
     G.IsNearGraceful = ∃ f, G.IsNearGracefulLabeling f := by rfl
+
 @[simp, grind =] theorem isNearGraceful_iff {G : SimpleGraph V} :
     G.IsNearGraceful ↔ ∃ f, G.IsNearGracefulLabeling f := by rfl
 
@@ -173,11 +185,13 @@ def IsStrictNearGracefulLabeling (G : SimpleGraph V) (f : V → ℕ) : Prop :=
   Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard + 1 ∧ f v ≠ G.edgeSet.ncard) ∧
     Set.BijOn (edgeDiffLabel f) G.edgeSet
       (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard})
+
 theorem isStrictNearGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
     G.IsStrictNearGracefulLabeling f =
       (Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard + 1 ∧ f v ≠ G.edgeSet.ncard) ∧
         Set.BijOn (edgeDiffLabel f) G.edgeSet
           (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard})) := by rfl
+
 @[simp, grind =] theorem isStrictNearGracefulLabeling_iff {G : SimpleGraph V} {f : V → ℕ} :
     G.IsStrictNearGracefulLabeling f ↔
       Function.Injective f ∧ (∀ v, f v ≤ G.edgeSet.ncard + 1 ∧ f v ≠ G.edgeSet.ncard) ∧
@@ -187,8 +201,10 @@ theorem isStrictNearGracefulLabeling_def (G : SimpleGraph V) (f : V → ℕ) :
 /-- A simple graph `G` is strictly near-graceful if it admits a strict near-graceful vertex
 labelling. -/
 def IsStrictNearGraceful (G : SimpleGraph V) : Prop := ∃ f, G.IsStrictNearGracefulLabeling f
+
 theorem isStrictNearGraceful_def (G : SimpleGraph V) :
     G.IsStrictNearGraceful = ∃ f, G.IsStrictNearGracefulLabeling f := by rfl
+
 @[simp, grind =] theorem isStrictNearGraceful_iff {G : SimpleGraph V} :
     G.IsStrictNearGraceful ↔ ∃ f, G.IsStrictNearGracefulLabeling f := by rfl
 
@@ -199,62 +215,81 @@ private lemma finite_of_injective_le {f : V → ℕ} {m : ℕ} (hinj : Function.
 
 theorem IsGracefulLabeling.injective {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) : Function.Injective f := hf.1
+
 theorem IsGracefulLabeling.le_edgeSet_ncard {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) (v : V) : f v ≤ G.edgeSet.ncard := hf.2.1 v
+
 theorem IsGracefulLabeling.bijOn {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) :
     Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard) := hf.2.2
+
 /-- Any graph admitting a graceful labelling has finitely many vertices. -/
 theorem IsGracefulLabeling.finite_verts {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) : Finite V :=
   finite_of_injective_le hf.injective hf.le_edgeSet_ncard
+
 /-- Any graph admitting a graceful labelling has a finite edge set. -/
 theorem IsGracefulLabeling.finite_edgeSet {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) : G.edgeSet.Finite := by
   have := hf.finite_verts; exact Set.toFinite G.edgeSet
+
 theorem IsGraceful.finite_verts {G : SimpleGraph V} (h : G.IsGraceful) : Finite V :=
   let ⟨_, hf⟩ := h; hf.finite_verts
+
 theorem IsGraceful.finite_edgeSet {G : SimpleGraph V} (h : G.IsGraceful) : G.edgeSet.Finite :=
   let ⟨_, hf⟩ := h; hf.finite_edgeSet
 
 theorem IsNearGracefulLabeling.injective {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsNearGracefulLabeling f) : Function.Injective f := hf.1
+
 theorem IsNearGracefulLabeling.le_edgeSet_ncard_add_one {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsNearGracefulLabeling f) (v : V) : f v ≤ G.edgeSet.ncard + 1 := hf.2.1 v
+
 theorem IsNearGracefulLabeling.bijOn {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsNearGracefulLabeling f) :
     Set.BijOn (edgeDiffLabel f) G.edgeSet (Set.Icc 1 G.edgeSet.ncard) ∨
       Set.BijOn (edgeDiffLabel f) G.edgeSet
         (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard}) := hf.2.2
+
 theorem IsNearGracefulLabeling.finite_verts {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsNearGracefulLabeling f) : Finite V :=
   finite_of_injective_le hf.injective hf.le_edgeSet_ncard_add_one
+
 theorem IsNearGracefulLabeling.finite_edgeSet {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsNearGracefulLabeling f) : G.edgeSet.Finite := by
   have := hf.finite_verts; exact Set.toFinite G.edgeSet
+
 theorem IsNearGraceful.finite_verts {G : SimpleGraph V} (h : G.IsNearGraceful) : Finite V :=
   let ⟨_, hf⟩ := h; hf.finite_verts
+
 theorem IsNearGraceful.finite_edgeSet {G : SimpleGraph V} (h : G.IsNearGraceful) :
     G.edgeSet.Finite := let ⟨_, hf⟩ := h; hf.finite_edgeSet
 
 theorem IsStrictNearGracefulLabeling.injective {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) : Function.Injective f := hf.1
+
 theorem IsStrictNearGracefulLabeling.le_edgeSet_ncard_add_one {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) (v : V) : f v ≤ G.edgeSet.ncard + 1 := (hf.2.1 v).1
+
 theorem IsStrictNearGracefulLabeling.ne_edgeSet_ncard {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) (v : V) : f v ≠ G.edgeSet.ncard := (hf.2.1 v).2
+
 theorem IsStrictNearGracefulLabeling.bijOn {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) :
     Set.BijOn (edgeDiffLabel f) G.edgeSet
       (Set.Icc 1 (G.edgeSet.ncard + 1) \ {G.edgeSet.ncard}) := hf.2.2
+
 theorem IsStrictNearGracefulLabeling.finite_verts {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) : Finite V :=
   finite_of_injective_le hf.injective hf.le_edgeSet_ncard_add_one
+
 theorem IsStrictNearGracefulLabeling.finite_edgeSet {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) : G.edgeSet.Finite := by
   have := hf.finite_verts; exact Set.toFinite G.edgeSet
+
 theorem IsStrictNearGraceful.finite_verts {G : SimpleGraph V}
     (h : G.IsStrictNearGraceful) : Finite V := let ⟨_, hf⟩ := h; hf.finite_verts
+
 theorem IsStrictNearGraceful.finite_edgeSet {G : SimpleGraph V}
     (h : G.IsStrictNearGraceful) : G.edgeSet.Finite := let ⟨_, hf⟩ := h; hf.finite_edgeSet
 
@@ -262,6 +297,7 @@ theorem IsStrictNearGraceful.finite_edgeSet {G : SimpleGraph V}
 theorem IsGracefulLabeling.isNearGracefulLabeling {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsGracefulLabeling f) : G.IsNearGracefulLabeling f :=
   ⟨hf.injective, fun v ↦ Nat.le_succ_of_le (hf.le_edgeSet_ncard v), Or.inl hf.bijOn⟩
+
 theorem IsGraceful.isNearGraceful {G : SimpleGraph V} (h : G.IsGraceful) : G.IsNearGraceful :=
   let ⟨f, hf⟩ := h; ⟨f, hf.isNearGracefulLabeling⟩
 
@@ -269,6 +305,7 @@ theorem IsGraceful.isNearGraceful {G : SimpleGraph V} (h : G.IsGraceful) : G.IsN
 theorem IsStrictNearGracefulLabeling.isNearGracefulLabeling {G : SimpleGraph V} {f : V → ℕ}
     (hf : G.IsStrictNearGracefulLabeling f) : G.IsNearGracefulLabeling f :=
   ⟨hf.injective, hf.le_edgeSet_ncard_add_one, Or.inr hf.bijOn⟩
+
 theorem IsStrictNearGraceful.isNearGraceful {G : SimpleGraph V} (h : G.IsStrictNearGraceful) :
     G.IsNearGraceful := let ⟨f, hf⟩ := h; ⟨f, hf.isNearGracefulLabeling⟩
 
@@ -401,10 +438,12 @@ edge connects a vertex with label `≤ w` to a vertex with label `> w`. -/
 def IsAlphaLabeling (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) : Prop :=
   G.IsGracefulLabeling f ∧
     ∀ ⦃u v : V⦄, G.Adj u v → (f u ≤ w ∧ w < f v) ∨ (f v ≤ w ∧ w < f u)
+
 theorem isAlphaLabeling_def (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) :
     G.IsAlphaLabeling f w =
       (G.IsGracefulLabeling f ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u ≤ w ∧ w < f v) ∨ (f v ≤ w ∧ w < f u)) := by rfl
+
 @[simp, grind =] theorem isAlphaLabeling_iff {G : SimpleGraph V} {f : V → ℕ} {w : ℕ} :
     G.IsAlphaLabeling f w ↔
       G.IsGracefulLabeling f ∧
@@ -413,8 +452,10 @@ theorem isAlphaLabeling_def (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) :
 /-- A simple graph `G` is an $\alpha$-graph if it admits an $\alpha$-labelling for some
 threshold `w`. -/
 def IsAlphaGraph (G : SimpleGraph V) : Prop := ∃ f w, G.IsAlphaLabeling f w
+
 theorem isAlphaGraph_def (G : SimpleGraph V) :
     G.IsAlphaGraph = ∃ f w, G.IsAlphaLabeling f w := by rfl
+
 @[simp, grind =] theorem isAlphaGraph_iff {G : SimpleGraph V} :
     G.IsAlphaGraph ↔ ∃ f w, G.IsAlphaLabeling f w := by rfl
 
@@ -423,10 +464,12 @@ every edge connects a vertex with label `≤ w` to a vertex with label `> w`. -/
 def IsAlphaHatLabeling (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) : Prop :=
   G.IsNearGracefulLabeling f ∧
     ∀ ⦃u v : V⦄, G.Adj u v → (f u ≤ w ∧ w < f v) ∨ (f v ≤ w ∧ w < f u)
+
 theorem isAlphaHatLabeling_def (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) :
     G.IsAlphaHatLabeling f w =
       (G.IsNearGracefulLabeling f ∧
         ∀ ⦃u v : V⦄, G.Adj u v → (f u ≤ w ∧ w < f v) ∨ (f v ≤ w ∧ w < f u)) := by rfl
+
 @[simp, grind =] theorem isAlphaHatLabeling_iff {G : SimpleGraph V} {f : V → ℕ} {w : ℕ} :
     G.IsAlphaHatLabeling f w ↔
       G.IsNearGracefulLabeling f ∧
@@ -435,22 +478,29 @@ theorem isAlphaHatLabeling_def (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) :
 /-- A simple graph `G` is an $\hat{\alpha}$-graph if it admits an $\hat{\alpha}$-labelling for
 some threshold `w`. -/
 def IsAlphaHatGraph (G : SimpleGraph V) : Prop := ∃ f w, G.IsAlphaHatLabeling f w
+
 theorem isAlphaHatGraph_def (G : SimpleGraph V) :
     G.IsAlphaHatGraph = ∃ f w, G.IsAlphaHatLabeling f w := by rfl
+
 @[simp, grind =] theorem isAlphaHatGraph_iff {G : SimpleGraph V} :
     G.IsAlphaHatGraph ↔ ∃ f w, G.IsAlphaHatLabeling f w := by rfl
 
 theorem IsAlphaLabeling.isGracefulLabeling {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
     (hf : G.IsAlphaLabeling f w) : G.IsGracefulLabeling f := hf.1
+
 theorem IsAlphaGraph.isGraceful {G : SimpleGraph V} (h : G.IsAlphaGraph) : G.IsGraceful :=
   let ⟨f, _, hf⟩ := h; ⟨f, hf.isGracefulLabeling⟩
+
 theorem IsAlphaLabeling.isAlphaHatLabeling {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
     (hf : G.IsAlphaLabeling f w) : G.IsAlphaHatLabeling f w :=
   ⟨hf.1.isNearGracefulLabeling, hf.2⟩
+
 theorem IsAlphaGraph.isAlphaHatGraph {G : SimpleGraph V} (h : G.IsAlphaGraph) :
     G.IsAlphaHatGraph := let ⟨f, w, hf⟩ := h; ⟨f, w, hf.isAlphaHatLabeling⟩
+
 theorem IsAlphaHatLabeling.isNearGracefulLabeling {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
     (hf : G.IsAlphaHatLabeling f w) : G.IsNearGracefulLabeling f := hf.1
+
 theorem IsAlphaHatGraph.isNearGraceful {G : SimpleGraph V} (h : G.IsAlphaHatGraph) :
     G.IsNearGraceful := let ⟨f, _, hf⟩ := h; ⟨f, hf.isNearGracefulLabeling⟩
 
@@ -461,8 +511,10 @@ theorem IsAlphaLabeling.isBipartiteWith {G : SimpleGraph V} {f : V → ℕ} {w :
     G.IsBipartiteWith {v : V | f v ≤ w} {v : V | w < f v} :=
   ⟨Set.disjoint_left.mpr fun _ h₁ h₂ ↦ Nat.not_lt.mpr h₁ h₂,
     fun _ _ huv ↦ (hf.2 huv).imp id And.symm⟩
+
 theorem IsAlphaLabeling.isBipartite {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
     (hf : G.IsAlphaLabeling f w) : G.IsBipartite := hf.isBipartiteWith.isBipartite
+
 theorem IsAlphaGraph.isBipartite {G : SimpleGraph V} (h : G.IsAlphaGraph) : G.IsBipartite :=
   let ⟨_, _, hf⟩ := h; hf.isBipartite
 
@@ -473,8 +525,10 @@ theorem IsAlphaHatLabeling.isBipartiteWith {G : SimpleGraph V} {f : V → ℕ} {
     G.IsBipartiteWith {v : V | f v ≤ w} {v : V | w < f v} :=
   ⟨Set.disjoint_left.mpr fun _ h₁ h₂ ↦ Nat.not_lt.mpr h₁ h₂,
     fun _ _ huv ↦ (hf.2 huv).imp id And.symm⟩
+
 theorem IsAlphaHatLabeling.isBipartite {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
     (hf : G.IsAlphaHatLabeling f w) : G.IsBipartite := hf.isBipartiteWith.isBipartite
+
 theorem IsAlphaHatGraph.isBipartite {G : SimpleGraph V} (h : G.IsAlphaHatGraph) :
     G.IsBipartite := let ⟨_, _, hf⟩ := h; hf.isBipartite
 
@@ -484,6 +538,7 @@ theorem Iso.isAlphaLabeling_comp_iff {G : SimpleGraph V} {H : SimpleGraph W} (e 
   simp only [isAlphaLabeling_iff, e.isGracefulLabeling_comp_iff, Function.comp_apply]
   refine and_congr_right' ⟨fun h x y hxy ↦ ?_, fun h u v huv ↦ h (e.map_rel_iff.mpr huv)⟩
   simpa using h (e.symm.map_rel_iff.mpr hxy)
+
 theorem Iso.isAlphaGraph_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsAlphaGraph ↔ H.IsAlphaGraph :=
   ⟨fun ⟨f, w, hf⟩ ↦ ⟨f ∘ e.symm, w, e.symm.isAlphaLabeling_comp_iff.mpr hf⟩,
@@ -495,6 +550,7 @@ theorem Iso.isAlphaHatLabeling_comp_iff {G : SimpleGraph V} {H : SimpleGraph W} 
   simp only [isAlphaHatLabeling_iff, e.isNearGracefulLabeling_comp_iff, Function.comp_apply]
   refine and_congr_right' ⟨fun h x y hxy ↦ ?_, fun h u v huv ↦ h (e.map_rel_iff.mpr huv)⟩
   simpa using h (e.symm.map_rel_iff.mpr hxy)
+
 theorem Iso.isAlphaHatGraph_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsAlphaHatGraph ↔ H.IsAlphaHatGraph :=
   ⟨fun ⟨f, w, hf⟩ ↦ ⟨f ∘ e.symm, w, e.symm.isAlphaHatLabeling_comp_iff.mpr hf⟩,
@@ -518,9 +574,11 @@ theorem IsAlphaLabeling.complement {G : SimpleGraph V} {f : V → ℕ} {w : ℕ}
 reflecting `[0, w]` via `x ↦ w - x` and `[w + 1, |E(G)|]` via `x ↦ |E(G)| + w + 1 - x`. -/
 noncomputable def alphaDualLabeling (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) (v : V) : ℕ :=
   if f v ≤ w then w - f v else G.edgeSet.ncard + w + 1 - f v
+
 theorem alphaDualLabeling_def (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) :
     G.alphaDualLabeling f w =
       fun v ↦ if f v ≤ w then w - f v else G.edgeSet.ncard + w + 1 - f v := by rfl
+
 @[simp, grind =] theorem alphaDualLabeling_apply (G : SimpleGraph V) (f : V → ℕ) (w : ℕ) (v : V) :
     G.alphaDualLabeling f w v =
       if f v ≤ w then w - f v else G.edgeSet.ncard + w + 1 - f v := by rfl
@@ -732,11 +790,13 @@ def rosaCycleFourLabeling (n : ℕ) (j : Fin (4 * n)) : ℕ :=
   if j.val % 2 = 0 then j.val / 2
   else if j.val < 2 * n then 4 * n - j.val / 2
   else 4 * n - 1 - j.val / 2
+
 theorem rosaCycleFourLabeling_def (n : ℕ) :
     rosaCycleFourLabeling n = fun j : Fin (4 * n) ↦
       if j.val % 2 = 0 then j.val / 2
       else if j.val < 2 * n then 4 * n - j.val / 2
       else 4 * n - 1 - j.val / 2 := by rfl
+
 @[simp, grind =] theorem rosaCycleFourLabeling_apply (n : ℕ) (j : Fin (4 * n)) :
     rosaCycleFourLabeling n j =
       if j.val % 2 = 0 then j.val / 2

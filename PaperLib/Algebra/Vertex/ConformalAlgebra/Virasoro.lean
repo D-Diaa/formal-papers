@@ -510,6 +510,7 @@ variable (R) in
 def genM : R[X] × R[X] := (0, 1)
 
 theorem genL_def : genL R = (1, 0) := by rfl
+
 theorem genM_def : genM R = (0, 1) := by rfl
 
 /-- The singleton `{(1 : R[X])}` spans `R[X]` as an `R[∂]`-module. -/

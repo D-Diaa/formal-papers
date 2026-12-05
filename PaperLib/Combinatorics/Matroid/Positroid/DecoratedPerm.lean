@@ -72,6 +72,7 @@ def CyclicLt (i x y : Fin n) : Prop := (finCycle i).symm x < (finCycle i).symm y
 
 theorem cyclicLe_def (i x y : Fin n) :
     CyclicLe i x y ↔ (finCycle i).symm x ≤ (finCycle i).symm y := Iff.rfl
+
 theorem cyclicLt_def (i x y : Fin n) :
     CyclicLt i x y ↔ (finCycle i).symm x < (finCycle i).symm y := Iff.rfl
 
@@ -84,24 +85,34 @@ instance instDecidableRelCyclicLt (i : Fin n) : DecidableRel (CyclicLt i) :=
   fun x y ↦ inferInstanceAs (Decidable ((finCycle i).symm x < (finCycle i).symm y))
 
 @[refl, simp] theorem CyclicLe.refl (i x : Fin n) : CyclicLe i x x := le_rfl
+
 theorem CyclicLe.antisymm {i x y : Fin n} (hxy : CyclicLe i x y) (hyx : CyclicLe i y x) : x = y :=
   (finCycle i).symm.injective (le_antisymm hxy hyx)
+
 @[trans] theorem CyclicLe.trans {i x y z : Fin n} (hxy : CyclicLe i x y) (hyz : CyclicLe i y z) :
     CyclicLe i x z := le_trans hxy hyz
+
 theorem cyclicLe_total (i x y : Fin n) : CyclicLe i x y ∨ CyclicLe i y x := le_total _ _
+
 theorem cyclicLt_iff_le_not_le (i x y : Fin n) :
     CyclicLt i x y ↔ CyclicLe i x y ∧ ¬ CyclicLe i y x := lt_iff_le_not_ge
+
 theorem cyclicLt_iff_le_and_ne (i x y : Fin n) :
     CyclicLt i x y ↔ CyclicLe i x y ∧ x ≠ y := by
   rw [cyclicLt_def, cyclicLe_def, lt_iff_le_and_ne, ne_eq, (finCycle i).symm.injective.eq_iff]
 
 @[simp] theorem not_cyclicLe {i x y : Fin n} : ¬ CyclicLe i x y ↔ CyclicLt i y x := not_le
+
 @[simp] theorem not_cyclicLt {i x y : Fin n} : ¬ CyclicLt i x y ↔ CyclicLe i y x := not_lt
+
 @[simp] theorem cyclicLt_irrefl (i x : Fin n) : ¬ CyclicLt i x x := lt_irrefl _
+
 @[simp] theorem cyclicLe_zero_iff [NeZero n] (x y : Fin n) : CyclicLe 0 x y ↔ x ≤ y := by
   simp [CyclicLe]
+
 @[simp] theorem cyclicLt_zero_iff [NeZero n] (x y : Fin n) : CyclicLt 0 x y ↔ x < y := by
   simp [CyclicLt]
+
 @[simp] theorem cyclicLe_self_left (i x : Fin n) : CyclicLe i i x := by
   have := NeZero.of_pos i.pos; simp [CyclicLe]
 
@@ -118,10 +129,13 @@ def cyclicIcc (a b : Fin n) : Finset (Fin n) := Finset.univ.filter fun x ↦ Cyc
 
 theorem cyclicIcc_def (a b : Fin n) :
     cyclicIcc a b = Finset.univ.filter (fun x ↦ CyclicLe a x b) := by exact Eq.refl _
+
 @[simp, grind =] theorem mem_cyclicIcc {a b x : Fin n} : x ∈ cyclicIcc a b ↔ CyclicLe a x b := by
   simp [cyclicIcc]
+
 theorem left_mem_cyclicIcc (a b : Fin n) : a ∈ cyclicIcc a b :=
   mem_cyclicIcc.mpr (cyclicLe_self_left a b)
+
 theorem right_mem_cyclicIcc (a b : Fin n) : b ∈ cyclicIcc a b :=
   mem_cyclicIcc.mpr (CyclicLe.refl a b)
 
@@ -156,6 +170,7 @@ theorem isCyclicInterval_coe_cyclicIcc (a b : Fin n) :
 def cyclicIoc (a b : Fin n) : Finset (Fin n) := (cyclicIcc a b).erase a
 
 theorem cyclicIoc_def (a b : Fin n) : cyclicIoc a b = (cyclicIcc a b).erase a := by exact Eq.refl _
+
 @[simp, grind =] theorem mem_cyclicIoc {a b x : Fin n} :
     x ∈ cyclicIoc a b ↔ x ≠ a ∧ CyclicLe a x b := by simp [cyclicIoc]
 
@@ -201,11 +216,14 @@ instance instDecidableCyclicGaleLe (i : Fin n) (A B : Finset (Fin n)) :
 
 @[refl] theorem CyclicGaleLe.refl (i : Fin n) (A : Finset (Fin n)) : CyclicGaleLe i A A :=
   GaleLe.refl _
+
 @[trans] theorem CyclicGaleLe.trans {i : Fin n} {A B C : Finset (Fin n)} (hAB : CyclicGaleLe i A B)
     (hBC : CyclicGaleLe i B C) : CyclicGaleLe i A C := GaleLe.trans hAB hBC
+
 theorem CyclicGaleLe.antisymm {i : Fin n} {A B : Finset (Fin n)} (hAB : CyclicGaleLe i A B)
     (hBA : CyclicGaleLe i B A) : A = B :=
   Finset.map_injective (finCycle i).symm.toEmbedding (GaleLe.antisymm hAB hBA)
+
 theorem CyclicGaleLe.card_eq {i : Fin n} {A B : Finset (Fin n)} (h : CyclicGaleLe i A B) :
     A.card = B.card := by simpa using GaleLe.card_eq h
 
@@ -264,6 +282,7 @@ instance instFunLike : FunLike (GrassmannNecklace k n) (Fin n) (Finset (Fin n)) 
 
 @[simp, grind =] theorem sets_apply (I : GrassmannNecklace k n) (i : Fin n) : I.sets i = I i := by
   exact Eq.refl _
+
 @[ext] theorem ext {I₁ I₂ : GrassmannNecklace k n} (h : ∀ i : Fin n, I₁ i = I₂ i) : I₁ = I₂ :=
   DFunLike.ext I₁ I₂ h
 
@@ -360,6 +379,7 @@ def IsLoop (π : DecoratedPerm n) (i : Fin n) : Prop := π.col i = 1
 def IsColoop (π : DecoratedPerm n) (i : Fin n) : Prop := π.col i = -1
 
 theorem isLoop_def {π : DecoratedPerm n} {i : Fin n} : π.IsLoop i ↔ π.col i = 1 := Iff.rfl
+
 theorem isColoop_def {π : DecoratedPerm n} {i : Fin n} : π.IsColoop i ↔ π.col i = -1 := Iff.rfl
 
 /-- Decidability of `DecoratedPerm.IsLoop`. -/
@@ -372,11 +392,14 @@ instance instDecidablePredIsColoop (π : DecoratedPerm n) : DecidablePred π.IsC
 
 theorem IsLoop.toPerm_eq {π : DecoratedPerm n} {i : Fin n} (h : π.IsLoop i) : π.toPerm i = i := by
   by_contra hne; have h0 := (π.col_eq_zero_iff i).mpr hne; rw [isLoop_def] at h; omega
+
 theorem IsLoop.symm_eq {π : DecoratedPerm n} {i : Fin n} (h : π.IsLoop i) :
     π.toPerm.symm i = i := π.toPerm.symm_apply_eq.mpr h.toPerm_eq.symm
+
 theorem IsColoop.toPerm_eq {π : DecoratedPerm n} {i : Fin n} (h : π.IsColoop i) :
     π.toPerm i = i := by
   by_contra hne; have h0 := (π.col_eq_zero_iff i).mpr hne; rw [isColoop_def] at h; omega
+
 theorem IsColoop.symm_eq {π : DecoratedPerm n} {i : Fin n} (h : π.IsColoop i) :
     π.toPerm.symm i = i := π.toPerm.symm_apply_eq.mpr h.toPerm_eq.symm
 
@@ -398,11 +421,15 @@ def dual (π : DecoratedPerm n) : DecoratedPerm n where
 
 @[simp, grind =] theorem dual_toPerm (π : DecoratedPerm n) : π.dual.toPerm = π.toPerm.symm := by
   exact Eq.refl _
+
 @[simp, grind =] theorem dual_col (π : DecoratedPerm n) (i : Fin n) : π.dual.col i = -π.col i := by
   exact Eq.refl _
+
 @[simp] theorem dual_dual (π : DecoratedPerm n) : π.dual.dual = π := by ext i <;> simp
+
 @[simp] theorem isLoop_dual_iff (π : DecoratedPerm n) (i : Fin n) :
     π.dual.IsLoop i ↔ π.IsColoop i := by simp only [IsLoop, IsColoop, dual_col]; omega
+
 @[simp] theorem isColoop_dual_iff (π : DecoratedPerm n) (i : Fin n) :
     π.dual.IsColoop i ↔ π.IsLoop i := by simp only [IsLoop, IsColoop, dual_col]; omega
 
@@ -430,6 +457,7 @@ theorem antiExceedance_def (π : DecoratedPerm n) (i : Fin n) :
     π.antiExceedance i =
       Finset.univ.filter (fun j : Fin n ↦ Fin.CyclicLt i j (π.toPerm.symm j) ∨ π.col j = -1) := by
   exact Eq.refl _
+
 @[simp, grind =] theorem mem_antiExceedance (π : DecoratedPerm n) (i j : Fin n) :
     j ∈ π.antiExceedance i ↔ Fin.CyclicLt i j (π.toPerm.symm j) ∨ π.col j = -1 := by
   simp [antiExceedance]
@@ -441,6 +469,7 @@ def rank (π : DecoratedPerm n) : ℕ :=
 theorem rank_def (π : DecoratedPerm n) :
     π.rank = (Finset.univ.filter fun i : Fin n ↦ π.toPerm i < i ∨ π.col i = -1).card := by
   exact Eq.refl _
+
 theorem rank_le (π : DecoratedPerm n) : π.rank ≤ n := by
   simpa [rank_def] using
     Finset.card_filter_le (Finset.univ : Finset (Fin n)) (fun i ↦ π.toPerm i < i ∨ π.col i = -1)

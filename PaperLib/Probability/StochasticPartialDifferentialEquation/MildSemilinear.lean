@@ -123,6 +123,7 @@ private lemma continuous_orbit_nnreal (S : StronglyContinuousSemigroup X) (x : X
     Continuous (fun t : ℝ≥0 ↦ S t x) :=
   ((S.continuous_realOperator_apply x).comp NNReal.continuous_coe).congr fun t ↦ by
     simp [S.realOperator_coe]
+
 private lemma continuous_duhamel_integral (S : StronglyContinuousSemigroup X) {g : ℝ≥0 → X}
     (hg : Continuous g) : Continuous (fun t : ℝ≥0 ↦
       ∫ s in (0 : ℝ)..(t : ℝ), S.realOperator ((t : ℝ) - s) (g s.toNNReal)) :=
@@ -259,6 +260,7 @@ private lemma duhamel_integrand_continuous (S : StronglyContinuousSemigroup X) {
   continuousOn_univ.mp <| S.continuousOn_realOperator_apply
     (continuous_const.sub continuous_id).continuousOn
     (hg.comp continuous_real_toNNReal).continuousOn
+
 private lemma norm_duhamel_sub_same_drift_le {S : StronglyContinuousSemigroup X} {ω M : ℝ}
     (hS : S.HasGrowthBound ω M) {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
     {L : ℝ} (hF_lip : ∀ t x y, ‖F t x - F t y‖ ≤ L * ‖x - y‖) {u₁ u₂ : ℝ≥0 → X}
@@ -365,6 +367,7 @@ theorem norm_sub_le_of_isMildSemilinearSolution {S : StronglyContinuousSemigroup
   simpa [φ, α, β, K, znorm, fdiff] using
     TauCeti.le_mul_exp_of_le_add_mul_integral hφ_cont.continuousOn hβ_nn hφ_le
       (t : ℝ) ⟨t.coe_nonneg, NNReal.coe_le_coe.mpr ht⟩
+
 /-- `LipschitzWith` specialization of `norm_sub_le_of_isMildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.norm_sub_le_of_isMildSemilinearSolution
     {S : StronglyContinuousSemigroup X} {ω M : ℝ} (hS : S.HasGrowthBound ω M) {F₁ F₂ : ℝ≥0 → X → X}
@@ -407,6 +410,7 @@ theorem sSup_norm_sub_le_of_isMildSemilinearSolution {S : StronglyContinuousSemi
   exact hpt.trans ((mul_le_mul_of_nonneg_left hexp_le (add_nonneg
     (mul_nonneg (mul_nonneg hM_nn (Real.exp_nonneg _)) (norm_nonneg _)) hznorm_nn)).trans_eq
       (mul_comm _ _))
+
 /-- `LipschitzWith` specialization of `sSup_norm_sub_le_of_isMildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.sSup_norm_sub_le_of_isMildSemilinearSolution
     {S : StronglyContinuousSemigroup X} {ω M : ℝ} (hS : S.HasGrowthBound ω M) {F : ℝ≥0 → X → X}
@@ -446,6 +450,7 @@ theorem IsMildSemilinearSolution.unique {S : StronglyContinuousSemigroup X} {F :
   have hle := TauCeti.le_mul_exp_of_le_add_mul_integral hφ_cont.continuousOn hβ_nn hφ_le
     (t : ℝ) ⟨t.coe_nonneg, le_rfl⟩
   simp only [φ, Real.toNNReal_coe, zero_mul] at hle; exact sub_eq_zero.mp (norm_le_zero_iff.mp hle)
+
 /-- `LipschitzWith` specialization of `IsMildSemilinearSolution.unique`. -/
 theorem _root_.LipschitzWith.unique_isMildSemilinearSolution {S : StronglyContinuousSemigroup X}
     {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F)) {L : ℝ≥0}
@@ -622,6 +627,7 @@ theorem tendstoUniformlyOn_mildSemilinearIter (S : StronglyContinuousSemigroup X
   filter_upwards [hlim0.eventually (gt_mem_nhds hε)] with k hk t ht
   rw [dist_comm]; exact (dist_le_of_le_geometric_of_tendsto r C hr_lt (fun j ↦ hdist_step j t ht)
     (hpt t ht) k).trans_lt hk
+
 /-- `LipschitzWith` specialization of `tendstoUniformlyOn_mildSemilinearIter`. -/
 theorem _root_.LipschitzWith.tendstoUniformlyOn_mildSemilinearIter
     (S : StronglyContinuousSemigroup X) {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
@@ -679,6 +685,7 @@ theorem isMildSemilinearSolution_mildSemilinearSolution (S : StronglyContinuousS
         (mul_lt_mul_of_pos_left ((div_lt_one hpos).mpr hnum) hε)).trans_eq (mul_one ε)
   exact tendsto_nhds_unique ((tendsto_add_atTop_iff_nat 1).mpr hpt_t)
     ((tendsto_const_nhds.add hint_conv).add tendsto_const_nhds)
+
 /-- `LipschitzWith` specialization of `isMildSemilinearSolution_mildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.isMildSemilinearSolution_mildSemilinearSolution
     (S : StronglyContinuousSemigroup X) {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
@@ -694,6 +701,7 @@ theorem eq_mildSemilinearSolution_of_isMildSemilinearSolution {S : StronglyConti
     (hF_lip : ∀ t x y, ‖F t x - F t y‖ ≤ L * ‖x - y‖) {x₀ : X} {z u : ℝ≥0 → X} (hz : Continuous z)
     (hu : IsMildSemilinearSolution S F x₀ z u) : u = mildSemilinearSolution S F x₀ z :=
   hu.unique hF hL hF_lip (isMildSemilinearSolution_mildSemilinearSolution S hF hL hF_lip x₀ hz)
+
 /-- `LipschitzWith` specialization of `eq_mildSemilinearSolution_of_isMildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.eq_mildSemilinearSolution_of_isMildSemilinearSolution
     {S : StronglyContinuousSemigroup X} {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
@@ -712,6 +720,7 @@ theorem existsUnique_isMildSemilinearSolution (S : StronglyContinuousSemigroup X
   ⟨mildSemilinearSolution S F x₀ z,
     isMildSemilinearSolution_mildSemilinearSolution S hF hL hF_lip x₀ hz,
     fun _ hu ↦ eq_mildSemilinearSolution_of_isMildSemilinearSolution hF hL hF_lip hz hu⟩
+
 /-- `LipschitzWith` specialization of `existsUnique_isMildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.existsUnique_isMildSemilinearSolution
     (S : StronglyContinuousSemigroup X) {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
@@ -777,6 +786,7 @@ theorem mildSemilinearSolution_add (S : StronglyContinuousSemigroup X) {F : ℝ�
       hint_split, hint_first, hint_second, hSr, hSz0, h_r]; simp only [zr, map_add, map_sub]; abel
   exact congrFun (eq_mildSemilinearSolution_of_isMildSemilinearSolution hFr_cont hL
     (fun s x y ↦ hF_lip (r + s) x y) hzr_cont hv_sol) t
+
 /-- `LipschitzWith` specialization of `mildSemilinearSolution_add`. -/
 theorem _root_.LipschitzWith.mildSemilinearSolution_add (S : StronglyContinuousSemigroup X)
     {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F)) {L : ℝ≥0}
@@ -823,6 +833,7 @@ private lemma stronglyMeasurable_duhamel_of_adapted {Ω : Type*} {mΩ : Measurab
     exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by
       simp [min_eq_left (Real.toNNReal_le_iff_le_coe.mpr hs.2)]
   exact heq ▸ hint_Ioc
+
 private lemma stronglyAdapted_mildSemilinearIter {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} (S : StronglyContinuousSemigroup X) {F : ℝ≥0 → X → X}
     (hF : Continuous (Function.uncurry F)) {ξ : Ω → X} (hξ : StronglyMeasurable[ℱ 0] ξ)
@@ -863,6 +874,7 @@ theorem stronglyAdapted_mildSemilinearSolution {Ω : Type*} {mΩ : MeasurableSpa
     (tendsto_pi_nhds.mpr fun ω ↦
       (tendstoUniformlyOn_mildSemilinearIter S hF hL hF_lip (ξ ω) (hZ_cont ω) t).tendsto_at
         ⟨by positivity, le_rfl⟩)
+
 /-- `LipschitzWith` specialization of `stronglyAdapted_mildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.stronglyAdapted_mildSemilinearSolution {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} (S : StronglyContinuousSemigroup X)
@@ -904,6 +916,7 @@ theorem sSup_norm_mildSemilinearSolution_le {S : StronglyContinuousSemigroup X} 
   exact hpt.trans ((mul_le_mul_of_nonneg_left hexp_le (add_nonneg (add_nonneg
     (mul_nonneg hK_nn (norm_nonneg _)) hznorm_nn) (mul_nonneg hK_nn hint_nn))).trans_eq
       (mul_comm _ _))
+
 /-- `LipschitzWith` specialization of `sSup_norm_mildSemilinearSolution_le`. -/
 theorem _root_.LipschitzWith.sSup_norm_mildSemilinearSolution_le {S : StronglyContinuousSemigroup X}
     {ω M : ℝ} (hS : S.HasGrowthBound ω M) {F : ℝ≥0 → X → X} (hF : Continuous (Function.uncurry F))
@@ -966,6 +979,7 @@ theorem memLp_sSup_norm_mildSemilinearSolution {Ω : Type*} {mΩ : MeasurableSpa
       (mem_image_of_mem _ ⟨le_rfl, by positivity⟩))
   rw [Real.norm_of_nonneg hsup_nn]
   exact sSup_norm_mildSemilinearSolution_le hS hF hL hF_lip (ξ ω) (hZ_cont ω) (hZ0 ω) T
+
 /-- `LipschitzWith` specialization of `memLp_sSup_norm_mildSemilinearSolution`. -/
 theorem _root_.LipschitzWith.memLp_sSup_norm_mildSemilinearSolution {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {ℱ : Filtration ℝ≥0 mΩ}

@@ -50,8 +50,10 @@ variable {V : Type*}
 /-- Finite edge-finset matching of `G`. -/
 def IsMatchingFinset (G : SimpleGraph V) (M : Finset (Sym2 V)) : Prop :=
   G.IsMatchingSet (M : Set (Sym2 V))
+
 theorem isMatchingFinset_def (G : SimpleGraph V) (M : Finset (Sym2 V)) :
     G.IsMatchingFinset M ↔ G.IsMatchingSet (M : Set (Sym2 V)) := Iff.rfl
+
 @[grind =] theorem isMatchingFinset_iff_isMatchingSet (G : SimpleGraph V)
     (M : Finset (Sym2 V)) : G.IsMatchingFinset M ↔ G.IsMatchingSet (M : Set (Sym2 V)) := Iff.rfl
 
@@ -68,18 +70,24 @@ theorem isMatchingFinset_iff_exists_subgraph_isMatching (G : SimpleGraph V) (M :
     G.IsMatchingFinset M ↔ ∃ S : G.Subgraph, S.IsMatching ∧ S.edgeSet = (M : Set (Sym2 V)) :=
   ⟨fun h ↦ h.exists_subgraph_isMatching,
     fun ⟨_, hS, hE⟩ ↦ (isMatchingFinset_iff_isMatchingSet G M).mpr (hE ▸ hS.isMatchingSet_edgeSet)⟩
+
 @[simp] theorem isMatchingFinset_empty (G : SimpleGraph V) : G.IsMatchingFinset ∅ := by
   simp [isMatchingFinset_def]
+
 @[simp] theorem isMatchingFinset_singleton_iff (G : SimpleGraph V) (e : Sym2 V) :
     G.IsMatchingFinset {e} ↔ e ∈ G.edgeSet := by simp [isMatchingFinset_def]
+
 theorem IsMatchingFinset.subset {G : SimpleGraph V} {M N : Finset (Sym2 V)}
     (hM : G.IsMatchingFinset M) (hNM : N ⊆ M) : G.IsMatchingFinset N :=
   hM.mono (Finset.coe_subset.mpr hNM)
+
 theorem IsMatchingFinset.of_le {G H : SimpleGraph V} {M : Finset (Sym2 V)}
     (hM : G.IsMatchingFinset M) (hGH : G ≤ H) : H.IsMatchingFinset M := IsMatchingSet.of_le hM hGH
+
 theorem IsMatchingFinset.eq_of_mem {G : SimpleGraph V} {M : Finset (Sym2 V)}
     (hM : G.IsMatchingFinset M) {e₁ e₂ : Sym2 V} (he₁ : e₁ ∈ M) (he₂ : e₂ ∈ M)
     {v : V} (hv₁ : v ∈ e₁) (hv₂ : v ∈ e₂) : e₁ = e₂ := IsMatchingSet.eq_of_mem hM he₁ he₂ hv₁ hv₂
+
 theorem IsMatchingFinset.card_edgeMatchingVerts [DecidableEq V] {G : SimpleGraph V}
     {M : Finset (Sym2 V)} (hM : G.IsMatchingFinset M) : (edgeMatchingVerts M).card = 2 * M.card :=
   IsMatchingSet.card_edgeMatchingVerts hM
@@ -98,22 +106,28 @@ private lemma card_symmDiff_add_two_mul_inter [DecidableEq V] (A B : Finset (Sym
 
 /-- `v` is free with respect to `M` if `v ∉ edgeMatchingVerts M`. -/
 def IsEdgeFree [DecidableEq V] (M : Finset (Sym2 V)) (v : V) : Prop := v ∉ edgeMatchingVerts M
+
 theorem isEdgeFree_def [DecidableEq V] (M : Finset (Sym2 V)) (v : V) :
     IsEdgeFree M v ↔ v ∉ edgeMatchingVerts M := Iff.rfl
+
 @[grind =] theorem isEdgeFree_iff [DecidableEq V] (M : Finset (Sym2 V)) (v : V) :
     IsEdgeFree M v ↔ v ∉ edgeMatchingVerts M := Iff.rfl
+
 theorem isEdgeFree_iff_forall_notMem [DecidableEq V] (M : Finset (Sym2 V)) (v : V) :
     IsEdgeFree M v ↔ ∀ e ∈ M, v ∉ e := by simp [isEdgeFree_def, mem_edgeMatchingVerts_iff]
+
 @[simp] theorem isEdgeFree_empty [DecidableEq V] (v : V) : IsEdgeFree (∅ : Finset (Sym2 V)) v := by
   simp [isEdgeFree_def, edgeMatchingVerts_def]
 
 /-- `M` has maximum cardinality among edge-finset matchings of `G`. -/
 def IsMaxCardMatching (G : SimpleGraph V) (M : Finset (Sym2 V)) : Prop :=
   G.IsMatchingFinset M ∧ ∀ M' : Finset (Sym2 V), G.IsMatchingFinset M' → M'.card ≤ M.card
+
 theorem isMaxCardMatching_def (G : SimpleGraph V) (M : Finset (Sym2 V)) :
     G.IsMaxCardMatching M ↔
       G.IsMatchingFinset M ∧ ∀ M' : Finset (Sym2 V), G.IsMatchingFinset M' → M'.card ≤ M.card :=
   Iff.rfl
+
 theorem isMaxCardMatching_iff_card_eq_maxMatchingSize [Fintype V]
     (G : SimpleGraph V) (M : Finset (Sym2 V)) :
     G.IsMaxCardMatching M ↔ G.IsMatchingFinset M ∧ M.card = G.maxMatchingSize :=
@@ -126,6 +140,7 @@ def IsAugmentingPath [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V))
     {u v : V} (p : G.Walk u v) : Prop :=
   p.IsPath ∧ 0 < p.length ∧ u ∉ edgeMatchingVerts M ∧ v ∉ edgeMatchingVerts M ∧
     ∀ (i : ℕ) (hi : i < p.edges.length), (i % 2 = 0 → p.edges[i] ∉ M) ∧ (i % 2 = 1 → p.edges[i] ∈ M)
+
 theorem isAugmentingPath_def [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V))
     {u v : V} (p : G.Walk u v) :
     G.IsAugmentingPath M p ↔ p.IsPath ∧ 0 < p.length ∧ u ∉ edgeMatchingVerts M ∧
@@ -206,6 +221,7 @@ def IsAugPathFamily [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V))
   (∀ P ∈ Pfam, G.IsAugmentingPath M P.2.2) ∧
     (Pfam : Set ((u : V) × (v : V) × G.Walk u v)).Pairwise
       fun P Q ↦ Disjoint P.2.2.support.toFinset Q.2.2.support.toFinset
+
 theorem isAugPathFamily_def [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V))
     (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) :
     G.IsAugPathFamily M Pfam ↔ (∀ P ∈ Pfam, G.IsAugmentingPath M P.2.2) ∧
@@ -216,9 +232,11 @@ theorem isAugPathFamily_def [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym
 def augFamilyEdges [DecidableEq V] {G : SimpleGraph V}
     (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) : Finset (Sym2 V) :=
   Pfam.biUnion fun P ↦ P.2.2.edges.toFinset
+
 theorem augFamilyEdges_def [DecidableEq V] {G : SimpleGraph V}
     (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) :
     augFamilyEdges Pfam = Pfam.biUnion fun P ↦ P.2.2.edges.toFinset := rfl
+
 @[simp, grind =] theorem mem_augFamilyEdges_iff [DecidableEq V] {G : SimpleGraph V}
     {Pfam : Finset ((u : V) × (v : V) × G.Walk u v)} {e : Sym2 V} :
     e ∈ augFamilyEdges Pfam ↔ ∃ P ∈ Pfam, e ∈ P.2.2.edges := by simp [augFamilyEdges_def]
@@ -227,9 +245,11 @@ theorem augFamilyEdges_def [DecidableEq V] {G : SimpleGraph V}
 def augFamilyVerts [DecidableEq V] {G : SimpleGraph V}
     (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) : Finset V :=
   Pfam.biUnion fun P ↦ P.2.2.support.toFinset
+
 theorem augFamilyVerts_def [DecidableEq V] {G : SimpleGraph V}
     (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) :
     augFamilyVerts Pfam = Pfam.biUnion fun P ↦ P.2.2.support.toFinset := rfl
+
 @[simp, grind =] theorem mem_augFamilyVerts_iff [DecidableEq V] {G : SimpleGraph V}
     {Pfam : Finset ((u : V) × (v : V) × G.Walk u v)} {v : V} :
     v ∈ augFamilyVerts Pfam ↔ ∃ P ∈ Pfam, v ∈ P.2.2.support := by simp [augFamilyVerts_def]
@@ -681,6 +701,7 @@ variable {V : Type*}
 /-- Minimum length in `ℕ∞` of an `M`-augmenting path in `G` (`⊤` when none exists). -/
 noncomputable def minAugPathLen [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V)) : ℕ∞ :=
   sInf {n : ℕ∞ | ∃ (u v : V) (p : G.Walk u v), G.IsAugmentingPath M p ∧ n = (p.length : ℕ∞)}
+
 theorem minAugPathLen_def [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V)) :
     G.minAugPathLen M =
       sInf {n : ℕ∞ | ∃ (u v : V) (p : G.Walk u v), G.IsAugmentingPath M p ∧ n = (p.length : ℕ∞)} :=
@@ -756,6 +777,7 @@ def IsMaximalAugPathFamilyOfLen [DecidableEq V] (G : SimpleGraph V) (M : Finset 
   G.IsAugPathFamily M Pfam ∧ (∀ P ∈ Pfam, P.2.2.length = r) ∧
     ∀ (u v : V) (p : G.Walk u v), G.IsAugmentingPath M p → p.length = r →
       ∃ P ∈ Pfam, ¬ Disjoint p.support.toFinset P.2.2.support.toFinset
+
 theorem isMaximalAugPathFamilyOfLen_def [DecidableEq V] (G : SimpleGraph V)
     (M : Finset (Sym2 V)) (r : ℕ) (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)) :
     G.IsMaximalAugPathFamilyOfLen M r Pfam ↔
@@ -910,6 +932,7 @@ def IsHopcroftKarpPhaseSeq [DecidableEq V] (G : SimpleGraph V) (Mseq : ℕ → F
     (∃ (r : ℕ) (Pfam : Finset ((u : V) × (v : V) × G.Walk u v)),
       G.minAugPathLen (Mseq t) = (r : ℕ∞) ∧ G.IsMaximalAugPathFamilyOfLen (Mseq t) r Pfam ∧
       Mseq (t + 1) = symmDiff (Mseq t) (augFamilyEdges Pfam))
+
 theorem isHopcroftKarpPhaseSeq_def [DecidableEq V] (G : SimpleGraph V)
     (Mseq : ℕ → Finset (Sym2 V)) :
     G.IsHopcroftKarpPhaseSeq Mseq ↔

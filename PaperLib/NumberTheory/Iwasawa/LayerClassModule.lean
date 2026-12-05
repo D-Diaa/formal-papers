@@ -324,6 +324,7 @@ private lemma classGroupGalAct_one {p : ℕ} {F E : Type*} [Field F] [Field E]
   refine Subtype.ext ?_
   change (RingEquiv.refl E).classGroupEquiv c.1 = c.1
   rw [RingEquiv.classGroupEquiv_refl, MulEquiv.refl_apply]
+
 private lemma classGroupGalAct_mul {p : ℕ} {F E : Type*} [Field F] [Field E]
     [Algebra F E] (σ τ : Gal(E/F)) (c : pPrimaryClassSubgroup p E) :
     classGroupGalAct (σ * τ) c = classGroupGalAct σ (classGroupGalAct τ c) := by
@@ -355,6 +356,7 @@ private lemma zpLayerCanonicalGen_pow_eq_one (p : ℕ) [Fact p.Prime] (F L : Typ
     (fixingSubgroup_zpLayer p F L m).symm ▸ hmem
   ext x
   exact (AlgEquiv.restrictNormal_commutes _ (zpLayer p F L m) x).trans (hfix x)
+
 private lemma zpLayerCanonicalGen_pow_mod (p : ℕ) [Fact p.Prime] (F L : Type*) [Field F]
     [Field L] [Algebra F L] [IsZpExtension p F L] (κ : Gal(L/F) ≃ₜ* Multiplicative ℤ_[p])
     (m k : ℕ) :
@@ -397,11 +399,13 @@ private def zpLayerPadicModule (p : ℕ) [Fact p.Prime] (F L : Type*) [Field F] 
   padicIntModuleOfPowSMulZero p
     (padicValNat p (NumberField.classNumber (zpLayer p F L m)))
     (exp_nsmul_eq_zero_zpLayerPClassGroup p F L κ m)
+
 private def zpLayerActPow (p : ℕ) [Fact p.Prime] (F L : Type*) [Field F]
     [Field L] [Algebra F L] [IsZpExtension p F L] (κ : Gal(L/F) ≃ₜ* Multiplicative ℤ_[p])
     (m k : ℕ) (a : zpLayerPClassGroup p F L κ m) : zpLayerPClassGroup p F L κ m :=
   ⟨Additive.ofMul (classGroupGalAct (zpLayerCanonicalGen p F L κ m ^ k)
     (Additive.toMul a.toClass))⟩
+
 private def zpLayerActLin (p : ℕ) [Fact p.Prime] (F L : Type*) [Field F] [NumberField F]
     [Field L] [Algebra F L] [IsZpExtension p F L] (κ : Gal(L/F) ≃ₜ* Multiplicative ℤ_[p])
     (m k : ℕ) :
@@ -873,25 +877,32 @@ theorem isAbelianGalois_of_ringEquiv {K K' E E' : Type*} [Field K] [Field K'] [F
 
 private def toAlgClosureQ (E : Type*) [Field E] [NumberField E] : E →ₐ[ℚ] AlgebraicClosure ℚ :=
   IsAlgClosed.lift
+
 @[ext]
 private structure baseZero (E : Type*) [Field E] [NumberField E] : Type where
   ofVal ::
   toVal : (toAlgClosureQ E).fieldRange
+
 private def baseZeroEquivRange (E : Type*) [Field E] [NumberField E] :
     baseZero E ≃ (toAlgClosureQ E).fieldRange :=
   ⟨baseZero.toVal, baseZero.ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance instFieldBaseZero (E : Type*) [Field E] [NumberField E] : Field (baseZero E) :=
   (baseZeroEquivRange E).field
+
 private instance instCharZeroBaseZero (E : Type*) [Field E] [NumberField E] :
     CharZero (baseZero E) := (baseZeroEquivRange E).ringEquiv.toRingHom.charZero
+
 private def baseZeroEquiv (E : Type*) [Field E] [NumberField E] : E ≃ₐ[ℚ] baseZero E :=
   let e : E ≃+* baseZero E :=
     (toAlgClosureQ E).equivFieldRange.toRingEquiv.trans (baseZeroEquivRange E).ringEquiv.symm
   { e with commutes' := fun q ↦ e.toRingHom.map_rat_algebraMap q }
+
 private instance instNumberFieldBaseZero (E : Type*) [Field E] [NumberField E] :
     NumberField (baseZero E) :=
   let _ : FiniteDimensional ℚ (baseZero E) := Module.Finite.equiv (baseZeroEquiv E).toLinearEquiv
   ⟨⟩
+
 private lemma isArithFrobAt_of_eq {R S G : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Monoid G] [MulSemiringAction G S] [SMulCommClass G R S] {σ τ : G} (h : σ = τ)
     {Q : Ideal S} (hf : IsArithFrobAt R τ Q) : IsArithFrobAt R σ Q := h ▸ hf
@@ -919,6 +930,7 @@ private lemma isArithFrobAt_hilbertClassArtinEquiv (E0 : Type) [Field E0] [Numbe
     apply Units.ext
     rw [Units.val_mk0, NumberFieldArithmetic.coe_integralIdealsAwayHom]
   exact isArithFrobAt_of_eq hmk_eq hfrob
+
 private lemma exists_hilbertClassField_full (E0 : Type) [Field E0] [NumberField E0] :
     ∃ (H : Type) (_ : Field H) (_ : NumberField H) (_ : Algebra E0 H)
       (_ : IsAbelianGalois E0 H) (_ : IsUnramifiedAtInfinitePlaces E0 H)
@@ -986,26 +998,33 @@ variable (H : Type) [Field H] [NumberField H] [Algebra E0 H] [IsAbelianGalois E0
   (artinH : ClassGroup (𝓞 E0) ≃* Gal(H/E0))
 private def pHilbertSub : IntermediateField E0 H :=
   IntermediateField.fixedField ((primeToPClassSubgroup p E0).map artinH.toMonoidHom)
+
 @[ext]
 private structure pHilbertCarrier : Type where
   ofSub ::
   toSub : pHilbertSub p E0 H artinH
+
 private def pHilbertEquivRaw : pHilbertCarrier p E0 H artinH ≃ pHilbertSub p E0 H artinH :=
   ⟨pHilbertCarrier.toSub, pHilbertCarrier.ofSub, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance instFieldPHilbertCarrier : Field (pHilbertCarrier p E0 H artinH) :=
   (pHilbertEquivRaw p E0 H artinH).field
+
 private def pHilbertRingEquiv : pHilbertCarrier p E0 H artinH ≃+* pHilbertSub p E0 H artinH :=
   (pHilbertEquivRaw p E0 H artinH).ringEquiv
+
 @[instance_reducible]
 private def instAlgebraPHilbertCarrier : Algebra E (pHilbertCarrier p E0 H artinH) :=
   ((pHilbertRingEquiv p E0 H artinH).symm.toRingHom.comp
     ((algebraMap E0 (pHilbertSub p E0 H artinH)).comp eE.toRingHom)).toAlgebra
+
 omit [NumberField H] [IsAbelianGalois E0 H] in
 private lemma pHilbertRingEquiv_algebraMap (x : E) :
     let _ := instAlgebraPHilbertCarrier p E E0 eE H artinH
     pHilbertRingEquiv p E0 H artinH (algebraMap E (pHilbertCarrier p E0 H artinH) x) =
       algebraMap E0 (pHilbertSub p E0 H artinH) (eE x) :=
   (pHilbertRingEquiv p E0 H artinH).apply_symm_apply _
+
 private instance instCharZeroPHilbertCarrier : CharZero (pHilbertCarrier p E0 H artinH) :=
   have : CharZero (pHilbertSub p E0 H artinH) := inferInstance
   (pHilbertRingEquiv p E0 H artinH).toRingHom.charZero

@@ -68,10 +68,12 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The Lagrange spectral interpolation polynomial `L_θ(t)` for `M` at `θ : ℝ`. -/
 noncomputable def lagrangeSpectralPoly (M : Matrix V V ℝ) (θ : ℝ) : ℝ[X] :=
   ∏ μ ∈ M.charpoly.roots.toFinset.erase θ, (Polynomial.X - Polynomial.C μ) / Polynomial.C (θ - μ)
+
 /-- Definitional expansion of `Matrix.lagrangeSpectralPoly`. -/
 theorem lagrangeSpectralPoly_def (M : Matrix V V ℝ) (θ : ℝ) : M.lagrangeSpectralPoly θ =
     ∏ μ ∈ M.charpoly.roots.toFinset.erase θ,
       (Polynomial.X - Polynomial.C μ) / Polynomial.C (θ - μ) := rfl
+
 /-- Evaluating `M.lagrangeSpectralPoly θ` at `θ` gives `1`. -/
 @[simp, grind =] theorem eval_lagrangeSpectralPoly_self (M : Matrix V V ℝ) (θ : ℝ) :
     (M.lagrangeSpectralPoly θ).eval θ = 1 := by
@@ -80,6 +82,7 @@ theorem lagrangeSpectralPoly_def (M : Matrix V V ℝ) (θ : ℝ) : M.lagrangeSpe
   rw [Polynomial.div_C, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
     Polynomial.eval_C, Polynomial.eval_C,
     mul_inv_cancel₀ (sub_ne_zero.mpr (Finset.ne_of_mem_erase hμ).symm)]
+
 /-- Evaluating `M.lagrangeSpectralPoly θ` at any distinct root `μ` of `M.charpoly` gives `0`. -/
 theorem eval_lagrangeSpectralPoly_of_ne (M : Matrix V V ℝ) {θ μ : ℝ}
     (hμ : μ ∈ M.charpoly.roots.toFinset) (hne : μ ≠ θ) :
@@ -88,6 +91,7 @@ theorem eval_lagrangeSpectralPoly_of_ne (M : Matrix V V ℝ) {θ μ : ℝ}
   refine Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hne, hμ⟩) ?_
   rw [Polynomial.div_C, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
     Polynomial.eval_C, sub_self, zero_mul]
+
 /-- For real Hermitian `M` and `θ ∈ M.charpoly.roots.toFinset`,
 `Polynomial.aeval M (M.lagrangeSpectralPoly θ) = M.realSpectralProj θ`. -/
 theorem aeval_lagrangeSpectralPoly_eq_realSpectralProj {M : Matrix V V ℝ} (hM : M.IsHermitian)
@@ -341,17 +345,20 @@ theorem isSplittingField_adjoin_roots (M_Q : Matrix V V ℚ)
     M_Q.charpoly.IsSplittingField ℚ (IntermediateField.adjoin ℚ
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)) :=
   isSplittingField_adjoin_roots_aux hM (M_Q.charpoly_map (algebraMap ℚ ℝ)).symm
+
 /-- `M_Q.charpoly` splits over `IntermediateField.adjoin ℚ (M.charpoly.roots.toFinset : Set ℝ)`. -/
 theorem splits_charpoly_adjoin_roots (M_Q : Matrix V V ℚ)
     (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian) :
     (M_Q.charpoly.map (algebraMap ℚ (IntermediateField.adjoin ℚ
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)))).Splits :=
   have := isSplittingField_adjoin_roots M_Q hM; Polynomial.IsSplittingField.splits _ M_Q.charpoly
+
 /-- `IntermediateField.adjoin ℚ (M.charpoly.roots.toFinset : Set ℝ)` is normal over `ℚ`. -/
 theorem normal_adjoin_roots (M_Q : Matrix V V ℚ) (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian) :
     Normal ℚ (IntermediateField.adjoin ℚ
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)) :=
   have := isSplittingField_adjoin_roots M_Q hM; Normal.of_isSplittingField M_Q.charpoly
+
 /-- `IntermediateField.adjoin ℚ (M.charpoly.roots.toFinset : Set ℝ)` is finite dimensional
 over `ℚ`. -/
 theorem finiteDimensional_adjoin_roots (M_Q : Matrix V V ℚ)
@@ -360,11 +367,13 @@ theorem finiteDimensional_adjoin_roots (M_Q : Matrix V V ℚ)
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)) :=
   have := isSplittingField_adjoin_roots M_Q hM
   Polynomial.IsSplittingField.finiteDimensional _ M_Q.charpoly
+
 /-- `IntermediateField.adjoin ℚ (M.charpoly.roots.toFinset : Set ℝ)` is Galois over `ℚ`. -/
 theorem isGalois_adjoin_roots (M_Q : Matrix V V ℚ) (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian) :
     IsGalois ℚ (IntermediateField.adjoin ℚ
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)) :=
   isGalois_adjoin_roots_aux hM (M_Q.charpoly_map (algebraMap ℚ ℝ)).symm
+
 /-- Every `ψ : F ≃ₐ[ℚ] F` permutes `M.charpoly.roots.toFinset`. -/
 theorem algEquiv_mem_roots_charpoly (M_Q : Matrix V V ℚ)
     (ψ : IntermediateField.adjoin ℚ ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)
@@ -375,6 +384,7 @@ theorem algEquiv_mem_roots_charpoly (M_Q : Matrix V V ℚ)
     (ψ θ : ℝ) ∈ (M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset ↔
       (θ : ℝ) ∈ (M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset :=
   algEquiv_mem_roots_charpoly_aux (M_Q.charpoly_map (algebraMap ℚ ℝ)).symm ψ θ
+
 /-- Every `ψ : F ≃ₐ[ℚ] F` fixes every entry of `M := M_Q.map (algebraMap ℚ ℝ)`. -/
 theorem algEquiv_apply_rat_entry (M_Q : Matrix V V ℚ)
     (ψ : IntermediateField.adjoin ℚ ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)
@@ -382,6 +392,7 @@ theorem algEquiv_apply_rat_entry (M_Q : Matrix V V ℚ)
         ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ)) (i j : V) :
     (ψ (algebraMap ℚ _ (M_Q i j)) : ℝ) = (M_Q.map (algebraMap ℚ ℝ)) i j := by
   rw [ψ.commutes]; simp
+
 /-- Every entry of `M.realSpectralProj θ` lies in `F`. -/
 theorem realSpectralProj_mem_adjoin_roots (M_Q : Matrix V V ℚ)
     (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian) (θ : ℝ) (i j : V) :
@@ -389,6 +400,7 @@ theorem realSpectralProj_mem_adjoin_roots (M_Q : Matrix V V ℚ)
       ((M_Q.map (algebraMap ℚ ℝ)).charpoly.roots.toFinset : Set ℝ) :=
   realSpectralProj_mem_intermediateField_aux M_Q hM
     (fun _ h ↦ IntermediateField.subset_adjoin ℚ _ h) θ i j
+
 /-- **Galois invariance of spectral projections** for `M := M_Q.map (algebraMap ℚ ℝ)`. -/
 theorem realSpectralProj_map_algEquiv (M_Q : Matrix V V ℚ)
     (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian)
@@ -401,6 +413,7 @@ theorem realSpectralProj_map_algEquiv (M_Q : Matrix V V ℚ)
       realSpectralProj_mem_adjoin_roots M_Q hM (θ : ℝ) i j⟩ : ℝ) =
       (M_Q.map (algebraMap ℚ ℝ)).realSpectralProj (ψ θ : ℝ) i j :=
   realSpectralProj_map_algEquiv_aux M_Q hM (fun _ h ↦ IntermediateField.subset_adjoin ℚ _ h) ψ θ i j
+
 /-- **Galois invariance of vertex eigenvalue support** for `M := M_Q.map (algebraMap ℚ ℝ)`. -/
 theorem eigenvalueSupport_map_algEquiv (M_Q : Matrix V V ℚ)
     (hM : (M_Q.map (algebraMap ℚ ℝ)).IsHermitian)
@@ -411,6 +424,7 @@ theorem eigenvalueSupport_map_algEquiv (M_Q : Matrix V V ℚ)
     (ψ θ : ℝ) ∈ (M_Q.map (algebraMap ℚ ℝ)).eigenvalueSupport u ↔
       (θ : ℝ) ∈ (M_Q.map (algebraMap ℚ ℝ)).eigenvalueSupport u :=
   eigenvalueSupport_map_algEquiv_aux M_Q hM (fun _ h ↦ IntermediateField.subset_adjoin ℚ _ h) ψ u θ
+
 /-- **Galois invariance of positive signed eigenvalue support** for
 `M := M_Q.map (algebraMap ℚ ℝ)`. -/
 theorem posEigenvalueSupport_map_algEquiv (M_Q : Matrix V V ℚ)
@@ -423,6 +437,7 @@ theorem posEigenvalueSupport_map_algEquiv (M_Q : Matrix V V ℚ)
       (θ : ℝ) ∈ (M_Q.map (algebraMap ℚ ℝ)).posEigenvalueSupport u v :=
   posEigenvalueSupport_map_algEquiv_aux M_Q hM
     (fun _ h ↦ IntermediateField.subset_adjoin ℚ _ h) ψ u v θ
+
 /-- **Galois invariance of negative signed eigenvalue support** for
 `M := M_Q.map (algebraMap ℚ ℝ)`. -/
 theorem negEigenvalueSupport_map_algEquiv (M_Q : Matrix V V ℚ)
@@ -444,6 +459,7 @@ private lemma subfield_matrix_eq {V : Type*} {K : Subfield ℝ} {M : Matrix V V 
     (hMK : ∀ i j, M i j ∈ K) :
     (Matrix.of fun i j ↦ (⟨M i j, hMK i j⟩ : ↥K)).map (algebraMap (↥K) ℝ) = M := by
   ext i j; rfl
+
 private lemma subfield_charpoly_eq {V : Type*} [Fintype V] [DecidableEq V] {K : Subfield ℝ}
     {M : Matrix V V ℝ} (hMK : ∀ i j, M i j ∈ K) :
     (Matrix.of fun i j ↦ (⟨M i j, hMK i j⟩ : ↥K)).charpoly.map (algebraMap (↥K) ℝ) =
@@ -460,6 +476,7 @@ theorem normal_adjoin_roots_subfield {K : Subfield ℝ} {M : Matrix V V ℝ} (hM
   have : M_K.charpoly.IsSplittingField (↥K) _ :=
     isSplittingField_adjoin_roots_aux hM (subfield_charpoly_eq hMK)
   Normal.of_isSplittingField M_K.charpoly
+
 /-- For real Hermitian `M` with entries in `K : Subfield ℝ`, `K(σ(M))` is finite dimensional over
 `↥K`. -/
 theorem finiteDimensional_adjoin_roots_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
@@ -470,16 +487,19 @@ theorem finiteDimensional_adjoin_roots_subfield {K : Subfield ℝ} {M : Matrix V
   have : M_K.charpoly.IsSplittingField (↥K) _ :=
     isSplittingField_adjoin_roots_aux hM (subfield_charpoly_eq hMK)
   Polynomial.IsSplittingField.finiteDimensional _ M_K.charpoly
+
 /-- For real Hermitian `M` with entries in `K : Subfield ℝ`, `K(σ(M))` is Galois over `↥K`. -/
 theorem isGalois_adjoin_roots_subfield {K : Subfield ℝ} {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (hMK : ∀ i j, M i j ∈ K) :
     IsGalois (↥K) (IntermediateField.adjoin (↥K) (M.charpoly.roots.toFinset : Set ℝ)) :=
   isGalois_adjoin_roots_aux hM (subfield_charpoly_eq hMK)
+
 /-- General-subfield version: every `ψ : F ≃ₐ[↥K] F` preserves `M.charpoly.roots.toFinset`. -/
 theorem algEquiv_mem_roots_charpoly_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ} (ψ : F ≃ₐ[↥K] F) (θ : F) :
     (ψ θ : ℝ) ∈ M.charpoly.roots.toFinset ↔ (θ : ℝ) ∈ M.charpoly.roots.toFinset :=
   algEquiv_mem_roots_charpoly_aux (subfield_charpoly_eq hMK) ψ θ
+
 /-- General-subfield version: every entry of `M.realSpectralProj θ` lies in `F`. -/
 theorem realSpectralProj_mem_intermediateField_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hM : M.IsHermitian) (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ}
@@ -488,6 +508,7 @@ theorem realSpectralProj_mem_intermediateField_subfield {K : Subfield ℝ} {M : 
   have hMeq := subfield_matrix_eq hMK
   have h := realSpectralProj_mem_intermediateField_aux _ (hMeq.symm ▸ hM) (hMeq.symm ▸ hF) θ i j
   simp only [hMeq] at h; exact h
+
 /-- General-subfield version of **Galois invariance of spectral projections**. -/
 theorem realSpectralProj_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hM : M.IsHermitian) (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ}
@@ -498,6 +519,7 @@ theorem realSpectralProj_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V 
   have hMeq := subfield_matrix_eq hMK
   have h := realSpectralProj_map_algEquiv_aux _ (hMeq.symm ▸ hM) (hMeq.symm ▸ hF) ψ θ i j
   simp only [hMeq] at h; exact h
+
 /-- General-subfield version of **Galois invariance of vertex eigenvalue support**. -/
 theorem eigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hM : M.IsHermitian) (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ}
@@ -506,6 +528,7 @@ theorem eigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V
   have hMeq := subfield_matrix_eq hMK
   have h := eigenvalueSupport_map_algEquiv_aux _ (hMeq.symm ▸ hM) (hMeq.symm ▸ hF) ψ u θ
   simp only [hMeq] at h; exact h
+
 /-- General-subfield version of **Galois invariance of positive eigenvalue support**. -/
 theorem posEigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hM : M.IsHermitian) (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ}
@@ -514,6 +537,7 @@ theorem posEigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matri
   have hMeq := subfield_matrix_eq hMK
   have h := posEigenvalueSupport_map_algEquiv_aux _ (hMeq.symm ▸ hM) (hMeq.symm ▸ hF) ψ u v θ
   simp only [hMeq] at h; exact h
+
 /-- General-subfield version of **Galois invariance of negative eigenvalue support**. -/
 theorem negEigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matrix V V ℝ}
     (hM : M.IsHermitian) (hMK : ∀ i j, M i j ∈ K) {F : IntermediateField (↥K) ℝ}
@@ -522,6 +546,7 @@ theorem negEigenvalueSupport_map_algEquiv_subfield {K : Subfield ℝ} {M : Matri
   have hMeq := subfield_matrix_eq hMK
   have h := negEigenvalueSupport_map_algEquiv_aux _ (hMeq.symm ▸ hM) (hMeq.symm ▸ hF) ψ u v θ
   simp only [hMeq] at h; exact h
+
 /-- If `M` has entries in `K : Subfield ℝ` and `θ ∈ M.charpoly.roots.toFinset`, then every
 coefficient of `M.lagrangeSpectralPoly θ` lies in `K(θ)`. -/
 theorem lagrangeSpectralPoly_coeff_mem_adjoin {K : Subfield ℝ} {M : Matrix V V ℝ}
@@ -555,6 +580,7 @@ theorem lagrangeSpectralPoly_coeff_mem_adjoin {K : Subfield ℝ} {M : Matrix V V
     IntermediateField.adjoin_le_iff.mpr fun y hy ↦ by
       rw [Set.mem_singleton_iff] at hy; subst hy; exact IntermediateField.subset_adjoin (↥K) _ rfl
   rw [← hx_val]; exact hmap_le hx_mem_Kθ
+
 /-- If `M` has entries in `K : Subfield ℝ`, then every entry of `M.realSpectralProj θ` lies in
 `K(θ)`. -/
 theorem realSpectralProj_apply_mem_adjoin {K : Subfield ℝ} {M : Matrix V V ℝ}

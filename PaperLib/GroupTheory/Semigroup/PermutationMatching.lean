@@ -309,8 +309,10 @@ theorem existsUnique_isSemigroupInverse_in_greenHClass_and_mul_eq {a b e f : S}
 
 /-- A $\mathcal{D}$-class $D_a$ is *regular* if every element of $D_a$ is von Neumann regular. -/
 def IsRegularDClass (a : S) : Prop := ∀ x ∈ greenDClass a, IsVonNeumannRegularElem x
+
 lemma isRegularDClass_def (a : S) :
     IsRegularDClass a = ∀ x ∈ greenDClass a, IsVonNeumannRegularElem x := rfl
+
 theorem isRegularDClass_iff {a : S} :
     IsRegularDClass a ↔ ∀ x ∈ greenDClass a, IsVonNeumannRegularElem x := Iff.rfl
 
@@ -327,6 +329,7 @@ theorem isRegularDClass_iff_exists_isIdempotentElem {a : S} :
 
 theorem IsIdempotentElem.isRegularDClass {e : S} (he : IsIdempotentElem e) : IsRegularDClass e :=
   isRegularDClass_iff_exists_isIdempotentElem.mpr ⟨e, GreenD.refl e, he⟩
+
 theorem IsRegularDClass.of_greenD {a b : S} (hReg : IsRegularDClass a) (hD : GreenD a b) :
     IsRegularDClass b := fun x hx ↦ hReg x (hx.trans hD.symm)
 
@@ -448,15 +451,19 @@ noncomputable def dClassEquivProd {a : S} (hComb : IsCombinatorialOn (greenDClas
     (hComb : IsCombinatorialOn (greenDClass a)) (x : greenDClass a) :
     dClassEquivProd hComb x =
       (Quotient.mk (greenRDSetoid a) x, Quotient.mk (greenLDSetoid a) x) := rfl
+
 theorem dClassEquivProd_apply_fst {a : S} (hComb : IsCombinatorialOn (greenDClass a))
     (x : greenDClass a) : (dClassEquivProd hComb x).1 = Quotient.mk (greenRDSetoid a) x := rfl
+
 theorem dClassEquivProd_apply_snd {a : S} (hComb : IsCombinatorialOn (greenDClass a))
     (x : greenDClass a) : (dClassEquivProd hComb x).2 = Quotient.mk (greenLDSetoid a) x := rfl
+
 @[simp, grind =] theorem mk_rd_dClassEquivProd_symm {a : S}
     (hComb : IsCombinatorialOn (greenDClass a))
     (p : Quotient (greenRDSetoid a) × Quotient (greenLDSetoid a)) :
     Quotient.mk (greenRDSetoid a) ((dClassEquivProd hComb).symm p) = p.1 :=
   (Classical.choose_spec (exists_greenDClass_mk_eq a p.1 p.2)).1
+
 @[simp, grind =] theorem mk_ld_dClassEquivProd_symm {a : S}
     (hComb : IsCombinatorialOn (greenDClass a))
     (p : Quotient (greenRDSetoid a) × Quotient (greenLDSetoid a)) :
@@ -681,20 +688,28 @@ noncomputable instance instMul (R : P → Q → Prop) : Mul (ZeroRectangularBand
     | .mk a b, .mk c d => have := Classical.propDecidable (R c b); if R c b then .mk a d else .zero⟩
 
 lemma zero_def : (0 : ZeroRectangularBand R) = ZeroRectangularBand.zero := rfl
+
 @[simp] theorem mk_ne_zero (p : P) (q : Q) : (mk p q : ZeroRectangularBand R) ≠ 0 :=
   fun h ↦ by cases h
+
 @[simp] theorem zero_ne_mk (p : P) (q : Q) : (0 : ZeroRectangularBand R) ≠ mk p q :=
   fun h ↦ by cases h
+
 theorem eq_zero_or_exists_mk (x : ZeroRectangularBand R) : x = 0 ∨ ∃ p q, x = mk p q := by
   cases x with | zero => exact Or.inl rfl | mk p q => exact Or.inr ⟨p, q, rfl⟩
+
 theorem exists_mk_of_ne_zero {x : ZeroRectangularBand R} (hx : x ≠ 0) : ∃ p q, x = mk p q :=
   (eq_zero_or_exists_mk x).elim (fun h ↦ absurd h hx) id
+
 theorem zero_mul_eq (x : ZeroRectangularBand R) : (0 : ZeroRectangularBand R) * x = 0 := rfl
+
 theorem mul_zero_eq (x : ZeroRectangularBand R) : x * (0 : ZeroRectangularBand R) = 0 := by
   cases x <;> rfl
+
 @[simp, grind =] theorem mk_mul_mk_of_rel {a c : P} {b d : Q} (h : R c b) :
     (mk a b : ZeroRectangularBand R) * mk c d = mk a d := by
   classical change (if R c b then (mk a d : ZeroRectangularBand R) else 0) = mk a d; simp [h]
+
 @[simp, grind =] theorem mk_mul_mk_of_not_rel {a c : P} {b d : Q} (h : ¬ R c b) :
     (mk a b : ZeroRectangularBand R) * mk c d = 0 := by
   classical change (if R c b then (mk a d : ZeroRectangularBand R) else 0) = 0; simp [h]
@@ -716,6 +731,7 @@ noncomputable instance instSemigroupWithZero (R : P → Q → Prop) :
 
 instance instFintype [Fintype P] [Fintype Q] : Fintype (ZeroRectangularBand R) :=
   Fintype.ofEquiv (Option (P × Q)) (equivOption P Q R).symm
+
 instance instNontrivial [Nonempty P] [Nonempty Q] : Nontrivial (ZeroRectangularBand R) :=
   let ⟨p⟩ := ‹Nonempty P›; let ⟨q⟩ := ‹Nonempty Q›; ⟨⟨mk p q, 0, mk_ne_zero p q⟩⟩
 
@@ -782,10 +798,12 @@ regular, and satisfies $x y x \in \{x, 0\}$ for all $x, y \in B$. -/
 def IsZeroRectangularBand (B : Type*) [SemigroupWithZero B] : Prop :=
   Nontrivial B ∧ (∀ x y : B, x ≠ 0 → y ≠ 0 → ∃ u v : B, u * x * v = y) ∧
     IsRegular B ∧ ∀ x y : B, x * y * x = x ∨ x * y * x = 0
+
 lemma isZeroRectangularBand_def (B : Type*) [SemigroupWithZero B] :
     IsZeroRectangularBand B =
       (Nontrivial B ∧ (∀ x y : B, x ≠ 0 → y ≠ 0 → ∃ u v : B, u * x * v = y) ∧
         IsRegular B ∧ ∀ x y : B, x * y * x = x ∨ x * y * x = 0) := rfl
+
 theorem isZeroRectangularBand_iff {B : Type*} [SemigroupWithZero B] :
     IsZeroRectangularBand B ↔
       Nontrivial B ∧ (∀ x y : B, x ≠ 0 → y ≠ 0 → ∃ u v : B, u * x * v = y) ∧
@@ -814,7 +832,9 @@ namespace IsZeroRectangularBand
 variable {B : Type*} [SemigroupWithZero B]
 
 theorem nontrivial (hB : IsZeroRectangularBand B) : Nontrivial B := hB.1
+
 theorem isRegular (hB : IsZeroRectangularBand B) : IsRegular B := hB.2.2.1
+
 theorem mul_mul_self_eq_or_zero (hB : IsZeroRectangularBand B) (x y : B) :
     x * y * x = x ∨ x * y * x = 0 := hB.2.2.2 x y
 
@@ -1091,10 +1111,13 @@ noncomputable instance instMulZeroClass (a : S) : MulZeroClass (PrincipalFactor 
 
 instance instNontrivial (a : S) : Nontrivial (PrincipalFactor a) :=
   ⟨⟨mk ⟨a, GreenD.refl a⟩, 0, fun h ↦ by cases h⟩⟩
+
 instance instFinite (a : S) [Finite (greenDClass a)] : Finite (PrincipalFactor a) :=
   inferInstanceAs (Finite (Option (greenDClass a)))
+
 @[simp] theorem mk_ne_zero {a : S} (x : greenDClass a) : (mk x : PrincipalFactor a) ≠ 0 :=
   fun h ↦ by cases h
+
 @[simp] theorem zero_ne_mk {a : S} (x : greenDClass a) : (0 : PrincipalFactor a) ≠ mk x :=
   fun h ↦ by cases h
 
@@ -1223,11 +1246,14 @@ noncomputable instance instSemigroupWithZero : SemigroupWithZero (PrincipalFacto
 
 instance instFinite [Finite (greenDClass a)] : Finite (PrincipalFactorHQuot hSt a) :=
   Finite.of_surjective (mk hSt a) Quotient.mk_surjective
+
 instance instNontrivial : Nontrivial (PrincipalFactorHQuot hSt a) :=
   ⟨⟨mk hSt a (PrincipalFactor.mk ⟨a, GreenD.refl a⟩), 0, fun h ↦
     Quotient.exact (h : mk hSt a (PrincipalFactor.mk ⟨a, GreenD.refl a⟩) = mk hSt a 0)⟩⟩
+
 @[simp] theorem mk_mul (x y : PrincipalFactor a) :
     mk hSt a x * mk hSt a y = mk hSt a (x * y) := rfl
+
 @[simp] theorem mk_zero : mk hSt a 0 = (0 : PrincipalFactorHQuot hSt a) := rfl
 
 end PrincipalFactorHQuot

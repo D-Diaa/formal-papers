@@ -529,19 +529,27 @@ variable {R X : Type*} [Semiring R] [AddCommMonoid X] [Preorder X] [Module R X]
 /-- Multiplicative identity `1 = id` on `OrderBoundedLinearMap R X X`. -/
 instance instOne : One (OrderBoundedLinearMap R X X) :=
   ⟨⟨LinearMap.id, LinearMap.isOrderBounded_id⟩⟩
+
 lemma one_def : (1 : OrderBoundedLinearMap R X X) = ⟨LinearMap.id, LinearMap.isOrderBounded_id⟩ :=
   rfl
+
 @[simp, grind =] lemma coe_one : ⇑(1 : OrderBoundedLinearMap R X X) = id := rfl
+
 @[simp, grind =] lemma one_apply (x : X) : (1 : OrderBoundedLinearMap R X X) x = x := rfl
+
 @[simp, grind =] lemma toLinearMap_one :
     (1 : OrderBoundedLinearMap R X X).toLinearMap = LinearMap.id := rfl
 
 /-- Composition multiplication `S * T = S.comp T` on `OrderBoundedLinearMap R X X`. -/
 instance instMul : Mul (OrderBoundedLinearMap R X X) := ⟨PaperLib.OrderBoundedLinearMap.comp⟩
+
 lemma mul_def (S T : OrderBoundedLinearMap R X X) : S * T = S.comp T := rfl
+
 @[simp, grind =] lemma coe_mul (S T : OrderBoundedLinearMap R X X) : ⇑(S * T) = S ∘ T := rfl
+
 @[simp, grind =] lemma mul_apply (S T : OrderBoundedLinearMap R X X) (x : X) :
     (S * T) x = S (T x) := rfl
+
 @[simp, grind =] lemma toLinearMap_mul (S T : OrderBoundedLinearMap R X X) :
     (S * T).toLinearMap = S.toLinearMap.comp T.toLinearMap := rfl
 end OperatorMulOne

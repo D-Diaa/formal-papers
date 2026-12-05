@@ -33,6 +33,7 @@ variable {G H : Type*} [Group G] [Group H]
 /-- A function `f : G → ℝ` is a `D`-quasimorphism if `0 ≤ D` and `|f (g * h) - f g - f h| ≤ D` for
 all `g, h : G`. -/
 def IsQuasimorphismWith (D : ℝ) (f : G → ℝ) : Prop := 0 ≤ D ∧ ∀ g h : G, |f (g * h) - f g - f h| ≤ D
+
 /-- Definitional unfolding of `IsQuasimorphismWith`. -/
 theorem isQuasimorphismWith_def (D : ℝ) (f : G → ℝ) :
     IsQuasimorphismWith D f = (0 ≤ D ∧ ∀ g h : G, |f (g * h) - f g - f h| ≤ D) := rfl
@@ -57,6 +58,7 @@ bound. -/
 /-- Every `D`-quasimorphism is a quasimorphism. -/
 theorem IsQuasimorphismWith.isQuasimorphism {D : ℝ} {f : G → ℝ} (hf : IsQuasimorphismWith D f) :
     IsQuasimorphism f := ⟨D, hf⟩
+
 /-- Monotonicity of `IsQuasimorphismWith` in the defect bound `D₁ ≤ D₂`. -/
 theorem IsQuasimorphismWith.mono {D₁ D₂ : ℝ} {f : G → ℝ} (hf : IsQuasimorphismWith D₁ f)
     (hD : D₁ ≤ D₂) : IsQuasimorphismWith D₂ f :=
@@ -80,6 +82,7 @@ theorem quasimorphismDefect_def (f : G → ℝ) :
 theorem quasimorphismDefect_eq_zero_of_not_isQuasimorphism {f : G → ℝ} (hf : ¬IsQuasimorphism f) :
     quasimorphismDefect f = 0 := by
   classical rw [quasimorphismDefect_def, ite_eq_right_iff.mpr fun h ↦ (hf h).elim]
+
 /-- Every quasimorphism `f` satisfies `|f (g * h) - f g - f h| ≤ quasimorphismDefect f`. -/
 theorem IsQuasimorphism.abs_map_mul_sub_le {f : G → ℝ} (hf : IsQuasimorphism f) (g h : G) :
     |f (g * h) - f g - f h| ≤ quasimorphismDefect f := by
@@ -92,10 +95,12 @@ theorem quasimorphismDefect_nonneg (f : G → ℝ) : 0 ≤ quasimorphismDefect f
   by_cases hf : IsQuasimorphism f
   · exact (abs_nonneg _).trans (hf.abs_map_mul_sub_le 1 1)
   · rw [quasimorphismDefect_eq_zero_of_not_isQuasimorphism hf]
+
 /-- Every quasimorphism `f` is a `(quasimorphismDefect f)`-quasimorphism. -/
 theorem IsQuasimorphism.isQuasimorphismWith_quasimorphismDefect {f : G → ℝ}
     (hf : IsQuasimorphism f) : IsQuasimorphismWith (quasimorphismDefect f) f :=
   ⟨quasimorphismDefect_nonneg f, hf.abs_map_mul_sub_le⟩
+
 /-- Least-upper-bound characterization of `quasimorphismDefect f` for `0 ≤ D`. -/
 theorem IsQuasimorphism.quasimorphismDefect_le_iff {f : G → ℝ} (hf : IsQuasimorphism f) {D : ℝ}
     (hD : 0 ≤ D) : quasimorphismDefect f ≤ D ↔ IsQuasimorphismWith D f := by
@@ -136,9 +141,11 @@ theorem isPowerHomogeneous_def (f : G → ℝ) :
 /-- Every power-homogeneous map sends `1` to `0`. -/
 theorem IsPowerHomogeneous.map_one {f : G → ℝ} (hf : IsPowerHomogeneous f) : f 1 = 0 := by
   simpa using hf 1 0
+
 /-- Every power-homogeneous map satisfies `f g⁻¹ = -f g`. -/
 theorem IsPowerHomogeneous.map_inv {f : G → ℝ} (hf : IsPowerHomogeneous f) (g : G) :
     f g⁻¹ = -f g := by simpa using hf g (-1)
+
 /-- Natural-power homogeneity `f (g ^ n) = n * f g` of a power-homogeneous map. -/
 theorem IsPowerHomogeneous.map_pow {f : G → ℝ} (hf : IsPowerHomogeneous f) (g : G) (n : ℕ) :
     f (g ^ n) = (n : ℝ) * f g := by simpa using hf g n
@@ -187,6 +194,7 @@ theorem quasimorphismDefect_le_three_mul_of_bounded {b : G → ℝ} {C : ℝ} (h
     (hb : ∀ g : G, |b g| ≤ C) : quasimorphismDefect b ≤ 3 * C := by
   have hqm := isQuasimorphismWith_of_bounded hC hb
   exact (hqm.isQuasimorphism.quasimorphismDefect_le_iff (by positivity)).mpr hqm
+
 /-- Every bounded function `b : G → ℝ` (`Memℓp b ∞`) is a quasimorphism. -/
 theorem isQuasimorphism_of_memℓp_infty {b : G → ℝ} (hb : Memℓp b ∞) : IsQuasimorphism b :=
   let b' : ℓ^∞(G, ℝ) := ⟨b, hb⟩
@@ -201,6 +209,7 @@ theorem IsQuasimorphismWith.add {D₁ D₂ : ℝ} {f₁ f₂ : G → ℝ}
   have hsplit : (f₁ + f₂) (g * h) - (f₁ + f₂) g - (f₁ + f₂) h =
       (f₁ (g * h) - f₁ g - f₁ h) + (f₂ (g * h) - f₂ g - f₂ h) := by simp only [Pi.add_apply]; ring
   exact hsplit ▸ (abs_add_le _ _).trans (add_le_add (hf₁.2 g h) (hf₂.2 g h))
+
 /-- Scalar multiple `c • f` of a `D`-quasimorphism is a `(|c| * D)`-quasimorphism. -/
 theorem IsQuasimorphismWith.smul {D : ℝ} {f : G → ℝ} (c : ℝ) (hf : IsQuasimorphismWith D f) :
     IsQuasimorphismWith (|c| * D) (c • f) := by
@@ -208,16 +217,20 @@ theorem IsQuasimorphismWith.smul {D : ℝ} {f : G → ℝ} (c : ℝ) (hf : IsQua
   have heq : (c • f) (g * h) - (c • f) g - (c • f) h = c * (f (g * h) - f g - f h) := by
     simp only [Pi.smul_apply, smul_eq_mul]; ring
   rw [heq, abs_mul]; exact mul_le_mul_of_nonneg_left (hf.2 g h) (abs_nonneg c)
+
 /-- Quasimorphisms are closed under pointwise addition. -/
 theorem IsQuasimorphism.add {f₁ f₂ : G → ℝ} (hf₁ : IsQuasimorphism f₁)
     (hf₂ : IsQuasimorphism f₂) : IsQuasimorphism (f₁ + f₂) :=
   let ⟨_, h₁⟩ := hf₁; let ⟨_, h₂⟩ := hf₂; (h₁.add h₂).isQuasimorphism
+
 /-- Quasimorphisms are closed under real scalar multiplication. -/
 theorem IsQuasimorphism.smul {f : G → ℝ} (c : ℝ) (hf : IsQuasimorphism f) :
     IsQuasimorphism (c • f) := let ⟨_, h⟩ := hf; (h.smul c).isQuasimorphism
+
 /-- Quasimorphisms are closed under negation. -/
 theorem IsQuasimorphism.neg {f : G → ℝ} (hf : IsQuasimorphism f) : IsQuasimorphism (-f) := by
   simpa using hf.smul (-1)
+
 /-- Quasimorphisms are closed under pointwise subtraction. -/
 theorem IsQuasimorphism.sub {f₁ f₂ : G → ℝ} (hf₁ : IsQuasimorphism f₁)
     (hf₂ : IsQuasimorphism f₂) : IsQuasimorphism (f₁ - f₂) :=
@@ -253,15 +266,18 @@ theorem quasimorphismDefect_smul (c : ℝ) (f : G → ℝ) :
         hf (by simpa [inv_smul_smul₀ hc] using h.smul c⁻¹)
       rw [quasimorphismDefect_eq_zero_of_not_isQuasimorphism hf,
         quasimorphismDefect_eq_zero_of_not_isQuasimorphism hcf, mul_zero]
+
 /-- Symmetry of `quasimorphismDefect` under negation: `quasimorphismDefect (-f) =
 quasimorphismDefect f`. -/
 @[simp, grind =] theorem quasimorphismDefect_neg (f : G → ℝ) :
     quasimorphismDefect (-f) = quasimorphismDefect f := by
   simpa using quasimorphismDefect_smul (-1) f
+
 /-- Power-homogeneous maps are closed under pointwise addition. -/
 theorem IsPowerHomogeneous.add {f₁ f₂ : G → ℝ} (hf₁ : IsPowerHomogeneous f₁)
     (hf₂ : IsPowerHomogeneous f₂) : IsPowerHomogeneous (f₁ + f₂) := fun g k ↦ by
   simp only [Pi.add_apply, hf₁ g k, hf₂ g k]; ring
+
 /-- Power-homogeneous maps are closed under real scalar multiplication. -/
 theorem IsPowerHomogeneous.smul {f : G → ℝ} (c : ℝ) (hf : IsPowerHomogeneous f) :
     IsPowerHomogeneous (c • f) := fun g k ↦ by
@@ -291,6 +307,7 @@ def homogeneousQuasimorphismSubmodule : Submodule ℝ (G → ℝ) where
 `IsHomogeneousQuasimorphism`. -/
 @[simp, grind =] theorem mem_homogeneousQuasimorphismSubmodule_iff (f : G → ℝ) :
     f ∈ homogeneousQuasimorphismSubmodule G ↔ IsHomogeneousQuasimorphism f := Iff.rfl
+
 /-- Pulling back a `D`-quasimorphism along `α : H →* G` yields a `D`-quasimorphism on `H`. -/
 theorem IsQuasimorphismWith.comp_monoidHom {D : ℝ} {f : G → ℝ} (hf : IsQuasimorphismWith D f)
     (α : H →* G) : IsQuasimorphismWith D (f ∘ α) :=
@@ -491,6 +508,7 @@ theorem IsQuasimorphism.abs_homogenizeQuasimorphism_sub_le {f : G → ℝ} (hf :
   rw [hsub_eq, abs_div, abs_of_pos hn_pos, div_le_iff₀ hn_pos, mul_comm (quasimorphismDefect f)]
   exact hpow.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le n 1)
     (quasimorphismDefect_nonneg f))
+
 /-- The homogenization `homogenizeQuasimorphism f` of any quasimorphism is power-homogeneous. -/
 theorem IsQuasimorphism.isPowerHomogeneous_homogenizeQuasimorphism {f : G → ℝ}
     (hf : IsQuasimorphism f) : IsPowerHomogeneous (homogenizeQuasimorphism f) := by
@@ -543,6 +561,7 @@ theorem IsQuasimorphism.isHomogeneousQuasimorphism_homogenizeQuasimorphism {f : 
     abs_sub ((homogenizeQuasimorphism f (x * y) - f (x * y)) + (f (x * y) - f x - f y))
       (homogenizeQuasimorphism f x - f x),
     abs_add_le (homogenizeQuasimorphism f (x * y) - f (x * y)) (f (x * y) - f x - f y)]
+
 private lemma eq_of_forall_pow_abs_le {c B : ℝ} (h : ∀ n : ℕ, 1 ≤ n → (n : ℝ) * |c| ≤ B) :
     c = 0 := by
   have htend : Tendsto (fun _ : ℕ ↦ c) atTop (𝓝 0) := by
@@ -617,9 +636,11 @@ theorem IsHomogeneousQuasimorphism.abs_map_commutatorElement_le {φ : G → ℝ}
   have hstep := hφ.1.abs_map_mul_sub_le x (y * x⁻¹ * y⁻¹)
   have hcomm : x * (y * x⁻¹ * y⁻¹) = ⁅x, y⁆ := by rw [commutatorElement_def]; group
   rw [hcomm, hconj] at hstep; simpa [sub_neg_eq_add] using hstep
+
 private def conjFactors : ℕ → G → List G
   | 0, _ => [1]
   | m + 1, y => (conjFactors m (y ^ 2)).flatMap fun z ↦ [z, z * y]
+
 private lemma conjFactors_spec (m : ℕ) (x y : G) :
     (conjFactors m y).length = 2 ^ m ∧
       (x * y) ^ (2 ^ m) = ((conjFactors m y).map fun z ↦ z * x * z⁻¹).prod * y ^ (2 ^ m) := by
@@ -709,6 +730,7 @@ theorem quasimorphismDefect_homogenizeQuasimorphism_le (f : G → ℝ) :
 theorem IsHomogeneousQuasimorphism.homogenizeQuasimorphism_eq {φ : G → ℝ}
     (hφ : IsHomogeneousQuasimorphism φ) : homogenizeQuasimorphism φ = φ :=
   ((hφ.1.exists_abs_sub_le_iff_eq_homogenizeQuasimorphism hφ).mp ⟨0, fun _ ↦ by simp⟩).symm
+
 /-- Additivity of `homogenizeQuasimorphism` on `QM(G)`. -/
 theorem homogenizeQuasimorphism_add {f₁ f₂ : G → ℝ} (hf₁ : IsQuasimorphism f₁)
     (hf₂ : IsQuasimorphism f₂) :
@@ -718,6 +740,7 @@ theorem homogenizeQuasimorphism_add {f₁ f₂ : G → ℝ} (hf₁ : IsQuasimorp
   exact tendsto_nhds_unique ((hf₁.add hf₂).tendsto_homogenizeQuasimorphism g)
     (((hf₁.tendsto_homogenizeQuasimorphism g).add
       (hf₂.tendsto_homogenizeQuasimorphism g)).congr fun _ ↦ by simp [add_div])
+
 /-- Real scalar homogeneity of `homogenizeQuasimorphism` for all `f : G → ℝ`. -/
 theorem homogenizeQuasimorphism_smul (c : ℝ) (f : G → ℝ) :
     homogenizeQuasimorphism (c • f) = c • homogenizeQuasimorphism f := by
@@ -741,6 +764,7 @@ noncomputable def homogenizeLinearMap :
   toFun f := ⟨homogenizeQuasimorphism f.1, f.2.isHomogeneousQuasimorphism_homogenizeQuasimorphism⟩
   map_add' f₁ f₂ := Subtype.ext (homogenizeQuasimorphism_add f₁.2 f₂.2)
   map_smul' c f := Subtype.ext (homogenizeQuasimorphism_smul c f.1)
+
 /-- Coercing `homogenizeLinearMap G f` to `G → ℝ` yields `homogenizeQuasimorphism f.1`. -/
 @[simp] theorem coe_homogenizeLinearMap_apply (f : quasimorphismSubmodule G) :
     ((homogenizeLinearMap G f : homogeneousQuasimorphismSubmodule G) : G → ℝ) =
@@ -749,6 +773,7 @@ noncomputable def homogenizeLinearMap :
 /-- `homogenizeLinearMap G` acts as the identity on homogeneous quasimorphisms. -/
 @[simp] theorem homogenizeLinearMap_apply_inclusion (φ : homogeneousQuasimorphismSubmodule G) :
     homogenizeLinearMap G ⟨φ.1, φ.2.1⟩ = φ := Subtype.ext φ.2.homogenizeQuasimorphism_eq
+
 /-- For `f ∈ QM(G)`, `homogenizeQuasimorphism f = 0` iff `f` is bounded (`Memℓp f ∞`). -/
 theorem IsQuasimorphism.homogenizeQuasimorphism_eq_zero_iff_memℓp_infty {f : G → ℝ}
     (hf : IsQuasimorphism f) : homogenizeQuasimorphism f = 0 ↔ Memℓp f ∞ := by
@@ -766,6 +791,7 @@ theorem mem_ker_homogenizeLinearMap_iff (f : quasimorphismSubmodule G) :
     f ∈ LinearMap.ker (homogenizeLinearMap G) ↔ Memℓp f.1 ∞ :=
   (LinearMap.mem_ker.trans Subtype.ext_iff).trans
     f.2.homogenizeQuasimorphism_eq_zero_iff_memℓp_infty
+
 /-- For `f ∈ QM(G)`, `f - homogenizeQuasimorphism f` is bounded (`Memℓp · ∞`). -/
 theorem IsQuasimorphism.memℓp_sub_homogenizeQuasimorphism {f : G → ℝ} (hf : IsQuasimorphism f) :
     Memℓp (f - homogenizeQuasimorphism f) ∞ :=

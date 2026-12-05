@@ -50,6 +50,7 @@ def IsAEHarmonic (κ : Kernel E E) (ν : Measure E) (h : E → ℝ) : Prop :=
 /-- Definitional expansion of `Kernel.IsAEHarmonic`. -/
 lemma isAEHarmonic_def (κ : Kernel E E) (ν : Measure E) (h : E → ℝ) : κ.IsAEHarmonic ν h =
     (Measurable h ∧ (∀ᵐ x ∂ν, Integrable h (κ x)) ∧ ∀ᵐ x ∂ν, ∫ y, h y ∂(κ x) = h x) := by rfl
+
 /-- Characterization of `Kernel.IsAEHarmonic` by measurability, a.e. integrability, and a.e.
 mean-value invariance. -/
 @[simp, grind =] lemma isAEHarmonic_iff {κ : Kernel E E} {ν : Measure E} {h : E → ℝ} :
@@ -59,9 +60,11 @@ mean-value invariance. -/
 /-- Measurability projection of `Kernel.IsAEHarmonic`. -/
 lemma IsAEHarmonic.measurable {κ : Kernel E E} {ν : Measure E} {h : E → ℝ}
     (hh : κ.IsAEHarmonic ν h) : Measurable h := hh.1
+
 /-- Almost-everywhere kernel-integrability projection of `Kernel.IsAEHarmonic`. -/
 lemma IsAEHarmonic.ae_integrable {κ : Kernel E E} {ν : Measure E} {h : E → ℝ}
     (hh : κ.IsAEHarmonic ν h) : ∀ᵐ x ∂ν, Integrable h (κ x) := hh.2.1
+
 /-- Almost-everywhere harmonicity projection of `Kernel.IsAEHarmonic`. -/
 lemma IsAEHarmonic.ae_integral_eq {κ : Kernel E E} {ν : Measure E} {h : E → ℝ}
     (hh : κ.IsAEHarmonic ν h) : ∀ᵐ x ∂ν, ∫ y, h y ∂(κ x) = h x := hh.2.2
@@ -96,15 +99,18 @@ theorem IsAEHarmonic.neg {κ : Kernel E E} {ν : Measure E} {h : E → ℝ}
     (hh : κ.IsAEHarmonic ν h) : κ.IsAEHarmonic ν (-h) :=
   ⟨hh.measurable.neg, hh.ae_integrable.mono fun x hi ↦ hi.neg,
     hh.ae_integral_eq.mono fun x he ↦ by simp only [Pi.neg_apply, integral_neg, he]⟩
+
 /-- Closure of `IsAEHarmonic` under pointwise subtraction. -/
 theorem IsAEHarmonic.sub {κ : Kernel E E} {ν : Measure E} {h₁ h₂ : E → ℝ}
     (hh₁ : κ.IsAEHarmonic ν h₁) (hh₂ : κ.IsAEHarmonic ν h₂) : κ.IsAEHarmonic ν (h₁ - h₂) := by
   simpa only [sub_eq_add_neg] using hh₁.add hh₂.neg
+
 /-- Closure of `IsAEHarmonic` under scalar multiplication. -/
 theorem IsAEHarmonic.smul {κ : Kernel E E} {ν : Measure E} {h : E → ℝ} (c : ℝ)
     (hh : κ.IsAEHarmonic ν h) : κ.IsAEHarmonic ν (c • h) :=
   ⟨hh.measurable.const_smul c, hh.ae_integrable.mono fun x hi ↦ hi.smul c,
     hh.ae_integral_eq.mono fun x he ↦ by simp [integral_const_mul, he]⟩
+
 /-- Closure of `IsAEHarmonic` under left constant multiplication. -/
 theorem IsAEHarmonic.const_mul {κ : Kernel E E} {ν : Measure E} {h : E → ℝ} (c : ℝ)
     (hh : κ.IsAEHarmonic ν h) : κ.IsAEHarmonic ν (fun x ↦ c * h x) := hh.smul c
@@ -136,6 +142,7 @@ def IsAEAbsorbing (κ : Kernel E E) (ν : Measure E) (B : Set E) : Prop :=
 /-- Definitional expansion of `Kernel.IsAEAbsorbing`. -/
 lemma isAEAbsorbing_def (κ : Kernel E E) (ν : Measure E) (B : Set E) : κ.IsAEAbsorbing ν B =
     (MeasurableSet B ∧ ∀ᵐ x ∂ν, κ x B = B.indicator (1 : E → ℝ≥0∞) x) := by rfl
+
 /-- Characterization of `Kernel.IsAEAbsorbing` by measurability and a.e. indicator transition
 probability. -/
 @[simp, grind =] lemma isAEAbsorbing_iff {κ : Kernel E E} {ν : Measure E} {B : Set E} :
@@ -145,6 +152,7 @@ probability. -/
 /-- Measurability projection of `Kernel.IsAEAbsorbing`. -/
 lemma IsAEAbsorbing.measurableSet {κ : Kernel E E} {ν : Measure E} {B : Set E}
     (hB : κ.IsAEAbsorbing ν B) : MeasurableSet B := hB.1
+
 /-- Almost-everywhere transition-probability identity for `Kernel.IsAEAbsorbing`. -/
 lemma IsAEAbsorbing.ae_apply_eq_indicator {κ : Kernel E E} {ν : Measure E} {B : Set E}
     (hB : κ.IsAEAbsorbing ν B) : ∀ᵐ x ∂ν, κ x B = B.indicator (1 : E → ℝ≥0∞) x := hB.2
@@ -260,6 +268,7 @@ noncomputable def pathEventProb (κ : Kernel E E) [IsMarkovKernel κ] (S : Set (
 /-- Definitional expansion of `Kernel.pathEventProb`. -/
 lemma pathEventProb_def (κ : Kernel E E) [IsMarkovKernel κ] (S : Set (ℕ → E)) :
     κ.pathEventProb S = fun x ↦ (markovChainLaw (Measure.dirac x) κ).real S := by rfl
+
 /-- Pointwise evaluation of `Kernel.pathEventProb`. -/
 @[simp, grind =] lemma pathEventProb_apply (κ : Kernel E E) [IsMarkovKernel κ]
     (S : Set (ℕ → E)) (x : E) :
@@ -277,9 +286,11 @@ theorem measurable_pathEventProb {S : Set (ℕ → E)} (hS : MeasurableSet S) :
 /-- `κ.pathEventProb S` is everywhere nonnegative. -/
 theorem pathEventProb_nonneg (S : Set (ℕ → E)) (x : E) : 0 ≤ κ.pathEventProb S x :=
   pathEventProb_apply κ S x ▸ measureReal_nonneg
+
 /-- `κ.pathEventProb S` is everywhere bounded above by `1`. -/
 theorem pathEventProb_le_one (S : Set (ℕ → E)) (x : E) : κ.pathEventProb S x ≤ 1 :=
   pathEventProb_apply κ S x ▸ (measureReal_mono (subset_univ S)).trans_eq probReal_univ
+
 /-- `κ.pathEventProb S` takes values in `[0, 1]` at every state `x : E`. -/
 theorem pathEventProb_mem_Icc (S : Set (ℕ → E)) (x : E) :
     0 ≤ κ.pathEventProb S x ∧ κ.pathEventProb S x ≤ 1 :=
@@ -679,6 +690,7 @@ theorem Invariant.ergodic_shift_markovChainLaw_iff_isAEAbsorbing (hν : κ.Invar
       ∀ B : Set E, κ.IsAEAbsorbing ν B → ν B = 0 ∨ ν B = 1 :=
   ⟨fun he ↦ forall_isAEHarmonic_imp_forall_isAEAbsorbing
       (ergodic_imp_forall_isAEHarmonic_ae_eq_const hν he), forall_isAEAbsorbing_imp_ergodic hν⟩
+
 /-- Equivalence of shift ergodicity and extremality of `ν` among invariant probabilities. -/
 theorem Invariant.ergodic_shift_markovChainLaw_iff_extremal (hν : κ.Invariant ν) :
     Ergodic (shift E) (markovChainLaw ν κ) ↔
@@ -687,6 +699,7 @@ theorem Invariant.ergodic_shift_markovChainLaw_iff_extremal (hν : κ.Invariant 
         ν = ENNReal.ofReal t • ν₁ + ENNReal.ofReal (1 - t) • ν₂ → ν₁ = ν ∧ ν₂ = ν :=
   ⟨ergodic_imp_extremal,
    fun hx ↦ forall_isAEAbsorbing_imp_ergodic hν (extremal_imp_forall_isAEAbsorbing hν hx)⟩
+
 /-- Equivalence of constancy of bounded harmonic observables and `{0, 1}` absorption triviality. -/
 theorem Invariant.isAEHarmonic_iff_isAEAbsorbing (hν : κ.Invariant ν) :
     (∀ h : E → ℝ, (∃ C : ℝ, ∀ x, |h x| ≤ C) → κ.IsAEHarmonic ν h →
@@ -694,6 +707,7 @@ theorem Invariant.isAEHarmonic_iff_isAEAbsorbing (hν : κ.Invariant ν) :
       ∀ B : Set E, κ.IsAEAbsorbing ν B → ν B = 0 ∨ ν B = 1 :=
   hν.ergodic_shift_markovChainLaw_iff_isAEHarmonic.symm.trans
     hν.ergodic_shift_markovChainLaw_iff_isAEAbsorbing
+
 /-- Equivalence of constancy of bounded harmonic observables and extremality of `ν`. -/
 theorem Invariant.isAEHarmonic_iff_extremal (hν : κ.Invariant ν) :
     (∀ h : E → ℝ, (∃ C : ℝ, ∀ x, |h x| ≤ C) → κ.IsAEHarmonic ν h →
@@ -703,6 +717,7 @@ theorem Invariant.isAEHarmonic_iff_extremal (hν : κ.Invariant ν) :
         ν = ENNReal.ofReal t • ν₁ + ENNReal.ofReal (1 - t) • ν₂ → ν₁ = ν ∧ ν₂ = ν :=
   hν.ergodic_shift_markovChainLaw_iff_isAEHarmonic.symm.trans
     hν.ergodic_shift_markovChainLaw_iff_extremal
+
 /-- Equivalence of `{0, 1}` triviality of `ν`-almost-absorbing sets and extremality of `ν`. -/
 theorem Invariant.isAEAbsorbing_iff_extremal (hν : κ.Invariant ν) :
     (∀ B : Set E, κ.IsAEAbsorbing ν B → ν B = 0 ∨ ν B = 1) ↔
@@ -822,6 +837,7 @@ noncomputable def swapBoolKernel : Kernel Bool Bool :=
 /-- Definitional expansion of `swapBoolKernel`. -/
 lemma swapBoolKernel_def :
     swapBoolKernel = Kernel.deterministic Bool.not (measurable_of_countable Bool.not) := by rfl
+
 /-- Pointwise evaluation of `swapBoolKernel`. -/
 @[simp, grind =] lemma swapBoolKernel_apply (b : Bool) : swapBoolKernel b = Measure.dirac (!b) := by
   rw [swapBoolKernel_def, Kernel.deterministic_apply]
@@ -829,16 +845,19 @@ lemma swapBoolKernel_def :
 /-- `swapBoolKernel` is a Markov kernel on `Bool`. -/
 scoped instance instIsMarkovKernelSwapBoolKernel : IsMarkovKernel swapBoolKernel :=
   inferInstanceAs (IsMarkovKernel (Kernel.deterministic Bool.not _))
+
 /-- `swapBoolKernel` is irreducible with respect to counting measure on `Bool`. -/
 scoped instance instIsIrreducibleCountSwapBoolKernel : swapBoolKernel.IsIrreducible Measure.count :=
   Kernel.isIrreducible_count_iff_forall_reaches.mpr fun x y ↦ by
     rw [swapBoolKernel_def, Kernel.reaches_deterministic]
     exact if h : x = y then ⟨0, h⟩ else ⟨1, by cases x <;> cases y <;> simp_all⟩
+
 /-- `uniformBoolMeasure` is invariant under `swapBoolKernel`. -/
 theorem invariant_swapBoolKernel_uniformBoolMeasure :
     swapBoolKernel.Invariant uniformBoolMeasure := by
   rw [Kernel.Invariant, swapBoolKernel_def, Measure.deterministic_comp_eq_map]
   exact measurePreserving_not_uniformBoolMeasure.map_eq
+
 /-- **Periodic ergodicity**: `markovChainLaw uniformBoolMeasure swapBoolKernel` is shift-ergodic. -/
 theorem ergodic_shift_markovChainLaw_swapBoolKernel :
     Ergodic (shift Bool) (markovChainLaw uniformBoolMeasure swapBoolKernel) :=
@@ -913,11 +932,13 @@ theorem not_isStronglyMixing_shift_markovChainLaw_swapBoolKernel :
 /-- `uniformBoolMeasure` is invariant under `Kernel.id : Kernel Bool Bool`. -/
 theorem invariant_id_uniformBoolMeasure :
     (Kernel.id : Kernel Bool Bool).Invariant uniformBoolMeasure := Measure.id_comp
+
 /-- The path measure `markovChainLaw uniformBoolMeasure Kernel.id` is shift-invariant. -/
 theorem measurePreserving_shift_markovChainLaw_id_uniformBoolMeasure :
     MeasurePreserving (shift Bool) (markovChainLaw uniformBoolMeasure Kernel.id)
       (markovChainLaw uniformBoolMeasure Kernel.id) :=
   invariant_id_uniformBoolMeasure.measurePreserving_shift_markovChainLaw
+
 private lemma isAEAbsorbing_id_uniformBoolMeasure_singleton_true :
     (Kernel.id : Kernel Bool Bool).IsAEAbsorbing uniformBoolMeasure {true} :=
   ⟨measurableSet_singleton true,

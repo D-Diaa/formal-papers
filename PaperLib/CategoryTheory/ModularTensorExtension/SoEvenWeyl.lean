@@ -30,11 +30,16 @@ abbrev SoEvenWeyl (r : ℕ) : Type :=
 def boolSign (b : Bool) : ℤ := if b then -1 else 1
 
 @[simp] lemma boolSign_false : boolSign false = 1 := rfl
+
 @[simp] lemma boolSign_true : boolSign true = -1 := rfl
+
 @[simp] lemma boolSign_sq (b : Bool) : boolSign b * boolSign b = 1 := by cases b <;> rfl
+
 @[simp] lemma abs_boolSign (b : Bool) : |boolSign b| = 1 := by cases b <;> decide
+
 @[simp] lemma boolSign_xor (a b : Bool) :
     boolSign (xor a b) = boolSign a * boolSign b := by cases a <;> cases b <;> decide
+
 lemma boolSign_ne_zero (b : Bool) : boolSign b ≠ 0 := by cases b <;> decide
 
 /-- Product of `boolSign (s a)` over `Fin r` is `(-1) ^ #{a | s a}`. -/
@@ -460,7 +465,7 @@ theorem soEvenSMatrix_unit_left_eq_real_pos {r k : ℕ} (hr : 4 ≤ r) (v : soEv
   refine ⟨d₁ / d₀, div_pos hd₁ hd₀, ?_⟩
   rw [soEvenSMatrix_def, h₁, h₀, Complex.ofReal_div]
 
-/-! ### Weyl-Group Equivariance, Period Lattice, and Discrete Fourier Orthogonality -/
+/-! ### Weyl-Group Equivariance, Period Lattice, and Wall Vanishing -/
 
 /-- Parity-homogeneous doubled weight lattice $2P(D_r) \subset \mathbb{Z}^r$. -/
 def IsSoEvenLattice (r : ℕ) (x : Fin r → ℤ) : Prop :=

@@ -121,6 +121,7 @@ def silversteinQuadDenom {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (lam₁ lam₂ : ℝ) : ℝ :=
   1 - (n : ℝ)⁻¹ * (S * silversteinMasterResolvent n hS lam₁ * S *
     silversteinMasterResolvent n hS lam₂).trace.re
+
 /-- Definitional expansion of `ProbabilityTheory.silversteinQuadDenom`. -/
 theorem silversteinQuadDenom_def {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (lam₁ lam₂ : ℝ) : silversteinQuadDenom n hS lam₁ lam₂ = 1 - (n : ℝ)⁻¹ *
@@ -235,6 +236,7 @@ def knowlesYinQuadSurrogate {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     ((((n : ℝ)⁻¹ : ℂ) * (S * silversteinMasterResolvent n hS lam₁ * B *
       silversteinMasterResolvent n hS lam₂).trace) / (silversteinQuadDenom n hS lam₁ lam₂ : ℂ)) •
       (anisotropicRidgeSurrogate n hS lam₁ * S * anisotropicRidgeSurrogate n hS lam₂)
+
 /-- Definitional expansion of `ProbabilityTheory.knowlesYinQuadSurrogate`. -/
 theorem knowlesYinQuadSurrogate_def {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (B : Matrix (Fin p) (Fin p) ℂ) (lam₁ lam₂ : ℝ) :
@@ -257,6 +259,7 @@ theorem knowlesYinQuadSurrogate_smul {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fi
 def silversteinRidgeDerivFactor {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (lam : ℝ) : ℝ :=
   (silversteinQuadDenom n hS lam lam)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.silversteinRidgeDerivFactor`. -/
 theorem silversteinRidgeDerivFactor_def {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (lam : ℝ) :
@@ -353,6 +356,7 @@ section AnisotropicRidgeRisk
 def anisotropicRidgeResolvent {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) : Matrix (Fin p) (Fin p) ℂ :=
   (S.anisotropicSampleCov X + (lam : ℂ) • 1)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeResolvent`. -/
 theorem anisotropicRidgeResolvent_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) :
@@ -362,6 +366,7 @@ theorem anisotropicRidgeResolvent_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) �
 def anisotropicRidgeResponse {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (β : Fin p → ℂ) (ε : Fin n → ℂ) : Fin n → ℂ :=
   ((Real.sqrt n : ℝ) : ℂ) • (Xᴴ * CFC.sqrt S).mulVec β + ε
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeResponse`. -/
 theorem anisotropicRidgeResponse_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (β : Fin p → ℂ) (ε : Fin n → ℂ) :
@@ -372,6 +377,7 @@ theorem anisotropicRidgeResponse_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ
 def anisotropicRidgeEstimator {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) (y : Fin n → ℂ) : Fin p → ℂ :=
   (((Real.sqrt n)⁻¹ : ℝ) : ℂ) • (anisotropicRidgeResolvent S X lam * CFC.sqrt S * X).mulVec y
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeEstimator`. -/
 theorem anisotropicRidgeEstimator_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) (y : Fin n → ℂ) :
@@ -383,6 +389,7 @@ def anisotropicRidgeBias {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) (β : Fin p → ℂ) : ℝ :=
   lam ^ 2 * (star β ⬝ᵥ (anisotropicRidgeResolvent S X lam * S *
     anisotropicRidgeResolvent S X lam).mulVec β).re
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeBias`. -/
 theorem anisotropicRidgeBias_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (lam : ℝ) (β : Fin p → ℂ) :
@@ -394,6 +401,7 @@ def anisotropicRidgeVariance {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (σ lam : ℝ) : ℝ :=
   (σ ^ 2 / n) * (S * anisotropicRidgeResolvent S X lam * S.anisotropicSampleCov X *
     anisotropicRidgeResolvent S X lam).trace.re
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeVariance`. -/
 theorem anisotropicRidgeVariance_def {p n : ℕ} (S : Matrix (Fin p) (Fin p) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) (σ lam : ℝ) :
@@ -408,6 +416,7 @@ def anisotropicRidgeAsymptoticRisk {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin 
     (star β ⬝ᵥ (silversteinMasterResolvent n hS lam * S *
       silversteinMasterResolvent n hS lam).mulVec β).re +
     σ ^ 2 * (silversteinRidgeDerivFactor n hS lam - 1)
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeAsymptoticRisk`. -/
 theorem anisotropicRidgeAsymptoticRisk_def {p : ℕ} (n : ℕ) {S : Matrix (Fin p) (Fin p) ℂ}
     (hS : S.PosSemidef) (σ lam : ℝ) (β : Fin p → ℂ) :
@@ -426,6 +435,7 @@ def IsAnisotropicRidgeNoise {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {
   (∀ j, Integrable (fun ω ↦ ε ω j) P ∧ ∫ ω, ε ω j ∂P = 0) ∧
   (∀ j k, Integrable (fun ω ↦ ε ω j * star (ε ω k)) P ∧
     ∫ ω, ε ω j * star (ε ω k) ∂P = if j = k then ((σ ^ 2 : ℝ) : ℂ) else 0)
+
 /-- Definitional expansion of `ProbabilityTheory.IsAnisotropicRidgeNoise`. -/
 theorem isAnisotropicRidgeNoise_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {p n : ℕ}
     (X : Ω → Matrix (Fin p) (Fin n) ℂ) (ε : Ω → Fin n → ℂ) (σ : ℝ) :
@@ -443,6 +453,7 @@ def anisotropicRidgeCondRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) 
   P[fun ω ↦ ∑ i : Fin p, ‖(CFC.sqrt S).mulVec
       (anisotropicRidgeEstimator S (X ω) lam (anisotropicRidgeResponse S (X ω) β (ε ω)) - β) i‖ ^ 2
     | MeasurableSpace.comap (fun ω (ij : Fin p × Fin n) ↦ X ω ij.1 ij.2) inferInstance]
+
 /-- Definitional expansion of `ProbabilityTheory.anisotropicRidgeCondRisk`. -/
 theorem anisotropicRidgeCondRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {p n : ℕ}
     (S : Matrix (Fin p) (Fin p) ℂ) (X : Ω → Matrix (Fin p) (Fin n) ℂ) (ε : Ω → Fin n → ℂ)
@@ -935,10 +946,12 @@ theorem abs_anisotropicRidgeVariance_sub_le {p n : ℕ} (hn : 1 ≤ n)
 /-- Joint product Rademacher probability measure for independent design matrix and noise vector. -/
 def rademacherRidgeMeasure (n : ℕ) : Measure ((Fin n × Fin n → ℝ) × (Fin n → ℝ)) :=
   (rademacherDataMeasure n).prod (Measure.pi fun _ : Fin n ↦ TauCeti.Probability.rademacherMeasure)
+
 /-- Definitional expansion of `ProbabilityTheory.rademacherRidgeMeasure`. -/
 theorem rademacherRidgeMeasure_def (n : ℕ) : rademacherRidgeMeasure n =
     (rademacherDataMeasure n).prod
       (Measure.pi fun _ : Fin n ↦ TauCeti.Probability.rademacherMeasure) := (rfl)
+
 /-- `rademacherRidgeMeasure n` is a probability measure. -/
 instance isProbabilityMeasure_rademacherRidgeMeasure (n : ℕ) :
     IsProbabilityMeasure (rademacherRidgeMeasure n) := by
@@ -947,6 +960,7 @@ instance isProbabilityMeasure_rademacherRidgeMeasure (n : ℕ) :
 /-- Rademacher observation noise vector `ε_j(ω) = ω.2 j` embedded in `ℂ`. -/
 def rademacherNoiseVec (n : ℕ) (ω : (Fin n × Fin n → ℝ) × (Fin n → ℝ)) (j : Fin n) : ℂ :=
   (ω.2 j : ℂ)
+
 /-- Coordinate evaluation of `ProbabilityTheory.rademacherNoiseVec`. -/
 @[simp, grind =] theorem rademacherNoiseVec_apply (n : ℕ)
     (ω : (Fin n × Fin n → ℝ) × (Fin n → ℝ)) (j : Fin n) :

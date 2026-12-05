@@ -7,10 +7,8 @@ public import PaperLib.Combinatorics.GraphMinor.ThomassenMenger
 /-!
 # Flatness Theorem Subcase 4B: Flap Absorption, Face Merger, and 4-Chord Isolation
 
-This module proves the flap subcase (`Subcase 4B`) of the flatness / two-paths induction:
-when deleting an edge `C i₀ — y` from a chordless `2`/`3`-indivisible graph `F` yields a pruned
-flat decomposition `fd⁻` with `y` inside a flap `fd⁻.flap j₀`, then either `HasCross F C` or
-`Nonempty (FlatDecomp F C)`.
+This module provides planar-map and flat-decomposition building blocks for the flap subcase
+(`Subcase 4B`) of the flatness / two-paths induction.
 
 Main components:
 * `SimpleGraph.Q4CMap.exists_mergeVertexFaces`: merges all faces incident to a star vertex
@@ -22,7 +20,6 @@ Main components:
   `HasCross F C` via a 5th chord and `Q4CMap.monotone_endpoints_of_vertex_star`.
 * `SimpleGraph.exists_flatDecomp_addCap4`: absorbs a degree-3 corner `C i₀` into a 4-cycle
   flat decomposition via two `exists_doubleEdge` calls and one `exists_splitVertex` call.
-* `SimpleGraph.exists_cross_or_flatDecomp_of_flap`: full Subcase 4B theorem.
 -/
 
 @[expose] public section

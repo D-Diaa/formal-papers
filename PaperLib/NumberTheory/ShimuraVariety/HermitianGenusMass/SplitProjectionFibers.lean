@@ -11,23 +11,21 @@ import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
-# Split Orthogonal-Projection Lattice Fibers and Norm-`t` Genus Realization
+# Split Orthogonal-Projection Lattice Fibers
 
-Let $E / F$ be a quadratic extension ($[E : F] = 2$, $\sigma \ne 1$) of number fields unramified at
-all dyadic primes of $F$, and let $(V, H)$ be a Hermitian space of dimension $n \ge 2$ over
-$(E / F, \sigma)$ (`PaperLib.UnitaryShimura.CMHermitianSpace`). Building on `GenusFiberGlue`,
-following R. Jacobowitz (*Amer. J. Math.* **84** (1962), 441–465), G. Shimura (*Euler Products and
+Let $E / F$ be a quadratic extension ($[E : F] = 2$, $\sigma \ne 1$) of number fields, and let
+$(V, H)$ be a Hermitian space of dimension $n \ge 2$ over $(E / F, \sigma)$
+(`PaperLib.UnitaryShimura.CMHermitianSpace`). Building on `GenusFiberGlue`, following
+R. Jacobowitz (*Amer. J. Math.* **84** (1962), 441–465), G. Shimura (*Euler Products and
 Eisenstein Series*, CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P. Hanke, and J.-K. Yu (*Publ.
-Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this module proves under standard Lean
-axioms (`0` megatheorems):
+Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this module proves:
 
-1. **Split local orthogonal-projection lattice operator and exact fiber count**:
+1. **Split local fullness, isotropic decomposition, and unitary transitivity**:
+   `splitFull_of_full_local`, `exists_split_pair_equiv`, `split_selfDual_eq_sup`,
+   `exists_split_localAdicUnitary_of_selfDual`, and `exists_split_vec_basis`.
+2. **Split local orthogonal-projection lattice operator and exact fiber count**:
    `localSplitProj`, `localSplitProj_equivariant`, `localSplitProj_properties`,
    `SplitLocalFiber`, `mem_splitLocalFiber_iff`, and `natCard_splitLocalFiber_eq`.
-2. **Odd-inert support shift and global norm-`t` genus lattice realization**:
-   `tPrime_unramified_odd_notMem_T`, `oddInertPrimes`, `mem_oddInertPrimes_iff`,
-   `orthInertSet`, `mem_orthInertSet_iff`, `orthInertSet_props`, and
-   `exists_inSameCMHermitianGenus_mem_of_quadFForm_eq`.
 
 -/
 

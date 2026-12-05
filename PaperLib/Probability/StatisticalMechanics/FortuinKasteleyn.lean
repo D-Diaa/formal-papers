@@ -339,8 +339,10 @@ theorem fkWeight_pos {q w : ℝ} (hq : 0 < q) (hw : 0 < w) (ω : G.edgeSet → B
 
 @[simp, grind =] theorem fkWeight_one_q (w : ℝ) (ω : G.edgeSet → Bool) :
     G.fkWeight 1 w ω = w ^ G.openEdgeCount ω := by simp [fkWeight_def]
+
 @[simp, grind =] theorem fkWeight_false (q w : ℝ) :
     G.fkWeight q w (fun _ ↦ false) = q ^ Fintype.card V := by simp [fkWeight_def]
+
 @[simp, grind =] theorem fkWeight_true (q w : ℝ) :
     G.fkWeight q w (fun _ ↦ true) =
       q ^ Nat.card G.ConnectedComponent * w ^ Fintype.card G.edgeSet := by simp [fkWeight_def]
@@ -405,6 +407,7 @@ instance instIsProbabilityMeasureFkMeasure (q w : ℝ) [Fact (0 < q)] [Fact (0 �
     G.fkMeasure q w {ω} = ENNReal.ofReal (G.fkWeight q w ω / G.fkPartition q w) := by
   rw [fkMeasure_def, withDensity_apply _ (measurableSet_singleton ω), Measure.restrict_singleton,
     Measure.count_singleton, one_smul, lintegral_dirac]
+
 @[simp, grind =] theorem fkMeasure_real_singleton {q w : ℝ} (hq : 0 < q) (hw : 0 ≤ w)
     (ω : G.edgeSet → Bool) : (G.fkMeasure q w).real {ω} = G.fkWeight q w ω / G.fkPartition q w := by
   rw [measureReal_def, fkMeasure_singleton]
@@ -490,6 +493,7 @@ theorem spinAgreesOnEdge_def (σ : V → Bool) (e : Sym2 V) :
 
 @[simp, grind =] theorem spinAgreesOnEdge_mk (σ : V → Bool) (u v : V) :
     spinAgreesOnEdge σ s(u, v) = (σ u == σ v) := rfl
+
 theorem spinAgreesOnEdge_eq_true (σ : V → Bool) (u v : V) :
     spinAgreesOnEdge σ s(u, v) = true ↔ σ u = σ v := by simp [spinAgreesOnEdge_mk]
 

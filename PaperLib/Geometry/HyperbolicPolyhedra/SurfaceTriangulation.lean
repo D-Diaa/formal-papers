@@ -64,19 +64,23 @@ namespace HyperbolicSurface
 /-- The Euler characteristic `χ(S_{g, n}) = 2 - 2g - n` of a genus-`g` surface with `n`
 punctures. -/
 def eulerChar (g n : ℕ) : ℤ := 2 - 2 * (g : ℤ) - (n : ℤ)
+
 theorem eulerChar_def (g n : ℕ) : eulerChar g n = 2 - 2 * (g : ℤ) - (n : ℤ) := rfl
 
 /-- The nonnegative magnitude `n + 2g - 2` of the Euler characteristic of `S_{g, n}` (equal to
 `-χ(S_{g, n})` whenever `2 ≤ n + 2g`). -/
 def absEulerChar (g n : ℕ) : ℕ := n + 2 * g - 2
+
 theorem absEulerChar_def (g n : ℕ) : absEulerChar g n = n + 2 * g - 2 := rfl
 
 /-- The number `2(n + 2g - 2)` of faces in an ideal triangulation of `S_{g, n}`. -/
 def idealTriangleCount (g n : ℕ) : ℕ := 2 * absEulerChar g n
+
 theorem idealTriangleCount_def (g n : ℕ) : idealTriangleCount g n = 2 * absEulerChar g n := rfl
 
 /-- The number `3(n + 2g - 2)` of undirected edges in an ideal triangulation of `S_{g, n}`. -/
 def idealEdgeCount (g n : ℕ) : ℕ := 3 * absEulerChar g n
+
 theorem idealEdgeCount_def (g n : ℕ) : idealEdgeCount g n = 3 * absEulerChar g n := rfl
 
 /-- For `g > 1` and `n > 0`, the absolute Euler characteristic `n + 2g - 2` is at least `3`. -/
@@ -191,17 +195,22 @@ namespace IdealTriangulation
 
 /-- Reversal of an oriented edge `(e, b) ↦ (e, !b)`. -/
 def orientedEdgeReverse {E : Type*} (e : E × Bool) : E × Bool := (e.1, !e.2)
+
 theorem orientedEdgeReverse_def {E : Type*} (e : E × Bool) :
     orientedEdgeReverse e = (e.1, !e.2) := rfl
 
 @[simp, grind =] theorem orientedEdgeReverse_fst {E : Type*} (e : E × Bool) :
     (orientedEdgeReverse e).1 = e.1 := rfl
+
 @[simp, grind =] theorem orientedEdgeReverse_snd {E : Type*} (e : E × Bool) :
     (orientedEdgeReverse e).2 = !e.2 := rfl
+
 @[simp, grind =] theorem orientedEdgeReverse_reverse {E : Type*} (e : E × Bool) :
     orientedEdgeReverse (orientedEdgeReverse e) = e := by rcases e with ⟨e, b⟩; cases b <;> rfl
+
 theorem orientedEdgeReverse_involutive {E : Type*} :
     Function.Involutive (orientedEdgeReverse (E := E)) := orientedEdgeReverse_reverse
+
 theorem orientedEdgeReverse_ne {E : Type*} (e : E × Bool) : orientedEdgeReverse e ≠ e := by
   rcases e with ⟨e, b⟩; cases b <;> simp [orientedEdgeReverse_def]
 
@@ -210,16 +219,20 @@ section Combinatorics
 variable {g n : ℕ} {F E : Type*} [Fintype F] [Fintype E] (T : IdealTriangulation g n F E)
 
 @[simp, grind =] theorem glue_glue (s : F × Fin 3) : T.glue (T.glue s) = s := T.glue_involutive s
+
 theorem glue_injective : Function.Injective T.glue := T.glue_involutive.injective
 
 /-- Starting cusp of an oriented edge `(e, b)`: `edgeStart e` if `b = false`, `edgeEnd e` if
 `b = true`. -/
 def orientedEdgeSource (e : E × Bool) : Fin n :=
   if e.2 then T.edgeEnd e.1 else T.edgeStart e.1
+
 theorem orientedEdgeSource_def (e : E × Bool) :
     T.orientedEdgeSource e = if e.2 then T.edgeEnd e.1 else T.edgeStart e.1 := rfl
+
 @[simp, grind =] theorem orientedEdgeSource_false (e : E) :
     T.orientedEdgeSource (e, false) = T.edgeStart e := rfl
+
 @[simp, grind =] theorem orientedEdgeSource_true (e : E) :
     T.orientedEdgeSource (e, true) = T.edgeEnd e := rfl
 
@@ -227,16 +240,20 @@ theorem orientedEdgeSource_def (e : E × Bool) :
 `b = true`. -/
 def orientedEdgeTarget (e : E × Bool) : Fin n :=
   if e.2 then T.edgeStart e.1 else T.edgeEnd e.1
+
 theorem orientedEdgeTarget_def (e : E × Bool) :
     T.orientedEdgeTarget e = if e.2 then T.edgeStart e.1 else T.edgeEnd e.1 := rfl
+
 @[simp, grind =] theorem orientedEdgeTarget_false (e : E) :
     T.orientedEdgeTarget (e, false) = T.edgeEnd e := rfl
+
 @[simp, grind =] theorem orientedEdgeTarget_true (e : E) :
     T.orientedEdgeTarget (e, true) = T.edgeStart e := rfl
 
 @[simp, grind =] theorem orientedEdgeSource_reverse (e : E × Bool) :
     T.orientedEdgeSource (orientedEdgeReverse e) = T.orientedEdgeTarget e := by
   rcases e with ⟨e, b⟩; cases b <;> rfl
+
 @[simp, grind =] theorem orientedEdgeTarget_reverse (e : E × Bool) :
     T.orientedEdgeTarget (orientedEdgeReverse e) = T.orientedEdgeSource e := by
   rcases e with ⟨e, b⟩; cases b <;> rfl
@@ -264,15 +281,18 @@ theorem bijective_toOrientedEdge :
 oriented edge `(edgeOf s, sideDir s)`. -/
 noncomputable def sideEquivOrientedEdge : (F × Fin 3) ≃ (E × Bool) :=
   Equiv.ofBijective (fun s ↦ (T.edgeOf s, T.sideDir s)) T.bijective_toOrientedEdge
+
 theorem sideEquivOrientedEdge_def :
     T.sideEquivOrientedEdge =
       Equiv.ofBijective (fun s ↦ (T.edgeOf s, T.sideDir s)) T.bijective_toOrientedEdge := rfl
 
 @[simp, grind =] theorem sideEquivOrientedEdge_apply (s : F × Fin 3) :
     T.sideEquivOrientedEdge s = (T.edgeOf s, T.sideDir s) := rfl
+
 @[grind =] theorem sideEquivOrientedEdge_glue (s : F × Fin 3) :
     T.sideEquivOrientedEdge (T.glue s) = orientedEdgeReverse (T.sideEquivOrientedEdge s) :=
   Prod.ext (T.edgeOf_glue s) (T.sideDir_glue s)
+
 @[simp, grind =] theorem sideEquivOrientedEdge_symm_reverse (e : E × Bool) :
     T.sideEquivOrientedEdge.symm (orientedEdgeReverse e) =
       T.glue (T.sideEquivOrientedEdge.symm e) := by
@@ -282,6 +302,7 @@ theorem sideEquivOrientedEdge_def :
 theorem cornerVertex_next_eq_source (f : F) (k : Fin 3) :
     T.cornerVertex (f, k + 1) = T.orientedEdgeSource (T.sideEquivOrientedEdge (f, k)) := by
   rw [T.cornerVertex_next, orientedEdgeSource_def, sideEquivOrientedEdge_apply]
+
 theorem cornerVertex_prev_eq_target (f : F) (k : Fin 3) :
     T.cornerVertex (f, k + 2) = T.orientedEdgeTarget (T.sideEquivOrientedEdge (f, k)) := by
   rw [T.cornerVertex_prev, orientedEdgeTarget_def, sideEquivOrientedEdge_apply]
@@ -289,8 +310,10 @@ theorem cornerVertex_prev_eq_target (f : F) (k : Fin 3) :
 /-- The finset `E^{or}_i(T)` of all oriented edges starting at cusp `i`. -/
 def orientedEdgesFrom (i : Fin n) : Finset (E × Bool) :=
   Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i
+
 theorem orientedEdgesFrom_def (i : Fin n) :
     T.orientedEdgesFrom i = Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i := rfl
+
 @[simp, grind =] theorem mem_orientedEdgesFrom {i : Fin n} {e : E × Bool} :
     e ∈ T.orientedEdgesFrom i ↔ T.orientedEdgeSource e = i := by simp [orientedEdgesFrom_def]
 
@@ -298,9 +321,11 @@ theorem orientedEdgesFrom_def (i : Fin n) :
 cusp. -/
 def properOrientedEdgesFrom (i : Fin n) : Finset (E × Bool) :=
   Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e ≠ i
+
 theorem properOrientedEdgesFrom_def (i : Fin n) :
     T.properOrientedEdgesFrom i =
       Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e ≠ i := rfl
+
 @[simp, grind =] theorem mem_properOrientedEdgesFrom {i : Fin n} {e : E × Bool} :
     e ∈ T.properOrientedEdgesFrom i ↔
       T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e ≠ i := by
@@ -309,9 +334,11 @@ theorem properOrientedEdgesFrom_def (i : Fin n) :
 /-- The finset `E^{orl}_i(T)` of oriented loops starting and ending at cusp `i`. -/
 def loopOrientedEdgesAt (i : Fin n) : Finset (E × Bool) :=
   Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = i
+
 theorem loopOrientedEdgesAt_def (i : Fin n) :
     T.loopOrientedEdgesAt i =
       Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = i := rfl
+
 @[simp, grind =] theorem mem_loopOrientedEdgesAt {i : Fin n} {e : E × Bool} :
     e ∈ T.loopOrientedEdgesAt i ↔ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = i := by
   simp [loopOrientedEdgesAt_def]
@@ -320,14 +347,17 @@ theorem loopOrientedEdgesAt_def (i : Fin n) :
 (empty when `i = j`). -/
 def directedProperEdges (i j : Fin n) : Finset (E × Bool) :=
   Finset.univ.filter fun e ↦ T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = j ∧ i ≠ j
+
 theorem directedProperEdges_def (i j : Fin n) :
     T.directedProperEdges i j =
       Finset.univ.filter fun e ↦
         T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = j ∧ i ≠ j := rfl
+
 @[simp, grind =] theorem mem_directedProperEdges {i j : Fin n} {e : E × Bool} :
     e ∈ T.directedProperEdges i j ↔
       T.orientedEdgeSource e = i ∧ T.orientedEdgeTarget e = j ∧ i ≠ j := by
   simp [directedProperEdges_def]
+
 @[simp, grind =] theorem directedProperEdges_self (i : Fin n) :
     T.directedProperEdges i i = ∅ := by ext e; simp
 
@@ -498,9 +528,11 @@ cusp curvature satisfies `κ i < 2π` (positive cone angle `2π - κ i`) and the
 satisfies the discrete Gauss–Bonnet inequality `∑ i, κ i > 2π(2 - 2g)`. -/
 def IsAdmissibleCurvature (g n : ℕ) (κ : Fin n → ℝ) : Prop :=
   (∀ i, κ i < 2 * Real.pi) ∧ 2 * Real.pi * (2 - 2 * (g : ℝ)) < ∑ i, κ i
+
 theorem isAdmissibleCurvature_def (g n : ℕ) (κ : Fin n → ℝ) :
     IsAdmissibleCurvature g n κ =
       ((∀ i, κ i < 2 * Real.pi) ∧ 2 * Real.pi * (2 - 2 * (g : ℝ)) < ∑ i, κ i) := rfl
+
 @[simp, grind =] theorem isAdmissibleCurvature_iff (g n : ℕ) (κ : Fin n → ℝ) :
     IsAdmissibleCurvature g n κ ↔
       (∀ i, κ i < 2 * Real.pi) ∧ 2 * Real.pi * (2 - 2 * (g : ℝ)) < ∑ i, κ i := Iff.rfl

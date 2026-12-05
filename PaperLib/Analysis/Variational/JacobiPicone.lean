@@ -97,12 +97,16 @@ theorem sturmBilinForm_def (p q η₁ η₂ : ℝ → ℝ) (a b : ℝ) : sturmBi
 
 @[simp, grind =] theorem sturmQuadForm_same (p q η : ℝ → ℝ) (a : ℝ) :
     sturmQuadForm p q η a a = 0 := intervalIntegral.integral_same
+
 @[simp, grind =] theorem sturmBilinForm_same (p q η₁ η₂ : ℝ → ℝ) (a : ℝ) :
     sturmBilinForm p q η₁ η₂ a a = 0 := intervalIntegral.integral_same
+
 @[simp, grind =] theorem sturmQuadForm_zero (p q : ℝ → ℝ) (a b : ℝ) :
     sturmQuadForm p q 0 a b = 0 := by simp [sturmQuadForm_def]
+
 @[simp, grind =] theorem sturmBilinForm_zero_left (p q η : ℝ → ℝ) (a b : ℝ) :
     sturmBilinForm p q 0 η a b = 0 := by simp [sturmBilinForm_def]
+
 @[simp, grind =] theorem sturmBilinForm_zero_right (p q η : ℝ → ℝ) (a b : ℝ) :
     sturmBilinForm p q η 0 a b = 0 := by simp [sturmBilinForm_def]
 
@@ -522,13 +526,16 @@ private def hermiteStepDeriv (s : ℝ) : ℝ := max 0 (6 * s * (1 - s))
 
 private theorem hermiteStep_of_nonpos {s : ℝ} (hs : s ≤ 0) : hermiteStep s = 0 := by
   simp [hermiteStep, hs]
+
 private theorem hermiteStep_of_one_le {s : ℝ} (hs : 1 ≤ s) : hermiteStep s = 1 := by
   simp [hermiteStep, not_le.2 (zero_lt_one.trans_le hs), not_lt.2 hs]
+
 private theorem hermiteStep_bnd (s : ℝ) : 0 ≤ hermiteStep s ∧ hermiteStep s ≤ 1 := by
   unfold hermiteStep; split_ifs with h1 h2
   · exact ⟨le_rfl, zero_le_one⟩
   · have h0 := not_le.1 h1; exact ⟨by nlinarith [sq_nonneg s], by nlinarith [sq_nonneg (1 - s)]⟩
   · exact ⟨zero_le_one, le_rfl⟩
+
 private theorem abs_hermiteStepDeriv_le (s : ℝ) : |hermiteStepDeriv s| ≤ 2 := by
   rw [abs_of_nonneg (le_max_left _ _)]
   exact max_le zero_le_two (by nlinarith [sq_nonneg (s - 1 / 2)])
@@ -949,8 +956,10 @@ theorem dirichletSineMode_def (a b : ℝ) (n : ℕ) (t : ℝ) :
 
 @[simp, grind =] theorem dirichletSineMode_zero (a b t : ℝ) :
     dirichletSineMode a b 0 t = 0 := by simp [dirichletSineMode_def]
+
 @[simp, grind =] theorem dirichletSineMode_left (a b : ℝ) (n : ℕ) :
     dirichletSineMode a b n a = 0 := by simp [dirichletSineMode_def]
+
 @[simp, grind =] theorem dirichletSineMode_right {a b : ℝ} (hab : a < b) (n : ℕ) :
     dirichletSineMode a b n b = 0 := by
   rw [dirichletSineMode_def, mul_div_assoc, div_self (sub_pos.2 hab).ne', mul_one,
@@ -1259,6 +1268,7 @@ theorem sturmRayleighQuotient_def (p q η : ℝ → ℝ) (a b : ℝ) :
 
 @[simp, grind =] theorem sturmRayleighQuotient_same (p q η : ℝ → ℝ) (a : ℝ) :
     sturmRayleighQuotient p q η a a = 0 := by simp [sturmRayleighQuotient_def]
+
 @[simp, grind =] theorem sturmRayleighQuotient_zero (p q : ℝ → ℝ) (a b : ℝ) :
     sturmRayleighQuotient p q 0 a b = 0 := by simp [sturmRayleighQuotient_def]
 

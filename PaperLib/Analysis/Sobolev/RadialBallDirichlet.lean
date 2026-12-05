@@ -135,12 +135,17 @@ instance instSMulComplex : SMul ℂ (RadialBallSobolev a s) :=
     ext k; simp only [Pi.smul_apply, smul_eq_mul, Complex.real_smul]; ring⟩⟩
 
 instance instSMulNat : SMul ℕ (RadialBallSobolev a s) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 instance instSMulInt : SMul ℤ (RadialBallSobolev a s) := ⟨fun z u ↦ (z : ℂ) • u⟩
 
 @[simp] theorem coeff_zero : (0 : RadialBallSobolev a s).coeff = 0 := rfl
+
 @[simp] theorem coeff_add (u v : RadialBallSobolev a s) : (u + v).coeff = u.coeff + v.coeff := rfl
+
 @[simp] theorem coeff_neg (u : RadialBallSobolev a s) : (-u).coeff = -u.coeff := rfl
+
 @[simp] theorem coeff_sub (u v : RadialBallSobolev a s) : (u - v).coeff = u.coeff - v.coeff := rfl
+
 @[simp] theorem coeff_smul (c : ℂ) (u : RadialBallSobolev a s) : (c • u).coeff = c • u.coeff := rfl
 
 instance instAddCommGroup : AddCommGroup (RadialBallSobolev a s) :=

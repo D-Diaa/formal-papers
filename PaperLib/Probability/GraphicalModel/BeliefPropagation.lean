@@ -43,58 +43,72 @@ section PairwisePotentials
 variable {V : Type*} {α : V → Type*}
 /-- A pairwise potential $\psi$ is symmetric if $\psi_{u, v}(a, b) = \psi_{v, u}(b, a)$. -/
 def IsSymmPairPotential (ψ : ∀ u v, α u → α v → ℝ) : Prop := ∀ u v a b, ψ u v a b = ψ v u b a
+
 /-- Definitional equality for `IsSymmPairPotential`. -/
 lemma isSymmPairPotential_def (ψ : ∀ u v, α u → α v → ℝ) :
     IsSymmPairPotential ψ = ∀ u v a b, ψ u v a b = ψ v u b a := rfl
+
 /-- Symmetry characterization of `IsSymmPairPotential ψ`. -/
 @[simp, grind =] lemma isSymmPairPotential_iff {ψ : ∀ u v, α u → α v → ℝ} :
     IsSymmPairPotential ψ ↔ ∀ u v a b, ψ u v a b = ψ v u b a := Iff.rfl
+
 /-- Pointwise symmetry $\psi_{u, v}(a, b) = \psi_{v, u}(b, a)$ of a symmetric pairwise potential. -/
 lemma IsSymmPairPotential.eq {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ)
     (u v : V) (a : α u) (b : α v) : ψ u v a b = ψ v u b a := hψ u v a b
+
 /-- Pulling back a symmetric pairwise potential along `f : W → V` preserves symmetry. -/
 lemma IsSymmPairPotential.comp {W : Type*} {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ)
     (f : W → V) : IsSymmPairPotential (fun u v (a : α (f u)) (b : α (f v)) ↦ ψ (f u) (f v) a b) :=
   fun u v a b ↦ hψ (f u) (f v) a b
+
 /-- Every vertex type and state-space family admits a symmetric potential. -/
 theorem exists_isSymmPairPotential :
     ∃ ψ : ∀ u v, α u → α v → ℝ, IsSymmPairPotential ψ := ⟨fun _ _ _ _ ↦ 1, fun _ _ _ _ ↦ rfl⟩
+
 /-- Nontrivial positive witness for `IsSymmPairPotential` on `Fin 3 → Bool`. -/
 theorem exists_nontrivial_isSymmPairPotential :
     ∃ (W : Type) (_ : Fintype W) (_ : Nontrivial W) (ψ : W → W → Bool → Bool → ℝ),
       IsSymmPairPotential ψ :=
   ⟨Fin 3, inferInstance, inferInstance, fun _ _ a b ↦ if a = b then 2 else 1,
     fun _ _ _ _ ↦ by simp only [eq_comm]⟩
+
 /-- Every nontrivial vertex type with nonempty state spaces admits a nonsymmetric potential. -/
 theorem exists_not_isSymmPairPotential [Nontrivial V] [∀ v, Nonempty (α v)] :
     ∃ ψ : ∀ u v, α u → α v → ℝ, ¬ IsSymmPairPotential ψ := by
   classical
   obtain ⟨u, v, huv⟩ := exists_pair_ne V; refine ⟨fun w _ _ _ ↦ if w = u then 1 else 0, fun h ↦ ?_⟩
   have heq := h u v (Classical.arbitrary (α u)) (Classical.arbitrary (α v)); simp [huv.symm] at heq
+
 /-- Undirected edge factor $\Psi_e(x) = \psi_{u, v}(x_u, x_v)$ lifted to $\mathrm{Sym2}\, V$. -/
 def edgePotential (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (x : ∀ v, α v)
     (e : Sym2 V) : ℝ := Sym2.lift ⟨fun u v ↦ ψ u v (x u) (x v), fun u v ↦ hψ.eq u v (x u) (x v)⟩ e
+
 /-- Definitional equality for `edgePotential`. -/
 lemma edgePotential_def (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (x : ∀ v, α v)
     (e : Sym2 V) : edgePotential ψ hψ x e =
       Sym2.lift ⟨fun u v ↦ ψ u v (x u) (x v), fun u v ↦ hψ.eq u v (x u) (x v)⟩ e := rfl
+
 /-- Evaluation of `edgePotential` on an unordered pair `s(u, v)`. -/
 @[simp, grind =] lemma edgePotential_mk {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ)
     (x : ∀ v, α v) (u v : V) : edgePotential ψ hψ x s(u, v) = ψ u v (x u) (x v) := rfl
+
 /-- Unnormalized pairwise graphical weight $(\prod_v \phi_v(x_v)) \prod_{e \in E(G)} \Psi_e(x)$. -/
 noncomputable def pairwiseWeight [Fintype V] (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (x : ∀ v, α v) : ℝ := by
   classical exact (∏ v : V, φ v (x v)) * ∏ e ∈ G.edgeFinset, edgePotential ψ hψ x e
+
 /-- Explicit product formula for `pairwiseWeight G φ ψ hψ x` given `[Fintype G.edgeSet]`. -/
 lemma pairwiseWeight_def [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet] (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (x : ∀ v, α v) : pairwiseWeight G φ ψ
       hψ x = (∏ v : V, φ v (x v)) * ∏ e ∈ G.edgeFinset, edgePotential ψ hψ x e :=
   congrArg (_ * ·) (Finset.prod_congr (by ext e; simp) fun _ _ ↦ rfl)
+
 /-- On the edgeless graph `⊥`, `pairwiseWeight` reduces to the product of node potentials. -/
 @[simp, grind =] lemma pairwiseWeight_bot [Fintype V] (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (x : ∀ v, α v) :
     pairwiseWeight (⊥ : SimpleGraph V) φ ψ hψ x = ∏ v : V, φ v (x v) := by
   classical rw [pairwiseWeight_def, SimpleGraph.edgeFinset_bot, Finset.prod_empty, mul_one]
+
 /-- Nonnegative node and pairwise potentials give nonnegative graphical weights. -/
 theorem pairwiseWeight_nonneg [Fintype V] (G : SimpleGraph V) {φ : ∀ v, α v → ℝ}
     {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) (hφ : ∀ v a, 0 ≤ φ v a)
@@ -102,6 +116,7 @@ theorem pairwiseWeight_nonneg [Fintype V] (G : SimpleGraph V) {φ : ∀ v, α v 
   classical
   rw [pairwiseWeight_def]; exact mul_nonneg (Finset.prod_nonneg fun v _ ↦ hφ v (x v))
     (Finset.prod_nonneg fun e _ ↦ by induction e using Sym2.ind with | _ u v => exact hψ₀ _ _ _ _)
+
 /-- Strictly positive node and pairwise potentials give strictly positive graphical weights. -/
 theorem pairwiseWeight_pos [Fintype V] (G : SimpleGraph V) {φ : ∀ v, α v → ℝ}
     {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) (hφ : ∀ v a, 0 < φ v a)
@@ -114,25 +129,32 @@ section SubtreeSet
 variable {V : Type*}
 /-- Set $V_{u \setminus v}$ of vertices reachable from $u$ in $G$ by a walk avoiding $v$. -/
 def subtreeSet (G : SimpleGraph V) (u v : V) : Set V := {w : V | ∃ p : G.Walk u w, v ∉ p.support}
+
 /-- Definitional equality for `subtreeSet`. -/
 lemma subtreeSet_def (G : SimpleGraph V) (u v : V) :
     subtreeSet G u v = {w : V | ∃ p : G.Walk u w, v ∉ p.support} := rfl
+
 /-- Membership characterization of `subtreeSet G u v` via $v$-avoiding walks from $u$. -/
 @[simp, grind =] lemma mem_subtreeSet_iff {G : SimpleGraph V} {u v w : V} :
     w ∈ subtreeSet G u v ↔ ∃ p : G.Walk u w, v ∉ p.support := Iff.rfl
+
 /-- The excluded vertex $v$ never belongs to `subtreeSet G u v`. -/
 lemma notMem_subtreeSet_right (G : SimpleGraph V) (u v : V) : v ∉ subtreeSet G u v :=
   fun ⟨p, hp⟩ ↦ hp p.end_mem_support
+
 /-- Removing the starting vertex $u$ yields the empty set `subtreeSet G u u = ∅`. -/
 @[simp] lemma subtreeSet_self (G : SimpleGraph V) (u : V) : subtreeSet G u u = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ ⟨p, hp⟩ ↦ hp p.start_mem_support
+
 /-- Whenever $u \ne v$, the starting vertex $u$ belongs to `subtreeSet G u v`. -/
 lemma mem_subtreeSet_self_of_ne {G : SimpleGraph V} {u v : V} (huv : u ≠ v) :
     u ∈ subtreeSet G u v := ⟨.nil, by simp [huv.symm]⟩
+
 /-- Extending a $v$-avoiding walk along an edge to $z_2 \ne v$ stays in `subtreeSet G u v`. -/
 lemma mem_subtreeSet_of_adj {G : SimpleGraph V} {u v z₁ z₂ : V} (hz₁ : z₁ ∈ subtreeSet G u v)
     (hadj : G.Adj z₁ z₂) (hz₂ : z₂ ≠ v) : z₂ ∈ subtreeSet G u v :=
   let ⟨p, hp⟩ := hz₁; ⟨p.concat hadj, by simp [SimpleGraph.Walk.support_concat, hp, hz₂.symm]⟩
+
 private lemma subtreeSet_child_eq_of_mem {G : SimpleGraph V} (hG : G.IsAcyclic) {r w₁ w₂ z : V}
     (hw₁ : G.Adj r w₁) (hw₂ : G.Adj r w₂) (hz₁ : z ∈ subtreeSet G w₁ r)
     (hz₂ : z ∈ subtreeSet G w₂ r) : w₁ = w₂ := by
@@ -141,6 +163,7 @@ private lemma subtreeSet_child_eq_of_mem {G : SimpleGraph V} (hG : G.IsAcyclic) 
   simpa using congrArg SimpleGraph.Walk.snd (Subtype.ext_iff.mp ((hG.subsingleton_path r z).elim
     ⟨_, (SimpleGraph.Walk.cons_isPath_iff hw₁ q₁).mpr ⟨hq₁, hr₁⟩⟩
     ⟨_, (SimpleGraph.Walk.cons_isPath_iff hw₂ q₂).mpr ⟨hq₂, hr₂⟩⟩))
+
 private lemma eq_of_adj_root_of_mem_subtreeSet {G : SimpleGraph V} (hG : G.IsAcyclic) {r w z : V}
     (hwr : G.Adj r w) (hzr : G.Adj z r) (hz : z ∈ subtreeSet G w r) : z = w := by
   obtain ⟨q, hq, hrq⟩ := SimpleGraph.exists_isPath_notMem_support_iff.mpr hz
@@ -153,21 +176,25 @@ variable {V : Type*} [Fintype V] {α : V → Type*}
 /-- Single-node belief $b_r(m)(a) = \phi_r(a) \prod_{u \in N_G(r)} m_{u \to r}(a)$. -/
 noncomputable def nodeBelief (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (m : V → ∀ v, α v → ℝ)
     (r : V) (a : α r) : ℝ := by classical exact φ r a * ∏ u ∈ G.neighborFinset r, m u r a
+
 /-- Functional formula for `nodeBelief G φ m` given `[DecidableRel G.Adj]`. -/
 lemma nodeBelief_def (G : SimpleGraph V) [DecidableRel G.Adj] (φ : ∀ v, α v → ℝ)
     (m : V → ∀ v, α v → ℝ) :
     nodeBelief G φ m = fun r a ↦ φ r a * ∏ u ∈ G.neighborFinset r, m u r a := by
   ext r a; exact congrArg (_ * ·) (Finset.prod_congr (by ext u; simp) fun _ _ ↦ rfl)
+
 /-- Pointwise evaluation of `nodeBelief G φ m r a` given `[DecidableRel G.Adj]`. -/
 @[simp, grind =] lemma nodeBelief_apply (G : SimpleGraph V) [DecidableRel G.Adj]
     (φ : ∀ v, α v → ℝ) (m : V → ∀ v, α v → ℝ) (r : V) (a : α r) :
     nodeBelief G φ m r a = φ r a * ∏ u ∈ G.neighborFinset r, m u r a :=
   congrFun (congrFun (nodeBelief_def G φ m) r) a
+
 /-- Pairwise edge belief $b_{u, v}(m)(a, c)$. -/
 noncomputable def edgeBelief (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ)
     (m : V → ∀ v, α v → ℝ) (u v : V) (a : α u) (c : α v) : ℝ := by
   classical exact φ u a * φ v c * ψ u v a c * (∏ w ∈ (G.neighborFinset u).filter (· ≠ v), m w u a) *
     (∏ z ∈ (G.neighborFinset v).filter (· ≠ u), m z v c)
+
 /-- Functional formula for `edgeBelief G φ ψ m` given decidable adjacency and inequality. -/
 lemma edgeBelief_def (G : SimpleGraph V) [DecidableRel G.Adj] [∀ u, DecidablePred (· ≠ (u : V))]
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (m : V → ∀ v, α v → ℝ) : edgeBelief G φ ψ m =
@@ -176,6 +203,7 @@ lemma edgeBelief_def (G : SimpleGraph V) [DecidableRel G.Adj] [∀ u, DecidableP
         (∏ z ∈ (G.neighborFinset v).filter (· ≠ u), m z v c) := by
   ext u v a c; exact congrArg₂ _ (congrArg (_ * ·) (Finset.prod_congr (by ext w; simp)
     fun _ _ ↦ rfl)) (Finset.prod_congr (by ext z; simp) fun _ _ ↦ rfl)
+
 /-- Pointwise evaluation of `edgeBelief G φ ψ m u v a c` given decidable adjacency and
 inequality. -/
 @[simp, grind =] lemma edgeBelief_apply (G : SimpleGraph V) [DecidableRel G.Adj] (φ : ∀ v, α v → ℝ)
@@ -185,6 +213,7 @@ inequality. -/
         (∏ z ∈ (G.neighborFinset v).filter (· ≠ u), m z v c) :=
   congrArg₂ _ (congrArg (_ * ·) (Finset.prod_congr (by ext; simp) fun _ _ ↦ rfl))
     (Finset.prod_congr (by ext; simp) fun _ _ ↦ rfl)
+
 /-- Symmetry of `edgeBelief` under swapping endpoints when `ψ` is symmetric. -/
 lemma edgeBelief_comm (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) {ψ : ∀ u v, α u → α v → ℝ}
     (hψ : IsSymmPairPotential ψ) (m : V → ∀ v, α v → ℝ) (u v : V) (a : α u) (c : α v) :
@@ -197,12 +226,14 @@ variable {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
 noncomputable def sumProductStep (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (m : V → ∀ v, α v → ℝ) (u v : V) (b : α v) : ℝ := by
   classical exact ∑ a : α u, ψ u v a b * φ u a * ∏ w ∈ (G.neighborFinset u).filter (· ≠ v), m w u a
+
 /-- Functional formula for `sumProductStep G φ ψ m` given decidable adjacency and inequality. -/
 lemma sumProductStep_def (G : SimpleGraph V) [DecidableRel G.Adj] [∀ v, DecidablePred (· ≠ (v : V))]
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (m : V → ∀ v, α v → ℝ) : sumProductStep G φ ψ m =
       fun u v b ↦ ∑ a, ψ u v a b * φ u a * ∏ w ∈ (G.neighborFinset u).filter (· ≠ v), m w u a := by
   ext u v b; exact Finset.sum_congr rfl fun _ _ ↦
     congrArg (_ * ·) (Finset.prod_congr (by ext; simp) fun _ _ ↦ rfl)
+
 /-- Pointwise evaluation of `sumProductStep G φ ψ m u v b` given decidable adjacency and
 inequality. -/
 @[simp, grind =] lemma sumProductStep_apply (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -210,6 +241,7 @@ inequality. -/
     [DecidablePred (· ≠ v)] (b : α v) : sumProductStep G φ ψ m u v b =
       ∑ a : α u, ψ u v a b * φ u a * ∏ w ∈ (G.neighborFinset u).filter (· ≠ v), m w u a :=
   Finset.sum_congr rfl fun _ _ ↦ congrArg (_ * ·) (Finset.prod_congr (by ext; simp) fun _ _ ↦ rfl)
+
 /-- Exact subtree message $m^*_{u \to v}(b)$ summing restricted weight over `subtreeSet G u v`. -/
 noncomputable def subtreeMessage (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (u v : V) (b : α v) : ℝ := by
@@ -218,6 +250,7 @@ noncomputable def subtreeMessage (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     ∑ y : ∀ w : subtreeSet G u v, α w.1, ψ u v (y ⟨u, mem_subtreeSet_self_of_ne huv⟩) b *
       pairwiseWeight (G.induce (subtreeSet G u v)) (fun w ↦ φ w.1)
         (fun w₁ w₂ ↦ ψ w₁.1 w₂.1) (hψ.comp Subtype.val) y
+
 /-- Explicit formula for `subtreeMessage G φ ψ hψ u v b` with explicit decidability and
 finiteness instances. -/
 lemma subtreeMessage_def (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ)
@@ -233,12 +266,15 @@ lemma subtreeMessage_def (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (ψ : �
       (Subsingleton.elim _ iF)).trans (Finset.sum_congr rfl fun y _ ↦ congrArg (_ * ·) ?_)
     exact congrArg (fun inst : Fintype (subtreeSet G u v) ↦
       @pairwiseWeight _ _ inst _ _ _ _ y) (Subsingleton.elim _ _)
+
 /-- Canonical $|V|$-step iterate `(sumProductStep G φ ψ)^[Fintype.card V] 0`. -/
 noncomputable def sumProductFixedPoint (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) : V → ∀ v, α v → ℝ := (sumProductStep G φ ψ)^[Fintype.card V] 0
+
 /-- Definitional equality for `sumProductFixedPoint`. -/
 lemma sumProductFixedPoint_def (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) :
     sumProductFixedPoint G φ ψ = (sumProductStep G φ ψ)^[Fintype.card V] 0 := rfl
+
 private lemma sumProductStep_congr_on {G : SimpleGraph V} {φ : ∀ v, α v → ℝ}
     {ψ : ∀ u v, α u → α v → ℝ} {m₀ m₁ : V → ∀ v, α v → ℝ} {u v : V}
     (h : ∀ w, G.Adj u w → w ≠ v → m₀ w u = m₁ w u) :
@@ -248,6 +284,7 @@ private lemma sumProductStep_congr_on {G : SimpleGraph V} {φ : ∀ v, α v → 
   refine Finset.sum_congr rfl fun a _ ↦ congrArg (ψ u v a b * φ u a * ·) (Finset.prod_congr rfl ?_)
   intro w hw; simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hw
   exact congrFun (h w hw.1 hw.2) a
+
 private lemma exists_nonbacktracking_walk_of_iterate_ne {G : SimpleGraph V} {φ : ∀ v, α v → ℝ}
     {ψ : ∀ u v, α u → α v → ℝ} {m₀ m₁ : V → ∀ v, α v → ℝ} :
     ∀ (k : ℕ) {u v : V}, (sumProductStep G φ ψ)^[k] m₀ u v ≠ (sumProductStep G φ ψ)^[k] m₁ u v →
@@ -262,6 +299,7 @@ private lemma exists_nonbacktracking_walk_of_iterate_ne {G : SimpleGraph V} {φ 
     refine ⟨x, .cons hwu q, by simp [hlen], ?_⟩
     rw [SimpleGraph.Walk.edges_cons, List.isChain_cons_cons]; refine ⟨fun heq ↦ ?_, hchain⟩
     rcases Sym2.eq_iff.mp heq with ⟨_, huw⟩ | ⟨hvw, _⟩; exacts [G.ne_of_adj hwu huw, hwv hvw.symm]
+
 /-- $|V|$ iterations of `sumProductStep` on a finite acyclic graph ignore initial messages. -/
 theorem sumProductStep_iterate_card_eq_of_isAcyclic {G : SimpleGraph V} (hG : G.IsAcyclic)
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (m₀ m₁ : V → ∀ v, α v → ℝ) :
@@ -270,17 +308,20 @@ theorem sumProductStep_iterate_card_eq_of_isAcyclic {G : SimpleGraph V} (hG : G.
     exists_nonbacktracking_walk_of_iterate_ne (Fintype.card V) fun h ↦ hne (congrFun h b)
   have hle := ((hG.isPath_iff_isChain p).mpr hchain.tail).support_nodup.length_le_card
   rw [p.length_support, hlen] at hle; omega
+
 /-- $|V|$ iterations of `sumProductStep` on a finite acyclic graph reach `sumProductFixedPoint`. -/
 theorem sumProductStep_iterate_card_eq {G : SimpleGraph V} (hG : G.IsAcyclic) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (m₀ : V → ∀ v, α v → ℝ) :
     (sumProductStep G φ ψ)^[Fintype.card V] m₀ = sumProductFixedPoint G φ ψ :=
   sumProductStep_iterate_card_eq_of_isAcyclic hG φ ψ m₀ 0
+
 /-- On any finite acyclic graph, `sumProductFixedPoint` is a fixed point of `sumProductStep`. -/
 @[simp] theorem sumProductStep_sumProductFixedPoint {G : SimpleGraph V} (hG : G.IsAcyclic)
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) :
     sumProductStep G φ ψ (sumProductFixedPoint G φ ψ) = sumProductFixedPoint G φ ψ := by
   rw [sumProductFixedPoint_def, ← Function.iterate_succ_apply' (sumProductStep G φ ψ),
     Function.iterate_succ_apply, sumProductStep_iterate_card_eq hG, sumProductFixedPoint_def]
+
 /-- On any finite acyclic graph, `sumProductStep` possesses a unique fixed point. -/
 theorem existsUnique_sumProductStep_eq {G : SimpleGraph V} (hG : G.IsAcyclic) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) : ∃! mStar : V → ∀ v, α v → ℝ, sumProductStep G φ ψ mStar = mStar :=
@@ -291,26 +332,33 @@ section SubsetWeightHelpers
 variable {V : Type*}
 private noncomputable def subtreeFinset [Fintype V] (G : SimpleGraph V) (u v : V) : Finset V := by
   classical exact (subtreeSet G u v).toFinset
+
 private lemma mem_subtreeFinset_iff [Fintype V] {G : SimpleGraph V} {u v z : V} :
     z ∈ subtreeFinset G u v ↔ z ∈ subtreeSet G u v := by dsimp only [subtreeFinset]; simp
+
 private noncomputable def subEdges [Fintype V] (G : SimpleGraph V) (U : Finset V) :
     Finset (Sym2 V) := by classical exact G.edgeFinset.filter fun e ↦ ∀ z ∈ e, z ∈ U
+
 private lemma mem_subEdges_iff [Fintype V] {G : SimpleGraph V} {U : Finset V} {e : Sym2 V} :
     e ∈ subEdges G U ↔ e ∈ G.edgeSet ∧ ∀ z ∈ e, z ∈ U := by dsimp only [subEdges]; simp
+
 private noncomputable def subEdgeVal {α : V → Type*} (ψ : ∀ u v, α u → α v → ℝ)
     (hψ : IsSymmPairPotential ψ) (U : Finset V) (y : ∀ z : ↥U, α z.1) (e : Sym2 V) : ℝ := by
   classical
   exact Sym2.lift ⟨fun z₁ z₂ ↦
       if h : z₁ ∈ U ∧ z₂ ∈ U then ψ z₁ z₂ (y ⟨z₁, h.1⟩) (y ⟨z₂, h.2⟩) else 1, fun z₁ z₂ ↦ by
       dsimp only; by_cases h₁ : z₁ ∈ U <;> by_cases h₂ : z₂ ∈ U <;> simp [h₁, h₂, hψ.eq]⟩ e
+
 private lemma subEdgeVal_mk {α : V → Type*} (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ)
     {U : Finset V} (y : ∀ z : ↥U, α z.1) {z₁ z₂ : V} (hz₁ : z₁ ∈ U) (hz₂ : z₂ ∈ U) :
     subEdgeVal ψ hψ U y s(z₁, z₂) = ψ z₁ z₂ (y ⟨z₁, hz₁⟩) (y ⟨z₂, hz₂⟩) := by
   dsimp only [subEdgeVal]; simp [hz₁, hz₂]
+
 private noncomputable def subsetWeight [Fintype V] {α : V → Type*} (G : SimpleGraph V)
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (U : Finset V)
     (y : ∀ z : ↥U, α z.1) : ℝ :=
   (∏ z ∈ U.attach, φ z.1 (y z)) * ∏ e ∈ subEdges G U, subEdgeVal ψ hψ U y e
+
 private lemma subsetWeight_singleton [Fintype V] {α : V → Type*} (G : SimpleGraph V)
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) (r : V)
     (y : ∀ z : ↥({r} : Finset V), α z.1) :
@@ -323,6 +371,7 @@ private lemma subsetWeight_singleton [Fintype V] {α : V → Type*} (G : SimpleG
   exact Finset.prod_eq_single (⟨r, Finset.mem_singleton_self r⟩ : ↥({r} : Finset V))
     (fun z _ hz ↦ False.elim (hz (Subtype.ext (Finset.mem_singleton.mp z.2))))
     (fun h ↦ False.elim (h (Finset.mem_attach _ _)))
+
 private def piFinsetUnionEquiv [DecidableEq V] {α : V → Type*} {A B : Finset V}
     (hAB : Disjoint A B) : ((∀ z : ↥A, α z.1) × (∀ z : ↥B, α z.1)) ≃ (∀ z : ↥(A ∪ B), α z.1) where
   toFun p z := if hz : z.1 ∈ A then p.1 ⟨z.1, hz⟩
@@ -332,6 +381,7 @@ private def piFinsetUnionEquiv [DecidableEq V] {α : V → Type*} {A B : Finset 
   left_inv p := Prod.ext (funext fun z ↦ by simp [z.2])
     (funext fun z ↦ by simp [Finset.disjoint_right.mp hAB z.2])
   right_inv y := funext fun z ↦ by by_cases hz : z.1 ∈ A <;> simp [hz]
+
 private lemma subsetWeight_union_bridge [Fintype V] [DecidableEq V] {α : V → Type*}
     (G : SimpleGraph V) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ)
     {A B : Finset V} (hAB : Disjoint A B) {w r : V} (hw : w ∈ A) (hr : r ∈ B) (hadj : G.Adj w r)
@@ -388,6 +438,7 @@ private lemma subsetWeight_union_bridge [Fintype V] [DecidableEq V] {α : V → 
     Finset.prod_union hdisj_E, subEdgeVal_mk ψ hψ y (Finset.mem_union_left B hw)
       (Finset.mem_union_right A hr), hyA w hw, hyB r hr,
     hcongr_E A Finset.subset_union_left yA hyA, hcongr_E B Finset.subset_union_right yB hyB]; ring
+
 private lemma pairwiseWeight_eq_subsetWeight_of_univ [Fintype V] {α : V → Type*} (G : SimpleGraph V)
     (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) {U : Finset V}
     (hU : ∀ v, v ∈ U) (x : ∀ v, α v) :
@@ -429,12 +480,14 @@ private lemma subtreeMessage_eq_sum_subsetWeight [DecidableEq V] (G : SimpleGrap
         (G.induce _).mem_edgeFinset.mpr hadj, by simp⟩
   · intro e' _; induction e' using Sym2.ind with | _ w₁ w₂ => simp [eY,
       subEdgeVal_mk ψ hψ _ (mem_subtreeFinset_iff.mpr w₁.2) (mem_subtreeFinset_iff.mpr w₂.2)]
+
 private lemma sum_subsetWeight_congr [DecidableEq V] (G : SimpleGraph V) (φ : ∀ v, α v → ℝ)
     (ψ : ∀ u v, α u → α v → ℝ) (hψ : IsSymmPairPotential ψ) {U₁ U₂ : Finset V} (hU : U₁ = U₂)
     {r : V} (hr₁ : r ∈ U₁) [DecidableEq (α r)] (a : α r) :
     (∑ y : ∀ z : ↥U₁, α z.1, if y ⟨r, hr₁⟩ = a then subsetWeight G φ ψ hψ U₁ y else 0) =
     (∑ y : ∀ z : ↥U₂, α z.1, if y ⟨r, hU ▸ hr₁⟩ = a then subsetWeight G φ ψ hψ U₂ y else 0) := by
   subst hU; rfl
+
 private lemma sum_subsetWeight_insert_biUnion [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : G.IsAcyclic) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ)
     (hψ : IsSymmPairPotential ψ) (r : V) [DecidableEq (α r)] {I : Finset V}
@@ -499,6 +552,7 @@ private lemma sum_subsetWeight_insert_biUnion [DecidableEq V] {G : SimpleGraph V
         rw [subtreeMessage_eq_sum_subsetWeight G φ ψ hψ (G.ne_of_adj hwr).symm hwA, Finset.sum_mul]
       · simp_rw [ite_eq_right_iff.mpr fun h ↦ False.elim (hyB h), mul_zero, Finset.sum_const_zero]
     simp_rw [hinner]; rw [← Finset.mul_sum, ih hI', Finset.prod_insert hw_not_mem]; ring
+
 private lemma sum_subsetWeight_subtreeFinset_eq [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : G.IsAcyclic) (φ : ∀ v, α v → ℝ) (ψ : ∀ u v, α u → α v → ℝ)
     (hψ : IsSymmPairPotential ψ) {u v : V} (hadj : G.Adj u v) [DecidableEq (α u)]
@@ -524,6 +578,7 @@ private lemma sum_subsetWeight_subtreeFinset_eq [DecidableEq V] {G : SimpleGraph
           (hG.eq_snd_of_adj_start hp hadj hv).symm)⟩
   rw [sum_subsetWeight_congr G φ ψ hψ hS hu a]
   exact sum_subsetWeight_insert_biUnion hG φ ψ hψ u (Finset.filter_subset _ _) a
+
 /-- On any finite acyclic graph, `subtreeMessage` satisfies `sumProductStep` on adjacent pairs. -/
 theorem sumProductStep_subtreeMessage_of_adj {G : SimpleGraph V} (hG : G.IsAcyclic)
     (φ : ∀ v, α v → ℝ) {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) {u v : V}
@@ -536,6 +591,7 @@ theorem sumProductStep_subtreeMessage_of_adj {G : SimpleGraph V} (hG : G.IsAcycl
   simp_rw [mul_assoc (ψ u v _ b), ← sum_subsetWeight_subtreeFinset_eq hG φ ψ hψ hadj hu,
     Finset.mul_sum, mul_ite, mul_zero]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun y _ ↦ by simp
+
 /-- On any finite acyclic graph, `sumProductFixedPoint` equals `subtreeMessage` along edges. -/
 theorem sumProductFixedPoint_eq_subtreeMessage {G : SimpleGraph V} (hG : G.IsAcyclic)
     (φ : ∀ v, α v → ℝ) {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) {u v : V}
@@ -573,12 +629,14 @@ theorem nodeBelief_sumProductFixedPoint_eq_sum {T : SimpleGraph V} (hT : T.IsTre
     ⟨fun x z ↦ x z.1, fun y v ↦ y ⟨v, hU v⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
   symm; refine Fintype.sum_equiv eU _ _ fun x ↦ by
     by_cases hxr : x r = a <;> simp [U, eU, hxr, pairwiseWeight_eq_subsetWeight_of_univ T φ ψ hψ hU]
+
 /-- Summing `nodeBelief` at `sumProductFixedPoint` on a finite tree recovers the partition sum. -/
 theorem sum_nodeBelief_sumProductFixedPoint {T : SimpleGraph V} (hT : T.IsTree) (φ : ∀ v, α v → ℝ)
     {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) (r : V) :
     ∑ a : α r, nodeBelief T φ (sumProductFixedPoint T φ ψ) r a =
       ∑ x : ∀ v, α v, pairwiseWeight T φ ψ hψ x := by
   classical simp_rw [nodeBelief_sumProductFixedPoint_eq_sum hT φ hψ r]; rw [Finset.sum_comm]; simp
+
 /-- Exact pairwise edge marginal on finite trees via `edgeBelief` at `sumProductFixedPoint`. -/
 theorem edgeBelief_sumProductFixedPoint_eq_sum {T : SimpleGraph V} (hT : T.IsTree)
     (φ : ∀ v, α v → ℝ) {ψ : ∀ u v, α u → α v → ℝ} (hψ : IsSymmPairPotential ψ) {u v : V}
@@ -650,28 +708,36 @@ end TreeBeliefExactness
 section LoopyCounterexample
 /-- Constant single-node potential $\phi_v(a) = 1 / 3$ on the binary three-cycle `cycleGraph 3`. -/
 noncomputable def loopyNodePotential : Fin 3 → Bool → ℝ := fun _ _ ↦ 1 / 3
+
 /-- Ferromagnetic pairwise potential $\psi_{u, v}(a, b) = 2$ if $a = b$ and $1$ otherwise. -/
 def loopyPairPotential : Fin 3 → Fin 3 → Bool → Bool → ℝ := fun _ _ a b ↦ if a = b then 2 else 1
+
 /-- The ferromagnetic potential `loopyPairPotential` is symmetric. -/
 lemma isSymmPairPotential_loopyPairPotential : IsSymmPairPotential loopyPairPotential :=
   fun _ _ _ _ ↦ by simp only [loopyPairPotential, eq_comm]
+
 /-- Strictly positive constant unit message table $m_{u \to v}(b) = 1$ on `cycleGraph 3`. -/
 def loopyUnitMsg : Fin 3 → Fin 3 → Bool → ℝ := fun _ _ _ ↦ 1
+
 /-- Every entry of `loopyUnitMsg` is strictly positive. -/
 lemma loopyUnitMsg_pos (u v : Fin 3) (b : Bool) : 0 < loopyUnitMsg u v b := zero_lt_one
+
 /-- On `SimpleGraph.cycleGraph 3`, `loopyUnitMsg` is a fixed point of `sumProductStep`. -/
 theorem sumProductStep_loopyUnitMsg : sumProductStep (SimpleGraph.cycleGraph 3) loopyNodePotential
     loopyPairPotential loopyUnitMsg = loopyUnitMsg := by
   ext u v b; rw [sumProductStep_apply]; simp only [loopyUnitMsg, Finset.prod_const_one, mul_one,
     Fintype.sum_bool, loopyPairPotential, loopyNodePotential]; cases b <;> norm_num
+
 /-- On edge $\{0, 1\}$ of `cycleGraph 3`, `edgeBelief` at `(true, true)` equals $2 / 9$. -/
 theorem edgeBelief_loopyUnitMsg_true_true : edgeBelief (SimpleGraph.cycleGraph 3)
     loopyNodePotential loopyPairPotential loopyUnitMsg 0 1 true true = 2 / 9 := by
   rw [edgeBelief_apply]; simp [loopyUnitMsg, loopyNodePotential, loopyPairPotential]; norm_num
+
 /-- On edge $\{0, 1\}$ of `cycleGraph 3`, `edgeBelief` at `(true, false)` equals $1 / 9$. -/
 theorem edgeBelief_loopyUnitMsg_true_false : edgeBelief (SimpleGraph.cycleGraph 3)
     loopyNodePotential loopyPairPotential loopyUnitMsg 0 1 true false = 1 / 9 := by
   rw [edgeBelief_apply]; simp [loopyUnitMsg, loopyNodePotential, loopyPairPotential]; norm_num
+
 private lemma loopyExactEdgeMarginal_eq (a b : Bool) :
     (∑ x : Fin 3 → Bool, if x 0 = a ∧ x 1 = b then pairwiseWeight (SimpleGraph.cycleGraph 3)
       loopyNodePotential loopyPairPotential isSymmPairPotential_loopyPairPotential x else 0) =
@@ -694,16 +760,19 @@ private lemma loopyExactEdgeMarginal_eq (a b : Bool) :
       fun _ ↦ rfl, fun x ↦ by funext ⟨i, hi⟩; interval_cases i <;> rfl⟩
   simp_rw [hw, ← heq.sum_comp]; simp only [heq, Equiv.coe_fn_mk, Fintype.sum_prod_type,
     Fintype.sum_bool]; cases a <;> cases b <;> norm_num
+
 /-- On `cycleGraph 3`, the exact edge marginal on $\{0, 1\}$ at `(true, true)` equals $10 / 27$. -/
 theorem loopyExactEdgeMarginal_true_true : (∑ x : Fin 3 → Bool, if x 0 = true ∧ x 1 = true then
     pairwiseWeight (SimpleGraph.cycleGraph 3) loopyNodePotential loopyPairPotential
       isSymmPairPotential_loopyPairPotential x else 0) = 10 / 27 := by
   rw [loopyExactEdgeMarginal_eq]; norm_num
+
 /-- On `cycleGraph 3`, the exact edge marginal on $\{0, 1\}$ at `(true, false)` equals $4 / 27$. -/
 theorem loopyExactEdgeMarginal_true_false : (∑ x : Fin 3 → Bool, if x 0 = true ∧ x 1 = false then
     pairwiseWeight (SimpleGraph.cycleGraph 3) loopyNodePotential loopyPairPotential
       isSymmPairPotential_loopyPairPotential x else 0) = 4 / 27 := by
   rw [loopyExactEdgeMarginal_eq]; norm_num
+
 /-- No scalar $c \in \mathbb{R}$ makes loopy `edgeBelief` proportional to the exact marginal. -/
 theorem not_exists_mul_edgeBelief_loopyUnitMsg_eq : ¬ ∃ c : ℝ, ∀ a b : Bool,
     c * edgeBelief (SimpleGraph.cycleGraph 3) loopyNodePotential loopyPairPotential
@@ -713,6 +782,7 @@ theorem not_exists_mul_edgeBelief_loopyUnitMsg_eq : ¬ ∃ c : ℝ, ∀ a b : Bo
   rintro ⟨c, hc⟩; have h1 := hc true true; have h2 := hc true false
   rw [edgeBelief_loopyUnitMsg_true_true, loopyExactEdgeMarginal_true_true] at h1
   rw [edgeBelief_loopyUnitMsg_true_false, loopyExactEdgeMarginal_true_false] at h2; linarith
+
 /-- On `cycleGraph 3`, the loopy fixed-point `edgeBelief` does not equal the exact marginal. -/
 theorem edgeBelief_loopyUnitMsg_ne_exact : edgeBelief (SimpleGraph.cycleGraph 3)
     loopyNodePotential loopyPairPotential loopyUnitMsg 0 1 ≠ fun a b ↦ ∑ x : Fin 3 → Bool,
@@ -726,16 +796,19 @@ variable {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
 /-- Single-node marginal $q_{\{v\}}(a) = \sum_{x : x_v = a} q(x)$. -/
 noncomputable def nodeMarginal (q : (∀ v, α v) → ℝ) (v : V) (a : α v) : ℝ := by
   classical exact ∑ x : ∀ w, α w, if x v = a then q x else 0
+
 /-- Explicit finite-sum evaluation of `nodeMarginal q v a`. -/
 @[simp, grind =] lemma nodeMarginal_apply [iF : Fintype (∀ w, α w)] (q : (∀ v, α v) → ℝ) (v : V)
     [DecidableEq (α v)] (a : α v) :
     nodeMarginal q v a = ∑ x, if x v = a then q x else 0 :=
   (congrArg (fun inst : Fintype (∀ w, α w) ↦ @Finset.sum (∀ w, α w) ℝ _ (@Finset.univ _ inst) _)
     (Subsingleton.elim _ iF)).trans (Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl)
+
 /-- Nonnegativity of `nodeMarginal q v a` for nonnegative $q$. -/
 lemma nodeMarginal_nonneg {q : (∀ v, α v) → ℝ} (hq : ∀ x, 0 ≤ q x) (v : V) (a : α v) :
     0 ≤ nodeMarginal q v a := by
   classical exact Finset.sum_nonneg fun x _ ↦ by split_ifs; exacts [hq x, le_rfl]
+
 /-- Strict positivity of `nodeMarginal q v a` when $q > 0$ on nonempty coordinate spaces. -/
 lemma nodeMarginal_pos [∀ v, Nonempty (α v)] {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x)
     (v : V) (a : α v) : 0 < nodeMarginal q v a := by
@@ -744,38 +817,46 @@ lemma nodeMarginal_pos [∀ v, Nonempty (α v)] {q : (∀ v, α v) → ℝ} (hpo
   have hle := Finset.single_le_sum (f := fun x : ∀ w, α w ↦ if x v = a then q x else 0)
     (fun x _ ↦ by split_ifs; exacts [le_of_lt (hpos x), le_rfl]) (Finset.mem_univ x₀)
   simp only [x₀, Function.update_self, ↓reduceIte] at hle; exact lt_of_lt_of_le (hpos x₀) hle
+
 /-- Pairwise marginal $q_{\{u, v\}}(a, b) = \sum_{x : x_u = a,\, x_v = b} q(x)$. -/
 noncomputable def pairMarginal (q : (∀ v, α v) → ℝ) (u v : V) (a : α u) (b : α v) : ℝ := by
   classical exact ∑ x : ∀ w, α w, if x u = a ∧ x v = b then q x else 0
+
 /-- Explicit finite-sum evaluation of `pairMarginal q u v a b`. -/
 @[simp, grind =] lemma pairMarginal_apply [iF : Fintype (∀ w, α w)] (q : (∀ v, α v) → ℝ) (u v : V)
     [DecidableEq (α u)] [DecidableEq (α v)] (a : α u) (b : α v) :
     pairMarginal q u v a b = ∑ x, if x u = a ∧ x v = b then q x else 0 :=
   (congrArg (fun inst : Fintype (∀ w, α w) ↦ @Finset.sum (∀ w, α w) ℝ _ (@Finset.univ _ inst) _)
     (Subsingleton.elim _ iF)).trans (Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl)
+
 /-- Symmetry of `pairMarginal` under swapping coordinates and states. -/
 lemma pairMarginal_comm (q : (∀ v, α v) → ℝ) (u v : V) (a : α u) (b : α v) :
     pairMarginal q u v a b = pairMarginal q v u b a := by
   classical
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   have heq : (x u = a ∧ x v = b) ↔ (x v = b ∧ x u = a) := and_comm; simp only [heq]
+
 /-- Every `pairMarginal q` forms a symmetric pairwise potential. -/
 lemma isSymmPairPotential_pairMarginal (q : (∀ v, α v) → ℝ) :
     IsSymmPairPotential (pairMarginal q) := pairMarginal_comm q
+
 /-- Summing `pairMarginal q u v a b` over $b$ recovers `nodeMarginal q u a`. -/
 lemma sum_pairMarginal_right (q : (∀ v, α v) → ℝ) (u v : V) (a : α u) :
     ∑ b : α v, pairMarginal q u v a b = nodeMarginal q u a := by
   classical
   rw [nodeMarginal_apply]; simp_rw [pairMarginal_apply]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun x _ ↦ by by_cases hxu : x u = a <;> simp [hxu]
+
 /-- Summing `pairMarginal q u v a b` over $a$ recovers `nodeMarginal q v b`. -/
 lemma sum_pairMarginal_left (q : (∀ v, α v) → ℝ) (u v : V) (b : α v) :
     ∑ a : α u, pairMarginal q u v a b = nodeMarginal q v b := by
   simp_rw [pairMarginal_comm q u v, sum_pairMarginal_right]
+
 /-- Nonnegativity of `pairMarginal q u v a b` for nonnegative $q$. -/
 lemma pairMarginal_nonneg {q : (∀ v, α v) → ℝ} (hq : ∀ x, 0 ≤ q x) (u v : V) (a : α u)
     (b : α v) : 0 ≤ pairMarginal q u v a b := by
   classical exact Finset.sum_nonneg fun x _ ↦ by split_ifs; exacts [hq x, le_rfl]
+
 /-- Strict positivity of `pairMarginal q u v (x₀ u) (x₀ v)` along any configuration $x_0$. -/
 lemma pairMarginal_pos_self {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) (x₀ : ∀ w, α w)
     (u v : V) : 0 < pairMarginal q u v (x₀ u) (x₀ v) := by
@@ -783,47 +864,57 @@ lemma pairMarginal_pos_self {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) 
   have hle := Finset.single_le_sum (f := fun x ↦ if x u = x₀ u ∧ x v = x₀ v then q x else 0)
     (fun x _ ↦ by split_ifs; exacts [le_of_lt (hpos x), le_rfl]) (Finset.mem_univ x₀)
   simp only [and_self, ↓reduceIte] at hle; exact lt_of_lt_of_le (hpos x₀) hle
+
 /-- Strict positivity of `pairMarginal q u v a b` at distinct vertices when $q > 0$. -/
 lemma pairMarginal_pos_of_ne [∀ v, Nonempty (α v)] {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x)
     {u v : V} (huv : u ≠ v) (a : α u) (b : α v) : 0 < pairMarginal q u v a b := by
   classical
   let x₀ := Function.update (Function.update (fun w ↦ Classical.arbitrary (α w)) u a) v b
   simpa [x₀, huv] using pairMarginal_pos_self hpos x₀ u v
+
 /-- The marginal-ratio pairwise potential $q_{\{u, v\}} / (q_{\{u\}} q_{\{v\}})$ is symmetric. -/
 lemma isSymmPairPotential_ratioPotential (q : (∀ v, α v) → ℝ) : IsSymmPairPotential
     (fun u v a b ↦ pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b)) :=
   fun u v a b ↦ by dsimp only; rw [pairMarginal_comm q u v a b, mul_comm (nodeMarginal q u a)]
+
 /-- Symmetric marginal-ratio edge factor lifted to $\mathrm{Sym2}\, V$. -/
 noncomputable def edgeRatio (q : (∀ v, α v) → ℝ) (x : ∀ v, α v) (e : Sym2 V) : ℝ :=
   edgePotential (fun u v a b ↦ pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b))
     (isSymmPairPotential_ratioPotential q) x e
+
 /-- Definitional equality for `edgeRatio`. -/
 lemma edgeRatio_def (q : (∀ v, α v) → ℝ) (x : ∀ v, α v) (e : Sym2 V) : edgeRatio q x e =
     edgePotential (fun u v a b ↦ pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b))
       (isSymmPairPotential_ratioPotential q) x e := rfl
+
 /-- Evaluation of `edgeRatio` on an unordered pair `s(u, v)`. -/
 @[simp, grind =] lemma edgeRatio_mk (q : (∀ v, α v) → ℝ) (x : ∀ v, α v) (u v : V) :
     edgeRatio q x s(u, v) =
       pairMarginal q u v (x u) (x v) / (nodeMarginal q u (x u) * nodeMarginal q v (x v)) := rfl
+
 /-- Strict positivity of `edgeRatio q x e` when $q > 0$ on nonempty coordinate spaces. -/
 lemma edgeRatio_pos [∀ v, Nonempty (α v)] {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x)
     (x : ∀ v, α v) (e : Sym2 V) : 0 < edgeRatio q x e := by
   induction e using Sym2.ind with | _ u v =>
     rw [edgeRatio_mk]; exact div_pos (pairMarginal_pos_self hpos x u v)
       (mul_pos (nodeMarginal_pos hpos u (x u)) (nodeMarginal_pos hpos v (x v)))
+
 /-- Tree-projected distribution $(\prod_v q_{\{v\}}(x_v)) \prod_{e \in E(T)} r_e(x)$. -/
 noncomputable def treeProjection (T : SimpleGraph V) (q : (∀ v, α v) → ℝ) (x : ∀ v, α v) : ℝ := by
   classical exact (∏ v : V, nodeMarginal q v (x v)) * ∏ e ∈ T.edgeFinset, edgeRatio q x e
+
 /-- Explicit product formula for `treeProjection T q x` given `[Fintype T.edgeSet]`. -/
 lemma treeProjection_def (T : SimpleGraph V) [Fintype T.edgeSet] (q : (∀ v, α v) → ℝ)
     (x : ∀ v, α v) : treeProjection T q x =
       (∏ v : V, nodeMarginal q v (x v)) * ∏ e ∈ T.edgeFinset, edgeRatio q x e :=
   congrArg (_ * ·) (Finset.prod_congr (by ext e; simp) fun _ _ ↦ rfl)
+
 private lemma treeProjection_eq_pairwiseWeight (T : SimpleGraph V) (q : (∀ v, α v) → ℝ)
     (x : ∀ v, α v) : treeProjection T q x = pairwiseWeight T (nodeMarginal q)
       (fun u v a b ↦ pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b))
       (isSymmPairPotential_ratioPotential q) x := by
   classical rw [treeProjection_def, pairwiseWeight_def]; rfl
+
 private lemma sumProductFixedPoint_ratioPotential_eq_one [∀ v, Nonempty (α v)] {T : SimpleGraph V}
     (hT : T.IsAcyclic) {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) : sumProductFixedPoint T
       (nodeMarginal q) (fun u v a b ↦
@@ -837,42 +928,50 @@ private lemma sumProductFixedPoint_ratioPotential_eq_one [∀ v, Nonempty (α v)
         pairMarginal q u v a b / nodeMarginal q v b from fun a ↦ by
       have hnu := ne_of_gt (nodeMarginal_pos hpos u a); field_simp [hnu],
     ← Finset.sum_div, sum_pairMarginal_left]; exact div_self (ne_of_gt (nodeMarginal_pos hpos v b))
+
 /-- If $q > 0$ on nonempty coordinate spaces, then `treeProjection T q` is positive everywhere. -/
 theorem treeProjection_pos [∀ v, Nonempty (α v)] (T : SimpleGraph V) {q : (∀ v, α v) → ℝ}
     (hpos : ∀ x, 0 < q x) (x : ∀ v, α v) : 0 < treeProjection T q x := by
   classical
   rw [treeProjection_def]; exact mul_pos (Finset.prod_pos fun v _ ↦ nodeMarginal_pos hpos v (x v))
     (Finset.prod_pos fun e _ ↦ edgeRatio_pos hpos x e)
+
 /-- Discrete multi-information $\sum_x q(x) \log(q(x) / \prod_v q_{\{v\}}(x_v))$. -/
 noncomputable def discreteMultiInfo (q : (∀ v, α v) → ℝ) : ℝ := by
   classical exact ∑ x : ∀ v, α v, q x * Real.log (q x / ∏ v : V, nodeMarginal q v (x v))
+
 /-- Explicit finite-sum formula for `discreteMultiInfo q` given `[Fintype (∀ v, α v)]`. -/
 lemma discreteMultiInfo_def [iF : Fintype (∀ v, α v)] (q : (∀ v, α v) → ℝ) : discreteMultiInfo q =
     ∑ x : ∀ v, α v, q x * Real.log (q x / ∏ v : V, nodeMarginal q v (x v)) :=
   congrArg (fun inst : Fintype (∀ v, α v) ↦ @Finset.sum (∀ v, α v) ℝ _ (@Finset.univ _ inst) _)
     (Subsingleton.elim _ iF)
+
 /-- `discreteMultiInfo q` equals `InformationTheory.discreteKLDiv` from `q` to the product of its
 single-node marginals. -/
 theorem discreteMultiInfo_eq_discreteKLDiv [Fintype (∀ v, α v)] (q : (∀ v, α v) → ℝ) :
     discreteMultiInfo q =
       InformationTheory.discreteKLDiv q (fun x ↦ ∏ v : V, nodeMarginal q v (x v)) := by
   rw [discreteMultiInfo_def, InformationTheory.discreteKLDiv_eq_sum]
+
 /-- Undirected pairwise mutual information $I_q(u; v)$ lifted to $\mathrm{Sym2}\, V$. -/
 noncomputable def edgeMutualInfo (q : (∀ v, α v) → ℝ) (e : Sym2 V) : ℝ :=
   Sym2.lift ⟨fun u v ↦ ∑ a : α u, ∑ b : α v, pairMarginal q u v a b *
     Real.log (pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b)), fun u v ↦ by
       dsimp only; rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl
         fun a _ ↦ by rw [pairMarginal_comm q u v a b, mul_comm (nodeMarginal q u a)]⟩ e
+
 /-- Definitional equality for `edgeMutualInfo`. -/
 lemma edgeMutualInfo_def (q : (∀ v, α v) → ℝ) (e : Sym2 V) : edgeMutualInfo q e =
     Sym2.lift ⟨fun u v ↦ ∑ a : α u, ∑ b : α v, pairMarginal q u v a b *
       Real.log (pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b)), fun u v ↦ by
         dsimp only; rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl
           fun a _ ↦ by rw [pairMarginal_comm q u v a b, mul_comm (nodeMarginal q u a)]⟩ e := rfl
+
 /-- Evaluation of `edgeMutualInfo` on an unordered pair `s(u, v)`. -/
 @[simp, grind =] lemma edgeMutualInfo_mk (q : (∀ v, α v) → ℝ) (u v : V) :
     edgeMutualInfo q s(u, v) = ∑ a : α u, ∑ b : α v, pairMarginal q u v a b *
       Real.log (pairMarginal q u v a b / (nodeMarginal q u a * nodeMarginal q v b)) := rfl
+
 /-- On any finite tree $T$, `treeProjection T q` matches every single-node marginal of $q$. -/
 theorem nodeMarginal_treeProjection [∀ v, Nonempty (α v)] {T : SimpleGraph V} (hT : T.IsTree)
     {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) (v : V) (a : α v) :
@@ -882,6 +981,7 @@ theorem nodeMarginal_treeProjection [∀ v, Nonempty (α v)] {T : SimpleGraph V}
   rw [← nodeBelief_sumProductFixedPoint_eq_sum hT (nodeMarginal q)
     (isSymmPairPotential_ratioPotential q) v a,
     sumProductFixedPoint_ratioPotential_eq_one hT.isAcyclic hpos, nodeBelief_apply]; simp
+
 /-- On any finite tree $T$, `treeProjection T q` matches every tree-edge marginal of $q$. -/
 theorem pairMarginal_treeProjection [∀ v, Nonempty (α v)] {T : SimpleGraph V} (hT : T.IsTree)
     {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) {u v : V} (hadj : T.Adj u v) (a : α u) (b : α v) :
@@ -901,10 +1001,12 @@ variable {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)] [Fin
 lemma sum_nodeMarginal (q : (∀ v, α v) → ℝ) (v : V) :
     ∑ a : α v, nodeMarginal q v a = ∑ x : ∀ w, α w, q x := by
   classical simp_rw [nodeMarginal_apply]; rw [Finset.sum_comm]; simp
+
 /-- Every single-node marginal of a probability distribution `IsProbDist q` is `IsProbDist`. -/
 lemma isProbDist_nodeMarginal {q : (∀ v, α v) → ℝ} (hq : IsProbDist q) (v : V) :
     IsProbDist (nodeMarginal q v) :=
   isProbDist_iff.mpr ⟨nodeMarginal_nonneg hq.nonneg v, (sum_nodeMarginal q v).trans hq.sum_eq_one⟩
+
 /-- On any finite tree $T$, `treeProjection T q` of a positive `IsProbDist` is `IsProbDist`. -/
 theorem isProbDist_treeProjection [∀ v, Nonempty (α v)] {T : SimpleGraph V} (hT : T.IsTree)
     {q : (∀ v, α v) → ℝ} (hq : IsProbDist q) (hpos : ∀ x, 0 < q x) :
@@ -913,6 +1015,7 @@ theorem isProbDist_treeProjection [∀ v, Nonempty (α v)] {T : SimpleGraph V} (
     ⟨fun x ↦ le_of_lt (treeProjection_pos T hpos x), by
       rw [← sum_nodeMarginal _ r]; simp_rw [nodeMarginal_treeProjection hT hpos r]
       rw [sum_nodeMarginal, hq.sum_eq_one]⟩
+
 /-- Nonnegativity of pairwise edge mutual information $0 \le I_q(e)$ for strictly positive $q$. -/
 theorem edgeMutualInfo_nonneg [∀ v, Nonempty (α v)] {q : (∀ v, α v) → ℝ} (hq : IsProbDist q)
     (hpos : ∀ x, 0 < q x) (e : Sym2 V) : 0 ≤ edgeMutualInfo q e := by
@@ -929,6 +1032,7 @@ theorem edgeMutualInfo_nonneg [∀ v, Nonempty (α v)] {q : (∀ v, α v) → �
       (by rw [Fintype.sum_prod_type]; simp_rw [← Finset.mul_sum, ← Finset.sum_mul,
           sum_nodeMarginal, hq.sum_eq_one, mul_one])
       fun p h0 ↦ absurd h0 (mul_pos (nodeMarginal_pos hpos u p.1) (nodeMarginal_pos hpos v p.2)).ne'
+
 private lemma sum_mul_log_edgeRatio_eq_edgeMutualInfo (q : (∀ v, α v) → ℝ) (e : Sym2 V) :
     (∑ x : ∀ v, α v, q x * Real.log (edgeRatio q x e)) = edgeMutualInfo q e := by
   classical
@@ -948,6 +1052,7 @@ private lemma sum_mul_log_edgeRatio_eq_edgeMutualInfo (q : (∀ v, α v) → ℝ
         (∑ b : α v, if x u = a ∧ x v = b then q x * Real.log (edgeRatio q x s(u, v)) else 0) =
         if x u = a then q x * Real.log (edgeRatio q x s(u, v)) else 0 from
       fun a ↦ by by_cases ha : x u = a <;> simp [ha]]; simp
+
 /-- Chow–Liu identity: $D(q \Vert q^{(T)}) = I_{\mathrm{multi}}(q) - \sum_e I_q(e)$. -/
 theorem discreteKLDiv_treeProjection [∀ v, Nonempty (α v)] (T : SimpleGraph V) [Fintype T.edgeSet]
     {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) :
@@ -964,6 +1069,7 @@ theorem discreteKLDiv_treeProjection [∀ v, Nonempty (α v)] (T : SimpleGraph V
       Real.log_prod fun e _ ↦ ne_of_gt (edgeRatio_pos hpos x e), mul_sub, Finset.mul_sum]
   simp_rw [hpt, Finset.sum_sub_distrib]; rw [Finset.sum_comm]
   simp_rw [sum_mul_log_edgeRatio_eq_edgeMutualInfo]
+
 /-- Nonnegativity of $D(q \Vert q^{(T)})$ for any finite tree $T$ and positive $q$. -/
 theorem discreteKLDiv_treeProjection_nonneg [∀ v, Nonempty (α v)] {T : SimpleGraph V}
     (hT : T.IsTree) {q : (∀ v, α v) → ℝ} (hq : IsProbDist q) (hpos : ∀ x, 0 < q x) :
@@ -971,11 +1077,13 @@ theorem discreteKLDiv_treeProjection_nonneg [∀ v, Nonempty (α v)] {T : Simple
   have htp := isProbDist_treeProjection hT hq hpos
   InformationTheory.discreteKLDiv_nonneg hq.nonneg htp.nonneg hq.sum_eq_one htp.sum_eq_one
     fun x h0 ↦ absurd h0 (treeProjection_pos T hpos x).ne'
+
 /-- On any finite tree $T$ and $q > 0$, $\sum_{e \in E(T)} I_q(e) \le I_{\mathrm{multi}}(q)$. -/
 theorem sum_edgeMutualInfo_le_discreteMultiInfo [∀ v, Nonempty (α v)] {T : SimpleGraph V}
     (hT : T.IsTree) [Fintype T.edgeSet] {q : (∀ v, α v) → ℝ} (hq : IsProbDist q)
     (hpos : ∀ x, 0 < q x) : ∑ e ∈ T.edgeFinset, edgeMutualInfo q e ≤ discreteMultiInfo q := by
   linarith [discreteKLDiv_treeProjection_nonneg hT hq hpos, discreteKLDiv_treeProjection T hpos]
+
 /-- Two-tree KL comparison equivalence via total edge mutual information. -/
 theorem discreteKLDiv_treeProjection_le_iff [∀ v, Nonempty (α v)] (T₁ T₂ : SimpleGraph V)
     [Fintype T₁.edgeSet] [Fintype T₂.edgeSet] {q : (∀ v, α v) → ℝ} (hpos : ∀ x, 0 < q x) :

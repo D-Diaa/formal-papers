@@ -64,9 +64,12 @@ open Weihrauch
 section CauchyRepresentation
 
 private abbrev encodeRat (q : ℚ) : ℕ := @Encodable.encode ℚ Primcodable.toEncodable q
+
 private abbrev encodeInt (z : ℤ) : ℕ := @Encodable.encode ℤ Primcodable.toEncodable z
+
 private lemma ofNat_encodeRat (q : ℚ) : Denumerable.ofNat ℚ (encodeRat q) = q :=
   Denumerable.ofNat_encode q
+
 private lemma ofNat_encodeInt (z : ℤ) : Denumerable.ofNat ℤ (encodeInt z) = z :=
   Denumerable.ofNat_encode z
 
@@ -506,12 +509,14 @@ theorem isComputableMap_realSub :
   rwa [heq] at hcomp
 
 private def realMulBound (q r : ℚ) : ℕ := q.num.natAbs + r.num.natAbs + 2
+
 private lemma computable_realMulBound : Computable₂ realMulBound :=
   (Primrec.nat_add.to_comp.comp
     (Primrec.nat_add.to_comp.comp
       (primrec_int_natAbs.to_comp.comp (computable_rat_num.comp Computable.fst))
       (primrec_int_natAbs.to_comp.comp (computable_rat_num.comp Computable.snd)))
     (Computable.const 2)).to₂
+
 private lemma add_two_le_two_pow_realMulBound (q r : ℚ) :
     |(q : ℝ)| + |(r : ℝ)| + 2 ≤ (2 : ℝ) ^ realMulBound q r := by
   have hnum : ∀ t : ℚ, |(t : ℝ)| ≤ (t.num.natAbs : ℝ) := fun t ↦ by
@@ -874,6 +879,7 @@ theorem IsDecimalStream.decimalStreamEval_eq_one_iff {p : ℕ → ℕ} (hp : IsD
 
 private def decPartialRat (w : List ℕ) (n : ℕ) : ℚ :=
   Nat.rec (w.getD 0 0 : ℚ) (fun k acc ↦ acc + (w.getD (k + 1) 0 : ℚ) / (10 : ℚ) ^ (k + 1)) n
+
 private lemma decPartialRat_eq_sum (w : List ℕ) (n : ℕ) :
     decPartialRat w n =
       (w.getD 0 0 : ℚ) + ∑ k ∈ Finset.range n, (w.getD (k + 1) 0 : ℚ) / (10 : ℚ) ^ (k + 1) := by
@@ -882,6 +888,7 @@ private lemma decPartialRat_eq_sum (w : List ℕ) (n : ℕ) :
   | succ n ih =>
     change decPartialRat w n + (w.getD (n + 1) 0 : ℚ) / (10 : ℚ) ^ (n + 1) = _
     rw [ih, Finset.sum_range_succ, add_assoc]
+
 private lemma computable_decPartialRat : Computable₂ decPartialRat := by
   have hbase : Computable fun p : List ℕ × ℕ ↦ (p.1.getD 0 0 : ℚ) :=
     computable_rat_ofNat.comp
@@ -954,6 +961,7 @@ theorem isComputableMap_id_decimalRepIci_cauchyRepIci :
     (pow_le_pow_left₀ (by positivity) (by norm_num) (m + 1)))
 
 private def qLowStream (N i : ℕ) : ℕ := if i = 0 then 0 else if i ≤ N then 3 else 0
+
 private def qHighStream (N i : ℕ) : ℕ :=
   if i = 0 then 0 else if i ≤ N then 3 else if i = N + 1 then 4 else 0
 

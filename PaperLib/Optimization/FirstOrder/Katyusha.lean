@@ -61,6 +61,7 @@ section FiniteSumDefs
 /-- Uniform finite-sum objective `F(x) = n⁻¹ * ∑ i : Fin n, f i x`. -/
 def finiteSumObj {H : Type*} {n : ℕ} (f : Fin n → H → ℝ) (x : H) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, f i x
+
 /-- Defining formula for `TauCeti.finiteSumObj`. -/
 theorem finiteSumObj_def {H : Type*} {n : ℕ} (f : Fin n → H → ℝ) (x : H) :
     finiteSumObj f x = (n : ℝ)⁻¹ * ∑ i : Fin n, f i x := rfl
@@ -69,6 +70,7 @@ theorem finiteSumObj_def {H : Type*} {n : ℕ} (f : Fin n → H → ℝ) (x : H)
 def finiteSumGrad {H : Type*} [AddCommMonoid H] [Module ℝ H] {n : ℕ}
     (g : Fin n → H → H) (x : H) : H :=
   (n : ℝ)⁻¹ • ∑ i : Fin n, g i x
+
 /-- Defining formula for `TauCeti.finiteSumGrad`. -/
 theorem finiteSumGrad_def {H : Type*} [AddCommMonoid H] [Module ℝ H] {n : ℕ}
     (g : Fin n → H → H) (x : H) :
@@ -154,37 +156,49 @@ section Parameters
 /-- Primary Katyusha momentum weight `τ₁ = min(1 / 2, √(m * μ / (3 * L)))`. -/
 def katyushaTau1 (m : ℕ) (L μ : ℝ) : ℝ :=
   min (1 / 2 : ℝ) (Real.sqrt ((m : ℝ) * μ / (3 * L)))
+
 /-- Defining formula for `TauCeti.katyushaTau1`. -/
 theorem katyushaTau1_def (m : ℕ) (L μ : ℝ) :
     katyushaTau1 m L μ = min (1 / 2 : ℝ) (Real.sqrt ((m : ℝ) * μ / (3 * L))) := rfl
+
 /-- Mirror-descent step size `α = (3 * τ₁ * L)⁻¹` of fixed-epoch Katyusha. -/
 def katyushaAlpha (m : ℕ) (L μ : ℝ) : ℝ := (3 * katyushaTau1 m L μ * L)⁻¹
+
 /-- Defining formula for `TauCeti.katyushaAlpha`. -/
 theorem katyushaAlpha_def (m : ℕ) (L μ : ℝ) :
     katyushaAlpha m L μ = (3 * katyushaTau1 m L μ * L)⁻¹ := rfl
+
 /-- Geometric epoch-averaging growth factor `θ = 1 + α * μ`. -/
 def katyushaTheta (m : ℕ) (L μ : ℝ) : ℝ := 1 + katyushaAlpha m L μ * μ
+
 /-- Defining formula for `TauCeti.katyushaTheta`. -/
 theorem katyushaTheta_def (m : ℕ) (L μ : ℝ) :
     katyushaTheta m L μ = 1 + katyushaAlpha m L μ * μ := rfl
+
 /-- Snapshot weight normalizing sum `W = ∑ j ∈ Finset.range m, θ ^ j`. -/
 def katyushaWeightSum (m : ℕ) (L μ : ℝ) : ℝ := ∑ j ∈ Finset.range m, katyushaTheta m L μ ^ j
+
 /-- Defining formula for `TauCeti.katyushaWeightSum`. -/
 theorem katyushaWeightSum_def (m : ℕ) (L μ : ℝ) :
     katyushaWeightSum m L μ = ∑ j ∈ Finset.range m, katyushaTheta m L μ ^ j := rfl
+
 /-- Exact component-gradient oracle evaluations `(n + 2 * m) * S` over `S` epochs of length `m`. -/
 def katyushaOracleCalls (n m S : ℕ) : ℕ := (n + 2 * m) * S
+
 /-- Defining formula for `TauCeti.katyushaOracleCalls`. -/
 theorem katyushaOracleCalls_def (n m S : ℕ) : katyushaOracleCalls n m S = (n + 2 * m) * S := rfl
+
 /-- With standard epoch length `m = 2 * n`, `S` Katyusha epochs use `5 * n * S` oracle calls. -/
 @[simp, grind =]
 theorem katyushaOracleCalls_two_mul (n S : ℕ) : katyushaOracleCalls n (2 * n) S = 5 * n * S := by
   rw [katyushaOracleCalls_def]; ring
+
 /-- Explicit epoch bound `⌈(1 + τ₁) / τ₁ * log(max 1 (8 * L * M₀ / (p * τ ^ 2)))⌉₊` achieving
 residual tail probability `≤ p` at threshold `τ`. -/
 def katyushaEpochs (m : ℕ) (L μ M₀ τ p : ℝ) : ℕ :=
   Nat.ceil ((1 + katyushaTau1 m L μ) / katyushaTau1 m L μ *
     Real.log (max 1 (8 * L * M₀ / (p * τ ^ 2))))
+
 /-- Defining formula for `TauCeti.katyushaEpochs`. -/
 theorem katyushaEpochs_def (m : ℕ) (L μ M₀ τ p : ℝ) :
     katyushaEpochs m L μ M₀ τ p = Nat.ceil ((1 + katyushaTau1 m L μ) / katyushaTau1 m L μ *
@@ -193,22 +207,27 @@ theorem katyushaEpochs_def (m : ℕ) (L μ M₀ τ p : ℝ) :
 /-- Positivity `0 < katyushaTau1 m L μ` whenever `0 < m`, `0 < μ`, and `0 < L`. -/
 theorem katyushaTau1_pos {m : ℕ} {L μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hL : 0 < L) :
     0 < katyushaTau1 m L μ := lt_min (by norm_num) (Real.sqrt_pos.2 (by positivity))
+
 /-- Upper bound `katyushaTau1 m L μ ≤ 1 / 2`. -/
 theorem katyushaTau1_le_half (m : ℕ) (L μ : ℝ) : katyushaTau1 m L μ ≤ 1 / 2 := min_le_left _ _
+
 /-- Positivity `0 < katyushaAlpha m L μ` whenever `0 < m`, `0 < μ`, and `0 < L`. -/
 theorem katyushaAlpha_pos {m : ℕ} {L μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hL : 0 < L) :
     0 < katyushaAlpha m L μ := by
   have hτ := katyushaTau1_pos hm hμ hL; rw [katyushaAlpha_def]; positivity
+
 /-- Strict lower bound `1 < katyushaTheta m L μ` whenever `0 < m`, `0 < μ`, and `0 < L`. -/
 theorem one_lt_katyushaTheta {m : ℕ} {L μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hL : 0 < L) :
     1 < katyushaTheta m L μ := by
   rw [katyushaTheta_def]; linarith [mul_pos (katyushaAlpha_pos hm hμ hL) hμ]
+
 /-- Lower bound `(m : ℝ) ≤ katyushaWeightSum m L μ` whenever `0 < m`, `0 < μ`, and `0 < L`. -/
 theorem natCast_le_katyushaWeightSum {m : ℕ} {L μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hL : 0 < L) :
     (m : ℝ) ≤ katyushaWeightSum m L μ := by
   rw [katyushaWeightSum_def]
   exact (by simp : (m : ℝ) = ∑ _j ∈ Finset.range m, (1 : ℝ)).trans_le
     (Finset.sum_le_sum fun _ _ ↦ one_le_pow₀ (one_lt_katyushaTheta hm hμ hL).le)
+
 /-- Positivity `0 < katyushaWeightSum m L μ` whenever `0 < m`, `0 < μ`, and `0 < L`. -/
 theorem katyushaWeightSum_pos {m : ℕ} {L μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hL : 0 < L) :
     0 < katyushaWeightSum m L μ :=
@@ -329,6 +348,7 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 `g̃_i(x, x̃) = ∇F(x̃) + g_i(x) - g_i(x̃)`. -/
 def katyushaGradEst {n : ℕ} (g : Fin n → H → H) (snapshot x : H) (i : Fin n) : H :=
   finiteSumGrad g snapshot + g i x - g i snapshot
+
 /-- Defining formula for `TauCeti.katyushaGradEst`. -/
 theorem katyushaGradEst_def {n : ℕ} (g : Fin n → H → H) (snapshot x : H) (i : Fin n) :
     katyushaGradEst g snapshot x i = finiteSumGrad g snapshot + g i x - g i snapshot := rfl
@@ -343,6 +363,7 @@ def katyushaStep {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
   let x := τ₁ • z + (1 / 2 : ℝ) • snapshot + (1 / 2 - τ₁) • y
   let gTil := katyushaGradEst g snapshot x i
   (x - (3 * L)⁻¹ • gTil, θ⁻¹ • (z + (α * μ) • x - α • gTil))
+
 /-- Defining formula for `TauCeti.katyushaStep`. -/
 theorem katyushaStep_def {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
     (snapshot : H) (i : Fin n) (y z : H) :
@@ -360,11 +381,13 @@ def katyushaInner {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
   | k + 1 =>
     let prev := katyushaInner g m L μ snapshot σ y₀ z₀ k
     if h : k < m then katyushaStep g m L μ snapshot (σ ⟨k, h⟩) prev.1 prev.2 else prev
+
 /-- Initial inner state at index `0`. -/
 @[simp, grind =]
 theorem katyushaInner_zero {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
     (snapshot : H) (σ : Fin m → Fin n) (y₀ z₀ : H) :
     katyushaInner g m L μ snapshot σ y₀ z₀ 0 = (y₀, z₀) := rfl
+
 /-- Inner step recurrence at `k + 1` for `hk : k < m`. -/
 @[simp, grind =]
 theorem katyushaInner_succ_of_lt {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
@@ -383,6 +406,7 @@ def katyushaEpoch {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
   let snapshot' := (katyushaWeightSum m L μ)⁻¹ •
     ∑ j : Fin m, (katyushaTheta m L μ ^ (j : ℕ)) • (inner ((j : ℕ) + 1)).1
   (snapshot', (inner m).1, (inner m).2)
+
 /-- Defining formula for `TauCeti.katyushaEpoch`. -/
 theorem katyushaEpoch_def {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
     (snapshot y₀ z₀ : H) (σ : Fin m → Fin n) :
@@ -401,10 +425,12 @@ def katyushaState {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xIni
   | S + 1, ω =>
     let prev := katyushaState g m L μ xInit S (fun s ↦ ω s.castSucc)
     katyushaEpoch g m L μ prev.1 prev.2.1 prev.2.2 (ω (Fin.last S))
+
 /-- Initial outer state at `S = 0`. -/
 @[simp, grind =]
 theorem katyushaState_zero {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xInit : H)
     (ω : Fin 0 → Fin m → Fin n) : katyushaState g m L μ xInit 0 ω = (xInit, xInit, xInit) := rfl
+
 /-- Outer state transition from epoch `S` to epoch `S + 1`. -/
 @[simp, grind =]
 theorem katyushaState_succ {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xInit : H)
@@ -416,10 +442,12 @@ theorem katyushaState_succ {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : �
 /-- Outer snapshot iterate `x̃_S(ω)` after `S` fixed-length Katyusha epochs. -/
 def katyushaSnapshot {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xInit : H)
     (S : ℕ) (ω : Fin S → Fin m → Fin n) : H := (katyushaState g m L μ xInit S ω).1
+
 /-- Defining formula for `TauCeti.katyushaSnapshot`. -/
 theorem katyushaSnapshot_def {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xInit : H)
     (S : ℕ) (ω : Fin S → Fin m → Fin n) :
     katyushaSnapshot g m L μ xInit S ω = (katyushaState g m L μ xInit S ω).1 := rfl
+
 /-- At `S = 0`, the Katyusha snapshot equals the initial point `xInit`. -/
 @[simp, grind =]
 theorem katyushaSnapshot_zero {n : ℕ} (g : Fin n → H → H) (m : ℕ) (L μ : ℝ) (xInit : H)
@@ -432,10 +460,12 @@ section MeasureDefs
 /-- Uniform product probability measure on the finite tape space `Fin S → Fin m → Fin n`. -/
 def katyushaMeasure (S m n : ℕ) : Measure (Fin S → Fin m → Fin n) :=
   ((Fintype.card (Fin S → Fin m → Fin n) : ℝ≥0∞))⁻¹ • Measure.count
+
 /-- Defining formula for `TauCeti.katyushaMeasure`. -/
 theorem katyushaMeasure_def (S m n : ℕ) :
     katyushaMeasure S m n =
       ((Fintype.card (Fin S → Fin m → Fin n) : ℝ≥0∞))⁻¹ • Measure.count := rfl
+
 /-- Point-mass weight of `katyushaMeasure S m n` at every tape `ω`. -/
 @[simp, grind =]
 theorem katyushaMeasure_singleton (S m n : ℕ) (ω : Fin S → Fin m → Fin n) :
@@ -472,6 +502,7 @@ def katyushaStateEnergy {n : ℕ} (f : Fin n → H → ℝ) (m : ℕ) (L μ : �
   katyushaWeightSum m L μ / 2 * (finiteSumObj f snapshot - finiteSumObj f xStar) +
     (1 / 2 - katyushaTau1 m L μ) * (finiteSumObj f y - finiteSumObj f xStar) +
     katyushaTau1 m L μ / (2 * katyushaAlpha m L μ) * ‖z - xStar‖ ^ 2
+
 /-- Defining formula for `TauCeti.katyushaStateEnergy`. -/
 theorem katyushaStateEnergy_def {n : ℕ} (f : Fin n → H → ℝ) (m : ℕ) (L μ : ℝ)
     (xStar snapshot y z : H) :
@@ -488,6 +519,7 @@ def katyushaEnergy {n : ℕ} (f : Fin n → H → ℝ) (g : Fin n → H → H) (
   ∫ ω, katyushaStateEnergy f m L μ xStar (katyushaState g m L μ xInit S ω).1
     (katyushaState g m L μ xInit S ω).2.1 (katyushaState g m L μ xInit S ω).2.2
     ∂katyushaMeasure S m n
+
 /-- Defining formula for `TauCeti.katyushaEnergy`. -/
 theorem katyushaEnergy_def {n : ℕ} (f : Fin n → H → ℝ) (g : Fin n → H → H) (m : ℕ) (L μ : ℝ)
     (xInit xStar : H) (S : ℕ) :

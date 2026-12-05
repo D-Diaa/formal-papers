@@ -585,6 +585,7 @@ private noncomputable def biexponentMonomialExp {n : ℕ} (cells : Fin n → ℕ
 private lemma biexponentMonomialExp_inl {n : ℕ} (cells : Fin n → ℕ × ℕ) (σ : Equiv.Perm (Fin n))
     (k : Fin n) : biexponentMonomialExp cells σ (.inl (σ k)) = (cells k).1 := by
   simp [biexponentMonomialExp, Finsupp.single_apply, σ.injective.eq_iff]
+
 private lemma biexponentMonomialExp_inr {n : ℕ} (cells : Fin n → ℕ × ℕ) (σ : Equiv.Perm (Fin n))
     (k : Fin n) : biexponentMonomialExp cells σ (.inr (σ k)) = (cells k).2 := by
   simp [biexponentMonomialExp, Finsupp.single_apply, σ.injective.eq_iff]
@@ -839,8 +840,10 @@ theorem garsiaHaimanBidegX_def (μ : YoungDiagram) :
 /-- Definitional expansion of `YoungDiagram.garsiaHaimanBidegY`. -/
 theorem garsiaHaimanBidegY_def (μ : YoungDiagram) : μ.garsiaHaimanBidegY = ∑ c ∈ μ.cells, c.2 := by
   rfl
+
 @[simp, grind =] theorem garsiaHaimanBidegX_bot : (⊥ : YoungDiagram).garsiaHaimanBidegX = 0 := by
   simp [garsiaHaimanBidegX_def]
+
 @[simp, grind =] theorem garsiaHaimanBidegY_bot : (⊥ : YoungDiagram).garsiaHaimanBidegY = 0 := by
   simp [garsiaHaimanBidegY_def]
 

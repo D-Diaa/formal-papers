@@ -82,14 +82,19 @@ section ContinuedFractions
 
 /-- Continued-fraction step operator $\Phi_a(\alpha) = a + \iota(\alpha)$. -/
 @[expose] def cfStep (a : ℤ) (α : WithTop ℚ) : WithTop ℚ := ((a : ℚ) : WithTop ℚ) + slopeInv α
+
 lemma cfStep_def (a : ℤ) (α : WithTop ℚ) : cfStep a α = ((a : ℚ) : WithTop ℚ) + slopeInv α := rfl
+
 @[simp, grind =] lemma cfStep_top (a : ℤ) : cfStep a ⊤ = ((a : ℚ) : WithTop ℚ) := by simp [cfStep]
+
 @[simp, grind =] lemma cfStep_zero_right (a : ℤ) : cfStep a 0 = ⊤ := by simp [cfStep]
+
 @[simp, grind =] lemma cfStep_zero_left (α : WithTop ℚ) : cfStep 0 α = slopeInv α := by
   rw [cfStep_def]; rcases slopeInv α with _ | r
   · rfl
   · change (((0 : ℤ) : ℚ) : WithTop ℚ) + (r : WithTop ℚ) = (r : WithTop ℚ)
     rw [← WithTop.coe_add]; simp
+
 private lemma slopeNeg_cfStep (a : ℤ) (α : WithTop ℚ) :
     slopeNeg (cfStep a α) = cfStep (-a) (slopeNeg α) := by
   rw [cfStep_def, cfStep_def, slopeInv_slopeNeg]; rcases slopeInv α with _ | r
@@ -105,8 +110,10 @@ private lemma slopeNeg_cfStep (a : ℤ) (α : WithTop ℚ) :
   inv := Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 0 else 1) else (if j = 0 then 1 else -a)
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 lemma cfElemMatrix_val (a : ℤ) : (cfElemMatrix a).val =
     Matrix.of fun i j ↦ if i = 0 then (if j = 0 then a else 1) else (if j = 0 then 1 else 0) := rfl
+
 @[simp, grind =] lemma cfElemMatrix_smul (a : ℤ) (α : WithTop ℚ) :
     cfElemMatrix a • α = cfStep a α := by
   induction α using WithTop.recTopCoe with
@@ -125,11 +132,15 @@ lemma cfElemMatrix_val (a : ℤ) : (cfElemMatrix a).val =
 
 /-- Right-to-left continued fraction $[a_1, \dots, a_n] \in \mathbb{Q} \cup \{\infty\}$. -/
 @[expose] def rtlContinuedFraction (L : List ℤ) : WithTop ℚ := L.foldl (fun α a ↦ cfStep a α) ⊤
+
 lemma rtlContinuedFraction_def (L : List ℤ) :
     rtlContinuedFraction L = L.foldl (fun α a ↦ cfStep a α) ⊤ := rfl
+
 @[simp, grind =] lemma rtlContinuedFraction_nil : rtlContinuedFraction [] = ⊤ := rfl
+
 @[simp, grind =] lemma rtlContinuedFraction_singleton (a : ℤ) :
     rtlContinuedFraction [a] = ((a : ℚ) : WithTop ℚ) := by simp [rtlContinuedFraction]
+
 lemma rtlContinuedFraction_append_singleton (L : List ℤ) (a : ℤ) :
     rtlContinuedFraction (L ++ [a]) = cfStep a (rtlContinuedFraction L) := by
   simp [rtlContinuedFraction]
@@ -138,14 +149,19 @@ lemma rtlContinuedFraction_append_singleton (L : List ℤ) (a : ℤ) :
 $C(a :: L') = C(L') E(a)$. -/
 @[expose] def cfConvergentMatrix : List ℤ → GL (Fin 2) ℤ
   | [] => 1 | a :: L => cfConvergentMatrix L * cfElemMatrix a
+
 lemma cfConvergentMatrix_def (L : List ℤ) : cfConvergentMatrix L =
     match L with | [] => 1 | a :: L' => cfConvergentMatrix L' * cfElemMatrix a := by cases L <;> rfl
+
 @[simp, grind =] lemma cfConvergentMatrix_nil : cfConvergentMatrix [] = 1 := rfl
+
 @[simp, grind =] lemma cfConvergentMatrix_cons (a : ℤ) (L : List ℤ) :
     cfConvergentMatrix (a :: L) = cfConvergentMatrix L * cfElemMatrix a := rfl
+
 @[simp, grind =] lemma cfConvergentMatrix_append (L₁ L₂ : List ℤ) :
     cfConvergentMatrix (L₁ ++ L₂) = cfConvergentMatrix L₂ * cfConvergentMatrix L₁ := by
   induction L₁ with | nil => simp | cons a L₁ ih => simp [ih, mul_assoc]
+
 private lemma foldl_cfStep_eq_smul (L : List ℤ) (α : WithTop ℚ) :
     L.foldl (fun β a ↦ cfStep a β) α = cfConvergentMatrix L • α := by
   induction L generalizing α with
@@ -154,28 +170,34 @@ private lemma foldl_cfStep_eq_smul (L : List ℤ) (α : WithTop ℚ) :
 /-- The right-to-left continued fraction $[L]$ equals $C(L) \cdot \infty$. -/
 theorem rtlContinuedFraction_eq_smul_top (L : List ℤ) :
     rtlContinuedFraction L = cfConvergentMatrix L • ⊤ := foldl_cfStep_eq_smul L ⊤
+
 lemma rtlContinuedFraction_append (L₁ L₂ : List ℤ) :
     rtlContinuedFraction (L₁ ++ L₂) = cfConvergentMatrix L₂ • rtlContinuedFraction L₁ := by
   rw [rtlContinuedFraction_def, List.foldl_append, ← rtlContinuedFraction_def, foldl_cfStep_eq_smul]
+
 /-- Leading zero-elimination rule $[0, a :: L] = [L]$. -/
 @[simp, grind =] theorem rtlContinuedFraction_zero_cons (a : ℤ) (L : List ℤ) :
     rtlContinuedFraction (0 :: a :: L) = rtlContinuedFraction L := by simp [rtlContinuedFraction]
+
 private lemma cfElemMatrix_middle_zero (x y : ℤ) :
     cfElemMatrix y * cfElemMatrix 0 * cfElemMatrix x = cfElemMatrix (x + y) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Units.val_mul, cfElemMatrix_val, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
 /-- Interior zero-elimination rule $[L_1, x, 0, y :: L_2] = [L_1, x + y :: L_2]$. -/
 theorem rtlContinuedFraction_middle_zero (L₁ L₂ : List ℤ) (x y : ℤ) :
     rtlContinuedFraction (L₁ ++ [x, 0, y] ++ L₂) = rtlContinuedFraction (L₁ ++ [x + y] ++ L₂) := by
   rw [rtlContinuedFraction_eq_smul_top, rtlContinuedFraction_eq_smul_top]; congr 1
   simp only [cfConvergentMatrix_append, cfConvergentMatrix_cons, cfConvergentMatrix_nil, one_mul]
   rw [cfElemMatrix_middle_zero]
+
 /-- Positive unit merge rule $[1, x :: L] = [x + 1 :: L]$. -/
 @[simp, grind =] theorem rtlContinuedFraction_one_cons (x : ℤ) (L : List ℤ) :
     rtlContinuedFraction (1 :: x :: L) = rtlContinuedFraction ((x + 1) :: L) := by
   simp only [rtlContinuedFraction, List.foldl_cons, cfStep_top]
   congr 1; rw [cfStep_def, slopeInv_coe_of_ne_zero (by norm_num), ← WithTop.coe_add]
   congr 1; push_cast; norm_num
+
 /-- Negative unit merge rule $[-1, x :: L] = [x - 1 :: L]$. -/
 @[simp, grind =] theorem rtlContinuedFraction_neg_one_cons (x : ℤ) (L : List ℤ) :
     rtlContinuedFraction (-1 :: x :: L) = rtlContinuedFraction ((x - 1) :: L) := by
@@ -274,6 +296,7 @@ private lemma gcd_eq_one_of_bezout {p q u v : ℤ} (h : u * p + v * q = 1) : Int
     simpa [h] using Int.natAbs_dvd_natAbs.mpr (dvd_add
       (dvd_mul_of_dvd_right (Int.gcd_dvd_left p q) u)
       (dvd_mul_of_dvd_right (Int.gcd_dvd_right p q) v))
+
 private lemma bezout_swap {p q : ℤ} (h : Int.gcd p q = 1) : p.gcdA q * p + p.gcdB q * q = 1 := by
   have hab : p * p.gcdA q + q * p.gcdB q = 1 := by simpa [h] using (Int.gcd_eq_gcd_ab p q).symm
   linear_combination hab
@@ -282,6 +305,7 @@ private lemma gl2_det_cases (g : GL (Fin 2) ℤ) : g.val.det = 1 ∨ g.val.det =
   have : (g.val.det).natAbs = 1 :=
     Int.natAbs_of_isUnit ((Matrix.isUnit_iff_isUnit_det g.val).mp g.isUnit)
   omega
+
 private lemma gl2_det_sq (g : GL (Fin 2) ℤ) : g.val.det * g.val.det = 1 := by
   rcases gl2_det_cases g with h | h <;> simp [h]
 
@@ -321,12 +345,14 @@ def IsSingleCrossingMove (α β : WithTop ℚ) : Prop :=
   ∃ (g : GL (Fin 2) ℤ) (r s : ℤ), Int.gcd r s = 1 ∧ 1 ≤ s ∧ g • β = ⊤ ∧
     (g • α = homogeneousSlope (2 * r * s + 1) (2 * s ^ 2) ∨
       g • α = homogeneousSlope (2 * r * s - 1) (2 * s ^ 2))
+
 lemma isSingleCrossingMove_def (α β : WithTop ℚ) :
     IsSingleCrossingMove α β = (∃ (g : GL (Fin 2) ℤ) (r s : ℤ),
       Int.gcd r s = 1 ∧ 1 ≤ s ∧ g • β = ⊤ ∧
         (g • α = homogeneousSlope (2 * r * s + 1) (2 * s ^ 2) ∨
           g • α = homogeneousSlope (2 * r * s - 1) (2 * s ^ 2))) := by
   rw [IsSingleCrossingMove]
+
 @[grind =] lemma isSingleCrossingMove_iff (α β : WithTop ℚ) :
     IsSingleCrossingMove α β ↔ ∃ (g : GL (Fin 2) ℤ) (r s : ℤ),
       Int.gcd r s = 1 ∧ 1 ≤ s ∧ g • β = ⊤ ∧
@@ -399,6 +425,7 @@ theorem IsSingleCrossingMove.symm {α β : WithTop ℚ} (h : IsSingleCrossingMov
   obtain ⟨g, γ, ε, hε, rfl, rfl⟩ := (isSingleCrossingMove_iff_exists_gl2_shift α β).mp h
   refine (isSingleCrossingMove_iff_exists_gl2_shift _ _).mpr
     ⟨g, γ + 2 * ε, -ε, by rcases hε with rfl | rfl <;> simp, by congr 2; push_cast; ring, rfl⟩
+
 /-- Commutativity equivalence for `PaperLib.KnotTheory.IsSingleCrossingMove`. -/
 theorem isSingleCrossingMove_comm {α β : WithTop ℚ} :
     IsSingleCrossingMove α β ↔ IsSingleCrossingMove β α :=
@@ -456,13 +483,16 @@ theorem isSingleCrossingMove_top_iff (α : WithTop ℚ) :
   · exact Or.inl (by congr 1)
 
 private def swapGL2 : GL (Fin 2) ℤ := cfElemMatrix 0
+
 private lemma swapGL2_mul_self : swapGL2 * swapGL2 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [swapGL2, Units.val_mul, cfElemMatrix_val, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma cfElemMatrix_neg_eq_conj (x : ℤ) :
     cfElemMatrix (-x) = swapGL2 * (cfElemMatrix x)⁻¹ * swapGL2 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [swapGL2, Units.val_mul, cfElemMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma cfConvergentMatrix_map_neg_reverse (c : List ℤ) :
     cfConvergentMatrix ((c.map (- ·)).reverse) = swapGL2 * (cfConvergentMatrix c)⁻¹ * swapGL2 := by
   induction c with
@@ -476,6 +506,7 @@ private lemma cfConvergentMatrix_map_neg_reverse (c : List ℤ) :
             swapGL2 := by simp [mul_assoc]
       _ = swapGL2 * ((cfElemMatrix x)⁻¹ * (cfConvergentMatrix c)⁻¹) * swapGL2 := by
             rw [swapGL2_mul_self, mul_one]
+
 private lemma cfConvergentMatrix_reverse_val (d : List ℤ) :
     (cfConvergentMatrix d.reverse).val = (cfConvergentMatrix d).val.transpose := by
   have helem : ∀ x : ℤ, (cfElemMatrix x).val.transpose = (cfElemMatrix x).val := by
@@ -483,6 +514,7 @@ private lemma cfConvergentMatrix_reverse_val (d : List ℤ) :
   induction d with
   | nil => simp
   | cons x d ih => simp [List.reverse_cons, Units.val_mul, Matrix.transpose_mul, helem, ih]
+
 private lemma rtlContinuedFraction_palindromic_zero (c : List ℤ) (a : ℤ) :
     rtlContinuedFraction (c ++ [0] ++ (c.map (- ·)).reverse ++ [a]) = ⊤ := by
   induction c using List.reverseRecOn with
@@ -605,12 +637,14 @@ theorem isSingleCrossingMove_top_iff_palindromic (α : WithTop ℚ) :
 theorem isSingleCrossingMove_one_half_top : IsSingleCrossingMove ((1 / 2 : ℚ) : WithTop ℚ) ⊤ := by
   rw [isSingleCrossingMove_top_iff]; refine ⟨0, 1, by decide, le_rfl, Or.inl ?_⟩
   rw [homogeneousSlope_of_ne_zero (by decide)]; norm_num
+
 /-- Concrete positive witness: $3/8$ is related to $\infty$ by a single crossing move. -/
 theorem isSingleCrossingMove_three_eighths_top :
     IsSingleCrossingMove ((3 / 8 : ℚ) : WithTop ℚ) ⊤ := by
   rw [isSingleCrossingMove_top_iff]
   exact ⟨1, 2, by decide, by omega,
     Or.inr (by rw [homogeneousSlope_of_ne_zero (by decide)]; norm_num)⟩
+
 /-- Concrete negative witness: $7/8$ is not related to $\infty$ by a single crossing move. -/
 theorem not_isSingleCrossingMove_seven_eighths_top :
     ¬ IsSingleCrossingMove ((7 / 8 : ℚ) : WithTop ℚ) ⊤ := by
@@ -627,6 +661,7 @@ theorem not_isSingleCrossingMove_seven_eighths_top :
     have hs2 : s = 2 := by nlinarith
     have hr2 : r = 2 := by subst hs2; omega
     subst hs2; subst hr2; exact absurd hrs (by decide)
+
 /-- Concrete negative witness: $2/5$ is not related to $\infty$ by a single crossing move. -/
 theorem not_isSingleCrossingMove_two_fifths_top :
     ¬ IsSingleCrossingMove ((2 / 5 : ℚ) : WithTop ℚ) ⊤ := by

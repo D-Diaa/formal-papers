@@ -72,8 +72,10 @@ section RectangularBilinearCell
 `w₀₀(x, y) = (1 - (x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀))` on `[x₀, x₁] × [y₀, y₁]`. -/
 def bilinearWeight00 (x₀ x₁ y₀ y₁ x y : ℝ) : ℝ :=
   (1 - (x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀))
+
 lemma bilinearWeight00_def : bilinearWeight00 = fun x₀ x₁ y₀ y₁ x y ↦
     (1 - (x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀)) := by delta bilinearWeight00; rfl
+
 @[simp, grind =] lemma bilinearWeight00_apply (x₀ x₁ y₀ y₁ x y : ℝ) :
     bilinearWeight00 x₀ x₁ y₀ y₁ x y =
       (1 - (x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀)) := by rw [bilinearWeight00]
@@ -82,8 +84,10 @@ lemma bilinearWeight00_def : bilinearWeight00 = fun x₀ x₁ y₀ y₁ x y ↦
 `w₁₀(x, y) = ((x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀))` on `[x₀, x₁] × [y₀, y₁]`. -/
 def bilinearWeight10 (x₀ x₁ y₀ y₁ x y : ℝ) : ℝ :=
   ((x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀))
+
 lemma bilinearWeight10_def : bilinearWeight10 = fun x₀ x₁ y₀ y₁ x y ↦
     ((x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀)) := by delta bilinearWeight10; rfl
+
 @[simp, grind =] lemma bilinearWeight10_apply (x₀ x₁ y₀ y₁ x y : ℝ) :
     bilinearWeight10 x₀ x₁ y₀ y₁ x y =
       ((x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀)) := by rw [bilinearWeight10]
@@ -92,8 +96,10 @@ lemma bilinearWeight10_def : bilinearWeight10 = fun x₀ x₁ y₀ y₁ x y ↦
 `w₀₁(x, y) = (1 - (x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀))` on `[x₀, x₁] × [y₀, y₁]`. -/
 def bilinearWeight01 (x₀ x₁ y₀ y₁ x y : ℝ) : ℝ :=
   (1 - (x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀))
+
 lemma bilinearWeight01_def : bilinearWeight01 = fun x₀ x₁ y₀ y₁ x y ↦
     (1 - (x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀)) := by delta bilinearWeight01; rfl
+
 @[simp, grind =] lemma bilinearWeight01_apply (x₀ x₁ y₀ y₁ x y : ℝ) :
     bilinearWeight01 x₀ x₁ y₀ y₁ x y =
       (1 - (x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀)) := by rw [bilinearWeight01]
@@ -102,8 +108,10 @@ lemma bilinearWeight01_def : bilinearWeight01 = fun x₀ x₁ y₀ y₁ x y ↦
 `w₁₁(x, y) = ((x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀))` on `[x₀, x₁] × [y₀, y₁]`. -/
 def bilinearWeight11 (x₀ x₁ y₀ y₁ x y : ℝ) : ℝ :=
   ((x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀))
+
 lemma bilinearWeight11_def : bilinearWeight11 = fun x₀ x₁ y₀ y₁ x y ↦
     ((x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀)) := by delta bilinearWeight11; rfl
+
 @[simp, grind =] lemma bilinearWeight11_apply (x₀ x₁ y₀ y₁ x y : ℝ) :
     bilinearWeight11 x₀ x₁ y₀ y₁ x y =
       ((x - x₀) / (x₁ - x₀)) * ((y - y₀) / (y₁ - y₀)) := by rw [bilinearWeight11]
@@ -111,9 +119,11 @@ lemma bilinearWeight11_def : bilinearWeight11 = fun x₀ x₁ y₀ y₁ x y ↦
 /-- One-dimensional linear Lagrange interpolator on `[x₀, x₁]` with endpoint values `v₀, v₁`. -/
 def linearCellInterp (x₀ x₁ v₀ v₁ x : ℝ) : ℝ :=
   (1 - (x - x₀) / (x₁ - x₀)) * v₀ + ((x - x₀) / (x₁ - x₀)) * v₁
+
 lemma linearCellInterp_def : linearCellInterp = fun x₀ x₁ v₀ v₁ x ↦
     (1 - (x - x₀) / (x₁ - x₀)) * v₀ + ((x - x₀) / (x₁ - x₀)) * v₁ := by
   delta linearCellInterp; rfl
+
 @[simp, grind =] lemma linearCellInterp_apply (x₀ x₁ v₀ v₁ x : ℝ) :
     linearCellInterp x₀ x₁ v₀ v₁ x =
       (1 - (x - x₀) / (x₁ - x₀)) * v₀ + ((x - x₀) / (x₁ - x₀)) * v₁ := by rw [linearCellInterp]
@@ -124,10 +134,12 @@ corner values `v₀₀` at `(x₀, y₀)`, `v₁₀` at `(x₁, y₀)`, `v₀₁
 def bilinearCellInterp (x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x y : ℝ) : ℝ :=
   bilinearWeight00 x₀ x₁ y₀ y₁ x y * v₀₀ + bilinearWeight10 x₀ x₁ y₀ y₁ x y * v₁₀ +
     bilinearWeight01 x₀ x₁ y₀ y₁ x y * v₀₁ + bilinearWeight11 x₀ x₁ y₀ y₁ x y * v₁₁
+
 lemma bilinearCellInterp_def : bilinearCellInterp = fun x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x y ↦
     bilinearWeight00 x₀ x₁ y₀ y₁ x y * v₀₀ + bilinearWeight10 x₀ x₁ y₀ y₁ x y * v₁₀ +
       bilinearWeight01 x₀ x₁ y₀ y₁ x y * v₀₁ + bilinearWeight11 x₀ x₁ y₀ y₁ x y * v₁₁ := by
   delta bilinearCellInterp; rfl
+
 @[simp, grind =] lemma bilinearCellInterp_apply (x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x y : ℝ) :
     bilinearCellInterp x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x y =
       bilinearWeight00 x₀ x₁ y₀ y₁ x y * v₀₀ + bilinearWeight10 x₀ x₁ y₀ y₁ x y * v₁₀ +
@@ -159,16 +171,19 @@ when `x₀ < x₁` and `y₀ < y₁`. -/
 theorem bilinearWeight00_eq_div {x₀ x₁ y₀ y₁ : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁) (x y : ℝ) :
     bilinearWeight00 x₀ x₁ y₀ y₁ x y = (x₁ - x) * (y₁ - y) / ((x₁ - x₀) * (y₁ - y₀)) := by
   rw [bilinearWeight00_apply, one_sub_div_cell_eq hx01, one_sub_div_cell_eq hy01, div_mul_div_comm]
+
 /-- Quotient expression `(x - x₀) * (y₁ - y) / ((x₁ - x₀) * (y₁ - y₀))` for `bilinearWeight10`
 when `y₀ < y₁`. -/
 theorem bilinearWeight10_eq_div {y₀ y₁ : ℝ} (hy01 : y₀ < y₁) (x₀ x₁ x y : ℝ) :
     bilinearWeight10 x₀ x₁ y₀ y₁ x y = (x - x₀) * (y₁ - y) / ((x₁ - x₀) * (y₁ - y₀)) := by
   rw [bilinearWeight10_apply, one_sub_div_cell_eq hy01, div_mul_div_comm]
+
 /-- Quotient expression `(x₁ - x) * (y - y₀) / ((x₁ - x₀) * (y₁ - y₀))` for `bilinearWeight01`
 when `x₀ < x₁`. -/
 theorem bilinearWeight01_eq_div {x₀ x₁ : ℝ} (hx01 : x₀ < x₁) (y₀ y₁ x y : ℝ) :
     bilinearWeight01 x₀ x₁ y₀ y₁ x y = (x₁ - x) * (y - y₀) / ((x₁ - x₀) * (y₁ - y₀)) := by
   rw [bilinearWeight01_apply, one_sub_div_cell_eq hx01, div_mul_div_comm]
+
 /-- Quotient expression `(x - x₀) * (y - y₀) / ((x₁ - x₀) * (y₁ - y₀))` for `bilinearWeight11`. -/
 theorem bilinearWeight11_eq_div (x₀ x₁ y₀ y₁ x y : ℝ) :
     bilinearWeight11 x₀ x₁ y₀ y₁ x y = (x - x₀) * (y - y₀) / ((x₁ - x₀) * (y₁ - y₀)) := by
@@ -208,18 +223,21 @@ theorem bilinearWeight00_mem_Icc {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < 
     bilinearWeight00 x₀ x₁ y₀ y₁ x y ∈ Set.Icc 0 1 := by
   rw [bilinearWeight00_apply]
   exact mul_mem_Icc_zero_one (one_sub_div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy)
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `bilinearWeight10` lies in `[0, 1]`. -/
 theorem bilinearWeight10_mem_Icc {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
     bilinearWeight10 x₀ x₁ y₀ y₁ x y ∈ Set.Icc 0 1 := by
   rw [bilinearWeight10_apply]
   exact mul_mem_Icc_zero_one (div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy)
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `bilinearWeight01` lies in `[0, 1]`. -/
 theorem bilinearWeight01_mem_Icc {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
     bilinearWeight01 x₀ x₁ y₀ y₁ x y ∈ Set.Icc 0 1 := by
   rw [bilinearWeight01_apply]
   exact mul_mem_Icc_zero_one (one_sub_div_cell_mem_Icc hx01 hx) (div_cell_mem_Icc hy01 hy)
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `bilinearWeight11` lies in `[0, 1]`. -/
 theorem bilinearWeight11_mem_Icc {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -231,14 +249,17 @@ theorem bilinearWeight11_mem_Icc {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < 
 theorem bilinearWeight00_nonneg {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
     0 ≤ bilinearWeight00 x₀ x₁ y₀ y₁ x y := (bilinearWeight00_mem_Icc hx01 hy01 hx hy).1
+
 /-- Nonnegativity of `bilinearWeight10` on `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`). -/
 theorem bilinearWeight10_nonneg {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
     0 ≤ bilinearWeight10 x₀ x₁ y₀ y₁ x y := (bilinearWeight10_mem_Icc hx01 hy01 hx hy).1
+
 /-- Nonnegativity of `bilinearWeight01` on `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`). -/
 theorem bilinearWeight01_nonneg {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
     0 ≤ bilinearWeight01 x₀ x₁ y₀ y₁ x y := (bilinearWeight01_mem_Icc hx01 hy01 hx hy).1
+
 /-- Nonnegativity of `bilinearWeight11` on `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`). -/
 theorem bilinearWeight11_nonneg {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -248,16 +269,19 @@ theorem bilinearWeight11_nonneg {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x
 theorem bilinearCellInterp_bottomLeft (x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ : ℝ) :
     bilinearCellInterp x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x₀ y₀ = v₀₀ := by
   simp [bilinearCellInterp_apply]
+
 /-- Exact evaluation of `bilinearCellInterp` at `(x₁, y₀)` when `x₀ < x₁`. -/
 theorem bilinearCellInterp_bottomRight {x₀ x₁ : ℝ} (hx01 : x₀ < x₁) (y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ : ℝ) :
     bilinearCellInterp x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x₁ y₀ = v₁₀ := by
   have hne : x₁ - x₀ ≠ 0 := sub_ne_zero.mpr hx01.ne'
   simp [bilinearCellInterp_apply, hne]
+
 /-- Exact evaluation of `bilinearCellInterp` at `(x₀, y₁)` when `y₀ < y₁`. -/
 theorem bilinearCellInterp_topLeft {y₀ y₁ : ℝ} (hy01 : y₀ < y₁) (x₀ x₁ v₀₀ v₁₀ v₀₁ v₁₁ : ℝ) :
     bilinearCellInterp x₀ x₁ y₀ y₁ v₀₀ v₁₀ v₀₁ v₁₁ x₀ y₁ = v₀₁ := by
   have hne : y₁ - y₀ ≠ 0 := sub_ne_zero.mpr hy01.ne'
   simp [bilinearCellInterp_apply, hne]
+
 /-- Exact evaluation of `bilinearCellInterp` at `(x₁, y₁)` when `x₀ < x₁` and `y₀ < y₁`. -/
 theorem bilinearCellInterp_topRight {x₀ x₁ y₀ y₁ : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (v₀₀ v₁₀ v₀₁ v₁₁ : ℝ) :
@@ -415,11 +439,14 @@ private lemma mul_lt_one_iff_of_mem_Icc {u v : ℝ} (hu : u ∈ Set.Icc 0 1) (hv
 
 private lemma div_cell_eq_one_iff {a b z : ℝ} (hab : a < b) : (z - a) / (b - a) = 1 ↔ z = b := by
   rw [div_eq_one_iff_eq (sub_ne_zero.mpr hab.ne')]; constructor <;> intro h <;> linarith
+
 private lemma one_sub_div_cell_eq_one_iff {a b z : ℝ} (hab : a < b) :
     1 - (z - a) / (b - a) = 1 ↔ z = a := by
   rw [sub_eq_self, div_eq_zero_iff, or_iff_left (sub_ne_zero.mpr hab.ne'), sub_eq_zero]
+
 private lemma div_cell_lt_one_iff {a b z : ℝ} (hab : a < b) : (z - a) / (b - a) < 1 ↔ z < b := by
   rw [div_lt_one (sub_pos.mpr hab), sub_lt_sub_iff_right]
+
 private lemma one_sub_div_cell_lt_one_iff {a b z : ℝ} (hab : a < b) :
     1 - (z - a) / (b - a) < 1 ↔ a < z := by
   rw [sub_lt_self_iff, div_pos_iff_of_pos_right (sub_pos.mpr hab), sub_pos]
@@ -431,6 +458,7 @@ theorem bilinearWeight00_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight00_apply,
     mul_eq_one_iff_of_mem_Icc (one_sub_div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy),
     one_sub_div_cell_eq_one_iff hx01, one_sub_div_cell_eq_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₀₀(x, y) < 1 ↔ x₀ < x ∨ y₀ < y`. -/
 theorem bilinearWeight00_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -438,6 +466,7 @@ theorem bilinearWeight00_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight00_apply,
     mul_lt_one_iff_of_mem_Icc (one_sub_div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy),
     one_sub_div_cell_lt_one_iff hx01, one_sub_div_cell_lt_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₁₀(x, y) = 1 ↔ x = x₁ ∧ y = y₀`. -/
 theorem bilinearWeight10_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -445,6 +474,7 @@ theorem bilinearWeight10_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight10_apply,
     mul_eq_one_iff_of_mem_Icc (div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy),
     div_cell_eq_one_iff hx01, one_sub_div_cell_eq_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₁₀(x, y) < 1 ↔ x < x₁ ∨ y₀ < y`. -/
 theorem bilinearWeight10_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -452,6 +482,7 @@ theorem bilinearWeight10_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight10_apply,
     mul_lt_one_iff_of_mem_Icc (div_cell_mem_Icc hx01 hx) (one_sub_div_cell_mem_Icc hy01 hy),
     div_cell_lt_one_iff hx01, one_sub_div_cell_lt_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₀₁(x, y) = 1 ↔ x = x₀ ∧ y = y₁`. -/
 theorem bilinearWeight01_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -459,6 +490,7 @@ theorem bilinearWeight01_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight01_apply,
     mul_eq_one_iff_of_mem_Icc (one_sub_div_cell_mem_Icc hx01 hx) (div_cell_mem_Icc hy01 hy),
     one_sub_div_cell_eq_one_iff hx01, div_cell_eq_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₀₁(x, y) < 1 ↔ x₀ < x ∨ y < y₁`. -/
 theorem bilinearWeight01_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -466,6 +498,7 @@ theorem bilinearWeight01_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight01_apply,
     mul_lt_one_iff_of_mem_Icc (one_sub_div_cell_mem_Icc hx01 hx) (div_cell_mem_Icc hy01 hy),
     one_sub_div_cell_lt_one_iff hx01, div_cell_lt_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₁₁(x, y) = 1 ↔ x = x₁ ∧ y = y₁`. -/
 theorem bilinearWeight11_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -473,6 +506,7 @@ theorem bilinearWeight11_eq_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀
   rw [bilinearWeight11_apply,
     mul_eq_one_iff_of_mem_Icc (div_cell_mem_Icc hx01 hx) (div_cell_mem_Icc hy01 hy),
     div_cell_eq_one_iff hx01, div_cell_eq_one_iff hy01]
+
 /-- On `[x₀, x₁] × [y₀, y₁]` (`x₀ < x₁`, `y₀ < y₁`), `w₁₁(x, y) < 1 ↔ x < x₁ ∨ y < y₁`. -/
 theorem bilinearWeight11_lt_one_iff {x₀ x₁ y₀ y₁ x y : ℝ} (hx01 : x₀ < x₁) (hy01 : y₀ < y₁)
     (hx : x ∈ Set.Icc x₀ x₁) (hy : y ∈ Set.Icc y₀ y₁) :
@@ -488,9 +522,11 @@ section UniformCartesianGridBilinear
 /-- Two-dimensional nodal sampling of `w : ℝ → ℝ → ℝ` on `(i * dx, j * dy)` (`(i, j) : ℤ × ℤ`). -/
 def sampleUniformGrid2D (dx dy : ℝ) (w : ℝ → ℝ → ℝ) : ℤ × ℤ → ℝ :=
   fun p ↦ w (uniformGridNode dx p.1) (uniformGridNode dy p.2)
+
 lemma sampleUniformGrid2D_def (dx dy : ℝ) (w : ℝ → ℝ → ℝ) :
     sampleUniformGrid2D dx dy w = fun p : ℤ × ℤ ↦
       w (uniformGridNode dx p.1) (uniformGridNode dy p.2) := by delta sampleUniformGrid2D; rfl
+
 @[simp, grind =] lemma sampleUniformGrid2D_apply (dx dy : ℝ) (w : ℝ → ℝ → ℝ) (p : ℤ × ℤ) :
     sampleUniformGrid2D dx dy w p =
       w (uniformGridNode dx p.1) (uniformGridNode dy p.2) := by rw [sampleUniformGrid2D]
@@ -504,6 +540,7 @@ def bilinearGridInterp (dx dy : ℝ) (V : ℤ × ℤ → ℝ) (x y : ℝ) : ℝ 
   let sy := gridLocalCoord dy y
   (1 - sx) * (1 - sy) * V (i, j) + sx * (1 - sy) * V (i + 1, j) +
     (1 - sx) * sy * V (i, j + 1) + sx * sy * V (i + 1, j + 1)
+
 lemma bilinearGridInterp_def (dx dy : ℝ) (V : ℤ × ℤ → ℝ) :
     bilinearGridInterp dx dy V = fun x y ↦
       (1 - gridLocalCoord dx x) * (1 - gridLocalCoord dy y) *
@@ -514,6 +551,7 @@ lemma bilinearGridInterp_def (dx dy : ℝ) (V : ℤ × ℤ → ℝ) :
           V (gridCellIndex dx x, gridCellIndex dy y + 1) +
         gridLocalCoord dx x * gridLocalCoord dy y *
           V (gridCellIndex dx x + 1, gridCellIndex dy y + 1) := by delta bilinearGridInterp; rfl
+
 @[simp, grind =] lemma bilinearGridInterp_apply (dx dy : ℝ) (V : ℤ × ℤ → ℝ) (x y : ℝ) :
     bilinearGridInterp dx dy V x y =
       (1 - gridLocalCoord dx x) * (1 - gridLocalCoord dy y) *

@@ -63,9 +63,11 @@ private lemma bddAbove_image_norm_sub {S : Set V} (hbdd : Bornology.IsBounded S)
 $S \subseteq V$. -/
 @[expose] noncomputable def chebyshevPointRadius (S : Set V) (v : V) : ℝ :=
   sSup ((fun u ↦ ‖u - v‖) '' S)
+
 /-- Unfolded definition of `InnerProductSpace.chebyshevPointRadius`. -/
 theorem chebyshevPointRadius_def (S : Set V) (v : V) :
     chebyshevPointRadius S v = sSup ((fun u ↦ ‖u - v‖) '' S) := rfl
+
 /-- The pointwise Chebyshev radius is always nonnegative. -/
 theorem chebyshevPointRadius_nonneg (S : Set V) (v : V) :
     0 ≤ chebyshevPointRadius S v := by
@@ -73,16 +75,20 @@ theorem chebyshevPointRadius_nonneg (S : Set V) (v : V) :
   apply Real.sSup_nonneg
   rintro _ ⟨u, _, rfl⟩
   exact norm_nonneg (u - v)
+
 @[simp, grind =] theorem chebyshevPointRadius_empty (v : V) :
     chebyshevPointRadius (∅ : Set V) v = 0 := by simp [chebyshevPointRadius_def]
+
 @[simp, grind =] theorem chebyshevPointRadius_singleton (u v : V) :
     chebyshevPointRadius ({u} : Set V) v = ‖u - v‖ := by simp [chebyshevPointRadius_def]
+
 /-- Every element of a bounded set $S$ lies within `chebyshevPointRadius S v` of $v$. -/
 theorem norm_sub_le_chebyshevPointRadius {S : Set V} (hbdd : Bornology.IsBounded S)
     {u : V} (hu : u ∈ S) (v : V) :
     ‖u - v‖ ≤ chebyshevPointRadius S v := by
   rw [chebyshevPointRadius_def]
   exact le_csSup (bddAbove_image_norm_sub hbdd v) (Set.mem_image_of_mem _ hu)
+
 /-- For a nonempty bounded set $S$, `chebyshevPointRadius S v ≤ r` holds if and only if every
 $u \in S$ satisfies $\|u - v\| \le r$. -/
 theorem chebyshevPointRadius_le_iff {S : Set V} (hne : S.Nonempty)
@@ -111,6 +117,7 @@ theorem lipschitzWith_one_chebyshevPointRadius {S : Set V} (hne : S.Nonempty)
       simpa [sub_add_sub_cancel] using norm_add_le (u - v) (v - w)
     have h2 := norm_sub_le_chebyshevPointRadius hbdd hu v
     linarith
+
 /-- For a nonempty bounded set $S$, `chebyshevPointRadius S` is continuous on $V$. -/
 theorem continuous_chebyshevPointRadius {S : Set V} (hne : S.Nonempty)
     (hbdd : Bornology.IsBounded S) :
@@ -122,16 +129,20 @@ when $S$ is nonempty and $0$ when $S = \emptyset$. -/
 @[expose] noncomputable def chebyshevRadius (S : Set V) : ℝ :=
   have := Classical.propDecidable S.Nonempty
   if S.Nonempty then sInf (Set.range (chebyshevPointRadius S)) else 0
+
 /-- Unfolded definition of `InnerProductSpace.chebyshevRadius`. -/
 theorem chebyshevRadius_def (S : Set V) :
     chebyshevRadius S =
       have := Classical.propDecidable S.Nonempty
       if S.Nonempty then sInf (Set.range (chebyshevPointRadius S)) else 0 := rfl
+
 private lemma bddBelow_range_chebyshevPointRadius (S : Set V) :
     BddBelow (Set.range (chebyshevPointRadius S)) := by
   refine ⟨0, ?_⟩; rintro _ ⟨v, rfl⟩; exact chebyshevPointRadius_nonneg S v
+
 @[simp, grind =] theorem chebyshevRadius_empty : chebyshevRadius (∅ : Set V) = 0 := by
   simp [chebyshevRadius_def]
+
 /-- The Chebyshev radius of any set is nonnegative. -/
 theorem chebyshevRadius_nonneg (S : Set V) : 0 ≤ chebyshevRadius S := by
   classical
@@ -140,6 +151,7 @@ theorem chebyshevRadius_nonneg (S : Set V) : 0 ≤ chebyshevRadius S := by
     refine le_csInf (Set.range_nonempty _) ?_
     rintro _ ⟨v, rfl⟩; exact chebyshevPointRadius_nonneg S v
   · rw [chebyshevRadius_def, ite_eq_right hne]
+
 /-- For a nonempty set $S$, the Chebyshev radius is bounded above by the pointwise radius at any
 candidate center $v \in V$. -/
 theorem chebyshevRadius_le_chebyshevPointRadius {S : Set V} (hne : S.Nonempty) (v : V) :
@@ -147,10 +159,12 @@ theorem chebyshevRadius_le_chebyshevPointRadius {S : Set V} (hne : S.Nonempty) (
   classical
   rw [chebyshevRadius_def, ite_eq_left hne]
   exact csInf_le (bddBelow_range_chebyshevPointRadius S) (Set.mem_range_self v)
+
 @[simp, grind =] theorem chebyshevRadius_singleton (u : V) :
     chebyshevRadius ({u} : Set V) = 0 := by
   refine le_antisymm ?_ (chebyshevRadius_nonneg _)
   simpa using chebyshevRadius_le_chebyshevPointRadius (Set.singleton_nonempty u) u
+
 /-- Half the metric diameter of a bounded set $S$ is a lower bound for its Chebyshev radius. -/
 theorem half_diam_le_chebyshevRadius {S : Set V} (hbdd : Bornology.IsBounded S) :
     (1 / 2 : ℝ) * Metric.diam S ≤ chebyshevRadius S := by
@@ -169,6 +183,7 @@ theorem half_diam_le_chebyshevRadius {S : Set V} (hbdd : Bornology.IsBounded S) 
     linarith
   · rw [chebyshevRadius_def, ite_eq_right hne, Set.not_nonempty_iff_eq_empty.mp hne,
       Metric.diam_empty, mul_zero]
+
 /-- The Chebyshev radius of a bounded set $S$ is at most its metric diameter. -/
 theorem chebyshevRadius_le_diam {S : Set V} (hbdd : Bornology.IsBounded S) :
     chebyshevRadius S ≤ Metric.diam S := by
@@ -287,6 +302,7 @@ of `chebyshevPointRadius S` when $S$ is nonempty and bounded, and $0$ otherwise.
   if h : S.Nonempty ∧ Bornology.IsBounded S then
     (existsUnique_chebyshevCenter h.1 h.2).choose
   else 0
+
 /-- Unfolded definition of `InnerProductSpace.chebyshevCenter`. -/
 theorem chebyshevCenter_def [CompleteSpace V] (S : Set V) :
     chebyshevCenter S =
@@ -294,6 +310,7 @@ theorem chebyshevCenter_def [CompleteSpace V] (S : Set V) :
       if h : S.Nonempty ∧ Bornology.IsBounded S then
         (existsUnique_chebyshevCenter h.1 h.2).choose
       else 0 := rfl
+
 /-- The Chebyshev center of a nonempty bounded set $S$ attains `chebyshevRadius S`. -/
 theorem chebyshevPointRadius_chebyshevCenter [CompleteSpace V] {S : Set V}
     (hne : S.Nonempty) (hbdd : Bornology.IsBounded S) :
@@ -301,6 +318,7 @@ theorem chebyshevPointRadius_chebyshevCenter [CompleteSpace V] {S : Set V}
   classical
   rw [chebyshevCenter_def, dite_eq_left ⟨hne, hbdd⟩]
   exact (existsUnique_chebyshevCenter hne hbdd).choose_spec.1
+
 /-- Every bounded subset $S$ of a real Hilbert space is contained in the closed ball centered at
 `chebyshevCenter S` of radius `chebyshevRadius S`. -/
 theorem subset_closedBall_chebyshevCenter [CompleteSpace V] {S : Set V}
@@ -312,6 +330,7 @@ theorem subset_closedBall_chebyshevCenter [CompleteSpace V] {S : Set V}
     exact norm_sub_le_chebyshevPointRadius hbdd hu _
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]
     exact Set.empty_subset _
+
 /-- Any point $c \in V$ whose pointwise Chebyshev radius on a nonempty bounded set $S$ is at most
 `chebyshevRadius S` coincides with `chebyshevCenter S`. -/
 theorem eq_chebyshevCenter_of_chebyshevPointRadius_le [CompleteSpace V] {S : Set V}
@@ -322,8 +341,10 @@ theorem eq_chebyshevCenter_of_chebyshevPointRadius_le [CompleteSpace V] {S : Set
   have hce := le_antisymm hc (chebyshevRadius_le_chebyshevPointRadius hne c)
   rw [chebyshevCenter_def, dite_eq_left ⟨hne, hbdd⟩]
   exact (existsUnique_chebyshevCenter hne hbdd).choose_spec.2 c hce
+
 @[simp, grind =] theorem chebyshevCenter_empty [CompleteSpace V] :
     chebyshevCenter (∅ : Set V) = 0 := by simp [chebyshevCenter_def]
+
 @[simp, grind =] theorem chebyshevCenter_singleton [CompleteSpace V] (u : V) :
     chebyshevCenter ({u} : Set V) = u := by
   symm
@@ -411,19 +432,23 @@ $A : W \to V$ over a model class $M \subseteq V$ from orthogonal observations in
 @[expose] noncomputable def worstCaseError (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (A : W → V) (M : Set V) : ℝ :=
   sSup ((fun u ↦ ‖u - A (W.orthogonalProjectionOnto u)‖) '' M)
+
 /-- Unfolded definition of `OptimalRecovery.worstCaseError`. -/
 theorem worstCaseError_def (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (A : W → V) (M : Set V) :
     worstCaseError W A M =
       sSup ((fun u ↦ ‖u - A (W.orthogonalProjectionOnto u)‖) '' M) := rfl
+
 /-- The worst-case recovery error is always nonnegative. -/
 theorem worstCaseError_nonneg (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (A : W → V) (M : Set V) :
     0 ≤ worstCaseError W A M := by
   rw [worstCaseError_def]; apply Real.sSup_nonneg; rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _
+
 @[simp, grind =] theorem worstCaseError_empty (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (A : W → V) :
     worstCaseError W A (∅ : Set V) = 0 := by simp [worstCaseError_def]
+
 /-- Pointwise recovery error bound at any $u \in M$ when the recovery errors on $M$ are bounded
 above. -/
 theorem norm_sub_le_worstCaseError (W : Submodule ℝ V) [W.HasOrthogonalProjection]
@@ -432,6 +457,7 @@ theorem norm_sub_le_worstCaseError (W : Submodule ℝ V) [W.HasOrthogonalProject
     {u : V} (hu : u ∈ M) :
     ‖u - A (W.orthogonalProjectionOnto u)‖ ≤ worstCaseError W A M := by
   rw [worstCaseError_def]; exact le_csSup hbdd (Set.mem_image_of_mem _ hu)
+
 /-- Characterization of `worstCaseError W A M ≤ r` on a nonempty model class $M$ with bounded
 recovery errors. -/
 theorem worstCaseError_le_iff (W : Submodule ℝ V) [W.HasOrthogonalProjection]
@@ -445,15 +471,18 @@ measure $p$ on $V$. -/
 @[expose] noncomputable def meanSquareError [MeasurableSpace V] (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] (A : W → V) (p : MeasureTheory.Measure V) : ℝ :=
   ∫ u, ‖u - A (W.orthogonalProjectionOnto u)‖ ^ 2 ∂p
+
 /-- Unfolded definition of `OptimalRecovery.meanSquareError`. -/
 theorem meanSquareError_def [MeasurableSpace V] (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] (A : W → V) (p : MeasureTheory.Measure V) :
     meanSquareError W A p = ∫ u, ‖u - A (W.orthogonalProjectionOnto u)‖ ^ 2 ∂p := rfl
+
 /-- The mean-square recovery error is always nonnegative. -/
 theorem meanSquareError_nonneg [MeasurableSpace V] (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] (A : W → V) (p : MeasureTheory.Measure V) :
     0 ≤ meanSquareError W A p := by
   rw [meanSquareError_def]; exact MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- For any probability measure $p$ concentrated on $M$ ($p(M^{\mathsf{c}}) = 0$), the mean-square
 error of $A$ is bounded above by `(worstCaseError W A M) ^ 2`. -/
 theorem meanSquareError_le_worstCaseError_sq [MeasurableSpace V] (W : Submodule ℝ V)
@@ -477,21 +506,25 @@ on $M$ are bounded above. -/
     (M : Set V) : ℝ :=
   sInf ((fun A : W → V ↦ worstCaseError W A M) ''
     { A : W → V | BddAbove ((fun u ↦ ‖u - A (W.orthogonalProjectionOnto u)‖) '' M) })
+
 /-- Unfolded definition of `OptimalRecovery.optimalWorstCaseError`. -/
 theorem optimalWorstCaseError_def (W : Submodule ℝ V) [W.HasOrthogonalProjection] (M : Set V) :
     optimalWorstCaseError W M =
       sInf ((fun A : W → V ↦ worstCaseError W A M) ''
         { A : W → V | BddAbove ((fun u ↦ ‖u - A (W.orthogonalProjectionOnto u)‖) '' M) }) := rfl
+
 private lemma bddBelow_image_worstCaseError (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (M : Set V) :
     BddBelow ((fun A : W → V ↦ worstCaseError W A M) ''
       { A : W → V | BddAbove ((fun u ↦ ‖u - A (W.orthogonalProjectionOnto u)‖) '' M) }) := by
   refine ⟨0, ?_⟩; rintro _ ⟨A, _, rfl⟩; exact worstCaseError_nonneg W A M
+
 /-- The optimal worst-case recovery error is always nonnegative. -/
 theorem optimalWorstCaseError_nonneg (W : Submodule ℝ V) [W.HasOrthogonalProjection] (M : Set V) :
     0 ≤ optimalWorstCaseError W M := by
   rw [optimalWorstCaseError_def]; apply Real.sInf_nonneg; rintro _ ⟨A, _, rfl⟩
   exact worstCaseError_nonneg W A M
+
 /-- The optimal worst-case error is bounded above by the worst-case error of any recovery mapping
 $A : W \to V$ with bounded recovery errors on $M$. -/
 theorem optimalWorstCaseError_le_worstCaseError (W : Submodule ℝ V) [W.HasOrthogonalProjection]
@@ -500,11 +533,13 @@ theorem optimalWorstCaseError_le_worstCaseError (W : Submodule ℝ V) [W.HasOrth
     optimalWorstCaseError W M ≤ worstCaseError W A M := by
   rw [optimalWorstCaseError_def]
   exact csInf_le (bddBelow_image_worstCaseError W M) ⟨A, hbdd, rfl⟩
+
 @[simp, grind =] theorem optimalWorstCaseError_empty (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] :
     optimalWorstCaseError W (∅ : Set V) = 0 := by
   refine le_antisymm ?_ (optimalWorstCaseError_nonneg W ∅)
   simpa using optimalWorstCaseError_le_worstCaseError W (fun _ ↦ (0 : V)) (M := ∅) (by simp)
+
 /-- Any mapping $A : W \to V$ sending the projected model class $P_W(M)$ to a bounded subset of $V$
 has bounded pointwise recovery errors on a bounded model class $M$. -/
 theorem bddAbove_worstCaseError_of_isBounded_image (W : Submodule ℝ V) [W.HasOrthogonalProjection]
@@ -518,6 +553,7 @@ theorem bddAbove_worstCaseError_of_isBounded_image (W : Submodule ℝ V) [W.HasO
   have hAu : A (W.orthogonalProjectionOnto u) ∈ A '' (W.orthogonalProjectionOnto '' M) :=
     Set.mem_image_of_mem A (Set.mem_image_of_mem _ hu)
   exact (norm_sub_le _ _).trans (add_le_add (hRM u hu) (hRA _ hAu))
+
 /-- Every continuous linear recovery operator $A : W \toL[\mathbb{R}] V$ has bounded pointwise
 recovery errors on any bounded model class $M \subseteq V$. -/
 theorem bddAbove_worstCaseError_of_continuousLinearMap (W : Submodule ℝ V)
@@ -533,9 +569,11 @@ theorem bddAbove_worstCaseError_of_continuousLinearMap (W : Submodule ℝ V)
 the orthogonal projection $w \in W$. -/
 @[expose] noncomputable def observationSlice (W : Submodule ℝ V) (M : Set V) (w : W) : Set V :=
   M ∩ ((w : V) +ᵥ (Wᗮ : Set V))
+
 /-- Unfolded definition of `OptimalRecovery.observationSlice`. -/
 theorem observationSlice_def (W : Submodule ℝ V) (M : Set V) (w : W) :
     observationSlice W M w = M ∩ ((w : V) +ᵥ (Wᗮ : Set V)) := rfl
+
 /-- An element $u \in V$ belongs to `observationSlice W M w` if and only if $u \in M$ and its
 orthogonal projection onto $W$ equals $w$. -/
 @[simp, grind =] theorem mem_observationSlice_iff (W : Submodule ℝ V) [W.HasOrthogonalProjection]
@@ -547,26 +585,31 @@ orthogonal projection onto $W$ equals $w$. -/
     exact Submodule.eq_starProjection_of_mem_orthogonal' w.2 hz rfl
   · refine ⟨u - (w : V), ?_, add_sub_cancel _ _⟩
     rw [← hproj]; exact Submodule.sub_starProjection_mem_orthogonal u
+
 private lemma orthogonalProjectionOnto_eq_of_mem_observationSlice {W : Submodule ℝ V}
     [W.HasOrthogonalProjection] {M : Set V} {w : W} {u : V}
     (hu : u ∈ observationSlice W M w) :
     W.orthogonalProjectionOnto u = w := by
   ext; simpa using (mem_observationSlice_iff W M w u).mp hu |>.2
+
 private lemma mem_observationSlice_orthogonalProjectionOnto {W : Submodule ℝ V}
     [W.HasOrthogonalProjection] {M : Set V} {u : V} (hu : u ∈ M) :
     u ∈ observationSlice W M (W.orthogonalProjectionOnto u) := by
   rw [mem_observationSlice_iff]; exact ⟨hu, rfl⟩
+
 /-- An observation slice `observationSlice W M w` is nonempty if and only if $w$ belongs to the
 projected model class $P_W(M)$. -/
 theorem observationSlice_nonempty_iff (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (M : Set V) (w : W) :
     (observationSlice W M w).Nonempty ↔ (w : V) ∈ W.starProjection '' M := by
   simp only [Set.Nonempty, mem_observationSlice_iff, Set.mem_image]
+
 /-- Every observation slice of a bounded model class $M$ is bounded. -/
 theorem isBounded_observationSlice (W : Submodule ℝ V)
     {M : Set V} (hbdd : Bornology.IsBounded M) (w : W) :
     Bornology.IsBounded (observationSlice W M w) :=
   hbdd.subset Set.inter_subset_left
+
 private lemma worstCaseError_observationSlice_eq_chebyshevPointRadius (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] (A : W → V) (M : Set V) (w : W) :
     worstCaseError W A (observationSlice W M w) =
@@ -580,10 +623,12 @@ to the Chebyshev center of the corresponding slice `observationSlice W M w`. -/
 @[expose] noncomputable def chebyshevRecovery [CompleteSpace V] (W : Submodule ℝ V)
     (M : Set V) (w : W) : V :=
   InnerProductSpace.chebyshevCenter (observationSlice W M w)
+
 /-- Unfolded definition of `OptimalRecovery.chebyshevRecovery`. -/
 theorem chebyshevRecovery_def [CompleteSpace V] (W : Submodule ℝ V) (M : Set V) :
     chebyshevRecovery W M =
       fun w ↦ InnerProductSpace.chebyshevCenter (observationSlice W M w) := rfl
+
 /-- Pointwise evaluation of `OptimalRecovery.chebyshevRecovery`. -/
 @[simp, grind =] theorem chebyshevRecovery_apply [CompleteSpace V] (W : Submodule ℝ V)
     (M : Set V) (w : W) :
@@ -735,17 +780,21 @@ theorem worstCaseError_chebyshevRecovery_eq_optimalWorstCaseError [CompleteSpace
 $M \subseteq V$ with respect to observations in $W$. -/
 @[expose] noncomputable def nullDiameter (W : Submodule ℝ V) (M : Set V) : ℝ :=
   sSup (Set.range fun w : W ↦ Metric.diam (observationSlice W M w))
+
 /-- Unfolded definition of `OptimalRecovery.nullDiameter`. -/
 theorem nullDiameter_def (W : Submodule ℝ V) (M : Set V) :
     nullDiameter W M = sSup (Set.range fun w : W ↦ Metric.diam (observationSlice W M w)) := rfl
+
 private lemma bddAbove_range_diam_observationSlice (W : Submodule ℝ V)
     {M : Set V} (hbdd : Bornology.IsBounded M) :
     BddAbove (Set.range fun w : W ↦ Metric.diam (observationSlice W M w)) := by
   refine ⟨Metric.diam M, ?_⟩; rintro _ ⟨_, rfl⟩; exact Metric.diam_mono Set.inter_subset_left hbdd
+
 /-- The null-space diameter is always nonnegative. -/
 theorem nullDiameter_nonneg (W : Submodule ℝ V) (M : Set V) :
     0 ≤ nullDiameter W M := by
   rw [nullDiameter_def]; apply Real.sSup_nonneg; rintro _ ⟨_, rfl⟩; exact Metric.diam_nonneg
+
 @[simp, grind =] theorem nullDiameter_empty (W : Submodule ℝ V) :
     nullDiameter W (∅ : Set V) = 0 := by
   refine le_antisymm ?_ (nullDiameter_nonneg W ∅)
@@ -869,21 +918,27 @@ section ConcreteWitness
 /-- The horizontal coordinate line $\mathbb{R} e_0 \subseteq \mathbb{R}^2$. -/
 @[expose] noncomputable def horizontalLine : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) :=
   ℝ ∙ EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 /-- Unfolded definition of `OptimalRecovery.horizontalLine`. -/
 theorem horizontalLine_def :
     horizontalLine = (ℝ ∙ EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) := rfl
+
 /-- The disconnected two-point vertical slice $\{(0, -1), (0, 1)\} \subseteq \mathbb{R}^2$. -/
 @[expose] noncomputable def twoPointSlice : Set (EuclideanSpace ℝ (Fin 2)) :=
   {-EuclideanSpace.single (1 : Fin 2) (1 : ℝ), EuclideanSpace.single (1 : Fin 2) (1 : ℝ)}
+
 /-- Unfolded definition of `OptimalRecovery.twoPointSlice`. -/
 theorem twoPointSlice_def :
     twoPointSlice =
       {-EuclideanSpace.single (1 : Fin 2) (1 : ℝ),
         EuclideanSpace.single (1 : Fin 2) (1 : ℝ)} := rfl
+
 private lemma nonempty_twoPointSlice : twoPointSlice.Nonempty := by
   rw [twoPointSlice_def]; exact Set.insert_nonempty _ _
+
 private lemma isBounded_twoPointSlice : Bornology.IsBounded twoPointSlice := by
   rw [twoPointSlice_def]; exact Bornology.isBounded_singleton.insert _
+
 private lemma chebyshevCenter_twoPointSlice_eq_zero :
     InnerProductSpace.chebyshevCenter twoPointSlice = 0 := by
   refine InnerProductSpace.chebyshevCenter_eq_of_symmetric nonempty_twoPointSlice

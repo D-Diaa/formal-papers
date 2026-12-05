@@ -54,6 +54,7 @@ namespace Dynamics
 open PaperLib.Dynamics PaperLib.Analysis.BoundedVariation
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 /-! ### Section 1: Zero Extension, BV+$L^1$ Norm, Free Energy, and Coboundary Invariance -/

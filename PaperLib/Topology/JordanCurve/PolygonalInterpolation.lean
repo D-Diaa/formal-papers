@@ -51,27 +51,34 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A **Jordan parametrization** in `X` is a continuous injection `AddCircle (1 : ℝ) → X`. -/
 def IsJordanParam (γ : AddCircle (1 : ℝ) → X) : Prop := Continuous γ ∧ Injective γ
+
 /-- Explicit unfolding of `EuclideanGeometry.IsJordanParam`. -/
 theorem isJordanParam_def (γ : AddCircle (1 : ℝ) → X) :
     IsJordanParam γ ↔ Continuous γ ∧ Injective γ := Iff.rfl
+
 /-- Characterization of `EuclideanGeometry.IsJordanParam` as continuity plus injectivity. -/
 @[simp, grind =] theorem isJordanParam_iff {γ : AddCircle (1 : ℝ) → X} :
     IsJordanParam γ ↔ Continuous γ ∧ Injective γ := Iff.rfl
+
 /-- Every Jordan parametrization is continuous. -/
 theorem IsJordanParam.continuous {γ : AddCircle (1 : ℝ) → X} (h : IsJordanParam γ) :
     Continuous γ := h.1
+
 /-- Every Jordan parametrization is injective. -/
 theorem IsJordanParam.injective {γ : AddCircle (1 : ℝ) → X} (h : IsJordanParam γ) :
     Injective γ := h.2
+
 /-- Into a Hausdorff space, every Jordan parametrization is a topological embedding. -/
 theorem IsJordanParam.isEmbedding [T2Space X] {γ : AddCircle (1 : ℝ) → X} (h : IsJordanParam γ) :
     Topology.IsEmbedding γ := (h.continuous.isClosedEmbedding h.injective).isEmbedding
+
 /-- Into a Hausdorff space, the range of every Jordan parametrization is a Jordan curve. -/
 theorem IsJordanParam.isJordanCurve_range [T2Space X] {γ : AddCircle (1 : ℝ) → X}
     (h : IsJordanParam γ) : IsJordanCurve (range γ) := by
   have huniv : IsJordanCurve (univ : Set (AddCircle (1 : ℝ))) :=
     isJordanCurve_iff.mpr ⟨(Homeomorph.Set.univ _).trans (AddCircle.homeomorphCircle one_ne_zero)⟩
   exact image_univ (f := γ) ▸ huniv.image h.continuous.continuousOn h.injective.injOn
+
 /-- Every Jordan curve in a topological space admits a Jordan parametrization. -/
 theorem exists_isJordanParam_of_isJordanCurve {C : Set X} (h : IsJordanCurve C) :
     ∃ γ : AddCircle (1 : ℝ) → X, IsJordanParam γ ∧ range γ = C := by
@@ -80,17 +87,20 @@ theorem exists_isJordanParam_of_isJordanCurve {C : Set X} (h : IsJordanCurve C) 
     ⟨(continuous_jordanParam e).comp (AddCircle.homeomorphCircle one_ne_zero).continuous,
       (jordanParam_injective e).comp (AddCircle.homeomorphCircle one_ne_zero).injective⟩, ?_⟩
   rw [(AddCircle.homeomorphCircle one_ne_zero).surjective.range_comp, range_jordanParam]
+
 /-- Composing a Jordan parametrization `γ` with `ℝ → AddCircle (1 : ℝ)` is injective on `[0, 1)`. -/
 theorem IsJordanParam.injOn_Ico {γ : AddCircle (1 : ℝ) → X} (h : IsJordanParam γ) :
     InjOn (fun t : ℝ ↦ γ t) (Ico 0 1) := fun _ hs _ ht hst ↦
   (AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0) (p := 1) (by simpa using hs)
     (by simpa using ht)).mp (h.injective hst)
+
 /-- When `g 0 = g 1`, `AddCircle.liftIco 1 0 g` agrees with `g` on `Set.Icc 0 1`. -/
 theorem liftIco_one_zero_coe_eq_of_mem_Icc {Y : Type*} {g : ℝ → Y} (hclosed : g 0 = g 1) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) : AddCircle.liftIco (1 : ℝ) 0 g t = g t :=
   ht.2.lt_or_eq.elim (fun ht1 ↦ AddCircle.liftIco_zero_coe_apply ⟨ht.1, ht1⟩) fun h1 ↦ by
     rw [h1, AddCircle.coe_period, ← AddCircle.coe_zero,
       AddCircle.liftIco_zero_coe_apply (left_mem_Ico.mpr one_pos), hclosed]
+
 /-- Any `g : ℝ → X` continuous on `Set.Icc 0 1` with `g 0 = g 1` and injective on `Set.Ico 0 1`
 lifts via `AddCircle.liftIco 1 0 g` to a Jordan parametrization. -/
 theorem isJordanParam_of_injOn_Ico {g : ℝ → X} (hcont : ContinuousOn g (Icc 0 1))
@@ -118,6 +128,7 @@ private lemma not_injOn_Ico_of_lt_half {f : ℝ → ℝ} (hf : ContinuousOn f (I
   have hs₂_lt : s₂ < 1 := hs₂.2.lt_of_ne fun h ↦ by rw [h] at hfs₂; linarith
   have heq := hinj ⟨hs₁.1, by linarith⟩ ⟨by linarith [hs₂.1], hs₂_lt⟩ (hfs₁.trans hfs₂.symm)
   linarith [hs₂.1]
+
 /-- One-dimensional Euclidean space `EuclideanSpace ℝ (Fin 1)` admits no Jordan parametrization. -/
 theorem not_exists_isJordanParam_fin_one :
     ¬ ∃ γ : AddCircle (1 : ℝ) → EuclideanSpace ℝ (Fin 1), IsJordanParam γ := by
@@ -143,47 +154,58 @@ local notation "Euc" => EuclideanSpace ℝ (Fin d)
 def gridBlock (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (A B : Fin d → ℤ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {w | ∀ i : Fin d, w i ∈ Icc (x₀ i + (A i : ℝ) * h) (x₀ i + (B i : ℝ) * h)}
+
 /-- Explicit unfolding of `EuclideanGeometry.gridBlock`. -/
 theorem gridBlock_def (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (A B : Fin d → ℤ) :
     gridBlock x₀ h A B =
       {w | ∀ i : Fin d, w i ∈ Icc (x₀ i + (A i : ℝ) * h) (x₀ i + (B i : ℝ) * h)} := by rfl
+
 /-- Coordinatewise membership characterization of `EuclideanGeometry.gridBlock`. -/
 @[grind =] theorem mem_gridBlock_iff {x₀ w : EuclideanSpace ℝ (Fin d)} {h : ℝ}
     {A B : Fin d → ℤ} : w ∈ gridBlock x₀ h A B ↔
       ∀ i : Fin d, w i ∈ Icc (x₀ i + (A i : ℝ) * h) (x₀ i + (B i : ℝ) * h) := by
   rw [gridBlock_def, mem_ofPred_eq]
+
 /-- The closed axis-aligned integer grid cube `∏ᵢ [x₀ i + m i * h, x₀ i + (m i + 1) * h]`. -/
 def gridCube (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (m : Fin d → ℤ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {w | ∀ i : Fin d, w i ∈ Icc (x₀ i + (m i : ℝ) * h) (x₀ i + ((m i : ℝ) + 1) * h)}
+
 /-- Explicit unfolding of `EuclideanGeometry.gridCube`. -/
 theorem gridCube_def (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (m : Fin d → ℤ) : gridCube x₀ h m =
     {w | ∀ i : Fin d, w i ∈ Icc (x₀ i + (m i : ℝ) * h) (x₀ i + ((m i : ℝ) + 1) * h)} := by rfl
+
 /-- Coordinatewise membership characterization of `EuclideanGeometry.gridCube`. -/
 @[grind =] theorem mem_gridCube_iff {x₀ w : EuclideanSpace ℝ (Fin d)} {h : ℝ}
     {m : Fin d → ℤ} : w ∈ gridCube x₀ h m ↔
       ∀ i : Fin d, w i ∈ Icc (x₀ i + (m i : ℝ) * h) (x₀ i + ((m i : ℝ) + 1) * h) := by
   rw [gridCube_def, mem_ofPred_eq]
+
 /-- Every `gridCube x₀ h m` is the `gridBlock` with bounds `m` and `fun i ↦ m i + 1`. -/
 theorem gridCube_eq_gridBlock (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (m : Fin d → ℤ) :
     gridCube x₀ h m = gridBlock x₀ h m (fun i ↦ m i + 1) := by
   ext w; simp [mem_gridCube_iff, mem_gridBlock_iff, Int.cast_add]
+
 /-- Every `gridBlock` in `EuclideanSpace ℝ (Fin d)` is convex. -/
 theorem convex_gridBlock (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (A B : Fin d → ℤ) :
     Convex ℝ (gridBlock x₀ h A B) := fun _ hu _ hv _ _ ha hb hab ↦ mem_gridBlock_iff.mpr fun i ↦
   convex_Icc _ _ (mem_gridBlock_iff.mp hu i) (mem_gridBlock_iff.mp hv i) ha hb hab
+
 /-- Every `gridBlock` in `EuclideanSpace ℝ (Fin d)` is closed. -/
 theorem isClosed_gridBlock (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (A B : Fin d → ℤ) :
     IsClosed (gridBlock x₀ h A B) := by
   have heq : gridBlock x₀ h A B = ⋂ i : Fin d, (fun w : Euc ↦ w i) ⁻¹'
       Icc (x₀ i + (A i : ℝ) * h) (x₀ i + (B i : ℝ) * h) := by ext w; simp [mem_gridBlock_iff]
   exact heq ▸ isClosed_iInter fun i ↦ isClosed_Icc.preimage (PiLp.continuous_apply 2 _ i)
+
 /-- Every `gridCube` in `EuclideanSpace ℝ (Fin d)` is convex. -/
 theorem convex_gridCube (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (m : Fin d → ℤ) :
     Convex ℝ (gridCube x₀ h m) := by rw [gridCube_eq_gridBlock]; exact convex_gridBlock x₀ h m _
+
 /-- Every `gridCube` in `EuclideanSpace ℝ (Fin d)` is closed. -/
 theorem isClosed_gridCube (x₀ : EuclideanSpace ℝ (Fin d)) (h : ℝ) (m : Fin d → ℤ) :
     IsClosed (gridCube x₀ h m) := by rw [gridCube_eq_gridBlock]; exact isClosed_gridBlock x₀ h m _
+
 private lemma dist_le_sqrt_mul_of_abs_sub_le {u v : Euc} {r : ℝ} (hr : 0 ≤ r)
     (huv : ∀ i : Fin d, |u i - v i| ≤ r) : dist u v ≤ √(d : ℝ) * r := by
   rw [dist_eq_norm]; have hsq : ‖u - v‖ ^ 2 ≤ (√(d : ℝ) * r) ^ 2 := by
@@ -194,6 +216,7 @@ private lemma dist_le_sqrt_mul_of_abs_sub_le {u v : Euc} {r : ℝ} (hr : 0 ≤ r
         simpa [abs_of_nonneg hr] using huv i
       _ = (d : ℝ) * r ^ 2 := by simp
   exact le_of_pow_le_pow_left₀ (by norm_num) (mul_nonneg (Real.sqrt_nonneg _) hr) hsq
+
 /-- Any two points in `gridCube x₀ h m` (`0 ≤ h`) have Euclidean distance at most `√d * h`. -/
 theorem dist_le_of_mem_gridCube {x₀ u v : EuclideanSpace ℝ (Fin d)} {h : ℝ} {m : Fin d → ℤ}
     (hh : 0 ≤ h) (hu : u ∈ gridCube x₀ h m) (hv : v ∈ gridCube x₀ h m) :
@@ -205,8 +228,10 @@ private noncomputable def gridSepTerm (x₀ : Euc) (h : ℝ) (m A B : Fin d → 
     (i : Fin d) : ℝ :=
   if m i < A i then x₀ i + (A i : ℝ) * h - w i
   else if B i ≤ m i then w i - (x₀ i + (B i : ℝ) * h) else 0
+
 private noncomputable def gridSepFunctional (x₀ : Euc) (h : ℝ) (m A B : Fin d → ℤ) (w : Euc) : ℝ :=
   ∑ i : Fin d, gridSepTerm x₀ h m A B w i
+
 private lemma gridSepFunctional_affine (x₀ : Euc) (h : ℝ) (m A B : Fin d → ℤ) (p q : Euc)
     (a b : ℝ) (hab : a + b = 1) : gridSepFunctional x₀ h m A B (a • p + b • q) =
       a * gridSepFunctional x₀ h m A B p + b * gridSepFunctional x₀ h m A B q := by
@@ -216,6 +241,7 @@ private lemma gridSepFunctional_affine (x₀ : Euc) (h : ℝ) (m A B : Fin d →
   · linear_combination (x₀ i + (A i : ℝ) * h) * hab.symm
   · linear_combination -(x₀ i + (B i : ℝ) * h) * hab.symm
   · ring
+
 private lemma gridSepFunctional_nonneg_and_eq_zero_iff {x₀ w : Euc} {h : ℝ} {m A B : Fin d → ℤ}
     (hh : 0 < h) (hAB : ∀ i : Fin d, A i ≤ B i) (hw : w ∈ gridCube x₀ h m) :
     0 ≤ gridSepFunctional x₀ h m A B w ∧
@@ -241,6 +267,7 @@ private lemma gridSepFunctional_nonneg_and_eq_zero_iff {x₀ w : Euc} {h : ℝ} 
   refine ⟨Finset.sum_nonneg fun i _ ↦ (hterm i).1, ?_⟩
   rw [gridSepFunctional, Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ (hterm i).1, mem_gridBlock_iff]
   exact ⟨fun h i ↦ (hterm i).2.mp (h i (Finset.mem_univ i)), fun h i _ ↦ (hterm i).2.mpr (h i)⟩
+
 private lemma gridSepFunctional_comb_eq_zero {x₀ p q : Euc} {h a b : ℝ} {m A B : Fin d → ℤ}
     (hh : 0 < h) (hAB : ∀ i : Fin d, A i ≤ B i) (hp : p ∈ gridCube x₀ h m)
     (hq : q ∈ gridCube x₀ h m) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
@@ -249,6 +276,7 @@ private lemma gridSepFunctional_comb_eq_zero {x₀ p q : Euc} {h a b : ℝ} {m A
   rw [← gridSepFunctional_affine x₀ h m A B p q a b hab]
   exact (gridSepFunctional_nonneg_and_eq_zero_iff hh hAB
     (convex_gridCube x₀ h m hp hq ha hb hab)).2.mpr hzB
+
 /-- If both endpoints `p, q ∈ gridCube x₀ h m` lie outside `gridBlock x₀ h A B` (`0 < h`,
 `∀ i, A i ≤ B i`), then `segment ℝ p q` is disjoint from `gridBlock x₀ h A B`. -/
 theorem disjoint_segment_gridBlock_of_mem_gridCube {x₀ p q : EuclideanSpace ℝ (Fin d)} {h : ℝ}
@@ -265,6 +293,7 @@ theorem disjoint_segment_gridBlock_of_mem_gridCube {x₀ p q : EuclideanSpace �
   rcases ha.eq_or_lt with rfl | ha_pos
   · simp only [zero_add] at hab; subst hab; linarith
   · nlinarith
+
 /-- If `p, q ∈ gridCube x₀ h m` satisfy `p ∈ gridBlock x₀ h A B` and `q ∉ gridBlock x₀ h A B`
 (`0 < h`, `∀ i, A i ≤ B i`), then `segment ℝ p q ∩ gridBlock x₀ h A B = {p}`. -/
 theorem segment_inter_gridBlock_eq_left_of_mem_gridCube {x₀ p q : EuclideanSpace ℝ (Fin d)} {h : ℝ}
@@ -280,6 +309,7 @@ theorem segment_inter_gridBlock_eq_left_of_mem_gridCube {x₀ p q : EuclideanSpa
   have hz0 := gridSepFunctional_comb_eq_zero hh hAB hp hq ha hb hab hzB
   have hb0 : b = 0 := by nlinarith
   subst hb0; simp only [add_zero] at hab; subst hab; simp
+
 /-- If `p, q ∈ gridCube x₀ h m` satisfy `p ∉ gridBlock x₀ h A B` and `q ∈ gridBlock x₀ h A B`
 (`0 < h`, `∀ i, A i ≤ B i`), then `segment ℝ p q ∩ gridBlock x₀ h A B = {q}`. -/
 theorem segment_inter_gridBlock_eq_right_of_mem_gridCube {x₀ p q : EuclideanSpace ℝ (Fin d)}
@@ -288,6 +318,7 @@ theorem segment_inter_gridBlock_eq_right_of_mem_gridCube {x₀ p q : EuclideanSp
     (hpB : p ∉ gridBlock x₀ h A B) (hqB : q ∈ gridBlock x₀ h A B) :
     segment ℝ p q ∩ gridBlock x₀ h A B = {q} := by
   rw [segment_symm]; exact segment_inter_gridBlock_eq_left_of_mem_gridCube hh hAB hq hp hqB hpB
+
 private lemma eventually_exists_mem_gridCube (x₀ z : Euc) {h : ℝ} (hh : 0 < h) :
     ∀ᶠ w in 𝓝 z, ∃ m : Fin d → ℤ, z ∈ gridCube x₀ h m ∧ w ∈ gridCube x₀ h m := by
   have hcoord : ∀ i : Fin d, ∀ᶠ w : Euc in 𝓝 z,
@@ -320,6 +351,7 @@ local notation "Euc" => EuclideanSpace ℝ (Fin d)
 private lemma pos_dim_of_injOn {s : Set ℝ} {u v : ℝ} (hu : u ∈ s) (hv : v ∈ s) (huv : u ≠ v)
     {γ : ℝ → Euc} (hinj : InjOn γ s) : 0 < d := (Nat.eq_zero_or_pos d).elim
   (fun h ↦ by subst h; exact (huv (hinj hu hv (Subsingleton.elim _ _))).elim) id
+
 private lemma isClosed_Icc_inter_preimage {Y : Type*} [TopologicalSpace Y] {a b u v : ℝ}
     (hu : a ≤ u) (hv : v ≤ b) {γ : ℝ → Y} (hγ : ContinuousOn γ (Icc a b)) {S : Set Y}
     (hS : IsClosed S) : IsClosed {t ∈ Icc u v | γ t ∈ S} := by
@@ -329,6 +361,7 @@ private lemma isClosed_Icc_inter_preimage {Y : Type*} [TopologicalSpace Y] {a b 
       ht.2.trans hv⟩).1⟩, fun ⟨ht, hC⟩ ↦ ⟨ht, (Set.ext_iff.mp hC_eq t |>.mpr ⟨hC, hu.trans ht.1,
       ht.2.trans hv⟩).1⟩⟩
   exact heq ▸ isClosed_Icc.inter hC_cl
+
 private lemma exists_mem_Ioo_right_of_nhds {Y : Type*} [TopologicalSpace Y] {a b s u : ℝ}
     (has : a ≤ s) (hsu : s < u) (hub : u ≤ b) {γ : ℝ → Y} (hγ : ContinuousOn γ (Icc a b))
     {U : Set Y} (hU : U ∈ 𝓝 (γ s)) : ∃ t ∈ Ioo s u, γ t ∈ U := by
@@ -338,6 +371,7 @@ private lemma exists_mem_Ioo_right_of_nhds {Y : Type*} [TopologicalSpace Y] {a b
     (Ioo_subset_Icc_self.trans (Icc_subset_Icc has hub))) hU
   obtain ⟨t, htU, htIoo⟩ := Filter.nonempty_of_mem (inter_mem hmem self_mem_nhdsWithin)
   exact ⟨t, htIoo, htU⟩
+
 private lemma exists_pos_dist_le_imp_notMem {a b : ℝ} {γ : ℝ → Euc} (hγ : ContinuousOn γ (Icc a b))
     {S : Set (ℝ × ℝ)} (hS : IsClosed S) (hne : ∀ p ∈ (Icc a b ×ˢ Icc a b) ∩ S, γ p.1 ≠ γ p.2) :
     ∃ δ > 0, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, dist (γ s) (γ t) ≤ δ → (s, t) ∉ S := by
@@ -351,6 +385,7 @@ private lemma exists_pos_dist_le_imp_notMem {a b : ℝ} {γ : ℝ → Euc} (hγ 
     exact ⟨dist (γ p₀.1) (γ p₀.2) / 2, half_pos hp₀_pos, fun s hs t ht hdist hmemS ↦
       not_lt_of_ge hdist
         ((half_lt_self hp₀_pos).trans_le (isMinOn_iff.mp hp₀_min (s, t) ⟨⟨hs, ht⟩, hmemS⟩))⟩
+
 private lemma exists_pos_dist_le_imp_abs_sub_lt {a b ε : ℝ} {γ : ℝ → Euc} (hε : 0 < ε)
     (hγ : ContinuousOn γ (Icc a b)) (hinj : InjOn γ (Icc a b)) :
     ∃ δ > 0, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, dist (γ s) (γ t) ≤ δ → |s - t| < ε := by
@@ -359,6 +394,7 @@ private lemma exists_pos_dist_le_imp_abs_sub_lt {a b ε : ℝ} {γ : ℝ → Euc
       have hge : ε ≤ |p.1 - p.2| := hp.2
       rw [hinj hp.1.1 hp.1.2 heq, sub_self, abs_zero] at hge; linarith
   exact ⟨δ, hδ, fun s hs t ht hdist ↦ not_le.mp (hmod s hs t ht hdist)⟩
+
 private lemma piecewiseLinear_cell_mem_segment_and_inj {a b : ℝ} (D : IntervalSubdivision a b)
     (hstrict : StrictMono D.pts) {γ : ℝ → Euc} (k : Fin D.n)
     (hne : γ (D.pts k.castSucc) ≠ γ (D.pts k.succ)) :
@@ -371,11 +407,13 @@ private lemma piecewiseLinear_cell_mem_segment_and_inj {a b : ℝ} (D : Interval
     exact ⟨_, D.subintervalRatio_mem_Icc k ht, rfl⟩
   · rw [D.piecewiseLinear_eq_lineMap γ k hu, D.piecewiseLinear_eq_lineMap γ k hv] at huv
     linarith [(div_left_inj₀ hpos.ne').mp (AffineMap.lineMap_injective ℝ hne huv)]
+
 private lemma strictMono_finCases {m : ℕ} {s : ℝ} {pts : Fin (m + 1) → ℝ} (hs : s < pts 0)
     (h : StrictMono pts) : StrictMono (Fin.cases s pts) :=
   Fin.cases (Fin.cases (fun hij ↦ (lt_irrefl 0 hij).elim) fun j' _ ↦
     hs.trans_le (h.monotone j'.zero_le)) fun i' ↦ Fin.cases
       (fun hij ↦ (Fin.not_lt_zero i'.succ hij).elim) fun _ hij ↦ h (Fin.succ_lt_succ_iff.mp hij)
+
 private lemma exists_next_gridCube_step {a b s h : ℝ} {x₀ : Euc} {γ : ℝ → Euc} (hh : 0 < h)
     (has : a ≤ s) (hsb : s < b) (hγ : ContinuousOn γ (Icc a b)) :
     ∃ (m : Fin d → ℤ) (s' : ℝ), s < s' ∧ s' ≤ b ∧ γ s ∈ gridCube x₀ h m ∧ γ s' ∈ gridCube x₀ h m ∧
@@ -389,6 +427,7 @@ private lemma exists_next_gridCube_step {a b s h : ℝ} {x₀ : Euc} {γ : ℝ �
   exact ⟨m, sSup T, hs_lt_t.trans_le (le_csSup hT_bdd ⟨⟨hs_lt_t.le, ht_lt_b.le⟩, hmt⟩),
     hs'_mem.1.2, hms, hs'_mem.2, fun t ht hc ↦
       ht.1.not_ge (le_csSup hT_bdd ⟨⟨hs'_mem.1.1.trans ht.1.le, ht.2⟩, hc⟩)⟩
+
 private lemma exists_gridCube_chain_from {a b h : ℝ} {x₀ : Euc} {γ : ℝ → Euc} (hh : 0 < h)
     (hγ : ContinuousOn γ (Icc a b)) (allCubes : Finset (Fin d → ℤ))
     (hall : ∀ t ∈ Icc a b, ∀ m : Fin d → ℤ, γ t ∈ gridCube x₀ h m → m ∈ allCubes) :
@@ -425,6 +464,7 @@ private lemma exists_gridCube_chain_from {a b h : ℝ} {x₀ : Euc} {γ : ℝ �
         by simp only [← Fin.succ_last, Fin.cases_succ, hplast'],
         Fin.cases (by change γ s ∈ _ ∧ γ (pts' 0) ∈ _; rw [hp0']; exact ⟨hγs, hγs₁⟩) hcubes',
         Fin.cases (by change ∀ t ∈ Ioc (pts' 0) b, _; rw [hp0']; exact hafter) hafter'⟩
+
 private lemma exists_coord_bound_on_Icc {a b : ℝ} (x₀ : Euc) {γ : ℝ → Euc}
     (hγ : ContinuousOn γ (Icc a b)) :
     ∃ M_bdd : ℝ, 0 ≤ M_bdd ∧ ∀ t ∈ Icc a b, ∀ i : Fin d, |γ t i - x₀ i| ≤ M_bdd := by
@@ -433,6 +473,7 @@ private lemma exists_coord_bound_on_Icc {a b : ℝ} (x₀ : Euc) {γ : ℝ → E
   calc |γ t i - x₀ i| = ‖(γ t - x₀) i‖ := (Real.norm_eq_abs _).symm
     _ ≤ dist (γ t) x₀ := (PiLp.norm_apply_le (γ t - x₀) i).trans_eq (dist_eq_norm _ _).symm
     _ ≤ max R 0 := (mem_closedBall.mp (hR ⟨t, ht, rfl⟩)).trans (le_max_left R 0)
+
 private lemma exists_finset_gridCubes_covering {a b h : ℝ} (x₀ : Euc) {γ : ℝ → Euc} (hh : 0 < h)
     (hγ : ContinuousOn γ (Icc a b)) : ∃ allCubes : Finset (Fin d → ℤ),
       ∀ t ∈ Icc a b, ∀ m : Fin d → ℤ, γ t ∈ gridCube x₀ h m → m ∈ allCubes := by
@@ -449,6 +490,7 @@ private lemma exists_finset_gridCubes_covering {a b h : ℝ} (x₀ : Euc) {γ : 
   have hfl_gt : R / h - 1 ≤ (⌊R / h⌋ : ℝ) := by linarith [Int.lt_floor_add_one (R / h)]
   exact ⟨by exact_mod_cast (show ((-N : ℤ) : ℝ) ≤ (m i : ℝ) by dsimp [N]; push_cast; linarith),
     by exact_mod_cast (show (m i : ℝ) ≤ (N : ℝ) by dsimp [N]; push_cast; linarith)⟩
+
 private lemma injOn_piecewiseLinear_of_gridCube_chain {a b h : ℝ} {x₀ : Euc} {γ : ℝ → Euc}
     (hh : 0 < h) (hinj : InjOn γ (Icc a b)) (D : IntervalSubdivision a b)
     (hstrict : StrictMono D.pts) (cubes : Fin D.n → (Fin d → ℤ))
@@ -631,6 +673,7 @@ private lemma mem_centeredGridBlock_iff {x₀ w : Euc} {R : ℝ} :
   rw [mem_gridBlock_iff]; refine forall_congr' fun _ ↦ ?_
   rw [abs_sub_le_iff]; simp only [Int.cast_neg, Int.cast_one, neg_mul, one_mul]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 private lemma smul_le_of_linf_sphere {x₀ p q : Euc} {R u v : ℝ} (hR : 0 < R) (hu : 0 ≤ u)
     (hv : 0 ≤ v) (hq_le : ∀ i : Fin d, |q i - x₀ i| ≤ R) (hp_eq : ∃ i : Fin d, |p i - x₀ i| = R)
     (hsmul : u • (p - x₀) = v • (q - x₀)) : u ≤ v := by
@@ -639,6 +682,7 @@ private lemma smul_le_of_linf_sphere {x₀ p q : Euc} {R u v : ℝ} (hR : 0 < R)
       abs_of_nonneg hv] using congrArg (fun w : Euc ↦ |w i₁|) hsmul
   refine le_of_mul_le_mul_right (by calc u * R = v * |q i₁ - x₀ i₁| := by rw [← hi₁, hc]
     _ ≤ v * R := mul_le_mul_of_nonneg_left (hq_le i₁) hv) hR
+
 private lemma eq_zero_of_smul_sub_eq_on_linf_sphere {x₀ p q : Euc} {R u v : ℝ} (hR : 0 < R)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hpq : p ≠ q) (hp_le : ∀ i : Fin d, |p i - x₀ i| ≤ R)
     (hq_le : ∀ i : Fin d, |q i - x₀ i| ≤ R) (hp_eq : ∃ i : Fin d, |p i - x₀ i| = R)
@@ -648,6 +692,7 @@ private lemma eq_zero_of_smul_sub_eq_on_linf_sphere {x₀ p q : Euc} {R u v : �
     (smul_le_of_linf_sphere hR hv hu hp_le hq_eq hsmul.symm)
   subst heq; exact (eq_or_ne u 0).elim (fun h ↦ ⟨h, h⟩) fun hu0 ↦
     False.elim (hpq (sub_left_inj.mp ((smul_right_inj hu0).mp hsmul)))
+
 private lemma exists_closed_curve_modulus {a b ε' : ℝ} {γ : ℝ → Euc} (hab : a < b) (hε' : 0 < ε')
     (hγ : ContinuousOn γ (Icc a b)) (hclosed : γ a = γ b) (hinj : InjOn γ (Ico a b)) :
     ∃ δ > 0, ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
@@ -664,14 +709,17 @@ private lemma exists_closed_curve_modulus {a b ε' : ℝ} {γ : ℝ → Euc} (ha
         have hhi : p.2 - p.1 ≤ (b - a) - ε' := hp.2.2; rw [ht_eq_b, hsa] at hhi; linarith
   refine ⟨δ, hδ, fun s hs t ht hdist _ ↦ ?_⟩
   by_contra! hmid; exact hmod s hs t ht hdist ⟨hmid.1, hmid.2⟩
+
 private def extendPts {τ₁ τ₂ : ℝ} (a b : ℝ) (D₀ : IntervalSubdivision τ₁ τ₂)
     (i : Fin (D₀.n + 3)) : ℝ :=
   if i.val = 0 then a else if hlast : i.val = D₀.n + 2 then b else D₀.pts ⟨i.val - 1, by omega⟩
+
 private lemma extendPts_add_one {τ₁ τ₂ : ℝ} (a b : ℝ) (D₀ : IntervalSubdivision τ₁ τ₂)
     (j : Fin (D₀.n + 1)) : extendPts a b D₀ ⟨j.val + 1, by omega⟩ = D₀.pts j := by
   have hne : j.val + 1 ≠ D₀.n + 2 := by have := j.isLt; omega
   simp only [extendPts, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, hne, ↓reduceDIte,
     Nat.add_sub_cancel, Fin.eta]
+
 private lemma strictMono_extendPts {a τ₁ τ₂ b : ℝ} (ha : a < τ₁) (hb : τ₂ < b)
     (D₀ : IntervalSubdivision τ₁ τ₂) (hmono₀ : StrictMono D₀.pts) :
     StrictMono (extendPts a b D₀) := fun i j hij ↦ by
@@ -690,10 +738,12 @@ private lemma strictMono_extendPts {a τ₁ τ₂ b : ℝ} (ha : a < τ₁) (hb 
     · have hj0 : j.val ≠ 0 := by omega
       simp only [hi0, hil, hj0, hjl, ↓reduceIte, ↓reduceDIte]
       exact hmono₀ (Fin.lt_def.mpr (by dsimp; omega))
+
 private noncomputable def extendSubdivisionEndpoints {a τ₁ τ₂ b : ℝ} (ha : a < τ₁) (hb : τ₂ < b)
     (D₀ : IntervalSubdivision τ₁ τ₂) (hmono₀ : StrictMono D₀.pts) : IntervalSubdivision a b :=
   ⟨D₀.n + 2, by omega, extendPts a b D₀, (strictMono_extendPts ha hb D₀ hmono₀).monotone,
     by simp [extendPts], by simp [extendPts, Fin.val_last]⟩
+
 private lemma extendSubdivisionEndpoints_cells {a τ₁ τ₂ b : ℝ} (ha : a < τ₁) (hb : τ₂ < b)
     (D₀ : IntervalSubdivision τ₁ τ₂) (hmono₀ : StrictMono D₀.pts) :
     let D := extendSubdivisionEndpoints ha hb D₀ hmono₀
@@ -705,6 +755,7 @@ private lemma extendSubdivisionEndpoints_cells {a τ₁ τ₂ b : ℝ} (ha : a <
   have hl : (⟨D₀.n + 1, by change _ < D₀.n + 2; omega⟩ : Fin D.n).succ = Fin.last D.n :=
     Fin.ext (by simp [Fin.val_last]; rfl)
   rw [hl, D.pts_last]
+
 private lemma mesh_extendSubdivisionEndpoints_lt {a τ₁ τ₂ b c : ℝ} (ha : a < τ₁) (hb : τ₂ < b)
     (D₀ : IntervalSubdivision τ₁ τ₂) (hmono₀ : StrictMono D₀.pts)
     (h₁ : τ₁ - a < c) (h₂ : b - τ₂ < c) (hD₀ : D₀.mesh < c) :
@@ -725,6 +776,7 @@ private lemma mesh_extendSubdivisionEndpoints_lt {a τ₁ τ₂ b c : ℝ} (ha :
         rw [show k.succ = ⟨k₀.succ.val + 1, by change _ < D₀.n + 3; omega⟩ from
           Fin.ext (by simp [k₀]; omega)]; exact extendPts_add_one a b D₀ k₀.succ
       rw [hc, hs]; exact (D₀.sub_le_mesh k₀).trans_lt hD₀
+
 private lemma extendSubdivisionEndpoints_piecewiseLinear_eq_mid {a τ₁ τ₂ b : ℝ} (ha : a < τ₁)
     (hb : τ₂ < b) (D₀ : IntervalSubdivision τ₁ τ₂) (hmono₀ : StrictMono D₀.pts)
     (γ : ℝ → Euc) {t : ℝ} (ht : t ∈ Icc τ₁ τ₂) :
@@ -735,6 +787,7 @@ private lemma extendSubdivisionEndpoints_piecewiseLinear_eq_mid {a τ₁ τ₂ b
   have hsucc : D.pts k'.succ = D₀.pts k.succ := extendPts_add_one a b D₀ k.succ
   rw [D.piecewiseLinear_eq_lineMap γ k' (by rwa [hcast, hsucc]),
     D₀.piecewiseLinear_eq_lineMap γ k htk, hcast, hsucc]
+
 private lemma exists_first_exit_time {a m : ℝ} (ε' R : ℝ) {g : ℝ → Euc} (ham : a < m) (hR : 0 < R)
     (hg : ContinuousOn g (Icc a m)) (hm_out : g m ∉ gridBlock (g a) R (fun _ ↦ -1) (fun _ ↦ 1))
     (hsmall : ∀ t ∈ Icc a m, g t ∈ gridBlock (g a) R (fun _ ↦ -1) (fun _ ↦ 1) → t - a < ε') :
@@ -769,6 +822,7 @@ private lemma exists_first_exit_time {a m : ℝ} (ε' R : ℝ) {g : ℝ → Euc}
     exact hτ_not_U₀ fun i ↦ (mem_centeredGridBlock_iff.mp hτ_mem.2 i).lt_of_ne (hne i)
   exact ⟨τ, ⟨ha_lt_τ, hτ_lt_m⟩, hsmall τ hτ_mem.1 hτ_mem.2,
     mem_centeredGridBlock_iff.mp hτ_mem.2, hτ_sphere, hτ_not_U₀, havoid⟩
+
 private lemma add_smul_sub_abs_lt {x₀ p : Euc} {R u : ℝ} (hR : 0 < R) (hu0 : 0 ≤ u) (hu1 : u < 1)
     (hp : ∀ i : Fin d, |p i - x₀ i| ≤ R) (i : Fin d) : |(x₀ + u • (p - x₀)) i - x₀ i| < R := by
   simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, add_sub_cancel_left,
@@ -964,10 +1018,12 @@ theorem IsJordanParam.exists_polygonal_isJordanParam
 /-- Canonical Jordan parametrization of the Euclidean unit circle in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def unitCircleJordanParam (θ : AddCircle (1 : ℝ)) : EuclideanSpace ℝ (Fin 2) :=
   let z : ℂ := AddCircle.homeomorphCircle one_ne_zero θ; !₂[z.re, z.im]
+
 /-- Explicit unfolding of `EuclideanGeometry.unitCircleJordanParam`. -/
 theorem unitCircleJordanParam_def (θ : AddCircle (1 : ℝ)) : unitCircleJordanParam θ =
     !₂[(AddCircle.homeomorphCircle one_ne_zero θ : ℂ).re,
       (AddCircle.homeomorphCircle one_ne_zero θ : ℂ).im] := by rfl
+
 /-- `EuclideanGeometry.unitCircleJordanParam` is a Jordan parametrization of the planar unit
 circle. -/
 theorem isJordanParam_unitCircleJordanParam : IsJordanParam unitCircleJordanParam := by
@@ -982,6 +1038,7 @@ theorem isJordanParam_unitCircleJordanParam : IsJordanParam unitCircleJordanPara
     simp only [unitCircleJordanParam_def, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one] at h0 h1
     exact (AddCircle.homeomorphCircle one_ne_zero).injective (Subtype.ext (Complex.ext h0 h1))
+
 /-- Non-vacuity witness: the Euclidean unit circle in `EuclideanSpace ℝ (Fin 2)` admits inscribed
 simple polygonal Jordan parametrizations of arbitrarily fine mesh. -/
 theorem exists_polygonal_isJordanParam_unitCircle {ε : ℝ} (hε : 0 < ε) :

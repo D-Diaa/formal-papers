@@ -87,6 +87,7 @@ namespace MeasureTheory
 /-- A Borel measure `μ` on `ℝ` has finite moments if every monomial `x ↦ x ^ n` is `μ`-integrable.
 -/
 def HasFiniteMoments (μ : Measure ℝ) : Prop := ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ
+
 @[simp, grind =] lemma hasFiniteMoments_iff {μ : Measure ℝ} :
     HasFiniteMoments μ ↔ ∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ := by rfl
 
@@ -140,6 +141,7 @@ theorem not_hasFiniteMoments_volume : ¬ HasFiniteMoments (volume : Measure ℝ)
 
 /-- The `L²(μ)` inner product of two real polynomials, defined as `∫ x, f(x) g(x) dμ`. -/
 def polyInner (μ : Measure ℝ) (f g : ℝ[X]) : ℝ := ∫ x, f.eval x * g.eval x ∂μ
+
 lemma polyInner_def (μ : Measure ℝ) (f g : ℝ[X]) :
     polyInner μ f g = ∫ x, f.eval x * g.eval x ∂μ := by rfl
 
@@ -147,27 +149,37 @@ section PolyInner
 variable (μ : Measure ℝ)
 @[simp, grind =] lemma polyInner_zero_left (g : ℝ[X]) : polyInner μ 0 g = 0 := by
   simp [polyInner_def]
+
 @[simp, grind =] lemma polyInner_zero_right (f : ℝ[X]) : polyInner μ f 0 = 0 := by
   simp [polyInner_def]
+
 lemma polyInner_comm (f g : ℝ[X]) : polyInner μ f g = polyInner μ g f := by
   simp_rw [polyInner_def, mul_comm]
+
 @[simp, grind =] lemma polyInner_neg_left (f g : ℝ[X]) :
     polyInner μ (-f) g = -polyInner μ f g := by simp [polyInner_def, integral_neg]
+
 @[simp, grind =] lemma polyInner_neg_right (f g : ℝ[X]) :
     polyInner μ f (-g) = -polyInner μ f g := by simp [polyInner_def, integral_neg]
+
 @[simp, grind =] lemma polyInner_C_mul_left (c : ℝ) (f g : ℝ[X]) :
     polyInner μ (C c * f) g = c * polyInner μ f g := by
   simp [polyInner_def, mul_assoc, integral_const_mul]
+
 @[simp, grind =] lemma polyInner_C_mul_right (c : ℝ) (f g : ℝ[X]) :
     polyInner μ f (C c * g) = c * polyInner μ f g := by
   rw [polyInner_comm, polyInner_C_mul_left, polyInner_comm]
+
 @[simp, grind =] lemma polyInner_smul_left (c : ℝ) (f g : ℝ[X]) :
     polyInner μ (c • f) g = c * polyInner μ f g := by rw [smul_eq_C_mul, polyInner_C_mul_left]
+
 @[simp, grind =] lemma polyInner_smul_right (c : ℝ) (f g : ℝ[X]) :
     polyInner μ f (c • g) = c * polyInner μ f g := by rw [smul_eq_C_mul, polyInner_C_mul_right]
+
 /-- Multiplication by any real polynomial is symmetric with respect to `polyInner μ`. -/
 lemma polyInner_mul_left_comm (Q f g : ℝ[X]) : polyInner μ (Q * f) g = polyInner μ f (Q * g) := by
   simp_rw [polyInner_def, eval_mul]; congr 1; ext x; ring
+
 /-- The polynomial quadratic form `polyInner μ f f` is nonnegative. -/
 lemma polyInner_self_nonneg (f : ℝ[X]) : 0 ≤ polyInner μ f f :=
   integral_nonneg fun x ↦ mul_self_nonneg (f.eval x)
@@ -180,26 +192,33 @@ lemma polyInner_add_left_of_integrable {f₁ f₂ g : ℝ[X]}
     (h₂ : Integrable (fun x : ℝ ↦ f₂.eval x * g.eval x) μ) :
     polyInner μ (f₁ + f₂) g = polyInner μ f₁ g + polyInner μ f₂ g := by
   simp_rw [polyInner_def, eval_add, add_mul]; exact integral_add h₁ h₂
+
 lemma polyInner_add_left (hμ : HasFiniteMoments μ) (f₁ f₂ g : ℝ[X]) :
     polyInner μ (f₁ + f₂) g = polyInner μ f₁ g + polyInner μ f₂ g :=
   polyInner_add_left_of_integrable (integrable_mul_eval_of_hasFiniteMoments hμ f₁ g)
     (integrable_mul_eval_of_hasFiniteMoments hμ f₂ g)
+
 lemma polyInner_add_right (hμ : HasFiniteMoments μ) (f g₁ g₂ : ℝ[X]) :
     polyInner μ f (g₁ + g₂) = polyInner μ f g₁ + polyInner μ f g₂ := by
   rw [polyInner_comm, polyInner_add_left hμ, polyInner_comm μ g₁ f, polyInner_comm μ g₂ f]
+
 lemma polyInner_sub_left (hμ : HasFiniteMoments μ) (f₁ f₂ g : ℝ[X]) :
     polyInner μ (f₁ - f₂) g = polyInner μ f₁ g - polyInner μ f₂ g := by
   rw [sub_eq_add_neg, polyInner_add_left hμ, polyInner_neg_left, sub_eq_add_neg]
+
 lemma polyInner_sub_right (hμ : HasFiniteMoments μ) (f g₁ g₂ : ℝ[X]) :
     polyInner μ f (g₁ - g₂) = polyInner μ f g₁ - polyInner μ f g₂ := by
   rw [polyInner_comm, polyInner_sub_left hμ, polyInner_comm μ g₁ f, polyInner_comm μ g₂ f]
+
 lemma polyInner_sum_left_of_integrable {ι : Type*} {s : Finset ι} {f : ι → ℝ[X]} {g : ℝ[X]}
     (hf : ∀ i ∈ s, Integrable (fun x : ℝ ↦ (f i).eval x * g.eval x) μ) :
     polyInner μ (∑ i ∈ s, f i) g = ∑ i ∈ s, polyInner μ (f i) g := by
   simp_rw [polyInner_def, eval_finsetSum, sum_mul]; exact integral_finsetSum s hf
+
 lemma polyInner_sum_left {ι : Type*} (hμ : HasFiniteMoments μ) (s : Finset ι) (f : ι → ℝ[X])
     (g : ℝ[X]) : polyInner μ (∑ i ∈ s, f i) g = ∑ i ∈ s, polyInner μ (f i) g :=
   polyInner_sum_left_of_integrable fun i _ ↦ integrable_mul_eval_of_hasFiniteMoments hμ (f i) g
+
 lemma polyInner_sum_right {ι : Type*} (hμ : HasFiniteMoments μ) (s : Finset ι) (f : ℝ[X])
     (g : ι → ℝ[X]) : polyInner μ f (∑ i ∈ s, g i) = ∑ i ∈ s, polyInner μ f (g i) := by
   rw [polyInner_comm, polyInner_sum_left hμ]
@@ -212,6 +231,7 @@ relation `⟨P m, P n⟩_μ = δ_{m, n}`. -/
 def IsOrthonormalPolySystem (μ : Measure ℝ) (P : ℕ → ℝ[X]) : Prop :=
   (∀ n, MemLp (fun x : ℝ ↦ (P n).eval x) 2 μ) ∧
     ∀ m n, polyInner μ (P m) (P n) = if m = n then 1 else 0
+
 @[simp, grind =] lemma isOrthonormalPolySystem_iff {μ : Measure ℝ} {P : ℕ → ℝ[X]} :
     IsOrthonormalPolySystem μ P ↔ (∀ n, MemLp (fun x : ℝ ↦ (P n).eval x) 2 μ) ∧
       ∀ m n, polyInner μ (P m) (P n) = if m = n then 1 else 0 := by rfl
@@ -220,17 +240,23 @@ section Orthonormal
 variable {μ : Measure ℝ} {P : ℕ → ℝ[X]}
 lemma IsOrthonormalPolySystem.memLp (hP : IsOrthonormalPolySystem μ P) (n : ℕ) :
     MemLp (fun x : ℝ ↦ (P n).eval x) 2 μ := hP.1 n
+
 lemma IsOrthonormalPolySystem.polyInner_eq (hP : IsOrthonormalPolySystem μ P) (m n : ℕ) :
     polyInner μ (P m) (P n) = if m = n then 1 else 0 := hP.2 m n
+
 lemma IsOrthonormalPolySystem.polyInner_self (hP : IsOrthonormalPolySystem μ P) (n : ℕ) :
     polyInner μ (P n) (P n) = 1 := by simpa using hP.2 n n
+
 lemma IsOrthonormalPolySystem.polyInner_ne (hP : IsOrthonormalPolySystem μ P) {m n : ℕ}
     (hmn : m ≠ n) : polyInner μ (P m) (P n) = 0 := by simpa [hmn] using hP.2 m n
+
 lemma IsOrthonormalPolySystem.integrable_mul (hP : IsOrthonormalPolySystem μ P) (m n : ℕ) :
     Integrable (fun x : ℝ ↦ (P m).eval x * (P n).eval x) μ :=
   (hP.memLp m).integrable_mul (hP.memLp n)
+
 lemma IsOrthonormalPolySystem.integrable_sq (hP : IsOrthonormalPolySystem μ P) (n : ℕ) :
     Integrable (fun x : ℝ ↦ (P n).eval x ^ 2) μ := by simpa only [sq] using hP.integrable_mul n n
+
 lemma IsOrthonormalPolySystem.ne_zero (hP : IsOrthonormalPolySystem μ P) (n : ℕ) : P n ≠ 0 := by
   intro h0; have h1 := hP.polyInner_self n; rw [h0, polyInner_zero_left] at h1; norm_num at h1
 
@@ -313,6 +339,7 @@ namespace Polynomial
 `K_N(x, y) = ∑_{k=0}^{N-1} P_k(x) P_k(y)`. -/
 def christoffelKernel (P : ℕ → ℝ[X]) (N : ℕ) (x y : ℝ) : ℝ :=
   ∑ k ∈ Finset.range N, (P k).eval x * (P k).eval y
+
 lemma christoffelKernel_def (P : ℕ → ℝ[X]) (N : ℕ) (x y : ℝ) :
     christoffelKernel P N x y = ∑ k ∈ Finset.range N, (P k).eval x * (P k).eval y := by rfl
 
@@ -320,28 +347,36 @@ section Kernel
 variable (P : ℕ → ℝ[X])
 @[simp, grind =] lemma christoffelKernel_zero (x y : ℝ) : christoffelKernel P 0 x y = 0 := by
   simp [christoffelKernel_def]
+
 lemma christoffelKernel_succ (N : ℕ) (x y : ℝ) :
     christoffelKernel P (N + 1) x y = christoffelKernel P N x y + (P N).eval x * (P N).eval y := by
   simp [christoffelKernel_def, Finset.sum_range_succ]
+
 lemma christoffelKernel_comm (N : ℕ) (x y : ℝ) :
     christoffelKernel P N x y = christoffelKernel P N y x := by
   simp only [christoffelKernel_def]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 lemma christoffelKernel_diag_eq_sum_sq (N : ℕ) (x : ℝ) :
     christoffelKernel P N x x = ∑ k ∈ Finset.range N, (P k).eval x ^ 2 := by
   simp only [christoffelKernel_def, sq]
+
 lemma christoffelKernel_diag_nonneg (N : ℕ) (x : ℝ) : 0 ≤ christoffelKernel P N x x := by
   rw [christoffelKernel_diag_eq_sum_sq]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 lemma continuous_christoffelKernel (N : ℕ) :
     Continuous (fun p : ℝ × ℝ ↦ christoffelKernel P N p.1 p.2) := by
   simp only [christoffelKernel_def]
   exact continuous_finsetSum _ fun k _ ↦
     ((P k).continuous.comp continuous_fst).mul ((P k).continuous.comp continuous_snd)
+
 lemma continuous_christoffelKernel_right (N : ℕ) (x : ℝ) :
     Continuous (fun y : ℝ ↦ christoffelKernel P N x y) :=
   (continuous_christoffelKernel P N).comp (continuous_const.prodMk continuous_id)
+
 lemma continuous_christoffelKernel_diag (N : ℕ) :
     Continuous (fun x : ℝ ↦ christoffelKernel P N x x) :=
   (continuous_christoffelKernel P N).comp (continuous_id.prodMk continuous_id)
+
 lemma measurable_christoffelKernel_diag (N : ℕ) :
     Measurable (fun x : ℝ ↦ christoffelKernel P N x x) :=
   (continuous_christoffelKernel_diag P N).measurable
@@ -392,9 +427,11 @@ lemma integral_christoffelKernel_mul_eval_of_le {μ : Measure ℝ} {P : ℕ → 
 def christoffelMeasure (μ : Measure ℝ) (P : ℕ → ℝ[X]) (N : ℕ) : Measure ℝ :=
   (ENNReal.ofReal (N : ℝ)⁻¹) •
     μ.withDensity (fun x ↦ ENNReal.ofReal (Polynomial.christoffelKernel P N x x))
+
 lemma christoffelMeasure_def (μ : Measure ℝ) (P : ℕ → ℝ[X]) (N : ℕ) :
     christoffelMeasure μ P N = (ENNReal.ofReal (N : ℝ)⁻¹) •
       μ.withDensity (fun x ↦ ENNReal.ofReal (Polynomial.christoffelKernel P N x x)) := by rfl
+
 @[simp, grind =] lemma christoffelMeasure_zero (μ : Measure ℝ) (P : ℕ → ℝ[X]) :
     christoffelMeasure μ P 0 = 0 := by simp [christoffelMeasure_def]
 
@@ -504,6 +541,7 @@ variable {K : Type*} [Field K]
 `polyAntideriv f = ∑_{k=0}^{\deg f} (f.coeff k / (k + 1)) X^{k + 1}`. -/
 def polyAntideriv (f : K[X]) : K[X] :=
   ∑ k ∈ Finset.range (f.natDegree + 1), monomial (k + 1) (f.coeff k / (k + 1 : K))
+
 lemma polyAntideriv_def (f : K[X]) : polyAntideriv f =
     ∑ k ∈ Finset.range (f.natDegree + 1), monomial (k + 1) (f.coeff k / (k + 1 : K)) := by rfl
 
@@ -524,12 +562,15 @@ lemma polyAntideriv_def (f : K[X]) : polyAntideriv f =
 
 @[simp, grind =] lemma polyAntideriv_zero : polyAntideriv (0 : K[X]) = 0 := by
   ext n; cases n <;> simp
+
 @[simp, grind =] lemma eval_zero_polyAntideriv (f : K[X]) : (polyAntideriv f).eval 0 = 0 := by
   rw [← coeff_zero_eq_eval_zero, coeff_polyAntideriv_zero]
+
 @[simp, grind =] lemma derivative_polyAntideriv [CharZero K] (f : K[X]) :
     (polyAntideriv f).derivative = f := by
   ext k; rw [coeff_derivative, coeff_polyAntideriv_succ]
   exact div_mul_cancel₀ (f.coeff k) (by exact_mod_cast Nat.succ_ne_zero k)
+
 lemma natDegree_polyAntideriv [CharZero K] {f : K[X]} (hf : f ≠ 0) :
     (polyAntideriv f).natDegree = f.natDegree + 1 := by
   apply le_antisymm
@@ -539,16 +580,21 @@ lemma natDegree_polyAntideriv [CharZero K] {f : K[X]} (hf : f ≠ 0) :
     | succ k => rw [coeff_polyAntideriv_succ, coeff_eq_zero_of_natDegree_lt (by omega), zero_div]
   · refine le_natDegree_of_ne_zero ?_; rw [coeff_polyAntideriv_succ]
     exact div_ne_zero (leadingCoeff_ne_zero.mpr hf) (by exact_mod_cast Nat.succ_ne_zero f.natDegree)
+
 @[simp, grind =] lemma polyAntideriv_add (f g : K[X]) :
     polyAntideriv (f + g) = polyAntideriv f + polyAntideriv g := by
   ext n; cases n <;> simp [add_div]
+
 @[simp, grind =] lemma polyAntideriv_neg (f : K[X]) :
     polyAntideriv (-f) = -polyAntideriv f := by ext n; cases n <;> simp [neg_div]
+
 @[simp, grind =] lemma polyAntideriv_sub (f g : K[X]) :
     polyAntideriv (f - g) = polyAntideriv f - polyAntideriv g := by
   rw [sub_eq_add_neg, polyAntideriv_add, polyAntideriv_neg, sub_eq_add_neg]
+
 @[simp, grind =] lemma polyAntideriv_smul (c : K) (f : K[X]) :
     polyAntideriv (c • f) = c • polyAntideriv f := by ext n; cases n <;> simp [mul_div_assoc]
+
 lemma polyAntideriv_eq_sum_Icc (f : K[X]) : polyAntideriv f =
     ∑ k ∈ Finset.Icc 1 (f.natDegree + 1), monomial k (f.coeff (k - 1) / (k : K)) := by
   rw [polyAntideriv_def]
@@ -563,19 +609,26 @@ variable {R : Type*} [CommSemiring R]
 
 /-- The linear span of a polynomial sequence `P : ℕ → R[X]`. -/
 def polySpan (P : ℕ → R[X]) : Submodule R R[X] := Submodule.span R (Set.range P)
+
 lemma polySpan_def (P : ℕ → R[X]) : polySpan P = Submodule.span R (Set.range P) := by rfl
+
 /-- The linear span of the first `N` polynomials `P 0, ..., P (N - 1)`. -/
 def polySpanPrefix (P : ℕ → R[X]) (N : ℕ) : Submodule R R[X] :=
   Submodule.span R (P '' Set.Iio N)
+
 lemma polySpanPrefix_def (P : ℕ → R[X]) (N : ℕ) :
     polySpanPrefix P N = Submodule.span R (P '' Set.Iio N) := by rfl
+
 lemma mem_polySpan_of_index (P : ℕ → R[X]) (n : ℕ) : P n ∈ polySpan P :=
   Submodule.subset_span ⟨n, rfl⟩
+
 lemma mem_polySpanPrefix_of_lt (P : ℕ → R[X]) {n N : ℕ} (hn : n < N) :
     P n ∈ polySpanPrefix P N := Submodule.subset_span ⟨n, hn, rfl⟩
+
 lemma polySpanPrefix_mono (P : ℕ → R[X]) {M N : ℕ} (hMN : M ≤ N) :
     polySpanPrefix P M ≤ polySpanPrefix P N :=
   Submodule.span_mono (Set.image_mono (Set.Iio_subset_Iio hMN))
+
 lemma polySpanPrefix_le_polySpan (P : ℕ → R[X]) (N : ℕ) : polySpanPrefix P N ≤ polySpan P :=
   Submodule.span_mono (Set.image_subset_range P (Set.Iio N))
 
@@ -608,6 +661,7 @@ def stabilizationSubring (P : ℕ → R[X]) : Subalgebra R R[X] where
 
 @[simp, grind =] lemma mem_stabilizationSubring_iff {P : ℕ → R[X]} {s : R[X]} :
     s ∈ stabilizationSubring P ↔ ∀ n : ℕ, s * P n ∈ polySpan P := by rfl
+
 lemma mul_mem_polySpan_of_mem_stabilizationSubring {P : ℕ → R[X]} {s q : R[X]}
     (hs : s ∈ stabilizationSubring P) (hq : q ∈ polySpan P) : s * q ∈ polySpan P :=
   mul_mem_polySpan_of_forall (mem_stabilizationSubring_iff.mp hs) hq
@@ -651,12 +705,16 @@ theorem mem_polySpanPrefix_of_mem_polySpan_of_natDegree_le {R : Type*} [CommRing
 /-- Signed-index polynomial shift: `shiftedPoly P k = P k.toNat` for `0 ≤ k` and `0` for `k < 0`. -/
 def shiftedPoly {R : Type*} [Semiring R] (P : ℕ → R[X]) (k : ℤ) : R[X] :=
   if 0 ≤ k then P k.toNat else 0
+
 lemma shiftedPoly_def {R : Type*} [Semiring R] (P : ℕ → R[X]) (k : ℤ) :
     shiftedPoly P k = if 0 ≤ k then P k.toNat else 0 := by rfl
+
 @[simp, grind =] lemma shiftedPoly_of_nonneg {R : Type*} [Semiring R] {P : ℕ → R[X]} {k : ℤ}
     (hk : 0 ≤ k) : shiftedPoly P k = P k.toNat := by simp [shiftedPoly_def, hk]
+
 @[grind =] lemma shiftedPoly_natCast {R : Type*} [Semiring R] (P : ℕ → R[X]) (n : ℕ) :
     shiftedPoly P (n : ℤ) = P n := by simp
+
 @[simp, grind =] lemma shiftedPoly_of_neg {R : Type*} [Semiring R] {P : ℕ → R[X]} {k : ℤ}
     (hk : k < 0) : shiftedPoly P k = 0 := by simp [shiftedPoly_def, not_le.mpr hk]
 
@@ -665,6 +723,7 @@ and coefficients `u : ℕ → ℤ → R` if `Q * P n = ∑_{j=-L}^{L} u(n, j) P_
 def SatisfiesBandRecurrence {R : Type*} [Semiring R] (P : ℕ → R[X]) (Q : R[X]) (L : ℕ)
     (u : ℕ → ℤ → R) : Prop :=
   ∀ n : ℕ, Q * P n = ∑ j ∈ Finset.Icc (-(L : ℤ)) L, C (u n j) * shiftedPoly P ((n : ℤ) + j)
+
 @[simp, grind =] lemma satisfiesBandRecurrence_iff {R : Type*} [Semiring R] {P : ℕ → R[X]}
     {Q : R[X]} {L : ℕ} {u : ℕ → ℤ → R} :
     SatisfiesBandRecurrence P Q L u ↔ ∀ n : ℕ, Q * P n =
@@ -698,13 +757,16 @@ namespace MeasureTheory
 `stabilizerRecCoeff μ P Q n j = ⟨Q * P n, P (n + j)⟩_μ` when `0 ≤ n + j` and `0` otherwise. -/
 def stabilizerRecCoeff (μ : Measure ℝ) (P : ℕ → ℝ[X]) (Q : ℝ[X]) (n : ℕ) (j : ℤ) : ℝ :=
   if 0 ≤ (n : ℤ) + j then polyInner μ (Q * P n) (P ((n : ℤ) + j).toNat) else 0
+
 lemma stabilizerRecCoeff_def (μ : Measure ℝ) (P : ℕ → ℝ[X]) (Q : ℝ[X]) (n : ℕ) (j : ℤ) :
     stabilizerRecCoeff μ P Q n j =
       if 0 ≤ (n : ℤ) + j then polyInner μ (Q * P n) (P ((n : ℤ) + j).toNat) else 0 := by rfl
+
 @[simp, grind =] lemma stabilizerRecCoeff_of_nonneg {μ : Measure ℝ} {P : ℕ → ℝ[X]} {Q : ℝ[X]}
     {n : ℕ} {j : ℤ} (h : 0 ≤ (n : ℤ) + j) :
     stabilizerRecCoeff μ P Q n j = polyInner μ (Q * P n) (P ((n : ℤ) + j).toNat) := by
   simp [stabilizerRecCoeff_def, h]
+
 @[simp, grind =] lemma stabilizerRecCoeff_of_neg {μ : Measure ℝ} {P : ℕ → ℝ[X]} {Q : ℝ[X]}
     {n : ℕ} {j : ℤ} (h : (n : ℤ) + j < 0) : stabilizerRecCoeff μ P Q n j = 0 := by
   simp [stabilizerRecCoeff_def, not_le.mpr h]
@@ -883,16 +945,21 @@ variable {R : Type*} [CommSemiring R]
 
 /-- First-order polynomial differential operator `L(f) = F * f' + G * f`. -/
 def firstOrderDiffOp (F G f : R[X]) : R[X] := F * f.derivative + G * f
+
 lemma firstOrderDiffOp_def (F G f : R[X]) :
     firstOrderDiffOp F G f = F * f.derivative + G * f := by rfl
+
 @[simp, grind =] lemma firstOrderDiffOp_zero (F G : R[X]) : firstOrderDiffOp F G 0 = 0 := by
   simp [firstOrderDiffOp_def]
+
 @[simp, grind =] lemma firstOrderDiffOp_add (F G f g : R[X]) :
     firstOrderDiffOp F G (f + g) = firstOrderDiffOp F G f + firstOrderDiffOp F G g := by
   simp only [firstOrderDiffOp_def, derivative_add]; ring
+
 @[simp, grind =] lemma firstOrderDiffOp_smul (F G : R[X]) (c : R) (f : R[X]) :
     firstOrderDiffOp F G (c • f) = c • firstOrderDiffOp F G f := by
   simp only [firstOrderDiffOp_def, derivative_smul, smul_add, mul_smul_comm]
+
 /-- Product rule for the first-order polynomial differential operator `F * ∂ + G`. -/
 lemma firstOrderDiffOp_mul (F G f g : R[X]) :
     firstOrderDiffOp F G (f * g) = f * (F * g.derivative) + g * firstOrderDiffOp F G f := by
@@ -901,13 +968,17 @@ lemma firstOrderDiffOp_mul (F G f g : R[X]) :
 /-- Second-order polynomial Sturm–Liouville operator `L(f) = p * f'' + q * f' + r * f`. -/
 def sturmLiouvilleOp (p q r f : R[X]) : R[X] :=
   p * f.derivative.derivative + q * f.derivative + r * f
+
 lemma sturmLiouvilleOp_def (p q r f : R[X]) :
     sturmLiouvilleOp p q r f = p * f.derivative.derivative + q * f.derivative + r * f := by rfl
+
 @[simp, grind =] lemma sturmLiouvilleOp_zero (p q r : R[X]) : sturmLiouvilleOp p q r 0 = 0 := by
   simp [sturmLiouvilleOp_def]
+
 @[simp, grind =] lemma sturmLiouvilleOp_add (p q r f g : R[X]) :
     sturmLiouvilleOp p q r (f + g) = sturmLiouvilleOp p q r f + sturmLiouvilleOp p q r g := by
   simp only [sturmLiouvilleOp_def, derivative_add]; ring
+
 @[simp, grind =] lemma sturmLiouvilleOp_smul (p q r : R[X]) (c : R) (f : R[X]) :
     sturmLiouvilleOp p q r (c • f) = c • sturmLiouvilleOp p q r f := by
   simp only [sturmLiouvilleOp_def, derivative_smul, smul_add, mul_smul_comm]
@@ -922,28 +993,37 @@ variable {R : Type*} [CommRing R]
 
 /-- First-order Darboux factorization operator `A(f) = b * f' - g * f`. -/
 def darbouxFactorOp (b g f : R[X]) : R[X] := b * f.derivative - g * f
+
 lemma darbouxFactorOp_def (b g f : R[X]) :
     darbouxFactorOp b g f = b * f.derivative - g * f := by rfl
+
 @[simp, grind =] lemma darbouxFactorOp_zero (b g : R[X]) : darbouxFactorOp b g 0 = 0 := by
   simp [darbouxFactorOp_def]
+
 @[simp, grind =] lemma darbouxFactorOp_add (b g f h : R[X]) :
     darbouxFactorOp b g (f + h) = darbouxFactorOp b g f + darbouxFactorOp b g h := by
   simp only [darbouxFactorOp_def, derivative_add]; ring
+
 @[simp, grind =] lemma darbouxFactorOp_sub (b g f h : R[X]) :
     darbouxFactorOp b g (f - h) = darbouxFactorOp b g f - darbouxFactorOp b g h := by
   simp only [darbouxFactorOp_def, derivative_sub]; ring
+
 @[simp, grind =] lemma darbouxFactorOp_neg (b g f : R[X]) :
     darbouxFactorOp b g (-f) = -darbouxFactorOp b g f := by
   simp only [darbouxFactorOp_def, derivative_neg]; ring
+
 @[simp, grind =] lemma darbouxFactorOp_smul (b g : R[X]) (c : R) (f : R[X]) :
     darbouxFactorOp b g (c • f) = c • darbouxFactorOp b g f := by
   simp only [darbouxFactorOp_def, derivative_smul, smul_sub, mul_smul_comm]
+
 lemma darbouxFactorOp_eq_firstOrderDiffOp (b g f : R[X]) :
     darbouxFactorOp b g f = firstOrderDiffOp b (-g) f := by
   simp [darbouxFactorOp_def, firstOrderDiffOp_def, sub_eq_add_neg]
+
 lemma darbouxFactorOp_mul (b g f h : R[X]) :
     darbouxFactorOp b g (f * h) = f * (b * h.derivative) + h * darbouxFactorOp b g f := by
   simp only [darbouxFactorOp_def, derivative_mul]; ring
+
 /-- Composition of two first-order Darboux factor operators is a second-order Sturm–Liouville
 operator. -/
 theorem darbouxFactorOp_comp (b₁ g₁ b₂ g₂ f : R[X]) :
@@ -955,8 +1035,10 @@ end PolyDiffOpsRing
 
 /-- Analytic first-order differential operator `(F ∂ + G) f (x) = F(x) f'(x) + G(x) f(x)`. -/
 def firstOrderDiffAnalyticOp (F G f : ℝ → ℝ) (x : ℝ) : ℝ := F x * deriv f x + G x * f x
+
 lemma firstOrderDiffAnalyticOp_def (F G f : ℝ → ℝ) (x : ℝ) :
     firstOrderDiffAnalyticOp F G f x = F x * deriv f x + G x * f x := by rfl
+
 /-- Product rule for the analytic first-order differential operator at a point of differentiability.
 -/
 lemma firstOrderDiffAnalyticOp_mul {F G f g : ℝ → ℝ} {x : ℝ}
@@ -964,6 +1046,7 @@ lemma firstOrderDiffAnalyticOp_mul {F G f g : ℝ → ℝ} {x : ℝ}
     firstOrderDiffAnalyticOp F G (fun t ↦ f t * g t) x =
       f x * (F x * deriv g x) + g x * firstOrderDiffAnalyticOp F G f x := by
   simp only [firstOrderDiffAnalyticOp_def, deriv_fun_mul hf hg]; ring
+
 lemma firstOrderDiffAnalyticOp_eval (F G f : ℝ[X]) (x : ℝ) :
     (firstOrderDiffOp F G f).eval x =
       firstOrderDiffAnalyticOp (fun t ↦ F.eval t) (fun t ↦ G.eval t) (fun t ↦ f.eval t) x := by
@@ -974,9 +1057,11 @@ lemma firstOrderDiffAnalyticOp_eval (F G f : ℝ[X]) (x : ℝ) :
 `L(f)(x) = p(x) f''(x) + q(x) f'(x) + r(x) f(x)`. -/
 def sturmLiouvilleAnalyticOp (p q r f : ℝ → ℝ) (x : ℝ) : ℝ :=
   p x * deriv (deriv f) x + q x * deriv f x + r x * f x
+
 lemma sturmLiouvilleAnalyticOp_def (p q r f : ℝ → ℝ) (x : ℝ) :
     sturmLiouvilleAnalyticOp p q r f x =
       p x * deriv (deriv f) x + q x * deriv f x + r x * f x := by rfl
+
 lemma sturmLiouvilleAnalyticOp_eval (p q r f : ℝ[X]) (x : ℝ) :
     (sturmLiouvilleOp p q r f).eval x = sturmLiouvilleAnalyticOp (fun t ↦ p.eval t)
       (fun t ↦ q.eval t) (fun t ↦ r.eval t) (fun t ↦ f.eval t) x := by
@@ -1196,16 +1281,20 @@ namespace MeasureTheory
 density `W`. -/
 def weightedIntervalMeasure (W : ℝ → ℝ) (a b : ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioc a b)).withDensity fun x ↦ ENNReal.ofReal (W x)
+
 lemma weightedIntervalMeasure_def (W : ℝ → ℝ) (a b : ℝ) : weightedIntervalMeasure W a b =
     (volume.restrict (Set.Ioc a b)).withDensity fun x ↦ ENNReal.ofReal (W x) := by rfl
+
 @[simp, grind =] lemma weightedIntervalMeasure_of_ge (W : ℝ → ℝ) {a b : ℝ} (hba : b ≤ a) :
     weightedIntervalMeasure W a b = 0 := by
   rw [weightedIntervalMeasure_def, Set.Ioc_eq_empty (not_lt.mpr hba), Measure.restrict_empty]; simp
+
 lemma weightedIntervalMeasure_compl_Ioc_eq_zero (W : ℝ → ℝ) (a b : ℝ) :
     weightedIntervalMeasure W a b (Set.Ioc a b)ᶜ = 0 := by
   rw [weightedIntervalMeasure_def]
   exact withDensity_absolutelyContinuous _ _ <| by
     rw [Measure.restrict_apply measurableSet_Ioc.compl, Set.compl_inter_self, measure_empty]
+
 lemma weightedIntervalMeasure_compl_Icc_eq_zero (W : ℝ → ℝ) (a b : ℝ) :
     weightedIntervalMeasure W a b (Set.Icc a b)ᶜ = 0 :=
   measure_mono_null (Set.compl_subset_compl.mpr Set.Ioc_subset_Icc_self)

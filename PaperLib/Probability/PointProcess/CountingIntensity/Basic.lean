@@ -77,47 +77,61 @@ namespace ProbabilityTheory
 section OrderlyJumpCounting
 /-- Orderly jump sequence `τ : ℕ → ℝ`: `0 ≤ τ 0`, `StrictMono τ`, and `Tendsto τ atTop atTop`. -/
 def IsOrderlyJumpSeq (τ : ℕ → ℝ) : Prop := 0 ≤ τ 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop
+
 /-- Defining equation for `IsOrderlyJumpSeq`. -/
 theorem isOrderlyJumpSeq_def (τ : ℕ → ℝ) :
     IsOrderlyJumpSeq τ = (0 ≤ τ 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop) := rfl
+
 /-- Characterization of an orderly jump sequence `τ`. -/
 @[simp, grind =] theorem isOrderlyJumpSeq_iff {τ : ℕ → ℝ} :
     IsOrderlyJumpSeq τ ↔ 0 ≤ τ 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop := Iff.rfl
+
 /-- Initial epoch non-negativity `0 ≤ τ 0` for an orderly jump sequence `τ`. -/
 theorem IsOrderlyJumpSeq.zero_nonneg {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) : 0 ≤ τ 0 := hτ.1
+
 /-- Strict monotonicity of an orderly jump sequence `τ`. -/
 theorem IsOrderlyJumpSeq.strictMono {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) : StrictMono τ := hτ.2.1
+
 /-- Every epoch `τ n` of an orderly jump sequence `τ` is non-negative. -/
 theorem IsOrderlyJumpSeq.nonneg {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (n : ℕ) : 0 ≤ τ n :=
   hτ.zero_nonneg.trans (hτ.strictMono.monotone (Nat.zero_le n))
+
 /-- Divergence `τ n → +∞` as `n → ∞` for an orderly jump sequence `τ`. -/
 theorem IsOrderlyJumpSeq.tendsto_atTop {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) :
     Tendsto τ atTop atTop := hτ.2.2
+
 /-- For an orderly jump sequence `τ` and any `t ∈ ℝ`, eventually `t < τ n`. -/
 theorem IsOrderlyJumpSeq.exists_forall_gt {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (t : ℝ) :
     ∃ M : ℕ, ∀ n ≥ M, t < τ n := by
   obtain ⟨M, hM⟩ := (Filter.tendsto_atTop_atTop.mp hτ.tendsto_atTop) (t + 1)
   exact ⟨M, fun n hn ↦ (by linarith [hM M le_rfl] : t < τ M).trans_le (hτ.strictMono.monotone hn)⟩
+
 private lemma IsOrderlyJumpSeq.bddAbove_succ_set {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (t : ℝ) :
     BddAbove {k : ℕ | ∃ n : ℕ, τ n ≤ t ∧ k = n + 1} := by
   obtain ⟨M, hM⟩ := hτ.exists_forall_gt t; refine ⟨M, fun k ⟨n, hn, hk⟩ ↦ ?_⟩; subst hk
   by_contra hgt; push Not at hgt; exact (hM n (Nat.le_of_lt_succ hgt)).not_ge hn
+
 /-- Positive witness: `n ↦ (n : ℝ)` is an orderly jump sequence. -/
 theorem exists_isOrderlyJumpSeq : ∃ τ : ℕ → ℝ, IsOrderlyJumpSeq τ :=
   ⟨fun n ↦ (n : ℝ), by simp, Nat.strictMono_cast, tendsto_natCast_atTop_atTop⟩
+
 /-- Negative witness: `n ↦ 1 - 1 / ((n : ℝ) + 1)` is bounded, hence not an orderly jump sequence. -/
 theorem exists_not_isOrderlyJumpSeq : ∃ τ : ℕ → ℝ, ¬ IsOrderlyJumpSeq τ :=
   ⟨fun n ↦ 1 - 1 / ((n : ℝ) + 1), fun h ↦ by
     obtain ⟨N, hN⟩ := (Filter.tendsto_atTop_atTop.mp h.tendsto_atTop) 1
     linarith [hN N le_rfl, sub_lt_self (1 : ℝ) (by positivity : (0 : ℝ) < 1 / ((N : ℝ) + 1))]⟩
+
 /-- Epoch counting function `N_τ(t) = sup {n + 1 : τ n ≤ t}` in `ℕ` (`sup ∅ = 0`). -/
 def epochCount (τ : ℕ → ℝ) (t : ℝ) : ℕ := sSup {k : ℕ | ∃ n : ℕ, τ n ≤ t ∧ k = n + 1}
+
 /-- Defining equation for `epochCount` as a function of time `t`. -/
 theorem epochCount_def (τ : ℕ → ℝ) :
     epochCount τ = fun t ↦ sSup {k : ℕ | ∃ n : ℕ, τ n ≤ t ∧ k = n + 1} := rfl
+
 /-- Pointwise evaluation of `epochCount τ` at time `t`. -/
 @[simp, grind =] theorem epochCount_apply (τ : ℕ → ℝ) (t : ℝ) :
     epochCount τ t = sSup {k : ℕ | ∃ n : ℕ, τ n ≤ t ∧ k = n + 1} := rfl
+
 /-- Lower Galois correspondence for orderly `τ`: `n + 1 ≤ epochCount τ t ↔ τ n ≤ t`. -/
 theorem add_one_le_epochCount_iff {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (n : ℕ) (t : ℝ) :
     n + 1 ≤ epochCount τ t ↔ τ n ≤ t := by
@@ -128,28 +142,34 @@ theorem add_one_le_epochCount_iff {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ)
     omega
   obtain ⟨m, hm_le, _⟩ := Nat.sSup_mem hne (hτ.bddAbove_succ_set t)
   exact (hτ.strictMono.monotone (by omega : n ≤ m)).trans hm_le
+
 /-- Upper Galois correspondence for orderly `τ`: `epochCount τ t ≤ n ↔ t < τ n`. -/
 theorem epochCount_le_iff_lt {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (n : ℕ) (t : ℝ) :
     epochCount τ t ≤ n ↔ t < τ n := by
   rw [← not_lt, ← Nat.add_one_le_iff, add_one_le_epochCount_iff hτ, not_le]
+
 /-- Zero-count characterization for orderly `τ`: `epochCount τ t = 0 ↔ t < τ 0`. -/
 @[grind =] theorem epochCount_eq_zero_iff {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (t : ℝ) :
     epochCount τ t = 0 ↔ t < τ 0 := by rw [← Nat.le_zero, epochCount_le_iff_lt hτ 0 t]
+
 /-- If `0 < τ 0` for an orderly jump sequence `τ`, then `epochCount τ 0 = 0`. -/
 theorem epochCount_zero_of_pos {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (hτ0 : 0 < τ 0) :
     epochCount τ 0 = 0 := (epochCount_eq_zero_iff hτ 0).mpr hτ0
+
 /-- Monotonicity of `epochCount τ` on `ℝ` for an orderly jump sequence `τ`. -/
 theorem epochCount_mono {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) : Monotone (epochCount τ) := by
   intro s t hst; rcases eq_or_ne (epochCount τ s) 0 with h0 | hpos; · omega
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hpos
   exact hm ▸ (add_one_le_epochCount_iff hτ m t).mpr
     (((add_one_le_epochCount_iff hτ m s).mp (hm ▸ le_rfl)).trans hst)
+
 /-- Right-continuity of `epochCount τ` at every `t ∈ ℝ` for an orderly jump sequence `τ`. -/
 theorem continuousWithinAt_Ici_epochCount {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (t : ℝ) :
     ContinuousWithinAt (epochCount τ) (Ici t) t := by
   rw [ContinuousWithinAt, nhds_discrete, tendsto_pure, eventually_nhdsWithin_iff]
   filter_upwards [Iio_mem_nhds ((epochCount_le_iff_lt hτ _ t).mp le_rfl)] with s hs hts
   exact le_antisymm ((epochCount_le_iff_lt hτ _ s).mpr hs) (epochCount_mono hτ hts)
+
 /-- Left-hand unit-jump bound for an orderly jump sequence `τ` at `t ∈ ℝ`. -/
 theorem exists_unit_jump_epochCount {τ : ℕ → ℝ} (hτ : IsOrderlyJumpSeq τ) (t : ℝ) :
     ∃ δ > 0, ∀ s, t - δ < s → s < t → epochCount τ t - epochCount τ s ≤ 1 := by
@@ -170,13 +190,16 @@ variable {Ω : Type*}
 /-- Adapted stopping-time sequence: `{ω | τ n ω ≤ t}` is `ℱ t`-measurable for all `n, t`. -/
 def IsAdaptedStoppingSeq {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) (τ : ℕ → Ω → ℝ) : Prop :=
   ∀ n t, MeasurableSet[ℱ t] {ω | τ n ω ≤ t}
+
 /-- Defining equation for `IsAdaptedStoppingSeq`. -/
 theorem isAdaptedStoppingSeq_def {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) (τ : ℕ → Ω → ℝ) :
     IsAdaptedStoppingSeq ℱ τ = ∀ n t, MeasurableSet[ℱ t] {ω | τ n ω ≤ t} := rfl
+
 /-- Characterization of an `ℱ`-adapted stopping-time sequence `τ`. -/
 @[simp, grind =] theorem isAdaptedStoppingSeq_iff {m : MeasurableSpace Ω} {ℱ : Filtration ℝ m}
     {τ : ℕ → Ω → ℝ} : IsAdaptedStoppingSeq ℱ τ ↔ ∀ n t, MeasurableSet[ℱ t] {ω | τ n ω ≤ t} :=
   Iff.rfl
+
 /-- Positive witness on `ℝ`: a non-constant orderly jump sequence adapted to the top filtration. -/
 theorem exists_isAdaptedStoppingSeq : ∃ (ℱ : Filtration ℝ Real.measurableSpace) (τ : ℕ → ℝ → ℝ),
     (∀ ω, IsOrderlyJumpSeq fun n ↦ τ n ω) ∧ (∃ x y, τ 0 x ≠ τ 0 y) ∧ IsAdaptedStoppingSeq ℱ τ := by
@@ -187,6 +210,7 @@ theorem exists_isAdaptedStoppingSeq : ∃ (ℱ : Filtration ℝ Real.measurableS
     exact ⟨N, fun k hk ↦ by linarith [hN k hk, le_max_right ω 0]⟩
   · change MeasurableSet ((fun ω : ℝ ↦ max ω 0 + (n : ℝ)) ⁻¹' Iic t)
     exact ((measurable_id.max measurable_const).add measurable_const) measurableSet_Iic
+
 /-- Negative witness on `ℝ`: Borel-measurable maps failing adaptedness to the bottom filtration. -/
 theorem exists_not_isAdaptedStoppingSeq : ∃ (ℱ : Filtration ℝ Real.measurableSpace) (τ : ℕ → ℝ → ℝ),
     (∀ n, Measurable (τ n)) ∧ ¬ IsAdaptedStoppingSeq ℱ τ := by
@@ -194,15 +218,19 @@ theorem exists_not_isAdaptedStoppingSeq : ∃ (ℱ : Filtration ℝ Real.measura
   rcases MeasurableSpace.measurableSet_bot_iff.mp (h 0 0) with he | hu
   · exact Set.eq_empty_iff_forall_notMem.mp he 0 (le_rfl : (0 : ℝ) ≤ 0)
   · exact absurd (Set.eq_univ_iff_forall.mp hu 1 : (1 : ℝ) ≤ 0) (by norm_num)
+
 /-- Sequential counting process `N_t(ω) = ∑' n : ℕ, 1_{[τ_n(ω), ∞)}(t)`. -/
 def seqCountingProcess (τ : ℕ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   ∑' n : ℕ, (Ici (τ n ω)).indicator (1 : ℝ → ℝ) t
+
 /-- Defining equation for `seqCountingProcess` as a stochastic process `(t, ω) ↦ N_t(ω)`. -/
 theorem seqCountingProcess_def (τ : ℕ → Ω → ℝ) :
     seqCountingProcess τ = fun t ω ↦ ∑' n : ℕ, (Ici (τ n ω)).indicator (1 : ℝ → ℝ) t := rfl
+
 /-- Pointwise evaluation of `seqCountingProcess τ` at time `t` and outcome `ω`. -/
 @[simp, grind =] theorem seqCountingProcess_apply (τ : ℕ → Ω → ℝ) (t : ℝ) (ω : Ω) :
     seqCountingProcess τ t ω = ∑' n : ℕ, (Ici (τ n ω)).indicator (1 : ℝ → ℝ) t := rfl
+
 /-- Local finite-sum truncation of `seqCountingProcess` when `τ n ω > t` for all `n ≥ M`. -/
 theorem seqCountingProcess_eq_sum_range_of_gt {τ : ℕ → Ω → ℝ} {t : ℝ} {ω : Ω} {M : ℕ}
     (hM : ∀ n ≥ M, t < τ n ω) : seqCountingProcess τ t ω =
@@ -211,6 +239,7 @@ theorem seqCountingProcess_eq_sum_range_of_gt {τ : ℕ → Ω → ℝ} {t : ℝ
   · refine Finset.sum_congr rfl fun n _ ↦ ?_; by_cases h : τ n ω ≤ t <;> simp [Set.indicator, h]
   · intro n hn
     exact Set.indicator_of_notMem (not_le.mpr (hM n (not_lt.mp (Finset.mem_range.not.mp hn)))) _
+
 /-- Along any orderly jump trajectory `n ↦ τ n ω`, `seqCountingProcess` agrees with `epochCount`. -/
 theorem seqCountingProcess_eq_epochCount {τ : ℕ → Ω → ℝ} {ω : Ω}
     (hτ : IsOrderlyJumpSeq fun n ↦ τ n ω) (t : ℝ) :
@@ -222,6 +251,7 @@ theorem seqCountingProcess_eq_epochCount {τ : ℕ → Ω → ℝ} {ω : Ω}
     Set.indicator_of_mem
       ((add_one_le_epochCount_iff hτ n t).mp (Nat.succ_le_of_lt (Finset.mem_range.mp hn))) _
   rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+
 /-- Adaptedness of `seqCountingProcess τ` for `ℱ`-adapted `τ` locally finite in time. -/
 theorem IsAdaptedStoppingSeq.adapted_seqCountingProcess {m : MeasurableSpace Ω}
     {ℱ : Filtration ℝ m} {τ : ℕ → Ω → ℝ} (hτ : IsAdaptedStoppingSeq ℱ τ)
@@ -232,6 +262,7 @@ theorem IsAdaptedStoppingSeq.adapted_seqCountingProcess {m : MeasurableSpace Ω}
     (tendsto_pi_nhds.mpr fun ω ↦ ?_)
   obtain ⟨M, hM⟩ := hloc t ω; exact tendsto_atTop_of_eventually_const (i₀ := M) fun K hK ↦
     (seqCountingProcess_eq_sum_range_of_gt fun n hn ↦ hM n (hK.trans hn)).symm
+
 /-- Strong adaptedness of `seqCountingProcess τ` for `ℱ`-adapted `τ` locally finite in time. -/
 theorem IsAdaptedStoppingSeq.stronglyAdapted_seqCountingProcess {m : MeasurableSpace Ω}
     {ℱ : Filtration ℝ m} {τ : ℕ → Ω → ℝ} (hτ : IsAdaptedStoppingSeq ℱ τ)
@@ -243,38 +274,49 @@ section StochasticIntensity
 variable {Ω : Type*}
 /-- Integrated intensity `Λ_t(ω) = ∫ s in Ioc 0 t, r s ω` on `(0, t]`. -/
 def integratedIntensity (r : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ := ∫ s in Ioc 0 t, r s ω
+
 /-- Defining equation for `integratedIntensity` as a stochastic process. -/
 theorem integratedIntensity_def (r : ℝ → Ω → ℝ) :
     integratedIntensity r = fun t ω ↦ ∫ s in Ioc 0 t, r s ω := rfl
+
 /-- Pointwise evaluation of `integratedIntensity r` at time `t` and outcome `ω`. -/
 @[simp, grind =] theorem integratedIntensity_apply (r : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) :
     integratedIntensity r t ω = ∫ s in Ioc 0 t, r s ω := rfl
+
 /-- For `t ≤ 0`, `integratedIntensity r t ω` vanishes because `(0, t] = ∅`. -/
 theorem integratedIntensity_eq_zero_of_nonpos (r : ℝ → Ω → ℝ) {t : ℝ} (ht : t ≤ 0) (ω : Ω) :
     integratedIntensity r t ω = 0 := by simp [Ioc_eq_empty (not_lt.mpr ht)]
+
 /-- At `t = 0`, `integratedIntensity r 0 ω = 0`. -/
 @[grind =] theorem integratedIntensity_zero (r : ℝ → Ω → ℝ) (ω : Ω) :
     integratedIntensity r 0 ω = 0 := integratedIntensity_eq_zero_of_nonpos r le_rfl ω
+
 /-- The difference of two integrated intensities vanishes on `(-∞, 0]`. -/
 theorem integratedIntensity_sub_eq_zero_of_nonpos (r₁ r₂ : ℝ → Ω → ℝ) {t : ℝ} (ht : t ≤ 0) :
     (integratedIntensity r₁ - integratedIntensity r₂) t = 0 := by
   ext ω; simp [Ioc_eq_empty (not_lt.mpr ht)]
+
 /-- Pathwise interval splitting `Λ_t(ω) - Λ_s(ω) = ∫ u in Ioc s t, r u ω` for `0 ≤ s ≤ t`. -/
 theorem integratedIntensity_sub_eq_setIntegral_Ioc {r : ℝ → Ω → ℝ} {s t : ℝ} {ω : Ω} (hs : 0 ≤ s)
     (hst : s ≤ t) (hint : IntegrableOn (fun u ↦ r u ω) (Ioc 0 t)) :
     integratedIntensity r t ω - integratedIntensity r s ω = ∫ u in Ioc s t, r u ω :=
   setIntegral_Ioc_sub hs hst hint
+
 /-- Compensated counting process `compensatedCount N r t ω = N t ω - integratedIntensity r t ω`. -/
 def compensatedCount (N r : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ := N t ω - integratedIntensity r t ω
+
 /-- Defining equation for `compensatedCount` as a stochastic process. -/
 theorem compensatedCount_def (N r : ℝ → Ω → ℝ) :
     compensatedCount N r = fun t ω ↦ N t ω - integratedIntensity r t ω := rfl
+
 /-- Pointwise evaluation of `compensatedCount N r` at time `t` and outcome `ω`. -/
 @[simp, grind =] theorem compensatedCount_apply (N r : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) :
     compensatedCount N r t ω = N t ω - integratedIntensity r t ω := rfl
+
 /-- At `t = 0`, `compensatedCount N r 0 ω = N 0 ω`. -/
 @[grind =] theorem compensatedCount_zero (N r : ℝ → Ω → ℝ) (ω : Ω) :
     compensatedCount N r 0 ω = N 0 ω := by simp
+
 /-- `(ℱ, P)`-stochastic intensity of `N`: non-negative locally integrable `r` with adapted
 integrable `integratedIntensity r` and `(ℱ, P)`-martingale `compensatedCount N r`. -/
 def IsStochasticIntensity {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) (P : Measure Ω)
@@ -282,12 +324,14 @@ def IsStochasticIntensity {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) (P :
   (∀ t ≥ 0, ∀ ω, 0 ≤ r t ω) ∧ (∀ t ≥ 0, ∀ ω, IntegrableOn (fun s ↦ r s ω) (Ioc 0 t)) ∧
     Adapted ℱ (integratedIntensity r) ∧ (∀ t, Integrable (integratedIntensity r t) P) ∧
     Martingale (compensatedCount N r) ℱ P
+
 /-- Defining equation for `IsStochasticIntensity`. -/
 theorem isStochasticIntensity_def {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) (P : Measure Ω)
     (N r : ℝ → Ω → ℝ) : IsStochasticIntensity ℱ P N r =
       ((∀ t ≥ 0, ∀ ω, 0 ≤ r t ω) ∧ (∀ t ≥ 0, ∀ ω, IntegrableOn (fun s ↦ r s ω) (Ioc 0 t)) ∧
       Adapted ℱ (integratedIntensity r) ∧ (∀ t, Integrable (integratedIntensity r t) P) ∧
       Martingale (compensatedCount N r) ℱ P) := rfl
+
 /-- Characterization of an `(ℱ, P)`-stochastic intensity `r` for `N`. -/
 @[simp, grind =] theorem isStochasticIntensity_iff {m : MeasurableSpace Ω} {ℱ : Filtration ℝ m}
     {P : Measure Ω} {N r : ℝ → Ω → ℝ} : IsStochasticIntensity ℱ P N r ↔
@@ -300,36 +344,46 @@ variable {m : MeasurableSpace Ω} {ℱ : Filtration ℝ m} {P : Measure Ω} {N r
 /-- Pointwise non-negativity `0 ≤ r t ω` for `t ≥ 0` under `IsStochasticIntensity`. -/
 theorem nonneg (hr : IsStochasticIntensity ℱ P N r) {t : ℝ} (ht : 0 ≤ t) (ω : Ω) : 0 ≤ r t ω :=
   hr.1 t ht ω
+
 /-- Pathwise Lebesgue integrability of `s ↦ r s ω` on `(0, t]` for `t ≥ 0`. -/
 theorem integrableOn_Ioc (hr : IsStochasticIntensity ℱ P N r) {t : ℝ} (ht : 0 ≤ t) (ω : Ω) :
     IntegrableOn (fun s ↦ r s ω) (Ioc 0 t) := hr.2.1 t ht ω
+
 /-- Pathwise Lebesgue integrability of `u ↦ r u ω` on `(s, t]` for `0 ≤ s ≤ t`. -/
 theorem integrableOn_Ioc_of_nonneg (hr : IsStochasticIntensity ℱ P N r) {s t : ℝ} (hs : 0 ≤ s)
     (hst : s ≤ t) (ω : Ω) : IntegrableOn (fun u ↦ r u ω) (Ioc s t) :=
   (hr.integrableOn_Ioc (hs.trans hst) ω).mono_set (Ioc_subset_Ioc_left hs)
+
 /-- Filtration adaptedness of `integratedIntensity r` under `IsStochasticIntensity`. -/
 theorem adapted_integratedIntensity (hr : IsStochasticIntensity ℱ P N r) :
     Adapted ℱ (integratedIntensity r) := hr.2.2.1
+
 /-- Strong adaptedness of `integratedIntensity r` under `IsStochasticIntensity`. -/
 theorem stronglyAdapted_integratedIntensity (hr : IsStochasticIntensity ℱ P N r) :
     StronglyAdapted ℱ (integratedIntensity r) := hr.adapted_integratedIntensity.stronglyAdapted
+
 /-- `P`-integrability of `integratedIntensity r t` for every `t ∈ ℝ`. -/
 theorem integrable_integratedIntensity (hr : IsStochasticIntensity ℱ P N r) (t : ℝ) :
     Integrable (integratedIntensity r t) P := hr.2.2.2.1 t
+
 /-- Martingale property of `compensatedCount N r` under `IsStochasticIntensity`. -/
 theorem martingale_compensatedCount (hr : IsStochasticIntensity ℱ P N r) :
     Martingale (compensatedCount N r) ℱ P := hr.2.2.2.2
+
 /-- `P`-integrability of `N t` for every `t ∈ ℝ` when `N` admits a stochastic intensity. -/
 theorem integrable_process (hr : IsStochasticIntensity ℱ P N r) (t : ℝ) : Integrable (N t) P :=
   (show N t = compensatedCount N r t + integratedIntensity r t by ext ω; simp) ▸
     (hr.martingale_compensatedCount.integrable t).add (hr.integrable_integratedIntensity t)
+
 /-- Strong adaptedness of `N` when `N` admits an `(ℱ, P)`-stochastic intensity. -/
 theorem stronglyAdapted_process (hr : IsStochasticIntensity ℱ P N r) : StronglyAdapted ℱ N :=
   (show N = compensatedCount N r + integratedIntensity r by ext t ω; simp) ▸
     hr.martingale_compensatedCount.stronglyAdapted.add hr.stronglyAdapted_integratedIntensity
+
 /-- `P`-integrability of `N t - N s` under `IsStochasticIntensity`. -/
 theorem integrable_sub (hr : IsStochasticIntensity ℱ P N r) (s t : ℝ) : Integrable (N t - N s) P :=
   (hr.integrable_process t).sub (hr.integrable_process s)
+
 /-- `P`-integrability of `ω ↦ ∫ u in Ioc s t, r u ω` for `0 ≤ s ≤ t`. -/
 theorem integrable_setIntegral_Ioc (hr : IsStochasticIntensity ℱ P N r) {s t : ℝ} (hs : 0 ≤ s)
     (hst : s ≤ t) : Integrable (fun ω ↦ ∫ u in Ioc s t, r u ω) P :=
@@ -337,6 +391,7 @@ theorem integrable_setIntegral_Ioc (hr : IsStochasticIntensity ℱ P N r) {s t :
     funext fun ω ↦ (integratedIntensity_sub_eq_setIntegral_Ioc hs hst
       (hr.integrableOn_Ioc (hs.trans hst) ω)).symm) ▸
     (hr.integrable_integratedIntensity t).sub (hr.integrable_integratedIntensity s)
+
 private lemma condExp_sub_eq_of_martingale_sub [SigmaFiniteFiltration P ℱ] {A B : ℝ → Ω → ℝ}
     (hA_sm : StronglyAdapted ℱ A) (hB_sm : StronglyAdapted ℱ B) (hA_int : ∀ u, Integrable (A u) P)
     (hB_int : ∀ u, Integrable (B u) P) (hm : Martingale (A - B) ℱ P) {s t : ℝ} (hst : s ≤ t) :
@@ -347,6 +402,7 @@ private lemma condExp_sub_eq_of_martingale_sub [SigmaFiniteFiltration P ℱ] {A 
     condExp_sub (hA_int t) (hA_int s) (ℱ s), condExp_sub (hB_int t) (hB_int s) (ℱ s)]
     with ω h1 h2 h3 h4; change P[A t - B t | ℱ s] ω = (A s - B s) ω at h1
   simp only [Pi.sub_apply, hAs, hBs] at h1 h2 h3 h4 ⊢; linarith
+
 /-- Conditional increment identity `P[N t - N s | ℱ s] =ᵐ[P] P[∫ u in Ioc s t, r u · | ℱ s]`
 for `0 ≤ s ≤ t` on a `σ`-finite filtration. -/
 theorem condExp_sub_ae_eq [SigmaFiniteFiltration P ℱ] (hr : IsStochasticIntensity ℱ P N r)
@@ -359,6 +415,7 @@ theorem condExp_sub_ae_eq [SigmaFiniteFiltration P ℱ] (hr : IsStochasticIntens
     hr.stronglyAdapted_integratedIntensity hr.integrable_process hr.integrable_integratedIntensity
     ((show N - integratedIntensity r = compensatedCount N r by ext u ω; simp) ▸
       hr.martingale_compensatedCount) hst
+
 /-- Mean identity on a `σ`-finite filtration: if `N 0 =ᵐ[P] 0`, then
 `∫ N t ∂P = ∫ (∫ s in Ioc 0 t, r s ·) ∂P` for `t ≥ 0`. -/
 theorem integral_eq_integral_setIntegral_Ioc [SigmaFiniteFiltration P ℱ]
@@ -371,6 +428,7 @@ theorem integral_eq_integral_setIntegral_Ioc [SigmaFiniteFiltration P ℱ]
   simp_rw [compensatedCount_apply] at ht_eq
   rwa [integral_sub (hr.integrable_process t) (hr.integrable_integratedIntensity t),
     sub_eq_zero] at ht_eq
+
 /-- For two `(ℱ, P)`-stochastic intensities `r₁, r₂` of `N`,
 `integratedIntensity r₁ - integratedIntensity r₂` is an `(ℱ, P)`-martingale. -/
 theorem martingale_integratedIntensity_sub {r₁ r₂ : ℝ → Ω → ℝ}
@@ -379,6 +437,7 @@ theorem martingale_integratedIntensity_sub {r₁ r₂ : ℝ → Ω → ℝ}
   (show integratedIntensity r₁ - integratedIntensity r₂ =
       compensatedCount N r₂ - compensatedCount N r₁ by ext t ω; simp) ▸
     hr₂.martingale_compensatedCount.sub hr₁.martingale_compensatedCount
+
 /-- Conditional compensator increment uniqueness for two stochastic intensities `r₁, r₂` of `N`
 on a `σ`-finite filtration and `s ≤ t`. -/
 theorem condExp_integratedIntensity_sub_ae_eq [SigmaFiniteFiltration P ℱ] {r₁ r₂ : ℝ → Ω → ℝ}
@@ -388,6 +447,7 @@ theorem condExp_integratedIntensity_sub_ae_eq [SigmaFiniteFiltration P ℱ] {r�
   condExp_sub_eq_of_martingale_sub hr₁.stronglyAdapted_integratedIntensity
     hr₂.stronglyAdapted_integratedIntensity hr₁.integrable_integratedIntensity
     hr₂.integrable_integratedIntensity (hr₁.martingale_integratedIntensity_sub hr₂) hst
+
 /-- For two stochastic intensities `r₁, r₂` of `N` on a `σ`-finite filtration, an `ℱ 0`-measurable
 difference `integratedIntensity r₁ t - integratedIntensity r₂ t` (`t ≥ 0`) vanishes `P`-a.e. -/
 theorem integratedIntensity_ae_eq_of_measurable_zero [SigmaFiniteFiltration P ℱ] {r₁ r₂ : ℝ → Ω → ℝ}
@@ -401,6 +461,7 @@ theorem integratedIntensity_ae_eq_of_measurable_zero [SigmaFiniteFiltration P �
   filter_upwards [hmart.condExp_ae_eq ht] with ω hω
   rw [hDt, show D 0 = 0 from integratedIntensity_sub_eq_zero_of_nonpos r₁ r₂ le_rfl,
     Pi.zero_apply] at hω; exact sub_eq_zero.mp hω
+
 /-- Deterministic compensator uniqueness when `P ≠ 0` on a `σ`-finite filtration. -/
 theorem setIntegral_Ioc_eq_of_deterministic [SigmaFiniteFiltration P ℱ] {r₁ r₂ : ℝ → ℝ} (hP : P ≠ 0)
     (hr₁ : IsStochasticIntensity ℱ P N fun t _ ↦ r₁ t)
@@ -430,6 +491,7 @@ theorem exists_isStochasticIntensity : ∃ (ℱ : Filtration ℝ Real.measurable
       measurable_id.stronglyMeasurable
     exact ⟨fun _ ↦ hid, fun s _ _ ↦ EventuallyEq.of_eq
       (condExp_of_stronglyMeasurable (ℱ.le s) hid (integrable_dirac (by simp)))⟩
+
 /-- Negative witness on `ℝ`: adapted integrable `N` and non-negative `r` failing
 `IsStochasticIntensity`. -/
 theorem exists_not_isStochasticIntensity : ∃ (ℱ : Filtration ℝ Real.measurableSpace)
@@ -452,6 +514,7 @@ private lemma measurable_measureReal_restrict_comap (M : Ω → Measure ℝ) (s 
   rw [show (fun ω ↦ (M ω).real (Ioc s t)) = (fun ν : Measure ℝ ↦ (ν univ).toReal) ∘
     (fun ω ↦ (M ω).restrict (Ioc s t)) by ext; simp [measureReal_def, Measure.restrict_apply .univ]]
   exact ((Measure.measurable_coe MeasurableSet.univ).ennreal_toReal).comp (comap_measurable _)
+
 /-- Natural restriction filtration `ℱ_t^M = σ(ω ↦ M(ω)|_{(0, t]}) ⊓ m` on `(Ω, m)`. -/
 def poissonRestrictionFiltration (M : Ω → Measure ℝ) : Filtration ℝ m where
   seq t := MeasurableSpace.comap (fun ω ↦ (M ω).restrict (Ioc 0 t)) inferInstance ⊓ m
@@ -464,17 +527,20 @@ def poissonRestrictionFiltration (M : Ω → Measure ℝ) : Filtration ℝ m whe
           Set.Ioc_inter_Ioc, max_self, min_eq_left hst], ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono (Measure.measurable_restrict measurableSet_Ioc).comap_le
   le' _ := inf_le_right
+
 /-- Evaluation of `poissonRestrictionFiltration M` at time `t`: the meet of `m` with the pullback
 `σ`-algebra generated by `ω ↦ (M ω).restrict (Ioc 0 t)`. -/
 @[simp, grind =] theorem poissonRestrictionFiltration_apply (M : Ω → Measure ℝ) (t : ℝ) :
     poissonRestrictionFiltration (m := m) M t =
       MeasurableSpace.comap (fun ω ↦ (M ω).restrict (Ioc 0 t)) inferInstance ⊓ m := rfl
+
 /-- When `M` is `m`-measurable, `poissonRestrictionFiltration M t` is the pullback `σ`-algebra
 generated by `ω ↦ (M ω).restrict (Ioc 0 t)`. -/
 theorem poissonRestrictionFiltration_apply_of_measurable {M : Ω → Measure ℝ} (hM : Measurable[m] M)
     (t : ℝ) : poissonRestrictionFiltration (m := m) M t =
       MeasurableSpace.comap (fun ω ↦ (M ω).restrict (Ioc 0 t)) inferInstance :=
   inf_eq_left.mpr (((Measure.measurable_restrict measurableSet_Ioc).comp hM).comap_le)
+
 /-- Adaptedness of `t ↦ (M ·).real (Ioc 0 t)` to `poissonRestrictionFiltration M` for measurable
 `M`. -/
 theorem adapted_measureReal_Ioc_poissonRestrictionFiltration {M : Ω → Measure ℝ}
@@ -494,12 +560,14 @@ private lemma hasLaw_measureReal_of_isPoissonRandomMeasure (hM : IsPoissonRandom
   ((hasLaw_map (P := poissonMeasure (μ A).toNNReal) (X := (Nat.cast : ℕ → ℝ))
     Measurable.of_discrete.aemeasurable).comp (hM.hasLaw_natFloor hA hfin)).congr
     (by filter_upwards [hM.ae_exists_eq_natCast hA hfin] with ω ⟨n, hn⟩; simp [measureReal_def, hn])
+
 private lemma memLp_centered_measureReal (hM : IsPoissonRandomMeasure P M μ) {A : Set ℝ}
     (hA : MeasurableSet A) (hfin : μ A < ∞) (p : ℝ≥0) :
     MemLp (fun ω ↦ (M ω).real A - μ.real A) p P := by
   have := hM.isProbabilityMeasure
   exact ((hasLaw_cast_memLp_and_mean
     (hasLaw_measureReal_of_isPoissonRandomMeasure hM hA hfin) p).1).sub (memLp_const (μ.real A))
+
 private lemma integral_centered_measureReal (hM : IsPoissonRandomMeasure P M μ) {A : Set ℝ}
     (hA : MeasurableSet A) (hfin : μ A < ∞) : ∫ ω, ((M ω).real A - μ.real A) ∂P = 0 := by
   have := hM.isProbabilityMeasure
@@ -508,6 +576,7 @@ private lemma integral_centered_measureReal (hM : IsPoissonRandomMeasure P M μ)
   rw [integral_sub (hLp.integrable le_rfl) (integrable_const _), hmean, integral_const,
     probReal_univ, one_smul]
   exact sub_self _
+
 private lemma integral_sq_centered_measureReal (hM : IsPoissonRandomMeasure P M μ) {A : Set ℝ}
     (hA : MeasurableSet A) (hfin : μ A < ∞) : ∫ ω, ((M ω).real A - μ.real A) ^ 2 ∂P = μ.real A := by
   have := hM.isProbabilityMeasure
@@ -516,6 +585,7 @@ private lemma integral_sq_centered_measureReal (hM : IsPoissonRandomMeasure P M 
   have hvar := variance_of_hasLaw_map_cast_poissonMeasure hlaw
   rwa [variance_eq_integral hLp2.aemeasurable, show ∫ ω, (M ω).real A ∂P = μ.real A from hmean]
     at hvar
+
 private lemma centered_inc_data (hM : IsPoissonRandomMeasure P M μ)
     (hfin : ∀ t ≥ 0, μ (Ioc 0 t) < ∞) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     MeasurableSpace.comap (fun ω ↦ (M ω).restrict (Ioc s t)) inferInstance ≤ m ∧
@@ -545,6 +615,7 @@ private lemma centered_inc_data (hM : IsPoissonRandomMeasure P M μ)
     rw [← Ioc_union_Ioc_eq_Ioc hs hst,
       measureReal_union (Set.Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc hωs.ne hωst.ne]
   simp only [Pi.add_apply, hω, hμ]; ring
+
 /-- Almost-sure simultaneous finiteness `M ω (Ioc 0 t) < ∞` for all `t ∈ ℝ` when `μ (Ioc 0 t) < ∞`
 for all `t ≥ 0`. -/
 theorem IsPoissonRandomMeasure.ae_forall_lt_top_Ioc
@@ -555,6 +626,7 @@ theorem IsPoissonRandomMeasure.ae_forall_lt_top_Ioc
   rcases le_or_gt t 0 with ht | ht; · simp [Ioc_eq_empty (not_lt.mpr ht)]
   obtain ⟨n, hn⟩ := exists_nat_gt t
   exact (measure_mono (Ioc_subset_Ioc_right hn.le)).trans_lt (hω n)
+
 /-- Independence of `M|_{(s, t]}` from `poissonRestrictionFiltration M s` for any `s, t ∈ ℝ`. -/
 theorem IsPoissonRandomMeasure.indep_restrict_poissonRestrictionFiltration
     (hM : IsPoissonRandomMeasure P M μ) (s t : ℝ) :
@@ -562,6 +634,7 @@ theorem IsPoissonRandomMeasure.indep_restrict_poissonRestrictionFiltration
       (poissonRestrictionFiltration (m := m) M s) P :=
   poissonRestrictionFiltration_apply_of_measurable hM.measurable s ▸ hM.indepFun_restrict
     measurableSet_Ioc measurableSet_Ioc (Set.Ioc_disjoint_Ioc_of_le le_rfl).symm
+
 /-- `L²(P)` membership of `(M ω).real (Ioc 0 t) - μ.real (Ioc 0 t)` when `μ (Ioc 0 t) < ∞` for all
 `t ≥ 0`. -/
 theorem IsPoissonRandomMeasure.memLp_measureReal_Ioc_sub
@@ -571,6 +644,7 @@ theorem IsPoissonRandomMeasure.memLp_measureReal_Ioc_sub
   · exact (show (fun ω ↦ (M ω).real (Ioc 0 t) - μ.real (Ioc 0 t)) = 0 by
       ext; simp [Ioc_eq_empty (not_lt.mpr ht)]) ▸ MemLp.zero
   · simpa using memLp_centered_measureReal hM measurableSet_Ioc (hfin t ht.le) 2
+
 /-- Linear compensator martingale `(M ω).real (Ioc 0 t) - μ.real (Ioc 0 t)` on any filtration `ℱ`
 to which the count is adapted with independent future restrictions `M|_{(s, t]}`. -/
 theorem IsPoissonRandomMeasure.martingale_measureReal_Ioc_sub {ℱ : Filtration ℝ m}
@@ -586,6 +660,7 @@ theorem IsPoissonRandomMeasure.martingale_measureReal_Ioc_sub {ℱ : Filtration 
     fun s t hs hst ↦ ?_
   obtain ⟨hle, hsm, hLp2, hm0, _, hadd⟩ := centered_inc_data hM hfin hs hst
   exact ⟨_, _, hle, hindep hs hst, hsm, hLp2.integrable one_le_two, hm0, hadd⟩
+
 /-- Quadratic compensator martingale `((M ω).real (Ioc 0 t) - μ.real (Ioc 0 t)) ^ 2 -
 μ.real (Ioc 0 t)` on any filtration `ℱ` with adapted counts and independent future restrictions. -/
 theorem IsPoissonRandomMeasure.martingale_sq_measureReal_Ioc_sub {ℱ : Filtration ℝ m}
@@ -633,6 +708,7 @@ theorem IsPoissonRandomMeasure.martingale_sq_measureReal_Ioc_sub {ℱ : Filtrati
     (EventuallyEq.rfl.add (condExp_add hXY_int hXY_int (ℱ s)))).add EventuallyEq.rfl
   filter_upwards [hsum, hXY_cond, hrem_cond] with ω hs_eq hc hr; rw [hs_eq, Pi.add_apply,
     Pi.add_apply, Pi.add_apply, hQs_cond, hc, hr, Pi.zero_apply, add_zero, add_zero, add_zero]
+
 /-- Linear compensator martingale on `poissonRestrictionFiltration M` when `μ (Ioc 0 t) < ∞` for
 all `t ≥ 0`. -/
 theorem IsPoissonRandomMeasure.martingale_measureReal_Ioc_sub_poissonRestrictionFiltration
@@ -641,6 +717,7 @@ theorem IsPoissonRandomMeasure.martingale_measureReal_Ioc_sub_poissonRestriction
       (poissonRestrictionFiltration (m := m) M) P := hM.martingale_measureReal_Ioc_sub hfin
   (adapted_measureReal_Ioc_poissonRestrictionFiltration hM.measurable) fun s t _ _ ↦
   hM.indep_restrict_poissonRestrictionFiltration s t
+
 /-- Quadratic compensator martingale on `poissonRestrictionFiltration M` when `μ (Ioc 0 t) < ∞`
 for all `t ≥ 0`. -/
 theorem IsPoissonRandomMeasure.martingale_sq_measureReal_Ioc_sub_poissonRestrictionFiltration
@@ -649,6 +726,7 @@ theorem IsPoissonRandomMeasure.martingale_sq_measureReal_Ioc_sub_poissonRestrict
       (poissonRestrictionFiltration (m := m) M) P := hM.martingale_sq_measureReal_Ioc_sub hfin
   (adapted_measureReal_Ioc_poissonRestrictionFiltration hM.measurable) fun s t _ _ ↦
   hM.indep_restrict_poissonRestrictionFiltration s t
+
 private lemma withDensity_ofReal_Ioc_properties {r₀ : ℝ → ℝ}
     (hr_nonneg : ∀ s ≥ 0, 0 ≤ r₀ s) (hr_int : ∀ t ≥ 0, IntegrableOn r₀ (Ioc 0 t)) :
     (∀ t ≥ 0, (volume.withDensity fun s ↦ ENNReal.ofReal (r₀ s)) (Ioc 0 t) < ∞) ∧
@@ -662,6 +740,7 @@ private lemma withDensity_ofReal_Ioc_properties {r₀ : ℝ → ℝ}
   rcases le_or_gt t 0 with ht | ht; · simp [Ioc_eq_empty (not_lt.mpr ht)]
   rw [measureReal_def, heq t ht.le,
     ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Ioc fun s hs ↦ hr_nonneg s hs.1.le)]
+
 /-- Deterministic rate `(s, _) ↦ r₀ s` is an `(ℱ_t^M, P)`-stochastic intensity of
 `(M ·).real (Ioc 0 t)` when `M` is a Poisson random measure with Lebesgue density `r₀`. -/
 theorem IsPoissonRandomMeasure.isStochasticIntensity_withDensity {r₀ : ℝ → ℝ}
@@ -677,6 +756,7 @@ theorem IsPoissonRandomMeasure.isStochasticIntensity_withDensity {r₀ : ℝ →
     compensatedCount (fun t ω ↦ (M ω).real (Ioc 0 t)) (fun s _ ↦ r₀ s) = fun t ω ↦
       (M ω).real (Ioc 0 t) - μ₀.real (Ioc 0 t) by ext t ω; simp [μ₀, hreal_eq t]) ▸
     hM.martingale_measureReal_Ioc_sub_poissonRestrictionFiltration hfin⟩
+
 /-- `L²(P)` membership of the compensated count for a Poisson random measure `M` with non-negative
 locally integrable Lebesgue density `r₀`. -/
 theorem IsPoissonRandomMeasure.memLp_compensatedCount_withDensity {r₀ : ℝ → ℝ}
@@ -688,6 +768,7 @@ theorem IsPoissonRandomMeasure.memLp_compensatedCount_withDensity {r₀ : ℝ �
   exact (show compensatedCount (fun u ω ↦ (M ω).real (Ioc 0 u)) (fun s _ ↦ r₀ s) t = fun ω ↦
       (M ω).real (Ioc 0 t) - μ₀.real (Ioc 0 t) by ext; simp [μ₀, hreal_eq t]) ▸
     hM.memLp_measureReal_Ioc_sub hfin t
+
 /-- Quadratic compensator martingale on `poissonRestrictionFiltration M` for a Poisson random
 measure `M` with non-negative locally integrable Lebesgue density `r₀`. -/
 theorem IsPoissonRandomMeasure.martingale_sq_compensatedCount_withDensity {r₀ : ℝ → ℝ}

@@ -89,6 +89,7 @@ lemma conjList_def (l : List (PropFormula Φ)) :
   cases l <;> rfl
 
 @[simp, grind =] lemma conjList_nil : conjList ([] : List (PropFormula Φ)) = .top := rfl
+
 @[simp, grind =] lemma conjList_cons (φ : PropFormula Φ) (l : List (PropFormula Φ)) :
     conjList (φ :: l) = .and φ (conjList l) := rfl
 
@@ -102,6 +103,7 @@ lemma disjList_def (l : List (PropFormula Φ)) :
   cases l <;> rfl
 
 @[simp, grind =] lemma disjList_nil : disjList ([] : List (PropFormula Φ)) = .bot := rfl
+
 @[simp, grind =] lemma disjList_cons (φ : PropFormula Φ) (l : List (PropFormula Φ)) :
     disjList (φ :: l) = .or φ (disjList l) := rfl
 
@@ -153,12 +155,17 @@ lemma eval_def (v : Φ → Bool) (φ : PropFormula Φ) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma eval_var (v : Φ → Bool) (p : Φ) : eval v (.var p) = v p := rfl
+
 @[simp, grind =] lemma eval_top (v : Φ → Bool) : eval v .top = true := rfl
+
 @[simp, grind =] lemma eval_bot (v : Φ → Bool) : eval v .bot = false := rfl
+
 @[simp, grind =] lemma eval_neg (v : Φ → Bool) (φ : PropFormula Φ) :
     eval v (.neg φ) = !(eval v φ) := rfl
+
 @[simp, grind =] lemma eval_and (v : Φ → Bool) (φ ψ : PropFormula Φ) :
     eval v (.and φ ψ) = (eval v φ && eval v ψ) := rfl
+
 @[simp, grind =] lemma eval_or (v : Φ → Bool) (φ ψ : PropFormula Φ) :
     eval v (.or φ ψ) = (eval v φ || eval v ψ) := rfl
 
@@ -229,12 +236,17 @@ lemma truthSet_def (V : Φ → Set Ω) (φ : PropFormula Φ) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma truthSet_var (V : Φ → Set Ω) (p : Φ) : truthSet V (.var p) = V p := rfl
+
 @[simp, grind =] lemma truthSet_top (V : Φ → Set Ω) : truthSet V .top = Set.univ := rfl
+
 @[simp, grind =] lemma truthSet_bot (V : Φ → Set Ω) : truthSet V .bot = ∅ := rfl
+
 @[simp, grind =] lemma truthSet_neg (V : Φ → Set Ω) (φ : PropFormula Φ) :
     truthSet V (.neg φ) = (truthSet V φ)ᶜ := rfl
+
 @[simp, grind =] lemma truthSet_and (V : Φ → Set Ω) (φ ψ : PropFormula Φ) :
     truthSet V (.and φ ψ) = truthSet V φ ∩ truthSet V ψ := rfl
+
 @[simp, grind =] lemma truthSet_or (V : Φ → Set Ω) (φ ψ : PropFormula Φ) :
     truthSet V (.or φ ψ) = truthSet V φ ∪ truthSet V ψ := rfl
 

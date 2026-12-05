@@ -167,6 +167,7 @@ theorem wittSemiDirectBasisDeriv_def (i : Fin n) (r : Fin n → ℤ) :
   _root_.map_smul (LieAlgebra.SemiDirectSum.inr (wittDerivLieHom K n)) c D
 
 @[simp] theorem wittInl_left (a : AddMonoidAlgebra K (Fin n → ℤ)) : (wittInl a).left = a := (rfl)
+
 @[simp] theorem wittInl_right (a : AddMonoidAlgebra K (Fin n → ℤ)) : (wittInl a).right = 0 := (rfl)
 
 @[simp] theorem wittInr_left

@@ -78,11 +78,17 @@ namespace LieQuotient
 variable {seq : ApproxSeq} (M : LieQuotient seq)
 
 instance instGroup : Group M.L := M.instGroupL
+
 instance instTop : TopologicalSpace M.L := M.instTopL
+
 instance instTopGroup : IsTopologicalGroup M.L := M.instTopGroupL
+
 instance instT2 : T2Space M.L := M.instT2L
+
 instance instLC : LocallyCompactSpace M.L := M.instLCL
+
 instance instFC : FirstCountableTopology M.L := M.instFCL
+
 instance instConn : ConnectedSpace M.L := M.instConnL
 
 /-- Preimage of the open subgroup `M.G₀ ≤ seq.Model` inside `seq.boundedSubgroup`. -/

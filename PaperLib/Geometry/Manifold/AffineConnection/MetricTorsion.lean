@@ -583,16 +583,21 @@ instance instSMulReal : SMul ℝ (ContMDiffSkewTwoTensor I M) where
 @[simp] theorem coe_zero :
     ((0 : ContMDiffSkewTwoTensor I M) :
       Π x : M, TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] TangentSpace I x) = 0 := (rfl)
+
 /-- Pointwise evaluation of the zero `ContMDiffSkewTwoTensor`. -/
 @[simp] theorem zero_apply (x : M) : (0 : ContMDiffSkewTwoTensor I M) x = 0 := (rfl)
+
 /-- Pointwise evaluation of the sum of two `ContMDiffSkewTwoTensor`s. -/
 @[simp]
 theorem add_apply (τ₁ τ₂ : ContMDiffSkewTwoTensor I M) (x : M) : (τ₁ + τ₂) x = τ₁ x + τ₂ x := (rfl)
+
 /-- Pointwise evaluation of the negation of a `ContMDiffSkewTwoTensor`. -/
 @[simp] theorem neg_apply (τ : ContMDiffSkewTwoTensor I M) (x : M) : (-τ) x = -τ x := (rfl)
+
 /-- Pointwise evaluation of the difference of two `ContMDiffSkewTwoTensor`s. -/
 @[simp]
 theorem sub_apply (τ₁ τ₂ : ContMDiffSkewTwoTensor I M) (x : M) : (τ₁ - τ₂) x = τ₁ x - τ₂ x := (rfl)
+
 /-- Pointwise evaluation of a real scalar multiple of a `ContMDiffSkewTwoTensor`. -/
 @[simp]
 theorem smul_apply (c : ℝ) (τ : ContMDiffSkewTwoTensor I M) (x : M) : (c • τ) x = c • τ x := (rfl)

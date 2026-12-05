@@ -223,7 +223,9 @@ variable {R : Matrix ι κ ℝ} (hR : IsDisagreementBasis R)
 include hR
 
 theorem col_sum_eq_zero (j : κ) : ∑ i, R i j = 0 := hR.1 j
+
 theorem transpose_mul_self : Rᵀ * R = 1 := hR.2.1
+
 theorem mul_transpose : R * Rᵀ = consensusProjMatrix ι := hR.2.2
 
 theorem transpose_mulVec_const (c : ℝ) : Rᵀ *ᵥ (fun _ ↦ c) = 0 := by

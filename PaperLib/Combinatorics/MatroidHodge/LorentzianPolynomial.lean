@@ -47,9 +47,11 @@ namespace QuadraticForm
 /-- A quadratic form $Q$ has Lorentzian signature bound if $\mathrm{sig}_+(Q) \le 1$. -/
 def HasLorentzianBound {K V : Type*} [CommRing K] [LinearOrder K] [AddCommGroup V] [Module K V]
     (Q : _root_.QuadraticForm K V) : Prop := sigPos Q ≤ 1
+
 /-- Definitional unfolding of `QuadraticForm.HasLorentzianBound`. -/
 lemma hasLorentzianBound_def {K V : Type*} [CommRing K] [LinearOrder K] [AddCommGroup V]
     [Module K V] (Q : _root_.QuadraticForm K V) : Q.HasLorentzianBound = (sigPos Q ≤ 1) := rfl
+
 /-- Characterization of `QuadraticForm.HasLorentzianBound` as $\mathrm{sig}_+(Q) \le 1$. -/
 @[simp, grind =]
 lemma hasLorentzianBound_iff {K V : Type*} [CommRing K] [LinearOrder K] [AddCommGroup V]
@@ -89,6 +91,7 @@ theorem hasLorentzianBound_iff_exists_ker {Q : _root_.QuadraticForm K V} :
     have hrange : Module.finrank K (LinearMap.range φ) ≤ 1 := by
       simpa using Submodule.finrank_le (LinearMap.range φ)
     have hsig := QuadraticForm.sigPos_add_finrank_le_of_nonpos hφ; omega
+
 /-- **Codimension-One Negative-Semidefinite Subspace Criterion**: on a finite-dimensional vector
 space $V$ over a linearly ordered field $K$, $\mathrm{sig}_+(Q) \le 1$ holds iff there exists a
 subspace $W \le V$ with $\dim_K(V) \le \dim_K(W) + 1$ on which $Q$ is nonpositive. -/
@@ -103,6 +106,7 @@ theorem hasLorentzianBound_iff_exists_submodule {Q : _root_.QuadraticForm K V} :
     exact ⟨LinearMap.ker φ, by omega, hφ⟩
   · rw [hasLorentzianBound_iff]
     have hsig := QuadraticForm.sigPos_add_finrank_le_of_nonpos hW; omega
+
 private lemma one_le_sigPos_of_pos (Q : _root_.QuadraticForm K V) {v₀ : V} (hv₀ : 0 < Q v₀) :
     1 ≤ sigPos Q := by
   have hv0_ne : v₀ ≠ 0 := by rintro rfl; simp at hv₀
@@ -112,6 +116,7 @@ private lemma one_le_sigPos_of_pos (Q : _root_.QuadraticForm K V) {v₀ : V} (hv
   have hc : c ≠ 0 := by rintro rfl; exact hx0 (by simp)
   rw [QuadraticMap.restrict_apply, Q.map_smul, smul_eq_mul]
   exact mul_pos (mul_self_pos.mpr hc) hv₀
+
 /-- If $Q(v_0) > 0$ and $Q$ is nonpositive on $(K v_0)^\perp$, then $\mathrm{sig}_+(Q) = 1$. -/
 theorem sigPos_eq_one_of_pos_of_nonpos_orthogonal {Q : _root_.QuadraticForm K V} {v₀ : V}
     (hv₀ : 0 < Q v₀)
@@ -133,6 +138,7 @@ theorem exists_nontrivial_hasLorentzianBound :
     ∃ Q : _root_.QuadraticForm ℚ (Fin 2 → ℚ), Nontrivial (Fin 2 → ℚ) ∧ Q.HasLorentzianBound :=
   ⟨0, inferInstance, hasLorentzianBound_iff.mpr <|
     ((forall_nonpos_iff_sigPos_eq_zero _).mp fun _ ↦ le_rfl).trans_le (Nat.zero_le 1)⟩
+
 /-- Non-tautology witness for `QuadraticForm.HasLorentzianBound` on a nontrivial carrier. -/
 theorem exists_nontrivial_not_hasLorentzianBound :
     ∃ Q : _root_.QuadraticForm ℚ (Fin 2 → ℚ), Nontrivial (Fin 2 → ℚ) ∧ ¬ Q.HasLorentzianBound := by
@@ -148,30 +154,36 @@ variable {K I : Type*} [Field K] [LinearOrder K] [Fintype I]
 /-- A square matrix $H \in M_I(K)$ has Lorentzian signature bound if $\mathrm{sig}_+(Q_H) \le 1$. -/
 def HasLorentzianSignature (H : Matrix I I K) : Prop :=
   have := Classical.decEq I; _root_.sigPos H.toQuadraticForm' ≤ 1
+
 /-- Definitional unfolding of `Matrix.HasLorentzianSignature`. -/
 lemma hasLorentzianSignature_def [DecidableEq I] (H : Matrix I I K) :
     H.HasLorentzianSignature = (_root_.sigPos H.toQuadraticForm' ≤ 1) := by
   rw [HasLorentzianSignature, Subsingleton.elim (Classical.decEq I) ‹DecidableEq I›]
+
 /-- Characterization of `Matrix.HasLorentzianSignature` as $\mathrm{sig}_+(Q_H) \le 1$. -/
 @[simp, grind =]
 lemma hasLorentzianSignature_iff [DecidableEq I] {H : Matrix I I K} :
     H.HasLorentzianSignature ↔ _root_.sigPos H.toQuadraticForm' ≤ 1 := by
   rw [hasLorentzianSignature_def]
+
 /-- A square matrix $H \in M_I(K)$ is strictly Lorentzian if $\mathrm{sig}_+(Q_H) = 1$ and
 $\mathrm{sig}_-(Q_H) + 1 = |I|$. -/
 def IsStrictlyLorentzian (H : Matrix I I K) : Prop :=
   have := Classical.decEq I
   _root_.sigPos H.toQuadraticForm' = 1 ∧ _root_.sigNeg H.toQuadraticForm' + 1 = Fintype.card I
+
 /-- Definitional unfolding of `Matrix.IsStrictlyLorentzian`. -/
 lemma isStrictlyLorentzian_def [DecidableEq I] (H : Matrix I I K) :
     H.IsStrictlyLorentzian = (_root_.sigPos H.toQuadraticForm' = 1 ∧
       _root_.sigNeg H.toQuadraticForm' + 1 = Fintype.card I) := by
   rw [IsStrictlyLorentzian, Subsingleton.elim (Classical.decEq I) ‹DecidableEq I›]
+
 /-- Characterization of `Matrix.IsStrictlyLorentzian` by its positive and negative inertia. -/
 @[simp, grind =]
 lemma isStrictlyLorentzian_iff [DecidableEq I] {H : Matrix I I K} :
     H.IsStrictlyLorentzian ↔ _root_.sigPos H.toQuadraticForm' = 1 ∧
       _root_.sigNeg H.toQuadraticForm' + 1 = Fintype.card I := by rw [isStrictlyLorentzian_def]
+
 /-- Every strictly Lorentzian matrix has Lorentzian signature bound. -/
 theorem IsStrictlyLorentzian.hasLorentzianSignature {H : Matrix I I K}
     (h : H.IsStrictlyLorentzian) : H.HasLorentzianSignature := by
@@ -185,6 +197,7 @@ private lemma toQuadraticForm'_fin2 {R : Type*} [CommRing R] (a b c : R) (x : Fi
   rw [Matrix.toQuadraticForm'_apply, dotProduct, Fin.sum_univ_two,
     Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+
 /-- **Binary $2 \times 2$ Lorentzian Determinant Criterion**: for a symmetric $2 \times 2$ matrix
 $H = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$ over a linearly ordered field $K$ with $a, c \ge
 0$, $\mathrm{sig}_+(Q_H) \le 1$ holds if and only if $a c \le b^2$. -/
@@ -223,6 +236,7 @@ theorem hasLorentzianSignature_fin2_iff {K : Type*} [Field K] [LinearOrder K]
         (a * w 0 + b * w 1) ^ 2 + (a * c - b ^ 2) * w 1 ^ 2 by ring, hker, zero_pow two_ne_zero,
         zero_add]
       exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hac) (_root_.sq_nonneg _)
+
 /-- Positive witness: the hyperbolic plane Gram matrix over $\mathbb{Q}$ is strictly Lorentzian. -/
 theorem isStrictlyLorentzian_hyperbolic_rat :
     (Matrix.of ![![(0 : ℚ), 1], ![1, 0]]).IsStrictlyLorentzian := by
@@ -241,23 +255,28 @@ theorem isStrictlyLorentzian_hyperbolic_rat :
   have hne0 : _root_.sigPos (Matrix.of ![![(0 : ℚ), 1], ![1, 0]]).toQuadraticForm' ≠ 0 := fun h0 ↦
     hpos.not_ge ((QuadraticForm.forall_nonpos_iff_sigPos_eq_zero _).mpr h0 ![1, 1])
   omega
+
 /-- Negative witness: the $2 \times 2$ identity matrix over $\mathbb{Q}$ is not Lorentzian. -/
 theorem not_hasLorentzianSignature_one_rat :
     ¬ (Matrix.of ![![(1 : ℚ), 0], ![0, 1]]).HasLorentzianSignature := by
   rw [hasLorentzianSignature_fin2_iff (by norm_num) (by norm_num)]; norm_num
+
 /-- Non-vacuity witness for `Matrix.HasLorentzianSignature`. -/
 theorem exists_nontrivial_hasLorentzianSignature :
     ∃ H : Matrix (Fin 2) (Fin 2) ℚ, Nontrivial (Fin 2) ∧ H.HasLorentzianSignature :=
   ⟨Matrix.of ![![0, 1], ![1, 0]], inferInstance,
     isStrictlyLorentzian_hyperbolic_rat.hasLorentzianSignature⟩
+
 /-- Non-tautology witness for `Matrix.HasLorentzianSignature`. -/
 theorem exists_nontrivial_not_hasLorentzianSignature :
     ∃ H : Matrix (Fin 2) (Fin 2) ℚ, Nontrivial (Fin 2) ∧ ¬ H.HasLorentzianSignature :=
   ⟨Matrix.of ![![1, 0], ![0, 1]], inferInstance, not_hasLorentzianSignature_one_rat⟩
+
 /-- Non-vacuity witness for `Matrix.IsStrictlyLorentzian`. -/
 theorem exists_nontrivial_isStrictlyLorentzian :
     ∃ H : Matrix (Fin 2) (Fin 2) ℚ, Nontrivial (Fin 2) ∧ H.IsStrictlyLorentzian :=
   ⟨Matrix.of ![![0, 1], ![1, 0]], inferInstance, isStrictlyLorentzian_hyperbolic_rat⟩
+
 /-- Non-tautology witness for `Matrix.IsStrictlyLorentzian`. -/
 theorem exists_nontrivial_not_isStrictlyLorentzian :
     ∃ H : Matrix (Fin 2) (Fin 2) ℚ, Nontrivial (Fin 2) ∧ ¬ H.IsStrictlyLorentzian :=
@@ -273,6 +292,7 @@ namespace MvPolynomial
 noncomputable def pderivSubmonoid (I R : Type*) [CommSemiring R] :
     Submonoid (Module.End R (MvPolynomial I R)) :=
   Submonoid.closure (Set.range fun i : I ↦ (pderiv (R := R) i).toLinearMap)
+
 /-- Any two elements of `pderivSubmonoid` commute. -/
 lemma pderivSubmonoid_mul_comm {I R : Type*} [CommSemiring R]
     {a b : Module.End R (MvPolynomial I R)}
@@ -282,6 +302,7 @@ lemma pderivSubmonoid_mul_comm {I R : Type*} [CommSemiring R]
     (fun _ _ ↦ by rw [one_mul, mul_one]) (fun _ _ ↦ by rw [mul_one, one_mul])
     (fun _ _ _ _ _ _ hxz hyz ↦ by rw [mul_assoc, hyz, ← mul_assoc, hxz, mul_assoc])
     (fun _ _ _ _ _ _ hzx hzy ↦ by rw [← mul_assoc, hzx, mul_assoc, hzy, ← mul_assoc]) ha hb
+
 /-- Commutative monoid instance on `pderivSubmonoid` induced by `pderiv_comm`. -/
 noncomputable instance instCommMonoidPderivSubmonoid (I R : Type*) [CommSemiring R] :
     CommMonoid (pderivSubmonoid I R) where
@@ -292,19 +313,23 @@ variable {I R : Type*} [CommSemiring R]
 /-- Each coordinate partial derivation $\partial_{x_i}$ belongs to `pderivSubmonoid`. -/
 lemma pderiv_mem_pderivSubmonoid (i : I) :
     (pderiv (R := R) i).toLinearMap ∈ pderivSubmonoid I R := Submonoid.subset_closure ⟨i, rfl⟩
+
 /-- The iterated partial derivative $\partial^\alpha : R[x_i : i \in I] \to_R R[x_i : i \in I]$
 associated to a finitely supported multi-index $\alpha : I \to_0 \mathbb{N}$. -/
 noncomputable def iterPDeriv (α : I →₀ ℕ) : MvPolynomial I R →ₗ[R] MvPolynomial I R :=
   ((α.prod fun i k ↦ (⟨(pderiv i).toLinearMap, pderiv_mem_pderivSubmonoid i⟩ :
     pderivSubmonoid I R) ^ k) : pderivSubmonoid I R).1
+
 /-- Definitional unfolding of `MvPolynomial.iterPDeriv`. -/
 lemma iterPDeriv_def (α : I →₀ ℕ) : iterPDeriv (R := R) α =
     ((α.prod fun i k ↦ (⟨(pderiv i).toLinearMap, pderiv_mem_pderivSubmonoid i⟩ :
       pderivSubmonoid I R) ^ k) : pderivSubmonoid I R).1 := rfl
+
 /-- The zero multi-index acts as the identity map. -/
 @[simp, grind =]
 theorem iterPDeriv_zero : iterPDeriv (0 : I →₀ ℕ) = LinearMap.id (R := R) := by
   rw [iterPDeriv_def, Finsupp.prod_zero_index]; rfl
+
 /-- A single-coordinate multi-index acts as the $k$-th power of $\partial_{x_i}$. -/
 @[simp, grind =]
 theorem iterPDeriv_single (i : I) (k : ℕ) :
@@ -315,11 +340,13 @@ theorem iterPDeriv_single (i : I) (k : ℕ) :
       (⟨(pderiv i).toLinearMap, pderiv_mem_pderivSubmonoid i⟩ : pderivSubmonoid I R) ^ k :=
     Finsupp.prod_single_index (pow_zero _)
   rw [h1, SubmonoidClass.coe_pow]
+
 /-- Iterated partial derivatives compose additively in the multi-index. -/
 theorem iterPDeriv_add (α β : I →₀ ℕ) :
     iterPDeriv (α + β) = (iterPDeriv (R := R) α) * (iterPDeriv (R := R) β) := by
   rw [iterPDeriv_def, iterPDeriv_def, iterPDeriv_def,
     Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _), Submonoid.coe_mul]
+
 /-- Action of $\partial^\alpha$ on a monomial $a x^m$: each coordinate $i$ multiplies by the
 descending factorial $(m_i)_{\alpha_i}$ and shifts the exponent to $m - \alpha$. -/
 @[simp, grind =]
@@ -352,6 +379,7 @@ theorem iterPDeriv_monomial (α m : I →₀ ℕ) (a : R) :
       ext j; simp only [Finsupp.tsub_apply, Finsupp.add_apply]; omega,
     show (m - β) i = m i by simp [Finsupp.notMem_support_iff.mp hi]]
   congr 1; ring
+
 /-- Iterated partial differentiation $\partial^\alpha$ maps homogeneous polynomials of degree $d$
 to homogeneous polynomials of degree $d - |\alpha|$. -/
 theorem IsHomogeneous.iterPDeriv {d : ℕ} {f : MvPolynomial I R} (hf : f.IsHomogeneous d)
@@ -377,31 +405,39 @@ section HessianAndEuler
 /-- The polynomial Hessian matrix $\mathrm{Hess}(f)_{i j} = \partial_{x_i} \partial_{x_j} f$. -/
 noncomputable def hessianMatrix {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     Matrix I I (MvPolynomial I R) := fun i j ↦ pderiv i (pderiv j f)
+
 /-- Definitional unfolding of `MvPolynomial.hessianMatrix`. -/
 lemma hessianMatrix_def {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     hessianMatrix f = fun i j ↦ pderiv i (pderiv j f) := rfl
+
 /-- Entrywise evaluation of `MvPolynomial.hessianMatrix`. -/
 @[simp, grind =]
 lemma hessianMatrix_apply {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) (i j : I) :
     hessianMatrix f i j = pderiv i (pderiv j f) := rfl
+
 /-- Symmetry of the polynomial Hessian matrix. -/
 theorem hessianMatrix_isSymm {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     (hessianMatrix f).IsSymm := Matrix.IsSymm.ext fun i j ↦ pderiv_comm j i f
+
 /-- The scalar Hessian matrix $\mathrm{hess}_0(f)_{i j} = \mathrm{coeff}_0(\partial_{x_i}
 \partial_{x_j} f)$. -/
 noncomputable def scalarHessian {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     Matrix I I R := fun i j ↦ constantCoeff (pderiv i (pderiv j f))
+
 /-- Definitional unfolding of `MvPolynomial.scalarHessian`. -/
 lemma scalarHessian_def {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     scalarHessian f = fun i j ↦ constantCoeff (pderiv i (pderiv j f)) := rfl
+
 /-- Entrywise evaluation of `MvPolynomial.scalarHessian`. -/
 @[simp, grind =]
 lemma scalarHessian_apply {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) (i j : I) :
     scalarHessian f i j = constantCoeff (pderiv i (pderiv j f)) := rfl
+
 /-- Symmetry of the scalar Hessian matrix. -/
 theorem scalarHessian_isSymm {I R : Type*} [CommSemiring R] (f : MvPolynomial I R) :
     (scalarHessian f).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ congrArg constantCoeff (pderiv_comm j i f)
+
 /-- **Euler's First Homogeneous Differential Identity**: for a degree-$d$ homogeneous polynomial
 $f \in R[x_i : i \in I]$ over a finite index set $I$,
 $\sum_{i \in I} x_i \partial_{x_i} f = d f$. -/
@@ -419,6 +455,7 @@ theorem sum_X_mul_pderiv_eq {I R : Type*} [CommSemiring R] [Fintype I] {d : ℕ}
   simp_rw [X_mul_pderiv_monomial, ← Finset.sum_smul]
   rw [← Finset.sum_subset (Finset.subset_univ m.support) fun _ _ hi ↦
     Finsupp.notMem_support_iff.mp hi, (hf.degree_eq_sum_deg_support hm).symm]
+
 /-- **Euler's Second Homogeneous Differential Identity**: for a degree-$d$ homogeneous polynomial
 $f \in R[x_i : i \in I]$ over a finite index set $I$,
 $\sum_{i, j \in I} x_i x_j \partial_{x_i} \partial_{x_j} f = d(d - 1) f$. -/
@@ -438,6 +475,7 @@ theorem sum_X_mul_X_mul_pderiv_pderiv_eq {I R : Type*} [CommSemiring R] [Fintype
     rw [Finset.sum_comm]
     simp_rw [step, mul_smul_comm, ← Finset.smul_sum, sum_X_mul_pderiv_eq hf, smul_smul,
       mul_comm (d - 1) d]
+
 /-- For a degree-$2$ homogeneous polynomial $f$, the quadratic form of its scalar Hessian satisfies
 $Q_{\mathrm{hess}_0(f)}(x) = 2 f(x)$. -/
 theorem scalarHessian_toQuadraticForm'_eq_two_mul_eval {I R : Type*} [CommRing R] [Fintype I]
@@ -461,6 +499,7 @@ theorem scalarHessian_toQuadraticForm'_eq_two_mul_eval {I R : Type*} [CommRing R
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Matrix.mulVec, dotProduct, Finset.mul_sum, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [h0 i j]; simp; ring
+
 /-- A degree-$d$ polynomial $f \in K[x_i : i \in I]$ over a linearly ordered field has Lorentzian
 quadratic derivatives if $f$ is homogeneous of degree $d$ with nonnegative coefficients and every
 $(d - 2)$-fold partial derivative $\partial^\alpha f$ ($|\alpha| + 2 = d$) has Lorentzian scalar
@@ -470,11 +509,13 @@ def HasLorentzianQuadDerivs {I K : Type*} [Field K] [LinearOrder K] [Fintype I] 
   f.IsHomogeneous d ∧ (∀ m : I →₀ ℕ, 0 ≤ f.coeff m) ∧
     ∀ α : I →₀ ℕ, (α.sum fun _ k ↦ k) + 2 = d →
       Matrix.HasLorentzianSignature (scalarHessian (iterPDeriv α f))
+
 /-- Definitional unfolding of `MvPolynomial.HasLorentzianQuadDerivs`. -/
 lemma hasLorentzianQuadDerivs_def {I K : Type*} [Field K] [LinearOrder K] [Fintype I] (d : ℕ)
     (f : MvPolynomial I K) : f.HasLorentzianQuadDerivs d = (f.IsHomogeneous d ∧
       (∀ m : I →₀ ℕ, 0 ≤ f.coeff m) ∧ ∀ α : I →₀ ℕ, (α.sum fun _ k ↦ k) + 2 = d →
         Matrix.HasLorentzianSignature (scalarHessian (iterPDeriv α f))) := rfl
+
 /-- Characterization of `MvPolynomial.HasLorentzianQuadDerivs` by homogeneity, nonnegativity, and
 Lorentzian scalar Hessians of $(d - 2)$-fold partial derivatives. -/
 @[simp, grind =]
@@ -492,15 +533,18 @@ section BivariateHomogenize
 noncomputable def bivarHomogenize {R : Type*} [CommSemiring R] (d : ℕ)
     (b : Fin (d + 1) → R) : MvPolynomial (Fin 2) R :=
   ∑ k : Fin (d + 1), C (b k) * X 0 ^ (k : ℕ) * X 1 ^ (d - (k : ℕ))
+
 /-- Definitional unfolding of `MvPolynomial.bivarHomogenize`. -/
 lemma bivarHomogenize_def {R : Type*} [CommSemiring R] (d : ℕ) (b : Fin (d + 1) → R) :
     bivarHomogenize d b = ∑ k : Fin (d + 1), C (b k) * X 0 ^ (k : ℕ) * X 1 ^ (d - (k : ℕ)) := rfl
+
 private lemma bivarTerm_eq_monomial {R : Type*} [CommSemiring R] (d : ℕ) (b : Fin (d + 1) → R)
     (k : Fin (d + 1)) :
     C (b k) * (X 0 : MvPolynomial (Fin 2) R) ^ (k : ℕ) * X 1 ^ (d - (k : ℕ)) =
       monomial (Finsupp.single 0 (k : ℕ) + Finsupp.single 1 (d - (k : ℕ))) (b k) := by
   rw [X_pow_eq_monomial, X_pow_eq_monomial, C_apply, monomial_mul_monomial, monomial_mul_monomial,
     zero_add, mul_one, mul_one]
+
 /-- The bivariate homogenization $F_b(x_0, x_1)$ is homogeneous of degree $d$. -/
 theorem bivarHomogenize_isHomogeneous {R : Type*} [CommSemiring R] (d : ℕ)
     (b : Fin (d + 1) → R) : (bivarHomogenize d b).IsHomogeneous d := by
@@ -509,20 +553,25 @@ theorem bivarHomogenize_isHomogeneous {R : Type*} [CommSemiring R] (d : ℕ)
   rw [bivarTerm_eq_monomial]; refine isHomogeneous_monomial _ ?_
   have hk : (k : ℕ) ≤ d := Nat.lt_succ_iff.mp k.2
   rw [map_add, Finsupp.degree_single, Finsupp.degree_single]; omega
+
 private lemma coeff_bivarHomogenize_nonneg {R : Type*} [CommSemiring R] [PartialOrder R]
     [IsOrderedRing R] {d : ℕ} {b : Fin (d + 1) → R} (hb : ∀ i, 0 ≤ b i) (m : Fin 2 →₀ ℕ) :
     0 ≤ (bivarHomogenize d b).coeff m := by
   rw [bivarHomogenize_def, coeff_sum]; refine Finset.sum_nonneg fun k _ ↦ ?_
   rw [bivarTerm_eq_monomial, coeff_monomial]; split_ifs <;> [exact hb k; exact le_rfl]
+
 private lemma fin2_finsupp_eq_add_single (α : Fin 2 →₀ ℕ) :
     α = Finsupp.single 0 (α 0) + Finsupp.single 1 (α 1) := by ext i; fin_cases i <;> simp
+
 private lemma fin2_finsupp_sum (α : Fin 2 →₀ ℕ) : (α.sum fun _ k ↦ k) = α 0 + α 1 := by
   conv_lhs => rw [fin2_finsupp_eq_add_single α]
   rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl),
     Finsupp.sum_single_index rfl, Finsupp.sum_single_index rfl]
+
 private lemma fin2_single_disjoint (u v : ℕ) :
     Disjoint (Finsupp.single (0 : Fin 2) u).support (Finsupp.single 1 v).support := by
   rw [Finset.disjoint_left]; intro x hx; fin_cases x <;> [simp; simp at hx]
+
 private lemma scalarHessian_iterPDeriv_bivarHomogenize {R : Type*} [CommRing R] {d : ℕ}
     (b : Fin (d + 1) → R) {k : ℕ} (hk : k + 2 ≤ d) :
     scalarHessian (iterPDeriv (Finsupp.single (0 : Fin 2) k + Finsupp.single 1 (d - 2 - k))
@@ -589,6 +638,7 @@ private lemma scalarHessian_iterPDeriv_bivarHomogenize {R : Type*} [CommRing R] 
     rw [hiter 1 1, show Finsupp.single (1 : Fin 2) 1 + Finsupp.single 1 1 + α =
       Finsupp.single 0 k + Finsupp.single 1 (d - k) by
         ext x; fin_cases x <;> [simp [α]; (simp [α]; omega)], heval_β k (d - k) (by omega)]
+
 private lemma bivar_hessian_det_factor {K : Type*} [CommRing K] {d k : ℕ} (hk : k + 2 ≤ d)
     (b : Fin (d + 1) → K) :
     (((k + 2).factorial * (d - 2 - k).factorial : K) * b ⟨k + 2, by omega⟩) *
@@ -614,6 +664,7 @@ private lemma bivar_hessian_det_factor {K : Type*} [CommRing K] {d k : ℕ} (hk 
   rw [_root_.sq]; conv_lhs => enter [1, 1, 1]; rw [hfac2]
   conv_lhs => enter [1, 1, 2]; rw [hfac4]
   ring
+
 /-- **Brändén–Huh Bivariate Ultra-Log-Concavity Equivalence**: for a nonnegative sequence
 $b : \mathrm{Fin}\, (d + 1) \to K$ over a linearly ordered field $K$, its degree-$d$ bivariate
 homogenization $F_b(x_0, x_1)$ has Lorentzian quadratic derivatives if and only if $b$ is
@@ -642,12 +693,14 @@ theorem hasLorentzianQuadDerivs_bivarHomogenize_iff {K : Type*} [Field K] [Linea
         (mul_nonneg (by positivity) (hb _)) (mul_nonneg (by positivity) (hb _))]
     obtain ⟨hlhs, hrhs⟩ := bivar_hessian_det_factor hk b; rw [hlhs, hrhs]
     exact mul_le_mul_of_nonneg_left (hulc k hk) (by positivity)
+
 /-- Positive witness for `MvPolynomial.HasLorentzianQuadDerivs` on `Fin 2`. -/
 theorem exists_nontrivial_hasLorentzianQuadDerivs :
     ∃ f : MvPolynomial (Fin 2) ℚ, Nontrivial (Fin 2) ∧ f.HasLorentzianQuadDerivs 2 := by
   refine ⟨bivarHomogenize 2 (fun i ↦ (Nat.choose 2 i : ℚ)), inferInstance, ?_⟩
   rw [hasLorentzianQuadDerivs_bivarHomogenize_iff (fun _ ↦ Nat.cast_nonneg _)]
   exact isUltraLogConcaveFin_choose ℚ 2
+
 /-- Negative witness for `MvPolynomial.HasLorentzianQuadDerivs` on `Fin 2`. -/
 theorem exists_nontrivial_not_hasLorentzianQuadDerivs :
     ∃ f : MvPolynomial (Fin 2) ℚ, Nontrivial (Fin 2) ∧ ¬ f.HasLorentzianQuadDerivs 2 := by
@@ -668,6 +721,7 @@ R[x_i : i \in I]$ of a matroid $M$ over a commutative semiring $R$. -/
 noncomputable def basisGenPoly (R : Type*) [CommSemiring R] {I : Type*} (M : Matroid I) :
     MvPolynomial I R :=
   ∑ᶠ B : {B : Set I // M.IsBase B}, ∏ᶠ e ∈ (B : Set I), MvPolynomial.X e
+
 /-- Definitional unfolding of `Matroid.basisGenPoly`. -/
 lemma basisGenPoly_def (R : Type*) [CommSemiring R] {I : Type*} (M : Matroid I) :
     M.basisGenPoly R = ∑ᶠ B : {B : Set I // M.IsBase B}, ∏ᶠ e ∈ (B : Set I), X e := rfl
@@ -676,14 +730,17 @@ section BasisGenPoly
 variable {I R : Type*} [CommSemiring R]
 private lemma finite_set_isBase (M : Matroid I) [M.Finite] : {B : Set I | M.IsBase B}.Finite :=
   M.ground_finite.finite_subsets.subset fun _ hB ↦ IsBase.subset_ground hB
+
 private lemma finite_subtype_isBase (M : Matroid I) [M.Finite] :
     _root_.Finite {B : Set I // M.IsBase B} := (finite_set_isBase M).to_subtype
+
 private lemma prod_X_eq_monomial {s : Finset I} :
     (∏ e ∈ s, (X e : MvPolynomial I R)) =
       monomial (∑ e ∈ s, Finsupp.single e 1) (1 : R) := by
   induction s using Finset.cons_induction with
   | empty => simp
   | cons a t _ ih => rw [Finset.prod_cons, Finset.sum_cons, ih, X, monomial_mul_monomial, mul_one]
+
 private lemma sum_single_apply_le_one (s : Finset I) (i : I) :
     (∑ e ∈ s, Finsupp.single e (1 : ℕ)) i ≤ 1 := by
   classical
@@ -694,6 +751,7 @@ private lemma sum_single_apply_le_one (s : Finset I) (i : I) :
   · rw [Finset.sum_eq_single i (fun b _ hbi ↦ Finsupp.single_eq_of_ne hbi.symm)
       (fun h ↦ absurd hi h), Finsupp.single_eq_same]
   · rw [Finset.sum_eq_zero fun b hb ↦ Finsupp.single_eq_of_ne fun h : i = b ↦ hi (h ▸ hb)]; omega
+
 /-- For any finite matroid $M$, its basis-generating polynomial $g_M$ is homogeneous of degree
 $r(M)$. -/
 theorem basisGenPoly_isHomogeneous (M : Matroid I) [M.Finite] :
@@ -708,6 +766,7 @@ theorem basisGenPoly_isHomogeneous (M : Matroid I) [M.Finite] :
   | empty => simp [isHomogeneous_one]
   | cons a s _ ih =>
     rw [Finset.prod_cons, Finset.card_cons, add_comm]; exact (isHomogeneous_X R a).mul ih
+
 /-- Every monomial in the support of the basis-generating polynomial of a finite matroid is
 squarefree ($m_i \le 1$ for all $i \in I$). -/
 theorem coeff_basisGenPoly_le_one (M : Matroid I) [M.Finite] {m : I →₀ ℕ}
@@ -718,6 +777,7 @@ theorem coeff_basisGenPoly_le_one (M : Matroid I) [M.Finite] {m : I →₀ ℕ}
   obtain ⟨B, _, hB_ne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
   rw [finprod_mem_eq_finite_toFinset_prod _ B.2.finite, prod_X_eq_monomial, coeff_monomial] at hB_ne
   split_ifs at hB_ne with heq <;> [exact heq ▸ sum_single_apply_le_one _ i; exact absurd rfl hB_ne]
+
 /-- Evaluating the basis-generating polynomial $g_M$ at the all-ones vector gives the number of
 bases of $M$. -/
 theorem eval_one_basisGenPoly (M : Matroid I) [M.Finite] :
@@ -733,6 +793,7 @@ theorem eval_one_basisGenPoly (M : Matroid I) [M.Finite] :
   exact congrArg Nat.cast <| Fintype.card_of_bijective
     (f := fun B : {B : Set I // M.IsBase B} ↦ (⟨B.1, hs.mem_toFinset.mpr B.2⟩ : hs.toFinset))
     ⟨fun _ _ h ↦ Subtype.ext (by simpa using h), fun y ↦ ⟨⟨y.1, hs.mem_toFinset.mp y.2⟩, rfl⟩⟩
+
 private lemma pderiv_finset_prod_X [DecidableEq I] (s : Finset I) (e : I) :
     pderiv e (∏ x ∈ s, (X x : MvPolynomial I R)) =
       if e ∈ s then ∏ x ∈ s.erase e, (X x : MvPolynomial I R) else 0 := by
@@ -752,6 +813,7 @@ private lemma pderiv_finset_prod_X [DecidableEq I] (s : Finset I) (e : I) :
       · have hmem : e ∉ Finset.cons a t hat := by simp [Ne.symm hae, het]
         rw [ite_eq_right_iff.mpr fun h ↦ absurd h het,
           ite_eq_right_iff.mpr fun h ↦ absurd h hmem, mul_zero]
+
 /-- If $e$ is a loop of a finite matroid $M$, $\partial_{x_e} g_M = 0$. -/
 theorem pderiv_basisGenPoly_of_isLoop {M : Matroid I} [M.Finite] {e : I} (he : M.IsLoop e) :
     pderiv e (M.basisGenPoly R) = 0 := by
@@ -763,6 +825,7 @@ theorem pderiv_basisGenPoly_of_isLoop {M : Matroid I} [M.Finite] {e : I} (he : M
   exact fun heB ↦ absurd
     (B.2.indep.subset (singleton_subset_iff.mpr (B.2.finite.mem_toFinset.mp heB)))
     (indep_singleton.not.mpr he.not_isNonloop)
+
 /-- **Contraction Formula for Basis-Generating Polynomials**: for every nonloop $e$ of a finite
 matroid $M$, $\partial_{x_e} g_M = g_{M / \{e\}}$. -/
 theorem pderiv_basisGenPoly_of_isNonloop {M : Matroid I} [M.Finite] {e : I}
@@ -798,6 +861,7 @@ theorem pderiv_basisGenPoly_of_isNonloop {M : Matroid I} [M.Finite] {e : I}
   have he_not : e ∉ B'.1 := disjoint_singleton_right.mp (he.indep.contract_isBase_iff.mp B'.2).2
   simp only [Finite.mem_toFinset, Finset.mem_erase, mem_union, mem_singleton_iff]
   exact ⟨fun hx ↦ ⟨fun h ↦ he_not (h ▸ hx), Or.inl hx⟩, fun ⟨hne, hx⟩ ↦ hx.resolve_right hne⟩
+
 private lemma deleteElem_isBase_iff_of_not_isColoop {M : Matroid I} {e : I} (he : ¬ M.IsColoop e)
     {B : Set I} : (M ＼ {e}).IsBase B ↔ M.IsBase B ∧ e ∉ B := by
   rw [delete_isBase_iff]
@@ -809,6 +873,7 @@ private lemma deleteElem_isBase_iff_of_not_isColoop {M : Matroid I} {e : I} (he 
   · exact ⟨hB.isBase_of_spanning (isColoop_iff_sdiff_not_spanning.not_left.mp he), heB⟩
   · rw [sdiff_eq_left.mpr (disjoint_singleton_right.mpr heE), isBasis_ground_iff] at hB
     exact ⟨hB, heB⟩
+
 /-- **Deletion Formula for Basis-Generating Polynomials**: specializing $x_e = 0$ in $g_M$ when $e$
 is not a coloop yields $g_{M \setminus \{e\}}$. -/
 theorem eval₂_zero_basisGenPoly_of_not_isColoop {M : Matroid I} [M.Finite] [DecidableEq I]
@@ -871,6 +936,7 @@ private lemma rank2_pair_isBase_iff {J : Type*} {M : Matroid J} [M.Finite] (hr :
         ⟨hf_nl.mem_ground, hnot⟩
     obtain ⟨B, hB, hsub⟩ := hind.exists_isBase_superset
     rwa [eq_of_subset_of_ncard_le hsub (by rw [ncard_pair hef, hB.ncard_eq_rank, hr]) hB.finite]
+
 private lemma two_mul_eval_basisGenPoly_rank2 {J S : Type*} [CommRing S] [Fintype J]
     {M : Matroid J} (hr : M.rank = 2) [Fintype M.Flat] [DecidablePred M.IsNonloop]
     [DecidableEq M.Flat] (x : J → S) :
@@ -983,6 +1049,7 @@ theorem sigPos_scalarHessian_basisGenPoly_eq_one [DecidableEq I] {M : Matroid I}
     rw [finprod_mem_eq_finite_toFinset_prod _ hfinB, htf, Finset.prod_pair he12, map_mul,
       eval_X, eval_X]; simp [v₀, he12, Ne.symm he12]
   have hge1 := QuadraticForm.one_le_sigPos_of_pos _ hv0_pos; omega
+
 /-- For any rank-$2$ matroid $M$ on a finite index type $I$, the scalar Hessian of its
 basis-generating polynomial $g_M \in K[x_i : i \in I]$ has Lorentzian signature bound. -/
 theorem hasLorentzianSignature_scalarHessian_basisGenPoly {M : Matroid I} (hr : M.rank = 2) :

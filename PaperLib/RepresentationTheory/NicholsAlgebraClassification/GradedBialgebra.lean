@@ -294,6 +294,7 @@ def π (D : FiltrationSplit K H) : ℕ → Module.End K (GrH K H D)
   | n + 1 => QGr D (n + 1) - QGr D n
 
 private lemma π_zero_eq : π D 0 = QGr D 0 := rfl
+
 private lemma π_succ_eq (n : ℕ) : π D (n + 1) = QGr D (n + 1) - QGr D n := rfl
 
 lemma π_eq_zero_of_gt {n : ℕ} (hn : D.N < n) : π D n = 0 := by

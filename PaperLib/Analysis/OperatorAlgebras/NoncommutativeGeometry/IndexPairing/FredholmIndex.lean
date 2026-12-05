@@ -78,6 +78,7 @@ theorem negProj_def (M : EvenFredholmModule A H) : M.negProj = (2⁻¹ : ℂ) �
 
 private theorem posProj_flipGrading (M : EvenFredholmModule A H) :
     M.flipGrading.posProj = M.negProj := by rw [posProj, negProj, flipGrading, sub_eq_add_neg]
+
 private theorem negProj_flipGrading (M : EvenFredholmModule A H) :
     M.flipGrading.negProj = M.posProj := by rw [posProj, negProj, flipGrading, sub_neg_eq_add]
 
@@ -106,6 +107,7 @@ theorem projNeg_def (M : EvenFredholmModule A H) (e : A) : M.projNeg e = M.rep e
 private theorem projPos_flipGrading (M : EvenFredholmModule A H) (e : A) :
     M.flipGrading.projPos e = M.projNeg e := by
   rw [projPos, projNeg, posProj_flipGrading, flipGrading]
+
 private theorem projNeg_flipGrading (M : EvenFredholmModule A H) (e : A) :
     M.flipGrading.projNeg e = M.projPos e := by
   rw [projPos, projNeg, negProj_flipGrading, flipGrading]
@@ -285,6 +287,7 @@ theorem completeSpace_chiralSubspaceNeg (M : EvenFredholmModule A H) {e : A}
 private theorem projPos_apply_mem (M : EvenFredholmModule A H) {e : A}
     (he : IsStarProjection e) (ξ : M.chiralSubspacePos e) : M.projPos e ξ = ξ :=
   (M.isStarProjection_projPos he).isIdempotentElem.apply_coe_range ⟨ξ, ξ.2⟩
+
 private theorem projNeg_apply_mem (M : EvenFredholmModule A H) {e : A}
     (he : IsStarProjection e) (η : M.chiralSubspaceNeg e) : M.projNeg e η = η :=
   (M.isStarProjection_projNeg he).isIdempotentElem.apply_coe_range ⟨η, η.2⟩
@@ -706,6 +709,7 @@ private noncomputable def unilateralRightShift : ℓ^2(ℕ, ℂ) →L[ℂ] ℓ^2
 
 @[simp] private theorem unilateralRightShift_apply_zero (x : ℓ^2(ℕ, ℂ)) :
     unilateralRightShift x 0 = 0 := rfl
+
 @[simp] private theorem unilateralRightShift_apply_succ (x : ℓ^2(ℕ, ℂ)) (n : ℕ) :
     unilateralRightShift x (n + 1) = x n := rfl
 
@@ -741,7 +745,9 @@ private theorem adjoint_unilateralRightShift :
   rw [← h1]; exact tsum_congr fun n ↦ by simp
 
 private noncomputable def basisZeroLp : ℓ^2(ℕ, ℂ) := lp.single (E := fun _ : ℕ ↦ ℂ) 2 0 1
+
 @[simp] private theorem basisZeroLp_zero : basisZeroLp 0 = 1 := by simp [basisZeroLp]
+
 @[simp] private theorem basisZeroLp_succ (n : ℕ) : basisZeroLp (n + 1) = 0 := by simp [basisZeroLp]
 
 private theorem isCompactOperator_unilateralRightShift_comp_left_sub_id :
@@ -831,9 +837,11 @@ def unilateralShiftEvenFredholmModule :
 @[simp] private theorem unilateralShiftEvenFredholmModule_rep (z : ℂ) :
     unilateralShiftEvenFredholmModule.rep z = z • (1 : _ →L[ℂ] _) := by
   rw [unilateralShiftEvenFredholmModule]; simp [scalarRep, Algebra.algebraMap_eq_smul_one]
+
 @[simp] private theorem unilateralShiftEvenFredholmModule_operator :
     unilateralShiftEvenFredholmModule.operator = shiftBlockOperator := by
   rw [unilateralShiftEvenFredholmModule]
+
 @[simp] private theorem unilateralShiftEvenFredholmModule_grading :
     unilateralShiftEvenFredholmModule.grading = shiftBlockGrading := by
   rw [unilateralShiftEvenFredholmModule]

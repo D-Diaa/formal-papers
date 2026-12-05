@@ -734,11 +734,14 @@ private def onePointToHypSphere1Fun : OnePoint ℝ → HypSphere 1
 
 private theorem onePointToHypSphere1Fun_infty_zero :
     (onePointToHypSphere1Fun (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 = 1 := rfl
+
 private theorem onePointToHypSphere1Fun_infty_one :
     (onePointToHypSphere1Fun (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 = 0 := rfl
+
 private theorem onePointToHypSphere1Fun_coe_zero (t : ℝ) :
     (onePointToHypSphere1Fun (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 =
       (t ^ 2 - 1) / (t ^ 2 + 1) := rfl
+
 private theorem onePointToHypSphere1Fun_coe_one (t : ℝ) :
     (onePointToHypSphere1Fun (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 =
       2 * t / (t ^ 2 + 1) := rfl

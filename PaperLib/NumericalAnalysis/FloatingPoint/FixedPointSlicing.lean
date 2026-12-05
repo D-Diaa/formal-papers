@@ -74,15 +74,19 @@ section TwosComplement
 
 /-- Membership in the `(t + 1)`-bit signed two's complement integer range `[-2 ^ t, 2 ^ t - 1]`. -/
 def IsTwosComplement (t : ℕ) (z : ℤ) : Prop := -(2 : ℤ) ^ t ≤ z ∧ z ≤ (2 : ℤ) ^ t - 1
+
 theorem isTwosComplement_def (t : ℕ) (z : ℤ) :
     IsTwosComplement t z = (-(2 : ℤ) ^ t ≤ z ∧ z ≤ (2 : ℤ) ^ t - 1) := by rfl
+
 @[simp, grind =] theorem isTwosComplement_iff (t : ℕ) (z : ℤ) :
     IsTwosComplement t z ↔ -(2 : ℤ) ^ t ≤ z ∧ z ≤ (2 : ℤ) ^ t - 1 := Iff.rfl
 
 /-- Membership in the symmetric signed integer range `[-(2 ^ t - 1), 2 ^ t - 1]`, equivalently
 `|z| ≤ 2 ^ t - 1`. -/
 def IsSymSignedInt (t : ℕ) (z : ℤ) : Prop := |z| ≤ (2 : ℤ) ^ t - 1
+
 theorem isSymSignedInt_def (t : ℕ) (z : ℤ) : IsSymSignedInt t z = (|z| ≤ (2 : ℤ) ^ t - 1) := by rfl
+
 @[simp, grind =] theorem isSymSignedInt_iff (t : ℕ) (z : ℤ) :
     IsSymSignedInt t z ↔ |z| ≤ (2 : ℤ) ^ t - 1 := Iff.rfl
 
@@ -101,6 +105,7 @@ theorem isSymSignedInt_iff_natAbs_le (t : ℕ) (z : ℤ) :
 /-- `IsSymSignedInt` is closed under negation. -/
 theorem IsSymSignedInt.neg {t : ℕ} {z : ℤ} (hz : IsSymSignedInt t z) : IsSymSignedInt t (-z) := by
   simpa [isSymSignedInt_iff] using hz
+
 theorem isSymSignedInt_neg_iff (t : ℕ) (z : ℤ) :
     IsSymSignedInt t (-z) ↔ IsSymSignedInt t z := by simp [isSymSignedInt_iff]
 
@@ -435,6 +440,7 @@ theorem fixedPointSlice_one (t : ℕ) (x : ℝ) :
 
 private lemma zpow_neg_natCast_mul_pow (n : ℕ) : (2 : ℝ) ^ (-(n : ℤ)) * (2 : ℝ) ^ n = 1 := by
   rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), neg_add_cancel, zpow_zero]
+
 private lemma pow_mul_zpow_neg_natCast (n : ℕ) : (2 : ℝ) ^ n * (2 : ℝ) ^ (-(n : ℤ)) = 1 := by
   rw [mul_comm, zpow_neg_natCast_mul_pow]
 
@@ -807,10 +813,12 @@ theorem diagonal_mul_mul_diagonal {I J R : Type*} [NonUnitalCommSemiring R]
 /-- `Matrix.entryAbs` distributes over entrywise Hadamard multiplication. -/
 @[simp, grind =] theorem entryAbs_hadamard {I J : Type*} (A B : Matrix I J ℝ) :
     entryAbs (hadamard A B) = hadamard (entryAbs A) (entryAbs B) := by ext i j; simp [abs_mul]
+
 /-- `Matrix.entryAbs` commutes with `Matrix.vecMulVec`. -/
 @[simp, grind =] theorem entryAbs_vecMulVec {I J : Type*} (α : I → ℝ) (β : J → ℝ) :
     entryAbs (vecMulVec α β) = vecMulVec (fun i ↦ |α i|) (fun j ↦ |β j|) := by
   ext i j; simp [vecMulVec_apply, abs_mul]
+
 /-- `Matrix.entryAbs` commutes with `Matrix.diagonal`. -/
 @[simp, grind =] theorem entryAbs_diagonal {I : Type*} [DecidableEq I] (α : I → ℝ) :
     entryAbs (diagonal α) = diagonal (fun i ↦ |α i|) := by

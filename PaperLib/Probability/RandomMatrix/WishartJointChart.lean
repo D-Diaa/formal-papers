@@ -113,13 +113,18 @@ end SecondMinEigenvalue
 section JointHouseholderChart
 
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Sym (n : ℕ) := selfAdjoint.submodule ℝ (Mat n)
+
 private lemma one_add_sum_sq_pos {m : ℕ} (y : Fin m → ℝ) : 0 < 1 + ∑ j : Fin m, y j ^ 2 := by
   have : 0 ≤ ∑ j : Fin m, y j ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _; linarith
+
 private def householderUnit {m : ℕ} (y : Fin m → ℝ) : Fin (m + 1) → ℝ :=
   let r := Real.sqrt (1 + ∑ j : Fin m, y j ^ 2); Fin.cons r⁻¹ (fun j ↦ y j / r)
+
 private lemma householderR_pos {m : ℕ} (y : Fin m → ℝ) :
     0 < Real.sqrt (1 + ∑ j : Fin m, y j ^ 2) := Real.sqrt_pos.mpr (one_add_sum_sq_pos y)
+
 private lemma householderUnit_dotProduct_self {m : ℕ} (y : Fin m → ℝ) :
     dotProduct (householderUnit y) (householderUnit y) = 1 := by
   have h1s := one_add_sum_sq_pos y; set r := Real.sqrt (1 + ∑ j : Fin m, y j ^ 2)
@@ -129,13 +134,16 @@ private lemma householderUnit_dotProduct_self {m : ℕ} (y : Fin m → ℝ) :
   rw [show ∑ j : Fin m, y j / r * (y j / r) = (∑ j : Fin m, y j ^ 2) / r ^ 2 by
       simp_rw [div_mul_div_comm, ← sq, ← Finset.sum_div],
     ← sq, inv_pow, ← one_div, ← add_div, hr2, div_self h1s.ne']
+
 private def householderRefl {m : ℕ} (y : Fin m → ℝ) : Mat (m + 1) :=
   let r := Real.sqrt (1 + ∑ j : Fin m, y j ^ 2)
   1 - (1 + r⁻¹)⁻¹ • Matrix.vecMulVec (Pi.single 0 (1 : ℝ) + householderUnit y)
     (Pi.single 0 (1 : ℝ) + householderUnit y)
+
 private lemma householderRefl_transpose {m : ℕ} (y : Fin m → ℝ) :
     (householderRefl y)ᵀ = householderRefl y := by
   ext i j; simp [householderRefl, Matrix.one_apply, Matrix.vecMulVec_apply, eq_comm, mul_comm]
+
 private lemma householderRefl_mul_self {m : ℕ} (y : Fin m → ℝ) :
     householderRefl y * householderRefl y = 1 := by
   set r := Real.sqrt (1 + ∑ j : Fin m, y j ^ 2); have hr : 0 < r := householderR_pos y
@@ -157,6 +165,7 @@ private lemma householderRefl_mul_self {m : ℕ} (y : Fin m → ℝ) :
   rw [mul_sub, sub_mul, sub_mul, Matrix.one_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_smul, Matrix.one_mul, hsq, smul_smul, smul_smul, hvv,
     show c * c * (2 * (1 + r⁻¹)) = 2 * c by simp only [c]; field_simp [hc]]; module
+
 private lemma householderRefl_mulVec {m : ℕ} (y : Fin m → ℝ) (w : Fin (m + 1) → ℝ) :
     householderRefl y *ᵥ w = w - ((1 + (Real.sqrt (1 + ∑ j : Fin m, y j ^ 2))⁻¹)⁻¹ *
       dotProduct (Pi.single 0 (1 : ℝ) + householderUnit y) w) •
@@ -169,36 +178,43 @@ private lemma householderRefl_mulVec {m : ℕ} (y : Fin m → ℝ) (w : Fin (m +
     Matrix.vecMulVec_apply]
   rw [show ∑ j, v i * v j * w j = v i * ∑ j, v j * w j by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]; ring
+
 private lemma householderRefl_mulVec_single_zero {m : ℕ} (y : Fin m → ℝ) :
     householderRefl y *ᵥ Pi.single 0 (1 : ℝ) = -householderUnit y := by
   set r := Real.sqrt (1 + ∑ j : Fin m, y j ^ 2); have hr : 0 < r := householderR_pos y
   have hdot : dotProduct (Pi.single 0 (1 : ℝ) + householderUnit y) (Pi.single 0 (1 : ℝ)) =
       1 + r⁻¹ := by rw [dotProduct_single, mul_one, Pi.add_apply, Pi.single_eq_same]; rfl
   rw [householderRefl_mulVec, hdot, inv_mul_cancel₀ (by positivity), one_smul]; abel
+
 private lemma householderRefl_mulVec_unit {m : ℕ} (y : Fin m → ℝ) :
     householderRefl y *ᵥ householderUnit y = -Pi.single 0 (1 : ℝ) := by
   have h := congrArg (householderRefl y *ᵥ ·) (householderRefl_mulVec_single_zero y)
   rw [Matrix.mulVec_mulVec, householderRefl_mul_self, Matrix.one_mulVec, Matrix.mulVec_neg] at h
   exact neg_eq_iff_eq_neg.mp h.symm
+
 private lemma det_householderRefl {m : ℕ} (y : Fin m → ℝ) : |(householderRefl y).det| = 1 := by
   have hsq : (householderRefl y).det ^ 2 = 1 := by
     rw [sq, ← Matrix.det_mul, householderRefl_mul_self, Matrix.det_one]
   exact (sq_eq_one_iff.mp (by rw [sq_abs, hsq])).elim id fun h ↦ by
     linarith [abs_nonneg (householderRefl y).det]
+
 private def diagBlockSym {m : ℕ} (lam : ℝ) (B : Sym m) : Sym (m + 1) :=
   ⟨Matrix.of fun i j ↦ Fin.cases (Fin.cases lam (fun _ ↦ 0) j)
       (fun k ↦ Fin.cases 0 (fun l ↦ (B : Mat m) k l) j) i,
     Matrix.IsHermitian.ext fun i j ↦ by
       refine Fin.cases ?_ (fun _ ↦ ?_) i <;> refine Fin.cases ?_ (fun _ ↦ ?_) j <;>
         simp [selfAdjoint.coe_apply_comm B]⟩
+
 private lemma det_diagBlockSym {m : ℕ} (lam : ℝ) (B : Sym m) :
     (diagBlockSym lam B : Mat (m + 1)).det = lam * (B : Mat m).det := by
   rw [Matrix.det_succ_row_zero]
   simp only [Fin.sum_univ_succ, diagBlockSym, Matrix.of_apply, Fin.cases_zero, Fin.cases_succ,
     Fin.val_zero, pow_zero, one_mul, zero_mul, mul_zero, Finset.sum_const_zero, add_zero]; congr 1
+
 private lemma trace_diagBlockSym {m : ℕ} (lam : ℝ) (B : Sym m) :
     (diagBlockSym lam B : Mat (m + 1)).trace = lam + (B : Mat m).trace := by
   simp [Matrix.trace, Fin.sum_univ_succ, diagBlockSym]
+
 private def symmSplitEquiv (m : ℕ) : (ℝ × (Fin m → ℝ) × Sym m) ≃L[ℝ] Sym (m + 1) :=
   LinearEquiv.toContinuousLinearEquiv
     { toFun := fun p ↦ ⟨Matrix.of fun i j ↦ Fin.cases (Fin.cases p.1 p.2.1 j)
@@ -218,6 +234,7 @@ private def symmSplitEquiv (m : ℕ) : (ℝ × (Fin m → ℝ) × Sym m) ≃L[�
       right_inv := fun A ↦ Subtype.ext <| by
         ext i j; refine Fin.cases ?_ (fun _ ↦ ?_) i <;> refine Fin.cases ?_ (fun _ ↦ ?_) j <;>
           simp [selfAdjoint.coe_apply_comm A] }
+
 private lemma measurePreserving_symmSplitEquiv (m : ℕ) :
     MeasurePreserving (symmSplitEquiv m)
       (volume.prod (volume.prod (symmetricLebesgue m))) (symmetricLebesgue (m + 1)) := by
@@ -278,18 +295,23 @@ private lemma measurePreserving_symmSplitEquiv (m : ℕ) :
               Equiv.piCongrLeft_apply_eq_cast, selfAdjoint.coe_apply_comm A]))]
     exact hcomp
   exact hinv_mp.symm ((symmSplitEquiv m).symm.toHomeomorph.toMeasurableEquiv)
+
 private def householderChart {m : ℕ} (p : ℝ × (Fin m → ℝ) × Sym m) : Sym (m + 1) :=
   Matrix.symmetricCongruenceLinearMap (householderRefl p.2.1) (diagBlockSym p.1 p.2.2)
+
 private lemma coe_householderChart {m : ℕ} (p : ℝ × (Fin m → ℝ) × Sym m) :
     (householderChart p : Mat (m + 1)) =
       householderRefl p.2.1 * (diagBlockSym p.1 p.2.2 : Mat (m + 1)) * householderRefl p.2.1 := by
   simp [householderChart, householderRefl_transpose]
+
 private def householderDomain (m : ℕ) : Set (ℝ × (Fin m → ℝ) × Sym m) :=
   {p | 0 < p.1 ∧ ((p.2.2 : Mat m) - p.1 • 1).PosDef}
+
 private lemma measurableSet_householderDomain (m : ℕ) : MeasurableSet (householderDomain m) :=
   ((isOpen_lt continuous_const continuous_fst).inter ((isOpen_posDefMatrix m).preimage
     ((continuous_snd.comp continuous_snd).sub (continuous_fst.smul (continuous_const : Continuous
       fun _ ↦ (⟨1, Matrix.isHermitian_one⟩ : Sym m)))))).measurableSet
+
 private lemma posDef_of_sub_smul_posDef {m : ℕ} {lam : ℝ} {B : Sym m}
     (hlam : 0 < lam) (hB : ((B : Mat m) - lam • 1).PosDef) : (B : Mat m).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]; refine ⟨selfAdjoint.isHermitian_coe B, fun w hw ↦ ?_⟩
@@ -299,6 +321,7 @@ private lemma posDef_of_sub_smul_posDef {m : ℕ} {lam : ℝ} {B : Sym m}
     Matrix.one_mulVec, smul_eq_mul] at hBw
   have hww : 0 ≤ dotProduct w w := Finset.sum_nonneg fun j _ ↦ mul_self_nonneg (w j)
   simpa [star_trivial] using (by nlinarith : 0 < dotProduct w ((B : Mat m) *ᵥ w))
+
 private lemma householderChart_posDef {m : ℕ} {p : ℝ × (Fin m → ℝ) × Sym m}
     (hp : p ∈ householderDomain m) : (householderChart p : Mat (m + 1)).PosDef := by
   have hD : (diagBlockSym p.1 p.2.2 : Mat (m + 1)).PosDef := by
@@ -322,14 +345,17 @@ private lemma householderChart_posDef {m : ℕ} {p : ℝ × (Fin m → ℝ) × S
       rw [Matrix.conjTranspose_eq_transpose_of_trivial, householderRefl_transpose]]
   exact hD.conjTranspose_mul_mul_same (Matrix.mulVec_injective_of_isUnit
     ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hQ)))
+
 private lemma diagBlockSym_mulVec_single_zero {m : ℕ} (lam : ℝ) (B : Sym m) :
     (diagBlockSym lam B : Mat (m + 1)) *ᵥ Pi.single 0 (1 : ℝ) = lam • Pi.single 0 (1 : ℝ) := by
   ext i; rw [Matrix.mulVec_single, Pi.smul_apply, op_smul_eq_mul, mul_one, Matrix.col_apply,
     Pi.smul_apply, smul_eq_mul]; refine Fin.cases ?_ (fun k ↦ ?_) i <;> simp [diagBlockSym]
+
 private lemma diagBlockSym_mulVec_cons_zero {m : ℕ} (lam : ℝ) (B : Sym m) (u : Fin m → ℝ) :
     (diagBlockSym lam B : Mat (m + 1)) *ᵥ Fin.cons 0 u = Fin.cons 0 ((B : Mat m) *ᵥ u) := by
   ext i; refine Fin.cases ?_ (fun k ↦ ?_) i <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, diagBlockSym]
+
 private lemma householderChart_eigenvalues₀ {m : ℕ} {p : ℝ × (Fin m → ℝ) × Sym m}
     (hp : p ∈ householderDomain m) :
     ∀ i : Fin (m + 1), (selfAdjoint.isHermitian_coe (householderChart p)).eigenvalues₀
@@ -1053,6 +1079,7 @@ private lemma hasFDerivAt_householderChart_det {m : ℕ} (p : ℝ × (Fin m → 
   rw [hF_eq, LinearMap.det_comp, hU_det, one_mul, LinearMap.det_prodMap, LinearMap.det_id,
     one_mul, LinearMap.det_prodMap, LinearMap.det_id, mul_one, LinearMap.det_toLin']
   exact hA0_det
+
 private lemma lintegral_householder_pullback_two {m : ℕ} (n : ℝ) (hn1 : ((m + 2 : ℕ) : ℝ) - 1 < n)
     {g : ℝ → ℝ → ℝ≥0∞} (hg : Measurable (Function.uncurry g)) :
     ∫⁻ W : Sym (m + 2), g (wishartMinEigenvalue W) (wishartSecondMinEigenvalue W)

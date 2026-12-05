@@ -82,18 +82,23 @@ theorem periodic_coe_toCircle (f : CircleDeg1Lift) :
 \mathbb{R}$. -/
 noncomputable def toCircle (f : CircleDeg1Lift) : UnitAddCircle → UnitAddCircle :=
   f.periodic_coe_toCircle.lift
+
 /-- Unfolding equation for `CircleDeg1Lift.toCircle`. -/
 lemma toCircle_def (f : CircleDeg1Lift) : f.toCircle = f.periodic_coe_toCircle.lift := rfl
+
 /-- Evaluation of `CircleDeg1Lift.toCircle` on a real representative. -/
 @[simp, grind =] lemma toCircle_coe (f : CircleDeg1Lift) (x : ℝ) :
     f.toCircle (x : UnitAddCircle) = (f x : UnitAddCircle) := rfl
+
 /-- `(1 : CircleDeg1Lift)` induces the identity map on `UnitAddCircle`. -/
 @[simp, grind =] lemma toCircle_one : (1 : CircleDeg1Lift).toCircle = id := by
   ext z; induction z using QuotientAddGroup.induction_on; rfl
+
 /-- Composition compatibility `(f * g).toCircle = f.toCircle ∘ g.toCircle`. -/
 @[simp, grind =] lemma toCircle_mul (f g : CircleDeg1Lift) :
     (f * g).toCircle = f.toCircle ∘ g.toCircle := by
   ext z; induction z using QuotientAddGroup.induction_on; rfl
+
 /-- Iterates of `F.toCircle` commute with the canonical projection $\mathbb{R} \to \mathbb{S}$. -/
 @[simp, grind =] lemma toCircle_iterate_coe (F : CircleDeg1Lift) (n : ℕ) (x : ℝ) :
     F.toCircle^[n] (x : UnitAddCircle) = ((F^[n] x : ℝ) : UnitAddCircle) := by
@@ -176,12 +181,14 @@ noncomputable def toHomeomorphOfBijective {F : CircleDeg1Lift} (hbij : Bijective
     (f := Equiv.ofBijective F.toCircle ⟨F.injective_toCircle_of_injective hbij.1,
       F.surjective_toCircle_of_continuous (F.continuous_iff_surjective.mpr hbij.2)⟩)
     (F.continuous_toCircle (F.continuous_iff_surjective.mpr hbij.2))
+
 /-- Unfolding equation for `CircleDeg1Lift.toHomeomorphOfBijective`. -/
 lemma toHomeomorphOfBijective_def {F : CircleDeg1Lift} (hbij : Bijective F) :
     F.toHomeomorphOfBijective hbij = Continuous.homeoOfEquivCompactToT2
       (f := Equiv.ofBijective F.toCircle ⟨F.injective_toCircle_of_injective hbij.1,
         F.surjective_toCircle_of_continuous (F.continuous_iff_surjective.mpr hbij.2)⟩)
       (F.continuous_toCircle (F.continuous_iff_surjective.mpr hbij.2)) := rfl
+
 /-- Coercion of `F.toHomeomorphOfBijective hbij` to a function is `F.toCircle`. -/
 @[simp, grind =] lemma coe_toHomeomorphOfBijective {F : CircleDeg1Lift} (hbij : Bijective F) :
     ⇑(F.toHomeomorphOfBijective hbij) = F.toCircle := rfl
@@ -215,6 +222,7 @@ open Function Set
 given by `AddCircle.equivIco 1 (y - 1/2) z`. -/
 noncomputable def circleNearestLift (y : ℝ) (z : UnitAddCircle) : ℝ :=
   (AddCircle.equivIco (1 : ℝ) (y - 1 / 2) z : ℝ)
+
 /-- Evaluation of `Dynamics.circleNearestLift` via `AddCircle.equivIco`. -/
 @[simp, grind =] lemma circleNearestLift_apply (y : ℝ) (z : UnitAddCircle) :
     circleNearestLift y z = (AddCircle.equivIco (1 : ℝ) (y - 1 / 2) z : ℝ) := rfl
@@ -286,9 +294,11 @@ theorem continuousAt_circleNearestLift {y : ℝ} {z : UnitAddCircle}
 is continuous and $e(F(x)) = f(e(x))$ for all $x \in \mathbb{R}$. -/
 def IsCircleMapLift (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) : Prop :=
   Continuous F ∧ Semiconj ((↑) : ℝ → UnitAddCircle) F f
+
 /-- Unfolding equation for `Dynamics.IsCircleMapLift`. -/
 lemma isCircleMapLift_def (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) :
     IsCircleMapLift F f = (Continuous F ∧ Semiconj ((↑) : ℝ → UnitAddCircle) F f) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsCircleMapLift`. -/
 @[simp, grind =] lemma isCircleMapLift_iff (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) :
     IsCircleMapLift F f ↔ Continuous F ∧ Semiconj ((↑) : ℝ → UnitAddCircle) F f := Iff.rfl
@@ -318,6 +328,7 @@ theorem exists_isCircleMapLift_of_continuous {f : UnitAddCircle → UnitAddCircl
 noncomputable def circleMapLift (f : UnitAddCircle → UnitAddCircle) : ℝ → ℝ :=
   @dite _ (∃ F : ℝ → ℝ, IsCircleMapLift F f) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ 0)
+
 /-- Unfolding equation for `Dynamics.circleMapLift`. -/
 lemma circleMapLift_def (f : UnitAddCircle → UnitAddCircle) :
     circleMapLift f = @dite _ (∃ F : ℝ → ℝ, IsCircleMapLift F f) (Classical.propDecidable _)
@@ -344,6 +355,7 @@ theorem IsCircleMapLift.exists_int_add_one {F : ℝ → ℝ} {f : UnitAddCircle 
 /-- Lift degree $\deg(F) = \lfloor F(1) - F(0) \rfloor \in \mathbb{Z}$ of $F : \mathbb{R} \to
 \mathbb{R}$. -/
 noncomputable def circleLiftDegree (F : ℝ → ℝ) : ℤ := ⌊F 1 - F 0⌋
+
 /-- Evaluation of `Dynamics.circleLiftDegree` as $\lfloor F(1) - F(0) \rfloor$. -/
 @[simp, grind =] lemma circleLiftDegree_apply (F : ℝ → ℝ) : circleLiftDegree F = ⌊F 1 - F 0⌋ := rfl
 
@@ -410,6 +422,7 @@ theorem IsCircleMapLift.circleLiftDegree_eq_of_isCircleMapLift {F₁ F₂ : ℝ 
 noncomputable def circleMapDegree (f : UnitAddCircle → UnitAddCircle) : ℤ :=
   @dite _ (∃ F : ℝ → ℝ, IsCircleMapLift F f) (Classical.propDecidable _)
     (fun h ↦ circleLiftDegree (Classical.choose h)) (fun _ ↦ 0)
+
 /-- Unfolding equation for `Dynamics.circleMapDegree`. -/
 lemma circleMapDegree_def (f : UnitAddCircle → UnitAddCircle) :
     circleMapDegree f = @dite _ (∃ F : ℝ → ℝ, IsCircleMapLift F f) (Classical.propDecidable _)
@@ -472,9 +485,11 @@ theorem circleMapDegree_iterate {f : UnitAddCircle → UnitAddCircle} (hf : Cont
 \mathbb{S}$ if $F$ lifts $f$ continuously and $F(x + 1) = F(x) + 1$ for all $x \in \mathbb{R}$. -/
 def IsCircleDeg1MapLift (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) : Prop :=
   IsCircleMapLift F f ∧ ∀ x : ℝ, F (x + 1) = F x + 1
+
 /-- Unfolding equation for `Dynamics.IsCircleDeg1MapLift`. -/
 lemma isCircleDeg1MapLift_def (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) :
     IsCircleDeg1MapLift F f = (IsCircleMapLift F f ∧ ∀ x : ℝ, F (x + 1) = F x + 1) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsCircleDeg1MapLift`. -/
 @[simp, grind =] lemma isCircleDeg1MapLift_iff (F : ℝ → ℝ) (f : UnitAddCircle → UnitAddCircle) :
     IsCircleDeg1MapLift F f ↔ IsCircleMapLift F f ∧ ∀ x : ℝ, F (x + 1) = F x + 1 := Iff.rfl
@@ -536,10 +551,12 @@ theorem not_isCircleDeg1MapLift_two_mul :
 $\alpha \in \mathbb{R}$, induced by $x \mapsto \alpha + x$. -/
 noncomputable def circleRotation (α : ℝ) : UnitAddCircle → UnitAddCircle :=
   (CircleDeg1Lift.translate (Multiplicative.ofAdd α) : CircleDeg1Lift).toCircle
+
 /-- Unfolding equation for `Dynamics.circleRotation`. -/
 lemma circleRotation_def (α : ℝ) :
     circleRotation α =
       (CircleDeg1Lift.translate (Multiplicative.ofAdd α) : CircleDeg1Lift).toCircle := rfl
+
 /-- On real representatives, `circleRotation α` sends $e(x)$ to $e(\alpha + x)$. -/
 @[simp, grind =] lemma circleRotation_coe (α x : ℝ) :
     circleRotation α (x : UnitAddCircle) = ((α + x : ℝ) : UnitAddCircle) := rfl
@@ -752,6 +769,7 @@ noncomputable def IsOrientationPreservingCircleHomeo.lift {f : UnitAddCircle →
   toFun := circleMapLift f
   monotone' := hf.monotone_circleMapLift
   map_add_one' := hf.circleMapLift_add_one
+
 /-- Unfolding equation for `Dynamics.IsOrientationPreservingCircleHomeo.lift`. -/
 lemma IsOrientationPreservingCircleHomeo.lift_def {f : UnitAddCircle → UnitAddCircle}
     (hf : IsOrientationPreservingCircleHomeo f) :
@@ -759,6 +777,7 @@ lemma IsOrientationPreservingCircleHomeo.lift_def {f : UnitAddCircle → UnitAdd
       { toFun := circleMapLift f
         monotone' := hf.monotone_circleMapLift
         map_add_one' := hf.circleMapLift_add_one } := rfl
+
 /-- Pointwise evaluation of `hf.lift` as `circleMapLift f`. -/
 @[simp, grind =] lemma IsOrientationPreservingCircleHomeo.lift_apply
     {f : UnitAddCircle → UnitAddCircle} (hf : IsOrientationPreservingCircleHomeo f) (x : ℝ) :
@@ -771,6 +790,7 @@ theorem IsOrientationPreservingCircleHomeo.bijective_lift {f : UnitAddCircle →
   have hF := isCircleMapLift_circleMapLift ((isOrientationPreservingCircleHomeo_iff f).mp hf).1
   exact ⟨(hF.strictMono_and_add_one_of_homeo hf).1.injective,
     hF.surjective_of_degree_eq_one (hF.circleLiftDegree_eq_one_of_homeo hf)⟩
+
 /-- The circle map induced by `hf.lift` equals $f$. -/
 @[simp, grind =] lemma IsOrientationPreservingCircleHomeo.toCircle_lift
     {f : UnitAddCircle → UnitAddCircle} (hf : IsOrientationPreservingCircleHomeo f) :
@@ -804,6 +824,7 @@ homeomorphism $f : \mathbb{S} \to \mathbb{S}$ (and $0$ otherwise). -/
 noncomputable def circleRotationNumber (f : UnitAddCircle → UnitAddCircle) : ℝ :=
   @dite _ (IsOrientationPreservingCircleHomeo f) (Classical.propDecidable _)
     (fun hf ↦ Int.fract hf.lift.translationNumber) (fun _ ↦ 0)
+
 /-- Unfolding equation for `Dynamics.circleRotationNumber`. -/
 lemma circleRotationNumber_def (f : UnitAddCircle → UnitAddCircle) :
     circleRotationNumber f = @dite _ (IsOrientationPreservingCircleHomeo f)

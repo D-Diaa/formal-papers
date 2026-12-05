@@ -301,12 +301,16 @@ instance instAlgebra : Algebra ℂ (VerlindeAlgebra M) where
     exact hL.trans hR.symm
 
 @[simp, grind =] lemma zero_coeff (k : I) : (0 : VerlindeAlgebra M).coeff k = 0 := by rfl
+
 @[simp, grind =] lemma add_coeff (x y : VerlindeAlgebra M) (k : I) :
     (x + y).coeff k = x.coeff k + y.coeff k := by rfl
+
 @[simp, grind =] lemma neg_coeff (x : VerlindeAlgebra M) (k : I) :
     (-x).coeff k = -x.coeff k := by rfl
+
 @[simp, grind =] lemma sub_coeff (x y : VerlindeAlgebra M) (k : I) :
     (x - y).coeff k = x.coeff k - y.coeff k := by rfl
+
 @[simp, grind =] lemma smul_coeff (c : ℂ) (x : VerlindeAlgebra M) (k : I) :
     (c • x).coeff k = c * x.coeff k := by rfl
 

@@ -42,7 +42,7 @@ open scoped ENNReal
 
 namespace PaperLib
 
-/-! ### Section 1: Innermost-Cut Decoupling and Doeblin Minorization -/
+/-! ### Innermost-Cut Decoupling and Doeblin Minorization -/
 
 section DoeblinMinorization
 

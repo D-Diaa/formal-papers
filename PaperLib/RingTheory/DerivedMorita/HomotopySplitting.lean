@@ -426,6 +426,7 @@ def toCatCenterOfSemiring [Linear R C] : R →+* CatCenter C where
     rw [Linear.smul_comp, Linear.comp_smul, smul_smul]; simp
   map_zero' := by cat_disch
   map_add' a b := by ext X; simp [add_smul]
+
 /-- Definitional unfolding of `Linear.toCatCenterOfSemiring`. -/
 theorem toCatCenterOfSemiring_def [Linear R C] (a : R) :
     toCatCenterOfSemiring R C a = .of { app := fun X ↦ a • 𝟙 X } := rfl
@@ -436,6 +437,7 @@ variable {R C} (φ : R →+* CatCenter C) (X Y : C)
 equipped with a ring homomorphism `φ : R →+* CatCenter C`. -/
 @[instance_reducible]
 def smulOfRingMorphismOfSemiring : SMul R (X ⟶ Y) where smul a f := (φ a).app X ≫ f
+
 /-- Definitional unfolding of `Linear.smulOfRingMorphismOfSemiring`. -/
 theorem smulOfRingMorphismOfSemiring_def :
     smulOfRingMorphismOfSemiring φ X Y = ⟨fun a f ↦ (φ a).app X ≫ f⟩ := rfl
@@ -443,6 +445,7 @@ variable {X Y}
 /-- Left-composition formula `a • f = (φ a).app X ≫ f` for `Linear.smulOfRingMorphismOfSemiring`. -/
 theorem smulOfRingMorphismOfSemiring_smul_eq (a : R) (f : X ⟶ Y) :
     let := smulOfRingMorphismOfSemiring φ X Y; a • f = (φ a).app X ≫ f := rfl
+
 /-- Under `Linear.smulOfRingMorphismOfSemiring`, scalar multiplication on `f : X ⟶ Y` satisfies
 `a • f = f ≫ (φ a).app Y`. -/
 theorem smulOfRingMorphismOfSemiring_smul_eq' (a : R) (f : X ⟶ Y) :
@@ -461,9 +464,11 @@ def homModuleOfRingMorphismOfSemiring : Module R (X ⟶ Y) :=
     zero_smul _ := by simp [smulOfRingMorphismOfSemiring_smul_eq]
     smul_add _ _ := by simp [smulOfRingMorphismOfSemiring_smul_eq]
     add_smul _ _ _ := by simp [smulOfRingMorphismOfSemiring_smul_eq] }
+
 /-- Underlying scalar multiplication of `Linear.homModuleOfRingMorphismOfSemiring`. -/
 theorem homModuleOfRingMorphismOfSemiring_def :
     (homModuleOfRingMorphismOfSemiring φ X Y).toSMul = smulOfRingMorphismOfSemiring φ X Y := rfl
+
 /-- `R`-linear structure on a preadditive category `C` induced by a ring homomorphism
 `φ : R →+* CatCenter C` from a semiring `R`. -/
 @[instance_reducible]
@@ -471,6 +476,7 @@ def ofRingMorphismOfSemiring : Linear R C :=
   let := homModuleOfRingMorphismOfSemiring φ
   { smul_comp := fun _ _ _ _ _ _ ↦ by simp only [smulOfRingMorphismOfSemiring_smul_eq, assoc]
     comp_smul := fun _ _ _ _ _ _ ↦ by simp only [smulOfRingMorphismOfSemiring_smul_eq', assoc] }
+
 /-- Underlying `Hom`-module structure of `Linear.ofRingMorphismOfSemiring`. -/
 theorem ofRingMorphismOfSemiring_def :
     (ofRingMorphismOfSemiring φ).homModule = homModuleOfRingMorphismOfSemiring φ := rfl
@@ -482,6 +488,7 @@ definitionally equal to `Linear.toCatCenter`. -/
 theorem toCatCenterOfSemiring_eq_toCatCenter {R : Type w} [Ring R] (C : Type u)
     [Category.{v} C] [Preadditive C] [Linear R C] :
     toCatCenterOfSemiring R C = toCatCenter R C := rfl
+
 /-- Over a ring `R`, `Linear.ofRingMorphismOfSemiring φ` on a preadditive category `C` is
 definitionally equal to `Linear.ofRingMorphism φ`. -/
 theorem ofRingMorphismOfSemiring_eq_ofRingMorphism {R : Type w} [Ring R] {C : Type u}
@@ -499,9 +506,11 @@ localization functor `L : C ⥤ D` from an `R`-linear preadditive category `C` o
 @[instance_reducible]
 noncomputable def linearOfSemiring : Linear R D := Linear.ofRingMorphismOfSemiring
   ((CatCenter.localizationRingHom L W).comp (Linear.toCatCenterOfSemiring R C))
+
 /-- Definitional unfolding of `Localization.linearOfSemiring`. -/
 theorem linearOfSemiring_def : linearOfSemiring R L W = Linear.ofRingMorphismOfSemiring
   ((CatCenter.localizationRingHom L W).comp (Linear.toCatCenterOfSemiring R C)) := rfl
+
 /-- Equipped with `Localization.linearOfSemiring R L W`, an additive localization functor
 `L : C ⥤ D` from an `R`-linear category `C` is `R`-linear over any semiring `R`. -/
 theorem functor_linear_of_semiring : let := linearOfSemiring R L W; Functor.Linear R L := by
@@ -562,10 +571,12 @@ variable (R : Type t) [Semiring R] (C : Type u) [Category.{v} C] [Preadditive C]
 `CochainComplex.shiftFunctor C n` is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearShiftOfSemiring (n : ℤ) :
     Functor.Linear R (CochainComplex.shiftFunctor C n) where
+
 /-- For an `R`-linear preadditive category `C` over a semiring `R`,
 `CategoryTheory.shiftFunctor (CochainComplex C ℤ) n` is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearCategoryShiftOfSemiring (n : ℤ) :
     Functor.Linear R (CategoryTheory.shiftFunctor (CochainComplex C ℤ) n) where
+
 /-- For an `R`-linear preadditive category `C` with a zero object over a semiring `R`,
 `CochainComplex.singleFunctor C n` is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearSingleOfSemiring [HasZeroObject C] (n : ℤ) :
@@ -595,6 +606,7 @@ instance instFunctorLinearShiftOfSemiring (n : ℤ) :
     have h₁ := NatIso.naturality_1 ((quotient C (.up ℤ)).commShiftIso n) φ
     have h₂ := NatIso.naturality_1 ((quotient C (.up ℤ)).commShiftIso n) (r • φ)
     dsimp at h₁ h₂; rw [← Functor.map_smul, ← h₁, ← h₂]; simp
+
 /-- For an `R`-linear preadditive category `C` with a zero object over a semiring `R`,
 `HomotopyCategory.singleFunctor C n` is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearSingleOfSemiring [HasZeroObject C] (n : ℤ) :
@@ -618,10 +630,12 @@ open scoped ModuleCat.Algebra
 example {R' : Type t} [Ring R'] {C' : Type u} [Category.{v} C'] [Abelian C'] [Linear R' C']
     [HasDerivedCategory.{w} C'] :
     DerivedCategory.instLinear R' C' = DerivedCategory.instLinearOfSemiring R' C' := rfl
+
 example (R' : Type) [CommRing R'] (A' : Type) [Ring A'] [Algebra R' A']
     [HasDerivedCategory.{0} (ModuleCat.{0} A')] :
     (inferInstance : Linear R' (DerivedCategory (ModuleCat.{0} A'))) =
       DerivedCategory.instLinear R' (ModuleCat.{0} A') := rfl
+
 example [HasDerivedCategory.{0} (ModuleCat.{0} ℤ)] :
     DerivedCategory.instLinear ℤ (ModuleCat.{0} ℤ) =
       DerivedCategory.instLinearOfSemiring ℤ (ModuleCat.{0} ℤ) ∧
@@ -636,17 +650,20 @@ instance instFunctorLinearQhOfSemiring :
     Functor.Linear R (DerivedCategory.Qh : _ ⥤ DerivedCategory C) :=
   Localization.functor_linear_of_semiring R (DerivedCategory.Qh : _ ⥤ DerivedCategory C)
     (HomotopyCategory.quasiIso C _)
+
 /-- For an `R`-linear abelian category `C` over a semiring `R`, `DerivedCategory.Q` is
 `R`-linear. -/
 instance instFunctorLinearQOfSemiring :
     Functor.Linear R (DerivedCategory.Q : _ ⥤ DerivedCategory C) :=
   Functor.linear_of_iso R (quotientCompQhIso C)
+
 /-- For an `R`-linear abelian category `C` over a semiring `R`, `shiftFunctor (DerivedCategory C) n`
 is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearShiftOfSemiring (n : ℤ) :
     (shiftFunctor (DerivedCategory C) n).Linear R :=
   Shift.linear_of_localization_of_semiring R
     (DerivedCategory.Qh : _ ⥤ DerivedCategory C) (HomotopyCategory.subcategoryAcyclic C).trW n
+
 /-- For an `R`-linear abelian category `C` over a semiring `R`, `DerivedCategory.singleFunctor C n`
 is `R`-linear for every `n : ℤ`. -/
 instance instFunctorLinearSingleOfSemiring (n : ℤ) :
@@ -705,12 +722,14 @@ zero object. -/
 theorem not_isZero_singleFunctor_int :
     ¬ IsZero ((singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ)) :=
   _root_.not_isZero_obj_int_of_faithful (singleFunctor (ModuleCat.{0} ℤ) 0)
+
 /-- The endomorphism ring of `ℤ[0]` in `HomotopyCategory (ModuleCat.{0} ℤ) (.up ℤ)` is
 nontrivial. -/
 instance instNontrivialEndSingleFunctorInt :
     Nontrivial (End ((singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ))) :=
   ⟨0, 1, fun h01 ↦ not_isZero_singleFunctor_int
     ((IsZero.iff_id_eq_zero _).mpr (congrArg End.asHom h01.symm))⟩
+
 /-- The first-summand projection on `(ℤ ⊞ ℤ)[0]` in `HomotopyCategory (ModuleCat.{0} ℤ) (.up ℤ)`
 is a nontrivial idempotent (`e ≠ 0`, `e ≠ 𝟙 _`) that splits through a non-zero object `Y` whose
 inclusion `i` is not an isomorphism. -/
@@ -732,11 +751,13 @@ object. -/
 theorem not_isZero_singleFunctor_int [HasDerivedCategory.{w} (ModuleCat.{0} ℤ)] :
     ¬ IsZero ((singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ)) :=
   _root_.not_isZero_obj_int_of_faithful (singleFunctor (ModuleCat.{0} ℤ) 0)
+
 /-- The endomorphism ring of `ℤ[0]` in `DerivedCategory (ModuleCat.{0} ℤ)` is nontrivial. -/
 instance instNontrivialEndSingleFunctorInt [HasDerivedCategory.{w} (ModuleCat.{0} ℤ)] :
     Nontrivial (End ((singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ))) :=
   ⟨0, 1, fun h01 ↦ not_isZero_singleFunctor_int
     ((IsZero.iff_id_eq_zero _).mpr (congrArg End.asHom h01.symm))⟩
+
 /-- The first-summand projection on `(ℤ ⊞ ℤ)[0]` in `DerivedCategory (ModuleCat.{0} ℤ)` is a
 nontrivial idempotent (`e ≠ 0`, `e ≠ 𝟙 _`) that splits through a non-zero object `Y` whose
 inclusion `i` is not an isomorphism. -/

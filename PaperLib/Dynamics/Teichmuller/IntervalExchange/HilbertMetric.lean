@@ -39,6 +39,7 @@ theorem isPosLengthVec_mulVec_of_nonneg_row_pos {A : Matrix 𝒜 𝒜 ℝ}
   obtain ⟨β₀, hβ₀⟩ := hA_row α; simp only [Matrix.mulVec, dotProduct]
   exact Finset.sum_pos' (fun β _ ↦ mul_nonneg (hA_nonneg α β) (hx β).le)
     ⟨β₀, Finset.mem_univ β₀, mul_pos hβ₀ (hx β₀)⟩
+
 /-- Any matrix `M` with `1 ≤ M_{α, β}` maps `ℝ_{≥ 0}^𝒜 \ {0}` into `ℝ_{>0}^𝒜`. -/
 theorem isPosLengthVec_mulVec_of_one_le {M : Matrix 𝒜 𝒜 ℝ}
     (hM_low : ∀ α β, 1 ≤ M α β) {u : 𝒜 → ℝ} (hu_nonneg : ∀ β, 0 ≤ u β) (hu_ne : u ≠ 0) :
@@ -56,22 +57,27 @@ variable {𝒜 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 noncomputable def hilbertProjRatio (x y : 𝒜 → ℝ) : ℝ :=
   (Finset.univ.sup' Finset.univ_nonempty fun α ↦ x α / y α) /
     (Finset.univ.inf' Finset.univ_nonempty fun α ↦ x α / y α)
+
 /-- Definitional formula for `Dynamics.hilbertProjRatio`. -/
 lemma hilbertProjRatio_def (x y : 𝒜 → ℝ) : hilbertProjRatio x y =
     (Finset.univ.sup' Finset.univ_nonempty fun α ↦ x α / y α) /
       (Finset.univ.inf' Finset.univ_nonempty fun α ↦ x α / y α) := rfl
+
 /-- The minimum coordinate ratio `min_α (x_α / y_α)` is strictly positive for positive vectors. -/
 lemma inf_div_pos {x y : 𝒜 → ℝ} (hx : IsPosLengthVec x) (hy : IsPosLengthVec y) :
     0 < Finset.univ.inf' Finset.univ_nonempty fun α ↦ x α / y α :=
   (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun α _ ↦ div_pos (hx α) (hy α)
+
 private lemma inf'_le_sup' (f : 𝒜 → ℝ) :
     Finset.univ.inf' Finset.univ_nonempty f ≤ Finset.univ.sup' Finset.univ_nonempty f := by
   obtain ⟨α₀⟩ := ‹Nonempty 𝒜›
   exact (Finset.inf'_le f (Finset.mem_univ α₀)).trans (Finset.le_sup' f (Finset.mem_univ α₀))
+
 /-- For positive vectors `x, y ∈ ℝ_{>0}^𝒜`, `1 ≤ hilbertProjRatio x y`. -/
 theorem one_le_hilbertProjRatio {x y : 𝒜 → ℝ} (hx : IsPosLengthVec x) (hy : IsPosLengthVec y) :
     1 ≤ hilbertProjRatio x y := by
   rw [hilbertProjRatio_def, one_le_div (inf_div_pos hx hy)]; exact inf'_le_sup' _
+
 /-- Collinearity: `hilbertProjRatio x y = 1 ↔ ∃ c > 0, x = c • y` for `x, y ∈ ℝ_{>0}^𝒜`. -/
 theorem hilbertProjRatio_eq_one_iff {x y : 𝒜 → ℝ} (hx : IsPosLengthVec x)
     (hy : IsPosLengthVec y) : hilbertProjRatio x y = 1 ↔ ∃ c : ℝ, 0 < c ∧ x = c • y := by
@@ -92,6 +98,7 @@ theorem hilbertProjRatio_eq_one_iff {x y : 𝒜 → ℝ} (hx : IsPosLengthVec x)
           (by simp [mul_div_cancel_right₀ c (hy α₀).ne']))
         (Finset.le_inf' _ _ fun α _ ↦ by simp [mul_div_cancel_right₀ c (hy α).ne'])
     rw [hsup, hinf]
+
 private lemma hilbertProjRatio_le_of_bounds {x y : 𝒜 → ℝ} {a b : ℝ} (ha : 0 < a)
     (hbd : ∀ α, a ≤ x α / y α ∧ x α / y α ≤ b) : hilbertProjRatio x y ≤ b / a := by
   let g : 𝒜 → ℝ := fun α ↦ x α / y α
@@ -101,6 +108,7 @@ private lemma hilbertProjRatio_le_of_bounds {x y : 𝒜 → ℝ} {a b : ℝ} (ha
   rw [hilbertProjRatio_def]
   exact (div_le_div_of_nonneg_right hsup (ha.trans_le hinf).le).trans
     (div_le_div_of_nonneg_left hb ha hinf)
+
 /-- Projective monotonicity `R(A x, A y) - 1 ≤ R(x, y) - 1` for nonnegative row-positive `A`. -/
 theorem hilbertProjRatio_mulVec_sub_one_le {A : Matrix 𝒜 𝒜 ℝ} (hA_nonneg : ∀ α β, 0 ≤ A α β)
     (hA_row : ∀ α, ∃ β, 0 < A α β) {x y : 𝒜 → ℝ} (hx : IsPosLengthVec x) (hy : IsPosLengthVec y) :
@@ -120,6 +128,7 @@ theorem hilbertProjRatio_mulVec_sub_one_le {A : Matrix 𝒜 𝒜 ℝ} (hA_nonneg
       · linarith [mul_le_mul_of_nonneg_left (hx_le β).1 (hA_nonneg α β)]
       · linarith [mul_le_mul_of_nonneg_left (hx_le β).2 (hA_nonneg α β)]
   rw [hilbertProjRatio_def (x := x) (y := y)]; linarith
+
 /-- Uniform cone bound `R(M u, M w) ≤ K^2` when `1 ≤ M_{α, β} ≤ K` and `u, w ∈ ℝ_{≥0}^𝒜 \ {0}`. -/
 theorem hilbertProjRatio_mulVec_le_sq {M : Matrix 𝒜 𝒜 ℝ} {K : ℝ}
     (hM : ∀ α β, 1 ≤ M α β ∧ M α β ≤ K) {u w : 𝒜 → ℝ} (hu_nonneg : ∀ β, 0 ≤ u β) (hu_ne : u ≠ 0)
@@ -146,6 +155,7 @@ theorem hilbertProjRatio_mulVec_le_sq {M : Matrix 𝒜 𝒜 ℝ} {K : ℝ}
      (div_le_div_of_nonneg_right (hMu α).2 (hw_s.trans_le (hMw α).1).le).trans
       (div_le_div_of_nonneg_left (mul_pos hK_pos hu_s).le hw_s (hMw α).1)⟩).trans_eq ?_
   have := hu_s.ne'; have := hw_s.ne'; have := hK_pos.ne'; field_simp
+
 /-- Strict projective Birkhoff contraction: if `1 ≤ M_{α, β} ≤ K`, then
 `R(M x, M y) - 1 ≤ (1 - 1 / K) * (R(x, y) - 1)` for all `x, y ∈ ℝ_{>0}^𝒜`. -/
 theorem hilbertProjRatio_mulVec_contraction {M : Matrix 𝒜 𝒜 ℝ} {K : ℝ}
@@ -218,6 +228,7 @@ private lemma fin_two_swap_irreducible :
   intro e; rw [isIrreduciblePermPair_iff]; intro k hk1 hk2 heq
   obtain rfl : k = 1 := by change k < 2 at hk2; omega
   have hmem := Set.ext_iff.mp heq 0; simp [e] at hmem
+
 /-- Nontrivial positive and negative witnesses for `IsIrreduciblePermPair` on `Fin 2`. -/
 theorem exists_fin_two_isIrreduciblePermPair_and_not :
     (∃ π : PermPair (Fin 2), IsIrreduciblePermPair π) ∧
@@ -225,6 +236,7 @@ theorem exists_fin_two_isIrreduciblePermPair_and_not :
   let e : Fin 2 ≃ Fin (Fintype.card (Fin 2)) := finCongr (Fintype.card_fin 2).symm
   refine ⟨⟨_, fin_two_swap_irreducible⟩, ⟨⟨e, e⟩, ?_⟩⟩
   rw [isIrreduciblePermPair_iff]; push Not; exact ⟨1, le_rfl, by decide, rfl⟩
+
 /-- Nontrivial positive and negative witnesses for `IsPosLengthVec` on `Fin 2 → ℝ`, together with
 an active Rauzy–Veech step witness and strict Hilbert projective ratio witness (`R > 1`). -/
 theorem exists_fin_two_rauzyVeech_and_hilbert_witness :

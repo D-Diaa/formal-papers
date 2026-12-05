@@ -205,11 +205,14 @@ theorem dunklGamma_def (μ : R) (n : ℕ) :
     dunklGamma μ n = if Even n then (n : R) else (n : R) + 2 * μ := by rfl
 
 @[simp, grind =] theorem dunklGamma_zero (μ : R) : dunklGamma μ 0 = 0 := by simp [dunklGamma_def]
+
 @[simp, grind =] theorem dunklGamma_two_mul (μ : R) (m : ℕ) :
     dunklGamma μ (2 * m) = 2 * (m : R) := by simp [dunklGamma_def]
+
 @[simp, grind =] theorem dunklGamma_two_mul_add_one (μ : R) (m : ℕ) :
     dunklGamma μ (2 * m + 1) = 2 * (m : R) + 1 + 2 * μ := by
   simp [dunklGamma_def, Nat.not_even_iff_odd.mpr (odd_two_mul_add_one m)]
+
 @[simp, grind =] theorem dunklGamma_zero_param (n : ℕ) : dunklGamma (0 : R) n = (n : R) := by
   simp [dunklGamma_def]
 
@@ -278,7 +281,9 @@ theorem coeff_dunklOp_odd (μ : R) (p : R[X]) (m : ℕ) :
   push_cast; ring
 
 @[simp, grind =] theorem dunklOp_zero (μ : R) : dunklOp μ (0 : R[X]) = 0 := by ext k; simp
+
 @[simp, grind =] theorem dunklOp_C (μ c : R) : dunklOp μ (C c) = 0 := by ext k; simp
+
 @[simp, grind =] theorem dunklOp_one (μ : R) : dunklOp μ (1 : R[X]) = 0 := by
   simpa only [C_1] using dunklOp_C μ (1 : R)
 

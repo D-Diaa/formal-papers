@@ -37,6 +37,7 @@ namespace PaperLib
 section
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtAb (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
 
 private theorem ext_dimShift_one_abstract {C D : Type*} [Category* C] [Category* D]

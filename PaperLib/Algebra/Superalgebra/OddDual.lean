@@ -119,17 +119,24 @@ instance instAddCommGroupOddDual : AddCommGroup (OddDual 𝒜) where
   sub_eq_add_neg _ _ := OddDual.ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
 
 @[simp, grind =] theorem oddDual_zero_evenCoeff : (0 : OddDual 𝒜).evenCoeff = 0 := rfl
+
 @[simp, grind =] theorem oddDual_zero_oddCoeff : (0 : OddDual 𝒜).oddCoeff = 0 := rfl
+
 @[simp, grind =] theorem oddDual_add_evenCoeff (x y : OddDual 𝒜) :
     (x + y).evenCoeff = x.evenCoeff + y.evenCoeff := rfl
+
 @[simp, grind =] theorem oddDual_add_oddCoeff (x y : OddDual 𝒜) :
     (x + y).oddCoeff = x.oddCoeff + y.oddCoeff := rfl
+
 @[simp, grind =] theorem oddDual_neg_evenCoeff (x : OddDual 𝒜) :
     (-x).evenCoeff = -x.evenCoeff := rfl
+
 @[simp, grind =] theorem oddDual_neg_oddCoeff (x : OddDual 𝒜) :
     (-x).oddCoeff = -x.oddCoeff := rfl
+
 @[simp, grind =] theorem oddDual_sub_evenCoeff (x y : OddDual 𝒜) :
     (x - y).evenCoeff = x.evenCoeff - y.evenCoeff := rfl
+
 @[simp, grind =] theorem oddDual_sub_oddCoeff (x y : OddDual 𝒜) :
     (x - y).oddCoeff = x.oddCoeff - y.oddCoeff := rfl
 
@@ -180,9 +187,12 @@ instance instRingOddDual : Ring (OddDual 𝒜) :=
       simp only [mul_assoc]; abel) }
 
 @[simp, grind =] theorem oddDual_one_evenCoeff : (1 : OddDual 𝒜).evenCoeff = 1 := rfl
+
 @[simp, grind =] theorem oddDual_one_oddCoeff : (1 : OddDual 𝒜).oddCoeff = 0 := rfl
+
 @[simp, grind =] theorem oddDual_mul_evenCoeff (x y : OddDual 𝒜) :
     (x * y).evenCoeff = x.evenCoeff * y.evenCoeff := rfl
+
 @[simp, grind =] theorem oddDual_mul_oddCoeff (x y : OddDual 𝒜) :
     (x * y).oddCoeff =
       parityInvolution 𝒜 x.evenCoeff * y.oddCoeff + x.oddCoeff * y.evenCoeff := rfl
@@ -208,10 +218,13 @@ instance instAlgebraOddDual : Algebra R (OddDual 𝒜) where
 
 @[simp, grind =] theorem oddDual_smul_evenCoeff (r : R) (x : OddDual 𝒜) :
     (r • x).evenCoeff = r • x.evenCoeff := rfl
+
 @[simp, grind =] theorem oddDual_smul_oddCoeff (r : R) (x : OddDual 𝒜) :
     (r • x).oddCoeff = r • x.oddCoeff := rfl
+
 @[simp, grind =] theorem oddDual_algebraMap_evenCoeff (r : R) :
     (algebraMap R (OddDual 𝒜) r).evenCoeff = algebraMap R A r := rfl
+
 @[simp, grind =] theorem oddDual_algebraMap_oddCoeff (r : R) :
     (algebraMap R (OddDual 𝒜) r).oddCoeff = 0 := rfl
 
@@ -726,16 +739,22 @@ namespace SmoothRealFun
 
 /-- Zero smooth function coerces to `0`. -/
 @[simp, norm_cast] theorem coe_zero : ⇑(0 : SmoothRealFun) = 0 := by rfl
+
 /-- Unit smooth function coerces to `1`. -/
 @[simp, norm_cast] theorem coe_one : ⇑(1 : SmoothRealFun) = 1 := by rfl
+
 /-- Addition of smooth functions commutes with coercion to `ℝ → ℝ`. -/
 @[simp, norm_cast] theorem coe_add (f g : SmoothRealFun) : ⇑(f + g) = ⇑f + ⇑g := by rfl
+
 /-- Negation of a smooth function commutes with coercion to `ℝ → ℝ`. -/
 @[simp, norm_cast] theorem coe_neg (f : SmoothRealFun) : ⇑(-f) = -⇑f := by rfl
+
 /-- Subtraction of smooth functions commutes with coercion to `ℝ → ℝ`. -/
 @[simp, norm_cast] theorem coe_sub (f g : SmoothRealFun) : ⇑(f - g) = ⇑f - ⇑g := by rfl
+
 /-- Multiplication of smooth functions commutes with coercion to `ℝ → ℝ`. -/
 @[simp, norm_cast] theorem coe_mul (f g : SmoothRealFun) : ⇑(f * g) = ⇑f * ⇑g := by rfl
+
 /-- Scalar multiplication of a smooth function commutes with coercion to `ℝ → ℝ`. -/
 @[simp, norm_cast] theorem coe_smul (r : ℝ) (f : SmoothRealFun) : ⇑(r • f) = r • ⇑f := by rfl
 

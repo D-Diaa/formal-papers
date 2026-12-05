@@ -102,24 +102,29 @@ polar cones of the Bouligand tangent cone and the linearized feasible cone coinc
   P.IsFeasible x ∧
     polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
       polarCone (P.linearizedFeasibleCone x)
+
 /-- Definitional unfolding of `NonlinearProgram.HasGCQ`. -/
 theorem hasGCQ_def (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     HasGCQ P x = (P.IsFeasible x ∧
       polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
         polarCone (P.linearizedFeasibleCone x)) := rfl
+
 /-- Logical characterization of `NonlinearProgram.HasGCQ`. -/
 @[simp, grind =]
 theorem hasGCQ_iff (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     HasGCQ P x ↔ P.IsFeasible x ∧
       polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
         polarCone (P.linearizedFeasibleCone x) := Iff.rfl
+
 /-- Any point satisfying Guignard CQ is feasible. -/
 theorem HasGCQ.feasible {P : NonlinearProgram E ιEq ιIneq} {x : E} (h : HasGCQ P x) :
     P.IsFeasible x := h.1
+
 /-- Polar-cone equality at a point satisfying Guignard CQ. -/
 theorem HasGCQ.polarCone_eq {P : NonlinearProgram E ιEq ιIneq} {x : E} (h : HasGCQ P x) :
     polarCone (tangentConeAt ℝ≥0 P.feasibleSet x) =
       polarCone (P.linearizedFeasibleCone x) := h.2
+
 /-- **Abadie CQ implies GCQ**: tangent-cone equality at a feasible point yields `HasGCQ`. -/
 theorem hasGCQ_of_tangentCone_eq (P : NonlinearProgram E ιEq ιIneq) {x : E}
     (hx : P.IsFeasible x)
@@ -258,25 +263,31 @@ inequalities and control constraints are nonnegative, and each product
 @[expose] def IsFeasible (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Prop :=
   (∀ i, P.eqCon i x = 0) ∧ (∀ j, 0 ≤ P.ineqCon j x) ∧
     (∀ k, 0 ≤ P.controlCon k x) ∧ (∀ k, 0 ≤ P.vanishCon k x * P.controlCon k x)
+
 /-- Definitional unfolding of `VanishingConstraintProgram.IsFeasible`. -/
 theorem isFeasible_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.IsFeasible x = ((∀ i, P.eqCon i x = 0) ∧ (∀ j, 0 ≤ P.ineqCon j x) ∧
       (∀ k, 0 ≤ P.controlCon k x) ∧ (∀ k, 0 ≤ P.vanishCon k x * P.controlCon k x)) := rfl
+
 /-- Logical characterization of `VanishingConstraintProgram.IsFeasible`. -/
 @[grind =]
 theorem isFeasible_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.IsFeasible x ↔ (∀ i, P.eqCon i x = 0) ∧ (∀ j, 0 ≤ P.ineqCon j x) ∧
       (∀ k, 0 ≤ P.controlCon k x) ∧ (∀ k, 0 ≤ P.vanishCon k x * P.controlCon k x) := Iff.rfl
+
 /-- The feasible set `{x | P.IsFeasible x}` of an MPVC `P`. -/
 @[expose] def feasibleSet (P : VanishingConstraintProgram E ιEq ιIneq ιVC) : Set E :=
   {x | P.IsFeasible x}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.feasibleSet`. -/
 theorem feasibleSet_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
     P.feasibleSet = {x | P.IsFeasible x} := rfl
+
 /-- Membership characterization for `VanishingConstraintProgram.feasibleSet`. -/
 @[simp, grind =]
 theorem mem_feasibleSet_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} :
     x ∈ P.feasibleSet ↔ P.IsFeasible x := Iff.rfl
+
 /-- Standard nonlinear programming reformulation of an MPVC, treating `ineqCon`, `controlCon`,
 and `vanishCon * controlCon` as inequality constraints indexed by `ιIneq ⊕ ιVC ⊕ ιVC`. -/
 @[expose] def toNonlinearProgram (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
@@ -285,6 +296,7 @@ and `vanishCon * controlCon` as inequality constraints indexed by `ιIneq ⊕ ι
   eqCon := P.eqCon
   ineqCon := Sum.elim P.ineqCon
     (Sum.elim P.controlCon (fun k x ↦ P.vanishCon k x * P.controlCon k x))
+
 /-- Definitional unfolding of `VanishingConstraintProgram.toNonlinearProgram`. -/
 theorem toNonlinearProgram_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
     P.toNonlinearProgram =
@@ -292,29 +304,36 @@ theorem toNonlinearProgram_def (P : VanishingConstraintProgram E ιEq ιIneq ιV
         eqCon := P.eqCon
         ineqCon := Sum.elim P.ineqCon
           (Sum.elim P.controlCon (fun k x ↦ P.vanishCon k x * P.controlCon k x)) } := rfl
+
 @[simp, grind =]
 theorem toNonlinearProgram_obj (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
     P.toNonlinearProgram.obj = P.obj := rfl
+
 @[simp, grind =]
 theorem toNonlinearProgram_eqCon (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
     P.toNonlinearProgram.eqCon = P.eqCon := rfl
+
 @[simp, grind =]
 theorem toNonlinearProgram_ineqCon_inl (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
     (j : ιIneq) : P.toNonlinearProgram.ineqCon (Sum.inl j) = P.ineqCon j := rfl
+
 @[simp, grind =]
 theorem toNonlinearProgram_ineqCon_inr_inl (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
     (k : ιVC) : P.toNonlinearProgram.ineqCon (Sum.inr (Sum.inl k)) = P.controlCon k := rfl
+
 @[simp, grind =]
 theorem toNonlinearProgram_ineqCon_inr_inr (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
     (k : ιVC) :
     P.toNonlinearProgram.ineqCon (Sum.inr (Sum.inr k)) =
       (fun x ↦ P.vanishCon k x * P.controlCon k x) := rfl
+
 /-- Feasibility of `P.toNonlinearProgram` coincides with feasibility of `P`. -/
 @[simp high]
 theorem toNonlinearProgram_isFeasible_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
     {x : E} : P.toNonlinearProgram.IsFeasible x ↔ P.IsFeasible x := by
   rw [NonlinearProgram.isFeasible_iff, isFeasible_iff]
   simp [Sum.forall]
+
 /-- The feasible set of `P.toNonlinearProgram` equals `P.feasibleSet`. -/
 @[simp]
 theorem toNonlinearProgram_feasibleSet (P : VanishingConstraintProgram E ιEq ιIneq ιVC) :
@@ -330,9 +349,11 @@ variable {E ιEq ιIneq ιVC : Type*}
 /-- Bi-active vanishing constraint indices `{k | P.controlCon k x = 0 ∧ P.vanishCon k x = 0}`. -/
 @[expose] def indexSet00 (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | P.controlCon k x = 0 ∧ P.vanishCon k x = 0}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSet00`. -/
 theorem indexSet00_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSet00 x = {k | P.controlCon k x = 0 ∧ P.vanishCon k x = 0} := rfl
+
 @[simp, grind =]
 theorem mem_indexSet00_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSet00 x ↔ P.controlCon k x = 0 ∧ P.vanishCon k x = 0 := Iff.rfl
@@ -340,9 +361,11 @@ theorem mem_indexSet00_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {
 /-- Active-control, positive-vanishing indices `{k | controlCon k x = 0 ∧ 0 < vanishCon k x}`. -/
 @[expose] def indexSet0Pos (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | P.controlCon k x = 0 ∧ 0 < P.vanishCon k x}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSet0Pos`. -/
 theorem indexSet0Pos_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSet0Pos x = {k | P.controlCon k x = 0 ∧ 0 < P.vanishCon k x} := rfl
+
 @[simp, grind =]
 theorem mem_indexSet0Pos_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSet0Pos x ↔ P.controlCon k x = 0 ∧ 0 < P.vanishCon k x := Iff.rfl
@@ -350,9 +373,11 @@ theorem mem_indexSet0Pos_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
 /-- Active-control, negative-vanishing indices `{k | controlCon k x = 0 ∧ vanishCon k x < 0}`. -/
 @[expose] def indexSet0Neg (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | P.controlCon k x = 0 ∧ P.vanishCon k x < 0}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSet0Neg`. -/
 theorem indexSet0Neg_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSet0Neg x = {k | P.controlCon k x = 0 ∧ P.vanishCon k x < 0} := rfl
+
 @[simp, grind =]
 theorem mem_indexSet0Neg_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSet0Neg x ↔ P.controlCon k x = 0 ∧ P.vanishCon k x < 0 := Iff.rfl
@@ -360,9 +385,11 @@ theorem mem_indexSet0Neg_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
 /-- Zero-control indices `{k | P.controlCon k x = 0}`. -/
 @[expose] def indexSet0 (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | P.controlCon k x = 0}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSet0`. -/
 theorem indexSet0_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSet0 x = {k | P.controlCon k x = 0} := rfl
+
 @[simp, grind =]
 theorem mem_indexSet0_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSet0 x ↔ P.controlCon k x = 0 := Iff.rfl
@@ -370,9 +397,11 @@ theorem mem_indexSet0_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x
 /-- Positive-control, zero-vanishing indices `{k | 0 < P.controlCon k x ∧ P.vanishCon k x = 0}`. -/
 @[expose] def indexSetPos0 (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | 0 < P.controlCon k x ∧ P.vanishCon k x = 0}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSetPos0`. -/
 theorem indexSetPos0_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSetPos0 x = {k | 0 < P.controlCon k x ∧ P.vanishCon k x = 0} := rfl
+
 @[simp, grind =]
 theorem mem_indexSetPos0_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSetPos0 x ↔ 0 < P.controlCon k x ∧ P.vanishCon k x = 0 := Iff.rfl
@@ -381,9 +410,11 @@ theorem mem_indexSetPos0_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC)
 `{k | 0 < P.controlCon k x ∧ 0 < P.vanishCon k x}`. -/
 @[expose] def indexSetPosPos (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | 0 < P.controlCon k x ∧ 0 < P.vanishCon k x}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSetPosPos`. -/
 theorem indexSetPosPos_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSetPosPos x = {k | 0 < P.controlCon k x ∧ 0 < P.vanishCon k x} := rfl
+
 @[simp, grind =]
 theorem mem_indexSetPosPos_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSetPosPos x ↔ 0 < P.controlCon k x ∧ 0 < P.vanishCon k x := Iff.rfl
@@ -391,9 +422,11 @@ theorem mem_indexSetPosPos_iff (P : VanishingConstraintProgram E ιEq ιIneq ιV
 /-- Positive-control indices `{k | 0 < P.controlCon k x}`. -/
 @[expose] def indexSetPos (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) : Set ιVC :=
   {k | 0 < P.controlCon k x}
+
 /-- Definitional unfolding of `VanishingConstraintProgram.indexSetPos`. -/
 theorem indexSetPos_def (P : VanishingConstraintProgram E ιEq ιIneq ιVC) (x : E) :
     P.indexSetPos x = {k | 0 < P.controlCon k x} := rfl
+
 @[simp, grind =]
 theorem mem_indexSetPos_iff (P : VanishingConstraintProgram E ιEq ιIneq ιVC) {x : E} {k : ιVC} :
     k ∈ P.indexSetPos x ↔ 0 < P.controlCon k x := Iff.rfl
@@ -720,8 +753,11 @@ end VanishingConstraintProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![(1 : ℝ), 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![(0 : ℝ), 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl

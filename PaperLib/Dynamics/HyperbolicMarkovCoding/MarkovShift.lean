@@ -45,13 +45,18 @@ section ZeroOneAndSupport
 variable {ι R : Type*}
 /-- Every entry of `M` equals `0` or `1`. -/
 def IsZeroOneMatrix [Zero R] [One R] (M : Matrix ι ι R) : Prop := ∀ i j : ι, M i j = 0 ∨ M i j = 1
+
 lemma isZeroOneMatrix_def [Zero R] [One R] (M : Matrix ι ι R) :
     IsZeroOneMatrix M = (∀ i j : ι, M i j = 0 ∨ M i j = 1) := rfl
+
 @[simp, grind =] lemma isZeroOneMatrix_iff [Zero R] [One R] {M : Matrix ι ι R} :
     IsZeroOneMatrix M ↔ ∀ i j : ι, M i j = 0 ∨ M i j = 1 := Iff.rfl
+
 /-- The support transition relation `M i j ≠ 0` of a square matrix `M`. -/
 def supportRel [Zero R] (M : Matrix ι ι R) (i j : ι) : Prop := M i j ≠ 0
+
 lemma supportRel_def [Zero R] (M : Matrix ι ι R) (i j : ι) : supportRel M i j = (M i j ≠ 0) := rfl
+
 @[simp, grind =] lemma supportRel_iff [Zero R] {M : Matrix ι ι R} {i j : ι} :
     supportRel M i j ↔ M i j ≠ 0 := Iff.rfl
 end ZeroOneAndSupport
@@ -60,30 +65,39 @@ variable {ι : Type*}
 /-- The `{0, 1}`-indicator transition matrix over `R` associated with `T : ι → ι → Prop`. -/
 noncomputable def transitionMatrix (R : Type*) [Semiring R] (T : ι → ι → Prop) : Matrix ι ι R := by
   classical exact Matrix.of fun i j ↦ if T i j then 1 else 0
+
 lemma transitionMatrix_def (R : Type*) [Semiring R] (T : ι → ι → Prop) :
     transitionMatrix R T = (by classical exact Matrix.of fun i j ↦ if T i j then 1 else 0) := rfl
+
 @[simp, grind =] lemma transitionMatrix_apply (R : Type*) [Semiring R] (T : ι → ι → Prop) (i j : ι)
     [Decidable (T i j)] : transitionMatrix R T i j = if T i j then 1 else 0 := by
   rw [transitionMatrix_def]; simp only [Matrix.of_apply]; split_ifs <;> rfl
+
 lemma transitionMatrix_apply_of (R : Type*) [Semiring R] {T : ι → ι → Prop} {i j : ι} (h : T i j) :
     transitionMatrix R T i j = 1 := by classical rw [transitionMatrix_apply, ite_eq_left h]
+
 lemma transitionMatrix_apply_of_not (R : Type*) [Semiring R] {T : ι → ι → Prop} {i j : ι}
     (h : ¬ T i j) : transitionMatrix R T i j = 0 := by
   classical rw [transitionMatrix_apply, ite_eq_right h]
+
 @[simp, grind =] lemma transitionMatrix_eq_one_iff (R : Type*) [Semiring R] [Nontrivial R]
     {T : ι → ι → Prop} {i j : ι} : transitionMatrix R T i j = 1 ↔ T i j := by
   classical rw [transitionMatrix_apply]; split_ifs with h <;> simp [h]
+
 @[simp, grind =] lemma transitionMatrix_eq_zero_iff (R : Type*) [Semiring R] [Nontrivial R]
     {T : ι → ι → Prop} {i j : ι} : transitionMatrix R T i j = 0 ↔ ¬ T i j := by
   classical rw [transitionMatrix_apply]; split_ifs with h <;> simp [h]
+
 /-- Every indicator transition matrix `Matrix.transitionMatrix R T` is a `{0, 1}`-matrix. -/
 theorem isZeroOneMatrix_transitionMatrix (R : Type*) [Semiring R] (T : ι → ι → Prop) :
     (transitionMatrix R T).IsZeroOneMatrix := fun i j ↦ by
   classical rw [transitionMatrix_apply]; split_ifs <;> [exact Or.inr rfl; exact Or.inl rfl]
+
 /-- Over a nontrivial semiring `R`, `(transitionMatrix R T).supportRel` recovers `T`. -/
 @[simp, grind =] theorem supportRel_transitionMatrix (R : Type*) [Semiring R] [Nontrivial R]
     (T : ι → ι → Prop) : (transitionMatrix R T).supportRel = T := by
   ext i j; rw [supportRel_iff, not_iff_comm, transitionMatrix_eq_zero_iff]
+
 /-- Any `{0, 1}`-matrix `M` equals the indicator transition matrix of `M.supportRel`. -/
 theorem IsZeroOneMatrix.transitionMatrix_supportRel {R : Type*} [Semiring R] {M : Matrix ι ι R}
     (hM : M.IsZeroOneMatrix) : transitionMatrix R M.supportRel = M := by
@@ -91,15 +105,18 @@ theorem IsZeroOneMatrix.transitionMatrix_supportRel {R : Type*} [Semiring R] {M 
   rcases hM i j with h0 | h1
   · simp [h0]
   · by_cases h0 : M i j = 0 <;> [rw [ite_eq_right (not_not.mpr h0), h0]; rw [ite_eq_left h0, h1]]
+
 /-- Entrywise ring-homomorphism compatibility of `Matrix.transitionMatrix`. -/
 @[simp] theorem transitionMatrix_map {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S)
     (T : ι → ι → Prop) : (transitionMatrix R T).map f = transitionMatrix S T := by
   classical ext i j; rw [Matrix.map_apply, transitionMatrix_apply, transitionMatrix_apply]
   split_ifs <;> [exact map_one f; exact map_zero f]
+
 /-- Nonnegativity of `Matrix.transitionMatrix R T` when `0 ≤ 1`. -/
 theorem transitionMatrix_nonneg (R : Type*) [Semiring R] [Preorder R] [ZeroLEOneClass R]
     (T : ι → ι → Prop) (i j : ι) : 0 ≤ transitionMatrix R T i j := by
   classical rw [transitionMatrix_apply]; split_ifs <;> [exact zero_le_one; exact le_rfl]
+
 /-- Strict positivity equivalence `0 < transitionMatrix R T i j ↔ T i j` when `0 < 1`. -/
 @[simp, grind =] theorem transitionMatrix_pos_iff (R : Type*) [Semiring R] [PartialOrder R]
     [ZeroLEOneClass R] [Nontrivial R] {T : ι → ι → Prop} {i j : ι} :
@@ -113,24 +130,32 @@ section AdmissibilityAndLocus
 variable {A : Type*}
 /-- Two-sided `T`-admissibility `∀ k : ℤ, T (ω k) (ω (k + 1))`. -/
 def IsTwoSidedMarkovAdmissible (T : A → A → Prop) (ω : ℤ → A) : Prop := ∀ k : ℤ, T (ω k) (ω (k + 1))
+
 lemma isTwoSidedMarkovAdmissible_def (T : A → A → Prop) (ω : ℤ → A) :
     IsTwoSidedMarkovAdmissible T ω = ∀ k : ℤ, T (ω k) (ω (k + 1)) := rfl
+
 @[simp, grind =] lemma isTwoSidedMarkovAdmissible_iff {T : A → A → Prop} {ω : ℤ → A} :
     IsTwoSidedMarkovAdmissible T ω ↔ ∀ k : ℤ, T (ω k) (ω (k + 1)) := Iff.rfl
+
 /-- Integer coordinate translation preserves `Dynamics.IsTwoSidedMarkovAdmissible`. -/
 theorem isTwoSidedMarkovAdmissible_shift_iff {T : A → A → Prop} {ω : ℤ → A} (m : ℤ) :
     IsTwoSidedMarkovAdmissible T (fun k ↦ ω (k + m)) ↔ IsTwoSidedMarkovAdmissible T ω :=
   ⟨fun h k ↦ by
     simpa only [show k - m + m = k by omega, show k - m + 1 + m = k + 1 by omega] using h (k - m),
     fun h k ↦ by simpa only [show k + 1 + m = k + m + 1 by omega] using h (k + m)⟩
+
 /-- The two-sided topological Markov locus `Σ_T ⊆ ℤ → A` of two-sided `T`-admissible sequences. -/
 def twoSidedMarkovSet (T : A → A → Prop) : Set (ℤ → A) := {ω | IsTwoSidedMarkovAdmissible T ω}
+
 lemma twoSidedMarkovSet_def (T : A → A → Prop) :
     twoSidedMarkovSet T = {ω | IsTwoSidedMarkovAdmissible T ω} := rfl
+
 @[simp, grind =] lemma mem_twoSidedMarkovSet_iff {T : A → A → Prop} {ω : ℤ → A} :
     ω ∈ twoSidedMarkovSet T ↔ IsTwoSidedMarkovAdmissible T ω := Iff.rfl
+
 /-- The subtype carrier `Σ_T` of two-sided `T`-admissible bilateral configurations. -/
 abbrev TwoSidedMarkovSpace (T : A → A → Prop) : Type _ := ↥(twoSidedMarkovSet T)
+
 /-- Every coordinate step of `ω : TwoSidedMarkovSpace T` satisfies `T`. -/
 theorem twoSidedMarkovSpace_step {T : A → A → Prop} (ω : TwoSidedMarkovSpace T) (k : ℤ) :
     T (ω.1 k) (ω.1 (k + 1)) := ω.2 k
@@ -140,34 +165,41 @@ variable {A : Type*} [TopologicalSpace A]
 @[grind =] lemma isTwoSidedMarkovAdmissible_twoSidedShift_iff {T : A → A → Prop} {ω : ℤ → A} :
     IsTwoSidedMarkovAdmissible T (twoSidedShift A ω) ↔ IsTwoSidedMarkovAdmissible T ω :=
   isTwoSidedMarkovAdmissible_shift_iff 1
+
 @[grind =] lemma isTwoSidedMarkovAdmissible_twoSidedShift_symm_iff {T : A → A → Prop}
     {ω : ℤ → A} :
     IsTwoSidedMarkovAdmissible T ((twoSidedShift A).symm ω) ↔ IsTwoSidedMarkovAdmissible T ω := by
   simpa only [show (twoSidedShift A).symm ω = fun k ↦ ω (k + (-1)) from
     funext fun k ↦ by simp [sub_eq_add_neg]] using isTwoSidedMarkovAdmissible_shift_iff (-1)
+
 @[grind =] lemma isTwoSidedMarkovAdmissible_twoSidedShift_zpow_iff {T : A → A → Prop}
     {ω : ℤ → A} (n : ℤ) :
     IsTwoSidedMarkovAdmissible T ((twoSidedShift A ^ n) ω) ↔ IsTwoSidedMarkovAdmissible T ω := by
   simpa only [show (twoSidedShift A ^ n) ω = fun k ↦ ω (k + n) from
     funext fun k ↦ twoSidedShift_zpow_apply n ω k] using isTwoSidedMarkovAdmissible_shift_iff n
+
 @[grind =] lemma isTwoSidedMarkovAdmissible_twoSidedShift_pow_iff {T : A → A → Prop}
     {ω : ℤ → A} (n : ℕ) :
     IsTwoSidedMarkovAdmissible T ((twoSidedShift A ^ n) ω) ↔ IsTwoSidedMarkovAdmissible T ω := by
   simpa only [← zpow_natCast] using isTwoSidedMarkovAdmissible_twoSidedShift_zpow_iff (n : ℤ)
+
 /-- Forward `Set.MapsTo` invariance of `twoSidedMarkovSet T` under `twoSidedShift A`. -/
 theorem mapsTo_twoSidedShift_twoSidedMarkovSet (T : A → A → Prop) :
     Set.MapsTo ⇑(twoSidedShift A) (twoSidedMarkovSet T) (twoSidedMarkovSet T) :=
   fun _ hω ↦ isTwoSidedMarkovAdmissible_twoSidedShift_iff.mpr hω
+
 /-- Backward `Set.MapsTo` invariance of `twoSidedMarkovSet T` under `(twoSidedShift A).symm`. -/
 theorem mapsTo_twoSidedShift_symm_twoSidedMarkovSet (T : A → A → Prop) :
     Set.MapsTo ⇑(twoSidedShift A).symm (twoSidedMarkovSet T) (twoSidedMarkovSet T) :=
   fun _ hω ↦ isTwoSidedMarkovAdmissible_twoSidedShift_symm_iff.mpr hω
+
 /-- Strict shift invariance `twoSidedShift A '' twoSidedMarkovSet T = twoSidedMarkovSet T`. -/
 @[simp] theorem image_twoSidedShift_twoSidedMarkovSet (T : A → A → Prop) :
     ⇑(twoSidedShift A) '' twoSidedMarkovSet T = twoSidedMarkovSet T := by
   ext ω; refine ⟨fun ⟨η, hη, hηω⟩ ↦ hηω ▸ mapsTo_twoSidedShift_twoSidedMarkovSet T hη, fun hω ↦ ?_⟩
   exact ⟨(twoSidedShift A).symm ω, mapsTo_twoSidedShift_symm_twoSidedMarkovSet T hω,
     (twoSidedShift A).apply_symm_apply ω⟩
+
 /-- Over a discrete alphabet `A`, `Dynamics.twoSidedMarkovSet T` is closed in `ℤ → A`. -/
 theorem isClosed_twoSidedMarkovSet [DiscreteTopology A] (T : A → A → Prop) :
     IsClosed (twoSidedMarkovSet T) := by
@@ -176,6 +208,7 @@ theorem isClosed_twoSidedMarkovSet [DiscreteTopology A] (T : A → A → Prop) :
       ext ω; simp [twoSidedMarkovSet, IsTwoSidedMarkovAdmissible]]
   exact isClosed_iInter fun k ↦
     (isClosed_discrete _).preimage ((continuous_apply k).prodMk (continuous_apply (k + 1)))
+
 /-- Over a discrete alphabet `A`, `Dynamics.twoSidedMarkovSet T` packaged as `Subshift A ℤ`. -/
 def twoSidedMarkovSubshift [DiscreteTopology A] (T : A → A → Prop) :
     SymbolicDynamics.FullShift.Subshift A ℤ where
@@ -183,12 +216,15 @@ def twoSidedMarkovSubshift [DiscreteTopology A] (T : A → A → Prop) :
   isClosed := isClosed_twoSidedMarkovSet T
   mapsTo g _ hω k := by
     simpa only [SymbolicDynamics.FullShift.shift_apply, add_comm g, add_assoc] using hω (k + g)
+
 @[simp, grind =] lemma carrier_twoSidedMarkovSubshift [DiscreteTopology A] (T : A → A → Prop) :
     (twoSidedMarkovSubshift T).carrier = twoSidedMarkovSet T := rfl
+
 /-- Over a finite discrete alphabet `A`, `Dynamics.TwoSidedMarkovSpace T` is compact. -/
 instance instCompactSpaceTwoSidedMarkovSpace [Finite A] [DiscreteTopology A]
     (T : A → A → Prop) : CompactSpace (TwoSidedMarkovSpace T) :=
   isCompact_iff_compactSpace.mp (isClosed_twoSidedMarkovSet T).isCompact
+
 /-- Over a discrete alphabet `A`, `Dynamics.TwoSidedMarkovSpace T` is zero-dimensional. -/
 instance instZeroDimensionalSpaceTwoSidedMarkovSpace [DiscreteTopology A]
     (T : A → A → Prop) : ZeroDimensionalSpace (TwoSidedMarkovSpace T) := by
@@ -205,14 +241,17 @@ instance instZeroDimensionalSpaceTwoSidedMarkovSpace [DiscreteTopology A]
     · rintro ⟨F, -, hFU⟩; refine Filter.mem_of_superset ?_ hFU
       refine Filter.mem_comap.mpr ⟨(↑F : Set ℤ).pi fun k ↦ {ω.1 k}, ?_, fun _ hη k hk ↦ hη k hk⟩
       exact (isOpen_set_pi F.finite_toSet fun _ _ ↦ isOpen_discrete _).mem_nhds fun _ _ ↦ rfl
+
 /-- Induced combinatorial metric space on `Dynamics.TwoSidedMarkovSpace T` over discrete `A`. -/
 @[instance_reducible] noncomputable def twoSidedMarkovMetricSpace [DiscreteTopology A]
     (T : A → A → Prop) : MetricSpace (TwoSidedMarkovSpace T) :=
   let _ : MetricSpace (ℤ → A) := twoSidedShiftMetricSpace A; Subtype.metricSpace
+
 /-- The metric topology of `twoSidedMarkovMetricSpace T` equals the subtype product topology. -/
 theorem toTopologicalSpace_twoSidedMarkovMetricSpace [DiscreteTopology A] (T : A → A → Prop) :
     (twoSidedMarkovMetricSpace T).toUniformSpace.toTopologicalSpace =
       (inferInstance : TopologicalSpace (TwoSidedMarkovSpace T)) := rfl
+
 /-- The two-sided topological Markov shift homeomorphism restricting `twoSidedShift A`. -/
 def twoSidedMarkovShift (T : A → A → Prop) : TwoSidedMarkovSpace T ≃ₜ TwoSidedMarkovSpace T where
   toFun ω := ⟨twoSidedShift A ω.1, mapsTo_twoSidedShift_twoSidedMarkovSet T ω.2⟩
@@ -221,29 +260,38 @@ def twoSidedMarkovShift (T : A → A → Prop) : TwoSidedMarkovSpace T ≃ₜ Tw
   right_inv ω := Subtype.ext ((twoSidedShift A).right_inv ω.1)
   continuous_toFun := ((twoSidedShift A).continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := ((twoSidedShift A).symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 lemma twoSidedMarkovShift_def (T : A → A → Prop) (ω : TwoSidedMarkovSpace T) :
     twoSidedMarkovShift T ω =
       ⟨twoSidedShift A ω.1, mapsTo_twoSidedShift_twoSidedMarkovSet T ω.2⟩ := rfl
+
 @[simp, grind =] lemma coe_twoSidedMarkovShift (T : A → A → Prop) (ω : TwoSidedMarkovSpace T) :
     (twoSidedMarkovShift T ω : ℤ → A) = twoSidedShift A ω.1 := rfl
+
 @[simp, grind =] lemma coe_twoSidedMarkovShift_symm (T : A → A → Prop) (ω : TwoSidedMarkovSpace T) :
     ((twoSidedMarkovShift T).symm ω : ℤ → A) = (twoSidedShift A).symm ω.1 := rfl
+
 @[simp, grind =] lemma twoSidedMarkovShift_coe_apply (T : A → A → Prop) (ω : TwoSidedMarkovSpace T)
     (k : ℤ) : (twoSidedMarkovShift T ω : ℤ → A) k = ω.1 (k + 1) := rfl
+
 @[simp, grind =] lemma twoSidedMarkovShift_symm_coe_apply (T : A → A → Prop)
     (ω : TwoSidedMarkovSpace T) (k : ℤ) :
     ((twoSidedMarkovShift T).symm ω : ℤ → A) k = ω.1 (k - 1) := rfl
+
 /-- `Subtype.val` semiconjugates `Dynamics.twoSidedMarkovShift T` to `Dynamics.twoSidedShift A`. -/
 theorem semiconj_subtype_val_twoSidedMarkovShift (T : A → A → Prop) :
     Function.Semiconj Subtype.val ⇑(twoSidedMarkovShift T) ⇑(twoSidedShift A) := fun _ ↦ rfl
+
 @[simp, grind =] lemma coe_twoSidedMarkovShift_iterate (T : A → A → Prop) (n : ℕ)
     (ω : TwoSidedMarkovSpace T) :
     ((⇑(twoSidedMarkovShift T))^[n] ω : ℤ → A) = (⇑(twoSidedShift A))^[n] ω.1 :=
   (semiconj_subtype_val_twoSidedMarkovShift T).iterate_right n ω
+
 @[simp, grind =] lemma twoSidedMarkovShift_iterate_coe_apply (T : A → A → Prop) (n : ℕ)
     (ω : TwoSidedMarkovSpace T) (k : ℤ) :
     ((⇑(twoSidedMarkovShift T))^[n] ω : ℤ → A) k = ω.1 (k + n) := by
   rw [coe_twoSidedMarkovShift_iterate, twoSidedShift_iterate_apply]
+
 @[simp, grind =] lemma coe_twoSidedMarkovShift_zpow (T : A → A → Prop) (n : ℤ)
     (ω : TwoSidedMarkovSpace T) :
     ((twoSidedMarkovShift T ^ n) ω : ℤ → A) = (twoSidedShift A ^ n) ω.1 := by
@@ -259,10 +307,12 @@ theorem semiconj_subtype_val_twoSidedMarkovShift (T : A → A → Prop) :
       homeomorph_zpow_natCast_eq_iterate, homeomorph_zpow_natCast_eq_iterate]
     exact (show Function.Semiconj Subtype.val ⇑(twoSidedMarkovShift T).symm
       ⇑(twoSidedShift A).symm from fun _ ↦ rfl).iterate_right (m + 1) ω
+
 @[simp, grind =] lemma coe_twoSidedMarkovShift_pow (T : A → A → Prop) (n : ℕ)
     (ω : TwoSidedMarkovSpace T) :
     ((twoSidedMarkovShift T ^ n) ω : ℤ → A) = (twoSidedShift A ^ n) ω.1 := by
   simpa only [← zpow_natCast] using coe_twoSidedMarkovShift_zpow T (n : ℤ) ω
+
 /-- Coordinate evaluation formula `((twoSidedMarkovShift T ^ n) ω)_k = ω_{k + n}` for all `n, k`. -/
 @[simp, grind =] theorem twoSidedMarkovShift_zpow_coe_apply (T : A → A → Prop) (n : ℤ)
     (ω : TwoSidedMarkovSpace T) (k : ℤ) :
@@ -274,36 +324,47 @@ variable {A : Type*}
 /-- A finite tuple `w : Fin (n + 1) → A` is a `T`-admissible word of step length `n`. -/
 def IsMarkovWord (T : A → A → Prop) {n : ℕ} (w : Fin (n + 1) → A) : Prop :=
   ∀ j : Fin n, T (w j.castSucc) (w j.succ)
+
 lemma isMarkovWord_def (T : A → A → Prop) {n : ℕ} (w : Fin (n + 1) → A) :
     IsMarkovWord T w = ∀ j : Fin n, T (w j.castSucc) (w j.succ) := rfl
+
 @[simp, grind =] lemma isMarkovWord_iff {T : A → A → Prop} {n : ℕ} {w : Fin (n + 1) → A} :
     IsMarkovWord T w ↔ ∀ j : Fin n, T (w j.castSucc) (w j.succ) := Iff.rfl
+
 lemma isMarkovWord_zero (T : A → A → Prop) (w : Fin 1 → A) : IsMarkovWord T w := fun j ↦
   Fin.elim0 j
+
 /-- Restricting any `ω : TwoSidedMarkovSpace T` to `[k₀, k₀ + n]` yields a `T`-admissible word. -/
 theorem isMarkovWord_of_twoSidedMarkovSpace {T : A → A → Prop} (ω : TwoSidedMarkovSpace T)
     (k₀ : ℤ) (n : ℕ) : IsMarkovWord T (fun j : Fin (n + 1) ↦ ω.1 (k₀ + (j : ℤ))) := fun j ↦ by
   simpa only [Fin.val_castSucc, Fin.val_succ,
     show k₀ + ((j.1 + 1 : ℕ) : ℤ) = (k₀ + (j.1 : ℤ)) + 1 by omega] using ω.2 (k₀ + (j.1 : ℤ))
+
 /-- The anchored word cylinder `C_T(k₀, w)` matching `w` on `[k₀, k₀ + n]`. -/
 def markovWordCylinder (T : A → A → Prop) (k₀ : ℤ) {n : ℕ} (w : Fin (n + 1) → A) :
     Set (TwoSidedMarkovSpace T) := {ω | ∀ j : Fin (n + 1), ω.1 (k₀ + (j : ℤ)) = w j}
+
 lemma markovWordCylinder_def (T : A → A → Prop) (k₀ : ℤ) {n : ℕ} (w : Fin (n + 1) → A) :
     markovWordCylinder T k₀ w = {ω | ∀ j : Fin (n + 1), ω.1 (k₀ + (j : ℤ)) = w j} := rfl
+
 @[simp, grind =] lemma mem_markovWordCylinder_iff {T : A → A → Prop} {k₀ : ℤ} {n : ℕ}
     {w : Fin (n + 1) → A} {ω : TwoSidedMarkovSpace T} :
     ω ∈ markovWordCylinder T k₀ w ↔ ∀ j : Fin (n + 1), ω.1 (k₀ + (j : ℤ)) = w j := Iff.rfl
+
 /-- Any nonempty anchored word cylinder forces `w` to be a `T`-admissible word. -/
 theorem isMarkovWord_of_nonempty_markovWordCylinder {T : A → A → Prop} {k₀ : ℤ} {n : ℕ}
     {w : Fin (n + 1) → A} (hne : (markovWordCylinder T k₀ w).Nonempty) : IsMarkovWord T w := by
   obtain ⟨ω, hω⟩ := hne
   rw [show w = fun j : Fin (n + 1) ↦ ω.1 (k₀ + (j : ℤ)) from funext fun j ↦ (hω j).symm]
   exact isMarkovWord_of_twoSidedMarkovSpace ω k₀ n
+
 /-- A tuple `w : Fin p → A` (`p > 0`) is a `T`-admissible periodic cycle. -/
 def IsMarkovPeriodicCycle (T : A → A → Prop) {p : ℕ} (hp : 0 < p) (w : Fin p → A) : Prop :=
   ∀ j : Fin p, T (w j) (w ⟨(j.1 + 1) % p, Nat.mod_lt _ hp⟩)
+
 lemma isMarkovPeriodicCycle_def (T : A → A → Prop) {p : ℕ} (hp : 0 < p) (w : Fin p → A) :
     IsMarkovPeriodicCycle T hp w = ∀ j : Fin p, T (w j) (w ⟨(j.1 + 1) % p, Nat.mod_lt _ hp⟩) := rfl
+
 @[simp, grind =] lemma isMarkovPeriodicCycle_iff {T : A → A → Prop} {p : ℕ} {hp : 0 < p}
     {w : Fin p → A} : IsMarkovPeriodicCycle T hp w ↔
       ∀ j : Fin p, T (w j) (w ⟨(j.1 + 1) % p, Nat.mod_lt _ hp⟩) := Iff.rfl
@@ -318,6 +379,7 @@ theorem isOpen_markovWordCylinder [DiscreteTopology A] (T : A → A → Prop) (k
       ext ω; simp [markovWordCylinder]]
   exact isOpen_iInter_of_finite fun j ↦
     (isOpen_discrete _).preimage ((continuous_apply _).comp continuous_subtype_val)
+
 /-- Over a `T₁` alphabet `A`, every anchored word cylinder is closed in `TwoSidedMarkovSpace T`. -/
 theorem isClosed_markovWordCylinder [T1Space A] (T : A → A → Prop) (k₀ : ℤ) {n : ℕ}
     (w : Fin (n + 1) → A) : IsClosed (markovWordCylinder T k₀ w) := by
@@ -326,10 +388,12 @@ theorem isClosed_markovWordCylinder [T1Space A] (T : A → A → Prop) (k₀ : �
       ext ω; simp [markovWordCylinder]]
   exact isClosed_iInter fun j ↦
     isClosed_singleton.preimage ((continuous_apply _).comp continuous_subtype_val)
+
 /-- Over discrete `A`, every anchored word cylinder is clopen in `TwoSidedMarkovSpace T`. -/
 theorem isClopen_markovWordCylinder [DiscreteTopology A] (T : A → A → Prop) (k₀ : ℤ) {n : ℕ}
     (w : Fin (n + 1) → A) : IsClopen (markovWordCylinder T k₀ w) :=
   ⟨isClosed_markovWordCylinder T k₀ w, isOpen_markovWordCylinder T k₀ w⟩
+
 /-- Symmetric anchored word cylinders around `0` form a neighborhood basis of every point. -/
 theorem exists_markovWordCylinder_subset_of_isOpen {T : A → A → Prop}
     {U : Set (TwoSidedMarkovSpace T)} (hU : IsOpen U) {ω : TwoSidedMarkovSpace T} (hω : ω ∈ U) :
@@ -350,6 +414,7 @@ end CylinderTopology
 section PeriodicAndTrace
 private lemma natMod_natCast {p : ℕ} (m : ℕ) : Int.natMod (m : ℤ) (p : ℤ) = m % p := by
   simp only [Int.natMod, ← Int.natCast_emod, Int.toNat_natCast]
+
 private lemma natMod_add_one {p : ℕ} (hp : 0 < p) (k : ℤ) :
     Int.natMod (k + 1) (p : ℤ) = (Int.natMod k (p : ℤ) + 1) % p := by
   have hpz : (0 : ℤ) < p := Nat.cast_pos.mpr hp
@@ -361,6 +426,7 @@ private lemma natMod_add_one {p : ℕ} (hp : 0 < p) (k : ℤ) :
       (k % (p : ℤ) + 1) + (p : ℤ) * (k / (p : ℤ)) by ring, Int.add_mul_emod_self_left]
     push_cast; rw [hr]
   simp only [Int.natMod, h1, ← Int.natCast_emod, Int.toNat_natCast]
+
 private lemma periodic_coord_eq_natMod {A : Type*} [TopologicalSpace A] {T : A → A → Prop} {p : ℕ}
     (hp : 0 < p) {ω : TwoSidedMarkovSpace T}
     (hω : Function.IsPeriodicPt ⇑(twoSidedMarkovShift T) p ω) (k : ℤ) :
@@ -375,6 +441,7 @@ private lemma periodic_coord_eq_natMod {A : Type*} [TopologicalSpace A] {T : A �
   have hval := congrFun (congrArg Subtype.val (homeomorph_zpow_fixed_of_fixed hfix (k / (p : ℤ))))
     (Int.natMod k (p : ℤ) : ℤ)
   rw [← zpow_mul, twoSidedMarkovShift_zpow_coe_apply, ← hk] at hval; exact hval
+
 /-- Explicit equivalence between period-`p` periodic points (`p > 0`) and periodic cycles. -/
 def twoSidedMarkovPeriodicEquiv {A : Type*} (T : A → A → Prop) [TopologicalSpace A] {p : ℕ}
     (hp : 0 < p) :
@@ -398,16 +465,19 @@ def twoSidedMarkovPeriodicEquiv {A : Type*} (T : A → A → Prop) [TopologicalS
   left_inv ω := by ext k; exact (periodic_coord_eq_natMod hp ω.2 k).symm
   right_inv w := by
     ext j; exact congrArg w.1 (Fin.ext (by dsimp only; rw [natMod_natCast, Nat.mod_eq_of_lt j.2]))
+
 @[simp, grind =] lemma twoSidedMarkovPeriodicEquiv_apply {A : Type*} (T : A → A → Prop)
     [TopologicalSpace A] {p : ℕ} (hp : 0 < p)
     (ω : {ω : TwoSidedMarkovSpace T | Function.IsPeriodicPt ⇑(twoSidedMarkovShift T) p ω})
     (j : Fin p) : (twoSidedMarkovPeriodicEquiv T hp ω).1 j = ω.1.1 (j.1 : ℤ) := rfl
+
 lemma twoSidedMarkovPeriodicEquiv_symm_apply_coe_fin {A : Type*} (T : A → A → Prop)
     [TopologicalSpace A] {p : ℕ} (hp : 0 < p)
     (w : {w : Fin p → A | IsMarkovPeriodicCycle T hp w}) (j : Fin p) :
     (((twoSidedMarkovPeriodicEquiv T hp).symm w).1 : ℤ → A) (j.1 : ℤ) = w.1 j := by
   dsimp only [twoSidedMarkovPeriodicEquiv, Equiv.coe_fn_symm_mk]
   exact congrArg w.1 (Fin.ext (by dsimp only; rw [natMod_natCast, Nat.mod_eq_of_lt j.2]))
+
 @[simp] lemma twoSidedMarkovPeriodicEquiv_symm_apply_natCast {A : Type*} (T : A → A → Prop)
     [TopologicalSpace A] {p : ℕ} (hp : 0 < p)
     (w : {w : Fin p → A | IsMarkovPeriodicCycle T hp w}) (m : ℕ) :
@@ -415,12 +485,16 @@ lemma twoSidedMarkovPeriodicEquiv_symm_apply_coe_fin {A : Type*} (T : A → A �
       w.1 ⟨m % p, Nat.mod_lt m hp⟩ := by
   dsimp only [twoSidedMarkovPeriodicEquiv, Equiv.coe_fn_symm_mk]
   exact congrArg w.1 (Fin.ext (natMod_natCast m))
+
 private def extendWord {A : Type*} {m : ℕ} (u : Fin m → A) (b : A) (j : Fin (m + 1)) : A :=
   if h : j.1 < m then u ⟨j.1, h⟩ else b
+
 private lemma extendWord_castSucc {A : Type*} {m : ℕ} (u : Fin m → A) (b : A) (j : Fin m) :
     extendWord u b j.castSucc = u j := dite_eq_left j.2
+
 private lemma extendWord_last {A : Type*} {m : ℕ} (u : Fin m → A) (b : A) :
     extendWord u b (Fin.last m) = b := dite_eq_right (lt_irrefl m)
+
 /-- `(Matrix.transitionMatrix ℕ T ^ n) a b` counts step-`n` admissible words from `a` to `b`. -/
 theorem pow_transitionMatrix_nat_apply_eq_card {A : Type*} [Fintype A] [DecidableEq A]
     (T : A → A → Prop) (n : ℕ) (a b : A) :
@@ -469,6 +543,7 @@ theorem pow_transitionMatrix_nat_apply_eq_card {A : Type*} [Fintype A] [Decidabl
         invFun := fun w ↦ ⟨w.1 (Fin.last n).castSucc, w.1, w.2.1, w.2.2.1, rfl, w.2.2.2⟩
         left_inv := fun ⟨c, w, _, _, hwc, _⟩ ↦ by subst hwc; rfl
         right_inv := fun _ ↦ rfl }
+
 private lemma natCast_pow_transitionMatrix_apply {R A : Type*} [Semiring R] [Fintype A]
     [DecidableEq A] (T : A → A → Prop) (n : ℕ) (a b : A) :
     (((Matrix.transitionMatrix ℕ T ^ n) a b : ℕ) : R) = (Matrix.transitionMatrix R T ^ n) a b := by
@@ -477,6 +552,7 @@ private lemma natCast_pow_transitionMatrix_apply {R A : Type*} [Semiring R] [Fin
     rw [map_pow, RingHom.mapMatrix_apply, Matrix.transitionMatrix_map]
   simpa only [RingHom.mapMatrix_apply, Matrix.map_apply, Nat.coe_castRingHom] using
     congrFun (congrFun hmap a) b
+
 /-- Total entry sum of `Matrix.transitionMatrix ℕ T ^ n` equals total `T`-admissible word count. -/
 theorem sum_pow_transitionMatrix_nat_eq_card {A : Type*} [Fintype A] [DecidableEq A]
     (T : A → A → Prop) (n : ℕ) :
@@ -488,6 +564,7 @@ theorem sum_pow_transitionMatrix_nat_eq_card {A : Type*} [Fintype A] [DecidableE
       invFun := fun w ↦ ⟨w.1 0, w.1 (Fin.last n), w.1, w.2, rfl, rfl⟩
       left_inv := fun ⟨a, b, w, _, ha, hb⟩ ↦ by subst ha; subst hb; rfl
       right_inv := fun _ ↦ rfl }
+
 /-- Semiring-cast form of `Dynamics.sum_pow_transitionMatrix_nat_eq_card`. -/
 theorem sum_pow_transitionMatrix_eq_card {A : Type*} [Fintype A] [DecidableEq A] (R : Type*)
     [Semiring R] (T : A → A → Prop) (n : ℕ) :
@@ -496,6 +573,7 @@ theorem sum_pow_transitionMatrix_eq_card {A : Type*} [Fintype A] [DecidableEq A]
   rw [← sum_pow_transitionMatrix_nat_eq_card]; push_cast
   exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
     natCast_pow_transitionMatrix_apply T n a b
+
 private lemma card_isMarkovPeriodicCycle_eq_trace {A : Type*} [Fintype A] [DecidableEq A]
     (T : A → A → Prop) {p : ℕ} (hp : 0 < p) :
     Nat.card {w : Fin p → A | IsMarkovPeriodicCycle T hp w} =
@@ -530,12 +608,14 @@ private lemma card_isMarkovPeriodicCycle_eq_trace {A : Type*} [Fintype A] [Decid
     by_cases hj : j.1 < p
     · rw [show j = (⟨j.1, hj⟩ : Fin p).castSucc from Fin.ext rfl, extendWord_castSucc]
     · rw [show j = Fin.last p from Fin.ext (by dsimp; omega), extendWord_last, h0, hw0, hwp]
+
 /-- **Trace Period Counting Formula (`ℕ`)**: for `p > 0`, `|Fix(σ_T^p)| = tr(M_T^p)`. -/
 theorem card_isPeriodicPt_twoSidedMarkovShift {A : Type*} [Fintype A] [DecidableEq A]
     [TopologicalSpace A] (T : A → A → Prop) {p : ℕ} (hp : 0 < p) :
     Nat.card {ω : TwoSidedMarkovSpace T | Function.IsPeriodicPt ⇑(twoSidedMarkovShift T) p ω} =
       (Matrix.transitionMatrix ℕ T ^ p).trace := by
   rw [Nat.card_congr (twoSidedMarkovPeriodicEquiv T hp), card_isMarkovPeriodicCycle_eq_trace T hp]
+
 /-- **Trace Period Counting Formula (semiring `R`)**: cast of `|Fix(σ_T^p)|` equals `tr(M_T^p)`. -/
 theorem natCast_card_isPeriodicPt_twoSidedMarkovShift {A : Type*} [Fintype A] [DecidableEq A]
     [TopologicalSpace A] (R : Type*) [Semiring R] (T : A → A → Prop) {p : ℕ} (hp : 0 < p) :
@@ -554,6 +634,7 @@ private lemma dist_twoSidedMarkovSpace_le_pow {T : A → A → Prop} {ω ω' : T
   let _ : MetricSpace (ℕ → A) := oneSidedShiftMetricSpace A
   change dist (fun m ↦ ω.1 (intNatEquiv.symm m)) (fun m ↦ ω'.1 (intNatEquiv.symm m)) ≤ _
   exact PiNat.mem_cylinder_iff_dist_le.mp (PiNat.mem_cylinder_iff.mpr heq)
+
 private lemma apply_eq_of_dist_twoSidedMarkovSpace_lt {T : A → A → Prop}
     {ω ω' : TwoSidedMarkovSpace T} {M : ℕ} (hlt : dist ω ω' < (1 / 2 : ℝ) ^ M) {j : ℤ}
     (hj : intNatEquiv j ≤ M) : ω.1 j = ω'.1 j := by
@@ -561,6 +642,7 @@ private lemma apply_eq_of_dist_twoSidedMarkovSpace_lt {T : A → A → Prop}
   have hlt' : dist (fun m ↦ ω.1 (intNatEquiv.symm m)) (fun m ↦ ω'.1 (intNatEquiv.symm m)) <
       (1 / 2 : ℝ) ^ M := hlt
   simpa only [Equiv.symm_apply_apply] using PiNat.apply_eq_of_dist_lt hlt' hj
+
 /-- `twoSidedMarkovShift T` is two-sided expansive with any constant `c ∈ Set.Ioo 0 1`. -/
 theorem isTwoSidedExpansiveWith_twoSidedMarkovShift_of_mem_Ioo (T : A → A → Prop) {c : ℝ}
     (hc : c ∈ Set.Ioo (0 : ℝ) 1) : IsTwoSidedExpansiveWith c (twoSidedMarkovShift T) := by
@@ -570,14 +652,17 @@ theorem isTwoSidedExpansiveWith_twoSidedMarkovShift_of_mem_Ioo (T : A → A → 
   rw [show @dist (ℤ → A) ms.toDist ((twoSidedShift A ^ n) ω.1) ((twoSidedShift A ^ n) ω'.1) =
     dist ((twoSidedMarkovShift T ^ n) ω) ((twoSidedMarkovShift T ^ n) ω') by
       rw [← coe_twoSidedMarkovShift_zpow, ← coe_twoSidedMarkovShift_zpow]; rfl]; exact hle n
+
 /-- `twoSidedMarkovShift T` is two-sided expansive with constant `1 / 2`. -/
 theorem isTwoSidedExpansiveWith_twoSidedMarkovShift (T : A → A → Prop) :
     IsTwoSidedExpansiveWith (1 / 2) (twoSidedMarkovShift T) :=
   isTwoSidedExpansiveWith_twoSidedMarkovShift_of_mem_Ioo T ⟨by norm_num, by norm_num⟩
+
 /-- `twoSidedMarkovShift T` is two-sided expansive. -/
 theorem isTwoSidedExpansive_twoSidedMarkovShift (T : A → A → Prop) :
     IsTwoSidedExpansive (twoSidedMarkovShift T) :=
   ⟨1 / 2, isTwoSidedExpansiveWith_twoSidedMarkovShift T⟩
+
 /-- Over any discrete alphabet `A`, `twoSidedMarkovShift T` has two-sided shadowing. -/
 theorem hasTwoSidedShadowing_twoSidedMarkovShift (T : A → A → Prop) :
     HasTwoSidedShadowing (twoSidedMarkovShift T) := by
@@ -616,6 +701,7 @@ theorem hasTwoSidedShadowing_twoSidedMarkovShift (T : A → A → Prop) :
   rcases Int.natAbs_eq j with hj_pos | hj_neg
   · rw [hj_pos, (hz_step j.natAbs hj_le n).1]; exact congrArg zSeq (by omega)
   · rw [hj_neg, (hz_step j.natAbs hj_le n).2]; exact congrArg zSeq (by omega)
+
 /-- Over any discrete alphabet `A`, `twoSidedMarkovShift T` is topological Anosov. -/
 theorem isTopologicalAnosov_twoSidedMarkovShift (T : A → A → Prop) :
     IsTopologicalAnosov (twoSidedMarkovShift T) :=
@@ -631,6 +717,7 @@ private lemma exists_isMarkovWord_of_pow_real_pos {A : Type*} [Fintype A] [Decid
   have hemp : IsEmpty {v : Fin (r + 1) → A | IsMarkovWord T v ∧ v 0 = a ∧ v (Fin.last r) = b} :=
     ⟨fun ⟨v, hv⟩ ↦ hall v hv.1 hv.2.1 hv.2.2⟩
   rw [@Nat.card_of_isEmpty _ hemp] at hcard_pos; exact lt_irrefl 0 hcard_pos
+
 private lemma isMarkovPeriodicCycle_concat {A : Type*} {T : A → A → Prop} {n r : ℕ} (hr : 0 < r)
     {w : Fin (n + 1) → A} {v : Fin (r + 1) → A} (hw : IsMarkovWord T w) (hv : IsMarkovWord T v)
     (hv0 : v 0 = w (Fin.last n)) (hvr : v (Fin.last r) = w 0) :
@@ -677,10 +764,12 @@ private lemma isMarkovPeriodicCycle_concat {A : Type*} {T : A → A → Prop} {n
         · rw [dite_eq_right hn0]; obtain rfl : n = 0 := by omega
           exact (congrArg v (Fin.ext rfl)).trans hv0
       rw [hu1, hu2]; exact hv ⟨j.1 - n, by omega⟩
+
 private def spliceSeq {A : Type*} {r : ℕ} (ω₁ ω₂ : ℤ → A) (k₁ k₂ : ℤ)
     (b : Fin (r + 1) → A) (k : ℤ) : A :=
   if k < k₁ then ω₁ k else if h : k ≤ k₁ + (r : ℤ) then b ⟨(k - k₁).toNat, by omega⟩
   else ω₂ (k - (k₁ + (r : ℤ)) + k₂)
+
 private lemma isTwoSidedMarkovAdmissible_spliceSeq {A : Type*} {T : A → A → Prop} {r : ℕ}
     {ω₁ ω₂ : ℤ → A} (hω₁ : IsTwoSidedMarkovAdmissible T ω₁)
     (hω₂ : IsTwoSidedMarkovAdmissible T ω₂) {k₁ k₂ : ℤ} {b : Fin (r + 1) → A}
@@ -709,6 +798,7 @@ private lemma isTwoSidedMarkovAdmissible_spliceSeq {A : Type*} {T : A → A → 
         · rw [dite_eq_right hle0, dite_eq_right hle1,
             show k + 1 - (k₁ + (r : ℤ)) + k₂ = (k - (k₁ + (r : ℤ)) + k₂) + 1 by omega]
           exact hω₂ (k - (k₁ + (r : ℤ)) + k₂)
+
 /-- Under irreducibility, every `T`-admissible word extends to a periodic point in its cylinder. -/
 theorem exists_isPeriodicPt_mem_markovWordCylinder_of_isIrreducible {A : Type*} [Finite A]
     [TopologicalSpace A] {T : A → A → Prop} (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible)
@@ -741,6 +831,7 @@ theorem exists_isPeriodicPt_mem_markovWordCylinder_of_isIrreducible {A : Type*} 
   · rw [dite_eq_left hjn]
   · obtain rfl : j = Fin.last n := by ext; dsimp; omega
     rw [dite_eq_right hjn]; exact (congrArg v (Fin.ext (by dsimp; omega))).trans hv0
+
 /-- Under irreducibility, `(markovWordCylinder T k₀ w).Nonempty ↔ IsMarkovWord T w`. -/
 theorem nonempty_markovWordCylinder_iff_of_isIrreducible {A : Type*} [Finite A]
     [TopologicalSpace A] {T : A → A → Prop} (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible)
@@ -749,6 +840,7 @@ theorem nonempty_markovWordCylinder_iff_of_isIrreducible {A : Type*} [Finite A]
   ⟨isMarkovWord_of_nonempty_markovWordCylinder, fun hw ↦
     let ⟨_, ω, _, _, hω⟩ := exists_isPeriodicPt_mem_markovWordCylinder_of_isIrreducible hirr k₀ hw
     ⟨ω, hω⟩⟩
+
 /-- Under irreducibility over finite discrete `A`, periodic points of `σ_T` are dense. -/
 theorem dense_periodicPts_twoSidedMarkovShift_of_isIrreducible {A : Type*} [Finite A]
     [TopologicalSpace A] {T : A → A → Prop}
@@ -759,6 +851,7 @@ theorem dense_periodicPts_twoSidedMarkovShift_of_isIrreducible {A : Type*} [Fini
   obtain ⟨p, ζ, hp, hper, hζ_cyl⟩ := exists_isPeriodicPt_mem_markovWordCylinder_of_isIrreducible
     hirr (-(N : ℤ)) (isMarkovWord_of_twoSidedMarkovSpace ω (-(N : ℤ)) (2 * N))
   exact ⟨ζ, hsub hζ_cyl, p, hp, hper⟩
+
 private lemma spliceSeq_mem_cylinders {A : Type*} [TopologicalSpace A] {T : A → A → Prop}
     {N₁ N₂ r : ℕ} {ω₁ ω₂ : TwoSidedMarkovSpace T} {b : Fin (r + 1) → A}
     (hb : IsMarkovWord T b) (hb0 : b 0 = ω₁.1 (N₁ : ℤ)) (hbr : b (Fin.last r) = ω₂.1 (-(N₂ : ℤ)))
@@ -791,6 +884,7 @@ private lemma spliceSeq_mem_cylinders {A : Type*} [TopologicalSpace A] {T : A �
       exact congrArg ω₂.1 (by dsimp [k] at hle; omega)
     · rw [dite_eq_right hle]; exact congrArg ω₂.1 (by dsimp [k]; omega)
   exact ⟨(⇑(twoSidedMarkovShift T))^[N₁ + r + N₂] ξ, ⟨ξ, hξU, rfl⟩, hξV⟩
+
 /-- Under irreducibility, `twoSidedMarkovShift T` is topologically transitive. -/
 theorem isTopologicallyTransitive_twoSidedMarkovShift_of_isIrreducible {A : Type*} [Finite A]
     [TopologicalSpace A] {T : A → A → Prop}
@@ -807,6 +901,7 @@ theorem isTopologicallyTransitive_twoSidedMarkovShift_of_isIrreducible {A : Type
       (ω₁.1 (N₁ : ℤ)) (ω₂.1 (-(N₂ : ℤ)))
   obtain ⟨b, hb, hb0, hbr⟩ := exists_isMarkovWord_of_pow_real_pos hpow_pos
   exact ⟨N₁ + r + N₂, spliceSeq_mem_cylinders hb hb0 hbr hsub₁ hsub₂⟩
+
 /-- Under primitivity, `twoSidedMarkovShift T` is topologically mixing. -/
 theorem isTopologicallyMixing_twoSidedMarkovShift_of_isPrimitive {A : Type*} [Fintype A]
     [DecidableEq A] [TopologicalSpace A] {T : A → A → Prop}
@@ -827,29 +922,36 @@ end TransitivityAndMixing
 section Witnesses
 /-- The golden-mean transition relation on `Fin 2`, forbidding only consecutive `(1, 1)` steps. -/
 def GoldenMeanRel (i j : Fin 2) : Prop := ¬ (i = 1 ∧ j = 1)
+
 lemma goldenMeanRel_def (i j : Fin 2) : GoldenMeanRel i j = ¬ (i = 1 ∧ j = 1) := rfl
+
 @[simp, grind =] lemma goldenMeanRel_iff {i j : Fin 2} : GoldenMeanRel i j ↔ ¬ (i = 1 ∧ j = 1) :=
   Iff.rfl
+
 private lemma transitionMatrix_nat_goldenMeanRel :
     Matrix.transitionMatrix ℕ GoldenMeanRel =
       Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then 0 else 1 := by
   classical
   ext i j; rw [Matrix.transitionMatrix_apply, Matrix.of_apply, goldenMeanRel_iff]
   by_cases h : i = 1 ∧ j = 1 <;> simp [h]
+
 /-- Bridge identifying `Matrix.transitionMatrix ℝ GoldenMeanRel` with `Matrix.goldenMeanMatrix`. -/
 @[simp] theorem transitionMatrix_real_goldenMeanRel :
     Matrix.transitionMatrix ℝ GoldenMeanRel = Matrix.goldenMeanMatrix := by
   classical
   ext i j; rw [Matrix.transitionMatrix_apply, Matrix.goldenMeanMatrix_apply, goldenMeanRel_iff]
   by_cases h : i = 1 ∧ j = 1 <;> simp [h]
+
 /-- Primitivity of `Matrix.transitionMatrix ℝ GoldenMeanRel`. -/
 theorem isPrimitive_transitionMatrix_goldenMeanRel :
     (Matrix.transitionMatrix ℝ GoldenMeanRel).IsPrimitive :=
   transitionMatrix_real_goldenMeanRel.symm ▸ Matrix.isPrimitive_goldenMeanMatrix
+
 /-- Irreducibility of `Matrix.transitionMatrix ℝ GoldenMeanRel`. -/
 theorem isIrreducible_transitionMatrix_goldenMeanRel :
     (Matrix.transitionMatrix ℝ GoldenMeanRel).IsIrreducible :=
   isPrimitive_transitionMatrix_goldenMeanRel.isIrreducible
+
 /-- Nontriviality of `TwoSidedMarkovSpace GoldenMeanRel` (constant-`0` vs `01`-alternating). -/
 instance instNontrivialTwoSidedMarkovSpaceGoldenMeanRel :
     Nontrivial (TwoSidedMarkovSpace GoldenMeanRel) := by
@@ -861,14 +963,17 @@ instance instNontrivialTwoSidedMarkovSpaceGoldenMeanRel :
       · rw [ite_eq_right (by omega : (k + 1) % 2 ≠ 0)] at hk1; exact Fin.zero_ne_one hk1
       · rw [ite_eq_right hpar] at hk0; exact Fin.zero_ne_one hk0⟩
   exact ⟨ω₀, ω₁, fun heq ↦ Fin.zero_ne_one (congrFun (congrArg Subtype.val heq) 0)⟩
+
 /-- Strict inclusion `twoSidedMarkovSet GoldenMeanRel ⊂ Set.univ` inside `ℤ → Fin 2`. -/
 theorem twoSidedMarkovSet_goldenMeanRel_ssubset_univ :
     twoSidedMarkovSet GoldenMeanRel ⊂ Set.univ :=
   ⟨Set.subset_univ _, fun hsub ↦ hsub (Set.mem_univ (fun _ : ℤ ↦ (1 : Fin 2))) 0 ⟨rfl, rfl⟩⟩
+
 /-- Topological Anosov property of `twoSidedMarkovShift GoldenMeanRel`. -/
 theorem isTopologicalAnosov_twoSidedMarkovShift_goldenMeanRel : @IsTopologicalAnosov _
     (twoSidedMarkovMetricSpace GoldenMeanRel) (twoSidedMarkovShift GoldenMeanRel) :=
   isTopologicalAnosov_twoSidedMarkovShift GoldenMeanRel
+
 /-- Topological mixing of `twoSidedMarkovShift GoldenMeanRel`. -/
 theorem isTopologicallyMixing_twoSidedMarkovShift_goldenMeanRel :
     ∀ U V : Set (TwoSidedMarkovSpace GoldenMeanRel), IsOpen U → U.Nonempty →
@@ -876,18 +981,21 @@ theorem isTopologicallyMixing_twoSidedMarkovShift_goldenMeanRel :
       ∃ N₀ : ℕ, ∀ m ≥ N₀, ((⇑(twoSidedMarkovShift GoldenMeanRel))^[m] '' U ∩ V).Nonempty :=
   isTopologicallyMixing_twoSidedMarkovShift_of_isPrimitive
     isPrimitive_transitionMatrix_goldenMeanRel
+
 /-- The golden-mean shift has `1` fixed point (`p = 1`). -/
 theorem card_isPeriodicPt_goldenMeanRel_one :
     Nat.card {ω : TwoSidedMarkovSpace GoldenMeanRel |
       Function.IsPeriodicPt ⇑(twoSidedMarkovShift GoldenMeanRel) 1 ω} = 1 := by
   rw [card_isPeriodicPt_twoSidedMarkovShift GoldenMeanRel (by norm_num),
     transitionMatrix_nat_goldenMeanRel, pow_one, Matrix.trace, Fin.sum_univ_two]; rfl
+
 /-- The golden-mean shift has `3` periodic points of period `p = 2`. -/
 theorem card_isPeriodicPt_goldenMeanRel_two :
     Nat.card {ω : TwoSidedMarkovSpace GoldenMeanRel |
       Function.IsPeriodicPt ⇑(twoSidedMarkovShift GoldenMeanRel) 2 ω} = 3 := by
   rw [card_isPeriodicPt_twoSidedMarkovShift GoldenMeanRel (by norm_num),
     transitionMatrix_nat_goldenMeanRel, sq, Matrix.trace, Fin.sum_univ_two]; rfl
+
 /-- The golden-mean shift has `4` periodic points of period `p = 3`. -/
 theorem card_isPeriodicPt_goldenMeanRel_three :
     Nat.card {ω : TwoSidedMarkovSpace GoldenMeanRel |
@@ -895,15 +1003,18 @@ theorem card_isPeriodicPt_goldenMeanRel_three :
   rw [card_isPeriodicPt_twoSidedMarkovShift GoldenMeanRel (by norm_num),
     transitionMatrix_nat_goldenMeanRel, show 3 = 2 + 1 from rfl, pow_succ, sq, Matrix.trace,
     Fin.sum_univ_two]; rfl
+
 /-- Nontriviality of `TwoSidedMarkovSpace (@Eq (Fin 2))` (the two constant sequences). -/
 instance instNontrivialTwoSidedMarkovSpaceEqFinTwo :
     Nontrivial (TwoSidedMarkovSpace (@Eq (Fin 2))) :=
   ⟨⟨fun _ ↦ 0, fun _ ↦ rfl⟩, ⟨fun _ ↦ 1, fun _ ↦ rfl⟩,
     fun heq ↦ Fin.zero_ne_one (congrFun (congrArg Subtype.val heq) 0)⟩
+
 /-- Topological Anosov property of `twoSidedMarkovShift (@Eq (Fin 2))`. -/
 theorem isTopologicalAnosov_twoSidedMarkovShift_eq_fin_two : @IsTopologicalAnosov _
     (twoSidedMarkovMetricSpace (@Eq (Fin 2))) (twoSidedMarkovShift (@Eq (Fin 2))) :=
   isTopologicalAnosov_twoSidedMarkovShift (@Eq (Fin 2))
+
 /-- Reducibility of `Matrix.transitionMatrix ℝ (@Eq (Fin 2))`. -/
 theorem not_isIrreducible_transitionMatrix_eq_fin_two :
     ¬ (Matrix.transitionMatrix ℝ (@Eq (Fin 2))).IsIrreducible := by
@@ -915,6 +1026,7 @@ theorem not_isIrreducible_transitionMatrix_eq_fin_two :
       hirr 0 1
   rw [hone, one_pow, Matrix.one_apply, ite_eq_right Fin.zero_ne_one] at hpos
   exact lt_irrefl (0 : ℝ) hpos
+
 /-- Failure of topological transitivity for `twoSidedMarkovShift (@Eq (Fin 2))`. -/
 theorem not_isTopologicallyTransitive_twoSidedMarkovShift_eq_fin_two :
     ¬ (∀ U V : Set (TwoSidedMarkovSpace (@Eq (Fin 2))), IsOpen U → U.Nonempty →
@@ -930,6 +1042,7 @@ theorem not_isTopologicallyTransitive_twoSidedMarkovShift_eq_fin_two :
     induction m with | zero => simpa using hωU 0 | succ m ih => exact (ω.2 (m : ℤ)).symm.trans ih
   exact Fin.zero_ne_one ((hconst n).symm.trans
     (by simpa [twoSidedMarkovShift_iterate_coe_apply] using hωV 0))
+
 /-- Negative witness for `Matrix.IsZeroOneMatrix`: `2 • (1 : Matrix (Fin 2) (Fin 2) ℕ)` has
 diagonal entry `2 ∉ {0, 1}`. -/
 theorem not_isZeroOneMatrix_two_smul_one_fin_two :
@@ -937,16 +1050,19 @@ theorem not_isZeroOneMatrix_two_smul_one_fin_two :
   have h00 := h 0 0
   simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h00
   omega
+
 /-- Negative witness for `Dynamics.IsTwoSidedMarkovAdmissible`: the constant `1` sequence is
 inadmissible for `GoldenMeanRel`. -/
 theorem not_isTwoSidedMarkovAdmissible_const_one_goldenMeanRel :
     ¬ IsTwoSidedMarkovAdmissible GoldenMeanRel (fun _ : ℤ ↦ (1 : Fin 2)) :=
   fun h ↦ h 0 ⟨rfl, rfl⟩
+
 /-- Negative witness for `Dynamics.IsMarkovWord`: the length-`2` word `(1, 1)` is inadmissible for
 `GoldenMeanRel`. -/
 theorem not_isMarkovWord_const_one_goldenMeanRel :
     ¬ IsMarkovWord GoldenMeanRel (fun _ : Fin 2 ↦ (1 : Fin 2)) :=
   fun h ↦ h 0 ⟨rfl, rfl⟩
+
 /-- Negative witness for `Dynamics.IsMarkovPeriodicCycle`: the period-`2` constant `1` cycle is
 inadmissible for `GoldenMeanRel`. -/
 theorem not_isMarkovPeriodicCycle_const_one_goldenMeanRel :

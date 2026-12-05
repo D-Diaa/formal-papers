@@ -323,16 +323,22 @@ variable [DivisionRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
 
 /-- Zero element of `MatrixDomain T hT ι`. -/
 instance : Zero (MatrixDomain T hT ι) := ⟨⟨0⟩⟩
+
 /-- Addition on `MatrixDomain T hT ι`. -/
 instance : Add (MatrixDomain T hT ι) := ⟨fun x y ↦ ⟨x.toTarget + y.toTarget⟩⟩
+
 /-- Negation on `MatrixDomain T hT ι`. -/
 instance : Neg (MatrixDomain T hT ι) := ⟨fun x ↦ ⟨-x.toTarget⟩⟩
+
 /-- Subtraction on `MatrixDomain T hT ι`. -/
 instance : Sub (MatrixDomain T hT ι) := ⟨fun x y ↦ ⟨x.toTarget - y.toTarget⟩⟩
+
 /-- Natural-number scalar multiplication on `MatrixDomain T hT ι`. -/
 instance : SMul ℕ (MatrixDomain T hT ι) := ⟨fun n x ↦ ⟨n • x.toTarget⟩⟩
+
 /-- Integer scalar multiplication on `MatrixDomain T hT ι`. -/
 instance : SMul ℤ (MatrixDomain T hT ι) := ⟨fun n x ↦ ⟨n • x.toTarget⟩⟩
+
 /-- Scalar multiplication on `MatrixDomain T hT ι`. -/
 instance : SMul 𝕜 (MatrixDomain T hT ι) := ⟨fun c x ↦ ⟨c • x.toTarget⟩⟩
 
@@ -348,11 +354,15 @@ instance instModule : Module 𝕜 (MatrixDomain T hT ι) :=
     (fun _ _ h ↦ MatrixDomain.ext h) (fun _ _ ↦ rfl)
 
 @[simp] theorem toTarget_zero : (0 : MatrixDomain T hT ι).toTarget = 0 := (rfl)
+
 @[simp] theorem toTarget_add (x y : MatrixDomain T hT ι) :
     (x + y).toTarget = x.toTarget + y.toTarget := (rfl)
+
 @[simp] theorem toTarget_neg (x : MatrixDomain T hT ι) : (-x).toTarget = -x.toTarget := (rfl)
+
 @[simp] theorem toTarget_sub (x y : MatrixDomain T hT ι) :
     (x - y).toTarget = x.toTarget - y.toTarget := (rfl)
+
 @[simp] theorem toTarget_smul (c : 𝕜) (x : MatrixDomain T hT ι) :
     (c • x).toTarget = c • x.toTarget := (rfl)
 

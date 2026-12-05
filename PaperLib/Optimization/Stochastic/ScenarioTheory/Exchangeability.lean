@@ -46,8 +46,10 @@ section ExchangeabilityMoments
 /-- Restrict `ω : Fin l → Δ` to a finite subset `S : Finset (Fin l)` in increasing order. -/
 def restrictSample {Δ : Type*} {l : ℕ} (ω : Fin l → Δ) (S : Finset (Fin l)) : Fin S.card → Δ :=
   fun j ↦ ω (S.orderEmbOfFin rfl j)
+
 lemma restrictSample_def {Δ : Type*} {l : ℕ} (ω : Fin l → Δ) (S : Finset (Fin l)) :
     restrictSample ω S = fun j ↦ ω (S.orderEmbOfFin rfl j) := by rfl
+
 @[simp, grind =]
 lemma restrictSample_apply {Δ : Type*} {l : ℕ} (ω : Fin l → Δ) (S : Finset (Fin l))
     (j : Fin S.card) : restrictSample ω S j = ω (S.orderEmbOfFin rfl j) := by rfl
@@ -55,8 +57,10 @@ lemma restrictSample_apply {Δ : Type*} {l : ℕ} (ω : Fin l → Δ) (S : Finse
 /-- Feasibility of a selection rule `sel` with respect to constraint sets `C : Δ → Set E`. -/
 def IsFeasibleRule {Δ E : Type*} (C : Δ → Set E) (sel : ∀ l : ℕ, (Fin l → Δ) → E) : Prop :=
   ∀ l (δ : Fin l → Δ) (i : Fin l), sel l δ ∈ C (δ i)
+
 lemma isFeasibleRule_def {Δ E : Type*} (C : Δ → Set E) (sel : ∀ l : ℕ, (Fin l → Δ) → E) :
     IsFeasibleRule C sel = (∀ l (δ : Fin l → Δ) (i : Fin l), sel l δ ∈ C (δ i)) := by rfl
+
 @[grind =]
 lemma isFeasibleRule_iff {Δ E : Type*} {C : Δ → Set E} {sel : ∀ l : ℕ, (Fin l → Δ) → E} :
     IsFeasibleRule C sel ↔ ∀ l (δ : Fin l → Δ) (i : Fin l), sel l δ ∈ C (δ i) := Iff.rfl
@@ -64,9 +68,11 @@ lemma isFeasibleRule_iff {Δ E : Type*} {C : Δ → Set E} {sel : ∀ l : ℕ, (
 /-- Permutation invariance of `sel : ∀ l, (Fin l → Δ) → E`. -/
 def IsPermutationInvariant {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → Δ) → E) : Prop :=
   ∀ l (δ : Fin l → Δ) (σ : Equiv.Perm (Fin l)), sel l (δ ∘ σ) = sel l δ
+
 lemma isPermutationInvariant_def {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → Δ) → E) :
     IsPermutationInvariant sel =
       (∀ l (δ : Fin l → Δ) (σ : Equiv.Perm (Fin l)), sel l (δ ∘ σ) = sel l δ) := by rfl
+
 @[grind =]
 lemma isPermutationInvariant_iff {Δ E : Type*} {sel : ∀ l : ℕ, (Fin l → Δ) → E} :
     IsPermutationInvariant sel ↔
@@ -78,10 +84,12 @@ def IsLocalRule {Δ E : Type*} (C : Δ → Set E) (sel : ∀ l : ℕ, (Fin l →
   ∀ (l₁ l₂ : ℕ) (δ : Fin (l₁ + l₂) → Δ),
     (∀ j : Fin (l₁ + l₂), sel l₁ (fun i ↦ δ (Fin.castAdd l₂ i)) ∈ C (δ j)) →
     sel l₁ (fun i ↦ δ (Fin.castAdd l₂ i)) = sel (l₁ + l₂) δ
+
 lemma isLocalRule_def {Δ E : Type*} (C : Δ → Set E) (sel : ∀ l : ℕ, (Fin l → Δ) → E) :
     IsLocalRule C sel = (∀ (l₁ l₂ : ℕ) (δ : Fin (l₁ + l₂) → Δ),
       (∀ j : Fin (l₁ + l₂), sel l₁ (fun i ↦ δ (Fin.castAdd l₂ i)) ∈ C (δ j)) →
       sel l₁ (fun i ↦ δ (Fin.castAdd l₂ i)) = sel (l₁ + l₂) δ) := by rfl
+
 @[grind =]
 lemma isLocalRule_iff {Δ E : Type*} {C : Δ → Set E} {sel : ∀ l : ℕ, (Fin l → Δ) → E} :
     IsLocalRule C sel ↔ ∀ (l₁ l₂ : ℕ) (δ : Fin (l₁ + l₂) → Δ),
@@ -92,9 +100,11 @@ lemma isLocalRule_iff {Δ E : Type*} {C : Δ → Set E} {sel : ∀ l : ℕ, (Fin
 def IsCompressionSet {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → Δ) → E)
     {l : ℕ} (ω : Fin l → Δ) (S : Finset (Fin l)) : Prop :=
   sel S.card (restrictSample ω S) = sel l ω
+
 lemma isCompressionSet_def {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → Δ) → E)
     {l : ℕ} (ω : Fin l → Δ) (S : Finset (Fin l)) :
     IsCompressionSet sel ω S = (sel S.card (restrictSample ω S) = sel l ω) := by rfl
+
 @[simp, grind =]
 lemma isCompressionSet_iff {Δ E : Type*} {sel : ∀ l : ℕ, (Fin l → Δ) → E}
     {l : ℕ} {ω : Fin l → Δ} {S : Finset (Fin l)} :
@@ -106,11 +116,13 @@ noncomputable def supportSamples {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → �
   @Finset.filter (Fin l)
     (fun i ↦ sel (Finset.univ.erase i).card (restrictSample ω (Finset.univ.erase i)) ≠ sel l ω)
     (Classical.decPred _) Finset.univ
+
 lemma supportSamples_def {Δ E : Type*} (sel : ∀ l : ℕ, (Fin l → Δ) → E)
     {l : ℕ} (ω : Fin l → Δ) :
     supportSamples sel ω = @Finset.filter (Fin l)
       (fun i ↦ sel (Finset.univ.erase i).card (restrictSample ω (Finset.univ.erase i)) ≠ sel l ω)
       (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =]
 lemma mem_supportSamples_iff {Δ E : Type*} {sel : ∀ l : ℕ, (Fin l → Δ) → E}
     {l : ℕ} {ω : Fin l → Δ} {i : Fin l} :

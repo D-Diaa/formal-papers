@@ -67,10 +67,13 @@ section Geometry
 
 /-- The open upper half-space `E × (0, ∞)` inside the `L²` product `WithLp 2 (E × ℝ)`. -/
 def upperHalfSpaceSet (E : Type*) : Set (WithLp 2 (E × ℝ)) := {z | 0 < z.snd}
+
 theorem upperHalfSpaceSet_def (E : Type*) :
     upperHalfSpaceSet E = {z : WithLp 2 (E × ℝ) | 0 < z.snd} := rfl
+
 @[simp, grind =] theorem mem_upperHalfSpaceSet_iff {E : Type*} {z : WithLp 2 (E × ℝ)} :
     z ∈ upperHalfSpaceSet E ↔ 0 < z.snd := Iff.rfl
+
 /-- The upper half-space is open in `WithLp 2 (E × ℝ)`. -/
 theorem isOpen_upperHalfSpaceSet (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     IsOpen (upperHalfSpaceSet E) :=
@@ -78,18 +81,25 @@ theorem isOpen_upperHalfSpaceSet (E : Type*) [NormedAddCommGroup E] [InnerProduc
 
 /-- Uncurrying a function `u : E → ℝ → ℝ` onto `WithLp 2 (E × ℝ)`. -/
 def toUpperHalfSpace {E : Type*} (u : E → ℝ → ℝ) (z : WithLp 2 (E × ℝ)) : ℝ := u z.fst z.snd
+
 @[simp, grind =] theorem toUpperHalfSpace_apply {E : Type*} (u : E → ℝ → ℝ)
     (z : WithLp 2 (E × ℝ)) : toUpperHalfSpace u z = u z.fst z.snd := rfl
+
 @[simp, grind =] theorem toUpperHalfSpace_zero {E : Type*} :
     toUpperHalfSpace (0 : E → ℝ → ℝ) = 0 := rfl
+
 @[simp] theorem toUpperHalfSpace_const {E : Type*} (c : ℝ) :
     toUpperHalfSpace (fun (_ : E) (_ : ℝ) ↦ c) = fun _ ↦ c := rfl
+
 @[simp, grind =] theorem toUpperHalfSpace_add {E : Type*} (u v : E → ℝ → ℝ) :
     toUpperHalfSpace (u + v) = toUpperHalfSpace u + toUpperHalfSpace v := rfl
+
 @[simp, grind =] theorem toUpperHalfSpace_smul {E : Type*} (c : ℝ) (u : E → ℝ → ℝ) :
     toUpperHalfSpace (c • u) = c • toUpperHalfSpace u := rfl
+
 @[simp, grind =] theorem toUpperHalfSpace_neg {E : Type*} (u : E → ℝ → ℝ) :
     toUpperHalfSpace (-u) = -toUpperHalfSpace u := rfl
+
 @[simp, grind =] theorem toUpperHalfSpace_sub {E : Type*} (u v : E → ℝ → ℝ) :
     toUpperHalfSpace (u - v) = toUpperHalfSpace u - toUpperHalfSpace v := rfl
 
@@ -99,20 +109,27 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Squared Euclidean norm of the spatial gradient `|∇_x u(x, t)|²`. -/
 def spatialGradNormSq (u : E → ℝ → ℝ) (x : E) (t : ℝ) : ℝ := ‖fderiv ℝ (fun y ↦ u y t) x‖ ^ 2
+
 theorem spatialGradNormSq_def (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     spatialGradNormSq u x t = ‖fderiv ℝ (fun y ↦ u y t) x‖ ^ 2 := rfl
+
 theorem spatialGradNormSq_nonneg (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     0 ≤ spatialGradNormSq u x t := sq_nonneg _
+
 theorem sqrt_spatialGradNormSq (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     Real.sqrt (spatialGradNormSq u x t) = ‖fderiv ℝ (fun y ↦ u y t) x‖ :=
   Real.sqrt_sq (norm_nonneg _)
+
 @[simp] theorem spatialGradNormSq_zero (x : E) (t : ℝ) :
     spatialGradNormSq (0 : E → ℝ → ℝ) x t = 0 := by simp [spatialGradNormSq_def]
+
 @[simp] theorem spatialGradNormSq_const (c : ℝ) (x : E) (t : ℝ) :
     spatialGradNormSq (fun (_ : E) (_ : ℝ) ↦ c) x t = 0 := by simp [spatialGradNormSq_def]
+
 theorem spatialGradNormSq_const_mul (c : ℝ) (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     spatialGradNormSq (fun y s ↦ c * u y s) x t = c ^ 2 * spatialGradNormSq u x t :=
   norm_fderiv_const_mul_sq c (fun y ↦ u y t) x
+
 theorem spatialGradNormSq_add_const (u : E → ℝ → ℝ) (c : ℝ) (x : E) (t : ℝ) :
     spatialGradNormSq (fun y s ↦ u y s + c) x t = spatialGradNormSq u x t := by
   simp only [spatialGradNormSq_def, fderiv_add_const]
@@ -120,20 +137,27 @@ theorem spatialGradNormSq_add_const (u : E → ℝ → ℝ) (c : ℝ) (x : E) (t
 /-- Squared Euclidean norm of the space-time gradient `|∇_{x, t} u(x, t)|²`. -/
 def totalGradNormSq (u : E → ℝ → ℝ) (x : E) (t : ℝ) : ℝ :=
   ‖fderiv ℝ (toUpperHalfSpace u) (WithLp.toLp 2 (x, t))‖ ^ 2
+
 theorem totalGradNormSq_def (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     totalGradNormSq u x t = ‖fderiv ℝ (toUpperHalfSpace u) (WithLp.toLp 2 (x, t))‖ ^ 2 := rfl
+
 theorem totalGradNormSq_nonneg (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     0 ≤ totalGradNormSq u x t := sq_nonneg _
+
 theorem sqrt_totalGradNormSq (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     Real.sqrt (totalGradNormSq u x t) = ‖fderiv ℝ (toUpperHalfSpace u) (WithLp.toLp 2 (x, t))‖ :=
   Real.sqrt_sq (norm_nonneg _)
+
 @[simp] theorem totalGradNormSq_zero (x : E) (t : ℝ) :
     totalGradNormSq (0 : E → ℝ → ℝ) x t = 0 := by simp [totalGradNormSq_def]
+
 @[simp] theorem totalGradNormSq_const (c : ℝ) (x : E) (t : ℝ) :
     totalGradNormSq (fun (_ : E) (_ : ℝ) ↦ c) x t = 0 := by simp [totalGradNormSq_def]
+
 theorem totalGradNormSq_const_mul (c : ℝ) (u : E → ℝ → ℝ) (x : E) (t : ℝ) :
     totalGradNormSq (fun y s ↦ c * u y s) x t = c ^ 2 * totalGradNormSq u x t :=
   norm_fderiv_const_mul_sq c (toUpperHalfSpace u) (WithLp.toLp 2 (x, t))
+
 theorem totalGradNormSq_add_const (u : E → ℝ → ℝ) (c : ℝ) (x : E) (t : ℝ) :
     totalGradNormSq (fun y s ↦ u y s + c) x t = totalGradNormSq u x t := by
   have hfun : toUpperHalfSpace (fun y s ↦ u y s + c) = fun z ↦ toUpperHalfSpace u z + c := rfl
@@ -207,24 +231,32 @@ theorem totalGradNormSq_eq_spatial_add_time {u : E → ℝ → ℝ} {x : E} {t :
 `upperHalfSpaceSet E`. -/
 def IsHarmonicOnUpperHalfSpace (u : E → ℝ → ℝ) : Prop :=
   HarmonicOnNhd (toUpperHalfSpace u) (upperHalfSpaceSet E)
+
 theorem isHarmonicOnUpperHalfSpace_def (u : E → ℝ → ℝ) :
     IsHarmonicOnUpperHalfSpace u = HarmonicOnNhd (toUpperHalfSpace u) (upperHalfSpaceSet E) := rfl
+
 @[simp, grind =] theorem isHarmonicOnUpperHalfSpace_iff {u : E → ℝ → ℝ} :
     IsHarmonicOnUpperHalfSpace u ↔ HarmonicOnNhd (toUpperHalfSpace u) (upperHalfSpaceSet E) :=
   Iff.rfl
+
 theorem isHarmonicOnUpperHalfSpace_zero : IsHarmonicOnUpperHalfSpace (0 : E → ℝ → ℝ) :=
   harmonicOnNhd_const (0 : ℝ)
+
 theorem isHarmonicOnUpperHalfSpace_const (c : ℝ) :
     IsHarmonicOnUpperHalfSpace (fun (_ : E) (_ : ℝ) ↦ c) := harmonicOnNhd_const c
+
 theorem IsHarmonicOnUpperHalfSpace.add {u v : E → ℝ → ℝ}
     (hu : IsHarmonicOnUpperHalfSpace u) (hv : IsHarmonicOnUpperHalfSpace v) :
     IsHarmonicOnUpperHalfSpace (u + v) := HarmonicOnNhd.add hu hv
+
 theorem IsHarmonicOnUpperHalfSpace.const_mul {u : E → ℝ → ℝ}
     (hu : IsHarmonicOnUpperHalfSpace u) (c : ℝ) :
     IsHarmonicOnUpperHalfSpace (fun x t ↦ c * u x t) :=
   show HarmonicOnNhd (c • toUpperHalfSpace u) (upperHalfSpaceSet E) from HarmonicOnNhd.const_smul hu
+
 theorem IsHarmonicOnUpperHalfSpace.neg {u : E → ℝ → ℝ} (hu : IsHarmonicOnUpperHalfSpace u) :
     IsHarmonicOnUpperHalfSpace (-u) := HarmonicOnNhd.neg hu
+
 theorem IsHarmonicOnUpperHalfSpace.sub {u v : E → ℝ → ℝ}
     (hu : IsHarmonicOnUpperHalfSpace u) (hv : IsHarmonicOnUpperHalfSpace v) :
     IsHarmonicOnUpperHalfSpace (u - v) := HarmonicOnNhd.sub hu hv
@@ -234,19 +266,24 @@ theorem IsHarmonicOnUpperHalfSpace.sub {u v : E → ℝ → ℝ}
 def IsCaloricOnUpperHalfSpace (u : E → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 (toUpperHalfSpace u) (upperHalfSpaceSet E) ∧
     ∀ (x : E) {t : ℝ}, 0 < t → deriv (fun s ↦ u x s) t = Δ (fun y ↦ u y t) x
+
 theorem isCaloricOnUpperHalfSpace_def (u : E → ℝ → ℝ) :
     IsCaloricOnUpperHalfSpace u =
       (ContDiffOn ℝ 2 (toUpperHalfSpace u) (upperHalfSpaceSet E) ∧
         ∀ (x : E) {t : ℝ}, 0 < t → deriv (fun s ↦ u x s) t = Δ (fun y ↦ u y t) x) := rfl
+
 @[simp, grind =] theorem isCaloricOnUpperHalfSpace_iff {u : E → ℝ → ℝ} :
     IsCaloricOnUpperHalfSpace u ↔
       ContDiffOn ℝ 2 (toUpperHalfSpace u) (upperHalfSpaceSet E) ∧
         ∀ (x : E) {t : ℝ}, 0 < t → deriv (fun s ↦ u x s) t = Δ (fun y ↦ u y t) x := Iff.rfl
+
 theorem isCaloricOnUpperHalfSpace_zero : IsCaloricOnUpperHalfSpace (0 : E → ℝ → ℝ) :=
   ⟨contDiffOn_const, fun _ _ _ ↦ by simp⟩
+
 theorem isCaloricOnUpperHalfSpace_const (c : ℝ) :
     IsCaloricOnUpperHalfSpace (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨contDiffOn_const, fun _ _ _ ↦ by simp⟩
+
 theorem IsCaloricOnUpperHalfSpace.add {u v : E → ℝ → ℝ}
     (hu : IsCaloricOnUpperHalfSpace u) (hv : IsCaloricOnUpperHalfSpace v) :
     IsCaloricOnUpperHalfSpace (u + v) := by
@@ -255,6 +292,7 @@ theorem IsCaloricOnUpperHalfSpace.add {u v : E → ℝ → ℝ}
   rw [deriv_fun_add (differentiableAt_time_slice hu.1 x ht) (differentiableAt_time_slice hv.1 x ht),
     (contDiffAt_spatial_slice hu.1 x ht).laplacian_add (contDiffAt_spatial_slice hv.1 x ht),
     hu.2 x ht, hv.2 x ht]
+
 theorem IsCaloricOnUpperHalfSpace.const_mul {u : E → ℝ → ℝ}
     (hu : IsCaloricOnUpperHalfSpace u) (c : ℝ) :
     IsCaloricOnUpperHalfSpace (fun x t ↦ c * u x t) := by
@@ -262,9 +300,11 @@ theorem IsCaloricOnUpperHalfSpace.const_mul {u : E → ℝ → ℝ}
   rw [deriv_const_mul c (differentiableAt_time_slice hu.1 x ht), hu.2 x ht]
   simpa [Pi.smul_def, smul_eq_mul] using
     (laplacian_smul c (contDiffAt_spatial_slice hu.1 x ht)).symm
+
 theorem IsCaloricOnUpperHalfSpace.neg {u : E → ℝ → ℝ} (hu : IsCaloricOnUpperHalfSpace u) :
     IsCaloricOnUpperHalfSpace (-u) := by
   rw [show -u = fun x t ↦ (-1 : ℝ) * u x t by ext x t; simp]; exact hu.const_mul (-1)
+
 theorem IsCaloricOnUpperHalfSpace.sub {u v : E → ℝ → ℝ}
     (hu : IsCaloricOnUpperHalfSpace u) (hv : IsCaloricOnUpperHalfSpace v) :
     IsCaloricOnUpperHalfSpace (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
@@ -283,10 +323,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def poissonKernel (t : ℝ) (x : E) : ℝ :=
   Real.Gamma (((finrank ℝ E : ℝ) + 1) / 2) * Real.pi ^ (-(((finrank ℝ E : ℝ) + 1) / 2)) * t *
     (‖x‖ ^ 2 + t ^ 2) ^ (-(((finrank ℝ E : ℝ) + 1) / 2))
+
 theorem poissonKernel_def (t : ℝ) (x : E) :
     poissonKernel t x =
       Real.Gamma (((finrank ℝ E : ℝ) + 1) / 2) * Real.pi ^ (-(((finrank ℝ E : ℝ) + 1) / 2)) * t *
         (‖x‖ ^ 2 + t ^ 2) ^ (-(((finrank ℝ E : ℝ) + 1) / 2)) := rfl
+
 /-- Positivity of the Poisson kernel at positive height `t > 0`. -/
 theorem poissonKernel_pos {t : ℝ} (ht : 0 < t) (x : E) : 0 < poissonKernel t x := by
   rw [poissonKernel_def]
@@ -295,8 +337,10 @@ theorem poissonKernel_pos {t : ℝ} (ht : 0 < t) (x : E) : 0 < poissonKernel t x
   have hden : 0 < (‖x‖ ^ 2 + t ^ 2) ^ (-(((finrank ℝ E : ℝ) + 1) / 2)) :=
     Real.rpow_pos_of_pos (by positivity) _
   positivity
+
 @[simp] theorem poissonKernel_neg (t : ℝ) (x : E) : poissonKernel t (-x) = poissonKernel t x := by
   simp [poissonKernel_def]
+
 /-- **Dilation scaling of the Poisson kernel**: `P_t(x) = t^{-n} P_1(t⁻¹ • x)` for `t > 0`. -/
 theorem poissonKernel_scaling {t : ℝ} (ht : 0 < t) (x : E) :
     poissonKernel t x = t ^ (-(finrank ℝ E : ℝ)) * poissonKernel 1 (t⁻¹ • x) := by
@@ -329,14 +373,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def squareCampanatoSeminorm (α : ℝ) (f : E → ℝ) : ℝ≥0∞ :=
   (TauCeti.MeasureTheory.campanatoSeminormPow (volume : Measure E) Set.univ 2
     ((finrank ℝ E : ℝ) + 2 * α) f) ^ (1 / 2 : ℝ)
+
 theorem squareCampanatoSeminorm_def (α : ℝ) (f : E → ℝ) :
     squareCampanatoSeminorm α f =
       (TauCeti.MeasureTheory.campanatoSeminormPow (volume : Measure E) Set.univ 2
         ((finrank ℝ E : ℝ) + 2 * α) f) ^ (1 / 2 : ℝ) := rfl
+
 theorem squareCampanatoSeminorm_sq (α : ℝ) (f : E → ℝ) :
     squareCampanatoSeminorm α f ^ 2 =
       TauCeti.MeasureTheory.campanatoSeminormPow (volume : Measure E) Set.univ 2
         ((finrank ℝ E : ℝ) + 2 * α) f := ennrpow_half_sq _
+
 theorem le_squareCampanatoSeminorm_sq {α : ℝ} {f : E → ℝ} (x₀ : E) {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal (r ^ (-((finrank ℝ E : ℝ) + 2 * α))) *
       ∫⁻ y in closedBall x₀ r, ‖f y - ⨍ z in closedBall x₀ r, f z‖ₑ ^ (2 : ℝ) ≤
@@ -344,20 +391,24 @@ theorem le_squareCampanatoSeminorm_sq {α : ℝ} {f : E → ℝ} (x₀ : E) {r :
   rw [squareCampanatoSeminorm_sq]
   simpa using TauCeti.MeasureTheory.le_campanatoSeminormPow (μ := (volume : Measure E))
     (Ω := Set.univ) (p := 2) (lam := (finrank ℝ E : ℝ) + 2 * α) (f := f) (mem_univ x₀) hr
+
 theorem squareCampanatoSeminorm_sq_le_iff {α : ℝ} {f : E → ℝ} {C : ℝ≥0∞} :
     squareCampanatoSeminorm α f ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r →
         ENNReal.ofReal (r ^ (-((finrank ℝ E : ℝ) + 2 * α))) *
           ∫⁻ y in closedBall x₀ r, ‖f y - ⨍ z in closedBall x₀ r, f z‖ₑ ^ (2 : ℝ) ≤ C := by
   rw [squareCampanatoSeminorm_sq, TauCeti.MeasureTheory.campanatoSeminormPow_le_iff]; simp
+
 theorem squareCampanatoSeminorm_congr_ae {α : ℝ} {f g : E → ℝ} (h : f =ᵐ[volume] g) :
     squareCampanatoSeminorm α f = squareCampanatoSeminorm α g := by
   rw [squareCampanatoSeminorm_def, squareCampanatoSeminorm_def,
     TauCeti.MeasureTheory.campanatoSeminormPow_congr_ae (by simpa using h)]
+
 @[simp] theorem squareCampanatoSeminorm_zero (α : ℝ) :
     squareCampanatoSeminorm α (0 : E → ℝ) = 0 := by
   rw [squareCampanatoSeminorm_def, TauCeti.MeasureTheory.campanatoSeminormPow_zero two_pos,
     ENNReal.zero_rpow_of_pos (by positivity)]
+
 @[simp] theorem squareCampanatoSeminorm_const (α c : ℝ) :
     squareCampanatoSeminorm α (fun _ : E ↦ c) = 0 := by
   have hsq : squareCampanatoSeminorm α (fun _ : E ↦ c) ^ 2 ≤ 0 :=
@@ -370,14 +421,19 @@ theorem squareCampanatoSeminorm_congr_ae {α : ℝ} {f g : E → ℝ} (h : f =�
 /-- Membership in the square Campanato space `ℒ_{2, n + 2α}(E)`. -/
 def MemSquareCampanato (α : ℝ) (f : E → ℝ) : Prop :=
   LocallyIntegrable f volume ∧ squareCampanatoSeminorm α f < ⊤
+
 theorem memSquareCampanato_def (α : ℝ) (f : E → ℝ) :
     MemSquareCampanato α f = (LocallyIntegrable f volume ∧ squareCampanatoSeminorm α f < ⊤) := rfl
+
 @[simp, grind =] theorem memSquareCampanato_iff {α : ℝ} {f : E → ℝ} :
     MemSquareCampanato α f ↔ LocallyIntegrable f volume ∧ squareCampanatoSeminorm α f < ⊤ := Iff.rfl
+
 theorem memSquareCampanato_zero (α : ℝ) : MemSquareCampanato α (0 : E → ℝ) :=
   ⟨locallyIntegrable_zero, by simp⟩
+
 theorem memSquareCampanato_const (α c : ℝ) : MemSquareCampanato α (fun _ : E ↦ c) :=
   ⟨locallyIntegrable_const c, by simp⟩
+
 theorem MemSquareCampanato.congr_ae {α : ℝ} {f g : E → ℝ}
     (hf : MemSquareCampanato α f) (h : f =ᵐ[volume] g) : MemSquareCampanato α g :=
   ⟨hf.1.congr h, squareCampanatoSeminorm_congr_ae h ▸ hf.2⟩
@@ -389,34 +445,41 @@ def qSpaceSeminorm (β : ℝ) (f : E → ℝ) : ℝ≥0∞ :=
   (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (2 * β - (finrank ℝ E : ℝ))) *
     ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r,
       ENNReal.ofReal (|f x - f y| ^ 2 * ‖x - y‖ ^ (-((finrank ℝ E : ℝ) + 2 * β)))) ^ (1 / 2 : ℝ)
+
 theorem qSpaceSeminorm_def (β : ℝ) (f : E → ℝ) :
     qSpaceSeminorm β f =
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (2 * β - (finrank ℝ E : ℝ))) *
         ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r,
           ENNReal.ofReal (|f x - f y| ^ 2 * ‖x - y‖ ^ (-((finrank ℝ E : ℝ) + 2 * β)))) ^
         (1 / 2 : ℝ) := rfl
+
 theorem qSpaceSeminorm_sq (β : ℝ) (f : E → ℝ) :
     qSpaceSeminorm β f ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (2 * β - (finrank ℝ E : ℝ))) *
         ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r,
           ENNReal.ofReal (|f x - f y| ^ 2 * ‖x - y‖ ^ (-((finrank ℝ E : ℝ) + 2 * β))) :=
   ennrpow_half_sq _
+
 theorem le_qSpaceSeminorm_sq {β : ℝ} {f : E → ℝ} (x₀ : E) {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal (r ^ (2 * β - (finrank ℝ E : ℝ))) *
       ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r,
         ENNReal.ofReal (|f x - f y| ^ 2 * ‖x - y‖ ^ (-((finrank ℝ E : ℝ) + 2 * β))) ≤
       qSpaceSeminorm β f ^ 2 := by
   rw [qSpaceSeminorm_sq]; exact le_iSup₂_of_le x₀ r (le_iSup_of_le hr le_rfl)
+
 theorem qSpaceSeminorm_sq_le_iff {β : ℝ} {f : E → ℝ} {C : ℝ≥0∞} :
     qSpaceSeminorm β f ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ (2 * β - (finrank ℝ E : ℝ))) *
         ∫⁻ x in ball x₀ r, ∫⁻ y in ball x₀ r,
           ENNReal.ofReal (|f x - f y| ^ 2 * ‖x - y‖ ^ (-((finrank ℝ E : ℝ) + 2 * β))) ≤ C := by
   simp only [qSpaceSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem qSpaceSeminorm_zero (β : ℝ) : qSpaceSeminorm β (0 : E → ℝ) = 0 := by
   simp [qSpaceSeminorm_def]
+
 @[simp] theorem qSpaceSeminorm_const (β c : ℝ) : qSpaceSeminorm β (fun _ : E ↦ c) = 0 := by
   simp [qSpaceSeminorm_def]
+
 theorem qSpaceSeminorm_congr_ae {β : ℝ} {f g : E → ℝ} (h : f =ᵐ[volume] g) :
     qSpaceSeminorm β f = qSpaceSeminorm β g := by
   rw [qSpaceSeminorm_def, qSpaceSeminorm_def]; congr 1
@@ -429,13 +492,18 @@ theorem qSpaceSeminorm_congr_ae {β : ℝ} {f g : E → ℝ} (h : f =ᵐ[volume]
 
 /-- Membership in the `Q_β(E)` space: locally integrable with finite `Q_β` seminorm. -/
 def MemQSpace (β : ℝ) (f : E → ℝ) : Prop := LocallyIntegrable f volume ∧ qSpaceSeminorm β f < ⊤
+
 theorem memQSpace_def (β : ℝ) (f : E → ℝ) :
     MemQSpace β f = (LocallyIntegrable f volume ∧ qSpaceSeminorm β f < ⊤) := rfl
+
 @[simp, grind =] theorem memQSpace_iff {β : ℝ} {f : E → ℝ} :
     MemQSpace β f ↔ LocallyIntegrable f volume ∧ qSpaceSeminorm β f < ⊤ := Iff.rfl
+
 theorem memQSpace_zero (β : ℝ) : MemQSpace β (0 : E → ℝ) := ⟨locallyIntegrable_zero, by simp⟩
+
 theorem memQSpace_const (β c : ℝ) : MemQSpace β (fun _ : E ↦ c) :=
   ⟨locallyIntegrable_const c, by simp⟩
+
 theorem MemQSpace.congr_ae {β : ℝ} {f g : E → ℝ}
     (hf : MemQSpace β f) (h : f =ᵐ[volume] g) : MemQSpace β g :=
   ⟨hf.1.congr h, qSpaceSeminorm_congr_ae h ▸ hf.2⟩
@@ -480,19 +548,24 @@ theorem integrable_poissonKernel {t : ℝ} (ht : 0 < t) : Integrable (poissonKer
 
 /-- The **Poisson extension** `e^{-t√(-Δ)} f(x) = ∫_E P_t(x - y) f(y) dy`. -/
 def poissonExtension (f : E → ℝ) (x : E) (t : ℝ) : ℝ := ∫ y : E, poissonKernel t (x - y) * f y
+
 theorem poissonExtension_def (f : E → ℝ) (x : E) (t : ℝ) :
     poissonExtension f x t = ∫ y : E, poissonKernel t (x - y) * f y := rfl
+
 @[simp] theorem poissonExtension_zero (x : E) (t : ℝ) :
     poissonExtension (0 : E → ℝ) x t = 0 := by simp [poissonExtension_def]
+
 theorem poissonExtension_const {t : ℝ} (ht : 0 < t) (c : ℝ) (x : E) :
     poissonExtension (fun _ : E ↦ c) x t = c := by
   rw [poissonExtension_def, integral_mul_const,
     integral_sub_left_eq_self (fun y : E ↦ poissonKernel t y) volume x,
     integral_poissonKernel ht, one_mul]
+
 theorem poissonExtension_smul (c : ℝ) (f : E → ℝ) (x : E) (t : ℝ) :
     poissonExtension (c • f) x t = c * poissonExtension f x t := by
   simp only [poissonExtension_def, Pi.smul_apply, smul_eq_mul, mul_left_comm _ c,
     integral_const_mul]
+
 theorem poissonExtension_add {f g : E → ℝ} {x : E} {t : ℝ}
     (hf : Integrable (fun y : E ↦ poissonKernel t (x - y) * f y))
     (hg : Integrable (fun y : E ↦ poissonKernel t (x - y) * g y)) :
@@ -501,21 +574,27 @@ theorem poissonExtension_add {f g : E → ℝ} {x : E} {t : ℝ}
 
 /-- The **heat extension** `e^{tΔ} f(x) = ∫_E K_t(x - y) f(y) dy`. -/
 def heatExtension (f : E → ℝ) (x : E) (t : ℝ) : ℝ := ∫ y : E, TauCeti.heatKernel t (x - y) * f y
+
 theorem heatExtension_def (f : E → ℝ) (x : E) (t : ℝ) :
     heatExtension f x t = ∫ y : E, TauCeti.heatKernel t (x - y) * f y := rfl
+
 theorem heatExtension_eq_convolution (f : E → ℝ) (x : E) (t : ℝ) :
     heatExtension f x t = (TauCeti.heatKernel t ⋆ f) x := by
   rw [heatExtension_def, convolution_lsmul_swap]; simp only [smul_eq_mul]
+
 @[simp] theorem heatExtension_zero (x : E) (t : ℝ) :
     heatExtension (0 : E → ℝ) x t = 0 := by simp [heatExtension_def]
+
 theorem heatExtension_const {t : ℝ} (ht : 0 < t) (c : ℝ) (x : E) :
     heatExtension (fun _ : E ↦ c) x t = c := by
   rw [heatExtension_def, integral_mul_const,
     integral_sub_left_eq_self (fun y : E ↦ TauCeti.heatKernel t y) volume x,
     TauCeti.integral_heatKernel ht, one_mul]
+
 theorem heatExtension_smul (c : ℝ) (f : E → ℝ) (x : E) (t : ℝ) :
     heatExtension (c • f) x t = c * heatExtension f x t := by
   simp only [heatExtension_def, Pi.smul_apply, smul_eq_mul, mul_left_comm _ c, integral_const_mul]
+
 theorem heatExtension_add {f g : E → ℝ} {x : E} {t : ℝ}
     (hf : Integrable (fun y : E ↦ TauCeti.heatKernel t (x - y) * f y))
     (hg : Integrable (fun y : E ↦ TauCeti.heatKernel t (x - y) * g y)) :

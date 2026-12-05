@@ -68,18 +68,23 @@ namespace IsSymmetricExclusionRate
 
 /-- Diagonal entries vanish. -/
 theorem diag {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) (x : S) : c x x = 0 := hc.1 x
+
 /-- Symmetry `c x y = c y x`. -/
 theorem symm {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) (x y : S) : c x y = c y x :=
   hc.2.1 x y
+
 /-- Pointwise nonnegativity `0 ≤ c x y`. -/
 theorem nonneg {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) (x y : S) : 0 ≤ c x y :=
   hc.2.2.1 x y
+
 /-- Uniform row-sum bound witness. -/
 theorem exists_rowSum_le {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ x, Summable (c x) ∧ ∑' y, c x y ≤ M := hc.2.2.2
+
 /-- Row summability `Summable (c x)`. -/
 theorem summable_row {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) (x : S) : Summable (c x) :=
   let ⟨_, _, hM⟩ := hc.exists_rowSum_le; (hM x).1
+
 /-- Column summability `Summable (fun x ↦ c x y)`. -/
 theorem summable_col {c : S → S → ℝ} (hc : IsSymmetricExclusionRate c) (y : S) :
     Summable (fun x ↦ c x y) := by simpa only [hc.symm _ y] using hc.summable_row y
@@ -125,11 +130,14 @@ variable {S : Type*}
 
 @[continuity, fun_prop]
 private lemma continuous_occInd : Continuous occInd := continuous_bot
+
 @[fun_prop]
 private lemma measurable_occInd : Measurable occInd := measurable_of_countable occInd
+
 @[continuity, fun_prop]
 private lemma continuous_occInd_eval (x : S) : Continuous (fun η : S → Bool ↦ occInd (η x)) :=
   continuous_occInd.comp (continuous_apply x)
+
 @[fun_prop]
 private lemma measurable_occInd_eval (x : S) : Measurable (fun η : S → Bool ↦ occInd (η x)) :=
   measurable_occInd.comp (measurable_pi_apply x)

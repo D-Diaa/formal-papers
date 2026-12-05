@@ -95,30 +95,37 @@ def fullTensorMul (u v : FullTensor d) : FullTensor d := fun k w ↦ ∑ j : Fin
 theorem fullTensorMul_add_left (u₁ u₂ v : FullTensor d) :
     fullTensorMul (u₁ + u₂) v = fullTensorMul u₁ v + fullTensorMul u₂ v := by
   funext k w; simp only [Pi.add_apply, fullTensorMul_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Right additivity of `fullTensorMul`. -/
 theorem fullTensorMul_add_right (u v₁ v₂ : FullTensor d) :
     fullTensorMul u (v₁ + v₂) = fullTensorMul u v₁ + fullTensorMul u v₂ := by
   funext k w; simp only [Pi.add_apply, fullTensorMul_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Left scalar homogeneity of `fullTensorMul`. -/
 theorem fullTensorMul_smul_left (c : ℝ) (u v : FullTensor d) :
     fullTensorMul (c • u) v = c • fullTensorMul u v := by
   funext k w; simp only [Pi.smul_apply, smul_eq_mul, fullTensorMul_apply, Finset.mul_sum, mul_assoc]
+
 /-- Right scalar homogeneity of `fullTensorMul`. -/
 theorem fullTensorMul_smul_right (c : ℝ) (u v : FullTensor d) :
     fullTensorMul u (c • v) = c • fullTensorMul u v := by
   funext k w; simp only [Pi.smul_apply, smul_eq_mul, fullTensorMul_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma fullTensorMul_sub_right (u v₁ v₂ : FullTensor d) :
     fullTensorMul u (v₁ - v₂) = fullTensorMul u v₁ - fullTensorMul u v₂ := by
   rw [sub_eq_add_neg, fullTensorMul_add_right, ← neg_one_smul ℝ v₂, fullTensorMul_smul_right,
     neg_one_smul, ← sub_eq_add_neg]
+
 /-- Level-$N$ truncation projection $\pi_{\le N} : T((\mathbb{R}^d)) \to T^{(N)}(\mathbb{R}^d)$. -/
 def fullTensorTrunc (N : ℕ) (a : FullTensor d) : TruncatedTensor d N := fun k w ↦ a k.1 w
 
 @[simp, grind =] theorem fullTensorTrunc_apply (N : ℕ) (a : FullTensor d) (k : Fin (N + 1))
     (w : Fin k.1 → Fin d) : fullTensorTrunc N a k w = a k.1 w := rfl
+
 @[simp, grind =] theorem fullTensorTrunc_one (N : ℕ) :
     fullTensorTrunc N (fullTensorOne d) = tensorOne d N := by funext k w; simp
+
 @[simp, grind =] theorem fullTensorTrunc_mul (N : ℕ) (u v : FullTensor d) :
     fullTensorTrunc N (fullTensorMul u v) =
       tensorMul (fullTensorTrunc N u) (fullTensorTrunc N v) := by funext k w; simp
@@ -201,8 +208,10 @@ noncomputable def smoothFullSignature (x : ℝ → Fin d → ℝ) (s t : ℝ) : 
 
 @[simp, grind =] theorem smoothFullSignature_apply (x : ℝ → Fin d → ℝ) (s t : ℝ) (k : ℕ)
     (w : Fin k → Fin d) : smoothFullSignature x s t k w = smoothSignatureLevel x k s t w := rfl
+
 @[simp, grind =] theorem fullTensorTrunc_smoothFullSignature (N : ℕ) (x : ℝ → Fin d → ℝ)
     (s t : ℝ) : fullTensorTrunc N (smoothFullSignature x s t) = smoothSignature N x s t := rfl
+
 @[simp, grind =] theorem smoothFullSignature_self (x : ℝ → Fin d → ℝ) (s : ℝ) :
     smoothFullSignature x s s = fullTensorOne d := by
   funext k w; cases k with | zero => rfl | succ k => simp
@@ -251,55 +260,71 @@ variable {d : ℕ}
 
 /-- Dual basis element $e_w^* \in T((\mathbb{R}^d)^*)$ indexed by a word $w$ of length $k$. -/
 noncomputable def dualWord (k : ℕ) (w : Fin k → Fin d) : DualTensor d := Finsupp.single ⟨k, w⟩ 1
+
 lemma dualWord_def (k : ℕ) (w : Fin k → Fin d) : dualWord k w = Finsupp.single ⟨k, w⟩ 1 := rfl
+
 /-- Empty-word dual basis element $e_\varnothing^* \in T((\mathbb{R}^d)^*)$. -/
 noncomputable def dualEmpty (d : ℕ) : DualTensor d := dualWord 0 Fin.elim0
+
 private lemma dualWord_zero_eq_dualEmpty (w : Fin 0 → Fin d) : dualWord 0 w = dualEmpty d := by
   rw [dualEmpty, Subsingleton.elim w Fin.elim0]
+
 /-- Canonical duality pairing $\langle l, \mathbf{a} \rangle$ between `DualTensor d` and
 `FullTensor d`. -/
 def tensorPairing (l : DualTensor d) (a : FullTensor d) : ℝ := l.sum fun p c ↦ c * a p.1 p.2
+
 /-- Definitional unfolding of `tensorPairing`. -/
 theorem tensorPairing_def (l : DualTensor d) (a : FullTensor d) :
     tensorPairing l a = l.sum fun p c ↦ c * a p.1 p.2 := rfl
+
 @[simp, grind =] theorem tensorPairing_dualWord (k : ℕ) (w : Fin k → Fin d) (a : FullTensor d) :
     tensorPairing (dualWord k w) a = a k w := by
   rw [tensorPairing_def, dualWord_def, Finsupp.sum_single_index (by simp), one_mul]
+
 @[simp, grind =] theorem tensorPairing_dualEmpty (a : FullTensor d) :
     tensorPairing (dualEmpty d) a = a 0 Fin.elim0 := tensorPairing_dualWord 0 Fin.elim0 a
+
 @[simp, grind =] theorem tensorPairing_zero_left (a : FullTensor d) : tensorPairing 0 a = 0 := by
   simp [tensorPairing_def]
+
 /-- Left additivity of `tensorPairing`. -/
 theorem tensorPairing_add_left (l₁ l₂ : DualTensor d) (a : FullTensor d) :
     tensorPairing (l₁ + l₂) a = tensorPairing l₁ a + tensorPairing l₂ a :=
   Finsupp.sum_add_index' (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)
+
 /-- Left scalar homogeneity of `tensorPairing`. -/
 theorem tensorPairing_smul_left (c : ℝ) (l : DualTensor d) (a : FullTensor d) :
     tensorPairing (c • l) a = c * tensorPairing l a := by
   rw [tensorPairing_def, tensorPairing_def, Finsupp.sum_smul_index (fun _ ↦ zero_mul _),
     Finsupp.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
+
 @[simp, grind =] theorem tensorPairing_neg_left (l : DualTensor d) (a : FullTensor d) :
     tensorPairing (-l) a = -tensorPairing l a := by
   simpa only [neg_one_smul, neg_one_mul] using tensorPairing_smul_left (-1) l a
+
 /-- Left subtraction law for `tensorPairing`. -/
 theorem tensorPairing_sub_left (l₁ l₂ : DualTensor d) (a : FullTensor d) :
     tensorPairing (l₁ - l₂) a = tensorPairing l₁ a - tensorPairing l₂ a := by
   rw [sub_eq_add_neg, tensorPairing_add_left, tensorPairing_neg_left, ← sub_eq_add_neg]
+
 private lemma tensorPairing_list_sum_left (L : List (DualTensor d)) (a : FullTensor d) :
     tensorPairing L.sum a = (L.map fun l ↦ tensorPairing l a).sum := by
   induction L with
   | nil => simp
   | cons hd tl ih => rw [List.sum_cons, tensorPairing_add_left, ih, List.map_cons, List.sum_cons]
+
 /-- Right additivity of `tensorPairing`. -/
 theorem tensorPairing_add_right (l : DualTensor d) (a₁ a₂ : FullTensor d) :
     tensorPairing l (a₁ + a₂) = tensorPairing l a₁ + tensorPairing l a₂ := by
   simp only [tensorPairing_def, Finsupp.sum, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Right scalar homogeneity of `tensorPairing`. -/
 theorem tensorPairing_smul_right (l : DualTensor d) (c : ℝ) (a : FullTensor d) :
     tensorPairing l (c • a) = c * tensorPairing l a := by
   simp only [tensorPairing_def, Finsupp.sum, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma tensorPairing_sum_right {n : ℕ} (l : DualTensor d) (s : Finset (Fin n → Bool))
     (f : (Fin n → Bool) → FullTensor d) :
     tensorPairing l (∑ i ∈ s, f i) = ∑ i ∈ s, tensorPairing l (f i) := by
@@ -320,6 +345,7 @@ def dualTensorOrder (l : DualTensor d) : ℕ := l.support.sup Sigma.fst
 
 @[simp, grind =] theorem dualTensorOrder_zero : dualTensorOrder (0 : DualTensor d) = 0 := by
   simp [dualTensorOrder]
+
 @[simp, grind =] theorem dualTensorOrder_dualWord (k : ℕ) (w : Fin k → Fin d) :
     dualTensorOrder (dualWord k w) = k := by
   rw [dualTensorOrder, dualWord_def, Finsupp.support_single _ one_ne_zero, Finset.sup_singleton]
@@ -338,19 +364,25 @@ theorem tensorPairing_eq_trunc (l : DualTensor d) (a : FullTensor d) :
   · exact absurd (Nat.lt_succ_of_le (Finset.le_sup (f := Sigma.fst) hp)) hlt
 
 private def smoothStepDeriv (s : ℝ) : ℝ := max 0 (6 * s * (1 - s))
+
 private noncomputable def smoothStep (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..t, smoothStepDeriv s
+
 private lemma continuous_smoothStepDeriv : Continuous smoothStepDeriv :=
   continuous_const.max
     ((continuous_const.mul continuous_id).mul (continuous_const.sub continuous_id))
+
 private lemma hasDerivAt_smoothStep (t : ℝ) : HasDerivAt smoothStep (smoothStepDeriv t) t :=
   intervalIntegral.integral_hasDerivAt_right (continuous_smoothStepDeriv.intervalIntegrable 0 t)
     (continuous_smoothStepDeriv.stronglyMeasurableAtFilter volume (𝓝 t))
     continuous_smoothStepDeriv.continuousAt
+
 private lemma contDiff_smoothStep : ContDiff ℝ 1 smoothStep :=
   contDiff_one_iff_deriv.mpr ⟨fun t ↦ (hasDerivAt_smoothStep t).differentiableAt,
     by simpa only [funext fun t ↦ (hasDerivAt_smoothStep t).deriv] using continuous_smoothStepDeriv⟩
+
 private lemma smoothStepDeriv_eq_zero {s : ℝ} (hs : s ≤ 0 ∨ 1 ≤ s) : smoothStepDeriv s = 0 := by
   simp only [smoothStepDeriv, max_eq_left_iff]; rcases hs with h0 | h1 <;> nlinarith
+
 private lemma smoothStep_one_sub_zero : smoothStep 1 - smoothStep 0 = 1 := by
   have hcongr : ∫ s in (0 : ℝ)..1, smoothStepDeriv s = ∫ s in (0 : ℝ)..1, (6 * s - 6 * s ^ 2) :=
     intervalIntegral.integral_congr fun s hs ↦ by
@@ -364,6 +396,7 @@ private lemma smoothStep_one_sub_zero : smoothStep 1 - smoothStep 0 = 1 := by
     (continuous_const.mul continuous_id).sub (continuous_const.mul (continuous_pow 2))
   rw [smoothStep, smoothStep, intervalIntegral.integral_same, sub_zero, hcongr,
     intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 1)]; norm_num
+
 private lemma smoothSignatureLevel_congr_deriv_of_le {x y : ℝ → Fin d → ℝ} {s t : ℝ} (hst : s ≤ t)
     (h : ∀ r ∈ Set.Icc s t, deriv x r = deriv y r) :
     ∀ (m : ℕ) (w : Fin m → Fin d), smoothSignatureLevel x m s t w = smoothSignatureLevel y m s t w
@@ -378,8 +411,10 @@ private lemma smoothSignatureLevel_congr_deriv_of_le {x y : ℝ → Fin d → �
 private def fullTensorFinProd : (n : ℕ) → (Fin n → FullTensor d) → FullTensor d
   | 0, _ => fullTensorOne d
   | n + 1, B => fullTensorMul (fullTensorFinProd n (fun i ↦ B i.castSucc)) (B (Fin.last n))
+
 private lemma level_zero_of_eq_zero {B : FullTensor d} (hB : ∀ ξ, B 0 ξ = 0) {a : ℕ} (ha : a = 0)
     (f : Fin a → Fin d) : B a f = 0 := by subst ha; exact hB f
+
 private lemma fullTensorFinProd_lt_eq_zero :
     ∀ {n : ℕ} {B : Fin n → FullTensor d}, (∀ r ξ, B r 0 ξ = 0) →
       ∀ {m : ℕ}, m < n → ∀ (u : Fin m → Fin d), fullTensorFinProd n B m u = 0
@@ -389,6 +424,7 @@ private lemma fullTensorFinProd_lt_eq_zero :
       by_cases hjm : j.1 = m
       · rw [level_zero_of_eq_zero (hB0 (Fin.last n)) (by omega) _, mul_zero]
       · rw [fullTensorFinProd_lt_eq_zero (fun r ξ ↦ hB0 r.castSucc ξ) (by omega) _, zero_mul]
+
 private lemma fullTensorFinProd_diag :
     ∀ (n : ℕ) {B : Fin n → FullTensor d}, (∀ r ξ, B r 0 ξ = 0) →
       ∀ (u : Fin n → Fin d), fullTensorFinProd n B n u = ∏ r : Fin n, B r 1 (fun _ ↦ u r)
@@ -409,6 +445,7 @@ private lemma fullTensorFinProd_diag :
         · rw [fullTensorFinProd_lt_eq_zero (fun r ξ ↦ hB0 r.castSucc ξ) hlt _, zero_mul]
         · rw [level_zero_of_eq_zero (hB0 (Fin.last n)) (by omega) _, mul_zero]
       · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
 private lemma fullTensorMul_sum_bool {n : ℕ} (s : Finset (Fin n → Bool))
     (f : (Fin n → Bool) → FullTensor d) (v : FullTensor d) :
     fullTensorMul (∑ ε ∈ s, f ε) v = ∑ ε ∈ s, fullTensorMul (f ε) v := by
@@ -416,6 +453,7 @@ private lemma fullTensorMul_sum_bool {n : ℕ} (s : Finset (Fin n → Bool))
   induction s using Finset.induction_on with
   | empty => funext m ξ; simp [fullTensorMul_apply]
   | insert a s ha ih => rw [Finset.sum_insert ha, fullTensorMul_add_left, ih, Finset.sum_insert ha]
+
 private lemma fullTensorFinProd_sub_one :
     ∀ (n : ℕ) (A : Fin n → FullTensor d),
       fullTensorFinProd n (fun r ↦ A r - fullTensorOne d) =
@@ -553,6 +591,7 @@ noncomputable def rightExtendWord (c : Fin d) (l : DualTensor d) : DualTensor d 
 @[simp, grind =] theorem rightExtendWord_dualWord (c : Fin d) (k : ℕ) (w : Fin k → Fin d) :
     rightExtendWord c (dualWord k w) = dualWord (k + 1) (Fin.snoc w c) := by
   rw [rightExtendWord, dualWord_def, Finsupp.sum_single_index (by simp), one_smul]
+
 @[simp, grind =] theorem rightExtendWord_zero (c : Fin d) :
     rightExtendWord c (0 : DualTensor d) = 0 := by simp [rightExtendWord]
 
@@ -601,22 +640,28 @@ theorem tensorPairing_rightExtendWord_smoothFullSignature {x : ℝ → Fin d →
 /-- Shuffle product of two basis words $p, q \in \mathrm{TensorWord}\,d$. -/
 noncomputable def shuffleMulWord (p q : TensorWord d) : DualTensor d :=
   ((shuffleWords p.1 q.1 p.2 q.2).map fun w ↦ dualWord (p.1 + q.1) w).sum
+
 /-- Bilinear shuffle product $l_1 \shuffle l_2$ on $T((\mathbb{R}^d)^*)$. -/
 noncomputable def shuffleMul (l₁ l₂ : DualTensor d) : DualTensor d :=
   l₁.sum fun p c₁ ↦ l₂.sum fun q c₂ ↦ (c₁ * c₂) • shuffleMulWord p q
+
 @[simp, grind =] theorem shuffleMul_dualWord (a b : ℕ) (u : Fin a → Fin d) (v : Fin b → Fin d) :
     shuffleMul (dualWord a u) (dualWord b v) = shuffleMulWord ⟨a, u⟩ ⟨b, v⟩ := by
   rw [shuffleMul, dualWord_def, dualWord_def, Finsupp.sum_single_index (by simp [Finsupp.sum]),
     Finsupp.sum_single_index (by simp), one_mul, one_smul]
+
 @[simp, grind =] theorem shuffleMul_zero_left (l : DualTensor d) : shuffleMul 0 l = 0 := by
   simp [shuffleMul]
+
 @[simp, grind =] theorem shuffleMul_zero_right (l : DualTensor d) : shuffleMul l 0 = 0 := by
   simp [shuffleMul]
+
 /-- Left additivity of `shuffleMul`. -/
 theorem shuffleMul_add_left (l₁ l₂ m : DualTensor d) :
     shuffleMul (l₁ + l₂) m = shuffleMul l₁ m + shuffleMul l₂ m :=
   Finsupp.sum_add_index' (fun _ ↦ by simp [Finsupp.sum])
     (fun _ _ _ ↦ by simp only [Finsupp.sum, add_mul, add_smul, Finset.sum_add_distrib])
+
 /-- Right additivity of `shuffleMul`. -/
 theorem shuffleMul_add_right (l m₁ m₂ : DualTensor d) :
     shuffleMul l (m₁ + m₂) = shuffleMul l m₁ + shuffleMul l m₂ := by
@@ -626,11 +671,13 @@ theorem shuffleMul_add_right (l m₁ m₂ : DualTensor d) :
     fun _ _ ↦ Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by rw [mul_add, add_smul])
   rw [shuffleMul, shuffleMul, shuffleMul]; simp_rw [hinner]
   simp only [Finsupp.sum, Finset.sum_add_distrib]
+
 /-- Left scalar homogeneity of `shuffleMul`. -/
 theorem shuffleMul_smul_left (c : ℝ) (l₁ l₂ : DualTensor d) :
     shuffleMul (c • l₁) l₂ = c • shuffleMul l₁ l₂ := by
   rw [shuffleMul, shuffleMul, Finsupp.sum_smul_index (fun _ ↦ by simp [Finsupp.sum])]
   simp only [Finsupp.sum, Finset.smul_sum, mul_assoc, mul_smul]
+
 /-- Right scalar homogeneity of `shuffleMul`. -/
 theorem shuffleMul_smul_right (c : ℝ) (l₁ l₂ : DualTensor d) :
     shuffleMul l₁ (c • l₂) = c • shuffleMul l₁ l₂ := by
@@ -680,6 +727,7 @@ theorem tensorPairing_shuffleMul_smoothFullSignature {x : ℝ → Fin d → ℝ}
   eq_of_forall_smoothFullSignature_pairing_eq fun x T hx ↦ by
     rw [tensorPairing_shuffleMul_smoothFullSignature hx, tensorPairing_dualEmpty,
       smoothFullSignature_apply, smoothSignatureLevel_zero, one_mul]
+
 @[simp, grind =] theorem shuffleMul_dualEmpty_right (l : DualTensor d) :
     shuffleMul l (dualEmpty d) = l :=
   eq_of_forall_smoothFullSignature_pairing_eq fun x T hx ↦ by
@@ -814,13 +862,17 @@ section TimeExtensionAndWitnesses
 /-- Right time-channel extension $l \mapsto l \otimes e_0^*$ on $T((\mathbb{R}^{1 + d})^*)$. -/
 noncomputable def timeExtend {d : ℕ} (l : DualTensor (1 + d)) : DualTensor (1 + d) :=
   l.sum fun p c ↦ c • dualWord (p.1 + 1) (Fin.snoc p.2 0)
+
 @[simp, grind =] theorem timeExtend_dualWord {d : ℕ} (k : ℕ) (w : Fin k → Fin (1 + d)) :
     timeExtend (dualWord k w) = dualWord (k + 1) (Fin.snoc w 0) := rightExtendWord_dualWord 0 k w
+
 @[simp, grind =] theorem timeExtend_zero {d : ℕ} : timeExtend (0 : DualTensor (1 + d)) = 0 :=
   rightExtendWord_zero 0
+
 /-- Additivity of `timeExtend`. -/
 theorem timeExtend_add {d : ℕ} (l₁ l₂ : DualTensor (1 + d)) :
     timeExtend (l₁ + l₂) = timeExtend l₁ + timeExtend l₂ := rightExtendWord_add 0 l₁ l₂
+
 /-- Scalar homogeneity of `timeExtend`. -/
 theorem timeExtend_smul {d : ℕ} (c : ℝ) (l : DualTensor (1 + d)) :
     timeExtend (c • l) = c • timeExtend l := rightExtendWord_smul 0 c l
@@ -863,11 +915,13 @@ theorem shuffleMul_singleton_singleton {d : ℕ} (i j : Fin d) :
     dualWord_zero_eq_dualEmpty, dualWord_zero_eq_dualEmpty,
     shuffleMul_dualEmpty_left, shuffleMul_dualEmpty_right,
     rightExtendWord_dualWord, rightExtendWord_dualWord, add_comm]
+
 private lemma shuffleMul_singleton_self {d : ℕ} (i : Fin d) :
     shuffleMul (dualWord 1 (fun _ ↦ i)) (dualWord 1 (fun _ ↦ i)) =
       (2 : ℝ) • dualWord 2 (fun _ ↦ i) := by
   have hsnoc : Fin.snoc (fun _ : Fin 1 ↦ i) i = (fun _ : Fin 2 ↦ i) := by funext r; simp [Fin.snoc]
   rw [shuffleMul_singleton_singleton, hsnoc, ← two_smul ℝ]
+
 /-- Non-idempotence witness for `shuffleMul`: a length-$1$ basis word differs from its shuffle
 square. -/
 theorem shuffleMul_singleton_self_ne {d : ℕ} (i : Fin d) :
@@ -877,6 +931,7 @@ theorem shuffleMul_singleton_self_ne {d : ℕ} (i : Fin d) :
     rw [dualWord_def, Finsupp.smul_single, smul_eq_mul, mul_one,
       dualTensorOrder, Finsupp.support_single _ two_ne_zero, Finset.sup_singleton]
   rw [shuffleMul_singleton_self, h2, dualTensorOrder_dualWord] at hord; omega
+
 /-- Positive nontriviality witness for `IsGroupLike`: in dimension $d + 1$, there exists a
 group-like formal tensor series distinct from `fullTensorOne`. -/
 theorem exists_isGroupLike_ne_fullTensorOne (d : ℕ) :
@@ -887,8 +942,10 @@ theorem exists_isGroupLike_ne_fullTensorOne (d : ℕ) :
   have h1 : smoothFullSignature x 0 1 1 (fun _ ↦ 0) =
       fullTensorOne (d + 1) 1 (fun _ ↦ 0) := by rw [heq]
   rw [smoothFullSignature_apply, smoothSignatureLevel_one hx] at h1; norm_num [x] at h1
+
 /-- Negative witness: the zero formal tensor series is never group-like. -/
 theorem not_isGroupLike_zero (d : ℕ) : ¬ IsGroupLike (0 : FullTensor d) := fun h ↦ h.1 rfl
+
 /-- Sharpness witness: in dimension $d + 1$, there exists a unital tensor ($a_0 = 1$) that fails
 shuffle multiplicativity and is therefore not group-like. -/
 theorem exists_unital_not_isGroupLike (d : ℕ) :

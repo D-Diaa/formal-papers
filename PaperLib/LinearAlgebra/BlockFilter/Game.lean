@@ -109,9 +109,11 @@ def ltVec (x : BlockPrefix e) (v : E) : Prop :=
 lemma ltVec_def (x : BlockPrefix e) (v : E) :
     x.ltVec v = (v ≠ 0 ∧ ∀ w ∈ x.toList,
       ∀ a ∈ LinearAlgebra.supp e w, ∀ b ∈ LinearAlgebra.supp e v, a < b) := rfl
+
 @[simp, grind =] lemma ltVec_iff {x : BlockPrefix e} {v : E} :
     x.ltVec v ↔ v ≠ 0 ∧ ∀ w ∈ x.toList,
       ∀ a ∈ LinearAlgebra.supp e w, ∀ b ∈ LinearAlgebra.supp e v, a < b := Iff.rfl
+
 @[grind =] lemma empty_ltVec_iff (e : Module.Basis ℕ F E) {v : E} :
     (BlockPrefix.empty e).ltVec v ↔ v ≠ 0 := by
   simp only [ltVec_iff, toList_empty, List.not_mem_nil, false_implies, implies_true, and_true]
@@ -140,8 +142,10 @@ def snoc (x : BlockPrefix e) (v : E) (hv : x.ltVec v) : BlockPrefix e :=
 
 lemma snoc_def (x : BlockPrefix e) (v : E) (hv : x.ltVec v) :
     x.snoc v hv = ⟨x.toList ++ [v], isBlockList_append_singleton hv⟩ := rfl
+
 @[simp, grind =] lemma toList_snoc (x : BlockPrefix e) (v : E) (hv : x.ltVec v) :
     (x.snoc v hv).toList = x.toList ++ [v] := rfl
+
 @[simp, grind =] lemma length_snoc (x : BlockPrefix e) (v : E) (hv : x.ltVec v) :
     (x.snoc v hv).length = x.length + 1 := by
   rw [length_def, toList_snoc, List.length_append, List.length_singleton, length_def]
@@ -150,8 +154,10 @@ lemma snoc_def (x : BlockPrefix e) (v : E) (hv : x.ltVec v) :
 def dropLast (x : BlockPrefix e) : BlockPrefix e := x.take (x.length - 1)
 
 lemma dropLast_def (x : BlockPrefix e) : x.dropLast = x.take (x.length - 1) := rfl
+
 @[simp, grind =] lemma length_dropLast (x : BlockPrefix e) :
     x.dropLast.length = x.length - 1 := by rw [dropLast_def, length_take]; omega
+
 @[simp, grind =] lemma dropLast_snoc (x : BlockPrefix e) (v : E) (hv : x.ltVec v) :
     (x.snoc v hv).dropLast = x := by
   apply BlockPrefix.ext
@@ -160,11 +166,14 @@ lemma dropLast_def (x : BlockPrefix e) : x.dropLast = x.take (x.length - 1) := r
 
 lemma take_take (x : BlockPrefix e) (m n : ℕ) : (x.take m).take n = x.take (min n m) := by
   apply BlockPrefix.ext; simp [List.take_take]
+
 lemma take_length_eq_self (x : BlockPrefix e) : x.take x.length = x := by
   apply BlockPrefix.ext; simp [BlockPrefix.length_def]
+
 lemma eq_empty_of_length_eq_zero {x : BlockPrefix e} (hx : x.length = 0) :
     x = BlockPrefix.empty e := by
   apply BlockPrefix.ext; rw [BlockPrefix.toList_empty, ← List.length_eq_zero_iff]; exact hx
+
 lemma dropLast_take_succ (X : BlockSeq e) (k : ℕ) : (X.take (k + 1)).dropLast = X.take k := by
   apply BlockPrefix.ext
   rw [dropLast_def, toList_take, BlockSeq.length_take, Nat.add_sub_cancel,
@@ -186,16 +195,20 @@ end BlockPrefix
 -/
 def IsPrefixTree {e : Module.Basis ℕ F E} (T : Set (BlockPrefix e)) : Prop :=
   ∀ x ∈ T, ∀ k : ℕ, x.take k ∈ T
+
 lemma isPrefixTree_def {e : Module.Basis ℕ F E} (T : Set (BlockPrefix e)) :
     IsPrefixTree T = (∀ x ∈ T, ∀ k : ℕ, x.take k ∈ T) := rfl
+
 @[simp, grind =] lemma isPrefixTree_iff {e : Module.Basis ℕ F E} {T : Set (BlockPrefix e)} :
     IsPrefixTree T ↔ ∀ x ∈ T, ∀ k : ℕ, x.take k ∈ T := Iff.rfl
 
 /-- The set `[T]` of infinite block sequences all of whose finite initial segments lie in `T`. -/
 def treeBranches {e : Module.Basis ℕ F E} (T : Set (BlockPrefix e)) : Set (BlockSeq e) :=
   {X : BlockSeq e | ∀ k : ℕ, X.take k ∈ T}
+
 lemma treeBranches_def {e : Module.Basis ℕ F E} (T : Set (BlockPrefix e)) :
     treeBranches T = {X : BlockSeq e | ∀ k : ℕ, X.take k ∈ T} := rfl
+
 @[simp, grind =] lemma mem_treeBranches_iff {e : Module.Basis ℕ F E} {T : Set (BlockPrefix e)}
     {X : BlockSeq e} : X ∈ treeBranches T ↔ ∀ k : ℕ, X.take k ∈ T := Iff.rfl
 
@@ -233,9 +246,11 @@ variable {F E : Type*} [Field F] [AddCommGroup E] [Module F E]
 /-- `AsympOutcomeI X σ Y` means `Y` is a legal outcome in `F[X]` when Player I follows `σ`. -/
 def AsympOutcomeI {e : Module.Basis ℕ F E} (X : BlockSeq e) (σ : BlockPrefix e → ℕ)
     (Y : BlockSeq e) : Prop := Y ≤ X ∧ ∀ k : ℕ, ∀ a ∈ supp e (Y k), σ (Y.take k) < a
+
 lemma asympOutcomeI_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (σ : BlockPrefix e → ℕ)
     (Y : BlockSeq e) :
     AsympOutcomeI X σ Y = (Y ≤ X ∧ ∀ k : ℕ, ∀ a ∈ supp e (Y k), σ (Y.take k) < a) := rfl
+
 @[simp, grind =] lemma asympOutcomeI_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {σ : BlockPrefix e → ℕ} {Y : BlockSeq e} :
     AsympOutcomeI X σ Y ↔ Y ≤ X ∧ ∀ k : ℕ, ∀ a ∈ supp e (Y k), σ (Y.take k) < a := Iff.rfl
@@ -243,9 +258,11 @@ lemma asympOutcomeI_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (σ : BlockP
 /-- Player I plays out of `A` in `F[X]` using `σ` if every `AsympOutcomeI X σ Y` avoids `A`. -/
 def AsympIPlaysOutOf {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e))
     (σ : BlockPrefix e → ℕ) : Prop := ∀ Y : BlockSeq e, AsympOutcomeI X σ Y → Y ∉ A
+
 lemma asympIPlaysOutOf_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e))
     (σ : BlockPrefix e → ℕ) :
     AsympIPlaysOutOf X A σ = (∀ Y : BlockSeq e, AsympOutcomeI X σ Y → Y ∉ A) := rfl
+
 @[simp, grind =] lemma asympIPlaysOutOf_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {A : Set (BlockSeq e)} {σ : BlockPrefix e → ℕ} :
     AsympIPlaysOutOf X A σ ↔ ∀ Y : BlockSeq e, AsympOutcomeI X σ Y → Y ∉ A := Iff.rfl
@@ -253,8 +270,10 @@ lemma asympIPlaysOutOf_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set 
 /-- Player I has a strategy in `F[X]` to play out of `A`. -/
 def HasAsympStratOutOf {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e)) : Prop :=
   ∃ σ : BlockPrefix e → ℕ, AsympIPlaysOutOf X A σ
+
 lemma hasAsympStratOutOf_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e)) :
     HasAsympStratOutOf X A = (∃ σ : BlockPrefix e → ℕ, AsympIPlaysOutOf X A σ) := rfl
+
 @[simp, grind =] lemma hasAsympStratOutOf_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {A : Set (BlockSeq e)} :
     HasAsympStratOutOf X A ↔ ∃ σ : BlockPrefix e → ℕ, AsympIPlaysOutOf X A σ := Iff.rfl
@@ -265,10 +284,12 @@ def IsAsympStratII {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ �
     let y := τ ns
     y ∈ X.span ∧ (∀ a ∈ supp e y, ns.getLast hne < a) ∧
       ∀ i, i + 1 < ns.length → ∀ a ∈ supp e (τ (ns.take (i + 1))), ∀ b ∈ supp e y, a < b
+
 lemma isAsympStratII_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E) :
     IsAsympStratII X τ = (∀ (ns : List ℕ) (hne : ns ≠ []), let y := τ ns;
       y ∈ X.span ∧ (∀ a ∈ supp e y, ns.getLast hne < a) ∧
         ∀ i, i + 1 < ns.length → ∀ a ∈ supp e (τ (ns.take (i + 1))), ∀ b ∈ supp e y, a < b) := rfl
+
 @[simp, grind =] lemma isAsympStratII_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {τ : List ℕ → E} : IsAsympStratII X τ ↔ (∀ (ns : List ℕ) (hne : ns ≠ []), let y := τ ns;
       y ∈ X.span ∧ (∀ a ∈ supp e y, ns.getLast hne < a) ∧
@@ -289,13 +310,16 @@ Player I's move sequence `ns : ℕ → ℕ`. -/
 def asympOutcomeII {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (hτ : IsAsympStratII X τ) (ns : ℕ → ℕ) : BlockSeq e :=
   ⟨fun k ↦ τ (List.ofFn fun i : Fin (k + 1) ↦ ns i), isBlockSeq_asympOutcomeII hτ ns⟩
+
 lemma asympOutcomeII_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (hτ : IsAsympStratII X τ) (ns : ℕ → ℕ) :
     asympOutcomeII X τ hτ ns =
       ⟨fun k ↦ τ (List.ofFn fun i : Fin (k + 1) ↦ ns i), isBlockSeq_asympOutcomeII hτ ns⟩ := rfl
+
 @[simp, grind =] lemma asympOutcomeII_apply {e : Module.Basis ℕ F E} (X : BlockSeq e)
     (τ : List ℕ → E) (hτ : IsAsympStratII X τ) (ns : ℕ → ℕ) (k : ℕ) :
     asympOutcomeII X τ hτ ns k = τ (List.ofFn fun i : Fin (k + 1) ↦ ns i) := rfl
+
 lemma asympOutcomeII_le {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (hτ : IsAsympStratII X τ) (ns : ℕ → ℕ) : asympOutcomeII X τ hτ ns ≤ X :=
   BlockSeq.le_iff_forall_mem_span.mpr fun k ↦
@@ -306,12 +330,15 @@ from `τ` against some sequence of moves `ns : ℕ → ℕ` by Player I. -/
 def IsAsympOutcomeII {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (Y : BlockSeq e) : Prop :=
   IsAsympStratII X τ ∧ ∃ ns : ℕ → ℕ, ∀ k : ℕ, Y k = τ (List.ofFn fun i : Fin (k + 1) ↦ ns i)
+
 lemma isAsympOutcomeII_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (Y : BlockSeq e) : IsAsympOutcomeII X τ Y = (IsAsympStratII X τ ∧
       ∃ ns : ℕ → ℕ, ∀ k : ℕ, Y k = τ (List.ofFn fun i : Fin (k + 1) ↦ ns i)) := rfl
+
 @[simp, grind =] lemma isAsympOutcomeII_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {τ : List ℕ → E} {Y : BlockSeq e} : IsAsympOutcomeII X τ Y ↔ (IsAsympStratII X τ ∧
       ∃ ns : ℕ → ℕ, ∀ k : ℕ, Y k = τ (List.ofFn fun i : Fin (k + 1) ↦ ns i)) := Iff.rfl
+
 lemma asympOutcomeII_isAsympOutcomeII {e : Module.Basis ℕ F E} (X : BlockSeq e) (τ : List ℕ → E)
     (hτ : IsAsympStratII X τ) (ns : ℕ → ℕ) : IsAsympOutcomeII X τ (asympOutcomeII X τ hτ ns) :=
   ⟨hτ, ns, fun _ ↦ rfl⟩
@@ -319,9 +346,11 @@ lemma asympOutcomeII_isAsympOutcomeII {e : Module.Basis ℕ F E} (X : BlockSeq e
 /-- Player II has a strategy in `F[X]` to play into `A`. -/
 def HasAsympStratIntoII {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e)) : Prop :=
   ∃ τ : List ℕ → E, IsAsympStratII X τ ∧ ∀ Y : BlockSeq e, IsAsympOutcomeII X τ Y → Y ∈ A
+
 lemma hasAsympStratIntoII_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (A : Set (BlockSeq e)) :
     HasAsympStratIntoII X A = (∃ τ : List ℕ → E, IsAsympStratII X τ ∧
       ∀ Y : BlockSeq e, IsAsympOutcomeII X τ Y → Y ∈ A) := rfl
+
 @[simp, grind =] lemma hasAsympStratIntoII_iff {e : Module.Basis ℕ F E} {X : BlockSeq e}
     {A : Set (BlockSeq e)} : HasAsympStratIntoII X A ↔ (∃ τ : List ℕ → E, IsAsympStratII X τ ∧
       ∀ Y : BlockSeq e, IsAsympOutcomeII X τ Y → Y ∈ A) := Iff.rfl
@@ -420,9 +449,11 @@ and each move `σ (x.take i)` satisfies `P`. -/
 def IsLegalGowersPlayI {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) (x : BlockPrefix e) : Prop :=
   ∀ i : Fin x.length, P (σ (x.take i.1)) ∧ x.toList[i.1] ∈ (σ (x.take i.1)).span
+
 lemma isLegalGowersPlayI_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) (x : BlockPrefix e) : IsLegalGowersPlayI P σ x =
       (∀ i : Fin x.length, P (σ (x.take i.1)) ∧ x.toList[i.1] ∈ (σ (x.take i.1)).span) := rfl
+
 @[simp, grind =] lemma isLegalGowersPlayI_iff {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {σ : BlockPrefix e → BlockSeq e} {x : BlockPrefix e} : IsLegalGowersPlayI P σ x ↔
       ∀ i : Fin x.length, P (σ (x.take i.1)) ∧ x.toList[i.1] ∈ (σ (x.take i.1)).span := Iff.rfl
@@ -469,9 +500,11 @@ if `P (σ x)` holds whenever `x` is a valid play against `σ`. -/
 def IsGowersStratIOn {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) : Prop :=
   ∀ x : BlockPrefix e, IsLegalGowersPlayI P σ x → P (σ x)
+
 lemma isGowersStratIOn_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) :
     IsGowersStratIOn P σ = (∀ x : BlockPrefix e, IsLegalGowersPlayI P σ x → P (σ x)) := rfl
+
 @[simp, grind =] lemma isGowersStratIOn_iff {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {σ : BlockPrefix e → BlockSeq e} :
     IsGowersStratIOn P σ ↔ ∀ x : BlockPrefix e, IsLegalGowersPlayI P σ x → P (σ x) := Iff.rfl
@@ -479,10 +512,13 @@ lemma isGowersStratIOn_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
 /-- Total Player I strategy predicate `∀ x, P (σ x)`. -/
 def IsGowersStratI {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) : Prop := ∀ x : BlockPrefix e, P (σ x)
+
 lemma isGowersStratI_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (σ : BlockPrefix e → BlockSeq e) : IsGowersStratI P σ = (∀ x : BlockPrefix e, P (σ x)) := rfl
+
 @[simp, grind =] lemma isGowersStratI_iff {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {σ : BlockPrefix e → BlockSeq e} : IsGowersStratI P σ ↔ ∀ x : BlockPrefix e, P (σ x) := Iff.rfl
+
 lemma IsGowersStratI.isGowersStratIOn {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {σ : BlockPrefix e → BlockSeq e} (hσ : IsGowersStratI P σ) : IsGowersStratIOn P σ :=
   fun x _ ↦ hσ x
@@ -490,8 +526,10 @@ lemma IsGowersStratI.isGowersStratIOn {e : Module.Basis ℕ F E} {P : BlockSeq e
 /-- `IsGowersOutcomeI σ Y` means `Y` is a valid outcome of Player I playing `σ`. -/
 def IsGowersOutcomeI {e : Module.Basis ℕ F E} (σ : BlockPrefix e → BlockSeq e)
     (Y : BlockSeq e) : Prop := ∀ k : ℕ, Y k ∈ (σ (Y.take k)).span
+
 lemma isGowersOutcomeI_def {e : Module.Basis ℕ F E} (σ : BlockPrefix e → BlockSeq e)
     (Y : BlockSeq e) : IsGowersOutcomeI σ Y = (∀ k : ℕ, Y k ∈ (σ (Y.take k)).span) := rfl
+
 @[simp, grind =] lemma isGowersOutcomeI_iff {e : Module.Basis ℕ F E}
     {σ : BlockPrefix e → BlockSeq e} {Y : BlockSeq e} :
     IsGowersOutcomeI σ Y ↔ ∀ k : ℕ, Y k ∈ (σ (Y.take k)).span := Iff.rfl
@@ -561,14 +599,17 @@ def IsGowersStratII {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
   ∀ L : List (BlockSeq e), (∀ Z ∈ L, P Z) →
     IsBlockList e (List.ofFn fun i : Fin L.length ↦ α (L.take (i.1 + 1))) ∧
       ∀ i : Fin L.length, α (L.take (i.1 + 1)) ∈ L[i.1].span
+
 lemma isGowersStratII_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (α : List (BlockSeq e) → E) : IsGowersStratII P α = (∀ L : List (BlockSeq e), (∀ Z ∈ L, P Z) →
       IsBlockList e (List.ofFn fun i : Fin L.length ↦ α (L.take (i.1 + 1))) ∧
         ∀ i : Fin L.length, α (L.take (i.1 + 1)) ∈ L[i.1].span) := rfl
+
 @[simp, grind =] lemma isGowersStratII_iff {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {α : List (BlockSeq e) → E} : IsGowersStratII P α ↔ (∀ L : List (BlockSeq e), (∀ Z ∈ L, P Z) →
       IsBlockList e (List.ofFn fun i : Fin L.length ↦ α (L.take (i.1 + 1))) ∧
         ∀ i : Fin L.length, α (L.take (i.1 + 1)) ∈ L[i.1].span) := Iff.rfl
+
 lemma IsGowersStratII.mono {e : Module.Basis ℕ F E} {P Q : BlockSeq e → Prop}
     (hPQ : ∀ Z : BlockSeq e, P Z → Q Z) {α : List (BlockSeq e) → E}
     (hα : IsGowersStratII Q α) : IsGowersStratII P α :=
@@ -580,14 +621,17 @@ def IsGowersOutcomeII {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (α : List (BlockSeq e) → E) (Y : BlockSeq e) : Prop :=
   ∃ Zseq : ℕ → BlockSeq e,
     (∀ k : ℕ, P (Zseq k)) ∧ ∀ k : ℕ, Y k = α (List.ofFn fun i : Fin (k + 1) ↦ Zseq i)
+
 lemma isGowersOutcomeII_def {e : Module.Basis ℕ F E} (P : BlockSeq e → Prop)
     (α : List (BlockSeq e) → E) (Y : BlockSeq e) : IsGowersOutcomeII P α Y =
       (∃ Zseq : ℕ → BlockSeq e, (∀ k : ℕ, P (Zseq k)) ∧
         ∀ k : ℕ, Y k = α (List.ofFn fun i : Fin (k + 1) ↦ Zseq i)) := rfl
+
 @[simp, grind =] lemma isGowersOutcomeII_iff {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     {α : List (BlockSeq e) → E} {Y : BlockSeq e} : IsGowersOutcomeII P α Y ↔
       (∃ Zseq : ℕ → BlockSeq e, (∀ k : ℕ, P (Zseq k)) ∧
         ∀ k : ℕ, Y k = α (List.ofFn fun i : Fin (k + 1) ↦ Zseq i)) := Iff.rfl
+
 lemma IsGowersOutcomeII.mono {e : Module.Basis ℕ F E} {P Q : BlockSeq e → Prop}
     (hPQ : ∀ Z : BlockSeq e, P Z → Q Z) {α : List (BlockSeq e) → E} {Y : BlockSeq e}
     (hY : IsGowersOutcomeII P α Y) : IsGowersOutcomeII Q α Y :=
@@ -618,10 +662,12 @@ lemma isBlockSeq_gowersOutcomeII {e : Module.Basis ℕ F E} {P : BlockSeq e → 
 def gowersOutcomeII {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop} (α : List (BlockSeq e) → E)
     (hα : IsGowersStratII P α) (Zseq : ℕ → BlockSeq e) (hZ : ∀ k : ℕ, P (Zseq k)) : BlockSeq e :=
   ⟨fun k ↦ α (List.ofFn fun i : Fin (k + 1) ↦ Zseq i), isBlockSeq_gowersOutcomeII hα Zseq hZ⟩
+
 @[simp, grind =] lemma gowersOutcomeII_apply {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     (α : List (BlockSeq e) → E) (hα : IsGowersStratII P α) (Zseq : ℕ → BlockSeq e)
     (hZ : ∀ k : ℕ, P (Zseq k)) (k : ℕ) :
     gowersOutcomeII α hα Zseq hZ k = α (List.ofFn fun i : Fin (k + 1) ↦ Zseq i) := rfl
+
 lemma gowersOutcomeII_isGowersOutcomeII {e : Module.Basis ℕ F E} {P : BlockSeq e → Prop}
     (α : List (BlockSeq e) → E) (hα : IsGowersStratII P α) (Zseq : ℕ → BlockSeq e)
     (hZ : ∀ k : ℕ, P (Zseq k)) : IsGowersOutcomeII P α (gowersOutcomeII α hα Zseq hZ) :=
@@ -632,14 +678,18 @@ lemma gowersOutcomeII_isGowersOutcomeII {e : Module.Basis ℕ F E} {P : BlockSeq
 noncomputable def asympToGowersStrat {e : Module.Basis ℕ F E} (X : BlockSeq e)
     (σ : BlockPrefix e → ℕ) : BlockPrefix e → BlockSeq e :=
   fun x ↦ X.tailAfter (σ x)
+
 lemma asympToGowersStrat_def {e : Module.Basis ℕ F E} (X : BlockSeq e) (σ : BlockPrefix e → ℕ) :
     asympToGowersStrat X σ = fun x ↦ X.tailAfter (σ x) := rfl
+
 @[simp, grind =] lemma asympToGowersStrat_apply {e : Module.Basis ℕ F E} (X : BlockSeq e)
     (σ : BlockPrefix e → ℕ) (x : BlockPrefix e) :
     asympToGowersStrat X σ x = X.tailAfter (σ x) := rfl
+
 lemma isGowersStratI_asympToGowersStrat {e : Module.Basis ℕ F E} (X : BlockSeq e)
     (σ : BlockPrefix e → ℕ) : IsGowersStratI (fun Z ↦ Z ≤ X) (asympToGowersStrat X σ) :=
   fun x ↦ X.tailAfter_le (σ x)
+
 lemma isGowersStratI_asympToGowersStrat_mem {e : Module.Basis ℕ F E} {ℱ : Filter E}
     (hℱ : Filter.IsCoordBlockFilter e ℱ) {X : BlockSeq e} (hX : X.span ∈ ℱ)
     (σ : BlockPrefix e → ℕ) :
@@ -760,14 +810,17 @@ def IsStrategicBlockFilter (e : Module.Basis ℕ F E) (ℱ : Filter E) : Prop :=
   IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
     ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X) α →
       ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X) α Y ∧ Y.span ∈ ℱ
+
 lemma isStrategicBlockFilter_def (e : Module.Basis ℕ F E) (ℱ : Filter E) :
     IsStrategicBlockFilter e ℱ = (IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
       ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X) α →
         ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X) α Y ∧ Y.span ∈ ℱ) := rfl
+
 @[simp, grind =] lemma isStrategicBlockFilter_iff {e : Module.Basis ℕ F E} {ℱ : Filter E} :
     IsStrategicBlockFilter e ℱ ↔ (IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
       ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X) α →
         ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X) α Y ∧ Y.span ∈ ℱ) := Iff.rfl
+
 lemma IsStrategicBlockFilter.isBlockFilter {e : Module.Basis ℕ F E} {ℱ : Filter E}
     (hℱ : IsStrategicBlockFilter e ℱ) : IsBlockFilter e ℱ := hℱ.1
 
@@ -778,16 +831,19 @@ def IsPlusStrategicBlockFilter (e : Module.Basis ℕ F E) (ℱ : Filter E) : Pro
   IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
     ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α →
       ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α Y ∧ Y.span ∈ ℱ
+
 lemma isPlusStrategicBlockFilter_def (e : Module.Basis ℕ F E) (ℱ : Filter E) :
     IsPlusStrategicBlockFilter e ℱ = (IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
       ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α →
         ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α Y ∧
           Y.span ∈ ℱ) := rfl
+
 @[simp, grind =] lemma isPlusStrategicBlockFilter_iff {e : Module.Basis ℕ F E} {ℱ : Filter E} :
     IsPlusStrategicBlockFilter e ℱ ↔ (IsBlockFilter e ℱ ∧ ∀ X : BlockSeq e, X.span ∈ ℱ →
       ∀ α : List (BlockSeq e) → E, IsGowersStratII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α →
         ∃ Y : BlockSeq e, IsGowersOutcomeII (fun Z ↦ Z ≤ X ∧ Z.span ∈ ℱ) α Y ∧
           Y.span ∈ ℱ) := Iff.rfl
+
 lemma IsPlusStrategicBlockFilter.isBlockFilter {e : Module.Basis ℕ F E} {ℱ : Filter E}
     (hℱ : IsPlusStrategicBlockFilter e ℱ) : IsBlockFilter e ℱ := hℱ.1
 

@@ -224,27 +224,35 @@ variable {α₁ α₂ α₃ β₁ β₂ β₃ : Type*}
 /-- The $(0, 0)$ block of a $3 \times 3$ block matrix. -/
 def block300 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₁ β₁ ℂ :=
   A.submatrix Sum.inl Sum.inl
+
 /-- The $(0, 1)$ block of a $3 \times 3$ block matrix. -/
 def block301 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₁ β₂ ℂ :=
   A.submatrix Sum.inl (Sum.inr ∘ Sum.inl)
+
 /-- The $(0, 2)$ block of a $3 \times 3$ block matrix. -/
 def block302 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₁ β₃ ℂ :=
   A.submatrix Sum.inl (Sum.inr ∘ Sum.inr)
+
 /-- The $(1, 0)$ block of a $3 \times 3$ block matrix. -/
 def block310 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₂ β₁ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inl) Sum.inl
+
 /-- The $(1, 1)$ block of a $3 \times 3$ block matrix. -/
 def block311 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₂ β₂ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inl) (Sum.inr ∘ Sum.inl)
+
 /-- The $(1, 2)$ block of a $3 \times 3$ block matrix. -/
 def block312 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₂ β₃ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inl) (Sum.inr ∘ Sum.inr)
+
 /-- The $(2, 0)$ block of a $3 \times 3$ block matrix. -/
 def block320 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₃ β₁ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inr) Sum.inl
+
 /-- The $(2, 1)$ block of a $3 \times 3$ block matrix. -/
 def block321 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₃ β₂ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inr) (Sum.inr ∘ Sum.inl)
+
 /-- The $(2, 2)$ block of a $3 \times 3$ block matrix. -/
 def block322 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) : Matrix α₃ β₃ ℂ :=
   A.submatrix (Sum.inr ∘ Sum.inr) (Sum.inr ∘ Sum.inr)
@@ -252,27 +260,35 @@ def block322 (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃)
 @[simp, grind =]
 theorem block300_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₁) (j : β₁) :
     block300 A i j = A (Sum.inl i) (Sum.inl j) := by rfl
+
 @[simp, grind =]
 theorem block301_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₁) (j : β₂) :
     block301 A i j = A (Sum.inl i) (Sum.inr (Sum.inl j)) := by rfl
+
 @[simp, grind =]
 theorem block302_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₁) (j : β₃) :
     block302 A i j = A (Sum.inl i) (Sum.inr (Sum.inr j)) := by rfl
+
 @[simp, grind =]
 theorem block310_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₂) (j : β₁) :
     block310 A i j = A (Sum.inr (Sum.inl i)) (Sum.inl j) := by rfl
+
 @[simp, grind =]
 theorem block311_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₂) (j : β₂) :
     block311 A i j = A (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inl j)) := by rfl
+
 @[simp, grind =]
 theorem block312_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₂) (j : β₃) :
     block312 A i j = A (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr j)) := by rfl
+
 @[simp, grind =]
 theorem block320_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₃) (j : β₁) :
     block320 A i j = A (Sum.inr (Sum.inr i)) (Sum.inl j) := by rfl
+
 @[simp, grind =]
 theorem block321_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₃) (j : β₂) :
     block321 A i j = A (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inl j)) := by rfl
+
 @[simp, grind =]
 theorem block322_apply (A : Matrix (α₁ ⊕ α₂ ⊕ α₃) (β₁ ⊕ β₂ ⊕ β₃) ℂ) (i : α₃) (j : β₃) :
     block322 A i j = A (Sum.inr (Sum.inr i)) (Sum.inr (Sum.inr j)) := by rfl

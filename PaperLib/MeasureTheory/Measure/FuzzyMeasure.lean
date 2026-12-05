@@ -75,8 +75,10 @@ theorem isMonotoneClass_iff :
 
 namespace IsMonotoneClass
 theorem nonempty (hM : IsMonotoneClass M) : M.Nonempty := hM.1
+
 theorem iUnion_mem (hM : IsMonotoneClass M) {f : ℕ → Set X} (hf : ∀ n, f n ∈ M)
     (hm : Monotone f) : (⋃ n, f n) ∈ M := hM.2.1 f hf hm
+
 theorem iInter_mem (hM : IsMonotoneClass M) {f : ℕ → Set X} (hf : ∀ n, f n ∈ M)
     (ha : Antitone f) : (⋂ n, f n) ∈ M := hM.2.2 f hf ha
 end IsMonotoneClass
@@ -356,6 +358,7 @@ theorem coe_mk (f : Set X → ℝ≥0∞) (h0 : f ∅ = 0)
     ⇑(⟨f, h0, hmono, hu, hi⟩ : FuzzyMeasure X) = f := by rfl
 
 theorem ext_iff_forall {μ ν : FuzzyMeasure X} : μ = ν ↔ ∀ s, μ s = ν s := DFunLike.ext_iff
+
 theorem ext_of_forall {μ ν : FuzzyMeasure X} (h : ∀ s, μ s = ν s) : μ = ν := DFunLike.ext _ _ h
 
 @[simp, grind =]
@@ -420,13 +423,17 @@ theorem ofSemicontinuous_apply (μ : Set X → ℝ≥0∞) (hl : IsLowerSemicont
 
 /-- A fuzzy measure `μ` is regular if `μ Set.univ = 1`. -/
 def IsRegular (μ : FuzzyMeasure X) : Prop := μ Set.univ = 1
+
 theorem isRegular_def (μ : FuzzyMeasure X) : μ.IsRegular ↔ μ Set.univ = 1 := Iff.rfl
+
 @[simp, grind =] theorem isRegular_iff {μ : FuzzyMeasure X} : μ.IsRegular ↔ μ Set.univ = 1 :=
   Iff.rfl
 
 /-- A fuzzy measure `μ` is finite if `μ Set.univ ≠ ⊤`. -/
 def IsFinite (μ : FuzzyMeasure X) : Prop := μ Set.univ ≠ ⊤
+
 theorem isFinite_def (μ : FuzzyMeasure X) : μ.IsFinite ↔ μ Set.univ ≠ ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isFinite_iff {μ : FuzzyMeasure X} : μ.IsFinite ↔ μ Set.univ ≠ ⊤ :=
   Iff.rfl
 
@@ -502,7 +509,9 @@ theorem isComplete_ofMeasure_iff (μ : Measure X) :
 
 /-- The Dirac fuzzy measure concentrated at `a : X`. -/
 def dirac (a : X) : FuzzyMeasure X := ofMeasure (Measure.dirac a)
+
 theorem dirac_def (a : X) : dirac a = ofMeasure (Measure.dirac a) := by rw [dirac]
+
 @[simp, grind =] theorem dirac_apply (a : X) (s : Set X) : dirac a s = Measure.dirac a s := by
   rw [dirac_def, ofMeasure_apply]
 

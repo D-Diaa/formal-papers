@@ -45,74 +45,108 @@ section HalfSpaceGeometry
 
 /-- The closed discrete half-quadrant $\{(i, j) \in \mathbb{N}^2 \mid j \le i\}$. -/
 def halfQuadrant : Set (ℕ × ℕ) := {p | p.2 ≤ p.1}
+
 lemma halfQuadrant_def : halfQuadrant = {p : ℕ × ℕ | p.2 ≤ p.1} := by rfl
+
 @[simp] lemma mem_halfQuadrant {p : ℕ × ℕ} : p ∈ halfQuadrant ↔ p.2 ≤ p.1 := Iff.rfl
+
 lemma zero_mem_halfQuadrant : (0, 0) ∈ halfQuadrant := by simp
+
 lemma not_mem_halfQuadrant_zero_one : (0, 1) ∉ halfQuadrant := by simp
 
 /-- Strict bulk $\mathcal{B}_k = \{(i, j) \in \mathbb{N}^2 \mid k < i,\ 1 \le j < i\}$. -/
 def halfSpaceBulk (k : ℕ) : Set (ℕ × ℕ) := {p | k < p.1 ∧ 1 ≤ p.2 ∧ p.2 < p.1}
+
 lemma halfSpaceBulk_def (k : ℕ) :
     halfSpaceBulk k = {p : ℕ × ℕ | k < p.1 ∧ 1 ≤ p.2 ∧ p.2 < p.1} := by rfl
+
 @[simp] lemma mem_halfSpaceBulk {k : ℕ} {p : ℕ × ℕ} :
     p ∈ halfSpaceBulk k ↔ k < p.1 ∧ 1 ≤ p.2 ∧ p.2 < p.1 := Iff.rfl
+
 lemma halfSpaceBulk_subset_halfQuadrant (k : ℕ) : halfSpaceBulk k ⊆ halfQuadrant :=
   fun _ hp ↦ le_of_lt hp.2.2
+
 private lemma mem_halfSpaceBulk_witness (k : ℕ) : (k + 2, 1) ∈ halfSpaceBulk k := by simp
+
 lemma not_mem_halfSpaceBulk_diag (k : ℕ) : (k + 1, k + 1) ∉ halfSpaceBulk k := by simp
 
 /-- Diagonal $\mathcal{D}_k = \{(i, i) \mid i \ge \max(1, k)\}$ associated with $(k, 0)$. -/
 def halfSpaceDiag (k : ℕ) : Set (ℕ × ℕ) := {p | max 1 k ≤ p.1 ∧ p.1 = p.2}
+
 lemma halfSpaceDiag_def (k : ℕ) :
     halfSpaceDiag k = {p : ℕ × ℕ | max 1 k ≤ p.1 ∧ p.1 = p.2} := by rfl
+
 @[simp] lemma mem_halfSpaceDiag {k : ℕ} {p : ℕ × ℕ} :
     p ∈ halfSpaceDiag k ↔ max 1 k ≤ p.1 ∧ p.1 = p.2 := Iff.rfl
+
 lemma halfSpaceDiag_subset_halfQuadrant (k : ℕ) : halfSpaceDiag k ⊆ halfQuadrant :=
   fun _ hp ↦ hp.2.symm.le
+
 private lemma mem_halfSpaceDiag_witness (k : ℕ) : (k + 1, k + 1) ∈ halfSpaceDiag k := by simp
+
 lemma not_mem_halfSpaceDiag_zero (k : ℕ) : (0, 0) ∉ halfSpaceDiag k := by simp
 
 /-- Horizontal boundary $\mathcal{R}_x^E = \{(i, 0) \mid i > k\}$ to the right of $(k, 0)$. -/
 def halfSpaceHorizBdry (k : ℕ) : Set (ℕ × ℕ) := {p | k < p.1 ∧ p.2 = 0}
+
 lemma halfSpaceHorizBdry_def (k : ℕ) :
     halfSpaceHorizBdry k = {p : ℕ × ℕ | k < p.1 ∧ p.2 = 0} := by rfl
+
 @[simp] lemma mem_halfSpaceHorizBdry {k : ℕ} {p : ℕ × ℕ} :
     p ∈ halfSpaceHorizBdry k ↔ k < p.1 ∧ p.2 = 0 := Iff.rfl
+
 private lemma mem_halfSpaceHorizBdry_witness (k : ℕ) : (k + 1, 0) ∈ halfSpaceHorizBdry k := by simp
+
 lemma not_mem_halfSpaceHorizBdry_start (k : ℕ) : (k, 0) ∉ halfSpaceHorizBdry k := by simp
 
 /-- Vertical-and-diagonal boundary
 $\mathcal{R}_y^E = \{(k, j) \mid 0 \le j < k\} \cup \{(i, i) \mid i \ge k\}$ from $(k, 0)$. -/
 def halfSpaceVertBdry (k : ℕ) : Set (ℕ × ℕ) :=
   {p | (p.1 = k ∧ p.2 < k) ∨ (k ≤ p.1 ∧ p.1 = p.2)}
+
 lemma halfSpaceVertBdry_def (k : ℕ) :
     halfSpaceVertBdry k = {p : ℕ × ℕ | (p.1 = k ∧ p.2 < k) ∨ (k ≤ p.1 ∧ p.1 = p.2)} := by rfl
+
 @[simp] lemma mem_halfSpaceVertBdry {k : ℕ} {p : ℕ × ℕ} :
     p ∈ halfSpaceVertBdry k ↔ (p.1 = k ∧ p.2 < k) ∨ (k ≤ p.1 ∧ p.1 = p.2) := Iff.rfl
+
 private lemma mem_halfSpaceVertBdry_witness (k : ℕ) : (k, k) ∈ halfSpaceVertBdry k :=
   Or.inr ⟨le_rfl, rfl⟩
+
 lemma not_mem_halfSpaceVertBdry_bulk (k : ℕ) : (k + 2, 1) ∉ halfSpaceVertBdry k := by simp
 
 /-- South-east (anti-diagonal) partial order $p \preceq q$: $p_1 \le q_1$ and $q_2 \le p_2$. -/
 def seLe (p q : ℕ × ℕ) : Prop := p.1 ≤ q.1 ∧ q.2 ≤ p.2
+
 @[simp] lemma seLe_iff {p q : ℕ × ℕ} : seLe p q ↔ p.1 ≤ q.1 ∧ q.2 ≤ p.2 := Iff.rfl
+
 lemma seLe_refl (p : ℕ × ℕ) : seLe p p := ⟨le_rfl, le_rfl⟩
+
 lemma seLe_trans {p q r : ℕ × ℕ} (hpq : seLe p q) (hqr : seLe q r) : seLe p r :=
   ⟨hpq.1.trans hqr.1, hqr.2.trans hpq.2⟩
+
 lemma seLe_antisymm {p q : ℕ × ℕ} (hpq : seLe p q) (hqp : seLe q p) : p = q :=
   Prod.ext (le_antisymm hpq.1 hqp.1) (le_antisymm hqp.2 hpq.2)
+
 lemma seLe_zero_one_one_zero : seLe (0, 1) (1, 0) := by simp
+
 lemma not_seLe_one_zero_zero_one : ¬ seLe (1, 0) (0, 1) := by simp
 
 /-- Coordinatewise partial order on $\mathbb{N}^2$: $p_1 \le q_1$ and $p_2 \le q_2$. -/
 def coordLe (p q : ℕ × ℕ) : Prop := p.1 ≤ q.1 ∧ p.2 ≤ q.2
+
 @[simp] lemma coordLe_iff {p q : ℕ × ℕ} : coordLe p q ↔ p.1 ≤ q.1 ∧ p.2 ≤ q.2 := Iff.rfl
+
 lemma coordLe_refl (p : ℕ × ℕ) : coordLe p p := ⟨le_rfl, le_rfl⟩
+
 lemma coordLe_trans {p q r : ℕ × ℕ} (hpq : coordLe p q) (hqr : coordLe q r) : coordLe p r :=
   ⟨hpq.1.trans hqr.1, hpq.2.trans hqr.2⟩
+
 lemma coordLe_antisymm {p q : ℕ × ℕ} (hpq : coordLe p q) (hqp : coordLe q p) : p = q :=
   Prod.ext (le_antisymm hpq.1 hqp.1) (le_antisymm hpq.2 hqp.2)
+
 lemma coordLe_zero_left (p : ℕ × ℕ) : coordLe (0, 0) p := ⟨Nat.zero_le _, Nat.zero_le _⟩
+
 lemma not_coordLe_one_zero_zero_one : ¬ coordLe (1, 0) (0, 1) := by simp
 
 lemma mem_halfSpaceBulk_union_diag_props {k : ℕ} {p : ℕ × ℕ}
@@ -132,6 +166,7 @@ section LatticePaths
 def IsDirectedPath (a b : ℕ × ℕ) (π : List (ℕ × ℕ)) : Prop :=
   π.head? = some a ∧ π.getLast? = some b ∧
     π.IsChain (fun p q ↦ q = (p.1 + 1, p.2) ∨ q = (p.1, p.2 + 1))
+
 lemma isDirectedPath_iff {a b : ℕ × ℕ} {π : List (ℕ × ℕ)} :
     IsDirectedPath a b π ↔
       π.head? = some a ∧ π.getLast? = some b ∧
@@ -140,27 +175,36 @@ lemma isDirectedPath_iff {a b : ℕ × ℕ} {π : List (ℕ × ℕ)} :
 /-- Predicate asserting that `π` is a directed path from `a` to `b` inside `halfQuadrant`. -/
 def IsHalfSpacePath (a b : ℕ × ℕ) (π : List (ℕ × ℕ)) : Prop :=
   IsDirectedPath a b π ∧ ∀ p ∈ π, p.2 ≤ p.1
+
 lemma isHalfSpacePath_iff {a b : ℕ × ℕ} {π : List (ℕ × ℕ)} :
     IsHalfSpacePath a b π ↔ IsDirectedPath a b π ∧ ∀ p ∈ π, p.2 ≤ p.1 := Iff.rfl
 
 /-- Passage weight $\sum_{p \in \pi \setminus \{\mathrm{head}(\pi)\}} W(p)$ excluding the start. -/
 def pathWeight (W : ℕ → ℕ → ℝ) (π : List (ℕ × ℕ)) : ℝ :=
   (π.tail.map fun p ↦ W p.1 p.2).sum
+
 lemma pathWeight_def (W : ℕ → ℕ → ℝ) (π : List (ℕ × ℕ)) :
     pathWeight W π = (π.tail.map fun p ↦ W p.1 p.2).sum := by rfl
+
 @[simp] lemma pathWeight_nil (W : ℕ → ℕ → ℝ) : pathWeight W [] = 0 := by rfl
+
 @[simp] lemma pathWeight_singleton (W : ℕ → ℕ → ℝ) (a : ℕ × ℕ) : pathWeight W [a] = 0 := by rfl
+
 @[simp] lemma pathWeight_cons_cons (W : ℕ → ℕ → ℝ) (a b : ℕ × ℕ) (l : List (ℕ × ℕ)) :
     pathWeight W (a :: b :: l) = W b.1 b.2 + pathWeight W (b :: l) := by simp [pathWeight_def]
 
 lemma isDirectedPath_singleton (a : ℕ × ℕ) : IsDirectedPath a a [a] := by
   simp [isDirectedPath_iff]
+
 lemma not_isDirectedPath_nil (a b : ℕ × ℕ) : ¬ IsDirectedPath a b [] := by
   simp [isDirectedPath_iff]
+
 lemma isHalfSpacePath_singleton {a : ℕ × ℕ} (ha : a.2 ≤ a.1) : IsHalfSpacePath a a [a] :=
   ⟨isDirectedPath_singleton a, by simpa using ha⟩
+
 lemma not_isHalfSpacePath_nil (a b : ℕ × ℕ) : ¬ IsHalfSpacePath a b [] := by
   simp [isHalfSpacePath_iff, isDirectedPath_iff]
+
 lemma not_isHalfSpacePath_above_diag : ¬ IsHalfSpacePath (0, 0) (0, 1) [(0, 0), (0, 1)] := by
   rintro ⟨_, h⟩; have := h (0, 1) (by simp); omega
 
@@ -361,6 +405,7 @@ lemma IsHalfSpacePath.split_at_mem {a b z : ℕ × ℕ} {π : List (ℕ × ℕ)}
 /-- Horizontal lattice path `[(k, j), (k + 1, j), ..., (n, j)]` for $k \le n$. -/
 def horizPath (k n j : ℕ) : List (ℕ × ℕ) :=
   (List.range (n - k + 1)).map fun t ↦ (k + t, j)
+
 lemma horizPath_def (k n j : ℕ) :
     horizPath k n j = (List.range (n - k + 1)).map fun t ↦ (k + t, j) := by rfl
 
@@ -424,10 +469,13 @@ decreasing_by all_goals omega
 
 /-- Point-to-point full-space directed last-passage percolation time $L^\square(a, b)$. -/
 def fullSpaceLPP (W : ℕ → ℕ → ℝ) (a b : ℕ × ℕ) : ℝ := restrictedLPP (fun _ ↦ True) W a b
+
 /-- Point-to-point half-space directed last-passage percolation time $L(a, b)$ on `halfQuadrant`. -/
 def halfSpaceLPP (W : ℕ → ℕ → ℝ) (a b : ℕ × ℕ) : ℝ := restrictedLPP (fun p ↦ p.2 ≤ p.1) W a b
+
 lemma fullSpaceLPP_def (W : ℕ → ℕ → ℝ) (a b : ℕ × ℕ) :
     fullSpaceLPP W a b = restrictedLPP (fun _ ↦ True) W a b := by rfl
+
 lemma halfSpaceLPP_def (W : ℕ → ℕ → ℝ) (a b : ℕ × ℕ) :
     halfSpaceLPP W a b = restrictedLPP (fun p ↦ p.2 ≤ p.1) W a b := by rfl
 
@@ -441,11 +489,14 @@ lemma restrictedLPP_of_not_valid (P : ℕ × ℕ → Prop) [DecidablePred P]
 
 lemma fullSpaceLPP_of_not_coordLe (W : ℕ → ℕ → ℝ) {a b : ℕ × ℕ} (h : ¬ coordLe a b) :
     fullSpaceLPP W a b = 0 := restrictedLPP_of_not_valid _ W fun ⟨h1, h2, _, _⟩ ↦ h ⟨h1, h2⟩
+
 @[simp] lemma fullSpaceLPP_self (W : ℕ → ℕ → ℝ) (a : ℕ × ℕ) : fullSpaceLPP W a a = 0 :=
   restrictedLPP_self _ W a
+
 lemma halfSpaceLPP_of_not_valid (W : ℕ → ℕ → ℝ) {a b : ℕ × ℕ}
     (h : ¬ (a.1 ≤ b.1 ∧ a.2 ≤ b.2 ∧ a.2 ≤ a.1 ∧ b.2 ≤ b.1)) :
     halfSpaceLPP W a b = 0 := restrictedLPP_of_not_valid _ W h
+
 @[simp] lemma halfSpaceLPP_self (W : ℕ → ℕ → ℝ) (a : ℕ × ℕ) : halfSpaceLPP W a a = 0 :=
   restrictedLPP_self _ W a
 
@@ -813,12 +864,16 @@ theorem halfSpaceLPP_firstRow_variational {W Wpp : ℕ → ℕ → ℝ} {N M : �
 
 /-- Anti-diagonal reflection $(i, j) \mapsto (N - j, N - i)$ on $\{0, \dots, N\}^2$. -/
 def reflectAntiDiag (N : ℕ) (p : ℕ × ℕ) : ℕ × ℕ := (N - p.2, N - p.1)
+
 lemma reflectAntiDiag_def (N : ℕ) (p : ℕ × ℕ) :
     reflectAntiDiag N p = (N - p.2, N - p.1) := by rfl
+
 @[simp] lemma reflectAntiDiag_fst (N : ℕ) (p : ℕ × ℕ) :
     (reflectAntiDiag N p).1 = N - p.2 := by rfl
+
 @[simp] lemma reflectAntiDiag_snd (N : ℕ) (p : ℕ × ℕ) :
     (reflectAntiDiag N p).2 = N - p.1 := by rfl
+
 lemma reflectAntiDiag_involutive {N : ℕ} {p : ℕ × ℕ} (h1 : p.1 ≤ N) (h2 : p.2 ≤ N) :
     reflectAntiDiag N (reflectAntiDiag N p) = p := Prod.ext (by simp; omega) (by simp; omega)
 

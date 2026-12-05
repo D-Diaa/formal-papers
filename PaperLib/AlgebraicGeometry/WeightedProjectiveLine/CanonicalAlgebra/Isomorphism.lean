@@ -65,6 +65,7 @@ noncomputable def canonicalEndBasis {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p
   ((Pi.basis fun x : CanonicalIndex p × CanonicalIndex p ↦ pieceSubBasis hp lam x.2 x.1).reindex
     ⟨fun ⟨⟨v, u⟩, r⟩ ↦ ⟨v, u, r⟩, fun ⟨v, u, r⟩ ↦ ⟨⟨v, u⟩, r⟩,
       fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨_, _, _⟩ ↦ rfl⟩).map (canonicalEndMatrixEquiv p lam).symm
+
 /-- Evaluation of `canonicalEndBasis hp lam` at `idx` as an elementary matrix endomorphism. -/
 @[simp, grind =] theorem canonicalEndBasis_apply {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) (idx : CanonicalBasisIdx p) : canonicalEndBasis hp lam idx =
@@ -76,12 +77,15 @@ noncomputable def canonicalEndBasis {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p
   rw [Fintype.sum_eq_single (v, u)]
   · dsimp; rw [Pi.single_eq_same]
   · intro ⟨v', u'⟩ hne; dsimp; rw [Pi.single_eq_of_ne hne, canonicalEndElem_zero]
+
 /-- `CanonicalEndAlg p lam` is a free $k$-module for positive weights `0 < p i`. -/
 theorem free_canonicalEndAlg {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     Module.Free k (CanonicalEndAlg p lam) := Module.Free.of_basis (canonicalEndBasis hp lam)
+
 /-- `CanonicalEndAlg p lam` is a finitely generated $k$-module for positive weights `0 < p i`. -/
 theorem finite_canonicalEndAlg {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     Module.Finite k (CanonicalEndAlg p lam) := Module.Finite.of_basis (canonicalEndBasis hp lam)
+
 /-- Over any `[Nontrivial k]` with `0 < p i`, `CanonicalEndAlg p lam` is nontrivial. -/
 theorem nontrivial_canonicalEndAlg {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) [Nontrivial k]
     (lam : Fin n → k) : Nontrivial (CanonicalEndAlg p lam) :=
@@ -105,16 +109,19 @@ theorem arrow_gen_mem_piece {p : Fin (n + 2) → ℕ} (lam : Fin n → k) {u v :
   rw [a.source_eq, a.target_eq, OctopusQuiver.vertexToStringGroup_def,
     OctopusQuiver.vertexToStringGroup_def] at h
   exact h ▸ WeightedCoordAlg.gen_mem_piece p lam a.armIdx
+
 /-- Evaluates `a : u ⟶ v` to $E_{\beta_p(v), \beta_p(u)}(x_{a.\mathrm{armIdx}})$. -/
 noncomputable def arrowCanonicalEndElem {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) : WeightedCoordAlg.CanonicalEndAlg p lam :=
   WeightedCoordAlg.canonicalEndElem v.toCanonicalIndex u.toCanonicalIndex
     ⟨WeightedCoordAlg.gen p lam a.armIdx, arrow_gen_mem_piece k lam a⟩
+
 /-- Definitional unfolding of `arrowCanonicalEndElem`. -/
 theorem arrowCanonicalEndElem_def {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) : arrowCanonicalEndElem k lam a =
       WeightedCoordAlg.canonicalEndElem v.toCanonicalIndex u.toCanonicalIndex
         ⟨WeightedCoordAlg.gen p lam a.armIdx, arrow_gen_mem_piece k lam a⟩ := by rfl
+
 private lemma idempotent_mul_arrowCanonicalEndElem {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) :
     (WeightedCoordAlg.canonicalEndIdempotent p lam ∘ OctopusQuiver.canonicalIndexEquiv p) v *
@@ -122,6 +129,7 @@ private lemma idempotent_mul_arrowCanonicalEndElem {p : Fin (n + 2) → ℕ} (la
   simp only [Function.comp_apply, OctopusQuiver.canonicalIndexEquiv_apply,
     arrowCanonicalEndElem_def]
   exact WeightedCoordAlg.canonicalEndIdempotent_mul_canonicalEndElem p lam _ _ _
+
 private lemma arrowCanonicalEndElem_mul_idempotent {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) :
     arrowCanonicalEndElem k lam a *
@@ -130,6 +138,7 @@ private lemma arrowCanonicalEndElem_mul_idempotent {p : Fin (n + 2) → ℕ} (la
   simp only [Function.comp_apply, OctopusQuiver.canonicalIndexEquiv_apply,
     arrowCanonicalEndElem_def]
   exact WeightedCoordAlg.canonicalEndElem_mul_canonicalEndIdempotent p lam _ _ _
+
 /-- Universal path-algebra lift $\widetilde{\Psi}_{p, \lambda}$ into `CanonicalEndAlg p lam`. -/
 noncomputable def pathCanonicalAlgHom (p : Fin (n + 2) → ℕ) (lam : Fin n → k) :
     TauCeti.pathAlgebra k (OctopusQuiver p) →ₐ[k] WeightedCoordAlg.CanonicalEndAlg p lam :=
@@ -140,29 +149,34 @@ noncomputable def pathCanonicalAlgHom (p : Fin (n + 2) → ℕ) (lam : Fin n →
     (fun a ↦ arrowCanonicalEndElem k lam a)
     (fun a ↦ idempotent_mul_arrowCanonicalEndElem k lam a)
     (fun a ↦ arrowCanonicalEndElem_mul_idempotent k lam a)
+
 /-- `pathCanonicalAlgHom` sends each vertex idempotent to the corresponding diagonal idempotent. -/
 @[simp, grind =] theorem pathCanonicalAlgHom_vertexIdempotent (p : Fin (n + 2) → ℕ)
     (lam : Fin n → k) (u : OctopusQuiver p) :
     pathCanonicalAlgHom k p lam (TauCeti.PathAlgebra.vertexIdempotent k u) =
       WeightedCoordAlg.canonicalEndIdempotent p lam u.toCanonicalIndex := by
   simp [pathCanonicalAlgHom]
+
 /-- `pathCanonicalAlgHom` sends each trivial path to the corresponding diagonal idempotent. -/
 @[simp, grind =] theorem pathCanonicalAlgHom_ofPath_nil (p : Fin (n + 2) → ℕ) (lam : Fin n → k)
     (u : OctopusQuiver p) :
     pathCanonicalAlgHom k p lam (TauCeti.PathAlgebra.ofPath ⟨u, u, .nil⟩) =
       WeightedCoordAlg.canonicalEndIdempotent p lam u.toCanonicalIndex := by
   simp [pathCanonicalAlgHom]
+
 /-- `pathCanonicalAlgHom` sends a length-one path `a.toPath` to `arrowCanonicalEndElem k lam a`. -/
 @[simp, grind =] theorem pathCanonicalAlgHom_ofPath_toPath (p : Fin (n + 2) → ℕ) (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) :
     pathCanonicalAlgHom k p lam (TauCeti.PathAlgebra.ofPath ⟨u, v, a.toPath⟩) =
       arrowCanonicalEndElem k lam a := by simp [pathCanonicalAlgHom]
+
 /-- `pathCanonicalAlgHom` sends `ofArrow a` to `arrowCanonicalEndElem k lam a`. -/
 @[grind =] theorem pathCanonicalAlgHom_ofArrow (p : Fin (n + 2) → ℕ) (lam : Fin n → k)
     {u v : OctopusQuiver p} (a : u ⟶ v) :
     pathCanonicalAlgHom k p lam (TauCeti.PathAlgebra.ofArrow a) =
       arrowCanonicalEndElem k lam a := by
   rw [TauCeti.PathAlgebra.ofArrow_eq_ofPath, pathCanonicalAlgHom_ofPath_toPath]
+
 /-- Multiplicative recursion for `pathCanonicalAlgHom` on `q.cons a`. -/
 theorem pathCanonicalAlgHom_ofPath_cons (p : Fin (n + 2) → ℕ) (lam : Fin n → k)
     {u v w : OctopusQuiver p} (q : Quiver.Path u v) (a : v ⟶ w) :
@@ -170,6 +184,7 @@ theorem pathCanonicalAlgHom_ofPath_cons (p : Fin (n + 2) → ℕ) (lam : Fin n �
       arrowCanonicalEndElem k lam a *
         pathCanonicalAlgHom k p lam (TauCeti.PathAlgebra.ofPath ⟨u, v, q⟩) := by
   simp [pathCanonicalAlgHom]
+
 /-- Evaluates `pathCanonicalAlgHom` on `armSubpath p i a b`. -/
 theorem pathCanonicalAlgHom_armSubpath (p : Fin (n + 2) → ℕ) (lam : Fin n → k) (i : Fin (n + 2))
     {a b : ℕ} (hab : a ≤ b) (hb : b ≤ p i) :
@@ -204,6 +219,7 @@ theorem pathCanonicalAlgHom_armSubpath (p : Fin (n + 2) → ℕ) (lam : Fin n �
         WeightedCoordAlg.canonicalEndElem_mul_same]
       congr 1; refine Subtype.ext ?_; simp only [OctopusQuiver.armArrow_armIdx]
       rw [← pow_succ', show b + 1 - a = b - a + 1 by omega]
+
 private lemma cast_canonicalEndElem {p : Fin (n + 2) → ℕ} {lam : Fin n → k}
     {v v' u u' : CanonicalIndex p} (hv : v = v') (hu : u = u')
     (s : WeightedCoordAlg.piece p lam (v.toStringGroup - u.toStringGroup))
@@ -211,6 +227,7 @@ private lemma cast_canonicalEndElem {p : Fin (n + 2) → ℕ} {lam : Fin n → k
     (hs : (s : WeightedCoordAlg p lam) = s') :
     WeightedCoordAlg.canonicalEndElem v u s = WeightedCoordAlg.canonicalEndElem v' u' s' := by
   subst hv hu; congr 1; exact Subtype.ext hs
+
 /-- Evaluates $\widetilde{\Psi}_{p, \lambda}(\gamma_i) = E_{\vec{c}, 0}(x_i^{p_i})$ (`0 < p i`). -/
 theorem pathCanonicalAlgHom_ringelArmElem {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     {i : Fin (n + 2)} (hpos : 0 < p i) :
@@ -225,6 +242,7 @@ theorem pathCanonicalAlgHom_ringelArmElem {p : Fin (n + 2) → ℕ} (lam : Fin n
     ((congrArg OctopusQuiver.toCanonicalIndex (OctopusQuiver.armVertex_weight i hpos)).trans
       OctopusQuiver.toCanonicalIndex_top)
     (by simp) _ _ (by simp)
+
 /-- For `0 < p i`, `pathCanonicalAlgHom` annihilates every `ringelRelator k p lam j`. -/
 theorem pathCanonicalAlgHom_ringelRelator {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) (j : Fin n) :
@@ -243,11 +261,13 @@ theorem pathCanonicalAlgHom_ringelRelator {p : Fin (n + 2) → ℕ} (hp : ∀ i,
   rw [← sub_eq_add_neg]
   have hrel := WeightedCoordAlg.gen_rel_eq_zero p lam j
   rwa [Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul] at hrel
+
 /-- Descended $k$-algebra homomorphism $\Psi_{\mathbf{p}, \boldsymbol{\lambda}}$ for `0 < p i`. -/
 noncomputable def canonicalAlgHom {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     RingelCanonicalAlg k p lam →ₐ[k] WeightedCoordAlg.CanonicalEndAlg p lam :=
   RingelCanonicalAlg.lift k (pathCanonicalAlgHom k p lam)
     (pathCanonicalAlgHom_ringelRelator k hp lam)
+
 /-- Evaluation of `canonicalAlgHom` on a quotient class `RingelCanonicalAlg.mk k p lam x`. -/
 @[simp, grind =] theorem canonicalAlgHom_mk {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) (x : TauCeti.pathAlgebra k (OctopusQuiver p)) :
@@ -342,6 +362,7 @@ theorem canonicalAlgHom_basisVec {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
         (Nat.lt_of_lt_of_eq r.isLt (by rw [WeightedCoordAlg.cartanEntryNat_arm_arm]; simp [h]))
         (Nat.not_lt_zero _)
   | .zero, .arm _ _, r | .zero, .top, r | .arm _ _, .top, r => exact Fin.elim0 r
+
 private lemma mk_ringelArmElem_mem_span {p : Fin (n + 2) → ℕ} (lam : Fin n → k)
     (i : Fin (n + 2)) :
     RingelCanonicalAlg.mk k p lam (ringelArmElem k p i) ∈
@@ -355,12 +376,14 @@ private lemma mk_ringelArmElem_mem_span {p : Fin (n + 2) → ℕ} (lam : Fin n �
     exact add_mem
       (neg_mem (Submodule.smul_mem _ (lam j) (Submodule.subset_span ⟨⟨.top, .zero, 1⟩, rfl⟩)))
       (Submodule.subset_span ⟨⟨.top, .zero, 0⟩, rfl⟩)
+
 private lemma armSubpath_totalPath_congr_right {t : ℕ} {p : Fin t → ℕ} {i : Fin t}
     {a b b' : ℕ} (hab : a ≤ b) (hb : b ≤ p i) (hab' : a ≤ b') (hb' : b' ≤ p i) (hbb' : b = b') :
     (⟨OctopusQuiver.armVertex p i a, OctopusQuiver.armVertex p i b,
       OctopusQuiver.armSubpath p i a b hab hb⟩ : TauCeti.Quiver.TotalPath (OctopusQuiver p)) =
       ⟨OctopusQuiver.armVertex p i a, OctopusQuiver.armVertex p i b',
         OctopusQuiver.armSubpath p i a b' hab' hb'⟩ := by subst hbb'; rfl
+
 private lemma span_ringelBasisVec_eq_top {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) :
     Submodule.span k (Set.range (RingelCanonicalAlg.basisVec k p lam)) = ⊤ := by
@@ -424,13 +447,16 @@ noncomputable def basis {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : F
             WeightedCoordAlg.canonicalEndBasis hp lam := funext (canonicalAlgHom_basisVec k hp lam)
         rw [hcomp]; exact (WeightedCoordAlg.canonicalEndBasis hp lam).linearIndependent))
     (ge_of_eq (span_ringelBasisVec_eq_top k hp lam))
+
 /-- Evaluation of `RingelCanonicalAlg.basis` recovers `RingelCanonicalAlg.basisVec`. -/
 @[simp, grind =] theorem basis_apply {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k)
     (idx : CanonicalBasisIdx p) : basis k hp lam idx = basisVec k p lam idx :=
   Module.Basis.mk_apply _ _ idx
+
 /-- `RingelCanonicalAlg k p lam` is a free $k$-module for positive weights `0 < p i`. -/
 theorem free_of_pos {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     Module.Free k (RingelCanonicalAlg k p lam) := Module.Free.of_basis (basis k hp lam)
+
 /-- `RingelCanonicalAlg k p lam` is finitely generated over `k` for positive weights `0 < p i`. -/
 theorem finite_of_pos {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     Module.Finite k (RingelCanonicalAlg k p lam) := Module.Finite.of_basis (basis k hp lam)
@@ -448,36 +474,44 @@ theorem canonicalAlgHom_bijective {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i
       rw [Module.Basis.equiv_apply, Equiv.refl_apply, RingelCanonicalAlg.basis_apply,
         canonicalAlgHom_basisVec k hp lam idx]
   change Function.Bijective (canonicalAlgHom k hp lam).toLinearMap; rw [heq]; exact e.bijective
+
 /-- **Geigle–Lenzing canonical algebra isomorphism** onto `CanonicalEndAlg p lam`. -/
 noncomputable def canonicalAlgEquiv {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) (lam : Fin n → k) :
     RingelCanonicalAlg k p lam ≃ₐ[k] WeightedCoordAlg.CanonicalEndAlg p lam :=
   AlgEquiv.ofBijective (canonicalAlgHom k hp lam) (canonicalAlgHom_bijective k hp lam)
+
 /-- Forward evaluation of `canonicalAlgEquiv` agrees with `canonicalAlgHom`. -/
 @[simp, grind =] theorem canonicalAlgEquiv_apply {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) (x : RingelCanonicalAlg k p lam) :
     canonicalAlgEquiv k hp lam x = canonicalAlgHom k hp lam x := by rfl
+
 /-- `canonicalAlgEquiv` sends each quotient vertex idempotent to its diagonal idempotent. -/
 @[grind =] theorem canonicalAlgEquiv_mk_vertexIdempotent {p : Fin (n + 2) → ℕ}
     (hp : ∀ i, 0 < p i) (lam : Fin n → k) (u : OctopusQuiver p) :
     canonicalAlgEquiv k hp lam
         (RingelCanonicalAlg.mk k p lam (TauCeti.PathAlgebra.vertexIdempotent k u)) =
       WeightedCoordAlg.canonicalEndIdempotent p lam u.toCanonicalIndex := by simp
+
 /-- `canonicalAlgEquiv` sends each quotient length-one path to `arrowCanonicalEndElem k lam a`. -/
 @[grind =] theorem canonicalAlgEquiv_mk_ofPath_toPath {p : Fin (n + 2) → ℕ}
     (hp : ∀ i, 0 < p i) (lam : Fin n → k) {u v : OctopusQuiver p} (a : u ⟶ v) :
     canonicalAlgEquiv k hp lam
         (RingelCanonicalAlg.mk k p lam (TauCeti.PathAlgebra.ofPath ⟨u, v, a.toPath⟩)) =
       arrowCanonicalEndElem k lam a := by simp
+
 /-- `canonicalAlgEquiv` sends each quotient arrow generator to `arrowCanonicalEndElem k lam a`. -/
 @[grind =] theorem canonicalAlgEquiv_mk_ofArrow {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     (lam : Fin n → k) {u v : OctopusQuiver p} (a : u ⟶ v) :
     canonicalAlgEquiv k hp lam (RingelCanonicalAlg.mk k p lam (TauCeti.PathAlgebra.ofArrow a)) =
       arrowCanonicalEndElem k lam a := by simp [TauCeti.PathAlgebra.ofArrow_eq_ofPath]
+
 /-- Closed-form canonical free rank $4 + \sum_{i=0}^{t-1} \frac{(p_i - 1)(p_i + 4)}{2}$. -/
 def canonicalRank {t : ℕ} (p : Fin t → ℕ) : ℕ := 4 + ∑ i : Fin t, (p i - 1) * (p i + 4) / 2
+
 /-- Definitional unfolding of `canonicalRank`. -/
 theorem canonicalRank_def {t : ℕ} (p : Fin t → ℕ) :
     canonicalRank p = 4 + ∑ i : Fin t, (p i - 1) * (p i + 4) / 2 := by rfl
+
 private lemma sum_le_fin (m : ℕ) :
     (∑ a : Fin m, ∑ b : Fin m, if a.1 ≤ b.1 then (1 : ℕ) else 0) = m * (m + 1) / 2 := by
   induction m with
@@ -492,6 +526,7 @@ private lemma sum_le_fin (m : ℕ) :
       zero_add, Fin.val_last, ite_eq_left le_rfl]
     rcases m.even_mul_succ_self with ⟨q, hq⟩
     rw [hq, show (m + 1) * (m + 1 + 1) = 2 * (q + m + 1) by linarith]; omega
+
 /-- Cardinality of `CanonicalBasisIdx p` equals `canonicalRank p` for all weight sequences `p`. -/
 @[grind =] theorem card_canonicalBasisIdx {t : ℕ} (p : Fin t → ℕ) :
     Fintype.card (CanonicalBasisIdx p) = canonicalRank p := by
@@ -515,6 +550,7 @@ private lemma sum_le_fin (m : ℕ) :
   · simp
   · simp only [Nat.add_sub_cancel]; rcases m'.even_mul_succ_self with ⟨q, hq⟩
     rw [hq, show m' * (m' + 1 + 4) = 2 * (q + 2 * m') by linarith]; omega
+
 /-- Sum of all entries of `canonicalCartanMatrix p` equals `(canonicalRank p : ℤ)`. -/
 theorem sum_canonicalCartanMatrix {t : ℕ} (p : Fin t → ℕ) :
     (∑ u : CanonicalIndex p, ∑ v : CanonicalIndex p, canonicalCartanMatrix p u v) =
@@ -532,6 +568,7 @@ theorem finrank_eq {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i) [Nontrivial k
     (lam : Fin n → k) : Module.finrank k (RingelCanonicalAlg k p lam) = canonicalRank p := by
   let _ := commRing_strongRankCondition k
   rw [Module.finrank_eq_card_basis (basis k hp lam), card_canonicalBasisIdx]
+
 /-- Over any `[Nontrivial k]` with `0 < p i`, `RingelCanonicalAlg k p lam` is nontrivial. -/
 theorem nontrivial_of_pos {p : Fin (n + 2) → ℕ} (hp : ∀ i, 0 < p i)
     [Nontrivial k] (lam : Fin n → k) : Nontrivial (RingelCanonicalAlg k p lam) :=

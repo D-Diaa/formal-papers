@@ -491,20 +491,29 @@ def gradient (u : VariableW1p p μ Ω) : VariableLp E p (μ.restrict Ω) := grad
 @[simp] theorem gradientL_apply (u : VariableW1p p μ Ω) : gradientL u = gradient u := by rfl
 
 @[simp] theorem value_zero : value (0 : VariableW1p p μ Ω) = 0 := map_zero valueL
+
 @[simp] theorem gradient_zero : gradient (0 : VariableW1p p μ Ω) = 0 := map_zero gradientL
+
 @[simp] theorem value_add (u v : VariableW1p p μ Ω) : value (u + v) = value u + value v :=
   map_add valueL u v
+
 @[simp] theorem gradient_add (u v : VariableW1p p μ Ω) :
     gradient (u + v) = gradient u + gradient v := map_add gradientL u v
+
 @[simp] theorem value_neg (u : VariableW1p p μ Ω) : value (-u) = -value u := map_neg valueL u
+
 @[simp] theorem gradient_neg (u : VariableW1p p μ Ω) : gradient (-u) = -gradient u :=
   map_neg gradientL u
+
 @[simp] theorem value_sub (u v : VariableW1p p μ Ω) : value (u - v) = value u - value v :=
   map_sub valueL u v
+
 @[simp] theorem gradient_sub (u v : VariableW1p p μ Ω) :
     gradient (u - v) = gradient u - gradient v := map_sub gradientL u v
+
 @[simp] theorem value_smul (c : ℝ) (u : VariableW1p p μ Ω) : value (c • u) = c • value u :=
   map_smul valueL c u
+
 @[simp] theorem gradient_smul (c : ℝ) (u : VariableW1p p μ Ω) :
     gradient (c • u) = c • gradient u := map_smul gradientL c u
 

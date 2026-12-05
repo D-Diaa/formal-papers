@@ -71,12 +71,15 @@ noncomputable def eulerLagrange1D (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → �
 /-- Definitional unfolding of `lagrangianVelDeriv`. -/
 theorem lagrangianVelDeriv_def (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianVelDeriv L v x t = deriv (fun w ↦ L (w, x, t)) v := rfl
+
 /-- Definitional unfolding of `lagrangianPosDeriv`. -/
 theorem lagrangianPosDeriv_def (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianPosDeriv L v x t = deriv (fun q ↦ L (v, q, t)) x := rfl
+
 /-- Definitional unfolding of `lagrangianMomentum`. -/
 theorem lagrangianMomentum_def (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum L x t = lagrangianVelDeriv L (deriv x t) (x t) t := rfl
+
 /-- Definitional unfolding of `eulerLagrange1D`. -/
 theorem eulerLagrange1D_def (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D L x t =
@@ -84,53 +87,72 @@ theorem eulerLagrange1D_def (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t
 
 @[simp] theorem lagrangianVelDeriv_const (c v x t : ℝ) :
     lagrangianVelDeriv (fun _ ↦ c) v x t = 0 := by simp [lagrangianVelDeriv_def]
+
 @[simp, grind =] theorem lagrangianVelDeriv_zero (v x t : ℝ) :
     lagrangianVelDeriv 0 v x t = 0 := by simp [lagrangianVelDeriv_def]
+
 @[simp] theorem lagrangianPosDeriv_const (c v x t : ℝ) :
     lagrangianPosDeriv (fun _ ↦ c) v x t = 0 := by simp [lagrangianPosDeriv_def]
+
 @[simp, grind =] theorem lagrangianPosDeriv_zero (v x t : ℝ) :
     lagrangianPosDeriv 0 v x t = 0 := by simp [lagrangianPosDeriv_def]
+
 @[simp] theorem lagrangianMomentum_const (c : ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum (fun _ ↦ c) x t = 0 := by simp [lagrangianMomentum_def]
+
 @[simp, grind =] theorem lagrangianMomentum_zero (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum 0 x t = 0 := by simp [lagrangianMomentum_def]
+
 @[simp] theorem eulerLagrange1D_const (c : ℝ) (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D (fun _ ↦ c) x t = 0 := by
   simp [eulerLagrange1D_def, funext (lagrangianMomentum_const c x)]
+
 @[simp, grind =] theorem eulerLagrange1D_zero (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D 0 x t = 0 := by simp [eulerLagrange1D_def, funext (lagrangianMomentum_zero x)]
+
 @[simp] theorem lagrangianVelDeriv_posOnly (U : ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianVelDeriv (fun (_, q, t) ↦ U (q, t)) v x t = 0 := by simp [lagrangianVelDeriv_def]
+
 @[simp] theorem lagrangianPosDeriv_posOnly (U : ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianPosDeriv (fun (_, q, t) ↦ U (q, t)) v x t = partialFst U (x, t) := rfl
+
 @[simp] theorem lagrangianMomentum_posOnly (U : ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum (fun (_, q, t) ↦ U (q, t)) x t = 0 := by simp [lagrangianMomentum_def]
+
 @[simp] theorem eulerLagrange1D_posOnly_eq_neg_partialFst (U : ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D (fun (_, q, t) ↦ U (q, t)) x t = -partialFst U (x t, t) := by
   simp [eulerLagrange1D_def, funext (lagrangianMomentum_posOnly U x)]
+
 @[simp] theorem lagrangianVelDeriv_neg (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianVelDeriv (fun p ↦ -L p) v x t = -lagrangianVelDeriv L v x t :=
   deriv.neg (f := fun w ↦ L (w, x, t)) (x := v)
+
 @[simp] theorem lagrangianPosDeriv_neg (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianPosDeriv (fun p ↦ -L p) v x t = -lagrangianPosDeriv L v x t :=
   deriv.neg (f := fun q ↦ L (v, q, t)) (x := x)
+
 @[simp] theorem lagrangianMomentum_neg (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum (fun p ↦ -L p) x t = -lagrangianMomentum L x t :=
   lagrangianVelDeriv_neg L (deriv x t) (x t) t
+
 @[simp] theorem eulerLagrange1D_neg (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D (fun p ↦ -L p) x t = -eulerLagrange1D L x t := by
   have hm : lagrangianMomentum (fun p ↦ -L p) x = -lagrangianMomentum L x :=
     funext (lagrangianMomentum_neg L x)
   rw [eulerLagrange1D_def, hm, deriv.neg, lagrangianPosDeriv_neg, eulerLagrange1D_def]; ring
+
 @[simp] theorem lagrangianVelDeriv_const_smul (c : ℝ) (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianVelDeriv (fun p ↦ c * L p) v x t = c * lagrangianVelDeriv L v x t :=
   deriv_const_mul_field c
+
 @[simp] theorem lagrangianPosDeriv_const_smul (c : ℝ) (L : ℝ × ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianPosDeriv (fun p ↦ c * L p) v x t = c * lagrangianPosDeriv L v x t :=
   deriv_const_mul_field c
+
 @[simp] theorem lagrangianMomentum_const_smul (c : ℝ) (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum (fun p ↦ c * L p) x t = c * lagrangianMomentum L x t :=
   lagrangianVelDeriv_const_smul c L (deriv x t) (x t) t
+
 @[simp] theorem eulerLagrange1D_const_smul (c : ℝ) (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     eulerLagrange1D (fun p ↦ c * L p) x t = c * eulerLagrange1D L x t := by
   rw [eulerLagrange1D_def, funext (lagrangianMomentum_const_smul c L x), deriv_const_mul_field,
@@ -139,6 +161,7 @@ theorem eulerLagrange1D_def (L : ℝ × ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t
 private lemma contDiffAt_triple_jet {x : ℝ → ℝ} {t : ℝ} (hx : ContDiffAt ℝ 2 x t) :
     ContDiffAt ℝ 1 (fun s ↦ (deriv x s, x s, s)) t :=
   (hx.derivWithin (m := 1) le_rfl).prodMk ((hx.of_le one_le_two).prodMk contDiffAt_id)
+
 private lemma contDiffAt_lagrangianMomentum {L : ℝ × ℝ × ℝ → ℝ} {x : ℝ → ℝ} {t : ℝ}
     (hL : ContDiffAt ℝ 2 L (deriv x t, x t, t)) (hx : ContDiffAt ℝ 2 x t) :
     ContDiffAt ℝ 1 (lagrangianMomentum L x) t := by
@@ -150,9 +173,11 @@ private lemma contDiffAt_lagrangianMomentum {L : ℝ × ℝ × ℝ → ℝ} {x :
     funext fun s ↦ by simp [lagrangianMomentum_def, lagrangianVelDeriv_def]
   exact hm ▸
     (ContDiffAt.fderiv hL1 (hx.derivWithin (m := 1) le_rfl) le_rfl).clm_apply contDiffAt_const
+
 private lemma differentiableAt_vel_slice {L : ℝ × ℝ × ℝ → ℝ} {v q s : ℝ}
     (hL : ContDiffAt ℝ 1 L (v, q, s)) : DifferentiableAt ℝ (fun w ↦ L (w, q, s)) v :=
   (hL.differentiableAt one_ne_zero).comp v (differentiableAt_id.prodMk (differentiableAt_const _))
+
 private lemma differentiableAt_pos_slice {L : ℝ × ℝ × ℝ → ℝ} {v q s : ℝ}
     (hL : ContDiffAt ℝ 1 L (v, q, s)) : DifferentiableAt ℝ (fun y ↦ L (v, y, s)) q :=
   (hL.differentiableAt one_ne_zero).comp q
@@ -247,13 +272,16 @@ theorem localTrivCoordLagrangian_def (q₀ : Q) (Lcoord : ℝ × ℝ × ℝ → 
 @[simp] theorem localTrivCoordLagrangian_const (q₀ : Q) (c : ℝ)
     (p : TangentBundle 𝓘(ℝ, ℝ) Q) (t : ℝ) :
     localTrivCoordLagrangian q₀ (fun _ ↦ c) p t = c := rfl
+
 @[simp, grind =] theorem localTrivCoordLagrangian_zero (q₀ : Q)
     (p : TangentBundle 𝓘(ℝ, ℝ) Q) (t : ℝ) : localTrivCoordLagrangian q₀ 0 p t = 0 := rfl
+
 @[simp] theorem localTrivCoordLagrangian_self (q₀ : Q) (Lcoord : ℝ × ℝ × ℝ → ℝ) (v t : ℝ) :
     localTrivCoordLagrangian q₀ Lcoord ⟨q₀, v⟩ t = Lcoord (v, extChartAt 𝓘(ℝ, ℝ) q₀ q₀, t) := by
   rw [localTrivCoordLagrangian_def,
     show (trivializationAt ℝ (TangentSpace 𝓘(ℝ, ℝ)) q₀ ⟨q₀, v⟩).2 = v from
       tangentCoordChange_self (I := 𝓘(ℝ, ℝ)) (mem_extChartAt_source q₀)]
+
 @[simp] theorem localTrivCoordLagrangian_model_space (q₀ : ℝ) (Lcoord : ℝ × ℝ × ℝ → ℝ)
     (p : TangentBundle 𝓘(ℝ, ℝ) ℝ) (t : ℝ) :
     localTrivCoordLagrangian q₀ Lcoord p t = Lcoord (p.2, p.1, t) := by
@@ -325,11 +353,14 @@ theorem totalTimeDeriv_def (Φ : ℝ × ℝ → ℝ) (v x t : ℝ) :
 
 @[simp] theorem totalTimeDeriv_const (c v x t : ℝ) : totalTimeDeriv (fun _ ↦ c) v x t = 0 := by
   simp [totalTimeDeriv_def]
+
 @[simp, grind =] theorem totalTimeDeriv_zero (v x t : ℝ) : totalTimeDeriv 0 v x t = 0 := by
   simp [totalTimeDeriv_def, partialFst_def, partialSnd_def]
+
 @[simp] theorem totalTimeDeriv_neg (Φ : ℝ × ℝ → ℝ) (v x t : ℝ) :
     totalTimeDeriv (fun p ↦ -Φ p) v x t = -totalTimeDeriv Φ v x t := by
   simp [totalTimeDeriv_def]; ring
+
 @[simp] theorem totalTimeDeriv_const_smul (c : ℝ) (Φ : ℝ × ℝ → ℝ) (v x t : ℝ) :
     totalTimeDeriv (fun p ↦ c * Φ p) v x t = c * totalTimeDeriv Φ v x t := by
   rw [totalTimeDeriv_def, totalTimeDeriv_def,
@@ -348,6 +379,7 @@ theorem totalTimeDeriv_congrOn {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω) {Φ₁ 
 @[simp] theorem lagrangianVelDeriv_totalTimeDeriv (Φ : ℝ × ℝ → ℝ) (v x t : ℝ) :
     lagrangianVelDeriv (fun (w, q, s) ↦ totalTimeDeriv Φ w q s) v x t = partialFst Φ (x, t) := by
   rw [lagrangianVelDeriv_def]; simp [totalTimeDeriv_def]
+
 @[simp] theorem lagrangianMomentum_totalTimeDeriv (Φ : ℝ × ℝ → ℝ) (x : ℝ → ℝ) (t : ℝ) :
     lagrangianMomentum (fun (w, q, s) ↦ totalTimeDeriv Φ w q s) x t = partialFst Φ (x t, t) :=
   lagrangianVelDeriv_totalTimeDeriv Φ (deriv x t) (x t) t
@@ -426,10 +458,12 @@ private lemma hasDerivAt_vel_slice {L : ℝ × ℝ × ℝ → ℝ} {v q s : ℝ}
     (hL : ContDiffAt ℝ 1 L (v, q, s)) :
     HasDerivAt (fun w ↦ L (w, q, s)) (lagrangianVelDeriv L v q s) v :=
   (differentiableAt_vel_slice hL).hasDerivAt
+
 private lemma hasDerivAt_pos_slice {L : ℝ × ℝ × ℝ → ℝ} {v q s : ℝ}
     (hL : ContDiffAt ℝ 1 L (v, q, s)) :
     HasDerivAt (fun y ↦ L (v, y, s)) (lagrangianPosDeriv L v q s) q :=
   (differentiableAt_pos_slice hL).hasDerivAt
+
 private lemma hasDerivAt_comp_triple_jet {L : ℝ × ℝ × ℝ → ℝ} {x : ℝ → ℝ} {t : ℝ}
     (hL : ContDiffAt ℝ 1 L (deriv x t, x t, t)) (hx : ContDiffAt ℝ 2 x t) :
     HasDerivAt (fun s ↦ L (deriv x s, x s, s)) (deriv (fun s ↦ L (deriv x s, x s, s)) t) t :=

@@ -29,23 +29,33 @@ namespace AbstractSimplicialComplex
 variable {ι : Type*} {K : AbstractSimplicialComplex ι}
 private abbrev lEnds (L : PreAbstractSimplicialComplex ι) : Set ι :=
   {x ∈ L.vertices | ({y : ι | L.oneSkeleton.Adj x y}).ncard = 1}
+
 private abbrev lkAdj (L : PreAbstractSimplicialComplex ι) (x y : ι) : Prop := L.oneSkeleton.Adj x y
+
 private lemma someInj {a b : ι} (h : some a = some b) : a = b := Option.some_injective ι h
+
 private lemma eqSing {α : Type*} {a b : α} (h : a ∈ ({b} : Set α)) : a = b := h
+
 private lemma memV_adj {L : PreAbstractSimplicialComplex ι} {x y : ι} (h : L.oneSkeleton.Adj x y) :
     y ∈ L.vertices := PreAbstractSimplicialComplex.mem_vertices_of_oneSkeleton_adj h
+
 private lemma lkAdj_iff [DecidableEq ι] {x a b : ι} :
     lkAdj (K.vertexLink x) a b ↔ a ≠ b ∧ x ≠ a ∧ x ≠ b ∧ ({x, a, b} : Finset ι) ∈ K :=
   oneSkeleton_vertexLink_adj_iff
+
 private lemma card_triple [DecidableEq ι] {a b c : ι} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ({a, b, c} : Finset ι).card = 3 := by
   rw [Finset.card_insert_of_notMem (by simp [hab, hac]), Finset.card_pair hbc]
+
 private lemma perm132 [DecidableEq ι] (a b c : ι) : ({a, c, b} : Finset ι) = {a, b, c} := by
   ext; simp [or_comm]
+
 private lemma perm213 [DecidableEq ι] (a b c : ι) : ({b, a, c} : Finset ι) = {a, b, c} := by
   ext; simp [or_left_comm]
+
 private lemma perm312 [DecidableEq ι] (a b c : ι) : ({c, a, b} : Finset ι) = {a, b, c} := by
   ext; simp; tauto
+
 private lemma img_elim_mem [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     (hvu : K.oneSkeleton.Adj v u) {ω : Finset (Option ι)} (hω : ω ∈ splitComplex K v E₁ {u}) :
     ω.image (Option.elim' v id) ∈ K := by
@@ -62,6 +72,7 @@ private lemma img_elim_mem [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     refine (K.isRelLowerSet_faces (mem_vertexLink_iff.mp hl).2.2).2 (fun x hx ↦ ?_) hne
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
     rcases hs ha with rfl | ⟨b, hb, rfl⟩ <;> [simp; exact Finset.mem_insert_of_mem hb]
+
 private lemma splitComplex_nc (v : ι) (E₁ : Set (Finset ι)) (S : Set ι) :
     (splitComplex K v E₁ S).IsNonCollidingShrink (some v) none := by
   classical
@@ -73,6 +84,7 @@ private lemma splitComplex_nc (v : ι) (E₁ : Set (Finset ι)) (S : Set ι) :
     have hyv : v ≠ y := fun h ↦ hdv (congrArg some h.symm)
     exact ((mem_splitComplex_v_xy hxy hxv hyv).mp h1).1
       ((mem_splitComplex_none_xy hxy hxv hyv).mp h2).1
+
 private lemma symm_rel_iff (P Q : Option ι → Option ι → Prop) (hPs : ∀ a b, P a b → P b a) (hQs : ∀
     a b, Q a b → Q b a) (hPi : ∀ a, ¬ P a a) (hQi : ∀ a, ¬ Q a a) (hnone : ∀ y, P none (some y) ↔ Q
     none (some y)) (hsome : ∀ x y, x ≠ y → (P (some x) (some y) ↔ Q (some x) (some y))) (a b :
@@ -82,6 +94,7 @@ private lemma symm_rel_iff (P Q : Option ι → Option ι → Prop) (hPs : ∀ a
      exact ⟨fun h ↦ hQs _ _ ((hnone x).mp (hPs _ _ h)),
        fun h ↦ hPs _ _ ((hnone x).mpr (hQs _ _ h))⟩;
      by_cases hxy : x = y <;> [exact hxy ▸ iff_of_false (hPi _) (hQi _); exact hsome x y hxy]]
+
 private lemma symm_some_iff (v : ι) (P Q : Option ι → Option ι → Prop) (hPs : ∀ a b, P a b → P b a)
     (hQs : ∀ a b, Q a b → Q b a) (hv : ∀ y, y ≠ v → (P (some v) (some y) ↔ Q (some v) (some y)))
     (hne : ∀ x y, x ≠ y → x ≠ v → y ≠ v → (P (some x) (some y) ↔ Q (some x) (some y))) {x y : ι}
@@ -90,6 +103,7 @@ private lemma symm_some_iff (v : ι) (P Q : Option ι → Option ι → Prop) (h
   by_cases hyv : y = v <;> [skip; exact hne x y hxy hxv hyv]
   subst y; exact ⟨fun h ↦ hQs _ _ ((hv x hxv).mp (hPs _ _ h)),
     fun h ↦ hPs _ _ ((hv x hxv).mpr (hQs _ _ h))⟩
+
 private lemma nv_link_adj [DecidableEq ι] (isN : Bool) {v : ι} {E₁ : Set (Finset ι)} {S : Set ι}
     (hSv : ∀ t ∈ S, t ≠ v) (p q : Option ι) :
     let z0 := if isN then none else some v; let z1 := if isN then some v else none
@@ -141,21 +155,27 @@ private lemma nv_link_adj [DecidableEq ι] (isN : Bool) {v : ι} {E₁ : Set (Fi
         Option.some.injEq, hav, hbv, false_and, or_false]
       exact hfin (R := (· ∈ E₁)) (Option.some_injective ι |>.ne hab)
         (Option.some_ne_none a).symm (Option.some_ne_none b).symm
+
 private noncomputable def liftVx [DecidableEq ι] (x v : ι) (E₁ : Set (Finset ι)) (c d : ι) :
     Option ι :=
   if c = v then @ite _ (({x, d} : Finset ι) ∈ E₁) (Classical.propDecidable _) none (some v)
   else some c
+
 private lemma liftVx_ne [DecidableEq ι] {x v : ι} {E₁ : Set (Finset ι)} {c d : ι} (hc : c ≠ v) :
     liftVx x v E₁ c d = some c := ite_eq_right hc
+
 private lemma liftVx_mem [DecidableEq ι] {x v : ι} {E₁ : Set (Finset ι)} {d : ι}
     (he : ({x, d} : Finset ι) ∈ E₁) : liftVx x v E₁ v d = none := by classical simp [liftVx, he]
+
 private lemma liftVx_notMem [DecidableEq ι] {x v : ι} {E₁ : Set (Finset ι)} {d : ι}
     (he : ({x, d} : Finset ι) ∉ E₁) : liftVx x v E₁ v d = some v := by classical simp [liftVx, he]
+
 private lemma elim_liftVx [DecidableEq ι] (x v : ι) (E₁ : Set (Finset ι)) (c d : ι) :
     Option.elim' v id (liftVx x v E₁ c d) = c := by
   by_cases hc : c = v <;> [skip; (rw [liftVx_ne hc]; rfl)]
   subst c; by_cases he : ({x, d} : Finset ι) ∈ E₁ <;>
     [rw [liftVx_mem he]; rw [liftVx_notMem he]] <;> rfl
+
 private lemma other_link_adj [DecidableEq ι] {v x : ι} {E₁ : Set (Finset ι)} {S : Set ι} (hvx : x ≠
     v) (p q : Option ι) : lkAdj ((splitComplex K v E₁ S).vertexLink (some x)) p q ↔ (∃ c d : ι,
     liftVx x v E₁ c d = p ∧ liftVx x v E₁ d c = q ∧ lkAdj (K.vertexLink x) c d) ∨ (x ∈ S ∧ ((p =
@@ -228,6 +248,7 @@ private lemma other_link_adj [DecidableEq ι] {v x : ι} {E₁ : Set (Finset ι)
             exact ⟨by simp [hcd], by simp [Ne.symm hcx], by simp [Ne.symm hdx],
               (lkAdj_iff.mp hab).2.2.2⟩)
             fun h' ↦ (hnoS (by simp) (by simp [hdv]) h').elim⟩
+
 private lemma other_link_same [DecidableEq ι] {v x : ι} {E₁ : Set (Finset ι)} {S : Set ι} (hvx : x ≠
     v) (hxnot : x ∉ S) (hsame : ∀ y₁ y₂, lkAdj (K.vertexLink x) v y₁ → lkAdj (K.vertexLink x) v y₂ →
     (({x, y₁} : Finset ι) ∈ E₁ ↔ ({x, y₂} : Finset ι) ∈ E₁)) : ∃ φ : ι ↪ Option ι, ∀ a b : Option ι,
@@ -249,6 +270,7 @@ private lemma other_link_same [DecidableEq ι] {v x : ι} {E₁ : Set (Finset ι
   exact ⟨fun h ↦ h.elim (fun ⟨c, d, hc, hd, hcd⟩ ↦ ⟨c, d, (hfeq hcd).symm.trans hc, (hfeq
     hcd.symm).symm.trans hd, hcd⟩) fun ⟨hxS, _⟩ ↦ (hxnot hxS).elim, fun ⟨c, d, hc, hd, hcd⟩ ↦ Or.inl
     ⟨c, d, (hfeq hcd).trans hc, (hfeq hcd.symm).trans hd, hcd⟩⟩
+
 private lemma split_embL {L : PreAbstractSimplicialComplex ι}
     {L' : PreAbstractSimplicialComplex (Option ι)} {v y₁ y₂ : ι} (hv : v ∈ L.vertices)
     (hyne : y₁ ≠ y₂) (hnb : {w | L.oneSkeleton.Adj v w} = {y₁, y₂}) (hpure' : L'.IsPure 1)
@@ -269,6 +291,7 @@ private lemma split_embL {L : PreAbstractSimplicialComplex ι}
       let ⟨h1, h2, h3⟩ := setup hp
       isLinkPath_splitVertex (isLinkPath_of_emb Function.Embedding.some (embL_pure hp)
         (embL_adj L) hpath) h1 h2 (by simp [hyne]) h3 hpure' hadj⟩
+
 private lemma other_link_split [DecidableEq ι] {u v yA yB : ι} {E₁ : Set (Finset ι)} (huv : u ≠ v)
     (hnbAB : {w | lkAdj (K.vertexLink u) v w} = {yA, yB}) (heA : ({u, yA} : Finset ι) ∈ E₁)
     (heB : ({u, yB} : Finset ι) ∉ E₁) (p q : Option ι) :
@@ -304,6 +327,7 @@ private lemma other_link_split [DecidableEq ι] {u v yA yB : ι} {E₁ : Set (Fi
     · exact Or.inl ⟨v, yA, liftVx_mem heA, liftVx_ne hvyA.ne.symm, hvyA⟩
     · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
     · exact Or.inl ⟨yA, v, liftVx_ne hvyA.ne.symm, liftVx_mem heA, hvyA.symm⟩
+
 private lemma exists_end {L : PreAbstractSimplicialComplex ι} (hP : L.IsLinkPath) {u : ι}
     (huV : u ∈ L.vertices) (hu1 : ({y : ι | L.oneSkeleton.Adj u y}).ncard = 1) :
     ∃ b, b ≠ u ∧ lEnds L = {u, b} := by
@@ -312,12 +336,14 @@ private lemma exists_end {L : PreAbstractSimplicialComplex ι} (hP : L.IsLinkPat
   rcases (heq ▸ ⟨huV, hu1⟩ : u ∈ ({p, q} : Set ι)) with rfl | hu'
   · exact ⟨q, hpq.symm, heq⟩
   · cases eqSing hu'; exact ⟨p, hpq, heq.trans (Set.pair_comm _ _)⟩
+
 private lemma ends_pair {L : PreAbstractSimplicialComplex ι} (hP : L.IsLinkPath) {a b : ι}
     (hab : a ≠ b) (ha : a ∈ lEnds L) (hb : b ∈ lEnds L) : lEnds L = {a, b} := by
   obtain ⟨hfin, _, _, _, _, hend2⟩ := PreAbstractSimplicialComplex.isLinkPath_iff.mp hP
   rw [PreAbstractSimplicialComplex.isFinite_def] at hfin
   exact (Set.eq_of_subset_of_ncard_le (fun x (hx : x ∈ ({a, b} : Set ι)) ↦ hx.elim (· ▸ ha) fun h ↦
     eqSing h ▸ hb) (by rw [Set.ncard_pair hab, hend2]) (hfin.subset (Set.sep_subset _ _))).symm
+
 private lemma embL_attach {P : PreAbstractSimplicialComplex ι} {Q : PreAbstractSimplicialComplex
     (Option ι)} {a b : ι} {z : Option ι} (hP : P.IsLinkPath) (hab : a ≠ b) (hendP : lEnds P = {a,
     b}) (hz : ∀ c ∈ P.vertices, some c ≠ z) (hpure : Q.IsPure 1) (hadj : ∀ x y, Q.oneSkeleton.Adj x
@@ -351,11 +377,13 @@ private lemma embL_attach {P : PreAbstractSimplicialComplex ι} {Q : PreAbstract
         Set.ext fun y ↦ ⟨fun h ↦ ((hadj (some b) y).mp h).elim id fun h2 ↦ h2.elim
           (fun ⟨h3, _⟩ ↦ (hab (someInj h3).symm).elim) fun ⟨h3, _⟩ ↦ (hzb h3.symm).elim,
           fun h ↦ (hadj (some b) y).mpr (Or.inl h)⟩, hb.2]⟩
+
 private def swapNoneSome (v : ι) [DecidableEq ι] : Option ι ≃ Option ι :=
   let f : Option ι → Option ι := fun a ↦ if a = none then some v else if a = some v then none else a
   have hinv : Function.LeftInverse f f := fun a ↦ by
     cases a with | none => simp [f] | some x => by_cases hx : x = v <;> simp [f, hx]
   ⟨f, f, hinv, hinv⟩
+
 private def swapAllToEmptyEquiv [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     (hE : E₁ = {e ∈ (K.vertexLink v).faces | e.card = 2}) :
     (K.truncatedCornerSplit u v E₁).toPreAbstractSimplicialComplex.SimplicialEquiv
@@ -399,6 +427,7 @@ private def swapAllToEmptyEquiv [DecidableEq ι] {u v : ι} {E₁ : Set (Finset 
       ⟨fun ⟨e, helk, hc, hs⟩ ↦ Or.inl ⟨e, ⟨helk, hc⟩, helk, hc, (h_e e helk).mp hs⟩,
        fun h ↦ h.elim (fun ⟨e, _, helk, hc, hs⟩ ↦ ⟨e, helk, hc, (h_e e helk).mpr hs⟩)
          fun ⟨_, hnot, helk, hc, _⟩ ↦ (hnot ⟨helk, hc⟩).elim⟩))
+
 /-- The newly created edge `{none, some v}` in `truncatedCornerSplit` is a boundary edge
 whenever `v ≠ u`. -/
 theorem isBoundaryEdge_truncatedCornerSplit {u v : ι} {E₁ : Set (Finset ι)} (hvu : v ≠ u) :
@@ -417,6 +446,7 @@ theorem isBoundaryEdge_truncatedCornerSplit {u v : ι} {E₁ : Set (Finset ι)} 
     (by simp [Finset.insert_subset_iff, hnσ, hvσ, hwσ])
     (by rw [hcard, card_triple (by simp) (by simp) (by simp [htv.symm])])
   rw [eqSing ((mem_splitComplex_none_v_t htv).mp (heq ▸ hσ))]
+
 private lemma nv_links_empty {u v : ι} (hP : (K.vertexLink v).IsLinkPath)
     (huV : u ∈ (K.vertexLink v).vertices)
     (hu1 : ({y : ι | lkAdj (K.vertexLink v) u y}).ncard = 1) :
@@ -456,6 +486,7 @@ private lemma nv_links_empty {u v : ι} (hP : (K.vertexLink v).IsLinkPath)
   exact ⟨b₂, hb₂u, hendL, hnone_P, ends_pair hnone_P (by simp [huv.symm])
     (hdeg1 (some v) (some u) fun y ↦ by rw [hnone_adj]; simp [huv.symm])
     (hdeg1 (some u) (some v) fun y ↦ by rw [hnone_adj]; simp [huv]), hv_pair.1, hv_pair.2.1⟩
+
 private lemma split_cases [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁) (P : Set (Finset ι) → Prop)
     (hinv : ∀ E : Set (Finset ι),
@@ -544,6 +575,7 @@ private lemma split_cases [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     have hv := hgo false hP₂ hb₂u hend₂ (fun _ _ ↦ Option.some_ne_none _) (by simpa using h2)
     exact hint hP L₁ L₂ b₁ b₂ hd₁ hd₂ hinter hb₁₂ hendL hadj h1 h2
       hn.1 hn.2.1 hn.2.2 hv.1 hv.2.1 hv.2.2
+
 /-- Truncated corner splitting preserves `IsSurfaceTriangulation`. -/
 theorem IsSurfaceTriangulation.isSurfaceTriangulation_truncatedCornerSplit (hK :
     K.IsSurfaceTriangulation) {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit
@@ -614,6 +646,7 @@ theorem IsSurfaceTriangulation.isSurfaceTriangulation_truncatedCornerSplit (hK :
       exact iff_of_true (hm₁ a haL) (hm₁ b hbL)
     · exact iff_of_false (fun he ↦ hx₁ (memV_adj ((h1 x a).mp ⟨he, haL⟩).symm))
         (fun he ↦ hx₁ (memV_adj ((h1 x b).mp ⟨he, hbL⟩).symm))
+
 private lemma bd_pure_one (M : AbstractSimplicialComplex ι) :
     (M.pseudomanifoldBoundary 2).IsPure 1 := by
   rw [← pseudomanifoldBoundary_toPreAbstractSimplicialComplex]
@@ -623,6 +656,7 @@ private lemma bd_pure_one (M : AbstractSimplicialComplex ι) :
     (PreAbstractSimplicialComplex.isBoundaryRidge_iff.mp hρ).1
   exact ⟨ρ, PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_iff.mpr
     ⟨(M.isRelLowerSet_faces hr.1).1, ρ, hρ, Finset.Subset.refl ρ⟩, hsub, hr.2⟩
+
 private lemma be_iff_deg_one {M : AbstractSimplicialComplex ι} (hM : M.IsSurfaceTriangulation)
     (a b : ι) :
     M.IsBoundaryEdge a b ↔ a ≠ b ∧ ({w : ι | lkAdj (M.vertexLink a) b w}).ncard = 1 := by
@@ -633,6 +667,7 @@ private lemma be_iff_deg_one {M : AbstractSimplicialComplex ι} (hM : M.IsSurfac
   exact (hM.isBoundaryEdge_iff_link_deg_one (oneSkeleton_adj.mpr ⟨hab,
     (M.isRelLowerSet_faces (lkAdj_iff.mp hw).2.2.2).2
       (by simp [Finset.insert_subset_iff]) (Finset.insert_nonempty _ _)⟩)).mpr h1
+
 private lemma be_iff_ends {M : AbstractSimplicialComplex ι} (hM : M.IsSurfaceTriangulation) {a p q :
     ι} (hend : lEnds (M.vertexLink a) = {p, q}) (z : ι) : M.IsBoundaryEdge a z ↔ z = p ∨ z = q := by
   rw [be_iff_deg_one hM]; refine ⟨fun ⟨_, h1⟩ ↦ ?_, fun hz ↦ ?_⟩
@@ -640,6 +675,7 @@ private lemma be_iff_ends {M : AbstractSimplicialComplex ι} (hM : M.IsSurfaceTr
     simpa using (hend ▸ ⟨memV_adj hw.symm, h1⟩ : z ∈ ({p, q} : Set ι))
   · have hz_in : z ∈ lEnds (M.vertexLink a) := by rw [hend]; simpa using hz
     exact ⟨(mem_vertices_vertexLink_iff.mp hz_in.1).ne, hz_in.2⟩
+
 private lemma splitComplex_be_some (hK : K.IsSurfaceTriangulation) {v : ι} {E₁ : Set (Finset ι)} {S
     : Set ι} (hK' : (splitComplex K v E₁ S).IsSurfaceTriangulation) {x y : ι} (hxv : x ≠ v) (hyv : y
     ≠ v) : (splitComplex K v E₁ S).IsBoundaryEdge (some x) (some y) ↔ K.IsBoundaryEdge x y := by
@@ -655,6 +691,7 @@ private lemma splitComplex_be_some (hK : K.IsSurfaceTriangulation) {v : ι} {E�
     exact ⟨fun ⟨c, d, hc, hd, hcd⟩ ↦
         ((elim_liftVx x v E₁ c d).symm.trans (by simp [hc]) : c = y) ▸ ⟨d, hcd, hd⟩,
       fun ⟨d, hyd, hdw⟩ ↦ ⟨y, d, liftVx_ne hyv, hdw, hyd⟩⟩, Set.ncard_image_of_injective _ hψ]
+
 private lemma splitComplex_bd_cycle (hK : K.IsOncePuncturedSurfaceTriangulation) {u v y₁ y₂ : ι} {E₁
     : Set (Finset ι)} (hP : (K.vertexLink v).IsLinkPath) (hK' : (splitComplex K v E₁
     {u}).IsSurfaceTriangulation) (hyne : y₁ ≠ y₂) (hendL : lEnds (K.vertexLink v) = {y₁, y₂})
@@ -685,6 +722,7 @@ private lemma splitComplex_bd_cycle (hK : K.IsOncePuncturedSurfaceTriangulation)
   · by_cases hzv : z = v <;> [skip; (rw [splitComplex_be_some hsurf hK' hxv hzv]; simp [hxv, hzv])]
     subst z; rw [isBoundaryEdge_comm, hbe_v, isBoundaryEdge_comm (u := x), hv_be]
     simp only [reduceCtorEq, Option.some.injEq, false_or, hxv, false_and, and_true]; exact hres x
+
 /-- Truncated corner splitting preserves `IsOncePuncturedSurfaceTriangulation`. -/
 theorem IsOncePuncturedSurfaceTriangulation.truncatedCornerSplit
     (hK : K.IsOncePuncturedSurfaceTriangulation) {u v : ι} {E₁ : Set (Finset ι)}
@@ -705,10 +743,12 @@ theorem IsOncePuncturedSurfaceTriangulation.truncatedCornerSplit
     rw [truncatedCornerSplit_eq_splitComplex] at hK's ⊢
     exact isOncePuncturedSurfaceTriangulation_iff.mpr
       ⟨hK's, splitComplex_bd_cycle hK hP hK's hb₁₂ hendL hn_end hv_end⟩
+
 private def optionNeNoneEquiv (ι : Type*) : {x : Option ι // x ≠ none} ≃ ι :=
   ⟨fun x ↦ Option.get x.1 (Option.isSome_iff_ne_none.mpr x.2),
    fun x ↦ ⟨some x, Option.some_ne_none x⟩,
    fun ⟨x, hx⟩ ↦ by cases x with | none => exact (hx rfl).elim | some _ => rfl, fun _ ↦ rfl⟩
+
 /-- Shrinking the newly created boundary edge `{some v, none}` in `K.truncatedCornerSplit u v E₁`
 recovers `K` up to canonical simplicial equivalence ($\mathrm{sh} \circ \mathrm{sp} \simeq
 \mathrm{id}$). -/
@@ -769,20 +809,24 @@ def edgeShrinkTruncatedCornerSplitEquiv (hK : K.IsSurfaceTriangulation) {u v : �
           exact ⟨fun ⟨_, ⟨a, haω, rfl⟩, hx⟩ ↦ ⟨a, haω, (hq_val a).symm.trans hx⟩,
             fun ⟨a, haω, hx⟩ ↦ ⟨q a, ⟨a, haω, rfl⟩, (hq_val a).trans hx⟩⟩]
       rw [truncatedCornerSplit_eq_splitComplex] at hω; exact img_elim_mem hvu hω
+
 @[simp] theorem edgeShrinkTruncatedCornerSplitEquiv_apply_some (hK : K.IsSurfaceTriangulation)
     {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁) (w : ι)
     (hw : (some w : Option ι) ≠ none) :
     edgeShrinkTruncatedCornerSplitEquiv hK hsplit ⟨some w, hw⟩ = w := by rfl
+
 @[simp] theorem edgeShrinkTruncatedCornerSplitEquiv_symm_apply (hK : K.IsSurfaceTriangulation)
     {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁) (w : ι) :
     (edgeShrinkTruncatedCornerSplitEquiv hK hsplit).symm w = ⟨some w, Option.some_ne_none w⟩ := by
   rfl
+
 /-- Evaluating `edgeShrinkTruncatedCornerSplitEquiv` recovers the underlying vertex under `some`. -/
 theorem some_edgeShrinkTruncatedCornerSplitEquiv_apply (hK : K.IsSurfaceTriangulation) {u v : ι}
     {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁)
     (x : {y : Option ι // y ≠ none}) :
     some (edgeShrinkTruncatedCornerSplitEquiv hK hsplit x) = x.1 := by
   rcases x with ⟨_ | _, hx⟩ <;> [exact (hx rfl).elim; rfl]
+
 /-- Truncated corner splitting preserves the Euler characteristic of a surface triangulation. -/
 theorem IsSurfaceTriangulation.eulerChar_truncatedCornerSplit (hK : K.IsSurfaceTriangulation)
     {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁) :
@@ -832,16 +876,20 @@ theorem IsSurfaceTriangulation.eulerChar_truncatedCornerSplit (hK : K.IsSurfaceT
   obtain ⟨a₂, ha₂, heq₂⟩ := (hVv ▸ mem_vertices_vertexLink_iff.mpr hvx :
     some x ∈ insert none (Option.some '' L₂.vertices)).resolve_left (by simp)
   rw [← hinter]; exact ⟨someInj heq₁ ▸ ha₁, someInj heq₂ ▸ ha₂⟩
+
 private def cycNV [DecidableEq ι] (v : ι) (a b c : Option ι) : Bool :=
   decide ((a = none ∧ b = some v) ∨ (b = none ∧ c = some v) ∨ (c = none ∧ a = some v))
+
 private lemma cycNV_swap [DecidableEq ι] {v : ι} {a b c : Option ι} (hab : a ≠ b) (hbc : b ≠ c) (hac
     : a ≠ c) (hn : a = none ∨ b = none ∨ c = none) (hv : a = some v ∨ b = some v ∨ c = some v) :
     cycNV v b a c = !cycNV v a b c ∧ cycNV v a c b = !cycNV v a b c := by
   have hab' := hab.symm; have hbc' := hbc.symm; have hac' := hac.symm
   rcases hn with rfl | rfl | rfl <;> rcases hv with h | h | h <;>
     first | simp at h | (cases h; simp_all [cycNV])
+
 private abbrev bothNV [DecidableEq ι] (v : ι) (a b c : Option ι) : Prop :=
   none ∈ ({a, b, c} : Finset (Option ι)) ∧ some v ∈ ({a, b, c} : Finset (Option ι))
+
 private lemma triple_dichotomy [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)} (huv : u ≠ v)
     {a b c : Option ι} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (hm : ({a, b, c} : Finset (Option ι)) ∈ splitComplex K v E₁ {u}) :
@@ -858,10 +906,12 @@ private lemma triple_dichotomy [DecidableEq ι] {u v : ι} {E₁ : Set (Finset �
   · rcases hsub hboth.2 with h0 | ⟨x, hx, hxv⟩ <;>
       [simp at h0; exact ((mem_vertexLink_iff.mp helk).2.1 (someInj hxv ▸ hx)).elim]
   · rcases hsub hboth.1 with h0 | ⟨_, _, h0⟩ <;> simp at h0
+
 private lemma mem_nv_u [DecidableEq ι] {v u : ι} (x : Option ι) {p q r : Option ι}
     (hx : x ∈ ({p, q, r} : Finset (Option ι)))
     (heq : ({p, q, r} : Finset (Option ι)) = {none, some v, some u}) :
     x = none ∨ x = some v ∨ x = some u := by rw [heq] at hx; simpa using hx
+
 private lemma orient_mixed_u [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)} (huv : u ≠ v) {o : ι →
     ι → ι → Bool} (halt : ∀ a b c : ι, a ≠ b → b ≠ c → a ≠ c → ({a, b, c} : Finset ι) ∈ K → o b a c
     = !o a b c ∧ o a c b = !o a b c) (b₀ : Bool) (hval1 : ∀ x, x ≠ v → x ≠ u → ({v, u, x} : Finset
@@ -896,6 +946,7 @@ private lemma orient_mixed_u [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)
         and_false, false_and, or_self, decide_false, Bool.not_false]
       rw [(halt v u x huv.symm hxu.symm hxv.symm hmem).1, hval2 x hxv hxu hmem he2]
       cases o v u x <;> decide
+
 private lemma splitComplex_orientable_of_orientation [DecidableEq ι] {u v : ι} {E₁ : Set (Finset ι)}
     (hvu : K.oneSkeleton.Adj v u) {o : ι → ι → ι → Bool} (halt : ∀ a b c : ι, a ≠ b → b ≠ c → a ≠ c
     → ({a, b, c} : Finset ι) ∈ K → o b a c = !o a b c ∧ o a c b = !o a b c) (hcompat : ∀ a b c d :
@@ -987,6 +1038,7 @@ private lemma splitComplex_orientable_of_orientation [DecidableEq ι] {u v : ι}
       · exact hcd (congrArg some heq)
     simp only [o', ite_eq_right hnb1, ite_eq_right hnb2]
     exact hcompat (π a) (π b) (π c) (π d) ha1 hc1 hb1 hc2 hb2 hcd_π hm1 hm2
+
 /-- Truncated corner splitting preserves and reflects combinatorial orientability under
 `IsTruncatedLinkSplit`. -/
 theorem isCombinatoriallyOrientable_truncatedCornerSplit_iff {u v : ι} {E₁ : Set (Finset ι)} (hsplit
@@ -1025,6 +1077,7 @@ theorem isCombinatoriallyOrientable_truncatedCornerSplit_iff {u v : ι} {E₁ : 
       (fun h ↦ he2 (h.symm ▸ ((h1 u y₁).mpr huy₁).1)) hm₁ hm
     cases ha : o v u y₁ <;> cases hb : o v u x <;>
       [exact (hne (ha.trans hb.symm)).elim; rfl; rfl; exact (hne (ha.trans hb.symm)).elim]
+
 /-- On any once-punctured surface triangulation, `truncatedCornerSplit` is a Möbius band
 triangulation if and only if the original triangulation is. -/
 theorem IsOncePuncturedSurfaceTriangulation.isMobiusBand_truncatedCornerSplit_iff
@@ -1036,12 +1089,14 @@ theorem IsOncePuncturedSurfaceTriangulation.isMobiusBand_truncatedCornerSplit_if
     hK.isSurfaceTriangulation.eulerChar_truncatedCornerSplit hsplit]
   exact ⟨fun ⟨_, hno, hχ⟩ ↦ ⟨hK, hno, hχ⟩, fun ⟨_, hno, hχ⟩ ↦
     ⟨hK.truncatedCornerSplit hsplit, hno, hχ⟩⟩
+
 /-- Truncated corner splitting preserves `IsMobiusBandTriangulation`. -/
 theorem IsMobiusBandTriangulation.isMobiusBandTriangulation_truncatedCornerSplit (hK :
     K.IsMobiusBandTriangulation) {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit
     (K.vertexLink v) u E₁) : (K.truncatedCornerSplit u v E₁).IsMobiusBandTriangulation :=
   ((isMobiusBandTriangulation_iff.mp hK).1.isMobiusBand_truncatedCornerSplit_iff
     hsplit).mpr hK
+
 /-- Truncated corner splitting preserves `IsDiskTriangulation`. -/
 theorem IsDiskTriangulation.isDiskTriangulation_truncatedCornerSplit (hK : K.IsDiskTriangulation)
     {u v : ι} {E₁ : Set (Finset ι)} (hsplit : IsTruncatedLinkSplit (K.vertexLink v) u E₁) :
@@ -1069,6 +1124,7 @@ private lemma isTruncatedLinkSplit_diskSingleTriangle :
     fun hc ↦ hsurf.not_isBoundaryEdge_of_isInteriorVertex (isInteriorVertex_iff.mpr hc)
       ((hsurf.isBoundaryEdge_iff_link_deg_one hadj01.symm).mpr hdeg1),
     mem_vertices_vertexLink_iff.mpr hadj01.symm, Or.inl ⟨hdeg1, Or.inl rfl⟩⟩
+
 /-- Active witness certifying non-vacuity of `IsTruncatedLinkSplit` on `Fin 3`. -/
 theorem exists_isTruncatedLinkSplit_fin_three :
     ∃ (K : AbstractSimplicialComplex (Fin 3)) (u v : Fin 3) (E₁ : Set (Finset (Fin 3))),
@@ -1076,6 +1132,7 @@ theorem exists_isTruncatedLinkSplit_fin_three :
   ⟨diskSingleTriangle, 0, 1, ∅,
     (isDiskTriangulation_iff.mp isDiskTriangulation_diskSingleTriangle).1,
     isTruncatedLinkSplit_diskSingleTriangle⟩
+
 /-- Positive and negative witnesses for `IsTruncatedCorner` on `Fin 3`. -/
 theorem exists_isTruncatedCorner_and_not_fin_three :
     (∃ K : AbstractSimplicialComplex (Fin 3), K.IsTruncatedCorner 0 1) ∧

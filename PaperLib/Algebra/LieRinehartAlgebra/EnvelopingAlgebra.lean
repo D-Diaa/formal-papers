@@ -80,28 +80,36 @@ variable {R A L B C : Type*} [CommRing R] [CommRing A] [Algebra R A]
 @[ext] theorem ext {p q : EnvelopingPair R A L B}
     (hA : ∀ a : A, p.algHom a = q.algHom a) (hL : ∀ x : L, p.lieHom x = q.lieHom x) : p = q := by
   cases p; cases q; congr 1; exacts [AlgHom.ext hA, LinearMap.ext hL]
+
 @[simp, grind =] theorem map_lie (p : EnvelopingPair R A L B) (x y : L) :
     p.lieHom ⁅x, y⁆ = p.lieHom x * p.lieHom y - p.lieHom y * p.lieHom x := p.map_lie' x y
+
 @[simp, grind =] theorem map_smul_left (p : EnvelopingPair R A L B) (a : A) (x : L) :
     p.lieHom (a • x) = p.algHom a * p.lieHom x := p.map_smul_left' a x
+
 @[simp, grind =] theorem comm_apply (p : EnvelopingPair R A L B) (x : L) (a : A) :
     p.lieHom x * p.algHom a - p.algHom a * p.lieHom x = p.algHom ⁅x, a⁆ := p.comm_apply' x a
+
 /-- Rewriting form moving `p.lieHom x` past `p.algHom a` via the anchor action. -/
 theorem lieHom_mul_algHom (p : EnvelopingPair R A L B) (x : L) (a : A) :
     p.lieHom x * p.algHom a = p.algHom a * p.lieHom x + p.algHom ⁅x, a⁆ := by
   rw [← p.comm_apply x a, add_sub_cancel]
+
 /-- Postcomposition of an admissible Rinehart pair `p` with `Φ : B →ₐ[R] C`. -/
 def compAlgHom (Φ : B →ₐ[R] C) (p : EnvelopingPair R A L B) : EnvelopingPair R A L C where
   algHom := Φ.comp p.algHom; lieHom := Φ.toLinearMap.comp p.lieHom
   map_lie' _ _ := by simp [p.map_lie]
   map_smul_left' _ _ := by simp [p.map_smul_left]
   comm_apply' _ _ := by simp [← map_mul, ← map_sub, p.comm_apply]
+
 /-- Componentwise unfolding of `EnvelopingPair.compAlgHom`. -/
 theorem compAlgHom_def (Φ : B →ₐ[R] C) (p : EnvelopingPair R A L B) :
     (p.compAlgHom Φ).algHom = Φ.comp p.algHom ∧
       (p.compAlgHom Φ).lieHom = Φ.toLinearMap.comp p.lieHom := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem compAlgHom_algHom (Φ : B →ₐ[R] C) (p : EnvelopingPair R A L B) :
     (p.compAlgHom Φ).algHom = Φ.comp p.algHom := rfl
+
 @[simp, grind =] theorem compAlgHom_lieHom (Φ : B →ₐ[R] C) (p : EnvelopingPair R A L B) :
     (p.compAlgHom Φ).lieHom = Φ.toLinearMap.comp p.lieHom := rfl
 end Basic
@@ -115,8 +123,10 @@ def toLieHom (p : EnvelopingPair R A L B) : L →ₗ⁅R⁆ B where
   toLinearMap := p.lieHom
   map_lie' {x y} := by
     change p.lieHom ⁅x, y⁆ = ⁅p.lieHom x, p.lieHom y⁆; rw [p.map_lie, Ring.lie_def]
+
 @[simp, grind =] theorem toLieHom_apply (p : EnvelopingPair R A L B) (x : L) :
     p.toLieHom x = p.lieHom x := rfl
+
 /-- Construct an `EnvelopingPair` from `iA : A →ₐ[R] B` and `iL : L →ₗ⁅R⁆ B`. -/
 def ofLieHom (iA : A →ₐ[R] B) (iL : L →ₗ⁅R⁆ B)
     (hsmul : ∀ (a : A) (x : L), iL (a • x) = iA a * iL x)
@@ -125,12 +135,15 @@ def ofLieHom (iA : A →ₐ[R] B) (iL : L →ₗ⁅R⁆ B)
   algHom := iA; lieHom := iL.toLinearMap
   map_lie' x y := by change iL ⁅x, y⁆ = iL x * iL y - iL y * iL x; rw [iL.map_lie, Ring.lie_def]
   map_smul_left' := hsmul; comm_apply' := hcomm
+
 /-- Componentwise unfolding of `EnvelopingPair.ofLieHom`. -/
 theorem ofLieHom_def (iA : A →ₐ[R] B) (iL : L →ₗ⁅R⁆ B) (hsmul) (hcomm) :
     (ofLieHom iA iL hsmul hcomm).algHom = iA ∧
       (ofLieHom iA iL hsmul hcomm).lieHom = iL.toLinearMap := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem ofLieHom_algHom (iA : A →ₐ[R] B) (iL : L →ₗ⁅R⁆ B) (hsmul) (hcomm) :
     (ofLieHom iA iL hsmul hcomm).algHom = iA := rfl
+
 @[simp, grind =] theorem ofLieHom_lieHom (iA : A →ₐ[R] B) (iL : L →ₗ⁅R⁆ B) (hsmul) (hcomm) :
     (ofLieHom iA iL hsmul hcomm).lieHom = iL.toLinearMap := rfl
 end LieHomBridge
@@ -153,6 +166,7 @@ inductive EnvelopingRel : TensorAlgebra R (A × L) → TensorAlgebra R (A × L) 
   /-- Anchor commutator compatibility `j_L(x) * j_A(a) - j_A(a) * j_L(x) ~ j_A(⁅x, a⁆)`. -/
   | comm_apply (x : L) (a : A) : EnvelopingRel
       (.ι R (0, x) * .ι R (a, 0) - .ι R (a, 0) * .ι R (0, x)) (.ι R (⁅x, a⁆, 0))
+
 /-- Rinehart universal enveloping algebra `V(A, L) = RingQuot (EnvelopingRel R A L)`. -/
 abbrev EnvelopingAlgebra : Type _ := RingQuot (EnvelopingRel R A L)
 end EnvelopingConstruction
@@ -164,14 +178,18 @@ variable (R A L : Type*) [CommRing R] [CommRing A] [Algebra R A]
 /-- Canonical `R`-algebra quotient projection `TensorAlgebra R (A × L) →ₐ[R] V(A, L)`. -/
 def mkAlgHom : TensorAlgebra R (A × L) →ₐ[R] EnvelopingAlgebra R A L :=
   RingQuot.mkAlgHom R (EnvelopingRel R A L)
+
 /-- Definitional identification of `mkAlgHom R A L` with `RingQuot.mkAlgHom`. -/
 theorem mkAlgHom_def : mkAlgHom R A L = RingQuot.mkAlgHom R (EnvelopingRel R A L) := rfl
+
 /-- The quotient projection `mkAlgHom R A L` is surjective. -/
 theorem mkAlgHom_surjective : Function.Surjective (mkAlgHom R A L) :=
   RingQuot.mkAlgHom_surjective R (EnvelopingRel R A L)
+
 /-- The quotient projection `mkAlgHom R A L` identifies pairs related by `EnvelopingRel`. -/
 theorem mkAlgHom_rel {s t : TensorAlgebra R (A × L)} (h : EnvelopingRel R A L s t) :
     mkAlgHom R A L s = mkAlgHom R A L t := RingQuot.mkAlgHom_rel R h
+
 /-- Canonical `R`-algebra homomorphism `ι_A : A →ₐ[R] EnvelopingAlgebra R A L`. -/
 def ιA : A →ₐ[R] EnvelopingAlgebra R A L :=
   AlgHom.ofLinearMap
@@ -181,43 +199,55 @@ def ιA : A →ₐ[R] EnvelopingAlgebra R A L :=
     fun a b ↦ by
       simp only [LinearMap.comp_apply, LinearMap.inl_apply, AlgHom.toLinearMap_apply]
       rw [mkAlgHom_rel R A L (EnvelopingRel.map_mul a b), map_mul]
+
 /-- Definitional unfolding of `ιA R A L a` via `mkAlgHom` and `TensorAlgebra.ι`. -/
 theorem ιA_def (a : A) : ιA R A L a = mkAlgHom R A L (TensorAlgebra.ι R (a, (0 : L))) := rfl
+
 /-- Canonical `R`-linear map `ι_L : L →ₗ[R] EnvelopingAlgebra R A L`. -/
 def ιL : L →ₗ[R] EnvelopingAlgebra R A L :=
   (mkAlgHom R A L).toLinearMap.comp ((TensorAlgebra.ι R).comp (LinearMap.inr R A L))
+
 /-- Definitional unfolding of `ιL R A L x` via `mkAlgHom` and `TensorAlgebra.ι`. -/
 theorem ιL_def (x : L) : ιL R A L x = mkAlgHom R A L (TensorAlgebra.ι R ((0 : A), x)) := rfl
 variable {R A L}
 @[simp, grind =] theorem mkAlgHom_ι_apply (a : A) (x : L) :
     mkAlgHom R A L (TensorAlgebra.ι R (a, x)) = ιA R A L a + ιL R A L x := by
   rw [show (a, x) = (a, (0 : L)) + ((0 : A), x) by simp, map_add, map_add, ← ιA_def, ← ιL_def]
+
 /-- `ιA R A L` commutes with `algebraMap R A`. -/
 @[grind =] theorem ιA_algebraMap (r : R) :
     ιA R A L (algebraMap R A r) = algebraMap R (EnvelopingAlgebra R A L) r := (ιA R A L).commutes r
+
 @[simp, grind =] theorem ιL_lie (x y : L) :
     ιL R A L ⁅x, y⁆ = ιL R A L x * ιL R A L y - ιL R A L y * ιL R A L x := by
   rw [ιL_def, mkAlgHom_rel R A L (.map_lie x y), map_sub, map_mul, map_mul, ← ιL_def, ← ιL_def]
+
 @[simp, grind =] theorem ιL_smul (a : A) (x : L) :
     ιL R A L (a • x) = ιA R A L a * ιL R A L x := by
   rw [ιL_def, mkAlgHom_rel R A L (.map_smul a x), map_mul, ← ιA_def, ← ιL_def]
+
 /-- Anchor commutator identity `ιL x * ιA a - ιA a * ιL x = ιA ⁅x, a⁆`. -/
 @[grind =] theorem ιL_mul_ιA_sub (x : L) (a : A) :
     ιL R A L x * ιA R A L a - ιA R A L a * ιL R A L x = ιA R A L ⁅x, a⁆ := by
   rw [ιA_def, ιL_def, ← map_mul (mkAlgHom R A L), ← map_mul (mkAlgHom R A L),
     ← map_sub (mkAlgHom R A L), mkAlgHom_rel R A L (.comm_apply x a), ← ιA_def]
+
 /-- Commutation rule moving `ιL x` past `ιA a` in `EnvelopingAlgebra R A L`. -/
 @[simp, grind =] theorem ιL_mul_ιA (x : L) (a : A) :
     ιL R A L x * ιA R A L a = ιA R A L a * ιL R A L x + ιA R A L ⁅x, a⁆ := by
   rw [← ιL_mul_ιA_sub x a, add_sub_cancel]
+
 variable (R A L) in
 /-- The canonical admissible Rinehart pair `(ι_A, ι_L)` into `EnvelopingAlgebra R A L`. -/
 def canonicalPair : EnvelopingPair R A L (EnvelopingAlgebra R A L) :=
   ⟨ιA R A L, ιL R A L, ιL_lie, ιL_smul, ιL_mul_ιA_sub⟩
+
 /-- Componentwise unfolding of `canonicalPair R A L` into `ιA` and `ιL`. -/
 theorem canonicalPair_def :
     (canonicalPair R A L).algHom = ιA R A L ∧ (canonicalPair R A L).lieHom = ιL R A L := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem canonicalPair_algHom : (canonicalPair R A L).algHom = ιA R A L := rfl
+
 @[simp, grind =] theorem canonicalPair_lieHom : (canonicalPair R A L).lieHom = ιL R A L := rfl
 
 section LieHomCanonical
@@ -225,6 +255,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 variable (R A L) in
 /-- Canonical Lie `R`-algebra homomorphism `L →ₗ⁅R⁆ EnvelopingAlgebra R A L`. -/
 def ιLLieHom : L →ₗ⁅R⁆ EnvelopingAlgebra R A L := (canonicalPair R A L).toLieHom
+
 @[simp, grind =] theorem ιLLieHom_apply (x : L) : ιLLieHom R A L x = ιL R A L x := rfl
 end LieHomCanonical
 
@@ -233,14 +264,17 @@ variable {B : Type*} [Ring B] [Algebra R B]
 /-- Lift an admissible Rinehart pair `p` to `TensorAlgebra R (A × L) →ₐ[R] B`. -/
 def preTensorAlgHom (p : EnvelopingPair R A L B) : TensorAlgebra R (A × L) →ₐ[R] B :=
   TensorAlgebra.lift R (p.algHom.toLinearMap.coprod p.lieHom)
+
 /-- Definitional unfolding of `preTensorAlgHom p` as a `TensorAlgebra.lift`. -/
 theorem preTensorAlgHom_def (p : EnvelopingPair R A L B) :
     preTensorAlgHom p = TensorAlgebra.lift R (p.algHom.toLinearMap.coprod p.lieHom) := rfl
+
 /-- The tensor-algebra lift `preTensorAlgHom p` respects `EnvelopingRel`. -/
 theorem preTensorAlgHom_rel (p : EnvelopingPair R A L B)
     {s t : TensorAlgebra R (A × L)} (h : EnvelopingRel R A L s t) :
     preTensorAlgHom p s = preTensorAlgHom p t := by
   cases h <;> simp [preTensorAlgHom, p.map_lie, p.map_smul_left, p.comm_apply]
+
 /-- Universal mapping equivalence `EnvelopingPair R A L B ≃ (EnvelopingAlgebra R A L →ₐ[R] B)`. -/
 def liftEquiv : EnvelopingPair R A L B ≃ (EnvelopingAlgebra R A L →ₐ[R] B) where
   toFun p := RingQuot.liftAlgHom R ⟨preTensorAlgHom p, fun _ _ h ↦ preTensorAlgHom_rel p h⟩
@@ -254,23 +288,31 @@ def liftEquiv : EnvelopingPair R A L B ≃ (EnvelopingAlgebra R A L →ₐ[R] B)
       simp [preTensorAlgHom]
     · ext; change RingQuot.liftAlgHom R _ (RingQuot.mkAlgHom R _ _) = Φ (ιL R A L _)
       simp [preTensorAlgHom]
+
 /-- Definitional unfolding of `liftEquiv p` as `RingQuot.liftAlgHom` of `preTensorAlgHom p`. -/
 theorem liftEquiv_def (p : EnvelopingPair R A L B) : liftEquiv p =
     RingQuot.liftAlgHom R ⟨preTensorAlgHom p, fun _ _ h ↦ preTensorAlgHom_rel p h⟩ := rfl
+
 @[simp, grind =] theorem liftEquiv_ιA (p : EnvelopingPair R A L B) (a : A) :
     liftEquiv p (ιA R A L a) = p.algHom a := by
   change ((liftEquiv.symm (liftEquiv p)).algHom) a = p.algHom a; rw [_root_.Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem liftEquiv_ιL (p : EnvelopingPair R A L B) (x : L) :
     liftEquiv p (ιL R A L x) = p.lieHom x := by
   change ((liftEquiv.symm (liftEquiv p)).lieHom) x = p.lieHom x; rw [_root_.Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem liftEquiv_comp_ιA (p : EnvelopingPair R A L B) :
     (liftEquiv p).comp (ιA R A L) = p.algHom := AlgHom.ext (liftEquiv_ιA p)
+
 @[simp, grind =] theorem liftEquiv_comp_ιL (p : EnvelopingPair R A L B) :
     (liftEquiv p).toLinearMap.comp (ιL R A L) = p.lieHom := LinearMap.ext (liftEquiv_ιL p)
+
 @[simp, grind =] theorem liftEquiv_symm_algHom (Φ : EnvelopingAlgebra R A L →ₐ[R] B) :
     (liftEquiv.symm Φ).algHom = Φ.comp (ιA R A L) := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_lieHom (Φ : EnvelopingAlgebra R A L →ₐ[R] B) :
     (liftEquiv.symm Φ).lieHom = Φ.toLinearMap.comp (ιL R A L) := rfl
+
 /-- Extensionality for `EnvelopingAlgebra R A L →ₐ[R] B` on `ιA` and `ιL`. -/
 @[ext] theorem hom_ext {f g : EnvelopingAlgebra R A L →ₐ[R] B}
     (hA : f.comp (ιA R A L) = g.comp (ιA R A L))
@@ -289,6 +331,7 @@ end Lift
   | ι p => rcases p with ⟨a, x⟩; rw [mkAlgHom_ι_apply]; exact hadd _ _ (hA a) (hL x)
   | mul _ _ ih₁ ih₂ => rw [map_mul]; exact hmul _ _ ih₁ ih₂
   | add _ _ ih₁ ih₂ => rw [map_add]; exact hadd _ _ ih₁ ih₂
+
 /-- `EnvelopingAlgebra R A L` is generated as an `R`-algebra by `Set.range ιA ∪ Set.range ιL`. -/
 @[simp] theorem adjoin_range_ιA_union_ιL :
     Algebra.adjoin R (Set.range (ιA R A L) ∪ Set.range (ιL R A L)) = ⊤ :=
@@ -308,35 +351,45 @@ def mapPair (σ : A₁ →ₐ[R] A₂) (f : L₁ →ₗ⁅σ⁆ L₂) :
   map_lie' _ _ := by simp
   map_smul_left' _ _ := by simp [f.map_smul_apply]
   comm_apply' _ _ := by simp [← f.apply_lie]
+
 /-- Functorial `R`-algebra homomorphism `V(σ, f) : V(A₁, L₁) →ₐ[R] V(A₂, L₂)`. -/
 def map (σ : A₁ →ₐ[R] A₂) (f : L₁ →ₗ⁅σ⁆ L₂) :
     EnvelopingAlgebra R A₁ L₁ →ₐ[R] EnvelopingAlgebra R A₂ L₂ := liftEquiv (mapPair σ f)
+
 /-- Definitional unfolding of `EnvelopingAlgebra.map σ f` as `liftEquiv (mapPair σ f)`. -/
 theorem map_def (σ : A₁ →ₐ[R] A₂) (f : L₁ →ₗ⁅σ⁆ L₂) : map σ f = liftEquiv (mapPair σ f) := rfl
+
 @[simp, grind =] theorem map_ιA (σ : A₁ →ₐ[R] A₂) (f : L₁ →ₗ⁅σ⁆ L₂) (a : A₁) :
     map σ f (ιA R A₁ L₁ a) = ιA R A₂ L₂ (σ a) := liftEquiv_ιA (mapPair σ f) a
+
 @[simp, grind =] theorem map_ιL (σ : A₁ →ₐ[R] A₂) (f : L₁ →ₗ⁅σ⁆ L₂) (x : L₁) :
     map σ f (ιL R A₁ L₁ x) = ιL R A₂ L₂ (f x) := liftEquiv_ιL (mapPair σ f) x
+
 @[simp, grind =] theorem map_id :
     map (AlgHom.id R A₁) (Hom.id : L₁ →ₗ⁅AlgHom.id R A₁⁆ L₁) =
       AlgHom.id R (EnvelopingAlgebra R A₁ L₁) :=
   hom_ext (AlgHom.ext fun _ ↦ by simp) (LinearMap.ext fun _ ↦ by simp)
+
 /-- Functorial composition law for `EnvelopingAlgebra.map`. -/
 @[simp, grind =] theorem map_comp {σ₁₂ : A₁ →ₐ[R] A₂} {σ₂₃ : A₂ →ₐ[R] A₃}
     (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (g : L₂ →ₗ⁅σ₂₃⁆ L₃) :
     map (σ₂₃.comp σ₁₂) (f.comp g) = (map σ₂₃ g).comp (map σ₁₂ f) :=
   hom_ext (AlgHom.ext fun _ ↦ by simp) (LinearMap.ext fun _ ↦ by simp)
+
 /-- Functorial `R`-algebra equivalence `V(A₁, L₁) ≃ₐ[R] V(A₂, L₂)` induced by `e : L₁ ≃ₗ⁅σ⁆ L₂`. -/
 def mapEquiv (σ : A₁ ≃ₐ[R] A₂) (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     EnvelopingAlgebra R A₁ L₁ ≃ₐ[R] EnvelopingAlgebra R A₂ L₂ :=
   AlgEquiv.ofAlgHom (map σ.toAlgHom e.toHom) (map σ.symm.toAlgHom e.symm.toHom)
     (by rw [← map_comp]; exact hom_ext (AlgHom.ext fun _ ↦ by simp) (LinearMap.ext fun _ ↦ by simp))
     (by rw [← map_comp]; exact hom_ext (AlgHom.ext fun _ ↦ by simp) (LinearMap.ext fun _ ↦ by simp))
+
 /-- The underlying `R`-algebra homomorphism of `mapEquiv σ e` is `map σ.toAlgHom e.toHom`. -/
 theorem mapEquiv_def (σ : A₁ ≃ₐ[R] A₂) (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     (mapEquiv σ e).toAlgHom = map σ.toAlgHom e.toHom := rfl
+
 @[simp, grind =] theorem mapEquiv_apply (σ : A₁ ≃ₐ[R] A₂) (e : L₁ ≃ₗ⁅σ⁆ L₂)
     (u : EnvelopingAlgebra R A₁ L₁) : mapEquiv σ e u = map σ.toAlgHom e.toHom u := rfl
+
 @[simp, grind =] theorem mapEquiv_symm (σ : A₁ ≃ₐ[R] A₂) (e : L₁ ≃ₗ⁅σ⁆ L₂) :
     (mapEquiv σ e).symm = mapEquiv σ.symm e.symm := rfl
 end Functoriality
@@ -356,27 +409,36 @@ def actionPair : EnvelopingPair R A L (Module.End R A) where
   comm_apply' x a := LinearMap.ext fun b ↦ by
     change ⁅x, a * b⁆ - a * ⁅x, b⁆ = ⁅x, a⁆ * b
     rw [LieRinehartRing.leibniz_mul_right, smul_eq_mul, add_sub_cancel_left]
+
 /-- Canonical action `R`-algebra homomorphism `EnvelopingAlgebra R A L →ₐ[R] Module.End R A`. -/
 def actionAlgHom : EnvelopingAlgebra R A L →ₐ[R] Module.End R A := liftEquiv (actionPair R A L)
+
 /-- Definitional unfolding of `actionAlgHom R A L` as `liftEquiv (actionPair R A L)`. -/
 theorem actionAlgHom_def : actionAlgHom R A L = liftEquiv (actionPair R A L) := rfl
+
 @[simp, grind =] theorem actionAlgHom_ιA (a b : A) :
     actionAlgHom R A L (ιA R A L a) b = a * b := by
   change (liftEquiv (actionPair R A L) (ιA R A L a)) b = a * b
   rw [liftEquiv_ιA]; exact smul_eq_mul a b
+
 @[simp, grind =] theorem actionAlgHom_ιL (x : L) (b : A) :
     actionAlgHom R A L (ιL R A L x) b = ⁅x, b⁆ := by
   change (liftEquiv (actionPair R A L) (ιL R A L x)) b = ⁅x, b⁆; rw [liftEquiv_ιL]; rfl
+
 /-- Evaluating `actionAlgHom R A L (ιA R A L a)` at `1 : A` recovers `a`. -/
 @[grind =] theorem actionAlgHom_ιA_one (a : A) :
     actionAlgHom R A L (ιA R A L a) 1 = a := by rw [actionAlgHom_ιA, mul_one]
+
 /-- Unconditional injectivity of `ιA : A →ₐ[R] EnvelopingAlgebra R A L` over every `CommRing R`. -/
 theorem ιA_injective : Function.Injective (ιA R A L) := fun _ _ hab ↦ by
   simpa only [actionAlgHom_ιA_one] using congrArg (fun u ↦ actionAlgHom R A L u 1) hab
+
 @[simp, grind =] theorem ιA_inj {a b : A} : ιA R A L a = ιA R A L b ↔ a = b :=
   (ιA_injective R A L).eq_iff
+
 @[simp, grind =] theorem ιA_eq_zero_iff {a : A} : ιA R A L a = 0 ↔ a = 0 :=
   map_eq_zero_iff (ιA R A L) (ιA_injective R A L)
+
 /-- `EnvelopingAlgebra R A L` is nontrivial if and only if the base ring `A` is nontrivial. -/
 theorem nontrivial_iff : Nontrivial (EnvelopingAlgebra R A L) ↔ Nontrivial A := by
   refine ⟨fun hV ↦ ?_, fun _ ↦ (ιA_injective R A L).nontrivial⟩
@@ -385,6 +447,7 @@ theorem nontrivial_iff : Nontrivial (EnvelopingAlgebra R A L) ↔ Nontrivial A :
   have h10 : (1 : EnvelopingAlgebra R A L) = 0 := by
     rw [← (ιA R A L).map_one, ← (ιA R A L).map_zero, Subsingleton.elim (1 : A) 0]
   exact huv (@Subsingleton.elim _ (subsingleton_of_zero_eq_one h10.symm) u v)
+
 /-- Nontriviality instance on `EnvelopingAlgebra R A L` whenever `A` is nontrivial. -/
 instance instNontrivial [Nontrivial A] : Nontrivial (EnvelopingAlgebra R A L) :=
   (nontrivial_iff R A L).mpr ‹_›
@@ -400,9 +463,11 @@ def orderFiltration : ℕ → Submodule R (EnvelopingAlgebra R A L)
   | 0 => LinearMap.range (ιA R A L).toLinearMap
   | k + 1 => orderFiltration k ⊔
       Submodule.span R {w | ∃ u ∈ orderFiltration k, ∃ x : L, u * ιL R A L x = w}
+
 /-- Degree-zero order filtration equals `LinearMap.range (ιA R A L).toLinearMap`. -/
 theorem orderFiltration_zero :
     orderFiltration R A L 0 = LinearMap.range (ιA R A L).toLinearMap := rfl
+
 /-- Recursive step formula for `orderFiltration R A L (k + 1)`. -/
 theorem orderFiltration_succ (k : ℕ) :
     orderFiltration R A L (k + 1) = orderFiltration R A L k ⊔
@@ -410,23 +475,29 @@ theorem orderFiltration_succ (k : ℕ) :
 variable {R A L}
 @[simp, grind =] theorem mem_orderFiltration_zero {w : EnvelopingAlgebra R A L} :
     w ∈ orderFiltration R A L 0 ↔ ∃ a : A, ιA R A L a = w := Iff.rfl
+
 /-- Every scalar operator `ιA a` has filtration order `0`. -/
 theorem ιA_mem_orderFiltration_zero (a : A) : ιA R A L a ∈ orderFiltration R A L 0 := ⟨a, rfl⟩
+
 /-- The multiplicative identity `1` belongs to `orderFiltration R A L 0`. -/
 theorem one_mem_orderFiltration_zero :
     (1 : EnvelopingAlgebra R A L) ∈ orderFiltration R A L 0 := ⟨1, (ιA R A L).map_one⟩
+
 /-- Right multiplication by `ιL x` maps `orderFiltration k` into `orderFiltration (k + 1)`. -/
 theorem mul_ιL_mem_orderFiltration {k : ℕ} {u : EnvelopingAlgebra R A L}
     (hu : u ∈ orderFiltration R A L k) (x : L) :
     u * ιL R A L x ∈ orderFiltration R A L (k + 1) :=
   Submodule.mem_sup_right <| Submodule.subset_span ⟨u, hu, x, rfl⟩
+
 /-- Every generator `ιL x` belongs to `orderFiltration R A L 1`. -/
 theorem ιL_mem_orderFiltration_one (x : L) : ιL R A L x ∈ orderFiltration R A L 1 := by
   simpa only [one_mul] using
     mul_ιL_mem_orderFiltration (R := R) (A := A) (L := L) one_mem_orderFiltration_zero x
+
 /-- The order filtration is monotone with respect to degree `k : ℕ`. -/
 theorem orderFiltration_mono : Monotone (orderFiltration R A L) :=
   monotone_nat_of_le_succ fun k ↦ by rw [orderFiltration_succ]; exact le_sup_left
+
 /-- Induction principle for membership in `orderFiltration R A L (k + 1)`. -/
 @[elab_as_elim] theorem orderFiltration_succ_induction {k : ℕ}
     {motive : EnvelopingAlgebra R A L → Prop}
@@ -439,6 +510,7 @@ theorem orderFiltration_mono : Monotone (orderFiltration R A L) :=
   refine hadd u v (hbase u hu) (Submodule.span_induction ?_ hzero
     (fun x y _ _ hx hy ↦ hadd x y hx hy) (fun r x _ hx ↦ hsmul r x hx) hv)
   rintro _ ⟨u', hu', x, rfl⟩; exact hmulL u' hu' x
+
 /-- Right multiplication by `ιA a` preserves `orderFiltration R A L k` in every degree `k`. -/
 theorem mul_ιA_mem_orderFiltration {k : ℕ} {u : EnvelopingAlgebra R A L}
     (hu : u ∈ orderFiltration R A L k) (a : A) : u * ιA R A L a ∈ orderFiltration R A L k := by
@@ -454,6 +526,7 @@ theorem mul_ιA_mem_orderFiltration {k : ℕ} {u : EnvelopingAlgebra R A L}
     rw [mul_assoc, ιL_mul_ιA, mul_add, ← mul_assoc]
     exact add_mem (mul_ιL_mem_orderFiltration (ih hv a) x)
       (orderFiltration_mono (Nat.le_succ k) (ih hv ⁅x, a⁆))
+
 /-- Left multiplication by `ιA a` preserves `orderFiltration R A L k` in every degree `k`. -/
 theorem ιA_mul_mem_orderFiltration {k : ℕ} (a : A) {u : EnvelopingAlgebra R A L}
     (hu : u ∈ orderFiltration R A L k) : ιA R A L a * u ∈ orderFiltration R A L k := by
@@ -467,6 +540,7 @@ theorem ιA_mul_mem_orderFiltration {k : ℕ} (a : A) {u : EnvelopingAlgebra R A
       (fun _ hv x ↦ by rw [← mul_assoc]; exact mul_ιL_mem_orderFiltration (ih hv) x)
       (by rw [mul_zero]; exact zero_mem _) (fun _ _ h₁ h₂ ↦ by rw [mul_add]; exact add_mem h₁ h₂)
       (fun r _ hw ↦ by rw [mul_smul_comm]; exact Submodule.smul_mem _ r hw) hu
+
 /-- Multiplicativity of the order filtration: `F_p * F_q ⊆ F_{p + q}`. -/
 theorem mul_mem_orderFiltration {p q : ℕ} {u v : EnvelopingAlgebra R A L}
     (hu : u ∈ orderFiltration R A L p) (hv : v ∈ orderFiltration R A L q) :
@@ -482,6 +556,7 @@ theorem mul_mem_orderFiltration {p q : ℕ} {u v : EnvelopingAlgebra R A L}
         rw [← mul_assoc, ← Nat.add_assoc]; exact mul_ιL_mem_orderFiltration (ih hw) x)
       (by rw [mul_zero]; exact zero_mem _) (fun _ _ h₁ h₂ ↦ by rw [mul_add]; exact add_mem h₁ h₂)
       (fun r _ hw ↦ by rw [mul_smul_comm]; exact Submodule.smul_mem _ r hw) hv
+
 /-- Every element of `EnvelopingAlgebra R A L` lies in `orderFiltration R A L k` for some `k`. -/
 theorem exists_mem_orderFiltration (w : EnvelopingAlgebra R A L) :
     ∃ k : ℕ, w ∈ orderFiltration R A L k := by
@@ -493,26 +568,31 @@ theorem exists_mem_orderFiltration (w : EnvelopingAlgebra R A L) :
         (orderFiltration_mono (le_max_right p q) hq)⟩
   | hmul _ _ ihu ihv => rcases ihu, ihv with ⟨⟨p, hp⟩, ⟨q, hq⟩⟩; exact ⟨p + q,
       mul_mem_orderFiltration hp hq⟩
+
 /-- Exhaustiveness of the order filtration: `⨆ k : ℕ, orderFiltration R A L k = ⊤`. -/
 theorem iSup_orderFiltration_eq_top : (⨆ k : ℕ, orderFiltration R A L k) = ⊤ := by
   rw [eq_top_iff]; intro w _
   obtain ⟨k, hk⟩ := exists_mem_orderFiltration w; exact Submodule.mem_iSup_of_mem k hk
+
 private lemma commutator_right_add_mem {k : ℕ} {w₁ w₂ z : EnvelopingAlgebra R A L}
     (hw₁ : w₁ * z - z * w₁ ∈ orderFiltration R A L k)
     (hw₂ : w₂ * z - z * w₂ ∈ orderFiltration R A L k) :
     (w₁ + w₂) * z - z * (w₁ + w₂) ∈ orderFiltration R A L k := by
   rw [show (w₁ + w₂) * z - z * (w₁ + w₂) = (w₁ * z - z * w₁) + (w₂ * z - z * w₂) by
     rw [add_mul, mul_add]; abel]; exact add_mem hw₁ hw₂
+
 private lemma commutator_right_smul_mem {k : ℕ} (r : R) {w z : EnvelopingAlgebra R A L}
     (hw : w * z - z * w ∈ orderFiltration R A L k) :
     (r • w) * z - z * (r • w) ∈ orderFiltration R A L k := by
   rw [show (r • w) * z - z * (r • w) = r • (w * z - z * w) by
     rw [smul_mul_assoc, mul_smul_comm, smul_sub]]
   exact Submodule.smul_mem _ r hw
+
 private lemma ιA_comm_eq_zero {u v : EnvelopingAlgebra R A L}
     (hu : u ∈ orderFiltration R A L 0) (hv : v ∈ orderFiltration R A L 0) : u * v - v * u = 0 := by
   rcases mem_orderFiltration_zero.mp hu, mem_orderFiltration_zero.mp hv with ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩
   rw [← map_mul, ← map_mul, mul_comm a b, sub_self]
+
 private lemma commutator_ιA_right_mem_orderFiltration :
     ∀ {k : ℕ} {u : EnvelopingAlgebra R A L}, u ∈ orderFiltration R A L (k + 1) → ∀ a : A,
       u * ιA R A L a - ιA R A L a * u ∈ orderFiltration R A L k
@@ -536,6 +616,7 @@ private lemma commutator_ιA_right_mem_orderFiltration :
       rw [mul_assoc, ιL_mul_ιA, mul_add, ← mul_assoc, ← mul_assoc, sub_mul]; abel]
     exact add_mem (mul_ιA_mem_orderFiltration hv ⁅x, a⁆)
       (mul_ιL_mem_orderFiltration (commutator_ιA_right_mem_orderFiltration hv a) x)
+
 private lemma commutator_ιL_right_mem_orderFiltration :
     ∀ {p : ℕ} {u : EnvelopingAlgebra R A L}, u ∈ orderFiltration R A L p → ∀ y : L,
       u * ιL R A L y - ιL R A L y * u ∈ orderFiltration R A L p
@@ -552,6 +633,7 @@ private lemma commutator_ιL_right_mem_orderFiltration :
       rw [ιL_lie, mul_sub, sub_mul, mul_assoc, mul_assoc, mul_assoc]; abel]
     exact add_mem (mul_ιL_mem_orderFiltration hv ⁅x, y⁆)
       (mul_ιL_mem_orderFiltration (commutator_ιL_right_mem_orderFiltration hv y) x)
+
 /-- **Principal-symbol commutativity**: for all `p, q : ℕ` with `1 ≤ p + q`, the commutator
 `u * v - v * u` of `u ∈ F_p V(A, L)` and `v ∈ F_q V(A, L)` belongs to `F_{p + q - 1} V(A, L)`. -/
 theorem commutator_mem_orderFiltration {p q : ℕ} (hpq : 1 ≤ p + q)
@@ -609,10 +691,12 @@ def connectionOfAlgHom (Φ : EnvelopingAlgebra R A L →ₐ[R] Module.End R M)
     change Φ (ιL R A L x) (a • m) = ⁅x, a⁆ • m + a • Φ (ιL R A L x) m
     rw [← hΦ a m, ← mul_apply_eq_comp (Φ (ιL R A L x)) (Φ (ιA R A L a)) m, ← map_mul,
       ιL_mul_ιA, map_add, LinearMap.add_apply, map_mul, mul_apply_eq_comp, hΦ, hΦ, add_comm]
+
 @[simp, grind =] theorem connectionOfAlgHom_apply
     (Φ : EnvelopingAlgebra R A L →ₐ[R] Module.End R M)
     (hΦ : ∀ (a : A) (m : M), Φ (ιA R A L a) m = a • m) (x : L) (m : M) :
     connectionOfAlgHom Φ hΦ x m = Φ (ιL R A L x) m := rfl
+
 /-- Every connection restricted from an `A`-extending representation of `V(A, L)` is flat. -/
 theorem isFlat_connectionOfAlgHom (Φ : EnvelopingAlgebra R A L →ₐ[R] Module.End R M)
     (hΦ : ∀ (a : A) (m : M), Φ (ιA R A L a) m = a • m) : (connectionOfAlgHom Φ hΦ).IsFlat := by
@@ -634,6 +718,7 @@ def pairOfFlatConnection (conn : Connection R A L M) (hconn : conn.IsFlat) :
   comm_apply' x a := LinearMap.ext fun m ↦ by
     change conn x (a • m) - a • conn x m = ⁅x, a⁆ • m
     rw [conn.leibniz x a m, add_sub_cancel_right]
+
 /-- **Enveloping module equivalence**: flat `(A, L)`-connections on `M` correspond bijectively to
 `A`-extending `R`-algebra representations `EnvelopingAlgebra R A L →ₐ[R] Module.End R M`. -/
 def flatConnectionEquivAlgHom :
@@ -654,17 +739,21 @@ def flatConnectionEquivAlgHom :
     (LinearMap.ext fun x ↦ LinearMap.ext fun m ↦ by
       change (liftEquiv (pairOfFlatConnection _ _) (ιL R A L x)) m = Φ.1 (ιL R A L x) m
       rw [liftEquiv_ιL]; rfl)
+
 /-- Definitional unfolding of `(flatConnectionEquivAlgHom conn).1` via `liftEquiv`. -/
 theorem flatConnectionEquivAlgHom_def (conn : {conn : Connection R A L M // conn.IsFlat}) :
     (flatConnectionEquivAlgHom conn).1 = liftEquiv (pairOfFlatConnection conn.1 conn.2) := rfl
+
 @[simp, grind =] theorem flatConnectionEquivAlgHom_apply_ιA
     (conn : {conn : Connection R A L M // conn.IsFlat}) (a : A) (m : M) :
     (flatConnectionEquivAlgHom conn).1 (ιA R A L a) m = a • m := by
   rw [flatConnectionEquivAlgHom_def, liftEquiv_ιA]; rfl
+
 @[simp, grind =] theorem flatConnectionEquivAlgHom_apply_ιL
     (conn : {conn : Connection R A L M // conn.IsFlat}) (x : L) (m : M) :
     (flatConnectionEquivAlgHom conn).1 (ιL R A L x) m = conn.1 x m := by
   rw [flatConnectionEquivAlgHom_def, liftEquiv_ιL]; rfl
+
 @[simp, grind =] theorem flatConnectionEquivAlgHom_symm_apply
     (Φ : {Φ : EnvelopingAlgebra R A L →ₐ[R] Module.End R M //
       ∀ (a : A) (m : M), Φ (ιA R A L a) m = a • m}) (x : L) (m : M) :
@@ -684,6 +773,7 @@ def trivialToUniversalPair :
     ((UniversalEnvelopingAlgebra.ι R).comp (Trivial.lieEquiv (R := R) (g := g)).symm.toLieHom)
     (fun _ _ ↦ by simp [Algebra.smul_def])
     (fun _ _ ↦ by simp [Algebra.commutes])
+
 /-- Canonical `R`-algebra isomorphism identifying `EnvelopingAlgebra R R (Trivial R g)` with
 Mathlib's `UniversalEnvelopingAlgebra R g`. -/
 def trivialAlgEquiv :
@@ -705,21 +795,25 @@ def trivialAlgEquiv :
         simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.comp_apply,
           AlgHom.id_apply, liftEquiv_ιL]
         exact (UniversalEnvelopingAlgebra.lift_ι_apply R _ _).trans <| by simp))
+
 @[simp, grind =] theorem trivialAlgEquiv_ιA (r : R) :
     trivialAlgEquiv R g (ιA R R (Trivial R g) r) =
       algebraMap R (UniversalEnvelopingAlgebra R g) r := by
   change liftEquiv (trivialToUniversalPair R g) (ιA R R (Trivial R g) r) = _
   rw [liftEquiv_ιA]; rfl
+
 @[simp, grind =] theorem trivialAlgEquiv_ιL (u : Trivial R g) :
     trivialAlgEquiv R g (ιL R R (Trivial R g) u) = UniversalEnvelopingAlgebra.ι R u.toLie := by
   change liftEquiv (trivialToUniversalPair R g) (ιL R R (Trivial R g) u) = _
   rw [liftEquiv_ιL]; rfl
+
 /-- Evaluating `(trivialAlgEquiv R g).symm` on `UniversalEnvelopingAlgebra.ι R x`. -/
 @[grind =] theorem trivialAlgEquiv_symm_ι (x : g) :
     (trivialAlgEquiv R g).symm (UniversalEnvelopingAlgebra.ι R x) =
       ιL R R (Trivial R g) (Trivial.lieEquiv (R := R) x) :=
   (trivialAlgEquiv R g).injective <| by
     rw [AlgEquiv.apply_symm_apply, trivialAlgEquiv_ιL, Trivial.lieEquiv_apply, Trivial.toLie_mk]
+
 @[simp, grind =] theorem trivialAlgEquiv_symm_mkAlgHom_ι (x : g) :
     (trivialAlgEquiv R g).symm (UniversalEnvelopingAlgebra.mkAlgHom R g (TensorAlgebra.ι R x)) =
       ιL R R (Trivial R g) (Trivial.lieEquiv (R := R) x) := by
@@ -743,6 +837,7 @@ noncomputable def oreLieLinearMap (D : Derivation R A A) :
       map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp [add_mul, smul_add]
       map_smul' := fun r _ ↦ LinearMap.ext fun s ↦ by simp [smul_comm s r] }).comp
     (Action.ofTensorLinearEquiv (α := derivationLineLieHom D)).symm.toLinearMap
+
 @[simp, grind =] theorem oreLieLinearMap_tmul (D : Derivation R A A) (a : A) (r : R) :
     oreLieLinearMap D (Action.tmul (α := derivationLineLieHom D) a r) =
       r • (TauCeti.OreExtension.C (σ := AlgHom.id R A) (δ := D.toSigmaDerivation) a *
@@ -750,10 +845,12 @@ noncomputable def oreLieLinearMap (D : Derivation R A A) :
   rw [oreLieLinearMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     Action.ofTensorLinearEquiv_symm_apply, Action.toTensor_tmul, TensorProduct.lift.tmul]
   exact LinearMap.toSpanSingleton_apply R _ _ r
+
 private lemma oreLieLinearMap_tmul_eq_C_mul_X (D : Derivation R A A) (a : A) (r : R) :
     oreLieLinearMap D (Action.tmul (α := derivationLineLieHom D) a r) =
       TauCeti.OreExtension.C (σ := AlgHom.id R A) (δ := D.toSigmaDerivation) (r • a) *
         TauCeti.OreExtension.X := by rw [oreLieLinearMap_tmul, map_smul, smul_mul_assoc]
+
 /-- Admissible Rinehart pair from `(R, A, Action A (derivationLineLieHom D))` into `A[X; id, D]`. -/
 noncomputable def actionDerivationToOrePair (D : Derivation R A A) :
     EnvelopingPair R A (Action A (derivationLineLieHom D))
@@ -812,6 +909,7 @@ noncomputable def actionDerivationToOrePair (D : Derivation R A A) :
         simp only [C₀, ← TauCeti.OreExtension.C_mul, mul_comm c (r • a)]
       rw [mul_assoc, hXC, mul_add, ← mul_assoc, ← hcommC, mul_assoc, add_sub_cancel_left,
         ← TauCeti.OreExtension.C_mul, smul_mul_assoc, mul_smul_comm]
+
 /-- Canonical `R`-algebra isomorphism identifying `V(A, Action A (derivationLineLieHom D))` with
 `TauCeti.OreExtension (AlgHom.id R A) D.toSigmaDerivation`. -/
 noncomputable def actionDerivationOreAlgEquiv (D : Derivation R A A) :
@@ -851,28 +949,33 @@ noncomputable def actionDerivationOreAlgEquiv (D : Derivation R A A) :
           change ιA R A _ (r • b) * xGen = ιL R A _ (Action.tmul b r)
           rw [← ιL_smul, Action.smul_tmul, mul_one, LinearMap.map_smul, LinearMap.smul_apply,
             ← LinearMap.map_smul, smul_eq_mul, mul_one]))
+
 @[simp, grind =] theorem actionDerivationOreAlgEquiv_ιA (D : Derivation R A A) (a : A) :
     actionDerivationOreAlgEquiv D (ιA R A (Action A (derivationLineLieHom D)) a) =
       TauCeti.OreExtension.C a := by
   change liftEquiv (actionDerivationToOrePair D) (ιA R A _ a) = _
   rw [liftEquiv_ιA]; exact TauCeti.OreExtension.CAlgHom_eq_C a
+
 @[simp, grind =] theorem actionDerivationOreAlgEquiv_ιL_tmul (D : Derivation R A A) (a : A)
     (r : R) : actionDerivationOreAlgEquiv D (ιL R A (Action A (derivationLineLieHom D))
       (Action.tmul (α := derivationLineLieHom D) a r)) =
       r • (TauCeti.OreExtension.C a * TauCeti.OreExtension.X) := by
   change liftEquiv (actionDerivationToOrePair D) (ιL R A _ (Action.tmul a r)) = _
   rw [liftEquiv_ιL]; exact oreLieLinearMap_tmul D a r
+
 @[simp, grind =] theorem actionDerivationOreAlgEquiv_symm_C (D : Derivation R A A) (a : A) :
     (actionDerivationOreAlgEquiv D).symm (TauCeti.OreExtension.C a) =
       ιA R A (Action A (derivationLineLieHom D)) a :=
   (actionDerivationOreAlgEquiv D).injective <| by
     rw [AlgEquiv.apply_symm_apply, actionDerivationOreAlgEquiv_ιA]
+
 @[simp, grind =] theorem actionDerivationOreAlgEquiv_symm_X (D : Derivation R A A) :
     (actionDerivationOreAlgEquiv D).symm TauCeti.OreExtension.X =
       ιL R A (Action A (derivationLineLieHom D)) (Action.tmul (α := derivationLineLieHom D) 1 1) :=
   (actionDerivationOreAlgEquiv D).injective <| by
     rw [AlgEquiv.apply_symm_apply, actionDerivationOreAlgEquiv_ιL_tmul, one_smul,
       TauCeti.OreExtension.C_one, one_mul]
+
 /-- Unconditional injectivity of `ιL` for `Action A (derivationLineLieHom D)`. -/
 theorem ιL_actionDerivation_injective (D : Derivation R A A) :
     Function.Injective (ιL R A (Action A (derivationLineLieHom D))) := by
@@ -898,6 +1001,7 @@ theorem ιL_actionDerivation_injective (D : Derivation R A A) :
   intro u v huv
   have h1 := congrArg (fun w ↦ TauCeti.OreExtension.coeff (actionDerivationOreAlgEquiv D w) 1) huv
   rw [hcoeff u, hcoeff v] at h1; rw [← hret u, ← hret v, h1]
+
 /-- Left `A`-module structure on `EnvelopingAlgebra R A L` induced by `ιA : A →ₐ[R] V(A, L)`. -/
 @[instance_reducible] def leftBaseModule (L : Type*)
     [LieRing L] [LieAlgebra R L] [Module A L] [LieRingModule L A] :
@@ -917,11 +1021,13 @@ noncomputable def actionDerivationOreALinearEquiv (D : Derivation R A A) :
   map_smul' a u := by
     change actionDerivationOreAlgEquiv D (ιA R A _ a * u) = a • actionDerivationOreAlgEquiv D u
     rw [map_mul, actionDerivationOreAlgEquiv_ιA, ← TauCeti.OreExtension.smul_eq_C_mul]
+
 /-- Free left `A`-module basis `(ιL (Action.tmul 1 1)) ^ n` of `V(A, L_D)`. -/
 noncomputable def actionDerivationBasis (D : Derivation R A A) :
     Module.Basis ℕ A (EnvelopingAlgebra R A (Action A (derivationLineLieHom D))) :=
   (TauCeti.OreExtension.monomialBasis
     (σ := AlgHom.id R A) (δ := D.toSigmaDerivation)).map (actionDerivationOreALinearEquiv D).symm
+
 @[simp] theorem actionDerivationBasis_apply (D : Derivation R A A) (n : ℕ) :
     actionDerivationBasis D n =
       (ιL R A (Action A (derivationLineLieHom D))
@@ -950,6 +1056,7 @@ theorem mul_ne_mul_polynomialDerivative (R : Type*) [CommRing R] [Nontrivial R] 
   rw [ιL_mul_ιA_sub, Action.lie_apply_tmul, derivationLineLieHom_apply, one_mul, one_smul,
     Polynomial.derivative'_apply, Polynomial.derivative_X, map_one] at hsub
   exact one_ne_zero hsub
+
 /-- Over `[Nontrivial R]`, `V(R[X], Action R[X] (derivationLineLieHom d/dX))` is noncommutative. -/
 theorem exists_mul_ne_mul_polynomialDerivative (R : Type*) [CommRing R] [Nontrivial R] :
     ∃ u v : EnvelopingAlgebra R (Polynomial R)

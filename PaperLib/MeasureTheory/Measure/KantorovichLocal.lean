@@ -29,28 +29,36 @@ variable {X : Type*}
 private lemma ind_const_int [MeasurableSpace X] {μ : Measure X} {s : Set X} (hs : MeasurableSet s)
     (hfin : μ s ≠ ∞) (c : ℝ) : Integrable (s.indicator fun _ ↦ c) μ :=
   (integrableOn_const (C := c) (hs := hfin)).integrable_indicator hs
+
 private lemma real_le_int [MeasurableSpace X] {μ : Measure X} {s : Set X} {g : X → ℝ}
     (hs : MeasurableSet s) (hfin : μ s ≠ ∞) (hg : Integrable g μ) (h0 : ∀ y, 0 ≤ g y)
     (h1 : ∀ y ∈ s, 1 ≤ g y) : μ.real s ≤ ∫ y, g y ∂μ :=
   (integral_indicator_one hs).symm.trans_le <| integral_mono (ind_const_int hs hfin 1) hg fun y ↦ by
     by_cases hy : y ∈ s <;> simp [hy, h0, h1]
+
 private lemma int_le_real [MeasurableSpace X] {μ : Measure X} {s : Set X} {g : X → ℝ}
     (hs : MeasurableSet s) (hfin : μ s ≠ ∞) (hg : Integrable g μ) (h1 : ∀ y ∈ s, g y ≤ 1)
     (h0 : ∀ y ∉ s, g y ≤ 0) : ∫ y, g y ∂μ ≤ μ.real s :=
   (integral_mono hg (ind_const_int hs hfin 1) fun y ↦ by
     by_cases hy : y ∈ s <;> simp [hy, h1, h0]).trans_eq (integral_indicator_one hs)
+
 private lemma ofReal_toReal_le_of_le {a : ℝ≥0∞} {b : ℝ} (hb : 0 ≤ b)
     (h : a ≤ ENNReal.ofReal b) : a.toReal ≤ b :=
   (ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans_eq (ENNReal.toReal_ofReal hb)
+
 private lemma lt_of_dist_zero_lt {a ε : ℝ} (h0 : 0 ≤ a) (h : dist a 0 < ε) : a < ε := by
   simpa [Real.dist_eq, abs_of_nonneg h0] using h
+
 private lemma dist_zero_lt_of_lt {a ε : ℝ} (h0 : 0 ≤ a) (h : a < ε) : dist a 0 < ε := by
   rwa [Real.dist_eq, sub_zero, abs_of_nonneg h0]
+
 private lemma isBounded_range_Icc {g : X → ℝ} {c d : ℝ} (h : ∀ y, g y ∈ Icc c d) :
     IsBounded (range g) := (isBounded_Icc c d).subset (range_subset_iff.mpr h)
+
 private lemma abs_min_const_sub_le (c a b : ℝ) : |min c a - min c b| ≤ |a - b| := by
   have h := abs_min_sub_min_le_max c a c b
   rwa [sub_self, abs_zero, max_eq_right (abs_nonneg _)] at h
+
 private lemma tsupport_const_mul_subset [TopologicalSpace X] (c : ℝ) (g : X → ℝ) :
     tsupport (fun y ↦ c * g y) ⊆ tsupport g :=
   closure_mono fun _ hy ↦ mem_support.mpr (right_ne_zero_of_mul (mem_support.mp hy))
@@ -59,9 +67,11 @@ variable [PseudoMetricSpace X]
 private lemma IsBoundedlyFinite.cb_ne [MeasurableSpace X] {μ : Measure X}
     (hμ : IsBoundedlyFinite μ) (x : X) (r : ℝ) : μ (closedBall x r) ≠ ∞ :=
   (hμ.measure_closedBall_lt_top x r).ne
+
 private lemma IsBoundedlyFinite.cb_sdiff_ne [MeasurableSpace X] {μ : Measure X}
     (hμ : IsBoundedlyFinite μ) (x : X) (r : ℝ) (s : Set X) : μ (closedBall x r \ s) ≠ ∞ :=
   (measure_mono sdiff_subset |>.trans_lt (hμ.measure_closedBall_lt_top x r)).ne
+
 private lemma abs_infDist_sub_le (s : Set X) (y z : X) :
     |infDist y s - infDist z s| ≤ dist y z := abs_le.mpr
   ⟨by linarith [infDist_le_infDist_add_dist (x := z) (y := y) (s := s), dist_comm z y],
@@ -77,31 +87,39 @@ variable {X : Type*} [PseudoMetricSpace X]
 $[-1, 1]$, with topological support contained in $\overline{B}(x, r)$. -/
 def localKRTest (x : X) (L : ℝ≥0) (r : ℝ) (g : X → ℝ) : Prop :=
   (∀ y, g y ∈ Icc (-1 : ℝ) 1) ∧ LipschitzWith L g ∧ tsupport g ⊆ closedBall x r
+
 /-- Definitional unfolding of `MeasureTheory.localKRTest`. -/
 lemma localKRTest_def (x : X) (L : ℝ≥0) (r : ℝ) (g : X → ℝ) :
     localKRTest x L r g =
       ((∀ y, g y ∈ Icc (-1 : ℝ) 1) ∧ LipschitzWith L g ∧ tsupport g ⊆ closedBall x r) := rfl
+
 @[simp, grind =]
 lemma localKRTest_iff {x : X} {L : ℝ≥0} {r : ℝ} {g : X → ℝ} :
     localKRTest x L r g ↔
       (∀ y, g y ∈ Icc (-1 : ℝ) 1) ∧ LipschitzWith L g ∧ tsupport g ⊆ closedBall x r := Iff.rfl
+
 lemma localKRTest.zero (x : X) (L : ℝ≥0) (r : ℝ) : localKRTest x L r 0 :=
   ⟨fun _ ↦ ⟨by norm_num, by norm_num⟩,
     (LipschitzWith.const 0).weaken (NNReal.coe_nonneg _), by simp⟩
+
 lemma localKRTest.neg {x : X} {L : ℝ≥0} {r : ℝ} {g : X → ℝ} (hg : localKRTest x L r g) :
     localKRTest x L r (-g) :=
   ⟨fun y ↦ ⟨neg_le_neg (hg.1 y).2, neg_le.mp (hg.1 y).1⟩,
     LipschitzWith.of_dist_le_mul fun y z ↦ by
       simpa [Real.dist_eq, sub_eq_add_neg, abs_neg] using hg.2.1.dist_le_mul y z,
     by simpa [tsupport, Function.support_neg] using hg.2.2⟩
+
 lemma localKRTest.mono {x : X} {L₁ L₂ : ℝ≥0} {r₁ r₂ : ℝ} {g : X → ℝ} (hg : localKRTest x L₁ r₁ g)
     (hL : L₁ ≤ L₂) (hr : r₁ ≤ r₂) : localKRTest x L₂ r₂ g :=
   ⟨hg.1, hg.2.1.weaken hL, hg.2.2.trans (closedBall_subset_closedBall hr)⟩
+
 lemma localKRTest.abs_le_one {x : X} {L : ℝ≥0} {r : ℝ} {g : X → ℝ} (hg : localKRTest x L r g)
     (y : X) : |g y| ≤ 1 := abs_le.mpr (hg.1 y)
+
 lemma localKRTest.apply_eq_zero_of_notMem {x : X} {L : ℝ≥0} {r : ℝ} {g : X → ℝ}
     (hg : localKRTest x L r g) {y : X} (hy : y ∉ closedBall x r) : g y = 0 :=
   image_eq_zero_of_notMem_tsupport fun hm ↦ hy (hg.2.2 hm)
+
 lemma localKRTest.integrable [MeasurableSpace X] [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {r : ℝ}
     {g : X → ℝ} (hg : localKRTest x L r g) {μ : Measure X} (hμ : μ (closedBall x r) ≠ ∞) :
     Integrable g μ := by
@@ -110,6 +128,7 @@ lemma localKRTest.integrable [MeasurableSpace X] [OpensMeasurableSpace X] {x : X
   by_cases hy : y ∈ closedBall x r
   · simp only [hy, indicator_of_mem, Real.norm_eq_abs]; exact hg.abs_le_one y
   · simp [hy, hg.apply_eq_zero_of_notMem hy]
+
 private lemma localKRTest_unitRadialCutoff (x : X) {L : ℝ≥0} (hL : 0 < L) {a b : ℝ}
     (hab : a + 1 / (L : ℝ) ≤ b) : localKRTest x L b (unitRadialCutoff x a b) := by
   have hlt : a < b := lt_of_lt_of_le (lt_add_of_pos_right a (by positivity)) hab
@@ -126,21 +145,26 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 /-- Bounded localized Kantorovich–Rubinstein distance $F_x^{L, r}(\mu, \nu)$. -/
 noncomputable def localKRBounded (x : X) (L : ℝ≥0) (r : ℝ) (μ ν : Measure X) : ℝ :=
   sSup { d : ℝ | ∃ g : X → ℝ, localKRTest x L r g ∧ d = |∫ y, g y ∂μ - ∫ y, g y ∂ν| }
+
 /-- Definitional unfolding of `MeasureTheory.localKRBounded`. -/
 lemma localKRBounded_def (x : X) (L : ℝ≥0) (r : ℝ) (μ ν : Measure X) :
     localKRBounded x L r μ ν =
       sSup { d : ℝ | ∃ g : X → ℝ, localKRTest x L r g ∧ d = |∫ y, g y ∂μ - ∫ y, g y ∂ν| } := rfl
+
 /-- Fixed-Lipschitz localized Kantorovich–Rubinstein metric $F_x^L(\mu, \nu)$. -/
 noncomputable def localKRLip (x : X) (L : ℝ≥0) (μ ν : Measure X) : ℝ :=
   sInf ({ε : ℝ | 0 < ε ∧ ε < 1 / 2 ∧ localKRBounded x L (1 / ε) μ ν < ε} ∪ {1 / 2})
+
 /-- Definitional unfolding of `MeasureTheory.localKRLip`. -/
 lemma localKRLip_def (x : X) (L : ℝ≥0) (μ ν : Measure X) :
     localKRLip x L μ ν =
       sInf ({ε : ℝ | 0 < ε ∧ ε < 1 / 2 ∧ localKRBounded x L (1 / ε) μ ν < ε} ∪ {1 / 2}) := rfl
+
 /-- Scale-coupled localized Kantorovich–Rubinstein metric $F_x(\mu, \nu)$. -/
 noncomputable def localKR (x : X) (μ ν : Measure X) : ℝ :=
   sInf ({ε : ℝ | 0 < ε ∧ ε < 1 / 2 ∧
     localKRBounded x (1 / ε).toNNReal (1 / ε) μ ν < ε} ∪ {1 / 2})
+
 /-- Definitional unfolding of `MeasureTheory.localKR`. -/
 lemma localKR_def (x : X) (μ ν : Measure X) :
     localKR x μ ν = sInf ({ε : ℝ | 0 < ε ∧ ε < 1 / 2 ∧
@@ -149,20 +173,25 @@ lemma localKR_def (x : X) (μ ν : Measure X) :
 private lemma localKRBounded_nonempty (x : X) (L : ℝ≥0) (r : ℝ) (μ ν : Measure X) :
     { d : ℝ | ∃ g : X → ℝ, localKRTest x L r g ∧ d = |∫ y, g y ∂μ - ∫ y, g y ∂ν| }.Nonempty :=
   ⟨0, 0, localKRTest.zero x L r, by simp⟩
+
 lemma localKRBounded_nonneg (x : X) (L : ℝ≥0) (r : ℝ) (μ ν : Measure X) :
     0 ≤ localKRBounded x L r μ ν := Real.sSup_nonneg fun _ ⟨_, _, hd⟩ ↦ hd ▸ abs_nonneg _
+
 @[simp, grind =]
 lemma localKRBounded_self (x : X) (L : ℝ≥0) (r : ℝ) (μ : Measure X) :
     localKRBounded x L r μ μ = 0 :=
   le_antisymm (csSup_le (localKRBounded_nonempty ..) fun _ ⟨_, _, hd⟩ ↦ by simp [hd])
     (localKRBounded_nonneg ..)
+
 lemma localKRBounded_comm (x : X) (L : ℝ≥0) (r : ℝ) (μ ν : Measure X) :
     localKRBounded x L r μ ν = localKRBounded x L r ν μ := by
   simp only [localKRBounded_def]; congr 1; ext d; simp only [mem_ofPred_eq, abs_sub_comm]
+
 lemma localKRBounded_le {x : X} {L : ℝ≥0} {r : ℝ} {μ ν : Measure X} {C : ℝ}
     (hC : ∀ g : X → ℝ, localKRTest x L r g → |∫ y, g y ∂μ - ∫ y, g y ∂ν| ≤ C) :
     localKRBounded x L r μ ν ≤ C :=
   csSup_le (localKRBounded_nonempty ..) fun _ ⟨g, hg, hd⟩ ↦ hd ▸ hC g hg
+
 lemma localKRBounded_bddAbove [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {r : ℝ} {μ ν : Measure X}
     (hμ : μ (closedBall x r) ≠ ∞) (hν : ν (closedBall x r) ≠ ∞) :
     BddAbove { d : ℝ | ∃ g : X → ℝ, localKRTest x L r g ∧ d = |∫ y, g y ∂μ - ∫ y, g y ∂ν| } := by
@@ -172,15 +201,18 @@ lemma localKRBounded_bddAbove [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {r 
       int_le_real isClosed_closedBall.measurableSet hρ (hg.integrable hρ).norm
         (fun y _ ↦ hg.abs_le_one y) (fun y hy ↦ by simp [hg.apply_eq_zero_of_notMem hy])
   exact (abs_sub _ _).trans (add_le_add (hbd μ hμ) (hbd ν hν))
+
 lemma abs_integral_sub_le_localKRBounded [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {r : ℝ}
     {μ ν : Measure X} (hμ : μ (closedBall x r) ≠ ∞) (hν : ν (closedBall x r) ≠ ∞)
     {g : X → ℝ} (hg : localKRTest x L r g) :
     |∫ y, g y ∂μ - ∫ y, g y ∂ν| ≤ localKRBounded x L r μ ν :=
   le_csSup (localKRBounded_bddAbove hμ hν) ⟨g, hg, rfl⟩
+
 lemma localKRBounded_mono [OpensMeasurableSpace X] {x : X} {L₁ L₂ : ℝ≥0} {r₁ r₂ : ℝ}
     {μ ν : Measure X} (hμ : μ (closedBall x r₂) ≠ ∞) (hν : ν (closedBall x r₂) ≠ ∞)
     (hL : L₁ ≤ L₂) (hr : r₁ ≤ r₂) : localKRBounded x L₁ r₁ μ ν ≤ localKRBounded x L₂ r₂ μ ν :=
   localKRBounded_le fun _ hg ↦ abs_integral_sub_le_localKRBounded hμ hν (hg.mono hL hr)
+
 lemma localKRBounded_triangle [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {r : ℝ}
     {μ ν ρ : Measure X} (hμ : μ (closedBall x r) ≠ ∞) (hν : ν (closedBall x r) ≠ ∞)
     (hρ : ρ (closedBall x r) ≠ ∞) :
@@ -243,22 +275,29 @@ theorem localKRBounded_restrict_le [OpensMeasurableSpace X] {x : X} {L : ℝ≥0
 
 private noncomputable abbrev localInfSet (P : ℝ → Prop) : Set ℝ :=
   {ε : ℝ | 0 < ε ∧ ε < 1 / 2 ∧ P ε} ∪ {1 / 2}
+
 private lemma localInf_mem_nonneg {P : ℝ → Prop} {ε : ℝ} (h : ε ∈ localInfSet P) : 0 ≤ ε :=
   h.elim (fun h1 ↦ h1.1.le) (fun h2 ↦ by rw [mem_singleton_iff.mp h2]; norm_num)
+
 private lemma localInf_bddBelow (P : ℝ → Prop) : BddBelow (localInfSet P) :=
   ⟨0, fun _ h ↦ localInf_mem_nonneg h⟩
+
 private lemma localInf_nonneg (P : ℝ → Prop) : 0 ≤ sInf (localInfSet P) :=
   le_csInf ⟨1 / 2, Or.inr rfl⟩ fun _ h ↦ localInf_mem_nonneg h
+
 private lemma localInf_le_half (P : ℝ → Prop) : sInf (localInfSet P) ≤ 1 / 2 :=
   csInf_le (localInf_bddBelow P) (Or.inr rfl)
+
 private lemma localInf_le_of_mem {P : ℝ → Prop} {ε : ℝ} (hε0 : 0 < ε) (hεh : ε < 1 / 2)
     (hP : P ε) : sInf (localInfSet P) ≤ ε := csInf_le (localInf_bddBelow P) (Or.inl ⟨hε0, hεh, hP⟩)
+
 private lemma localInf_eq_zero {P : ℝ → Prop} (hP : ∀ ε, 0 < ε → ε < 1 / 2 → P ε) :
     sInf (localInfSet P) = 0 := by
   refine le_antisymm (le_of_forall_pos_le_add fun δ hδ ↦ ?_) (localInf_nonneg P)
   have hε : 0 < min (δ / 2) (1 / 4) := lt_min (half_pos hδ) (by norm_num)
   have hεh : min (δ / 2) (1 / 4 : ℝ) < 1 / 2 := (min_le_right _ _).trans_lt (by norm_num)
   linarith [localInf_le_of_mem hε hεh (hP _ hε hεh), min_le_left (δ / 2) (1 / 4 : ℝ)]
+
 private lemma localInf_lt_imp {F : ℝ → ℝ}
     (hanti : ∀ ⦃a b : ℝ⦄, 0 < a → a ≤ b → F b ≤ F a) {ε : ℝ} (hε : ε ≤ 1 / 2)
     (hlt : sInf (localInfSet fun δ ↦ F δ < δ) < ε) : F ε < ε := by
@@ -266,11 +305,13 @@ private lemma localInf_lt_imp {F : ℝ → ℝ}
     (csInf_lt_iff (localInf_bddBelow _) ⟨1 / 2, Or.inr rfl⟩).mp hlt
   · exact (hanti hδ0 hδε.le).trans_lt (hFδ.trans hδε)
   · rw [mem_singleton_iff.mp hδhalf] at hδε; linarith
+
 private lemma localInf_le_of_imp {P Q : ℝ → Prop}
     (h : ∀ ε, 0 < ε → ε < 1 / 2 → P ε → Q ε) : sInf (localInfSet Q) ≤ sInf (localInfSet P) :=
   le_csInf ⟨1 / 2, Or.inr rfl⟩ fun _ hε ↦
     hε.elim (fun ⟨h0, hh, hP⟩ ↦ localInf_le_of_mem h0 hh (h _ h0 hh hP))
       fun hhalf ↦ (mem_singleton_iff.mp hhalf) ▸ localInf_le_half Q
+
 private lemma localInf_triangle {F₁₂ F₂₃ F₁₃ : ℝ → ℝ}
     (h₁₂ : ∀ ⦃a b : ℝ⦄, 0 < a → a ≤ b → F₁₂ b ≤ F₁₂ a)
     (h₂₃ : ∀ ⦃a b : ℝ⦄, 0 < a → a ≤ b → F₂₃ b ≤ F₂₃ a)
@@ -292,10 +333,12 @@ private lemma localInf_triangle {F₁₂ F₂₃ F₁₃ : ℝ → ℝ}
         (localInf_lt_imp h₁₂ (by linarith) (by linarith))
         (localInf_lt_imp h₂₃ (by linarith) (by linarith))
   linarith [min_le_left (δ / 2) ((1 / 2 - (d₁ + d₂)) / 4)]
+
 private lemma localKRBounded_anti_inv_r [OpensMeasurableSpace X] {x : X} {L : ℝ≥0} {μ ν : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) ⦃a b : ℝ⦄ (ha : 0 < a) (hab : a ≤ b) :
     localKRBounded x L (1 / b) μ ν ≤ localKRBounded x L (1 / a) μ ν :=
   localKRBounded_mono (hμ.cb_ne x _) (hν.cb_ne x _) le_rfl (one_div_le_one_div_of_le ha hab)
+
 private lemma localKRBounded_anti_inv_pair [OpensMeasurableSpace X] {x : X} {μ ν : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) ⦃a b : ℝ⦄ (ha : 0 < a) (hab : a ≤ b) :
     localKRBounded x (1 / b).toNNReal (1 / b) μ ν ≤
@@ -305,20 +348,26 @@ private lemma localKRBounded_anti_inv_pair [OpensMeasurableSpace X] {x : X} {μ 
 
 lemma localKRLip_nonneg (x : X) (L : ℝ≥0) (μ ν : Measure X) : 0 ≤ localKRLip x L μ ν :=
   localInf_nonneg _
+
 lemma localKRLip_le_half (x : X) (L : ℝ≥0) (μ ν : Measure X) : localKRLip x L μ ν ≤ 1 / 2 :=
   localInf_le_half _
+
 @[simp, grind =]
 lemma localKRLip_self (x : X) (L : ℝ≥0) (μ : Measure X) : localKRLip x L μ μ = 0 :=
   localInf_eq_zero fun _ hε _ ↦ by simpa using hε
+
 lemma localKRLip_comm (x : X) (L : ℝ≥0) (μ ν : Measure X) :
     localKRLip x L μ ν = localKRLip x L ν μ := by simp only [localKRLip_def, localKRBounded_comm]
+
 lemma localKRLip_le_of_lt {x : X} {L : ℝ≥0} {μ ν : Measure X} {ε : ℝ} (hε0 : 0 < ε)
     (hεh : ε < 1 / 2) (h : localKRBounded x L (1 / ε) μ ν < ε) : localKRLip x L μ ν ≤ ε :=
   localInf_le_of_mem hε0 hεh h
+
 lemma localKRBounded_lt_of_localKRLip_lt [OpensMeasurableSpace X] {x : X} {L : ℝ≥0}
     {μ ν : Measure X} (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) {ε : ℝ}
     (hε : ε ≤ 1 / 2) (hlt : localKRLip x L μ ν < ε) : localKRBounded x L (1 / ε) μ ν < ε :=
   localInf_lt_imp (localKRBounded_anti_inv_r hμ hν) hε hlt
+
 private lemma exists_delta_localKRBounded_lt_of_localKRLip [OpensMeasurableSpace X] {x : X}
     {L : ℝ≥0} (hL : 0 < L) (L' : ℝ≥0) (r : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {μ ν : Measure X}, IsBoundedlyFinite μ → IsBoundedlyFinite ν →
@@ -338,6 +387,7 @@ private lemma exists_delta_localKRBounded_lt_of_localKRLip [OpensMeasurableSpace
   have hCδ : C * δ ≤ ε / 2 :=
     (mul_le_mul_of_nonneg_left (min_le_left _ _) hC.le).trans_eq (by field_simp)
   linarith [mul_lt_mul_of_pos_left hbd hC]
+
 /-- Triangle inequality for `MeasureTheory.localKRLip` on boundedly finite Borel measures. -/
 theorem localKRLip_triangle [OpensMeasurableSpace X] (x : X) (L : ℝ≥0) {μ ν ρ : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) (hρ : IsBoundedlyFinite ρ) :
@@ -346,25 +396,32 @@ theorem localKRLip_triangle [OpensMeasurableSpace X] (x : X) (L : ℝ≥0) {μ �
     fun _ _ _ ↦ localKRBounded_triangle (hμ.cb_ne x _) (hν.cb_ne x _) (hρ.cb_ne x _)
 
 lemma localKR_nonneg (x : X) (μ ν : Measure X) : 0 ≤ localKR x μ ν := localInf_nonneg _
+
 lemma localKR_le_half (x : X) (μ ν : Measure X) : localKR x μ ν ≤ 1 / 2 := localInf_le_half _
+
 @[simp, grind =]
 lemma localKR_self (x : X) (μ : Measure X) : localKR x μ μ = 0 :=
   localInf_eq_zero fun _ hε _ ↦ by simpa using hε
+
 lemma localKR_comm (x : X) (μ ν : Measure X) : localKR x μ ν = localKR x ν μ := by
   simp only [localKR_def, localKRBounded_comm]
+
 lemma localKR_le_of_lt {x : X} {μ ν : Measure X} {ε : ℝ} (hε0 : 0 < ε) (hεh : ε < 1 / 2)
     (h : localKRBounded x (1 / ε).toNNReal (1 / ε) μ ν < ε) : localKR x μ ν ≤ ε :=
   localInf_le_of_mem hε0 hεh h
+
 lemma localKRBounded_lt_of_localKR_lt [OpensMeasurableSpace X] {x : X} {μ ν : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) {ε : ℝ} (hε : ε ≤ 1 / 2)
     (hlt : localKR x μ ν < ε) : localKRBounded x (1 / ε).toNNReal (1 / ε) μ ν < ε :=
   localInf_lt_imp (localKRBounded_anti_inv_pair hμ hν) hε hlt
+
 /-- Triangle inequality for `MeasureTheory.localKR` on boundedly finite Borel measures. -/
 theorem localKR_triangle [OpensMeasurableSpace X] (x : X) {μ ν ρ : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) (hρ : IsBoundedlyFinite ρ) :
     localKR x μ ρ ≤ localKR x μ ν + localKR x ν ρ :=
   localInf_triangle (localKRBounded_anti_inv_pair hμ hν) (localKRBounded_anti_inv_pair hν hρ)
     fun _ _ _ ↦ localKRBounded_triangle (hμ.cb_ne x _) (hν.cb_ne x _) (hρ.cb_ne x _)
+
 /-- The $1$-Lipschitz localized Kantorovich–Rubinstein distance is bounded above by `localKR`. -/
 lemma localKRLip_one_le_localKR [OpensMeasurableSpace X] (x : X) {μ ν : Measure X}
     (hμ : IsBoundedlyFinite μ) (hν : IsBoundedlyFinite ν) : localKRLip x 1 μ ν ≤ localKR x μ ν :=
@@ -393,6 +450,7 @@ theorem localKRBounded_le_of_dist_le {Z : Type*} [MeasurableSpace Z] (m₁ m₂ 
   exact @closure_minimal Z m₂.toUniformSpace.toTopologicalSpace _ _
     ((@subset_closure Z m₁.toUniformSpace.toTopologicalSpace (@support Z ℝ _ g)).trans
       (hball ▸ hg.2.2)) (@isClosed_closedBall Z m₂ x r)
+
 /-- Ambient metric monotonicity for `MeasureTheory.localKR`: if $d_1 \le d_2$ and
 $d_1(\cdot, x) = d_2(\cdot, x)$, then $F_x^{d_1}(\mu, \nu) \le F_x^{d_2}(\mu, \nu)$. -/
 theorem localKR_le_of_dist_le {Z : Type*} [MeasurableSpace Z] (m₁ m₂ : PseudoMetricSpace Z)

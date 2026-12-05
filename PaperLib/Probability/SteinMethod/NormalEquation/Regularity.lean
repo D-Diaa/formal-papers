@@ -44,9 +44,11 @@ private lemma pull_gaussianPDFReal_const {s : Set ℝ} (hs : MeasurableSet s) (f
       (sqrt (2 * π))⁻¹ * ∫ u in s, f u * exp (-(u ^ 2 / 2)) := by
   simp_rw [TauCeti.Probability.gaussianPDFReal_zero_one, ← integral_const_mul]
   exact setIntegral_congr_fun hs fun _ _ ↦ by ring
+
 private lemma integrable_exp_neg_half_sq : Integrable (fun u : ℝ ↦ exp (-(u ^ 2 / 2))) volume :=
   (integrable_exp_neg_mul_sq (b := (1 / 2 : ℝ)) (by positivity)).congr
     (ae_of_all _ fun _ ↦ by ring_nf)
+
 private lemma integrable_gaussianReal_iff_exp_neg_half_sq {g : ℝ → ℝ} :
     Integrable g (gaussianReal 0 1) ↔ Integrable (fun u ↦ g u * exp (-(u ^ 2 / 2))) volume := by
   rw [TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul one_ne_zero]
@@ -55,6 +57,7 @@ private lemma integrable_gaussianReal_iff_exp_neg_half_sq {g : ℝ → ℝ} :
       simp only [TauCeti.Probability.gaussianPDFReal_zero_one, smul_eq_mul]; field_simp [hc]),
     fun hg ↦ (hg.const_mul (sqrt (2 * π))⁻¹).congr (ae_of_all _ fun u ↦ by
       simp only [TauCeti.Probability.gaussianPDFReal_zero_one, smul_eq_mul]; ring)⟩
+
 private lemma hasDerivAt_setIntegral_Iic_of_integrableOn {f : ℝ → ℝ} {x : ℝ}
     (hf : IntegrableOn f (Iic (x + 1)) volume) (hcont : ContinuousAt f x) :
     HasDerivAt (fun y ↦ ∫ u in Iic y, f u) (f x) x := by
@@ -70,12 +73,14 @@ private lemma hasDerivAt_setIntegral_Iic_of_integrableOn {f : ℝ → ℝ} {x : 
   rw [show Iic (x + 1) \ Iic s = Ioi s ∩ Iic (x + 1) by
     ext w; simp only [Set.mem_sdiff, mem_Iic, not_le, mem_inter_iff, mem_Ioi]; tauto,
     ← setIntegral_indicator measurableSet_Iic] at h1; linarith
+
 private lemma integrable_mul_gaussianPDFReal :
     Integrable (fun u ↦ u * gaussianPDFReal 0 1 u) volume :=
   ((TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul
     (μ := 0) (v := 1) one_ne_zero).mp
     ((TauCeti.Probability.integrable_abs_gaussianReal 0 1).mono' measurable_id.aestronglyMeasurable
       (ae_of_all _ fun _ ↦ le_rfl))).congr (ae_of_all _ fun _ ↦ by simp [mul_comm])
+
 private lemma tendsto_pow_mul_gaussianPDFReal_atTop (n : ℕ) :
     Tendsto (fun t : ℝ ↦ t ^ n * gaussianPDFReal 0 1 t) atTop (𝓝 0) := by
   have hsq : Tendsto (fun t : ℝ ↦ t ^ 2 / 2) atTop atTop :=
@@ -93,6 +98,7 @@ private lemma tendsto_pow_mul_gaussianPDFReal_atTop (n : ℕ) :
     rw [div_pow, mul_div_cancel₀ _ (pow_ne_zero n two_ne_zero), ← pow_mul]
     exact pow_le_pow_right₀ ht (by omega)
   exact (mul_le_mul_of_nonneg_right hpow (by positivity)).trans_eq (by ring)
+
 private lemma setIntegral_mul_exp_neg_half_sq (x : ℝ) :
     (∫ u in Iic x, u * exp (-(u ^ 2 / 2))) = -exp (-(x ^ 2 / 2)) ∧
       (∫ u in Ioi x, u * exp (-(u ^ 2 / 2))) = exp (-(x ^ 2 / 2)) := by
@@ -104,11 +110,13 @@ private lemma setIntegral_mul_exp_neg_half_sq (x : ℝ) :
   rw [pull_gaussianPDFReal_const measurableSet_Ioi, TauCeti.Probability.gaussianPDFReal_zero_one]
     at h2
   exact ⟨mul_left_cancel₀ hc (by linarith), mul_left_cancel₀ hc h2⟩
+
 private lemma abs_setIntegral_le_of_le {f g : ℝ → ℝ} {s : Set ℝ} (hs : MeasurableSet s)
     (hf : IntegrableOn f s volume) (hg : IntegrableOn g s volume) (hle : ∀ u ∈ s, |f u| ≤ g u) :
     |∫ u in s, f u| ≤ ∫ u in s, g u :=
   (Real.norm_eq_abs _ ▸ norm_integral_le_integral_norm f).trans
     (setIntegral_mono_on hf.norm hg hs fun u hu ↦ by rw [Real.norm_eq_abs]; exact hle u hu)
+
 private lemma mul_one_sub_cdf_le_gaussianPDFReal (t : ℝ) :
     t * (1 - cdf (gaussianReal 0 1) t) ≤ gaussianPDFReal 0 1 t := by
   have hsym := TauCeti.Probability.cdf_gaussianReal_zero_one_neg t
@@ -119,11 +127,13 @@ private lemma mul_one_sub_cdf_le_gaussianPDFReal (t : ℝ) :
   exact setIntegral_mono_on ((integrable_gaussianPDFReal 0 1).const_mul t).integrableOn
     integrable_mul_gaussianPDFReal.integrableOn measurableSet_Ioi fun u (hu : t < u) ↦
       mul_le_mul_of_nonneg_right hu.le (gaussianPDFReal_nonneg 0 1 u)
+
 private lemma one_sub_cdf_le_gaussianPDFReal {w : ℝ} (hw : 1 ≤ w) :
     1 - (cdf (gaussianReal 0 1) w : ℝ) ≤ gaussianPDFReal 0 1 w := by
   have hnn : 0 ≤ 1 - (cdf (gaussianReal 0 1) w : ℝ) :=
     sub_nonneg.mpr (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero w).le
   nlinarith [mul_one_sub_cdf_le_gaussianPDFReal w]
+
 private lemma integrableOn_one_sub_cdf_gaussianReal_Ioi (x : ℝ) :
     IntegrableOn (fun w ↦ 1 - (cdf (gaussianReal 0 1) w : ℝ)) (Ioi x) volume := by
   rw [(Ioc_union_Ioi_eq_Ioi (le_max_left x 1)).symm]
@@ -136,6 +146,7 @@ private lemma integrableOn_one_sub_cdf_gaussianReal_Ioi (x : ℝ) :
   rw [Real.norm_of_nonneg (sub_nonneg.mpr
     (TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero w).le)]
   exact one_sub_cdf_le_gaussianPDFReal ((le_max_right x 1).trans hw.le)
+
 private lemma integrableOn_cdf_gaussianReal_Iic (x : ℝ) :
     IntegrableOn (fun w ↦ (cdf (gaussianReal 0 1) w : ℝ)) (Iic x) volume := by
   rw [show Iic x = Iic (min x (-1)) ∪ Ioc (min x (-1)) x by
@@ -152,6 +163,7 @@ private lemma integrableOn_cdf_gaussianReal_Iic (x : ℝ) :
   have h := one_sub_cdf_le_gaussianPDFReal (by linarith [hw.trans (min_le_right x (-1))] : 1 ≤ -w)
   rwa [TauCeti.Probability.cdf_gaussianReal_zero_one_neg, sub_sub_cancel,
     TauCeti.Probability.gaussianPDFReal_zero_neg] at h
+
 private lemma setIntegral_Iic_cdf_gaussianReal (x : ℝ) :
     ∫ w in Iic x, (cdf (gaussianReal 0 1) w : ℝ) =
       x * cdf (gaussianReal 0 1) x + gaussianPDFReal 0 1 x := by
@@ -179,6 +191,7 @@ private lemma setIntegral_Iic_cdf_gaussianReal (x : ℝ) :
     simpa [Function.comp_def] using hcomp.comp tendsto_neg_atBot_atTop
   simpa [P] using integral_Iic_of_hasDerivAt_of_tendsto' hP_hd
     (integrableOn_cdf_gaussianReal_Iic x) hlim
+
 private lemma setIntegral_Ioi_one_sub_cdf_gaussianReal (x : ℝ) :
     ∫ w in Ioi x, (1 - (cdf (gaussianReal 0 1) w : ℝ)) =
       gaussianPDFReal 0 1 x - x * (1 - cdf (gaussianReal 0 1) x) := by
@@ -186,12 +199,14 @@ private lemma setIntegral_Ioi_one_sub_cdf_gaussianReal (x : ℝ) :
   rw [funext TauCeti.Probability.cdf_gaussianReal_zero_one_neg] at h
   rw [h, setIntegral_Iic_cdf_gaussianReal (-x), TauCeti.Probability.cdf_gaussianReal_zero_one_neg,
     TauCeti.Probability.gaussianPDFReal_zero_neg]; ring
+
 private lemma antitone_nonneg_of_tendsto_zero {f f' : ℝ → ℝ}
     (hfd : ∀ t, HasDerivAt f (f' t) t) (hnp : ∀ t, f' t ≤ 0) (hlim : Tendsto f atTop (𝓝 0))
     (x : ℝ) : 0 ≤ f x := by
   have hanti : Antitone f := antitone_of_deriv_nonpos
     (fun t ↦ (hfd t).differentiableAt) fun t ↦ by rw [(hfd t).deriv]; exact hnp t
   exact le_of_tendsto hlim (eventually_atTop.mpr ⟨x, fun s hs ↦ hanti hs⟩)
+
 private lemma tendsto_pow_mul_one_sub_cdf_atTop (n : ℕ) :
     Tendsto (fun t : ℝ ↦ t ^ n * (1 - cdf (gaussianReal 0 1) t)) atTop (𝓝 0) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -201,6 +216,7 @@ private lemma tendsto_pow_mul_one_sub_cdf_atTop (n : ℕ) :
     ((eventually_ge_atTop (1 : ℝ)).mono fun _ ht ↦
       mul_le_mul_of_nonneg_left (one_sub_cdf_le_gaussianPDFReal ht)
         (pow_nonneg (zero_le_one.trans ht) n))
+
 private lemma green_coeff_right_nonneg (x : ℝ) :
     0 ≤ (1 + x ^ 2) * (1 - cdf (gaussianReal 0 1) x) - x * gaussianPDFReal 0 1 x := by
   refine antitone_nonneg_of_tendsto_zero
@@ -218,6 +234,7 @@ private lemma green_coeff_right_nonneg (x : ℝ) :
       simpa using ((tendsto_pow_mul_one_sub_cdf_atTop 0).add
         (tendsto_pow_mul_one_sub_cdf_atTop 2)).sub (tendsto_pow_mul_gaussianPDFReal_atTop 1)
     exact h1.congr fun _ ↦ by ring
+
 private lemma nonneg_of_deriv_nonneg_Ici (f f' : ℝ → ℝ) (hf0 : f 0 = 0)
     (hfd : ∀ t, HasDerivAt f (f' t) t) (hnn : ∀ t ≥ 0, 0 ≤ f' t) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ f t := by
@@ -226,6 +243,7 @@ private lemma nonneg_of_deriv_nonneg_Ici (f f' : ℝ → ℝ) (hf0 : f 0 = 0)
     (fun s _ ↦ (hfd s).differentiableAt.differentiableWithinAt)
     fun s hs ↦ by rw [interior_Ici] at hs; rw [(hfd s).deriv]; exact hnn s hs.le
   exact hf0 ▸ hm self_mem_Ici ht ht
+
 private lemma exp_neg_taylor_bounds {u : ℝ} (hu : 0 ≤ u) :
     1 - u + u ^ 2 / 2 - u ^ 3 / 6 ≤ exp (-u) ∧
       exp (-u) ≤ 1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24 := by
@@ -247,6 +265,7 @@ private lemma exp_neg_taylor_bounds {u : ℝ} (hu : 0 ≤ u) :
       convert (((((hasDerivAt_id' s).const_sub 1).add ((hasDerivAt_pow 2 s).div_const 2)).sub
         ((hasDerivAt_pow 3 s).div_const 6)).add ((hasDerivAt_pow 4 s).div_const 24)).sub
         (((hasDerivAt_id' s).fun_neg).exp) using 1; ring) (fun s hs ↦ by linarith [h3 s hs]) hu⟩
+
 private lemma poly_bound_case1 {u : ℝ} (hu_nn : 0 ≤ u) (hu_hi : u ≤ 8 / 9) :
     (1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24 +
         2 * u * (1 - u / 3 + u ^ 2 / 10 - u ^ 3 / 42 + u ^ 4 / 216)) ^ 2 -
@@ -261,10 +280,12 @@ private lemma poly_bound_case1 {u : ℝ} (hu_nn : 0 ≤ u) (hu_hi : u ≤ 8 / 9)
   have h3 := pow_le_pow_left₀ hu_nn hu_hi 3; have h5 := pow_le_pow_left₀ hu_nn hu_hi 5
   have h7 := pow_le_pow_left₀ hu_nn hu_hi 7; have h9 := pow_le_pow_left₀ hu_nn hu_hi 9
   linarith [sq_nonneg (u - 5 / 6), pow_nonneg hu_nn 4, pow_nonneg hu_nn 6, pow_nonneg hu_nn 8]
+
 private lemma gaussianPDFReal_zero_one_mul_exp (t : ℝ) :
     gaussianPDFReal 0 1 t = gaussianPDFReal 0 1 0 * exp (-(t ^ 2 / 2)) := by
   rw [TauCeti.Probability.gaussianPDFReal_zero_one, TauCeti.Probability.gaussianPDFReal_zero_one]
   simp
+
 private lemma green_deriv_kernel_case1 {x : ℝ} (hx : 0 ≤ x) (hx0 : x ≤ 4 / 3) :
     (gaussianPDFReal 0 1 x + x * cdf (gaussianReal 0 1) x) *
       (gaussianPDFReal 0 1 x - x * (1 - cdf (gaussianReal 0 1) x)) ≤
@@ -328,6 +349,7 @@ private lemma green_deriv_kernel_case1 {x : ℝ} (hx : 0 ≤ x) (hx0 : x ≤ 4 /
     mul_le_mul_of_nonneg_left hE_lo (sq_nonneg _)
   change (φ x + x * Φ x) * (φ x - x * (1 - Φ x)) ≤ φ 0 * φ x
   linarith
+
 private lemma green_deriv_kernel_case2 {x : ℝ} (hx0 : 4 / 3 ≤ x) :
     (gaussianPDFReal 0 1 x + x * cdf (gaussianReal 0 1) x) *
       (gaussianPDFReal 0 1 x - x * (1 - cdf (gaussianReal 0 1) x)) ≤
@@ -426,6 +448,7 @@ private lemma green_deriv_kernel_case2 {x : ℝ} (hx0 : 4 / 3 ≤ x) :
         x * (x ^ 2 + 3) * D * (2 + x ^ 2)) / (D * (2 + x ^ 2)) := by
     field_simp [hD_pos.ne', hM_pos.ne']; ring
   linarith [div_nonneg hclears (mul_pos hD_pos hM_pos).le]
+
 private lemma green_deriv_kernel_le (x : ℝ) :
     (gaussianPDFReal 0 1 x + x * cdf (gaussianReal 0 1) x) *
       (gaussianPDFReal 0 1 x - x * (1 - cdf (gaussianReal 0 1) x)) ≤
@@ -436,6 +459,7 @@ private lemma green_deriv_kernel_le (x : ℝ) :
       TauCeti.Probability.gaussianPDFReal_zero_neg] at h; linarith
   exact (le_or_gt x (4 / 3)).elim (green_deriv_kernel_case1 hx)
     fun hx0 ↦ green_deriv_kernel_case2 hx0.le
+
 private lemma normalSteinSol_bounded_of_lipschitzWith {g : ℝ → ℝ} {L : ℝ≥0}
     (hg_lip : LipschitzWith L g) : ∃ B, ∀ y, |normalSteinSol g y| ≤ B := by
   have hg_int := integrable_gaussianReal_of_lipschitzWith hg_lip 0 1
@@ -487,6 +511,7 @@ private lemma normalSteinSol_bounded_of_lipschitzWith {g : ℝ → ℝ} {L : ℝ
       mul_le_mul_of_nonneg_right (exp_mul_setIntegral_Ioi_exp_neg_half_sq_le_sqrt_pi_div_two hy.le)
         (abs_nonneg (g 0 - m_g)),
       show (L : ℝ) * (exp (y ^ 2 / 2) * exp (-(y ^ 2 / 2))) = L by rw [hexp_cancel, mul_one]]
+
 private lemma contDiff_one_green_bounds {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {L : ℝ≥0}
     (hg_lip : LipschitzWith L g) (hL : ∀ w, |deriv g w| ≤ L) (x : ℝ) :
     |normalSteinSol g x| ≤ L ∧ |deriv (normalSteinSol g) x| ≤ sqrt (2 / π) * L ∧
@@ -636,6 +661,7 @@ private lemma contDiff_one_green_bounds {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g
           exact add_le_add (mul_le_mul_of_nonneg_left (hIl_bound x) hcl_nn)
             (mul_le_mul_of_nonneg_left (hIr_bound x) hcr_nn)
       _ = 2 * L := by dsimp only [c_l, c_r]; field_simp [hφ_pos.ne']; ring
+
 private lemma exists_smooth_approx_stein {h : ℝ → ℝ} {L : ℝ≥0} (hL : LipschitzWith L h)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ g : ℝ → ℝ, ContDiff ℝ 1 g ∧ LipschitzWith L g ∧ (∀ w, |deriv g w| ≤ L) ∧
@@ -665,6 +691,7 @@ private lemma exists_smooth_approx_stein {h : ℝ → ℝ} {L : ℝ≥0} (hL : L
       deriv_add (differentiable_normalSteinSol hdiff_cont (hh_int.sub hg_int) z)
         (differentiable_normalSteinSol hg_c1.continuous hg_int z)]
   · linarith [abs_deriv_normalSteinSol_le_of_abs_le hdiff_cont hpt z]
+
 /-- Uniform bound `|normalSteinSol h x| ≤ L` for an `L`-Lipschitz function `h : ℝ → ℝ`. -/
 theorem abs_normalSteinSol_le_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (x : ℝ) : |normalSteinSol h x| ≤ L := by
@@ -673,6 +700,7 @@ theorem abs_normalSteinSol_le_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
   obtain ⟨hsol_eq, hsol_err, _, _⟩ := hg_err x; rw [hsol_eq]
   linarith [abs_add_le (normalSteinSol (fun u ↦ h u - g u) x) (normalSteinSol g x),
     (contDiff_one_green_bounds hg_c1 hg_lip hg_d1 x).1]
+
 /-- Sharp magic-factor derivative bound `|deriv (normalSteinSol h) x| ≤ √(2 / π) * L`. -/
 theorem abs_deriv_normalSteinSol_le_sqrt_two_div_pi_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (x : ℝ) : |deriv (normalSteinSol h) x| ≤ sqrt (2 / π) * L := by
@@ -681,6 +709,7 @@ theorem abs_deriv_normalSteinSol_le_sqrt_two_div_pi_of_lipschitzWith {h : ℝ �
   obtain ⟨_, _, hdecomp, herr⟩ := hg_err x; rw [hdecomp]
   linarith [abs_add_le (deriv (normalSteinSol (fun u ↦ h u - g u)) x) (deriv (normalSteinSol g) x),
     (contDiff_one_green_bounds hg_c1 hg_lip hg_d1 x).2.1]
+
 /-- Coarse derivative bound `|deriv (normalSteinSol h) x| ≤ L` for `L`-Lipschitz `h`. -/
 theorem abs_deriv_normalSteinSol_le_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (x : ℝ) : |deriv (normalSteinSol h) x| ≤ L :=
@@ -688,6 +717,7 @@ theorem abs_deriv_normalSteinSol_le_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ�
     ((mul_le_mul_of_nonneg_right
       (sqrt_le_one.mpr ((div_le_one pi_pos).mpr (by linarith [pi_gt_three])))
       L.coe_nonneg).trans_eq (one_mul _))
+
 /-- Real absolute-value `(2 * L)`-Lipschitz bound on `deriv (normalSteinSol h)`. -/
 theorem abs_deriv_normalSteinSol_sub_le_of_lipschitzWith {h : ℝ → ℝ} {L : ℝ≥0}
     (hL : LipschitzWith L h) (x y : ℝ) :
@@ -719,11 +749,13 @@ theorem abs_deriv_normalSteinSol_sub_le_of_lipschitzWith {h : ℝ → ℝ} {L : 
           (deriv (normalSteinSol g) x - deriv (normalSteinSol g) y) by ring]
     exact (abs_add_le _ _).trans (add_le_add (abs_sub _ _) le_rfl)
   linarith
+
 /-- For an `L`-Lipschitz function `h : ℝ → ℝ`, `deriv (normalSteinSol h)` is `(2 * L)`-Lipschitz. -/
 theorem lipschitzWith_deriv_normalSteinSol {h : ℝ → ℝ} {L : ℝ≥0} (hL : LipschitzWith L h) :
     LipschitzWith (2 * L) (deriv (normalSteinSol h)) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa [Real.dist_eq] using abs_deriv_normalSteinSol_sub_le_of_lipschitzWith hL x y
+
 /-- If `h` is differentiable with `|deriv h| ≤ L`, then `deriv (normalSteinSol h)` is too. -/
 theorem differentiable_deriv_normalSteinSol {h : ℝ → ℝ} (hd : Differentiable ℝ h) {L : ℝ≥0}
     (hL : ∀ w, |deriv h w| ≤ L) : Differentiable ℝ (deriv (normalSteinSol h)) := by
@@ -734,6 +766,7 @@ theorem differentiable_deriv_normalSteinSol {h : ℝ → ℝ} (hd : Differentiab
   exact fun x ↦ (differentiableAt_id.mul
     (differentiable_normalSteinSol hd.continuous hh_int x)).add
     ((hd x).sub (differentiableAt_const _))
+
 /-- Second-derivative bound `|deriv (deriv (normalSteinSol h)) x| ≤ 2 * L` for `|deriv h| ≤ L`. -/
 theorem abs_deriv_deriv_normalSteinSol_le {h : ℝ → ℝ} (hd : Differentiable ℝ h) {L : ℝ≥0}
     (hL : ∀ w, |deriv h w| ≤ L) (x : ℝ) : |deriv (deriv (normalSteinSol h)) x| ≤ 2 * L := by
@@ -741,6 +774,7 @@ theorem abs_deriv_deriv_normalSteinSol_le {h : ℝ → ℝ} (hd : Differentiable
     rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs]; exact hL w
   simpa [Real.norm_eq_abs] using norm_deriv_le_of_lipschitz (𝕜 := ℝ)
     (lipschitzWith_deriv_normalSteinSol hlip) (x₀ := x)
+
 /-- If `h : ℝ → ℝ` belongs to `C¹(ℝ)` with `|deriv h| ≤ L`, then `normalSteinSol h` is `C²(ℝ)`. -/
 theorem contDiff_two_normalSteinSol {h : ℝ → ℝ} (hh : ContDiff ℝ 1 h) {L : ℝ≥0}
     (hL : ∀ w, |deriv h w| ≤ L) : ContDiff ℝ 2 (normalSteinSol h) := by

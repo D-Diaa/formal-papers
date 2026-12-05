@@ -47,34 +47,43 @@ namespace PlanarEuler
 
 private lemma dist_I_sq (z : ℂ) : dist z Complex.I ^ 2 = z.re ^ 2 + (z.im - 1) ^ 2 := by
   rw [Complex.dist_eq, Complex.sq_norm, Complex.normSq_apply]; simp [pow_two]
+
 private lemma mem_ball_I_iff (z : ℂ) : z ∈ ball Complex.I 1 ↔ z.re ^ 2 + (z.im - 1) ^ 2 < 1 := by
   rw [mem_ball, ← sq_lt_sq₀ dist_nonneg zero_le_one, one_pow, dist_I_sq]
+
 private lemma mem_closedBall_I_iff (z : ℂ) :
     z ∈ closedBall Complex.I 1 ↔ z.re ^ 2 + (z.im - 1) ^ 2 ≤ 1 := by
   rw [mem_closedBall, ← sq_le_sq₀ dist_nonneg zero_le_one, one_pow, dist_I_sq]
+
 private lemma mem_sphere_I_iff (z : ℂ) :
     z ∈ sphere Complex.I 1 ↔ z.re ^ 2 + (z.im - 1) ^ 2 = 1 := by
   rw [mem_sphere, ← sq_eq_sq₀ dist_nonneg zero_le_one, one_pow, dist_I_sq]
+
 private lemma im_pos_of_mem_ball_I {z : ℂ} (hz : z ∈ ball Complex.I 1) : 0 < z.im := by
   rw [mem_ball_I_iff] at hz; nlinarith [sq_nonneg z.re]
+
 private lemma dist_mk_same_im (a b β : ℝ) : dist (⟨a, β⟩ : ℂ) ⟨b, β⟩ = |a - b| := by
   rw [Complex.dist_eq, show (⟨a, β⟩ : ℂ) - ⟨b, β⟩ = ((a - b : ℝ) : ℂ) from
     Complex.ext (by simp) (by simp), Complex.norm_real, Real.norm_eq_abs]
+
 private lemma norm_sub_axis_le (x₁ β β₀ : ℝ) : ‖(⟨x₁, β⟩ : ℂ) - ⟨0, β₀⟩‖ ≤ |x₁| + |β - β₀| := by
   rw [show (⟨x₁, β⟩ : ℂ) - ⟨0, β₀⟩ = (x₁ : ℂ) + ((β - β₀ : ℝ) : ℂ) * Complex.I by
     apply Complex.ext <;> simp]
   refine (norm_add_le _ _).trans_eq ?_
   rw [norm_mul, Complex.norm_real, Complex.norm_real, Complex.norm_I, mul_one,
     Real.norm_eq_abs, Real.norm_eq_abs]
+
 private lemma isOpen_rect (a b c d : ℝ) :
     IsOpen {z : ℂ | a < z.re ∧ z.re < b ∧ c < z.im ∧ z.im < d} := by
   rw [show {z : ℂ | a < z.re ∧ z.re < b ∧ c < z.im ∧ z.im < d} =
       Complex.equivRealProdCLM ⁻¹' (Ioo a b ×ˢ Ioo c d) by ext z; simp [and_assoc]]
   exact (isOpen_Ioo.prod isOpen_Ioo).preimage Complex.equivRealProdCLM.continuous
+
 private lemma isOpen_re_lt_im_Ioo (a b : ℝ) : IsOpen {w : ℂ | w.re < a ∧ 0 < w.im ∧ w.im < b} :=
   (isOpen_lt Complex.continuous_re continuous_const).inter
     ((isOpen_lt continuous_const Complex.continuous_im).inter
       (isOpen_lt Complex.continuous_im continuous_const))
+
 private lemma volume_rect {a b c d : ℝ} (hab : a ≤ b) :
     volume {z : ℂ | a < z.re ∧ z.re < b ∧ c < z.im ∧ z.im < d} =
       ENNReal.ofReal ((b - a) * (d - c)) := by
@@ -83,10 +92,13 @@ private lemma volume_rect {a b c d : ℝ} (hab : a ≤ b) :
     Complex.volume_preserving_equiv_real_prod.measure_preimage
       (measurableSet_Ioo.prod measurableSet_Ioo).nullMeasurableSet, Measure.volume_eq_prod,
     Measure.prod_prod, Real.volume_Ioo, Real.volume_Ioo, ← ENNReal.ofReal_mul (sub_nonneg.mpr hab)]
+
 private lemma hasDerivAt_re {f : ℝ → ℂ} {d : ℂ} {t : ℝ} (h : HasDerivAt f d t) :
     HasDerivAt (fun u ↦ (f u).re) d.re t := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t h
+
 private lemma hasDerivAt_im {f : ℝ → ℂ} {d : ℂ} {t : ℝ} (h : HasDerivAt f d t) :
     HasDerivAt (fun u ↦ (f u).im) d.im t := Complex.imCLM.hasFDerivAt.comp_hasDerivAt t h
+
 private lemma continuous_mk_prod : Continuous (fun p : ℝ × ℝ ↦ (⟨p.1, p.2⟩ : ℂ)) :=
   Complex.equivRealProdCLM.symm.continuous
 
@@ -147,49 +159,69 @@ section Geometry
 /-- The corner box $(0, r)^2 \cap B(i, 1)$ inside the open right half-disk. -/
 def cornerBox (r : ℝ) : Set ℂ :=
   {z ∈ ball Complex.I 1 | 0 < z.re ∧ z.re < r ∧ 0 < z.im ∧ z.im < r}
+
 theorem cornerBox_def (r : ℝ) :
     cornerBox r = {z ∈ ball Complex.I 1 | 0 < z.re ∧ z.re < r ∧ 0 < z.im ∧ z.im < r} := rfl
+
 @[simp, grind =] theorem mem_cornerBox {r : ℝ} {z : ℂ} :
     z ∈ cornerBox r ↔ z ∈ ball Complex.I 1 ∧ 0 < z.re ∧ z.re < r ∧ 0 < z.im ∧ z.im < r := Iff.rfl
+
 /-- The open reference square $(0, \delta)^2 \subset \mathbb{C}$. -/
 def openSquare (δ : ℝ) : Set ℂ := {z : ℂ | 0 < z.re ∧ z.re < δ ∧ 0 < z.im ∧ z.im < δ}
+
 theorem openSquare_def (δ : ℝ) :
     openSquare δ = {z : ℂ | 0 < z.re ∧ z.re < δ ∧ 0 < z.im ∧ z.im < δ} := rfl
+
 @[simp, grind =] theorem mem_openSquare {δ : ℝ} {z : ℂ} :
     z ∈ openSquare δ ↔ 0 < z.re ∧ z.re < δ ∧ 0 < z.im ∧ z.im < δ := Iff.rfl
+
 /-- The closed reference square $[0, \delta]^2 \subset \mathbb{C}$. -/
 def closedSquare (δ : ℝ) : Set ℂ := {z : ℂ | 0 ≤ z.re ∧ z.re ≤ δ ∧ 0 ≤ z.im ∧ z.im ≤ δ}
+
 theorem closedSquare_def (δ : ℝ) :
     closedSquare δ = {z : ℂ | 0 ≤ z.re ∧ z.re ≤ δ ∧ 0 ≤ z.im ∧ z.im ≤ δ} := rfl
+
 @[simp, grind =] theorem mem_closedSquare {δ : ℝ} {z : ℂ} :
     z ∈ closedSquare δ ↔ 0 ≤ z.re ∧ z.re ≤ δ ∧ 0 ≤ z.im ∧ z.im ≤ δ := Iff.rfl
+
 /-- The lower circular boundary arc $R_1$ of `PlanarEuler.cornerBox r` along $\partial B(i, 1)$. -/
 def cornerArcBottom (r : ℝ) : Set ℂ :=
   {z ∈ sphere Complex.I 1 | 0 ≤ z.re ∧ z.re ≤ r ∧ z.im ≤ 1}
+
 theorem cornerArcBottom_def (r : ℝ) :
     cornerArcBottom r = {z ∈ sphere Complex.I 1 | 0 ≤ z.re ∧ z.re ≤ r ∧ z.im ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_cornerArcBottom {r : ℝ} {z : ℂ} :
     z ∈ cornerArcBottom r ↔ z ∈ sphere Complex.I 1 ∧ 0 ≤ z.re ∧ z.re ≤ r ∧ z.im ≤ 1 := Iff.rfl
+
 /-- The right vertical boundary edge $R_2$ of `PlanarEuler.cornerBox r`. -/
 def cornerEdgeRight (r : ℝ) : Set ℂ :=
   {z ∈ closedBall Complex.I 1 | z.re = r ∧ 1 - Real.sqrt (1 - r ^ 2) ≤ z.im ∧ z.im ≤ r}
+
 theorem cornerEdgeRight_def (r : ℝ) :
     cornerEdgeRight r =
       {z ∈ closedBall Complex.I 1 | z.re = r ∧ 1 - Real.sqrt (1 - r ^ 2) ≤ z.im ∧ z.im ≤ r} := rfl
+
 @[simp, grind =] theorem mem_cornerEdgeRight {r : ℝ} {z : ℂ} :
     z ∈ cornerEdgeRight r ↔
       z ∈ closedBall Complex.I 1 ∧ z.re = r ∧ 1 - Real.sqrt (1 - r ^ 2) ≤ z.im ∧ z.im ≤ r :=
   Iff.rfl
+
 /-- The top horizontal boundary edge $R_3$ of `PlanarEuler.cornerBox r`. -/
 def cornerEdgeTop (r : ℝ) : Set ℂ := {z : ℂ | 0 ≤ z.re ∧ z.re ≤ r ∧ z.im = r}
+
 theorem cornerEdgeTop_def (r : ℝ) :
     cornerEdgeTop r = {z : ℂ | 0 ≤ z.re ∧ z.re ≤ r ∧ z.im = r} := rfl
+
 @[simp, grind =] theorem mem_cornerEdgeTop {r : ℝ} {z : ℂ} :
     z ∈ cornerEdgeTop r ↔ 0 ≤ z.re ∧ z.re ≤ r ∧ z.im = r := Iff.rfl
+
 /-- The left vertical boundary edge $R_4$ of `PlanarEuler.cornerBox r` along the symmetry axis. -/
 def cornerEdgeLeft (r : ℝ) : Set ℂ := {z : ℂ | z.re = 0 ∧ 0 ≤ z.im ∧ z.im ≤ r}
+
 theorem cornerEdgeLeft_def (r : ℝ) :
     cornerEdgeLeft r = {z : ℂ | z.re = 0 ∧ 0 ≤ z.im ∧ z.im ≤ r} := rfl
+
 @[simp, grind =] theorem mem_cornerEdgeLeft {r : ℝ} {z : ℂ} :
     z ∈ cornerEdgeLeft r ↔ z.re = 0 ∧ 0 ≤ z.im ∧ z.im ≤ r := Iff.rfl
 
@@ -205,25 +237,32 @@ theorem one_sub_sqrt_le_self {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     1 - Real.sqrt (1 - r ^ 2) ≤ r := (one_sub_sqrt_le_sq hr0 hr1).trans (by nlinarith)
 
 theorem isOpen_openSquare (δ : ℝ) : IsOpen (openSquare δ) := isOpen_rect 0 δ 0 δ
+
 theorem isOpen_cornerBox (r : ℝ) : IsOpen (cornerBox r) := by
   rw [show cornerBox r = ball Complex.I 1 ∩ openSquare r by ext z; simp]
   exact isOpen_ball.inter (isOpen_openSquare r)
+
 theorem isClosed_closedSquare (δ : ℝ) : IsClosed (closedSquare δ) := by
   rw [show closedSquare δ = Complex.equivRealProdCLM ⁻¹' (Icc 0 δ ×ˢ Icc 0 δ) by
     ext z; simp only [closedSquare, mem_preimage, mem_prod, mem_Icc,
       Complex.equivRealProdCLM_apply, mem_ofPred_eq]; tauto]
   exact (isClosed_Icc.prod isClosed_Icc).preimage Complex.equivRealProdCLM.continuous
+
 theorem isClosed_cornerArcBottom (r : ℝ) : IsClosed (cornerArcBottom r) := by
   rw [show cornerArcBottom r = sphere Complex.I 1 ∩
       Complex.equivRealProdCLM ⁻¹' (Icc 0 r ×ˢ Iic 1) by ext z; simp [and_assoc]]
   exact isClosed_sphere.inter
     ((isClosed_Icc.prod isClosed_Iic).preimage Complex.equivRealProdCLM.continuous)
+
 theorem cornerBox_subset_openSquare {r δ : ℝ} (h : r ≤ δ) : cornerBox r ⊆ openSquare δ :=
   fun _ hz ↦ ⟨hz.2.1, hz.2.2.1.trans_le h, hz.2.2.2.1, hz.2.2.2.2.trans_le h⟩
+
 theorem openSquare_subset_closedSquare (δ : ℝ) : openSquare δ ⊆ closedSquare δ :=
   fun _ hz ↦ ⟨hz.1.le, hz.2.1.le, hz.2.2.1.le, hz.2.2.2.le⟩
+
 theorem closure_openSquare_subset (δ : ℝ) : closure (openSquare δ) ⊆ closedSquare δ :=
   closure_minimal (openSquare_subset_closedSquare δ) (isClosed_closedSquare δ)
+
 theorem closure_cornerBox_subset (r : ℝ) :
     closure (cornerBox r) ⊆ closedBall Complex.I 1 ∩ closedSquare r :=
   closure_minimal (fun _ hz ↦ ⟨ball_subset_closedBall hz.1,
@@ -309,15 +348,18 @@ def IsHalfDiskFlow (Φ : ℝ → ℂ → ℂ) (s : ℝ) : Prop :=
 private lemma IsHalfDiskFlow.continuousOn_slice {Φ : ℝ → ℂ → ℂ} {s τ : ℝ}
     (hΦ : IsHalfDiskFlow Φ s) (hτ : τ ∈ Icc 0 s) : ContinuousOn (Φ τ) (closedBall Complex.I 1) :=
   hΦ.2.1.comp (continuousOn_const.prodMk continuousOn_id) fun _ hx ↦ ⟨hτ, hx⟩
+
 private lemma IsHalfDiskFlow.continuousOn_traj {Φ : ℝ → ℂ → ℂ} {s : ℝ} {x : ℂ}
     (hΦ : IsHalfDiskFlow Φ s) (hx : x ∈ closedBall Complex.I 1) :
     ContinuousOn (fun τ ↦ Φ τ x) (Icc 0 s) :=
   hΦ.2.1.comp (continuousOn_id.prodMk continuousOn_const) fun _ hτ ↦ ⟨hτ, hx⟩
+
 private lemma IsHalfDiskFlow.nonneg_re {Φ : ℝ → ℂ → ℂ} {s τ : ℝ} {x : ℂ}
     (hΦ : IsHalfDiskFlow Φ s) (hτ : τ ∈ Icc 0 s) (hx : x ∈ closedBall Complex.I 1)
     (hre : 0 ≤ x.re) : 0 ≤ (Φ τ x).re :=
   hre.lt_or_eq.elim (fun h ↦ ((hΦ.2.2.2.1 τ hτ).2.2.2.2.1 x hx h).le) fun h ↦ by
     rw [(hΦ.2.2.2.1 τ hτ).2.2.2.2.2 x hx h.symm]
+
 private noncomputable def IsHalfDiskFlow.homeomorph {Φ : ℝ → ℂ → ℂ} {s : ℝ}
     (hΦ : IsHalfDiskFlow Φ s) : closedBall (Complex.I : ℂ) 1 ≃ₜ closedBall (Complex.I : ℂ) 1 := by
   have hcont : Continuous hΦ.2.2.2.2.1.equiv := Continuous.subtype_mk
@@ -325,6 +367,7 @@ private noncomputable def IsHalfDiskFlow.homeomorph {Φ : ℝ → ℂ → ℂ} {
   have : CompactSpace (closedBall (Complex.I : ℂ) 1) :=
     isCompact_iff_compactSpace.mp (isCompact_closedBall Complex.I 1)
   exact hcont.homeoOfEquivCompactToT2
+
 private lemma IsHalfDiskFlow.tube_nhds {Φ : ℝ → ℂ → ℂ} {s : ℝ} {x₀ : ℂ} {W : Set ℂ}
     (hΦ : IsHalfDiskFlow Φ s) (hx₀ : x₀ ∈ closedBall Complex.I 1) (hW : IsOpen W)
     (hstay : ∀ τ ∈ Icc 0 s, Φ τ x₀ ∈ W) : ∃ U : Set ℂ, IsOpen U ∧ x₀ ∈ U ∧
@@ -361,14 +404,18 @@ private lemma IsHalfDiskFlow.preimage_mem_closure {Φ : ℝ → ℂ → ℂ} {s 
 `PlanarEuler.cornerBox r` whose trajectories stay inside `PlanarEuler.openSquare δ` on `[0, s]`. -/
 def nonExitingTube (Φ : ℝ → ℂ → ℂ) (r δ s : ℝ) : Set ℂ :=
   {z | ∃ x ∈ cornerBox r, Φ s x = z ∧ ∀ τ ∈ Icc 0 s, Φ τ x ∈ openSquare δ}
+
 theorem nonExitingTube_def (Φ : ℝ → ℂ → ℂ) (r δ s : ℝ) :
     nonExitingTube Φ r δ s =
       {z | ∃ x ∈ cornerBox r, Φ s x = z ∧ ∀ τ ∈ Icc 0 s, Φ τ x ∈ openSquare δ} := rfl
+
 @[simp, grind =] theorem mem_nonExitingTube {Φ : ℝ → ℂ → ℂ} {r δ s : ℝ} {z : ℂ} :
     z ∈ nonExitingTube Φ r δ s ↔
       ∃ x ∈ cornerBox r, Φ s x = z ∧ ∀ τ ∈ Icc 0 s, Φ τ x ∈ openSquare δ := Iff.rfl
+
 theorem nonExitingTube_subset_openSquare {Φ : ℝ → ℂ → ℂ} {r δ s : ℝ} (hs : 0 ≤ s) :
     nonExitingTube Φ r δ s ⊆ openSquare δ := by rintro _ ⟨_, _, rfl, h⟩; exact h s ⟨hs, le_rfl⟩
+
 theorem nonExitingTube_subset_image {Φ : ℝ → ℂ → ℂ} {r δ s : ℝ} :
     nonExitingTube Φ r δ s ⊆ Φ s '' cornerBox r := by rintro _ ⟨x, hx, rfl, _⟩; exact ⟨x, hx, rfl⟩
 
@@ -697,12 +744,16 @@ section SliceExit
 /-- The horizontal slice exit abscissa $\alpha^\beta$ of `U ⊆ openSquare δ` at height `β`. -/
 noncomputable def sliceExit (U : Set ℂ) (δ β : ℝ) : ℝ :=
   sSup {α ∈ Icc 0 δ | ∀ x₁ ∈ Ioo 0 α, (⟨x₁, β⟩ : ℂ) ∈ U}
+
 theorem sliceExit_def (U : Set ℂ) (δ β : ℝ) :
     sliceExit U δ β = sSup {α ∈ Icc 0 δ | ∀ x₁ ∈ Ioo 0 α, (⟨x₁, β⟩ : ℂ) ∈ U} := rfl
+
 private lemma bddAbove_sliceExitSet (U : Set ℂ) (δ β : ℝ) :
     BddAbove {α ∈ Icc 0 δ | ∀ x₁ ∈ Ioo 0 α, (⟨x₁, β⟩ : ℂ) ∈ U} := ⟨δ, fun _ h ↦ h.1.2⟩
+
 theorem sliceExit_nonneg (U : Set ℂ) {δ : ℝ} (hδ : 0 ≤ δ) (β : ℝ) : 0 ≤ sliceExit U δ β :=
   le_csSup (bddAbove_sliceExitSet U δ β) ⟨⟨le_rfl, hδ⟩, fun _ hx ↦ by linarith [hx.1, hx.2]⟩
+
 theorem sliceExit_le (U : Set ℂ) {δ : ℝ} (hδ : 0 ≤ δ) (β : ℝ) : sliceExit U δ β ≤ δ :=
   csSup_le ⟨0, ⟨le_rfl, hδ⟩, fun _ hx ↦ by linarith [hx.1, hx.2]⟩ fun _ h ↦ h.1.2
 

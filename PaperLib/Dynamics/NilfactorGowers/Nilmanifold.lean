@@ -48,6 +48,7 @@ def IsFiltration (F : ℕ → Subgroup G) : Prop :=
 /-- Definitional propositional equality unfolding `Group.IsFiltration`. -/
 theorem isFiltration_def (F : ℕ → Subgroup G) :
     IsFiltration F = (F 0 = ⊤ ∧ F 1 = ⊤ ∧ Antitone F ∧ ∀ i j : ℕ, ⁅F i, F j⁆ ≤ F (i + j)) := by rfl
+
 /-- Equivalence unfolding `Group.IsFiltration`. -/
 @[simp, grind =] theorem isFiltration_iff (F : ℕ → Subgroup G) :
     IsFiltration F ↔ F 0 = ⊤ ∧ F 1 = ⊤ ∧ Antitone F ∧ ∀ i j : ℕ, ⁅F i, F j⁆ ≤ F (i + j) := by rfl
@@ -63,6 +64,7 @@ def HasFiltrationDegree (F : ℕ → Subgroup G) (s : ℕ) : Prop := F (s + 1) =
 /-- Definitional propositional equality unfolding `Group.HasFiltrationDegree`. -/
 theorem hasFiltrationDegree_def (F : ℕ → Subgroup G) (s : ℕ) :
     HasFiltrationDegree F s = (F (s + 1) = ⊥) := by rfl
+
 /-- Equivalence unfolding `Group.HasFiltrationDegree`. -/
 @[simp, grind =] theorem hasFiltrationDegree_iff (F : ℕ → Subgroup G) (s : ℕ) :
     HasFiltrationDegree F s ↔ F (s + 1) = ⊥ := by rfl
@@ -86,10 +88,13 @@ theorem lowerCentralFiltration_def : lowerCentralFiltration G = fun n ↦ match 
 
 /-- The degree-$0$ term of `Group.lowerCentralFiltration G` is `⊤`. -/
 @[simp, grind =] theorem lowerCentralFiltration_zero : lowerCentralFiltration G 0 = ⊤ := by rfl
+
 /-- The degree-$1$ term of `Group.lowerCentralFiltration G` is `⊤`. -/
 theorem lowerCentralFiltration_one : lowerCentralFiltration G 1 = ⊤ := by rfl
+
 /-- The degree-$2$ term of `Group.lowerCentralFiltration G` is the commutator subgroup `⁅⊤, ⊤⁆`. -/
 theorem lowerCentralFiltration_two : lowerCentralFiltration G 2 = ⁅(⊤ : Subgroup G), ⊤⁆ := by rfl
+
 /-- The degree-$(i + 1)$ term of `Group.lowerCentralFiltration G` is `⊤.lowerCentralSeries i`. -/
 @[simp, grind =] theorem lowerCentralFiltration_succ (i : ℕ) :
     lowerCentralFiltration G (i + 1) = (⊤ : Subgroup G).lowerCentralSeries i := by rfl
@@ -153,13 +158,17 @@ def discreteMulDeriv (h : ℤ) (g : ℤ → G) (n : ℤ) : G := g (n + h) * (g n
 /-- Definitional unfolding of `Group.discreteMulDeriv`. -/
 theorem discreteMulDeriv_def (h : ℤ) (g : ℤ → G) :
     discreteMulDeriv h g = fun n ↦ g (n + h) * (g n)⁻¹ := by rfl
+
 /-- Pointwise evaluation of `Group.discreteMulDeriv`. -/
 @[simp, grind =] theorem discreteMulDeriv_apply (h : ℤ) (g : ℤ → G) (n : ℤ) :
     discreteMulDeriv h g n = g (n + h) * (g n)⁻¹ := by rfl
+
 /-- The discrete multiplicative derivative at step `0` is identically `1`. -/
 @[simp] theorem discreteMulDeriv_zero (g : ℤ → G) : discreteMulDeriv 0 g = 1 := by ext; simp
+
 /-- The discrete multiplicative derivative of the constant sequence `1` is `1`. -/
 @[simp] theorem discreteMulDeriv_one (h : ℤ) : discreteMulDeriv h (1 : ℤ → G) = 1 := by ext; simp
+
 /-- The discrete multiplicative derivative of any constant sequence is `1`. -/
 @[simp] theorem discreteMulDeriv_const (h : ℤ) (c : G) :
     discreteMulDeriv h (fun _ : ℤ ↦ c) = 1 := by ext; simp
@@ -177,14 +186,17 @@ theorem iterDiscreteMulDeriv_def (hs : List ℤ) (g : ℤ → G) :
 /-- The iterated discrete derivative along the empty step list is the identity. -/
 @[simp, grind =] theorem iterDiscreteMulDeriv_nil (g : ℤ → G) : iterDiscreteMulDeriv [] g = g := by
   rfl
+
 /-- Step unfolding of `Group.iterDiscreteMulDeriv` on a non-empty step list `h :: hs`. -/
 @[simp, grind =] theorem iterDiscreteMulDeriv_cons (h : ℤ) (hs : List ℤ) (g : ℤ → G) :
     iterDiscreteMulDeriv (h :: hs) g = iterDiscreteMulDeriv hs (discreteMulDeriv h g) := by rfl
+
 /-- Concatenating step lists composes `Group.iterDiscreteMulDeriv`. -/
 @[simp, grind =] theorem iterDiscreteMulDeriv_append (hs₁ hs₂ : List ℤ) (g : ℤ → G) :
     iterDiscreteMulDeriv (hs₁ ++ hs₂) g =
       iterDiscreteMulDeriv hs₂ (iterDiscreteMulDeriv hs₁ g) := by
   induction hs₁ generalizing g with | nil => rfl | cons h _hs₁ ih => exact ih (discreteMulDeriv h g)
+
 /-- Any iterated discrete derivative of the constant sequence `1` equals `1`. -/
 @[simp] theorem iterDiscreteMulDeriv_one (hs : List ℤ) :
     iterDiscreteMulDeriv hs (1 : ℤ → G) = 1 := by
@@ -210,6 +222,7 @@ def IsPolySeq (F : ℕ → Subgroup G) (g : ℤ → G) : Prop :=
 /-- Definitional propositional equality unfolding `Group.IsPolySeq`. -/
 theorem isPolySeq_def (F : ℕ → Subgroup G) (g : ℤ → G) :
     IsPolySeq F g = ∀ (hs : List ℤ) (n : ℤ), iterDiscreteMulDeriv hs g n ∈ F hs.length := by rfl
+
 /-- Equivalence unfolding `Group.IsPolySeq`. -/
 @[simp, grind =] theorem isPolySeq_iff (F : ℕ → Subgroup G) (g : ℤ → G) :
     IsPolySeq F g ↔ ∀ (hs : List ℤ) (n : ℤ), iterDiscreteMulDeriv hs g n ∈ F hs.length := by rfl
@@ -436,6 +449,7 @@ def polySeqSubgroup (F : ℕ → Subgroup G) (hF : IsFiltration F) : Subgroup (�
 /-- Definitional unfolding of the carrier set of `Group.polySeqSubgroup`. -/
 theorem polySeqSubgroup_def (F : ℕ → Subgroup G) (hF : IsFiltration F) :
     (polySeqSubgroup F hF : Set (ℤ → G)) = {g | IsPolySeq F g} := by rfl
+
 /-- Membership in `Group.polySeqSubgroup F hF` is equivalent to `Group.IsPolySeq F`. -/
 @[simp, grind =] theorem mem_polySeqSubgroup_iff {F : ℕ → Subgroup G} (hF : IsFiltration F)
     {g : ℤ → G} : g ∈ polySeqSubgroup F hF ↔ IsPolySeq F g := by rfl
@@ -503,18 +517,23 @@ def niltranslation (Γ : Subgroup G) (a : G) : G ⧸ Γ ≃ₜ G ⧸ Γ :=
 /-- Definitional unfolding of the underlying map of `QuotientGroup.niltranslation`. -/
 theorem niltranslation_def (Γ : Subgroup G) (a : G) :
     (niltranslation Γ a : G ⧸ Γ → G ⧸ Γ) = fun x ↦ a • x := by rfl
+
 /-- Pointwise evaluation of `QuotientGroup.niltranslation`. -/
 @[simp, grind =] theorem niltranslation_apply (Γ : Subgroup G) (a : G) (x : G ⧸ Γ) :
     niltranslation Γ a x = a • x := by rfl
+
 /-- Pointwise evaluation of `(QuotientGroup.niltranslation Γ a).symm`. -/
 @[simp, grind =] theorem niltranslation_symm_apply (Γ : Subgroup G) (a : G) (x : G ⧸ Γ) :
     (niltranslation Γ a).symm x = a⁻¹ • x := by rfl
+
 /-- The inverse homeomorphism of `niltranslation Γ a` is `niltranslation Γ a⁻¹`. -/
 theorem niltranslation_symm (Γ : Subgroup G) (a : G) :
     (niltranslation Γ a).symm = niltranslation Γ a⁻¹ := by ext x; rfl
+
 /-- Niltranslation by the identity element `1 : G` is the identity homeomorphism. -/
 @[simp] theorem niltranslation_one (Γ : Subgroup G) : niltranslation Γ (1 : G) = 1 := by
   ext x; simp
+
 /-- Niltranslation is multiplicative in the translating element `a : G`. -/
 @[simp] theorem niltranslation_mul (Γ : Subgroup G) (a b : G) :
     niltranslation Γ (a * b) = niltranslation Γ a * niltranslation Γ b := by ext x; simp [mul_smul]
@@ -673,9 +692,11 @@ def heisenbergSkew (α : AddCircle p) :
 theorem heisenbergSkew_def (α : AddCircle p) :
     (heisenbergSkew α : AddCircle p × AddCircle p → AddCircle p × AddCircle p) =
       fun q ↦ (q.1 + α, q.2 + q.1) := by rfl
+
 /-- Pointwise evaluation of `AddCircle.heisenbergSkew`. -/
 @[simp, grind =] theorem heisenbergSkew_apply (α : AddCircle p) (q : AddCircle p × AddCircle p) :
     heisenbergSkew α q = (q.1 + α, q.2 + q.1) := by rfl
+
 /-- Pointwise evaluation of `(AddCircle.heisenbergSkew α).symm`. -/
 @[simp, grind =] theorem heisenbergSkew_symm_apply (α : AddCircle p)
     (q : AddCircle p × AddCircle p) : (heisenbergSkew α).symm q = (q.1 - α, q.2 - q.1 + α) := by rfl

@@ -485,27 +485,33 @@ def ascendingPrincipalAngles (V W : finiteGrassmannian 𝕜 r N) (i : Fin r) : �
 theorem ascendingPrincipalAngles_def (V W : finiteGrassmannian 𝕜 r N) :
     ascendingPrincipalAngles V W =
       fun i : Fin r ↦ V.toEuclidean.principalAngles W.toEuclidean (r - 1 - i.1) := (rfl)
+
 /-- Pointwise evaluation of `ascendingPrincipalAngles V W i`. -/
 @[simp, grind =] theorem ascendingPrincipalAngles_apply (V W : finiteGrassmannian 𝕜 r N)
     (i : Fin r) :
     ascendingPrincipalAngles V W i =
       V.toEuclidean.principalAngles W.toEuclidean (r - 1 - i.1) := (rfl)
+
 /-- `ascendingPrincipalAngles V W` is `Monotone` (nondecreasing) on `Fin r`. -/
 theorem ascendingPrincipalAngles_monotone (V W : finiteGrassmannian 𝕜 r N) :
     Monotone (ascendingPrincipalAngles V W) := fun _ _ _ ↦
   V.toEuclidean.principalAngles_antitone W.toEuclidean (by omega)
+
 /-- Every ascending principal angle is nonnegative. -/
 theorem ascendingPrincipalAngles_nonneg (V W : finiteGrassmannian 𝕜 r N) (i : Fin r) :
     0 ≤ ascendingPrincipalAngles V W i :=
   V.toEuclidean.principalAngles_nonneg W.toEuclidean _
+
 /-- Every ascending principal angle is at most `π / 2`. -/
 theorem ascendingPrincipalAngles_le_pi_div_two (V W : finiteGrassmannian 𝕜 r N) (i : Fin r) :
     ascendingPrincipalAngles V W i ≤ Real.pi / 2 :=
   V.toEuclidean.principalAngles_le_pi_div_two W.toEuclidean _
+
 /-- Every ascending principal angle belongs to `Set.Icc 0 (Real.pi / 2)`. -/
 theorem ascendingPrincipalAngles_mem_Icc (V W : finiteGrassmannian 𝕜 r N) (i : Fin r) :
     ascendingPrincipalAngles V W i ∈ Set.Icc 0 (Real.pi / 2) :=
   ⟨ascendingPrincipalAngles_nonneg V W i, ascendingPrincipalAngles_le_pi_div_two V W i⟩
+
 /-- The ascending principal angles from any plane `V` to itself vanish. -/
 @[simp] theorem ascendingPrincipalAngles_self (V : finiteGrassmannian 𝕜 r N) :
     ascendingPrincipalAngles V V = 0 := by ext; simp
@@ -534,12 +540,14 @@ theorem ascendingPrincipalAngles_eq_zero_iff {V W : finiteGrassmannian 𝕜 r N}
   refine ⟨fun hle ↦ toEuclidean_injective ?_, fun h ↦ by subst h; exact le_rfl⟩
   exact Submodule.eq_of_le_of_finrank_eq hle
     ((finrank_toEuclidean V).trans (finrank_toEuclidean W).symm)
+
 /-- Symmetry of `ascendingPrincipalAngles` in `(V, W)`. -/
 theorem ascendingPrincipalAngles_comm (V W : finiteGrassmannian 𝕜 r N) :
     ascendingPrincipalAngles V W = ascendingPrincipalAngles W V := by
   ext i
   simp [V.toEuclidean.principalAngles_comm W.toEuclidean
     ((finrank_toEuclidean V).trans (finrank_toEuclidean W).symm)]
+
 /-- Every Euclidean linear isometry preserves `ascendingPrincipalAngles`. -/
 theorem ascendingPrincipalAngles_mapLinearIsometry
     (L : EuclideanSpace 𝕜 (Fin N) →ₗᵢ[𝕜] EuclideanSpace 𝕜 (Fin M))
@@ -547,6 +555,7 @@ theorem ascendingPrincipalAngles_mapLinearIsometry
     ascendingPrincipalAngles (mapLinearIsometry L V) (mapLinearIsometry L W) =
       ascendingPrincipalAngles V W := by
   ext i; simp [Submodule.principalAngles_map_linearIsometry]
+
 /-- Every Euclidean linear isometric equivalence preserves `ascendingPrincipalAngles`. -/
 theorem ascendingPrincipalAngles_mapLinearIsometryEquiv
     (L : EuclideanSpace 𝕜 (Fin N) ≃ₗᵢ[𝕜] EuclideanSpace 𝕜 (Fin M))
@@ -555,12 +564,14 @@ theorem ascendingPrincipalAngles_mapLinearIsometryEquiv
       ascendingPrincipalAngles V W := by
   rw [mapLinearIsometryEquiv_apply, mapLinearIsometryEquiv_apply,
     ascendingPrincipalAngles_mapLinearIsometry]
+
 /-- Diagonal invariance of `ascendingPrincipalAngles` under `Matrix.unitaryGroup (Fin N) 𝕜`. -/
 theorem ascendingPrincipalAngles_unitaryGroup_smul (Q : Matrix.unitaryGroup (Fin N) 𝕜)
     (V W : finiteGrassmannian 𝕜 r N) :
     ascendingPrincipalAngles (Q • V) (Q • W) = ascendingPrincipalAngles V W := by
   rw [← mapLinearIsometryEquiv_unitary, ← mapLinearIsometryEquiv_unitary,
     ascendingPrincipalAngles_mapLinearIsometryEquiv]
+
 /-- Zero-padding coordinate `ambientInclusion` preserves `ascendingPrincipalAngles`. -/
 theorem ascendingPrincipalAngles_ambientInclusion (h : N ≤ M)
     (V W : finiteGrassmannian 𝕜 r N) :
@@ -568,6 +579,7 @@ theorem ascendingPrincipalAngles_ambientInclusion (h : N ≤ M)
       ascendingPrincipalAngles V W := by
   rw [ambientInclusion_eq_mapLinearIsometry, ambientInclusion_eq_mapLinearIsometry,
     ascendingPrincipalAngles_mapLinearIsometry]
+
 /-- One-step `ambientStabilization` preserves `ascendingPrincipalAngles`. -/
 theorem ascendingPrincipalAngles_ambientStabilization (V W : finiteGrassmannian 𝕜 r N) :
     ascendingPrincipalAngles (ambientStabilization V) (ambientStabilization W) =
@@ -772,13 +784,16 @@ def graphSubmodule (F : E₁ →L[𝕜] E₂) : Submodule 𝕜 (WithLp 2 (E₁ �
 theorem graphSubmodule_def (F : E₁ →L[𝕜] E₂) :
     (F.graphSubmodule : Set (WithLp 2 (E₁ × E₂))) =
       {z | (WithLp.ofLp z).2 = F (WithLp.ofLp z).1} := (rfl)
+
 /-- Membership criterion `z ∈ F.graphSubmodule ↔ (WithLp.ofLp z).2 = F (WithLp.ofLp z).1`. -/
 @[simp, grind =] theorem mem_graphSubmodule_iff (F : E₁ →L[𝕜] E₂)
     {z : WithLp 2 (E₁ × E₂)} :
     z ∈ F.graphSubmodule ↔ (WithLp.ofLp z).2 = F (WithLp.ofLp z).1 := (Iff.rfl)
+
 /-- For every `x : E₁`, `WithLp.toLp 2 (x, F x)` belongs to `F.graphSubmodule`. -/
 theorem toLp_mem_graphSubmodule (F : E₁ →L[𝕜] E₂) (x : E₁) :
     WithLp.toLp 2 (x, F x) ∈ F.graphSubmodule := (rfl)
+
 /-- `F.graphSubmodule` is a closed subset of `WithLp 2 (E₁ × E₂)`. -/
 theorem isClosed_graphSubmodule (F : E₁ →L[𝕜] E₂) :
     IsClosed (F.graphSubmodule : Set (WithLp 2 (E₁ × E₂))) :=

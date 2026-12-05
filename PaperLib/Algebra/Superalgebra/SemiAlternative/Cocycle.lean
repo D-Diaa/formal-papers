@@ -419,12 +419,16 @@ instance instLinearEquivClass : LinearEquivClass (SuperAlgEquiv ℳ 𝒩 mulM mu
   map_smulₛₗ e r x := e.toLinearEquiv.map_smul r x
 
 @[simp] theorem toFun_eq_coe (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) : e.toFun = ⇑e := rfl
+
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) :
     ⇑(e : M ≃ₗ[R] N) = e := rfl
+
 @[simp] theorem mk_apply (e : M ≃ₗ[R] N) (hmem hmul) (x : M) :
     (⟨e, hmem, hmul⟩ : SuperAlgEquiv ℳ 𝒩 mulM mulN) x = e x := rfl
+
 @[simp, grind =] theorem map_mul (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) (x y : M) :
     e (mulM x y) = mulN (e x) (e y) := e.map_mul' x y
+
 @[simp] theorem map_mem_iff (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) (i : ZMod 2) (x : M) :
     e x ∈ 𝒩 i ↔ x ∈ ℳ i := @e.map_mem_iff' i x
 
@@ -481,11 +485,15 @@ instance instInhabited : Inhabited (SuperAlgEquiv ℳ ℳ mulM mulM) := ⟨refl 
 
 @[simp] theorem symm_apply_apply (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) (x : M) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) (x : N) : e (e.symm x) = x :=
   e.toLinearEquiv.apply_symm_apply x
+
 @[simp] theorem toLinearEquiv_symm (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) :
     (e.symm : N ≃ₗ[R] M) = (e : M ≃ₗ[R] N).symm := rfl
+
 @[simp] theorem symm_symm (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl ℳ mulM).symm = refl ℳ mulM := rfl
 
 /-- Composition of superalgebra equivalences. -/
@@ -497,10 +505,14 @@ instance instInhabited : Inhabited (SuperAlgEquiv ℳ ℳ mulM mulM) := ⟨refl 
 
 @[simp] theorem trans_apply (e₁ : SuperAlgEquiv ℳ 𝒩 mulM mulN)
     (e₂ : SuperAlgEquiv 𝒩 𝒬 mulN mulP) (x : M) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp] theorem refl_trans (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) : (refl ℳ mulM).trans e = e := rfl
+
 @[simp] theorem trans_refl (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) : e.trans (refl 𝒩 mulN) = e := rfl
+
 @[simp] theorem self_trans_symm (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) :
     e.trans e.symm = refl ℳ mulM := ext e.symm_apply_apply
+
 @[simp] theorem symm_trans_self (e : SuperAlgEquiv ℳ 𝒩 mulM mulN) :
     e.symm.trans e = refl 𝒩 mulN := ext e.apply_symm_apply
 

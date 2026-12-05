@@ -75,12 +75,19 @@ namespace PatternPerm
 section Classical2413And3142
 
 @[simp, grind =] theorem reverse_perm2413 : perm2413.reverse = perm3142 := by decide
+
 @[simp, grind =] theorem reverse_perm3142 : perm3142.reverse = perm2413 := by decide
+
 @[simp, grind =] theorem complement_perm2413 : perm2413.complement = perm3142 := by decide
+
 @[simp, grind =] theorem complement_perm3142 : perm3142.complement = perm2413 := by decide
+
 @[simp, grind =] theorem revComplement_perm2413 : perm2413.revComplement = perm2413 := by decide
+
 @[simp, grind =] theorem revComplement_perm3142 : perm3142.revComplement = perm3142 := by decide
+
 @[simp, grind =] theorem inv_perm2413 : perm2413.inv = perm3142 := by decide
+
 @[simp, grind =] theorem inv_perm3142 : perm3142.inv = perm2413 := by decide
 
 private lemma le_iff_quad {σ π : PatternPerm} (hsz : σ.size = 4) (a b c d : Fin 4)
@@ -1346,9 +1353,13 @@ theorem baxterNumber_mul_denom {n : ℕ} (hn : 1 ≤ n) :
   exact Nat.div_mul_cancel (dvd_baxterNumber_sum hn)
 
 @[simp, grind =] theorem baxterNumber_one : baxterNumber 1 = 1 := by decide
+
 @[simp, grind =] theorem baxterNumber_two : baxterNumber 2 = 2 := by decide
+
 @[simp, grind =] theorem baxterNumber_three : baxterNumber 3 = 6 := by decide
+
 @[simp, grind =] theorem baxterNumber_four : baxterNumber 4 = 22 := by decide
+
 @[simp, grind =] theorem baxterNumber_five : baxterNumber 5 = 92 := by decide
 
 end BaxterNumbers

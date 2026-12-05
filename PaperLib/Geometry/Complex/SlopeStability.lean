@@ -111,6 +111,7 @@ def IsRankTorsionFree (rk : 𝒞 → ℕ) (E : 𝒞) : Prop :=
 /-- Definitional equality for `CategoryTheory.IsRankTorsionFree`. -/
 theorem isRankTorsionFree_def (rk : 𝒞 → ℕ) (E : 𝒞) :
     IsRankTorsionFree rk E = (∀ ⦃F : 𝒞⦄ (ι : F ⟶ E), Mono ι → rk F = 0 → Limits.IsZero F) := rfl
+
 /-- Unfolding characterization of `CategoryTheory.IsRankTorsionFree`. -/
 @[simp, grind =] theorem isRankTorsionFree_iff {rk : 𝒞 → ℕ} {E : 𝒞} :
     IsRankTorsionFree rk E ↔ ∀ ⦃F : 𝒞⦄ (ι : F ⟶ E), Mono ι → rk F = 0 → Limits.IsZero F := Iff.rfl
@@ -147,6 +148,7 @@ private lemma kernelImageShortComplex_shortExact {X Y : 𝒞} (ψ : X ⟶ Y) :
     (fun _ _ ↦ kernel.lift_ι _ _ _)
     (fun _ _ _ hm ↦ equalizer.hom_ext (by simpa only [kernel.lift_ι] using hm))))
     (inferInstanceAs (Mono (kernel.ι ψ))) (inferInstanceAs (Epi (Limits.factorThruImage ψ)))
+
 private lemma cokernelSequence_shortExact {F E : 𝒞} (ι : F ⟶ E) [Mono ι] :
     (ShortComplex.cokernelSequence ι).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.cokernelSequence_exact ι)
@@ -166,11 +168,14 @@ private noncomputable def biproductSplitOffSplitting {J : Type} [Fintype J] (G :
   refine biproduct.hom_ext' _ _ fun j ↦ ?_
   dsimp [biproductSplitOffShortComplex]; simp only [Preadditive.comp_add, Category.comp_id]
   by_cases hj : j = i <;> [subst hj; skip] <;> simp [*]
+
 private lemma biproductSplitOff_shortExact {J : Type} [Fintype J] (G : J → 𝒞) (i : J) :
     (biproductSplitOffShortComplex G i).ShortExact := (biproductSplitOffSplitting G i).shortExact
+
 private lemma isZero_biproduct_of_isEmpty {J : Type} [IsEmpty J] (G : J → 𝒞) :
     Limits.IsZero (⨁ G) := by
   rw [Limits.IsZero.iff_id_eq_zero]; exact biproduct.hom_ext' _ _ fun j ↦ isEmptyElim j
+
 private lemma card_subtype_ne {K : Type} [Fintype K] [DecidableEq K] (i : K) :
     Fintype.card {j : K // j ≠ i} = Fintype.card K - 1 := by
   have := Fintype.card_subtype_compl (fun j : K ↦ j = i)
@@ -324,6 +329,7 @@ noncomputable def mumfordSlope (rk : 𝒞 → ℕ) (deg : 𝒞 → ℝ) (E : �
 /-- Definitional formula for `CategoryTheory.mumfordSlope`. -/
 theorem mumfordSlope_def (rk : 𝒞 → ℕ) (deg : 𝒞 → ℝ) (E : 𝒞) :
     mumfordSlope rk deg E = deg E / (rk E : ℝ) := rfl
+
 /-- Clearing the positive rank denominator: $\mathrm{rk}(E)\,\mu(E) = \deg(E)$ when
 $\mathrm{rk}(E) > 0$. -/
 theorem rk_mul_mumfordSlope {rk : 𝒞 → ℕ} {deg : 𝒞 → ℝ} {E : 𝒞} (hpos : 0 < rk E) :
@@ -349,6 +355,7 @@ theorem isSlopeSemistable_def (rk : 𝒞 → ℕ) (deg : 𝒞 → ℝ) (E : 𝒞
     IsSlopeSemistable rk deg E = (IsRankTorsionFree rk E ∧ 0 < rk E ∧
       ∀ ⦃F : 𝒞⦄ (ι : F ⟶ E), Mono ι → 0 < rk F → rk F < rk E →
         mumfordSlope rk deg F ≤ mumfordSlope rk deg E) := rfl
+
 /-- Unfolding characterization of `CategoryTheory.IsSlopeSemistable`. -/
 @[simp, grind =] theorem isSlopeSemistable_iff {rk : 𝒞 → ℕ} {deg : 𝒞 → ℝ} {E : 𝒞} :
     IsSlopeSemistable rk deg E ↔ IsRankTorsionFree rk E ∧ 0 < rk E ∧
@@ -368,6 +375,7 @@ theorem isSlopeStable_def (rk : 𝒞 → ℕ) (deg : 𝒞 → ℝ) (E : 𝒞) :
     IsSlopeStable rk deg E = (IsRankTorsionFree rk E ∧ 0 < rk E ∧
       ∀ ⦃F : 𝒞⦄ (ι : F ⟶ E), Mono ι → 0 < rk F → rk F < rk E →
         mumfordSlope rk deg F < mumfordSlope rk deg E) := rfl
+
 /-- Unfolding characterization of `CategoryTheory.IsSlopeStable`. -/
 @[simp, grind =] theorem isSlopeStable_iff {rk : 𝒞 → ℕ} {deg : 𝒞 → ℝ} {E : 𝒞} :
     IsSlopeStable rk deg E ↔ IsRankTorsionFree rk E ∧ 0 < rk E ∧
@@ -406,6 +414,7 @@ theorem isSlopePolystable_def (rk : 𝒞 → ℕ) (deg : 𝒞 → ℝ) (E : 𝒞
       ∃ m : ℕ, 0 < m ∧ ∃ G : Fin m → 𝒞, (∀ i : Fin m,
         IsSlopeStable rk deg (G i) ∧ mumfordSlope rk deg (G i) = mumfordSlope rk deg E) ∧
         Nonempty (E ≅ ⨁ G)) := rfl
+
 /-- Unfolding characterization of `CategoryTheory.IsSlopePolystable`. -/
 @[simp, grind =] theorem isSlopePolystable_iff {rk : 𝒞 → ℕ} {deg : 𝒞 → ℝ} {E : 𝒞} :
     IsSlopePolystable rk deg E ↔ IsRankTorsionFree rk E ∧ 0 < rk E ∧
@@ -494,6 +503,7 @@ private lemma mumfordSlope_sub_X₁_and_X₃_sub {S : ShortComplex 𝒞} (hS : S
   rw [mumfordSlope_shortExact_eq_convex_comb hS h₁ h₃]
   exact ⟨mul_left_cancel₀ h₂_ne (by field_simp [h₂_ne]; rw [hrk]; ring),
     mul_left_cancel₀ h₂_ne (by field_simp [h₂_ne]; rw [hrk]; ring)⟩
+
 private lemma rk_weights_pos {S : ShortComplex 𝒞} (hS : S.ShortExact)
     (h₁ : 0 < rk S.X₁) (h₃ : 0 < rk S.X₃) :
     0 < (rk S.X₁ : ℝ) / (rk S.X₂ : ℝ) ∧ 0 < (rk S.X₃ : ℝ) / (rk S.X₂ : ℝ) := by
@@ -806,6 +816,7 @@ private noncomputable abbrev quiverTwoEvalMod (i : Discrete (Fin 2)) :
     (Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) ⥤ ModuleCat.{0} ℚ :=
   ((evaluation (Discrete (Fin 2)) (FGModuleCat.{0} ℚ)).obj i) ⋙
     forget₂ (FGModuleCat.{0} ℚ) (ModuleCat.{0} ℚ)
+
 private lemma isShortExactAdditive_finrank_eval (i : Discrete (Fin 2)) :
     IsShortExactAdditive
       (fun X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ ↦ finrank ℚ (X.obj i)) where
@@ -834,6 +845,7 @@ private lemma isShortExactAdditive_finrank_eval (i : Discrete (Fin 2)) :
 `Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ`. -/
 noncomputable def quiverTwoRk (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) : ℕ :=
   finrank ℚ (X.obj ⟨0⟩) + finrank ℚ (X.obj ⟨1⟩)
+
 /-- Definitional formula for `CategoryTheory.quiverTwoRk`. -/
 theorem quiverTwoRk_def (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) :
     quiverTwoRk X = finrank ℚ (X.obj ⟨0⟩) + finrank ℚ (X.obj ⟨1⟩) := rfl
@@ -842,6 +854,7 @@ theorem quiverTwoRk_def (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) :
 `Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ`. -/
 noncomputable def quiverTwoDeg (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) : ℝ :=
   (finrank ℚ (X.obj ⟨1⟩) : ℝ)
+
 /-- Definitional formula for `CategoryTheory.quiverTwoDeg`. -/
 theorem quiverTwoDeg_def (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) :
     quiverTwoDeg X = (finrank ℚ (X.obj ⟨1⟩) : ℝ) := rfl
@@ -849,6 +862,7 @@ theorem quiverTwoDeg_def (X : Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ) :
 /-- `quiverTwoRk` is a short-exact additive invariant on `Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ`. -/
 scoped instance instIsShortExactAdditiveQuiverTwoRk : IsShortExactAdditive quiverTwoRk :=
   (isShortExactAdditive_finrank_eval ⟨0⟩).add (isShortExactAdditive_finrank_eval ⟨1⟩)
+
 /-- `quiverTwoDeg` is a short-exact additive invariant on `Discrete (Fin 2) ⥤ FGModuleCat.{0} ℚ`. -/
 scoped instance instIsShortExactAdditiveQuiverTwoDeg : IsShortExactAdditive quiverTwoDeg :=
   (isShortExactAdditive_finrank_eval ⟨1⟩).comp_addMonoidHom (Nat.castAddMonoidHom ℝ)
@@ -878,6 +892,7 @@ noncomputable def quiverTwoPair (d₀ d₁ : ℕ) : Discrete (Fin 2) ⥤ FGModul
     quiverTwoRk (quiverTwoPair d₀ d₁) = d₀ + d₁ := by
   change finrank ℚ (Fin d₀ → ℚ) + finrank ℚ (Fin d₁ → ℚ) = d₀ + d₁
   rw [Module.finrank_fin_fun, Module.finrank_fin_fun]
+
 /-- Degree of the concrete pair object `quiverTwoPair d₀ d₁` equals `d₁`. -/
 @[simp] theorem quiverTwoDeg_quiverTwoPair (d₀ d₁ : ℕ) :
     quiverTwoDeg (quiverTwoPair d₀ d₁) = (d₁ : ℝ) := by

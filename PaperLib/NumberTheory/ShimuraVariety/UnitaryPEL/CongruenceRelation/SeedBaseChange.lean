@@ -8,43 +8,53 @@ module
 public import PaperLib.NumberTheory.ShimuraVariety.UnitaryPEL.Eigenspace.PolarizedConjugateDuality
 
 /-!
-# Cyclic & Solvable CM Base-Change Compatibility of Eichler–Shimura Polynomials & Polarized Traces
+# Root-Power Polynomial Transforms and Polarized Subgroup Restriction
 
-Canonical textbook algebraic and arithmetic theory of cyclic and solvable base-change compatibility
-for cohomological polarized Galois representations arising from unitary PEL Shimura varieties,
-proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Algebraic building blocks for cyclic and iterated base-change compatibility of characteristic
+polynomials and polarized conjugate-self-dual representations:
 
-1. **Adams / Root-Power Polynomial Transform (`rootPowPoly`) & Frobenius Power Law**:
-   defines the degree-`f` root-power (Adams) transform `P^(f)(X) = ∏_{α ∈ roots P} (X - α^f)`,
-   proves the universal divisibility `P ∣ (rootPowPoly f P).comp (X ^ f)` giving non-commutative
-   annihilation `eval₂ φ (x ^ f) (rootPowPoly f P) = 0` and exact matrix power charpoly
-   `(M ^ f).charpoly = rootPowPoly f M.charpoly`, proves Newton/Adams power-sum identities,
-   constructs explicit base-changed Eichler–Shimura Hecke coefficients `baseChangeHeckeCoeff`, and
-   derives the base-changed conjugate-dual functional equation at `q^f`.
-2. **Polarized Subgroup Restriction & Base-Change Trace/Determinant Laws**:
-   restricts `τ`-polarized conjugate-self-dual representations `(ρ, χ, J)` to any `τ`-stable
-   subgroup `H ≤ G`, preserving continuity, `IsConjugateSelfDual` (including the self-dual
-   `τ = 1` case), and semisimplicity (`IsTraceNondeg` on normal subgroups via Clifford's theorem);
-   proves exact `PolyKillsAt` transfer across `s ↦ s^f` at BOTH unramified places `w ∤ ℓ` and
-   crystalline places `w ∣ ℓ`, and establishes the full polarized conjugate-self-dual base-change
-   charpoly, trace, determinant, and reciprocity package.
-3. **Solvable Base-Change Tower Induction**:
-   proves transitivity `(P^(f₁))^(f₂) = P^(f₁ f₂)` and arbitrary-length list foldl transitivity
-   across finite solvable (subnormal) towers `G = H₀ ▷ H₁ ▷ … ▷ H_m` of `τ`-stable subgroups,
-   preserving `IsConjugateSelfDual`, `IsTraceNondeg`, and exact Frobenius characteristic
-   polynomials and determinants at every level. (A private concrete rank-`2` two-step cyclic tower
-   witness over `ℂ` with `q = 5`, `f₁ = 2`, `f₂ = 3` is verified internally.)
+1. **Adams / Root-Power Polynomial Transform (`rootPowPoly`)**:
+   defines the degree-`f` root-power transform `P^(f)(X) = ∏_{α ∈ roots P} (X - α^f)` over a field
+   `K`, proves basic properties (monicity, roots, degree, evaluation, multiplicativity, scaling,
+   constant term, reversal compatibility, and functoriality under field homomorphisms), proves the
+   divisibility `P ∣ (rootPowPoly f P).comp (X ^ f)`, and deduces non-commutative annihilation
+   `eval₂ φ (x ^ f) (rootPowPoly f P) = 0` and `K`-algebra annihilation
+   `aeval (x ^ f) (rootPowPoly f P) = 0`.
+2. **Polarized Subgroup Restriction & Frobenius Power Laws**:
+   restricts automorphisms `τ`, involutions, matrix representations `ρ : G →* GL N R`, and
+   characters `χ : G →* Rˣ` to `τ`-stable subgroups `H ≤ G`, preserving continuity of `τ` and `χ`
+   as well as `IsConjugateSelfDual` (including the involutive and self-dual `τ = 1` cases);
+   deduces Frobenius power annihilation `aeval (ρ (s ^ f)) (rootPowPoly f P) = 0` and the
+   determinant power law `(ρ (s ^ f)).det = (ρ s).det ^ f`.
+3. **Transitivity of `rootPowPoly` and Cumulative Tower Degrees**:
+   proves two-step transitivity `rootPowPoly f₂ (rootPowPoly f₁ P) = rootPowPoly (f₁ * f₂) P`,
+   list `foldl` transitivity for monic polynomials over algebraically closed fields, and step
+   recurrences for cumulative inertial degrees `towerDegree`.
 
 ## Main definitions
 
 * `PaperLib.SeedBaseChange.rootPowPoly`: degree-`f` Adams / root-power transform
   `∏_{α ∈ roots P} (X - α^f)`.
-* `PaperLib.SeedBaseChange.baseChangeHeckeCoeff`: explicit degree-`f` base-changed
-  Eichler–Shimura Hecke eigenvalue sequence from Satake parameters `α`.
 * `PaperLib.SeedBaseChange.restrictAut`, `PaperLib.SeedBaseChange.restrictInvolution`,
   `PaperLib.SeedBaseChange.restrictRep`, `PaperLib.SeedBaseChange.restrictChar`:
   restriction of automorphisms, involutions, representations, and characters to `τ`-stable
   subgroups.
+* `PaperLib.SeedBaseChange.towerDegree`: cumulative degree product `∏_{i < k} f i` along an
+  `m`-step tower.
+
+## Main results
+
+* `PaperLib.SeedBaseChange.dvd_comp_X_pow_rootPowPoly`: `P ∣ (rootPowPoly f P).comp (X ^ f)`.
+* `PaperLib.SeedBaseChange.eval₂_pow_rootPowPoly_eq_zero`,
+  `PaperLib.SeedBaseChange.aeval_pow_rootPowPoly_eq_zero`: annihilation of `x ^ f` by
+  `rootPowPoly f P`.
+* `PaperLib.SeedBaseChange.isConjugateSelfDual_restrict`: subgroup restriction preserves
+  `IsConjugateSelfDual`.
+* `PaperLib.SeedBaseChange.aeval_frob_pow_rootPowPoly_eq_zero`,
+  `PaperLib.SeedBaseChange.det_frob_pow_eq_pow`: Frobenius power annihilation and determinant
+  power law.
+* `PaperLib.SeedBaseChange.rootPowPoly_rootPowPoly`, `PaperLib.SeedBaseChange.rootPowPoly_foldl`,
+  `PaperLib.SeedBaseChange.rootPowPoly_towerDegree_succ`: transitivity of `rootPowPoly`.
 
 ## Relation to the literature
 
@@ -569,7 +579,7 @@ theorem det_frob_pow_eq_pow {R G N : Type*} [CommRing R] [Group G] [Fintype N] [
 
 end PolarizedSubgroupBaseChange
 
-/-! ## Section 3: Solvable Base-Change Tower Induction -/
+/-! ## Section 3: Transitivity of `rootPowPoly` and Cumulative Tower Degrees -/
 
 section SolvableTowerInduction
 
@@ -625,7 +635,7 @@ lemma rootPowPoly_towerDegree_succ {K : Type*} [Field K] {m : ℕ} (f : Fin m �
   rw [rootPowPoly_rootPowPoly, ← towerDegree_succ]
 
 
-/-! ### Private Concrete Rank-2 Two-Step Cyclic Tower Witness (`q = 5`, `f₁ = 2`, `f₂ = 3`) -/
+/-! ### Private Two-Step Subgroup Chain Example -/
 
 
 private def bcWitnessH : Fin 3 → Subgroup (Multiplicative ℤ) :=

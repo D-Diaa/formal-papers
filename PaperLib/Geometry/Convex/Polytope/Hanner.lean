@@ -1358,6 +1358,7 @@ private noncomputable def planarVec (x₀ x₁ : ℝ) : EuclideanSpace ℝ (Fin 
   WithLp.toLp 2 ![x₀, x₁]
 
 @[simp] private lemma planarVec_zero (x₀ x₁ : ℝ) : planarVec x₀ x₁ 0 = x₀ := rfl
+
 @[simp] private lemma planarVec_one (x₀ x₁ : ℝ) : planarVec x₀ x₁ 1 = x₁ := rfl
 
 private lemma planar_ext {x y : EuclideanSpace ℝ (Fin 2)} (h0 : x 0 = y 0) (h1 : x 1 = y 1) :

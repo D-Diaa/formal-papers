@@ -63,54 +63,69 @@ variable (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
 /-- The `g`-weighted trace bilinear form `(x, y) ↦ Tr_{A/R}(g * (x * y))` on `A`. -/
 noncomputable def weightedTraceBilin (g : A) : LinearMap.BilinForm R A :=
   LinearMap.compr₂ (Algebra.lmul R A).toLinearMap ((Algebra.trace R A).comp (LinearMap.mulLeft R g))
+
 /-- The `g`-weighted trace quadratic form `x ↦ Tr_{A/R}(g * (x * x))` on `A`. -/
 noncomputable def weightedTraceQuadForm (g : A) : QuadraticForm R A :=
   LinearMap.BilinMap.toQuadraticMap (weightedTraceBilin R A g)
+
 /-- The unweighted trace quadratic form `x ↦ Tr_{A/R}(x * x)` on `A`. -/
 noncomputable def traceQuadForm : QuadraticForm R A :=
   LinearMap.BilinMap.toQuadraticMap (Algebra.traceForm R A)
+
 /-- Definitional unfolding of `Algebra.weightedTraceBilin`. -/
 theorem weightedTraceBilin_def (g : A) : weightedTraceBilin R A g =
     LinearMap.compr₂ (Algebra.lmul R A).toLinearMap
       ((Algebra.trace R A).comp (LinearMap.mulLeft R g)) := rfl
+
 /-- Evaluation formula for `Algebra.weightedTraceBilin`. -/
 @[simp, grind =] theorem weightedTraceBilin_apply (g x y : A) :
     weightedTraceBilin R A g x y = Algebra.trace R A (g * (x * y)) := rfl
+
 /-- `Algebra.weightedTraceBilin R A g` is symmetric for every weight `g : A`. -/
 theorem weightedTraceBilin_isSymm (g : A) : (weightedTraceBilin R A g).IsSymm :=
   ⟨fun x y ↦ by simp only [weightedTraceBilin_apply, mul_comm x y]⟩
+
 /-- With unit weight `1`, `weightedTraceBilin` coincides with `Algebra.traceForm`. -/
 @[simp] theorem weightedTraceBilin_one : weightedTraceBilin R A 1 = Algebra.traceForm R A := by
   ext x y; simp [Algebra.traceForm_apply]
+
 /-- Definitional unfolding of `Algebra.weightedTraceQuadForm` via `weightedTraceBilin`. -/
 theorem weightedTraceQuadForm_def (g : A) : weightedTraceQuadForm R A g =
     LinearMap.BilinMap.toQuadraticMap (weightedTraceBilin R A g) := rfl
+
 /-- Evaluation formula for `Algebra.weightedTraceQuadForm`. -/
 @[simp, grind =] theorem weightedTraceQuadForm_apply (g x : A) :
     weightedTraceQuadForm R A g x = Algebra.trace R A (g * (x * x)) := rfl
+
 /-- Definitional unfolding of `Algebra.traceQuadForm` via `Algebra.traceForm`. -/
 theorem traceQuadForm_def :
     traceQuadForm R A = LinearMap.BilinMap.toQuadraticMap (Algebra.traceForm R A) := rfl
+
 /-- Evaluation formula for `Algebra.traceQuadForm`. -/
 @[simp, grind =] theorem traceQuadForm_apply (x : A) :
     traceQuadForm R A x = Algebra.trace R A (x * x) := rfl
+
 /-- With unit weight `1`, `weightedTraceQuadForm` coincides with `Algebra.traceQuadForm`. -/
 @[simp] theorem weightedTraceQuadForm_one : weightedTraceQuadForm R A 1 = traceQuadForm R A := by
   ext x; simp
+
 /-- Polarization formula for `Algebra.weightedTraceQuadForm`. -/
 @[simp] theorem polar_weightedTraceQuadForm (g x y : A) :
     QuadraticMap.polar (weightedTraceQuadForm R A g) x y = 2 • Algebra.trace R A (g * (x * y)) := by
   rw [weightedTraceQuadForm_def, LinearMap.BilinMap.polar_toQuadraticMap,
     weightedTraceBilin_apply, weightedTraceBilin_apply, mul_comm y x, two_nsmul]
+
 /-- Polarization formula for `Algebra.traceQuadForm`. -/
 @[simp] theorem polar_traceQuadForm (x y : A) :
     QuadraticMap.polar (traceQuadForm R A) x y = 2 • Algebra.trace R A (x * y) := by
   simpa using polar_weightedTraceQuadForm R A (1 : A) x y
+
 /-- When `2` is invertible in `R`, the bilinear form associated to `weightedTraceQuadForm` is
 `weightedTraceBilin`. -/
 @[simp] theorem associated_weightedTraceQuadForm [Invertible (2 : R)] (g : A) :
     QuadraticMap.associated (R := R) (weightedTraceQuadForm R A g) = weightedTraceBilin R A g :=
   QuadraticMap.associated_left_inverse R (weightedTraceBilin_isSymm R A g).1
+
 /-- When `2` is invertible in `R`, the bilinear form associated to `traceQuadForm` is
 `Algebra.traceForm`. -/
 @[simp] theorem associated_traceQuadForm [Invertible (2 : R)] :
@@ -124,9 +139,11 @@ noncomputable def weightedTraceQuadFormCongr {B : Type*} [CommRing B] [Algebra R
   map_app' x := by
     change trace R B (e g * (e x * e x)) = trace R A (g * (x * x))
     rw [← map_mul, ← map_mul, trace_eq_of_algEquiv e]
+
 /-- Underlying function of `Algebra.weightedTraceQuadFormCongr`. -/
 @[simp] theorem weightedTraceQuadFormCongr_apply {B : Type*} [CommRing B] [Algebra R B]
     (e : A ≃ₐ[R] B) (g x : A) : weightedTraceQuadFormCongr e g x = e x := rfl
+
 /-- Inverse function of `Algebra.weightedTraceQuadFormCongr`. -/
 @[simp] theorem weightedTraceQuadFormCongr_symm_apply {B : Type*} [CommRing B] [Algebra R B]
     (e : A ≃ₐ[R] B) (g : A) (y : B) : (weightedTraceQuadFormCongr e g).symm y = e.symm y := rfl
@@ -139,6 +156,7 @@ variable {K M M' : Type*} [Field K] [LinearOrder K]
 /-- The integer signature of `A.toQuadraticForm'` agrees with `Matrix.signature A`. -/
 @[simp] theorem signature_toQuadraticForm' {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι K) : signature A.toQuadraticForm' = A.signature := (Matrix.signature_def A).symm
+
 /-- For any finite basis `b` of `M`, `signature B.toQuadraticMap = (B.toMatrix b).signature`. -/
 theorem signature_toQuadraticMap_eq_matrix_signature {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι K M) (B : LinearMap.BilinForm K M) :
@@ -155,6 +173,7 @@ variable [IsStrictOrderedRing K] [FiniteDimensional K M]
 /-- Quotienting a quadratic form by its radical preserves its integer signature. -/
 @[simp] theorem signature_lift_radical (Q : QuadraticForm K M) :
     signature (Q.lift Q.radical le_rfl) = Q.signature := signature_lift Q Q.radical le_rfl
+
 /-- Over a strictly ordered field, `Q.PosDef` holds iff `Q.signature = Module.finrank K M`. -/
 theorem posDef_iff_signature_eq_finrank (Q : QuadraticForm K M) :
     Q.PosDef ↔ Q.signature = (Module.finrank K M : ℤ) := by
@@ -173,28 +192,36 @@ variable {R : Type*} [CommRing R]
 /-- The **Hermite quadratic form** `H_{p, q}` on `AdjoinRoot p = R[X] ⧸ (p)`. -/
 noncomputable def hermiteQuadForm (p q : R[X]) : QuadraticForm R (AdjoinRoot p) :=
   Algebra.weightedTraceQuadForm R (AdjoinRoot p) (AdjoinRoot.mk p q)
+
 /-- Definitional unfolding of `Polynomial.hermiteQuadForm` as a weighted trace quadratic form. -/
 theorem hermiteQuadForm_def (p q : R[X]) :
     hermiteQuadForm p q = Algebra.weightedTraceQuadForm R (AdjoinRoot p) (AdjoinRoot.mk p q) := rfl
+
 /-- Evaluation formula for `Polynomial.hermiteQuadForm`. -/
 @[simp, grind =] theorem hermiteQuadForm_apply (p q : R[X]) (x : AdjoinRoot p) :
     hermiteQuadForm p q x = Algebra.trace R (AdjoinRoot p) (AdjoinRoot.mk p q * (x * x)) := rfl
+
 /-- Evaluation of `Polynomial.hermiteQuadForm` on a quotient class `AdjoinRoot.mk p f`. -/
 @[simp] theorem hermiteQuadForm_mk (p q f : R[X]) : hermiteQuadForm p q (AdjoinRoot.mk p f) =
     Algebra.trace R (AdjoinRoot p) (AdjoinRoot.mk p (q * (f * f))) := by simp [← map_mul]
+
 /-- With weight `1`, `Polynomial.hermiteQuadForm` coincides with `Algebra.traceQuadForm`. -/
 @[simp] theorem hermiteQuadForm_one (p : R[X]) :
     hermiteQuadForm p 1 = Algebra.traceQuadForm R (AdjoinRoot p) := by simp [hermiteQuadForm_def]
+
 /-- The `deg(p) × deg(p)` **Hermite matrix** `H(p, q)` on `AdjoinRoot p`. -/
 noncomputable def hermiteMatrix (p q : R[X]) : Matrix (Fin p.natDegree) (Fin p.natDegree) R :=
   Matrix.of fun i j ↦ Algebra.trace R (AdjoinRoot p) (AdjoinRoot.mk p (q * X ^ (i.val + j.val)))
+
 /-- Definitional unfolding of `Polynomial.hermiteMatrix` via `Matrix.of`. -/
 theorem hermiteMatrix_def (p q : R[X]) : hermiteMatrix p q = Matrix.of fun i j ↦
     Algebra.trace R (AdjoinRoot p) (AdjoinRoot.mk p (q * X ^ (i.val + j.val))) := rfl
+
 /-- Entry formula for `Polynomial.hermiteMatrix`. -/
 @[simp, grind =] theorem hermiteMatrix_apply (p q : R[X]) (i j : Fin p.natDegree) :
     hermiteMatrix p q i j =
       Algebra.trace R (AdjoinRoot p) (AdjoinRoot.mk p (q * X ^ (i.val + j.val))) := rfl
+
 /-- Gram matrix of `weightedTraceBilin` in the power basis of `AdjoinRoot p` (`p ≠ 0`). -/
 theorem toMatrix_weightedTraceBilin_powerBasisAux {K : Type*} [Field K] {p : K[X]} (hp : p ≠ 0)
     (q : K[X]) : (Algebra.weightedTraceBilin K (AdjoinRoot p) (AdjoinRoot.mk p q)).toMatrix
@@ -212,15 +239,18 @@ open PaperLib.RealSpectrum
 def extendingOrderings (K L : Type*) [CommSemiring K] [Preorder K] [CommRing L] [Algebra K L] :
     Set (PaperLib.RealSpectrum L) :=
   {O : PaperLib.RealSpectrum L | ∀ c : K, 0 ≤ c → algebraMap K L c ∈ O}
+
 /-- Definitional characterization of `RealSpectrum.extendingOrderings K L`. -/
 theorem extendingOrderings_def (K L : Type*) [CommSemiring K] [Preorder K] [CommRing L]
     [Algebra K L] :
     extendingOrderings K L =
       {O : PaperLib.RealSpectrum L | ∀ c : K, 0 ≤ c → algebraMap K L c ∈ O} := rfl
+
 /-- Membership criterion for `RealSpectrum.extendingOrderings K L`. -/
 theorem mem_extendingOrderings {K L : Type*} [CommSemiring K] [Preorder K] [CommRing L]
     [Algebra K L] {O : PaperLib.RealSpectrum L} :
     O ∈ extendingOrderings K L ↔ ∀ c : K, 0 ≤ c → algebraMap K L c ∈ O := Iff.rfl
+
 /-- `O ∈ RealSpectrum.extendingOrderings K L` iff `comap (algebraMap K L) O = ofLinearOrder K`. -/
 @[simp, grind =] theorem mem_extendingOrderings_iff_comap_eq {K L : Type*} [Field K]
     [LinearOrder K] [IsStrictOrderedRing K] [Field L] [Algebra K L]
@@ -244,12 +274,14 @@ theorem weightedTraceQuadForm_prod_apply (g₁ : A₁) (g₂ : A₂) (x : A₁ �
     weightedTraceQuadForm R (A₁ × A₂) (g₁, g₂) x =
       weightedTraceQuadForm R A₁ g₁ x.1 + weightedTraceQuadForm R A₂ g₂ x.2 := by
   simp only [weightedTraceQuadForm_apply, Prod.mul_def, Algebra.trace_prod_apply]
+
 /-- Isometric identification of `weightedTraceQuadForm` on `A₁ × A₂` with the orthogonal product. -/
 noncomputable def weightedTraceQuadFormProdIsometryEquiv (g₁ : A₁) (g₂ : A₂) :
     (weightedTraceQuadForm R (A₁ × A₂) (g₁, g₂)).IsometryEquiv
       ((weightedTraceQuadForm R A₁ g₁).prod (weightedTraceQuadForm R A₂ g₂)) where
   toLinearEquiv := LinearEquiv.refl R (A₁ × A₂)
   map_app' x := (weightedTraceQuadForm_prod_apply g₁ g₂ x).symm
+
 /-- Underlying function of `Algebra.weightedTraceQuadFormProdIsometryEquiv`. -/
 @[simp] theorem weightedTraceQuadFormProdIsometryEquiv_apply (g₁ : A₁) (g₂ : A₂) (x : A₁ × A₂) :
     weightedTraceQuadFormProdIsometryEquiv (R := R) g₁ g₂ x = x := rfl
@@ -352,27 +384,33 @@ theorem sigPos_baseChange_of_strictMono [Invertible (2 : K)] (hι : StrictMono (
   rw [sigPos_of_equiv_weightedSumSquares heq, sigPos_of_equiv_weightedSumSquares hw]
   congr 1; ext i
   rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← map_zero (algebraMap K E), hι.lt_iff_lt]
+
 /-- Extending scalars of a quadratic form along a strictly monotone field map preserves `sigNeg`. -/
 theorem sigNeg_baseChange_of_strictMono [Invertible (2 : K)] (hι : StrictMono (algebraMap K E))
     (Q : QuadraticForm K W) : sigNeg (Q.baseChange E) = sigNeg Q := by
   rw [← sigPos_neg, ← baseChange_neg, sigPos_baseChange_of_strictMono hι (-Q), sigPos_neg]
+
 /-- Extending scalars of `Q` along a strictly monotone field map preserves `signature`. -/
 theorem signature_baseChange_of_strictMono [Invertible (2 : K)] (hι : StrictMono (algebraMap K E))
     (Q : QuadraticForm K W) : (Q.baseChange E).signature = Q.signature := by
   simp [signature_def, sigPos_baseChange_of_strictMono hι, sigNeg_baseChange_of_strictMono hι]
+
 omit [IsStrictOrderedRing K] in
 private lemma strictMono_algebraMap [SMulPosMono K E] : StrictMono (algebraMap K E) :=
   (algebraMap_mono E).strictMono_of_injective (algebraMap K E).injective
+
 /-- Extending scalars of `Q` along an order-compatible field extension (`SMulPosMono K E`)
 preserves `sigPos`. -/
 @[simp] theorem sigPos_baseChange [Invertible (2 : K)] [SMulPosMono K E] (Q : QuadraticForm K W) :
     sigPos (Q.baseChange E) = sigPos Q :=
   sigPos_baseChange_of_strictMono strictMono_algebraMap Q
+
 /-- Extending scalars of `Q` along an order-compatible field extension (`SMulPosMono K E`)
 preserves `sigNeg`. -/
 @[simp] theorem sigNeg_baseChange [Invertible (2 : K)] [SMulPosMono K E] (Q : QuadraticForm K W) :
     sigNeg (Q.baseChange E) = sigNeg Q :=
   sigNeg_baseChange_of_strictMono strictMono_algebraMap Q
+
 /-- Extending scalars of `Q` along an order-compatible field extension (`SMulPosMono K E`)
 preserves `signature`. -/
 @[simp] theorem signature_baseChange [Invertible (2 : K)] [SMulPosMono K E]
@@ -390,6 +428,7 @@ namespace Algebra
   change algebraMap R E (Algebra.trace R A (g * (x * x))) =
     Algebra.trace E (E ⊗[R] A) ((1 ⊗ₜ[R] g) * ((1 ⊗ₜ[R] x) * (1 ⊗ₜ[R] x)))
   simp only [Algebra.TensorProduct.tmul_mul_tmul, mul_one, TauCeti.Algebra.trace_baseChange_tmul]
+
 /-- Signature invariance of `weightedTraceQuadForm` along a strictly monotone field extension. -/
 theorem signature_weightedTraceQuadForm_baseChange {K E A : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] [Field E] [LinearOrder E] [IsStrictOrderedRing E] [Algebra K E]
@@ -398,6 +437,7 @@ theorem signature_weightedTraceQuadForm_baseChange {K E A : Type*} [Field K] [Li
       (weightedTraceQuadForm K A g).signature := by
   let : Invertible (2 : K) := invertibleOfNonzero two_ne_zero
   rw [← weightedTraceQuadForm_baseChange, QuadraticForm.signature_baseChange_of_strictMono hι]
+
 /-- Rank-one local model: `(weightedTraceQuadForm R R c).signature = sign c`. -/
 @[simp] theorem signature_weightedTraceQuadForm_self {R : Type*} [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] (c : R) : (weightedTraceQuadForm R R c).signature = (sign c : ℤ) := by
@@ -414,6 +454,7 @@ theorem signature_weightedTraceQuadForm_baseChange {K E A : Type*} [Field K] [Li
   · simp [hc, asymm hc, sign_neg hc]
   · simp
   · simp [hc, sign_pos hc]
+
 /-- Explicit coordinate formula for `weightedTraceQuadForm` on `QuadraticAlgebra R (-1) 0`. -/
 theorem weightedTraceQuadForm_quadraticAlgebra_neg_one_apply {R : Type*} [CommRing R]
     (w z : QuadraticAlgebra R (-1) 0) :
@@ -421,6 +462,7 @@ theorem weightedTraceQuadForm_quadraticAlgebra_neg_one_apply {R : Type*} [CommRi
       2 * w.re * (z.re ^ 2 - z.im ^ 2) - 4 * w.im * z.re * z.im := by
   rw [weightedTraceQuadForm_apply, Algebra.trace_quadraticAlgebra_apply, QuadraticAlgebra.trace_def]
   simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul]; ring
+
 /-- Complexification local model: signature `0` via multiplication by `QuadraticAlgebra.omega`. -/
 @[simp] theorem signature_weightedTraceQuadForm_quadraticAlgebra_neg_one {R : Type*} [CommRing R]
     [LinearOrder R] (w : QuadraticAlgebra R (-1) 0) :
@@ -580,21 +622,25 @@ theorem signature_hermiteQuadForm_eq_tarskiQuery {p : K[X]} (hp : p ≠ 0) (q : 
       (IsRealClosure.algebraMap_strictMono (K := K) (R := R)) (hermiteQuadForm p q),
     QuadraticForm.signature_eq_of_equiv (equivalent_baseChange_hermiteQuadForm hp q),
     signature_hermiteQuadForm_eq_tarskiQuery_of_isRealClosed (Polynomial.map_ne_zero hp)]
+
 /-- Matrix form of Sylvester–Hermite: `(hermiteMatrix p q).signature` equals Tarski query. -/
 theorem signature_hermiteMatrix_eq_tarskiQuery {p : K[X]} (hp : p ≠ 0) (q : K[X]) :
     (hermiteMatrix p q).signature = (p.map (algebraMap K R)).tarskiQuery (q.map (algebraMap K R)) :=
   (signature_hermiteQuadForm_eq_signature_hermiteMatrix hp q).symm.trans
     (signature_hermiteQuadForm_eq_tarskiQuery (R := R) hp q)
+
 /-- **Sylvester–Hermite root counting (`q = 1`)** on `AdjoinRoot p` (`p ≠ 0`). -/
 theorem signature_hermiteQuadForm_one_eq_card_roots {p : K[X]} (hp : p ≠ 0) :
     (hermiteQuadForm p 1).signature = ((p.map (algebraMap K R)).roots.toFinset.card : ℤ) := by
   rw [signature_hermiteQuadForm_eq_tarskiQuery (R := R) hp 1, Polynomial.map_one,
     tarskiQuery_one_right]
+
 /-- Unweighted `traceQuadForm` form of Sylvester–Hermite root counting on `AdjoinRoot p`. -/
 theorem signature_traceQuadForm_adjoinRoot_eq_card_roots {p : K[X]} (hp : p ≠ 0) :
     (Algebra.traceQuadForm K (AdjoinRoot p)).signature =
       ((p.map (algebraMap K R)).roots.toFinset.card : ℤ) := by
   rw [← hermiteQuadForm_one, signature_hermiteQuadForm_one_eq_card_roots (R := R) hp]
+
 /-- **Positive-definiteness criterion** on `AdjoinRoot p` (`p ≠ 0`). -/
 theorem posDef_traceQuadForm_adjoinRoot_iff {p : K[X]} (hp : p ≠ 0) :
     (Algebra.traceQuadForm K (AdjoinRoot p)).PosDef ↔
@@ -683,6 +729,7 @@ private lemma isRealClosure_realClosure_of_extendingOrdering (O : extendingOrder
   let := IsRealClosed.linearOrder R; have := IsRealClosed.isStrictOrderedRing R
   change x ∈ ofRingHom σ.toRingHom ↔ IsSquare (σ x)
   rw [mem_ofRingHom_iff, IsRealClosed.nonneg_iff_isSquare]; rfl
+
 /-- When `R` carries a compatible strict linear order, `algHomEquivExtendingOrderings σ` is
 `RealSpectrum.ofRingHom σ`. -/
 @[simp] theorem coe_algHomEquivExtendingOrderings_of_linearOrder [LinearOrder R]
@@ -691,16 +738,19 @@ private lemma isRealClosure_realClosure_of_extendingOrdering (O : extendingOrder
   have : IsRealClosed R := IsRealClosure.toIsRealClosed K
   ext x; rw [mem_algHomEquivExtendingOrderings_iff, mem_ofRingHom_iff,
     IsRealClosed.nonneg_iff_isSquare]; rfl
+
 /-- Under `(algHomEquivExtendingOrderings).symm O`, squares in `R` pull back to `O`. -/
 @[simp] theorem isSquare_algHomEquivExtendingOrderings_symm_apply (O : extendingOrderings K L)
     (x : L) : IsSquare ((algHomEquivExtendingOrderings (R := R)).symm O x) ↔ x ∈ O.1 := by
   rw [← mem_algHomEquivExtendingOrderings_iff, Equiv.apply_symm_apply]
+
 /-- When `R` carries a compatible strict linear order, pulling back along
 `(algHomEquivExtendingOrderings).symm O` recovers `O`. -/
 @[simp] theorem ofRingHom_algHomEquivExtendingOrderings_symm_apply [LinearOrder R]
     [IsStrictOrderedRing R] (O : extendingOrderings K L) :
     ofRingHom (((algHomEquivExtendingOrderings (R := R)).symm O : L →ₐ[K] R) : L →+* R) = O.1 := by
   rw [← coe_algHomEquivExtendingOrderings_of_linearOrder, Equiv.apply_symm_apply]
+
 variable (R) in
 /-- An algebraic extension `L / K` admits an order extending `K` iff `Nonempty (L →ₐ[K] R)`. -/
 theorem exists_extending_linearOrder_iff_nonempty_algHom :
@@ -727,6 +777,7 @@ theorem nondegenerate_traceQuadForm : (traceQuadForm K L).Nondegenerate := by
   let : Invertible (2 : K) := invertibleOfNonzero two_ne_zero
   rw [← QuadraticMap.nondegenerate_associated_iff, associated_traceQuadForm]
   exact traceForm_nondegenerate K L
+
 /-- **Becker–Serre trace-signature formula**: `(traceQuadForm K L).signature = #Hom_K(L, R)`. -/
 theorem signature_traceQuadForm_eq_card_algHom (R : Type*) [Field R] [Algebra K R]
     [IsRealClosure K R] : (traceQuadForm K L).signature = (Nat.card (L →ₐ[K] R) : ℤ) := by
@@ -753,6 +804,7 @@ theorem signature_traceQuadForm_eq_card_algHom (R : Type*) [Field R] [Algebra K 
     Polynomial.signature_traceQuadForm_adjoinRoot_eq_card_roots (R := R) hμ0,
     Nat.card_congr eHom, Nat.card_congr (AdjoinRoot.equiv R K μ hμ0), Nat.card_congr hfin,
     Nat.card_eq_fintype_card, Fintype.card_coe]
+
 /-- **Becker–Serre trace-signature theorem**: `(traceQuadForm K L).signature = #Ord(L / K)`. -/
 theorem signature_traceQuadForm_eq_card_extendingOrderings :
     (traceQuadForm K L).signature = (Nat.card (RealSpectrum.extendingOrderings K L) : ℤ) := by
@@ -768,6 +820,7 @@ variable {K L : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 instance instFiniteExtendingOrderings : Finite (extendingOrderings K L) :=
   have : Finite (L →ₐ[K] RealClosure K) := inferInstance
   Finite.of_equiv (L →ₐ[K] RealClosure K) algHomEquivExtendingOrderings
+
 /-- A finite field extension `L / K` admits at most `Module.finrank K L` extending orderings. -/
 theorem card_extendingOrderings_le_finrank :
     Nat.card (extendingOrderings K L) ≤ Module.finrank K L := by
@@ -775,6 +828,7 @@ theorem card_extendingOrderings_le_finrank :
     Algebra.nondegenerate_traceQuadForm
   have hsig := Algebra.signature_traceQuadForm_eq_card_extendingOrderings (K := K) (L := L)
   rw [QuadraticForm.signature_def] at hsig; omega
+
 /-- Parity: `Module.finrank K L - Nat.card (extendingOrderings K L)` is even. -/
 theorem even_finrank_sub_card_extendingOrderings :
     Even (Module.finrank K L - Nat.card (extendingOrderings K L)) := by
@@ -782,18 +836,21 @@ theorem even_finrank_sub_card_extendingOrderings :
     Algebra.nondegenerate_traceQuadForm
   have h := Algebra.signature_traceQuadForm_eq_card_extendingOrderings (K := K) (L := L)
   rw [QuadraticForm.signature_def] at h; exact ⟨_root_.sigNeg (Algebra.traceQuadForm K L), by omega⟩
+
 /-- Congruence modulo `2` between the number of extending orderings and `[L : K]`. -/
 theorem card_extendingOrderings_modEq_finrank :
     Nat.card (extendingOrderings K L) ≡ Module.finrank K L [MOD 2] := by
   have := card_extendingOrderings_le_finrank (K := K) (L := L)
   obtain ⟨k, hk⟩ := even_finrank_sub_card_extendingOrderings (K := K) (L := L)
   rw [Nat.ModEq]; omega
+
 /-- Every finite extension `L / K` of odd degree admits an odd number of extending orderings. -/
 theorem odd_card_extendingOrderings_of_odd_finrank (hodd : Odd (Module.finrank K L)) :
     Odd (Nat.card (extendingOrderings K L)) := by
   have := card_extendingOrderings_le_finrank (K := K) (L := L)
   obtain ⟨k, hk⟩ := even_finrank_sub_card_extendingOrderings (K := K) (L := L)
   obtain ⟨m, hm⟩ := hodd; exact ⟨m - k, by omega⟩
+
 /-- **Totally real characterization**: `#Ord(L / K) = [L : K]` iff `(traceQuadForm K L).PosDef`. -/
 theorem card_extendingOrderings_eq_finrank_iff_posDef :
     Nat.card (extendingOrderings K L) = Module.finrank K L ↔
@@ -809,9 +866,11 @@ scoped instance instFactIrreducibleXSqSubTwoRat :
     Fact (Irreducible (X ^ 2 - 2 : ℚ[X])) :=
   ⟨by simpa only [Nat.cast_ofNat, C_ofNat] using
     TauCeti.Multiquadratic.irreducible_X_sq_sub_C_natCast_of_prime Nat.prime_two⟩
+
 /-- `Fact` instance for irreducibility of `X ^ 2 + 1 : ℚ[X]`. -/
 instance instFactIrreducibleXSqAddOneRat :
     Fact (Irreducible (X ^ 2 + 1 : ℚ[X])) := ⟨irreducible_X_sq_add_one ℚ⟩
+
 /-- Scoped `Fact` instance for irreducibility of `X ^ 3 - 2 : ℚ[X]`. -/
 scoped instance instFactIrreducibleXCubeSubTwoRat :
     Fact (Irreducible (X ^ 3 - 2 : ℚ[X])) := ⟨TauCeti.irreducible_X_pow_three_sub_two⟩
@@ -853,6 +912,7 @@ theorem rat_adjoinRoot_X_sq_sub_two_witness :
       Finset.card_union_of_disjoint (Finset.disjoint_singleton.mpr hne)]; simp
   obtain ⟨hnt, hsig, hpos, hord⟩ := rat_witness_eval (p := (X ^ 2 - 2 : ℚ[X])) hreal
   exact ⟨hnt, hsig, hpos.mpr (by compute_degree! : (X ^ 2 - 2 : ℚ[X]).natDegree = 2).symm, hord⟩
+
 /-- Imaginary quadratic witness `ℚ(√(-1)) = AdjoinRoot (X ^ 2 + 1 : ℚ[X])` over `ℚ`. -/
 theorem rat_adjoinRoot_X_sq_add_one_witness :
     Nontrivial (AdjoinRoot (X ^ 2 + 1 : ℚ[X])) ∧
@@ -872,6 +932,7 @@ theorem rat_adjoinRoot_X_sq_add_one_witness :
     (AdjoinRoot.powerBasis (irreducible_X_sq_add_one ℚ).ne_zero).finite
   exact ⟨hnt, hsig, fun hp ↦ by have := hpos.mp hp; omega,
     (Nat.card_eq_zero.mp hord).resolve_right (not_infinite_iff_finite.mpr inferInstance)⟩
+
 /-- Pure cubic witness `ℚ(∛2) = AdjoinRoot (X ^ 3 - 2 : ℚ[X])` over `ℚ`. -/
 theorem rat_adjoinRoot_X_cube_sub_two_witness :
     Nontrivial (AdjoinRoot (X ^ 3 - 2 : ℚ[X])) ∧

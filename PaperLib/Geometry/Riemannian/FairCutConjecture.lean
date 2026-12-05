@@ -78,21 +78,27 @@ section BodyHelpers
 variable {M : Type*} [PseudoMetricSpace M] {K : Set M}
 /-- A geodesically convex body is compact. -/
 theorem IsGeodesicallyConvexBody.isCompact (hK : IsGeodesicallyConvexBody K) : IsCompact K := hK.1
+
 /-- A geodesically convex body is geodesically convex. -/
 theorem IsGeodesicallyConvexBody.isGeodesicallyConvex (hK : IsGeodesicallyConvexBody K) :
     Metric.IsGeodesicallyConvex K := hK.2.1
+
 /-- A geodesically convex body has nonempty interior. -/
 theorem IsGeodesicallyConvexBody.interior_nonempty (hK : IsGeodesicallyConvexBody K) :
     (interior K).Nonempty := hK.2.2
+
 /-- A geodesically convex body is nonempty. -/
 theorem IsGeodesicallyConvexBody.nonempty (hK : IsGeodesicallyConvexBody K) : K.Nonempty :=
   hK.interior_nonempty.mono interior_subset
+
 /-- A geodesically convex body is bounded. -/
 theorem IsGeodesicallyConvexBody.isBounded (hK : IsGeodesicallyConvexBody K) :
     Bornology.IsBounded K := hK.isCompact.isBounded
+
 /-- A geodesically convex body in a Hausdorff space is closed. -/
 theorem IsGeodesicallyConvexBody.isClosed [T2Space M] (hK : IsGeodesicallyConvexBody K) :
     IsClosed K := hK.isCompact.isClosed
+
 /-- A geodesically convex body in a Hausdorff Borel space is measurable. -/
 theorem IsGeodesicallyConvexBody.measurableSet [T2Space M] [MeasurableSpace M] [BorelSpace M]
     (hK : IsGeodesicallyConvexBody K) : MeasurableSet K := hK.isClosed.measurableSet
@@ -128,13 +134,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The **closed Riemannian geodesic half-space** `{q ∈ K | 0 ≤ ⟪log_x q, v⟫}`. -/
 def geodesicHalfSpace (K : Set M) (x : M) (v : TangentSpace I x) : Set M :=
   {q ∈ K | 0 ≤ ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ}
+
 /-- The **Riemannian geodesic hyperplane slice** `{q ∈ K | ⟪log_x q, v⟫ = 0}`. -/
 def geodesicHyperplane (K : Set M) (x : M) (v : TangentSpace I x) : Set M :=
   {q ∈ K | ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ = 0}
+
 /-- Definitional formula for `Geometry.Riemannian.geodesicHalfSpace`. -/
 theorem geodesicHalfSpace_def (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHalfSpace I M K x v =
       {q ∈ K | 0 ≤ ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ} := by rfl
+
 /-- Definitional formula for `Geometry.Riemannian.geodesicHyperplane`. -/
 theorem geodesicHyperplane_def (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHyperplane I M K x v =
@@ -146,20 +155,25 @@ variable {I M}
     q ∈ geodesicHalfSpace I M K x v ↔
       q ∈ K ∧ 0 ≤ ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ := by
   exact Iff.rfl
+
 /-- Membership characterization for `geodesicHyperplane`. -/
 @[simp, grind =] theorem mem_geodesicHyperplane {K : Set M} {x q : M} {v : TangentSpace I x} :
     q ∈ geodesicHyperplane I M K x v ↔
       q ∈ K ∧ ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ = 0 := by
   exact Iff.rfl
+
 /-- A geodesic half-space of `K` is a subset of `K`. -/
 theorem geodesicHalfSpace_subset (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHalfSpace I M K x v ⊆ K := fun _ hq ↦ hq.1
+
 /-- A geodesic hyperplane slice of `K` is a subset of `K`. -/
 theorem geodesicHyperplane_subset (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHyperplane I M K x v ⊆ K := fun _ hq ↦ hq.1
+
 /-- A geodesic hyperplane slice of `K` is contained in the corresponding half-space. -/
 theorem geodesicHyperplane_subset_geodesicHalfSpace (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHyperplane I M K x v ⊆ geodesicHalfSpace I M K x v := fun _ hq ↦ ⟨hq.1, hq.2.ge⟩
+
 /-- Opposite geodesic half-spaces cover `K`. -/
 @[simp] theorem geodesicHalfSpace_union_neg (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHalfSpace I M K x v ∪ geodesicHalfSpace I M K x (-v) = K := by
@@ -168,6 +182,7 @@ theorem geodesicHyperplane_subset_geodesicHalfSpace (K : Set M) (x : M) (v : Tan
   rcases le_total 0 ⟪TauCeti.Manifold.riemannianLog I M x Set.univ q, v⟫_ℝ with h | h
   · exact Or.inl ⟨hq, h⟩
   · exact Or.inr ⟨hq, h⟩
+
 /-- The intersection of opposite geodesic half-spaces equals the geodesic hyperplane slice. -/
 @[simp] theorem geodesicHalfSpace_inter_neg (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHalfSpace I M K x v ∩ geodesicHalfSpace I M K x (-v) =
@@ -176,21 +191,26 @@ theorem geodesicHyperplane_subset_geodesicHalfSpace (K : Set M) (x : M) (v : Tan
     inner_neg_right, Right.nonneg_neg_iff]
   exact ⟨fun ⟨⟨hq, h1⟩, ⟨_, h2⟩⟩ ↦ ⟨hq, le_antisymm h2 h1⟩,
     fun ⟨hq, h0⟩ ↦ ⟨⟨hq, h0.ge⟩, ⟨hq, h0.le⟩⟩⟩
+
 /-- A geodesic hyperplane slice is the intersection of opposite geodesic half-spaces. -/
 theorem geodesicHyperplane_eq_inter (K : Set M) (x : M) (v : TangentSpace I x) :
     geodesicHyperplane I M K x v =
       geodesicHalfSpace I M K x v ∩ geodesicHalfSpace I M K x (-v) :=
   (geodesicHalfSpace_inter_neg K x v).symm
+
 /-- For the zero tangent vector, the geodesic half-space equals `K`. -/
 @[simp] theorem geodesicHalfSpace_zero (K : Set M) (x : M) : geodesicHalfSpace I M K x 0 = K := by
   ext q; simp
+
 /-- For the zero tangent vector, the geodesic hyperplane slice equals `K`. -/
 @[simp] theorem geodesicHyperplane_zero (K : Set M) (x : M) : geodesicHyperplane I M K x 0 = K := by
   ext q; simp
+
 /-- Positive rescaling of `v` leaves the geodesic half-space invariant. -/
 theorem geodesicHalfSpace_smul_pos (K : Set M) (x : M) {c : ℝ} (hc : 0 < c)
     (v : TangentSpace I x) : geodesicHalfSpace I M K x (c • v) = geodesicHalfSpace I M K x v := by
   ext q; simp [real_inner_smul_right, mul_nonneg_iff_of_pos_left hc]
+
 /-- Nonzero rescaling of `v` leaves the geodesic hyperplane slice invariant. -/
 theorem geodesicHyperplane_smul (K : Set M) (x : M) {c : ℝ} (hc : c ≠ 0)
     (v : TangentSpace I x) : geodesicHyperplane I M K x (c • v) = geodesicHyperplane I M K x v := by
@@ -210,6 +230,7 @@ theorem self_mem_geodesicHyperplane {K : Set M} {x : M} (hx : x ∈ K) (v : Tang
   let _ : Manifold.IsHadamardManifold I M :=
     (Manifold.isHadamardManifold_iff_sectionalCurvature_nonpos I).2 hK
   simp [hx, ← Manifold.hadamardLog_eq_riemannianLog, Manifold.hadamardLog_self]
+
 include hK in
 /-- On a Cartan–Hadamard manifold, `x ∈ K` lies in every geodesic half-space at `x`. -/
 theorem self_mem_geodesicHalfSpace {K : Set M} {x : M} (hx : x ∈ K) (v : TangentSpace I x) :
@@ -234,17 +255,20 @@ include hK in
 theorem isClosed_geodesicHalfSpace {K : Set M} (hKc : IsClosed K) (x : M)
     (v : TangentSpace I x) : IsClosed (geodesicHalfSpace I M K x v) :=
   hKc.inter (isClosed_le continuous_const (continuous_inner_riemannianLog hK x v))
+
 include hK in
 /-- Every geodesic hyperplane slice of a closed set `K` on a Cartan–Hadamard manifold is closed. -/
 theorem isClosed_geodesicHyperplane {K : Set M} (hKc : IsClosed K) (x : M)
     (v : TangentSpace I x) : IsClosed (geodesicHyperplane I M K x v) :=
   hKc.inter (isClosed_eq (continuous_inner_riemannianLog hK x v) continuous_const)
+
 include hK in
 /-- Every geodesic half-space of a compact set `K` on a Cartan–Hadamard manifold is compact. -/
 theorem isCompact_geodesicHalfSpace {K : Set M} (hKc : IsCompact K) (x : M)
     (v : TangentSpace I x) : IsCompact (geodesicHalfSpace I M K x v) :=
   hKc.of_isClosed_subset (isClosed_geodesicHalfSpace hK hKc.isClosed x v)
     (geodesicHalfSpace_subset K x v)
+
 include hK in
 /-- Every geodesic hyperplane slice of a compact set `K` on a Cartan–Hadamard manifold is
 compact. -/
@@ -252,12 +276,14 @@ theorem isCompact_geodesicHyperplane {K : Set M} (hKc : IsCompact K) (x : M)
     (v : TangentSpace I x) : IsCompact (geodesicHyperplane I M K x v) :=
   hKc.of_isClosed_subset (isClosed_geodesicHyperplane hK hKc.isClosed x v)
     (geodesicHyperplane_subset K x v)
+
 include hK in
 /-- Every geodesic half-space of a measurable set `K` is measurable. -/
 theorem measurableSet_geodesicHalfSpace [MeasurableSpace M] [BorelSpace M] {K : Set M}
     (hKm : MeasurableSet K) (x : M) (v : TangentSpace I x) :
     MeasurableSet (geodesicHalfSpace I M K x v) :=
   hKm.inter (isClosed_le continuous_const (continuous_inner_riemannianLog hK x v)).measurableSet
+
 include hK in
 /-- Every geodesic hyperplane slice of a measurable set `K` is measurable. -/
 theorem measurableSet_geodesicHyperplane [MeasurableSpace M] [BorelSpace M] {K : Set M}
@@ -339,28 +365,36 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 def fairCutSliceRatio (K : Set M) (x : M) (v : TangentSpace I x) : ℝ :=
   (TauCeti.riemannianVolume I M (geodesicHalfSpace I M K x v)).toReal /
     (TauCeti.riemannianVolume I M K).toReal
+
 /-- Definitional formula for `Geometry.Riemannian.fairCutSliceRatio`. -/
 theorem fairCutSliceRatio_def (K : Set M) (x : M) (v : TangentSpace I x) :
     fairCutSliceRatio I M K x v =
       (TauCeti.riemannianVolume I M (geodesicHalfSpace I M K x v)).toReal /
         (TauCeti.riemannianVolume I M K).toReal := by rfl
+
 /-- The **minimum fair-cut ratio** of `K` at `x` over unit vectors `v ∈ S(0, 1) ⊂ T_x M`. -/
 def fairCutMinRatio (K : Set M) (x : M) : ℝ :=
   ⨅ v : Metric.sphere (0 : TangentSpace I x) 1, fairCutSliceRatio I M K x v
+
 /-- Definitional formula for `Geometry.Riemannian.fairCutMinRatio`. -/
 theorem fairCutMinRatio_def (K : Set M) (x : M) : fairCutMinRatio I M K x =
     ⨅ v : Metric.sphere (0 : TangentSpace I x) 1, fairCutSliceRatio I M K x v := by rfl
+
 /-- The **fair-cut index** of `K`, defined as `⨆ x : K, fairCutMinRatio I M K x`. -/
 def fairCutIndex (K : Set M) : ℝ := ⨆ x : K, fairCutMinRatio I M K x
+
 /-- Definitional formula for `Geometry.Riemannian.fairCutIndex`. -/
 theorem fairCutIndex_def (K : Set M) :
     fairCutIndex I M K = ⨆ x : K, fairCutMinRatio I M K x := by rfl
+
 /-- A point `x` is a **fair-cut center** of `K` if `x ∈ K` and `x` attains `fairCutIndex`. -/
 def IsFairCutCenter (K : Set M) (x : M) : Prop :=
   x ∈ K ∧ fairCutMinRatio I M K x = fairCutIndex I M K
+
 /-- Definitional formula for `Geometry.Riemannian.IsFairCutCenter`. -/
 theorem isFairCutCenter_def (K : Set M) (x : M) :
     IsFairCutCenter I M K x = (x ∈ K ∧ fairCutMinRatio I M K x = fairCutIndex I M K) := by rfl
+
 /-- Characterization of `Geometry.Riemannian.IsFairCutCenter`. -/
 @[simp, grind =] theorem isFairCutCenter_iff {K : Set M} {x : M} :
     IsFairCutCenter I M K x ↔ x ∈ K ∧ fairCutMinRatio I M K x = fairCutIndex I M K := by
@@ -381,9 +415,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem riemannianVolume_convexBody_pos {K : Set M} (hK : IsGeodesicallyConvexBody K) :
     0 < TauCeti.riemannianVolume I M K :=
   (isOpen_interior.measure_pos _ hK.interior_nonempty).trans_le (measure_mono interior_subset)
+
 /-- Every geodesically convex body has finite Riemannian volume. -/
 theorem riemannianVolume_convexBody_lt_top {K : Set M} (hK : IsGeodesicallyConvexBody K) :
     TauCeti.riemannianVolume I M K < ⊤ := hK.isCompact.measure_lt_top
+
 /-- Every geodesically convex body has strictly positive real Riemannian volume. -/
 theorem riemannianVolume_convexBody_toReal_pos {K : Set M} (hK : IsGeodesicallyConvexBody K) :
     0 < (TauCeti.riemannianVolume I M K).toReal :=
@@ -406,9 +442,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 theorem fairCutSliceRatio_smul_pos (K : Set M) (x : M) {c : ℝ} (hc : 0 < c)
     (v : TangentSpace I x) : fairCutSliceRatio I M K x (c • v) = fairCutSliceRatio I M K x v := by
   simp only [fairCutSliceRatio_def, geodesicHalfSpace_smul_pos K x hc v]
+
 /-- The fair-cut slice ratio is always nonnegative. -/
 theorem fairCutSliceRatio_nonneg (K : Set M) (x : M) (v : TangentSpace I x) :
     0 ≤ fairCutSliceRatio I M K x v := div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+
 /-- The fair-cut slice ratio is always at most `1`. -/
 theorem fairCutSliceRatio_le_one (K : Set M) (x : M) (v : TangentSpace I x) :
     fairCutSliceRatio I M K x v ≤ 1 := by
@@ -417,12 +455,15 @@ theorem fairCutSliceRatio_le_one (K : Set M) (x : M) (v : TangentSpace I x) :
   · exact div_le_one_of_le₀
       (ENNReal.toReal_mono htop (measure_mono (geodesicHalfSpace_subset K x v)))
       ENNReal.toReal_nonneg
+
 /-- The minimum fair-cut ratio is always nonnegative. -/
 theorem fairCutMinRatio_nonneg (K : Set M) (x : M) : 0 ≤ fairCutMinRatio I M K x :=
   Real.iInf_nonneg fun _ ↦ fairCutSliceRatio_nonneg K x _
+
 /-- The fair-cut index is always nonnegative. -/
 theorem fairCutIndex_nonneg (K : Set M) : 0 ≤ fairCutIndex I M K :=
   Real.iSup_nonneg fun _ ↦ fairCutMinRatio_nonneg K _
+
 /-- The minimum fair-cut ratio bounds the slice ratio in every nonzero direction `v`. -/
 theorem fairCutMinRatio_le_fairCutSliceRatio (K : Set M) (x : M) {v : TangentSpace I x}
     (hv : v ≠ 0) : fairCutMinRatio I M K x ≤ fairCutSliceRatio I M K x v := by
@@ -841,11 +882,13 @@ def SimplexFairCutConjecture : Prop :=
   ∀ (m : ℕ), 1 ≤ m → ∀ (v : Fin (m + 1) → EuclideanSpace ℝ (Fin m)), AffineIndependent ℝ v →
     fairCutIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m))
       (convexHull ℝ (Set.range v)) = ((m : ℝ) / ((m : ℝ) + 1)) ^ m
+
 /-- Definitional unfolding of `Geometry.Riemannian.SimplexFairCutConjecture`. -/
 theorem simplexFairCutConjecture_def : SimplexFairCutConjecture =
     (∀ (m : ℕ), 1 ≤ m → ∀ (v : Fin (m + 1) → EuclideanSpace ℝ (Fin m)), AffineIndependent ℝ v →
       fairCutIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m))
         (convexHull ℝ (Set.range v)) = ((m : ℝ) / ((m : ℝ) + 1)) ^ m) := by rfl
+
 /-- Characterization of `Geometry.Riemannian.SimplexFairCutConjecture`. -/
 @[simp, grind =] theorem simplexFairCutConjecture_iff : SimplexFairCutConjecture ↔
     ∀ (m : ℕ), 1 ≤ m → ∀ (v : Fin (m + 1) → EuclideanSpace ℝ (Fin m)), AffineIndependent ℝ v →
@@ -869,6 +912,7 @@ def FairCutOneOverEConjecture : Prop :=
       (leviCivitaConnection I M).sectionalCurvature
         (isMetricCompatible_leviCivitaConnection I) x u z ≤ 0) →
     ∀ K : Set M, IsGeodesicallyConvexBody K → (Real.exp 1)⁻¹ ≤ fairCutIndex I M K
+
 /-- Definitional unfolding of `Geometry.Riemannian.FairCutOneOverEConjecture`. -/
 theorem fairCutOneOverEConjecture_def : FairCutOneOverEConjecture.{u} =
     (∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -882,6 +926,7 @@ theorem fairCutOneOverEConjecture_def : FairCutOneOverEConjecture.{u} =
         (leviCivitaConnection I M).sectionalCurvature
           (isMetricCompatible_leviCivitaConnection I) x u z ≤ 0) →
       ∀ K : Set M, IsGeodesicallyConvexBody K → (Real.exp 1)⁻¹ ≤ fairCutIndex I M K) := by rfl
+
 /-- Characterization of `Geometry.Riemannian.FairCutOneOverEConjecture`. -/
 @[simp, grind =] theorem fairCutOneOverEConjecture_iff : FairCutOneOverEConjecture.{u} ↔
     ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -900,20 +945,24 @@ theorem fairCutOneOverEConjecture_def : FairCutOneOverEConjecture.{u} =
 /-- Strict inequality `(Real.exp 1)⁻¹ < 1 / 2`. -/
 theorem one_div_exp_lt_half : (Real.exp 1)⁻¹ < 1 / 2 := by
   rw [one_div]; exact inv_strictAnti₀ (by norm_num) (lt_trans (by norm_num) Real.exp_one_gt_d9)
+
 /-- Non-strict inequality `(Real.exp 1)⁻¹ ≤ 1 / 2`. -/
 theorem one_div_exp_le_half : (Real.exp 1)⁻¹ ≤ 1 / 2 := one_div_exp_lt_half.le
+
 /-- Non-vacuity witness: every nondegenerate 1D interval satisfies the `1 / e` bound. -/
 theorem euclidean_Icc_satisfies_fairCutOneOverE_bound {a b : EuclideanSpace ℝ (Fin 1)}
     (hab : a 0 < b 0) :
     (Real.exp 1)⁻¹ ≤ fairCutIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1))
       {x : EuclideanSpace ℝ (Fin 1) | a 0 ≤ x 0 ∧ x 0 ≤ b 0} := by
   rw [fairCutIndex_euclidean_Icc_eq_half hab]; exact one_div_exp_le_half
+
 /-- Non-vacuity witness: every positive-radius ball in `ℝᵐ` (`1 ≤ m`) satisfies `(exp 1)⁻¹ ≤`. -/
 theorem euclidean_closedBall_satisfies_fairCutOneOverE_bound {m : ℕ} (hm : 1 ≤ m)
     (x₀ : EuclideanSpace ℝ (Fin m)) {r : ℝ} (hr : 0 < r) :
     (Real.exp 1)⁻¹ ≤ fairCutIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m))
       (Metric.closedBall x₀ r) := by
   rw [fairCutIndex_euclidean_closedBall_eq_half hm x₀ hr]; exact one_div_exp_le_half
+
 /-- Sharpness witness for `1 ≤ Module.finrank ℝ E`: in `EuclideanSpace ℝ (Fin 0)`, `fairCutIndex`
 vanishes and violates `(exp 1)⁻¹ ≤`. -/
 theorem fairCutIndex_euclidean_zero_eq_zero :

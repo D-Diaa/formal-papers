@@ -249,16 +249,22 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The zero element of `LaplacianH2Space E`. -/
 instance : Zero (LaplacianH2Space E) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `LaplacianH2Space E`. -/
 instance : Add (LaplacianH2Space E) := ⟨fun u v => ⟨u.toWkp + v.toWkp⟩⟩
+
 /-- Pointwise negation on `LaplacianH2Space E`. -/
 instance : Neg (LaplacianH2Space E) := ⟨fun u => ⟨-u.toWkp⟩⟩
+
 /-- Pointwise subtraction on `LaplacianH2Space E`. -/
 instance : Sub (LaplacianH2Space E) := ⟨fun u v => ⟨u.toWkp - v.toWkp⟩⟩
+
 /-- Natural scalar multiplication on `LaplacianH2Space E`. -/
 instance : SMul ℕ (LaplacianH2Space E) := ⟨fun n u => ⟨n • u.toWkp⟩⟩
+
 /-- Integer scalar multiplication on `LaplacianH2Space E`. -/
 instance : SMul ℤ (LaplacianH2Space E) := ⟨fun n u => ⟨n • u.toWkp⟩⟩
+
 /-- Real scalar multiplication on `LaplacianH2Space E`. -/
 instance : SMul ℝ (LaplacianH2Space E) := ⟨fun r u => ⟨r • u.toWkp⟩⟩
 

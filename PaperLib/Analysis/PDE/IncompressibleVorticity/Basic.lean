@@ -45,27 +45,37 @@ section CrossProduct
 `Mathlib`'s bilinear `crossProduct` through `WithLp.ofLp` / `WithLp.toLp 2`. -/
 @[expose] def crossProduct3D (a b : Vec3) : Vec3 :=
   WithLp.toLp 2 (crossProduct (WithLp.ofLp a) (WithLp.ofLp b))
+
 lemma crossProduct3D_def (a b : Vec3) :
     crossProduct3D a b = WithLp.toLp 2 (crossProduct (WithLp.ofLp a) (WithLp.ofLp b)) := rfl
+
 @[simp, grind =] lemma crossProduct3D_apply_zero (a b : Vec3) :
     crossProduct3D a b 0 = a 1 * b 2 - a 2 * b 1 := rfl
+
 @[simp, grind =] lemma crossProduct3D_apply_one (a b : Vec3) :
     crossProduct3D a b 1 = a 2 * b 0 - a 0 * b 2 := rfl
+
 @[simp, grind =] lemma crossProduct3D_apply_two (a b : Vec3) :
     crossProduct3D a b 2 = a 0 * b 1 - a 1 * b 0 := rfl
+
 @[simp, grind =] lemma crossProduct3D_self (a : Vec3) : crossProduct3D a a = 0 := by
   ext i; fin_cases i <;> simp [mul_comm]
+
 @[simp, grind =] lemma crossProduct3D_anticomm (a b : Vec3) :
     -crossProduct3D a b = crossProduct3D b a := by
   ext i; fin_cases i <;> simp [mul_comm]
+
 @[simp, grind =] lemma crossProduct3D_zero_left (b : Vec3) : crossProduct3D 0 b = 0 := by
   ext i; fin_cases i <;> simp
+
 @[simp, grind =] lemma crossProduct3D_zero_right (a : Vec3) : crossProduct3D a 0 = 0 := by
   ext i; fin_cases i <;> simp
+
 @[simp, grind =] lemma inner_crossProduct3D_left (a b : Vec3) : ⟪a, crossProduct3D a b⟫_ℝ = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]
   simp only [RCLike.inner_apply, conj_trivial, crossProduct3D_apply_zero, crossProduct3D_apply_one,
     crossProduct3D_apply_two]; ring
+
 @[simp, grind =] lemma inner_crossProduct3D_right (a b : Vec3) :
     ⟪b, crossProduct3D a b⟫_ℝ = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]
@@ -503,18 +513,23 @@ section Projections
 variable {ρ ν : ℝ} {I : Set ℝ} {u : Vec3 → ℝ → Vec3} {p : Vec3 → ℝ → ℝ}
 /-- Positivity of the fluid density $\rho > 0$ from `IsClassicalNavierStokes3D`. -/
 theorem IsClassicalNavierStokes3D.pos_rho (h : IsClassicalNavierStokes3D ρ ν I u p) : 0 < ρ := h.1
+
 /-- Spatial $C^2$ regularity of each time slice $u(\cdot, t)$ for $t \in I$. -/
 theorem IsClassicalNavierStokes3D.contDiff_space (h : IsClassicalNavierStokes3D ρ ν I u p)
     {t : ℝ} (ht : t ∈ I) : ContDiff ℝ 2 (fun x ↦ u x t) := (h.2.1 t ht).1
+
 /-- Pointwise divergence-freeness $\mathrm{div}\, u(\cdot, t)(x) = 0$ for $t \in I$. -/
 theorem IsClassicalNavierStokes3D.spatialDiv_eq_zero (h : IsClassicalNavierStokes3D ρ ν I u p)
     {t : ℝ} (ht : t ∈ I) (x : Vec3) : spatialDiv (fun y ↦ u y t) x = 0 := (h.2.1 t ht).2.1 x
+
 /-- Spatial differentiability of the pressure slice $p(\cdot, t)$ for $t \in I$. -/
 theorem IsClassicalNavierStokes3D.differentiable_pressure (h : IsClassicalNavierStokes3D ρ ν I u p)
     {t : ℝ} (ht : t ∈ I) : Differentiable ℝ (fun x ↦ p x t) := (h.2.1 t ht).2.2
+
 /-- Temporal differentiability of $s \mapsto u(x, s)$ at $t \in I$. -/
 theorem IsClassicalNavierStokes3D.differentiableAt_time (h : IsClassicalNavierStokes3D ρ ν I u p)
     (x : Vec3) {t : ℝ} (ht : t ∈ I) : DifferentiableAt ℝ (fun s ↦ u x s) t := (h.2.2 x t ht).1
+
 /-- Pointwise momentum balance equation at $(x, t)$ for $t \in I$. -/
 theorem IsClassicalNavierStokes3D.momentum_eq (h : IsClassicalNavierStokes3D ρ ν I u p)
     (x : Vec3) {t : ℝ} (ht : t ∈ I) :
@@ -726,14 +741,19 @@ section ShearFlows
 $f : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$. -/
 @[expose] def shearVel3D (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) : Vec3 :=
   WithLp.toLp 2 ![0, f (x 0) t, 0]
+
 lemma shearVel3D_def (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) :
     shearVel3D f x t = WithLp.toLp 2 ![0, f (x 0) t, 0] := rfl
+
 @[simp, grind =] lemma shearVel3D_apply_zero (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) :
     shearVel3D f x t 0 = 0 := rfl
+
 @[simp, grind =] lemma shearVel3D_apply_one (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) :
     shearVel3D f x t 1 = f (x 0) t := rfl
+
 @[simp, grind =] lemma shearVel3D_apply_two (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) :
     shearVel3D f x t 2 = 0 := rfl
+
 /-- Basis-vector representation of `shearVel3D`: $u_f(x, t) = f(x_0, t) e_1$. -/
 lemma shearVel3D_eq_single (f : ℝ → ℝ → ℝ) (x : Vec3) (t : ℝ) :
     shearVel3D f x t = single 1 (f (x 0) t) := by ext i; fin_cases i <;> simp
@@ -853,12 +873,16 @@ theorem isClassicalNavierStokes3D_shearVel3D {ρ ν : ℝ} {I : Set ℝ} {f : �
 $c \in \mathbb{R}$. -/
 @[expose] def couetteShearVel3D (c : ℝ) (x : Vec3) (t : ℝ) : Vec3 :=
   shearVel3D (fun r _ ↦ c * r) x t
+
 lemma couetteShearVel3D_def (c : ℝ) (x : Vec3) (t : ℝ) :
     couetteShearVel3D c x t = shearVel3D (fun r _ ↦ c * r) x t := rfl
+
 @[simp, grind =] lemma couetteShearVel3D_apply_zero (c : ℝ) (x : Vec3) (t : ℝ) :
     couetteShearVel3D c x t 0 = 0 := rfl
+
 @[simp, grind =] lemma couetteShearVel3D_apply_one (c : ℝ) (x : Vec3) (t : ℝ) :
     couetteShearVel3D c x t 1 = c * x 0 := rfl
+
 @[simp, grind =] lemma couetteShearVel3D_apply_two (c : ℝ) (x : Vec3) (t : ℝ) :
     couetteShearVel3D c x t 2 = 0 := rfl
 
@@ -884,12 +908,16 @@ theorem isClassicalNavierStokes3D_couetteShearVel3D {ρ : ℝ} (hρ : 0 < ρ)
 /-- Time-decaying viscous sinusoidal 3D shear flow $u(x, t) = (0, e^{-\nu t} \sin x_0, 0)$. -/
 @[expose] def viscousSinShearVel3D (ν : ℝ) (x : Vec3) (t : ℝ) : Vec3 :=
   shearVel3D (fun r s ↦ Real.exp (-ν * s) * Real.sin r) x t
+
 lemma viscousSinShearVel3D_def (ν : ℝ) (x : Vec3) (t : ℝ) :
     viscousSinShearVel3D ν x t = shearVel3D (fun r s ↦ Real.exp (-ν * s) * Real.sin r) x t := rfl
+
 @[simp, grind =] lemma viscousSinShearVel3D_apply_zero (ν : ℝ) (x : Vec3) (t : ℝ) :
     viscousSinShearVel3D ν x t 0 = 0 := rfl
+
 @[simp, grind =] lemma viscousSinShearVel3D_apply_one (ν : ℝ) (x : Vec3) (t : ℝ) :
     viscousSinShearVel3D ν x t 1 = Real.exp (-ν * t) * Real.sin (x 0) := rfl
+
 @[simp, grind =] lemma viscousSinShearVel3D_apply_two (ν : ℝ) (x : Vec3) (t : ℝ) :
     viscousSinShearVel3D ν x t 2 = 0 := rfl
 

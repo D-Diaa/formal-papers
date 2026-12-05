@@ -209,9 +209,11 @@ private theorem continuous_cayleyReflection :
 private theorem cayleyReflection_add (e w x y : E) :
     cayleyReflection e w (x + y) = cayleyReflection e w x + cayleyReflection e w y := by
   simp only [cayleyReflection, inner_add_right]; module
+
 private theorem cayleyReflection_smul (e w : E) (a : ℂ) (x : E) :
     cayleyReflection e w (a • x) = a • cayleyReflection e w x := by
   simp only [cayleyReflection, inner_smul_right]; module
+
 private theorem cayleyReflection_of_inner_eq_zero {e w z : E} (hwz : ⟪w, z⟫_ℂ = 0)
     (hez : ⟪e, z⟫_ℂ = 0) : cayleyReflection e w z = z := by simp [cayleyReflection, hwz, hez]
 

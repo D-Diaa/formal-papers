@@ -226,7 +226,9 @@ variable {G : Type*} [Group G] {R : G → G} {hR : Group.IsRotaBaxterOp R}
 @[expose] def ofVal (x : G) : WithOp R hR := ⟨x⟩
 
 lemma ofVal_def (x : G) : (ofVal x : WithOp R hR) = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma val_ofVal (x : G) : (ofVal x : WithOp R hR).val = x := rfl
+
 @[simp, grind =] lemma ofVal_val (x : WithOp R hR) : ofVal x.val = x := rfl
 
 lemma val_injective : Function.Injective (val (R := R) (hR := hR)) :=
@@ -237,7 +239,9 @@ lemma ofVal_injective : Function.Injective (ofVal (R := R) (hR := hR)) :=
 
 /-- Equivalence between `WithOp R hR` and `G`. -/
 @[expose] def equiv : WithOp R hR ≃ G := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equiv_apply (x : WithOp R hR) : equiv x = x.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (x : G) :
     (equiv (R := R) (hR := hR)).symm x = ofVal x := rfl
 
@@ -271,19 +275,29 @@ instance instGroupClass : GroupClass (WithOp R hR) where
   rbOp_mul_rbOp' a b := WithOp.ext (hR a.val b.val)
 
 @[simp, grind =] lemma val_one : (1 : WithOp R hR).val = 1 := rfl
+
 @[simp, grind =] lemma val_mul (a b : WithOp R hR) : (a * b).val = a.val * b.val := rfl
+
 @[simp, grind =] lemma val_inv (a : WithOp R hR) : a⁻¹.val = a.val⁻¹ := rfl
+
 @[simp, grind =] lemma val_div (a b : WithOp R hR) : (a / b).val = a.val / b.val := rfl
+
 @[simp, grind =] lemma val_rbOp (a : WithOp R hR) : (rbOp a).val = R a.val := rfl
+
 @[simp, grind =] lemma ofVal_one : (ofVal (1 : G) : WithOp R hR) = 1 := rfl
+
 @[simp, grind =] lemma ofVal_mul (a b : G) :
     (ofVal (a * b) : WithOp R hR) = ofVal a * ofVal b := rfl
+
 @[simp, grind =] lemma ofVal_inv (a : G) : (ofVal a⁻¹ : WithOp R hR) = (ofVal a)⁻¹ := rfl
+
 @[simp, grind =] lemma rbOp_ofVal (a : G) : rbOp (ofVal a : WithOp R hR) = ofVal (R a) := rfl
 
 /-- Multiplicative isomorphism between `WithOp R hR` and `G`. -/
 @[expose] def mulEquiv : WithOp R hR ≃* G := ⟨equiv, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma mulEquiv_apply (x : WithOp R hR) : mulEquiv x = x.val := rfl
+
 @[simp, grind =] lemma mulEquiv_symm_apply (x : G) :
     (mulEquiv (R := R) (hR := hR)).symm x = ofVal x := rfl
 end Group
@@ -307,8 +321,11 @@ variable {I : Type*} [AddCommGroup I] {R_I : I →+ I}
 
 /-- Inject an element of `I` into `MultiplicativeOp R_I`. -/
 @[expose] def ofAdd (x : I) : MultiplicativeOp R_I := ⟨x⟩
+
 lemma ofAdd_def (x : I) : (ofAdd x : MultiplicativeOp R_I) = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma toAdd_ofAdd (x : I) : (ofAdd x : MultiplicativeOp R_I).toAdd = x := rfl
+
 @[simp, grind =] lemma ofAdd_toAdd (x : MultiplicativeOp R_I) : ofAdd x.toAdd = x := rfl
 
 lemma toAdd_injective : Function.Injective (toAdd (R_I := R_I)) :=
@@ -319,7 +336,9 @@ lemma ofAdd_injective : Function.Injective (ofAdd (R_I := R_I)) :=
 
 /-- Underlying bijection `MultiplicativeOp R_I ≃ I`. -/
 @[expose] def equiv : MultiplicativeOp R_I ≃ I := ⟨toAdd, ofAdd, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equiv_apply (x : MultiplicativeOp R_I) : equiv x = x.toAdd := rfl
+
 @[simp, grind =] lemma equiv_symm_apply (x : I) : (equiv (R_I := R_I)).symm x = ofAdd x := rfl
 
 /-- Decidable equality transferred from `I` to `MultiplicativeOp R_I`. -/
@@ -360,18 +379,26 @@ instance instCommGroupClass : CommGroupClass (MultiplicativeOp R_I) where
     rw [harg, map_add]
 
 @[simp, grind =] lemma toAdd_one : (1 : MultiplicativeOp R_I).toAdd = 0 := rfl
+
 @[simp, grind =] lemma toAdd_mul (a b : MultiplicativeOp R_I) :
     (a * b).toAdd = a.toAdd + b.toAdd := rfl
+
 @[simp, grind =] lemma toAdd_inv (a : MultiplicativeOp R_I) : a⁻¹.toAdd = -a.toAdd := rfl
+
 @[simp, grind =] lemma toAdd_div (a b : MultiplicativeOp R_I) :
     (a / b).toAdd = a.toAdd - b.toAdd := rfl
+
 @[simp, grind =] lemma toAdd_rbOp (a : MultiplicativeOp R_I) :
     (rbOp a).toAdd = R_I a.toAdd := rfl
+
 @[simp, grind =] lemma ofAdd_zero : (ofAdd (0 : I) : MultiplicativeOp R_I) = 1 := rfl
+
 @[simp, grind =] lemma ofAdd_add (x y : I) :
     (ofAdd (x + y) : MultiplicativeOp R_I) = ofAdd x * ofAdd y := rfl
+
 @[simp, grind =] lemma ofAdd_neg (x : I) :
     (ofAdd (-x) : MultiplicativeOp R_I) = (ofAdd x)⁻¹ := rfl
+
 @[simp, grind =] lemma rbOp_ofAdd (x : I) :
     rbOp (ofAdd x : MultiplicativeOp R_I) = ofAdd (R_I x) := rfl
 
@@ -379,8 +406,10 @@ instance instCommGroupClass : CommGroupClass (MultiplicativeOp R_I) where
 @[expose] def addEquiv : Additive (MultiplicativeOp R_I) ≃+ I :=
   ⟨⟨fun x ↦ (Additive.toMul x).toAdd, fun x ↦ Additive.ofMul (ofAdd x), fun _ ↦ rfl, fun _ ↦ rfl⟩,
     fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma addEquiv_apply (x : Additive (MultiplicativeOp R_I)) :
     addEquiv x = (Additive.toMul x).toAdd := rfl
+
 @[simp, grind =] lemma addEquiv_symm_apply (x : I) :
     (addEquiv (R_I := R_I)).symm x = Additive.ofMul (ofAdd x) := rfl
 
@@ -388,8 +417,10 @@ instance instCommGroupClass : CommGroupClass (MultiplicativeOp R_I) where
 @[expose] def mulEquivMultiplicative : MultiplicativeOp R_I ≃* Multiplicative I :=
   ⟨⟨fun x ↦ Multiplicative.ofAdd x.toAdd, fun x ↦ ofAdd (Multiplicative.toAdd x),
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma mulEquivMultiplicative_apply (x : MultiplicativeOp R_I) :
     mulEquivMultiplicative x = Multiplicative.ofAdd x.toAdd := rfl
+
 @[simp, grind =] lemma mulEquivMultiplicative_symm_apply (x : Multiplicative I) :
     (mulEquivMultiplicative (R_I := R_I)).symm x = ofAdd (Multiplicative.toAdd x) := rfl
 end MultiplicativeOp
@@ -457,14 +488,21 @@ instance instInfSet : InfSet (Subgroup G) where
       rbOp_mem' := fun hx ↦ Set.mem_biInter fun H hH ↦ H.rbOp_mem (Set.mem_iInter₂.mp hx H hH) }
 
 @[simp] lemma mem_top (x : G) : x ∈ (⊤ : Subgroup G) := trivial
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : Subgroup G) : Set G) = Set.univ := rfl
+
 @[simp, grind =] lemma mem_bot {x : G} : x ∈ (⊥ : Subgroup G) ↔ x = 1 := Iff.rfl
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : Subgroup G) : Set G) = {1} := rfl
+
 @[simp, grind =] lemma mem_inf {H K : Subgroup G} {x : G} : x ∈ H ⊓ K ↔ x ∈ H ∧ x ∈ K := Iff.rfl
+
 @[simp, norm_cast] lemma coe_inf (H K : Subgroup G) :
     ((H ⊓ K : Subgroup G) : Set G) = (H : Set G) ∩ K := rfl
+
 @[simp, grind =] lemma mem_sInf {s : Set (Subgroup G)} {x : G} :
     x ∈ sInf s ↔ ∀ H ∈ s, x ∈ H := Set.mem_iInter₂
+
 @[simp, norm_cast] lemma coe_sInf (s : Set (Subgroup G)) :
     ((sInf s : Subgroup G) : Set G) = ⋂ H ∈ s, (H : Set G) := rfl
 
@@ -523,8 +561,10 @@ instance instMonoidHomClass : MonoidHomClass (Hom G₁ G₂) G₁ G₂ where
   map_mul f := f.map_mul'; map_one f := f.map_one'
 
 @[simp, grind =] lemma coe_toMonoidHom (f : Hom G₁ G₂) : ⇑f.toMonoidHom = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : G₁ →* G₂)
     (h : ∀ x : G₁, f (rbOp x) = rbOp (f x)) (x : G₁) : (Hom.mk f h) x = f x := rfl
+
 @[simp] lemma toMonoidHom_mk (f : G₁ →* G₂) (h : ∀ x : G₁, f (rbOp x) = rbOp (f x)) :
     (Hom.mk f h).toMonoidHom = f := rfl
 
@@ -537,6 +577,7 @@ instance instMonoidHomClass : MonoidHomClass (Hom G₁ G₂) G₁ G₂ where
 variable (G₁) in
 /-- Identity morphism of a Rota–Baxter group. -/
 @[expose] def id : Hom G₁ G₁ := ⟨MonoidHom.id G₁, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma id_apply (x : G₁) : Hom.id G₁ x = x := rfl
 
 /-- Composition of Rota–Baxter group homomorphisms. -/
@@ -547,7 +588,9 @@ variable (G₁) in
 
 @[simp, grind =] lemma comp_apply (g : Hom G₂ G₃) (f : Hom G₁ G₂) (x : G₁) :
     g.comp f x = g (f x) := rfl
+
 @[simp] lemma comp_id (f : Hom G₁ G₂) : f.comp (id G₁) = f := by ext; rfl
+
 @[simp] lemma id_comp (f : Hom G₁ G₂) : (id G₂).comp f = f := by ext; rfl
 
 /-- Associativity of composition of Rota–Baxter group homomorphisms. -/
@@ -563,6 +606,7 @@ def ker (f : Hom G₁ G₂) : Subgroup G₁ where
 
 lemma toSubgroup_ker (f : Hom G₁ G₂) : f.ker.toSubgroup = f.toMonoidHom.ker := by
   dsimp only [ker]
+
 @[simp, grind =] lemma mem_ker (f : Hom G₁ G₂) {x : G₁} : x ∈ f.ker ↔ f x = 1 := by
   dsimp only [ker]; rfl
 
@@ -573,6 +617,7 @@ def range (f : Hom G₁ G₂) : Subgroup G₂ where
 
 lemma toSubgroup_range (f : Hom G₁ G₂) : f.range.toSubgroup = f.toMonoidHom.range := by
   dsimp only [range]
+
 @[grind =] lemma mem_range (f : Hom G₁ G₂) {y : G₂} : y ∈ f.range ↔ ∃ x : G₁, f x = y := by
   dsimp only [range]; rfl
 end Hom
@@ -581,7 +626,9 @@ namespace Subgroup
 variable {G : Type*} [GroupClass G]
 /-- Canonical inclusion `H → G` of a Rota–Baxter subgroup as a `RotaBaxterGroup.Hom`. -/
 @[expose] def subtype (H : Subgroup G) : Hom H G := ⟨H.toSubgroup.subtype, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma subtype_apply (H : Subgroup G) (x : H) : H.subtype x = x.1 := rfl
+
 /-- The inclusion `H.subtype` is injective. -/
 lemma subtype_injective (H : Subgroup G) : Function.Injective H.subtype := Subtype.val_injective
 end Subgroup
@@ -615,11 +662,13 @@ instance instMulEquivClass : MulEquivClass (Equiv G₁ G₂) G₁ G₂ where
 
 /-- Underlying `RotaBaxterGroup.Hom` of a `RotaBaxterGroup.Equiv`. -/
 @[expose] def toHom (e : Equiv G₁ G₂) : Hom G₁ G₂ := ⟨e.toMulEquiv.toMonoidHom, e.map_rbOp'⟩
+
 @[simp, grind =] lemma toHom_apply (e : Equiv G₁ G₂) (x : G₁) : e.toHom x = e x := rfl
 
 variable (G₁) in
 /-- Identity isomorphism of a Rota–Baxter group. -/
 @[expose] def refl : Equiv G₁ G₁ := ⟨MulEquiv.refl G₁, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma refl_apply (x : G₁) : refl G₁ x = x := rfl
 
 /-- Inverse of a Rota–Baxter group isomorphism. -/
@@ -633,8 +682,10 @@ variable (G₁) in
 
 @[simp, grind =] lemma symm_apply_apply (e : Equiv G₁ G₂) (x : G₁) :
     e.symm (e x) = x := e.toMulEquiv.symm_apply_apply x
+
 @[simp, grind =] lemma apply_symm_apply (e : Equiv G₁ G₂) (y : G₂) :
     e (e.symm y) = y := e.toMulEquiv.apply_symm_apply y
+
 @[simp] lemma symm_symm (e : Equiv G₁ G₂) : e.symm.symm = e := by ext; rfl
 
 /-- Composition of Rota–Baxter group isomorphisms. -/
@@ -644,12 +695,15 @@ variable (G₁) in
 
 @[simp, grind =] lemma trans_apply (e₁ : Equiv G₁ G₂) (e₂ : Equiv G₂ G₃) (x : G₁) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] lemma self_trans_symm (e : Equiv G₁ G₂) : e.trans e.symm = refl G₁ := ext e.symm_apply_apply
+
 @[simp] lemma symm_trans_self (e : Equiv G₁ G₂) : e.symm.trans e = refl G₂ := ext e.apply_symm_apply
 
 /-- Promote a bijective `RotaBaxterGroup.Hom` to a `RotaBaxterGroup.Equiv`. -/
 noncomputable def ofBijective (f : Hom G₁ G₂) (hf : Function.Bijective f) : Equiv G₁ G₂ :=
   ⟨MulEquiv.ofBijective f.toMonoidHom hf, f.map_rbOp'⟩
+
 @[simp, grind =] lemma ofBijective_apply (f : Hom G₁ G₂) (hf : Function.Bijective f) (x : G₁) :
     ofBijective f hf x = f x := by
   dsimp only [ofBijective]; rfl
@@ -671,16 +725,23 @@ instance instGroup : Group (Aut G) where
 instance instInhabited : Inhabited (Aut G) := ⟨1⟩
 
 lemma one_def : (1 : Aut G) = Equiv.refl G := rfl
+
 lemma mul_def (φ ψ : Aut G) : φ * ψ = ψ.trans φ := rfl
+
 lemma inv_def (φ : Aut G) : φ⁻¹ = φ.symm := rfl
+
 @[simp, grind =] lemma one_apply (x : G) : (1 : Aut G) x = x := rfl
+
 @[simp, grind =] lemma mul_apply (φ ψ : Aut G) (x : G) : (φ * ψ) x = φ (ψ x) := rfl
+
 @[simp, grind =] lemma inv_apply (φ : Aut G) (x : G) : φ⁻¹ x = φ.symm x := rfl
+
 lemma symm_eq_inv (φ : Aut G) : φ.symm = φ⁻¹ := rfl
 
 variable (G) in
 /-- Forgetful group homomorphism `RotaBaxterGroup.Aut G →* MulAut G`. -/
 @[expose] def toMulAut : Aut G →* MulAut G := ⟨⟨fun φ ↦ φ.toMulEquiv, rfl⟩, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma toMulAut_apply (φ : Aut G) (x : G) : toMulAut G φ x = φ x := rfl
 
 /-- The forgetful homomorphism `RotaBaxterGroup.Aut.toMulAut` is injective. -/
@@ -814,8 +875,10 @@ instance instRotaBaxterGroupClass : RotaBaxterGroup.GroupClass (G₁ × G₂) wh
 
 @[simp, grind =] lemma fst_rbOp (p : G₁ × G₂) :
     (RotaBaxterGroup.rbOp p).1 = RotaBaxterGroup.rbOp p.1 := rfl
+
 @[simp, grind =] lemma snd_rbOp (p : G₁ × G₂) :
     (RotaBaxterGroup.rbOp p).2 = RotaBaxterGroup.rbOp p.2 := rfl
+
 @[simp, grind =] lemma rbOp_mk (x : G₁) (y : G₂) :
     RotaBaxterGroup.rbOp (x, y) = (RotaBaxterGroup.rbOp x, RotaBaxterGroup.rbOp y) := rfl
 end Prod
@@ -826,29 +889,40 @@ variable {G₁ G₂ G₃ : Type*} [GroupClass G₁] [GroupClass G₂] [GroupClas
 variable (G₁ G₂) in
 /-- First projection `G₁ × G₂ → G₁` as a `RotaBaxterGroup.Hom`. -/
 @[expose] def fst : Hom (G₁ × G₂) G₁ := ⟨MonoidHom.fst G₁ G₂, fun _ ↦ rfl⟩
+
 variable (G₁ G₂) in
 /-- Second projection `G₁ × G₂ → G₂` as a `RotaBaxterGroup.Hom`. -/
 @[expose] def snd : Hom (G₁ × G₂) G₂ := ⟨MonoidHom.snd G₁ G₂, fun _ ↦ rfl⟩
+
 variable (G₁ G₂) in
 /-- Left injection `x ↦ (x, 1)` into `G₁ × G₂` as a `RotaBaxterGroup.Hom`. -/
 @[expose] def inl : Hom G₁ (G₁ × G₂) := ⟨MonoidHom.inl G₁ G₂, fun _ ↦ Prod.ext rfl rbOp_one.symm⟩
+
 variable (G₁ G₂) in
 /-- Right injection `y ↦ (1, y)` into `G₁ × G₂` as a `RotaBaxterGroup.Hom`. -/
 @[expose] def inr : Hom G₂ (G₁ × G₂) := ⟨MonoidHom.inr G₁ G₂, fun _ ↦ Prod.ext rbOp_one.symm rfl⟩
+
 /-- Universal pairing `x ↦ (f x, g x)` into `G₁ × G₂` as a `RotaBaxterGroup.Hom`. -/
 @[expose] def prod (f : Hom G₃ G₁) (g : Hom G₃ G₂) : Hom G₃ (G₁ × G₂) :=
   ⟨f.toMonoidHom.prod g.toMonoidHom, fun x ↦ Prod.ext (f.map_rbOp x) (g.map_rbOp x)⟩
 
 @[simp, grind =] lemma fst_apply (p : G₁ × G₂) : fst G₁ G₂ p = p.1 := rfl
+
 @[simp, grind =] lemma snd_apply (p : G₁ × G₂) : snd G₁ G₂ p = p.2 := rfl
+
 @[simp, grind =] lemma inl_apply (x : G₁) : inl G₁ G₂ x = (x, 1) := rfl
+
 @[simp, grind =] lemma inr_apply (y : G₂) : inr G₁ G₂ y = (1, y) := rfl
+
 @[simp, grind =] lemma prod_apply (f : Hom G₃ G₁) (g : Hom G₃ G₂) (x : G₃) :
     prod f g x = (f x, g x) := rfl
+
 @[simp] lemma fst_comp_prod (f : Hom G₃ G₁) (g : Hom G₃ G₂) : (fst G₁ G₂).comp (prod f g) = f := by
   ext; rfl
+
 @[simp] lemma snd_comp_prod (f : Hom G₃ G₁) (g : Hom G₃ G₂) : (snd G₁ G₂).comp (prod f g) = g := by
   ext; rfl
+
 @[simp] lemma prod_comp_fst_snd (h : Hom G₃ (G₁ × G₂)) :
     prod ((fst G₁ G₂).comp h) ((snd G₁ G₂).comp h) = h := ext fun _ ↦ rfl
 

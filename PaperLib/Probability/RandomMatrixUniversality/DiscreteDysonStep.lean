@@ -53,27 +53,33 @@ theorem measurableSet_dysonRigidityEvent (N : ℕ) (C_gap ρ : ℝ) :
 
 /-- Linear dissipation constant for the single-step Nash–Riccati bound. -/
 def dysonKappaConst (C_gap : ℝ) : ℝ := edgeNashConst C_gap / 4
+
 /-- Definitional expansion of `dysonKappaConst`. -/
 theorem dysonKappaConst_def (C_gap : ℝ) :
     dysonKappaConst C_gap = edgeNashConst C_gap / 4 := (rfl)
+
 /-- Positivity of `dysonKappaConst C_gap` for `0 < C_gap`. -/
 theorem dysonKappaConst_pos {C_gap : ℝ} (hC : 0 < C_gap) : 0 < dysonKappaConst C_gap := by
   rw [dysonKappaConst_def]; have := edgeNashConst_pos hC; positivity
 
 /-- Nonlinear dissipation constant for the single-step Nash–Riccati bound. -/
 def dysonGammaConst (C_gap : ℝ) : ℝ := edgeNashConst C_gap / 16
+
 /-- Definitional expansion of `dysonGammaConst`. -/
 theorem dysonGammaConst_def (C_gap : ℝ) :
     dysonGammaConst C_gap = edgeNashConst C_gap / 16 := (rfl)
+
 /-- Positivity of `dysonGammaConst C_gap` for `0 < C_gap`. -/
 theorem dysonGammaConst_pos {C_gap : ℝ} (hC : 0 < C_gap) : 0 < dysonGammaConst C_gap := by
   rw [dysonGammaConst_def]; have := edgeNashConst_pos hC; positivity
 
 /-- Effective crossover-time constant controlling the linear-to-Riccati phase. -/
 def dysonCrossoverConst (C_gap : ℝ) : ℝ := (dysonKappaConst C_gap / 40) ^ 2
+
 /-- Definitional expansion of `dysonCrossoverConst`. -/
 theorem dysonCrossoverConst_def (C_gap : ℝ) :
     dysonCrossoverConst C_gap = (dysonKappaConst C_gap / 40) ^ 2 := (rfl)
+
 /-- Positivity of `dysonCrossoverConst C_gap` for `0 < C_gap`. -/
 theorem dysonCrossoverConst_pos {C_gap : ℝ} (hC : 0 < C_gap) :
     0 < dysonCrossoverConst C_gap := by
@@ -81,18 +87,22 @@ theorem dysonCrossoverConst_pos {C_gap : ℝ} (hC : 0 < C_gap) :
 
 /-- One-step Moser factor constant `C_step(C_gap)`. -/
 def dysonStepConst (C_gap : ℝ) : ℝ := 2 + (12 / dysonGammaConst C_gap) ^ 3
+
 /-- Definitional expansion of `dysonStepConst`. -/
 theorem dysonStepConst_def (C_gap : ℝ) :
     dysonStepConst C_gap = 2 + (12 / dysonGammaConst C_gap) ^ 3 := (rfl)
+
 /-- Positivity of `dysonStepConst C_gap` for `0 < C_gap`. -/
 theorem dysonStepConst_pos {C_gap : ℝ} (hC : 0 < C_gap) : 0 < dysonStepConst C_gap := by
   rw [dysonStepConst_def]; have := dysonGammaConst_pos hC; positivity
 
 /-- Overall five-step Moser constant `C_moser(C_gap)` appearing in edge relaxation. -/
 def dysonMoserConst (C_gap : ℝ) : ℝ := (125 * dysonStepConst C_gap) ^ ((31 : ℝ) / 64)
+
 /-- Definitional expansion of `dysonMoserConst`. -/
 theorem dysonMoserConst_def (C_gap : ℝ) :
     dysonMoserConst C_gap = (125 * dysonStepConst C_gap) ^ ((31 : ℝ) / 64) := (rfl)
+
 /-- Positivity of `dysonMoserConst C_gap` for `0 < C_gap`. -/
 theorem dysonMoserConst_pos {C_gap : ℝ} (hC : 0 < C_gap) : 0 < dysonMoserConst C_gap := by
   rw [dysonMoserConst_def]; have := dysonStepConst_pos hC; positivity
@@ -101,6 +111,7 @@ theorem dysonMoserConst_pos {C_gap : ℝ} (hC : 0 < C_gap) : 0 < dysonMoserConst
 def dysonBadErrTerm (C_gap : ℝ) (N : ℕ) (T M_256 p_bad : ℝ) : ℝ :=
   (5 * (1 + (dysonStepConst C_gap / ((N : ℝ) * (T / 5) ^ 3)) ^ 62) *
     ((2 * (N : ℝ)) ^ 128 * Real.sqrt (M_256 * p_bad))) ^ ((1 : ℝ) / 128)
+
 /-- Definitional expansion of `dysonBadErrTerm`. -/
 theorem dysonBadErrTerm_def (C_gap : ℝ) (N : ℕ) (T M_256 p_bad : ℝ) :
     dysonBadErrTerm C_gap N T M_256 p_bad =

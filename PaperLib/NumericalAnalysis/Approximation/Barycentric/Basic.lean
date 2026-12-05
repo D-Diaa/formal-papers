@@ -52,17 +52,22 @@ variable {ι 𝕜 : Type*} [Field 𝕜]
 
 /-- Partial-fraction barycentric numerator `∑ j ∈ s, w j * f j / (x - z j)`. -/
 def barycentricNum (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) : 𝕜 := ∑ j ∈ s, w j * f j / (x - z j)
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricNum`. -/
 theorem barycentricNum_def (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricNum s z w f x = ∑ j ∈ s, w j * f j / (x - z j) := by rfl
+
 /-- Partial-fraction barycentric denominator `∑ j ∈ s, w j / (x - z j)`. -/
 def barycentricDen (s : Finset ι) (z w : ι → 𝕜) (x : 𝕜) : 𝕜 := ∑ j ∈ s, w j / (x - z j)
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricDen`. -/
 theorem barycentricDen_def (s : Finset ι) (z w : ι → 𝕜) (x : 𝕜) :
     barycentricDen s z w x = ∑ j ∈ s, w j / (x - z j) := by rfl
+
 /-- Partial-fraction barycentric quotient `barycentricNum s z w f x / barycentricDen s z w x`. -/
 def barycentricQuot (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) : 𝕜 :=
   barycentricNum s z w f x / barycentricDen s z w x
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricQuot`. -/
 theorem barycentricQuot_def (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricQuot s z w f x = barycentricNum s z w f x / barycentricDen s z w x := by rfl
@@ -70,12 +75,15 @@ theorem barycentricQuot_def (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) :
 /-- Monic nodal product polynomial `∏ k ∈ s, (X - C (z k))` associated with nodes `z` on `s`. -/
 noncomputable def barycentricNodeProd (s : Finset ι) (z : ι → 𝕜) : Polynomial 𝕜 :=
   ∏ k ∈ s, (Polynomial.X - Polynomial.C (z k))
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricNodeProd`. -/
 theorem barycentricNodeProd_def (s : Finset ι) (z : ι → 𝕜) :
     barycentricNodeProd s z = ∏ k ∈ s, (Polynomial.X - Polynomial.C (z k)) := by rfl
+
 /-- Expresses `barycentricNum` as `barycentricDen` with product weights `j ↦ w j * f j`. -/
 theorem barycentricNum_eq_barycentricDen_mul (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricNum s z w f x = barycentricDen s z (fun j ↦ w j * f j) x := by rfl
+
 /-- Identifies `barycentricNodeProd` with `Lagrange.nodal`. -/
 theorem barycentricNodeProd_eq_nodal (s : Finset ι) (z : ι → 𝕜) :
     barycentricNodeProd s z = Lagrange.nodal s z := by rfl
@@ -83,26 +91,33 @@ theorem barycentricNodeProd_eq_nodal (s : Finset ι) (z : ι → 𝕜) :
 /-- The barycentric numerator over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricNum_empty (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricNum ∅ z w f x = 0 := by simp [barycentricNum_def]
+
 /-- The barycentric denominator over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricDen_empty (z w : ι → 𝕜) (x : 𝕜) :
     barycentricDen ∅ z w x = 0 := by simp [barycentricDen_def]
+
 /-- The barycentric quotient over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricQuot_empty (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricQuot ∅ z w f x = 0 := by simp [barycentricQuot_def]
+
 /-- The nodal product over the empty index set is `1`. -/
 @[simp, grind =] theorem barycentricNodeProd_empty (z : ι → 𝕜) :
     barycentricNodeProd ∅ z = 1 := by simp [barycentricNodeProd_def]
+
 /-- The barycentric numerator on `{j}` is `w j * f j / (x - z j)`. -/
 @[simp, grind =] theorem barycentricNum_singleton (j : ι) (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricNum {j} z w f x = w j * f j / (x - z j) := by simp [barycentricNum_def]
+
 /-- The barycentric denominator on `{j}` is `w j / (x - z j)`. -/
 @[simp, grind =] theorem barycentricDen_singleton (j : ι) (z w : ι → 𝕜) (x : 𝕜) :
     barycentricDen {j} z w x = w j / (x - z j) := by simp [barycentricDen_def]
+
 /-- On `{j}` with `w j ≠ 0` and `x ≠ z j`, `barycentricQuot` evaluates to `f j`. -/
 @[simp, grind =] theorem barycentricQuot_singleton {j : ι} (z w f : ι → 𝕜) {x : 𝕜}
     (hw : w j ≠ 0) (hx : x ≠ z j) : barycentricQuot {j} z w f x = f j := by
   rw [barycentricQuot_def, barycentricNum_singleton, barycentricDen_singleton,
     div_div_div_cancel_right₀ (sub_ne_zero.mpr hx), mul_div_cancel_left₀ _ hw]
+
 /-- The nodal product on `{j}` is `X - C (z j)`. -/
 @[simp, grind =] theorem barycentricNodeProd_singleton (j : ι) (z : ι → 𝕜) :
     barycentricNodeProd {j} z = Polynomial.X - Polynomial.C (z j) := by
@@ -113,22 +128,26 @@ theorem barycentricNodeProd_eq_nodal (s : Finset ι) (z : ι → 𝕜) :
     (w f : ι → 𝕜) (x : 𝕜) : barycentricNum s z (c • w) f x = c * barycentricNum s z w f x := by
   simp only [barycentricNum_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_assoc, mul_div_assoc]
+
 /-- Scaling all weights by `c` scales `barycentricDen` by `c`. -/
 @[simp, grind =] theorem barycentricDen_smul_weights (s : Finset ι) (z : ι → 𝕜) (c : 𝕜)
     (w : ι → 𝕜) (x : 𝕜) : barycentricDen s z (c • w) x = c * barycentricDen s z w x := by
   simp only [barycentricDen_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_div_assoc]
+
 /-- Scaling all weights by `c ≠ 0` leaves `barycentricQuot` invariant. -/
 @[simp, grind =] theorem barycentricQuot_smul_weights (s : Finset ι) (z : ι → 𝕜) {c : 𝕜}
     (hc : c ≠ 0) (w f : ι → 𝕜) (x : 𝕜) :
     barycentricQuot s z (c • w) f x = barycentricQuot s z w f x := by
   rw [barycentricQuot_def, barycentricNum_smul_weights, barycentricDen_smul_weights,
     mul_div_mul_left _ _ hc, ← barycentricQuot_def]
+
 /-- For constant data `fun _ ↦ c`, `barycentricNum` equals `c * barycentricDen`. -/
 @[simp] theorem barycentricNum_const (s : Finset ι) (z w : ι → 𝕜) (c x : 𝕜) :
     barycentricNum s z w (fun _ ↦ c) x = c * barycentricDen s z w x := by
   simp only [barycentricNum_def, barycentricDen_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_comm (w j) c, mul_div_assoc]
+
 /-- For constant data `fun _ ↦ c`, `barycentricQuot` reproduces `c` when `barycentricDen ≠ 0`. -/
 theorem barycentricQuot_const {s : Finset ι} {z w : ι → 𝕜} (c : 𝕜) {x : 𝕜}
     (hden : barycentricDen s z w x ≠ 0) : barycentricQuot s z w (fun _ ↦ c) x = c := by
@@ -137,12 +156,15 @@ theorem barycentricQuot_const {s : Finset ι} {z w : ι → 𝕜} (c : 𝕜) {x 
 /-- The degree of `barycentricNodeProd s z` is `#s`. -/
 @[simp, grind =] theorem barycentricNodeProd_natDegree (s : Finset ι) (z : ι → 𝕜) :
     (barycentricNodeProd s z).natDegree = #s := Lagrange.natDegree_nodal
+
 /-- The nodal product `barycentricNodeProd s z` is never the zero polynomial. -/
 theorem barycentricNodeProd_ne_zero (s : Finset ι) (z : ι → 𝕜) :
     barycentricNodeProd s z ≠ 0 := Lagrange.nodal_ne_zero
+
 /-- Evaluating `barycentricNodeProd s z` at `x` yields `∏ k ∈ s, (x - z k)`. -/
 @[simp, grind =] theorem barycentricNodeProd_eval (s : Finset ι) (z : ι → 𝕜) (x : 𝕜) :
     (barycentricNodeProd s z).eval x = ∏ k ∈ s, (x - z k) := Lagrange.eval_nodal
+
 /-- Away from `z '' s`, `barycentricNodeProd s z` evaluates to a nonzero element of `𝕜`. -/
 theorem barycentricNodeProd_eval_ne_zero {s : Finset ι} {z : ι → 𝕜} {x : 𝕜}
     (hx : x ∉ z '' s) : (barycentricNodeProd s z).eval x ≠ 0 :=
@@ -157,37 +179,45 @@ variable {ι 𝕜 : Type*} [DecidableEq ι] [Field 𝕜]
 `∑ j ∈ s, C (w j * f j) * ∏ k ∈ s.erase j, (X - C (z k))`. -/
 noncomputable def barycentricNumPoly (s : Finset ι) (z w f : ι → 𝕜) : Polynomial 𝕜 :=
   ∑ j ∈ s, Polynomial.C (w j * f j) * ∏ k ∈ s.erase j, (Polynomial.X - Polynomial.C (z k))
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricNumPoly`. -/
 theorem barycentricNumPoly_def (s : Finset ι) (z w f : ι → 𝕜) :
     barycentricNumPoly s z w f =
       ∑ j ∈ s, Polynomial.C (w j * f j) * ∏ k ∈ s.erase j, (Polynomial.X - Polynomial.C (z k)) :=
   by rfl
+
 /-- Cleared-denominator barycentric denominator polynomial
 `∑ j ∈ s, C (w j) * ∏ k ∈ s.erase j, (X - C (z k))`. -/
 noncomputable def barycentricDenPoly (s : Finset ι) (z w : ι → 𝕜) : Polynomial 𝕜 :=
   ∑ j ∈ s, Polynomial.C (w j) * ∏ k ∈ s.erase j, (Polynomial.X - Polynomial.C (z k))
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricDenPoly`. -/
 theorem barycentricDenPoly_def (s : Finset ι) (z w : ι → 𝕜) :
     barycentricDenPoly s z w =
       ∑ j ∈ s, Polynomial.C (w j) * ∏ k ∈ s.erase j, (Polynomial.X - Polynomial.C (z k)) := by
   rfl
+
 /-- Polynomial-pair barycentric quotient `(barycentricNumPoly).eval x / (barycentricDenPoly).eval x`
 extending the partial-fraction quotient across support nodes with nonzero weights. -/
 noncomputable def barycentricPolyQuot (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) : 𝕜 :=
   (barycentricNumPoly s z w f).eval x / (barycentricDenPoly s z w).eval x
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricPolyQuot`. -/
 theorem barycentricPolyQuot_def (s : Finset ι) (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricPolyQuot s z w f x =
       (barycentricNumPoly s z w f).eval x / (barycentricDenPoly s z w).eval x := by rfl
+
 /-- Canonical rational function in `RatFunc 𝕜` represented by the barycentric polynomial pair. -/
 noncomputable def barycentricRatFunc (s : Finset ι) (z w f : ι → 𝕜) : RatFunc 𝕜 :=
   algebraMap (Polynomial 𝕜) (RatFunc 𝕜) (barycentricNumPoly s z w f) /
     algebraMap (Polynomial 𝕜) (RatFunc 𝕜) (barycentricDenPoly s z w)
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricRatFunc`. -/
 theorem barycentricRatFunc_def (s : Finset ι) (z w f : ι → 𝕜) :
     barycentricRatFunc s z w f =
       algebraMap (Polynomial 𝕜) (RatFunc 𝕜) (barycentricNumPoly s z w f) /
         algebraMap (Polynomial 𝕜) (RatFunc 𝕜) (barycentricDenPoly s z w) := by rfl
+
 /-- Expresses `barycentricNumPoly` as `barycentricDenPoly` with product weights `j ↦ w j * f j`. -/
 theorem barycentricNumPoly_eq_barycentricDenPoly_mul (s : Finset ι) (z w f : ι → 𝕜) :
     barycentricNumPoly s z w f = barycentricDenPoly s z (fun j ↦ w j * f j) := by rfl
@@ -200,11 +230,13 @@ theorem barycentricNumPoly_eq_barycentricDenPoly_mul (s : Finset ι) (z w f : ι
   · rw [barycentricDen_def, barycentricDen_def, ← Finset.add_sum_erase _ _ hk, hw, zero_div,
       zero_add]
   · rw [Finset.erase_eq_of_notMem hk]
+
 /-- Erasing an index `k` of zero weight leaves `barycentricNum` unchanged. -/
 @[simp, grind =] theorem barycentricNum_erase_of_weight_zero (s : Finset ι) (z : ι → 𝕜)
     {w : ι → 𝕜} (f : ι → 𝕜) {k : ι} (hw : w k = 0) (x : 𝕜) :
     barycentricNum (s.erase k) z w f x = barycentricNum s z w f x :=
   barycentricDen_erase_of_weight_zero s z (by simp [hw]) x
+
 /-- Erasing an index `k` of zero weight leaves `barycentricQuot` unchanged. -/
 @[simp, grind =] theorem barycentricQuot_erase_of_weight_zero (s : Finset ι) (z : ι → 𝕜)
     {w : ι → 𝕜} (f : ι → 𝕜) {k : ι} (hw : w k = 0) (x : 𝕜) :
@@ -215,26 +247,33 @@ theorem barycentricNumPoly_eq_barycentricDenPoly_mul (s : Finset ι) (z w f : ι
 /-- The barycentric numerator polynomial over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricNumPoly_empty (z w f : ι → 𝕜) :
     barycentricNumPoly ∅ z w f = 0 := by simp [barycentricNumPoly_def]
+
 /-- The barycentric denominator polynomial over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricDenPoly_empty (z w : ι → 𝕜) :
     barycentricDenPoly ∅ z w = 0 := by simp [barycentricDenPoly_def]
+
 /-- The polynomial barycentric quotient over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricPolyQuot_empty (z w f : ι → 𝕜) (x : 𝕜) :
     barycentricPolyQuot ∅ z w f x = 0 := by simp [barycentricPolyQuot_def]
+
 /-- The barycentric rational function over the empty index set is `0`. -/
 @[simp, grind =] theorem barycentricRatFunc_empty (z w f : ι → 𝕜) :
     barycentricRatFunc ∅ z w f = 0 := by simp [barycentricRatFunc_def]
+
 /-- The barycentric numerator polynomial on `{j}` is `C (w j * f j)`. -/
 @[simp, grind =] theorem barycentricNumPoly_singleton (j : ι) (z w f : ι → 𝕜) :
     barycentricNumPoly {j} z w f = Polynomial.C (w j * f j) := by simp [barycentricNumPoly_def]
+
 /-- The barycentric denominator polynomial on `{j}` is `C (w j)`. -/
 @[simp, grind =] theorem barycentricDenPoly_singleton (j : ι) (z w : ι → 𝕜) :
     barycentricDenPoly {j} z w = Polynomial.C (w j) := by simp [barycentricDenPoly_def]
+
 /-- On `{j}` with `w j ≠ 0`, `barycentricPolyQuot` evaluates identically to `f j`. -/
 @[simp, grind =] theorem barycentricPolyQuot_singleton {j : ι} (z w f : ι → 𝕜) (x : 𝕜)
     (hw : w j ≠ 0) : barycentricPolyQuot {j} z w f x = f j := by
   rw [barycentricPolyQuot_def, barycentricNumPoly_singleton, barycentricDenPoly_singleton,
     Polynomial.eval_C, Polynomial.eval_C, mul_div_cancel_left₀ _ hw]
+
 private theorem ratFunc_C_ne_zero {c : 𝕜} (hc : c ≠ 0) : RatFunc.C c ≠ 0 :=
   (map_ne_zero_iff (RatFunc.C (K := 𝕜)) RatFunc.C_injective).mpr hc
 
@@ -249,6 +288,7 @@ private theorem ratFunc_C_ne_zero {c : 𝕜} (hc : c ≠ 0) : RatFunc.C c ≠ 0 
 @[simp, grind =] theorem barycentricDenPoly_smul_weights (s : Finset ι) (z : ι → 𝕜) (c : 𝕜)
     (w : ι → 𝕜) : barycentricDenPoly s z (c • w) = Polynomial.C c * barycentricDenPoly s z w := by
   simp only [barycentricDenPoly_def, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum, mul_assoc]
+
 /-- Scaling all weights by `c` scales `barycentricNumPoly` by `C c`. -/
 @[simp, grind =] theorem barycentricNumPoly_smul_weights (s : Finset ι) (z : ι → 𝕜) (c : 𝕜)
     (w f : ι → 𝕜) :
@@ -256,6 +296,7 @@ private theorem ratFunc_C_ne_zero {c : 𝕜} (hc : c ≠ 0) : RatFunc.C c ≠ 0 
   rw [barycentricNumPoly_eq_barycentricDenPoly_mul, barycentricNumPoly_eq_barycentricDenPoly_mul,
     ← barycentricDenPoly_smul_weights]
   congr 1; ext j; exact mul_assoc c (w j) (f j)
+
 /-- Scaling all weights by `c ≠ 0` leaves `barycentricPolyQuot` invariant. -/
 @[simp, grind =] theorem barycentricPolyQuot_smul_weights (s : Finset ι) (z : ι → 𝕜) {c : 𝕜}
     (hc : c ≠ 0) (w f : ι → 𝕜) (x : 𝕜) :
@@ -263,6 +304,7 @@ private theorem ratFunc_C_ne_zero {c : 𝕜} (hc : c ≠ 0) : RatFunc.C c ≠ 0 
   rw [barycentricPolyQuot_def, barycentricNumPoly_smul_weights, barycentricDenPoly_smul_weights,
     Polynomial.eval_mul, Polynomial.eval_mul, Polynomial.eval_C, mul_div_mul_left _ _ hc,
     ← barycentricPolyQuot_def]
+
 /-- Scaling all weights by `c ≠ 0` leaves `barycentricRatFunc` invariant. -/
 @[simp, grind =] theorem barycentricRatFunc_smul_weights (s : Finset ι) (z : ι → 𝕜) {c : 𝕜}
     (hc : c ≠ 0) (w f : ι → 𝕜) : barycentricRatFunc s z (c • w) f = barycentricRatFunc s z w f := by
@@ -281,12 +323,14 @@ theorem barycentricDenPoly_eq_mul_erase_of_weight_zero {s : Finset ι} (z : ι �
   have hkj : k ∈ s.erase j := Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hj).1.symm, hk⟩
   rw [← Finset.mul_prod_erase (s.erase j) _ hkj, Finset.erase_right_comm, ← mul_assoc,
     mul_comm (Polynomial.C (w j)), mul_assoc]
+
 /-- When `k ∈ s` has `w k = 0`, `barycentricNumPoly s z w f` factors off `(X - C (z k))`. -/
 theorem barycentricNumPoly_eq_mul_erase_of_weight_zero {s : Finset ι} (z : ι → 𝕜) {w : ι → 𝕜}
     (f : ι → 𝕜) {k : ι} (hk : k ∈ s) (hw : w k = 0) :
     barycentricNumPoly s z w f =
       (Polynomial.X - Polynomial.C (z k)) * barycentricNumPoly (s.erase k) z w f :=
   barycentricDenPoly_eq_mul_erase_of_weight_zero z hk (by simp [hw])
+
 /-- Away from `z k`, erasing an index `k` of zero weight leaves `barycentricPolyQuot` unchanged. -/
 theorem barycentricPolyQuot_erase_of_weight_zero (s : Finset ι) (z : ι → 𝕜) {w : ι → 𝕜}
     (f : ι → 𝕜) {k : ι} (hw : w k = 0) {x : 𝕜} (hx : x ≠ z k) :
@@ -298,6 +342,7 @@ theorem barycentricPolyQuot_erase_of_weight_zero (s : Finset ι) (z : ι → �
       barycentricDenPoly_eq_mul_erase_of_weight_zero z hk hw,
       Polynomial.eval_mul, Polynomial.eval_mul, mul_div_mul_left _ _ hxz]
   · rw [Finset.erase_eq_of_notMem hk]
+
 /-- Erasing an index `k` of zero weight leaves `barycentricRatFunc` unchanged in `RatFunc 𝕜`. -/
 @[simp, grind =] theorem barycentricRatFunc_erase_of_weight_zero (s : Finset ι) (z : ι → 𝕜)
     {w : ι → 𝕜} (f : ι → 𝕜) {k : ι} (hw : w k = 0) :
@@ -321,6 +366,7 @@ theorem barycentricDenPoly_natDegree_lt {s : Finset ι} (hs : s.Nonempty) (z w :
   change (Lagrange.nodal (s.erase j) z).natDegree < #s
   rw [Lagrange.natDegree_nodal, Finset.card_erase_of_mem hj]
   exact Nat.pred_lt (Finset.card_ne_zero_of_mem hj)
+
 /-- For nonempty `s`, `barycentricNumPoly s z w f` has degree strictly less than `#s`. -/
 theorem barycentricNumPoly_natDegree_lt {s : Finset ι} (hs : s.Nonempty) (z w f : ι → 𝕜) :
     (barycentricNumPoly s z w f).natDegree < #s :=
@@ -337,6 +383,7 @@ theorem barycentricDenPoly_eval_node {s : Finset ι} (z w : ι → 𝕜) {j : ι
         (Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hi).1.symm, hj⟩)),
     add_zero, Polynomial.eval_mul, Polynomial.eval_C]
   exact congrArg (w j * ·) (@Lagrange.eval_nodal 𝕜 _ _ (s.erase j) z (z j))
+
 /-- Evaluating `barycentricNumPoly s z w f` at `z j` (`j ∈ s`) yields
 `w j * f j * ∏ k ∈ s.erase j, (z j - z k)`. -/
 theorem barycentricNumPoly_eval_node {s : Finset ι} (z w f : ι → 𝕜) {j : ι} (hj : j ∈ s) :
@@ -354,6 +401,7 @@ theorem barycentricDenPoly_ne_zero {s : Finset ι} {z : ι → 𝕜} (hz : Set.I
     {w : ι → 𝕜} {j : ι} (hj : j ∈ s) (hw : w j ≠ 0) : barycentricDenPoly s z w ≠ 0 := fun h0 ↦
   mul_ne_zero hw (prod_erase_sub_ne_zero hz hj)
     (by simpa [h0] using (barycentricDenPoly_eval_node z w hj).symm)
+
 /-- At any node `z j` (`j ∈ s`) with `Set.InjOn z s` and `w j ≠ 0`, `barycentricPolyQuot` equals
 `f j`. -/
 theorem barycentricPolyQuot_eval_node {s : Finset ι} {z : ι → 𝕜} (hz : Set.InjOn z s)
@@ -376,23 +424,27 @@ theorem barycentricDenPoly_eval_eq_mul {s : Finset ι} {z : ι → 𝕜} (w : ι
   change w j * (Lagrange.nodal (s.erase j) z).eval x = _
   rw [Lagrange.eval_nodal, ← Finset.mul_prod_erase s (fun k ↦ x - z k) hj,
     mul_comm (x - z j), mul_assoc, mul_div_cancel₀ _ hxj, mul_comm]
+
 /-- Off `z '' s`, `barycentricNumPoly` evaluates to `barycentricNodeProd * barycentricNum`. -/
 theorem barycentricNumPoly_eval_eq_mul {s : Finset ι} {z : ι → 𝕜} (w f : ι → 𝕜) {x : 𝕜}
     (hx : x ∉ z '' s) :
     (barycentricNumPoly s z w f).eval x =
       (barycentricNodeProd s z).eval x * barycentricNum s z w f x :=
   barycentricDenPoly_eval_eq_mul (fun j ↦ w j * f j) hx
+
 /-- Off `z '' s`, `barycentricPolyQuot` coincides with `barycentricQuot`. -/
 theorem barycentricPolyQuot_eq_barycentricQuot {s : Finset ι} {z : ι → 𝕜} (w f : ι → 𝕜) {x : 𝕜}
     (hx : x ∉ z '' s) : barycentricPolyQuot s z w f x = barycentricQuot s z w f x := by
   rw [barycentricPolyQuot_def, barycentricNumPoly_eval_eq_mul w f hx,
     barycentricDenPoly_eval_eq_mul w hx,
     mul_div_mul_left _ _ (barycentricNodeProd_eval_ne_zero hx), ← barycentricQuot_def]
+
 /-- Off `z '' s`, `barycentricDenPoly` vanishes at `x` iff `barycentricDen` vanishes at `x`. -/
 theorem barycentricDenPoly_eval_eq_zero_iff {s : Finset ι} {z : ι → 𝕜} (w : ι → 𝕜) {x : 𝕜}
     (hx : x ∉ z '' s) : (barycentricDenPoly s z w).eval x = 0 ↔ barycentricDen s z w x = 0 := by
   rw [barycentricDenPoly_eval_eq_mul w hx,
     mul_eq_zero_iff_left (barycentricNodeProd_eval_ne_zero hx)]
+
 /-- Off `z '' s`, `barycentricNumPoly` vanishes at `x` iff `barycentricNum` vanishes at `x`. -/
 theorem barycentricNumPoly_eval_eq_zero_iff {s : Finset ι} {z : ι → 𝕜} (w f : ι → 𝕜) {x : 𝕜}
     (hx : x ∉ z '' s) : (barycentricNumPoly s z w f).eval x = 0 ↔ barycentricNum s z w f x = 0 :=
@@ -431,12 +483,14 @@ theorem barycentricRatFunc_eq_div_sum (s : Finset ι) (z w f : ι → 𝕜) :
   simp only [barycentricNumPoly_def, barycentricDenPoly_def, map_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [mul_comm (Polynomial.C (w j)) (Polynomial.C c), mul_assoc]
+
 /-- For constant data `fun _ ↦ c`, `barycentricPolyQuot` reproduces `c` when `denPoly.eval ≠ 0`. -/
 theorem barycentricPolyQuot_const {s : Finset ι} {z w : ι → 𝕜} (c : 𝕜) {x : 𝕜}
     (hden : (barycentricDenPoly s z w).eval x ≠ 0) :
     barycentricPolyQuot s z w (fun _ ↦ c) x = c := by
   rw [barycentricPolyQuot_def, barycentricNumPoly_const, Polynomial.eval_mul, Polynomial.eval_C,
     mul_div_cancel_right₀ c hden]
+
 /-- For constant data `fun _ ↦ c`, `barycentricRatFunc` equals `RatFunc.C c` when `denPoly ≠ 0`. -/
 theorem barycentricRatFunc_const {s : Finset ι} {z w : ι → 𝕜} (c : 𝕜)
     (hden : barycentricDenPoly s z w ≠ 0) : barycentricRatFunc s z w (fun _ ↦ c) = RatFunc.C c := by
@@ -453,19 +507,24 @@ variable {ι 𝕜 : Type*} [DecidableEq ι] [Field 𝕜]
 /-- Canonical polynomial barycentric weights `(∏ k ∈ s.erase j, (z j - z k))⁻¹`. -/
 def barycentricPolyWeights (s : Finset ι) (z : ι → 𝕜) (j : ι) : 𝕜 :=
   (∏ k ∈ s.erase j, (z j - z k))⁻¹
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricPolyWeights`. -/
 theorem barycentricPolyWeights_def (s : Finset ι) (z : ι → 𝕜) (j : ι) :
     barycentricPolyWeights s z j = (∏ k ∈ s.erase j, (z j - z k))⁻¹ := by rfl
+
 /-- Identifies `barycentricPolyWeights` with `Lagrange.nodalWeight`. -/
 theorem barycentricPolyWeights_eq_nodalWeight (s : Finset ι) (z : ι → 𝕜) (j : ι) :
     barycentricPolyWeights s z j = Lagrange.nodalWeight s z j := by
   rw [barycentricPolyWeights_def, Lagrange.nodalWeight, Finset.prod_inv_distrib]
+
 /-- Over the empty index set, `barycentricPolyWeights` equals `1`. -/
 @[simp, grind =] theorem barycentricPolyWeights_empty (z : ι → 𝕜) (j : ι) :
     barycentricPolyWeights ∅ z j = 1 := by simp [barycentricPolyWeights_def]
+
 /-- On `{j}`, `barycentricPolyWeights` at `j` equals `1`. -/
 @[simp, grind =] theorem barycentricPolyWeights_singleton (z : ι → 𝕜) (j : ι) :
     barycentricPolyWeights {j} z j = 1 := by simp [barycentricPolyWeights_def]
+
 /-- For pairwise distinct nodes `Set.InjOn z s` and `j ∈ s`, `barycentricPolyWeights s z j ≠ 0`. -/
 theorem barycentricPolyWeights_ne_zero {s : Finset ι} {z : ι → 𝕜} (hz : Set.InjOn z s)
     {j : ι} (hj : j ∈ s) : barycentricPolyWeights s z j ≠ 0 := by
@@ -477,6 +536,7 @@ theorem barycentricNumPoly_polyWeights_eq_interpolate (s : Finset ι) (z f : ι 
   rw [barycentricNumPoly_def, Lagrange.interpolate_eq_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [barycentricPolyWeights_def, mul_comm _ (f j), ← div_eq_mul_inv]
+
 /-- For nonempty `s` and injective `z` on `s`, `barycentricDenPoly` with `barycentricPolyWeights`
 is identically equal to `1`. -/
 theorem barycentricDenPoly_polyWeights_eq_one {s : Finset ι} (hs : s.Nonempty) {z : ι → 𝕜}
@@ -485,6 +545,7 @@ theorem barycentricDenPoly_polyWeights_eq_one {s : Finset ι} (hs : s.Nonempty) 
       barycentricNumPoly s z (barycentricPolyWeights s z) 1 := by
     simp [barycentricNumPoly_def, barycentricDenPoly_def]
   rw [h1, barycentricNumPoly_polyWeights_eq_interpolate, Lagrange.interpolate_one hz hs]
+
 /-- For nonempty `s` and injective `z` on `s`, `barycentricPolyQuot` with `barycentricPolyWeights`
 evaluates `(Lagrange.interpolate s z f).eval x` at every `x : 𝕜`. -/
 theorem barycentricPolyQuot_polyWeights_eq_eval {s : Finset ι} (hs : s.Nonempty) {z : ι → 𝕜}
@@ -657,13 +718,16 @@ with top row `w j` and rows `i ≠ 0` having `-z 0` at `j = 0`, `z i` at `j = i`
 def barycentricPolePencilA {n : ℕ} (z w : Fin (n + 1) → 𝕜) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 :=
   Matrix.of fun i j ↦ if i = 0 then w j else if j = 0 then -z 0 else if j = i then z i else 0
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricPolePencilA`. -/
 theorem barycentricPolePencilA_def {n : ℕ} (z w : Fin (n + 1) → 𝕜) (i j : Fin (n + 1)) :
     barycentricPolePencilA z w i j =
       if i = 0 then w j else if j = 0 then -z 0 else if j = i then z i else 0 := by rfl
+
 /-- Top-row entry of `barycentricPolePencilA`. -/
 @[simp, grind =] theorem barycentricPolePencilA_apply_zero {n : ℕ} (z w : Fin (n + 1) → 𝕜)
     (j : Fin (n + 1)) : barycentricPolePencilA z w 0 j = w j := by simp [barycentricPolePencilA_def]
+
 /-- Nonzero-row entry of `barycentricPolePencilA`. -/
 @[simp, grind =] theorem barycentricPolePencilA_apply_of_ne_zero {n : ℕ} (z w : Fin (n + 1) → 𝕜)
     {i : Fin (n + 1)} (hi : i ≠ 0) (j : Fin (n + 1)) :
@@ -675,13 +739,16 @@ pencil, with top row `0` and rows `i ≠ 0` having `-1` at `j = 0`, `1` at `j = 
 def barycentricPolePencilB {n : ℕ} (_z : Fin (n + 1) → 𝕜) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 :=
   Matrix.of fun i j ↦ if i = 0 then 0 else if j = 0 then -1 else if j = i then 1 else 0
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricPolePencilB`. -/
 theorem barycentricPolePencilB_def {n : ℕ} (z : Fin (n + 1) → 𝕜) (i j : Fin (n + 1)) :
     barycentricPolePencilB z i j =
       if i = 0 then 0 else if j = 0 then -1 else if j = i then 1 else 0 := by rfl
+
 /-- Top-row entry of `barycentricPolePencilB`. -/
 @[simp, grind =] theorem barycentricPolePencilB_apply_zero {n : ℕ} (z : Fin (n + 1) → 𝕜)
     (j : Fin (n + 1)) : barycentricPolePencilB z 0 j = 0 := by simp [barycentricPolePencilB_def]
+
 /-- Nonzero-row entry of `barycentricPolePencilB`. -/
 @[simp, grind =] theorem barycentricPolePencilB_apply_of_ne_zero {n : ℕ} (z : Fin (n + 1) → 𝕜)
     {i : Fin (n + 1)} (hi : i ≠ 0) (j : Fin (n + 1)) :
@@ -693,17 +760,21 @@ data `f`, with top row `w j * f j` and rows `i ≠ 0` matching `barycentricPoleP
 def barycentricZeroPencilA {n : ℕ} (z w f : Fin (n + 1) → 𝕜) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 :=
   Matrix.of fun i j ↦ if i = 0 then w j * f j else if j = 0 then -z 0 else if j = i then z i else 0
+
 /-- Unfolding lemma for `PaperLib.NumericalAnalysis.barycentricZeroPencilA`. -/
 theorem barycentricZeroPencilA_def {n : ℕ} (z w f : Fin (n + 1) → 𝕜) (i j : Fin (n + 1)) :
     barycentricZeroPencilA z w f i j =
       if i = 0 then w j * f j else if j = 0 then -z 0 else if j = i then z i else 0 := by rfl
+
 /-- Expresses `barycentricZeroPencilA` as `barycentricPolePencilA` with weights `j ↦ w j * f j`. -/
 theorem barycentricZeroPencilA_eq_polePencilA {n : ℕ} (z w f : Fin (n + 1) → 𝕜) :
     barycentricZeroPencilA z w f = barycentricPolePencilA z (fun j ↦ w j * f j) := by rfl
+
 /-- Top-row entry of `barycentricZeroPencilA`. -/
 @[simp, grind =] theorem barycentricZeroPencilA_apply_zero {n : ℕ} (z w f : Fin (n + 1) → 𝕜)
     (j : Fin (n + 1)) : barycentricZeroPencilA z w f 0 j = w j * f j := by
   simp [barycentricZeroPencilA_def]
+
 /-- Nonzero-row entry of `barycentricZeroPencilA`. -/
 @[simp, grind =] theorem barycentricZeroPencilA_apply_of_ne_zero {n : ℕ} (z w f : Fin (n + 1) → 𝕜)
     {i : Fin (n + 1)} (hi : i ≠ 0) (j : Fin (n + 1)) :

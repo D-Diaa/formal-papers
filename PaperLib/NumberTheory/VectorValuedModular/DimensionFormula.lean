@@ -69,19 +69,23 @@ section EllipticOrdersAndRhs
 
 private lemma modularGroup_S_sq : (ModularGroup.S : SL(2, ℤ)) ^ 2 = -1 := by
   ext i j; fin_cases i <;> fin_cases j <;> decide
+
 private lemma modularGroup_ST_inv_cube :
     ((ModularGroup.S * ModularGroup.T)⁻¹ : SL(2, ℤ)) ^ 3 = -1 := by
   have hST : (ModularGroup.S * ModularGroup.T : SL(2, ℤ)) ^ 3 = -1 := by
     ext i j; fin_cases i <;> fin_cases j <;> decide
   rw [inv_pow, hST]; ext i j; fin_cases i <;> fin_cases j <;> decide
+
 private lemma neg_one_zpow_mul_self_complex (k : ℤ) :
     ((-1 : ℂ) ^ k) * ((-1 : ℂ) ^ k) = 1 := by rw [← mul_zpow]; norm_num
+
 private lemma exp_quarter_sq (k : ℤ) :
     Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / 4) ^ 2 = (-1 : ℂ) ^ k := by
   rw [← Complex.exp_nat_mul]
   have harg : (2 : ℕ) * (2 * (Real.pi : ℂ) * Complex.I * (k : ℂ) / 4) =
       (k : ℂ) * (Real.pi * Complex.I) := by push_cast; ring
   rw [harg, Complex.exp_int_mul, Complex.exp_pi_mul_I]
+
 private lemma exp_neg_sixth_cube (k : ℤ) :
     Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) / 6) ^ 3 = (-1 : ℂ) ^ k := by
   rw [← Complex.exp_nat_mul]
@@ -97,6 +101,7 @@ theorem sq_exp_quarter_smul_map_S {ρ : SL(2, ℤ) →* Module.End ℂ V} {k : �
     (Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / 4) • ρ ModularGroup.S) ^ 2 = 1 := by
   rw [smul_pow, exp_quarter_sq, ← map_pow, modularGroup_S_sq, hZ, smul_smul,
     neg_one_zpow_mul_self_complex, one_smul]
+
 /-- Under $\rho(-1) = (-1)^k \cdot 1$, $(\exp(-2\pi i k / 6) \rho((S T)^{-1}))^3 = 1$. -/
 theorem cube_exp_neg_sixth_smul_map_ST_inv {ρ : SL(2, ℤ) →* Module.End ℂ V} {k : ℤ}
     (hZ : ρ (-1 : SL(2, ℤ)) = ((-1 : ℂ) ^ k) • (1 : Module.End ℂ V)) :
@@ -104,6 +109,7 @@ theorem cube_exp_neg_sixth_smul_map_ST_inv {ρ : SL(2, ℤ) →* Module.End ℂ 
       ρ (ModularGroup.S * ModularGroup.T)⁻¹) ^ 3 = 1 := by
   rw [smul_pow, exp_neg_sixth_cube, ← map_pow, modularGroup_ST_inv_cube, hZ, smul_smul,
     neg_one_zpow_mul_self_complex, one_smul]
+
 /-- Under $\rho(-1) = (-1)^k \cdot 1$, the square of $\exp(-2\pi i k / 6) \rho((S T)^{-1})$
 equals $\exp(2\pi i k / 6) \rho(S T)$. -/
 theorem sq_exp_neg_sixth_smul_map_ST_inv {ρ : SL(2, ℤ) →* Module.End ℂ V} {k : ℤ}
@@ -125,6 +131,7 @@ theorem sq_exp_neg_sixth_smul_map_ST_inv {ρ : SL(2, ℤ) →* Module.End ℂ V}
     B ^ 2 = B ^ 2 * (B * C) := by rw [hBC, mul_one]
     _ = B ^ 3 * C := by rw [← mul_assoc, ← pow_succ]
     _ = C := by rw [cube_exp_neg_sixth_smul_map_ST_inv hZ, one_mul]
+
 /-- If $\rho$ has finite image, there exists $N > 0$ such that $\rho(T)^N = 1$. -/
 theorem exists_pos_pow_map_T_eq_one {ρ : SL(2, ℤ) →* Module.End ℂ V}
     (hfin : (Set.range ρ).Finite) : ∃ N > 0, ρ ModularGroup.T ^ N = 1 := by
@@ -139,17 +146,20 @@ theorem exists_pos_pow_map_T_eq_one {ρ : SL(2, ℤ) →* Module.End ℂ V}
       (ModularGroup.T ^ i)⁻¹ * ModularGroup.T ^ j := by
     rw [eq_inv_mul_iff_mul_eq, ← pow_add, Nat.add_sub_of_le hlt.le]
   rw [← map_pow, hsub, map_mul, ← hval, ← map_mul, inv_mul_cancel, map_one]
+
 /-- If $\rho$ has finite image, $\rho(T)$ has finite multiplicative order. -/
 theorem isOfFinOrder_map_T {ρ : SL(2, ℤ) →* Module.End ℂ V} (hfin : (Set.range ρ).Finite) :
     IsOfFinOrder (ρ ModularGroup.T) :=
   let ⟨N, hN, hpow⟩ := exists_pos_pow_map_T_eq_one hfin
   isOfFinOrder_iff_pow_eq_one.mpr ⟨N, hN, hpow⟩
+
 /-- The Skoruppa–Borcherds–Freitag spectral expression for $\dim_{\mathbb{C}} M_k(\rho)$. -/
 def modularDimensionRhs (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) : ℂ :=
   (Module.finrank ℂ V : ℂ) + (Module.finrank ℂ V : ℂ) * (k : ℂ) / 12 -
     LinearMap.spectralAlpha (Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / 4) • ρ ModularGroup.S)
     - LinearMap.spectralAlpha (Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) / 6) •
         ρ (ModularGroup.S * ModularGroup.T)⁻¹) - LinearMap.spectralAlpha (ρ ModularGroup.T)
+
 theorem modularDimensionRhs_def (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) :
     modularDimensionRhs ρ k =
       (Module.finrank ℂ V : ℂ) + (Module.finrank ℂ V : ℂ) * (k : ℂ) / 12 -
@@ -158,14 +168,17 @@ theorem modularDimensionRhs_def (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ
         LinearMap.spectralAlpha (Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) / 6) •
           ρ (ModularGroup.S * ModularGroup.T)⁻¹) - LinearMap.spectralAlpha (ρ ModularGroup.T) := by
   rfl
+
 /-- The Skoruppa–Borcherds–Freitag spectral expression for $\dim_{\mathbb{C}} S_k(\rho)$. -/
 def cuspDimensionRhs (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) : ℂ :=
   modularDimensionRhs ρ k - (Module.finrank ℂ (LinearMap.ker (ρ ModularGroup.T - 1)) : ℂ) +
     if k = 2 then (Module.finrank ℂ (Representation.invariants ρ) : ℂ) else 0
+
 theorem cuspDimensionRhs_def (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) :
     cuspDimensionRhs ρ k = modularDimensionRhs ρ k -
       (Module.finrank ℂ (LinearMap.ker (ρ ModularGroup.T - 1)) : ℂ) +
       if k = 2 then (Module.finrank ℂ (Representation.invariants ρ) : ℂ) else 0 := by rfl
+
 /-- Under $\rho(-1) = (-1)^k \cdot 1$ on finite-dimensional $V$, `ModularForm.modularDimensionRhs`
 rewrites via `LinearMap.alphaOrderTwo` and `LinearMap.alphaOrderThree`. -/
 theorem modularDimensionRhs_eq_alphaOrder [FiniteDimensional ℂ V]
@@ -181,6 +194,7 @@ theorem modularDimensionRhs_eq_alphaOrder [FiniteDimensional ℂ V]
     LinearMap.spectralAlpha_of_pow_two_eq_one (sq_exp_quarter_smul_map_S hZ),
     LinearMap.spectralAlpha_of_pow_three_eq_one (cube_exp_neg_sixth_smul_map_ST_inv hZ),
     sq_exp_neg_sixth_smul_map_ST_inv hZ]
+
 /-- Under $\rho(-1) = (-1)^k \cdot 1$ on finite-dimensional $V$, `ModularForm.cuspDimensionRhs`
 rewrites via `LinearMap.alphaOrderTwo` and `LinearMap.alphaOrderThree`. -/
 theorem cuspDimensionRhs_eq_alphaOrder [FiniteDimensional ℂ V]
@@ -195,6 +209,7 @@ theorem cuspDimensionRhs_eq_alphaOrder [FiniteDimensional ℂ V]
       (Module.finrank ℂ (LinearMap.ker (ρ ModularGroup.T - 1)) : ℂ) +
       if k = 2 then (Module.finrank ℂ (Representation.invariants ρ) : ℂ) else 0 := by
   rw [cuspDimensionRhs_def, modularDimensionRhs_eq_alphaOrder hZ]
+
 /-- Canonical $\mathbb{C}$-linear equivalence identifying the global invariants of
 `centralParityRep ρ 2` with `Representation.invariants ρ` at weight $k = 2$. -/
 def invariantsCentralParityTwoEquiv (ρ : SL(2, ℤ) →* Module.End ℂ V) :
@@ -209,16 +224,20 @@ def invariantsCentralParityTwoEquiv (ρ : SL(2, ℤ) →* Module.End ℂ V) :
   right_inv _ := by ext; rfl
   map_add' _ _ := by ext; rfl
   map_smul' _ _ := by ext; rfl
+
 theorem invariantsCentralParityTwoEquiv_def (ρ : SL(2, ℤ) →* Module.End ℂ V)
     (v : Representation.invariants (centralParityRep ρ 2)) :
     (invariantsCentralParityTwoEquiv ρ v : V) = (v.1 : V) := by rfl
+
 @[simp, grind =] theorem coe_invariantsCentralParityTwoEquiv_apply
     (ρ : SL(2, ℤ) →* Module.End ℂ V) (v : Representation.invariants (centralParityRep ρ 2)) :
     (invariantsCentralParityTwoEquiv ρ v : V) = (v.1 : V) := by rfl
+
 @[simp, grind =] theorem coe_invariantsCentralParityTwoEquiv_symm_apply
     (ρ : SL(2, ℤ) →* Module.End ℂ V) (w : Representation.invariants ρ) :
     (((invariantsCentralParityTwoEquiv ρ).symm w :
       Representation.invariants (centralParityRep ρ 2)).1 : V) = (w : V) := by rfl
+
 /-- Closed-form trace formula $\dim_{\mathbb{C}} V_k^+ = \frac{1}{2}(\dim_{\mathbb{C}} V +
 (-1)^k \mathrm{tr}(\rho(-1)))$ for `centralParitySubmodule ρ k`. -/
 theorem finrank_centralParitySubmodule [FiniteDimensional ℂ V]
@@ -296,12 +315,15 @@ private lemma exp_quarter_two :
   have h : 2 * (Real.pi : ℂ) * Complex.I * ((2 : ℤ) : ℂ) / 4 = Real.pi * Complex.I := by
     push_cast; ring
   rw [h, Complex.exp_pi_mul_I]
+
 private lemma exp_neg_sixth_two :
     Complex.exp (-2 * Real.pi * Complex.I * ((2 : ℤ) : ℂ) / 6) =
       Complex.exp (-2 * Real.pi * Complex.I / 3) := by congr 1; push_cast; ring
+
 private lemma exp_sixth_two :
     Complex.exp (2 * Real.pi * Complex.I * ((2 : ℤ) : ℂ) / 6) =
       Complex.exp (2 * Real.pi * Complex.I / 3) := by congr 1; push_cast; ring
+
 private lemma parity_two_of_eq_one {ρ : SL(2, ℤ) →* Module.End ℂ V}
     (hZ : ρ (-1 : SL(2, ℤ)) = 1) :
     ρ (-1 : SL(2, ℤ)) = ((-1 : ℂ) ^ (2 : ℤ)) • (1 : Module.End ℂ V) := by simpa using hZ
@@ -320,6 +342,7 @@ theorem finrank_vectorValuedModularForm (ρ : SL(2, ℤ) →* Module.End ℂ V)
         LinearMap.spectralAlpha (Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) / 6) •
           ρ (ModularGroup.S * ModularGroup.T)⁻¹) - LinearMap.spectralAlpha (ρ ModularGroup.T) :=
   (finrank_vectorValuedModularForm_and_cuspForm ρ hfin hk hZ).1
+
 /-- Dimension formula for $S_k(\rho)$ ($k \ge 2$) when $\rho(\mathrm{SL}_2(\mathbb{Z}))$ is finite
 and $\rho(-1) = (-1)^k \cdot 1$. -/
 theorem finrank_vectorValuedCuspForm (ρ : SL(2, ℤ) →* Module.End ℂ V)
@@ -334,6 +357,7 @@ theorem finrank_vectorValuedCuspForm (ρ : SL(2, ℤ) →* Module.End ℂ V)
         (Module.finrank ℂ (LinearMap.ker (ρ ModularGroup.T - 1)) : ℂ) +
         if k = 2 then (Module.finrank ℂ (Representation.invariants ρ) : ℂ) else 0 :=
   (finrank_vectorValuedModularForm_and_cuspForm ρ hfin hk hZ).2
+
 /-- Weight-$2$ specialization of `ModularForm.finrank_vectorValuedCuspForm` when $\rho(-1) = 1$. -/
 theorem finrank_vectorValuedCuspForm_two (ρ : SL(2, ℤ) →* Module.End ℂ V)
     (hfin : (Set.range ρ).Finite) (hZ : ρ (-1 : SL(2, ℤ)) = 1) :
@@ -346,6 +370,7 @@ theorem finrank_vectorValuedCuspForm_two (ρ : SL(2, ℤ) →* Module.End ℂ V)
         (Module.finrank ℂ (Representation.invariants ρ) : ℂ) := by
   have h := finrank_vectorValuedCuspForm ρ hfin (le_refl 2) (parity_two_of_eq_one hZ)
   rw [exp_quarter_two, exp_neg_sixth_two] at h; simp only [↓reduceIte] at h; rw [h]; push_cast; ring
+
 /-- Freitag's weight-$2$ cusp-form dimension formula in terms of `LinearMap.alphaOrderTwo` and
 `LinearMap.alphaOrderThree` when $\rho(-1) = 1$. -/
 theorem finrank_vectorValuedCuspForm_two_eq_alphaOrder
@@ -362,6 +387,7 @@ theorem finrank_vectorValuedCuspForm_two_eq_alphaOrder
   have h := (finrank_vectorValuedCuspForm ρ hfin (le_refl 2) (parity_two_of_eq_one hZ)).trans
     (cuspDimensionRhs_eq_alphaOrder (parity_two_of_eq_one hZ))
   rw [exp_quarter_two, exp_sixth_two] at h; simp only [↓reduceIte] at h; rw [h]; push_cast; ring
+
 /-- **Eisenstein codimension formula**: for finite-image $\rho$, $k \ge 2$, and
 $\rho(-1) = (-1)^k \cdot 1$, the codimension $\dim_{\mathbb{C}} M_k(\rho) -
 \dim_{\mathbb{C}} S_k(\rho)$ equals $\dim_{\mathbb{C}} \ker(\rho(T) - 1) -
@@ -374,6 +400,7 @@ theorem finrank_vectorValuedModularForm_sub_cuspForm
       (Module.finrank ℂ (LinearMap.ker (ρ ModularGroup.T - 1)) : ℂ) -
         if k = 2 then (Module.finrank ℂ (Representation.invariants ρ) : ℂ) else 0 := by
   rw [finrank_vectorValuedModularForm ρ hfin hk hZ, finrank_vectorValuedCuspForm ρ hfin hk hZ]; ring
+
 /-- **Unrestricted modular-form dimension formula** for any finite-image $\rho$ and weight $k \ge 2$
 (without assuming $\rho(-1) = (-1)^k \cdot 1$), via `centralParityRep ρ k`. -/
 theorem finrank_vectorValuedModularForm_unrestricted
@@ -389,6 +416,7 @@ theorem finrank_vectorValuedModularForm_unrestricted
   rw [centralParityModularFormEquiv.finrank_eq]
   exact finrank_vectorValuedModularForm (centralParityRep ρ k)
     (finite_range_centralParityRep k hfin) hk (centralParityRep_neg_one ρ k)
+
 /-- **Unrestricted cusp-form dimension formula** for any finite-image $\rho$ and weight $k \ge 2$
 (without assuming $\rho(-1) = (-1)^k \cdot 1$), via `centralParityRep ρ k` and
 `Representation.invariants ρ`. -/
@@ -435,15 +463,18 @@ private lemma spectralAlpha_exp_int_div_smul_one {m : ℕ} (hm : 0 < m) (a : ℤ
           2 * Real.pi * Complex.I * (j : ℂ) / (m : ℂ) := by rw [ha_eq]; field_simp [hmC]; ring
     rw [hsplit, Complex.exp_add, Complex.exp_int_mul, Complex.exp_two_pi_mul_I, one_zpow, one_mul]
   rw [hexp, LinearMap.spectralAlpha_exp_smul_one hj_lt, Module.finrank_self, Nat.cast_one, mul_one]
+
 private lemma finrank_ker_trivial_T_sub_one :
     Module.finrank ℂ
       (LinearMap.ker ((1 : SL(2, ℤ) →* Module.End ℂ ℂ) ModularGroup.T - 1)) = 1 := by
   rw [MonoidHom.one_apply, sub_self, LinearMap.ker_zero, finrank_top, Module.finrank_self]
+
 private lemma finrank_invariants_trivial :
     Module.finrank ℂ (Representation.invariants (1 : SL(2, ℤ) →* Module.End ℂ ℂ)) = 1 := by
   have htop : Representation.invariants (1 : SL(2, ℤ) →* Module.End ℂ ℂ) = ⊤ := by
     rw [eq_top_iff]; intro v _; exact Representation.mem_invariants _ _ |>.mpr fun _ ↦ rfl
   rw [htop, finrank_top, Module.finrank_self]
+
 private lemma finrank_modularForm_levelOne_nat (n : ℕ) (hn : Even n) :
     Module.finrank ℂ (ModularForm 𝒮ℒ (n : ℤ)) =
       if n % 12 = 2 then n / 12 else n / 12 + 1 := by
@@ -467,6 +498,7 @@ theorem finrank_vectorValuedModularForm_one_of_even {k : ℤ} (hk : 2 ≤ k) (he
   have hmod : ((k : ℤ) % 12 = 2) ↔ k % 12 = 2 := by omega
   have hdiv : ((k : ℤ) / 12).toNat = k / 12 := by omega
   rw [if_congr hmod rfl rfl, hdiv]
+
 /-- **Unconditional verification of the modular-form dimension formula on $V = \mathbb{C}$,
 $\rho = 1$** for all even weights $k \ge 2$ under standard Lean axioms. -/
 theorem finrank_vectorValuedModularForm_one_eq_rhs {k : ℤ} (hk : 2 ≤ k) (heven : Even k) :
@@ -495,6 +527,7 @@ theorem finrank_vectorValuedModularForm_one_eq_rhs {k : ℤ} (hk : 2 ≤ k) (hev
     have h4 : (k % 4).toNat = ((k % 12) % 4).toNat := by omega
     have h6 : (-k % 6).toNat = (-(k % 12) % 6).toNat := by omega
     rw [hr] at hk_eq h4 h6 ⊢; rw [h4, h6, hk_eq]; norm_num; ring
+
 /-- **Unconditional verification of the cusp-form dimension formula on $V = \mathbb{C}$,
 $\rho = 1$** for all even weights $k \ge 2$ under standard Lean axioms. -/
 theorem finrank_vectorValuedCuspForm_one_eq_rhs {k : ℤ} (hk : 2 ≤ k) (heven : Even k) :
@@ -638,6 +671,7 @@ theorem subsingleton_vectorValuedCuspForm_two_of_gamma_le_ker
   refine subsingleton_of_forall_eq 0 fun F ↦ VectorValuedCuspForm.ext_dual fun ℓ τ ↦ ?_
   have hzero : dualGammaCuspForm hker ℓ F = 0 := Subsingleton.elim _ 0
   rw [VectorValuedCuspForm.zero_apply, map_zero]; exact DFunLike.congr_fun hzero τ
+
 /-- Dimension corollary: whenever $\Gamma(N) \le \ker \rho$ with $1 \le N \le 5$,
 $\dim_{\mathbb{C}} S_2(\rho) = 0$. -/
 theorem finrank_vectorValuedCuspForm_two_eq_zero_of_gamma_le_ker
@@ -657,6 +691,7 @@ local notation "ρ₁" => (1 : SL(2, ℤ) →* Module.End ℂ ℂ)
 
 private lemma finite_range_trivial_rep : (Set.range ρ₁).Finite :=
   (Set.finite_singleton (1 : Module.End ℂ ℂ)).subset (by rintro _ ⟨_, rfl⟩; exact rfl)
+
 private lemma modularDimensionRhs_trivial (k : ℤ) :
     modularDimensionRhs ρ₁ k =
       1 + 1 * (k : ℂ) / 12 - (((k % 4).toNat : ℂ) / 4) - (((-k % 6).toNat : ℂ) / 6) - 0 := by
@@ -687,6 +722,7 @@ theorem finrank_vectorValuedModularForm_one_thirteen_ne_rhs :
     rw [Module.finrank_zero_of_subsingleton, Nat.cast_zero]
   have hrhs : modularDimensionRhs ρ₁ 13 = 1 := by rw [modularDimensionRhs_trivial]; norm_num
   exact ⟨by norm_num, finite_range_trivial_rep, hnotZ, hlhs, hrhs, by rw [hlhs, hrhs]; norm_num⟩
+
 /-- **Sharpness of the weight bound $2 \le k$**: at $V = \mathbb{C}$, $\rho = 1$, $k = -24$,
 finiteness of $\rho(\mathrm{SL}_2(\mathbb{Z}))$ and central parity hold while $2 \le k$ fails, and
 $\dim_{\mathbb{C}} M_{-24}(1) = 0 \neq -1 = \mathrm{modularDimensionRhs}\;1\;(-24)$. -/
@@ -709,13 +745,16 @@ theorem finrank_vectorValuedModularForm_one_neg_twentyFour_ne_rhs :
 private lemma entry_S : (ModularGroup.S : SL(2, ℤ)) 0 0 = 0 ∧
     (ModularGroup.S : SL(2, ℤ)) 0 1 = -1 ∧ (ModularGroup.S : SL(2, ℤ)) 1 0 = 1 ∧
     (ModularGroup.S : SL(2, ℤ)) 1 1 = 0 := by decide
+
 private lemma entry_T : (ModularGroup.T : SL(2, ℤ)) 0 0 = 1 ∧
     (ModularGroup.T : SL(2, ℤ)) 0 1 = 1 ∧ (ModularGroup.T : SL(2, ℤ)) 1 0 = 0 ∧
     (ModularGroup.T : SL(2, ℤ)) 1 1 = 1 := by decide
+
 private lemma entry_ST : (ModularGroup.S * ModularGroup.T : SL(2, ℤ)) 0 0 = 0 ∧
     (ModularGroup.S * ModularGroup.T : SL(2, ℤ)) 0 1 = -1 ∧
     (ModularGroup.S * ModularGroup.T : SL(2, ℤ)) 1 0 = 1 ∧
     (ModularGroup.S * ModularGroup.T : SL(2, ℤ)) 1 1 = 1 := by decide
+
 private def symSqEnd (M : Matrix (Fin 2) (Fin 2) ℤ) : Module.End ℂ (Fin 3 → ℂ) where
   toFun v i := match i with
     | 0 => (M 0 0 : ℂ) ^ 2 * v 0 + (M 0 0 : ℂ) * (M 0 1 : ℂ) * v 1 + (M 0 1 : ℂ) ^ 2 * v 2
@@ -735,6 +774,7 @@ def symSqRep : SL(2, ℤ) →* Module.End ℂ (Fin 3 → ℂ) where
   map_one' := LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [symSqEnd]
   map_mul' A B := LinearMap.ext fun v ↦ funext fun i ↦ by
     fin_cases i <;> simp [symSqEnd, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 theorem symSqRep_def (M : SL(2, ℤ)) (v : Fin 3 → ℂ) :
     symSqRep M v 0 =
         (M 0 0 : ℂ) ^ 2 * v 0 + (M 0 0 : ℂ) * (M 0 1 : ℂ) * v 1 + (M 0 1 : ℂ) ^ 2 * v 2 ∧
@@ -745,6 +785,7 @@ theorem symSqRep_def (M : SL(2, ℤ)) (v : Fin 3 → ℂ) :
       symSqRep M v 2 =
         (M 1 0 : ℂ) ^ 2 * v 0 + (M 1 0 : ℂ) * (M 1 1 : ℂ) * v 1 + (M 1 1 : ℂ) ^ 2 * v 2 :=
   ⟨rfl, rfl, rfl⟩
+
 /-- The central element $-1 \in \mathrm{SL}_2(\mathbb{Z})$ acts trivially on `symSqRep`. -/
 @[simp, grind =]
 theorem symSqRep_neg_one : symSqRep (-1 : SL(2, ℤ)) = 1 :=
@@ -775,6 +816,7 @@ theorem not_isOfFinOrder_symSqRep_T : ¬ IsOfFinOrder (symSqRep ModularGroup.T) 
   have hval := congr_fun (congr_arg (fun f : Module.End ℂ (Fin 3 → ℂ) ↦ f e₁) hpow) 0
   rw [(symSqRep_T_pow_apply n e₁).1, one_apply_eq_self] at hval
   dsimp only [e₁] at hval; norm_num at hval; exact hn.ne' hval
+
 /-- The symmetric-square representation `symSqRep` has infinite image. -/
 theorem not_finite_range_symSqRep : ¬ (Set.range symSqRep).Finite :=
   fun hfin ↦ not_isOfFinOrder_symSqRep_T (isOfFinOrder_map_T hfin)
@@ -804,6 +846,7 @@ private lemma eq_zero_of_quadratic_nat_bounded {c₀ c₁ c₂ : ℂ} {B : ℝ}
   have h1 := norm_sub_le (P N) (P 0)
   rw [hring, norm_mul, Complex.norm_natCast] at h1
   linarith [hP N, hP 0, (div_lt_iff₀ hpos).mp hN]
+
 private lemma eq_zero_of_mdiff_of_eq_zero_above {f : ℍ → ℂ} (hf : MDiff f) {A : ℝ}
     (hzero : ∀ τ : ℍ, A ≤ τ.im → f τ = 0) : ∀ τ : ℍ, f τ = 0 := by
   let U : Set ℂ := {z : ℂ | 0 < z.im}
@@ -826,8 +869,10 @@ private lemma eq_zero_of_mdiff_of_eq_zero_above {f : ℍ → ℂ} (hf : MDiff f)
   have hEqOn := han.eqOn_zero_of_preconnected_of_frequently_eq_zero
     (convex_halfSpace_im_gt 0).isPreconnected hz₀U hev.frequently
   intro τ; simpa [Function.comp_def, UpperHalfPlane.ofComplex_apply] using hEqOn τ.im_pos
+
 private lemma denom_modularGroup_T (z : ℂ) : UpperHalfPlane.denom ModularGroup.T z = 1 := by
   simp [UpperHalfPlane.denom, toGL]
+
 private lemma T_pow_smul_im_and_apply {k : ℤ} (F : VectorValuedModularForm symSqRep k)
     (n : ℕ) (τ : ℍ) :
     ((ModularGroup.T ^ n) • τ).im = τ.im ∧
@@ -867,6 +912,7 @@ theorem subsingleton_vectorValuedModularForm_symSqRep (k : ℤ) :
   · exact hF0 τ
   · exact hF1 τ
   · exact hF2 τ
+
 /-- Every holomorphic vector-valued cusp form of any integer weight $k \in \mathbb{Z}$ for
 `symSqRep` vanishes identically. -/
 theorem subsingleton_vectorValuedCuspForm_symSqRep (k : ℤ) :
@@ -879,12 +925,14 @@ private lemma trace_fin_three_eq (M : Module.End ℂ (Fin 3 → ℂ)) :
       M (Pi.single 0 1) 0 + M (Pi.single 1 1) 1 + M (Pi.single 2 1) 2 := by
   rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin 3)) M, Matrix.trace,
     Fin.sum_univ_three]; rfl
+
 private lemma trace_symSqRep_S :
     LinearMap.trace ℂ (Fin 3 → ℂ) (symSqRep ModularGroup.S) = -1 := by
   rw [trace_fin_three_eq, (symSqRep_def ModularGroup.S (Pi.single 0 1)).1,
     (symSqRep_def ModularGroup.S (Pi.single 1 1)).2.1,
     (symSqRep_def ModularGroup.S (Pi.single 2 1)).2.2,
     entry_S.1, entry_S.2.1, entry_S.2.2.1, entry_S.2.2.2]; simp
+
 private lemma trace_symSqRep_ST :
     LinearMap.trace ℂ (Fin 3 → ℂ) (symSqRep (ModularGroup.S * ModularGroup.T)) = 0 := by
   rw [trace_fin_three_eq, (symSqRep_def (ModularGroup.S * ModularGroup.T) (Pi.single 0 1)).1,

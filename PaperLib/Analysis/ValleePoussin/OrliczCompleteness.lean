@@ -180,11 +180,15 @@ instance [hp : Fact (∀ k, 0 < p k)] {𝕜 : Type*} [NormedField 𝕜] [NormedS
 
 @[simp] theorem coe_zero [Fact (∀ k, 0 < p k)] (k : ℕ) :
     (0 : VpOrliczZeroSpace E block lam M p) k = 0 := rfl
+
 @[simp] theorem coe_neg (x : VpOrliczZeroSpace E block lam M p) (k : ℕ) : (-x) k = -(x k) := rfl
+
 @[simp] theorem coe_add [Fact (∀ n, 0 ≤ lam n)] [Fact (∀ k, 0 < p k)]
     (x y : VpOrliczZeroSpace E block lam M p) (k : ℕ) : (x + y) k = x k + y k := rfl
+
 @[simp] theorem coe_sub [Fact (∀ n, 0 ≤ lam n)] [Fact (∀ k, 0 < p k)]
     (x y : VpOrliczZeroSpace E block lam M p) (k : ℕ) : (x - y) k = x k - y k := rfl
+
 @[simp] theorem coe_smul [Fact (∀ k, 0 < p k)] {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     (c : 𝕜) (x : VpOrliczZeroSpace E block lam M p) (k : ℕ) : (c • x) k = c • x k := rfl
 
@@ -409,6 +413,7 @@ variable {E : Type*} [SeminormedAddCommGroup E] {block : ℕ → Finset ℕ} {la
 /-- Coercion of `VpOrliczSmallZeroSpace` elements to underlying sequences `ℕ → E`. -/
 instance : FunLike (VpOrliczSmallZeroSpace E block lam M p) ℕ E where
   coe x := x.toFun; coe_injective x y h := by cases x; cases y; congr
+
 @[simp] theorem coe_mk (x : ℕ → E) (hx : MemVpOrliczSmallZero block lam M p x) (k : ℕ) :
     (⟨x, hx⟩ : VpOrliczSmallZeroSpace E block lam M p) k = x k := rfl
 end VpOrliczSmallZeroSpace

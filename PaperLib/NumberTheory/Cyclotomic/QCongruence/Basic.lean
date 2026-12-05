@@ -97,18 +97,23 @@ lemma isQLocalAt_algebraMap (P A : R[X]) :
 /-- Zero is $P$-local in $R(X)$. -/
 @[simp, grind .] lemma isQLocalAt_zero (P : R[X]) : IsQLocalAt P (0 : R⟮X⟯) := by
   simpa using isQLocalAt_algebraMap P (0 : R[X])
+
 /-- One is $P$-local in $R(X)$. -/
 @[simp, grind .] lemma isQLocalAt_one (P : R[X]) : IsQLocalAt P (1 : R⟮X⟯) := by
   simpa using isQLocalAt_algebraMap P (1 : R[X])
+
 /-- Natural-number casts are $P$-local in $R(X)$. -/
 @[simp, grind .] lemma isQLocalAt_natCast (P : R[X]) (n : ℕ) : IsQLocalAt P (n : R⟮X⟯) := by
   simpa using isQLocalAt_algebraMap P (n : R[X])
+
 /-- Integer casts are $P$-local in $R(X)$. -/
 @[simp, grind .] lemma isQLocalAt_intCast (P : R[X]) (z : ℤ) : IsQLocalAt P (z : R⟮X⟯) := by
   simpa using isQLocalAt_algebraMap P (z : R[X])
+
 /-- Zero is congruent to $0$ modulo any $P \in R[X]$. -/
 @[simp, grind .] lemma isQCongruentZero_zero (P : R[X]) : IsQCongruentZero P (0 : R⟮X⟯) :=
   ⟨0, 1, one_ne_zero, by simp, dvd_zero P, isRelPrime_one_left⟩
+
 /-- Congruence modulo $P$ in $R(X)$ is reflexive. -/
 @[simp, grind ., refl] lemma qModEq_refl (P : R[X]) (f : R⟮X⟯) : QModEq P f f := by
   simp [qModEq_def]
@@ -116,9 +121,11 @@ lemma isQLocalAt_algebraMap (P A : R[X]) :
 /-- Equality transport for `PaperLib.RatFunc.IsQLocalAt`. -/
 lemma IsQLocalAt.congr {P : R[X]} {f g : R⟮X⟯} (h : IsQLocalAt P f) (hfg : f = g) :
     IsQLocalAt P g := hfg ▸ h
+
 /-- Equality transport for `PaperLib.RatFunc.IsQCongruentZero`. -/
 lemma IsQCongruentZero.congr {P : R[X]} {f g : R⟮X⟯} (h : IsQCongruentZero P f) (hfg : f = g) :
     IsQCongruentZero P g := hfg ▸ h
+
 /-- Equality transport on both sides of `PaperLib.RatFunc.QModEq`. -/
 lemma QModEq.congr {P : R[X]} {f₁ g₁ f₂ g₂ : R⟮X⟯} (h : QModEq P f₁ g₁) (hf : f₁ = f₂)
     (hg : g₁ = g₂) : QModEq P f₂ g₂ := hf ▸ hg ▸ h

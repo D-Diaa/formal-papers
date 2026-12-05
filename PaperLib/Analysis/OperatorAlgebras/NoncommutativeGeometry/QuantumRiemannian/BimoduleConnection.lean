@@ -54,23 +54,29 @@ variable {k : Type u} {A : Type v} {M : Type w} {N : Type w'}
 instance instFunLike : FunLike (BimoduleLinearMap k A M N) M N where
   coe f := f.toLinearMap
   coe_injective f g h := by cases f; cases g; congr; exact LinearMap.ext fun m ↦ congrFun h m
+
 instance instLinearMapClass : LinearMapClass (BimoduleLinearMap k A M N) k M N where
   map_add f := f.toLinearMap.map_add
   map_smulₛₗ f := f.toLinearMap.map_smul
+
 instance instCoeLinearMap : CoeOut (BimoduleLinearMap k A M N) (M →ₗ[k] N) := ⟨(·.toLinearMap)⟩
+
 @[simp] theorem coe_toLinearMap (f : BimoduleLinearMap k A M N) : ⇑f.toLinearMap = f := by rfl
 
 /-- Two bimodule linear maps are equal if they agree on all elements. -/
 @[ext] theorem ext {f g : BimoduleLinearMap k A M N} (h : ∀ m, f m = g m) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem map_smul_left (f : BimoduleLinearMap k A M N) (a : A) (m : M) :
     f (a • m) = a • f m := f.map_smul_left' a m
+
 @[simp] theorem map_smul_right (f : BimoduleLinearMap k A M N) (a : A) (m : M) :
     f (op a • m) = op a • f m := f.map_smul_right' a m
 
 /-- The underlying left `A`-linear map of a bimodule linear map. -/
 def toLeftLinearMap (f : BimoduleLinearMap k A M N) : M →ₗ[A] N :=
   { toFun := f, map_add' := map_add f, map_smul' := fun a m ↦ f.map_smul_left a m }
+
 @[simp] theorem toLeftLinearMap_apply (f : BimoduleLinearMap k A M N) (m : M) :
     f.toLeftLinearMap m = f m := by rfl
 
@@ -79,11 +85,13 @@ def toRightLinearMap (f : BimoduleLinearMap k A M N) : M →ₗ[Aᵐᵒᵖ] N :=
   { toFun := f, map_add' := map_add f,
     map_smul' := fun a m ↦ by
       simp only [RingHom.id_apply]; simpa only [op_unop] using f.map_smul_right a.unop m }
+
 @[simp] theorem toRightLinearMap_apply (f : BimoduleLinearMap k A M N) (m : M) :
     f.toRightLinearMap m = f m := by rfl
 
 /-- The identity bimodule linear map on `M`. -/
 def id : BimoduleLinearMap k A M M := ⟨LinearMap.id, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp] theorem id_apply (m : M) : (id : BimoduleLinearMap k A M M) m = m := by rfl
 
 /-- Composition of two bimodule linear maps. -/
@@ -91,23 +99,27 @@ def comp {P : Type*} [AddCommMonoid P] [Module k P] [Module A P] [Module Aᵐᵒ
     (g : BimoduleLinearMap k A N P) (f : BimoduleLinearMap k A M N) :
     BimoduleLinearMap k A M P :=
   ⟨g.toLinearMap.comp f.toLinearMap, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 @[simp] theorem comp_apply {P : Type*} [AddCommMonoid P] [Module k P] [Module A P] [Module Aᵐᵒᵖ P]
     (g : BimoduleLinearMap k A N P) (f : BimoduleLinearMap k A M N) (m : M) :
     (g.comp f) m = g (f m) := by rfl
 
 instance instZero : Zero (BimoduleLinearMap k A M N) :=
   ⟨⟨0, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩⟩
+
 @[simp] theorem zero_apply (m : M) : (0 : BimoduleLinearMap k A M N) m = 0 := by rfl
 
 instance instAdd : Add (BimoduleLinearMap k A M N) :=
   ⟨fun f g ↦ ⟨f.toLinearMap + g.toLinearMap, fun _ _ ↦ by simp [smul_add],
     fun _ _ ↦ by simp [smul_add]⟩⟩
+
 @[simp] theorem add_apply (f g : BimoduleLinearMap k A M N) (m : M) :
     (f + g) m = f m + g m := by rfl
 
 instance instSMul [SMulCommClass k A N] [SMulCommClass k Aᵐᵒᵖ N] :
     SMul k (BimoduleLinearMap k A M N) :=
   ⟨fun r f ↦ ⟨r • f.toLinearMap, fun _ _ ↦ by simp [smul_comm], fun _ _ ↦ by simp [smul_comm]⟩⟩
+
 @[simp] theorem smul_apply [SMulCommClass k A N] [SMulCommClass k Aᵐᵒᵖ N]
     (r : k) (f : BimoduleLinearMap k A M N) (m : M) : (r • f) m = r • f m := by rfl
 
@@ -122,11 +134,13 @@ variable {k : Type u} {A : Type v} {M : Type w} {N : Type w'}
 
 instance instNeg : Neg (BimoduleLinearMap k A M N) :=
   ⟨fun f ↦ ⟨-f.toLinearMap, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩⟩
+
 @[simp] theorem neg_apply (f : BimoduleLinearMap k A M N) (m : M) : (-f) m = -f m := by rfl
 
 instance instSub : Sub (BimoduleLinearMap k A M N) :=
   ⟨fun f g ↦ ⟨f.toLinearMap - g.toLinearMap, fun _ _ ↦ by simp [smul_sub],
     fun _ _ ↦ by simp [smul_sub]⟩⟩
+
 @[simp] theorem sub_apply (f g : BimoduleLinearMap k A M N) (m : M) :
     (f - g) m = f m - g m := by rfl
 
@@ -174,6 +188,7 @@ def centralSubmodule : Submodule k M where
         MulOpposite.algebraMap_apply, ← op_mul, Algebra.commutes, op_mul, ← smul_eq_mul,
         smul_assoc, ← MulOpposite.algebraMap_apply, IsScalarTower.algebraMap_smul]
     rw [hL, hR, hm a]
+
 @[simp] theorem mem_centralSubmodule_iff {m : M} :
     m ∈ centralSubmodule k A M ↔ ∀ a : A, a • m = op a • m := by rfl
 
@@ -199,6 +214,7 @@ def BimoduleLinearMap.centralEquiv
 @[simp] theorem BimoduleLinearMap.centralEquiv_apply
     [SMulCommClass A Aᵐᵒᵖ M] [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M]
     (f : BimoduleLinearMap k A A M) : ((BimoduleLinearMap.centralEquiv k A M f) : M) = f 1 := by rfl
+
 @[simp] theorem BimoduleLinearMap.centralEquiv_symm_apply
     [SMulCommClass A Aᵐᵒᵖ M] [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M]
     (m : centralSubmodule k A M) (a : A) :
@@ -218,8 +234,10 @@ variable {k : Type u} {A : Type v} {Ω : Type w}
 
 /-- Surjectivity of a differential calculus: `Ω` is spanned over `A` by `Set.range d`. -/
 def IsSurjective (d : BimoduleDerivation k A Ω) : Prop := Submodule.span A (Set.range d) = ⊤
+
 theorem isSurjective_def (d : BimoduleDerivation k A Ω) :
     d.IsSurjective ↔ Submodule.span A (Set.range d) = ⊤ := by rfl
+
 theorem isSurjective_iff (d : BimoduleDerivation k A Ω) :
     d.IsSurjective ↔ ∀ ω : Ω, ω ∈ Submodule.span A (Set.range d) := Submodule.eq_top_iff'
 
@@ -291,6 +309,7 @@ def IsLeftConnection {E : Type w'} [AddCommGroup E] [Module k E] [Module A E]
   ∀ (a : A) (e : E),
     nabla (a • e) = tmul k A (d a) e +
       (let _ := leftModule (k := k) (A := A) (M := Ω) (N := E) A; a • nabla e)
+
 theorem isLeftConnection_def {E : Type w'} [AddCommGroup E] [Module k E] [Module A E]
     (d : BimoduleDerivation k A Ω) (nabla : E →ₗ[k] BalancedTensorProduct k A Ω E) :
     IsLeftConnection d nabla ↔
@@ -315,12 +334,15 @@ instance instFunLike : FunLike (LeftConnection d E) E (BalancedTensorProduct k A
   coe nabla := nabla.toLinearMap
   coe_injective nabla₁ nabla₂ h := by
     cases nabla₁; cases nabla₂; congr; exact LinearMap.ext fun e ↦ congrFun h e
+
 instance instLinearMapClass :
     LinearMapClass (LeftConnection d E) k E (BalancedTensorProduct k A Ω E) where
   map_add nabla := nabla.toLinearMap.map_add
   map_smulₛₗ nabla := nabla.toLinearMap.map_smul
+
 instance instCoeLinearMap :
     CoeOut (LeftConnection d E) (E →ₗ[k] BalancedTensorProduct k A Ω E) := ⟨(·.toLinearMap)⟩
+
 @[simp] theorem coe_toLinearMap (nabla : LeftConnection d E) : ⇑nabla.toLinearMap = nabla := by rfl
 
 /-- Two left connections are equal if they agree on all elements. -/
@@ -340,6 +362,7 @@ theorem isLeftConnection (nabla : LeftConnection d E) : IsLeftConnection d nabla
 /-- Bundle a `k`-linear map satisfying `IsLeftConnection` as a `LeftConnection`. -/
 def ofIsLeftConnection (nabla : E →ₗ[k] BalancedTensorProduct k A Ω E)
     (h : IsLeftConnection d nabla) : LeftConnection d E := ⟨nabla, h⟩
+
 @[simp] theorem ofIsLeftConnection_apply (nabla : E →ₗ[k] BalancedTensorProduct k A Ω E)
     (h : IsLeftConnection d nabla) (e : E) : ofIsLeftConnection nabla h e = nabla e := by rfl
 
@@ -412,18 +435,24 @@ variable {V : Type w'} [AddCommGroup V] [Module k V] [Module A V] [Module Aᵐ�
 instance instCoeFun :
     CoeFun (BimoduleConnection d V) (fun _ ↦ V → BalancedTensorProduct k A Ω V) :=
   ⟨fun nabla v ↦ nabla.toLeftConnection v⟩
+
 instance instCoeLeftConnection : CoeOut (BimoduleConnection d V) (LeftConnection d V) :=
   ⟨(·.toLeftConnection)⟩
+
 /-- Coercing `nabla.toLeftConnection` to a function agrees with coercing `nabla`. -/
 theorem coe_toLeftConnection (nabla : BimoduleConnection d V) :
     ⇑nabla.toLeftConnection = nabla := by rfl
+
 /-- Coercing `nabla.toLinearMap` to a function agrees with coercing `nabla`. -/
 theorem coe_toLinearMap (nabla : BimoduleConnection d V) :
     ⇑nabla.toLinearMap = nabla := by rfl
+
 @[simp] theorem map_add (nabla : BimoduleConnection d V) (v w : V) :
     nabla (v + w) = nabla v + nabla w := nabla.toLinearMap.map_add v w
+
 @[simp] theorem map_zero (nabla : BimoduleConnection d V) : nabla 0 = 0 :=
   nabla.toLinearMap.map_zero
+
 /-- A bimodule connection is `k`-homogeneous. -/
 theorem map_smul (nabla : BimoduleConnection d V) (r : k) (v : V) :
     nabla (r • v) = r • nabla v := nabla.toLinearMap.map_smul r v
@@ -439,11 +468,13 @@ theorem map_smul (nabla : BimoduleConnection d V) (r : k) (v : V) :
     let _ := leftModule (k := k) (A := A) (M := V) (N := Ω) A
     let _ := leftModule (k := k) (A := A) (M := Ω) (N := V) A
     nabla.braiding (a • x) = a • nabla.braiding x := nabla.braiding_smul_left' a x
+
 @[simp] theorem braiding_smul_right (nabla : BimoduleConnection d V) (a : A)
     (x : BalancedTensorProduct k A V Ω) :
     let _ := rightModule (k := k) (A := A) (M := V) (N := Ω) Aᵐᵒᵖ
     let _ := rightModule (k := k) (A := A) (M := Ω) (N := V) Aᵐᵒᵖ
     nabla.braiding (op a • x) = op a • nabla.braiding x := nabla.braiding_smul_right' a x
+
 @[simp] theorem leibniz_right (nabla : BimoduleConnection d V) (a : A) (v : V) :
     nabla (op a • v) = nabla.braiding (tmul k A v (d a)) +
       (let _ := rightModule (k := k) (A := A) (M := Ω) (N := V) Aᵐᵒᵖ; op a • nabla v) :=
@@ -638,11 +669,13 @@ def BimoduleConnection.tensor {d : BimoduleDerivation k A Ω}
       dsimp only at hx hy ⊢
       rw [smul_add, add_tmul, _root_.map_add, _root_.map_add, _root_.map_add, smul_add, hx, hy]
       abel
+
 @[simp] theorem BimoduleConnection.tensor_tmul {d : BimoduleDerivation k A Ω}
     (nablaV : BimoduleConnection d V) (nablaW : BimoduleConnection d W) (v : V) (w : W) :
     (nablaV.tensor nablaW) (tmul k A v w) =
       assoc (tmul k A (nablaV v) w) + nablaV.braidingRight W (tmul k A v (nablaW w)) :=
   LeftConnection.tensor_tmul nablaV nablaW.toLeftConnection v w
+
 @[simp] theorem BimoduleConnection.tensor_braiding_tmul {d : BimoduleDerivation k A Ω}
     (nablaV : BimoduleConnection d V) (nablaW : BimoduleConnection d W) (v : V) (w : W) (ω : Ω) :
     (nablaV.tensor nablaW).braiding (tmul k A (tmul k A v w) ω) =
@@ -724,9 +757,11 @@ noncomputable def BimoduleConnection.regular (d : BimoduleDerivation k A Ω) :
       BimoduleDerivation.coe_toLinearMap, rid_symm_apply, lid_tmul, MulOpposite.smul_eq_mul_unop,
       unop_op, BimoduleDerivation.leibniz, add_tmul, smul_tmul_right]
     rw [balance k A a (d b) (1 : A), smul_eq_mul, mul_one, one_mul]
+
 @[simp] theorem BimoduleConnection.regular_apply (d : BimoduleDerivation k A Ω) (a : A) :
     BimoduleConnection.regular d a = tmul k A (d a) 1 := by
   change (rid k A Ω).symm (d a) = tmul k A (d a) 1; exact rid_symm_apply k A Ω (d a)
+
 @[simp] theorem BimoduleConnection.regular_braiding_tmul (d : BimoduleDerivation k A Ω)
     (a : A) (ω : Ω) :
     (BimoduleConnection.regular d).braiding (tmul k A a ω) = tmul k A (a • ω) 1 := by
@@ -746,6 +781,7 @@ noncomputable def polynomialDerivativeBimoduleDerivation :
   leibniz' p q := by
     simp only [Polynomial.derivative_mul, smul_eq_mul, MulOpposite.smul_eq_mul_unop, unop_op,
       add_comm]
+
 @[simp] theorem polynomialDerivativeBimoduleDerivation_apply (p : Polynomial k) :
     polynomialDerivativeBimoduleDerivation k p = Polynomial.derivative p := by rfl
 

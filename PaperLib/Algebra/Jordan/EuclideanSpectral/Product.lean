@@ -131,61 +131,99 @@ variable {J₁ J₂ : Type*} [EuclideanJordanAlgebra J₁] [EuclideanJordanAlgeb
 
 /-- Zero element of `ProdJordan J₁ J₂`. -/
 instance instZero : Zero (ProdJordan J₁ J₂) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `(1, 1)` of `ProdJordan J₁ J₂`. -/
 instance instOne : One (ProdJordan J₁ J₂) := ⟨mkProd 1 1⟩
+
 /-- Coordinatewise addition on `ProdJordan J₁ J₂`. -/
 instance instAdd : Add (ProdJordan J₁ J₂) := ⟨fun x y ↦ ⟨x.toLp + y.toLp⟩⟩
+
 /-- Coordinatewise negation on `ProdJordan J₁ J₂`. -/
 instance instNeg : Neg (ProdJordan J₁ J₂) := ⟨fun x ↦ ⟨-x.toLp⟩⟩
+
 /-- Coordinatewise subtraction on `ProdJordan J₁ J₂`. -/
 instance instSub : Sub (ProdJordan J₁ J₂) := ⟨fun x y ↦ ⟨x.toLp - y.toLp⟩⟩
+
 /-- Coordinatewise Jordan multiplication on `ProdJordan J₁ J₂`. -/
 instance instMul : Mul (ProdJordan J₁ J₂) :=
   ⟨fun x y ↦ mkProd (x.fst * y.fst) (x.snd * y.snd)⟩
+
 /-- Natural scalar multiplication on `ProdJordan J₁ J₂`. -/
 instance instSMulNat : SMul ℕ (ProdJordan J₁ J₂) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Integer scalar multiplication on `ProdJordan J₁ J₂`. -/
 instance instSMulInt : SMul ℤ (ProdJordan J₁ J₂) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Real scalar multiplication on `ProdJordan J₁ J₂`. -/
 instance instSMulReal : SMul ℝ (ProdJordan J₁ J₂) := ⟨fun a x ↦ ⟨a • x.toLp⟩⟩
+
 /-- Natural cast into `ProdJordan J₁ J₂`. -/
 instance instNatCast : NatCast (ProdJordan J₁ J₂) := ⟨fun n ↦ mkProd (n : J₁) (n : J₂)⟩
+
 /-- Integer cast into `ProdJordan J₁ J₂`. -/
 instance instIntCast : IntCast (ProdJordan J₁ J₂) := ⟨fun n ↦ mkProd (n : J₁) (n : J₂)⟩
+
 /-- Standard $L^2$ distance on `ProdJordan J₁ J₂`. -/
 noncomputable instance instDist : Dist (ProdJordan J₁ J₂) := ⟨fun x y ↦ dist x.toLp y.toLp⟩
+
 /-- Standard $L^2$ norm on `ProdJordan J₁ J₂`. -/
 noncomputable instance instNorm : Norm (ProdJordan J₁ J₂) := ⟨fun x ↦ ‖x.toLp‖⟩
+
 /-- Standard $L^2$ inner product on `ProdJordan J₁ J₂`. -/
 noncomputable instance instInner : Inner ℝ (ProdJordan J₁ J₂) := ⟨fun x y ↦ ⟪x.toLp, y.toLp⟫_ℝ⟩
 
 @[simp] theorem zero_toLp : (0 : ProdJordan J₁ J₂).toLp = 0 := rfl
+
 @[simp] theorem add_toLp (x y : ProdJordan J₁ J₂) : (x + y).toLp = x.toLp + y.toLp := rfl
+
 @[simp] theorem neg_toLp (x : ProdJordan J₁ J₂) : (-x).toLp = -x.toLp := rfl
+
 @[simp] theorem sub_toLp (x y : ProdJordan J₁ J₂) : (x - y).toLp = x.toLp - y.toLp := rfl
+
 @[simp] theorem smul_toLp (a : ℝ) (x : ProdJordan J₁ J₂) : (a • x).toLp = a • x.toLp := rfl
 
 @[simp, grind =] theorem zero_fst : (0 : ProdJordan J₁ J₂).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : ProdJordan J₁ J₂).snd = 0 := rfl
+
 @[simp, grind =] theorem one_fst : (1 : ProdJordan J₁ J₂).fst = 1 := rfl
+
 @[simp, grind =] theorem one_snd : (1 : ProdJordan J₁ J₂).snd = 1 := rfl
+
 @[simp, grind =] theorem add_fst (x y : ProdJordan J₁ J₂) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd (x y : ProdJordan J₁ J₂) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst (x : ProdJordan J₁ J₂) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd (x : ProdJordan J₁ J₂) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem sub_fst (x y : ProdJordan J₁ J₂) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem sub_snd (x y : ProdJordan J₁ J₂) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem mul_fst (x y : ProdJordan J₁ J₂) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =] theorem mul_snd (x y : ProdJordan J₁ J₂) : (x * y).snd = x.snd * y.snd := rfl
+
 @[simp, grind =] theorem nsmul_fst (n : ℕ) (x : ProdJordan J₁ J₂) : (n • x).fst = n • x.fst := rfl
+
 @[simp, grind =] theorem nsmul_snd (n : ℕ) (x : ProdJordan J₁ J₂) : (n • x).snd = n • x.snd := rfl
+
 @[simp, grind =] theorem zsmul_fst (n : ℤ) (x : ProdJordan J₁ J₂) : (n • x).fst = n • x.fst := rfl
+
 @[simp, grind =] theorem zsmul_snd (n : ℤ) (x : ProdJordan J₁ J₂) : (n • x).snd = n • x.snd := rfl
+
 @[simp, grind =] theorem smul_fst (a : ℝ) (x : ProdJordan J₁ J₂) : (a • x).fst = a • x.fst := rfl
+
 @[simp, grind =] theorem smul_snd (a : ℝ) (x : ProdJordan J₁ J₂) : (a • x).snd = a • x.snd := rfl
+
 @[simp, grind =] theorem natCast_fst (n : ℕ) : ((n : ProdJordan J₁ J₂)).fst = (n : J₁) := rfl
+
 @[simp, grind =] theorem natCast_snd (n : ℕ) : ((n : ProdJordan J₁ J₂)).snd = (n : J₂) := rfl
+
 @[simp, grind =] theorem intCast_fst (n : ℤ) : ((n : ProdJordan J₁ J₂)).fst = (n : J₁) := rfl
+
 @[simp, grind =] theorem intCast_snd (n : ℤ) : ((n : ProdJordan J₁ J₂)).snd = (n : J₂) := rfl
 
 /-- `ProdJordan J₁ J₂` is a Euclidean Jordan algebra over `ℝ`. -/

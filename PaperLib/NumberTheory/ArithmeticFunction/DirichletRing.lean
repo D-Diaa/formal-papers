@@ -59,74 +59,91 @@ def evalOneRingHom (R : Type*) [Semiring R] : ArithmeticFunction R →+* R where
   map_mul' _ _ := mul_apply_one
   map_zero' := rfl
   map_add' _ _ := rfl
+
 /-- Definitional unfolding of `ArithmeticFunction.evalOneRingHom`. -/
 theorem evalOneRingHom_def (R : Type*) [Semiring R] :
     evalOneRingHom R =
       { toFun := fun f ↦ f 1, map_one' := one_one, map_mul' := fun _ _ ↦ mul_apply_one,
         map_zero' := rfl, map_add' := fun _ _ ↦ rfl } := by rfl
+
 /-- Evaluating `evalOneRingHom R` on `f` returns `f 1`. -/
 @[simp, grind =] theorem evalOneRingHom_apply {R : Type*} [Semiring R] (f : ArithmeticFunction R) :
     evalOneRingHom R f = f 1 := by rfl
+
 /-- Evaluation at `1` bundled as an `R`-algebra homomorphism `ArithmeticFunction R →ₐ[R] R`. -/
 def evalOneAlgHom (R : Type*) [CommSemiring R] : ArithmeticFunction R →ₐ[R] R where
   toRingHom := evalOneRingHom R
   commutes' _ := by simp
+
 /-- Definitional unfolding of `ArithmeticFunction.evalOneAlgHom`. -/
 theorem evalOneAlgHom_def (R : Type*) [CommSemiring R] :
     evalOneAlgHom R = { toRingHom := evalOneRingHom R, commutes' := fun _ ↦ by simp } := by rfl
+
 /-- Evaluating `evalOneAlgHom R` on `f` returns `f 1`. -/
 @[simp, grind =] theorem evalOneAlgHom_apply {R : Type*} [CommSemiring R]
     (f : ArithmeticFunction R) : evalOneAlgHom R f = f 1 := by rfl
+
 /-- The zero arithmetic function is additive. -/
 theorem IsAdditive.zero {M : Type*} [AddMonoid M] : (0 : ArithmeticFunction M).IsAdditive :=
   isAdditive_iff.mpr ⟨rfl, fun _ _ _ ↦ (zero_add 0).symm⟩
+
 /-- Pointwise sum of additive arithmetic functions is additive. -/
 theorem IsAdditive.add {M : Type*} [AddCommMonoid M] {f g : ArithmeticFunction M}
     (hf : f.IsAdditive) (hg : g.IsAdditive) : (f + g).IsAdditive :=
   isAdditive_iff.mpr ⟨by simp [hf.map_one, hg.map_one], fun hm hn hcop ↦ by
     simp only [add_apply, hf.map_mul_of_coprime hm hn hcop, hg.map_mul_of_coprime hm hn hcop,
       add_add_add_comm]⟩
+
 /-- Pointwise negation of an additive arithmetic function is additive. -/
 theorem IsAdditive.neg {M : Type*} [AddCommGroup M] {f : ArithmeticFunction M}
     (hf : f.IsAdditive) : (-f).IsAdditive :=
   isAdditive_iff.mpr ⟨by simp [hf.map_one], fun hm hn hcop ↦ by
     simp only [neg_apply, hf.map_mul_of_coprime hm hn hcop, neg_add_rev, add_comm]⟩
+
 /-- Pointwise difference of additive arithmetic functions is additive. -/
 theorem IsAdditive.sub {M : Type*} [AddCommGroup M] {f g : ArithmeticFunction M}
     (hf : f.IsAdditive) (hg : g.IsAdditive) : (f - g).IsAdditive :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 /-- The zero arithmetic function is completely additive. -/
 theorem IsCompletelyAdditive.zero {M : Type*} [AddMonoid M] :
     (0 : ArithmeticFunction M).IsCompletelyAdditive :=
   isCompletelyAdditive_iff.mpr ⟨rfl, fun _ _ ↦ (zero_add 0).symm⟩
+
 /-- Pointwise sum of completely additive arithmetic functions is completely additive. -/
 theorem IsCompletelyAdditive.add {M : Type*} [AddCommMonoid M] {f g : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) (hg : g.IsCompletelyAdditive) : (f + g).IsCompletelyAdditive :=
   isCompletelyAdditive_iff.mpr ⟨by simp [hf.map_one, hg.map_one], fun hm hn ↦ by
     simp only [add_apply, hf.map_mul hm hn, hg.map_mul hm hn, add_add_add_comm]⟩
+
 /-- Pointwise negation of a completely additive arithmetic function is completely additive. -/
 theorem IsCompletelyAdditive.neg {M : Type*} [AddCommGroup M] {f : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) : (-f).IsCompletelyAdditive :=
   isCompletelyAdditive_iff.mpr ⟨by simp [hf.map_one], fun hm hn ↦ by
     simp only [neg_apply, hf.map_mul hm hn, neg_add_rev, add_comm]⟩
+
 /-- Pointwise difference of completely additive arithmetic functions is completely additive. -/
 theorem IsCompletelyAdditive.sub {M : Type*} [AddCommGroup M] {f g : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) (hg : g.IsCompletelyAdditive) : (f - g).IsCompletelyAdditive :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 /-- The additive subgroup of additive arithmetic functions in `ArithmeticFunction M`. -/
 def additiveSubgroup (M : Type*) [AddCommGroup M] : AddSubgroup (ArithmeticFunction M) where
   carrier := {f | f.IsAdditive}
   zero_mem' := IsAdditive.zero
   add_mem' hf hg := hf.add hg
   neg_mem' hf := hf.neg
+
 /-- Definitional unfolding of `ArithmeticFunction.additiveSubgroup`. -/
 theorem additiveSubgroup_def (M : Type*) [AddCommGroup M] :
     additiveSubgroup M =
       { carrier := {f | f.IsAdditive}, zero_mem' := IsAdditive.zero,
         add_mem' := fun hf hg ↦ hf.add hg, neg_mem' := fun hf ↦ hf.neg } := by rfl
+
 /-- Membership in `additiveSubgroup M` is equivalent to `IsAdditive`. -/
 @[simp, grind =] theorem mem_additiveSubgroup_iff {M : Type*} [AddCommGroup M]
     {f : ArithmeticFunction M} : f ∈ additiveSubgroup M ↔ f.IsAdditive := by rfl
+
 /-- The additive subgroup of completely additive arithmetic functions in `ArithmeticFunction M`. -/
 def completelyAdditiveSubgroup (M : Type*) [AddCommGroup M] :
     AddSubgroup (ArithmeticFunction M) where
@@ -134,21 +151,26 @@ def completelyAdditiveSubgroup (M : Type*) [AddCommGroup M] :
   zero_mem' := IsCompletelyAdditive.zero
   add_mem' hf hg := hf.add hg
   neg_mem' hf := hf.neg
+
 /-- Definitional unfolding of `ArithmeticFunction.completelyAdditiveSubgroup`. -/
 theorem completelyAdditiveSubgroup_def (M : Type*) [AddCommGroup M] :
     completelyAdditiveSubgroup M =
       { carrier := {f | f.IsCompletelyAdditive}, zero_mem' := IsCompletelyAdditive.zero,
         add_mem' := fun hf hg ↦ hf.add hg, neg_mem' := fun hf ↦ hf.neg } := by rfl
+
 /-- Membership in `completelyAdditiveSubgroup M` is equivalent to `IsCompletelyAdditive`. -/
 @[simp, grind =] theorem mem_completelyAdditiveSubgroup_iff {M : Type*} [AddCommGroup M]
     {f : ArithmeticFunction M} : f ∈ completelyAdditiveSubgroup M ↔ f.IsCompletelyAdditive := by rfl
+
 /-- Every completely additive arithmetic function belongs to `additiveSubgroup M`. -/
 theorem completelyAdditiveSubgroup_le_additiveSubgroup {M : Type*} [AddCommGroup M] :
     completelyAdditiveSubgroup M ≤ additiveSubgroup M := fun _ hf ↦ hf.isAdditive
+
 /-- Over any nontrivial semiring `R`, no additive arithmetic function is a unit. -/
 theorem IsAdditive.not_isUnit {R : Type*} [Semiring R] [Nontrivial R] {f : ArithmeticFunction R}
     (hf : f.IsAdditive) : ¬ IsUnit f := fun hu ↦
   not_isUnit_zero (hf.map_one ▸ hu.map (evalOneRingHom R))
+
 /-- Over any nontrivial semiring `R`, no completely additive arithmetic function is a unit. -/
 theorem IsCompletelyAdditive.not_isUnit {R : Type*} [Semiring R] [Nontrivial R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyAdditive) : ¬ IsUnit f :=
@@ -163,26 +185,32 @@ instance instNontrivial {R : Type*} [Zero R] [Nontrivial R] :
     Nontrivial (ArithmeticFunction R) := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne R
   exact ⟨⟨single 1 a, single 1 b, fun h ↦ hab (by simpa using DFunLike.congr_fun h 1)⟩⟩
+
 /-- The Cashwell–Everett minimum-support norm `minSupport f`, equal to the least index `n` with
 `f n ≠ 0` when `f ≠ 0`, and `0` when `f = 0`. -/
 noncomputable def minSupport {R : Type*} [Zero R] (f : ArithmeticFunction R) : ℕ := by
   classical exact if h : ∃ n, f n ≠ 0 then Nat.find h else 0
+
 /-- Definitional unfolding of `ArithmeticFunction.minSupport`. -/
 theorem minSupport_def {R : Type*} [Zero R] (f : ArithmeticFunction R) :
     f.minSupport = (by classical exact if h : ∃ n, f n ≠ 0 then Nat.find h else 0) := by rfl
+
 private lemma exists_apply_ne_zero_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     (∃ n, f n ≠ 0) ↔ f ≠ 0 := by
   refine ⟨fun ⟨n, hn⟩ h0 ↦ hn (by simp [h0]), fun hf ↦ ?_⟩
   by_contra! h; exact hf (ext h)
+
 /-- The zero arithmetic function has minimum-support norm `0`. -/
 @[simp, grind =] theorem minSupport_zero {R : Type*} [Zero R] :
     (0 : ArithmeticFunction R).minSupport = 0 := by classical simp [minSupport_def]
+
 /-- For a nonzero arithmetic function `f`, `f f.minSupport ≠ 0`. -/
 theorem apply_minSupport_ne_zero {R : Type*} [Zero R] {f : ArithmeticFunction R} (hf : f ≠ 0) :
     f f.minSupport ≠ 0 := by
   classical
   have hex : ∃ n, f n ≠ 0 := exists_apply_ne_zero_iff.mpr hf
   rw [minSupport_def, dite_eq_left hex]; exact Nat.find_spec hex
+
 /-- Every arithmetic function `f` vanishes at all indices strictly below `f.minSupport`. -/
 theorem apply_eq_zero_of_lt_minSupport {R : Type*} [Zero R] {f : ArithmeticFunction R} {k : ℕ}
     (hk : k < f.minSupport) : f k = 0 := by
@@ -191,22 +219,27 @@ theorem apply_eq_zero_of_lt_minSupport {R : Type*} [Zero R] {f : ArithmeticFunct
   split_ifs at hk with hex
   · exact not_not.mp (Nat.find_min hex hk)
   · exact (Nat.not_lt_zero k hk).elim
+
 /-- If `f n ≠ 0`, then `f.minSupport ≤ n`. -/
 theorem minSupport_le_of_apply_ne_zero {R : Type*} [Zero R] {f : ArithmeticFunction R} {n : ℕ}
     (hfn : f n ≠ 0) : f.minSupport ≤ n := by
   by_contra! hlt; exact hfn (apply_eq_zero_of_lt_minSupport hlt)
+
 /-- An arithmetic function `f` has `f.minSupport = 0` if and only if `f = 0`. -/
 @[simp, grind =] theorem minSupport_eq_zero_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     f.minSupport = 0 ↔ f = 0 := by
   refine ⟨fun h0 ↦ ?_, fun hf ↦ hf ▸ minSupport_zero⟩
   by_contra hf; have hne := apply_minSupport_ne_zero hf
   rw [h0, f.map_zero] at hne; exact hne rfl
+
 /-- The minimum-support norm `f.minSupport` is nonzero if and only if `f ≠ 0`. -/
 theorem minSupport_ne_zero_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     f.minSupport ≠ 0 ↔ f ≠ 0 := minSupport_eq_zero_iff.not
+
 /-- The minimum-support norm `f.minSupport` is positive if and only if `f ≠ 0`. -/
 theorem minSupport_pos_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     0 < f.minSupport ↔ f ≠ 0 := Nat.pos_iff_ne_zero.trans minSupport_ne_zero_iff
+
 /-- For nonzero `n`, `f.minSupport = n` iff `f n ≠ 0` and `∀ k < n, f k = 0`. -/
 theorem minSupport_eq_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} {n : ℕ} (hn : n ≠ 0) :
     f.minSupport = n ↔ f n ≠ 0 ∧ ∀ k < n, f k = 0 := by
@@ -215,27 +248,32 @@ theorem minSupport_eq_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} {n : �
   have hf : f ≠ 0 := fun h0 ↦ hfn (by simp [h0])
   refine le_antisymm (minSupport_le_of_apply_ne_zero hfn) ?_
   by_contra! h; exact apply_minSupport_ne_zero hf (hlt _ h)
+
 /-- When `1 ≠ 0` in `R`, the Dirichlet identity `1` has minimum-support norm `1`. -/
 @[simp, grind =] theorem minSupport_one {R : Type*} [Zero R] [One R] [NeZero (1 : R)] :
     (1 : ArithmeticFunction R).minSupport = 1 := by
   rw [minSupport_eq_iff one_ne_zero]
   exact ⟨by simp [one_ne_zero], fun k hk ↦ by
     rw [Nat.lt_one_iff.mp hk]; exact (1 : ArithmeticFunction R).map_zero⟩
+
 /-- An arithmetic function `f` has `f.minSupport = 1` if and only if `f 1 ≠ 0`. -/
 theorem minSupport_eq_one_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     f.minSupport = 1 ↔ f 1 ≠ 0 := by
   rw [minSupport_eq_iff one_ne_zero]
   exact ⟨And.left, fun h ↦ ⟨h, fun k hk ↦ by rw [Nat.lt_one_iff.mp hk]; exact f.map_zero⟩⟩
+
 /-- An arithmetic function `f` satisfies `2 ≤ f.minSupport` if and only if `f ≠ 0` and `f 1 = 0`. -/
 theorem two_le_minSupport_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
     2 ≤ f.minSupport ↔ f ≠ 0 ∧ f 1 = 0 := by
   rw [show 2 ≤ f.minSupport ↔ ¬ f.minSupport = 0 ∧ ¬ f.minSupport = 1 by omega,
     minSupport_eq_zero_iff, minSupport_eq_one_iff, not_not]
+
 /-- For `n ≠ 0` and `c ≠ 0`, `single n c` has minimum-support norm `n`. -/
 @[simp, grind =] theorem minSupport_single {R : Type*} [Zero R] {n : ℕ} {c : R}
     (hn : n ≠ 0) (hc : c ≠ 0) : (single n c).minSupport = n := by
   rw [minSupport_eq_iff hn]
   exact ⟨by simpa [hn] using hc, fun k hk ↦ single_apply_of_ne hk.ne c⟩
+
 /-- Pointwise negation preserves `minSupport`. -/
 @[simp, grind =] theorem minSupport_neg {R : Type*} [SubtractionMonoid R]
     (f : ArithmeticFunction R) : (-f).minSupport = f.minSupport := by
@@ -244,6 +282,7 @@ theorem two_le_minSupport_iff {R : Type*} [Zero R] {f : ArithmeticFunction R} :
   rw [minSupport_eq_iff (minSupport_ne_zero_iff.mpr hf)]
   exact ⟨neg_ne_zero.mpr (apply_minSupport_ne_zero hf),
     fun k hk ↦ by simp [apply_eq_zero_of_lt_minSupport hk]⟩
+
 /-- For nonzero `f, g` over a semiring `R`,
 `(f * g) (f.minSupport * g.minSupport) = f f.minSupport * g g.minSupport`. -/
 theorem apply_mul_minSupport {R : Type*} [Semiring R] {f g : ArithmeticFunction R}
@@ -265,6 +304,7 @@ theorem apply_mul_minSupport {R : Type*} [Semiring R] {f g : ArithmeticFunction 
       have hge : (f.minSupport + 1) * g.minSupport ≤ u * v := Nat.mul_le_mul hult hv
       nlinarith
   · exact fun hmem ↦ (hmem (Nat.mem_divisorsAntidiagonal.mpr ⟨rfl, mul_ne_zero ha0 hb0⟩)).elim
+
 /-- Over a semiring `R` without zero divisors, `minSupport` is multiplicative under Dirichlet
 convolution. -/
 @[simp, grind =]
@@ -289,6 +329,7 @@ theorem minSupport_mul {R : Type*} [Semiring R] [NoZeroDivisors R] (f g : Arithm
   exfalso; push Not at hu hv
   have hle : f.minSupport * g.minSupport ≤ u * v := Nat.mul_le_mul hu hv
   omega
+
 /-- The minimum-support norm bundled as `ArithmeticFunction R →*₀ ℕ`. -/
 noncomputable def minSupportHom (R : Type*) [Semiring R] [NoZeroDivisors R] [Nontrivial R] :
     ArithmeticFunction R →*₀ ℕ where
@@ -296,18 +337,22 @@ noncomputable def minSupportHom (R : Type*) [Semiring R] [NoZeroDivisors R] [Non
   map_zero' := minSupport_zero
   map_one' := minSupport_one
   map_mul' := minSupport_mul
+
 /-- Definitional unfolding of `ArithmeticFunction.minSupportHom`. -/
 theorem minSupportHom_def (R : Type*) [Semiring R] [NoZeroDivisors R] [Nontrivial R] :
     minSupportHom R =
       { toFun := minSupport, map_zero' := minSupport_zero,
         map_one' := minSupport_one, map_mul' := minSupport_mul } := by rfl
+
 /-- Evaluating `minSupportHom R` on `f` returns `f.minSupport`. -/
 @[simp, grind =] theorem minSupportHom_apply {R : Type*} [Semiring R] [NoZeroDivisors R]
     [Nontrivial R] (f : ArithmeticFunction R) : minSupportHom R f = f.minSupport := by rfl
+
 /-- Over a nontrivial zero-divisor-free semiring `R`, `(f ^ k).minSupport = f.minSupport ^ k`. -/
 @[simp, grind =] theorem minSupport_pow {R : Type*} [Semiring R] [NoZeroDivisors R] [Nontrivial R]
     (f : ArithmeticFunction R) (k : ℕ) : (f ^ k).minSupport = f.minSupport ^ k :=
   _root_.map_pow (minSupportHom R) f k
+
 /-- Over any zero-divisor-free semiring `R`, `ArithmeticFunction R` has no zero divisors. -/
 instance instNoZeroDivisors {R : Type*} [Semiring R] [NoZeroDivisors R] :
     NoZeroDivisors (ArithmeticFunction R) where
@@ -315,6 +360,7 @@ instance instNoZeroDivisors {R : Type*} [Semiring R] [NoZeroDivisors R] :
     have h := congrArg minSupport hfg
     rwa [minSupport_mul, minSupport_zero, mul_eq_zero, minSupport_eq_zero_iff,
       minSupport_eq_zero_iff] at h
+
 /-- Over any commutative integral domain `R`, `ArithmeticFunction R` is an integral domain. -/
 instance instIsDomain {R : Type*} [CommRing R] [IsDomain R] : IsDomain (ArithmeticFunction R) :=
   NoZeroDivisors.to_isDomain (ArithmeticFunction R)
@@ -330,12 +376,14 @@ instance instIsLocalRing : IsLocalRing (ArithmeticFunction R) :=
   IsLocalRing.of_nonunits_add fun _ _ hf hg ↦ by
     rw [mem_nonunits_iff, isUnit_iff_isUnit_apply_one] at hf hg ⊢
     exact IsLocalRing.nonunits_add hf hg
+
 /-- Over a commutative local ring `R`, `maximalIdeal (ArithmeticFunction R)` is the preimage of
 `maximalIdeal R` along `evalOneRingHom R`. -/
 theorem maximalIdeal_eq_comap_evalOneRingHom :
     IsLocalRing.maximalIdeal (ArithmeticFunction R) =
       (IsLocalRing.maximalIdeal R).comap (evalOneRingHom R) := by
   ext f; simp [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_isUnit_apply_one]
+
 /-- Over a commutative local ring `R`, `f` belongs to `maximalIdeal (ArithmeticFunction R)` if and
 only if `¬ IsUnit (f 1)`. -/
 @[simp high, grind =] theorem mem_maximalIdeal_iff {f : ArithmeticFunction R} :
@@ -348,6 +396,7 @@ variable {K : Type*} [Field K]
 /-- Over a field `K`, `f : ArithmeticFunction K` is a unit if and only if `f 1 ≠ 0`. -/
 theorem isUnit_iff_apply_one_ne_zero {f : ArithmeticFunction K} : IsUnit f ↔ f 1 ≠ 0 := by
   rw [isUnit_iff_isUnit_apply_one, isUnit_iff_ne_zero]
+
 /-- Over a field `K`, `f ∈ maximalIdeal (ArithmeticFunction K)` if and only if `f 1 = 0`. -/
 theorem mem_maximalIdeal_iff_apply_one_eq_zero {f : ArithmeticFunction K} :
     f ∈ IsLocalRing.maximalIdeal (ArithmeticFunction K) ↔ f 1 = 0 := by
@@ -362,6 +411,7 @@ theorem isEssential_of_ne_bot {R : Type*} [CommRing R] [IsDomain R]
   obtain ⟨f, hfI, hf0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI
   exact TauCeti.isEssential_iff_forall_exists_smul.mpr
     fun g hg0 ↦ ⟨f, I.mul_mem_right g hfI, mul_ne_zero hf0 hg0⟩
+
 /-- Over any commutative local ring `R`, `maximalIdeal (ArithmeticFunction R) ≠ ⊥`. -/
 theorem maximalIdeal_ne_bot {R : Type*} [CommRing R] [IsLocalRing R] :
     IsLocalRing.maximalIdeal (ArithmeticFunction R) ≠ ⊥ := fun hbot ↦ by
@@ -371,6 +421,7 @@ theorem maximalIdeal_ne_bot {R : Type*} [CommRing R] [IsLocalRing R] :
   have h2 := DFunLike.congr_fun hmem 2
   rw [single_apply_self (by decide : (2 : ℕ) ≠ 0), zero_apply] at h2
   exact one_ne_zero h2
+
 /-- Over any commutative local integral domain `R`, `maximalIdeal (ArithmeticFunction R)` is
 essential. -/
 theorem isEssential_maximalIdeal {R : Type*} [CommRing R] [IsDomain R] [IsLocalRing R] :
@@ -394,12 +445,15 @@ def minSupportIdeal (R : Type*) [CommSemiring R] (n : ℕ) : Ideal (ArithmeticFu
       (Nat.pos_of_ne_zero (Nat.mem_divisorsAntidiagonal.mp huv).2)
       ⟨u, by rw [mul_comm, (Nat.mem_divisorsAntidiagonal.mp huv).1]⟩
     simp [hf v (lt_of_le_of_lt hv_le hk)]
+
 /-- Definitional unfolding of `ArithmeticFunction.minSupportIdeal`. -/
 theorem minSupportIdeal_def (R : Type*) [CommSemiring R] (n : ℕ) :
     (minSupportIdeal R n : Set (ArithmeticFunction R)) = {f | ∀ k < n, f k = 0} := by rfl
+
 /-- Membership in `minSupportIdeal R n` holds iff `f k = 0` for all `k < n`. -/
 @[simp, grind =] theorem mem_minSupportIdeal_iff {R : Type*} [CommSemiring R] {n : ℕ}
     {f : ArithmeticFunction R} : f ∈ minSupportIdeal R n ↔ ∀ k < n, f k = 0 := by rfl
+
 /-- The carrier of `minSupportIdeal R n` equals `{f | n ≤ f.minSupport} ∪ {0}`. -/
 theorem coe_minSupportIdeal_eq {R : Type*} [CommSemiring R] (n : ℕ) :
     (minSupportIdeal R n : Set (ArithmeticFunction R)) = {f | n ≤ f.minSupport} ∪ {0} := by
@@ -411,9 +465,11 @@ theorem coe_minSupportIdeal_eq {R : Type*} [CommSemiring R] (n : ℕ) :
   refine ⟨fun h ↦ Or.inl ?_, fun h k hk ↦
     apply_eq_zero_of_lt_minSupport (lt_of_lt_of_le hk (h.resolve_right hf))⟩
   by_contra! hlt; exact apply_minSupport_ne_zero hf (h _ hlt)
+
 /-- The filtration `n ↦ minSupportIdeal R n` is antitone on `ℕ`. -/
 theorem minSupportIdeal_antitone {R : Type*} [CommSemiring R] : Antitone (minSupportIdeal R) :=
   fun _ _ hmn _ hf k hk ↦ hf k (lt_of_lt_of_le hk hmn)
+
 /-- Over a nontrivial commutative semiring `R`, `minSupportIdeal R n < minSupportIdeal R m`
 whenever `1 ≤ m < n`. -/
 theorem minSupportIdeal_lt_of_lt {R : Type*} [CommSemiring R] [Nontrivial R] {m n : ℕ}
@@ -424,6 +480,7 @@ theorem minSupportIdeal_lt_of_lt {R : Type*} [CommSemiring R] [Nontrivial R] {m 
   have hself := hmem m hmn
   rw [single_apply_self (by omega : m ≠ 0)] at hself
   exact one_ne_zero hself
+
 /-- Over any nontrivial commutative ring `R`, `ArithmeticFunction R` is not Artinian. -/
 theorem not_isArtinianRing (R : Type*) [CommRing R] [Nontrivial R] :
     ¬ IsArtinianRing (ArithmeticFunction R) := fun hArt ↦ by
@@ -456,12 +513,14 @@ instance instWfDvdMonoid : WfDvdMonoid (ArithmeticFunction K) := by
   rcases eq_or_ne f 0 with rfl | hf0
   · exact Acc.intro 0 fun g hg ↦ hacc g.minSupport g hg.1 rfl
   · exact hacc f.minSupport f hf0 rfl
+
 /-- Over a field `K`, every nonzero nonunit `f : ArithmeticFunction K` factors as the product of a
 nonempty multiset of irreducible arithmetic functions. -/
 theorem exists_irreducible_prod_eq {f : ArithmeticFunction K} (hf0 : f ≠ 0) (hfu : ¬ IsUnit f) :
     ∃ L : Multiset (ArithmeticFunction K), L ≠ 0 ∧ (∀ g ∈ L, Irreducible g) ∧ L.prod = f := by
   obtain ⟨L, hL, hprod, hne⟩ := (WfDvdMonoid.not_isUnit_iff_exists_factors_eq f hf0).mp hfu
   exact ⟨L, by simpa using hne, hL, hprod⟩
+
 /-- Over a field `K`, no `f` with `f.minSupport ≤ 1` is irreducible. -/
 theorem not_irreducible_of_minSupport_le_one {f : ArithmeticFunction K} (hf : f.minSupport ≤ 1) :
     ¬ Irreducible f := by
@@ -469,6 +528,7 @@ theorem not_irreducible_of_minSupport_le_one {f : ArithmeticFunction K} (hf : f.
   · rw [minSupport_eq_zero_iff.mp h0]; exact not_irreducible_zero
   · exact fun hirr ↦
       hirr.not_isUnit (isUnit_iff_apply_one_ne_zero.mpr (minSupport_eq_one_iff.mp h1))
+
 /-- Over a field `K`, if `p` is prime, `f 1 = 0`, and `f p ≠ 0`, then `f` is irreducible. -/
 theorem irreducible_of_prime_apply_ne_zero {f : ArithmeticFunction K} {p : ℕ} (hp : p.Prime)
     (hf1 : f 1 = 0) (hfp : f p ≠ 0) : Irreducible f := by
@@ -480,6 +540,7 @@ theorem irreducible_of_prime_apply_ne_zero {f : ArithmeticFunction K} {p : ℕ} 
     hp.sum_divisors, Nat.div_self hp.pos, Nat.div_one, hgu, hhu, mul_zero, zero_mul,
     add_zero] at hval
   exact hfp hval
+
 /-- Over a field `K`, if `2 ≤ c`, `f.minSupport = c`, and `f (c + 1) ≠ 0`, then `f` is
 irreducible. -/
 theorem irreducible_of_minSupport_and_succ_ne_zero {f : ArithmeticFunction K} {c : ℕ}
@@ -509,6 +570,7 @@ theorem irreducible_of_minSupport_and_succ_ne_zero {f : ArithmeticFunction K} {c
       nlinarith
   · have hge : (g.minSupport + 1) * h.minSupport ≤ u * v := Nat.mul_le_mul hult hv
     nlinarith
+
 variable (K) in
 /-- Over a field `K`, there exists an irreducible `f : ArithmeticFunction K` with
 `f.minSupport = c` if and only if `2 ≤ c`. -/
@@ -527,6 +589,7 @@ theorem exists_irreducible_minSupport_eq_iff {c : ℕ} :
       hmin⟩
     rw [add_apply, single_apply_of_ne (by omega), single_apply_self (by omega), zero_add]
     exact one_ne_zero
+
 /-- Over a field `K`, `(f * g).minSupport` is never prime when `f` and `g` are nonunits. -/
 theorem not_prime_minSupport_mul_of_not_isUnit {f g : ArithmeticFunction K}
     (hf : ¬ IsUnit f) (hg : ¬ IsUnit g) : ¬ (f * g).minSupport.Prime := by
@@ -604,16 +667,21 @@ private lemma apply_mul_pow_eq_zero_of_lt (h : ArithmeticFunction R)
   apply_mul_pow_eq_zero_of_lt_two_pow h hα1 (lt_trans hmk k.lt_two_pow_self)
 
 private def IsPrimeAvoiding (p : ℕ) (h : ArithmeticFunction R) : Prop := ∀ ⦃n : ℕ⦄, p ∣ n → h n = 0
+
 private lemma isPrimeAvoiding_zero (p : ℕ) : IsPrimeAvoiding p (0 : ArithmeticFunction R) :=
   fun _ _ ↦ rfl
+
 private lemma isPrimeAvoiding_one {p : ℕ} (hp : p.Prime) :
     IsPrimeAvoiding p (1 : ArithmeticFunction R) :=
   fun _ hpn ↦ one_apply_ne fun hn1 ↦ hp.not_dvd_one (hn1 ▸ hpn)
+
 private lemma IsPrimeAvoiding.add {p : ℕ} {h₁ h₂ : ArithmeticFunction R}
     (hh₁ : IsPrimeAvoiding p h₁) (hh₂ : IsPrimeAvoiding p h₂) : IsPrimeAvoiding p (h₁ + h₂) :=
   fun _ hpn ↦ by simp [hh₁ hpn, hh₂ hpn]
+
 private lemma IsPrimeAvoiding.neg {p : ℕ} {h : ArithmeticFunction R}
     (hh : IsPrimeAvoiding p h) : IsPrimeAvoiding p (-h) := fun _ hpn ↦ by simp [hh hpn]
+
 private lemma IsPrimeAvoiding.mul {p : ℕ} (hp : p.Prime) {h₁ h₂ : ArithmeticFunction R}
     (hh₁ : IsPrimeAvoiding p h₁) (hh₂ : IsPrimeAvoiding p h₂) : IsPrimeAvoiding p (h₁ * h₂) := by
   intro n hpn; rw [ArithmeticFunction.mul_apply]
@@ -621,11 +689,13 @@ private lemma IsPrimeAvoiding.mul {p : ℕ} (hp : p.Prime) {h₁ h₂ : Arithmet
   rcases hp.dvd_mul.mp ((Nat.mem_divisorsAntidiagonal.mp hab).1 ▸ hpn) with hpa | hpb
   · simp [hh₁ hpa]
   · simp [hh₂ hpb]
+
 private lemma IsPrimeAvoiding.pow {p : ℕ} (hp : p.Prime) {h : ArithmeticFunction R}
     (hh : IsPrimeAvoiding p h) (k : ℕ) : IsPrimeAvoiding p (h ^ k) := by
   induction k with
   | zero => exact isPrimeAvoiding_one hp
   | succ k ih => rw [_root_.pow_succ]; exact ih.mul hp hh
+
 private lemma IsPrimeAvoiding.finset_sum {ι : Type*} {p : ℕ} (s : Finset ι)
     {F : ι → ArithmeticFunction R} (hF : ∀ i ∈ s, IsPrimeAvoiding p (F i)) :
     IsPrimeAvoiding p (∑ i ∈ s, F i) := by
@@ -636,6 +706,7 @@ private lemma IsPrimeAvoiding.finset_sum {ι : Type*} {p : ℕ} (s : Finset ι)
     rw [Finset.sum_insert his]
     exact (hF i (Finset.mem_insert_self i s)).add
       (ih fun j hj ↦ hF j (Finset.mem_insert_of_mem hj))
+
 private lemma IsPrimeAvoiding.of_mul_eq_one {p : ℕ} (hp : p.Prime) {h v : ArithmeticFunction R}
     (hh : IsPrimeAvoiding p h) (hhv : h * v = 1) : IsPrimeAvoiding p v := by
   have h1 : h 1 * v 1 = 1 := by simpa only [mul_apply_one, one_one] using DFunLike.congr_fun hhv 1
@@ -664,18 +735,24 @@ private lemma IsPrimeAvoiding.of_mul_eq_one {p : ℕ} (hp : p.Prime) {h v : Arit
 private def pSlice (p : ℕ) (g : ArithmeticFunction R) (k : ℕ) : ArithmeticFunction R where
   toFun m := if p ∣ m then 0 else g (m * p ^ k)
   map_zero' := ite_eq_left (dvd_zero p)
+
 private lemma pSlice_apply (p : ℕ) (g : ArithmeticFunction R) (k m : ℕ) :
     pSlice p g k m = if p ∣ m then 0 else g (m * p ^ k) := rfl
+
 private lemma isPrimeAvoiding_pSlice (p : ℕ) (g : ArithmeticFunction R) (k : ℕ) :
     IsPrimeAvoiding p (pSlice p g k) := fun _ hpm ↦ ite_eq_left hpm
+
 private lemma pSlice_zero (p k : ℕ) : pSlice p (0 : ArithmeticFunction R) k = 0 := by
   ext m; simp [pSlice_apply]
+
 private lemma pSlice_add (p : ℕ) (g₁ g₂ : ArithmeticFunction R) (k : ℕ) :
     pSlice p (g₁ + g₂) k = pSlice p g₁ k + pSlice p g₂ k := by
   ext m; simp only [pSlice_apply, add_apply]; split_ifs <;> simp
+
 private lemma pSlice_neg (p : ℕ) (g : ArithmeticFunction R) (k : ℕ) :
     pSlice p (-g) k = -pSlice p g k := by
   ext m; simp only [pSlice_apply, neg_apply]; split_ifs <;> simp
+
 private lemma pSlice_of_isPrimeAvoiding {p : ℕ} {h : ArithmeticFunction R}
     (hh : IsPrimeAvoiding p h) (k : ℕ) : pSlice p h k = if k = 0 then h else 0 := by
   ext m; rw [pSlice_apply]
@@ -685,9 +762,11 @@ private lemma pSlice_of_isPrimeAvoiding {p : ℕ} {h : ArithmeticFunction R}
     rcases eq_or_ne k 0 with rfl | hk
     · simp
     · rw [ite_eq_right hk, zero_apply]; exact hh (dvd_mul_of_dvd_right (dvd_pow_self p hk) m)
+
 private lemma pSlice_one {p : ℕ} (hp : p.Prime) (k : ℕ) :
     pSlice p (1 : ArithmeticFunction R) k = if k = 0 then 1 else 0 :=
   pSlice_of_isPrimeAvoiding (isPrimeAvoiding_one hp) k
+
 private lemma pSlice_single_prime {p : ℕ} (hp : p.Prime) (k : ℕ) :
     pSlice p (single p (1 : R)) k = if k = 1 then 1 else 0 := by
   ext m; rw [pSlice_apply]
@@ -816,8 +895,10 @@ private lemma sum_pSlice_mul_single_pow {p : ℕ} (hp : p.Prime) (g : Arithmetic
 private def evalPrimeAtFun (p : ℕ) (α g : ArithmeticFunction R) : ArithmeticFunction R where
   toFun m := ∑ k ∈ Finset.range (m + 1), (pSlice p g k * α ^ k) m
   map_zero' := by simp
+
 private lemma evalPrimeAtFun_apply (p : ℕ) (α g : ArithmeticFunction R) (m : ℕ) :
     evalPrimeAtFun p α g m = ∑ k ∈ Finset.range (m + 1), (pSlice p g k * α ^ k) m := rfl
+
 private lemma evalPrimeAtFun_apply_eq_sum_range {p : ℕ} {α : ArithmeticFunction R} (hα1 : α 1 = 0)
     (g : ArithmeticFunction R) {m N : ℕ} (hmN : m < N) :
     evalPrimeAtFun p α g m = ∑ k ∈ Finset.range N, (pSlice p g k * α ^ k) m := by

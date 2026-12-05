@@ -72,24 +72,29 @@ noncomputable def TangentSpace.mapLinear {F G : ArtinLocalAlg W k ⥤ Type w} [H
   map_smul' c x := TangentSpace.ext <| by
     change η.app (dualNumbers W k) (c • x).val = (c • (⟨η.app _ x.val⟩ : TangentSpace G)).val
     rw [TangentSpace.smul_val, TangentSpace.smul_val, NatTrans.naturality_apply]
+
 /-- Definitional evaluation of `TangentSpace.mapLinear η` on a tangent vector `x`. -/
 theorem TangentSpace.mapLinear_def {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (η : F ⟶ G) (x : TangentSpace
     F) : TangentSpace.mapLinear η x = ⟨η.app (dualNumbers W k) x.val⟩ := rfl
+
 /-- Underlying dual-number value of `TangentSpace.mapLinear η x`. -/
 @[simp, grind =] theorem TangentSpace.mapLinear_apply_val {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (η : F
     ⟶ G) (x : TangentSpace F) : (TangentSpace.mapLinear η x).val = η.app (dualNumbers W k) x.val :=
     rfl
+
 /-- The differential of `𝟙 F` is `LinearMap.id`. -/
 @[simp, grind =] theorem TangentSpace.mapLinear_id (F : ArtinLocalAlg W k ⥤ Type w)
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] :
     TangentSpace.mapLinear (𝟙 F) = LinearMap.id := LinearMap.ext fun _ ↦ rfl
+
 /-- Functoriality of `TangentSpace.mapLinear` under composition of natural transformations. -/
 @[simp, grind =] theorem TangentSpace.mapLinear_comp {F G H : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G]
     [HasSchlessingerH0 H] [HasSchlessingerH2 H] (η : F ⟶ G) (θ : G ⟶ H) : TangentSpace.mapLinear (η
     ≫ θ) = (TangentSpace.mapLinear θ).comp (TangentSpace.mapLinear η) := by ext; rfl
+
 /-- Any natural isomorphism `e : F ≅ G` induces a `k`-linear isomorphism of tangent spaces. -/
 noncomputable def TangentSpace.mapLinearEquiv {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0
     F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (e : F ≅ G) : TangentSpace
@@ -97,16 +102,19 @@ noncomputable def TangentSpace.mapLinearEquiv {F G : ArtinLocalAlg W k ⥤ Type 
   LinearEquiv.ofLinearMap (TangentSpace.mapLinear e.hom) (TangentSpace.mapLinear e.inv)
     (by rw [← TangentSpace.mapLinear_comp, e.inv_hom_id, TangentSpace.mapLinear_id])
     (by rw [← TangentSpace.mapLinear_comp, e.hom_inv_id, TangentSpace.mapLinear_id])
+
 /-- Underlying linear map of `TangentSpace.mapLinearEquiv e` equals `TangentSpace.mapLinear e.hom`.
 -/
 theorem TangentSpace.mapLinearEquiv_def {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (e : F ≅ G) :
     (TangentSpace.mapLinearEquiv e).toLinearMap = TangentSpace.mapLinear e.hom := rfl
+
 /-- Underlying dual-number value of `TangentSpace.mapLinearEquiv e x`. -/
 @[simp, grind =] theorem TangentSpace.mapLinearEquiv_apply_val {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (e : F
     ≅ G) (x : TangentSpace F) : (TangentSpace.mapLinearEquiv e x).val = e.hom.app (dualNumbers W k)
     x.val := rfl
+
 /-- Underlying dual-number value of `(TangentSpace.mapLinearEquiv e).symm y`. -/
 @[simp, grind =] theorem TangentSpace.mapLinearEquiv_symm_apply_val {F G : ArtinLocalAlg W k ⥤ Type
     w} [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (e :
@@ -126,18 +134,21 @@ noncomputable def TangentSpace.objPullbackEquiv (F : ArtinLocalAlg W k ⥤ Type 
   (Equiv.ofBijective _ (HasSchlessingerH2.bijective_pullback_dualNumbers (F := F) A')).trans
     ⟨fun x ↦ (x.1.1, ⟨x.1.2⟩), fun p ↦ ⟨(p.1, p.2.val), Subsingleton.elim _ _⟩,
      fun _ ↦ Subtype.ext rfl, fun _ ↦ rfl⟩
+
 /-- Definitional evaluation of `TangentSpace.objPullbackEquiv F A'` via pullback projections. -/
 theorem TangentSpace.objPullbackEquiv_def (F : ArtinLocalAlg W k ⥤ Type w) [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] (A' : ArtinLocalAlg W k) (z : F.obj (ArtinLocalAlg.pullback (toResidue
     A') (toResidue (dualNumbers W k)) (toResidue_surjective (dualNumbers W k)))) :
     TangentSpace.objPullbackEquiv F A' z = (F.map (pullbackFst _ _ _) z, ⟨F.map (pullbackSnd _ _ _)
     z⟩) := rfl
+
 /-- First component of `TangentSpace.objPullbackEquiv F A' z`. -/
 @[simp, grind =] theorem TangentSpace.objPullbackEquiv_apply_fst (F : ArtinLocalAlg W k ⥤ Type w)
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] (A' : ArtinLocalAlg W k) (z : F.obj
     (ArtinLocalAlg.pullback (toResidue A') (toResidue (dualNumbers W k)) (toResidue_surjective
     (dualNumbers W k)))) : (TangentSpace.objPullbackEquiv F A' z).1 = F.map (pullbackFst _ _ _) z
     := rfl
+
 /-- Underlying dual-number value of the second component of `TangentSpace.objPullbackEquiv F A' z`.
 -/
 @[simp, grind =] theorem TangentSpace.objPullbackEquiv_apply_snd_val (F : ArtinLocalAlg W k ⥤ Type
@@ -145,6 +156,7 @@ theorem TangentSpace.objPullbackEquiv_def (F : ArtinLocalAlg W k ⥤ Type w) [Ha
     (ArtinLocalAlg.pullback (toResidue A') (toResidue (dualNumbers W k)) (toResidue_surjective
     (dualNumbers W k)))) : (TangentSpace.objPullbackEquiv F A' z).2.val = F.map (pullbackSnd _ _ _)
     z := rfl
+
 private theorem objPullbackEquiv_eq_symm {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] {A' : ArtinLocalAlg W k} {z : F.obj (ArtinLocalAlg.pullback (toResidue
     A') (toResidue (dualNumbers W k)) (toResidue_surjective (dualNumbers W k)))} {x' : F.obj A'} {v
@@ -153,12 +165,14 @@ private theorem objPullbackEquiv_eq_symm {F : ArtinLocalAlg W k ⥤ Type w} [Has
   (TangentSpace.objPullbackEquiv F A').injective <|
     ((TangentSpace.objPullbackEquiv F A').apply_symm_apply (x', v)).symm ▸
       Prod.ext hx (TangentSpace.ext hv)
+
 /-- Additive group action of `TangentSpace F` on `F.obj A'` along `[IsAnnihilatedHom p]`. -/
 noncomputable def smallExtAct {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [hp : IsAnnihilatedHom p] (t :
     AnnihilatedKer p) (v : TangentSpace F) (x' : F.obj A') : F.obj A' :=
   F.map (smallExtShearHom p t ≫ pullbackSnd p p hp.surjective)
     ((TangentSpace.objPullbackEquiv F A').symm (x', v))
+
 /-- Characterization of `smallExtAct p t v x'` via any lift `z` in `F(A' ×_k k[ε])` with
 projections `x'` and `v.val`. -/
 theorem smallExtAct_def {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F] [HasSchlessingerH2
@@ -168,18 +182,21 @@ theorem smallExtAct_def {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     = x') (hv : F.map (pullbackSnd _ _ _) z = v.val) : smallExtAct p t v x' = F.map
     (smallExtShearHom p t ≫ pullbackSnd p p hp.surjective) z :=
   congrArg (F.map _) (objPullbackEquiv_eq_symm hx hv).symm
+
 private theorem lift_pullback_fst_apply {A' A'' A B : ArtinLocalAlg W k} {f : A' ⟶ A} {g : A'' ⟶ A}
     (hg : Function.Surjective g.hom.left.hom) (φ : B ⟶ A') (ψ : B ⟶ A'') (h : φ ≫ f = ψ ≫ g) (b :
     B.obj.left) : (((ArtinLocalAlg.isPullback f g hg).lift φ ψ h).hom.left.hom b).1.1 =
     φ.hom.left.hom b := by
   have hf := congrArg (fun θ ↦ θ.hom.left.hom b) ((ArtinLocalAlg.isPullback f g hg).lift_fst φ ψ h)
   rwa [comp_hom_left_hom_apply, pullbackFst_hom_left_hom_apply] at hf
+
 private theorem lift_pullback_snd_apply {A' A'' A B : ArtinLocalAlg W k} {f : A' ⟶ A} {g : A'' ⟶ A}
     (hg : Function.Surjective g.hom.left.hom) (φ : B ⟶ A') (ψ : B ⟶ A'') (h : φ ≫ f = ψ ≫ g) (b :
     B.obj.left) : (((ArtinLocalAlg.isPullback f g hg).lift φ ψ h).hom.left.hom b).1.2 =
     ψ.hom.left.hom b := by
   have hs := congrArg (fun θ ↦ θ.hom.left.hom b) ((ArtinLocalAlg.isPullback f g hg).lift_snd φ ψ h)
   rwa [comp_hom_left_hom_apply, pullbackSnd_hom_left_hom_apply] at hs
+
 /-- The zero tangent vector acts trivially under `smallExtAct`. -/
 @[simp, grind =] theorem smallExtAct_zero {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [hp : IsAnnihilatedHom p] (t :
@@ -204,6 +221,7 @@ private theorem lift_pullback_snd_apply {A' A'' A B : ArtinLocalAlg W k} {f : A'
     k).hom.left.hom a') = 0 := by
     rw [comp_hom_left_hom_apply, fromResidueDualNumbers_hom_left_hom_apply]; rfl
   rw [hsnd0, zero_smul, AnnihilatedKer.zero_val, add_zero]
+
 /-- Additivity `smallExtAct p t (u + v) x' = smallExtAct p t u (smallExtAct p t v x')`. -/
 @[simp, grind =] theorem smallExtAct_add {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [hp : IsAnnihilatedHom p] (t :
@@ -282,6 +300,7 @@ private theorem lift_pullback_snd_apply {A' A'' A B : ArtinLocalAlg W k} {f : A'
       (addDualNumbers_hom_left_hom_apply W k (pairDD.hom.left.hom q)))
     rw [hpair1, hpair2] at hl; exact hl.trans (zero_add _)
   rw [hL1, hL2_snd, hR1, hR2, add_smul, AnnihilatedKer.add_val]; abel
+
 /-- `smallExtAct p t v` preserves fibers of `F.map p`. -/
 @[simp, grind =] theorem smallExtAct_map {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [hp : IsAnnihilatedHom p] (t :
@@ -292,6 +311,7 @@ private theorem lift_pullback_snd_apply {A' A'' A B : ArtinLocalAlg W k} {f : A'
     Category.assoc, smallExtShearHom_fst, Functor.map_comp_apply]
   exact congrArg (F.map p) (congrArg Prod.fst
     ((TangentSpace.objPullbackEquiv F A').apply_symm_apply (x', v)))
+
 /-- Equivariance of `smallExtAct` with respect to natural transformations `η : F ⟶ G`. -/
 @[simp, grind =] theorem app_smallExtAct {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G] (η : F ⟶ G) {A' A :
@@ -308,6 +328,7 @@ private theorem lift_pullback_snd_apply {A' A'' A B : ArtinLocalAlg W k} {f : A'
     (NatTrans.naturality_apply η _ z).symm.trans (congrArg (η.app _) hv)
   exact (NatTrans.naturality_apply η _ z).trans
     (smallExtAct_def p t (TangentSpace.mapLinear η v) (η.app A' x') hgx hgv).symm
+
 private theorem schlessingerPullbackMap_comp_smallExtShearHom {F : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [hp :
     IsAnnihilatedHom p] (t : AnnihilatedKer p) (x' : F.obj A') (v : TangentSpace F) :
@@ -318,6 +339,7 @@ private theorem schlessingerPullbackMap_comp_smallExtShearHom {F : ArtinLocalAlg
     A').apply_symm_apply (x', v))
   refine Prod.ext ?_ (by rw [schlessingerPullbackMap_apply_snd, ← Functor.map_comp_apply]; rfl)
   rw [schlessingerPullbackMap_apply_fst, ← Functor.map_comp_apply, smallExtShearHom_fst, hx]
+
 /-- Under `(H1)`, `smallExtAct` acts transitively on every fiber of `F.map p`. -/
 theorem exists_smallExtAct_eq_of_map_eq {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
     [HasSchlessingerH1 F] [HasSchlessingerH2 F] {A' A : ArtinLocalAlg W k} {p : A' ⟶ A} (hp :
@@ -336,6 +358,7 @@ theorem exists_smallExtAct_eq_of_map_eq {F : ArtinLocalAlg W k ⥤ Type w} [HasS
   have hpair := schlessingerPullbackMap_comp_smallExtShearHom p ⟨t, hker.symm ▸
     Ideal.mem_span_singleton_self t⟩ pair.1 pair.2
   rw [hw_eq, hw] at hpair; obtain ⟨hx1, hact⟩ := Prod.mk.inj hpair.symm; exact ⟨pair.2, hx1 ▸ hact⟩
+
 /-- Under `(H4)`, `(x', v) ↦ (x', smallExtAct p t v x')` is bijective onto the self-fiber product
 of `F.obj A'` over `F.obj A`. -/
 theorem bijective_smallExtAct_pair_of_hasSchlessingerH4 {F : ArtinLocalAlg W k ⥤ Type w}
@@ -361,6 +384,7 @@ theorem bijective_smallExtAct_pair_of_hasSchlessingerH4 {F : ArtinLocalAlg W k �
     exact (schlessingerPullbackMap_comp_smallExtShearHom p tKer x' v).symm
   rw [hcomp]; exact (HasSchlessingerH4.bijective_pullback_self_of_isSmallExtension p hp).comp
     (eShear.bijective.comp (TangentSpace.objPullbackEquiv F A').symm.bijective)
+
 /-- Under `(H4)`, `smallExtAct` is free and transitive on every nonempty fiber of `F.map p`. -/
 theorem existsUnique_smallExtAct_eq_of_map_eq {F : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0
     F] [HasSchlessingerH2 F] [HasSchlessingerH4 F] {A' A : ArtinLocalAlg W k} {p : A' ⟶ A} (hp :
@@ -382,45 +406,54 @@ variable {W : Type u} [CommRing W] {k : Type v} [Field k] [Algebra W k]
 def relPullbackMap {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G) {A' A : ArtinLocalAlg W k} (p :
     A' ⟶ A) (x' : F.obj A') : {q : F.obj A × G.obj A' // G.map p q.2 = η.app A q.1} :=
   ⟨(F.map p x', η.app A' x'), (NatTrans.naturality_apply η p x').symm⟩
+
 /-- Definitional formula for `relPullbackMap η p x'`. -/
 theorem relPullbackMap_def {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G) {A' A : ArtinLocalAlg W
     k} (p : A' ⟶ A) (x' : F.obj A') : relPullbackMap η p x' = ⟨(F.map p x', η.app A' x'),
     (NatTrans.naturality_apply η p x').symm⟩ := rfl
+
 /-- First component of `relPullbackMap η p x'` equals `F.map p x'`. -/
 @[simp, grind =] theorem relPullbackMap_apply_fst {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G)
     {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) (x' : F.obj A') : (relPullbackMap η p x').1.1 = F.map p
     x' := rfl
+
 /-- Second component of `relPullbackMap η p x'` equals `η.app A' x'`. -/
 @[simp, grind =] theorem relPullbackMap_apply_snd {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G)
     {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) (x' : F.obj A') : (relPullbackMap η p x').1.2 = η.app
     A' x' := rfl
+
 /-- Formal smoothness of `η : F ⟶ G` on small extensions in `ArtinLocalAlg W k`. -/
 class IsSmallExtSmoothNatTrans {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G) : Prop where
   /-- Surjectivity of `relPullbackMap η p` along every small extension `p`. -/
   surjective_relPullbackMap_of_isSmallExtension : ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A),
     IsSmallExtension p → Function.Surjective (relPullbackMap η p)
+
 /-- Characterization of `IsSmallExtSmoothNatTrans η` via surjectivity of `relPullbackMap η` along
 every small extension. -/
 @[grind =] theorem isSmallExtSmoothNatTrans_iff {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶
     G) : IsSmallExtSmoothNatTrans η ↔ ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A), IsSmallExtension p
     → Function.Surjective (relPullbackMap η p) :=
   ⟨fun h ↦ h.surjective_relPullbackMap_of_isSmallExtension, fun h ↦ ⟨h⟩⟩
+
 /-- Unobstructedness of `F : ArtinLocalAlg W k ⥤ Type w` along all small extensions. -/
 class IsUnobstructedFunctor (F : ArtinLocalAlg W k ⥤ Type w) : Prop where
   /-- Surjectivity of `F.map p` along every small extension `p`. -/
   surjective_map_of_isSmallExtension {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) :
     IsSmallExtension p → Function.Surjective (F.map p)
+
 /-- Characterization of `IsUnobstructedFunctor F` via surjectivity of `F.map` along every small
 extension. -/
 @[grind =] theorem isUnobstructedFunctor_iff (F : ArtinLocalAlg W k ⥤ Type w) :
     IsUnobstructedFunctor F ↔ ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A), IsSmallExtension p →
     Function.Surjective (F.map p) := ⟨fun h ↦ h.surjective_map_of_isSmallExtension, fun h ↦ ⟨h⟩⟩
+
 /-- Hull (minimally versal) morphism: formally smooth with bijective differential. -/
 class IsHullMorphism {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F] [HasSchlessingerH2 F]
     [HasSchlessingerH0 G] [HasSchlessingerH2 G] (η : F ⟶ G) : Prop extends IsSmallExtSmoothNatTrans
     η where
   /-- Bijectivity of `TangentSpace.mapLinear η`. -/
   bijective_mapLinear : Function.Bijective (TangentSpace.mapLinear η)
+
 /-- Characterization of `IsHullMorphism η` as formal smoothness together with bijectivity of
 `TangentSpace.mapLinear η`. -/
 @[grind =] theorem isHullMorphism_iff {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0
@@ -429,6 +462,7 @@ class IsHullMorphism {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F] 
     :=
   ⟨fun h ↦ ⟨h.toIsSmallExtSmoothNatTrans, h.bijective_mapLinear⟩,
    fun ⟨h₁, h₂⟩ ↦ { toIsSmallExtSmoothNatTrans := h₁, bijective_mapLinear := h₂ }⟩
+
 private theorem surjective_relPullbackMap_of_isIso {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G)
     {A' A : ArtinLocalAlg W k} (e : A' ⟶ A) [IsIso e] : Function.Surjective (relPullbackMap η e) :=
     fun ⟨⟨x, _⟩, hxy⟩ ↦
@@ -437,6 +471,7 @@ private theorem surjective_relPullbackMap_of_isIso {F G : ArtinLocalAlg W k ⥤ 
           Functor.map_id_apply])
     (by rw [relPullbackMap_apply_snd, NatTrans.naturality_apply, ← hxy, ← Functor.map_comp_apply,
           IsIso.hom_inv_id, Functor.map_id_apply]))⟩
+
 private theorem surjective_relPullbackMap_comp {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G) {A''
     A' A : ArtinLocalAlg W k} {p : A'' ⟶ A'} {q : A' ⟶ A} (hp : Function.Surjective (relPullbackMap
     η p)) (hq : Function.Surjective (relPullbackMap η q)) : Function.Surjective (relPullbackMap η
@@ -446,6 +481,7 @@ private theorem surjective_relPullbackMap_comp {F G : ArtinLocalAlg W k ⥤ Type
   refine ⟨x'', Subtype.ext (Prod.ext ?_ (congrArg (fun r ↦ r.1.2) hx''))⟩
   exact (Functor.map_comp_apply F p q x'').trans
     ((congrArg (F.map q) (congrArg (fun r ↦ r.1.1) hx'')).trans (congrArg (fun r ↦ r.1.1) hx'))
+
 /-- Formal smoothness on small extensions propagates to every surjection in `ArtinLocalAlg W k`. -/
 theorem surjective_relPullbackMap_of_surjective {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶ G) [hη
     : IsSmallExtSmoothNatTrans η] {B' B : ArtinLocalAlg W k} {q : B' ⟶ B} (hq : Function.Surjective
@@ -457,12 +493,14 @@ theorem surjective_relPullbackMap_of_surjective {F G : ArtinLocalAlg W k ⥤ Typ
   | of_isIso e => exact surjective_relPullbackMap_of_isIso η e
   | of_isSmallExtension hp => exact hη.surjective_relPullbackMap_of_isSmallExtension _ hp
   | comp _ _ ihf ihg => exact surjective_relPullbackMap_comp η ihf ihg
+
 /-- Formal smoothness is equivalent to surjectivity of `relPullbackMap` on all surjections. -/
 theorem isFormallySmoothNatTrans_iff_forall_surjective {F G : ArtinLocalAlg W k ⥤ Type w} (η : F ⟶
     G) : IsSmallExtSmoothNatTrans η ↔ ∀ {B' B : ArtinLocalAlg W k} (q : B' ⟶ B),
     Function.Surjective q.hom.left.hom → Function.Surjective (relPullbackMap η q) :=
   ⟨fun h _ _ _ hq ↦ @surjective_relPullbackMap_of_surjective _ _ _ _ _ _ _ η h _ _ _ hq,
    fun h ↦ ⟨fun p hp ↦ h p hp.surjective⟩⟩
+
 /-- Under `(H0)` on `F` and `G`, every formally smooth `η : F ⟶ G` is componentwise surjective. -/
 theorem surjective_app_of_isSmallExtSmoothNatTrans {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH0 G] (η : F ⟶ G) [IsSmallExtSmoothNatTrans η] (A :
@@ -471,6 +509,7 @@ theorem surjective_app_of_isSmallExtSmoothNatTrans {F G : ArtinLocalAlg W k ⥤ 
   have := (HasSchlessingerH0.nonempty_unique_residue (F := G)).some
   obtain ⟨x, hx⟩ := surjective_relPullbackMap_of_surjective η A.toResidue_surjective
     ⟨(default, y), Subsingleton.elim _ _⟩; exact ⟨x, congrArg (fun r ↦ r.1.2) hx⟩
+
 /-- A functor `F` is unobstructed iff `F.map q` is surjective for every surjective morphism `q`. -/
 theorem isUnobstructedFunctor_iff_forall_surjective (F : ArtinLocalAlg W k ⥤ Type w) :
     IsUnobstructedFunctor F ↔ ∀ {B' B : ArtinLocalAlg W k} (q : B' ⟶ B), Function.Surjective
@@ -484,12 +523,14 @@ theorem isUnobstructedFunctor_iff_forall_surjective (F : ArtinLocalAlg W k ⥤ T
   have : IsSmallExtSmoothNatTrans τ := ⟨fun p hp ↦ (hiff p).mp
     (h.surjective_map_of_isSmallExtension p hp)⟩
   exact (hiff q).mpr (surjective_relPullbackMap_of_surjective τ hq)
+
 /-- Formal smoothness of `η : F ⟶ G` implies surjectivity of `TangentSpace.mapLinear η`. -/
 theorem surjective_mapLinear_of_isFormallySmoothNatTrans {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G] [HasSchlessingerH2 G]
     (η : F ⟶ G) [IsSmallExtSmoothNatTrans η] : Function.Surjective (TangentSpace.mapLinear η) :=
   fun y ↦ let ⟨x, hx⟩ := surjective_app_of_isSmallExtSmoothNatTrans η (dualNumbers W k) y.val
     ⟨⟨x⟩, TangentSpace.ext hx⟩
+
 /-- Formal smoothness transfers unobstructedness from `F` to `G` under `(H0)`. -/
 theorem isUnobstructedFunctor_of_isFormallySmoothNatTrans {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH0 G] (η : F ⟶ G) [IsSmallExtSmoothNatTrans η]
@@ -497,6 +538,7 @@ theorem isUnobstructedFunctor_of_isFormallySmoothNatTrans {F G : ArtinLocalAlg W
   ⟨fun p hp y ↦ let ⟨x, hx⟩ := surjective_app_of_isSmallExtSmoothNatTrans η _ y
     let ⟨x', hx'⟩ := hF.surjective_map_of_isSmallExtension p hp x
     ⟨η.app _ x', ((NatTrans.naturality_apply η p x').symm.trans (congrArg _ hx')).trans hx⟩⟩
+
 private theorem injective_app_step_of_isHullMorphism {F G : ArtinLocalAlg W k ⥤ Type w}
     [HasSchlessingerH0 F] [HasSchlessingerH1 F] [HasSchlessingerH2 F] [HasSchlessingerH0 G]
     [HasSchlessingerH2 G] [HasSchlessingerH4 G] (η : F ⟶ G) [hη : IsHullMorphism η] {A' A :
@@ -516,6 +558,7 @@ private theorem injective_app_step_of_isHullMorphism {F G : ArtinLocalAlg W k �
     (hw_uniq 0 (smallExtAct_zero p tKer _)).symm
   rw [hη.bijective_mapLinear.1 (hdv0.trans (map_zero (TangentSpace.mapLinear η)).symm),
     smallExtAct_zero]
+
 /-- **Schlessinger's Hull-to-Isomorphism Criterion**: if `η : F ⟶ G` is a hull morphism, `F`
 satisfies `(H1)`, and `G` satisfies `(H4)`, then `η` is a natural isomorphism. -/
 theorem isIso_of_isHullMorphism {F G : ArtinLocalAlg W k ⥤ Type w} [HasSchlessingerH0 F]
@@ -549,14 +592,17 @@ def maxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k] [Algebra
     ((augmentation_hom_apply φ x.1).trans (augmentation_eq_zero_iff.mpr x.2))⟩
   map_id _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Definitional object action of `maxIdealDefFunctor W k` on `A : ArtinLocalAlg W k`. -/
 theorem maxIdealDefFunctor_def (W : Type u) [CommRing W] (k : Type v) [Field k] [Algebra W k] (A :
     ArtinLocalAlg W k) : (maxIdealDefFunctor W k).obj A = maximalIdeal A.obj.left := rfl
+
 /-- Underlying ring element of `(maxIdealDefFunctor W k).map φ x`. -/
 @[simp, grind =] theorem maxIdealDefFunctor_map_coe {W : Type u} [CommRing W] {k : Type v} [Field
     k] [Algebra W k] {A B : ArtinLocalAlg W k} (φ : A ⟶ B) (x : (maxIdealDefFunctor W k).obj A) :
     Subtype.val (p := (· ∈ maximalIdeal B.obj.left)) ((maxIdealDefFunctor W k).map φ x) =
     φ.hom.left.hom (Subtype.val (p := (· ∈ maximalIdeal A.obj.left)) x) := rfl
+
 private theorem bijective_pullback_maxIdealDefFunctor {W : Type u} [CommRing W] {k : Type v} [Field
     k] [Algebra W k] {A' A'' A : ArtinLocalAlg W k} (f : A' ⟶ A) (g : A'' ⟶ A) (hg :
     Function.Surjective g.hom.left.hom) : Function.Bijective (schlessingerPullbackMap
@@ -581,23 +627,28 @@ private theorem bijective_pullback_maxIdealDefFunctor {W : Type u} [CommRing W] 
     exact ⟨(⟨zP, hzP⟩ : maximalIdeal (ArtinLocalAlg.pullback f g hg).obj.left), Subtype.ext
       (Prod.ext (Subtype.ext (pullbackFst_hom_left_hom_apply f g hg zP)) (Subtype.ext
       (pullbackSnd_hom_left_hom_apply f g hg zP)))⟩
+
 /-- `maxIdealDefFunctor W k` satisfies `(H0)`. -/
 instance instHasSchlessingerH0MaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : HasSchlessingerH0 (maxIdealDefFunctor W k) :=
   ⟨⟨⟨⟨(0 : maximalIdeal (residue W k).obj.left)⟩, fun x : maximalIdeal _ ↦ Subtype.ext <|
     (DFunLike.congr_fun augmentation_residue x.1).symm.trans (augmentation_eq_zero_iff.mpr x.2)⟩⟩⟩
+
 /-- `maxIdealDefFunctor W k` satisfies `(H1)`. -/
 instance instHasSchlessingerH1MaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : HasSchlessingerH1 (maxIdealDefFunctor W k) :=
   ⟨fun f g hg ↦ (bijective_pullback_maxIdealDefFunctor f g hg.surjective).2⟩
+
 /-- `maxIdealDefFunctor W k` satisfies `(H2)`. -/
 instance instHasSchlessingerH2MaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : HasSchlessingerH2 (maxIdealDefFunctor W k) :=
   ⟨fun A' ↦ bijective_pullback_maxIdealDefFunctor (toResidue A') (toResidue (dualNumbers W k)) _⟩
+
 /-- `maxIdealDefFunctor W k` satisfies `(H4)`. -/
 instance instHasSchlessingerH4MaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : HasSchlessingerH4 (maxIdealDefFunctor W k) :=
   ⟨fun f hf ↦ bijective_pullback_maxIdealDefFunctor f f hf.surjective⟩
+
 /-- Canonical `k`-linear isomorphism `TangentSpace (maxIdealDefFunctor W k) ≃ₗ[k] k`. -/
 noncomputable def maxIdealTangentLinearEquiv (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : TangentSpace (maxIdealDefFunctor W k) ≃ₗ[k] k :=
@@ -637,10 +688,12 @@ noncomputable def maxIdealTangentLinearEquiv (W : Type u) [CommRing W] (k : Type
     ⟨fun _ _ h ↦ TangentSpace.ext ((maximalIdealDualNumbersEquiv W k).injective h),
      fun c ↦ ⟨⟨(maximalIdealDualNumbersEquiv W k).symm c⟩,
        (maximalIdealDualNumbersEquiv W k).apply_symm_apply c⟩⟩
+
 /-- `maxIdealDefFunctor W k` satisfies `(H3)`. -/
 instance instHasSchlessingerH3MaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : HasSchlessingerH3 (maxIdealDefFunctor W k) :=
   { finite_tangentSpace := Module.Finite.equiv (maxIdealTangentLinearEquiv W k).symm }
+
 /-- `maxIdealDefFunctor W k` is unobstructed. -/
 instance instIsUnobstructedFunctorMaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field
     k] [Algebra W k] : IsUnobstructedFunctor (maxIdealDefFunctor W k) where
@@ -649,6 +702,7 @@ instance instIsUnobstructedFunctorMaxIdealDefFunctor (W : Type u) [CommRing W] (
     refine ⟨(⟨a', ?_⟩ : maximalIdeal A'.obj.left), Subtype.ext ha'⟩
     rw [← augmentation_eq_zero_iff, ← augmentation_hom_apply p, ha']
     exact augmentation_eq_zero_iff.mpr ym.2
+
 private theorem exists_one_add_inv_mem_maximalIdeal {W : Type u} [CommRing W] {k : Type v} [Field
     k] [Algebra W k] {A : ArtinLocalAlg W k} {m : A.obj.left} (hm : m ∈ maximalIdeal A.obj.left) :
     ∃ n ∈ maximalIdeal A.obj.left, (1 + n) * (1 + m) = 1 := by
@@ -661,6 +715,7 @@ private theorem exists_one_add_inv_mem_maximalIdeal {W : Type u} [CommRing W] {k
   rw [map_mul, hu_eq, map_add, map_one, augmentation_eq_zero_iff.mpr hm, add_zero, one_mul] at h1
   exact ⟨↑u⁻¹ - 1, by rw [← augmentation_eq_zero_iff, map_sub, h1, map_one, sub_self],
     by rw [add_sub_cancel, ← hu_eq, Units.inv_mul]⟩
+
 /-- Equivalence relation `x ~ (1 + m) * x` (`m ∈ 𝔪_A`) on `maximalIdeal A.obj.left`. -/
 def unitOrbitSetoid {W : Type u} [CommRing W] {k : Type v} [Field k] [Algebra W k] (A :
     ArtinLocalAlg W k) : Setoid (maximalIdeal A.obj.left) where
@@ -673,10 +728,12 @@ def unitOrbitSetoid {W : Type u} [CommRing W] {k : Type v} [Field k] [Algebra W 
       trans := fun {_ _ _} ⟨m₁, hm₁, h₁⟩ ⟨m₂, hm₂, h₂⟩ ↦
         ⟨m₁ + m₂ + m₂ * m₁, Submodule.add_mem _ (Submodule.add_mem _ hm₁ hm₂)
           (Ideal.mul_mem_left _ m₂ hm₁), by rw [h₂, h₁]; ring⟩ }
+
 /-- Characterization of the `(1 + 𝔪_A)`-orbit equivalence relation on `maximalIdeal A.obj.left`. -/
 @[grind =] theorem unitOrbitSetoid_rel_iff {W : Type u} [CommRing W] {k : Type v} [Field k]
     [Algebra W k] {A : ArtinLocalAlg W k} (x y : maximalIdeal A.obj.left) : (unitOrbitSetoid A).r x
     y ↔ ∃ m ∈ maximalIdeal A.obj.left, y.1 = (1 + m) * x.1 := Iff.rfl
+
 /-- Quotient deformation functor `A ↦ 𝔪_A / (1 + 𝔪_A)` on `ArtinLocalAlg k k`. -/
 def unitOrbitDefFunctor (k : Type u) [Field k] : ArtinLocalAlg k k ⥤ Type u where
   obj A := Quotient (unitOrbitSetoid A)
@@ -689,28 +746,34 @@ def unitOrbitDefFunctor (k : Type u) [Field k] : ArtinLocalAlg k k ⥤ Type u wh
         rw [hy, map_mul, map_add, map_one]⟩)
   map_id _ := ConcreteCategory.hom_ext _ _ <| Quot.ind fun _ ↦ rfl
   map_comp _ _ := ConcreteCategory.hom_ext _ _ <| Quot.ind fun _ ↦ rfl
+
 /-- Definitional object action of `unitOrbitDefFunctor k` on `A : ArtinLocalAlg k k`. -/
 theorem unitOrbitDefFunctor_def (k : Type u) [Field k] (A : ArtinLocalAlg k k) :
     (unitOrbitDefFunctor k).obj A = Quotient (unitOrbitSetoid A) := rfl
+
 /-- Action of `(unitOrbitDefFunctor k).map φ` on a quotient class `Quotient.mk`. -/
 @[simp, grind =] theorem unitOrbitDefFunctor_map_mk {k : Type u} [Field k] {A B : ArtinLocalAlg k
     k} (φ : A ⟶ B) (x : maximalIdeal A.obj.left) : (unitOrbitDefFunctor k).map φ (Quotient.mk
     (unitOrbitSetoid A) x) = Quotient.mk (unitOrbitSetoid B) ⟨φ.hom.left.hom x.1,
     augmentation_eq_zero_iff.mp ((augmentation_hom_apply φ x.1).trans (augmentation_eq_zero_iff.mpr
     x.2))⟩ := rfl
+
 /-- Quotient projection natural transformation `maxIdealDefFunctor k k ⟶ unitOrbitDefFunctor k`. -/
 def toUnitOrbitNatTrans (k : Type u) [Field k] : maxIdealDefFunctor k k ⟶ unitOrbitDefFunctor k
     where
   app A := TypeCat.ofHom (Quotient.mk (unitOrbitSetoid A))
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ rfl
+
 /-- Definitional component formula for `toUnitOrbitNatTrans k`. -/
 theorem toUnitOrbitNatTrans_def (k : Type u) [Field k] (A : ArtinLocalAlg k k) (x :
     (maxIdealDefFunctor k k).obj A) : (toUnitOrbitNatTrans k).app A x = Quotient.mk
     (unitOrbitSetoid A) x := rfl
+
 /-- Evaluating `(toUnitOrbitNatTrans k).app A` on `x` yields `Quotient.mk (unitOrbitSetoid A) x`. -/
 @[simp, grind =] theorem toUnitOrbitNatTrans_app_apply {k : Type u} [Field k] {A : ArtinLocalAlg k
     k} (x : (maxIdealDefFunctor k k).obj A) : (toUnitOrbitNatTrans k).app A x = Quotient.mk
     (unitOrbitSetoid A) x := rfl
+
 /-- `unitOrbitDefFunctor k` satisfies `(H0)`. -/
 instance instHasSchlessingerH0UnitOrbitDefFunctor (k : Type u) [Field k] :
     HasSchlessingerH0 (unitOrbitDefFunctor k) :=
@@ -719,6 +782,7 @@ instance instHasSchlessingerH0UnitOrbitDefFunctor (k : Type u) [Field k] :
       congrArg (Quotient.mk (unitOrbitSetoid (residue k k))) <| Subtype.ext <|
         (DFunLike.congr_fun augmentation_residue x.1).symm.trans
           (augmentation_eq_zero_iff.mpr x.2)⟩⟩⟩
+
 private theorem surjective_pullback_unitOrbitDefFunctor {k : Type u} [Field k] {A' A'' A :
     ArtinLocalAlg k k} (f : A' ⟶ A) (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom) :
     Function.Surjective (schlessingerPullbackMap (unitOrbitDefFunctor k) f g hg) := by
@@ -748,10 +812,12 @@ private theorem surjective_pullback_unitOrbitDefFunctor {k : Type u} [Field k] {
     obtain ⟨k'', hk'', hk_eq⟩ := (unitOrbitSetoid A'').symm ⟨n'', hn'', (rfl : y₂.1 = _)⟩
     exact Quotient.sound ⟨k'', hk'', hk_eq.trans (congrArg ((1 + k'') * ·)
       (pullbackSnd_hom_left_hom_apply f g hg zP).symm)⟩
+
 /-- `unitOrbitDefFunctor k` satisfies `(H1)`. -/
 instance instHasSchlessingerH1UnitOrbitDefFunctor (k : Type u) [Field k] :
     HasSchlessingerH1 (unitOrbitDefFunctor k) :=
   ⟨fun f g hg ↦ surjective_pullback_unitOrbitDefFunctor f g hg.surjective⟩
+
 private theorem bijective_toUnitOrbitNatTrans_dualNumbers (k : Type u) [Field k] :
     Function.Bijective ((toUnitOrbitNatTrans k).app (dualNumbers k k)) := by
   refine ⟨fun x y h ↦ Subtype.ext ?_, Quotient.mk_surjective⟩
@@ -768,6 +834,7 @@ private theorem bijective_toUnitOrbitNatTrans_dualNumbers (k : Type u) [Field k]
           rw [hm_aug, hx_aug, zero_mul, mul_zero, add_zero])
   have hy' : (ym.1 : k[ε]) = (1 + (m : k[ε])) * (xm.1 : k[ε]) := hy
   rw [add_mul, one_mul, hmul0, add_zero] at hy'; exact hy'.symm
+
 /-- `unitOrbitDefFunctor k` satisfies `(H2)`. -/
 instance instHasSchlessingerH2UnitOrbitDefFunctor (k : Type u) [Field k] : HasSchlessingerH2
     (unitOrbitDefFunctor k) where
@@ -796,6 +863,7 @@ instance instHasSchlessingerH2UnitOrbitDefFunctor (k : Type u) [Field k] : HasSc
     refine Quotient.sound ⟨mP, hmP_max, Subtype.ext (Prod.ext hm'_val ?_)⟩
     change z₂.1.1.2 = (1 + d0) * z₁.1.1.2
     have hd0 : d0 = 0 := rfl; rw [hd0, add_zero, one_mul, hd_eq]
+
 /-- The quotient projection `toUnitOrbitNatTrans k` is formally smooth on small extensions. -/
 instance instIsFormallySmoothNatTransToUnitOrbitNatTrans (k : Type u) [Field k] :
     IsSmallExtSmoothNatTrans (toUnitOrbitNatTrans k) where
@@ -812,6 +880,7 @@ instance instIsFormallySmoothNatTransToUnitOrbitNatTrans (k : Type u) [Field k] 
       Subtype.ext (Prod.ext (Subtype.ext ?_) (Quotient.sound ((unitOrbitSetoid A').symm ⟨a',
       ha'_max, rfl⟩)))⟩
     change p.hom.left.hom ((1 + a') * y'.1) = xm.1; rw [map_mul, map_add, map_one, ha', hm_eq']
+
 /-- The quotient projection `toUnitOrbitNatTrans k` is a hull morphism. -/
 instance instIsHullMorphismToUnitOrbitNatTrans (k : Type u) [Field k] :
     IsHullMorphism (toUnitOrbitNatTrans k) :=
@@ -819,6 +888,7 @@ instance instIsHullMorphismToUnitOrbitNatTrans (k : Type u) [Field k] :
       (bijective_toUnitOrbitNatTrans_dualNumbers k).1 (congrArg TangentSpace.val h),
       fun y ↦ let ⟨x, hx⟩ := (bijective_toUnitOrbitNatTrans_dualNumbers k).2 y.val
         ⟨⟨x⟩, TangentSpace.ext hx⟩⟩ }
+
 /-- `unitOrbitDefFunctor k` satisfies `(H3)`. -/
 instance instHasSchlessingerH3UnitOrbitDefFunctor (k : Type u) [Field k] :
     HasSchlessingerH3 (unitOrbitDefFunctor k) :=
@@ -826,6 +896,7 @@ instance instHasSchlessingerH3UnitOrbitDefFunctor (k : Type u) [Field k] :
     HasSchlessingerH3.finite_tangentSpace
   { finite_tangentSpace := Module.Finite.equiv <| LinearEquiv.ofBijective
       (TangentSpace.mapLinear (toUnitOrbitNatTrans k)) IsHullMorphism.bijective_mapLinear }
+
 /-- Sharpness witness: `toUnitOrbitNatTrans k` is not a natural isomorphism over `cubeAlg k k`. -/
 theorem not_isIso_toUnitOrbitNatTrans (k : Type u) [Field k] :
     ¬ IsIso (toUnitOrbitNatTrans k) := fun hIso ↦ by
@@ -838,10 +909,12 @@ theorem not_isIso_toUnitOrbitNatTrans (k : Type u) [Field k] :
       ⟨r, hr, rfl⟩))
   have hsq0 : r * r = 0 := by linear_combination -heq
   exact cubeAlg_root_mul_self_ne_zero k hsq0
+
 /-- Sharpness witness: `unitOrbitDefFunctor k` satisfies `(H0)`–`(H3)` but fails `(H4)`. -/
 theorem not_hasSchlessingerH4_unitOrbitDefFunctor (k : Type u) [Field k] :
     ¬ HasSchlessingerH4 (unitOrbitDefFunctor k) := fun h4 ↦
   let _ := h4; not_isIso_toUnitOrbitNatTrans k (isIso_of_isHullMorphism (toUnitOrbitNatTrans k))
+
 /-- Smooth non-hull witness: there exists a functor `G` satisfying `(H0)` and `(H2)` and a
 small-extension smooth natural transformation `τ : maxIdealDefFunctor W k ⟶ G` that is not a hull
 morphism, since `TangentSpace (maxIdealDefFunctor W k) ≃ₗ[k] k` is nontrivial. -/

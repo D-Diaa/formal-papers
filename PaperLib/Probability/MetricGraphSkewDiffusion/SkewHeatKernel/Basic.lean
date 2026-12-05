@@ -59,6 +59,7 @@ namespace PaperLib.ProbabilityTheory
 /-- Centered 1D Gaussian heat kernel $\phi_t(z) = (2\pi t)^{-1/2} e^{-z^2/(2t)}$ for $t > 0$. -/
 noncomputable def heatKernel1D (t z : ℝ) : ℝ :=
   if 0 < t then gaussianPDFReal 0 t.toNNReal z else 0
+
 /-- Definitional unfolding of `heatKernel1D`. -/
 lemma heatKernel1D_def (t z : ℝ) :
     heatKernel1D t z = if 0 < t then gaussianPDFReal 0 t.toNNReal z else 0 := by rfl
@@ -233,6 +234,7 @@ noncomputable def skewHeatKernel (β t x y : ℝ) : ℝ :=
   else if x = 0 then if 0 ≤ y then (1 + β) * heatKernel1D t y else (1 - β) * heatKernel1D t y
   else if 0 ≤ y then (1 + β) * heatKernel1D t (x - y)
     else heatKernel1D t (x - y) - β * heatKernel1D t (x + y)
+
 /-- Definitional unfolding of `skewHeatKernel`. -/
 lemma skewHeatKernel_def (β t x y : ℝ) : skewHeatKernel β t x y =
     if 0 < x then

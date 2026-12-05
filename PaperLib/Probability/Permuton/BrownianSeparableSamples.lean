@@ -39,10 +39,14 @@ namespace ProbabilityTheory
 /-! ### 1. Finite-Sample Separability, Binomial Descent Law, and Fourth-Moment Bound -/
 
 private def pIcc (t : ℝ) : I := Set.projIcc 0 1 zero_le_one t
+
 private lemma pIcc_coe_of_mem {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : (pIcc t : ℝ) = t := by
   dsimp [pIcc]; rw [Set.coe_projIcc, min_eq_right h1, max_eq_right h0]
+
 private lemma pIcc_coe_val (x : I) : pIcc (x : ℝ) = x := Subtype.ext (pIcc_coe_of_mem x.2.1 x.2.2)
+
 private lemma pIcc_zero : pIcc 0 = 0 := Subtype.ext (pIcc_coe_of_mem le_rfl zero_le_one)
+
 private lemma continuous_pIcc : Continuous pIcc := continuous_projIcc (h := zero_le_one)
 
 private lemma sInf_Icc_eq_of_subset {e : C(I, ℝ)} {a b u v z : I}
@@ -508,9 +512,11 @@ theorem ae_bind_sampledPermLaw_isSeparablePerm_brownianSeparablePermuton (p : un
     using ae_iff.mp hω
 
 private def falseCount {m : ℕ} (s : Fin m → Bool) : ℕ := ∑ j : Fin m, if s j then 0 else 1
+
 private lemma falseCount_le {m : ℕ} (s : Fin m → Bool) : falseCount s ≤ m :=
   (Finset.sum_le_sum fun j _ ↦ show (if s j then 0 else 1) ≤ (1 : ℕ) by
     cases s j <;> simp).trans_eq (by simp)
+
 private lemma falseCount_eq_card_filter {m : ℕ} (s : Fin m → Bool) :
     falseCount s = (Finset.univ.filter fun j : Fin m ↦ s j = false).card := by
   rw [falseCount, Finset.card_filter]; exact Finset.sum_congr rfl fun j _ ↦ by cases s j <;> rfl

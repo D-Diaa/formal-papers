@@ -129,12 +129,16 @@ private lemma sillyCtx_fv_plug_subset_plug (Y : SillyCtx V) (t u : Term V) :
 private lemma rootMult_not_esub (t : Term V) (x : V) (u r' : Term V)
     : ¬ RootMult (.esub t x u) r' :=
   fun h => let ⟨_, _, _, _, _, he, _⟩ := rootMult_iff.mp h; Term.esub_ne_app _ _ _ _ _ he
+
 private lemma rootGCVal_not_var (x : V) (r' : Term V) : ¬ RootGCVal (.var x) r' :=
   fun h => let ⟨_, _, _, _, _, _, _, he, _⟩ := rootGCVal_iff.mp h; Term.var_ne_esub _ _ _ _ he
+
 private lemma rootGCVal_not_lam (x : V) (t r' : Term V) : ¬ RootGCVal (.lam x t) r' :=
   fun h => let ⟨_, _, _, _, _, _, _, he, _⟩ := rootGCVal_iff.mp h; Term.lam_ne_esub _ _ _ _ _ he
+
 private lemma rootGCVal_not_app (t u r' : Term V) : ¬ RootGCVal (.app t u) r' :=
   fun h => let ⟨_, _, _, _, _, _, _, he, _⟩ := rootGCVal_iff.mp h; Term.app_ne_esub _ _ _ _ _ he
+
 private lemma rootExp_not_app {P : WeakCtx V →
     Prop} (t u r' : Term V) : ¬ RootExp P (.app t u) r' :=
   fun h => let ⟨_, _, _, _, _, _, he, _⟩ := rootExp_iff.mp h; Term.app_ne_esub _ _ _ _ _ he
@@ -169,9 +173,11 @@ private lemma isAnswer_subCtx_plug_inv {L : SubCtx V} {t : Term V} (h : IsAnswer
 private lemma IsAnswer.not_stepCbSMult {a t' : Term V} (ha : IsAnswer a) : ¬ StepCbSMult a t' :=
   fun h => (isNormalForm_stepCbSNonGC_iff_isAnswer ha.ofv_eq_empty).mpr ha t'
     (stepCbSNonGC_iff.mpr (Or.inl h))
+
 private lemma IsAnswer.not_stepCbSEaa {a t' : Term V} (ha : IsAnswer a) : ¬ StepCbSEaa a t' :=
   fun h => (isNormalForm_stepCbSNonGC_iff_isAnswer ha.ofv_eq_empty).mpr ha t'
     (stepCbSNonGC_iff.mpr (Or.inr (Or.inl h)))
+
 private lemma IsAnswer.not_stepCbSEyn {a t' : Term V} (ha : IsAnswer a) : ¬ StepCbSEyn a t' :=
   fun h => (isNormalForm_stepCbSNonGC_iff_isAnswer ha.ofv_eq_empty).mpr ha t'
     (stepCbSNonGC_iff.mpr (Or.inr (Or.inr h)))

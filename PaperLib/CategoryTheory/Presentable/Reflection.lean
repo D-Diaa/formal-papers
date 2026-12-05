@@ -578,7 +578,9 @@ private instance instIsLocallyPresentableUnder {C₀ : Type (w + 1)} [Category.{
 section TransfiniteChain
 variable {E : Type (w + 1)} [Category.{w} E] [HasLimitsOfSize.{w, w} E]
 private abbrev OrdIio (α : Ordinal.{w}) : Type (w + 1) := { ξ : Ordinal.{w} // ξ < α }
+
 private instance instSmallOrdIio (α : Ordinal.{w}) : Small.{w} (OrdIio α) := Ordinal.small_Iio α
+
 private instance instHasLimitsOfShapeOrdIioOp (α : Ordinal.{w}) :
     HasLimitsOfShape (OrdIio α)ᵒᵖ E :=
   have _ : Small.{w} (OrdIio α)ᵒᵖ := Opposite.small
@@ -587,8 +589,10 @@ private instance instHasLimitsOfShapeOrdIioOp (α : Ordinal.{w}) :
 
 private abbrev iioIncl {β α : Ordinal.{w}} (h : β ≤ α) : (OrdIio β)ᵒᵖ ⥤ (OrdIio α)ᵒᵖ where
   obj x := op ⟨x.unop.1, x.unop.2.trans_le h⟩; map f := (homOfLE (leOfHom f.unop)).op
+
 private noncomputable abbrev stepObj (kill : E → E) (α : Ordinal.{w}) (F : (OrdIio α)ᵒᵖ ⥤ E) : E :=
   limit F ⨯ kill (limit F)
+
 private noncomputable abbrev stepLeg (kill : E → E) (α : Ordinal.{w})
     (F : (OrdIio α)ᵒᵖ ⥤ E) (ξ : OrdIio α) : stepObj kill α F ⟶ F.obj (op ξ) :=
   prod.fst ≫ limit.π F (op ξ)
@@ -803,6 +807,7 @@ end VopenkaReflection
 section Benchmarks
 /-- The object property `fun X : Type u ↦ Subsingleton X` cutting out subsingleton types. -/
 abbrev subsingletonObjectProperty : ObjectProperty (Type u) := fun X : Type u ↦ Subsingleton X
+
 /-- The object property `fun X : Type u ↦ Nonempty X` cutting out nonempty types. -/
 abbrev nonemptyObjectProperty : ObjectProperty (Type u) := fun X : Type u ↦ Nonempty X
 

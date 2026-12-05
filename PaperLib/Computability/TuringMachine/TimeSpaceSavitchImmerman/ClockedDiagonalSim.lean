@@ -94,8 +94,10 @@ lemma bitsVal_def (v : List Bool) :
   | true :: bs => false :: incBits bs
 
 @[simp, grind =] lemma incBits_nil : incBits [] = [true] := rfl
+
 @[simp, grind =] lemma incBits_cons_false (bs : List Bool) :
     incBits (false :: bs) = true :: bs := rfl
+
 @[simp, grind =] lemma incBits_cons_true (bs : List Bool) :
     incBits (true :: bs) = false :: incBits bs := rfl
 
@@ -106,8 +108,10 @@ lemma bitsVal_def (v : List Bool) :
   | true :: bs => false :: bs
 
 @[simp, grind =] lemma decBits_nil : decBits [] = [] := rfl
+
 @[simp, grind =] lemma decBits_cons_false (bs : List Bool) :
     decBits (false :: bs) = true :: decBits bs := rfl
+
 @[simp, grind =] lemma decBits_cons_true (bs : List Bool) :
     decBits (true :: bs) = false :: bs := rfl
 
@@ -193,8 +197,10 @@ theorem length_incBits_le (v : List Bool) : (incBits v).length ≤ v.length + 1 
   | _ => 0
 
 @[simp, grind =] lemma trailingOnes_nil : trailingOnes [] = 0 := rfl
+
 @[simp, grind =] lemma trailingOnes_cons_true (bs : List Bool) :
     trailingOnes (true :: bs) = trailingOnes bs + 1 := rfl
+
 @[simp, grind =] lemma trailingOnes_cons_false (bs : List Bool) :
     trailingOnes (false :: bs) = 0 := rfl
 
@@ -210,8 +216,10 @@ theorem length_incBits_le (v : List Bool) : (incBits v).length ≤ v.length + 1 
   | _ => 0
 
 @[simp, grind =] lemma trailingZeros_nil : trailingZeros [] = 0 := rfl
+
 @[simp, grind =] lemma trailingZeros_cons_false (bs : List Bool) :
     trailingZeros (false :: bs) = trailingZeros bs + 1 := rfl
+
 @[simp, grind =] lemma trailingZeros_cons_true (bs : List Bool) :
     trailingZeros (true :: bs) = 0 := rfl
 
@@ -365,12 +373,16 @@ instance instDecidableEqLoc : (p : RegProg σ k αΓ Γ) → DecidableEq p.Loc
   | .whileLoop _ _ => some (Sum.inl ())
 
 @[simp] lemma entry_skip : (skip (σ := σ) (k := k) (αΓ := αΓ) (Γ := Γ)).entry = none := rfl
+
 @[simp] lemma entry_act (f : RegTapeAction σ k αΓ Γ) : (act f).entry = some () := rfl
+
 @[simp] lemma entry_seq (p₁ p₂ : RegProg σ k αΓ Γ) :
     (p₁.seq p₂).entry =
       match p₁.entry with | some q => some (Sum.inl q) | none => p₂.entry.map Sum.inr := rfl
+
 @[simp] lemma entry_ite (c : RegTapeTest σ k αΓ Γ) (p₁ p₂ : RegProg σ k αΓ Γ) :
     (ite c p₁ p₂).entry = some (Sum.inl ()) := rfl
+
 @[simp] lemma entry_whileLoop (c : RegTapeTest σ k αΓ Γ) (b : RegProg σ k αΓ Γ) :
     (whileLoop c b).entry = some (Sum.inl ()) := rfl
 
@@ -404,28 +416,34 @@ instance instDecidableEqLoc : (p : RegProg σ k αΓ Γ) → DecidableEq p.Loc
     (p₁.seq p₂).stepLoc (.inl q₁) r a w =
       let res := p₁.stepLoc q₁ r a w
       (match res.1 with | some q₁' => some (.inl q₁') | none => p₂.entry.map .inr, res.2) := rfl
+
 @[simp] lemma stepLoc_seq_inr (p₁ p₂ : RegProg σ k αΓ Γ) (q₂ : p₂.Loc) (r : σ) (a : Option αΓ)
     (w : Fin k → Option Γ) :
     (p₁.seq p₂).stepLoc (.inr q₂) r a w =
       let res := p₂.stepLoc q₂ r a w; (res.1.map .inr, res.2) := rfl
+
 @[simp] lemma stepLoc_ite_inl (c : RegTapeTest σ k αΓ Γ) (p₁ p₂ : RegProg σ k αΓ Γ) (r : σ)
     (a : Option αΓ) (w : Fin k → Option Γ) :
     (ite c p₁ p₂).stepLoc (.inl ()) r a w =
       (if c r a w then p₁.entry.map (.inr ∘ .inl) else p₂.entry.map (.inr ∘ .inr),
         r, TapeAction.noop a w) := rfl
+
 @[simp] lemma stepLoc_ite_inr_inl (c : RegTapeTest σ k αΓ Γ) (p₁ p₂ : RegProg σ k αΓ Γ)
     (q₁ : p₁.Loc) (r : σ) (a : Option αΓ) (w : Fin k → Option Γ) :
     (ite c p₁ p₂).stepLoc (.inr (.inl q₁)) r a w =
       let res := p₁.stepLoc q₁ r a w; (res.1.map (.inr ∘ .inl), res.2) := rfl
+
 @[simp] lemma stepLoc_ite_inr_inr (c : RegTapeTest σ k αΓ Γ) (p₁ p₂ : RegProg σ k αΓ Γ)
     (q₂ : p₂.Loc) (r : σ) (a : Option αΓ) (w : Fin k → Option Γ) :
     (ite c p₁ p₂).stepLoc (.inr (.inr q₂)) r a w =
       let res := p₂.stepLoc q₂ r a w; (res.1.map (.inr ∘ .inr), res.2) := rfl
+
 @[simp] lemma stepLoc_whileLoop_inl (c : RegTapeTest σ k αΓ Γ) (b : RegProg σ k αΓ Γ) (r : σ)
     (a : Option αΓ) (w : Fin k → Option Γ) :
     (whileLoop c b).stepLoc (.inl ()) r a w =
       (if c r a w then match b.entry with | some q => some (.inr q) | none => some (.inl ())
         else none, r, TapeAction.noop a w) := rfl
+
 @[simp] lemma stepLoc_whileLoop_inr (c : RegTapeTest σ k αΓ Γ) (b : RegProg σ k αΓ Γ)
     (q : b.Loc) (r : σ) (a : Option αΓ) (w : Fin k → Option Γ) :
     (whileLoop c b).stepLoc (.inr q) r a w =

@@ -85,30 +85,37 @@ of `P : Measure X` along `π : X → Y` if `π` is measurable and
 `(P.map π) ⊗ₘ κ = P.map (fun x ↦ (π x, x))`. -/
 def IsRegularConditionalKernel (P : Measure X) (π : X → Y) (κ : Kernel Y X) : Prop :=
   IsMarkovKernel κ ∧ Measurable π ∧ (P.map π) ⊗ₘ κ = P.map (fun x ↦ (π x, x))
+
 /-- Definitional equality for `IsRegularConditionalKernel`. -/
 theorem isRegularConditionalKernel_def (P : Measure X) (π : X → Y) (κ : Kernel Y X) :
     IsRegularConditionalKernel P π κ =
       (IsMarkovKernel κ ∧ Measurable π ∧ (P.map π) ⊗ₘ κ = P.map (fun x ↦ (π x, x))) := by rfl
+
 /-- Characterization of `IsRegularConditionalKernel` by its defining conjunction. -/
 @[grind =]
 theorem isRegularConditionalKernel_iff {P : Measure X} {π : X → Y} {κ : Kernel Y X} :
     IsRegularConditionalKernel P π κ ↔
       IsMarkovKernel κ ∧ Measurable π ∧ (P.map π) ⊗ₘ κ = P.map (fun x ↦ (π x, x)) := by rfl
+
 /-- A regular conditional kernel is a Markov kernel. -/
 theorem IsRegularConditionalKernel.isMarkovKernel {P : Measure X} {π : X → Y} {κ : Kernel Y X}
     (h : IsRegularConditionalKernel P π κ) : IsMarkovKernel κ := h.1
+
 /-- The conditioning map of a regular conditional kernel is measurable. -/
 theorem IsRegularConditionalKernel.measurable {P : Measure X} {π : X → Y} {κ : Kernel Y X}
     (h : IsRegularConditionalKernel P π κ) : Measurable π := h.2.1
+
 /-- The joint composition-product identity of a regular conditional kernel. -/
 theorem IsRegularConditionalKernel.compProd_eq {P : Measure X} {π : X → Y} {κ : Kernel Y X}
     (h : IsRegularConditionalKernel P π κ) :
     (P.map π) ⊗ₘ κ = P.map (fun x ↦ (π x, x)) := h.2.2
+
 /-- A regular conditional kernel yields `ProbabilityTheory.HasCondDistrib id π κ P`. -/
 theorem IsRegularConditionalKernel.hasCondDistrib {P : Measure X} {π : X → Y} {κ : Kernel Y X}
     (h : IsRegularConditionalKernel P π κ) : HasCondDistrib id π κ P where
   aemeasurable := (h.measurable.prodMk measurable_id).aemeasurable
   map_eq := h.compProd_eq.symm
+
 /-- Characterization of `IsRegularConditionalKernel` via set Lebesgue integrals over rectangles. -/
 theorem isRegularConditionalKernel_iff_setLIntegral {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} :
@@ -129,6 +136,7 @@ theorem isRegularConditionalKernel_iff_setLIntegral {P : Measure X} [IsProbabili
     refine ⟨hκ, hπ, Measure.ext_prod fun {t s} ht hs ↦ ?_⟩
     rw [Measure.compProd_apply_prod ht hs, hrect s t hs ht]
     exact (Measure.map_apply (hπ.prodMk measurable_id) (ht.prod hs)).symm
+
 /-- Marginalization of a regular conditional kernel recovers `P`: `κ ∘ₘ (P.map π) = P`. -/
 theorem IsRegularConditionalKernel.comp_map_eq {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ) :
@@ -140,6 +148,7 @@ theorem IsRegularConditionalKernel.comp_map_eq {P : Measure X} [IsProbabilityMea
     _ = P.map (Prod.snd ∘ fun x ↦ (π x, x)) :=
         Measure.map_map measurable_snd (h.measurable.prodMk measurable_id)
     _ = P := Measure.map_id
+
 /-- Existence of a regular conditional kernel on a nonempty standard Borel space via
 `ProbabilityTheory.condDistrib`. -/
 theorem isRegularConditionalKernel_condDistrib [StandardBorelSpace X] [Nonempty X]
@@ -147,6 +156,7 @@ theorem isRegularConditionalKernel_condDistrib [StandardBorelSpace X] [Nonempty 
     IsRegularConditionalKernel P π (condDistrib id π P) :=
   ⟨inferInstance, hπ, ((condDistrib_ae_eq_iff_measure_eq_compProd hπ.aemeasurable
     measurable_id.aemeasurable (condDistrib id π P)).mp Filter.EventuallyEq.rfl).symm⟩
+
 /-- Almost-everywhere uniqueness of regular conditional kernels under `P.map π`. -/
 theorem IsRegularConditionalKernel.ae_eq [MeasurableSpace.CountableOrCountablyGenerated Y X]
     {P : Measure X} [IsProbabilityMeasure P] {π : X → Y} {κ₁ κ₂ : Kernel Y X}
@@ -154,12 +164,14 @@ theorem IsRegularConditionalKernel.ae_eq [MeasurableSpace.CountableOrCountablyGe
     κ₁ =ᵐ[P.map π] κ₂ := by
   have := h₁.isMarkovKernel; have := h₂.isMarkovKernel; have := isProbMap (P := P) h₁.measurable
   exact Kernel.ae_eq_of_compProd_eq (h₁.compProd_eq.trans h₂.compProd_eq.symm)
+
 /-- Any regular conditional kernel agrees a.e. with `condDistrib id π P` under `P.map π`. -/
 theorem IsRegularConditionalKernel.ae_eq_condDistrib [StandardBorelSpace X] [Nonempty X]
     {P : Measure X} [IsProbabilityMeasure P] {π : X → Y} {κ : Kernel Y X}
     (h : IsRegularConditionalKernel P π κ) :
     κ =ᵐ[P.map π] condDistrib id π P :=
   h.ae_eq (isRegularConditionalKernel_condDistrib h.measurable)
+
 /-- Almost-sure fiber concentration: when the diagonal of `Y` is measurable, for `(P.map π)`-a.e.
 `y`, the kernel measure `κ y` concentrates on `{x | π x = y}`. -/
 theorem IsRegularConditionalKernel.ae_fiber_concentrated {P : Measure X} [IsProbabilityMeasure P]
@@ -176,6 +188,7 @@ theorem IsRegularConditionalKernel.ae_fiber_concentrated {P : Measure X} [IsProb
     have hpair : Measurable (fun x : X ↦ (π x, x)) := h.measurable.prodMk measurable_id
     rw [Measure.map_apply hpair hS.compl, hpre, measure_empty]
   exact Measure.ae_ae_of_ae_compProd hae
+
 /-- Almost-sure unit mass on point fibers `π ⁻¹' {y}` under measurable diagonal and singletons. -/
 theorem IsRegularConditionalKernel.ae_measure_preimage_singleton_eq_one
     {P : Measure X} [IsProbabilityMeasure P] [MeasurableSingletonClass Y]
@@ -188,6 +201,7 @@ theorem IsRegularConditionalKernel.ae_measure_preimage_singleton_eq_one
   have hsum : κ y (π ⁻¹' {y}) + κ y (π ⁻¹' {y})ᶜ = 1 := by
     rw [measure_add_measure_compl (h.measurable (measurableSet_singleton y)), measure_univ]
   simpa [hcompl] using hsum
+
 /-- Fiber concentration for second-countable Hausdorff Borel target spaces. -/
 theorem IsRegularConditionalKernel.ae_fiber_concentrated_of_t2
     [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [BorelSpace Y]
@@ -195,6 +209,7 @@ theorem IsRegularConditionalKernel.ae_fiber_concentrated_of_t2
     (h : IsRegularConditionalKernel P π κ) :
     ∀ᵐ y ∂(P.map π), ∀ᵐ x ∂(κ y), π x = y :=
   h.ae_fiber_concentrated isClosed_diagonal.measurableSet
+
 /-- Fiber concentration for countable discrete target spaces. -/
 theorem IsRegularConditionalKernel.ae_fiber_concentrated_of_countable
     [Countable Y] [MeasurableSingletonClass Y]
@@ -208,6 +223,7 @@ theorem IsRegularConditionalKernel.ae_fiber_concentrated_of_countable
     exact MeasurableSet.iUnion fun y ↦
       (measurableSet_singleton y).prod (measurableSet_singleton y)
   exact h.ae_fiber_concentrated hdiag
+
 /-- Pushforward functoriality along a measurable map `f : X → X'` factoring `π = π' ∘ f`. -/
 theorem IsRegularConditionalKernel.map_codomain {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -225,6 +241,7 @@ theorem IsRegularConditionalKernel.map_codomain {P : Measure X} [IsProbabilityMe
     _ = P.map ((fun x' ↦ (π' x', x')) ∘ f) := by congr 1; ext x <;> simp [← hfac]
     _ = (P.map f).map (fun x' ↦ (π' x', x')) :=
         (Measure.map_map (hπ'.prodMk measurable_id) hf).symm
+
 /-- Pushforward of a regular conditional kernel along any measurable `f : X → X'` yields
 `HasCondDistrib f π (κ.map f) P`. -/
 theorem IsRegularConditionalKernel.hasCondDistrib_map {P : Measure X} [IsProbabilityMeasure P]
@@ -233,6 +250,7 @@ theorem IsRegularConditionalKernel.hasCondDistrib_map {P : Measure X} [IsProbabi
     HasCondDistrib f π (κ.map f) P := by
   have := h.isMarkovKernel
   simpa using h.hasCondDistrib.comp_left hf
+
 /-- Composition of regular conditional kernels along a tower `X → Y → W`. -/
 theorem IsRegularConditionalKernel.comp {P : Measure X} [IsProbabilityMeasure P]
     {π₁ : X → Y} {π₂ : Y → W} {κ₁ : Kernel Y X} {κ₂ : Kernel W Y}
@@ -274,18 +292,22 @@ variable {X Y W E : Type*} [mX : MeasurableSpace X] [mY : MeasurableSpace Y]
 /-- Kernel conditional expectation `y ↦ ∫ x, Z x ∂(κ y)` with respect to `κ : Kernel Y X`. -/
 noncomputable def kernelCondExp (κ : Kernel Y X) (Z : X → E) (y : Y) : E :=
   ∫ x, Z x ∂(κ y)
+
 /-- Definitional equality for `kernelCondExp`. -/
 theorem kernelCondExp_def (κ : Kernel Y X) (Z : X → E) :
     kernelCondExp κ Z = fun y ↦ ∫ x, Z x ∂(κ y) := by rfl
+
 /-- Evaluation formula for `kernelCondExp`. -/
 @[simp]
 theorem kernelCondExp_apply (κ : Kernel Y X) (Z : X → E) (y : Y) :
     kernelCondExp κ Z y = ∫ x, Z x ∂(κ y) := by rfl
+
 /-- Strong measurability of `kernelCondExp κ Z` for strongly measurable `Z`. -/
 theorem stronglyMeasurable_kernelCondExp {κ : Kernel Y X}
     {Z : X → E} (hZ : StronglyMeasurable Z) :
     StronglyMeasurable (kernelCondExp κ Z) :=
   hZ.integral_kernel
+
 /-- A.e. strong measurability of `kernelCondExp κ Z` under `P.map π`. -/
 theorem aestronglyMeasurable_kernelCondExp {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -295,6 +317,7 @@ theorem aestronglyMeasurable_kernelCondExp {P : Measure X} [IsProbabilityMeasure
   have hmk : AEStronglyMeasurable Z ((κ ∘ₖ Kernel.const Unit (P.map π)) ()) := by
     rw [← Measure.comp_eq_comp_const_apply, h.comp_map_eq]; exact hZ
   simpa [kernelCondExp_def] using hmk.integral_kernel_comp
+
 omit [NormedSpace ℝ E] in
 /-- Almost-everywhere fiberwise integrability of `Z` under a regular conditional kernel. -/
 theorem ae_integrable_of_isRegularConditionalKernel {P : Measure X} [IsProbabilityMeasure P]
@@ -303,6 +326,7 @@ theorem ae_integrable_of_isRegularConditionalKernel {P : Measure X} [IsProbabili
     ∀ᵐ y ∂(P.map π), Integrable Z (κ y) := by
   have := h.isMarkovKernel; have := isProbMap (P := P) h.measurable
   exact Measure.ae_integrable_of_integrable_comp (h.comp_map_eq.symm ▸ hZ)
+
 /-- Integrability of `kernelCondExp κ Z` with respect to `P.map π`. -/
 theorem integrable_kernelCondExp {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -312,6 +336,7 @@ theorem integrable_kernelCondExp {P : Measure X} [IsProbabilityMeasure P]
   have hZ' : Integrable Z ((κ ∘ₖ Kernel.const Unit (P.map π)) ()) := by
     rw [← Measure.comp_eq_comp_const_apply, h.comp_map_eq]; exact hZ
   simpa [kernelCondExp_def] using hZ'.integral_comp
+
 /-- Disintegration formula for Lebesgue integrals of measurable nonnegative functions. -/
 theorem disintegration_lintegral_eq {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -323,6 +348,7 @@ theorem disintegration_lintegral_eq {P : Measure X} [IsProbabilityMeasure P]
           (lintegral_map (hf.comp measurable_snd) (h.measurable.prodMk measurable_id)).symm
     _ = ∫⁻ p, f p.2 ∂((P.map π) ⊗ₘ κ) := by rw [h.compProd_eq]
     _ = ∫⁻ y, (∫⁻ x, f x ∂(κ y)) ∂(P.map π) := Measure.lintegral_compProd (hf.comp measurable_snd)
+
 /-- Disintegration / Fubini formula for Bochner integrals of integrable Banach-space functions. -/
 theorem disintegration_fubini_eq {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -337,6 +363,7 @@ theorem disintegration_fubini_eq {P : Measure X} [IsProbabilityMeasure P]
             (h.compProd_eq ▸ hZprod.aestronglyMeasurable)).symm
     _ = ∫ p, Z p.2 ∂((P.map π) ⊗ₘ κ) := by rw [h.compProd_eq]
     _ = ∫ y, kernelCondExp κ Z y ∂(P.map π) := Measure.integral_compProd hZprod
+
 /-- Disintegration / Fubini formula pulled back to the ambient probability space `(X, P)`. -/
 theorem disintegration_fubini_comp_eq {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -345,6 +372,7 @@ theorem disintegration_fubini_comp_eq {P : Measure X} [IsProbabilityMeasure P]
   rw [disintegration_fubini_eq h hZ]
   exact integral_map h.measurable.aemeasurable
     (aestronglyMeasurable_kernelCondExp h hZ.aestronglyMeasurable)
+
 /-- Bridge to Mathlib's conditional expectation: `kernelCondExp κ Z ∘ π =ᵐ[P] P[Z | mY.comap π]`. -/
 theorem kernelCondExp_comp_ae_eq_condExp [CompleteSpace E] {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -377,6 +405,7 @@ theorem kernelCondExp_comp_ae_eq_condExp [CompleteSpace E] {P : Measure X} [IsPr
     _ = ∫ x in π ⁻¹' t, Z x ∂P := by
           have hpre : (fun x : X ↦ (π x, x)) ⁻¹' (t ×ˢ Set.univ) = π ⁻¹' t := by ext x; simp
           rw [hpre]
+
 /-- Pull-out-what-is-known for scalar-valued factors (general Banach codomain `E`). -/
 theorem kernelCondExp_smul_comp_ae {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -386,18 +415,21 @@ theorem kernelCondExp_smul_comp_ae {P : Measure X} [IsProbabilityMeasure P]
   simp only [kernelCondExp_apply]
   rw [← integral_smul]
   exact integral_congr_ae (hy.mono fun _ hx ↦ by dsimp only; rw [hx])
+
 /-- Pull-out-what-is-known for real-valued random variables. -/
 theorem kernelCondExp_mul_comp_ae {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
     (hdiag : MeasurableSet (Set.diagonal Y)) {g : Y → ℝ} {Z : X → ℝ} :
     ∀ᵐ y ∂(P.map π), kernelCondExp κ (fun x ↦ g (π x) * Z x) y = g y * kernelCondExp κ Z y :=
   kernelCondExp_smul_comp_ae h hdiag
+
 /-- Doob–Dynkin measurability inclusion for `kernelCondExp κ Z ∘ π`. -/
 theorem comap_kernelCondExp_comp_le [MeasurableSpace E] [BorelSpace E]
     {π : X → Y} {κ : Kernel Y X}
     {Z : X → E} (hZ : StronglyMeasurable Z) :
     (inferInstance : MeasurableSpace E).comap (kernelCondExp κ Z ∘ π) ≤ mY.comap π :=
   ((stronglyMeasurable_kernelCondExp hZ).measurable.comp (comap_measurable π)).comap_le
+
 /-- Doob–Dynkin factorization bridge: every `mY.comap π`-measurable function `g : X → ℝ` factors
 as `g = h ∘ π` for a measurable `h : Y → ℝ`, with `kernelCondExp κ g =ᵐ[P.map π] h`. -/
 theorem exists_doobDynkin_factor_kernelCondExp_ae_eq {P : Measure X} [IsProbabilityMeasure P]
@@ -431,6 +463,7 @@ theorem towerProperty_conditionalKernel {P : Measure X} [IsProbabilityMeasure P]
   have := h₁.isMarkovKernel; have := h₂.isMarkovKernel
   filter_upwards [ae_integrable_of_isRegularConditionalKernel (h₁.comp h₂) hZ] with w hw
   exact (Kernel.integral_comp hw).symm
+
 /-- Tower property against an arbitrary regular conditional kernel `κ₁₂` for `π₂ ∘ π₁`. -/
 theorem towerProperty_conditionalKernel_of_isRegular
     [MeasurableSpace.CountableOrCountablyGenerated W X] {P : Measure X} [IsProbabilityMeasure P]
@@ -460,6 +493,7 @@ theorem conditionalJensen_kernel_pointwise {κ : Kernel Y X} [IsMarkovKernel κ]
     (hZ : Integrable Z (κ y)) (hφZ : Integrable (φ ∘ Z) (κ y)) :
     φ (kernelCondExp κ Z y) ≤ kernelCondExp κ (φ ∘ Z) y :=
   hφ.map_integral_le hcont hs hmem hZ hφZ
+
 /-- Almost-everywhere conditional Jensen inequality for a regular conditional kernel. -/
 theorem conditionalJensen_kernel_le {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -473,6 +507,7 @@ theorem conditionalJensen_kernel_le {P : Measure X} [IsProbabilityMeasure P]
   filter_upwards [hmem_ae, ae_integrable_of_isRegularConditionalKernel h hZ,
     ae_integrable_of_isRegularConditionalKernel h hφZ] with y hym hyZ hyφZ
   exact conditionalJensen_kernel_pointwise hφ hcont hs hym hyZ hyφZ
+
 /-- Rao–Blackwell convex risk reduction under a regular conditional kernel. -/
 theorem raoBlackwell_convexRisk_le {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -496,31 +531,39 @@ variable {X Y : Type*} [mX : MeasurableSpace X] [mY : MeasurableSpace Y]
 /-- Kernel conditional variance `y ↦ Var[Z; κ y]`. -/
 noncomputable def kernelCondVar (κ : Kernel Y X) (Z : X → ℝ) (y : Y) : ℝ :=
   ProbabilityTheory.variance Z (κ y)
+
 /-- Definitional equality for `kernelCondVar`. -/
 theorem kernelCondVar_def (κ : Kernel Y X) (Z : X → ℝ) :
     kernelCondVar κ Z = fun y ↦ ProbabilityTheory.variance Z (κ y) := by rfl
+
 /-- Evaluation formula for `kernelCondVar`. -/
 @[simp]
 theorem kernelCondVar_apply (κ : Kernel Y X) (Z : X → ℝ) (y : Y) :
     kernelCondVar κ Z y = ProbabilityTheory.variance Z (κ y) := by rfl
+
 /-- Kernel conditional covariance `y ↦ cov[Z, W; κ y]`. -/
 noncomputable def kernelCondCov (κ : Kernel Y X) (Z W : X → ℝ) (y : Y) : ℝ :=
   ProbabilityTheory.covariance Z W (κ y)
+
 /-- Definitional equality for `kernelCondCov`. -/
 theorem kernelCondCov_def (κ : Kernel Y X) (Z W : X → ℝ) :
     kernelCondCov κ Z W = fun y ↦ ProbabilityTheory.covariance Z W (κ y) := by rfl
+
 /-- Evaluation formula for `kernelCondCov`. -/
 @[simp]
 theorem kernelCondCov_apply (κ : Kernel Y X) (Z W : X → ℝ) (y : Y) :
     kernelCondCov κ Z W y = ProbabilityTheory.covariance Z W (κ y) := by rfl
+
 /-- Kernel conditional variance is pointwise nonnegative. -/
 theorem kernelCondVar_nonneg (κ : Kernel Y X) (Z : X → ℝ) (y : Y) :
     0 ≤ kernelCondVar κ Z y :=
   variance_nonneg Z (κ y)
+
 /-- Self-covariance agrees with variance under a.e. measurability. -/
 theorem kernelCondCov_self {κ : Kernel Y X} {Z : X → ℝ} {y : Y} (hZ : AEMeasurable Z (κ y)) :
     kernelCondCov κ Z Z y = kernelCondVar κ Z y :=
   covariance_self hZ
+
 private lemma ae_memLp_two_of_isRegular {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
     {Z : X → ℝ} (hZ : MemLp Z 2 P) :
@@ -531,6 +574,7 @@ private lemma ae_memLp_two_of_isRegular {P : Measure X} [IsProbabilityMeasure P]
   filter_upwards [show ∀ᵐ y ∂(P.map π), AEStronglyMeasurable Z (κ y) by simpa using hasm_comp.comp,
     ae_integrable_of_isRegularConditionalKernel h hZ.integrable_sq] with y hyasm hysq
   exact (memLp_two_iff_integrable_sq hyasm).mpr hysq
+
 /-- Square-integrability is preserved by `kernelCondExp` (`L²` contraction). -/
 theorem memLp_two_kernelCondExp {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -547,6 +591,7 @@ theorem memLp_two_kernelCondExp {P : Measure X} [IsProbabilityMeasure P]
   refine Integrable.mono' (integrable_kernelCondExp h hZ.integrable_sq) (hasm.pow 2) ?_
   filter_upwards [hjensen] with y hy
   rwa [Real.norm_of_nonneg (sq_nonneg _)]
+
 /-- Law of total covariance for a regular conditional kernel. -/
 theorem lawOfTotalCovariance {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -574,6 +619,7 @@ theorem lawOfTotalCovariance {P : Measure X} [IsProbabilityMeasure P]
     ← disintegration_fubini_eq h (hZ.integrable one_le_two),
     ← disintegration_fubini_eq h (hW.integrable one_le_two)]
   ring
+
 /-- Eve's law (law of total variance). -/
 theorem conditionalVariance_eveLaw {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -590,6 +636,7 @@ theorem conditionalVariance_eveLaw {P : Measure X} [IsProbabilityMeasure P]
     covariance_self hEZ.aestronglyMeasurable.aemeasurable,
     integral_congr_ae hcov_eq] at htot
   exact htot
+
 /-- Rao–Blackwell variance reduction: `Var[kernelCondExp κ Z; P.map π] ≤ Var[Z; P]`. -/
 theorem variance_kernelCondExp_le {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -599,6 +646,7 @@ theorem variance_kernelCondExp_le {P : Measure X} [IsProbabilityMeasure P]
   have hnn : 0 ≤ ∫ y, kernelCondVar κ Z y ∂(P.map π) :=
     integral_nonneg fun y ↦ kernelCondVar_nonneg κ Z y
   linarith
+
 /-- Expected conditional variance is bounded above by the total variance. -/
 theorem integral_kernelCondVar_le {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -606,6 +654,7 @@ theorem integral_kernelCondVar_le {P : Measure X} [IsProbabilityMeasure P]
     ∫ y, kernelCondVar κ Z y ∂(P.map π) ≤ Var[Z; P] := by
   rw [conditionalVariance_eveLaw h hZ]
   linarith [variance_nonneg (kernelCondExp κ Z) (P.map π)]
+
 /-- Rao–Blackwell mean squared error decomposition around any target `θ : ℝ`. -/
 theorem raoBlackwell_mse_eq {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -634,6 +683,7 @@ theorem raoBlackwell_mse_eq {P : Measure X} [IsProbabilityMeasure P]
   have heve := conditionalVariance_eveLaw h hZ
   rw [hvarZ, hvarEZ, hE_eq] at heve
   linarith
+
 /-- Rao–Blackwell mean squared error reduction for any target `θ : ℝ`. -/
 theorem raoBlackwell_mse_le {P : Measure X} [IsProbabilityMeasure P]
     {π : X → Y} {κ : Kernel Y X} (h : IsRegularConditionalKernel P π κ)
@@ -659,12 +709,14 @@ def KernelCondIndep (P : Measure Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω →
     (κX : Kernel γ α) (κY : Kernel γ β) : Prop :=
   IsMarkovKernel κX ∧ IsMarkovKernel κY ∧
     HasCondDistrib (fun ω ↦ (X ω, Y ω)) Z (κX ×ₖ κY) P
+
 /-- Definitional equality for `KernelCondIndep`. -/
 theorem kernelCondIndep_def (P : Measure Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ)
     (κX : Kernel γ α) (κY : Kernel γ β) :
     KernelCondIndep P X Y Z κX κY =
       (IsMarkovKernel κX ∧ IsMarkovKernel κY ∧
         HasCondDistrib (fun ω ↦ (X ω, Y ω)) Z (κX ×ₖ κY) P) := by rfl
+
 /-- Characterization of `KernelCondIndep`. -/
 @[grind =]
 theorem kernelCondIndep_iff {P : Measure Ω} {X : Ω → α} {Y : Ω → β} {Z : Ω → γ}
@@ -672,18 +724,21 @@ theorem kernelCondIndep_iff {P : Measure Ω} {X : Ω → α} {Y : Ω → β} {Z 
     KernelCondIndep P X Y Z κX κY ↔
       IsMarkovKernel κX ∧ IsMarkovKernel κY ∧
         HasCondDistrib (fun ω ↦ (X ω, Y ω)) Z (κX ×ₖ κY) P := by rfl
+
 /-- Marginal conditional distribution of `X` given `Z` extracted from `KernelCondIndep`. -/
 theorem KernelCondIndep.hasCondDistrib_left {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {Z : Ω → γ} {κX : Kernel γ α} {κY : Kernel γ β}
     (h : KernelCondIndep P X Y Z κX κY) : HasCondDistrib X Z κX P := by
   have := h.1; have := h.2.1
   simpa [Kernel.fst_prod] using h.2.2.fst
+
 /-- Marginal conditional distribution of `Y` given `Z` extracted from `KernelCondIndep`. -/
 theorem KernelCondIndep.hasCondDistrib_right {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {Z : Ω → γ} {κX : Kernel γ α} {κY : Kernel γ β}
     (h : KernelCondIndep P X Y Z κX κY) : HasCondDistrib Y Z κY P := by
   have := h.1; have := h.2.1
   simpa [Kernel.snd_prod] using h.2.2.snd
+
 /-- Symmetry of product-kernel conditional independence. -/
 theorem KernelCondIndep.symm {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {Z : Ω → γ} {κX : Kernel γ α} {κY : Kernel γ β}
@@ -691,6 +746,7 @@ theorem KernelCondIndep.symm {P : Measure Ω} [IsProbabilityMeasure P]
   have := h.1; have := h.2.1
   refine ⟨h.2.1, h.1, ?_⟩
   simpa [Function.comp_def, Kernel.map_prod_swap] using h.2.2.comp_left measurable_swap
+
 private lemma condExp_indicator_preimage_of_hasCondDistrib {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Z : Ω → γ} {κ : Kernel γ α} [IsMarkovKernel κ]
     (hX : Measurable X) (hZ : Measurable Z) (hκ : HasCondDistrib X Z κ P)
@@ -724,6 +780,7 @@ private lemma condExp_indicator_preimage_of_hasCondDistrib {P : Measure Ω} [IsP
   rw [hset_l, hset_r, Measure.real, Measure.real, ← hκ.map_eq,
     Measure.map_apply (hZ.prodMk hX) (hu.prod hs)]
   rfl
+
 /-- Equivalence (a) of conditional independence: given `HasCondDistrib Y Z κY P`,
 `KernelCondIndep P X Y Z κX κY` holds iff `X` given `(Y, Z)` has conditional distribution
 `κX.comap Prod.snd measurable_snd`. -/
@@ -781,6 +838,7 @@ theorem kernelCondIndep_iff_hasCondDistrib_comap_snd {P : Measure Ω} [IsProbabi
       Measure.map_apply ((hY.prodMk hZ).prodMk hX) ((ht.prod hu).prod hs),
       Measure.map_apply (hZ.prodMk (hX.prodMk hY)) (hu.prod (hs.prod ht))]
     congr 1; ext ω; simp only [Set.mem_preimage, Set.mem_prod]; tauto
+
 /-- Equivalence (b) of conditional independence: given marginal conditional kernels `κX` and `κY`,
 `KernelCondIndep P X Y Z κX κY` is equivalent to `SubsigmaCondIndep` of the generated
 `σ`-algebras. -/
@@ -850,6 +908,7 @@ theorem kernelCondIndep_iff_subsigmaCondIndep {P : Measure Ω} [IsProbabilityMea
         ENNReal.ofReal_toReal (measure_ne_top (κX z) s),
         ENNReal.ofReal_toReal (measure_ne_top (κY z) t)]
     exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp hreal_eq
+
 /-- Unconditional standard-Borel equivalence between `SubsigmaCondIndep` and product-kernel
 conditional independence using canonical `condDistrib` kernels. -/
 theorem subsigmaCondIndep_iff_kernelCondIndep_condDistrib
@@ -866,6 +925,7 @@ theorem subsigmaCondIndep_iff_kernelCondIndep_condDistrib
     ⟨(hZ.prodMk hY).aemeasurable, (condDistrib_ae_eq_iff_measure_eq_compProd hZ.aemeasurable
       hY.aemeasurable (condDistrib Y Z P)).mp Filter.EventuallyEq.rfl⟩
   exact (kernelCondIndep_iff_subsigmaCondIndep hX hY hZ hXκ hYκ).symm
+
 /-- Decomposition axiom (Dawid) for product-kernel conditional independence. -/
 theorem KernelCondIndep.decomp_right {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {W : Ω → δ} {Z : Ω → γ}
@@ -877,6 +937,7 @@ theorem KernelCondIndep.decomp_right {P : Measure Ω} [IsProbabilityMeasure P]
   have hker : (κX ×ₖ κYW).map (Prod.map id Prod.fst) = κX ×ₖ κYW.fst := by
     rw [← Kernel.map_prod_map κX κYW measurable_id measurable_fst, Kernel.map_id, Kernel.fst_eq]
   simpa [Function.comp_def, hker] using h.2.2.comp_left (measurable_id.prodMap measurable_fst)
+
 /-- Weak union axiom (Dawid) for product-kernel conditional independence. -/
 theorem KernelCondIndep.weak_union {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {W : Ω → δ} {Z : Ω → γ}
@@ -902,6 +963,7 @@ theorem KernelCondIndep.weak_union {P : Measure Ω} [IsProbabilityMeasure P]
             (mγ := mβ.prod (mδ.prod mγ)) Prod.snd measurable_snd := by ext ⟨y, w, z⟩ s; rfl
     rwa [hker] at hassoc
   exact (kernelCondIndep_iff_hasCondDistrib_comap_snd hX hY (hW.prodMk hZ) hY_WZ).mpr hX_Y_WZ
+
 /-- Contraction axiom (Dawid) for product-kernel conditional independence. -/
 theorem KernelCondIndep.contraction {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → α} {Y : Ω → β} {W : Ω → δ} {Z : Ω → γ}
@@ -932,6 +994,7 @@ theorem KernelCondIndep.contraction {P : Measure Ω} [IsProbabilityMeasure P]
   rw [← hsup_YW] at hsub_all
   exact (kernelCondIndep_iff_subsigmaCondIndep hX (hY.prodMk hW) hZ
     h₁.hasCondDistrib_left hYW).mpr hsub_all
+
 /-- Semi-graphoid theorem for measurable families: `blockCondIndep X P` satisfies all five Dawid
 semi-graphoid axioms (`ProbabilityTheory.IsSemiGraphoid`). -/
 theorem isSemiGraphoid_of_measurableFamily {V : Type*} {ξ : V → Type*}
@@ -939,6 +1002,7 @@ theorem isSemiGraphoid_of_measurableFamily {V : Type*} {ξ : V → Type*}
     {X : ∀ v, Ω → ξ v} (hX : ∀ v, Measurable (X v)) :
     IsSemiGraphoid (blockCondIndep X P) :=
   isSemiGraphoid_blockCondIndep hX
+
 /-- Graphoid theorem for strictly positive finite configuration distributions:
 `configCondIndep hp` satisfies all six graphoid axioms (including Intersection). -/
 theorem isGraphoid_of_posConfigDist {V : Type*} [Finite V] {ξ : V → Type*} [∀ v, Finite (ξ v)]
@@ -959,6 +1023,7 @@ private noncomputable def exampleJointMeasure : Measure (Bool × Bool) :=
     ((1 / 4 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (false, true) +
     ((1 / 8 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (true, false) +
     ((3 / 8 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (true, true)
+
 private lemma exampleJointMeasure_apply (s : Set (Bool × Bool)) :
     exampleJointMeasure s =
       ((1 / 4 : ℝ≥0) : ℝ≥0∞) * s.indicator 1 (false, false) +
@@ -967,6 +1032,7 @@ private lemma exampleJointMeasure_apply (s : Set (Bool × Bool)) :
         ((3 / 8 : ℝ≥0) : ℝ≥0∞) * s.indicator 1 (true, true) := by
   simp only [exampleJointMeasure, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, Measure.dirac_apply' _ (.of_discrete)]
+
 /-- `exampleJointMeasure` is a probability measure. -/
 private theorem isProbabilityMeasure_exampleJointMeasure :
     IsProbabilityMeasure exampleJointMeasure := by
@@ -975,6 +1041,7 @@ private theorem isProbabilityMeasure_exampleJointMeasure :
   simp only [Set.indicator_univ, Pi.one_apply, mul_one]
   rw [← ENNReal.coe_add, ← ENNReal.coe_add, ← ENNReal.coe_add, ← ENNReal.coe_one, ENNReal.coe_inj]
   norm_num
+
 /-- Explicit regular conditional kernel disintegrating `exampleJointMeasure` along `Prod.fst`. -/
 private noncomputable def exampleCondKernel : Kernel Bool (Bool × Bool) :=
   Kernel.ofFunOfCountable fun b ↦
@@ -984,16 +1051,19 @@ private noncomputable def exampleCondKernel : Kernel Bool (Bool × Bool) :=
     else
       ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (false, false) +
         ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (false, true)
+
 /-- Evaluation of `exampleCondKernel` at `false`. -/
 private theorem exampleCondKernel_false :
     exampleCondKernel false =
       ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (false, false) +
         ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (false, true) := by rfl
+
 /-- Evaluation of `exampleCondKernel` at `true`. -/
 private theorem exampleCondKernel_true :
     exampleCondKernel true =
       ((1 / 4 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (true, false) +
         ((3 / 4 : ℝ≥0) : ℝ≥0∞) • Measure.dirac (true, true) := by rfl
+
 /-- `exampleCondKernel` is a Markov kernel. -/
 private theorem isMarkovKernel_exampleCondKernel : IsMarkovKernel exampleCondKernel := by
   refine ⟨fun b ↦ ⟨?_⟩⟩
@@ -1003,6 +1073,7 @@ private theorem isMarkovKernel_exampleCondKernel : IsMarkovKernel exampleCondKer
       Set.indicator_univ, Pi.one_apply, mul_one] <;>
     rw [← ENNReal.coe_add, ← ENNReal.coe_one, ENNReal.coe_inj] <;>
     norm_num
+
 /-- The marginal of `exampleJointMeasure` under `Prod.fst` is uniform on `Bool`. -/
 private theorem exampleJointMeasure_map_fst :
     exampleJointMeasure.map Prod.fst =
@@ -1016,6 +1087,7 @@ private theorem exampleJointMeasure_map_fst :
       Set.mem_singleton_iff, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte, Pi.one_apply,
       mul_one, mul_zero, add_zero, zero_add] <;>
     (rw [← ENNReal.coe_add, ENNReal.coe_inj]; norm_num)
+
 /-- `exampleCondKernel` is a regular conditional kernel for `exampleJointMeasure` along
 `Prod.fst`. -/
 private theorem isRegularConditionalKernel_example :
@@ -1035,11 +1107,14 @@ private theorem isRegularConditionalKernel_example :
       Bool.true_eq_false, and_self, and_false, and_true, ↓reduceIte,
       Pi.one_apply, mul_one, mul_zero, add_zero, zero_add] <;>
     (rw [← ENNReal.coe_mul, ENNReal.coe_inj, ← NNReal.coe_inj]; push_cast; norm_num)
+
 /-- Indicator observable `Z(b₁, b₂) = 1_{b₂ = true}` on `Bool × Bool`. -/
 private def exampleObservable (p : Bool × Bool) : ℝ := if p.2 then 1 else 0
+
 /-- Evaluation of `exampleObservable`. -/
 private theorem exampleObservable_apply (p : Bool × Bool) :
     exampleObservable p = if p.2 then 1 else 0 := by rfl
+
 private lemma integral_two_dirac {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (a b : ℝ≥0) (x y : α) (f : α → ℝ) :
     ∫ z, f z ∂((a : ℝ≥0∞) • Measure.dirac x + (b : ℝ≥0∞) • Measure.dirac y) =
@@ -1051,16 +1126,19 @@ private lemma integral_two_dirac {α : Type*} [MeasurableSpace α] [MeasurableSi
   rw [integral_add_measure h1 h2, integral_smul_measure, integral_smul_measure,
     integral_dirac, integral_dirac, smul_eq_mul, smul_eq_mul, ENNReal.coe_toReal,
     ENNReal.coe_toReal]
+
 /-- Exact value of `kernelCondExp exampleCondKernel exampleObservable` at `false`. -/
 private theorem kernelCondExp_exampleObservable_false :
     kernelCondExp exampleCondKernel exampleObservable false = 1 / 2 := by
   rw [kernelCondExp_apply, exampleCondKernel_false, integral_two_dirac]
   simp [exampleObservable]
+
 /-- Exact value of `kernelCondExp exampleCondKernel exampleObservable` at `true`. -/
 private theorem kernelCondExp_exampleObservable_true :
     kernelCondExp exampleCondKernel exampleObservable true = 3 / 4 := by
   rw [kernelCondExp_apply, exampleCondKernel_true, integral_two_dirac]
   simp [exampleObservable]
+
 /-- Sharpness witness for Eve's law: both the expected conditional variance (`7/32`) and the
 variance of the conditional expectation (`1/64`) are strictly positive, summing to `15/64`. -/
 private theorem eveLaw_strict_positivity_witness :
@@ -1097,6 +1175,7 @@ private theorem eveLaw_strict_positivity_witness :
       kernelCondExp_exampleObservable_false, kernelCondExp_exampleObservable_true]
     push_cast; norm_num
   rw [hint_var, hvar_E]; constructor <;> norm_num
+
 /-- Strict conditional Jensen gap witness for the strictly convex square function `t ↦ t ^ 2`. -/
 private theorem conditionalJensen_strict_gap_witness :
     (kernelCondExp exampleCondKernel exampleObservable false) ^ 2 <
@@ -1109,12 +1188,14 @@ private theorem conditionalJensen_strict_gap_witness :
     rw [kernelCondExp_apply, exampleCondKernel_true, integral_two_dirac]; simp [exampleObservable]
   rw [kernelCondExp_exampleObservable_false, kernelCondExp_exampleObservable_true, hsq_f, hsq_t]
   constructor <;> norm_num
+
 /-- Fair product probability measure on `Bool × Bool`, with mass `1/4` at each outcome. -/
 private noncomputable def exampleProdMeasure : Measure (Bool × Bool) :=
   (((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac false +
       ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac true).prod
     (((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac false +
       ((1 / 2 : ℝ≥0) : ℝ≥0∞) • Measure.dirac true)
+
 /-- Positive conditional independence witness: under `exampleProdMeasure`, `Prod.fst` and
 `Prod.snd` satisfy `KernelCondIndep` given `fun _ ↦ ()`. -/
 private theorem kernelCondIndep_exampleProdMeasure :
@@ -1134,6 +1215,7 @@ private theorem kernelCondIndep_exampleProdMeasure :
   have hmapZ : exampleProdMeasure.map (fun _ : Bool × Bool ↦ ()) = Measure.dirac () := by
     rw [Measure.map_const, measure_univ, one_smul]
   rw [hmapZ, Kernel.prod_const, Measure.dirac_unit_compProd_const]; rfl
+
 /-- Negative conditional independence witness: under `exampleJointMeasure`, `Prod.fst` and
 `Prod.snd` are not conditionally independent given `fun _ ↦ ()` for any Markov kernels. -/
 private theorem not_kernelCondIndep_exampleJointMeasure (κ₁ κ₂ : Kernel Unit Bool) :

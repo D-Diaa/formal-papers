@@ -653,6 +653,7 @@ section Basic
 variable [CommSemiring K] [Semiring A] [Algebra K A] {𝒜 : Additive G → Submodule K A}
 
 theorem nontrivial (hdiv : IsGradedDivision 𝒜) : Nontrivial A := hdiv.1
+
 theorem isUnit_of_mem_ne_zero (hdiv : IsGradedDivision 𝒜) {g : Additive G} {x : A}
     (hx : x ∈ 𝒜 g) (hne : x ≠ 0) : IsUnit x := hdiv.2 g x hx hne
 

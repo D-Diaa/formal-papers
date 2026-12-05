@@ -238,10 +238,14 @@ instance : Module ℝ (WeightedC0Alpha D r₀) where
   zero_smul := fun _ ↦ ext fun _ ↦ zero_mul _
 
 @[simp] lemma zero_apply (x : E) : (0 : WeightedC0Alpha D r₀) x = 0 := rfl
+
 @[simp] lemma add_apply (f g : WeightedC0Alpha D r₀) (x : E) : (f + g) x = f x + g x := rfl
+
 @[simp] lemma neg_apply (f : WeightedC0Alpha D r₀) (x : E) : (-f) x = -f x := rfl
+
 @[simp] lemma sub_apply (f g : WeightedC0Alpha D r₀) (x : E) : (f - g) x = f x - g x :=
   (sub_eq_add_neg (f x) (g x)).symm
+
 @[simp] lemma smul_apply (c : ℝ) (f : WeightedC0Alpha D r₀) (x : E) :
     (c • f) x = c * f x := rfl
 
@@ -842,10 +846,14 @@ instance : Module ℝ (WeightedC2Alpha D r₀) where
   zero_smul := fun _ ↦ ext fun _ ↦ zero_mul _
 
 @[simp] lemma zero_apply (x : E) : (0 : WeightedC2Alpha D r₀) x = 0 := rfl
+
 @[simp] lemma add_apply (f g : WeightedC2Alpha D r₀) (x : E) : (f + g) x = f x + g x := rfl
+
 @[simp] lemma neg_apply (f : WeightedC2Alpha D r₀) (x : E) : (-f) x = -f x := rfl
+
 @[simp] lemma sub_apply (f g : WeightedC2Alpha D r₀) (x : E) : (f - g) x = f x - g x :=
   (sub_eq_add_neg (f x) (g x)).symm
+
 @[simp] lemma smul_apply (c : ℝ) (f : WeightedC2Alpha D r₀) (x : E) :
     (c • f) x = c * f x := rfl
 

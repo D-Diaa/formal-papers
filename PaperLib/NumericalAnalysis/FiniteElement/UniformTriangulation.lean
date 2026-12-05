@@ -65,58 +65,76 @@ section UnitSquareGeometry
 
 /-- Open unit square `(0, 1)² ⊂ Vec2`. -/
 def unitSquareOpen : Set Vec2 := {x | x 0 ∈ Ioo (0 : ℝ) 1 ∧ x 1 ∈ Ioo (0 : ℝ) 1}
+
 theorem unitSquareOpen_def :
     unitSquareOpen = {x : Vec2 | x 0 ∈ Ioo (0 : ℝ) 1 ∧ x 1 ∈ Ioo (0 : ℝ) 1} := rfl
+
 @[simp, grind =] theorem mem_unitSquareOpen_iff (x : Vec2) :
     x ∈ unitSquareOpen ↔ x 0 ∈ Ioo (0 : ℝ) 1 ∧ x 1 ∈ Ioo (0 : ℝ) 1 := Iff.rfl
 
 /-- Closed unit square `[0, 1]² ⊂ Vec2`. -/
 def unitSquareClosed : Set Vec2 := {x | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 ∈ Icc (0 : ℝ) 1}
+
 theorem unitSquareClosed_def :
     unitSquareClosed = {x : Vec2 | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 ∈ Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] theorem mem_unitSquareClosed_iff (x : Vec2) :
     x ∈ unitSquareClosed ↔ x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 ∈ Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- Topological boundary `∂((0, 1)²)` of the unit square. -/
 def unitSquareBoundary : Set Vec2 := frontier unitSquareOpen
+
 theorem unitSquareBoundary_def : unitSquareBoundary = frontier unitSquareOpen := rfl
 
 /-- Closed bottom side `[0, 1] × {0}` of the unit square. -/
 def bottomEdge : Set Vec2 := {x | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 0}
+
 theorem bottomEdge_def : bottomEdge = {x : Vec2 | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 0} := rfl
+
 @[simp, grind =] theorem mem_bottomEdge_iff (x : Vec2) :
     x ∈ bottomEdge ↔ x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 0 := Iff.rfl
 
 /-- Closed top side `[0, 1] × {1}` (lid) of the unit square. -/
 def topEdge : Set Vec2 := {x | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 1}
+
 theorem topEdge_def : topEdge = {x : Vec2 | x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 1} := rfl
+
 @[simp, grind =] theorem mem_topEdge_iff (x : Vec2) :
     x ∈ topEdge ↔ x 0 ∈ Icc (0 : ℝ) 1 ∧ x 1 = 1 := Iff.rfl
 
 /-- Closed left side `{0} × [0, 1]` of the unit square. -/
 def leftEdge : Set Vec2 := {x | x 0 = 0 ∧ x 1 ∈ Icc (0 : ℝ) 1}
+
 theorem leftEdge_def : leftEdge = {x : Vec2 | x 0 = 0 ∧ x 1 ∈ Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] theorem mem_leftEdge_iff (x : Vec2) :
     x ∈ leftEdge ↔ x 0 = 0 ∧ x 1 ∈ Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- Closed right side `{1} × [0, 1]` of the unit square. -/
 def rightEdge : Set Vec2 := {x | x 0 = 1 ∧ x 1 ∈ Icc (0 : ℝ) 1}
+
 theorem rightEdge_def : rightEdge = {x : Vec2 | x 0 = 1 ∧ x 1 ∈ Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] theorem mem_rightEdge_iff (x : Vec2) :
     x ∈ rightEdge ↔ x 0 = 1 ∧ x 1 ∈ Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- Stationary wall portion `{x ∈ ∂((0, 1)²) | x 1 < 1}` complementing the top lid. -/
 def lidWallBoundary : Set Vec2 := {x ∈ unitSquareBoundary | x 1 < 1}
+
 theorem lidWallBoundary_def : lidWallBoundary = {x ∈ unitSquareBoundary | x 1 < 1} := rfl
+
 @[simp, grind =] theorem mem_lidWallBoundary_iff (x : Vec2) :
     x ∈ lidWallBoundary ↔ x ∈ unitSquareBoundary ∧ x 1 < 1 := Iff.rfl
 
 /-- Outward unit normal `(0, -1)` on the bottom edge `y = 0`. -/
 def bottomOutwardNormal : Vec2 := vec2 0 (-1)
+
 /-- Outward unit normal `(0, 1)` on the top edge `y = 1`. -/
 def topOutwardNormal : Vec2 := vec2 0 1
+
 /-- Outward unit normal `(-1, 0)` on the left edge `x = 0`. -/
 def leftOutwardNormal : Vec2 := vec2 (-1) 0
+
 /-- Outward unit normal `(1, 0)` on the right edge `x = 1`. -/
 def rightOutwardNormal : Vec2 := vec2 1 0
 
@@ -125,10 +143,13 @@ private lemma norm_eq_one_of_sq {u : Vec2} (h : ‖u‖ ^ 2 = 1) : ‖u‖ = 1 :
 
 @[simp] theorem norm_bottomOutwardNormal : ‖bottomOutwardNormal‖ = 1 :=
   norm_eq_one_of_sq (by rw [bottomOutwardNormal, norm_vec2_sq]; norm_num)
+
 @[simp] theorem norm_topOutwardNormal : ‖topOutwardNormal‖ = 1 :=
   norm_eq_one_of_sq (by rw [topOutwardNormal, norm_vec2_sq]; norm_num)
+
 @[simp] theorem norm_leftOutwardNormal : ‖leftOutwardNormal‖ = 1 :=
   norm_eq_one_of_sq (by rw [leftOutwardNormal, norm_vec2_sq]; norm_num)
+
 @[simp] theorem norm_rightOutwardNormal : ‖rightOutwardNormal‖ = 1 :=
   norm_eq_one_of_sq (by rw [rightOutwardNormal, norm_vec2_sq]; norm_num)
 
@@ -266,8 +287,11 @@ section UniformTriMesh
 
 /-- Grid vertex `(i / N, j / N) ∈ Vec2` on the uniform `N × N` lattice. -/
 noncomputable def gridPoint (N i j : ℕ) : Vec2 := vec2 ((i : ℝ) / N) ((j : ℝ) / N)
+
 theorem gridPoint_def (N i j : ℕ) : gridPoint N i j = vec2 ((i : ℝ) / N) ((j : ℝ) / N) := rfl
+
 @[simp, grind =] theorem gridPoint_zero (N i j : ℕ) : gridPoint N i j 0 = (i : ℝ) / N := rfl
+
 @[simp, grind =] theorem gridPoint_one (N i j : ℕ) : gridPoint N i j 1 = (j : ℝ) / N := rfl
 
 private lemma eq_gridPoint_of_coords {N a b : ℕ} {x : Vec2}
@@ -327,14 +351,19 @@ noncomputable def upperTri (N : ℕ) (hN : 0 < N) (i j : Fin N) : Affine.Triangl
 
 @[simp] theorem lowerTri_points_zero (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (lowerTri N hN i j).points 0 = gridPoint N i j := rfl
+
 @[simp] theorem lowerTri_points_one (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (lowerTri N hN i j).points 1 = gridPoint N (i + 1) j := rfl
+
 @[simp] theorem lowerTri_points_two (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (lowerTri N hN i j).points 2 = gridPoint N (i + 1) (j + 1) := rfl
+
 @[simp] theorem upperTri_points_zero (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (upperTri N hN i j).points 0 = gridPoint N i j := rfl
+
 @[simp] theorem upperTri_points_one (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (upperTri N hN i j).points 1 = gridPoint N (i + 1) (j + 1) := rfl
+
 @[simp] theorem upperTri_points_two (N : ℕ) (hN : 0 < N) (i j : Fin N) :
     (upperTri N hN i j).points 2 = gridPoint N i (j + 1) := rfl
 
@@ -597,21 +626,26 @@ noncomputable def uniformTriMesh (N : ℕ) (hN : 0 < N) : Finset (Affine.Triangl
 /-- Set of closed triangle cells `{T.closedInterior | T ∈ uniformTriMesh N hN}`. -/
 noncomputable def uniformTriCells (N : ℕ) (hN : 0 < N) : Set (Set Vec2) :=
   {G | ∃ T ∈ uniformTriMesh N hN, G = T.closedInterior}
+
 theorem uniformTriCells_def (N : ℕ) (hN : 0 < N) :
     uniformTriCells N hN = {G | ∃ T ∈ uniformTriMesh N hN, G = T.closedInterior} := rfl
+
 @[simp, grind =] theorem mem_uniformTriCells_iff {N : ℕ} (hN : 0 < N) {G : Set Vec2} :
     G ∈ uniformTriCells N hN ↔ ∃ T ∈ uniformTriMesh N hN, G = T.closedInterior := Iff.rfl
 
 /-- Finite set of closed triangle cells `{T.closedInterior | T ∈ uniformTriMesh N hN}`. -/
 noncomputable def uniformTriCellFinset (N : ℕ) (hN : 0 < N) : Finset (Set Vec2) := by
   classical exact (uniformTriMesh N hN).image (·.closedInterior)
+
 theorem uniformTriCellFinset_def (N : ℕ) (hN : 0 < N) :
     uniformTriCellFinset N hN =
       @Finset.image _ _ (Classical.decEq (Set Vec2)) (·.closedInterior) (uniformTriMesh N hN) :=
   rfl
+
 @[simp, grind =] theorem mem_uniformTriCellFinset_iff {N : ℕ} (hN : 0 < N) {G : Set Vec2} :
     G ∈ uniformTriCellFinset N hN ↔ ∃ T ∈ uniformTriMesh N hN, T.closedInterior = G := by
   classical exact Finset.mem_image
+
 @[simp] theorem coe_uniformTriCellFinset (N : ℕ) (hN : 0 < N) :
     (uniformTriCellFinset N hN : Set (Set Vec2)) = uniformTriCells N hN := by
   ext G; simp [mem_uniformTriCellFinset_iff, eq_comm]
@@ -1327,10 +1361,12 @@ finite measure, continuous piecewise-linear functions lie in `L^∞ ⊆ L² ⊆ 
 noncomputable def taylorHoodZeroMeanPressureSubmodule (D : Set Vec2) (cells : Set (Set Vec2))
     (μ : Measure Vec2) : Submodule ℝ (Vec2 → ℝ) :=
   taylorHoodPressureSubmodule D cells ⊓ zeroMeanSubmodule D μ
+
 theorem taylorHoodZeroMeanPressureSubmodule_def (D : Set Vec2) (cells : Set (Set Vec2))
     (μ : Measure Vec2) :
     taylorHoodZeroMeanPressureSubmodule D cells μ =
       taylorHoodPressureSubmodule D cells ⊓ zeroMeanSubmodule D μ := rfl
+
 @[simp, grind =] theorem mem_taylorHoodZeroMeanPressureSubmodule_iff {D : Set Vec2}
     {cells : Set (Set Vec2)} {μ : Measure Vec2} {q : Vec2 → ℝ} :
     q ∈ taylorHoodZeroMeanPressureSubmodule D cells μ ↔
@@ -1340,8 +1376,10 @@ theorem taylorHoodZeroMeanPressureSubmodule_def (D : Set Vec2) (cells : Set (Set
 /-- Constant-mean normalization shift `q ↦ q - (μ.real D)⁻¹ ∫_D q dμ`. -/
 noncomputable def zeroMeanShift (D : Set Vec2) (μ : Measure Vec2) (q : Vec2 → ℝ) : Vec2 → ℝ :=
   fun x ↦ q x - (μ.real D)⁻¹ * ∫ y in D, q y ∂μ
+
 theorem zeroMeanShift_def (D : Set Vec2) (μ : Measure Vec2) (q : Vec2 → ℝ) :
     zeroMeanShift D μ q = fun x ↦ q x - (μ.real D)⁻¹ * ∫ y in D, q y ∂μ := rfl
+
 @[simp, grind =] theorem zeroMeanShift_apply (D : Set Vec2) (μ : Measure Vec2) (q : Vec2 → ℝ)
     (x : Vec2) : zeroMeanShift D μ q x = q x - (μ.real D)⁻¹ * ∫ y in D, q y ∂μ := rfl
 

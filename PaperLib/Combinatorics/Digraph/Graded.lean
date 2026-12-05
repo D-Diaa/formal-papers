@@ -58,36 +58,46 @@ variable {V W : Type*} [Fintype V]
 
 /-- The maximum total degree `Finset.univ.sup D.totalDegree` of a finite digraph `D`. -/
 noncomputable def maxTotalDegree (D : Digraph V) : ℕ := Finset.univ.sup D.totalDegree
+
 lemma maxTotalDegree_def (D : Digraph V) : D.maxTotalDegree = Finset.univ.sup D.totalDegree := rfl
+
 /-- Every vertex total degree is bounded above by `D.maxTotalDegree`. -/
 theorem totalDegree_le_maxTotalDegree (D : Digraph V) (v : V) :
     D.totalDegree v ≤ D.maxTotalDegree :=
   Finset.le_sup (f := D.totalDegree) (Finset.mem_univ v)
+
 /-- Characterization of `D.maxTotalDegree ≤ k` as a uniform vertexwise total-degree bound. -/
 @[grind =] theorem maxTotalDegree_le_iff {D : Digraph V} {k : ℕ} :
     D.maxTotalDegree ≤ k ↔ ∀ v : V, D.totalDegree v ≤ k := by simp [maxTotalDegree_def]
+
 /-- The maximum indegree of `D` is at most its maximum total degree. -/
 theorem maxInDegree_le_maxTotalDegree (D : Digraph V) : D.maxInDegree ≤ D.maxTotalDegree :=
   maxInDegree_le_iff.mpr fun v ↦
     (Nat.le_add_left _ _).trans (totalDegree_def D v ▸ D.totalDegree_le_maxTotalDegree v)
+
 /-- The maximum outdegree of `D` is at most its maximum total degree. -/
 theorem maxOutDegree_le_maxTotalDegree (D : Digraph V) : D.maxOutDegree ≤ D.maxTotalDegree :=
   maxOutDegree_le_iff.mpr fun v ↦
     (Nat.le_add_right _ _).trans (totalDegree_def D v ▸ D.totalDegree_le_maxTotalDegree v)
+
 @[simp, grind =] theorem maxTotalDegree_reverse (D : Digraph V) :
     D.reverse.maxTotalDegree = D.maxTotalDegree :=
   Finset.sup_congr rfl fun v _ ↦ D.totalDegree_reverse v
+
 @[simp] theorem maxTotalDegree_bot : (⊥ : Digraph V).maxTotalDegree = 0 := by
   simp [maxTotalDegree_def]
+
 /-- Maximum total degree is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr] theorem maxTotalDegree_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₁.maxTotalDegree ≤ D₂.maxTotalDegree :=
   maxTotalDegree_le_iff.mpr fun v ↦
     (totalDegree_mono h v).trans (D₂.totalDegree_le_maxTotalDegree v)
+
 /-- Digraph isomorphisms preserve vertex total degrees on finite vertex types. -/
 theorem Iso.totalDegree_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (v : V) :
     E.totalDegree (φ v) = D.totalDegree v := by
   rw [totalDegree_def, totalDegree_def, φ.outDegree_eq v, φ.inDegree_eq v]
+
 /-- Digraph isomorphisms preserve maximum total degree. -/
 theorem Iso.maxTotalDegree_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     E.maxTotalDegree = D.maxTotalDegree := by
@@ -96,6 +106,7 @@ theorem Iso.maxTotalDegree_eq [Fintype W] {D : Digraph V} {E : Digraph W} (φ : 
   · obtain ⟨v, rfl⟩ := φ.surjective w; rw [φ.totalDegree_eq v]
     exact D.totalDegree_le_maxTotalDegree v
   · rw [← φ.totalDegree_eq v]; exact E.totalDegree_le_maxTotalDegree (φ v)
+
 /-- In an oriented finite digraph `D`, `D.totalDegree v` equals `D.toSimpleGraphInclusive.degree v`.
 -/
 theorem IsOriented.totalDegree_eq_degree_toSimpleGraphInclusive {D : Digraph V} (h : D.IsOriented)
@@ -103,6 +114,7 @@ theorem IsOriented.totalDegree_eq_degree_toSimpleGraphInclusive {D : Digraph V} 
     D.totalDegree v = D.toSimpleGraphInclusive.degree v := by
   have horient : D.IsOrientationOf D.toSimpleGraphInclusive := ⟨h, rfl⟩
   rw [totalDegree_def, horient.outDegree_add_inDegree v]
+
 /-- In an oriented finite digraph `D`, `D.maxTotalDegree` equals
 `D.toSimpleGraphInclusive.maxDegree`. -/
 theorem IsOriented.maxTotalDegree_eq_maxDegree_toSimpleGraphInclusive {D : Digraph V}
@@ -114,6 +126,7 @@ theorem IsOriented.maxTotalDegree_eq_maxDegree_toSimpleGraphInclusive {D : Digra
   · exact D.toSimpleGraphInclusive.maxDegree_le_of_forall_degree_le _ fun v ↦ by
       rw [← h.totalDegree_eq_degree_toSimpleGraphInclusive v]
       exact D.totalDegree_le_maxTotalDegree v
+
 /-- A finite digraph `D` is non-empty (`D ≠ ⊥`) if and only if `1 ≤ D.maxInDegree`. -/
 theorem ne_bot_iff_one_le_maxInDegree {D : Digraph V} : D ≠ ⊥ ↔ 1 ≤ D.maxInDegree := by
   rw [ne_eq, ← arcCount_eq_zero_iff, ← ne_eq, ← Nat.pos_iff_ne_zero, arcCount_pos_iff]
@@ -124,11 +137,13 @@ theorem ne_bot_iff_one_le_maxInDegree {D : Digraph V} : D ≠ ⊥ ↔ 1 ≤ D.ma
     have hzero : D.maxInDegree ≤ 0 := maxInDegree_le_iff.mpr fun v ↦ by
       rw [Nat.le_zero, inDegree_eq_zero_iff]; exact fun u ↦ hno u v
     omega
+
 /-- A finite digraph `D` is non-empty (`D ≠ ⊥`) if and only if `1 ≤ D.maxOutDegree`. -/
 theorem ne_bot_iff_one_le_maxOutDegree {D : Digraph V} : D ≠ ⊥ ↔ 1 ≤ D.maxOutDegree := by
   rw [← maxInDegree_reverse, ← ne_bot_iff_one_le_maxInDegree]
   exact not_congr ⟨fun h ↦ by rw [h, reverse_bot],
     fun h ↦ by rw [← reverse_reverse D, h, reverse_bot]⟩
+
 /-- A finite digraph `D` is non-empty (`D ≠ ⊥`) if and only if `1 ≤ D.maxTotalDegree`. -/
 theorem ne_bot_iff_one_le_maxTotalDegree {D : Digraph V} : D ≠ ⊥ ↔ 1 ≤ D.maxTotalDegree := by
   refine ⟨fun h ↦ (ne_bot_iff_one_le_maxInDegree.mp h).trans D.maxInDegree_le_maxTotalDegree,
@@ -148,10 +163,12 @@ disjoint cover of `Set.univ` and every arc of `D` runs from `part i` to `part (i
 def IsGradedWith {h : ℕ} (D : Digraph V) (part : Fin h → Set V) : Prop :=
   Pairwise (Disjoint on part) ∧ (⋃ i, part i) = Set.univ ∧
     ∀ ⦃u v : V⦄, D.Adj u v → ∃ i : Fin h, ∃ hi : i.1 + 1 < h, u ∈ part i ∧ v ∈ part ⟨i.1 + 1, hi⟩
+
 lemma isGradedWith_def {h : ℕ} (D : Digraph V) (part : Fin h → Set V) :
     D.IsGradedWith part = (Pairwise (Disjoint on part) ∧ (⋃ i, part i) = Set.univ ∧
       ∀ ⦃u v : V⦄, D.Adj u v →
         ∃ i : Fin h, ∃ hi : i.1 + 1 < h, u ∈ part i ∧ v ∈ part ⟨i.1 + 1, hi⟩) := rfl
+
 @[grind =] theorem isGradedWith_iff {h : ℕ} {D : Digraph V} {part : Fin h → Set V} :
     D.IsGradedWith part ↔ Pairwise (Disjoint on part) ∧ (⋃ i, part i) = Set.univ ∧
       ∀ ⦃u v : V⦄, D.Adj u v →
@@ -160,8 +177,10 @@ lemma isGradedWith_def {h : ℕ} (D : Digraph V) (part : Fin h → Set V) :
 /-- A digraph `D` is graded if it admits a graded partition `part : Fin h → Set V` for some
 height `h : ℕ`. -/
 def IsGraded (D : Digraph V) : Prop := ∃ h : ℕ, ∃ part : Fin h → Set V, D.IsGradedWith part
+
 lemma isGraded_def (D : Digraph V) :
     D.IsGraded = ∃ h : ℕ, ∃ part : Fin h → Set V, D.IsGradedWith part := rfl
+
 @[grind =] theorem isGraded_iff {D : Digraph V} :
     D.IsGraded ↔ ∃ h : ℕ, ∃ part : Fin h → Set V, D.IsGradedWith part := .rfl
 
@@ -205,12 +224,15 @@ theorem isGradedWith_iff_exists_level {h : ℕ} {D : Digraph V} {part : Fin h �
 noncomputable def IsGradedWith.level {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) (v : V) : Fin h :=
   Classical.choose (hg.existsUnique_mem v).exists
+
 theorem IsGradedWith.mem_part_level {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) (v : V) : v ∈ part (hg.level v) :=
   Classical.choose_spec (hg.existsUnique_mem v).exists
+
 @[simp] theorem IsGradedWith.level_eq_iff {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) {v : V} {i : Fin h} : hg.level v = i ↔ v ∈ part i :=
   ⟨fun hEq ↦ hEq ▸ hg.mem_part_level v, fun hv ↦ hg.eq_of_mem (hg.mem_part_level v) hv⟩
+
 /-- Every arc `(u, v)` increases `hg.level` by exactly `1`. -/
 theorem IsGradedWith.level_adj {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) {u v : V} (huv : D.Adj u v) :
@@ -241,9 +263,11 @@ theorem IsGradedWith.isAcyclic {h : ℕ} {D : Digraph V} {part : Fin h → Set V
     | single hadj => have := hg.level_adj hadj; omega
     | tail _ hadj ih => have := hg.level_adj hadj; omega
   exact Nat.lt_irrefl _ (hlt hv)
+
 /-- Every graded digraph (`IsGradedWith`) is oriented (asymmetric). -/
 theorem IsGradedWith.isOriented {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) : D.IsOriented := hg.isAcyclic.isOriented
+
 /-- Every graded digraph (`IsGradedWith`) is loopless. -/
 theorem IsGradedWith.isLoopless {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) : D.IsLoopless := hg.isAcyclic.isLoopless
@@ -266,17 +290,21 @@ theorem IsGradedWith.reverse {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
 @[simp] theorem isGradedWith_reverse_iff {h : ℕ} {D : Digraph V} {part : Fin h → Set V} :
     D.reverse.IsGradedWith part ↔ D.IsGradedWith (fun i ↦ part i.rev) :=
   ⟨fun hg ↦ by simpa using hg.reverse, fun hg ↦ by simpa using hg.reverse⟩
+
 /-- Being graded with partition `part` is downward closed under spanning subdigraph inclusion. -/
 theorem IsGradedWith.anti {h : ℕ} {D₁ D₂ : Digraph V} {part : Fin h → Set V} (hle : D₁ ≤ D₂)
     (hg : D₂.IsGradedWith part) : D₁.IsGradedWith part :=
   ⟨hg.1, hg.2.1, fun _ _ huv ↦ hg.2.2 (hle huv)⟩
+
 /-- The empty digraph `⊥` is graded with respect to any partition of `Set.univ`. -/
 theorem isGradedWith_bot {h : ℕ} {part : Fin h → Set V} (hdisj : Pairwise (Disjoint on part))
     (huniv : (⋃ i, part i) = Set.univ) : (⊥ : Digraph V).IsGradedWith part :=
   ⟨hdisj, huniv, fun _ _ h ↦ h.elim⟩
+
 @[simp] theorem isGradedWith_bot_iff {h : ℕ} {part : Fin h → Set V} :
     (⊥ : Digraph V).IsGradedWith part ↔ Pairwise (Disjoint on part) ∧ (⋃ i, part i) = Set.univ :=
   ⟨fun hg ↦ ⟨hg.1, hg.2.1⟩, fun h ↦ isGradedWith_bot h.1 h.2⟩
+
 /-- Restricting a graded digraph to any vertex subset preserves grading with the same height. -/
 theorem IsGradedWith.induce {h : ℕ} {D : Digraph V} {part : Fin h → Set V}
     (hg : D.IsGradedWith part) (S : Set V) :
@@ -390,28 +418,36 @@ theorem isGraded_iff_exists_level {D : Digraph V} :
 /-- Every graded digraph is acyclic. -/
 theorem IsGraded.isAcyclic {D : Digraph V} (hg : D.IsGraded) : D.IsAcyclic :=
   let ⟨_, _, hg⟩ := hg; hg.isAcyclic
+
 /-- Every graded digraph is oriented (asymmetric). -/
 theorem IsGraded.isOriented {D : Digraph V} (hg : D.IsGraded) : D.IsOriented :=
   hg.isAcyclic.isOriented
+
 /-- Every graded digraph is loopless. -/
 theorem IsGraded.isLoopless {D : Digraph V} (hg : D.IsGraded) : D.IsLoopless :=
   hg.isAcyclic.isLoopless
+
 @[simp] theorem isGraded_reverse_iff {D : Digraph V} : D.reverse.IsGraded ↔ D.IsGraded :=
   ⟨fun ⟨h, part, hg⟩ ↦ ⟨h, fun i ↦ part i.rev, hg.reverse⟩,
     fun ⟨h, part, hg⟩ ↦ ⟨h, fun i ↦ part i.rev, hg.reverse⟩⟩
+
 /-- The converse `D.reverse` of a graded digraph `D` is graded. -/
 theorem IsGraded.reverse {D : Digraph V} (hg : D.IsGraded) : D.reverse.IsGraded :=
   isGraded_reverse_iff.mpr hg
+
 /-- Gradedness is downward closed under spanning subdigraph inclusion. -/
 theorem IsGraded.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (hg : D₂.IsGraded) : D₁.IsGraded :=
   let ⟨h, part, hg⟩ := hg; ⟨h, part, hg.anti hle⟩
+
 /-- The empty digraph `⊥` is graded. -/
 @[simp] theorem isGraded_bot : (⊥ : Digraph V).IsGraded :=
   ⟨1, fun _ ↦ Set.univ, isGradedWith_bot (fun i j hne ↦ (hne (Subsingleton.elim i j)).elim)
     (Set.iUnion_const Set.univ)⟩
+
 /-- Every induced subdigraph `D.induce S` of a graded digraph `D` is graded. -/
 theorem IsGraded.induce {D : Digraph V} (hg : D.IsGraded) (S : Set V) : (D.induce S).IsGraded :=
   let ⟨h, _, hg⟩ := hg; ⟨h, _, hg.induce S⟩
+
 /-- Digraph isomorphisms preserve and reflect gradedness. -/
 theorem Iso.isGraded_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsGraded ↔ E.IsGraded :=
@@ -458,6 +494,7 @@ noncomputable def layerMaxInDegree (D : Digraph V) {h : ℕ} (part : Fin h → S
     @maxInDegree _ (Fintype.ofFinite _)
       (D.induce (part ⟨i, Nat.lt_of_succ_lt hi⟩ ∪ part ⟨i + 1, hi⟩))
   else 0
+
 lemma layerMaxInDegree_def (D : Digraph V) {h : ℕ} (part : Fin h → Set V) (i : ℕ) :
     D.layerMaxInDegree part i =
       if hi : i + 1 < h then
@@ -686,12 +723,15 @@ section GridAndHypercube
 whenever `y` increments a single coordinate of `x` by `1` while keeping all others fixed. -/
 def gridDigraph (d k : ℕ) : Digraph (Fin d → Fin k) where
   Adj x y := ∃ i : Fin d, (y i : ℕ) = (x i : ℕ) + 1 ∧ ∀ j, j ≠ i → y j = x j
+
 lemma gridDigraph_def (d k : ℕ) :
     gridDigraph d k =
       ⟨fun x y ↦ ∃ i : Fin d, (y i : ℕ) = (x i : ℕ) + 1 ∧ ∀ j, j ≠ i → y j = x j⟩ := rfl
+
 @[simp, grind =] theorem gridDigraph_adj (d k : ℕ) (x y : Fin d → Fin k) :
     (gridDigraph d k).Adj x y ↔
       ∃ i : Fin d, (y i : ℕ) = (x i : ℕ) + 1 ∧ ∀ j, j ≠ i → y j = x j := .rfl
+
 /-- Decidable adjacency instance for `Digraph.gridDigraph`. -/
 instance instDecidableRelGridDigraphAdj (d k : ℕ) : DecidableRel (gridDigraph d k).Adj :=
   fun x y ↦ inferInstanceAs
@@ -700,8 +740,10 @@ instance instDecidableRelGridDigraphAdj (d k : ℕ) : DecidableRel (gridDigraph 
 /-- The $i$-th coordinate-sum layer of `Fin d → Fin k`. -/
 def gridLayer (d k : ℕ) : Fin (d * (k - 1) + 1) → Set (Fin d → Fin k) :=
   fun i ↦ {x : Fin d → Fin k | ∑ j : Fin d, (x j : ℕ) = i.1}
+
 lemma gridLayer_def (d k : ℕ) (i : Fin (d * (k - 1) + 1)) :
     gridLayer d k i = {x : Fin d → Fin k | ∑ j : Fin d, (x j : ℕ) = i.1} := rfl
+
 @[simp, grind =] theorem mem_gridLayer_iff {d k : ℕ} {i : Fin (d * (k - 1) + 1)}
     {x : Fin d → Fin k} :
     x ∈ gridLayer d k i ↔ ∑ j : Fin d, (x j : ℕ) = i.1 := .rfl
@@ -733,6 +775,7 @@ theorem isGradedWith_gridDigraph (d k : ℕ) :
 /-- Every grid digraph `gridDigraph d k` is graded. -/
 theorem isGraded_gridDigraph (d k : ℕ) : (gridDigraph d k).IsGraded :=
   ⟨d * (k - 1) + 1, gridLayer d k, isGradedWith_gridDigraph d k⟩
+
 /-- Every grid digraph `gridDigraph d k` is acyclic. -/
 theorem isAcyclic_gridDigraph (d k : ℕ) : (gridDigraph d k).IsAcyclic :=
   (isGraded_gridDigraph d k).isAcyclic
@@ -779,12 +822,15 @@ theorem outDegree_gridDigraph_le (d k : ℕ) (x : Fin d → Fin k) :
     (gridDigraph d k).outDegree x ≤ d := by
   have h := (gridDigraphReverseIso d k).inDegree_eq x
   rw [inDegree_reverse] at h; exact h ▸ inDegree_gridDigraph_le d k _
+
 /-- The maximum indegree of `gridDigraph d k` is at most `d`. -/
 theorem maxInDegree_gridDigraph_le (d k : ℕ) : (gridDigraph d k).maxInDegree ≤ d :=
   maxInDegree_le_iff.mpr (inDegree_gridDigraph_le d k)
+
 /-- The maximum outdegree of `gridDigraph d k` is at most `d`. -/
 theorem maxOutDegree_gridDigraph_le (d k : ℕ) : (gridDigraph d k).maxOutDegree ≤ d :=
   maxOutDegree_le_iff.mpr (outDegree_gridDigraph_le d k)
+
 /-- The maximum total degree of `gridDigraph d k` is at most `2 * d`. -/
 theorem maxTotalDegree_gridDigraph_le (d k : ℕ) : (gridDigraph d k).maxTotalDegree ≤ 2 * d :=
   maxTotalDegree_le_iff.mpr fun x ↦ by
@@ -845,12 +891,15 @@ theorem gridDigraph_ne_bot_iff {d k : ℕ} : gridDigraph d k ≠ ⊥ ↔ 1 ≤ d
 directing every edge of `SimpleGraph.hypercubeGraph d` from `false` to `true`. -/
 def orientedHypercube (d : ℕ) : Digraph (Fin d → Bool) where
   Adj x y := ∃ i : Fin d, x i = false ∧ y i = true ∧ ∀ j, j ≠ i → y j = x j
+
 lemma orientedHypercube_def (d : ℕ) :
     orientedHypercube d =
       ⟨fun x y ↦ ∃ i : Fin d, x i = false ∧ y i = true ∧ ∀ j, j ≠ i → y j = x j⟩ := rfl
+
 @[simp, grind =] theorem orientedHypercube_adj (d : ℕ) (x y : Fin d → Bool) :
     (orientedHypercube d).Adj x y ↔
       ∃ i : Fin d, x i = false ∧ y i = true ∧ ∀ j, j ≠ i → y j = x j := .rfl
+
 /-- Decidable adjacency instance for `Digraph.orientedHypercube`. -/
 instance instDecidableRelOrientedHypercubeAdj (d : ℕ) :
     DecidableRel (orientedHypercube d).Adj :=
@@ -873,6 +922,7 @@ def orientedHypercubeIsoGridDigraphTwo (d : ℕ) :
 
 @[simp] theorem orientedHypercubeIsoGridDigraphTwo_apply (d : ℕ) (x : Fin d → Bool) :
     orientedHypercubeIsoGridDigraphTwo d x = fun i ↦ finTwoEquiv.symm (x i) := rfl
+
 @[simp] theorem orientedHypercubeIsoGridDigraphTwo_symm_apply (d : ℕ) (y : Fin d → Fin 2) :
     (orientedHypercubeIsoGridDigraphTwo d).symm y = fun i ↦ finTwoEquiv (y i) := rfl
 
@@ -897,8 +947,10 @@ theorem toSimpleGraphInclusive_orientedHypercube (d : ℕ) :
 /-- The Hamming-weight layers `hypercubeLayer d i` of `Fin d → Bool`. -/
 def hypercubeLayer (d : ℕ) : Fin (d + 1) → Set (Fin d → Bool) :=
   fun i ↦ {x : Fin d → Bool | #{j : Fin d | x j = true} = i.1}
+
 lemma hypercubeLayer_def (d : ℕ) (i : Fin (d + 1)) :
     hypercubeLayer d i = {x : Fin d → Bool | #{j : Fin d | x j = true} = i.1} := rfl
+
 @[simp, grind =] theorem mem_hypercubeLayer_iff {d : ℕ} {i : Fin (d + 1)} {x : Fin d → Bool} :
     x ∈ hypercubeLayer d i ↔ #{j : Fin d | x j = true} = i.1 := .rfl
 
@@ -928,9 +980,11 @@ theorem isGradedWith_orientedHypercube (d : ℕ) :
 /-- Every oriented hypercube `orientedHypercube d` is graded. -/
 theorem isGraded_orientedHypercube (d : ℕ) : (orientedHypercube d).IsGraded :=
   ⟨d + 1, hypercubeLayer d, isGradedWith_orientedHypercube d⟩
+
 /-- Every oriented hypercube `orientedHypercube d` is acyclic. -/
 theorem isAcyclic_orientedHypercube (d : ℕ) : (orientedHypercube d).IsAcyclic :=
   (isGraded_orientedHypercube d).isAcyclic
+
 /-- `orientedHypercube d` is an orientation of `SimpleGraph.hypercubeGraph d`. -/
 theorem isOrientationOf_orientedHypercube (d : ℕ) :
     (orientedHypercube d).IsOrientationOf (SimpleGraph.hypercubeGraph d) :=

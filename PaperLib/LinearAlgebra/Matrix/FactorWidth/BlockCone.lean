@@ -87,19 +87,23 @@ namespace BlockPartition
   match finSumFinEquiv.symm r with
   | Sum.inl u => α.coordEquiv ⟨k, u⟩
   | Sum.inr v => α.coordEquiv ⟨l, v⟩
+
 theorem pairIndex_def (α : BlockPartition n) (k l : Fin α.numBlocks)
     (r : Fin (α.blockSize k + α.blockSize l)) :
     α.pairIndex k l r = match finSumFinEquiv.symm r with
       | Sum.inl u => α.coordEquiv ⟨k, u⟩
       | Sum.inr v => α.coordEquiv ⟨l, v⟩ := rfl
+
 @[simp, grind =] theorem pairIndex_castAdd (α : BlockPartition n) (k l : Fin α.numBlocks)
     (u : Fin (α.blockSize k)) :
     α.pairIndex k l (Fin.castAdd (α.blockSize l) u) = α.coordEquiv ⟨k, u⟩ := by
   rw [← finSumFinEquiv_apply_left, pairIndex, Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem pairIndex_natAdd (α : BlockPartition n) (k l : Fin α.numBlocks)
     (v : Fin (α.blockSize l)) :
     α.pairIndex k l (Fin.natAdd (α.blockSize k) v) = α.coordEquiv ⟨l, v⟩ := by
   rw [← finSumFinEquiv_apply_right, pairIndex, Equiv.symm_apply_apply]
+
 /-- Entry `(r, q)` of `α.pairSelector k l` is `1` when `α.pairIndex k l r = q` and `0` else. -/
 theorem pairSelector_eq_ite_pairIndex (α : BlockPartition n) (k l : Fin α.numBlocks)
     (r : Fin (α.blockSize k + α.blockSize l)) (q : Fin n) :
@@ -109,6 +113,7 @@ theorem pairSelector_eq_ite_pairIndex (α : BlockPartition n) (k l : Fin α.numB
       pairIndex_castAdd]
   · rw [α.pairSelector_finSumFinEquiv_inr, α.singleSelector_apply, finSumFinEquiv_apply_right,
       pairIndex_natAdd]
+
 @[simp, grind =] theorem pairSelector_mul_mul_transpose (α : BlockPartition n)
     (k l : Fin α.numBlocks) (X : Matrix (Fin n) (Fin n) ℝ) :
     α.pairSelector k l * X * (α.pairSelector k l)ᵀ =
@@ -116,31 +121,38 @@ theorem pairSelector_eq_ite_pairIndex (α : BlockPartition n) (k l : Fin α.numB
   ext r s; simp only [Matrix.mul_apply, Matrix.transpose_apply, pairSelector_eq_ite_pairIndex,
     ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte, Matrix.submatrix_apply]
+
 /-- Lifts `X : BlockPairFamily α` to `Matrix (Fin n) (Fin n) ℝ` via
 `∑ k, ∑ l ∈ Finset.univ.filter (k < ·), (α.pairSelector k l)ᵀ * X k l * α.pairSelector k l`. -/
 @[expose] def liftPairSum (α : BlockPartition n) (X : BlockPairFamily α) :
     Matrix (Fin n) (Fin n) ℝ :=
   ∑ k : Fin α.numBlocks, ∑ l ∈ Finset.univ.filter (k < ·),
     (α.pairSelector k l)ᵀ * X k l * α.pairSelector k l
+
 theorem liftPairSum_def (α : BlockPartition n) (X : BlockPairFamily α) :
     α.liftPairSum X = ∑ k : Fin α.numBlocks, ∑ l ∈ Finset.univ.filter (k < ·),
       (α.pairSelector k l)ᵀ * X k l * α.pairSelector k l := rfl
+
 @[simp, grind =] theorem liftPairSum_zero (α : BlockPartition n) : α.liftPairSum 0 = 0 := by
   simp [liftPairSum]
+
 /-- Additivity of `Matrix.BlockPartition.liftPairSum`. -/
 theorem liftPairSum_add (α : BlockPartition n) (X Y : BlockPairFamily α) :
     α.liftPairSum (X + Y) = α.liftPairSum X + α.liftPairSum Y := by
   simp only [liftPairSum, Pi.add_apply, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `Matrix.BlockPartition.liftPairSum`. -/
 theorem liftPairSum_smul (α : BlockPartition n) (c : ℝ) (X : BlockPairFamily α) :
     α.liftPairSum (c • X) = c • α.liftPairSum X := by
   simp only [liftPairSum, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
+
 /-- `α.liftPairSum X` depends only on the strict upper-triangular block pairs `k < l`. -/
 theorem liftPairSum_congr (α : BlockPartition n) {X Y : BlockPairFamily α}
     (h : ∀ k l : Fin α.numBlocks, k < l → X k l = Y k l) :
     α.liftPairSum X = α.liftPairSum Y :=
   Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l hl ↦ by
     rw [h k l (Finset.mem_filter.mp hl).2]
+
 /-- Symmetry preservation for `Matrix.BlockPartition.liftPairSum`. -/
 theorem isSymm_liftPairSum (α : BlockPartition n) {X : BlockPairFamily α}
     (hX : ∀ k l : Fin α.numBlocks, k < l → (X k l).IsSymm) : (α.liftPairSum X).IsSymm := by
@@ -148,6 +160,7 @@ theorem isSymm_liftPairSum (α : BlockPartition n) {X : BlockPairFamily α}
   rw [Matrix.transpose_sum]; refine Finset.sum_congr rfl fun l hl ↦ ?_
   simp only [Matrix.transpose_mul, Matrix.transpose_transpose,
     (hX k l (Finset.mem_filter.mp hl).2).eq, Matrix.mul_assoc]
+
 /-- Positive semidefiniteness preservation for `Matrix.BlockPartition.liftPairSum`. -/
 theorem posSemidef_liftPairSum (α : BlockPartition n) {X : BlockPairFamily α}
     (hX : ∀ k l : Fin α.numBlocks, k < l → (X k l).PosSemidef) : (α.liftPairSum X).PosSemidef :=
@@ -155,6 +168,7 @@ theorem posSemidef_liftPairSum (α : BlockPartition n) {X : BlockPairFamily α}
     Matrix.posSemidef_sum (Finset.univ.filter (k < ·)) fun l hl ↦ by
       rw [show (α.pairSelector k l)ᵀ = (α.pairSelector k l)ᴴ by ext; simp]
       exact (hX k l (Finset.mem_filter.mp hl).2).conjTranspose_mul_mul_same (α.pairSelector k l)
+
 /-- Trace adjointness `tr(C * α.liftPairSum X) = ∑_{k < l} tr((E_{kl}^α C (E_{kl}^α)ᵀ) * X_{kl})`.
 -/
 theorem trace_mul_liftPairSum (α : BlockPartition n) (C : Matrix (Fin n) (Fin n) ℝ)
@@ -164,12 +178,14 @@ theorem trace_mul_liftPairSum (α : BlockPartition n) (C : Matrix (Fin n) (Fin n
   rw [liftPairSum, Matrix.mul_sum, Matrix.trace_sum]; refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Matrix.mul_sum, Matrix.trace_sum]
   exact Finset.sum_congr rfl fun l _ ↦ α.trace_mul_transpose_pairSelector_mul k l C (X k l)
+
 /-- Right-multiplied trace adjointness for `Matrix.BlockPartition.liftPairSum`. -/
 theorem trace_liftPairSum_mul (α : BlockPartition n) (X : BlockPairFamily α)
     (C : Matrix (Fin n) (Fin n) ℝ) :
     (α.liftPairSum X * C).trace = ∑ k : Fin α.numBlocks, ∑ l ∈ Finset.univ.filter (k < ·),
       ((α.pairSelector k l * C * (α.pairSelector k l)ᵀ) * X k l).trace := by
   rw [Matrix.trace_mul_comm, α.trace_mul_liftPairSum]
+
 /-- Exact trace identity `tr(α.liftPairSum X) = ∑_{k < l} tr(X_{kl})`. -/
 theorem trace_liftPairSum (α : BlockPartition n) (X : BlockPairFamily α) :
     (α.liftPairSum X).trace =
@@ -178,6 +194,7 @@ theorem trace_liftPairSum (α : BlockPartition n) (X : BlockPairFamily α) :
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l hl ↦ ?_
   rw [Matrix.mul_one, α.pairSelector_mul_transpose_self (Finset.mem_filter.mp hl).2.ne,
     Matrix.one_mul]
+
 /-- Continuity of `α.liftPairSum` with respect to the entrywise product topologies. -/
 theorem continuous_liftPairSum (α : BlockPartition n) :
     Continuous (α.liftPairSum : BlockPairFamily α → Matrix (Fin n) (Fin n) ℝ) := by
@@ -185,6 +202,7 @@ theorem continuous_liftPairSum (α : BlockPartition n) :
   exact continuous_finsetSum _ fun k _ ↦ continuous_finsetSum _ fun l _ ↦
     ((continuous_const.matrix_mul ((continuous_apply l).comp (continuous_apply k))).matrix_mul
       continuous_const)
+
 @[simp] theorem liftPairSum_eq_zero_of_numBlocks_le_one {α : BlockPartition n}
     (h : α.numBlocks ≤ 1) (X : BlockPairFamily α) : α.liftPairSum X = 0 := by
   refine Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l hl ↦ ?_
@@ -194,9 +212,11 @@ end BlockPartition
 /-- Membership in the **$\alpha$-block factor-width-two cone** $\mathcal{FW}^n_{\alpha, 2}$. -/
 @[expose] def IsBlockFactorWidthTwo (α : BlockPartition n) (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ X : BlockPairFamily α, (∀ k l, k < l → (X k l).PosSemidef) ∧ A = α.liftPairSum X
+
 theorem isBlockFactorWidthTwo_def (α : BlockPartition n) (A : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwo α A ↔
       ∃ X : BlockPairFamily α, (∀ k l, k < l → (X k l).PosSemidef) ∧ A = α.liftPairSum X := Iff.rfl
+
 @[grind =] theorem isBlockFactorWidthTwo_iff {α : BlockPartition n} {A : Matrix (Fin n) (Fin n) ℝ} :
     IsBlockFactorWidthTwo α A ↔
       ∃ X : BlockPairFamily α, (∀ k l, k < l → (X k l).PosSemidef) ∧ A = α.liftPairSum X := Iff.rfl
@@ -205,15 +225,18 @@ theorem isBlockFactorWidthTwo_def (α : BlockPartition n) (A : Matrix (Fin n) (F
 @[expose] def IsBlockFactorWidthTwoDual (α : BlockPartition n) (X : Matrix (Fin n) (Fin n) ℝ) :
     Prop :=
   X.IsSymm ∧ ∀ A : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α A → 0 ≤ (A * X).trace
+
 theorem isBlockFactorWidthTwoDual_def (α : BlockPartition n) (X : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoDual α X ↔
       X.IsSymm ∧ ∀ A : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α A → 0 ≤ (A * X).trace :=
   Iff.rfl
+
 @[grind =] theorem isBlockFactorWidthTwoDual_iff {α : BlockPartition n}
     {X : Matrix (Fin n) (Fin n) ℝ} :
     IsBlockFactorWidthTwoDual α X ↔
       X.IsSymm ∧ ∀ A : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α A → 0 ≤ (A * X).trace :=
   Iff.rfl
+
 /-- Every matrix in $(\mathcal{FW}^n_{\alpha, 2})^*$ is symmetric. -/
 theorem IsBlockFactorWidthTwoDual.isSymm {α : BlockPartition n} {X : Matrix (Fin n) (Fin n) ℝ}
     (hX : IsBlockFactorWidthTwoDual α X) : X.IsSymm := hX.1
@@ -224,14 +247,17 @@ $\mathcal{FW}^n_{\alpha, 2}(V) = \{V^{\mathsf T} Q V \mid Q \in \mathcal{FW}^n_{
 @[expose] def IsBlockFactorWidthTwoBasis (M : Matrix (Fin n) (Fin n) ℝ) (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ Q : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α Q ∧ M = Vᵀ * Q * V
+
 theorem isBlockFactorWidthTwoBasis_def (M : Matrix (Fin n) (Fin n) ℝ) (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoBasis M α V ↔
       ∃ Q : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α Q ∧ M = Vᵀ * Q * V := Iff.rfl
+
 @[grind =] theorem isBlockFactorWidthTwoBasis_iff {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ} :
     IsBlockFactorWidthTwoBasis M α V ↔
       ∃ Q : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwo α Q ∧ M = Vᵀ * Q * V := Iff.rfl
+
 /-- Characterization of `M.IsBlockFactorWidthTwoBasis α V` via `Vᵀ * α.liftPairSum X * V`. -/
 theorem isBlockFactorWidthTwoBasis_iff_exists_liftPairSum {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ} :
@@ -240,6 +266,7 @@ theorem isBlockFactorWidthTwoBasis_iff_exists_liftPairSum {M : Matrix (Fin n) (F
   refine ⟨?_, ?_⟩
   · rintro ⟨_, ⟨X, hX, rfl⟩, rfl⟩; exact ⟨X, hX, rfl⟩
   · rintro ⟨X, hX, rfl⟩; exact ⟨α.liftPairSum X, ⟨X, hX, rfl⟩, rfl⟩
+
 /-- Expanded block-pair sum characterization of `M.IsBlockFactorWidthTwoBasis α V`. -/
 theorem isBlockFactorWidthTwoBasis_iff_exists_pairSelector_sum {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ} :
@@ -253,6 +280,7 @@ theorem isBlockFactorWidthTwoBasis_iff_exists_pairSelector_sum {M : Matrix (Fin 
   refine eq_iff_eq_cancel_left.mpr (Finset.sum_congr rfl fun k _ ↦ ?_)
   rw [Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_congr rfl fun l _ ↦ by simp only [Matrix.mul_assoc]
+
 @[simp, grind =] theorem isBlockFactorWidthTwoBasis_one {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} : IsBlockFactorWidthTwoBasis M α 1 ↔ IsBlockFactorWidthTwo α M := by
   simp [IsBlockFactorWidthTwoBasis]
@@ -261,22 +289,26 @@ theorem isBlockFactorWidthTwoBasis_iff_exists_pairSelector_sum {M : Matrix (Fin 
 @[expose] def IsBlockFactorWidthTwoBasisDual (X : Matrix (Fin n) (Fin n) ℝ) (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   X.IsSymm ∧ ∀ M : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwoBasis M α V → 0 ≤ (M * X).trace
+
 theorem isBlockFactorWidthTwoBasisDual_def (X : Matrix (Fin n) (Fin n) ℝ) (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoBasisDual X α V ↔
       X.IsSymm ∧
         ∀ M : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwoBasis M α V → 0 ≤ (M * X).trace :=
   Iff.rfl
+
 @[grind =] theorem isBlockFactorWidthTwoBasisDual_iff {X : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ} :
     IsBlockFactorWidthTwoBasisDual X α V ↔
       X.IsSymm ∧
         ∀ M : Matrix (Fin n) (Fin n) ℝ, IsBlockFactorWidthTwoBasis M α V → 0 ≤ (M * X).trace :=
   Iff.rfl
+
 /-- Every matrix in $(\mathcal{FW}^n_{\alpha, 2}(V))^*$ is symmetric. -/
 theorem IsBlockFactorWidthTwoBasisDual.isSymm {X : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ}
     (hX : IsBlockFactorWidthTwoBasisDual X α V) : X.IsSymm := hX.1
+
 @[simp, grind =] theorem isBlockFactorWidthTwoBasisDual_one {X : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} :
     IsBlockFactorWidthTwoBasisDual X α 1 ↔ IsBlockFactorWidthTwoDual α X := by
@@ -330,6 +362,7 @@ theorem SymmFrobenius.abs_toMatrix_apply_le_norm {m : Type*} [Fintype m]
     exact (Finset.single_le_sum (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans
       (Finset.single_le_sum (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
         (Finset.mem_univ i))) (norm_nonneg X)
+
 /-- **Frobenius–trace inequality** on `Matrix.SymmFrobenius m`: `‖X‖ ≤ X.toMatrix.trace` for PSD
 `X`. -/
 theorem SymmFrobenius.norm_le_trace_of_posSemidef {m : Type*} [Fintype m]
@@ -344,6 +377,7 @@ theorem SymmFrobenius.norm_le_trace_of_posSemidef {m : Type*} [Fintype m]
           rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ (Finset.mul_sum _ _ _).symm
       _ = X.toMatrix.trace ^ 2 := (sq X.toMatrix.trace).symm
   exact (abs_le_of_sq_le_sq' hsq hX.trace_nonneg).2
+
 /-- Matrix-level Frobenius–trace bound for `X : Matrix m m ℝ` (`hX : X.PosSemidef`). -/
 theorem PosSemidef.norm_ofIsSymm_le_trace {m : Type*} [Fintype m] {X : Matrix m m ℝ}
     (hX : X.PosSemidef) :
@@ -433,11 +467,13 @@ theorem IsBlockFactorWidthTwoDual.anti {n : ℕ} {α β : BlockPartition n} (hα
     (hq : 2 ≤ β.numBlocks) {X : Matrix (Fin n) (Fin n) ℝ}
     (hX : IsBlockFactorWidthTwoDual β X) : IsBlockFactorWidthTwoDual α X :=
   ⟨hX.1, fun A hA ↦ hX.2 A (hA.mono hαβ hq)⟩
+
 /-- Pair-block selectors of `BlockPartition.unit n` equal `Matrix.coordPairSelector`. -/
 theorem BlockPartition.pairSelector_unit_eq_coordPairSelector (n : ℕ) (i j : Fin n) :
     (BlockPartition.unit n).pairSelector i j = coordPairSelector i j := by
   ext r q; rw [BlockPartition.pairSelector_unit_apply, coordPairSelector_apply]
   rcases eq_or_ne r 0 with rfl | hr <;> [simp [eq_comm]; simp [hr, eq_comm]]
+
 /-- **Unit-partition characterization of `SDD_n`** (`2 ≤ n`). -/
 theorem isScaledDiagDominant_iff_isBlockFactorWidthTwo_unit {n : ℕ} (hn : 2 ≤ n)
     {A : Matrix (Fin n) (Fin n) ℝ} :
@@ -446,24 +482,29 @@ theorem isScaledDiagDominant_iff_isBlockFactorWidthTwo_unit {n : ℕ} (hn : 2 �
   refine exists_congr fun M ↦ and_congr_right fun _ ↦ ?_; rw [BlockPartition.liftPairSum_def]
   exact eq_iff_eq_cancel_left.mpr (Finset.sum_congr rfl fun i _ ↦
     Finset.sum_congr rfl fun j _ ↦ by rw [BlockPartition.pairSelector_unit_eq_coordPairSelector])
+
 /-- For `2 ≤ α.numBlocks`, every scaled diagonally dominant matrix lies in `FW_{α, 2}`. -/
 theorem IsScaledDiagDominant.isBlockFactorWidthTwo {n : ℕ} {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsScaledDiagDominant A) :
     IsBlockFactorWidthTwo α A :=
   ((isScaledDiagDominant_iff_isBlockFactorWidthTwo_unit (α.le_of_numBlocks_le hp)).mp hA).mono
     α.unit_le hp
+
 /-- For `2 ≤ α.numBlocks`, every symmetric diagonally dominant matrix lies in `FW_{α, 2}`. -/
 theorem IsSymmDiagDominant.isBlockFactorWidthTwo {n : ℕ} {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsSymmDiagDominant A) :
     IsBlockFactorWidthTwo α A := hA.isScaledDiagDominant.isBlockFactorWidthTwo hp
+
 /-- For `2 ≤ α.numBlocks`, the identity matrix lies in $\mathcal{FW}^n_{\alpha, 2}$. -/
 theorem isBlockFactorWidthTwo_one {n : ℕ} {α : BlockPartition n} (hp : 2 ≤ α.numBlocks) :
     IsBlockFactorWidthTwo α (1 : Matrix (Fin n) (Fin n) ℝ) :=
   isScaledDiagDominant_one.isBlockFactorWidthTwo hp
+
 /-- For `2 ≤ α.numBlocks`, every Gram matrix `Vᵀ * V` lies in $\mathcal{FW}^n_{\alpha, 2}(V)$. -/
 theorem transpose_mul_self_isBlockFactorWidthTwoBasis {n : ℕ} {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) (V : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoBasis (Vᵀ * V) α V := ⟨1, isBlockFactorWidthTwo_one hp, by simp⟩
+
 /-- When `α.numBlocks ≤ 1`, $\mathcal{FW}^n_{\alpha, 2}$ collapses to `{0}`. -/
 theorem isBlockFactorWidthTwo_iff_eq_zero_of_numBlocks_le_one {n : ℕ} {α : BlockPartition n}
     (h : α.numBlocks ≤ 1) {A : Matrix (Fin n) (Fin n) ℝ} : IsBlockFactorWidthTwo α A ↔ A = 0 :=
@@ -479,25 +520,30 @@ variable {n : ℕ}
 theorem isBlockFactorWidthTwo_zero (α : BlockPartition n) :
     IsBlockFactorWidthTwo α (0 : Matrix (Fin n) (Fin n) ℝ) :=
   ⟨0, fun _ _ _ ↦ Matrix.PosSemidef.zero, α.liftPairSum_zero.symm⟩
+
 /-- Nonnegative scalar multiplication preserves `Matrix.IsBlockFactorWidthTwo α`. -/
 theorem IsBlockFactorWidthTwo.smul {α : BlockPartition n} {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : IsBlockFactorWidthTwo α A) {c : ℝ} (hc : 0 ≤ c) : IsBlockFactorWidthTwo α (c • A) := by
   obtain ⟨X, hX, rfl⟩ := hA
   exact ⟨c • X, fun k l hkl ↦ (hX k l hkl).smul hc, (α.liftPairSum_smul c X).symm⟩
+
 /-- Matrix addition preserves `Matrix.IsBlockFactorWidthTwo α`. -/
 theorem IsBlockFactorWidthTwo.add {α : BlockPartition n} {A B : Matrix (Fin n) (Fin n) ℝ}
     (hA : IsBlockFactorWidthTwo α A) (hB : IsBlockFactorWidthTwo α B) :
     IsBlockFactorWidthTwo α (A + B) := by
   obtain ⟨X, hX, rfl⟩ := hA; obtain ⟨Y, hY, rfl⟩ := hB
   exact ⟨X + Y, fun k l hkl ↦ (hX k l hkl).add (hY k l hkl), (α.liftPairSum_add X Y).symm⟩
+
 /-- Every matrix in $\mathcal{FW}^n_{\alpha, 2}$ is positive semidefinite. -/
 theorem IsBlockFactorWidthTwo.posSemidef {α : BlockPartition n} {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : IsBlockFactorWidthTwo α A) : A.PosSemidef := by
   obtain ⟨X, hX, rfl⟩ := hA; exact α.posSemidef_liftPairSum hX
+
 /-- Every matrix in $\mathcal{FW}^n_{\alpha, 2}$ is symmetric. -/
 theorem IsBlockFactorWidthTwo.isSymm {α : BlockPartition n} {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : IsBlockFactorWidthTwo α A) : A.IsSymm :=
   Matrix.isHermitian_iff_isSymm.mp hA.posSemidef.isHermitian
+
 /-- Pointedness of $\mathcal{FW}^n_{\alpha, 2}$: `A, -A ∈ FW_{α, 2}` implies `A = 0`. -/
 theorem IsBlockFactorWidthTwo.eq_zero_of_neg {α : BlockPartition n}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsBlockFactorWidthTwo α A)
@@ -517,6 +563,7 @@ theorem BlockPartition.trace_apply_le_trace_liftPairSum (α : BlockPartition n)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ l₀, hkl⟩)).trans <| Finset.single_le_sum
       (fun k _ ↦ Finset.sum_nonneg fun l hl ↦ (hX k l (Finset.mem_filter.mp hl).2).trace_nonneg)
       (Finset.mem_univ k₀)
+
 /-- Componentwise Frobenius–trace bound `‖X k₀ l₀‖_F ≤ tr(X k₀ l₀) ≤ tr(α.liftPairSum X)`. -/
 theorem BlockPartition.norm_ofIsSymm_le_trace_liftPairSum (α : BlockPartition n)
     {X : BlockPairFamily α} (hX : ∀ k l, k < l → (X k l).PosSemidef)
@@ -595,6 +642,7 @@ theorem exists_pos_forall_one_sub_smul_add_isBlockFactorWidthTwo {α : BlockPart
       IsBlockFactorWidthTwo α ((1 - t) • (1 : Matrix (Fin n) (Fin n) ℝ) + t • M) := by
   obtain ⟨lam0, hlam0, hdd⟩ := exists_pos_forall_one_sub_smul_add_isSymmDiagDominant hM
   exact ⟨lam0, hlam0, fun t ht ↦ (hdd t ht).isBlockFactorWidthTwo hp⟩
+
 /-- Strict `(0, 1)` perturbation corollary for `Matrix.IsBlockFactorWidthTwo`. -/
 theorem exists_mem_Ioo_one_sub_smul_add_isBlockFactorWidthTwo {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm) :
@@ -608,27 +656,32 @@ theorem exists_mem_Ioo_one_sub_smul_add_isBlockFactorWidthTwo {α : BlockPartiti
 theorem isBlockFactorWidthTwoBasis_zero (α : BlockPartition n) (V : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoBasis (0 : Matrix (Fin n) (Fin n) ℝ) α V :=
   ⟨0, isBlockFactorWidthTwo_zero α, by simp⟩
+
 /-- Nonnegative scalar multiplication preserves `Matrix.IsBlockFactorWidthTwoBasis`. -/
 theorem IsBlockFactorWidthTwoBasis.smul {M : Matrix (Fin n) (Fin n) ℝ} {α : BlockPartition n}
     {V : Matrix (Fin n) (Fin n) ℝ} (hM : IsBlockFactorWidthTwoBasis M α V) {c : ℝ} (hc : 0 ≤ c) :
     IsBlockFactorWidthTwoBasis (c • M) α V := by
   obtain ⟨Q, hQ, rfl⟩ := hM; exact ⟨c • Q, hQ.smul hc, by simp⟩
+
 /-- Matrix addition preserves `Matrix.IsBlockFactorWidthTwoBasis`. -/
 theorem IsBlockFactorWidthTwoBasis.add {M₁ M₂ : Matrix (Fin n) (Fin n) ℝ} {α : BlockPartition n}
     {V : Matrix (Fin n) (Fin n) ℝ} (h₁ : IsBlockFactorWidthTwoBasis M₁ α V)
     (h₂ : IsBlockFactorWidthTwoBasis M₂ α V) : IsBlockFactorWidthTwoBasis (M₁ + M₂) α V := by
   obtain ⟨Q₁, hQ₁, rfl⟩ := h₁; obtain ⟨Q₂, hQ₂, rfl⟩ := h₂
   exact ⟨Q₁ + Q₂, hQ₁.add hQ₂, by simp [Matrix.mul_add, Matrix.add_mul]⟩
+
 /-- Every matrix in $\mathcal{FW}^n_{\alpha, 2}(V)$ is positive semidefinite. -/
 theorem IsBlockFactorWidthTwoBasis.posSemidef {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ}
     (hM : IsBlockFactorWidthTwoBasis M α V) : M.PosSemidef := by
   obtain ⟨Q, hQ, rfl⟩ := hM; rw [show Vᵀ = Vᴴ by ext; simp]
   exact hQ.posSemidef.conjTranspose_mul_mul_same V
+
 /-- Every matrix in $\mathcal{FW}^n_{\alpha, 2}(V)$ is symmetric. -/
 theorem IsBlockFactorWidthTwoBasis.isSymm {M : Matrix (Fin n) (Fin n) ℝ} {α : BlockPartition n}
     {V : Matrix (Fin n) (Fin n) ℝ} (hM : IsBlockFactorWidthTwoBasis M α V) : M.IsSymm :=
   Matrix.isHermitian_iff_isSymm.mp hM.posSemidef.isHermitian
+
 /-- Pointedness of $\mathcal{FW}^n_{\alpha, 2}(V)$ for arbitrary `V`. -/
 theorem IsBlockFactorWidthTwoBasis.eq_zero_of_neg {M : Matrix (Fin n) (Fin n) ℝ}
     {α : BlockPartition n} {V : Matrix (Fin n) (Fin n) ℝ}
@@ -692,12 +745,14 @@ theorem isBlockFactorWidthTwoDual_iff_forall_pairSelector_posSemidef {α : Block
       (α.pairSelector k l * X * (α.pairSelector k l)ᵀ).PosSemidef := by
   rw [← isBlockFactorWidthTwoBasisDual_one,
     isBlockFactorWidthTwoBasisDual_iff_forall_pairSelector_posSemidef]; simp
+
 /-- Every positive semidefinite matrix belongs to $(\mathcal{FW}^n_{\alpha, 2}(V))^*$. -/
 theorem PosSemidef.isBlockFactorWidthTwoBasisDual {X : Matrix (Fin n) (Fin n) ℝ}
     (hX : X.PosSemidef) (α : BlockPartition n) (V : Matrix (Fin n) (Fin n) ℝ) :
     IsBlockFactorWidthTwoBasisDual X α V :=
   ⟨Matrix.isHermitian_iff_isSymm.mp hX.isHermitian,
     fun _ hM ↦ hM.posSemidef.trace_mul_nonneg hX⟩
+
 /-- Every positive semidefinite matrix belongs to $(\mathcal{FW}^n_{\alpha, 2})^*$. -/
 theorem PosSemidef.isBlockFactorWidthTwoDual {X : Matrix (Fin n) (Fin n) ℝ}
     (hX : X.PosSemidef) (α : BlockPartition n) : IsBlockFactorWidthTwoDual α X :=
@@ -713,12 +768,15 @@ theorem PosSemidef.isBlockFactorWidthTwoDual {X : Matrix (Fin n) (Fin n) ℝ}
       map_add' := fun _ _ ↦
         SymmFrobenius.toMatrix_injective (by simp [Matrix.mul_add, Matrix.add_mul])
       map_smul' := fun _ _ ↦ SymmFrobenius.toMatrix_injective (by simp) }
+
 @[simp, grind =] theorem SymmFrobenius.toMatrix_congrCLM {m : Type*} [Fintype m]
     (V : Matrix m m ℝ) (Q : SymmFrobenius m) :
     (SymmFrobenius.congrCLM V Q).toMatrix = Vᵀ * Q.toMatrix * V := rfl
+
 @[simp] theorem SymmFrobenius.congrCLM_one {m : Type*} [Fintype m] [DecidableEq m] :
     SymmFrobenius.congrCLM (1 : Matrix m m ℝ) = ContinuousLinearMap.id ℝ (SymmFrobenius m) := by
   ext Q i j; simp
+
 /-- Composition compatibility `congrCLM V₂ (congrCLM V₁ Q) = congrCLM (V₁ * V₂) Q`. -/
 theorem SymmFrobenius.congrCLM_mul {m : Type*} [Fintype m] (V₁ V₂ : Matrix m m ℝ)
     (Q : SymmFrobenius m) :
@@ -739,13 +797,16 @@ open PaperLib.Matrix
   carrier := {M | IsBlockFactorWidthTwoBasis M.toMatrix α V}
   smul_mem' c hc {_} hM := by simp only [Set.mem_ofPred_eq, map_smul] at hM ⊢; exact hM.smul hc.le
   add_mem' {_} h₁ {_} h₂ := by simp only [Set.mem_ofPred_eq, map_add] at h₁ h₂ ⊢; exact h₁.add h₂
+
 lemma blockFactorWidthTwoBasisCone_def {n : ℕ} (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) :
     (blockFactorWidthTwoBasisCone α V : Set (Matrix.SymmFrobenius (Fin n))) =
       {M | IsBlockFactorWidthTwoBasis M.toMatrix α V} := rfl
+
 @[simp, grind =] lemma mem_blockFactorWidthTwoBasisCone_iff {n : ℕ} {α : BlockPartition n}
     {V : Matrix (Fin n) (Fin n) ℝ} {M : Matrix.SymmFrobenius (Fin n)} :
     M ∈ blockFactorWidthTwoBasisCone α V ↔ IsBlockFactorWidthTwoBasis M.toMatrix α V := .rfl
+
 /-- `ConvexCone.blockFactorWidthTwoBasisCone α V` is salient for every `V`. -/
 theorem salient_blockFactorWidthTwoBasisCone {n : ℕ} (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) : (blockFactorWidthTwoBasisCone α V).Salient :=
@@ -771,23 +832,29 @@ variable {n : ℕ}
     change IsBlockFactorWidthTwo α ((c : ℝ) • X).toMatrix; rw [map_smul]; exact hX.smul c.2
   isClosed' := (isClosed_setOf_isBlockFactorWidthTwo α).preimage
     Matrix.SymmFrobenius.continuous_toMatrix
+
 lemma blockFactorWidthTwoCone_def (α : BlockPartition n) :
     (blockFactorWidthTwoCone α : Set (Matrix.SymmFrobenius (Fin n))) =
       {X | IsBlockFactorWidthTwo α X.toMatrix} := rfl
+
 @[simp, grind =] lemma mem_blockFactorWidthTwoCone_iff {α : BlockPartition n}
     {X : Matrix.SymmFrobenius (Fin n)} :
     X ∈ blockFactorWidthTwoCone α ↔ IsBlockFactorWidthTwo α X.toMatrix := .rfl
+
 /-- Inclusion `ProperCone.blockFactorWidthTwoCone α ≤ ProperCone.psdCone (Fin n)`. -/
 theorem blockFactorWidthTwoCone_le_psdCone (α : BlockPartition n) :
     blockFactorWidthTwoCone α ≤ psdCone (Fin n) := fun _ hX ↦ hX.posSemidef
+
 /-- Monotonicity of `ProperCone.blockFactorWidthTwoCone` along `α ≤ β` (`2 ≤ β.numBlocks`). -/
 theorem blockFactorWidthTwoCone_mono {α β : BlockPartition n} (hαβ : α ≤ β)
     (hq : 2 ≤ β.numBlocks) : blockFactorWidthTwoCone α ≤ blockFactorWidthTwoCone β :=
   fun _ hX ↦ hX.mono hαβ hq
+
 /-- `ProperCone.blockFactorWidthTwoCone α` is salient (pointed) for every `α`. -/
 theorem isSalient_blockFactorWidthTwoCone (α : BlockPartition n) :
     (blockFactorWidthTwoCone α).IsSalient :=
   (isSalient_psdCone (Fin n)).anti (blockFactorWidthTwoCone_le_psdCone α)
+
 /-- For `2 ≤ α.numBlocks`, the identity matrix lies in `interior (blockFactorWidthTwoCone α)`. -/
 theorem one_mem_interior_blockFactorWidthTwoCone {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) :
@@ -795,13 +862,16 @@ theorem one_mem_interior_blockFactorWidthTwoCone {α : BlockPartition n}
       interior (blockFactorWidthTwoCone α : Set (Matrix.SymmFrobenius (Fin n))) :=
   interior_mono (show {X : Matrix.SymmFrobenius (Fin n) | IsSymmDiagDominant X.toMatrix} ⊆ _ from
     fun _ hX ↦ hX.isBlockFactorWidthTwo hp) one_mem_interior_symmDiagDominant
+
 /-- Whenever `2 ≤ α.numBlocks`, `ProperCone.blockFactorWidthTwoCone α` is solid. -/
 theorem isSolid_blockFactorWidthTwoCone {α : BlockPartition n} (hp : 2 ≤ α.numBlocks) :
     (blockFactorWidthTwoCone α).IsSolid := ⟨_, one_mem_interior_blockFactorWidthTwoCone hp⟩
+
 /-- Whenever `2 ≤ α.numBlocks`, `ProperCone.blockFactorWidthTwoCone α` is regular. -/
 theorem isRegular_blockFactorWidthTwoCone {α : BlockPartition n} (hp : 2 ≤ α.numBlocks) :
     (blockFactorWidthTwoCone α).IsRegular :=
   ⟨isSalient_blockFactorWidthTwoCone α, isSolid_blockFactorWidthTwoCone hp⟩
+
 /-- Membership in `ProperCone.innerDual (blockFactorWidthTwoCone α)` coincides with
 `IsBlockFactorWidthTwoDual α`. -/
 theorem mem_innerDual_blockFactorWidthTwoCone_iff {α : BlockPartition n}
@@ -815,6 +885,7 @@ theorem mem_innerDual_blockFactorWidthTwoCone_iff {α : BlockPartition n}
       h (mem_blockFactorWidthTwoCone_iff.mpr hA)
     rwa [Matrix.SymmFrobenius.inner_eq_trace_mul, Matrix.SymmFrobenius.toMatrix_ofIsSymm] at hAs
   · rw [Matrix.SymmFrobenius.inner_eq_trace_mul]; exact h A.toMatrix hA
+
 /-- Principal-pair PSD characterization of
 `_root_.ProperCone.innerDual (blockFactorWidthTwoCone α)`. -/
 theorem mem_innerDual_blockFactorWidthTwoCone_iff_forall_pairSelector_posSemidef
@@ -1041,22 +1112,27 @@ for invertible `V` (`hV : IsUnit V`). -/
       · exact congrArg Matrix.SymmFrobenius.toMatrix ((congrHomeomorph u).apply_symm_apply M).symm
     rw [hEq]
     exact (blockFactorWidthTwoCone α).isClosed.preimage (congrHomeomorph u).symm.continuous
+
 lemma blockFactorWidthTwoBasisCone_def (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) (hV : IsUnit V) :
     (blockFactorWidthTwoBasisCone α V hV : Set (Matrix.SymmFrobenius (Fin n))) =
       {M | IsBlockFactorWidthTwoBasis M.toMatrix α V} := rfl
+
 @[simp, grind =] lemma mem_blockFactorWidthTwoBasisCone_iff {α : BlockPartition n}
     {V : Matrix (Fin n) (Fin n) ℝ} {hV : IsUnit V} {M : Matrix.SymmFrobenius (Fin n)} :
     M ∈ blockFactorWidthTwoBasisCone α V hV ↔ IsBlockFactorWidthTwoBasis M.toMatrix α V := .rfl
+
 /-- Inclusion `ProperCone.blockFactorWidthTwoBasisCone α V hV ≤ ProperCone.psdCone (Fin n)`. -/
 theorem blockFactorWidthTwoBasisCone_le_psdCone (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) (hV : IsUnit V) :
     blockFactorWidthTwoBasisCone α V hV ≤ psdCone (Fin n) := fun _ hM ↦ hM.posSemidef
+
 /-- `ProperCone.blockFactorWidthTwoBasisCone α V hV` is salient for invertible `V`. -/
 theorem isSalient_blockFactorWidthTwoBasisCone (α : BlockPartition n)
     (V : Matrix (Fin n) (Fin n) ℝ) (hV : IsUnit V) :
     (blockFactorWidthTwoBasisCone α V hV).IsSalient :=
   (isSalient_psdCone (Fin n)).anti (blockFactorWidthTwoBasisCone_le_psdCone α V hV)
+
 /-- Whenever `2 ≤ α.numBlocks` and `IsUnit V`, `blockFactorWidthTwoBasisCone α V hV` is regular. -/
 theorem isRegular_blockFactorWidthTwoBasisCone {α : BlockPartition n}
     (hp : 2 ≤ α.numBlocks) {V : Matrix (Fin n) (Fin n) ℝ} (hV : IsUnit V) :
@@ -1069,6 +1145,7 @@ theorem isRegular_blockFactorWidthTwoBasisCone {α : BlockPartition n}
     interior_mono himg ?_⟩
   rw [← (congrHomeomorph u).image_interior]
   exact ⟨_, one_mem_interior_blockFactorWidthTwoCone hp, rfl⟩
+
 /-- Membership in `ProperCone.innerDual (blockFactorWidthTwoBasisCone α V hV)` coincides with
 `IsBlockFactorWidthTwoBasisDual α V`. -/
 theorem mem_innerDual_blockFactorWidthTwoBasisCone_iff {α : BlockPartition n}
@@ -1132,6 +1209,7 @@ theorem isBlockFactorWidthTwo_iff_posSemidef_of_numBlocks_eq_two {n : ℕ} {γ :
     IsBlockFactorWidthTwo (BlockPartition.twoBlock γ₁ γ₂ h₁ h₂ hsum) A ↔ A.PosSemidef :=
   isBlockFactorWidthTwo_iff_posSemidef_of_numBlocks_eq_two
     (BlockPartition.numBlocks_twoBlock γ₁ γ₂ h₁ h₂ hsum)
+
 /-- Dual two-block collapse: for `γ = (γ₁, γ₂)`, $(\mathcal{FW}^n_{\gamma, 2})^* = \mathbb{S}^n_+$.
 -/
 @[simp, grind =] theorem isBlockFactorWidthTwoDual_twoBlock_iff_posSemidef {n γ₁ γ₂ : ℕ}
@@ -1229,11 +1307,15 @@ open PaperLib.Matrix PaperLib.ProperCone
 
 @[instance_reducible] private def fourDimPart211 : BlockPartition 4 :=
   BlockPartition.ofFnEq (fun i : Fin 3 ↦ if i = 0 then 2 else 1) (by decide) (by decide)
+
 @[instance_reducible] private def fourDimPart22 : BlockPartition 4 :=
   BlockPartition.twoBlock 2 2 (by decide) (by decide) (by decide)
+
 private def onesThreeZeroFour : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ if i.1 < 3 ∧ j.1 < 3 then 1 else 0
+
 private def onesFour : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun _ _ ↦ 1
+
 private def dualWitnessFour : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![(1 : ℝ), 1, -1, -1], ![1, 1, -1, -1], ![-1, -1, 1, -1], ![-1, -1, -1, 1]]
 
@@ -1258,11 +1340,13 @@ private lemma fourDimPart211_pairIndex_01 : fourDimPart211.pairIndex 0 1 = Fin.c
   · exact (fourDimPart211.pairIndex_castAdd 0 1 ⟨0, by decide⟩).trans h00
   · exact (fourDimPart211.pairIndex_castAdd 0 1 ⟨1, by decide⟩).trans h01
   · exact (fourDimPart211.pairIndex_natAdd 0 1 ⟨0, by decide⟩).trans h10
+
 private lemma fourDimPart211_pairIndex_02 : fourDimPart211.pairIndex 0 2 = ![0, 1, 3] := by
   obtain ⟨h00, h01, -, h20⟩ := fourDimPart211_coordEquiv_vals; funext r; fin_cases r
   · exact (fourDimPart211.pairIndex_castAdd 0 2 ⟨0, by decide⟩).trans h00
   · exact (fourDimPart211.pairIndex_castAdd 0 2 ⟨1, by decide⟩).trans h01
   · exact (fourDimPart211.pairIndex_natAdd 0 2 ⟨0, by decide⟩).trans h20
+
 private lemma fourDimPart211_pairIndex_12 : fourDimPart211.pairIndex 1 2 = ![2, 3] := by
   obtain ⟨-, -, h10, h20⟩ := fourDimPart211_coordEquiv_vals; funext r; fin_cases r
   · exact (fourDimPart211.pairIndex_castAdd 1 2 ⟨0, by decide⟩).trans h10

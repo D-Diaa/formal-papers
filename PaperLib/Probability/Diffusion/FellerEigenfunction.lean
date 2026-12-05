@@ -69,8 +69,10 @@ section AnalyticHelpers
 
 private lemma id_measure_eq_volume : (StieltjesFunction.id).measure = (volume : Measure ℝ) :=
   Real.volume_eq_stieltjes_id.symm
+
 private lemma isFiniteMeasure_stieltjes_Ioc (w : StieltjesFunction ℝ) (a b : ℝ) :
     IsFiniteMeasure (w.measure.restrict (Ioc a b)) := ⟨by simp [StieltjesFunction.measure_Ioc]⟩
+
 private lemma stieltjes_measure_Ioc_ne_top (w : StieltjesFunction ℝ) (a b : ℝ) :
     w.measure (Ioc a b) ≠ ⊤ := by simp [StieltjesFunction.measure_Ioc]
 
@@ -107,6 +109,7 @@ private lemma stieltjes_integral_Ioc_add (w : StieltjesFunction ℝ) {g : ℝ �
 
 private noncomputable def signedStieltjes (w : StieltjesFunction ℝ) (g : ℝ → ℝ) (x₀ y : ℝ) : ℝ :=
   if x₀ ≤ y then ∫ z in Ioc x₀ y, g z ∂w.measure else -(∫ z in Ioc y x₀, g z ∂w.measure)
+
 private lemma signedStieltjes_sub (w : StieltjesFunction ℝ) {g : ℝ → ℝ} (x₀ : ℝ)
     (hg : ∀ c d, IntegrableOn g (Ioc c d) w.measure) {a b : ℝ} (hab : a ≤ b) :
     signedStieltjes w g x₀ b - signedStieltjes w g x₀ a = ∫ z in Ioc a b, g z ∂w.measure := by
@@ -115,6 +118,7 @@ private lemma signedStieltjes_sub (w : StieltjesFunction ℝ) {g : ℝ → ℝ} 
   · push Not at ha; linarith [stieltjes_integral_Ioc_add w ha.le hb (hg a x₀) (hg x₀ b)]
   · exfalso; exact hb (ha.trans hab)
   · push Not at ha hb; linarith [stieltjes_integral_Ioc_add w hab hb.le (hg a b) (hg b x₀)]
+
 private lemma signedStieltjes_mono (w : StieltjesFunction ℝ) {g : ℝ → ℝ} (x₀ : ℝ)
     (hg : ∀ c d, IntegrableOn g (Ioc c d) w.measure) (hgnn : ∀ z, 0 ≤ g z) :
     Monotone (signedStieltjes w g x₀) := fun a b hab ↦ by

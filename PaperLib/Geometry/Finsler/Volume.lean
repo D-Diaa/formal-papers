@@ -68,6 +68,7 @@ private lemma matLin_inj {n : ℕ} {P : Matrix (Fin n) (Fin n) ℝ} (hP : P.det 
 noncomputable def alphaBetaBHVolumeFactor (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) : ℝ :=
   (∫ t in (0 : ℝ)..Real.pi, Real.sin t ^ (n - 2)) /
     (∫ t in (0 : ℝ)..Real.pi, Real.sin t ^ (n - 2) / (φ (b * Real.cos t)) ^ n)
+
 /-- Definitional formula for `alphaBetaBHVolumeFactor`. -/
 theorem alphaBetaBHVolumeFactor_def (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) :
     alphaBetaBHVolumeFactor n b φ = (∫ t in (0 : ℝ)..Real.pi, Real.sin t ^ (n - 2)) /
@@ -77,6 +78,7 @@ theorem alphaBetaBHVolumeFactor_def (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) :
 noncomputable def alphaBetaHTVolumeFactor (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) : ℝ :=
   (∫ t in (0 : ℝ)..Real.pi, Real.sin t ^ (n - 2) * alphaBetaT n b φ (b * Real.cos t)) /
     (∫ t in (0 : ℝ)..Real.pi, Real.sin t ^ (n - 2))
+
 /-- Definitional formula for `alphaBetaHTVolumeFactor`. -/
 theorem alphaBetaHTVolumeFactor_def (n : ℕ) (b : ℝ) (φ : ℝ → ℝ) :
     alphaBetaHTVolumeFactor n b φ =
@@ -728,12 +730,15 @@ section MatsumotoSurfaceJet
 /-- Numerator quadratic jet functional `E(z) = b² (N₁(z)² + N₂(z)²)` for a Matsumoto surface. -/
 def matsumotoJetE (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) : ℝ :=
   b ^ 2 * ((surfaceNormalCross z 0) ^ 2 + (surfaceNormalCross z 1) ^ 2)
+
 /-- Definitional formula for `matsumotoJetE`. -/
 theorem matsumotoJetE_def (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) :
     matsumotoJetE b z = b ^ 2 * ((surfaceNormalCross z 0) ^ 2 + (surfaceNormalCross z 1) ^ 2) := rfl
+
 /-- Pointwise evaluation of `matsumotoJetE`. -/
 @[simp, grind =] theorem matsumotoJetE_apply (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) :
     matsumotoJetE b z = b ^ 2 * ((surfaceNormalCross z 0) ^ 2 + (surfaceNormalCross z 1) ^ 2) := rfl
+
 /-- Nonnegativity of `matsumotoJetE`. -/
 theorem matsumotoJetE_nonneg (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) : 0 ≤ matsumotoJetE b z := by
   rw [matsumotoJetE_def]; positivity
@@ -782,6 +787,7 @@ theorem contDiff_matsumotoJetE (b : ℝ) :
 /-- Squared dual norm `B(z) = b² ∑_{ε,η} (zᵀ z)⁻¹_{εη} z²_ε z²_η` of the induced 1-form. -/
 noncomputable def matsumotoJetB (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) : ℝ :=
   b ^ 2 * ∑ ε : Fin 2, ∑ η : Fin 2, (jetGramMatrix z)⁻¹ ε η * z 2 ε * z 2 η
+
 /-- Definitional formula for `matsumotoJetB`. -/
 theorem matsumotoJetB_def (b : ℝ) (z : Matrix (Fin 3) (Fin 2) ℝ) : matsumotoJetB b z =
     b ^ 2 * ∑ ε : Fin 2, ∑ η : Fin 2, (jetGramMatrix z)⁻¹ ε η * z 2 ε * z 2 η := rfl

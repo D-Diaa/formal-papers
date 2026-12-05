@@ -117,20 +117,26 @@ namespace InjectiveTensorSpace
 /-- Forget the injective tensor topology wrapper. -/
 def toEquiv : InjectiveTensorSpace 𝕜 E F ≃ E ⊗[𝕜] F :=
   ⟨toTensorProduct, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive commutative group structure on `InjectiveTensorSpace 𝕜 E F`. -/
 instance instAddCommGroup : AddCommGroup (InjectiveTensorSpace 𝕜 E F) :=
   (toEquiv 𝕜 E F).addCommGroup
+
 /-- Additive equivalence forgetting the injective tensor topology wrapper. -/
 def toAddEquiv : InjectiveTensorSpace 𝕜 E F ≃+ E ⊗[𝕜] F :=
   { toEquiv 𝕜 E F with map_add' := fun _ _ ↦ rfl }
+
 /-- `𝕜`-module structure on `InjectiveTensorSpace 𝕜 E F`. -/
 instance instModule : Module 𝕜 (InjectiveTensorSpace 𝕜 E F) := (toAddEquiv 𝕜 E F).module 𝕜
+
 /-- Linear equivalence `InjectiveTensorSpace 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F` forgetting topology. -/
 def equiv : InjectiveTensorSpace 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F :=
   { toAddEquiv 𝕜 E F with map_smul' := fun _ _ ↦ rfl }
+
 /-- `ℝ`-module structure on `InjectiveTensorSpace 𝕜 E F` when `𝕜` is a normed `ℝ`-algebra. -/
 instance instModuleReal [NormedAlgebra ℝ 𝕜] : Module ℝ (InjectiveTensorSpace 𝕜 E F) :=
   Module.compHom (InjectiveTensorSpace 𝕜 E F) (algebraMap ℝ 𝕜)
+
 /-- Scalar tower `ℝ → 𝕜 → InjectiveTensorSpace 𝕜 E F`. -/
 instance instIsScalarTowerReal [NormedAlgebra ℝ 𝕜] :
     IsScalarTower ℝ 𝕜 (InjectiveTensorSpace 𝕜 E F) :=
@@ -147,22 +153,33 @@ theorem ext {u v : InjectiveTensorSpace 𝕜 E F}
 
 @[simp] theorem equiv_apply (u : InjectiveTensorSpace 𝕜 E F) :
     equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : InjectiveTensorSpace 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : InjectiveTensorSpace 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : InjectiveTensorSpace 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : InjectiveTensorSpace 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : InjectiveTensorSpace 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : InjectiveTensorSpace 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) :
     (mk (u + v) : InjectiveTensorSpace 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : InjectiveTensorSpace 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) :
     (mk (u - v) : InjectiveTensorSpace 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : InjectiveTensorSpace 𝕜 E F) = c • mk u := rfl
 
@@ -212,28 +229,36 @@ noncomputable def seminormFamily :
 /-- The locally convex injective topology on `InjectiveTensorSpace 𝕜 E F`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (InjectiveTensorSpace 𝕜 E F) :=
   (seminormFamily 𝕜 E F).moduleFilterBasis.topology
+
 /-- `InjectiveTensorSpace 𝕜 E F` carries the `WithSeminorms` topology of `seminormFamily 𝕜 E F`. -/
 theorem withSeminorms : WithSeminorms (seminormFamily 𝕜 E F) := ⟨rfl⟩
+
 /-- `InjectiveTensorSpace 𝕜 E F` is a topological additive group. -/
 noncomputable instance instIsTopologicalAddGroup :
     IsTopologicalAddGroup (InjectiveTensorSpace 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).isTopologicalAddGroup
+
 /-- Translation-invariant uniformity on `InjectiveTensorSpace 𝕜 E F`. -/
 noncomputable instance instUniformSpace : UniformSpace (InjectiveTensorSpace 𝕜 E F) :=
   IsTopologicalAddGroup.rightUniformSpace (InjectiveTensorSpace 𝕜 E F)
+
 /-- `InjectiveTensorSpace 𝕜 E F` is a uniform additive group. -/
 noncomputable instance instIsUniformAddGroup : IsUniformAddGroup (InjectiveTensorSpace 𝕜 E F) :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Scalar multiplication on `InjectiveTensorSpace 𝕜 E F` is jointly continuous. -/
 noncomputable instance instContinuousSMul : ContinuousSMul 𝕜 (InjectiveTensorSpace 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).continuousSMul
+
 /-- Constant scalar multiplication on `InjectiveTensorSpace 𝕜 E F` is uniformly continuous. -/
 noncomputable instance instUniformContinuousConstSMul :
     UniformContinuousConstSMul 𝕜 (InjectiveTensorSpace 𝕜 E F) :=
   uniformContinuousConstSMul_of_continuousConstSMul 𝕜 (InjectiveTensorSpace 𝕜 E F)
+
 /-- `InjectiveTensorSpace 𝕜 E F` is polynormable over `𝕜`. -/
 noncomputable instance instPolynormableSpace : PolynormableSpace 𝕜 (InjectiveTensorSpace 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).toPolynormableSpace
+
 /-- `InjectiveTensorSpace 𝕜 E F` is locally convex over `ℝ` when `𝕜` is a normed `ℝ`-algebra. -/
 noncomputable instance instLocallyConvexSpace [NormedAlgebra ℝ 𝕜] :
     LocallyConvexSpace ℝ (InjectiveTensorSpace 𝕜 E F) :=
@@ -376,20 +401,26 @@ variable (𝕜 E F : Type*) [RCLike 𝕜]
 /-- Forget the inductive tensor topology wrapper. -/
 def toEquiv : InductiveTensorSpace 𝕜 E F ≃ E ⊗[𝕜] F :=
   ⟨toTensorProduct, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive commutative group structure on `InductiveTensorSpace 𝕜 E F`. -/
 instance instAddCommGroup : AddCommGroup (InductiveTensorSpace 𝕜 E F) :=
   (toEquiv 𝕜 E F).addCommGroup
+
 /-- Additive equivalence forgetting the inductive tensor topology wrapper. -/
 def toAddEquiv : InductiveTensorSpace 𝕜 E F ≃+ E ⊗[𝕜] F :=
   { toEquiv 𝕜 E F with map_add' := fun _ _ ↦ rfl }
+
 /-- `𝕜`-module structure on `InductiveTensorSpace 𝕜 E F`. -/
 instance instModule : Module 𝕜 (InductiveTensorSpace 𝕜 E F) := (toAddEquiv 𝕜 E F).module 𝕜
+
 /-- Linear equivalence `InductiveTensorSpace 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F` forgetting topology. -/
 def equiv : InductiveTensorSpace 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F :=
   { toAddEquiv 𝕜 E F with map_smul' := fun _ _ ↦ rfl }
+
 /-- `ℝ`-module structure on `InductiveTensorSpace 𝕜 E F`. -/
 instance instModuleReal : Module ℝ (InductiveTensorSpace 𝕜 E F) :=
   Module.compHom (InductiveTensorSpace 𝕜 E F) (algebraMap ℝ 𝕜)
+
 /-- Scalar tower `ℝ → 𝕜 → InductiveTensorSpace 𝕜 E F`. -/
 instance instIsScalarTowerReal : IsScalarTower ℝ 𝕜 (InductiveTensorSpace 𝕜 E F) :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
@@ -405,22 +436,33 @@ theorem ext {u v : InductiveTensorSpace 𝕜 E F}
 
 @[simp] theorem equiv_apply (u : InductiveTensorSpace 𝕜 E F) :
     equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : InductiveTensorSpace 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : InductiveTensorSpace 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : InductiveTensorSpace 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : InductiveTensorSpace 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : InductiveTensorSpace 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : InductiveTensorSpace 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) :
     (mk (u + v) : InductiveTensorSpace 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : InductiveTensorSpace 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) :
     (mk (u - v) : InductiveTensorSpace 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : InductiveTensorSpace 𝕜 E F) = c • mk u := rfl
 
@@ -453,22 +495,27 @@ variable (𝕜 E F : Type*) [RCLike 𝕜]
 `inductiveTensorTopology 𝕜 E F`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (InductiveTensorSpace 𝕜 E F) :=
   TopologicalSpace.induced (equiv 𝕜 E F) (inductiveTensorTopology 𝕜 E F)
+
 /-- `InductiveTensorSpace 𝕜 E F` is a topological additive group. -/
 noncomputable instance instIsTopologicalAddGroup :
     IsTopologicalAddGroup (InductiveTensorSpace 𝕜 E F) :=
   let _ : TopologicalSpace (E ⊗[𝕜] F) := inductiveTensorTopology 𝕜 E F
   isTopologicalAddGroup_induced (equiv 𝕜 E F).toLinearMap
+
 /-- Translation-invariant uniformity on `InductiveTensorSpace 𝕜 E F`. -/
 noncomputable instance instUniformSpace : UniformSpace (InductiveTensorSpace 𝕜 E F) :=
   IsTopologicalAddGroup.rightUniformSpace (InductiveTensorSpace 𝕜 E F)
+
 /-- `InductiveTensorSpace 𝕜 E F` is a uniform additive group. -/
 noncomputable instance instIsUniformAddGroup : IsUniformAddGroup (InductiveTensorSpace 𝕜 E F) :=
   isUniformAddGroup_of_addCommGroup
+
 /-- `InductiveTensorSpace 𝕜 E F` is locally convex over `ℝ`. -/
 noncomputable instance instLocallyConvexSpaceReal :
     LocallyConvexSpace ℝ (InductiveTensorSpace 𝕜 E F) :=
   let _ : TopologicalSpace (E ⊗[𝕜] F) := inductiveTensorTopology 𝕜 E F
   LocallyConvexSpace.induced ((equiv 𝕜 E F).restrictScalars ℝ).toLinearMap
+
 /-- Scalar multiplication by `𝕜` is jointly continuous on `InductiveTensorSpace 𝕜 E F`. -/
 noncomputable instance instContinuousSMul [ContinuousSMul 𝕜 E] [ContinuousSMul 𝕜 F] :
     ContinuousSMul 𝕜 (InductiveTensorSpace 𝕜 E F) :=
@@ -476,9 +523,11 @@ noncomputable instance instContinuousSMul [ContinuousSMul 𝕜 E] [ContinuousSMu
   have _ : ContinuousSMul 𝕜 (E ⊗[𝕜] F) :=
     TauCeti.FinalLocallyConvexTopology.continuousSMul (inductiveFactorMap 𝕜 (E := E) (F := F))
   continuousSMul_induced (equiv 𝕜 E F).toLinearMap
+
 /-- `InductiveTensorSpace 𝕜 E F` is locally convex over `𝕜`. -/
 noncomputable instance instLocallyConvexSpace : LocallyConvexSpace 𝕜 (InductiveTensorSpace 𝕜 E F) :=
   LocallyConvexSpace.of_real
+
 /-- `InductiveTensorSpace 𝕜 E F` is polynormable over `𝕜`. -/
 noncomputable instance instPolynormableSpace [ContinuousSMul 𝕜 E] [ContinuousSMul 𝕜 F] :
     PolynormableSpace 𝕜 (InductiveTensorSpace 𝕜 E F) := by
@@ -683,6 +732,7 @@ noncomputable def ProjectiveTensor.equivInjectiveOfIsNuclear :
 @[simp, grind =] theorem ProjectiveTensor.equivInjectiveOfIsNuclear_apply
     (u : ProjectiveTensor 𝕜 E F) :
     ProjectiveTensor.equivInjectiveOfIsNuclear 𝕜 E F u = ⟨u.toTensorProduct⟩ := rfl
+
 @[simp, grind =] theorem ProjectiveTensor.equivInjectiveOfIsNuclear_symm_apply
     (u : InjectiveTensorSpace 𝕜 E F) :
     (ProjectiveTensor.equivInjectiveOfIsNuclear 𝕜 E F).symm u = ⟨u.toTensorProduct⟩ := rfl

@@ -53,26 +53,32 @@ private lemma sum_range_mul_split {G : Type*} [AddCommMonoid G] (g : ℕ → G) 
   | succ Q ih =>
     rw [Nat.mul_succ, Finset.sum_range_add, ih, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun r _ ↦ by rw [Finset.sum_range_succ, add_comm (M * Q) r]
+
 private lemma summable_of_norm_zero {α : Type*} [NormedAddCommGroup α] [IsUltrametricDist α]
     [CompleteSpace α] {u : ℕ → α} (hu : Tendsto (fun n ↦ ‖u n‖) atTop (𝓝 0)) : Summable u :=
   NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
     (by rwa [Nat.cofinite_eq_atTop, tendsto_zero_iff_norm_tendsto_zero])
+
 private lemma pow_p_ne_zero {p : ℕ} [hp : Fact p.Prime] (N : ℕ) : (p : ℚ_[p]) ^ N ≠ 0 :=
   pow_ne_zero N (Nat.cast_ne_zero.mpr hp.out.ne_zero)
+
 private lemma coe_sub_ne_zero {p : ℕ} [Fact p.Prime] {x y : ℤ_[p]} (hxy : x ≠ y) :
     ((x - y : ℤ_[p]) : ℚ_[p]) ≠ 0 :=
   fun h ↦ hxy (sub_eq_zero.mp (PadicInt.coe_inj.mp (by simpa using h)))
+
 private lemma tendsto_p_pow_zero {p : ℕ} [hp : Fact p.Prime] :
     Tendsto (fun N : ℕ ↦ (p : ℤ_[p]) ^ N) atTop (𝓝 0) :=
   tendsto_zero_iff_norm_tendsto_zero.mpr <| by
     simpa only [norm_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _)
       (by rw [PadicInt.norm_p]; exact inv_lt_one_of_one_lt₀ (mod_cast hp.out.one_lt))
+
 private lemma norm_pow_p_shift_le {p : ℕ} [hp : Fact p.Prime] (N M : ℕ) (h : M ≤ N) (r j : ℕ) :
     ‖((r + p ^ N * j : ℕ) : ℤ_[p]) - (r : ℤ_[p])‖ ≤ (p : ℝ) ^ (-(M : ℤ)) := by
   rw [show ((r + p ^ N * j : ℕ) : ℤ_[p]) - (r : ℤ_[p]) = (p : ℤ_[p]) ^ N * (j : ℤ_[p]) by
       push_cast; ring, norm_mul, PadicInt.norm_p_pow]
   exact (mul_le_of_le_one_right (zpow_nonneg (by positivity) _) (PadicInt.norm_le_one _)).trans
     (zpow_le_zpow_right₀ (mod_cast hp.out.one_lt.le) (by omega))
+
 private lemma tendsto_sum_prod_sub_zero {p : ℕ} [hp : Fact p.Prime] {E : Type*}
     [NormedAddCommGroup E] [IsUltrametricDist E] (Φ : C(ℤ_[p] × ℤ_[p], E))
     (a b : ℕ → ℕ → ℤ_[p] × ℤ_[p])
@@ -88,9 +94,11 @@ private lemma tendsto_sum_prod_sub_zero {p : ℕ} [hp : Fact p.Prime] {E : Type*
   rw [← dist_eq_norm]
   exact (huc ((hab N k (Finset.mem_range.mp hk)).trans_lt
     ((zpow_le_zpow_right₀ (mod_cast hp.out.one_lt.le) (by omega)).trans_lt hN₀))).le
+
 private noncomputable def mulLeftCLM {p : ℕ} [Fact p.Prime] {K : Type*} [NormedField K]
     [NormedAlgebra ℚ_[p] K] (c : K) : K →L[ℚ_[p]] K :=
   ⟨LinearMap.mulLeft ℚ_[p] c, continuous_const.mul continuous_id⟩
+
 private noncomputable def algMapCLM {p : ℕ} [Fact p.Prime] {K : Type*} [NormedRing K]
     [NormedAlgebra ℚ_[p] K] : ℚ_[p] →L[ℚ_[p]] K :=
   ⟨Algebra.linearMap ℚ_[p] K, continuous_algebraMap ℚ_[p] K⟩
@@ -132,6 +140,7 @@ theorem tendsto_sum_range_pow_zero_of_isBoundedSMul {E : Type*} [NormedAddCommGr
         rw [← dist_eq_norm]
         exact (huc (by rw [dist_eq_norm]; exact (norm_pow_p_shift_le M M le_rfl a b).trans_lt hM)
           ).le))).trans_lt (half_lt_self hε)
+
 /-- Unnormalized $p$-power sums vanish for $g \in C(\mathbb{Z}_p, E)$ into a normed
 $\mathbb{Q}_p$-vector space. -/
 theorem tendsto_sum_range_pow_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℚ_[p] E]
@@ -151,108 +160,147 @@ variable {p : ℕ} [hp : Fact p.Prime] {E : Type*} [NormedAddCommGroup E] [Norme
 /-- The $N$-th Volkenborn partial average $S_N(f) = p^{-N} \cdot \sum_{k=0}^{p^N - 1} f(k)$. -/
 noncomputable def volkenbornSum (f : ℤ_[p] → E) (N : ℕ) : E :=
   ((p : ℚ_[p]) ^ N)⁻¹ • ∑ k ∈ Finset.range (p ^ N), f (k : ℤ_[p])
+
 /-- Definitional unfolding of `PadicInt.volkenbornSum`. -/
 theorem volkenbornSum_def (f : ℤ_[p] → E) (N : ℕ) :
     volkenbornSum f N = ((p : ℚ_[p]) ^ N)⁻¹ • ∑ k ∈ Finset.range (p ^ N), f (k : ℤ_[p]) := rfl
+
 @[simp, grind =] theorem volkenbornSum_zero (f : ℤ_[p] → E) : volkenbornSum f 0 = f 0 := by
   simp [volkenbornSum_def]
 variable {f g : ℤ_[p] → E} {I I₁ I₂ : E}
 theorem volkenbornSum_congr (h : ∀ n : ℕ, f (n : ℤ_[p]) = g (n : ℤ_[p])) (N : ℕ) :
     volkenbornSum f N = volkenbornSum g N := congrArg _ (Finset.sum_congr rfl fun k _ ↦ h k)
+
 @[simp] theorem volkenbornSum_add (f g : ℤ_[p] → E) (N : ℕ) :
     volkenbornSum (fun x ↦ f x + g x) N = volkenbornSum f N + volkenbornSum g N := by
   simp only [volkenbornSum_def, Finset.sum_add_distrib, smul_add]
+
 @[simp] theorem volkenbornSum_neg (f : ℤ_[p] → E) (N : ℕ) :
     volkenbornSum (fun x ↦ -f x) N = -volkenbornSum f N := by
   simp only [volkenbornSum_def, Finset.sum_neg_distrib, smul_neg]
+
 @[simp] theorem volkenbornSum_sub (f g : ℤ_[p] → E) (N : ℕ) :
     volkenbornSum (fun x ↦ f x - g x) N = volkenbornSum f N - volkenbornSum g N := by
   simp only [volkenbornSum_def, Finset.sum_sub_distrib, smul_sub]
+
 @[simp] theorem volkenbornSum_smul (c : ℚ_[p]) (f : ℤ_[p] → E) (N : ℕ) :
     volkenbornSum (fun x ↦ c • f x) N = c • volkenbornSum f N := by
   rw [volkenbornSum_def, volkenbornSum_def, ← Finset.smul_sum, smul_comm]
+
 @[simp] theorem volkenbornSum_const (c : E) (N : ℕ) : volkenbornSum (fun _ : ℤ_[p] ↦ c) N = c := by
   simp only [volkenbornSum_def, Finset.sum_const, Finset.card_range]
   rw [← Nat.cast_smul_eq_nsmul ℚ_[p], Nat.cast_pow, inv_smul_smul₀ (pow_p_ne_zero N)]
+
 @[simp] theorem volkenbornSum_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ_[p] → E) (N : ℕ) :
     volkenbornSum (fun x ↦ ∑ i ∈ s, f i x) N = ∑ i ∈ s, volkenbornSum (f i) N := by
   simp only [volkenbornSum_def, Finset.smul_sum]; rw [Finset.sum_comm]
+
 /-- A map $f : \mathbb{Z}_p \to E$ has Volkenborn integral $I \in E$ if $S_N(f) \to I$. -/
 def HasVolkenbornIntegral (f : ℤ_[p] → E) (I : E) : Prop := Tendsto (volkenbornSum f) atTop (𝓝 I)
+
 @[simp, grind =] theorem hasVolkenbornIntegral_iff :
     HasVolkenbornIntegral f I ↔ Tendsto (volkenbornSum f) atTop (𝓝 I) := Iff.rfl
+
 /-- A map $f : \mathbb{Z}_p \to E$ is Volkenborn integrable if its partial averages converge. -/
 def VolkenbornIntegrable (f : ℤ_[p] → E) : Prop := ∃ I : E, HasVolkenbornIntegral f I
+
 @[simp, grind =] theorem volkenbornIntegrable_iff :
     VolkenbornIntegrable f ↔ ∃ I : E, HasVolkenbornIntegral f I := Iff.rfl
+
 /-- The Volkenborn integral $\int_{\mathbb{Z}_p} f(x)\,dx$ (`limUnder` of `volkenbornSum`). -/
 noncomputable def volkenbornIntegral (f : ℤ_[p] → E) : E := limUnder atTop (volkenbornSum f)
+
 /-- Definitional unfolding of `PadicInt.volkenbornIntegral`. -/
 theorem volkenbornIntegral_def (f : ℤ_[p] → E) :
     volkenbornIntegral f = limUnder atTop (volkenbornSum f) := rfl
+
 theorem HasVolkenbornIntegral.unique (h₁ : HasVolkenbornIntegral f I₁)
     (h₂ : HasVolkenbornIntegral f I₂) : I₁ = I₂ := tendsto_nhds_unique h₁ h₂
+
 theorem HasVolkenbornIntegral.volkenbornIntegrable (h : HasVolkenbornIntegral f I) :
     VolkenbornIntegrable f := ⟨I, h⟩
+
 theorem HasVolkenbornIntegral.volkenbornIntegral_eq (h : HasVolkenbornIntegral f I) :
     volkenbornIntegral f = I := h.limUnder_eq
+
 theorem VolkenbornIntegrable.hasVolkenbornIntegral (h : VolkenbornIntegrable f) :
     HasVolkenbornIntegral f (volkenbornIntegral f) := by
   obtain ⟨_, hI⟩ := h; rwa [hI.volkenbornIntegral_eq]
+
 theorem HasVolkenbornIntegral.congr (h : HasVolkenbornIntegral f I) (hfg : ∀ x, f x = g x) :
     HasVolkenbornIntegral g I := Tendsto.congr (fun N ↦ volkenbornSum_congr (fun n ↦ hfg n) N) h
+
 theorem VolkenbornIntegrable.congr (h : VolkenbornIntegrable f) (hfg : ∀ x, f x = g x) :
     VolkenbornIntegrable g := let ⟨I, hI⟩ := h; ⟨I, hI.congr hfg⟩
+
 theorem volkenbornIntegral_congr (hfg : ∀ x, f x = g x) :
     volkenbornIntegral f = volkenbornIntegral g :=
   congrArg (limUnder atTop) (funext fun N ↦ volkenbornSum_congr (fun n ↦ hfg n) N)
+
 theorem HasVolkenbornIntegral.const (c : E) : HasVolkenbornIntegral (fun _ : ℤ_[p] ↦ c) c :=
   tendsto_const_nhds.congr fun N ↦ (volkenbornSum_const c N).symm
+
 theorem VolkenbornIntegrable.const (c : E) : VolkenbornIntegrable (fun _ : ℤ_[p] ↦ c) :=
   ⟨c, .const c⟩
+
 @[simp] theorem volkenbornIntegral_const (c : E) : volkenbornIntegral (fun _ : ℤ_[p] ↦ c) = c :=
   (HasVolkenbornIntegral.const c).volkenbornIntegral_eq
+
 theorem HasVolkenbornIntegral.add (hf : HasVolkenbornIntegral f I₁)
     (hg : HasVolkenbornIntegral g I₂) : HasVolkenbornIntegral (fun x ↦ f x + g x) (I₁ + I₂) :=
   (Tendsto.add hf hg).congr fun N ↦ (volkenbornSum_add f g N).symm
+
 theorem HasVolkenbornIntegral.neg (hf : HasVolkenbornIntegral f I) :
     HasVolkenbornIntegral (fun x ↦ -f x) (-I) :=
   (Tendsto.neg hf).congr fun N ↦ (volkenbornSum_neg f N).symm
+
 theorem HasVolkenbornIntegral.sub (hf : HasVolkenbornIntegral f I₁)
     (hg : HasVolkenbornIntegral g I₂) : HasVolkenbornIntegral (fun x ↦ f x - g x) (I₁ - I₂) :=
   (Tendsto.sub hf hg).congr fun N ↦ (volkenbornSum_sub f g N).symm
+
 theorem HasVolkenbornIntegral.smul (c : ℚ_[p]) (hf : HasVolkenbornIntegral f I) :
     HasVolkenbornIntegral (fun x ↦ c • f x) (c • I) :=
   (Tendsto.const_smul hf c).congr fun N ↦ (volkenbornSum_smul c f N).symm
+
 theorem HasVolkenbornIntegral.sum {ι : Type*} (s : Finset ι) {f : ι → ℤ_[p] → E} {I : ι → E}
     (hf : ∀ i ∈ s, HasVolkenbornIntegral (f i) (I i)) :
     HasVolkenbornIntegral (fun x ↦ ∑ i ∈ s, f i x) (∑ i ∈ s, I i) :=
   (tendsto_finsetSum s hf).congr fun N ↦ (volkenbornSum_sum s f N).symm
+
 theorem VolkenbornIntegrable.add (hf : VolkenbornIntegrable f) (hg : VolkenbornIntegrable g) :
     VolkenbornIntegrable (fun x ↦ f x + g x) :=
   ⟨_, hf.hasVolkenbornIntegral.add hg.hasVolkenbornIntegral⟩
+
 theorem VolkenbornIntegrable.neg (hf : VolkenbornIntegrable f) :
     VolkenbornIntegrable (fun x ↦ -f x) := ⟨_, hf.hasVolkenbornIntegral.neg⟩
+
 theorem VolkenbornIntegrable.sub (hf : VolkenbornIntegrable f) (hg : VolkenbornIntegrable g) :
     VolkenbornIntegrable (fun x ↦ f x - g x) :=
   ⟨_, hf.hasVolkenbornIntegral.sub hg.hasVolkenbornIntegral⟩
+
 theorem VolkenbornIntegrable.smul (c : ℚ_[p]) (hf : VolkenbornIntegrable f) :
     VolkenbornIntegrable (fun x ↦ c • f x) := ⟨_, hf.hasVolkenbornIntegral.smul c⟩
+
 theorem VolkenbornIntegrable.sum {ι : Type*} (s : Finset ι) {f : ι → ℤ_[p] → E}
     (hf : ∀ i ∈ s, VolkenbornIntegrable (f i)) : VolkenbornIntegrable (fun x ↦ ∑ i ∈ s, f i x) :=
   ⟨_, HasVolkenbornIntegral.sum s fun i hi ↦ (hf i hi).hasVolkenbornIntegral⟩
+
 theorem volkenbornIntegral_add (hf : VolkenbornIntegrable f) (hg : VolkenbornIntegrable g) :
     volkenbornIntegral (fun x ↦ f x + g x) = volkenbornIntegral f + volkenbornIntegral g :=
   (hf.hasVolkenbornIntegral.add hg.hasVolkenbornIntegral).volkenbornIntegral_eq
+
 theorem volkenbornIntegral_neg (hf : VolkenbornIntegrable f) :
     volkenbornIntegral (fun x ↦ -f x) = -volkenbornIntegral f :=
   hf.hasVolkenbornIntegral.neg.volkenbornIntegral_eq
+
 theorem volkenbornIntegral_sub (hf : VolkenbornIntegrable f) (hg : VolkenbornIntegrable g) :
     volkenbornIntegral (fun x ↦ f x - g x) = volkenbornIntegral f - volkenbornIntegral g :=
   (hf.hasVolkenbornIntegral.sub hg.hasVolkenbornIntegral).volkenbornIntegral_eq
+
 theorem volkenbornIntegral_smul (c : ℚ_[p]) (hf : VolkenbornIntegrable f) :
     volkenbornIntegral (fun x ↦ c • f x) = c • volkenbornIntegral f :=
   (hf.hasVolkenbornIntegral.smul c).volkenbornIntegral_eq
+
 theorem volkenbornIntegral_sum {ι : Type*} (s : Finset ι) {f : ι → ℤ_[p] → E}
     (hf : ∀ i ∈ s, VolkenbornIntegrable (f i)) :
     volkenbornIntegral (fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, volkenbornIntegral (f i) :=
@@ -264,13 +312,16 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℚ_[p] F]
 theorem _root_.ContinuousLinearMap.map_volkenbornSum (T : E →L[ℚ_[p]] F) (f : ℤ_[p] → E) (N : ℕ) :
     T (volkenbornSum f N) = volkenbornSum (fun x ↦ T (f x)) N := by
   simp only [volkenbornSum_def, map_smul, map_sum]
+
 /-- Continuous `ℚ_[p]`-linear maps preserve `HasVolkenbornIntegral`. -/
 theorem HasVolkenbornIntegral.map (T : E →L[ℚ_[p]] F) (hf : HasVolkenbornIntegral f I) :
     HasVolkenbornIntegral (fun x ↦ T (f x)) (T I) :=
   ((T.continuous.tendsto I).comp hf).congr fun N ↦ T.map_volkenbornSum f N
+
 /-- Continuous `ℚ_[p]`-linear maps preserve `VolkenbornIntegrable`. -/
 theorem VolkenbornIntegrable.map (T : E →L[ℚ_[p]] F) (hf : VolkenbornIntegrable f) :
     VolkenbornIntegrable (fun x ↦ T (f x)) := ⟨_, hf.hasVolkenbornIntegral.map T⟩
+
 /-- Continuous `ℚ_[p]`-linear maps commute with `volkenbornIntegral`. -/
 theorem _root_.ContinuousLinearMap.map_volkenbornIntegral (T : E →L[ℚ_[p]] F)
     (hf : VolkenbornIntegrable f) :
@@ -372,9 +423,11 @@ variable [CompleteSpace E]
 Volkenborn integrable. -/
 theorem ContDiffOne.volkenbornIntegrable {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     VolkenbornIntegrable f := cauchySeq_tendsto_of_complete hf.cauchySeq_volkenbornSum
+
 /-- Every `f ∈ C^1(ℤ_[p], E)` has Volkenborn integral `volkenbornIntegral f`. -/
 theorem ContDiffOne.hasVolkenbornIntegral {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     HasVolkenbornIntegral f (volkenbornIntegral f) := hf.volkenbornIntegrable.hasVolkenbornIntegral
+
 /-- Norm bound `‖volkenbornIntegral f‖ ≤ max ‖f 0‖ (p * ‖Φ‖)` for any continuous witness `Φ`. -/
 theorem norm_volkenbornIntegral_le_of_quotient {f : ℤ_[p] → E} {Φ : C(ℤ_[p] × ℤ_[p], E)}
     (hΦ : ∀ x y : ℤ_[p], f x - f y = ((x - y : ℤ_[p]) : ℚ_[p]) • Φ (x, y)) :
@@ -382,10 +435,12 @@ theorem norm_volkenbornIntegral_le_of_quotient {f : ℤ_[p] → E} {Φ : C(ℤ_[
   le_of_tendsto (contDiffOne_iff.mpr ⟨Φ, fun x y hxy ↦ by
       rw [hΦ x y, inv_smul_smul₀ (coe_sub_ne_zero hxy)]⟩).hasVolkenbornIntegral.norm
     (Eventually.of_forall fun N ↦ norm_volkenbornSum_le_of_quotient hΦ N)
+
 /-- Ultrametric norm bound `‖volkenbornIntegral f‖ ≤ max ‖f 0‖ (p * ‖hf.quotient‖)`. -/
 theorem ContDiffOne.norm_volkenbornIntegral_le {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     ‖volkenbornIntegral f‖ ≤ max ‖f 0‖ ((p : ℝ) * ‖hf.quotient‖) :=
   norm_volkenbornIntegral_le_of_quotient hf.sub_eq_smul_quotient
+
 /-- **Block convergence**: for any `f ∈ C^1(ℤ_[p], E)` and any `d > 0` (including `p ∣ d`),
 averages over `{0, ..., d * p ^ N - 1}` converge to `volkenbornIntegral f`. -/
 theorem ContDiffOne.tendsto_volkenbornSum_mul {f : ℤ_[p] → E} (hf : ContDiffOne f)
@@ -395,6 +450,7 @@ theorem ContDiffOne.tendsto_volkenbornSum_mul {f : ℤ_[p] → E} (hf : ContDiff
   have hdiff := (tendsto_block_quotient_zero hf d).congr
     fun N ↦ (volkenbornSum_mul_sub hf.sub_eq_smul_quotient hd N).symm
   by simpa only [zero_add] using (hdiff.add hf.hasVolkenbornIntegral).congr fun N ↦ by abel
+
 /-- **Termwise Volkenborn integration and differentiation of `C^1` series**. -/
 theorem volkenbornIntegral_tsum_of_contDiffOne {f : ℕ → ℤ_[p] → E} {Φ : ℕ → C(ℤ_[p] × ℤ_[p], E)}
     (hΦ : ∀ n x y, x ≠ y → Φ n (x, y) = ((x - y : ℤ_[p]) : ℚ_[p])⁻¹ • (f n x - f n y))
@@ -460,26 +516,31 @@ private noncomputable def affinePair (a c : ℤ_[p]) : C(ℤ_[p] × ℤ_[p], ℤ
   ⟨fun q ↦ (a + c * q.1, a + c * q.2),
     (continuous_const.add (continuous_const.mul continuous_fst)).prodMk
       (continuous_const.add (continuous_const.mul continuous_snd))⟩
+
 private lemma affine_quotient_spec {f : ℤ_[p] → E} (hf : ContDiffOne f) (a c : ℤ_[p]) :
     ∀ x y : ℤ_[p], x ≠ y → (c : ℚ_[p]) • hf.quotient (a + c * x, a + c * y) =
       ((x - y : ℤ_[p]) : ℚ_[p])⁻¹ • (f (a + c * x) - f (a + c * y)) := fun x y hxy ↦ by
   rw [hf.sub_eq_smul_quotient (a + c * x) (a + c * y),
     show ((a + c * x - (a + c * y) : ℤ_[p]) : ℚ_[p]) = ((x - y : ℤ_[p]) : ℚ_[p]) * (c : ℚ_[p])
       by push_cast; ring, mul_smul, inv_smul_smul₀ (coe_sub_ne_zero hxy)]
+
 /-- Affine composition closure: `x ↦ f (a + c * x)` belongs to `C^1(ℤ_[p], E)`. -/
 theorem ContDiffOne.comp_affine {f : ℤ_[p] → E} (hf : ContDiffOne f) (a c : ℤ_[p]) :
     ContDiffOne (fun x : ℤ_[p] ↦ f (a + c * x)) :=
   contDiffOne_iff.mpr ⟨(c : ℚ_[p]) • hf.quotient.comp (affinePair a c), affine_quotient_spec hf a c⟩
+
 /-- Difference-quotient extension of an affine composition `x ↦ f (a + c * x)`. -/
 theorem ContDiffOne.quotient_comp_affine {f : ℤ_[p] → E} (hf : ContDiffOne f) (a c x y : ℤ_[p]) :
     (hf.comp_affine a c).quotient (x, y) = (c : ℚ_[p]) • hf.quotient (a + c * x, a + c * y) :=
   (DFunLike.congr_fun ((hf.comp_affine a c).quotient_eq_of_offDiag
     (Φ := (c : ℚ_[p]) • hf.quotient.comp (affinePair a c)) (affine_quotient_spec hf a c))
     (x, y)).symm
+
 /-- Chain rule for affine composition on `C^1(ℤ_[p], E)`. -/
 theorem ContDiffOne.padicDeriv_comp_affine {f : ℤ_[p] → E} (hf : ContDiffOne f) (a c x : ℤ_[p]) :
     padicDeriv (fun t : ℤ_[p] ↦ f (a + c * t)) x = (c : ℚ_[p]) • padicDeriv f (a + c * x) := by
   rw [← (hf.comp_affine a c).quotient_diag x, hf.quotient_comp_affine, hf.quotient_diag]
+
 /-- **Translation defect law** (pointwise form). -/
 theorem HasVolkenbornIntegral.shift_one {f : ℤ_[p] → E} {I L : E}
     (hf : HasVolkenbornIntegral f I) (hd : HasPadicDerivAt f L 0) :
@@ -495,10 +556,12 @@ variable [IsUltrametricDist E] [CompleteSpace E]
 theorem ContDiffOne.volkenbornIntegral_shift_one {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     volkenbornIntegral (fun x ↦ f (x + 1)) = volkenbornIntegral f + padicDeriv f 0 :=
   (hf.hasVolkenbornIntegral.shift_one (hf.hasPadicDerivAt 0)).volkenbornIntegral_eq
+
 /-- Difference form of the Volkenborn translation identity. -/
 theorem ContDiffOne.volkenbornIntegral_shift_sub {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     volkenbornIntegral (fun x ↦ f (x + 1)) - volkenbornIntegral f = padicDeriv f 0 := by
   rw [hf.volkenbornIntegral_shift_one, add_sub_cancel_left]
+
 /-- **Iterated translation law** on `C^1(ℤ_[p], E)`. -/
 theorem ContDiffOne.volkenbornIntegral_add_natCast {f : ℤ_[p] → E} (hf : ContDiffOne f) (m : ℕ) :
     volkenbornIntegral (fun x ↦ f (x + (m : ℤ_[p]))) =
@@ -511,6 +574,7 @@ theorem ContDiffOne.volkenbornIntegral_add_natCast {f : ℤ_[p] → E} (hf : Con
       funext fun x ↦ by push_cast; congr 1; ring,
       hf.padicDeriv_comp_add_right (m : ℤ_[p]) 0, zero_add] at h
     rw [h, ih, Finset.sum_range_succ, add_assoc]
+
 /-- **Reflection law**: `∫ f(-x) dx = ∫ f(x + 1) dx` for `f ∈ C^1(ℤ_[p], E)`. -/
 theorem ContDiffOne.volkenbornIntegral_neg {f : ℤ_[p] → E} (hf : ContDiffOne f) :
     volkenbornIntegral (fun x ↦ f (-x)) = volkenbornIntegral (fun x ↦ f (x + 1)) := by
@@ -543,6 +607,7 @@ theorem ContDiffOne.volkenbornIntegral_neg {f : ℤ_[p] → E} (hf : ContDiffOne
     smul_smul, mul_neg, inv_mul_cancel₀ (pow_p_ne_zero N), neg_one_smul]
   congr 1; rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [g, hf.quotient_diag]
+
 /-- **Raabe / distribution relation** on `C^1(ℤ_[p], E)` for every `d > 0` (including `p ∣ d`). -/
 theorem ContDiffOne.volkenbornIntegral_distribution {f : ℤ_[p] → E} (hf : ContDiffOne f)
     {d : ℕ} (hd : 0 < d) :
@@ -565,6 +630,7 @@ private lemma sum_range_choose_eq (M n : ℕ) :
   induction M with
   | zero => simp
   | succ M ih => rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ, add_comm]
+
 /-- Hockey-stick evaluation of the Volkenborn integral of the $n$-th Mahler binomial function. -/
 theorem hasVolkenbornIntegral_mahler (n : ℕ) :
     HasVolkenbornIntegral (fun x : ℤ_[p] ↦ ((mahler n x : ℤ_[p]) : ℚ_[p]))
@@ -588,11 +654,13 @@ theorem hasVolkenbornIntegral_mahler (n : ℕ) :
   have habs := congrArg (fun z : ℤ_[p] ↦ (z : ℚ_[p])) (mul_mahler_succ n ((p : ℤ_[p]) ^ N))
   simp only [PadicInt.coe_mul, PadicInt.coe_natCast, PadicInt.coe_pow] at habs
   rw [mul_left_comm, habs, inv_mul_cancel_left₀ (pow_p_ne_zero N)]
+
 /-- Volkenborn integral of the $n$-th Mahler binomial function:
 $\int_{\mathbb{Z}_p} \binom{x}{n}\,dx = (-1)^n / (n + 1)$. -/
 theorem volkenbornIntegral_mahler (n : ℕ) :
     volkenbornIntegral (fun x : ℤ_[p] ↦ ((mahler n x : ℤ_[p]) : ℚ_[p])) =
       (-1 : ℚ_[p]) ^ n / (n + 1 : ℚ_[p]) := (hasVolkenbornIntegral_mahler n).volkenbornIntegral_eq
+
 /-- **Witt--Carlitz--Bernoulli power moment** in `ℚ_[p]`. -/
 theorem hasVolkenbornIntegral_pow_padic (k : ℕ) :
     HasVolkenbornIntegral (fun x : ℤ_[p] ↦ (x : ℚ_[p]) ^ k) ((_root_.bernoulli k : ℚ) : ℚ_[p]) := by
@@ -625,6 +693,7 @@ theorem hasVolkenbornIntegral_pow_padic (k : ℕ) :
   have hc := congrArg (Rat.castHom ℚ_[p]) hq
   simp only [map_mul, map_inv₀, map_natCast, map_pow, map_sum, map_add, Rat.coe_castHom] at hc
   simpa only [volkenbornSum_def, smul_eq_mul, PadicInt.coe_natCast, Nat.cast_pow] using hc
+
 /-- **Witt--Carlitz--Bernoulli power moment** in `ℚ_[p]`. -/
 theorem volkenbornIntegral_pow_padic (k : ℕ) :
     volkenbornIntegral (fun x : ℤ_[p] ↦ (x : ℚ_[p]) ^ k) = ((_root_.bernoulli k : ℚ) : ℚ_[p]) :=
@@ -640,11 +709,13 @@ theorem hasVolkenbornIntegral_pow (k : ℕ) :
   convert h.congr (fun x ↦ map_pow (algebraMap ℚ_[p] K) (x : ℚ_[p]) k) using 1
   exact DFunLike.congr_fun (Subsingleton.elim
     (algebraMap ℚ K) ((algebraMap ℚ_[p] K).comp (algebraMap ℚ ℚ_[p]))) (_root_.bernoulli k)
+
 /-- **Witt--Carlitz--Bernoulli power moment** over `K / ℚ_[p]`: $\int_{\mathbb{Z}_p} x^k\,dx = B_k$.
 -/
 theorem volkenbornIntegral_pow (k : ℕ) :
     volkenbornIntegral (fun x : ℤ_[p] ↦ (algebraMap ℚ_[p] K (x : ℚ_[p])) ^ k) =
       algebraMap ℚ K (_root_.bernoulli k) := (hasVolkenbornIntegral_pow k).volkenbornIntegral_eq
+
 /-- **Witt--Carlitz--Bernoulli shifted power moment**: $\int_{\mathbb{Z}_p} (y + x)^k\,dx = B_k(y)$.
 -/
 theorem volkenbornIntegral_add_pow (y : K) (k : ℕ) :
@@ -677,6 +748,7 @@ variable {p : ℕ} [hp : Fact p.Prime]
 theorem nonVolkenbornIntegrableWitness_def (x : ℤ_[p]) :
     nonVolkenbornIntegrableWitness p x =
       ∑' m : ℕ, if 1 ≤ m ∧ x.appr (2 * m + 1) = p ^ (2 * m) then (p : ℚ_[p]) ^ m else 0 := rfl
+
 private lemma appr_ball_disjoint {x : ℤ_[p]} {m₁ m₂ : ℕ}
     (h₁ : x.appr (2 * m₁ + 1) = p ^ (2 * m₁)) (h₂ : x.appr (2 * m₂ + 1) = p ^ (2 * m₂)) :
     m₁ = m₂ := by
@@ -685,6 +757,7 @@ private lemma appr_ball_disjoint {x : ℤ_[p]} {m₁ m₂ : ℕ}
   have hm := PadicInt.appr_mod_pow x (m := 2 * m₁ + 1) (n := 2 * m₂ + 1) (by omega)
   rw [h₁, h₂, Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow p (by omega))] at hm
   exact pow_ne_zero _ hp.out.ne_zero hm.symm
+
 /-- On the clopen ball $B_m = p^{2m} + p^{2m+1}\mathbb{Z}_p$ ($m \ge 1$), the witness is $p^m$. -/
 theorem nonVolkenbornIntegrableWitness_eq_pow {x : ℤ_[p]} {m : ℕ} (hm : 1 ≤ m)
     (hx : ‖x - (p : ℤ_[p]) ^ (2 * m)‖ ≤ (p : ℝ) ^ (-((2 * m + 1 : ℕ) : ℤ))) :
@@ -695,6 +768,7 @@ theorem nonVolkenbornIntegrableWitness_eq_pow {x : ℤ_[p]} {m : ℕ} (hm : 1 �
   rw [nonVolkenbornIntegrableWitness_def,
     tsum_eq_single m fun j hj ↦ ite_eq_right fun h ↦ hj (appr_ball_disjoint h.2 ha)]
   exact ite_eq_left ⟨hm, ha⟩
+
 /-- Outside $\bigcup_{m \ge 1} B_m$, `nonVolkenbornIntegrableWitness p` vanishes. -/
 theorem nonVolkenbornIntegrableWitness_eq_zero {x : ℤ_[p]}
     (hx : ∀ m : ℕ, 1 ≤ m →
@@ -706,6 +780,7 @@ theorem nonVolkenbornIntegrableWitness_eq_zero {x : ℤ_[p]}
     simpa only [Nat.cast_pow] using
       (PadicInt.appr_eq_iff_norm_sub_le x (Nat.pow_lt_pow_right hp.out.one_lt (by omega))).mp ha,
     tsum_zero]
+
 /-- `nonVolkenbornIntegrableWitness p` is continuous on $\mathbb{Z}_p$. -/
 theorem continuous_nonVolkenbornIntegrableWitness :
     Continuous (nonVolkenbornIntegrableWitness p) := by
@@ -724,6 +799,7 @@ theorem continuous_nonVolkenbornIntegrableWitness :
   rw [show nonVolkenbornIntegrableWitness p = ⇑(∑' m, term m) from
     funext fun x ↦ (ContinuousMap.hasSum_apply hs.hasSum x).tsum_eq]
   exact (∑' m, term m).continuous
+
 /-- Exact evaluation of odd partial averages: $S_{2m+1}(f) = \sum_{j=1}^m p^{-(j+1)}$. -/
 theorem volkenbornSum_nonVolkenbornIntegrableWitness_odd (m : ℕ) :
     volkenbornSum (nonVolkenbornIntegrableWitness p) (2 * m + 1) =
@@ -760,6 +836,7 @@ theorem volkenbornSum_nonVolkenbornIntegrableWitness_odd (m : ℕ) :
     · exact fun h ↦ absurd (Finset.mem_range.mpr hlt_r) h
   rw [hcount, show 2 * m + 1 = (2 * m - j) + (j + 1) by omega, pow_add, mul_inv_rev, mul_assoc,
     inv_mul_cancel₀ (pow_p_ne_zero _), mul_one]
+
 /-- Exact norm of odd partial averages: $|S_{2m+1}(f)|_p = p^{m+1}$ for all $m \ge 1$. -/
 theorem norm_volkenbornSum_nonVolkenbornIntegrableWitness_odd {m : ℕ} (hm : 1 ≤ m) :
     ‖volkenbornSum (nonVolkenbornIntegrableWitness p) (2 * m + 1)‖ = (p : ℝ) ^ (m + 1) := by
@@ -776,6 +853,7 @@ theorem norm_volkenbornSum_nonVolkenbornIntegrableWitness_odd {m : ℕ} (hm : 1 
       (pow_lt_pow_right₀ (mod_cast hp.out.one_lt) (Nat.lt_succ_self m))
   rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (by rw [hnp]; exact hrest.ne'),
     hnp, max_eq_left hrest.le]
+
 /-- `nonVolkenbornIntegrableWitness p` is NOT Volkenborn integrable on $\mathbb{Z}_p$. -/
 theorem not_volkenbornIntegrable_nonVolkenbornIntegrableWitness :
     ¬ VolkenbornIntegrable (nonVolkenbornIntegrableWitness p) := by
@@ -800,34 +878,43 @@ variable {p : ℕ} [hp : Fact p.Prime] {E : Type*} [NormedAddCommGroup E] [Norme
 noncomputable def iteratedVolkenbornIntegral : ∀ (r : ℕ), ((Fin r → ℤ_[p]) → E) → E
   | 0, f => f Fin.elim0
   | r + 1, f => volkenbornIntegral fun x ↦ iteratedVolkenbornIntegral r fun xs ↦ f (Fin.cons x xs)
+
 @[simp, grind =] theorem iteratedVolkenbornIntegral_zero (f : (Fin 0 → ℤ_[p]) → E) :
     iteratedVolkenbornIntegral 0 f = f Fin.elim0 := rfl
+
 theorem iteratedVolkenbornIntegral_succ (r : ℕ) (f : (Fin (r + 1) → ℤ_[p]) → E) :
     iteratedVolkenbornIntegral (r + 1) f =
       volkenbornIntegral fun x ↦ iteratedVolkenbornIntegral r fun xs ↦ f (Fin.cons x xs) := rfl
+
 theorem iteratedVolkenbornIntegral_one (f : (Fin 1 → ℤ_[p]) → E) :
     iteratedVolkenbornIntegral 1 f = volkenbornIntegral (fun x ↦ f (fun _ ↦ x)) :=
   volkenbornIntegral_congr fun _ ↦ congrArg f (funext fun i ↦ by fin_cases i; rfl)
+
 theorem iteratedVolkenbornIntegral_congr {r : ℕ} {f g : (Fin r → ℤ_[p]) → E}
     (h : ∀ xs, f xs = g xs) : iteratedVolkenbornIntegral r f = iteratedVolkenbornIntegral r g := by
   induction r with
   | zero => exact h Fin.elim0
   | succ r ih => exact volkenbornIntegral_congr fun x ↦ ih fun xs ↦ h (Fin.cons x xs)
+
 @[simp] theorem iteratedVolkenbornIntegral_const (r : ℕ) (c : E) :
     iteratedVolkenbornIntegral r (fun _ : Fin r → ℤ_[p] ↦ c) = c := by
   induction r with | zero => rfl | succ r ih => simp [iteratedVolkenbornIntegral_succ, ih]
+
 /-- Recursive integrability predicate for the iterated Volkenborn integral. -/
 def IteratedVolkenbornIntegrable : ∀ (r : ℕ), ((Fin r → ℤ_[p]) → E) → Prop
   | 0, _ => True
   | r + 1, f => (∀ x : ℤ_[p], IteratedVolkenbornIntegrable r fun xs ↦ f (Fin.cons x xs)) ∧
     VolkenbornIntegrable fun x : ℤ_[p] ↦ iteratedVolkenbornIntegral r fun xs ↦ f (Fin.cons x xs)
+
 @[simp] theorem iteratedVolkenbornIntegrable_zero (f : (Fin 0 → ℤ_[p]) → E) :
     IteratedVolkenbornIntegrable 0 f := trivial
+
 theorem iteratedVolkenbornIntegrable_succ_iff {r : ℕ} {f : (Fin (r + 1) → ℤ_[p]) → E} :
     IteratedVolkenbornIntegrable (r + 1) f ↔
       (∀ x : ℤ_[p], IteratedVolkenbornIntegrable r fun xs ↦ f (Fin.cons x xs)) ∧
       VolkenbornIntegrable fun x : ℤ_[p] ↦
         iteratedVolkenbornIntegral r fun xs ↦ f (Fin.cons x xs) := Iff.rfl
+
 theorem IteratedVolkenbornIntegrable.congr {r : ℕ} {f g : (Fin r → ℤ_[p]) → E}
     (hf : IteratedVolkenbornIntegrable r f) (h : ∀ xs, f xs = g xs) :
     IteratedVolkenbornIntegrable r g := by
@@ -835,11 +922,13 @@ theorem IteratedVolkenbornIntegrable.congr {r : ℕ} {f g : (Fin r → ℤ_[p]) 
   | zero => trivial
   | succ r ih => exact ⟨fun x ↦ ih (hf.1 x) fun xs ↦ h (Fin.cons x xs),
       hf.2.congr fun x ↦ iteratedVolkenbornIntegral_congr fun xs ↦ h (Fin.cons x xs)⟩
+
 theorem IteratedVolkenbornIntegrable.const (r : ℕ) (c : E) :
     IteratedVolkenbornIntegrable r (fun _ : Fin r → ℤ_[p] ↦ c) := by
   induction r with
   | zero => trivial
   | succ r ih => exact ⟨fun _ ↦ ih, by simpa only [iteratedVolkenbornIntegral_const] using .const c⟩
+
 theorem IteratedVolkenbornIntegrable.add {r : ℕ} {f g : (Fin r → ℤ_[p]) → E}
     (hf : IteratedVolkenbornIntegrable r f) (hg : IteratedVolkenbornIntegrable r g) :
     IteratedVolkenbornIntegrable r (fun xs ↦ f xs + g xs) ∧
@@ -852,10 +941,12 @@ theorem IteratedVolkenbornIntegrable.add {r : ℕ} {f g : (Fin r → ℤ_[p]) �
     exact ⟨⟨fun x ↦ (hi x).1, (hf.2.add hg.2).congr fun x ↦ (hi x).2.symm⟩, by
       rw [iteratedVolkenbornIntegral_succ, volkenbornIntegral_congr fun x ↦ (hi x).2]
       exact volkenbornIntegral_add hf.2 hg.2⟩
+
 theorem iteratedVolkenbornIntegral_add {r : ℕ} {f g : (Fin r → ℤ_[p]) → E}
     (hf : IteratedVolkenbornIntegrable r f) (hg : IteratedVolkenbornIntegrable r g) :
     iteratedVolkenbornIntegral r (fun xs ↦ f xs + g xs) =
       iteratedVolkenbornIntegral r f + iteratedVolkenbornIntegral r g := (hf.add hg).2
+
 theorem IteratedVolkenbornIntegrable.map {F : Type*} [NormedAddCommGroup F] [NormedSpace ℚ_[p] F]
     (T : E →L[ℚ_[p]] F) {r : ℕ} {f : (Fin r → ℤ_[p]) → E} (hf : IteratedVolkenbornIntegrable r f) :
     IteratedVolkenbornIntegrable r (fun xs ↦ T (f xs)) ∧
@@ -867,13 +958,16 @@ theorem IteratedVolkenbornIntegrable.map {F : Type*} [NormedAddCommGroup F] [Nor
     exact ⟨⟨fun x ↦ (hi x).1, (hf.2.map T).congr fun x ↦ (hi x).2⟩, by
       rw [iteratedVolkenbornIntegral_succ, iteratedVolkenbornIntegral_succ,
         T.map_volkenbornIntegral hf.2]; exact volkenbornIntegral_congr fun x ↦ (hi x).2⟩
+
 theorem IteratedVolkenbornIntegrable.smul {r : ℕ} (c : ℚ_[p]) {f : (Fin r → ℤ_[p]) → E}
     (hf : IteratedVolkenbornIntegrable r f) : IteratedVolkenbornIntegrable r (fun xs ↦ c • f xs) :=
   (hf.map (c • ContinuousLinearMap.id ℚ_[p] E)).1
+
 theorem iteratedVolkenbornIntegral_smul {r : ℕ} (c : ℚ_[p]) {f : (Fin r → ℤ_[p]) → E}
     (hf : IteratedVolkenbornIntegrable r f) :
     iteratedVolkenbornIntegral r (fun xs ↦ c • f xs) = c • iteratedVolkenbornIntegral r f :=
   (hf.map (c • ContinuousLinearMap.id ℚ_[p] E)).2.symm
+
 theorem IteratedVolkenbornIntegrable.sum {ι : Type*} (s : Finset ι) {r : ℕ}
     {f : ι → (Fin r → ℤ_[p]) → E} (hf : ∀ i ∈ s, IteratedVolkenbornIntegrable r (f i)) :
     IteratedVolkenbornIntegrable r (fun xs ↦ ∑ i ∈ s, f i xs) ∧
@@ -888,6 +982,7 @@ theorem IteratedVolkenbornIntegrable.sum {ι : Type*} (s : Finset ι) {r : ℕ}
     rw [show (fun xs ↦ ∑ i ∈ insert a s, f i xs) = fun xs ↦ f a xs + ∑ i ∈ s, f i xs from
       funext fun xs ↦ Finset.sum_insert ha, Finset.sum_insert ha, ← hs_eq]
     exact (hf a (Finset.mem_insert_self a s)).add hs_int
+
 theorem iteratedVolkenbornIntegral_sum {ι : Type*} (s : Finset ι) {r : ℕ}
     {f : ι → (Fin r → ℤ_[p]) → E} (hf : ∀ i ∈ s, IteratedVolkenbornIntegrable r (f i)) :
     iteratedVolkenbornIntegral r (fun xs ↦ ∑ i ∈ s, f i xs) =
@@ -900,6 +995,7 @@ private lemma mulLeft_iteratedVolkenborn {r : ℕ} (c : K) {f : (Fin r → ℤ_[
     IteratedVolkenbornIntegrable r (fun xs ↦ c * f xs) ∧
       iteratedVolkenbornIntegral r (fun xs ↦ c * f xs) = c * iteratedVolkenbornIntegral r f :=
   let h := hf.map (mulLeftCLM (p := p) c); ⟨h.1, h.2.symm⟩
+
 /-- **Fubini / product factorization** for the iterated Volkenborn integral. -/
 theorem IteratedVolkenbornIntegrable.prod {r : ℕ} {g : Fin r → ℤ_[p] → K}
     (hg : ∀ j : Fin r, VolkenbornIntegrable (g j)) :
@@ -924,11 +1020,13 @@ theorem IteratedVolkenbornIntegrable.prod {r : ℕ} {g : Fin r → ℤ_[p] → K
     exact (R.map_volkenbornIntegral (hg 0)).symm.trans (by
       change (∏ j : Fin r, volkenbornIntegral (g j.succ)) * volkenbornIntegral (g 0) = _
       rw [Fin.prod_univ_succ, mul_comm])
+
 /-- Product factorization of the iterated Volkenborn integral. -/
 theorem iteratedVolkenbornIntegral_prod {r : ℕ} {g : Fin r → ℤ_[p] → K}
     (hg : ∀ j : Fin r, VolkenbornIntegrable (g j)) :
     iteratedVolkenbornIntegral r (fun xs ↦ ∏ j : Fin r, g j (xs j)) =
       ∏ j : Fin r, volkenbornIntegral (g j) := (IteratedVolkenbornIntegrable.prod hg).2
+
 /-- Linearity of the iterated Volkenborn integral on finite linear combinations of products. -/
 theorem iteratedVolkenbornIntegral_sum_prod {ι : Type*} (s : Finset ι) {r : ℕ} (c : ι → K)
     {g : ι → Fin r → ℤ_[p] → K} (hg : ∀ i ∈ s, ∀ j : Fin r, VolkenbornIntegrable (g i j)) :
@@ -939,8 +1037,10 @@ theorem iteratedVolkenbornIntegral_sum_prod {ι : Type*} (s : Finset ι) {r : �
   rw [iteratedVolkenbornIntegral_sum s fun i hi ↦ (hp_i i hi).1]
   exact Finset.sum_congr rfl fun i hi ↦ by
     rw [(hp_i i hi).2, iteratedVolkenbornIntegral_prod (hg i hi)]
+
 private noncomputable abbrev shiftPow (y : K) (r k : ℕ) (xs : Fin r → ℤ_[p]) : K :=
   (y + ∑ j : Fin r, algebraMap ℚ_[p] K (xs j : ℚ_[p])) ^ k
+
 private lemma shiftPow_cons {r : ℕ} (y : K) (k : ℕ) (x : ℤ_[p]) (xs : Fin r → ℤ_[p]) :
     shiftPow (p := p) y (r + 1) k (Fin.cons x xs) = ∑ i ∈ Finset.range (k + 1),
       ((k.choose i : K) * (algebraMap ℚ_[p] K (x : ℚ_[p])) ^ i) *
@@ -950,6 +1050,7 @@ private lemma shiftPow_cons {r : ℕ} (y : K) (k : ℕ) (x : ℤ_[p]) (xs : Fin 
   rw [Fin.sum_univ_succ]; simp only [Fin.cons_zero, Fin.cons_succ]
   rw [← add_assoc, add_comm y, add_assoc, add_pow]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma shiftPow_step {r : ℕ} (y : K) (k : ℕ)
     (hih : ∀ j, IteratedVolkenbornIntegrable r (shiftPow (p := p) y r j)) :
     HasVolkenbornIntegral
@@ -973,6 +1074,7 @@ private lemma shiftPow_step {r : ℕ} (y : K) (k : ℕ)
     exact Finset.sum_congr rfl fun i _ ↦ by
       change _ = c i * algebraMap ℚ_[p] K ((x : ℚ_[p]) ^ i)
       rw [(mulLeft_iteratedVolkenborn (p := p) _ (hih (k - i))).2, map_pow]; dsimp only [c]; ring
+
 /-- Iterated integrability of `(y + x₁ + ⋯ + xᵣ)^k`. -/
 theorem iteratedVolkenbornIntegrable_add_sum_pow (r : ℕ) (y : K) (k : ℕ) :
     IteratedVolkenbornIntegrable r
@@ -985,6 +1087,7 @@ theorem iteratedVolkenbornIntegrable_add_sum_pow (r : ℕ) (y : K) (k : ℕ) :
         (mulLeft_iteratedVolkenborn (p := p) _ (ih y (k - i))).1).1.congr
         fun xs ↦ (shiftPow_cons (p := p) y k x xs).symm,
       (shiftPow_step (p := p) y k (ih y)).volkenbornIntegrable⟩
+
 /-- Step recursion for the iterated Volkenborn integral of `(y + x₁ + ⋯ + xᵣ)^k`. -/
 theorem iteratedVolkenbornIntegral_add_sum_pow_succ [Algebra ℚ K] (r : ℕ) (y : K) (k : ℕ) :
     iteratedVolkenbornIntegral (r + 1)

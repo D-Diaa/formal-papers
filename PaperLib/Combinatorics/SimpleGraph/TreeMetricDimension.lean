@@ -164,6 +164,7 @@ private lemma pathGraph_val_le_add_walk_length {n : ℕ} {x y : Fin n} (p : (pat
   induction p with
   | nil => simp
   | @cons a b c hadj q ih => have := pathGraph_adj.mp hadj; rw [Walk.length_cons]; omega
+
 private lemma pathGraph_dist_zero_eq_val {n : ℕ} [NeZero n] (u : Fin n) :
     (pathGraph n).dist 0 u = u.val := by
   refine le_antisymm ?_ ?_
@@ -223,6 +224,7 @@ private lemma cycleGraph_min_step_le {n : ℕ} [NeZero n] (hn : 3 ≤ n) (x : Fi
   · simp only [h, show x.val + 1 ≠ 0 by omega, ↓reduceIte]
     by_cases hx0 : x.val = 0 <;> simp only [hx0, ↓reduceIte] <;> omega
   · simp only [h, show x.val ≠ 0 by omega, ↓reduceIte]; omega
+
 private lemma cycleGraph_min_le_walk_length {n : ℕ} (hn : 3 ≤ n) {i j : Fin n}
     (w : (cycleGraph n).Walk i j) : min (j - i).val (i - j).val ≤ w.length := by
   have : NeZero n := ⟨by omega⟩
@@ -239,6 +241,7 @@ private lemma cycleGraph_min_le_walk_length {n : ℕ} (hn : 3 ≤ n) {i j : Fin 
       rw [show c - (b + 1) + 1 = c - b by abel, show -(c - b) = b - c by abel,
         show -(c - (b + 1)) = b + 1 - c by abel] at h
       exact h.trans (Nat.add_le_add_right ih 1)
+
 private lemma exists_walk_cycleGraph_add_nat {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
     ∀ (k : ℕ) (i : Fin n), ∃ w : (cycleGraph n).Walk i (i + Fin.ofNat n k), w.length = k
   | 0, i => ⟨Walk.nil.copy rfl (by ext; simp), by simp⟩
@@ -249,6 +252,7 @@ private lemma exists_walk_cycleGraph_add_nat {n : ℕ} [NeZero n] (hn : 3 ≤ n)
       simp only [Fin.val_add, Fin.val_ofNat, Fin.val_one' n, Nat.mod_eq_of_lt (by omega : 1 < n),
         Nat.add_mod_mod, Nat.add_comm 1 k]
     exact ⟨(Walk.cons (TauCeti.cycleGraph_adj_add_one hn i) w').copy rfl hEq, by simp [hw']⟩
+
 private lemma cycleGraph_dist_eq_min {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) :
     (cycleGraph n).dist i j = min (j - i).val (i - j).val := by
   have : NeZero n := ⟨by omega⟩
@@ -265,10 +269,12 @@ private lemma cycleGraph_dist_eq_min {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) :
     exact (dist_le (w.copy rfl hEq).reverse).trans_eq (by simp [hw])
   · obtain ⟨w, hw⟩ := (hconn i j).exists_walk_length_eq_dist
     exact hw ▸ cycleGraph_min_le_walk_length hn w
+
 private lemma cycleGraph_dist_zero_val {n : ℕ} [NeZero n] (hn : 3 ≤ n) (x : Fin n) (hx : x ≠ 0) :
     (cycleGraph n).dist 0 x = min x.val (n - x.val) := by
   rw [cycleGraph_dist_eq_min hn 0 x, sub_zero, zero_sub, Fin.val_neg,
     ite_eq_right_iff.mpr fun h ↦ (hx h).elim]
+
 private lemma cycleGraph_dist_one_val {n : ℕ} [NeZero n] (hn : 3 ≤ n) (x : Fin n) (hx : x ≠ 0) :
     (cycleGraph n).dist 1 x = min (x.val - 1) (n + 1 - x.val) := by
   have h1val : (1 : Fin n).val = 1 := Fin.val_one' n ▸ Nat.mod_eq_of_lt (by omega)
@@ -351,29 +357,37 @@ theorem IsTree.metricDim_eq_one_of_not_exists_isBranchVertex [Finite V] [G.Local
 and `v` is strictly closer to `u` in `G.dist` than every other branch vertex of `G`. -/
 def IsTerminalLeafOf (G : SimpleGraph V) (v u : V) : Prop :=
   G.IsBranchVertex v ∧ G.IsLeaf u ∧ ∀ w : V, G.IsBranchVertex w → w ≠ v → G.dist u v < G.dist u w
+
 /-- Definitional expansion of `SimpleGraph.IsTerminalLeafOf`. -/
 theorem isTerminalLeafOf_def (G : SimpleGraph V) (v u : V) :
     G.IsTerminalLeafOf v u ↔ G.IsBranchVertex v ∧ G.IsLeaf u ∧
       ∀ w : V, G.IsBranchVertex w → w ≠ v → G.dist u v < G.dist u w := Iff.rfl
+
 @[simp, grind =] theorem isTerminalLeafOf_iff {v u : V} :
     G.IsTerminalLeafOf v u ↔ G.IsBranchVertex v ∧ G.IsLeaf u ∧
       ∀ w : V, G.IsBranchVertex w → w ≠ v → G.dist u v < G.dist u w := Iff.rfl
+
 /-- Every vertex admitting a terminal leaf is a branch vertex. -/
 theorem IsTerminalLeafOf.isBranchVertex {v u : V} (h : G.IsTerminalLeafOf v u) :
     G.IsBranchVertex v := h.1
+
 /-- Every terminal leaf is a leaf of `G`. -/
 theorem IsTerminalLeafOf.isLeaf {v u : V} (h : G.IsTerminalLeafOf v u) : G.IsLeaf u := h.2.1
+
 /-- A terminal leaf of `v` is strictly closer to `v` than to any other branch vertex `w ≠ v`. -/
 theorem IsTerminalLeafOf.dist_lt {v u w : V} (h : G.IsTerminalLeafOf v u) (hw : G.IsBranchVertex w)
     (hne : w ≠ v) : G.dist u v < G.dist u w := h.2.2 w hw hne
+
 /-- A terminal leaf is distinct from its associated branch vertex. -/
 theorem IsTerminalLeafOf.ne {v u : V} (h : G.IsTerminalLeafOf v u) : u ≠ v :=
   fun huv ↦ h.isBranchVertex.not_isLeaf (huv ▸ h.isLeaf)
+
 /-- A leaf can be a terminal leaf of at most one branch vertex. -/
 theorem IsTerminalLeafOf.eq_of_isTerminalLeafOf {v₁ v₂ u : V} (h₁ : G.IsTerminalLeafOf v₁ u)
     (h₂ : G.IsTerminalLeafOf v₂ u) : v₁ = v₂ :=
   by_contra fun hne ↦
     lt_asymm (h₁.dist_lt h₂.isBranchVertex (Ne.symm hne)) (h₂.dist_lt h₁.isBranchVertex hne)
+
 /-- Graph isomorphisms preserve `IsTerminalLeafOf`. -/
 theorem Iso.isTerminalLeafOf_iff (e : G ≃g H) {v u : V} :
     H.IsTerminalLeafOf (e v) (e u) ↔ G.IsTerminalLeafOf v u := by
@@ -389,25 +403,32 @@ theorem Iso.isTerminalLeafOf_iff (e : G ≃g H) {v u : V} :
 
 /-- The set of terminal leaves associated to a vertex `v` in `G`. -/
 def terminalLeafSet (G : SimpleGraph V) (v : V) : Set V := {u | G.IsTerminalLeafOf v u}
+
 /-- Definitional expansion of `SimpleGraph.terminalLeafSet`. -/
 theorem terminalLeafSet_def (G : SimpleGraph V) (v : V) :
     G.terminalLeafSet v = {u | G.IsTerminalLeafOf v u} := rfl
+
 @[simp, grind =] theorem mem_terminalLeafSet_iff {v u : V} :
     u ∈ G.terminalLeafSet v ↔ G.IsTerminalLeafOf v u := Iff.rfl
+
 /-- Every terminal leaf set is a subset of `G.leafSet`. -/
 theorem terminalLeafSet_subset_leafSet (G : SimpleGraph V) (v : V) :
     G.terminalLeafSet v ⊆ G.leafSet := fun _ hu ↦ hu.isLeaf
+
 /-- A non-branch vertex has empty terminal leaf set. -/
 theorem terminalLeafSet_eq_empty_of_not_isBranchVertex {v : V} (hv : ¬ G.IsBranchVertex v) :
     G.terminalLeafSet v = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ hu ↦ hv hu.isBranchVertex
+
 /-- Distinct vertices have disjoint terminal leaf sets. -/
 theorem disjoint_terminalLeafSet_of_ne {v₁ v₂ : V} (hne : v₁ ≠ v₂) :
     Disjoint (G.terminalLeafSet v₁) (G.terminalLeafSet v₂) :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.eq_of_isTerminalLeafOf h₂)
+
 /-- The family `G.terminalLeafSet` is pairwise disjoint over any subset of vertices. -/
 theorem pairwiseDisjoint_terminalLeafSet (G : SimpleGraph V) (S : Set V) :
     S.PairwiseDisjoint G.terminalLeafSet := fun _ _ _ _ hne ↦ disjoint_terminalLeafSet_of_ne hne
+
 /-- Graph isomorphisms map `terminalLeafSet v` onto `terminalLeafSet (e v)`. -/
 theorem Iso.image_terminalLeafSet (e : G ≃g H) (v : V) :
     e '' G.terminalLeafSet v = H.terminalLeafSet (e v) := Set.ext fun w ↦
@@ -416,13 +437,16 @@ theorem Iso.image_terminalLeafSet (e : G ≃g H) (v : V) :
 
 /-- The *terminal degree* of `v` in `G`, defined as `(G.terminalLeafSet v).ncard`. -/
 noncomputable def terminalDegree (G : SimpleGraph V) (v : V) : ℕ := (G.terminalLeafSet v).ncard
+
 /-- Definitional expansion of `SimpleGraph.terminalDegree`. -/
 theorem terminalDegree_def (G : SimpleGraph V) (v : V) :
     G.terminalDegree v = (G.terminalLeafSet v).ncard := rfl
+
 /-- A non-branch vertex has terminal degree `0`. -/
 theorem terminalDegree_eq_zero_of_not_isBranchVertex {v : V} (hv : ¬ G.IsBranchVertex v) :
     G.terminalDegree v = 0 := by
   rw [terminalDegree_def, terminalLeafSet_eq_empty_of_not_isBranchVertex hv, Set.ncard_empty]
+
 /-- Graph isomorphisms preserve `terminalDegree`. -/
 theorem Iso.terminalDegree_eq (e : G ≃g H) (v : V) :
     H.terminalDegree (e v) = G.terminalDegree v := by
@@ -432,22 +456,28 @@ theorem Iso.terminalDegree_eq (e : G ≃g H) (v : V) :
 /-- `v` is an *exterior branch vertex* of `G` if `G.IsBranchVertex v ∧ 0 < G.terminalDegree v`. -/
 def IsExteriorBranchVertex (G : SimpleGraph V) (v : V) : Prop :=
   G.IsBranchVertex v ∧ 0 < G.terminalDegree v
+
 /-- Definitional expansion of `SimpleGraph.IsExteriorBranchVertex`. -/
 theorem isExteriorBranchVertex_def (G : SimpleGraph V) (v : V) :
     G.IsExteriorBranchVertex v ↔ G.IsBranchVertex v ∧ 0 < G.terminalDegree v := Iff.rfl
+
 @[simp, grind =] theorem isExteriorBranchVertex_iff {v : V} :
     G.IsExteriorBranchVertex v ↔ G.IsBranchVertex v ∧ 0 < G.terminalDegree v := Iff.rfl
+
 /-- Every exterior branch vertex is a branch vertex. -/
 theorem IsExteriorBranchVertex.isBranchVertex {v : V} (h : G.IsExteriorBranchVertex v) :
     G.IsBranchVertex v := h.1
+
 /-- Every exterior branch vertex has positive terminal degree. -/
 theorem IsExteriorBranchVertex.terminalDegree_pos {v : V} (h : G.IsExteriorBranchVertex v) :
     0 < G.terminalDegree v := h.2
+
 /-- On a finite type, `G.IsExteriorBranchVertex v ↔ (G.terminalLeafSet v).Nonempty`. -/
 theorem isExteriorBranchVertex_iff_nonempty_terminalLeafSet [Finite V] {v : V} :
     G.IsExteriorBranchVertex v ↔ (G.terminalLeafSet v).Nonempty := by
   rw [isExteriorBranchVertex_iff, terminalDegree_def, Set.ncard_pos (Set.toFinite _)]
   exact ⟨fun h ↦ h.2, fun ⟨u, hu⟩ ↦ ⟨hu.isBranchVertex, u, hu⟩⟩
+
 /-- Graph isomorphisms preserve `IsExteriorBranchVertex`. -/
 theorem Iso.isExteriorBranchVertex_iff (e : G ≃g H) {v : V} :
     H.IsExteriorBranchVertex (e v) ↔ G.IsExteriorBranchVertex v := by
@@ -456,14 +486,18 @@ theorem Iso.isExteriorBranchVertex_iff (e : G ≃g H) {v : V} :
 
 /-- The set of exterior branch vertices of `G`. -/
 def exteriorBranchSet (G : SimpleGraph V) : Set V := {v | G.IsExteriorBranchVertex v}
+
 /-- Definitional expansion of `SimpleGraph.exteriorBranchSet`. -/
 theorem exteriorBranchSet_def (G : SimpleGraph V) :
     G.exteriorBranchSet = {v | G.IsExteriorBranchVertex v} := rfl
+
 @[simp, grind =] theorem mem_exteriorBranchSet_iff {v : V} :
     v ∈ G.exteriorBranchSet ↔ G.IsExteriorBranchVertex v := Iff.rfl
+
 /-- Every exterior branch vertex belongs to `G.branchVertexSet`. -/
 theorem exteriorBranchSet_subset_branchVertexSet (G : SimpleGraph V) :
     G.exteriorBranchSet ⊆ G.branchVertexSet := fun _ hv ↦ hv.isBranchVertex
+
 /-- Graph isomorphisms map `exteriorBranchSet` onto `exteriorBranchSet`. -/
 theorem Iso.image_exteriorBranchSet (e : G ≃g H) :
     e '' G.exteriorBranchSet = H.exteriorBranchSet := Set.ext fun w ↦
@@ -480,6 +514,7 @@ private lemma IsTree.sector_subset_bridgeReachSet_of_isChild {T : SimpleGraph V}
   have := (hT.isChild_iff_adj_and_dist_eq.mp hy).2
   have := hT.connected.dist_triangle (u := o) (v := c) (w := w)
   have := hT.connected.dist_triangle (u := c) (v := y) (w := w); omega
+
 private lemma IsTree.confluent_branch_split {T : SimpleGraph V} (hT : T.IsTree) {o a b : V}
     (hco : hT.confluent o a b ≠ o) (hca : hT.confluent o a b ≠ a)
     (hcb : hT.confluent o a b ≠ b) :
@@ -507,6 +542,7 @@ private lemma IsTree.confluent_branch_split {T : SimpleGraph V} (hT : T.IsTree) 
     y₁, y₂, hy_ne, hy₁_ch.adj, hy₂_ch.adj,
     hT.sector_subset_bridgeReachSet_of_isChild hy₁_ch ha_sec,
     hT.sector_subset_bridgeReachSet_of_isChild hy₂_ch hb_sec⟩
+
 private lemma IsTree.not_isLeaf_of_isAncestor_ne {T : SimpleGraph V} (hT : T.IsTree) {o u z : V}
     (huo : u ≠ o) (hanc : hT.IsAncestor o u z) (huz : u ≠ z) : ¬ T.IsLeaf u := by
   obtain ⟨y, ⟨hy_ch, -⟩, -⟩ :=
@@ -733,6 +769,7 @@ private lemma exists_two_ne_of_three {a₁ a₂ a₃ p : V} (h12 : a₁ ≠ a₂
   · by_cases h2 : a₂ = p
     · subst h2; exact ⟨a₁, a₃, h13, h1, h23.symm, Or.inl rfl, Or.inr (Or.inr rfl)⟩
     · exact ⟨a₁, a₂, h12, h1, h2, Or.inl rfl, Or.inr (Or.inl rfl)⟩
+
 private lemma exists_ne_ne_of_three {a₁ a₂ a₃ y₁ y₂ : V} (h12 : a₁ ≠ a₂) (h13 : a₁ ≠ a₃)
     (h23 : a₂ ≠ a₃) : ∃ y₃ : V, y₃ ≠ y₁ ∧ y₃ ≠ y₂ ∧ (y₃ = a₁ ∨ y₃ = a₂ ∨ y₃ = a₃) := by
   by_cases h1 : a₁ ≠ y₁ ∧ a₁ ≠ y₂
@@ -752,6 +789,7 @@ private lemma exists_ne_ne_of_three {a₁ a₂ a₃ y₁ y₂ : V} (h12 : a₁ �
           by_cases ha2 : a₂ = y₂
           · exact h23 (ha2.trans h32.symm)
           · exact h12 (ha11.trans (by_contra fun hne ↦ h2 ⟨hne, ha2⟩).symm)
+
 private lemma IsTree.exists_isLeaf_mem_bridgeReachSet [Finite V] {T : SimpleGraph V}
     (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) : ∃ u ∈ T.bridgeReachSet y x, T.IsLeaf u := by
   classical
@@ -769,6 +807,7 @@ private lemma IsTree.exists_isLeaf_mem_bridgeReachSet [Finite V] {T : SimpleGrap
     have := hu_max w (Set.mem_toFinset.mpr hw_mem)
     have := (hT.isChild_iff_adj_and_dist_eq.mp hch).2; omega
   · exact hch.unique_parent hp
+
 private lemma IsTree.isTerminalLeafOf_of_no_branch {T : SimpleGraph V} (hT : T.IsTree)
     {b z u : V} (hb : T.IsBranchVertex b) (hbz : T.Adj b z)
     (hno : ∀ w ∈ T.bridgeReachSet z b, ¬ T.IsBranchVertex w)
@@ -780,6 +819,7 @@ private lemma IsTree.isTerminalLeafOf_of_no_branch {T : SimpleGraph V} (hT : T.I
   have := hbr.dist_eq_add_one_add_of_adj hbz.symm hu_mem hw_swap
   have hd_ub := hbr.dist_eq_add_one_add_of_adj hbz.symm hu_mem (T.self_mem_bridgeReachSet b z)
   have := hT.connected.pos_dist_of_ne hne.symm; rw [dist_self, add_zero] at hd_ub; omega
+
 private lemma IsTree.bridgeReachSet_eq_sector_of_isChild {T : SimpleGraph V} (hT : T.IsTree)
     {o b z : V} (hz : hT.IsChild o b z) : T.bridgeReachSet z b = hT.sector o z := by
   refine Set.Subset.antisymm (fun w hw ↦ ?_) (hT.sector_subset_bridgeReachSet_of_isChild hz)
@@ -794,6 +834,7 @@ private lemma IsTree.bridgeReachSet_eq_sector_of_isChild {T : SimpleGraph V} (hT
   have := (hT.isBridge_of_adj hz.adj).dist_eq_add_one_add_of_adj hz.adj ho_swap hw
   have := (hT.isChild_iff_adj_and_dist_eq.mp hz).2
   exact hT.isAncestor_iff_dist_add_dist_eq.mpr (by omega)
+
 private lemma IsTree.farthest_branch_two_terminalLeaves [Finite V] {T : SimpleGraph V}
     (hT : T.IsTree) {x₀ b : V} (hb : T.IsBranchVertex b) (hbx : b ≠ x₀)
     (hmax : ∀ w : V, T.IsBranchVertex w → hT.IsAncestor x₀ b w → T.dist x₀ w ≤ T.dist x₀ b) :
@@ -902,15 +943,19 @@ private lemma IsTree.sum_terminalDegree_sub_one_eq [Finite V] {T : SimpleGraph V
   change T.leafSet.ncard = ∑ v ∈ E, T.terminalDegree v at hleaf
   change T.exteriorBranchSet.ncard = E.card at hext
   omega
+
 private noncomputable def IsTree.terminalStep {T : SimpleGraph V} (hT : T.IsTree) {v u : V}
     (h : T.IsTerminalLeafOf v u) : V :=
   Classical.choose (hT.existsUnique_adj_mem_bridgeReachSet_of_isTerminalLeafOf h)
+
 private lemma IsTree.terminalStep_adj {T : SimpleGraph V} (hT : T.IsTree) {v u : V}
     (h : T.IsTerminalLeafOf v u) : T.Adj v (hT.terminalStep h) :=
   (Classical.choose_spec (hT.existsUnique_adj_mem_bridgeReachSet_of_isTerminalLeafOf h)).1.1
+
 private lemma IsTree.mem_bridgeReachSet_terminalStep {T : SimpleGraph V} (hT : T.IsTree) {v u : V}
     (h : T.IsTerminalLeafOf v u) : u ∈ T.bridgeReachSet (hT.terminalStep h) v :=
   (Classical.choose_spec (hT.existsUnique_adj_mem_bridgeReachSet_of_isTerminalLeafOf h)).1.2
+
 private lemma IsTree.ncard_leafSet_sub_exteriorBranchSet_le_metricDim [Finite V]
     {T : SimpleGraph V} (hT : T.IsTree) (hb : ∃ v : V, T.IsBranchVertex v) :
     T.leafSet.ncard - T.exteriorBranchSet.ncard ≤ T.metricDim := by
@@ -983,15 +1028,19 @@ private lemma IsTree.ncard_leafSet_sub_exteriorBranchSet_le_metricDim [Finite V]
 private noncomputable def exteriorDrop [Finite V] (T : SimpleGraph V)
     (v : T.exteriorBranchSet) : V :=
   Classical.choose (isExteriorBranchVertex_iff_nonempty_terminalLeafSet.mp v.2)
+
 private lemma exteriorDrop_mem [Finite V] (T : SimpleGraph V) (v : T.exteriorBranchSet) :
     exteriorDrop T v ∈ T.terminalLeafSet v.1 :=
   Classical.choose_spec (isExteriorBranchVertex_iff_nonempty_terminalLeafSet.mp v.2)
+
 private lemma exteriorDrop_injective [Finite V] (T : SimpleGraph V) :
     Function.Injective (exteriorDrop T) := fun v₁ v₂ hEq ↦ Subtype.ext <| by_contra fun hne ↦
   Set.disjoint_left.mp (disjoint_terminalLeafSet_of_ne hne) (exteriorDrop_mem T v₁)
     (hEq ▸ exteriorDrop_mem T v₂)
+
 private noncomputable def treeResolvingSet [Finite V] (T : SimpleGraph V) : Set V :=
   T.leafSet \ Set.range (exteriorDrop T)
+
 private lemma IsTree.branch_miss_treeResolvingSet [Finite V] {T : SimpleGraph V} (hT : T.IsTree)
     {v y : V} (hv : T.IsBranchVertex v) (hvy : T.Adj v y)
     (hdisj : Disjoint (T.bridgeReachSet y v) (treeResolvingSet T)) :
@@ -1026,6 +1075,7 @@ private lemma IsTree.branch_miss_treeResolvingSet [Finite V] {T : SimpleGraph V}
   obtain ⟨hv_ext, rfl⟩ := drop_uniq
     (by_contra fun h ↦ Set.disjoint_left.mp hdisj hu_r ⟨hu_l, h⟩) hut
   exact ⟨hv_ext, hu_r⟩
+
 private lemma IsTree.exists_hit_treeResolvingSet_ne [Finite V] {T : SimpleGraph V} (hT : T.IsTree)
     {v : V} (hv : T.IsBranchVertex v) (y₀ : V) :
     ∃ y : V, T.Adj v y ∧ y ≠ y₀ ∧ ∃ s ∈ treeResolvingSet T, s ∈ T.bridgeReachSet y v := by
@@ -1042,6 +1092,7 @@ private lemma IsTree.exists_hit_treeResolvingSet_ne [Finite V] {T : SimpleGraph 
       (Set.disjoint_right.mpr fun s hsS hsr ↦ h2 ⟨s, hsS, hsr⟩)
     exact Set.disjoint_left.mp (hT.pairwise_disjoint_bridgeReachSet_neighborSet v
       (i := ⟨z₁, hz₁_adj⟩) (j := ⟨z₂, hz₂_adj⟩) (fun h ↦ hz_ne (congrArg Subtype.val h))) hm1 hm2
+
 private lemma IsTree.sep_two_branches_treeResolvingSet [Finite V] {T : SimpleGraph V}
     (hT : T.IsTree) {c y₁ y₂ x z : V} (hc : T.IsBranchVertex c) (hy₁ : T.Adj c y₁)
     (hy₂ : T.Adj c y₂) (hy_ne : y₁ ≠ y₂) (hx : x ∈ T.bridgeReachSet y₁ c)
@@ -1074,6 +1125,7 @@ private lemma IsTree.sep_two_branches_treeResolvingSet [Finite V] {T : SimpleGra
       have := hT.dist_eq_add_two_add_of_mem_bridgeReachSet_neighbor hy₃ hy₁ hy31 hsr hx
       have := hT.dist_eq_add_two_add_of_mem_bridgeReachSet_neighbor hy₃ hy₂ hy32 hsr hz
       exact ⟨s, hsS, by omega⟩
+
 private lemma IsTree.isMetricGenerator_treeResolvingSet [Finite V] {T : SimpleGraph V}
     (hT : T.IsTree) (hb : ∃ v : V, T.IsBranchVertex v) :
     T.IsMetricGenerator (treeResolvingSet T) := by

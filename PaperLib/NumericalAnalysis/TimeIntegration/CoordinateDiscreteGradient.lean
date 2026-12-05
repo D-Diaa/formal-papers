@@ -82,14 +82,19 @@ variable {m : ℕ}
 entries at or after `i` come from `z`. -/
 def coordIncPrefix (z' z : Fin m → ℝ) (i : Fin m) : Fin m → ℝ :=
   fun j ↦ if j < i then z' j else z j
+
 lemma coordIncPrefix_def (z' z : Fin m → ℝ) (i : Fin m) :
     coordIncPrefix z' z i = fun j ↦ if j < i then z' j else z j := rfl
+
 @[simp, grind =] lemma coordIncPrefix_apply (z' z : Fin m → ℝ) (i j : Fin m) :
     coordIncPrefix z' z i j = if j < i then z' j else z j := rfl
+
 lemma coordIncPrefix_apply_of_lt (z' z : Fin m → ℝ) {i j : Fin m} (h : j < i) :
     coordIncPrefix z' z i j = z' j := by simp [h]
+
 lemma coordIncPrefix_apply_of_le (z' z : Fin m → ℝ) {i j : Fin m} (h : i ≤ j) :
     coordIncPrefix z' z i j = z j := by simp [not_lt.mpr h]
+
 @[simp, grind =] lemma coordIncPrefix_self (z : Fin m → ℝ) (i : Fin m) :
     coordIncPrefix z z i = z := by ext j; simp
 
@@ -97,14 +102,19 @@ lemma coordIncPrefix_apply_of_le (z' z : Fin m → ℝ) {i j : Fin m} (h : i ≤
 and entries strictly after `i` come from `z`. -/
 def coordIncPrefixSucc (z' z : Fin m → ℝ) (i : Fin m) : Fin m → ℝ :=
   fun j ↦ if j ≤ i then z' j else z j
+
 lemma coordIncPrefixSucc_def (z' z : Fin m → ℝ) (i : Fin m) :
     coordIncPrefixSucc z' z i = fun j ↦ if j ≤ i then z' j else z j := rfl
+
 @[simp, grind =] lemma coordIncPrefixSucc_apply (z' z : Fin m → ℝ) (i j : Fin m) :
     coordIncPrefixSucc z' z i j = if j ≤ i then z' j else z j := rfl
+
 lemma coordIncPrefixSucc_apply_of_le (z' z : Fin m → ℝ) {i j : Fin m} (h : j ≤ i) :
     coordIncPrefixSucc z' z i j = z' j := by simp [h]
+
 lemma coordIncPrefixSucc_apply_of_lt (z' z : Fin m → ℝ) {i j : Fin m} (h : i < j) :
     coordIncPrefixSucc z' z i j = z j := by simp [not_le.mpr h]
+
 @[simp, grind =] lemma coordIncPrefixSucc_self (z : Fin m → ℝ) (i : Fin m) :
     coordIncPrefixSucc z z i = z := by ext j; simp
 
@@ -126,19 +136,24 @@ theorem coordIncPrefixSucc_eq_prefix_of_eq {z' z : Fin m → ℝ} {i : Fin m} (h
 at `t = 0` to `z' i` at `t = 1`. -/
 def coordIncSegment (z' z : Fin m → ℝ) (i : Fin m) (t : ℝ) : Fin m → ℝ :=
   Function.update (coordIncPrefix z' z i) i ((1 - t) * z i + t * z' i)
+
 lemma coordIncSegment_def (z' z : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     coordIncSegment z' z i t =
       Function.update (coordIncPrefix z' z i) i ((1 - t) * z i + t * z' i) := rfl
+
 @[simp, grind =] lemma coordIncSegment_apply (z' z : Fin m → ℝ) (i : Fin m) (t : ℝ) (j : Fin m) :
     coordIncSegment z' z i t j =
       if j = i then (1 - t) * z i + t * z' i else coordIncPrefix z' z i j := by
   simp [coordIncSegment_def, Function.update_apply]
+
 @[simp, grind =] lemma coordIncSegment_zero (z' z : Fin m → ℝ) (i : Fin m) :
     coordIncSegment z' z i 0 = coordIncPrefix z' z i := by
   ext j; by_cases hji : j = i <;> simp [hji]
+
 @[simp, grind =] lemma coordIncSegment_one (z' z : Fin m → ℝ) (i : Fin m) :
     coordIncSegment z' z i 1 = coordIncPrefixSucc z' z i := by
   rw [coordIncPrefixSucc_eq_update]; ext j; by_cases hji : j = i <;> simp [hji]
+
 @[simp, grind =] lemma coordIncSegment_self (z : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     coordIncSegment z z i t = z := by
   ext j; by_cases hji : j = i
@@ -221,23 +236,28 @@ noncomputable def coordIncDiscreteGrad (H : (Fin m → ℝ) → ℝ) (z' z : Fin
     ℝ :=
   if z' i = z i then Dynamics.partialDeriv i H (coordIncPrefix z' z i)
   else (H (coordIncPrefixSucc z' z i) - H (coordIncPrefix z' z i)) / (z' i - z i)
+
 lemma coordIncDiscreteGrad_def (H : (Fin m → ℝ) → ℝ) (z' z : Fin m → ℝ) :
     coordIncDiscreteGrad H z' z = fun i ↦
       if z' i = z i then Dynamics.partialDeriv i H (coordIncPrefix z' z i)
       else (H (coordIncPrefixSucc z' z i) - H (coordIncPrefix z' z i)) / (z' i - z i) := rfl
+
 lemma coordIncDiscreteGrad_apply (H : (Fin m → ℝ) → ℝ) (z' z : Fin m → ℝ) (i : Fin m) :
     coordIncDiscreteGrad H z' z i =
       if z' i = z i then Dynamics.partialDeriv i H (coordIncPrefix z' z i)
       else (H (coordIncPrefixSucc z' z i) - H (coordIncPrefix z' z i)) / (z' i - z i) := rfl
+
 @[simp, grind =] lemma coordIncDiscreteGrad_apply_of_eq (H : (Fin m → ℝ) → ℝ)
     {z' z : Fin m → ℝ} {i : Fin m} (h : z' i = z i) :
     coordIncDiscreteGrad H z' z i = Dynamics.partialDeriv i H (coordIncPrefix z' z i) := by
   simp [coordIncDiscreteGrad_apply, h]
+
 @[simp, grind =] lemma coordIncDiscreteGrad_apply_of_ne (H : (Fin m → ℝ) → ℝ)
     {z' z : Fin m → ℝ} {i : Fin m} (h : z' i ≠ z i) :
     coordIncDiscreteGrad H z' z i =
       (H (coordIncPrefixSucc z' z i) - H (coordIncPrefix z' z i)) / (z' i - z i) := by
   simp [coordIncDiscreteGrad_apply, h]
+
 @[simp, grind =] theorem coordIncDiscreteGrad_self (H : (Fin m → ℝ) → ℝ) (z : Fin m → ℝ) :
     coordIncDiscreteGrad H z z = Dynamics.grad H z := by
   ext i; rw [coordIncDiscreteGrad_apply_of_eq H rfl, coordIncPrefix_self, Dynamics.grad_apply]
@@ -545,8 +565,10 @@ variable {α : Type*}
 
 /-- One-step relation `R₂` is the time-reversal adjoint of `R₁`: `R₂ h z z' ↔ R₁ (-h) z' z`. -/
 def IsAdjointStepRel (R₁ R₂ : ℝ → α → α → Prop) : Prop := ∀ h z z', R₂ h z z' ↔ R₁ (-h) z' z
+
 lemma isAdjointStepRel_def (R₁ R₂ : ℝ → α → α → Prop) :
     IsAdjointStepRel R₁ R₂ = ∀ h z z', R₂ h z z' ↔ R₁ (-h) z' z := rfl
+
 @[simp, grind =] lemma isAdjointStepRel_iff {R₁ R₂ : ℝ → α → α → Prop} :
     IsAdjointStepRel R₁ R₂ ↔ ∀ h z z', R₂ h z z' ↔ R₁ (-h) z' z := Iff.rfl
 
@@ -557,8 +579,10 @@ theorem IsAdjointStepRel.symm {R₁ R₂ : ℝ → α → α → Prop} (h : IsAd
 
 /-- A one-step relation `R` is time-symmetric if `R h z z' ↔ R (-h) z' z`. -/
 def IsTimeSymmetricStepRel (R : ℝ → α → α → Prop) : Prop := ∀ h z z', R h z z' ↔ R (-h) z' z
+
 lemma isTimeSymmetricStepRel_def (R : ℝ → α → α → Prop) :
     IsTimeSymmetricStepRel R = ∀ h z z', R h z z' ↔ R (-h) z' z := rfl
+
 @[simp, grind =] lemma isTimeSymmetricStepRel_iff {R : ℝ → α → α → Prop} :
     IsTimeSymmetricStepRel R ↔ ∀ h z z', R h z z' ↔ R (-h) z' z := Iff.rfl
 
@@ -585,8 +609,10 @@ theorem isTimeSymmetricStepRel_comp_adjoint {R₁ R₂ : ℝ → α → α → P
 `Φ₁ (-h) (Φ₂ h z) = z` for all `h` and `z`. -/
 def IsAdjointStepMap (Φ₁ Φ₂ : ℝ → α → α) : Prop :=
   ∀ h z, Φ₂ (-h) (Φ₁ h z) = z ∧ Φ₁ (-h) (Φ₂ h z) = z
+
 lemma isAdjointStepMap_def (Φ₁ Φ₂ : ℝ → α → α) :
     IsAdjointStepMap Φ₁ Φ₂ = ∀ h z, Φ₂ (-h) (Φ₁ h z) = z ∧ Φ₁ (-h) (Φ₂ h z) = z := rfl
+
 @[simp, grind =] lemma isAdjointStepMap_iff {Φ₁ Φ₂ : ℝ → α → α} :
     IsAdjointStepMap Φ₁ Φ₂ ↔ ∀ h z, Φ₂ (-h) (Φ₁ h z) = z ∧ Φ₁ (-h) (Φ₂ h z) = z := Iff.rfl
 
@@ -606,8 +632,10 @@ theorem isAdjointStepMap_iff_rel {Φ₁ Φ₂ : ℝ → α → α} :
 
 /-- A one-step map `Φ` is time-symmetric if `Φ (-h) (Φ h z) = z` for all `h` and `z`. -/
 def IsTimeSymmetricStepMap (Φ : ℝ → α → α) : Prop := ∀ h z, Φ (-h) (Φ h z) = z
+
 lemma isTimeSymmetricStepMap_def (Φ : ℝ → α → α) :
     IsTimeSymmetricStepMap Φ = ∀ h z, Φ (-h) (Φ h z) = z := rfl
+
 @[simp, grind =] lemma isTimeSymmetricStepMap_iff {Φ : ℝ → α → α} :
     IsTimeSymmetricStepMap Φ ↔ ∀ h z, Φ (-h) (Φ h z) = z := Iff.rfl
 
@@ -636,9 +664,11 @@ variable {m : ℕ} (K : (Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ) (H : (Fi
 `z' - z = h • (K ((1/2) • (z' + z))).mulVec (coordIncDiscreteGrad H z' z)`. -/
 def IsCoordIncStepForward (h : ℝ) (z z' : Fin m → ℝ) : Prop :=
   z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z' z)
+
 lemma isCoordIncStepForward_def (h : ℝ) (z z' : Fin m → ℝ) :
     IsCoordIncStepForward K H h z z' =
       (z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z' z)) := rfl
+
 @[simp, grind =] lemma isCoordIncStepForward_iff {h : ℝ} {z z' : Fin m → ℝ} :
     IsCoordIncStepForward K H h z z' ↔
       z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z' z) := Iff.rfl
@@ -647,9 +677,11 @@ lemma isCoordIncStepForward_def (h : ℝ) (z z' : Fin m → ℝ) :
 `z' - z = h • (K ((1/2) • (z' + z))).mulVec (coordIncDiscreteGrad H z z')`. -/
 def IsCoordIncStepAdjoint (h : ℝ) (z z' : Fin m → ℝ) : Prop :=
   z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z z')
+
 lemma isCoordIncStepAdjoint_def (h : ℝ) (z z' : Fin m → ℝ) :
     IsCoordIncStepAdjoint K H h z z' =
       (z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z z')) := rfl
+
 @[simp, grind =] lemma isCoordIncStepAdjoint_iff {h : ℝ} {z z' : Fin m → ℝ} :
     IsCoordIncStepAdjoint K H h z z' ↔
       z' - z = h • (K ((1 / 2 : ℝ) • (z' + z))).mulVec (coordIncDiscreteGrad H z z') := Iff.rfl
@@ -658,9 +690,11 @@ lemma isCoordIncStepAdjoint_def (h : ℝ) (z z' : Fin m → ℝ) :
 half-step `IsCoordIncStepAdjoint` followed by half-step `IsCoordIncStepForward`. -/
 def IsCoordIncStepSymm (h : ℝ) (z z' : Fin m → ℝ) : Prop :=
   ∃ w, IsCoordIncStepAdjoint K H (h / 2) z w ∧ IsCoordIncStepForward K H (h / 2) w z'
+
 lemma isCoordIncStepSymm_def (h : ℝ) (z z' : Fin m → ℝ) :
     IsCoordIncStepSymm K H h z z' =
       ∃ w, IsCoordIncStepAdjoint K H (h / 2) z w ∧ IsCoordIncStepForward K H (h / 2) w z' := rfl
+
 @[simp, grind =] lemma isCoordIncStepSymm_iff {h : ℝ} {z z' : Fin m → ℝ} :
     IsCoordIncStepSymm K H h z z' ↔
       ∃ w, IsCoordIncStepAdjoint K H (h / 2) z w ∧ IsCoordIncStepForward K H (h / 2) w z' :=
@@ -689,8 +723,10 @@ theorem isTimeSymmetricStepRel_coordIncStepSymm :
 
 lemma isCoordIncStepForward_zero_iff {z z' : Fin m → ℝ} :
     IsCoordIncStepForward K H 0 z z' ↔ z' = z := by simp [sub_eq_zero]
+
 lemma isCoordIncStepAdjoint_zero_iff {z z' : Fin m → ℝ} :
     IsCoordIncStepAdjoint K H 0 z z' ↔ z' = z := by simp [sub_eq_zero]
+
 lemma isCoordIncStepSymm_zero_iff {z z' : Fin m → ℝ} :
     IsCoordIncStepSymm K H 0 z z' ↔ z' = z := by simp [sub_eq_zero]
 

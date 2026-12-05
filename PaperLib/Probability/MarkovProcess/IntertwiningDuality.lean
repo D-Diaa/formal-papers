@@ -85,6 +85,7 @@ The deterministic projection kernel $\Phi_\phi$ is the $S \times \widehat{S}$ ma
 $1$ at $(x, y)$ if $\phi(x) = y$ and $0$ otherwise. -/
 def detKernel [Zero R] [One R] [DecidableEq SHat] (ϕ : S → SHat) : Matrix S SHat R :=
   fun x y ↦ if ϕ x = y then 1 else 0
+
 /-- Definitional equality for `ProbabilityTheory.detKernel`. -/
 lemma detKernel_def [Zero R] [One R] [DecidableEq SHat] (ϕ : S → SHat) :
     detKernel (R := R) ϕ = fun x y ↦ if ϕ x = y then 1 else 0 := (rfl)
@@ -397,6 +398,7 @@ theorem IsMarkovSection.isMatrixTransitionSemigroup_fusedFamily [AddMonoid Time]
 $\phi : S \to \widehat{S}$ if $\Lambda(y, x) = 0$ whenever $\phi(x) \ne y$. -/
 def IsSupportedOnFibers [Zero R] (ϕ : S → SHat) (Λ : Matrix SHat S R) : Prop :=
   ∀ y x, ϕ x ≠ y → Λ y x = 0
+
 /-- Unfolding equivalence for `ProbabilityTheory.IsSupportedOnFibers`. -/
 @[simp, grind =]
 lemma isSupportedOnFibers_iff [Zero R] (ϕ : S → SHat) (Λ : Matrix SHat S R) :
@@ -621,6 +623,7 @@ variable {R X Y W Time : Type*}
 dual with respect to a duality matrix $D \in R^{X \times Y}$ if $L_X D = D L_Y^{\mathsf{T}}$. -/
 def IsDualOperator [Fintype X] [Fintype Y] [Mul R] [AddCommMonoid R] (L_X : Matrix X X R)
     (L_Y : Matrix Y Y R) (D : Matrix X Y R) : Prop := L_X * D = D * L_Yᵀ
+
 /-- Unfolding equivalence for `ProbabilityTheory.IsDualOperator`. -/
 @[simp, grind =]
 lemma isDualOperator_iff [Fintype X] [Fintype Y] [Mul R] [AddCommMonoid R] (L_X : Matrix X X R)

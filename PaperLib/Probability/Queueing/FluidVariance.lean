@@ -147,6 +147,7 @@ theorem exists_isGlobalODESolutionIci (E : Type*) [NormedAddCommGroup E] [Normed
   exact ⟨x₀, fun t ↦ x₀ + t • x₀, hx₀,
     (continuous_const.add (continuous_id'.smul continuous_const)).continuousOn, by simp,
     fun t _ ↦ by simpa using ((hasDerivAt_id' t).smul_const x₀).const_add x₀ |>.hasDerivWithinAt⟩
+
 /-- Existence of a curve that is not a global ODE solution on a nontrivial normed space. -/
 theorem exists_not_isGlobalODESolutionIci (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Nontrivial E] :
@@ -209,6 +210,7 @@ lemma IsAdjustedFluidVarSolutionOn.mono {T' : ℝ}
     IsAdjustedFluidVarSolutionOn lam μ n T' w₀ w :=
   ⟨hw.1.mono (Icc_subset_Icc_right hT), hw.2.1, fun _ hs ↦
     (hw.2.2 _ ⟨hs.1, hs.2.trans hT⟩).mono (Icc_subset_Icc_right hT)⟩
+
 /-- Restricting a global $[0, \infty)$ solution to $[0, T]$ yields a solution on $[0, T]$. -/
 lemma isAdjustedFluidVarSolutionOn_of_ici
     (hw : IsGlobalODESolutionIci (adjustedFluidVarField lam μ n) w₀ w) (T : ℝ) :
@@ -219,6 +221,7 @@ end AdjustedPredicates
 theorem exists_not_isNonnegAdjustedODESolutionIci :
     ∃ w : ℝ → ℝ × ℝ, ¬ IsNonnegAdjustedODESolutionIci (fun _ ↦ 1) 1 1 (1, 1) w :=
   ⟨fun _ ↦ (1, -1), fun h ↦ by have h0 := h.2 0 self_mem_Ici; norm_num at h0⟩
+
 /-- Existence of a curve failing `ProbabilityTheory.IsAdjustedFluidVarSolutionOn` on $[0, 1]$. -/
 theorem exists_not_isAdjustedFluidVarSolutionOn :
     ∃ w : ℝ → ℝ × ℝ, ¬ IsAdjustedFluidVarSolutionOn (fun _ ↦ 1) 1 1 1 (1, 1) w :=
@@ -238,6 +241,7 @@ theorem not_isGlobalODESolutionIci_zero_var_of_pos {lam : ℝ → ℝ} {μ n x�
   rw [ContinuousLinearMap.coe_snd', adjustedFluidVarField_snd, congrArg Prod.fst hsol.apply_zero,
     gaussianSmoothedMin_zero_var, Real.sqrt_zero, mul_zero, mul_zero, sub_zero] at heq
   linarith [mul_nonneg hμ (le_min hx₀ hn)]
+
 /-- Sum-coordinate conservation law along any global solution $w = (x, u)$: $(x + u)'(t) =
 2\lambda(t) - 2\mu\,\Phi(n, x(t), \sqrt{u(t)})\,u(t)$ within $[0, \infty)$ for all $t \ge 0$. -/
 theorem hasDerivWithinAt_add_adjustedFluidVar {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
@@ -249,6 +253,7 @@ theorem hasDerivWithinAt_add_adjustedFluidVar {lam : ℝ → ℝ} {μ n : ℝ} {
     (by
       simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
         adjustedFluidVarField_fst, adjustedFluidVarField_snd]; ring))
+
 private lemma not_le_of_deriv_pos_at_hit {u : ℝ → ℝ} {t c : ℝ} (ht : 0 ≤ t)
     (hcont : ContinuousOn u (Icc 0 t)) (hu0 : c < u 0) (hut : u t ≤ c)
     (hbarrier : ∀ t₁ ∈ Ioc 0 t, u t₁ = c → (∀ s ∈ Icc 0 t₁, c ≤ u s) →
@@ -276,6 +281,7 @@ private lemma not_le_of_deriv_pos_at_hit {u : ℝ → ℝ} {t c : ℝ} (ht : 0 �
     (sub_mem_posTangentConeAt_of_segment_subset (by rw [segment_symm, segment_eq_Icc ht₁_pos.le]))
   simp only [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at hnonneg
   nlinarith
+
 /-- Upper linear growth bound $x(t) + u(t) \le w_{0,1} + w_{0,2} + 2 t M$ on $[0, T]$ for any
 nonnegative-variance global solution when $\mu \ge 0$ and $\lambda \le M$ on $[0, T]$. -/
 theorem adjustedFluidVar_sum_le {lam : ℝ → ℝ} {μ n T M : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
@@ -298,6 +304,7 @@ theorem adjustedFluidVar_sum_le {lam : ℝ → ℝ} {μ n T M : ℝ} {w₀ : ℝ
       linarith [hlam_le s ⟨hs.1.le, hs.2.le.trans ht.2⟩])
     0 ⟨le_rfl, ht.1⟩ t ⟨ht.1, le_rfl⟩ ht.1
   rw [hw.1.apply_zero] at hsub; linarith
+
 /-- First-quadrant fluid nonnegativity $0 \le x(t)$ on $[0, \infty)$ when $\lambda \ge 0$ on
 $[0, \infty)$, $\mu \ge 0$, and $w_{0,1} \ge 0$. -/
 theorem adjustedFluidVar_fst_nonneg {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
@@ -313,6 +320,7 @@ theorem adjustedFluidVar_fst_nonneg {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ
       change 0 ≤ lam s - μ * gaussianSmoothedMin n (w s).1 (w s).2 + μ * (w s).1
       linarith [mul_nonneg hμ hd, hlam_nn s hs.1.le]
   rw [hw.1.apply_zero] at hlb; exact (mul_nonneg hx₀ (Real.exp_pos _).le).trans hlb
+
 /-- Lower exponential bound $(w_{0,1} + w_{0,2})\,e^{-2\mu t} \le x(t) + u(t)$ on $[0, \infty)$ when
 $\lambda \ge 0$ on $[0, \infty)$, $\mu \ge 0$, and $w_{0,1} \ge 0$. -/
 theorem adjustedFluidVar_exp_mul_le_add {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
@@ -331,6 +339,7 @@ theorem adjustedFluidVar_exp_mul_le_add {lam : ℝ → ℝ} {μ n : ℝ} {w₀ :
           (by linarith [adjustedFluidVar_fst_nonneg hlam_nn hμ hx₀ hw hs.1.le])
       linarith [mul_le_mul_of_nonneg_left hcdf (by positivity : 0 ≤ 2 * μ), hlam_nn s hs.1.le]
   simpa [hw.1.apply_zero, intervalIntegral.integral_const, mul_comm, mul_left_comm] using hlb
+
 /-- Strict variance positivity $0 < u(t)$ on $[0, \infty)$ when $\lambda \ge 0$ on $[0, \infty)$,
 $\mu \ge 0$, $n > 0$, $w_{0,1} \ge 0$, and $w_{0,2} > 0$. -/
 theorem adjustedFluidVar_var_pos_of_pos {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
@@ -364,6 +373,7 @@ section ClampedUniquenessAndWellPosedness
 $\min(\max(u, \varepsilon), R)$. -/
 noncomputable def clampedAdjustedFluidVarField (lam : ℝ → ℝ) (μ n ε R t : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   adjustedFluidVarField lam μ n t (p.1, min (max p.2 ε) R)
+
 /-- Definitional equation for `ProbabilityTheory.clampedAdjustedFluidVarField`. -/
 lemma clampedAdjustedFluidVarField_def (lam : ℝ → ℝ) (μ n ε R t : ℝ) (p : ℝ × ℝ) :
     clampedAdjustedFluidVarField lam μ n ε R t p =
@@ -386,6 +396,7 @@ lemma clampedAdjustedFluidVarField_eq_of_mem {lam : ℝ → ℝ} {μ n ε R t : 
     {p : ℝ × ℝ} (hε : ε ≤ p.2) (hR : p.2 ≤ R) :
     clampedAdjustedFluidVarField lam μ n ε R t p = adjustedFluidVarField lam μ n t p := by
   ext <;> simp [max_eq_left hε, min_eq_left hR]
+
 /-- Global Lipschitz regularity of `clampedAdjustedFluidVarField` on $\mathbb{R}^2$ when
 $0 < \varepsilon \le R$, uniformly in $t$ and $\lambda$. -/
 theorem lipschitzWith_clampedAdjustedFluidVarField (lam : ℝ → ℝ) (μ n : ℝ) {ε R : ℝ}
@@ -448,11 +459,13 @@ theorem lipschitzWith_clampedAdjustedFluidVarField (lam : ℝ → ℝ) (μ n : �
   · rw [Real.norm_eq_abs]
     refine ((abs_sub _ _).trans ?_).trans ((add_le_add hμG hμD).trans_eq (by dsimp [K_real]; ring))
     rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+
 /-- Time-continuity of `clampedAdjustedFluidVarField` on $[0, T]$ when $\lambda$ is continuous. -/
 lemma continuousOn_clampedAdjustedFluidVarField {lam : ℝ → ℝ} {T : ℝ}
     (hlam : ContinuousOn lam (Icc 0 T)) (μ n ε R : ℝ) (p : ℝ × ℝ) :
     ContinuousOn (fun t ↦ clampedAdjustedFluidVarField lam μ n ε R t p) (Icc 0 T) :=
   (hlam.sub continuousOn_const).prodMk ((hlam.add continuousOn_const).sub continuousOn_const)
+
 /-- Unconditional uniqueness on $[0, T]$ for positive-variance solutions of `adjustedFluidVarField`,
 requiring no continuity or sign hypotheses on $\lambda$, $\mu$, or $n$. -/
 theorem adjustedFluidVar_unique_on_Icc {lam : ℝ → ℝ} {μ n T : ℝ} {w₀ : ℝ × ℝ}
@@ -486,6 +499,7 @@ theorem adjustedFluidVar_unique_on_Icc {lam : ℝ → ℝ} {μ n T : ℝ} {w₀ 
         ((le_max_right _ _).trans (hmax_at t ⟨ht.1, ht.2.le⟩))]
       exact (hw₂.hasDerivWithinAt ⟨ht.1, ht.2.le⟩).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
   · exact fun _ ht ↦ absurd (ht.1.trans ht.2) hT
+
 /-- Unconditional uniqueness on $[0, \infty)$ for positive-variance global solutions of
 `adjustedFluidVarField`, requiring no continuity or sign hypotheses on $\lambda$, $\mu$, or $n$. -/
 theorem adjustedFluidVar_unique_on_Ici {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : ℝ × ℝ} {w₁ w₂ : ℝ → ℝ × ℝ}
@@ -496,6 +510,7 @@ theorem adjustedFluidVar_unique_on_Ici {lam : ℝ → ℝ} {μ n : ℝ} {w₀ : 
   adjustedFluidVar_unique_on_Icc (isAdjustedFluidVarSolutionOn_of_ici hw₁ t)
     (isAdjustedFluidVarSolutionOn_of_ici hw₂ t) (fun s hs ↦ hpos₁ s hs.1)
     (fun s hs ↦ hpos₂ s hs.1) ⟨ht, le_rfl⟩
+
 private lemma glue_hasDerivWithinAt_Icc {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {v : ℝ → E → E} {t₀ t₁ t₂ : ℝ} (ht₀₁ : t₀ ≤ t₁) (ht₁₂ : t₁ ≤ t₂)
     {α₁ α₂ : ℝ → E} (hjoin : α₂ t₁ = α₁ t₁)
@@ -518,6 +533,7 @@ private lemma glue_hasDerivWithinAt_Icc {E : Type*} [NormedAddCommGroup E] [Norm
   · exact ((heq₂ ⟨hgt.le, ht.2⟩).symm ▸ (hd₂ t ⟨hgt.le, ht.2⟩).congr_of_mem heq₂
       ⟨hgt.le, ht.2⟩).mono_of_mem_nhdsWithin (mem_nhdsWithin_iff_exists_mem_nhds_inter.mpr
       ⟨Ioi t₁, Ioi_mem_nhds hgt, fun _ hs ↦ ⟨hs.1.le, hs.2.2⟩⟩)
+
 private lemma exists_hasDerivWithinAt_Icc_of_lipschitzWith {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {v : ℝ → E → E} {K : ℝ≥0} {T : ℝ} (hT : 0 ≤ T)
     (hlip : ∀ t ∈ Icc 0 T, LipschitzWith K (v t))
@@ -576,6 +592,7 @@ private lemma exists_hasDerivWithinAt_Icc_of_lipschitzWith {E : Type*} [NormedAd
   obtain ⟨α, hα0, hd⟩ := hind N le_rfl
   rw [show (N : ℝ) * δ = T from mul_div_cancel₀ T hN_pos.ne'] at hd
   exact ⟨α, HasDerivWithinAt.continuousOn hd, hα0, hd⟩
+
 /-- Compact-horizon existence on $[0, T]$ ($T \ge 0$) for continuous $\lambda \ge 0$ on $[0, T]$,
 $\mu \ge 0$, $n > 0$, $x_0 \ge 0$, and $u_0 > 0$, with $w(t)_1 \ge 0$ and $w(t)_2 > 0$. -/
 theorem exists_adjustedFluidVar_solution_on_Icc {lam : ℝ → ℝ} {μ n T x₀ u₀ : ℝ}
@@ -708,6 +725,7 @@ theorem exists_adjustedFluidVar_solution_on_Icc {lam : ℝ → ℝ} {μ n T x₀
     refine ⟨w, ⟨hw_cont, hw0, fun t ht ↦ ?_⟩, hx_nn, fun t ht ↦ hε_pos.trans_le (hu_ge_ε t ht)⟩
     rw [← clampedAdjustedFluidVarField_eq_of_mem (hu_ge_ε t ht) (hu_le_R t ht)]
     exact hw_deriv t ht
+
 /-- Global Cauchy–Lipschitz existence, positivity, and uniqueness on $[0, \infty)$ when $\lambda$ is
 continuous and nonnegative on $[0, \infty)$, $\mu \ge 0$, $n > 0$, $x_0 \ge 0$, and $u_0 > 0$. -/
 theorem exists_unique_adjustedFluidVar_solution {lam : ℝ → ℝ} {μ n x₀ u₀ : ℝ}
@@ -751,6 +769,7 @@ theorem exists_unique_adjustedFluidVar_solution {lam : ℝ → ℝ} {μ n x₀ u
     ⟨⟨HasDerivWithinAt.continuousOn hw_deriv, hw0, hw_deriv⟩, fun t ht ↦ (hw_snd t ht).le⟩
   exact ⟨w, hw_sol, hw_fst, hw_snd, fun w' hw' ↦ adjustedFluidVar_unique_on_Ici hw'.1 hw_sol.1
     (fun t ht ↦ adjustedFluidVar_var_pos_of_pos hlam_nn hμ hn hx₀ hu₀ hw' ht) hw_snd⟩
+
 /-- Canonical global trajectory on $[0, \infty)$ for `adjustedFluidVarField` from $(x_0, u_0)$. -/
 noncomputable def adjustedFluidVarSolution {lam : ℝ → ℝ} {μ n x₀ u₀ : ℝ}
     (hlam_cont : ContinuousOn lam (Ici 0)) (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t)
@@ -763,31 +782,37 @@ variable {lam : ℝ → ℝ} {μ n x₀ u₀ : ℝ} (hlam_cont : ContinuousOn la
 lemma adjustedFluidVarSolution_def : adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀ =
     Classical.choose (exists_unique_adjustedFluidVar_solution hlam_cont hlam_nn hμ hn hx₀ hu₀) :=
   rfl
+
 /-- `adjustedFluidVarSolution` satisfies `IsNonnegAdjustedODESolutionIci`. -/
 theorem adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci :
     IsNonnegAdjustedODESolutionIci lam μ n (x₀, u₀)
       (adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀) :=
   (Classical.choose_spec
     (exists_unique_adjustedFluidVar_solution hlam_cont hlam_nn hμ hn hx₀ hu₀)).1
+
 /-- `adjustedFluidVarSolution` satisfies `IsGlobalODESolutionIci`. -/
 theorem adjustedFluidVarSolution_isGlobalODESolutionIci :
     IsGlobalODESolutionIci (adjustedFluidVarField lam μ n) (x₀, u₀)
       (adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀) :=
   (adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci hlam_cont hlam_nn hμ hn hx₀ hu₀).1
+
 /-- Initial-value identity $w(0) = (x_0, u_0)$ for `adjustedFluidVarSolution`. -/
 @[simp, grind =] theorem adjustedFluidVarSolution_apply_zero :
     adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀ 0 = (x₀, u₀) :=
   (adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci hlam_cont hlam_nn hμ hn hx₀ hu₀).1.2.1
+
 /-- Fluid-coordinate nonnegativity $0 \le x(t)$ on $[0, \infty)$ for `adjustedFluidVarSolution`. -/
 theorem adjustedFluidVarSolution_fst_nonneg {t : ℝ} (ht : t ∈ Ici 0) :
     0 ≤ (adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀ t).1 :=
   adjustedFluidVar_fst_nonneg hlam_nn hμ hx₀
     (adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci hlam_cont hlam_nn hμ hn hx₀ hu₀) ht
+
 /-- Strict variance positivity $0 < u(t)$ on $[0, \infty)$ for `adjustedFluidVarSolution`. -/
 theorem adjustedFluidVarSolution_snd_pos {t : ℝ} (ht : t ∈ Ici 0) :
     0 < (adjustedFluidVarSolution hlam_cont hlam_nn hμ hn hx₀ hu₀ t).2 :=
   adjustedFluidVar_var_pos_of_pos hlam_nn hμ hn hx₀ hu₀
     (adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci hlam_cont hlam_nn hμ hn hx₀ hu₀) ht
+
 /-- Uniqueness against `adjustedFluidVarSolution` on $[0, \infty)$. -/
 theorem eqOn_adjustedFluidVarSolution {w' : ℝ → ℝ × ℝ}
     (hw' : IsNonnegAdjustedODESolutionIci lam μ n (x₀, u₀) w') :
@@ -802,6 +827,7 @@ theorem exists_isNonnegAdjustedODESolutionIci :
     ∃ w : ℝ → ℝ × ℝ, IsNonnegAdjustedODESolutionIci (fun _ ↦ 1) 1 1 (1, 1) w :=
   ⟨_, adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci continuousOn_const
     (fun _ _ ↦ zero_le_one) zero_le_one zero_lt_one zero_le_one zero_lt_one⟩
+
 /-- Existence of a solution in `ProbabilityTheory.IsAdjustedFluidVarSolutionOn` on $[0, 1]$. -/
 theorem exists_isAdjustedFluidVarSolutionOn :
     ∃ w : ℝ → ℝ × ℝ, IsAdjustedFluidVarSolutionOn (fun _ ↦ 1) 1 1 1 (1, 1) w :=
@@ -816,6 +842,7 @@ theorem exists_unique_remainingFluidVar_solution {μ n z₀ v₀ : ℝ}
       ∀ w' : ℝ → ℝ × ℝ,
         IsNonnegAdjustedODESolutionIci (fun _ ↦ 0) μ n (z₀, v₀) w' → EqOn w' w (Ici 0) :=
   exists_unique_adjustedFluidVar_solution continuousOn_const (fun _ _ ↦ le_rfl) hμ hn hz₀ hv₀
+
 /-- Canonical global trajectory on $[0, \infty)$ for `ProbabilityTheory.remainingFluidVarField`. -/
 noncomputable def remainingFluidVarSolution {μ n z₀ v₀ : ℝ}
     (hμ : 0 ≤ μ) (hn : 0 < n) (hz₀ : 0 ≤ z₀) (hv₀ : 0 < v₀) : ℝ → ℝ × ℝ :=
@@ -826,29 +853,35 @@ variable {μ n z₀ v₀ : ℝ} (hμ : 0 ≤ μ) (hn : 0 < n) (hz₀ : 0 ≤ z�
 lemma remainingFluidVarSolution_def : remainingFluidVarSolution hμ hn hz₀ hv₀ =
     adjustedFluidVarSolution (lam := fun _ ↦ 0) continuousOn_const (fun _ _ ↦ le_rfl)
       hμ hn hz₀ hv₀ := rfl
+
 /-- `remainingFluidVarSolution` satisfies `IsNonnegAdjustedODESolutionIci` at $\lambda \equiv 0$. -/
 theorem remainingFluidVarSolution_isNonnegAdjustedODESolutionIci :
     IsNonnegAdjustedODESolutionIci (fun _ ↦ 0) μ n (z₀, v₀)
       (remainingFluidVarSolution hμ hn hz₀ hv₀) :=
   adjustedFluidVarSolution_isNonnegAdjustedODESolutionIci continuousOn_const (fun _ _ ↦ le_rfl)
     hμ hn hz₀ hv₀
+
 /-- `remainingFluidVarSolution` satisfies `IsGlobalODESolutionIci` for `remainingFluidVarField`. -/
 theorem remainingFluidVarSolution_isGlobalODESolutionIci :
     IsGlobalODESolutionIci (remainingFluidVarField μ n) (z₀, v₀)
       (remainingFluidVarSolution hμ hn hz₀ hv₀) :=
   (remainingFluidVarSolution_isNonnegAdjustedODESolutionIci hμ hn hz₀ hv₀).1
+
 /-- Initial-value identity $w(0) = (z_0, v_0)$ for `remainingFluidVarSolution`. -/
 @[simp, grind =] theorem remainingFluidVarSolution_apply_zero :
     remainingFluidVarSolution hμ hn hz₀ hv₀ 0 = (z₀, v₀) :=
   adjustedFluidVarSolution_apply_zero continuousOn_const (fun _ _ ↦ le_rfl) hμ hn hz₀ hv₀
+
 /-- Fluid nonnegativity $0 \le z_a(t)$ on $[0, \infty)$ for `remainingFluidVarSolution`. -/
 theorem remainingFluidVarSolution_fst_nonneg {t : ℝ} (ht : t ∈ Ici 0) :
     0 ≤ (remainingFluidVarSolution hμ hn hz₀ hv₀ t).1 :=
   adjustedFluidVarSolution_fst_nonneg continuousOn_const (fun _ _ ↦ le_rfl) hμ hn hz₀ hv₀ ht
+
 /-- Strict variance positivity $0 < v(t)$ on $[0, \infty)$ for `remainingFluidVarSolution`. -/
 theorem remainingFluidVarSolution_snd_pos {t : ℝ} (ht : t ∈ Ici 0) :
     0 < (remainingFluidVarSolution hμ hn hz₀ hv₀ t).2 :=
   adjustedFluidVarSolution_snd_pos continuousOn_const (fun _ _ ↦ le_rfl) hμ hn hz₀ hv₀ ht
+
 /-- Uniqueness of nonnegative-variance solutions against `remainingFluidVarSolution`. -/
 theorem eqOn_remainingFluidVarSolution {w' : ℝ → ℝ × ℝ}
     (hw' : IsGlobalODESolutionIci (remainingFluidVarField μ n) (z₀, v₀) w')
@@ -868,6 +901,7 @@ theorem remainingFluidVar_strictAntiOn {μ n T : ℝ} {w₀ : ℝ × ℝ} {w : �
         ((hasFDerivAt_fst.comp_hasDerivWithinAt t (hw.hasDerivWithinAt ht.1.le)).hasDerivAt
           (Ici_mem_nhds ht.1)).congr_deriv (remainingFluidVarField_fst μ n t (w t))
       rw [hd.deriv]; exact neg_neg_of_pos (mul_pos hμ (hG_pos t ht)))
+
 /-- Exponential envelope $w_{0,1}\,e^{-\mu t} \le z_a(t)$ on $[0, \infty)$ when $\mu \ge 0$. -/
 theorem remainingFluidVar_mul_exp_le {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ → ℝ × ℝ}
     (hμ : 0 ≤ μ) (hw : IsGlobalODESolutionIci (remainingFluidVarField μ n) w₀ w)
@@ -880,6 +914,7 @@ theorem remainingFluidVar_mul_exp_le {μ n : ℝ} {w₀ : ℝ × ℝ} {w : ℝ �
     fun s _ ↦ by
       nlinarith [mul_nonneg hμ (sub_nonneg.mpr (gaussianSmoothedMin_le_left n (w s).1 (w s).2))]
   simpa [hw.apply_zero, intervalIntegral.integral_const, mul_comm] using hlb
+
 /-- Infinite-server equality $x(t) = u(t)$ on $[0, \infty)$ when $w(0) = (x_0, x_0)$. -/
 theorem infiniteServerFluidVar_eq_of_eq {lam : ℝ → ℝ} {μ x₀ : ℝ} {w : ℝ → ℝ × ℝ}
     (hw : IsGlobalODESolutionIci (infiniteServerFluidVarField lam μ) (x₀, x₀) w)
@@ -894,6 +929,7 @@ theorem infiniteServerFluidVar_eq_of_eq {lam : ℝ → ℝ} {μ x₀ : ℝ} {w :
           infiniteServerFluidVarField_fst, infiniteServerFluidVarField_snd]; ring))
     (by simp [hw.apply_zero])
     (fun s _ ↦ by rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_neg, abs_mul]) t ⟨ht, le_rfl⟩]
+
 /-- Compact-uniform convergence of `adjustedFluidVarField` to `infiniteServerFluidVarField` on
 $\mathbb{R} \times K$ as $n \to +\infty$ for compact $K \subseteq \mathbb{R}^2$. -/
 theorem tendstoUniformlyOn_adjustedFluidVarField_atTop (lam : ℝ → ℝ) (μ : ℝ)
@@ -931,6 +967,7 @@ theorem tendstoUniformlyOn_adjustedFluidVarField_atTop (lam : ℝ → ℝ) (μ :
       exact add_le_add (mul_le_mul_of_nonneg_left hG_le (abs_nonneg μ))
         (mul_le_mul_of_nonneg_left hD_le (by positivity : 0 ≤ 2 * |μ|))
     linarith [mul_lt_mul_of_pos_right (show 3 * |μ| < C by dsimp [C]; linarith) hη]
+
 /-- Compact-horizon uniform convergence of trajectories $w_n \to w_\infty$ on $[0, T]$ ($T \ge 0$)
 as $n \to +\infty$ when $\lambda$ is continuous on $[0, T]$ and nonnegative on $[0, \infty)$,
 $\mu \ge 0$, and $w_{0,1} \ge 0$. -/

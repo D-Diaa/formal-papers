@@ -453,14 +453,19 @@ instance instGroup (P L : Finset (ℙ K (Fin 3 → K))) : Group (SideLeviAut P L
 
 @[simp, grind =] theorem one_eP {P L : Finset (ℙ K (Fin 3 → K))} : (1 : SideLeviAut P L).eP = 1 :=
   rfl
+
 @[simp, grind =] theorem one_eL {P L : Finset (ℙ K (Fin 3 → K))} : (1 : SideLeviAut P L).eL = 1 :=
   rfl
+
 @[simp, grind =] theorem mul_eP {P L : Finset (ℙ K (Fin 3 → K))} (α β : SideLeviAut P L) :
     (α * β).eP = α.eP * β.eP := rfl
+
 @[simp, grind =] theorem mul_eL {P L : Finset (ℙ K (Fin 3 → K))} (α β : SideLeviAut P L) :
     (α * β).eL = α.eL * β.eL := rfl
+
 @[simp, grind =] theorem inv_eP {P L : Finset (ℙ K (Fin 3 → K))} (α : SideLeviAut P L) :
     α⁻¹.eP = α.eP⁻¹ := rfl
+
 @[simp, grind =] theorem inv_eL {P L : Finset (ℙ K (Fin 3 → K))} (α : SideLeviAut P L) :
     α⁻¹.eL = α.eL⁻¹ := rfl
 

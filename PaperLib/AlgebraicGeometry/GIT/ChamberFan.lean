@@ -87,23 +87,28 @@ def maximizerChamber (a : I → V →ₗ[k] k) (J : Finset I) (j₀ : I) : Point
     change a j (c.1 • _) ≤ a j₀ (c.1 • _)
     rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul]
     exact mul_le_mul_of_nonneg_left (hv j hj) c.2
+
 /-- Definitional unfolding of `AlgebraicGeometry.maximizerChamber`. -/
 theorem maximizerChamber_def (a : I → V →ₗ[k] k) (J : Finset I) (j₀ : I) :
     (maximizerChamber a J j₀ : Set V) = {v : V | ∀ j ∈ J, a j v ≤ a j₀ v} := rfl
+
 @[simp, grind =]
 theorem mem_maximizerChamber_iff {a : I → V →ₗ[k] k} {J : Finset I} {j₀ : I} {v : V} :
     v ∈ maximizerChamber a J j₀ ↔ ∀ j ∈ J, a j v ≤ a j₀ v := Iff.rfl
+
 /-- Joint maximizer chamber
 $\{v \in V \mid (\forall j \in J_1,\; a_j(v) \le a_{j_0}(v)) \land
 (\forall m \in J_2,\; b_m(v) \le b_{m_0}(v))\}$ as a `PointedCone k V`. -/
 def diffMaximizerChamber (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k)
     (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) : PointedCone k V :=
   maximizerChamber a J₁ j₀ ⊓ maximizerChamber b J₂ m₀
+
 /-- Definitional unfolding of `AlgebraicGeometry.diffMaximizerChamber`. -/
 theorem diffMaximizerChamber_def (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k)
     (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) :
     diffMaximizerChamber a b J₁ J₂ j₀ m₀ =
       maximizerChamber a J₁ j₀ ⊓ maximizerChamber b J₂ m₀ := rfl
+
 @[simp, grind =]
 theorem mem_diffMaximizerChamber_iff {a : I₁ → V →ₗ[k] k} {b : I₂ → V →ₗ[k] k}
     {J₁ : Finset I₁} {J₂ : Finset I₂} {j₀ : I₁} {m₀ : I₂} {v : V} :
@@ -119,16 +124,19 @@ theorem exists_mem_maximizerChamber (a : I → V →ₗ[k] k) {J : Finset I} (hJ
     ∃ j₀ ∈ J, v ∈ maximizerChamber a J j₀ := by
   obtain ⟨j₀, hj₀, hmax⟩ := exists_mem_mumfordMaxWeight_eq (fun j w ↦ a j w) J hJ v
   exact ⟨j₀, hj₀, fun j hj ↦ hmax ▸ le_mumfordMaxWeight_of_mem (fun i w ↦ a i w) hJ v hj⟩
+
 /-- The finite family of maximizer chambers for a nonempty support $J$ covers $V$. -/
 theorem iUnion_maximizerChamber_eq_univ (a : I → V →ₗ[k] k) {J : Finset I} (hJ : J.Nonempty) :
     (⋃ j₀ ∈ J, (maximizerChamber a J j₀ : Set V)) = Set.univ := by
   ext v; simp only [Set.mem_iUnion, exists_prop, SetLike.mem_coe, Set.mem_univ, iff_true]
   exact exists_mem_maximizerChamber a hJ v
+
 /-- `mumfordMaxWeight` is cone-linear on `maximizerChamber a J j₀` for every $j_0 \in J$. -/
 theorem isLinearOn_maximizerChamber_mumfordMaxWeight (a : I → V →ₗ[k] k) {J : Finset I}
     (hJ : J.Nonempty) {j₀ : I} (hj₀ : j₀ ∈ J) :
     (maximizerChamber a J j₀).IsLinearOn (mumfordMaxWeight (fun j w ↦ a j w) J hJ) :=
   ⟨a j₀, fun _ hv ↦ mumfordMaxWeight_eq_of_maximizer (fun j w ↦ a j w) hJ hj₀ hv⟩
+
 /-- Every $v \in V$ belongs to `diffMaximizerChamber a b J₁ J₂ p.1 p.2` for some
 $p \in J_1 \times J_2$. -/
 theorem exists_mem_diffMaximizerChamber (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k)
@@ -137,6 +145,7 @@ theorem exists_mem_diffMaximizerChamber (a : I₁ → V →ₗ[k] k) (b : I₂ �
   obtain ⟨j₀, hj₀, hv₁⟩ := exists_mem_maximizerChamber a hJ₁ v
   obtain ⟨m₀, hm₀, hv₂⟩ := exists_mem_maximizerChamber b hJ₂ v
   exact ⟨(j₀, m₀), Finset.mem_product.mpr ⟨hj₀, hm₀⟩, ⟨hv₁, hv₂⟩⟩
+
 /-- The finite family of joint maximizer chambers for nonempty supports $(J_1, J_2)$ covers $V$. -/
 theorem iUnion_diffMaximizerChamber_eq_univ (a : I₁ → V →ₗ[k] k) (b : I₂ → V →ₗ[k] k)
     {J₁ : Finset I₁} (hJ₁ : J₁.Nonempty) {J₂ : Finset I₂} (hJ₂ : J₂.Nonempty) :
@@ -157,6 +166,7 @@ theorem isLinearOn_diffMaximizerChamber_diffSupportWeight (a : I₁ → V →ₗ
       (diffSupportWeight a b l J₁ hJ₁ J₂ hJ₂) :=
   ⟨diffLinearForm a b l (j₀, m₀), fun _ hv ↦
     diffSupportWeight_eq_diffLinearForm_of_maximizer a b l hJ₁ hJ₂ hj₀ hv.1 hm₀ hv.2⟩
+
 /-- Any finite-ray hull contained in `diffMaximizerChamber a b J₁ J₂ j₀ m₀` inherits
 cone-linearity for `diffSupportWeight`. -/
 theorem isLinearOn_hull_diffSupportWeight_of_le_diffMaximizerChamber (a : I₁ → V →ₗ[k] k)
@@ -188,11 +198,13 @@ theorem maximizerChamber_eq_dual [DecidableEq (Module.Dual K V)] (a : I → V �
   simp only [mem_maximizerChamber_iff, PointedCone.mem_dual, Finset.mem_coe, Finset.mem_image,
     LinearMap.id_apply, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
     LinearMap.sub_apply, sub_nonneg]
+
 /-- Every single-family maximizer chamber is cut out by finitely many linear halfspaces. -/
 theorem dualFG_maximizerChamber (a : I → V →ₗ[K] K) (J : Finset I) (j₀ : I) :
     (maximizerChamber a J j₀).DualFG (LinearMap.id : Module.Dual K V →ₗ[K] Module.Dual K V) := by
   classical
   exact ⟨J.image fun j ↦ a j₀ - a j, (maximizerChamber_eq_dual a J j₀).symm⟩
+
 /-- Halfspace-duality presentation of `diffMaximizerChamber a b J₁ J₂ j₀ m₀`. -/
 theorem diffMaximizerChamber_eq_dual [DecidableEq (Module.Dual K V)] (a : I₁ → V →ₗ[K] K)
     (b : I₂ → V →ₗ[K] K) (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) :
@@ -207,6 +219,7 @@ theorem diffMaximizerChamber_eq_dual [DecidableEq (Module.Dual K V)] (a : I₁ �
       (fun ⟨m, hm, h⟩ ↦ h ▸ sub_nonneg.mpr (h₂ m hm)),
     fun h ↦ ⟨fun j hj ↦ sub_nonneg.mp (h (Or.inl ⟨j, hj, rfl⟩)),
       fun m hm ↦ sub_nonneg.mp (h (Or.inr ⟨m, hm, rfl⟩))⟩⟩
+
 /-- Every joint maximizer chamber is cut out by finitely many linear halfspaces. -/
 theorem dualFG_diffMaximizerChamber (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ[K] K)
     (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) :
@@ -223,10 +236,12 @@ variable {I I₁ I₂ V K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRin
 /-- Unconditional finite generation of `maximizerChamber` via Minkowski–Weyl duality. -/
 theorem fg_maximizerChamber (a : I → V →ₗ[K] K) (J : Finset I) (j₀ : I) :
     (maximizerChamber a J j₀).FG := (dualFG_maximizerChamber a J j₀).fg
+
 /-- Unconditional finite generation of `diffMaximizerChamber` via Minkowski–Weyl duality. -/
 theorem fg_diffMaximizerChamber (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ[K] K)
     (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) :
     (diffMaximizerChamber a b J₁ J₂ j₀ m₀).FG := (dualFG_diffMaximizerChamber a b J₁ J₂ j₀ m₀).fg
+
 private lemma hull_erase_zero_eq {k W : Type*} [Semiring k] [PartialOrder k] [IsOrderedRing k]
     [AddCommMonoid W] [Module k W] [DecidableEq W] (S : Finset W) :
     PointedCone.hull k ((S.erase 0 : Finset W) : Set W) = PointedCone.hull k (S : Set W) := by
@@ -235,6 +250,7 @@ private lemma hull_erase_zero_eq {k W : Type*} [Semiring k] [PartialOrder k] [Is
   by_cases hx0 : x = 0
   · subst hx0; exact Submodule.zero_mem _
   · exact PointedCone.subset_hull (Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hx0, hx⟩))
+
 /-- Every joint maximizer chamber in a finite-dimensional space over a linearly ordered field is
 generated as a pointed cone by a finite set of **nonzero** ray vectors. -/
 theorem exists_finset_nonzero_hull_eq_diffMaximizerChamber (a : I₁ → V →ₗ[K] K)
@@ -249,40 +265,52 @@ end MinkowskiWeylFG
 section ScalarExtensionAndGordan
 /-- Coordinatewise cast of an integral cocharacter vector `n : Fin r → ℤ` into `Fin r → K`. -/
 def castIntVec (K : Type*) [Ring K] {r : ℕ} (n : Fin r → ℤ) : Fin r → K := fun k ↦ (n k : K)
+
 /-- Definitional unfolding of `AlgebraicGeometry.castIntVec`. -/
 theorem castIntVec_def (K : Type*) [Ring K] {r : ℕ} (n : Fin r → ℤ) :
     castIntVec K n = fun k ↦ (n k : K) := rfl
+
 @[simp, grind =]
 theorem castIntVec_apply (K : Type*) [Ring K] {r : ℕ} (n : Fin r → ℤ) (k : Fin r) :
     castIntVec K n k = (n k : K) := rfl
+
 private lemma castIntVec_eq_zero_iff {K : Type*} [Ring K] [CharZero K] {r : ℕ} {n : Fin r → ℤ} :
     castIntVec K n = 0 ↔ n = 0 :=
   ⟨fun h ↦ funext fun k ↦ Int.cast_eq_zero.mp (congrFun h k),
    fun h ↦ funext fun k ↦ by simp [h]⟩
+
 /-- Coordinatewise cast of a rational cocharacter vector `q : Fin r → ℚ` into `Fin r → K`. -/
 def castRatVec (K : Type*) [DivisionRing K] {r : ℕ} (q : Fin r → ℚ) : Fin r → K :=
   fun k ↦ (q k : K)
+
 /-- Definitional unfolding of `AlgebraicGeometry.castRatVec`. -/
 theorem castRatVec_def (K : Type*) [DivisionRing K] {r : ℕ} (q : Fin r → ℚ) :
     castRatVec K q = fun k ↦ (q k : K) := rfl
+
 @[simp, grind =]
 theorem castRatVec_apply (K : Type*) [DivisionRing K] {r : ℕ} (q : Fin r → ℚ) (k : Fin r) :
     castRatVec K q k = (q k : K) := rfl
+
 @[simp] private lemma castRatVec_rat {r : ℕ} (q : Fin r → ℚ) : castRatVec ℚ q = q := by
   ext k; simp
+
 private lemma castRatVec_castIntVec (K : Type*) [DivisionRing K] {r : ℕ}
     (n : Fin r → ℤ) : castRatVec K (castIntVec ℚ n) = castIntVec K n := by ext k; simp
+
 /-- Linear extension of an integral form `f : (Fin r → ℤ) →+ ℤ` to `(Fin r → K) →ₗ[K] K`. -/
 def extendIntForm (K : Type*) [CommRing K] {r : ℕ} (f : (Fin r → ℤ) →+ ℤ) :
     (Fin r → K) →ₗ[K] K := ∑ k : Fin r, (f (Pi.single k (1 : ℤ)) : K) • LinearMap.proj k
+
 /-- Definitional unfolding of `AlgebraicGeometry.extendIntForm`. -/
 theorem extendIntForm_def (K : Type*) [CommRing K] {r : ℕ} (f : (Fin r → ℤ) →+ ℤ) :
     extendIntForm K f = ∑ k : Fin r, (f (Pi.single k (1 : ℤ)) : K) • LinearMap.proj k := rfl
+
 @[simp, grind =]
 theorem extendIntForm_apply (K : Type*) [CommRing K] {r : ℕ} (f : (Fin r → ℤ) →+ ℤ)
     (v : Fin r → K) :
     extendIntForm K f v = ∑ k : Fin r, (f (Pi.single k (1 : ℤ)) : K) * v k := by
   simp [extendIntForm]
+
 /-- `extendIntForm K f` agrees with `(f n : K)` on integral cocharacter vectors `castIntVec K n`.
 -/
 theorem extendIntForm_castIntVec (K : Type*) [CommRing K] {r : ℕ} (f : (Fin r → ℤ) →+ ℤ)
@@ -293,18 +321,22 @@ theorem extendIntForm_castIntVec (K : Type*) [CommRing K] {r : ℕ} (f : (Fin r 
   rw [extendIntForm_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [map_zsmul, zsmul_eq_mul, Int.cast_mul, Int.cast_id, castIntVec_apply, mul_comm]
+
 /-- Linear extension of a rational linear form `f : (Fin r → ℚ) →ₗ[ℚ] ℚ` to
 `(Fin r → K) →ₗ[K] K`. -/
 def extendRatForm (K : Type*) [Field K] {r : ℕ} (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) :
     (Fin r → K) →ₗ[K] K := ∑ k : Fin r, (f (Pi.single k (1 : ℚ)) : K) • LinearMap.proj k
+
 /-- Definitional unfolding of `AlgebraicGeometry.extendRatForm`. -/
 theorem extendRatForm_def (K : Type*) [Field K] {r : ℕ} (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) :
     extendRatForm K f = ∑ k : Fin r, (f (Pi.single k (1 : ℚ)) : K) • LinearMap.proj k := rfl
+
 @[simp, grind =]
 theorem extendRatForm_apply (K : Type*) [Field K] {r : ℕ} (f : (Fin r → ℚ) →ₗ[ℚ] ℚ)
     (v : Fin r → K) :
     extendRatForm K f v = ∑ k : Fin r, (f (Pi.single k (1 : ℚ)) : K) * v k := by
   simp [extendRatForm]
+
 /-- `extendRatForm K f` agrees with `(f q : K)` on rational vectors `castRatVec K q`. -/
 theorem extendRatForm_castRatVec (K : Type*) [Field K] [CharZero K] {r : ℕ}
     (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) (q : Fin r → ℚ) :
@@ -315,8 +347,10 @@ theorem extendRatForm_castRatVec (K : Type*) [Field K] [CharZero K] {r : ℕ}
   rw [extendRatForm_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [map_smul, smul_eq_mul, Rat.cast_mul, castRatVec_apply, mul_comm]
+
 @[simp] theorem extendRatForm_rat {r : ℕ} (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) : extendRatForm ℚ f = f :=
   LinearMap.ext fun v ↦ by simpa using extendRatForm_castRatVec ℚ f v
+
 @[simp] theorem extendRatForm_extendIntForm (K : Type*) [Field K] {r : ℕ}
     (f : (Fin r → ℤ) →+ ℤ) : extendRatForm K (extendIntForm ℚ f) = extendIntForm K f := by
   refine LinearMap.ext fun v ↦ ?_
@@ -329,10 +363,12 @@ theorem extendRatForm_castRatVec (K : Type*) [Field K] [CharZero K] {r : ℕ}
       (fun hk ↦ absurd (Finset.mem_univ k) hk)]
     simp
   rw [hsingle, Rat.cast_intCast]
+
 private lemma extendRatForm_sub (K : Type*) [Field K] [CharZero K] {r : ℕ}
     (f g : (Fin r → ℚ) →ₗ[ℚ] ℚ) :
     extendRatForm K (f - g) = extendRatForm K f - extendRatForm K g :=
   LinearMap.ext fun v ↦ by simp [extendRatForm_apply, sub_mul, Finset.sum_sub_distrib]
+
 /-- Integral lattice-point submonoid of the joint maximizer chamber on an abelian group $N$. -/
 def intDiffMaximizerSubmonoid {I₁ I₂ N : Type*} [AddCommGroup N]
     (a : I₁ → (N →+ ℤ)) (b : I₂ → (N →+ ℤ))
@@ -342,18 +378,21 @@ def intDiffMaximizerSubmonoid {I₁ I₂ N : Type*} [AddCommGroup N]
   add_mem' hx hy :=
     ⟨fun j hj ↦ by rw [map_add, map_add]; exact add_le_add (hx.1 j hj) (hy.1 j hj),
      fun m hm ↦ by rw [map_add, map_add]; exact add_le_add (hx.2 m hm) (hy.2 m hm)⟩
+
 /-- Definitional unfolding of `AlgebraicGeometry.intDiffMaximizerSubmonoid`. -/
 theorem intDiffMaximizerSubmonoid_def {I₁ I₂ N : Type*} [AddCommGroup N]
     (a : I₁ → (N →+ ℤ)) (b : I₂ → (N →+ ℤ))
     (J₁ : Finset I₁) (J₂ : Finset I₂) (j₀ : I₁) (m₀ : I₂) :
     (intDiffMaximizerSubmonoid a b J₁ J₂ j₀ m₀ : Set N) =
       {n : N | (∀ j ∈ J₁, a j n ≤ a j₀ n) ∧ (∀ m ∈ J₂, b m n ≤ b m₀ n)} := rfl
+
 @[simp, grind =]
 theorem mem_intDiffMaximizerSubmonoid_iff {I₁ I₂ N : Type*} [AddCommGroup N]
     {a : I₁ → (N →+ ℤ)} {b : I₂ → (N →+ ℤ)}
     {J₁ : Finset I₁} {J₂ : Finset I₂} {j₀ : I₁} {m₀ : I₂} {n : N} :
     n ∈ intDiffMaximizerSubmonoid a b J₁ J₂ j₀ m₀ ↔
       (∀ j ∈ J₁, a j n ≤ a j₀ n) ∧ (∀ m ∈ J₂, b m n ≤ b m₀ n) := Iff.rfl
+
 /-- **Gordan's lemma for integral maximizer chambers**: on any finitely generated abelian group $N$,
 `intDiffMaximizerSubmonoid a b J₁ J₂ j₀ m₀` is finitely generated. -/
 theorem fg_intDiffMaximizerSubmonoid {I₁ I₂ N : Type*} [AddCommGroup N] [AddGroup.FG N]
@@ -370,6 +409,7 @@ theorem fg_intDiffMaximizerSubmonoid {I₁ I₂ N : Type*} [AddCommGroup N] [Add
       fun h ↦ ⟨fun j hj ↦ sub_nonneg.mp (h (Sum.inl ⟨j, hj⟩)),
         fun m hm ↦ sub_nonneg.mp (h (Sum.inr ⟨m, hm⟩))⟩⟩
   rw [heq]; exact AddMonoidHom.fg_nonnegSubmonoid Φ
+
 private lemma castRatVec_boundaryCombination {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) (u v : Fin r → ℚ) :
     castRatVec K (f.boundaryCombination u v) =
@@ -378,6 +418,7 @@ private lemma castRatVec_boundaryCombination {K : Type*} [Field K] [CharZero K] 
   simp only [castRatVec_apply, LinearMap.boundaryCombination_def, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, extendRatForm_castRatVec]
   push_cast; rfl
+
 private lemma image_halfspaceGenerators_castRatVec {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {r : ℕ} [DecidableEq (Fin r → K)]
     (s : Finset (Fin r → ℚ)) (f : (Fin r → ℚ) →ₗ[ℚ] ℚ) :
@@ -397,10 +438,12 @@ private lemma image_halfspaceGenerators_castRatVec {K : Type*} [Field K] [Linear
       rw [extendRatForm_castRatVec, Rat.cast_lt_zero] at hfv
       exact ⟨f.boundaryCombination u v, Or.inr ⟨u, hu, v, hv, hfu, hfv, rfl⟩,
         castRatVec_boundaryCombination f u v⟩
+
 private noncomputable def stdSignedBasis (r : ℕ) : Finset (Fin r → ℚ) := by
   classical
   exact (Finset.univ.image fun k : Fin r ↦ Pi.single k (1 : ℚ)) ∪
     (Finset.univ.image fun k : Fin r ↦ Pi.single k (-1 : ℚ))
+
 private lemma hull_stdSignedBasis_eq_top {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] (r : ℕ) :
     PointedCone.hull K (castRatVec K '' (stdSignedBasis r : Set (Fin r → ℚ))) = ⊤ := by
@@ -419,6 +462,7 @@ private lemma hull_stdSignedBasis_eq_top {K : Type*} [Field K] [LinearOrder K]
         ⟨Pi.single k (-1 : ℚ), Finset.mem_coe.mpr (Finset.mem_union_right _
           (Finset.mem_image_of_mem _ (Finset.mem_univ k))),
         by ext j; by_cases hjk : j = k <;> simp [hjk]⟩))
+
 private lemma hull_foldl_halfspaceGenerators {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {r : ℕ} (l : List ((Fin r → ℚ) →ₗ[ℚ] ℚ)) (s : Finset (Fin r → ℚ)) :
     PointedCone.hull K (castRatVec K '' ((l.foldl Finset.halfspaceGenerators s :
@@ -438,6 +482,7 @@ private lemma hull_foldl_halfspaceGenerators {K : Type*} [Field K] [LinearOrder 
       ext g; simp
     rw [himg, Finset.hull_halfspaceGenerators, Finset.coe_image, hset, Set.image_insert_eq,
       PointedCone.dual_insert, inf_assoc]
+
 private lemma hull_foldl_stdSignedBasis_eq_dual {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {r : ℕ} (F : Finset ((Fin r → ℚ) →ₗ[ℚ] ℚ)) :
     PointedCone.hull K (castRatVec K ''
@@ -447,6 +492,7 @@ private lemma hull_foldl_stdSignedBasis_eq_dual {K : Type*} [Field K] [LinearOrd
         (extendRatForm K '' (F : Set ((Fin r → ℚ) →ₗ[ℚ] ℚ))) := by
   rw [hull_foldl_halfspaceGenerators, hull_stdSignedBasis_eq_top, top_inf_eq,
     show {f | f ∈ F.toList} = (F : Set ((Fin r → ℚ) →ₗ[ℚ] ℚ)) by ext f; simp]
+
 private lemma hull_castRatVec_eq_dual_of_hull_rat_eq_dual {r : ℕ}
     {F : Finset ((Fin r → ℚ) →ₗ[ℚ] ℚ)} {T : Finset (Fin r → ℚ)}
     (hT : PointedCone.hull ℚ (T : Set (Fin r → ℚ)) =
@@ -474,8 +520,10 @@ private lemma hull_castRatVec_eq_dual_of_hull_rat_eq_dual {r : ℕ}
     ext k; have hk : (∑ t ∈ T, c t • t) k = q k := congrFun hsum k
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, castRatVec_apply] at hk ⊢
     rw [← hk, Rat.cast_sum]; exact Finset.sum_congr rfl fun t _ ↦ by rw [Rat.cast_mul]
+
 private def clearRatDenom {r : ℕ} (q : Fin r → ℚ) : Fin r → ℤ :=
   fun k ↦ (q k).num * ∏ j ∈ Finset.univ.erase k, ((q j).den : ℤ)
+
 private lemma castIntVec_clearRatDenom {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (q : Fin r → ℚ) :
     castIntVec K (clearRatDenom q) = ((∏ j : Fin r, (q j).den : ℕ) : K) • castRatVec K q := by
@@ -487,6 +535,7 @@ private lemma castIntVec_clearRatDenom {K : Type*} [Field K] [CharZero K] {r : �
     simp only [clearRatDenom, Int.cast_mul, Int.cast_prod, Int.cast_natCast, hprod]
     rw [mul_right_comm, mul_comm ((q k).den : ℚ) (q k), Rat.mul_den_eq_num]
   simpa [castIntVec, castRatVec, Nat.cast_prod] using congrArg (Rat.cast : ℚ → K) hrat
+
 private lemma hull_clearRatDenom_eq {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {r : ℕ} [DecidableEq (Fin r → ℤ)] (T : Finset (Fin r → ℚ)) :
     PointedCone.hull K (castIntVec K '' ((T.image clearRatDenom : Finset (Fin r → ℤ)) :
@@ -506,6 +555,7 @@ private lemma hull_clearRatDenom_eq {K : Type*} [Field K] [LinearOrder K] [IsStr
         ⟨clearRatDenom q, Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq), rfl⟩
     rw [← inv_smul_smul₀ hD_pos.ne' (castRatVec K q)]
     exact PointedCone.smul_mem _ (inv_nonneg.mpr hD_pos.le) hmem
+
 private lemma hull_castIntVec_erase_zero {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {r : ℕ} [DecidableEq (Fin r → ℤ)] (S : Finset (Fin r → ℤ)) :
     PointedCone.hull K (castIntVec K '' ((S.erase 0 : Finset (Fin r → ℤ)) : Set (Fin r → ℤ))) =
@@ -517,6 +567,7 @@ private lemma hull_castIntVec_erase_zero {K : Type*} [Field K] [LinearOrder K]
     exact ⟨fun ⟨s, ⟨hs0, hsS⟩, hv⟩ ↦ ⟨hv ▸ mt castIntVec_eq_zero_iff.mp hs0, s, hsS, hv⟩,
       fun ⟨hv0, s, hsS, hv⟩ ↦ ⟨s, ⟨mt castIntVec_eq_zero_iff.mpr (hv ▸ hv0), hsS⟩, hv⟩⟩
   rw [himg, hull_erase_zero_eq, Finset.coe_image]
+
 private lemma image_extendRatForm_diffDual {I₁ I₂ : Type*} {r : ℕ}
     (K : Type*) [Field K] [CharZero K]
     [DecidableEq ((Fin r → ℚ) →ₗ[ℚ] ℚ)] [DecidableEq (Module.Dual K (Fin r → K))]
@@ -535,6 +586,7 @@ private lemma image_extendRatForm_diffDual {I₁ I₂ : Type*} {r : ℕ}
     fun h ↦ h.elim
       (fun ⟨j, hj, h'⟩ ↦ ⟨a j₀ - a j, Or.inl ⟨j, hj, rfl⟩, h' ▸ extendRatForm_sub K _ _⟩)
       (fun ⟨m, hm, h'⟩ ↦ ⟨b m₀ - b m, Or.inr ⟨m, hm, rfl⟩, h' ▸ extendRatForm_sub K _ _⟩)⟩
+
 /-- **Gordan integral ray generation across all ordered field extensions**: if a finite set
 $S \subseteq \mathbb{Z}^r$ generates `intDiffMaximizerSubmonoid a b J₁ J₂ j₀ m₀`, then $S$
 generates `diffMaximizerChamber` over every linearly ordered field $K$ ($\mathbb{Q}$, $\mathbb{R}$,
@@ -590,6 +642,7 @@ theorem hull_eq_diffMaximizerChamber_of_closure_eq_intDiffMaximizerSubmonoid {I�
   rw [hLHS] at hbase; rw [hbase, diffMaximizerChamber_eq_dual]; congr 1
   simpa [F] using image_extendRatForm_diffDual K
     (fun i ↦ extendIntForm ℚ (a i)) (fun j ↦ extendIntForm ℚ (b j)) J₁ J₂ j₀ m₀
+
 /-- **Unconditional Gordan integral ray generation for integral linear forms**: every joint
 maximizer chamber of integral forms on $\mathbb{Z}^r$ is generated simultaneously over every
 linearly ordered field $K$ ($\mathbb{Q}$, $\mathbb{R}$, …) by finitely many nonzero integral rays.
@@ -608,6 +661,7 @@ theorem exists_int_rays_diffMaximizerChamber_of_intForms {I₁ I₂ : Type*} {r 
   refine ⟨S.erase 0, fun _ hs ↦ (Finset.mem_erase.mp hs).1, fun K _ _ _ ↦ ?_⟩
   rw [hull_castIntVec_erase_zero]
   exact hull_eq_diffMaximizerChamber_of_closure_eq_intDiffMaximizerSubmonoid a b J₁ J₂ j₀ m₀ hS K
+
 /-- **Unconditional integral ray generation for rational linear forms**: every joint maximizer
 chamber of rational forms on $\mathbb{Q}^r$ is generated simultaneously over every linearly
 ordered field $K$ ($\mathbb{Q}$, $\mathbb{R}$, …) by finitely many nonzero integral rays. -/
@@ -671,6 +725,7 @@ theorem exists_diffChamberRayCover (a : I₁ → V →ₗ[K] K) (b : I₂ → V 
   · intro σ hσ r hr; obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp hσ; exact hSne p r hr
   · intro σ hσ; obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hσ
     exact ⟨p, hp, by simpa only [Set.image_id] using hShull p⟩
+
 /-- Canonical finite collection of nonzero-ray generating sets for the joint maximizer chamber fan
 of $(a, b)$ on $(J_1, J_2)$ in a finite-dimensional space $V$ over a linearly ordered field $K$. -/
 noncomputable def diffChamberCones (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ[K] K)
@@ -679,6 +734,7 @@ noncomputable def diffChamberCones (a : I₁ → V →ₗ[K] K) (b : I₂ → V 
   exact if h : J₁.Nonempty ∧ J₂.Nonempty then
     Classical.choose (exists_diffChamberRayCover a b J₁ h.1 J₂ h.2)
   else ∅
+
 /-- Definitional unfolding of `AlgebraicGeometry.diffChamberCones` on nonempty supports. -/
 theorem diffChamberCones_def (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ[K] K)
     {J₁ : Finset I₁} (hJ₁ : J₁.Nonempty) {J₂ : Finset I₂} (hJ₂ : J₂.Nonempty) :
@@ -686,6 +742,7 @@ theorem diffChamberCones_def (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ
       Classical.choose (exists_diffChamberRayCover a b J₁ hJ₁ J₂ hJ₂) := by
   classical
   simp [diffChamberCones, hJ₁, hJ₂]
+
 /-- On nonempty supports $(J_1, J_2)$, `diffChamberCones a b J₁ J₂` forms an admissible polyhedral
 ray cover of $V \setminus \{0\}$ for `diffSupportWeight a b l J₁ hJ₁ J₂ hJ₂` for every $l \in K$.
 -/
@@ -699,6 +756,7 @@ theorem isAdmissibleRayCover_diffChamberCones (a : I₁ → V →ₗ[K] K) (b : 
   refine ⟨by simp, hcov, hne, fun σ hσ ↦ ?_⟩
   obtain ⟨p, hp, heq⟩ := hch σ hσ; obtain ⟨hp₁, hp₂⟩ := Finset.mem_product.mp hp
   rw [heq]; exact isLinearOn_diffMaximizerChamber_diffSupportWeight a b l hJ₁ hJ₂ hp₁ hp₂
+
 /-- Unconditional existence of an admissible polyhedral ray cover for `diffSupportWeight`. -/
 theorem exists_isAdmissibleRayCover_diffSupportWeight (a : I₁ → V →ₗ[K] K) (b : I₂ → V →ₗ[K] K)
     (l : K) (J₁ : Finset I₁) (hJ₁ : J₁.Nonempty) (J₂ : Finset I₂) (hJ₂ : J₂.Nonempty) :
@@ -706,6 +764,7 @@ theorem exists_isAdmissibleRayCover_diffSupportWeight (a : I₁ → V →ₗ[K] 
       IsAdmissibleRayCover K id cones {v : V | v ≠ 0}
         (diffSupportWeight a b l J₁ hJ₁ J₂ hJ₂) :=
   ⟨diffChamberCones a b J₁ J₂, isAdmissibleRayCover_diffChamberCones a b l hJ₁ hJ₂⟩
+
 /-- Unconditional existence of a finitely indexed (`Fin N`) admissible polyhedral ray cover for
 `diffSupportWeight`. -/
 theorem exists_fin_isAdmissibleRayCover_diffSupportWeight (a : I₁ → V →ₗ[K] K)
@@ -726,6 +785,7 @@ theorem exists_fin_isAdmissibleRayCover_diffSupportWeight (a : I₁ → V →ₗ
   · intro τ hτ; obtain ⟨σ, hσ, rfl⟩ := Finset.mem_image.mp hτ
     have hEq : ray '' (lift σ : Set (Fin N)) = id '' (σ : Set V) := himg id σ hσ
     rw [hEq]; exact hC.2.2.2 σ hσ
+
 /-- Unconditional existence of an admissible polyhedral ray cover for `mumfordMaxWeight`. -/
 theorem exists_isAdmissibleRayCover_mumfordMaxWeight (a : I → V →ₗ[K] K) (J : Finset I)
     (hJ : J.Nonempty) :
@@ -821,6 +881,7 @@ theorem isConstructibleRayStratification_pointwiseDiffWeight
         (hbp₁.sectionActiveSupport_nonempty x) (hbp₂.sectionActiveSupport_nonempty x),
       by dsimp only; rw [hx₁, hx₂], fun v _ ↦ ?_⟩
     dsimp only; rw [dite_eq_left ⟨h₁, h₂⟩, pointwiseDiffWeight_apply]; congr 1
+
 /-- Unconditional topological constructibility of the torus-stable locus of `pointwiseDiffWeight`.
 -/
 theorem isTopConstructible_torusStableLocus_pointwiseDiffWeight
@@ -831,6 +892,7 @@ theorem isTopConstructible_torusStableLocus_pointwiseDiffWeight
       {x ∈ baseLocus | ∀ v : V, v ≠ 0 → 0 < pointwiseDiffWeight hbp₁ hbp₂ a b l x v} :=
   (isConstructibleRayStratification_pointwiseDiffWeight hbp₁ hbp₂ a b l
     hbase).isTopConstructible_torusStableLocus
+
 /-- On a Noetherian scheme $X$, the torus-stable locus of `pointwiseDiffWeight` is constructible.
 -/
 theorem isConstructible_torusStableLocus_pointwiseDiffWeight [IsNoetherian X]
@@ -841,6 +903,7 @@ theorem isConstructible_torusStableLocus_pointwiseDiffWeight [IsNoetherian X]
       {x ∈ baseLocus | ∀ v : V, v ≠ 0 → 0 < pointwiseDiffWeight hbp₁ hbp₂ a b l x v} :=
   Topology.isTopConstructible_iff_isConstructible.mp
     (isTopConstructible_torusStableLocus_pointwiseDiffWeight hbp₁ hbp₂ a b l hbase)
+
 /-- Unconditional topological constructibility of the torus-semistable locus of
 `pointwiseDiffWeight`. -/
 theorem isTopConstructible_torusSemistableLocus_pointwiseDiffWeight
@@ -860,6 +923,7 @@ theorem isTopConstructible_torusSemistableLocus_pointwiseDiffWeight
   rw [heq]
   exact (isConstructibleRayStratification_pointwiseDiffWeight hbp₁ hbp₂ a b l
     hbase).isTopConstructible_torusSemistableLocus
+
 /-- On a Noetherian scheme $X$, the torus-semistable locus of `pointwiseDiffWeight` is
 constructible. -/
 theorem isConstructible_torusSemistableLocus_pointwiseDiffWeight [IsNoetherian X]
@@ -870,6 +934,7 @@ theorem isConstructible_torusSemistableLocus_pointwiseDiffWeight [IsNoetherian X
       {x ∈ baseLocus | ∀ v : V, 0 ≤ pointwiseDiffWeight hbp₁ hbp₂ a b l x v} :=
   Topology.isTopConstructible_iff_isConstructible.mp
     (isTopConstructible_torusSemistableLocus_pointwiseDiffWeight hbp₁ hbp₂ a b l hbase)
+
 /-- Unconditional topological constructibility of the torus-stable locus of
 `pointwiseMumfordWeight`. -/
 theorem isTopConstructible_torusStableLocus_pointwiseMumfordWeight
@@ -881,6 +946,7 @@ theorem isTopConstructible_torusStableLocus_pointwiseMumfordWeight
     ext x v; simp [pointwiseDiffWeight_apply, diffSupportWeight_def, pointwiseMumfordWeight_apply]
   simpa only [heq] using
     isTopConstructible_torusStableLocus_pointwiseDiffWeight hbp₁ hbp₁ a a (0 : K) hbase
+
 /-- Unconditional topological constructibility of the torus-semistable locus of
 `pointwiseMumfordWeight`. -/
 theorem isTopConstructible_torusSemistableLocus_pointwiseMumfordWeight
@@ -937,6 +1003,7 @@ theorem isTopConstructible_pointwiseDiffWeight_groupStableLocus
     (isConstructibleRayStratification_of_torus_eq hbp₁ hbp₂ a b l hbase ι adm w
       hadm_torus hw_torus)
     hinv hconj hadm hw hact
+
 /-- **Unconditional Zariski openness of the $G$-weight stable locus** on a scheme $X$ under an
 analytic refinement `tAn` of the Zariski topology of $X$. -/
 theorem isOpen_zariski_pointwiseDiffWeight_groupStableLocus
@@ -971,23 +1038,29 @@ section ConcreteWitnesses
 def twoDimCoordForms : Fin 2 → (Fin 2 → ℚ) →ₗ[ℚ] ℚ
   | 0 => LinearMap.proj (R := ℚ) (0 : Fin 2)
   | 1 => LinearMap.proj (R := ℚ) (1 : Fin 2)
+
 @[simp, grind =]
 theorem twoDimCoordForms_apply (i : Fin 2) (v : Fin 2 → ℚ) : twoDimCoordForms i v = v i := by
   fin_cases i <;> rfl
+
 /-- Sign-opposite first-coordinate linear forms $v \mapsto -v_0$ and $v \mapsto v_0$ on
 `Fin 2 → ℚ`. -/
 def twoDimSignForms : Fin 2 → (Fin 2 → ℚ) →ₗ[ℚ] ℚ
   | 0 => -LinearMap.proj (R := ℚ) (0 : Fin 2)
   | 1 => LinearMap.proj (R := ℚ) (0 : Fin 2)
+
 @[simp, grind =]
 theorem twoDimSignForms_zero_apply (v : Fin 2 → ℚ) : twoDimSignForms 0 v = -v 0 := rfl
+
 @[simp, grind =]
 theorem twoDimSignForms_one_apply (v : Fin 2 → ℚ) : twoDimSignForms 1 v = v 0 := rfl
+
 private lemma mem_pair_hull {u w v : Fin 2 → ℚ} {cu cw : ℚ} (hu : 0 ≤ cu) (hw : 0 ≤ cw)
     (hv : cu • u + cw • w = v) : v ∈ PointedCone.hull ℚ ({u, w} : Set (Fin 2 → ℚ)) :=
   hv ▸ Submodule.add_mem _
     (PointedCone.smul_mem _ hu (PointedCone.subset_hull (Set.mem_insert _ _)))
     (PointedCone.smul_mem _ hw (PointedCone.subset_hull (Set.mem_insert_of_mem _ rfl)))
+
 /-- Explicit two-ray generator presentation of the `(0, 1)` chamber on `Fin 2 → ℚ`. -/
 theorem diffMaximizerChamber_twoDim_zero_one_eq_hull :
     diffMaximizerChamber twoDimCoordForms twoDimSignForms Finset.univ Finset.univ 0 1 =
@@ -998,6 +1071,7 @@ theorem diffMaximizerChamber_twoDim_zero_one_eq_hull :
     exact mem_pair_hull hv0 (sub_nonneg.mpr hv1) (by ext i; fin_cases i <;> simp)
   · rcases hv with rfl | rfl <;>
       exact ⟨fun j _ ↦ by fin_cases j <;> norm_num, fun m _ ↦ by fin_cases m <;> norm_num⟩
+
 /-- Explicit two-ray generator presentation of the `(1, 0)` chamber on `Fin 2 → ℚ`. -/
 theorem diffMaximizerChamber_twoDim_one_zero_eq_hull :
     diffMaximizerChamber twoDimCoordForms twoDimSignForms Finset.univ Finset.univ 1 0 =
@@ -1008,6 +1082,7 @@ theorem diffMaximizerChamber_twoDim_one_zero_eq_hull :
     exact mem_pair_hull (neg_nonneg.mpr hv0) (sub_nonneg.mpr hv1) (by ext i; fin_cases i <;> simp)
   · rcases hv with rfl | rfl <;>
       exact ⟨fun j _ ↦ by fin_cases j <;> norm_num, fun m _ ↦ by fin_cases m <;> norm_num⟩
+
 /-- Nontriviality witness: the `(0, 1)` and `(1, 0)` chambers on `Fin 2 → ℚ` are distinct. -/
 theorem diffMaximizerChamber_twoDim_zero_one_ne_one_zero :
     diffMaximizerChamber twoDimCoordForms twoDimSignForms Finset.univ Finset.univ 0 1 ≠
@@ -1017,6 +1092,7 @@ theorem diffMaximizerChamber_twoDim_zero_one_ne_one_zero :
       diffMaximizerChamber twoDimCoordForms twoDimSignForms Finset.univ Finset.univ 0 1 :=
     ⟨fun j _ ↦ by fin_cases j <;> norm_num, fun m _ ↦ by fin_cases m <;> norm_num⟩
   rw [heq] at hmem; have hbad := hmem.1 0 (Finset.mem_univ 0); norm_num at hbad
+
 /-- Negative chamber-membership witness: `![0, 1]` does not lie in the `(0, 1)` chamber. -/
 theorem not_mem_diffMaximizerChamber_twoDim_zero_one :
     ![(0 : ℚ), 1] ∉
@@ -1096,6 +1172,7 @@ theorem isTopConstructible_torusStableLocus_p1TwistingOne_diff (l : ℚ) :
   simpa using isTopConstructible_torusStableLocus_pointwiseDiffWeight
     (isBasepointFreeFamily_p1TwistingOneSection K) (isBasepointFreeFamily_p1TwistingOneSection K)
     twoDimCoordForms twoDimSignForms l (Topology.IsTopConstructible.univ (X := projectiveLine K))
+
 /-- Unconditional topological constructibility of the torus-semistable locus of
 `pointwiseDiffWeight` on $\mathbb{P}^1_K$ for $\mathcal{O}_{\mathbb{P}^1_K}(1)$. -/
 theorem isTopConstructible_torusSemistableLocus_p1TwistingOne_diff (l : ℚ) :
@@ -1107,6 +1184,7 @@ theorem isTopConstructible_torusSemistableLocus_p1TwistingOne_diff (l : ℚ) :
   simpa using isTopConstructible_torusSemistableLocus_pointwiseDiffWeight
     (isBasepointFreeFamily_p1TwistingOneSection K) (isBasepointFreeFamily_p1TwistingOneSection K)
     twoDimCoordForms twoDimSignForms l (Topology.IsTopConstructible.univ (X := projectiveLine K))
+
 /-- Nontrivial scheme-stratum witness on $\mathbb{P}^1_K$: at $[1 : 0]$ and $[1 : 1]$,
 `pointwiseDiffWeight` takes distinct values along `![0, 1]`. -/
 theorem pointwiseDiffWeight_p1TwistingOne_zero_ne_one (l : ℚ) :
@@ -1135,6 +1213,7 @@ theorem pointwiseDiffWeight_p1TwistingOne_zero_ne_one (l : ℚ) :
       (by simp : (1 : Fin 2) ∈ _) (fun j _ ↦ by fin_cases j <;> norm_num)
       (by simp : (0 : Fin 2) ∈ _) (fun m _ ↦ by fin_cases m <;> norm_num)).trans (by simp)
   rw [h0, h1]; norm_num
+
 /-- Sharpness witness on $\mathbb{P}^1_K$: repeating the single nonzero section $X_0$ fails
 `IsBasepointFreeFamily` because $X_0$ vanishes at the chart-one origin $[0 : 1]$. -/
 theorem not_isBasepointFreeFamily_p1TwistingOneSection_const_zero :

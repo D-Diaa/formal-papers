@@ -805,15 +805,18 @@ theorem CountablyPracompactSpace.of_surjective [T1Space Y] [CountablyPracompactS
 theorem FeeblyOmegaBoundedSpace.of_surjective [FeeblyOmegaBoundedSpace Y] {f : Y → X}
     (hcont : Continuous f) (hf : Surjective f) : FeeblyOmegaBoundedSpace X :=
   of_denseRange hcont hf.denseRange
+
 /-- Continuous surjections preserve selective sequential feeble compactness. -/
 theorem SelectivelySequentiallyFeeblyCompactSpace.of_surjective
     [SelectivelySequentiallyFeeblyCompactSpace Y] {f : Y → X} (hcont : Continuous f)
     (hf : Surjective f) : SelectivelySequentiallyFeeblyCompactSpace X :=
   of_denseRange hcont hf.denseRange
+
 /-- Continuous surjections preserve selective feeble compactness. -/
 theorem SelectivelyFeeblyCompactSpace.of_surjective [SelectivelyFeeblyCompactSpace Y]
     {f : Y → X} (hcont : Continuous f) (hf : Surjective f) : SelectivelyFeeblyCompactSpace X :=
   of_denseRange hcont hf.denseRange
+
 /-- Continuous surjections preserve sequential feeble compactness. -/
 theorem SequentiallyFeeblyCompactSpace.of_surjective [SequentiallyFeeblyCompactSpace Y]
     {f : Y → X} (hcont : Continuous f) (hf : Surjective f) : SequentiallyFeeblyCompactSpace X :=
@@ -865,21 +868,25 @@ theorem Homeomorph.countablyPracompactSpace_iff (e : X ≃ₜ Y) :
   ⟨fun _ ↦ .of_isDenseEmbedding ({ e.isEmbedding with dense := e.surjective.denseRange } : _),
     fun _ ↦ .of_isDenseEmbedding
       ({ e.symm.isEmbedding with dense := e.symm.surjective.denseRange } : _)⟩
+
 /-- Feeble $\omega$-boundedness is invariant under homeomorphisms. -/
 theorem Homeomorph.feeblyOmegaBoundedSpace_iff (e : X ≃ₜ Y) :
     FeeblyOmegaBoundedSpace X ↔ FeeblyOmegaBoundedSpace Y :=
   ⟨fun _ ↦ .of_surjective e.continuous e.surjective,
     fun _ ↦ .of_surjective e.symm.continuous e.symm.surjective⟩
+
 /-- Selective sequential feeble compactness is invariant under homeomorphisms. -/
 theorem Homeomorph.selectivelySequentiallyFeeblyCompactSpace_iff (e : X ≃ₜ Y) :
     SelectivelySequentiallyFeeblyCompactSpace X ↔ SelectivelySequentiallyFeeblyCompactSpace Y :=
   ⟨fun _ ↦ .of_surjective e.continuous e.surjective,
     fun _ ↦ .of_surjective e.symm.continuous e.symm.surjective⟩
+
 /-- Selective feeble compactness is invariant under homeomorphisms. -/
 theorem Homeomorph.selectivelyFeeblyCompactSpace_iff (e : X ≃ₜ Y) :
     SelectivelyFeeblyCompactSpace X ↔ SelectivelyFeeblyCompactSpace Y :=
   ⟨fun _ ↦ .of_surjective e.continuous e.surjective,
     fun _ ↦ .of_surjective e.symm.continuous e.symm.surjective⟩
+
 /-- Sequential feeble compactness is invariant under homeomorphisms. -/
 theorem Homeomorph.sequentiallyFeeblyCompactSpace_iff (e : X ≃ₜ Y) :
     SequentiallyFeeblyCompactSpace X ↔ SequentiallyFeeblyCompactSpace Y :=
@@ -929,24 +936,30 @@ theorem sequentiallyFeeblyCompactSpace_unitInterval : SequentiallyFeeblyCompactS
 /-- $\mathbb{R}$ is not sequentially feebly compact. -/
 theorem Real.not_sequentiallyFeeblyCompactSpace : ¬ SequentiallyFeeblyCompactSpace ℝ :=
   fun _ ↦ Real.not_feeblyCompactSpace SequentiallyFeeblyCompactSpace.toFeeblyCompactSpace
+
 /-- $\mathbb{R}$ is not selectively feebly compact. -/
 theorem Real.not_selectivelyFeeblyCompactSpace : ¬ SelectivelyFeeblyCompactSpace ℝ :=
   fun _ ↦ Real.not_feeblyCompactSpace SelectivelyFeeblyCompactSpace.toFeeblyCompactSpace
+
 /-- $\mathbb{R}$ is not selectively sequentially feebly compact. -/
 theorem Real.not_selectivelySequentiallyFeeblyCompactSpace :
     ¬ SelectivelySequentiallyFeeblyCompactSpace ℝ := fun _ ↦
   Real.not_selectivelyFeeblyCompactSpace
     SelectivelySequentiallyFeeblyCompactSpace.toSelectivelyFeeblyCompactSpace
+
 /-- $\mathbb{R}$ is not feebly $\omega$-bounded. -/
 theorem Real.not_feeblyOmegaBoundedSpace : ¬ FeeblyOmegaBoundedSpace ℝ := fun _ ↦
   Real.not_selectivelyFeeblyCompactSpace FeeblyOmegaBoundedSpace.toSelectivelyFeeblyCompactSpace
+
 /-- $\mathbb{R}$ is not countably pracompact. -/
 theorem Real.not_countablyPracompactSpace : ¬ CountablyPracompactSpace ℝ := fun _ ↦
   Real.not_selectivelyFeeblyCompactSpace CountablyPracompactSpace.toSelectivelyFeeblyCompactSpace
+
 /-- $\mathbb{R}$ is not totally countably compact. -/
 theorem Real.not_totallyCountablyCompactSpace : ¬ TotallyCountablyCompactSpace ℝ := fun _ ↦
   Real.not_feeblyCompactSpace (@CountablyCompactSpace.toFeeblyCompactSpace ℝ _
     TotallyCountablyCompactSpace.toCountablyCompactSpace)
+
 /-- $\mathbb{R}$ is not $\omega$-bounded. -/
 theorem Real.not_omegaBoundedSpace : ¬ OmegaBoundedSpace ℝ := fun _ ↦
   Real.not_feeblyOmegaBoundedSpace OmegaBoundedSpace.toFeeblyOmegaBoundedSpace

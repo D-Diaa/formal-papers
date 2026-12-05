@@ -99,32 +99,42 @@ variable {μ : Measure X} {q : ℝ≥0∞} {x₀ : X} {r : ℝ} {a : X → F}
 
 /-- The exponent `q` of a `(1, q)`-atom satisfies `1 < q`. -/
 theorem IsHardyAtomOn.one_lt_exponent (ha : IsHardyAtomOn μ q x₀ r a) : 1 < q := ha.1
+
 /-- The supporting ball of a `(1, q)`-atom has positive radius `0 < r`. -/
 theorem IsHardyAtomOn.radius_pos (ha : IsHardyAtomOn μ q x₀ r a) : 0 < r := ha.2.1
+
 /-- The supporting ball `Metric.ball x₀ r` of a `(1, q)`-atom has nonzero measure. -/
 theorem IsHardyAtomOn.measure_ball_ne_zero (ha : IsHardyAtomOn μ q x₀ r a) :
     μ (Metric.ball x₀ r) ≠ 0 := ha.2.2.1
+
 /-- The supporting ball `Metric.ball x₀ r` of a `(1, q)`-atom has finite measure. -/
 theorem IsHardyAtomOn.measure_ball_ne_top (ha : IsHardyAtomOn μ q x₀ r a) :
     μ (Metric.ball x₀ r) ≠ ∞ := ha.2.2.2.1
+
 /-- A `(1, q)`-atom supported on `Metric.ball x₀ r` vanishes outside that ball. -/
 theorem IsHardyAtomOn.eq_zero_of_notMem_ball (ha : IsHardyAtomOn μ q x₀ r a) {x : X}
     (hx : x ∉ Metric.ball x₀ r) : a x = 0 := ha.2.2.2.2.1 x hx
+
 /-- The function support of a `(1, q)`-atom on `Metric.ball x₀ r` is contained in that ball. -/
 theorem IsHardyAtomOn.support_subset_ball (ha : IsHardyAtomOn μ q x₀ r a) :
     Function.support a ⊆ Metric.ball x₀ r := Function.support_subset_iff'.2 ha.2.2.2.2.1
+
 /-- Scale-normalized `L^q` size bound `eLpNorm a q μ ≤ (μ (ball x₀ r)) ^ (q.toReal⁻¹ - 1)`. -/
 theorem IsHardyAtomOn.eLpNorm_le (ha : IsHardyAtomOn μ q x₀ r a) :
     eLpNorm a q μ ≤ (μ (Metric.ball x₀ r)) ^ (q.toReal⁻¹ - 1) := ha.2.2.2.2.2.1
+
 /-- Every `(1, q)`-atom on `Metric.ball x₀ r` is Bochner integrable on that ball. -/
 theorem IsHardyAtomOn.integrableOn (ha : IsHardyAtomOn μ q x₀ r a) :
     IntegrableOn a (Metric.ball x₀ r) μ := ha.2.2.2.2.2.2.1
+
 /-- Every `(1, q)`-atom supported on `Metric.ball x₀ r` is globally Bochner integrable on `X`. -/
 theorem IsHardyAtomOn.integrable (ha : IsHardyAtomOn μ q x₀ r a) : Integrable a μ :=
   (integrableOn_iff_integrable_of_support_subset ha.support_subset_ball).1 ha.integrableOn
+
 /-- A `(1, q)`-atom on `Metric.ball x₀ r` has vanishing Bochner integral over that ball. -/
 theorem IsHardyAtomOn.setIntegral_eq_zero (ha : IsHardyAtomOn μ q x₀ r a) :
     ∫ x in Metric.ball x₀ r, a x ∂μ = 0 := ha.2.2.2.2.2.2.2
+
 /-- Forgetting the supporting ball yields an unanchored `(1, q)`-atom `IsHardyAtom μ q a`. -/
 theorem IsHardyAtomOn.isHardyAtom (ha : IsHardyAtomOn μ q x₀ r a) : IsHardyAtom μ q a := ⟨x₀, r, ha⟩
 

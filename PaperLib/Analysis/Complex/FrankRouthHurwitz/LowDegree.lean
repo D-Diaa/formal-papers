@@ -311,10 +311,14 @@ private lemma poly_monic_natDegree_eq {n : ℕ} {P : ℂ[X]} (hle : P.natDegree 
   exact ⟨by rw [Monic, leadingCoeff, hdeg, hcoeff], hdeg⟩
 
 private lemma neg_I_pow_zero : (-Complex.I) ^ 0 = 1 := pow_zero _
+
 private lemma neg_I_pow_one : (-Complex.I) ^ 1 = -Complex.I := pow_one _
+
 private lemma neg_I_pow_two : (-Complex.I) ^ 2 = -1 := by rw [neg_sq, Complex.I_sq]
+
 private lemma neg_I_pow_three : (-Complex.I) ^ 3 = Complex.I := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, pow_add, neg_I_pow_two, neg_I_pow_one]; ring
+
 private lemma neg_I_pow_four : (-Complex.I) ^ 4 = 1 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, neg_I_pow_two]; norm_num
 

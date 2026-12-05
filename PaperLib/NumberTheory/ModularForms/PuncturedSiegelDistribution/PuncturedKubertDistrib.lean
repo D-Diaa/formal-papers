@@ -713,12 +713,16 @@ instance instModule [Ring R] [Module R M] : Module R (PuncturedDistribution N w 
 
 @[simp, grind =] theorem zero_apply (a : PuncturedTorsion N) :
     (0 : PuncturedDistribution N w M) a = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (f g : PuncturedDistribution N w M) (a : PuncturedTorsion N) :
     (f + g) a = f a + g a := by rfl
+
 @[simp, grind =] theorem neg_apply (f : PuncturedDistribution N w M) (a : PuncturedTorsion N) :
     (-f) a = -f a := by rfl
+
 @[simp, grind =] theorem sub_apply (f g : PuncturedDistribution N w M) (a : PuncturedTorsion N) :
     (f - g) a = f a - g a := by rfl
+
 @[simp, grind =] theorem smul_apply [Ring R] [Module R M] (r : R)
     (f : PuncturedDistribution N w M) (a : PuncturedTorsion N) :
     (r • f) a = r • f a := by rfl

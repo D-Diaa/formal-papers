@@ -1225,6 +1225,7 @@ end NowhereNull
 section Witnesses
 
 private abbrev E₃ := EuclideanSpace ℝ (Fin 3)
+
 private abbrev I₃ : ModelWithCorners ℝ E₃ E₃ := 𝓘(ℝ, E₃)
 
 private theorem contMDiff_constCovector3 (L : E₃ →L[ℝ] ℝ) :

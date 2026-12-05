@@ -87,6 +87,7 @@ private lemma integrable_finset_sum {Ω κ : Type*} [MeasurableSpace Ω] {μ : M
   | @insert a s ha ih =>
     simp only [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integral_finset_sum {Ω κ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (s : Finset κ) {f : κ → Ω → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
     ∫ ω, (∑ i ∈ s, f i ω) ∂μ = ∑ i ∈ s, ∫ ω, f i ω ∂μ := by
@@ -97,10 +98,12 @@ private lemma integral_finset_sum {Ω κ : Type*} [MeasurableSpace Ω] {μ : Mea
     rw [integral_add (hf a (Finset.mem_insert_self a s))
       (integrable_finset_sum s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private def piProdEquivPi (d : ℕ) (ι : Type*) : (Fin d × ι → ℝ) ≃ᵐ (Fin d → ι → ℝ) :=
   (MeasurableEquiv.piCongrLeft (fun _ : (_ : Fin d) × ι ↦ ℝ)
     (Equiv.sigmaEquivProd (Fin d) ι).symm).trans
     (MeasurableEquiv.piCurry fun (_ : Fin d) (_ : ι) ↦ ℝ)
+
 private lemma measurePreserving_piProdEquivPi {d : ℕ} {ι : Type*} [Fintype ι]
     (μ : Measure ℝ) [SigmaFinite μ] :
     MeasurePreserving (piProdEquivPi d ι) (Measure.pi fun _ : Fin d × ι ↦ μ)
@@ -111,9 +114,11 @@ private lemma measurePreserving_piProdEquivPi {d : ℕ} {ι : Type*} [Fintype ι
     simpa using MeasureTheory.measurePreserving_piCongrLeft
       (fun _ : (_ : Fin d) × ι ↦ μ) (Equiv.sigmaEquivProd (Fin d) ι).symm
   exact (TauCeti.measurePreserving_piCurry (X := fun (_ : Fin d) (_ : ι) ↦ ℝ) (fun _ _ ↦ μ)).comp h1
+
 private def flattenDecoupled {d : ℕ} {ι : Type*} (a : (Fin d → ι) → ℝ) :
     (Fin d → Fin d × ι) → ℝ :=
   fun k ↦ if ∀ r : Fin d, (k r).1 = r then a (fun r ↦ (k r).2) else 0
+
 private lemma isZeroDiagonal_flattenDecoupled {d : ℕ} {ι : Type*} (a : (Fin d → ι) → ℝ) :
     IsZeroDiagonal (flattenDecoupled a) :=
   (isZeroDiagonal_def _).mpr fun k hk ↦ by
@@ -121,6 +126,7 @@ private lemma isZeroDiagonal_flattenDecoupled {d : ℕ} {ι : Type*} (a : (Fin d
     · exfalso; exact hk fun r s hrs ↦ by
         have h1 := congrArg Prod.fst hrs; rw [h r, h s] at h1; exact h1
     · rfl
+
 private lemma multilinearChaos_flattenDecoupled {d : ℕ} {ι : Type*} [Fintype ι]
     (a : (Fin d → ι) → ℝ) (x : Fin d × ι → ℝ) :
     multilinearChaos (flattenDecoupled a) x =
@@ -137,6 +143,7 @@ private lemma multilinearChaos_flattenDecoupled {d : ℕ} {ι : Type*} [Fintype 
   have hnot : ¬ ∀ r : Fin d, (k r).1 = r := fun h ↦ hk <| Finset.mem_map.mpr
     ⟨fun r ↦ (k r).2, Finset.mem_univ _, funext fun r ↦ Prod.ext (h r).symm rfl⟩
   simp [flattenDecoupled, hnot]
+
 private lemma measurePreserving_pi_map₂ {κ : Type*} [Fintype κ]
     {μ₁ μ₂ ν : Measure ℝ} [SigmaFinite μ₁] [SigmaFinite μ₂] [SigmaFinite ν]
     {F : κ → ℝ × ℝ → ℝ} (hF : ∀ k, MeasurePreserving (F k) (μ₁.prod μ₂) ν) :
@@ -165,12 +172,14 @@ private lemma measurePreserving_pi_map₂ {κ : Type*} [Fintype κ]
       simpa [μp] using (MeasureTheory.measurePreserving_piFinTwo
         (fun r : Fin 2 ↦ Measure.pi fun _ : κ ↦ μp r)).symm) using 1
   funext p k; simp
+
 private lemma memLp_eval_pi_gaussianReal {κ : Type*} [Fintype κ] (k : κ)
     {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     MemLp (fun g : κ → ℝ ↦ g k) p (Measure.pi fun _ : κ ↦ gaussianReal 0 1) := by
   lift p to ℝ≥0 using hp
   exact (ProbabilityTheory.memLp_id_gaussianReal p).comp_measurePreserving
     (MeasureTheory.measurePreserving_eval _ k)
+
 private lemma memLp_finset_prod_of_all_finite {Ω κ : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (s : Finset κ) {f : κ → Ω → ℝ}
     (hf : ∀ r ∈ s, ∀ q : ℝ≥0∞, q ≠ ⊤ → MemLp (f r) q μ) :
@@ -191,28 +200,33 @@ private lemma memLp_finset_prod_of_all_finite {Ω κ : Type*} [MeasurableSpace �
             ENNReal.mul_inv_cancel (by simp) (by simp), one_mul]⟩
         exact (hfa (2 * p) h2p).fun_mul (hfs (2 * p) h2p)
     simpa [Finset.prod_insert ha] using hmul
+
 private lemma integrable_abs_rpow_of_memLp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {f : Ω → ℝ} {p : ℝ} (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal p) μ) :
     Integrable (fun ω ↦ |f ω| ^ p) μ := by
   simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp.le] using
     hf.integrable_norm_rpow (by positivity) (by simp)
+
 private lemma convexOn_abs_rpow {p : ℝ} (hp : 1 ≤ p) :
     ConvexOn ℝ Set.univ (fun x : ℝ ↦ |x| ^ p) :=
   ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ (Real.rpow_le_rpow (abs_nonneg _)
     (show |a • x + b • y| ≤ a * |x| + b * |y| from (abs_add_le _ _).trans_eq <| by
       simp only [smul_eq_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]) (by linarith)).trans <|
     by simpa [smul_eq_mul] using (convexOn_rpow hp).2 (abs_nonneg x) (abs_nonneg y) ha hb hab⟩
+
 private lemma integral_comp_measurePreserving {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} {T : α → β} (hT : MeasurePreserving T μ ν)
     {f : β → ℝ} (hf : AEStronglyMeasurable f ν) : ∫ x, f (T x) ∂μ = ∫ y, f y ∂ν := by
   have h := integral_map hT.measurable.aemeasurable (by rwa [hT.map_eq])
   rw [hT.map_eq] at h; exact h.symm
+
 private lemma integral_eval_pi_gaussianReal_comp {κ : Type*} [Fintype κ] (k : κ)
     {f : ℝ → ℝ} (hf : Measurable f) :
     ∫ g : κ → ℝ, f (g k) ∂(Measure.pi fun _ : κ ↦ gaussianReal 0 1) =
       ∫ x : ℝ, f x ∂gaussianReal 0 1 :=
   integral_comp_measurePreserving
     (MeasureTheory.measurePreserving_eval (fun _ : κ ↦ gaussianReal 0 1) k) hf.aestronglyMeasurable
+
 private lemma integral_prod_coord_gaussian {d : ℕ} {κ : Type*} [Fintype κ]
     {f : Fin d → κ} (hf : Function.Injective f) (φ : Fin d → ℝ → ℝ) (hφ : ∀ r, Measurable (φ r)) :
     ∫ g : κ → ℝ, (∏ r : Fin d, φ r (g (f r))) ∂(Measure.pi fun _ : κ ↦ gaussianReal 0 1) =
@@ -224,12 +238,14 @@ private lemma integral_prod_coord_gaussian {d : ℕ} {κ : Type*} [Fintype κ]
   rw [hind.integral_fun_prod_eq_prod_integral fun r ↦
     ((hφ r).comp (measurable_pi_apply (f r))).aestronglyMeasurable]
   exact Finset.prod_congr rfl fun r _ ↦ integral_eval_pi_gaussianReal_comp (f r) (hφ r)
+
 private lemma integral_affine_gaussianReal (c b : ℝ) :
     ∫ x : ℝ, (c + b * x) ∂gaussianReal 0 1 = c := by
   have hint_id : Integrable (fun x : ℝ ↦ x) (gaussianReal 0 1) :=
     (ProbabilityTheory.memLp_id_gaussianReal 1).integrable le_rfl
   rw [integral_add (integrable_const _) (hint_id.const_mul _),
     integral_const, integral_const_mul, integral_id_gaussianReal]; simp
+
 private lemma integral_convex_le_of_prod_mean {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂} [IsProbabilityMeasure μ₁]
     [IsProbabilityMeasure μ₂] {Φ : ℝ → ℝ} (hconv : ConvexOn ℝ Set.univ Φ) (hcont : Continuous Φ)
@@ -243,6 +259,7 @@ private lemma integral_convex_le_of_prod_mean {Ω₁ Ω₂ : Type*} [MeasurableS
     rw [← hmean x]
     exact hconv.map_integral_le hcont.continuousOn isClosed_univ
       (ae_of_all _ fun _ ↦ Set.mem_univ _) (hF_int x) hx).trans_eq (integral_prod _ hprod).symm
+
 private lemma eLpNorm_toReal_eq_rpow_integral {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {f : Ω → ℝ} {p : ℝ} (hp : 0 < p) (hf : MemLp f (ENNReal.ofReal p) μ) :
     (eLpNorm f (ENNReal.ofReal p) μ).toReal = (∫ ω, |f ω| ^ p ∂μ) ^ (1 / p) := by
@@ -268,6 +285,7 @@ theorem measurePreserving_signMul_pi_gaussianReal {ι : Type*} [Fintype ι] {ε 
   rw [gaussianReal_map_const_mul, mul_zero]
   refine congrArg (gaussianReal 0) (NNReal.coe_injective ?_)
   push_cast; rw [mul_one, ← sq_abs, hε j, one_pow]
+
 /-- Coordinatewise sign-flips preserve the Gaussian law of `S_d(a, g)` for every array `a`. -/
 theorem identDistrib_multilinearChaos_signMul {d : ℕ} {ι : Type*} [Fintype ι]
     (a : (Fin d → ι) → ℝ) {ε : ι → ℝ} (hε : ∀ j, |ε j| = 1) :
@@ -310,6 +328,7 @@ private lemma measurePreserving_gaussian_interp_1d {c : ℝ} (hc : |c| ≤ 1) :
     gaussianReal_add_gaussianReal_of_indepFun hind hlaw1 hlaw2]
   exact congrArg₂ gaussianReal (by ring)
     (NNReal.coe_injective <| by change c ^ 2 + (1 - c ^ 2) = 1; ring)
+
 /-- **Coupled Gaussian convex contraction** for zero-diagonal `a` and `|α j| ≤ 1`. -/
 theorem integral_convex_multilinearChaos_contraction {d : ℕ} {ι : Type*} [Fintype ι]
     {a : (Fin d → ι) → ℝ} (hdiag : IsZeroDiagonal a) {α : ι → ℝ} (hα : ∀ j, |α j| ≤ 1)
@@ -349,6 +368,7 @@ theorem integral_convex_multilinearChaos_contraction {d : ℕ} {ι : Type*} [Fin
       h_mean (hT_mp.integrable_comp_of_integrable hint) hint_α).trans_eq
     (integral_comp_measurePreserving hT_mp
       (hcont.comp (continuous_multilinearChaos a)).aestronglyMeasurable)
+
 /-- **Coupled Gaussian $L^p$ contraction** (`p ≥ 1`) for zero-diagonal `a` and `|α j| ≤ 1`. -/
 theorem rpow_integral_multilinearChaos_contraction {d : ℕ} {ι : Type*} [Fintype ι]
     {a : (Fin d → ι) → ℝ} (hdiag : IsZeroDiagonal a) {α : ι → ℝ} (hα : ∀ j, |α j| ≤ 1)
@@ -370,6 +390,7 @@ theorem rpow_integral_multilinearChaos_contraction {d : ℕ} {ι : Type*} [Finty
       (continuous_abs.rpow_const fun _ ↦ Or.inr hp0.le)
       (integrable_abs_rpow_of_memLp hp0 (memLp_multilinearChaos_gaussian a ENNReal.ofReal_ne_top))
       hint_α) (by positivity)
+
 /-- **Decoupled Gaussian convex contraction** for arbitrary `a` and `|α r j| ≤ 1`. -/
 theorem integral_convex_decoupledMultilinearChaos_contraction {d : ℕ} {ι : Type*} [Fintype ι]
     (a : (Fin d → ι) → ℝ) {α : Fin d → ι → ℝ} (hα : ∀ r j, |α r j| ≤ 1)
@@ -398,6 +419,7 @@ theorem integral_convex_decoupledMultilinearChaos_contraction {d : ℕ} {ι : Ty
   rw [← hmp_e.integral_comp' (g := fun g ↦ Φ (decoupledMultilinearChaos a g)),
     ← hmp_e.integral_comp' (g := fun g ↦ Φ (decoupledMultilinearChaos a (fun r j ↦ α r j * g r j)))]
   rwa [hlhs, hrhs] at hcontr
+
 /-- **Decoupled Gaussian $L^p$ contraction** (`p ≥ 1`) for arbitrary `a` and `|α r j| ≤ 1`. -/
 theorem rpow_integral_decoupledMultilinearChaos_contraction {d : ℕ} {ι : Type*} [Fintype ι]
     (a : (Fin d → ι) → ℝ) {α : Fin d → ι → ℝ} (hα : ∀ r j, |α r j| ≤ 1)
@@ -484,6 +506,7 @@ theorem measurePreserving_rademacher_mul_abs_gaussianReal :
   congr 1; ext x; simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ici]
   exact ⟨fun h ↦ h.elim And.left And.left,
     fun hx ↦ (lt_or_ge x 0).elim (fun h ↦ Or.inl ⟨hx, h⟩) (fun h ↦ Or.inr ⟨hx, h⟩)⟩
+
 private lemma integrable_of_continuous_pi_rademacher {κ : Type*} [Fintype κ]
     {f : (κ → ℝ) → ℝ} (hf : Continuous f) :
     Integrable f (Measure.pi fun _ : κ ↦ TauCeti.Probability.rademacherMeasure) := by
@@ -499,6 +522,7 @@ private lemma integrable_of_continuous_pi_rademacher {κ : Type*} [Fintype κ]
   obtain ⟨C, hC⟩ := (isCompact_univ_pi fun _ : κ ↦ isCompact_Icc (a := (-1 : ℝ)) (b := 1)
     ).exists_bound_of_continuousOn hf.continuousOn
   exact Integrable.of_bound hf.aestronglyMeasurable C (hae_box.mono fun ε hε ↦ hC ε hε)
+
 /-- **Coupled Rademacher-to-Gaussian comparison** for zero-diagonal `a` and `p ≥ 1`. -/
 theorem rpow_integral_rademacher_le_multilinearChaos_gaussian {d : ℕ} {ι : Type*} [Fintype ι]
     {a : (Fin d → ι) → ℝ} (hdiag : IsZeroDiagonal a) {p : ℝ} (hp : 1 ≤ p) :
@@ -556,6 +580,7 @@ theorem rpow_integral_rademacher_le_multilinearChaos_gaussian {d : ℕ} {ι : Ty
   rwa [Real.mul_rpow (Real.rpow_nonneg hconst_nn p)
       (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) p),
     ← Real.rpow_mul hconst_nn, mul_one_div_cancel hp0.ne', Real.rpow_one] at h_rpow
+
 /-- **Decoupled Rademacher-to-Gaussian comparison** for arbitrary `a` and `p ≥ 1`. -/
 theorem rpow_integral_rademacher_le_decoupledMultilinearChaos_gaussian {d : ℕ} {ι : Type*}
     [Fintype ι] (a : (Fin d → ι) → ℝ) {p : ℝ} (hp : 1 ≤ p) :
@@ -607,6 +632,7 @@ private lemma rpow_integral_symmetrization_of_integral_eq_zero {Ω : Type*} [Mea
     have hto := ENNReal.toReal_mono (ENNReal.mul_ne_top (by simp) hZ.eLpNorm_ne_top) htri
     rw [eLpNorm_toReal_eq_rpow_integral hp0 hdiff, ENNReal.toReal_mul,
       eLpNorm_toReal_eq_rpow_integral hp0 hZ] at hto; simpa using hto
+
 /-- **Independent-copy Gaussian symmetrization** for zero-diagonal coupled chaos (`d ≥ 1`,
 `p ≥ 1`). -/
 theorem rpow_integral_multilinearChaos_symmetrization {d : ℕ} {ι : Type*} [Fintype ι]
@@ -624,6 +650,7 @@ theorem rpow_integral_multilinearChaos_symmetrization {d : ℕ} {ι : Type*} [Fi
   rpow_integral_symmetrization_of_integral_eq_zero hp
     (memLp_multilinearChaos_gaussian a ENNReal.ofReal_ne_top)
     (integral_multilinearChaos_gaussian_eq_zero hd hdiag)
+
 /-- **Independent-copy Gaussian symmetrization** for decoupled chaos (`d ≥ 1`, `p ≥ 1`). -/
 theorem rpow_integral_decoupledMultilinearChaos_symmetrization {d : ℕ} {ι : Type*} [Fintype ι]
     (hd : 1 ≤ d) (a : (Fin d → ι) → ℝ) {p : ℝ} (hp : 1 ≤ p) :
@@ -673,6 +700,7 @@ private lemma hasLaw_finset_sum_gaussianReal {Ω κ : Type*} [MeasurableSpace Ω
     rw [show (fun ω ↦ ∑ k ∈ insert a s, X k ω) = X a + fun ω ↦ ∑ k ∈ s, X k ω from
       funext fun ω ↦ Finset.sum_insert ha, Finset.sum_insert ha]
     simpa [zero_add] using gaussianReal_add_gaussianReal_of_indepFun hind (hlaw a) ih
+
 private lemma integral_abs_linear_form_gaussian_rpow {ι : Type*} [Fintype ι] (v : ι → ℝ)
     {p : ℝ} (hp : 0 < p) :
     ∫ g : ι → ℝ, |∑ j : ι, v j * g j| ^ p ∂(Measure.pi fun _ : ι ↦ gaussianReal 0 1) =
@@ -711,6 +739,7 @@ private lemma integral_abs_linear_form_gaussian_rpow {ι : Type*} [Fintype ι] (
     _ = (∫ x : ℝ, |x| ^ p ∂gaussianReal 0 1) * (∑ j : ι, (v j) ^ 2) ^ (p / 2) := by
         rw [integral_const_mul, mul_comm]; dsimp only [s]
         rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hsum_nn]; ring_nf
+
 /-- **Latała's conditional Gaussian $L^p$ reduction identity** (`p > 0`). -/
 theorem integral_abs_decoupledMultilinearChaos_succ_rpow {d : ℕ} {ι : Type*} [Fintype ι]
     (a : (Fin (d + 1) → ι) → ℝ) {p : ℝ} (hp : 0 < p) :
@@ -761,21 +790,26 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
 /-- Multivariate polynomial realization `P_a = ∑ i, a(i) ∏ r, X_{i_r}` of coupled chaos. -/
 noncomputable def multilinearChaosPoly (a : (Fin d → ι) → ℝ) : MvPolynomial ι ℝ :=
   ∑ i : Fin d → ι, MvPolynomial.C (a i) * ∏ r : Fin d, MvPolynomial.X (i r)
+
 /-- Defining formula for `PaperLib.ProbabilityTheory.multilinearChaosPoly`. -/
 theorem multilinearChaosPoly_def (a : (Fin d → ι) → ℝ) :
     multilinearChaosPoly a =
       ∑ i : Fin d → ι, MvPolynomial.C (a i) * ∏ r : Fin d, MvPolynomial.X (i r) := by rfl
+
 /-- Pointwise evaluation of `multilinearChaosPoly a` recovers `multilinearChaos a`. -/
 @[simp, grind =] theorem eval_multilinearChaosPoly (a : (Fin d → ι) → ℝ) (g : ι → ℝ) :
     MvPolynomial.eval g (multilinearChaosPoly a) = multilinearChaos a g := by
   simp [multilinearChaosPoly_def, multilinearChaos_apply, map_sum, map_mul, map_prod]
+
 /-- Multivariate polynomial realization `P̃_a = ∑ i, a(i) ∏ r, X_{(r, i_r)}` of decoupled chaos. -/
 noncomputable def decoupledChaosPoly (a : (Fin d → ι) → ℝ) : MvPolynomial (Fin d × ι) ℝ :=
   ∑ i : Fin d → ι, MvPolynomial.C (a i) * ∏ r : Fin d, MvPolynomial.X (r, i r)
+
 /-- Defining formula for `PaperLib.ProbabilityTheory.decoupledChaosPoly`. -/
 theorem decoupledChaosPoly_def (a : (Fin d → ι) → ℝ) :
     decoupledChaosPoly a =
       ∑ i : Fin d → ι, MvPolynomial.C (a i) * ∏ r : Fin d, MvPolynomial.X (r, i r) := by rfl
+
 /-- Pointwise evaluation of `decoupledChaosPoly a` recovers `decoupledMultilinearChaos a`. -/
 @[simp, grind =] theorem eval_decoupledChaosPoly (a : (Fin d → ι) → ℝ) (x : Fin d × ι → ℝ) :
     MvPolynomial.eval x (decoupledChaosPoly a) =
@@ -801,6 +835,7 @@ private lemma integrable_prod_shift_stdGaussian {κ : Type*} [Fintype κ] (f : F
     ∏ r : Fin d, (Real.exp (-t) • x +
       Real.sqrt (1 - Real.exp (-2 * t)) • y).ofLp (f r))).aestronglyMeasurable
     hmp.measurable.aemeasurable).mpr hcomp
+
 private lemma stdGaussianMehler_prod_injective {κ : Type*} [Fintype κ]
     {f : Fin d → κ} (hf : Function.Injective f) {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ κ) :
     stdGaussianMehler t (fun z : EuclideanSpace ℝ κ ↦ ∏ r : Fin d, z.ofLp (f r)) x =
@@ -817,6 +852,7 @@ private lemma stdGaussianMehler_prod_injective {κ : Type*} [Fintype κ]
     rw [show Finset.univ.filter (fun k ↦ k ∈ Finset.univ.image f) = Finset.univ.image f by
         ext k; simp, Finset.prod_image fun r _ s _ hrs ↦ hf hrs]
   simpa only [heval, hsum] using stdGaussianMehler_eval_mvHermite ht m x
+
 /-- **Mehler eigenfunction identity for coupled zero-diagonal chaos** (`0 ≤ t`). -/
 theorem stdGaussianMehler_multilinearChaos {a : (Fin d → ι) → ℝ} (hdiag : IsZeroDiagonal a)
     {t : ℝ} (ht : 0 ≤ t) (x : EuclideanSpace ℝ ι) :
@@ -831,6 +867,7 @@ theorem stdGaussianMehler_multilinearChaos {a : (Fin d → ι) → ℝ} (hdiag :
     · have h := stdGaussianMehler_prod_injective hi ht x
       rw [stdGaussianMehler_def] at h; rw [h]; ring
     · rw [hdiag.apply_of_not_injective hi]; ring
+
 /-- **Mehler eigenfunction identity for decoupled chaos** (`0 ≤ t`, arbitrary `a`). -/
 theorem stdGaussianMehler_decoupledMultilinearChaos (a : (Fin d → ι) → ℝ) {t : ℝ} (ht : 0 ≤ t)
     (x : EuclideanSpace ℝ (Fin d × ι)) :
@@ -912,6 +949,7 @@ theorem rpow_integral_multilinearChaos_hypercontractivity {a : (Fin d → ι) �
       (fun ht x ↦ by
         simpa only [eval_multilinearChaosPoly] using stdGaussianMehler_multilinearChaos hdiag ht x)
       hp hpq
+
 /-- **Sharp Nelson–Borell hypercontractivity for decoupled Gaussian chaos** (`1 < p ≤ q`,
 arbitrary `a`). -/
 theorem rpow_integral_decoupledMultilinearChaos_hypercontractivity (a : (Fin d → ι) → ℝ)
@@ -939,6 +977,7 @@ theorem rpow_integral_decoupledMultilinearChaos_hypercontractivity (a : (Fin d �
       (fun ht x ↦ by
         simpa only [eval_decoupledChaosPoly] using
           stdGaussianMehler_decoupledMultilinearChaos a ht x) hp hpq
+
 /-- **Frobenius $L^q$ bound for symmetric zero-diagonal coupled Gaussian chaos** (`q ≥ 2`). -/
 theorem rpow_integral_multilinearChaos_le_sqrt_factorial_frob {a : (Fin d → ι) → ℝ}
     (hsym : IsSymmetricArray a) (hdiag : IsZeroDiagonal a) {q : ℝ} (hq : 2 ≤ q) :
@@ -952,6 +991,7 @@ theorem rpow_integral_multilinearChaos_le_sqrt_factorial_frob {a : (Fin d → ι
     Real.mul_rpow (Nat.cast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
     ← Real.sqrt_eq_rpow] at h
   simpa [mul_assoc] using h
+
 /-- **Frobenius $L^q$ bound for decoupled Gaussian chaos** (`q ≥ 2`, arbitrary `a`). -/
 theorem rpow_integral_decoupledMultilinearChaos_le_frob (a : (Fin d → ι) → ℝ) {q : ℝ}
     (hq : 2 ≤ q) :
@@ -961,6 +1001,7 @@ theorem rpow_integral_decoupledMultilinearChaos_le_frob (a : (Fin d → ι) → 
   have h := rpow_integral_decoupledMultilinearChaos_hypercontractivity a (p := 2) (by norm_num) hq
   simp_rw [Real.rpow_two, sq_abs, integral_sq_decoupledMultilinearChaos_gaussian a] at h
   rwa [show ((q - 1) / (2 - 1 : ℝ)) = q - 1 by norm_num] at h
+
 /-- **Sharp Nelson–Borell hypercontractivity via `HasLaw`** on arbitrary probability spaces. -/
 theorem HasLaw.rpow_integral_multilinearChaos_hypercontractivity {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {g : Ω → ι → ℝ}
@@ -990,6 +1031,7 @@ private lemma memLp_abs_rpow {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   have hdiv : ENNReal.ofReal (r * s) / ENNReal.ofReal r = ENNReal.ofReal s := by
     rw [← ENNReal.ofReal_div_of_pos hr, mul_div_cancel_left₀ s hr.ne']
   simpa only [Real.norm_eq_abs, ENNReal.toReal_ofReal hr.le, hdiv] using h
+
 private lemma rpow_l2_le_lp_of_l4_bound {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {d : ℕ} {Z : Ω → ℝ} (hZ : ∀ r : ℝ≥0∞, r ≠ ⊤ → MemLp Z r μ)
     (hl4 : (∫ ω, |Z ω| ^ (4 : ℝ) ∂μ) ^ (1 / (4 : ℝ)) ≤
@@ -1044,6 +1086,7 @@ private lemma rpow_l2_le_lp_of_l4_bound {Ω : Type*} [MeasurableSpace Ω] {μ : 
     ← Real.rpow_mul hIp_nn, show α * (1 / (p * α)) = 1 / p by field_simp,
     show 2 * (d : ℝ) * β * (1 / (p * α)) = (d : ℝ) * (2 / p - 1) by dsimp [α, β]; field_simp]
     at hfinal
+
 private lemma rpow_lq_le_l1_of_hypercontractivity {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {d : ℕ} {Z : Ω → ℝ} (hZ : ∀ r : ℝ≥0∞, r ≠ ⊤ → MemLp Z r μ)
     (hhyp : ∀ {q : ℝ}, 2 ≤ q → (∫ ω, |Z ω| ^ q ∂μ) ^ (1 / q) ≤
@@ -1070,6 +1113,7 @@ private lemma rpow_lq_le_l1_of_hypercontractivity {Ω : Type*} [MeasurableSpace 
     have hl1_nn : 0 ≤ ∫ ω, |Z ω| ∂μ := integral_nonneg fun _ ↦ abs_nonneg _
     exact ((hmono.trans hl2_l1).trans_eq (by ring : (3 : ℝ) ^ d * _ = (3 : ℝ) ^ d * 1 * _)).trans
       (by gcongr)
+
 private lemma measureReal_tail_le_of_hypercontractivity {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {d : ℕ} (hd : 1 ≤ d) {Z : Ω → ℝ}
     (hZ : ∀ r : ℝ≥0∞, r ≠ ⊤ → MemLp Z r μ)
@@ -1131,6 +1175,7 @@ private lemma measureReal_tail_le_of_hypercontractivity {Ω : Type*} [Measurable
       _ ≤ Real.exp 2 * Real.exp (-q) := by
           simpa only [one_mul] using
             mul_le_mul_of_nonneg_right (Real.one_le_exp (by norm_num)) (Real.exp_pos _).le
+
 private lemma measureReal_paleyZygmund_ge_of_l4_bound {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {d : ℕ} {Z : Ω → ℝ}
     (hZ_meas : Measurable Z) (hZ : ∀ r : ℝ≥0∞, r ≠ ⊤ → MemLp Z r μ)
@@ -1203,6 +1248,7 @@ private lemma multilinearChaos_l2_hyp {a : (Fin d → ι) → ℝ} (hdiag : IsZe
         ∂(Measure.pi fun _ : ι ↦ gaussianReal 0 1)) ^ (1 / (2 : ℝ)) := by
   have h := rpow_integral_multilinearChaos_hypercontractivity hdiag (p := 2) (by norm_num) hr
   rwa [show (r - 1) / (2 - 1 : ℝ) = r - 1 by norm_num] at h
+
 private lemma decoupledMultilinearChaos_l2_hyp (a : (Fin d → ι) → ℝ) {r : ℝ} (hr : 2 ≤ r) :
     (∫ g : Fin d → ι → ℝ, |decoupledMultilinearChaos a g| ^ r
         ∂(Measure.pi fun _ : Fin d ↦ Measure.pi fun _ : ι ↦ gaussianReal 0 1)) ^ (1 / r) ≤
@@ -1210,6 +1256,7 @@ private lemma decoupledMultilinearChaos_l2_hyp (a : (Fin d → ι) → ℝ) {r :
         ∂(Measure.pi fun _ : Fin d ↦ Measure.pi fun _ : ι ↦ gaussianReal 0 1)) ^ (1 / (2 : ℝ)) := by
   have h := rpow_integral_decoupledMultilinearChaos_hypercontractivity a (p := 2) (by norm_num) hr
   rwa [show (r - 1) / (2 - 1 : ℝ) = r - 1 by norm_num] at h
+
 /-- **Reverse Hölder $L^2$-to-$L^p$ comparison** (`0 < p ≤ 2`) for zero-diagonal coupled chaos. -/
 theorem rpow_integral_multilinearChaos_l2_le_lp {a : (Fin d → ι) → ℝ}
     (hdiag : IsZeroDiagonal a) {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2) :
@@ -1220,6 +1267,7 @@ theorem rpow_integral_multilinearChaos_l2_le_lp {a : (Fin d → ι) → ℝ}
   have h4 := multilinearChaos_l2_hyp hdiag (r := 4) (by norm_num)
   rw [show (4 - 1 : ℝ) = 3 by norm_num] at h4
   exact rpow_l2_le_lp_of_l4_bound (fun _ hr ↦ memLp_multilinearChaos_gaussian a hr) h4 hp hp2
+
 /-- **$L^2$-to-$L^1$ moment comparison** for coupled chaos: `‖S_d‖_2 ≤ 3^d ‖S_d‖_1`. -/
 theorem rpow_integral_multilinearChaos_l2_le_l1 {a : (Fin d → ι) → ℝ} (hdiag : IsZeroDiagonal a) :
     (∫ g : ι → ℝ, |multilinearChaos a g| ^ (2 : ℝ)
@@ -1230,6 +1278,7 @@ theorem rpow_integral_multilinearChaos_l2_le_l1 {a : (Fin d → ι) → ℝ} (hd
   rw [show (2 / 1 - 1 : ℝ) = 1 by norm_num, mul_one, Real.rpow_natCast, one_div_one,
     Real.rpow_one] at h
   simpa only [Real.rpow_one] using h
+
 /-- **Reverse Hölder $L^2$-to-$L^p$ comparison** (`0 < p ≤ 2`) for decoupled chaos. -/
 theorem rpow_integral_decoupledMultilinearChaos_l2_le_lp (a : (Fin d → ι) → ℝ)
     {p : ℝ} (hp : 0 < p) (hp2 : p ≤ 2) :
@@ -1241,6 +1290,7 @@ theorem rpow_integral_decoupledMultilinearChaos_l2_le_lp (a : (Fin d → ι) →
   rw [show (4 - 1 : ℝ) = 3 by norm_num] at h4
   exact rpow_l2_le_lp_of_l4_bound (fun _ hr ↦ memLp_decoupledMultilinearChaos_gaussian a hr)
     h4 hp hp2
+
 /-- **$L^1$-to-$L^q$ comparison** (`q ≥ 1`) for zero-diagonal coupled Gaussian chaos. -/
 theorem rpow_integral_multilinearChaos_lq_le_l1 {a : (Fin d → ι) → ℝ}
     (hdiag : IsZeroDiagonal a) {q : ℝ} (hq : 1 ≤ q) :
@@ -1250,6 +1300,7 @@ theorem rpow_integral_multilinearChaos_lq_le_l1 {a : (Fin d → ι) → ℝ}
         ∫ g : ι → ℝ, |multilinearChaos a g| ∂(Measure.pi fun _ : ι ↦ gaussianReal 0 1) :=
   rpow_lq_le_l1_of_hypercontractivity (fun _ hr ↦ memLp_multilinearChaos_gaussian a hr)
     (fun hr ↦ multilinearChaos_l2_hyp hdiag hr) hq
+
 /-- **$L^1$-to-$L^q$ comparison** (`q ≥ 1`) for decoupled Gaussian chaos (arbitrary `a`). -/
 theorem rpow_integral_decoupledMultilinearChaos_lq_le_l1 (a : (Fin d → ι) → ℝ)
     {q : ℝ} (hq : 1 ≤ q) :
@@ -1260,6 +1311,7 @@ theorem rpow_integral_decoupledMultilinearChaos_lq_le_l1 (a : (Fin d → ι) →
           ∂(Measure.pi fun _ : Fin d ↦ Measure.pi fun _ : ι ↦ gaussianReal 0 1) :=
   rpow_lq_le_l1_of_hypercontractivity (fun _ hr ↦ memLp_decoupledMultilinearChaos_gaussian a hr)
     (fun hr ↦ decoupledMultilinearChaos_l2_hyp a hr) hq
+
 /-- **Borell stretched-exponential tail bound** (`d ≥ 1`, `t ≥ 0`) for coupled chaos. -/
 theorem measureReal_multilinearChaos_tail_le (hd : 1 ≤ d) {a : (Fin d → ι) → ℝ}
     (hdiag : IsZeroDiagonal a) {t : ℝ} (ht : 0 ≤ t) :
@@ -1269,6 +1321,7 @@ theorem measureReal_multilinearChaos_tail_le (hd : 1 ≤ d) {a : (Fin d → ι) 
       Real.exp 2 * Real.exp (-((t / Real.exp 1) ^ ((2 : ℝ) / d))) :=
   measureReal_tail_le_of_hypercontractivity hd (fun _ hr ↦ memLp_multilinearChaos_gaussian a hr)
     (fun hr ↦ multilinearChaos_l2_hyp hdiag hr) ht
+
 /-- **Borell stretched-exponential tail bound** (`d ≥ 1`, `t ≥ 0`) for decoupled chaos. -/
 theorem measureReal_decoupledMultilinearChaos_tail_le (hd : 1 ≤ d) (a : (Fin d → ι) → ℝ)
     {t : ℝ} (ht : 0 ≤ t) :
@@ -1280,6 +1333,7 @@ theorem measureReal_decoupledMultilinearChaos_tail_le (hd : 1 ≤ d) (a : (Fin d
   measureReal_tail_le_of_hypercontractivity hd
     (fun _ hr ↦ memLp_decoupledMultilinearChaos_gaussian a hr)
     (fun hr ↦ decoupledMultilinearChaos_l2_hyp a hr) ht
+
 /-- **Paley–Zygmund lower tail bound** (`0 ≤ θ < 1`, `σ > 0`) for coupled zero-diagonal chaos. -/
 theorem measureReal_multilinearChaos_paleyZygmund_ge {a : (Fin d → ι) → ℝ}
     (hdiag : IsZeroDiagonal a) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
@@ -1306,9 +1360,11 @@ private lemma sum_fin2_fun_eq (f : (Fin 2 → Fin 2) → ℝ) :
   rw [Fintype.sum_equiv (piFinTwoEquiv fun _ ↦ Fin 2) _
     (fun p : Fin 2 × Fin 2 ↦ f ![p.1, p.2]) (fun i ↦ by congr 1; ext r; fin_cases r <;> rfl)]
   simp [Fintype.sum_prod_type, Fin.sum_univ_two]
+
 private lemma eq_of_not_injective_fin2 {i : Fin 2 → Fin 2} (hi : ¬ Function.Injective i) :
     i 0 = i 1 := by
   by_contra hne; exact hi fun r s hrs ↦ by fin_cases r <;> fin_cases s <;> simp_all
+
 -- (a) Non-degenerate `d = 2, ι = Fin 2` symmetric zero-diagonal Gaussian chaos (`a 01 = a 10 = 1`).
 example :
     let γ₂ : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 1
@@ -1350,6 +1406,7 @@ example :
       (by norm_num); rwa [hσ] at h
   · have h := measureReal_multilinearChaos_paleyZygmund_ge hdiag (θ := 1 / 2) (by norm_num)
       (by norm_num) (by rw [hσ]; norm_num); rwa [hσ] at h
+
 -- (b) Sharpness of zero-diagonal for Mehler eigenfunction identity and Gaussian convex contraction.
 example :
     let a : (Fin 2 → Fin 1) → ℝ := fun _ ↦ 1

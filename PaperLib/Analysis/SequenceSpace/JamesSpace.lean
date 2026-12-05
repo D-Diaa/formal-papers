@@ -465,6 +465,7 @@ def shiftRightSeq (x : ℕ → 𝕜) : ℕ → 𝕜
   | n + 1 => x n
 
 @[simp] private lemma shiftRightSeq_zero (x : ℕ → 𝕜) : shiftRightSeq x 0 = 0 := (rfl)
+
 @[simp] private lemma shiftRightSeq_succ (x : ℕ → 𝕜) (n : ℕ) :
     shiftRightSeq x (n + 1) = x n := (rfl)
 
@@ -560,6 +561,7 @@ section BanachSpace
 variable {𝕜 : Type*} {p : ℝ} [RCLike 𝕜] [Fact (1 < p)]
 
 private lemma one_lt_p : (1 : ℝ) < p := Fact.out
+
 private lemma p_pos : (0 : ℝ) < p := lt_trans zero_lt_one one_lt_p
 
 /-- Function coercion viewing `x : JamesSpace 𝕜 p` as a sequence `ℕ → 𝕜`. -/
@@ -615,12 +617,16 @@ instance : SMul 𝕜 (JamesSpace 𝕜 p) :=
 
 /-- Coordinate value of `0 : JamesSpace 𝕜 p` at `n`. -/
 @[simp] theorem zero_apply (n : ℕ) : (0 : JamesSpace 𝕜 p) n = 0 := (rfl)
+
 /-- Coordinate value of `x + y` in `JamesSpace 𝕜 p` at `n`. -/
 @[simp] theorem add_apply (x y : JamesSpace 𝕜 p) (n : ℕ) : (x + y) n = x n + y n := (rfl)
+
 /-- Coordinate value of `-x` in `JamesSpace 𝕜 p` at `n`. -/
 @[simp] theorem neg_apply (x : JamesSpace 𝕜 p) (n : ℕ) : (-x) n = -x n := (rfl)
+
 /-- Coordinate value of `x - y` in `JamesSpace 𝕜 p` at `n`. -/
 @[simp] theorem sub_apply (x y : JamesSpace 𝕜 p) (n : ℕ) : (x - y) n = x n - y n := (rfl)
+
 /-- Coordinate value of `c • x` in `JamesSpace 𝕜 p` at `n`. -/
 @[simp] theorem smul_apply (c : 𝕜) (x : JamesSpace 𝕜 p) (n : ℕ) : (c • x) n = c * x n := (rfl)
 
@@ -1254,9 +1260,11 @@ def rightShift : JamesSpace 𝕜 p →L[𝕜] JamesSpace 𝕜 p :=
 
 /-- Zeroth coordinate of `rightShift 𝕜 p x` is `0`. -/
 @[simp] theorem rightShift_apply_zero (x : JamesSpace 𝕜 p) : rightShift 𝕜 p x 0 = 0 := (rfl)
+
 /-- `(n + 1)`-st coordinate of `rightShift 𝕜 p x` is `x n`. -/
 @[simp] theorem rightShift_apply_succ (x : JamesSpace 𝕜 p) (n : ℕ) :
     rightShift 𝕜 p x (n + 1) = x n := (rfl)
+
 /-- The right shift `rightShift 𝕜 p` is isometric. -/
 @[simp] theorem norm_rightShift_apply (x : JamesSpace 𝕜 p) : ‖rightShift 𝕜 p x‖ = ‖x‖ :=
   (rightShiftLI 𝕜 p).norm_map x

@@ -498,8 +498,10 @@ theorem eulerChar_rose (α : Type w) :
     rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, mul_comm])
   rw [eulerChar_def, show Nat.card (rose α).V = 1 from Nat.card_unique,
     Nat.eq_of_mul_eq_mul_left (by decide) hE]; norm_cast
+
 @[simp, grind =] theorem eulerChar_rose_bool : (rose Bool).eulerChar = -1 := by
   rw [eulerChar_rose Bool, Nat.card_eq_fintype_card, Fintype.card_bool]; rfl
+
 theorem eulerChar_rose_bool_ne_zero : (rose Bool).eulerChar ≠ 0 := by
   rw [eulerChar_rose_bool]; decide
 
@@ -537,10 +539,12 @@ theorem iharaPoly_rose (α : Type w) [Finite α] (R : Type*) [CommRing R] : (ros
   rw [← (rose α).gainIharaPoly_one R, gainIharaPoly_rose, finsum_eq_sum_of_fintype,
     Finset.sum_const, Finset.card_univ, hcard, nsmul_one, Nat.cast_mul, Nat.cast_ofNat]
   simp only [Polynomial.C_sub, Polynomial.C_mul, Polynomial.C_1, Polynomial.C_ofNat]; ring
+
 @[simp, grind =] theorem iharaPoly_rose_unit (R : Type*) [CommRing R] :
     (rose Unit).iharaPoly R = (1 - Polynomial.X) ^ 2 := by
   rw [iharaPoly_rose Unit R, Nat.card_unique, Nat.cast_one, mul_one,
     show (2 : R) - 1 = 1 by ring, Polynomial.C_1, one_mul, sq]
+
 theorem iharaPoly_rose_bool (R : Type*) [CommRing R] :
     (rose Bool).iharaPoly R = (1 - Polynomial.X) * (1 - 3 * Polynomial.X) := by
   rw [iharaPoly_rose Bool R, Nat.card_eq_fintype_card, Fintype.card_bool, Nat.cast_ofNat,
@@ -548,11 +552,13 @@ theorem iharaPoly_rose_bool (R : Type*) [CommRing R] :
 
 private def intUnitsSignHom (K : Type*) [Field K] : ℤˣ →* Kˣ :=
   Units.map (Int.castRingHom K).toMonoidHom
+
 private theorem one_ne_intUnitsSignHom (K : Type*) [Field K] [CharZero K] :
     (1 : ℤˣ →* Kˣ) ≠ intUnitsSignHom K := fun h ↦ by
   have hval : (1 : K) = -1 := by
     simpa [intUnitsSignHom] using congrArg Units.val (DFunLike.congr_fun h (-1))
   exact two_ne_zero (by linear_combination hval : (2 : K) = 0)
+
 private theorem univ_monoidHom_intUnits (K : Type*) [Field K] [IsAlgClosed K] [CharZero K]
     [DecidableEq (ℤˣ →* Kˣ)] : (Finset.univ : Finset (ℤˣ →* Kˣ)) = {1, intUnitsSignHom K} := by
   refine (Finset.eq_of_subset_of_card_le (Finset.subset_univ _) ?_).symm
@@ -582,10 +588,13 @@ theorem iharaPoly_derivedGraph_roseSignGain (K : Type*) [Field K] [IsAlgClosed K
 
 /-- Two-petal `ℤˣ`-gain assignment on `rose Bool` fixing petal `true` and negating petal `false`. -/
 def roseTwoPetalGain : (rose Bool).E → ℤˣ := fun e ↦ if e.1 then 1 else -1
+
 @[simp, grind =] theorem roseTwoPetalGain_apply (e : (rose Bool).E) :
     roseTwoPetalGain e = if e.1 then 1 else -1 := by rfl
+
 theorem isGainAssignment_roseTwoPetalGain : (rose Bool).IsGainAssignment roseTwoPetalGain := by
   intro ⟨b, d⟩; cases b <;> cases d <;> decide
+
 theorem connected_derivedGraph_roseTwoPetalGain :
     ((rose Bool).derivedGraph roseTwoPetalGain isGainAssignment_roseTwoPetalGain).Connected := by
   let Y := (rose Bool).derivedGraph roseTwoPetalGain isGainAssignment_roseTwoPetalGain
@@ -601,6 +610,7 @@ theorem connected_derivedGraph_roseTwoPetalGain :
   · exact hstep 1
   · simpa using hstep (-1)
   · exact ⟨Quiver.Path.nil⟩
+
 theorem isGaloisCover_derivedProj_roseTwoPetalGain :
     ((rose Bool).derivedProj isGainAssignment_roseTwoPetalGain).IsGaloisCover :=
   (rose Bool).isGaloisCover_derivedProj isGainAssignment_roseTwoPetalGain

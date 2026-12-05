@@ -717,8 +717,11 @@ private lemma cycle_path_four_strip_nonneg {m : ℕ}
   exact mul_nonneg hck (by linarith)
 
 private def colC4Int (k : ℕ) : ℤ := ((k : ℤ) - 1) ^ 4 + ((k : ℤ) - 1)
+
 private def colP4Int (k : ℕ) : ℤ := (k : ℤ) * ((k : ℤ) - 1) ^ 3
+
 private def wScaled (j k : ℕ) : ℤ := if j ≤ k then ((720 / (k - j)! : ℕ) : ℤ) else 0
+
 private def kernel4Int (j₁ j₂ : ℕ) : ℤ :=
   ∑ k ∈ Finset.Icc (2 : ℕ) 6, ∑ l ∈ Finset.Icc (2 : ℕ) 6,
     ((k : ℤ) - l) * (colC4Int k * colP4Int l - colP4Int k * colC4Int l) *

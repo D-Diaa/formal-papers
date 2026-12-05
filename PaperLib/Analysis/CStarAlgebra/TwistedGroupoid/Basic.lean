@@ -81,8 +81,10 @@ instance instFunLike :
 
 @[simp, grind =] theorem coe_mk (f hc hcoc hl hr p) :
     (⟨f, hc, hcoc, hl, hr⟩ : GroupoidTwoCocycle C) p = f p := rfl
+
 /-- Continuity of a `GroupoidTwoCocycle`. -/
 protected theorem continuous (ω : GroupoidTwoCocycle C) : Continuous ω := ω.continuous_toFun
+
 /-- The $2$-cocycle identity for `ω : GroupoidTwoCocycle C`. -/
 theorem cocycle (ω : GroupoidTwoCocycle C) (a b c : Quiver.Total C)
     (hab : a.right = b.left) (hbc : b.right = c.left) :
@@ -90,8 +92,10 @@ theorem cocycle (ω : GroupoidTwoCocycle C) (a b c : Quiver.Total C)
       ω ⟨(b, c), hbc⟩ *
         ω ⟨(a, b.comp c hbc), hab.trans (Quiver.Total.comp_left b c hbc).symm⟩ :=
   ω.cocycle' a b c hab hbc
+
 @[simp] theorem unit_left (ω : GroupoidTwoCocycle C) (a : Quiver.Total C) :
     ω ⟨(⟨a.left, a.left, 𝟙 a.left⟩, a), rfl⟩ = 1 := ω.unit_left' a
+
 @[simp] theorem unit_right (ω : GroupoidTwoCocycle C) (a : Quiver.Total C) :
     ω ⟨(a, ⟨a.right, a.right, 𝟙 a.right⟩), rfl⟩ = 1 := ω.unit_right' a
 
@@ -114,9 +118,12 @@ noncomputable instance instCommGroup : CommGroup (GroupoidTwoCocycle C) where
   div_eq_mul_inv _ _ := GroupoidTwoCocycle.ext (funext fun _ ↦ div_eq_mul_inv _ _)
 
 @[simp, grind =] theorem one_apply (p) : (1 : GroupoidTwoCocycle C) p = 1 := rfl
+
 @[simp, grind =] theorem mul_apply (ω₁ ω₂ : GroupoidTwoCocycle C) (p) :
     (ω₁ * ω₂) p = ω₁ p * ω₂ p := rfl
+
 @[simp, grind =] theorem inv_apply (ω : GroupoidTwoCocycle C) (p) : ω⁻¹ p = (ω p)⁻¹ := rfl
+
 @[simp, grind =] theorem div_apply (ω₁ ω₂ : GroupoidTwoCocycle C) (p) :
     (ω₁ / ω₂) p = ω₁ p / ω₂ p := rfl
 
@@ -151,10 +158,13 @@ instance instFunLike : FunLike (GroupTwoCocycle G) G (G → Circle) where
 
 @[simp, grind =] theorem coe_mk (f hc hl hr g h) :
     (⟨f, hc, hl, hr⟩ : GroupTwoCocycle G) g h = f g h := rfl
+
 /-- The $2$-cocycle identity for `ω : GroupTwoCocycle G`. -/
 theorem cocycle (ω : GroupTwoCocycle G) (g h k : G) :
     ω g h * ω (g * h) k = ω h k * ω g (h * k) := ω.cocycle' g h k
+
 @[simp, grind =] theorem one_left (ω : GroupTwoCocycle G) (g : G) : ω 1 g = 1 := ω.one_left' g
+
 @[simp, grind =] theorem one_right (ω : GroupTwoCocycle G) (g : G) : ω g 1 = 1 := ω.one_right' g
 
 /-- Symmetry of a normalized $2$-cocycle on inverse pairs: `ω g g⁻¹ = ω g⁻¹ g`. -/
@@ -187,9 +197,12 @@ noncomputable instance instCommGroup : CommGroup (GroupTwoCocycle G) where
   div_eq_mul_inv _ _ := GroupTwoCocycle.ext (funext fun _ ↦ funext fun _ ↦ div_eq_mul_inv _ _)
 
 @[simp, grind =] theorem one_apply (g h : G) : (1 : GroupTwoCocycle G) g h = 1 := rfl
+
 @[simp, grind =] theorem mul_apply (ω₁ ω₂ : GroupTwoCocycle G) (g h : G) :
     (ω₁ * ω₂) g h = ω₁ g h * ω₂ g h := rfl
+
 @[simp, grind =] theorem inv_apply (ω : GroupTwoCocycle G) (g h : G) : ω⁻¹ g h = (ω g h)⁻¹ := rfl
+
 @[simp, grind =] theorem div_apply (ω₁ ω₂ : GroupTwoCocycle G) (g h : G) :
     (ω₁ / ω₂) g h = ω₁ g h / ω₂ g h := rfl
 
@@ -216,9 +229,11 @@ noncomputable def coboundary (f : G → Circle) (hf : f 1 = 1) : GroupTwoCocycle
 for some `f : G → Circle`. -/
 def IsCoboundary (ω : GroupTwoCocycle G) : Prop :=
   ∃ f : G → Circle, ∀ g h : G, ω g h = f g * f h * (f (g * h))⁻¹
+
 /-- Definitional unfolding of `GroupTwoCocycle.IsCoboundary`. -/
 theorem isCoboundary_def (ω : GroupTwoCocycle G) :
     ω.IsCoboundary = ∃ f : G → Circle, ∀ g h : G, ω g h = f g * f h * (f (g * h))⁻¹ := rfl
+
 @[grind =] theorem isCoboundary_iff {ω : GroupTwoCocycle G} :
     ω.IsCoboundary ↔ ∃ f : G → Circle, ∀ g h : G, ω g h = f g * f h * (f (g * h))⁻¹ := Iff.rfl
 
@@ -229,9 +244,11 @@ theorem map_one_eq_one_of_isCoboundary {ω : GroupTwoCocycle G} {f : G → Circl
 
 /-- Two discrete group $2$-cocycles `ω₁, ω₂` are **cohomologous** if `ω₁ * ω₂⁻¹` is a coboundary. -/
 def Cohomologous (ω₁ ω₂ : GroupTwoCocycle G) : Prop := (ω₁ * ω₂⁻¹).IsCoboundary
+
 /-- Definitional unfolding of `GroupTwoCocycle.Cohomologous`. -/
 theorem cohomologous_def (ω₁ ω₂ : GroupTwoCocycle G) :
     ω₁.Cohomologous ω₂ = (ω₁ * ω₂⁻¹).IsCoboundary := rfl
+
 /-- Explicit witness characterization of `GroupTwoCocycle.Cohomologous`. -/
 @[grind =] theorem cohomologous_iff {ω₁ ω₂ : GroupTwoCocycle G} :
     ω₁.Cohomologous ω₂ ↔
@@ -243,6 +260,7 @@ theorem cohomologous_def (ω₁ ω₂ : GroupTwoCocycle G) :
 /-- Reflexivity of `GroupTwoCocycle.Cohomologous`. -/
 theorem cohomologous_refl (ω : GroupTwoCocycle G) : ω.Cohomologous ω :=
   cohomologous_iff.mpr ⟨fun _ ↦ 1, fun _ _ ↦ by simp⟩
+
 /-- Symmetry of `GroupTwoCocycle.Cohomologous`. -/
 theorem cohomologous_symm {ω₁ ω₂ : GroupTwoCocycle G} (h : ω₁.Cohomologous ω₂) :
     ω₂.Cohomologous ω₁ := by
@@ -250,6 +268,7 @@ theorem cohomologous_symm {ω₁ ω₂ : GroupTwoCocycle G} (h : ω₁.Cohomolog
   refine cohomologous_iff.mpr ⟨fun g ↦ (f g)⁻¹, fun g h ↦ ?_⟩; dsimp only; rw [hf g h, inv_inv]
   calc ω₂ g h = ((f g)⁻¹ * f g) * ((f h)⁻¹ * f h) * (f (g * h) * (f (g * h))⁻¹) * ω₂ g h := by simp
     _ = _ := by ac_rfl
+
 /-- Transitivity of `GroupTwoCocycle.Cohomologous`. -/
 theorem cohomologous_trans {ω₁ ω₂ ω₃ : GroupTwoCocycle G}
     (h₁₂ : ω₁.Cohomologous ω₂) (h₂₃ : ω₂.Cohomologous ω₃) : ω₁.Cohomologous ω₃ := by
@@ -260,12 +279,15 @@ theorem cohomologous_trans {ω₁ ω₂ ω₃ : GroupTwoCocycle G}
 /-- Setoid on `GroupTwoCocycle H` given by `Cohomologous`. -/
 def cohomologousSetoid (H : Type*) [Group H] : Setoid (GroupTwoCocycle H) :=
   ⟨Cohomologous, ⟨cohomologous_refl, cohomologous_symm, cohomologous_trans⟩⟩
+
 /-- Second cohomology group $H^2(H, \mathbb{T})$ of a discrete group `H`. -/
 def _root_.CStarAlgebra.GroupTwoCohomology (H : Type*) [Group H] : Type _ :=
   Quotient (cohomologousSetoid H)
+
 /-- Canonical quotient map `GroupTwoCocycle G → GroupTwoCohomology G`. -/
 def toCohomology (ω : GroupTwoCocycle G) : GroupTwoCohomology G :=
   Quotient.mk (cohomologousSetoid G) ω
+
 /-- Equality in `GroupTwoCohomology G` is cohomology equivalence. -/
 theorem toCohomology_eq_iff {ω₁ ω₂ : GroupTwoCocycle G} :
     toCohomology ω₁ = toCohomology ω₂ ↔ ω₁.Cohomologous ω₂ :=
@@ -289,8 +311,10 @@ noncomputable instance instCommGroupCohomology : CommGroup (GroupTwoCohomology G
   inv_mul_cancel a := Quotient.inductionOn a fun _ ↦ congrArg toCohomology (inv_mul_cancel _)
 
 @[simp] theorem toCohomology_one : toCohomology (1 : GroupTwoCocycle G) = 1 := rfl
+
 @[simp] theorem toCohomology_mul (ω₁ ω₂ : GroupTwoCocycle G) :
     toCohomology (ω₁ * ω₂) = toCohomology ω₁ * toCohomology ω₂ := rfl
+
 @[simp] theorem toCohomology_inv (ω : GroupTwoCocycle G) :
     toCohomology ω⁻¹ = (toCohomology ω)⁻¹ := rfl
 
@@ -718,9 +742,11 @@ def TwistedGroupCStar (H : Type*) [Group H] (ω : GroupTwoCocycle H) : Type _ :=
 noncomputable instance instCStarAlgebraTwistedGroupCStar (ω : GroupTwoCocycle G) :
     CStarAlgebra (TwistedGroupCStar G ω) :=
   inferInstanceAs <| CStarAlgebra (twistedGroupSubalgebra G ω)
+
 /-- Canonical spectral partial order on `TwistedGroupCStar G ω`. -/
 noncomputable instance instPartialOrderTwistedGroupCStar (ω : GroupTwoCocycle G) :
     PartialOrder (TwistedGroupCStar G ω) := CStarAlgebra.spectralOrder _
+
 /-- Canonical `StarOrderedRing` structure on `TwistedGroupCStar G ω`. -/
 noncomputable instance instStarOrderedRingTwistedGroupCStar (ω : GroupTwoCocycle G) :
     StarOrderedRing (TwistedGroupCStar G ω) := CStarAlgebra.spectralOrderedRing _
@@ -729,13 +755,16 @@ noncomputable instance instStarOrderedRingTwistedGroupCStar (ω : GroupTwoCocycl
 noncomputable def TwistedGroupCStar.val (ω : GroupTwoCocycle G) :
     TwistedGroupCStar G ω →⋆ₐ[ℂ] (lp (fun _ : G ↦ ℂ) 2 →L[ℂ] lp (fun _ : G ↦ ℂ) 2) :=
   (twistedGroupSubalgebra G ω).subtype
+
 /-- `TwistedGroupCStar.val ω` is injective. -/
 theorem TwistedGroupCStar.val_injective (ω : GroupTwoCocycle G) :
     Function.Injective (TwistedGroupCStar.val ω) := Subtype.val_injective
+
 /-- Constructor for `TwistedGroupCStar G ω`. -/
 def TwistedGroupCStar.mk (ω : GroupTwoCocycle G)
     (T : lp (fun _ : G ↦ ℂ) 2 →L[ℂ] lp (fun _ : G ↦ ℂ) 2)
     (hT : T ∈ twistedGroupSubalgebra G ω) : TwistedGroupCStar G ω := ⟨T, hT⟩
+
 @[simp] theorem TwistedGroupCStar.val_mk (ω : GroupTwoCocycle G) (T hT) :
     TwistedGroupCStar.val ω (TwistedGroupCStar.mk ω T hT) = T := rfl
 
@@ -768,6 +797,7 @@ noncomputable def twistedLeftRegular (ω : GroupTwoCocycle G) (g : G) :
 @[simp] theorem val_twistedLeftRegular (ω : GroupTwoCocycle G) (g : G) :
     TwistedGroupCStar.val ω (twistedLeftRegular ω g : TwistedGroupCStar G ω) =
       twistedLeftRegularCLM ω g := rfl
+
 @[simp] theorem twistedLeftRegular_one (ω : GroupTwoCocycle G) :
     (twistedLeftRegular ω 1 : TwistedGroupCStar G ω) = 1 :=
   TwistedGroupCStar.val_injective ω (by simp)

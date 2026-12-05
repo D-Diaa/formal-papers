@@ -44,6 +44,7 @@ section PolyhedralMultifunction
 def IsPolyhedralMultifunction {E G : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
     [AddCommGroup G] [Module ℝ G] [TopologicalSpace G] (F : E → Set G) : Prop :=
   ∃ s : Finset (Set (E × G)), (∀ P ∈ s, TauCeti.IsConvexPolyhedron P) ∧ graph F = ⋃ P ∈ s, P
+
 theorem isPolyhedralMultifunction_def {E G : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [AddCommGroup G] [Module ℝ G] [TopologicalSpace G] (F : E → Set G) :
     IsPolyhedralMultifunction F = (∃ s : Finset (Set (E × G)),

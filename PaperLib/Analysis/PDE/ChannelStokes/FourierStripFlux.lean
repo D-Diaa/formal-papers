@@ -32,6 +32,7 @@ open PaperLib.Analysis.PDE.ChannelStokes
 section FluxCharacterization
 
 private abbrev μY : Measure ℝ := volume.restrict (Ioo (-1 : ℝ) 1)
+
 private abbrev μStrip : Measure (EuclideanSpace ℝ (Fin 2)) :=
   volume.restrict (channelStrip : Set (EuclideanSpace ℝ (Fin 2)))
 

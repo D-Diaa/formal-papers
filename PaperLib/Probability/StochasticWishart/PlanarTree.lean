@@ -153,16 +153,21 @@ def newCols : {b : Bool} → {k : ℕ} → PlanarTree R C b k → List C
   | _, _, .consCol _ _ sub rest => sub.newCols ++ rest.newCols
 
 @[simp] lemma newRows_nil (b : Bool) : (nil b : PlanarTree R C b 0).newRows = [] := rfl
+
 @[simp] lemma newCols_nil (b : Bool) : (nil b : PlanarTree R C b 0).newCols = [] := rfl
+
 @[simp] lemma newRows_consRow {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     (consRow j child sub rest).newRows = sub.newRows ++ rest.newRows := rfl
+
 @[simp] lemma newRows_consCol {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     (consCol j child sub rest).newRows = child :: (sub.newRows ++ rest.newRows) := rfl
+
 @[simp] lemma newCols_consRow {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     (consRow j child sub rest).newCols = child :: (sub.newCols ++ rest.newCols) := rfl
+
 @[simp] lemma newCols_consCol {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     (consCol j child sub rest).newCols = sub.newCols ++ rest.newCols := rfl
@@ -185,9 +190,11 @@ def shape : {b : Bool} → {k : ℕ} → PlanarTree R C b k → PlanarTree Unit 
   | _, _, .consCol j _ sub rest => .consCol j () sub.shape rest.shape
 
 @[simp] lemma shape_nil (b : Bool) : (nil b : PlanarTree R C b 0).shape = .nil b := rfl
+
 @[simp] lemma shape_consRow {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     (consRow j child sub rest).shape = .consRow j () sub.shape rest.shape := rfl
+
 @[simp] lemma shape_consCol {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     (consCol j child sub rest).shape = .consCol j () sub.shape rest.shape := rfl
@@ -333,36 +340,47 @@ end
 
 @[simp] lemma rowsFromRow_nil (r₀ : R) :
     rowsFromRow r₀ (.nil true : PlanarTree R C true 0) = [] := by rw [rowsFromRow]
+
 @[simp] lemma rowsFromRow_consRow (r₀ : R) {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     rowsFromRow r₀ (.consRow j child sub rest) =
       rowsFromCol child sub ++ r₀ :: rowsFromRow r₀ rest := by rw [rowsFromRow]
+
 @[simp] lemma rowsFromCol_nil (c₀ : C) :
     rowsFromCol c₀ (.nil false : PlanarTree R C false 0) = [] := by rw [rowsFromCol]
+
 @[simp] lemma rowsFromCol_consCol (c₀ : C) {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     rowsFromCol c₀ (.consCol j child sub rest) =
       child :: (rowsFromRow child sub ++ rowsFromCol c₀ rest) := by rw [rowsFromCol]
+
 @[simp] lemma colsFromRow_nil (r₀ : R) :
     colsFromRow r₀ (.nil true : PlanarTree R C true 0) = [] := by rw [colsFromRow]
+
 @[simp] lemma colsFromRow_consRow (r₀ : R) {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     colsFromRow r₀ (.consRow j child sub rest) =
       child :: (colsFromCol child sub ++ colsFromRow r₀ rest) := by rw [colsFromRow]
+
 @[simp] lemma colsFromCol_nil (c₀ : C) :
     colsFromCol c₀ (.nil false : PlanarTree R C false 0) = [] := by rw [colsFromCol]
+
 @[simp] lemma colsFromCol_consCol (c₀ : C) {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     colsFromCol c₀ (.consCol j child sub rest) =
       colsFromRow child sub ++ c₀ :: colsFromCol c₀ rest := by rw [colsFromCol]
+
 @[simp] lemma treeEdgesRow_nil (r₀ : R) :
     treeEdgesRow r₀ (.nil true : PlanarTree R C true 0) = [] := by rw [treeEdgesRow]
+
 @[simp] lemma treeEdgesRow_consRow (r₀ : R) {k : ℕ} (j : Fin (k + 1)) (child : C)
     (sub : PlanarTree R C false j.1) (rest : PlanarTree R C true (k - j.1)) :
     treeEdgesRow r₀ (.consRow j child sub rest) =
       (r₀, child) :: (treeEdgesCol child sub ++ treeEdgesRow r₀ rest) := by rw [treeEdgesRow]
+
 @[simp] lemma treeEdgesCol_nil (c₀ : C) :
     treeEdgesCol c₀ (.nil false : PlanarTree R C false 0) = [] := by rw [treeEdgesCol]
+
 @[simp] lemma treeEdgesCol_consCol (c₀ : C) {k : ℕ} (j : Fin (k + 1)) (child : R)
     (sub : PlanarTree R C true j.1) (rest : PlanarTree R C false (k - j.1)) :
     treeEdgesCol c₀ (.consCol j child sub rest) =
@@ -395,14 +413,19 @@ private lemma length_visit_aux :
 
 @[simp] lemma length_rowsFromRow (r₀ : R) {k : ℕ} (t : PlanarTree R C true k) :
     (rowsFromRow r₀ t).length = k := (length_visit_aux k).1 r₀ t |>.1
+
 @[simp] lemma length_colsFromRow (r₀ : R) {k : ℕ} (t : PlanarTree R C true k) :
     (colsFromRow r₀ t).length = k := (length_visit_aux k).1 r₀ t |>.2.1
+
 @[simp] lemma length_treeEdgesRow (r₀ : R) {k : ℕ} (t : PlanarTree R C true k) :
     (treeEdgesRow r₀ t).length = k := (length_visit_aux k).1 r₀ t |>.2.2
+
 @[simp] lemma length_rowsFromCol (c₀ : C) {k : ℕ} (t : PlanarTree R C false k) :
     (rowsFromCol c₀ t).length = k := (length_visit_aux k).2 c₀ t |>.1
+
 @[simp] lemma length_colsFromCol (c₀ : C) {k : ℕ} (t : PlanarTree R C false k) :
     (colsFromCol c₀ t).length = k := (length_visit_aux k).2 c₀ t |>.2.1
+
 @[simp] lemma length_treeEdgesCol (c₀ : C) {k : ℕ} (t : PlanarTree R C false k) :
     (treeEdgesCol c₀ t).length = k := (length_visit_aux k).2 c₀ t |>.2.2
 
@@ -968,6 +991,7 @@ def shape (f : CycleTreeForest R C r m) : CycleTreeForest Unit Unit r m where
   colTrees i := (f.colTrees i).shape
 
 @[simp] lemma shape_rowSize (f : CycleTreeForest R C r m) : f.shape.rowSize = f.rowSize := rfl
+
 @[simp] lemma shape_colSize (f : CycleTreeForest R C r m) : f.shape.colSize = f.colSize := rfl
 
 @[simp] lemma length_newRows_shape (f : CycleTreeForest R C r m) :

@@ -57,32 +57,45 @@ section PlanarStressAlgebra
 /-- Symmetric strain tensor $D(A) = \frac{1}{2}(A + A^{\mathsf{T}})$ of $A \in M_2(\mathbb{R})$. -/
 def symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 / 2 : ℝ) • (A + Aᵀ)
+
 theorem symmStrainMat_def (A : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat A = (1 / 2 : ℝ) • (A + Aᵀ) := rfl
+
 @[simp, grind =] theorem symmStrainMat_apply (A : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
     symmStrainMat A i j = (1 / 2 : ℝ) * (A i j + A j i) := rfl
+
 @[simp, grind =] theorem symmStrainMat_zero : symmStrainMat 0 = 0 := by ext i j; simp
+
 @[simp, grind =] theorem symmStrainMat_one : symmStrainMat 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
+
 @[simp, grind =] theorem symmStrainMat_transpose (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (symmStrainMat A)ᵀ = symmStrainMat A := by ext i j; simp [add_comm]
+
 /-- The symmetric strain matrix `symmStrainMat A` is symmetric. -/
 theorem isSymm_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) : (symmStrainMat A).IsSymm :=
   symmStrainMat_transpose A
+
 @[simp, grind =] theorem symmStrainMat_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (A + B) = symmStrainMat A + symmStrainMat B := by ext i j; simp; ring
+
 @[simp, grind =] theorem symmStrainMat_sub (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (A - B) = symmStrainMat A - symmStrainMat B := by ext i j; simp; ring
+
 @[simp, grind =] theorem symmStrainMat_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (c • A) = c • symmStrainMat A := by ext i j; simp; ring
+
 @[simp, grind =] theorem symmStrainMat_neg (A : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (-A) = -symmStrainMat A := by ext i j; simp; ring
+
 /-- Any symmetric $2 \times 2$ matrix is fixed by `symmStrainMat`. -/
 theorem symmStrainMat_eq_self_of_isSymm {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.IsSymm) :
     symmStrainMat A = A := by rw [symmStrainMat_def, hA.eq]; ext i j; simp; ring
+
 @[simp, grind =] theorem symmStrainMat_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (symmStrainMat A) = symmStrainMat A :=
   symmStrainMat_eq_self_of_isSymm (isSymm_symmStrainMat A)
+
 /-- Symmetric strain preserves the trace: $\mathrm{tr}(D(A)) = \mathrm{tr}(A)$. -/
 @[simp, grind =] theorem trace_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (symmStrainMat A).trace = A.trace := by
@@ -90,56 +103,78 @@ theorem symmStrainMat_eq_self_of_isSymm {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A
 
 /-- Matrix divergence $\mathrm{div}_2(A) = \mathrm{tr}(A) = A_{00} + A_{11}$. -/
 def matDiv2 (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := Matrix.trace A
+
 theorem matDiv2_def (A : Matrix (Fin 2) (Fin 2) ℝ) : matDiv2 A = Matrix.trace A := rfl
+
 theorem matDiv2_eq_add (A : Matrix (Fin 2) (Fin 2) ℝ) : matDiv2 A = A 0 0 + A 1 1 := by
   simp [matDiv2_def, Matrix.trace, Fin.sum_univ_two]
+
 @[simp, grind =] theorem matDiv2_zero : matDiv2 0 = 0 := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_one : matDiv2 1 = 2 := by simp [matDiv2_eq_add]; norm_num
+
 @[simp, grind =] theorem matDiv2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (A + B) = matDiv2 A + matDiv2 B := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_sub (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (A - B) = matDiv2 A - matDiv2 B := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (c • A) = c * matDiv2 A := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_neg (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (-A) = -matDiv2 A := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_transpose (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 Aᵀ = matDiv2 A := by simp [matDiv2_def]
+
 @[simp, grind =] theorem matDiv2_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (symmStrainMat A) = matDiv2 A := trace_symmStrainMat A
 
 /-- Scalar planar matrix curl $\mathrm{curl}_2(A) = A_{10} - A_{01}$ (matching planar vorticity
 $\partial_0 u_1 - \partial_1 u_0$ when $A_{ij} = \partial_j u_i$). -/
 def matCurl2 (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := A 1 0 - A 0 1
+
 theorem matCurl2_def (A : Matrix (Fin 2) (Fin 2) ℝ) : matCurl2 A = A 1 0 - A 0 1 := rfl
+
 @[simp, grind =] theorem matCurl2_zero : matCurl2 0 = 0 := by simp [matCurl2_def]
+
 @[simp, grind =] theorem matCurl2_one : matCurl2 1 = 0 := by simp [matCurl2_def]
+
 @[simp, grind =] theorem matCurl2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (A + B) = matCurl2 A + matCurl2 B := by
   simp only [matCurl2_def, Matrix.add_apply]; ring
+
 @[simp, grind =] theorem matCurl2_sub (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (A - B) = matCurl2 A - matCurl2 B := by
   simp only [matCurl2_def, Matrix.sub_apply]; ring
+
 @[simp, grind =] theorem matCurl2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (c • A) = c * matCurl2 A := by
   simp only [matCurl2_def, Matrix.smul_apply, smul_eq_mul]; ring
+
 @[simp, grind =] theorem matCurl2_neg (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (-A) = -matCurl2 A := by simp only [matCurl2_def, Matrix.neg_apply]; ring
+
 @[simp, grind =] theorem matCurl2_transpose (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 Aᵀ = -matCurl2 A := by simp only [matCurl2_def, Matrix.transpose_apply]; ring
+
 @[simp, grind =] theorem matCurl2_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (symmStrainMat A) = 0 := by simp only [matCurl2_def, symmStrainMat_apply]; ring
+
 /-- A $2 \times 2$ real matrix is symmetric iff its scalar matrix curl vanishes. -/
 theorem matCurl2_eq_zero_iff_isSymm (A : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 A = 0 ↔ A.IsSymm :=
   (sub_eq_zero).trans ⟨fun h ↦ by ext i j; fin_cases i <;> fin_cases j <;> simp [h],
     fun h ↦ congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M 0 1) h.eq⟩
+
 /-- Exact Frobenius identity for `symmStrainMat` and `matCurl2`. -/
 theorem frobeniusSq_symmStrainMat (A : Matrix (Fin 2) (Fin 2) ℝ) :
     ‖symmStrainMat A‖ ^ 2 = ‖A‖ ^ 2 - (1 / 2 : ℝ) * matCurl2 A ^ 2 := by
   rw [← Matrix.frobInner_self_eq_norm_sq, ← Matrix.frobInner_self_eq_norm_sq,
     Matrix.frobInner_self_fin_two, Matrix.frobInner_self_fin_two]
   simp only [symmStrainMat_apply, matCurl2_def]; ring
+
 /-- Contraction bound for symmetric strain: $\|D(A)\|_{\mathrm{F}} \le \|A\|_{\mathrm{F}}$. -/
 theorem norm_symmStrainMat_le (A : Matrix (Fin 2) (Fin 2) ℝ) : ‖symmStrainMat A‖ ≤ ‖A‖ :=
   le_of_sq_le_sq (by rw [frobeniusSq_symmStrainMat]; nlinarith [sq_nonneg (matCurl2 A)])
@@ -148,28 +183,35 @@ theorem norm_symmStrainMat_le (A : Matrix (Fin 2) (Fin 2) ℝ) : ‖symmStrainMa
 /-- Isotropic stress $\sigma(\mu, \lambda, p, D) = 2\mu D + (\lambda\,\mathrm{tr}(D) - p) I_2$. -/
 def isotropicStressMat (μ lam pDev : ℝ) (D : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (2 * μ) • D + (lam * Matrix.trace D - pDev) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+
 theorem isotropicStressMat_def (μ lam pDev : ℝ) (D : Matrix (Fin 2) (Fin 2) ℝ) :
     isotropicStressMat μ lam pDev D =
       (2 * μ) • D + (lam * Matrix.trace D - pDev) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+
 @[simp, grind =] theorem isotropicStressMat_apply (μ lam pDev : ℝ)
     (D : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
     isotropicStressMat μ lam pDev D i j =
       2 * μ * D i j + (lam * D.trace - pDev) * (1 : Matrix (Fin 2) (Fin 2) ℝ) i j := rfl
+
 @[simp, grind =] theorem isotropicStressMat_zero_mat (μ lam pDev : ℝ) :
     isotropicStressMat μ lam pDev 0 = (-pDev) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by ext i j; simp
+
 /-- The isotropic stress tensor is symmetric whenever the strain matrix $D$ is symmetric. -/
 theorem isSymm_isotropicStressMat {μ lam pDev : ℝ} {D : Matrix (Fin 2) (Fin 2) ℝ}
     (hD : D.IsSymm) : (isotropicStressMat μ lam pDev D).IsSymm := by
   ext i j; have hij : D j i = D i j := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M i j) hD.eq
   simp only [Matrix.transpose_apply, isotropicStressMat_apply, hij, Matrix.one_apply, eq_comm]
+
 /-- Trace of isotropic planar stress: $2((\mu + \lambda)\,\mathrm{tr}(D) - p)$. -/
 theorem trace_isotropicStressMat (μ lam pDev : ℝ) (D : Matrix (Fin 2) (Fin 2) ℝ) :
     (isotropicStressMat μ lam pDev D).trace = 2 * ((μ + lam) * D.trace - pDev) := by
   simp only [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, isotropicStressMat_apply,
     Matrix.one_apply_eq]; ring
+
 /-- Effective viscous flux $F(\mu, \lambda, p, A) = (2\mu + \lambda)\,\mathrm{div}_2(A) - p$. -/
 def effectiveViscousFlux (μ lam pDev : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   (2 * μ + lam) * matDiv2 A - pDev
+
 theorem effectiveViscousFlux_def (μ lam pDev : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     effectiveViscousFlux μ lam pDev A = (2 * μ + lam) * matDiv2 A - pDev := rfl
 end PlanarStressAlgebra
@@ -179,35 +221,46 @@ section InterfaceJumpAlgebra
 
 /-- Jump operator $\llbracket a \rrbracket = a_+ - a_-$ across an interface. -/
 def jumpPair {α : Type*} [Sub α] (a_pos a_neg : α) : α := a_pos - a_neg
+
 theorem jumpPair_def {α : Type*} [Sub α] (a_pos a_neg : α) :
     jumpPair a_pos a_neg = a_pos - a_neg := rfl
+
 /-- Arithmetic average operator $\{\!\{a\}\!\} = \frac{1}{2}(a_+ + a_-)$ across an interface. -/
 def avgPair {α : Type*} [Add α] [SMul ℝ α] (a_pos a_neg : α) : α := (1 / 2 : ℝ) • (a_pos + a_neg)
+
 theorem avgPair_def {α : Type*} [Add α] [SMul ℝ α] (a_pos a_neg : α) :
     avgPair a_pos a_neg = (1 / 2 : ℝ) • (a_pos + a_neg) := rfl
+
 @[simp, grind =] theorem jumpPair_self {α : Type*} [AddGroup α] (a : α) :
     jumpPair a a = 0 := sub_self a
+
 @[simp, grind =] theorem avgPair_self {M : Type*} [AddCommGroup M] [Module ℝ M] (a : M) :
     avgPair a a = a := by rw [avgPair_def, ← two_smul ℝ a, smul_smul]; norm_num
+
 @[simp, grind =] theorem jumpPair_add {α : Type*} [AddCommGroup α] (a_pos a_neg b_pos b_neg : α) :
     jumpPair (a_pos + b_pos) (a_neg + b_neg) = jumpPair a_pos a_neg + jumpPair b_pos b_neg := by
   simp only [jumpPair_def]; abel
+
 @[simp, grind =] theorem jumpPair_sub {α : Type*} [AddCommGroup α] (a_pos a_neg b_pos b_neg : α) :
     jumpPair (a_pos - b_pos) (a_neg - b_neg) = jumpPair a_pos a_neg - jumpPair b_pos b_neg := by
   simp only [jumpPair_def]; abel
+
 @[simp, grind =] theorem avgPair_add {M : Type*} [AddCommGroup M] [Module ℝ M]
     (a_pos a_neg b_pos b_neg : M) :
     avgPair (a_pos + b_pos) (a_neg + b_neg) = avgPair a_pos a_neg + avgPair b_pos b_neg := by
   simp only [avgPair_def, ← smul_add]; congr 1; abel
+
 @[simp, grind =] theorem avgPair_const_smul {M : Type*} [AddCommGroup M] [Module ℝ M]
     (c : ℝ) (a_pos a_neg : M) : avgPair (c • a_pos) (c • a_neg) = c • avgPair a_pos a_neg := by
   rw [avgPair_def, avgPair_def, ← smul_add, smul_comm]
+
 /-- Scalar jump product rule $\llbracket a b \rrbracket =
 \{\!\{a\}\!\}\llbracket b \rrbracket + \llbracket a \rrbracket \{\!\{b\}\!\}$. -/
 theorem jumpPair_mul (a_pos a_neg b_pos b_neg : ℝ) :
     jumpPair (a_pos * b_pos) (a_neg * b_neg) =
       avgPair a_pos a_neg * jumpPair b_pos b_neg + jumpPair a_pos a_neg * avgPair b_pos b_neg := by
   simp only [jumpPair_def, avgPair_def, smul_eq_mul]; ring
+
 /-- Scalar-module jump product rule $\llbracket c \cdot v \rrbracket =
 \{\!\{c\}\!\}\cdot \llbracket v \rrbracket + \llbracket c \rrbracket \cdot \{\!\{v\}\!\}$. -/
 theorem jumpPair_smul {M : Type*} [AddCommGroup M] [Module ℝ M]
@@ -223,12 +276,15 @@ theorem jumpPair_smul {M : Type*} [AddCommGroup M] [Module ℝ M]
     _ = ((1 / 2 : ℝ) * (c_pos + c_neg)) • (v_pos - v_neg) +
           (c_pos - c_neg) • ((1 / 2 : ℝ) • (v_pos + v_neg)) := by
           simp only [add_smul, sub_smul, smul_add, smul_sub, smul_smul]; abel
+
 @[simp, grind =] theorem symmStrainMat_avgPair (A_pos A_neg : Matrix (Fin 2) (Fin 2) ℝ) :
     symmStrainMat (avgPair A_pos A_neg) =
       avgPair (symmStrainMat A_pos) (symmStrainMat A_neg) := by simp [avgPair_def]
+
 @[simp, grind =] theorem matDiv2_avgPair (A_pos A_neg : Matrix (Fin 2) (Fin 2) ℝ) :
     matDiv2 (avgPair A_pos A_neg) = avgPair (matDiv2 A_pos) (matDiv2 A_neg) := by
   simp [avgPair_def, smul_eq_mul, mul_add]
+
 @[simp, grind =] theorem matCurl2_avgPair (A_pos A_neg : Matrix (Fin 2) (Fin 2) ℝ) :
     matCurl2 (avgPair A_pos A_neg) = avgPair (matCurl2 A_pos) (matCurl2 A_neg) := by
   simp [avgPair_def, smul_eq_mul, mul_add]

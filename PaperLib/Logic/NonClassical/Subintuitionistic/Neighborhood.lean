@@ -323,17 +323,21 @@ lemma nbTruthSet_def (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
 /-- Truth set of an atomic variable. -/
 @[simp, grind =] lemma nbTruthSet_var (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (p : P) : nbTruthSet F V (var p) = V p := rfl
+
 /-- Truth set of falsum `bot` is empty. -/
 @[simp, grind =] lemma nbTruthSet_bot (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W) :
     nbTruthSet F V (bot : IntFormula P) = ∅ := rfl
+
 /-- Truth set of conjunction is intersection of truth sets. -/
 @[simp, grind =] lemma nbTruthSet_and (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (φ ψ : IntFormula P) :
     nbTruthSet F V (φ.and ψ) = nbTruthSet F V φ ∩ nbTruthSet F V ψ := rfl
+
 /-- Truth set of disjunction is union of truth sets. -/
 @[simp, grind =] lemma nbTruthSet_or (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (φ ψ : IntFormula P) :
     nbTruthSet F V (φ.or ψ) = nbTruthSet F V φ ∪ nbTruthSet F V ψ := rfl
+
 /-- Truth set of implication is `{w | (φ^M, ψ^M) ∈ F.nb w}`. -/
 @[simp, grind =] lemma nbTruthSet_imp (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (φ ψ : IntFormula P) :
@@ -363,21 +367,26 @@ lemma nbForces_def (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W) (w
 /-- Atomic clause of `NbForces`. -/
 @[simp, grind =] lemma nbForces_var (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (w : W) (p : P) : NbForces F V w (var p) ↔ w ∈ V p := Iff.rfl
+
 /-- Falsum `bot` is never forced in a neighborhood frame. -/
 @[simp] lemma nbForces_bot (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W) (w : W) :
     ¬ NbForces F V w (bot : IntFormula P) := id
+
 /-- Conjunction clause of `NbForces`. -/
 @[simp, grind =] lemma nbForces_and (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (w : W) (φ ψ : IntFormula P) :
     NbForces F V w (φ.and ψ) ↔ NbForces F V w φ ∧ NbForces F V w ψ := Iff.rfl
+
 /-- Disjunction clause of `NbForces`. -/
 @[simp, grind =] lemma nbForces_or (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (w : W) (φ ψ : IntFormula P) :
     NbForces F V w (φ.or ψ) ↔ NbForces F V w φ ∨ NbForces F V w ψ := Iff.rfl
+
 /-- Implication clause of `NbForces`. -/
 @[simp, grind =] lemma nbForces_imp (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (w : W) (φ ψ : IntFormula P) :
     NbForces F V w (φ.imp ψ) ↔ (nbTruthSet F V φ, nbTruthSet F V ψ) ∈ F.nb w := Iff.rfl
+
 /-- Bi-implication clause of `NbForces`. -/
 @[simp, grind =] theorem nbForces_biimp (F : Subintuitionistic.GeneralNbFrame W) (V : P → Set W)
     (w : W) (φ ψ : IntFormula P) :

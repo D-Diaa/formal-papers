@@ -73,34 +73,43 @@ private abbrev MTube (s t : Type*) := Matrix ((s ⊕ t) ⊕ s) ((s ⊕ t) ⊕ s)
 
 private lemma mul_inv_mat {m : Type*} [Fintype m] [DecidableEq m] {M : Matrix m m ℂ}
     (h : IsUnit M) : M * M⁻¹ = 1 := mul_nonsing_inv M ((isUnit_iff_isUnit_det M).mp h)
+
 private lemma inv_mul_mat {m : Type*} [Fintype m] [DecidableEq m] {M : Matrix m m ℂ}
     (h : IsUnit M) : M⁻¹ * M = 1 := nonsing_inv_mul M ((isUnit_iff_isUnit_det M).mp h)
+
 private lemma det_ne_zero_of_isUnit_mat {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : IsUnit M) : M.det ≠ 0 := ((isUnit_iff_isUnit_det M).mp hM).ne_zero
+
 private lemma isUnitarySimilitude_GUPos {m : Type*} [Fintype m] [DecidableEq m]
     {S : Matrix m m ℂ} [HasFaithfulSMulForm S] (α : GUPos S) :
     IsUnitarySimilitude S (α.1.1 : Matrix m m ℂ) (similitudeReal α : ℂ) := by
   rw [isUnitarySimilitude_iff, ofReal_similitudeReal]; exact mul_form_mul_conjTranspose α.1
+
 private lemma skewTubeForm_det_ne_zero (s : Type*) [Fintype s] [DecidableEq s]
     {t : Type*} [Fintype t] [DecidableEq t] (γ₀ : GL t ℂ) :
     (skewTubeForm s (γ₀ : Matrix t t ℂ)).det ≠ 0 := by
   rw [← coe_skewTubeFormGL s γ₀]; exact det_ne_zero_of_isUnit_mat (Units.isUnit _)
+
 private lemma star_det_mul_det_of_conjTranspose_mul {m : Type*} [Fintype m] [DecidableEq m]
     {S : Matrix m m ℂ} (hS : S.det ≠ 0) {A : Matrix m m ℂ} {ν : ℂ}
     (hA : Aᴴ * S * A = ν • S) : A.det * star A.det = ν ^ Fintype.card m := by
   have hd := congrArg Matrix.det hA
   rw [det_mul, det_mul, det_conjTranspose, det_smul] at hd
   exact mul_right_cancel₀ hS (by linear_combination hd)
+
 private lemma star_det_mul_det_of_isUnitarySimilitude {m : Type*} [Fintype m] [DecidableEq m]
     {S : Matrix m m ℂ} (hS : S.det ≠ 0) {A : Matrix m m ℂ} {ν : ℝ}
     (hA : IsUnitarySimilitude S A (ν : ℂ)) : A.det * star A.det = (ν : ℂ) ^ Fintype.card m :=
   mul_right_cancel₀ hS <| by
     have hd := congrArg Matrix.det (isUnitarySimilitude_iff.mp hA)
     rw [det_mul, det_mul, det_conjTranspose, det_smul] at hd; linear_combination hd
+
 private lemma norm_sq_eq_re_mul_star (z : ℂ) : ‖z‖ ^ 2 = (z * star z).re := by
   rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
 private lemma zpow_neg_field {K : Type*} [Field K] (z : K) (n : ℤ) : z ^ (-n) = (z ^ n)⁻¹ :=
   zpow_neg z n
+
 private lemma zpow_mul_field {K : Type*} [Field K] (z : K) (a b : ℤ) :
     z ^ (a * b) = (z ^ a) ^ b := zpow_mul z a b
 
@@ -112,6 +121,7 @@ variable {s t : Type*} [Fintype s] [DecidableEq s] [Fintype t] [DecidableEq t]
 private lemma det_neg_gamma_ne_zero (γ₀ : GL t ℂ) : (-(γ₀ : Matrix t t ℂ)).det ≠ 0 := by
   rw [det_neg]
   exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (det_ne_zero_of_isUnit_mat (Units.isUnit γ₀))
+
 private lemma norm_sq_det_GUPos_tube [Nonempty s] {γ₀ : GL t ℂ}
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) :
     ‖(α.1.1 : MTube s t).det‖ ^ 2 = similitudeReal α ^ (2 * Fintype.card s + Fintype.card t) := by
@@ -224,16 +234,19 @@ variable {s t : Type*} [Fintype s] [DecidableEq s] [Fintype t] [DecidableEq t]
     (GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (UnitaryTubeSpace (s := s) γ₀) :=
   { smul := tubeGUPosAct hγ_pos, one_smul := tubeGUPosAct_one hγ_pos
     mul_smul := tubeGUPosAct_mul hγ_pos }
+
 /-- Left group action of `GU^+(S_{γ₀})` on `UnitaryTubeSpace γ₀` under `[Fact (-i γ₀).PosDef]`. -/
 noncomputable instance instMulActionGUPosUnitaryTubeSpace [Nonempty s] {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef] :
     MulAction (GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (UnitaryTubeSpace (s := s) γ₀) :=
   mulActionGUPosUnitaryTubeSpace hγ.out
+
 /-- Explicit `MulAction` of `U(S_{γ₀})` on `UnitaryTubeSpace γ₀` induced by `tubeUAct`. -/
 @[instance_reducible] noncomputable def mulActionUUnitaryTubeSpace {γ₀ : GL t ℂ}
     (hγ_pos : (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef) :
     MulAction (U (skewTubeForm s (γ₀ : Matrix t t ℂ))) (UnitaryTubeSpace (s := s) γ₀) :=
   { smul := tubeUAct hγ_pos, one_smul := tubeUAct_one hγ_pos, mul_smul := tubeUAct_mul hγ_pos }
+
 /-- Left group action of `U(S_{γ₀})` on `UnitaryTubeSpace γ₀` under `[Fact (-i γ₀).PosDef]`. -/
 noncomputable instance instMulActionUUnitaryTubeSpace {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef] :
@@ -244,18 +257,22 @@ theorem smul_GUPos_tube_eq [Nonempty s] {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef] (α : GUPos
     (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     α • Z = tubeGUPosAct hγ.out α Z := by rfl
+
 theorem smul_U_tube_eq {γ₀ : GL t ℂ} [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef]
     (g : U (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     g • Z = tubeUAct hγ.out g Z := by rfl
+
 @[simp, grind =] theorem val_smul_GUPos_tube [Nonempty s] {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef] (α : GUPos
     (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     (α • Z).val = tubeAct (α.1.1 : Matrix _ _ ℂ) Z.val := by
   rw [smul_GUPos_tube_eq, val_tubeGUPosAct]
+
 @[simp, grind =] theorem val_smul_U_tube {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef]
     (g : U (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     (g • Z).val = tubeAct (g.1 : Matrix _ _ ℂ) Z.val := by rw [smul_U_tube_eq, val_tubeUAct]
+
 theorem uToGUPos_smul_tube [Nonempty s] {γ₀ : GL t ℂ}
     [hγ : Fact (-Complex.I • (γ₀ : Matrix t t ℂ)).PosDef]
     (g : U (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
@@ -275,6 +292,7 @@ def tubeLambdaGL (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : GL (s ⊕ t) ℂ :=
   GeneralLinearGroup.mk'' (tubeLambda γ₀ (α.1.1 : Matrix _ _ ℂ) Z.val)
     ((isUnit_iff_isUnit_det _).mp (isUnit_tubeLambda_of_pos_similitude hγ_pos α Z))
+
 @[simp, grind =] theorem coe_tubeLambdaGL (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : (tubeLambdaGL hγ_pos α Z : Matrix (s ⊕ t) (s ⊕ t) ℂ) =
       tubeLambda γ₀ (α.1.1 : Matrix _ _ ℂ) Z.val := by unfold tubeLambdaGL; simp
@@ -284,6 +302,7 @@ def tubeMuGL (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : GL s ℂ :=
   GeneralLinearGroup.mk'' (tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val)
     ((isUnit_iff_isUnit_det _).mp (isUnit_tubeMu_of_pos_similitude hγ_pos α Z))
+
 @[simp, grind =] theorem coe_tubeMuGL (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : (tubeMuGL hγ_pos α Z : Matrix s s ℂ) =
       tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val := by unfold tubeMuGL; simp
@@ -296,9 +315,11 @@ def tubeLambdaAutomorphyFactor : let _ := Fact.mk hγ_pos; AutomorphyFactor
       simp only [coe_tubeLambdaGL, GeneralLinearGroup.coe_mul, val_smul_GUPos_tube]
       exact tubeLambda_mul hγ_pos Z.isIn_domain (similitudeReal_pos α) (similitudeReal_pos β)
         (isUnitarySimilitude_GUPos α) (isUnitarySimilitude_GUPos β)⟩
+
 @[simp, grind =] theorem tubeLambdaAutomorphyFactor_apply
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     tubeLambdaAutomorphyFactor hγ_pos α Z = tubeLambdaGL hγ_pos α Z := by rfl
+
 theorem coe_tubeLambdaAutomorphyFactor_apply (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : (tubeLambdaAutomorphyFactor hγ_pos α Z :
       Matrix (s ⊕ t) (s ⊕ t) ℂ) = tubeLambda γ₀ (α.1.1 : Matrix _ _ ℂ) Z.val := by
@@ -312,9 +333,11 @@ def tubeMuAutomorphyFactor : let _ := Fact.mk hγ_pos; AutomorphyFactor
       simp only [coe_tubeMuGL, GeneralLinearGroup.coe_mul, val_smul_GUPos_tube]
       exact tubeMu_mul hγ_pos Z.isIn_domain (similitudeReal_pos α) (similitudeReal_pos β)
         (isUnitarySimilitude_GUPos α) (isUnitarySimilitude_GUPos β)⟩
+
 @[simp, grind =] theorem tubeMuAutomorphyFactor_apply
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     tubeMuAutomorphyFactor hγ_pos α Z = tubeMuGL hγ_pos α Z := by rfl
+
 theorem coe_tubeMuAutomorphyFactor_apply (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) : (tubeMuAutomorphyFactor hγ_pos α Z : Matrix s s ℂ) =
       tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val := by rw [tubeMuAutomorphyFactor_apply, coe_tubeMuGL]
@@ -328,12 +351,15 @@ def tubeAutomorphyFactor : let _ := Fact.mk hγ_pos; AutomorphyFactor
       ((tubeMuAutomorphyFactor hγ_pos).map_one' Z),
     fun α β Z ↦ Prod.ext ((tubeLambdaAutomorphyFactor hγ_pos).map_mul' α β Z)
       ((tubeMuAutomorphyFactor hγ_pos).map_mul' α β Z)⟩
+
 @[simp, grind =] theorem tubeAutomorphyFactor_apply
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     tubeAutomorphyFactor hγ_pos α Z = (tubeLambdaGL hγ_pos α Z, tubeMuGL hγ_pos α Z) := by rfl
+
 theorem tubeAutomorphyFactor_fst (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) :
     (tubeAutomorphyFactor hγ_pos α Z).1 = tubeLambdaGL hγ_pos α Z := by rfl
+
 theorem tubeAutomorphyFactor_snd (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (Z : UnitaryTubeSpace (s := s) γ₀) :
     (tubeAutomorphyFactor hγ_pos α Z).2 = tubeMuGL hγ_pos α Z := by rfl
@@ -345,6 +371,7 @@ def tubeScalarAutomorphyFactor (k₁ k₂ : ℤ) : let _ := Fact.mk hγ_pos
   let _ := Fact.mk hγ_pos; (tubeLambdaAutomorphyFactor hγ_pos).compMonoidHom
     GeneralLinearGroup.det ^ k₁ * (tubeMuAutomorphyFactor hγ_pos).compMonoidHom
       GeneralLinearGroup.det ^ k₂
+
 @[simp, grind =] theorem val_tubeScalarAutomorphyFactor_apply (k₁ k₂ : ℤ)
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     (tubeScalarAutomorphyFactor hγ_pos k₁ k₂ α Z : ℂ) =
@@ -360,12 +387,14 @@ def tubeWeightFactor (k₁ k₂ : ℤ) : let _ := Fact.mk hγ_pos; AutomorphyFac
   let _ := Fact.mk hγ_pos; (tubeMuAutomorphyFactor hγ_pos).compMonoidHom
     GeneralLinearGroup.det ^ k₁ * (tubeLambdaAutomorphyFactor hγ_pos).compMonoidHom
       GeneralLinearGroup.det ^ (-k₂)
+
 @[simp, grind =] theorem val_tubeWeightFactor_apply (k₁ k₂ : ℤ)
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀) :
     (tubeWeightFactor hγ_pos k₁ k₂ α Z : ℂ) = (tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val).det ^ k₁ *
       (tubeLambda γ₀ (α.1.1 : Matrix _ _ ℂ) Z.val).det ^ (-k₂) := by
   let _ := Fact.mk hγ_pos; unfold tubeWeightFactor
   simp [Units.val_mul, Units.val_zpow_eq_zpow_val]
+
 theorem tubeWeightFactor_eq_tubeScalarAutomorphyFactor (k₁ k₂ : ℤ) : let _ := Fact.mk hγ_pos
     tubeWeightFactor (s := s) hγ_pos k₁ k₂ = tubeScalarAutomorphyFactor (s :=
       s) hγ_pos (-k₂) k₁ := by
@@ -379,9 +408,11 @@ convention `(f ∣_{k₁, k₂} α)(Z) = (det μ(α, Z))^{-k₁} (det λ(α, Z))
 def tubeWeightSlash (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) :
     (UnitaryTubeSpace (s := s) γ₀ → V) →ₗ[ℂ] (UnitaryTubeSpace (s := s) γ₀ → V) :=
   let _ := Fact.mk hγ_pos; (tubeWeightFactor hγ_pos k₁ k₂).slashLinearMap 1 α
+
 theorem tubeWeightSlash_eq_slashLinearMap (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) :
     tubeWeightSlash (V := V) hγ_pos k₁ k₂ α =
       let _ := Fact.mk hγ_pos; (tubeWeightFactor hγ_pos k₁ k₂).slashLinearMap 1 α := by rfl
+
 @[simp, grind =] theorem tubeWeightSlash_apply (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (f : UnitaryTubeSpace (s := s) γ₀ → V) (Z : UnitaryTubeSpace (s := s) γ₀) :
     tubeWeightSlash hγ_pos k₁ k₂ α f Z = ((tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val).det ^ (-k₁) *
@@ -390,17 +421,21 @@ theorem tubeWeightSlash_eq_slashLinearMap (α : GUPos (skewTubeForm s (γ₀ : M
     AutomorphyFactor.slashLinearMap_apply, Units.smul_def, Units.val_zpow_eq_zpow_val,
     val_tubeWeightFactor_apply, smul_GUPos_tube_eq, mul_zpow, ← zpow_mul_field, ← zpow_mul_field,
     mul_neg_one, mul_neg_one, neg_neg]
+
 @[simp] theorem tubeWeightSlash_one : tubeWeightSlash (V := V) hγ_pos k₁ k₂
     (1 : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) = LinearMap.id := by
   let _ := Fact.mk hγ_pos; exact (tubeWeightFactor hγ_pos k₁ k₂).slashLinearMap_one 1
+
 theorem tubeWeightSlash_mul (α β : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (f : UnitaryTubeSpace (s := s) γ₀ → V) : tubeWeightSlash hγ_pos k₁ k₂ (α * β) f =
       tubeWeightSlash hγ_pos k₁ k₂ β (tubeWeightSlash hγ_pos k₁ k₂ α f) := by
   let _ := Fact.mk hγ_pos; exact (tubeWeightFactor hγ_pos k₁ k₂).slash_mul 1 α β f
+
 theorem tubeWeightSlash_add (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ)))
     (f₁ f₂ : UnitaryTubeSpace (s := s) γ₀ → V) : tubeWeightSlash hγ_pos k₁ k₂ α (f₁ + f₂) =
       tubeWeightSlash hγ_pos k₁ k₂ α f₁ + tubeWeightSlash hγ_pos k₁ k₂ α f₂ :=
   (tubeWeightSlash hγ_pos k₁ k₂ α).map_add f₁ f₂
+
 theorem tubeWeightSlash_smul (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (c : ℂ)
     (f : UnitaryTubeSpace (s := s) γ₀ → V) : tubeWeightSlash hγ_pos k₁ k₂ α (c • f) =
       c • tubeWeightSlash hγ_pos k₁ k₂ α f := (tubeWeightSlash hγ_pos k₁ k₂ α).map_smul c f
@@ -423,26 +458,31 @@ private lemma similitude_J_blocks {g : Matrix (I ⊕ I) (I ⊕ I) ℂ} {ν : ℂ
     smul_zero, smul_neg, fromBlocks_inj] at hg
   exact ⟨sub_eq_zero.mp hg.1, sub_eq_zero.mp hg.2.2.2,
     by rw [← neg_sub (g.toBlocks₂₁ᴴ * g.toBlocks₁₂), hg.2.1, neg_neg], hg.2.2.1⟩
+
 private lemma conjTranspose_mul_J_mul_GUPos [Nonempty I] (g : GUPos (Matrix.J I ℂ)) :
     (g.1.1 : Matrix (I ⊕ I) (I ⊕ I) ℂ)ᴴ * Matrix.J I ℂ * (g.1.1 : Matrix (I ⊕ I) (I ⊕ I) ℂ) =
       (similitudeReal g : ℂ) • Matrix.J I ℂ := by
   rw [ofReal_similitudeReal]; exact conjTranspose_mul_J_mul_of_mem_GU g.1
+
 private lemma isUnit_hermitianMu_GUPos [Nonempty I] (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) :
     IsUnit (hermitianMu (g.1.1 : Matrix (I ⊕ I) (I ⊕ I) ℂ) Z.val) :=
   isUnit_hermitianMu_of_pos_similitude (similitudeReal_pos g) (conjTranspose_mul_J_mul_GUPos g)
     Z.isHermitianUpperHalf
+
 private lemma isUnit_hermitianLambda_GUPos [Nonempty I] (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) :
     IsUnit (hermitianLambda (g.1.1 : Matrix (I ⊕ I) (I ⊕ I) ℂ) Z.val) :=
   isUnit_hermitianLambda_of_pos_similitude (similitudeReal_pos g) (conjTranspose_mul_J_mul_GUPos g)
     Z.isHermitianUpperHalf
+
 private lemma J_det_ne_zero : (Matrix.J I ℂ).det ≠ 0 := by
   have hd := congrArg Matrix.det (show Matrix.J I ℂ * Matrix.J I ℂ = -1 by
     rw [Matrix.J, fromBlocks_multiply]; simp only [mul_zero, mul_neg, mul_one, zero_add, add_zero]
     rw [← fromBlocks_one, fromBlocks_neg, neg_zero])
   rw [det_mul, det_neg, det_one] at hd; intro h0; rw [h0, mul_zero] at hd
   exact (mul_ne_zero (pow_ne_zero _ (by norm_num)) one_ne_zero) hd.symm
+
 private lemma isUnit_toBlocks21_mul_conjTranspose_add_toBlocks22 {g : Matrix (I ⊕ I) (I ⊕ I) ℂ}
     {ν : ℝ} (hν : 0 < ν) (hg : gᴴ * Matrix.J I ℂ * g = (ν : ℂ) • Matrix.J I ℂ)
     {Z : Matrix I I ℂ} (hZ : Z.IsHermitianUpperHalf) : IsUnit (g.toBlocks₂₁ * Zᴴ +
@@ -587,6 +627,7 @@ theorem hermitianLambda_mul [Nonempty I] (g₁ g₂ : GUPos (Matrix.J I ℂ))
 def hermitianMuGL [Nonempty I] (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     GL I ℂ := GeneralLinearGroup.mk'' (hermitianMu (g.1.1 : Matrix _ _ ℂ) Z.val)
     ((isUnit_iff_isUnit_det _).mp (isUnit_hermitianMu_GUPos g Z))
+
 @[simp, grind =] theorem coe_hermitianMuGL [Nonempty I] (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) : (hermitianMuGL g Z : Matrix I I ℂ) =
       hermitianMu (g.1.1 : Matrix _ _ ℂ) Z.val := by unfold hermitianMuGL; simp
@@ -595,6 +636,7 @@ def hermitianMuGL [Nonempty I] (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperH
 def hermitianLambdaGL [Nonempty I] (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     GL I ℂ := GeneralLinearGroup.mk'' (hermitianLambda (g.1.1 : Matrix _ _ ℂ) Z.val)
     ((isUnit_iff_isUnit_det _).mp (isUnit_hermitianLambda_GUPos g Z))
+
 @[simp, grind =] theorem coe_hermitianLambdaGL [Nonempty I] (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) : (hermitianLambdaGL g Z : Matrix I I ℂ) =
       hermitianLambda (g.1.1 : Matrix _ _ ℂ) Z.val := by unfold hermitianLambdaGL; simp
@@ -606,6 +648,7 @@ variable (I) [Nonempty I]
 def hermitianMuAutomorphyFactor :
     AutomorphyFactor (GUPos (Matrix.J I ℂ)) (HermitianUpperHalfSpace I) (GL I ℂ) :=
   ⟨hermitianMuGL, fun _ ↦ Units.ext (by simp), fun g₁ g₂ Z ↦ Units.ext (hermitianMu_mul g₁ g₂ Z)⟩
+
 @[simp, grind =] theorem hermitianMuAutomorphyFactor_apply (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) : hermitianMuAutomorphyFactor I g Z = hermitianMuGL g Z := by
   rfl
@@ -615,6 +658,7 @@ def hermitianLambdaAutomorphyFactor :
     AutomorphyFactor (GUPos (Matrix.J I ℂ)) (HermitianUpperHalfSpace I) (GL I ℂ) :=
   ⟨hermitianLambdaGL, fun _ ↦ Units.ext (by simp),
     fun g₁ g₂ Z ↦ Units.ext (hermitianLambda_mul g₁ g₂ Z)⟩
+
 @[simp, grind =] theorem hermitianLambdaAutomorphyFactor_apply (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) :
     hermitianLambdaAutomorphyFactor I g Z = hermitianLambdaGL g Z := by rfl
@@ -627,11 +671,14 @@ def hermitianAutomorphyFactor :
       ((hermitianMuAutomorphyFactor I).map_one' Z),
     fun g₁ g₂ Z ↦ Prod.ext ((hermitianLambdaAutomorphyFactor I).map_mul' g₁ g₂ Z)
       ((hermitianMuAutomorphyFactor I).map_mul' g₁ g₂ Z)⟩
+
 @[simp, grind =] theorem hermitianAutomorphyFactor_apply (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) :
     hermitianAutomorphyFactor I g Z = (hermitianLambdaGL g Z, hermitianMuGL g Z) := by rfl
+
 theorem hermitianAutomorphyFactor_fst (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     (hermitianAutomorphyFactor I g Z).1 = hermitianLambdaGL g Z := by rfl
+
 theorem hermitianAutomorphyFactor_snd (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     (hermitianAutomorphyFactor I g Z).2 = hermitianMuGL g Z := by rfl
 
@@ -640,6 +687,7 @@ def hermitianScalarAutomorphyFactor (k₁ k₂ : ℤ) :
     AutomorphyFactor (GUPos (Matrix.J I ℂ)) (HermitianUpperHalfSpace I) ℂˣ :=
   (hermitianLambdaAutomorphyFactor I).compMonoidHom GeneralLinearGroup.det ^ k₁ *
     (hermitianMuAutomorphyFactor I).compMonoidHom GeneralLinearGroup.det ^ k₂
+
 @[simp, grind =] theorem val_hermitianScalarAutomorphyFactor_apply (k₁ k₂ : ℤ)
     (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     (hermitianScalarAutomorphyFactor I k₁ k₂ g Z : ℂ) =
@@ -652,6 +700,7 @@ def hermitianWeightFactor (k₁ k₂ : ℤ) :
     AutomorphyFactor (GUPos (Matrix.J I ℂ)) (HermitianUpperHalfSpace I) ℂˣ :=
   (hermitianMuAutomorphyFactor I).compMonoidHom GeneralLinearGroup.det ^ k₁ *
     (hermitianLambdaAutomorphyFactor I).compMonoidHom GeneralLinearGroup.det ^ (-k₂)
+
 @[simp, grind =] theorem val_hermitianWeightFactor_apply (k₁ k₂ : ℤ)
     (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     (hermitianWeightFactor I k₁ k₂ g Z : ℂ) = (hermitianMu (g.1.1 : Matrix _ _ ℂ) Z.val).det ^ k₁ *
@@ -672,9 +721,11 @@ Shimura's convention `(f ∣_{k₁, k₂} g)(Z) = (det μ(g, Z))^{-k₁} (det λ
 def hermitianWeightSlash (g : GUPos (Matrix.J I ℂ)) :
     (HermitianUpperHalfSpace I → V) →ₗ[ℂ] (HermitianUpperHalfSpace I → V) :=
   (hermitianWeightFactor I k₁ k₂).slashLinearMap 1 g
+
 theorem hermitianWeightSlash_eq_slashLinearMap (g : GUPos (Matrix.J I ℂ)) :
     hermitianWeightSlash I (V := V) k₁ k₂ g =
       (hermitianWeightFactor I k₁ k₂).slashLinearMap 1 g := by rfl
+
 @[simp, grind =] theorem hermitianWeightSlash_apply (g : GUPos (Matrix.J I ℂ))
     (f : HermitianUpperHalfSpace I → V) (Z : HermitianUpperHalfSpace I) :
     hermitianWeightSlash I k₁ k₂ g f Z = ((hermitianMu (g.1.1 : Matrix _ _ ℂ) Z.val).det ^ (-k₁) *
@@ -682,17 +733,21 @@ theorem hermitianWeightSlash_eq_slashLinearMap (g : GUPos (Matrix.J I ℂ)) :
   rw [hermitianWeightSlash_eq_slashLinearMap, AutomorphyFactor.slashLinearMap_apply, Units.smul_def,
     Units.val_zpow_eq_zpow_val, val_hermitianWeightFactor_apply, mul_zpow, ← zpow_mul_field,
     ← zpow_mul_field, mul_neg_one, mul_neg_one, neg_neg]
+
 @[simp] theorem hermitianWeightSlash_one :
     hermitianWeightSlash I (V := V) k₁ k₂ 1 = LinearMap.id :=
   (hermitianWeightFactor I k₁ k₂).slashLinearMap_one 1
+
 theorem hermitianWeightSlash_mul (g₁ g₂ : GUPos (Matrix.J I ℂ))
     (f : HermitianUpperHalfSpace I → V) : hermitianWeightSlash I k₁ k₂ (g₁ * g₂) f =
       hermitianWeightSlash I k₁ k₂ g₂ (hermitianWeightSlash I k₁ k₂ g₁ f) :=
   (hermitianWeightFactor I k₁ k₂).slash_mul 1 g₁ g₂ f
+
 theorem hermitianWeightSlash_add (g : GUPos (Matrix.J I ℂ))
     (f₁ f₂ : HermitianUpperHalfSpace I → V) : hermitianWeightSlash I k₁ k₂ g (f₁ + f₂) =
       hermitianWeightSlash I k₁ k₂ g f₁ + hermitianWeightSlash I k₁ k₂ g f₂ :=
   (hermitianWeightSlash I k₁ k₂ g).map_add f₁ f₂
+
 theorem hermitianWeightSlash_smul (g : GUPos (Matrix.J I ℂ)) (c : ℂ)
     (f : HermitianUpperHalfSpace I → V) : hermitianWeightSlash I k₁ k₂ g (c • f) =
       c • hermitianWeightSlash I k₁ k₂ g f := (hermitianWeightSlash I k₁ k₂ g).map_smul c f
@@ -709,6 +764,7 @@ open scoped Matrix.Norms.L2Operator
 def mulLeftCLMC {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     [DecidableEq n] [DecidableEq k] (A : Matrix m n ℂ) : Matrix n k ℂ →L[ℂ] Matrix m k ℂ :=
   LinearMap.mkContinuous ⟨⟨(A * ·), Matrix.mul_add A⟩, Matrix.mul_smul A⟩ ‖A‖ (l2_opNorm_mul A)
+
 @[simp, grind =] theorem mulLeftCLMC_apply {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     [DecidableEq n] [DecidableEq k] (A : Matrix m n ℂ) (X : Matrix n k ℂ) :
     mulLeftCLMC A X = A * X := by rfl
@@ -718,6 +774,7 @@ def mulRightCLMC {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     [DecidableEq n] [DecidableEq k] (C : Matrix n k ℂ) : Matrix m n ℂ →L[ℂ] Matrix m k ℂ :=
   LinearMap.mkContinuous ⟨⟨(· * C), fun X Y ↦ Matrix.add_mul X Y C⟩,
     fun c X ↦ Matrix.smul_mul c X C⟩ ‖C‖ (fun X ↦ (l2_opNorm_mul X C).trans_eq (mul_comm _ _))
+
 @[simp, grind =] theorem mulRightCLMC_apply {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     [DecidableEq n] [DecidableEq k] (C : Matrix n k ℂ) (X : Matrix m n ℂ) :
     mulRightCLMC C X = X * C := by rfl
@@ -726,6 +783,7 @@ def mulRightCLMC {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
 def mulLeftRightCLMC {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (P : Matrix m m ℂ) (Q : Matrix n n ℂ) : Matrix m n ℂ →L[ℂ] Matrix m n ℂ :=
   (mulRightCLMC Q).comp (mulLeftCLMC P)
+
 @[simp, grind =] theorem mulLeftRightCLMC_apply {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (P : Matrix m m ℂ) (Q : Matrix n n ℂ) (X : Matrix m n ℂ) :
     mulLeftRightCLMC P Q X = P * X * Q := by unfold mulLeftRightCLMC; simp
@@ -821,6 +879,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 /-- Left Jacobian matrix factor `g₁₁ - (g • Z) g₂₁ ∈ M_I(ℂ)` of `splitUnitaryAct g` at `Z`. -/
 def hermitianLeftFactor (g : Matrix (I ⊕ I) (I ⊕ I) ℂ) (Z : Matrix I I ℂ) : Matrix I I ℂ :=
   g.toBlocks₁₁ - splitUnitaryAct g Z * g.toBlocks₂₁
+
 theorem hermitianLeftFactor_def (g : Matrix (I ⊕ I) (I ⊕ I) ℂ) (Z : Matrix I I ℂ) :
     hermitianLeftFactor g Z = g.toBlocks₁₁ - splitUnitaryAct g Z * g.toBlocks₂₁ := by rfl
 
@@ -874,6 +933,7 @@ theorem det_hermitianLeftFactor_eq [Nonempty I] (g : GUPos (Matrix.J I ℂ))
 def hermitianActFDeriv [Nonempty I] (g : GUPos (Matrix.J I ℂ)) (Z : HermitianUpperHalfSpace I) :
     Matrix I I ℂ →L[ℂ] Matrix I I ℂ := mulLeftRightCLMC
   (hermitianLeftFactor (g.1.1 : Matrix _ _ ℂ) Z.val) ((hermitianMu (g.1.1 : Matrix _ _ ℂ) Z.val)⁻¹)
+
 @[simp, grind =] theorem hermitianActFDeriv_apply [Nonempty I] (g : GUPos (Matrix.J I ℂ))
     (Z : HermitianUpperHalfSpace I) (H : Matrix I I ℂ) : hermitianActFDeriv g Z H =
       hermitianLeftFactor (g.1.1 : Matrix _ _ ℂ) Z.val * H *
@@ -925,6 +985,7 @@ variable {s t : Type*} [Fintype s] [DecidableEq s] [Fintype t] [DecidableEq t]
 /-- Left Jacobian matrix factor `α₁₁ - (α • Z) α₂₁ ∈ M_{s ⊕ t}(ℂ)` of `tubeAct α` at `Z`. -/
 def tubeLeftFactor (α : Matrix ((s ⊕ t) ⊕ s) ((s ⊕ t) ⊕ s) ℂ) (Z : Matrix (s ⊕ t) s ℂ) :
     Matrix (s ⊕ t) (s ⊕ t) ℂ := α.toBlocks₁₁ - tubeAct α Z * α.toBlocks₂₁
+
 omit [DecidableEq t] in
 theorem tubeLeftFactor_def (α : Matrix ((s ⊕ t) ⊕ s) ((s ⊕ t) ⊕ s) ℂ) (Z : Matrix (s ⊕ t) s ℂ) :
     tubeLeftFactor α Z = α.toBlocks₁₁ - tubeAct α Z * α.toBlocks₂₁ := by rfl
@@ -984,6 +1045,7 @@ def tubeActFDeriv [Nonempty s] (α : GUPos (skewTubeForm s (γ₀ : Matrix t t �
     (Z : UnitaryTubeSpace (s := s) γ₀) : Matrix (s ⊕ t) s ℂ →L[ℂ] Matrix (s ⊕ t) s ℂ :=
   mulLeftRightCLMC (tubeLeftFactor (α.1.1 : Matrix _ _ ℂ) Z.val)
     ((tubeMu (α.1.1 : Matrix _ _ ℂ) Z.val)⁻¹)
+
 @[simp, grind =] theorem tubeActFDeriv_apply [Nonempty s]
     (α : GUPos (skewTubeForm s (γ₀ : Matrix t t ℂ))) (Z : UnitaryTubeSpace (s := s) γ₀)
     (H : Matrix (s ⊕ t) s ℂ) : tubeActFDeriv γ₀ α Z H =
@@ -1087,6 +1149,7 @@ open scoped Matrix.Norms.L2Operator
 /-- Canonical matrix coordinate basis on `Matrix m n ℂ`, indexed by `m × n`. -/
 def matrixEntryBasis (m n : Type*) [Fintype m] [Fintype n] :
     Module.Basis (m × n) ℂ (Matrix m n ℂ) := Matrix.stdBasis ℂ m n
+
 theorem matrixEntryBasis_apply {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (i : m) (j : n) : matrixEntryBasis m n (i, j) = Matrix.single i j (1 : ℂ) := by
   unfold matrixEntryBasis; exact Matrix.stdBasis_eq_single ℂ i j
@@ -1258,11 +1321,13 @@ section Examples
 
 private abbrev exampleSplitMat (I : Type*) [DecidableEq I] :
     Matrix (I ⊕ I) (I ⊕ I) ℂ := fromBlocks ((3 : ℂ) • (1 : Matrix I I ℂ)) 1 1 1
+
 private lemma exampleSplit_mul_J (I : Type*) [Fintype I] [DecidableEq I] :
     exampleSplitMat I * Matrix.J I ℂ * (exampleSplitMat I)ᴴ = (2 : ℂ) • Matrix.J I ℂ := by
   rw [exampleSplitMat, Matrix.J, fromBlocks_conjTranspose, fromBlocks_multiply,
     fromBlocks_multiply, fromBlocks_smul, fromBlocks_inj]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> simp <;> ring
+
 private def exampleSplitGUPos (I : Type*) [Fintype I] [DecidableEq I] [Nonempty I] :
     GUPos (Matrix.J I ℂ) :=
   let invM := fromBlocks ((2⁻¹ : ℂ) • (1 : Matrix I I ℂ)) (-(2⁻¹ : ℂ) • 1)
@@ -1276,6 +1341,7 @@ private def exampleSplitGUPos (I : Type*) [Fintype I] [DecidableEq I] [Nonempty 
   ⟨⟨gGL, hGU⟩, mem_GUPos_iff.mpr <| by
     rw [(similitude_eq_iff ⟨gGL, hGU⟩ (Units.mk0 2 (by norm_num))).mpr (exampleSplit_mul_J I)]
     norm_num⟩
+
 private lemma exampleSplit_checks (I : Type*) [Fintype I] [DecidableEq I] [Nonempty I]
     (k₁ k₂ : ℤ) (ω : Matrix I I ℂ [⋀^(I × I)]→ₗ[ℂ] ℂ) :
     let g := exampleSplitGUPos I; let Z : HermitianUpperHalfSpace I := .imagOne

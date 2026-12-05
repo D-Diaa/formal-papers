@@ -913,6 +913,7 @@ end MatrixFinTwoWaring
 section Witnesses
 
 private local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 private local instance : Fact (Nat.Prime 17) := ⟨by decide⟩
 
 /-- `[Nontrivial]` sharpness witness on `ZMod 5` at `k = 4` (where `(4 - 1)^4 = 81 ≥ 5`):

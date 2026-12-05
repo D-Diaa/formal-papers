@@ -49,6 +49,7 @@ namespace HardySpace
 open TauCeti
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
 
 /-! ### Section 1: Euclidean Division Equivalence and Modular Splitting -/

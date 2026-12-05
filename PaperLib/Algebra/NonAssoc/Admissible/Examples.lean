@@ -84,52 +84,69 @@ variable {S R : Type*}
 
 /-- Zero element `⟨0, 0⟩` of `CommLieAdmissibleWitness R`. -/
 instance instZero [Zero R] : Zero (CommLieAdmissibleWitness R) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited witness `0` on `CommLieAdmissibleWitness R`. -/
 instance instInhabited [Zero R] : Inhabited (CommLieAdmissibleWitness R) := ⟨0⟩
+
 /-- Coordinatewise addition on `CommLieAdmissibleWitness R`. -/
 instance instAdd [Add R] : Add (CommLieAdmissibleWitness R) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Coordinatewise negation on `CommLieAdmissibleWitness R`. -/
 instance instNeg [Neg R] : Neg (CommLieAdmissibleWitness R) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Coordinatewise subtraction on `CommLieAdmissibleWitness R`. -/
 instance instSub [Sub R] : Sub (CommLieAdmissibleWitness R) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Coordinatewise scalar action on `CommLieAdmissibleWitness R`. -/
 instance instSMul [SMul S R] : SMul S (CommLieAdmissibleWitness R) :=
   ⟨fun s x ↦ ⟨s • x.fst, s • x.snd⟩⟩
+
 /-- Commutative bilinear product `⟨a₁, a₂⟩ * ⟨b₁, b₂⟩ = ⟨a₁ * b₂ + a₂ * b₁, a₁ * b₁⟩`. -/
 instance instMul [Add R] [Mul R] : Mul (CommLieAdmissibleWitness R) :=
   ⟨fun x y ↦ ⟨x.fst * y.snd + x.snd * y.fst, x.fst * y.fst⟩⟩
 
 /-- First coordinate of `0` in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem zero_fst [Zero R] : (0 : CommLieAdmissibleWitness R).fst = 0 := rfl
+
 /-- Second coordinate of `0` in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem zero_snd [Zero R] : (0 : CommLieAdmissibleWitness R).snd = 0 := rfl
+
 /-- First coordinate of a sum in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem add_fst [Add R] (x y : CommLieAdmissibleWitness R) :
     (x + y).fst = x.fst + y.fst := rfl
+
 /-- Second coordinate of a sum in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem add_snd [Add R] (x y : CommLieAdmissibleWitness R) :
     (x + y).snd = x.snd + y.snd := rfl
+
 /-- First coordinate of a negation in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem neg_fst [Neg R] (x : CommLieAdmissibleWitness R) : (-x).fst = -x.fst := rfl
+
 /-- Second coordinate of a negation in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem neg_snd [Neg R] (x : CommLieAdmissibleWitness R) : (-x).snd = -x.snd := rfl
+
 /-- First coordinate of a difference in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem sub_fst [Sub R] (x y : CommLieAdmissibleWitness R) :
     (x - y).fst = x.fst - y.fst := rfl
+
 /-- Second coordinate of a difference in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem sub_snd [Sub R] (x y : CommLieAdmissibleWitness R) :
     (x - y).snd = x.snd - y.snd := rfl
+
 /-- First coordinate of a scalar multiple in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem smul_fst [SMul S R] (s : S) (x : CommLieAdmissibleWitness R) :
     (s • x).fst = s • x.fst := rfl
+
 /-- Second coordinate of a scalar multiple in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem smul_snd [SMul S R] (s : S) (x : CommLieAdmissibleWitness R) :
     (s • x).snd = s • x.snd := rfl
+
 /-- First coordinate of a product in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem mul_fst [Add R] [Mul R] (x y : CommLieAdmissibleWitness R) :
     (x * y).fst = x.fst * y.snd + x.snd * y.fst := rfl
+
 /-- Second coordinate of a product in `CommLieAdmissibleWitness R`. -/
 @[simp, grind =] theorem mul_snd [Add R] [Mul R] (x y : CommLieAdmissibleWitness R) :
     (x * y).snd = x.fst * y.fst := rfl
@@ -144,6 +161,7 @@ instance instAddCommGroup [AddCommGroup R] : AddCommGroup (CommLieAdmissibleWitn
   Function.Injective.addCommGroup (fun x : CommLieAdmissibleWitness R ↦ (x.fst, x.snd))
     (fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by simp_all) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+
 /-- Coordinatewise `Module` structure on `CommLieAdmissibleWitness R`. -/
 instance instModule [Semiring S] [AddCommGroup R] [Module S R] :
     Module S (CommLieAdmissibleWitness R) :=
@@ -165,6 +183,7 @@ instance instNonUnitalNonAssocCommRing [CommRing R] :
 instance instIsScalarTower [CommRing R] :
     IsScalarTower R (CommLieAdmissibleWitness R) (CommLieAdmissibleWitness R) where
   smul_assoc r x y := by ext <;> simp <;> ring
+
 /-- Right scalar commutativity on `CommLieAdmissibleWitness R`. -/
 instance instSMulCommClass [CommRing R] :
     SMulCommClass R (CommLieAdmissibleWitness R) (CommLieAdmissibleWitness R) where
@@ -173,6 +192,7 @@ instance instSMulCommClass [CommRing R] :
 /-- `CommLieAdmissibleWitness R` is a `LieAdmissibleRing` by commutativity. -/
 instance instLieAdmissibleRing [CommRing R] : LieAdmissibleRing (CommLieAdmissibleWitness R) :=
   NonUnitalNonAssocCommRing.instLieAdmissibleRing
+
 /-- `CommLieAdmissibleWitness R` is a `LieAdmissibleAlgebra R`. -/
 instance instLieAdmissibleAlgebra [CommRing R] :
     LieAdmissibleAlgebra R (CommLieAdmissibleWitness R) where

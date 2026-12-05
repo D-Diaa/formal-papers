@@ -612,6 +612,7 @@ theorem mem_hypercubeBasis {n : ℕ} {x : Fin n → Bool} :
 
 private def boolWeight {n : ℕ} (u : Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun j ↦ u j = true).card
+
 private lemma hammingDist_basis_of_true {n : ℕ} {u : Fin n → Bool} {i : Fin n} (hi : u i = true) :
     hammingDist (Function.update (fun _ ↦ false) i true) u + 1 = boolWeight u := by
   have hfilt : (Finset.univ.filter fun j ↦ Function.update (fun _ ↦ false) i true j ≠ u j) =
@@ -619,6 +620,7 @@ private lemma hammingDist_basis_of_true {n : ℕ} {u : Fin n → Bool} {i : Fin 
     ext j; by_cases hji : j = i <;> simp [hji, hi]
   rw [hammingDist, hfilt, boolWeight]
   exact Finset.card_erase_add_one (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+
 private lemma hammingDist_basis_of_false {n : ℕ} {u : Fin n → Bool} {i : Fin n} (hi : u i = false) :
     hammingDist (Function.update (fun _ ↦ false) i true) u = boolWeight u + 1 := by
   have hfilt : (Finset.univ.filter fun j ↦ Function.update (fun _ ↦ false) i true j ≠ u j) =
@@ -626,6 +628,7 @@ private lemma hammingDist_basis_of_false {n : ℕ} {u : Fin n → Bool} {i : Fin
     ext j; by_cases hji : j = i <;> simp [hji, hi]
   have hnot : i ∉ Finset.univ.filter fun j ↦ u j = true := by simp [hi]
   rw [hammingDist, hfilt, boolWeight, Finset.card_insert_of_notMem hnot, add_comm]
+
 private lemma hypercube_basis_dist_vertex_mod_two {n : ℕ} (u : Fin n → Bool) (i : Fin n) :
     (hypercubeGraph n).dist (Function.update (fun _ ↦ false) i true) u % 2 =
       (boolWeight u + 1) % 2 := by
@@ -633,6 +636,7 @@ private lemma hypercube_basis_dist_vertex_mod_two {n : ℕ} (u : Fin n → Bool)
   cases hui : u i
   · rw [hammingDist_basis_of_false hui]
   · have h := hammingDist_basis_of_true hui; omega
+
 private lemma boolWeight_update_true {n : ℕ} {a : Fin n → Bool} {k : Fin n} (ha : a k = false) :
     boolWeight (Function.update a k true) = boolWeight a + 1 := by
   have hfilt : (Finset.univ.filter fun j ↦ Function.update a k true j = true) =
@@ -640,6 +644,7 @@ private lemma boolWeight_update_true {n : ℕ} {a : Fin n → Bool} {k : Fin n} 
     ext j; by_cases hjk : j = k <;> simp [hjk]
   have hnot : k ∉ Finset.univ.filter fun j ↦ a j = true := by simp [ha]
   rw [boolWeight, hfilt, boolWeight, Finset.card_insert_of_notMem hnot, add_comm]
+
 private lemma exists_edge_repr_hypercube {n : ℕ} (e : (hypercubeGraph n).edgeSet) :
     ∃ (a : Fin n → Bool) (k : Fin n),
       a k = false ∧ e.1 = s(a, Function.update a k true) := by
@@ -657,6 +662,7 @@ private lemma exists_edge_repr_hypercube {n : ℕ} (e : (hypercubeGraph n).edgeS
       have hupd : Function.update (Function.update x k false) k true = x := by
         ext j; by_cases hjk : j = k <;> simp [hjk, hxkt]
       simp [hxkt, hupd]
+
 private lemma hypercube_basis_edgeDist_self {n : ℕ} {a : Fin n → Bool} {k : Fin n}
     (ha : a k = false) :
     (hypercubeGraph n).edgeDist (Function.update (fun _ ↦ false) k true)
@@ -665,6 +671,7 @@ private lemma hypercube_basis_edgeDist_self {n : ℕ} {a : Fin n → Bool} {k : 
   have h1 := hammingDist_basis_of_true (u := Function.update a k true) (i := k) (by simp)
   rw [boolWeight_update_true ha] at h1
   omega
+
 private lemma hypercube_basis_edgeDist_ne_of_false {n : ℕ} {a : Fin n → Bool} {k i : Fin n}
     (ha : a k = false) (hik : i ≠ k) (hai : a i = false) :
     (hypercubeGraph n).edgeDist (Function.update (fun _ ↦ false) i true)
@@ -673,6 +680,7 @@ private lemma hypercube_basis_edgeDist_ne_of_false {n : ℕ} {a : Fin n → Bool
     hammingDist_basis_of_false (by simp [Function.update_of_ne hik, hai]),
     boolWeight_update_true ha]
   omega
+
 private lemma hypercube_basis_edgeDist_ne_of_true {n : ℕ} {a : Fin n → Bool} {k i : Fin n}
     (ha : a k = false) (hik : i ≠ k) (hai : a i = true) :
     (hypercubeGraph n).edgeDist (Function.update (fun _ ↦ false) i true)
@@ -683,6 +691,7 @@ private lemma hypercube_basis_edgeDist_ne_of_true {n : ℕ} {a : Fin n → Bool}
     (by simp [Function.update_of_ne hik, hai])
   rw [boolWeight_update_true ha] at h2
   omega
+
 private lemma hypercube_basis_edgeDist_ne_mod_two {n : ℕ} {a : Fin n → Bool} {k i : Fin n}
     (ha : a k = false) (hik : i ≠ k) :
     (hypercubeGraph n).edgeDist (Function.update (fun _ ↦ false) i true)

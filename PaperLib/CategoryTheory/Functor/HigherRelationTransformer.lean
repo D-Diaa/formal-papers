@@ -112,6 +112,7 @@ variable {k : ℕ}
 
 @[simp] theorem obj_def (H : HigherOrderRelTransformer.{u} k) (F : RelTransformer.{u} k) :
     H.obj F = H.toFunctor.obj F := rfl
+
 @[simp] theorem map_def (H : HigherOrderRelTransformer.{u} k) {F G : RelTransformer.{u} k}
     (δ : F ⟶ G) : H.map δ = H.toFunctor.map δ := rfl
 
@@ -160,14 +161,18 @@ instance instCategory : Category.{u + 1, u + 1} (HigherOrderRelTransformer.{u} k
   assoc _ _ _ := by ext <;> simp
 
 @[simp] theorem id_fst (H : HigherOrderRelTransformer.{u} k) : (𝟙 H : H ⟶ H).fst = 𝟙 H.fst := rfl
+
 @[simp] theorem id_snd (H : HigherOrderRelTransformer.{u} k) : (𝟙 H : H ⟶ H).snd = 𝟙 H.snd := rfl
+
 @[simp] theorem id_toNatTrans (H : HigherOrderRelTransformer.{u} k) :
     (𝟙 H : H ⟶ H).toNatTrans = 𝟙 H.toFunctor := rfl
 
 @[simp] theorem comp_fst {H K L : HigherOrderRelTransformer.{u} k} (α : H ⟶ K) (β : K ⟶ L) :
     (α ≫ β).fst = α.fst ≫ β.fst := rfl
+
 @[simp] theorem comp_snd {H K L : HigherOrderRelTransformer.{u} k} (α : H ⟶ K) (β : K ⟶ L) :
     (α ≫ β).snd = α.snd ≫ β.snd := rfl
+
 @[simp] theorem comp_toNatTrans {H K L : HigherOrderRelTransformer.{u} k}
     (α : H ⟶ K) (β : K ⟶ L) : (α ≫ β).toNatTrans = α.toNatTrans ≫ β.toNatTrans := rfl
 
@@ -182,6 +187,7 @@ instance instCategory : Category.{u + 1, u + 1} (HigherOrderRelTransformer.{u} k
   map_snd_eq _ := by simp
 
 theorem id_obj (F : RelTransformer.{u} k) : (id.{u} k).obj F = F := rfl
+
 theorem id_map {F G : RelTransformer.{u} k} (δ : F ⟶ G) : (id.{u} k).map δ = δ := rfl
 
 /-- Composition of higher-order relation transformers. -/
@@ -220,6 +226,7 @@ theorem id_map {F G : RelTransformer.{u} k} (δ : F ⟶ G) : (id.{u} k).map δ =
 
 theorem comp_obj (H K : HigherOrderRelTransformer.{u} k) (F : RelTransformer.{u} k) :
     (H.comp K).obj F = K.obj (H.obj F) := rfl
+
 theorem comp_map (H K : HigherOrderRelTransformer.{u} k) {F G : RelTransformer.{u} k}
     (δ : F ⟶ G) : (H.comp K).map δ = K.map (H.map δ) := rfl
 
@@ -234,6 +241,7 @@ theorem comp_map (H K : HigherOrderRelTransformer.{u} k) {F G : RelTransformer.{
   map_snd_eq _ := by simp
 
 theorem const_obj (F X : RelTransformer.{u} k) : (const.{u} k F).obj X = F := rfl
+
 theorem const_map (F : RelTransformer.{u} k) {X Y : RelTransformer.{u} k} (δ : X ⟶ Y) :
     (const.{u} k F).map δ = 𝟙 F := rfl
 

@@ -78,12 +78,14 @@ noncomputable def liftPoly {F E : Type*} [Field F] [Field E] [Algebra F E]
     (L : IntermediateField F E) (f : E[X]) : L[X] :=
   let _ := Classical.propDecidable
   ∑ i ∈ f.support, monomial i (if h : f.coeff i ∈ L then ⟨f.coeff i, h⟩ else 0)
+
 /-- Definitional unfolding of `IntermediateField.liftPoly`. -/
 theorem liftPoly_def {F E : Type*} [Field F] [Field E] [Algebra F E]
     (L : IntermediateField F E) (f : E[X]) :
     L.liftPoly f =
       let _ := Classical.propDecidable
       ∑ i ∈ f.support, monomial i (if h : f.coeff i ∈ L then ⟨f.coeff i, h⟩ else 0) := rfl
+
 /-- When every coefficient of $f \in E[X]$ belongs to $L$, mapping `L.liftPoly f` along
 `algebraMap L E` recovers $f$. -/
 theorem map_liftPoly_of_forall_coeff_mem {F E : Type*} [Field F] [Field E] [Algebra F E]
@@ -107,6 +109,7 @@ generated over $\mathbb{Q}$ by `ZMod.quadPeriodRes p ζ`. -/
 noncomputable def quadPeriodField (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K]
     (ζ : K) : IntermediateField ℚ K :=
   IntermediateField.adjoin ℚ {quadPeriodRes p ζ}
+
 /-- Definitional unfolding of `ZMod.quadPeriodField`. -/
 theorem quadPeriodField_def (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K] (ζ : K) :
     quadPeriodField p ζ = IntermediateField.adjoin ℚ {quadPeriodRes p ζ} := rfl
@@ -115,6 +118,7 @@ theorem quadPeriodField_def (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra 
 theorem quadPeriodRes_mem_quadPeriodField (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K]
     (ζ : K) : quadPeriodRes p ζ ∈ quadPeriodField p ζ :=
   IntermediateField.mem_adjoin_simple_self ℚ (quadPeriodRes p ζ)
+
 /-- For $p = 1$, the quadratic period intermediate field collapses to $\perp = \mathbb{Q}$. -/
 @[simp, grind =] theorem quadPeriodField_one_left {K : Type*} [Field K] [Algebra ℚ K] (ζ : K) :
     quadPeriodField 1 ζ = ⊥ := by
@@ -133,6 +137,7 @@ def unitQuadResiduesSubgroup (p : ℕ) : Subgroup (ZMod p)ˣ where
   one_mem' := by rw [Set.mem_ofPred_eq, Units.val_one]; exact isQuadResidue_one p
   inv_mem' {u} hu := by
     rw [Set.mem_ofPred_eq] at hu ⊢; rw [← inv_coe_unit]; exact hu.inv
+
 /-- Membership characterization for `ZMod.unitQuadResiduesSubgroup`. -/
 @[simp, grind =] theorem mem_unitQuadResiduesSubgroup {p : ℕ} {u : (ZMod p)ˣ} :
     u ∈ unitQuadResiduesSubgroup p ↔ ((u : ZMod p)).IsQuadResidue := Iff.rfl
@@ -171,10 +176,12 @@ noncomputable def halfCyclotomicLiftRes (p : ℕ) [NeZero p] {K : Type*} [Field 
 noncomputable def halfCyclotomicLiftNonres (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K]
     (ζ : K) : (quadPeriodField p ζ)[X] :=
   (quadPeriodField p ζ).liftPoly (halfCyclotomicNonres p ζ)
+
 /-- Definitional unfolding of `ZMod.halfCyclotomicLiftRes`. -/
 theorem halfCyclotomicLiftRes_def (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K]
     (ζ : K) :
     halfCyclotomicLiftRes p ζ = (quadPeriodField p ζ).liftPoly (halfCyclotomicRes p ζ) := rfl
+
 /-- Definitional unfolding of `ZMod.halfCyclotomicLiftNonres`. -/
 theorem halfCyclotomicLiftNonres_def (p : ℕ) [NeZero p] {K : Type*} [Field K] [Algebra ℚ K]
     (ζ : K) :
@@ -295,6 +302,7 @@ theorem quadPeriodField_eq_adjoin_algQuadGaussSum {K : Type*} [Field K] [Algebra
       (_root_.natCast_mem _ 2)
   · rw [IntermediateField.adjoin_simple_le_iff]
     exact algQuadGaussSum_mem_quadPeriodField hζ
+
 private lemma finrank_rat_congr {E : Type*} [Field E] {a₁ a₂ : Algebra ℚ E} :
     @Module.finrank ℚ E _ _ a₁.toModule = @Module.finrank ℚ E _ _ a₂.toModule := by
   have h : a₁ = a₂ := Subsingleton.elim _ _; subst h; rfl
@@ -443,6 +451,7 @@ noncomputable def quadPeriodFieldGalEquiv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 
           mem_quadResidues, mem_unitQuadResiduesSubgroup]
         exact ⟨by rintro ⟨x, hx, rfl⟩; exact hx,
           fun hu ↦ ⟨χ.symm u, by simpa [χ] using hu, χ.apply_symm_apply u⟩⟩
+
 /-- Definitional unfolding of `ZMod.quadPeriodFieldGalEquiv`. -/
 theorem quadPeriodFieldGalEquiv_def {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K : Type*} [Field K]
     [Algebra ℚ K] [IsCyclotomicExtension {p} ℚ K] {ζ : K} (hζ : IsPrimitiveRoot ζ p) :
@@ -457,6 +466,7 @@ theorem quadPeriodFieldGalEquiv_def {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K 
             exact ⟨by rintro ⟨x, hx, rfl⟩; exact hx,
               fun hu ↦ ⟨χ.symm u, by simpa [χ] using hu, χ.apply_symm_apply u⟩⟩) := by
   rfl
+
 /-- Underlying $(\mathbb{Z}/p\mathbb{Z})^\times$-exponent of an element of
 $\mathrm{Gal}(K/\mathbb{Q}(\mathscr{R}_p(\zeta)))$ under `ZMod.quadPeriodFieldGalEquiv`. -/
 @[simp, grind =]
@@ -638,6 +648,7 @@ theorem X_sub_one_mul_halfCyclotomicLiftRes_mul_halfCyclotomicLiftNonres {p : �
     (X - 1) * halfCyclotomicLiftRes p ζ * halfCyclotomicLiftNonres p ζ = X ^ p - 1 := by
   rw [mul_assoc, halfCyclotomicLiftRes_mul_halfCyclotomicLiftNonres hp2 hζ, mul_comm,
     cyclotomic_prime_mul_X_sub_one]
+
 private lemma reverse_map_injective {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : Function.Injective f) (P : R[X]) :
     P.reverse.map f = (P.map f).reverse := by
@@ -686,11 +697,13 @@ theorem reverse_halfCyclotomicLiftNonres_of_mod_four_eq_three {p : ℕ} [Fact p.
   rw [reverse_map_injective _ (algebraMap (quadPeriodField p ζ) K).injective, Polynomial.map_neg,
     map_algebraMap_halfCyclotomicLiftNonres hp2 hζ, map_algebraMap_halfCyclotomicLiftRes hp2 hζ,
     reverse_halfCyclotomicNonres_of_mod_four_eq_three hp4 hp3 hζ.pow_eq_one]
+
 private lemma isScalarTower_rat_intermediateField {K : Type*} [Field K] [a : Algebra ℚ K]
     (L : IntermediateField ℚ K) : IsScalarTower ℚ L K := by
   have : CharZero K := (RingHom.charZero_iff (algebraMap ℚ K).injective).mp inferInstance
   obtain rfl : a = DivisionRing.toRatAlgebra := Subsingleton.elim _ _
   exact L.toSubalgebra.isScalarTower_mid
+
 private lemma adjoin_quadPeriodField_pow_eq_top {p : ℕ} [Fact p.Prime] {K : Type*} [Field K]
     [Algebra ℚ K] [IsCyclotomicExtension {p} ℚ K] {ζ : K} (hζ : IsPrimitiveRoot ζ p) {c : ZMod p}
     (hc : IsUnit c) :
@@ -868,6 +881,7 @@ theorem trace_quadPeriodField_pow_of_mem_quadNonresidues {p : ℕ} [Fact p.Prime
   apply (algebraMap (quadPeriodField p ζ) K).injective
   rw [algebraMap_trace_quadPeriodField_pow hp2 hζ k, quadPeriodRes_pow_trichotomy hp2 hζ k,
     ite_eq_right hndvd, ite_eq_right hnR]; rfl
+
 private lemma trace_rat_congr {E : Type*} [Field E] {a₁ a₂ : Algebra ℚ E} (x : E) :
     @Algebra.trace ℚ E _ _ a₁ x = @Algebra.trace ℚ E _ _ a₂ x := by
   have h : a₁ = a₂ := Subsingleton.elim _ _; subst h; rfl

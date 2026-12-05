@@ -62,17 +62,27 @@ theorem toFinsupp_injective : Function.Injective (toFinsupp (E := E)) := by
   toFinsupp_injective (Finsupp.ext h)
 
 instance instZero : Zero (Gr E) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (Gr E) := ⟨fun f g ↦ ⟨f.toFinsupp + g.toFinsupp⟩⟩
+
 instance instNeg : Neg (Gr E) := ⟨fun f ↦ ⟨-f.toFinsupp⟩⟩
+
 instance instSub : Sub (Gr E) := ⟨fun f g ↦ ⟨f.toFinsupp - g.toFinsupp⟩⟩
+
 instance instNSMul : SMul ℕ (Gr E) := ⟨fun k f ↦ ⟨k • f.toFinsupp⟩⟩
+
 instance instZSMul : SMul ℤ (Gr E) := ⟨fun k f ↦ ⟨k • f.toFinsupp⟩⟩
 
 @[simp] theorem toFinsupp_zero : (0 : Gr E).toFinsupp = 0 := by rfl
+
 @[simp] theorem toFinsupp_add (f g : Gr E) : (f + g).toFinsupp = f.toFinsupp + g.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_neg (f : Gr E) : (-f).toFinsupp = -f.toFinsupp := by rfl
+
 @[simp] theorem toFinsupp_sub (f g : Gr E) : (f - g).toFinsupp = f.toFinsupp - g.toFinsupp := by rfl
+
 theorem toFinsupp_nsmul (k : ℕ) (f : Gr E) : (k • f).toFinsupp = k • f.toFinsupp := by rfl
+
 theorem toFinsupp_zsmul (k : ℤ) (f : Gr E) : (k • f).toFinsupp = k • f.toFinsupp := by rfl
 
 instance instAddCommGroup : AddCommGroup (Gr E) :=
@@ -85,8 +95,10 @@ def single (E : BijectiveSkewPBWExtension R A n) (α : Fin n → ℕ) (r : R) : 
 
 @[simp] theorem toFinsupp_single (E : BijectiveSkewPBWExtension R A n) (α : Fin n → ℕ) (r : R) :
     (single E α r).toFinsupp = Finsupp.single α r := by rfl
+
 @[simp] theorem single_zero (E : BijectiveSkewPBWExtension R A n) (α : Fin n → ℕ) :
     single E α 0 = 0 := by ext β; simp
+
 @[simp] theorem single_add (E : BijectiveSkewPBWExtension R A n) (α : Fin n → ℕ) (r s : R) :
     single E α (r + s) = single E α r + single E α s := by ext β; simp
 
@@ -212,6 +224,7 @@ private theorem mulTerm_eq_single (E : BijectiveSkewPBWExtension R A n)
   rw [hz, ← totalDeg_add, proj_baseHom_mul_pbwMonomial]
 
 instance instOne : One (Gr E) := ⟨single E 0 1⟩
+
 instance instMul : Mul (Gr E) :=
   ⟨fun f g ↦ f.toFinsupp.sum fun α r ↦ g.toFinsupp.sum fun β s ↦
     proj E (totalDeg α + totalDeg β)

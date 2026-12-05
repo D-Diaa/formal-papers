@@ -188,14 +188,17 @@ theorem polarOrthVec_periodic : Function.Periodic polarOrthVec (2 * Real.pi) := 
 coordinates $(\rho, t) \in \mathbb{R} \times \mathbb{R}$ to `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarChordFrame (γ : ℝ) (p : ℝ × ℝ) : EuclideanSpace ℝ (Fin 2) :=
   p.1 • polarUnitVec γ + p.2 • polarOrthVec γ
+
 lemma planarChordFrame_def (γ : ℝ) (p : ℝ × ℝ) :
     planarChordFrame γ p = p.1 • polarUnitVec γ + p.2 • polarOrthVec γ := by
   unfold planarChordFrame; rfl
+
 /-- First coordinate of `planarChordFrame γ p` equals `p.1 cos γ - p.2 sin γ`. -/
 @[simp, grind =] theorem planarChordFrame_apply_zero (γ : ℝ) (p : ℝ × ℝ) :
     planarChordFrame γ p 0 = p.1 * Real.cos γ - p.2 * Real.sin γ := by
   simp only [planarChordFrame_def, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
     polarUnitVec_apply_zero, polarOrthVec_apply_zero]; ring
+
 /-- Second coordinate of `planarChordFrame γ p` equals `p.1 sin γ + p.2 cos γ`. -/
 @[simp, grind =] theorem planarChordFrame_apply_one (γ : ℝ) (p : ℝ × ℝ) :
     planarChordFrame γ p 1 = p.1 * Real.sin γ + p.2 * Real.cos γ := by
@@ -252,6 +255,7 @@ noncomputable def planarChordFrameIso (γ : ℝ) :
 @[simp, grind =] theorem planarChordFrameIso_apply (γ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     planarChordFrameIso γ v = v 0 • polarUnitVec γ + v 1 • polarOrthVec γ := by
   unfold planarChordFrameIso; rfl
+
 /-- Inverse evaluation of `planarChordFrameIso γ` at `z`. -/
 @[simp, grind =] theorem planarChordFrameIso_symm_apply (γ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     (planarChordFrameIso γ).symm z = !₂[⟪z, polarUnitVec γ⟫, ⟪z, polarOrthVec γ⟫] := by
@@ -290,12 +294,15 @@ R_\gamma(\rho, t_2))$. -/
 noncomputable def planarChordMap (ρ γ t₁ t₂ : ℝ) :
     EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) :=
   (planarChordFrame γ (ρ, t₁), planarChordFrame γ (ρ, t₂))
+
 lemma planarChordMap_def (ρ γ t₁ t₂ : ℝ) :
     planarChordMap ρ γ t₁ t₂ = (planarChordFrame γ (ρ, t₁), planarChordFrame γ (ρ, t₂)) := by
   unfold planarChordMap; rfl
+
 @[simp, grind =] theorem planarChordMap_fst (ρ γ t₁ t₂ : ℝ) :
     (planarChordMap ρ γ t₁ t₂).1 = planarChordFrame γ (ρ, t₁) := by
   unfold planarChordMap; rfl
+
 @[simp, grind =] theorem planarChordMap_snd (ρ γ t₁ t₂ : ℝ) :
     (planarChordMap ρ γ t₁ t₂).2 = planarChordFrame γ (ρ, t₂) := by
   unfold planarChordMap; rfl
@@ -304,9 +311,11 @@ lemma planarChordMap_def (ρ γ t₁ t₂ : ℝ) :
 noncomputable def planarChordMapTuple (q : ℝ × ℝ × ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) :=
   planarChordMap q.1 q.2.1 q.2.2.1 q.2.2.2
+
 lemma planarChordMapTuple_def (q : ℝ × ℝ × ℝ × ℝ) :
     planarChordMapTuple q = planarChordMap q.1 q.2.1 q.2.2.1 q.2.2.2 := by
   unfold planarChordMapTuple; rfl
+
 @[simp, grind =] theorem planarChordMapTuple_mk (ρ γ t₁ t₂ : ℝ) :
     planarChordMapTuple (ρ, γ, t₁, t₂) = planarChordMap ρ γ t₁ t₂ := by
   unfold planarChordMapTuple; rfl
@@ -346,10 +355,12 @@ $2\pi - \arccos(z_0 / \lVert z \rVert)$ when $z_1 < 0$. -/
 noncomputable def planarPolarAngle (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if z = 0 then 0 else if 0 ≤ z 1 then Real.arccos (z 0 / ‖z‖)
   else 2 * Real.pi - Real.arccos (z 0 / ‖z‖)
+
 lemma planarPolarAngle_def (z : EuclideanSpace ℝ (Fin 2)) :
     planarPolarAngle z = if z = 0 then 0 else if 0 ≤ z 1 then Real.arccos (z 0 / ‖z‖)
       else 2 * Real.pi - Real.arccos (z 0 / ‖z‖) := by
   unfold planarPolarAngle; rfl
+
 @[simp, grind =] theorem planarPolarAngle_zero : planarPolarAngle 0 = 0 := by
   simp [planarPolarAngle_def]
 
@@ -358,13 +369,17 @@ of the origin onto the affine line through $x$ and $y$ in `EuclideanSpace ℝ (F
 when $x = y$. -/
 noncomputable def planarLineFoot (x y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   x - (⟪x, y - x⟫ / ‖y - x‖ ^ 2) • (y - x)
+
 lemma planarLineFoot_def (x y : EuclideanSpace ℝ (Fin 2)) :
     planarLineFoot x y = x - (⟪x, y - x⟫ / ‖y - x‖ ^ 2) • (y - x) := by
   unfold planarLineFoot; rfl
+
 @[simp, grind =] theorem planarLineFoot_self (x : EuclideanSpace ℝ (Fin 2)) :
     planarLineFoot x x = x := by simp [planarLineFoot_def]
+
 @[simp, grind =] theorem planarLineFoot_zero_left (y : EuclideanSpace ℝ (Fin 2)) :
     planarLineFoot 0 y = 0 := by simp [planarLineFoot_def]
+
 @[simp, grind =] theorem planarLineFoot_zero_right (x : EuclideanSpace ℝ (Fin 2)) :
     planarLineFoot x 0 = 0 := by
   by_cases hx : x = 0
@@ -375,22 +390,28 @@ lemma planarLineFoot_def (x y : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Euclidean distance $\rho(x, y) = \lVert F(x, y) \rVert$ from the origin to `planarLineFoot`. -/
 noncomputable def planarChordDist (x y : EuclideanSpace ℝ (Fin 2)) : ℝ := ‖planarLineFoot x y‖
+
 lemma planarChordDist_def (x y : EuclideanSpace ℝ (Fin 2)) :
     planarChordDist x y = ‖planarLineFoot x y‖ := by
   unfold planarChordDist; rfl
+
 /-- `planarChordDist` is always nonnegative. -/
 theorem planarChordDist_nonneg (x y : EuclideanSpace ℝ (Fin 2)) : 0 ≤ planarChordDist x y :=
   norm_nonneg _
+
 @[simp, grind =] theorem planarChordDist_self (x : EuclideanSpace ℝ (Fin 2)) :
     planarChordDist x x = ‖x‖ := by simp [planarChordDist_def]
+
 @[simp, grind =] theorem planarChordDist_zero_left (y : EuclideanSpace ℝ (Fin 2)) :
     planarChordDist 0 y = 0 := by simp [planarChordDist_def]
+
 @[simp, grind =] theorem planarChordDist_zero_right (x : EuclideanSpace ℝ (Fin 2)) :
     planarChordDist x 0 = 0 := by simp [planarChordDist_def]
 
 /-- Polar angle $\gamma(x, y) = \Theta(F(x, y)) \in [0, 2\pi)$ of `planarLineFoot x y`. -/
 noncomputable def planarChordAngle (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   planarPolarAngle (planarLineFoot x y)
+
 lemma planarChordAngle_def (x y : EuclideanSpace ℝ (Fin 2)) :
     planarChordAngle x y = planarPolarAngle (planarLineFoot x y) := by
   unfold planarChordAngle; rfl
@@ -399,6 +420,7 @@ lemma planarChordAngle_def (x y : EuclideanSpace ℝ (Fin 2)) :
 the unit tangent at `planarChordAngle x y`. -/
 noncomputable def planarChordCoordFst (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪x, polarOrthVec (planarChordAngle x y)⟫
+
 lemma planarChordCoordFst_def (x y : EuclideanSpace ℝ (Fin 2)) :
     planarChordCoordFst x y = ⟪x, polarOrthVec (planarChordAngle x y)⟫ := by
   unfold planarChordCoordFst; rfl
@@ -407,6 +429,7 @@ lemma planarChordCoordFst_def (x y : EuclideanSpace ℝ (Fin 2)) :
 the unit tangent at `planarChordAngle x y`. -/
 noncomputable def planarChordCoordSnd (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪y, polarOrthVec (planarChordAngle x y)⟫
+
 lemma planarChordCoordSnd_def (x y : EuclideanSpace ℝ (Fin 2)) :
     planarChordCoordSnd x y = ⟪y, polarOrthVec (planarChordAngle x y)⟫ := by
   unfold planarChordCoordSnd; rfl
@@ -417,10 +440,12 @@ noncomputable def planarChordObs
     (p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ × ℝ × ℝ :=
   (planarChordDist p.1 p.2, planarChordAngle p.1 p.2,
     planarChordCoordFst p.1 p.2, planarChordCoordSnd p.1 p.2)
+
 lemma planarChordObs_def (p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :
     planarChordObs p = (planarChordDist p.1 p.2, planarChordAngle p.1 p.2,
       planarChordCoordFst p.1 p.2, planarChordCoordSnd p.1 p.2) := by
   unfold planarChordObs; rfl
+
 @[simp, grind =] theorem planarChordObs_mk (x y : EuclideanSpace ℝ (Fin 2)) :
     planarChordObs (x, y) = (planarChordDist x y, planarChordAngle x y,
       planarChordCoordFst x y, planarChordCoordSnd x y) := by
@@ -631,9 +656,11 @@ theorem planarChordDist_eq_abs_det_div_norm {x y : EuclideanSpace ℝ (Fin 2)} (
 \rho(x, y) = 0\}$ where the affine line collapses to a point or passes through the origin. -/
 def planarChordDegenerateSet : Set (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :=
   {p | p.1 = p.2 ∨ planarChordDist p.1 p.2 = 0}
+
 lemma planarChordDegenerateSet_def :
     planarChordDegenerateSet = {p | p.1 = p.2 ∨ planarChordDist p.1 p.2 = 0} := by
   unfold planarChordDegenerateSet; rfl
+
 @[simp, grind =] theorem mem_planarChordDegenerateSet_iff
     (p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :
     p ∈ planarChordDegenerateSet ↔ p.1 = p.2 ∨ planarChordDist p.1 p.2 = 0 := Iff.rfl

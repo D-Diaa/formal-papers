@@ -674,13 +674,21 @@ instance instDecidablePredIsTypeA : DecidablePred IsTypeA := fun t ↦
   | .B _ | .C _ | .D _ | .E6 | .E7 | .E8 | .F4 | .G2 => inferInstanceAs (Decidable False)
 
 @[simp, grind .] theorem isTypeA_A (n : ℕ) : (A n).IsTypeA := trivial
+
 @[simp, grind .] theorem not_isTypeA_B (n : ℕ) : ¬ (B n).IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_C (n : ℕ) : ¬ (C n).IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_D (n : ℕ) : ¬ (D n).IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_E6 : ¬ E6.IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_E7 : ¬ E7.IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_E8 : ¬ E8.IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_F4 : ¬ F4.IsTypeA := not_false
+
 @[simp, grind .] theorem not_isTypeA_G2 : ¬ G2.IsTypeA := not_false
 
 /-- Characterization of `t.IsTypeA` as `∃ n, t = .A n`. -/
@@ -712,13 +720,21 @@ instance instDecidablePredIsClassical : DecidablePred IsClassical := fun t ↦
   | .E6 | .E7 | .E8 | .F4 | .G2 => inferInstanceAs (Decidable False)
 
 @[simp, grind .] theorem isClassical_A (n : ℕ) : (A n).IsClassical := trivial
+
 @[simp, grind .] theorem isClassical_B (n : ℕ) : (B n).IsClassical := trivial
+
 @[simp, grind .] theorem isClassical_C (n : ℕ) : (C n).IsClassical := trivial
+
 @[simp, grind .] theorem isClassical_D (n : ℕ) : (D n).IsClassical := trivial
+
 @[simp, grind .] theorem not_isClassical_E6 : ¬ E6.IsClassical := not_false
+
 @[simp, grind .] theorem not_isClassical_E7 : ¬ E7.IsClassical := not_false
+
 @[simp, grind .] theorem not_isClassical_E8 : ¬ E8.IsClassical := not_false
+
 @[simp, grind .] theorem not_isClassical_F4 : ¬ F4.IsClassical := not_false
+
 @[simp, grind .] theorem not_isClassical_G2 : ¬ G2.IsClassical := not_false
 
 /-- Every type-`A` Dynkin symbol is classical. -/

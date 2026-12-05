@@ -49,8 +49,11 @@ open scoped ComplexConjugate ENNReal InnerProductSpace NNReal lp
 namespace TauCeti.HardySpace
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 /-- Weighted evaluation sequence $\Phi_Z(f)_k = \sqrt{1 - \|z_k\|^2}\,F_f(z_k)$ along `z`. -/
@@ -128,6 +131,7 @@ private lemma isCarlesonSeq_of_isUniformlySeparatedSeq {z : ℕ → ℂ}
 
 private def singleBlaschkeFn (a : ℂ) (t : UnitAddCircle) : ℂ :=
   (toC t - a) / (1 - starRingEnd ℂ a * toC t)
+
 private lemma norm_singleBlaschkeFn {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) (t : UnitAddCircle) :
     ‖singleBlaschkeFn a t‖ = 1 := by
   have hzt : ‖toC t‖ = 1 := Circle.norm_coe _
@@ -137,6 +141,7 @@ private lemma norm_singleBlaschkeFn {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) (t :
   rw [hzt, one_pow, sub_self, zero_mul, sub_eq_zero] at hid
   rw [singleBlaschkeFn, norm_div, (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hid.symm,
     div_self hden.ne']
+
 private lemma memLp_singleBlaschkeFn {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
     MemLp (singleBlaschkeFn a) ∞ μT := by
   have hc : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
@@ -146,11 +151,14 @@ private lemma memLp_singleBlaschkeFn {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
         (Circle.norm_coe (AddCircle.toCircle t)).le (mem_ball_zero_iff.mp ha)
   exact memLp_top_of_bound hcont.aestronglyMeasurable 1
     (Eventually.of_forall fun t ↦ (norm_singleBlaschkeFn ha t).le)
+
 private def singleBlaschkeMultiplier (a : ℂ) (ha : a ∈ ball (0 : ℂ) 1) : LinfT :=
   (memLp_singleBlaschkeFn ha).toLp (singleBlaschkeFn a)
+
 private lemma singleBlaschkeMultiplier_ae {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
     (singleBlaschkeMultiplier a ha : UnitAddCircle → ℂ) =ᵐ[μT] singleBlaschkeFn a :=
   (memLp_singleBlaschkeFn ha).coeFn_toLp
+
 private lemma singleBlaschkeMultiplier_spec {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
     TauCeti.IsInnerMultiplier (singleBlaschkeMultiplier a ha) ∧
       ∀ w ∈ ball (0 : ℂ) 1,
@@ -188,6 +196,7 @@ private lemma singleBlaschkeMultiplier_spec {a : ℂ} (ha : a ∈ ball (0 : ℂ)
 
 private def finsetBlaschkeMultiplier {z : ℕ → ℂ} (hz : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1)
     (S : Finset ℕ) : LinfT := ∏ j ∈ S, singleBlaschkeMultiplier (z j) (hz j)
+
 private lemma finsetBlaschkeMultiplier_spec {z : ℕ → ℂ} (hz : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1)
     (S : Finset ℕ) :
     TauCeti.IsInnerMultiplier (finsetBlaschkeMultiplier hz S) ∧
@@ -247,6 +256,7 @@ private lemma coe_normalize_reproducingKernel_ae_eq (w : ball (0 : ℂ) 1) :
   rw [← tsum_geometric_of_norm_lt_one hlt]
   exact tsum_congr fun n ↦ by simp only [g, ContinuousMap.smul_apply, smul_eq_mul, fourier_apply,
     natCast_zsmul, AddCircle.toCircle_nsmul, Circle.coe_pow, mul_pow]
+
 private lemma coe_finset_sum_hardy_ae_eq (F : Finset ℕ) (v : ℕ → HardySpace)
     (g : ℕ → UnitAddCircle → ℂ) (hg : ∀ k ∈ F, ((v k : HardySpace) : L2T) =ᵐ[μT] g k) :
     (((∑ k ∈ F, v k : HardySpace) : L2T) : UnitAddCircle → ℂ) =ᵐ[μT]
@@ -261,6 +271,7 @@ private lemma coe_finset_sum_hardy_ae_eq (F : Finset ℕ) (v : ℕ → HardySpac
       hg k (Finset.mem_insert_self k s),
       ih fun j hj ↦ hg j (Finset.mem_insert_of_mem hj)] with t hadd h1 h2
     rw [hadd, Pi.add_apply, h1, h2, Finset.sum_insert hk]
+
 private lemma exists_finsetBlaschkeMultiplier_eq_of_diskFunction_eq_zero {z : ℕ → ℂ}
     (hz : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1) (hinj : Function.Injective z)
     (S : Finset ℕ) (h : HardySpace) (hh : ∀ j ∈ S, h.diskFunction (z j) = 0) :
@@ -304,6 +315,7 @@ private lemma exists_finsetBlaschkeMultiplier_eq_of_diskFunction_eq_zero {z : �
       ← TauCeti.toeplitz_comp_of_analytic _ _
         ((TauCeti.mem_hardyMultiplierAlgebra_iff _).mp hk_s.1.mem_hardyMultiplierAlgebra),
       ContinuousLinearMap.comp_apply, hq_eq, hq₁]
+
 private lemma norm_sum_smul_sq_le_of_isBesselFamily {v : ℕ → HardySpace} {B : ℝ}
     (hv : InnerProductSpace.IsBesselFamily ℂ v B) (F : Finset ℕ) (c : ℕ → ℂ) :
     ‖∑ k ∈ F, c k • v k‖ ^ 2 ≤ B * ∑ k ∈ F, ‖c k‖ ^ 2 := by
@@ -527,6 +539,7 @@ private lemma exists_lagrange_blaschke_test_fn {z : ℕ → ℂ} (hz : ∀ k : �
     rw [div_eq_mul_inv, mul_comm, inv_pow]
     exact mul_le_mul_of_nonneg_right
       (inv_anti₀ (pow_pos hδ 2) (pow_le_pow_left₀ hδ.le (hβ_ge k hk) 2)) (sq_nonneg _)
+
 private lemma isRieszSequence_of_isUniformlySeparatedSeq {z : ℕ → ℂ}
     (hz : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1) (hsep : Complex.IsUniformlySeparatedSeq z) :
     ∃ A B : ℝ, InnerProductSpace.IsRieszSequence ℂ
@@ -577,6 +590,7 @@ private lemma isRieszSequence_of_isUniformlySeparatedSeq {z : ℕ → ℂ}
     _ ≤ (B / δ ^ 2)⁻¹ * ((B / δ ^ 2) * ‖v‖ ^ 2) :=
         mul_le_mul_of_nonneg_left (le_of_mul_le_mul_left hcs2 hS_pos) (inv_nonneg.mpr hpos_bd.le)
     _ = ‖v‖ ^ 2 := inv_mul_cancel_left₀ hpos_bd.ne' _
+
 private lemma isUniformlySeparatedSeq_of_isRieszSequence {z : ℕ → ℂ}
     (hz : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1) {A B : ℝ}
     (hr : InnerProductSpace.IsRieszSequence ℂ
@@ -841,10 +855,12 @@ private lemma repr_symm_single_smul {K : Type*} [NormedAddCommGroup K] [InnerPro
   simp only [b.repr.apply_symm_apply, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
     HilbertBasis.repr_self, lp.single_apply, Pi.single_apply]
   by_cases hjk : j = k <;> simp [hjk]
+
 private lemma memℓp_complex_of_real {w : ℕ → ℝ} (hw : Memℓp w 2) :
     Memℓp (fun k : ℕ ↦ (w k : ℂ)) 2 := by
   have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
   exact memℓp_gen ((hw.summable (by rw [h2]; positivity)).congr fun _ ↦ by rw [Complex.norm_real])
+
 private lemma hasSum_sqrt_one_sub_norm_sq_smul_basis_eq (e : HilbertBasis ℕ ℂ H) {α : ℕ → ℂ}
     (hℓ2 : Memℓp (fun k : ℕ ↦ √(1 - ‖α k‖ ^ 2)) 2) :
     let w : lp (fun _ : ℕ ↦ ℂ) 2 := ⟨fun k ↦ (√(1 - ‖α k‖ ^ 2) : ℂ), memℓp_complex_of_real hℓ2⟩
@@ -1014,6 +1030,7 @@ private lemma isCarlesonSeq_dupZeroDyadicSeq : Complex.IsCarlesonSeq dupZeroDyad
   refine ⟨hf_sum, ?_⟩
   rw [← hf_sum.sum_add_tsum_nat_add 2, Finset.sum_range_succ, Finset.sum_range_one, hf_shift]
   linarith
+
 private lemma not_isUniformlySeparatedSeq_dupZeroDyadicSeq :
     ¬ Complex.IsUniformlySeparatedSeq dupZeroDyadicSeq := fun h ↦
   zero_ne_one (h.injective (by simp : dupZeroDyadicSeq 0 = dupZeroDyadicSeq 1))

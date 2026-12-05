@@ -564,6 +564,7 @@ end PaleySelfDualGRS
 section ConcreteWitness
 
 local instance instFactPrimeTwoPaley : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrime73Paley : Fact (Nat.Prime 73) := ⟨by decide⟩
 
 /-- Non-vacuity witness: over `GaloisField 2 2` (`𝔽_4`, even order `4`) and `ZMod 73`

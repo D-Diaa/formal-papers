@@ -64,6 +64,7 @@ theorem exists_formula_realize_iff_of_withConstants {A : Set M} {β : Type*}
 /-- Number of parameters extracted from `ψ : L[[A]].Formula β`. -/
 noncomputable def elimConstantsArity {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) : ℕ :=
   (exists_formula_realize_iff_of_withConstants ψ).choose
+
 /-- Definitional unfolding of `elimConstantsArity`. -/
 theorem elimConstantsArity_def {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) :
     elimConstantsArity ψ = (exists_formula_realize_iff_of_withConstants ψ).choose := rfl
@@ -72,6 +73,7 @@ theorem elimConstantsArity_def {A : Set M} {β : Type*} (ψ : L[[A]].Formula β)
 noncomputable def elimConstantsParam {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) :
     Fin (elimConstantsArity ψ) → A :=
   (exists_formula_realize_iff_of_withConstants ψ).choose_spec.choose
+
 /-- Definitional unfolding of `elimConstantsParam`. -/
 theorem elimConstantsParam_def {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) :
     elimConstantsParam ψ = (exists_formula_realize_iff_of_withConstants ψ).choose_spec.choose :=
@@ -82,6 +84,7 @@ theorem elimConstantsParam_def {A : Set M} {β : Type*} (ψ : L[[A]].Formula β)
 noncomputable def elimConstantsFormula {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) :
     L.Formula (β ⊕ Fin (elimConstantsArity ψ)) :=
   (exists_formula_realize_iff_of_withConstants ψ).choose_spec.choose_spec.choose
+
 /-- Definitional unfolding of `elimConstantsFormula`. -/
 theorem elimConstantsFormula_def {A : Set M} {β : Type*} (ψ : L[[A]].Formula β) :
     elimConstantsFormula ψ =
@@ -133,16 +136,20 @@ def Interpretation.refl (A : Set M₁) : Interpretation L₁ M₁ L₁ M₁ A wh
   translateFormula φ :=
     ((L₁.lhomWithConstants A).onFormula φ).relabel (Sum.map (fun i ↦ (i, 0)) (fun j ↦ (j, 0)))
   realize_translateFormula_iff φ x y := by exact refl_realize_translateFormula_iff A φ x y
+
 /-- The tuple dimension of `Interpretation.refl` is `1`. -/
 @[simp, grind =] lemma Interpretation.refl_dim (A : Set M₁) :
     (Interpretation.refl L₁ M₁ A).dim = 1 := rfl
+
 /-- The domain formula of `Interpretation.refl` is `⊤`. -/
 @[simp, grind =] lemma Interpretation.refl_domainFormula (A : Set M₁) :
     (Interpretation.refl L₁ M₁ A).domainFormula = ⊤ := rfl
+
 /-- The equality formula of `Interpretation.refl` equates coordinate `0` of both tuples. -/
 @[simp, grind =] lemma Interpretation.refl_equivFormula (A : Set M₁) :
     (Interpretation.refl L₁ M₁ A).equivFormula =
       Term.equal (Term.var (Sum.inl (0 : Fin 1))) (Term.var (Sum.inr (0 : Fin 1))) := rfl
+
 /-- The coordinate map of `Interpretation.refl` extracts coordinate `0`. -/
 @[simp, grind =] lemma Interpretation.refl_coord (A : Set M₁)
     (x : {v : Fin 1 → M₁ // (⊤ : L₁[[A]].Formula (Fin 1)).Realize v}) :
@@ -153,18 +160,23 @@ variable (L₁ M₁) in
 `∅ : Set M₁`. -/
 def Interpretation.id : Interpretation L₁ M₁ L₁ M₁ (∅ : Set M₁) :=
   Interpretation.refl L₁ M₁ (∅ : Set M₁)
+
 /-- Definitional unfolding of `Interpretation.id` in terms of `Interpretation.refl`. -/
 theorem Interpretation.id_def :
     Interpretation.id L₁ M₁ = Interpretation.refl L₁ M₁ (∅ : Set M₁) := rfl
+
 /-- The tuple dimension of `Interpretation.id` is `1`. -/
 @[simp, grind =] lemma Interpretation.id_dim : (Interpretation.id L₁ M₁).dim = 1 := rfl
+
 /-- The domain formula of `Interpretation.id` is `⊤`. -/
 @[simp, grind =] lemma Interpretation.id_domainFormula :
     (Interpretation.id L₁ M₁).domainFormula = ⊤ := rfl
+
 /-- The equality formula of `Interpretation.id` equates coordinate `0` of both tuples. -/
 @[simp, grind =] lemma Interpretation.id_equivFormula :
     (Interpretation.id L₁ M₁).equivFormula =
       Term.equal (Term.var (Sum.inl (0 : Fin 1))) (Term.var (Sum.inr (0 : Fin 1))) := rfl
+
 /-- The coordinate map of `Interpretation.id` extracts coordinate `0`. -/
 @[simp, grind =] lemma Interpretation.id_coord
     (x : {v : Fin 1 → M₁ // (⊤ : L₁[[(∅ : Set M₁)]].Formula (Fin 1)).Realize v}) :
@@ -212,18 +224,22 @@ def Interpretation.mapTargetLHom {A B : Set M₂} (I : Interpretation L₁ M₁ 
     (LHom.realize_onFormula g (I.translateFormula φ)).trans (I.realize_translateFormula_iff φ
       (fun i ↦ ⟨(x i).1, (LHom.realize_onFormula g I.domainFormula).mp (x i).2⟩)
       (fun j ↦ ⟨(y j).1, (LHom.realize_onFormula g I.domainFormula).mp (y j).2⟩))
+
 /-- The tuple dimension of `I.mapTargetLHom g` equals `I.dim`. -/
 @[simp, grind =] lemma Interpretation.mapTargetLHom_dim {A B : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A) (g : L₂[[A]] →ᴸ L₃[[B]]) [g.IsExpansionOn M₂] :
     (I.mapTargetLHom g).dim = I.dim := rfl
+
 /-- The domain formula of `I.mapTargetLHom g` pushes `I.domainFormula` along `g`. -/
 @[simp, grind =] lemma Interpretation.mapTargetLHom_domainFormula {A B : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A) (g : L₂[[A]] →ᴸ L₃[[B]]) [g.IsExpansionOn M₂] :
     (I.mapTargetLHom g).domainFormula = g.onFormula I.domainFormula := rfl
+
 /-- The equivalence formula of `I.mapTargetLHom g` pushes `I.equivFormula` along `g`. -/
 @[simp, grind =] lemma Interpretation.mapTargetLHom_equivFormula {A B : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A) (g : L₂[[A]] →ᴸ L₃[[B]]) [g.IsExpansionOn M₂] :
     (I.mapTargetLHom g).equivFormula = g.onFormula I.equivFormula := rfl
+
 /-- The coordinate map of `I.mapTargetLHom g` evaluates `I.coord`. -/
 @[simp, grind =] lemma Interpretation.mapTargetLHom_coord {A B : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A) (g : L₂[[A]] →ᴸ L₃[[B]]) [g.IsExpansionOn M₂]
@@ -240,23 +256,28 @@ variable {L₁ : Language.{u₁, v₁}} {L₂ : Language.{u₂, v₂}}
 def Interpretation.mono {A₁ A₂ : Set M₂} (I : Interpretation L₁ M₁ L₂ M₂ A₁) (h : A₁ ⊆ A₂) :
     Interpretation L₁ M₁ L₂ M₂ A₂ :=
   I.mapTargetLHom (L₂.lhomWithConstantsMap (Set.inclusion h))
+
 /-- Definitional unfolding of `Interpretation.mono`. -/
 theorem Interpretation.mono_def {A₁ A₂ : Set M₂} (I : Interpretation L₁ M₁ L₂ M₂ A₁)
     (h : A₁ ⊆ A₂) :
     I.mono h = I.mapTargetLHom (L₂.lhomWithConstantsMap (Set.inclusion h)) := rfl
+
 /-- The tuple dimension of `I.mono h` equals `I.dim`. -/
 @[simp, grind =] lemma Interpretation.mono_dim {A₁ A₂ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) (h : A₁ ⊆ A₂) : (I.mono h).dim = I.dim := rfl
+
 /-- The domain formula of `I.mono h` pushes `I.domainFormula` along `Set.inclusion h`. -/
 @[simp, grind =] lemma Interpretation.mono_domainFormula {A₁ A₂ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) (h : A₁ ⊆ A₂) :
     (I.mono h).domainFormula =
       (L₂.lhomWithConstantsMap (Set.inclusion h)).onFormula I.domainFormula := rfl
+
 /-- The equivalence formula of `I.mono h` pushes `I.equivFormula` along `Set.inclusion h`. -/
 @[simp, grind =] lemma Interpretation.mono_equivFormula {A₁ A₂ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) (h : A₁ ⊆ A₂) :
     (I.mono h).equivFormula =
       (L₂.lhomWithConstantsMap (Set.inclusion h)).onFormula I.equivFormula := rfl
+
 /-- The coordinate map of `I.mono h` evaluates `I.coord`. -/
 @[simp, grind =] lemma Interpretation.mono_coord {A₁ A₂ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) (h : A₁ ⊆ A₂)
@@ -305,6 +326,7 @@ noncomputable def compEmptyDomainFormula {A₂ : Set M₃}
     (I₂.translateUnaryFormula
       ((LEquiv.addEmptyConstants L₂ (∅ : Set M₂)).symm.toLHom.onFormula
         I₁.domainFormula)).relabel finProdFinEquiv
+
 /-- Definitional unfolding of `compEmptyDomainFormula`. -/
 theorem compEmptyDomainFormula_def {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂))
@@ -366,6 +388,7 @@ def compEmptyEquivFormula {A₂ : Set M₃}
   (I₂.translateFormula
     ((LEquiv.addEmptyConstants L₂ (∅ : Set M₂)).symm.toLHom.onFormula I₁.equivFormula)).relabel
     (Sum.map finProdFinEquiv finProdFinEquiv)
+
 /-- Definitional unfolding of `compEmptyEquivFormula`. -/
 theorem compEmptyEquivFormula_def {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
@@ -382,6 +405,7 @@ def compEmptyCoord {A₂ : Set M₃}
   I₁.coord
     ⟨fun r ↦ I₂.coord ⟨fun s ↦ x.1 (finProdFinEquiv (r, s)), compEmpty_realize_block I₁ I₂ x.2 r⟩,
       compEmpty_realize_domain I₁ I₂ x.2⟩
+
 /-- Definitional unfolding of `compEmptyCoord`. -/
 theorem compEmptyCoord_def {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂)
@@ -405,6 +429,7 @@ def compEmptyTranslateFormula {A₂ : Set M₃}
         ((finProdFinEquiv.symm p.1).1, finProdFinEquiv ((finProdFinEquiv.symm p.1).2, p.2)))
       (fun q : Fin (k * I₁.dim) × Fin I₂.dim ↦
         ((finProdFinEquiv.symm q.1).1, finProdFinEquiv ((finProdFinEquiv.symm q.1).2, q.2))))
+
 /-- Definitional unfolding of `compEmptyTranslateFormula`. -/
 theorem compEmptyTranslateFormula_def {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂)
@@ -522,18 +547,22 @@ noncomputable def Interpretation.compEmpty {A₂ : Set M₃}
   translateFormula φ := compEmptyTranslateFormula I₁ I₂ φ
   realize_translateFormula_iff φ x y := by
     exact compEmpty_realize_translateFormula_iff I₁ I₂ φ x y
+
 /-- The tuple dimension of `I₁.compEmpty I₂` is `I₁.dim * I₂.dim`. -/
 @[simp, grind =] lemma Interpretation.compEmpty_dim {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.compEmpty I₂).dim = I₁.dim * I₂.dim := rfl
+
 /-- The domain formula of `I₁.compEmpty I₂` is `compEmptyDomainFormula I₁ I₂`. -/
 @[simp, grind =] lemma Interpretation.compEmpty_domainFormula {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.compEmpty I₂).domainFormula = compEmptyDomainFormula I₁ I₂ := rfl
+
 /-- The equivalence formula of `I₁.compEmpty I₂` is `compEmptyEquivFormula I₁ I₂`. -/
 @[simp, grind =] lemma Interpretation.compEmpty_equivFormula {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.compEmpty I₂).equivFormula = compEmptyEquivFormula I₁ I₂ := rfl
+
 /-- The coordinate map of `I₁.compEmpty I₂` is `compEmptyCoord I₁ I₂`. -/
 @[simp, grind =] lemma Interpretation.compEmpty_coord {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ (∅ : Set M₂)) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂)
@@ -563,26 +592,31 @@ parameter-free interpretation of `(L₁, M₁)` in `(L₂[[A₁]], M₂)` over `
 def Interpretation.toEmptyOnWithConstants {A₁ : Set M₂} (I : Interpretation L₁ M₁ L₂ M₂ A₁) :
     Interpretation L₁ M₁ (L₂[[A₁]]) M₂ (∅ : Set M₂) :=
   I.mapTargetLHom ((L₂[[A₁]]).lhomWithConstants (∅ : Set M₂))
+
 /-- Definitional unfolding of `Interpretation.toEmptyOnWithConstants`. -/
 theorem Interpretation.toEmptyOnWithConstants_def {A₁ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) :
     I.toEmptyOnWithConstants =
       I.mapTargetLHom ((L₂[[A₁]]).lhomWithConstants (∅ : Set M₂)) := rfl
+
 /-- The tuple dimension of `I.toEmptyOnWithConstants` equals `I.dim`. -/
 @[simp, grind =] lemma Interpretation.toEmptyOnWithConstants_dim {A₁ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) : I.toEmptyOnWithConstants.dim = I.dim := rfl
+
 /-- The domain formula of `I.toEmptyOnWithConstants` pushes `I.domainFormula` to
 `(L₂[[A₁]])[[∅]]`. -/
 @[simp, grind =] lemma Interpretation.toEmptyOnWithConstants_domainFormula {A₁ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) :
     I.toEmptyOnWithConstants.domainFormula =
       ((L₂[[A₁]]).lhomWithConstants (∅ : Set M₂)).onFormula I.domainFormula := rfl
+
 /-- The equivalence formula of `I.toEmptyOnWithConstants` pushes `I.equivFormula` to
 `(L₂[[A₁]])[[∅]]`. -/
 @[simp, grind =] lemma Interpretation.toEmptyOnWithConstants_equivFormula {A₁ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁) :
     I.toEmptyOnWithConstants.equivFormula =
       ((L₂[[A₁]]).lhomWithConstants (∅ : Set M₂)).onFormula I.equivFormula := rfl
+
 /-- The coordinate map of `I.toEmptyOnWithConstants` evaluates `I.coord`. -/
 @[simp, grind =] lemma Interpretation.toEmptyOnWithConstants_coord {A₁ : Set M₂}
     (I : Interpretation L₁ M₁ L₂ M₂ A₁)
@@ -614,6 +648,7 @@ noncomputable def liftParamsTranslateFormula (A₁ : Set M₂) {A₂ : Set M₃}
         | Sum.inl j => Term.var (Sum.inr (j, s))
         | Sum.inr c =>
           Constants.term (L₃.con (⟨(rep (p c)).1 s, Set.mem_univ _⟩ : (Set.univ : Set M₃))))
+
 /-- Definitional unfolding of `liftParamsTranslateFormula`. -/
 theorem liftParamsTranslateFormula_def (A₁ : Set M₂) {A₂ : Set M₃}
     (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) {m k : ℕ} (ψ : L₂[[A₁]].Formula (Fin m ⊕ Fin k)) :
@@ -705,21 +740,25 @@ noncomputable def Interpretation.liftParams (A₁ : Set M₂) {A₂ : Set M₃}
   translateFormula ψ := liftParamsTranslateFormula A₁ I₂ ψ
   realize_translateFormula_iff ψ x y := by
     exact liftParams_realize_translateFormula_iff A₁ I₂ ψ x y
+
 /-- The tuple dimension of `I₂.liftParams A₁` equals `I₂.dim`. -/
 @[simp, grind =] lemma Interpretation.liftParams_dim (A₁ : Set M₂) {A₂ : Set M₃}
     (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) : (I₂.liftParams A₁).dim = I₂.dim := rfl
+
 /-- The domain formula of `I₂.liftParams A₁` pushes `I₂.domainFormula` to `L₃[[Set.univ]]`. -/
 @[simp, grind =] lemma Interpretation.liftParams_domainFormula (A₁ : Set M₂) {A₂ : Set M₃}
     (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₂.liftParams A₁).domainFormula =
       (L₃.lhomWithConstantsMap (Set.inclusion (Set.subset_univ A₂))).onFormula
         I₂.domainFormula := rfl
+
 /-- The equivalence formula of `I₂.liftParams A₁` pushes `I₂.equivFormula` to `L₃[[Set.univ]]`. -/
 @[simp, grind =] lemma Interpretation.liftParams_equivFormula (A₁ : Set M₂) {A₂ : Set M₃}
     (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₂.liftParams A₁).equivFormula =
       (L₃.lhomWithConstantsMap (Set.inclusion (Set.subset_univ A₂))).onFormula
         I₂.equivFormula := rfl
+
 /-- The coordinate map of `I₂.liftParams A₁` evaluates `I₂.coord`. -/
 @[simp, grind =] lemma Interpretation.liftParams_coord (A₁ : Set M₂) {A₂ : Set M₃}
     (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂)
@@ -736,24 +775,29 @@ noncomputable def Interpretation.comp {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     Interpretation L₁ M₁ L₃ M₃ (Set.univ : Set M₃) :=
   I₁.toEmptyOnWithConstants.compEmpty (I₂.liftParams A₁)
+
 /-- Definitional unfolding of `Interpretation.comp`. -/
 theorem Interpretation.comp_def {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     I₁.comp I₂ = I₁.toEmptyOnWithConstants.compEmpty (I₂.liftParams A₁) := rfl
+
 /-- The tuple dimension of `I₁.comp I₂` is `I₁.dim * I₂.dim`. -/
 @[simp, grind =] lemma Interpretation.comp_dim {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.comp I₂).dim = I₁.dim * I₂.dim := rfl
+
 /-- The domain formula of `I₁.comp I₂` is the `compEmptyDomainFormula` of the lifted factors. -/
 @[simp, grind =] lemma Interpretation.comp_domainFormula {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.comp I₂).domainFormula =
       compEmptyDomainFormula I₁.toEmptyOnWithConstants (I₂.liftParams A₁) := rfl
+
 /-- The equivalence formula of `I₁.comp I₂` is the `compEmptyEquivFormula` of the lifted factors. -/
 @[simp, grind =] lemma Interpretation.comp_equivFormula {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂) :
     (I₁.comp I₂).equivFormula =
       compEmptyEquivFormula I₁.toEmptyOnWithConstants (I₂.liftParams A₁) := rfl
+
 /-- The coordinate map of `I₁.comp I₂` is the `compEmptyCoord` of the lifted factors. -/
 @[simp, grind =] lemma Interpretation.comp_coord {A₁ : Set M₂} {A₂ : Set M₃}
     (I₁ : Interpretation L₁ M₁ L₂ M₂ A₁) (I₂ : Interpretation L₂ M₂ L₃ M₃ A₂)
@@ -883,12 +927,15 @@ noncomputable def zmodThreeNineInterpretation :
         ht3, Term.realize_func, Term.realize_var, Sum.elim_inl, Sum.elim_inr]
       exact (hker _ _).trans (by rw [hfun]; rfl))
     (fun R ↦ R.elim) (fun R ↦ R.elim)
+
 /-- The tuple dimension of `zmodThreeNineInterpretation` is `1`. -/
 @[simp, grind =] theorem zmodThreeNineInterpretation_dim :
     zmodThreeNineInterpretation.dim = 1 := rfl
+
 /-- The domain formula of `zmodThreeNineInterpretation` is `⊤`. -/
 @[simp, grind =] theorem zmodThreeNineInterpretation_domainFormula :
     zmodThreeNineInterpretation.domainFormula = ⊤ := rfl
+
 /-- The coordinate map of `zmodThreeNineInterpretation` reduces `x.1 0 : ZMod 9` modulo `3`. -/
 @[simp, grind =] theorem zmodThreeNineInterpretation_coord
     (x : {v : Fin 1 → ZMod 9 //

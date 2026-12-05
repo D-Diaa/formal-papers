@@ -85,6 +85,7 @@ def torusCharKer (α : Fin r → ℤ) : AddSubgroup (UnitAddTorus (Fin r)) :=
   (torusCharHom α).ker
 
 theorem torusCharKer_def (α : Fin r → ℤ) : torusCharKer α = (torusCharHom α).ker := rfl
+
 @[simp, grind =] theorem mem_torusCharKer_iff (α : Fin r → ℤ) (g : UnitAddTorus (Fin r)) :
     g ∈ torusCharKer α ↔ ∑ i, α i • g i = 0 := Iff.rfl
 
@@ -110,10 +111,13 @@ def saturatedCharLattice (W : Submodule ℚ (Fin r → ℚ)) : AddSubgroup (Fin 
 
 @[simp, grind =] theorem mem_saturatedCharLattice_iff (W : Submodule ℚ (Fin r → ℚ))
     (α : Fin r → ℤ) : α ∈ saturatedCharLattice W ↔ (fun i ↦ (α i : ℚ)) ∈ W := Iff.rfl
+
 @[simp] theorem saturatedCharLattice_bot :
     saturatedCharLattice (⊥ : Submodule ℚ (Fin r → ℚ)) = ⊥ := by ext α; simp [funext_iff]
+
 @[simp] theorem saturatedCharLattice_top :
     saturatedCharLattice (⊤ : Submodule ℚ (Fin r → ℚ)) = ⊤ := by ext α; simp
+
 theorem saturatedCharLattice_mono : Monotone (saturatedCharLattice (r := r)) :=
   fun _ _ hW _ hα ↦ hW hα
 
@@ -125,6 +129,7 @@ def dualTorusSubgroup (W : Submodule ℚ (Fin r → ℚ)) : AddSubgroup (UnitAdd
 
 theorem dualTorusSubgroup_def (W : Submodule ℚ (Fin r → ℚ)) :
     dualTorusSubgroup W = ⨅ α ∈ saturatedCharLattice W, torusCharKer α := rfl
+
 @[simp, grind =] theorem mem_dualTorusSubgroup_iff (W : Submodule ℚ (Fin r → ℚ))
     (g : UnitAddTorus (Fin r)) :
     g ∈ dualTorusSubgroup W ↔ ∀ α : Fin r → ℤ, (fun i ↦ (α i : ℚ)) ∈ W → ∑ i, α i • g i = 0 := by
@@ -245,11 +250,13 @@ theorem dualTorusSubgroup_injective : Function.Injective (dualTorusSubgroup (r :
 /-- The codimension of the connected subgroup dual to `W` inside the `r`-torus, equal to
 `Module.finrank ℚ W`. -/
 def torusCodim (W : Submodule ℚ (Fin r → ℚ)) : ℕ := Module.finrank ℚ W
+
 theorem torusCodim_def (W : Submodule ℚ (Fin r → ℚ)) : torusCodim W = Module.finrank ℚ W := rfl
 
 /-- The dimension of the connected subgroup dual to `W` inside the `r`-torus, equal to
 `r - Module.finrank ℚ W`. -/
 def torusDim (W : Submodule ℚ (Fin r → ℚ)) : ℕ := r - Module.finrank ℚ W
+
 theorem torusDim_def (W : Submodule ℚ (Fin r → ℚ)) : torusDim W = r - Module.finrank ℚ W := rfl
 
 /-- The codimension of any dual torus subgroup is at most the ambient torus rank `r`. -/
@@ -266,14 +273,20 @@ theorem torusCodim_add_torusDim (W : Submodule ℚ (Fin r → ℚ)) : torusCodim
 
 @[simp] theorem torusCodim_bot : torusCodim (⊥ : Submodule ℚ (Fin r → ℚ)) = 0 := by
   simp [torusCodim]
+
 @[simp] theorem torusCodim_top : torusCodim (⊤ : Submodule ℚ (Fin r → ℚ)) = r := by
   simp [torusCodim, finrank_top]
+
 @[simp] theorem torusDim_bot : torusDim (⊥ : Submodule ℚ (Fin r → ℚ)) = r := by simp [torusDim]
+
 @[simp] theorem torusDim_top : torusDim (⊤ : Submodule ℚ (Fin r → ℚ)) = 0 := by
   simp [torusDim, finrank_top]
+
 theorem torusCodim_mono : Monotone (torusCodim (r := r)) := fun _ _ h ↦ Submodule.finrank_mono h
+
 theorem torusCodim_strictMono : StrictMono (torusCodim (r := r)) :=
   fun _ _ h ↦ Submodule.finrank_lt_finrank_of_lt h
+
 theorem torusDim_antitone : Antitone (torusDim (r := r)) :=
   fun _ _ h ↦ Nat.sub_le_sub_left (torusCodim_mono h) r
 
@@ -285,10 +298,13 @@ def IsCotoralOne (W_H W_K : Submodule ℚ (Fin r → ℚ)) : Prop :=
 
 @[simp, grind =] theorem isCotoralOne_iff (W_H W_K : Submodule ℚ (Fin r → ℚ)) :
     IsCotoralOne W_H W_K ↔ W_H ≤ W_K ∧ torusCodim W_K = torusCodim W_H + 1 := Iff.rfl
+
 theorem IsCotoralOne.le {W_H W_K : Submodule ℚ (Fin r → ℚ)} (h : IsCotoralOne W_H W_K) :
     W_H ≤ W_K := h.1
+
 theorem IsCotoralOne.lt {W_H W_K : Submodule ℚ (Fin r → ℚ)} (h : IsCotoralOne W_H W_K) :
     W_H < W_K := lt_of_le_of_ne h.1 (by rintro rfl; have := h.2; omega)
+
 theorem IsCotoralOne.torusDim_eq {W_H W_K : Submodule ℚ (Fin r → ℚ)} (h : IsCotoralOne W_H W_K) :
     torusDim W_H = torusDim W_K + 1 := by
   have := torusDim_add_torusCodim W_H
@@ -327,10 +343,13 @@ def torusDualSubspace (W : Submodule ℚ (Fin r → ℚ)) : Submodule ℚ (Fin r
 
 @[simp, grind =] theorem mem_torusDualSubspace_iff (W : Submodule ℚ (Fin r → ℚ)) (v : Fin r → ℚ) :
     v ∈ torusDualSubspace W ↔ ∀ w ∈ W, ∑ i, v i * w i = 0 := Iff.rfl
+
 theorem torusDualSubspace_antitone : Antitone (torusDualSubspace (r := r)) :=
   fun _ _ hW _ hv w hw ↦ hv w (hW hw)
+
 @[simp] theorem torusDualSubspace_bot : torusDualSubspace (⊥ : Submodule ℚ (Fin r → ℚ)) = ⊤ := by
   ext v; simp
+
 @[simp] theorem torusDualSubspace_top : torusDualSubspace (⊤ : Submodule ℚ (Fin r → ℚ)) = ⊥ := by
   ext v
   simp only [mem_torusDualSubspace_iff, Submodule.mem_top, forall_true_left, Submodule.mem_bot]
@@ -401,6 +420,7 @@ def torusDualSubspaceEquiv : Submodule ℚ (Fin r → ℚ) ≃ Submodule ℚ (Fi
 
 @[simp, grind =] theorem torusDualSubspaceEquiv_apply (W : Submodule ℚ (Fin r → ℚ)) :
     torusDualSubspaceEquiv W = torusDualSubspace W := rfl
+
 @[simp, grind =] theorem torusDualSubspaceEquiv_symm_apply (W : Submodule ℚ (Fin r → ℚ)) :
     torusDualSubspaceEquiv.symm W = torusDualSubspace W := rfl
 
@@ -419,6 +439,7 @@ def torusDualSubspaceCodimEquiv {c : ℕ} (hc : c ≤ r) :
 @[simp, grind =] theorem torusDualSubspaceCodimEquiv_apply {c : ℕ} (hc : c ≤ r)
     (W : {W : Submodule ℚ (Fin r → ℚ) // torusCodim W = c}) :
     (torusDualSubspaceCodimEquiv hc W).1 = torusDualSubspace W.1 := rfl
+
 @[simp, grind =] theorem torusDualSubspaceCodimEquiv_symm_apply {c : ℕ} (hc : c ≤ r)
     (W : {W : Submodule ℚ (Fin r → ℚ) // torusCodim W = r - c}) :
     ((torusDualSubspaceCodimEquiv hc).symm W).1 = torusDualSubspace W.1 := rfl
@@ -440,9 +461,12 @@ def IsActual (U : TorusVirtualRep r) : Prop := ∀ α, 0 ≤ U α
 
 @[simp, grind =] theorem isActual_iff (U : TorusVirtualRep r) :
     U.IsActual ↔ ∀ α, 0 ≤ U α := Iff.rfl
+
 theorem isActual_zero : (0 : TorusVirtualRep r).IsActual := fun _ ↦ le_rfl
+
 theorem IsActual.add {U V : TorusVirtualRep r} (hU : U.IsActual) (hV : V.IsActual) :
     (U + V).IsActual := fun α ↦ add_nonneg (hU α) (hV α)
+
 theorem isActual_single_iff (α : Fin r → ℤ) (m : ℤ) :
     IsActual (Finsupp.single α m) ↔ 0 ≤ m := by
   classical
@@ -461,10 +485,13 @@ def negPart (U : TorusVirtualRep r) : TorusVirtualRep r :=
 
 @[simp, grind =] theorem posPart_apply (U : TorusVirtualRep r) (α : Fin r → ℤ) :
     U.posPart α = max (U α) 0 := rfl
+
 @[simp, grind =] theorem negPart_apply (U : TorusVirtualRep r) (α : Fin r → ℤ) :
     U.negPart α = max (-U α) 0 := rfl
+
 theorem isActual_posPart (U : TorusVirtualRep r) : U.posPart.IsActual :=
   fun α ↦ le_max_right (U α) 0
+
 theorem isActual_negPart (U : TorusVirtualRep r) : U.negPart.IsActual :=
   fun α ↦ le_max_right (-U α) 0
 
@@ -476,6 +503,7 @@ theorem posPart_sub_negPart (U : TorusVirtualRep r) : U.posPart - U.negPart = U 
 /-- A virtual representation `U` has no trivial summand when the multiplicity of the trivial
 character `0` vanishes (`U^G = 0`). -/
 def HasNoTrivialSummand (U : TorusVirtualRep r) : Prop := U 0 = 0
+
 @[simp, grind =] theorem hasNoTrivialSummand_iff (U : TorusVirtualRep r) :
     U.HasNoTrivialSummand ↔ U 0 = 0 := Iff.rfl
 
@@ -494,16 +522,20 @@ def realFixedDim (U : TorusVirtualRep r) (W : Submodule ℚ (Fin r → ℚ)) : �
 
 @[simp, grind =] theorem realFixedDim_eq (U : TorusVirtualRep r) (W : Submodule ℚ (Fin r → ℚ)) :
     U.realFixedDim W = 2 * U.complexFixedDim W := rfl
+
 @[simp] theorem complexFixedDim_zero (W : Submodule ℚ (Fin r → ℚ)) :
     (0 : TorusVirtualRep r).complexFixedDim W = 0 := by simp [complexFixedDim]
+
 @[simp] theorem complexFixedDim_add (U V : TorusVirtualRep r) (W : Submodule ℚ (Fin r → ℚ)) :
     (U + V).complexFixedDim W = U.complexFixedDim W + V.complexFixedDim W := by
   simp only [complexFixedDim]
   exact Finsupp.sum_add_index' (fun _ ↦ by split_ifs <;> rfl) (fun _ _ _ ↦ by split_ifs <;> simp)
+
 @[simp] theorem complexFixedDim_neg (U : TorusVirtualRep r) (W : Submodule ℚ (Fin r → ℚ)) :
     (-U).complexFixedDim W = -U.complexFixedDim W := by
   have h := complexFixedDim_add U (-U) W
   rw [add_neg_cancel, complexFixedDim_zero] at h; linarith
+
 @[simp] theorem complexFixedDim_sub (U V : TorusVirtualRep r) (W : Submodule ℚ (Fin r → ℚ)) :
     (U - V).complexFixedDim W = U.complexFixedDim W - V.complexFixedDim W := by
   rw [sub_eq_add_neg, complexFixedDim_add, complexFixedDim_neg, ← sub_eq_add_neg]
@@ -527,6 +559,7 @@ theorem complexFixedDim_single (α : Fin r → ℤ) (m : ℤ) (W : Submodule ℚ
 @[simp] theorem complexFixedDim_single_of_mem {α : Fin r → ℤ} {W : Submodule ℚ (Fin r → ℚ)}
     (h : (fun i ↦ (α i : ℚ)) ∈ W) (m : ℤ) : complexFixedDim (Finsupp.single α m) W = m := by
   classical rw [complexFixedDim_single, ite_eq_left h]
+
 @[simp] theorem complexFixedDim_single_of_notMem {α : Fin r → ℤ} {W : Submodule ℚ (Fin r → ℚ)}
     (h : (fun i ↦ (α i : ℚ)) ∉ W) (m : ℤ) : complexFixedDim (Finsupp.single α m) W = 0 := by
   classical rw [complexFixedDim_single, ite_eq_right h]
@@ -579,13 +612,17 @@ def IsEffectiveDim (U : TorusVirtualRep r) : Prop :=
 
 @[simp, grind =] theorem isEffectiveDim_iff (U : TorusVirtualRep r) :
     U.IsEffectiveDim ↔ ∀ W : Submodule ℚ (Fin r → ℚ), 0 ≤ U.complexFixedDim W := Iff.rfl
+
 theorem IsActual.isEffectiveDim {U : TorusVirtualRep r} (hU : U.IsActual) : U.IsEffectiveDim :=
   fun W ↦ complexFixedDim_nonneg_of_isActual hU W
+
 theorem isEffectiveDim_zero : (0 : TorusVirtualRep r).IsEffectiveDim :=
   isActual_zero.isEffectiveDim
+
 theorem IsEffectiveDim.add {U V : TorusVirtualRep r} (hU : U.IsEffectiveDim)
     (hV : V.IsEffectiveDim) : (U + V).IsEffectiveDim :=
   fun W ↦ by rw [complexFixedDim_add]; exact add_nonneg (hU W) (hV W)
+
 theorem IsEffectiveDim.nonneg_zero {U : TorusVirtualRep r} (hU : U.IsEffectiveDim) : 0 ≤ U 0 := by
   simpa using hU ⊥
 
@@ -769,6 +806,7 @@ def charEulerClass (α : Fin r → ℤ) : MvPolynomial (Fin r) ℚ :=
 
 theorem charEulerClass_apply (α : Fin r → ℤ) :
     charEulerClass α = ∑ i, (α i : ℚ) • MvPolynomial.X i := rfl
+
 @[simp] theorem eval_charEulerClass (α : Fin r → ℤ) (x : Fin r → ℚ) :
     MvPolynomial.eval x (charEulerClass α) = ∑ i, (α i : ℚ) * x i := by
   simp [charEulerClass, map_sum, MvPolynomial.eval_X]
@@ -788,12 +826,15 @@ theorem charEulerClass_apply (α : Fin r → ℤ) :
 
 @[simp] theorem charEulerClass_zero : charEulerClass (0 : Fin r → ℤ) = 0 := by
   simp [charEulerClass]
+
 @[simp] theorem charEulerClass_add (α β : Fin r → ℤ) :
     charEulerClass (α + β) = charEulerClass α + charEulerClass β := by
   simp [charEulerClass, add_smul, Finset.sum_add_distrib]
+
 @[simp] theorem charEulerClass_neg (α : Fin r → ℤ) :
     charEulerClass (-α) = -charEulerClass α := by
   simp [charEulerClass, Finset.sum_neg_distrib]
+
 @[simp] theorem charEulerClass_eq_zero_iff (α : Fin r → ℤ) : charEulerClass α = 0 ↔ α = 0 := by
   refine ⟨fun h ↦ funext fun i ↦ ?_, fun h ↦ by simp [h]⟩
   have hi := congr_arg (fun p : MvPolynomial (Fin r) ℚ ↦ p.coeff (Finsupp.single i 1)) h
@@ -1000,8 +1041,10 @@ def cyclicSubgroup (n : ℕ+) : AddSubgroup UnitAddCircle where
 
 @[simp, grind =] theorem mem_cyclicSubgroup_iff (n : ℕ+) (x : UnitAddCircle) :
     x ∈ cyclicSubgroup n ↔ (n : ℤ) • x = 0 := Iff.rfl
+
 theorem mem_cyclicSubgroup_iff_nsmul (n : ℕ+) (x : UnitAddCircle) :
     x ∈ cyclicSubgroup n ↔ (n : ℕ) • x = 0 := by rw [mem_cyclicSubgroup_iff, natCast_zsmul]
+
 @[simp] theorem cyclicSubgroup_one : cyclicSubgroup 1 = ⊥ := by ext x; simp
 
 /-- The standard generator `(1 / n : ℝ) mod ℤ` lies in `cyclicSubgroup n`. -/
@@ -1043,18 +1086,23 @@ def rankOneFixedDim (U : ℤ →₀ ℤ) (n : ℕ+) : ℤ :=
 
 theorem rankOneFixedDim_def (U : ℤ →₀ ℤ) (n : ℕ+) :
     rankOneFixedDim U n = U.sum fun m a ↦ if (n : ℤ) ∣ m then a else 0 := rfl
+
 @[simp] theorem rankOneFixedDim_zero (n : ℕ+) : rankOneFixedDim 0 n = 0 := by simp [rankOneFixedDim]
+
 @[simp] theorem rankOneFixedDim_add (U V : ℤ →₀ ℤ) (n : ℕ+) :
     rankOneFixedDim (U + V) n = rankOneFixedDim U n + rankOneFixedDim V n := by
   simp only [rankOneFixedDim]
   exact Finsupp.sum_add_index' (fun _ ↦ by split_ifs <;> rfl) (fun _ _ _ ↦ by split_ifs <;> simp)
+
 @[simp] theorem rankOneFixedDim_neg (U : ℤ →₀ ℤ) (n : ℕ+) :
     rankOneFixedDim (-U) n = -rankOneFixedDim U n := by
   have h := rankOneFixedDim_add U (-U) n
   rw [add_neg_cancel, rankOneFixedDim_zero] at h; linarith
+
 @[simp] theorem rankOneFixedDim_sub (U V : ℤ →₀ ℤ) (n : ℕ+) :
     rankOneFixedDim (U - V) n = rankOneFixedDim U n - rankOneFixedDim V n := by
   rw [sub_eq_add_neg, rankOneFixedDim_add, rankOneFixedDim_neg, ← sub_eq_add_neg]
+
 @[simp] theorem rankOneFixedDim_single (m a : ℤ) (n : ℕ+) :
     rankOneFixedDim (Finsupp.single m a) n = if (n : ℤ) ∣ m then a else 0 := by
   simp only [rankOneFixedDim]; exact Finsupp.sum_single_index (by split_ifs <;> rfl)
@@ -1080,6 +1128,7 @@ theorem rankOnePrincipalDivisor_apply (m d : ℕ+) [Decidable (d ∣ m)] :
 @[simp] theorem rankOnePrincipalDivisor_apply_of_dvd {m d : ℕ+} (h : d ∣ m) :
     rankOnePrincipalDivisor m d = 1 := by
   classical rw [rankOnePrincipalDivisor_apply, ite_eq_left h]
+
 @[simp] theorem rankOnePrincipalDivisor_apply_of_not_dvd {m d : ℕ+} (h : ¬ d ∣ m) :
     rankOnePrincipalDivisor m d = 0 := by
   classical rw [rankOnePrincipalDivisor_apply, ite_eq_right h]
@@ -1095,21 +1144,27 @@ theorem rankOneDivisor_def (U : ℤ →₀ ℤ) :
       if hm : m ≠ 0 then
         a • rankOnePrincipalDivisor (⟨m.natAbs, Int.natAbs_pos.mpr hm⟩ : ℕ+)
       else 0 := rfl
+
 @[simp] theorem rankOneDivisor_zero : rankOneDivisor 0 = 0 := by simp [rankOneDivisor]
+
 @[simp] theorem rankOneDivisor_add (U V : ℤ →₀ ℤ) :
     rankOneDivisor (U + V) = rankOneDivisor U + rankOneDivisor V := by
   simp only [rankOneDivisor]
   exact Finsupp.sum_add_index' (fun _ ↦ by split_ifs <;> simp)
     (fun _ _ _ ↦ by split_ifs <;> simp [add_smul])
+
 @[simp] theorem rankOneDivisor_neg (U : ℤ →₀ ℤ) : rankOneDivisor (-U) = -rankOneDivisor U := by
   have h := rankOneDivisor_add U (-U)
   rw [add_neg_cancel, rankOneDivisor_zero] at h
   exact eq_neg_of_add_eq_zero_right h.symm
+
 @[simp] theorem rankOneDivisor_sub (U V : ℤ →₀ ℤ) :
     rankOneDivisor (U - V) = rankOneDivisor U - rankOneDivisor V := by
   rw [sub_eq_add_neg, rankOneDivisor_add, rankOneDivisor_neg, ← sub_eq_add_neg]
+
 @[simp] theorem rankOneDivisor_single_zero (a : ℤ) : rankOneDivisor (Finsupp.single 0 a) = 0 := by
   simp [rankOneDivisor]
+
 theorem rankOneDivisor_single_of_ne_zero {m : ℤ} (hm : m ≠ 0) (a : ℤ) :
     rankOneDivisor (Finsupp.single m a) =
       a • rankOnePrincipalDivisor (⟨m.natAbs, Int.natAbs_pos.mpr hm⟩ : ℕ+) := by

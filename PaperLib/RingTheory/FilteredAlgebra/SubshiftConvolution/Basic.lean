@@ -79,8 +79,10 @@ instance instFunLike : FunLike (SubshiftConvolutionAlgebra R X) (ℤ × X) R whe
 
 /-- The finite set of integer slices on which `f` takes at least one nonzero value. -/
 def supportSlice (f : SubshiftConvolutionAlgebra R X) : Finset ℤ := f.finite_support_slice.toFinset
+
 theorem supportSlice_def (f : SubshiftConvolutionAlgebra R X) :
     f.supportSlice = f.finite_support_slice.toFinset := by rfl
+
 @[grind =] theorem mem_supportSlice_iff {f : SubshiftConvolutionAlgebra R X} {n : ℤ} :
     n ∈ f.supportSlice ↔ ∃ x : X, f (n, x) ≠ 0 := f.finite_support_slice.mem_toFinset
 
@@ -88,6 +90,7 @@ theorem supportSlice_def (f : SubshiftConvolutionAlgebra R X) :
 theorem apply_eq_zero_of_notMem_supportSlice {f : SubshiftConvolutionAlgebra R X} {n : ℤ}
     (hn : n ∉ f.supportSlice) (x : X) : f (n, x) = 0 := by
   by_contra h; exact hn (mem_supportSlice_iff.mpr ⟨x, h⟩)
+
 /-- **Topological characterization**: when `R` is discrete and `X` is compact, `f : ℤ × X → R` is
 continuous with compact support iff each slice is locally constant and finitely many slices are
 nonzero. -/
@@ -107,10 +110,12 @@ theorem continuous_and_hasCompactSupport_iff [TopologicalSpace R] [DiscreteTopol
       (hfin.toFinset.finite_toSet.isCompact.prod isCompact_univ).of_isClosed_subset isClosed_closure
         (closure_minimal (fun ⟨n, x⟩ hx ↦ ⟨hfin.mem_toFinset.mpr ⟨x, hx⟩, trivial⟩)
           ((isClosed_discrete _).prod isClosed_univ))⟩⟩
+
 /-- Every element of `SubshiftConvolutionAlgebra R X` is continuous when `R` is discrete. -/
 theorem continuous [TopologicalSpace R] [DiscreteTopology R] [CompactSpace X]
     (f : SubshiftConvolutionAlgebra R X) : Continuous f :=
   (continuous_and_hasCompactSupport_iff.mpr ⟨f.locallyConstant_slice, f.finite_support_slice⟩).1
+
 /-- Every element has compact support when `R` is discrete and `X` is compact. -/
 theorem hasCompactSupport [TopologicalSpace R] [DiscreteTopology R] [CompactSpace X]
     (f : SubshiftConvolutionAlgebra R X) : HasCompactSupport f :=
@@ -125,15 +130,19 @@ variable {R : Type*} {α : Type*} [TopologicalSpace α] {X : Subshift α ℤ}
 /-- Zero element of `SubshiftConvolutionAlgebra R X`. -/
 instance instZero [Zero R] : Zero (SubshiftConvolutionAlgebra R X) where
   zero := ⟨fun _ ↦ 0, fun _ ↦ IsLocallyConstant.of_constant _ fun _ _ ↦ rfl, by simp⟩
+
 @[simp, grind =] theorem zero_apply [Zero R] (p : ℤ × X) :
     (0 : SubshiftConvolutionAlgebra R X) p = 0 := rfl
+
 @[simp] theorem supportSlice_zero [Zero R] :
     (0 : SubshiftConvolutionAlgebra R X).supportSlice = ∅ := by
   ext n; simp [mem_supportSlice_iff]
+
 @[simp] theorem supportSlice_eq_empty_iff [Zero R] {f : SubshiftConvolutionAlgebra R X} :
     f.supportSlice = ∅ ↔ f = 0 :=
   ⟨fun h ↦ by ext ⟨n, x⟩; exact apply_eq_zero_of_notMem_supportSlice (by simp [h]) x,
     by rintro rfl; exact supportSlice_zero⟩
+
 /-- Nontriviality whenever `R` is nontrivial and `X` is nonempty. -/
 instance instNontrivial [Zero R] [Nontrivial R] [Nonempty X] :
     Nontrivial (SubshiftConvolutionAlgebra R X) := by
@@ -143,19 +152,23 @@ instance instNontrivial [Zero R] [Nontrivial R] [Nonempty X] :
     (finite_singleton 0).subset fun n ⟨_, hx⟩ ↦ by
       by_contra hne; exact hx (ite_eq_right (by simpa using hne))⟩
   exact ⟨f, 0, fun h ↦ hr (by simpa [f] using DFunLike.congr_fun h (0, x₀))⟩
+
 /-- Pointwise scalar multiplication by any `S` with `[SMulZeroClass S R]`. -/
 instance instSMul {S : Type*} [Zero R] [SMulZeroClass S R] :
     SMul S (SubshiftConvolutionAlgebra R X) where
   smul s f := ⟨fun p ↦ s • f p, fun n ↦ (f.locallyConstant_slice n).comp (s • ·),
     f.finite_support_slice.subset fun n ⟨x, hx⟩ ↦
       ⟨x, fun h ↦ hx (by have h' : f (n, x) = 0 := h; rw [h', smul_zero])⟩⟩
+
 @[simp, grind =] theorem smul_apply {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (f : SubshiftConvolutionAlgebra R X) (p : ℤ × X) : (s • f) p = s • f p := rfl
+
 /-- Slice support of a scalar multiple is contained in the slice support of the original element. -/
 theorem supportSlice_smul_subset {S : Type*} [Zero R] [SMulZeroClass S R] (s : S)
     (f : SubshiftConvolutionAlgebra R X) : (s • f).supportSlice ⊆ f.supportSlice := fun n hn ↦ by
   obtain ⟨x, hx⟩ := mem_supportSlice_iff.mp hn
   exact mem_supportSlice_iff.mpr ⟨x, fun h ↦ hx (by rw [smul_apply, h, smul_zero])⟩
+
 /-- Pointwise addition on `SubshiftConvolutionAlgebra R X`. -/
 instance instAdd [AddZeroClass R] : Add (SubshiftConvolutionAlgebra R X) where
   add f g := ⟨fun p ↦ f p + g p,
@@ -164,14 +177,17 @@ instance instAdd [AddZeroClass R] : Add (SubshiftConvolutionAlgebra R X) where
       by_contra h; simp only [mem_union, mem_ofPred_eq, not_or, not_exists, not_not] at h
       have h1 : f (n, x) = 0 := h.1 x; have h2 : g (n, x) = 0 := h.2 x
       exact hx (by rw [h1, h2, add_zero])⟩
+
 @[simp, grind =] theorem add_apply [AddZeroClass R] (f g : SubshiftConvolutionAlgebra R X)
     (p : ℤ × X) : (f + g) p = f p + g p := rfl
+
 /-- Slice support of a sum is contained in the union of the slice supports. -/
 theorem supportSlice_add_subset [AddZeroClass R] (f g : SubshiftConvolutionAlgebra R X) :
     (f + g).supportSlice ⊆ f.supportSlice ∪ g.supportSlice := fun n hn ↦ by
   rw [Finset.mem_union, mem_supportSlice_iff, mem_supportSlice_iff]
   obtain ⟨x, hx⟩ := mem_supportSlice_iff.mp hn
   by_contra h; push Not at h; exact hx (by rw [add_apply, h.1 x, h.2 x, add_zero])
+
 /-- Additive commutative monoid structure on `SubshiftConvolutionAlgebra R X`. -/
 instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (SubshiftConvolutionAlgebra R X) where
   add_assoc _ _ _ := by ext p; exact add_assoc _ _ _
@@ -181,19 +197,23 @@ instance instAddCommMonoid [AddCommMonoid R] : AddCommMonoid (SubshiftConvolutio
   nsmul := (· • ·)
   nsmul_zero _ := by ext p; exact zero_nsmul _
   nsmul_succ _ _ := by ext p; exact succ_nsmul _ _
+
 @[simp] theorem sum_apply [AddCommMonoid R] {ι : Type*} (s : Finset ι)
     (f : ι → SubshiftConvolutionAlgebra R X) (p : ℤ × X) : (∑ i ∈ s, f i) p = ∑ i ∈ s, f i p := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a t ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Pointwise negation on `SubshiftConvolutionAlgebra R X`. -/
 instance instNeg [AddGroup R] : Neg (SubshiftConvolutionAlgebra R X) where
   neg f := ⟨fun p ↦ -f p, fun n ↦ (f.locallyConstant_slice n).comp (- ·),
     f.finite_support_slice.subset fun n ⟨x, hx⟩ ↦
       ⟨x, fun h ↦ hx (by have h' : f (n, x) = 0 := h; rw [h', neg_zero])⟩⟩
+
 @[simp, grind =] theorem neg_apply [AddGroup R] (f : SubshiftConvolutionAlgebra R X)
     (p : ℤ × X) : (-f) p = -f p := rfl
+
 /-- Pointwise subtraction on `SubshiftConvolutionAlgebra R X`. -/
 instance instSub [AddGroup R] : Sub (SubshiftConvolutionAlgebra R X) where
   sub f g := ⟨fun p ↦ f p - g p,
@@ -202,8 +222,10 @@ instance instSub [AddGroup R] : Sub (SubshiftConvolutionAlgebra R X) where
       by_contra h; simp only [mem_union, mem_ofPred_eq, not_or, not_exists, not_not] at h
       have h1 : f (n, x) = 0 := h.1 x; have h2 : g (n, x) = 0 := h.2 x
       exact hx (by rw [h1, h2, sub_zero])⟩
+
 @[simp, grind =] theorem sub_apply [AddGroup R] (f g : SubshiftConvolutionAlgebra R X)
     (p : ℤ × X) : (f - g) p = f p - g p := rfl
+
 /-- Additive commutative group structure on `SubshiftConvolutionAlgebra R X`. -/
 instance instAddCommGroup [AddCommGroup R] : AddCommGroup (SubshiftConvolutionAlgebra R X) where
   neg_add_cancel _ := by ext p; exact neg_add_cancel _
@@ -212,6 +234,7 @@ instance instAddCommGroup [AddCommGroup R] : AddCommGroup (SubshiftConvolutionAl
   zsmul_zero' _ := by ext p; exact zero_zsmul _
   zsmul_succ' n f := by ext p; exact SubNegMonoid.zsmul_succ' n (f p)
   zsmul_neg' n f := by ext p; exact SubNegMonoid.zsmul_neg' n (f p)
+
 /-- Module structure over any `S` acting on `R`. -/
 instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     Module S (SubshiftConvolutionAlgebra R X) where
@@ -221,18 +244,22 @@ instance instModule {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
   smul_add r _ _ := by ext p; exact smul_add r _ _
   add_smul r s _ := by ext p; exact add_smul r s _
   zero_smul _ := by ext p; exact zero_smul S _
+
 /-- Multiplicative identity `1`, equal to `1` on `{0} × X` and `0` elsewhere. -/
 instance instOne [Zero R] [One R] : One (SubshiftConvolutionAlgebra R X) where
   one := ⟨fun p ↦ if p.1 = 0 then 1 else 0, fun _ ↦ IsLocallyConstant.of_constant _ fun _ _ ↦ rfl,
     (finite_singleton 0).subset fun n ⟨_, hx⟩ ↦ by
       by_contra hne; exact hx (ite_eq_right (by simpa using hne))⟩
+
 @[simp, grind =] theorem one_apply [Zero R] [One R] (p : ℤ × X) :
     (1 : SubshiftConvolutionAlgebra R X) p = if p.1 = 0 then 1 else 0 := rfl
+
 /-- The slice support of `1` is contained in `{0}`. -/
 theorem supportSlice_one_subset [Zero R] [One R] :
     (1 : SubshiftConvolutionAlgebra R X).supportSlice ⊆ {0} := fun n hn ↦ by
   obtain ⟨_, hx⟩ := mem_supportSlice_iff.mp hn
   by_contra hne; exact hx (ite_eq_right fun h ↦ hne (Finset.mem_singleton.mpr h))
+
 /-- Groupoid convolution product corresponding to `(p, T^q x) · (q, x) = (p + q, x)` on `ℤ × X`. -/
 instance instMul [NonUnitalNonAssocSemiring R] : Mul (SubshiftConvolutionAlgebra R X) where
   mul f g := ⟨fun p ↦ ∑ m ∈ f.supportSlice, f (m, X.restrictShift (p.1 - m) p.2) * g (p.1 - m, p.2),
@@ -250,14 +277,17 @@ instance instMul [NonUnitalNonAssocSemiring R] : Mul (SubshiftConvolutionAlgebra
         obtain ⟨m, hm, hterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx
         exact Finset.mem_coe.mpr <| Finset.mem_biUnion.mpr ⟨m, hm, Finset.mem_image.mpr
           ⟨n - m, mem_supportSlice_iff.mpr ⟨x, right_ne_zero_of_mul hterm⟩, add_sub_cancel m n⟩⟩⟩
+
 @[simp, grind =] theorem mul_apply [NonUnitalNonAssocSemiring R]
     (f g : SubshiftConvolutionAlgebra R X) (n : ℤ) (x : X) : (f * g) (n, x) =
       ∑ m ∈ f.supportSlice, f (m, X.restrictShift (n - m) x) * g (n - m, x) := rfl
+
 /-- Convolution evaluated over any finite superset `s` of `f.supportSlice`. -/
 theorem mul_apply_eq_sum [NonUnitalNonAssocSemiring R] {f g : SubshiftConvolutionAlgebra R X}
     {s : Finset ℤ} (hs : f.supportSlice ⊆ s) (n : ℤ) (x : X) :
     (f * g) (n, x) = ∑ m ∈ s, f (m, X.restrictShift (n - m) x) * g (n - m, x) :=
   Finset.sum_subset hs fun _ _ hm ↦ by rw [apply_eq_zero_of_notMem_supportSlice hm, zero_mul]
+
 /-- Dual convolution formula summing over any finite superset `s` of `g.supportSlice`. -/
 theorem mul_apply_eq_sum_right [NonUnitalNonAssocSemiring R]
     {f g : SubshiftConvolutionAlgebra R X} {s : Finset ℤ} (hs : g.supportSlice ⊆ s)
@@ -280,6 +310,7 @@ theorem mul_apply_eq_sum_right [NonUnitalNonAssocSemiring R]
   rw [mul_apply_eq_sum Finset.subset_union_left (s := S₁), hbij]
   exact (Finset.sum_subset Finset.subset_union_left fun q _ hq ↦ by
     rw [apply_eq_zero_of_notMem_supportSlice (fun hmem ↦ hq (hs hmem)), mul_zero]).symm
+
 /-- Semiring structure on `SubshiftConvolutionAlgebra R X` under groupoid convolution. -/
 instance instSemiring [Semiring R] : Semiring (SubshiftConvolutionAlgebra R X) where
   zero_mul _ := by ext ⟨n, x⟩; simp
@@ -308,6 +339,7 @@ instance instSemiring [Semiring R] : Semiring (SubshiftConvolutionAlgebra R X) w
             (g ((n - p) - r, X.restrictShift r x) * h (r, x)) := Finset.sum_comm
       _ = ∑ p ∈ f.supportSlice, f (p, X.restrictShift (n - p) x) * (g * h) (n - p, x) :=
         Finset.sum_congr rfl fun p _ ↦ by rw [← Finset.mul_sum, ← mul_apply_eq_sum_right subset_rfl]
+
 /-- Ring structure on `SubshiftConvolutionAlgebra R X` when `R` is a ring. -/
 instance instRing [Ring R] : Ring (SubshiftConvolutionAlgebra R X) where
   neg_add_cancel := neg_add_cancel
@@ -316,6 +348,7 @@ instance instRing [Ring R] : Ring (SubshiftConvolutionAlgebra R X) where
   zsmul_zero' := zero_zsmul
   zsmul_succ' n f := by ext p; exact SubNegMonoid.zsmul_succ' n (f p)
   zsmul_neg' n f := by ext p; exact SubNegMonoid.zsmul_neg' n (f p)
+
 /-- `R`-algebra structure embedding `r ∈ R` as `r • 1`. -/
 instance instAlgebra [CommSemiring R] : Algebra R (SubshiftConvolutionAlgebra R X) where
   algebraMap := { toFun := fun r ↦ r • (1 : SubshiftConvolutionAlgebra R X)
@@ -336,6 +369,7 @@ instance instAlgebra [CommSemiring R] : Algebra R (SubshiftConvolutionAlgebra R 
   smul_def' r f := by
     ext ⟨n, x⟩; change (r • f) (n, x) = (r • (1 : SubshiftConvolutionAlgebra R X) * f) (n, x)
     rw [mul_apply_eq_sum ((supportSlice_smul_subset r 1).trans supportSlice_one_subset)]; simp
+
 @[simp, grind =] theorem algebraMap_apply [CommSemiring R] (r : R) (p : ℤ × X) :
     (algebraMap R (SubshiftConvolutionAlgebra R X) r) p = if p.1 = 0 then r else 0 := by
   change (r • (1 : SubshiftConvolutionAlgebra R X)) p = if p.1 = 0 then r else 0
@@ -366,47 +400,66 @@ def sliceIndicator (n : ℤ) (s : Set X) (hs : IsClopen s) : SubshiftConvolution
     · exact IsLocallyConstant.of_constant _ fun _ _ ↦ by simp [hm]
   finite_support_slice := (finite_singleton n).subset fun m ⟨_, hx⟩ ↦ by
     by_contra hne; exact hx (ite_eq_right (by simpa using hne))
+
 theorem sliceIndicator_def (n : ℤ) (s : Set X) (hs : IsClopen s) :
     (sliceIndicator R X n s hs : ℤ × X → R) =
       fun p ↦ if p.1 = n then s.indicator (fun _ ↦ (1 : R)) p.2 else 0 := by rfl
+
 @[simp, grind =] theorem sliceIndicator_apply (n : ℤ) (s : Set X) (hs : IsClopen s) (p : ℤ × X) :
     sliceIndicator R X n s hs p =
       if p.1 = n then s.indicator (fun _ ↦ (1 : R)) p.2 else 0 := by rfl
+
 /-- The slice support of `sliceIndicator R X n s hs` is contained in `{n}`. -/
 theorem supportSlice_sliceIndicator_subset (n : ℤ) (s : Set X) (hs : IsClopen s) :
     (sliceIndicator R X n s hs).supportSlice ⊆ {n} := fun m hm ↦ by
   obtain ⟨_, hx⟩ := mem_supportSlice_iff.mp hm
   by_contra hne; exact hx (ite_eq_right fun h ↦ hne (Finset.mem_singleton.mpr h))
+
 @[simp] theorem sliceIndicator_empty (n : ℤ) : sliceIndicator R X n ∅ isClopen_empty = 0 := by
   ext ⟨m, x⟩; by_cases hm : m = n <;> simp [hm]
+
 @[simp] theorem sliceIndicator_univ_zero : sliceIndicator R X 0 univ isClopen_univ = 1 := by
   ext ⟨m, x⟩; by_cases hm : m = 0 <;> simp [hm]
+
 /-- The `n`-th shift generator `1_{{n} × X}`. -/
 def shiftPow (n : ℤ) : SubshiftConvolutionAlgebra R X := sliceIndicator R X n univ isClopen_univ
+
 theorem shiftPow_def (n : ℤ) : shiftPow R X n = sliceIndicator R X n univ isClopen_univ := by rfl
+
 @[simp, grind =] theorem shiftPow_apply (n : ℤ) (p : ℤ × X) :
     shiftPow R X n p = if p.1 = n then 1 else 0 := by
   by_cases hp : p.1 = n <;> simp [shiftPow, hp]
+
 /-- The positive shift generator `t = 1_{{1} × X}`. -/
 def shiftGen : SubshiftConvolutionAlgebra R X := shiftPow R X 1
+
 theorem shiftGen_def : shiftGen R X = shiftPow R X 1 := by rfl
+
 @[simp, grind =] theorem shiftGen_apply (p : ℤ × X) :
     shiftGen R X p = if p.1 = 1 then 1 else 0 := shiftPow_apply R X 1 p
+
 /-- The inverse shift generator `t⁻¹ = 1_{{-1} × X}`. -/
 def shiftInvGen : SubshiftConvolutionAlgebra R X := shiftPow R X (-1)
+
 theorem shiftInvGen_def : shiftInvGen R X = shiftPow R X (-1) := by rfl
+
 @[simp, grind =] theorem shiftInvGen_apply (p : ℤ × X) :
     shiftInvGen R X p = if p.1 = -1 then 1 else 0 := shiftPow_apply R X (-1) p
+
 @[simp] theorem shiftPow_zero : shiftPow R X 0 = 1 := sliceIndicator_univ_zero R X
+
 /-- Every shift generator `shiftPow R X n` is nonzero when `1 ≠ 0` in `R` and `X` is nonempty. -/
 theorem shiftPow_ne_zero [NeZero (1 : R)] [Nonempty X] (n : ℤ) : shiftPow R X n ≠ 0 := by
   obtain ⟨x⟩ := ‹Nonempty X›; intro h; have hval := DFunLike.congr_fun h (n, x)
   simp only [shiftPow_apply, ↓reduceIte, zero_apply] at hval; exact one_ne_zero hval
+
 /-- The symbol idempotent `e_a = 1_{{0} × {x ∈ X | x(0) = a}}` for `a : α`. -/
 def symbolGen [DiscreteTopology α] (a : α) : SubshiftConvolutionAlgebra R X :=
   sliceIndicator R X 0 {x : X | x.1 0 = a} (isClopen_coord_eq X 0 a)
+
 theorem symbolGen_def [DiscreteTopology α] (a : α) :
     symbolGen R X a = sliceIndicator R X 0 {x : X | x.1 0 = a} (isClopen_coord_eq X 0 a) := by rfl
+
 @[simp, grind =] theorem symbolGen_apply [DiscreteTopology α] (a : α) (p : ℤ × X) :
     symbolGen R X a p =
       if p.1 = 0 then Set.indicator {x : X | x.1 0 = a} (fun _ ↦ (1 : R)) p.2 else 0 := by rfl
@@ -414,12 +467,16 @@ end BasicIndicators
 
 /-- The cylinder set of configurations in `X` matching `w : List α` starting at index `a`. -/
 def cylinderSet (a : ℤ) (w : List α) : Set X := {x : X | ∀ k : Fin w.length, x.1 (a + k) = w[k]}
+
 theorem cylinderSet_def (a : ℤ) (w : List α) :
     cylinderSet X a w = {x : X | ∀ k : Fin w.length, x.1 (a + k) = w[k]} := by rfl
+
 @[grind =] theorem mem_cylinderSet_iff {a : ℤ} {w : List α} {x : X} :
     x ∈ cylinderSet X a w ↔ ∀ k : Fin w.length, x.1 (a + k) = w[k] := Iff.rfl
+
 @[simp] theorem cylinderSet_nil (a : ℤ) : cylinderSet X a ([] : List α) = univ := by
   ext x; simp [mem_cylinderSet_iff]
+
 /-- Decomposition of a nonempty cylinder set into its leading coordinate and shifted tail. -/
 theorem cylinderSet_cons (a : ℤ) (c : α) (w : List α) :
     cylinderSet X a (c :: w) = {x : X | x.1 a = c} ∩ cylinderSet X (a + 1) w := by
@@ -431,22 +488,27 @@ theorem cylinderSet_cons (a : ℤ) (c : α) (w : List α) :
     simpa using hk
   · have hj := hw j
     rw [show a + ((j.succ : ℕ) : ℤ) = a + 1 + (j : ℕ) by simp [Fin.val_succ]; omega]; simpa using hj
+
 /-- Every cylinder set determined by a finite word over a discrete alphabet is clopen in `X`. -/
 theorem isClopen_cylinderSet [DiscreteTopology α] (a : ℤ) (w : List α) :
     IsClopen (cylinderSet X a w) := by
   induction w generalizing a with
   | nil => rw [cylinderSet_nil]; exact isClopen_univ
   | cons c ws ih => rw [cylinderSet_cons]; exact (isClopen_coord_eq X a c).inter (ih (a + 1))
+
 /-- Characteristic function of `{n} × cylinderSet X a w`. -/
 def cylinderIndicator [Zero R] [One R] [DiscreteTopology α] (n a : ℤ) (w : List α) :
     SubshiftConvolutionAlgebra R X :=
   sliceIndicator R X n (cylinderSet X a w) (isClopen_cylinderSet X a w)
+
 theorem cylinderIndicator_def [Zero R] [One R] [DiscreteTopology α] (n a : ℤ) (w : List α) :
     cylinderIndicator R X n a w =
       sliceIndicator R X n (cylinderSet X a w) (isClopen_cylinderSet X a w) := by rfl
+
 @[simp, grind =] theorem cylinderIndicator_apply [Zero R] [One R] [DiscreteTopology α]
     (n a : ℤ) (w : List α) (p : ℤ × X) : cylinderIndicator R X n a w p =
       if p.1 = n then Set.indicator (cylinderSet X a w) (fun _ ↦ (1 : R)) p.2 else 0 := by rfl
+
 @[simp] theorem cylinderIndicator_nil [Zero R] [One R] [DiscreteTopology α] (n a : ℤ) :
     cylinderIndicator R X n a ([] : List α) = shiftPow R X n := by
   ext ⟨m, x⟩; by_cases hm : m = n <;> simp [hm]
@@ -467,52 +529,64 @@ theorem sliceIndicator_mul_sliceIndicator (p q : ℤ) {s t : Set X}
     simp only [add_sub_cancel_left, ↓reduceIte]
     by_cases hxt : x ∈ t <;> by_cases hxs : X.restrictShift q x ∈ s <;> simp [hxt, hxs]
   · simp [hnq, show n ≠ p + q by omega]
+
 /-- Shift generators multiply additively in the integer exponent. -/
 theorem shiftPow_add (m n : ℤ) : shiftPow R X (m + n) = shiftPow R X m * shiftPow R X n := by
   simpa [shiftPow] using
     (sliceIndicator_mul_sliceIndicator R X m n isClopen_univ isClopen_univ).symm
+
 @[simp] theorem shiftGen_mul_shiftInvGen : shiftGen R X * shiftInvGen R X = 1 := by
   rw [shiftGen, shiftInvGen, ← shiftPow_add, add_neg_cancel, shiftPow_zero]
+
 @[simp] theorem shiftInvGen_mul_shiftGen : shiftInvGen R X * shiftGen R X = 1 := by
   rw [shiftGen, shiftInvGen, ← shiftPow_add, neg_add_cancel, shiftPow_zero]
+
 /-- Nonnegative powers of `shiftGen` coincide with `shiftPow`. -/
 theorem shiftGen_pow (k : ℕ) : shiftGen R X ^ k = shiftPow R X k := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, ih, shiftGen, ← shiftPow_add]; push_cast; rfl
+
 /-- Nonnegative powers of `shiftInvGen` coincide with negative `shiftPow`. -/
 theorem shiftInvGen_pow (k : ℕ) : shiftInvGen R X ^ k = shiftPow R X (-k) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, ih, shiftInvGen, ← shiftPow_add]; push_cast; ring_nf
+
 /-- All nonnegative powers of `shiftGen` are nonzero when `R` is nontrivial and `X` is nonempty. -/
 theorem shiftGen_pow_ne_zero [Nontrivial R] [Nonempty X] (k : ℕ) : shiftGen R X ^ k ≠ 0 := by
   rw [shiftGen_pow]; exact shiftPow_ne_zero R X k
+
 /-- Left multiplication by `shiftPow R X m` shifts the slice coordinate by `m`. -/
 theorem shiftPow_mul (m : ℤ) (f : SubshiftConvolutionAlgebra R X) (n : ℤ) (x : X) :
     (shiftPow R X m * f) (n, x) = f (n - m, x) := by
   rw [shiftPow_def, mul_apply_eq_sum (supportSlice_sliceIndicator_subset R X m univ isClopen_univ)]
   simp
+
 /-- Right multiplication by `shiftPow R X m` shifts both the slice coordinate and the point. -/
 theorem mul_shiftPow (f : SubshiftConvolutionAlgebra R X) (m : ℤ) (n : ℤ) (x : X) :
     (f * shiftPow R X m) (n, x) = f (n - m, X.restrictShift m x) := by
   rw [shiftPow_def,
     mul_apply_eq_sum_right (supportSlice_sliceIndicator_subset R X m univ isClopen_univ)]; simp
+
 /-- Left multiplication of a slice indicator by `shiftPow m` translates its slice index by `m`. -/
 theorem shiftPow_mul_sliceIndicator (m n : ℤ) {s : Set X} (hs : IsClopen s) :
     shiftPow R X m * sliceIndicator R X n s hs = sliceIndicator R X (m + n) s hs := by
   simpa [shiftPow] using sliceIndicator_mul_sliceIndicator R X m n isClopen_univ hs
+
 /-- Right multiplication of a slice indicator by `shiftPow m` shifts both its slice and support. -/
 theorem sliceIndicator_mul_shiftPow (n m : ℤ) {s : Set X} (hs : IsClopen s) :
     sliceIndicator R X n s hs * shiftPow R X m =
       sliceIndicator R X (n + m) (X.restrictShift m ⁻¹' s)
         (hs.preimage (X.continuous_restrictShift m)) := by
   simpa [shiftPow] using sliceIndicator_mul_sliceIndicator R X n m hs isClopen_univ
+
 /-- Each symbol generator `e_a` is idempotent. -/
 theorem symbolGen_mul_self [DiscreteTopology α] (a : α) :
     symbolGen R X a * symbolGen R X a = symbolGen R X a := by
   ext ⟨n, x⟩; rw [symbolGen_def, sliceIndicator_mul_sliceIndicator]
   by_cases hn : n = 0 <;> simp [hn]
+
 /-- Distinct symbol generators are mutually orthogonal. -/
 theorem symbolGen_mul_of_ne [DiscreteTopology α] {a b : α} (hab : a ≠ b) :
     symbolGen R X a * symbolGen R X b = 0 := by
@@ -521,12 +595,14 @@ theorem symbolGen_mul_of_ne [DiscreteTopology α] {a b : α} (hab : a ≠ b) :
   · subst hn; simp only [add_zero, sliceIndicator_apply, zero_apply, ↓reduceIte]
     refine Set.indicator_of_notMem ?_ _; rintro ⟨hb, ha⟩; exact hab (ha.symm.trans hb)
   · simp [hn]
+
 /-- Orthogonality and idempotence of symbol generators. -/
 theorem symbolGen_mul_symbolGen [DiscreteTopology α] [DecidableEq α] (a b : α) :
     symbolGen R X a * symbolGen R X b = if a = b then symbolGen R X a else 0 := by
   by_cases hab : a = b
   · subst hab; simp [symbolGen_mul_self]
   · simp [hab, symbolGen_mul_of_ne R X hab]
+
 /-- Partition of unity: over a finite discrete alphabet, the symbol idempotents sum to `1`. -/
 theorem sum_symbolGen [DiscreteTopology α] [Fintype α] : ∑ a : α, symbolGen R X a = 1 := by
   classical
@@ -538,6 +614,7 @@ theorem sum_symbolGen [DiscreteTopology α] [Fintype α] : ∑ a : α, symbolGen
       by_cases h : a = x.1 0 <;> simp [h, Ne.symm]
     rw [hsum, Finset.sum_ite_eq']; simp
   · simp [hn]
+
 /-- Right multiplication of `symbolGen a` by `shiftPow d` yields the indicator of
 `{d} × {x ∈ X | x(d) = a}`. -/
 theorem symbolGen_mul_shiftPow [DiscreteTopology α] (d : ℤ) (a : α) :
@@ -546,12 +623,14 @@ theorem symbolGen_mul_shiftPow [DiscreteTopology α] (d : ℤ) (a : α) :
   rw [symbolGen_def, sliceIndicator_mul_shiftPow]
   have hset : X.restrictShift d ⁻¹' {x : X | x.1 0 = a} = {x : X | x.1 d = a} := by ext x; simp
   ext ⟨n, x⟩; simp [hset]
+
 /-- Conjugating `symbolGen a` by `shiftPow d` yields
 `t^{-d} * e_a * t^d = 1_{{0} × {x ∈ X | x(d) = a}}`. -/
 theorem conj_symbolGen [DiscreteTopology α] (d : ℤ) (a : α) :
     shiftPow R X (-d) * symbolGen R X a * shiftPow R X d =
       sliceIndicator R X 0 {x : X | x.1 d = a} (isClopen_coord_eq X d a) := by
   rw [mul_assoc, symbolGen_mul_shiftPow, shiftPow_mul_sliceIndicator]; congr 1; omega
+
 /-- Inductive factorization of a degree-`0` cylinder indicator by its leading symbol. -/
 theorem cylinderIndicator_zero_cons [DiscreteTopology α] (a : ℤ) (c : α) (w : List α) :
     cylinderIndicator R X 0 a (c :: w) =
@@ -562,6 +641,7 @@ theorem cylinderIndicator_zero_cons [DiscreteTopology α] (a : ℤ) (c : α) (w 
   ext ⟨m, x⟩; simp only [add_zero, sliceIndicator_apply, cylinderSet_cons]
   rw [show cylinderSet X (a + 1) w ∩ X.restrictShift 0 ⁻¹' {y : X | y.1 a = c} =
       {y : X | y.1 a = c} ∩ cylinderSet X (a + 1) w by ext y; simp [and_comm]]
+
 private theorem cylinderIndicator_zero_eq_prod [DiscreteTopology α] (a : ℤ) (w : List α) :
     cylinderIndicator R X 0 a w = (List.ofFn fun k : Fin w.length ↦
       shiftPow R X (-(a + k)) * symbolGen R X w[k] * shiftPow R X (a + k)).prod := by
@@ -571,6 +651,7 @@ private theorem cylinderIndicator_zero_eq_prod [DiscreteTopology α] (a : ℤ) (
     rw [cylinderIndicator_zero_cons, ih (a + 1), List.ofFn_succ, List.prod_cons]
     refine congrArg₂ (· * ·) (by simp) (congrArg List.prod (congrArg List.ofFn (funext fun k ↦ ?_)))
     rw [show a + ((k.succ : ℕ) : ℤ) = (a + 1) + (k : ℕ) by simp [Fin.val_succ]; omega]; rfl
+
 /-- Product formula: every cylinder indicator factors as `shiftPow n` times the product
 of conjugated symbol idempotents. -/
 theorem cylinderIndicator_eq_prod [DiscreteTopology α] (n a : ℤ) (w : List α) :
@@ -596,10 +677,13 @@ def sliceProj [Zero R] (n : ℤ) (f : SubshiftConvolutionAlgebra R X) :
     · exact IsLocallyConstant.of_constant _ fun _ _ ↦ by simp [hm]
   finite_support_slice := (finite_singleton n).subset fun m ⟨_, hx⟩ ↦ by
     by_contra hne; exact hx (ite_eq_right (by simpa using hne))
+
 theorem sliceProj_def [Zero R] (n : ℤ) (f : SubshiftConvolutionAlgebra R X) :
     (sliceProj R X n f : ℤ × X → R) = fun p ↦ if p.1 = n then f p else 0 := by rfl
+
 @[simp, grind =] theorem sliceProj_apply [Zero R] (n : ℤ) (f : SubshiftConvolutionAlgebra R X)
     (p : ℤ × X) : sliceProj R X n f p = if p.1 = n then f p else 0 := by rfl
+
 /-- Every element is the finite sum of its slice projections over `f.supportSlice`. -/
 theorem sum_sliceProj [AddCommMonoid R] (f : SubshiftConvolutionAlgebra R X) :
     ∑ n ∈ f.supportSlice, sliceProj R X n f = f := by
@@ -617,25 +701,32 @@ def homogeneousSubmodule (n : ℤ) : Submodule R (SubshiftConvolutionAlgebra R X
   zero_mem' _ _ _ := rfl
   add_mem' {f g} hf hg m hm x := by rw [add_apply, hf m hm x, hg m hm x, add_zero]
   smul_mem' r {f} hf m hm x := by rw [smul_apply, hf m hm x, smul_zero]
+
 theorem homogeneousSubmodule_def (n : ℤ) :
     (homogeneousSubmodule R X n : Set (SubshiftConvolutionAlgebra R X)) =
       {f | ∀ m : ℤ, m ≠ n → ∀ x : X, f (m, x) = 0} := by rfl
+
 @[grind =] theorem mem_homogeneousSubmodule_iff {n : ℤ}
     {f : SubshiftConvolutionAlgebra R X} :
     f ∈ homogeneousSubmodule R X n ↔ ∀ m : ℤ, m ≠ n → ∀ x : X, f (m, x) = 0 := Iff.rfl
+
 /-- Slice projections are homogeneous of their slice degree. -/
 theorem sliceProj_mem_homogeneousSubmodule (n : ℤ) (f : SubshiftConvolutionAlgebra R X) :
     sliceProj R X n f ∈ homogeneousSubmodule R X n := fun _ hm _ ↦ by simp [hm]
+
 /-- Slice indicators are homogeneous of their slice degree. -/
 theorem sliceIndicator_mem_homogeneousSubmodule (n : ℤ) {s : Set X} (hs : IsClopen s) :
     sliceIndicator R X n s hs ∈ homogeneousSubmodule R X n := fun _ hm _ ↦ by simp [hm]
+
 /-- `shiftPow n` is homogeneous of degree `n`. -/
 theorem shiftPow_mem_homogeneousSubmodule (n : ℤ) :
     shiftPow R X n ∈ homogeneousSubmodule R X n :=
   sliceIndicator_mem_homogeneousSubmodule R X n isClopen_univ
+
 /-- Every symbol generator `symbolGen a` is homogeneous of degree `0`. -/
 theorem symbolGen_mem_homogeneousSubmodule [DiscreteTopology α] (a : α) :
     symbolGen R X a ∈ homogeneousSubmodule R X 0 := sliceIndicator_mem_homogeneousSubmodule R X 0 _
+
 /-- The homogeneous submodules satisfy `SetLike.GradedMonoid`. -/
 instance instGradedMonoid : SetLike.GradedMonoid (homogeneousSubmodule R X) where
   one_mem := fun _ hm _ ↦ by simp [hm]
@@ -644,10 +735,12 @@ instance instGradedMonoid : SetLike.GradedMonoid (homogeneousSubmodule R X) wher
       obtain ⟨y, hy⟩ := mem_supportSlice_iff.mp hk
       by_contra hne; exact hy (hf k (by simpa using hne) y)
     rw [mul_apply_eq_sum hsub, Finset.sum_singleton, hg (m - i) (by omega) x, mul_zero]
+
 /-- Explicit decomposition map sending `f` to the direct sum of its slice projections. -/
 def sliceDecompose (f : SubshiftConvolutionAlgebra R X) : ⨁ i : ℤ, homogeneousSubmodule R X i :=
   ∑ n ∈ f.supportSlice, DirectSum.of (fun i ↦ homogeneousSubmodule R X i) n
     ⟨sliceProj R X n f, sliceProj_mem_homogeneousSubmodule R X n f⟩
+
 /-- The `n`-th homogeneous component of `sliceDecompose R X f` coerces to `sliceProj R X n f`. -/
 theorem sliceDecompose_apply_coe (f : SubshiftConvolutionAlgebra R X) (n : ℤ) :
     ((sliceDecompose R X f n : homogeneousSubmodule R X n) : SubshiftConvolutionAlgebra R X) =
@@ -661,6 +754,7 @@ theorem sliceDecompose_apply_coe (f : SubshiftConvolutionAlgebra R X) (n : ℤ) 
     ext ⟨m, x⟩; by_cases hm : m = n
     · subst hm; simp [apply_eq_zero_of_notMem_supportSlice hn]
     · simp [hm]
+
 /-- Internal direct-sum decomposition of `SubshiftConvolutionAlgebra R X` by integer slice. -/
 instance instDecomposition : DirectSum.Decomposition (homogeneousSubmodule R X) where
   decompose' := sliceDecompose R X
@@ -690,8 +784,10 @@ instance instDecomposition : DirectSum.Decomposition (homogeneousSubmodule R X) 
         (z j : SubshiftConvolutionAlgebra R X)) ih₂
       rw [sliceDecompose_apply_coe] at h1 h2; rw [← h1, ← h2]
       ext ⟨m, y⟩; by_cases hm : m = j <;> simp [hm]
+
 /-- `SubshiftConvolutionAlgebra R X` is canonically a `ℤ`-graded `R`-algebra. -/
 instance instGradedAlgebra : GradedAlgebra (homogeneousSubmodule R X) where
+
 /-- Evaluation of the `R`-algebra map `Polynomial.aeval (shiftGen R X)` at `(n, x)`. -/
 theorem aeval_shiftGen_apply (p : Polynomial R) (n : ℤ) (x : X) :
     Polynomial.aeval (shiftGen R X) p (n, x) = if 0 ≤ n then p.coeff n.toNat else 0 := by
@@ -707,6 +803,7 @@ theorem aeval_shiftGen_apply (p : Polynomial R) (n : ℤ) (x : X) :
       · subst hkn; have hnk : (n.toNat : ℤ) = n := Int.toNat_of_nonneg hn; simp [hnk]
       · simp [hkn, show n ≠ (k : ℤ) by omega]
     · simp [hn, show n ≠ (k : ℤ) by omega]
+
 /-- Whenever `X` is nonempty, `Polynomial.aeval (shiftGen R X)` is an injective `R`-algebra map
 `Polynomial R →ₐ[R] SubshiftConvolutionAlgebra R X`. -/
 theorem injective_aeval_shiftGen [Nonempty X] :
@@ -725,27 +822,34 @@ variable (R : Type*) [CommSemiring R] {α : Type*} [TopologicalSpace α] (X : Su
 /-- Standard generating `R`-submodule `V = span_R {1, t, t⁻¹, e_a (a ∈ α)}`. -/
 def genSubspace [DiscreteTopology α] : Submodule R (SubshiftConvolutionAlgebra R X) :=
   Submodule.span R ({1, shiftGen R X, shiftInvGen R X} ∪ range (symbolGen R X))
+
 theorem genSubspace_def [DiscreteTopology α] : genSubspace R X =
     Submodule.span R ({1, shiftGen R X, shiftInvGen R X} ∪ range (symbolGen R X)) := by rfl
+
 /-- `1` lies in `genSubspace R X`. -/
 theorem one_mem_genSubspace [DiscreteTopology α] :
     (1 : SubshiftConvolutionAlgebra R X) ∈ genSubspace R X :=
   Submodule.subset_span (Or.inl (by simp))
+
 /-- `shiftGen R X` lies in `genSubspace R X`. -/
 theorem shiftGen_mem_genSubspace [DiscreteTopology α] : shiftGen R X ∈ genSubspace R X :=
   Submodule.subset_span (Or.inl (by simp))
+
 /-- `shiftInvGen R X` lies in `genSubspace R X`. -/
 theorem shiftInvGen_mem_genSubspace [DiscreteTopology α] : shiftInvGen R X ∈ genSubspace R X :=
   Submodule.subset_span (Or.inl (by simp))
+
 /-- Every symbol generator `symbolGen R X a` lies in `genSubspace R X`. -/
 theorem symbolGen_mem_genSubspace [DiscreteTopology α] (a : α) :
     symbolGen R X a ∈ genSubspace R X := Submodule.subset_span (Or.inr ⟨a, rfl⟩)
+
 /-- Over a finite discrete alphabet, `genSubspace R X` is a finitely generated `R`-module. -/
 instance instModuleFinite_genSubspace [Finite α] [DiscreteTopology α] :
     Module.Finite R (genSubspace R X) := by
   have hfin : ({1, shiftGen R X, shiftInvGen R X} ∪ range (symbolGen R X)).Finite :=
     (((finite_singleton _).insert _).insert _).union (finite_range _)
   exact Module.Finite.iff_fg.mpr ⟨hfin.toFinset, by rw [Set.Finite.coe_toFinset]; rfl⟩
+
 private theorem mul_mem_pow_add {M : Submodule R (SubshiftConvolutionAlgebra R X)} {m n : ℕ}
     {f g : SubshiftConvolutionAlgebra R X} (hf : f ∈ M ^ m) (hg : g ∈ M ^ n) :
     f * g ∈ M ^ (m + n) := by
@@ -753,6 +857,7 @@ private theorem mul_mem_pow_add {M : Submodule R (SubshiftConvolutionAlgebra R X
   · subst hn; rw [Submodule.pow_zero, Submodule.one_eq_span, Submodule.mem_span_singleton] at hg
     obtain ⟨r, rfl⟩ := hg; rw [add_zero, mul_smul_comm, mul_one]; exact (M ^ m).smul_mem r hf
   · rw [Submodule.pow_add M hn]; exact Submodule.mul_mem_mul hf hg
+
 /-- Powers of `genSubspace R X` are monotone in the exponent. -/
 theorem genSubspace_pow_mono [DiscreteTopology α] {m n : ℕ} (h : m ≤ n) :
     genSubspace R X ^ m ≤ genSubspace R X ^ n := by
@@ -761,6 +866,7 @@ theorem genSubspace_pow_mono [DiscreteTopology α] {m n : ℕ} (h : m ≤ n) :
   | @step k _ ih =>
     exact fun f hf ↦ by simpa [Submodule.pow_succ] using
       Submodule.mul_mem_mul (ih hf) (one_mem_genSubspace R X)
+
 /-- `shiftPow R X n` belongs to `genSubspace R X ^ n.natAbs`. -/
 theorem shiftPow_mem_genSubspace_pow [DiscreteTopology α] (n : ℤ) :
     shiftPow R X n ∈ genSubspace R X ^ n.natAbs := by
@@ -770,6 +876,7 @@ theorem shiftPow_mem_genSubspace_pow [DiscreteTopology α] (n : ℤ) :
   · rw [show shiftPow R X n = shiftInvGen R X ^ n.natAbs by
       rw [shiftInvGen_pow]; exact congrArg (shiftPow R X) h]
     exact Submodule.pow_mem_pow (genSubspace R X) (shiftInvGen_mem_genSubspace R X) n.natAbs
+
 /-- Bilateral cylinder filtration `W_N`: functions supported on `|n| ≤ N` whose value at `(n, x)`
 depends only on the coordinates of `x` in `[-N, N]`. -/
 def cylinderFiltration (N : ℕ) : Submodule R (SubshiftConvolutionAlgebra R X) where
@@ -782,23 +889,28 @@ def cylinderFiltration (N : ℕ) : Submodule R (SubshiftConvolutionAlgebra R X) 
   smul_mem' r {f} hf :=
     ⟨fun n x hn ↦ by rw [smul_apply, hf.1 n x hn, smul_zero],
       fun n x y hxy ↦ by rw [smul_apply, smul_apply, hf.2 n x y hxy]⟩
+
 theorem cylinderFiltration_def (N : ℕ) :
     (cylinderFiltration R X N : Set (SubshiftConvolutionAlgebra R X)) =
       {f | (∀ n : ℤ, ∀ x : X, N < n.natAbs → f (n, x) = 0) ∧
         (∀ n : ℤ, ∀ x y : X, (∀ i : ℤ, i.natAbs ≤ N → x.1 i = y.1 i) → f (n, x) = f (n, y))} := by
   rfl
+
 @[grind =] theorem mem_cylinderFiltration_iff {N : ℕ} {f : SubshiftConvolutionAlgebra R X} :
     f ∈ cylinderFiltration R X N ↔ (∀ n : ℤ, ∀ x : X, N < n.natAbs → f (n, x) = 0) ∧
       (∀ n : ℤ, ∀ x y : X, (∀ i : ℤ, i.natAbs ≤ N → x.1 i = y.1 i) → f (n, x) = f (n, y)) := Iff.rfl
+
 /-- `1` lies in every filtration piece `W_N`. -/
 theorem one_mem_cylinderFiltration (N : ℕ) :
     (1 : SubshiftConvolutionAlgebra R X) ∈ cylinderFiltration R X N :=
   ⟨fun n _ hn ↦ by simp [show n ≠ 0 from fun h ↦ by simp [h] at hn], fun _ _ _ _ ↦ rfl⟩
+
 /-- Monotonicity of the cylinder filtration: `N ≤ M → W_N ≤ W_M`. -/
 theorem cylinderFiltration_mono {N M : ℕ} (h : N ≤ M) :
     cylinderFiltration R X N ≤ cylinderFiltration R X M := fun _ hf ↦
   ⟨fun n x hn ↦ hf.1 n x (lt_of_le_of_lt h hn),
     fun n x y hxy ↦ hf.2 n x y fun i hi ↦ hxy i (le_trans hi h)⟩
+
 /-- Submultiplicativity of the cylinder filtration: `W_N * W_M ≤ W_{N + M}`. -/
 theorem mul_mem_cylinderFiltration {N M : ℕ} {f g : SubshiftConvolutionAlgebra R X}
     (hf : f ∈ cylinderFiltration R X N) (hg : g ∈ cylinderFiltration R X M) :
@@ -814,10 +926,12 @@ theorem mul_mem_cylinderFiltration {N M : ℕ} {f g : SubshiftConvolutionAlgebra
     · rw [hf.2 m (X.restrictShift (n - m) x) (X.restrictShift (n - m) y)
           (fun i hi ↦ hxy ((n - m) + i) (by omega)),
         hg.2 (n - m) x y fun i hi ↦ hxy i (by omega)]
+
 /-- Submodule product form of submultiplicativity: `W_N * W_M ≤ W_{N + M}`. -/
 theorem cylinderFiltration_mul_le (N M : ℕ) :
     cylinderFiltration R X N * cylinderFiltration R X M ≤ cylinderFiltration R X (N + M) :=
   Submodule.mul_le.mpr fun _ hf _ hg ↦ mul_mem_cylinderFiltration R X hf hg
+
 /-- The generating subspace `V` lies in `W_1`. -/
 theorem genSubspace_le_cylinderFiltration_one [DiscreteTopology α] :
     genSubspace R X ≤ cylinderFiltration R X 1 := Submodule.span_le.mpr fun f hf ↦ by
@@ -832,6 +946,7 @@ theorem genSubspace_le_cylinderFiltration_one [DiscreteTopology α] :
     · subst hn; have h0 : x.1 0 = y.1 0 := hxy 0 (by simp)
       by_cases h : x.1 0 = a <;> simp [h, ← h0]
     · simp [hn]
+
 /-- Every power of the generating subspace is bounded by the cylinder filtration: `V ^ N ≤ W_N`. -/
 theorem genSubspace_pow_le_cylinderFiltration [DiscreteTopology α] (N : ℕ) :
     genSubspace R X ^ N ≤ cylinderFiltration R X N := by
@@ -841,10 +956,12 @@ theorem genSubspace_pow_le_cylinderFiltration [DiscreteTopology α] (N : ℕ) :
     rw [Submodule.pow_succ]
     exact (mul_le_mul' ih (genSubspace_le_cylinderFiltration_one R X)).trans
       (cylinderFiltration_mul_le R X N 1)
+
 private def alternatingSymbolProd [DiscreteTopology α] : List α → SubshiftConvolutionAlgebra R X
   | [] => 1
   | [c] => symbolGen R X c
   | c :: d :: ws => symbolGen R X c * shiftInvGen R X * alternatingSymbolProd (d :: ws)
+
 private theorem cylinderIndicator_eq_telescoping [DiscreteTopology α]
     (n a : ℤ) (c : α) (ws : List α) : cylinderIndicator R X n a (c :: ws) =
       shiftPow R X (n - a) * alternatingSymbolProd R X (c :: ws) *
@@ -876,6 +993,7 @@ private theorem cylinderIndicator_eq_telescoping [DiscreteTopology α]
               alternatingSymbolProd R X (d :: rest) *
               shiftPow R X (a + ((rest.length : ℤ) + 1)) := by simp only [mul_assoc]
       _ = _ := by rw [h1, h2]; simp only [mul_assoc]
+
 private theorem alternatingSymbolProd_mem_genSubspace_pow [DiscreteTopology α]
     (c : α) (ws : List α) :
     alternatingSymbolProd R X (c :: ws) ∈ genSubspace R X ^ (2 * ws.length + 1) := by
@@ -889,6 +1007,7 @@ private theorem alternatingSymbolProd_mem_genSubspace_pow [DiscreteTopology α]
     have hexp : 2 + (2 * rest.length + 1) = 2 * (rest.length + 1) + 1 := by omega
     simpa [alternatingSymbolProd, List.length_cons, hexp] using
       mul_mem_pow_add R X (mul_mem_pow_add R X hc ht) (ih d)
+
 /-- Telescoping bound for any cylinder indicator on `[-N, N]`:
 `cylinderIndicator n (-N) w ∈ V ^ (n.natAbs + 6 * N + 1)`. -/
 theorem cylinderIndicator_mem_genSubspace_pow_general [DiscreteTopology α]
@@ -903,11 +1022,13 @@ theorem cylinderIndicator_mem_genSubspace_pow_general [DiscreteTopology α]
       (mul_mem_pow_add R X (shiftPow_mem_genSubspace_pow R X (n - -(N : ℤ)))
         (alternatingSymbolProd_mem_genSubspace_pow R X c ws))
       (shiftPow_mem_genSubspace_pow R X (-(N : ℤ) + ws.length))
+
 /-- Telescoping bound for cylinder indicators with `|n| ≤ N`: membership in `V ^ (7 * N + 1)`. -/
 theorem cylinderIndicator_mem_genSubspace_pow [DiscreteTopology α]
     {N : ℕ} {n : ℤ} (hn : n.natAbs ≤ N) {w : List α} (hw : w.length = 2 * N + 1) :
     cylinderIndicator R X n (-(N : ℤ)) w ∈ genSubspace R X ^ (7 * N + 1) :=
   genSubspace_pow_mono R X (by omega) (cylinderIndicator_mem_genSubspace_pow_general R X n N hw)
+
 private lemma mem_cylinderSet_ofFn_iff {N : ℕ} {w : Fin (2 * N + 1) → α} {y : X} :
     y ∈ cylinderSet X (-(N : ℤ)) (List.ofFn w) ↔
       ∀ k : Fin (2 * N + 1), y.1 (-(N : ℤ) + k) = w k :=
@@ -918,6 +1039,7 @@ private lemma mem_cylinderSet_ofFn_iff {N : ℕ} {w : Fin (2 * N + 1) → α} {y
       have hlt : k.1 < 2 * N + 1 := by simpa [List.length_ofFn] using k.2
       rw [show (List.ofFn w)[k] = w ⟨k.1, hlt⟩ by simp only [Fin.getElem_fin, List.getElem_ofFn]]
       exact h ⟨k.1, hlt⟩⟩
+
 /-- Upper comparison bound valid for all `N : ℕ`: `W_N ≤ V ^ (7 * N + 1)`. -/
 theorem cylinderFiltration_le_genSubspace_pow_seven [Finite α] [DiscreteTopology α] (N : ℕ) :
     cylinderFiltration R X N ≤ genSubspace R X ^ (7 * N + 1) := by
@@ -964,14 +1086,17 @@ theorem cylinderFiltration_le_genSubspace_pow_seven [Finite α] [DiscreteTopolog
   · rw [dite_eq_left hw]; exact Submodule.smul_mem _ _
       (cylinderIndicator_mem_genSubspace_pow R X (by omega) List.length_ofFn)
   · rw [dite_eq_right hw]; exact Submodule.zero_mem _
+
 /-- Base-case upper comparison bound: `W_0 ≤ V ^ 1`. -/
 theorem cylinderFiltration_zero_le_genSubspace_one [Finite α] [DiscreteTopology α] :
     cylinderFiltration R X 0 ≤ genSubspace R X ^ 1 :=
   cylinderFiltration_le_genSubspace_pow_seven R X 0
+
 /-- Upper comparison bound: `W_N ≤ V ^ (8 * N)` for all `1 ≤ N`. -/
 theorem cylinderFiltration_le_genSubspace_pow [Finite α] [DiscreteTopology α] {N : ℕ}
     (hN : 1 ≤ N) : cylinderFiltration R X N ≤ genSubspace R X ^ (8 * N) :=
   (cylinderFiltration_le_genSubspace_pow_seven R X N).trans (genSubspace_pow_mono R X (by omega))
+
 /-- Explicit linear equivalence identifying `W_N` with functions on pairs `(n, w)` of a slice
 `|n| ≤ N` and a realized word `w` of length `2 * N + 1` occurring in `X`. -/
 def cylinderFiltrationEquiv [DiscreteTopology α] (N : ℕ) :
@@ -1016,17 +1141,20 @@ def cylinderFiltrationEquiv [DiscreteTopology α] (N : ℕ) :
   right_inv g := funext fun ⟨n₀, w₀⟩ ↦ by
     simp only [coe_mk, dite_eq_left n₀.2]
     congr 1; exact Prod.ext rfl (Subtype.ext (funext fun k ↦ w₀.2.choose_spec k))
+
 @[simp] theorem cylinderFiltrationEquiv_apply [DiscreteTopology α] (N : ℕ)
     (f : cylinderFiltration R X N)
     (p : {n : ℤ // n.natAbs ≤ N} ×
       {w : Fin (2 * N + 1) → α // ∃ x : X, ∀ k : Fin (2 * N + 1), x.1 (-(N : ℤ) + k) = w k}) :
     cylinderFiltrationEquiv R X N f p = f.1 (p.1.1, p.2.2.choose) := by rfl
+
 @[simp] theorem cylinderFiltrationEquiv_symm_apply [DiscreteTopology α] (N : ℕ)
     (g : {n : ℤ // n.natAbs ≤ N} ×
       {w : Fin (2 * N + 1) → α // ∃ x : X, ∀ k : Fin (2 * N + 1), x.1 (-(N : ℤ) + k) = w k} → R)
     (p : ℤ × X) : ((cylinderFiltrationEquiv R X N).symm g : SubshiftConvolutionAlgebra R X) p =
       if hm : p.1.natAbs ≤ N then
         g (⟨p.1, hm⟩, ⟨fun k ↦ p.2.1 (-(N : ℤ) + k), ⟨p.2, fun _ ↦ rfl⟩⟩) else 0 := by rfl
+
 omit [CommSemiring R] in
 private theorem exists_window_of_isLocallyConstant [CompactSpace X] {g : X → R}
     (hg : IsLocallyConstant g) :
@@ -1052,6 +1180,7 @@ private theorem exists_window_of_isLocallyConstant [CompactSpace X] {g : X → R
       (Finset.le_sup (f := fun w ↦ (I w).sup Int.natAbs) hx))]; exact hyW i hi
   exact (hgeq x y fun i hi ↦ hyW i (Finset.mem_coe.mpr hi)).trans
     (hgeq x z fun i hi ↦ hzW i (Finset.mem_coe.mpr hi)).symm
+
 /-- Exhaustiveness of the cylinder filtration over any compact subshift `X`. -/
 theorem exists_mem_cylinderFiltration [CompactSpace X] (f : SubshiftConvolutionAlgebra R X) :
     ∃ N : ℕ, f ∈ cylinderFiltration R X N := by
@@ -1067,6 +1196,7 @@ theorem exists_mem_cylinderFiltration [CompactSpace X] (f : SubshiftConvolutionA
     · exact hM n x y fun i hi ↦
         hxy i (le_trans hi (le_trans (Finset.le_sup (f := M) hn) (le_max_right _ _)))
     · rw [apply_eq_zero_of_notMem_supportSlice hn x, apply_eq_zero_of_notMem_supportSlice hn y]
+
 /-- The powers of `genSubspace R X` exhaust `SubshiftConvolutionAlgebra R X` when the alphabet is
 finite and discrete. -/
 theorem iSup_genSubspace_pow_eq_top [Finite α] [DiscreteTopology α] :
@@ -1075,6 +1205,7 @@ theorem iSup_genSubspace_pow_eq_top [Finite α] [DiscreteTopology α] :
   obtain ⟨N, hN⟩ := exists_mem_cylinderFiltration R X f
   exact Submodule.mem_iSup_of_mem (7 * N + 1)
     (cylinderFiltration_le_genSubspace_pow_seven R X N hN)
+
 /-- Over a finite discrete alphabet, `SubshiftConvolutionAlgebra R X` is of `FiniteType`. -/
 instance instFiniteType [Finite α] [DiscreteTopology α] :
     Algebra.FiniteType R (SubshiftConvolutionAlgebra R X) := by
@@ -1108,29 +1239,38 @@ def constantSubshift {α : Type*} [TopologicalSpace α] [T1Space α] (a : α) : 
   carrier := {fun _ ↦ a}
   isClosed := isClosed_singleton
   mapsTo _ _ hx := by simp only [mem_singleton_iff] at hx ⊢; ext h; simp [hx]
+
 theorem constantSubshift_def {α : Type*} [TopologicalSpace α] [T1Space α] (a : α) :
     (constantSubshift a : Set (ℤ → α)) = {fun _ ↦ a} := by rfl
+
 @[simp, grind =] theorem mem_constantSubshift_iff {α : Type*} [TopologicalSpace α] [T1Space α]
     {a : α} {x : ℤ → α} : x ∈ constantSubshift a ↔ x = fun _ ↦ a := Iff.rfl
+
 /-- Every singleton constant subshift is nonempty. -/
 instance instNonempty_constantSubshift {α : Type*} [TopologicalSpace α] [T1Space α] (a : α) :
     Nonempty (constantSubshift a) := ⟨⟨fun _ ↦ a, rfl⟩⟩
+
 /-- Concrete nontrivial witness: `SubshiftConvolutionAlgebra ℚ (constantSubshift false)`. -/
 theorem nontrivial_rat_constantFalse :
     Nontrivial (SubshiftConvolutionAlgebra ℚ (constantSubshift false)) := instNontrivial
+
 /-- On the constant-`false` subshift over `ℚ`, `shiftGen ≠ 0`. -/
 theorem shiftGen_rat_constantFalse_ne_zero : shiftGen ℚ (constantSubshift false) ≠ 0 :=
   shiftPow_ne_zero ℚ (constantSubshift false) 1
+
 /-- On the constant-`false` subshift over `ℚ`, `symbolGen false = 1`. -/
 theorem symbolGen_rat_constantFalse_false : symbolGen ℚ (constantSubshift false) false = 1 := by
   ext ⟨n, x⟩; have hx : x.1 = fun _ ↦ false := x.2; by_cases hn : n = 0 <;> simp [hn, hx]
+
 /-- On the constant-`false` subshift over `ℚ`, `symbolGen true = 0`. -/
 theorem symbolGen_rat_constantFalse_true : symbolGen ℚ (constantSubshift false) true = 0 := by
   ext ⟨n, x⟩; have hx : x.1 = fun _ ↦ false := x.2; by_cases hn : n = 0 <;> simp [hn, hx]
+
 /-- Negative filtration witness: `shiftPow 2` does not belong to `W_1`. -/
 theorem shiftPow_two_notMem_cylinderFiltration_one :
     shiftPow ℚ (constantSubshift false) 2 ∉ cylinderFiltration ℚ (constantSubshift false) 1 := by
   intro h; have hval := h.1 2 ⟨fun _ ↦ false, rfl⟩ (by decide); simp at hval
+
 /-- Negative grading witness: `shiftGen` does not belong to the degree-`0` homogeneous piece. -/
 theorem shiftGen_notMem_homogeneousSubmodule_zero :
     shiftGen ℚ (constantSubshift false) ∉ homogeneousSubmodule ℚ (constantSubshift false) 0 := by

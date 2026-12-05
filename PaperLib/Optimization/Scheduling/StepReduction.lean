@@ -643,7 +643,9 @@ private lemma sum_fin_split_two_mul_add_one {m : ℕ} (F : Fin (2 * m + 1) → �
   rfl
 
 private abbrev cdJobA (ds : List ℕ) (j : Fin (cdJobs ds).length) : ℕ := ((cdJobs ds)[j]).1
+
 private abbrev cdJobB (ds : List ℕ) (j : Fin (cdJobs ds).length) : ℕ := ((cdJobs ds)[j]).2.1
+
 private abbrev cdJobH (ds : List ℕ) (j : Fin (cdJobs ds).length) : ℕ := ((cdJobs ds)[j]).2.2
 
 private lemma cdJobs_props (ds : List ℕ) (j : Fin (cdJobs ds).length) :

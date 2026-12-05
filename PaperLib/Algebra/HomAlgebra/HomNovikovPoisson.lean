@@ -73,11 +73,13 @@ def IsHomNovikovPoisson (cdot star : A →ₗ[R] A →ₗ[R] A) (α : Module.End
     (∀ x y z : A, star (cdot x y) (α z) = cdot (α x) (star y z)) ∧
     (∀ x y z : A, cdot (star x y) (α z) - star (α x) (cdot y z) =
       cdot (star y x) (α z) - star (α y) (cdot x z))
+
 theorem isHomNovikovPoisson_def (cdot star : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsHomNovikovPoisson cdot star α = (IsCommHomAssoc cdot α ∧ IsHomNovikov star α ∧
       (∀ x y z : A, star (cdot x y) (α z) = cdot (α x) (star y z)) ∧
       (∀ x y z : A, cdot (star x y) (α z) - star (α x) (cdot y z) =
         cdot (star y x) (α z) - star (α y) (cdot x z))) := rfl
+
 @[simp, grind =] theorem isHomNovikovPoisson_iff {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} : IsHomNovikovPoisson cdot star α ↔
       IsCommHomAssoc cdot α ∧ IsHomNovikov star α ∧
@@ -88,24 +90,29 @@ theorem isHomNovikovPoisson_def (cdot star : A →ₗ[R] A →ₗ[R] A) (α : Mo
 /-- Underlying commutative Hom-associative structure `(cdot, α)`. -/
 theorem IsHomNovikovPoisson.isCommHomAssoc {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsHomNovikovPoisson cdot star α) : IsCommHomAssoc cdot α := h.1
+
 /-- Underlying Hom-Novikov structure `(star, α)`. -/
 theorem IsHomNovikovPoisson.isHomNovikov {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsHomNovikovPoisson cdot star α) : IsHomNovikov star α := h.2.1
+
 /-- Twisted mixed associativity `star (cdot x y) (α z) = cdot (α x) (star y z)`. -/
 theorem IsHomNovikovPoisson.star_cdot_assoc {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsHomNovikovPoisson cdot star α) (x y z : A) :
     star (cdot x y) (α z) = cdot (α x) (star y z) := h.2.2.1 x y z
+
 /-- Twisted mixed Leibniz symmetry
 `cdot (star x y) (α z) - star (α x) (cdot y z) = cdot (star y x) (α z) - star (α y) (cdot x z)`. -/
 theorem IsHomNovikovPoisson.leibniz_symm {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsHomNovikovPoisson cdot star α) (x y z : A) :
     cdot (star x y) (α z) - star (α x) (cdot y z) =
       cdot (star y x) (α z) - star (α y) (cdot x z) := h.2.2.2 x y z
+
 /-- Swapped-left mixed associativity `star (cdot x y) (α z) = cdot (α y) (star x z)`. -/
 theorem IsHomNovikovPoisson.star_cdot_comm_left {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsHomNovikovPoisson cdot star α) (x y z : A) :
     star (cdot x y) (α z) = cdot (α y) (star x z) := by
   rw [isCommBilin_iff.mp h.isCommHomAssoc.isCommBilin x y, h.star_cdot_assoc y x z]
+
 /-- Right-factor interchange `cdot (star x y) (α z) = star (cdot x z) (α y)`. -/
 theorem IsHomNovikovPoisson.cdot_star_right {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (h : IsHomNovikovPoisson cdot star α) (x y z : A) :
@@ -135,9 +142,11 @@ theorem isHomNovikovPoisson_id_iff (cdot star : A →ₗ[R] A →ₗ[R] A) :
 `cdot` and `star`. -/
 def IsMultiplicativeHomNovikovPoisson (cdot star : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     Prop := IsHomNovikovPoisson cdot star α ∧ NovikovPoisson.IsNovikovPoissonEnd cdot star α
+
 theorem isMultiplicativeHomNovikovPoisson_def (cdot star : A →ₗ[R] A →ₗ[R] A)
     (α : Module.End R A) : IsMultiplicativeHomNovikovPoisson cdot star α =
       (IsHomNovikovPoisson cdot star α ∧ NovikovPoisson.IsNovikovPoissonEnd cdot star α) := rfl
+
 @[simp, grind =] theorem isMultiplicativeHomNovikovPoisson_iff {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} : IsMultiplicativeHomNovikovPoisson cdot star α ↔
       IsHomNovikovPoisson cdot star α ∧ NovikovPoisson.IsNovikovPoissonEnd cdot star α := Iff.rfl
@@ -146,24 +155,29 @@ theorem isMultiplicativeHomNovikovPoisson_def (cdot star : A →ₗ[R] A →ₗ[
 theorem IsMultiplicativeHomNovikovPoisson.isHomNovikovPoisson {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsMultiplicativeHomNovikovPoisson cdot star α) :
     IsHomNovikovPoisson cdot star α := h.1
+
 /-- Underlying `NovikovPoisson.IsNovikovPoissonEnd` property of `α`. -/
 theorem IsMultiplicativeHomNovikovPoisson.isNovikovPoissonEnd {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsMultiplicativeHomNovikovPoisson cdot star α) :
     NovikovPoisson.IsNovikovPoissonEnd cdot star α := h.2
+
 /-- Multiplicativity of `α` with respect to `cdot`. -/
 theorem IsMultiplicativeHomNovikovPoisson.isMultiplicative_cdot {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsMultiplicativeHomNovikovPoisson cdot star α) :
     IsMultiplicative cdot α := isMultiplicative_iff.mpr h.isNovikovPoissonEnd.map_cdot
+
 /-- Multiplicativity of `α` with respect to `star`. -/
 theorem IsMultiplicativeHomNovikovPoisson.isMultiplicative_star {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsMultiplicativeHomNovikovPoisson cdot star α) :
     IsMultiplicative star α := isMultiplicative_iff.mpr h.isNovikovPoissonEnd.map_star
+
 /-- Underlying multiplicative Hom-associative structure `(cdot, α)`. -/
 theorem IsMultiplicativeHomNovikovPoisson.isMultiplicativeHomAssoc {cdot star : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} (h : IsMultiplicativeHomNovikovPoisson cdot star α) :
     IsMultiplicativeHomAssoc cdot α :=
   isMultiplicativeHomAssoc_iff.mpr
     ⟨h.isHomNovikovPoisson.isCommHomAssoc.isHomAssoc, h.isMultiplicative_cdot⟩
+
 /-- Underlying multiplicative Hom-Novikov structure `(star, α)`. -/
 theorem IsMultiplicativeHomNovikovPoisson.isMultiplicativeHomNovikov
     {cdot star : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
@@ -718,9 +732,11 @@ variable (R : Type*) [CommRing R] {Δ : Type*} [AddCommGroup Δ]
 noncomputable def shiftedGroupCdot (q : Δ) : (Δ →₀ R) →ₗ[R] (Δ →₀ R) →ₗ[R] (Δ →₀ R) :=
   Finsupp.lsum R fun a ↦
     LinearMap.id.smulRight (Finsupp.lsum R fun b ↦ Finsupp.lsingle (a + b + q))
+
 theorem shiftedGroupCdot_def (q : Δ) : shiftedGroupCdot R q =
     Finsupp.lsum R fun a ↦
       LinearMap.id.smulRight (Finsupp.lsum R fun b ↦ Finsupp.lsingle (a + b + q)) := rfl
+
 @[simp, grind =] theorem shiftedGroupCdot_single (q a b : Δ) (r s : R) :
     shiftedGroupCdot R q (Finsupp.single a r) (Finsupp.single b s) =
       Finsupp.single (a + b + q) (r * s) := by
@@ -731,8 +747,10 @@ theorem shiftedGroupCdot_def (q : Δ) : shiftedGroupCdot R q =
 /-- Shifted additive-character derivation `x_a ↦ f(a + q) x_a` on `Δ →₀ R`. -/
 noncomputable def shiftedGroupDeriv (q : Δ) (f : Δ →+ R) : Module.End R (Δ →₀ R) :=
   Finsupp.lsum R fun a ↦ f (a + q) • Finsupp.lsingle a
+
 theorem shiftedGroupDeriv_def (q : Δ) (f : Δ →+ R) :
     shiftedGroupDeriv R q f = Finsupp.lsum R fun a ↦ f (a + q) • Finsupp.lsingle a := rfl
+
 @[simp, grind =] theorem shiftedGroupDeriv_single (q a : Δ) (f : Δ →+ R) (r : R) :
     shiftedGroupDeriv R q f (Finsupp.single a r) = Finsupp.single a (f (a + q) * r) := by
   simp only [shiftedGroupDeriv_def, Finsupp.lsum_single, LinearMap.smul_apply,
@@ -742,8 +760,10 @@ theorem shiftedGroupDeriv_def (q : Δ) (f : Δ →+ R) :
 noncomputable def shiftedGroupStar (q : Δ) (f : Δ →+ R) :
     (Δ →₀ R) →ₗ[R] (Δ →₀ R) →ₗ[R] (Δ →₀ R) :=
   NovikovPoisson.rightOpMul (shiftedGroupCdot R q) (shiftedGroupDeriv R q f)
+
 theorem shiftedGroupStar_def (q : Δ) (f : Δ →+ R) : shiftedGroupStar R q f =
     NovikovPoisson.rightOpMul (shiftedGroupCdot R q) (shiftedGroupDeriv R q f) := rfl
+
 @[simp, grind =] theorem shiftedGroupStar_single (q a b : Δ) (f : Δ →+ R) (r s : R) :
     shiftedGroupStar R q f (Finsupp.single a r) (Finsupp.single b s) =
       Finsupp.single (a + b + q) (r * (f (b + q) * s)) := by
@@ -753,8 +773,10 @@ theorem shiftedGroupStar_def (q : Δ) (f : Δ →+ R) : shiftedGroupStar R q f =
 /-- Shifted multiplicative-character twisting map `x_a ↦ χ(a + q) x_a` on `Δ →₀ R`. -/
 noncomputable def shiftedGroupTwist (q : Δ) (χ : Δ → R) : Module.End R (Δ →₀ R) :=
   Finsupp.lsum R fun a ↦ χ (a + q) • Finsupp.lsingle a
+
 theorem shiftedGroupTwist_def (q : Δ) (χ : Δ → R) :
     shiftedGroupTwist R q χ = Finsupp.lsum R fun a ↦ χ (a + q) • Finsupp.lsingle a := rfl
+
 @[simp, grind =] theorem shiftedGroupTwist_single (q a : Δ) (χ : Δ → R) (r : R) :
     shiftedGroupTwist R q χ (Finsupp.single a r) = Finsupp.single a (χ (a + q) * r) := by
   simp only [shiftedGroupTwist_def, Finsupp.lsum_single, LinearMap.smul_apply,
@@ -765,8 +787,10 @@ theorem shiftedGroupTwist_def (q : Δ) (χ : Δ → R) :
 noncomputable def shiftedGroupHomCdot (q : Δ) (χ : Δ → R) :
     (Δ →₀ R) →ₗ[R] (Δ →₀ R) →ₗ[R] (Δ →₀ R) :=
   twistBilin (shiftedGroupCdot R q) (shiftedGroupTwist R q χ)
+
 theorem shiftedGroupHomCdot_def (q : Δ) (χ : Δ → R) :
     shiftedGroupHomCdot R q χ = twistBilin (shiftedGroupCdot R q) (shiftedGroupTwist R q χ) := rfl
+
 @[simp, grind =] theorem shiftedGroupHomCdot_single (q a b : Δ) (χ : Δ → R) (r s : R) :
     shiftedGroupHomCdot R q χ (Finsupp.single a r) (Finsupp.single b s) =
       Finsupp.single (a + b + q) (χ (a + b + 2 • q) * (r * s)) := by
@@ -778,8 +802,10 @@ theorem shiftedGroupHomCdot_def (q : Δ) (χ : Δ → R) :
 noncomputable def shiftedGroupHomStar (q : Δ) (f : Δ →+ R) (χ : Δ → R) :
     (Δ →₀ R) →ₗ[R] (Δ →₀ R) →ₗ[R] (Δ →₀ R) :=
   NovikovPoisson.rightOpMul (shiftedGroupHomCdot R q χ) (shiftedGroupDeriv R q f)
+
 theorem shiftedGroupHomStar_def (q : Δ) (f : Δ →+ R) (χ : Δ → R) : shiftedGroupHomStar R q f χ =
     NovikovPoisson.rightOpMul (shiftedGroupHomCdot R q χ) (shiftedGroupDeriv R q f) := rfl
+
 @[simp, grind =] theorem shiftedGroupHomStar_single (q a b : Δ) (f : Δ →+ R) (χ : Δ → R)
     (r s : R) : shiftedGroupHomStar R q f χ (Finsupp.single a r) (Finsupp.single b s) =
       Finsupp.single (a + b + q) (χ (a + b + 2 • q) * (r * (f (b + q) * s))) := by
@@ -884,9 +910,11 @@ noncomputable def shiftedGroupTwistEquiv (q : Δ) (χ : Δ → R)
       simp only [LinearMap.comp_apply, shiftedGroupTwist_single, mul_one, Finsupp.lsum_single,
         LinearMap.smul_apply, Finsupp.lsingle_apply, Finsupp.smul_single, smul_eq_mul,
         LinearMap.id_apply, ← hχ_add, neg_add_cancel, hχ_zero])
+
 @[simp, grind =] theorem shiftedGroupTwistEquiv_toLinearMap (q : Δ) (χ : Δ → R)
     (hχ_add : ∀ a b : Δ, χ (a + b) = χ a * χ b) (hχ_zero : χ 0 = 1) :
     (shiftedGroupTwistEquiv R q χ hχ_add hχ_zero).toLinearMap = shiftedGroupTwist R q χ := rfl
+
 @[simp, grind =] theorem shiftedGroupTwistEquiv_apply (q : Δ) (χ : Δ → R)
     (hχ_add : ∀ a b : Δ, χ (a + b) = χ a * χ b) (hχ_zero : χ 0 = 1) (x : Δ →₀ R) :
     shiftedGroupTwistEquiv R q χ hχ_add hχ_zero x = shiftedGroupTwist R q χ x := rfl

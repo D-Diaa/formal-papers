@@ -44,25 +44,32 @@ namespace IsRimHookChain
 variable {j t : ℕ} {μ : YoungDiagram} {c : Fin (t + 1) → YoungDiagram}
 /-- Initial diagram of a rim-$j$ hook chain is `⊥`. -/
 theorem zero (hc : IsRimHookChain j t μ c) : c 0 = ⊥ := hc.1
+
 /-- Final diagram of a rim-$j$ hook chain is `μ`. -/
 theorem last (hc : IsRimHookChain j t μ c) : c (Fin.last t) = μ := hc.2.1
+
 /-- Each step in a rim-$j$ hook chain is a rim hook. -/
 theorem step_isRimHook (hc : IsRimHookChain j t μ c) (k : Fin t) :
     (c k.succ).IsRimHook (c k.castSucc) := (hc.2.2 k).1
+
 /-- Each step in a rim-$j$ hook chain adds `j` cells. -/
 theorem step_card (hc : IsRimHookChain j t μ c) (k : Fin t) :
     (c k.succ).card = (c k.castSucc).card + j := (hc.2.2 k).2
+
 /-- Every rim-$j$ hook chain is monotone. -/
 theorem monotone (hc : IsRimHookChain j t μ c) : Monotone c :=
   Fin.monotone_iff_le_succ.mpr fun k ↦ (hc.step_isRimHook k).le
+
 /-- Every diagram in a rim-$j$ hook chain ending at `μ` lies below `μ`. -/
 theorem le_last (hc : IsRimHookChain j t μ c) (k : Fin (t + 1)) : c k ≤ μ :=
   (hc.monotone (Fin.le_last k)).trans_eq hc.last
+
 /-- The `k`-th diagram in a rim-$j$ hook chain has cardinality `k.val * j`. -/
 theorem card_apply (hc : IsRimHookChain j t μ c) (k : Fin (t + 1)) : (c k).card = k.val * j := by
   induction k using Fin.induction with
   | zero => simp [hc.zero, YoungDiagram.card]
   | succ i ih => rw [hc.step_card i, ih, Fin.val_castSucc, Fin.val_succ, Nat.succ_mul]
+
 /-- The endpoint `μ` of a rim-$j$ hook chain of length `t` has cardinality `t * j`. -/
 theorem card_eq (hc : IsRimHookChain j t μ c) : μ.card = t * j := by
   simpa [hc.last, Fin.val_last] using hc.card_apply (Fin.last t)
@@ -1082,6 +1089,7 @@ theorem rimHookTableau_sign_invariant {j t : ℕ} (hj : 1 ≤ j) {μ : YoungDiag
 /-! ### 5. Concrete Verified Witnesses -/
 
 private abbrev witnessPart27 : Nat.Partition 27 := ⟨↑[8, 6, 5, 4, 2, 2], by decide, by decide⟩
+
 private abbrev witnessPart6 : Nat.Partition 6 := ⟨↑[4, 2], by decide, by decide⟩
 
 private lemma witness_rowLens_eq (i : ℕ) :

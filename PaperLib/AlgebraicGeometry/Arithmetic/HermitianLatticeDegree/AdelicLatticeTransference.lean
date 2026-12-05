@@ -172,14 +172,17 @@ variable [AddCommGroup V] [Module K V] [Module (𝓞 K) V] [IsScalarTower (𝓞 
 -\widehat{\mu}_{\min}(\overline{E}^\vee)$. -/
 theorem muMax_eq_neg_muMin_dual (E : HermitianLattice K V) : E.muMax = -E.dual.muMin := by
   rw [E.muMin_dual, neg_neg]
+
 /-- Field-normalized maximal slope duality:
 $\widehat{\mu}_{K,\max}(\overline{E}) = -\widehat{\mu}_{K,\min}(\overline{E}^\vee)$. -/
 theorem normMuMax_eq_neg_normMuMin_dual (E : HermitianLattice K V) :
     E.normMuMax = -E.dual.normMuMin := by rw [normMuMax_def, normMuMin_def, E.muMin_dual]; ring
+
 /-- Minimal slope duality: $\widehat{\mu}_{\min}(\overline{E}) =
 -\widehat{\mu}_{\max}(\overline{E}^\vee)$. -/
 theorem muMin_eq_neg_muMax_dual (E : HermitianLattice K V) : E.muMin = -E.dual.muMax := by
   rw [E.muMax_dual, neg_neg]
+
 /-- Field-normalized minimal slope duality:
 $\widehat{\mu}_{K,\min}(\overline{E}) = -\widehat{\mu}_{K,\max}(\overline{E}^\vee)$. -/
 theorem normMuMin_eq_neg_normMuMax_dual (E : HermitianLattice K V) :
@@ -713,6 +716,7 @@ theorem adelic_banaszczyk_gaudron_index_transference (E : HermitianLattice K V)
     _ ≤ CΔ * ((Module.finrank ℚ K : ℝ) * (E.rank : ℝ)) := mul_le_mul_of_nonneg_left
         (E.adelicSuccessiveMin_mul_serreDual_rev_le k k' hsum) (Real.rpow_nonneg (abs_nonneg _) _)
     _ = banaszczykGaudronConstant K * (E.rank : ℝ) := by rw [banaszczykGaudronConstant]; ring
+
 /-- **Adelic Banaszczyk–Gaudron Transference Theorem**: for every positive-rank adelic Hermitian
 lattice $\overline{E}$ over $K$,
 $1 \le \lambda_0(\overline{E}) \cdot \lambda_{r-1}(\overline{E}^\vee) \le C(K) \cdot r$. -/
@@ -730,6 +734,7 @@ theorem adelic_banaszczyk_gaudron_transference (E : HermitianLattice K V)
     ⟨Module.finrank K (Module.Dual K V) - 1,
       Nat.sub_lt (by rwa [Subspace.dual_finrank_eq]) one_pos⟩
     (by simp only [Subspace.dual_finrank_eq]; omega)
+
 /-- **Rational Specialization (Sharp Banaszczyk Constant `C(ℚ) = 1`)**: over $\mathbb{Q}$,
 $1 \le \lambda_0(\overline{E}) \cdot \lambda_{r-1}(\overline{E}^\vee) \le r$. -/
 theorem adelic_banaszczyk_transference_rat {W : Type*} [AddCommGroup W] [Module ℚ W]
@@ -1197,6 +1202,7 @@ end ExactDualFamiliesAndSharpness
 section GroundRealizations
 local instance instTransExtFour : IsCyclotomicExtension {4} ℚ (CyclotomicField 4 ℚ) := by
   convert CyclotomicField.isCyclotomicExtension 4 ℚ; exact Subsingleton.elim _ _
+
 local instance instTransExtThree : IsCyclotomicExtension {3} ℚ (CyclotomicField 3 ℚ) := by
   convert CyclotomicField.isCyclotomicExtension 3 ℚ; exact Subsingleton.elim _ _
 
@@ -1263,6 +1269,7 @@ theorem gaussianUnstableRankTwo_transference_exact :
   · rw [gaussianUnstableRankTwo_def]
     exact (adelicSuccessiveMin_mul_dual_diagRankTwo (CyclotomicField 4 ℚ)
       (r₁ := 1 / 2) (r₂ := 2) (by norm_num) (by norm_num) (by norm_num)).1
+
 /-- **Eisenstein Ground Transference Witness over $\mathbb{Q}(\zeta_3)$**:
 for `eisensteinUnstableRankTwo`, verifies exact dual minima `1/2, 2`, exact dual slope identity
 `muMax = -dual.muMin = 2 log 2`, exact product `= 1`, and explicit field constant. -/
@@ -1295,6 +1302,7 @@ theorem eisensteinUnstableRankTwo_transference_exact :
   · rw [eisensteinUnstableRankTwo_def]
     exact (adelicSuccessiveMin_mul_dual_diagRankTwo (CyclotomicField 3 ℚ)
       (r₁ := 1 / 2) (r₂ := 2) (by norm_num) (by norm_num) (by norm_num)).1
+
 /-- **Rank-2 Strict-Gap Transference Witness ($A_2$ Hexagonal Lattice)**:
 `hexagonalRatRankTwo` attains dual minima `2 / √3` and transference product `2 / √3` strictly
 inside `(1, 2)`, showing that the lower bound `1` is strict for non-orthogonal lattices while the
@@ -1319,6 +1327,7 @@ theorem hexagonalRatRankTwo_transference_strict_gt_one :
       rw [adelicSuccessiveMin_hexagonalRatRankTwo, adelicSuccessiveMin_dual_hexagonalRatRankTwo,
         one_mul],
     (one_lt_div hpos3).mpr (by nlinarith), (div_lt_iff₀ hpos3).mpr (by nlinarith)⟩
+
 /-- **Rank-1 Dual Endpoint Sharpness**: for `ozBundle (Real.log 2)`, the rational transference
 inequality `1 ≤ λ₀(E) * λ₀(E^∨) ≤ 1` collapses to exact equality `1` with dual slope identity
 `muMax = -dual.muMin = log 2`. -/

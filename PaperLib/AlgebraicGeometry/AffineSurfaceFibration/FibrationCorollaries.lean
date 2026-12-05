@@ -6,33 +6,15 @@ public import PaperLib.AlgebraicGeometry.AffineSurfaceFibration.SathayeFibration
 public import PaperLib.Meta.Megatheorem
 
 /-!
-# Corollaries of Affine Surface Fibration, Cancellation, Plinth, and Epimorphism Theorems
+# Corollaries of Affine Surface Fibration, Plinth Valuation, and Epimorphism Theorems
 
-This module collects the standard unconditional `@[megatheorem_corollary]` consequences,
-bi-implications (`_iff`), structural decompositions, and `Algebra.IsPolynomialAlgebra` /
-`Algebra.IsMakarLimanovTrivial` bridges for the six canonical `PaperLib` megatheorems in
-`PlaneCancellation`, `PlinthValuation`, `SathayeFibration`, and `AbhyankarMohSuzuki`, together with
-standalone (under standard Lean axioms) plinth valuation and singular-fiber non-triangularizability
-criteria.
+This module collects bi-implications (`_iff`), `Algebra.IsPolynomialAlgebra` /
+`Algebra.IsMakarLimanovTrivial` bridges, coordinate criteria, and triangularizability obstructions
+derived from `SathayeFibration`, `PlinthValuation`, and `AbhyankarMohSuzuki`.
 
 ## Main declarations
 
-- **Affine plane cancellation and Miyanishi kernel corollaries** (`@[megatheorem_corollary]`):
-  - `Algebra.nonempty_algEquiv_mvPolynomial_fin_two_iff_mvPolynomial`,
-    `Algebra.nonempty_algEquiv_mvPolynomial_fin_two_iff_polynomial`,
-    `Algebra.isPolynomialAlgebra_two_of_mvPolynomial`,
-    `Algebra.isPolynomialAlgebra_two_iff_mvPolynomial`,
-    `Algebra.isMakarLimanovTrivial_of_mvPolynomial_fin_two_cancel`.
-  - `Derivation.isPolynomialAlgebra_kerSubalgebra_of_isLocallyNilpotent`,
-    `Derivation.isMakarLimanovTrivial_kerSubalgebra_of_isLocallyNilpotent`,
-    `Derivation.exists_apply_eq_one_iff_isIrreducible_and_rank_eq_one`,
-    `Derivation.plinthIdeal_eq_top_iff_isIrreducible_and_rank_eq_one`,
-    `Derivation.exists_conjAlgEquiv_eq_pderiv_zero_of_exists_apply_eq_one`,
-    `Derivation.exists_apply_eq_one_iff_exists_conjAlgEquiv_eq_pderiv_zero`,
-    `Derivation.isIrreducible_and_rank_eq_one_iff_exists_conjAlgEquiv_eq_pderiv_zero`.
-- **Sathaye $\mathbb{A}^1$-fibration corollaries** (under standard Lean axioms) and
-  **$\mathbb{A}^2$-fibration
-  corollaries** (`@[megatheorem_corollary]`):
+- **Sathaye $\mathbb{A}^1$- and $\mathbb{A}^2$-fibration corollaries**:
   - `Algebra.nonempty_algEquiv_mvPolynomial_fin_two_iff_hasAffinePlaneFibers_of_charZero`,
     `Algebra.hasAffineLineFibers_iff_hasGeometricAffineLineFibers`,
     `Algebra.hasAffinePlaneFibers_iff_hasGeometricAffinePlaneFibers`,
@@ -46,21 +28,13 @@ criteria.
     `Algebra.isMakarLimanovTrivial_of_hasAffineLineFibers`,
     `Algebra.isMakarLimanovTrivial_of_hasGeometricAffinePlaneFibers`,
     `Algebra.isMakarLimanovTrivial_of_hasAffinePlaneFibers`.
-- **Under standard Lean axioms, plinth valuation and triangularizability obstructions**
-  (unmarked):
+- **Plinth valuation and triangularizability obstructions**:
   - `Derivation.emultiplicity_le_of_mem_plinthIdeal`,
     `Derivation.exists_mem_plinthIdeal_emultiplicity_eq_of_plinthIdeal_eq_span`,
     `Derivation.IsTriangularizable.isCoordinate_of_plinthIdeal_le_span_of_aeval`,
     `Derivation.not_isTriangularizable_of_plinthIdeal_le_span_singular`,
     `Derivation.IsTriangularizable.isCoordinate_of_plinthIdeal_le_span`.
-- **Unconditional Daigle–Kaliman plinth valuation corollaries** (`@[megatheorem_corollary]`):
-  - `Derivation.exists_plinthIdeal_eq_span_of_isLocallyNilpotent`,
-    `Derivation.exists_plinthIdeal_eq_span_and_emultiplicity_eq_sInf`,
-    `Derivation.exists_plinthIdeal_eq_span_and_preslice_unique_decomposition`,
-    `Derivation.exists_plinthIdeal_eq_span_and_emultiplicity_add_coset`,
-    `Derivation.plinthIdeal_le_span_of_dvd_apply_of_forall_not_dvd_add_of_isLocallyNilpotent`,
-    `Derivation.rank_eq_three_of_algebraicIndependent_dvd_plinthIdeal`.
-- **Additional 2D Abhyankar–Moh–Suzuki corollaries** (under standard Lean axioms):
+- **Additional 2D Abhyankar–Moh–Suzuki corollaries**:
   - `MvPolynomial.exists_algEquiv_comp_eq_aeval_zero_X_iff_surjective`,
     `MvPolynomial.exists_algEquiv_apply_X_zero_of_nonempty_quotient_algEquiv_polynomial`,
     `MvPolynomial.isPolynomialAlgebra_adjoin_linearHypersurface_of_quotient_algEquiv_polynomial`,
@@ -71,7 +45,7 @@ criteria.
 
 universe u
 
-/-! ### 1. Unconditional Affine Plane Cancellation and Miyanishi Threefold Kernel Corollaries -/
+/-! ### 1. Auxiliary Polynomial Algebra Equivalence -/
 
 namespace Algebra
 
@@ -97,7 +71,7 @@ end MiyanishiCorollaries
 
 end Derivation
 
-/-! ### 2. Unconditional Sathaye $\mathbb{A}^1$- and $\mathbb{A}^2$-Fibration Corollaries -/
+/-! ### 2. Sathaye $\mathbb{A}^1$- and $\mathbb{A}^2$-Fibration Corollaries -/
 
 namespace Algebra
 
@@ -225,8 +199,7 @@ end SathayeCoordinateCorollaries
 
 end Algebra
 
-/-! ### 3. Under standard Lean axioms, and Unconditional Daigle–Kaliman Plinth Valuation
-Corollaries -/
+/-! ### 3. Plinth Valuation and Triangularizability Obstructions -/
 
 namespace Derivation
 

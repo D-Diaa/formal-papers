@@ -39,27 +39,32 @@ def HasNonnegCliqueFactorization [Fintype V] (G : SimpleGraph V) (p : (∀ v, α
   ∃ ψ : Finset V → (∀ v, α v) → ℝ, (∀ C x, 0 ≤ ψ C x) ∧ (∀ C, DependsOn (ψ C) (C : Set V)) ∧
     (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
     ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x
+
 /-- Definitional equality for `HasNonnegCliqueFactorization`. -/
 lemma hasNonnegCliqueFactorization_def [Fintype V] (G : SimpleGraph V) (p : (∀ v, α v) → ℝ) :
     HasNonnegCliqueFactorization G p = (∃ ψ : Finset V → (∀ v, α v) → ℝ, (∀ C x, 0 ≤ ψ C x) ∧
       (∀ C, DependsOn (ψ C) (C : Set V)) ∧
       (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
       ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x) := rfl
+
 /-- Characterization of `HasNonnegCliqueFactorization G p` via nonnegative clique factors. -/
 @[simp, grind =] lemma hasNonnegCliqueFactorization_iff [Fintype V] {G : SimpleGraph V}
     {p : (∀ v, α v) → ℝ} : HasNonnegCliqueFactorization G p ↔ ∃ ψ : Finset V → (∀ v, α v) → ℝ,
       (∀ C x, 0 ≤ ψ C x) ∧ (∀ C, DependsOn (ψ C) (C : Set V)) ∧
       (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
       ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x := Iff.rfl
+
 /-- Every function admitting a nonnegative clique factorization is pointwise nonnegative. -/
 lemma HasNonnegCliqueFactorization.nonneg [Fintype V] {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (h : HasNonnegCliqueFactorization G p) (x : ∀ v, α v) : 0 ≤ p x := by
   rcases h with ⟨ψ, hnn, -, -, hp⟩; rw [hp x]; exact Finset.prod_nonneg fun C _ ↦ hnn C x
+
 /-- Spanning-supergraph monotonicity of `HasNonnegCliqueFactorization`. -/
 theorem HasNonnegCliqueFactorization.mono [Fintype V] {G₁ G₂ : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hle : G₁ ≤ G₂) (h : HasNonnegCliqueFactorization G₁ p) : HasNonnegCliqueFactorization G₂ p :=
   let ⟨ψ, hnn, hdep, hcl, hp⟩ := h
   ⟨ψ, hnn, hdep, fun C hn₂ ↦ hcl C (mt (SimpleGraph.IsClique.mono hle) hn₂), hp⟩
+
 /-- Finite indexed clique-factor constructor: if `p x = ∏ i : ι, f i x` where each `f i ≥ 0`
 depends only on a clique `c i` of `G`, then `p` admits a nonnegative clique factorization over
 `G` by grouping factors into fibers over `Finset V`. -/
@@ -76,6 +81,7 @@ theorem HasNonnegCliqueFactorization.of_prod_cliques [Fintype V] [Fintype ι] {G
       (hn ((Finset.mem_filter.mp hi).2 ▸ hc_clique i)).elim,
     fun x ↦ (hp x).trans (Finset.prod_fiberwise_of_maps_to
       (fun i _ ↦ Finset.mem_powerset.mpr (Finset.subset_univ (c i))) (fun i ↦ f i x)).symm⟩
+
 /-- Direct specialization of `HasNonnegCliqueFactorization.of_prod_cliques` for `∏ i : ι, f i x`. -/
 theorem hasNonnegCliqueFactorization_prod_cliques [Fintype V] [Fintype ι] (G : SimpleGraph V)
     (c : ι → Finset V) (f : ι → (∀ v, α v) → ℝ) (hf_nonneg : ∀ i x, 0 ≤ f i x)
@@ -83,6 +89,7 @@ theorem hasNonnegCliqueFactorization_prod_cliques [Fintype V] [Fintype ι] (G : 
     (hc_clique : ∀ i, G.IsClique (c i : Set V)) :
     HasNonnegCliqueFactorization G (fun x ↦ ∏ i : ι, f i x) :=
   HasNonnegCliqueFactorization.of_prod_cliques c f hf_nonneg hf_dep hc_clique fun _ ↦ rfl
+
 /-- Over the complete graph `⊤`, `p` admits a nonnegative clique factorization iff `p ≥ 0`. -/
 theorem hasNonnegCliqueFactorization_top_iff [Fintype V] {p : (∀ v, α v) → ℝ} :
     HasNonnegCliqueFactorization (⊤ : SimpleGraph V) p ↔ ∀ x, 0 ≤ p x :=
@@ -90,6 +97,7 @@ theorem hasNonnegCliqueFactorization_top_iff [Fintype V] {p : (∀ v, α v) → 
     (fun _ ↦ Finset.univ) (fun _ ↦ p) (fun _ ↦ hp)
     (fun _ _ _ hxy ↦ congrArg p (funext fun v ↦ hxy v (by simp)))
     (fun _ ↦ SimpleGraph.IsClique.top _) (fun _ ↦ by simp)⟩
+
 /-- A function `p : (∀ v, α v) → ℝ` on a finite product space admits a *positive clique
 factorization* over `G : SimpleGraph V` if there exists strictly positive subset factors `ψ C`
 depending only on `C` with `ψ C ≡ 1` on non-cliques and `p x = ∏ C ∈ Finset.univ.powerset, ψ C x`.
@@ -98,31 +106,37 @@ def HasPosCliqueFactorization [Fintype V] (G : SimpleGraph V) (p : (∀ v, α v)
   ∃ ψ : Finset V → (∀ v, α v) → ℝ, (∀ C x, 0 < ψ C x) ∧ (∀ C, DependsOn (ψ C) (C : Set V)) ∧
     (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
     ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x
+
 /-- Definitional equality for `HasPosCliqueFactorization`. -/
 lemma hasPosCliqueFactorization_def [Fintype V] (G : SimpleGraph V) (p : (∀ v, α v) → ℝ) :
     HasPosCliqueFactorization G p = (∃ ψ : Finset V → (∀ v, α v) → ℝ, (∀ C x, 0 < ψ C x) ∧
       (∀ C, DependsOn (ψ C) (C : Set V)) ∧
       (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
       ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x) := rfl
+
 /-- Characterization of `HasPosCliqueFactorization G p` via strictly positive clique factors. -/
 @[simp, grind =] lemma hasPosCliqueFactorization_iff [Fintype V] {G : SimpleGraph V}
     {p : (∀ v, α v) → ℝ} : HasPosCliqueFactorization G p ↔ ∃ ψ : Finset V → (∀ v, α v) → ℝ,
       (∀ C x, 0 < ψ C x) ∧ (∀ C, DependsOn (ψ C) (C : Set V)) ∧
       (∀ C : Finset V, ¬ G.IsClique (C : Set V) → ∀ x, ψ C x = 1) ∧
       ∀ x, p x = ∏ C ∈ (Finset.univ : Finset V).powerset, ψ C x := Iff.rfl
+
 /-- Every positive clique factorization is in particular a nonnegative clique factorization. -/
 lemma HasPosCliqueFactorization.hasNonnegCliqueFactorization [Fintype V] {G : SimpleGraph V}
     {p : (∀ v, α v) → ℝ} (h : HasPosCliqueFactorization G p) : HasNonnegCliqueFactorization G p :=
   let ⟨ψ, hpos, hdep, hcl, hp⟩ := h; ⟨ψ, fun C x ↦ (hpos C x).le, hdep, hcl, hp⟩
+
 /-- Every function admitting a positive clique factorization is strictly positive everywhere. -/
 lemma HasPosCliqueFactorization.pos [Fintype V] {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (h : HasPosCliqueFactorization G p) (x : ∀ v, α v) : 0 < p x := by
   rcases h with ⟨ψ, hpos, -, -, hp⟩; rw [hp x]; exact Finset.prod_pos fun C _ ↦ hpos C x
+
 /-- Spanning-supergraph monotonicity of `HasPosCliqueFactorization`. -/
 theorem HasPosCliqueFactorization.mono [Fintype V] {G₁ G₂ : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hle : G₁ ≤ G₂) (h : HasPosCliqueFactorization G₁ p) : HasPosCliqueFactorization G₂ p :=
   let ⟨ψ, hpos, hdep, hcl, hp⟩ := h
   ⟨ψ, hpos, hdep, fun C hn₂ ↦ hcl C (mt (SimpleGraph.IsClique.mono hle) hn₂), hp⟩
+
 /-- Finite indexed clique-factor constructor for strictly positive factors. -/
 theorem HasPosCliqueFactorization.of_prod_cliques [Fintype V] [Fintype ι] {G : SimpleGraph V}
     {p : (∀ v, α v) → ℝ} (c : ι → Finset V) (f : ι → (∀ v, α v) → ℝ)
@@ -137,6 +151,7 @@ theorem HasPosCliqueFactorization.of_prod_cliques [Fintype V] [Fintype ι] {G : 
       (hn ((Finset.mem_filter.mp hi).2 ▸ hc_clique i)).elim,
     fun x ↦ (hp x).trans (Finset.prod_fiberwise_of_maps_to
       (fun i _ ↦ Finset.mem_powerset.mpr (Finset.subset_univ (c i))) (fun i ↦ f i x)).symm⟩
+
 /-- Direct specialization of `HasPosCliqueFactorization.of_prod_cliques` for `∏ i : ι, f i x`. -/
 theorem hasPosCliqueFactorization_prod_cliques [Fintype V] [Fintype ι] (G : SimpleGraph V)
     (c : ι → Finset V) (f : ι → (∀ v, α v) → ℝ) (hf_pos : ∀ i x, 0 < f i x)
@@ -144,6 +159,7 @@ theorem hasPosCliqueFactorization_prod_cliques [Fintype V] [Fintype ι] (G : Sim
     (hc_clique : ∀ i, G.IsClique (c i : Set V)) :
     HasPosCliqueFactorization G (fun x ↦ ∏ i : ι, f i x) :=
   HasPosCliqueFactorization.of_prod_cliques c f hf_pos hf_dep hc_clique fun _ ↦ rfl
+
 /-- Over the complete graph `⊤`, `p` admits a positive clique factorization iff `p > 0`. -/
 theorem hasPosCliqueFactorization_top_iff [Fintype V] {p : (∀ v, α v) → ℝ} :
     HasPosCliqueFactorization (⊤ : SimpleGraph V) p ↔ ∀ x, 0 < p x :=
@@ -151,44 +167,54 @@ theorem hasPosCliqueFactorization_top_iff [Fintype V] {p : (∀ v, α v) → ℝ
     (fun _ ↦ Finset.univ) (fun _ ↦ p) (fun _ ↦ hp)
     (fun _ _ _ hxy ↦ congrArg p (funext fun v ↦ hxy v (by simp)))
     (fun _ ↦ SimpleGraph.IsClique.top _) (fun _ ↦ by simp)⟩
+
 /-- A family `φ : Finset V → (∀ v, α v) → ℝ` is a *vacuum-gauge potential family* relative to a
 reference configuration `x₀` if each `φ C` depends only on `C` and vanishes whenever `x v = x₀ v`
 for at least one coordinate `v ∈ C`. -/
 def IsVacuumPotentialFamily (x₀ : ∀ v, α v) (φ : Finset V → (∀ v, α v) → ℝ) : Prop :=
   (∀ C, DependsOn (φ C) (C : Set V)) ∧ ∀ C x, (∃ v ∈ C, x v = x₀ v) → φ C x = 0
+
 /-- Definitional equality for `IsVacuumPotentialFamily`. -/
 lemma isVacuumPotentialFamily_def (x₀ : ∀ v, α v) (φ : Finset V → (∀ v, α v) → ℝ) :
     IsVacuumPotentialFamily x₀ φ =
       ((∀ C, DependsOn (φ C) (C : Set V)) ∧ ∀ C x, (∃ v ∈ C, x v = x₀ v) → φ C x = 0) := rfl
+
 /-- Locality and vanishing characterization of `IsVacuumPotentialFamily x₀ φ`. -/
 @[simp, grind =] lemma isVacuumPotentialFamily_iff {x₀ : ∀ v, α v}
     {φ : Finset V → (∀ v, α v) → ℝ} : IsVacuumPotentialFamily x₀ φ ↔
       (∀ C, DependsOn (φ C) (C : Set V)) ∧ ∀ C x, (∃ v ∈ C, x v = x₀ v) → φ C x = 0 := Iff.rfl
+
 /-- In a vacuum-gauge potential family `φ`, each component `φ C` depends only on `C`. -/
 lemma IsVacuumPotentialFamily.dependsOn {x₀ : ∀ v, α v} {φ : Finset V → (∀ v, α v) → ℝ}
     (h : IsVacuumPotentialFamily x₀ φ) (C : Finset V) : DependsOn (φ C) (C : Set V) := h.1 C
+
 /-- A vacuum-gauge potential `φ C x` vanishes if `x v = x₀ v` for some `v ∈ C`. -/
 lemma IsVacuumPotentialFamily.eq_zero_of_exists {x₀ : ∀ v, α v} {φ : Finset V → (∀ v, α v) → ℝ}
     (h : IsVacuumPotentialFamily x₀ φ) {C : Finset V} {x : ∀ v, α v}
     (hx : ∃ v ∈ C, x v = x₀ v) : φ C x = 0 := h.2 C x hx
+
 /-- A vacuum-gauge potential `φ C x` vanishes whenever `v ∈ C` and `x v = x₀ v`. -/
 lemma IsVacuumPotentialFamily.eq_zero_of_mem {x₀ : ∀ v, α v} {φ : Finset V → (∀ v, α v) → ℝ}
     (h : IsVacuumPotentialFamily x₀ φ) {C : Finset V} {x : ∀ v, α v} {v : V}
     (hv : v ∈ C) (hx : x v = x₀ v) : φ C x = 0 := h.2 C x ⟨v, hv, hx⟩
+
 /-- The *canonical Möbius potential* of `p : (∀ v, α v) → ℝ` relative to `x₀`, defined by
 `∑ A ∈ C.powerset, (-1) ^ (C.card - A.card) * Real.log (p (patchConfig A x x₀))`. -/
 noncomputable def canonicalMobiusPotential (p : (∀ v, α v) → ℝ) (x₀ : ∀ v, α v)
     (C : Finset V) (x : ∀ v, α v) : ℝ :=
   ∑ A ∈ C.powerset, (-1 : ℝ) ^ (C.card - A.card) * Real.log (p (patchConfig (A : Set V) x x₀))
+
 /-- Definitional equality for `canonicalMobiusPotential`. -/
 lemma canonicalMobiusPotential_def (p : (∀ v, α v) → ℝ) (x₀ : ∀ v, α v) (C : Finset V)
     (x : ∀ v, α v) : canonicalMobiusPotential p x₀ C x = ∑ A ∈ C.powerset,
       (-1 : ℝ) ^ (C.card - A.card) * Real.log (p (patchConfig (A : Set V) x x₀)) := rfl
+
 /-- Exponentiating `canonicalMobiusPotential p x₀ ∅ x` when `0 < p x₀` recovers `p x₀`. -/
 theorem exp_canonicalMobiusPotential_empty {p : (∀ v, α v) → ℝ} {x₀ : ∀ v, α v} (hx₀ : 0 < p x₀)
     (x : ∀ v, α v) : Real.exp (canonicalMobiusPotential p x₀ ∅ x) = p x₀ := by
   rw [canonicalMobiusPotential_def, Finset.powerset_empty, Finset.sum_singleton, Finset.card_empty,
     tsub_self, pow_zero, one_mul, Finset.coe_empty, patchConfig_empty, Real.exp_log hx₀]
+
 /-- At `C = ∅`, `canonicalMobiusPotential p x₀ ∅ x` equals `Real.log (p x₀)` whenever `0 < p x₀`. -/
 theorem canonicalMobiusPotential_empty {p : (∀ v, α v) → ℝ} {x₀ : ∀ v, α v} (hx₀ : 0 < p x₀)
     (x : ∀ v, α v) : canonicalMobiusPotential p x₀ ∅ x = Real.log (p x₀) := by
@@ -204,6 +230,7 @@ private lemma sum_powerset_moebius (g : Finset V → ℝ) (S : Finset V) :
   · simp_rw [← Finset.sum_mul, Finset.sum_Icc_neg_one_pow_card_sub_card_left]; simp
   · intro C A; simp only [Finset.mem_powerset, Finset.mem_Icc]
     exact ⟨fun ⟨hCS, hAC⟩ ↦ ⟨⟨hAC, hCS⟩, hAC.trans hCS⟩, fun ⟨⟨hAC, hCS⟩, _⟩ ↦ ⟨hCS, hAC⟩⟩
+
 private lemma moebius_of_sum_powerset (f g : Finset V → ℝ) (C : Finset V)
     (hg : ∀ A ∈ C.powerset, g A = ∑ B ∈ A.powerset, f B) :
     (∑ A ∈ C.powerset, (-1 : ℝ) ^ (C.card - A.card) * g A) = f C := by
@@ -213,6 +240,7 @@ private lemma moebius_of_sum_powerset (f g : Finset V → ℝ) (C : Finset V)
   · simp_rw [← Finset.sum_mul, Finset.sum_Icc_neg_one_pow_card_sub_card_right]; simp
   · intro A B; simp only [Finset.mem_powerset, Finset.mem_Icc]
     exact ⟨fun ⟨hAC, hBA⟩ ↦ ⟨⟨hBA, hAC⟩, hBA.trans hAC⟩, fun ⟨⟨hBA, hAC⟩, _⟩ ↦ ⟨hAC, hBA⟩⟩
+
 /-- For every subset `C : Finset V`, `canonicalMobiusPotential p x₀ C` depends only on `C`. -/
 theorem dependsOn_canonicalMobiusPotential (p : (∀ v, α v) → ℝ) (x₀ : ∀ v, α v)
     (C : Finset V) : DependsOn (canonicalMobiusPotential p x₀ C) (C : Set V) := by
@@ -224,6 +252,7 @@ theorem dependsOn_canonicalMobiusPotential (p : (∀ v, α v) → ℝ) (x₀ : �
       exact hxy v (Finset.mem_coe.mpr (Finset.mem_powerset.mp hA (Finset.mem_coe.mp hvA)))
     · rw [patchConfig_of_notMem x x₀ hvA, patchConfig_of_notMem y x₀ hvA]
   rw [hpatch]
+
 /-- Vacuum-gauge vanishing: if `v ∈ C` and `x v = x₀ v`, then
 `canonicalMobiusPotential p x₀ C x = 0` by pairing `B` and `insert v B` over `C.erase v`. -/
 theorem canonicalMobiusPotential_eq_zero_of_eq_base (p : (∀ v, α v) → ℝ) (x₀ : ∀ v, α v)
@@ -254,17 +283,20 @@ theorem canonicalMobiusPotential_eq_zero_of_eq_base (p : (∀ v, α v) → ℝ) 
   have hsub₂ : (insert v (C.erase v)).card - (insert v B).card = (C.erase v).card - B.card := by
     rw [hins, hcardC, hcard_ins]; omega
   rw [hpatch, hsub₁, hsub₂, pow_succ]; ring
+
 /-- At the reference configuration `x₀`, `canonicalMobiusPotential p x₀ C x₀` vanishes for every
 nonempty subset `C : Finset V`. -/
 @[simp, grind =] lemma canonicalMobiusPotential_self_of_nonempty (p : (∀ v, α v) → ℝ)
     (x₀ : ∀ v, α v) {C : Finset V} (hC : C.Nonempty) : canonicalMobiusPotential p x₀ C x₀ = 0 :=
   let ⟨_, hv⟩ := hC; canonicalMobiusPotential_eq_zero_of_eq_base p x₀ hv rfl
+
 /-- For every `p` and reference configuration `x₀`, `canonicalMobiusPotential p x₀` forms a
 vacuum-gauge potential family relative to `x₀`. -/
 theorem isVacuumPotentialFamily_canonicalMobiusPotential (p : (∀ v, α v) → ℝ) (x₀ : ∀ v, α v) :
     IsVacuumPotentialFamily x₀ (canonicalMobiusPotential p x₀) :=
   ⟨dependsOn_canonicalMobiusPotential p x₀,
     fun _ _ ⟨_, hv, hx⟩ ↦ canonicalMobiusPotential_eq_zero_of_eq_base p x₀ hv hx⟩
+
 /-- Additive subset Möbius reconstruction on `S.powerset` for strictly positive `p`:
 `∑ C ∈ S.powerset, canonicalMobiusPotential p x₀ C x = Real.log (p (patchConfig S x x₀))`. -/
 theorem sum_powerset_canonicalMobiusPotential_eq_log_patchConfig {p : (∀ v, α v) → ℝ}
@@ -277,6 +309,7 @@ theorem sum_powerset_canonicalMobiusPotential_eq_log_patchConfig {p : (∀ v, α
     exact sum_powerset_moebius (fun A ↦ Real.log (p (patchConfig (A : Set V) x x₀))) S
   rw [← Real.log_exp (∑ C ∈ S.powerset, canonicalMobiusPotential p x₀ C x), hsum,
     Real.exp_log (hpos (patchConfig (S : Set V) x x₀))]
+
 /-- Full additive log-potential reconstruction over `Finset.univ.powerset` for strictly positive
 `p`: `∑ C ∈ Finset.univ.powerset, canonicalMobiusPotential p x₀ C x = Real.log (p x)`. -/
 theorem sum_canonicalMobiusPotential_eq_log [Fintype V] {p : (∀ v, α v) → ℝ}
@@ -284,6 +317,7 @@ theorem sum_canonicalMobiusPotential_eq_log [Fintype V] {p : (∀ v, α v) → �
     (∑ C ∈ (Finset.univ : Finset V).powerset, canonicalMobiusPotential p x₀ C x) =
       Real.log (p x) := by
   simpa using sum_powerset_canonicalMobiusPotential_eq_log_patchConfig hpos x₀ Finset.univ x
+
 /-- Multiplicative subset Möbius reconstruction on `S.powerset` for strictly positive `p`:
 `∏ C ∈ S.powerset, exp(φ_C(x)) = p(patchConfig S x x₀)`. -/
 theorem prod_powerset_exp_canonicalMobiusPotential_eq_patchConfig {p : (∀ v, α v) → ℝ}
@@ -292,6 +326,7 @@ theorem prod_powerset_exp_canonicalMobiusPotential_eq_patchConfig {p : (∀ v, �
       p (patchConfig (S : Set V) x x₀) := by
   rw [← Real.exp_sum, sum_powerset_canonicalMobiusPotential_eq_log_patchConfig hpos x₀ S x,
     Real.exp_log (hpos (patchConfig (S : Set V) x x₀))]
+
 /-- Full multiplicative Gibbs reconstruction over `Finset.univ.powerset` for strictly positive
 `p`: `∏ C ∈ Finset.univ.powerset, exp(φ_C(x)) = p x`. -/
 theorem prod_exp_canonicalMobiusPotential_eq [Fintype V] {p : (∀ v, α v) → ℝ}
@@ -299,6 +334,7 @@ theorem prod_exp_canonicalMobiusPotential_eq [Fintype V] {p : (∀ v, α v) → 
     (∏ C ∈ (Finset.univ : Finset V).powerset, Real.exp (canonicalMobiusPotential p x₀ C x)) =
       p x := by
   simpa using prod_powerset_exp_canonicalMobiusPotential_eq_patchConfig hpos x₀ Finset.univ x
+
 /-- Multiplicative uniqueness of vacuum-gauge potentials: if `φ` is a vacuum-gauge potential
 family relative to `x₀` satisfying `∏ C ∈ Finset.univ.powerset, exp(φ C x) = p x` for all `x`,
 then `φ C = canonicalMobiusPotential p x₀ C` for every `C : Finset V`. -/
@@ -323,6 +359,7 @@ theorem eq_canonicalMobiusPotential_of_prod_exp [Fintype V] {p : (∀ v, α v) �
   rw [hzero, add_zero, hsub_eq]
   exact Finset.sum_congr rfl fun D hD ↦ hvac.dependsOn D fun v hvD ↦
     patchConfig_of_mem x x₀ (Finset.mem_coe.mpr (Finset.mem_powerset.mp hD (Finset.mem_coe.mp hvD)))
+
 /-- Uniqueness of vacuum-gauge potentials relative to `x₀` for strictly positive `p`: any
 vacuum-gauge potential family `φ` summing to `Real.log (p x)` coincides with
 `canonicalMobiusPotential p x₀`. -/
@@ -376,6 +413,7 @@ private lemma exists_reach_partition_of_separates {V : Type*} {G : SimpleGraph V
         (hQ huQ hvQ fun h ↦ Set.disjoint_left.mp hAB_disj huA (h ▸ hvB))).elim
     · exact Or.inl huB
     · exact Or.inr huC
+
 private lemma cylinderMarginal_partition_factorization {V : Type*} [Fintype V] {α : V → Type*}
     [∀ v, Fintype (α v)] {p F H : (∀ v, α v) → ℝ} {U_A U_B C : Set V}
     (hAB : Disjoint U_A U_B) (hAC : Disjoint U_A C) (hBC : Disjoint U_B C)
@@ -477,23 +515,28 @@ theorem HasNonnegCliqueFactorization.isGlobalMarkov {G : SimpleGraph V} {p : (�
   exact (isSemiGraphoid_configCondIndep hp).mono hA_sub hB_sub <|
     (configCondIndep_iff_cylinderMarginal_of_disjoint hp hUAB).mpr
       (cylinderMarginal_partition_factorization hUAB hUAC hUBC hcov hF_dep hH_dep hpFH)
+
 /-- Nonnegative clique factorization over `G` implies the local Markov property over `G`. -/
 theorem HasNonnegCliqueFactorization.isLocalMarkov {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hfac : HasNonnegCliqueFactorization G p) (hp : IsProbDist p) :
     IsLocalMarkov G (configCondIndep hp) := (hfac.isGlobalMarkov hp).isLocalMarkov
+
 /-- Nonnegative clique factorization over `G` implies the pairwise Markov property over `G`. -/
 theorem HasNonnegCliqueFactorization.isPairwiseMarkov {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hfac : HasNonnegCliqueFactorization G p) (hp : IsProbDist p) :
     IsPairwiseMarkov G (configCondIndep hp) :=
   (hfac.isGlobalMarkov hp).isPairwiseMarkov (isSemiGraphoid_configCondIndep hp)
+
 /-- Positive clique factorization over `G` implies the global Markov property over `G`. -/
 theorem HasPosCliqueFactorization.isGlobalMarkov {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hfac : HasPosCliqueFactorization G p) (hp : IsProbDist p) :
     IsGlobalMarkov G (configCondIndep hp) := hfac.hasNonnegCliqueFactorization.isGlobalMarkov hp
+
 /-- Positive clique factorization over `G` implies the local Markov property over `G`. -/
 theorem HasPosCliqueFactorization.isLocalMarkov {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hfac : HasPosCliqueFactorization G p) (hp : IsProbDist p) :
     IsLocalMarkov G (configCondIndep hp) := hfac.hasNonnegCliqueFactorization.isLocalMarkov hp
+
 /-- Positive clique factorization over `G` implies the pairwise Markov property over `G`. -/
 theorem HasPosCliqueFactorization.isPairwiseMarkov {G : SimpleGraph V} {p : (∀ v, α v) → ℝ}
     (hfac : HasPosCliqueFactorization G p) (hp : IsProbDist p) :
@@ -637,6 +680,7 @@ theorem IsPairwiseMarkov.hasPosCliqueFactorization {G : SimpleGraph V} {p : (∀
     fun C hnot x ↦ ?_, fun x ↦ (prod_exp_canonicalMobiusPotential_eq hpos x₀ x).symm⟩
   dsimp only
   rw [canonicalMobiusPotential_eq_zero_of_not_isClique hp hpos hPM x₀ hnot x, Real.exp_zero]
+
 /-- **Hammersley–Clifford theorem (`List.TFAE` form)**: for any strictly positive probability
 distribution `p` on a finite product configuration space `∏ v, α v` and any simple graph
 `G : SimpleGraph V`, positive clique factorization over `G` is equivalent to the global, local,
@@ -650,6 +694,7 @@ theorem tfae_hammersley_clifford (G : SimpleGraph V) {p : (∀ v, α v) → ℝ}
   tfae_have 3 → 4 := fun h ↦ h.isPairwiseMarkov (isSemiGraphoid_configCondIndep hp)
   tfae_have 4 → 1 := fun h ↦ IsPairwiseMarkov.hasPosCliqueFactorization hp h hpos
   tfae_finish
+
 /-- **Hammersley–Clifford equivalence (positive clique factorization and global Markov)** for
 strictly positive discrete probability distributions. -/
 theorem hasPosCliqueFactorization_iff_isGlobalMarkov (G : SimpleGraph V) {p : (∀ v, α v) → ℝ}
@@ -658,6 +703,7 @@ theorem hasPosCliqueFactorization_iff_isGlobalMarkov (G : SimpleGraph V) {p : (�
   ⟨fun h ↦ h.isGlobalMarkov hp, fun h ↦
     IsPairwiseMarkov.hasPosCliqueFactorization hp
       (h.isPairwiseMarkov (isSemiGraphoid_configCondIndep hp)) hpos⟩
+
 /-- **Hammersley–Clifford equivalence (positive clique factorization and local Markov)** for
 strictly positive discrete probability distributions. -/
 theorem hasPosCliqueFactorization_iff_isLocalMarkov (G : SimpleGraph V) {p : (∀ v, α v) → ℝ}
@@ -666,6 +712,7 @@ theorem hasPosCliqueFactorization_iff_isLocalMarkov (G : SimpleGraph V) {p : (�
   ⟨fun h ↦ h.isLocalMarkov hp, fun h ↦
     IsPairwiseMarkov.hasPosCliqueFactorization hp
       (h.isPairwiseMarkov (isSemiGraphoid_configCondIndep hp)) hpos⟩
+
 /-- **Hammersley–Clifford equivalence (positive clique factorization and pairwise Markov)** for
 strictly positive discrete probability distributions. -/
 theorem hasPosCliqueFactorization_iff_isPairwiseMarkov (G : SimpleGraph V) {p : (∀ v, α v) → ℝ}
@@ -679,11 +726,13 @@ private def finFourBoolEquiv : (Bool × Bool × Bool × Bool) ≃ (Fin 4 → Boo
   ⟨fun t i ↦ match i with | 0 => t.1 | 1 => t.2.1 | 2 => t.2.2.1 | 3 => t.2.2.2,
     fun x ↦ (x 0, x 1, x 2, x 3), fun ⟨_, _, _, _⟩ ↦ rfl,
     fun x ↦ by funext i; fin_cases i <;> rfl⟩
+
 private lemma sum_fin_four_bool (f : (Fin 4 → Bool) → ℝ) : (∑ x : Fin 4 → Bool, f x) =
     ∑ a : Bool, ∑ b : Bool, ∑ c : Bool, ∑ d : Bool, f (finFourBoolEquiv (a, b, c, d)) :=
   (finFourBoolEquiv.sum_comp f).symm.trans <|
     (Fintype.sum_prod_type _).trans <| Finset.sum_congr rfl fun _ _ ↦
       (Fintype.sum_prod_type _).trans <| Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
+
 private lemma cylinderMarginal_fin_four_set (p : (Fin 4 → Bool) → ℝ) (S : Set (Fin 4))
     [DecidablePred (· ∈ S)] (x : Fin 4 → Bool) : cylinderMarginal p S x =
       ∑ a : Bool, ∑ b : Bool, ∑ c : Bool, ∑ d : Bool,
@@ -696,6 +745,7 @@ private lemma cylinderMarginal_fin_four_set (p : (Fin 4 → Bool) → ℝ) (S : 
       ite_congr (propext ?_) (fun _ ↦ rfl) (fun _ ↦ rfl)
   rw [Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ, Fin.forall_fin_succ]
   simp [finFourBoolEquiv]
+
 /-- **Moussouris's four-cycle probability distribution** on `Fin 4 → Bool`, assigning mass `1 / 8`
 to `(0,0,0,0)`, `(1,0,0,0)`, `(1,1,0,0)`, `(1,1,1,0)`, `(1,1,1,1)`, `(0,1,1,1)`, `(0,0,1,1)`,
 `(0,0,0,1)` and `0` to the other eight configurations. -/
@@ -704,18 +754,21 @@ noncomputable def moussourisDist (x : Fin 4 → Bool) : ℝ :=
       (true, true, false, false), (true, true, true, false), (true, true, true, true),
       (false, true, true, true), (false, false, true, true), (false, false, false, true)} :
       Finset (Bool × Bool × Bool × Bool)) then 1 / 8 else 0
+
 /-- Evaluation formula for `moussourisDist` at a four-bit configuration `x`. -/
 @[simp, grind =] lemma moussourisDist_apply (x : Fin 4 → Bool) : moussourisDist x =
     if (x 0, x 1, x 2, x 3) ∈ ({(false, false, false, false), (true, false, false, false),
       (true, true, false, false), (true, true, true, false), (true, true, true, true),
       (false, true, true, true), (false, false, true, true), (false, false, false, true)} :
       Finset (Bool × Bool × Bool × Bool)) then 1 / 8 else 0 := rfl
+
 /-- `moussourisDist` is a valid probability distribution on `Fin 4 → Bool`. -/
 theorem isProbDist_moussourisDist : IsProbDist moussourisDist := by
   rw [isProbDist_iff]; refine ⟨fun x ↦ by rw [moussourisDist_apply]; split_ifs <;> norm_num, ?_⟩
   rw [sum_fin_four_bool]
   simp only [Fintype.sum_bool, moussourisDist_apply, finFourBoolEquiv, Equiv.coe_fn_mk,
     Finset.mem_insert, Finset.mem_singleton]; norm_num
+
 private lemma configCondIndep_moussourisDist_zero_two :
     configCondIndep isProbDist_moussourisDist {0} {2} {1, 3} := by
   rw [configCondIndep_iff_cylinderMarginal_of_disjoint isProbDist_moussourisDist (by simp)]
@@ -724,6 +777,7 @@ private lemma configCondIndep_moussourisDist_zero_two :
     Set.mem_insert_iff, Set.mem_singleton_iff, moussourisDist_apply, finFourBoolEquiv,
     Equiv.coe_fn_mk, Finset.mem_insert, Finset.mem_singleton]
   cases x 0 <;> cases x 1 <;> cases x 2 <;> cases x 3 <;> norm_num
+
 private lemma configCondIndep_moussourisDist_one_three :
     configCondIndep isProbDist_moussourisDist {1} {3} {0, 2} := by
   rw [configCondIndep_iff_cylinderMarginal_of_disjoint isProbDist_moussourisDist (by simp)]
@@ -732,6 +786,7 @@ private lemma configCondIndep_moussourisDist_one_three :
     Set.mem_insert_iff, Set.mem_singleton_iff, moussourisDist_apply, finFourBoolEquiv,
     Equiv.coe_fn_mk, Finset.mem_insert, Finset.mem_singleton]
   cases x 0 <;> cases x 1 <;> cases x 2 <;> cases x 3 <;> norm_num
+
 private lemma mem_sep_of_two_step_walk {a m b : Fin 4} {S : Set (Fin 4)}
     (haS : a ∉ S) (hbS : b ∉ S) (hadj₁ : (SimpleGraph.cycleGraph 4).Adj a m)
     (hadj₂ : (SimpleGraph.cycleGraph 4).Adj m b)
@@ -741,6 +796,7 @@ private lemma mem_sep_of_two_step_walk {a m b : Fin 4} {S : Set (Fin 4)}
   simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil, List.mem_cons,
     List.not_mem_nil, or_false] at hv
   rcases hv with rfl | rfl | rfl; exacts [(haS hvS).elim, hvS, (hbS hvS).elim]
+
 private lemma eq_singletons_and_pair_of_fin4 {a b c d : Fin 4} {A B S : Set (Fin 4)}
     (hall : ∀ i : Fin 4, i = a ∨ i = b ∨ i = c ∨ i = d)
     (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ S) (hd : d ∈ S)
@@ -760,6 +816,7 @@ private lemma eq_singletons_and_pair_of_fin4 {a b c d : Fin 4} {A B S : Set (Fin
     rcases hall i with rfl | rfl | rfl | rfl
     exacts [(Set.disjoint_left.mp hAS ha hi).elim, (Set.disjoint_left.mp hBS hb hi).elim,
       Or.inl rfl, Or.inr rfl]
+
 /-- **Moussouris's global Markov property on `C₄`**: despite having zeros, `moussourisDist`
 satisfies the global Markov property over `SimpleGraph.cycleGraph 4`. -/
 theorem isGlobalMarkov_moussourisDist :
@@ -818,15 +875,18 @@ theorem isGlobalMarkov_moussourisDist :
     exact hsemi.symm configCondIndep_moussourisDist_one_three
   · exact (hnadj hadj23.symm).elim
   · exact (hab rfl).elim
+
 /-- `moussourisDist` satisfies the local Markov property over `SimpleGraph.cycleGraph 4`. -/
 theorem isLocalMarkov_moussourisDist :
     IsLocalMarkov (SimpleGraph.cycleGraph 4) (configCondIndep isProbDist_moussourisDist) :=
   isGlobalMarkov_moussourisDist.isLocalMarkov
+
 /-- `moussourisDist` satisfies the pairwise Markov property over `SimpleGraph.cycleGraph 4`. -/
 theorem isPairwiseMarkov_moussourisDist :
     IsPairwiseMarkov (SimpleGraph.cycleGraph 4) (configCondIndep isProbDist_moussourisDist) :=
   isGlobalMarkov_moussourisDist.isPairwiseMarkov
     (isSemiGraphoid_configCondIndep isProbDist_moussourisDist)
+
 /-- **Moussouris's counterexample to Hammersley–Clifford without strict positivity**:
 `moussourisDist` admits no nonnegative clique factorization over `SimpleGraph.cycleGraph 4`. -/
 theorem not_hasNonnegCliqueFactorization_moussourisDist :
@@ -867,6 +927,7 @@ theorem not_hasNonnegCliqueFactorization_moussourisDist :
     · rw [hcl Q hQ z]; exact zero_lt_one
   have hz_pos : 0 < moussourisDist z := (hprod z).symm ▸ Finset.prod_pos fun Q _ ↦ hzQ_pos Q
   linarith
+
 /-- `moussourisDist` admits no positive clique factorization over `SimpleGraph.cycleGraph 4`. -/
 theorem not_hasPosCliqueFactorization_moussourisDist :
     ¬ HasPosCliqueFactorization (SimpleGraph.cycleGraph 4) moussourisDist :=
@@ -880,12 +941,14 @@ theorem hasPosCliqueFactorization_noisyXorTripleDist_zero :
     (isProbDist_noisyXorTripleDist (ε := 0) (by norm_num))
     (noisyXorTripleDist_pos (by norm_num))).mpr
     (isGlobalMarkov_noisyXorTripleDist_zero diagTripleGraph)
+
 /-- For `0 < |ε| < 1`, `noisyXorTripleDist ε` admits no nonnegative clique factorization over
 `diagTripleGraph`. -/
 theorem not_hasNonnegCliqueFactorization_noisyXorTripleDist {ε : ℝ} (hε : |ε| < 1) (hne : ε ≠ 0) :
     ¬ HasNonnegCliqueFactorization diagTripleGraph (noisyXorTripleDist ε) :=
   fun hfac ↦ not_isPairwiseMarkov_noisyXorTripleDist hε hne
     (hfac.isPairwiseMarkov (isProbDist_noisyXorTripleDist hε.le))
+
 /-- On `diagTripleGraph`, the Dirac point mass at `fun _ ↦ false` admits a nonnegative clique
 factorization via singleton factors, yet fails `HasPosCliqueFactorization`. -/
 theorem hasNonnegCliqueFactorization_ite_false_diagTripleGraph :
@@ -903,6 +966,7 @@ theorem hasNonnegCliqueFactorization_ite_false_diagTripleGraph :
     have hne : x ≠ fun _ ↦ false := fun h ↦ by
       have e0 := congrFun h 0; have e1 := congrFun h 1; have e2 := congrFun h 2; tauto
     simp [hne, h0, h1, h2]
+
 /-- The Dirac point mass at `fun _ ↦ false` fails `HasPosCliqueFactorization` on
 `diagTripleGraph`. -/
 theorem not_hasPosCliqueFactorization_ite_false_diagTripleGraph :
@@ -911,6 +975,7 @@ theorem not_hasPosCliqueFactorization_ite_false_diagTripleGraph :
   intro hpos; have h := hpos.pos (fun _ ↦ true)
   have hne : (fun _ : Fin 3 ↦ true) ≠ (fun _ ↦ false) := fun heq ↦ by simpa using congrFun heq 0
   simp [hne] at h
+
 /-- Positive and negative witnesses for `IsVacuumPotentialFamily` on `Fin 3 → Bool`. -/
 theorem exists_nontrivial_isVacuumPotentialFamily :
     (∃ φ : Finset (Fin 3) → (Fin 3 → Bool) → ℝ,
@@ -925,6 +990,7 @@ theorem exists_nontrivial_isVacuumPotentialFamily :
     exact Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num)
   · have h0 := hvac.eq_zero_of_mem (C := {0}) (x := fun _ ↦ false) (Finset.mem_singleton_self 0) rfl
     simp at h0
+
 /-- Comprehensive non-vacuity and strict-separation witnesses on nontrivial carriers (`Fin 3 → Bool`
 over `diagTripleGraph` and `Fin 4 → Bool` over `SimpleGraph.cycleGraph 4`). -/
 theorem exists_nontrivial_hammersleyClifford_witnesses :

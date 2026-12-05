@@ -79,40 +79,55 @@ variable {R : Type*} {n : ℕ} {w : Fin n → R}
 /-- Componentwise scalar multiplication on `DiagonalWeight R w`. -/
 instance {S : Type*} [SMul S R] : SMul S (DiagonalWeight R w) :=
   ⟨fun s x ↦ ⟨s • x.ab, s • x.scale⟩⟩
+
 theorem smul_def {S : Type*} [SMul S R] (s : S) (x : DiagonalWeight R w) :
     s • x = ⟨s • x.ab, s • x.scale⟩ := rfl
+
 @[simp, grind =] theorem smul_ab {S : Type*} [SMul S R] (s : S) (x : DiagonalWeight R w) :
     (s • x).ab = s • x.ab := rfl
+
 @[simp, grind =] theorem smul_scale {S : Type*} [SMul S R] (s : S) (x : DiagonalWeight R w) :
     (s • x).scale = s • x.scale := rfl
 
 /-- Zero element of `DiagonalWeight R w`. -/
 instance [Zero R] : Zero (DiagonalWeight R w) := ⟨⟨0, 0⟩⟩
+
 theorem zero_def [Zero R] : (0 : DiagonalWeight R w) = ⟨0, 0⟩ := rfl
+
 @[simp, grind =] theorem zero_ab [Zero R] : (0 : DiagonalWeight R w).ab = 0 := rfl
+
 @[simp, grind =] theorem zero_scale [Zero R] : (0 : DiagonalWeight R w).scale = 0 := rfl
 
 /-- Componentwise addition on `DiagonalWeight R w`. -/
 instance [Add R] : Add (DiagonalWeight R w) := ⟨fun x y ↦ ⟨x.ab + y.ab, x.scale + y.scale⟩⟩
+
 theorem add_def [Add R] (x y : DiagonalWeight R w) :
     x + y = ⟨x.ab + y.ab, x.scale + y.scale⟩ := rfl
+
 @[simp, grind =] theorem add_ab [Add R] (x y : DiagonalWeight R w) :
     (x + y).ab = x.ab + y.ab := rfl
+
 @[simp, grind =] theorem add_scale [Add R] (x y : DiagonalWeight R w) :
     (x + y).scale = x.scale + y.scale := rfl
 
 /-- Componentwise negation on `DiagonalWeight R w`. -/
 instance [Neg R] : Neg (DiagonalWeight R w) := ⟨fun x ↦ ⟨-x.ab, -x.scale⟩⟩
+
 theorem neg_def [Neg R] (x : DiagonalWeight R w) : -x = ⟨-x.ab, -x.scale⟩ := rfl
+
 @[simp, grind =] theorem neg_ab [Neg R] (x : DiagonalWeight R w) : (-x).ab = -x.ab := rfl
+
 @[simp, grind =] theorem neg_scale [Neg R] (x : DiagonalWeight R w) : (-x).scale = -x.scale := rfl
 
 /-- Componentwise subtraction on `DiagonalWeight R w`. -/
 instance [Sub R] : Sub (DiagonalWeight R w) := ⟨fun x y ↦ ⟨x.ab - y.ab, x.scale - y.scale⟩⟩
+
 theorem sub_def [Sub R] (x y : DiagonalWeight R w) :
     x - y = ⟨x.ab - y.ab, x.scale - y.scale⟩ := rfl
+
 @[simp, grind =] theorem sub_ab [Sub R] (x y : DiagonalWeight R w) :
     (x - y).ab = x.ab - y.ab := rfl
+
 @[simp, grind =] theorem sub_scale [Sub R] (x y : DiagonalWeight R w) :
     (x - y).scale = x.scale - y.scale := rfl
 
@@ -148,8 +163,10 @@ instance : Bracket (DiagonalWeight R w) (DiagonalWeight R w) where
 
 theorem lie_def (x y : DiagonalWeight R w) :
     ⁅x, y⁆ = ⟨fun i ↦ w i * (x.ab i * y.scale - y.ab i * x.scale), 0⟩ := rfl
+
 @[simp, grind =] theorem lie_ab (x y : DiagonalWeight R w) (i : Fin n) :
     ⁅x, y⁆.ab i = w i * (x.ab i * y.scale - y.ab i * x.scale) := rfl
+
 @[simp, grind =] theorem lie_scale (x y : DiagonalWeight R w) : ⁅x, y⁆.scale = 0 := rfl
 
 /-- Lie ring structure on `DiagonalWeight R w`. -/
@@ -178,11 +195,15 @@ def abGen (i : Fin n) : DiagonalWeight R w := ⟨Pi.single i 1, 0⟩
 def scaleGen : DiagonalWeight R w := ⟨0, 1⟩
 
 theorem abGen_def (i : Fin n) : abGen w i = ⟨Pi.single i 1, 0⟩ := rfl
+
 @[simp, grind =] theorem abGen_ab (i : Fin n) : (abGen w i).ab = Pi.single i 1 := rfl
+
 @[simp, grind =] theorem abGen_scale (i : Fin n) : (abGen w i).scale = 0 := rfl
 
 theorem scaleGen_def : scaleGen w = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem scaleGen_ab : (scaleGen w).ab = 0 := rfl
+
 @[simp, grind =] theorem scaleGen_scale : (scaleGen w).scale = 1 := rfl
 
 end Generators
@@ -226,8 +247,10 @@ def toProdLinearEquiv : DiagonalWeight R w ≃ₗ[R] ((Fin n → R) × R) where
 
 theorem toProdLinearEquiv_def (x : DiagonalWeight R w) :
     toProdLinearEquiv w x = (x.ab, x.scale) := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_apply (x : DiagonalWeight R w) :
     toProdLinearEquiv w x = (x.ab, x.scale) := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_symm_apply (p : (Fin n → R) × R) :
     (toProdLinearEquiv w).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -249,8 +272,10 @@ def toFunLinearEquiv : DiagonalWeight R w ≃ₗ[R] (Fin (n + 1) → R) where
 
 theorem toFunLinearEquiv_def (x : DiagonalWeight R w) :
     toFunLinearEquiv w x = Fin.snoc x.ab x.scale := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_apply (x : DiagonalWeight R w) :
     toFunLinearEquiv w x = Fin.snoc x.ab x.scale := rfl
+
 @[simp, grind =] theorem toFunLinearEquiv_symm_apply (v : Fin (n + 1) → R) :
     (toFunLinearEquiv w).symm v = ⟨fun i ↦ v i.castSucc, v (Fin.last n)⟩ := rfl
 
@@ -260,6 +285,7 @@ noncomputable def basis : Module.Basis (Fin (n + 1)) R (DiagonalWeight R w) :=
   Module.Basis.ofEquivFun (toFunLinearEquiv w)
 
 theorem basis_def : basis w = Module.Basis.ofEquivFun (toFunLinearEquiv w) := rfl
+
 @[simp] theorem basis_equivFun : (basis w).equivFun = toFunLinearEquiv w :=
   Module.Basis.equivFun_ofEquivFun _
 
@@ -296,8 +322,10 @@ theorem eq_sum_abGen_add_scaleGen (x : DiagonalWeight R w) :
 
 /-- `DiagonalWeight R w` is a free `R`-module of rank `n + 1`. -/
 instance : Module.Free R (DiagonalWeight R w) := Module.Free.of_equiv (toFunLinearEquiv w).symm
+
 /-- `DiagonalWeight R w` is a finite `R`-module. -/
 instance : Module.Finite R (DiagonalWeight R w) := Module.Finite.equiv (toFunLinearEquiv w).symm
+
 /-- `DiagonalWeight R w` is nontrivial whenever `R` is nontrivial. -/
 instance [Nontrivial R] : Nontrivial (DiagonalWeight R w) :=
   (toFunLinearEquiv w).symm.injective.nontrivial

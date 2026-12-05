@@ -49,18 +49,24 @@ variable {K V W : Type*} [CommRing K] [PartialOrder K]
 /-- Lower polar set $S^\circ = \{w \in W \mid \forall v \in S,\; -1 \le B(v, w)\}$; symmetric
 dualization of $T \subseteq W$ is `B.flip.lowerPolar T`. -/
 def lowerPolar (S : Set V) : Set W := {w : W | ∀ v ∈ S, -1 ≤ B v w}
+
 /-- Definitional equation for `LinearMap.lowerPolar`. -/
 theorem lowerPolar_def (S : Set V) : B.lowerPolar S = {w : W | ∀ v ∈ S, -1 ≤ B v w} := rfl
+
 /-- Membership characterization for `LinearMap.lowerPolar`. -/
 @[simp, grind =] theorem mem_lowerPolar_iff {S : Set V} {w : W} :
     w ∈ B.lowerPolar S ↔ ∀ v ∈ S, -1 ≤ B v w := Iff.rfl
+
 /-- The lower polar of the empty set is `Set.univ`. -/
 @[simp, grind =] theorem lowerPolar_empty : B.lowerPolar ∅ = univ := by ext w; simp
+
 /-- Lower polarity reverses subset inclusions. -/
 theorem lowerPolar_antitone : Antitone B.lowerPolar := fun _ _ h₁₂ _ hw v hv ↦ hw v (h₁₂ hv)
+
 /-- Evaluation inclusion $S \subseteq (S^\circ)^\circ$ into the flipped bipolar. -/
 theorem subset_flip_lowerPolar_lowerPolar (S : Set V) :
     S ⊆ B.flip.lowerPolar (B.lowerPolar S) := fun v hv _ hw ↦ hw v hv
+
 /-- The lower polar of a union is the intersection of the lower polars. -/
 @[simp, grind =] theorem lowerPolar_union (S₁ S₂ : Set V) :
     B.lowerPolar (S₁ ∪ S₂) = B.lowerPolar S₁ ∩ B.lowerPolar S₂ := by
@@ -73,19 +79,23 @@ variable {K V W : Type*} [CommRing K] [PartialOrder K] [IsOrderedRing K]
 /-- The origin $0 \in W$ belongs to $S^\circ$. -/
 theorem zero_mem_lowerPolar (S : Set V) : (0 : W) ∈ B.lowerPolar S := fun v _ ↦ by
   rw [map_zero]; exact neg_nonpos.mpr zero_le_one
+
 /-- The lower polar of `{0}` is `Set.univ`. -/
 @[simp, grind =] theorem lowerPolar_singleton_zero : B.lowerPolar {(0 : V)} = univ := by
   ext w; simp [neg_nonpos.mpr (zero_le_one : (0 : K) ≤ 1)]
+
 /-- Inserting `0` does not change the lower polar of a set. -/
 @[simp, grind =] theorem lowerPolar_insert_zero (S : Set V) :
     B.lowerPolar (insert (0 : V) S) = B.lowerPolar S := by
   rw [← singleton_union, lowerPolar_union, lowerPolar_singleton_zero, univ_inter]
+
 /-- The lower polar $S^\circ \subseteq W$ is convex over $K$. -/
 theorem convex_lowerPolar (S : Set V) : Convex K (B.lowerPolar S) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab v hv; rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   calc -1 = a * (-1) + b * (-1) := by rw [← add_mul, hab, one_mul]
     _ ≤ a * B v w₁ + b * B v w₂ := add_le_add
       (mul_le_mul_of_nonneg_left (hw₁ v hv) ha) (mul_le_mul_of_nonneg_left (hw₂ v hv) hb)
+
 /-- Taking the convex hull preserves the lower polar: $(\mathrm{conv}_K(S))^\circ = S^\circ$. -/
 @[simp, grind =] theorem lowerPolar_convexHull (S : Set V) :
     B.lowerPolar (convexHull K S) = B.lowerPolar S := by
@@ -96,6 +106,7 @@ theorem convex_lowerPolar (S : Set V) : Convex K (B.lowerPolar S) := by
   calc -1 = a * (-1) + b * (-1) := by rw [← add_mul, hab, one_mul]
     _ ≤ a * B v₁ w + b * B v₂ w :=
       add_le_add (mul_le_mul_of_nonneg_left hv₁ ha) (mul_le_mul_of_nonneg_left hv₂ hb)
+
 /-- Adjoining $0$ and taking the convex hull preserves the lower polar. -/
 theorem lowerPolar_convexHull_insert_zero (S : Set V) :
     B.lowerPolar (convexHull K (insert (0 : V) S)) = B.lowerPolar S := by
@@ -109,10 +120,12 @@ variable {K V W : Type*} [CommSemiring K]
 def homogenizedPairing : (V × K) →ₗ[K] (W × K) →ₗ[K] K :=
   B.compl₁₂ (LinearMap.fst K V K) (LinearMap.fst K W K) +
     (LinearMap.mul K K).compl₁₂ (LinearMap.snd K V K) (LinearMap.snd K W K)
+
 /-- Definitional equation for `LinearMap.homogenizedPairing`. -/
 theorem homogenizedPairing_def :
     B.homogenizedPairing = B.compl₁₂ (LinearMap.fst K V K) (LinearMap.fst K W K) +
       (LinearMap.mul K K).compl₁₂ (LinearMap.snd K V K) (LinearMap.snd K W K) := rfl
+
 /-- Evaluation formula for `LinearMap.homogenizedPairing` on product pairs. -/
 @[simp, grind =] theorem homogenizedPairing_apply (vt : V × K) (ws : W × K) :
     B.homogenizedPairing vt ws = B vt.1 ws.1 + vt.2 * ws.2 := rfl
@@ -253,20 +266,26 @@ def intToRatVec (d : ℕ) : (Fin d → ℤ) →+ (Fin d → ℚ) where
   toFun m i := (m i : ℚ)
   map_zero' := by ext i; simp
   map_add' m₁ m₂ := by ext i; simp
+
 /-- Definitional equation for `intToRatVec`. -/
 theorem intToRatVec_def (d : ℕ) (m : Fin d → ℤ) : intToRatVec d m = fun i ↦ (m i : ℚ) := rfl
+
 /-- Coordinatewise evaluation of `intToRatVec`. -/
 @[simp, grind =] theorem intToRatVec_apply (d : ℕ) (m : Fin d → ℤ) (i : Fin d) :
     intToRatVec d m i = (m i : ℚ) := rfl
+
 /-- Injectivity of the canonical lattice inclusion $\mathbb{Z}^d \hookrightarrow \mathbb{Q}^d$. -/
 theorem intToRatVec_injective (d : ℕ) : Function.Injective (intToRatVec d) :=
   fun _ _ h ↦ funext fun i ↦ Int.cast_injective (congrArg (fun f ↦ f i) h)
+
 /-- Equality of images under `intToRatVec` is equivalent to equality in $\mathbb{Z}^d$. -/
 @[simp, grind =] theorem intToRatVec_eq_iff {d : ℕ} {m₁ m₂ : Fin d → ℤ} :
     intToRatVec d m₁ = intToRatVec d m₂ ↔ m₁ = m₂ := (intToRatVec_injective d).eq_iff
+
 /-- An integer vector maps to `0` under `intToRatVec` iff it is `0`. -/
 @[simp, grind =] theorem intToRatVec_eq_zero_iff {d : ℕ} {m : Fin d → ℤ} :
     intToRatVec d m = 0 ↔ m = 0 := by rw [← map_zero (intToRatVec d), intToRatVec_eq_iff]
+
 /-- The dot product of embedded integer vectors equals the cast integer dot product. -/
 @[simp, grind =] theorem dotProduct_intToRatVec {d : ℕ} (m₁ m₂ : Fin d → ℤ) :
     intToRatVec d m₁ ⬝ᵥ intToRatVec d m₂ = ((m₁ ⬝ᵥ m₂ : ℤ) : ℚ) := by simp [dotProduct]
@@ -274,19 +293,24 @@ theorem intToRatVec_injective (d : ℕ) : Function.Injective (intToRatVec d) :=
 /-- Rational lattice polytope $\mathrm{conv}_{\mathbb{Q}}(\iota_d(A)) \subseteq \mathbb{Q}^d$. -/
 def ratLatticePolytope {d : ℕ} (A : Finset (Fin d → ℤ)) : Set (Fin d → ℚ) :=
   convexHull ℚ (intToRatVec d '' (A : Set (Fin d → ℤ)))
+
 /-- Definitional equation for `ratLatticePolytope`. -/
 theorem ratLatticePolytope_def {d : ℕ} (A : Finset (Fin d → ℤ)) :
     ratLatticePolytope A = convexHull ℚ (intToRatVec d '' (A : Set (Fin d → ℤ))) := rfl
+
 /-- The rational lattice polytope of the empty finset is empty. -/
 @[simp, grind =] theorem ratLatticePolytope_empty {d : ℕ} :
     ratLatticePolytope (∅ : Finset (Fin d → ℤ)) = ∅ := by simp [ratLatticePolytope_def]
+
 /-- The rational lattice polytope of a singleton `{m}` is `{intToRatVec d m}`. -/
 @[simp, grind =] theorem ratLatticePolytope_singleton {d : ℕ} (m : Fin d → ℤ) :
     ratLatticePolytope ({m} : Finset (Fin d → ℤ)) = {intToRatVec d m} := by
   simp [ratLatticePolytope_def]
+
 /-- Every vertex in $A$ embeds into `ratLatticePolytope A`. -/
 theorem intToRatVec_mem_ratLatticePolytope {d : ℕ} {A : Finset (Fin d → ℤ)} {m : Fin d → ℤ}
     (hm : m ∈ A) : intToRatVec d m ∈ ratLatticePolytope A := subset_convexHull ℚ _ ⟨m, hm, rfl⟩
+
 /-- Every rational lattice polytope is convex over $\mathbb{Q}$. -/
 theorem convex_ratLatticePolytope {d : ℕ} (A : Finset (Fin d → ℤ)) :
     Convex ℚ (ratLatticePolytope A) := convex_convexHull ℚ _
@@ -295,12 +319,15 @@ theorem convex_ratLatticePolytope {d : ℕ} (A : Finset (Fin d → ℤ)) :
 with $\varepsilon \cdot x \in P$. -/
 def HasZeroInRadialInterior (K : Type*) {V : Type*} [Zero K] [LT K] [SMul K V] (P : Set V) : Prop :=
   ∀ x : V, ∃ ε : K, 0 < ε ∧ ε • x ∈ P
+
 /-- Definitional characterization of `HasZeroInRadialInterior`. -/
 theorem hasZeroInRadialInterior_def (K : Type*) {V : Type*} [Zero K] [LT K] [SMul K V] (P : Set V) :
     HasZeroInRadialInterior K P ↔ ∀ x : V, ∃ ε : K, 0 < ε ∧ ε • x ∈ P := Iff.rfl
+
 /-- Unfolding equivalence for `HasZeroInRadialInterior`. -/
 @[grind =] theorem hasZeroInRadialInterior_iff {K V : Type*} [Zero K] [LT K] [SMul K V]
     {P : Set V} : HasZeroInRadialInterior K P ↔ ∀ x : V, ∃ ε : K, 0 < ε ∧ ε • x ∈ P := Iff.rfl
+
 /-- If $0$ lies in the radial interior of $P$, then $0 \in P$. -/
 theorem HasZeroInRadialInterior.zero_mem {K V : Type*} [Semiring K] [PartialOrder K]
     [AddCommMonoid V] [Module K V] {P : Set V} (hP : HasZeroInRadialInterior K P) :
@@ -310,12 +337,15 @@ theorem HasZeroInRadialInterior.zero_mem {K V : Type*} [Semiring K] [PartialOrde
 -1\}$. -/
 def ratPolarDual {d : ℕ} (P : Set (Fin d → ℚ)) : Set (Fin d → ℚ) :=
   (dotProductBilin ℚ ℚ).lowerPolar P
+
 /-- Definitional equation for `ratPolarDual` via `dotProductBilin ℚ ℚ`. -/
 theorem ratPolarDual_def {d : ℕ} (P : Set (Fin d → ℚ)) :
     ratPolarDual P = (dotProductBilin ℚ ℚ).lowerPolar P := rfl
+
 /-- Membership characterization for `ratPolarDual`. -/
 @[simp, grind =] theorem mem_ratPolarDual_iff {d : ℕ} {P : Set (Fin d → ℚ)} {w : Fin d → ℚ} :
     w ∈ ratPolarDual P ↔ ∀ v ∈ P, -1 ≤ v ⬝ᵥ w := Iff.rfl
+
 /-- Vertex reduction for the polar dual of a rational lattice polytope. -/
 theorem ratPolarDual_ratLatticePolytope {d : ℕ} (A : Finset (Fin d → ℤ)) :
     ratPolarDual (ratLatticePolytope A) = {w : Fin d → ℚ | ∀ v ∈ A, -1 ≤ intToRatVec d v ⬝ᵥ w} := by
@@ -361,29 +391,35 @@ lattice polytopes and $0$ lies in the radial interior of $P$. -/
 def IsReflexiveRatPolytope {d : ℕ} (P : Set (Fin d → ℚ)) : Prop :=
   (∃ A : Finset (Fin d → ℤ), P = ratLatticePolytope A) ∧ HasZeroInRadialInterior ℚ P ∧
     (∃ Adual : Finset (Fin d → ℤ), ratPolarDual P = ratLatticePolytope Adual)
+
 /-- Definitional characterization of `IsReflexiveRatPolytope`. -/
 theorem isReflexiveRatPolytope_def {d : ℕ} (P : Set (Fin d → ℚ)) :
     IsReflexiveRatPolytope P ↔ (∃ A : Finset (Fin d → ℤ), P = ratLatticePolytope A) ∧
       HasZeroInRadialInterior ℚ P ∧
       (∃ Adual : Finset (Fin d → ℤ), ratPolarDual P = ratLatticePolytope Adual) := Iff.rfl
+
 /-- Unfolding equivalence for `IsReflexiveRatPolytope`. -/
 @[grind =] theorem isReflexiveRatPolytope_iff {d : ℕ} {P : Set (Fin d → ℚ)} :
     IsReflexiveRatPolytope P ↔ (∃ A : Finset (Fin d → ℤ), P = ratLatticePolytope A) ∧
       HasZeroInRadialInterior ℚ P ∧
       (∃ Adual : Finset (Fin d → ℤ), ratPolarDual P = ratLatticePolytope Adual) := Iff.rfl
+
 /-- Every reflexive rational lattice polytope contains $0$. -/
 theorem IsReflexiveRatPolytope.zero_mem {d : ℕ} {P : Set (Fin d → ℚ)}
     (hP : IsReflexiveRatPolytope P) : (0 : Fin d → ℚ) ∈ P := hP.2.1.zero_mem
+
 /-- Every reflexive rational lattice polytope is convex over $\mathbb{Q}$. -/
 theorem IsReflexiveRatPolytope.convex {d : ℕ} {P : Set (Fin d → ℚ)}
     (hP : IsReflexiveRatPolytope P) : Convex ℚ P := by
   rcases hP.1 with ⟨A, rfl⟩; exact convex_ratLatticePolytope A
+
 /-- Bipolar involutivity $(P^\circ)^\circ = P$ for every reflexive rational lattice polytope $P$. -/
 theorem IsReflexiveRatPolytope.ratPolarDual_ratPolarDual {d : ℕ} {P : Set (Fin d → ℚ)}
     (hP : IsReflexiveRatPolytope P) :
     AlgebraicGeometry.ratPolarDual (AlgebraicGeometry.ratPolarDual P) = P := by
   have h0 := hP.zero_mem; rcases hP.1 with ⟨A, rfl⟩
   exact ratPolarDual_ratPolarDual_ratLatticePolytope A h0
+
 /-- **Reflexive Polar Involutivity**: if $P \subseteq \mathbb{Q}^d$ is a reflexive lattice polytope,
 then $P^\circ \subseteq \mathbb{Q}^d$ is also a reflexive lattice polytope. -/
 theorem IsReflexiveRatPolytope.ratPolarDual {d : ℕ} {P : Set (Fin d → ℚ)}
@@ -448,6 +484,7 @@ def HasNontrivialLatticeMinkowskiDecomp {L V : Type*} [AddCommGroup L] [AddCommG
     ¬ (convexHull ℚ (ι '' (A₁ : Set L))).Subsingleton ∧
     convexHull ℚ (ι '' (A : Set L)) =
       convexHull ℚ (ι '' (A₀ : Set L)) + convexHull ℚ (ι '' (A₁ : Set L))
+
 /-- Definitional characterization of `HasNontrivialLatticeMinkowskiDecomp`. -/
 theorem hasNontrivialLatticeMinkowskiDecomp_def {L V : Type*} [AddCommGroup L] [AddCommGroup V]
     [Module ℚ V] (ι : L →+ V) (A : Finset L) :
@@ -456,6 +493,7 @@ theorem hasNontrivialLatticeMinkowskiDecomp_def {L V : Type*} [AddCommGroup L] [
       ¬ (convexHull ℚ (ι '' (A₁ : Set L))).Subsingleton ∧
       convexHull ℚ (ι '' (A : Set L)) =
         convexHull ℚ (ι '' (A₀ : Set L)) + convexHull ℚ (ι '' (A₁ : Set L)) := Iff.rfl
+
 /-- Unfolding equivalence for `HasNontrivialLatticeMinkowskiDecomp`. -/
 @[grind =] theorem hasNontrivialLatticeMinkowskiDecomp_iff {L V : Type*} [AddCommGroup L]
     [AddCommGroup V] [Module ℚ V] {ι : L →+ V} {A : Finset L} :
@@ -469,10 +507,12 @@ theorem hasNontrivialLatticeMinkowskiDecomp_def {L V : Type*} [AddCommGroup L] [
 if its rational convex hull admits no nontrivial lattice Minkowski decomposition. -/
 def IsLatticeMinkowskiIndecomposable {L V : Type*} [AddCommGroup L] [AddCommGroup V]
     [Module ℚ V] (ι : L →+ V) (A : Finset L) : Prop := ¬ HasNontrivialLatticeMinkowskiDecomp ι A
+
 /-- Definitional characterization of `IsLatticeMinkowskiIndecomposable`. -/
 theorem isLatticeMinkowskiIndecomposable_def {L V : Type*} [AddCommGroup L] [AddCommGroup V]
     [Module ℚ V] (ι : L →+ V) (A : Finset L) :
     IsLatticeMinkowskiIndecomposable ι A ↔ ¬ HasNontrivialLatticeMinkowskiDecomp ι A := Iff.rfl
+
 /-- Unfolding equivalence for `IsLatticeMinkowskiIndecomposable`. -/
 @[grind =] theorem isLatticeMinkowskiIndecomposable_iff {L V : Type*} [AddCommGroup L]
     [AddCommGroup V] [Module ℚ V] {ι : L →+ V} {A : Finset L} :
@@ -520,12 +560,14 @@ theorem convexHull_finset_add {K V : Type*} [Field K] [LinearOrder K] [IsStrictO
     convexHull K ((A₀ + A₁ : Finset V) : Set V) =
       convexHull K (A₀ : Set V) + convexHull K (A₁ : Set V) := by
   rw [Finset.coe_add, convexHull_add]
+
 /-- Minkowski hull additivity along any additive homomorphism $\iota : L \to V$. -/
 theorem convexHull_image_finset_add {L V : Type*} [AddCommGroup L] [DecidableEq L]
     [AddCommGroup V] [Module ℚ V] (ι : L →+ V) (A₀ A₁ : Finset L) :
     convexHull ℚ (ι '' ((A₀ + A₁ : Finset L) : Set L)) =
       convexHull ℚ (ι '' (A₀ : Set L)) + convexHull ℚ (ι '' (A₁ : Set L)) := by
   rw [Finset.coe_add, image_add ι, convexHull_add]
+
 /-- Minkowski additivity for rational lattice polytopes in $\mathbb{Q}^d$. -/
 @[simp, grind =] theorem ratLatticePolytope_add {d : ℕ} (A₀ A₁ : Finset (Fin d → ℤ)) :
     ratLatticePolytope (A₀ + A₁) = ratLatticePolytope A₀ + ratLatticePolytope A₁ := by

@@ -58,9 +58,11 @@ namespace Adjunction
 @[simps] def mapCounitSplitEpi (adj : l ⊣ e) (X : A) :
     SplitEpi (e.map (adj.counit.app X)) :=
   ⟨adj.unit.app (e.obj X), adj.right_triangle_components X⟩
+
 /-- For any `adj : l ⊣ e`, `e.map (adj.counit.app X)` is a split epimorphism for every `X : A`. -/
 instance isSplitEpi_map_counit_app (adj : l ⊣ e) (X : A) :
     IsSplitEpi (e.map (adj.counit.app X)) := ⟨⟨adj.mapCounitSplitEpi X⟩⟩
+
 /-- When `e` in `adj : l ⊣ e` is faithful, `adj.counit` is an epimorphism in `A ⥤ A`. -/
 instance epi_counit_of_faithful_right (adj : l ⊣ e) [e.Faithful] : Epi adj.counit :=
   NatTrans.epi_of_epi_app adj.counit
@@ -74,33 +76,41 @@ open PaperLib.CategoryTheory.Functor (iter iterOneIso iterMapIso id_iter_obj)
 /-- An endofunctor `H : C ⥤ C` is *nilpotent* if some iterate `iter H n` (`n ≥ 1`) vanishes. -/
 def Functor.IsNilpotent {C : Type*} [Category* C] (H : C ⥤ C) : Prop :=
   ∃ n ≥ 1, ∀ X : C, IsZero ((iter H n).obj X)
+
 /-- Definitional expansion of `H.IsNilpotent`. -/
 lemma Functor.isNilpotent_def {C : Type*} [Category* C] (H : C ⥤ C) :
     H.IsNilpotent = (∃ n ≥ 1, ∀ X : C, IsZero ((iter H n).obj X)) := rfl
+
 /-- An endofunctor `H` is nilpotent iff some iterate `iter H n` (`n ≥ 1`) vanishes objectwise. -/
 @[grind =] lemma Functor.isNilpotent_iff {C : Type*} [Category* C] (H : C ⥤ C) :
     H.IsNilpotent ↔ ∃ n ≥ 1, ∀ X : C, IsZero ((iter H n).obj X) := Iff.rfl
+
 /-- `(iter H 1).obj X` is a zero object iff `H.obj X` is a zero object. -/
 @[simp, grind =] lemma Functor.isZero_iter_one_obj_iff {C : Type*} [Category* C] (H : C ⥤ C)
     (X : C) : IsZero ((iter H 1).obj X) ↔ IsZero (H.obj X) :=
   Iso.isZero_iff ((iterOneIso H).app X)
+
 /-- Nilpotency of endofunctors transfers forward along a natural isomorphism `H₁ ≅ H₂`. -/
 theorem Functor.IsNilpotent.of_iso {C : Type*} [Category* C] {H₁ H₂ : C ⥤ C}
     (e : H₁ ≅ H₂) (h : H₁.IsNilpotent) : H₂.IsNilpotent :=
   let ⟨n, hn, h0⟩ := h
   ⟨n, hn, fun X ↦ (h0 X).of_iso ((iterMapIso e n).symm.app X)⟩
+
 /-- Naturally isomorphic endofunctors satisfy `H₁.IsNilpotent ↔ H₂.IsNilpotent`. -/
 theorem Functor.isNilpotent_iff_of_iso {C : Type*} [Category* C] {H₁ H₂ : C ⥤ C}
     (e : H₁ ≅ H₂) : H₁.IsNilpotent ↔ H₂.IsNilpotent :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- In a category `C` with a zero object, `(Functor.const C).obj 0` is nilpotent at `n = 1`. -/
 theorem Functor.isNilpotent_const_zero (C : Type*) [Category* C] [HasZeroObject C] :
     ((Functor.const C).obj (0 : C)).IsNilpotent :=
   ⟨1, le_rfl, fun X ↦ (Functor.isZero_iter_one_obj_iff _ X).mpr (isZero_zero C)⟩
+
 /-- On `ModuleCat.{0} ℤ`, the constant zero endofunctor is nilpotent. -/
 theorem Functor.isNilpotent_const_zero_moduleCat_int :
     ((Functor.const (ModuleCat.{0} ℤ)).obj (0 : ModuleCat.{0} ℤ)).IsNilpotent :=
   Functor.isNilpotent_const_zero (ModuleCat.{0} ℤ)
+
 /-- On `ModuleCat.{0} ℤ`, the identity endofunctor `𝟭 (ModuleCat.{0} ℤ)` is not nilpotent. -/
 theorem Functor.not_isNilpotent_id_moduleCat_int : ¬ (𝟭 (ModuleCat.{0} ℤ)).IsNilpotent := by
   rintro ⟨n, _, h0⟩; have hZ := h0 (ModuleCat.of ℤ ℤ)
@@ -160,6 +170,7 @@ variable (B : Type u₁) [Category.{v₁} B] [Abelian B]
 /-- The identity cleft extension `(B, B, 𝟭 B, 𝟭 B, 𝟭 B)` of an abelian category `B`. -/
 @[simps] def refl : CleftExtension B B :=
   ⟨𝟭 B, 𝟭 B, 𝟭 B, Adjunction.id, Functor.leftUnitor (𝟭 B)⟩
+
 /-- `CleftExtension B B` is inhabited by `CleftExtension.refl B`. -/
 instance instInhabited : Inhabited (CleftExtension B B) := ⟨refl B⟩
 end Refl
@@ -169,28 +180,37 @@ variable {B : Type u₁} [Category.{v₁} B] [Abelian B]
 
 /-- In a cleft extension `E`, `E.e` is a right adjoint. -/
 instance instIsRightAdjointE (E : CleftExtension B A) : E.e.IsRightAdjoint := E.adj.isRightAdjoint
+
 /-- In a cleft extension `E`, `E.l` is a left adjoint. -/
 instance instIsLeftAdjointL (E : CleftExtension B A) : E.l.IsLeftAdjoint := E.adj.isLeftAdjoint
+
 /-- In a cleft extension `E`, `E.e` is additive. -/
 instance instAdditiveE (E : CleftExtension B A) : E.e.Additive :=
   Functor.additive_of_isRightAdjoint E.e
+
 /-- In a cleft extension `E`, `E.e` preserves limits of every size. -/
 noncomputable instance instPreservesLimitsOfSizeE.{w, w'} (E : CleftExtension B A) :
     PreservesLimitsOfSize.{w, w'} E.e := E.adj.rightAdjoint_preservesLimits
+
 /-- In a cleft extension `E`, `E.e` preserves finite limits. -/
 instance instPreservesFiniteLimitsE (E : CleftExtension B A) : PreservesFiniteLimits E.e :=
   E.e.preservesFiniteLimits_of_preservesMonomorphisms
+
 /-- In a cleft extension `E`, `E.e` preserves homology. -/
 noncomputable instance instPreservesHomologyE (E : CleftExtension B A) : E.e.PreservesHomology :=
   (preservesFiniteColimits_iff_preservesHomology_of_adjunction E.adj).mp inferInstance
+
 /-- In a cleft extension `E`, `E.l` is additive. -/
 instance instAdditiveL (E : CleftExtension B A) : E.l.Additive := E.adj.left_adjoint_additive
+
 /-- In a cleft extension `E`, `E.l` preserves colimits of every size. -/
 noncomputable instance instPreservesColimitsOfSizeL.{w, w'} (E : CleftExtension B A) :
     PreservesColimitsOfSize.{w, w'} E.l := E.adj.leftAdjoint_preservesColimits
+
 /-- In a cleft extension `E`, every `E.adj.counit.app X` is an epimorphism. -/
 instance instEpiCounitApp (E : CleftExtension B A) (X : A) : Epi (E.adj.counit.app X) :=
   E.adj.counit_epi_of_R_faithful X
+
 /-- In a cleft extension `E`, `E.adj.counit` is an epimorphism in `A ⥤ A`. -/
 instance instEpiCounit (E : CleftExtension B A) : Epi E.adj.counit :=
   E.adj.epi_counit_of_faithful_right
@@ -206,33 +226,42 @@ private lemma map_i_eq_conj (E : CleftExtension B A) {X Y : B} (g : X ⟶ Y) :
   preimage f := E.iso.inv.app _ ≫ E.e.map f ≫ E.iso.hom.app _
   map_preimage f := by apply E.e.map_injective; rw [E.map_i_eq_conj]; simp
   preimage_map _ := by rw [E.map_i_eq_conj]; simp
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` is faithful. -/
 instance instFaithfulI (E : CleftExtension B A) : E.i.Faithful := E.fullyFaithfulI.faithful
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` is full. -/
 instance instFullI (E : CleftExtension B A) : E.i.Full := E.fullyFaithfulI.full
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` is additive. -/
 instance instAdditiveI (E : CleftExtension B A) : E.i.Additive where
   map_add {_ _ _ _} := by
     apply E.e.map_injective; rw [E.e.map_add, E.map_i_eq_conj, E.map_i_eq_conj, E.map_i_eq_conj]
     simp only [Preadditive.add_comp, Preadditive.comp_add]
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` preserves exactness of short complexes. -/
 theorem map_exact_i (E : CleftExtension B A) {S : ShortComplex B} (hS : S.Exact) :
     (S.map E.i).Exact :=
   E.e.reflects_exact_of_faithful _ (ShortComplex.exact_of_iso
     (ShortComplex.isoMk (E.iso.symm.app S.X₁) (E.iso.symm.app S.X₂) (E.iso.symm.app S.X₃)
       (E.iso.inv.naturality S.f).symm (E.iso.inv.naturality S.g).symm) hS)
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` preserves homology. -/
 noncomputable instance instPreservesHomologyI (E : CleftExtension B A) : E.i.PreservesHomology :=
   E.i.preservesHomology_of_map_exact fun _ hS ↦ E.map_exact_i hS
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsI (E : CleftExtension B A) :
     PreservesFiniteColimits E.i := E.i.preservesFiniteColimits_of_preservesHomology
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsI (E : CleftExtension B A) :
     PreservesFiniteLimits E.i := E.i.preservesFiniteLimits_of_preservesMonomorphisms
+
 /-- In a cleft extension `E`, `E.i : B ⥤ A` preserves short exact sequences. -/
 theorem map_shortExact_i (E : CleftExtension B A) {S : ShortComplex B} (hS : S.ShortExact) :
     (S.map E.i).ShortExact := hS.map_of_exact E.i
+
 /-- Applying `E.i : B ⥤ A` preserves and reflects short exactness of short complexes. -/
 @[simp, grind =] theorem shortExact_map_i_iff (E : CleftExtension B A) (S : ShortComplex B) :
     (S.map E.i).ShortExact ↔ S.ShortExact := ShortExact.shortExact_map_iff E.i
@@ -252,46 +281,58 @@ noncomputable def G (E : CleftExtension B A) : A ⥤ A where
 
 /-- Definitional formula `E.G.obj X = kernel (E.adj.counit.app X)`. -/
 lemma G_obj_def (E : CleftExtension B A) (X : A) : E.G.obj X = kernel (E.adj.counit.app X) := rfl
+
 /-- Natural monomorphism `E.w : E.G ⟶ E.e ⋙ E.l` given by `kernel.ι (E.adj.counit.app X)`. -/
 noncomputable def w (E : CleftExtension B A) : E.G ⟶ E.e ⋙ E.l :=
   { app X := kernel.ι (E.adj.counit.app X), naturality _ _ _ := kernel.lift_ι _ _ _ }
+
 /-- Definitional formula `E.w.app X = kernel.ι (E.adj.counit.app X)`. -/
 lemma w_app_def (E : CleftExtension B A) (X : A) : E.w.app X = kernel.ι (E.adj.counit.app X) := rfl
+
 /-- Every component `E.w.app X` is a monomorphism in `A`. -/
 instance instMonoWApp (E : CleftExtension B A) (X : A) : Mono (E.w.app X) :=
   inferInstanceAs (Mono (kernel.ι (E.adj.counit.app X)))
+
 /-- `E.w : E.G ⟶ E.e ⋙ E.l` is a monomorphism in `A ⥤ A`. -/
 instance instMonoW (E : CleftExtension B A) : Mono E.w := NatTrans.mono_of_mono_app E.w
+
 /-- Kernel condition `E.w.app X ≫ E.adj.counit.app X = 0` at `X : A`. -/
 @[reassoc (attr := simp), grind =] lemma w_comp_counit_app (E : CleftExtension B A) (X : A) :
     E.w.app X ≫ E.adj.counit.app X = 0 := kernel.condition (E.adj.counit.app X)
+
 /-- Naturality `E.G.map f ≫ E.w.app Y = E.w.app X ≫ E.l.map (E.e.map f)` of `E.w`. -/
 @[reassoc, grind =]
 lemma G_map_comp_w_app (E : CleftExtension B A) {X Y : A} (f : X ⟶ Y) :
     E.G.map f ≫ E.w.app Y = E.w.app X ≫ E.l.map (E.e.map f) := E.w.naturality f
+
 /-- `(E.G.obj X, E.w.app X)` is a limit kernel fork of `E.adj.counit.app X`. -/
 noncomputable def isLimitGKernelFork (E : CleftExtension B A) (X : A) :
     IsLimit (KernelFork.ofι (E.w.app X) (E.w_comp_counit_app X)) :=
   kernelIsKernel (E.adj.counit.app X)
+
 /-- Uniqueness characterization of `E.G.map f` via postcomposition with `E.w.app Y`. -/
 theorem G_map_eq (E : CleftExtension B A) {X Y : A} (f : X ⟶ Y) (g : E.G.obj X ⟶ E.G.obj Y)
     (hg : g ≫ E.w.app Y = E.w.app X ≫ E.l.map (E.e.map f)) : g = E.G.map f := by
   rw [← cancel_mono (E.w.app Y), hg, E.G_map_comp_w_app]
+
 /-- The counit short complex `E.G.obj X ⟶ E.l.obj (E.e.obj X) ⟶ X` at `X : A`. -/
 @[simps! X₁ X₂ X₃ f g] noncomputable def counitShortComplex (E : CleftExtension B A) (X : A) :
     ShortComplex A := ShortComplex.mk (E.w.app X) (E.adj.counit.app X) (E.w_comp_counit_app X)
+
 /-- Every `E.counitShortComplex X` is short exact in `A`. -/
 theorem shortExact_counitShortComplex (E : CleftExtension B A) (X : A) :
     (E.counitShortComplex X).ShortExact where
   exact := ShortComplex.exact_of_f_is_kernel _ (E.isLimitGKernelFork X)
   mono_f := E.instMonoWApp X
   epi_g := E.instEpiCounitApp X
+
 /-- Applying `E.e` to `E.counitShortComplex X` yields a split short exact sequence in `B`. -/
 noncomputable def mapCounitSplitting (E : CleftExtension B A) (X : A) :
     ((E.counitShortComplex X).map E.e).Splitting :=
   have hSE := (E.shortExact_counitShortComplex X).map_of_exact E.e
   ShortComplex.Splitting.ofExactOfSection _ hSE.exact
     (E.adj.unit.app (E.e.obj X)) (E.adj.right_triangle_components X) hSE.mono_f
+
 /-- The section of `E.mapCounitSplitting X` is `E.adj.unit.app (E.e.obj X)`. -/
 @[simp, grind =] lemma mapCounitSplitting_s (E : CleftExtension B A) (X : A) :
     (E.mapCounitSplitting X).s = E.adj.unit.app (E.e.obj X) := rfl
@@ -326,12 +367,15 @@ noncomputable def rG (E : CleftExtension B A) : E.e ⋙ E.l ⋙ E.e ⟶ E.G ⋙ 
 /-- The retraction of `E.mapCounitSplitting X` is `E.rG.app X`. -/
 @[simp, grind =] lemma mapCounitSplitting_r (E : CleftExtension B A) (X : A) :
     (E.mapCounitSplitting X).r = E.rG.app X := rfl
+
 /-- Retraction identity `E.e.map (E.w.app X) ≫ E.rG.app X = 𝟙 (E.e.obj (E.G.obj X))`. -/
 @[reassoc (attr := simp), grind =] lemma map_w_comp_rG_app (E : CleftExtension B A) (X : A) :
     E.e.map (E.w.app X) ≫ E.rG.app X = 𝟙 (E.e.obj (E.G.obj X)) := (E.mapCounitSplitting X).f_r
+
 /-- Orthogonality identity `E.adj.unit.app (E.e.obj X) ≫ E.rG.app X = 0` at `X : A`. -/
 @[reassoc (attr := simp), grind =] lemma unit_comp_rG_app (E : CleftExtension B A) (X : A) :
     E.adj.unit.app (E.e.obj X) ≫ E.rG.app X = 0 := (E.mapCounitSplitting X).s_r
+
 /-- Projection identity `rG ≫ e(w) = 𝟙 - e(ε) ≫ η` at `X : A`. -/
 @[reassoc] theorem rG_comp_map_w_app (E : CleftExtension B A) (X : A) :
     E.rG.app X ≫ E.e.map (E.w.app X) = 𝟙 (E.e.obj (E.l.obj (E.e.obj X))) -
@@ -350,11 +394,14 @@ def γ (E : CleftExtension B A) : E.l ⟶ E.i where
     have hC : E.l.map (E.e.map (E.i.map f)) ≫ E.adj.counit.app (E.i.obj Y) =
         E.adj.counit.app (E.i.obj X) ≫ E.i.map f := E.adj.counit.naturality (E.i.map f)
     rw [← assoc, ← E.l.map_comp, hI, E.l.map_comp, assoc, hC, assoc]
+
 /-- Definitional formula for the component `E.γ.app X`. -/
 lemma γ_app_def (E : CleftExtension B A) (X : B) :
     E.γ.app X = E.l.map (E.iso.inv.app X) ≫ E.adj.counit.app (E.i.obj X) := rfl
+
 /-- Induced base endofunctor `E.F := E.i ⋙ E.G ⋙ E.e : B ⥤ B`. -/
 noncomputable def F (E : CleftExtension B A) : B ⥤ B := E.i ⋙ E.G ⋙ E.e
+
 /-- Definitional formula `E.F = E.i ⋙ E.G ⋙ E.e`. -/
 lemma F_def (E : CleftExtension B A) : E.F = E.i ⋙ E.G ⋙ E.e := rfl
 
@@ -370,6 +417,7 @@ noncomputable def v (E : CleftExtension B A) : E.F ⟶ E.l ⋙ E.e where
       E.iso.hom.naturality f
     rw [← assoc, ← E.e.map_comp, E.G_map_comp_w_app, E.e.map_comp, assoc, ← E.e.map_comp,
       ← E.l.map_comp, hI, E.l.map_comp, E.e.map_comp, assoc]
+
 /-- Definitional formula for the component `E.v.app X`. -/
 lemma v_app_def (E : CleftExtension B A) (X : B) :
     E.v.app X = E.e.map (E.w.app (E.i.obj X)) ≫ E.e.map (E.l.map (E.iso.hom.app X)) := rfl
@@ -377,8 +425,10 @@ lemma v_app_def (E : CleftExtension B A) (X : B) :
 /-- Natural projection `E.π : E.l ⋙ E.e ⟶ 𝟭 B` via `whiskerRight E.γ E.e ≫ E.iso.hom`. -/
 def π (E : CleftExtension B A) : E.l ⋙ E.e ⟶ 𝟭 B :=
   Functor.whiskerRight E.γ E.e ≫ E.iso.hom
+
 /-- Definitional formula `E.π = Functor.whiskerRight E.γ E.e ≫ E.iso.hom`. -/
 lemma π_def (E : CleftExtension B A) : E.π = Functor.whiskerRight E.γ E.e ≫ E.iso.hom := rfl
+
 /-- Expanded component formula for `E.π.app X`. -/
 @[reassoc] theorem π_app_eq (E : CleftExtension B A) (X : B) :
     E.π.app X = E.e.map (E.l.map (E.iso.inv.app X)) ≫
@@ -390,6 +440,7 @@ private lemma map_l_e_iso_hom_inv (E : CleftExtension B A) (X : B) :
       E.e.map (E.l.map (E.iso.inv.app X)) = 𝟙 (E.e.obj (E.l.obj (E.e.obj (E.i.obj X)))) := by
   rw [← E.e.map_comp, ← E.l.map_comp, E.iso.hom_inv_id_app X]
   change E.e.map (E.l.map (𝟙 (E.e.obj (E.i.obj X)))) = _; rw [E.l.map_id, E.e.map_id]
+
 private lemma map_l_e_iso_inv_hom (E : CleftExtension B A) (X : B) :
     (E.e.map (E.l.map (E.iso.inv.app X)) : E.e.obj (E.l.obj X) ⟶ _) ≫
       E.e.map (E.l.map (E.iso.hom.app X)) = 𝟙 (E.e.obj (E.l.obj X)) := by
@@ -409,6 +460,7 @@ noncomputable def rF (E : CleftExtension B A) : E.l ⋙ E.e ⟶ E.F where
         E.rG.app (E.i.obj X) ≫ E.e.map (E.G.map (E.i.map f)) := E.rG.naturality (E.i.map f)
     rw [← assoc, ← E.e.map_comp, ← E.l.map_comp, hI, E.l.map_comp, E.e.map_comp,
       assoc, hR, assoc]
+
 /-- Definitional formula for the component `E.rF.app X`. -/
 lemma rF_app_def (E : CleftExtension B A) (X : B) :
     E.rF.app X = E.e.map (E.l.map (E.iso.inv.app X)) ≫ E.rG.app (E.i.obj X) := rfl
@@ -434,6 +486,7 @@ lemma rF_app_def (E : CleftExtension B A) (X : B) :
 instance instMonoVApp (E : CleftExtension B A) (X : B) : Mono (E.v.app X) :=
   ⟨fun {_} _ _ hfg ↦ by
     simpa only [assoc, E.v_comp_rF_app X, comp_id] using congrArg (· ≫ E.rF.app X) hfg⟩
+
 /-- `E.v : E.F ⟶ E.l ⋙ E.e` is a monomorphism in `B ⥤ B`. -/
 instance instMonoV (E : CleftExtension B A) : Mono E.v := NatTrans.mono_of_mono_app E.v
 
@@ -544,6 +597,7 @@ theorem rF_comp_v_add_π_comp_unit_app (E : CleftExtension B A) (X : B) :
     (E.baseShortComplex X).Splitting :=
   ⟨E.rF.app X, E.adj.unit.app X, E.v_comp_rF_app X, E.unit_comp_π_app X,
     E.rF_comp_v_add_π_comp_unit_app X⟩
+
 /-- Every `E.baseShortComplex X` is short exact in `B`. -/
 theorem shortExact_baseShortComplex (E : CleftExtension B A) (X : B) :
     (E.baseShortComplex X).ShortExact := (E.baseSplitting X).shortExact
@@ -563,6 +617,7 @@ theorem shortExact_baseShortComplex (E : CleftExtension B A) (X : B) :
       (E.compObjBiprodIso X).hom ≫ biprod.map f (E.F.map f) := by
   ext; · simpa using E.π.naturality f
   · simpa using E.rF.naturality f
+
 /-- Naturality of `(E.compObjBiprodIso ·).inv` with respect to `f : X ⟶ Y`. -/
 @[reassoc] theorem compObjBiprodIso_inv_naturality (E : CleftExtension B A)
     {X Y : B} (f : X ⟶ Y) :
@@ -664,15 +719,18 @@ noncomputable def intertwineIterIso (E : CleftExtension B A) :
 /-- Base case `n = 0` forward component of `E.intertwineIterIso` at `X : A`. -/
 @[simp, grind =] lemma intertwineIterIso_zero_hom_app (E : CleftExtension B A) (X : A) :
     (E.intertwineIterIso 0).hom.app X = 𝟙 (E.e.obj X) := comp_id (𝟙 (E.e.obj X))
+
 /-- Base case `n = 0` inverse component of `E.intertwineIterIso` at `X : A`. -/
 @[simp, grind =] lemma intertwineIterIso_zero_inv_app (E : CleftExtension B A) (X : A) :
     (E.intertwineIterIso 0).inv.app X = 𝟙 (E.e.obj X) := comp_id (𝟙 (E.e.obj X))
+
 /-- Inductive step `n + 1` forward component of `E.intertwineIterIso` at `X : A`. -/
 @[simp, grind =] lemma intertwineIterIso_succ_hom_app (E : CleftExtension B A) (n : ℕ) (X : A) :
     (E.intertwineIterIso (n + 1)).hom.app X = E.F.map ((E.intertwineIterIso n).hom.app X) ≫
       E.v.app (E.e.obj ((PaperLib.CategoryTheory.Functor.iter E.G n).obj X)) ≫
         E.rG.app ((PaperLib.CategoryTheory.Functor.iter E.G n).obj X) := by
   simp [intertwineIterIso]
+
 /-- Inductive step `n + 1` inverse component of `E.intertwineIterIso` at `X : A`. -/
 @[simp, grind =] lemma intertwineIterIso_succ_inv_app (E : CleftExtension B A) (n : ℕ) (X : A) :
     (E.intertwineIterIso (n + 1)).inv.app X =
@@ -703,6 +761,7 @@ instance instAdditiveG (E : CleftExtension B A) : E.G.Additive where
   map_add {_ Y _ _} := by
     rw [← cancel_mono (E.w.app Y), Preadditive.add_comp, E.G_map_comp_w_app, E.G_map_comp_w_app,
       E.G_map_comp_w_app, E.e.map_add, E.l.map_add, Preadditive.comp_add]
+
 /-- In a cleft extension `E`, `E.F : B ⥤ B` is additive. -/
 instance instAdditiveF (E : CleftExtension B A) : E.F.Additive := by rw [F_def]; infer_instance
 
@@ -711,6 +770,7 @@ noncomputable instance instPreservesFiniteColimitsF (E : CleftExtension B A) :
     PreservesFiniteColimits E.F :=
   ObjectProperty.preservesFiniteColimits.prop_of_retract
     (Retract.mk E.v E.rF (by ext X; exact E.v_comp_rF_app X)) inferInstance
+
 /-- In a cleft extension `E`, `E.G : A ⥤ A` preserves finite colimits (is right exact). -/
 noncomputable instance instPreservesFiniteColimitsG (E : CleftExtension B A) :
     PreservesFiniteColimits E.G := by

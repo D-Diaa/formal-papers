@@ -86,16 +86,20 @@ theorem isTwoPointPadeApprox_iff (x₁ x₂ : R) (f₁ f₂ : R⟦X⟧) (m n k�
 /-- Numerator degree bound from `IsTwoPointPadeApprox`. -/
 theorem IsTwoPointPadeApprox.natDegree_num_le {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) : P.natDegree ≤ m := h.1
+
 /-- Denominator degree bound from `IsTwoPointPadeApprox`. -/
 theorem IsTwoPointPadeApprox.natDegree_den_le {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) : Q.natDegree ≤ n := h.2.1
+
 /-- Nonvanishing of the denominator from `IsTwoPointPadeApprox`. -/
 theorem IsTwoPointPadeApprox.den_ne_zero {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) : Q ≠ 0 := h.2.2.1
+
 /-- Left-center residual vanishing from `IsTwoPointPadeApprox`. -/
 theorem IsTwoPointPadeApprox.coeff_sub_left_eq_zero {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) {j : ℕ} (hj : j < k₁) :
     ((Q.taylor x₁ : R⟦X⟧) * f₁ - (P.taylor x₁ : R⟦X⟧)).coeff j = 0 := h.2.2.2.1 j hj
+
 /-- Right-center residual vanishing from `IsTwoPointPadeApprox`. -/
 theorem IsTwoPointPadeApprox.coeff_sub_right_eq_zero {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) {j : ℕ} (hj : j < k₂) :
@@ -146,23 +150,28 @@ theorem isBakerTwoPointPadeApprox_iff (x₁ x₂ : R) (f₁ f₂ : R⟦X⟧) (m 
 theorem IsBakerTwoPointPadeApprox.natDegree_num_le {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) :
     P.natDegree ≤ m := h.1
+
 /-- Denominator degree bound from `IsBakerTwoPointPadeApprox`. -/
 theorem IsBakerTwoPointPadeApprox.natDegree_den_le {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) :
     Q.natDegree ≤ n := h.2.1
+
 /-- Left-center unit invertibility of `Q(x₁)` from `IsBakerTwoPointPadeApprox`. -/
 theorem IsBakerTwoPointPadeApprox.isUnit_eval_left {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) :
     IsUnit (Q.eval x₁) := h.2.2.1
+
 /-- Right-center unit invertibility of `Q(x₂)` from `IsBakerTwoPointPadeApprox`. -/
 theorem IsBakerTwoPointPadeApprox.isUnit_eval_right {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧} {m n k₁ k₂ : ℕ}
     {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q) :
     IsUnit (Q.eval x₂) := h.2.2.2.1
+
 /-- Left-center residual vanishing from `IsBakerTwoPointPadeApprox`. -/
 theorem IsBakerTwoPointPadeApprox.coeff_sub_left_eq_zero {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧}
     {m n k₁ k₂ : ℕ} {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q)
     {j : ℕ} (hj : j < k₁) :
     ((Q.taylor x₁ : R⟦X⟧) * f₁ - (P.taylor x₁ : R⟦X⟧)).coeff j = 0 := h.2.2.2.2.1 j hj
+
 /-- Right-center residual vanishing from `IsBakerTwoPointPadeApprox`. -/
 theorem IsBakerTwoPointPadeApprox.coeff_sub_right_eq_zero {x₁ x₂ : R} {f₁ f₂ : R⟦X⟧}
     {m n k₁ k₂ : ℕ} {P Q : R[X]} (h : IsBakerTwoPointPadeApprox x₁ x₂ f₁ f₂ m n k₁ k₂ P Q)

@@ -100,23 +100,29 @@ inductive IsUniversalExistential {L : Language.{u, v}} {α : Type u'} :
 @[simp] theorem isUniversalExistential_bot {n : ℕ} :
     IsUniversalExistential (⊥ : L.BoundedFormula α n) :=
   .of_isExistential BoundedFormula.isQF_bot.isExistential
+
 /-- `⊤` is universal-existential. -/
 @[simp] theorem isUniversalExistential_top {n : ℕ} :
     IsUniversalExistential (⊤ : L.BoundedFormula α n) :=
   .of_isExistential BoundedFormula.IsQF.top.isExistential
+
 /-- Every quantifier-free formula is universal-existential. -/
 theorem isUniversalExistential_of_isQF {n : ℕ} {φ : L.BoundedFormula α n} (hφ : φ.IsQF) :
     IsUniversalExistential φ := .of_isExistential hφ.isExistential
+
 /-- Every existential formula is universal-existential. -/
 @[simp] theorem isUniversalExistential_of_isExistential {n : ℕ} {φ : L.BoundedFormula α n}
     (hφ : φ.IsExistential) : IsUniversalExistential φ := .of_isExistential hφ
+
 /-- Universal quantification preserves `IsUniversalExistential`. -/
 @[simp] theorem isUniversalExistential_all {n : ℕ} {φ : L.BoundedFormula α (n + 1)}
     (hφ : IsUniversalExistential φ) : IsUniversalExistential φ.all := .all hφ
+
 /-- Conjunction preserves `IsUniversalExistential`. -/
 @[simp] theorem isUniversalExistential_inf {n : ℕ} {φ ψ : L.BoundedFormula α n}
     (hφ : IsUniversalExistential φ) (hψ : IsUniversalExistential ψ) :
     IsUniversalExistential (φ ⊓ ψ) := .inf hφ hψ
+
 /-- Disjunction preserves `IsUniversalExistential`. -/
 @[simp] theorem isUniversalExistential_sup {n : ℕ} {φ ψ : L.BoundedFormula α n}
     (hφ : IsUniversalExistential φ) (hψ : IsUniversalExistential ψ) :
@@ -132,12 +138,15 @@ theorem isUniversalExistential_of_isQF {n : ℕ} {φ : L.BoundedFormula α n} (h
 /-- `⊥` is syntactically $\Pi_2$. -/
 theorem isPiTwoFormula_bot {n : ℕ} : IsPiTwoFormula (⊥ : L.BoundedFormula α n) :=
   BoundedFormula.isQF_bot.isPi 2
+
 /-- `⊤` is syntactically $\Pi_2$. -/
 theorem isPiTwoFormula_top {n : ℕ} : IsPiTwoFormula (⊤ : L.BoundedFormula α n) :=
   BoundedFormula.IsQF.top.isPi 2
+
 /-- Universal quantification preserves `IsPiTwoFormula`. -/
 theorem IsPiTwoFormula.all {n : ℕ} {φ : L.BoundedFormula α (n + 1)} (hφ : IsPiTwoFormula φ) :
     IsPiTwoFormula φ.all := BoundedFormula.IsPi.all hφ
+
 /-- Every existential bounded formula is syntactically $\Pi_2$. -/
 theorem IsPiTwoFormula.of_isExistential {n : ℕ} {φ : L.BoundedFormula α n}
     (hφ : φ.IsExistential) : IsPiTwoFormula φ := (isSigma_one_iff_isExistential.mpr hφ).isPi_succ
@@ -397,23 +406,27 @@ variable {L : Language.{u, v}}
 
 private def universalDiagram (L : Language.{u, v}) (M : Type w) [L.Structure M] : L[[M]].Theory :=
   {ξ : L[[M]].Sentence | ξ.IsUniversal ∧ M ⊨ ξ}
+
 private lemma isUniversal_mapTermRel {L₁ L₂ : Language} {α β : Type*}
     (ft : ∀ n, L₁.Term (α ⊕ Fin n) → L₂.Term (β ⊕ Fin n))
     (fr : ∀ n, L₁.Relations n → L₂.Relations n) : ∀ {n : ℕ} {φ : L₁.BoundedFormula α n},
       φ.IsUniversal → (φ.mapTermRel ft fr fun _ ↦ id).IsUniversal
   | _, _, .of_isQF hq => (@BoundedFormula.IsQF.mapTermRel _ _ _ _ _ ft fr _ hq).isUniversal
   | _, _, .all h => (isUniversal_mapTermRel ft fr h).all
+
 private lemma isQF_restrictFreeVar {α β : Type*} [DecidableEq α] : ∀ {n : ℕ}
     {φ : L.BoundedFormula α n}, φ.IsQF → (f : ↥φ.freeVarFinset → β) → (φ.restrictFreeVar f).IsQF
   | _, _, .falsum, _ => BoundedFormula.isQF_bot
   | _, _, .of_isAtomic (.equal _ _), _ => (BoundedFormula.IsAtomic.equal _ _).isQF
   | _, _, .of_isAtomic (.rel _ _), _ => (BoundedFormula.IsAtomic.rel _ _).isQF
   | _, _, .imp h₁ h₂, _ => (isQF_restrictFreeVar h₁ _).imp (isQF_restrictFreeVar h₂ _)
+
 private lemma isUniversal_restrictFreeVar {α β : Type*} [DecidableEq α] : ∀ {n : ℕ}
     {φ : L.BoundedFormula α n},
       φ.IsUniversal → (f : ↥φ.freeVarFinset → β) → (φ.restrictFreeVar f).IsUniversal
   | _, _, .of_isQF hq, _ => (isQF_restrictFreeVar hq _).isUniversal
   | _, _, .all h, _ => (isUniversal_restrictFreeVar h _).all
+
 private lemma isPiTwo_alls {α : Type*} :
     ∀ {n : ℕ} (φ : L.BoundedFormula α n), φ.IsPi 2 → φ.alls.IsPi 2
   | 0, _, h => h | _ + 1, φ, h => isPiTwo_alls φ.all (BoundedFormula.IsPi.all h)
@@ -548,23 +561,28 @@ private noncomputable def nextSandwichNode (T : L.Theory) (S : SandwichNode.{u, 
 private noncomputable def sandwichSeq (T : L.Theory) (S₀ : SandwichNode.{u, v, w} L T) :
     ℕ → SandwichNode.{u, v, w} L T
   | 0 => S₀ | k + 1 => (nextSandwichNode T (sandwichSeq T S₀ k)).1
+
 private noncomputable def sandwichSeqLink (T : L.Theory) (S₀ : SandwichNode.{u, v, w} L T)
     (k : ℕ) : SandwichLink.{u, v, w} L T (sandwichSeq T S₀ k) (sandwichSeq T S₀ (k + 1)) :=
   (nextSandwichNode T (sandwichSeq T S₀ k)).2
+
 private lemma natLERec_self_apply {G : ℕ → Type*} [∀ k, L.Structure (G k)]
     (f : ∀ k, G k ↪[L] G (k + 1)) (i : ℕ) (x : G i) : DirectedSystem.natLERec f i i le_rfl x = x :=
   by simp only [DirectedSystem.coe_natLERec, Nat.leRecOn_self]
+
 private lemma natLERec_succ_apply {G : ℕ → Type*} [∀ k, L.Structure (G k)]
     (f : ∀ k, G k ↪[L] G (k + 1)) {i j : ℕ} (hij : i ≤ j) (x : G i) :
     DirectedSystem.natLERec f i (j + 1) (Nat.le_succ_of_le hij) x =
       f j (DirectedSystem.natLERec f i j hij x) :=
   by simp only [DirectedSystem.coe_natLERec, Nat.leRecOn_succ hij]
+
 private lemma natLERec_of_succ {G : ℕ → Type w} [∀ k, L.Structure (G k)]
     (f : ∀ k, G k ↪[L] G (k + 1)) (i : ℕ) (x : G i) :
     Language.DirectLimit.of L ℕ G (DirectedSystem.natLERec f) (i + 1) (f i x) =
       Language.DirectLimit.of L ℕ G (DirectedSystem.natLERec f) i x := by
   rw [show f i x = DirectedSystem.natLERec f i (i + 1) (Nat.le_succ i) x by
     rw [natLERec_succ_apply f le_rfl, natLERec_self_apply], Language.DirectLimit.of_f]
+
 private lemma natLERec_comm {A B : ℕ → Type*} [∀ k, L.Structure (A k)] [∀ k, L.Structure (B k)]
     (fA : ∀ k, A k ↪[L] A (k + 1)) (fB : ∀ k, B k ↪[L] B (k + 1)) (φ : ∀ k, A k → B k)
     (hstep : ∀ k x, φ (k + 1) (fA k x) = fB k (φ k x)) {i j : ℕ} (hij : i ≤ j) (x : A i) :
@@ -774,6 +792,7 @@ section ChainPreservationWitnesses
 theorem isPiTwo_noTopOrderSentence : (Language.order.noTopOrderSentence).IsPi 2 :=
   BoundedFormula.IsPi.all (IsPiTwoFormula.of_isExistential
     (.ex (BoundedFormula.IsQF.not (Relations.isQF _ _)).isExistential))
+
 /-- Positive witness for `IsUnionChainClosed`: `{noTopOrderSentence}` is union-chain closed. -/
 theorem isUnionChainClosed_noTopOrderSentence.{w} :
     IsUnionChainClosed.{0, 0, w} ({Language.order.noTopOrderSentence} : Language.order.Theory) := by
@@ -781,18 +800,22 @@ theorem isUnionChainClosed_noTopOrderSentence.{w} :
     ({Language.order.noTopOrderSentence} : Language.order.Theory)).out 1 2).mp ?_
   exact ⟨{Language.order.noTopOrderSentence}, fun _ h ↦ h ▸ isPiTwo_noTopOrderSentence,
     fun _ _ _ ↦ Iff.rfl⟩
+
 /-- Positive chain-union preservation witness for `noTopOrderSentence`. -/
 theorem realize_chainUnion_noTopOrderSentence {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
     [Nonempty ι] {M : Type*} [Language.Structure Language.order M]
     (S : ι →o Language.order.Substructure M) (hS : ∀ i, S i ⊨ Language.order.noTopOrderSentence) :
     (iSup S : Language.order.Substructure M) ⊨ Language.order.noTopOrderSentence :=
   IsPiTwo.realize_chainUnion S isPiTwo_noTopOrderSentence hS
+
 /-- The $\Sigma_2$ boundedness sentence `∃ x ∀ y, y ≤ x` over `Language.order`. -/
 @[expose] def hasTopOrderSentence : Language.order.Sentence :=
   ∃' ∀' ((&1 : Language.order.Term (Empty ⊕ Fin 2)).le &0)
+
 /-- Definitional unfolding of `hasTopOrderSentence`. -/
 theorem hasTopOrderSentence_def :
     hasTopOrderSentence = ∃' ∀' ((&1 : Language.order.Term (Empty ⊕ Fin 2)).le &0) := rfl
+
 /-- Realizing `hasTopOrderSentence` in an ordered structure `M` means `M` has a top element. -/
 @[grind =] theorem realize_hasTopOrderSentence_iff (M : Type*) [LE M]
     [Language.Structure Language.order M] [Language.order.OrderedStructure M] :
@@ -1121,22 +1144,26 @@ theorem taggedDisjointSumStructure_def (L : Language.{u, v}) (M : Type w₁) (N 
     (M : Type w₁) (N : Type w₂) [L.Structure M] [L.Structure N] (x : Fin 1 → M ⊕ N) :
     @Structure.RelMap (taggedDisjointSumLang L) (M ⊕ N) _ 1
       (Sum.inr true : L.Relations 1 ⊕ Bool) x ↔ ∃ a : M, x 0 = Sum.inl a := Iff.rfl
+
 /-- Right-summand tag evaluation in `taggedDisjointSumStructure`. -/
 @[simp, grind =] theorem taggedDisjointSumStructure_relMap_tag_false (L : Language.{u, v})
     (M : Type w₁) (N : Type w₂) [L.Structure M] [L.Structure N] (x : Fin 1 → M ⊕ N) :
     @Structure.RelMap (taggedDisjointSumLang L) (M ⊕ N) _ 1
       (Sum.inr false : L.Relations 1 ⊕ Bool) x ↔ ∃ b : N, x 0 = Sum.inr b := Iff.rfl
+
 /-- Lifted unary `L`-relation evaluation in `taggedDisjointSumStructure`. -/
 @[simp, grind =] theorem taggedDisjointSumStructure_relMap_inl (L : Language.{u, v})
     (M : Type w₁) (N : Type w₂) [L.Structure M] [L.Structure N] (r : L.Relations 1)
     (x : Fin 1 → M ⊕ N) : @Structure.RelMap (taggedDisjointSumLang L) (M ⊕ N) _ 1
       (Sum.inl r : L.Relations 1 ⊕ Bool) x ↔ disjointSumRelPred (L := L) r x := Iff.rfl
+
 /-- Nullary `L`-relation evaluation in `taggedDisjointSumStructure`. -/
 @[simp, grind =] theorem taggedDisjointSumStructure_relMap_zero (L : Language.{u, v})
     (M : Type w₁) (N : Type w₂) [L.Structure M] [L.Structure N]
     (r : (taggedDisjointSumLang L).Relations 0) (x : Fin 0 → M ⊕ N) :
     @Structure.RelMap (taggedDisjointSumLang L) (M ⊕ N) _ 0 r x ↔
       disjointSumRelPred (L := L) (r : L.Relations 0) x := Iff.rfl
+
 /-- `(k + 2)`-ary `L`-relation evaluation in `taggedDisjointSumStructure`. -/
 @[simp, grind =] theorem taggedDisjointSumStructure_relMap_add_two (L : Language.{u, v})
     (M : Type w₁) (N : Type w₂) [L.Structure M] [L.Structure N] {k : ℕ}
@@ -1146,25 +1173,31 @@ theorem taggedDisjointSumStructure_def (L : Language.{u, v}) (M : Type w₁) (N 
 
 private def evalSum {M₁ : Type w₁} {M₂ : Type w₂} {βL βR : Type}
     (vL : βL → M₁) (vR : βR → M₂) : βL ⊕ βR → M₁ ⊕ M₂ := Sum.elim (Sum.inl ∘ vL) (Sum.inr ∘ vR)
+
 private def evalDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {βL βR : Type} (vL : βL → M₁) (vR : βR → M₂)
     (S : List (L.Formula βL × L.Formula βR)) : Prop := ∃ p ∈ S, p.1.Realize vL ∧ p.2.Realize vR
+
 private def andDNF {L : Language.{u, v}} {βL βR : Type}
     (S₁ S₂ : List (L.Formula βL × L.Formula βR)) : List (L.Formula βL × L.Formula βR) :=
   S₁.flatMap fun p ↦ S₂.map fun q ↦ (p.1 ⊓ q.1, p.2 ⊓ q.2)
+
 private def notDNF {L : Language.{u, v}} {βL βR : Type} :
     List (L.Formula βL × L.Formula βR) → List (L.Formula βL × L.Formula βR)
   | [] => [(⊤, ⊤)] | p :: S => andDNF [(∼p.1, ⊤), (⊤, ∼p.2)] (notDNF S)
+
 private noncomputable def allDNF {L : Language.{u, v}} {βL βR : Type}
     (SL : List (L.Formula (βL ⊕ Unit) × L.Formula βR))
     (SR : List (L.Formula βL × L.Formula (βR ⊕ Unit))) : List (L.Formula βL × L.Formula βR) :=
   andDNF (notDNF ((notDNF SL).map fun p ↦ (p.1.iExs Unit, p.2)))
     (notDNF ((notDNF SR).map fun p ↦ (p.1, p.2.iExs Unit)))
+
 private lemma evalDNF_append {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {βL βR : Type} (vL : βL → M₁) (vR : βR → M₂)
     (S₁ S₂ : List (L.Formula βL × L.Formula βR)) :
     evalDNF vL vR (S₁ ++ S₂) ↔ evalDNF vL vR S₁ ∨ evalDNF vL vR S₂ := by
   simp only [evalDNF, List.mem_append, or_and_right, exists_or]
+
 private lemma evalDNF_andDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {βL βR : Type} (vL : βL → M₁) (vR : βR → M₂)
     (S₁ S₂ : List (L.Formula βL × L.Formula βR)) :
@@ -1175,6 +1208,7 @@ private lemma evalDNF_andDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Ty
        ⟨q, hq, (Formula.realize_inf.mp h1).2, (Formula.realize_inf.mp h2).2⟩⟩,
     fun ⟨⟨p, hp, h1, h3⟩, ⟨q, hq, h2, h4⟩⟩ ↦
       ⟨_, ⟨p, hp, q, hq, rfl⟩, Formula.realize_inf.mpr ⟨h1, h2⟩, Formula.realize_inf.mpr ⟨h3, h4⟩⟩⟩
+
 private lemma evalDNF_notDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {βL βR : Type} (vL : βL → M₁) (vR : βR → M₂) :
     ∀ S : List (L.Formula βL × L.Formula βR), evalDNF vL vR (notDNF S) ↔ ¬ evalDNF vL vR S
@@ -1183,6 +1217,7 @@ private lemma evalDNF_notDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Ty
     rw [notDNF, evalDNF_andDNF, evalDNF_notDNF vL vR S]; simp only [evalDNF, List.mem_cons,
       List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, Formula.realize_not,
       Formula.realize_top, and_true, true_and, not_or, not_and_or]
+
 private lemma evalDNF_allDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {βL βR : Type} (vL : βL → M₁) (vR : βR → M₂)
     (SL : List (L.Formula (βL ⊕ Unit) × L.Formula βR))
@@ -1203,9 +1238,11 @@ private lemma evalDNF_allDNF {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Ty
       fun ⟨_, p, hp, h1, h2⟩ ↦ ⟨_, ⟨p, hp, rfl⟩, h1, Formula.realize_iExs.mpr ⟨_, h2⟩⟩⟩
   rw [allDNF, evalDNF_andDNF, evalDNF_notDNF, evalDNF_notDNF, hL, hR]
   simp only [evalDNF_notDNF, not_exists, not_not]
+
 private def termVar {L : Language.{u, v}} {n : ℕ} :
     (taggedDisjointSumLang L).Term (Empty ⊕ Fin n) → Fin n
   | .var (.inl e) => e.elim | .var (.inr k) => k | .func f _ => Empty.elim f
+
 private lemma realize_termVar {L : Language.{u, v}} {M₁ : Type w₁} {M₂ : Type w₂}
     [L.Structure M₁] [L.Structure M₂] {n : ℕ} (xs : Fin n → M₁ ⊕ M₂)
     (t : (taggedDisjointSumLang L).Term (Empty ⊕ Fin n)) :

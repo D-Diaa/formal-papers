@@ -63,11 +63,14 @@ $1 - e^{i \langle z, x \rangle} + i \langle z, x \rangle \mathbf{1}_{\{\|x\| < 1
 def ballLevyIntegrand (z x : Ed) : ℂ :=
   1 - Complex.exp (Complex.I * (⟪z, x⟫ : ℂ)) +
     (Metric.ball (0 : Ed) 1).indicator (fun y ↦ Complex.I * (⟪z, y⟫ : ℂ)) x
+
 theorem ballLevyIntegrand_def (z x : Ed) : ballLevyIntegrand z x =
     1 - Complex.exp (Complex.I * (⟪z, x⟫ : ℂ)) +
       (Metric.ball (0 : Ed) 1).indicator (fun y ↦ Complex.I * (⟪z, y⟫ : ℂ)) x := rfl
+
 @[simp, grind =] theorem ballLevyIntegrand_zero_left (x : Ed) : ballLevyIntegrand 0 x = 0 := by
   simp [ballLevyIntegrand_def]
+
 @[simp, grind =] theorem ballLevyIntegrand_zero_right (z : Ed) : ballLevyIntegrand z 0 = 0 := by
   simp [ballLevyIntegrand_def]
 
@@ -173,9 +176,11 @@ $\psi(z) = i\langle a, z\rangle + \frac{1}{2}\langle z, Qz\rangle +
 def ballLevyExponent (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ) (μ : Measure Ed) (z : Ed) : ℂ :=
   Complex.I * (⟪a, z⟫ : ℂ) + (((1 / 2 : ℝ) * (z.ofLp ⬝ᵥ Q.mulVec z.ofLp) : ℝ) : ℂ) +
     ∫ x, ballLevyIntegrand z x ∂μ
+
 theorem ballLevyExponent_def (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ) (μ : Measure Ed) (z : Ed) :
     ballLevyExponent a Q μ z = Complex.I * (⟪a, z⟫ : ℂ) +
       (((1 / 2 : ℝ) * (z.ofLp ⬝ᵥ Q.mulVec z.ofLp) : ℝ) : ℂ) + ∫ x, ballLevyIntegrand z x ∂μ := rfl
+
 @[simp, grind =] theorem ballLevyExponent_zero (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ)
     (μ : Measure Ed) : ballLevyExponent a Q μ 0 = 0 := by simp [ballLevyExponent_def]
 
@@ -245,13 +250,16 @@ def LevyTriplet.ofBallTriplet (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ) (hQ : Q.
   cov_posSemidef := hQ
   levyMeasure := μ
   isLevyMeasure := hμ
+
 @[simp, grind =] theorem LevyTriplet.ofBallTriplet_drift (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ)
     (hQ : Q.PosSemidef) (μ : Measure Ed) (hμ : IsLevyMeasure μ) :
     (LevyTriplet.ofBallTriplet a Q hQ μ hμ).drift = -a + ∫ x, (1 / (1 + ‖x‖ ^ 2) -
       (Metric.ball (0 : Ed) 1).indicator (fun _ ↦ (1 : ℝ)) x) • x ∂μ := rfl
+
 @[simp, grind =] theorem LevyTriplet.ofBallTriplet_cov (a : Ed) (Q : Matrix (Fin d) (Fin d) ℝ)
     (hQ : Q.PosSemidef) (μ : Measure Ed) (hμ : IsLevyMeasure μ) :
     (LevyTriplet.ofBallTriplet a Q hQ μ hμ).cov = Q := rfl
+
 @[simp, grind =] theorem LevyTriplet.ofBallTriplet_levyMeasure (a : Ed)
     (Q : Matrix (Fin d) (Fin d) ℝ) (hQ : Q.PosSemidef) (μ : Measure Ed) (hμ : IsLevyMeasure μ) :
     (LevyTriplet.ofBallTriplet a Q hQ μ hμ).levyMeasure = μ := rfl
@@ -327,12 +335,16 @@ local notation "Ed" => EuclideanSpace ℝ (Fin d)
 
 /-- Shifted process $(x + X_t)_{t \in \mathbb{R}}$ starting from $x \in E$. -/
 def shiftedProcess {E : Type*} [Add E] (X : ℝ → Ω → E) (x : E) (t : ℝ) (ω : Ω) : E := x + X t ω
+
 theorem shiftedProcess_def {E : Type*} [Add E] (X : ℝ → Ω → E) (x : E) (t : ℝ) (ω : Ω) :
     shiftedProcess X x t ω = x + X t ω := rfl
+
 @[simp, grind =] theorem shiftedProcess_apply {E : Type*} [Add E] (X : ℝ → Ω → E) (x : E)
     (t : ℝ) (ω : Ω) : shiftedProcess X x t ω = x + X t ω := rfl
+
 @[simp] theorem shiftedProcess_zero {E : Type*} [AddZeroClass E] (X : ℝ → Ω → E) :
     shiftedProcess X 0 = X := by ext t ω; simp
+
 @[simp] theorem shiftedProcess_shiftedProcess {E : Type*} [AddSemigroup E] (X : ℝ → Ω → E)
     (x y : E) : shiftedProcess (shiftedProcess X x) y = shiftedProcess X (y + x) := by
   ext t ω; simp [add_assoc]
@@ -345,6 +357,7 @@ for all $t \ge 0$ and $z \in \mathbb{R}^d$. -/
 def HasCharExponent (P : Measure Ω) (X : ℝ → Ω → Ed) (ψ : Ed → ℂ) : Prop :=
   IsProbabilityMeasure P ∧ ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ z,
     ∫ ω, Complex.exp (Complex.I * (⟪z, X t ω⟫ : ℂ)) ∂P = Complex.exp (-(t : ℂ) * ψ z)
+
 @[simp, grind =] theorem hasCharExponent_iff (P : Measure Ω) (X : ℝ → Ω → Ed) (ψ : Ed → ℂ) :
     HasCharExponent P X ψ ↔ IsProbabilityMeasure P ∧ ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ z,
       ∫ ω, Complex.exp (Complex.I * (⟪z, X t ω⟫ : ℂ)) ∂P = Complex.exp (-(t : ℂ) * ψ z) := Iff.rfl
@@ -397,24 +410,30 @@ variable {Ω E : Type*}
 `ℝ≥0∞`, so non-hitting gives $\top = \infty$ without real `sInf ∅ = 0` degeneracy. -/
 def firstHittingTime (X : ℝ → Ω → E) (D : Set E) (ω : Ω) : ℝ≥0∞ :=
   sInf (ENNReal.ofReal '' {t : ℝ | 0 < t ∧ X t ω ∈ D})
+
 theorem firstHittingTime_def (X : ℝ → Ω → E) (D : Set E) (ω : Ω) :
     firstHittingTime X D ω = sInf (ENNReal.ofReal '' {t : ℝ | 0 < t ∧ X t ω ∈ D}) := rfl
+
 @[simp, grind =] theorem firstHittingTime_empty (X : ℝ → Ω → E) (ω : Ω) :
     firstHittingTime X ∅ ω = ⊤ := by simp [firstHittingTime_def]
+
 /-- First hitting time is antitone in the target set $D$. -/
 theorem firstHittingTime_anti (X : ℝ → Ω → E) {D₁ D₂ : Set E} (h : D₁ ⊆ D₂) (ω : Ω) :
     firstHittingTime X D₂ ω ≤ firstHittingTime X D₁ ω :=
   sInf_le_sInf (image_mono fun _ ht ↦ ⟨ht.1, h ht.2⟩)
+
 /-- If $X_t(\omega) \in D$ for some $t > 0$, then $\sigma_D(\omega) \le \mathrm{ofReal}(t)$. -/
 theorem firstHittingTime_le_of_mem (X : ℝ → Ω → E) {D : Set E} {t : ℝ} {ω : Ω}
     (ht : 0 < t) (hmem : X t ω ∈ D) : firstHittingTime X D ω ≤ ENNReal.ofReal t :=
   sInf_le ⟨t, ⟨ht, hmem⟩, rfl⟩
+
 /-- First hitting time of a union is the infimum of the individual first hitting times. -/
 theorem firstHittingTime_iUnion {ι : Type*} (X : ℝ → Ω → E) (D : ι → Set E) (ω : Ω) :
     firstHittingTime X (⋃ i, D i) ω = ⨅ i, firstHittingTime X (D i) ω := by
   refine le_antisymm (le_iInf fun i ↦ firstHittingTime_anti X (subset_iUnion D i) ω) (le_sInf ?_)
   rintro _ ⟨t, ⟨ht, hmem⟩, rfl⟩
   obtain ⟨i, hi⟩ := mem_iUnion.mp hmem; exact iInf_le_of_le i (firstHittingTime_le_of_mem X ht hi)
+
 /-- First hitting time of $D$ by $x + X$ equals that of $(x + \cdot)^{-1}(D)$ by $X$. -/
 theorem firstHittingTime_shiftedProcess_preimage [Add E] (X : ℝ → Ω → E) (x : E) (D : Set E)
     (ω : Ω) : firstHittingTime (shiftedProcess X x) D ω =
@@ -430,6 +449,7 @@ $C \supseteq D$ with $P(\sigma_C(x + X) < \infty) = 0$ for every starting point 
 def IsPolarSet (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) : Prop :=
   ∃ C : Set E, MeasurableSet C ∧ D ⊆ C ∧
     ∀ x : E, P {ω | firstHittingTime (shiftedProcess X x) C ω < ⊤} = 0
+
 @[simp, grind =] theorem isPolarSet_iff (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) :
     IsPolarSet P X D ↔ ∃ C : Set E, MeasurableSet C ∧ D ⊆ C ∧
       ∀ x : E, P {ω | firstHittingTime (shiftedProcess X x) C ω < ⊤} = 0 := Iff.rfl
@@ -439,6 +459,7 @@ $C \supseteq D$ with $P(\sigma_C(x + X) = 0) = 0$ for every starting point $x \i
 def IsThinSet (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) : Prop :=
   ∃ C : Set E, MeasurableSet C ∧ D ⊆ C ∧
     ∀ x : E, P {ω | firstHittingTime (shiftedProcess X x) C ω = 0} = 0
+
 @[simp, grind =] theorem isThinSet_iff (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) :
     IsThinSet P X D ↔ ∃ C : Set E, MeasurableSet C ∧ D ⊆ C ∧
       ∀ x : E, P {ω | firstHittingTime (shiftedProcess X x) C ω = 0} = 0 := Iff.rfl
@@ -447,6 +468,7 @@ def IsThinSet (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) : Prop :=
 thin sets. -/
 def IsSemipolarSet (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) : Prop :=
   ∃ Dseq : ℕ → Set E, (∀ k, IsThinSet P X (Dseq k)) ∧ D ⊆ ⋃ k, Dseq k
+
 @[simp, grind =] theorem isSemipolarSet_iff (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) :
     IsSemipolarSet P X D ↔
       ∃ Dseq : ℕ → Set E, (∀ k, IsThinSet P X (Dseq k)) ∧ D ⊆ ⋃ k, Dseq k := Iff.rfl
@@ -454,35 +476,45 @@ def IsSemipolarSet (P : Measure Ω) (X : ℝ → Ω → E) (D : Set E) : Prop :=
 /-- A process $X$ satisfies **Hunt's hypothesis (H)** under $P$ if every semipolar set is polar. -/
 def SatisfiesHuntHypothesis (P : Measure Ω) (X : ℝ → Ω → E) : Prop :=
   ∀ D : Set E, IsSemipolarSet P X D → IsPolarSet P X D
+
 @[simp, grind =] theorem satisfiesHuntHypothesis_iff (P : Measure Ω) (X : ℝ → Ω → E) :
     SatisfiesHuntHypothesis P X ↔ ∀ D : Set E, IsSemipolarSet P X D → IsPolarSet P X D := Iff.rfl
 
 theorem IsPolarSet.mono {P : Measure Ω} {X : ℝ → Ω → E} {D₁ D₂ : Set E}
     (h : IsPolarSet P X D₂) (hsub : D₁ ⊆ D₂) : IsPolarSet P X D₁ :=
   let ⟨C, hCm, hCsub, hC⟩ := h; ⟨C, hCm, hsub.trans hCsub, hC⟩
+
 theorem IsPolarSet.empty (P : Measure Ω) (X : ℝ → Ω → E) : IsPolarSet P X ∅ :=
   ⟨∅, MeasurableSet.empty, Subset.rfl, fun _ ↦ by simp⟩
+
 theorem IsThinSet.mono {P : Measure Ω} {X : ℝ → Ω → E} {D₁ D₂ : Set E}
     (h : IsThinSet P X D₂) (hsub : D₁ ⊆ D₂) : IsThinSet P X D₁ :=
   let ⟨C, hCm, hCsub, hC⟩ := h; ⟨C, hCm, hsub.trans hCsub, hC⟩
+
 theorem IsThinSet.empty (P : Measure Ω) (X : ℝ → Ω → E) : IsThinSet P X ∅ :=
   ⟨∅, MeasurableSet.empty, Subset.rfl, fun _ ↦ by simp⟩
+
 /-- Every polar set is thin. -/
 theorem IsPolarSet.isThinSet {P : Measure Ω} {X : ℝ → Ω → E} {D : Set E} (h : IsPolarSet P X D) :
     IsThinSet P X D := let ⟨C, hCm, hCsub, hC⟩ := h; ⟨C, hCm, hCsub, fun x ↦ measure_mono_null
   (fun _ hω ↦ lt_of_eq_of_lt hω ENNReal.zero_lt_top) (hC x)⟩
+
 theorem IsSemipolarSet.mono {P : Measure Ω} {X : ℝ → Ω → E} {D₁ D₂ : Set E}
     (h : IsSemipolarSet P X D₂) (hsub : D₁ ⊆ D₂) : IsSemipolarSet P X D₁ :=
   let ⟨s, hs, hss⟩ := h; ⟨s, hs, hsub.trans hss⟩
+
 /-- Every thin set is semipolar. -/
 theorem IsThinSet.isSemipolarSet {P : Measure Ω} {X : ℝ → Ω → E} {D : Set E}
     (h : IsThinSet P X D) : IsSemipolarSet P X D :=
   ⟨fun _ ↦ D, fun _ ↦ h, subset_iUnion (fun _ : ℕ ↦ D) 0⟩
+
 /-- Every polar set is semipolar. -/
 theorem IsPolarSet.isSemipolarSet {P : Measure Ω} {X : ℝ → Ω → E} {D : Set E}
     (h : IsPolarSet P X D) : IsSemipolarSet P X D := h.isThinSet.isSemipolarSet
+
 theorem IsSemipolarSet.empty (P : Measure Ω) (X : ℝ → Ω → E) : IsSemipolarSet P X ∅ :=
   (IsThinSet.empty P X).isSemipolarSet
+
 /-- Countable unions of semipolar sets are semipolar. -/
 theorem IsSemipolarSet.iUnion {P : Measure Ω} {X : ℝ → Ω → E} {D : ℕ → Set E}
     (hD : ∀ n, IsSemipolarSet P X (D n)) : IsSemipolarSet P X (⋃ n, D n) := by
@@ -490,11 +522,13 @@ theorem IsSemipolarSet.iUnion {P : Measure Ω} {X : ℝ → Ω → E} {D : ℕ �
   exact ⟨fun k ↦ S (Nat.unpair k).1 (Nat.unpair k).2, fun k ↦ hS _ _,
     iUnion_subset fun n ↦ (hsub n).trans (iUnion_subset fun m x hx ↦
       mem_iUnion.mpr ⟨Nat.pair n m, by simpa [Nat.unpair_pair] using hx⟩)⟩
+
 /-- Under Hunt's hypothesis (H), any countable union of polar sets is polar. -/
 theorem IsPolarSet.iUnion_of_satisfiesHuntHypothesis {P : Measure Ω} {X : ℝ → Ω → E}
     (hH : SatisfiesHuntHypothesis P X) {D : ℕ → Set E} (hD : ∀ n, IsPolarSet P X (D n)) :
     IsPolarSet P X (⋃ n, D n) :=
   hH (⋃ n, D n) (IsSemipolarSet.iUnion fun n ↦ (hD n).isSemipolarSet)
+
 /-- Under Hunt's hypothesis (H), polar, thin, and semipolar sets coincide (`List.TFAE`). -/
 theorem tfae_isPolarSet_isThinSet_isSemipolarSet_of_satisfiesHuntHypothesis
     {P : Measure Ω} {X : ℝ → Ω → E} (hH : SatisfiesHuntHypothesis P X) (D : Set E) :
@@ -591,11 +625,14 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [Add E]
 \int_0^\infty e^{-\alpha t} \mathbb{E}[f(x + X_t)]\,dt$ for $X$ under $P$. -/
 def levyResolventPotential (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) (f : E → ℝ) (x : E) : ℝ :=
   ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P
+
 theorem levyResolventPotential_def (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) (f : E → ℝ) (x : E) :
     levyResolventPotential P X α f x =
       ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P := rfl
+
 @[simp, grind =] theorem levyResolventPotential_zero (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ)
     (x : E) : levyResolventPotential P X α (fun _ ↦ 0) x = 0 := by simp [levyResolventPotential_def]
+
 @[simp, grind =] theorem levyResolventPotential_zero_measure (X : ℝ → Ω → E) (α : ℝ) (f : E → ℝ)
     (x : E) : levyResolventPotential (0 : Measure Ω) X α f x = 0 := by
   simp [levyResolventPotential_def]
@@ -609,14 +646,17 @@ def IsExcessiveFunction (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) (f : 
   Measurable f ∧ (∀ x, 0 ≤ f x) ∧
     (∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ x, Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P ≤ f x) ∧
     ∀ x, Tendsto (fun t ↦ Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P) (𝓝[>] 0) (𝓝 (f x))
+
 @[simp, grind =] theorem isExcessiveFunction_iff (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ)
     (f : E → ℝ) : IsExcessiveFunction P X α f ↔ Measurable f ∧ (∀ x, 0 ≤ f x) ∧
       (∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ x, Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P ≤ f x) ∧
       ∀ x, Tendsto (fun t ↦ Real.exp (-α * t) * ∫ ω, f (shiftedProcess X x t ω) ∂P)
         (𝓝[>] 0) (𝓝 (f x)) := Iff.rfl
+
 theorem isExcessiveFunction_zero (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) :
     IsExcessiveFunction P X α (fun _ ↦ 0) :=
   ⟨measurable_const, fun _ ↦ le_rfl, fun _ _ _ ↦ by simp, fun _ ↦ by simp⟩
+
 theorem not_isExcessiveFunction_neg_one [Nonempty E] (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) :
     ¬ IsExcessiveFunction P X α (fun _ ↦ -1) := fun h ↦
   absurd (h.2.1 (Classical.arbitrary E)) (by norm_num)
@@ -631,6 +671,7 @@ def IsRegularPotential (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) (f : E
       (∀ ω, Monotone (fun n ↦ Tseq n ω)) → (∀ ω, Tendsto (fun n ↦ Tseq n ω) atTop (𝓝 (T ω))) →
       Tendsto (fun n ↦ ∫ ω, Real.exp (-α * Tseq n ω) * f (shiftedProcess X x (Tseq n ω) ω) ∂P)
         atTop (𝓝 (∫ ω, Real.exp (-α * T ω) * f (shiftedProcess X x (T ω) ω) ∂P))
+
 @[simp, grind =] theorem isRegularPotential_iff (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ)
     (f : E → ℝ) : IsRegularPotential P X α f ↔ IsExcessiveFunction P X α f ∧
       ∀ (x : E) (Tseq : ℕ → Ω → ℝ) (T : Ω → ℝ),
@@ -638,18 +679,22 @@ def IsRegularPotential (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) (f : E
         (∀ ω, Monotone (fun n ↦ Tseq n ω)) → (∀ ω, Tendsto (fun n ↦ Tseq n ω) atTop (𝓝 (T ω))) →
         Tendsto (fun n ↦ ∫ ω, Real.exp (-α * Tseq n ω) * f (shiftedProcess X x (Tseq n ω) ω) ∂P)
           atTop (𝓝 (∫ ω, Real.exp (-α * T ω) * f (shiftedProcess X x (T ω) ω) ∂P)) := Iff.rfl
+
 theorem isRegularPotential_zero (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) :
     IsRegularPotential P X α (fun _ ↦ 0) :=
   ⟨isExcessiveFunction_zero P X α, fun _ _ _ _ _ _ _ _ ↦ by simp⟩
+
 theorem not_isRegularPotential_neg_one [Nonempty E] (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) :
     ¬ IsRegularPotential P X α (fun _ ↦ -1) := fun h ↦ not_isExcessiveFunction_neg_one P X α h.1
 
 /-- All $1$-excessive functions of $X$ under $P$ are lower semicontinuous. -/
 def HasLowerSemicontinuousExcessive [TopologicalSpace E] (P : Measure Ω) (X : ℝ → Ω → E) : Prop :=
   ∀ f : E → ℝ, IsExcessiveFunction P X 1 f → LowerSemicontinuous f
+
 @[simp, grind =] theorem hasLowerSemicontinuousExcessive_iff [TopologicalSpace E] (P : Measure Ω)
     (X : ℝ → Ω → E) : HasLowerSemicontinuousExcessive P X ↔
       ∀ f : E → ℝ, IsExcessiveFunction P X 1 f → LowerSemicontinuous f := Iff.rfl
+
 /-- Positive witness for `HasLowerSemicontinuousExcessive` (zero measure). -/
 theorem hasLowerSemicontinuousExcessive_zero_measure [TopologicalSpace E] (X : ℝ → Ω → E) :
     HasLowerSemicontinuousExcessive (0 : Measure Ω) X := fun f hf ↦ by
@@ -664,10 +709,13 @@ variable {E : Type*} [Sub E] [MeasurableSpace E]
 $\nu$ with respect to a resolvent density kernel $u : \mathbb{R} \to E \to \mathbb{R}$. -/
 def measureResolventPotential (u : ℝ → E → ℝ) (α : ℝ) (ν : Measure E) (x : E) : ℝ :=
   ∫ y, u α (x - y) ∂ν
+
 theorem measureResolventPotential_def (u : ℝ → E → ℝ) (α : ℝ) (ν : Measure E) (x : E) :
     measureResolventPotential u α ν x = ∫ y, u α (x - y) ∂ν := rfl
+
 @[simp, grind =] theorem measureResolventPotential_zero (u : ℝ → E → ℝ) (α : ℝ) (x : E) :
     measureResolventPotential u α (0 : Measure E) x = 0 := by simp [measureResolventPotential_def]
+
 @[simp, grind =] theorem measureResolventPotential_zero_kernel (α : ℝ) (ν : Measure E) (x : E) :
     measureResolventPotential (fun _ _ ↦ (0 : ℝ)) α ν x = 0 := by
   simp [measureResolventPotential_def]
@@ -677,10 +725,12 @@ decomposition $\nu = \nu_+ - \nu_-$. -/
 def signedMeasureResolventPotential (u : ℝ → E → ℝ) (α : ℝ) (ν : SignedMeasure E) (x : E) : ℝ :=
   measureResolventPotential u α ν.toJordanDecomposition.posPart x -
     measureResolventPotential u α ν.toJordanDecomposition.negPart x
+
 theorem signedMeasureResolventPotential_def (u : ℝ → E → ℝ) (α : ℝ) (ν : SignedMeasure E)
     (x : E) : signedMeasureResolventPotential u α ν x =
       measureResolventPotential u α ν.toJordanDecomposition.posPart x -
         measureResolventPotential u α ν.toJordanDecomposition.negPart x := rfl
+
 @[simp, grind =] theorem signedMeasureResolventPotential_zero_kernel (α : ℝ) (ν : SignedMeasure E)
     (x : E) : signedMeasureResolventPotential (fun _ _ ↦ (0 : ℝ)) α ν x = 0 := by
   simp [signedMeasureResolventPotential_def]
@@ -691,12 +741,14 @@ def SatisfiesBoundedMaximumPrinciple [TopologicalSpace E] (u : ℝ → E → ℝ
   ∀ (ν : Measure E) [IsFiniteMeasure ν] (K : Set E), IsCompact K → K.Nonempty → ν Kᶜ = 0 →
     BddAbove (range (measureResolventPotential u α ν)) →
     sSup (range (measureResolventPotential u α ν)) = sSup (measureResolventPotential u α ν '' K)
+
 @[simp, grind =] theorem satisfiesBoundedMaximumPrinciple_iff [TopologicalSpace E] (u : ℝ → E → ℝ)
     (α : ℝ) : SatisfiesBoundedMaximumPrinciple u α ↔ ∀ (ν : Measure E) [IsFiniteMeasure ν]
       (K : Set E), IsCompact K → K.Nonempty → ν Kᶜ = 0 →
       BddAbove (range (measureResolventPotential u α ν)) →
       sSup (range (measureResolventPotential u α ν)) =
         sSup (measureResolventPotential u α ν '' K) := Iff.rfl
+
 /-- Positive witness for the bounded maximum principle (zero kernel). -/
 theorem satisfiesBoundedMaximumPrinciple_zero [TopologicalSpace E] (α : ℝ) :
     SatisfiesBoundedMaximumPrinciple (fun _ (_ : E) ↦ 0) α := fun ν _ K _ hKne _ _ ↦ by
@@ -713,11 +765,13 @@ def SatisfiesBoundedPositivityPrinciple (u : ℝ → E → ℝ) (α : ℝ) : Pro
   ∀ ν : SignedMeasure E, (∃ M : ℝ, ∀ x, |signedMeasureResolventPotential u α ν x| ≤ M) →
     0 ≤ (∫ x, signedMeasureResolventPotential u α ν x ∂ν.toJordanDecomposition.posPart) -
       ∫ x, signedMeasureResolventPotential u α ν x ∂ν.toJordanDecomposition.negPart
+
 @[simp, grind =] theorem satisfiesBoundedPositivityPrinciple_iff (u : ℝ → E → ℝ) (α : ℝ) :
     SatisfiesBoundedPositivityPrinciple u α ↔ ∀ ν : SignedMeasure E,
       (∃ M : ℝ, ∀ x, |signedMeasureResolventPotential u α ν x| ≤ M) →
       0 ≤ (∫ x, signedMeasureResolventPotential u α ν x ∂ν.toJordanDecomposition.posPart) -
         ∫ x, signedMeasureResolventPotential u α ν x ∂ν.toJordanDecomposition.negPart := Iff.rfl
+
 /-- Positive witness for the bounded positivity principle (zero kernel). -/
 theorem satisfiesBoundedPositivityPrinciple_zero (α : ℝ) :
     SatisfiesBoundedPositivityPrinciple (fun _ (_ : E) ↦ 0) α := fun _ _ ↦ by simp
@@ -733,11 +787,13 @@ def HasResolventDensities (P : Measure Ω) (X : ℝ → Ω → E) (lam : Measure
   ∃ u : ℝ → E → ℝ, (∀ α > 0, Measurable (u α) ∧ ∀ x, 0 ≤ u α x) ∧
     ∀ α > 0, ∀ f : E → ℝ, Measurable f → (∃ M, ∀ x, |f x| ≤ M) → ∀ x,
       levyResolventPotential P X α f x = ∫ y, u α (x - y) * f y ∂lam
+
 @[simp, grind =] theorem hasResolventDensities_iff (P : Measure Ω) (X : ℝ → Ω → E)
     (lam : Measure E) : HasResolventDensities P X lam ↔
       ∃ u : ℝ → E → ℝ, (∀ α > 0, Measurable (u α) ∧ ∀ x, 0 ≤ u α x) ∧
         ∀ α > 0, ∀ f : E → ℝ, Measurable f → (∃ M, ∀ x, |f x| ≤ M) → ∀ x,
           levyResolventPotential P X α f x = ∫ y, u α (x - y) * f y ∂lam := Iff.rfl
+
 /-- Positive witness for `HasResolventDensities` (zero measure, zero kernel). -/
 theorem hasResolventDensities_zero_measure (X : ℝ → Ω → E) (lam : Measure E) :
     HasResolventDensities (0 : Measure Ω) X lam :=
@@ -751,6 +807,7 @@ def SatisfiesBoundedEnergyPrinciple (P : Measure Ω) (X : ℝ → Ω → E) (u :
     Prop := ∀ (ν : Measure E) [IsFiniteMeasure ν] (K : Set E), IsCompact K → ν Kᶜ = 0 →
       BddAbove (range (measureResolventPotential u α ν)) → ∀ D : Set E, IsSemipolarSet P X D →
         ν D = 0
+
 @[simp, grind =] theorem satisfiesBoundedEnergyPrinciple_iff (P : Measure Ω) (X : ℝ → Ω → E)
     (u : ℝ → E → ℝ) (α : ℝ) : SatisfiesBoundedEnergyPrinciple P X u α ↔
       ∀ (ν : Measure E) [IsFiniteMeasure ν] (K : Set E), IsCompact K → ν Kᶜ = 0 →
@@ -763,6 +820,7 @@ def SatisfiesBoundedRegularityPrinciple (P : Measure Ω) (X : ℝ → Ω → E) 
     Prop := ∀ (ν : Measure E) [IsFiniteMeasure ν] (K : Set E), IsCompact K → ν Kᶜ = 0 →
       BddAbove (range (measureResolventPotential u α ν)) →
       IsRegularPotential P X α (measureResolventPotential u α ν)
+
 @[simp, grind =] theorem satisfiesBoundedRegularityPrinciple_iff (P : Measure Ω) (X : ℝ → Ω → E)
     (u : ℝ → E → ℝ) (α : ℝ) : SatisfiesBoundedRegularityPrinciple P X u α ↔
       ∀ (ν : Measure E) [IsFiniteMeasure ν] (K : Set E), IsCompact K → ν Kᶜ = 0 →
@@ -773,6 +831,7 @@ def SatisfiesBoundedRegularityPrinciple (P : Measure Ω) (X : ℝ → Ω → E) 
 def SatisfiesFourPotentialPrinciples (P : Measure Ω) (X : ℝ → Ω → E) (u : ℝ → E → ℝ) (α : ℝ) :
     Prop := SatisfiesBoundedMaximumPrinciple u α ∧ SatisfiesBoundedEnergyPrinciple P X u α ∧
       SatisfiesBoundedRegularityPrinciple P X u α ∧ SatisfiesBoundedPositivityPrinciple u α
+
 @[simp, grind =] theorem satisfiesFourPotentialPrinciples_iff (P : Measure Ω) (X : ℝ → Ω → E)
     (u : ℝ → E → ℝ) (α : ℝ) : SatisfiesFourPotentialPrinciples P X u α ↔
       SatisfiesBoundedMaximumPrinciple u α ∧ SatisfiesBoundedEnergyPrinciple P X u α ∧
@@ -791,11 +850,13 @@ theorem satisfiesBoundedEnergyPrinciple_const_zero (P : Measure Ω) [IsProbabili
       exact lt_of_le_of_lt (firstHittingTime_le_of_mem _ zero_lt_one
         (by simpa [shiftedProcess_apply] using hDC hx)) ENNReal.ofReal_lt_top
     have hx0 := hC x; rw [hhit, measure_univ] at hx0; exact one_ne_zero hx0, measure_empty]
+
 /-- Positive witness for the bounded regularity principle (zero kernel). -/
 theorem satisfiesBoundedRegularityPrinciple_zero (P : Measure Ω) (X : ℝ → Ω → E) (α : ℝ) :
     SatisfiesBoundedRegularityPrinciple P X (fun _ _ ↦ 0) α := fun ν _ _ _ _ _ ↦ by
   rw [show measureResolventPotential (fun _ _ ↦ (0 : ℝ)) α ν = fun _ ↦ 0 by ext x; simp]
   exact isRegularPotential_zero P X α
+
 /-- Positive witness: the constant zero process with zero kernel satisfies all four principles. -/
 theorem satisfiesFourPotentialPrinciples_const_zero (P : Measure Ω) [IsProbabilityMeasure P]
     (α : ℝ) : SatisfiesFourPotentialPrinciples P (fun _ _ ↦ (0 : E)) (fun _ _ ↦ 0) α :=
@@ -817,6 +878,7 @@ theorem not_satisfiesBoundedEnergyPrinciple_smul_drift {d : ℕ} (P : Measure Ω
   have h0 := hBE (Measure.dirac 0) {0} isCompact_singleton hK ⟨0, by rintro _ ⟨x, rfl⟩; simp⟩
     {0} (isSemipolarSet_singleton_zero_smul_drift P hv)
   rw [Measure.dirac_apply' _ (measurableSet_singleton 0)] at h0; simp at h0
+
 /-- Negative witness: nonzero drift $X_t = t \cdot v$ fails `SatisfiesFourPotentialPrinciples`. -/
 theorem not_satisfiesFourPotentialPrinciples_smul_drift {d : ℕ} (P : Measure Ω)
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) (α : ℝ) :
@@ -862,8 +924,10 @@ section SubordinationAndConjectures
 /-- The subordinated (time-changed) process $(X_{T_t})_{t \in \mathbb{R}}$. -/
 def subordinatedProcess {Ω E : Type*} (X : ℝ → Ω → E) (T : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : E :=
   X (T t ω) ω
+
 theorem subordinatedProcess_def {Ω E : Type*} (X : ℝ → Ω → E) (T : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) :
     subordinatedProcess X T t ω = X (T t ω) ω := rfl
+
 @[simp, grind =] theorem subordinatedProcess_apply {Ω E : Type*} (X : ℝ → Ω → E) (T : ℝ → Ω → ℝ)
     (t : ℝ) (ω : Ω) : subordinatedProcess X T t ω = X (T t ω) ω := rfl
 
@@ -875,11 +939,13 @@ satisfying Hunt's hypothesis (H), `subordinatedProcess X T` satisfies Hunt's hyp
 def SatisfiesGloverRaoSubordination (P : Measure Ω) (X : ℝ → Ω → E) (T : ℝ → Ω → ℝ) : Prop :=
   IsSubordinator P T → (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → IndepFun (X s) (T t) P) →
     SatisfiesHuntHypothesis P T → SatisfiesHuntHypothesis P (subordinatedProcess X T)
+
 @[simp, grind =] theorem satisfiesGloverRaoSubordination_iff (P : Measure Ω) (X : ℝ → Ω → E)
     (T : ℝ → Ω → ℝ) : SatisfiesGloverRaoSubordination P X T ↔
       (IsSubordinator P T → (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → IndepFun (X s) (T t) P) →
         SatisfiesHuntHypothesis P T → SatisfiesHuntHypothesis P (subordinatedProcess X T)) :=
   Iff.rfl
+
 /-- Unconditional base case: when $T \equiv 0$ and $X_0 \equiv 0$, `subordinatedProcess X T`
 satisfies Hunt's hypothesis (H) under any probability measure $P$. -/
 theorem satisfiesHuntHypothesis_subordinatedProcess_zero (P : Measure Ω) [IsProbabilityMeasure P]
@@ -901,6 +967,7 @@ $\mathbb{R}^d$ having resolvent densities with respect to Lebesgue measure satis
 def GetoorHuntConjecture (d : ℕ) : Prop :=
   ∀ ⦃Ω : Type⦄ [MeasurableSpace Ω] (P : Measure Ω) (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)),
     IsLevyProcess P X → HasResolventDensities P X volume → SatisfiesHuntHypothesis P X
+
 @[simp, grind =] theorem getoorHuntConjecture_iff (d : ℕ) : GetoorHuntConjecture d ↔
     ∀ ⦃Ω : Type⦄ [MeasurableSpace Ω] (P : Measure Ω) (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)),
       IsLevyProcess P X → HasResolventDensities P X volume → SatisfiesHuntHypothesis P X := Iff.rfl
@@ -914,6 +981,7 @@ def IndependentLevySumPreservesHunt (d : ℕ) : Prop :=
     (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → IndepFun (X₁ s) (X₂ t) P) →
     SatisfiesHuntHypothesis P X₁ → SatisfiesHuntHypothesis P X₂ →
     SatisfiesHuntHypothesis P (fun t ω ↦ X₁ t ω + X₂ t ω)
+
 @[simp, grind =] theorem independentLevySumPreservesHunt_iff (d : ℕ) :
     IndependentLevySumPreservesHunt d ↔
       ∀ ⦃Ω : Type⦄ [MeasurableSpace Ω] (P : Measure Ω) (X₁ X₂ : ℝ → Ω → EuclideanSpace ℝ (Fin d)),

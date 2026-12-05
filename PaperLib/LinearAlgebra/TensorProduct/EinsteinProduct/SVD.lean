@@ -333,7 +333,9 @@ theorem toFullSVD_def (D : EinsteinSVD I J) :
 
 @[simp, grind =] theorem toFullSVD_U (D : EinsteinSVD I J) :
     D.toFullSVD.U = einsteinMatrixEquiv ℝ I I D.U := by rfl
+
 @[simp, grind =] theorem toFullSVD_s (D : EinsteinSVD I J) : D.toFullSVD.s = D.s := by rfl
+
 @[simp, grind =] theorem toFullSVD_V (D : EinsteinSVD I J) :
     D.toFullSVD.V = einsteinMatrixEquiv ℝ J J D.V := by rfl
 

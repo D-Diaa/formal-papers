@@ -76,14 +76,18 @@ def encodeCondFormula : CondFormula → ℕ
 @[simp, grind =] theorem encodeCondFormula_atom (n idx : ℕ) (args : Fin n → ℕ) :
     encodeCondFormula (.atom n idx args) =
       Nat.pair 0 (Nat.pair idx (Encodable.encode (List.ofFn args))) := by rfl
+
 @[simp, grind =] theorem encodeCondFormula_neg (φ : CondFormula) :
     encodeCondFormula φ.neg = Nat.pair 1 (encodeCondFormula φ) := by rfl
+
 @[simp, grind =] theorem encodeCondFormula_imp (φ ψ : CondFormula) :
     encodeCondFormula (φ.imp ψ) =
       Nat.pair 2 (Nat.pair (encodeCondFormula φ) (encodeCondFormula ψ)) := by rfl
+
 @[simp, grind =] theorem encodeCondFormula_cond (φ ψ : CondFormula) :
     encodeCondFormula (φ.cond ψ) =
       Nat.pair 3 (Nat.pair (encodeCondFormula φ) (encodeCondFormula ψ)) := by rfl
+
 @[simp, grind =] theorem encodeCondFormula_all (x : ℕ) (φ : CondFormula) :
     encodeCondFormula (.all x φ) = Nat.pair 4 (Nat.pair x (encodeCondFormula φ)) := by rfl
 
@@ -254,17 +258,22 @@ private theorem encodeCondFormula_of_decodeCondFormula (n : ℕ) (φ : CondFormu
 
 /-- Boolean recognizer for valid Gödel codes of `CondFormula`. -/
 def isCondCode (n : ℕ) : Bool := (decodeCondFormula n).isSome
+
 /-- Definitional expansion of `isCondCode`. -/
 theorem isCondCode_def (n : ℕ) : isCondCode n = (decodeCondFormula n).isSome := by rfl
+
 /-- `isCondCode n = true` iff `n` is the Gödel code of some `CondFormula`. -/
 @[simp, grind =] theorem isCondCode_iff (n : ℕ) :
     isCondCode n = true ↔ ∃ φ : CondFormula, encodeCondFormula φ = n := by
   simp only [isCondCode, Option.isSome_iff_exists, decodeCondFormula_eq_some_iff]
 
 private lemma primrec_tag : Primrec (fun c : ℕ ↦ c.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 private lemma primrec_body : Primrec (fun c : ℕ ↦ c.unpair.2) := Primrec.snd.comp Primrec.unpair
+
 private lemma primrec_body1 : Primrec (fun c : ℕ ↦ c.unpair.2.unpair.1) :=
   Primrec.fst.comp (Primrec.unpair.comp primrec_body)
+
 private lemma primrec_body2 : Primrec (fun c : ℕ ↦ c.unpair.2.unpair.2) :=
   Primrec.snd.comp (Primrec.unpair.comp primrec_body)
 
@@ -410,6 +419,7 @@ instance instEncodableCondFormula : Encodable CondFormula where
 
 @[simp, grind =] theorem encode_condFormula_eq (φ : CondFormula) :
     Encodable.encode φ = encodeCondFormula φ := by rfl
+
 @[simp, grind =] theorem decode_condFormula_eq (n : ℕ) :
     Encodable.decode (α := CondFormula) n = decodeCondFormula n := by rfl
 
@@ -432,99 +442,136 @@ instance instPrimcodableCondFormula : Primcodable CondFormula where
 
 /-- Code-level constructor for an atomic formula. -/
 def condAtomCode (idx argsCode : ℕ) : ℕ := Nat.pair 0 (Nat.pair idx argsCode)
+
 theorem condAtomCode_def (idx argsCode : ℕ) :
     condAtomCode idx argsCode = Nat.pair 0 (Nat.pair idx argsCode) := by rfl
+
 /-- Code-level constructor for negation `¬ φ`. -/
 def condNegCode (c : ℕ) : ℕ := Nat.pair 1 c
+
 theorem condNegCode_def (c : ℕ) : condNegCode c = Nat.pair 1 c := by rfl
+
 /-- Code-level constructor for material implication `φ → ψ`. -/
 def condImpCode (c₁ c₂ : ℕ) : ℕ := Nat.pair 2 (Nat.pair c₁ c₂)
+
 theorem condImpCode_def (c₁ c₂ : ℕ) : condImpCode c₁ c₂ = Nat.pair 2 (Nat.pair c₁ c₂) := by rfl
+
 /-- Code-level constructor for conditional `φ > ψ`. -/
 def condCondCode (c₁ c₂ : ℕ) : ℕ := Nat.pair 3 (Nat.pair c₁ c₂)
+
 theorem condCondCode_def (c₁ c₂ : ℕ) : condCondCode c₁ c₂ = Nat.pair 3 (Nat.pair c₁ c₂) := by rfl
+
 /-- Code-level constructor for universal quantification `∀ x φ`. -/
 def condAllCode (x c : ℕ) : ℕ := Nat.pair 4 (Nat.pair x c)
+
 theorem condAllCode_def (x c : ℕ) : condAllCode x c = Nat.pair 4 (Nat.pair x c) := by rfl
+
 /-- Code-level constructor for disjunction `φ ∨ ψ`. -/
 def condOrCode (c₁ c₂ : ℕ) : ℕ := condImpCode (condNegCode c₁) c₂
+
 theorem condOrCode_def (c₁ c₂ : ℕ) : condOrCode c₁ c₂ = condImpCode (condNegCode c₁) c₂ := by rfl
+
 /-- Code-level constructor for conjunction `φ ∧ ψ`. -/
 def condAndCode (c₁ c₂ : ℕ) : ℕ := condNegCode (condImpCode c₁ (condNegCode c₂))
+
 theorem condAndCode_def (c₁ c₂ : ℕ) :
     condAndCode c₁ c₂ = condNegCode (condImpCode c₁ (condNegCode c₂)) := by rfl
+
 /-- Code-level constructor for biconditional `φ ↔ ψ`. -/
 def condIffCode (c₁ c₂ : ℕ) : ℕ := condAndCode (condImpCode c₁ c₂) (condImpCode c₂ c₁)
+
 theorem condIffCode_def (c₁ c₂ : ℕ) :
     condIffCode c₁ c₂ = condAndCode (condImpCode c₁ c₂) (condImpCode c₂ c₁) := by rfl
+
 /-- Code-level constructor for existential quantification `∃ x φ`. -/
 def condExCode (x c : ℕ) : ℕ := condNegCode (condAllCode x (condNegCode c))
+
 theorem condExCode_def (x c : ℕ) :
     condExCode x c = condNegCode (condAllCode x (condNegCode c)) := by rfl
+
 /-- Code of `CondFormula.top`. -/
 def condTopCode : ℕ :=
   let a := condAllCode 0 (condAtomCode 0 (Encodable.encode ([0] : List ℕ)))
   condImpCode a a
+
 theorem condTopCode_def :
     condTopCode =
       condImpCode (condAllCode 0 (condAtomCode 0 (Encodable.encode ([0] : List ℕ))))
         (condAllCode 0 (condAtomCode 0 (Encodable.encode ([0] : List ℕ)))) := by rfl
+
 /-- Code of `CondFormula.bot`. -/
 def condBotCode : ℕ := condNegCode condTopCode
+
 theorem condBotCode_def : condBotCode = condNegCode condTopCode := by rfl
+
 /-- Code-level constructor for necessity `□ φ`. -/
 def condBoxCode (c : ℕ) : ℕ := condCondCode (condNegCode c) condBotCode
+
 theorem condBoxCode_def (c : ℕ) : condBoxCode c = condCondCode (condNegCode c) condBotCode := by
   rfl
+
 /-- Code-level constructor for possibility `◇ φ`. -/
 def condDiaCode (c : ℕ) : ℕ := condNegCode (condCondCode c condBotCode)
+
 theorem condDiaCode_def (c : ℕ) : condDiaCode c = condNegCode (condCondCode c condBotCode) := by
   rfl
 
 @[simp, grind =] theorem condAtomCode_eq_encodeCondFormula (n idx : ℕ) (args : Fin n → ℕ) :
     condAtomCode idx (Encodable.encode (List.ofFn args)) =
       encodeCondFormula (.atom n idx args) := by rfl
+
 @[simp, grind =] theorem condNegCode_encodeCondFormula (φ : CondFormula) :
     condNegCode (encodeCondFormula φ) = encodeCondFormula φ.neg := by rfl
+
 @[simp, grind =] theorem condImpCode_encodeCondFormula (φ ψ : CondFormula) :
     condImpCode (encodeCondFormula φ) (encodeCondFormula ψ) =
       encodeCondFormula (φ.imp ψ) := by rfl
+
 @[simp, grind =] theorem condCondCode_encodeCondFormula (φ ψ : CondFormula) :
     condCondCode (encodeCondFormula φ) (encodeCondFormula ψ) =
       encodeCondFormula (φ.cond ψ) := by rfl
+
 @[simp, grind =] theorem condAllCode_encodeCondFormula (x : ℕ) (φ : CondFormula) :
     condAllCode x (encodeCondFormula φ) = encodeCondFormula (.all x φ) := by rfl
+
 @[simp, grind =] theorem condOrCode_encodeCondFormula (φ ψ : CondFormula) :
     condOrCode (encodeCondFormula φ) (encodeCondFormula ψ) =
       encodeCondFormula (φ.or ψ) := by
   rw [CondFormula.or_def, encodeCondFormula_imp, encodeCondFormula_neg, condOrCode_def,
     condImpCode_def, condNegCode_def]
+
 @[simp, grind =] theorem condAndCode_encodeCondFormula (φ ψ : CondFormula) :
     condAndCode (encodeCondFormula φ) (encodeCondFormula ψ) =
       encodeCondFormula (φ.and ψ) := by
   simp only [CondFormula.and_def, encodeCondFormula_neg, encodeCondFormula_imp,
     condAndCode_def, condNegCode_def, condImpCode_def]
+
 @[simp, grind =] theorem condIffCode_encodeCondFormula (φ ψ : CondFormula) :
     condIffCode (encodeCondFormula φ) (encodeCondFormula ψ) =
       encodeCondFormula (φ.iff ψ) := by
   rw [CondFormula.iff_def, ← condAndCode_encodeCondFormula, ← condImpCode_encodeCondFormula,
     ← condImpCode_encodeCondFormula, condIffCode_def]
+
 @[simp, grind =] theorem condExCode_encodeCondFormula (x : ℕ) (φ : CondFormula) :
     condExCode x (encodeCondFormula φ) = encodeCondFormula (.ex x φ) := by
   simp only [CondFormula.ex_def, encodeCondFormula_neg, encodeCondFormula_all,
     condExCode_def, condNegCode_def, condAllCode_def]
+
 @[simp, grind =] theorem condTopCode_eq_encodeCondFormula :
     condTopCode = encodeCondFormula CondFormula.top := by
   rw [condTopCode_def, CondFormula.top_def, CondFormula.closedAtom_def]
   simp [condImpCode, condAllCode, condAtomCode]
+
 @[simp, grind =] theorem condBotCode_eq_encodeCondFormula :
     condBotCode = encodeCondFormula CondFormula.bot := by
   rw [condBotCode_def, CondFormula.bot_def, encodeCondFormula_neg,
     ← condTopCode_eq_encodeCondFormula, condNegCode_def]
+
 @[simp, grind =] theorem condBoxCode_encodeCondFormula (φ : CondFormula) :
     condBoxCode (encodeCondFormula φ) = encodeCondFormula φ.box := by
   rw [condBoxCode_def, CondFormula.box_def, encodeCondFormula_cond, encodeCondFormula_neg,
     condBotCode_eq_encodeCondFormula, condCondCode_def, condNegCode_def]
+
 @[simp, grind =] theorem condDiaCode_encodeCondFormula (φ : CondFormula) :
     condDiaCode (encodeCondFormula φ) = encodeCondFormula φ.dia := by
   rw [condDiaCode_def, CondFormula.dia_def, encodeCondFormula_neg, encodeCondFormula_cond,
@@ -532,98 +579,133 @@ theorem condDiaCode_def (c : ℕ) : condDiaCode c = condNegCode (condCondCode c 
 
 theorem lt_condNegCode (c : ℕ) : c < condNegCode c := by
   have := add_le_natPair 1 c; rw [condNegCode_def]; omega
+
 theorem lt_condImpCode_left (c₁ c₂ : ℕ) : c₁ < condImpCode c₁ c₂ := by
   have := add_le_natPair c₁ c₂; have := add_le_natPair 2 (Nat.pair c₁ c₂)
   rw [condImpCode_def]; omega
+
 theorem lt_condImpCode_right (c₁ c₂ : ℕ) : c₂ < condImpCode c₁ c₂ := by
   have := add_le_natPair c₁ c₂; have := add_le_natPair 2 (Nat.pair c₁ c₂)
   rw [condImpCode_def]; omega
+
 theorem lt_condCondCode_left (c₁ c₂ : ℕ) : c₁ < condCondCode c₁ c₂ := by
   have := add_le_natPair c₁ c₂; have := add_le_natPair 3 (Nat.pair c₁ c₂)
   rw [condCondCode_def]; omega
+
 theorem lt_condCondCode_right (c₁ c₂ : ℕ) : c₂ < condCondCode c₁ c₂ := by
   have := add_le_natPair c₁ c₂; have := add_le_natPair 3 (Nat.pair c₁ c₂)
   rw [condCondCode_def]; omega
+
 theorem lt_condAllCode_left (x c : ℕ) : x < condAllCode x c := by
   have := add_le_natPair x c; have := add_le_natPair 4 (Nat.pair x c)
   rw [condAllCode_def]; omega
+
 theorem lt_condAllCode_right (x c : ℕ) : c < condAllCode x c := by
   have := add_le_natPair x c; have := add_le_natPair 4 (Nat.pair x c)
   rw [condAllCode_def]; omega
+
 theorem lt_condOrCode_left (c₁ c₂ : ℕ) : c₁ < condOrCode c₁ c₂ := by
   rw [condOrCode_def]; exact (lt_condNegCode c₁).trans (lt_condImpCode_left _ _)
+
 theorem lt_condOrCode_right (c₁ c₂ : ℕ) : c₂ < condOrCode c₁ c₂ := by
   rw [condOrCode_def]; exact lt_condImpCode_right _ _
+
 theorem lt_condAndCode_left (c₁ c₂ : ℕ) : c₁ < condAndCode c₁ c₂ := by
   rw [condAndCode_def]; exact (lt_condImpCode_left c₁ _).trans (lt_condNegCode _)
+
 theorem lt_condAndCode_right (c₁ c₂ : ℕ) : c₂ < condAndCode c₁ c₂ := by
   rw [condAndCode_def]
   exact (lt_condNegCode c₂).trans ((lt_condImpCode_right _ _).trans (lt_condNegCode _))
+
 theorem lt_condIffCode_left (c₁ c₂ : ℕ) : c₁ < condIffCode c₁ c₂ := by
   rw [condIffCode_def]; exact (lt_condImpCode_left c₁ c₂).trans (lt_condAndCode_left _ _)
+
 theorem lt_condIffCode_right (c₁ c₂ : ℕ) : c₂ < condIffCode c₁ c₂ := by
   rw [condIffCode_def]; exact (lt_condImpCode_right c₁ c₂).trans (lt_condAndCode_left _ _)
+
 theorem lt_condExCode_left (x c : ℕ) : x < condExCode x c := by
   rw [condExCode_def]; exact (lt_condAllCode_left x _).trans (lt_condNegCode _)
+
 theorem lt_condExCode_right (x c : ℕ) : c < condExCode x c := by
   rw [condExCode_def]
   exact (lt_condNegCode c).trans ((lt_condAllCode_right x _).trans (lt_condNegCode _))
+
 theorem lt_condBoxCode (c : ℕ) : c < condBoxCode c := by
   rw [condBoxCode_def]; exact (lt_condNegCode c).trans (lt_condCondCode_left _ _)
+
 theorem lt_condDiaCode (c : ℕ) : c < condDiaCode c := by
   rw [condDiaCode_def]; exact (lt_condCondCode_left c _).trans (lt_condNegCode _)
 
 theorem primrec₂_condAtomCode : Primrec₂ condAtomCode := by
   exact (Primrec₂.natPair.comp (.const 0) (Primrec₂.natPair.comp .fst .snd)).to₂
+
 theorem primrec_condNegCode : Primrec condNegCode := by
   exact Primrec₂.natPair.comp (.const 1) Primrec.id
+
 theorem primrec₂_condImpCode : Primrec₂ condImpCode := by
   exact (Primrec₂.natPair.comp (.const 2) (Primrec₂.natPair.comp .fst .snd)).to₂
+
 theorem primrec₂_condCondCode : Primrec₂ condCondCode := by
   exact (Primrec₂.natPair.comp (.const 3) (Primrec₂.natPair.comp .fst .snd)).to₂
+
 theorem primrec₂_condAllCode : Primrec₂ condAllCode := by
   exact (Primrec₂.natPair.comp (.const 4) (Primrec₂.natPair.comp .fst .snd)).to₂
+
 theorem primrec₂_condOrCode : Primrec₂ condOrCode := by
   exact (primrec₂_condImpCode.comp (primrec_condNegCode.comp .fst) .snd).to₂
+
 theorem primrec₂_condAndCode : Primrec₂ condAndCode := by
   exact (primrec_condNegCode.comp (primrec₂_condImpCode.comp .fst
     (primrec_condNegCode.comp .snd))).to₂
+
 theorem primrec₂_condIffCode : Primrec₂ condIffCode := by
   exact (primrec₂_condAndCode.comp (primrec₂_condImpCode.comp .fst .snd)
     (primrec₂_condImpCode.comp .snd .fst)).to₂
+
 theorem primrec₂_condExCode : Primrec₂ condExCode := by
   exact (primrec_condNegCode.comp (primrec₂_condAllCode.comp .fst
     (primrec_condNegCode.comp .snd))).to₂
+
 theorem primrec_condBoxCode : Primrec condBoxCode := by
   exact primrec₂_condCondCode.comp primrec_condNegCode (.const condBotCode)
+
 theorem primrec_condDiaCode : Primrec condDiaCode := by
   exact primrec_condNegCode.comp (primrec₂_condCondCode.comp Primrec.id (.const condBotCode))
 
 theorem primrec_condFormula_neg : Primrec CondFormula.neg := by
   refine Primrec.encode_iff.mp ((primrec_condNegCode.comp Primrec.encode).of_eq fun _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_imp : Primrec₂ CondFormula.imp := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condImpCode.comp (Primrec.encode.comp .fst)
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_cond : Primrec₂ CondFormula.cond := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condCondCode.comp (Primrec.encode.comp .fst)
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_all : Primrec₂ CondFormula.all := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condAllCode.comp .fst
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_or : Primrec₂ CondFormula.or := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condOrCode.comp (Primrec.encode.comp .fst)
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_and : Primrec₂ CondFormula.and := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condAndCode.comp (Primrec.encode.comp .fst)
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_iff : Primrec₂ CondFormula.iff := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condIffCode.comp (Primrec.encode.comp .fst)
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec₂_condFormula_ex : Primrec₂ CondFormula.ex := by
   refine Primrec₂.encode_iff.mp ((primrec₂_condExCode.comp .fst
     (Primrec.encode.comp .snd)).to₂.of_eq fun _ _ ↦ ?_); simp
+
 theorem primrec_condFormula_box : Primrec CondFormula.box := by
   refine Primrec.encode_iff.mp ((primrec_condBoxCode.comp Primrec.encode).of_eq fun _ ↦ ?_); simp
+
 theorem primrec_condFormula_dia : Primrec CondFormula.dia := by
   refine Primrec.encode_iff.mp ((primrec_condDiaCode.comp Primrec.encode).of_eq fun _ ↦ ?_); simp
 
@@ -632,10 +714,13 @@ theorem primrec_condFormula_dia : Primrec CondFormula.dia := by
 /-- The predicate on `ℕ` of Gödel codes of formulas belonging to a logic `L : Set CondFormula`. -/
 def logicCodes (L : Set CondFormula) : ℕ → Prop :=
   fun n ↦ ∃ φ, encodeCondFormula φ = n ∧ φ ∈ L
+
 theorem logicCodes_def (L : Set CondFormula) :
     logicCodes L = fun n ↦ ∃ φ, encodeCondFormula φ = n ∧ φ ∈ L := by rfl
+
 @[grind =] theorem logicCodes_iff (L : Set CondFormula) (n : ℕ) :
     logicCodes L n ↔ ∃ φ, encodeCondFormula φ = n ∧ φ ∈ L := by rfl
+
 @[simp, grind =] theorem logicCodes_encodeCondFormula_iff (L : Set CondFormula) (φ : CondFormula) :
     logicCodes L (encodeCondFormula φ) ↔ φ ∈ L :=
   ⟨fun ⟨_, hψ, hmem⟩ ↦ encodeCondFormula_injective hψ ▸ hmem, fun h ↦ ⟨φ, rfl, h⟩⟩

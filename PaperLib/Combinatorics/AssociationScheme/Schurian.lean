@@ -231,15 +231,19 @@ private def latinClass {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n ×
 
 private lemma latinClass_zero_iff {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n × Fin n) :
     latinClass L p q = 0 ↔ p = q := by unfold latinClass; split_ifs <;> simp_all
+
 private lemma latinClass_one_iff {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n × Fin n) :
     latinClass L p q = 1 ↔ p.1 = q.1 ∧ p.2 ≠ q.2 := by
   unfold latinClass; split_ifs <;> simp_all [Prod.ext_iff]
+
 private lemma latinClass_two_iff {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n × Fin n) :
     latinClass L p q = 2 ↔ p.1 ≠ q.1 ∧ p.2 = q.2 := by
   unfold latinClass; split_ifs <;> simp_all [Prod.ext_iff]
+
 private lemma latinClass_three_iff {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n × Fin n) :
     latinClass L p q = 3 ↔ p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ L p.1 p.2 = L q.1 q.2 := by
   unfold latinClass; split_ifs <;> simp_all [Prod.ext_iff]
+
 private lemma latinClass_four_iff {n : ℕ} (L : Fin n → Fin n → Fin n) (p q : Fin n × Fin n) :
     latinClass L p q = 4 ↔ p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ L p.1 p.2 ≠ L q.1 q.2 := by
   unfold latinClass; split_ifs <;> simp_all [Prod.ext_iff]
@@ -256,13 +260,16 @@ private noncomputable def latinSchemeAdj {n : ℕ} (L : Fin n → Fin n → Fin 
 private lemma latinSchemeAdj_apply_eq_one {n : ℕ} (L : Fin n → Fin n → Fin n) (k : Fin 5)
     (p q : Fin n × Fin n) : latinSchemeAdj L k p q = 1 ↔ latinClass L p q = k := by
   by_cases h : latinClass L p q = k <;> simp [latinSchemeAdj, h, zero_ne_one]
+
 private lemma latinSchemeAdj_apply_ite {n : ℕ} (L : Fin n → Fin n → Fin n) (k : Fin 5)
     (p q : Fin n × Fin n) : latinSchemeAdj L k p q = if latinClass L p q = k then 1 else 0 := by
   by_cases h : latinClass L p q = k <;> simp [latinSchemeAdj, h]
+
 private lemma latinSchemeAdj_zero {n : ℕ} (L : Fin n → Fin n → Fin n) :
     latinSchemeAdj L 0 = 1 := by
   ext p q; by_cases hpq : p = q <;>
     simp [latinSchemeAdj_apply_ite, latinClass_zero_iff, Matrix.one_apply, hpq]
+
 private lemma latinSchemeAdj_isSymm {n : ℕ} (L : Fin n → Fin n → Fin n) (k : Fin 5) :
     (latinSchemeAdj L k)ᵀ = latinSchemeAdj L k := by
   rw [latinSchemeAdj, transpose_relAdjMatrix]; congr 1; ext ⟨p, q⟩; simp [latinClass_symm]

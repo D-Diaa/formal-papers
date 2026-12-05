@@ -499,25 +499,32 @@ private def intervalFlowCap {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → �
 @[simp] private lemma intervalFlowCap_superSource_row {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ)
     (i : Fin m) :
     intervalFlowCap a b c d (x := .superSource) (y := .row i) PUnit.unit = (a i : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_superSource_sink {m n : ℕ} (a b : Fin m → ℕ)
     (c d : Fin n → ℕ) :
     intervalFlowCap a b c d (x := .superSource) (y := .sink) PUnit.unit =
       ∑ j : Fin n, (c j : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_src_superSink {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ) :
     intervalFlowCap a b c d (x := .src) (y := .superSink) PUnit.unit =
       ∑ i : Fin m, (a i : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_src_row {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ)
     (i : Fin m) :
     intervalFlowCap a b c d (x := .src) (y := .row i) PUnit.unit = ((b i - a i : ℕ) : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_sink_src {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ) :
     intervalFlowCap a b c d (x := .sink) (y := .src) PUnit.unit =
       ((∑ i : Fin m, b i + ∑ j : Fin n, c j : ℕ) : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_row_col {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ)
     (i : Fin m) (j : Fin n) :
     intervalFlowCap a b c d (x := .row i) (y := .col j) PUnit.unit = 1 := rfl
+
 @[simp] private lemma intervalFlowCap_col_superSink {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ)
     (j : Fin n) :
     intervalFlowCap a b c d (x := .col j) (y := .superSink) PUnit.unit = (c j : ℤ) := rfl
+
 @[simp] private lemma intervalFlowCap_col_sink {m n : ℕ} (a b : Fin m → ℕ) (c d : Fin n → ℕ)
     (j : Fin n) :
     intervalFlowCap a b c d (x := .col j) (y := .sink) PUnit.unit = ((d j - c j : ℕ) : ℤ) := rfl

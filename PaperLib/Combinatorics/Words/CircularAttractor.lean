@@ -26,10 +26,9 @@ subword complexity (`List.subwordComplexity`), and word conjugacy (`List.IsRotat
    ($\gamma_{\circ}(w)$), and `List.smallestCircularAttractors w` ($\mathcal{A}_{\circ}(w)$).
 5. **Comparison with linear string attractors**: the two-sided doubled-word bounds
    $\gamma_{\circ}(w) \le \gamma(ww) \le 2\gamma_{\circ}(w)$, together with concrete witnesses
-   showing that circular and linear string attractors—as well as $\gamma_{\circ}(w)$ and
-   $\gamma(w)$—are incomparable on `w` itself.
-6. **Symmetries and finite witnesses**: injective map invariance, word-reversal reflection, cyclic
-   rotation invariance of $\gamma_{\circ}(w)$, and concrete `List ℕ` witnesses.
+   showing that circular and linear string attractors are incomparable on `w` itself.
+6. **Symmetries and finite witnesses**: injective map invariance, word-reversal reflection, and
+   concrete `List ℕ` witnesses.
 
 ## Main declarations
 
@@ -45,7 +44,7 @@ subword complexity (`List.subwordComplexity`), and word conjugacy (`List.IsRotat
   `List.minAttractorSize_append_self_le_two_mul_minCircularAttractorSize`: two-sided comparison
   with linear string attractors of `w ++ w`.
 - `List.isCircularAttractor_map_of_injective`, `List.isCircularAttractor_reverse_iff`,
-  `List.IsRotated.minCircularAttractorSize_eq`: letterwise map, reversal, and rotation symmetries.
+  `List.minCircularAttractorSize_reverse`: letterwise map and word-reversal symmetries.
 -/
 
 @[expose] public section

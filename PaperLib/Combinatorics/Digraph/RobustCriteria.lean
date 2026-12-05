@@ -113,6 +113,7 @@ theorem IsOriented.totalDegree_le_card_sub_one {D : Digraph V} (hD : D.IsOriente
   refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans_eq ?_
   rw [Set.ncard_sdiff (Set.singleton_subset_iff.mpr (Set.mem_univ v)) (Set.toFinite _),
     Set.ncard_univ, Nat.card_eq_fintype_card, Set.ncard_singleton]
+
 /-- In an oriented (asymmetric) finite digraph, the minimum total degree is at most `|V| - 1`. -/
 theorem IsOriented.minTotalDegree_le_card_sub_one {D : Digraph V} (hD : D.IsOriented) :
     D.minTotalDegree ≤ Fintype.card V - 1 := by
@@ -374,38 +375,48 @@ variable {V : Type*} [Fintype V]
 indexed by `Fin (Fintype.card V)`. -/
 noncomputable def sortedOutDegreeSeq (D : Digraph V) : Fin (Fintype.card V) → ℕ :=
   (D.outDegree ∘ (Fintype.equivFin V).symm) ∘ Tuple.sort (D.outDegree ∘ (Fintype.equivFin V).symm)
+
 lemma sortedOutDegreeSeq_def (D : Digraph V) :
     D.sortedOutDegreeSeq = (D.outDegree ∘ (Fintype.equivFin V).symm) ∘
       Tuple.sort (D.outDegree ∘ (Fintype.equivFin V).symm) := by rfl
+
 /-- The nondecreasing indegree sequence `d_0^- ≤ d_1^- ≤ ⋯ ≤ d_{n-1}^-` of a finite digraph `D`,
 defined as the sorted outdegree sequence of `D.reverse`. -/
 noncomputable def sortedInDegreeSeq (D : Digraph V) : Fin (Fintype.card V) → ℕ :=
   D.reverse.sortedOutDegreeSeq
+
 lemma sortedInDegreeSeq_def (D : Digraph V) :
     D.sortedInDegreeSeq = D.reverse.sortedOutDegreeSeq := by rfl
+
 @[simp] theorem sortedOutDegreeSeq_reverse (D : Digraph V) :
     D.reverse.sortedOutDegreeSeq = D.sortedInDegreeSeq := by rfl
+
 @[simp] theorem sortedInDegreeSeq_reverse (D : Digraph V) :
     D.reverse.sortedInDegreeSeq = D.sortedOutDegreeSeq := by
   rw [sortedInDegreeSeq_def, reverse_reverse]
+
 /-- `D.sortedOutDegreeSeq` is independent of the enumeration `e : V ≃ Fin (Fintype.card V)`. -/
 theorem sortedOutDegreeSeq_eq_comp_sort (D : Digraph V) (e : V ≃ Fin (Fintype.card V)) :
     D.sortedOutDegreeSeq = (D.outDegree ∘ e.symm) ∘ Tuple.sort (D.outDegree ∘ e.symm) := by
   rw [sortedOutDegreeSeq_def, show D.outDegree ∘ e.symm =
       (D.outDegree ∘ (Fintype.equivFin V).symm) ∘ (e.symm.trans (Fintype.equivFin V)) by ext; simp,
     Tuple.comp_perm_comp_sort_eq_comp_sort]
+
 /-- `D.sortedInDegreeSeq` is independent of the enumeration `e : V ≃ Fin (Fintype.card V)`. -/
 theorem sortedInDegreeSeq_eq_comp_sort (D : Digraph V) (e : V ≃ Fin (Fintype.card V)) :
     D.sortedInDegreeSeq = (D.inDegree ∘ e.symm) ∘ Tuple.sort (D.inDegree ∘ e.symm) := by
   rw [sortedInDegreeSeq_def, sortedOutDegreeSeq_eq_comp_sort D.reverse e,
     show D.reverse.outDegree ∘ e.symm = D.inDegree ∘ e.symm from
       funext fun i ↦ outDegree_reverse D (e.symm i)]
+
 /-- The sorted outdegree sequence of a finite digraph is nondecreasing. -/
 theorem monotone_sortedOutDegreeSeq (D : Digraph V) : Monotone D.sortedOutDegreeSeq := by
   rw [sortedOutDegreeSeq_def]; exact Tuple.monotone_sort _
+
 /-- The sorted indegree sequence of a finite digraph is nondecreasing. -/
 theorem monotone_sortedInDegreeSeq (D : Digraph V) : Monotone D.sortedInDegreeSeq := by
   rw [sortedInDegreeSeq_def]; exact monotone_sortedOutDegreeSeq D.reverse
+
 /-- Strict upper-bound characterization of `sortedOutDegreeSeq` via the sublevel vertex count. -/
 theorem sortedOutDegreeSeq_lt_iff {D : Digraph V} {i : Fin (Fintype.card V)} {k : ℕ} :
     D.sortedOutDegreeSeq i < k ↔ i.val < #{v : V | D.outDegree v < k} := by
@@ -414,28 +425,34 @@ theorem sortedOutDegreeSeq_lt_iff {D : Digraph V} {i : Fin (Fintype.card V)} {k 
       #{v : V | D.outDegree v < k} by rw [this]
   let e := Fintype.equivFin V; let σ := Tuple.sort (D.outDegree ∘ e.symm)
   exact Finset.card_equiv (σ.trans e.symm) fun _ ↦ by simp [sortedOutDegreeSeq_def, e, σ]
+
 /-- Lower-bound characterization of `sortedOutDegreeSeq` via the sublevel vertex count. -/
 theorem le_sortedOutDegreeSeq_iff {D : Digraph V} {i : Fin (Fintype.card V)} {k : ℕ} :
     k ≤ D.sortedOutDegreeSeq i ↔ #{v : V | D.outDegree v < k} ≤ i.val := by
   rw [← not_lt, sortedOutDegreeSeq_lt_iff, not_lt]
+
 /-- Real lower-bound characterization of `sortedOutDegreeSeq` via `Set.ncard`. -/
 theorem real_le_sortedOutDegreeSeq_iff {D : Digraph V} {i : Fin (Fintype.card V)} {r : ℝ} :
     r ≤ (D.sortedOutDegreeSeq i : ℝ) ↔ ({v : V | (D.outDegree v : ℝ) < r}).ncard ≤ i.val := by
   have hnc : ({v : V | (D.outDegree v : ℝ) < r}).ncard = #{v : V | D.outDegree v < ⌈r⌉₊} := by
     rw [← Set.ncard_coe_finset]; congr 1; ext v; simp [Nat.lt_ceil]
   rw [← Nat.ceil_le, le_sortedOutDegreeSeq_iff, hnc]
+
 /-- Strict upper-bound characterization of `sortedInDegreeSeq` via the sublevel vertex count. -/
 theorem sortedInDegreeSeq_lt_iff {D : Digraph V} {i : Fin (Fintype.card V)} {k : ℕ} :
     D.sortedInDegreeSeq i < k ↔ i.val < #{v : V | D.inDegree v < k} := by
   rw [sortedInDegreeSeq_def, sortedOutDegreeSeq_lt_iff]; simp only [outDegree_reverse]
+
 /-- Lower-bound characterization of `sortedInDegreeSeq` via the sublevel vertex count. -/
 theorem le_sortedInDegreeSeq_iff {D : Digraph V} {i : Fin (Fintype.card V)} {k : ℕ} :
     k ≤ D.sortedInDegreeSeq i ↔ #{v : V | D.inDegree v < k} ≤ i.val := by
   rw [← not_lt, sortedInDegreeSeq_lt_iff, not_lt]
+
 /-- Real lower-bound characterization of `sortedInDegreeSeq` via `Set.ncard`. -/
 theorem real_le_sortedInDegreeSeq_iff {D : Digraph V} {i : Fin (Fintype.card V)} {r : ℝ} :
     r ≤ (D.sortedInDegreeSeq i : ℝ) ↔ ({v : V | (D.inDegree v : ℝ) < r}).ncard ≤ i.val := by
   rw [sortedInDegreeSeq_def, real_le_sortedOutDegreeSeq_iff]; simp only [outDegree_reverse]
+
 /-- The `0`-th entry of `D.sortedOutDegreeSeq` equals `D.minOutDegree` on nonempty vertex types. -/
 theorem sortedOutDegreeSeq_zero_eq_minOutDegree [Nonempty V] (D : Digraph V) :
     D.sortedOutDegreeSeq ⟨0, Fintype.card_pos⟩ = D.minOutDegree := by
@@ -445,15 +462,19 @@ theorem sortedOutDegreeSeq_zero_eq_minOutDegree [Nonempty V] (D : Digraph V) :
     Nat.eq_zero_of_le_zero (le_sortedOutDegreeSeq_iff.mp le_rfl)
   obtain ⟨v, hv⟩ := Nat.sInf_mem (Set.range_nonempty D.outDegree)
   exact (card_pos.mpr ⟨v, mem_filter.mpr ⟨mem_univ v, by rwa [hv, ← minOutDegree_def]⟩⟩).ne' hcard
+
 /-- The `0`-th entry of `D.sortedInDegreeSeq` equals `D.minInDegree` on nonempty vertex types. -/
 theorem sortedInDegreeSeq_zero_eq_minInDegree [Nonempty V] (D : Digraph V) :
     D.sortedInDegreeSeq ⟨0, Fintype.card_pos⟩ = D.minInDegree := by
   rw [sortedInDegreeSeq_def, sortedOutDegreeSeq_zero_eq_minOutDegree, minOutDegree_reverse]
+
 @[simp] theorem sortedOutDegreeSeq_bot (i : Fin (Fintype.card V)) :
     (⊥ : Digraph V).sortedOutDegreeSeq i = 0 := by rw [sortedOutDegreeSeq_def]; simp
+
 @[simp] theorem sortedInDegreeSeq_bot (i : Fin (Fintype.card V)) :
     (⊥ : Digraph V).sortedInDegreeSeq i = 0 := by
   rw [sortedInDegreeSeq_def, reverse_bot, sortedOutDegreeSeq_bot]
+
 /-- Digraph isomorphisms preserve the sorted outdegree sequence. -/
 theorem Iso.sortedOutDegreeSeq_eq {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (i : Fin (Fintype.card V)) :
@@ -465,6 +486,7 @@ theorem Iso.sortedOutDegreeSeq_eq {W : Type*} [Fintype W] {D : Digraph V} {E : D
       rw [Fin.val_cast, ← hcard]; exact le_sortedOutDegreeSeq_iff.mp le_rfl)
     (le_sortedOutDegreeSeq_iff.mpr <| by
       rw [hcard]; exact le_sortedOutDegreeSeq_iff.mp (le_refl (E.sortedOutDegreeSeq (i.cast _))))
+
 /-- Digraph isomorphisms preserve the sorted indegree sequence. -/
 theorem Iso.sortedInDegreeSeq_eq {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (i : Fin (Fintype.card V)) :
@@ -581,11 +603,13 @@ theorem hasSortedKOTDegreeSeqCondition_iff_hasKOTDegreeSeqCondition {D : Digraph
     (or_congr (by rw [real_le_sortedOutDegreeSeq_iff]; dsimp only; omega) h3)
     (or_congr (by rw [real_le_sortedInDegreeSeq_iff]; dsimp only; omega)
       (exists_sorted_ge_iff_ncard_lt D (i := i) hγ))
+
 @[simp] theorem hasKOTDegreeSeqCondition_reverse_iff {D : Digraph V} {γ : ℝ} :
     D.reverse.HasKOTDegreeSeqCondition γ ↔ D.HasKOTDegreeSeqCondition γ := by
   rw [hasKOTDegreeSeqCondition_iff, hasKOTDegreeSeqCondition_iff]
   exact forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ by
     simp only [outDegree_reverse, inDegree_reverse, and_comm]
+
 @[simp] theorem hasSortedKOTDegreeSeqCondition_reverse_iff {D : Digraph V} {γ : ℝ} :
     D.reverse.HasSortedKOTDegreeSeqCondition γ ↔ D.HasSortedKOTDegreeSeqCondition γ := by
   rw [hasSortedKOTDegreeSeqCondition_iff, hasSortedKOTDegreeSeqCondition_iff]
@@ -966,6 +990,7 @@ theorem not_hasSortedKOTDegreeSeqCondition_bot_fin3 :
 
 private def regularTournamentFin5 : Digraph (Fin 5) where
   Adj u v := (v - u).val = 1 ∨ (v - u).val = 2
+
 private instance : DecidableRel regularTournamentFin5.Adj :=
   fun u v ↦ show Decidable ((v - u).val = 1 ∨ (v - u).val = 2) from inferInstance
 

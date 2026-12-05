@@ -475,6 +475,7 @@ variable {G M : Type*} [One G] [Zero M]
 instance instOne : One (SemidirectGroup G M) := ⟨⟨1, 0⟩⟩
 
 @[simp] theorem one_fst : (1 : SemidirectGroup G M).fst = 1 := rfl
+
 @[simp] theorem one_snd : (1 : SemidirectGroup G M).snd = 0 := rfl
 
 end OneLemmas
@@ -490,8 +491,11 @@ instance instInv : Inv (SemidirectGroup G M) :=
   ⟨fun x => ⟨x.fst⁻¹, -(x.fst⁻¹ • x.snd)⟩⟩
 
 @[simp] theorem mul_fst (x y : SemidirectGroup G M) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp] theorem mul_snd (x y : SemidirectGroup G M) : (x * y).snd = x.snd + x.fst • y.snd := rfl
+
 @[simp] theorem inv_fst (x : SemidirectGroup G M) : x⁻¹.fst = x.fst⁻¹ := rfl
+
 @[simp] theorem inv_snd (x : SemidirectGroup G M) : x⁻¹.snd = -(x.fst⁻¹ • x.snd) := rfl
 
 instance instGroup : Group (SemidirectGroup G M) where
@@ -722,8 +726,11 @@ structure TrivialActionModule (M : Type*) where
 namespace TrivialActionModule
 
 instance instZero {M : Type*} [Zero M] : Zero (TrivialActionModule M) := ⟨⟨0⟩⟩
+
 instance instAdd {M : Type*} [Add M] : Add (TrivialActionModule M) := ⟨fun x y => ⟨x.val + y.val⟩⟩
+
 instance instNeg {M : Type*} [Neg M] : Neg (TrivialActionModule M) := ⟨fun x => ⟨-x.val⟩⟩
+
 instance instSub {M : Type*} [Sub M] : Sub (TrivialActionModule M) := ⟨fun x y => ⟨x.val - y.val⟩⟩
 
 instance instSMulNat {M : Type*} [AddCommGroup M] : SMul ℕ (TrivialActionModule M) :=
@@ -949,11 +956,17 @@ structure SignModThreeModule where
 namespace SignModThreeModule
 
 instance instZero : Zero SignModThreeModule := ⟨⟨0⟩⟩
+
 instance instAdd : Add SignModThreeModule := ⟨fun x y => ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg SignModThreeModule := ⟨fun x => ⟨-x.val⟩⟩
+
 instance instSub : Sub SignModThreeModule := ⟨fun x y => ⟨x.val - y.val⟩⟩
+
 instance instSMulNat : SMul ℕ SignModThreeModule := ⟨fun n x => ⟨n • x.val⟩⟩
+
 instance instSMulInt : SMul ℤ SignModThreeModule := ⟨fun n x => ⟨n • x.val⟩⟩
+
 instance instSMulZMod : SMul (ZMod 3) SignModThreeModule := ⟨fun r x => ⟨r * x.val⟩⟩
 
 instance instAddCommGroup : AddCommGroup SignModThreeModule :=

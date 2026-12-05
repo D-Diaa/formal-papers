@@ -70,87 +70,108 @@ namespace Analysis.ClassicalOrthogHypergeom
 /-- The rising Pochhammer symbol `(a)_n = a (a + 1) ⋯ (a + n - 1)` in any semiring `R`. -/
 noncomputable def pochhammerRising {R : Type*} [Semiring R] (a : R) (n : ℕ) : R :=
   (ascPochhammer R n).eval a
+
 /-- Definitional bridge between `pochhammerRising` and `ascPochhammer`. -/
 theorem pochhammerRising_def {R : Type*} [Semiring R] (a : R) (n : ℕ) :
     pochhammerRising a n = (ascPochhammer R n).eval a := by rw [pochhammerRising]
+
 @[simp] theorem pochhammerRising_zero {R : Type*} [Semiring R] (a : R) :
     pochhammerRising a 0 = 1 := by rw [pochhammerRising_def, ascPochhammer_zero, eval_one]
+
 @[simp] theorem pochhammerRising_one {R : Type*} [Semiring R] (a : R) :
     pochhammerRising a 1 = a := by rw [pochhammerRising_def, ascPochhammer_one, eval_X]
+
 /-- Right-shift recurrence `(a)_{n+1} = (a)_n (a + n)`. -/
 theorem pochhammerRising_succ_right {R : Type*} [Semiring R] (a : R) (n : ℕ) :
     pochhammerRising a (n + 1) = pochhammerRising a n * (a + (n : R)) := by
   rw [pochhammerRising_def, pochhammerRising_def, ascPochhammer_succ_eval]
+
 /-- Left-shift recurrence `(a)_{n+1} = a (a + 1)_n`. -/
 theorem pochhammerRising_succ_left {R : Type*} [Semiring R] (a : R) (n : ℕ) :
     pochhammerRising a (n + 1) = a * pochhammerRising (a + 1) n := by
   induction n with | zero => simp | succ n ih => rw [pochhammerRising_succ_right, ih,
     pochhammerRising_succ_right, mul_assoc, Nat.cast_succ, add_comm (n : R) 1, ← add_assoc]
+
 /-- Additive index composition `(a)_{m+n} = (a)_m (a + m)_n`. -/
 theorem pochhammerRising_add {R : Type*} [Semiring R] (a : R) (m n : ℕ) :
     pochhammerRising a (m + n) = pochhammerRising a m * pochhammerRising (a + (m : R)) n := by
   induction n with | zero => simp | succ n ih => rw [← Nat.add_assoc,
     pochhammerRising_succ_right, ih, pochhammerRising_succ_right, mul_assoc, Nat.cast_add,
       add_assoc]
+
 /-- Finite-product expansion `(a)_n = ∏_{k < n} (a + k)` in any commutative semiring. -/
 theorem pochhammerRising_eq_prod {R : Type*} [CommSemiring R] (a : R) (n : ℕ) :
     pochhammerRising a n = ∏ k ∈ range n, (a + (k : R)) := by
   induction n <;> simp_all [pochhammerRising_succ_right, prod_range_succ]
+
 @[simp] theorem pochhammerRising_one_left {R : Type*} [Semiring R] (n : ℕ) :
     pochhammerRising (1 : R) n = (n ! : R) := by rw [pochhammerRising_def, ascPochhammer_eval_one]
+
 /-- Evaluation at a natural number equals the ascending factorial. -/
 theorem pochhammerRising_natCast {R : Type*} [Semiring R] (m n : ℕ) :
     pochhammerRising (m : R) n = (m.ascFactorial n : R) := by
   rw [pochhammerRising_def, ascPochhammer_nat_eq_natCast_ascFactorial]
+
 /-- Evaluation at a negative integer equals `(-1)^n` times the falling factorial. -/
 @[simp] theorem pochhammerRising_eval_neg_natCast {R : Type*} [Ring R] (m n : ℕ) :
     pochhammerRising (-(m : R)) n = (-1 : R) ^ n * (m.descFactorial n : R) := by
   rw [pochhammerRising_def]; exact Hypergeometric.ascPochhammer_eval_neg_nat_eq_descFactorial m n
+
 /-- Vanishing of `(-m)_n` whenever `m < n`. -/
 theorem pochhammerRising_neg_natCast_of_lt {R : Type*} [Ring R] {m n : ℕ} (h : m < n) :
     pochhammerRising (-(m : R)) n = 0 := by
   rw [pochhammerRising_def]; exact ascPochhammer_eval_neg_natCast_of_lt h
+
 /-- Exact zero characterization `(a)_n = 0 ↔ ∃ k < n, a + k = 0` in an integral domain. -/
 @[simp] theorem pochhammerRising_eq_zero_iff {R : Type*} [Ring R] [IsDomain R] (a : R) (n : ℕ) :
     pochhammerRising a n = 0 ↔ ∃ k < n, a + (k : R) = 0 := by
   rw [pochhammerRising_def, ascPochhammer_eval_eq_zero_iff]
   simp [eq_neg_iff_add_eq_zero, add_comm]
+
 /-- Nonvanishing characterization for `(a)_n` in an integral domain. -/
 theorem pochhammerRising_ne_zero_iff {R : Type*} [Ring R] [IsDomain R] (a : R) (n : ℕ) :
     pochhammerRising a n ≠ 0 ↔ ∀ k < n, a + (k : R) ≠ 0 := by simp
+
 /-- Negative-argument product identity `(-a)_n = (-1)^n ∏_{k < n} (a - k)`. -/
 theorem pochhammerRising_neg_eq_prod {R : Type*} [CommRing R] (a : R) (n : ℕ) :
     pochhammerRising (-a) n = (-1 : R) ^ n * ∏ k ∈ range n, (a - (k : R)) := by
   rw [pochhammerRising_def, ascPochhammer_eval_neg_eq_descPochhammer,
     descPochhammer_eval_eq_prod_range]
+
 /-- Negative-argument reflection identity `(-a)_n = (-1)^n (a + 1 - n)_n`. -/
 theorem pochhammerRising_neg_eq_reflect {R : Type*} [Ring R] (a : R) (n : ℕ) :
     pochhammerRising (-a) n = (-1 : R) ^ n * pochhammerRising (a - (n : R) + 1) n := by
   rw [pochhammerRising_def, pochhammerRising_def, ascPochhammer_eval_neg_eq_descPochhammer,
     descPochhammer_eval_eq_ascPochhammer]
+
 /-- Complex Gamma ratio representation `(a)_n = Γ(a + n) / Γ(a)` when `a ∉ -ℕ`. -/
 theorem pochhammerRising_eq_gamma_div (a : ℂ) (n : ℕ) (ha : ∀ k : ℕ, a ≠ -(k : ℂ)) :
     pochhammerRising a n = Complex.Gamma (a + (n : ℂ)) / Complex.Gamma a := by
   rw [pochhammerRising_def]; exact (Gamma_add_nat_div_Gamma a n ha).symm
+
 /-- Euler's reflection formula `Γ(z) Γ(1 - z) = π / sin (π z)` on `ℂ`. -/
 theorem gamma_reflection_euler (z : ℂ) :
     Complex.Gamma z * Complex.Gamma (1 - z) = Real.pi / Complex.sin (Real.pi * z) :=
   Complex.Gamma_mul_Gamma_one_sub z
+
 /-- Euler's reflection formula `Γ(x) Γ(1 - x) = π / sin (π x)` on `ℝ`. -/
 theorem gamma_reflection_euler_real (x : ℝ) :
     Real.Gamma x * Real.Gamma (1 - x) = Real.pi / Real.sin (Real.pi * x) :=
   Real.Gamma_mul_Gamma_one_sub x
+
 /-- Negative-argument Pochhammer Gamma ratio `(-a)_n = (-1)^n Γ(a + 1) / Γ(a + 1 - n)`. -/
 theorem pochhammerRising_neg_eq_gamma_div (a : ℂ) (n : ℕ)
     (ha : ∀ k : ℕ, a - (n : ℂ) + 1 ≠ -(k : ℂ)) : pochhammerRising (-a) n =
       (-1 : ℂ) ^ n * (Complex.Gamma (a + 1) / Complex.Gamma (a - (n : ℂ) + 1)) := by
   rw [pochhammerRising_neg_eq_reflect, pochhammerRising_eq_gamma_div _ n ha,
     show a - (n : ℂ) + 1 + (n : ℂ) = a + 1 by ring]
+
 /-- Legendre duplication for Pochhammer symbols: `(a)_{2n} = 4^n (a/2)_n ((a+1)/2)_n`. -/
 theorem pochhammerRising_two_mul {K : Type*} [Field K] [CharZero K] (a : K) (n : ℕ) :
     pochhammerRising a (2 * n) =
       (4 : K) ^ n * pochhammerRising (a / 2) n * pochhammerRising ((a + 1) / 2) n := by
   simp only [pochhammerRising_def]; exact Hypergeometric.ascPochhammer_two_mul_eq n a
+
 /-- Legendre's duplication formula for `Complex.Gamma` solved for `Γ(2z)`. -/
 theorem gamma_legendre_duplication_complex (z : ℂ) : Complex.Gamma (2 * z) =
     (2 : ℂ) ^ (2 * z - 1) / (Real.sqrt Real.pi : ℂ) * Complex.Gamma z *
@@ -160,6 +181,7 @@ theorem gamma_legendre_duplication_complex (z : ℂ) : Complex.Gamma (2 * z) =
   rw [mul_assoc (_ / _), Complex.Gamma_mul_Gamma_add_half z, div_mul_eq_mul_div, eq_comm,
     div_eq_iff (by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne')]
   linear_combination Complex.Gamma (2 * z) * (Real.sqrt Real.pi : ℂ) * h2
+
 /-- Legendre's duplication formula for `Real.Gamma` solved for `Γ(2x)`. -/
 theorem gamma_legendre_duplication_real (x : ℝ) : Real.Gamma (2 * x) =
     (2 : ℝ) ^ (2 * x - 1) / Real.sqrt Real.pi * Real.Gamma x * Real.Gamma (x + 1 / 2) := by
@@ -175,45 +197,54 @@ theorem gamma_legendre_duplication_real (x : ℝ) : Real.Gamma (2 * x) =
 noncomputable def hypergeomPFqSeries {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
     FormalMultilinearSeries ℂ ℂ ℂ :=
   FormalMultilinearSeries.ofScalars ℂ (fun n ↦ generalizedCoeff a b 1 n)
+
 /-- Definitional expansion of `hypergeomPFqSeries`. -/
 theorem hypergeomPFqSeries_def {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
     hypergeomPFqSeries a b =
       FormalMultilinearSeries.ofScalars ℂ (fun n ↦ generalizedCoeff a b 1 n) := by
   rw [hypergeomPFqSeries]
+
 /-- Evaluation of the `n`-th multilinear term of `hypergeomPFqSeries`. -/
 theorem hypergeomPFqSeries_apply_eq {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (z : ℂ) (n : ℕ) :
     hypergeomPFqSeries a b n (fun _ ↦ z) = generalizedCoeff a b z n := by
   rw [hypergeomPFqSeries_def, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul,
     ← generalizedCoeff_eq_mul_pow]
+
 /-- Expansion of `Hypergeometric.generalizedCoeff` in terms of `pochhammerRising`. -/
 theorem generalizedCoeff_eq_pochhammerRising {K : Type*} [Field K] {p q : ℕ} (a : Fin p → K)
     (b : Fin q → K) (z : K) (n : ℕ) : generalizedCoeff a b z n =
       ((∏ i : Fin p, pochhammerRising (a i) n) * z ^ n) /
         ((n ! : K) * ∏ j : Fin q, pochhammerRising (b j) n) := by
   simp only [generalizedCoeff_def, pochhammerRising_def]
+
 /-- Series sum of `hypergeomPFqSeries` equals the `tsum` of generalized coefficients. -/
 theorem hypergeomPFqSeries_sum_eq_tsum {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (z : ℂ) :
     (hypergeomPFqSeries a b).sum z = ∑' n : ℕ, generalizedCoeff a b z n := by
   simp only [FormalMultilinearSeries.sum, hypergeomPFqSeries_apply_eq]
+
 /-- Canonical bridge: the sum of `hypergeomPFqSeries` equals `Hypergeometric.generalized`. -/
 @[simp] theorem hypergeomPFqSeries_sum_eq_generalized {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (z : ℂ) : (hypergeomPFqSeries a b).sum z = generalized a b z := by
   rw [hypergeomPFqSeries_sum_eq_tsum, generalized_def]
+
 /-- Evaluation at the origin: `(hypergeomPFqSeries a b).sum 0 = 1`. -/
 theorem hypergeomPFqSeries_sum_zero {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
     (hypergeomPFqSeries a b).sum 0 = 1 := by
   rw [hypergeomPFqSeries_sum_eq_generalized, Hypergeometric.generalized_zero]
+
 /-- Exact series equivalence between `(2, 1)` `hypergeomPFqSeries` and
 `ordinaryHypergeometricSeries`. -/
 theorem hypergeomPFqSeries_two_one (a₀ a₁ b₀ : ℂ) :
     hypergeomPFqSeries ![a₀, a₁] ![b₀] = ordinaryHypergeometricSeries ℂ a₀ a₁ b₀ := by
   rw [hypergeomPFqSeries_def, ordinaryHypergeometricSeries]; congr 1; funext n
   simpa using generalizedCoeff_two_one_eq_ordinaryHypergeometricCoefficient a₀ a₁ b₀ (1 : ℂ) n
+
 /-- Pointwise `(2, 1)` bridge to `ordinaryHypergeometric`. -/
 theorem hypergeomPFqSeries_sum_two_one (a₀ a₁ b₀ z : ℂ) :
     (hypergeomPFqSeries ![a₀, a₁] ![b₀]).sum z = ordinaryHypergeometric a₀ a₁ b₀ z := by
   rw [hypergeomPFqSeries_sum_eq_generalized,
     Hypergeometric.generalized_two_one_eq_ordinaryHypergeometric]
+
 /-- Termwise `(1, 1)` bridge to `SpecialFunctions.confluentHypergeometricSeries`. -/
 theorem hypergeomPFqSeries_one_one_apply_confluent (a₀ b₀ z : ℂ) (n : ℕ) :
     hypergeomPFqSeries ![a₀] ![b₀] n (fun _ ↦ z) =
@@ -224,12 +255,14 @@ theorem hypergeomPFqSeries_one_one_apply_confluent (a₀ b₀ z : ℂ) (n : ℕ)
   have hcoeff : SpecialFunctions.confluentHypergeometricCoefficient a₀ b₀ n =
       (n !⁻¹ : ℂ) * (ascPochhammer ℂ n).eval a₀ * ((ascPochhammer ℂ n).eval b₀)⁻¹ := rfl
   rw [hcoeff]; ring
+
 /-- Pointwise `(1, 1)` bridge to `SpecialFunctions.confluentHypergeometric`. -/
 theorem hypergeomPFqSeries_sum_one_one_confluent (a₀ b₀ z : ℂ) :
     (hypergeomPFqSeries ![a₀] ![b₀]).sum z =
       SpecialFunctions.confluentHypergeometric a₀ b₀ z := by
   rw [hypergeomPFqSeries_sum_eq_generalized,
     Hypergeometric.generalized_one_one_eq_confluentHypergeometric]
+
 private lemma hasSum_one_sub_cpow_neg (a : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ ↦ ((ascPochhammer ℂ n).eval a / (n ! : ℂ)) * z ^ n) ((1 - z) ^ (-a)) := by
   have hsm (n : ℕ) (x : ℂ) : (descPochhammer ℤ n).smeval x = (descPochhammer ℂ n).eval x := by
@@ -242,11 +275,13 @@ private lemma hasSum_one_sub_cpow_neg (a : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     ← Complex.cpow_neg] at hsum; refine hsum.congr_fun fun n ↦ ?_
   rw [Ring.choose_eq_smul, hsm, descPochhammer_eval_eq_ascPochhammer, smul_eq_mul, div_eq_inv_mul]
   congr 3; ring
+
 /-- Elementary `(0, 0)` specialization: `${}_0F_0(; ; z) = \exp(z)` for all `z : ℂ`. -/
 theorem hypergeomPFq_zero_zero_eq_exp (z : ℂ) :
     generalized (![] : Fin 0 → ℂ) (![] : Fin 0 → ℂ) z = Complex.exp z := by
   rw [generalized_eq_gamma_prod_mul_regularizedHGFun _ (fun j ↦ Fin.elim0 j) z]
   simp [Complex.regularizedHGFun_zero_zero]
+
 /-- Binomial specialization: `${}_1F_0(a; ; z) = (1 - z)^{-a}` for `‖z‖ < 1`. -/
 theorem hypergeomPFq_one_zero_eq_one_sub_cpow_neg (a : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     generalized ![a] (![] : Fin 0 → ℂ) z = (1 - z) ^ (-a) := by
@@ -258,6 +293,7 @@ theorem hypergeomPFq_one_zero_eq_one_sub_cpow_neg (a : ℂ) {z : ℂ} (hz : ‖z
 private lemma nonneg_cast_norm (n : ℕ) : ‖(n : ℂ) + 1‖ = (n : ℝ) + 1 := by
   simpa [Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)] using
     Complex.norm_real ((n : ℝ) + 1)
+
 private lemma hasSum_generalized_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : NonResonantLower b) (z : ℂ) :
     HasSum (fun m : ℕ ↦ generalizedCoeff a b 1 m * z ^ m) (generalized a b z) := by
@@ -266,6 +302,7 @@ private lemma hasSum_generalized_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p �
     (b := Multiset.ofList (List.ofFn b)) (by simpa using hpq) z).mul_left _).congr_fun fun m ↦ ?_
   rw [← generalizedCoeff_eq_mul_pow,
     ← gamma_prod_mul_regularizedHGFunCoeff_eq_generalizedCoeff a b z m hb]; ring
+
 private lemma analyticOnNhd_generalized_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : NonResonantLower b) : AnalyticOnNhd ℂ (generalized a b) Set.univ := by
   let A := Multiset.ofList (List.ofFn a); let B := Multiset.ofList (List.ofFn b)
@@ -280,6 +317,7 @@ private lemma analyticOnNhd_generalized_of_le {p q : ℕ} (hpq : p ≤ q) (a : F
     funext fun z ↦ generalized_eq_gamma_prod_mul_regularizedHGFun a hb z]
   exact (analyticOnNhd_const (v := ∏ j : Fin q, Complex.Gamma (b j))).mul
     (by simpa [Metric.eball_top] using hfps.analyticOnNhd)
+
 /-- Terminating polynomial representation of `${}_pF_q$` when an upper parameter equals `-m`. -/
 theorem hypergeomPFq_terminating_poly {p q m : ℕ} {a : Fin p → ℂ} (b : Fin q → ℂ)
     {i₀ : Fin p} (ha : a i₀ = -(m : ℂ)) :
@@ -306,6 +344,7 @@ theorem hypergeomPFq_terminating_poly {p q m : ℕ} {a : Fin p → ℂ} (b : Fin
       fun z ↦ by
         rw [hsum_eq z]; change _ = (evalRingHom z) P; rw [map_sum]
         exact sum_congr rfl fun k _ ↦ by simp⟩⟩
+
 private lemma summable_norm_generalizedCoeff_of_lt_radius {p q : ℕ} (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : NonResonantLower b) {z : ℂ} (hz : (‖z‖₊ : ENNReal) <
       (Complex.regularizedHGFunSeries (Multiset.ofList (List.ofFn a))
@@ -317,6 +356,7 @@ private lemma summable_norm_generalizedCoeff_of_lt_radius {p q : ℕ} (a : Fin p
     ‖∏ j : Fin q, Complex.Gamma (b j)‖).congr fun k ↦ ?_
   simp [← gamma_prod_mul_regularizedHGFunCoeff_eq_generalizedCoeff a b z k hb,
     Complex.regularizedHGFunSeries]; ring
+
 /-- Absolute summability of `${}_pF_q$` on all of `ℂ` in the entire regime `p ≤ q`. -/
 theorem hypergeomPFq_summable_norm_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) (z : ℂ) :
@@ -324,6 +364,7 @@ theorem hypergeomPFq_summable_norm_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p 
   summable_norm_generalizedCoeff_of_lt_radius a (fun j n h ↦ hb j n (by linear_combination h))
     (by rw [Complex.radius_regularizedHGFunSeries_eq_top (by simpa using hpq)]
         exact ENNReal.coe_lt_top)
+
 /-- Absolute summability of `${}_pF_q$` on the open unit disk `‖z‖ < 1` when `p = q + 1`. -/
 theorem hypergeomPFq_summable_norm_of_eq_succ {p q : ℕ} (hpq : p = q + 1) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -331,18 +372,22 @@ theorem hypergeomPFq_summable_norm_of_eq_succ {p q : ℕ} (hpq : p = q + 1) (a :
   summable_norm_generalizedCoeff_of_lt_radius a (fun j n h ↦ hb j n (by linear_combination h))
     ((show (‖z‖₊ : ENNReal) < 1 by exact_mod_cast hz).trans_le
       (Complex.radius_regularizedHGFunSeries_ge_one (by simpa using hpq)))
+
 private lemma tendsto_div_natCast_zero (w : ℂ) : Tendsto (fun n : ℕ ↦ w / (n : ℂ)) atTop (𝓝 0) :=
   tendsto_zero_iff_norm_tendsto_zero.mpr (by
     simpa [norm_div] using tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ)))
+
 private lemma tendsto_norm_one_add_div_nat (w : ℂ) :
     Tendsto (fun n : ℕ ↦ ‖(1 : ℂ) + w / (n : ℂ)‖) atTop (𝓝 1) := by
   simpa using ((tendsto_const_nhds (x := (1 : ℂ))).add (tendsto_div_natCast_zero w)).norm
+
 private lemma tendsto_prod_one {ι : Type*} (s : Finset ι) {f : ι → ℕ → ℝ}
     (hf : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 1)) : Tendsto (fun n ↦ ∏ i ∈ s, f i n) atTop (𝓝 1) := by
   classical
   induction s using Finset.induction_on with | empty => simp | insert a s ha ih =>
     simpa [prod_insert ha] using (hf a (mem_insert_self a s)).mul
       (ih fun i hi ↦ hf i (mem_insert_of_mem hi))
+
 private lemma tendsto_nat_mul_norm_one_add_div_sub_one (w : ℂ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) * (‖(1 : ℂ) + w / (n : ℂ)‖ - 1)) atTop (𝓝 w.re) := by
   have hquot : Tendsto (fun n : ℕ ↦ (2 * w.re + ‖w‖ ^ 2 / (n : ℝ)) /
@@ -357,6 +402,7 @@ private lemma tendsto_nat_mul_norm_one_add_div_sub_one (w : ℂ) :
     simp [Complex.div_natCast_re, Complex.div_natCast_im]; field_simp [Nat.cast_ne_zero.mpr hn]
     ring
   linear_combination -hsq
+
 private lemma tendsto_nat_mul_prod_sub_one {ι : Type*} (s : Finset ι) (f : ι → ℕ → ℝ) (L : ι → ℝ)
     (hf1 : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 1))
     (hfL : ∀ i ∈ s, Tendsto (fun n : ℕ ↦ (n : ℝ) * (f i n - 1)) atTop (𝓝 (L i))) :
@@ -367,6 +413,7 @@ private lemma tendsto_nat_mul_prod_sub_one {ι : Type*} (s : Finset ι) (f : ι 
     have h1 := ((hfL a (mem_insert_self a s)).mul (tendsto_prod_one s hf1_s)).add
       (ih hf1_s fun i hi ↦ hfL i (mem_insert_of_mem hi))
     rw [mul_one, ← sum_insert ha] at h1; exact h1.congr fun n ↦ by rw [prod_insert ha]; ring
+
 private lemma tendsto_prod_norm_one_add_div {m : ℕ} (v : Fin m → ℂ) :
     Tendsto (fun n : ℕ ↦ ∏ i : Fin m, ‖(1 : ℂ) + v i / (n : ℂ)‖) atTop (𝓝 1) ∧
     Tendsto (fun n : ℕ ↦ (n : ℝ) * ((∏ i : Fin m, ‖(1 : ℂ) + v i / (n : ℂ)‖) - 1)) atTop
@@ -375,12 +422,14 @@ private lemma tendsto_prod_norm_one_add_div {m : ℕ} (v : Fin m → ℂ) :
    tendsto_nat_mul_prod_sub_one univ (fun i n ↦ ‖(1 : ℂ) + v i / (n : ℂ)‖) (fun i ↦ (v i).re)
      (fun i _ ↦ tendsto_norm_one_add_div_nat (v i))
      (fun i _ ↦ tendsto_nat_mul_norm_one_add_div_sub_one (v i))⟩
+
 private lemma norm_prod_add_natCast {m : ℕ} (v : Fin m → ℂ) {n : ℕ} (hn : n ≠ 0) :
     (∏ i : Fin m, ‖v i + (n : ℂ)‖) = (n : ℝ) ^ m * ∏ i : Fin m, ‖(1 : ℂ) + v i / (n : ℂ)‖ := by
   have hfac (w : ℂ) : ‖w + (n : ℂ)‖ = (n : ℝ) * ‖(1 : ℂ) + w / (n : ℂ)‖ := by
     rw [show w + (n : ℂ) = (n : ℂ) * ((1 : ℂ) + w / (n : ℂ)) by
       field_simp [Nat.cast_ne_zero.mpr hn]; ring, norm_mul, Complex.norm_natCast]
   simp only [hfac, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]
+
 private lemma generalizedCoeff_ne_zero_of_ne_neg_nat {p q : ℕ}
     {a : Fin p → ℂ} (ha : ∀ i, ∀ n : ℕ, a i ≠ -(n : ℂ))
     {b : Fin q → ℂ} (hb : ∀ j, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : z ≠ 0) (n : ℕ) :
@@ -390,6 +439,7 @@ private lemma generalizedCoeff_ne_zero_of_ne_neg_nat {p q : ℕ}
     (pow_ne_zero n hz)) (mul_ne_zero (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
     (prod_ne_zero_iff.mpr fun j _ ↦
       ascPochhammer_eval_ne_zero fun m _ h ↦ hb j m (by linear_combination h)))
+
 private lemma tendsto_raabe_generalizedCoeff {p q : ℕ} (hpq : p = q + 1)
     {a : Fin p → ℂ} (ha : ∀ i, ∀ n : ℕ, a i ≠ -(n : ℂ))
     {b : Fin q → ℂ} (hb : ∀ j, ∀ n : ℕ, b j ≠ -(n : ℂ)) :
@@ -419,6 +469,7 @@ private lemma tendsto_raabe_generalizedCoeff {p q : ℕ} (hpq : p = q + 1)
   generalize (∏ j : Fin q, ‖(1 : ℂ) + b j / (n : ℂ)‖) = Pb
   generalize (∏ i : Fin (q + 1), ‖(1 : ℂ) + a i / (n : ℂ)‖) = Pa at hDn ⊢
   field_simp [Nat.cast_ne_zero.mpr hn, hDn.ne']; ring
+
 /-- Absolute summability of `${}_pF_q$` on `‖z‖ ≤ 1` when `p = q + 1` and `0 < (∑ b - ∑ a).re`. -/
 theorem hypergeomPFq_summable_norm_closedBall_of_eq_succ {p q : ℕ} (hpq : p = q + 1)
     (a : Fin p → ℂ) {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ))
@@ -435,6 +486,7 @@ theorem hypergeomPFq_summable_norm_closedBall_of_eq_succ {p q : ℕ} (hpq : p = 
       (tendsto_raabe_generalizedCoeff hpq hterm hb))
   rw [generalizedCoeff_eq_mul_pow, norm_mul, norm_pow]
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg z) hz)
+
 /-- Non-terminating divergence of `${}_{q+1}F_q$` outside the closed unit disk (`1 < ‖z‖`). -/
 theorem hypergeomPFq_not_summable_of_eq_succ_of_one_lt_norm {p q : ℕ} (hpq : p = q + 1)
     {a : Fin p → ℂ} (ha : ∀ i : Fin p, ∀ n : ℕ, a i ≠ -(n : ℂ))
@@ -455,6 +507,7 @@ theorem hypergeomPFq_not_summable_of_eq_succ_of_one_lt_norm {p q : ℕ} (hpq : p
       Tendsto (fun k ↦ ‖Complex.regularizedHGFunCoeff A B k * z ^ k‖) atTop (𝓝 0)).congr
       fun k ↦ by simp [Complex.regularizedHGFunSeries])
   linarith [(by exact_mod_cast hle : ‖z‖ ≤ 1)]
+
 private lemma not_summable_generalizedCoeff_of_gt {p q : ℕ} (hpq : q + 1 < p)
     {a : Fin p → ℂ} (ha : ∀ i, ∀ n : ℕ, a i ≠ -(n : ℂ))
     {b : Fin q → ℂ} (hb : ∀ j, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : z ≠ 0) :
@@ -485,6 +538,7 @@ private lemma not_summable_generalizedCoeff_of_gt {p q : ℕ} (hpq : q + 1 < p)
     ((by simpa [Nat.cofinite_eq_atTop] using hs.tendsto_cofinite_zero.norm :
       Tendsto (fun n ↦ ‖generalizedCoeff a b z n‖) atTop (𝓝 0)).comp
       ((tendsto_add_atTop_nat N).congr fun k ↦ add_comm k N)) hmono)
+
 /-- **Complete four-regime convergence trichotomy for `${}_pF_q(a; b; z)$`**. -/
 theorem hypergeomPFq_convergence_trichotomy {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) : (∀ (i₀ : Fin p) (m : ℕ), a i₀ = -(m : ℂ) →
@@ -525,9 +579,11 @@ theorem hypergeomPFq_convergence_trichotomy {p q : ℕ} (a : Fin p → ℂ) (b :
 private lemma nonResonantLower_of {q : ℕ} {b : Fin q → ℂ}
     (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) : NonResonantLower b :=
   fun j n h ↦ hb j n (by linear_combination h)
+
 private lemma nonResonantLower_succ {q : ℕ} {b : Fin q → ℂ} (hb : NonResonantLower b) :
     NonResonantLower (fun j ↦ b j + 1) := fun j m ↦ by
   simpa [add_assoc, Nat.cast_succ, add_comm (1 : ℂ)] using hb j (m + 1)
+
 private lemma evalThetaOp_comp_const_mul (P : ℂ[X]) (R : ℂ) {g : ℂ → ℂ} {u : ℂ}
     (hg : AnalyticAt ℂ g (R * u)) :
     evalThetaOp P (fun w ↦ g (R * w)) u = evalThetaOp P g (R * u) := by
@@ -548,6 +604,7 @@ private lemma evalThetaOp_comp_const_mul (P : ℂ[X]) (R : ℂ) {g : ℂ → ℂ
         Hypergeometric.eulerThetaOp_apply, Hypergeometric.eulerThetaOp_apply, hcomp.deriv]; ring
   rw [Hypergeometric.evalThetaOp_def, Hypergeometric.evalThetaOp_def, Polynomial.sum_def,
     Polynomial.sum_def]; exact sum_congr rfl fun k _ ↦ by rw [hiter k hg]
+
 private lemma hasSum_evalThetaOp_pow_series_ball {R : ℝ} (hR : 0 < R) (P : ℂ[X])
     {c : ℕ → ℂ} {g : ℂ → ℂ} (hg : ∀ w, ‖w‖ < R → HasSum (fun m : ℕ ↦ c m * w ^ m) (g w))
     (hga : ∀ w, ‖w‖ < R → AnalyticAt ℂ g w) {z : ℂ} (hz : ‖z‖ < R) :
@@ -563,6 +620,7 @@ private lemma hasSum_evalThetaOp_pow_series_ball {R : ℝ} (hR : 0 < R) (P : ℂ
   have hRz : (R : ℂ) * (z / (R : ℂ)) = z := mul_div_cancel₀ z hRc
   rw [evalThetaOp_comp_const_mul P (R : ℂ) (by rw [hRz]; exact hga z hz), hRz] at hsum
   refine hsum.congr_fun fun m ↦ ?_; rw [div_pow]; field_simp [pow_ne_zero m hRc]
+
 private lemma hypergeomPFq_eulerTheta_ode_of_ball {p q : ℕ} {R : ℝ} (hR : 0 < R)
     (a : Fin p → ℂ) {b : Fin q → ℂ} (hb : NonResonantLower b)
     (hsum : ∀ w, ‖w‖ < R → HasSum (fun m ↦ generalizedCoeff a b 1 m * w ^ m) (generalized a b w))
@@ -585,6 +643,7 @@ private lemma hypergeomPFq_eulerTheta_ode_of_ball {p q : ℕ} {R : ℝ} (hR : 0 
   simp_rw [show ∀ u : ℂ, (m : ℂ) + 1 + (u - 1) = u + (m : ℂ) from fun u ↦ by ring,
     show ∀ u : ℂ, (m : ℂ) + u = u + (m : ℂ) from fun u ↦ add_comm _ _]
   rw [add_comm (1 : ℂ) (m : ℂ), hstep, mul_one, pow_succ]; ring
+
 /-- **Generalized `${}_pF_q$` Euler-`ϑ` differential equation in the entire regime `p ≤ q`**. -/
 theorem hypergeomPFq_eulerTheta_ode_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) (z : ℂ) :
@@ -594,6 +653,7 @@ theorem hypergeomPFq_eulerTheta_ode_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p
     (fun w _ ↦ hasSum_generalized_of_le hpq a (nonResonantLower_of hb) w)
     (fun w _ ↦ analyticOnNhd_generalized_of_le hpq a (nonResonantLower_of hb) w trivial)
     (by linarith)
+
 /-- **Generalized `${}_{q+1}F_q$` Euler-`ϑ` differential equation on `Metric.ball 0 1`**. -/
 theorem hypergeomPFq_eulerTheta_ode_of_eq_succ {p q : ℕ} (hpq : p = q + 1) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -603,6 +663,7 @@ theorem hypergeomPFq_eulerTheta_ode_of_eq_succ {p q : ℕ} (hpq : p = q + 1) (a 
     (fun w hw ↦ hasSum_generalized_of_norm_lt_one (by omega) a (nonResonantLower_of hb) hw)
     (fun w hw ↦ analyticOnNhd_generalized_ball_of_le (by omega) a (nonResonantLower_of hb) w
       (by simpa [mem_ball, dist_zero_right] using hw)) hz
+
 /-- **Generalized `${}_pF_q$` Euler-`ϑ` ODE in the terminating polynomial regime**. -/
 theorem hypergeomPFq_eulerTheta_ode_terminating {p q m : ℕ} {a : Fin p → ℂ} {b : Fin q → ℂ}
     (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) {i₀ : Fin p} (ha : a i₀ = -(m : ℂ)) (z : ℂ) :
@@ -612,6 +673,7 @@ theorem hypergeomPFq_eulerTheta_ode_terminating {p q m : ℕ} {a : Fin p → ℂ
   exact hypergeomPFq_eulerTheta_ode_of_ball (by positivity : 0 < ‖z‖ + 1) a
     (nonResonantLower_of hb) (fun w _ ↦ (hterm.2.1 w).congr_fun fun k ↦
       (generalizedCoeff_eq_mul_pow a b w k).symm) (fun w _ ↦ hterm.2.2.1 w trivial) (by linarith)
+
 /-- Bridge to `Hypergeometric.hypergeometricDiffOp` on `Metric.ball 0 1`. -/
 theorem hypergeomPFq_diffOp_eq_zero_of_eq_succ {q : ℕ} (a : Fin (q + 1) → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -620,6 +682,7 @@ theorem hypergeomPFq_diffOp_eq_zero_of_eq_succ {q : ℕ} (a : Fin (q + 1) → �
     show hypergeometricPolyRight (Fin.cons (1 : ℂ) b) = X * hypergeometricPolyRight b by
       simp [Hypergeometric.hypergeometricPolyRight_def, Fin.prod_univ_succ],
     hypergeomPFq_eulerTheta_ode_of_eq_succ rfl a hb hz, sub_self]
+
 private lemma hypergeomPFq_deriv_of_ball {p q : ℕ} {R : ℝ} (hR : 0 < R) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : NonResonantLower b)
     (hsum : ∀ w, ‖w‖ < R → HasSum (fun m ↦ generalizedCoeff a b 1 m * w ^ m) (generalized a b w))
@@ -658,6 +721,7 @@ private lemma hypergeomPFq_deriv_of_ball {p q : ℕ} {R : ℝ} (hR : 0 < R) (a :
     filter_upwards [nhdsWithin_le_nhds (ball_mem_nhds 0 hR), self_mem_nhdsWithin] with w hw hw0
     exact (hne w (by simpa [mem_ball] using hw) hw0).symm
   · exact hne z hz hz0
+
 /-- Explicit derivative formula for `${}_pF_q$` on all of `ℂ` when `p ≤ q`. -/
 theorem hypergeomPFq_deriv_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) (z : ℂ) :
@@ -669,6 +733,7 @@ theorem hypergeomPFq_deriv_of_le {p q : ℕ} (hpq : p ≤ q) (a : Fin p → ℂ)
     (fun w _ ↦ hasSum_generalized_of_le hpq _ (nonResonantLower_succ (nonResonantLower_of hb)) w)
     (analyticOnNhd_generalized_of_le hpq _ (nonResonantLower_succ (nonResonantLower_of hb)) 0
       trivial) (by linarith)
+
 /-- Explicit derivative formula for `${}_{q+1}F_q$` on `Metric.ball 0 1`. -/
 theorem hypergeomPFq_deriv_of_eq_succ {p q : ℕ} (hpq : p = q + 1) (a : Fin p → ℂ)
     {b : Fin q → ℂ} (hb : ∀ j : Fin q, ∀ n : ℕ, b j ≠ -(n : ℂ)) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -688,12 +753,15 @@ Chu–Vandermonde, and Gauss Summation -/
 
 private lemma sub_one_ne_zero_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : w - 1 ≠ 0 := fun h ↦
   hw.ne (by rw [sub_eq_zero.mp h, norm_one])
+
 private lemma ne_neg_nat_of_re_pos {w : ℂ} (hw : 0 < w.re) (n : ℕ) : w ≠ -(n : ℂ) := fun h ↦ by
   have := congrArg Complex.re h; simp at this; linarith
+
 private lemma ordinaryHypergeometric_symm_local {𝕂 𝔸 : Type*} [Field 𝕂] [Ring 𝔸]
     [Algebra 𝕂 𝔸] [TopologicalSpace 𝔸] [IsTopologicalRing 𝔸] (a b c : 𝕂) (x : 𝔸) :
     ordinaryHypergeometric a b c x = ordinaryHypergeometric b a c x := by
   simp only [ordinaryHypergeometric, ordinaryHypergeometricSeries_symm]
+
 /-- Initial derivative of Gauss's `${}_2F_1$` at the origin: `deriv (₂F₁ a b c) 0 = a * b / c`. -/
 theorem gauss2F1_deriv_zero (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) :
     deriv (ordinaryHypergeometric a b c) 0 = a * b / c := by
@@ -704,6 +772,7 @@ theorem gauss2F1_deriv_zero (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n :
     Fin.prod_univ_two, Fin.prod_univ_one] at h
   simpa only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     Hypergeometric.generalized_zero, mul_one] using h
+
 /-- **Gauss's second-order hypergeometric ODE** on `Metric.ball (0 : ℂ) 1` when `c ∉ -ℕ`. -/
 theorem gauss2F1_ode (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
@@ -714,6 +783,7 @@ theorem gauss2F1_ode (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
   simpa [Function.iterate_succ, Function.iterate_zero, Function.comp_apply] using
     TauCeti.ordinaryHypergeometric_gaussEquation_of_norm_lt_one a b c
       (fun k h ↦ hc k (by linear_combination h)) hz
+
 /-- **Pole-free Chu–Vandermonde identity** in any commutative ring `R`. -/
 theorem chu_vandermonde_commRing {R : Type*} [CommRing R] (n : ℕ) (b c : R) :
     ∑ k ∈ range (n + 1), (n.choose k : R) * (-1 : R) ^ k *
@@ -721,6 +791,7 @@ theorem chu_vandermonde_commRing {R : Type*} [CommRing R] (n : ℕ) (b c : R) :
       pochhammerRising (c - b) n := by
   rw [pochhammerRising_def, ← TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer n b c]
   exact sum_congr rfl fun k _ ↦ by simp only [pochhammerRising_def]; ring
+
 /-- **Algebraic Chu–Vandermonde identity** over any characteristic-zero field `K`. -/
 theorem chu_vandermonde_field {K : Type*} [Field K] [CharZero K] (n : ℕ) (b : K) {c : K}
     (hc : ∀ k < n, c + (k : K) ≠ 0) :
@@ -736,6 +807,7 @@ theorem chu_vandermonde_field {K : Type*} [Field K] [CharZero K] (n : ℕ) (b : 
     Nat.cast_ne_zero.mpr k.factorial_ne_zero]
   rw [← (by exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose n k ▸
     mul_comm (n.choose k) (k !) : (n.choose k : K) * (k ! : K) = (n.descFactorial k : K))]; ring
+
 /-- **Analytic Chu–Vandermonde identity** for `ordinaryHypergeometric` at `z = 1` over `ℂ`. -/
 theorem chu_vandermonde_complex (n : ℕ) (b : ℂ) {c : ℂ} (hc : ∀ k < n, c + (k : ℂ) ≠ 0) :
     HasSum (ordinaryHypergeometricCoefficient (-(n : ℂ)) b c)
@@ -750,6 +822,7 @@ theorem chu_vandermonde_complex (n : ℕ) (b : ℂ) {c : ℂ} (hc : ∀ k < n, c
       simp [ordinaryHypergeometricCoefficient, ascPochhammer_eval_neg_natCast_of_lt
         (show n < k by rw [mem_range, not_lt] at hk; omega)],
     by rw [Hypergeometric.ordinaryHypergeometric_neg_nat]; simpa using hfin⟩
+
 private lemma exists_poly_bound_ascPochhammer_div (v c : ℂ) : ∃ C M : ℝ, 0 ≤ C ∧ 0 ≤ M ∧ ∀ k : ℕ,
     ‖(ascPochhammer ℂ k).eval v / (ascPochhammer ℂ k).eval c‖ ≤ C * (1 + (k : ℝ)) ^ M := by
   obtain ⟨K, hK⟩ := exists_nat_gt (-c.re); have hcK : 0 < (c + (K : ℂ)).re := by simp; linarith
@@ -771,6 +844,7 @@ private lemma exists_poly_bound_ascPochhammer_div (v c : ℂ) : ∃ C M : ℝ, 0
     exact (mul_le_mul_of_nonneg_left hbd (norm_nonneg _)).trans (by
       rw [← mul_assoc]; exact mul_le_mul (le_max_left _ _) (Real.rpow_le_rpow (by positivity)
         (by push_cast; linarith [Nat.cast_nonneg (α := ℝ) K]) (by positivity)) (by positivity) hC)
+
 private lemma ordinaryHypergeometric_pfaff_small (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     {z : ℂ} (hz : ‖z‖ < 1 / 2) : ordinaryHypergeometric a b c z =
       (1 - z) ^ (-a) * ordinaryHypergeometric a (c - b) c (z / (z - 1)) := by
@@ -846,6 +920,7 @@ private lemma ordinaryHypergeometric_pfaff_small (a b : ℂ) {c : ℂ} (hc : ∀
   rw [hinner, smul_eq_mul, neg_add, Complex.cpow_add _ _ h1mz, show z / (z - 1) = (-1 : ℂ) * z *
     (1 - z)⁻¹ by field_simp [hzm1, h1mz]; ring, mul_pow, mul_pow]
   simp only [Complex.cpow_neg, Complex.cpow_natCast, inv_pow]; ring
+
 /-- **Complex Pfaff transformation**: for `c ∉ -ℕ`, `‖z‖ < 1`, and `‖z / (z - 1)‖ < 1`. -/
 theorem gauss2F1_pfaff_transform_complex (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     {z : ℂ} (hz : ‖z‖ < 1) (hz' : ‖z / (z - 1)‖ < 1) : ordinaryHypergeometric a b c z =
@@ -875,6 +950,7 @@ theorem gauss2F1_pfaff_transform_complex (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ
     Set.inter_subset_left).eqOn_of_preconnected_of_eventuallyEq hRHS_an ((convex_ball (0 : ℂ)
       1).inter (convex_halfSpace_lt Complex.reCLM.isLinear (1 / 2))).isPreconnected (by simp) hev
     ⟨by simpa [mem_ball, dist_zero_right] using hz, (hre_iff z hz).mp hz'⟩
+
 /-- **Complex Euler transformation**: for `c ∉ -ℕ` and `‖z‖ < 1`. -/
 theorem gauss2F1_euler_transform_complex (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     {z : ℂ} (hz : ‖z‖ < 1) : ordinaryHypergeometric a b c z =
@@ -908,6 +984,7 @@ theorem gauss2F1_euler_transform_complex (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ
       ← Complex.cpow_add _ _ h1mw, show -a + (c - b) = c - a - b by ring]
   exact (analyticOnNhd_ordinaryHypergeometric (𝔸 := ℂ) a b c).eqOn_of_preconnected_of_eventuallyEq
     hRHS_an (convex_ball (0 : ℂ) 1).isPreconnected (by simp) hev (by simpa [mem_ball] using hz)
+
 private lemma ordinaryHypergeometric_ofReal (a b c x : ℝ) (hx : |x| < 1) :
     ((ordinaryHypergeometric a b c x : ℝ) : ℂ) =
       ordinaryHypergeometric (a : ℂ) (b : ℂ) (c : ℂ) (x : ℂ) := by
@@ -929,6 +1006,7 @@ private lemma ordinaryHypergeometric_ofReal (a b c x : ℝ) (hx : |x| < 1) :
   change ordinaryHypergeometricCoefficient (a : ℂ) (b : ℂ) (c : ℂ) n * (x : ℂ) ^ n =
     Complex.ofRealCLM (ordinaryHypergeometricCoefficient a b c n * x ^ n)
   simp [ordinaryHypergeometricCoefficient, hpoch]
+
 /-- **Real Pfaff transformation**: for `c ∉ -ℕ` and `-1 < x < 1/2`. -/
 theorem gauss2F1_pfaff_transform_real (a b : ℝ) {c : ℝ} (hc : ∀ n : ℕ, c ≠ -(n : ℝ))
     {x : ℝ} (hx₁ : -1 < x) (hx₂ : x < 1 / 2) : ordinaryHypergeometric a b c x =
@@ -945,6 +1023,7 @@ theorem gauss2F1_pfaff_transform_real (a b : ℝ) {c : ℝ} (hc : ∀ n : ℕ, c
     Complex.ofReal_mul, ordinaryHypergeometric_ofReal a (c - b) c (x / (x - 1)) hfrac,
     show (1 : ℂ) - (x : ℂ) = ((1 - x : ℝ) : ℂ) by simp,
     Complex.ofReal_cpow (by linarith : 0 ≤ 1 - x)]; push_cast; rfl
+
 /-- **Real Euler transformation**: for `c ∉ -ℕ` and `|x| < 1`. -/
 theorem gauss2F1_euler_transform_real (a b : ℝ) {c x : ℝ} (hc : ∀ n : ℕ, c ≠ -(n : ℝ))
     (hx : |x| < 1) : ordinaryHypergeometric a b c x =
@@ -955,6 +1034,7 @@ theorem gauss2F1_euler_transform_real (a b : ℝ) {c x : ℝ} (hc : ∀ n : ℕ,
       (by simpa [Complex.norm_real] using hx), Complex.ofReal_mul,
     ordinaryHypergeometric_ofReal (c - a) (c - b) c x hx, ← Complex.ofReal_sub,
     Complex.ofReal_cpow (by linarith [(abs_lt.mp hx).2] : 0 ≤ 1 - x)]; simp
+
 /-- **Complex Euler Beta integral representation** of `₂F₁(a, b; c; z)` on `0..1`. -/
 theorem gauss2F1_euler_integral_complex {a b c z : ℂ} (hb : 0 < b.re) (hbc : b.re < c.re)
     (hz : ‖z‖ < 1) : ordinaryHypergeometric a b c z =
@@ -1015,6 +1095,7 @@ theorem gauss2F1_euler_integral_complex {a b c z : ℂ} (hb : 0 < b.re) (hbc : b
     Complex.Gamma_ne_zero (ne_neg_nat_of_re_pos hcb), Complex.Gamma_ne_zero
       (ne_neg_nat_of_re_pos hc_pos), ascPochhammer_eval_ne_zero_of_re_pos hc_pos n,
     Nat.cast_ne_zero.2 n.factorial_ne_zero]
+
 /-- **Real Euler Beta integral representation** of `₂F₁(a, b; c; x)` on `0..1`. -/
 theorem gauss2F1_euler_integral_real (a : ℝ) {b c x : ℝ} (hb : 0 < b) (hbc : b < c)
     (hx : |x| < 1) : ordinaryHypergeometric a b c x =
@@ -1034,6 +1115,7 @@ theorem gauss2F1_euler_integral_real (a : ℝ) {b c x : ℝ} (hb : 0 < b) (hbc :
     Complex.ofReal_cpow (by linarith [ht.2] : 0 ≤ 1 - t),
     Complex.ofReal_cpow (by nlinarith [ht.1, ht.2, (abs_lt.mp hx).2] : 0 ≤ 1 - x * t),
     Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_neg, mul_comm (t : ℂ) (x : ℂ)]
+
 private lemma tendsto_nat_mul_log_one_add_div (w : ℂ) :
     Tendsto (fun k : ℕ ↦ ((k : ℂ) + w - 1 / 2) * Complex.log (1 + w / (k : ℂ))) atTop (𝓝 w) := by
   have h1 : Tendsto (fun k : ℕ ↦ (k : ℂ) * Complex.log (1 + w / (k : ℂ))) atTop (𝓝 w) := by
@@ -1054,6 +1136,7 @@ private lemma tendsto_nat_mul_log_one_add_div (w : ℂ) :
     simpa [Complex.log_one] using ((Complex.hasDerivAt_log
       (by simp : (1 : ℂ) ∈ Complex.slitPlane)).continuousAt.tendsto.comp h0).const_mul (w - 1 / 2)
   simpa using (h1.add h2).congr fun k ↦ by ring
+
 private lemma tendsto_gamma_ratio_four (α β γ δ : ℂ) (hsum : α + β = γ + δ) :
     Tendsto (fun k : ℕ ↦ Complex.Gamma ((k : ℂ) + α) * Complex.Gamma ((k : ℂ) + β) /
         (Complex.Gamma ((k : ℂ) + γ) * Complex.Gamma ((k : ℂ) + δ))) atTop (𝓝 1) := by
@@ -1098,6 +1181,7 @@ private lemma tendsto_gamma_ratio_four (α β γ δ : ℂ) (hsum : α + β = γ 
   simp only [sub_eq_add_neg, Complex.exp_add, Complex.exp_neg, TauCeti.exp_logGamma (Or.inl hα),
     TauCeti.exp_logGamma (Or.inl hβ), TauCeti.exp_logGamma (Or.inl hγ),
     TauCeti.exp_logGamma (Or.inl hδ)]; ring
+
 private lemma summable_norm_ordinaryHypergeometricCoefficient_complex {a b c : ℂ}
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (hcab : 0 < (c - a - b).re) :
     Summable (fun n ↦ ‖ordinaryHypergeometricCoefficient a b c n‖) :=
@@ -1105,6 +1189,7 @@ private lemma summable_norm_ordinaryHypergeometricCoefficient_complex {a b c : �
     (fun j n ↦ by fin_cases j; exact hc n) (by simpa [Fin.sum_univ_one, Fin.sum_univ_two,
       sub_sub] using hcab) (z := 1) (by simp)).congr fun n ↦ by
     rw [generalizedCoeff_two_one_eq_ordinaryHypergeometricCoefficient, one_pow, mul_one]
+
 private lemma tendsto_natCast_mul_ordinaryHypergeometricCoefficient_zero_complex {a b c : ℂ}
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (hcab : 0 < (c - a - b).re) :
     Tendsto (fun n : ℕ ↦ ((n : ℂ) + 1) * ordinaryHypergeometricCoefficient a b c (n + 1))
@@ -1150,6 +1235,7 @@ private lemma tendsto_natCast_mul_ordinaryHypergeometricCoefficient_zero_complex
         fun k ↦ by simp [hL_pos.ne', add_comm N k])))
   exact (tendsto_add_atTop_iff_nat N).mp ((hL_zero ▸ tendsto_atTop_ciInf hv_anti hv_bdd).congr
     fun k ↦ by simp [v, add_comm N k])
+
 private lemma tsum_ordinaryHypergeometricCoefficient_step_complex {a b c : ℂ}
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (hcab : 0 < (c - a - b).re) :
     (∑' n : ℕ, ordinaryHypergeometricCoefficient a b c n) =
@@ -1186,6 +1272,7 @@ private lemma tsum_ordinaryHypergeometricCoefficient_step_complex {a b c : ℂ}
           hc hcab).const_mul c)).neg)
   rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero hc0
     (fun h ↦ by rw [h, Complex.zero_re] at hcab; exact hcab.false))]; linear_combination hdiff
+
 /-- **Gauss's summation theorem at `z = 1`**: when `c ∉ -ℕ` and `0 < (c - a - b).re`. -/
 theorem gauss2F1_summation_one (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(n : ℂ))
     (hcab : 0 < (c - a - b).re) : HasSum (ordinaryHypergeometricCoefficient a b c)
@@ -1274,6 +1361,7 @@ theorem gauss2F1_summation_one (a b : ℂ) {c : ℂ} (hc : ∀ n : ℕ, c ≠ -(
       Complex.Gamma_ne_zero hc, Complex.Gamma_ne_zero (ne_neg_nat_of_re_pos hcab)]
   exact tendsto_nhds_unique (tendsto_const_nhds (x := F c) (f := atTop))
     (by simpa only [mul_one] using (hratio_lim.mul hF_lim).congr fun k ↦ (hiter k).symm)
+
 /-- **Master theorem for Gauss's `${}_2F_1$`**: packages ODE, Beta integral, Chu–Vandermonde,
 and Gauss summation at `z = 1`. -/
 theorem gauss2F1_ode_eulerIntegral_summation (a b c : ℂ) (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) :
@@ -1310,6 +1398,7 @@ theorem chu_vandermonde_two_witness :
   have hrhs : pochhammerRising ((4 : ℚ) - 1) 2 / pochhammerRising (4 : ℚ) 2 = 3 / 5 := by
     simp only [pochhammerRising_eq_prod, prod_range_succ, prod_range_zero]; norm_num
   exact ⟨(chu_vandermonde_field (K := ℚ) 2 1 (c := 4) fun _ _ ↦ by positivity).trans hrhs, hrhs⟩
+
 /-- Concrete Gauss summation evaluation `₂F₁(1/2, 1/2; 3/2; 1) = π / 2`. -/
 theorem gauss2F1_half_half_three_halves_one :
     HasSum (ordinaryHypergeometricCoefficient (1 / 2 : ℂ) (1 / 2) (3 / 2)) ((Real.pi : ℂ) / 2) ∧
@@ -1327,10 +1416,12 @@ theorem gauss2F1_half_half_three_halves_one :
     push_cast; ring
   rw [hgam] at hgauss
   exact ⟨hgauss.1, by rw [ordinaryHypergeometric_eq_tsum]; simpa using hgauss.2⟩
+
 /-- Pochhammer duplication at `a = 1/2`: `(1/2)_{2n} = 4^n (1/4)_n (3/4)_n`. -/
 theorem pochhammerRising_duplication_half_witness (n : ℕ) : pochhammerRising (1 / 2 : ℂ) (2 * n) =
     (4 : ℂ) ^ n * pochhammerRising (1 / 4 : ℂ) n * pochhammerRising (3 / 4 : ℂ) n := by
   have h := pochhammerRising_two_mul (1 / 2 : ℂ) n; norm_num at h; exact h
+
 /-- Numerical `n = 2` check of Pochhammer duplication at `a = 1/2`: both sides equal
 `105 / 16`. -/
 theorem pochhammerRising_duplication_half_two_witness :
@@ -1338,6 +1429,7 @@ theorem pochhammerRising_duplication_half_two_witness :
       pochhammerRising (3 / 4 : ℚ) 2 = 105 / 16 := by
   constructor <;>
     (simp only [pochhammerRising_eq_prod, prod_range_succ, prod_range_zero]; norm_num)
+
 /-- Non-vacuity and sharpness witness for `hypergeomPFq_convergence_trichotomy`. -/
 theorem hypergeomPFq_trichotomy_witness :
     Summable (fun n : ℕ ↦ ‖generalizedCoeff ![(1 / 2 : ℂ), 1 / 2] ![(3 / 2 : ℂ)] 1 n‖) ∧
@@ -1346,6 +1438,7 @@ theorem hypergeomPFq_trichotomy_witness :
     fun j n ↦ by fin_cases j; exact ne_neg_nat_of_re_pos (by norm_num) n).2.2.1 rfl
   exact ⟨(htri.2.1 (by simp; norm_num) 1 (by simp)).1, htri.2.2
     (fun i n ↦ by fin_cases i <;> exact ne_neg_nat_of_re_pos (by norm_num) n) 2 (by norm_num)⟩
+
 /-- Non-vacuity witness showing all hypotheses of `gauss2F1_ode_eulerIntegral_summation` hold. -/
 theorem gauss2F1_package_nonvacuity_witness : (∀ n : ℕ, (3 / 2 : ℂ) ≠ -(n : ℂ)) ∧
     (0 : ℝ) < (1 / 2 : ℂ).re ∧ (1 / 2 : ℂ).re < (3 / 2 : ℂ).re ∧

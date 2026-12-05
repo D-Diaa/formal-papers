@@ -268,9 +268,13 @@ namespace IsSpecialMatching
 variable {M : P → P}
 
 theorem involutive (hM : IsSpecialMatching M) : Function.Involutive M := hM.1
+
 theorem bijective (hM : IsSpecialMatching M) : Function.Bijective M := hM.1.bijective
+
 theorem injective (hM : IsSpecialMatching M) : Function.Injective M := hM.1.injective
+
 theorem surjective (hM : IsSpecialMatching M) : Function.Surjective M := hM.1.surjective
+
 theorem covBy_or (hM : IsSpecialMatching M) (x : P) : M x ⋖ x ∨ x ⋖ M x := hM.2.1 x
 
 theorem map_le_map_of_covBy (hM : IsSpecialMatching M) {x y : P} (hxy : x ⋖ y) (hne : M x ≠ y) :
@@ -743,8 +747,10 @@ theorem chainFlipEquiv_def {l₁ l₂ : List P} :
     ChainFlipEquiv l₁ l₂ ↔ Relation.ReflTransGen ChainFlipStep l₁ l₂ := Iff.rfl
 
 theorem ChainFlipEquiv.refl (l : List P) : ChainFlipEquiv l l := Relation.ReflTransGen.refl
+
 theorem ChainFlipEquiv.single {l₁ l₂ : List P} (h : ChainFlipStep l₁ l₂) :
     ChainFlipEquiv l₁ l₂ := Relation.ReflTransGen.single h
+
 theorem ChainFlipEquiv.trans {l₁ l₂ l₃ : List P}
     (h₁ : ChainFlipEquiv l₁ l₂) (h₂ : ChainFlipEquiv l₂ l₃) : ChainFlipEquiv l₁ l₃ :=
   Relation.ReflTransGen.trans h₁ h₂

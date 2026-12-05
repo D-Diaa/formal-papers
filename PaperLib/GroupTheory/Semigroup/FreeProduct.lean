@@ -373,7 +373,9 @@ variable (U V)
 variable {U V}
 
 @[simp, grind =] lemma swap_inl (u : U) : swap U V (inl u) = inr u := rfl
+
 @[simp, grind =] lemma swap_inr (v : V) : swap U V (inr v) = inl v := rfl
+
 @[simp, grind =] lemma swap_symm : (swap U V).symm = swap V U := rfl
 
 section Assoc
@@ -518,10 +520,15 @@ lemma toFreeSemigroup_injective : Function.Injective (@toFreeSemigroup U V) :=
 @[expose] def singleRight (v : V) : AltWord U V := single (.inr v)
 
 @[simp, grind =] lemma head_single (x : U ⊕ V) : (single x).head = x := rfl
+
 @[simp, grind =] lemma tail_single (x : U ⊕ V) : (single x).tail = [] := rfl
+
 @[simp, grind =] lemma length_single (x : U ⊕ V) : (single x).length = 1 := rfl
+
 @[simp, grind =] lemma last_single (x : U ⊕ V) : (single x).last = x := rfl
+
 @[simp, grind =] lemma length_singleLeft (u : U) : (singleLeft (V := V) u).length = 1 := rfl
+
 @[simp, grind =] lemma length_singleRight (v : V) : (singleRight (U := U) v).length = 1 := rfl
 
 lemma single_injective : Function.Injective (@single U V) :=

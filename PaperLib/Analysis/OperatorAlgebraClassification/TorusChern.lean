@@ -495,6 +495,7 @@ lemma moyalPhase_zero_mat {n : ℕ} (k l : Fin n → ℤ) :
     moyalPhase (0 : Matrix (Fin n) (Fin n) ℝ) k l = 1 := by
   rw [moyalPhase_def, skewForm_eq_of_isAlternating Matrix.isAlternating_zero]
   simp
+
 /-- The Weyl half-phase vanishes to $1$ at parameter $\theta = 0$. -/
 lemma weylHalfPhase_zero_mat {n : ℕ} (k : Fin n → ℤ) :
     weylHalfPhase (0 : Matrix (Fin n) (Fin n) ℝ) k = 1 := by
@@ -503,15 +504,18 @@ lemma weylHalfPhase_zero_mat {n : ℕ} (k : Fin n → ℤ) :
       if a < b then (k a : ℝ) * (k b : ℝ) * (0 : Matrix (Fin n) (Fin n) ℝ) a b else 0 : ℝ) : ℂ)) =
     1
   simp
+
 /-- At $\theta = 0$, the Weyl basis element `weylBasis n 0 k` equals `torusMonomial n 0 k`. -/
 lemma weylBasis_zero_mat_eq_monomial {n : ℕ} (k : Fin n → ℤ) :
     weylBasis n 0 k = torusMonomial n 0 k := by
   change weylHalfPhase (0 : Matrix (Fin n) (Fin n) ℝ) k • torusMonomial n 0 k = _
   rw [weylHalfPhase_zero_mat, one_smul]
+
 /-- Multiplicativity of the Weyl basis at $\theta = 0$. -/
 lemma weylBasis_zero_mat_mul {n : ℕ} (k l : Fin n → ℤ) :
     weylBasis n 0 k * weylBasis n 0 l = weylBasis n 0 (k + l) := by
   rw [weylBasis_mul Matrix.isAlternating_zero, moyalPhase_zero_mat, one_smul]
+
 /-- At $\theta = 0$, `weylBasis n 0 (Pi.single a c)` equals the $c$-th power of generator $a$. -/
 lemma weylBasis_zero_mat_single {n : ℕ} (a : Fin n) (c : ℤ) :
     weylBasis n 0 (Pi.single a c) = ((torusGen n 0 a ^ c : unitary (TorusModel n 0)) : _) := by
@@ -584,14 +588,17 @@ noncomputable def smoothPermEquiv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 @[simp] lemma smoothPermEquiv_coeff {n : ℕ} (σ : Equiv.Perm (Fin n))
     (f : SmoothTorus n 0) (k : Fin n → ℤ) :
     (smoothPermEquiv σ f).coeff k = f.coeff (k ∘ σ) := rfl
+
 /-- `smoothPermEquiv σ` intertwines `SmoothTorus.deriv a` with `SmoothTorus.deriv (σ a)`. -/
 lemma smoothPermEquiv_deriv {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n) (f : SmoothTorus n 0) :
     SmoothTorus.deriv (σ a) (smoothPermEquiv σ f) =
       smoothPermEquiv σ (SmoothTorus.deriv a f) := by
   ext k; simp
+
 /-- `smoothPermEquiv σ` preserves the canonical trace `SmoothTorus.tr`. -/
 lemma smoothPermEquiv_tr {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : SmoothTorus n 0) :
     SmoothTorus.tr (smoothPermEquiv σ f) = SmoothTorus.tr f := rfl
+
 /-- Existence of a $*$-endomorphism of `TorusModel n 0` permuting the generators by `σ`. -/
 lemma exists_torusPermHom {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ∃ φ : TorusModel n 0 →⋆ₐ[ℂ] TorusModel n 0,
@@ -626,6 +633,7 @@ noncomputable def torusPermEquiv {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 lemma torusPermEquiv_gen {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     torusPermEquiv σ (torusGen n 0 i : TorusModel n 0) = (torusGen n 0 (σ i) : TorusModel n 0) :=
   (exists_torusPermHom σ).choose_spec i
+
 /-- Action of `torusPermEquiv σ` on the Weyl basis `weylBasis n 0 k`. -/
 lemma torusPermEquiv_weylBasis {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n → ℤ) :
     torusPermEquiv σ (weylBasis n 0 k) = weylBasis n 0 (k ∘ σ.symm) := by
@@ -666,6 +674,7 @@ lemma torusPermEquiv_weylBasis {n : ℕ} (σ : Equiv.Perm (Fin n)) (k : Fin n �
       if σ.symm j ∈ (Finset.univ : Finset (Fin n)) then k (σ.symm j) else 0) =
       k ∘ σ.symm := funext fun _ ↦ by simp
   rwa [h1, h2] at huniv
+
 /-- `torusPermEquiv σ` intertwines `smoothToTorusModel` with `smoothPermEquiv σ`. -/
 lemma torusPermEquiv_smoothToTorusModel {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : SmoothTorus n 0) :
     torusPermEquiv σ (smoothToTorusModel Matrix.isAlternating_zero f) =
@@ -698,6 +707,7 @@ def permFinsetSign {n : ℕ} (σ : Equiv.Perm (Fin n)) (s : Finset (Fin n)) : �
 @[simp] lemma permFinsetSign_empty {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     permFinsetSign σ ∅ = 1 := by
   simp [permFinsetSign]
+
 /-- `permFinsetSign σ` on a singleton equals $1$. -/
 lemma permFinsetSign_singleton {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n) :
     permFinsetSign σ {a} = 1 := by
@@ -708,10 +718,12 @@ lemma permFinsetSign_singleton {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Fin n) :
     simp only [Finset.mem_product, Finset.mem_singleton] at hp
     rw [hp.1, hp.2]; simp
   rw [permFinsetSign, hempty, Finset.card_empty, pow_zero]
+
 /-- `permFinsetSign σ s` takes values in $\{1, -1\}$. -/
 lemma permFinsetSign_eq_one_or_neg_one {n : ℕ} (σ : Equiv.Perm (Fin n)) (s : Finset (Fin n)) :
     permFinsetSign σ s = 1 ∨ permFinsetSign σ s = -1 :=
   neg_one_pow_eq_or ℂ _
+
 /-- Disjoint-union cocycle identity relating `permFinsetSign` and `extSign`. -/
 lemma permFinsetSign_union {n : ℕ} (σ : Equiv.Perm (Fin n)) {s t : Finset (Fin n)}
     (hst : Disjoint s t) :
@@ -1113,11 +1125,13 @@ noncomputable def smoothEmbedLeft (n₁ n₂ : ℕ) :
     (smoothEmbedLeft n₁ n₂ f).coeff k =
       if ∀ b : Fin n₂, k (Fin.natAdd n₁ b) = 0 then
         f.coeff (fun a ↦ k (Fin.castAdd n₂ a)) else 0 := rfl
+
 /-- `smoothEmbedLeft n₁ n₂` intertwines `SmoothTorus.deriv` on the first $n_1$ coordinates. -/
 lemma smoothEmbedLeft_deriv_castAdd {n₁ n₂ : ℕ} (a : Fin n₁) (f : SmoothTorus n₁ 0) :
     SmoothTorus.deriv (Fin.castAdd n₂ a) (smoothEmbedLeft n₁ n₂ f) =
       smoothEmbedLeft n₁ n₂ (SmoothTorus.deriv a f) := by
   ext k; simp only [SmoothTorus.deriv_coeff, smoothEmbedLeft_coeff]; split_ifs <;> simp
+
 /-- `SmoothTorus.deriv` along the last $n_2$ coordinates vanishes on `smoothEmbedLeft n₁ n₂ f`. -/
 lemma smoothEmbedLeft_deriv_natAdd {n₁ n₂ : ℕ} (b : Fin n₂) (f : SmoothTorus n₁ 0) :
     SmoothTorus.deriv (Fin.natAdd n₁ b) (smoothEmbedLeft n₁ n₂ f) = 0 := by
@@ -1249,6 +1263,7 @@ noncomputable def smoothEmbedRight (n₁ n₂ : ℕ) :
     (smoothEmbedRight n₁ n₂ g).coeff k =
       if ∀ a : Fin n₁, k (Fin.castAdd n₂ a) = 0 then
         g.coeff (fun b ↦ k (Fin.natAdd n₁ b)) else 0 := rfl
+
 /-- `SmoothTorus.deriv` along the first $n_1$ coordinates vanishes on `smoothEmbedRight n₁ n₂ g`. -/
 lemma smoothEmbedRight_deriv_castAdd {n₁ n₂ : ℕ} (a : Fin n₁) (g : SmoothTorus n₂ 0) :
     SmoothTorus.deriv (Fin.castAdd n₂ a) (smoothEmbedRight n₁ n₂ g) = 0 := by
@@ -1256,11 +1271,13 @@ lemma smoothEmbedRight_deriv_castAdd {n₁ n₂ : ℕ} (a : Fin n₁) (g : Smoot
   split_ifs with h
   · simp [h a]
   · simp
+
 /-- `smoothEmbedRight n₁ n₂` intertwines `SmoothTorus.deriv` on the last $n_2$ coordinates. -/
 lemma smoothEmbedRight_deriv_natAdd {n₁ n₂ : ℕ} (b : Fin n₂) (g : SmoothTorus n₂ 0) :
     SmoothTorus.deriv (Fin.natAdd n₁ b) (smoothEmbedRight n₁ n₂ g) =
       smoothEmbedRight n₁ n₂ (SmoothTorus.deriv b g) := by
   ext k; simp only [SmoothTorus.deriv_coeff, smoothEmbedRight_coeff]; split_ifs <;> simp
+
 /-- Multiplication on `SmoothTorus n 0` is commutative. -/
 lemma smoothTorus_zero_mul_comm {n : ℕ} (f g : SmoothTorus n 0) : f * g = g * f := by
   ext k
@@ -1274,6 +1291,7 @@ lemma smoothTorus_zero_mul_comm {n : ℕ} (f g : SmoothTorus n 0) : f * g = g * 
   refine tsum_congr fun j ↦ ?_
   simp only [moyalPhase_zero_mat, one_mul, e, Equiv.coe_fn_mk, sub_sub_cancel]
   ring
+
 /-- `SmoothTorus.tr` factorizes on products of left- and right-embedded smooth functions. -/
 lemma smoothEmbedLeft_mul_right_tr {n₁ n₂ : ℕ} (f : SmoothTorus n₁ 0) (g : SmoothTorus n₂ 0) :
     SmoothTorus.tr (smoothEmbedLeft n₁ n₂ f * smoothEmbedRight n₁ n₂ g) =
@@ -1299,10 +1317,12 @@ lemma torusZeroStepIncl_gen (n : ℕ) (i : Fin n) :
     torusZeroStepIncl n (torusGen n 0 i : TorusModel n 0) =
       (torusGen (n + 1) 0 i.castSucc : TorusModel (n + 1) 0) :=
   (torusGen_castSucc (0 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) i).symm
+
 /-- `torusZeroSuccEquiv n` sends `torusZeroStepIncl n a` to the constant loop at `a`. -/
 lemma torusZeroSuccEquiv_zeroStepIncl (n : ℕ) (a : TorusModel n 0) :
     torusZeroSuccEquiv n (torusZeroStepIncl n a) = UnitalLoop.const (TorusModel n 0) a :=
   torusZeroSuccEquiv_stepIncl n a
+
 /-- `torusZeroStepIncl n` intertwines `smoothToTorusModel` with `smoothEmbedLeft n 1`. -/
 lemma torusZeroStepIncl_smoothToTorusModel (n : ℕ) (f : SmoothTorus n 0) :
     torusZeroStepIncl n (smoothToTorusModel Matrix.isAlternating_zero f) =

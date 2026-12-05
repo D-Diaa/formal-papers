@@ -80,37 +80,49 @@ noncomputable def idealMoebius (a : Ideal R) : ℤ := by
   classical exact if a ≠ ⊥ ∧ Squarefree a then (-1 : ℤ) ^ idealOmega a else 0
 
 @[simp] theorem idealOmega_bot : idealOmega (⊥ : Ideal R) = 0 := by classical simp [idealOmega]
+
 @[simp] theorem idealTau_bot : idealTau (⊥ : Ideal R) = 0 := by classical simp [idealTau]
+
 @[simp] theorem idealTotient_bot : idealTotient (⊥ : Ideal R) = 0 := by
   classical simp [idealTotient]
+
 @[simp] theorem idealMoebius_bot : idealMoebius (⊥ : Ideal R) = 0 := by
   classical simp [idealMoebius]
+
 theorem idealOmega_of_ne_bot {a : Ideal R} (ha : a ≠ ⊥) :
     idealOmega a = Nat.card {P : Ideal R | P.IsPrime ∧ P ∣ a} := by
   classical simp [idealOmega, ha]
+
 theorem idealTau_of_ne_bot {a : Ideal R} (ha : a ≠ ⊥) :
     idealTau a = Nat.card {d : Ideal R | d ∣ a} := by classical simp [idealTau, ha]
+
 theorem idealTotient_of_ne_bot {a : Ideal R} (ha : a ≠ ⊥) :
     idealTotient a = Nat.card (R ⧸ a)ˣ := by classical simp [idealTotient, ha]
+
 theorem idealMoebius_of_ne_bot_of_squarefree {a : Ideal R} (ha : a ≠ ⊥) (hsq : Squarefree a) :
     idealMoebius a = (-1 : ℤ) ^ idealOmega a := by classical simp [idealMoebius, ha, hsq]
+
 theorem idealMoebius_of_not_squarefree {a : Ideal R} (hnsq : ¬ Squarefree a) :
     idealMoebius a = 0 := by classical simp [idealMoebius, hnsq]
+
 @[simp] theorem idealOmega_top [Nontrivial R] : idealOmega (⊤ : Ideal R) = 0 := by
   rw [idealOmega_of_ne_bot top_ne_bot,
     show ({P : Ideal R | P.IsPrime ∧ P ∣ ⊤} : Set (Ideal R)) = ∅ from
       Set.eq_empty_iff_forall_notMem.mpr fun P ⟨hP, _, hJ⟩ ↦
         hP.ne_top (eq_top_iff.mpr (hJ.symm ▸ Ideal.mul_le_left)),
     Nat.card_eq_fintype_card, Fintype.card_of_isEmpty]
+
 @[simp] theorem idealTau_top [Nontrivial R] : idealTau (⊤ : Ideal R) = 1 := by
   rw [idealTau_of_ne_bot top_ne_bot,
     show ({d : Ideal R | d ∣ ⊤} : Set (Ideal R)) = {⊤} from Set.ext fun d ↦
       ⟨fun ⟨_, hJ⟩ ↦ eq_top_iff.mpr (hJ.symm ▸ Ideal.mul_le_left),
         fun h ↦ h ▸ dvd_rfl⟩, Nat.card_unique]
+
 @[simp] theorem idealTotient_top [Nontrivial R] : idealTotient (⊤ : Ideal R) = 1 := by
   rw [idealTotient_of_ne_bot top_ne_bot]
   have _ : Subsingleton (R ⧸ (⊤ : Ideal R)) := Submodule.Quotient.subsingleton_iff.mpr rfl
   exact Nat.card_unique
+
 @[simp] theorem idealMoebius_top [Nontrivial R] : idealMoebius (⊤ : Ideal R) = 1 := by
   have hsq : Squarefree (⊤ : Ideal R) := by rw [← Ideal.one_eq_top]; exact squarefree_one
   rw [idealMoebius_of_ne_bot_of_squarefree top_ne_bot hsq, idealOmega_top, pow_zero]

@@ -832,8 +832,11 @@ namespace Polynomial
 section Witnesses
 
 private lemma zmod5_prime : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 private lemma zmod5_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide
+
 private lemma zmod5_two_mul_two : (2 : ZMod 5) * 2 = -1 := by decide
+
 private lemma zmod3_three_eq_zero : (3 : ZMod 3) = 0 := by decide
 
 /-- Standard Lean axioms positive witness for `Polynomial.vaserstein_wheland_mason_stothers` over

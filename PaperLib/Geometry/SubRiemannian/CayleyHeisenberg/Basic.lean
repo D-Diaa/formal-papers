@@ -78,12 +78,17 @@ noncomputable instance instMul : Mul (CRHeisenberg n) :=
 instance instInv : Inv (CRHeisenberg n) := ⟨fun p ↦ ⟨-p.horiz, -p.vert⟩⟩
 
 @[simp, grind =] theorem one_horiz : (1 : CRHeisenberg n).horiz = 0 := rfl
+
 @[simp, grind =] theorem one_vert : (1 : CRHeisenberg n).vert = 0 := rfl
+
 @[simp, grind =] theorem mul_horiz (p q : CRHeisenberg n) :
     (p * q).horiz = p.horiz + q.horiz := rfl
+
 @[simp, grind =] theorem mul_vert (p q : CRHeisenberg n) :
     (p * q).vert = p.vert + q.vert + 2 * (inner ℂ q.horiz p.horiz).im := rfl
+
 @[simp, grind =] theorem inv_horiz (p : CRHeisenberg n) : p⁻¹.horiz = -p.horiz := rfl
+
 @[simp, grind =] theorem inv_vert (p : CRHeisenberg n) : p⁻¹.vert = -p.vert := rfl
 
 /-- Explicit real-and-imaginary coordinate expansion of `(inner ℂ v u).im`. -/
@@ -141,6 +146,7 @@ theorem dilation_def (r : ℝ) (p : CRHeisenberg n) :
 
 @[simp, grind =] theorem dilation_horiz (r : ℝ) (p : CRHeisenberg n) :
     (dilation r p).horiz = r • p.horiz := rfl
+
 @[simp, grind =] theorem dilation_vert (r : ℝ) (p : CRHeisenberg n) :
     (dilation r p).vert = r ^ 2 * p.vert := rfl
 
@@ -347,6 +353,7 @@ noncomputable def homeomorphProd (n : ℕ) : CRHeisenberg n ≃ₜ EuclideanSpac
 
 @[simp, grind =] theorem homeomorphProd_apply (p : CRHeisenberg n) :
     homeomorphProd n p = (p.horiz, p.vert) := rfl
+
 @[simp, grind =] theorem homeomorphProd_symm_apply (a : EuclideanSpace ℂ (Fin n) × ℝ) :
     (homeomorphProd n).symm a = ⟨a.1, a.2⟩ := rfl
 
@@ -460,16 +467,20 @@ noncomputable def coords (n : ℕ) : CRHeisenberg n ≃ₜ (Fin (2 * n + 1) → 
 @[simp, grind =] theorem coords_re (p : CRHeisenberg n) (j : Fin n) :
     coords n p (coordIdxEquiv n (Sum.inl (Sum.inl j))) = (p.horiz j).re := by
   change coordsToFun n p _ = _; simp [coordsToFun]
+
 @[simp, grind =] theorem coords_im (p : CRHeisenberg n) (j : Fin n) :
     coords n p (coordIdxEquiv n (Sum.inl (Sum.inr j))) = (p.horiz j).im := by
   change coordsToFun n p _ = _; simp [coordsToFun]
+
 @[simp, grind =] theorem coords_vert (p : CRHeisenberg n) :
     coords n p (coordIdxEquiv n (Sum.inr ())) = p.vert := by
   change coordsToFun n p _ = _; simp [coordsToFun]
+
 @[simp, grind =] theorem coords_symm_horiz (u : Fin (2 * n + 1) → ℝ) (j : Fin n) :
     ((coords n).symm u).horiz j =
       ⟨u (coordIdxEquiv n (Sum.inl (Sum.inl j))),
         u (coordIdxEquiv n (Sum.inl (Sum.inr j)))⟩ := rfl
+
 @[simp, grind =] theorem coords_symm_vert (u : Fin (2 * n + 1) → ℝ) :
     ((coords n).symm u).vert = u (coordIdxEquiv n (Sum.inr ())) := rfl
 
@@ -480,6 +491,7 @@ noncomputable def euclidCoords (n : ℕ) :
 
 @[simp, grind =] theorem euclidCoords_apply (p : CRHeisenberg n) (i : Fin (2 * n + 1)) :
     euclidCoords n p i = coords n p i := rfl
+
 @[simp, grind =] theorem euclidCoords_symm_apply (v : EuclideanSpace ℝ (Fin (2 * n + 1))) :
     (euclidCoords n).symm v = (coords n).symm (WithLp.ofLp v) := rfl
 
@@ -791,8 +803,10 @@ def vertBasis (s : ℝ) : CRHeisenberg n := ⟨0, s⟩
 
 @[simp, grind =] theorem horizBasisRe_zero (j : Fin n) : horizBasisRe j 0 = 1 := by
   ext <;> simp [horizBasisRe]
+
 @[simp, grind =] theorem horizBasisIm_zero (j : Fin n) : horizBasisIm j 0 = 1 := by
   ext <;> simp [horizBasisIm]
+
 @[simp, grind =] theorem vertBasis_zero : (vertBasis (n := n) 0) = 1 := rfl
 
 private lemma inner_smul_single_im (u : EuclideanSpace ℂ (Fin n)) (j : Fin n) (s : ℝ) (c : ℂ) :
@@ -842,36 +856,47 @@ theorem vertBasis_mul (p : CRHeisenberg n) (s : ℝ) :
 /-- Left-invariant horizontal vector field $X_j = \partial_{x_j} + 2 y_j \partial_t$. -/
 noncomputable def leftX (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) : ℝ :=
   deriv (fun s : ℝ ↦ f (p * horizBasisRe j s)) 0
+
 /-- Left-invariant horizontal vector field $Y_j = \partial_{y_j} - 2 x_j \partial_t$. -/
 noncomputable def leftY (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) : ℝ :=
   deriv (fun s : ℝ ↦ f (p * horizBasisIm j s)) 0
+
 /-- Bi-invariant vertical vector field $T = \partial_t$. -/
 noncomputable def vertT (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) : ℝ :=
   deriv (fun s : ℝ ↦ f (p * vertBasis s)) 0
+
 /-- Right-invariant horizontal vector field $X_j^R = \partial_{x_j} - 2 y_j \partial_t$. -/
 noncomputable def rightX (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) : ℝ :=
   deriv (fun s : ℝ ↦ f (horizBasisRe j s * p)) 0
+
 /-- Right-invariant horizontal vector field $Y_j^R = \partial_{y_j} + 2 x_j \partial_t$. -/
 noncomputable def rightY (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) : ℝ :=
   deriv (fun s : ℝ ↦ f (horizBasisIm j s * p)) 0
 
 theorem leftX_def (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     leftX j f p = deriv (fun s : ℝ ↦ f (p * horizBasisRe j s)) 0 := rfl
+
 theorem leftY_def (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     leftY j f p = deriv (fun s : ℝ ↦ f (p * horizBasisIm j s)) 0 := rfl
+
 theorem vertT_def (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     vertT f p = deriv (fun s : ℝ ↦ f (p * vertBasis s)) 0 := rfl
+
 theorem rightX_def (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     rightX j f p = deriv (fun s : ℝ ↦ f (horizBasisRe j s * p)) 0 := rfl
+
 theorem rightY_def (j : Fin n) (f : CRHeisenberg n → ℝ) (p : CRHeisenberg n) :
     rightY j f p = deriv (fun s : ℝ ↦ f (horizBasisIm j s * p)) 0 := rfl
 
 theorem leftX_mul_left (j : Fin n) (f : CRHeisenberg n → ℝ) (g p : CRHeisenberg n) :
     leftX j (fun q ↦ f (g * q)) p = leftX j f (g * p) := by simp only [leftX_def, mul_assoc]
+
 theorem leftY_mul_left (j : Fin n) (f : CRHeisenberg n → ℝ) (g p : CRHeisenberg n) :
     leftY j (fun q ↦ f (g * q)) p = leftY j f (g * p) := by simp only [leftY_def, mul_assoc]
+
 theorem rightX_mul_right (j : Fin n) (f : CRHeisenberg n → ℝ) (g p : CRHeisenberg n) :
     rightX j (fun q ↦ f (q * g)) p = rightX j f (p * g) := by simp only [rightX_def, mul_assoc]
+
 theorem rightY_mul_right (j : Fin n) (f : CRHeisenberg n → ℝ) (g p : CRHeisenberg n) :
     rightY j (fun q ↦ f (q * g)) p = rightY j f (p * g) := by simp only [rightY_def, mul_assoc]
 

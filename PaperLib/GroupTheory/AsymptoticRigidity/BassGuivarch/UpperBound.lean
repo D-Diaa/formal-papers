@@ -41,9 +41,11 @@ open scoped PaperLib.Group
 private lemma list_prod_finRange {M : Type*} [CommMonoid M] (n : ℕ) (g : Fin n → M) :
     ((List.finRange n).map g).prod = ∏ j : Fin n, g j := by
   rw [← Fin.prod_ofFn]; congr 1; exact List.ext_getElem (by simp) fun i hi _ ↦ by simp
+
 private lemma list_sum_finRange (n : ℕ) (g : Fin n → ℕ) :
     ((List.finRange n).map g).sum = ∑ j : Fin n, g j := by
   rw [← Fin.sum_ofFn]; congr 1; exact List.ext_getElem (by simp) fun i hi _ ↦ by simp
+
 private lemma sum_fin_succ_eq_Icc (s : ℕ) (g : ℕ → ℕ) :
     ∑ k' : Fin s, g (k'.val + 1) = ∑ k ∈ Finset.Icc 1 s, g k :=
   Finset.sum_bij (fun k' _ ↦ k'.val + 1) (fun k' _ ↦ Finset.mem_Icc.mpr ⟨Nat.succ_pos _, k'.isLt⟩)
@@ -170,14 +172,18 @@ section SignedCollection
 
 private def evalSignedLetter {Q : Type*} [Group Q] (B : List (Q × ℕ)) (x : Fin B.length × Bool) :
     Q := if x.2 then (B.get x.1).1⁻¹ else (B.get x.1).1
+
 private def bgEvalWord {Q : Type*} [Group Q] (B : List (Q × ℕ))
     (W : List (Fin B.length × Bool)) : Q := (W.map (evalSignedLetter B)).prod
+
 private def sWeightCount {Q : Type*} (B : List (Q × ℕ)) (w : ℕ)
     (W : List (Fin B.length × Bool)) : ℕ := W.countP fun x ↦ (B.get x.1).2 == w
+
 private lemma sWeightCount_cons {Q : Type*} (B : List (Q × ℕ)) (w : ℕ) (x : Fin B.length × Bool)
     (W : List (Fin B.length × Bool)) :
     sWeightCount B w (x :: W) = sWeightCount B w W + if (B.get x.1).2 = w then 1 else 0 := by
   simp only [sWeightCount, List.countP_cons, beq_iff_eq]
+
 private lemma sWeightCount_append {Q : Type*} (B : List (Q × ℕ)) (w : ℕ)
     (W₁ W₂ : List (Fin B.length × Bool)) :
     sWeightCount B w (W₁ ++ W₂) = sWeightCount B w W₁ + sWeightCount B w W₂ := by

@@ -148,10 +148,12 @@ private lemma integral_min_rpow_mul_div_local {s a : ℝ} (hs : 0 < s) (ha : 0 <
     integral_const_mul, integral_comp_mul_left_Ioi (fun u : ℝ ↦ min (u ^ s) (u ^ (-s)) / u) 0 ha,
     mul_zero, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul,
     integral_min_rpow_div_local hs]
+
 private lemma restrict_posMulHaar_of_subset_Ioi {s : Set ℝ} (hs : MeasurableSet s)
     (hsub : s ⊆ Ioi (0 : ℝ)) :
     posMulHaar.restrict s = (volume.restrict s).withDensity (fun t ↦ ENNReal.ofReal t⁻¹) := by
   rw [posMulHaar_def, restrict_withDensity hs, Measure.restrict_restrict hs, inter_eq_left.mpr hsub]
+
 private lemma setIntegral_posMulHaar_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {s : Set ℝ} (hs : MeasurableSet s) (hsub : s ⊆ Ioi (0 : ℝ)) (g : ℝ → E) :
     ∫ t in s, g t ∂posMulHaar = ∫ t in s, t⁻¹ • g t ∂volume := by
@@ -170,6 +172,7 @@ private lemma integrableOn_posMulHaar_iff {E : Type*} [NormedAddCommGroup E] [No
   exact integrable_congr (ae_restrict_of_forall_mem hs fun t ht ↦ by
     change (Real.toNNReal t⁻¹ : ℝ) • g t = t⁻¹ • g t
     rw [Real.coe_toNNReal _ (inv_nonneg.mpr (hsub ht).le)])
+
 private lemma integrableOn_Ioc_posMulHaar_of_continuousOn {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {a b : ℝ} (ha : 0 < a) {g : ℝ → E} (hg : ContinuousOn g (Ioi 0)) :
     IntegrableOn g (Ioc a b) posMulHaar := by
@@ -177,9 +180,11 @@ private lemma integrableOn_Ioc_posMulHaar_of_continuousOn {E : Type*} [NormedAdd
   rw [integrableOn_posMulHaar_iff measurableSet_Ioc (Ioc_subset_Icc_self.trans hsub)]
   exact (((continuousOn_id.inv₀ fun _ ht ↦ ne_of_gt (hsub ht)).smul
     (hg.mono hsub)).integrableOn_Icc).mono_set Ioc_subset_Icc_self
+
 private lemma eventually_fst_pos_nhdsGT_prod_atTop :
     ∀ᶠ p : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ atTop, 0 < p.1 :=
   mem_of_superset (prod_mem_prod self_mem_nhdsWithin univ_mem) fun _ hp ↦ hp.1
+
 private lemma tendsto_setIntegral_Ioc_of_integrableOn_Ioi {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure ℝ} {g : ℝ → E} (hg : IntegrableOn g (Ioi 0) μ) :
     Tendsto (fun p : ℝ × ℝ ↦ ∫ t in Ioc p.1 p.2, g t ∂μ)
@@ -196,6 +201,7 @@ private lemma tendsto_setIntegral_Ioc_of_integrableOn_Ioi {E : Type*} [NormedAdd
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [prod_mem_prod (Ioo_mem_nhdsGT ht) (eventually_ge_atTop t)] with p hp
   exact (indicator_of_mem (mem_Ioc.mpr ⟨hp.1.2, hp.2⟩) g).symm
+
 private lemma tendsto_intervalIntegral_exp_Ioi_local {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {g : ℝ → E} (hg : IntegrableOn g (Ioi 0)) :
     Tendsto (fun n : ℕ ↦ ∫ t in Real.exp (-(n : ℝ))..Real.exp (n : ℝ), g t) atTop
@@ -206,6 +212,7 @@ private lemma tendsto_intervalIntegral_exp_Ioi_local {E : Type*} [NormedAddCommG
       (Eventually.of_forall fun _ ↦ Real.exp_pos _))
     (Real.tendsto_exp_atTop.comp tendsto_natCast_atTop_atTop))).congr fun _ ↦
       (intervalIntegral.integral_of_le (Real.exp_le_exp.mpr (by linarith))).symm
+
 private lemma integrableOn_hInftyZero_mul_div {θ : ℝ} {ψ : HInftyBanachAlg (openSector θ)}
     (hψ : ψ ∈ HInftyZeroIdeal θ) {z : ℂ} (hz : z ∈ openSector θ) :
     IntegrableOn (fun t : ℝ ↦ bcfZeroExtend ψ.1 ((t : ℂ) * z) / (t : ℂ)) (Ioi 0) := by

@@ -80,57 +80,84 @@ variable {T : ℕ} {R : Type*}
 
 /-- Commitment coordinate projection `u : Fin T → R` from `Fin T ⊕ Fin T ⊕ Fin T → R`. -/
 @[expose] def commitU (x : Fin T ⊕ Fin T ⊕ Fin T → R) : Fin T → R := x ∘ Sum.inl
+
 /-- Start-up coordinate projection `v : Fin T → R` from `Fin T ⊕ Fin T ⊕ Fin T → R`. -/
 @[expose] def commitV (x : Fin T ⊕ Fin T ⊕ Fin T → R) : Fin T → R := x ∘ Sum.inr ∘ Sum.inl
+
 /-- Shut-down coordinate projection `w : Fin T → R` from `Fin T ⊕ Fin T ⊕ Fin T → R`. -/
 @[expose] def commitW (x : Fin T ⊕ Fin T ⊕ Fin T → R) : Fin T → R := x ∘ Sum.inr ∘ Sum.inr
+
 /-- Assemble `(u, v, w)` into a single schedule vector in `Fin T ⊕ Fin T ⊕ Fin T → R`. -/
 @[expose] def commitVec (u v w : Fin T → R) : Fin T ⊕ Fin T ⊕ Fin T → R :=
   Sum.elim u (Sum.elim v w)
 
 theorem commitU_def (x : Fin T ⊕ Fin T ⊕ Fin T → R) : commitU x = x ∘ Sum.inl := rfl
+
 theorem commitV_def (x : Fin T ⊕ Fin T ⊕ Fin T → R) : commitV x = x ∘ Sum.inr ∘ Sum.inl := rfl
+
 theorem commitW_def (x : Fin T ⊕ Fin T ⊕ Fin T → R) : commitW x = x ∘ Sum.inr ∘ Sum.inr := rfl
+
 theorem commitVec_def (u v w : Fin T → R) : commitVec u v w = Sum.elim u (Sum.elim v w) := rfl
+
 @[simp, grind =] theorem commitU_apply (x : Fin T ⊕ Fin T ⊕ Fin T → R) (t : Fin T) :
     commitU x t = x (Sum.inl t) := rfl
+
 @[simp, grind =] theorem commitV_apply (x : Fin T ⊕ Fin T ⊕ Fin T → R) (t : Fin T) :
     commitV x t = x (Sum.inr (Sum.inl t)) := rfl
+
 @[simp, grind =] theorem commitW_apply (x : Fin T ⊕ Fin T ⊕ Fin T → R) (t : Fin T) :
     commitW x t = x (Sum.inr (Sum.inr t)) := rfl
+
 @[simp, grind =] theorem commitVec_inl (u v w : Fin T → R) (t : Fin T) :
     commitVec u v w (Sum.inl t) = u t := rfl
+
 @[simp, grind =] theorem commitVec_inr_inl (u v w : Fin T → R) (t : Fin T) :
     commitVec u v w (Sum.inr (Sum.inl t)) = v t := rfl
+
 @[simp, grind =] theorem commitVec_inr_inr (u v w : Fin T → R) (t : Fin T) :
     commitVec u v w (Sum.inr (Sum.inr t)) = w t := rfl
+
 @[simp, grind =] theorem commitU_commitVec (u v w : Fin T → R) :
     commitU (commitVec u v w) = u := rfl
+
 @[simp, grind =] theorem commitV_commitVec (u v w : Fin T → R) :
     commitV (commitVec u v w) = v := rfl
+
 @[simp, grind =] theorem commitW_commitVec (u v w : Fin T → R) :
     commitW (commitVec u v w) = w := rfl
+
 @[simp, grind =] theorem commitVec_eta (x : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitVec (commitU x) (commitV x) (commitW x) = x := by ext i; rcases i with t | (t | t) <;> rfl
+
 /-- Extensionality for `Fin T ⊕ Fin T ⊕ Fin T → R` via `(commitU, commitV, commitW)`. -/
 theorem commit_ext {x y : Fin T ⊕ Fin T ⊕ Fin T → R} (hu : commitU x = commitU y)
     (hv : commitV x = commitV y) (hw : commitW x = commitW y) : x = y := by
   rw [← commitVec_eta x, ← commitVec_eta y, hu, hv, hw]
+
 @[simp] theorem commitU_zero [Zero R] : commitU (0 : Fin T ⊕ Fin T ⊕ Fin T → R) = 0 := rfl
+
 @[simp] theorem commitV_zero [Zero R] : commitV (0 : Fin T ⊕ Fin T ⊕ Fin T → R) = 0 := rfl
+
 @[simp] theorem commitW_zero [Zero R] : commitW (0 : Fin T ⊕ Fin T ⊕ Fin T → R) = 0 := rfl
+
 @[simp] theorem commitVec_zero [Zero R] : commitVec (0 : Fin T → R) 0 0 = 0 := by
   ext i; rcases i with t | (t | t) <;> rfl
+
 @[simp] theorem commitU_add [Add R] (x y : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitU (x + y) = commitU x + commitU y := rfl
+
 @[simp] theorem commitV_add [Add R] (x y : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitV (x + y) = commitV x + commitV y := rfl
+
 @[simp] theorem commitW_add [Add R] (x y : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitW (x + y) = commitW x + commitW y := rfl
+
 @[simp] theorem commitU_smul {S : Type*} [SMul S R] (c : S) (x : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitU (c • x) = c • commitU x := rfl
+
 @[simp] theorem commitV_smul {S : Type*} [SMul S R] (c : S) (x : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitV (c • x) = c • commitV x := rfl
+
 @[simp] theorem commitW_smul {S : Type*} [SMul S R] (c : S) (x : Fin T ⊕ Fin T ⊕ Fin T → R) :
     commitW (c • x) = c • commitW x := rfl
 
@@ -148,10 +175,12 @@ over horizon `T` with dwell parameters `mUp` and `mDown`. -/
   {x | IsStartShutConsistent (commitU x) (commitV x) (commitW x) ∧
     IsMinUpWindow mUp (commitU x) (commitV x) ∧ IsMinDownWindow mDown (commitU x) (commitW x) ∧
     ∀ t : Fin T, 0 ≤ commitV x t ∧ 0 ≤ commitW x t}
+
 theorem minUpDownPolytope_def (T mUp mDown : ℕ) :
     minUpDownPolytope T mUp mDown = {x | IsStartShutConsistent (commitU x) (commitV x) (commitW x) ∧
       IsMinUpWindow mUp (commitU x) (commitV x) ∧ IsMinDownWindow mDown (commitU x) (commitW x) ∧
       ∀ t : Fin T, 0 ≤ commitV x t ∧ 0 ≤ commitW x t} := rfl
+
 @[grind =] theorem mem_minUpDownPolytope_iff {T mUp mDown : ℕ}
     {x : Fin T ⊕ Fin T ⊕ Fin T → ℝ} :
     x ∈ minUpDownPolytope T mUp mDown ↔ IsStartShutConsistent (commitU x) (commitV x) (commitW x) ∧
@@ -249,22 +278,27 @@ variable {T : ℕ}
 /-- Cumulative sum of `v` over positive periods `0 < s ≤ t`. -/
 @[expose] def prefixStartSum {R : Type*} [AddCommMonoid R] (v : Fin T → R) (t : Fin T) : R :=
   ∑ s ∈ Finset.univ.filter (fun s : Fin T ↦ 0 < s.val ∧ s.val ≤ t.val), v s
+
 lemma prefixStartSum_def {R : Type*} [AddCommMonoid R] (v : Fin T → R) (t : Fin T) :
     prefixStartSum v t =
       ∑ s ∈ Finset.univ.filter (fun s : Fin T ↦ 0 < s.val ∧ s.val ≤ t.val), v s := rfl
+
 @[simp] lemma prefixStartSum_zero_idx {R : Type*} [AddCommMonoid R] (v : Fin T → R) (h0 : 0 < T) :
     prefixStartSum v ⟨0, h0⟩ = 0 := by
   rw [prefixStartSum_def, Finset.filter_eq_empty_iff.mpr (fun s _ ↦ by dsimp; omega),
     Finset.sum_empty]
+
 @[simp] lemma prefixStartSum_add {R : Type*} [AddCommMonoid R] (v₁ v₂ : Fin T → R) (t : Fin T) :
     prefixStartSum (v₁ + v₂) t = prefixStartSum v₁ t + prefixStartSum v₂ t := by
   simp [prefixStartSum_def, Finset.sum_add_distrib]
+
 @[simp] lemma prefixStartSum_smul {S R : Type*} [AddCommMonoid R] [DistribSMul S R]
     (c : S) (v : Fin T → R) (t : Fin T) : prefixStartSum (c • v) t = c • prefixStartSum v t := by
   simp [prefixStartSum_def, Finset.smul_sum]
 
 private lemma fin_eq_zero {t : Fin T} (ht : ¬ 0 < t.val) :
     t = ⟨0, lt_of_le_of_lt (Nat.zero_le _) t.isLt⟩ := Fin.ext (by dsimp; omega)
+
 private lemma sum_filter_sub_prev {R : Type*} [AddCommGroup R] (f : Fin T → R) {a b : ℕ}
     (hab : a ≤ b) (hb : b < T) :
     (∑ s ∈ Finset.univ.filter (fun s : Fin T ↦ a < s.val ∧ s.val ≤ b),
@@ -283,6 +317,7 @@ private lemma sum_filter_sub_prev {R : Type*} [AddCommGroup R] (f : Fin T → R)
           true_and, Finset.mem_insert, Fin.ext_iff]; omega,
       Finset.sum_insert hnot, show (⟨(⟨b + 1, hb⟩ : Fin T).val - 1,
         lt_of_le_of_lt (Nat.sub_le _ _) hb⟩ : Fin T) = ⟨b, hbT⟩ from Fin.ext rfl, ih hbT]; abel
+
 private lemma sum_filter_succ_diff {R : Type*} [AddCommGroup R] (v : Fin T → R) (t : Fin T)
     (ht : 0 < t.val) : prefixStartSum v t -
       prefixStartSum v ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ = v t := by
@@ -292,6 +327,7 @@ private lemma sum_filter_succ_diff {R : Type*} [AddCommGroup R] (v : Fin T → R
     show Finset.univ.filter (fun s : Fin T ↦ 0 < s.val ∧ s.val ≤ t.val) = insert t S₁ by
       ext s; simp only [S₁, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
         Fin.ext_iff]; omega, Finset.sum_insert hnot]; abel
+
 private lemma step_of_isStartShutConsistent {R : Type*} [AddGroup R] {u v w : Fin T → R}
     (hcons : IsStartShutConsistent u v w) (t : Fin T) (ht : 0 < t.val) :
     u t - u ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ = v t - w t := by
@@ -299,6 +335,7 @@ private lemma step_of_isStartShutConsistent {R : Type*} [AddGroup R] {u v w : Fi
   have hsucc : (⟨t.val - 1, hprev⟩ : Fin T).val + 1 < T := by dsimp; omega
   simpa [show (⟨(⟨t.val - 1, hprev⟩ : Fin T).val + 1, hsucc⟩ : Fin T) = t from
     by ext; dsimp; omega] using hcons.2 ⟨t.val - 1, hprev⟩ hsucc
+
 private lemma windowSum_eq_filter_of_zero {R : Type*} [AddCommMonoid R] (m : ℕ) {f : Fin T → R}
     (hf0 : ∀ hT : 0 < T, f ⟨0, hT⟩ = 0) (t : Fin T) :
     windowSum m f t =
@@ -320,15 +357,19 @@ private lemma windowSum_eq_filter_of_zero {R : Type*} [AddCommMonoid R] (m : ℕ
 
 lemma yExt_def {R : Type*} [Zero R] (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     yExt q t = if h : 0 < t.val then q (Sum.inl ⟨t, h⟩) else 0 := rfl
+
 @[simp, grind =] lemma yExt_zero_idx {R : Type*} [Zero R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (h0 : 0 < T) :
     yExt q ⟨0, h0⟩ = 0 := by simp [yExt_def]
+
 @[simp, grind =] lemma yExt_pos {R : Type*} [Zero R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) {t : Fin T} (ht : 0 < t.val) :
     yExt q t = q (Sum.inl ⟨t, ht⟩) := by simp [yExt_def, ht]
+
 @[simp] lemma yExt_add {R : Type*} [AddZeroClass R]
     (q₁ q₂ : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     yExt (q₁ + q₂) t = yExt q₁ t + yExt q₂ t := by by_cases ht : 0 < t.val <;> simp [yExt_def, ht]
+
 @[simp] lemma yExt_smul {S R : Type*} [AddZeroClass R] [SMulZeroClass S R]
     (c : S) (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     yExt (c • q) t = c • yExt q t := by by_cases ht : 0 < t.val <;> simp [yExt_def, ht]
@@ -390,19 +431,24 @@ over any ring `R` (`R = ℝ` and `R = ℤ`). -/
 @[simp, grind =] theorem toDiffCoord_inl {R : Type*} [Ring R] (x : Fin T ⊕ Fin T ⊕ Fin T → R)
     (t : {t : Fin T // 0 < t.val}) :
     toDiffCoord R T x (Sum.inl t) = prefixStartSum (commitV x) t.1 := rfl
+
 @[simp, grind =] theorem toDiffCoord_inr {R : Type*} [Ring R] (x : Fin T ⊕ Fin T ⊕ Fin T → R)
     (t : Fin T) : toDiffCoord R T x (Sum.inr t) = prefixStartSum (commitV x) t - commitU x t := rfl
+
 @[simp, grind =] theorem ofDiffCoord_inl (R : Type*) [Ring R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     ofDiffCoord R T q (Sum.inl t) = yExt q t - q (Sum.inr t) := rfl
+
 @[simp, grind =] theorem ofDiffCoord_inr_inl (R : Type*) [Ring R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     ofDiffCoord R T q (Sum.inr (Sum.inl t)) = if 0 < t.val then
       yExt q t - yExt q ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩ else 0 := rfl
+
 @[simp, grind =] theorem ofDiffCoord_inr_inr (R : Type*) [Ring R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     ofDiffCoord R T q (Sum.inr (Sum.inr t)) = if 0 < t.val then
       q (Sum.inr t) - q (Sum.inr ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩) else 0 := rfl
+
 /-- Every vector in the image of `ofDiffCoord` lies in `consistentSubmodule R T`. -/
 theorem ofDiffCoord_mem_consistentSubmodule (R : Type*) [Ring R] (T : ℕ)
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) : ofDiffCoord R T q ∈ consistentSubmodule R T := by
@@ -411,6 +457,7 @@ theorem ofDiffCoord_mem_consistentSubmodule (R : Type*) [Ring R] (T : ℕ)
   simp only [commitU_apply, commitV_apply, commitW_apply, ofDiffCoord_inl, ofDiffCoord_inr_inl,
     ofDiffCoord_inr_inr, Nat.succ_pos, ↓reduceIte, show (⟨(⟨t.val + 1, ht⟩ : Fin T).val - 1,
       lt_of_le_of_lt (Nat.sub_le _ _) ht⟩ : Fin T) = t from Fin.ext rfl]; abel
+
 /-- Cumulative start-up sum of `ofDiffCoord R T q` recovers `yExt q`. -/
 lemma prefixStartSum_ofDiffCoord {R : Type*} [Ring R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
@@ -423,13 +470,16 @@ lemma prefixStartSum_ofDiffCoord {R : Type*} [Ring R]
     Finset.sum_congr rfl fun s hs ↦ by rw [Finset.mem_filter] at hs; simp [hs.2.1]
   rw [hcongr, sum_filter_sub_prev (yExt q) (Nat.zero_le t.val) t.isLt,
     yExt_zero_idx q (lt_of_le_of_lt (Nat.zero_le _) t.isLt), sub_zero]
+
 @[simp] theorem toDiffCoord_ofDiffCoord (R : Type*) [Ring R] (T : ℕ)
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) : toDiffCoord R T (ofDiffCoord R T q) = q := by
   ext i; rcases i with ⟨t, ht⟩ | t <;> [simp [prefixStartSum_ofDiffCoord, ht];
     simp [prefixStartSum_ofDiffCoord]]
+
 /-- Injectivity of `ofDiffCoord R T`. -/
 theorem ofDiffCoord_injective (R : Type*) [Ring R] (T : ℕ) : Function.Injective (ofDiffCoord R T) :=
   Function.HasLeftInverse.injective ⟨toDiffCoord R T, toDiffCoord_ofDiffCoord R T⟩
+
 /-- Left-inverse identity for `ofDiffCoord R T ∘ toDiffCoord R T` on `consistentSubmodule R T`. -/
 theorem ofDiffCoord_toDiffCoord {R : Type*} [Ring R] {x : Fin T ⊕ Fin T ⊕ Fin T → R}
     (hx : x ∈ consistentSubmodule R T) : ofDiffCoord R T (toDiffCoord R T x) = x := by
@@ -450,6 +500,7 @@ theorem ofDiffCoord_toDiffCoord {R : Type*} [Ring R] {x : Fin T ⊕ Fin T ⊕ Fi
           (commitU x t - commitU x p) by abel, sum_filter_succ_diff (commitV x) t ht,
         step_of_isStartShutConsistent hx t ht]; abel
     · rw [fin_eq_zero ht, (hx.1 _).2]
+
 /-- Explicit `R`-linear equivalence between `consistentSubmodule R T` and
 `({t : Fin T // 0 < t.val} ⊕ Fin T) → R` (both `ℝ`-linear and `ℤ`-invertible). -/
 @[expose] def consistentEquiv (R : Type*) [Ring R] (T : ℕ) :
@@ -459,16 +510,20 @@ theorem ofDiffCoord_toDiffCoord {R : Type*} [Ring R] {x : Fin T ⊕ Fin T ⊕ Fi
   invFun q := ⟨ofDiffCoord R T q, ofDiffCoord_mem_consistentSubmodule R T q⟩
   left_inv x := Subtype.ext (ofDiffCoord_toDiffCoord x.2)
   right_inv q := toDiffCoord_ofDiffCoord R T q
+
 @[simp] theorem consistentEquiv_apply (R : Type*) [Ring R] (T : ℕ)
     (x : consistentSubmodule R T) : consistentEquiv R T x = toDiffCoord R T x.1 := rfl
+
 @[simp] theorem consistentEquiv_symm_apply (R : Type*) [Ring R] (T : ℕ)
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) :
     ((consistentEquiv R T).symm q : Fin T ⊕ Fin T ⊕ Fin T → R) = ofDiffCoord R T q := rfl
+
 @[simp] theorem toDiffCoord_mem_intPoints {x : Fin T ⊕ Fin T ⊕ Fin T → ℝ}
     (hx : x ∈ intPoints (Fin T ⊕ Fin T ⊕ Fin T)) :
     toDiffCoord ℝ T x ∈ intPoints ({t : Fin T // 0 < t.val} ⊕ Fin T) := by
   obtain ⟨z, rfl⟩ := hx; refine mem_intPoints_iff.mpr fun i ↦ ⟨toDiffCoord ℤ T z i, ?_⟩
   rcases i with ⟨t, ht⟩ | t <;> simp [prefixStartSum_def, Pi.intCastAddMonoidHom_apply]
+
 @[simp] theorem ofDiffCoord_mem_intPoints {q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → ℝ}
     (hq : q ∈ intPoints ({t : Fin T // 0 < t.val} ⊕ Fin T)) :
     ofDiffCoord ℝ T q ∈ intPoints (Fin T ⊕ Fin T ⊕ Fin T) := by
@@ -479,6 +534,7 @@ theorem ofDiffCoord_toDiffCoord {R : Type*} [Ring R] {x : Fin T ⊕ Fin T ⊕ Fi
   rcases i with t | (t | t) <;> [simp [hy_cast, Pi.intCastAddMonoidHom_apply];
     (by_cases ht : 0 < t.val <;> simp [ht, hy_cast, Pi.intCastAddMonoidHom_apply]);
     (by_cases ht : 0 < t.val <;> simp [ht, Pi.intCastAddMonoidHom_apply])]
+
 /-- `consistentEquiv ℝ T` preserves `intPoints` in both directions. -/
 theorem consistentEquiv_mem_intPoints_iff {x : consistentSubmodule ℝ T} :
     consistentEquiv ℝ T x ∈ intPoints ({t : Fin T // 0 < t.val} ⊕ Fin T) ↔
@@ -495,13 +551,16 @@ variable {T : ℕ}
 /-- Optional difference-variable index for `y_t` (`none` at `0`, `some (inl t)` at `t > 0`). -/
 @[expose] def rtYOpt (t : Fin T) : Option ({t : Fin T // 0 < t.val} ⊕ Fin T) :=
   if h : 0 < t.val then some (Sum.inl ⟨t, h⟩) else none
+
 /-- Optional difference-variable index for `z_t` (`some (inr t)`). -/
 @[expose] def rtZOpt (t : Fin T) : Option ({t : Fin T // 0 < t.val} ⊕ Fin T) :=
   some (Sum.inr t)
+
 @[simp] lemma evalOption_rtYOpt {R : Type*} [Zero R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     Matrix.evalOption q (rtYOpt t) = yExt q t := by
   by_cases ht : 0 < t.val <;> simp [rtYOpt, yExt_def, ht]
+
 @[simp] lemma evalOption_rtZOpt {R : Type*} [Zero R]
     (q : ({t : Fin T // 0 < t.val} ⊕ Fin T) → R) (t : Fin T) :
     Matrix.evalOption q (rtZOpt t) = q (Sum.inr t) := rfl
@@ -512,6 +571,7 @@ variable {T : ℕ}
   | Sum.inl t => rtYOpt ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
   | Sum.inr (Sum.inl t) => rtZOpt ⟨t.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
   | Sum.inr (Sum.inr (Sum.inl t)) => rtZOpt t | Sum.inr (Sum.inr (Sum.inr t)) => rtYOpt t
+
 /-- Negative coordinate index map `neg` for the Rajan–Takriti difference-constraint system. -/
 @[expose] def rtNeg (T mUp mDown : ℕ) :
     (Fin T ⊕ Fin T ⊕ Fin T ⊕ Fin T) → Option ({t : Fin T // 0 < t.val} ⊕ Fin T)
@@ -519,15 +579,18 @@ variable {T : ℕ}
   | Sum.inr (Sum.inr (Sum.inl t)) => rtYOpt ⟨t.val - mUp, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
   | Sum.inr (Sum.inr (Sum.inr t)) =>
       rtZOpt ⟨t.val - mDown, lt_of_le_of_lt (Nat.sub_le _ _) t.isLt⟩
+
 /-- Integer right-hand side `c ∈ {0, 1}` for the Rajan–Takriti difference-constraint system. -/
 @[expose] def rtRhs (T : ℕ) : (Fin T ⊕ Fin T ⊕ Fin T ⊕ Fin T) → ℤ
   | Sum.inl _ | Sum.inr (Sum.inl _) | Sum.inr (Sum.inr (Sum.inl _)) => 0
   | Sum.inr (Sum.inr (Sum.inr _)) => 1
+
 /-- Difference-constraint polyhedron in `({t : Fin T // 0 < t.val} ⊕ Fin T) → ℝ` with integer
 right-hand side `rtRhs T` and box bounds `[-1, T]`. -/
 @[expose] def rtDiffPolytope (T mUp mDown : ℕ) : Set (({t : Fin T // 0 < t.val} ⊕ Fin T) → ℝ) :=
   Matrix.differencePolyhedron (rtPos T) (rtNeg T mUp mDown)
     (fun i ↦ (rtRhs T i : ℝ)) (fun _ ↦ ((-1 : ℤ) : ℝ)) (fun _ ↦ ((T : ℤ) : ℝ))
+
 theorem rtDiffPolytope_def (T mUp mDown : ℕ) :
     rtDiffPolytope T mUp mDown = Matrix.differencePolyhedron (rtPos T) (rtNeg T mUp mDown)
       (fun i ↦ (rtRhs T i : ℝ)) (fun _ ↦ ((-1 : ℤ) : ℝ)) (fun _ ↦ ((T : ℤ) : ℝ)) := rfl
@@ -650,6 +713,7 @@ theorem integerHull_minUpDownPolytope_eq {mUp mDown : ℕ}
     obtain ⟨q', ⟨hq'P, hq'Z⟩, rfl⟩ := hy
     exact ⟨(ofDiffCoord_mem_minUpDownPolytope_iff hmUp hmDown).mpr hq'P,
       ofDiffCoord_mem_intPoints hq'Z⟩) himg
+
 private def rtIneqMat (T mUp mDown : ℕ) :
     Matrix (Fin 4 × Fin T) (Fin T ⊕ Fin T ⊕ Fin T) ℤ := Matrix.of fun (k, t) j ↦ match k, j with
   | 0, Sum.inl s => if s = t then -1 else 0
@@ -659,6 +723,7 @@ private def rtIneqMat (T mUp mDown : ℕ) :
   | 2, Sum.inr (Sum.inl s) => if s = t then -1 else 0
   | 3, Sum.inr (Sum.inr s) => if s = t then -1 else 0
   | _, _ => 0
+
 private def rtEqMat (T : ℕ) : Matrix (Fin 3 × Fin T) (Fin T ⊕ Fin T ⊕ Fin T) ℤ :=
   Matrix.of fun (k, t) j ↦ match k with
     | 0 => if t.val = 0 then match j with
@@ -669,7 +734,9 @@ private def rtEqMat (T : ℕ) : Matrix (Fin 3 × Fin T) (Fin T ⊕ Fin T ⊕ Fin
       | Sum.inl s => (if s = ⟨t.val + 1, ht⟩ then 1 else 0) - (if s = t then 1 else 0)
       | Sum.inr (Sum.inl s) => if s = ⟨t.val + 1, ht⟩ then -1 else 0
       | Sum.inr (Sum.inr s) => if s = ⟨t.val + 1, ht⟩ then 1 else 0 else 0
+
 private def rtIneqBound (T : ℕ) (i : Fin 4 × Fin T) : ℤ := if i.1 = 1 then 1 else 0
+
 private lemma mulVec_rtIneqMat (mUp mDown : ℕ) (x : Fin T ⊕ Fin T ⊕ Fin T → ℝ) (k : Fin 4)
     (t : Fin T) : (((rtIneqMat T mUp mDown).map (Int.cast : ℤ → ℝ)) *ᵥ x) (k, t) = match k with
       | 0 => windowSum mUp (commitV x) t - commitU x t
@@ -678,6 +745,7 @@ private lemma mulVec_rtIneqMat (mUp mDown : ℕ) (x : Fin T ⊕ Fin T ⊕ Fin T 
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, rtIneqMat, Matrix.of_apply,
     Fintype.sum_sum_type, commitU_apply, commitV_apply, commitW_apply, windowSum_def]
   fin_cases k <;> [skip; skip; simp; simp] <;> simp [-mem_backwardWindow] <;> ring
+
 private lemma mulVec_rtEqMat (x : Fin T ⊕ Fin T ⊕ Fin T → ℝ) (k : Fin 3) (t : Fin T) :
     (((rtEqMat T).map (Int.cast : ℤ → ℝ)) *ᵥ x) (k, t) = match k with
       | 0 => if t.val = 0 then commitV x t else 0 | 1 => if t.val = 0 then commitW x t else 0
@@ -746,10 +814,12 @@ variable {T : ℕ} {R : Type*}
 theorem isMinUpWindow_one_iff [AddCommMonoid R] [LE R] {u v : Fin T → R} :
     IsMinUpWindow 1 u v ↔ ∀ t : Fin T, v t ≤ u t := by
   rw [isMinUpWindow_iff]; simp_rw [windowSum_one_len]
+
 /-- Specialization of `IsMinDownWindow` at `mDown = 1`: `w t ≤ 1 - u t` for all `t`. -/
 theorem isMinDownWindow_one_iff [AddCommMonoid R] [One R] [Sub R] [LE R] {u w : Fin T → R} :
     IsMinDownWindow 1 u w ↔ ∀ t : Fin T, w t ≤ 1 - u t := by
   rw [isMinDownWindow_iff]; simp_rw [windowSum_one_len]
+
 /-- Characterization of `minUpDownPolytope T 1 1` via `v t ≤ u t` and `w t ≤ 1 - u t`. -/
 theorem minUpDownPolytope_one_one {x : Fin T ⊕ Fin T ⊕ Fin T → ℝ} :
     x ∈ minUpDownPolytope T 1 1 ↔ IsStartShutConsistent (commitU x) (commitV x) (commitW x) ∧

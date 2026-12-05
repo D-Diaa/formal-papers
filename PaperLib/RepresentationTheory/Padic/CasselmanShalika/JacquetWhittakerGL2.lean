@@ -69,32 +69,40 @@ def weylLongGL2 : GL (Fin 2) F where
   val := !![0, -1; 1, 0]; inv := !![0, 1; -1, 0]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Matrix entries of `weylLongGL2 F`. -/
 @[simp] theorem coe_weylLongGL2 : (weylLongGL2 F : Matrix (Fin 2) (Fin 2) F) = !![0, -1; 1, 0] :=
   by rfl
+
 /-- `weylLongGL2 F` lies in `GL_2(𝒪[F])`. -/
 theorem weylLongGL2_mem_integral [ValuativeRel F] :
     weylLongGL2 F ∈ integralSubgroup (Fin 2) 𝒪[F] := by
   rw [mem_integralSubgroup_iff]; refine ⟨fun i j => ?_, fun i j => ?_⟩
   · change (!![0, -1; 1, 0] : Mat2 F) i j ∈ 𝒪[F]; fin_cases i <;> fin_cases j <;> simp
   · change (!![0, 1; -1, 0] : Mat2 F) i j ∈ 𝒪[F]; fin_cases i <;> fin_cases j <;> simp
+
 /-- The upper-unitriangular matrix `u(x) = !![1, x; 0, 1]` in `U_2(F)`. -/
 noncomputable def unipGL2 (x : F) : TauCeti.upperUnitriangularGroup (Fin 2) F :=
   transvectionUnit (by decide : (0 : Fin 2) < 1) x
+
 /-- Matrix entries of `unipGL2 F x`. -/
 @[simp] theorem coe_unipGL2 (x : F) :
     ((unipGL2 F x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [unipGL2, coe_transvectionUnit]
+
 /-- `unipGL2 F 0 = 1`. -/
 @[simp] theorem unipGL2_zero : unipGL2 F 0 = 1 := by
   apply Subtype.ext; apply Units.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [coe_unipGL2]
+
 /-- Additivity `unipGL2 F (x + y) = unipGL2 F x * unipGL2 F y`. -/
 theorem unipGL2_add (x y : F) : unipGL2 F (x + y) = unipGL2 F x * unipGL2 F y := by
   apply Subtype.ext; apply Units.ext; ext i j
   rw [Subgroup.coe_mul, Units.val_mul, coe_unipGL2, coe_unipGL2, coe_unipGL2]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+
 private lemma unipGL2_neg (x : F) : unipGL2 F (-x) = (unipGL2 F x)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← unipGL2_add, neg_add_cancel, unipGL2_zero])
+
 /-- Continuity of `x ↦ (unipGL2 F x : GL (Fin 2) F)`. -/
 theorem continuous_unipGL2 [TopologicalSpace F] [IsTopologicalRing F] :
     Continuous (fun x : F => (unipGL2 F x : GL (Fin 2) F)) := by
@@ -106,17 +114,21 @@ theorem continuous_unipGL2 [TopologicalSpace F] [IsTopologicalRing F] :
       funext fun x => by rw [← Subgroup.coe_inv, ← unipGL2_neg, coe_unipGL2]]
     exact continuous_matrix fun i j => by
       fin_cases i <;> fin_cases j <;> simp [continuous_const, continuous_neg]
+
 /-- The lower-unitriangular matrix `l(y) = !![1, 0; y, 1]` in `GL_2(F)`. -/
 def lowerUnipGL2 (y : F) : GL (Fin 2) F where
   val := !![1, 0; y, 1]; inv := !![1, 0; -y, 1]
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Matrix entries of `lowerUnipGL2 F y`. -/
 @[simp] theorem coe_lowerUnipGL2 (y : F) :
     (lowerUnipGL2 F y : Matrix (Fin 2) (Fin 2) F) = !![1, 0; y, 1] := by rfl
+
 /-- `lowerUnipGL2 F 0 = 1`. -/
 @[simp] theorem lowerUnipGL2_zero : lowerUnipGL2 F 0 = 1 := by
   apply Units.ext; ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Continuity of `y ↦ lowerUnipGL2 F y`. -/
 theorem continuous_lowerUnipGL2 [TopologicalSpace F] [IsTopologicalRing F] :
     Continuous (lowerUnipGL2 F) := by
@@ -135,14 +147,17 @@ theorem eq_unipGL2 (u : TauCeti.upperUnitriangularGroup (Fin 2) F) :
   · rfl
   · exact TauCeti.UpperUnitriangularGroup.isUpperTriangular u (by decide : (0 : Fin 2) < 1)
   · exact TauCeti.UpperUnitriangularGroup.apply_diag u 1
+
 /-- Evaluation of `genericUnipotentChar` on `unipGL2 F x`. -/
 theorem genericUnipotentChar_unipGL2 (ψ : AddChar F ℂ) (x : F) :
     genericUnipotentChar 2 ψ (unipGL2 F x) = ψ x := by
   rw [genericUnipotentChar_apply, unipGL2, superdiagSum_transvectionUnit]; simp
+
 /-- `unipGL2 F x ∈ GL_2(𝒪[F])` iff `x ∈ 𝒪[F]`. -/
 theorem unipGL2_mem_integral_iff [ValuativeRel F] (x : F) :
     (unipGL2 F x : GL (Fin 2) F) ∈ integralSubgroup (Fin 2) 𝒪[F] ↔ x ∈ 𝒪[F] :=
   transvectionUnit_mem_integral_iff (by decide : (0 : Fin 2) < 1) x
+
 /-- `lowerUnipGL2 F y ∈ GL_2(𝒪[F])` iff `y ∈ 𝒪[F]`. -/
 theorem lowerUnipGL2_mem_integral_iff [ValuativeRel F] (y : F) :
     lowerUnipGL2 F y ∈ integralSubgroup (Fin 2) 𝒪[F] ↔ y ∈ 𝒪[F] := by
@@ -150,6 +165,7 @@ theorem lowerUnipGL2_mem_integral_iff [ValuativeRel F] (y : F) :
   refine ⟨fun h => by simpa using h.1 1 0, fun hy => ⟨fun i j => ?_, fun i j => ?_⟩⟩
   · change (!![1, 0; y, 1] : Mat2 F) i j ∈ 𝒪[F]; fin_cases i <;> fin_cases j <;> simp [hy]
   · change (!![1, 0; -y, 1] : Mat2 F) i j ∈ 𝒪[F]; fin_cases i <;> fin_cases j <;> simp [hy]
+
 /-- The upper-triangular Bruhat factor `!![x⁻¹, -1; 0, x]` in `B_2(F)` for `x ≠ 0`. -/
 def upperBruhatGL2 (x : F) (hx : x ≠ 0) : TauCeti.upperTriangularGroup (Fin 2) F :=
   ⟨⟨!![x⁻¹, -1; 0, x], !![x, 1; 0, x⁻¹],
@@ -157,10 +173,12 @@ def upperBruhatGL2 (x : F) (hx : x ≠ 0) : TauCeti.upperTriangularGroup (Fin 2)
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hx]⟩,
    TauCeti.UpperTriangularGroup.mem_iff.mpr fun i j hij => by fin_cases i <;> fin_cases j <;>
      simp_all⟩
+
 /-- Matrix entries of `upperBruhatGL2 x hx`. -/
 @[simp] theorem coe_upperBruhatGL2 (x : F) (hx : x ≠ 0) :
     ((upperBruhatGL2 x hx : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = !![x⁻¹, -1; 0, x] := by
   rfl
+
 /-- Exact Bruhat–Iwasawa factorization `w · u(x) = upperBruhatGL2(x) · lowerUnipGL2(x⁻¹)`. -/
 theorem weylLongGL2_mul_unipGL2_eq (x : F) (hx : x ≠ 0) :
     weylLongGL2 F * (unipGL2 F x : GL (Fin 2) F) =
@@ -182,6 +200,7 @@ theorem coweightHom_upperBruhatGL2 (x : F) (hx : x ≠ 0) :
   · change (normalizedValuation F (diag (upperBruhatGL2 x hx) 1)).toAdd = _
     rw [show diag (upperBruhatGL2 x hx) 1 = Units.mk0 x hx from
       Units.ext (by rw [diag_apply_val]; simp)]; rfl
+
 /-- Evaluation of any `f ∈ I(χ_α)` at `w · u(x)` whenever `l(x⁻¹)` right-stabilizes `f`. -/
 theorem principalSeries_weyl_mul_unip_eq {α : Fin 2 → ℂˣ}
     (f : unramifiedPrincipalSeriesSubmodule F 2 α) {x : F} (hx : x ≠ 0)
@@ -218,9 +237,11 @@ def ballSubgroup (F : Type*) [Field F] [ValuativeRel F] (π : Fˣ) (m : ℤ) : A
   zero_mem' := by simp [zero_mem]
   add_mem' ha hb := by change (π : F) ^ (-m) * (_ + _) ∈ 𝒪[F]; rw [mul_add]; exact add_mem ha hb
   neg_mem' ha := by change (π : F) ^ (-m) * (-_) ∈ 𝒪[F]; rw [mul_neg]; exact neg_mem ha
+
 /-- Membership characterization for `ballSubgroup`. -/
 @[simp, grind =] theorem mem_ballSubgroup_iff {F : Type*} [Field F] [ValuativeRel F]
     (π : Fˣ) (m : ℤ) {x : F} : x ∈ ballSubgroup F π m ↔ (π : F) ^ (-m) * x ∈ 𝒪[F] := Iff.rfl
+
 /-- Existential characterization `x ∈ π^m 𝒪[F] ↔ ∃ a ∈ 𝒪[F], x = π^m · a`. -/
 theorem mem_ballSubgroup_iff_exists {F : Type*} [Field F] [ValuativeRel F]
     (π : Fˣ) (m : ℤ) {x : F} : x ∈ ballSubgroup F π m ↔ ∃ a ∈ 𝒪[F], x = (π : F) ^ m * a :=
@@ -235,6 +256,7 @@ variable {F : Type*} [Field F] [ValuativeRel F] [TopologicalSpace F]
   [IsNonarchimedeanLocalField F]
 private lemma mem_ballSubgroup_zero_iff (π : Fˣ) {x : F} : x ∈ ballSubgroup F π 0 ↔ x ∈ 𝒪[F] := by
   simp [mem_ballSubgroup_iff]
+
 /-- Monotonicity of fractional ideals: `m ≤ n → π^n 𝒪[F] ≤ π^m 𝒪[F]`. -/
 theorem ballSubgroup_antitone {π : Fˣ} (hπ : IsUniformizer (K := F) π) {m n : ℤ} (hmn : m ≤ n) :
     ballSubgroup F π n ≤ ballSubgroup F π m := fun x hx => by
@@ -242,6 +264,7 @@ theorem ballSubgroup_antitone {π : Fˣ} (hπ : IsUniformizer (K := F) π) {m n 
   rw [show (π : F) ^ (-m) * x = (π : F) ^ (n - m) * ((π : F) ^ (-n) * x) by
     rw [← mul_assoc, ← zpow_add₀ π.ne_zero, show n - m + -n = -m by ring]]
   exact mul_mem (zpow_uniformizer_mem_int hπ (sub_nonneg.mpr hmn)) hx
+
 /-- Valuation characterization of `ballSubgroup F π m` for nonzero `x`. -/
 theorem mem_ballSubgroup_iff_valuation {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {x : F} (hx : x ≠ 0) (m : ℤ) :
@@ -250,12 +273,14 @@ theorem mem_ballSubgroup_iff_valuation {π : Fˣ} (hπ : IsUniformizer (K := F) 
       simp [Units.val_mul, Units.val_zpow_eq_zpow_val],
     mem_integer_iff_toAdd_normalizedValuation_nonneg, map_mul, toAdd_mul, val_zpow_uniformizer hπ]
   omega
+
 private lemma exists_mem_ballSubgroup_neg {π : Fˣ} (hπ : IsUniformizer (K := F) π) (x : F) :
     ∃ M : ℕ, x ∈ ballSubgroup F π (-(M : ℤ)) := by
   by_cases hx : x = 0
   · exact ⟨0, hx ▸ (ballSubgroup F π 0).zero_mem⟩
   · exact ⟨(-(normalizedValuation F (Units.mk0 x hx)).toAdd).toNat,
       (mem_ballSubgroup_iff_valuation hπ hx _).mpr (by omega)⟩
+
 private lemma exists_ballSubgroup_subset_nhds_zero {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {U : Set F} (hU : U ∈ 𝓝 (0 : F)) : ∃ r : ℕ, (ballSubgroup F π (r : ℤ) : Set F) ⊆ U := by
   obtain ⟨γ, _, hγU⟩ := (IsValuativeTopology.hasBasis_nhds_zero (R := F)).mem_iff.mp hU
@@ -291,6 +316,7 @@ theorem digitRep_mem_ball {π : Fˣ} (hπ : IsUniformizer (K := F) π) (M r : �
     rw [mem_ballSubgroup_iff, neg_neg, ← mul_assoc, ← zpow_add₀ π.ne_zero,
       show (M : ℤ) + ((j : ℤ) - (M : ℤ)) = (j : ℤ) by ring]
     exact mul_mem (zpow_uniformizer_mem_int hπ (Int.natCast_nonneg j)) (residueSection F (c j)).2
+
 private lemma digitRep_sub_mem_ball_iff {π : Fˣ} (hπ : IsUniformizer (K := F) π) (M r : ℕ)
     (c₁ c₂ : Fin (M + r) → 𝓀[F]) :
     digitRep F π M r c₁ - digitRep F π M r c₂ ∈ ballSubgroup F π (r : ℤ) ↔ c₁ = c₂ := by
@@ -336,6 +362,7 @@ private lemma digitRep_sub_mem_ball_iff {π : Fˣ} (hπ : IsUniformizer (K := F)
       have hsub := sub_mem (hexpand ▸ hscaled) htail; simpa only [add_sub_cancel_right] using hsub)
   rw [residue_residueSection, residue_residueSection] at hres
   exact (Finset.mem_filter.mp (S.min'_mem hS)).2 hres
+
 private lemma exists_general_digitRep {π : Fˣ} (hπ : IsUniformizer (K := F) π) :
     ∀ (k : ℕ) (m : ℤ) (x : F), x ∈ ballSubgroup F π m →
       ∃ c : Fin k → 𝓀[F],
@@ -387,6 +414,7 @@ noncomputable def digitRepQuotEquiv {π : Fˣ} (hπ : IsUniformizer (K := F) π)
       refine ⟨c, ?_⟩; rw [QuotientAddGroup.eq]
       change -(digitRep F π M r c) + (x : F) ∈ ballSubgroup F π (r : ℤ)
       rwa [show -(digitRep F π M r c) + (x : F) = (x : F) - digitRep F π M r c by ring]⟩
+
 /-- Normalized Haar integral of `φ : F → ℂ` over `π^{-M} 𝒪[F]` at resolution `π^r 𝒪[F]`. -/
 noncomputable def ballIntegral (π : Fˣ) (M r : ℕ) (φ : F → ℂ) : ℂ :=
   let _ : Fintype 𝓀[F] := Fintype.ofFinite 𝓀[F]
@@ -398,10 +426,12 @@ theorem ballIntegral_add (π : Fˣ) (M r : ℕ) (φ₁ φ₂ : F → ℂ) :
       ballIntegral F π M r φ₁ + ballIntegral F π M r φ₂ := by
   let _ : Fintype 𝓀[F] := Fintype.ofFinite 𝓀[F]; simp only [ballIntegral, Finset.sum_add_distrib,
     mul_add]
+
 /-- Scalar linearity of `ballIntegral`. -/
 theorem ballIntegral_smul (π : Fˣ) (M r : ℕ) (a : ℂ) (φ : F → ℂ) :
     ballIntegral F π M r (fun x => a * φ x) = a * ballIntegral F π M r φ := by
   let _ : Fintype 𝓀[F] := Fintype.ofFinite 𝓀[F]; simp only [ballIntegral, ← Finset.mul_sum]; ring
+
 /-- Step-resolution refinement invariance for `π^r 𝒪[F]`-periodic functions. -/
 theorem ballIntegral_step_succ (π : Fˣ) (M r : ℕ) {φ : F → ℂ}
     (hper : ∀ x t : F, t ∈ ballSubgroup F π (r : ℤ) → φ (x + t) = φ x) :
@@ -433,6 +463,7 @@ theorem ballIntegral_step_succ (π : Fˣ) (M r : ℕ) {φ : F → ℂ}
       ← Finset.mul_sum]
   rw [hsum, pow_succ, mul_assoc, ← mul_assoc ((Nat.card 𝓀[F] : ℂ)⁻¹),
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.card_pos (α := 𝓀[F])).ne'), one_mul]
+
 /-- Step-resolution independence for any `r ≥ r₀`. -/
 theorem ballIntegral_eq_of_le_step {π : Fˣ} (hπ : IsUniformizer (K := F) π) (M : ℕ) {r₀ r : ℕ}
     (hr : r₀ ≤ r) {φ : F → ℂ}
@@ -444,6 +475,7 @@ theorem ballIntegral_eq_of_le_step {π : Fˣ} (hπ : IsUniformizer (K := F) π) 
   | succ k ih =>
     rw [← Nat.add_assoc, ballIntegral_step_succ π M (r₀ + k)
       (fun x t ht => hper x t (ballSubgroup_antitone hπ (by omega) ht)), ih]
+
 /-- Translation invariance of `ballIntegral` under shifts `y ∈ π^{-M} 𝒪[F]`. -/
 theorem ballIntegral_translate {π : Fˣ} (hπ : IsUniformizer (K := F) π) (M r : ℕ) {φ : F → ℂ}
     (hper : ∀ x t : F, t ∈ ballSubgroup F π (r : ℤ) → φ (x + t) = φ x)
@@ -467,6 +499,7 @@ theorem ballIntegral_translate {π : Fˣ} (hπ : IsUniformizer (K := F) π) (M r
     change -(digitRep F π M r (σ c)) + (digitRep F π M r c + y) ∈ ballSubgroup F π (r : ℤ) at hq
     rwa [show -(digitRep F π M r (σ c)) + (digitRep F π M r c + y) =
       digitRep F π M r c + y - digitRep F π M r (σ c) by ring] at hq)
+
 private lemma digitRep_valuation_of_head_ne_zero {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (M r : ℕ) (c : Fin (M + 1 + r) → 𝓀[F]) (hc0 : c 0 ≠ 0) :
     ∃ hx : digitRep F π (M + 1) r c ≠ 0,
@@ -512,6 +545,7 @@ private lemma digitRep_valuation_of_head_ne_zero {π : Fˣ} (hπ : IsUniformizer
     Units.ext (by simp [u, Units.val_zpow_eq_zpow_val])
   rw [hu_eq, map_mul, toAdd_mul, val_zpow_uniformizer hπ] at hge hlt
   change (normalizedValuation F (Units.mk0 x hx)).toAdd = _; omega
+
 /-- Shell vanishing lemma: for `M ≥ 1`, if `φ(x) = C · ψ(-x)` on the shell `v(x) = -(M + 1)`,
 then the integral over `π^{-(M+1)} 𝒪[F]` equals the integral over `π^{-M} 𝒪[F]`. -/
 theorem ballIntegral_succ_eq_of_const_on_shell {π : Fˣ} (hπ : IsUniformizer (K := F) π)
@@ -611,6 +645,7 @@ section StabilizedJacquetFunctional
 noncomputable def jacquetIntegrand {F : Type*} [Field F] (ψ : AddChar F ℂ)
     (f : GL (Fin 2) F → ℂ) (x : F) : ℂ :=
   f (weylLongGL2 F * (unipGL2 F x : GL (Fin 2) F)) * ψ (-x)
+
 /-- Pointwise evaluation of `jacquetIntegrand`. -/
 @[simp, grind =] theorem jacquetIntegrand_apply {F : Type*} [Field F] (ψ : AddChar F ℂ)
     (f : GL (Fin 2) F → ℂ) (x : F) :
@@ -626,6 +661,7 @@ def IsJacquetAdmissible (π : Fˣ) (ψ : AddChar F ℂ) {α : Fin 2 → ℂˣ}
       jacquetIntegrand ψ f.1 (x + t) = jacquetIntegrand ψ f.1 x) ∧
     (∀ y : F, y ∈ ballSubgroup F π (M : ℤ) → ∀ g : GL (Fin 2) F,
       f.1 (g * lowerUnipGL2 F y) = f.1 g)
+
 /-- Equivalence characterization of `IsJacquetAdmissible`. -/
 @[grind =] theorem isJacquetAdmissible_iff (π : Fˣ) (ψ : AddChar F ℂ) {α : Fin 2 → ℂˣ}
     (f : unramifiedPrincipalSeriesSubmodule F 2 α) (M r : ℕ) :
@@ -634,6 +670,7 @@ def IsJacquetAdmissible (π : Fˣ) (ψ : AddChar F ℂ) {α : Fin 2 → ℂˣ}
         jacquetIntegrand ψ f.1 (x + t) = jacquetIntegrand ψ f.1 x) ∧
       (∀ y : F, y ∈ ballSubgroup F π (M : ℤ) → ∀ g : GL (Fin 2) F,
         f.1 (g * lowerUnipGL2 F y) = f.1 g) := Iff.rfl
+
 /-- Every `f ∈ I(χ_α)` admits an admissible stabilization pair `(M, r)`. -/
 theorem exists_isJacquetAdmissible {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α : Fin 2 → ℂˣ}
@@ -654,12 +691,14 @@ theorem exists_isJacquetAdmissible {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     (Int.natCast_nonneg r) ht)
   simp only [jacquetIntegrand_apply, unipGL2_add, Subgroup.coe_mul, ← mul_assoc,
     hK _ (hr ht), neg_add, AddChar.map_add_eq_mul, hψ_int (-t) (neg_mem ht_int), mul_one]
+
 private lemma isJacquetAdmissible_mono {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} {α : Fin 2 → ℂˣ} {f : unramifiedPrincipalSeriesSubmodule F 2 α}
     {M₁ M₂ r₁ r₂ : ℕ} (hM : M₁ ≤ M₂) (hr : r₁ ≤ r₂) (h : IsJacquetAdmissible π ψ f M₁ r₁) :
     IsJacquetAdmissible π ψ f M₂ r₂ :=
   ⟨h.1.trans hM, fun x t ht => h.2.1 x t (ballSubgroup_antitone hπ (by omega) ht),
    fun y hy g => h.2.2 y (ballSubgroup_antitone hπ (by omega) hy) g⟩
+
 /-- Stabilization independence: any two admissible pairs yield the same ball integral. -/
 theorem ballIntegral_jacquetIntegrand_eq {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α : Fin 2 → ℂˣ}
@@ -741,6 +780,7 @@ theorem jacquetFunctional_eq_ballIntegral {π : Fˣ} (hπ : IsUniformizer (K := 
   simp only [jacquetFunctional]; split_ifs
   exact ballIntegral_jacquetIntegrand_eq hπ hψ f
     (exists_isJacquetAdmissible hπ hψ f).choose_spec.choose_spec hadm
+
 /-- `jacquetFunctional F π ψ α` is a `ψ`-Whittaker functional on `I(χ_α)` for all `α ∈ (ℂˣ)²`. -/
 theorem isWhittakerFunctional_jacquetFunctional {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) (α : Fin 2 → ℂˣ) :
@@ -767,6 +807,7 @@ theorem isWhittakerFunctional_jacquetFunctional {π : Fˣ} (hπ : IsUniformizer 
           rw [← AddChar.map_add_eq_mul, show y + -(x + y) = -x by ring]]; ring,
     ballIntegral_smul,
     ballIntegral_translate hπ M r hadm1.2.1 (ballSubgroup_antitone hπ (by omega) hM₀)]
+
 /-- Exact evaluation on the spherical vector:
 `Λ_α(f₀) = 1 - q⁻¹ α₀ α₁⁻¹` (Casselman–Shalika 1980, Theorem 5.4 for `GL_2`). -/
 theorem jacquetFunctional_sphericalVector {π : Fˣ} (hπ : IsUniformizer (K := F) π)
@@ -818,6 +859,7 @@ theorem jacquetFunctional_sphericalVector {π : Fˣ} (hπ : IsUniformizer (K := 
       ZeroMemClass.coe_zero, mul_zero, AddChar.map_zero_eq_one] at hfull
     linear_combination hfull
   rw [h0, Finset.sum_congr rfl hrest, ← Finset.mul_sum, hsum_erase]; ring
+
 /-- Nonvanishing of `Λ_α(f₀)` away from the reducibility locus `α₀ / α₁ = q`. -/
 theorem jacquetFunctional_sphericalVector_ne_zero {π : Fˣ} (hπ : IsUniformizer (K := F) π)
     {ψ : AddChar F ℂ} (hψ : IsUnramifiedAddChar F ψ) {α : Fin 2 → ℂˣ}
@@ -830,6 +872,7 @@ theorem jacquetFunctional_sphericalVector_ne_zero {π : Fˣ} (hπ : IsUniformize
       = (Nat.card 𝓀[F] : ℂ) * ((Nat.card 𝓀[F] : ℂ)⁻¹ * ((α 0 : ℂ) * (α 1 : ℂ)⁻¹)) := by
         rw [← mul_assoc, mul_inv_cancel₀ hq, one_mul]
     _ = (Nat.card 𝓀[F] : ℂ) := by rw [h1, mul_one]
+
 /-- All-`g` Casselman–Shalika identity for the stabilized Jacquet Whittaker functional on `GL_2(F)`:
 `W_{Λ_α}(g) = (1 - q⁻¹ α₀ α₁⁻¹) · W₀(g)` for every `g ∈ GL_2(F)`. -/
 theorem whittakerOfFunctional_jacquetFunctional_eq_smul {π : Fˣ} (hπ : IsUniformizer (K := F) π)

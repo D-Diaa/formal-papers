@@ -346,51 +346,70 @@ noncomputable def qCos3 (q z : 𝕜) : 𝕜 :=
 theorem qSin1_def (q z : 𝕜) :
     qSin1 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * z ^ (2 * n + 1) / QAnalogue.qFactorial q (2 * n + 1) :=
   rfl
+
 theorem qCos1_def (q z : 𝕜) :
     qCos1 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * z ^ (2 * n) / QAnalogue.qFactorial q (2 * n) := rfl
+
 theorem qSin2_def (q z : 𝕜) :
     qSin2 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * q ^ (2 * n ^ 2 + n) * z ^ (2 * n + 1) /
       QAnalogue.qFactorial q (2 * n + 1) := rfl
+
 theorem qCos2_def (q z : 𝕜) :
     qCos2 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * q ^ (2 * n ^ 2 - n) * z ^ (2 * n) /
       QAnalogue.qFactorial q (2 * n) := rfl
+
 theorem qSin3_def (q z : 𝕜) :
     qSin3 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * q ^ (n ^ 2 + n) * z ^ (2 * n + 1) /
       qGammaNat q (2 * n + 2) := rfl
+
 theorem qCos3_def (q z : 𝕜) :
     qCos3 q z = ∑' n : ℕ, (-1 : 𝕜) ^ n * q ^ (n ^ 2) * z ^ (2 * n) / qGammaNat q (2 * n + 1) := rfl
 
 private lemma qSin1_eq_oddQSeries (q : 𝕜) : qSin1 q = oddQSeries q (fun n ↦ (-1 : 𝕜) ^ n) := rfl
+
 private lemma qCos1_eq_evenQSeries (q : 𝕜) : qCos1 q = evenQSeries q (fun n ↦ (-1 : 𝕜) ^ n) := rfl
+
 private lemma qSin2_eq_oddQSeries (q : 𝕜) :
     qSin2 q = oddQSeries q (fun n ↦ (-1 : 𝕜) ^ n * q ^ (2 * n ^ 2 + n)) := rfl
+
 private lemma qCos2_eq_evenQSeries (q : 𝕜) :
     qCos2 q = evenQSeries q (fun n ↦ (-1 : 𝕜) ^ n * q ^ (2 * n ^ 2 - n)) := rfl
+
 private lemma qSin3_eq_oddQSeries (q : 𝕜) :
     qSin3 q = oddQSeries q (fun n ↦ (-1 : 𝕜) ^ n * q ^ (n ^ 2 + n)) := by
   ext z; exact tsum_congr fun n ↦ by rw [qGammaNat_succ]
+
 private lemma qCos3_eq_evenQSeries (q : 𝕜) :
     qCos3 q = evenQSeries q (fun n ↦ (-1 : 𝕜) ^ n * q ^ (n ^ 2)) := by
   ext z; exact tsum_congr fun n ↦ by rw [qGammaNat_succ]
 
 @[simp, grind =] theorem qSin1_zero (q : 𝕜) : qSin1 q 0 = 0 := oddQSeries_zero q _
+
 @[simp, grind =] theorem qCos1_zero (q : 𝕜) : qCos1 q 0 = 1 := by
   rw [qCos1_eq_evenQSeries, evenQSeries_zero]; simp
+
 @[simp, grind =] theorem qSin1_neg (q z : 𝕜) : qSin1 q (-z) = -qSin1 q z := oddQSeries_neg q _ z
+
 @[simp, grind =] theorem qCos1_neg (q z : 𝕜) : qCos1 q (-z) = qCos1 q z := evenQSeries_neg q _ z
 
 @[simp, grind =] theorem qSin2_zero (q : 𝕜) : qSin2 q 0 = 0 := oddQSeries_zero q _
+
 @[simp, grind =] theorem qCos2_zero (q : 𝕜) : qCos2 q 0 = 1 := by
   rw [qCos2_eq_evenQSeries, evenQSeries_zero]; simp
+
 @[simp, grind =] theorem qSin2_neg (q z : 𝕜) : qSin2 q (-z) = -qSin2 q z := oddQSeries_neg q _ z
+
 @[simp, grind =] theorem qCos2_neg (q z : 𝕜) : qCos2 q (-z) = qCos2 q z := evenQSeries_neg q _ z
 
 @[simp, grind =] theorem qSin3_zero (q : 𝕜) : qSin3 q 0 = 0 := by
   rw [qSin3_eq_oddQSeries, oddQSeries_zero]
+
 @[simp, grind =] theorem qCos3_zero (q : 𝕜) : qCos3 q 0 = 1 := by
   rw [qCos3_eq_evenQSeries, evenQSeries_zero]; simp
+
 @[simp, grind =] theorem qSin3_neg (q z : 𝕜) : qSin3 q (-z) = -qSin3 q z := by
   rw [qSin3_eq_oddQSeries, oddQSeries_neg]
+
 @[simp, grind =] theorem qCos3_neg (q z : 𝕜) : qCos3 q (-z) = qCos3 q z := by
   rw [qCos3_eq_evenQSeries, evenQSeries_neg]
 

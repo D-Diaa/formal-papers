@@ -52,24 +52,30 @@ public section
 namespace GenContFract
 private lemma list_ofFn_eq_map_range {α : Type*} (b : ℕ → α) (n : ℕ) :
     (List.ofFn fun i : Fin n ↦ b i) = (List.range n).map b := by apply List.ext_getElem <;> simp
+
 private lemma range_map_succ_reverse {α : Type*} (b : ℕ → α) (k : ℕ) :
     ((List.range (k + 1)).map b).reverse = b k :: ((List.range k).map b).reverse := by
   rw [List.range_succ, List.map_append, List.map_singleton, List.reverse_append,
     List.reverse_singleton, List.singleton_append]
+
 private lemma range_map_add {α : Type*} (b : ℕ → α) (m n : ℕ) :
     (List.range (m + n)).map b =
       (List.range m).map b ++ (List.range n).map (fun i ↦ b (m + i)) := by
   rw [List.range_add, List.map_append, List.map_map]; rfl
+
 private lemma forall_mem_range_map {α : Type*} {b : ℕ → α} {n : ℕ} {P : α → Prop}
     (h : ∀ j < n, P (b j)) : ∀ x ∈ (List.range n).map b, P x := by
   rintro x hx; rcases List.mem_map.mp hx with ⟨j, hj, rfl⟩; exact h j (List.mem_range.mp hj)
+
 private lemma forall_mem_range_map_reverse {α : Type*} {b : ℕ → α} {n : ℕ} {P : α → Prop}
     (h : ∀ j < n, P (b j)) : ∀ x ∈ ((List.range n).map b).reverse, P x :=
   fun x hx ↦ forall_mem_range_map h x (List.mem_reverse.mp hx)
+
 private lemma split_eraseIdx {α : Type*} (l : List α) {k : ℕ} (hk : k < l.length) :
     l = l.take k ++ l[k] :: l.drop (k + 1) ∧ l.eraseIdx k = l.take k ++ l.drop (k + 1) :=
   ⟨by rw [← List.drop_eq_getElem_cons hk, List.take_append_drop],
     List.eraseIdx_eq_take_drop_succ l k⟩
+
 private lemma range_map_delete {α : Type*} (b : ℕ → α) {k n : ℕ} (hk : k < n) :
     (List.range (n - 1)).map (fun j ↦ if j < k then b j else b (j + 1)) =
       ((List.range n).map b).eraseIdx k := by
@@ -77,6 +83,7 @@ private lemma range_map_delete {α : Type*} (b : ℕ → α) {k n : ℕ} (hk : k
   · rw [List.length_map, List.length_range, List.length_eraseIdx_of_lt (by simpa using hk)]; simp
   · intro i _ _
     rw [List.getElem_map, List.getElem_range, List.getElem_eraseIdx]; split_ifs <;> simp
+
 private lemma prod_finset_range_eq_list_map {M : Type*} [CommMonoid M] (f : ℕ → M) (n : ℕ) :
     ∏ i ∈ Finset.range n, f i = ((List.range n).map f).prod := by
   induction n with
@@ -345,6 +352,7 @@ theorem prod_le_continuant : ∀ {l : List R}, (∀ b ∈ l, 0 ≤ b) → l.prod
     rw [List.prod_cons, continuant_cons_cons]
     exact (mul_le_mul_of_nonneg_left (prod_le_continuant hbr) (h a List.mem_cons_self)).trans
       (le_add_of_nonneg_right (continuant_nonneg fun x hx ↦ hbr x (List.mem_cons_of_mem b hx)))
+
 private lemma list_prod_nonneg : ∀ {l : List R}, (∀ b ∈ l, 0 ≤ b) → 0 ≤ l.prod
   | [], _ => zero_le_one
   | a :: _, h =>
@@ -432,6 +440,7 @@ theorem continuant_lt_concat {a : R} {l : List R} (ha : 1 ≤ a) (hl : l ≠ [])
   have hdl : 0 < continuant l.dropLast :=
     continuant_pos fun x hx ↦ hb x (List.dropLast_subset l hx)
   exact lt_of_le_of_lt hmul (lt_add_of_pos_right _ hdl)
+
 private lemma two_pow_half_le_fib : ∀ n : ℕ, 2 ^ (n / 2) ≤ Nat.fib (n + 1) := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -769,6 +778,7 @@ theorem two_pow_half_sharp_witness :
 
 private def upperShiftMat : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 0, 1 => 1 | _, _ => 0
+
 private def lowerShiftMat : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 1, 0 => 1 | _, _ => 0
 

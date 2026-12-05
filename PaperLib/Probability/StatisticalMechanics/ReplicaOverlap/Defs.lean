@@ -45,14 +45,18 @@ abbrev OverlapArray : Type := ℕ × ℕ → Set.Icc (-1 : ℝ) 1
 
 /-- Real-valued `(ℓ, ℓ')`-coordinate evaluation `Q ↦ (Q (ℓ, ℓ') : ℝ)` on `OverlapArray`. -/
 def overlapCoord (ℓ ℓ' : ℕ) (Q : OverlapArray) : ℝ := (Q (ℓ, ℓ') : ℝ)
+
 /-- Definitional unfolding of `overlapCoord` as a function on `OverlapArray`. -/
 lemma overlapCoord_def (ℓ ℓ' : ℕ) : overlapCoord ℓ ℓ' = fun Q ↦ (Q (ℓ, ℓ') : ℝ) := by rfl
+
 /-- Pointwise evaluation of `overlapCoord ℓ ℓ' Q` as the real value of entry `(ℓ, ℓ')`. -/
 @[simp, grind =] lemma overlapCoord_apply (ℓ ℓ' : ℕ) (Q : OverlapArray) :
     overlapCoord ℓ ℓ' Q = (Q (ℓ, ℓ') : ℝ) := by rfl
+
 /-- Coordinate evaluation `overlapCoord ℓ ℓ'` is continuous on `OverlapArray`. -/
 @[fun_prop] lemma continuous_overlapCoord (ℓ ℓ' : ℕ) : Continuous (overlapCoord ℓ ℓ') :=
   continuous_subtype_val.comp (continuous_apply (ℓ, ℓ'))
+
 /-- Coordinate evaluation `overlapCoord ℓ ℓ'` is measurable on `OverlapArray`. -/
 @[fun_prop] lemma measurable_overlapCoord (ℓ ℓ' : ℕ) : Measurable (overlapCoord ℓ ℓ') :=
   (continuous_overlapCoord ℓ ℓ').measurable
@@ -60,15 +64,19 @@ lemma overlapCoord_def (ℓ ℓ' : ℕ) : overlapCoord ℓ ℓ' = fun Q ↦ (Q (
 /-- Upper-left `n × n` principal submatrix projection `OverlapArray → (Fin n × Fin n → [-1, 1])`. -/
 def overlapPrincipal (n : ℕ) (Q : OverlapArray) : Fin n × Fin n → Set.Icc (-1 : ℝ) 1 :=
   fun p ↦ Q (p.1, p.2)
+
 /-- Definitional unfolding of the `n × n` principal submatrix projection `overlapPrincipal n`. -/
 lemma overlapPrincipal_def (n : ℕ) :
     overlapPrincipal n = fun (Q : OverlapArray) (p : Fin n × Fin n) ↦ Q (p.1, p.2) := by rfl
+
 /-- Pointwise evaluation of the `n × n` principal submatrix projection `overlapPrincipal n Q p`. -/
 @[simp, grind =] lemma overlapPrincipal_apply (n : ℕ) (Q : OverlapArray) (p : Fin n × Fin n) :
     overlapPrincipal n Q p = Q (p.1, p.2) := by rfl
+
 /-- The `n × n` principal submatrix projection `overlapPrincipal n` is continuous. -/
 @[fun_prop] lemma continuous_overlapPrincipal (n : ℕ) : Continuous (overlapPrincipal n) :=
   continuous_pi fun p ↦ continuous_apply ((p.1 : ℕ), (p.2 : ℕ))
+
 /-- The `n × n` principal submatrix projection `overlapPrincipal n` is measurable. -/
 @[fun_prop] lemma measurable_overlapPrincipal (n : ℕ) : Measurable (overlapPrincipal n) :=
   (continuous_overlapPrincipal n).measurable
@@ -77,10 +85,12 @@ lemma overlapPrincipal_def (n : ℕ) :
 def psdOverlapCone : Set OverlapArray :=
   {Q | (∀ ℓ ℓ', Q (ℓ, ℓ') = Q (ℓ', ℓ)) ∧ ∀ (n : ℕ) (c : Fin n → ℝ),
     0 ≤ ∑ ℓ : Fin n, ∑ ℓ' : Fin n, c ℓ * c ℓ' * overlapCoord ℓ ℓ' Q}
+
 /-- Definitional characterization of the symmetric positive-semidefinite cone `psdOverlapCone`. -/
 lemma psdOverlapCone_def : psdOverlapCone =
     {Q | (∀ ℓ ℓ', Q (ℓ, ℓ') = Q (ℓ', ℓ)) ∧ ∀ (n : ℕ) (c : Fin n → ℝ),
       0 ≤ ∑ ℓ : Fin n, ∑ ℓ' : Fin n, c ℓ * c ℓ' * overlapCoord ℓ ℓ' Q} := by rfl
+
 /-- Membership criterion for the symmetric positive-semidefinite overlap cone `psdOverlapCone`. -/
 @[simp, grind =] lemma mem_psdOverlapCone_iff {Q : OverlapArray} : Q ∈ psdOverlapCone ↔
     (∀ ℓ ℓ', Q (ℓ, ℓ') = Q (ℓ', ℓ)) ∧ ∀ (n : ℕ) (c : Fin n → ℝ),
@@ -89,23 +99,29 @@ lemma psdOverlapCone_def : psdOverlapCone =
 /-- Subset `𝓜_{psd, 1}` of symmetric positive-semidefinite overlap arrays with unit diagonal. -/
 def unitPsdOverlapCone : Set OverlapArray :=
   {Q ∈ psdOverlapCone | ∀ ℓ, overlapCoord ℓ ℓ Q = 1}
+
 /-- Definitional characterization of the unit-diagonal overlap cone `unitPsdOverlapCone`. -/
 lemma unitPsdOverlapCone_def :
     unitPsdOverlapCone = {Q ∈ psdOverlapCone | ∀ ℓ, overlapCoord ℓ ℓ Q = 1} := by rfl
+
 /-- Membership criterion for the unit-diagonal positive-semidefinite cone `unitPsdOverlapCone`. -/
 @[simp, grind =] lemma mem_unitPsdOverlapCone_iff {Q : OverlapArray} :
     Q ∈ unitPsdOverlapCone ↔ Q ∈ psdOverlapCone ∧ ∀ ℓ, overlapCoord ℓ ℓ Q = 1 := by rfl
 
 /-- Diagonal replica-index action `(Θ_τ Q)_{ℓ, ℓ'} = Q_{τ(ℓ), τ(ℓ')}` on `OverlapArray`. -/
 def permOverlap (τ : Equiv.Perm ℕ) (Q : OverlapArray) : OverlapArray := fun p ↦ Q (τ p.1, τ p.2)
+
 /-- Definitional unfolding of the diagonal permutation action `permOverlap τ`. -/
 lemma permOverlap_def (τ : Equiv.Perm ℕ) : permOverlap τ = fun Q p ↦ Q (τ p.1, τ p.2) := by rfl
+
 /-- Pointwise entry formula `(permOverlap τ Q) (ℓ, ℓ') = Q (τ ℓ, τ ℓ')`. -/
 @[simp, grind =] lemma permOverlap_apply (τ : Equiv.Perm ℕ) (Q : OverlapArray) (p : ℕ × ℕ) :
     permOverlap τ Q p = Q (τ p.1, τ p.2) := by rfl
+
 /-- The diagonal replica permutation map `permOverlap τ` is continuous on `OverlapArray`. -/
 @[fun_prop] lemma continuous_permOverlap (τ : Equiv.Perm ℕ) : Continuous (permOverlap τ) :=
   continuous_pi fun p ↦ continuous_apply (τ p.1, τ p.2)
+
 /-- The diagonal replica permutation map `permOverlap τ` is measurable on `OverlapArray`. -/
 @[fun_prop] lemma measurable_permOverlap (τ : Equiv.Perm ℕ) : Measurable (permOverlap τ) :=
   (continuous_permOverlap τ).measurable
@@ -114,9 +130,11 @@ lemma permOverlap_def (τ : Equiv.Perm ℕ) : permOverlap τ = fun Q p ↦ Q (τ
 for every finitely supported permutation `τ : Equiv.Perm ℕ`. -/
 def IsWeaklyExchangeable (μ : ProbabilityMeasure OverlapArray) : Prop :=
   ∀ τ : Equiv.Perm ℕ, {k | τ k ≠ k}.Finite → μ.map (permOverlap τ) = μ
+
 /-- Definitional unfolding of `IsWeaklyExchangeable`. -/
 lemma isWeaklyExchangeable_def (μ : ProbabilityMeasure OverlapArray) : IsWeaklyExchangeable μ =
     (∀ τ : Equiv.Perm ℕ, {k | τ k ≠ k}.Finite → μ.map (permOverlap τ) = μ) := by rfl
+
 /-- Characterization of `IsWeaklyExchangeable μ` by invariance under all finitely supported
 permutations of `ℕ`. -/
 @[simp, grind =] lemma isWeaklyExchangeable_iff {μ : ProbabilityMeasure OverlapArray} :
@@ -159,9 +177,11 @@ theorem isWeaklyExchangeable_iff_jointlyExchangeable {μ : ProbabilityMeasure Ov
 measure supported on `psdOverlapCone`. -/
 def IsReplicaOverlapLaw (μ : ProbabilityMeasure OverlapArray) : Prop :=
   IsWeaklyExchangeable μ ∧ (μ : Measure OverlapArray) psdOverlapCone = 1
+
 /-- Definitional unfolding of `IsReplicaOverlapLaw`. -/
 lemma isReplicaOverlapLaw_def (μ : ProbabilityMeasure OverlapArray) : IsReplicaOverlapLaw μ =
     (IsWeaklyExchangeable μ ∧ (μ : Measure OverlapArray) psdOverlapCone = 1) := by rfl
+
 /-- Characterization of `IsReplicaOverlapLaw μ` as weak exchangeability together with full mass on
 `psdOverlapCone`. -/
 @[simp, grind =] lemma isReplicaOverlapLaw_iff {μ : ProbabilityMeasure OverlapArray} :
@@ -182,10 +202,12 @@ private lemma inner_closedBall_mem_Icc (u w : Metric.closedBall (0 : H) 1) :
 Hilbert space `H` to its array of pairwise inner products in `OverlapArray`. -/
 def hilbertOverlapMap (v : ℕ → Metric.closedBall (0 : H) 1) : OverlapArray :=
   fun p ↦ ⟨⟪(v p.1 : H), (v p.2 : H)⟫, inner_closedBall_mem_Icc (v p.1) (v p.2)⟩
+
 /-- Pointwise real value of `hilbertOverlapMap`:
 `(hilbertOverlapMap v p : ℝ) = ⟪(v p.1 : H), (v p.2 : H)⟫`. -/
 @[simp, grind =] lemma hilbertOverlapMap_coe_apply (v : ℕ → Metric.closedBall (0 : H) 1)
     (p : ℕ × ℕ) : (hilbertOverlapMap v p : ℝ) = ⟪(v p.1 : H), (v p.2 : H)⟫ := by rfl
+
 /-- The Gram overlap map `hilbertOverlapMap` is continuous for the product topologies. -/
 @[fun_prop] lemma continuous_hilbertOverlapMap : Continuous (hilbertOverlapMap (H := H)) :=
   continuous_pi fun p ↦ Continuous.subtype_mk
@@ -221,12 +243,14 @@ noncomputable def gibbsReplicaInfiniteLaw (P : Measure Ω) [IsProbabilityMeasure
     isProbabilityMeasure_bind
       (TauCeti.MeasureTheory.measurable_infinitePi_const.comp hG).aemeasurable
       (.of_forall fun _ ↦ inferInstance)⟩
+
 /-- Definitional characterization of the underlying measure of `gibbsReplicaInfiniteLaw`. -/
 lemma gibbsReplicaInfiniteLaw_def (P : Measure Ω) [IsProbabilityMeasure P]
     (G : Ω → ProbabilityMeasure (Metric.closedBall (0 : H) 1)) (hG : Measurable G) :
     (gibbsReplicaInfiniteLaw P G hG : Measure (ℕ → Metric.closedBall (0 : H) 1)) =
       P.bind fun ω ↦ Measure.infinitePi fun _ : ℕ ↦
         (G ω : Measure (Metric.closedBall (0 : H) 1)) := by rfl
+
 /-- Evaluation of `gibbsReplicaInfiniteLaw P G hG` on a measurable set `E` as a Lebesgue integral
 of the quenched infinite-product probabilities. -/
 @[simp, grind =] lemma gibbsReplicaInfiniteLaw_toMeasure_apply (P : Measure Ω)
@@ -248,10 +272,12 @@ noncomputable def gibbsOverlapLaw (P : Measure Ω) [IsProbabilityMeasure P]
     (G : Ω → ProbabilityMeasure (Metric.closedBall (0 : H) 1)) (hG : Measurable G) :
     ProbabilityMeasure OverlapArray :=
   (gibbsReplicaInfiniteLaw P G hG).map hilbertOverlapMap
+
 /-- Definitional unfolding of `gibbsOverlapLaw` as a pushforward along `hilbertOverlapMap`. -/
 lemma gibbsOverlapLaw_def (P : Measure Ω) [IsProbabilityMeasure P]
     (G : Ω → ProbabilityMeasure (Metric.closedBall (0 : H) 1)) (hG : Measurable G) :
     gibbsOverlapLaw P G hG = (gibbsReplicaInfiniteLaw P G hG).map hilbertOverlapMap := by rfl
+
 /-- Underlying measure of `gibbsOverlapLaw P G hG` as the pushforward of `gibbsReplicaInfiniteLaw`
 along `hilbertOverlapMap`. -/
 @[simp, grind =] lemma gibbsOverlapLaw_toMeasure (P : Measure Ω) [IsProbabilityMeasure P]
@@ -270,6 +296,7 @@ noncomputable def ghirlandaGuerraDefect (n : ℕ) (μ : ProbabilityMeasure Overl
       (∫ Q, f (Q (0, 1)) ∂(μ : Measure OverlapArray)) -
     (1 / (n : ℝ)) * ∑ ℓ ∈ Finset.Ico 1 n,
       ∫ Q, ψ (overlapPrincipal n Q) * f (Q (0, ℓ)) ∂(μ : Measure OverlapArray)
+
 /-- Definitional expansion of the `n`-replica Ghirlanda–Guerra defect `ghirlandaGuerraDefect`. -/
 lemma ghirlandaGuerraDefect_def (n : ℕ) (μ : ProbabilityMeasure OverlapArray)
     (ψ : (Fin n × Fin n → Set.Icc (-1 : ℝ) 1) → ℝ) (f : Set.Icc (-1 : ℝ) 1 → ℝ) :
@@ -286,12 +313,14 @@ def SatisfiesGhirlandaGuerra (μ : ProbabilityMeasure OverlapArray) : Prop :=
   ∀ n ≥ 2, ∀ (ψ : (Fin n × Fin n → Set.Icc (-1 : ℝ) 1) → ℝ) (f : Set.Icc (-1 : ℝ) 1 → ℝ),
     Measurable ψ → (∃ M, ∀ x, |ψ x| ≤ M) →
       Measurable f → (∃ M, ∀ x, |f x| ≤ M) → ghirlandaGuerraDefect n μ ψ f = 0
+
 /-- Definitional unfolding of `SatisfiesGhirlandaGuerra`. -/
 lemma satisfiesGhirlandaGuerra_def (μ : ProbabilityMeasure OverlapArray) :
     SatisfiesGhirlandaGuerra μ =
       (∀ n ≥ 2, ∀ (ψ : (Fin n × Fin n → Set.Icc (-1 : ℝ) 1) → ℝ) (f : Set.Icc (-1 : ℝ) 1 → ℝ),
         Measurable ψ → (∃ M, ∀ x, |ψ x| ≤ M) →
           Measurable f → (∃ M, ∀ x, |f x| ≤ M) → ghirlandaGuerraDefect n μ ψ f = 0) := by rfl
+
 /-- Characterization of `SatisfiesGhirlandaGuerra μ` by vanishing of `ghirlandaGuerraDefect` on
 all `n ≥ 2` and bounded Borel test functions. -/
 @[simp, grind =] lemma satisfiesGhirlandaGuerra_iff {μ : ProbabilityMeasure OverlapArray} :
@@ -305,12 +334,14 @@ continuous `ψ` and `f`. -/
 def SatisfiesAsymptoticGhirlandaGuerra (μs : ℕ → ProbabilityMeasure OverlapArray) : Prop :=
   ∀ n ≥ 2, ∀ (ψ : C(Fin n × Fin n → Set.Icc (-1 : ℝ) 1, ℝ)) (f : C(Set.Icc (-1 : ℝ) 1, ℝ)),
     Tendsto (fun k ↦ ghirlandaGuerraDefect n (μs k) ψ f) atTop (𝓝 0)
+
 /-- Definitional unfolding of `SatisfiesAsymptoticGhirlandaGuerra`. -/
 lemma satisfiesAsymptoticGhirlandaGuerra_def (μs : ℕ → ProbabilityMeasure OverlapArray) :
     SatisfiesAsymptoticGhirlandaGuerra μs =
       (∀ n ≥ 2, ∀ (ψ : C(Fin n × Fin n → Set.Icc (-1 : ℝ) 1, ℝ))
         (f : C(Set.Icc (-1 : ℝ) 1, ℝ)),
         Tendsto (fun k ↦ ghirlandaGuerraDefect n (μs k) ψ f) atTop (𝓝 0)) := by rfl
+
 /-- Characterization of `SatisfiesAsymptoticGhirlandaGuerra μs` by convergence of
 `ghirlandaGuerraDefect` to `0` on all `n ≥ 2` and continuous test functions. -/
 @[simp, grind =] lemma satisfiesAsymptoticGhirlandaGuerra_iff
@@ -321,9 +352,11 @@ lemma satisfiesAsymptoticGhirlandaGuerra_def (μs : ℕ → ProbabilityMeasure O
 
 /-- Three-replica ultrametric set `𝓤_{0, 1, 2} = {Q | min(Q_{0, 2}, Q_{1, 2}) ≤ Q_{0, 1}}`. -/
 def ultrametricSet012 : Set OverlapArray := {Q | min (Q (0, 2)) (Q (1, 2)) ≤ Q (0, 1)}
+
 /-- Definitional characterization of the three-replica ultrametric set `ultrametricSet012`. -/
 lemma ultrametricSet012_def :
     ultrametricSet012 = {Q : OverlapArray | min (Q (0, 2)) (Q (1, 2)) ≤ Q (0, 1)} := by rfl
+
 /-- Membership criterion for the three-replica ultrametric set `ultrametricSet012`. -/
 @[simp, grind =] lemma mem_ultrametricSet012_iff {Q : OverlapArray} :
     Q ∈ ultrametricSet012 ↔ min (Q (0, 2)) (Q (1, 2)) ≤ Q (0, 1) := by rfl
@@ -333,10 +366,12 @@ lemma ultrametricSet012_def :
 def ultrametricCone : Set OverlapArray :=
   {Q ∈ psdOverlapCone | ∀ ℓ₁ ℓ₂ ℓ₃ : ℕ, ℓ₁ ≠ ℓ₂ → ℓ₁ ≠ ℓ₃ → ℓ₂ ≠ ℓ₃ →
     min (Q (ℓ₁, ℓ₃)) (Q (ℓ₂, ℓ₃)) ≤ Q (ℓ₁, ℓ₂)}
+
 /-- Definitional characterization of the infinite ultrametric overlap cone `ultrametricCone`. -/
 lemma ultrametricCone_def : ultrametricCone =
     {Q ∈ psdOverlapCone | ∀ ℓ₁ ℓ₂ ℓ₃ : ℕ, ℓ₁ ≠ ℓ₂ → ℓ₁ ≠ ℓ₃ → ℓ₂ ≠ ℓ₃ →
       min (Q (ℓ₁, ℓ₃)) (Q (ℓ₂, ℓ₃)) ≤ Q (ℓ₁, ℓ₂)} := by rfl
+
 /-- Membership criterion for the infinite ultrametric overlap cone `ultrametricCone`. -/
 @[simp, grind =] lemma mem_ultrametricCone_iff {Q : OverlapArray} :
     Q ∈ ultrametricCone ↔ Q ∈ psdOverlapCone ∧
@@ -346,9 +381,11 @@ lemma ultrametricCone_def : ultrametricCone =
 /-- Ultrametric overlap support predicate `μ(𝓤_{0, 1, 2}) = 1`. -/
 def HasUltrametricSupport (μ : ProbabilityMeasure OverlapArray) : Prop :=
   (μ : Measure OverlapArray) ultrametricSet012 = 1
+
 /-- Definitional unfolding of `HasUltrametricSupport`. -/
 lemma hasUltrametricSupport_def (μ : ProbabilityMeasure OverlapArray) :
     HasUltrametricSupport μ = ((μ : Measure OverlapArray) ultrametricSet012 = 1) := by rfl
+
 /-- Characterization of `HasUltrametricSupport μ` as full mass on `ultrametricSet012`. -/
 @[simp, grind =] lemma hasUltrametricSupport_iff {μ : ProbabilityMeasure OverlapArray} :
     HasUltrametricSupport μ ↔ (μ : Measure OverlapArray) ultrametricSet012 = 1 := by rfl

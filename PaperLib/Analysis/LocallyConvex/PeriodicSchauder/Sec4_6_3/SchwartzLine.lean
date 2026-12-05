@@ -98,23 +98,29 @@ theorem cutoffDiff_def (T u : ℝ) :
 /-- The positive and negative smooth cutoffs form a partition of unity on `ℝ`. -/
 @[simp] theorem cutoffPos_add_cutoffNeg (u : ℝ) : cutoffPos u + cutoffNeg u = 1 := by
   simp [cutoffPos, cutoffNeg]
+
 /-- `cutoffPos` vanishes on `(-∞, 0]`. -/
 theorem cutoffPos_eq_zero_of_nonpos {u : ℝ} (hu : u ≤ 0) : cutoffPos u = 0 :=
   Real.smoothTransition.zero_of_nonpos hu
+
 /-- `cutoffPos` equals `1` on `[1, ∞)`. -/
 theorem cutoffPos_eq_one_of_one_le {u : ℝ} (hu : 1 ≤ u) : cutoffPos u = 1 :=
   Real.smoothTransition.one_of_one_le hu
+
 /-- `cutoffNeg` equals `1` on `(-∞, 0]`. -/
 theorem cutoffNeg_eq_one_of_nonpos {u : ℝ} (hu : u ≤ 0) : cutoffNeg u = 1 := by
   simp [cutoffNeg, Real.smoothTransition.zero_of_nonpos hu]
+
 /-- `cutoffNeg` vanishes on `[1, ∞)`. -/
 theorem cutoffNeg_eq_zero_of_one_le {u : ℝ} (hu : 1 ≤ u) : cutoffNeg u = 0 := by
   simp [cutoffNeg, Real.smoothTransition.one_of_one_le hu]
+
 /-- For `T > 0`, `cutoffDiff T` vanishes on `(-∞, -T]`. -/
 theorem cutoffDiff_eq_zero_of_le_neg {T u : ℝ} (hT : 0 < T) (hu : u ≤ -T) :
     cutoffDiff T u = 0 := by
   rw [cutoffDiff, Real.smoothTransition.zero_of_nonpos (by linarith),
     Real.smoothTransition.zero_of_nonpos (by linarith), sub_self]
+
 /-- For `T > 0`, `cutoffDiff T` vanishes on `[1, ∞)`. -/
 theorem cutoffDiff_eq_zero_of_one_le {T u : ℝ} (hT : 0 < T) (hu : 1 ≤ u) :
     cutoffDiff T u = 0 := by
@@ -137,11 +143,14 @@ theorem hasCompactSupport_cutoffDiff {T : ℝ} (hT : 0 < T) : HasCompactSupport 
     (tsupport_cutoffDiff_subset hT)
 
 private lemma contDiff_cutoffPos : ContDiff ℝ ∞ cutoffPos := Real.smoothTransition.contDiff
+
 private lemma contDiff_cutoffNeg : ContDiff ℝ ∞ cutoffNeg :=
   contDiff_const.sub Real.smoothTransition.contDiff
+
 private lemma contDiff_cutoffDiff (T : ℝ) : ContDiff ℝ ∞ (cutoffDiff T) :=
   (Real.smoothTransition.contDiff.comp (contDiff_id.add contDiff_const)).sub
     Real.smoothTransition.contDiff
+
 private lemma iteratedFDeriv_zero_apply_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (m : ℕ) (u : ℝ) : iteratedFDeriv ℝ m (fun _ : ℝ ↦ (0 : F)) u = 0 := by
   cases m <;> simp

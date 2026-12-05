@@ -1065,12 +1065,16 @@ theorem mem_diskPostsingularSet_iff {g : ℂ → ℂ} {v : ℂ} :
 
 theorem diskCriticalValues_subset_ball (g : ℂ → ℂ) :
     diskCriticalValues g ⊆ Metric.ball (0 : ℂ) 1 := fun _ hv ↦ hv.1
+
 theorem diskAsymptoticValues_subset_ball (g : ℂ → ℂ) :
     diskAsymptoticValues g ⊆ Metric.ball (0 : ℂ) 1 := fun _ hv ↦ hv.1
+
 theorem diskSingularValues_subset_ball (g : ℂ → ℂ) :
     diskSingularValues g ⊆ Metric.ball (0 : ℂ) 1 := inter_subset_right
+
 theorem diskPostsingularSet_subset_ball (g : ℂ → ℂ) :
     diskPostsingularSet g ⊆ Metric.ball (0 : ℂ) 1 := inter_subset_right
+
 theorem diskSingularValues_subset_diskPostsingularSet (g : ℂ → ℂ) :
     diskSingularValues g ⊆ diskPostsingularSet g := fun _ hv ↦
   ⟨subset_closure (mem_biUnion hv (mem_iUnion.mpr ⟨0, rfl⟩)), hv.2⟩

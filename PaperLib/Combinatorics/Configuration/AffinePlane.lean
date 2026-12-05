@@ -49,25 +49,32 @@ section Defs
 /-- Two lines `l₁, l₂ : L` are *parallel* if `l₁ = l₂` or no point lies on both. -/
 def Parallel (P : Type*) {L : Type*} [Membership P L] (l₁ l₂ : L) : Prop :=
   l₁ = l₂ ∨ ∀ p : P, ¬ (p ∈ l₁ ∧ p ∈ l₂)
+
 /-- Definitional unfolding of `Configuration.Parallel`. -/
 lemma parallel_def (P : Type*) {L : Type*} [Membership P L] (l₁ l₂ : L) :
     Parallel P l₁ l₂ = (l₁ = l₂ ∨ ∀ p : P, ¬ (p ∈ l₁ ∧ p ∈ l₂)) := rfl
+
 /-- Explicit characterization of `Configuration.Parallel`. -/
 @[simp, grind =] lemma parallel_iff {P L : Type*} [Membership P L] {l₁ l₂ : L} :
     Parallel P l₁ l₂ ↔ l₁ = l₂ ∨ ∀ p : P, ¬ (p ∈ l₁ ∧ p ∈ l₂) := Iff.rfl
+
 /-- Every line is parallel to itself. -/
 @[refl] lemma Parallel.refl {P L : Type*} [Membership P L] (l : L) : Parallel P l l :=
   Or.inl rfl
+
 /-- Parallelism of lines is symmetric. -/
 lemma Parallel.symm {P L : Type*} [Membership P L] {l₁ l₂ : L} (h : Parallel P l₁ l₂) :
     Parallel P l₂ l₁ := h.imp Eq.symm fun hd p ⟨hp₂, hp₁⟩ ↦ hd p ⟨hp₁, hp₂⟩
+
 /-- Symmetry equivalence for `Configuration.Parallel`. -/
 lemma parallel_comm {P L : Type*} [Membership P L] {l₁ l₂ : L} :
     Parallel P l₁ l₂ ↔ Parallel P l₂ l₁ := ⟨Parallel.symm, Parallel.symm⟩
+
 /-- Two parallel lines sharing a common point are equal. -/
 lemma Parallel.eq_of_mem {P L : Type*} [Membership P L] {l₁ l₂ : L} (h : Parallel P l₁ l₂)
     {p : P} (hp₁ : p ∈ l₁) (hp₂ : p ∈ l₂) : l₁ = l₂ :=
   h.resolve_right fun hd ↦ hd p ⟨hp₁, hp₂⟩
+
 /-- Incidence isomorphisms preserve and reflect parallelism. -/
 @[grind =] lemma Iso.parallel_iff {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁]
     [Membership P₂ L₂] (e : Iso P₁ L₁ P₂ L₂) {l₁ l₂ : L₁} :
@@ -76,6 +83,7 @@ lemma Parallel.eq_of_mem {P L : Type*} [Membership P L] {l₁ l₂ : L} (h : Par
   refine or_congr_right ⟨fun h p ⟨hp₁, hp₂⟩ ↦ ?_, fun h p ⟨hp₁, hp₂⟩ ↦ ?_⟩
   · exact h (e.pointEquiv p) ⟨e.mem_iff.mpr hp₁, e.mem_iff.mpr hp₂⟩
   · exact h (e.pointEquiv.symm p) ⟨e.mem_lineEquiv_iff.mp hp₁, e.mem_lineEquiv_iff.mp hp₂⟩
+
 /-- A combinatorial *affine plane* is a nondegenerate configuration `(P, L)` with unique joining
 lines, Playfair's axiom, and three pairwise distinct non-collinear points. -/
 class AffinePlane (P L : Type*) [Membership P L] : Prop extends Nondegenerate P L where
@@ -86,6 +94,7 @@ class AffinePlane (P L : Type*) [Membership P L] : Prop extends Nondegenerate P 
   /-- Existence of three pairwise distinct non-collinear points. -/
   exists_noncollinear : ∃ p₁ p₂ p₃ : P,
     p₁ ≠ p₂ ∧ p₁ ≠ p₃ ∧ p₂ ≠ p₃ ∧ ¬ ∃ l : L, p₁ ∈ l ∧ p₂ ∈ l ∧ p₃ ∈ l
+
 /-- Explicit characterization of `Configuration.AffinePlane`. -/
 @[simp, grind =] lemma affinePlane_iff {P L : Type*} [Membership P L] :
     AffinePlane P L ↔ Nondegenerate P L ∧
@@ -97,6 +106,7 @@ class AffinePlane (P L : Type*) [Membership P L] : Prop extends Nondegenerate P 
      h.exists_noncollinear⟩,
    fun ⟨hnd, hl, hp, hnc⟩ ↦ { toNondegenerate := hnd, existsUnique_line := hl,
                               existsUnique_parallel := hp, exists_noncollinear := hnc }⟩
+
 /-- Extract `Configuration.HasLines` from `Configuration.AffinePlane` via classical choice. -/
 @[instance_reducible]
 noncomputable def AffinePlane.toHasLines {P L : Type*} [Membership P L] [AffinePlane P L] :
@@ -104,6 +114,7 @@ noncomputable def AffinePlane.toHasLines {P L : Type*} [Membership P L] [AffineP
   { toNondegenerate := inferInstance
     mkLine := fun hne ↦ (AffinePlane.existsUnique_line hne).choose
     mkLine_ax := fun hne ↦ (AffinePlane.existsUnique_line hne).choose_spec.1 }
+
 /-- Transport `Configuration.AffinePlane` forward along an incidence isomorphism. -/
 lemma Iso.affinePlane {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁] [Membership P₂ L₂]
     (e : Iso P₁ L₁ P₂ L₂) [AffinePlane P₁ L₁] : AffinePlane P₂ L₂ := by
@@ -128,10 +139,12 @@ lemma Iso.affinePlane {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁] [Memb
       e.pointEquiv.injective.ne h₂₃, fun ⟨l, h₁, h₂, h₃⟩ ↦ hnc
         ⟨e.lineEquiv.symm l, e.pointEquiv_mem_iff.mp h₁, e.pointEquiv_mem_iff.mp h₂,
           e.pointEquiv_mem_iff.mp h₃⟩⟩
+
 /-- Being an affine plane is invariant under incidence isomorphism. -/
 lemma Iso.affinePlane_iff {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁]
     [Membership P₂ L₂] (e : Iso P₁ L₁ P₂ L₂) :
     AffinePlane P₁ L₁ ↔ AffinePlane P₂ L₂ := ⟨fun _ ↦ e.affinePlane, fun _ ↦ e.symm.affinePlane⟩
+
 /-- When `P` is nonempty, nondegeneracy, point-pair joining, and Playfair's axiom yield an
 `AffinePlane`. -/
 theorem AffinePlane.of_nonempty {P L : Type*} [Membership P L] [Nonempty P] [Nondegenerate P L]
@@ -152,6 +165,7 @@ theorem AffinePlane.of_nonempty {P L : Type*} [Membership P L] [Nonempty P] [Non
   refine ⟨p₁, p₂, p₃, h₁₂, fun h ↦ hp₃m₂ (h ▸ hp₁m₂), ?_⟩
   exact ⟨fun h ↦ hp₃m₂ (h ▸ hp₂m₂), fun ⟨l, h₁, h₂, h₃⟩ ↦
     hp₃m₂ (PartialLinear.eq_of_ne_point h₁₂ h₁ h₂ hp₁m₂ hp₂m₂ ▸ h₃)⟩
+
 /-- Playfair's classical axioms—unique joining lines, unique disjoint parallels through points off a
 line, and three pairwise distinct non-collinear points—determine a combinatorial `AffinePlane`. -/
 theorem AffinePlane.of_playfair {P L : Type*} [Membership P L]
@@ -199,10 +213,12 @@ theorem AffinePlane.of_playfair {P L : Type*} [Membership P L]
       rcases hplm' with rfl | hdisj'
       · exact False.elim (hp hpm')
       · exact huniq m' ⟨hpm', fun q ⟨hqm', hql⟩ ↦ hdisj' q ⟨hql, hqm'⟩⟩
+
 /-- Every point carrier of an affine plane is nontrivial (`|P| ≥ 2`). -/
 theorem AffinePlane.nontrivial_points (P L : Type*) [Membership P L] [AffinePlane P L] :
     Nontrivial P := by
   obtain ⟨p₁, p₂, _, h, -⟩ := AffinePlane.exists_noncollinear (P := P) (L := L); exact ⟨⟨p₁, p₂, h⟩⟩
+
 /-- Every line carrier of an affine plane is nontrivial (`|L| ≥ 2`). -/
 theorem AffinePlane.nontrivial_lines (P L : Type*) [Membership P L] [AffinePlane P L] :
     Nontrivial L := by
@@ -223,35 +239,45 @@ theorem Parallel.trans {l₁ l₂ l₃ : L} (h₁₂ : Parallel P l₁ l₂)
   refine Or.inr fun p ⟨hp₁, hp₃⟩ ↦ h₁₃ ?_
   obtain ⟨_, -, hm_uniq⟩ := AffinePlane.existsUnique_parallel p l₂
   exact (hm_uniq l₁ ⟨hp₁, h₁₂.symm⟩).trans (hm_uniq l₃ ⟨hp₃, h₂₃⟩).symm
+
 variable (P L) in
 /-- Parallelism is an equivalence relation on the lines of an affine plane. -/
 theorem equivalence_parallel : Equivalence (Parallel P (L := L)) :=
   ⟨Parallel.refl, Parallel.symm, Parallel.trans⟩
+
 variable (P L) in
 /-- Setoid of parallel lines on an affine plane `(P, L)`. -/
 @[instance_reducible]
 def parallelSetoid : Setoid L := ⟨Parallel P, equivalence_parallel P L⟩
+
 variable (P L) in
 /-- Definitional unfolding of `Configuration.parallelSetoid`. -/
 lemma parallelSetoid_def : parallelSetoid P L = ⟨Parallel P, equivalence_parallel P L⟩ := rfl
+
 variable (P L) in
 /-- The quotient type `L / ∥` of *directions* (parallel classes) of an affine plane `(P, L)`. -/
 def Direction : Type _ := Quotient (parallelSetoid P L)
+
 variable (P L) in
 /-- Definitional unfolding of `Configuration.Direction`. -/
 lemma direction_def : Direction P L = Quotient (parallelSetoid P L) := rfl
+
 variable (P) in
 /-- The parallel class (direction) `[l]` of a line `l : L` in an affine plane. -/
 def directionOf (l : L) : Direction P L := Quotient.mk (parallelSetoid P L) l
+
 variable (P) in
 /-- Definitional unfolding of `Configuration.directionOf`. -/
 lemma directionOf_def (l : L) : directionOf P l = Quotient.mk (parallelSetoid P L) l := rfl
+
 /-- Two lines have the same direction if and only if they are parallel. -/
 @[simp, grind =] lemma directionOf_eq_iff {l₁ l₂ : L} :
     directionOf P l₁ = directionOf P l₂ ↔ Parallel P l₁ l₂ := Quotient.eq
+
 /-- Every direction is the parallel class of some line. -/
 lemma directionOf_surjective : Function.Surjective (directionOf P (L := L)) :=
   Quotient.mk_surjective
+
 /-- Through any point `p` and direction `d`, there is a unique line in `d` containing `p`. -/
 theorem AffinePlane.existsUnique_line_of_direction (p : P) (d : Direction P L) :
     ∃! m : L, p ∈ m ∧ directionOf P m = d := by
@@ -259,32 +285,40 @@ theorem AffinePlane.existsUnique_line_of_direction (p : P) (d : Direction P L) :
   obtain ⟨m, ⟨hpm, hpar⟩, huniq⟩ := AffinePlane.existsUnique_parallel p l₀
   exact ⟨m, ⟨hpm, directionOf_eq_iff.mpr hpar.symm⟩,
     fun m' ⟨hpm', hd⟩ ↦ huniq m' ⟨hpm', (directionOf_eq_iff.mp hd).symm⟩⟩
+
 /-- Unique line through point `p : P` belonging to direction `d : Direction P L`. -/
 noncomputable def parallelThrough (p : P) (d : Direction P L) : L :=
   (AffinePlane.existsUnique_line_of_direction p d).choose
+
 /-- Definitional unfolding of `Configuration.parallelThrough`. -/
 lemma parallelThrough_def (p : P) (d : Direction P L) :
     parallelThrough p d = (AffinePlane.existsUnique_line_of_direction p d).choose := rfl
+
 /-- The point `p` lies on `Configuration.parallelThrough p d`. -/
 @[simp] lemma mem_parallelThrough (p : P) (d : Direction P L) : p ∈ parallelThrough p d :=
   (AffinePlane.existsUnique_line_of_direction p d).choose_spec.1.1
+
 /-- The direction of `Configuration.parallelThrough p d` is `d`. -/
 @[simp, grind =] lemma directionOf_parallelThrough (p : P) (d : Direction P L) :
     directionOf P (parallelThrough p d) = d :=
   (AffinePlane.existsUnique_line_of_direction p d).choose_spec.1.2
+
 /-- Characterization of equality with `Configuration.parallelThrough p d`. -/
 lemma eq_parallelThrough_iff {p : P} {d : Direction P L} {m : L} :
     m = parallelThrough p d ↔ p ∈ m ∧ directionOf P m = d :=
   ⟨by rintro rfl; exact ⟨mem_parallelThrough p d, directionOf_parallelThrough p d⟩,
    fun h ↦ (AffinePlane.existsUnique_line_of_direction p d).choose_spec.2 m h⟩
+
 /-- Bijection between the pencil of lines through `p` and `Direction P L`. -/
 noncomputable def linesThroughEquivDirection (p : P) : {l : L // p ∈ l} ≃ Direction P L :=
   ⟨fun l ↦ directionOf P l.1, fun d ↦ ⟨parallelThrough p d, mem_parallelThrough p d⟩,
    fun l ↦ Subtype.ext (eq_parallelThrough_iff.mpr ⟨l.2, rfl⟩).symm,
    fun d ↦ directionOf_parallelThrough p d⟩
+
 /-- Applying `Configuration.linesThroughEquivDirection` returns the direction of the line. -/
 @[simp, grind =] lemma linesThroughEquivDirection_apply (p : P) (l : {l : L // p ∈ l}) :
     linesThroughEquivDirection p l = directionOf P l.1 := rfl
+
 /-- Underlying line of `(Configuration.linesThroughEquivDirection p).symm d` is
 `parallelThrough p d`. -/
 @[simp, grind =] lemma coe_linesThroughEquivDirection_symm (p : P) (d : Direction P L) :
@@ -308,15 +342,18 @@ theorem exists_three_directions :
   exact ⟨e ⟨l₁₂, hp₁_12⟩, e ⟨l₁₃, hp₁_13⟩, e ⟨m₁, hp₁_m₁⟩,
     e.injective.ne (Subtype.coe_ne_coe.mp hne₁), e.injective.ne (Subtype.coe_ne_coe.mp hne₂),
     e.injective.ne (Subtype.coe_ne_coe.mp hne₃)⟩
+
 /-- Every affine plane contains two non-parallel lines. -/
 theorem exists_two_nonparallel_lines : ∃ l₁ l₂ : L, ¬ Parallel P l₁ l₂ := by
   obtain ⟨d₁, d₂, _, h₁₂, -⟩ := exists_three_directions (P := P) (L := L)
   obtain ⟨l₁, rfl⟩ := directionOf_surjective (P := P) d₁
   obtain ⟨l₂, rfl⟩ := directionOf_surjective (P := P) d₂
   exact ⟨l₁, l₂, mt directionOf_eq_iff.mpr h₁₂⟩
+
 /-- `Direction P L` is always nontrivial (`|Direction P L| ≥ 2`). -/
 instance instNontrivialDirection : Nontrivial (Direction P L) := by
   obtain ⟨_, _, _, h, -⟩ := exists_three_directions (P := P) (L := L); exact ⟨⟨_, _, h⟩⟩
+
 /-- Extended cardinality bound `3 ≤ ENat.card (Direction P L)` on the direction set. -/
 theorem three_le_enatCard_direction : 3 ≤ ENat.card (Direction P L) := by
   obtain ⟨d₁, d₂, d₃, h₁₂, h₁₃, h₂₃⟩ := exists_three_directions (P := P) (L := L)
@@ -324,39 +361,48 @@ theorem three_le_enatCard_direction : 3 ≤ ENat.card (Direction P L) := by
     fin_cases i <;> fin_cases j <;>
       simp [h₁₂, h₁₂.symm, h₁₃, h₁₃.symm, h₂₃, h₂₃.symm] at hij ⊢
   exact (by simp : (3 : ℕ∞) = ENat.card (Fin 3)).trans_le (ENat.card_le_card_of_injective hf)
+
 /-- In any affine plane, `ENat.card {l : L // p ∈ l} = ENat.card (Direction P L)`. -/
 theorem enatCard_linesThrough_eq_card_direction (p : P) :
     ENat.card {l : L // p ∈ l} = ENat.card (Direction P L) :=
   ENat.card_congr (linesThroughEquivDirection p)
+
 /-- In any affine plane, `lineCount L p = Nat.card (Direction P L)` (matching `ENat.card` above on
 infinite direction sets and giving the exact finite degree under `[Finite (Direction P L)]`). -/
 theorem lineCount_eq_card_direction (p : P) :
     lineCount L p = Nat.card (Direction P L) := Nat.card_congr (linesThroughEquivDirection p)
+
 /-- Every affine plane with finite direction set is point-regular of degree
 `Nat.card (Direction P L)`. -/
 instance instIsPointRegularDirection [Finite (Direction P L)] :
     IsPointRegular P L (Nat.card (Direction P L)) where
   finite_linesThrough p := Finite.of_equiv _ (linesThroughEquivDirection p).symm
   lineCount_eq := lineCount_eq_card_direction
+
 /-- Two non-parallel lines in an affine plane intersect in a unique point. -/
 theorem existsUnique_inter_of_not_parallel {l₁ l₂ : L}
     (h : ¬ Parallel P l₁ l₂) : ∃! p : P, p ∈ l₁ ∧ p ∈ l₂ := by
   rw [parallel_iff] at h; push Not at h; rcases h with ⟨hne, p, hp⟩
   exact ⟨p, hp, fun q hq ↦ PartialLinear.eq_of_ne_line hne hq.1 hp.1 hq.2 hp.2⟩
+
 /-- Unique intersection point of two non-parallel lines `l₁, l₂ : L` in an affine plane. -/
 noncomputable def interPoint {l₁ l₂ : L} (h : ¬ Parallel P l₁ l₂) : P :=
   (existsUnique_inter_of_not_parallel h).choose
+
 /-- Definitional unfolding of `Configuration.AffinePlane.interPoint`. -/
 lemma interPoint_def {l₁ l₂ : L} (h : ¬ Parallel P l₁ l₂) :
     interPoint h = (existsUnique_inter_of_not_parallel h).choose := rfl
+
 /-- The intersection point of two non-parallel lines lies on the first line. -/
 @[simp] lemma interPoint_mem_left {l₁ l₂ : L} (h : ¬ Parallel P l₁ l₂) :
     interPoint h ∈ l₁ :=
   (existsUnique_inter_of_not_parallel h).choose_spec.1.1
+
 /-- The intersection point of two non-parallel lines lies on the second line. -/
 @[simp] lemma interPoint_mem_right {l₁ l₂ : L} (h : ¬ Parallel P l₁ l₂) :
     interPoint h ∈ l₂ :=
   (existsUnique_inter_of_not_parallel h).choose_spec.1.2
+
 /-- Characterization of equality with `Configuration.AffinePlane.interPoint`. -/
 lemma eq_interPoint_iff {l₁ l₂ : L} (h : ¬ Parallel P l₁ l₂) {p : P} :
     p = interPoint h ↔ p ∈ l₁ ∧ p ∈ l₂ :=
@@ -368,27 +414,32 @@ end AffinePlane
 lemma not_parallel_parallelThrough {l : L} {d : Direction P L} (hd : d ≠ directionOf P l)
     (p : P) : ¬ Parallel P (parallelThrough p d) l :=
   mt (fun h ↦ (directionOf_parallelThrough p d).symm.trans (directionOf_eq_iff.mpr h)) hd
+
 /-- Lines through any two points in distinct directions are never parallel. -/
 lemma not_parallel_parallelThrough_parallelThrough {d₁ d₂ : Direction P L} (hd : d₁ ≠ d₂)
     (p q : P) : ¬ Parallel P (parallelThrough p d₁) (parallelThrough q d₂) :=
   fun h ↦ hd <| by simpa only [directionOf_parallelThrough] using directionOf_eq_iff.mpr h
+
 /-- Parallel projection from `l` along `d ≠ directionOf P l`. -/
 noncomputable def parallelProjMap {l : L} {d : Direction P L}
     (hd : d ≠ directionOf P l) (p : P) : {q : P // q ∈ l} :=
   ⟨(AffinePlane.existsUnique_inter_of_not_parallel (not_parallel_parallelThrough hd p)).choose,
    (AffinePlane.existsUnique_inter_of_not_parallel
      (not_parallel_parallelThrough hd p)).choose_spec.1.2⟩
+
 /-- `(parallelProjMap hd p).1` lies on `parallelThrough p d`. -/
 lemma mem_parallelThrough_parallelProjMap {l : L} {d : Direction P L}
     (hd : d ≠ directionOf P l) (p : P) : (parallelProjMap hd p : P) ∈ parallelThrough p d :=
   (AffinePlane.existsUnique_inter_of_not_parallel
     (not_parallel_parallelThrough hd p)).choose_spec.1.1
+
 /-- Characterization of equality with `Configuration.parallelProjMap hd p`. -/
 lemma eq_parallelProjMap_iff {l : L} {d : Direction P L} (hd : d ≠ directionOf P l) {p : P}
     {x : {q : P // q ∈ l}} : x = parallelProjMap hd p ↔ x.1 ∈ parallelThrough p d :=
   ⟨by rintro rfl; exact mem_parallelThrough_parallelProjMap hd p,
    fun hx ↦ Subtype.ext <| (AffinePlane.existsUnique_inter_of_not_parallel
      (not_parallel_parallelThrough hd p)).choose_spec.2 x.1 ⟨hx, x.2⟩⟩
+
 /-- Two-sided inverse property of `parallelProjMap` along a common direction `d`. -/
 lemma parallelProjMap_left_inv {l₁ l₂ : L} {d : Direction P L}
     (hd₁ : d ≠ directionOf P l₁) (hd₂ : d ≠ directionOf P l₂) (x : {p : P // p ∈ l₁}) :
@@ -399,21 +450,25 @@ lemma parallelProjMap_left_inv {l₁ l₂ : L} {d : Direction P L}
   exact ((AffinePlane.existsUnique_inter_of_not_parallel
     (not_parallel_parallelThrough hd₁ (parallelProjMap hd₂ x.1).1)).choose_spec.2 x.1
     ⟨hline ▸ mem_parallelThrough x.1 d, x.2⟩).symm
+
 /-- Parallel projection between `l₁` and `l₂` along `d` distinct from `[l₁]` and `[l₂]`. -/
 noncomputable def parallelProjEquiv {l₁ l₂ : L} {d : Direction P L}
     (hd₁ : d ≠ directionOf P l₁) (hd₂ : d ≠ directionOf P l₂) :
     {p : P // p ∈ l₁} ≃ {p : P // p ∈ l₂} :=
   ⟨fun x ↦ parallelProjMap hd₂ x.1, fun y ↦ parallelProjMap hd₁ y.1,
    parallelProjMap_left_inv hd₁ hd₂, parallelProjMap_left_inv hd₂ hd₁⟩
+
 /-- The image `(parallelProjEquiv hd₁ hd₂ x).1` lies on `parallelThrough x.1 d`. -/
 lemma mem_parallelThrough_parallelProjEquiv {l₁ l₂ : L} {d : Direction P L}
     (hd₁ : d ≠ directionOf P l₁) (hd₂ : d ≠ directionOf P l₂)
     (x : {p : P // p ∈ l₁}) : (parallelProjEquiv hd₁ hd₂ x : P) ∈ parallelThrough x.1 d :=
   mem_parallelThrough_parallelProjMap hd₂ x.1
+
 /-- The inverse of `parallelProjEquiv hd₁ hd₂` is `parallelProjEquiv hd₂ hd₁`. -/
 @[simp, grind =] lemma parallelProjEquiv_symm {l₁ l₂ : L} {d : Direction P L}
     (hd₁ : d ≠ directionOf P l₁) (hd₂ : d ≠ directionOf P l₂) :
     (parallelProjEquiv hd₁ hd₂).symm = parallelProjEquiv hd₂ hd₁ := rfl
+
 /-- Any two lines `l₁, l₂ : L` in an arbitrary affine plane have equinumerous point ranges. -/
 noncomputable def AffinePlane.pointsOnEquiv (l₁ l₂ : L) :
     {p : P // p ∈ l₁} ≃ {p : P // p ∈ l₂} :=
@@ -421,6 +476,7 @@ noncomputable def AffinePlane.pointsOnEquiv (l₁ l₂ : L) :
     (AffinePlane.three_le_enatCard_direction (P := P) (L := L))
     (directionOf P l₁) (directionOf P l₂)
   parallelProjEquiv h.choose_spec.1 h.choose_spec.2
+
 /-- Every line in an arbitrary affine plane contains at least two distinct points. -/
 theorem AffinePlane.exists_pair_mem_line (l : L) : ∃ x y : P, x ≠ y ∧ x ∈ l ∧ y ∈ l := by
   obtain ⟨p₁, p₂, _, h₁₂, -⟩ := AffinePlane.exists_noncollinear (P := P) (L := L)
@@ -429,12 +485,14 @@ theorem AffinePlane.exists_pair_mem_line (l : L) : ∃ x y : P, x ≠ y ∧ x �
   exact ⟨(e ⟨p₁, hp₁⟩).1, (e ⟨p₂, hp₂⟩).1,
     Subtype.coe_ne_coe.mpr (e.injective.ne (Subtype.coe_ne_coe.mp h₁₂)),
     (e ⟨p₁, hp₁⟩).2, (e ⟨p₂, hp₂⟩).2⟩
+
 /-- In an affine plane, distinct lines have distinct point sets. -/
 theorem AffinePlane.lineSet_injective : Function.Injective (fun l : L ↦ {p : P | p ∈ l}) := by
   intro l₁ l₂ h
   obtain ⟨x, y, hxy, hx₁, hy₁⟩ := AffinePlane.exists_pair_mem_line (P := P) l₁
   exact PartialLinear.eq_of_ne_point hxy hx₁ hy₁
     ((Set.ext_iff.mp h x).mp hx₁) ((Set.ext_iff.mp h y).mp hy₁)
+
 /-- Bijection between the parallel class of `m` and the points on any non-parallel transversal
 line `t`. -/
 noncomputable def AffinePlane.parallelClassEquivPointsOn {m t : L} (hnp : ¬ Parallel P m t) :
@@ -456,18 +514,21 @@ noncomputable def AffinePlane.parallelClassEquivPointsOn {m t : L} (hnp : ¬ Par
       fun h ↦ hnp (hpar.symm.trans h)
     exact Subtype.ext ((AffinePlane.eq_interPoint_iff hnp').mpr
       ⟨mem_parallelThrough p.1 (directionOf P m), p.2⟩).symm
+
 /-- Underlying point of `AffinePlane.parallelClassEquivPointsOn hnp m'` is the intersection with
 the transversal `t`. -/
 @[simp, grind =] lemma AffinePlane.coe_parallelClassEquivPointsOn_apply {m t : L}
     (hnp : ¬ Parallel P m t) (m' : {m' : L // Parallel P m' m}) :
     (AffinePlane.parallelClassEquivPointsOn hnp m' : P) =
       AffinePlane.interPoint (fun h ↦ hnp (m'.2.symm.trans h)) := rfl
+
 /-- Underlying line of `(AffinePlane.parallelClassEquivPointsOn hnp).symm p` is the line through
 `p` in direction `directionOf P m`. -/
 @[simp, grind =] lemma AffinePlane.coe_parallelClassEquivPointsOn_symm_apply {m t : L}
     (hnp : ¬ Parallel P m t) (p : {p : P // p ∈ t}) :
     ((AffinePlane.parallelClassEquivPointsOn hnp).symm p : L) =
       parallelThrough p.1 (directionOf P m) := rfl
+
 /-- Grid coordinatization of an affine plane along two non-parallel axes `l₁` and `l₂`, via
 parallel projection along `directionOf P l₂` onto `l₁` and along `directionOf P l₁` onto `l₂`. -/
 noncomputable def AffinePlane.pointEquivProd {l₁ l₂ : L} (hnp : ¬ Parallel P l₁ l₂) :
@@ -507,16 +568,19 @@ noncomputable def AffinePlane.pointEquivProd {l₁ l₂ : L} (hnp : ¬ Parallel 
     exact Prod.ext
       ((eq_parallelProjMap_iff hd₂).mpr (hx ▸ mem_parallelThrough x.1 _)).symm
       ((eq_parallelProjMap_iff hd₁).mpr (hy ▸ mem_parallelThrough y.1 _)).symm
+
 /-- First coordinate of `AffinePlane.pointEquivProd hnp p` is parallel projection onto `l₁`. -/
 @[simp, grind =] lemma AffinePlane.fst_pointEquivProd_apply {l₁ l₂ : L}
     (hnp : ¬ Parallel P l₁ l₂) (p : P) :
     (AffinePlane.pointEquivProd hnp p).1 =
       parallelProjMap (l := l₁) (fun h ↦ hnp (directionOf_eq_iff.mp h).symm) p := rfl
+
 /-- Second coordinate of `AffinePlane.pointEquivProd hnp p` is parallel projection onto `l₂`. -/
 @[simp, grind =] lemma AffinePlane.snd_pointEquivProd_apply {l₁ l₂ : L}
     (hnp : ¬ Parallel P l₁ l₂) (p : P) :
     (AffinePlane.pointEquivProd hnp p).2 =
       parallelProjMap (l := l₂) (fun h ↦ hnp (directionOf_eq_iff.mp h)) p := rfl
+
 /-- Inverse of `AffinePlane.pointEquivProd hnp` intersects the parallels through the coordinate
 projections. -/
 @[simp, grind =] lemma AffinePlane.pointEquivProd_symm_apply {l₁ l₂ : L}
@@ -525,6 +589,7 @@ projections. -/
       AffinePlane.interPoint
         (not_parallel_parallelThrough_parallelThrough
           (fun h ↦ hnp (directionOf_eq_iff.mp h).symm) xy.1.1 xy.2.1) := rfl
+
 private noncomputable def pointsOnEquivOtherDirections {p₀ : P} {l₀ : L} (hp₀ : p₀ ∉ l₀) :
     {p : P // p ∈ l₀} ≃ {d : Direction P L // d ≠ directionOf P l₀} where
   toFun x :=
@@ -559,6 +624,7 @@ namespace AffinePlane
 theorem finite_pointsOn_of_finite_pointsOn {l₀ : L}
     (h : Finite {p : P // p ∈ l₀}) (l : L) : Finite {p : P // p ∈ l} :=
   @Finite.of_equiv _ _ h (pointsOnEquiv l₀ l)
+
 /-- If some line of an affine plane has finitely many points, then `Direction P L` is finite. -/
 theorem finite_direction_of_finite_pointsOn {l₀ : L}
     (h : Finite {p : P // p ∈ l₀}) : Finite (Direction P L) := by
@@ -567,6 +633,7 @@ theorem finite_direction_of_finite_pointsOn {l₀ : L}
   have hfin : Finite {d : Direction P L // d ≠ directionOf P l₀} :=
     @Finite.of_equiv _ _ h (pointsOnEquivOtherDirections hp₀)
   exact Finite.of_equiv _ (Equiv.optionSubtypeNe (directionOf P l₀))
+
 /-- If some line of an affine plane has finitely many points, then the point set `P` is finite. -/
 theorem finite_points_of_finite_pointsOn {l₀ : L}
     (h : Finite {p : P // p ∈ l₀}) : Finite P := by
@@ -574,23 +641,29 @@ theorem finite_points_of_finite_pointsOn {l₀ : L}
   have h₁ : Finite {p : P // p ∈ l₁} := finite_pointsOn_of_finite_pointsOn h l₁
   have h₂ : Finite {p : P // p ∈ l₂} := finite_pointsOn_of_finite_pointsOn h l₂
   exact Finite.of_equiv _ (pointEquivProd hnp).symm
+
 /-- In an affine plane with finitely many points, the line set `L` is also finite. -/
 theorem finite_lines_of_finite_points [Finite P] : Finite L :=
   Finite.of_injective _ (lineSet_injective (P := P) (L := L))
+
 /-- If some line of an affine plane has finitely many points, then the line set `L` is finite. -/
 theorem finite_lines_of_finite_pointsOn {l₀ : L}
     (h : Finite {p : P // p ∈ l₀}) : Finite L := by
   have hP : Finite P := finite_points_of_finite_pointsOn h
   exact finite_lines_of_finite_points (P := P)
+
 variable (P L) in
 /-- The *order* of an affine plane `(P, L)` is `Nat.card (Direction P L) - 1`. -/
 noncomputable def order : ℕ := Nat.card (Direction P L) - 1
+
 variable (P L) in
 /-- Definitional unfolding of `Configuration.AffinePlane.order`. -/
 lemma order_def : order P L = Nat.card (Direction P L) - 1 := rfl
+
 /-- Finite lines imply finitely many parallel classes. -/
 instance instFiniteDirection [Finite L] : Finite (Direction P L) :=
   Finite.of_surjective _ (directionOf_surjective (P := P))
+
 /-- Every finite-direction affine plane has order at least `2`. -/
 theorem two_le_order [Finite (Direction P L)] : 2 ≤ order P L := by
   cases nonempty_fintype (Direction P L)
@@ -598,17 +671,21 @@ theorem two_le_order [Finite (Direction P L)] : 2 ≤ order P L := by
   rw [ENat.card_eq_coe_fintype_card] at hc
   have : 3 ≤ Fintype.card (Direction P L) := Nat.cast_le.mp hc
   rw [order, Nat.card_eq_fintype_card]; omega
+
 /-- Strict positivity bound `1 < AffinePlane.order P L` when `Direction P L` is finite. -/
 theorem one_lt_order [Finite (Direction P L)] : 1 < order P L :=
   two_le_order
+
 /-- A finite-direction affine plane has `AffinePlane.order P L + 1` parallel classes. -/
 theorem card_direction_eq [Finite (Direction P L)] :
     Nat.card (Direction P L) = order P L + 1 := by
   have h := two_le_order (P := P) (L := L); rw [order] at h ⊢; omega
+
 /-- Every point of an affine plane with finite direction set lies on `order + 1` lines. -/
 theorem lineCount_eq [Finite (Direction P L)] (p : P) :
     lineCount L p = order P L + 1 :=
   (lineCount_eq_card_direction p).trans card_direction_eq
+
 /-- Every line of an affine plane with `[Finite (Direction P L)]` contains `order` points. -/
 theorem pointCount_eq [Finite (Direction P L)] (l : L) :
     pointCount P l = order P L := by
@@ -617,11 +694,13 @@ theorem pointCount_eq [Finite (Direction P L)] (l : L) :
   obtain ⟨p₀, hp₀⟩ := Nondegenerate.exists_point (P := P) l
   rw [pointCount, Nat.card_congr (pointsOnEquivOtherDirections hp₀), Nat.card_eq_fintype_card,
     Fintype.card_subtype_compl, Fintype.card_subtype_eq, ← Nat.card_eq_fintype_card]; rfl
+
 /-- In an affine plane with finite direction set, `AffinePlane.order P L` equals `pointCount P l`
 for every line `l : L`. -/
 theorem order_eq_pointCount [Finite (Direction P L)] (l : L) :
     order P L = pointCount P l :=
   (pointCount_eq l).symm
+
 /-- In an affine plane with finite direction set, every parallel class of lines has cardinality
 equal to `AffinePlane.order P L`. -/
 theorem card_parallelClass_eq [Finite (Direction P L)] (m : L) :
@@ -631,6 +710,7 @@ theorem card_parallelClass_eq [Finite (Direction P L)] (m : L) :
   have hnp : ¬ Parallel P m t := fun h ↦ hd (directionOf_eq_iff.mpr h).symm
   exact (Nat.card_congr (parallelClassEquivPointsOn hnp)).trans
     (pointCount_eq t)
+
 /-- Every affine plane with finite direction set of order `n` is `(n + 1, n)`-tactical. -/
 instance instIsTactical [Finite (Direction P L)] :
     IsTactical P L (order P L + 1) (order P L) where
@@ -640,6 +720,7 @@ instance instIsTactical [Finite (Direction P L)] :
     obtain ⟨p₀, hp₀⟩ := Nondegenerate.exists_point (P := P) l
     exact Finite.of_equiv _ (pointsOnEquivOtherDirections hp₀).symm
   pointCount_eq := pointCount_eq
+
 variable (P L) in
 /-- A finite affine plane of order `n` has `n ^ 2` points (`Nat.card`). -/
 theorem card_points_eq [Finite P] [Finite L] :
@@ -651,11 +732,13 @@ theorem card_points_eq [Finite P] [Finite L] :
   rw [(IsTactical.card_points_eq_iff (P := P) (L := L)
     (r := order P L + 1) (k := order P L)).mpr hall]
   zify [show 1 ≤ order P L by omega]; ring
+
 variable (P L) in
 /-- `Fintype.card` version of `AffinePlane.card_points_eq`. -/
 theorem fintypeCard_points_eq [Fintype P] [Finite L] :
     Fintype.card P = order P L ^ 2 :=
   Nat.card_eq_fintype_card.symm.trans (card_points_eq P L)
+
 variable (P L) in
 /-- A finite affine plane of order `n` has `n * (n + 1)` lines (`Nat.card`). -/
 theorem card_lines_eq [Finite P] [Finite L] :
@@ -666,6 +749,7 @@ theorem card_lines_eq [Finite P] [Finite L] :
     (r := order P L + 1) (k := order P L)
   rw [card_points_eq P L, sq, mul_assoc] at hmul
   exact (Nat.eq_of_mul_eq_mul_left hn (by linarith)).symm
+
 variable (P L) in
 /-- `Fintype.card` version of `AffinePlane.card_lines_eq`. -/
 theorem fintypeCard_lines_eq [Finite P] [Fintype L] :
@@ -705,22 +789,28 @@ theorem ProjectivePlane.exists_three_points_mem {P L : Type*} [Membership P L]
   obtain ⟨x₃, h₃₁, h₃₂⟩ := ENat.exists_ne_ne_of_three_le hc x₁ x₂
   exact ⟨x₁.1, x₂.1, x₃.1, Subtype.coe_ne_coe.mpr h₂₁.symm, Subtype.coe_ne_coe.mpr h₃₁.symm,
     Subtype.coe_ne_coe.mpr h₃₂.symm, x₁.2, x₂.2, x₃.2⟩
+
 /-- Every point in a projective plane lies on at least three pairwise distinct lines. -/
 theorem ProjectivePlane.exists_three_lines_mem {P L : Type*} [Membership P L]
     [ProjectivePlane P L] (p : P) : ∃ l₁ l₂ l₃ : L,
     l₁ ≠ l₂ ∧ l₁ ≠ l₃ ∧ l₂ ≠ l₃ ∧ p ∈ l₁ ∧ p ∈ l₂ ∧ p ∈ l₃ :=
   ProjectivePlane.exists_three_points_mem (P := Dual L) (L := Dual P) p
+
 /-- Residual affine points `{p : P // p ∉ l₀}` outside a line at infinity `l₀ : L`. -/
 abbrev ResidualPoint (P : Type*) {L : Type*} [Membership P L] (l₀ : L) : Type _ :=
   {p : P // p ∉ l₀}
+
 /-- Residual affine lines `{l : L // l ≠ l₀}` distinct from a line at infinity `l₀ : L`. -/
 abbrev ResidualLine (L : Type*) (l₀ : L) : Type _ := {l : L // l ≠ l₀}
+
 /-- Restricted point-line incidence on `(ResidualPoint P l₀, ResidualLine L l₀)`. -/
 instance instMembershipResidual (P L : Type*) [Membership P L] (l₀ : L) :
     Membership (ResidualPoint P l₀) (ResidualLine L l₀) := ⟨fun l p ↦ p.1 ∈ l.1⟩
+
 /-- Incidence in the residual affine plane reduces to incidence in the ambient projective plane. -/
 @[simp, grind =] lemma mem_residual_iff {P L : Type*} [Membership P L] {l₀ : L}
     {p : ResidualPoint P l₀} {l : ResidualLine L l₀} : p ∈ l ↔ p.1 ∈ l.1 := Iff.rfl
+
 /-- Distinct residual lines are parallel iff their projective intersection lies on `l₀`. -/
 theorem parallel_residual_iff_mkPoint_mem {P L : Type*} [Membership P L] [ProjectivePlane P L]
     {l₀ : L} {l₁ l₂ : ResidualLine L l₀} (hne : l₁ ≠ l₂) :
@@ -735,6 +825,7 @@ theorem parallel_residual_iff_mkPoint_mem {P L : Type*} [Membership P L] [Projec
   have heq : p = HasPoints.mkPoint (P := P) hne' :=
     PartialLinear.eq_of_ne_line hne' hp₁ hax.1 hp₂ hax.2
   exact heq ▸ hmem
+
 /-- Deleting any line `l₀` and its points from a projective plane yields an `AffinePlane`. -/
 instance instAffinePlaneResidual {P L : Type*} [Membership P L] [ProjectivePlane P L] (l₀ : L) :
     AffinePlane (ResidualPoint P l₀) (ResidualLine L l₀) := by
@@ -799,6 +890,7 @@ instance instAffinePlaneResidual {P L : Type*} [Membership P L] [ProjectivePlane
         have heq : HasPoints.mkPoint (P := P) (Subtype.coe_ne_coe.mpr hlm') = q :=
           PartialLinear.eq_of_ne_line hl₀ hax.1 hq.1 hq_mem hq.2
         exact PartialLinear.eq_of_ne_point hpq hpm' (heq ▸ hax.2) hm.1 hm.2
+
 /-- Finite residual affine planes have the same order as their ambient projective plane. -/
 theorem affineOrder_residual_eq {P L : Type*} [Membership P L] [Finite P] [Finite L]
     [ProjectivePlane P L] (l₀ : L) :
@@ -818,8 +910,10 @@ section ProjectiveCompletion
 /-- Completed projective point carrier `P ⊕ Direction P L` adjoining parallel classes. -/
 abbrev CompletionPoint (P L : Type*) [Membership P L] [AffinePlane P L] : Type _ :=
   P ⊕ Direction P L
+
 /-- Completed projective line carrier `Option L` adjoining `none` as the line at infinity. -/
 abbrev CompletionLine (L : Type*) : Type _ := Option L
+
 /-- Point-line incidence on the projective completion `(CompletionPoint P L, CompletionLine L)`. -/
 def completionMem {P L : Type*} [Membership P L] [AffinePlane P L] :
     CompletionLine L → CompletionPoint P L → Prop
@@ -827,26 +921,32 @@ def completionMem {P L : Type*} [Membership P L] [AffinePlane P L] :
   | none, Sum.inl _ => False
   | some l, Sum.inr d => directionOf P l = d
   | none, Sum.inr _ => True
+
 /-- `Membership` instance on `(CompletionPoint P L, CompletionLine L)`. -/
 instance instMembershipCompletion (P L : Type*) [Membership P L] [AffinePlane P L] :
     Membership (CompletionPoint P L) (CompletionLine L) := ⟨completionMem⟩
+
 /-- An affine point `Sum.inl p` lies on a completed affine line `some l` iff `p ∈ l`. -/
 @[simp, grind =] lemma inl_mem_some_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     {p : P} {l : L} :
     (Sum.inl p : CompletionPoint P L) ∈ (some l : CompletionLine L) ↔ p ∈ l := Iff.rfl
+
 /-- No affine point `Sum.inl p` lies on the line at infinity `none`. -/
 @[simp, grind =] lemma inl_mem_none_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     {p : P} : (Sum.inl p : CompletionPoint P L) ∈ (none : CompletionLine L) ↔ False := Iff.rfl
+
 /-- A point at infinity `Sum.inr d` lies on a completed affine line `some l` iff `l` has
 direction `d`. -/
 @[simp, grind =] lemma inr_mem_some_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     {d : Direction P L} {l : L} :
     (Sum.inr d : CompletionPoint P L) ∈ (some l : CompletionLine L) ↔
       directionOf P l = d := Iff.rfl
+
 /-- Every point at infinity `Sum.inr d` lies on the line at infinity `none`. -/
 @[simp, grind =] lemma inr_mem_none_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     {d : Direction P L} :
     (Sum.inr d : CompletionPoint P L) ∈ (none : CompletionLine L) ↔ True := Iff.rfl
+
 /-- Any two distinct points in the projective completion lie on a common completed line. -/
 theorem completion_exists_line {P L : Type*} [Membership P L] [AffinePlane P L]
     {x₁ x₂ : CompletionPoint P L} (hne : x₁ ≠ x₂) :
@@ -863,6 +963,7 @@ theorem completion_exists_line {P L : Type*} [Membership P L] [AffinePlane P L]
     exact ⟨some (parallelThrough p₂ d₁), directionOf_parallelThrough p₂ d₁,
       mem_parallelThrough p₂ d₁⟩
   | Sum.inr _, Sum.inr _, _ => exact ⟨none, trivial, trivial⟩
+
 /-- Any two distinct lines in the projective completion intersect in a completed point. -/
 theorem completion_exists_point {P L : Type*} [Membership P L] [AffinePlane P L]
     {m₁ m₂ : CompletionLine L} (hne : m₁ ≠ m₂) :
@@ -877,6 +978,7 @@ theorem completion_exists_point {P L : Type*} [Membership P L] [AffinePlane P L]
     · exact ⟨Sum.inr (directionOf P l₁), rfl, (directionOf_eq_iff.mpr hpar).symm⟩
     · obtain ⟨p, hp, -⟩ := AffinePlane.existsUnique_inter_of_not_parallel (P := P) hpar
       exact ⟨Sum.inl p, hp⟩
+
 /-- Fourfold incidence in the projective completion implies point or line coincidence. -/
 theorem completion_eq_or_eq {P L : Type*} [Membership P L] [AffinePlane P L]
     {x₁ x₂ : CompletionPoint P L} {m₁ m₂ : CompletionLine L}
@@ -903,6 +1005,7 @@ theorem completion_eq_or_eq {P L : Type*} [Membership P L] [AffinePlane P L]
     exact False.elim (hx (congrArg Sum.inr (h₁₂.symm.trans h₂₂)))
   | Sum.inr _, Sum.inr _, some _, _, hx, h₁₁, h₂₁, _, _ =>
     exact False.elim (hx (congrArg Sum.inr (h₁₁.symm.trans h₂₁)))
+
 /-- Projective completion of any (possibly infinite) affine plane is a projective plane. -/
 @[instance_reducible]
 noncomputable instance instProjectivePlaneCompletion {P L : Type*} [Membership P L]
@@ -933,6 +1036,7 @@ noncomputable instance instProjectivePlaneCompletion {P L : Type*} [Membership P
     exact ⟨Sum.inl p₁, Sum.inl p₂, Sum.inl p₃, none, some l₂, some l₃,
       fun h ↦ hnc ⟨l₂, h, hp₂_l₂, hp₃_l₂⟩, fun h ↦ hdisj p₁ ⟨hp₁_m, h⟩,
       by simp, hp₂_l₂, hp₂_l₃, by simp, hp₃_l₂, fun h ↦ hdisj p₃ ⟨hp₃_m, h⟩⟩
+
 /-- Finite projective completions have the same order as the underlying affine plane. -/
 theorem projectiveOrder_completion_eq {P L : Type*} [Membership P L] [Finite P] [Finite L]
     [AffinePlane P L] :
@@ -954,19 +1058,24 @@ section CoordinateAffinePlane
 @[instance_reducible]
 noncomputable def ofField.projectivePlane (K : Type*) [Field K] :
     ProjectivePlane (ℙ K (Fin 3 → K)) (ℙ K (Fin 3 → K)) := by classical exact inferInstance
+
 /-- Standard line at infinity `[(0, 0, 1)]` in `ℙ K (Fin 3 → K)`. -/
 def stdLineAtInfinity (K : Type*) [Field K] : ℙ K (Fin 3 → K) :=
   Projectivization.mk K ![0, 0, 1] (by simp)
+
 /-- Definitional unfolding of `Configuration.stdLineAtInfinity`. -/
 lemma stdLineAtInfinity_def (K : Type*) [Field K] :
     stdLineAtInfinity K = Projectivization.mk K ![0, 0, 1] (by simp) := rfl
+
 /-- `SetLike` instance for subtypes of `AffineSubspace K P`, providing canonical `Membership`. -/
 instance instSetLikeAffineSubspaceSubtype (K : Type*) {V : Type*} (P : Type*) [Ring K]
     [AddCommGroup V] [Module K V] [AddTorsor V P] {pred : AffineSubspace K P → Prop} :
     SetLike {s : AffineSubspace K P // pred s} P := SetLike.instSubtype
+
 /-- Line carrier of `1`-dimensional affine subspaces of `K × K`. -/
 abbrev AffinePlaneLine (K : Type*) [Field K] : Type _ :=
   {s : AffineSubspace K (K × K) // Module.finrank K s.direction = 1}
+
 /-- Membership in an `AffinePlaneLine K` reduces to membership in its underlying affine
 subspace. -/
 @[simp, grind =] lemma mem_affinePlaneLine_iff {K : Type*} [Field K] {p : K × K}
@@ -977,9 +1086,11 @@ section FieldHelpers
 variable {K : Type*} [Field K]
 private lemma dotProduct_fin3 (v w : Fin 3 → K) : v ⬝ᵥ w = v 0 * w 0 + v 1 * w 1 + v 2 * w 2 := by
   simp [dotProduct, Fin.sum_univ_three, add_assoc]
+
 private lemma mem_stdLineAtInfinity_mk_iff {v : Fin 3 → K} (hv : v ≠ 0) :
     Projectivization.mk K v hv ∈ stdLineAtInfinity K ↔ v 2 = 0 := by
   rw [ofField.mem_iff, stdLineAtInfinity, Projectivization.orthogonal_mk, dotProduct_fin3]; simp
+
 private lemma ne_stdLineAtInfinity_mk_iff {v : Fin 3 → K} (hv : v ≠ 0) :
     Projectivization.mk K v hv ≠ stdLineAtInfinity K ↔ v 0 ≠ 0 ∨ v 1 ≠ 0 := by
   rw [ne_eq, stdLineAtInfinity, Projectivization.mk_eq_mk_iff']
@@ -988,11 +1099,13 @@ private lemma ne_stdLineAtInfinity_mk_iff {v : Fin 3 → K} (hv : v ≠ 0) :
   · rintro (h0 | h1) ⟨c, hc⟩
     · exact h0 (by simpa using (congr_fun hc 0).symm)
     · exact h1 (by simpa using (congr_fun hc 1).symm)
+
 /-- Homogeneous embedding `(x, y) ↦ [(x, y, 1)]` into `ResidualPoint` outside `[(0, 0, 1)]`. -/
 def coordToResidualPoint (p : K × K) :
     ResidualPoint (ℙ K (Fin 3 → K)) (stdLineAtInfinity K) :=
   ⟨Projectivization.mk K ![p.1, p.2, 1] (by intro h; have := congr_fun h 2; simp at this),
     by rw [mem_stdLineAtInfinity_mk_iff]; simp⟩
+
 /-- Dehomogenization `[(x, y, z)] ↦ (z⁻¹ * x, z⁻¹ * y)` outside `[(0, 0, 1)]`. -/
 def residualToCoordPoint
     (q : ResidualPoint (ℙ K (Fin 3 → K)) (stdLineAtInfinity K)) : K × K :=
@@ -1006,6 +1119,7 @@ def residualToCoordPoint
       have h2 : a 2 = t * b 2 := congr_fun h 2
       ext <;> dsimp <;> [rw [h0, h2]; rw [h1, h2]] <;> field_simp [ht])
     q.1
+
 /-- Bijection between residual points outside `[(0, 0, 1)]` and `K × K`. -/
 def residualCoordPointEquiv : ResidualPoint (ℙ K (Fin 3 → K)) (stdLineAtInfinity K) ≃ K × K :=
   ⟨residualToCoordPoint, coordToResidualPoint,
@@ -1014,13 +1128,16 @@ def residualCoordPointEquiv : ResidualPoint (ℙ K (Fin 3 → K)) (stdLineAtInfi
       dsimp [coordToResidualPoint, residualToCoordPoint]; rw [Projectivization.mk_eq_mk_iff']
       exact ⟨(v 2)⁻¹, by ext i; fin_cases i <;> simp [inv_mul_cancel₀ hv2]⟩,
    fun p ↦ by ext <;> simp [residualToCoordPoint, coordToResidualPoint]⟩
+
 /-- Applying `Configuration.residualCoordPointEquiv` evaluates `residualToCoordPoint`. -/
 @[simp, grind =] lemma residualCoordPointEquiv_apply
     (q : ResidualPoint (ℙ K (Fin 3 → K)) (stdLineAtInfinity K)) :
     residualCoordPointEquiv q = residualToCoordPoint q := rfl
+
 /-- Applying `Configuration.residualCoordPointEquiv.symm` evaluates `coordToResidualPoint`. -/
 @[simp, grind =] lemma residualCoordPointEquiv_symm_apply (p : K × K) :
     residualCoordPointEquiv.symm p = coordToResidualPoint p := rfl
+
 /-- Affine subspace `{p : K × K | [(p.1, p.2, 1)] ∈ l}` cut out by a projective line `l`. -/
 def projToAffineSubspace (l : ℙ K (Fin 3 → K)) : AffineSubspace K (K × K) where
   carrier := {p : K × K | (coordToResidualPoint p).1 ∈ l}
@@ -1031,13 +1148,16 @@ def projToAffineSubspace (l : ℙ K (Fin 3 → K)) : AffineSubspace K (K × K) w
       Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, one_mul] at hp₁ hp₂ hp₃ ⊢
     change (c * (p₁.1 - p₂.1) + p₃.1) * w 0 + (c * (p₁.2 - p₂.2) + p₃.2) * w 1 + w 2 = 0
     linear_combination c * hp₁ - c * hp₂ + hp₃
+
 /-- Membership in `Configuration.projToAffineSubspace l` reduces to projective incidence. -/
 @[simp, grind =] lemma mem_projToAffineSubspace_iff {p : K × K} {l : ℙ K (Fin 3 → K)} :
     p ∈ projToAffineSubspace l ↔ (coordToResidualPoint p).1 ∈ l := Iff.rfl
+
 private lemma mem_projToAffineSubspace_mk {p : K × K} {w : Fin 3 → K} (hw : w ≠ 0) :
     p ∈ projToAffineSubspace (Projectivization.mk K w hw) ↔ p.1 * w 0 + p.2 * w 1 + w 2 = 0 := by
   rw [mem_projToAffineSubspace_iff, coordToResidualPoint, ofField.mem_iff,
     Projectivization.orthogonal_mk, dotProduct_fin3]; simp
+
 private lemma direction_projToAffineSubspace_mk {w : Fin 3 → K} (hw : w ≠ 0)
     (hne : Projectivization.mk K w hw ≠ stdLineAtInfinity K) :
     (projToAffineSubspace (Projectivization.mk K w hw)).direction =
@@ -1062,6 +1182,7 @@ private lemma direction_projToAffineSubspace_mk {w : Fin 3 → K} (hw : w ≠ 0)
     ext <;> dsimp [vsub_eq_sub] <;> field_simp [hw0]; linear_combination -hdiff
   · refine ⟨-(w 1)⁻¹ * (p.1 - p₀.1), ?_⟩
     ext <;> dsimp [vsub_eq_sub] <;> field_simp [hw1]; linear_combination -hdiff
+
 /-- Projective lines distinct from `[(0, 0, 1)]` cut out `1`-dimensional affine subspaces. -/
 theorem finrank_direction_projToAffineSubspace {l : ℙ K (Fin 3 → K)}
     (hne : l ≠ stdLineAtInfinity K) :
@@ -1071,6 +1192,7 @@ theorem finrank_direction_projToAffineSubspace {l : ℙ K (Fin 3 → K)}
   refine finrank_span_singleton fun h0 ↦ ?_
   rcases Prod.mk.injEq _ _ _ _ ▸ h0 with ⟨h1, h2⟩
   exact ((ne_stdLineAtInfinity_mk_iff hw).mp hne).elim (· h2) (· (neg_eq_zero.mp h1))
+
 /-- Restricting projective lines outside `[(0, 0, 1)]` to `K × K` is bijective onto
 `AffinePlaneLine K`. -/
 theorem projToAffineSubspace_bijective :
@@ -1127,18 +1249,22 @@ noncomputable def residualCoordPlaneIso (K : Type*) [Field K] :
   mem_iff' {p l} := by
     change residualCoordPointEquiv p ∈ projToAffineSubspace l.1 ↔ p.1 ∈ l.1
     rw [mem_projToAffineSubspace_iff, ← residualCoordPointEquiv_symm_apply, Equiv.symm_apply_apply]
+
 /-- The point bijection of `Configuration.residualCoordPlaneIso K` is `residualCoordPointEquiv`. -/
 @[simp, grind =] lemma residualCoordPlaneIso_pointEquiv (K : Type*) [Field K] :
     (residualCoordPlaneIso K).pointEquiv = residualCoordPointEquiv := rfl
+
 /-- Underlying affine subspace of `(Configuration.residualCoordPlaneIso K).lineEquiv l`. -/
 @[simp, grind =] lemma coe_residualCoordPlaneIso_lineEquiv (K : Type*) [Field K]
     (l : ResidualLine (ℙ K (Fin 3 → K)) (stdLineAtInfinity K)) :
     ((residualCoordPlaneIso K).lineEquiv l : AffineSubspace K (K × K)) =
       projToAffineSubspace l.1 := rfl
+
 /-- Over every field `K`, `(K × K, AffinePlaneLine K)` is a combinatorial affine plane. -/
 instance instAffinePlaneCoord (K : Type*) [Field K] :
     AffinePlane (K × K) (AffinePlaneLine K) := by
   let _ := ofField.projectivePlane K; exact (residualCoordPlaneIso K).affinePlane
+
 /-- Over any finite field `K`, `(K × K, AffinePlaneLine K)` has affine order `Nat.card K`. -/
 theorem affineOrder_coord_eq_card (K : Type*) [Field K] [Finite K] :
     AffinePlane.order (K × K) (AffinePlaneLine K) = Nat.card K := by
@@ -1154,18 +1280,22 @@ theorem affineOrder_coord_eq_card (K : Type*) [Field K] [Finite K] :
     nlinarith [ProjectivePlane.one_lt_order (ℙ K (Fin 3 → K)) (ℙ K (Fin 3 → K))]
   rw [(residualCoordPlaneIso K).affineOrder_eq,
     affineOrder_residual_eq (stdLineAtInfinity K), hord]
+
 /-- Over `ZMod 2`, the coordinate affine plane has `4` points. -/
 theorem card_points_coord_zmodTwo : Nat.card (ZMod 2 × ZMod 2) = 4 := by simp
+
 /-- Over `ZMod 2`, the coordinate affine plane has order `2`. -/
 theorem affineOrder_coord_zmodTwo :
     AffinePlane.order (ZMod 2 × ZMod 2) (AffinePlaneLine (ZMod 2)) = 2 :=
   (affineOrder_coord_eq_card (ZMod 2)).trans (Nat.card_zmod 2)
+
 /-- Over `ZMod 2`, the coordinate affine plane has `6` lines (`1`-dimensional affine subspaces). -/
 theorem card_lines_coord_zmodTwo : Nat.card (AffinePlaneLine (ZMod 2)) = 6 := by
   have : Finite (AffinePlaneLine (ZMod 2)) :=
     Finite.of_equiv _ (residualCoordPlaneIso (ZMod 2)).lineEquiv
   rw [AffinePlane.card_lines_eq (ZMod 2 × ZMod 2) (AffinePlaneLine (ZMod 2)),
     affineOrder_coord_zmodTwo]
+
 /-- `[Nontrivial]` positive and negative witness for `Configuration.Parallel` on
 `(ZMod 4, ZModFourCycleLine)`: opposite lines `⟨0⟩` and `⟨2⟩` are distinct and parallel, while
 adjacent lines `⟨0⟩` and `⟨1⟩` are not parallel. -/
@@ -1175,6 +1305,7 @@ theorem exists_parallel_and_not_parallel_zmodFourCycle :
       ¬ Parallel (ZMod 4) (⟨0⟩ : ZModFourCycleLine) ⟨1⟩ := by
   simp only [parallel_iff]
   decide
+
 /-- `[Nontrivial]` negative witness: `(ZMod 7, FanoCyclicLine)` is not an affine plane. -/
 theorem not_affinePlane_fanoCyclic : ¬ AffinePlane (ZMod 7) FanoCyclicLine := by
   intro h; let _ : AffinePlane (ZMod 7) FanoCyclicLine := h
@@ -1185,6 +1316,7 @@ theorem not_affinePlane_fanoCyclic : ¬ AffinePlane (ZMod 7) FanoCyclicLine := b
   rw [Nat.card_zmod] at hcard
   have hord : AffinePlane.order (ZMod 7) FanoCyclicLine = 2 := by omega
   rw [hord] at hcard; omega
+
 /-- `[Nontrivial]` negative witness: `(ZMod 4, ZModFourCycleLine)` is not an affine plane. -/
 theorem not_affinePlane_zmodFourCycle : ¬ AffinePlane (ZMod 4) ZModFourCycleLine := fun h ↦ by
   obtain ⟨l, hl, -⟩ := @AffinePlane.existsUnique_line (ZMod 4) ZModFourCycleLine _ h 0 2 (by decide)

@@ -72,6 +72,7 @@ instance instZero : Zero (RowFinite I R) := ⟨⟨0, isRowFinite_zero⟩⟩
 instance instInhabited : Inhabited (RowFinite I R) := ⟨0⟩
 
 @[simp, grind =] theorem zero_val : (0 : RowFinite I R).val = 0 := rfl
+
 theorem zero_val_apply (i j : I) : (0 : RowFinite I R).val i j = 0 := rfl
 
 end Zero
@@ -85,6 +86,7 @@ instance instAdd : Add (RowFinite I R) :=
   ⟨fun A B ↦ ⟨A.val + B.val, A.isRowFinite.add B.isRowFinite⟩⟩
 
 @[simp, grind =] theorem add_val (A B : RowFinite I R) : (A + B).val = A.val + B.val := rfl
+
 theorem add_val_apply (A B : RowFinite I R) (i j : I) :
     (A + B).val i j = A.val i j + B.val i j := rfl
 
@@ -92,6 +94,7 @@ theorem add_val_apply (A B : RowFinite I R) (i j : I) :
 instance instNeg : Neg (RowFinite I R) := ⟨fun A ↦ ⟨-A.val, A.isRowFinite.neg⟩⟩
 
 @[simp, grind =] theorem neg_val (A : RowFinite I R) : (-A).val = -A.val := rfl
+
 theorem neg_val_apply (A : RowFinite I R) (i j : I) : (-A).val i j = -A.val i j := rfl
 
 /-- Entrywise subtraction of row-finite matrices. -/
@@ -99,6 +102,7 @@ instance instSub : Sub (RowFinite I R) :=
   ⟨fun A B ↦ ⟨A.val - B.val, A.isRowFinite.sub B.isRowFinite⟩⟩
 
 @[simp, grind =] theorem sub_val (A B : RowFinite I R) : (A - B).val = A.val - B.val := rfl
+
 theorem sub_val_apply (A B : RowFinite I R) (i j : I) :
     (A - B).val i j = A.val i j - B.val i j := rfl
 
@@ -119,6 +123,7 @@ instance instSMul : SMul R (RowFinite I R) :=
   ⟨fun r A ↦ ⟨r • A.val, fun i ↦ (A.isRowFinite i).subset fun _ hj h0 ↦ hj (by simp [h0])⟩⟩
 
 @[simp, grind =] theorem smul_val (r : R) (A : RowFinite I R) : (r • A).val = r • A.val := rfl
+
 theorem smul_val_apply (r : R) (A : RowFinite I R) (i j : I) :
     (r • A).val i j = r * A.val i j := rfl
 
@@ -886,7 +891,9 @@ def geomDiffSeq {R : Type v} [Ring R] (α : R) : ℕ → R
   | 0 => 1 | 1 => -α | _ + 2 => 0
 
 @[simp, grind =] theorem geomDiffSeq_zero {R : Type v} [Ring R] (α : R) : geomDiffSeq α 0 = 1 := rfl
+
 @[simp, grind =] theorem geomDiffSeq_one {R : Type v} [Ring R] (α : R) : geomDiffSeq α 1 = -α := rfl
+
 @[simp, grind =] theorem geomDiffSeq_add_two {R : Type v} [Ring R] (α : R) (k : ℕ) :
     geomDiffSeq α (k + 2) = 0 := rfl
 

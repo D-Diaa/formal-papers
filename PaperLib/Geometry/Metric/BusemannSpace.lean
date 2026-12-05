@@ -55,14 +55,19 @@ section MidpointAndRatioSets
 variable {X : Type*} [PseudoMetricSpace X]
 /-- The set of metric midpoints $M(x, y) = \{z \in X \mid d(x, z) = d(z, y) = d(x, y) / 2\}$. -/
 def midpointSet (x y : X) : Set X := {z | IsMetricMidpoint x z y}
+
 lemma midpointSet_def (x y : X) : midpointSet x y = {z | IsMetricMidpoint x z y} := by rfl
+
 @[simp, grind =] lemma mem_midpointSet_iff {x y z : X} :
     z ∈ midpointSet x y ↔ IsMetricMidpoint x z y := by rfl
+
 lemma mem_midpointSet_iff_dist {x y z : X} :
     z ∈ midpointSet x y ↔ dist x z = dist x y / 2 ∧ dist z y = dist x y / 2 := by
   rw [mem_midpointSet_iff, isMetricMidpoint_iff]
+
 lemma midpointSet_comm (x y : X) : midpointSet x y = midpointSet y x :=
   Set.ext fun _ ↦ isMetricMidpoint_comm
+
 /-- Every midpoint set is closed in the pseudometric topology. -/
 theorem isClosed_midpointSet (x y : X) : IsClosed (midpointSet x y) := by
   rw [show midpointSet x y =
@@ -70,31 +75,39 @@ theorem isClosed_midpointSet (x y : X) : IsClosed (midpointSet x y) := by
     Set.ext fun _ ↦ mem_midpointSet_iff_dist]
   exact (isClosed_eq (continuous_const.dist continuous_id) continuous_const).inter
     (isClosed_eq (continuous_id.dist continuous_const) continuous_const)
+
 /-- In a geodesic space, every pair of points has a nonempty midpoint set. -/
 theorem midpointSet_nonempty [TauCeti.IsGeodesicSpace X] (x y : X) :
     (midpointSet x y).Nonempty := by
   obtain ⟨γ, hγ⟩ := TauCeti.IsGeodesicSpace.exists_isGeodesicSegment x y
   exact ⟨γ (1 / 2), hγ.isMetricMidpoint_apply_half⟩
+
 /-- The ratio-$r$ set $\{z \in X \mid d(x, z) = r \, d(x, y) \land d(z, y) = (1 - r) d(x, y)\}$. -/
 def ratioSet (r : ℝ) (x y : X) : Set X :=
   {z | dist x z = r * dist x y ∧ dist z y = (1 - r) * dist x y}
+
 lemma ratioSet_def (r : ℝ) (x y : X) :
     ratioSet r x y = {z | dist x z = r * dist x y ∧ dist z y = (1 - r) * dist x y} := by rfl
+
 @[simp, grind =] lemma mem_ratioSet_iff {r : ℝ} {x y z : X} :
     z ∈ ratioSet r x y ↔ dist x z = r * dist x y ∧ dist z y = (1 - r) * dist x y := by rfl
+
 @[simp, grind =] lemma ratioSet_half_eq_midpointSet (x y : X) :
     ratioSet (2 : ℝ)⁻¹ x y = midpointSet x y := by
   ext z; simp only [mem_ratioSet_iff, mem_midpointSet_iff_dist]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
 /-- Every point $\gamma(t)$ ($t \in [0, 1]$) on a geodesic segment lies in `Metric.ratioSet`. -/
 theorem _root_.TauCeti.IsGeodesicSegment.apply_mem_ratioSet {γ : ℝ → X} {x y : X}
     (hγ : TauCeti.IsGeodesicSegment γ x y) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     γ t ∈ ratioSet t x y := ⟨hγ.dist_source_apply ht, hγ.dist_apply_target ht⟩
+
 /-- In a geodesic space, `Metric.ratioSet r x y` is nonempty for all $r \in [0, 1]$. -/
 theorem ratioSet_nonempty [TauCeti.IsGeodesicSpace X] {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1)
     (x y : X) : (ratioSet r x y).Nonempty := by
   obtain ⟨γ, hγ⟩ := TauCeti.IsGeodesicSpace.exists_isGeodesicSegment x y
   exact ⟨γ r, hγ.apply_mem_ratioSet hr⟩
+
 /-- If $d(y, z) \le d(x, y)$ in a geodesic space, there exists $w \in X$ on a geodesic from $x$ to
 $y$ with $d(x, w) = d(y, z)$, $d(x, w) + d(w, y) = d(x, y)$, and $d(w, z) \le d(x, y)$. -/
 theorem exists_mem_ratioSet_dist_le_of_le [TauCeti.IsGeodesicSpace X] {x y z : X}
@@ -108,6 +121,7 @@ theorem exists_mem_ratioSet_dist_le_of_le [TauCeti.IsGeodesicSpace X] {x y z : X
       ⟨div_nonneg dist_nonneg hpos.le, (div_le_one hpos).2 h⟩ x y
     have hxw : dist x w = dist y z := by rw [hw1]; exact div_mul_cancel₀ _ hpos.ne'
     exact ⟨w, hxw, by rw [hw1, hw2]; ring, by linarith [dist_triangle w y z]⟩
+
 /-- Three-point geodesic separation: for any $x, y, z$ in a geodesic space, there exists $w \in X$
 with $d(x, w) \le d(y, z)$, $d(w, z) \le d(x, y)$, and equality in at least one inequality. -/
 theorem exists_geodesic_separation [TauCeti.IsGeodesicSpace X] (x y z : X) :
@@ -125,6 +139,7 @@ variable {X : Type*} [MetricSpace X]
 @[simp, grind =] lemma midpointSet_self (x : X) : midpointSet x x = {x} := by
   ext z; simp only [mem_midpointSet_iff_dist, dist_self, zero_div, mem_singleton_iff,
     dist_eq_zero, eq_comm (a := x)]; tauto
+
 /-- In a proper metric space, every midpoint set is compact. -/
 theorem isCompact_midpointSet [ProperSpace X] (x y : X) : IsCompact (midpointSet x y) :=
   (isCompact_closedBall x (dist x y / 2)).of_isClosed_subset (isClosed_midpointSet x y)
@@ -137,47 +152,58 @@ variable {X : Type*} [PseudoMetricSpace X]
 def IsBusemannOn (s : Set X) : Prop :=
   ∀ ⦃x y z m₁ m₂ : X⦄, x ∈ s → y ∈ s → z ∈ s →
     m₁ ∈ midpointSet x z → m₂ ∈ midpointSet y z → dist m₁ m₂ ≤ dist x y / 2
+
 lemma isBusemannOn_def (s : Set X) :
     IsBusemannOn s = (∀ ⦃x y z m₁ m₂ : X⦄, x ∈ s → y ∈ s → z ∈ s →
       m₁ ∈ midpointSet x z → m₂ ∈ midpointSet y z →
       dist m₁ m₂ ≤ dist x y / 2) := by rfl
+
 @[grind =] lemma isBusemannOn_iff {s : Set X} :
     IsBusemannOn s ↔ ∀ ⦃x y z m₁ m₂ : X⦄, x ∈ s → y ∈ s → z ∈ s →
       m₁ ∈ midpointSet x z → m₂ ∈ midpointSet y z →
       dist m₁ m₂ ≤ dist x y / 2 := by rfl
+
 lemma IsBusemannOn.mono {s t : Set X} (hs : IsBusemannOn s) (hts : t ⊆ s) : IsBusemannOn t :=
   fun _ _ _ _ _ hx hy hz hm₁ hm₂ ↦ hs (hts hx) (hts hy) (hts hz) hm₁ hm₂
+
 lemma IsBusemannOn.dist_le_left {s : Set X} (hs : IsBusemannOn s) {x y z m₁ m₂ : X}
     (hx : x ∈ s) (hy : y ∈ s) (hz : z ∈ s)
     (hm₁ : m₁ ∈ midpointSet x z) (hm₂ : m₂ ∈ midpointSet y z) :
     dist m₁ m₂ ≤ dist x y / 2 := hs hx hy hz hm₁ hm₂
+
 lemma IsBusemannOn.dist_le_right {s : Set X} (hs : IsBusemannOn s) {x y₁ y₂ m₁ m₂ : X}
     (hx : x ∈ s) (hy₁ : y₁ ∈ s) (hy₂ : y₂ ∈ s)
     (hm₁ : m₁ ∈ midpointSet x y₁) (hm₂ : m₂ ∈ midpointSet x y₂) :
     dist m₁ m₂ ≤ dist y₁ y₂ / 2 := by
   rw [midpointSet_comm] at hm₁ hm₂; exact hs hy₁ hy₂ hx hm₁ hm₂
+
 /-- Four-point Busemann midpoint inequality on $s \subseteq X$. -/
 def IsFourPointBusemannOn (s : Set X) : Prop :=
   ∀ ⦃x₁ x₂ y₁ y₂ m₁ m₂ : X⦄, x₁ ∈ s → x₂ ∈ s → y₁ ∈ s → y₂ ∈ s →
     m₁ ∈ midpointSet x₁ y₁ → m₂ ∈ midpointSet x₂ y₂ →
     dist m₁ m₂ ≤ (dist x₁ x₂ + dist y₁ y₂) / 2
+
 lemma isFourPointBusemannOn_def (s : Set X) :
     IsFourPointBusemannOn s =
       (∀ ⦃x₁ x₂ y₁ y₂ m₁ m₂ : X⦄, x₁ ∈ s → x₂ ∈ s → y₁ ∈ s → y₂ ∈ s →
         m₁ ∈ midpointSet x₁ y₁ → m₂ ∈ midpointSet x₂ y₂ →
         dist m₁ m₂ ≤ (dist x₁ x₂ + dist y₁ y₂) / 2) := by rfl
+
 @[grind =] lemma isFourPointBusemannOn_iff {s : Set X} :
     IsFourPointBusemannOn s ↔
       ∀ ⦃x₁ x₂ y₁ y₂ m₁ m₂ : X⦄, x₁ ∈ s → x₂ ∈ s → y₁ ∈ s → y₂ ∈ s →
         m₁ ∈ midpointSet x₁ y₁ → m₂ ∈ midpointSet x₂ y₂ →
         dist m₁ m₂ ≤ (dist x₁ x₂ + dist y₁ y₂) / 2 := by rfl
+
 lemma IsFourPointBusemannOn.mono {s t : Set X} (hs : IsFourPointBusemannOn s) (hts : t ⊆ s) :
     IsFourPointBusemannOn t := fun _ _ _ _ _ _ hx₁ hx₂ hy₁ hy₂ hm₁ hm₂ ↦
   hs (hts hx₁) (hts hx₂) (hts hy₁) (hts hy₂) hm₁ hm₂
+
 /-- Four-point Busemann convexity implies three-point Busemann convexity. -/
 theorem IsFourPointBusemannOn.isBusemannOn {s : Set X} (hs : IsFourPointBusemannOn s) :
     IsBusemannOn s := fun _ _ _ _ _ hx hy hz hm₁ hm₂ ↦ by
   simpa only [dist_self, add_zero] using hs hx hy hz hz hm₁ hm₂
+
 /-- If every pair in $s$ admits a midpoint in $X$, three-point implies four-point Busemann. -/
 theorem IsBusemannOn.isFourPointBusemannOn {s : Set X} (hs : IsBusemannOn s)
     (hmid : ∀ u ∈ s, ∀ v ∈ s, (midpointSet u v).Nonempty) : IsFourPointBusemannOn s := by
@@ -185,11 +211,13 @@ theorem IsBusemannOn.isFourPointBusemannOn {s : Set X} (hs : IsBusemannOn s)
   obtain ⟨w, hw⟩ := hmid x₁ hx₁ y₂ hy₂
   linarith [dist_triangle m₁ w m₂, hs.dist_le_right hx₁ hy₁ hy₂ hm₁ hw,
     hs.dist_le_left hx₁ hx₂ hy₂ hw hm₂]
+
 /-- In any geodesic space, three-point and four-point Busemann convexity coincide on every set. -/
 theorem isFourPointBusemannOn_iff_isBusemannOn [TauCeti.IsGeodesicSpace X] {s : Set X} :
     IsFourPointBusemannOn s ↔ IsBusemannOn s :=
   ⟨IsFourPointBusemannOn.isBusemannOn,
     fun h ↦ h.isFourPointBusemannOn fun u _ v _ ↦ midpointSet_nonempty u v⟩
+
 /-- In a geodesic space, any closed ball $\overline{B}(p, \delta)$ ($\delta \ge 0$) satisfying
 `Metric.IsBusemannOn` is automatically midpoint-closed. -/
 theorem IsBusemannOn.midpointSet_subset_closedBall [TauCeti.IsGeodesicSpace X] {p : X} {δ : ℝ}
@@ -203,6 +231,7 @@ theorem IsBusemannOn.midpointSet_subset_closedBall [TauCeti.IsGeodesicSpace X] {
     have := hB.dist_le_right hu hv (mem_closedBall_self hδ) hm hm'
     have : dist v p ≤ δ := mem_closedBall.1 hv; linarith
   rw [mem_closedBall]; linarith [dist_triangle m m' p]
+
 /-- On any subset carrying `Metric.IsBusemannOn`, any two points admit at most one midpoint. -/
 theorem IsBusemannOn.subsingleton_midpointSet {Y : Type*} [MetricSpace Y] {s : Set Y}
     (hs : IsBusemannOn s) {x y : Y} (hx : x ∈ s) (hy : y ∈ s) :
@@ -219,11 +248,13 @@ class IsBusemannSpace (X : Type*) [MetricSpace X] : Prop extends TauCeti.IsGeode
   /-- Three-point Busemann midpoint convexity inequality. -/
   dist_midpoint_le : ∀ {x y z m₁ m₂ : X},
     IsMetricMidpoint z m₁ x → IsMetricMidpoint z m₂ y → dist m₁ m₂ ≤ dist x y / 2
+
 /-- A *Busemann NPC space* is a geodesic metric space in which every point has a closed ball of
 positive radius satisfying `Metric.IsBusemannOn`. -/
 class IsBusemannNPCSpace (X : Type*) [MetricSpace X] : Prop extends TauCeti.IsGeodesicSpace X where
   /-- Local Busemann convexity on a closed ball around every point. -/
   exists_isBusemannOn_closedBall : ∀ p : X, ∃ δ > 0, IsBusemannOn (closedBall p δ)
+
 /-- A *uniform Busemann NPC space* is a geodesic metric space admitting a single radius $\delta > 0$
 such that `Metric.IsBusemannOn (closedBall p δ)` holds for every $p \in X$. -/
 class IsUniformBusemannNPCSpace (X : Type*) [MetricSpace X] : Prop extends
@@ -239,27 +270,33 @@ theorem isBusemannSpace_iff :
     fun ⟨hgeo, hb⟩ ↦ by
       exact { toIsGeodesicSpace := hgeo, dist_midpoint_le := fun hm₁ hm₂ ↦
         hb.dist_le_right (mem_univ _) (mem_univ _) (mem_univ _) hm₁ hm₂ }⟩
+
 /-- Characterization of `Metric.IsBusemannSpace` via `Metric.IsFourPointBusemannOn Set.univ`. -/
 theorem isBusemannSpace_iff_isFourPointBusemannOn_univ :
     IsBusemannSpace X ↔ TauCeti.IsGeodesicSpace X ∧ IsFourPointBusemannOn (univ : Set X) := by
   rw [isBusemannSpace_iff]
   exact ⟨fun ⟨hg, hb⟩ ↦ ⟨hg, (@isFourPointBusemannOn_iff_isBusemannOn X _ hg univ).2 hb⟩,
     fun ⟨hg, hb⟩ ↦ ⟨hg, hb.isBusemannOn⟩⟩
+
 theorem IsBusemannSpace.isBusemannOn [IsBusemannSpace X] (s : Set X) : IsBusemannOn s :=
   (isBusemannSpace_iff.1 ‹_›).2.mono (subset_univ s)
+
 theorem IsBusemannSpace.isFourPointBusemannOn [IsBusemannSpace X] (s : Set X) :
     IsFourPointBusemannOn s := isFourPointBusemannOn_iff_isBusemannOn.2 (isBusemannOn s)
+
 /-- Four-point midpoint inequality in a Busemann space. -/
 theorem IsBusemannSpace.dist_midpoint_le_add_div_two [IsBusemannSpace X] {x₁ x₂ y₁ y₂ m₁ m₂ : X}
     (hm₁ : IsMetricMidpoint x₁ m₁ y₁) (hm₂ : IsMetricMidpoint x₂ m₂ y₂) :
     dist m₁ m₂ ≤ (dist x₁ x₂ + dist y₁ y₂) / 2 :=
   isFourPointBusemannOn univ (mem_univ _) (mem_univ _) (mem_univ _) (mem_univ _) hm₁ hm₂
+
 /-- Every pair of points in a Busemann space admits a unique metric midpoint. -/
 theorem IsBusemannSpace.existsUnique_isMetricMidpoint [IsBusemannSpace X] (x y : X) :
     ∃! m : X, IsMetricMidpoint x m y := by
   obtain ⟨m, hm⟩ := midpointSet_nonempty x y
   exact ⟨m, hm, fun _ hm' ↦ (isBusemannOn univ).subsingleton_midpointSet (mem_univ _)
     (mem_univ _) hm' hm⟩
+
 /-- Transport of `Metric.IsBusemannSpace` along an isometric equivalence. -/
 theorem IsBusemannSpace.of_isometryEquiv {Y : Type*} [MetricSpace Y] [IsBusemannSpace X]
     (e : X ≃ᵢ Y) : IsBusemannSpace Y where
@@ -267,22 +304,26 @@ theorem IsBusemannSpace.of_isometryEquiv {Y : Type*} [MetricSpace Y] [IsBusemann
   dist_midpoint_le hm₁ hm₂ := by
     simpa only [e.symm.dist_eq] using IsBusemannSpace.dist_midpoint_le
       (e.symm.isometry.isMetricMidpoint_iff.2 hm₁) (e.symm.isometry.isMetricMidpoint_iff.2 hm₂)
+
 theorem _root_.IsometryEquiv.isBusemannSpace_iff {Y : Type*} [MetricSpace Y] (e : X ≃ᵢ Y) :
     IsBusemannSpace X ↔ IsBusemannSpace Y :=
   ⟨fun _ ↦ IsBusemannSpace.of_isometryEquiv e,
     fun _ ↦ IsBusemannSpace.of_isometryEquiv e.symm⟩
+
 /-- Characterization of `Metric.IsBusemannNPCSpace`. -/
 theorem isBusemannNPCSpace_iff :
     IsBusemannNPCSpace X ↔
       TauCeti.IsGeodesicSpace X ∧ ∀ p : X, ∃ δ > 0, IsBusemannOn (closedBall p δ) :=
   ⟨fun h ↦ ⟨h.toIsGeodesicSpace, h.exists_isBusemannOn_closedBall⟩, fun ⟨h1, h2⟩ ↦ by
     exact { toIsGeodesicSpace := h1, exists_isBusemannOn_closedBall := h2 }⟩
+
 /-- Characterization of `Metric.IsUniformBusemannNPCSpace`. -/
 theorem isUniformBusemannNPCSpace_iff :
     IsUniformBusemannNPCSpace X ↔
       TauCeti.IsGeodesicSpace X ∧ ∃ δ > 0, ∀ p : X, IsBusemannOn (closedBall p δ) :=
   ⟨fun h ↦ ⟨h.toIsGeodesicSpace, h.exists_forall_isBusemannOn_closedBall⟩, fun ⟨h1, h2⟩ ↦ by
     exact { toIsGeodesicSpace := h1, exists_forall_isBusemannOn_closedBall := h2 }⟩
+
 /-- Pairwise distance characterization of `Metric.IsUniformBusemannNPCSpace`. -/
 theorem isUniformBusemannNPCSpace_iff_exists_dist_le :
     IsUniformBusemannNPCSpace X ↔
@@ -300,11 +341,13 @@ theorem isUniformBusemannNPCSpace_iff_exists_dist_le :
   have hzy : dist z y ≤ δ := by linarith [dist_triangle z p y, mem_closedBall.1 hz,
     (by simpa [dist_comm] using mem_closedBall.1 hy : dist p y ≤ δ / 2)]
   rw [midpointSet_comm] at hm₁ hm₂; exact hB hzx hzy hm₁ hm₂
+
 /-- Every Busemann space is a uniform Busemann NPC space. -/
 instance IsBusemannSpace.toIsUniformBusemannNPCSpace [IsBusemannSpace X] :
     IsUniformBusemannNPCSpace X where
   exists_forall_isBusemannOn_closedBall :=
     ⟨1, zero_lt_one, fun p ↦ IsBusemannSpace.isBusemannOn (closedBall p 1)⟩
+
 /-- Every uniform Busemann NPC space is a Busemann NPC space. -/
 instance IsUniformBusemannNPCSpace.toIsBusemannNPCSpace [IsUniformBusemannNPCSpace X] :
     IsBusemannNPCSpace X where
@@ -318,49 +361,62 @@ instance IsUniformBusemannNPCSpace.toIsBusemannNPCSpace [IsUniformBusemannNPCSpa
 when nonempty, and defaults to $x$ otherwise. -/
 noncomputable def busemannMidpoint (x y : X) : X := by
   classical exact if h : (midpointSet x y).Nonempty then h.some else x
+
 lemma busemannMidpoint_def (x y : X) :
     busemannMidpoint x y = @dite X ((midpointSet x y).Nonempty) (Classical.propDecidable _)
       (fun h ↦ h.some) (fun _ ↦ x) := by rfl
+
 lemma busemannMidpoint_mem_midpointSet_of_nonempty {x y : X} (h : (midpointSet x y).Nonempty) :
     busemannMidpoint x y ∈ midpointSet x y := by
   rw [busemannMidpoint_def, dite_eq_left h]; exact h.some_mem
+
 lemma busemannMidpoint_mem_midpointSet [TauCeti.IsGeodesicSpace X] (x y : X) :
     busemannMidpoint x y ∈ midpointSet x y :=
   busemannMidpoint_mem_midpointSet_of_nonempty (midpointSet_nonempty x y)
+
 lemma isMetricMidpoint_busemannMidpoint [TauCeti.IsGeodesicSpace X] (x y : X) :
     IsMetricMidpoint x (busemannMidpoint x y) y := busemannMidpoint_mem_midpointSet x y
+
 @[simp, grind =] lemma busemannMidpoint_self (x : X) : busemannMidpoint x x = x := by
   have h := busemannMidpoint_mem_midpointSet_of_nonempty ⟨x, isMetricMidpoint_self x⟩
   rwa [midpointSet_self, mem_singleton_iff] at h
+
 lemma eq_busemannMidpoint_of_isMetricMidpoint [IsBusemannSpace X] {x m y : X}
     (hm : IsMetricMidpoint x m y) : m = busemannMidpoint x y :=
   (IsBusemannSpace.isBusemannOn univ).subsingleton_midpointSet (mem_univ x) (mem_univ y)
     hm (busemannMidpoint_mem_midpointSet x y)
+
 lemma midpointSet_eq_singleton_busemannMidpoint [IsBusemannSpace X] (x y : X) :
     midpointSet x y = {busemannMidpoint x y} := by
   ext m; simp only [mem_midpointSet_iff, mem_singleton_iff]
   exact ⟨eq_busemannMidpoint_of_isMetricMidpoint,
     fun h ↦ h ▸ isMetricMidpoint_busemannMidpoint x y⟩
+
 lemma busemannMidpoint_comm [IsBusemannSpace X] (x y : X) :
     busemannMidpoint x y = busemannMidpoint y x :=
   (eq_busemannMidpoint_of_isMetricMidpoint (isMetricMidpoint_busemannMidpoint y x).symm).symm
+
 theorem dist_busemannMidpoint_le_left [IsBusemannSpace X] (x₁ x₂ y : X) :
     dist (busemannMidpoint x₁ y) (busemannMidpoint x₂ y) ≤ dist x₁ x₂ / 2 :=
   (IsBusemannSpace.isBusemannOn univ).dist_le_left (mem_univ _) (mem_univ _) (mem_univ _)
     (busemannMidpoint_mem_midpointSet x₁ y) (busemannMidpoint_mem_midpointSet x₂ y)
+
 theorem dist_busemannMidpoint_le_right [IsBusemannSpace X] (x y₁ y₂ : X) :
     dist (busemannMidpoint x y₁) (busemannMidpoint x y₂) ≤ dist y₁ y₂ / 2 :=
   (IsBusemannSpace.isBusemannOn univ).dist_le_right (mem_univ _) (mem_univ _) (mem_univ _)
     (busemannMidpoint_mem_midpointSet x y₁) (busemannMidpoint_mem_midpointSet x y₂)
+
 theorem dist_busemannMidpoint_le_add_div_two [IsBusemannSpace X] (x₁ x₂ y₁ y₂ : X) :
     dist (busemannMidpoint x₁ y₁) (busemannMidpoint x₂ y₂) ≤ (dist x₁ x₂ + dist y₁ y₂) / 2 :=
   IsBusemannSpace.dist_midpoint_le_add_div_two
     (isMetricMidpoint_busemannMidpoint x₁ y₁) (isMetricMidpoint_busemannMidpoint x₂ y₂)
+
 /-- `x ↦ Metric.busemannMidpoint x y` is $\frac{1}{2}$-Lipschitz in a Busemann space. -/
 theorem lipschitzWith_busemannMidpoint_left [IsBusemannSpace X] (y : X) :
     LipschitzWith (1 / 2) (fun x ↦ busemannMidpoint x y) :=
   LipschitzWith.of_dist_le_mul fun x₁ x₂ ↦ by
     simpa [NNReal.coe_div, div_eq_inv_mul] using dist_busemannMidpoint_le_left x₁ x₂ y
+
 /-- `y ↦ Metric.busemannMidpoint x y` is $\frac{1}{2}$-Lipschitz in a Busemann space. -/
 theorem lipschitzWith_busemannMidpoint_right [IsBusemannSpace X] (x : X) :
     LipschitzWith (1 / 2) (fun y ↦ busemannMidpoint x y) :=
@@ -381,6 +437,7 @@ theorem _root_.TauCeti.IsGeodesicSegment.convexOn_dist_of_isBusemannSpace [IsBus
         ⟨hγ₁.dist_apply_apply_midpoint hs ht, hγ₁.dist_apply_midpoint_apply hs ht⟩)
       (isMetricMidpoint_iff.2
         ⟨hγ₂.dist_apply_apply_midpoint hs ht, hγ₂.dist_apply_midpoint_apply hs ht⟩)
+
 /-- Linear distance convexity along geodesic segments in a Busemann space. -/
 theorem _root_.TauCeti.IsGeodesicSegment.dist_le_convex_comb [IsBusemannSpace X]
     {γ₁ γ₂ : ℝ → X} {x₁ y₁ x₂ y₂ : X}
@@ -391,6 +448,7 @@ theorem _root_.TauCeti.IsGeodesicSegment.dist_le_convex_comb [IsBusemannSpace X]
     (right_mem_Icc.2 zero_le_one) (sub_nonneg.2 ht.2) ht.1 (sub_add_cancel 1 t)
   simpa only [smul_eq_mul, mul_zero, mul_one, zero_add, hγ₁.source, hγ₁.target,
     hγ₂.source, hγ₂.target] using h
+
 /-- In a Busemann space, minimizing geodesic segments with the same endpoints agree on $[0, 1]$. -/
 theorem _root_.TauCeti.IsGeodesicSegment.eqOn_of_isBusemannSpace [IsBusemannSpace X]
     {γ₁ γ₂ : ℝ → X} {x y : X}
@@ -398,6 +456,7 @@ theorem _root_.TauCeti.IsGeodesicSegment.eqOn_of_isBusemannSpace [IsBusemannSpac
     EqOn γ₁ γ₂ (Icc 0 1) := fun _ ht ↦ by
   have h := hγ₁.dist_le_convex_comb hγ₂ ht
   simp only [dist_self, mul_zero, add_zero] at h; exact dist_le_zero.1 h
+
 /-- Every closed ball in a Busemann space is geodesically convex. -/
 theorem isGeodesicallyConvex_closedBall_of_isBusemannSpace [IsBusemannSpace X] (p : X) (r : ℝ) :
     IsGeodesicallyConvex (closedBall p r) := by
@@ -405,12 +464,14 @@ theorem isGeodesicallyConvex_closedBall_of_isBusemannSpace [IsBusemannSpace X] (
   have h := hγ.dist_le_convex_comb (TauCeti.isGeodesicSegment_const p) ht
   have hx' : dist x p ≤ r := mem_closedBall.1 hx; have hy' : dist y p ≤ r := mem_closedBall.1 hy
   rw [mem_closedBall]; nlinarith [ht.1, ht.2]
+
 /-- Local midpoint uniqueness on a closed ball carrying `Metric.IsBusemannOn`. -/
 theorem IsBusemannOn.existsUnique_isMetricMidpoint_closedBall [TauCeti.IsGeodesicSpace X]
     {p : X} {δ : ℝ} (hB : IsBusemannOn (closedBall p δ)) {x y : X}
     (hx : x ∈ closedBall p δ) (hy : y ∈ closedBall p δ) : ∃! m : X, IsMetricMidpoint x m y := by
   obtain ⟨m, hm⟩ := midpointSet_nonempty x y
   exact ⟨m, hm, fun _ hm' ↦ hB.subsingleton_midpointSet hx hy hm' hm⟩
+
 /-- Local geodesic uniqueness on a closed ball $\overline{B}(p, \delta)$ ($\delta \ge 0$)
 carrying `Metric.IsBusemannOn`. -/
 theorem IsBusemannOn.eqOn_Icc_of_isGeodesicSegment_closedBall [TauCeti.IsGeodesicSpace X]
@@ -464,11 +525,13 @@ instance _root_.NormedSpace.instIsBusemannSpaceOfStrictConvexSpace {E : Type*}
     rw [dist_eq_norm, dist_eq_norm, midpoint_eq_smul_add, midpoint_eq_smul_add,
       ← smul_sub, add_sub_add_left_eq_sub, norm_smul, Real.norm_of_nonneg (by norm_num)]
     simp [invOf_eq_inv, div_eq_inv_mul]
+
 /-- In a strictly convex normed space, `Metric.busemannMidpoint` coincides with `midpoint ℝ`. -/
 theorem busemannMidpoint_eq_midpoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [StrictConvexSpace ℝ E] (x y : E) : busemannMidpoint x y = midpoint ℝ x y :=
   (eq_busemannMidpoint_of_isMetricMidpoint (isMetricMidpoint_iff.2 <| by
     simp [dist_left_midpoint, dist_midpoint_right, div_eq_inv_mul])).symm
+
 /-- Finite $\ell^p$ spaces `PiLp p (fun _ : ι ↦ E)` are strictly convex for $1 < p < \infty$. -/
 theorem _root_.PiLp.strictConvexSpace {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [StrictConvexSpace ℝ E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -494,12 +557,14 @@ theorem _root_.PiLp.strictConvexSpace {ι E : Type*} [Fintype ι] [NormedAddComm
     (by norm_num : (0 : ℝ) < 2⁻¹) (by norm_num)
   have hpt := heq_pt i (Finset.mem_univ i)
   simp only [PiLp.smul_apply, PiLp.add_apply, smul_add, smul_eq_mul] at hpt hlt; linarith
+
 /-- Finite $\ell^p$ spaces `PiLp p (fun _ : ι ↦ E)` are Busemann spaces for $1 < p < \infty$. -/
 theorem _root_.PiLp.isBusemannSpace {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [StrictConvexSpace ℝ E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : 1 < p) (hp_top : p ≠ ∞) : IsBusemannSpace (PiLp p (fun _ : ι ↦ E)) :=
   let _ := PiLp.strictConvexSpace (ι := ι) (E := E) hp hp_top
   NormedSpace.instIsBusemannSpaceOfStrictConvexSpace
+
 /-- Bochner $L^p(\mu; E)$ spaces are Busemann spaces for $1 < p < \infty$. -/
 theorem _root_.MeasureTheory.Lp.isBusemannSpace {α E : Type*} [MeasurableSpace α]
     {μ : MeasureTheory.Measure α} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -527,10 +592,12 @@ theorem _root_.TauCeti.IsCATZeroSpace.toIsBusemannSpace {X : Type*} [MetricSpace
       exact (dist_eq_zero.1 (sq_eq_zero_iff.1 (le_antisymm (by linarith) (sq_nonneg _)))).symm
     rw [heq hγ₁ hm₁, heq hγ₂ hm₂]
     simpa [div_eq_inv_mul] using hγ₁.dist_le_add hγ₂ (t := 1 / 2) ⟨by norm_num, by norm_num⟩
+
 /-- Arbitrary-dimensional real hyperbolic spaces `HyperboloidSpace E` are Busemann. -/
 theorem _root_.HyperboloidSpace.isBusemannSpace {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] : IsBusemannSpace (HyperboloidSpace E) :=
   TauCeti.IsCATZeroSpace.toIsBusemannSpace
+
 /-- Every metric tree ($\mathbb{R}$-tree) is a $\mathrm{CAT}(0)$ metric space. -/
 theorem IsRealTree.toIsCATZeroSpace {T : Type*} [MetricSpace T] [IsRealTree T] :
     TauCeti.IsCATZeroSpace T where
@@ -552,11 +619,13 @@ theorem IsRealTree.toIsCATZeroSpace {T : Type*} [MetricSpace T] [IsRealTree T] :
     · rw [add_comm (dist z x ^ 2), dist_comm x y]
       exact hstep (by rwa [dist_comm y m, dist_comm y x]) (by rwa [dist_comm m x, dist_comm y x])
         (by rwa [gromovProduct_comm])
+
 /-- Every metric tree ($\mathbb{R}$-tree) is a Busemann space. -/
 theorem IsRealTree.toIsBusemannSpace {T : Type*} [MetricSpace T] [IsRealTree T] :
     IsBusemannSpace T :=
   let _ := IsRealTree.toIsCATZeroSpace (T := T)
   TauCeti.IsCATZeroSpace.toIsBusemannSpace
+
 /-- Tripod distance degeneration in a metric tree. -/
 theorem IsRealTree.dist_add_dist_eq_or_dist_add_dist_eq {T : Type*} [MetricSpace T] [IsRealTree T]
     {x y p : T} (hp : dist x p + dist p y = dist x y) (z : T) :
@@ -569,6 +638,7 @@ theorem IsRealTree.dist_add_dist_eq_or_dist_add_dist_eq {T : Type*} [MetricSpace
     exact Or.inl (le_antisymm (by linarith) (dist_triangle x p z))
   · rw [gromovProduct_eq, dist_comm p z] at h
     exact Or.inr (le_antisymm (by linarith) (dist_triangle z p y))
+
 /-- Geodesic triangle degeneration (0-slimness) in a metric tree. -/
 theorem IsRealTree.mem_geodesic_union_of_isGeodesicSegment {T : Type*} [MetricSpace T]
     [IsRealTree T] {γxy γxz γzy : ℝ → T} {x y z : T}
@@ -601,6 +671,7 @@ theorem _root_.WithLp.prod_dist_two_eq_sqrt (u v : WithLp 2 (X × Y)) :
     dist u v = Real.sqrt (dist u.fst v.fst ^ 2 + dist u.snd v.snd ^ 2) := by
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two, ← Real.sqrt_eq_rpow] using
     WithLp.prod_dist_eq_add (p := 2) (by norm_num) u v
+
 /-- Coordinatewise characterization of metric midpoints in `WithLp 2 (X × Y)`. -/
 theorem _root_.WithLp.isMetricMidpoint_two_iff {x m y : WithLp 2 (X × Y)} :
     IsMetricMidpoint x m y ↔
@@ -629,9 +700,11 @@ theorem _root_.WithLp.isMetricMidpoint_two_iff {x m y : WithLp 2 (X × Y)} :
       h1, h2, h3, h4, show ∀ a b : ℝ, (a / 2) ^ 2 + (b / 2) ^ 2 = (1 / 2) ^ 2 * (a ^ 2 + b ^ 2) by
         intro a b; ring, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
     constructor <;> ring
+
 lemma _root_.WithLp.mem_midpointSet_two_iff {x m y : WithLp 2 (X × Y)} :
     m ∈ midpointSet x y ↔ m.fst ∈ midpointSet x.fst y.fst ∧ m.snd ∈ midpointSet x.snd y.snd :=
   WithLp.isMetricMidpoint_two_iff
+
 /-- The $\ell^2$ product of two geodesic spaces is a geodesic space. -/
 instance _root_.WithLp.instIsGeodesicSpaceTwo [TauCeti.IsGeodesicSpace X]
     [TauCeti.IsGeodesicSpace Y] : TauCeti.IsGeodesicSpace (WithLp 2 (X × Y)) where
@@ -646,6 +719,7 @@ instance _root_.WithLp.instIsGeodesicSpaceTwo [TauCeti.IsGeodesicSpace X]
       hγ₂.dist_eq s hs t ht, show (|s - t| * dist x.fst y.fst) ^ 2 +
         (|s - t| * dist x.snd y.snd) ^ 2 = |s - t| ^ 2 * (dist x.fst y.fst ^ 2 +
         dist x.snd y.snd ^ 2) by ring, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (abs_nonneg _)]
+
 /-- Product stability of `Metric.IsBusemannOn` on rectangles in `WithLp 2 (X × Y)`. -/
 theorem IsBusemannOn.withLp_two_prod {s : Set X} {t : Set Y}
     (hs : IsBusemannOn s) (ht : IsBusemannOn t) :
@@ -659,12 +733,14 @@ theorem IsBusemannOn.withLp_two_prod {s : Set X} {t : Set Y}
   refine (Real.sqrt_le_sqrt (y := (1 / 2 : ℝ) ^ 2 * (dist x.fst y.fst ^ 2 + dist x.snd y.snd ^ 2))
     (by linarith)).trans_eq ?_
   rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]; ring
+
 /-- The $\ell^2$ product of two Busemann spaces is a Busemann space. -/
 instance _root_.WithLp.instIsBusemannSpaceTwo [IsBusemannSpace X] [IsBusemannSpace Y] :
     IsBusemannSpace (WithLp 2 (X × Y)) := by
   rw [isBusemannSpace_iff]; refine ⟨inferInstance, ?_⟩
   simpa [univ_prod_univ] using (IsBusemannSpace.isBusemannOn (univ : Set X)).withLp_two_prod
     (IsBusemannSpace.isBusemannOn (univ : Set Y))
+
 /-- The $\ell^2$ product of two uniform Busemann NPC spaces is a uniform Busemann NPC space. -/
 instance _root_.WithLp.instIsUniformBusemannNPCSpaceTwo [IsUniformBusemannNPCSpace X]
     [IsUniformBusemannNPCSpace Y] : IsUniformBusemannNPCSpace (WithLp 2 (X × Y)) where
@@ -676,6 +752,7 @@ instance _root_.WithLp.instIsUniformBusemannNPCSpaceTwo [IsUniformBusemannNPCSpa
     refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun p ↦ ((hB₁ p.fst).withLp_two_prod (hB₂ p.snd)).mono
       fun u hu ↦ ⟨(WithLp.dist_fst_le u p).trans ((mem_closedBall.1 hu).trans (min_le_left _ _)),
         (WithLp.dist_snd_le u p).trans ((mem_closedBall.1 hu).trans (min_le_right _ _))⟩⟩
+
 /-- The $\ell^2$ product of two Busemann NPC spaces is a Busemann NPC space. -/
 instance _root_.WithLp.instIsBusemannNPCSpaceTwo [IsBusemannNPCSpace X] [IsBusemannNPCSpace Y] :
     IsBusemannNPCSpace (WithLp 2 (X × Y)) where
@@ -700,9 +777,11 @@ private lemma addCircle_dist_coe_le_abs (T a b : ℝ) :
         a - b - ↑(round (T⁻¹ * (a - b))) * T by field_simp [hT],
       show T⁻¹ * (a - b) * T = a - b by field_simp [hT]] using
       mul_le_mul_of_nonneg_right (round_le (T⁻¹ * (a - b)) 0) (abs_nonneg T)
+
 private lemma addCircle_dist_coe_eq_abs_of_le {T : ℝ} (hT : T ≠ 0) {a b : ℝ}
     (h : |a - b| ≤ |T| / 2) : dist (a : AddCircle T) (b : AddCircle T) = |a - b| := by
   rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, AddCircle.norm_coe_eq_abs_iff T hT]; exact h
+
 /-- Lifting $y \in \mathrm{AddCircle}\ T$ to a closest real representative from $\theta_1$. -/
 theorem _root_.AddCircle.exists_rep_sub_eq_dist {T : ℝ} (θ₁ : ℝ) (y : AddCircle T) :
     ∃ θ₂ : ℝ, (θ₂ : AddCircle T) = y ∧ |θ₂ - θ₁| = dist (θ₁ : AddCircle T) y := by
@@ -716,6 +795,7 @@ theorem _root_.AddCircle.exists_rep_sub_eq_dist {T : ℝ} (θ₁ : ℝ) (y : Add
       rw [QuotientAddGroup.eq, AddSubgroup.mem_zmultiples_iff]
       exact ⟨round (T⁻¹ * u), by simp [zsmul_eq_mul]⟩
     rw [QuotientAddGroup.mk_add, hδ, hu, add_sub_cancel]
+
 /-- Every flat circle `AddCircle T` is a geodesic metric space. -/
 instance _root_.AddCircle.instIsGeodesicSpace (T : ℝ) :
     TauCeti.IsGeodesicSpace (AddCircle T) where
@@ -727,6 +807,7 @@ instance _root_.AddCircle.instIsGeodesicSpace (T : ℝ) :
         (addCircle_dist_coe_le_abs T _ _).trans_eq ?_⟩
     rw [show θ₁ + s * (θ₂ - θ₁) - (θ₁ + t * (θ₂ - θ₁)) = -(t - s) * (θ₂ - θ₁) by ring,
       abs_mul, abs_neg, abs_of_nonneg (sub_nonneg.2 hst), hdist]
+
 private lemma addCircle_eq_coe_avg_of_lt {T : ℝ} (hT : T ≠ 0) {a b : ℝ}
     (hab : |a - b| < |T| / 2) {m : AddCircle T}
     (hm : m ∈ midpointSet (a : AddCircle T) (b : AddCircle T)) :
@@ -756,6 +837,7 @@ private lemma addCircle_eq_coe_avg_of_lt {T : ℝ} (hT : T ≠ 0) {a b : ℝ}
     · linarith [show c - a = 0 by simpa using h1]
     · have hmul : (a - b) * (2 * c - a - b) = 0 := by linarith
       linarith [(mul_eq_zero.1 hmul).resolve_left (sub_ne_zero.2 hab')]]
+
 private lemma addCircle_dist_midpoint_eq {T : ℝ} (hT : T ≠ 0) {x y y' m m' : AddCircle T}
     (hxy : dist x y ≤ |T| / 4) (hxy' : dist x y' ≤ |T| / 4)
     (hm : m ∈ midpointSet x y) (hm' : m' ∈ midpointSet x y') : dist m m' = dist y y' / 2 := by
@@ -773,6 +855,7 @@ private lemma addCircle_dist_midpoint_eq {T : ℝ} (hT : T ≠ 0) {x y y' m m' :
     addCircle_dist_coe_eq_abs_of_le hT
       (by rw [hmd, abs_div, abs_two]; linarith [abs_nonneg (θ₂ - θ₃)]),
     addCircle_dist_coe_eq_abs_of_le hT h23, hmd, abs_div, abs_two]
+
 /-- On `AddCircle T` ($T \ne 0$), every closed ball of radius $\delta < |T| / 4$ satisfies
 `Metric.IsBusemannOn`. -/
 theorem _root_.AddCircle.isBusemannOn_closedBall {T : ℝ} (hT : T ≠ 0) (p : AddCircle T)
@@ -790,16 +873,19 @@ theorem _root_.AddCircle.isBusemannOn_closedBall {T : ℝ} (hT : T ≠ 0) (p : A
     addCircle_dist_coe_eq_abs_of_le hT (a := x₀) (b := y₀) (by linarith [htri x₀ y₀])]
   exact (addCircle_dist_coe_le_abs T _ _).trans_eq <| by
     rw [show (x₀ + z₀) / 2 - (y₀ + z₀) / 2 = (x₀ - y₀) / 2 by ring, abs_div, abs_two]
+
 /-- Every flat circle `AddCircle T` ($T \ne 0$) is a uniform Busemann NPC space. -/
 theorem _root_.AddCircle.isUniformBusemannNPCSpace {T : ℝ} (hT : T ≠ 0) :
     IsUniformBusemannNPCSpace (AddCircle T) where
   exists_forall_isBusemannOn_closedBall :=
     ⟨|T| / 8, by positivity, fun p ↦ AddCircle.isBusemannOn_closedBall hT p (by
       have := abs_pos.2 hT; linarith)⟩
+
 /-- Typeclass instance: `AddCircle T` with $0 < T$ is a uniform Busemann NPC space. -/
 instance _root_.AddCircle.instIsUniformBusemannNPCSpace (T : ℝ) [Fact (0 < T)] :
     IsUniformBusemannNPCSpace (AddCircle T) :=
   AddCircle.isUniformBusemannNPCSpace (Fact.out : 0 < T).ne'
+
 private lemma addCircle_midpointSet_zero_half {T : ℝ} (hT : T ≠ 0) :
     midpointSet (0 : AddCircle T) (↑(T / 2) : AddCircle T) =
       {(↑(T / 4) : AddCircle T), (↑(3 * T / 4) : AddCircle T)} ∧
@@ -833,6 +919,7 @@ private lemma addCircle_midpointSet_zero_half {T : ℝ} (hT : T ≠ 0) :
     have hd := addCircle_dist_coe_eq_abs_of_le hT (a := T / 4) (b := 3 * T / 4)
       (by rw [hsub, abs_neg, abs_div, abs_two])
     rw [heq, dist_self, hsub, abs_neg, abs_div, abs_two] at hd; linarith
+
 /-- `AddCircle T` ($T \ne 0$) is not a Busemann space. -/
 theorem _root_.AddCircle.not_isBusemannSpace {T : ℝ} (hT : T ≠ 0) :
     ¬ IsBusemannSpace (AddCircle T) := fun _ ↦ by
@@ -840,6 +927,7 @@ theorem _root_.AddCircle.not_isBusemannSpace {T : ℝ} (hT : T ≠ 0) :
   have hsub := (IsBusemannSpace.isBusemannOn univ).subsingleton_midpointSet
     (mem_univ (0 : AddCircle T)) (mem_univ (↑(T / 2) : AddCircle T))
   rw [hset] at hsub; exact hne (hsub (mem_insert _ _) (mem_insert_of_mem _ rfl))
+
 /-- Upper bound for the intrinsic distance on the flat cylinder for any winding number $n$. -/
 theorem _root_.AddCircle.dist_cylinder_le_sqrt (θ₁ θ₂ x₃ y₃ : ℝ) (n : ℤ) :
     dist (WithLp.toLp 2 ((θ₁ : AddCircle (2 * Real.pi)), x₃))
@@ -856,6 +944,7 @@ theorem _root_.AddCircle.dist_cylinder_le_sqrt (θ₁ θ₂ x₃ y₃ : ℝ) (n 
       (by congr 1; ring)
   have hsq1 := pow_le_pow_left₀ dist_nonneg hfst 2; rw [sq_abs] at hsq1
   exact Real.sqrt_le_sqrt (by linarith)
+
 /-- Minimizing-integer attainment for the flat cylinder distance. -/
 theorem _root_.AddCircle.exists_int_dist_cylinder_eq_sqrt (θ₁ θ₂ x₃ y₃ : ℝ) :
     ∃ n : ℤ,
@@ -868,6 +957,7 @@ theorem _root_.AddCircle.exists_int_dist_cylinder_eq_sqrt (θ₁ θ₂ x₃ y₃
   exact ⟨n, by rw [WithLp.prod_dist_two_eq_sqrt, WithLp.toLp_fst, WithLp.toLp_fst, WithLp.toLp_snd,
     WithLp.toLp_snd, ← hdist, sq_abs, dist_comm x₃ y₃, Real.dist_eq, sq_abs,
     show y₀ - θ₁ = θ₂ - θ₁ + 2 * Real.pi * n by linarith]⟩
+
 /-- Exact local Busemann equality on the flat cylinder at scale $\pi / 2$. -/
 theorem _root_.AddCircle.dist_midpoint_cylinder_eq
     {x y y' z z' : WithLp 2 (AddCircle (2 * Real.pi) × ℝ)}
@@ -890,10 +980,12 @@ theorem _root_.AddCircle.dist_midpoint_cylinder_eq
     show (dist y.fst y'.fst / 2) ^ 2 + (dist y.snd y'.snd / 2) ^ 2 =
       (1 / 2 : ℝ) ^ 2 * (dist y.fst y'.fst ^ 2 + dist y.snd y'.snd ^ 2) by ring,
     Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]; ring
+
 /-- The flat cylinder `WithLp 2 (AddCircle (2 * Real.pi) × ℝ)` is a uniform Busemann NPC space. -/
 theorem _root_.AddCircle.isUniformBusemannNPCSpace_cylinder :
     IsUniformBusemannNPCSpace (WithLp 2 (AddCircle (2 * Real.pi) × ℝ)) := by
   have : Fact (0 < 2 * Real.pi) := ⟨mul_pos zero_lt_two Real.pi_pos⟩; infer_instance
+
 /-- On the flat cylinder, $M((\bar 0, 0), (\bar\pi, 0)) =
 \{(\overline{\pi / 2}, 0), (\overline{3\pi / 2}, 0)\}$. -/
 theorem _root_.AddCircle.midpointSet_cylinder_zero_pi :
@@ -908,6 +1000,7 @@ theorem _root_.AddCircle.midpointSet_cylinder_zero_pi :
     midpointSet_self, mem_insert_iff, mem_singleton_iff]
   exact ⟨fun ⟨h1, h2⟩ ↦ h1.imp (fun h ↦ (WithLp.equiv 2 _).injective (Prod.ext h h2))
     (fun h ↦ (WithLp.equiv 2 _).injective (Prod.ext h h2)), by rintro (rfl | rfl) <;> simp⟩
+
 /-- The flat cylinder `WithLp 2 (AddCircle (2 * Real.pi) × ℝ)` is not a Busemann space. -/
 theorem _root_.AddCircle.not_isBusemannSpace_cylinder :
     ¬ IsBusemannSpace (WithLp 2 (AddCircle (2 * Real.pi) × ℝ)) := fun _ ↦ by
@@ -919,6 +1012,7 @@ theorem _root_.AddCircle.not_isBusemannSpace_cylinder :
     (mem_univ (WithLp.toLp 2 ((↑Real.pi : AddCircle (2 * Real.pi)), (0 : ℝ))))
   rw [AddCircle.midpointSet_cylinder_zero_pi] at hsub
   exact hne (congr_arg WithLp.fst (hsub (mem_insert _ _) (mem_insert_of_mem _ rfl)))
+
 /-- The $\ell^1$ plane `WithLp 1 (ℝ × ℝ)` is not even a local Busemann NPC space. -/
 theorem not_isBusemannNPCSpace_withLp_one_prod_real :
     ¬ IsBusemannNPCSpace (WithLp 1 (ℝ × ℝ)) := fun hNPC ↦ by

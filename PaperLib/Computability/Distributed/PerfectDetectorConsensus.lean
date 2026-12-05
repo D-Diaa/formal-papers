@@ -19,20 +19,19 @@ Two complementary distributed-consensus results bridging Chandra–Toueg failure
 model (`Cslib.FLP`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-1. **Unbounded-fault consensus under Perfect (`P`) and Quasi-Perfect (`Q`) failure detectors**:
+1. **Unbounded-fault consensus under Perfect (`P`) and termination under Quasi-Perfect (`Q`)**:
    In the asynchronous-round failure-detector model `FDAsyncRoundProtocol`, a single-round
    broadcast protocol `perfectFDProtocol` solves `t`-resilient consensus under `StrongAccuracy`
    (and hence under `IsPerfect`) for **arbitrary** fault budgets `t : ℕ` (non-vacuously tolerating
-   up to `|P| - 1` crashes, beating the `2t < |P|` resilience barrier of `◇P`), and composes with
-   suspect-forwarding gossip (`gossipHistory`) to solve consensus under `IsQuasiPerfect`. The
-   exact crash-status oracle `exactCrashDetector F` constructively witnesses `IsPerfect F` on
-   every finite process set.
+   up to `|P| - 1` crashes, beating the `2t < |P|` resilience barrier of `◇P`), and terminates at
+   subround `1` for every correct process over suspect-forwarding gossip (`gossipHistory`) under
+   `IsQuasiPerfect`. The exact crash-status oracle `exactCrashDetector F` constructively witnesses
+   `IsPerfect F` on every finite process set.
 2. **Partial-oracle generalized FLP impossibility**:
    Given a finite process set `P` and a monitored subset `monitored : Finset P` with at least two
    unmonitored processes (`monitored.card + 2 ≤ Fintype.card P`), no deterministic `Cslib.FLP`
-   algorithm on `P` can satisfy `SafeConsensus` and terminate on all `(monitored.card + 1)`-fault
-   admissible runs—even if its transition rules are tailored to executions in which every process
-   in `monitored` crashes at step `0`.
+   algorithm on `P` can satisfy `SafeConsensus` and guarantee `ProcTermination` for all unmonitored
+   processes (`p ∉ monitored`) on all `(monitored.card + 1)`-fault admissible runs.
 
 ## Main definitions
 
@@ -41,7 +40,7 @@ model (`Cslib.FLP`), proved under standard Lean axioms (`propext`, `Classical.ch
 - `PaperLib.Distributed.perfectFDProtocol`: 1-subround deterministic `FDAsyncRoundProtocol`
   deciding the first delivered initial value in a process-enumeration list `procs`.
 - `PaperLib.Distributed.restrictFLPAlgorithm`: restriction of a `Cslib.FLP.Algorithm P M S` to the
-  unmonitored process subtype `{p : P // p ∈ monitoredᶜ}`.
+  unmonitored process subtype `{p : P // p ∉ monitored}`.
 
 ## Main results
 
@@ -53,11 +52,12 @@ model (`Cslib.FLP`), proved under standard Lean axioms (`propext`, `Classical.ch
   `SolvesFDAsyncRoundConsensus t` under `StrongAccuracy` and `IsPerfect` for every `t : ℕ`
   (contrasting with `not_solvesFDAsyncRoundConsensus_eventuallyPerfect` when `2 ≤ |P| ≤ 2t`).
 - `PaperLib.Distributed.perfectFDProtocol_terminates_of_isQuasiPerfect_gossip`: `perfectFDProtocol`
-  terminates and agrees across all correct processes over gossip-boosted `IsQuasiPerfect`
+  terminates at subround `1` for all correct processes over gossip-boosted `IsQuasiPerfect`
   histories.
 - `PaperLib.Distributed.not_exists_consensus_with_monitored_crashes`,
-  `PaperLib.Distributed.not_exists_flp_consensus_succ_monitored`: generalized FLP impossibility at
-  `monitored.card + 1` faults whenever `monitored.card + 2 ≤ Fintype.card P`.
+  `PaperLib.Distributed.not_exists_flp_consensus_succ_monitored`: generalized FLP impossibility for
+  `SafeConsensus` with termination on all `(monitored.card + 1)`-fault admissible runs whenever
+  `monitored.card + 2 ≤ Fintype.card P`.
 
 ## References
 
@@ -246,8 +246,9 @@ theorem exists_nonvacuous_perfect_consensus_run
   · rw [perfectFDProtocol_decision_pos procs F _ tick deliver x hk_pos hp] at hw
     rw [perfectFDProtocol_decision_pos procs F _ tick deliver x le_rfl hp, hw, heq]
 
-/-- Combining `perfectFDProtocol` with `gossipHistory` solves consensus across all `F.Correct`
-under any `IsQuasiPerfect` (`Q`) detector history and `AdmissibleGossipSchedule`. -/
+/-- Combining `perfectFDProtocol` with `gossipHistory` guarantees termination at subround `1`
+(`.isSome = true`) for every process in `F.Correct` under any `IsQuasiPerfect` (`Q`) detector
+history and `AdmissibleGossipSchedule`. -/
 theorem perfectFDProtocol_terminates_of_isQuasiPerfect_gossip
     {procs : List P} (hprocs : ∀ p : P, p ∈ procs) {t : ℕ}
     {F : FailurePattern P} {H : DetectorHistory P} (hQ : IsQuasiPerfect F H)
@@ -475,11 +476,10 @@ private theorem lift_mtr (monitored : Finset P) (a : Algorithm P M S) :
             lift_mtr monitored a hmtr hproj₁ hout₁
           exact ⟨t_P, .stepL htr_P hm_rest, hp_rest, ho_rest⟩
 
-/-- Generalized FLP impossibility under `monitored.card` initial crashes: whenever at least two
-processes lie outside `monitored` (`monitored.card + 2 ≤ Fintype.card P`), no `Cslib.FLP.Algorithm`
-on `P` can satisfy `SafeConsensus` and terminate for all processes outside `monitored` on runs in
-which `monitored` crashes at step `0` and at most `1` additional process crashes (at most
-`monitored.card + 1` faults in total). -/
+/-- Generalized FLP impossibility with an unmonitored subset: whenever at least two processes lie
+outside `monitored` (`monitored.card + 2 ≤ Fintype.card P`), no `Cslib.FLP.Algorithm` on `P` can
+satisfy `SafeConsensus` and guarantee `ProcTermination` for all processes `p ∉ monitored` on all
+`(monitored.card + 1)`-fault admissible runs. -/
 theorem not_exists_consensus_with_monitored_crashes [Fintype P] (monitored : Finset P)
     (hcard : monitored.card + 2 ≤ Fintype.card P) :
     ¬ ∃ a : Algorithm P M S,

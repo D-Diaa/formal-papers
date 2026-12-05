@@ -50,15 +50,18 @@ def IsUniformlyDiscreteWith (δ : ℝ) (s : Set X) : Prop :=
 /-- Definitional equation for `Metric.IsUniformlyDiscreteWith`. -/
 lemma isUniformlyDiscreteWith_def (δ : ℝ) (s : Set X) :
     IsUniformlyDiscreteWith δ s = (0 < δ ∧ s.Pairwise fun x y ↦ δ ≤ dist x y) := rfl
+
 /-- Characterization of `Metric.IsUniformlyDiscreteWith`. -/
 @[simp, grind =] lemma isUniformlyDiscreteWith_iff {δ : ℝ} {s : Set X} :
     IsUniformlyDiscreteWith δ s ↔ 0 < δ ∧ ∀ x ∈ s, ∀ y ∈ s, x ≠ y → δ ≤ dist x y := Iff.rfl
 
 /-- Uniform discreteness: `s` is `δ`-separated for some `δ > 0`. -/
 def IsUniformlyDiscrete (s : Set X) : Prop := ∃ δ : ℝ, IsUniformlyDiscreteWith δ s
+
 /-- Definitional equation for `Metric.IsUniformlyDiscrete`. -/
 lemma isUniformlyDiscrete_def (s : Set X) :
     IsUniformlyDiscrete s = ∃ δ : ℝ, IsUniformlyDiscreteWith δ s := rfl
+
 /-- Characterization of `Metric.IsUniformlyDiscrete`. -/
 @[simp, grind =] lemma isUniformlyDiscrete_iff {s : Set X} :
     IsUniformlyDiscrete s ↔ ∃ δ > 0, ∀ x ∈ s, ∀ y ∈ s, x ≠ y → δ ≤ dist x y := by
@@ -67,22 +70,28 @@ lemma isUniformlyDiscrete_def (s : Set X) :
 /-- Positivity of the separation constant `δ` in `IsUniformlyDiscreteWith δ s`. -/
 lemma IsUniformlyDiscreteWith.pos {δ : ℝ} {s : Set X} (hs : IsUniformlyDiscreteWith δ s) :
     0 < δ := hs.1
+
 /-- Pairwise separation `δ ≤ dist x y` for `IsUniformlyDiscreteWith δ s`. -/
 lemma IsUniformlyDiscreteWith.pairwise_le_dist {δ : ℝ} {s : Set X}
     (hs : IsUniformlyDiscreteWith δ s) : s.Pairwise fun x y ↦ δ ≤ dist x y := hs.2
+
 /-- Distinct points of a `δ`-uniformly discrete set are at distance at least `δ`. -/
 lemma IsUniformlyDiscreteWith.le_dist {δ : ℝ} {s : Set X} (hs : IsUniformlyDiscreteWith δ s)
     {x y : X} (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y) : δ ≤ dist x y := hs.2 hx hy hxy
+
 /-- Any `δ`-uniformly discrete set is uniformly discrete. -/
 lemma IsUniformlyDiscreteWith.isUniformlyDiscrete {δ : ℝ} {s : Set X}
     (hs : IsUniformlyDiscreteWith δ s) : IsUniformlyDiscrete s := ⟨δ, hs⟩
+
 /-- Antitonicity of `IsUniformlyDiscreteWith` in the separation radius `δ > 0`. -/
 lemma IsUniformlyDiscreteWith.anti_scale {δ₁ δ₂ : ℝ} {s : Set X} (hδ₁ : 0 < δ₁) (h : δ₁ ≤ δ₂)
     (hs : IsUniformlyDiscreteWith δ₂ s) : IsUniformlyDiscreteWith δ₁ s :=
   ⟨hδ₁, fun _ hx _ hy hxy ↦ h.trans (hs.2 hx hy hxy)⟩
+
 /-- Every subset of a `δ`-uniformly discrete set is `δ`-uniformly discrete. -/
 lemma IsUniformlyDiscreteWith.subset {δ : ℝ} {s t : Set X} (hst : s ⊆ t)
     (ht : IsUniformlyDiscreteWith δ t) : IsUniformlyDiscreteWith δ s := ⟨ht.1, ht.2.mono hst⟩
+
 /-- Every subset of a uniformly discrete set is uniformly discrete. -/
 lemma IsUniformlyDiscrete.subset {s t : Set X} (hst : s ⊆ t) (ht : IsUniformlyDiscrete t) :
     IsUniformlyDiscrete s := let ⟨δ, hδ⟩ := ht; ⟨δ, hδ.subset hst⟩
@@ -90,12 +99,15 @@ lemma IsUniformlyDiscrete.subset {s t : Set X} (hst : s ⊆ t) (ht : IsUniformly
 /-- The empty set is uniformly discrete. -/
 lemma isUniformlyDiscrete_empty : IsUniformlyDiscrete (∅ : Set X) :=
   ⟨1, zero_lt_one, pairwise_empty _⟩
+
 /-- Every singleton set is uniformly discrete. -/
 lemma isUniformlyDiscrete_singleton (x : X) : IsUniformlyDiscrete ({x} : Set X) :=
   ⟨1, zero_lt_one, pairwise_singleton x _⟩
+
 /-- Any subsingleton is `δ`-uniformly discrete for every `δ > 0`. -/
 lemma IsUniformlyDiscreteWith.of_subsingleton {δ : ℝ} (hδ : 0 < δ) {s : Set X}
     (hs : s.Subsingleton) : IsUniformlyDiscreteWith δ s := ⟨hδ, hs.pairwise _⟩
+
 /-- Every subsingleton set is uniformly discrete. -/
 lemma IsUniformlyDiscrete.of_subsingleton {s : Set X} (hs : s.Subsingleton) :
     IsUniformlyDiscrete s := ⟨1, IsUniformlyDiscreteWith.of_subsingleton zero_lt_one hs⟩
@@ -247,11 +259,13 @@ namespace Complex
 `Λ ∩ Metric.closedBall z r` is finite of cardinality at most `K` for every `z : ℂ`. -/
 def HasBoundedDiskCounts (Λ : Set ℂ) : Prop :=
   ∃ r > 0, ∃ K : ℕ, ∀ z : ℂ, (Λ ∩ closedBall z r).Finite ∧ (Λ ∩ closedBall z r).ncard ≤ K
+
 /-- Definitional equation for `Complex.HasBoundedDiskCounts`. -/
 lemma hasBoundedDiskCounts_def (Λ : Set ℂ) :
     HasBoundedDiskCounts Λ =
       (∃ r > 0, ∃ K : ℕ, ∀ z : ℂ, (Λ ∩ closedBall z r).Finite ∧ (Λ ∩ closedBall z r).ncard ≤ K) :=
   rfl
+
 /-- Characterization of `Complex.HasBoundedDiskCounts`. -/
 @[simp, grind =] lemma hasBoundedDiskCounts_iff {Λ : Set ℂ} :
     HasBoundedDiskCounts Λ ↔

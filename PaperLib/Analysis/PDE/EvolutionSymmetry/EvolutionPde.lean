@@ -79,24 +79,37 @@ section Basic2
 variable (c : ℝ) (g : ℝ × ℝ → ℝ) (q : ℝ × ℝ)
 
 lemma partial1_def : partial1 g q = deriv (fun τ : ℝ ↦ g (τ, q.2)) q.1 := by rfl
+
 lemma partial2_def : partial2 g q = deriv (fun τ : ℝ ↦ g (q.1, τ)) q.2 := by rfl
+
 private lemma p1d : partial1 g q = deriv (fun τ : ℝ ↦ g (τ, q.2)) q.1 := rfl
+
 private lemma p2d : partial2 g q = deriv (fun τ : ℝ ↦ g (q.1, τ)) q.2 := rfl
 
 @[simp] lemma partial1_zero : partial1 (0 : ℝ × ℝ → ℝ) q = 0 := by simp [p1d]
+
 @[simp] lemma partial1_const : partial1 (fun _ ↦ c) q = 0 := by simp [p1d]
+
 @[simp] lemma partial1_neg : partial1 (fun z ↦ -g z) q = -partial1 g q := deriv.neg
+
 @[simp] lemma partial1_smul : partial1 (fun z ↦ c * g z) q = c * partial1 g q :=
   deriv_const_mul_field c
+
 @[simp] lemma partial1_fst : partial1 (fun z : ℝ × ℝ ↦ z.1) q = 1 := by simp [p1d]
+
 @[simp] lemma partial1_snd : partial1 (fun z : ℝ × ℝ ↦ z.2) q = 0 := by simp [p1d]
 
 @[simp] lemma partial2_zero : partial2 (0 : ℝ × ℝ → ℝ) q = 0 := by simp [p2d]
+
 @[simp] lemma partial2_const : partial2 (fun _ ↦ c) q = 0 := by simp [p2d]
+
 @[simp] lemma partial2_neg : partial2 (fun z ↦ -g z) q = -partial2 g q := deriv.neg
+
 @[simp] lemma partial2_smul : partial2 (fun z ↦ c * g z) q = c * partial2 g q :=
   deriv_const_mul_field c
+
 @[simp] lemma partial2_fst : partial2 (fun z : ℝ × ℝ ↦ z.1) q = 0 := by simp [p2d]
+
 @[simp] lemma partial2_snd : partial2 (fun z : ℝ × ℝ ↦ z.2) q = 1 := by simp [p2d]
 end Basic2
 

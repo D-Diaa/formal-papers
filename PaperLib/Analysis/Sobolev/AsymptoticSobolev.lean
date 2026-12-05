@@ -69,6 +69,7 @@ open scoped ContDiff Distributions ENNReal InnerProductSpace Interval NNReal Top
 namespace MeasureTheory
 
 local instance instFactOneLeTwoAsymptoticSobolev : Fact (1 ≤ ((2 : ℝ≥0) : ℝ≥0∞)) := ⟨by norm_num⟩
+
 local instance instFactOneLeTopAsymptoticSobolev : Fact (1 ≤ (⊤ : ℝ≥0∞)) := ⟨le_top⟩
 
 /-! ### Section 1: Euclidean parameter spaces and cutoff presentations -/
@@ -144,11 +145,13 @@ def h1ToEnergy : W1p (volume : Measure ℝ) ⊤ 2 →L[ℝ] RealLineEnergySpace 
 /-- Coercion of `h1ToEnergy u` to `ℝ → ℝ` equals `h1ContinuousRep u`. -/
 @[grind =] theorem coe_h1ToEnergy (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (h1ToEnergy u : ℝ → ℝ) = h1ContinuousRep u := by rw [h1ToEnergy]; rfl
+
 /-- Continuous linear cutoff presentation `(u, a) ↦ J₂ u + a χ⁺` from `SobolevAsymp1` into
 `RealLineEnergySpace`. -/
 def asympMap1 (χ : CutoffPair) : SobolevAsymp1 →L[ℝ] RealLineEnergySpace :=
   (h1ToEnergy.comp (WithLp.fstL 2 ℝ (W1p (volume : Measure ℝ) ⊤ 2) ℝ)) +
     ((WithLp.sndL 2 ℝ (W1p (volume : Measure ℝ) ⊤ 2) ℝ).smulRight χ.chiPlusEnergy)
+
 /-- Continuous linear cutoff presentation `(u, (a, b)) ↦ J₂ u + a χ⁺ + b χ⁻` from `SobolevAsymp2`
 into `RealLineEnergySpace`. -/
 def asympMap2 (χ : CutoffPair) : SobolevAsymp2 →L[ℝ] RealLineEnergySpace :=
@@ -239,6 +242,7 @@ private def deltaH1 (χ₁ χ₂ : CutoffPair) : W1p (volume : Measure ℝ) ⊤ 
   h1OfLocallyLipschitz ((hδ_smooth.of_le (by simp)).contDiffOn.locallyLipschitzOn convex_univ)
     (hδ_smooth.continuous.memLp_of_hasCompactSupport hδ_supp)
     (((hδ_smooth.of_le (by simp)).continuous_deriv le_rfl).memLp_of_hasCompactSupport hδ_supp.deriv)
+
 private lemma h1ContinuousRep_deltaH1 (χ₁ χ₂ : CutoffPair) (x : ℝ) :
     h1ContinuousRep (deltaH1 χ₁ χ₂) x = χ₁.chiPlus x - χ₂.chiPlus x := by
   dsimp only [deltaH1]; exact congrFun (h1ContinuousRep_h1OfLocallyLipschitz _ _ _) x
@@ -424,31 +428,41 @@ instance instCoeFun : CoeFun AsymptoticSobolev1 (fun _ ↦ ℝ → ℝ) := ⟨fu
 
 /-- Zero element of `AsymptoticSobolev1`. -/
 instance instZero : Zero AsymptoticSobolev1 := ⟨⟨0, ⟨0, map_zero _⟩⟩⟩
+
 /-- Pointwise addition on `AsymptoticSobolev1`. -/
 instance instAdd : Add AsymptoticSobolev1 := ⟨fun f g ↦ ⟨f.toEnergyFun + g.toEnergyFun,
   ⟨f.mem_range'.choose + g.mem_range'.choose, by
     rw [map_add, f.mem_range'.choose_spec, g.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Pointwise negation on `AsymptoticSobolev1`. -/
 instance instNeg : Neg AsymptoticSobolev1 := ⟨fun f ↦ ⟨-f.toEnergyFun,
   ⟨-f.mem_range'.choose, by rw [map_neg, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Pointwise subtraction on `AsymptoticSobolev1`. -/
 instance instSub : Sub AsymptoticSobolev1 := ⟨fun f g ↦ ⟨f.toEnergyFun - g.toEnergyFun,
   ⟨f.mem_range'.choose - g.mem_range'.choose, by
     rw [map_sub, f.mem_range'.choose_spec, g.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Natural-number scalar multiplication on `AsymptoticSobolev1`. -/
 instance instSMulNat : SMul ℕ AsymptoticSobolev1 := ⟨fun n f ↦ ⟨n • f.toEnergyFun,
   ⟨n • f.mem_range'.choose, by rw [map_nsmul, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Integer scalar multiplication on `AsymptoticSobolev1`. -/
 instance instSMulInt : SMul ℤ AsymptoticSobolev1 := ⟨fun n f ↦ ⟨n • f.toEnergyFun,
   ⟨n • f.mem_range'.choose, by rw [map_zsmul, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Real scalar multiplication on `AsymptoticSobolev1`. -/
 instance instSMulReal : SMul ℝ AsymptoticSobolev1 := ⟨fun c f ↦ ⟨c • f.toEnergyFun,
   ⟨c • f.mem_range'.choose, by rw [map_smul, f.mem_range'.choose_spec]⟩⟩⟩
 
 @[simp] theorem zero_apply (x : ℝ) : (0 : AsymptoticSobolev1) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : AsymptoticSobolev1) (x : ℝ) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : AsymptoticSobolev1) (x : ℝ) : (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : AsymptoticSobolev1) (x : ℝ) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : AsymptoticSobolev1) (x : ℝ) : (c • f) x = c * f x := rfl
 
 /-- Additive commutative group structure on `AsymptoticSobolev1`. -/
@@ -544,31 +558,41 @@ def toEnergy : AsymptoticSobolev1 →L[ℝ] RealLineEnergySpace :=
 
 @[simp, grind =] theorem toEnergy_apply (f : AsymptoticSobolev1) (x : ℝ) : f.toEnergy x = f x := by
   rw [toEnergy]; rfl
+
 /-- Injectivity of `AsymptoticSobolev1.toEnergy`. -/
 theorem toEnergy_injective : Function.Injective toEnergy :=
   fun _ _ h ↦ ext fun x ↦ by simpa only [← toEnergy_apply] using congrArg (fun e ↦ e x) h
+
 /-- Continuous linear weak-derivative map `AsymptoticSobolev1 →L[ℝ] Lp ℝ 2 volume`. -/
 def dx : AsymptoticSobolev1 →L[ℝ] Lp ℝ 2 (volume : Measure ℝ) :=
   RealLineEnergySpace.dx.comp toEnergy
+
 /-- Continuous linear inclusion `AsymptoticSobolev1 →L[ℝ] (ℝ →ᵇ ℝ)`. -/
 def toBCF : AsymptoticSobolev1 →L[ℝ] (ℝ →ᵇ ℝ) :=
   RealLineEnergySpace.toBCF.comp toEnergy
+
 @[simp, grind =] theorem toBCF_apply (f : AsymptoticSobolev1) (x : ℝ) : f.toBCF x = f x := by
   simp [toBCF]
+
 /-- Every `f : AsymptoticSobolev1` is continuous on `ℝ`. -/
 theorem continuous (f : AsymptoticSobolev1) : Continuous (f : ℝ → ℝ) := f.toEnergy.continuous
+
 /-- Fundamental theorem of calculus for `f : AsymptoticSobolev1` along any interval `a..b`. -/
 theorem sub_eq_intervalIntegral_dx (f : AsymptoticSobolev1) (a b : ℝ) :
     f b - f a = ∫ x in a..b, f.dx x := by rw [dx]; exact f.toEnergy.sub_eq_intervalIntegral_dx a b
+
 /-- Continuous linear functional returning the spatial limit `lim_{t → +∞} f(t)`. -/
 def limitAtTop : AsymptoticSobolev1 →L[ℝ] ℝ :=
   (WithLp.sndL 2 ℝ (W1p (volume : Measure ℝ) ⊤ 2) ℝ).comp
     equivSobolevAsymp1.symm.toLinearIsometry.toContinuousLinearMap
+
 /-- Continuous linear functional returning the spatial limit `lim_{t → -∞} f(t) = 0` on
 `AsymptoticSobolev1`. -/
 def limitAtBot : AsymptoticSobolev1 →L[ℝ] ℝ := 0
+
 @[simp, grind =] theorem limitAtBot_eq_zero (f : AsymptoticSobolev1) : f.limitAtBot = 0 := by
   rw [limitAtBot]; rfl
+
 /-- Every `f : AsymptoticSobolev1` converges to `f.limitAtTop` at `+∞`. -/
 theorem tendsto_atTop (f : AsymptoticSobolev1) :
     Tendsto (f : ℝ → ℝ) atTop (𝓝 f.limitAtTop) := by
@@ -576,11 +600,13 @@ theorem tendsto_atTop (f : AsymptoticSobolev1) :
     funext fun t ↦ congrArg (fun e : RealLineEnergySpace ↦ e t) f.mem_range'.choose_spec.symm
   have hlim : f.limitAtTop = f.mem_range'.choose.snd := by rw [limitAtTop, equivSobolevAsymp1]; rfl
   rw [heq, hlim]; exact tendsto_atTop_asympMap1 CutoffPair.canonical f.mem_range'.choose
+
 /-- Every `f : AsymptoticSobolev1` converges to `0` at `-∞`. -/
 theorem tendsto_atBot (f : AsymptoticSobolev1) : Tendsto (f : ℝ → ℝ) atBot (𝓝 0) := by
   have heq : (f : ℝ → ℝ) = (asympMap1 CutoffPair.canonical f.mem_range'.choose : ℝ → ℝ) :=
     funext fun t ↦ congrArg (fun e : RealLineEnergySpace ↦ e t) f.mem_range'.choose_spec.symm
   rw [heq]; exact tendsto_atBot_asympMap1 CutoffPair.canonical f.mem_range'.choose
+
 /-- Every `f : AsymptoticSobolev1` belongs to `Set.range (asympMap1 χ)` for any `χ : CutoffPair`. -/
 theorem mem_range_asympMap1 (f : AsymptoticSobolev1) (χ : CutoffPair) :
     f.toEnergy ∈ Set.range (asympMap1 χ) := by
@@ -622,14 +648,17 @@ private def inlAsymp1 : W1p (volume : Measure ℝ) ⊤ 2 →ₗᵢ[ℝ] SobolevA
 /-- Isometric continuous linear embedding `H¹(ℝ) →L[ℝ] AsymptoticSobolev1`. -/
 def ofH1 : W1p (volume : Measure ℝ) ⊤ 2 →L[ℝ] AsymptoticSobolev1 :=
   (equivSobolevAsymp1.toLinearIsometry.comp inlAsymp1).toContinuousLinearMap
+
 /-- Coercion of `AsymptoticSobolev1.ofH1 u` to `ℝ → ℝ` equals `h1ContinuousRep u`. -/
 @[grind =] theorem coe_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (ofH1 u : ℝ → ℝ) = h1ContinuousRep u := by ext t; simp [ofH1, equivSobolevAsymp1, inlAsymp1]
+
 /-- Right spatial limit of `AsymptoticSobolev1.ofH1 u` vanishes. -/
 @[grind =] theorem limitAtTop_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (ofH1 u).limitAtTop = 0 := by
   rw [ofH1, limitAtTop]; change (equivSobolevAsymp1.symm (equivSobolevAsymp1 (inlAsymp1 u))).snd = 0
   rw [equivSobolevAsymp1.symm_apply_apply, inlAsymp1]; rfl
+
 /-- Exact norm preservation of `AsymptoticSobolev1.ofH1`. -/
 theorem norm_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) : ‖ofH1 u‖ = ‖u‖ :=
   (equivSobolevAsymp1.toLinearIsometry.comp inlAsymp1).norm_map u
@@ -646,7 +675,9 @@ def mkOfTail : AsymptoticSobolev1 :=
 
 @[simp, grind =] theorem toEnergy_mkOfTail : (mkOfTail F a ha hb).toEnergy = F := by
   rw [toEnergy, mkOfTail]; rfl
+
 @[simp, grind =] theorem coe_mkOfTail : (mkOfTail F a ha hb : ℝ → ℝ) = F := by rw [mkOfTail]
+
 @[simp, grind =] theorem limitAtTop_mkOfTail : (mkOfTail F a ha hb).limitAtTop = a :=
   eq_of_memLp_sub_infinite (by simp)
     (by simpa only [coe_mkOfTail] using (mkOfTail F a ha hb).memLp_sub_limitAtTop_Ioi) ha
@@ -670,9 +701,11 @@ def ofCompBoundedDisp : AsymptoticSobolev1 :=
 @[simp, grind =] theorem toEnergy_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF).toEnergy = G := by
   rw [ofCompBoundedDisp, toEnergy_mkOfTail]
+
 @[simp, grind =] theorem coe_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF : ℝ → ℝ) = G := by
   rw [ofCompBoundedDisp, coe_mkOfTail]
+
 @[simp, grind =] theorem limitAtTop_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF).limitAtTop = F.limitAtTop := by
   rw [ofCompBoundedDisp, limitAtTop_mkOfTail]
@@ -701,31 +734,41 @@ instance instCoeFun : CoeFun AsymptoticSobolev2 (fun _ ↦ ℝ → ℝ) := ⟨fu
 
 /-- Zero element of `AsymptoticSobolev2`. -/
 instance instZero : Zero AsymptoticSobolev2 := ⟨⟨0, ⟨0, map_zero _⟩⟩⟩
+
 /-- Pointwise addition on `AsymptoticSobolev2`. -/
 instance instAdd : Add AsymptoticSobolev2 := ⟨fun f g ↦ ⟨f.toEnergyFun + g.toEnergyFun,
   ⟨f.mem_range'.choose + g.mem_range'.choose, by
     rw [map_add, f.mem_range'.choose_spec, g.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Pointwise negation on `AsymptoticSobolev2`. -/
 instance instNeg : Neg AsymptoticSobolev2 := ⟨fun f ↦ ⟨-f.toEnergyFun,
   ⟨-f.mem_range'.choose, by rw [map_neg, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Pointwise subtraction on `AsymptoticSobolev2`. -/
 instance instSub : Sub AsymptoticSobolev2 := ⟨fun f g ↦ ⟨f.toEnergyFun - g.toEnergyFun,
   ⟨f.mem_range'.choose - g.mem_range'.choose, by
     rw [map_sub, f.mem_range'.choose_spec, g.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Natural-number scalar multiplication on `AsymptoticSobolev2`. -/
 instance instSMulNat : SMul ℕ AsymptoticSobolev2 := ⟨fun n f ↦ ⟨n • f.toEnergyFun,
   ⟨n • f.mem_range'.choose, by rw [map_nsmul, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Integer scalar multiplication on `AsymptoticSobolev2`. -/
 instance instSMulInt : SMul ℤ AsymptoticSobolev2 := ⟨fun n f ↦ ⟨n • f.toEnergyFun,
   ⟨n • f.mem_range'.choose, by rw [map_zsmul, f.mem_range'.choose_spec]⟩⟩⟩
+
 /-- Real scalar multiplication on `AsymptoticSobolev2`. -/
 instance instSMulReal : SMul ℝ AsymptoticSobolev2 := ⟨fun c f ↦ ⟨c • f.toEnergyFun,
   ⟨c • f.mem_range'.choose, by rw [map_smul, f.mem_range'.choose_spec]⟩⟩⟩
 
 @[simp] theorem zero_apply (x : ℝ) : (0 : AsymptoticSobolev2) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : AsymptoticSobolev2) (x : ℝ) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : AsymptoticSobolev2) (x : ℝ) : (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : AsymptoticSobolev2) (x : ℝ) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : AsymptoticSobolev2) (x : ℝ) : (c • f) x = c * f x := rfl
 
 /-- Additive commutative group structure on `AsymptoticSobolev2`. -/
@@ -821,32 +864,41 @@ def toEnergy : AsymptoticSobolev2 →L[ℝ] RealLineEnergySpace :=
 
 @[simp, grind =] theorem toEnergy_apply (f : AsymptoticSobolev2) (x : ℝ) : f.toEnergy x = f x := by
   rw [toEnergy]; rfl
+
 /-- Injectivity of `AsymptoticSobolev2.toEnergy`. -/
 theorem toEnergy_injective : Function.Injective toEnergy :=
   fun _ _ h ↦ ext fun x ↦ by simpa only [← toEnergy_apply] using congrArg (fun e ↦ e x) h
+
 /-- Continuous linear weak-derivative map `AsymptoticSobolev2 →L[ℝ] Lp ℝ 2 volume`. -/
 def dx : AsymptoticSobolev2 →L[ℝ] Lp ℝ 2 (volume : Measure ℝ) :=
   RealLineEnergySpace.dx.comp toEnergy
+
 /-- Continuous linear inclusion `AsymptoticSobolev2 →L[ℝ] (ℝ →ᵇ ℝ)`. -/
 def toBCF : AsymptoticSobolev2 →L[ℝ] (ℝ →ᵇ ℝ) :=
   RealLineEnergySpace.toBCF.comp toEnergy
+
 @[simp, grind =] theorem toBCF_apply (f : AsymptoticSobolev2) (x : ℝ) : f.toBCF x = f x := by
   simp [toBCF]
+
 /-- Every `f : AsymptoticSobolev2` is continuous on `ℝ`. -/
 theorem continuous (f : AsymptoticSobolev2) : Continuous (f : ℝ → ℝ) := f.toEnergy.continuous
+
 /-- Fundamental theorem of calculus for `f : AsymptoticSobolev2` along any interval `a..b`. -/
 theorem sub_eq_intervalIntegral_dx (f : AsymptoticSobolev2) (a b : ℝ) :
     f b - f a = ∫ x in a..b, f.dx x := by rw [dx]; exact f.toEnergy.sub_eq_intervalIntegral_dx a b
+
 /-- Continuous linear functional returning the spatial limit `lim_{t → +∞} f(t)`. -/
 def limitAtTop : AsymptoticSobolev2 →L[ℝ] ℝ :=
   (WithLp.fstL 2 ℝ ℝ ℝ).comp
     ((WithLp.sndL 2 ℝ (W1p (volume : Measure ℝ) ⊤ 2) (WithLp 2 (ℝ × ℝ))).comp
       equivSobolevAsymp2.symm.toLinearIsometry.toContinuousLinearMap)
+
 /-- Continuous linear functional returning the spatial limit `lim_{t → -∞} f(t)`. -/
 def limitAtBot : AsymptoticSobolev2 →L[ℝ] ℝ :=
   (WithLp.sndL 2 ℝ ℝ ℝ).comp
     ((WithLp.sndL 2 ℝ (W1p (volume : Measure ℝ) ⊤ 2) (WithLp 2 (ℝ × ℝ))).comp
       equivSobolevAsymp2.symm.toLinearIsometry.toContinuousLinearMap)
+
 /-- Every `f : AsymptoticSobolev2` converges to `f.limitAtTop` at `+∞`. -/
 theorem tendsto_atTop (f : AsymptoticSobolev2) :
     Tendsto (f : ℝ → ℝ) atTop (𝓝 f.limitAtTop) := by
@@ -855,6 +907,7 @@ theorem tendsto_atTop (f : AsymptoticSobolev2) :
   have hlim : f.limitAtTop = f.mem_range'.choose.snd.fst := by
     rw [limitAtTop, equivSobolevAsymp2]; rfl
   rw [heq, hlim]; exact tendsto_atTop_asympMap2 CutoffPair.canonical f.mem_range'.choose
+
 /-- Every `f : AsymptoticSobolev2` converges to `f.limitAtBot` at `-∞`. -/
 theorem tendsto_atBot (f : AsymptoticSobolev2) :
     Tendsto (f : ℝ → ℝ) atBot (𝓝 f.limitAtBot) := by
@@ -863,6 +916,7 @@ theorem tendsto_atBot (f : AsymptoticSobolev2) :
   have hlim : f.limitAtBot = f.mem_range'.choose.snd.snd := by
     rw [limitAtBot, equivSobolevAsymp2]; rfl
   rw [heq, hlim]; exact tendsto_atBot_asympMap2 CutoffPair.canonical f.mem_range'.choose
+
 /-- Every `f : AsymptoticSobolev2` belongs to `Set.range (asympMap2 χ)` for any `χ : CutoffPair`. -/
 theorem mem_range_asympMap2 (f : AsymptoticSobolev2) (χ : CutoffPair) :
     f.toEnergy ∈ Set.range (asympMap2 χ) := by
@@ -902,21 +956,25 @@ private def inlAsymp2 : W1p (volume : Measure ℝ) ⊤ 2 →ₗᵢ[ℝ] SobolevA
 /-- Isometric continuous linear embedding `H¹(ℝ) →L[ℝ] AsymptoticSobolev2`. -/
 def ofH1 : W1p (volume : Measure ℝ) ⊤ 2 →L[ℝ] AsymptoticSobolev2 :=
   (equivSobolevAsymp2.toLinearIsometry.comp inlAsymp2).toContinuousLinearMap
+
 /-- Coercion of `AsymptoticSobolev2.ofH1 u` to `ℝ → ℝ` equals `h1ContinuousRep u`. -/
 @[grind =] theorem coe_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (ofH1 u : ℝ → ℝ) = h1ContinuousRep u := by ext t; simp [ofH1, equivSobolevAsymp2, inlAsymp2]
+
 /-- Right spatial limit of `AsymptoticSobolev2.ofH1 u` vanishes. -/
 @[grind =] theorem limitAtTop_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (ofH1 u).limitAtTop = 0 := by
   rw [ofH1, limitAtTop]
   change (equivSobolevAsymp2.symm (equivSobolevAsymp2 (inlAsymp2 u))).snd.fst = 0
   rw [equivSobolevAsymp2.symm_apply_apply, inlAsymp2]; rfl
+
 /-- Left spatial limit of `AsymptoticSobolev2.ofH1 u` vanishes. -/
 @[grind =] theorem limitAtBot_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) :
     (ofH1 u).limitAtBot = 0 := by
   rw [ofH1, limitAtBot]
   change (equivSobolevAsymp2.symm (equivSobolevAsymp2 (inlAsymp2 u))).snd.snd = 0
   rw [equivSobolevAsymp2.symm_apply_apply, inlAsymp2]; rfl
+
 /-- Exact norm preservation of `AsymptoticSobolev2.ofH1`. -/
 theorem norm_ofH1 (u : W1p (volume : Measure ℝ) ⊤ 2) : ‖ofH1 u‖ = ‖u‖ :=
   (equivSobolevAsymp2.toLinearIsometry.comp inlAsymp2).norm_map u
@@ -933,10 +991,13 @@ def mkOfTail : AsymptoticSobolev2 :=
 
 @[simp, grind =] theorem toEnergy_mkOfTail : (mkOfTail F a b ha hb).toEnergy = F := by
   rw [toEnergy, mkOfTail]; rfl
+
 @[simp, grind =] theorem coe_mkOfTail : (mkOfTail F a b ha hb : ℝ → ℝ) = F := by rw [mkOfTail]
+
 @[simp, grind =] theorem limitAtTop_mkOfTail : (mkOfTail F a b ha hb).limitAtTop = a :=
   eq_of_memLp_sub_infinite (by simp)
     (by simpa only [coe_mkOfTail] using (mkOfTail F a b ha hb).memLp_sub_limitAtTop_Ioi) ha
+
 @[simp, grind =] theorem limitAtBot_mkOfTail : (mkOfTail F a b ha hb).limitAtBot = b :=
   eq_of_memLp_sub_infinite (by simp)
     (by simpa only [coe_mkOfTail] using (mkOfTail F a b ha hb).memLp_sub_limitAtBot_Iic) hb
@@ -960,12 +1021,15 @@ def ofCompBoundedDisp : AsymptoticSobolev2 :=
 @[simp, grind =] theorem toEnergy_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF).toEnergy = G := by
   rw [ofCompBoundedDisp, toEnergy_mkOfTail]
+
 @[simp, grind =] theorem coe_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF : ℝ → ℝ) = G := by
   rw [ofCompBoundedDisp, coe_mkOfTail]
+
 @[simp, grind =] theorem limitAtTop_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF).limitAtTop = F.limitAtTop := by
   rw [ofCompBoundedDisp, limitAtTop_mkOfTail]
+
 @[simp, grind =] theorem limitAtBot_ofCompBoundedDisp :
     (ofCompBoundedDisp F G hφ_meas hM hφ_disp hGF).limitAtBot = F.limitAtBot := by
   rw [ofCompBoundedDisp, limitAtBot_mkOfTail]
@@ -1006,12 +1070,15 @@ def toAsymptoticSobolev2 : AsymptoticSobolev1 →L[ℝ] AsymptoticSobolev2 :=
     (toAsymptoticSobolev2 f : ℝ → ℝ) = f := by
   ext x; rw [toAsymptoticSobolev2]; dsimp [toAsymptoticSobolev2LI, toAsymptoticSobolev2Fun]
   exact f.toEnergy_apply x
+
 @[simp, grind =] theorem toEnergy_toAsymptoticSobolev2 (f : AsymptoticSobolev1) :
     (toAsymptoticSobolev2 f).toEnergy = f.toEnergy := by ext x; simp
+
 @[simp, grind =] theorem limitAtTop_toAsymptoticSobolev2 (f : AsymptoticSobolev1) :
     (toAsymptoticSobolev2 f).limitAtTop = f.limitAtTop :=
   tendsto_nhds_unique (toAsymptoticSobolev2 f).tendsto_atTop
     (by simpa only [coe_toAsymptoticSobolev2] using f.tendsto_atTop)
+
 @[simp, grind =] theorem limitAtBot_toAsymptoticSobolev2 (f : AsymptoticSobolev1) :
     (toAsymptoticSobolev2 f).limitAtBot = 0 :=
   tendsto_nhds_unique (toAsymptoticSobolev2 f).tendsto_atBot

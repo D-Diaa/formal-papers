@@ -55,38 +55,50 @@ section DyadicCutoff
 
 /-- Canonical smooth dyadic cutoff `η(t) = 1 - Real.smoothTransition (2 * t - 1)`. -/
 def dyadicCutoff (t : ℝ) : ℝ := 1 - Real.smoothTransition (2 * t - 1)
+
 theorem dyadicCutoff_def : dyadicCutoff = fun t ↦ 1 - Real.smoothTransition (2 * t - 1) := rfl
+
 @[simp, grind =]
 theorem dyadicCutoff_apply (t : ℝ) : dyadicCutoff t = 1 - Real.smoothTransition (2 * t - 1) := rfl
+
 /-- `ODE.dyadicCutoff` is `C^∞` on `ℝ`. -/
 theorem contDiff_dyadicCutoff {n : ℕ∞} : ContDiff ℝ n dyadicCutoff :=
   contDiff_const.sub (Real.smoothTransition.contDiff.comp
     ((contDiff_const.mul contDiff_id).sub contDiff_const))
+
 private lemma contDiff_deriv_dyadicCutoff : ContDiff ℝ (⊤ : ℕ∞) (deriv dyadicCutoff) := by
   simpa only [Function.iterate_one] using (contDiff_dyadicCutoff (n := (⊤ : ℕ∞))).iterate_deriv 1
+
 /-- Range bounds `0 ≤ dyadicCutoff t ∧ dyadicCutoff t ≤ 1`. -/
 theorem dyadicCutoff_mem_Icc (t : ℝ) : 0 ≤ dyadicCutoff t ∧ dyadicCutoff t ≤ 1 := by
   rw [dyadicCutoff_apply]
   exact ⟨by linarith [Real.smoothTransition.le_one (2 * t - 1)],
     by linarith [Real.smoothTransition.nonneg (2 * t - 1)]⟩
+
 /-- Nonnegativity of `ODE.dyadicCutoff`. -/
 theorem dyadicCutoff_nonneg (t : ℝ) : 0 ≤ dyadicCutoff t := (dyadicCutoff_mem_Icc t).1
+
 /-- Upper bound `dyadicCutoff t ≤ 1`. -/
 theorem dyadicCutoff_le_one (t : ℝ) : dyadicCutoff t ≤ 1 := (dyadicCutoff_mem_Icc t).2
+
 /-- Plateau identity `dyadicCutoff t = 1` for `t ≤ 1 / 2`. -/
 theorem dyadicCutoff_eq_one_of_le_half {t : ℝ} (ht : t ≤ 1 / 2) : dyadicCutoff t = 1 := by
   rw [dyadicCutoff_apply, Real.smoothTransition.zero_of_nonpos (by linarith), sub_zero]
+
 /-- Vanishing identity `dyadicCutoff t = 0` for `1 ≤ t`. -/
 theorem dyadicCutoff_eq_zero_of_one_le {t : ℝ} (ht : 1 ≤ t) : dyadicCutoff t = 0 := by
   rw [dyadicCutoff_apply, Real.smoothTransition.one_of_one_le (by linarith), sub_self]
+
 /-- Strict positivity `0 < dyadicCutoff t` for `t < 1`. -/
 theorem dyadicCutoff_pos_of_lt_one {t : ℝ} (ht : t < 1) : 0 < dyadicCutoff t := by
   rw [dyadicCutoff_apply]
   linarith [Real.smoothTransition.lt_one_of_lt_one (x := 2 * t - 1) (by linarith)]
+
 /-- `ODE.dyadicCutoff` is antitone on `ℝ`. -/
 theorem antitone_dyadicCutoff : Antitone dyadicCutoff := fun x y hxy ↦ by
   rw [dyadicCutoff_apply, dyadicCutoff_apply]
   linarith [Real.smoothTransition.monotone (show 2 * x - 1 ≤ 2 * y - 1 by linarith)]
+
 private lemma deriv_eq_zero_of_const_nhds {f : ℝ → ℝ} {a b : ℝ} (hf : Continuous (deriv f))
     (hleft : ∀ x < a, ∃ c, f =ᶠ[𝓝 x] fun _ ↦ c) (hright : ∀ x > b, ∃ c, f =ᶠ[𝓝 x] fun _ ↦ c)
     {t : ℝ} (ht : t ∉ Ioo a b) : deriv f t = 0 := by
@@ -102,6 +114,7 @@ private lemma deriv_eq_zero_of_const_nhds {f : ℝ → ℝ} {a b : ℝ} (hf : Co
     · exact tendsto_nhds_unique (hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) <|
         tendsto_const_nhds.congr' <| eventually_of_mem (self_mem_nhdsWithin (s := Ioi b))
           fun s hs ↦ by obtain ⟨c, hc⟩ := hright s hs; rw [hc.deriv_eq, deriv_const]
+
 /-- First derivative of `ODE.dyadicCutoff` vanishes outside `(1 / 2, 1)`. -/
 theorem deriv_dyadicCutoff_eq_zero_of_notMem_Ioo {t : ℝ} (ht : t ∉ Ioo (1 / 2 : ℝ) 1) :
     deriv dyadicCutoff t = 0 :=
@@ -110,6 +123,7 @@ theorem deriv_dyadicCutoff_eq_zero_of_notMem_Ioo {t : ℝ} (ht : t ∉ Ioo (1 / 
       dyadicCutoff_eq_one_of_le_half hs.le⟩)
     (fun _ hx ↦ ⟨0, eventually_of_mem (Ioi_mem_nhds hx) fun _ hs ↦
       dyadicCutoff_eq_zero_of_one_le hs.le⟩) ht
+
 /-- Second derivative of `ODE.dyadicCutoff` vanishes outside `(1 / 2, 1)`. -/
 theorem deriv_deriv_dyadicCutoff_eq_zero_of_notMem_Ioo {t : ℝ} (ht : t ∉ Ioo (1 / 2 : ℝ) 1) :
     deriv (deriv dyadicCutoff) t = 0 :=
@@ -118,20 +132,24 @@ theorem deriv_deriv_dyadicCutoff_eq_zero_of_notMem_Ioo {t : ℝ} (ht : t ∉ Ioo
       deriv_dyadicCutoff_eq_zero_of_notMem_Ioo fun h ↦ not_lt.mpr hs.le h.1⟩)
     (fun _ hx ↦ ⟨0, eventually_of_mem (Ioi_mem_nhds hx) fun _ hs ↦
       deriv_dyadicCutoff_eq_zero_of_notMem_Ioo fun h ↦ not_lt.mpr hs.le h.2⟩) ht
+
 /-- Support of `deriv dyadicCutoff` is contained in `(1 / 2, 1)`. -/
 theorem support_deriv_dyadicCutoff_subset :
     Function.support (deriv dyadicCutoff) ⊆ Ioo (1 / 2 : ℝ) 1 := fun _ ht ↦
   by_contra fun hnot ↦ ht (deriv_dyadicCutoff_eq_zero_of_notMem_Ioo hnot)
+
 /-- First derivative of `ODE.dyadicCutoff` has compact support in `[1 / 2, 1]`. -/
 theorem hasCompactSupport_deriv_dyadicCutoff : HasCompactSupport (deriv dyadicCutoff) :=
   HasCompactSupport.of_support_subset_isCompact isCompact_Icc
     (support_deriv_dyadicCutoff_subset.trans Ioo_subset_Icc_self)
+
 /-- Second derivative of `ODE.dyadicCutoff` has compact support in `[1 / 2, 1]`. -/
 theorem hasCompactSupport_deriv_deriv_dyadicCutoff :
     HasCompactSupport (deriv (deriv dyadicCutoff)) :=
   HasCompactSupport.of_support_subset_isCompact isCompact_Icc fun _ ht ↦
     Ioo_subset_Icc_self <| by_contra fun hnot ↦
       ht (deriv_deriv_dyadicCutoff_eq_zero_of_notMem_Ioo hnot)
+
 /-- Uniform positive upper bounds on `|deriv dyadicCutoff|` and `|deriv (deriv dyadicCutoff)|`. -/
 theorem exists_deriv_dyadicCutoff_bounds :
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
@@ -149,76 +167,101 @@ theorem exists_deriv_dyadicCutoff_bounds :
   · rw [deriv_dyadicCutoff_eq_zero_of_notMem_Ioo ht,
       deriv_deriv_dyadicCutoff_eq_zero_of_notMem_Ioo ht, abs_zero]
     exact ⟨le_trans zero_le_one (le_max_right ..), le_trans zero_le_one (le_max_right ..)⟩
+
 /-- Dyadic shell truncation `η^*(t)` vanishing for `t < 1 / 2` and equal to `η(t)` for `t ≥ 1/2`. -/
 def dyadicShellCutoff (t : ℝ) : ℝ := if t < 1 / 2 then 0 else dyadicCutoff t
+
 theorem dyadicShellCutoff_def :
     dyadicShellCutoff = fun t ↦ if t < 1 / 2 then 0 else dyadicCutoff t := rfl
+
 @[simp, grind =]
 theorem dyadicShellCutoff_apply (t : ℝ) :
     dyadicShellCutoff t = if t < 1 / 2 then 0 else dyadicCutoff t := rfl
+
 /-- `dyadicShellCutoff t = 0` for `t < 1 / 2`. -/
 theorem dyadicShellCutoff_of_lt_half {t : ℝ} (ht : t < 1 / 2) : dyadicShellCutoff t = 0 :=
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
+
 /-- `dyadicShellCutoff t = dyadicCutoff t` for `1 / 2 ≤ t`. -/
 theorem dyadicShellCutoff_of_half_le {t : ℝ} (ht : 1 / 2 ≤ t) :
     dyadicShellCutoff t = dyadicCutoff t := ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr ht)
+
 /-- `dyadicShellCutoff t = 0` for `1 ≤ t`. -/
 theorem dyadicShellCutoff_eq_zero_of_one_le {t : ℝ} (ht : 1 ≤ t) : dyadicShellCutoff t = 0 :=
   (dyadicShellCutoff_of_half_le (by linarith)).trans (dyadicCutoff_eq_zero_of_one_le ht)
+
 /-- Pointwise bounds `0 ≤ η^*(t) ≤ η(t) ≤ 1` for `ODE.dyadicShellCutoff`. -/
 theorem dyadicShellCutoff_nonneg (t : ℝ) : 0 ≤ dyadicShellCutoff t := by
   rw [dyadicShellCutoff_apply]; split_ifs <;> [exact le_rfl; exact dyadicCutoff_nonneg t]
+
 /-- Pointwise domination `dyadicShellCutoff t ≤ dyadicCutoff t`. -/
 theorem dyadicShellCutoff_le_dyadicCutoff (t : ℝ) : dyadicShellCutoff t ≤ dyadicCutoff t := by
   rw [dyadicShellCutoff_apply]; split_ifs <;> [exact dyadicCutoff_nonneg t; exact le_rfl]
+
 /-- Upper bound `dyadicShellCutoff t ≤ 1`. -/
 theorem dyadicShellCutoff_le_one (t : ℝ) : dyadicShellCutoff t ≤ 1 :=
   (dyadicShellCutoff_le_dyadicCutoff t).trans (dyadicCutoff_le_one t)
+
 /-- Support of `ODE.dyadicShellCutoff` is contained in `[1 / 2, 1]`. -/
 theorem support_dyadicShellCutoff_subset :
     Function.support dyadicShellCutoff ⊆ Icc (1 / 2 : ℝ) 1 := fun _ ht ↦
   ⟨by_contra fun hlt ↦ ht (dyadicShellCutoff_of_lt_half (lt_of_not_ge hlt)),
     by_contra fun hgt ↦ ht (dyadicShellCutoff_eq_zero_of_one_le (le_of_not_ge hgt))⟩
+
 /-- Measurability of `ODE.dyadicShellCutoff`. -/
 theorem measurable_dyadicShellCutoff : Measurable dyadicShellCutoff :=
   Measurable.ite measurableSet_Iio measurable_const
     (contDiff_dyadicCutoff (n := (0 : ℕ∞))).continuous.measurable
+
 /-- Wherever `deriv dyadicCutoff t ≠ 0`, `dyadicShellCutoff t = dyadicCutoff t`. -/
 theorem dyadicShellCutoff_eq_of_deriv_ne_zero {t : ℝ} (ht : deriv dyadicCutoff t ≠ 0) :
     dyadicShellCutoff t = dyadicCutoff t :=
   dyadicShellCutoff_of_half_le (support_deriv_dyadicCutoff_subset ht).1.le
+
 /-- Scale-rescaled smooth dyadic cutoff `η_R(t) = η(t / R)`. -/
 def rescaledDyadicCutoff (R t : ℝ) : ℝ := dyadicCutoff (t / R)
+
 theorem rescaledDyadicCutoff_def (R : ℝ) :
     rescaledDyadicCutoff R = fun t ↦ dyadicCutoff (t / R) := rfl
+
 @[simp, grind =] theorem rescaledDyadicCutoff_apply (R t : ℝ) :
     rescaledDyadicCutoff R t = dyadicCutoff (t / R) := rfl
+
 /-- Scale-rescaled dyadic shell cutoff `η_R^*(t) = η^*(t / R)`. -/
 def rescaledDyadicShellCutoff (R t : ℝ) : ℝ := dyadicShellCutoff (t / R)
+
 theorem rescaledDyadicShellCutoff_def (R : ℝ) :
     rescaledDyadicShellCutoff R = fun t ↦ dyadicShellCutoff (t / R) := rfl
+
 @[simp, grind =] theorem rescaledDyadicShellCutoff_apply (R t : ℝ) :
     rescaledDyadicShellCutoff R t = dyadicShellCutoff (t / R) := rfl
+
 /-- Nonnegativity of `ODE.rescaledDyadicCutoff`. -/
 theorem rescaledDyadicCutoff_nonneg (R t : ℝ) : 0 ≤ rescaledDyadicCutoff R t :=
   dyadicCutoff_nonneg _
+
 /-- Upper bound `rescaledDyadicCutoff R t ≤ 1`. -/
 theorem rescaledDyadicCutoff_le_one (R t : ℝ) : rescaledDyadicCutoff R t ≤ 1 :=
   dyadicCutoff_le_one _
+
 /-- For `R > 0` and `t ≤ R / 2`, `rescaledDyadicCutoff R t = 1`. -/
 theorem rescaledDyadicCutoff_eq_one_of_le {R t : ℝ} (hR : 0 < R) (ht : t ≤ R / 2) :
     rescaledDyadicCutoff R t = 1 :=
   dyadicCutoff_eq_one_of_le_half ((div_le_iff₀ hR).mpr (by linarith))
+
 /-- For `R > 0` and `R ≤ t`, `rescaledDyadicCutoff R t = 0`. -/
 theorem rescaledDyadicCutoff_eq_zero_of_le {R t : ℝ} (hR : 0 < R) (ht : R ≤ t) :
     rescaledDyadicCutoff R t = 0 := dyadicCutoff_eq_zero_of_one_le ((one_le_div hR).mpr ht)
+
 /-- Monotonicity of `ODE.rescaledDyadicCutoff` in `0 < σ ≤ R` for `0 ≤ t`. -/
 theorem rescaledDyadicCutoff_mono_scale {σ R t : ℝ} (hσ : 0 < σ) (hσR : σ ≤ R) (ht : 0 ≤ t) :
     rescaledDyadicCutoff σ t ≤ rescaledDyadicCutoff R t :=
   antitone_dyadicCutoff (div_le_div_of_nonneg_left ht hσ hσR)
+
 /-- `ODE.rescaledDyadicCutoff R` is `C^∞` for every `R : ℝ`. -/
 theorem contDiff_rescaledDyadicCutoff (R : ℝ) {n : ℕ∞} : ContDiff ℝ n (rescaledDyadicCutoff R) :=
   contDiff_dyadicCutoff.comp (contDiff_id.div_const R)
+
 /-- First derivative `HasDerivAt` law for `ODE.rescaledDyadicCutoff`. -/
 theorem hasDerivAt_rescaledDyadicCutoff (R t : ℝ) :
     HasDerivAt (rescaledDyadicCutoff R) (R⁻¹ * deriv dyadicCutoff (t / R)) t := by
@@ -226,10 +269,12 @@ theorem hasDerivAt_rescaledDyadicCutoff (R t : ℝ) :
   have hdiv : HasDerivAt (fun s : ℝ ↦ s / R) R⁻¹ t := by
     simpa [one_div] using (hasDerivAt_id t).div_const R
   change HasDerivAt (dyadicCutoff ∘ fun s ↦ s / R) _ t; convert hd.comp t hdiv using 1; ring
+
 /-- First derivative formula for `ODE.rescaledDyadicCutoff`. -/
 theorem deriv_rescaledDyadicCutoff (R t : ℝ) :
     deriv (rescaledDyadicCutoff R) t = R⁻¹ * deriv dyadicCutoff (t / R) :=
   (hasDerivAt_rescaledDyadicCutoff R t).deriv
+
 /-- Second derivative `HasDerivAt` law for `ODE.rescaledDyadicCutoff`. -/
 theorem hasDerivAt_deriv_rescaledDyadicCutoff (R t : ℝ) :
     HasDerivAt (deriv (rescaledDyadicCutoff R))
@@ -241,45 +286,56 @@ theorem hasDerivAt_deriv_rescaledDyadicCutoff (R t : ℝ) :
     simpa [one_div] using (hasDerivAt_id t).div_const R
   change HasDerivAt (fun y ↦ R⁻¹ * (deriv dyadicCutoff ∘ fun s ↦ s / R) y) _ t
   convert (hd2.comp t hdiv).const_mul R⁻¹ using 1; ring
+
 /-- Second derivative formula for `ODE.rescaledDyadicCutoff`. -/
 theorem deriv_deriv_rescaledDyadicCutoff (R t : ℝ) :
     deriv (deriv (rescaledDyadicCutoff R)) t = (R ^ 2)⁻¹ * deriv (deriv dyadicCutoff) (t / R) :=
   (hasDerivAt_deriv_rescaledDyadicCutoff R t).deriv
+
 /-- Support of `deriv (rescaledDyadicCutoff R)` is contained in `(R / 2, R)` for `R > 0`. -/
 theorem support_deriv_rescaledDyadicCutoff_subset {R : ℝ} (hR : 0 < R) :
     Function.support (deriv (rescaledDyadicCutoff R)) ⊆ Ioo (R / 2) R := fun t ht ↦ by
   rw [Function.mem_support, deriv_rescaledDyadicCutoff] at ht
   have hmem := support_deriv_dyadicCutoff_subset (right_ne_zero_of_mul ht)
   exact ⟨by linarith [(lt_div_iff₀ hR).mp hmem.1], (div_lt_one hR).mp hmem.2⟩
+
 /-- Pointwise bounds `0 ≤ η_R^*(t) ≤ η_R(t) ≤ 1` for `ODE.rescaledDyadicShellCutoff`. -/
 theorem rescaledDyadicShellCutoff_nonneg (R t : ℝ) : 0 ≤ rescaledDyadicShellCutoff R t :=
   dyadicShellCutoff_nonneg _
+
 /-- Pointwise domination `rescaledDyadicShellCutoff R t ≤ rescaledDyadicCutoff R t`. -/
 theorem rescaledDyadicShellCutoff_le_rescaledDyadicCutoff (R t : ℝ) :
     rescaledDyadicShellCutoff R t ≤ rescaledDyadicCutoff R t := dyadicShellCutoff_le_dyadicCutoff _
+
 /-- Upper bound `rescaledDyadicShellCutoff R t ≤ 1`. -/
 theorem rescaledDyadicShellCutoff_le_one (R t : ℝ) : rescaledDyadicShellCutoff R t ≤ 1 :=
   dyadicShellCutoff_le_one _
+
 /-- For `R > 0` and `t < R / 2`, `rescaledDyadicShellCutoff R t = 0`. -/
 theorem rescaledDyadicShellCutoff_eq_zero_of_lt {R t : ℝ} (hR : 0 < R) (ht : t < R / 2) :
     rescaledDyadicShellCutoff R t = 0 :=
   dyadicShellCutoff_of_lt_half ((div_lt_iff₀ hR).mpr (by linarith))
+
 /-- For `R > 0` and `R / 2 ≤ t`, `rescaledDyadicShellCutoff R t = rescaledDyadicCutoff R t`. -/
 theorem rescaledDyadicShellCutoff_eq_of_le {R t : ℝ} (hR : 0 < R) (ht : R / 2 ≤ t) :
     rescaledDyadicShellCutoff R t = rescaledDyadicCutoff R t :=
   dyadicShellCutoff_of_half_le ((le_div_iff₀ hR).mpr (by linarith))
+
 /-- For `R > 0` and `R ≤ t`, `rescaledDyadicShellCutoff R t = 0`. -/
 theorem rescaledDyadicShellCutoff_eq_zero_of_le {R t : ℝ} (hR : 0 < R) (ht : R ≤ t) :
     rescaledDyadicShellCutoff R t = 0 :=
   dyadicShellCutoff_eq_zero_of_one_le ((one_le_div hR).mpr ht)
+
 /-- Measurability of `ODE.rescaledDyadicShellCutoff R`. -/
 theorem measurable_rescaledDyadicShellCutoff (R : ℝ) : Measurable (rescaledDyadicShellCutoff R) :=
   measurable_dyadicShellCutoff.comp (measurable_id.div_const R)
+
 /-- Support of `ODE.rescaledDyadicShellCutoff R` is contained in `[R / 2, R]` for `R > 0`. -/
 theorem support_rescaledDyadicShellCutoff_subset {R : ℝ} (hR : 0 < R) :
     Function.support (rescaledDyadicShellCutoff R) ⊆ Icc (R / 2) R := fun _ ht ↦
   ⟨by_contra fun hlt ↦ ht (rescaledDyadicShellCutoff_eq_zero_of_lt hR (lt_of_not_ge hlt)),
     by_contra fun hgt ↦ ht (rescaledDyadicShellCutoff_eq_zero_of_le hR (le_of_not_ge hgt))⟩
+
 /-- Wherever `deriv (rescaledDyadicCutoff R) t ≠ 0`, `η_R^*(t) = η_R(t)`. -/
 theorem rescaledDyadicShellCutoff_eq_of_deriv_ne_zero {R t : ℝ}
     (ht : deriv (rescaledDyadicCutoff R) t ≠ 0) :
@@ -296,15 +352,19 @@ section LogScaleAverage
 /-- Dyadic shell moment `∫ t in (0, σ), g(t) * η_σ^*(t)^k dt`. -/
 def dyadicShellMoment (k : ℝ) (g : ℝ → ℝ) (σ : ℝ) : ℝ :=
   ∫ t in Ioo 0 σ, g t * rescaledDyadicShellCutoff σ t ^ k
+
 theorem dyadicShellMoment_def (k : ℝ) (g : ℝ → ℝ) :
     dyadicShellMoment k g = fun σ ↦ ∫ t in Ioo 0 σ, g t * rescaledDyadicShellCutoff σ t ^ k := rfl
+
 @[simp, grind =] theorem dyadicShellMoment_apply (k : ℝ) (g : ℝ → ℝ) (σ : ℝ) :
     dyadicShellMoment k g σ = ∫ t in Ioo 0 σ, g t * rescaledDyadicShellCutoff σ t ^ k := rfl
+
 /-- Nonnegativity of `ODE.dyadicShellMoment` for nonnegative `g` on `(0, σ)`. -/
 theorem dyadicShellMoment_nonneg {k σ : ℝ} {g : ℝ → ℝ} (hg : ∀ t ∈ Ioo 0 σ, 0 ≤ g t) :
     0 ≤ dyadicShellMoment k g σ :=
   setIntegral_nonneg measurableSet_Ioo fun t ht ↦
     mul_nonneg (hg t ht) (Real.rpow_nonneg (rescaledDyadicShellCutoff_nonneg σ t) k)
+
 /-- Extending `(0, σ)` to `(0, T)` leaves `ODE.dyadicShellMoment` unchanged for `0 < k`, `σ ≤ T`. -/
 theorem dyadicShellMoment_eq_setIntegral_Ioo {k T σ : ℝ} {g : ℝ → ℝ}
     (hk : 0 < k) (hσ : 0 < σ) (hσT : σ ≤ T) :
@@ -314,6 +374,7 @@ theorem dyadicShellMoment_eq_setIntegral_Ioo {k T σ : ℝ} {g : ℝ → ℝ}
     (Ioo_subset_Ioo_right hσT) fun t ht ↦ ?_).symm
   rw [rescaledDyadicShellCutoff_eq_zero_of_le hσ (not_lt.mp fun hlt ↦ ht.2 ⟨ht.1.1, hlt⟩),
     Real.zero_rpow hk.ne', mul_zero]
+
 /-- Continuity of `ODE.dyadicShellMoment k g` on `(0, T)` via dominated convergence. -/
 theorem continuousOn_dyadicShellMoment {k T : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg : ∀ R ∈ Ioo 0 T, IntegrableOn g (Ioo 0 R) volume) :
@@ -354,24 +415,31 @@ theorem continuousOn_dyadicShellMoment {k T : ℝ} {g : ℝ → ℝ} (hk : 0 < k
   exact (hcont_at.congr <| by
     filter_upwards [Ioo_mem_nhds hσ₀.1 (show σ₀ < R₁ by dsimp [R₁]; linarith [hσ₀.2])] with σ hσ
     exact (dyadicShellMoment_eq_setIntegral_Ioo hk hσ.1 hσ.2.le).symm).continuousWithinAt
+
 /-- One-dimensional Ikeda–Sobajima logarithmic scale average. -/
 def logScaleAverage1D (k : ℝ) (g : ℝ → ℝ) (R : ℝ) : ℝ :=
   ∫ σ in Ioo 0 R, dyadicShellMoment k g σ / σ
+
 theorem logScaleAverage1D_def (k : ℝ) (g : ℝ → ℝ) :
     logScaleAverage1D k g = fun R ↦ ∫ σ in Ioo 0 R, dyadicShellMoment k g σ / σ := rfl
+
 @[simp, grind =] theorem logScaleAverage1D_apply (k : ℝ) (g : ℝ → ℝ) (R : ℝ) :
     logScaleAverage1D k g R = ∫ σ in Ioo 0 R, dyadicShellMoment k g σ / σ := rfl
+
 /-- `logScaleAverage1D k g R = 0` for `R ≤ 0`. -/
 theorem logScaleAverage1D_of_nonpos {k R : ℝ} (g : ℝ → ℝ) (hR : R ≤ 0) :
     logScaleAverage1D k g R = 0 := by
   rw [logScaleAverage1D_apply, Ioo_eq_empty (not_lt.mpr hR), setIntegral_empty]
+
 theorem logScaleAverage1D_zero (k : ℝ) (g : ℝ → ℝ) : logScaleAverage1D k g 0 = 0 :=
   logScaleAverage1D_of_nonpos g le_rfl
+
 /-- Nonnegativity of `ODE.logScaleAverage1D` for nonnegative `g` on `(0, R)`. -/
 theorem logScaleAverage1D_nonneg {k R : ℝ} {g : ℝ → ℝ} (hg : ∀ t ∈ Ioo 0 R, 0 ≤ g t) :
     0 ≤ logScaleAverage1D k g R :=
   setIntegral_nonneg measurableSet_Ioo fun _ hσ ↦
     div_nonneg (dyadicShellMoment_nonneg fun t ht ↦ hg t ⟨ht.1, ht.2.trans hσ.2⟩) hσ.1.le
+
 private lemma setIntegral_rescaledDyadicShellCutoff_rpow_div_le {k R t : ℝ}
     (hk : 0 < k) (ht : t ∈ Ioo 0 R) :
     IntegrableOn (fun σ ↦ rescaledDyadicShellCutoff σ t ^ k / σ) (Ioo 0 R) volume ∧
@@ -413,6 +481,7 @@ private lemma setIntegral_rescaledDyadicShellCutoff_rpow_div_le {k R t : ℝ}
   rw [integral_indicator measurableSet_Ioc, integral_const_mul,
     ← intervalIntegral.integral_of_le h2t, integral_inv_of_pos ht0 (by positivity),
     mul_div_cancel_right₀ 2 ht0.ne', mul_comm]
+
 private lemma integrableOn_prod_dyadicShellCutoff {k R : ℝ} {g : ℝ → ℝ}
     (hk : 0 < k) (hg : IntegrableOn g (Ioo 0 R) volume) :
     Integrable (fun p : ℝ × ℝ ↦ g p.2 * rescaledDyadicShellCutoff p.1 p.2 ^ k / p.1)
@@ -444,6 +513,7 @@ private lemma integrableOn_prod_dyadicShellCutoff {k R : ℝ} {g : ℝ → ℝ}
     _ = ENNReal.ofReal (Real.log 2) * ∫⁻ t in Ioo 0 R, ‖g t‖ₑ :=
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.hasFiniteIntegral
+
 /-- Integrability of `σ ↦ dyadicShellMoment k g σ / σ` on `(0, R)` for `k > 0`, `g ∈ L¹(0, R)`. -/
 theorem integrableOn_dyadicShellMoment_div {k R : ℝ} {g : ℝ → ℝ}
     (hk : 0 < k) (hg : IntegrableOn g (Ioo 0 R) volume) :
@@ -453,6 +523,7 @@ theorem integrableOn_dyadicShellMoment_div {k R : ℝ} {g : ℝ → ℝ}
   · refine (integrableOn_prod_dyadicShellCutoff hk hg).integral_prod_left.congr
       (ae_restrict_of_forall_mem measurableSet_Ioo fun σ hσ ↦ ?_)
     dsimp only; rw [dyadicShellMoment_eq_setIntegral_Ioo hk hσ.1 hσ.2.le, ← integral_div]
+
 /-- Sharp `log 2` upper bound for `ODE.logScaleAverage1D`. -/
 theorem logScaleAverage1D_le_log_two_mul {k R : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg_int : IntegrableOn g (Ioo 0 R) volume) (hg_nn : ∀ t ∈ Ioo 0 R, 0 ≤ g t) :
@@ -485,6 +556,7 @@ theorem logScaleAverage1D_le_log_two_mul {k R : ℝ} {g : ℝ → ℝ} (hk : 0 <
       simp_rw [mul_div_assoc]; exact integral_const_mul _ _]
     exact (mul_le_mul_of_nonneg_left (setIntegral_rescaledDyadicShellCutoff_rpow_div_le hk ht).2
       (hg_nn t ht)).trans_eq (by ring)
+
 /-- Ikeda–Sobajima upper bound `logScaleAverage1D k g R ≤ ∫ t in (0, R), g(t) * η_R(t)^k dt`. -/
 theorem logScaleAverage1D_le {k R : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg_int : IntegrableOn g (Ioo 0 R) volume) (hg_nn : ∀ t ∈ Ioo 0 R, 0 ≤ g t) :
@@ -493,6 +565,7 @@ theorem logScaleAverage1D_le {k R : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (mul_le_of_le_one_left (setIntegral_nonneg measurableSet_Ioo fun t ht ↦
       mul_nonneg (hg_nn t ht) (Real.rpow_nonneg (rescaledDyadicCutoff_nonneg R t) k))
       (by linarith [Real.log_two_lt_d9]))
+
 /-- Exact derivative `HasDerivAt (logScaleAverage1D k g) (dyadicShellMoment k g R / R) R`. -/
 theorem hasDerivAt_logScaleAverage1D {k T R : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg : ∀ R' ∈ Ioo 0 T, IntegrableOn g (Ioo 0 R') volume) (hR : R ∈ Ioo 0 T) :
@@ -507,11 +580,13 @@ theorem hasDerivAt_logScaleAverage1D {k T R : ℝ} {g : ℝ → ℝ} (hk : 0 < k
   filter_upwards [Ioo_mem_nhds hR.1 hR.2] with r hr
   rw [logScaleAverage1D_apply, intervalIntegral.integral_of_le hr.1.le,
     Measure.restrict_congr_set Ioo_ae_eq_Ioc]
+
 /-- Pointwise derivative identity for `ODE.logScaleAverage1D` on `(0, T)`. -/
 theorem deriv_logScaleAverage1D {k T R : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg : ∀ R' ∈ Ioo 0 T, IntegrableOn g (Ioo 0 R') volume) (hR : R ∈ Ioo 0 T) :
     deriv (logScaleAverage1D k g) R = dyadicShellMoment k g R / R :=
   (hasDerivAt_logScaleAverage1D hk hg hR).deriv
+
 /-- `C^1` regularity of `ODE.logScaleAverage1D` on `(0, T)`. -/
 theorem contDiffOn_logScaleAverage1D {k T : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
     (hg : ∀ R' ∈ Ioo 0 T, IntegrableOn g (Ioo 0 R') volume) :
@@ -522,19 +597,23 @@ theorem contDiffOn_logScaleAverage1D {k T : ℝ} {g : ℝ → ℝ} (hk : 0 < k)
       (hasDerivAt_logScaleAverage1D hk hg hR).differentiableAt.differentiableWithinAt,
     fun h ↦ by simp at h, contDiffOn_zero.mpr <| ((continuousOn_dyadicShellMoment hk hg).div
       continuousOn_id fun σ hσ ↦ hσ.1.ne').congr fun R hR ↦ deriv_logScaleAverage1D hk hg hR⟩
+
 /-- Spacetime logarithmic scale average over an arbitrary measure space `(X, μ)`. -/
 def spacetimeLogScaleAverage {X : Type*} [MeasurableSpace X] (k : ℝ) (μ : Measure X)
     (T : ℝ) (W : ℝ → X → ℝ) (R : ℝ) : ℝ :=
   ∫ σ in Ioo 0 R, (∫ t in Ioo 0 T, ∫ x, W t x * rescaledDyadicShellCutoff σ t ^ k ∂μ) / σ
+
 theorem spacetimeLogScaleAverage_def {X : Type*} [MeasurableSpace X] (k : ℝ) (μ : Measure X)
     (T : ℝ) (W : ℝ → X → ℝ) : spacetimeLogScaleAverage k μ T W = fun R ↦
       ∫ σ in Ioo 0 R, (∫ t in Ioo 0 T, ∫ x, W t x * rescaledDyadicShellCutoff σ t ^ k ∂μ) / σ :=
   rfl
+
 @[simp, grind =]
 theorem spacetimeLogScaleAverage_apply {X : Type*} [MeasurableSpace X] (k : ℝ) (μ : Measure X)
     (T : ℝ) (W : ℝ → X → ℝ) (R : ℝ) : spacetimeLogScaleAverage k μ T W R =
       ∫ σ in Ioo 0 R, (∫ t in Ioo 0 T, ∫ x, W t x * rescaledDyadicShellCutoff σ t ^ k ∂μ) / σ :=
   rfl
+
 /-- Reduction of `ODE.spacetimeLogScaleAverage` to `ODE.logScaleAverage1D` for `k > 0`, `R ≤ T`. -/
 theorem spacetimeLogScaleAverage_eq_logScaleAverage1D {X : Type*} [MeasurableSpace X]
     {k T R : ℝ} (μ : Measure X) (W : ℝ → X → ℝ) (hk : 0 < k) (hRT : R ≤ T) :
@@ -543,12 +622,14 @@ theorem spacetimeLogScaleAverage_eq_logScaleAverage1D {X : Type*} [MeasurableSpa
   refine setIntegral_congr_fun measurableSet_Ioo fun σ hσ ↦ ?_
   congr 1; rw [dyadicShellMoment_eq_setIntegral_Ioo hk hσ.1 (hσ.2.le.trans hRT)]
   exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ integral_mul_const _ _
+
 private lemma integrableOn_slice_of_uncurry {X : Type*} [MeasurableSpace X] {R : ℝ}
     {μ : Measure X} [SFinite μ] {W : ℝ → X → ℝ}
     (hW : IntegrableOn (Function.uncurry W) (Ioo 0 R ×ˢ univ) (volume.prod μ)) :
     IntegrableOn (fun t ↦ ∫ x, W t x ∂μ) (Ioo 0 R) volume := by
   rw [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ] at hW
   exact hW.integral_prod_left
+
 /-- First derivative `HasDerivAt` formula for `ODE.spacetimeLogScaleAverage` on `(0, T)`. -/
 theorem hasDerivAt_spacetimeLogScaleAverage {X : Type*} [MeasurableSpace X] {k T R : ℝ}
     {μ : Measure X} [SFinite μ] {W : ℝ → X → ℝ} (hk : 0 < k)
@@ -565,6 +646,7 @@ theorem hasDerivAt_spacetimeLogScaleAverage {X : Type*} [MeasurableSpace X] {k T
   refine hd1.congr_of_eventuallyEq ?_
   filter_upwards [Ioo_mem_nhds hR.1 hR.2] with r hr
   exact spacetimeLogScaleAverage_eq_logScaleAverage1D μ W hk hr.2.le
+
 /-- `C^1` regularity of `ODE.spacetimeLogScaleAverage` on `(0, T)`. -/
 theorem contDiffOn_spacetimeLogScaleAverage {X : Type*} [MeasurableSpace X] {k T : ℝ}
     {μ : Measure X} [SFinite μ] {W : ℝ → X → ℝ} (hk : 0 < k)
@@ -574,6 +656,7 @@ theorem contDiffOn_spacetimeLogScaleAverage {X : Type*} [MeasurableSpace X] {k T
   (contDiffOn_logScaleAverage1D hk
     (fun R' hR' ↦ integrableOn_slice_of_uncurry (hW_int R' hR'))).congr fun _ hR ↦
       spacetimeLogScaleAverage_eq_logScaleAverage1D μ W hk hR.2.le
+
 /-- Sharp `log 2` upper bound for `ODE.spacetimeLogScaleAverage` on `[0, T)`. -/
 theorem spacetimeLogScaleAverage_le_log_two_mul {X : Type*} [MeasurableSpace X] {k T R : ℝ}
     {μ : Measure X} [SFinite μ] {W : ℝ → X → ℝ} (hk : 0 < k)
@@ -597,6 +680,7 @@ theorem spacetimeLogScaleAverage_le_log_two_mul {X : Type*} [MeasurableSpace X] 
         rw [rescaledDyadicCutoff_eq_zero_of_le hR_pos (not_lt.mp fun hlt ↦ ht.2 ⟨ht.1.1, hlt⟩),
           Real.zero_rpow hk.ne', mul_zero]).symm]
     exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ (integral_mul_const _ _).symm
+
 /-- Ikeda–Sobajima upper bound for `ODE.spacetimeLogScaleAverage` on `[0, T)`. -/
 theorem spacetimeLogScaleAverage_le {X : Type*} [MeasurableSpace X] {k T R : ℝ}
     {μ : Measure X} [SFinite μ] {W : ℝ → X → ℝ} (hk : 0 < k)
@@ -622,48 +706,60 @@ def SatisfiesLogBlowupODI (δ M₁ M₂ p₁ p₂ t₀ T : ℝ) (Y : ℝ → ℝ
   ContinuousOn Y (Ico t₀ T) ∧ DifferentiableOn ℝ Y (Ioo t₀ T) ∧
     ∀ t ∈ Ioo t₀ T, 0 ≤ Y t ∧ δ ≤ M₁ * t * deriv Y t ∧
       Y t ^ p₁ ≤ M₂ * t * Real.log t ^ (p₂ - 1) * deriv Y t
+
 theorem satisfiesLogBlowupODI_def (δ M₁ M₂ p₁ p₂ t₀ T : ℝ) :
     SatisfiesLogBlowupODI δ M₁ M₂ p₁ p₂ t₀ T = fun Y ↦
       ContinuousOn Y (Ico t₀ T) ∧ DifferentiableOn ℝ Y (Ioo t₀ T) ∧
         ∀ t ∈ Ioo t₀ T, 0 ≤ Y t ∧ δ ≤ M₁ * t * deriv Y t ∧
           Y t ^ p₁ ≤ M₂ * t * Real.log t ^ (p₂ - 1) * deriv Y t := rfl
+
 @[simp, grind =] theorem satisfiesLogBlowupODI_iff (δ M₁ M₂ p₁ p₂ t₀ T : ℝ) (Y : ℝ → ℝ) :
     SatisfiesLogBlowupODI δ M₁ M₂ p₁ p₂ t₀ T Y ↔
       ContinuousOn Y (Ico t₀ T) ∧ DifferentiableOn ℝ Y (Ioo t₀ T) ∧
         ∀ t ∈ Ioo t₀ T, 0 ≤ Y t ∧ δ ≤ M₁ * t * deriv Y t ∧
           Y t ^ p₁ ≤ M₂ * t * Real.log t ^ (p₂ - 1) * deriv Y t := Iff.rfl
+
 /-- Monotonicity of `ODE.SatisfiesLogBlowupODI` in `δ₁ ≤ δ₂`. -/
 theorem SatisfiesLogBlowupODI.mono_delta {δ₁ δ₂ M₁ M₂ p₁ p₂ t₀ T : ℝ} {Y : ℝ → ℝ}
     (hδ : δ₁ ≤ δ₂) (h : SatisfiesLogBlowupODI δ₂ M₁ M₂ p₁ p₂ t₀ T Y) :
     SatisfiesLogBlowupODI δ₁ M₁ M₂ p₁ p₂ t₀ T Y :=
   ⟨h.1, h.2.1, fun t ht ↦ ⟨(h.2.2 t ht).1, hδ.trans (h.2.2 t ht).2.1, (h.2.2 t ht).2.2⟩⟩
+
 /-- Explicit computable smallness threshold `δ₀` for the logarithmic ODI blow-up lemma. -/
 def logBlowupThreshold (t₀ M₁ M₂ p₁ p₂ : ℝ) : ℝ :=
   M₁ * ((4 ^ p₁ * M₂) / (p₁ - 1)) ^ (1 / (p₁ - 1)) * (Real.log t₀) ^ (-(p₁ - p₂ + 1) / (p₁ - 1))
+
 theorem logBlowupThreshold_def (t₀ M₁ M₂ p₁ : ℝ) :
     logBlowupThreshold t₀ M₁ M₂ p₁ = fun p₂ ↦
       M₁ * ((4 ^ p₁ * M₂) / (p₁ - 1)) ^ (1 / (p₁ - 1)) *
         (Real.log t₀) ^ (-(p₁ - p₂ + 1) / (p₁ - 1)) := rfl
+
 @[simp, grind =] theorem logBlowupThreshold_apply (t₀ M₁ M₂ p₁ p₂ : ℝ) :
     logBlowupThreshold t₀ M₁ M₂ p₁ p₂ = M₁ * ((4 ^ p₁ * M₂) / (p₁ - 1)) ^ (1 / (p₁ - 1)) *
       (Real.log t₀) ^ (-(p₁ - p₂ + 1) / (p₁ - 1)) := rfl
+
 /-- Strict positivity of `ODE.logBlowupThreshold` for `t₀ > 1`, `M₁, M₂ > 0`, `p₁ > 1`. -/
 theorem logBlowupThreshold_pos {t₀ M₁ M₂ p₁ : ℝ} (ht₀ : 1 < t₀) (hM₁ : 0 < M₁) (hM₂ : 0 < M₂)
     (hp₁ : 1 < p₁) (p₂ : ℝ) : 0 < logBlowupThreshold t₀ M₁ M₂ p₁ p₂ := by
   have := Real.log_pos ht₀; have := sub_pos.mpr hp₁; rw [logBlowupThreshold_apply]; positivity
+
 /-- Explicit computable exponential constant `C` for the logarithmic ODI blow-up lemma. -/
 def logBlowupExpConst (M₁ M₂ p₁ p₂ : ℝ) : ℝ :=
   4 * (M₁ ^ (p₁ - 1) * (4 ^ p₁ * M₂ / (p₁ - 1))) ^ (1 / (p₁ - p₂ + 1))
+
 theorem logBlowupExpConst_def (M₁ M₂ p₁ : ℝ) :
     logBlowupExpConst M₁ M₂ p₁ = fun p₂ ↦
       4 * (M₁ ^ (p₁ - 1) * (4 ^ p₁ * M₂ / (p₁ - 1))) ^ (1 / (p₁ - p₂ + 1)) := rfl
+
 @[simp, grind =] theorem logBlowupExpConst_apply (M₁ M₂ p₁ p₂ : ℝ) :
     logBlowupExpConst M₁ M₂ p₁ p₂ =
       4 * (M₁ ^ (p₁ - 1) * (4 ^ p₁ * M₂ / (p₁ - 1))) ^ (1 / (p₁ - p₂ + 1)) := rfl
+
 /-- Strict positivity of `ODE.logBlowupExpConst` for `M₁, M₂ > 0`, `p₁ > 1`. -/
 theorem logBlowupExpConst_pos {M₁ M₂ p₁ : ℝ} (hM₁ : 0 < M₁) (hM₂ : 0 < M₂) (hp₁ : 1 < p₁)
     (p₂ : ℝ) : 0 < logBlowupExpConst M₁ M₂ p₁ p₂ := by
   have := sub_pos.mpr hp₁; rw [logBlowupExpConst_apply]; positivity
+
 private lemma hasDerivAt_neg_rpow_neg_sub_one {p₁ : ℝ} (hp₁ : 1 < p₁)
     {Y : ℝ → ℝ} {t : ℝ} (hY_diff : DifferentiableAt ℝ Y t) (hY_pos : 0 < Y t) :
     HasDerivAt (fun s ↦ -(Y s) ^ (-(p₁ - 1)) / (p₁ - 1)) (Y t ^ (-p₁) * deriv Y t) t := by
@@ -672,6 +768,7 @@ private lemma hasDerivAt_neg_rpow_neg_sub_one {p₁ : ℝ} (hp₁ : 1 < p₁)
     convert HasDerivAt.rpow hY_diff.hasDerivAt (hasDerivAt_const t (-(p₁ - 1))) hY_pos using 1
     rw [show -(p₁ - 1) - 1 = -p₁ by ring]; ring
   convert hpow.neg.div_const (p₁ - 1) using 1; field_simp [hp1_sub]
+
 /-- Sharp Ikeda–Sobajima–Wakasa logarithmic ODI blow-up estimate for `0 < δ ≤ δ₀`. -/
 theorem SatisfiesLogBlowupODI.lifespan_le_exp {δ M₁ M₂ p₁ p₂ t₀ T : ℝ} {Y : ℝ → ℝ}
     (h : SatisfiesLogBlowupODI δ M₁ M₂ p₁ p₂ t₀ T Y)
@@ -838,6 +935,7 @@ theorem SatisfiesLogBlowupODI.lifespan_le_exp {δ M₁ M₂ p₁ p₂ t₀ T : �
             ((4 ^ p₁ * M₂)⁻¹ * (4 ^ p₁ * M₂) / (p₁ - 1))) := by rw [hLc, hL_rpow]; ring
       _ = 2 * (1 / (p₁ - 1)) := by rw [hδc, hMc, inv_mul_cancel₀ h4M]; ring] at hcombine
   linarith [show (0 : ℝ) < 1 / (p₁ - 1) by positivity]
+
 /-- Existential formulation of the sharp Ikeda–Sobajima–Wakasa logarithmic ODI blow-up lemma. -/
 theorem exists_lifespan_le_exp_of_satisfiesLogBlowupODI {t₀ M₁ M₂ p₁ p₂ : ℝ}
     (ht₀ : 1 < t₀) (hM₁ : 0 < M₁) (hM₂ : 0 < M₂) (hp₁ : 1 < p₁) (hp₂ : p₂ < p₁ + 1) :
@@ -847,6 +945,7 @@ theorem exists_lifespan_le_exp_of_satisfiesLogBlowupODI {t₀ M₁ M₂ p₁ p�
   ⟨logBlowupThreshold t₀ M₁ M₂ p₁ p₂, logBlowupThreshold_pos ht₀ hM₁ hM₂ hp₁ p₂,
     logBlowupExpConst M₁ M₂ p₁ p₂, logBlowupExpConst_pos hM₁ hM₂ hp₁ p₂,
     fun _ hδ _ _ hY ↦ hY.lifespan_le_exp ht₀ hM₁ hM₂ hp₁ hp₂ hδ⟩
+
 /-- Unconditional lifespan finiteness for all `δ > 0` by clamping to `min δ δ₀`. -/
 theorem SatisfiesLogBlowupODI.lifespan_le_exp_min {δ M₁ M₂ p₁ p₂ t₀ T : ℝ} {Y : ℝ → ℝ}
     (h : SatisfiesLogBlowupODI δ M₁ M₂ p₁ p₂ t₀ T Y)
@@ -856,6 +955,7 @@ theorem SatisfiesLogBlowupODI.lifespan_le_exp_min {δ M₁ M₂ p₁ p₂ t₀ T
       (min δ (logBlowupThreshold t₀ M₁ M₂ p₁ p₂)) ^ (-(p₁ - 1) / (p₁ - p₂ + 1))) :=
   (h.mono_delta (min_le_left ..)).lifespan_le_exp ht₀ hM₁ hM₂ hp₁ hp₂
     ⟨lt_min hδ (logBlowupThreshold_pos ht₀ hM₁ hM₂ hp₁ p₂), min_le_right ..⟩
+
 private lemma satisfiesLogBlowupODI_affine {δ : ℝ} (hδ : 1 ≤ δ) :
     SatisfiesLogBlowupODI δ 1 (Real.log 3)⁻¹ 2 2 3 (3 + δ⁻¹) (fun t ↦ δ * (t - 3)) := by
   have hδ_pos : 0 < δ := zero_lt_one.trans_le hδ
@@ -879,6 +979,7 @@ private lemma satisfiesLogBlowupODI_affine {δ : ℝ} (hδ : 1 ≤ δ) :
       (mul_nonneg (by linarith [ht.1]) (zero_le_one.trans hlog_rat))).trans_eq (by ring)).trans'
       (by linarith)
   linarith
+
 /-- Active non-vacuity witness for `ODE.SatisfiesLogBlowupODI` on `[3, 4)` via `Y(t) = t - 3`. -/
 theorem exists_satisfiesLogBlowupODI_witness :
     ∃ (δ M₁ M₂ p₁ p₂ t₀ T : ℝ) (Y : ℝ → ℝ),
@@ -888,6 +989,7 @@ theorem exists_satisfiesLogBlowupODI_witness :
     zero_lt_one, inv_pos.mpr (Real.log_pos (by norm_num)), one_lt_two, by norm_num, by norm_num, ?_⟩
   have haff := satisfiesLogBlowupODI_affine (δ := 1) le_rfl
   rw [show (3 : ℝ) + (1 : ℝ)⁻¹ = 4 by norm_num] at haff; simpa only [one_mul] using haff
+
 /-- Negative witness for `ODE.SatisfiesLogBlowupODI`: `Y ≡ 0` fails whenever `δ > 0`, `t₀ < T`. -/
 theorem exists_not_satisfiesLogBlowupODI_witness :
     ∃ (δ M₁ M₂ p₁ p₂ t₀ T : ℝ) (Y : ℝ → ℝ),
@@ -897,6 +999,7 @@ theorem exists_not_satisfiesLogBlowupODI_witness :
     zero_lt_one, one_lt_two, by norm_num, by norm_num, fun h ↦ ?_⟩
   have hmid := (h.2.2 (7 / 2) ⟨by norm_num, by norm_num⟩).2.1
   rw [deriv_const] at hmid; linarith
+
 /-- Large-`δ` sharpness counterexample refuting the unguarded exponential bound when `δ ≤ δ₀` is
 omitted. -/
 theorem not_logBlowup_unguarded_large_delta :

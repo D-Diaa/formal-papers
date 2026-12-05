@@ -203,9 +203,12 @@ theorem hammingBall_mono {m r₁ r₂ : ℕ} (h : r₁ ≤ r₂) :
   fun _ hx ↦ mem_hammingBall_iff.mpr ((mem_hammingBall_iff.mp hx).trans h)
 
 private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
+
 private lemma zmod_two_ite_eq_one (a : ZMod 2) : (if a = 1 then (1 : ZMod 2) else 0) = a := by
   revert a; decide
+
 private lemma zmod_two_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
+
 private lemma zmod_two_add_eq_one_iff (a b : ZMod 2) :
     a + b = 1 ↔ (a = 1 ∧ b ≠ 1) ∨ (b = 1 ∧ a ≠ 1) := by revert a b; decide
 

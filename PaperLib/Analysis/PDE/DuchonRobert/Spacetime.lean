@@ -86,8 +86,10 @@ variable {d : ℕ} {ρ : ℝ} {m : ℕ}
 
 @[simp] theorem ofWeightedLp_toWeightedLp (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     (toWeightedLp f : DuchonRobertSpacetime d ρ m).ofWeightedLp = f := rfl
+
 @[simp] theorem toWeightedLp_ofWeightedLp (g : DuchonRobertSpacetime d ρ m) :
     toWeightedLp g.ofWeightedLp = g := rfl
+
 /-- Injectivity of `ofWeightedLp` on `DuchonRobertSpacetime d ρ m`. -/
 theorem ofWeightedLp_injective : Function.Injective
     (ofWeightedLp : DuchonRobertSpacetime d ρ m →
@@ -98,8 +100,10 @@ variable (d ρ m) in
 -/
 @[expose] def equiv : DuchonRobertSpacetime d ρ m ≃ lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1 :=
   ⟨ofWeightedLp, toWeightedLp, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] theorem equiv_apply (g : DuchonRobertSpacetime d ρ m) :
     equiv d ρ m g = g.ofWeightedLp := rfl
+
 @[simp] theorem equiv_symm_apply (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     (equiv d ρ m).symm f = toWeightedLp f := rfl
 
@@ -112,8 +116,10 @@ variable (d ρ m) in
 def addEquiv :
     DuchonRobertSpacetime d ρ m ≃+ lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1 :=
   { equiv d ρ m with map_add' _ _ := rfl }
+
 @[simp] theorem addEquiv_apply (g : DuchonRobertSpacetime d ρ m) :
     addEquiv d ρ m g = g.ofWeightedLp := rfl
+
 @[simp] theorem addEquiv_symm_apply (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     (addEquiv d ρ m).symm f = toWeightedLp f := rfl
 
@@ -121,12 +127,16 @@ instance instModule : Module ℂ (DuchonRobertSpacetime d ρ m) := (addEquiv d �
 
 @[simp] theorem ofWeightedLp_zero_apply (k : Fin d → ℤ) :
     (0 : DuchonRobertSpacetime d ρ m).ofWeightedLp k = 0 := rfl
+
 @[simp] theorem ofWeightedLp_add_apply (g h : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (g + h).ofWeightedLp k = g.ofWeightedLp k + h.ofWeightedLp k := rfl
+
 @[simp] theorem ofWeightedLp_neg_apply (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (-g).ofWeightedLp k = -g.ofWeightedLp k := rfl
+
 @[simp] theorem ofWeightedLp_sub_apply (g h : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (g - h).ofWeightedLp k = g.ofWeightedLp k - h.ofWeightedLp k := rfl
+
 @[simp] theorem ofWeightedLp_smul_apply (c : ℂ) (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (c • g).ofWeightedLp k = c • g.ofWeightedLp k := rfl
 
@@ -135,19 +145,25 @@ variable (d ρ m) in
 @[expose] def linearEquiv :
     DuchonRobertSpacetime d ρ m ≃ₗ[ℂ] lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1 :=
   { addEquiv d ρ m with map_smul' _ _ := rfl }
+
 @[simp] theorem linearEquiv_apply (g : DuchonRobertSpacetime d ρ m) :
     linearEquiv d ρ m g = g.ofWeightedLp := rfl
+
 @[simp] theorem linearEquiv_symm_apply (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     (linearEquiv d ρ m).symm f = toWeightedLp f := rfl
 
 instance instNormedAddCommGroup : NormedAddCommGroup (DuchonRobertSpacetime d ρ m) :=
   NormedAddCommGroup.induced _ _
     (linearEquiv d ρ m : DuchonRobertSpacetime d ρ m ≃ₗ[ℂ] _) (linearEquiv d ρ m).injective
+
 instance instNormedSpace : NormedSpace ℂ (DuchonRobertSpacetime d ρ m) :=
   NormedSpace.induced ℂ _ _ (linearEquiv d ρ m : DuchonRobertSpacetime d ρ m ≃ₗ[ℂ] _)
+
 /-- Defining equation `‖g‖ = ‖g.ofWeightedLp‖`. -/
 theorem norm_def (g : DuchonRobertSpacetime d ρ m) : ‖g‖ = ‖g.ofWeightedLp‖ := rfl
+
 @[simp] theorem norm_ofWeightedLp (g : DuchonRobertSpacetime d ρ m) : ‖g.ofWeightedLp‖ = ‖g‖ := rfl
+
 @[simp] theorem norm_toWeightedLp (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     ‖(toWeightedLp f : DuchonRobertSpacetime d ρ m)‖ = ‖f‖ := rfl
 
@@ -156,8 +172,10 @@ variable (d ρ m) in
 @[expose] def linearIsometryEquiv :
     DuchonRobertSpacetime d ρ m ≃ₗᵢ[ℂ] lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1 :=
   { linearEquiv d ρ m with norm_map' := norm_ofWeightedLp }
+
 @[simp] theorem linearIsometryEquiv_apply (g : DuchonRobertSpacetime d ρ m) :
     linearIsometryEquiv d ρ m g = g.ofWeightedLp := rfl
+
 @[simp] theorem linearIsometryEquiv_symm_apply (f : lp (fun _ : Fin d → ℤ ↦ (Ici (0 : ℝ) →ᵇ ℂ)) 1) :
     (linearIsometryEquiv d ρ m).symm f = toWeightedLp f := rfl
 
@@ -172,43 +190,53 @@ instance instNontrivial : Nontrivial (DuchonRobertSpacetime d ρ m) := by
 /-- The unweighted $C_b([0, \infty), \mathbb{C})$ mode profile `g.coeff k` at wavenumber `k`. -/
 @[expose] def coeff (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) : Ici (0 : ℝ) →ᵇ ℂ :=
   (duchonRobertWeight d ρ m k)⁻¹ • g.ofWeightedLp k
+
 /-- Defining equation for `DuchonRobertSpacetime.coeff`. -/
 theorem coeff_def (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     g.coeff k = (duchonRobertWeight d ρ m k)⁻¹ • g.ofWeightedLp k := rfl
+
 /-- Pointwise evaluation formula for `g.coeff k t`. -/
 theorem coeff_apply (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) (t : Ici (0 : ℝ)) :
     g.coeff k t = ((duchonRobertWeight d ρ m k : ℝ)⁻¹ : ℂ) * g.ofWeightedLp k t := by
   rw [coeff_def, FunLike.coe_smul, Pi.smul_apply, Complex.real_smul, Complex.ofReal_inv]
+
 /-- Recover `g.ofWeightedLp k` from `g.coeff k`. -/
 theorem ofWeightedLp_eq_weight_smul_coeff (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     g.ofWeightedLp k = duchonRobertWeight d ρ m k • g.coeff k := by
   rw [coeff_def, smul_smul, mul_inv_cancel₀ (duchonRobertWeight_ne_zero d ρ m k), one_smul]
+
 /-- Recover `g.ofWeightedLp k t` from `g.coeff k t`. -/
 theorem ofWeightedLp_apply_eq_coeff_mul (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ)
     (t : Ici (0 : ℝ)) :
     g.ofWeightedLp k t = g.coeff k t * (duchonRobertWeight d ρ m k : ℂ) := by
   rw [ofWeightedLp_eq_weight_smul_coeff]; simp [mul_comm]
+
 /-- Extensionality by mode profiles `coeff`. -/
 theorem ext_coeff {g h : DuchonRobertSpacetime d ρ m}
     (hgh : ∀ k : Fin d → ℤ, g.coeff k = h.coeff k) : g = h := by
   ext k t; rw [ofWeightedLp_apply_eq_coeff_mul, ofWeightedLp_apply_eq_coeff_mul, hgh k]
+
 /-- Norm relation `‖g.ofWeightedLp k‖ = ‖g.coeff k‖ * duchonRobertWeight d ρ m k`. -/
 theorem norm_ofWeightedLp_apply (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     ‖g.ofWeightedLp k‖ = ‖g.coeff k‖ * duchonRobertWeight d ρ m k := by
   rw [ofWeightedLp_eq_weight_smul_coeff, norm_smul, Real.norm_of_nonneg
     (duchonRobertWeight_nonneg d ρ m k), mul_comm]
+
 /-- The norm of `g` is the unconditional sum of `‖g.coeff k‖ * duchonRobertWeight d ρ m k`. -/
 theorem hasSum_norm (g : DuchonRobertSpacetime d ρ m) :
     HasSum (fun k : Fin d → ℤ ↦ ‖g.coeff k‖ * duchonRobertWeight d ρ m k) ‖g‖ := by
   simpa only [← norm_ofWeightedLp_apply, norm_def, ENNReal.toReal_one, Real.rpow_one] using
     lp.hasSum_norm zero_lt_one g.ofWeightedLp
+
 /-- The space-time norm equals `∑' k, ‖g.coeff k‖ * duchonRobertWeight d ρ m k`. -/
 theorem tsum_norm_mul_weight (g : DuchonRobertSpacetime d ρ m) :
     (∑' k : Fin d → ℤ, ‖g.coeff k‖ * duchonRobertWeight d ρ m k) = ‖g‖ := (hasSum_norm g).tsum_eq
+
 /-- The weighted mode norms `k ↦ ‖g.coeff k‖ * duchonRobertWeight d ρ m k` are summable. -/
 theorem summable_norm_mul_weight (g : DuchonRobertSpacetime d ρ m) :
     Summable fun k : Fin d → ℤ ↦ ‖g.coeff k‖ * duchonRobertWeight d ρ m k :=
   (hasSum_norm g).summable
+
 /-- Every weighted mode norm `‖g.coeff k‖ * duchonRobertWeight d ρ m k` is at most `‖g‖`. -/
 theorem norm_coeff_mul_weight_le (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     ‖g.coeff k‖ * duchonRobertWeight d ρ m k ≤ ‖g‖ := by
@@ -233,14 +261,19 @@ def ofCoeff (c : (Fin d → ℤ) → (Ici (0 : ℝ) →ᵇ ℂ))
     (ofCoeff c hc).coeff k = c k := by
   change (duchonRobertWeight d ρ m k)⁻¹ • (duchonRobertWeight d ρ m k • c k) = c k
   rw [smul_smul, inv_mul_cancel₀ (duchonRobertWeight_ne_zero d ρ m k), one_smul]
+
 @[simp] theorem coeff_zero (k : Fin d → ℤ) : (0 : DuchonRobertSpacetime d ρ m).coeff k = 0 := by
   simp [coeff_def]
+
 @[simp] theorem coeff_add (g h : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (g + h).coeff k = g.coeff k + h.coeff k := by simp [coeff_def, smul_add]
+
 @[simp] theorem coeff_neg (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (-g).coeff k = -g.coeff k := by simp [coeff_def, smul_neg]
+
 @[simp] theorem coeff_sub (g h : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (g - h).coeff k = g.coeff k - h.coeff k := by simp [coeff_def, smul_sub]
+
 @[simp] theorem coeff_smul (c : ℂ) (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) :
     (c • g).coeff k = c • g.coeff k := by
   ext t; simp only [coeff_apply, ofWeightedLp_smul_apply, smul_apply, smul_eq_mul]; ring
@@ -248,13 +281,16 @@ def ofCoeff (c : (Fin d → ℤ) → (Ici (0 : ℝ) →ᵇ ℂ))
 /-- The point-mass element supported at wavenumber `k` with time profile `a : Ici 0 →ᵇ ℂ`. -/
 def single (k : Fin d → ℤ) (a : Ici (0 : ℝ) →ᵇ ℂ) : DuchonRobertSpacetime d ρ m :=
   toWeightedLp (lp.single 1 k (duchonRobertWeight d ρ m k • a))
+
 @[simp] theorem coeff_single_self (k : Fin d → ℤ) (a : Ici (0 : ℝ) →ᵇ ℂ) :
     (single (d := d) (ρ := ρ) (m := m) k a).coeff k = a := by
   rw [coeff_def, single, ofWeightedLp_toWeightedLp, lp.single_apply_self, smul_smul,
     inv_mul_cancel₀ (duchonRobertWeight_ne_zero d ρ m k), one_smul]
+
 theorem coeff_single_of_ne {k l : Fin d → ℤ} (a : Ici (0 : ℝ) →ᵇ ℂ) (hne : l ≠ k) :
     (single (d := d) (ρ := ρ) (m := m) k a).coeff l = 0 := by
   rw [coeff_def, single, ofWeightedLp_toWeightedLp, lp.single_apply_ne _ _ _ hne, smul_zero]
+
 @[simp] theorem norm_single (k : Fin d → ℤ) (a : Ici (0 : ℝ) →ᵇ ℂ) :
     ‖single (d := d) (ρ := ρ) (m := m) k a‖ = ‖a‖ * duchonRobertWeight d ρ m k := by
   rw [single, norm_toWeightedLp, lp.norm_single zero_lt_one, norm_smul,
@@ -281,29 +317,36 @@ variable {d : ℕ} {ρ : ℝ} {m : ℕ}
 private lemma complex_duchonRobertWeight_ne_zero (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     (duchonRobertWeight d ρ m k : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.2 (duchonRobertWeight_ne_zero d ρ m k)
+
 private lemma space_ofWeightedConv_eq_coeff_mul (f : DuchonRobertSpace d ρ m) (k : Fin d → ℤ) :
     f.ofWeightedConv k = f.coeff k * (duchonRobertWeight d ρ m k : ℂ) := by
   rw [WeightedAddLpOneAlgebra.coeff_def,
     div_mul_cancel₀ _ (complex_duchonRobertWeight_ne_zero d ρ m k)]
+
 private lemma space_ext_coeff {f₁ f₂ : DuchonRobertSpace d ρ m}
     (h : ∀ k : Fin d → ℤ, f₁.coeff k = f₂.coeff k) : f₁ = f₂ := by
   ext k; rw [space_ofWeightedConv_eq_coeff_mul, space_ofWeightedConv_eq_coeff_mul, h k]
+
 private lemma space_norm_ofWeightedConv_apply (f : DuchonRobertSpace d ρ m) (k : Fin d → ℤ) :
     ‖f.ofWeightedConv k‖ = ‖f.coeff k‖ * duchonRobertWeight d ρ m k := by
   rw [space_ofWeightedConv_eq_coeff_mul, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (duchonRobertWeight_nonneg d ρ m k)]
+
 private lemma space_summable_norm_mul_weight (f : DuchonRobertSpace d ρ m) :
     Summable fun k : Fin d → ℤ ↦ ‖f.coeff k‖ * duchonRobertWeight d ρ m k :=
   (WeightedAddLpOneAlgebra.summable_norm_ofWeightedConv f).congr fun k ↦
     space_norm_ofWeightedConv_apply f k
+
 private lemma space_tsum_norm_mul_weight (f : DuchonRobertSpace d ρ m) :
     (∑' k : Fin d → ℤ, ‖f.coeff k‖ * duchonRobertWeight d ρ m k) = ‖f‖ := by
   simpa only [space_norm_ofWeightedConv_apply] using
     WeightedAddLpOneAlgebra.tsum_norm_ofWeightedConv f
+
 private lemma space_coeff_single_self (k : Fin d → ℤ) (c : ℂ) :
     (WeightedAddLpOneAlgebra.single (ω := duchonRobertWeight d ρ m) k c).coeff k = c := by
   rw [WeightedAddLpOneAlgebra.coeff_def, WeightedAddLpOneAlgebra.ofWeightedConv_single_self,
     mul_div_cancel_right₀ _ (complex_duchonRobertWeight_ne_zero d ρ m k)]
+
 private lemma space_norm_single (k : Fin d → ℤ) (c : ℂ) :
     ‖(WeightedAddLpOneAlgebra.single (ω := duchonRobertWeight d ρ m) k c)‖ =
       ‖c‖ * duchonRobertWeight d ρ m k := by
@@ -311,6 +354,7 @@ private lemma space_norm_single (k : Fin d → ℤ) (c : ℂ) :
   rw [← WeightedAddLpOneAlgebra.norm_ofWeightedConv, WeightedAddLpOneAlgebra.ofWeightedConv_single,
     lp.norm_single zero_lt_one, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (duchonRobertWeight_nonneg d ρ m k)]
+
 private lemma space_hasSum_single (f : DuchonRobertSpace d ρ m) :
     HasSum (fun k : Fin d → ℤ ↦
       WeightedAddLpOneAlgebra.single (ω := duchonRobertWeight d ρ m) k (f.coeff k)) f := by
@@ -327,6 +371,7 @@ private lemma space_hasSum_single (f : DuchonRobertSpace d ρ m) :
     (lp.hasSum_single (p := 1) ENNReal.one_ne_top f.ofWeightedConv).mapL
       (WeightedAddLpOneAlgebra.linearIsometryEquiv (Fin d → ℤ)
         (duchonRobertWeight d ρ m)).symm.toContinuousLinearEquiv.toContinuousLinearMap
+
 private def spaceSingleCLM (k : Fin d → ℤ) : ℂ →L[ℂ] DuchonRobertSpace d ρ m :=
   LinearMap.mkContinuous
     { toFun := WeightedAddLpOneAlgebra.single k
@@ -336,6 +381,7 @@ private def spaceSingleCLM (k : Fin d → ℤ) : ℂ →L[ℂ] DuchonRobertSpace
     (duchonRobertWeight d ρ m k) fun c ↦ by
       change ‖WeightedAddLpOneAlgebra.single (ω := duchonRobertWeight d ρ m) k c‖ ≤ _
       rw [space_norm_single, mul_comm]
+
 private lemma spaceSingleCLM_apply (k : Fin d → ℤ) (c : ℂ) :
     spaceSingleCLM (d := d) (ρ := ρ) (m := m) k c = WeightedAddLpOneAlgebra.single k c := rfl
 
@@ -366,16 +412,22 @@ def slice (g : DuchonRobertSpacetime d ρ m) (t : Ici (0 : ℝ)) : DuchonRobertS
     WeightedAddLpOneAlgebra.ofWeightedConv_toWeightedConv]
   change g.ofWeightedLp k t / (duchonRobertWeight d ρ m k : ℂ) = _
   rw [coeff_apply, div_eq_inv_mul]
+
 @[simp, grind =] theorem slice_zero (t : Ici (0 : ℝ)) :
     (0 : DuchonRobertSpacetime d ρ m).slice t = 0 := by apply space_ext_coeff; intro k; simp
+
 @[simp, grind =] theorem slice_add (g h : DuchonRobertSpacetime d ρ m) (t : Ici (0 : ℝ)) :
     (g + h).slice t = g.slice t + h.slice t := by apply space_ext_coeff; intro k; simp
+
 @[simp, grind =] theorem slice_neg (g : DuchonRobertSpacetime d ρ m) (t : Ici (0 : ℝ)) :
     (-g).slice t = -(g.slice t) := by apply space_ext_coeff; intro k; simp
+
 @[simp, grind =] theorem slice_sub (g h : DuchonRobertSpacetime d ρ m) (t : Ici (0 : ℝ)) :
     (g - h).slice t = g.slice t - h.slice t := by apply space_ext_coeff; intro k; simp
+
 @[simp, grind =] theorem slice_smul (c : ℂ) (g : DuchonRobertSpacetime d ρ m) (t : Ici (0 : ℝ)) :
     (c • g).slice t = c • g.slice t := by apply space_ext_coeff; intro k; simp
+
 @[simp, grind =] theorem slice_single (k : Fin d → ℤ) (a : Ici (0 : ℝ) →ᵇ ℂ) (t : Ici (0 : ℝ)) :
     (single (d := d) (ρ := ρ) (m := m) k a).slice t = WeightedAddLpOneAlgebra.single k (a t) := by
   apply space_ext_coeff; intro l; by_cases hlk : l = k
@@ -404,6 +456,7 @@ def sliceCLM (t : Ici (0 : ℝ)) : DuchonRobertSpacetime d ρ m →L[ℂ] Duchon
       map_add' := fun g h ↦ slice_add g h t
       map_smul' := fun c g ↦ slice_smul c g t }
     1 fun g ↦ by dsimp only [LinearMap.coe_mk, AddHom.coe_mk]; rw [one_mul]; exact norm_slice_le g t
+
 @[simp] theorem sliceCLM_apply (t : Ici (0 : ℝ)) (g : DuchonRobertSpacetime d ρ m) :
     sliceCLM (d := d) (ρ := ρ) (m := m) t g = g.slice t := rfl
 
@@ -447,14 +500,17 @@ def modeProj (S : Set (Fin d → ℤ)) :
 
 @[simp, grind =] theorem coeff_modeProj (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m)
     (k : Fin d → ℤ) : (modeProj S g).coeff k = S.indicator g.coeff k := by simp [modeProj]
+
 /-- Pointwise evaluation formula for `(modeProj S g).coeff k t`. -/
 theorem coeff_modeProj_apply (S : Set (Fin d → ℤ))
     (g : DuchonRobertSpacetime d ρ m) (k : Fin d → ℤ) (t : Ici (0 : ℝ)) :
     (modeProj S g).coeff k t = S.indicator (fun l ↦ g.coeff l t) k := by
   rw [coeff_modeProj]; by_cases hk : k ∈ S <;> simp [hk]
+
 @[simp, grind =] theorem slice_modeProj (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m)
     (t : Ici (0 : ℝ)) : (modeProj S g).slice t = duchonRobertModeProj S (g.slice t) := by
   apply space_ext_coeff; intro k; simp; by_cases hk : k ∈ S <;> simp [hk]
+
 /-- `modeProj S` is norm-contractive on `DuchonRobertSpacetime d ρ m`. -/
 theorem norm_modeProj_le (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m) :
     ‖modeProj S g‖ ≤ ‖g‖ := by
@@ -463,20 +519,25 @@ theorem norm_modeProj_le (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d 
     g.summable_norm_mul_weight
   rw [coeff_modeProj]
   by_cases hk : k ∈ S <;> simp [hk, mul_nonneg (norm_nonneg _) (duchonRobertWeight_nonneg d ρ m k)]
+
 /-- Operator norm bound `‖modeProj S‖ ≤ 1`. -/
 theorem opNorm_modeProj_le (S : Set (Fin d → ℤ)) :
     ‖modeProj (d := d) (ρ := ρ) (m := m) S‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun g ↦ by
     simpa only [one_mul] using norm_modeProj_le S g
+
 @[simp] theorem modeProj_idem (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m) :
     modeProj S (modeProj S g) = modeProj S g := by
   apply ext_coeff; intro k; by_cases hk : k ∈ S <;> simp [hk]
+
 theorem modeProj_comp (S₁ S₂ : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m) :
     modeProj S₁ (modeProj S₂ g) = modeProj (S₁ ∩ S₂) g := by
   apply ext_coeff; intro k; by_cases h1 : k ∈ S₁ <;> by_cases h2 : k ∈ S₂ <;> simp [h1, h2]
+
 theorem modeProj_add_compl (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m) :
     modeProj S g + modeProj Sᶜ g = g := by
   apply ext_coeff; intro k; by_cases hk : k ∈ S <;> simp [hk]
+
 theorem norm_eq_norm_modeProj_add_compl (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ m) :
     ‖g‖ = ‖modeProj S g‖ + ‖modeProj Sᶜ g‖ := by
   rw [← g.tsum_norm_mul_weight, ← (modeProj S g).tsum_norm_mul_weight,
@@ -511,10 +572,12 @@ def inclusion {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm 
 @[simp, grind =] theorem coeff_inclusion {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (g : DuchonRobertSpacetime d ρ₂ m₂) (k : Fin d → ℤ) :
     (inclusion hρ hm g).coeff k = g.coeff k := by simp [inclusion]
+
 @[simp, grind =] theorem slice_inclusion {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (g : DuchonRobertSpacetime d ρ₂ m₂) (t : Ici (0 : ℝ)) :
     (inclusion hρ hm g).slice t = duchonRobertInclusion hρ hm (g.slice t) := by
   apply space_ext_coeff; intro k; simp
+
 /-- `inclusion hρ hm` is norm-contractive. -/
 theorem norm_inclusion_le {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (g : DuchonRobertSpacetime d ρ₂ m₂) : ‖inclusion hρ hm g‖ ≤ ‖g‖ := by
@@ -523,11 +586,13 @@ theorem norm_inclusion_le {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤
     g.summable_norm_mul_weight
   rw [coeff_inclusion]
   exact mul_le_mul_of_nonneg_left (duchonRobertWeight_mono hρ hm k) (norm_nonneg _)
+
 /-- Operator norm bound `‖inclusion hρ hm‖ ≤ 1`. -/
 theorem opNorm_inclusion_le {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂) :
     ‖inclusion (d := d) hρ hm‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun g ↦ by
     simpa only [one_mul] using norm_inclusion_le hρ hm g
+
 theorem inclusion_modeProj {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (S : Set (Fin d → ℤ)) (g : DuchonRobertSpacetime d ρ₂ m₂) :
     inclusion hρ hm (modeProj S g) = modeProj S (inclusion hρ hm g) := by
@@ -542,9 +607,11 @@ def ofProd (a : Ici (0 : ℝ) →ᵇ ℂ) (f : DuchonRobertSpace d ρ m) :
 
 @[simp, grind =] theorem coeff_ofProd (a : Ici (0 : ℝ) →ᵇ ℂ) (f : DuchonRobertSpace d ρ m)
     (k : Fin d → ℤ) : (ofProd a f).coeff k = f.coeff k • a := by simp [ofProd]
+
 @[simp, grind =] theorem slice_ofProd (a : Ici (0 : ℝ) →ᵇ ℂ) (f : DuchonRobertSpace d ρ m)
     (t : Ici (0 : ℝ)) : (ofProd a f).slice t = a t • f := by
   apply space_ext_coeff; intro k; simp [mul_comm]
+
 @[simp] theorem norm_ofProd (a : Ici (0 : ℝ) →ᵇ ℂ) (f : DuchonRobertSpace d ρ m) :
     ‖ofProd a f‖ = ‖a‖ * ‖f‖ := by
   rw [← tsum_norm_mul_weight, ← space_tsum_norm_mul_weight f, ← tsum_mul_left]
@@ -560,20 +627,26 @@ sending a stationary profile `f` to `t ↦ f`. -/
   norm_map' f := by simp [norm_ofProd]
 
 theorem constTime_eq_ofProd (f : DuchonRobertSpace d ρ m) : constTime f = ofProd 1 f := rfl
+
 @[simp, grind =] theorem coeff_constTime (f : DuchonRobertSpace d ρ m) (k : Fin d → ℤ) :
     (constTime f).coeff k = BoundedContinuousFunction.const (Ici (0 : ℝ)) (f.coeff k) := by
   ext t; simp [constTime, smul_eq_mul]
+
 @[simp, grind =] theorem slice_constTime (f : DuchonRobertSpace d ρ m) (t : Ici (0 : ℝ)) :
     (constTime f).slice t = f := by simp [constTime]
+
 /-- `constTime` is isometric: `‖constTime f‖ = ‖f‖`. -/
 theorem norm_constTime (f : DuchonRobertSpace d ρ m) : ‖constTime f‖ = ‖f‖ :=
   constTime.norm_map f
 
 /-- Unit element `1 = constTime 1` in `DuchonRobertSpacetime d ρ m`. -/
 instance instOne : One (DuchonRobertSpacetime d ρ m) where one := constTime 1
+
 theorem one_def : (1 : DuchonRobertSpacetime d ρ m) = constTime 1 := rfl
+
 @[simp, grind =] theorem slice_one (t : Ici (0 : ℝ)) :
     (1 : DuchonRobertSpacetime d ρ m).slice t = 1 := by simp [one_def]
+
 /-- `constTime` maps `1` to `1`. -/
 theorem constTime_one : constTime (1 : DuchonRobertSpace d ρ m) = 1 := rfl
 
@@ -739,9 +812,11 @@ instance instNormedAlgebra : NormedAlgebra ℂ (DuchonRobertSpacetime d ρ m) :=
 @[simp] theorem single_mul_single (k₁ k₂ : Fin d → ℤ) (a b : Ici (0 : ℝ) →ᵇ ℂ) :
     single (d := d) (ρ := ρ) (m := m) k₁ a * single k₂ b = single (k₁ + k₂) (a * b) := by
   apply ext_slice; intro t; simp
+
 /-- `constTime` preserves multiplication when `[Fact (0 ≤ ρ)]`. -/
 theorem constTime_mul (f₁ f₂ : DuchonRobertSpace d ρ m) :
     constTime (f₁ * f₂) = constTime f₁ * constTime f₂ := by apply ext_slice; intro t; simp
+
 /-- Product formula `(a ⊗ f₁) * (b ⊗ f₂) = (a * b) ⊗ (f₁ * f₂)`. -/
 theorem ofProd_mul_ofProd (a b : Ici (0 : ℝ) →ᵇ ℂ) (f₁ f₂ : DuchonRobertSpace d ρ m) :
     ofProd a f₁ * ofProd b f₂ = ofProd (a * b) (f₁ * f₂) := by
@@ -839,12 +914,14 @@ def partialDeriv (L : Fin d → ℝ) (i : Fin d) :
     (partialDeriv L i g).coeff k =
       (2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ) / (L i : ℂ)) • g.coeff k := by
   simp [partialDeriv]
+
 /-- Pointwise evaluation formula for `(partialDeriv L i g).coeff k t`. -/
 theorem coeff_partialDeriv_apply (L : Fin d → ℝ) (i : Fin d)
     (g : DuchonRobertSpacetime d ρ (m + 1)) (k : Fin d → ℤ) (t : Ici (0 : ℝ)) :
     (partialDeriv L i g).coeff k t =
       (2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ) / (L i : ℂ)) * g.coeff k t := by
   simp [smul_eq_mul]
+
 @[simp, grind =] theorem slice_partialDeriv (L : Fin d → ℝ) (i : Fin d)
     (g : DuchonRobertSpacetime d ρ (m + 1)) (t : Ici (0 : ℝ)) :
     (partialDeriv L i g).slice t = duchonRobertPartial L i (g.slice t) := by
@@ -877,11 +954,13 @@ theorem norm_partialDeriv_le_self {L : Fin d → ℝ} {i : Fin d} (hL : 2 * Real
 theorem partialDeriv_constTime (L : Fin d → ℝ) (i : Fin d) (f : DuchonRobertSpace d ρ (m + 1)) :
     partialDeriv L i (constTime f) = constTime (duchonRobertPartial L i f) := by
   apply ext_slice; intro t; simp
+
 /-- `partialDeriv L i` commutes with `modeProj S`. -/
 theorem partialDeriv_modeProj (L : Fin d → ℝ) (i : Fin d) (S : Set (Fin d → ℤ))
     (g : DuchonRobertSpacetime d ρ (m + 1)) :
     partialDeriv L i (modeProj S g) = modeProj S (partialDeriv L i g) := by
   apply ext_coeff; intro k; by_cases hk : k ∈ S <;> simp [hk]
+
 /-- `partialDeriv L i` commutes with monotone inclusions. -/
 theorem partialDeriv_inclusion {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (L : Fin d → ℝ) (i : Fin d) (g : DuchonRobertSpacetime d ρ₂ (m₂ + 1)) :
@@ -1118,12 +1197,15 @@ theorem summable_bieleckiNorm (T Λ : ℝ) (g : DuchonRobertSpacetime d ρ m) :
 theorem hasSum_bieleckiNorm (T Λ : ℝ) (g : DuchonRobertSpacetime d ρ m) :
     HasSum (fun k : Fin d → ℤ ↦ duchonRobertWeight d ρ m k * bieleckiModeSup T Λ (g.coeff k))
       (bieleckiNorm T Λ g) := (summable_bieleckiNorm T Λ g).hasSum
+
 /-- Nonnegativity of `bieleckiNorm`. -/
 theorem bieleckiNorm_nonneg (T Λ : ℝ) (g : DuchonRobertSpacetime d ρ m) :
     0 ≤ bieleckiNorm T Λ g :=
   tsum_nonneg fun k ↦ mul_nonneg (duchonRobertWeight_nonneg _ _ _ k) (bieleckiModeSup_nonneg _ _ _)
+
 @[simp] theorem bieleckiNorm_zero (T Λ : ℝ) :
     bieleckiNorm T Λ (0 : DuchonRobertSpacetime d ρ m) = 0 := by simp [bieleckiNorm_def]
+
 @[simp] theorem bieleckiNorm_neg (T Λ : ℝ) (g : DuchonRobertSpacetime d ρ m) :
     bieleckiNorm T Λ (-g) = bieleckiNorm T Λ g := by simp [bieleckiNorm_def]
 

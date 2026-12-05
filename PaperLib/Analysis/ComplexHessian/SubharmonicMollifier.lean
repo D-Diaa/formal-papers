@@ -85,14 +85,17 @@ $c_2(\varphi) = \frac{1}{2 \dim E} \int_E \|y\|^2 \varphi(y)\,\mathrm{d}y$ of a 
 $\varphi : E \to \mathbb{R}$. -/
 def mollifierSecondMomentConst (φ : E → ℝ) : ℝ :=
   (1 / (2 * (Module.finrank ℝ E : ℝ))) * ∫ y : E, ‖y‖ ^ 2 * φ y
+
 /-- Definitional formula for `MeasureTheory.mollifierSecondMomentConst`. -/
 theorem mollifierSecondMomentConst_def (φ : E → ℝ) :
     mollifierSecondMomentConst φ =
       (1 / (2 * (Module.finrank ℝ E : ℝ))) * ∫ y : E, ‖y‖ ^ 2 * φ y := by rfl
+
 /-- Nonnegativity $c_2(\varphi) \ge 0$ whenever $\varphi \ge 0$. -/
 theorem mollifierSecondMomentConst_nonneg (hφ : ∀ y, 0 ≤ φ y) :
     0 ≤ mollifierSecondMomentConst φ :=
   mul_nonneg (by positivity) (integral_nonneg fun y ↦ mul_nonneg (sq_nonneg _) (hφ y))
+
 /-- Strict positivity $c_2(\varphi) > 0$ on a nontrivial space for a continuous nonnegative kernel
 supported in $B_1(0)$ with $\varphi(0) > 0$. -/
 theorem mollifierSecondMomentConst_pos [Nontrivial E] (hφ_cont : Continuous φ)
@@ -111,12 +114,14 @@ theorem mollifierSecondMomentConst_pos [Nontrivial E] (hφ_cont : Continuous φ)
   exact ((continuous_norm.pow 2).mul hφ_cont).integral_pos_of_hasCompactSupport_nonneg_ne_zero
     ((rescaledMollifier_one φ ▸ hasCompactSupport_rescaledMollifier zero_lt_one hφ_supp).mul_left)
     (fun y ↦ mul_nonneg (sq_nonneg _) (hφ_nn y)) hy₀_pos.ne'
+
 /-- Strict positivity $c_2(\widetilde{\Phi}_E) > 0$ for `MeasureTheory.normalizedRadialBump`. -/
 theorem mollifierSecondMomentConst_normalizedRadialBump_pos [Nontrivial E] :
     0 < mollifierSecondMomentConst (normalizedRadialBump : E → ℝ) :=
   mollifierSecondMomentConst_pos (contDiff_normalizedRadialBump (n := 0)).continuous
     normalizedRadialBump_nonneg (fun _ ↦ normalizedRadialBump_eq_zero_of_one_le_norm)
     normalizedRadialBump_pos_at_zero
+
 /-- Quadratic Haar dilation scaling
 $\int_E \|y\|^2 \varphi_\delta(y)\,\mathrm{d}y = \delta^2 \int_E \|y\|^2 \varphi(y)\,\mathrm{d}y$
 for $\delta > 0$. -/
@@ -140,13 +145,17 @@ end SecondMoment
 section RadialPotential1D
 private def radialDiffProfile (d : ℕ) (η : ℝ → ℝ) (ε t : ℝ) : ℝ :=
   η t - ε ^ (-(d : ℝ)) * η (t / ε ^ 2)
+
 private def radialPotentialDeriv (d : ℕ) (η : ℝ → ℝ) (ε u : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ s in (0 : ℝ)..1, s ^ (d - 1) * radialDiffProfile d η ε (s ^ 2 * u)
+
 private def radialPotential (d : ℕ) (η : ℝ → ℝ) (ε u : ℝ) : ℝ :=
   ∫ v in u..1, (-radialPotentialDeriv d η ε v)
+
 private lemma contDiff_radialDiffProfile {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hη : ContDiff ℝ 1 η) :
     ContDiff ℝ 1 (radialDiffProfile d η ε) :=
   hη.sub (contDiff_const.mul (hη.comp (contDiff_id.div_const (ε ^ 2))))
+
 private lemma hasDerivAt_radialPotentialDeriv {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hη : ContDiff ℝ 1 η) (u : ℝ) :
     HasDerivAt (radialPotentialDeriv d η ε)
@@ -173,6 +182,7 @@ private lemma hasDerivAt_radialPotentialDeriv {d : ℕ} {η : ℝ → ℝ} {ε :
       rw [← pow_add, show d - 1 + 2 = d + 1 by omega]
     rw [h1.unique h2, ← hpow]; ring
   have hmul := hdiff.const_mul (1 / 2 : ℝ); simp_rw [hpart] at hmul; exact hmul
+
 private lemma contDiff_radialPotentialDeriv {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hη : ContDiff ℝ 1 η) : ContDiff ℝ 1 (radialPotentialDeriv d η ε) := by
   have hh : ContDiff ℝ 1 (radialDiffProfile d η ε) := contDiff_radialDiffProfile hη
@@ -185,6 +195,7 @@ private lemma contDiff_radialPotentialDeriv {d : ℕ} {η : ℝ → ℝ} {ε : �
   exact continuous_const.mul (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     ((continuous_snd.pow (d + 1)).mul
       ((hh.continuous_deriv le_rfl).comp ((continuous_snd.pow 2).mul continuous_fst))) 0 1)
+
 private lemma hasDerivAt_radialPotential {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hη : ContDiff ℝ 1 η) (u : ℝ) :
     HasDerivAt (radialPotential d η ε) (radialPotentialDeriv d η ε u) u := by
@@ -194,6 +205,7 @@ private lemma hasDerivAt_radialPotential {d : ℕ} {η : ℝ → ℝ} {ε : ℝ}
     (hcont.intervalIntegrable u 1)
     (hcont.stronglyMeasurableAtFilter volume (𝓝 u)) hcont.continuousAt
   rw [neg_neg] at h1; exact h1
+
 private lemma contDiff_radialPotential {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hη : ContDiff ℝ 1 η) : ContDiff ℝ 2 (radialPotential d η ε) := by
   rw [show (2 : WithTop ℕ∞) = 1 + 1 by rfl, contDiff_succ_iff_deriv]
@@ -201,6 +213,7 @@ private lemma contDiff_radialPotential {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (
   rw [show deriv (radialPotential d η ε) = radialPotentialDeriv d η ε from
     funext fun u ↦ (hasDerivAt_radialPotential hd hη u).deriv]
   exact contDiff_radialPotentialDeriv hd hη
+
 private lemma radialPotential_ode {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hη : ContDiff ℝ 1 η) (u : ℝ) :
     4 * u * deriv (deriv (radialPotential d η ε)) u +
@@ -238,6 +251,7 @@ private lemma radialPotential_ode {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 
     exact intervalIntegral.integral_congr fun s _ ↦ by ring
   rw [hlhs, hrhs, one_pow, one_mul, one_pow, one_mul, zero_pow (by omega), zero_mul, sub_zero]
     at hibp; linarith
+
 private lemma integral_pow_mul_radial_change {d : ℕ} {η : ℝ → ℝ} (hd : 1 ≤ d) {a : ℝ} (ha : 0 < a) :
     ∫ s in (0 : ℝ)..1, s ^ (d - 1) * η ((a * s) ^ 2) =
       (a ^ d)⁻¹ * ∫ t in (0 : ℝ)..a, t ^ (d - 1) * η (t ^ 2) := by
@@ -257,6 +271,7 @@ private lemma integral_pow_mul_radial_change {d : ℕ} {η : ℝ → ℝ} (hd : 
     _ = ∫ t in (0 : ℝ)..a, t ^ (d - 1) * η (t ^ 2) := by
           rw [← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
   rw [← hmul, inv_mul_cancel_left₀ (pow_ne_zero d ha.ne')]
+
 private lemma radialPotentialDeriv_eq_neg_integral_of_pos {d : ℕ} {η : ℝ → ℝ} {ε : ℝ}
     (hd : 1 ≤ d) (hε : 0 < ε) (hη_cont : Continuous η) {u : ℝ} (hu : 0 < u) :
     radialPotentialDeriv d η ε u =
@@ -293,6 +308,7 @@ private lemma radialPotentialDeriv_eq_neg_integral_of_pos {d : ℕ} {η : ℝ �
       ∫ t in (0 : ℝ)..(r / ε), t ^ (d - 1) * η (t ^ 2) =
       -∫ t in r..(r / ε), t ^ (d - 1) * η (t ^ 2) := by linarith
   rw [hsub]; dsimp only [r]; ring
+
 private lemma radialPotentialDeriv_nonpos {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hη_cont : Continuous η) (hη_nn : ∀ t, 0 ≤ η t)
     {u : ℝ} (hu : 0 ≤ u) : radialPotentialDeriv d η ε u ≤ 0 := by
@@ -312,6 +328,7 @@ private lemma radialPotentialDeriv_nonpos {d : ℕ} {η : ℝ → ℝ} {ε : ℝ
     exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity))
       (intervalIntegral.integral_nonneg hle fun t ht ↦
         mul_nonneg (pow_nonneg (hr.le.trans ht.1) _) (hη_nn _))
+
 private lemma radialPotentialDeriv_eq_zero_of_one_le {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hη_cont : Continuous η) (hη_supp : ∀ t, 1 ≤ t → η t = 0)
     {u : ℝ} (hu : 1 ≤ u) : radialPotentialDeriv d η ε u = 0 := by
@@ -321,6 +338,7 @@ private lemma radialPotentialDeriv_eq_zero_of_one_le {d : ℕ} {η : ℝ → ℝ
   rw [(intervalIntegral.integral_congr fun t ht ↦ by
     rw [Set.uIcc_of_le hle] at ht; have ht1 : 1 ≤ t := hr1.trans ht.1
     rw [hη_supp (t ^ 2) (by nlinarith), mul_zero]).trans intervalIntegral.integral_zero, mul_zero]
+
 private lemma radialPotential_nonneg {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hη_cont : Continuous η) (hη_nn : ∀ t, 0 ≤ η t)
     (hη_supp : ∀ t, 1 ≤ t → η t = 0) {u : ℝ} (hu : 0 ≤ u) : 0 ≤ radialPotential d η ε u := by
@@ -332,6 +350,7 @@ private lemma radialPotential_nonneg {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd
       rw [Set.uIcc_of_ge h1u] at hv
       rw [radialPotentialDeriv_eq_zero_of_one_le hd hε0 hε1 hη_cont hη_supp hv.1, neg_zero]).trans
       intervalIntegral.integral_zero).ge
+
 private lemma radialPotential_eq_zero_of_one_le {d : ℕ} {η : ℝ → ℝ} {ε : ℝ} (hd : 1 ≤ d)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hη_cont : Continuous η) (hη_supp : ∀ t, 1 ≤ t → η t = 0)
     {u : ℝ} (hu : 1 ≤ u) : radialPotential d η ε u = 0 :=
@@ -352,6 +371,7 @@ def radialMollifierPotential (η : ℝ → ℝ) (ε δ : ℝ) (y : E) : ℝ :=
     ∫ v in (‖δ⁻¹ • y‖ ^ 2)..1,
       -((1 / 2 : ℝ) * ∫ s in (0 : ℝ)..1, s ^ (Module.finrank ℝ E - 1) *
         (η (s ^ 2 * v) - ε ^ (-(Module.finrank ℝ E : ℝ)) * η (s ^ 2 * v / ε ^ 2)))
+
 /-- Definitional formula for `MeasureTheory.radialMollifierPotential`. -/
 theorem radialMollifierPotential_def (η : ℝ → ℝ) (ε δ : ℝ) :
     (radialMollifierPotential η ε δ : E → ℝ) = fun y ↦
@@ -359,6 +379,7 @@ theorem radialMollifierPotential_def (η : ℝ → ℝ) (ε δ : ℝ) :
         ∫ v in (‖δ⁻¹ • y‖ ^ 2)..1,
           -((1 / 2 : ℝ) * ∫ s in (0 : ℝ)..1, s ^ (Module.finrank ℝ E - 1) *
             (η (s ^ 2 * v) - ε ^ (-(Module.finrank ℝ E : ℝ)) * η (s ^ 2 * v / ε ^ 2))) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.radialMollifierPotential`. -/
 @[simp, grind =] theorem radialMollifierPotential_apply (η : ℝ → ℝ) (ε δ : ℝ) (y : E) :
     radialMollifierPotential η ε δ y =
@@ -366,6 +387,7 @@ theorem radialMollifierPotential_def (η : ℝ → ℝ) (ε δ : ℝ) :
         ∫ v in (‖δ⁻¹ • y‖ ^ 2)..1,
           -((1 / 2 : ℝ) * ∫ s in (0 : ℝ)..1, s ^ (Module.finrank ℝ E - 1) *
             (η (s ^ 2 * v) - ε ^ (-(Module.finrank ℝ E : ℝ)) * η (s ^ 2 * v / ε ^ 2))) := by rfl
+
 private lemma radialMollifierPotential_eq_radialPotential (η : ℝ → ℝ) (ε δ : ℝ) (y : E) :
     radialMollifierPotential η ε δ y =
       δ ^ (2 - (Module.finrank ℝ E : ℝ)) *
@@ -382,6 +404,7 @@ theorem radialMollifierPotential_nonneg [Nontrivial E] (hε0 : 0 < ε) (hε1 : �
     0 ≤ radialMollifierPotential η ε δ y :=
   mul_nonneg (Real.rpow_nonneg hδ.le _)
     (radialPotential_nonneg Module.finrank_pos hε0 hε1 hη_cont hη_nn hη_supp (sq_nonneg _))
+
 /-- Support vanishing $w_{\varepsilon, \delta}(y) = 0$ whenever $\|y\| \ge \delta$. -/
 theorem radialMollifierPotential_eq_zero_of_le_norm [Nontrivial E] (hε0 : 0 < ε) (hε1 : ε < 1)
     (hδ : 0 < δ) (hη_cont : Continuous η) (hη_supp : ∀ t, 1 ≤ t → η t = 0)
@@ -391,11 +414,13 @@ theorem radialMollifierPotential_eq_zero_of_le_norm [Nontrivial E] (hε0 : 0 < �
   rw [radialMollifierPotential_eq_radialPotential,
     radialPotential_eq_zero_of_one_le Module.finrank_pos hε0 hε1 hη_cont hη_supp (by nlinarith),
     mul_zero]
+
 /-- $C^2$ regularity of `MeasureTheory.radialMollifierPotential` on $E$. -/
 theorem contDiff_radialMollifierPotential [Nontrivial E] (hη : ContDiff ℝ 1 η) (ε δ : ℝ) :
     ContDiff ℝ 2 (radialMollifierPotential η ε δ : E → ℝ) :=
   contDiff_const.mul ((contDiff_radialPotential Module.finrank_pos hη).comp
     ((contDiff_norm_sq ℝ).comp (contDiff_id.const_smul δ⁻¹)))
+
 /-- Exact Laplacian identity
 $\Delta w_{\varepsilon, \delta}(y) = \varphi_\delta(y) - \varphi_{\varepsilon\delta}(y)$
 for $\varphi(y) = \eta(\|y\|^2)$ in every dimension $\dim E \ge 1$. -/
@@ -438,12 +463,15 @@ private lemma exists_closedBall_subset_of_mem_shrunkDomain {X : Type*} [PseudoMe
     refine ⟨(δ + infDist x Ωᶜ) / 2, by linarith, fun y hy ↦ notMem_compl_iff.mp <|
       notMem_of_dist_lt_infDist <| ((dist_comm x y).trans_le (mem_closedBall.mp hy)).trans_lt
         (by linarith)⟩
+
 private lemma continuous_of_radial_profile {E : Type*} [SeminormedAddCommGroup E] {φ : E → ℝ}
     {η : ℝ → ℝ} (hη : Continuous η) (hφ : ∀ z : E, φ z = η (‖z‖ ^ 2)) : Continuous φ :=
   (show φ = fun z ↦ η (‖z‖ ^ 2) from funext hφ) ▸ hη.comp (continuous_norm.pow 2)
+
 private lemma nonneg_of_radial_profile {E : Type*} [NormedAddCommGroup E] {φ : E → ℝ} {η : ℝ → ℝ}
     (hη_nn : ∀ t, 0 ≤ η t) (hφ : ∀ z : E, φ z = η (‖z‖ ^ 2)) (z : E) : 0 ≤ φ z :=
   hφ z ▸ hη_nn _
+
 private lemma eq_zero_of_one_le_norm_of_radial_profile {E : Type*} [NormedAddCommGroup E]
     {φ : E → ℝ} {η : ℝ → ℝ} (hη_supp : ∀ t, 1 ≤ t → η t = 0) (hφ : ∀ z : E, φ z = η (‖z‖ ^ 2))
     (z : E) (hz : 1 ≤ ‖z‖) : φ z = 0 := by
@@ -904,15 +932,19 @@ theorem setIntegral_shrunkDomain_two_mul_radialMollification_sub_le [Nontrivial 
 
 private def normalizedRadialBumpProfile (t : ℝ) : ℝ :=
   (∫ y : E, radialSmoothBump y)⁻¹ * expNegInvGlue (1 - t)
+
 private lemma contDiff_normalizedRadialBumpProfile :
     ContDiff ℝ 1 (normalizedRadialBumpProfile (E := E)) :=
   contDiff_const.mul ((expNegInvGlue.contDiff (n := 1)).comp (contDiff_const.sub contDiff_id))
+
 private lemma normalizedRadialBumpProfile_nonneg (t : ℝ) :
     0 ≤ normalizedRadialBumpProfile (E := E) t :=
   mul_nonneg (inv_nonneg.mpr (integral_radialSmoothBump_pos (E := E)).le) (expNegInvGlue.nonneg _)
+
 private lemma normalizedRadialBumpProfile_eq_zero {t : ℝ} (ht : 1 ≤ t) :
     normalizedRadialBumpProfile (E := E) t = 0 := by
   rw [normalizedRadialBumpProfile, expNegInvGlue.zero_of_nonpos (by linarith), mul_zero]
+
 private lemma normalizedRadialBump_eq_profile (z : E) :
     normalizedRadialBump z = normalizedRadialBumpProfile (E := E) (‖z‖ ^ 2) := by
   rw [normalizedRadialBump_apply, radialSmoothBump_apply, normalizedRadialBumpProfile]
@@ -1187,19 +1219,24 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Explicit $C^2$ radial annular subharmonic witness
 $u_{r_0}(x) = (\max(\|x\|^2 - r_0^2, 0))^3$. -/
 def radialAnnularSubharmonic (r₀ : ℝ) (x : E) : ℝ := (max (‖x‖ ^ 2 - r₀ ^ 2) 0) ^ 3
+
 /-- Definitional formula for `MeasureTheory.radialAnnularSubharmonic`. -/
 theorem radialAnnularSubharmonic_def (r₀ : ℝ) :
     (radialAnnularSubharmonic r₀ : E → ℝ) = fun x ↦ (max (‖x‖ ^ 2 - r₀ ^ 2) 0) ^ 3 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.radialAnnularSubharmonic`. -/
 @[simp, grind =] theorem radialAnnularSubharmonic_apply (r₀ : ℝ) (x : E) :
     radialAnnularSubharmonic r₀ x = (max (‖x‖ ^ 2 - r₀ ^ 2) 0) ^ 3 := by rfl
+
 /-- Pointwise nonnegativity $u_{r_0}(x) \ge 0$. -/
 theorem radialAnnularSubharmonic_nonneg (r₀ : ℝ) (x : E) : 0 ≤ radialAnnularSubharmonic r₀ x :=
   pow_nonneg (le_max_right _ _) 3
+
 /-- Vanishing $u_{r_0}(x) = 0$ on the closed ball $\|x\| \le r_0$ ($r_0 \ge 0$). -/
 theorem radialAnnularSubharmonic_eq_zero_of_norm_le {r₀ : ℝ} (hr₀ : 0 ≤ r₀) {x : E}
     (hx : ‖x‖ ≤ r₀) : radialAnnularSubharmonic r₀ x = 0 := by
   rw [radialAnnularSubharmonic_apply, max_eq_right (by nlinarith [norm_nonneg x])]; norm_num
+
 /-- Strict positivity $u_{r_0}(x) > 0$ outside the closed ball $\|x\| > r_0$ ($r_0 \ge 0$). -/
 theorem radialAnnularSubharmonic_pos_of_norm_gt {r₀ : ℝ} (hr₀ : 0 ≤ r₀) {x : E}
     (hx : r₀ < ‖x‖) : 0 < radialAnnularSubharmonic r₀ x := by
@@ -1213,6 +1250,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 theorem contDiff_radialAnnularSubharmonic (r₀ : ℝ) :
     ContDiff ℝ 2 (radialAnnularSubharmonic r₀ : E → ℝ) :=
   contDiff_posCube.comp ((contDiff_norm_sq ℝ).sub contDiff_const)
+
 /-- Nonnegativity of the Laplacian $\Delta u_{r_0}(x) \ge 0$ everywhere on a finite-dimensional
 real inner product space. -/
 theorem laplacian_radialAnnularSubharmonic_nonneg [FiniteDimensional ℝ E] (r₀ : ℝ) (x : E) :
@@ -1225,6 +1263,7 @@ theorem laplacian_radialAnnularSubharmonic_nonneg [FiniteDimensional ℝ E] (r�
     mul_nonneg (by positivity) (mul_nonneg (by norm_num) (le_max_right _ _))
   have h2 : 0 ≤ 2 * (Module.finrank ℝ E : ℝ) * (3 * (max (‖x‖ ^ 2 - r₀ ^ 2) 0) ^ 2) := by positivity
   linarith
+
 /-- Vanishing $\Delta u_{r_0}(x) = 0$ on the open ball $\|x\| < r_0$ ($r_0 \ge 0$). -/
 theorem laplacian_radialAnnularSubharmonic_eq_zero_of_norm_lt [FiniteDimensional ℝ E]
     {r₀ : ℝ} (hr₀ : 0 ≤ r₀) {x : E} (hx : ‖x‖ < r₀) :

@@ -39,6 +39,7 @@ namespace PDE.EulerAlignment
 section BanachCalculusHelpers
 
 private abbrev UnitInterval : Type := Set.Icc (-1 / 2 : ℝ) (1 / 2)
+
 private abbrev PhaseSpace : Type := C(UnitInterval, ℝ) × C(UnitInterval, ℝ)
 
 private noncomputable abbrev projUnit : ℝ → UnitInterval :=

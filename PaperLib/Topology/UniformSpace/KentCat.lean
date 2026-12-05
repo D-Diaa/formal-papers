@@ -52,13 +52,18 @@ variable {X : Type u}
 /-- Two `KentConvergence` structures on `X` are equal iff their limit operators agree. -/
 @[ext] lemma ext {ξ τ : KentConvergence X} (h : ∀ F : Filter X, ξ.limit F = τ.limit F) :
     ξ = τ := by cases ξ; cases τ; congr; exact funext h
+
 lemma ext_mem {ξ τ : KentConvergence X}
     (h : ∀ F x, x ∈ ξ.limit F ↔ x ∈ τ.limit F) : ξ = τ := ext fun F ↦ Set.ext (h F)
+
 @[simp] lemma mk_limit (L : Filter X → Set X) (hL : IsKentSpace L) :
     ({ limit := L, isKent := hL } : KentConvergence X).limit = L := by rfl
+
 lemma mem_of_le (ξ : KentConvergence X) {F G : Filter X} {x : X} (hx : x ∈ ξ.limit G)
     (hFG : F ≤ G) : x ∈ ξ.limit F := ξ.isKent.1 hFG hx
+
 lemma mem_pure (ξ : KentConvergence X) (x : X) : x ∈ ξ.limit (pure x) := ξ.isKent.2 x
+
 @[simp, grind .] lemma mem_limit_bot (ξ : KentConvergence X) (x : X) : x ∈ ξ.limit ⊥ := by
   rw [ξ.isKent.apply_bot]; trivial
 
@@ -98,33 +103,43 @@ instance instCompleteLattice : CompleteLattice (KentConvergence X) where
 
 /-- `ξ ≤ τ` in `KentConvergence X` iff `ξ.limit F ⊆ τ.limit F` for every filter `F`. -/
 lemma le_iff {ξ τ : KentConvergence X} : ξ ≤ τ ↔ ∀ F : Filter X, ξ.limit F ⊆ τ.limit F := by rfl
+
 /-- Membership in discrete `⊥ : KentConvergence X` characterizes filters finer than `pure x`. -/
 @[simp, grind =] lemma mem_bot_limit_iff {F : Filter X} {x : X} :
     x ∈ (⊥ : KentConvergence X).limit F ↔ F ≤ pure x := by rfl
+
 /-- Every filter converges to every point in antidiscrete `⊤ : KentConvergence X`. -/
 @[simp, grind .] lemma mem_top_limit (F : Filter X) (x : X) :
     x ∈ (⊤ : KentConvergence X).limit F := by trivial
+
 @[simp, grind =] lemma mem_inf_limit_iff {ξ τ : KentConvergence X} {F : Filter X} {x : X} :
     x ∈ (ξ ⊓ τ).limit F ↔ x ∈ ξ.limit F ∧ x ∈ τ.limit F := by rfl
+
 @[simp, grind =] lemma mem_sup_limit_iff {ξ τ : KentConvergence X} {F : Filter X} {x : X} :
     x ∈ (ξ ⊔ τ).limit F ↔ x ∈ ξ.limit F ∨ x ∈ τ.limit F := by rfl
+
 /-- Membership in `sInf Ξ` of Kent convergences. -/
 @[simp, grind =] lemma mem_sInf_limit_iff {Ξ : Set (KentConvergence X)} {F : Filter X} {x : X} :
     x ∈ (sInf Ξ).limit F ↔ ∀ ξ ∈ Ξ, x ∈ ξ.limit F := by exact Set.mem_iInter₂
+
 /-- Membership in `⨅ i, ξ i` of Kent convergences. -/
 @[simp, grind =] lemma mem_iInf_limit_iff {ι : Sort*} {ξ : ι → KentConvergence X} {F : Filter X}
     {x : X} : x ∈ (⨅ i, ξ i).limit F ↔ ∀ i, x ∈ (ξ i).limit F := by simp [iInf]
+
 @[simp, grind =] lemma mem_sSup_limit_iff {Ξ : Set (KentConvergence X)} {F : Filter X} {x : X} :
     x ∈ (sSup Ξ).limit F ↔ (∃ ξ ∈ Ξ, x ∈ ξ.limit F) ∨ F ≤ pure x := by
   change x ∈ (⋃ ξ ∈ Ξ, ξ.limit F) ∪ {x : X | F ≤ pure x} ↔ _; simp
+
 /-- On a nonempty family `Ξ`, `sSup Ξ` limits are the union of member limits. -/
 lemma mem_sSup_limit_iff_of_nonempty {Ξ : Set (KentConvergence X)} (hΞ : Ξ.Nonempty)
     {F : Filter X} {x : X} : x ∈ (sSup Ξ).limit F ↔ ∃ ξ ∈ Ξ, x ∈ ξ.limit F := by
   rcases hΞ with ⟨ξ₀, hξ₀⟩; rw [mem_sSup_limit_iff]
   exact ⟨fun h ↦ h.elim id fun hp ↦ ⟨ξ₀, hξ₀, ξ₀.mem_of_le (ξ₀.mem_pure x) hp⟩, Or.inl⟩
+
 /-- Membership in `⨆ i, ξ i` of Kent convergences. -/
 @[simp, grind =] lemma mem_iSup_limit_iff {ι : Sort*} {ξ : ι → KentConvergence X} {F : Filter X}
     {x : X} : x ∈ (⨆ i, ξ i).limit F ↔ (∃ i, x ∈ (ξ i).limit F) ∨ F ≤ pure x := by simp [iSup]
+
 lemma mem_iSup_limit_iff_of_nonempty {ι : Sort*} [Nonempty ι] {ξ : ι → KentConvergence X}
     {F : Filter X} {x : X} : x ∈ (⨆ i, ξ i).limit F ↔ ∃ i, x ∈ (ξ i).limit F := by
   rw [mem_iSup_limit_iff]; exact ⟨fun h ↦ h.elim id
@@ -145,22 +160,29 @@ def initialKent (f : X → Y) (τ : KentConvergence Y) : KentConvergence X where
   limit F := {x : X | f x ∈ τ.limit (Filter.map f F)}
   isKent := ⟨fun _ _ hFG _ hx ↦ τ.mem_of_le hx (Filter.map_mono hFG),
     fun x ↦ Set.mem_ofPred_eq.mpr (by rw [Filter.map_pure]; exact τ.mem_pure (f x))⟩
+
 lemma initialKent_def (f : X → Y) (τ : KentConvergence Y) (F : Filter X) :
     (initialKent f τ).limit F = {x : X | f x ∈ τ.limit (Filter.map f F)} := by rfl
+
 @[simp, grind =] lemma mem_initialKent_limit_iff {f : X → Y} {τ : KentConvergence Y}
     {F : Filter X} {x : X} :
     x ∈ (initialKent f τ).limit F ↔ f x ∈ τ.limit (Filter.map f F) := by rfl
+
 @[simp] lemma initialKent_id (ξ : KentConvergence X) : initialKent id ξ = ξ := by ext F x; simp
+
 lemma initialKent_comp (g : Y → Z) (f : X → Y) (σ : KentConvergence Z) :
     initialKent (g ∘ f) σ = initialKent f (initialKent g σ) := by ext F x; simp [Filter.map_map]
+
 /-- `f : X → Y` is continuous from `ξ` to `τ` iff `ξ ≤ initialKent f τ`. -/
 lemma isContinuous_iff_le_initialKent {ξ : KentConvergence X} {τ : KentConvergence Y}
     {f : X → Y} : IsContinuous ξ.limit τ.limit f ↔ ξ ≤ initialKent f τ := by
   rw [KentConvergence.le_iff]; exact ⟨fun h _ _ hx ↦ h hx, fun h _ _ hx ↦ h _ hx⟩
+
 /-- `f : X → Y` is initial from `ξ` to `τ` iff `ξ = initialKent f τ`. -/
 lemma isInitial_iff_eq_initialKent {ξ : KentConvergence X} {τ : KentConvergence Y} {f : X → Y} :
     IsInitial ξ.limit τ.limit f ↔ ξ = initialKent f τ :=
   ⟨fun h ↦ KentConvergence.ext_mem h, fun h _ _ ↦ by rw [h, mem_initialKent_limit_iff]⟩
+
 /-- Universal property of an initial family `⨅ i, initialKent (f i) (τ i)`. -/
 lemma isContinuous_iInf_rng {ι : Sort*} {Z : Type w} {σ : KentConvergence Z} {Y : ι → Type v}
     {τ : ∀ i, KentConvergence (Y i)} {f : ∀ i, X → Y i} {g : Z → X} :
@@ -178,16 +200,20 @@ def finalKent (f : X → Y) (ξ : KentConvergence X) : KentConvergence Y where
   isKent := ⟨fun _ _ hG _ hy ↦ hy.elim (fun hp ↦ Or.inl (hG.trans hp))
       fun ⟨F, x, hx, hfx, hle⟩ ↦ Or.inr ⟨F, x, hx, hfx, hG.trans hle⟩,
     fun _ ↦ Or.inl (Set.mem_ofPred_eq.mpr le_rfl)⟩
+
 lemma finalKent_def (f : X → Y) (ξ : KentConvergence X) (G : Filter Y) :
     (finalKent f ξ).limit G = {y : Y | G ≤ pure y} ∪ {y : Y |
       ∃ (F : Filter X) (x : X), x ∈ ξ.limit F ∧ f x = y ∧ G ≤ Filter.map f F} := by rfl
+
 @[simp, grind =] lemma mem_finalKent_limit_iff {f : X → Y} {ξ : KentConvergence X} {G : Filter Y}
     {y : Y} : y ∈ (finalKent f ξ).limit G ↔ G ≤ pure y ∨
       ∃ (F : Filter X) (x : X), x ∈ ξ.limit F ∧ f x = y ∧ G ≤ Filter.map f F := by rfl
+
 @[simp] lemma finalKent_id (ξ : KentConvergence X) : finalKent id ξ = ξ := by
   ext G y; simp only [mem_finalKent_limit_iff, Filter.map_id, id_eq]
   exact ⟨fun h ↦ h.elim (fun hp ↦ ξ.mem_of_le (ξ.mem_pure y) hp)
     fun ⟨_, _, hx, hxy, hle⟩ ↦ ξ.mem_of_le (hxy ▸ hx) hle, fun hy ↦ Or.inr ⟨G, y, hy, rfl, le_rfl⟩⟩
+
 lemma finalKent_comp (g : Y → Z) (f : X → Y) (ξ : KentConvergence X) :
     finalKent (g ∘ f) ξ = finalKent g (finalKent f ξ) := by
   ext G z; simp only [mem_finalKent_limit_iff]; constructor
@@ -200,6 +226,7 @@ lemma finalKent_comp (g : Y → Z) (f : X → Y) (ξ : KentConvergence X) :
       · exact Or.inl (hle.trans ((Filter.map_mono hp).trans (by rw [Filter.map_pure])))
       · exact Or.inr
           ⟨F, x, hx, rfl, hle.trans (by rw [← Filter.map_map]; exact Filter.map_mono hHf)⟩
+
 /-- `finalKent f ξ ≤ τ` iff `f` is continuous from `ξ` to `τ`. -/
 lemma finalKent_le_iff_isContinuous {f : X → Y} {ξ : KentConvergence X} {τ : KentConvergence Y} :
     finalKent f ξ ≤ τ ↔ IsContinuous ξ.limit τ.limit f := by
@@ -207,15 +234,18 @@ lemma finalKent_le_iff_isContinuous {f : X → Y} {ξ : KentConvergence X} {τ :
   refine ⟨fun h F x hx ↦ h _ (mem_finalKent_limit_iff.mpr (Or.inr ⟨F, x, hx, rfl, le_rfl⟩)),
     fun hf G y hy ↦ (mem_finalKent_limit_iff.mp hy).elim (fun hp ↦ τ.mem_of_le (τ.mem_pure y) hp)
       fun ⟨_, _, hx, hfx, hle⟩ ↦ τ.mem_of_le (hfx ▸ hf hx) hle⟩
+
 /-- `finalKent f` is left adjoint to `initialKent f` in the `KentConvergence` lattice. -/
 lemma galoisConnection_finalKent_initialKent (f : X → Y) :
     GaloisConnection (finalKent f) (initialKent f) :=
   fun _ _ ↦ finalKent_le_iff_isContinuous.trans isContinuous_iff_le_initialKent
+
 lemma isContinuous_finalKent_iff {ξ : KentConvergence X} {σ : KentConvergence Z}
     {f : X → Y} {g : Y → Z} :
     IsContinuous (finalKent f ξ).limit σ.limit g ↔ IsContinuous ξ.limit σ.limit (g ∘ f) := by
   rw [isContinuous_iff_le_initialKent, galoisConnection_finalKent_initialKent f _ _,
     ← initialKent_comp, ← isContinuous_iff_le_initialKent]
+
 /-- Universal property of a final sink `⨆ i, finalKent (g i) (ξ i)`. -/
 lemma isContinuous_iSup_dom {ι : Sort*} {Y : Type v} {Z : Type w} {X : ι → Type u}
     {ξ : ∀ i, KentConvergence (X i)} {g : ∀ i, X i → Y} {τ : KentConvergence Z} {h : Y → Z} :
@@ -228,16 +258,20 @@ variable (X) in
 /-- Kent convergence structure induced by `[TopologicalSpace X]`. -/
 @[expose] def topologicalKent [TopologicalSpace X] : KentConvergence X :=
   ⟨topologicalLimit X, isKentSpace_topologicalLimit⟩
+
 lemma topologicalKent_limit (X : Type u) [TopologicalSpace X] :
     (topologicalKent X).limit = topologicalLimit X := rfl
+
 @[simp, grind =] lemma mem_topologicalKent_limit_iff [TopologicalSpace X] {F : Filter X} {x : X} :
     x ∈ (topologicalKent X).limit F ↔ F ≤ 𝓝 x := Iff.rfl
 
 /-- `x` is isolated in `ξ` if only filters finer than `pure x` converge to `x`. -/
 def IsIsolatedPoint (ξ : KentConvergence X) (x : X) : Prop :=
   ∀ F : Filter X, x ∈ ξ.limit F → F ≤ pure x
+
 @[grind =] lemma isIsolatedPoint_iff {ξ : KentConvergence X} {x : X} :
     IsIsolatedPoint ξ x ↔ ∀ F : Filter X, x ∈ ξ.limit F → F ≤ pure x := by rfl
+
 /-- `x` is isolated in `ξ` iff every proper filter converging to `x` equals `pure x`. -/
 lemma isIsolatedPoint_iff_neBot {ξ : KentConvergence X} {x : X} :
     IsIsolatedPoint ξ x ↔ ∀ F : Filter X, F.NeBot → x ∈ ξ.limit F → F = pure x := by
@@ -247,8 +281,10 @@ lemma isIsolatedPoint_iff_neBot {ξ : KentConvergence X} {x : X} :
     rw [Set.inter_singleton_eq_empty.mpr fun hmem ↦ hxs (Filter.mem_pure.mpr hmem)] at hm
     exact hne.ne (Filter.empty_mem_iff_bot.mp hm)
   · by_cases hb : F = ⊥ <;> [exact hb ▸ bot_le; exact (h F ⟨hb⟩ hx).le]
+
 lemma isIsolatedPoint_bot (x : X) : IsIsolatedPoint (⊥ : KentConvergence X) x :=
   fun _ h ↦ KentConvergence.mem_bot_limit_iff.mp h
+
 /-- In `topologicalKent X`, `x` is isolated iff `{x}` is open. -/
 lemma isIsolatedPoint_topologicalKent_iff_isOpen_singleton [TopologicalSpace X] (x : X) :
     IsIsolatedPoint (topologicalKent X) x ↔ IsOpen ({x} : Set X) := by
@@ -259,12 +295,15 @@ lemma isIsolatedPoint_topologicalKent_iff_isOpen_singleton [TopologicalSpace X] 
 /-- A Kent convergence `ξ` is *prime* if it has at most one non-isolated point. -/
 def IsPrimeConvergence (ξ : KentConvergence X) : Prop :=
   Set.Subsingleton {x : X | ¬ IsIsolatedPoint ξ x}
+
 @[grind =] lemma isPrimeConvergence_iff {ξ : KentConvergence X} :
     IsPrimeConvergence ξ ↔ Set.Subsingleton {x : X | ¬ IsIsolatedPoint ξ x} := by rfl
+
 lemma isPrimeConvergence_of_forall_ne {ξ : KentConvergence X} {x₀ : X}
     (h : ∀ x : X, x ≠ x₀ → IsIsolatedPoint ξ x) : IsPrimeConvergence ξ := by
   intro x hx y hy; by_contra hxy
   rcases eq_or_ne x x₀ with rfl | hnx <;> [exact hy (h y (Ne.symm hxy)); exact hx (h x hnx)]
+
 /-- On a nonempty type `X`, `ξ` is prime iff all points except at most one `x₀` are isolated. -/
 lemma isPrimeConvergence_iff_exists [Nonempty X] {ξ : KentConvergence X} :
     IsPrimeConvergence ξ ↔ ∃ x₀ : X, ∀ x : X, x ≠ x₀ → IsIsolatedPoint ξ x := by
@@ -281,18 +320,22 @@ def primeConvergence (x₀ : X) (P : Filter X → Prop) (hpure : P (pure x₀))
   isKent := ⟨fun _ _ hFG _ hx ↦ hx.elim (fun ⟨h, hP⟩ ↦ Or.inl ⟨h, hmono hFG hP⟩)
       (fun ⟨hne, hp⟩ ↦ Or.inr ⟨hne, hFG.trans hp⟩), fun x ↦ Set.mem_ofPred_eq.mpr
       (by by_cases hx : x = x₀ <;> [exact Or.inl ⟨hx, hx ▸ hpure⟩; exact Or.inr ⟨hx, le_rfl⟩])⟩
+
 @[simp, grind =] lemma mem_primeConvergence_limit_iff {x₀ : X} {P : Filter X → Prop}
     {hpure : P (pure x₀)} {hmono : ∀ ⦃F G : Filter X⦄, F ≤ G → P G → P F} {F : Filter X} {x : X} :
     x ∈ (primeConvergence x₀ P hpure hmono).limit F ↔ (x = x₀ ∧ P F) ∨ (x ≠ x₀ ∧ F ≤ pure x) :=
   by rfl
+
 lemma mem_primeConvergence_limit_self {x₀ : X} {P : Filter X → Prop} {hpure : P (pure x₀)}
     {hmono : ∀ ⦃F G : Filter X⦄, F ≤ G → P G → P F} {F : Filter X} :
     x₀ ∈ (primeConvergence x₀ P hpure hmono).limit F ↔ P F :=
   ⟨fun h ↦ h.elim And.right fun ⟨hne, _⟩ ↦ False.elim (hne rfl), fun hP ↦ Or.inl ⟨rfl, hP⟩⟩
+
 lemma mem_primeConvergence_limit_of_ne {x₀ x : X} (hx : x ≠ x₀) {P : Filter X → Prop}
     {hpure : P (pure x₀)} {hmono : ∀ ⦃F G : Filter X⦄, F ≤ G → P G → P F} {F : Filter X} :
     x ∈ (primeConvergence x₀ P hpure hmono).limit F ↔ F ≤ pure x :=
   ⟨fun h ↦ h.elim (fun h' ↦ False.elim (hx h'.1)) And.right, fun hp ↦ Or.inr ⟨hx, hp⟩⟩
+
 /-- Every `primeConvergence` is a prime Kent convergence. -/
 lemma isPrimeConvergence_primeConvergence (x₀ : X) (P : Filter X → Prop) (hpure : P (pure x₀))
     (hmono : ∀ ⦃F G : Filter X⦄, F ≤ G → P G → P F) :
@@ -301,8 +344,10 @@ lemma isPrimeConvergence_primeConvergence (x₀ : X) (P : Filter X → Prop) (hp
 
 /-- The Sierpiński Kent convergence on `Bool`, induced by `sierpinskiLimit`. -/
 def sierpinskiKent : KentConvergence Bool := ⟨sierpinskiLimit, isKentSpace_sierpinskiLimit⟩
+
 @[simp, grind =] lemma mem_sierpinskiKent_limit_iff {F : Filter Bool} {b : Bool} :
     b ∈ sierpinskiKent.limit F ↔ b = false ∨ ({true} : Set Bool) ∈ F := by rfl
+
 /-- `sierpinskiKent` is a prime Kent convergence. -/
 lemma isPrimeConvergence_sierpinskiKent : IsPrimeConvergence sierpinskiKent :=
   isPrimeConvergence_of_forall_ne fun b hb _ hF ↦ match b with
@@ -312,8 +357,10 @@ lemma isPrimeConvergence_sierpinskiKent : IsPrimeConvergence sierpinskiKent :=
 
 /-- The two-ray Kent convergence on `Fin 3`, induced by `twoRayLimit`. -/
 def twoRayKent : KentConvergence (Fin 3) := ⟨twoRayLimit, isKentSpace_twoRayLimit⟩
+
 @[simp, grind =] lemma mem_twoRayKent_limit_iff {F : Filter (Fin 3)} {x : Fin 3} :
     x ∈ twoRayKent.limit F ↔ F ≤ pure x ∨ (x = 0 ∧ (F ≤ pure 1 ∨ F ≤ pure 2)) := by rfl
+
 /-- `twoRayKent` is a prime Kent convergence. -/
 lemma isPrimeConvergence_twoRayKent : IsPrimeConvergence twoRayKent :=
   isPrimeConvergence_of_forall_ne fun _ hx _ hF ↦
@@ -338,6 +385,7 @@ namespace KentCat
 
 /-- Coercion from an object of `CategoryTheory.KentCat` to its underlying carrier type. -/
 instance instCoeSort : CoeSort KentCat.{u} (Type u) := ⟨KentCat.carrier⟩
+
 /-- Bundle a type `X : Type u` and a `KentConvergence X` into an object of `KentCat.{u}`. -/
 abbrev of (X : Type u) (str : FilterConvergence.KentConvergence X) : KentCat.{u} := ⟨X, str⟩
 
@@ -356,22 +404,30 @@ instance category : Category.{u} KentCat.{u} where
 /-- Coercion of `KentCat.Hom X Y` to functions `X → Y`. -/
 instance instFunLikeHom (X Y : KentCat.{u}) : FunLike (Hom X Y) X Y where
   coe := Hom.toFun; coe_injective f g h := by cases f; cases g; congr
+
 /-- Coercion of morphisms `X ⟶ Y` in `CategoryTheory.KentCat` to functions `X → Y`. -/
 instance instFunLike (X Y : KentCat.{u}) : FunLike (X ⟶ Y) X Y :=
   inferInstanceAs (FunLike (Hom X Y) X Y)
+
 @[simp, defeq, grind =] lemma coe_id (X : KentCat.{u}) : ⇑(𝟙 X : X ⟶ X) = id := rfl
+
 @[simp, defeq, grind =] lemma coe_comp {X Y Z : KentCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     ⇑(f ≫ g) = ⇑g ∘ ⇑f := rfl
+
 @[ext] lemma hom_ext {X Y : KentCat.{u}} {f g : X ⟶ Y} (h : ∀ x : X, f.toFun x = g.toFun x) :
     f = g := Hom.ext (funext h)
+
 @[simp, grind =] lemma toFun_eq_coe {X Y : KentCat.{u}} (f : X ⟶ Y) : f.toFun = ⇑f := rfl
+
 @[simp, grind =] lemma coe_mk {X Y : KentCat.{u}} (f : X → Y)
     (hf : FilterConvergence.IsContinuous X.str.limit Y.str.limit f) : ⇑(⟨f, hf⟩ : X ⟶ Y) = f := rfl
 
 /-- Forgetful functor from `CategoryTheory.KentCat` to `Type u`. -/
 @[expose, simps] def forgetFunctor : KentCat.{u} ⥤ Type u where
   obj X := X; map f := ↾f.toFun
+
 lemma forgetFunctor_def : forgetFunctor.{u} = { obj := fun X ↦ X, map := fun f ↦ ↾f.toFun } := rfl
+
 /-- `CategoryTheory.KentCat.forgetFunctor` is faithful. -/
 instance instFaithfulForgetFunctor : forgetFunctor.{u}.Faithful where
   map_injective {X Y} _ _ h := by ext x; exact ConcreteCategory.congr_hom h x
@@ -392,22 +448,27 @@ lemma isInitialLift_initialKent {ι : Type w} {X : Type u} {Y : ι → KentCat.{
 def fiberToSet (X : Type u) (a : { A : KentCat.{u} // forgetFunctor.{u}.obj A = X }) :
     Set (Filter X × X) :=
   { p : Filter X × X | p.2 ∈ (a.2 ▸ a.1.str : KentConvergence X).limit p.1 }
+
 lemma fiberToSet_def (X : Type u) (a : { A : KentCat.{u} // forgetFunctor.{u}.obj A = X }) :
     fiberToSet X a = { p : Filter X × X | p.2 ∈ (a.2 ▸ a.1.str : KentConvergence X).limit p.1 } :=
   by rfl
+
 @[simp, grind =] lemma mem_fiberToSet (X : Type u)
     (a : { A : KentCat.{u} // forgetFunctor.{u}.obj A = X }) (p : Filter X × X) :
     p ∈ fiberToSet X a ↔ p.2 ∈ (a.2 ▸ a.1.str : KentConvergence X).limit p.1 := by rfl
+
 /-- `CategoryTheory.KentCat.fiberToSet X` is injective, proving fiber smallness. -/
 lemma fiberToSet_injective (X : Type u) : Function.Injective (fiberToSet X) := by
   rintro ⟨⟨C₁, str₁⟩, h₁⟩ ⟨⟨C₂, str₂⟩, h₂⟩ heq
   have hC₁ : C₁ = X := h₁; have hC₂ : C₂ = X := h₂; subst hC₁ hC₂
   exact Subtype.ext (congrArg (KentCat.of C₂)
     (KentConvergence.ext_mem fun F x ↦ by simpa using Set.ext_iff.mp heq (F, x)))
+
 /-- For every `X : Type u`, the `forgetFunctor` fiber over `X` is `u`-small. -/
 instance instSmallFiberForgetFunctor (X : Type u) :
     Small.{u} { A : KentCat.{u} // forgetFunctor.{u}.obj A = X } :=
   small_of_injective (fiberToSet_injective X)
+
 /-- `CategoryTheory.KentCat` is topological over `Type u` via `forgetFunctor`. -/
 instance instTopologicalOverForgetFunctor : TopologicalOver forgetFunctor.{u} where
   toFaithful := inferInstance; small_fiber := instSmallFiberForgetFunctor
@@ -430,21 +491,26 @@ lemma isInitialMorphism_forgetFunctor_iff_isInitial {A B₀ : KentCat.{u}} (m : 
     rw [Filter.map_map, ← Function.comp_apply (f := m.toFun),
       (funext fun z ↦ (hh z).symm : m.toFun ∘ g' = h.toFun)]
     exact h.isContinuous_toFun hz
+
 lemma isInitialInjection_iff_isInitial_and_injective {A B₀ : KentCat.{u}} (m : A ⟶ B₀) :
     IsInitialInjection forgetFunctor.{u} m ↔
       IsInitial A.str.limit B₀.str.limit m.toFun ∧ Function.Injective m.toFun := by
   rw [isInitialInjection_iff, isInitialMorphism_forgetFunctor_iff_isInitial]; rfl
+
 /-- Monomorphisms in `CategoryTheory.KentCat` are morphisms with injective underlying maps. -/
 lemma mono_iff_injective {A B₀ : KentCat.{u}} (m : A ⟶ B₀) :
     Mono m ↔ Function.Injective m.toFun :=
   TopologicalOver.mono_iff_injective_map forgetFunctor.{u} m
+
 /-- Epimorphisms in `CategoryTheory.KentCat` are morphisms with surjective underlying maps. -/
 lemma epi_iff_surjective {X Y : KentCat.{u}} (e : X ⟶ Y) :
     Epi e ↔ Function.Surjective e.toFun :=
   TopologicalOver.epi_iff_surjective_map forgetFunctor.{u} e
+
 theorem strongMono_iff_isInitialInjection {A B₀ : KentCat.{u}} (m : A ⟶ B₀) :
     StrongMono m ↔ IsInitialInjection forgetFunctor.{u} m :=
   TopologicalOver.strongMono_iff_isInitialInjection forgetFunctor.{u} m
+
 /-- Strong monomorphisms in `CategoryTheory.KentCat` are initial injective maps. -/
 theorem strongMono_iff_isInitial_and_injective {A B₀ : KentCat.{u}} (m : A ⟶ B₀) :
     StrongMono m ↔ IsInitial A.str.limit B₀.str.limit m.toFun ∧ Function.Injective m.toFun := by
@@ -453,15 +519,19 @@ theorem strongMono_iff_isInitial_and_injective {A B₀ : KentCat.{u}} (m : A ⟶
 /-- Order isomorphism between `StrongSubobject X` in `KentCat` and `Set X`. -/
 noncomputable def strongSubobjectOrderIso (X : KentCat.{u}) : StrongSubobject X ≃o Set X :=
   TopologicalOver.strongSubobjectOrderIso forgetFunctor.{u} X
+
 lemma strongSubobjectOrderIso_def (X : KentCat.{u}) : strongSubobjectOrderIso X =
     TopologicalOver.strongSubobjectOrderIso forgetFunctor.{u} X := by rfl
+
 @[simp, grind =] lemma strongSubobjectOrderIso_apply (X : KentCat.{u}) (S : StrongSubobject X) :
     strongSubobjectOrderIso X S = Set.range ⇑S.1.arrow :=
   (TopologicalOver.strongSubobjectOrderIso_apply forgetFunctor.{u} X S).trans
     (TopologicalOver.strongSubobjectToSet_apply forgetFunctor.{u} X S)
+
 @[simp, grind =] lemma range_strongSubobjectOrderIso_symm_apply (X : KentCat.{u}) (s : Set X) :
     Set.range ⇑((strongSubobjectOrderIso X).symm s).1.arrow = s :=
   TopologicalOver.range_map_strongSubobjectOrderIso_symm_apply forgetFunctor.{u} X s
+
 @[simp, grind =] lemma strongSubobjectOrderIso_symm_range_arrow (X : KentCat.{u})
     (S : StrongSubobject X) : (strongSubobjectOrderIso X).symm (Set.range ⇑S.1.arrow) = S :=
   TopologicalOver.strongSubobjectOrderIso_symm_range_map_arrow forgetFunctor.{u} X S
@@ -469,33 +539,43 @@ lemma strongSubobjectOrderIso_def (X : KentCat.{u}) : strongSubobjectOrderIso X 
 /-- Strong subobjects of any `X : KentCat.{u}` form a `u`-small type. -/
 instance instSmallStrongSubobject (X : KentCat.{u}) : Small.{u} (StrongSubobject X) :=
   TopologicalOver.small_strongSubobject forgetFunctor.{u} X
+
 /-- `CategoryTheory.KentCat` is small-complete. -/
 instance instHasLimitsOfSizeUniv : HasLimits KentCat.{u} :=
   TopologicalOver.hasLimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat.forgetFunctor` preserves all small limits. -/
 instance instPreservesLimitsForgetFunctor : PreservesLimits forgetFunctor.{u} :=
   TopologicalOver.preservesLimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat` has all finite limits. -/
 instance instHasFiniteLimits : HasFiniteLimits KentCat.{u} :=
   TopologicalOver.hasFiniteLimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat.forgetFunctor` preserves all finite limits. -/
 instance instPreservesFiniteLimitsForgetFunctor : PreservesFiniteLimits forgetFunctor.{u} :=
   TopologicalOver.preservesFiniteLimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat` is small-cocomplete. -/
 instance instHasColimits : HasColimits KentCat.{u} :=
   TopologicalOver.hasColimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat.forgetFunctor` preserves all small colimits. -/
 instance instPreservesColimitsForgetFunctor : PreservesColimits forgetFunctor.{u} :=
   TopologicalOver.preservesColimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat` has all finite colimits. -/
 instance instHasFiniteColimits : HasFiniteColimits KentCat.{u} :=
   TopologicalOver.hasFiniteColimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat.forgetFunctor` preserves all finite colimits. -/
 instance instPreservesFiniteColimitsForgetFunctor : PreservesFiniteColimits forgetFunctor.{u} :=
   TopologicalOver.preservesFiniteColimits forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat` has wide pullbacks of arbitrary families of strong monomorphisms. -/
 lemma hasWidePullbacksOfStrongMono : HasWidePullbacksOfStrongMono KentCat.{u} :=
   TopologicalOver.hasWidePullbacksOfStrongMono forgetFunctor.{u}
+
 /-- `CategoryTheory.KentCat` is finitely well-complete. -/
 instance instFinitelyWellComplete : FinitelyWellComplete KentCat.{u} :=
   TopologicalOver.finitelyWellComplete forgetFunctor.{u}
@@ -513,23 +593,30 @@ universe u
 @[expose, simps] def fromTopCat : TopCat.{u} ⥤ KentCat.{u} where
   obj T := KentCat.of T (topologicalKent T); map {T₁ T₂} f :=
     ⟨f, (isContinuous_topologicalLimit_iff_continuous (X := T₁) (Y := T₂)).mpr f.hom.continuous⟩
+
 lemma fromTopCat_def : fromTopCat.{u} =
     { obj := fun T ↦ KentCat.of T (topologicalKent T)
       map := fun {T₁ T₂} f ↦ ⟨f, (isContinuous_topologicalLimit_iff_continuous
         (X := T₁) (Y := T₂)).mpr f.hom.continuous⟩ } := rfl
+
 @[simp, defeq, grind =] lemma fromTopCat_comp_forgetFunctor :
     fromTopCat.{u} ⋙ forgetFunctor.{u} = forget TopCat.{u} := rfl
+
 /-- Witness that `CategoryTheory.KentCat.fromTopCat` is fully faithful. -/
 def fromTopCatFullyFaithful : fromTopCat.{u}.FullyFaithful where
   preimage {T₁ T₂} f := TopCat.ofHom ⟨f.toFun, (isContinuous_topologicalLimit_iff_continuous
     (X := T₁) (Y := T₂)).mp f.isContinuous_toFun⟩
+
 @[simp, grind =] lemma fromTopCatFullyFaithful_preimage_hom_apply {T₁ T₂ : TopCat.{u}}
     (f : fromTopCat.{u}.obj T₁ ⟶ fromTopCat.{u}.obj T₂) (x : T₁) :
     (fromTopCatFullyFaithful.{u}.preimage f).hom x = f x := by rfl
+
 /-- `CategoryTheory.KentCat.fromTopCat` is full. -/
 instance instFullFromTopCat : fromTopCat.{u}.Full := fromTopCatFullyFaithful.full
+
 /-- `CategoryTheory.KentCat.fromTopCat` is faithful. -/
 instance instFaithfulFromTopCat : fromTopCat.{u}.Faithful := fromTopCatFullyFaithful.faithful
+
 /-- `CategoryTheory.KentCat.fromTopCat` preserves and reflects strong monomorphisms. -/
 theorem strongMono_fromTopCat_map_iff {A B₀ : TopCat.{u}} (m : A ⟶ B₀) :
     StrongMono (fromTopCat.{u}.map m) ↔ StrongMono m := by
@@ -543,23 +630,29 @@ theorem strongMono_fromTopCat_map_iff {A B₀ : TopCat.{u}} (m : A ⟶ B₀) :
   obj X := KentCat.of X ⟨_root_.ConvergenceSpace.limitOp X, (isLimitSpace_limitOp X).isKentSpace⟩
   map {X Y} f := ⟨f.toFun,
     (@isContinuous_limitOp_iff X.carrier Y.carrier _ _ f.toFun).mpr f.isContinuous_toFun⟩
+
 lemma fromConvCat_def : fromConvCat.{u} =
     { obj := fun X ↦ KentCat.of X
         ⟨_root_.ConvergenceSpace.limitOp X, (isLimitSpace_limitOp X).isKentSpace⟩
       map := fun {X Y} f ↦ ⟨f.toFun, (@isContinuous_limitOp_iff
         X.carrier Y.carrier _ _ f.toFun).mpr f.isContinuous_toFun⟩ } := rfl
+
 @[simp, defeq, grind =] lemma fromConvCat_comp_forgetFunctor :
     fromConvCat.{u} ⋙ forgetFunctor.{u} = PaperLib.CategoryTheory.ConvCat.forgetFunctor.{u} := rfl
+
 /-- Witness that `CategoryTheory.KentCat.fromConvCat` is fully faithful. -/
 def fromConvCatFullyFaithful : fromConvCat.{u}.FullyFaithful where
   preimage {X Y} f :=
     ⟨f.toFun, (@isContinuous_limitOp_iff X.carrier Y.carrier _ _ f.toFun).mp f.isContinuous_toFun⟩
+
 @[simp, grind =] lemma fromConvCatFullyFaithful_preimage_apply
     {X Y : PaperLib.CategoryTheory.ConvCat.{u}}
     (f : fromConvCat.{u}.obj X ⟶ fromConvCat.{u}.obj Y) (x : X) :
     (fromConvCatFullyFaithful.{u}.preimage f) x = f x := by rfl
+
 /-- `CategoryTheory.KentCat.fromConvCat` is full. -/
 instance instFullFromConvCat : fromConvCat.{u}.Full := fromConvCatFullyFaithful.full
+
 /-- `CategoryTheory.KentCat.fromConvCat` is faithful. -/
 instance instFaithfulFromConvCat : fromConvCat.{u}.Faithful := fromConvCatFullyFaithful.faithful
 
@@ -568,9 +661,11 @@ instance instFaithfulFromConvCat : fromConvCat.{u}.Faithful := fromConvCatFullyF
 def isInitiallyDense (η : KentCat.{u}) (Φ : ObjectProperty KentCat.{u}) : Prop :=
   ∀ ξ : KentCat.{u}, Φ ξ →
     ∃ (ι : Type u) (f : ι → (ξ ⟶ η)), ξ.str = ⨅ i : ι, initialKent (f i).toFun η.str
+
 @[grind =] lemma isInitiallyDense_iff (η : KentCat.{u}) (Φ : ObjectProperty KentCat.{u}) :
     isInitiallyDense η Φ ↔ ∀ ξ : KentCat.{u}, Φ ξ →
       ∃ (ι : Type u) (f : ι → (ξ ⟶ η)), ξ.str = ⨅ i : ι, initialKent (f i).toFun η.str := by rfl
+
 /-- Initial density of `η` for `Φ` holds iff every `ξ` in `Φ` carries the initial Kent structure
 induced by all morphisms `ξ ⟶ η`. -/
 theorem isInitiallyDense_iff_eq_iInf_hom (η : KentCat.{u}) (Φ : ObjectProperty KentCat.{u}) :
@@ -580,6 +675,7 @@ theorem isInitiallyDense_iff_eq_iInf_hom (η : KentCat.{u}) (Φ : ObjectProperty
   rcases h ξ hξ with ⟨ι, f, hf⟩; exact le_antisymm
     (le_iInf fun g ↦ isContinuous_iff_le_initialKent.mp g.isContinuous_toFun)
     (hf ▸ le_iInf fun i ↦ iInf_le _ (f i))
+
 /-- Initial density of `η` for `Φ` holds iff `(f.toFun)_{f : ξ ⟶ η}` is a `forgetFunctor`-initial
 lift for every `ξ` in `Φ`. -/
 theorem isInitiallyDense_iff_isInitialLift (η : KentCat.{u}) (Φ : ObjectProperty KentCat.{u}) :
@@ -601,9 +697,12 @@ theorem isInitiallyDense_iff_isInitialLift (η : KentCat.{u}) (Φ : ObjectProper
 
 /-- The Sierpiński Kent space on `Bool` as an object of `KentCat.{0}`. -/
 @[expose] def sierpinskiObj : KentCat.{0} := KentCat.of Bool sierpinskiKent
+
 @[simp, grind =] lemma sierpinskiObj_str : sierpinskiObj.str = sierpinskiKent := rfl
+
 /-- The two-ray Kent space on `Fin 3` as an object of `KentCat.{0}`. -/
 @[expose] def twoRayObj : KentCat.{0} := KentCat.of (Fin 3) twoRayKent
+
 @[simp, grind =] lemma twoRayObj_str : twoRayObj.str = twoRayKent := rfl
 
 /-- Positive witness: `sierpinskiObj` is initially dense in topological spaces inside
@@ -690,16 +789,21 @@ theorem not_isPrimeConvergence_top_bool : ¬ IsPrimeConvergence (⊤ : KentConve
 def discreteToEuclideanRealHom :
     KentCat.of ℝ (⊥ : KentConvergence ℝ) ⟶ fromTopCat.obj (TopCat.of ℝ) :=
   ⟨id, isContinuous_iff_le_initialKent.mpr bot_le⟩
+
 lemma discreteToEuclideanRealHom_def :
     discreteToEuclideanRealHom = ⟨id, isContinuous_iff_le_initialKent.mpr bot_le⟩ := by rfl
+
 @[simp, grind =] lemma discreteToEuclideanRealHom_apply (x : ℝ) :
     discreteToEuclideanRealHom x = x := by rfl
+
 /-- `discreteToEuclideanRealHom` is a monomorphism in `CategoryTheory.KentCat`. -/
 theorem mono_discreteToEuclideanRealHom : Mono discreteToEuclideanRealHom := by
   rw [mono_iff_injective, discreteToEuclideanRealHom_def]; exact Function.injective_id
+
 /-- `discreteToEuclideanRealHom` is an epimorphism in `CategoryTheory.KentCat`. -/
 theorem epi_discreteToEuclideanRealHom : Epi discreteToEuclideanRealHom := by
   rw [epi_iff_surjective, discreteToEuclideanRealHom_def]; exact Function.surjective_id
+
 /-- `discreteToEuclideanRealHom` is not a strong monomorphism in `CategoryTheory.KentCat`. -/
 theorem not_strongMono_discreteToEuclideanRealHom : ¬ StrongMono discreteToEuclideanRealHom := by
   intro hs
@@ -709,6 +813,7 @@ theorem not_strongMono_discreteToEuclideanRealHom : ¬ StrongMono discreteToEucl
   rw [isInitial_iff_eq_initialKent, initialKent_id] at hinit
   exact not_isOpen_singleton (0 : ℝ) ((isIsolatedPoint_topologicalKent_iff_isOpen_singleton 0).mp
     (hinit ▸ isIsolatedPoint_bot (0 : ℝ)))
+
 /-- `discreteToEuclideanRealHom` is not an isomorphism in `CategoryTheory.KentCat`. -/
 theorem not_isIso_discreteToEuclideanRealHom : ¬ IsIso discreteToEuclideanRealHom :=
   fun _ ↦ not_strongMono_discreteToEuclideanRealHom inferInstance

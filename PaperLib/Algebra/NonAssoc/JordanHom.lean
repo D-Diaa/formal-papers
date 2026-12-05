@@ -722,10 +722,13 @@ instance instNontrivial : Nontrivial CommNilpotentThreeRat :=
   inferInstanceAs (Nontrivial (Fin 3 → ℚ))
 
 @[simp, grind =] theorem coord_zero (i : Fin 3) : coord 0 i = 0 := rfl
+
 @[simp, grind =] theorem coord_add (x y : CommNilpotentThreeRat) (i : Fin 3) :
     coord (x + y) i = coord x i + coord y i := rfl
+
 @[simp, grind =] theorem coord_neg (x : CommNilpotentThreeRat) (i : Fin 3) :
     coord (-x) i = -coord x i := rfl
+
 @[simp, grind =] theorem coord_smul (r : ℚ) (x : CommNilpotentThreeRat) (i : Fin 3) :
     coord (r • x) i = r * coord x i := rfl
 
@@ -741,7 +744,9 @@ instance instMul : Mul CommNilpotentThreeRat where
     | 2 => coord x 0 * coord y 1 + coord x 1 * coord y 0
 
 @[simp, grind =] theorem coord_mul_zero (x y : CommNilpotentThreeRat) : coord (x * y) 0 = 0 := rfl
+
 @[simp, grind =] theorem coord_mul_one (x y : CommNilpotentThreeRat) : coord (x * y) 1 = 0 := rfl
+
 @[simp, grind =] theorem coord_mul_two (x y : CommNilpotentThreeRat) :
     coord (x * y) 2 = coord x 0 * coord y 1 + coord x 1 * coord y 0 := rfl
 

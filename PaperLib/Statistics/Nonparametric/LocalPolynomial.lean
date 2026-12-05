@@ -82,26 +82,33 @@ section BasisAndGrid
 /-- Taylor-scaled polynomial basis vector $U(u) = (1, u, u^2 / 2!, \dots, u^k / k!)^T$. -/
 def lpeBasisVec (k : ℕ) (u : ℝ) : Fin (k + 1) → ℝ :=
   fun r : Fin (k + 1) ↦ u ^ (r : ℕ) / ((r : ℕ).factorial : ℝ)
+
 /-- Definitional unfolding of `lpeBasisVec`. -/
 lemma lpeBasisVec_def (k : ℕ) (u : ℝ) :
     lpeBasisVec k u = fun r : Fin (k + 1) ↦ u ^ (r : ℕ) / ((r : ℕ).factorial : ℝ) := rfl
+
 /-- Pointwise coordinate evaluation of `lpeBasisVec`. -/
 @[simp, grind =] lemma lpeBasisVec_apply (k : ℕ) (u : ℝ) (r : Fin (k + 1)) :
     lpeBasisVec k u r = u ^ (r : ℕ) / ((r : ℕ).factorial : ℝ) := rfl
+
 /-- At $u = 0$, `lpeBasisVec k 0` equals the first standard basis vector $e_0$. -/
 lemma lpeBasisVec_zero_eq (k : ℕ) : lpeBasisVec k 0 = Pi.single 0 1 := by
   ext r; by_cases hr : r = 0
   · subst hr; simp
   · simp [hr, Fin.val_ne_zero_iff.mpr hr]
+
 /-- Dot product of `lpeBasisVec k 0` on the left extracts the zeroth coordinate. -/
 @[simp] lemma lpeBasisVec_zero_dotProduct (k : ℕ) (v : Fin (k + 1) → ℝ) :
     lpeBasisVec k 0 ⬝ᵥ v = v 0 := by rw [lpeBasisVec_zero_eq, single_dotProduct, one_mul]
+
 /-- Dot product with `lpeBasisVec k 0` on the right extracts the zeroth coordinate. -/
 @[simp] lemma dotProduct_lpeBasisVec_zero (k : ℕ) (v : Fin (k + 1) → ℝ) :
     v ⬝ᵥ lpeBasisVec k 0 = v 0 := by rw [dotProduct_comm, lpeBasisVec_zero_dotProduct]
+
 /-- Continuity of `lpeBasisVec k`. -/
 lemma continuous_lpeBasisVec (k : ℕ) : Continuous (lpeBasisVec k) :=
   continuous_pi fun r ↦ (continuous_pow (r : ℕ)).div_const _
+
 /-- Borel measurability of `lpeBasisVec k`. -/
 lemma measurable_lpeBasisVec (k : ℕ) : Measurable (lpeBasisVec k) :=
   (continuous_lpeBasisVec k).measurable
@@ -199,23 +206,30 @@ lemma sum_lpeBasisVec_sub_sq_le {k : ℕ} {u v : ℝ} (hu : |u| ≤ 1) (hv : |v|
 
 /-- Equispaced design point $x_i = ((i : \mathbb{N}) + 1) / n \in (0, 1]$ for `i : Fin n`. -/
 def lpeGridPoint (n : ℕ) (i : Fin n) : ℝ := ((i : ℕ) + 1 : ℝ) / n
+
 /-- Definitional unfolding of `lpeGridPoint`. -/
 lemma lpeGridPoint_def (n : ℕ) (i : Fin n) : lpeGridPoint n i = ((i : ℕ) + 1 : ℝ) / n := rfl
+
 /-- Pointwise evaluation of `lpeGridPoint`. -/
 @[simp, grind =] lemma lpeGridPoint_apply (n : ℕ) (i : Fin n) :
     lpeGridPoint n i = ((i : ℕ) + 1 : ℝ) / n := rfl
+
 /-- Every `lpeGridPoint n i` is strictly positive. -/
 lemma lpeGridPoint_pos (n : ℕ) (i : Fin n) : 0 < lpeGridPoint n i := by
   have hn : 0 < n := Nat.zero_lt_of_lt i.isLt; rw [lpeGridPoint_apply]; positivity
+
 /-- Every `lpeGridPoint n i` is nonnegative. -/
 lemma lpeGridPoint_nonneg (n : ℕ) (i : Fin n) : 0 ≤ lpeGridPoint n i := (lpeGridPoint_pos n i).le
+
 /-- Every `lpeGridPoint n i` is at most $1$. -/
 lemma lpeGridPoint_le_one (n : ℕ) (i : Fin n) : lpeGridPoint n i ≤ 1 := by
   have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.zero_lt_of_lt i.isLt)
   rw [lpeGridPoint_apply, div_le_one hn]; exact_mod_cast Nat.succ_le_of_lt i.isLt
+
 /-- Every `lpeGridPoint n i` lies in `[0, 1]`. -/
 lemma lpeGridPoint_mem_Icc (n : ℕ) (i : Fin n) : lpeGridPoint n i ∈ Icc (0 : ℝ) 1 :=
   ⟨lpeGridPoint_nonneg n i, lpeGridPoint_le_one n i⟩
+
 /-- `lpeGridPoint n` is strictly increasing on `Fin n`. -/
 lemma lpeGridPoint_strictMono (n : ℕ) : StrictMono (lpeGridPoint n) := fun i j hij ↦ by
   have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.zero_lt_of_lt j.isLt)
@@ -234,28 +248,34 @@ def lpeGramMatrix {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h 
     Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
   ∑ i ∈ s, wt i •
     Matrix.vecMulVec (lpeBasisVec k ((t i - x) / h)) (lpeBasisVec k ((t i - x) / h))
+
 /-- Definitional unfolding of `lpeGramMatrix`. -/
 lemma lpeGramMatrix_def {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) :
     lpeGramMatrix k s wt t h x = ∑ i ∈ s, wt i •
       Matrix.vecMulVec (lpeBasisVec k ((t i - x) / h)) (lpeBasisVec k ((t i - x) / h)) := rfl
+
 /-- Entrywise evaluation of `lpeGramMatrix`. -/
 @[simp, grind =] lemma lpeGramMatrix_apply {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ)
     (h x : ℝ) (r c : Fin (k + 1)) :
     lpeGramMatrix k s wt t h x r c =
       ∑ i ∈ s, wt i * (lpeBasisVec k ((t i - x) / h) r * lpeBasisVec k ((t i - x) / h) c) := by
   simp [lpeGramMatrix_def, Matrix.sum_apply, Matrix.vecMulVec_apply]
+
 /-- `lpeGramMatrix` is symmetric ($B^T = B$). -/
 lemma lpeGramMatrix_transpose {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) :
     (lpeGramMatrix k s wt t h x)ᵀ = lpeGramMatrix k s wt t h x := by
   ext r c; simp [Matrix.transpose_apply, mul_comm]
+
 /-- `lpeGramMatrix` is Hermitian (symmetric over $\mathbb{R}$). -/
 lemma lpeGramMatrix_isHermitian {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) :
     (lpeGramMatrix k s wt t h x).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (lpeGramMatrix_transpose k s wt t h x)
+
 /-- The inverse of `lpeGramMatrix` is symmetric ($(B^{-1})^T = B^{-1}$). -/
 lemma lpeGramMatrix_inv_transpose {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) :
     (lpeGramMatrix k s wt t h x)⁻¹ᵀ = (lpeGramMatrix k s wt t h x)⁻¹ := by
   rw [Matrix.transpose_nonsing_inv, lpeGramMatrix_transpose]
+
 /-- The inverse of `lpeGramMatrix` is Hermitian. -/
 lemma lpeGramMatrix_inv_isHermitian {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) :
     (lpeGramMatrix k s wt t h x)⁻¹.IsHermitian :=
@@ -296,10 +316,12 @@ lemma lpeGramMatrix_posSemidef {ι : Type*} (k : ℕ) (s : Finset ι) {wt : ι �
 $W_i(x) = \mathrm{wt}(i)\, U(0)^T \mathcal{B}^{-1} U\!\left(\frac{t_i - x}{h}\right)$. -/
 def lpeWeight {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) (i : ι) : ℝ :=
   wt i * (lpeBasisVec k 0 ⬝ᵥ ((lpeGramMatrix k s wt t h x)⁻¹ *ᵥ lpeBasisVec k ((t i - x) / h)))
+
 /-- Definitional unfolding of `lpeWeight`. -/
 lemma lpeWeight_def {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ) (h x : ℝ) (i : ι) :
     lpeWeight k s wt t h x i = wt i * (lpeBasisVec k 0 ⬝ᵥ
       ((lpeGramMatrix k s wt t h x)⁻¹ *ᵥ lpeBasisVec k ((t i - x) / h))) := rfl
+
 /-- Pointwise evaluation of `lpeWeight`. -/
 @[simp, grind =] lemma lpeWeight_apply {ι : Type*} (k : ℕ) (s : Finset ι) (wt t : ι → ℝ)
     (h x : ℝ) (i : ι) : lpeWeight k s wt t h x i =
@@ -353,11 +375,13 @@ theorem sum_sub_pow_mul_lpeWeight_eq_zero {ι : Type*} {k : ℕ} {s : Finset ι}
 def equispacedRectGramMatrix (k n : ℕ) (h x : ℝ) : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
   lpeGramMatrix k Finset.univ
     (fun i ↦ ((n : ℝ) * h)⁻¹ * rectKernel ((lpeGridPoint n i - x) / h)) (lpeGridPoint n) h x
+
 /-- Unfolding of `equispacedRectGramMatrix` in terms of `lpeGramMatrix`. -/
 lemma equispacedRectGramMatrix_def (k n : ℕ) (h x : ℝ) :
     equispacedRectGramMatrix k n h x = lpeGramMatrix k Finset.univ
       (fun i ↦ ((n : ℝ) * h)⁻¹ * rectKernel ((lpeGridPoint n i - x) / h))
       (lpeGridPoint n) h x := rfl
+
 /-- Entrywise evaluation of `equispacedRectGramMatrix`. -/
 @[simp, grind =] lemma equispacedRectGramMatrix_apply (k n : ℕ) (h x : ℝ) (r c : Fin (k + 1)) :
     equispacedRectGramMatrix k n h x r c =
@@ -365,10 +389,12 @@ lemma equispacedRectGramMatrix_def (k n : ℕ) (h x : ℝ) :
         (lpeBasisVec k ((lpeGridPoint n i - x) / h) r *
           lpeBasisVec k ((lpeGridPoint n i - x) / h) c) := by
   rw [equispacedRectGramMatrix_def, lpeGramMatrix_apply]
+
 /-- `equispacedRectGramMatrix` is Hermitian. -/
 lemma equispacedRectGramMatrix_isHermitian (k n : ℕ) (h x : ℝ) :
     (equispacedRectGramMatrix k n h x).IsHermitian :=
   lpeGramMatrix_isHermitian k Finset.univ _ _ h x
+
 /-- For $h \ge 0$, `equispacedRectGramMatrix` is positive semidefinite. -/
 lemma equispacedRectGramMatrix_posSemidef (k n : ℕ) {h : ℝ} (hh : 0 ≤ h) (x : ℝ) :
     (equispacedRectGramMatrix k n h x).PosSemidef :=
@@ -379,11 +405,13 @@ lemma equispacedRectGramMatrix_posSemidef (k n : ℕ) {h : ℝ} (hh : 0 ≤ h) (
 def equispacedRectWeight (k n : ℕ) (h x : ℝ) (i : Fin n) : ℝ :=
   lpeWeight k Finset.univ
     (fun j ↦ ((n : ℝ) * h)⁻¹ * rectKernel ((lpeGridPoint n j - x) / h)) (lpeGridPoint n) h x i
+
 /-- Unfolding of `equispacedRectWeight` in terms of `lpeWeight`. -/
 lemma equispacedRectWeight_def (k n : ℕ) (h x : ℝ) (i : Fin n) :
     equispacedRectWeight k n h x i = lpeWeight k Finset.univ
       (fun j ↦ ((n : ℝ) * h)⁻¹ * rectKernel ((lpeGridPoint n j - x) / h))
       (lpeGridPoint n) h x i := rfl
+
 /-- Pointwise evaluation of `equispacedRectWeight` in terms of `equispacedRectGramMatrix`. -/
 @[simp, grind =] lemma equispacedRectWeight_apply (k n : ℕ) (h x : ℝ) (i : Fin n) :
     equispacedRectWeight k n h x i =
@@ -395,10 +423,12 @@ lemma equispacedRectWeight_def (k n : ℕ) (h x : ℝ) (i : Fin n) :
 /-- Equispaced rectangular local polynomial estimator $\hat{f}_{k, n, h}(y; x)$. -/
 def localPolynomialEstimator (k n : ℕ) (h : ℝ) (y : Fin n → ℝ) (x : ℝ) : ℝ :=
   ∑ i : Fin n, y i * equispacedRectWeight k n h x i
+
 /-- Definitional unfolding of `localPolynomialEstimator`. -/
 lemma localPolynomialEstimator_def (k n : ℕ) (h : ℝ) (y : Fin n → ℝ) :
     localPolynomialEstimator k n h y = fun x ↦ ∑ i : Fin n, y i * equispacedRectWeight k n h x i :=
   rfl
+
 /-- Pointwise evaluation of `localPolynomialEstimator`. -/
 @[simp, grind =] lemma localPolynomialEstimator_apply (k n : ℕ) (h : ℝ) (y : Fin n → ℝ) (x : ℝ) :
     localPolynomialEstimator k n h y x = ∑ i : Fin n, y i * equispacedRectWeight k n h x i := rfl
@@ -551,21 +581,27 @@ private lemma lpeSphereInf_pos_and_le (k : ℕ) :
   exact ⟨heq ▸ hpos, fun θ hθ ↦ csInf_le hbdd ⟨θ, hθ, rfl⟩⟩
 
 private lemma lpeSphereInf_pos (k : ℕ) : 0 < lpeSphereInf k := (lpeSphereInf_pos_and_le k).1
+
 private lemma lpeSphereInf_le {k : ℕ} {θ : EuclideanSpace ℝ (Fin (k + 1))}
     (hθ : θ ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :
     lpeSphereInf k ≤ lpeSphereObj k θ := (lpeSphereInf_pos_and_le k).2 θ hθ
 
 /-- Explicit positive Gram eigenvalue lower bound depending only on polynomial order $k$. -/
 def lpeEigenLower (k : ℕ) : ℝ := lpeSphereInf k / 2
+
 /-- Positivity of `lpeEigenLower k`. -/
 lemma lpeEigenLower_pos (k : ℕ) : 0 < lpeEigenLower k := half_pos (lpeSphereInf_pos k)
+
 /-- Explicit positive minimum effective sample size $n h$ threshold depending only on $k$. -/
 def lpeMinEffectiveSample (k : ℕ) : ℝ := max 4 (12 / lpeSphereInf k)
+
 /-- Positivity of `lpeMinEffectiveSample k`. -/
 lemma lpeMinEffectiveSample_pos (k : ℕ) : 0 < lpeMinEffectiveSample k :=
   lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+
 /-- Explicit positive LPE weight bound constant depending only on $k$. -/
 def lpeWeightBound (k : ℕ) : ℝ := 3 / lpeEigenLower k
+
 /-- Positivity of `lpeWeightBound k`. -/
 lemma lpeWeightBound_pos (k : ℕ) : 0 < lpeWeightBound k :=
   div_pos (by norm_num) (lpeEigenLower_pos k)
@@ -1135,10 +1171,12 @@ in `EuclideanSpace ℝ (Fin (k + 1))`. -/
 def equispacedRectScore (k n : ℕ) (h x : ℝ) (i : Fin n) : EuclideanSpace ℝ (Fin (k + 1)) :=
   WithLp.toLp 2
     (rectKernel ((lpeGridPoint n i - x) / h) • lpeBasisVec k ((lpeGridPoint n i - x) / h))
+
 /-- Definitional unfolding of `equispacedRectScore`. -/
 lemma equispacedRectScore_def (k n : ℕ) (h x : ℝ) (i : Fin n) :
     equispacedRectScore k n h x i = WithLp.toLp 2
       (rectKernel ((lpeGridPoint n i - x) / h) • lpeBasisVec k ((lpeGridPoint n i - x) / h)) := rfl
+
 /-- Coordinate evaluation of `equispacedRectScore`. -/
 @[simp, grind =] lemma equispacedRectScore_apply (k n : ℕ) (h x : ℝ) (i : Fin n)
     (r : Fin (k + 1)) : equispacedRectScore k n h x i r =

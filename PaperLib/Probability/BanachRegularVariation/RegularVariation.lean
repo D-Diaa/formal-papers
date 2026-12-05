@@ -43,12 +43,14 @@ def IsRegularlyVaryingAlong {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGr
     (μ : Measure E) : Prop :=
   0 < α ∧ μ ≠ 0 ∧ IsFiniteAwayFromZero μ ∧ IsHomogeneousAwayFromZero μ α ∧
     Tendsto b atTop atTop ∧ TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P X n (b n)) atTop μ
+
 /-- Definitional unfolding of `ProbabilityTheory.IsRegularlyVaryingAlong`. -/
 theorem isRegularlyVaryingAlong_def {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] (P : Measure Ω) (X : Ω → E) (α : ℝ) (b : ℕ → ℝ)
     (μ : Measure E) : IsRegularlyVaryingAlong P X α b μ = (0 < α ∧ μ ≠ 0 ∧
       IsFiniteAwayFromZero μ ∧ IsHomogeneousAwayFromZero μ α ∧ Tendsto b atTop atTop ∧
       TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P X n (b n)) atTop μ) := by rfl
+
 /-- `simp` / `grind` characterization of `ProbabilityTheory.IsRegularlyVaryingAlong`. -/
 @[simp, grind =]
 theorem isRegularlyVaryingAlong_iff {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -56,16 +58,19 @@ theorem isRegularlyVaryingAlong_iff {Ω E : Type*} [MeasurableSpace Ω] [NormedA
     {μ : Measure E} : IsRegularlyVaryingAlong P X α b μ ↔ 0 < α ∧ μ ≠ 0 ∧
       IsFiniteAwayFromZero μ ∧ IsHomogeneousAwayFromZero μ α ∧ Tendsto b atTop atTop ∧
       TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P X n (b n)) atTop μ := by rfl
+
 /-- A random element `X : Ω → E` under `P` is *regularly varying* of index `α` if there exist `b`
 and `μ` with `IsRegularlyVaryingAlong P X α b μ`. -/
 def IsRegularlyVarying {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] (P : Measure Ω) (X : Ω → E) (α : ℝ) : Prop :=
   ∃ (b : ℕ → ℝ) (μ : Measure E), IsRegularlyVaryingAlong P X α b μ
+
 /-- Definitional unfolding of `ProbabilityTheory.IsRegularlyVarying`. -/
 theorem isRegularlyVarying_def {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] (P : Measure Ω) (X : Ω → E) (α : ℝ) :
     IsRegularlyVarying P X α =
       ∃ (b : ℕ → ℝ) (μ : Measure E), IsRegularlyVaryingAlong P X α b μ := by rfl
+
 /-- `simp` / `grind` characterization of `ProbabilityTheory.IsRegularlyVarying`. -/
 @[simp, grind =]
 theorem isRegularlyVarying_iff {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -79,35 +84,43 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace
 theorem IsRegularlyVaryingAlong.isRegularlyVarying {P : Measure Ω} {X : Ω → E} {α : ℝ}
     {b : ℕ → ℝ} {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) :
     IsRegularlyVarying P X α := isRegularlyVarying_iff.mpr ⟨b, μ, h⟩
+
 /-- The regular-variation index `α` is strictly positive. -/
 theorem IsRegularlyVaryingAlong.alpha_pos {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ}
     {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) : 0 < α :=
   (isRegularlyVaryingAlong_iff.mp h).1
+
 /-- The limit measure in `IsRegularlyVaryingAlong` is nonzero. -/
 theorem IsRegularlyVaryingAlong.limit_ne_zero {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ}
     {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) : μ ≠ 0 :=
   (isRegularlyVaryingAlong_iff.mp h).2.1
+
 /-- The limit measure in `IsRegularlyVaryingAlong` is finite away from zero. -/
 theorem IsRegularlyVaryingAlong.isFiniteAwayFromZero_limit {P : Measure Ω} {X : Ω → E} {α : ℝ}
     {b : ℕ → ℝ} {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) :
     IsFiniteAwayFromZero μ := (isRegularlyVaryingAlong_iff.mp h).2.2.1
+
 /-- The limit measure in `IsRegularlyVaryingAlong` is homogeneous away from zero. -/
 theorem IsRegularlyVaryingAlong.isHomogeneousAwayFromZero_limit {P : Measure Ω} {X : Ω → E}
     {α : ℝ} {b : ℕ → ℝ} {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) :
     IsHomogeneousAwayFromZero μ α := (isRegularlyVaryingAlong_iff.mp h).2.2.2.1
+
 /-- The normalizing sequence in `IsRegularlyVaryingAlong` tends to `+∞`. -/
 theorem IsRegularlyVaryingAlong.tendsto_scale {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ}
     {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) : Tendsto b atTop atTop :=
   (isRegularlyVaryingAlong_iff.mp h).2.2.2.2.1
+
 /-- The scaled tail measures converge in $M_0$ to the limit measure. -/
 theorem IsRegularlyVaryingAlong.tendstoM0 {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ}
     {μ : Measure E} (h : IsRegularlyVaryingAlong P X α b μ) :
     TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P X n (b n)) atTop μ :=
   (isRegularlyVaryingAlong_iff.mp h).2.2.2.2.2
+
 /-- Any regularly varying random element has strictly positive index `0 < α`. -/
 theorem IsRegularlyVarying.alpha_pos {P : Measure Ω} {X : Ω → E} {α : ℝ}
     (h : IsRegularlyVarying P X α) : 0 < α :=
   let ⟨_, _, hAlong⟩ := isRegularlyVarying_iff.mp h; hAlong.alpha_pos
+
 /-- Regular variation along `(b, μ)` forces `fun ω ↦ (b n)⁻¹ • X ω` to be `AEMeasurable`
 eventually in `n`. -/
 theorem IsRegularlyVaryingAlong.aemeasurable_inv_smul [OpensMeasurableSpace E]
@@ -152,6 +165,7 @@ theorem IsRegularlyVaryingAlong.aemeasurable_inv_smul [OpensMeasurableSpace E]
         Measure.dirac_apply' _ (hB.inter (measurableSet_singleton 0).compl),
         indicator_of_mem hx₀_mem, Pi.one_apply, mul_one]
     rw [Measure.real, hval, ENNReal.toReal_natCast] at hbd; exact (hbd.trans hgt).false
+
 /-- Radial tail-probability convergence of `n * P.real {b n * r < ‖X ω‖}`. -/
 theorem IsRegularlyVaryingAlong.tendsto_mul_measureReal_norm_gt [OpensMeasurableSpace E]
     {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ} {μ : Measure E}
@@ -177,6 +191,7 @@ theorem IsRegularlyVaryingAlong.tendsto_mul_measureReal_norm_gt [OpensMeasurable
     ext ω; simp [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hb_pos.le),
       inv_mul_eq_div, lt_div_iff₀ hb_pos, mul_comm r (b n)]
   rw [hpre, Measure.real]
+
 /-- **Canonical unit-ball normalization** setting `μ̃ {x : E | 1 < ‖x‖} = 1`. -/
 theorem IsRegularlyVaryingAlong.normalize [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
     {P : Measure Ω} {X : Ω → E} {α : ℝ} {b : ℕ → ℝ} {μ : Measure E}
@@ -223,6 +238,7 @@ theorem IsRegularlyVaryingAlong.normalize [OpensMeasurableSpace E] [MeasurableCo
   refine ⟨hAlong', hμ'1, fun r hr ↦ ?_⟩
   have hrad := hAlong'.tendsto_mul_measureReal_norm_gt hr
   rwa [Measure.real, hμ'1, ENNReal.toReal_one, one_mul] at hrad
+
 /-- Existence of a unit-ball normalized `(b, μ)` witnessing `IsRegularlyVarying P X α`. -/
 theorem IsRegularlyVarying.exists_normalized [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
     {P : Measure Ω} {X : Ω → E} {α : ℝ} (h : IsRegularlyVarying P X α) :
@@ -242,6 +258,7 @@ private lemma survivalFun_norm_eq_measureReal {Ω E : Type*} [MeasurableSpace Ω
     (Measure.isProbabilityMeasure_map_iff hXn).mpr inferInstance
   rw [survivalFun_eq_measureReal_Ioi, Measure.real,
     Measure.map_apply_of_aemeasurable hXn measurableSet_Ioi]; rfl
+
 private lemma tendsto_nat_succ_div :
     Tendsto (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
   have hinv : Tendsto (fun n : ℕ ↦ 1 + (n : ℝ)⁻¹) atTop (𝓝 (1 + 0)) :=
@@ -249,6 +266,7 @@ private lemma tendsto_nat_succ_div :
   rw [add_zero] at hinv; refine hinv.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   push_cast; field_simp [Nat.cast_ne_zero.mpr hn.ne']
+
 private lemma tendsto_div_of_antitone_rpow {S : ℝ → ℝ} (hS_anti : Antitone S)
     {w b₁ b₂ : ℕ → ℝ} (hw : ∀ᶠ n in atTop, 0 ≤ w n) (hb₂ : ∀ᶠ n in atTop, 0 < b₂ n)
     {α c : ℝ} (hα : 0 < α) (hc : 0 < c)
@@ -309,6 +327,7 @@ theorem IsRegularlyVarying.norm_survivalFun_pos {P : Measure Ω} [IsProbabilityM
   have hpos_real : 0 < P.real {ω | b n * 1 < ‖X ω‖} := pos_of_mul_pos_right hpos (Nat.cast_nonneg n)
   rw [mul_one, ← survivalFun_norm_eq_measureReal hX (b n)] at hpos_real
   exact hpos_real.trans_le (antitone_survivalFun _ ht_le)
+
 /-- The survival function of `‖X‖` is Karamata regularly varying of index `-α`. -/
 theorem IsRegularlyVarying.norm_isRegularlyVarying {P : Measure Ω} [IsProbabilityMeasure P]
     [OpensMeasurableSpace E] {X : Ω → E} {α : ℝ} (hX : AEMeasurable X P)
@@ -405,11 +424,13 @@ theorem IsRegularlyVarying.norm_isRegularlyVarying {P : Measure Ω} [IsProbabili
         ((m : ℝ) * S (b m * (r * (1 + η')))) / ((m : ℝ) * S (b m * 1)) := by field_simp [hmR]
     exact (hlo_m.trans_eq h2.symm).trans_le h1
   rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
+
 /-- **Uniqueness of the regular-variation index** on a probability space. -/
 theorem IsRegularlyVarying.index_unique {P : Measure Ω} [IsProbabilityMeasure P]
     [OpensMeasurableSpace E] {X : Ω → E} {α₁ α₂ : ℝ} (hX : AEMeasurable X P)
     (h₁ : IsRegularlyVarying P X α₁) (h₂ : IsRegularlyVarying P X α₂) : α₁ = α₂ :=
   neg_inj.mp ((h₁.norm_isRegularlyVarying hX).index_unique (h₂.norm_isRegularlyVarying hX))
+
 /-- **Uniqueness of unit-ball normalized scale and limit measure** on a Borel normed space. -/
 theorem IsRegularlyVaryingAlong.eq_of_measure_gt_one_eq_one {P : Measure Ω} [IsProbabilityMeasure P]
     [BorelSpace E] {X : Ω → E} {α : ℝ} {b₁ b₂ : ℕ → ℝ} {μ₁ μ₂ : Measure E}
@@ -441,6 +462,7 @@ theorem IsRegularlyVaryingAlong.eq_of_measure_gt_one_eq_one {P : Measure Ω} [Is
     symm; simpa [div_mul_cancel₀ (b₂ n) hb₁.ne', inv_div] using
       scaledTailMeasure_eq_map_smul n (div_pos hb₂ hb₁).ne' hXb₁
   exact (hsc.congr hev_eq).unique h₂.tendstoM0
+
 /-- Polynomial scale decay `(n : ℝ) * (b n) ^ (-q) → 0` whenever `α < q`. -/
 theorem IsRegularlyVaryingAlong.tendsto_mul_rpow_neg_of_gt {P : Measure Ω} [IsProbabilityMeasure P]
     [OpensMeasurableSpace E] {X : Ω → E} {α : ℝ} {b : ℕ → ℝ} {μ : Measure E}
@@ -466,6 +488,7 @@ theorem IsRegularlyVaryingAlong.tendsto_mul_rpow_neg_of_gt {P : Measure Ω} [IsP
     _ = (n : ℝ) * ((b n) ^ (-(q - α) + -α)) := by
         rw [mul_inv_cancel₀ hS_pos.ne', mul_one, ← Real.rpow_add hb_pos]
     _ = (n : ℝ) * (b n) ^ (-q) := by congr 2; ring
+
 /-- **Light-tail additive perturbation stability** (Meinguet & Segers 2010, Proposition 7.1). -/
 theorem IsRegularlyVaryingAlong.add_of_light_tail {P : Measure Ω} [IsFiniteMeasure P]
     [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -623,6 +646,7 @@ theorem IsRegularlyVaryingAlong.add_of_light_tail {P : Measure Ω} [IsFiniteMeas
     exact tsub_le_iff_right.mp
       ((liminf_const (f := atTop) (μ (V m) - η)).symm.trans_le (liminf_le_liminf hev_lo))
   exact tendsto_of_le_liminf_of_limsup_le hliminf hlimsup
+
 /-- **$L^p$-perturbation stability of regular variation** for `W ∈ L^p(P)` with `α < p < ∞`. -/
 theorem IsRegularlyVaryingAlong.add_of_memLp {P : Measure Ω} [IsProbabilityMeasure P]
     [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -682,6 +706,7 @@ theorem IsRegularlyVarying.prod_max_norm_isRegularlyVarying [OpensMeasurableSpac
     (h : IsRegularlyVarying P (fun ω ↦ (X ω, Y ω)) α) :
     Asymptotics.IsRegularlyVarying (survivalFun (P.map fun ω ↦ max ‖X ω‖ ‖Y ω‖)) (-α) := by
   simpa only [Prod.norm_mk] using h.norm_isRegularlyVarying (hX.prodMk hY)
+
 /-- First-coordinate punctured $M_0$-convergence of scaled tail measures on `E₁ × E₂`. -/
 theorem IsRegularlyVaryingAlong.fst_tendstoM0 [OpensMeasurableSpace E₁] [MeasurableConstSMul ℝ E₁]
     [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁} {Y : Ω → E₂} {α : ℝ} {b : ℕ → ℝ}
@@ -690,6 +715,7 @@ theorem IsRegularlyVaryingAlong.fst_tendstoM0 [OpensMeasurableSpace E₁] [Measu
     TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P X n (b n)) atTop
       ((μ.map Prod.fst).restrict ({0}ᶜ)) := by
   simpa only [scaledTailMeasure_prod_map_fst_restrict hX hY] using h.tendstoM0.fst_marginal
+
 /-- Second-coordinate punctured $M_0$-convergence of scaled tail measures on `E₁ × E₂`. -/
 theorem IsRegularlyVaryingAlong.snd_tendstoM0 [MeasurableConstSMul ℝ E₁] [OpensMeasurableSpace E₂]
     [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁} {Y : Ω → E₂} {α : ℝ} {b : ℕ → ℝ}
@@ -698,6 +724,7 @@ theorem IsRegularlyVaryingAlong.snd_tendstoM0 [MeasurableConstSMul ℝ E₁] [Op
     TendstoM0 (fun n : ℕ ↦ scaledTailMeasure P Y n (b n)) atTop
       ((μ.map Prod.snd).restrict ({0}ᶜ)) := by
   simpa only [scaledTailMeasure_prod_map_snd_restrict hX hY] using h.tendstoM0.snd_marginal
+
 /-- First-coordinate `IsRegularlyVaryingAlong` when the punctured first marginal is nonzero. -/
 theorem IsRegularlyVaryingAlong.fst [OpensMeasurableSpace E₁] [MeasurableConstSMul ℝ E₁]
     [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁} {Y : Ω → E₂} {α : ℝ} {b : ℕ → ℝ}
@@ -707,6 +734,7 @@ theorem IsRegularlyVaryingAlong.fst [OpensMeasurableSpace E₁] [MeasurableConst
     IsRegularlyVaryingAlong P X α b ((μ.map Prod.fst).restrict ({0}ᶜ)) :=
   ⟨h.alpha_pos, h_ne, h.isFiniteAwayFromZero_limit.fst, h.isHomogeneousAwayFromZero_limit.fst,
     h.tendsto_scale, h.fst_tendstoM0 hX hY⟩
+
 /-- Second-coordinate `IsRegularlyVaryingAlong` when the punctured second marginal is nonzero. -/
 theorem IsRegularlyVaryingAlong.snd [MeasurableConstSMul ℝ E₁] [OpensMeasurableSpace E₂]
     [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁} {Y : Ω → E₂} {α : ℝ} {b : ℕ → ℝ}
@@ -716,6 +744,7 @@ theorem IsRegularlyVaryingAlong.snd [MeasurableConstSMul ℝ E₁] [OpensMeasura
     IsRegularlyVaryingAlong P Y α b ((μ.map Prod.snd).restrict ({0}ᶜ)) :=
   ⟨h.alpha_pos, h_ne, h.isFiniteAwayFromZero_limit.snd, h.isHomogeneousAwayFromZero_limit.snd,
     h.tendsto_scale, h.snd_tendstoM0 hX hY⟩
+
 /-- Marginal `IsRegularlyVarying` for the first coordinate. -/
 theorem IsRegularlyVaryingAlong.fst_isRegularlyVarying [OpensMeasurableSpace E₁]
     [MeasurableConstSMul ℝ E₁] [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁}
@@ -723,6 +752,7 @@ theorem IsRegularlyVaryingAlong.fst_isRegularlyVarying [OpensMeasurableSpace E�
     (hY : AEMeasurable Y P) (h : IsRegularlyVaryingAlong P (fun ω ↦ (X ω, Y ω)) α b μ)
     (h_ne : (μ.map Prod.fst).restrict ({0}ᶜ) ≠ 0) : IsRegularlyVarying P X α :=
   (h.fst hX hY h_ne).isRegularlyVarying
+
 /-- Marginal `IsRegularlyVarying` for the second coordinate. -/
 theorem IsRegularlyVaryingAlong.snd_isRegularlyVarying [MeasurableConstSMul ℝ E₁]
     [OpensMeasurableSpace E₂] [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁}
@@ -795,10 +825,12 @@ theorem isRegularlyVaryingAlong_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x₀)
       setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ hzero x (not_le.mp hx)
     rw [← hint_eq (scaledTailMeasure (paretoMeasure x₀ α) id n (x₀ * (n : ℝ) ^ α⁻¹)),
       ← hint_eq (paretoTailMeasure α), hrest]
+
 /-- For `0 < x₀` and `0 < α`, `paretoMeasure x₀ α` is regularly varying of index `α`. -/
 theorem isRegularlyVarying_paretoMeasure {x₀ α : ℝ} (hx₀ : 0 < x₀) (hα : 0 < α) :
     IsRegularlyVarying (paretoMeasure x₀ α) id α :=
   (isRegularlyVaryingAlong_paretoMeasure hx₀ hα).isRegularlyVarying
+
 /-- For `0 < α`, `paretoMeasure 1 α` is regularly varying of index `α`. -/
 theorem isRegularlyVarying_paretoMeasure_one {α : ℝ} (hα : 0 < α) :
     IsRegularlyVarying (paretoMeasure 1 α) id α := isRegularlyVarying_paretoMeasure one_pos hα
@@ -811,21 +843,26 @@ private noncomputable def unitCutoffBCF {E : Type*} [NormedAddCommGroup E] (r : 
     1 fun _ ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (le_min zero_le_one (le_max_left _ _))]
       exact min_le_left _ _
+
 private lemma unitCutoffBCF_nonneg {E : Type*} [NormedAddCommGroup E] {r : ℝ} (x : E) :
     0 ≤ unitCutoffBCF r x := le_min zero_le_one (le_max_left _ _)
+
 private lemma unitCutoffBCF_eq_zero_of_lt {E : Type*} [NormedAddCommGroup E]
     {r : ℝ} (hr : 0 < r) {x : E} (hx : ‖x‖ < r / 2) : unitCutoffBCF r x = 0 := by
   have hle : (‖x‖ - r / 2) / (r / 2) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (by linarith) (half_pos hr).le
   change min 1 (max 0 ((‖x‖ - r / 2) / (r / 2))) = 0; simp [max_eq_left hle]
+
 private lemma unitCutoffBCF_vanishesNearZero {E : Type*} [NormedAddCommGroup E]
     {r : ℝ} (hr : 0 < r) : VanishesNearZero (unitCutoffBCF (E := E) r) :=
   ⟨r / 2, half_pos hr, fun _ hx ↦ unitCutoffBCF_eq_zero_of_lt hr hx⟩
+
 private lemma unitCutoffBCF_eq_one_of_le {E : Type*} [NormedAddCommGroup E]
     {r : ℝ} (hr : 0 < r) {x : E} (hx : r ≤ ‖x‖) : unitCutoffBCF r x = 1 := by
   have hge : 1 ≤ (‖x‖ - r / 2) / (r / 2) := (one_le_div (half_pos hr)).mpr (by linarith)
   change min 1 (max 0 ((‖x‖ - r / 2) / (r / 2))) = 1
   simp [min_eq_left (hge.trans (le_max_right _ _))]
+
 /-- No constant random element `X ω = x₀` is regularly varying of any index `α`. -/
 theorem not_isRegularlyVarying_const {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E]
@@ -878,6 +915,7 @@ theorem not_isRegularlyVarying_const {Ω E : Type*} [MeasurableSpace Ω] [Normed
       rw [hrest0, mul_zero]
     exact (integral_eq_zero_of_ae hae_tail).symm
   exact hf_pos.ne' (tendsto_nhds_unique (hAlong.tendstoM0.2.2 f hf_van) hlim_zero)
+
 /-- The zero random element is not regularly varying of any index `α`. -/
 theorem not_isRegularlyVarying_zero {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E]

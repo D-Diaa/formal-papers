@@ -58,6 +58,7 @@ def householderDenPoly (x N : R) : ℕ → R
   | d + 2 => 2 * x * householderDenPoly x N (d + 1) - (x ^ 2 - N) * householderDenPoly x N d
 
 @[simp] theorem householderDenPoly_zero (x N : R) : householderDenPoly x N 0 = 1 := by rfl
+
 @[simp] theorem householderDenPoly_one (x N : R) : householderDenPoly x N 1 = 2 * x := by rfl
 
 /-- Three-term recurrence for `householderDenPoly`. -/
@@ -75,6 +76,7 @@ def householderNumPoly (x N : R) : ℕ → R
   | d + 2 => 2 * x * householderNumPoly x N (d + 1) - (x ^ 2 - N) * householderNumPoly x N d
 
 @[simp] theorem householderNumPoly_zero (x N : R) : householderNumPoly x N 0 = x := by rfl
+
 @[simp] theorem householderNumPoly_one (x N : R) : householderNumPoly x N 1 = x ^ 2 + N := by rfl
 
 /-- Three-term recurrence for `householderNumPoly`. -/
@@ -95,6 +97,7 @@ noncomputable def householderDenPolyX (N : R) : ℕ → R[X]
       (Polynomial.X ^ 2 - Polynomial.C N) * householderDenPolyX N d
 
 @[simp] theorem householderDenPolyX_zero (N : R) : householderDenPolyX N 0 = 1 := by rfl
+
 @[simp] theorem householderDenPolyX_one (N : R) : householderDenPolyX N 1 = 2 * Polynomial.X := by
   rfl
 

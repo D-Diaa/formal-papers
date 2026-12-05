@@ -104,7 +104,9 @@ end SimplexArea
 section DualBoxGeometry
 
 private lemma finRotate_three_zero : finRotate 3 0 = 1 := by decide
+
 private lemma finRotate_three_one : finRotate 3 1 = 2 := by decide
+
 private lemma finRotate_three_two : finRotate 3 2 = 0 := by decide
 
 variable (T : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))

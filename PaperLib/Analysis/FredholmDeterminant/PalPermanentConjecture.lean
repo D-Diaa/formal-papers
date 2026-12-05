@@ -67,9 +67,11 @@ entry $\exp(-C((i + 1)/n, (j + 1)/n))$ for `i, j : Fin n`. -/
 noncomputable def palSampleMatrix (C : ℝ × ℝ → ℝ) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j : Fin n ↦
     Real.exp (-C (((i : ℕ) + 1 : ℝ) / (n : ℝ), ((j : ℕ) + 1 : ℝ) / (n : ℝ)))
+
 theorem palSampleMatrix_def (C : ℝ × ℝ → ℝ) (n : ℕ) :
     palSampleMatrix C n = Matrix.of fun i j : Fin n ↦
       Real.exp (-C (((i : ℕ) + 1 : ℝ) / (n : ℝ), ((j : ℕ) + 1 : ℝ) / (n : ℝ))) := by rfl
+
 @[simp, grind =] theorem palSampleMatrix_apply (C : ℝ × ℝ → ℝ) (n : ℕ) (i j : Fin n) :
     palSampleMatrix C n i j =
       Real.exp (-C (((i : ℕ) + 1 : ℝ) / (n : ℝ), ((j : ℕ) + 1 : ℝ) / (n : ℝ))) := by rfl
@@ -104,11 +106,13 @@ def IsPalAdmissibleCost (C : ℝ × ℝ → ℝ) : Prop :=
     (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, C (x, y) = C (y, x)) ∧
     (∀ x ∈ Set.Icc (0 : ℝ) 1, C (x, x) = 0) ∧
     (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, C (1 - x, 1 - y) = C (x, y))
+
 theorem isPalAdmissibleCost_def (C : ℝ × ℝ → ℝ) :
     IsPalAdmissibleCost C = (ContDiffOn ℝ 2 C (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, C (x, y) = C (y, x)) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, C (x, x) = 0) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, C (1 - x, 1 - y) = C (x, y))) := by rfl
+
 @[simp, grind =] theorem isPalAdmissibleCost_iff (C : ℝ × ℝ → ℝ) :
     IsPalAdmissibleCost C ↔ ContDiffOn ℝ 2 C (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, C (x, y) = C (y, x)) ∧
@@ -176,6 +180,7 @@ def IsUnitSquareSchrodingerPotentials (C : ℝ × ℝ → ℝ) (α β : ℝ → 
   ContinuousOn α (Set.Icc (0 : ℝ) 1) ∧ ContinuousOn β (Set.Icc (0 : ℝ) 1) ∧
     (∀ x ∈ Set.Icc (0 : ℝ) 1, ∫ y in Set.Icc (0 : ℝ) 1, Real.exp (-C (x, y) - α x - β y) = 1) ∧
     (∀ y ∈ Set.Icc (0 : ℝ) 1, ∫ x in Set.Icc (0 : ℝ) 1, Real.exp (-C (x, y) - α x - β y) = 1)
+
 theorem isUnitSquareSchrodingerPotentials_def (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     IsUnitSquareSchrodingerPotentials C α β =
       (ContinuousOn α (Set.Icc (0 : ℝ) 1) ∧ ContinuousOn β (Set.Icc (0 : ℝ) 1) ∧
@@ -183,6 +188,7 @@ theorem isUnitSquareSchrodingerPotentials_def (C : ℝ × ℝ → ℝ) (α β : 
           ∫ y in Set.Icc (0 : ℝ) 1, Real.exp (-C (x, y) - α x - β y) = 1) ∧
         (∀ y ∈ Set.Icc (0 : ℝ) 1,
           ∫ x in Set.Icc (0 : ℝ) 1, Real.exp (-C (x, y) - α x - β y) = 1)) := by rfl
+
 @[simp, grind =]
 theorem isUnitSquareSchrodingerPotentials_iff (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     IsUnitSquareSchrodingerPotentials C α β ↔
@@ -197,8 +203,10 @@ $\rho(x, y) = \exp(-C(x, y) - \alpha(x) - \beta(y))$. -/
 noncomputable def unitSquareSchrodingerDensity
     (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   Real.exp (-C p - α p.1 - β p.2)
+
 theorem unitSquareSchrodingerDensity_def (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     unitSquareSchrodingerDensity C α β = fun p ↦ Real.exp (-C p - α p.1 - β p.2) := by rfl
+
 @[simp, grind =]
 theorem unitSquareSchrodingerDensity_apply (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) (p : ℝ × ℝ) :
     unitSquareSchrodingerDensity C α β p = Real.exp (-C p - α p.1 - β p.2) := by rfl
@@ -207,6 +215,7 @@ theorem unitSquareSchrodingerDensity_apply (C : ℝ × ℝ → ℝ) (α β : ℝ
 $\Lambda = \int_0^1 \int_0^1 (\alpha(x) + \beta(y))\,dy\,dx$. -/
 noncomputable def palRateLambda (α β : ℝ → ℝ) : ℝ :=
   ∫ x in Set.Icc (0 : ℝ) 1, ∫ y in Set.Icc (0 : ℝ) 1, (α x + β y)
+
 theorem palRateLambda_def (α β : ℝ → ℝ) :
     palRateLambda α β = ∫ x in Set.Icc (0 : ℝ) 1, ∫ y in Set.Icc (0 : ℝ) 1, (α x + β y) := by rfl
 
@@ -420,6 +429,7 @@ private lemma unitIccMeasure_prod_eq_restrict :
 
 /-- The constant-`1` function in $L^2([0, 1], \mathbb{C})$. -/
 noncomputable def unitIccConstOne : Lp ℂ 2 unitIccMeasure := Lp.const 2 unitIccMeasure (1 : ℂ)
+
 theorem unitIccConstOne_def : unitIccConstOne = Lp.const 2 unitIccMeasure (1 : ℂ) := by rfl
 
 /-- The constant-`1` vector in $L^2([0, 1], \mathbb{C})$ has $L^2$ norm `1`. -/
@@ -440,6 +450,7 @@ theorem inner_unitIccConstOne_self : ⟪unitIccConstOne, unitIccConstOne⟫_ℂ 
 /-- Rank-one averaging operator $J = \mathbf{1} \otimes \mathbf{1}$ on $L^2([0, 1], \mathbb{C})$. -/
 noncomputable def palAveragingCLM : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure :=
   rankOne ℂ unitIccConstOne unitIccConstOne
+
 theorem palAveragingCLM_def : palAveragingCLM = rankOne ℂ unitIccConstOne unitIccConstOne := by rfl
 
 /-- Evaluation of `palAveragingCLM` as scalar multiplication of `unitIccConstOne` by the mean of
@@ -469,6 +480,7 @@ noncomputable def palKernelL2 (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
   @dite _ (MemLp (fun p : ℝ × ℝ ↦ (unitSquareSchrodingerDensity C α β p : ℂ)) 2
       (unitIccMeasure.prod unitIccMeasure)) (Classical.propDecidable _)
     (fun h ↦ h.toLp (fun p : ℝ × ℝ ↦ (unitSquareSchrodingerDensity C α β p : ℂ))) (fun _ ↦ 0)
+
 theorem palKernelL2_def (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     palKernelL2 C α β =
       @dite _ (MemLp (fun p : ℝ × ℝ ↦ (unitSquareSchrodingerDensity C α β p : ℂ)) 2
@@ -511,6 +523,7 @@ $L^2([0, 1], \mathbb{C})$. -/
 noncomputable def palIntegralCLM (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure :=
   hilbertSchmidtIntegralCLM (palKernelL2 C α β)
+
 theorem palIntegralCLM_def (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     palIntegralCLM C α β = hilbertSchmidtIntegralCLM (palKernelL2 C α β) := by rfl
 
@@ -554,6 +567,7 @@ noncomputable def palFredholmDet (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) 
   ((palAveragingCLM -
     (ContinuousLinearMap.adjoint (palIntegralCLM C α β)).comp
       (palIntegralCLM C α β)).fredholmDet).re
+
 theorem palFredholmDet_def (C : ℝ × ℝ → ℝ) (α β : ℝ → ℝ) :
     palFredholmDet C α β = ((palAveragingCLM -
       (ContinuousLinearMap.adjoint (palIntegralCLM C α β)).comp
@@ -625,12 +639,14 @@ def PalPermanentConjectureFor (C : ℝ × ℝ → ℝ) : Prop :=
   ∀ (α β : ℝ → ℝ), IsUnitSquareSchrodingerPotentials C α β → 0 < palFredholmDet C α β ∧
     Filter.Tendsto (fun n : ℕ ↦ ((palSampleMatrix C n).permanent / (n.factorial : ℝ)) /
       (Real.exp ((n : ℝ) * palRateLambda α β) / √(palFredholmDet C α β))) Filter.atTop (nhds 1)
+
 theorem palPermanentConjectureFor_def (C : ℝ × ℝ → ℝ) :
     PalPermanentConjectureFor C = (∀ (α β : ℝ → ℝ), IsUnitSquareSchrodingerPotentials C α β →
       0 < palFredholmDet C α β ∧ Filter.Tendsto (fun n : ℕ ↦
         ((palSampleMatrix C n).permanent / (n.factorial : ℝ)) /
           (Real.exp ((n : ℝ) * palRateLambda α β) / √(palFredholmDet C α β)))
         Filter.atTop (nhds 1)) := by rfl
+
 @[simp, grind =] theorem palPermanentConjectureFor_iff (C : ℝ × ℝ → ℝ) :
     PalPermanentConjectureFor C ↔ ∀ (α β : ℝ → ℝ), IsUnitSquareSchrodingerPotentials C α β →
       0 < palFredholmDet C α β ∧ Filter.Tendsto (fun n : ℕ ↦
@@ -648,12 +664,14 @@ def PalPermanentConjecture : Prop :=
     IsUnitSquareSchrodingerPotentials C α β → 0 < palFredholmDet C α β ∧
       Filter.Tendsto (fun n : ℕ ↦ ((palSampleMatrix C n).permanent / (n.factorial : ℝ)) /
         (Real.exp ((n : ℝ) * palRateLambda α β) / √(palFredholmDet C α β))) Filter.atTop (nhds 1)
+
 theorem palPermanentConjecture_def :
     PalPermanentConjecture = (∀ (C : ℝ × ℝ → ℝ), IsPalAdmissibleCost C → ∀ (α β : ℝ → ℝ),
       IsUnitSquareSchrodingerPotentials C α β → 0 < palFredholmDet C α β ∧
         Filter.Tendsto (fun n : ℕ ↦ ((palSampleMatrix C n).permanent / (n.factorial : ℝ)) /
           (Real.exp ((n : ℝ) * palRateLambda α β) / √(palFredholmDet C α β)))
           Filter.atTop (nhds 1)) := by rfl
+
 @[simp, grind =] theorem palPermanentConjecture_iff :
     PalPermanentConjecture ↔ ∀ (C : ℝ × ℝ → ℝ), IsPalAdmissibleCost C → ∀ (α β : ℝ → ℝ),
       IsUnitSquareSchrodingerPotentials C α β → 0 < palFredholmDet C α β ∧

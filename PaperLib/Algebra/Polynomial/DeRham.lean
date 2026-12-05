@@ -92,55 +92,85 @@ def dt : PolynomialDeRham R := dtMul 1
 def t : PolynomialDeRham R := ofPoly Polynomial.X
 
 theorem ofPoly_def (f : R[X]) : ofPoly f = TrivSqZeroExt.inl f := rfl
+
 theorem dtMul_def (g : R[X]) : dtMul g = TrivSqZeroExt.inr g := rfl
+
 theorem dt_def : (dt : PolynomialDeRham R) = dtMul 1 := rfl
+
 theorem t_def : (t : PolynomialDeRham R) = ofPoly Polynomial.X := rfl
 
 @[simp, grind =] theorem fst_ofPoly (f : R[X]) : (ofPoly f).fst = f := rfl
+
 @[simp, grind =] theorem snd_ofPoly (f : R[X]) : (ofPoly f).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_dtMul (g : R[X]) : (dtMul g).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_dtMul (g : R[X]) : (dtMul g).snd = g := rfl
+
 @[simp, grind =] theorem fst_dt : (dt : PolynomialDeRham R).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_dt : (dt : PolynomialDeRham R).snd = 1 := rfl
+
 @[simp, grind =] theorem fst_t : (t : PolynomialDeRham R).fst = Polynomial.X := rfl
+
 @[simp, grind =] theorem snd_t : (t : PolynomialDeRham R).snd = 0 := rfl
+
 @[simp, grind =] theorem ofPoly_zero : ofPoly (0 : R[X]) = 0 := rfl
+
 @[simp, grind =] theorem ofPoly_one : ofPoly (1 : R[X]) = 1 := rfl
+
 @[simp, grind =] theorem dtMul_zero : dtMul (0 : R[X]) = 0 := rfl
+
 @[simp, grind =] theorem ofPoly_add (f₁ f₂ : R[X]) : ofPoly (f₁ + f₂) = ofPoly f₁ + ofPoly f₂ :=
   TrivSqZeroExt.inl_add R[X] f₁ f₂
+
 @[simp, grind =] theorem ofPoly_mul (f₁ f₂ : R[X]) : ofPoly (f₁ * f₂) = ofPoly f₁ * ofPoly f₂ :=
   TrivSqZeroExt.inl_mul R[X] f₁ f₂
+
 @[simp, grind =] theorem ofPoly_pow (f : R[X]) (n : ℕ) : ofPoly (f ^ n) = ofPoly f ^ n :=
   (TrivSqZeroExt.inl_pow f n).symm
+
 @[simp, grind =] theorem dtMul_add (g₁ g₂ : R[X]) : dtMul (g₁ + g₂) = dtMul g₁ + dtMul g₂ :=
   TrivSqZeroExt.inr_add R[X] g₁ g₂
+
 @[simp, grind =] theorem ofPoly_mul_dtMul (f g : R[X]) : ofPoly f * dtMul g = dtMul (f * g) :=
   TrivSqZeroExt.ext (mul_zero f) (by simp [ofPoly_def, dtMul_def, smul_eq_mul])
+
 @[simp, grind =] theorem dtMul_mul_ofPoly (g f : R[X]) : dtMul g * ofPoly f = dtMul (g * f) :=
   TrivSqZeroExt.ext (zero_mul f) (by simp [ofPoly_def, dtMul_def])
+
 @[simp, grind =] theorem dtMul_mul_dtMul (g₁ g₂ : R[X]) : dtMul g₁ * dtMul g₂ = 0 :=
   TrivSqZeroExt.inr_mul_inr R[X] g₁ g₂
+
 @[simp, grind =] theorem dt_mul_dt : (dt : PolynomialDeRham R) * dt = 0 := dtMul_mul_dtMul 1 1
+
 @[simp, grind =] theorem ofPoly_mul_dt (g : R[X]) : ofPoly g * dt = dtMul g := by
   rw [dt_def, ofPoly_mul_dtMul, mul_one]
+
 @[simp, grind =] theorem dt_mul_ofPoly (g : R[X]) : dt * ofPoly g = dtMul g := by
   rw [dt_def, dtMul_mul_ofPoly, one_mul]
+
 /-- Every element of `Ω(𝔸¹_R)` decomposes uniquely as `ofPoly x.fst + dtMul x.snd`. -/
 theorem ofPoly_fst_add_dtMul_snd (x : PolynomialDeRham R) : ofPoly x.fst + dtMul x.snd = x :=
   TrivSqZeroExt.inl_fst_add_inr_snd_eq x
+
 /-- `ofPoly` is injective. -/
 theorem ofPoly_injective : Function.Injective (ofPoly : R[X] → PolynomialDeRham R) :=
   TrivSqZeroExt.inl_injective
+
 /-- `dtMul` is injective. -/
 theorem dtMul_injective : Function.Injective (dtMul : R[X] → PolynomialDeRham R) :=
   TrivSqZeroExt.inr_injective
+
 @[simp, grind =] theorem ofPoly_inj {f₁ f₂ : R[X]} : ofPoly f₁ = ofPoly f₂ ↔ f₁ = f₂ :=
   ofPoly_injective.eq_iff
+
 @[simp, grind =] theorem dtMul_inj {g₁ g₂ : R[X]} : dtMul g₁ = dtMul g₂ ↔ g₁ = g₂ :=
   dtMul_injective.eq_iff
+
 @[simp, grind =] theorem ofPoly_eq_zero_iff {f : R[X]} : ofPoly f = 0 ↔ f = 0 := by
   rw [← ofPoly_zero, ofPoly_inj]
+
 @[simp, grind =] theorem dtMul_eq_zero_iff {g : R[X]} : dtMul g = 0 ↔ g = 0 := by
   rw [← dtMul_zero, dtMul_inj]
 
@@ -152,10 +182,13 @@ variable {R : Type u} [Ring R]
 
 @[simp, grind =] theorem ofPoly_neg (f : R[X]) : ofPoly (-f) = -ofPoly f :=
   TrivSqZeroExt.inl_neg R[X] f
+
 @[simp, grind =] theorem ofPoly_sub (f₁ f₂ : R[X]) : ofPoly (f₁ - f₂) = ofPoly f₁ - ofPoly f₂ :=
   TrivSqZeroExt.inl_sub R[X] f₁ f₂
+
 @[simp, grind =] theorem dtMul_neg (g : R[X]) : dtMul (-g) = -dtMul g :=
   TrivSqZeroExt.inr_neg R[X] g
+
 @[simp, grind =] theorem dtMul_sub (g₁ g₂ : R[X]) : dtMul (g₁ - g₂) = dtMul g₁ - dtMul g₂ :=
   TrivSqZeroExt.inr_sub R[X] g₁ g₂
 
@@ -167,6 +200,7 @@ variable (R : Type u) [CommSemiring R]
 
 @[simp, grind =] theorem ofPoly_smul (r : R) (f : R[X]) : ofPoly (r • f) = r • ofPoly f :=
   TrivSqZeroExt.ext rfl (smul_zero r).symm
+
 @[simp, grind =] theorem dtMul_smul (r : R) (g : R[X]) : dtMul (r • g) = r • dtMul g :=
   TrivSqZeroExt.ext (smul_zero r).symm rfl
 
@@ -189,14 +223,21 @@ def sndLinearMap : PolynomialDeRham R →ₗ[R] R[X] :=
   (TrivSqZeroExt.sndHom R[X] R[X]).restrictScalars R
 
 theorem ofPolyAlgHom_def : ofPolyAlgHom R = TrivSqZeroExt.inlAlgHom R R[X] R[X] := rfl
+
 theorem dtMulLinearMap_def :
     dtMulLinearMap R = (TrivSqZeroExt.inrHom R[X] R[X]).restrictScalars R := rfl
+
 theorem fstAlgHom_def : fstAlgHom R = TrivSqZeroExt.fstHom R R[X] R[X] := rfl
+
 theorem sndLinearMap_def :
     sndLinearMap R = (TrivSqZeroExt.sndHom R[X] R[X]).restrictScalars R := rfl
+
 @[simp, grind =] theorem ofPolyAlgHom_apply (f : R[X]) : ofPolyAlgHom R f = ofPoly f := rfl
+
 @[simp, grind =] theorem dtMulLinearMap_apply (g : R[X]) : dtMulLinearMap R g = dtMul g := rfl
+
 @[simp, grind =] theorem fstAlgHom_apply (x : PolynomialDeRham R) : fstAlgHom R x = x.fst := rfl
+
 @[simp, grind =] theorem sndLinearMap_apply (x : PolynomialDeRham R) : sndLinearMap R x = x.snd :=
   rfl
 
@@ -364,16 +405,24 @@ theorem diff_def :
 
 @[simp, grind =] theorem diff_apply (x : PolynomialDeRham R) : diff R x = dtMul x.fst.derivative :=
   rfl
+
 @[simp, grind =] theorem diff_ofPoly (f : R[X]) : diff R (ofPoly f) = dtMul f.derivative := rfl
+
 @[grind =] theorem diff_dtMul (g : R[X]) : diff R (dtMul g) = 0 := by simp [diff_apply]
+
 @[grind =] theorem diff_dt : diff R (dt : PolynomialDeRham R) = 0 := diff_dtMul R 1
+
 @[simp, grind =] theorem fst_diff (x : PolynomialDeRham R) : (diff R x).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_diff (x : PolynomialDeRham R) : (diff R x).snd = x.fst.derivative :=
   rfl
+
 @[grind =] theorem diff_t : diff R (t : PolynomialDeRham R) = dt := by
   rw [t_def, diff_ofPoly, Polynomial.derivative_X, dt_def]
+
 @[grind =] theorem diff_sq_zero (x : PolynomialDeRham R) : diff R (diff R x) = 0 := by
   simp [diff_apply]
+
 @[simp] theorem diff_comp_diff : (diff R).comp (diff R) = 0 := LinearMap.ext (diff_sq_zero R)
 
 /-- Characterization of cycles (`ker d`) over an arbitrary commutative semiring. -/
@@ -455,14 +504,19 @@ def eval (a : R) : DGAlgAugmentation (isDGAlgebra R) where
     rw [evalAlgHom_apply, fst_diff, Polynomial.eval_zero]
 
 theorem eval_toAlgHom (a : R) : (eval R a).toGradedAlgHom.toAlgHom = evalAlgHom R a := rfl
+
 @[simp, grind =] theorem eval_apply (a : R) (x : PolynomialDeRham R) :
     eval R a x = x.fst.eval a := evalAlgHom_apply R a x
+
 @[grind =] theorem eval_ofPoly (a : R) (f : R[X]) : eval R a (ofPoly f) = f.eval a :=
   eval_apply R a (ofPoly f)
+
 @[grind =] theorem eval_dtMul (a : R) (g : R[X]) : eval R a (dtMul g) = 0 := by
   rw [eval_apply, fst_dtMul, Polynomial.eval_zero]
+
 @[grind =] theorem eval_dt (a : R) : eval R a (dt : PolynomialDeRham R) = 0 :=
   eval_dtMul R a 1
+
 @[grind =] theorem eval_t (a : R) : eval R a (t : PolynomialDeRham R) = a := by
   rw [t_def, eval_ofPoly, Polynomial.eval_X]
 
@@ -473,19 +527,27 @@ def evalZero : DGAlgAugmentation (isDGAlgebra R) := eval R 0
 def evalOne : DGAlgAugmentation (isDGAlgebra R) := eval R 1
 
 theorem evalZero_def : evalZero R = eval R 0 := rfl
+
 theorem evalOne_def : evalOne R = eval R 1 := rfl
+
 @[simp, grind =] theorem evalZero_apply (x : PolynomialDeRham R) : evalZero R x = x.fst.eval 0 :=
   eval_apply R 0 x
+
 @[simp, grind =] theorem evalOne_apply (x : PolynomialDeRham R) : evalOne R x = x.fst.eval 1 :=
   eval_apply R 1 x
+
 @[grind =] theorem eval_incl (a r : R) : eval R a (incl R r) = r := by
   simp [eval_apply, incl_apply]
+
 @[simp, grind =] theorem eval_comp_incl (a : R) :
     (eval R a).comp (incl R) = DGAlgHom.id (isDGAlgebra_trivialGrading R) := by ext r; simp
+
 @[grind =] theorem evalAlgHom_comp_ofId (a : R) :
     (evalAlgHom R a).comp (Algebra.ofId R (PolynomialDeRham R)) = AlgHom.id R R := by ext
+
 @[simp, grind =] theorem evalZero_comp_incl :
     (evalZero R).comp (incl R) = DGAlgHom.id (isDGAlgebra_trivialGrading R) := eval_comp_incl R 0
+
 @[simp, grind =] theorem evalOne_comp_incl :
     (evalOne R).comp (incl R) = DGAlgHom.id (isDGAlgebra_trivialGrading R) := eval_comp_incl R 1
 
@@ -638,8 +700,10 @@ theorem contractingHomotopy_def :
 
 @[simp, grind =] theorem contractingHomotopy_apply (x : PolynomialDeRham R) :
     contractingHomotopy R x = ofPoly (polyIntegral x.snd) := rfl
+
 @[grind =] theorem contractingHomotopy_ofPoly (f : R[X]) :
     contractingHomotopy R (ofPoly f) = 0 := by simp [contractingHomotopy_apply]
+
 @[simp, grind =] theorem contractingHomotopy_dtMul (g : R[X]) :
     contractingHomotopy R (dtMul g) = ofPoly (polyIntegral g) := rfl
 

@@ -137,48 +137,66 @@ instance instCoeFun : CoeFun (posDiagLowerGroup n) fun _ ↦ Fin n → Fin n →
 
 theorem ext_iff {s t : posDiagLowerGroup n} : s = t ↔ ∀ i j, s i j = t i j :=
   Subtype.ext_iff.trans Matrix.ext_iff.symm
+
 @[ext] theorem ext {s t : posDiagLowerGroup n} (H : ∀ i j, s i j = t i j) : s = t := ext_iff.mpr H
+
 theorem coe_one : ((1 : posDiagLowerGroup n) : Matrix (Fin n) (Fin n) ℂ) = 1 := by rfl
+
 theorem coe_mul (s t : posDiagLowerGroup n) :
     ((s * t : posDiagLowerGroup n) : Matrix (Fin n) (Fin n) ℂ) = s.1 * t.1 := by rfl
+
 /-- The matrix coercion of `s⁻¹ : posDiagLowerGroup n` is `s.1⁻¹`. -/
 @[simp, grind =] theorem coe_inv (s : posDiagLowerGroup n) :
     ((s⁻¹ : posDiagLowerGroup n) : Matrix (Fin n) (Fin n) ℂ) = s.1⁻¹ := by rfl
+
 @[simp] theorem one_apply (i j : Fin n) :
     (1 : posDiagLowerGroup n) i j = (1 : Matrix (Fin n) (Fin n) ℂ) i j := by rfl
+
 @[simp] theorem mul_apply (s t : posDiagLowerGroup n) (i j : Fin n) :
     (s * t) i j = (s.1 * t.1) i j := by rfl
+
 @[simp] theorem inv_apply (s : posDiagLowerGroup n) (i j : Fin n) :
     (s⁻¹ : posDiagLowerGroup n) i j = s.1⁻¹ i j := by rfl
+
 /-- Every element of `posDiagLowerGroup n` is lower triangular. -/
 theorem isLowerTriangular (s : posDiagLowerGroup n) : s.1.IsLowerTriangular := s.2.1
+
 /-- Every diagonal entry of $s \in \mathrm{posDiagLowerGroup}\,n$ has positive real part. -/
 theorem diag_re_pos (s : posDiagLowerGroup n) (i : Fin n) : 0 < (s i i).re := (s.2.2 i).1
+
 /-- Every diagonal entry of $s \in \mathrm{posDiagLowerGroup}\,n$ has zero imaginary part. -/
 theorem diag_im_eq_zero (s : posDiagLowerGroup n) (i : Fin n) : (s i i).im = 0 := (s.2.2 i).2
+
 /-- Every element of `posDiagLowerGroup n` has positive real determinant. -/
 theorem det_re_pos_and_im_eq_zero (s : posDiagLowerGroup n) :
     0 < (s : Matrix (Fin n) (Fin n) ℂ).det.re ∧ (s : Matrix (Fin n) (Fin n) ℂ).det.im = 0 :=
   det_re_pos_im_zero_of_mem s.2
+
 /-- The determinant of $s \in \mathrm{posDiagLowerGroup}\,n$ is fixed under complex conjugation. -/
 theorem conj_det (s : posDiagLowerGroup n) :
     star (s : Matrix (Fin n) (Fin n) ℂ).det = (s : Matrix (Fin n) (Fin n) ℂ).det :=
   Complex.conj_eq_iff_im.mpr (det_re_pos_and_im_eq_zero s).2
+
 /-- Every element of `posDiagLowerGroup n` has nonzero determinant. -/
 theorem det_ne_zero (s : posDiagLowerGroup n) : (s : Matrix (Fin n) (Fin n) ℂ).det ≠ 0 :=
   fun h0 ↦ lt_irrefl 0 (h0 ▸ (det_re_pos_and_im_eq_zero s).1)
+
 /-- Every element of `posDiagLowerGroup n` is a unit in `Matrix (Fin n) (Fin n) ℂ`. -/
 theorem isUnit_coe (s : posDiagLowerGroup n) : IsUnit (s : Matrix (Fin n) (Fin n) ℂ) :=
   isUnit_of_mem_posDiagLower s.2
+
 @[simp] theorem coe_mul_inv (s : posDiagLowerGroup n) :
     (s : Matrix (Fin n) (Fin n) ℂ) * (s : Matrix (Fin n) (Fin n) ℂ)⁻¹ = 1 := by
   rw [← coe_inv, ← coe_mul, mul_inv_cancel, coe_one]
+
 @[simp] theorem coe_inv_mul (s : posDiagLowerGroup n) :
     (s : Matrix (Fin n) (Fin n) ℂ)⁻¹ * (s : Matrix (Fin n) (Fin n) ℂ) = 1 := by
   rw [← coe_inv, ← coe_mul, inv_mul_cancel, coe_one]
+
 @[simp] theorem conjTranspose_mul_inv_conjTranspose (s : posDiagLowerGroup n) :
     (s : Matrix (Fin n) (Fin n) ℂ)ᴴ * ((s : Matrix (Fin n) (Fin n) ℂ)⁻¹)ᴴ = 1 := by
   rw [← conjTranspose_mul, coe_inv_mul, conjTranspose_one]
+
 @[simp] theorem inv_conjTranspose_mul_conjTranspose (s : posDiagLowerGroup n) :
     ((s : Matrix (Fin n) (Fin n) ℂ)⁻¹)ᴴ * (s : Matrix (Fin n) (Fin n) ℂ)ᴴ = 1 := by
   rw [← conjTranspose_mul, coe_mul_inv, conjTranspose_one]
@@ -385,6 +403,7 @@ noncomputable def hyperbolicCongruenceMulAut (n : ℕ) :
     ((hyperbolicCongruenceMulAut n s x).toAdd : Matrix (Fin n) (Fin n) ℂ) =
       (s : Matrix (Fin n) (Fin n) ℂ) * (x.toAdd : Matrix (Fin n) (Fin n) ℂ) *
         (s : Matrix (Fin n) (Fin n) ℂ)ᴴ := by rfl
+
 @[simp, grind =] theorem hyperbolicCongruenceMulAut_ofAdd (s : posDiagLowerGroup n)
     (X : skewHermitianSubmodule n) :
     hyperbolicCongruenceMulAut n s (Multiplicative.ofAdd X) =
@@ -512,6 +531,7 @@ def hyperbolicUnipotentMulEquiv (n : ℕ) :
     (x : Multiplicative (skewHermitianSubmodule n)) :
     (hyperbolicUnipotentMulEquiv n x : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ) =
       fromBlocks 1 0 (x.toAdd : Matrix (Fin n) (Fin n) ℂ) 1 := by rfl
+
 @[simp, grind =] theorem coe_toAdd_hyperbolicUnipotentMulEquiv_symm_apply
     (u : hyperbolicUnipotentSubgroup n) :
     (((hyperbolicUnipotentMulEquiv n).symm u).toAdd : Matrix (Fin n) (Fin n) ℂ) =
@@ -531,9 +551,11 @@ def hyperbolicUnipotentContinuousMulEquiv (n : ℕ) :
     ((hyperbolicUnipotentContinuousMulEquiv n :
       Multiplicative (skewHermitianSubmodule n) ≃* hyperbolicUnipotentSubgroup n)) =
       hyperbolicUnipotentMulEquiv n := by rfl
+
 @[simp, grind =] theorem hyperbolicUnipotentContinuousMulEquiv_apply
     (x : Multiplicative (skewHermitianSubmodule n)) :
     hyperbolicUnipotentContinuousMulEquiv n x = hyperbolicUnipotentMulEquiv n x := by rfl
+
 @[simp, grind =] theorem hyperbolicUnipotentContinuousMulEquiv_symm_apply
     (u : hyperbolicUnipotentSubgroup n) :
     (hyperbolicUnipotentContinuousMulEquiv n).symm u =
@@ -614,6 +636,7 @@ noncomputable def hyperbolicLeviMulEquiv (n : ℕ) :
     (hyperbolicLeviMulEquiv n s : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ) =
       fromBlocks (((s⁻¹ : posDiagLowerGroup n) : Matrix (Fin n) (Fin n) ℂ)ᴴ) 0 0
         (s : Matrix (Fin n) (Fin n) ℂ) := by rfl
+
 @[simp, grind =] theorem coe_hyperbolicLeviMulEquiv_symm_apply (l : hyperbolicLeviSubgroup n) :
     ((hyperbolicLeviMulEquiv n).symm l : Matrix (Fin n) (Fin n) ℂ) =
       (l : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ).toBlocks₂₂ := by rfl
@@ -632,8 +655,10 @@ noncomputable def hyperbolicLeviContinuousMulEquiv (n : ℕ) :
 @[simp] theorem coe_toMulEquiv_hyperbolicLeviContinuousMulEquiv :
     ((hyperbolicLeviContinuousMulEquiv n : posDiagLowerGroup n ≃* hyperbolicLeviSubgroup n)) =
       hyperbolicLeviMulEquiv n := by rfl
+
 @[simp, grind =] theorem hyperbolicLeviContinuousMulEquiv_apply (s : posDiagLowerGroup n) :
     hyperbolicLeviContinuousMulEquiv n s = hyperbolicLeviMulEquiv n s := by rfl
+
 @[simp, grind =] theorem hyperbolicLeviContinuousMulEquiv_symm_apply
     (l : hyperbolicLeviSubgroup n) :
     (hyperbolicLeviContinuousMulEquiv n).symm l = (hyperbolicLeviMulEquiv n).symm l := by rfl
@@ -878,10 +903,12 @@ noncomputable def hyperbolicIwasawaMulEquivSemidirect (n : ℕ) :
     (((hyperbolicIwasawaMulEquivSemidirect n p).left).toAdd : Matrix (Fin n) (Fin n) ℂ) =
       (p : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ).toBlocks₂₁ *
         ((p : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ).toBlocks₂₂)ᴴ := by rfl
+
 @[simp, grind =] theorem coe_right_hyperbolicIwasawaMulEquivSemidirect_apply
     (p : hyperbolicIwasawaSubgroup n) :
     ((hyperbolicIwasawaMulEquivSemidirect n p).right : Matrix (Fin n) (Fin n) ℂ) =
       (p : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ).toBlocks₂₂ := by rfl
+
 @[simp, grind =] theorem coe_hyperbolicIwasawaMulEquivSemidirect_symm_apply
     (q : Multiplicative (skewHermitianSubmodule n) ⋊[hyperbolicCongruenceMulAut n]
       posDiagLowerGroup n) :
@@ -890,23 +917,27 @@ noncomputable def hyperbolicIwasawaMulEquivSemidirect (n : ℕ) :
         ((q.left.toAdd : Matrix (Fin n) (Fin n) ℂ) *
           (((q.right⁻¹ : posDiagLowerGroup n) : Matrix (Fin n) (Fin n) ℂ)ᴴ))
         (q.right : Matrix (Fin n) (Fin n) ℂ) := by rfl
+
 /-- Compatibility of `hyperbolicIwasawaMulEquivSemidirect.symm` with `SemidirectProduct.inl`. -/
 @[simp, grind =] theorem hyperbolicIwasawaMulEquivSemidirect_symm_inl
     (x : Multiplicative (skewHermitianSubmodule n)) :
     (hyperbolicIwasawaMulEquivSemidirect n).symm (SemidirectProduct.inl x) =
       Subgroup.inclusion (hyperbolicUnipotentSubgroup_le_hyperbolicIwasawaSubgroup n)
         (hyperbolicUnipotentMulEquiv n x) := by apply Subtype.ext; apply Subtype.ext; simp
+
 /-- Compatibility of `hyperbolicIwasawaMulEquivSemidirect.symm` with `SemidirectProduct.inr`. -/
 @[simp, grind =] theorem hyperbolicIwasawaMulEquivSemidirect_symm_inr (s : posDiagLowerGroup n) :
     (hyperbolicIwasawaMulEquivSemidirect n).symm (SemidirectProduct.inr s) =
       Subgroup.inclusion (hyperbolicLeviSubgroup_le_hyperbolicIwasawaSubgroup n)
         (hyperbolicLeviMulEquiv n s) := by apply Subtype.ext; apply Subtype.ext; simp
+
 @[simp, grind =] theorem hyperbolicIwasawaMulEquivSemidirect_inclusion_unipotent
     (u : hyperbolicUnipotentSubgroup n) :
     hyperbolicIwasawaMulEquivSemidirect n
       (Subgroup.inclusion (hyperbolicUnipotentSubgroup_le_hyperbolicIwasawaSubgroup n) u) =
       SemidirectProduct.inl ((hyperbolicUnipotentMulEquiv n).symm u) := by
   apply (hyperbolicIwasawaMulEquivSemidirect n).symm.injective; simp
+
 @[simp, grind =] theorem hyperbolicIwasawaMulEquivSemidirect_inclusion_levi
     (l : hyperbolicLeviSubgroup n) :
     hyperbolicIwasawaMulEquivSemidirect n
@@ -951,10 +982,12 @@ noncomputable def hyperbolicIwasawaContinuousMulEquivSemidirect (n : ℕ) :
       hyperbolicIwasawaSubgroup n ≃*
         Multiplicative (skewHermitianSubmodule n) ⋊[hyperbolicCongruenceMulAut n]
           posDiagLowerGroup n)) = hyperbolicIwasawaMulEquivSemidirect n := by rfl
+
 @[simp, grind =] theorem hyperbolicIwasawaContinuousMulEquivSemidirect_apply
     (p : hyperbolicIwasawaSubgroup n) :
     hyperbolicIwasawaContinuousMulEquivSemidirect n p =
       hyperbolicIwasawaMulEquivSemidirect n p := by rfl
+
 @[simp, grind =] theorem hyperbolicIwasawaContinuousMulEquivSemidirect_symm_apply
     (q : Multiplicative (skewHermitianSubmodule n) ⋊[hyperbolicCongruenceMulAut n]
       posDiagLowerGroup n) :
@@ -1091,41 +1124,50 @@ theorem hyperbolicIwasawaFactorK_mul (p : hyperbolicIwasawaSubgroup n)
 @[simp, grind =] theorem hyperbolicIwasawaFactorP_one :
     hyperbolicIwasawaFactorP (1 : hyperbolicUnitaryGroup n ℂ) = 1 := by
   simpa using hyperbolicIwasawaFactorP_mul (1 : hyperbolicIwasawaSubgroup n) 1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorK_one :
     hyperbolicIwasawaFactorK (1 : hyperbolicUnitaryGroup n ℂ) = 1 := by
   simpa using hyperbolicIwasawaFactorK_mul (1 : hyperbolicIwasawaSubgroup n) 1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorP_coe_iwasawa (p : hyperbolicIwasawaSubgroup n) :
     hyperbolicIwasawaFactorP (p : hyperbolicUnitaryGroup n ℂ) = p := by
   simpa using hyperbolicIwasawaFactorP_mul p 1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorK_coe_iwasawa (p : hyperbolicIwasawaSubgroup n) :
     hyperbolicIwasawaFactorK (p : hyperbolicUnitaryGroup n ℂ) = 1 := by
   simpa using hyperbolicIwasawaFactorK_mul p 1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorP_coe_compact
     (k : hyperbolicCompactSubgroup n ℂ) :
     hyperbolicIwasawaFactorP (k : hyperbolicUnitaryGroup n ℂ) = 1 := by
   simpa using hyperbolicIwasawaFactorP_mul 1 k
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorK_coe_compact
     (k : hyperbolicCompactSubgroup n ℂ) :
     hyperbolicIwasawaFactorK (k : hyperbolicUnitaryGroup n ℂ) = k := by
   simpa using hyperbolicIwasawaFactorK_mul 1 k
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorP_mul_left_iwasawa
     (p : hyperbolicIwasawaSubgroup n) (g : hyperbolicUnitaryGroup n ℂ) :
     hyperbolicIwasawaFactorP ((p : hyperbolicUnitaryGroup n ℂ) * g) =
       p * hyperbolicIwasawaFactorP g :=
   (hyperbolicIwasawaFactorP_eq_and_hyperbolicIwasawaFactorK_eq_iff
     (k := hyperbolicIwasawaFactorK g).mpr (by simp [mul_assoc])).1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorK_mul_left_iwasawa
     (p : hyperbolicIwasawaSubgroup n) (g : hyperbolicUnitaryGroup n ℂ) :
     hyperbolicIwasawaFactorK ((p : hyperbolicUnitaryGroup n ℂ) * g) =
       hyperbolicIwasawaFactorK g :=
   (hyperbolicIwasawaFactorP_eq_and_hyperbolicIwasawaFactorK_eq_iff
     (p := p * hyperbolicIwasawaFactorP g).mpr (by simp [mul_assoc])).2
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorP_mul_right_compact
     (g : hyperbolicUnitaryGroup n ℂ) (k : hyperbolicCompactSubgroup n ℂ) :
     hyperbolicIwasawaFactorP (g * (k : hyperbolicUnitaryGroup n ℂ)) =
       hyperbolicIwasawaFactorP g :=
   (hyperbolicIwasawaFactorP_eq_and_hyperbolicIwasawaFactorK_eq_iff
     (k := hyperbolicIwasawaFactorK g * k).mpr (by simp [← mul_assoc])).1
+
 @[simp, grind =] theorem hyperbolicIwasawaFactorK_mul_right_compact
     (g : hyperbolicUnitaryGroup n ℂ) (k : hyperbolicCompactSubgroup n ℂ) :
     hyperbolicIwasawaFactorK (g * (k : hyperbolicUnitaryGroup n ℂ)) =
@@ -1181,6 +1223,7 @@ noncomputable def hyperbolicIwasawaHomeomorph (n : ℕ) :
     (pk : hyperbolicIwasawaSubgroup n × hyperbolicCompactSubgroup n ℂ) :
     hyperbolicIwasawaHomeomorph n pk =
       (pk.1 : hyperbolicUnitaryGroup n ℂ) * (pk.2 : hyperbolicUnitaryGroup n ℂ) := by rfl
+
 @[simp, grind =] theorem hyperbolicIwasawaHomeomorph_symm_apply (g : hyperbolicUnitaryGroup n ℂ) :
     (hyperbolicIwasawaHomeomorph n).symm g =
       (hyperbolicIwasawaFactorP g, hyperbolicIwasawaFactorK g) := by rfl
@@ -1288,6 +1331,7 @@ end GlobalIwasawa
 section RankTwoWitnesses
 
 private def posLowerWitnessA : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![2, 0], ![1 + Complex.I, 3]]
+
 private def posLowerWitnessB : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![1, 0], ![1, 2]]
 
 private lemma posLowerWitnessA_mem : posLowerWitnessA ∈ posDiagLowerGroup 2 := by

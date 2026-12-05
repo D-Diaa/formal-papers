@@ -193,12 +193,16 @@ instance instModule : Module R (K.LocallyFiniteChain R p) :=
 
 @[simp, grind =] theorem zero_apply (σ : K.OrientedSimplex p) :
     (0 : K.LocallyFiniteChain R p) σ = 0 := rfl
+
 @[simp, grind =] theorem add_apply (c₁ c₂ : K.LocallyFiniteChain R p) (σ : K.OrientedSimplex p) :
     (c₁ + c₂) σ = c₁ σ + c₂ σ := rfl
+
 @[simp, grind =] theorem neg_apply (c : K.LocallyFiniteChain R p) (σ : K.OrientedSimplex p) :
     (-c) σ = -c σ := rfl
+
 @[simp, grind =] theorem sub_apply (c₁ c₂ : K.LocallyFiniteChain R p) (σ : K.OrientedSimplex p) :
     (c₁ - c₂) σ = c₁ σ - c₂ σ := rfl
+
 @[simp, grind =] theorem smul_apply (r : R) (c : K.LocallyFiniteChain R p)
     (σ : K.OrientedSimplex p) : (r • c) σ = r * c σ := rfl
 
@@ -294,12 +298,16 @@ instance instModule : Module R (K.FiniteOrientedChain R p) :=
 
 @[simp, grind =] theorem zero_apply (σ : K.OrientedSimplex p) :
     (0 : K.FiniteOrientedChain R p) σ = 0 := rfl
+
 @[simp, grind =] theorem add_apply (c₁ c₂ : K.FiniteOrientedChain R p) (σ : K.OrientedSimplex p) :
     (c₁ + c₂) σ = c₁ σ + c₂ σ := rfl
+
 @[simp, grind =] theorem neg_apply (c : K.FiniteOrientedChain R p) (σ : K.OrientedSimplex p) :
     (-c) σ = -c σ := rfl
+
 @[simp, grind =] theorem sub_apply (c₁ c₂ : K.FiniteOrientedChain R p) (σ : K.OrientedSimplex p) :
     (c₁ - c₂) σ = c₁ σ - c₂ σ := rfl
+
 @[simp, grind =] theorem smul_apply (r : R) (c : K.FiniteOrientedChain R p)
     (σ : K.OrientedSimplex p) : (r • c) σ = r * c σ := rfl
 

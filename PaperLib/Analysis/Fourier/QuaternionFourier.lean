@@ -51,46 +51,74 @@ namespace Quaternion
 
 /-- The imaginary quaternion unit `i = ⟨0, 1, 0, 0⟩`. -/
 def quatI : ℍ := ⟨0, 1, 0, 0⟩
+
 /-- The imaginary quaternion unit `j = ⟨0, 0, 1, 0⟩`. -/
 def quatJ : ℍ := ⟨0, 0, 1, 0⟩
+
 /-- The imaginary quaternion unit `k = ⟨0, 0, 0, 1⟩`. -/
 def quatK : ℍ := ⟨0, 0, 0, 1⟩
 
 theorem quatI_def : quatI = ⟨0, 1, 0, 0⟩ := (rfl)
+
 theorem quatJ_def : quatJ = ⟨0, 0, 1, 0⟩ := (rfl)
+
 theorem quatK_def : quatK = ⟨0, 0, 0, 1⟩ := (rfl)
 
 @[simp] theorem re_quatI : quatI.re = 0 := (rfl)
+
 @[simp] theorem imI_quatI : quatI.imI = 1 := (rfl)
+
 @[simp] theorem imJ_quatI : quatI.imJ = 0 := (rfl)
+
 @[simp] theorem imK_quatI : quatI.imK = 0 := (rfl)
+
 @[simp] theorem re_quatJ : quatJ.re = 0 := (rfl)
+
 @[simp] theorem imI_quatJ : quatJ.imI = 0 := (rfl)
+
 @[simp] theorem imJ_quatJ : quatJ.imJ = 1 := (rfl)
+
 @[simp] theorem imK_quatJ : quatJ.imK = 0 := (rfl)
+
 @[simp] theorem re_quatK : quatK.re = 0 := (rfl)
+
 @[simp] theorem imI_quatK : quatK.imI = 0 := (rfl)
+
 @[simp] theorem imJ_quatK : quatK.imJ = 0 := (rfl)
+
 @[simp] theorem imK_quatK : quatK.imK = 1 := (rfl)
 
 @[simp] theorem quatI_mul_quatI : quatI * quatI = -1 := by ext <;> simp
+
 @[simp] theorem quatJ_mul_quatJ : quatJ * quatJ = -1 := by ext <;> simp
+
 @[simp] theorem quatK_mul_quatK : quatK * quatK = -1 := by ext <;> simp
+
 @[simp] theorem quatI_mul_quatJ : quatI * quatJ = quatK := by ext <;> simp
+
 @[simp] theorem quatJ_mul_quatI : quatJ * quatI = -quatK := by ext <;> simp
+
 @[simp] theorem quatJ_mul_quatK : quatJ * quatK = quatI := by ext <;> simp
+
 @[simp] theorem quatK_mul_quatJ : quatK * quatJ = -quatI := by ext <;> simp
+
 @[simp] theorem quatK_mul_quatI : quatK * quatI = quatJ := by ext <;> simp
+
 @[simp] theorem quatI_mul_quatK : quatI * quatK = -quatJ := by ext <;> simp
+
 @[simp] theorem star_quatI : star quatI = -quatI := by ext <;> simp
+
 @[simp] theorem star_quatJ : star quatJ = -quatJ := by ext <;> simp
+
 @[simp] theorem star_quatK : star quatK = -quatK := by ext <;> simp
 
 private lemma norm_eq_one_of_normSq_eq_one {q : ℍ} (h : normSq q = 1) : ‖q‖ = 1 := by
   rw [norm_eq_sqrt_real_inner, inner_self, h, Real.sqrt_one]
 
 @[simp] theorem norm_quatI : ‖quatI‖ = 1 := norm_eq_one_of_normSq_eq_one (by simp [normSq_def'])
+
 @[simp] theorem norm_quatJ : ‖quatJ‖ = 1 := norm_eq_one_of_normSq_eq_one (by simp [normSq_def'])
+
 @[simp] theorem norm_quatK : ‖quatK‖ = 1 := norm_eq_one_of_normSq_eq_one (by simp [normSq_def'])
 
 private lemma exp_smul_of_re_eq_zero_of_norm_eq_one {u : ℍ} (hre : u.re = 0) (hnorm : ‖u‖ = 1)
@@ -179,15 +207,18 @@ noncomputable def splitMinusCLM : ℍ →L[ℝ] ℂ :=
 
 @[simp] theorem splitPlusCLM_apply (q : ℍ) :
     splitPlusCLM q = ⟨(q.re + q.imK) / Real.sqrt 2, (q.imI - q.imJ) / Real.sqrt 2⟩ := (rfl)
+
 @[simp] theorem splitMinusCLM_apply (q : ℍ) :
     splitMinusCLM q = ⟨(q.re - q.imK) / Real.sqrt 2, (q.imI + q.imJ) / Real.sqrt 2⟩ := (rfl)
 
 /-- Unit basis element `(1 / √2) • (1 + k)` generating the `+1`-eigenspace over `ℂ`. -/
 noncomputable def basisPlus : ℍ := (1 / Real.sqrt 2 : ℝ) • (1 + quatK)
+
 /-- Unit basis element `(1 / √2) • (1 - k)` generating the `-1`-eigenspace over `ℂ`. -/
 noncomputable def basisMinus : ℍ := (1 / Real.sqrt 2 : ℝ) • (1 - quatK)
 
 theorem basisPlus_def : basisPlus = (1 / Real.sqrt 2 : ℝ) • (1 + quatK) := (rfl)
+
 theorem basisMinus_def : basisMinus = (1 / Real.sqrt 2 : ℝ) • (1 - quatK) := (rfl)
 
 /-- Exact norm-squared decomposition for the orthogonal complex splitting of `ℍ`. -/
@@ -210,8 +241,10 @@ private lemma splitPlusCLM_coeComplex_mul_basisPlus (z : ℂ) :
 
 private lemma splitPlusCLM_coeComplex_mul_basisMinus (z : ℂ) :
     splitPlusCLM ((z : ℍ) * basisMinus) = 0 := by apply Complex.ext <;> simp [basisMinus]
+
 private lemma splitMinusCLM_coeComplex_mul_basisPlus (z : ℂ) :
     splitMinusCLM ((z : ℍ) * basisPlus) = 0 := by apply Complex.ext <;> simp [basisPlus]
+
 private lemma splitMinusCLM_coeComplex_mul_basisMinus (z : ℂ) :
     splitMinusCLM ((z : ℍ) * basisMinus) = z := by apply Complex.ext <;> simp [basisMinus]
 
@@ -239,6 +272,7 @@ noncomputable def recombineMinusCLM : ℂ →L[ℝ] ℍ :=
 
 @[simp] theorem recombinePlusCLM_apply (z : ℂ) :
     recombinePlusCLM z = (z : ℍ) * basisPlus := (rfl)
+
 @[simp] theorem recombineMinusCLM_apply (z : ℂ) :
     recombineMinusCLM z = (z : ℍ) * basisMinus := (rfl)
 
@@ -263,6 +297,7 @@ noncomputable def splitEquiv : ℍ ≃ₗᵢ[ℝ] WithLp 2 (ℂ × ℂ) where
 
 @[simp] theorem splitEquiv_apply (q : ℍ) :
     splitEquiv q = WithLp.toLp 2 (splitPlusCLM q, splitMinusCLM q) := (rfl)
+
 @[simp] theorem splitEquiv_symm_apply (p : WithLp 2 (ℂ × ℂ)) :
     splitEquiv.symm p = (p.fst : ℍ) * basisPlus + (p.snd : ℍ) * basisMinus := (rfl)
 
@@ -304,11 +339,15 @@ noncomputable def reflectSnd :
 
 @[simp] theorem reflectSnd_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     reflectSnd x 0 = x 0 := (rfl)
+
 @[simp] theorem reflectSnd_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     reflectSnd x 1 = -x 1 := (rfl)
+
 @[simp] theorem reflectSnd_symm : reflectSnd.symm = reflectSnd := (rfl)
+
 @[simp] theorem reflectSnd_involutive (x : EuclideanSpace ℝ (Fin 2)) :
     reflectSnd (reflectSnd x) = x := reflectSnd.left_inv x
+
 /-- `reflectSnd` preserves the Euclidean norm on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem norm_reflectSnd (x : EuclideanSpace ℝ (Fin 2)) : ‖reflectSnd x‖ = ‖x‖ :=
   reflectSnd.norm_map x
@@ -839,6 +878,7 @@ noncomputable def twoSidedQFTSchwartz :
 @[simp] theorem twoSidedQFTSchwartz_apply (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℍ))
     (ω : EuclideanSpace ℝ (Fin 2)) : twoSidedQFTSchwartz f ω = twoSidedQFT f ω :=
   twoSidedQFTSchwartzCLM_apply f ω
+
 @[simp] theorem twoSidedQFTSchwartz_symm_apply (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℍ))
     (x : EuclideanSpace ℝ (Fin 2)) : twoSidedQFTSchwartz.symm f x = twoSidedQFTInv f x :=
   twoSidedQFTInvSchwartzCLM_apply f x

@@ -59,17 +59,21 @@ namespace Quaternion
 /-- Quaternion conjugation commutes with the canonical complex coercion `ℂ → ℍ[ℝ]`. -/
 @[simp, grind =] theorem star_coeComplex (z : ℂ) : star (z : ℍ[ℝ]) = ((star z : ℂ) : ℍ[ℝ]) := by
   ext <;> simp
+
 /-- Quaternion conjugation commutes with `Quaternion.ofComplex`. -/
 theorem star_ofComplex (z : ℂ) : star (ofComplex z) = ofComplex (star z) := star_coeComplex z
 
 /-- The standard `ℝ`-star-algebra embedding `η : ℂ →⋆ₐ[ℝ] ℍ[ℝ]` sending `x + i y` to `x + y i`. -/
 def ofComplexStarAlgHom : ℂ →⋆ₐ[ℝ] ℍ[ℝ] :=
   { ofComplex with map_star' := fun z ↦ (star_ofComplex z).symm }
+
 /-- Explicit agreement of `Quaternion.ofComplexStarAlgHom` with `Quaternion.ofComplex`. -/
 theorem ofComplexStarAlgHom_def (z : ℂ) : ofComplexStarAlgHom z = ofComplex z := (rfl)
+
 /-- `Quaternion.ofComplexStarAlgHom` evaluates to the canonical coercion `ℂ → ℍ[ℝ]`. -/
 @[simp, grind =] theorem coe_ofComplexStarAlgHom (z : ℂ) :
     ofComplexStarAlgHom z = (z : ℍ[ℝ]) := (rfl)
+
 /-- Forgetting `star` recovers `Quaternion.ofComplex` from `Quaternion.ofComplexStarAlgHom`. -/
 @[simp] theorem toAlgHom_ofComplexStarAlgHom : ofComplexStarAlgHom.toAlgHom = ofComplex := (rfl)
 
@@ -77,26 +81,33 @@ theorem ofComplexStarAlgHom_def (z : ℂ) : ofComplexStarAlgHom z = ofComplex z 
 theorem coeComplex_injective : Function.Injective (coeComplex : ℂ → ℍ[ℝ]) := fun z w h ↦
   Complex.ext (re_coeComplex z ▸ re_coeComplex w ▸ congrArg QuaternionAlgebra.re h)
     (imI_coeComplex z ▸ imI_coeComplex w ▸ congrArg QuaternionAlgebra.imI h)
+
 /-- Injectivity iff for the canonical coercion `ℂ → ℍ[ℝ]`. -/
 @[simp] theorem coeComplex_inj {z w : ℂ} : (z : ℍ[ℝ]) = (w : ℍ[ℝ]) ↔ z = w :=
   coeComplex_injective.eq_iff
+
 /-- A complex number coerced into `ℍ[ℝ]` vanishes iff it is zero in `ℂ`. -/
 @[simp] theorem coeComplex_eq_zero {z : ℂ} : (z : ℍ[ℝ]) = 0 ↔ z = 0 :=
   coeComplex_injective.eq_iff' rfl
+
 /-- The `ℝ`-algebra embedding `Quaternion.ofComplex : ℂ →ₐ[ℝ] ℍ[ℝ]` is injective. -/
 theorem ofComplex_injective : Function.Injective ofComplex := coeComplex_injective
 
 /-- The `ℝ`-star-algebra embedding `Quaternion.ofComplexStarAlgHom : ℂ →⋆ₐ[ℝ] ℍ[ℝ]` is injective. -/
 theorem ofComplexStarAlgHom_injective : Function.Injective ofComplexStarAlgHom :=
   coeComplex_injective
+
 /-- The reduced norm of a complex number coerced into `ℍ[ℝ]` equals `‖z‖ ^ 2`. -/
 @[simp, grind =] theorem normSq_coeComplex (z : ℂ) : normSq (z : ℍ[ℝ]) = ‖z‖ ^ 2 := by
   rw [normSq_def', Complex.sq_norm, Complex.normSq_apply]; simp [sq]
+
 /-- The reduced norm of `Quaternion.ofComplex z` equals `‖z‖ ^ 2`. -/
 theorem normSq_ofComplex (z : ℂ) : normSq (ofComplex z) = ‖z‖ ^ 2 := normSq_coeComplex z
+
 /-- The quaternion norm of a complex number coerced into `ℍ[ℝ]` equals its complex modulus `‖z‖`. -/
 @[simp, grind =] theorem norm_coeComplex (z : ℂ) : ‖(z : ℍ[ℝ])‖ = ‖z‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), sq, ← normSq_eq_norm_mul_self, normSq_coeComplex]
+
 /-- The quaternion norm of `Quaternion.ofComplex z` equals its complex modulus `‖z‖`. -/
 theorem norm_ofComplex (z : ℂ) : ‖ofComplex z‖ = ‖z‖ := norm_coeComplex z
 
@@ -143,12 +154,16 @@ theorem ext_iff {E : Type*} {p q : PoincareHalfSpace E} :
 
 /-- Distinguished basepoint `o_j = (0, 1)` of `Metric.PoincareHalfSpace ℂ`. -/
 def quatOrigin : PoincareHalfSpace ℂ := ofSubtype ⟨WithLp.toLp 2 ((0 : ℂ), (1 : ℝ)), by simp⟩
+
 /-- Explicit underlying `WithLp 2 (ℂ × ℝ)` vector of `Metric.PoincareHalfSpace.quatOrigin`. -/
 theorem quatOrigin_def : quatOrigin.1 = WithLp.toLp 2 ((0 : ℂ), (1 : ℝ)) := (rfl)
+
 /-- Horizontal complex coordinate of `quatOrigin` is `0`. -/
 @[simp, grind =] theorem quatOrigin_fst : quatOrigin.1.fst = 0 := (rfl)
+
 /-- Vertical second coordinate of `quatOrigin` is `1`. -/
 @[simp, grind =] theorem quatOrigin_snd : quatOrigin.1.snd = 1 := (rfl)
+
 /-- Vertical height of `quatOrigin` is `1`. -/
 @[simp, grind =] theorem quatOrigin_height : quatOrigin.height = 1 := (rfl)
 
@@ -159,28 +174,33 @@ def toQuaternion (p : PoincareHalfSpace ℂ) : ℍ[ℝ] :=
 /-- Explicit algebraic formula for `Metric.PoincareHalfSpace.toQuaternion`. -/
 theorem toQuaternion_def (p : PoincareHalfSpace ℂ) : toQuaternion p =
       Quaternion.ofComplex p.1.fst + (p.height : ℍ[ℝ]) * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) := (rfl)
+
 private lemma cayleyDickson_coords (u v : ℂ) :
     Quaternion.ofComplex u + Quaternion.ofComplex v * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) =
       (⟨u.re, u.im, v.re, v.im⟩ : ℍ[ℝ]) := by
   rw [TauCeti.Quaternion.coe_jUnit]
   change (⟨u.re, u.im, 0, 0⟩ : ℍ[ℝ]) + (⟨v.re, v.im, 0, 0⟩ : ℍ[ℝ]) * (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) = _
   ext <;> simp
+
 private lemma toComplexMatrix_cayleyDickson (u v : ℂ) : Quaternion.toComplexMatrix
         (Quaternion.ofComplex u + Quaternion.ofComplex v * (TauCeti.Quaternion.jUnit : ℍ[ℝ])) =
       Matrix.of ![![u, v], ![-star v, star u]] := by
   rw [cayleyDickson_coords, Quaternion.toComplexMatrix_apply]
   ext a b; fin_cases a <;> fin_cases b <;> simp [Complex.ext_iff]
+
 private lemma normSq_cayleyDickson (u v : ℂ) : Quaternion.normSq
         (Quaternion.ofComplex u + Quaternion.ofComplex v * (TauCeti.Quaternion.jUnit : ℍ[ℝ])) =
       ‖u‖ ^ 2 + ‖v‖ ^ 2 := by
   rw [cayleyDickson_coords, Quaternion.normSq_def', Complex.sq_norm, Complex.sq_norm,
     Complex.normSq_apply, Complex.normSq_apply]; simp only [sq]; ring
+
 private lemma cayleyDickson_eq_iff {u₁ v₁ u₂ v₂ : ℂ} :
     Quaternion.ofComplex u₁ + Quaternion.ofComplex v₁ * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) =
         Quaternion.ofComplex u₂ + Quaternion.ofComplex v₂ * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) ↔
       u₁ = u₂ ∧ v₁ = v₂ := by
   rw [cayleyDickson_coords, cayleyDickson_coords, QuaternionAlgebra.ext_iff, Complex.ext_iff,
     Complex.ext_iff]; tauto
+
 private lemma cayleyDickson_mul (u₁ v₁ u₂ v₂ : ℂ) :
     (Quaternion.ofComplex u₁ + Quaternion.ofComplex v₁ * (TauCeti.Quaternion.jUnit : ℍ[ℝ])) *
         (Quaternion.ofComplex u₂ + Quaternion.ofComplex v₂ * (TauCeti.Quaternion.jUnit : ℍ[ℝ])) =
@@ -190,6 +210,7 @@ private lemma cayleyDickson_mul (u₁ v₁ u₂ v₂ : ℂ) :
   rw [map_mul, toComplexMatrix_cayleyDickson, toComplexMatrix_cayleyDickson,
     toComplexMatrix_cayleyDickson]
   ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 private lemma jUnit_sq :
     (TauCeti.Quaternion.jUnit : ℍ[ℝ]) * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) = -1 := by
   have h : (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) * (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) = -(1 : ℍ[ℝ]) := by ext <;> simp
@@ -201,22 +222,27 @@ theorem toQuaternion_eq_cayleyDickson (p : PoincareHalfSpace ℂ) :
     toQuaternion p = Quaternion.ofComplex p.1.fst +
       Quaternion.ofComplex (p.height : ℂ) * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) := by
   rw [toQuaternion_def]; simp
+
 private lemma ofComplex_mul_toQuaternion_add (u v : ℂ) (p : PoincareHalfSpace ℂ) :
     Quaternion.ofComplex u * toQuaternion p + Quaternion.ofComplex v =
       Quaternion.ofComplex (u * p.1.fst + v) +
         Quaternion.ofComplex (u * p.height) * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) := by
   rw [toQuaternion_eq_cayleyDickson, mul_add, ← mul_assoc, ← map_mul, ← map_mul, add_right_comm,
     ← map_add]
+
 /-- Real part of `toQuaternion p`. -/
 @[simp, grind =] theorem re_toQuaternion (p : PoincareHalfSpace ℂ) :
     (toQuaternion p).re = p.1.fst.re := by rw [toQuaternion_eq_cayleyDickson, cayleyDickson_coords]
+
 /-- `i`-component of `toQuaternion p`. -/
 @[simp, grind =] theorem imI_toQuaternion (p : PoincareHalfSpace ℂ) :
     (toQuaternion p).imI = p.1.fst.im := by rw [toQuaternion_eq_cayleyDickson, cayleyDickson_coords]
+
 /-- `j`-component of `toQuaternion p` equals `p.height`. -/
 @[simp, grind =] theorem imJ_toQuaternion (p : PoincareHalfSpace ℂ) :
     (toQuaternion p).imJ = p.height := by
   rw [toQuaternion_eq_cayleyDickson, cayleyDickson_coords, Complex.ofReal_re]
+
 /-- `k`-component of `toQuaternion p` vanishes. -/
 @[simp, grind =] theorem imK_toQuaternion (p : PoincareHalfSpace ℂ) : (toQuaternion p).imK = 0 := by
   rw [toQuaternion_eq_cayleyDickson, cayleyDickson_coords, Complex.ofReal_im]
@@ -226,9 +252,11 @@ theorem toQuaternion_injective : Function.Injective toQuaternion := fun p q h �
   ext_iff.mpr ⟨Complex.ext (by simpa using congrArg QuaternionAlgebra.re h)
       (by simpa using congrArg QuaternionAlgebra.imI h),
     by simpa using congrArg QuaternionAlgebra.imJ h⟩
+
 /-- Injectivity iff for `Metric.PoincareHalfSpace.toQuaternion`. -/
 @[simp] theorem toQuaternion_inj {p q : PoincareHalfSpace ℂ} :
     toQuaternion p = toQuaternion q ↔ p = q := toQuaternion_injective.eq_iff
+
 /-- `Metric.PoincareHalfSpace.toQuaternion` sends the basepoint `quatOrigin = (0, 1)` to `j`. -/
 @[simp, grind =] theorem toQuaternion_quatOrigin :
     toQuaternion quatOrigin = (TauCeti.Quaternion.jUnit : ℍ[ℝ]) := by
@@ -240,6 +268,7 @@ theorem toComplexMatrix_toQuaternion (p : PoincareHalfSpace ℂ) :
       Matrix.of ![![p.1.fst, (p.height : ℂ)], ![-(p.height : ℂ), star p.1.fst]] := by
   rw [toQuaternion_eq_cayleyDickson, toComplexMatrix_cayleyDickson, Complex.star_def,
     Complex.conj_ofReal]
+
 /-- The reduced norm of `toQuaternion p` equals `‖p.1.fst‖ ^ 2 + p.height ^ 2`. -/
 @[simp, grind =] theorem normSq_toQuaternion (p : PoincareHalfSpace ℂ) :
     Quaternion.normSq (toQuaternion p) = ‖p.1.fst‖ ^ 2 + p.height ^ 2 := by
@@ -250,6 +279,7 @@ theorem toComplexMatrix_toQuaternion (p : PoincareHalfSpace ℂ) :
 theorem normSq_toQuaternion_pos (p : PoincareHalfSpace ℂ) :
     0 < Quaternion.normSq (toQuaternion p) := by
   rw [normSq_toQuaternion]; have hp := p.height_pos; positivity
+
 /-- No point of `Metric.PoincareHalfSpace ℂ` maps to `0 : ℍ[ℝ]`. -/
 @[simp] theorem toQuaternion_ne_zero (p : PoincareHalfSpace ℂ) : toQuaternion p ≠ 0 :=
   Quaternion.normSq_ne_zero.mp (normSq_toQuaternion_pos p).ne'
@@ -277,15 +307,19 @@ def upperHalfPlaneToQuatHalfSpace (τ : UpperHalfPlane) : PoincareHalfSpace ℂ 
 /-- Explicit underlying `WithLp 2 (ℂ × ℝ)` vector of `upperHalfPlaneToQuatHalfSpace τ`. -/
 theorem upperHalfPlaneToQuatHalfSpace_def (τ : UpperHalfPlane) :
     (upperHalfPlaneToQuatHalfSpace τ).1 = WithLp.toLp 2 ((τ.re : ℂ), τ.im) := (rfl)
+
 /-- Horizontal complex coordinate of `upperHalfPlaneToQuatHalfSpace τ`. -/
 @[simp, grind =] theorem upperHalfPlaneToQuatHalfSpace_fst (τ : UpperHalfPlane) :
     (upperHalfPlaneToQuatHalfSpace τ).1.fst = (τ.re : ℂ) := (rfl)
+
 /-- Second coordinate of `upperHalfPlaneToQuatHalfSpace τ`. -/
 @[simp, grind =] theorem upperHalfPlaneToQuatHalfSpace_snd (τ : UpperHalfPlane) :
     (upperHalfPlaneToQuatHalfSpace τ).1.snd = τ.im := (rfl)
+
 /-- Vertical height of `upperHalfPlaneToQuatHalfSpace τ`. -/
 @[simp, grind =] theorem upperHalfPlaneToQuatHalfSpace_height (τ : UpperHalfPlane) :
     (upperHalfPlaneToQuatHalfSpace τ).height = τ.im := (rfl)
+
 /-- The vertical-plane inclusion sends `UpperHalfPlane.I` to `quatOrigin = (0, 1)`. -/
 @[simp, grind =] theorem upperHalfPlaneToQuatHalfSpace_I :
     upperHalfPlaneToQuatHalfSpace UpperHalfPlane.I = quatOrigin := by rw [ext_iff]; simp
@@ -332,6 +366,7 @@ theorem quatAutomorphy_eq_cayleyDickson (g : Matrix.SpecialLinearGroup (Fin 2) �
     quatAutomorphy g p = Quaternion.ofComplex (g 1 0 * p.1.fst + g 1 1) +
       Quaternion.ofComplex (g 1 0 * p.height) * (TauCeti.Quaternion.jUnit : ℍ[ℝ]) := by
   rw [quatAutomorphy_def, ofComplex_mul_toQuaternion_add]
+
 /-- At the identity matrix, `quatAutomorphy 1 p = 1`. -/
 @[simp, grind =] theorem quatAutomorphy_one (p : PoincareHalfSpace ℂ) :
     quatAutomorphy 1 p = 1 := by rw [quatAutomorphy_def]; simp
@@ -366,6 +401,7 @@ theorem normSq_quatAutomorphy_pos (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     have hp_pos : 0 < p.height := p.height_pos
     have hmul : 0 < ‖g 1 0‖ ^ 2 * p.height ^ 2 := by positivity
     linarith [sq_nonneg ‖g 1 0 * p.1.fst + g 1 1‖]
+
 /-- The quaternionic automorphy factor `quatAutomorphy g p` never vanishes. -/
 @[simp] theorem quatAutomorphy_ne_zero (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) : quatAutomorphy g p ≠ 0 :=
@@ -381,16 +417,19 @@ noncomputable instance instSMulSpecialLinearGroup :
       p.height / (‖g 1 0 * p.1.fst + g 1 1‖ ^ 2 + ‖g 1 0‖ ^ 2 * p.height ^ 2)), by
     rw [mem_upperHalfSpaceSet_iff, WithLp.toLp_snd, ← normSq_quatAutomorphy]
     exact div_pos p.height_pos (normSq_quatAutomorphy_pos g p)⟩
+
 /-- Explicit horizontal complex coordinate of `g • p` on `Metric.PoincareHalfSpace ℂ`. -/
 @[simp, grind =] theorem smul_fst (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) : (g • p).1.fst =
       ((g 0 0 * p.1.fst + g 0 1) * star (g 1 0 * p.1.fst + g 1 1) +
           g 0 0 * star (g 1 0) * (p.height : ℂ) ^ 2) /
         ((‖g 1 0 * p.1.fst + g 1 1‖ ^ 2 + ‖g 1 0‖ ^ 2 * p.height ^ 2 : ℝ) : ℂ) := (rfl)
+
 /-- Explicit second coordinate of `g • p` on `Metric.PoincareHalfSpace ℂ`. -/
 @[simp, grind =] theorem smul_snd (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) :
     (g • p).1.snd = p.height / (‖g 1 0 * p.1.fst + g 1 1‖ ^ 2 + ‖g 1 0‖ ^ 2 * p.height ^ 2) := (rfl)
+
 /-- Explicit vertical height of `g • p` on `Metric.PoincareHalfSpace ℂ`. -/
 @[simp, grind =] theorem smul_height (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) :
@@ -438,6 +477,7 @@ theorem toQuaternion_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) (p : Poinc
       (Quaternion.ofComplex (g 0 0) * toQuaternion p + Quaternion.ofComplex (g 0 1)) *
         (quatAutomorphy g p)⁻¹ := by
   rw [← toQuaternion_smul_mul_quatAutomorphy, mul_inv_cancel_right₀ (quatAutomorphy_ne_zero g p)]
+
 private lemma linear_smul_mul_quatAutomorphy (u v : ℂ)
     (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) (p : PoincareHalfSpace ℂ) :
     (Quaternion.ofComplex u * toQuaternion (g • p) + Quaternion.ofComplex v) *
@@ -485,6 +525,7 @@ theorem su2Automorphy_def (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) (p : Poinc
     su2Automorphy g p = Quaternion.unitaryEquivSpecialUnitaryGroup
       ⟨‖quatAutomorphy g p‖⁻¹ • quatAutomorphy g p,
         norm_inv_smul_quatAutomorphy_mem_unitary g p⟩ := (rfl)
+
 /-- At the identity matrix, `su2Automorphy 1 p = 1`. -/
 @[simp, grind =] theorem su2Automorphy_one (p : PoincareHalfSpace ℂ) : su2Automorphy 1 p = 1 := by
   rw [su2Automorphy_def]
@@ -639,18 +680,23 @@ noncomputable def borelSL2 (p : PoincareHalfSpace ℂ) : Matrix.SpecialLinearGro
 theorem coe_borelSL2 (p : PoincareHalfSpace ℂ) : (borelSL2 p : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.of ![![(Real.sqrt p.height : ℂ), p.1.fst / (Real.sqrt p.height : ℂ)],
         ![0, 1 / (Real.sqrt p.height : ℂ)]] := (rfl)
+
 /-- `(0, 0)`-entry of `borelSL2 p`. -/
 @[simp, grind =] theorem borelSL2_apply_zero_zero (p : PoincareHalfSpace ℂ) :
     borelSL2 p 0 0 = (Real.sqrt p.height : ℂ) := (rfl)
+
 /-- `(0, 1)`-entry of `borelSL2 p`. -/
 @[simp, grind =] theorem borelSL2_apply_zero_one (p : PoincareHalfSpace ℂ) :
     borelSL2 p 0 1 = p.1.fst / (Real.sqrt p.height : ℂ) := (rfl)
+
 /-- `(1, 0)`-entry of `borelSL2 p`. -/
 @[simp, grind =] theorem borelSL2_apply_one_zero (p : PoincareHalfSpace ℂ) :
     borelSL2 p 1 0 = 0 := (rfl)
+
 /-- `(1, 1)`-entry of `borelSL2 p`. -/
 @[simp, grind =] theorem borelSL2_apply_one_one (p : PoincareHalfSpace ℂ) :
     borelSL2 p 1 1 = 1 / (Real.sqrt p.height : ℂ) := (rfl)
+
 /-- For every `p ∈ Metric.PoincareHalfSpace ℂ`, `borelSL2 p` maps `quatOrigin = (0, 1)` to `p`. -/
 @[simp, grind =] theorem borelSL2_smul_quatOrigin (p : PoincareHalfSpace ℂ) :
     borelSL2 p • quatOrigin = p := by
@@ -676,6 +722,7 @@ instance instIsPretransitiveSpecialLinearGroup :
 maps `p` to `q`. -/
 theorem exists_smul_eq (p q : PoincareHalfSpace ℂ) :
     ∃ g : Matrix.SpecialLinearGroup (Fin 2) ℂ, g • p = q := MulAction.exists_smul_eq _ p q
+
 /-- Negating `g ∈ SL(2, ℂ)` leaves its Poincaré action on `Metric.PoincareHalfSpace ℂ` unchanged. -/
 @[simp, grind =] theorem neg_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) : (-g) • p = g • p :=
@@ -807,17 +854,23 @@ def diagSL2 (u : ℂˣ) : Matrix.SpecialLinearGroup (Fin 2) ℂ :=
 /-- Explicit underlying diagonal matrix of `Metric.PoincareHalfSpace.diagSL2`. -/
 theorem coe_diagSL2 (u : ℂˣ) :
     (diagSL2 u : Matrix (Fin 2) (Fin 2) ℂ) = Matrix.diagonal ![(u : ℂ), ((u⁻¹ : ℂˣ) : ℂ)] := (rfl)
+
 /-- `(0, 0)`-entry of `diagSL2 u`. -/
 @[simp, grind =] theorem diagSL2_apply_zero_zero (u : ℂˣ) : diagSL2 u 0 0 = (u : ℂ) := (rfl)
+
 /-- `(0, 1)`-entry of `diagSL2 u`. -/
 @[simp, grind =] theorem diagSL2_apply_zero_one (u : ℂˣ) : diagSL2 u 0 1 = 0 := (rfl)
+
 /-- `(1, 0)`-entry of `diagSL2 u`. -/
 @[simp, grind =] theorem diagSL2_apply_one_zero (u : ℂˣ) : diagSL2 u 1 0 = 0 := (rfl)
+
 /-- `(1, 1)`-entry of `diagSL2 u`. -/
 @[simp, grind =] theorem diagSL2_apply_one_one (u : ℂˣ) : diagSL2 u 1 1 = ((u⁻¹ : ℂˣ) : ℂ) := (rfl)
+
 /-- `diagSL2` sends `1` to the identity matrix in `SL(2, ℂ)`. -/
 @[simp, grind =] theorem diagSL2_one : diagSL2 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- `diagSL2` preserves multiplication of units in `ℂˣ`. -/
 @[simp, grind =] theorem diagSL2_mul (u v : ℂˣ) : diagSL2 (u * v) = diagSL2 u * diagSL2 v := by
   ext i j; fin_cases i <;> fin_cases j <;>

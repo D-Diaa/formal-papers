@@ -45,24 +45,30 @@ theorem isCenteredBallPacking_def (δ : ℝ) (E : Set X) (I : Set ℕ) (x : ℕ 
 /-- Empty centered $\delta$-packing of any set. -/
 theorem isCenteredBallPacking_empty (δ : ℝ) (E : Set X) (x : ℕ → X) (r : ℕ → ℝ) :
     IsCenteredBallPacking δ E ∅ x r := ⟨fun _ h ↦ h.elim, pairwiseDisjoint_empty⟩
+
 /-- Centers of a centered $\delta$-packing lie in $E$. -/
 theorem IsCenteredBallPacking.center_mem {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallPacking δ E I x r) {i : ℕ} (hi : i ∈ I) : x i ∈ E := (h.1 i hi).1
+
 /-- Radii of a centered $\delta$-packing are positive. -/
 theorem IsCenteredBallPacking.radius_pos {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallPacking δ E I x r) {i : ℕ} (hi : i ∈ I) : 0 < r i := (h.1 i hi).2.1
+
 /-- Radii of a centered $\delta$-packing are strictly below $\delta$. -/
 theorem IsCenteredBallPacking.radius_lt {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallPacking δ E I x r) {i : ℕ} (hi : i ∈ I) : r i < δ := (h.1 i hi).2.2
+
 /-- Closed balls of a centered $\delta$-packing are pairwise disjoint. -/
 theorem IsCenteredBallPacking.pairwise_disjoint {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X}
     {r : ℕ → ℝ} (h : IsCenteredBallPacking δ E I x r) :
     I.PairwiseDisjoint (fun i ↦ closedBall (x i) (r i)) := h.2
+
 /-- Monotonicity of `Metric.IsCenteredBallPacking` in $\delta$ and $E$. -/
 theorem IsCenteredBallPacking.mono {δ₁ δ₂ : ℝ} {E F : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallPacking δ₁ E I x r) (hδ : δ₁ ≤ δ₂) (hEF : E ⊆ F) :
     IsCenteredBallPacking δ₂ F I x r :=
   ⟨fun _ hi ↦ ⟨hEF (h.center_mem hi), h.radius_pos hi, (h.radius_lt hi).trans_le hδ⟩, h.2⟩
+
 /-- Restricting a centered $\delta$-packing to a subindex with centers in $A$. -/
 theorem IsCenteredBallPacking.subset {δ : ℝ} {E A : Set X} {I J : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallPacking δ E I x r) (hJI : J ⊆ I) (hA : ∀ i ∈ J, x i ∈ A) :
@@ -86,18 +92,23 @@ theorem isCenteredBallCover_def (δ : ℝ) (E : Set X) (I : Set ℕ) (x : ℕ �
 /-- Empty centered $\delta$-covering of $\emptyset$. -/
 theorem isCenteredBallCover_empty (δ : ℝ) (x : ℕ → X) (r : ℕ → ℝ) :
     IsCenteredBallCover δ (∅ : Set X) ∅ x r := ⟨fun _ h ↦ h.elim, empty_subset _⟩
+
 /-- Centers of a centered $\delta$-covering lie in $E$. -/
 theorem IsCenteredBallCover.center_mem {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallCover δ E I x r) {i : ℕ} (hi : i ∈ I) : x i ∈ E := (h.1 i hi).1
+
 /-- Radii of a centered $\delta$-covering are positive. -/
 theorem IsCenteredBallCover.radius_pos {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallCover δ E I x r) {i : ℕ} (hi : i ∈ I) : 0 < r i := (h.1 i hi).2.1
+
 /-- Radii of a centered $\delta$-covering are strictly below $\delta$. -/
 theorem IsCenteredBallCover.radius_lt {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallCover δ E I x r) {i : ℕ} (hi : i ∈ I) : r i < δ := (h.1 i hi).2.2
+
 /-- A centered $\delta$-covering covers $E$. -/
 theorem IsCenteredBallCover.subset_iUnion {δ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallCover δ E I x r) : E ⊆ ⋃ i ∈ I, closedBall (x i) (r i) := h.2
+
 /-- Monotonicity of `Metric.IsCenteredBallCover` in $\delta$. -/
 theorem IsCenteredBallCover.mono_scale {δ₁ δ₂ : ℝ} {E : Set X} {I : Set ℕ} {x : ℕ → X} {r : ℕ → ℝ}
     (h : IsCenteredBallCover δ₁ E I x r) (hδ : δ₁ ≤ δ₂) : IsCenteredBallCover δ₂ E I x r :=

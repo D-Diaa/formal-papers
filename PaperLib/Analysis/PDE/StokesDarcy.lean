@@ -70,6 +70,7 @@ local notation "CDom" => CoupledDomain d
 
 /-- Outward unit normal from the porous medium into the fluid region, `n_D = -n_S`. -/
 def CoupledDomain.porousUnitNormal (Ω : CDom) (x : Euc) : Euc := -Ω.unitNormal x
+
 @[simp, grind =] theorem CoupledDomain.porousUnitNormal_apply (Ω : CDom) (x : Euc) :
     Ω.porousUnitNormal x = -Ω.unitNormal x := rfl
 
@@ -83,6 +84,7 @@ structure IsWellPartitioned (Ω : CDom) : Prop where
   norm_unitNormal : ∀ ⦃x : Euc⦄, x ∈ Ω.interface → ‖Ω.unitNormal x‖ = 1
   disjoint_fluidExterior_interface : Disjoint Ω.fluidExterior Ω.interface
   disjoint_porousExterior_interface : Disjoint Ω.porousExterior Ω.interface
+
 theorem isWellPartitioned_iff {Ω : CDom} :
     IsWellPartitioned Ω ↔
       IsOpen Ω.fluidDomain ∧ IsOpen Ω.porousDomain ∧ Disjoint Ω.fluidDomain Ω.porousDomain ∧
@@ -91,13 +93,17 @@ theorem isWellPartitioned_iff {Ω : CDom} :
       Disjoint Ω.fluidExterior Ω.interface ∧ Disjoint Ω.porousExterior Ω.interface :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, fun _ hx ↦ h.6 hx, h.7, h.8⟩,
    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ ↦ ⟨h1, h2, h3, h4, h5, fun _ hx ↦ h6 _ hx, h7, h8⟩⟩
+
 theorem IsWellPartitioned.norm_porousUnitNormal {Ω : CDom} (h : IsWellPartitioned Ω) {x : Euc}
     (hx : x ∈ Ω.interface) : ‖Ω.porousUnitNormal x‖ = 1 := by
   rw [CoupledDomain.porousUnitNormal_apply, norm_neg]; exact h.norm_unitNormal hx
+
 theorem IsWellPartitioned.isClosed_interface {Ω : CDom} (h : IsWellPartitioned Ω) :
     IsClosed Ω.interface := h.interface_eq_inter_closure ▸ isClosed_closure.inter isClosed_closure
+
 theorem IsWellPartitioned.interface_subset_closure_fluid {Ω : CDom} (h : IsWellPartitioned Ω) :
     Ω.interface ⊆ closure Ω.fluidDomain := h.interface_eq_inter_closure ▸ inter_subset_left
+
 theorem IsWellPartitioned.interface_subset_closure_porous {Ω : CDom} (h : IsWellPartitioned Ω) :
     Ω.interface ⊆ closure Ω.porousDomain := h.interface_eq_inter_closure ▸ inter_subset_right
 
@@ -112,6 +118,7 @@ private lemma isOpen_and_closure_box {lo hi : Fin d → ℝ} (hlt : ∀ i, lo i 
   rw [hpre, ← e.preimage_closure, closure_pi_set]; ext x
   simp only [e, Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_ofPred_eq]
   exact forall_congr' fun i ↦ by rw [closure_Ioo (hlt i).ne]; rfl
+
 private lemma isWellPartitioned_of_boxSlab {Ω : CDom} (k : Fin d) (loF hiF loP hiP : Fin d → ℝ)
     (hFlt : ∀ i, loF i < hiF i) (hPlt : ∀ i, loP i < hiP i)
     (hF : Ω.fluidDomain = {x : Euc | ∀ i, x i ∈ Ioo (loF i) (hiF i)})
@@ -136,11 +143,14 @@ variable {a b y_low y_high : ℝ} {x : EuclideanSpace ℝ (Fin 2)}
 @[simp, grind =] theorem planarSlabDomain_unitNormal (a b y_low y_high : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     (planarSlabDomain a b y_low y_high).unitNormal x = -EuclideanSpace.single (1 : Fin 2) 1 := rfl
+
 @[simp, grind =] theorem mem_planarSlabDomain_fluidDomain :
     x ∈ (planarSlabDomain a b y_low y_high).fluidDomain ↔ x 0 ∈ Ioo a b ∧ x 1 ∈ Ioo 0 y_high := .rfl
+
 @[simp, grind =] theorem mem_planarSlabDomain_porousDomain :
     x ∈ (planarSlabDomain a b y_low y_high).porousDomain ↔
       x 0 ∈ Ioo a b ∧ x 1 ∈ Ioo y_low 0 := .rfl
+
 @[simp, grind =] theorem mem_planarSlabDomain_interface :
     x ∈ (planarSlabDomain a b y_low y_high).interface ↔ x 0 ∈ Icc a b ∧ x 1 = 0 := .rfl
 end
@@ -167,17 +177,22 @@ def unitSlabDomain (d : ℕ) : CoupledDomain d :=
     {x | ∀ i : Fin d, if i.val = d - 1 then x i = 0 else x i ∈ Icc (0 : ℝ) 1}
   ⟨Ωf, Ωp, Γ, frontier Ωf \ Γ, frontier Ωp \ Γ,
     if h : 0 < d then fun _ ↦ -EuclideanSpace.single ⟨d - 1, Nat.sub_lt h one_pos⟩ 1 else fun _ ↦ 0⟩
+
 @[simp, grind =] theorem mem_unitSlabDomain_fluidDomain {x : Euc} :
     x ∈ (unitSlabDomain d).fluidDomain ↔ ∀ i : Fin d, x i ∈ Ioo (0 : ℝ) 1 := .rfl
+
 @[simp, grind =] theorem mem_unitSlabDomain_porousDomain {x : Euc} :
     x ∈ (unitSlabDomain d).porousDomain ↔
       ∀ i : Fin d, if i.val = d - 1 then x i ∈ Ioo (-1 : ℝ) 0 else x i ∈ Ioo (0 : ℝ) 1 := .rfl
+
 @[simp, grind =] theorem mem_unitSlabDomain_interface {x : Euc} :
     x ∈ (unitSlabDomain d).interface ↔
       ∀ i : Fin d, if i.val = d - 1 then x i = 0 else x i ∈ Icc (0 : ℝ) 1 := .rfl
+
 theorem unitSlabDomain_unitNormal (hd : 0 < d) (x : Euc) :
     (unitSlabDomain d).unitNormal x = -EuclideanSpace.single ⟨d - 1, Nat.sub_lt hd one_pos⟩ 1 := by
   simp [unitSlabDomain, hd]
+
 /-- The `d`-dimensional unit slab domain is well-partitioned for every `d ≥ 1`. -/
 theorem isWellPartitioned_unitSlabDomain (hd : 0 < d) : IsWellPartitioned (unitSlabDomain d) := by
   let loP : Fin d → ℝ := fun i ↦ if i.val = d - 1 then -1 else 0
@@ -201,6 +216,7 @@ theorem isWellPartitioned_unitSlabDomain (hd : 0 < d) : IsWellPartitioned (unitS
 
 /-- Pathological overlapping domain (`fluidDomain = porousDomain = univ`). -/
 def overlappingCoupledDomain (d : ℕ) : CoupledDomain d := ⟨univ, univ, univ, ∅, ∅, fun _ ↦ 0⟩
+
 theorem not_isWellPartitioned_overlappingCoupledDomain (d : ℕ) :
     ¬ IsWellPartitioned (overlappingCoupledDomain d) := fun h ↦
   (Set.disjoint_left.mp h.disjoint_domains) (a := (0 : EuclideanSpace ℝ (Fin d))) trivial trivial
@@ -238,15 +254,19 @@ structure HasPositiveParams (P : SDP) : Prop where
   S0_nonneg : 0 ≤ P.S0
   alpha_pos : 0 < P.alpha
   K_posDef : P.K.PosDef
+
 theorem hasPositiveParams_iff {P : SDP} : HasPositiveParams P ↔
     0 < P.nu ∧ 0 < P.rho ∧ 0 < P.g ∧ 0 ≤ P.S0 ∧ 0 < P.alpha ∧ P.K.PosDef :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, h.6⟩, fun ⟨a, b, c, e, f, g⟩ ↦ ⟨a, b, c, e, f, g⟩⟩
+
 theorem HasPositiveParams.withAlpha {P : SDP} (h : HasPositiveParams P) {α : ℝ} (hα : 0 < α) :
     HasPositiveParams (P.withAlpha α) := ⟨h.nu_pos, h.rho_pos, h.g_pos, h.S0_nonneg, hα, h.K_posDef⟩
+
 private lemma posDef_smul_one_iff (hd : 0 < d) {k : ℝ} : (k • (1 : Mat)).PosDef ↔ 0 < k := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   rw [show k • (1 : Mat) = Matrix.diagonal (fun _ ↦ k) by
     ext i j; simp [Matrix.one_apply, Matrix.diagonal_apply], Matrix.posDef_diagonal_iff]; simp
+
 theorem hasPositiveParams_isotropic_iff (hd : 0 < d) {nu rho g S0 k alpha : ℝ} :
     HasPositiveParams (isoP nu rho g S0 k alpha) ↔
       0 < nu ∧ 0 < rho ∧ 0 < g ∧ 0 ≤ S0 ∧ 0 < alpha ∧ 0 < k := by
@@ -256,23 +276,30 @@ theorem hasPositiveParams_isotropic_iff (hd : 0 < d) {nu rho g S0 k alpha : ℝ}
 
 /-- Intrinsic permeability tensor `Π = (ν / g) • K`. -/
 def permeability (P : SDP) : Mat := (P.nu / P.g) • P.K
+
 theorem permeability_def (P : SDP) : permeability P = (P.nu / P.g) • P.K := rfl
+
 @[simp, grind =] theorem permeability_apply (P : SDP) (i j : Fin d) :
     permeability P i j = (P.nu / P.g) * P.K i j := rfl
+
 @[simp, grind =] theorem permeability_withAlpha (P : SDP) (α : ℝ) :
     permeability (P.withAlpha α) = permeability P := rfl
+
 theorem permeability_isotropic (nu rho g S0 k alpha : ℝ) :
     permeability (isoP nu rho g S0 k alpha) = (nu * k / g) • (1 : Mat) := by
   ext i j; simp only [permeability_apply, StokesDarcyParams.isotropic_nu,
     StokesDarcyParams.isotropic_g, StokesDarcyParams.isotropic_K, Matrix.smul_apply, smul_eq_mul,
     Matrix.one_apply]; split_ifs <;> ring
+
 theorem HasPositiveParams.permeability_posDef {P : SDP} (h : HasPositiveParams P) :
     (permeability P).PosDef := h.K_posDef.smul (div_pos h.nu_pos h.g_pos)
+
 private lemma inner_toEuclideanLin_eq_dotProduct (A : Mat) (u v : Euc) :
     ⟪u, A.toEuclideanLin v⟫_ℝ = star (WithLp.ofLp u) ⬝ᵥ (A *ᵥ WithLp.ofLp v) := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   change star (WithLp.ofLp (A.toEuclideanLin v)) ⬝ᵥ WithLp.ofLp u = _
   simp only [star_trivial, dotProduct_comm]; rfl
+
 theorem HasPositiveParams.trace_permeability_pos (hd : 0 < d) {P : SDP} (h : HasPositiveParams P) :
     0 < (permeability P).trace :=
   Finset.sum_pos (fun _ _ ↦ h.permeability_posDef.diag_pos) ⟨⟨0, hd⟩, Finset.mem_univ _⟩
@@ -280,13 +307,16 @@ theorem HasPositiveParams.trace_permeability_pos (hd : 0 < d) {P : SDP} (h : Has
 /-- Trace-averaged Beavers–Joseph friction coefficient `γ_BJ = α ν √d / √(tr Π)`. -/
 def beaversJosephFriction (P : SDP) : ℝ :=
   P.alpha * P.nu * Real.sqrt d / Real.sqrt (permeability P).trace
+
 theorem beaversJosephFriction_def (P : SDP) :
     beaversJosephFriction P = P.alpha * P.nu * Real.sqrt d / Real.sqrt (permeability P).trace := rfl
+
 theorem beaversJosephFriction_withAlpha (P : SDP) (α : ℝ) :
     beaversJosephFriction (P.withAlpha α) =
       α * (P.nu * Real.sqrt d / Real.sqrt (permeability P).trace) := by
   simp only [beaversJosephFriction_def, StokesDarcyParams.withAlpha_alpha,
     StokesDarcyParams.withAlpha_nu, permeability_withAlpha]; ring
+
 theorem HasPositiveParams.beaversJosephFriction_pos (hd : 0 < d) {P : SDP}
     (h : HasPositiveParams P) : 0 < beaversJosephFriction P :=
   div_pos (mul_pos (mul_pos h.alpha_pos h.nu_pos) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hd)))
@@ -295,20 +325,24 @@ theorem HasPositiveParams.beaversJosephFriction_pos (hd : 0 < d) {P : SDP}
 /-- Directional Beavers–Joseph friction coefficient `γ_BJ(τ) = α ν / √⟪τ, Π τ⟫`. -/
 def beaversJosephDirectionalFriction (P : SDP) (τ : Euc) : ℝ :=
   P.alpha * P.nu / Real.sqrt ⟪τ, (permeability P).toEuclideanLin τ⟫_ℝ
+
 theorem beaversJosephDirectionalFriction_def (P : SDP) (τ : Euc) :
     beaversJosephDirectionalFriction P τ =
       P.alpha * P.nu / Real.sqrt ⟪τ, (permeability P).toEuclideanLin τ⟫_ℝ := rfl
+
 theorem HasPositiveParams.beaversJosephDirectionalFriction_pos {P : SDP} (h : HasPositiveParams P)
     {τ : Euc} (hτ : τ ≠ 0) : 0 < beaversJosephDirectionalFriction P τ := by
   rw [beaversJosephDirectionalFriction_def, inner_toEuclideanLin_eq_dotProduct]
   exact div_pos (mul_pos h.alpha_pos h.nu_pos) (Real.sqrt_pos.mpr
     ((Matrix.posDef_iff_dotProduct_mulVec.mp h.permeability_posDef).2
       fun h0 ↦ hτ (by ext i; exact congrFun h0 i)))
+
 private lemma nu_div_sqrt_eq {nu g k : ℝ} (hnu : 0 < nu) (hg : 0 < g) (hk : 0 < k) :
     nu / Real.sqrt (nu * k / g) = Real.sqrt (nu * g / k) := by
   rw [div_eq_iff (Real.sqrt_pos.mpr (div_pos (mul_pos hnu hk) hg)).ne',
     ← Real.sqrt_mul (by positivity),
     show nu * g / k * (nu * k / g) = nu ^ 2 by field_simp, Real.sqrt_sq hnu.le]
+
 /-- Closed-form trace-averaged Beavers–Joseph friction for isotropic conductivity `K = k • 1`. -/
 theorem beaversJosephFriction_isotropic (hd : 0 < d) {nu rho g S0 k alpha : ℝ} (hnu : 0 < nu)
     (hg : 0 < g) (hk : 0 < k) :
@@ -323,6 +357,7 @@ theorem beaversJosephFriction_isotropic (hd : 0 < d) {nu rho g S0 k alpha : ℝ}
     Real.sqrt_mul hd_pos.le,
     show alpha * nu * Real.sqrt ↑d / (Real.sqrt ↑d * Real.sqrt (nu * k / g)) =
       alpha * (nu / Real.sqrt (nu * k / g)) by field_simp, nu_div_sqrt_eq hnu hg hk]
+
 /-- Closed-form directional Beavers–Joseph friction along unit `τ` for `K = k • 1`. -/
 theorem beaversJosephDirectionalFriction_isotropic {nu rho g S0 k alpha : ℝ} (hnu : 0 < nu)
     (hg : 0 < g) (hk : 0 < k) {τ : Euc} (hτ : ‖τ‖ = 1) :
@@ -333,6 +368,7 @@ theorem beaversJosephDirectionalFriction_isotropic {nu rho g S0 k alpha : ℝ} (
     Matrix.toEuclideanLin_eq_toLin_orthonormal]
   simp only [toLin_one, LinearMap.id_apply, real_inner_smul_right, real_inner_self_eq_norm_sq,
     hτ, one_pow, mul_one]; rw [mul_div_assoc, nu_div_sqrt_eq hnu hg hk]
+
 theorem beaversJosephFriction_eq_directional_of_isotropic (hd : 0 < d) {nu rho g S0 k alpha : ℝ}
     (hP : HasPositiveParams (isoP nu rho g S0 k alpha)) {τ : Euc} (hτ : ‖τ‖ = 1) :
     beaversJosephFriction (isoP nu rho g S0 k alpha) =
@@ -344,13 +380,17 @@ theorem beaversJosephFriction_eq_directional_of_isotropic (hd : 0 < d) {nu rho g
 /-- Kinematic Newtonian fluid stress tensor `T_k(u, p) = (2 ν) • symmGrad u - p • 1`. -/
 def kinematicStress (ν : ℝ) (u : Vec) (p : Sca) (x : Euc) : Mat :=
   (2 * ν) • symmGrad u x - p x • (1 : Mat)
+
 theorem kinematicStress_def (ν : ℝ) (u : Vec) (p : Sca) (x : Euc) :
     kinematicStress ν u p x = (2 * ν) • symmGrad u x - p x • (1 : Mat) := rfl
+
 @[simp, grind =] theorem kinematicStress_apply (ν : ℝ) (u : Vec) (p : Sca) (x : Euc) (i j : Fin d) :
     kinematicStress ν u p x i j = (2 * ν) * symmGrad u x i j - p x * (1 : Mat) i j := rfl
+
 theorem isSymm_kinematicStress (ν : ℝ) (u : Vec) (p : Sca) (x : Euc) :
     (kinematicStress ν u p x).IsSymm :=
   ((isSymm_symmGrad u x).smul (2 * ν)).sub ((Matrix.isSymm_one).smul (p x))
+
 theorem trace_kinematicStress (ν : ℝ) (u : Vec) (p : Sca) (x : Euc) :
     (kinematicStress ν u p x).trace = 2 * ν * spatialDiv u x - (d : ℝ) * p x := by
   rw [kinematicStress_def, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_smul,
@@ -385,11 +425,13 @@ theorem divMatrix_kinematicStress (ν : ℝ) {u : Vec} {p : Sca} {x : Euc} (hu :
         funext fun _ ↦ by simp [Matrix.one_apply_ne hij], partialDeriv_const]; simp [hij]
   simp_rw [hterm]; rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq]
   simp only [Finset.mem_univ, ↓reduceIte, spatialGrad_apply]; ring
+
 theorem divMatrix_kinematicStress_of_eventually_div_eq_zero (ν : ℝ) {u : Vec} {p : Sca} {x : Euc}
     (hu : ContDiffAt ℝ 2 u x) (hp : DifferentiableAt ℝ p x) (hdiv : spatialDiv u =ᶠ[𝓝 x] 0) :
     divMatrix (kinematicStress ν u p) x = ν • Δ u x - spatialGrad p x := by
   rw [divMatrix_kinematicStress ν hu hp, show spatialGrad (spatialDiv u) x = 0 by
     ext i; rw [spatialGrad_apply, partialDeriv_congr_nhds i hdiv, partialDeriv_zero]; rfl, add_zero]
+
 theorem divMatrix_kinematicStress_of_isOpen (ν : ℝ) {Ω : Set Euc} (hΩ : IsOpen Ω) {u : Vec}
     {p : Sca} {x : Euc} (hx : x ∈ Ω) (hu : ContDiffAt ℝ 2 u x) (hp : DifferentiableAt ℝ p x)
     (hdiv : ∀ y ∈ Ω, spatialDiv u y = 0) :
@@ -405,36 +447,45 @@ def SatisfiesUnsteadyStokesOn (P : SDP) (I : Set ℝ) (Ω_f : Set Euc) (u : VecT
   ∀ t ∈ I, ∀ x ∈ Ω_f,
     deriv (fun s ↦ u s x) t - divMatrix (kinematicStress P.nu (u t) (p t)) x = f_f t x ∧
     spatialDiv (u t) x = 0
+
 @[simp, grind =] theorem satisfiesUnsteadyStokesOn_iff {P : SDP} {I : Set ℝ} {Ω_f : Set Euc}
     {u f_f : VecT} {p : ScaT} : SatisfiesUnsteadyStokesOn P I Ω_f u p f_f ↔ ∀ t ∈ I, ∀ x ∈ Ω_f,
       deriv (fun s ↦ u s x) t - divMatrix (kinematicStress P.nu (u t) (p t)) x = f_f t x ∧
       spatialDiv (u t) x = 0 := .rfl
+
 /-- Unsteady incompressible Navier–Stokes equations in stress-divergence form on `I × Ω_f`. -/
 def SatisfiesUnsteadyNavierStokesOn (P : SDP) (I : Set ℝ) (Ω_f : Set Euc) (u : VecT) (p : ScaT)
     (f_f : VecT) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Ω_f, deriv (fun s ↦ u s x) t + directionalConvection (u t) (u t) x -
     divMatrix (kinematicStress P.nu (u t) (p t)) x = f_f t x ∧ spatialDiv (u t) x = 0
+
 @[simp, grind =] theorem satisfiesUnsteadyNavierStokesOn_iff {P : SDP} {I : Set ℝ} {Ω_f : Set Euc}
     {u f_f : VecT} {p : ScaT} : SatisfiesUnsteadyNavierStokesOn P I Ω_f u p f_f ↔
       ∀ t ∈ I, ∀ x ∈ Ω_f, deriv (fun s ↦ u s x) t + directionalConvection (u t) (u t) x -
         divMatrix (kinematicStress P.nu (u t) (p t)) x = f_f t x ∧ spatialDiv (u t) x = 0 := .rfl
+
 /-- Darcy's law on `I × Ω_p`: `u_D = -K ∇ φ`. -/
 def SatisfiesDarcyLawOn (P : SDP) (I : Set ℝ) (Ω_p : Set Euc) (u_D : VecT) (φ : ScaT) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Ω_p, u_D t x = -(P.K.toEuclideanLin (spatialGrad (φ t) x))
+
 @[simp, grind =] theorem satisfiesDarcyLawOn_iff {P : SDP} {I : Set ℝ} {Ω_p : Set Euc} {u_D : VecT}
     {φ : ScaT} : SatisfiesDarcyLawOn P I Ω_p u_D φ ↔
       ∀ t ∈ I, ∀ x ∈ Ω_p, u_D t x = -(P.K.toEuclideanLin (spatialGrad (φ t) x)) := .rfl
+
 /-- Darcy mass conservation on `I × Ω_p`: `S_0 ∂_t φ + div u_D = f_p`. -/
 def SatisfiesDarcyConservationOn (P : SDP) (I : Set ℝ) (Ω_p : Set Euc) (φ : ScaT) (u_D : VecT)
     (f_p : ScaT) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Ω_p, P.S0 * deriv (fun s ↦ φ s x) t + spatialDiv (u_D t) x = f_p t x
+
 @[simp, grind =] theorem satisfiesDarcyConservationOn_iff {P : SDP} {I : Set ℝ} {Ω_p : Set Euc}
     {φ f_p : ScaT} {u_D : VecT} : SatisfiesDarcyConservationOn P I Ω_p φ u_D f_p ↔
       ∀ t ∈ I, ∀ x ∈ Ω_p, P.S0 * deriv (fun s ↦ φ s x) t + spatialDiv (u_D t) x = f_p t x := .rfl
+
 /-- Second-order parabolic Darcy equation on `I × Ω_p`: `S_0 ∂_t φ - div(K ∇ φ) = f_p`. -/
 def SatisfiesParabolicDarcyOn (P : SDP) (I : Set ℝ) (Ω_p : Set Euc) (φ f_p : ScaT) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Ω_p, P.S0 * deriv (fun s ↦ φ s x) t -
     spatialDiv (fun y ↦ P.K.toEuclideanLin (spatialGrad (φ t) y)) x = f_p t x
+
 @[simp, grind =] theorem satisfiesParabolicDarcyOn_iff {P : SDP} {I : Set ℝ} {Ω_p : Set Euc}
     {φ f_p : ScaT} : SatisfiesParabolicDarcyOn P I Ω_p φ f_p ↔
       ∀ t ∈ I, ∀ x ∈ Ω_p, P.S0 * deriv (fun s ↦ φ s x) t -
@@ -444,6 +495,7 @@ private lemma spatialDiv_neg (v : Vec) (x : Euc) :
     spatialDiv (fun y ↦ -v y) x = -spatialDiv v x := by
   rw [spatialDiv_apply, spatialDiv_apply, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ partialDeriv_neg i (fun y ↦ v y i) x
+
 private lemma spatialDiv_congr_nhds {u v : Vec} {x : Euc} (h : u =ᶠ[𝓝 x] v) :
     spatialDiv u x = spatialDiv v x := by
   rw [spatialDiv_apply, spatialDiv_apply]
@@ -456,6 +508,7 @@ theorem satisfiesDarcyConservationOn_iff_parabolic (P : SDP) (I : Set ℝ) (Ω_p
       SatisfiesParabolicDarcyOn P I Ω_p φ f_p := by
   simp only [satisfiesDarcyConservationOn_iff, satisfiesParabolicDarcyOn_iff, spatialDiv_neg,
     sub_eq_add_neg]
+
 theorem satisfiesDarcyConservationOn_iff_parabolic_of_darcyLaw {P : SDP} {I : Set ℝ}
     {Ω_p : Set Euc} (hΩ : IsOpen Ω_p) {φ f_p : ScaT} {u_D : VecT}
     (hlaw : SatisfiesDarcyLawOn P I Ω_p u_D φ) :
@@ -464,6 +517,7 @@ theorem satisfiesDarcyConservationOn_iff_parabolic_of_darcyLaw {P : SDP} {I : Se
   refine forall₂_congr fun t ht ↦ forall₂_congr fun x hx ↦ ?_
   rw [spatialDiv_congr_nhds (Filter.eventually_of_mem (hΩ.mem_nhds hx) (hlaw t ht)),
     spatialDiv_neg, sub_eq_add_neg]
+
 theorem satisfiesParabolicDarcyOn_isotropic_iff {nu rho g S0 k alpha : ℝ} {I : Set ℝ}
     {Ω_p : Set Euc} {φ f_p : ScaT} (hφ : ∀ t ∈ I, ∀ x ∈ Ω_p, ContDiffAt ℝ 2 (φ t) x) :
     SatisfiesParabolicDarcyOn (isoP nu rho g S0 k alpha) I Ω_p φ f_p ↔
@@ -484,18 +538,24 @@ theorem satisfiesParabolicDarcyOn_isotropic_iff {nu rho g S0 k alpha : ℝ} {I :
 
 /-- Hydraulic head recovered from elevation `z` and dynamic pressure `p_D`: `z + p_D / (ρ g)`. -/
 def hydraulicHead (z p_D : Sca) (ρ g : ℝ) (x : Euc) : ℝ := z x + p_D x / (ρ * g)
+
 theorem hydraulicHead_def (z p_D : Sca) (ρ g : ℝ) (x : Euc) :
     hydraulicHead z p_D ρ g x = z x + p_D x / (ρ * g) := rfl
+
 /-- Dynamic pressure recovered from elevation `z` and hydraulic head `φ`: `ρ g (φ - z)`. -/
 def dynamicPressureFromHead (z φ : Sca) (ρ g : ℝ) (x : Euc) : ℝ := ρ * g * (φ x - z x)
+
 theorem dynamicPressureFromHead_def (z φ : Sca) (ρ g : ℝ) (x : Euc) :
     dynamicPressureFromHead z φ ρ g x = ρ * g * (φ x - z x) := rfl
+
 theorem hydraulicHead_dynamicPressureFromHead (z φ : Sca) {ρ g : ℝ} (hρ : ρ ≠ 0) (hg : g ≠ 0)
     (x : Euc) : hydraulicHead z (dynamicPressureFromHead z φ ρ g) ρ g x = φ x := by
   rw [hydraulicHead_def, dynamicPressureFromHead_def]; field_simp; ring
+
 theorem dynamicPressureFromHead_hydraulicHead (z p_D : Sca) {ρ g : ℝ} (hρ : ρ ≠ 0) (hg : g ≠ 0)
     (x : Euc) : dynamicPressureFromHead z (hydraulicHead z p_D ρ g) ρ g x = p_D x := by
   rw [dynamicPressureFromHead_def, hydraulicHead_def]; field_simp; ring
+
 theorem hydraulicHead_eq_iff_dynamicPressure_eq {z φ p_D : Sca} {ρ g : ℝ} (hρ : ρ ≠ 0)
     (hg : g ≠ 0) (x : Euc) :
     φ x = hydraulicHead z p_D ρ g x ↔ p_D x = dynamicPressureFromHead z φ ρ g x := by
@@ -522,6 +582,7 @@ theorem satisfiesUnsteadyStokesOn_iff_laplacian {P : SDP} {I : Set ℝ} {Ω_f : 
       deriv (fun s ↦ u s x) t - P.nu • Δ (u t) x + spatialGrad (p t) x = f_f t x ∧
       spatialDiv (u t) x = 0 :=
   forall₂_congr fun t ht ↦ stress_sub_iff_laplacian hΩ (hu t ht) (hp t ht)
+
 theorem satisfiesUnsteadyNavierStokesOn_iff_laplacian {P : SDP} {I : Set ℝ} {Ω_f : Set Euc}
     (hΩ : IsOpen Ω_f) {u f_f : VecT} {p : ScaT} (hu : ∀ t ∈ I, ∀ x ∈ Ω_f, ContDiffAt ℝ 2 (u t) x)
     (hp : ∀ t ∈ I, ∀ x ∈ Ω_f, DifferentiableAt ℝ (p t) x) :
@@ -560,48 +621,60 @@ private lemma inner_add_neg_eq_zero_iff (u_S u_D n_S : Euc) :
 /-- Normal flux continuity across `Γ`: `⟪u_S, n_S⟫ + ⟪u_D, n_D⟫ = 0` (`n_D = -n_S`). -/
 def SatisfiesNormalFluxContinuity (Ω : CDom) (u_S u_D : Vec) : Prop :=
   ∀ x ∈ Ω.interface, ⟪u_S x, Ω.unitNormal x⟫_ℝ + ⟪u_D x, Ω.porousUnitNormal x⟫_ℝ = 0
+
 @[simp, grind =] theorem satisfiesNormalFluxContinuity_iff {Ω : CDom} {u_S u_D : Vec} :
     SatisfiesNormalFluxContinuity Ω u_S u_D ↔
       ∀ x ∈ Ω.interface, ⟪u_S x, Ω.unitNormal x⟫_ℝ + ⟪u_D x, -Ω.unitNormal x⟫_ℝ = 0 := .rfl
+
 /-- Balance of normal stress on `Γ` with elevation head `z`. -/
 def SatisfiesNormalStressBalance (Ω : CDom) (P : SDP) (z : Sca) (u_S : Vec) (p_S φ : Sca) : Prop :=
   ∀ x ∈ Ω.interface, -⟪Ω.unitNormal x, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ =
     P.g * (φ x - z x)
+
 @[simp, grind =] theorem satisfiesNormalStressBalance_iff {Ω : CDom} {P : SDP} {z p_S φ : Sca}
     {u_S : Vec} : SatisfiesNormalStressBalance Ω P z u_S p_S φ ↔ ∀ x ∈ Ω.interface,
       -⟪Ω.unitNormal x, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ = P.g * (φ x - z x) := .rfl
+
 /-- Full Beavers–Joseph tangential slip condition on `Γ`. -/
 def SatisfiesBeaversJoseph (Ω : CDom) (P : SDP) (u_S u_D : Vec) (p_S : Sca) : Prop :=
   ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 →
     -⟪τ, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ = beaversJosephFriction P * ⟪τ, u_S x - u_D x⟫_ℝ
+
 @[simp, grind =] theorem satisfiesBeaversJoseph_iff {Ω : CDom} {P : SDP} {u_S u_D : Vec}
     {p_S : Sca} : SatisfiesBeaversJoseph Ω P u_S u_D p_S ↔
       ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 →
         -⟪τ, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ =
           beaversJosephFriction P * ⟪τ, u_S x - u_D x⟫_ℝ := .rfl
+
 /-- Beavers–Joseph–Saffman tangential slip condition on `Γ` (dropping `u_D`). -/
 def SatisfiesBeaversJosephSaffman (Ω : CDom) (P : SDP) (u_S : Vec) (p_S : Sca) : Prop :=
   ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 →
     -⟪τ, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ = beaversJosephFriction P * ⟪τ, u_S x⟫_ℝ
+
 @[simp, grind =] theorem satisfiesBeaversJosephSaffman_iff {Ω : CDom} {P : SDP} {u_S : Vec}
     {p_S : Sca} : SatisfiesBeaversJosephSaffman Ω P u_S p_S ↔
       ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 →
         -⟪τ, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ =
           beaversJosephFriction P * ⟪τ, u_S x⟫_ℝ := .rfl
+
 /-- Simplified Beavers–Joseph condition (no-slip tangential limit): `⟪τ, u_S⟫ = 0` on `Γ`. -/
 def SatisfiesSimplifiedBeaversJoseph (Ω : CDom) (u_S : Vec) : Prop :=
   ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 → ⟪τ, u_S x⟫_ℝ = 0
+
 @[simp, grind =] theorem satisfiesSimplifiedBeaversJoseph_iff {Ω : CDom} {u_S : Vec} :
     SatisfiesSimplifiedBeaversJoseph Ω u_S ↔
       ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 → ⟪τ, u_S x⟫_ℝ = 0 := .rfl
+
 /-- Exterior Dirichlet boundary conditions on `Γ_f` and `Γ_p` over `I`. -/
 def SatisfiesExteriorDirichletOn (Ω : CDom) (I : Set ℝ) (u_S : VecT) (φ : ScaT) (g_S : VecT)
     (g_D : ScaT) : Prop :=
   ∀ t ∈ I, (∀ x ∈ Ω.fluidExterior, u_S t x = g_S t x) ∧ (∀ x ∈ Ω.porousExterior, φ t x = g_D t x)
+
 @[simp, grind =] theorem satisfiesExteriorDirichletOn_iff {Ω : CDom} {I : Set ℝ} {u_S g_S : VecT}
     {φ g_D : ScaT} : SatisfiesExteriorDirichletOn Ω I u_S φ g_S g_D ↔
       ∀ t ∈ I, (∀ x ∈ Ω.fluidExterior, u_S t x = g_S t x) ∧
         (∀ x ∈ Ω.porousExterior, φ t x = g_D t x) := .rfl
+
 theorem satisfiesExteriorDirichletOn_self (Ω : CDom) (I : Set ℝ) (u_S : VecT) (φ : ScaT) :
     SatisfiesExteriorDirichletOn Ω I u_S φ u_S φ := fun _ _ ↦ ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
@@ -609,10 +682,12 @@ theorem satisfiesNormalFluxContinuity_iff_eq {Ω : CDom} {u_S u_D : Vec} :
     SatisfiesNormalFluxContinuity Ω u_S u_D ↔
       ∀ x ∈ Ω.interface, ⟪u_S x, Ω.unitNormal x⟫_ℝ = ⟪u_D x, Ω.unitNormal x⟫_ℝ := by
   simp only [satisfiesNormalFluxContinuity_iff, inner_add_neg_eq_zero_iff]
+
 theorem satisfiesNormalStressBalance_zero_elevation_iff {Ω : CDom} {P : SDP} {u_S : Vec}
     {p_S φ : Sca} : SatisfiesNormalStressBalance Ω P 0 u_S p_S φ ↔ ∀ x ∈ Ω.interface,
       -⟪Ω.unitNormal x, trac(P.nu, u_S, p_S, x, Ω.unitNormal x)⟫_ℝ = P.g * φ x := by
   simp [satisfiesNormalStressBalance_iff]
+
 theorem satisfiesNormalStressBalance_hydraulicHead_iff {Ω : CDom} {P : SDP} (hρ : P.rho ≠ 0)
     (hg : P.g ≠ 0) {z p_D p_S : Sca} {u_S : Vec} :
     SatisfiesNormalStressBalance Ω P z u_S p_S (hydraulicHead z p_D P.rho P.g) ↔
@@ -621,9 +696,11 @@ theorem satisfiesNormalStressBalance_hydraulicHead_iff {Ω : CDom} {P : SDP} (h�
   simp only [satisfiesNormalStressBalance_iff, hydraulicHead_def]
   exact forall₂_congr fun x _ ↦ by
     rw [show P.g * (z x + p_D x / (P.rho * P.g) - z x) = p_D x / P.rho by field_simp; ring]
+
 theorem satisfiesBeaversJosephSaffman_iff_zero_darcy {Ω : CDom} {P : SDP} {u_S : Vec} {p_S : Sca} :
     SatisfiesBeaversJosephSaffman Ω P u_S p_S ↔ SatisfiesBeaversJoseph Ω P u_S 0 p_S := by
   simp [satisfiesBeaversJosephSaffman_iff, satisfiesBeaversJoseph_iff]
+
 theorem satisfiesBeaversJoseph_iff_saffman_of_tangent_darcy_zero {Ω : CDom} {P : SDP}
     {u_S u_D : Vec} {p_S : Sca}
     (htan : ∀ x ∈ Ω.interface, ∀ τ : Euc, ⟪τ, Ω.unitNormal x⟫_ℝ = 0 → ‖τ‖ = 1 →
@@ -679,11 +756,14 @@ theorem tendsto_inner_tangent_stokes_zero_of_beaversJosephSaffman {ι : Type*} {
 /-- Pointwise viscous dissipation density `2 ν ‖symmGrad u x‖_F²`. -/
 def viscousDissipationDensity (ν : ℝ) (u : Vec) (x : Euc) : ℝ :=
   2 * ν * ∑ i : Fin d, ∑ j : Fin d, (symmGrad u x i j) ^ 2
+
 theorem viscousDissipationDensity_def (ν : ℝ) (u : Vec) (x : Euc) :
     viscousDissipationDensity ν u x = 2 * ν * ∑ i, ∑ j, (symmGrad u x i j) ^ 2 := rfl
+
 theorem viscousDissipationDensity_nonneg {ν : ℝ} (hν : 0 ≤ ν) (u : Vec) (x : Euc) :
     0 ≤ viscousDissipationDensity ν u x :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 theorem viscousDissipationDensity_pos {ν : ℝ} (hν : 0 < ν) {u : Vec} {x : Euc}
     (hne : symmGrad u x ≠ 0) : 0 < viscousDissipationDensity ν u x := by
   have ⟨i, j, hij⟩ : ∃ i j : Fin d, symmGrad u x i j ≠ 0 := by
@@ -691,35 +771,44 @@ theorem viscousDissipationDensity_pos {ν : ℝ} (hν : 0 < ν) {u : Vec} {x : E
   exact mul_pos (by positivity) (Finset.sum_pos' (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     ⟨i, Finset.mem_univ i, Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
       ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero hij⟩⟩)
+
 /-- Pointwise Darcy dissipation density `g ⟪∇ φ, K ∇ φ⟫`. -/
 def darcyDissipationDensity (P : SDP) (φ : Sca) (x : Euc) : ℝ :=
   P.g * ⟪spatialGrad φ x, P.K.toEuclideanLin (spatialGrad φ x)⟫_ℝ
+
 theorem darcyDissipationDensity_def (P : SDP) (φ : Sca) (x : Euc) :
     darcyDissipationDensity P φ x =
       P.g * ⟪spatialGrad φ x, P.K.toEuclideanLin (spatialGrad φ x)⟫_ℝ := rfl
+
 theorem darcyDissipationDensity_nonneg {P : SDP} (hP : HasPositiveParams P) (φ : Sca) (x : Euc) :
     0 ≤ darcyDissipationDensity P φ x := by
   rw [darcyDissipationDensity_def, inner_toEuclideanLin_eq_dotProduct]
   exact mul_nonneg hP.g_pos.le
     ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hP.K_posDef.posSemidef).2 _)
+
 theorem darcyDissipationDensity_pos {P : SDP} (hP : HasPositiveParams P) {φ : Sca} {x : Euc}
     (hne : spatialGrad φ x ≠ 0) : 0 < darcyDissipationDensity P φ x := by
   rw [darcyDissipationDensity_def, inner_toEuclideanLin_eq_dotProduct]
   exact mul_pos hP.g_pos ((Matrix.posDef_iff_dotProduct_mulVec.mp hP.K_posDef).2
     fun h0 ↦ hne (by ext i; exact congrFun h0 i))
+
 /-- Pointwise Beavers–Joseph interface slip dissipation density `γ_BJ ⟪τ, u_S - u_D⟫²`. -/
 def interfaceDissipationDensity (P : SDP) (u_S u_D : Vec) (τ x : Euc) : ℝ :=
   beaversJosephFriction P * ⟪τ, u_S x - u_D x⟫_ℝ ^ 2
+
 theorem interfaceDissipationDensity_def (P : SDP) (u_S u_D : Vec) (τ x : Euc) :
     interfaceDissipationDensity P u_S u_D τ x =
       beaversJosephFriction P * ⟪τ, u_S x - u_D x⟫_ℝ ^ 2 := rfl
+
 theorem interfaceDissipationDensity_nonneg (hd : 0 < d) {P : SDP} (hP : HasPositiveParams P)
     (u_S u_D : Vec) (τ x : Euc) : 0 ≤ interfaceDissipationDensity P u_S u_D τ x :=
   mul_nonneg (hP.beaversJosephFriction_pos hd).le (sq_nonneg _)
+
 theorem interfaceDissipationDensity_pos (hd : 0 < d) {P : SDP} (hP : HasPositiveParams P)
     {u_S u_D : Vec} {τ x : Euc} (hne : ⟪τ, u_S x - u_D x⟫_ℝ ≠ 0) :
     0 < interfaceDissipationDensity P u_S u_D τ x :=
   mul_pos (hP.beaversJosephFriction_pos hd) (sq_pos_of_ne_zero hne)
+
 theorem interface_traction_power_eq_dissipation {Ω : CDom} {P : SDP} {u_S u_D : Vec} {p_S : Sca}
     (hbj : SatisfiesBeaversJoseph Ω P u_S u_D p_S) {x : Euc} (hx : x ∈ Ω.interface) {τ : Euc}
     (horth : ⟪τ, Ω.unitNormal x⟫_ℝ = 0) (hnorm : ‖τ‖ = 1) :
@@ -736,6 +825,7 @@ theorem energy_le_of_hasDerivAt_neg {E D : ℝ → ℝ} {t₁ t₂ : ℝ} (hle :
     (fun t ht ↦ (hderiv t (hint t ht)).differentiableAt.differentiableWithinAt)
     (fun t ht ↦ by rw [(hderiv t (hint t ht)).deriv]; exact neg_nonpos.mpr (hD t (hint t ht))))
     (left_mem_Icc.mpr hle) (right_mem_Icc.mpr hle) hle
+
 theorem energy_le_of_dissipative_balance {E D_v D_d D_i : ℝ → ℝ} {t₁ t₂ : ℝ} (hle : t₁ ≤ t₂)
     (hcont : ContinuousOn E (Icc t₁ t₂))
     (hderiv : ∀ t ∈ Ioo t₁ t₂, HasDerivAt E (-(D_v t + D_d t + D_i t)) t)
@@ -755,12 +845,15 @@ local notation "P0" => StokesDarcyParams.isotropic (d := 2) 1 1 1 1 1 1
 
 theorem isWellPartitioned_planarSlabDomain_unit : IsWellPartitioned Ω0 :=
   isWellPartitioned_planarSlabDomain (by norm_num) (by norm_num) (by norm_num)
+
 theorem isWellPartitioned_unitSlabDomain_three : IsWellPartitioned (unitSlabDomain 3) :=
   isWellPartitioned_unitSlabDomain (by norm_num)
+
 theorem hasPositiveParams_unitIsotropic (d : ℕ) (hd : 0 < d) :
     HasPositiveParams (StokesDarcyParams.isotropic (d := d) 1 1 1 1 1 1) :=
   (hasPositiveParams_isotropic_iff hd).mpr
     ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
+
 theorem not_hasPositiveParams_negNu (d : ℕ) :
     ¬ HasPositiveParams (StokesDarcyParams.isotropic (d := d) (-1) 1 1 1 1 1) := fun h ↦ by
   have hnu : (0 : ℝ) < -1 := h.nu_pos; norm_num at hnu
@@ -829,8 +922,10 @@ theorem hydrostatic_coupled_witness {P : StokesDarcyParams 2} (c : ℝ) :
 
 /-- Exponentially decaying `d = 2` planar Couette velocity `u_S(t, x) = (e^{-t}(x₁ + 2), 0)`. -/
 def decayingShearVelocity (t : ℝ) (x : E2) : E2 := (Real.exp (-t) * (x 1 + 2)) • e0
+
 /-- Exponentially decaying `d = 2` hydraulic head and pressure `φ(t, x) = e^{-t}(1 - x₀)`. -/
 def decayingDarcyHead (t : ℝ) (x : E2) : ℝ := Real.exp (-t) * (1 - x 0)
+
 /-- Exponentially decaying `d = 2` Darcy velocity `u_D(t, x) = (e^{-t}, 0)`. -/
 def decayingDarcyVelocity (t : ℝ) (_ : E2) : E2 := Real.exp (-t) • e0
 local notation "uS" => decayingShearVelocity
@@ -840,9 +935,11 @@ local notation "uD" => decayingDarcyVelocity
 private lemma hasDerivAt_exp_neg_mul (c t : ℝ) :
     HasDerivAt (fun s ↦ Real.exp (-s) * c) (-(Real.exp (-t) * c)) t := by
   simpa [mul_comm, mul_left_comm, mul_assoc] using ((hasDerivAt_id t).neg.exp).mul_const c
+
 private lemma beaversJosephFriction_unit2 : beaversJosephFriction P0 = 1 := by
   rw [beaversJosephFriction_isotropic (by norm_num : 0 < 2) (by norm_num) (by norm_num)
     (by norm_num)]; norm_num
+
 private lemma symmGrad_decayingShear (t : ℝ) (x : E2) (i j : Fin 2) :
     symmGrad (uS t) x i j = if i = j then 0 else (1 / 2 : ℝ) * Real.exp (-t) := by
   have hd0 : ∀ k : Fin 2, partialDeriv k (fun y ↦ uS t y 0) x =
@@ -856,6 +953,7 @@ private lemma symmGrad_decayingShear (t : ℝ) (x : E2) (i j : Fin 2) :
     rw [show (fun y : E2 ↦ uS t y 1) = fun _ ↦ 0 from funext fun _ ↦ by
       simp [decayingShearVelocity], partialDeriv_const]
   rw [symmGrad_apply]; fin_cases i <;> fin_cases j <;> simp [hd0, hd1]
+
 private lemma decayingShear_spatial_aux (t : ℝ) (x : E2) :
     spatialGrad (φD t) x = (-Real.exp (-t)) • e0 ∧ spatialDiv (uS t) x = 0 ∧
     divMatrix (kinematicStress 1 (uS t) (φD t)) x = Real.exp (-t) • e0 ∧

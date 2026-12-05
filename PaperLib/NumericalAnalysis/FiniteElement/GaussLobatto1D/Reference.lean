@@ -57,7 +57,9 @@ def glDofCount (M k : ℕ) : BoundaryCondition → ℕ
 
 @[simp, grind =] theorem glDofCount_dirichlet (M k : ℕ) : glDofCount M k .dirichlet = M * k - 1 :=
   rfl
+
 @[simp, grind =] theorem glDofCount_neumann (M k : ℕ) : glDofCount M k .neumann = M * k + 1 := rfl
+
 @[simp, grind =] theorem glDofCount_periodic (M k : ℕ) : glDofCount M k .periodic = M * k := rfl
 
 /-! ### Uniform 1D mesh, global GLL nodes, and assembled weights -/

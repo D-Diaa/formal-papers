@@ -185,20 +185,30 @@ section HilbertInstances
 variable {s : ℝ}
 
 instance : Zero (RealFracSobolevRKHS E s) := ⟨⟨0⟩⟩
+
 instance : Add (RealFracSobolevRKHS E s) := ⟨fun u v ↦ ⟨u.toSobolev + v.toSobolev⟩⟩
+
 instance : Neg (RealFracSobolevRKHS E s) := ⟨fun u ↦ ⟨-u.toSobolev⟩⟩
+
 instance : Sub (RealFracSobolevRKHS E s) := ⟨fun u v ↦ ⟨u.toSobolev - v.toSobolev⟩⟩
+
 instance : SMul ℕ (RealFracSobolevRKHS E s) := ⟨fun n u ↦ ⟨n • u.toSobolev⟩⟩
+
 instance : SMul ℤ (RealFracSobolevRKHS E s) := ⟨fun n u ↦ ⟨n • u.toSobolev⟩⟩
+
 instance : SMul ℝ (RealFracSobolevRKHS E s) := ⟨fun c u ↦ ⟨c • u.toSobolev⟩⟩
 
 @[simp] theorem toSobolev_zero : (0 : RealFracSobolevRKHS E s).toSobolev = 0 := by rfl
+
 @[simp] theorem toSobolev_add (u v : RealFracSobolevRKHS E s) :
     (u + v).toSobolev = u.toSobolev + v.toSobolev := by rfl
+
 @[simp] theorem toSobolev_neg (u : RealFracSobolevRKHS E s) :
     (-u).toSobolev = -u.toSobolev := by rfl
+
 @[simp] theorem toSobolev_sub (u v : RealFracSobolevRKHS E s) :
     (u - v).toSobolev = u.toSobolev - v.toSobolev := by rfl
+
 @[simp] theorem toSobolev_smul (c : ℝ) (u : RealFracSobolevRKHS E s) :
     (c • u).toSobolev = c • u.toSobolev := by rfl
 

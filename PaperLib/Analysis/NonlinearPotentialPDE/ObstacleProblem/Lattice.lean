@@ -249,12 +249,14 @@ theorem ae_abs_sub_le_of_isWeakPObstacleSol_zero [IsFiniteMeasure (m.restrict Ω
 
 private def smoothPosPartReg (j : ℕ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, Real.smoothTransition (((j : ℝ) + 1) * s)
+
 private lemma hasDerivAt_smoothPosPartReg (j : ℕ) (t : ℝ) :
     HasDerivAt (smoothPosPartReg j) (Real.smoothTransition (((j : ℝ) + 1) * t)) t := by
   have hcont : Continuous fun s : ℝ ↦ Real.smoothTransition (((j : ℝ) + 1) * s) :=
     Real.smoothTransition.continuous.comp (continuous_const.mul continuous_id)
   exact intervalIntegral.integral_hasDerivAt_right
     (hcont.intervalIntegrable 0 t) (hcont.stronglyMeasurableAtFilter _ _) hcont.continuousAt
+
 private lemma deriv_smoothPosPartReg (j : ℕ) (t : ℝ) :
     deriv (smoothPosPartReg j) t = Real.smoothTransition (((j : ℝ) + 1) * t) :=
   (hasDerivAt_smoothPosPartReg j t).deriv

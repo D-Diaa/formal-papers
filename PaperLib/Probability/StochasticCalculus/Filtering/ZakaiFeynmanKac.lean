@@ -88,21 +88,26 @@ local notation "Euc(" n ")" => EuclideanSpace ℝ (Fin n)
 private lemma vec_eq_sum_single {d : ℕ} (v : Euc(d)) :
     v = ∑ k : Fin d, v.ofLp k • EuclideanSpace.single k (1 : ℝ) := by
   ext j; simp [EuclideanSpace.single, Pi.single_apply]
+
 private lemma norm_sq_eq_sum_ofLp_sq {d : ℕ} (v : Euc(d)) :
     ‖v‖ ^ 2 = ∑ i : Fin d, (v.ofLp i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; exact Finset.sum_congr rfl fun _ _ ↦ by simp [sq_abs]
+
 private lemma abs_ofLp_le_norm {d : ℕ} (v : Euc(d)) (k : Fin d) : |v.ofLp k| ≤ ‖v‖ := by
   have hsq : (v.ofLp k) ^ 2 ≤ ‖v‖ ^ 2 := norm_sq_eq_sum_ofLp_sq v ▸
     Finset.single_le_sum (fun i _ ↦ sq_nonneg (v.ofLp i)) (Finset.mem_univ k)
   exact (sq_le_sq.mp hsq).trans_eq (abs_of_nonneg (norm_nonneg v))
+
 private lemma contDiff_eucCoordPartial {d : ℕ} {m n : WithTop ℕ∞} (k : Fin d)
     {φ : Euc(d) → ℝ} (hφ : ContDiff ℝ n φ) (hmn : m + 1 ≤ n) :
     ContDiff ℝ m (eucCoordPartial k φ) := by
   rw [eucCoordPartial_def]; exact
     (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single k (1 : ℝ))).contDiff.comp
       (hφ.fderiv_right hmn)
+
 private lemma eucCoordPartial_const {d : ℕ} (k : Fin d) (c : ℝ) :
     eucCoordPartial k (fun _ : Euc(d) ↦ c) = 0 := by ext; simp [eucCoordPartial_apply]
+
 private lemma norm_fderiv_le_of_eucCoordPartial_le {d : ℕ} {g : Euc(d) → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hpart : ∀ x : Euc(d), ∀ k : Fin d, |eucCoordPartial k g x| ≤ M) (x : Euc(d)) :
     ‖fderiv ℝ g x‖ ≤ (d : ℝ) * M := by
@@ -115,6 +120,7 @@ private lemma norm_fderiv_le_of_eucCoordPartial_le {d : ℕ} {g : Euc(d) → ℝ
     exact mul_le_mul (hpart x k) (abs_ofLp_le_norm v k) (abs_nonneg _) hM
   exact (Finset.sum_le_sum fun k _ ↦ hterm k).trans_eq
     (by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring)
+
 private lemma abs_sub_le_of_eucCoordPartial_le {d : ℕ} {g : Euc(d) → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hdiff : Differentiable ℝ g) (hpart : ∀ x : Euc(d), ∀ k : Fin d, |eucCoordPartial k g x| ≤ M)
     (x₁ x₂ : Euc(d)) : |g x₁ - g x₂| ≤ (d : ℝ) * M * ‖x₁ - x₂‖ := by
@@ -122,6 +128,7 @@ private lemma abs_sub_le_of_eucCoordPartial_le {d : ℕ} {g : Euc(d) → ℝ} {M
     (s := Set.univ) (fun x _ ↦ hdiff x)
     (fun x _ ↦ norm_fderiv_le_of_eucCoordPartial_le hM hpart x)
     convex_univ (Set.mem_univ x₂) (Set.mem_univ x₁)
+
 private lemma isFilteredIndepPreBrownian_multiWienerCoord {κ : Type*} [Fintype κ] :
     IsFilteredIndepPreBrownian (multiWienerFiltration κ)
       (multiWienerCoord (κ := κ)) (multiWienerMeasure κ) := by
@@ -135,6 +142,7 @@ private lemma isFilteredIndepPreBrownian_multiWienerCoord {κ : Type*} [Fintype 
     change MeasurableSpace.comap _ MeasurableSpace.pi = _
     rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]; simp_rw [MeasurableSpace.comap_comp]; rfl
   rw [hcomap]; exact indep_iSup_comap_sub_multiWienerFiltration hst
+
 private lemma ae_ae_parametricWienerIntegral_zero {Ω₀ Ω : Type*} [MeasurableSpace Ω₀]
     [MeasurableSpace Ω] (P₀ : Measure Ω₀) [IsProbabilityMeasure P₀]
     {P₁ : Measure Ω} {Y : ℝ≥0 → Ω → ℝ} (hY : IsPreBrownianReal Y P₁) (T : ℝ≥0) :
@@ -213,6 +221,7 @@ theorem isRegularZakaiData_def (b : Euc(d) → Euc(d)) (σ : Euc(d) → Matrix (
       Measurable u₀ ∧ (∃ U₀ : ℝ, 0 ≤ U₀ ∧ ∀ x, |u₀ x| ≤ U₀) ∧
       (∃ H₀ : ℝ, 0 ≤ H₀ ∧ ∀ x, |h x| ≤ H₀) ∧
       (∃ L_h : ℝ, 0 ≤ L_h ∧ ∀ x₁ x₂, |h x₁ - h x₂| ≤ L_h * ‖x₁ - x₂‖)) := by rfl
+
 /-- Unfolding equivalence for `IsRegularZakaiData`. -/
 @[grind =] theorem isRegularZakaiData_iff : IsRegularZakaiData b σ u₀ h ↔
     (∃ μ₁ μ₂ : ℝ, 0 < μ₁ ∧ μ₁ ≤ μ₂ ∧ ∀ x ξ : Euc(d),
@@ -234,17 +243,20 @@ theorem isRegularZakaiData_def (b : Euc(d) → Euc(d)) (σ : Euc(d) → Matrix (
     (∃ L_σ : ℝ, 0 ≤ L_σ ∧ ∀ x₁ x₂ i k, |σ x₁ i k - σ x₂ i k| ≤ L_σ * ‖x₁ - x₂‖) ∧
     Measurable u₀ ∧ (∃ U₀ : ℝ, 0 ≤ U₀ ∧ ∀ x, |u₀ x| ≤ U₀) ∧ (∃ H₀ : ℝ, 0 ≤ H₀ ∧ ∀ x, |h x| ≤ H₀) ∧
     (∃ L_h : ℝ, 0 ≤ L_h ∧ ∀ x₁ x₂, |h x₁ - h x₂| ≤ L_h * ‖x₁ - x₂‖) := by rfl
+
 private lemma zakaiAdjointPotential_eq_eucCoordPartial
     (b : Euc(d) → Euc(d)) (σ : Euc(d) → Matrix (Fin d) (Fin d) ℝ) : zakaiAdjointPotential b σ =
       fun x ↦ (1 / 2 : ℝ) * (∑ i : Fin d, ∑ j : Fin d,
           eucCoordPartial i (eucCoordPartial j (fun y ↦ (σ y * (σ y)ᵀ) i j)) x) -
         ∑ i : Fin d, eucCoordPartial i (fun y ↦ (b y).ofLp i) x := by
   ext x; simp [zakaiAdjointPotential_apply, eucCoordPartial_def]
+
 /-- Under `IsRegularZakaiData`, the observation function `h` is continuous. -/
 theorem IsRegularZakaiData.continuous_h (hdata : IsRegularZakaiData b σ u₀ h) : Continuous h := by
   obtain ⟨L_h, hL_nn, hlip⟩ := hdata.2.2.2.2.2.2.2.2
   exact (LipschitzWith.of_dist_le_mul (K := Real.toNNReal L_h) fun x₁ x₂ ↦ by
     rw [Real.coe_toNNReal L_h hL_nn, Real.dist_eq, dist_eq_norm]; exact hlip x₁ x₂).continuous
+
 /-- Continuity of `zakaiAdjointPotential b σ` under `IsRegularZakaiData`. -/
 theorem IsRegularZakaiData.continuous_zakaiAdjointPotential
     (hdata : IsRegularZakaiData b σ u₀ h) : Continuous (zakaiAdjointPotential b σ) := by
@@ -254,6 +266,7 @@ theorem IsRegularZakaiData.continuous_zakaiAdjointPotential
       (contDiff_eucCoordPartial j (hdata.2.2.1 i j) (m := 2) (by norm_num))
       (m := 1) (by norm_num)).continuous)).sub (continuous_finsetSum Finset.univ fun i _ ↦
     (contDiff_eucCoordPartial i (hdata.2.1 i) (m := 2) (by norm_num)).continuous)
+
 /-- Uniform boundedness of `zakaiAdjointPotential b σ` on `ℝ^d` under `IsRegularZakaiData`. -/
 theorem IsRegularZakaiData.zakaiAdjointPotential_bdd (hdata : IsRegularZakaiData b σ u₀ h) :
     ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ x : Euc(d), |zakaiAdjointPotential b σ x| ≤ C₀ := by
@@ -314,6 +327,7 @@ theorem IsRegularZakaiData.zakaiAdjointDrift_lipschitz (hdata : IsRegularZakaiDa
       exact mul_le_mul_of_nonneg_right hd_le (sq_nonneg _)
   exact (abs_of_nonneg (norm_nonneg _)).symm.trans_le
     ((sq_le_sq.mp hsq).trans_eq (abs_of_nonneg (by positivity)))
+
 /-- Combined global Lipschitz bound on `(zakaiAdjointDrift b σ, σ)` under `IsRegularZakaiData`. -/
 theorem IsRegularZakaiData.adjoint_sde_lipschitz (hdata : IsRegularZakaiData b σ u₀ h) :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ x y : Euc(d),
@@ -324,6 +338,7 @@ theorem IsRegularZakaiData.adjoint_sde_lipschitz (hdata : IsRegularZakaiData b �
   refine ⟨max L_f L_σ, le_max_of_le_left hLf_nn, fun x y ↦ ⟨(hLf x y).trans
     (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)), fun i k ↦ (hLσ x y i k).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))⟩⟩
+
 /-- Uniform Euclidean norm bound on `zakaiAdjointDrift b σ` under `IsRegularZakaiData`. -/
 theorem IsRegularZakaiData.zakaiAdjointDrift_bdd (hdata : IsRegularZakaiData b σ u₀ h) :
     ∃ M_f : ℝ, 0 ≤ M_f ∧ ∀ x : Euc(d), ‖zakaiAdjointDrift b σ x‖ ≤ M_f := by
@@ -349,6 +364,7 @@ theorem IsRegularZakaiData.zakaiAdjointDrift_bdd (hdata : IsRegularZakaiData b �
         _ = ((d : ℝ) * Mc) ^ 2 := by ring
   exact (abs_of_nonneg (norm_nonneg _)).symm.trans_le
     ((sq_le_sq.mp hsq).trans_eq (abs_of_nonneg (by positivity)))
+
 /-- Uniform Frobenius bound on `σ` under `IsRegularZakaiData`. -/
 theorem IsRegularZakaiData.sigma_bdd (hdata : IsRegularZakaiData b σ u₀ h) :
     ∃ M_σ : ℝ, 0 ≤ M_σ ∧ ∀ x : Euc(d),
@@ -362,6 +378,7 @@ theorem IsRegularZakaiData.sigma_bdd (hdata : IsRegularZakaiData b σ u₀ h) :
     exact hmul ▸ (le_abs_self _).trans (ha0 x i i)
   exact (Finset.sum_le_sum fun i _ ↦ hrow i).trans_eq
     (by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul])
+
 /-- **Global strong Picard existence for the auxiliary adjoint Itô SDE** on canonical
 $d$-dimensional Wiener space `MultiWienerSpace (Fin d)` under `IsRegularZakaiData` (proved under
 standard Lean axioms via multi-Brownian Picard iteration). -/
@@ -511,6 +528,7 @@ theorem IsRegularZakaiData.exists_adjoint_isMultiItoSDESolution
     exact isMultiItoProcess_iff.mpr ⟨stronglyMeasurable_const, memLp_const _, hXi_pred,
       hX_sol.ae_continuous.mono fun _ hc ↦ hproj_cont.comp hc, hmem_X, hb_bi, hσ_bi, hdecomp⟩
   exact ⟨fun x ↦ (hex x).choose, fun x ↦ (hex x).choose_spec⟩
+
 /-- Positive non-degenerate witness for `IsRegularZakaiData`: zero drift `b = 0` and constant
 nonzero scalar dispersion `σ x = σ₀ • 1` (`σ₀ ≠ 0`) with bounded measurable `u₀` and bounded
 Lipschitz `h` satisfy `IsRegularZakaiData` in every dimension `d : ℕ`. -/
@@ -572,6 +590,7 @@ theorem isMeasurableZakaiSPDESolution_def (ℱY : Filtration ℝ≥0 mΩ) (Y : �
         (∀ t ≤ (1 : ℝ≥0), AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁)) ∧
         AEStronglyMeasurable (fun p : ℝ≥0 × Euc(d) × Ω ↦ u p.1 p.2.1 p.2.2)
           ((nnvolume.restrict (Set.Ioc 0 1)).prod (volume.prod P₁))) := by rfl
+
 /-- Unfolding equivalence for `IsMeasurableZakaiSPDESolution`. -/
 @[grind =] theorem isMeasurableZakaiSPDESolution_iff :
     IsMeasurableZakaiSPDESolution ℱY Y P₁ hY₁ b σ u₀ h u ↔
@@ -579,14 +598,17 @@ theorem isMeasurableZakaiSPDESolution_def (ℱY : Filtration ℝ≥0 mΩ) (Y : �
         (∀ t ≤ (1 : ℝ≥0), AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁)) ∧
         AEStronglyMeasurable (fun p : ℝ≥0 × Euc(d) × Ω ↦ u p.1 p.2.1 p.2.2)
           ((nnvolume.restrict (Set.Ioc 0 1)).prod (volume.prod P₁)) := by rfl
+
 /-- Underlying `IsZakaiSPDESolution` of an `IsMeasurableZakaiSPDESolution`. -/
 theorem IsMeasurableZakaiSPDESolution.isZakaiSPDESolution
     (hu : IsMeasurableZakaiSPDESolution ℱY Y P₁ hY₁ b σ u₀ h u) :
     IsZakaiSPDESolution ℱY Y P₁ hY₁ b σ u₀ h u := hu.1
+
 /-- Fixed-time $(\mathrm{Leb} \otimes P_1)$ measurability of `IsMeasurableZakaiSPDESolution`. -/
 theorem IsMeasurableZakaiSPDESolution.aestronglyMeasurable_slice
     (hu : IsMeasurableZakaiSPDESolution ℱY Y P₁ hY₁ b σ u₀ h u) {t : ℝ≥0} (ht : t ≤ (1 : ℝ≥0)) :
     AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁) := hu.2.1 t ht
+
 /-- Joint space-time-sample measurability on $(0, 1] \times \mathbb{R}^d \times \Omega$. -/
 theorem IsMeasurableZakaiSPDESolution.aestronglyMeasurable_joint
     (hu : IsMeasurableZakaiSPDESolution ℱY Y P₁ hY₁ b σ u₀ h u) :
@@ -647,6 +669,7 @@ theorem isZakaiSPDESolutionOn_def (Tmax : ℝ≥0) (ℱY : Filtration ℝ≥0 m�
             (∫ x, u s x ω * (zakaiSignalGenerator b σ φ x + V x * φ x)) ∂nnvolume) +
           hY₁.itoIntegral
             (fun s ω ↦ if s ≤ Tmax then ∫ x, h x * u s x ω * φ x else 0) t ω)) := by rfl
+
 /-- Unfolding equivalence for `IsZakaiSPDESolutionOn`. -/
 @[grind =] theorem isZakaiSPDESolutionOn_iff :
     IsZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u ↔
@@ -661,6 +684,7 @@ theorem isZakaiSPDESolutionOn_def (Tmax : ℝ≥0) (ℱY : Filtration ℝ≥0 m�
             (∫ x, u s x ω * (zakaiSignalGenerator b σ φ x + V x * φ x)) ∂nnvolume) +
           hY₁.itoIntegral
             (fun s ω ↦ if s ≤ Tmax then ∫ x, h x * u s x ω * φ x else 0) t ω) := by rfl
+
 /-- Definitional unfolding of `IsMeasurableZakaiSPDESolutionOn`. -/
 theorem isMeasurableZakaiSPDESolutionOn_def (Tmax : ℝ≥0) (ℱY : Filtration ℝ≥0 mΩ)
     (Y : ℝ≥0 → Ω → ℝ) (P₁ : Measure Ω)
@@ -672,6 +696,7 @@ theorem isMeasurableZakaiSPDESolutionOn_def (Tmax : ℝ≥0) (ℱY : Filtration 
         (∀ t ≤ Tmax, AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁)) ∧
         AEStronglyMeasurable (fun p : ℝ≥0 × Euc(d) × Ω ↦ u p.1 p.2.1 p.2.2)
           ((nnvolume.restrict (Set.Ioc 0 Tmax)).prod (volume.prod P₁))) := by rfl
+
 /-- Unfolding equivalence for `IsMeasurableZakaiSPDESolutionOn`. -/
 @[grind =] theorem isMeasurableZakaiSPDESolutionOn_iff :
     IsMeasurableZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u ↔
@@ -679,19 +704,23 @@ theorem isMeasurableZakaiSPDESolutionOn_def (Tmax : ℝ≥0) (ℱY : Filtration 
         (∀ t ≤ Tmax, AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁)) ∧
         AEStronglyMeasurable (fun p : ℝ≥0 × Euc(d) × Ω ↦ u p.1 p.2.1 p.2.2)
           ((nnvolume.restrict (Set.Ioc 0 Tmax)).prod (volume.prod P₁)) := by rfl
+
 /-- Underlying `IsZakaiSPDESolutionOn` of an `IsMeasurableZakaiSPDESolutionOn`. -/
 theorem IsMeasurableZakaiSPDESolutionOn.isZakaiSPDESolutionOn
     (hu : IsMeasurableZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u) :
     IsZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u := hu.1
+
 /-- Fixed-time $(\mathrm{Leb} \otimes P_1)$ measurability of `IsMeasurableZakaiSPDESolutionOn`. -/
 theorem IsMeasurableZakaiSPDESolutionOn.aestronglyMeasurable_slice
     (hu : IsMeasurableZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u) {t : ℝ≥0}
     (ht : t ≤ Tmax) : AEStronglyMeasurable (Function.uncurry (u t)) (volume.prod P₁) := hu.2.1 t ht
+
 /-- Joint space-time-sample measurability on $(0, T_{\max}] \times \mathbb{R}^d \times \Omega$. -/
 theorem IsMeasurableZakaiSPDESolutionOn.aestronglyMeasurable_joint
     (hu : IsMeasurableZakaiSPDESolutionOn Tmax ℱY Y P₁ hY₁ b σ V u₀ h u) :
     AEStronglyMeasurable (fun p : ℝ≥0 × Euc(d) × Ω ↦ u p.1 p.2.1 p.2.2)
       ((nnvolume.restrict (Set.Ioc 0 Tmax)).prod (volume.prod P₁)) := hu.2.2
+
 /-- At horizon `Tmax = 1` and zero potential `V = 0`, `IsMeasurableZakaiSPDESolutionOn` coincides
 equivalently with `IsMeasurableZakaiSPDESolution`. -/
 theorem isMeasurableZakaiSPDESolutionOn_one_zero_iff :
@@ -748,6 +777,7 @@ megatheorem kunita_pardoux_benth_zakai_wellposed
             v T x =ᵐ[P₁]
               zakaiFeynmanKac P₀ hY₁.toIsPreBrownianReal
                 (zakaiAdjointPotential b σ + V) u₀ h ξ T x
+
 /-- **Kunita–Pardoux Zakai SPDE Existence Theorem** (E. Pardoux, *Stochastic partial differential
 equations and filtering of diffusion processes*, *Stochastics* 3 (1979), 127–167; H. Kunita,
 *Stochastic partial differential equations connected with nonlinear filtering*, in *Nonlinear
@@ -771,6 +801,7 @@ space via Picard iteration (`IsRegularZakaiData.exists_adjoint_isMultiItoSDESolu
     (fun k ↦ .of_forall (continuous_multiWienerCoord k)) hY₁ hY_cont 1 (V := 0) hdata
     ⟨0, le_rfl, fun _ ↦ by simp⟩ ⟨0, le_rfl, fun _ _ ↦ by simp⟩ hξ
   exact ⟨u, isMeasurableZakaiSPDESolutionOn_one_zero_iff.mp hu⟩
+
 /-- **Benth–Kunita Stochastic Feynman–Kac Representation of the Zakai SPDE** (H. Kunita,
 *Stochastic partial differential equations connected with nonlinear filtering*, in *Nonlinear
 Filtering and Stochastic Control*, *Lecture Notes in Math.* 972, Springer, 1982, pp. 100–169,
@@ -816,6 +847,7 @@ $(0, 1] \times \mathbb{R}^d$ under `IsRegularZakaiData`. -/
     {T : ℝ≥0} (hT : T ∈ Set.Ioc (0 : ℝ≥0) 1) (x : Euc(d)) : u₁ T x =ᵐ[P₁] u₂ T x :=
   (benth_kunita_zakai_feynman_kac hB₀ hB₀_cont hY₁ hY_cont hdata hu₁ hξ hT x).trans
     (benth_kunita_zakai_feynman_kac hB₀ hB₀_cont hY₁ hY_cont hdata hu₂ hξ hT x).symm
+
 /-- **$L^q(P_1)$ integrability and quantitative norm bound for weak Zakai SPDE solutions**
 ($1 \le q < \infty$, $T \in (0, 1]$) via `benth_kunita_zakai_feynman_kac`. -/
 @[megatheorem_corollary] theorem IsMeasurableZakaiSPDESolution.memLp_of_isRegularZakaiData
@@ -835,6 +867,7 @@ $(0, 1] \times \mathbb{R}^d$ under `IsRegularZakaiData`. -/
     hdata.2.2.2.2.2.1 hU₀ hu₀_bdd hdata.continuous_zakaiAdjointPotential hc_bdd hdata.continuous_h
     hH₀ hh_bdd (fun t ↦ ((hξ x).memLp t).aestronglyMeasurable) (hξ x).ae_continuous
   exact ⟨hmem.ae_eq heq.symm, (congrArg ENNReal.toReal (eLpNorm_congr_ae heq)).trans_le hle⟩
+
 /-- **Combined existence and stochastic Feynman–Kac representation** on
 $[0, 1] \times \mathbb{R}^d$. -/
 @[megatheorem_corollary] theorem exists_zakaiFeynmanKac_solution

@@ -42,6 +42,7 @@ universe u v
 /-! ### Double-mapping-cylinder topological join -/
 /-- Raw disjoint-union carrier `X ⊕ (Y ⊕ (I × X × Y))` underlying `TopJoin X Y`. -/
 abbrev TopJoin.Raw (X Y : Type u) : Type u := X ⊕ (Y ⊕ (unitInterval × X × Y))
+
 /-- Identification relation on `TopJoin.Raw X Y` equating `(0, x, y)` with `inl x` and `(1, x, y)`
 with `inr y`. -/
 def TopJoin.rel {X Y : Type u} : TopJoin.Raw X Y → TopJoin.Raw X Y → Prop
@@ -55,14 +56,17 @@ def TopJoin.rel {X Y : Type u} : TopJoin.Raw X Y → TopJoin.Raw X Y → Prop
   | .inr (.inr (t, _, y₁)), .inr (.inl y₂) => t = 1 ∧ y₁ = y₂
   | .inr (.inr (t₁, x₁, y₁)), .inr (.inr (t₂, x₂, y₂)) =>
       (t₁ = 0 ∧ t₂ = 0 ∧ x₁ = x₂) ∨ (t₁ = 1 ∧ t₂ = 1 ∧ y₁ = y₂) ∨ (t₁ = t₂ ∧ x₁ = x₂ ∧ y₁ = y₂)
+
 private inductive TopJoinClassTag (X Y : Type u) : Type u
   | left (x : X) | right (y : Y) | mid (t : unitInterval) (x : X) (y : Y)
+
 private noncomputable def topJoinClassify {X Y : Type u} : TopJoin.Raw X Y → TopJoinClassTag X Y
   | .inl x => .left x
   | .inr (.inl y) => .right y
   | .inr (.inr (t, x, y)) =>
       have := Classical.propDecidable
       if t = 0 then .left x else if t = 1 then .right y else .mid t x y
+
 private lemma topJoin_rel_iff_classify_eq {X Y : Type u} (a b : TopJoin.Raw X Y) :
     TopJoin.rel a b ↔ topJoinClassify a = topJoinClassify b := by
   have h01 : (0 : unitInterval) ≠ 1 := zero_ne_one
@@ -95,16 +99,19 @@ private lemma topJoin_rel_iff_classify_eq {X Y : Type u} (a b : TopJoin.Raw X Y)
         TopJoinClassTag.left.injEq, TopJoinClassTag.right.injEq, TopJoinClassTag.mid.injEq,
         reduceCtorEq]
       tauto
+
 /-- `TopJoin.rel` is an equivalence relation on `TopJoin.Raw X Y`. -/
 theorem TopJoin.equivalence_rel (X Y : Type u) : Equivalence (@TopJoin.rel X Y) where
   refl _ := (topJoin_rel_iff_classify_eq _ _).mpr rfl
   symm h := (topJoin_rel_iff_classify_eq _ _).mpr ((topJoin_rel_iff_classify_eq _ _).mp h).symm
   trans h₁ h₂ := (topJoin_rel_iff_classify_eq _ _).mpr
     (((topJoin_rel_iff_classify_eq _ _).mp h₁).trans ((topJoin_rel_iff_classify_eq _ _).mp h₂))
+
 /-- Quotient setoid defining the topological join `TopJoin X Y`. -/
 def TopJoin.setoid (X Y : Type u) : Setoid (TopJoin.Raw X Y) where
   r := TopJoin.rel
   iseqv := TopJoin.equivalence_rel X Y
+
 /-- The topological join $X * Y$ of `X` and `Y`, modeled as the quotient of
 `X ⊕ (Y ⊕ (unitInterval × X × Y))` identifying `(0, x, y)` with `inl x` and `(1, x, y)` with
 `inr y`. -/
@@ -116,19 +123,27 @@ section Algebraic
 variable {X Y : Type u}
 /-- Canonical left-endpoint inclusion $X \to X * Y$. -/
 def inl (x : X) : TopJoin X Y := Quotient.mk (setoid X Y) (.inl x)
+
 theorem inl_def (x : X) : (inl x : TopJoin X Y) = Quotient.mk (setoid X Y) (.inl x) := rfl
+
 /-- Canonical right-endpoint inclusion $Y \to X * Y$. -/
 def inr (y : Y) : TopJoin X Y := Quotient.mk (setoid X Y) (.inr (.inl y))
+
 theorem inr_def (y : Y) : (inr y : TopJoin X Y) = Quotient.mk (setoid X Y) (.inr (.inl y)) := rfl
+
 /-- Join segment point $[t, x, y] \in X * Y$ for $t \in [0, 1]$, $x \in X$, and $y \in Y$. -/
 def seg (t : unitInterval) (x : X) (y : Y) : TopJoin X Y :=
   Quotient.mk (setoid X Y) (.inr (.inr (t, x, y)))
+
 theorem seg_def (t : unitInterval) (x : X) (y : Y) :
     seg t x y = Quotient.mk (setoid X Y) (.inr (.inr (t, x, y))) := rfl
+
 /-- At $t = 0$, the join segment `seg 0 x y` coincides with `inl x`. -/
 @[simp, grind =] theorem seg_zero (x : X) (y : Y) : seg 0 x y = inl x := Quotient.sound ⟨rfl, rfl⟩
+
 /-- At $t = 1$, the join segment `seg 1 x y` coincides with `inr y`. -/
 @[simp, grind =] theorem seg_one (x : X) (y : Y) : seg 1 x y = inr y := Quotient.sound ⟨rfl, rfl⟩
+
 /-- Case-analysis induction principle on `TopJoin X Y` into `inl`, `inr`, and `seg`. -/
 theorem ind {motive : TopJoin X Y → Prop} (hinl : ∀ x, motive (inl x))
     (hinr : ∀ y, motive (inr y)) (hseg : ∀ t x y, motive (seg t x y)) (z : TopJoin X Y) :
@@ -138,26 +153,34 @@ theorem ind {motive : TopJoin X Y → Prop} (hinl : ∀ x, motive (inl x))
   · exact hinl x
   · exact hinr y
   · exact hseg t x y
+
 /-- The left-endpoint inclusion `TopJoin.inl` is injective. -/
 theorem inl_injective : Function.Injective (@inl X Y) := fun _ _ h ↦ Quotient.exact h
+
 @[simp, grind =]
 theorem inl_inj {x₁ x₂ : X} : (inl x₁ : TopJoin X Y) = inl x₂ ↔ x₁ = x₂ := inl_injective.eq_iff
+
 /-- The right-endpoint inclusion `TopJoin.inr` is injective. -/
 theorem inr_injective : Function.Injective (@inr X Y) := fun _ _ h ↦ Quotient.exact h
+
 @[simp, grind =]
 theorem inr_inj {y₁ y₂ : Y} : (inr y₁ : TopJoin X Y) = inr y₂ ↔ y₁ = y₂ := inr_injective.eq_iff
+
 /-- Left and right endpoints `inl x` and `inr y` in `TopJoin X Y` are always distinct. -/
 theorem inl_ne_inr (x : X) (y : Y) : (inl x : TopJoin X Y) ≠ inr y := fun h ↦ Quotient.exact h
+
 /-- Whenever `X` and `Y` are both nonempty, `TopJoin X Y` is nontrivial. -/
 instance instNontrivial [Nonempty X] [Nonempty Y] : Nontrivial (TopJoin X Y) := by
   obtain ⟨x⟩ := (inferInstance : Nonempty X)
   obtain ⟨y⟩ := (inferInstance : Nonempty Y)
   exact ⟨⟨inl x, inr y, inl_ne_inr x y⟩⟩
+
 /-- Raw diagonal scalar multiplication on `TopJoin.Raw X Y`. -/
 def rawSMul {G : Type*} [SMul G X] [SMul G Y] (g : G) : Raw X Y → Raw X Y
   | .inl x => .inl (g • x)
   | .inr (.inl y) => .inr (.inl (g • y))
   | .inr (.inr (t, x, y)) => .inr (.inr (t, g • x, g • y))
+
 /-- `TopJoin.rawSMul` preserves `TopJoin.rel`. -/
 theorem rel_rawSMul {G : Type*} [SMul G X] [SMul G Y] (g : G) {a b : Raw X Y} (hab : rel a b) :
     rel (rawSMul g a) (rawSMul g b) := by
@@ -169,17 +192,22 @@ theorem rel_rawSMul {G : Type*} [SMul G X] [SMul G Y] (g : G) {a b : Raw X Y} (h
   · exact Or.inl ⟨h1, h2, congrArg (g • ·) hx⟩
   · exact Or.inr (Or.inl ⟨h1, h2, congrArg (g • ·) hy⟩)
   · exact Or.inr (Or.inr ⟨ht, congrArg (g • ·) hx, congrArg (g • ·) hy⟩)
+
 /-- Diagonal scalar multiplication on `TopJoin X Y`. -/
 instance instSMul {G : Type*} [SMul G X] [SMul G Y] : SMul G (TopJoin X Y) where
   smul g := Quotient.map' (s₁ := setoid X Y) (s₂ := setoid X Y) (rawSMul g)
     (fun _ _ h ↦ rel_rawSMul g h)
+
 @[simp, grind =] theorem smul_inl {G : Type*} [SMul G X] [SMul G Y] (g : G) (x : X) :
     g • (inl x : TopJoin X Y) = inl (g • x) := rfl
+
 @[simp, grind =] theorem smul_inr {G : Type*} [SMul G X] [SMul G Y] (g : G) (y : Y) :
     g • (inr y : TopJoin X Y) = inr (g • y) := rfl
+
 @[simp, grind =]
 theorem smul_seg {G : Type*} [SMul G X] [SMul G Y] (g : G) (t : unitInterval) (x : X) (y : Y) :
     g • seg t x y = seg t (g • x) (g • y) := rfl
+
 /-- Diagonal `MulAction` of a monoid `G` on `TopJoin X Y`. -/
 instance instMulAction {G : Type*} [Monoid G] [MulAction G X] [MulAction G Y] :
     MulAction G (TopJoin X Y) where
@@ -216,14 +244,17 @@ namespace TopJoin
 /-- Quotient topology on `TopJoin X Y` induced from `X ⊕ (Y ⊕ (unitInterval × X × Y))`. -/
 instance instTopologicalSpace {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] :
     TopologicalSpace (TopJoin X Y) := instTopologicalSpaceQuotient
+
 /-- Continuity of the left-endpoint inclusion `TopJoin.inl : X → TopJoin X Y`. -/
 theorem continuous_inl {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] :
     Continuous (@inl X Y) :=
   continuous_quotient_mk'.comp _root_.continuous_inl
+
 /-- Continuity of the right-endpoint inclusion `TopJoin.inr : Y → TopJoin X Y`. -/
 theorem continuous_inr {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] :
     Continuous (@inr X Y) :=
   continuous_quotient_mk'.comp (_root_.continuous_inr.comp _root_.continuous_inl)
+
 /-- Joint continuity of `(t, x, y) ↦ TopJoin.seg t x y` on `unitInterval × X × Y`. -/
 theorem continuous_seg {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y] :
     Continuous (fun p : unitInterval × X × Y ↦ seg p.1 p.2.1 p.2.2) :=
@@ -232,17 +263,22 @@ section EndpointEquivariant
 variable (G : Type*) (X Y : Type u) [TopologicalSpace X] [TopologicalSpace Y] [SMul G X] [SMul G Y]
 /-- Bundled `G`-equivariant left-endpoint inclusion `X →_G TopJoin X Y`. -/
 def inlEquivariant : EquivariantMap G X (TopJoin X Y) := ⟨⟨inl, continuous_inl⟩, fun _ _ ↦ rfl⟩
+
 theorem inlEquivariant_def : inlEquivariant G X Y = ⟨⟨inl, continuous_inl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 /-- Bundled `G`-equivariant right-endpoint inclusion `Y →_G TopJoin X Y`. -/
 def inrEquivariant : EquivariantMap G Y (TopJoin X Y) := ⟨⟨inr, continuous_inr⟩, fun _ _ ↦ rfl⟩
+
 theorem inrEquivariant_def : inrEquivariant G X Y = ⟨⟨inr, continuous_inr⟩, fun _ _ ↦ rfl⟩ := rfl
 end EndpointEquivariant
 @[simp, grind =] theorem inlEquivariant_apply {G : Type*} {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] [SMul G X] [SMul G Y] (x : X) :
     inlEquivariant G X Y x = inl x := rfl
+
 @[simp, grind =] theorem inrEquivariant_apply {G : Type*} {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] [SMul G X] [SMul G Y] (y : Y) :
     inrEquivariant G X Y y = inr y := rfl
+
 /-- Continuous constant-element scalar action on `TopJoin X Y`. -/
 instance instContinuousConstSMul {G : Type*} {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] [SMul G X] [SMul G Y]
@@ -285,8 +321,11 @@ def desc : C(TopJoin X Y, Z) where
       · rfl)
   continuous_toFun := isQuotientMap_quot_mk.continuous_iff.mpr
     (fl.continuous.sumElim (fr.continuous.sumElim fs.continuous))
+
 @[simp, grind =] theorem desc_inl (x : X) : desc fl fr fs h0 h1 (inl x) = fl x := rfl
+
 @[simp, grind =] theorem desc_inr (y : Y) : desc fl fr fs h0 h1 (inr y) = fr y := rfl
+
 @[simp, grind =] theorem desc_seg (t : unitInterval) (x : X) (y : Y) :
     desc fl fr fs h0 h1 (seg t x y) = fs (t, x, y) := rfl
 end Desc
@@ -303,12 +342,16 @@ def equivariantDesc : EquivariantMap G (TopJoin X Y) Z where
     | hinl x => exact fl.map_smul g x
     | hinr y => exact fr.map_smul g y
     | hseg t x y => exact hsmul g t x y
+
 theorem equivariantDesc_def : (equivariantDesc fl fr fs h0 h1 hsmul).toContinuousMap =
     desc fl.toContinuousMap fr.toContinuousMap fs h0 h1 := rfl
+
 @[simp, grind =] theorem equivariantDesc_inl (x : X) :
     equivariantDesc fl fr fs h0 h1 hsmul (inl x) = fl x := rfl
+
 @[simp, grind =] theorem equivariantDesc_inr (y : Y) :
     equivariantDesc fl fr fs h0 h1 hsmul (inr y) = fr y := rfl
+
 @[simp, grind =] theorem equivariantDesc_seg (t : unitInterval) (x : X) (y : Y) :
     equivariantDesc fl fr fs h0 h1 hsmul (seg t x y) = fs (t, x, y) := rfl
 end EquivariantDesc
@@ -324,8 +367,11 @@ def equivariantMap : EquivariantMap G (TopJoin X Y) (TopJoin X' Y') :=
           (h.continuous.comp (continuous_snd.comp continuous_snd))))⟩
     (fun x y ↦ seg_zero (f x) (h y)) (fun x y ↦ seg_one (f x) (h y))
     (fun g t x y ↦ by simp [f.map_smul, h.map_smul])
+
 @[simp, grind =] theorem equivariantMap_inl (x : X) : equivariantMap f h (inl x) = inl (f x) := rfl
+
 @[simp, grind =] theorem equivariantMap_inr (y : Y) : equivariantMap f h (inr y) = inr (h y) := rfl
+
 @[simp, grind =] theorem equivariantMap_seg (t : unitInterval) (x : X) (y : Y) :
     equivariantMap f h (seg t x y) = seg t (f x) (h y) := rfl
 end EquivariantMap
@@ -337,6 +383,7 @@ theorem equivariantMap_comp {X'' Y'' : Type u} [TopologicalSpace X''] [Topologic
     equivariantMap (f₂.comp f₁) (h₂.comp h₁) =
       (equivariantMap f₂ h₂).comp (equivariantMap f₁ h₁) := by
   ext z; induction z using ind <;> rfl
+
 /-- Functorial action of `TopJoin` on `G`-equivariant homotopies via
 `Topology.IsQuotientMap.liftHomotopy`. -/
 noncomputable def equivariantHomotopy {G : Type*} [SMul G X] [SMul G X'] [SMul G Y] [SMul G Y']
@@ -439,10 +486,13 @@ def equivariantHomeomorph : EquivariantHomeomorph G (TopJoin X Y) (TopJoin X' Y'
       continuous_invFun :=
         (equivariantMap e₁.symm.toEquivariantMap e₂.symm.toEquivariantMap).continuous }
   map_smul' := (equivariantMap e₁.toEquivariantMap e₂.toEquivariantMap).map_smul
+
 @[simp, grind =] theorem equivariantHomeomorph_inl (x : X) :
     equivariantHomeomorph e₁ e₂ (inl x) = inl (e₁ x) := rfl
+
 @[simp, grind =] theorem equivariantHomeomorph_inr (y : Y) :
     equivariantHomeomorph e₁ e₂ (inr y) = inr (e₂ y) := rfl
+
 @[simp, grind =] theorem equivariantHomeomorph_seg (t : unitInterval) (x : X) (y : Y) :
     equivariantHomeomorph e₁ e₂ (seg t x y) = seg t (e₁ x) (e₂ y) := rfl
 end EquivariantHomeomorph
@@ -456,6 +506,7 @@ def commEquivariantMap (G : Type*) (X Y : Type u) [TopologicalSpace X] [Topologi
         ((unitInterval.continuous_symm.comp continuous_fst).prodMk
           ((continuous_snd.comp continuous_snd).prodMk (continuous_fst.comp continuous_snd)))⟩
     (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ _ _ _ ↦ rfl)
+
 /-- Symmetry `G`-equivariant homeomorphism `TopJoin X Y ≃ₜ_G TopJoin Y X`. -/
 def commEquivariantHomeomorph (G : Type*) (X Y : Type u) [TopologicalSpace X] [TopologicalSpace Y]
     [SMul G X] [SMul G Y] : EquivariantHomeomorph G (TopJoin X Y) (TopJoin Y X) where
@@ -475,26 +526,32 @@ def commEquivariantHomeomorph (G : Type*) (X Y : Type u) [TopologicalSpace X] [T
       continuous_toFun := (commEquivariantMap G X Y).continuous
       continuous_invFun := (commEquivariantMap G Y X).continuous }
   map_smul' := (commEquivariantMap G X Y).map_smul
+
 /-! ### Iterated right-joins and self-joins -/
+
 /-- Iterated right-join $X *_q A$ defined recursively by $X *_0 A = X$ and
 $X *_{q + 1} A = (X *_q A) * A$. -/
 def iteratedJoinWith : ℕ → Type u → Type u → Type u
   | 0, _, X => X
   | q + 1, A, X => TopJoin (iteratedJoinWith q A X) A
+
 /-- Iterated self-join $*^k A := A *_k A$ (`iteratedJoin 0 A = A`). -/
 abbrev iteratedJoin (k : ℕ) (A : Type u) : Type u := iteratedJoinWith k A A
+
 /-- Diagonal scalar multiplication on `TopJoin.iteratedJoinWith q A X`. -/
 instance instSMulIteratedJoinWith {G : Type*} (q : ℕ) (A X : Type u) [instA : SMul G A]
     [instX : SMul G X] : SMul G (iteratedJoinWith q A X) :=
   match q with
   | 0 => instX
   | q + 1 => @TopJoin.instSMul _ A G (instSMulIteratedJoinWith q A X) instA
+
 /-- Diagonal `MulAction` of `G` on `TopJoin.iteratedJoinWith q A X`. -/
 instance instMulActionIteratedJoinWith {G : Type*} [Monoid G] (q : ℕ) (A X : Type u)
     [instA : MulAction G A] [instX : MulAction G X] : MulAction G (iteratedJoinWith q A X) :=
   match q with
   | 0 => instX
   | q + 1 => @TopJoin.instMulAction _ A G _ (instMulActionIteratedJoinWith q A X) instA
+
 /-- Quotient topology on `TopJoin.iteratedJoinWith q A X`. -/
 instance instTopologicalSpaceIteratedJoinWith (q : ℕ) (A X : Type u)
     [instA : TopologicalSpace A] [instX : TopologicalSpace X] :
@@ -502,6 +559,7 @@ instance instTopologicalSpaceIteratedJoinWith (q : ℕ) (A X : Type u)
   match q with
   | 0 => instX
   | q + 1 => @TopJoin.instTopologicalSpace _ A (instTopologicalSpaceIteratedJoinWith q A X) instA
+
 /-- Continuous constant-element scalar action on `TopJoin.iteratedJoinWith q A X`. -/
 instance instContinuousConstSMulIteratedJoinWith {G : Type*} (q : ℕ) (A X : Type u)
     [TopologicalSpace A] [TopologicalSpace X] [SMul G A] [SMul G X]
@@ -511,22 +569,26 @@ instance instContinuousConstSMulIteratedJoinWith {G : Type*} (q : ℕ) (A X : Ty
   | 0 => instCX
   | q + 1 => @TopJoin.instContinuousConstSMul G _ A _ _ _ _
       (instContinuousConstSMulIteratedJoinWith q A X) instCA
+
 /-- If `G` acts freely on `A` and `X`, then `G` acts freely on `TopJoin.iteratedJoinWith q A X`. -/
 theorem isFreeAction_iteratedJoinWith {G : Type*} [Monoid G] {A X : Type u}
     [MulAction G A] [MulAction G X] (hA : IsFreeAction G A) (hX : IsFreeAction G X) (q : ℕ) :
     IsFreeAction G (iteratedJoinWith q A X) := by
   induction q with | zero => exact hX | succ _ ih => exact ih.topJoin hA
+
 /-- If `G` acts freely on `A`, then `G` acts freely on `TopJoin.iteratedJoin m A` for all
 `m : ℕ`. -/
 theorem isFreeAction_iteratedJoin {G : Type*} [Monoid G] {A : Type u}
     [MulAction G A] (hA : IsFreeAction G A) (m : ℕ) :
     IsFreeAction G (iteratedJoin m A) := isFreeAction_iteratedJoinWith hA hA m
+
 /-- Canonical `G`-equivariant left-endpoint inclusion $X \to_G X *_q A$. -/
 def iteratedInl (q : ℕ) (G : Type*) (A X : Type u) [TopologicalSpace A] [TopologicalSpace X]
     [SMul G A] [SMul G X] : EquivariantMap G X (iteratedJoinWith q A X) :=
   match q with
   | 0 => EquivariantMap.id G X
   | q + 1 => (inlEquivariant G (iteratedJoinWith q A X) A).comp (iteratedInl q G A X)
+
 /-- Reassociation `G`-equivariant homeomorphism $(X *_q A) *_k A \cong_G X *_{q + k} A$. -/
 def iteratedJoinWithAddEquiv (k q : ℕ) (G : Type*) (A X : Type u)
     [TopologicalSpace A] [TopologicalSpace X] [SMul G A] [SMul G X] :
@@ -542,17 +604,20 @@ variable {G : Type*} {A X Y : Type u} [TopologicalSpace A] [TopologicalSpace X]
 def iteratedJoinWithMap (q : ℕ) (f : EquivariantMap G X Y) :
     EquivariantMap G (iteratedJoinWith q A X) (iteratedJoinWith q A Y) :=
   match q with | 0 => f | q + 1 => equivariantMap (iteratedJoinWithMap q f) (EquivariantMap.id G A)
+
 /-- Canonical `G`-equivariant inclusion $X *_m A \to_G X *_n A$ whenever $m \le n$. -/
 def iteratedInlStep {m n : ℕ} (hmn : m ≤ n) :
     EquivariantMap G (iteratedJoinWith m A X) (iteratedJoinWith n A X) :=
   (Nat.add_sub_of_le hmn ▸ (iteratedJoinWithAddEquiv (n - m) m G A X).toEquivariantMap).comp
     (iteratedInl (n - m) G A (iteratedJoinWith m A X))
+
 /-- Reassociating $(Y *_q A) *_k A \cong_G Y *_{q + k} A$ in the target preserves nonemptiness. -/
 theorem nonempty_equivariantHomotopyClasses_iteratedJoinWith_add_right (k q : ℕ) :
     Nonempty (EquivariantHomotopyClasses G X (iteratedJoinWith k A (iteratedJoinWith q A Y))) ↔
       Nonempty (EquivariantHomotopyClasses G X (iteratedJoinWith (q + k) A Y)) :=
   (EquivariantHomotopyClasses.equivOfHomeomorphRight
     (iteratedJoinWithAddEquiv k q G A Y)).nonempty_congr
+
 /-- Reassociating $(X *_q A) *_k A \cong_G X *_{q + k} A$ in the domain preserves nonemptiness. -/
 theorem nonempty_equivariantHomotopyClasses_iteratedJoinWith_add_left (k q : ℕ) :
     Nonempty (EquivariantHomotopyClasses G (iteratedJoinWith k A (iteratedJoinWith q A X)) Y) ↔
@@ -576,12 +641,16 @@ def links : Set EReal :=
       Nonempty (EquivariantHomotopyClasses G X (TopJoin.iteratedJoinWith k A Y))) ∨
     (∃ n : ℕ, z = -((n : ℕ) : EReal) ∧
       Nonempty (EquivariantHomotopyClasses G (TopJoin.iteratedJoinWith n A X) Y)) }
+
 /-- Dai–Lam–Milgram equivariant link $\mathrm{link}_A(X, Y) \in \overline{\mathbb{R}}$. -/
 noncomputable def link : EReal := sInf (links G A X Y)
+
 theorem link_def : link G A X Y = sInf (links G A X Y) := rfl
+
 /-- Join-stabilized link $\mathrm{slink}_A(X, Y) = \inf_q \mathrm{link}_A(X *_q A, Y *_q A)$. -/
 noncomputable def slink : EReal :=
   ⨅ q : ℕ, link G A (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoinWith q A Y)
+
 theorem slink_def : slink G A X Y =
     ⨅ q : ℕ, link G A (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoinWith q A Y) := rfl
 end LinkDefs
@@ -590,9 +659,12 @@ variable (G : Type*) (A X : Type u) [TopologicalSpace A] [TopologicalSpace X]
   [SMul G A] [SMul G X]
 /-- Unstable Dai–Lam–Milgram $A$-level $\mathrm{level}_A(X) = \mathrm{link}_A(X, A) + 1$. -/
 noncomputable def levelA : EReal := link G A X A + 1
+
 theorem levelA_def : levelA G A X = link G A X A + 1 := rfl
+
 /-- Stable Dai–Lam–Milgram $A$-level $\mathrm{slevel}_A(X) = \mathrm{slink}_A(X, A) + 1$. -/
 noncomputable def slevelA : EReal := slink G A X A + 1
+
 theorem slevelA_def : slevelA G A X = slink G A X A + 1 := rfl
 end LevelDefs
 section LinkProps
@@ -602,10 +674,12 @@ private lemma nonempty_iteratedJoinWith_right_mono {k₁ k₂ : ℕ} (hk : k₁ 
     (h : Nonempty (EquivariantHomotopyClasses G X (TopJoin.iteratedJoinWith k₁ A Y))) :
     Nonempty (EquivariantHomotopyClasses G X (TopJoin.iteratedJoinWith k₂ A Y)) :=
   h.map (EquivariantHomotopyClasses.postcomp (TopJoin.iteratedInlStep hk))
+
 private lemma nonempty_iteratedJoinWith_left_anti {n₁ n₂ : ℕ} (hn : n₁ ≤ n₂)
     (h : Nonempty (EquivariantHomotopyClasses G (TopJoin.iteratedJoinWith n₂ A X) Y)) :
     Nonempty (EquivariantHomotopyClasses G (TopJoin.iteratedJoinWith n₁ A X) Y) :=
   h.map (EquivariantHomotopyClasses.precomp (TopJoin.iteratedInlStep hn))
+
 /-- When $[X, Y]^G$ is empty, `link G A X Y` reduces to $\inf \{k \in \mathbb{N} \mid [X, Y *_k
 A]^G \neq \emptyset\}$. -/
 theorem link_of_isEmpty (h : IsEmpty (EquivariantHomotopyClasses G X Y)) :
@@ -615,6 +689,7 @@ theorem link_of_isEmpty (h : IsEmpty (EquivariantHomotopyClasses G X Y)) :
   rcases hz with hk | ⟨n, _, hn⟩
   · exact hk
   · exact False.elim (h.false (nonempty_iteratedJoinWith_left_anti (Nat.zero_le n) hn).some)
+
 /-- Nonnegative integer threshold: $\mathrm{link}_A(X, Y) \le k \iff [X, Y *_k A]^G \neq
 \emptyset$. -/
 theorem link_le_natCast_iff (k : ℕ) : link G A X Y ≤ (k : EReal) ↔
@@ -625,6 +700,7 @@ theorem link_le_natCast_iff (k : ℕ) : link G A X Y ≤ (k : EReal) ↔
   · exact nonempty_iteratedJoinWith_right_mono (Nat.lt_succ_iff.mp (Nat.cast_lt.mp hzlt)) hm
   · exact nonempty_iteratedJoinWith_right_mono (Nat.zero_le k)
       (nonempty_iteratedJoinWith_left_anti (Nat.zero_le n) hn)
+
 /-- Nonpositive integer threshold: $\mathrm{link}_A(X, Y) \le -n \iff [X *_n A, Y]^G \neq
 \emptyset$. -/
 theorem link_le_neg_natCast_iff (n : ℕ) : link G A X Y ≤ -((n : ℕ) : EReal) ↔
@@ -646,6 +722,7 @@ end LinkProps
 theorem slink_le_link (G : Type*) (A X Y : Type u) [TopologicalSpace A] [TopologicalSpace X]
     [TopologicalSpace Y] [SMul G A] [SMul G X] [SMul G Y] :
     slink G A X Y ≤ link G A X Y := iInf_le _ 0
+
 /-- Stabilization inequality $\mathrm{slevel}_A(X) \le \mathrm{level}_A(X)$. -/
 theorem slevelA_le_levelA (G : Type*) (A X : Type u) [TopologicalSpace A] [TopologicalSpace X]
     [SMul G A] [SMul G X] :
@@ -659,6 +736,7 @@ theorem levelA_le_succ_natCast_iff (k : ℕ) :
       Nonempty (EquivariantHomotopyClasses G X (TopJoin.iteratedJoin k A)) := by
   have hcast : ((k + 1 : ℕ) : EReal) = (k : EReal) + 1 := by exact_mod_cast rfl
   rw [levelA_def, hcast, ereal_add_one_le_add_one_iff, link_le_natCast_iff]
+
 /-- Threshold characterization $\mathrm{slevel}_A(X) \le m + 1 \iff \exists q,\ [X *_q A,
 *^{m + q} A]^G \neq \emptyset$. -/
 theorem slevelA_le_succ_natCast_iff (m : ℕ) :
@@ -686,6 +764,7 @@ theorem slevelA_le_succ_natCast_iff (m : ℕ) :
         (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoin (q + m) A)) := Nat.add_comm m q ▸ hq
     have hne := (TopJoin.nonempty_equivariantHomotopyClasses_iteratedJoinWith_add_right m q).mpr hq'
     exact (iInf_le _ q).trans ((link_le_natCast_iff m).mpr hne)
+
 /-- Covariant monotonicity of `link` in the first space along `f : EquivariantMap G X X'`. -/
 theorem link_le_of_equivariantMap_left {Y : Type u} [TopologicalSpace Y] [SMul G Y]
     (f : EquivariantMap G X X') :
@@ -695,9 +774,11 @@ theorem link_le_of_equivariantMap_left {Y : Type u} [TopologicalSpace Y] [SMul G
   · exact Or.inl ⟨k, rfl, ⟨EquivariantHomotopyClasses.precomp f c⟩⟩
   · exact Or.inr ⟨n, rfl,
       ⟨EquivariantHomotopyClasses.precomp (TopJoin.iteratedJoinWithMap n f) c⟩⟩
+
 /-- Covariant monotonicity of `levelA` along `f : EquivariantMap G X X'`. -/
 theorem levelA_le_of_equivariantMap (f : EquivariantMap G X X') : levelA G A X ≤ levelA G A X' :=
   add_le_add_left (link_le_of_equivariantMap_left f) 1
+
 /-- Covariant monotonicity of `slevelA` along `f : EquivariantMap G X X'`. -/
 theorem slevelA_le_of_equivariantMap (f : EquivariantMap G X X') :
     slevelA G A X ≤ slevelA G A X' :=
@@ -714,6 +795,7 @@ def GJoinDestabilizes : Prop :=
   ∀ q : ℕ, Nonempty (EquivariantHomotopyClasses G
     (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoinWith q A Y)) →
     Nonempty (EquivariantHomotopyClasses G X Y)
+
 @[simp, grind =] theorem gJoinDestabilizes_iff : GJoinDestabilizes G A X Y ↔
     ∀ q : ℕ, Nonempty (EquivariantHomotopyClasses G
       (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoinWith q A Y)) →
@@ -728,6 +810,7 @@ theorem GJoinDestabilizes.of_step {G : Type*} {A X Y : Type u} [TopologicalSpace
         (TopJoin.iteratedJoinWith q A X) (TopJoin.iteratedJoinWith q A Y))) :
     GJoinDestabilizes G A X Y := by
   intro q; induction q with | zero => exact id | succ q ih => exact fun h ↦ ih (hstep q h)
+
 /-- When negative link shifts $[X *_{q + 1} A, *^q A]^G$ are ruled out and `GJoinDestabilizes`
 holds against $*^k A$ for every $k \in \mathbb{N}$, the stable and unstable $A$-levels coincide. -/
 theorem slevelA_eq_levelA_of_gJoinDestabilizes {G : Type*} {A X : Type u} [TopologicalSpace A]
@@ -753,6 +836,7 @@ theorem slevelA_eq_levelA_of_gJoinDestabilizes {G : Type*} {A X : Type u} [Topol
         (TopJoin.nonempty_equivariantHomotopyClasses_iteratedJoinWith_add_left (m + 1) q).mp hn
       obtain ⟨c⟩ := nonempty_iteratedJoinWith_left_anti (by omega : q + 1 ≤ q + (m + 1)) hadd
       exact False.elim ((hno_neg q).false c)
+
 /-- On any nonempty space `X` with a discrete group `G` acting on itself and on `X`, a Borsuk–Ulam
 non-existence theorem `IsEmpty [*^(q + 1) G, *^q G]^G` rules out negative link shifts on `X`. -/
 theorem isEmpty_iteratedJoinWith_succ_of_nonempty {G X : Type u} [Monoid G] [TopologicalSpace G]
@@ -824,6 +908,7 @@ theorem nonempty_equivariantMap_topJoin_quotient_of_restrictionHitsConstant
   · intro a t x q; refine Quotient.inductionOn' q fun g ↦ ?_
     change (a * g) • F (t, (a * g)⁻¹ • (a • x)) = a • (g • F (t, g⁻¹ • x))
     rw [mul_inv_rev, mul_smul g⁻¹ a⁻¹, inv_smul_smul, mul_smul]
+
 /-- Over a topological group `G` acting continuously on `X` and `Y`, any `G`-equivariant class
 whose restriction to `⊥` is constant extends to `EquivariantMap G (TopJoin X G) Y`. -/
 theorem nonempty_equivariantMap_topJoin_self_of_restrictionHitsConstant_bot
@@ -847,6 +932,7 @@ theorem nonempty_equivariantMap_topJoin_self_of_restrictionHitsConstant_bot
   · intro a t x g
     change (a * g) • F (t, (a * g)⁻¹ • (a • x)) = a • (g • F (t, g⁻¹ • x))
     rw [mul_inv_rev, mul_smul g⁻¹ a⁻¹, inv_smul_smul, mul_smul]
+
 /-- Homotopy-class form of `nonempty_equivariantMap_topJoin_self_of_restrictionHitsConstant_bot`:
 any `G`-equivariant class whose `⊥`-restriction is constant produces a `G`-equivariant homotopy
 class on `TopJoin X G`. -/
@@ -886,6 +972,7 @@ theorem isEmpty_equivariantMap_topJoin_zmod2_self :
       _ = f (TopJoin.inl 1) := heq2.trans heq1.symm
   have hγ1 : γ = 1 := by simpa using congrArg (· * (f (TopJoin.inl 1))⁻¹) hfix
   exact (by decide : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1) hγ1
+
 /-- Emptiness of $[(\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/2\mathbb{Z}),
 \mathbb{Z}/2\mathbb{Z}]^{\mathbb{Z}/2\mathbb{Z}}$. -/
 theorem isEmpty_equivariantHomotopyClasses_topJoin_zmod2_self :
@@ -895,6 +982,7 @@ theorem isEmpty_equivariantHomotopyClasses_topJoin_zmod2_self :
   ⟨fun c ↦ by
     obtain ⟨f, _⟩ := Quotient.exists_rep c
     exact isEmpty_equivariantMap_topJoin_zmod2_self.false f⟩
+
 /-- On $\mathbb{Z}/2\mathbb{Z}$, $\mathrm{link}_{\mathbb{Z}/2}(\mathbb{Z}/2, \mathbb{Z}/2) = 0$. -/
 @[simp] theorem link_zmod2_self :
     link (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2))
@@ -911,10 +999,12 @@ theorem isEmpty_equivariantHomotopyClasses_topJoin_zmod2_self :
       · simp
       · obtain ⟨c⟩ := nonempty_iteratedJoinWith_left_anti (by omega : 1 ≤ m + 1) hn
         exact False.elim (isEmpty_equivariantHomotopyClasses_topJoin_zmod2_self.false c)
+
 /-- On $\mathbb{Z}/2\mathbb{Z}$, $\mathrm{level}_{\mathbb{Z}/2}(\mathbb{Z}/2) = 1$. -/
 @[simp] theorem levelA_zmod2_self :
     levelA (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2)) = 1 := by
   rw [levelA_def, link_zmod2_self, zero_add]
+
 /-- For the self-join $(\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/2\mathbb{Z})$,
 $\mathrm{link}_{\mathbb{Z}/2}((\mathbb{Z}/2) * (\mathbb{Z}/2), \mathbb{Z}/2) = 1$. -/
 @[simp] theorem link_topJoin_zmod2_self :
@@ -934,12 +1024,14 @@ $\mathrm{link}_{\mathbb{Z}/2}((\mathbb{Z}/2) * (\mathbb{Z}/2), \mathbb{Z}/2) = 1
     rcases k with _ | k
     · exact False.elim (isEmpty_equivariantHomotopyClasses_topJoin_zmod2_self.false hk.some)
     · exact_mod_cast (by omega : 1 ≤ k + 1)
+
 /-- For the self-join $(\mathbb{Z}/2\mathbb{Z}) * (\mathbb{Z}/2\mathbb{Z})$,
 $\mathrm{level}_{\mathbb{Z}/2}((\mathbb{Z}/2) * (\mathbb{Z}/2)) = 2$. -/
 @[simp] theorem levelA_topJoin_zmod2_self :
     levelA (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2))
       (TopJoin (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2))) = 2 := by
   rw [levelA_def, link_topJoin_zmod2_self]; norm_num
+
 /-- Positive `[Nontrivial]` witness: `GJoinDestabilizes` holds for $\mathbb{Z}/2\mathbb{Z}$ on
 itself. -/
 theorem gJoinDestabilizes_zmod2_self :
@@ -947,6 +1039,7 @@ theorem gJoinDestabilizes_zmod2_self :
       (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2)) :=
   fun _ _ ↦ ⟨EquivariantHomotopyClasses.mk
     (EquivariantMap.id (Multiplicative (ZMod 2)) (Multiplicative (ZMod 2)))⟩
+
 /-- Negative `[Nontrivial]` witness: joining with discrete $\mathbb{Z}$ (which fixes $0$) creates
 constant `ℤˣ`-equivariant maps into `TopJoin ℤˣ ℤ` while $[ℤ, ℤˣ]^{ℤˣ} = \emptyset$, refuting
 `GJoinDestabilizes ℤˣ ℤ ℤ ℤˣ`. -/

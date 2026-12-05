@@ -303,6 +303,7 @@ variable [FiniteDimensional ℝ E] [ContMDiffCovariantDerivative cov ∞] [T2Spa
 if `Ric_x(u, v) = θ(x) g_x(u, v)` at every point `x` and for all `u, v ∈ T_x M`. -/
 def IsEinsteinWith (θ : M → ℝ) : Prop :=
   ∀ (x : M) (u v : TangentSpace I x), cov.ricciTensor x u v = θ x * g x u v
+
 theorem isEinsteinWith_iff (θ : M → ℝ) :
     IsEinsteinWith g cov θ ↔
       ∀ (x : M) (u v : TangentSpace I x), cov.ricciTensor x u v = θ x * g x u v := Iff.rfl
@@ -310,11 +311,13 @@ theorem isEinsteinWith_iff (θ : M → ℝ) :
 /-- A pseudo-Riemannian manifold `(M, g, cov)` is **Einstein** if `Ric = θ g` for some scalar
 function `θ : M → ℝ`. -/
 def IsEinstein : Prop := ∃ θ : M → ℝ, IsEinsteinWith g cov θ
+
 theorem isEinstein_iff : IsEinstein g cov ↔ ∃ θ : M → ℝ, IsEinsteinWith g cov θ := Iff.rfl
 
 /-- A pseudo-Riemannian manifold `(M, g, cov)` is **constant-factor Einstein** if `Ric = c g` for a
 global real constant `c`. -/
 def IsEinsteinConst : Prop := ∃ c : ℝ, IsEinsteinWith g cov (fun _ ↦ c)
+
 theorem isEinsteinConst_iff :
     IsEinsteinConst g cov ↔ ∃ c : ℝ, IsEinsteinWith g cov (fun _ ↦ c) := Iff.rfl
 
@@ -338,23 +341,27 @@ theorem isConformalKillingWith_iff (Φ : M → ℝ) (V : Π x : M, TangentSpace 
 /-- A vector field `V` is a **conformal Killing field** if `𝓛_V g = 2 Φ g` for some factor `Φ`. -/
 def IsConformalKilling (V : Π x : M, TangentSpace I x) : Prop :=
   ∃ Φ : M → ℝ, IsConformalKillingWith g cov Φ V
+
 theorem isConformalKilling_iff (V : Π x : M, TangentSpace I x) :
     IsConformalKilling g cov V ↔ ∃ Φ : M → ℝ, IsConformalKillingWith g cov Φ V := Iff.rfl
 
 /-- A vector field `V` is **homothetic with constant `c`** if `𝓛_V g = 2 c g`. -/
 def IsHomotheticWith (c : ℝ) (V : Π x : M, TangentSpace I x) : Prop :=
   IsConformalKillingWith g cov (fun _ ↦ c) V
+
 theorem isHomotheticWith_iff (c : ℝ) (V : Π x : M, TangentSpace I x) :
     IsHomotheticWith g cov c V ↔ IsConformalKillingWith g cov (fun _ ↦ c) V := Iff.rfl
 
 /-- A vector field `V` is **homothetic** if it is homothetic for some real constant `c`. -/
 def IsHomothetic (V : Π x : M, TangentSpace I x) : Prop := ∃ c : ℝ, IsHomotheticWith g cov c V
+
 theorem isHomothetic_iff (V : Π x : M, TangentSpace I x) :
     IsHomothetic g cov V ↔ ∃ c : ℝ, IsHomotheticWith g cov c V := Iff.rfl
 
 /-- A vector field `V` is **proper homothetic** if it is homothetic with a nonzero constant `c`. -/
 def IsProperHomothetic (V : Π x : M, TangentSpace I x) : Prop :=
   ∃ c : ℝ, c ≠ 0 ∧ IsHomotheticWith g cov c V
+
 theorem isProperHomothetic_iff (V : Π x : M, TangentSpace I x) :
     IsProperHomothetic g cov V ↔ ∃ c : ℝ, c ≠ 0 ∧ IsHomotheticWith g cov c V := Iff.rfl
 
@@ -362,6 +369,7 @@ theorem isProperHomothetic_iff (V : Π x : M, TangentSpace I x) :
 conformal Killing and not homothetic. -/
 def IsProperConformalKilling (V : Π x : M, TangentSpace I x) : Prop :=
   IsConformalKilling g cov V ∧ ¬ IsHomothetic g cov V
+
 theorem isProperConformalKilling_iff (V : Π x : M, TangentSpace I x) :
     IsProperConformalKilling g cov V ↔ IsConformalKilling g cov V ∧ ¬ IsHomothetic g cov V :=
   Iff.rfl

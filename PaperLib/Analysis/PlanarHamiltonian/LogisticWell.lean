@@ -36,50 +36,62 @@ namespace ODE
 
 /-- Standard logistic sigmoid `(1 + exp (-r * x))⁻¹`. -/
 noncomputable def logisticSigmoid (r x : ℝ) : ℝ := (1 + Real.exp (-r * x))⁻¹
+
 theorem logisticSigmoid_def (r : ℝ) :
     logisticSigmoid r = fun x ↦ (1 + Real.exp (-r * x))⁻¹ := rfl
+
 @[simp, grind =] theorem logisticSigmoid_apply (r x : ℝ) :
     logisticSigmoid r x = (1 + Real.exp (-r * x))⁻¹ := rfl
 
 /-- Unshifted logistic potential `(a * K / r) * log (1 + exp (r * x)) - b * x`. -/
 noncomputable def logisticPotential (a r K b x : ℝ) : ℝ :=
   a * K / r * Real.log (1 + Real.exp (r * x)) - b * x
+
 theorem logisticPotential_def (a r K b : ℝ) :
     logisticPotential a r K b = fun x ↦ a * K / r * Real.log (1 + Real.exp (r * x)) - b * x := rfl
+
 @[simp, grind =] theorem logisticPotential_apply (a r K b x : ℝ) :
     logisticPotential a r K b x = a * K / r * Real.log (1 + Real.exp (r * x)) - b * x := rfl
 
 /-- Unique equilibrium `x₀ = log (b / (a * K - b)) / r` of `logisticPotential a r K b`. -/
 noncomputable def logisticCenter (a r K b : ℝ) : ℝ := Real.log (b / (a * K - b)) / r
+
 theorem logisticCenter_def (a r K b : ℝ) :
     logisticCenter a r K b = Real.log (b / (a * K - b)) / r := rfl
+
 @[simp, grind =] theorem logisticCenter_apply (a r K b : ℝ) :
     logisticCenter a r K b = Real.log (b / (a * K - b)) / r := rfl
 
 /-- Normalized logistic potential well `V(x) - V(x₀)` vanishing at `logisticCenter a r K b`. -/
 noncomputable def logisticWell (a r K b x : ℝ) : ℝ :=
   logisticPotential a r K b x - logisticPotential a r K b (logisticCenter a r K b)
+
 theorem logisticWell_def (a r K b : ℝ) :
     logisticWell a r K b =
       fun x ↦ logisticPotential a r K b x -
         logisticPotential a r K b (logisticCenter a r K b) := rfl
+
 @[simp, grind =] theorem logisticWell_apply (a r K b x : ℝ) :
     logisticWell a r K b x =
       logisticPotential a r K b x - logisticPotential a r K b (logisticCenter a r K b) := rfl
 
 /-- First derivative `a * K * logisticSigmoid r x - b` of `logisticWell a r K b`. -/
 noncomputable def logisticWellDeriv (a r K b x : ℝ) : ℝ := a * K * logisticSigmoid r x - b
+
 theorem logisticWellDeriv_def (a r K b : ℝ) :
     logisticWellDeriv a r K b = fun x ↦ a * K * logisticSigmoid r x - b := rfl
+
 @[simp, grind =] theorem logisticWellDeriv_apply (a r K b x : ℝ) :
     logisticWellDeriv a r K b x = a * K * logisticSigmoid r x - b := rfl
 
 /-- Second derivative `a * r * K * p * (1 - p)` of `logisticWell a r K b`. -/
 noncomputable def logisticWellSecondDeriv (a r K x : ℝ) : ℝ :=
   a * r * K * logisticSigmoid r x * (1 - logisticSigmoid r x)
+
 theorem logisticWellSecondDeriv_def (a r K : ℝ) :
     logisticWellSecondDeriv a r K =
       fun x ↦ a * r * K * logisticSigmoid r x * (1 - logisticSigmoid r x) := rfl
+
 @[simp, grind =] theorem logisticWellSecondDeriv_apply (a r K x : ℝ) :
     logisticWellSecondDeriv a r K x =
       a * r * K * logisticSigmoid r x * (1 - logisticSigmoid r x) := rfl
@@ -87,9 +99,11 @@ theorem logisticWellSecondDeriv_def (a r K : ℝ) :
 /-- Third derivative `a * r^2 * K * p * (1 - p) * (1 - 2 * p)` of `logisticWell a r K b`. -/
 noncomputable def logisticWellThirdDeriv (a r K x : ℝ) : ℝ :=
   a * r ^ 2 * K * logisticSigmoid r x * (1 - logisticSigmoid r x) * (1 - 2 * logisticSigmoid r x)
+
 theorem logisticWellThirdDeriv_def (a r K : ℝ) :
     logisticWellThirdDeriv a r K = fun x ↦ a * r ^ 2 * K * logisticSigmoid r x *
       (1 - logisticSigmoid r x) * (1 - 2 * logisticSigmoid r x) := rfl
+
 @[simp, grind =] theorem logisticWellThirdDeriv_apply (a r K x : ℝ) :
     logisticWellThirdDeriv a r K x = a * r ^ 2 * K * logisticSigmoid r x *
       (1 - logisticSigmoid r x) * (1 - 2 * logisticSigmoid r x) := rfl
@@ -99,10 +113,12 @@ theorem logisticWellThirdDeriv_def (a r K : ℝ) :
 noncomputable def logisticWellFourthDeriv (a r K x : ℝ) : ℝ :=
   a * r ^ 3 * K * logisticSigmoid r x * (1 - logisticSigmoid r x) *
     (1 - 6 * logisticSigmoid r x + 6 * logisticSigmoid r x ^ 2)
+
 theorem logisticWellFourthDeriv_def (a r K : ℝ) :
     logisticWellFourthDeriv a r K = fun x ↦ a * r ^ 3 * K * logisticSigmoid r x *
       (1 - logisticSigmoid r x) * (1 - 6 * logisticSigmoid r x + 6 * logisticSigmoid r x ^ 2) :=
   rfl
+
 @[simp, grind =] theorem logisticWellFourthDeriv_apply (a r K x : ℝ) :
     logisticWellFourthDeriv a r K x = a * r ^ 3 * K * logisticSigmoid r x *
       (1 - logisticSigmoid r x) * (1 - 6 * logisticSigmoid r x + 6 * logisticSigmoid r x ^ 2) :=

@@ -67,6 +67,7 @@ variable {G : Type*} [AddGroup G]
 /-- Unwrapping `toConv f` recovers the underlying $\ell^1$ family `f`. -/
 @[simp] theorem ofConv_toConv (f : lp (fun _ : G ↦ ℂ) 1) :
     (toConv f : AddLpOneAlgebra G).ofConv = f := (rfl)
+
 /-- Wrapping `a.ofConv` via `toConv` recovers `a`. -/
 @[simp] theorem toConv_ofConv (a : AddLpOneAlgebra G) : toConv a.ofConv = a := (rfl)
 
@@ -77,8 +78,10 @@ theorem ofConv_injective : Function.Injective (ofConv : AddLpOneAlgebra G → lp
 variable (G) in
 /-- Equivalence between `AddLpOneAlgebra G` and `lp (fun _ : G ↦ ℂ) 1`. -/
 def equiv : AddLpOneAlgebra G ≃ lp (fun _ : G ↦ ℂ) 1 := ⟨ofConv, toConv, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `equiv G` is `ofConv`. -/
 @[simp] theorem equiv_apply (a : AddLpOneAlgebra G) : equiv G a = a.ofConv := (rfl)
+
 /-- Inverse evaluation of `equiv G` is `toConv`. -/
 @[simp] theorem equiv_symm_apply (f : lp (fun _ : G ↦ ℂ) 1) : (equiv G).symm f = toConv f := (rfl)
 
@@ -88,8 +91,10 @@ instance instAddCommGroup : AddCommGroup (AddLpOneAlgebra G) := (equiv G).addCom
 variable (G) in
 /-- Additive equivalence between `AddLpOneAlgebra G` and `lp (fun _ : G ↦ ℂ) 1`. -/
 def addEquiv : AddLpOneAlgebra G ≃+ lp (fun _ : G ↦ ℂ) 1 := { equiv G with map_add' _ _ := rfl }
+
 /-- Forward evaluation of `addEquiv G` is `ofConv`. -/
 @[simp] theorem addEquiv_apply (a : AddLpOneAlgebra G) : addEquiv G a = a.ofConv := (rfl)
+
 /-- Inverse evaluation of `addEquiv G` is `toConv`. -/
 @[simp] theorem addEquiv_symm_apply (f : lp (fun _ : G ↦ ℂ) 1) :
     (addEquiv G).symm f = toConv f := (rfl)
@@ -99,15 +104,19 @@ instance instModule : Module ℂ (AddLpOneAlgebra G) := (addEquiv G).module ℂ
 
 /-- Every coordinate of `0 : AddLpOneAlgebra G` is `0`. -/
 @[simp] theorem ofConv_zero_apply (g : G) : (0 : AddLpOneAlgebra G).ofConv g = 0 := (rfl)
+
 /-- Addition in `AddLpOneAlgebra G` acts coordinatewise on `ofConv`. -/
 @[simp] theorem ofConv_add_apply (a b : AddLpOneAlgebra G) (g : G) :
     (a + b).ofConv g = a.ofConv g + b.ofConv g := (rfl)
+
 /-- Negation in `AddLpOneAlgebra G` acts coordinatewise on `ofConv`. -/
 @[simp] theorem ofConv_neg_apply (a : AddLpOneAlgebra G) (g : G) :
     (-a).ofConv g = -a.ofConv g := (rfl)
+
 /-- Subtraction in `AddLpOneAlgebra G` acts coordinatewise on `ofConv`. -/
 @[simp] theorem ofConv_sub_apply (a b : AddLpOneAlgebra G) (g : G) :
     (a - b).ofConv g = a.ofConv g - b.ofConv g := (rfl)
+
 /-- Complex scalar multiplication in `AddLpOneAlgebra G` acts coordinatewise on `ofConv`. -/
 @[simp] theorem ofConv_smul_apply (c : ℂ) (a : AddLpOneAlgebra G) (g : G) :
     (c • a).ofConv g = c * a.ofConv g := (rfl)
@@ -116,8 +125,10 @@ variable (G) in
 /-- Complex linear equivalence between `AddLpOneAlgebra G` and `lp (fun _ : G ↦ ℂ) 1`. -/
 def linearEquiv : AddLpOneAlgebra G ≃ₗ[ℂ] lp (fun _ : G ↦ ℂ) 1 :=
   { addEquiv G with map_smul' _ _ := rfl }
+
 /-- Forward evaluation of `linearEquiv G` is `ofConv`. -/
 @[simp] theorem linearEquiv_apply (a : AddLpOneAlgebra G) : linearEquiv G a = a.ofConv := (rfl)
+
 /-- Inverse evaluation of `linearEquiv G` is `toConv`. -/
 @[simp] theorem linearEquiv_symm_apply (f : lp (fun _ : G ↦ ℂ) 1) :
     (linearEquiv G).symm f = toConv f := (rfl)
@@ -126,14 +137,17 @@ def linearEquiv : AddLpOneAlgebra G ≃ₗ[ℂ] lp (fun _ : G ↦ ℂ) 1 :=
 instance instNormedAddCommGroup : NormedAddCommGroup (AddLpOneAlgebra G) :=
   NormedAddCommGroup.induced _ _ (linearEquiv G : AddLpOneAlgebra G ≃ₗ[ℂ] _)
     (linearEquiv G).injective
+
 /-- Normed complex vector space structure on `AddLpOneAlgebra G` induced by `ofConv`. -/
 instance instNormedSpace : NormedSpace ℂ (AddLpOneAlgebra G) :=
   NormedSpace.induced ℂ _ _ (linearEquiv G : AddLpOneAlgebra G ≃ₗ[ℂ] _)
 
 /-- Definitional equation `‖a‖ = ‖a.ofConv‖` for the $\ell^1$ norm on `AddLpOneAlgebra G`. -/
 theorem norm_def (a : AddLpOneAlgebra G) : ‖a‖ = ‖a.ofConv‖ := (rfl)
+
 /-- The $\ell^1$ norm of `a.ofConv` equals `‖a‖`. -/
 @[simp] theorem norm_ofConv (a : AddLpOneAlgebra G) : ‖a.ofConv‖ = ‖a‖ := (rfl)
+
 /-- The norm of `toConv f` in `AddLpOneAlgebra G` equals the $\ell^1$ norm of `f`. -/
 @[simp] theorem norm_toConv (f : lp (fun _ : G ↦ ℂ) 1) :
     ‖(toConv f : AddLpOneAlgebra G)‖ = ‖f‖ := (rfl)
@@ -142,9 +156,11 @@ variable (G) in
 /-- Complex linear isometric equivalence between `AddLpOneAlgebra G` and `lp (fun _ : G ↦ ℂ) 1`. -/
 def linearIsometryEquiv : AddLpOneAlgebra G ≃ₗᵢ[ℂ] lp (fun _ : G ↦ ℂ) 1 :=
   { linearEquiv G with norm_map' := norm_ofConv }
+
 /-- Forward evaluation of `linearIsometryEquiv G` is `ofConv`. -/
 @[simp] theorem linearIsometryEquiv_apply (a : AddLpOneAlgebra G) :
     linearIsometryEquiv G a = a.ofConv := (rfl)
+
 /-- Inverse evaluation of `linearIsometryEquiv G` is `toConv`. -/
 @[simp] theorem linearIsometryEquiv_symm_apply (f : lp (fun _ : G ↦ ℂ) 1) :
     (linearIsometryEquiv G).symm f = toConv f := (rfl)
@@ -156,12 +172,15 @@ instance instCompleteSpace : CompleteSpace (AddLpOneAlgebra G) :=
 /-- The $\ell^1$ norm of `a : AddLpOneAlgebra G` is the unconditional sum of `‖a.ofConv g‖`. -/
 theorem hasSum_norm (a : AddLpOneAlgebra G) : HasSum (fun g : G ↦ ‖a.ofConv g‖) ‖a‖ :=
   lp.hasSum_norm_one a.ofConv
+
 /-- The $\ell^1$ norm of `a : AddLpOneAlgebra G` equals `∑' g : G, ‖a.ofConv g‖`. -/
 theorem tsum_norm_ofConv (a : AddLpOneAlgebra G) : (∑' g : G, ‖a.ofConv g‖) = ‖a‖ :=
   (hasSum_norm a).tsum_eq
+
 /-- The coordinate norms `g ↦ ‖a.ofConv g‖` of `a : AddLpOneAlgebra G` are summable. -/
 theorem summable_norm_ofConv (a : AddLpOneAlgebra G) : Summable fun g : G ↦ ‖a.ofConv g‖ :=
   (hasSum_norm a).summable
+
 /-- Every coordinate of `a : AddLpOneAlgebra G` has norm at most `‖a‖`. -/
 theorem norm_ofConv_apply_le (a : AddLpOneAlgebra G) (g : G) : ‖a.ofConv g‖ ≤ ‖a‖ :=
   lp.norm_apply_le_norm one_ne_zero a.ofConv g
@@ -169,26 +188,33 @@ theorem norm_ofConv_apply_le (a : AddLpOneAlgebra G) (g : G) : ‖a.ofConv g‖ 
 /-- The point-mass element `c δ_g` in `AddLpOneAlgebra G` supported at `g`. -/
 def single (g : G) (c : ℂ) : AddLpOneAlgebra G :=
   let := Classical.decEq G; toConv (lp.single 1 g c)
+
 /-- Under `[DecidableEq G]`, `single g c` equals `toConv (lp.single 1 g c)`. -/
 theorem single_def [DecidableEq G] (g : G) (c : ℂ) : single g c = toConv (lp.single 1 g c) := by
   ext h; simp only [single, ofConv_toConv, lp.single_apply, Pi.single_apply]; congr 1
+
 /-- Under `[DecidableEq G]`, `(single g c).ofConv` equals `lp.single 1 g c`. -/
 @[simp] theorem ofConv_single [DecidableEq G] (g : G) (c : ℂ) :
     (single g c).ofConv = lp.single 1 g c := by rw [single_def, ofConv_toConv]
+
 /-- Under `[DecidableEq G]`, the `h`-coordinate of `single g c` equals `Pi.single g c h`. -/
 theorem ofConv_single_apply [DecidableEq G] (g h : G) (c : ℂ) :
     (single g c).ofConv h = (Pi.single g c : G → ℂ) h := by rw [ofConv_single, lp.single_apply]
+
 /-- The `g`-coordinate of the point mass `single g c` is `c`. -/
 @[simp] theorem ofConv_single_self (g : G) (c : ℂ) : (single g c).ofConv g = c := by classical simp
+
 /-- Every coordinate of `single g c` at `h ≠ g` vanishes. -/
 theorem ofConv_single_of_ne {g h : G} (c : ℂ) (hne : h ≠ g) : (single g c).ofConv h = 0 := by
   classical rw [ofConv_single_apply, Pi.single_eq_of_ne hne]
+
 /-- Scaling the value of a point mass pulls out as complex scalar multiplication. -/
 @[simp] theorem single_smul (g : G) (r c : ℂ) : single g (r * c) = r • single g c := by
   ext h; rw [ofConv_smul_apply]
   by_cases hgh : h = g
   · subst hgh; simp
   · simp [ofConv_single_of_ne _ hgh]
+
 /-- The $\ell^1$ norm of the point mass `single g c` is `‖c‖`. -/
 @[simp] theorem norm_single (g : G) (c : ℂ) : ‖single g c‖ = ‖c‖ := by
   classical rw [← norm_ofConv, ofConv_single, lp.norm_single zero_lt_one]
@@ -214,6 +240,7 @@ private theorem hasSum_tsum_norm_mul_sub (a b : AddLpOneAlgebra G) :
   have ha : Summable fun h : G ↦ ‖‖a.ofConv h‖‖ := by simpa using summable_norm_ofConv a
   have hb : Summable fun h : G ↦ ‖‖b.ofConv h‖‖ := by simpa using summable_norm_ofConv b
   simpa only [tsum_norm_ofConv] using DiscreteConvolution.hasSum_tsum_mul_sub ha hb
+
 private theorem memℓp_conv (a b : AddLpOneAlgebra G) :
     Memℓp (fun g : G ↦ ∑' h : G, a.ofConv h * b.ofConv (g - h)) 1 := by
   refine memℓp_gen ?_; simp only [ENNReal.toReal_one, Real.rpow_one]
@@ -224,6 +251,7 @@ private theorem memℓp_conv (a b : AddLpOneAlgebra G) :
 /-- Discrete additive convolution `(a * b).ofConv g = ∑' h : G, a.ofConv h * b.ofConv (g - h)`. -/
 instance instMul : Mul (AddLpOneAlgebra G) where
   mul a b := toConv ⟨fun g ↦ ∑' h : G, a.ofConv h * b.ofConv (g - h), by exact memℓp_conv a b⟩
+
 /-- Coordinatewise discrete convolution formula for `(a * b).ofConv g`. -/
 @[simp, grind =] theorem ofConv_mul_apply (a b : AddLpOneAlgebra G) (g : G) :
     (a * b).ofConv g = ∑' h : G, a.ofConv h * b.ofConv (g - h) := (rfl)
@@ -235,13 +263,17 @@ theorem norm_mul_le (a b : AddLpOneAlgebra G) : ‖a * b‖ ≤ ‖a‖ * ‖b�
 
 /-- The identity element of `AddLpOneAlgebra G` is the point mass `single 0 1` at `0 : G`. -/
 instance instOne : One (AddLpOneAlgebra G) := ⟨single 0 1⟩
+
 /-- Definitional equation `(1 : AddLpOneAlgebra G) = single 0 1`. -/
 theorem one_def : (1 : AddLpOneAlgebra G) = single 0 1 := (rfl)
+
 /-- Under `[DecidableEq G]`, the `g`-coordinate of `1` equals `Pi.single 0 1 g`. -/
 @[simp] theorem ofConv_one_apply [DecidableEq G] (g : G) :
     (1 : AddLpOneAlgebra G).ofConv g = (Pi.single 0 1 : G → ℂ) g := ofConv_single_apply 0 g 1
+
 /-- The `0`-coordinate of the identity element `1 : AddLpOneAlgebra G` is `1`. -/
 @[simp] theorem ofConv_one_zero : (1 : AddLpOneAlgebra G).ofConv 0 = 1 := ofConv_single_self 0 1
+
 /-- Every coordinate of `1 : AddLpOneAlgebra G` at `g ≠ 0` vanishes. -/
 theorem ofConv_one_of_ne {g : G} (hg : g ≠ 0) : (1 : AddLpOneAlgebra G).ofConv g = 0 :=
   ofConv_single_of_ne 1 hg
@@ -283,9 +315,11 @@ private theorem mul_assoc_aux (a b c : AddLpOneAlgebra G) : a * b * c = a * (b *
       (tsum_congr fun u ↦ congrArg (fun x ↦ a.ofConv u * b.ofConv (w - u) * c.ofConv x)
         (hsub w u)).trans ((summable_ofConv_mul_sub a b w).tsum_mul_right (c.ofConv (g - w)))
   exact hlhs.symm.trans hrhs
+
 private theorem one_mul_aux (a : AddLpOneAlgebra G) : 1 * a = a := by
   ext g; rw [ofConv_mul_apply, tsum_eq_single 0 (fun h hh ↦ by rw [ofConv_one_of_ne hh, zero_mul])]
   simp
+
 private theorem mul_one_aux (a : AddLpOneAlgebra G) : a * 1 = a := by
   ext g; rw [ofConv_mul_apply, tsum_eq_single g
     (fun h hh ↦ by rw [ofConv_one_of_ne (sub_ne_zero.2 hh.symm), mul_zero])]; simp
@@ -319,6 +353,7 @@ instance instNormedAlgebra : NormedAlgebra ℂ (AddLpOneAlgebra G) :=
         ext g; simp only [ofConv_mul_apply, ofConv_smul_apply, mul_left_comm]
         exact (summable_ofConv_mul_sub a b g).tsum_mul_left c) with
     norm_smul_le := norm_smul_le }
+
 /-- The scalar embedding `algebraMap ℂ (AddLpOneAlgebra G) c` equals `single 0 c`. -/
 @[simp] theorem algebraMap_eq_single (c : ℂ) :
     algebraMap ℂ (AddLpOneAlgebra G) c = single 0 c := by
@@ -333,6 +368,7 @@ private theorem hasSum_norm_involution (a : AddLpOneAlgebra G) :
     HasSum (fun g : G ↦ ‖star (a.ofConv (-g))‖) ‖a‖ := by
   simpa only [Function.comp_def, Equiv.neg_apply, norm_star] using
     (Equiv.neg G).hasSum_iff.2 (hasSum_norm a)
+
 private theorem memℓp_involution (a : AddLpOneAlgebra G) :
     Memℓp (fun g : G ↦ star (a.ofConv (-g))) 1 := by
   refine memℓp_gen ?_
@@ -341,9 +377,11 @@ private theorem memℓp_involution (a : AddLpOneAlgebra G) :
 /-- Group involution on `AddLpOneAlgebra G`: `(star a).ofConv g = star (a.ofConv (-g))`. -/
 instance instStar : Star (AddLpOneAlgebra G) where
   star a := toConv ⟨fun g ↦ star (a.ofConv (-g)), by exact memℓp_involution a⟩
+
 /-- Coordinatewise formula `(star a).ofConv g = star (a.ofConv (-g))` for the involution. -/
 @[simp, grind =] theorem ofConv_star_apply (a : AddLpOneAlgebra G) (g : G) :
     (star a).ofConv g = star (a.ofConv (-g)) := (rfl)
+
 /-- The group involution sends `single g c` to `single (-g) (star c)`. -/
 @[simp] theorem star_single (g : G) (c : ℂ) : star (single g c) = single (-g) (star c) := by
   ext h; rw [ofConv_star_apply]
@@ -364,8 +402,10 @@ instance instStarRing : StarRing (AddLpOneAlgebra G) where
       ((Equiv.subRight g).tsum_eq _).symm.trans (tsum_congr fun k ↦ ?_)
     have h1 : -g - (k - g) = -k := by simp [sub_eq_add_neg, neg_add_rev]
     simp only [Equiv.subRight_apply, map_mul, RCLike.star_def, h1, neg_sub g k, mul_comm]
+
 /-- Complex $\star$-module structure on `AddLpOneAlgebra G`. -/
 instance instStarModule : StarModule ℂ (AddLpOneAlgebra G) where star_smul c a := by ext g; simp
+
 /-- Isometric involution on `AddLpOneAlgebra G` (`‖star a‖ = ‖a‖`). -/
 instance instNormedStarGroup : NormedStarGroup (AddLpOneAlgebra G) where
   norm_star_le a := le_of_eq <| (hasSum_norm (star a)).unique (hasSum_norm_involution a)
@@ -382,6 +422,7 @@ instance instNormedCommRing : NormedCommRing (AddLpOneAlgebra G) where
     ext g; simp only [ofConv_mul_apply]
     exact ((Equiv.subLeft g).tsum_eq _).symm.trans
       (tsum_congr fun k ↦ by simp [Equiv.subLeft_apply, mul_comm])
+
 /-- Product of point masses on an additive commutative group:
 `single g₁ c₁ * single g₂ c₂ = single (g₁ + g₂) (c₁ * c₂)`. -/
 @[simp] theorem single_mul_single (g₁ g₂ : G) (c₁ c₂ : ℂ) :
@@ -426,6 +467,7 @@ def circleCharAlgHom (z : Circle) : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ where
 /-- Evaluation formula for `circleCharAlgHom z` on `a : AddLpOneAlgebra ℤ`. -/
 @[simp, grind =] theorem circleCharAlgHom_apply (z : Circle) (a : AddLpOneAlgebra ℤ) :
     circleCharAlgHom z a = ∑' n : ℤ, a.ofConv n * (z : ℂ) ^ n := (rfl)
+
 /-- Evaluation of `circleCharAlgHom z` on a point mass `single n c`. -/
 theorem circleCharAlgHom_single (z : Circle) (n : ℤ) (c : ℂ) :
     circleCharAlgHom z (single n c) = c * (z : ℂ) ^ n := by
@@ -469,6 +511,7 @@ private theorem algHom_apply_single (φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) (
 
 private def circleOfAlgHom (φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) : Circle :=
   ⟨φ (single 1 1), mem_sphere_zero_iff_norm.2 (norm_algHom_single_one φ)⟩
+
 private theorem algHom_eq_circleCharAlgHom (φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) :
     φ = circleCharAlgHom (circleOfAlgHom φ) := by
   ext a; let φCLM := φ.toLinearMap.mkContinuous 1 fun b ↦ by simpa using norm_algHom_le φ b
@@ -493,9 +536,11 @@ def algHomEquivCircle : (AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) ≃ Circle where
   right_inv z := Subtype.ext <| by
     change circleCharAlgHom z (single 1 1) = (z : ℂ)
     rw [circleCharAlgHom_single, one_mul, zpow_one]
+
 /-- The `Circle` point corresponding to `φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ` is `φ (single 1 1)`. -/
 @[simp] theorem coe_algHomEquivCircle_apply (φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) :
     (algHomEquivCircle φ : ℂ) = φ (single 1 1) := (rfl)
+
 /-- The inverse of `algHomEquivCircle` maps `z : Circle` to `circleCharAlgHom z`. -/
 @[simp] theorem algHomEquivCircle_symm_apply (z : Circle) :
     algHomEquivCircle.symm z = circleCharAlgHom z := (rfl)
@@ -519,6 +564,7 @@ variable (T : ℝ)
 /-- Fourier synthesis `∑' n : ℤ, a.ofConv n • fourier n` in `C(AddCircle T, ℂ)`. -/
 def fourierSynthesis (a : AddLpOneAlgebra ℤ) : C(AddCircle T, ℂ) :=
   ∑' n : ℤ, a.ofConv n • fourier (T := T) n
+
 /-- Definitional equation for `fourierSynthesis T a` as the unconditional sum
 `∑' n : ℤ, a.ofConv n • fourier (T := T) n`. -/
 theorem fourierSynthesis_def (a : AddLpOneAlgebra ℤ) :
@@ -534,9 +580,11 @@ variable {T : ℝ}
   rw [fourierSynthesis_def, tsum_eq_single n (fun m hm ↦ ?_),
     AddLpOneAlgebra.ofConv_single_self]
   rw [AddLpOneAlgebra.ofConv_single_of_ne c hm, zero_smul ℂ (fourier (T := T) m)]
+
 /-- Fourier synthesis sends the identity element `1` to the constant function `1`. -/
 @[simp] theorem fourierSynthesis_one : fourierSynthesis T 1 = 1 := by
   rw [AddLpOneAlgebra.one_def, fourierSynthesis_single, one_smul]; ext x; exact fourier_zero
+
 /-- Fourier synthesis sends `0` to `0`. -/
 @[simp] theorem fourierSynthesis_zero : fourierSynthesis T 0 = 0 := by
   rw [fourierSynthesis_def]
@@ -549,12 +597,14 @@ variable {T : ℝ} [hT : Fact (0 < T)]
 /-- `f : AddCircle T → ℂ` has an absolutely summable Fourier series if
 `∑' n : ℤ, ‖fourierCoeff f n‖` converges. -/
 def HasAbsSummableFourier (f : AddCircle T → ℂ) : Prop := Summable fun n : ℤ ↦ ‖fourierCoeff f n‖
+
 /-- Characterization of `HasAbsSummableFourier f` as summability of `‖fourierCoeff f n‖`. -/
 @[simp, grind =] theorem hasAbsSummableFourier_iff (f : AddCircle T → ℂ) :
     HasAbsSummableFourier f ↔ Summable fun n : ℤ ↦ ‖fourierCoeff f n‖ := Iff.rfl
 
 /-- The Wiener norm `∑' n : ℤ, ‖fourierCoeff f n‖` of `f : AddCircle T → ℂ`. -/
 def wienerNorm (f : AddCircle T → ℂ) : ℝ := ∑' n : ℤ, ‖fourierCoeff f n‖
+
 /-- Definitional equation `wienerNorm f = ∑' n : ℤ, ‖fourierCoeff f n‖`. -/
 theorem wienerNorm_def (f : AddCircle T → ℂ) : wienerNorm f = ∑' n : ℤ, ‖fourierCoeff f n‖ := (rfl)
 
@@ -572,6 +622,7 @@ theorem hasSum_fourierSynthesis_apply (a : AddLpOneAlgebra ℤ) (x : AddCircle T
     HasSum (fun n : ℤ ↦ a.ofConv n * fourier n x) (fourierSynthesis T a x) := by
   simpa only [ContinuousMap.evalCLM_apply, ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
     using (hasSum_fourierSynthesis (T := T) a).mapL (ContinuousMap.evalCLM ℂ x)
+
 /-- Pointwise evaluation formula `fourierSynthesis T a x = ∑' n : ℤ, a.ofConv n * fourier n x`. -/
 @[simp, grind =] theorem fourierSynthesis_apply (a : AddLpOneAlgebra ℤ) (x : AddCircle T) :
     fourierSynthesis T a x = ∑' n : ℤ, a.ofConv n * fourier n x :=
@@ -625,12 +676,14 @@ theorem hasAbsSummableFourier_fourierSynthesis (a : AddLpOneAlgebra ℤ) :
   refine (hasSum_fourierSynthesis (T := T) (a + b)).unique ?_
   convert (hasSum_fourierSynthesis (T := T) a).add (hasSum_fourierSynthesis (T := T) b) using 1
   ext n; simp [add_smul]
+
 /-- Fourier synthesis preserves complex scalar multiplication on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem fourierSynthesis_smul (c : ℂ) (a : AddLpOneAlgebra ℤ) :
     fourierSynthesis T (c • a) = c • fourierSynthesis T a := by
   refine (hasSum_fourierSynthesis (T := T) (c • a)).unique ?_
   convert (hasSum_fourierSynthesis (T := T) a).const_smul c using 1
   ext n; simp [mul_smul]
+
 /-- Fourier synthesis intertwines discrete convolution with pointwise multiplication. -/
 @[simp] theorem fourierSynthesis_mul (a b : AddLpOneAlgebra ℤ) :
     fourierSynthesis T (a * b) = fourierSynthesis T a * fourierSynthesis T b := by
@@ -645,6 +698,7 @@ theorem hasAbsSummableFourier_fourierSynthesis (a : AddLpOneAlgebra ℤ) :
   have hf : fourier (T := T) m x * fourier (n - m) x = fourier n x := by
     rw [← fourier_add, add_sub_cancel]
   rw [← hf]; ring
+
 /-- Fourier synthesis intertwines the group involution with pointwise complex conjugation. -/
 @[simp] theorem fourierSynthesis_star (a : AddLpOneAlgebra ℤ) :
     fourierSynthesis T (star a) = star (fourierSynthesis T a) := by
@@ -668,6 +722,7 @@ def fourierSynthesisStarAlgHom : AddLpOneAlgebra ℤ →⋆ₐ[ℂ] C(AddCircle 
       Algebra.algebraMap_eq_smul_one, ← fourierSynthesis_one, AddLpOneAlgebra.one_def,
       fourierSynthesis_single, one_smul]
   map_star' := fourierSynthesis_star
+
 /-- Application of `fourierSynthesisStarAlgHom T` agrees with `fourierSynthesis T`. -/
 @[simp] theorem fourierSynthesisStarAlgHom_apply (a : AddLpOneAlgebra ℤ) :
     fourierSynthesisStarAlgHom T a = fourierSynthesis T a := (rfl)
@@ -718,6 +773,7 @@ def wienerSubalgebra : StarSubalgebra ℂ C(AddCircle T, ℂ) where
   star_mem' {f} hf := by
     obtain ⟨a, rfl⟩ := (hasAbsSummableFourier_iff_mem_range f).1 hf
     exact (hasAbsSummableFourier_iff_mem_range _).2 ⟨star a, fourierSynthesis_star a⟩
+
 /-- Membership in `wienerSubalgebra T` is equivalent to `HasAbsSummableFourier`. -/
 @[simp, grind =] theorem mem_wienerSubalgebra_iff (f : C(AddCircle T, ℂ)) :
     f ∈ wienerSubalgebra T ↔ HasAbsSummableFourier (f : AddCircle T → ℂ) := Iff.rfl
@@ -738,11 +794,13 @@ def fourierSynthesisStarAlgEquiv : AddLpOneAlgebra ℤ ≃⋆ₐ[ℂ] wienerSuba
   map_add' a b := Subtype.ext <| fourierSynthesis_add a b
   map_smul' c a := Subtype.ext <| fourierSynthesis_smul c a
   map_star' a := Subtype.ext <| fourierSynthesis_star a
+
 /-- Coercing `fourierSynthesisStarAlgEquiv T a` to `C(AddCircle T, ℂ)` yields
 `fourierSynthesis T a`. -/
 @[simp] theorem coe_fourierSynthesisStarAlgEquiv_apply (a : AddLpOneAlgebra ℤ) :
     ((fourierSynthesisStarAlgEquiv T a : wienerSubalgebra T) : C(AddCircle T, ℂ)) =
       fourierSynthesis T a := (rfl)
+
 /-- The `n`-th coordinate of `(fourierSynthesisStarAlgEquiv T).symm f` is `fourierCoeff f n`. -/
 @[simp] theorem ofConv_fourierSynthesisStarAlgEquiv_symm_apply (f : wienerSubalgebra T) (n : ℤ) :
     ((fourierSynthesisStarAlgEquiv T).symm f).ofConv n =
@@ -762,10 +820,12 @@ theorem memℓp_one_circleSobolev_coeff (hs : 1 / 2 < s) (c : TauCeti.CircleSobo
 `AddLpOneAlgebra ℤ`. -/
 def circleSobolevToLpOne (hs : 1 / 2 < s) (c : TauCeti.CircleSobolev s ℂ) : AddLpOneAlgebra ℤ :=
   AddLpOneAlgebra.toConv ⟨c.coeff, memℓp_one_circleSobolev_coeff hs c⟩
+
 /-- Definitional equation for `circleSobolevToLpOne hs c` via `AddLpOneAlgebra.toConv`. -/
 theorem circleSobolevToLpOne_def (hs : 1 / 2 < s) (c : TauCeti.CircleSobolev s ℂ) :
     circleSobolevToLpOne hs c =
       AddLpOneAlgebra.toConv ⟨c.coeff, memℓp_one_circleSobolev_coeff hs c⟩ := (rfl)
+
 /-- The `n`-th coordinate of `circleSobolevToLpOne hs c` is `c.coeff n`. -/
 @[simp, grind =] theorem ofConv_circleSobolevToLpOne_apply (hs : 1 / 2 < s)
     (c : TauCeti.CircleSobolev s ℂ) (n : ℤ) :
@@ -836,11 +896,13 @@ variable (T) in
 /-- Equivalence between `AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ` and `AddCircle T`. -/
 def addLpOneAlgHomEquivAddCircle : (AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) ≃ AddCircle T :=
   AddLpOneAlgebra.algHomEquivCircle.trans (homeomorphCircle (T := T) hT.out.ne').toEquiv.symm
+
 /-- Applying `toCircle` to `addLpOneAlgHomEquivAddCircle T φ` recovers `algHomEquivCircle φ`. -/
 @[simp] theorem toCircle_addLpOneAlgHomEquivAddCircle (φ : AddLpOneAlgebra ℤ →ₐ[ℂ] ℂ) :
     toCircle (addLpOneAlgHomEquivAddCircle T φ) = AddLpOneAlgebra.algHomEquivCircle φ := by
   rw [← homeomorphCircle_apply (T := T) hT.out.ne']
   exact (homeomorphCircle (T := T) hT.out.ne').apply_symm_apply _
+
 /-- The inverse of `addLpOneAlgHomEquivAddCircle T` sends `x` to evaluation of
 `fourierSynthesis T · x`. -/
 @[simp] theorem addLpOneAlgHomEquivAddCircle_symm_apply (x : AddCircle T) (a : AddLpOneAlgebra ℤ) :
@@ -852,6 +914,7 @@ variable (T) in
 /-- Point evaluation at `x : AddCircle T` on `wienerSubalgebra T`. -/
 def wienerEvalAlgHom (x : AddCircle T) : wienerSubalgebra T →ₐ[ℂ] ℂ :=
   (ContinuousMap.evalStarAlgHom ℂ ℂ x).toAlgHom.comp (wienerSubalgebra T).val
+
 /-- Evaluation formula `wienerEvalAlgHom T x f = (f : C(AddCircle T, ℂ)) x`. -/
 @[simp, grind =] theorem wienerEvalAlgHom_apply (x : AddCircle T) (f : wienerSubalgebra T) :
     wienerEvalAlgHom T x f = (f : C(AddCircle T, ℂ)) x := (rfl)
@@ -892,10 +955,12 @@ def wienerAlgHomEquivAddCircle : (wienerSubalgebra T →ₐ[ℂ] ℂ) ≃ AddCir
   right_inv x := by
     refine (addLpOneAlgHomEquivAddCircle T).symm.injective ?_
     rw [Equiv.symm_apply_apply]; ext a; simp [wienerEvalAlgHom_apply]
+
 /-- The inverse of `wienerAlgHomEquivAddCircle T` sends `x : AddCircle T` to
 `wienerEvalAlgHom T x`. -/
 @[simp] theorem wienerAlgHomEquivAddCircle_symm_apply (x : AddCircle T) :
     (wienerAlgHomEquivAddCircle T).symm x = wienerEvalAlgHom T x := (rfl)
+
 /-- Evaluating `f : wienerSubalgebra T` at `wienerAlgHomEquivAddCircle T ψ` recovers `ψ f`. -/
 @[simp] theorem wienerEvalAlgHom_wienerAlgHomEquivAddCircle (ψ : wienerSubalgebra T →ₐ[ℂ] ℂ)
     (f : wienerSubalgebra T) :
@@ -988,15 +1053,18 @@ section UnitWitnesses
 theorem two_add_fourier_one_mem_wienerSubalgebra :
     (2 + fourier 1 : C(UnitAddCircle, ℂ)) ∈ wienerSubalgebra 1 :=
   add_mem (by simp) (fourier_mem_wienerSubalgebra 1)
+
 /-- `2 + fourier 1` vanishes nowhere on `UnitAddCircle`. -/
 theorem two_add_fourier_one_apply_ne_zero (x : UnitAddCircle) : (2 : ℂ) + fourier 1 x ≠ 0 := by
   intro h; have h1 : ‖fourier 1 x‖ = 1 := by rw [fourier_apply]; exact Circle.norm_coe _
   have hnorm := congrArg norm (eq_neg_of_add_eq_zero_left h)
   rw [norm_neg, h1] at hnorm; norm_num at hnorm
+
 /-- `⟨2 + fourier 1, ...⟩` is a unit in `wienerSubalgebra 1`. -/
 theorem isUnit_two_add_fourier_one :
     IsUnit (⟨2 + fourier 1, two_add_fourier_one_mem_wienerSubalgebra⟩ : wienerSubalgebra 1) :=
   wienerSubalgebra_isUnit_iff.2 two_add_fourier_one_apply_ne_zero
+
 /-- The reciprocal `x ↦ (2 + fourier 1 x)⁻¹` on `UnitAddCircle` has an absolutely summable Fourier
 series. -/
 theorem hasAbsSummableFourier_inv_two_add_fourier_one :
@@ -1012,9 +1080,11 @@ theorem hasAbsSummableFourier_inv_two_add_fourier_one :
 theorem one_sub_fourier_one_mem_wienerSubalgebra :
     (1 - fourier 1 : C(UnitAddCircle, ℂ)) ∈ wienerSubalgebra 1 :=
   sub_mem (wienerSubalgebra (1 : ℝ)).one_mem (fourier_mem_wienerSubalgebra 1)
+
 /-- `1 - fourier 1` vanishes at `0 : UnitAddCircle`. -/
 theorem one_sub_fourier_one_eval_zero :
     ((1 - fourier 1 : C(UnitAddCircle, ℂ)) (0 : UnitAddCircle)) = 0 := by simp
+
 /-- Because `1 - fourier 1` vanishes at `0`, it is not a unit in `wienerSubalgebra 1`. -/
 theorem not_isUnit_one_sub_fourier_one :
     ¬ IsUnit (⟨1 - fourier 1, one_sub_fourier_one_mem_wienerSubalgebra⟩ : wienerSubalgebra 1) := by
@@ -1024,6 +1094,7 @@ theorem not_isUnit_one_sub_fourier_one :
 `Set.indicator (Set.Ioc 0 (1 / 2)) 1` on `(0, 1]`. -/
 def unitHalfStep : UnitAddCircle → ℂ :=
   AddCircle.liftIoc 1 0 (Set.indicator (Set.Ioc (0 : ℝ) (1 / 2)) 1)
+
 /-- Definitional equation for `unitHalfStep` as the period-`1` lift of
 `Set.indicator (Set.Ioc 0 (1 / 2)) 1`. -/
 theorem unitHalfStep_def :

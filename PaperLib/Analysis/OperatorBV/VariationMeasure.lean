@@ -110,11 +110,13 @@ private theorem restrict_eq_self_of_variation_compl_eq_zero {m : VectorMeasure X
         (disjoint_compl_right.mono inter_subset_right inter_subset_right)
         (ht.inter hs) (ht.inter hs.compl)).symm
     _ = m t := by rw [← inter_union_distrib_left, union_compl_self, inter_univ]
+
 private theorem restrict_eq_zero_of_variation_eq_zero {m : VectorMeasure X F} {s : Set X}
     (hs : MeasurableSet s) (h : m.variation s = 0) : m.restrict s = 0 := by
   ext t ht
   rw [VectorMeasure.restrict_apply _ hs ht, zero_apply, ← eNorm_eq_zero, ← le_zero_iff, ← h]
   exact (VectorMeasure.eNorm_measure_le_variation m _).trans (measure_mono inter_subset_right)
+
 private theorem vectorMeasure_restrict_add (m₁ m₂ : VectorMeasure X F) (s : Set X) :
     (m₁ + m₂).restrict s = m₁.restrict s + m₂.restrict s := by
   by_cases hs : MeasurableSet s
@@ -135,18 +137,21 @@ theorem variation_add_eq_of_disjoint_support {m₁ m₂ : VectorMeasure X F} {s 
       restrict_eq_zero_of_variation_eq_zero hs.compl h₁,
       restrict_eq_self_of_variation_compl_eq_zero hs.compl (by simpa using h₂), zero_add]
   rw [← Measure.restrict_add_restrict_compl (μ := (m₁ + m₂).variation) hs, hs1, hs2]
+
 /-- Variation additivity for subtraction of disjoint-support vector measures. -/
 theorem variation_sub_eq_of_disjoint_support {m₁ m₂ : VectorMeasure X F} {s : Set X}
     (hs : MeasurableSet s) (h₁ : m₁.variation sᶜ = 0) (h₂ : m₂.variation s = 0) :
     (m₁ - m₂).variation = m₁.variation + m₂.variation := by
   rw [sub_eq_add_neg, variation_add_eq_of_disjoint_support hs h₁ (by simpa using h₂),
     VectorMeasure.variation_neg]
+
 /-- If two vector measures have mutually singular variations, their sum's variation is the sum of
 their variations. -/
 theorem variation_add_eq_of_mutuallySingular {m₁ m₂ : VectorMeasure X F}
     (h : m₁.variation ⟂ₘ m₂.variation) : (m₁ + m₂).variation = m₁.variation + m₂.variation := by
   obtain ⟨s, hs, h₁, h₂⟩ := h
   exact variation_add_eq_of_disjoint_support hs.compl (by simpa using h₁) h₂
+
 /-- Subtracting a density measure restricted to a set `t` disjoint from `s` preserves the
 variation on `s`. -/
 theorem variation_sub_withDensityᵥ_eq_of_disjoint [NormedSpace ℝ F] {m : VectorMeasure X F}
@@ -168,6 +173,7 @@ theorem variation_sub_withDensityᵥ_eq_of_disjoint [NormedSpace ℝ F] {m : Vec
     _ ≤ ((m - (ν.restrict t).withDensityᵥ g).variation +
           ((ν.restrict t).withDensityᵥ g).variation) s := VectorMeasure.variation_add_le s
     _ = (m - (ν.restrict t).withDensityᵥ g).variation s := by simp [hw0]
+
 /-- Subtracting a density measure supported on `t` disjoint from `s` does not increase the
 variation on `s`. -/
 theorem variation_sub_withDensityᵥ_le_of_disjoint [NormedSpace ℝ F] {m : VectorMeasure X F}
@@ -185,33 +191,42 @@ section ZeroExt
 variable {E : Type*} [NormedAddCommGroup E]
 
 private def zeroExt {Ω : Opens E} (f : C_c(Ω, ℝ)) : E → ℝ := Function.extend Subtype.val f 0
+
 private lemma zeroExt_coe {Ω : Opens E} (f : C_c(Ω, ℝ)) (x : Ω) : zeroExt f x = f x :=
   Subtype.val_injective.extend_apply _ _ x
+
 private lemma zeroExt_of_notMem {Ω : Opens E} (f : C_c(Ω, ℝ)) {x : E} (hx : x ∉ (Ω : Set E)) :
     zeroExt f x = 0 := Function.extend_apply' _ _ _ fun ⟨y, hy⟩ ↦ hx (hy ▸ y.2)
+
 private lemma zeroExt_add {Ω : Opens E} (f g : C_c(Ω, ℝ)) (x : E) :
     zeroExt (f + g) x = zeroExt f x + zeroExt g x := by
   by_cases hx : x ∈ (Ω : Set E)
   · simp [zeroExt_coe _ ⟨x, hx⟩]
   · simp [zeroExt_of_notMem _ hx]
+
 private lemma zeroExt_smul {Ω : Opens E} (c : ℝ) (f : C_c(Ω, ℝ)) (x : E) :
     zeroExt (c • f) x = c * zeroExt f x := by
   by_cases hx : x ∈ (Ω : Set E)
   · simp [zeroExt_coe _ ⟨x, hx⟩]
   · simp [zeroExt_of_notMem _ hx]
+
 private lemma continuous_zeroExt {Ω : Opens E} (f : C_c(Ω, ℝ)) : Continuous (zeroExt f) :=
   f.hasCompactSupport.continuous_extend_zero Ω.isOpen f.continuous
+
 private lemma tsupport_zeroExt_subset {Ω : Opens E} (f : C_c(Ω, ℝ)) :
     tsupport (zeroExt f) ⊆ (↑) '' tsupport f :=
   f.hasCompactSupport.tsupport_extend_zero_subset continuous_subtype_val
+
 private lemma isCompact_image_tsupport {Ω : Opens E} (f : C_c(Ω, ℝ)) :
     IsCompact (((↑) : Ω → E) '' tsupport f) :=
   f.hasCompactSupport.isCompact.image continuous_subtype_val
+
 private lemma zeroExt_toCompactlySupportedContinuousMap [NormedSpace ℝ E] {Ω : Opens E}
     (φ : 𝓓(Ω, ℝ)) (x : E) : zeroExt φ.toCompactlySupportedContinuousMap x = φ x := by
   by_cases hx : x ∈ (Ω : Set E)
   · rw [zeroExt_coe _ ⟨x, hx⟩, TestFunction.toCompactlySupportedContinuousMap_apply]
   · rw [zeroExt_of_notMem _ hx]; simp [φ.zero_on_compl hx]
+
 private lemma exists_approx_testFunction [NormedSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Opens E)
     (f : C_c(Ω, ℝ)) :
     ∃ φ : ℕ → 𝓓(Ω, ℝ), ∀ n x, |φ n x - zeroExt f x| ≤ 1 / ((n : ℝ) + 1) := by
@@ -232,9 +247,11 @@ variable {E V W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finit
 private theorem continuous_firstOrderApply_of_contDiff (B : E →L[ℝ] (W →L[ℝ] V))
     {φ : E → W} (hφ : ContDiff ℝ 1 φ) : Continuous (firstOrderApply B φ) := by
   have hfd := hφ.continuous_fderiv one_ne_zero; simp_rw [funext (firstOrderApply_def B φ)]; fun_prop
+
 private theorem tsupport_firstOrderApply_subset (B : E →L[ℝ] (W →L[ℝ] V)) (φ : E → W) :
     tsupport (firstOrderApply B φ) ⊆ tsupport φ :=
   (closure_mono (support_firstOrderApply_subset B φ)).trans (tsupport_fderiv_subset ℝ)
+
 private theorem integrable_inner_firstOrderApply [MeasurableSpace E] [OpensMeasurableSpace E]
     {μ : Measure E} {Ω : Opens E} (B : E →L[ℝ] (W →L[ℝ] V)) {u : E → V}
     (hu : IntegrableOn u Ω μ) (φ : 𝓓^{1}(Ω, W)) :
@@ -249,6 +266,7 @@ private theorem integrable_inner_firstOrderApply [MeasurableSpace E] [OpensMeasu
       huK.aestronglyMeasurable hgc.aestronglyMeasurable.restrict) (.of_forall fun x ↦
       (norm_inner_le_norm _ _).trans
         ((mul_le_mul_of_nonneg_left (hC x) (norm_nonneg _)).trans_eq (mul_comm _ _))))
+
 private theorem firstOrderApply_finsetSum {ι : Type*} (s : Finset ι)
     (B : E →L[ℝ] (W →L[ℝ] V)) (ψ : ι → E → W) (x : E)
     (hψ : ∀ i ∈ s, DifferentiableAt ℝ (ψ i) x) :
@@ -260,10 +278,12 @@ private theorem firstOrderApply_finsetSum {ι : Type*} (s : Finset ι)
     simp only [Finset.mem_insert, forall_eq_or_imp] at hψ
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       firstOrderApply_add B hψ.1 (DifferentiableAt.sum hψ.2), ih hψ.2]
+
 private theorem norm_innerSL_le_one : ‖(innerSL ℝ : W →L[ℝ] W →L[ℝ] ℝ)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w₁ ↦
     ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w₂ ↦ by
       simpa only [one_mul, innerSL_apply_apply, Real.norm_eq_abs] using abs_real_inner_le_norm w₁ w₂
+
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 private theorem integral_inner_congr_ae_of_tsupport_subset [MeasurableSpace E] {μ : Measure E}
     {Ω : Opens E} {u v g : E → V} (h : u =ᵐ[μ.restrict Ω] v) (hg : tsupport g ⊆ (Ω : Set E)) :
@@ -271,8 +291,10 @@ private theorem integral_inner_congr_ae_of_tsupport_subset [MeasurableSpace E] {
   refine integral_congr_ae ((ae_imp_of_ae_restrict h).mono fun x hx ↦ ?_); dsimp only
   if hxΩ : x ∈ (Ω : Set E) then rw [hx hxΩ]
   else simp [image_eq_zero_of_notMem_tsupport fun hm ↦ hxΩ (hg hm)]
+
 private abbrev toTestFunctionOne {Ω : Opens E} (ψ : 𝓓(Ω, W)) : 𝓓^{1}(Ω, W) :=
   ⟨ψ, ψ.contDiff.of_le (by simp), ψ.hasCompactSupport, ψ.tsupport_subset⟩
+
 private theorem abs_integral_inner_firstOrderApply_sub_le
     [MeasurableSpace E] [OpensMeasurableSpace E] {μ : Measure E} {Ω : Opens E}
     (B : E →L[ℝ] (W →L[ℝ] V)) {u : E → V} (hu : IntegrableOn u Ω μ)
@@ -327,34 +349,41 @@ def HasADerivMeasure (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Op
   IntegrableOn u Ω μ ∧ (∀ s : Set E, MeasurableSet s → m (s ∩ (Ω : Set E)) = m s) ∧
     ∀ φ : 𝓓^{1}(Ω, W),
       ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ᵛ x, φ x ∂[innerSL ℝ; m]
+
 /-- Definitional expansion of `HasADerivMeasure`. -/
 theorem hasADerivMeasure_def : HasADerivMeasure A μ Ω u m = (IntegrableOn u Ω μ ∧
     (∀ s : Set E, MeasurableSet s → m (s ∩ (Ω : Set E)) = m s) ∧ ∀ φ : 𝓓^{1}(Ω, W),
       ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ᵛ x, φ x ∂[innerSL ℝ; m]) :=
   (rfl)
+
 /-- Characterization of `HasADerivMeasure`. -/
 @[simp, grind =]
 theorem hasADerivMeasure_iff : HasADerivMeasure A μ Ω u m ↔ IntegrableOn u Ω μ ∧
     (∀ s : Set E, MeasurableSet s → m (s ∩ (Ω : Set E)) = m s) ∧ ∀ φ : 𝓓^{1}(Ω, W),
       ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ᵛ x, φ x ∂[innerSL ℝ; m] :=
   (Iff.rfl)
+
 /-- A function admitting an $\mathbb{A}$-derivative measure on `Ω` is integrable on `Ω`. -/
 theorem HasADerivMeasure.integrableOn (h : HasADerivMeasure A μ Ω u m) : IntegrableOn u Ω μ := h.1
+
 /-- An $\mathbb{A}$-derivative measure on `Ω` equals its own restriction to `Ω`. -/
 theorem HasADerivMeasure.restrict_domain [OpensMeasurableSpace E]
     (h : HasADerivMeasure A μ Ω u m) : m.restrict (Ω : Set E) = m := by
   ext s hs; rw [VectorMeasure.restrict_apply _ Ω.isOpen.measurableSet hs]; exact h.2.1 s hs
+
 /-- The variation of an $\mathbb{A}$-derivative measure on `Ω` vanishes outside `Ω`. -/
 theorem HasADerivMeasure.variation_compl_domain_eq_zero [OpensMeasurableSpace E]
     (h : HasADerivMeasure A μ Ω u m) : m.variation (Ω : Set E)ᶜ = 0 := by
   refine (VectorMeasure.variation_apply_eq_zero Ω.isOpen.measurableSet.compl).2 fun t ht htm ↦ ?_
   rw [← h.2.1 t htm, Set.disjoint_iff_inter_eq_empty.mp (subset_compl_iff_disjoint_right.mp ht),
     m.empty]
+
 /-- Restricting the variation of an $\mathbb{A}$-derivative measure on `Ω` to `Ω` leaves it
 unchanged. -/
 theorem HasADerivMeasure.variation_restrict_domain [OpensMeasurableSpace E]
     (h : HasADerivMeasure A μ Ω u m) : m.variation.restrict (Ω : Set E) = m.variation := by
   rw [← VectorMeasure.variation_restrict Ω.isOpen.measurableSet, h.restrict_domain]
+
 omit [FiniteDimensional ℝ E] in
 private lemma integrable_testFunction_vectorMeasure [OpensMeasurableSpace E]
     {k : ℕ∞} (m : VectorMeasure E W) (φ : 𝓓^{k}(Ω, W)) : m.Integrable (φ : E → W) := by
@@ -526,6 +555,7 @@ theorem HasADerivMeasure.unique [BorelSpace E]
 /-- The zero function has zero $\mathbb{A}$-derivative measure. -/
 theorem hasADerivMeasure_zero : HasADerivMeasure A μ Ω (0 : E → V) (0 : VectorMeasure E W) :=
   ⟨integrableOn_zero, fun _ _ ↦ rfl, fun _ ↦ by simp⟩
+
 /-- Additivity of `HasADerivMeasure`. -/
 theorem HasADerivMeasure.add [OpensMeasurableSpace E]
     (h₁ : HasADerivMeasure A μ Ω u m₁) (h₂ : HasADerivMeasure A μ Ω v m₂) :
@@ -539,26 +569,31 @@ theorem HasADerivMeasure.add [OpensMeasurableSpace E]
     h₁.2.2 φ, h₂.2.2 φ, VectorMeasure.integral_add_vectorMeasure
       (integrable_testFunction_vectorMeasure m₁ φ) (integrable_testFunction_vectorMeasure m₂ φ),
     neg_add]
+
 /-- Negation preserves `HasADerivMeasure`. -/
 theorem HasADerivMeasure.neg (h : HasADerivMeasure A μ Ω u m) :
     HasADerivMeasure A μ Ω (-u) (-m) := ⟨h.1.neg, fun s hs ↦ by simp [h.2.1 s hs], fun φ ↦ by
   simp only [Pi.neg_apply, inner_neg_left, integral_neg, h.2.2 φ,
     VectorMeasure.integral_neg_vectorMeasure]⟩
+
 /-- Subtraction preserves `HasADerivMeasure`. -/
 theorem HasADerivMeasure.sub [OpensMeasurableSpace E]
     (h₁ : HasADerivMeasure A μ Ω u m₁) (h₂ : HasADerivMeasure A μ Ω v m₂) :
     HasADerivMeasure A μ Ω (u - v) (m₁ - m₂) := by simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Scalar multiplication preserves `HasADerivMeasure`. -/
 theorem HasADerivMeasure.smul (c : ℝ) (h : HasADerivMeasure A μ Ω u m) :
     HasADerivMeasure A μ Ω (c • u) (c • m) := ⟨h.1.smul c, fun s hs ↦ by simp [h.2.1 s hs],
   fun φ ↦ by simp only [Pi.smul_apply, real_inner_smul_left, integral_const_mul, h.2.2 φ,
     VectorMeasure.integral_smul_vectorMeasure, smul_eq_mul, mul_neg]⟩
+
 /-- `HasADerivMeasure` depends only on the `μ`-almost-everywhere class of `u` on `Ω`. -/
 theorem HasADerivMeasure.congr_ae (h : HasADerivMeasure A μ Ω u m)
     (huv : u =ᵐ[μ.restrict Ω] v) : HasADerivMeasure A μ Ω v m := by
   refine ⟨h.1.congr huv, h.2.1, fun φ ↦ ?_⟩; rw [← h.2.2 φ]
   exact integral_inner_congr_ae_of_tsupport_subset huv.symm
     ((tsupport_firstOrderApply_subset (adjointSymbolCLM A) φ).trans φ.tsupport_subset)
+
 /-- A function with an integrable weak $\mathbb{A}$-derivative `g` on `Ω` has
 $\mathbb{A}$-derivative measure `(μ.restrict Ω).withDensityᵥ g`. -/
 theorem HasADerivMeasure.of_hasWeakFirstOrderDerivOn [OpensMeasurableSpace E] {g : E → W}
@@ -575,12 +610,14 @@ theorem HasADerivMeasure.of_hasWeakFirstOrderDerivOn [OpensMeasurableSpace E] {g
       VectorMeasure.integral_withDensityᵥ (innerSL ℝ) hg hφint,
       setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by simp [φ.zero_on_compl hx]]
     congr 1; exact integral_congr_ae (.of_forall fun x ↦ real_inner_comm (φ x) (g x))
+
 /-- Uniqueness form for weak $\mathbb{A}$-derivatives: any $\mathbb{A}$-derivative measure of a
 function with integrable weak $\mathbb{A}$-derivative `g` equals `(μ.restrict Ω).withDensityᵥ g`. -/
 theorem HasADerivMeasure.eq_withDensityᵥ_of_hasWeakFirstOrderDerivOn [BorelSpace E] {g : E → W}
     (hm : HasADerivMeasure A μ Ω u m) (hw : HasWeakFirstOrderDerivOn A μ Ω u g)
     (hg : IntegrableOn g Ω μ) : m = (μ.restrict Ω).withDensityᵥ g :=
   hm.unique (HasADerivMeasure.of_hasWeakFirstOrderDerivOn hw hm.integrableOn hg)
+
 /-- Against an additive Haar measure, an integrable `C¹` function on `Ω` with integrable classical
 $\mathbb{A}$-derivative has $\mathbb{A}$-derivative measure
 `(μ.restrict Ω).withDensityᵥ (firstOrderApply A u)`. -/
@@ -589,6 +626,7 @@ theorem hasADerivMeasure_withDensityᵥ_of_contDiffOn [BorelSpace E] [μ.IsAddHa
     (hAu : IntegrableOn (firstOrderApply A u) Ω μ) :
     HasADerivMeasure A μ Ω u ((μ.restrict Ω).withDensityᵥ (firstOrderApply A u)) :=
   HasADerivMeasure.of_hasWeakFirstOrderDerivOn (hasWeakFirstOrderDerivOn_of_contDiffOn hu) hui hAu
+
 /-- Against an additive Haar measure, any $\mathbb{A}$-derivative measure of a `C¹` function on `Ω`
 with integrable classical $\mathbb{A}$-derivative equals
 `(μ.restrict Ω).withDensityᵥ (firstOrderApply A u)`. -/
@@ -597,6 +635,7 @@ theorem HasADerivMeasure.eq_withDensityᵥ_of_contDiffOn [BorelSpace E] [μ.IsAd
     (hAu : IntegrableOn (firstOrderApply A u) Ω μ) :
     m = (μ.restrict Ω).withDensityᵥ (firstOrderApply A u) :=
   hm.unique (hasADerivMeasure_withDensityᵥ_of_contDiffOn hu hm.integrableOn hAu)
+
 /-- On every open subset `U ≤ Ω`, `aTotalVariationOn A μ U u ≤ m.variation U`. -/
 theorem HasADerivMeasure.aTotalVariationOn_le_variation [OpensMeasurableSpace E]
     (hm : HasADerivMeasure A μ Ω u m) {U : Opens E} (hU : U ≤ Ω) :
@@ -621,6 +660,7 @@ theorem HasADerivMeasure.aTotalVariationOn_le_variation [OpensMeasurableSpace E]
           have hφ0 : φΩ x = 0 := image_eq_zero_of_notMem_tsupport fun hm ↦ hx (φ.tsupport_subset hm)
           rw [Set.indicator_of_notMem hx, hφ0, eNorm_zero]
     _ = m.variation (U : Set E) := by simp [lintegral_indicator U.isOpen.measurableSet]
+
 /-- Every function admitting an $\mathbb{A}$-derivative measure on `Ω` belongs to `MemBVA`. -/
 theorem HasADerivMeasure.memBVA [OpensMeasurableSpace E] (hm : HasADerivMeasure A μ Ω u m) :
     MemBVA A μ Ω u := by
@@ -835,29 +875,36 @@ theorem MemBVA.exists_hasADerivMeasure (hu : MemBVA A μ Ω u) :
 def aDerivMeasure (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens E) (u : E → V) :
     VectorMeasure E W := by
   classical exact if h : MemBVA A μ Ω u then h.exists_hasADerivMeasure.choose else 0
+
 /-- Every `MemBVA` function satisfies `HasADerivMeasure A μ Ω u (aDerivMeasure A μ Ω u)`. -/
 theorem MemBVA.hasADerivMeasure (hu : MemBVA A μ Ω u) :
     HasADerivMeasure A μ Ω u (aDerivMeasure A μ Ω u) := by
   classical simpa only [aDerivMeasure, dite_eq_left hu] using hu.exists_hasADerivMeasure.choose_spec
+
 /-- Any `m` satisfying `HasADerivMeasure A μ Ω u m` equals `aDerivMeasure A μ Ω u`. -/
 theorem aDerivMeasure_eq (hm : HasADerivMeasure A μ Ω u m) : aDerivMeasure A μ Ω u = m :=
   hm.memBVA.hasADerivMeasure.unique hm
+
 /-- Outside `MemBVA`, `aDerivMeasure` defaults to `0`. -/
 theorem aDerivMeasure_of_not_memBVA (h : ¬ MemBVA A μ Ω u) : aDerivMeasure A μ Ω u = 0 := by
   classical rw [aDerivMeasure, dite_eq_right h]
+
 /-- `aDerivMeasure A μ Ω u` is supported on `Ω`. -/
 theorem aDerivMeasure_restrict_domain :
     (aDerivMeasure A μ Ω u).restrict (Ω : Set E) = aDerivMeasure A μ Ω u := by
   classical
   exact if hu : MemBVA A μ Ω u then hu.hasADerivMeasure.restrict_domain
   else by simp [aDerivMeasure_of_not_memBVA hu]
+
 /-- The zero function has `aDerivMeasure = 0`. -/
 @[simp] theorem aDerivMeasure_zero : aDerivMeasure A μ Ω (0 : E → V) = 0 :=
   aDerivMeasure_eq hasADerivMeasure_zero
+
 /-- Additivity of `aDerivMeasure` on `MemBVA`. -/
 theorem aDerivMeasure_add (hu : MemBVA A μ Ω u) (hv : MemBVA A μ Ω v) :
     aDerivMeasure A μ Ω (u + v) = aDerivMeasure A μ Ω u + aDerivMeasure A μ Ω v :=
   aDerivMeasure_eq (hu.hasADerivMeasure.add hv.hasADerivMeasure)
+
 /-- Negation commutes with `aDerivMeasure`. -/
 @[simp] theorem aDerivMeasure_neg : aDerivMeasure A μ Ω (-u) = -aDerivMeasure A μ Ω u := by
   classical
@@ -865,10 +912,12 @@ theorem aDerivMeasure_add (hu : MemBVA A μ Ω u) (hv : MemBVA A μ Ω v) :
   else by
     have hnu : ¬ MemBVA A μ Ω (-u) := fun h ↦ hu (memBVA_neg_iff.1 h)
     simp [aDerivMeasure_of_not_memBVA hu, aDerivMeasure_of_not_memBVA hnu]
+
 /-- Subtraction formula for `aDerivMeasure` on `MemBVA`. -/
 theorem aDerivMeasure_sub (hu : MemBVA A μ Ω u) (hv : MemBVA A μ Ω v) :
     aDerivMeasure A μ Ω (u - v) = aDerivMeasure A μ Ω u - aDerivMeasure A μ Ω v :=
   aDerivMeasure_eq (hu.hasADerivMeasure.sub hv.hasADerivMeasure)
+
 /-- Real scaling homogeneity of `aDerivMeasure`. -/
 theorem aDerivMeasure_smul (c : ℝ) :
     aDerivMeasure A μ Ω (c • u) = c • aDerivMeasure A μ Ω u := by
@@ -878,6 +927,7 @@ theorem aDerivMeasure_smul (c : ℝ) :
   else
     have hcu : ¬ MemBVA A μ Ω (c • u) := fun h ↦ hu (by simpa [hc] using h.smul c⁻¹)
     simp [aDerivMeasure_of_not_memBVA hu, aDerivMeasure_of_not_memBVA hcu]
+
 /-- Locality: `aDerivMeasure A μ Ω u` depends only on `u` almost everywhere on `Ω`. -/
 theorem aDerivMeasure_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
     aDerivMeasure A μ Ω u = aDerivMeasure A μ Ω v := by
@@ -886,12 +936,14 @@ theorem aDerivMeasure_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
   else by
     have hv : ¬ MemBVA A μ Ω v := fun h' ↦ hu ((memBVA_congr_ae h).2 h')
     rw [aDerivMeasure_of_not_memBVA hu, aDerivMeasure_of_not_memBVA hv]
+
 /-- For `u` with an integrable weak $\mathbb{A}$-derivative `g` on `Ω`,
 `aDerivMeasure A μ Ω u = (μ.restrict Ω).withDensityᵥ g`. -/
 theorem aDerivMeasure_eq_withDensityᵥ_of_hasWeakFirstOrderDerivOn {g : E → W}
     (hw : HasWeakFirstOrderDerivOn A μ Ω u g) (hu : IntegrableOn u Ω μ)
     (hg : IntegrableOn g Ω μ) : aDerivMeasure A μ Ω u = (μ.restrict Ω).withDensityᵥ g :=
   aDerivMeasure_eq (HasADerivMeasure.of_hasWeakFirstOrderDerivOn hw hu hg)
+
 /-- Against an additive Haar measure, an integrable `C¹` function on `Ω` with integrable
 $\mathbb{A}$-derivative satisfies
 `aDerivMeasure A μ Ω u = (μ.restrict Ω).withDensityᵥ (firstOrderApply A u)`. -/
@@ -916,9 +968,11 @@ variable {E V W : Type*}
 
 private noncomputable def unitDir (v : W) : W := by
   classical exact if v = 0 then 0 else ‖v‖⁻¹ • v
+
 omit [FiniteDimensional ℝ W] in
 private lemma norm_unitDir_le (v : W) : ‖unitDir v‖ ≤ 1 := by
   classical rcases eq_or_ne v 0 with rfl | hv <;> simp [unitDir, *, norm_smul]
+
 omit [FiniteDimensional ℝ W] in
 private lemma inner_unitDir_self (v : W) : ⟪unitDir v, v⟫_ℝ = ‖v‖ := by
   classical rcases eq_or_ne v 0 with rfl | hv
@@ -1060,20 +1114,24 @@ subset `U ≤ Ω`, `m.variation U = aTotalVariationOn A μ U u`. -/
 theorem HasADerivMeasure.variation_eq_aTotalVariationOn (hm : HasADerivMeasure A μ Ω u m)
     (hU : U ≤ Ω) : m.variation (U : Set E) = aTotalVariationOn A μ U u :=
   le_antisymm (hm.variation_le_aTotalVariationOn hU) (hm.aTotalVariationOn_le_variation hU)
+
 /-- **Global variation identity.** `m.variation Set.univ = aTotalVariationOn A μ Ω u`. -/
 theorem HasADerivMeasure.variation_univ (hm : HasADerivMeasure A μ Ω u m) :
     m.variation Set.univ = aTotalVariationOn A μ Ω u := by
   have hadd := measure_add_measure_compl (μ := m.variation) Ω.isOpen.measurableSet
   rw [hm.variation_compl_domain_eq_zero, add_zero] at hadd
   rw [← hadd, hm.variation_eq_aTotalVariationOn le_rfl]
+
 /-- On `U ≤ Ω`, `(aDerivMeasure A μ Ω u).variation U = aTotalVariationOn A μ U u` for `MemBVA`. -/
 theorem MemBVA.aDerivMeasure_variation_eq (hu : MemBVA A μ Ω u) (hU : U ≤ Ω) :
     (aDerivMeasure A μ Ω u).variation (U : Set E) = aTotalVariationOn A μ U u :=
   hu.hasADerivMeasure.variation_eq_aTotalVariationOn hU
+
 /-- For `MemBVA`, `(aDerivMeasure A μ Ω u).variation Set.univ = aTotalVariationOn A μ Ω u`. -/
 theorem MemBVA.aDerivMeasure_variation_univ (hu : MemBVA A μ Ω u) :
     (aDerivMeasure A μ Ω u).variation Set.univ = aTotalVariationOn A μ Ω u :=
   hu.hasADerivMeasure.variation_univ
+
 /-- A `MemBVA` function has zero $\mathbb{A}$-derivative measure iff its variational
 $\mathbb{A}$-total variation vanishes. -/
 theorem MemBVA.aDerivMeasure_eq_zero_iff_aTotalVariationOn_eq_zero (hu : MemBVA A μ Ω u) :
@@ -1100,12 +1158,14 @@ variable {E V W : Type*}
   exact if h : MemBVA A μ Ω (fun _ ↦ c) then by
     rw [h.aDerivMeasure_eq_zero_iff_aTotalVariationOn_eq_zero, aTotalVariationOn_const]
   else aDerivMeasure_of_not_memBVA h
+
 /-- On `ball 0 1 ⊂ ℝ²`, every constant field belongs to `MemBVA` and has `aDerivMeasure = 0`. -/
 theorem aDerivMeasure_const_unitBall2D_eq_zero
     (A : EuclideanSpace ℝ (Fin 2) →L[ℝ] (V →L[ℝ] W)) (c : V) :
     aDerivMeasure A volume ⟨Metric.ball 0 1, Metric.isOpen_ball⟩ (fun _ ↦ c) = 0 ∧
       MemBVA A volume ⟨Metric.ball 0 1, Metric.isOpen_ball⟩ (fun _ ↦ c) :=
   ⟨aDerivMeasure_const A _ c, (aTotalVariationOn_const_unitBall2D_eq_zero A c).2⟩
+
 /-- On `ball 0 1 ⊂ ℝ²`, `id` under Frobenius-valued `fullGradSymbol` has nonzero
 `aDerivMeasure` equal to `(volume.restrict (ball 0 1)).withDensityᵥ (fun _ ↦ constMatrix)`. -/
 theorem aDerivMeasure_fullGrad_id_unitBall2D :

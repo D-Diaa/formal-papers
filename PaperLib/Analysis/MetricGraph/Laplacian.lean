@@ -92,10 +92,12 @@ lemma paOutgoingSlope_def (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) {v
     {v : V} (e : BEdge) (he : G.src e = v) :
     G.paOutgoingSlope F (.outEdge e he) =
       rightSlopeOnIcc 0 (G.edgeLen e) (fun t ↦ F (G.edgeMap e t)) 0 := rfl
+
 @[simp, grind =] lemma paOutgoingSlope_inEdge (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     {v : V} (e : BEdge) (he : G.tgt e = v) :
     G.paOutgoingSlope F (.inEdge e he) =
       -leftSlopeOnIcc 0 (G.edgeLen e) (fun t ↦ F (G.edgeMap e t)) (G.edgeLen e) := rfl
+
 @[simp, grind =] lemma paOutgoingSlope_ray (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     {v : V} (r : Ray) (hr : G.rayOrigin r = v) :
     G.paOutgoingSlope F (.ray r hr) = rightSlopeOnIci (fun t ↦ F (G.rayMap r t)) 0 := rfl
@@ -123,15 +125,18 @@ lemma paLaplacianCoeff_def (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) (
 @[simp, grind =] lemma paLaplacianCoeff_vertex (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     (v : V) : G.paLaplacianCoeff F (.vertex v) =
       ∑' h : G.IncidHalfEdge v, G.paOutgoingSlope F h := rfl
+
 lemma paLaplacianCoeff_vertex_fintype (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     (v : V) [Fintype (G.IncidHalfEdge v)] :
     G.paLaplacianCoeff F (.vertex v) = ∑ h : G.IncidHalfEdge v, G.paOutgoingSlope F h :=
   tsum_fintype _
+
 @[simp, grind =] lemma paLaplacianCoeff_edge (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     (e : BEdge) (t : Set.Ioo (0 : ℝ) (G.edgeLen e)) :
     G.paLaplacianCoeff F (.edge e t) =
       rightSlopeOnIcc 0 (G.edgeLen e) (fun s ↦ F (G.edgeMap e s)) t.1 -
         leftSlopeOnIcc 0 (G.edgeLen e) (fun s ↦ F (G.edgeMap e s)) t.1 := rfl
+
 @[simp, grind =] lemma paLaplacianCoeff_ray (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ)
     (r : Ray) (t : Set.Ioi (0 : ℝ)) :
     G.paLaplacianCoeff F (.ray r t) =
@@ -142,8 +147,10 @@ lemma paLaplacianCoeff_vertex_fintype (G : MetricGraph V BEdge Ray) (F : G.Point
 and `G.paLaplacianCoeff F x = 0` for all `x ∈ Ω`. -/
 def IsPAHarmonicOn (G : MetricGraph V BEdge Ray) (Ω : Set G.Point) (F : G.Point → ℝ) : Prop :=
   G.IsPiecewiseAffine F ∧ ∀ x ∈ Ω, G.paLaplacianCoeff F x = 0
+
 lemma isPAHarmonicOn_def (G : MetricGraph V BEdge Ray) (Ω : Set G.Point) (F : G.Point → ℝ) :
     G.IsPAHarmonicOn Ω F = (G.IsPiecewiseAffine F ∧ ∀ x ∈ Ω, G.paLaplacianCoeff F x = 0) := rfl
+
 @[grind =] lemma isPAHarmonicOn_iff (G : MetricGraph V BEdge Ray) (Ω : Set G.Point)
     (F : G.Point → ℝ) :
     G.IsPAHarmonicOn Ω F ↔ G.IsPiecewiseAffine F ∧ ∀ x ∈ Ω, G.paLaplacianCoeff F x = 0 := Iff.rfl

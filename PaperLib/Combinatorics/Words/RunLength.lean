@@ -61,11 +61,15 @@ lemma leadingRun_def (a : α) (ω : List α) :
     leadingRun a ω = match ω with
       | [] => 0
       | b :: ω' => if b = a then leadingRun a ω' + 1 else 0 := by cases ω <;> rfl
+
 @[simp, grind =] lemma leadingRun_nil (a : α) : leadingRun a [] = 0 := rfl
+
 @[simp, grind =] lemma leadingRun_cons (a b : α) (ω : List α) :
     leadingRun a (b :: ω) = if b = a then leadingRun a ω + 1 else 0 := rfl
+
 lemma leadingRun_cons_self (a : α) (ω : List α) : leadingRun a (a :: ω) = leadingRun a ω + 1 := by
   simp only [leadingRun_cons, ↓reduceIte]
+
 lemma leadingRun_cons_of_ne {a b : α} (h : b ≠ a) (ω : List α) : leadingRun a (b :: ω) = 0 := by
   simp only [leadingRun_cons, h, ↓reduceIte]
 
@@ -108,7 +112,9 @@ lemma longestRun_def (a : α) (ω : List α) :
     longestRun a ω = match ω with
       | [] => 0
       | b :: ω' => max (leadingRun a (b :: ω')) (longestRun a ω') := by cases ω <;> rfl
+
 @[simp, grind =] lemma longestRun_nil (a : α) : longestRun a [] = 0 := rfl
+
 @[simp, grind =] lemma longestRun_cons (a b : α) (ω : List α) :
     longestRun a (b :: ω) = max (leadingRun a (b :: ω)) (longestRun a ω) := rfl
 
@@ -197,16 +203,21 @@ section BinaryWords
 def bitVal (b : Bool) : ℕ := if b then 1 else 0
 
 lemma bitVal_def (b : Bool) : bitVal b = if b then 1 else 0 := rfl
+
 @[simp, grind =] lemma bitVal_false : bitVal false = 0 := rfl
+
 @[simp, grind =] lemma bitVal_true : bitVal true = 1 := rfl
 
 /-- The Hamming weight (number of `true` entries) of a binary word `ω : List Bool`. -/
 def bitSum (ω : List Bool) : ℕ := ω.count true
 
 lemma bitSum_def (ω : List Bool) : bitSum ω = ω.count true := rfl
+
 @[simp, grind =] lemma bitSum_nil : bitSum [] = 0 := rfl
+
 @[simp, grind =] lemma bitSum_cons_false (ω : List Bool) : bitSum (false :: ω) = bitSum ω := by
   simp [bitSum]
+
 @[simp, grind =] lemma bitSum_cons_true (ω : List Bool) : bitSum (true :: ω) = bitSum ω + 1 := by
   simp [bitSum]
 
@@ -228,11 +239,15 @@ lemma bitSum_eq_sum_map_bitVal (ω : List Bool) : bitSum ω = (ω.map bitVal).su
 def bitCompl (ω : List Bool) : List Bool := ω.map (!·)
 
 lemma bitCompl_def (ω : List Bool) : bitCompl ω = ω.map (!·) := rfl
+
 @[simp, grind =] lemma bitCompl_nil : bitCompl [] = [] := rfl
+
 @[simp, grind =] lemma bitCompl_cons (b : Bool) (ω : List Bool) :
     bitCompl (b :: ω) = (!b) :: bitCompl ω := rfl
+
 @[simp, grind =] lemma length_bitCompl (ω : List Bool) : (bitCompl ω).length = ω.length := by
   simp [bitCompl]
+
 @[simp, grind =] lemma bitCompl_bitCompl (ω : List Bool) : bitCompl (bitCompl ω) = ω := by
   simp [bitCompl, Function.comp_def]
 
@@ -270,19 +285,24 @@ def IsSolus (ω : List Bool) : Prop :=
 
 lemma isSolus_def (ω : List Bool) :
     IsSolus ω ↔ ∀ i (h : i + 1 < ω.length), ¬ (ω[i] = true ∧ ω[i + 1] = true) := Iff.rfl
+
 @[simp] lemma isSolus_nil : IsSolus [] := fun _ h ↦ by simp at h
+
 @[simp] lemma isSolus_singleton (b : Bool) : IsSolus [b] := fun _ h ↦ by simp at h
+
 @[simp] lemma isSolus_cons_false (ω : List Bool) : IsSolus (false :: ω) ↔ IsSolus ω :=
   ⟨fun h i hi ↦ h (i + 1) (Nat.succ_lt_succ hi),
     fun h i hi ↦ match i with
       | 0 => by simp
       | j + 1 => h j (Nat.lt_of_succ_lt_succ hi)⟩
+
 @[simp] lemma isSolus_cons_true_cons_false (ω : List Bool) :
     IsSolus (true :: false :: ω) ↔ IsSolus ω :=
   ⟨fun h i hi ↦ h (i + 2) (Nat.succ_lt_succ (Nat.succ_lt_succ hi)),
     fun h i hi ↦ match i with
       | 0 | 1 => by simp
       | j + 2 => h j (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hi))⟩
+
 @[simp] lemma not_isSolus_cons_true_cons_true (ω : List Bool) :
     ¬ IsSolus (true :: true :: ω) := fun h ↦ h 0 (by simp) ⟨rfl, rfl⟩
 
@@ -552,6 +572,7 @@ theorem wordsOfLength_succ_eq_disjUnion (m : ℕ) :
 def solusWords (m : ℕ) : Finset (List Bool) := (wordsOfLength Bool m).filter IsSolus
 
 lemma solusWords_def (m : ℕ) : solusWords m = (wordsOfLength Bool m).filter IsSolus := rfl
+
 @[simp, grind =] lemma mem_solusWords {m : ℕ} {ω : List Bool} :
     ω ∈ solusWords m ↔ ω.length = m ∧ ω.IsSolus := by
   rw [solusWords_def, Finset.mem_filter, mem_wordsOfLength]
@@ -560,6 +581,7 @@ lemma solusWords_def (m : ℕ) : solusWords m = (wordsOfLength Bool m).filter Is
 def multusWords (m : ℕ) : Finset (List Bool) := (wordsOfLength Bool m).filter IsMultus
 
 lemma multusWords_def (m : ℕ) : multusWords m = (wordsOfLength Bool m).filter IsMultus := rfl
+
 @[simp, grind =] lemma mem_multusWords {m : ℕ} {ω : List Bool} :
     ω ∈ multusWords m ↔ ω.length = m ∧ ω.IsMultus := by
   rw [multusWords_def, Finset.mem_filter, mem_wordsOfLength]
@@ -615,6 +637,7 @@ theorem card_solusWords (m : ℕ) : (solusWords m).card = Nat.fib (m + 2) := by
 
 lemma solusWords_nonempty (m : ℕ) : (solusWords m).Nonempty :=
   ⟨replicate m false, mem_solusWords.mpr ⟨length_replicate, isSolus_replicate_false m⟩⟩
+
 lemma card_solusWords_pos (m : ℕ) : 0 < (solusWords m).card := (solusWords_nonempty m).card_pos
 
 lemma multusWords_zero : multusWords 0 = {[]} := by
@@ -675,10 +698,13 @@ lemma multusWords_three :
 
 lemma card_multusWords_zero : (multusWords 0).card = 1 := by
   rw [multusWords_zero, Finset.card_singleton]
+
 lemma card_multusWords_one : (multusWords 1).card = 1 := by
   rw [multusWords_one, Finset.card_singleton]
+
 lemma card_multusWords_two : (multusWords 2).card = 2 := by
   rw [multusWords_two, Finset.card_pair (by decide)]
+
 lemma card_multusWords_three : (multusWords 3).card = 4 := by
   rw [multusWords_three]; decide
 
@@ -727,6 +753,7 @@ theorem card_multusWords_add_four (m : ℕ) :
 
 lemma multusWords_nonempty (m : ℕ) : (multusWords m).Nonempty :=
   ⟨replicate m false, mem_multusWords.mpr ⟨length_replicate, isMultus_replicate_false m⟩⟩
+
 lemma card_multusWords_pos (m : ℕ) : 0 < (multusWords m).card := (multusWords_nonempty m).card_pos
 
 end WordSetsAndEnumeration
@@ -743,22 +770,31 @@ lemma cantorVal_def (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ ω = match ω with
       | [] => 0
       | b :: ω' => (if b then 1 - ϑ else 0) + ϑ * cantorVal ϑ ω' := by cases ω <;> rfl
+
 @[simp, grind =] lemma cantorVal_nil (ϑ : ℝ) : cantorVal ϑ [] = 0 := rfl
+
 @[simp, grind =] lemma cantorVal_cons_false (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (false :: ω) = ϑ * cantorVal ϑ ω := by simp [cantorVal]
+
 @[simp, grind =] lemma cantorVal_cons_true (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (true :: ω) = (1 - ϑ) + ϑ * cantorVal ϑ ω := by simp [cantorVal]
+
 lemma cantorVal_singleton_false (ϑ : ℝ) : cantorVal ϑ [false] = 0 := by simp
+
 lemma cantorVal_singleton_true (ϑ : ℝ) : cantorVal ϑ [true] = 1 - ϑ := by simp
+
 lemma cantorVal_cons_true_false (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (true :: false :: ω) = (1 - ϑ) + ϑ ^ 2 * cantorVal ϑ ω := by
   simp only [cantorVal_cons_true, cantorVal_cons_false]; ring
+
 lemma cantorVal_cons_true_true (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (true :: true :: ω) = (1 - ϑ ^ 2) + ϑ ^ 2 * cantorVal ϑ ω := by
   simp only [cantorVal_cons_true]; ring
+
 lemma cantorVal_cons_true_true_true (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (true :: true :: true :: ω) = (1 - ϑ ^ 3) + ϑ ^ 3 * cantorVal ϑ ω := by
   simp only [cantorVal_cons_true]; ring
+
 lemma cantorVal_cons_true_true_true_false (ϑ : ℝ) (ω : List Bool) :
     cantorVal ϑ (true :: true :: true :: false :: ω) = (1 - ϑ ^ 3) + ϑ ^ 4 * cantorVal ϑ ω := by
   simp only [cantorVal_cons_true, cantorVal_cons_false]; ring

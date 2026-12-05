@@ -289,12 +289,16 @@ theorem computableInPolyTime_histSpaceBound {tm : FinTM2} (M : MicroCompiled tm)
     simp [histSpaceBound, Nat.max_def, decide_eq_true_eq]
 
 private abbrev HistStepArg := ((List Bool × ℕ) × ℕ) × ℕ
+
 private def argB {tm : FinTM2} (M : MicroCompiled tm) (p : Polynomial ℕ) (u : HistStepArg) : ℕ :=
   histSpaceBound M p u.1.1.1
+
 private def argL {tm : FinTM2} (M : MicroCompiled tm) (p : Polynomial ℕ) (u : HistStepArg) : ℕ :=
   histBlockLen M (argB M p u)
+
 private def argP {tm : FinTM2} (M : MicroCompiled tm) (p : Polynomial ℕ) (u : HistStepArg) : ℕ :=
   histStateMod M (argB M p u)
+
 private def argPos {tm : FinTM2} (M : MicroCompiled tm) (p : Polynomial ℕ) (u : HistStepArg) : ℕ :=
   u.1.2 % argP M p u
 

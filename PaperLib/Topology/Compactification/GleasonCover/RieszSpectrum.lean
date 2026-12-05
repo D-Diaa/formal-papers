@@ -85,8 +85,10 @@ instance instOneMemClass : OneMemClass (ClosedUnitalSublattice K) C(K, ℝ) wher
   one_mem L := L.one_mem'
 
 lemma isClosed (L : ClosedUnitalSublattice K) : IsClosed (L : Set C(K, ℝ)) := L.isClosed'
+
 lemma sup_mem {L : ClosedUnitalSublattice K} {f g : C(K, ℝ)} (hf : f ∈ L) (hg : g ∈ L) :
     f ⊔ g ∈ L := L.sup_mem' hf hg
+
 lemma inf_mem {L : ClosedUnitalSublattice K} {f g : C(K, ℝ)} (hf : f ∈ L) (hg : g ∈ L) :
     f ⊓ g ∈ L := L.inf_mem' hf hg
 
@@ -101,8 +103,10 @@ instance instMinCoe (L : ClosedUnitalSublattice K) : Min L :=
 
 @[simp, norm_cast] lemma coe_one (L : ClosedUnitalSublattice K) :
     ((1 : L) : C(K, ℝ)) = 1 := rfl
+
 @[simp, norm_cast] lemma coe_sup {L : ClosedUnitalSublattice K} (f g : L) :
     ((f ⊔ g : L) : C(K, ℝ)) = (f : C(K, ℝ)) ⊔ (g : C(K, ℝ)) := rfl
+
 @[simp, norm_cast] lemma coe_inf {L : ClosedUnitalSublattice K} (f g : L) :
     ((f ⊓ g : L) : C(K, ℝ)) = (f : C(K, ℝ)) ⊓ (g : C(K, ℝ)) := rfl
 
@@ -212,13 +216,20 @@ def toLinearMap (T : UnitalRieszHom A B) : A →ₗ[ℝ] B where
   map_smul' := T.map_smul'
 
 @[simp] lemma coe_toLinearMap (T : UnitalRieszHom A B) : (T.toLinearMap : A → B) = T := rfl
+
 @[simp] lemma map_add (T : UnitalRieszHom A B) (x y : A) : T (x + y) = T x + T y := T.map_add' x y
+
 @[simp] lemma map_smul (T : UnitalRieszHom A B) (c : ℝ) (x : A) : T (c • x) = c • T x :=
   T.map_smul' c x
+
 @[simp] lemma map_sup (T : UnitalRieszHom A B) (x y : A) : T (x ⊔ y) = T x ⊔ T y := T.map_sup' x y
+
 @[simp] lemma map_one (T : UnitalRieszHom A B) : T 1 = 1 := T.map_one'
+
 @[simp] lemma map_zero (T : UnitalRieszHom A B) : T 0 = 0 := T.toLinearMap.map_zero
+
 @[simp] lemma map_neg (T : UnitalRieszHom A B) (x : A) : T (-x) = -T x := T.toLinearMap.map_neg x
+
 @[simp] lemma map_sub (T : UnitalRieszHom A B) (x y : A) : T (x - y) = T x - T y :=
   T.toLinearMap.map_sub x y
 
@@ -364,18 +375,25 @@ instance instFunLike {L : ClosedUnitalSublattice K} : FunLike (RieszSpectrum L) 
 
 @[simp] lemma map_add {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (f g : L) :
     φ (f + g) = φ f + φ g := φ.toUnitalRieszHom.map_add f g
+
 @[simp] lemma map_smul {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (c : ℝ) (f : L) :
     φ (c • f) = c * φ f := φ.toUnitalRieszHom.map_smul c f
+
 @[simp] lemma map_sup {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (f g : L) :
     φ (f ⊔ g) = max (φ f) (φ g) := φ.toUnitalRieszHom.map_sup f g
+
 @[simp] lemma map_inf {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (f g : L) :
     φ (f ⊓ g) = min (φ f) (φ g) := φ.toUnitalRieszHom.map_inf_real f g
+
 @[simp] lemma map_one {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) : φ 1 = 1 :=
   φ.toUnitalRieszHom.map_one
+
 @[simp] lemma map_zero {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) : φ 0 = 0 :=
   φ.toUnitalRieszHom.map_zero
+
 @[simp] lemma map_neg {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (f : L) :
     φ (-f) = -φ f := φ.toUnitalRieszHom.map_neg f
+
 @[simp] lemma map_sub {L : ClosedUnitalSublattice K} (φ : RieszSpectrum L) (f g : L) :
     φ (f - g) = φ f - φ g := φ.toUnitalRieszHom.map_sub f g
 

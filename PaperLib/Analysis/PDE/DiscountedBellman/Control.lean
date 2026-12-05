@@ -130,6 +130,7 @@ namespace IsAdmissibleControl
 variable {α β f : ℝ → ℝ}
 
 theorem memLp (hα : IsAdmissibleControl α) : MemLp α ⊤ (volume.restrict (Ioi (0 : ℝ))) := hα
+
 theorem aestronglyMeasurable (hα : IsAdmissibleControl α) :
     AEStronglyMeasurable α (volume.restrict (Ioi (0 : ℝ))) := MemLp.aestronglyMeasurable hα
 
@@ -187,12 +188,16 @@ theorem isAdmissibleControl_const (c : ℝ) : IsAdmissibleControl (Function.cons
 
 theorem isAdmissibleControl_add {α β : ℝ → ℝ} (hα : IsAdmissibleControl α)
     (hβ : IsAdmissibleControl β) : IsAdmissibleControl (fun t ↦ α t + β t) := MemLp.add hα hβ
+
 theorem isAdmissibleControl_neg {α : ℝ → ℝ} (hα : IsAdmissibleControl α) :
     IsAdmissibleControl (fun t ↦ -α t) := MemLp.neg hα
+
 theorem isAdmissibleControl_sub {α β : ℝ → ℝ} (hα : IsAdmissibleControl α)
     (hβ : IsAdmissibleControl β) : IsAdmissibleControl (fun t ↦ α t - β t) := MemLp.sub hα hβ
+
 theorem isAdmissibleControl_smul (r : ℝ) {α : ℝ → ℝ} (hα : IsAdmissibleControl α) :
     IsAdmissibleControl (fun t ↦ r • α t) := MemLp.const_smul hα r
+
 theorem isAdmissibleControl_const_mul (r : ℝ) {α : ℝ → ℝ} (hα : IsAdmissibleControl α) :
     IsAdmissibleControl (fun t ↦ r * α t) := MemLp.const_mul hα r
 
@@ -260,10 +265,13 @@ def controlTrajectory (t₀ x₀ : ℝ) (α : ℝ → ℝ) (t : ℝ) : ℝ := x�
 
 theorem controlTrajectory_def (t₀ x₀ : ℝ) (α : ℝ → ℝ) :
     controlTrajectory t₀ x₀ α = fun t ↦ x₀ + ∫ s in t₀..t, α s := rfl
+
 @[simp, grind =] theorem controlTrajectory_apply (t₀ x₀ : ℝ) (α : ℝ → ℝ) (t : ℝ) :
     controlTrajectory t₀ x₀ α t = x₀ + ∫ s in t₀..t, α s := rfl
+
 theorem controlTrajectory_self (t₀ x₀ : ℝ) (α : ℝ → ℝ) :
     controlTrajectory t₀ x₀ α t₀ = x₀ := by simp [controlTrajectory_apply]
+
 theorem controlTrajectory_const (t₀ x₀ a t : ℝ) :
     controlTrajectory t₀ x₀ (Function.const ℝ a) t = x₀ + a * (t - t₀) := by
   simp [controlTrajectory_apply, mul_comm]
@@ -345,19 +353,25 @@ def similarityTrajectory (c s₀ : ℝ) (α : ℝ → ℝ) (t : ℝ) : ℝ :=
 
 theorem similarityTrajectory_def (c s₀ : ℝ) (α : ℝ → ℝ) :
     similarityTrajectory c s₀ α = fun t ↦ s₀ + ∫ s in (0 : ℝ)..t, (α s - c) := rfl
+
 @[simp, grind =] theorem similarityTrajectory_apply (c s₀ : ℝ) (α : ℝ → ℝ) (t : ℝ) :
     similarityTrajectory c s₀ α t = s₀ + ∫ s in (0 : ℝ)..t, (α s - c) := rfl
+
 theorem similarityTrajectory_zero (c s₀ : ℝ) (α : ℝ → ℝ) :
     similarityTrajectory c s₀ α 0 = s₀ := by simp [similarityTrajectory_apply]
+
 theorem similarityTrajectory_const (c s₀ a t : ℝ) :
     similarityTrajectory c s₀ (Function.const ℝ a) t = s₀ + (a - c) * t := by
   simp only [similarityTrajectory_apply, Function.const_apply, intervalIntegral.integral_const,
     sub_zero, smul_eq_mul]; ring
+
 theorem similarityTrajectory_const_self (c s₀ t : ℝ) :
     similarityTrajectory c s₀ (Function.const ℝ c) t = s₀ := by simp
+
 theorem similarityTrajectory_add_const (c s₀ d : ℝ) (α : ℝ → ℝ) (t : ℝ) :
     similarityTrajectory c (s₀ + d) α t = similarityTrajectory c s₀ α t + d := by
   simp only [similarityTrajectory_apply]; ring
+
 theorem similarityTrajectory_sub_similarityTrajectory (c s₁ s₂ : ℝ) (α : ℝ → ℝ) (t : ℝ) :
     similarityTrajectory c s₁ α t - similarityTrajectory c s₂ α t = s₁ - s₂ := by
   simp only [similarityTrajectory_apply]; ring
@@ -469,6 +483,7 @@ def discountedPayoff (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ �
 theorem discountedPayoff_def (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) :
     discountedPayoff lam t₀ x₀ L θ = fun α ↦ ∫ t in Ioi t₀,
       Real.exp (-lam * (t - t₀)) * (θ t (controlTrajectory t₀ x₀ α t) - L (α t)) := rfl
+
 @[simp, grind =] theorem discountedPayoff_apply (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ → ℝ)
     (α : ℝ → ℝ) : discountedPayoff lam t₀ x₀ L θ α = ∫ t in Ioi t₀,
       Real.exp (-lam * (t - t₀)) * (θ t (controlTrajectory t₀ x₀ α t) - L (α t)) := rfl
@@ -481,6 +496,7 @@ def discountedPayoffSet (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → �
 theorem discountedPayoffSet_def (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) :
     discountedPayoffSet lam t₀ x₀ L θ = {y | ∃ α : ℝ → ℝ, MemLp α ⊤ (volume.restrict (Ioi t₀)) ∧
       y = discountedPayoff lam t₀ x₀ L θ α} := rfl
+
 @[simp, grind =] theorem mem_discountedPayoffSet {lam t₀ x₀ : ℝ} {L : ℝ → ℝ} {θ : ℝ → ℝ → ℝ}
     {y : ℝ} : y ∈ discountedPayoffSet lam t₀ x₀ L θ ↔
       ∃ α : ℝ → ℝ, MemLp α ⊤ (volume.restrict (Ioi t₀)) ∧
@@ -492,6 +508,7 @@ def discountedValueFun (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ
 
 theorem discountedValueFun_def (lam t₀ : ℝ) :
     discountedValueFun lam t₀ = fun x₀ L θ ↦ sSup (discountedPayoffSet lam t₀ x₀ L θ) := rfl
+
 @[simp, grind =] theorem discountedValueFun_apply (lam t₀ x₀ : ℝ) (L : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) :
     discountedValueFun lam t₀ x₀ L θ = sSup (discountedPayoffSet lam t₀ x₀ L θ) := rfl
 
@@ -502,6 +519,7 @@ def similarityPayoff (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) (α : ℝ → ℝ) 
 theorem similarityPayoff_def (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) :
     similarityPayoff lam c s₀ L Θ = fun α ↦ ∫ t in Ioi (0 : ℝ),
       Real.exp (-lam * t) * (Θ (similarityTrajectory c s₀ α t) - L (α t)) := rfl
+
 @[simp, grind =] theorem similarityPayoff_apply (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) (α : ℝ → ℝ) :
     similarityPayoff lam c s₀ L Θ α = ∫ t in Ioi (0 : ℝ),
       Real.exp (-lam * t) * (Θ (similarityTrajectory c s₀ α t) - L (α t)) := rfl
@@ -513,6 +531,7 @@ def similarityPayoffSet (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) : Set ℝ :=
 theorem similarityPayoffSet_def (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) :
     similarityPayoffSet lam c s₀ L Θ =
       {y | ∃ α : ℝ → ℝ, IsAdmissibleControl α ∧ y = similarityPayoff lam c s₀ L Θ α} := rfl
+
 @[simp, grind =] theorem mem_similarityPayoffSet {lam c s₀ : ℝ} {L Θ : ℝ → ℝ} {y : ℝ} :
     y ∈ similarityPayoffSet lam c s₀ L Θ ↔
       ∃ α : ℝ → ℝ, IsAdmissibleControl α ∧ y = similarityPayoff lam c s₀ L Θ α := Iff.rfl
@@ -523,6 +542,7 @@ def similarityValueFun (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) : ℝ :=
 
 theorem similarityValueFun_def (lam c : ℝ) :
     similarityValueFun lam c = fun s₀ L Θ ↦ sSup (similarityPayoffSet lam c s₀ L Θ) := rfl
+
 @[simp, grind =] theorem similarityValueFun_apply (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) :
     similarityValueFun lam c s₀ L Θ = sSup (similarityPayoffSet lam c s₀ L Θ) := rfl
 
@@ -535,6 +555,7 @@ theorem isOptimalSimilarityControl_def (lam c s₀ : ℝ) (L Θ : ℝ → ℝ) (
     IsOptimalSimilarityControl lam c s₀ L Θ α = (IsAdmissibleControl α ∧ ∀ β : ℝ → ℝ,
       IsAdmissibleControl β → similarityPayoff lam c s₀ L Θ β ≤ similarityPayoff lam c s₀ L Θ α) :=
   rfl
+
 @[simp, grind =] theorem isOptimalSimilarityControl_iff {lam c s₀ : ℝ} {L Θ α : ℝ → ℝ} :
     IsOptimalSimilarityControl lam c s₀ L Θ α ↔ IsAdmissibleControl α ∧ ∀ β : ℝ → ℝ,
       IsAdmissibleControl β → similarityPayoff lam c s₀ L Θ β ≤ similarityPayoff lam c s₀ L Θ α :=

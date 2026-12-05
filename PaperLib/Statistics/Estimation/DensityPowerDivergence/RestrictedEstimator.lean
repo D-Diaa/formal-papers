@@ -18,13 +18,12 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
-# Restricted Minimum Density Power Divergence Estimators, Chi-Squared Tests, and Influence Functions
+# Restricted Minimum Density Power Divergence Estimators and Influence Functions
 
 This module formalizes the general parametric multinomial theory of unconstrained and linearly
 restricted minimum density power divergence (DPD) estimators, their Karush–Kuhn–Tucker (KKT)
-stationarity equations and first-order Bahadur linearizations, their exact population Gâteaux
-influence functions, and the asymptotic chi-squared limit laws of Rao-type score and two-parameter
-DPD test statistics.
+stationarity equations and first-order Bahadur linearizations, and their exact population Gâteaux
+influence functions.
 
 ## Main declarations
 
@@ -145,33 +144,42 @@ variable {ι I₀ : Type*} [Fintype ι] [Fintype I₀] [DecidableEq I₀]
 
 /-- Openness of `Θ`. -/
 theorem isOpen (h : IsRegularMultinomialModel Θ π W) : IsOpen Θ := by exact h.1
+
 /-- Strict positivity of `π θ j` on `Θ`. -/
 theorem pos (h : IsRegularMultinomialModel Θ π W) {θ : EuclideanSpace ℝ I₀} (hθ : θ ∈ Θ) (j : ι) :
     0 < π θ j := by exact (h.2.1 θ hθ).1 j
+
 /-- Simplex normalization `∑ j, π θ j = 1` on `Θ`. -/
 theorem sum_eq_one (h : IsRegularMultinomialModel Θ π W) {θ : EuclideanSpace ℝ I₀} (hθ : θ ∈ Θ) :
     ∑ j, π θ j = 1 := by exact (h.2.1 θ hθ).2
+
 /-- Coordinate Fréchet derivative of `θ' ↦ π θ' j` at `θ ∈ Θ`. -/
 theorem hasFDerivAt_apply (h : IsRegularMultinomialModel Θ π W) {θ : EuclideanSpace ℝ I₀}
     (hθ : θ ∈ Θ) (j : ι) :
     HasFDerivAt (fun θ' ↦ π θ' j) ((EuclideanSpace.proj (𝕜 := ℝ) j).comp
       (LinearMap.toContinuousLinearMap (W θ).toEuclideanLin)) θ := by exact h.2.2.1 θ hθ j
+
 /-- Continuity of `θ ↦ W θ j r` on `Θ`. -/
 theorem continuousOn_deriv (h : IsRegularMultinomialModel Θ π W) (j : ι) (r : I₀) :
     ContinuousOn (fun θ ↦ W θ j r) Θ := by exact h.2.2.2.1 j r
+
 /-- Full column rank (`Function.Injective (W θ).mulVec`) on `Θ`. -/
 theorem mulVec_injective (h : IsRegularMultinomialModel Θ π W) {θ : EuclideanSpace ℝ I₀}
     (hθ : θ ∈ Θ) : Function.Injective (W θ).mulVec := by exact h.2.2.2.2.1 θ hθ
+
 /-- Global identifiability (`Set.InjOn π Θ`). -/
 theorem injOn (h : IsRegularMultinomialModel Θ π W) : Set.InjOn π Θ := by exact h.2.2.2.2.2.1
+
 /-- Boundary coercivity near the simplex boundary. -/
 theorem exists_compact_coercive (h : IsRegularMultinomialModel Θ π W) {η : ℝ} (hη : 0 < η) :
     ∃ K : Set (EuclideanSpace ℝ I₀),
       IsCompact K ∧ K ⊆ Θ ∧ ∀ θ ∈ Θ, θ ∉ K → ∃ j : ι, π θ j ≤ η := by exact h.2.2.2.2.2.2 η hη
+
 /-- Continuity of `θ ↦ π θ j` at `θ ∈ Θ`. -/
 theorem continuousAt_apply (h : IsRegularMultinomialModel Θ π W) {θ : EuclideanSpace ℝ I₀}
     (hθ : θ ∈ Θ) (j : ι) : ContinuousAt (fun θ' ↦ π θ' j) θ :=
   (h.hasFDerivAt_apply hθ j).continuousAt
+
 /-- Continuity of `θ ↦ π θ j` on `Θ`. -/
 theorem continuousOn_apply (h : IsRegularMultinomialModel Θ π W) (j : ι) :
     ContinuousOn (fun θ ↦ π θ j) Θ := fun _ hθ ↦ (h.continuousAt_apply hθ j).continuousWithinAt

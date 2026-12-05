@@ -83,64 +83,84 @@ invertible sheaf `L` on `X`. On a regular proper curve over `k`,
 against the infinite-dimensional `0` default of `Module.finrank`. -/
 noncomputable def h0 (L : InvertibleSheaf X) : ℕ :=
   Module.finrank k (Scheme.Modules.Cohomology L.obj 0)
+
 /-- Unfolding identity for `InvertibleSheaf.h0`. -/
 theorem h0_def (L : InvertibleSheaf X) :
     L.h0 k = Module.finrank k (Scheme.Modules.Cohomology L.obj 0) := rfl
+
 /-- The first cohomological dimension $h^1_k(X, L) := \dim_k H^1(X, L) \in \mathbb{N}$ of an
 invertible sheaf `L` on `X`. On a regular proper curve over `k`,
 `instFiniteDimensionalCohomology` proves $H^1(X, L)$ is finite-dimensional over `k`. -/
 noncomputable def h1 (L : InvertibleSheaf X) : ℕ :=
   Module.finrank k (Scheme.Modules.Cohomology L.obj 1)
+
 /-- Unfolding identity for `InvertibleSheaf.h1`. -/
 theorem h1_def (L : InvertibleSheaf X) :
     L.h1 k = Module.finrank k (Scheme.Modules.Cohomology L.obj 1) := rfl
+
 /-- An invertible sheaf `L` on `X` is **effective** over `k` if $h^0_k(X, L) > 0$. -/
 def IsEffective (L : InvertibleSheaf X) : Prop := 0 < L.h0 k
+
 /-- Propositional unfolding identity for `InvertibleSheaf.IsEffective`. -/
 theorem isEffective_def (L : InvertibleSheaf X) : L.IsEffective k = (0 < L.h0 k) := rfl
+
 /-- Characterization of `InvertibleSheaf.IsEffective` as $0 < h^0_k(X, L)$. -/
 @[simp, grind =]
 theorem isEffective_iff {L : InvertibleSheaf X} : L.IsEffective k ↔ 0 < L.h0 k := Iff.rfl
+
 /-- An invertible sheaf `L` on `X` is **special** over `k` if $h^1_k(X, L) > 0$. -/
 def IsSpecial (L : InvertibleSheaf X) : Prop := 0 < L.h1 k
+
 /-- Propositional unfolding identity for `InvertibleSheaf.IsSpecial`. -/
 theorem isSpecial_def (L : InvertibleSheaf X) : L.IsSpecial k = (0 < L.h1 k) := rfl
+
 /-- Characterization of `InvertibleSheaf.IsSpecial` as $0 < h^1_k(X, L)$. -/
 @[simp, grind =]
 theorem isSpecial_iff {L : InvertibleSheaf X} : L.IsSpecial k ↔ 0 < L.h1 k := Iff.rfl
+
 /-- An invertible sheaf `L` on `X` is **nonspecial** over `k` if $h^1_k(X, L) = 0$. -/
 def IsNonspecial (L : InvertibleSheaf X) : Prop := L.h1 k = 0
+
 /-- Propositional unfolding identity for `InvertibleSheaf.IsNonspecial`. -/
 theorem isNonspecial_def (L : InvertibleSheaf X) : L.IsNonspecial k = (L.h1 k = 0) := rfl
+
 /-- Characterization of `InvertibleSheaf.IsNonspecial` as $h^1_k(X, L) = 0$. -/
 @[simp, grind =]
 theorem isNonspecial_iff {L : InvertibleSheaf X} : L.IsNonspecial k ↔ L.h1 k = 0 := Iff.rfl
+
 /-- An invertible sheaf `L` on `X` is **Clifford-special** over `k` if $h^0_k(X, L) > 0$ and
 $h^1_k(X, L) > 0$. -/
 def IsCliffordSpecial (L : InvertibleSheaf X) : Prop := 0 < L.h0 k ∧ 0 < L.h1 k
+
 /-- Propositional unfolding identity for `InvertibleSheaf.IsCliffordSpecial`. -/
 theorem isCliffordSpecial_def (L : InvertibleSheaf X) :
     L.IsCliffordSpecial k = (0 < L.h0 k ∧ 0 < L.h1 k) := rfl
+
 /-- Characterization of `InvertibleSheaf.IsCliffordSpecial` as
 $0 < h^0_k(X, L) \wedge 0 < h^1_k(X, L)$. -/
 @[simp, grind =]
 theorem isCliffordSpecial_iff {L : InvertibleSheaf X} :
     L.IsCliffordSpecial k ↔ 0 < L.h0 k ∧ 0 < L.h1 k := Iff.rfl
+
 /-- An invertible sheaf `L` on `X` is **Clifford-contributing** over `k` if $h^0_k(X, L) \ge 2$
 and $h^1_k(X, L) \ge 2$. -/
 def IsCliffordContributing (L : InvertibleSheaf X) : Prop := 2 ≤ L.h0 k ∧ 2 ≤ L.h1 k
+
 /-- Propositional unfolding identity for `InvertibleSheaf.IsCliffordContributing`. -/
 theorem isCliffordContributing_def (L : InvertibleSheaf X) :
     L.IsCliffordContributing k = (2 ≤ L.h0 k ∧ 2 ≤ L.h1 k) := rfl
+
 /-- Characterization of `InvertibleSheaf.IsCliffordContributing` as
 $2 \le h^0_k(X, L) \wedge 2 \le h^1_k(X, L)$. -/
 @[simp, grind =]
 theorem isCliffordContributing_iff {L : InvertibleSheaf X} :
     L.IsCliffordContributing k ↔ 2 ≤ L.h0 k ∧ 2 ≤ L.h1 k := Iff.rfl
+
 /-- The **Clifford index** $\mathrm{cliff}_k(L) := \deg_k(L) - 2(h^0_k(X, L) - 1) \in \mathbb{Z}$
 of `L` on `X`, subtracting `1` in `ℤ` without natural-number truncation. -/
 noncomputable def cliffordIndex (L : InvertibleSheaf X) : ℤ :=
   L.eulerDegree k - 2 * ((L.h0 k : ℤ) - 1)
+
 /-- Unfolding identity for `InvertibleSheaf.cliffordIndex`. -/
 theorem cliffordIndex_def (L : InvertibleSheaf X) :
     L.cliffordIndex k = L.eulerDegree k - 2 * ((L.h0 k : ℤ) - 1) := rfl
@@ -148,46 +168,59 @@ variable {k}
 /-- Isomorphism invariance of `h0` across `L.obj ≅ M.obj`. -/
 theorem h0_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) : L.h0 k = M.h0 k :=
   Scheme.Modules.finrank_cohomology_congr k e 0
+
 /-- Isomorphism invariance of `h1` across `L.obj ≅ M.obj`. -/
 theorem h1_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) : L.h1 k = M.h1 k :=
   Scheme.Modules.finrank_cohomology_congr k e 1
+
 /-- Isomorphism invariance of `cliffordIndex` across `L.obj ≅ M.obj`. -/
 theorem cliffordIndex_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.cliffordIndex k = M.cliffordIndex k := by
   rw [cliffordIndex_def, cliffordIndex_def, eulerDegree_congr k e, h0_congr e]
+
 /-- Isomorphism invariance of `IsEffective` across `L.obj ≅ M.obj`. -/
 theorem isEffective_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.IsEffective k ↔ M.IsEffective k := by rw [isEffective_iff, isEffective_iff, h0_congr e]
+
 /-- Isomorphism invariance of `IsSpecial` across `L.obj ≅ M.obj`. -/
 theorem isSpecial_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.IsSpecial k ↔ M.IsSpecial k := by rw [isSpecial_iff, isSpecial_iff, h1_congr e]
+
 /-- Isomorphism invariance of `IsNonspecial` across `L.obj ≅ M.obj`. -/
 theorem isNonspecial_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.IsNonspecial k ↔ M.IsNonspecial k := by rw [isNonspecial_iff, isNonspecial_iff, h1_congr e]
+
 /-- Isomorphism invariance of `IsCliffordSpecial` across `L.obj ≅ M.obj`. -/
 theorem isCliffordSpecial_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.IsCliffordSpecial k ↔ M.IsCliffordSpecial k := by
   rw [isCliffordSpecial_iff, isCliffordSpecial_iff, h0_congr e, h1_congr e]
+
 /-- Isomorphism invariance of `IsCliffordContributing` across `L.obj ≅ M.obj`. -/
 theorem isCliffordContributing_congr {L M : InvertibleSheaf X} (e : L.obj ≅ M.obj) :
     L.IsCliffordContributing k ↔ M.IsCliffordContributing k := by
   rw [isCliffordContributing_iff, isCliffordContributing_iff, h0_congr e, h1_congr e]
+
 /-- `L` is nonspecial over `k` if and only if it is not special over `k`. -/
 theorem isNonspecial_iff_not_isSpecial {L : InvertibleSheaf X} :
     L.IsNonspecial k ↔ ¬ L.IsSpecial k := by rw [isNonspecial_iff, isSpecial_iff]; omega
+
 /-- `L` is Clifford-special over `k` if and only if it is both effective and special. -/
 theorem isCliffordSpecial_iff_isEffective_and_isSpecial {L : InvertibleSheaf X} :
     L.IsCliffordSpecial k ↔ L.IsEffective k ∧ L.IsSpecial k := Iff.rfl
+
 /-- Every Clifford-special invertible sheaf is effective. -/
 theorem IsCliffordSpecial.isEffective {L : InvertibleSheaf X} (hL : L.IsCliffordSpecial k) :
     L.IsEffective k := hL.1
+
 /-- Every Clifford-special invertible sheaf is special. -/
 theorem IsCliffordSpecial.isSpecial {L : InvertibleSheaf X} (hL : L.IsCliffordSpecial k) :
     L.IsSpecial k := hL.2
+
 /-- Every Clifford-contributing invertible sheaf is Clifford-special. -/
 theorem IsCliffordContributing.isCliffordSpecial {L : InvertibleSheaf X}
     (hL : L.IsCliffordContributing k) : L.IsCliffordSpecial k :=
   ⟨Nat.lt_of_lt_of_le Nat.zero_lt_two hL.1, Nat.lt_of_lt_of_le Nat.zero_lt_two hL.2⟩
+
 /-- When $H^1(X, \mathcal{O}_X)$ is finite-dimensional over `k`, `(trivial X).h1 k = X.genus k`. -/
 @[simp, grind =]
 theorem h1_trivial [FiniteDimensional k (Scheme.Modules.Cohomology (trivial X).obj 1)] :
@@ -207,6 +240,7 @@ divisor `D` on a locally Noetherian integral scheme `X` over `Spec k` regular in
 noncomputable def cliffordIndex (D : SchemeWeilDivisor X) : ℤ :=
   relativeDegree (X ↘ Spec (.of k)) D -
     2 * ((Module.finrank k (Scheme.Modules.Cohomology (sheaf D) 0) : ℤ) - 1)
+
 /-- Unfolding identity for `SchemeWeilDivisor.cliffordIndex`. -/
 theorem cliffordIndex_def (D : SchemeWeilDivisor X) : cliffordIndex k D =
     relativeDegree (X ↘ Spec (.of k)) D -
@@ -244,24 +278,29 @@ instance instFiniteDimensionalCohomology (L : InvertibleSheaf X) (n : ℕ) :
   let F : _root_.SheafOfModules X.ringCatSheaf := L.obj
   have : L.obj.IsFiniteType := inferInstanceAs F.IsFiniteType
   Scheme.Modules.finiteDimensional_cohomology_of_isCurveOver k L.obj n
+
 variable (k) in
 /-- Explicit theorem alias for `instFiniteDimensionalCohomology`. -/
 theorem finiteDimensional_cohomology (L : InvertibleSheaf X) (n : ℕ) :
     FiniteDimensional k (Scheme.Modules.Cohomology L.obj n) := inferInstance
+
 /-- On a regular proper curve over `k`, `H^0(X, L)` is nontrivial iff `L` is effective. -/
 theorem nontrivial_cohomology_zero_iff_isEffective {L : InvertibleSheaf X} :
     Nontrivial (Scheme.Modules.Cohomology L.obj 0) ↔ L.IsEffective k := by
   rw [isEffective_iff, h0_def, Module.finrank_pos_iff]
+
 /-- On a regular proper curve over `k`, `L` is effective iff `Γ(L.obj, ⊤)` has a nonzero section. -/
 theorem isEffective_iff_exists_section_ne_zero {L : InvertibleSheaf X} :
     L.IsEffective k ↔ ∃ s : Γ(L.obj, ⊤), s ≠ 0 := by
   rw [← nontrivial_cohomology_zero_iff_isEffective,
     (Scheme.Modules.cohomologyZeroBaseLinearEquiv k X L.obj).toEquiv.nontrivial_congr,
     nontrivial_iff_exists_ne 0]
+
 /-- On a regular proper curve over `k`, `H^0(X, L)` is subsingleton iff `L.h0 k = 0`. -/
 theorem subsingleton_cohomology_zero_iff_h0_eq_zero {L : InvertibleSheaf X} :
     Subsingleton (Scheme.Modules.Cohomology L.obj 0) ↔ L.h0 k = 0 := by
   rw [h0_def, Module.finrank_zero_iff]
+
 /-- On a regular proper curve over `k`, `H^1(X, L)` is subsingleton iff `L` is nonspecial. -/
 theorem subsingleton_cohomology_one_iff_isNonspecial {L : InvertibleSheaf X} :
     Subsingleton (Scheme.Modules.Cohomology L.obj 1) ↔ L.IsNonspecial k := by
@@ -280,6 +319,7 @@ theorem cliffordIndex_toInvertibleSheaf [IsNoetherian X] (D : SchemeWeilDivisor 
     InvertibleSheaf.eulerDegree_eq_relativeDegree k
       (Scheme.IsCurveOver.coheight_le_one (k := k)) hobj,
     InvertibleSheaf.h0_def, Scheme.Modules.finrank_cohomology_congr k hobj 0]
+
 /-- **Noether–Stichtenoth dimension inequality on curves**: on a regular proper curve `X` over `k`
 with `k` integrally closed in `k(X)`, for any Weil divisors `A, B` with
 $h^0_k(X, \mathcal{O}_X(A)) > 0$ and $h^0_k(X, \mathcal{O}_X(B)) > 0$,
@@ -301,6 +341,7 @@ theorem finrank_cohomology_zero_add_le_one_add [IsLocallyNoetherian X]
   rw [finrank_cohomology_zero_sheaf_eq_dim hex hdim,
     finrank_cohomology_zero_sheaf_eq_dim hex hdim, map_add]
   exact Divisor.dim_add_dim_le_one_add_dim_add hF hk hA hB
+
 /-- **Clifford's theorem for Weil divisors on a curve**: for `0 ≤ deg_k(D) ≤ 2g - 2`,
 $2 h^0_k(X, \mathcal{O}_X(D)) \le \deg_k(D) + 2$. -/
 theorem two_mul_finrank_cohomology_zero_le_degree_add_two [IsLocallyNoetherian X]
@@ -319,6 +360,7 @@ theorem two_mul_finrank_cohomology_zero_le_degree_add_two [IsLocallyNoetherian X
   refine Divisor.two_mul_dim_le_degree_add_two hF hk ?_ ?_
   · rwa [degree_equivFunctionFieldDivisor hex hdim]
   · rwa [degree_equivFunctionFieldDivisor hex hdim, ← hgen]
+
 /-- **Nonnegativity of the divisor Clifford index**: for `0 ≤ deg_k(D) ≤ 2g - 2`,
 $0 \le \mathrm{cliff}_k(D)$. -/
 theorem cliffordIndex_nonneg [IsLocallyNoetherian X] (hk : IsIntegrallyClosedIn k X.functionField)
@@ -341,6 +383,7 @@ noncomputable def curveCanonicalBundle (hk : IsIntegrallyClosedIn k X.functionFi
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk
+
 /-- Unfolding identity for `InvertibleSheaf.curveCanonicalBundle`. -/
 theorem curveCanonicalBundle_def (hk : IsIntegrallyClosedIn k X.functionField) :
     have := Scheme.IsCurveOver.isNoetherian k X
@@ -348,6 +391,7 @@ theorem curveCanonicalBundle_def (hk : IsIntegrallyClosedIn k X.functionField) :
     curveCanonicalBundle hk = canonicalBundle (Scheme.IsCurveOver.valuativeCriterion_existence k X)
       (Scheme.IsCurveOver.coheight_le_one (k := k))
       (Scheme.IsCurveOver.isFunctionField (k := k)) hk := rfl
+
 /-- **Noether–Stichtenoth dimension inequality for line bundles**: on a regular proper curve `X`
 over `k` with `k` integrally closed in `k(X)`, if `L` and `M` are effective invertible sheaves,
 then $h^0_k(X, L) + h^0_k(X, M) \le 1 + h^0_k(X, L \otimes M)$. -/
@@ -377,6 +421,7 @@ theorem h0_add_h0_le_one_add_h0_tensorProduct (hk : IsIntegrallyClosedIn k X.fun
         (eqToIso (SchemeWeilDivisor.toInvertibleSheaf_obj hdim (A + B))) 0)
   rw [isEffective_iff, hL0] at hL; rw [isEffective_iff, hM0] at hM; rw [hL0, hM0, hLM0]
   exact SchemeWeilDivisor.finrank_cohomology_zero_add_le_one_add hk hL hM
+
 /-- **Clifford's inequality for invertible sheaves**: on a regular proper curve `X` over `k` with
 `k` integrally closed in `k(X)`, every invertible sheaf `L` with $0 \le \deg_k(L) \le 2g - 2$
 satisfies $2 h^0_k(X, L) \le \deg_k(L) + 2$. -/
@@ -392,6 +437,7 @@ theorem two_mul_h0_le_eulerDegree_add_two (hk : IsIntegrallyClosedIn k X.functio
   rw [h0_def, Scheme.Modules.finrank_cohomology_congr k eD 0, hdeg]
   exact SchemeWeilDivisor.two_mul_finrank_cohomology_zero_le_degree_add_two hk
     (hdeg ▸ h0_deg) (hdeg ▸ h2g)
+
 /-- **Nonnegativity of the Clifford index**: on a regular proper curve `X` over `k` with `k`
 integrally closed in `k(X)`, every invertible sheaf `L` with $0 \le \deg_k(L) \le 2g - 2$ has
 $0 \le \mathrm{cliff}_k(L)$. -/
@@ -414,12 +460,14 @@ theorem h0_trivial_of_isIntegrallyClosedIn (hk : IsIntegrallyClosedIn k X.functi
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk
+
 /-- On a regular proper curve over `k` with `k` integrally closed in `k(X)`, the trivial bundle
 has Clifford index `0`. -/
 theorem cliffordIndex_trivial_of_isIntegrallyClosedIn
     (hk : IsIntegrallyClosedIn k X.functionField) :
     (trivial X).cliffordIndex k = 0 := by
   rw [cliffordIndex_def, eulerDegree_trivial, h0_trivial_of_isIntegrallyClosedIn hk]; ring
+
 /-- **Riemann–Roch in `(h0, h1)` form** on a regular proper curve over `k` with `k` integrally
 closed in `k(X)`: $h^0_k(X, L) - h^1_k(X, L) = \deg_k(L) + 1 - g$. -/
 theorem h0_sub_h1_eq_eulerDegree_add_one_sub_genus
@@ -429,18 +477,21 @@ theorem h0_sub_h1_eq_eulerDegree_add_one_sub_genus
   rw [← h0_def, ← h1_def, ← h0_def, ← Scheme.genus_def,
     h0_trivial_of_isIntegrallyClosedIn hk] at h
   push_cast at h; linarith
+
 /-- Any invertible sheaf `L` representing `[L] = 1` in `LineBundleClass X` satisfies `L.h0 k = 1`
 when `k` is integrally closed in `k(X)`. -/
 theorem h0_eq_one_of_mk_eq_one (hk : IsIntegrallyClosedIn k X.functionField)
     {L : InvertibleSheaf X} (hL : LineBundleClass.mk L = 1) : L.h0 k = 1 := by
   obtain ⟨e⟩ := LineBundleClass.mk_eq_mk_iff.mp (hL.trans LineBundleClass.mk_trivial.symm)
   rw [h0_congr e, h0_trivial_of_isIntegrallyClosedIn hk]
+
 /-- **Effective degree bound**: if `L` is effective ($h^0_k(X, L) > 0$), then $\deg_k(L) \ge 0$. -/
 theorem IsEffective.eulerDegree_nonneg {L : InvertibleSheaf X} (hL : L.IsEffective k) :
     0 ≤ L.eulerDegree k := by
   have := relativeDimensionLE_of_isCurveOver (k := k) (X := X)
   obtain ⟨s, hs⟩ := isEffective_iff_exists_section_ne_zero.mp hL
   exact eulerDegree_nonneg_of_ne_zero k L s hs
+
 /-- **Triviality recognition at degree zero**: if `L` is effective ($h^0_k(X, L) > 0$), then
 $\deg_k(L) = 0$ if and only if $[L] = 1$ in `LineBundleClass X`. -/
 theorem IsEffective.eulerDegree_eq_zero_iff {L : InvertibleSheaf X} (hL : L.IsEffective k) :
@@ -448,19 +499,23 @@ theorem IsEffective.eulerDegree_eq_zero_iff {L : InvertibleSheaf X} (hL : L.IsEf
   have := relativeDimensionLE_of_isCurveOver (k := k) (X := X)
   obtain ⟨s, hs⟩ := isEffective_iff_exists_section_ne_zero.mp hL
   exact eulerDegree_eq_zero_iff_of_ne_zero k L s hs
+
 /-- **Negative-degree vanishing**: if $\deg_k(L) < 0$, then `L` is not effective. -/
 theorem not_isEffective_of_eulerDegree_neg {L : InvertibleSheaf X} (hdeg : L.eulerDegree k < 0) :
     ¬ L.IsEffective k := fun hL ↦ (not_le_of_gt hdeg) hL.eulerDegree_nonneg
+
 /-- **Negative-degree vanishing of `h0`**: if $\deg_k(L) < 0$, then $h^0_k(X, L) = 0$. -/
 theorem h0_eq_zero_of_eulerDegree_neg {L : InvertibleSheaf X} (hdeg : L.eulerDegree k < 0) :
     L.h0 k = 0 := by
   have hnot := not_isEffective_of_eulerDegree_neg hdeg
   rw [isEffective_iff] at hnot; omega
+
 /-- **Negative-degree vanishing of `H⁰`**: if $\deg_k(L) < 0$, then `H^0(X, L)` is subsingleton. -/
 theorem subsingleton_cohomology_zero_of_eulerDegree_neg {L : InvertibleSheaf X}
     (hdeg : L.eulerDegree k < 0) :
     Subsingleton (Scheme.Modules.Cohomology L.obj 0) :=
   subsingleton_cohomology_zero_iff_h0_eq_zero.mpr (h0_eq_zero_of_eulerDegree_neg hdeg)
+
 /-- **Serre duality for `h0` of the residual bundle**: for any representative `ω` of the canonical
 line-bundle class, $h^0_k(X, \omega \otimes L^\vee) = h^1_k(X, L)$. -/
 theorem h0_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
@@ -474,6 +529,7 @@ theorem h0_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk L ω (curveCanonicalBundle_def hk ▸ hω)).symm
+
 /-- **Serre duality for `h1` of the residual bundle**: for any representative `ω` of the canonical
 line-bundle class, $h^1_k(X, \omega \otimes L^\vee) = h^0_k(X, L)$. -/
 theorem h1_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
@@ -487,6 +543,7 @@ theorem h1_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
     simp [-LineBundleClass.inv_mk, mul_left_comm]
   obtain ⟨e⟩ := LineBundleClass.mk_eq_mk_iff.mp hinv
   rw [← h0_tensorProduct_dual hk (tensorProduct ω (dual L)) ω hω, h0_congr e]
+
 /-- Every representative `ω` of the canonical line-bundle class has degree $2g - 2$. -/
 theorem eulerDegree_of_mk_eq_canonicalBundle
     (hk : IsIntegrallyClosedIn k X.functionField) {ω : InvertibleSheaf X}
@@ -500,6 +557,7 @@ theorem eulerDegree_of_mk_eq_canonicalBundle
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk
+
 /-- Every representative `ω` of the canonical line-bundle class has $h^0_k(X, \omega) = g$. -/
 theorem h0_eq_genus_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.functionField)
     {ω : InvertibleSheaf X}
@@ -512,6 +570,7 @@ theorem h0_eq_genus_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.func
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk ω (curveCanonicalBundle_def hk ▸ hω)
+
 /-- Every representative `ω` of the canonical line-bundle class has $h^1_k(X, \omega) = 1$. -/
 theorem h1_eq_one_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.functionField)
     {ω : InvertibleSheaf X}
@@ -524,6 +583,7 @@ theorem h1_eq_one_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.functi
     (Scheme.IsCurveOver.valuativeCriterion_existence k X)
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk ω (curveCanonicalBundle_def hk ▸ hω)
+
 /-- **Degree of the Serre-dual residual twist**: for any representative `ω` of the canonical
 line-bundle class, $\deg_k(\omega \otimes L^\vee) = (2g - 2) - \deg_k(L)$. -/
 theorem eulerDegree_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
@@ -537,6 +597,7 @@ theorem eulerDegree_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionFi
     LineBundleClass.eulerDegree_inv k hdim, LineBundleClass.eulerDegree_mk,
     LineBundleClass.eulerDegree_mk, eulerDegree_of_mk_eq_canonicalBundle hk hω]
   ring
+
 /-- **Serre duality invariance of the Clifford index**: for any representative `ω` of the
 canonical line-bundle class, $\mathrm{cliff}_k(\omega \otimes L^\vee) = \mathrm{cliff}_k(L)$. -/
 theorem cliffordIndex_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.functionField)
@@ -546,6 +607,7 @@ theorem cliffordIndex_tensorProduct_dual (hk : IsIntegrallyClosedIn k X.function
   have hrr := h0_sub_h1_eq_eulerDegree_add_one_sub_genus hk L
   rw [cliffordIndex_def, cliffordIndex_def, eulerDegree_tensorProduct_dual hk L ω hω,
     h0_tensorProduct_dual hk L ω hω]; linarith
+
 /-- **Serre duality symmetry of `IsCliffordSpecial`**: $\omega \otimes L^\vee$ is
 Clifford-special if and only if $L$ is Clifford-special. -/
 theorem isCliffordSpecial_tensorProduct_dual_iff (hk : IsIntegrallyClosedIn k X.functionField)
@@ -554,6 +616,7 @@ theorem isCliffordSpecial_tensorProduct_dual_iff (hk : IsIntegrallyClosedIn k X.
     (tensorProduct ω (dual L)).IsCliffordSpecial k ↔ L.IsCliffordSpecial k := by
   rw [isCliffordSpecial_iff, isCliffordSpecial_iff, h0_tensorProduct_dual hk L ω hω,
     h1_tensorProduct_dual hk L ω hω, and_comm]
+
 /-- **Serre duality symmetry of `IsCliffordContributing`**: $\omega \otimes L^\vee$ is
 Clifford-contributing if and only if $L$ is Clifford-contributing. -/
 theorem isCliffordContributing_tensorProduct_dual_iff
@@ -562,6 +625,7 @@ theorem isCliffordContributing_tensorProduct_dual_iff
     (tensorProduct ω (dual L)).IsCliffordContributing k ↔ L.IsCliffordContributing k := by
   rw [isCliffordContributing_iff, isCliffordContributing_iff, h0_tensorProduct_dual hk L ω hω,
     h1_tensorProduct_dual hk L ω hω, and_comm]
+
 /-- Every representative `ω` of the canonical line-bundle class has Clifford index `0`. -/
 theorem cliffordIndex_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.functionField)
     {ω : InvertibleSheaf X}
@@ -569,9 +633,11 @@ theorem cliffordIndex_of_mk_eq_canonicalBundle (hk : IsIntegrallyClosedIn k X.fu
     ω.cliffordIndex k = 0 := by
   rw [cliffordIndex_def, eulerDegree_of_mk_eq_canonicalBundle hk hω,
     h0_eq_genus_of_mk_eq_canonicalBundle hk hω]; ring
+
 /-- The canonical line bundle `curveCanonicalBundle hk` has Clifford index `0`. -/
 theorem cliffordIndex_curveCanonicalBundle (hk : IsIntegrallyClosedIn k X.functionField) :
     (curveCanonicalBundle hk).cliffordIndex k = 0 := cliffordIndex_of_mk_eq_canonicalBundle hk rfl
+
 /-- **Special degree upper bound**: if `L` is special ($h^1_k(X, L) > 0$) on a regular proper
 curve over `k` with `k` integrally closed in `k(X)`, then $\deg_k(L) \le 2g - 2$. -/
 theorem IsSpecial.eulerDegree_le_two_mul_genus_sub_two
@@ -582,6 +648,7 @@ theorem IsSpecial.eulerDegree_le_two_mul_genus_sub_two
   have hnonneg := heff.eulerDegree_nonneg
   rw [eulerDegree_tensorProduct_dual hk L (curveCanonicalBundle hk) rfl] at hnonneg
   linarith
+
 /-- **Canonical recognition at degree `2g - 2`**: if `L` is special ($h^1_k(X, L) > 0$), then
 $\deg_k(L) = 2g - 2$ if and only if $[L] = [\omega]$ in `LineBundleClass X` for any canonical
 representative `ω`. -/
@@ -597,12 +664,14 @@ theorem IsSpecial.eulerDegree_eq_two_mul_genus_sub_two_iff
   constructor
   · intro hdeg; exact (mul_inv_eq_one.mp (hiff.mp (by linarith))).symm
   · intro hclass; have := hiff.mpr (by rw [hclass, mul_inv_cancel]); linarith
+
 /-- Every Clifford-special invertible sheaf `L` lies in the Clifford degree range
 $0 \le \deg_k(L) \le 2g - 2$. -/
 theorem IsCliffordSpecial.eulerDegree_bounds (hk : IsIntegrallyClosedIn k X.functionField)
     {L : InvertibleSheaf X} (hL : L.IsCliffordSpecial k) :
     0 ≤ L.eulerDegree k ∧ L.eulerDegree k ≤ 2 * (X.genus k : ℤ) - 2 :=
   ⟨hL.isEffective.eulerDegree_nonneg, hL.isSpecial.eulerDegree_le_two_mul_genus_sub_two hk⟩
+
 /-- Every Clifford-special invertible sheaf satisfies Clifford's inequality
 $2 h^0_k(X, L) \le \deg_k(L) + 2$. -/
 theorem IsCliffordSpecial.two_mul_h0_le_eulerDegree_add_two
@@ -610,17 +679,20 @@ theorem IsCliffordSpecial.two_mul_h0_le_eulerDegree_add_two
     (hL : L.IsCliffordSpecial k) : 2 * (L.h0 k : ℤ) ≤ L.eulerDegree k + 2 :=
   let ⟨h0_deg, h2g⟩ := hL.eulerDegree_bounds hk
   InvertibleSheaf.two_mul_h0_le_eulerDegree_add_two hk h0_deg h2g
+
 /-- Every Clifford-special invertible sheaf has nonnegative Clifford index
 $0 \le \mathrm{cliff}_k(L)$. -/
 theorem IsCliffordSpecial.cliffordIndex_nonneg (hk : IsIntegrallyClosedIn k X.functionField)
     {L : InvertibleSheaf X} (hL : L.IsCliffordSpecial k) : 0 ≤ L.cliffordIndex k :=
   let ⟨h0_deg, h2g⟩ := hL.eulerDegree_bounds hk
   InvertibleSheaf.cliffordIndex_nonneg hk h0_deg h2g
+
 /-- Every Clifford-contributing invertible sheaf has nonnegative Clifford index
 $0 \le \mathrm{cliff}_k(L)$. -/
 theorem IsCliffordContributing.cliffordIndex_nonneg (hk : IsIntegrallyClosedIn k X.functionField)
     {L : InvertibleSheaf X} (hL : L.IsCliffordContributing k) : 0 ≤ L.cliffordIndex k :=
   hL.isCliffordSpecial.cliffordIndex_nonneg hk
+
 /-- **High-degree `H¹` vanishing** (`Subsingleton` form): if $\deg_k(L) > 2g - 2$, then
 `H^1(X, L)` is subsingleton. -/
 theorem subsingleton_cohomology_one_of_gt_two_mul_genus_sub_two
@@ -631,6 +703,7 @@ theorem subsingleton_cohomology_one_of_gt_two_mul_genus_sub_two
   exact subsingleton_cohomology_one_of_two_mul_genus_sub_two_lt_eulerDegree
     (Scheme.IsCurveOver.coheight_le_one (k := k))
     (Scheme.IsCurveOver.isFunctionField (k := k)) hk L hdeg
+
 /-- **High-degree nonspeciality**: if $\deg_k(L) > 2g - 2$, then `L` is nonspecial
 ($h^1_k(X, L) = 0$). -/
 theorem isNonspecial_of_two_mul_genus_sub_two_lt_eulerDegree
@@ -638,6 +711,7 @@ theorem isNonspecial_of_two_mul_genus_sub_two_lt_eulerDegree
     (hdeg : 2 * (X.genus k : ℤ) - 2 < L.eulerDegree k) : L.IsNonspecial k :=
   subsingleton_cohomology_one_iff_isNonspecial.mp
     (subsingleton_cohomology_one_of_gt_two_mul_genus_sub_two hk hdeg)
+
 /-- **High-degree `h0` formula**: if $\deg_k(L) > 2g - 2$, then
 $h^0_k(X, L) = \deg_k(L) + 1 - g$. -/
 theorem h0_eq_eulerDegree_add_one_sub_genus (hk : IsIntegrallyClosedIn k X.functionField)
@@ -661,26 +735,33 @@ variable (k : Type u) [Field k]
 /-- On $\mathbb{P}^1_k$, the trivial sheaf has $h^0_k(\mathbb{P}^1_k, \mathcal{O}) = 1$. -/
 @[simp, grind =] theorem h0_trivial : (InvertibleSheaf.trivial (projectiveLine k)).h0 k = 1 :=
   (cohomologyZeroTrivialLinearEquiv k).finrank_eq.trans (Module.finrank_self k)
+
 /-- On $\mathbb{P}^1_k$, the trivial sheaf has $h^1_k(\mathbb{P}^1_k, \mathcal{O}) = 0$. -/
 @[grind =] theorem h1_trivial : (InvertibleSheaf.trivial (projectiveLine k)).h1 k = 0 := by
   rw [InvertibleSheaf.h1_trivial, genus_eq_zero]
+
 /-- On $\mathbb{P}^1_k$, the trivial invertible sheaf is effective. -/
 theorem isEffective_trivial : (InvertibleSheaf.trivial (projectiveLine k)).IsEffective k := by
   rw [InvertibleSheaf.isEffective_iff, h0_trivial]; exact Nat.zero_lt_one
+
 /-- On $\mathbb{P}^1_k$, the trivial invertible sheaf is nonspecial. -/
 theorem isNonspecial_trivial : (InvertibleSheaf.trivial (projectiveLine k)).IsNonspecial k := by
   rw [InvertibleSheaf.isNonspecial_iff, h1_trivial]
+
 /-- On $\mathbb{P}^1_k$, the trivial invertible sheaf is not special. -/
 theorem not_isSpecial_trivial : ¬ (InvertibleSheaf.trivial (projectiveLine k)).IsSpecial k :=
   InvertibleSheaf.isNonspecial_iff_not_isSpecial.mp (isNonspecial_trivial k)
+
 /-- On $\mathbb{P}^1_k$, the trivial invertible sheaf has Clifford index `0`. -/
 @[simp, grind =] theorem cliffordIndex_trivial :
     (InvertibleSheaf.trivial (projectiveLine k)).cliffordIndex k = 0 := by
   rw [InvertibleSheaf.cliffordIndex_def, InvertibleSheaf.eulerDegree_trivial, h0_trivial]; ring
+
 /-- Over any field `k`, `k` is integrally closed in the function field of `projectiveLine k`. -/
 theorem isIntegrallyClosedIn_functionField :
     IsIntegrallyClosedIn k (projectiveLine k).functionField :=
   (functionFieldEquiv k).isIntegrallyClosedIn.mpr (isIntegrallyClosedIn_ratFunc (k := k))
+
 /-- No invertible sheaf on $\mathbb{P}^1_k$ is Clifford-special, since $g(\mathbb{P}^1_k) = 0$
 makes the Clifford degree window $[0, 2g - 2] = [0, -2]$ empty. -/
 theorem not_isCliffordSpecial (L : InvertibleSheaf (projectiveLine k)) :
@@ -688,6 +769,7 @@ theorem not_isCliffordSpecial (L : InvertibleSheaf (projectiveLine k)) :
   intro hL
   have ⟨h0_deg, h2g⟩ := hL.eulerDegree_bounds (isIntegrallyClosedIn_functionField k)
   rw [genus_eq_zero] at h2g; omega
+
 /-- No invertible sheaf on $\mathbb{P}^1_k$ is Clifford-contributing. -/
 theorem not_isCliffordContributing (L : InvertibleSheaf (projectiveLine k)) :
     ¬ L.IsCliffordContributing k := fun hL ↦ not_isCliffordSpecial k L hL.isCliffordSpecial
@@ -746,6 +828,7 @@ theorem isCliffordSpecial_canonical_kleinQuartic_rat :
   refine ⟨nontrivial_of_isCurveOver ℚ, hdeg, hh0, hh1, hcliff, ?_, ?_⟩
   · rw [InvertibleSheaf.isCliffordSpecial_iff, hh0, hh1]; omega
   · rw [InvertibleSheaf.isCliffordContributing_iff, hh1]; omega
+
 /-- Existential witness on the Klein quartic over `ℚ`: there exists a Clifford-special invertible
 sheaf on the Klein quartic that is not Clifford-contributing. -/
 theorem not_isCliffordContributing_kleinQuartic_rat :
@@ -756,6 +839,7 @@ theorem not_isCliffordContributing_kleinQuartic_rat :
     (forall_exists_aeval_pderiv_kleinQuartic_ne_zero (AlgebraicClosure ℚ) (by norm_num))
   obtain ⟨_, _, _, _, _, hcs, hnc⟩ := isCliffordSpecial_canonical_kleinQuartic_rat
   exact ⟨_, hcs, hnc⟩
+
 /-- On the Klein quartic over `ℚ` ($g = 3$), the structure sheaf `trivial` has `h0 = 1`, `h1 = 3`,
 and Clifford index `0`, so it is Clifford-special and not Clifford-contributing. -/
 theorem isCliffordSpecial_trivial_kleinQuartic_rat :
@@ -794,13 +878,17 @@ variable (k : Type u) [Field k]
 /-- The quadratic polynomial $Y^2 - (X^7 - 1) \in k(X)[Y]$ defining $y^2 = x^7 - 1$. -/
 noncomputable def septicCurvePoly : (RatFunc k)[X] :=
   X ^ 2 - C (algebraMap k[X] (RatFunc k) (X ^ 7 - C 1))
+
 /-- Unfolding identity for `septicCurvePoly`. -/
 theorem septicCurvePoly_def :
     septicCurvePoly k = X ^ 2 - C (algebraMap k[X] (RatFunc k) (X ^ 7 - C 1)) := rfl
+
 private theorem odd_natDegree_septic : Odd (X ^ 7 - C 1 : k[X]).natDegree := by
   rw [natDegree_X_pow_sub_C]; decide
+
 private theorem squarefree_septic (h7 : (7 : k) ≠ 0) : Squarefree (X ^ 7 - C 1 : k[X]) := by
   simpa only [map_one] using (X_pow_sub_one_separable_iff.mpr h7).squarefree
+
 /-- Over any field `k`, $Y^2 - (X^7 - 1)$ is irreducible over $k(X)$ because $X^7 - 1$ has odd
 order $-7$ at $\infty$. -/
 theorem irreducible_septicCurvePoly : Irreducible (septicCurvePoly k) := by
@@ -810,12 +898,15 @@ theorem irreducible_septicCurvePoly : Irreducible (septicCurvePoly k) := by
   simp only [Place.ord_pow, Place.ord_infty, RatFunc.intDegree_polynomial,
     natDegree_X_pow_sub_C] at hord
   norm_num at hord; omega
+
 /-- Canonical `Fact` witness that `septicCurvePoly k` is irreducible, enabling the `Field`
 instance on `HyperellipticSeptic k`. -/
 instance fact_irreducible_septicCurvePoly : Fact (Irreducible (septicCurvePoly k)) :=
   ⟨irreducible_septicCurvePoly k⟩
+
 /-- The hyperelliptic function field $F = k(x)[y] / (y^2 - (x^7 - 1))$ over a field `k`. -/
 noncomputable abbrev HyperellipticSeptic : Type u := AdjoinRoot (septicCurvePoly k)
+
 private theorem root_septicCurvePoly_sq :
     (AdjoinRoot.root (septicCurvePoly k)) ^ 2 =
       algebraMap (RatFunc k) (HyperellipticSeptic k)
@@ -823,42 +914,52 @@ private theorem root_septicCurvePoly_sq :
   have hroot := root_X_pow_sub_C_pow 2 (algebraMap k[X] (RatFunc k) (X ^ 7 - C 1))
   rw [← septicCurvePoly_def] at hroot
   simpa only [AdjoinRoot.algebraMap_eq] using hroot
+
 private theorem adjoin_root_septicCurvePoly :
     (RatFunc k)⟮AdjoinRoot.root (septicCurvePoly k)⟯ = ⊤ :=
   IntermediateField.adjoin_root_eq_top (septicCurvePoly k)
+
 private theorem finrank_hyperellipticSeptic :
     Module.finrank (RatFunc k) (HyperellipticSeptic k) = 2 :=
   finrank_ratFunc_eq_two_of_sq_eq_of_odd (odd_natDegree_septic k)
     (adjoin_root_septicCurvePoly k) (root_septicCurvePoly_sq k)
+
 /-- Scoped witness instance showing `HyperellipticSeptic k` is finite-dimensional (of degree `2`)
 over `RatFunc k`. -/
 scoped instance instFiniteDimensionalHyperellipticSeptic :
     FiniteDimensional (RatFunc k) (HyperellipticSeptic k) :=
   Module.finite_of_finrank_pos (by rw [finrank_hyperellipticSeptic k]; exact Nat.zero_lt_two)
+
 /-- `HyperellipticSeptic k` is a one-variable algebraic function field over `k`. -/
 theorem isFunctionField_hyperellipticSeptic : IsFunctionField k (HyperellipticSeptic k) :=
   isFunctionField_iff_functionField.mpr inferInstance
+
 /-- The rational coordinate $x \in k(x)[y] / (y^2 - (x^7 - 1))$. -/
 noncomputable def hyperellipticSepticCoordX : HyperellipticSeptic k :=
   algebraMap (RatFunc k) (HyperellipticSeptic k) RatFunc.X
+
 /-- `hyperellipticSepticCoordX k` is transcendental over `k`. -/
 theorem transcendental_hyperellipticSepticCoordX :
     Transcendental k (hyperellipticSepticCoordX k) :=
   (transcendental_algebraMap_iff
     (FaithfulSMul.algebraMap_injective (RatFunc k) (HyperellipticSeptic k))).mpr
       RatFunc.transcendental_X
+
 /-- `hyperellipticSepticCoordX k` is nonzero. -/
 theorem hyperellipticSepticCoordX_ne_zero : hyperellipticSepticCoordX k ≠ 0 :=
   (transcendental_hyperellipticSepticCoordX k).ne_zero
+
 private theorem isIntegrallyClosedIn_hyperellipticSeptic :
     IsIntegrallyClosedIn k (HyperellipticSeptic k) :=
   isIntegrallyClosedIn_of_sq_eq_of_odd (odd_natDegree_septic k)
     (adjoin_root_septicCurvePoly k) (root_septicCurvePoly_sq k)
+
 private theorem genus_hyperellipticSeptic (h2 : (2 : k) ≠ 0) (h7 : (7 : k) ≠ 0) :
     genus k (HyperellipticSeptic k) = 3 := by
   have h := genus_eq_of_sq_eq h2 (squarefree_septic k h7) (odd_natDegree_septic k).pos
     (adjoin_root_septicCurvePoly k) (root_septicCurvePoly_sq k)
   simpa only [natDegree_X_pow_sub_C] using h
+
 private theorem finrank_adjoin_hyperellipticSepticCoordX (h2 : (2 : k) ≠ 0) (h7 : (7 : k) ≠ 0) :
     Module.finrank k⟮hyperellipticSepticCoordX k⟯ (HyperellipticSeptic k) = 2 := by
   have : Algebra.IsSeparable (RatFunc k) (HyperellipticSeptic k) :=
@@ -881,10 +982,12 @@ private theorem finrank_adjoin_hyperellipticSepticCoordX (h2 : (2 : k) ≠ 0) (h
       (transcendental_hyperellipticSepticCoordX k), Divisor.poles_X, Divisor.degree_ofPoint,
     Place.degree_infty, Module.finrank_self, finrank_hyperellipticSeptic k, Units.val_mk0] at h
   omega
+
 /-- The regular proper curve $X_{\mathrm{hyp}}$ over `k` built as the two-chart model of
 $F = k(x)[y] / (y^2 - (x^7 - 1))$. -/
 noncomputable abbrev hyperellipticSepticCurve : Scheme.{u} :=
   twoChartModel (isFunctionField_hyperellipticSeptic k) (hyperellipticSepticCoordX_ne_zero k)
+
 /-- The hyperelliptic $g^1_2$ pencil invertible sheaf $\mathcal{O}_{X_{\mathrm{hyp}}}((x)_\infty)$
 on `hyperellipticSepticCurve k`. -/
 noncomputable def hyperellipticSepticPencilSheaf :
@@ -894,6 +997,7 @@ noncomputable def hyperellipticSepticPencilSheaf :
     ((twoChartModel.equivDivisor (transcendental_hyperellipticSepticCoordX k)).symm
       (Divisor.poles (isFunctionField_hyperellipticSeptic k)
         (Units.mk0 (hyperellipticSepticCoordX k) (hyperellipticSepticCoordX_ne_zero k))))
+
 /-- Away from characteristics `2` and `7`, `hyperellipticSepticCurve k` is a nontrivial genus-`3`
 curve whose pencil sheaf `hyperellipticSepticPencilSheaf k` has degree `2`, `h0 = 2`, `h1 = 2`,
 and Clifford index `0`, hence satisfies `IsCliffordContributing k`. -/
@@ -951,6 +1055,7 @@ theorem isCliffordContributing_hyperellipticSepticPencilSheaf
     rw [InvertibleSheaf.cliffordIndex_def, hdeg, hh0]; ring
   refine ⟨nontrivial_of_isCurveOver k, hdeg, hh0, hh1, hcliff, ?_⟩
   rw [InvertibleSheaf.isCliffordContributing_iff, hh0, hh1]; exact ⟨le_rfl, le_rfl⟩
+
 /-- **Concrete rational hyperelliptic Clifford-contributing witness** ($y^2 = x^7 - 1$ over `ℚ`):
 `hyperellipticSepticPencilSheaf ℚ` on the nontrivial genus-`3` curve `hyperellipticSepticCurve ℚ`
 has degree `2`, `h0 = 2`, `h1 = 2`, and Clifford index `0`, so it satisfies

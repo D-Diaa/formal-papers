@@ -95,6 +95,7 @@ def pointBoxIncidenceGraph {P B : Type*} (pt : P → _root_.EuclideanSpace ℝ (
     | _, _ => False
   symm := ⟨fun u v ↦ by cases u <;> cases v <;> exact id⟩
   loopless := ⟨fun u ↦ by cases u <;> exact id⟩
+
 lemma pointBoxIncidenceGraph_def {P B : Type*} (pt : P → _root_.EuclideanSpace ℝ (Fin 2))
     (bx : B → AxisBox 2) :
     pointBoxIncidenceGraph pt bx =
@@ -107,15 +108,19 @@ lemma pointBoxIncidenceGraph_def {P B : Type*} (pt : P → _root_.EuclideanSpace
         loopless := ⟨fun u ↦ by cases u <;> exact id⟩ } := by
   ext u v
   cases u <;> cases v <;> rfl
+
 @[simp] lemma pointBoxIncidenceGraph_adj_inl_inl {P B : Type*}
     (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2) (p₁ p₂ : P) :
     ¬ (pointBoxIncidenceGraph pt bx).Adj (.inl p₁) (.inl p₂) := id
+
 @[simp] lemma pointBoxIncidenceGraph_adj_inr_inr {P B : Type*}
     (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2) (b₁ b₂ : B) :
     ¬ (pointBoxIncidenceGraph pt bx).Adj (.inr b₁) (.inr b₂) := id
+
 @[simp, grind =] lemma pointBoxIncidenceGraph_adj_inl_inr {P B : Type*}
     (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2) (p : P) (b : B) :
     (pointBoxIncidenceGraph pt bx).Adj (.inl p) (.inr b) ↔ pt p ∈ (bx b).toSet := Iff.rfl
+
 @[simp, grind =] lemma pointBoxIncidenceGraph_adj_inr_inl {P B : Type*}
     (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2) (b : B) (p : P) :
     (pointBoxIncidenceGraph pt bx).Adj (.inr b) (.inl p) ↔ pt p ∈ (bx b).toSet := Iff.rfl
@@ -146,11 +151,13 @@ axis-parallel boxes, and cross-edges record point–box containment. -/
   ∃ (P B : Set V), Disjoint P B ∧ P ∪ B = Set.univ ∧ G.IsBipartiteWith P B ∧
     ∃ (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2),
       ∀ (p : P) (b : B), G.Adj p.1 b.1 ↔ pt p ∈ (bx b).toSet
+
 lemma isPointBoxIncidenceGraph_def {V : Type*} (G : SimpleGraph V) :
     IsPointBoxIncidenceGraph G ↔
       ∃ (P B : Set V), Disjoint P B ∧ P ∪ B = Set.univ ∧ G.IsBipartiteWith P B ∧
         ∃ (pt : P → _root_.EuclideanSpace ℝ (Fin 2)) (bx : B → AxisBox 2),
           ∀ (p : P) (b : B), G.Adj p.1 b.1 ↔ pt p ∈ (bx b).toSet := Iff.rfl
+
 @[grind =] lemma isPointBoxIncidenceGraph_iff {V : Type*} {G : SimpleGraph V} :
     IsPointBoxIncidenceGraph G ↔
       ∃ (P B : Set V), Disjoint P B ∧ P ∪ B = Set.univ ∧ G.IsBipartiteWith P B ∧
@@ -206,8 +213,10 @@ theorem Iso.isPointBoxIncidenceGraph_iff {V W : Type*} {G : SimpleGraph V} {H : 
 
 /-- The graph class of planar point–box incidence graphs. -/
 @[expose] def pointBoxIncidenceClass : GraphClass := fun ⦃_⦄ G ↦ IsPointBoxIncidenceGraph G
+
 lemma pointBoxIncidenceClass_def :
     pointBoxIncidenceClass = fun ⦃_⦄ G ↦ IsPointBoxIncidenceGraph G := rfl
+
 @[simp, grind =] lemma pointBoxIncidenceClass_apply {V : Type} (G : SimpleGraph V) :
     pointBoxIncidenceClass G ↔ IsPointBoxIncidenceGraph G := Iff.rfl
 

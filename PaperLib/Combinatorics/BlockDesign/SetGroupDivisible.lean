@@ -91,8 +91,10 @@ theorem isSetGDD_iff_forall_pair [DecidableEq X] {groups blocks : Finset (Finset
 for every block `A ∈ blocks`. -/
 def IsKSetGDD (K : Set ℕ) (groups blocks : Finset (Finset X)) : Prop :=
   IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A ∈ K
+
 lemma isKSetGDD_def (K : Set ℕ) (groups blocks : Finset (Finset X)) :
     IsKSetGDD K groups blocks ↔ IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A ∈ K := Iff.rfl
+
 @[simp, grind =] lemma isKSetGDD_iff {K : Set ℕ} {groups blocks : Finset (Finset X)} :
     IsKSetGDD K groups blocks ↔ IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A ∈ K := Iff.rfl
 
@@ -100,8 +102,10 @@ lemma isKSetGDD_def (K : Set ℕ) (groups blocks : Finset (Finset X)) :
 if `#A = k` for every block `A ∈ blocks`. -/
 def IsUniformSetGDD (k : ℕ) (groups blocks : Finset (Finset X)) : Prop :=
   IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A = k
+
 lemma isUniformSetGDD_def (k : ℕ) (groups blocks : Finset (Finset X)) :
     IsUniformSetGDD k groups blocks ↔ IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A = k := Iff.rfl
+
 @[simp, grind =] lemma isUniformSetGDD_iff {k : ℕ} {groups blocks : Finset (Finset X)} :
     IsUniformSetGDD k groups blocks ↔ IsSetGDD groups blocks ∧ ∀ A ∈ blocks, #A = k := Iff.rfl
 
@@ -111,10 +115,13 @@ theorem isUniformSetGDD_iff_isKSetGDD_singleton {k : ℕ} {groups blocks : Finse
 
 /-- The *group-type multiset* (`BlockDesign.groupType`) of `groups : Finset (Finset X)`. -/
 def groupType (groups : Finset (Finset X)) : Multiset ℕ := groups.val.map Finset.card
+
 lemma groupType_def (groups : Finset (Finset X)) : groupType groups = groups.val.map Finset.card :=
   rfl
+
 @[simp, grind =] lemma card_groupType (groups : Finset (Finset X)) :
     (groupType groups).card = #groups := by simp [groupType]
+
 @[simp, grind =] lemma sum_groupType (groups : Finset (Finset X)) :
     (groupType groups).sum = ∑ G ∈ groups, #G := rfl
 
@@ -127,8 +134,10 @@ theorem IsParallelClass.sum_groupType_eq_card [Fintype X] {groups : Finset (Fins
 if `#groups = u` and every `G ∈ groups` has `#G = 2`. -/
 def HasGroupTypeTwoPow (u : ℕ) (groups : Finset (Finset X)) : Prop :=
   #groups = u ∧ ∀ G ∈ groups, #G = 2
+
 lemma hasGroupTypeTwoPow_def (u : ℕ) (groups : Finset (Finset X)) :
     HasGroupTypeTwoPow u groups ↔ #groups = u ∧ ∀ G ∈ groups, #G = 2 := Iff.rfl
+
 @[simp, grind =] lemma hasGroupTypeTwoPow_iff {u : ℕ} {groups : Finset (Finset X)} :
     HasGroupTypeTwoPow u groups ↔ #groups = u ∧ ∀ G ∈ groups, #G = 2 := Iff.rfl
 
@@ -151,10 +160,12 @@ theorem IsParallelClass.card_eq_of_hasGroupTypeTwoPow [Fintype X] {u : ℕ}
 `groups.erase G₀` has uniform exponential type $2^u$. -/
 def HasGroupTypeTwoPowOne (u m : ℕ) (groups : Finset (Finset X)) : Prop :=
   ∃ G₀ ∈ groups, #G₀ = m ∧ @HasGroupTypeTwoPow X u (by classical exact groups.erase G₀)
+
 lemma hasGroupTypeTwoPowOne_def (u m : ℕ) (groups : Finset (Finset X)) :
     HasGroupTypeTwoPowOne u m groups ↔
       ∃ G₀ ∈ groups, #G₀ = m ∧ @HasGroupTypeTwoPow X u (by classical exact groups.erase G₀) :=
   Iff.rfl
+
 @[simp, grind =] lemma hasGroupTypeTwoPowOne_iff [DecidableEq X] {u m : ℕ}
     {groups : Finset (Finset X)} : HasGroupTypeTwoPowOne u m groups ↔
       ∃ G₀ ∈ groups, #G₀ = m ∧ HasGroupTypeTwoPow u (groups.erase G₀) := by
@@ -202,10 +213,12 @@ def IsAdmissibleFourGDDParam (u m : ℕ) : Prop :=
   6 ≤ u ∧ u % 3 = 0 ∧ m % 3 = 2 ∧ 2 ≤ m ∧ m ≤ u - 1 ∧
     (u, m) ≠ (6, 5) ∧ (u, m) ≠ (21, 17) ∧ (u, m) ≠ (33, 23) ∧
     (u, m) ≠ (33, 29) ∧ (u, m) ≠ (39, 35) ∧ (u, m) ≠ (57, 44)
+
 lemma isAdmissibleFourGDDParam_def (u m : ℕ) :
     IsAdmissibleFourGDDParam u m ↔ 6 ≤ u ∧ u % 3 = 0 ∧ m % 3 = 2 ∧ 2 ≤ m ∧ m ≤ u - 1 ∧
       (u, m) ≠ (6, 5) ∧ (u, m) ≠ (21, 17) ∧ (u, m) ≠ (33, 23) ∧
       (u, m) ≠ (33, 29) ∧ (u, m) ≠ (39, 35) ∧ (u, m) ≠ (57, 44) := Iff.rfl
+
 @[simp, grind =] lemma isAdmissibleFourGDDParam_iff {u m : ℕ} :
     IsAdmissibleFourGDDParam u m ↔ 6 ≤ u ∧ u % 3 = 0 ∧ m % 3 = 2 ∧ 2 ≤ m ∧ m ≤ u - 1 ∧
       (u, m) ≠ (6, 5) ∧ (u, m) ≠ (21, 17) ∧ (u, m) ≠ (33, 23) ∧
@@ -592,18 +605,24 @@ theorem hasGroupTypeTwoPowOne_gddTwoPowSeven : HasGroupTypeTwoPowOne 6 2 gddTwoP
 
 private def predA (s : ZMod 7) (p : ZMod 7 × ZMod 2) : Bool :=
   p == (s + 1, 0) || p == (s + 2, 0) || p == (s + 4, 0) || p == (s, 1)
+
 private def predB (s : ZMod 7) (p : ZMod 7 × ZMod 2) : Bool :=
   p == (s, 0) || p == (s + 1, 1) || p == (s + 2, 1) || p == (s + 4, 1)
+
 private lemma mem_gddBlockA_iff (s : ZMod 7) (p : ZMod 7 × ZMod 2) :
     p ∈ gddBlockA s ↔ predA s p = true := by
   simp only [gddBlockA, predA, mem_insert, mem_singleton, Bool.or_eq_true, beq_iff_eq]; tauto
+
 private lemma mem_gddBlockB_iff (s : ZMod 7) (p : ZMod 7 × ZMod 2) :
     p ∈ gddBlockB s ↔ predB s p = true := by
   simp only [gddBlockB, predB, mem_insert, mem_singleton, Bool.or_eq_true, beq_iff_eq]; tauto
+
 private lemma gddBlockA_inj : Function.Injective gddBlockA := fun s t hst ↦ by
   have hp := (mem_gddBlockA_iff t (s, 1)).mp (hst ▸ by simp [gddBlockA]); revert s t hp; decide
+
 private lemma gddBlockB_inj : Function.Injective gddBlockB := fun s t hst ↦ by
   have hp := (mem_gddBlockB_iff t (s, 0)).mp (hst ▸ by simp [gddBlockB]); revert s t hp; decide
+
 private lemma disjoint_image_gddBlock : Disjoint (univ.image gddBlockA) (univ.image gddBlockB) := by
   rw [disjoint_left]; rintro _ hA₁ hA₂
   rcases mem_image.mp hA₁ with ⟨s, -, rfl⟩; rcases mem_image.mp hA₂ with ⟨t, -, hst⟩

@@ -149,19 +149,25 @@ theorem blockTau_def (A : Matrix (Fin n) (Fin n) R) : blockTau A = Matrix.fromBl
 
 @[simp, grind =] theorem blockTau_inl_inl (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     blockTau A (Sum.inl i) (Sum.inl j) = 0 := rfl
+
 @[simp, grind =] theorem blockTau_inl_inr (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     blockTau A (Sum.inl i) (Sum.inr j) = A i j := rfl
+
 @[simp, grind =] theorem blockTau_inr_inl (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     blockTau A (Sum.inr i) (Sum.inl j) = (1 : Matrix (Fin n) (Fin n) R) i j := rfl
+
 @[simp, grind =] theorem blockTau_inr_inr (A : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     blockTau A (Sum.inr i) (Sum.inr j) = 0 := rfl
 
 @[simp] theorem toBlocks₁₁_blockTau (A : Matrix (Fin n) (Fin n) R) :
     (blockTau A).toBlocks₁₁ = 0 := rfl
+
 @[simp] theorem toBlocks₁₂_blockTau (A : Matrix (Fin n) (Fin n) R) :
     (blockTau A).toBlocks₁₂ = A := rfl
+
 @[simp] theorem toBlocks₂₁_blockTau (A : Matrix (Fin n) (Fin n) R) :
     (blockTau A).toBlocks₂₁ = 1 := rfl
+
 @[simp] theorem toBlocks₂₂_blockTau (A : Matrix (Fin n) (Fin n) R) :
     (blockTau A).toBlocks₂₂ = 0 := rfl
 
@@ -239,11 +245,14 @@ theorem interleaveZero_def {n : ℕ} {R : Type*} [Zero R] (c : Fin n → R) (m :
 
 @[simp, grind =] theorem interleaveEquiv_inr {n : ℕ} (k : Fin n) :
     interleaveEquiv n (Sum.inr k) = ⟨2 * k.val, by omega⟩ := rfl
+
 @[simp, grind =] theorem interleaveEquiv_inl {n : ℕ} (k : Fin n) :
     interleaveEquiv n (Sum.inl k) = ⟨2 * k.val + 1, by omega⟩ := rfl
+
 @[simp] theorem interleaveEquiv_symm_even {n : ℕ} (k : Fin n) :
     (interleaveEquiv n).symm ⟨2 * k.val, by omega⟩ = Sum.inr k :=
   (interleaveEquiv n).symm_apply_apply (Sum.inr k)
+
 @[simp] theorem interleaveEquiv_symm_odd {n : ℕ} (k : Fin n) :
     (interleaveEquiv n).symm ⟨2 * k.val + 1, by omega⟩ = Sum.inl k :=
   (interleaveEquiv n).symm_apply_apply (Sum.inl k)
@@ -254,8 +263,10 @@ theorem interleaveZero_def {n : ℕ} {R : Type*} [Zero R] (c : Fin n → R) (m :
 
 theorem interleavePerm_def (n : ℕ) :
     interleavePerm n = (interleaveEquiv n).symm.trans (finSumFinTwoMulEquiv n) := rfl
+
 @[simp] theorem interleavePerm_apply {n : ℕ} (i : Fin (2 * n)) :
     interleavePerm n i = finSumFinTwoMulEquiv n ((interleaveEquiv n).symm i) := rfl
+
 @[simp] theorem interleavePerm_symm_apply {n : ℕ} (i : Fin (2 * n)) :
     (interleavePerm n).symm i = interleaveEquiv n ((finSumFinTwoMulEquiv n).symm i) := rfl
 

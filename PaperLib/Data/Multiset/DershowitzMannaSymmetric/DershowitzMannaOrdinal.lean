@@ -589,6 +589,7 @@ private inductive RawTree : Type | node (children : List RawTree)
 
 mutual
   private def RawTree.depth : RawTree → ℕ | .node cs => 1 + rawTreeListDepth cs
+
   private def rawTreeListDepth : List RawTree → ℕ
     | [] => 0 | c :: cs => max c.depth (rawTreeListDepth cs)
 end
@@ -619,6 +620,7 @@ mutual
   private inductive RawEquiv : RawTree → RawTree → Prop
     | node {cs₁ cs₁' cs₂ : List RawTree} :
         List.Perm cs₁ cs₁' → RawEquivList cs₁' cs₂ → RawEquiv (.node cs₁) (.node cs₂)
+
   private inductive RawEquivList : List RawTree → List RawTree → Prop
     | nil : RawEquivList [] []
     | cons {x y : RawTree} {xs ys : List RawTree} :
@@ -652,6 +654,7 @@ mutual
   private lemma rawEquiv_symm : ∀ {t₁ t₂ : RawTree}, RawEquiv t₁ t₂ → RawEquiv t₂ t₁
     | _, _, .node hp hl =>
       let ⟨_, hp', hl'⟩ := rawEquivList_perm_right hp.symm (rawEquivList_symm hl); .node hp' hl'
+
   private lemma rawEquivList_symm :
       ∀ {l₁ l₂ : List RawTree}, RawEquivList l₁ l₂ → RawEquivList l₂ l₁
     | _, _, .nil => .nil | _, _, .cons h₁ h₂ => .cons (rawEquiv_symm h₁) (rawEquivList_symm h₂)
@@ -663,6 +666,7 @@ mutual
     | _, _, _, .node hp₁₂ hl₁₂, .node hp₂₃ hl₂₃ =>
       let ⟨_, hp', hl'⟩ := rawEquivList_perm_right hp₂₃ hl₁₂
       .node (hp₁₂.trans hp') (rawEquivList_trans hl' hl₂₃)
+
   private lemma rawEquivList_trans :
       ∀ {l₁ l₂ l₃ : List RawTree}, RawEquivList l₁ l₂ → RawEquivList l₂ l₃ → RawEquivList l₁ l₃
     | _, _, _, .nil, .nil => .nil
@@ -678,6 +682,7 @@ mutual
   private lemma rawEquiv_depth : ∀ {t₁ t₂ : RawTree}, RawEquiv t₁ t₂ → t₁.depth = t₂.depth
     | _, _, .node hp hl => by simp only [RawTree.depth]; rw [rawTreeListDepth_perm hp,
       rawEquivList_depth hl]
+
   private lemma rawEquivList_depth :
       ∀ {l₁ l₂ : List RawTree}, RawEquivList l₁ l₂ → rawTreeListDepth l₁ = rawTreeListDepth l₂
     | _, _, .nil => rfl
@@ -692,10 +697,14 @@ def NestedMultiset : Type := Quotient rawTreeSetoid
 namespace NestedMultiset
 
 private def mkRaw (r : RawTree) : NestedMultiset := Quotient.mk rawTreeSetoid r
+
 private noncomputable def outRaw (t : NestedMultiset) : RawTree := @Quotient.out _ rawTreeSetoid t
+
 private lemma mkRaw_outRaw (t : NestedMultiset) : mkRaw (outRaw t) = t := @Quotient.out_eq _ _ t
+
 private lemma mkRaw_sound {a b : RawTree} (h : RawEquiv a b) : mkRaw a = mkRaw b :=
   Quotient.sound h
+
 private lemma mkRaw_exact {a b : RawTree} (h : mkRaw a = mkRaw b) : RawEquiv a b :=
   Quotient.exact h
 
@@ -1259,9 +1268,13 @@ example : Multiset.IsDershowitzMannaLT ({1, 1} : Multiset ℕ) {2} ∧
   ⟨hdm, by decide, multiset_sum_lt_of_dmLT (by decide) hdm⟩
 
 private noncomputable def nmZero : NestedMultiset := 0
+
 private noncomputable def nmOne : NestedMultiset := NestedMultiset.node {nmZero}
+
 private noncomputable def nmTwo : NestedMultiset := NestedMultiset.node {nmZero, nmZero}
+
 private noncomputable def nmOmega : NestedMultiset := NestedMultiset.node {nmOne}
+
 private noncomputable def nmOmegaPowOmega : NestedMultiset := NestedMultiset.node {nmOmega}
 
 example :

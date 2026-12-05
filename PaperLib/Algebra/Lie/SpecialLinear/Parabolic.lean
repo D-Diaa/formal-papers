@@ -41,14 +41,18 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 private theorem isUnit_inv_mul {R : Type*} [CommRing R] {a : R} (ha : IsUnit a) :
     ha.unit.inv * a = 1 := by have h := ha.unit.inv_val; rwa [ha.unit_spec] at h
+
 private theorem mul_isUnit_inv {R : Type*} [CommRing R] {a : R} (ha : IsUnit a) :
     a * ha.unit.inv = 1 := by have h := ha.unit.val_inv; rwa [ha.unit_spec] at h
+
 private theorem val_sum {n R ι : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     (s : Finset ι) (f : ι → sl n R) : (∑ i ∈ s, f i).val = ∑ i ∈ s, (f i).val := by
   change (sl n R).incl (∑ i ∈ s, f i) = _; simp only [map_sum, LieSubalgebra.coe_incl]
+
 private theorem subsingleton_of_isEmpty {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     [IsEmpty n] (f : LieSubalgebra R (sl n R)) : Subsingleton f :=
   ⟨fun _ _ ↦ Subtype.ext <| Subtype.ext <| Matrix.ext fun i ↦ isEmptyElim i⟩
+
 private theorem card_filter_lt_fin {m k : ℕ} (hk : k ≤ m) :
     (Finset.univ.filter fun j : Fin m ↦ j.val < k).card = k := by
   suffices h : (Finset.univ.filter fun j : Fin m ↦ j.val < k).card = (Finset.range k).card by
@@ -64,38 +68,47 @@ variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
 variable (n R) in
 /-- The diagonal Cartan subalgebra of `sl n R`, pulled back from `TauCeti.diagonalCartan`. -/
 def diagonalCartan : LieSubalgebra R (sl n R) := (TauCeti.diagonalCartan R n).comap (sl n R).incl
+
 variable (n R) in
 /-- Definitional unfolding of `diagonalCartan`. -/
 theorem diagonalCartan_def :
     diagonalCartan n R = (TauCeti.diagonalCartan R n).comap (sl n R).incl := rfl
+
 /-- Membership in `diagonalCartan n R` is equivalent to `Matrix.IsDiag`. -/
 @[simp] theorem mem_diagonalCartan_iff {X : sl n R} : X ∈ diagonalCartan n R ↔ X.val.IsDiag := by
   rw [diagonalCartan, LieSubalgebra.mem_comap, TauCeti.mem_diagonalCartan_iff_isDiag]; rfl
+
 /-- Entrywise characterization of membership in `diagonalCartan n R`. -/
 theorem mem_diagonalCartan_iff_apply {X : sl n R} :
     X ∈ diagonalCartan n R ↔ ∀ i j : n, i ≠ j → X.val i j = 0 :=
   mem_diagonalCartan_iff.trans ⟨fun h _ _ hij ↦ h hij, fun h _ _ hij ↦ h _ _ hij⟩
+
 /-- On `Fin (r + 1)`, `diagonalCartan` coincides with `TauCeti.specialLinearDiagonalCartan`. -/
 theorem diagonalCartan_fin_succ_eq_specialLinearDiagonalCartan (r : ℕ) (A : Type*) [CommRing A] :
     diagonalCartan (Fin (r + 1)) A = TauCeti.specialLinearDiagonalCartan r A := by ext X; simp
+
 /-- Two elements of `diagonalCartan n R` have vanishing Lie bracket in `sl n R`. -/
 theorem lie_eq_zero_of_mem_diagonalCartan {X Y : sl n R}
     (hX : X ∈ diagonalCartan n R) (hY : Y ∈ diagonalCartan n R) : ⁅X, Y⁆ = 0 :=
   Subtype.ext <| TauCeti.lie_eq_zero_of_isDiag
     (mem_diagonalCartan_iff.mp hX) (mem_diagonalCartan_iff.mp hY)
+
 /-- The diagonal Cartan subalgebra of `sl n R` is abelian. -/
 instance instIsLieAbelianDiagonalCartan : IsLieAbelian (diagonalCartan n R) where
   trivial X Y := Subtype.ext <| lie_eq_zero_of_mem_diagonalCartan X.2 Y.2
+
 /-- Entrywise adjoint action of a diagonal element of `sl n R`. -/
 theorem lie_apply_of_mem_diagonalCartan {X : sl n R} (hX : X ∈ diagonalCartan n R)
     (Y : sl n R) (a b : n) : ⁅X, Y⁆.val a b = (X.val a a - X.val b b) * Y.val a b :=
   TauCeti.lie_apply_of_mem_diagonalCartan
     (TauCeti.mem_diagonalCartan_iff_isDiag.mpr (mem_diagonalCartan_iff.mp hX)) Y.val a b
+
 /-- A diagonal element acts on `single i j hij c` by `X_{ii} - X_{jj}`. -/
 theorem lie_single_of_mem_diagonalCartan {X : sl n R} (hX : X ∈ diagonalCartan n R)
     {i j : n} (hij : i ≠ j) (c : R) :
     ⁅X, single i j hij c⁆ = (X.val i i - X.val j j) • single i j hij c :=
   lie_single_of_isDiag (mem_diagonalCartan_iff.mp hX) hij c
+
 /-- Entrywise formula for bracketing `X : sl n R` on the right by `single u v huv r`. -/
 theorem lie_single_right_apply (X : sl n R) {u v : n} (huv : u ≠ v) (r : R) (a b : n) :
     ⁅X, single u v huv r⁆.val a b =
@@ -103,43 +116,54 @@ theorem lie_single_right_apply (X : sl n R) {u v : n} (huv : u ≠ v) (r : R) (a
   rw [sl_bracket, val_single, Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]; congr 1
   · by_cases h : v = b <;> simp [Matrix.single_apply, h]
   · by_cases h : u = a <;> simp [Matrix.single_apply, h]
+
 /-- Every coroot `singleSubSingle i j r` lies in `diagonalCartan n R`. -/
 theorem singleSubSingle_mem_diagonalCartan (i j : n) (r : R) :
     singleSubSingle i j r ∈ diagonalCartan n R := by
   rw [mem_diagonalCartan_iff, val_singleSubSingle]
   exact TauCeti.mem_diagonalCartan_iff_isDiag.mp <| (TauCeti.diagonalCartan R n).sub_mem
     (TauCeti.single_self_mem_diagonalCartan i r) (TauCeti.single_self_mem_diagonalCartan j r)
+
 /-- A nonzero off-diagonal root vector does not lie in `diagonalCartan n R`. -/
 theorem single_not_mem_diagonalCartan {i j : n} (hij : i ≠ j) {r : R} (hr : r ≠ 0) :
     single i j hij r ∉ diagonalCartan n R := fun h ↦
   hr (by simpa [val_single] using mem_diagonalCartan_iff_apply.mp h i j hij)
+
 /-- The diagonal part of `X : sl n R`, as an `R`-linear endomorphism. -/
 def diagPart : sl n R →ₗ[R] sl n R where
   toFun X := ⟨Matrix.diagonal (Matrix.diag X.val), by
     rw [mem_sl_iff, Matrix.trace_diagonal]; exact mem_sl_iff.mp X.2⟩
   map_add' _ _ := Subtype.ext <| Matrix.ext fun i j ↦ by by_cases h : i = j <;> simp [h]
   map_smul' _ _ := Subtype.ext <| Matrix.ext fun i j ↦ by by_cases h : i = j <;> simp [h]
+
 /-- Underlying matrix of `diagPart X`. -/
 @[simp] theorem diagPart_val (X : sl n R) :
     (diagPart X).val = Matrix.diagonal (Matrix.diag X.val) := rfl
+
 /-- `diagPart X` lies in `diagonalCartan n R`. -/
 theorem diagPart_mem_diagonalCartan (X : sl n R) : diagPart X ∈ diagonalCartan n R :=
   mem_diagonalCartan_iff.mpr (Matrix.isDiag_diagonal _)
+
 /-- The off-diagonal part `X - diagPart X` of `X : sl n R`, as an `R`-linear endomorphism. -/
 def offDiagPart : sl n R →ₗ[R] sl n R := LinearMap.id - diagPart
+
 /-- Identity `diagPart X + offDiagPart X = X`. -/
 theorem diagPart_add_offDiagPart (X : sl n R) : diagPart X + offDiagPart X = X := by
   simp [offDiagPart]
+
 /-- Diagonal entries of `offDiagPart X` vanish. -/
 @[simp] theorem offDiagPart_apply_diag (X : sl n R) (i : n) : (offDiagPart X).val i i = 0 := by
   simp [offDiagPart]
+
 /-- Off-diagonal entries of `offDiagPart X` agree with `X`. -/
 @[simp] theorem offDiagPart_apply_of_ne (X : sl n R) {i j : n} (hij : i ≠ j) :
     (offDiagPart X).val i j = X.val i j := by simp [offDiagPart, Matrix.diagonal_apply_ne _ hij]
+
 /-- `offDiagPart X` belongs to `TauCeti.specialLinearOffDiagonal n R`. -/
 theorem offDiagPart_mem_specialLinearOffDiagonal (X : sl n R) :
     offDiagPart X ∈ TauCeti.specialLinearOffDiagonal n R :=
   (TauCeti.mem_specialLinearOffDiagonal_iff n R _).mpr (offDiagPart_apply_diag X)
+
 /-- Expansion of `offDiagPart X` as a sum of off-diagonal matrix units `single`. -/
 theorem offDiagPart_eq_sum_single (X : sl n R) :
     offDiagPart X = ∑ i : n, ∑ j : n, if h : i ≠ j then single i j h (X.val i j) else 0 := by
@@ -155,53 +179,66 @@ theorem offDiagPart_eq_sum_single (X : sl n R) :
         split_ifs with h <;> simp [val_single, hia]) (by simp),
       Finset.sum_eq_single b (fun j _ hjb ↦ by split_ifs with h <;> simp [val_single, hjb])
         (by simp)]; simp [hab, val_single]
+
 /-- The coordinate linear functional `e_{ij}^* : sl n R →ₗ[R] R` sending `X` to `X.val i j`. -/
 def entryDual (i j : n) : Dual R (sl n R) where
   toFun X := X.val i j; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Evaluation of `entryDual i j` on `X : sl n R`. -/
 @[simp] theorem entryDual_apply (i j : n) (X : sl n R) : entryDual i j X = X.val i j := rfl
+
 /-- Evaluation of `entryDual` on an off-diagonal root vector `single`. -/
 theorem entryDual_single (i j a b : n) (hab : a ≠ b) (r : R) :
     entryDual i j (single a b hab r) = if a = i ∧ b = j then r else 0 := by
   simp [val_single, Matrix.single_apply]
+
 /-- Evaluation of `entryDual` on `singleSubSingle`. -/
 theorem entryDual_singleSubSingle (i j a b : n) (r : R) :
     entryDual i j (singleSubSingle a b r) =
       (if a = i ∧ a = j then r else 0) - (if b = i ∧ b = j then r else 0) := by
   simp [val_singleSubSingle, Matrix.single_apply]
+
 /-- Off-diagonal coordinate functionals vanish on `diagonalCartan n R`. -/
 theorem entryDual_eq_zero_of_mem_diagonalCartan {i j : n} (hij : i ≠ j)
     {X : sl n R} (hX : X ∈ diagonalCartan n R) : entryDual i j X = 0 :=
   mem_diagonalCartan_iff_apply.mp hX i j hij
+
 /-- The sum of the diagonal coordinate functionals vanishes identically on `sl n R`. -/
 theorem sum_entryDual_diag (X : sl n R) : ∑ i : n, entryDual i i X = 0 := mem_sl_iff.mp X.2
+
 /-- Traceless diagonal unit `E_{ii} - (card n)⁻¹ • I_n` for `hu : IsUnit (Fintype.card n : R)`. -/
 noncomputable def tracelessDiagUnit (hu : IsUnit (Fintype.card n : R)) (i : n) : sl n R :=
   ⟨Matrix.single i i (1 : R) - hu.unit.inv • (1 : Matrix n n R), by
     rw [mem_sl_iff, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_single_eq_same,
       Matrix.trace_one, smul_eq_mul, isUnit_inv_mul hu, sub_self]⟩
+
 /-- Underlying matrix of `tracelessDiagUnit hu i`. -/
 theorem tracelessDiagUnit_val (hu : IsUnit (Fintype.card n : R)) (i : n) :
     (tracelessDiagUnit hu i).val =
       Matrix.single i i (1 : R) - hu.unit.inv • (1 : Matrix n n R) := rfl
+
 /-- Entrywise evaluation of `tracelessDiagUnit hu i`. -/
 theorem tracelessDiagUnit_apply (hu : IsUnit (Fintype.card n : R)) (i a b : n) :
     (tracelessDiagUnit hu i).val a b =
       (if i = a ∧ i = b then (1 : R) else 0) - if a = b then hu.unit.inv else 0 := by
   by_cases h : a = b <;> simp [tracelessDiagUnit_val, Matrix.single_apply, h]
+
 /-- Diagonal entry of `tracelessDiagUnit hu i`. -/
 @[simp] theorem tracelessDiagUnit_apply_diag (hu : IsUnit (Fintype.card n : R)) (i a : n) :
     (tracelessDiagUnit hu i).val a a = (if i = a then (1 : R) else 0) - hu.unit.inv := by
   simp [tracelessDiagUnit_apply]
+
 /-- Off-diagonal entries of `tracelessDiagUnit hu i` vanish. -/
 @[simp] theorem tracelessDiagUnit_apply_of_ne (hu : IsUnit (Fintype.card n : R)) (i : n)
     {a b : n} (hab : a ≠ b) : (tracelessDiagUnit hu i).val a b = 0 := by
   rw [tracelessDiagUnit_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hab, sub_zero,
     ite_eq_right_iff]; exact fun ⟨h1, h2⟩ ↦ absurd (h1.symm.trans h2) hab
+
 /-- Every `tracelessDiagUnit hu i` lies in `diagonalCartan n R`. -/
 theorem tracelessDiagUnit_mem_diagonalCartan (hu : IsUnit (Fintype.card n : R)) (i : n) :
     tracelessDiagUnit hu i ∈ diagonalCartan n R :=
   mem_diagonalCartan_iff_apply.mpr fun _ _ hab ↦ tracelessDiagUnit_apply_of_ne hu i hab
+
 /-- The sum of all `tracelessDiagUnit hu i` is zero. -/
 theorem sum_tracelessDiagUnit (hu : IsUnit (Fintype.card n : R)) :
     ∑ i : n, tracelessDiagUnit hu i = 0 := by
@@ -211,10 +248,12 @@ theorem sum_tracelessDiagUnit (hu : IsUnit (Fintype.card n : R)) :
       Finset.mem_univ, ↓reduceIte, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
       mul_isUnit_inv hu, sub_self]
   · exact Finset.sum_eq_zero fun i _ ↦ tracelessDiagUnit_apply_of_ne hu i hab
+
 /-- The difference of two traceless diagonal units is `singleSubSingle i j 1`. -/
 theorem tracelessDiagUnit_sub_tracelessDiagUnit (hu : IsUnit (Fintype.card n : R)) (i j : n) :
     tracelessDiagUnit hu i - tracelessDiagUnit hu j = singleSubSingle i j 1 := Subtype.ext <| by
   rw [Submodule.coe_sub, val_singleSubSingle, tracelessDiagUnit_val, tracelessDiagUnit_val]; abel
+
 /-- Adjoint action of `tracelessDiagUnit hu i` on `single a b hab r`. -/
 theorem lie_tracelessDiagUnit_single (hu : IsUnit (Fintype.card n : R)) (i : n)
     {a b : n} (hab : a ≠ b) (r : R) :
@@ -255,24 +294,28 @@ private def entryPatternEquiv {P : n → n → Prop} [DecidableRel P] (hP : ∀ 
     · exact ((hf X.1).mp X.2 i j hp).symm
   right_inv g := funext fun p ↦ by
     simp only [Matrix.of_apply]; rw [dite_eq_right p.2.1, dite_eq_left p.2.2]
+
 private def diagonalCartanEquiv (i₀ : n) : diagonalCartan n R ≃ₗ[R] ({k : n // k ≠ i₀} → R) :=
   (entryPatternEquiv (P := Eq) (fun _ ↦ rfl) (diagonalCartan n R)
     (fun _ ↦ mem_diagonalCartan_iff_apply) i₀).trans (LinearEquiv.funCongrLeft R R
       ⟨fun k ↦ ⟨(k.1, k.1), fun h ↦ k.2 (congrArg Prod.fst h), rfl⟩,
        fun p ↦ ⟨p.1.1, fun h ↦ p.2.1 (Prod.ext h (p.2.2.symm.trans h))⟩,
        fun _ ↦ rfl, fun p ↦ Subtype.ext (Prod.ext rfl p.2.2)⟩)
+
 /-- `diagonalCartan n R` is a free `R`-module for every finite index type `n`. -/
 instance instModuleFreeDiagonalCartan : Module.Free R (diagonalCartan n R) := by
   by_cases hn : Nonempty n
   · obtain ⟨i₀⟩ := hn; exact Module.Free.of_equiv (diagonalCartanEquiv (R := R) i₀).symm
   · have : IsEmpty n := not_nonempty_iff.mp hn
     have := subsingleton_of_isEmpty (diagonalCartan n R); infer_instance
+
 /-- `diagonalCartan n R` is a finite `R`-module for every finite index type `n`. -/
 instance instModuleFiniteDiagonalCartan : Module.Finite R (diagonalCartan n R) := by
   by_cases hn : Nonempty n
   · obtain ⟨i₀⟩ := hn; exact Module.Finite.equiv (diagonalCartanEquiv (R := R) i₀).symm
   · have : IsEmpty n := not_nonempty_iff.mp hn
     have := subsingleton_of_isEmpty (diagonalCartan n R); infer_instance
+
 /-- Over any ring with `StrongRankCondition`, `finrank R (diagonalCartan n R) = card n - 1`. -/
 theorem finrank_diagonalCartan [StrongRankCondition R] :
     Module.finrank R (diagonalCartan n R) = Fintype.card n - 1 := by
@@ -282,6 +325,7 @@ theorem finrank_diagonalCartan [StrongRankCondition R] :
   · have : IsEmpty n := not_nonempty_iff.mp hn
     have := subsingleton_of_isEmpty (diagonalCartan n R)
     rw [Module.finrank_zero_of_subsingleton, Fintype.card_eq_zero]
+
 /-- Untruncated rank formula `finrank R (diagonalCartan n R) + 1 = Fintype.card n`. -/
 theorem finrank_diagonalCartan_add_one [StrongRankCondition R] [Nonempty n] :
     Module.finrank R (diagonalCartan n R) + 1 = Fintype.card n := by
@@ -305,11 +349,14 @@ def rootWeight (i j : n) : Dual R (diagonalCartan n R) where
     change (X.val.val i i + Y.val.val i i) - (X.val.val j j + Y.val.val j j) = _; ring
   map_smul' c X := by
     change (c * X.val.val i i) - (c * X.val.val j j) = c * (X.val.val i i - X.val.val j j); ring
+
 /-- Evaluation of `rootWeight i j` on a diagonal matrix. -/
 @[simp] theorem rootWeight_apply (i j : n) (H : diagonalCartan n R) :
     rootWeight i j H = H.val.val i i - H.val.val j j := rfl
+
 /-- Diagonal root weight `α_{ii}` vanishes. -/
 @[simp] theorem rootWeight_self (i : n) : rootWeight (R := R) i i = 0 := by ext H; simp
+
 /-- For distinct `i ≠ j`, `rootWeight i j ≠ 0` when `card n ≠ 2` or `(2 : R) ≠ 0`. -/
 theorem rootWeight_ne_zero_of_ne [Nontrivial R]
     (hcard : Fintype.card n ≠ 2 ∨ (2 : R) ≠ 0) {i j : n} (hij : i ≠ j) :
@@ -377,11 +424,13 @@ theorem rootWeight_ne_of_ne (h2 : (2 : K) ≠ 0) (h3 : Fintype.card n ≠ 3 ∨ 
               zero_sub] at h; exact h3nz (by linear_combination h)
         · have h := hw i a; simp only [w, hij, hab, hia, Ne.symm hia, hib, Ne.symm hja,
             ↓reduceIte, sub_zero, zero_sub] at h; exact h2 (by linear_combination h)
+
 /-- The `lam`-weight component of `X : sl n K` relative to `diagonalCartan n K`. -/
 noncomputable def weightComponent (lam : Dual K (diagonalCartan n K)) (X : sl n K) : sl n K := by
   classical
   exact (if lam = 0 then diagPart X else 0) + ∑ i : n, ∑ j : n,
     if h : i ≠ j then if rootWeight (R := K) i j = lam then single i j h (X.val i j) else 0 else 0
+
 /-- Every `weightComponent lam X` is a simultaneous eigenvector of `diagonalCartan n K`. -/
 theorem lie_weightComponent (lam : Dual K (diagonalCartan n K))
     (H : diagonalCartan n K) (X : sl n K) :
@@ -396,6 +445,7 @@ theorem lie_weightComponent (lam : Dual K (diagonalCartan n K))
     split_ifs with hij hwt
     · rw [lie_single_of_mem_diagonalCartan H.2 hij, ← hwt, rootWeight_apply]
     all_goals simp
+
 /-- `weightComponent lam` applied to `⁅H, X⁆` scales `weightComponent lam X` by `lam H`. -/
 theorem weightComponent_lie_of_mem_diagonalCartan (lam : Dual K (diagonalCartan n K))
     (H : diagonalCartan n K) (X : sl n K) :
@@ -414,10 +464,12 @@ theorem weightComponent_lie_of_mem_diagonalCartan (lam : Dual K (diagonalCartan 
     split_ifs with hij hwt
     · rw [lie_apply_of_mem_diagonalCartan H.2, ← hwt, rootWeight_apply, ← smul_eq_mul, map_smul]
     all_goals simp
+
 private noncomputable def allWeights : Finset (Dual K (diagonalCartan n K)) := by
   classical
   exact insert 0 (Finset.univ.biUnion fun i : n ↦
     Finset.univ.image fun j : n ↦ rootWeight (R := K) i j)
+
 private theorem sum_weightComponent (X : sl n K) :
     ∑ lam ∈ allWeights (n := n) (K := K), weightComponent lam X = X := by
   classical
@@ -432,6 +484,7 @@ private theorem sum_weightComponent (X : sl n K) :
     split_ifs with hij
     · rw [Finset.sum_ite_eq, ite_eq_left_iff.mpr fun h ↦ absurd (hr i j) h]
     · simp
+
 private theorem mem_of_sum_eigenvectors_mem
     {f : LieSubalgebra K (sl n K)} (hf : diagonalCartan n K ≤ f)
     (S : Finset (Dual K (diagonalCartan n K))) (v : Dual K (diagonalCartan n K) → sl n K)
@@ -459,6 +512,7 @@ private theorem mem_of_sum_eigenvectors_mem
     rcases Finset.mem_insert.mp hlam with rfl | hlamT
     · rw [Finset.sum_insert hmu₀] at hsum; simpa using f.sub_mem hsum (f.sum_mem hT)
     · exact hT lam hlamT
+
 /-- Weight projection: if `diagonalCartan n K ≤ f` and `X ∈ f`, then `weightComponent lam X ∈ f`. -/
 theorem weightComponent_mem_of_diagonalCartan_le
     {f : LieSubalgebra K (sl n K)} (hf : diagonalCartan n K ≤ f)
@@ -476,6 +530,7 @@ theorem weightComponent_mem_of_diagonalCartan_le
     · exact absurd (hwt ▸ Finset.mem_insert_of_mem (Finset.mem_biUnion.mpr
         ⟨i, Finset.mem_univ _, Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩⟩)) hmem
     all_goals rfl
+
 /-- Saturation: under `card n ≠ 2 ∨ (2 : K) ≠ 0`, `diagonalCartan ≤ f → f.normalizer = f`. -/
 theorem normalizer_eq_self_of_diagonalCartan_le
     (hcard : Fintype.card n ≠ 2 ∨ (2 : K) ≠ 0)
@@ -500,6 +555,7 @@ theorem normalizer_eq_self_of_diagonalCartan_le
     have hwc := weightComponent_mem_of_diagonalCartan_le hf hHX lam
     rw [weightComponent_lie_of_mem_diagonalCartan] at hwc
     simpa [inv_smul_smul₀ hH] using f.smul_mem (lam H)⁻¹ hwc
+
 /-- Root-support closure: for `2 ≠ 0`, `|n| ≠ 3 ∨ 3 ≠ 0`, `X ∈ f`, `X_{ij} ≠ 0` gives
 `E_{ij} ∈ f`. -/
 theorem single_mem_of_diagonalCartan_le (h2 : (2 : K) ≠ 0)
@@ -522,6 +578,7 @@ theorem single_mem_of_diagonalCartan_le (h2 : (2 : K) ≠ 0)
         all_goals rfl) (by simp)]; simp [hij]] at hwc
   have hsm := f.smul_mem (X.val i j)⁻¹ hwc
   rwa [← map_smul, smul_eq_mul, inv_mul_cancel₀ hval] at hsm
+
 /-- Characterization of membership in a Cartan-containing Lie subalgebra by its root support. -/
 theorem mem_iff_forall_single_mem_of_diagonalCartan_le (h2 : (2 : K) ≠ 0)
     (h3 : Fintype.card n ≠ 3 ∨ (3 : K) ≠ 0)
@@ -554,6 +611,7 @@ private def spanDiagWith {R : Type*} [CommRing R] {m : Type*} [Fintype m] [Decid
     rw [add_lie, lie_add, lie_add, lie_eq_zero_of_mem_diagonalCartan h1 h2, lie_smul, smul_lie,
       lie_smul, smul_lie, lie_self, smul_zero, smul_zero, zero_add, add_zero, hC ⟨D₁, h1⟩, hCD,
       smul_neg, smul_smul, smul_smul, sub_smul, sub_eq_add_neg, zero_add]
+
 private theorem spanDiagWith_single_not_mem {R : Type*} [CommRing R] [Nontrivial R]
     (C : sl (Fin 3) R) (w : diagonalCartan (Fin 3) R → R)
     (hC : ∀ H : diagonalCartan (Fin 3) R, ⁅H.val, C⁆ = w H • C)
@@ -574,6 +632,7 @@ private theorem spanDiagWith_single_not_mem {R : Type*} [CommRing R] [Nontrivial
       exact fun ⟨h0, h1⟩ ↦ absurd (Prod.ext h0 h1) hne] at h'
     simpa [mem_diagonalCartan_iff_apply.mp hD a b hab, hab1] using h'
   exact one_ne_zero (e1.trans e2.symm)
+
 /-- Sharpness: when `(2 : R) = 0`, `diagonalCartan (Fin 2) R` is central with normalizer `⊤`. -/
 theorem normalizer_diagonalCartan_fin_two_of_two_eq_zero {R : Type*} [CommRing R]
     (h2 : (2 : R) = 0) : (diagonalCartan (Fin 2) R).normalizer = ⊤ := by
@@ -584,6 +643,7 @@ theorem normalizer_diagonalCartan_fin_two_of_two_eq_zero {R : Type*} [CommRing R
   refine mem_diagonalCartan_iff_apply.mpr fun i j hij ↦ ?_
   rw [← lie_skew, NegMemClass.coe_neg, Matrix.neg_apply, lie_apply_of_mem_diagonalCartan hH]
   fin_cases i <;> fin_cases j <;> simp_all
+
 /-- Sharpness for `2 ≠ 0`: if `(2 : R) = 0`, `sl (Fin 3) R` has a non-root-closed subalgebra. -/
 theorem exists_subalgebra_not_root_closed_fin_three_of_two_eq_zero {R : Type*} [CommRing R]
     [Nontrivial R] (h2 : (2 : R) = 0) :
@@ -596,6 +656,7 @@ theorem exists_subalgebra_not_root_closed_fin_three_of_two_eq_zero {R : Type*} [
     linear_combination (H.val.val 1 1 - H.val.val 0 0) * h2
   rw [lie_add, lie_single_of_mem_diagonalCartan H.2, lie_single_of_mem_diagonalCartan H.2,
     hneg, smul_add]
+
 /-- Sharpness for `3 ≠ 0`: if `(3 : R) = 0`, `sl (Fin 3) R` has a non-root-closed subalgebra. -/
 theorem exists_subalgebra_not_root_closed_fin_three_of_three_eq_zero {R : Type*} [CommRing R]
     [Nontrivial R] (h3 : (3 : R) = 0) :
@@ -637,13 +698,16 @@ def upperBlockParabolic [Preorder β] (block : n → β) (A : Type*) [CommRing A
       · simp [hV k j fun h ↦ hij (hik.trans h)]
       · simp [hU i k hik]
     rw [hm X Y hX hY, hm Y X hY hX, sub_self]
+
 /-- Membership in `upperBlockParabolic block R`. -/
 @[simp] theorem mem_upperBlockParabolic_iff [Preorder β] {block : n → β} {X : sl n R} :
     X ∈ upperBlockParabolic block R ↔ ∀ i j : n, ¬ block i ≤ block j → X.val i j = 0 := Iff.rfl
+
 /-- `diagonalCartan n R` is contained in every `upperBlockParabolic block R`. -/
 theorem diagonalCartan_le_upperBlockParabolic [Preorder β] (block : n → β) :
     diagonalCartan n R ≤ upperBlockParabolic block R :=
   fun _ hX i j hij ↦ mem_diagonalCartan_iff_apply.mp hX i j fun h ↦ hij (h ▸ le_rfl)
+
 /-- Over a nontrivial ring, root-unit membership in `upperBlockParabolic block R`. -/
 theorem single_mem_upperBlockParabolic_iff [Nontrivial R] [Preorder β] {block : n → β}
     {i j : n} (hij : i ≠ j) :
@@ -653,42 +717,52 @@ theorem single_mem_upperBlockParabolic_iff [Nontrivial R] [Preorder β] {block :
   · have h0 := h i j hn; rw [val_single, Matrix.single_apply_same] at h0; exact one_ne_zero h0
   · rw [val_single, Matrix.single_apply]
     exact ite_eq_right_iff.mpr fun ⟨hi, hj⟩ ↦ absurd (hi ▸ hj ▸ hle) hab
+
 /-- Lower block-parabolic subalgebra of `sl n A`: `X.val i j = 0` when `¬ block j ≤ block i`. -/
 def lowerBlockParabolic [Preorder β] (block : n → β) (A : Type*) [CommRing A] :
     LieSubalgebra A (sl n A) := upperBlockParabolic (OrderDual.toDual ∘ block) A
+
 /-- Membership in `lowerBlockParabolic block R`. -/
 @[simp] theorem mem_lowerBlockParabolic_iff [Preorder β] {block : n → β} {X : sl n R} :
     X ∈ lowerBlockParabolic block R ↔ ∀ i j : n, ¬ block j ≤ block i → X.val i j = 0 := Iff.rfl
+
 /-- `diagonalCartan n R` is contained in every `lowerBlockParabolic block R`. -/
 theorem diagonalCartan_le_lowerBlockParabolic [Preorder β] (block : n → β) :
     diagonalCartan n R ≤ lowerBlockParabolic block R :=
   diagonalCartan_le_upperBlockParabolic (OrderDual.toDual ∘ block)
+
 /-- Over a nontrivial ring, root-unit membership in `lowerBlockParabolic block R`. -/
 theorem single_mem_lowerBlockParabolic_iff [Nontrivial R] [Preorder β] {block : n → β}
     {i j : n} (hij : i ≠ j) :
     single i j hij (1 : R) ∈ lowerBlockParabolic block R ↔ block j ≤ block i :=
   single_mem_upperBlockParabolic_iff (block := OrderDual.toDual ∘ block) hij
+
 /-- Seaweed (biparabolic) subalgebra `upperBlockParabolic b₁ A ⊓ lowerBlockParabolic b₂ A`. -/
 def seaweed [Preorder β₁] [Preorder β₂] (b₁ : n → β₁) (b₂ : n → β₂) (A : Type*) [CommRing A] :
     LieSubalgebra A (sl n A) := upperBlockParabolic b₁ A ⊓ lowerBlockParabolic b₂ A
+
 /-- Definitional unfolding of `seaweed`. -/
 theorem seaweed_def [Preorder β₁] [Preorder β₂] (b₁ : n → β₁) (b₂ : n → β₂) :
     seaweed b₁ b₂ R = upperBlockParabolic b₁ R ⊓ lowerBlockParabolic b₂ R := rfl
+
 /-- Membership in `seaweed b₁ b₂ R`. -/
 @[simp] theorem mem_seaweed_iff [Preorder β₁] [Preorder β₂]
     {b₁ : n → β₁} {b₂ : n → β₂} {X : sl n R} :
     X ∈ seaweed b₁ b₂ R ↔ (∀ i j : n, ¬ b₁ i ≤ b₁ j → X.val i j = 0) ∧
       (∀ i j : n, ¬ b₂ j ≤ b₂ i → X.val i j = 0) := Iff.rfl
+
 /-- `diagonalCartan n R` is contained in every seaweed subalgebra. -/
 theorem diagonalCartan_le_seaweed [Preorder β₁] [Preorder β₂] (b₁ : n → β₁) (b₂ : n → β₂) :
     diagonalCartan n R ≤ seaweed b₁ b₂ R :=
   le_inf (diagonalCartan_le_upperBlockParabolic b₁) (diagonalCartan_le_lowerBlockParabolic b₂)
+
 /-- Root-unit membership in `seaweed b₁ b₂ R`. -/
 theorem single_mem_seaweed_iff [Nontrivial R] [Preorder β₁] [Preorder β₂]
     {b₁ : n → β₁} {b₂ : n → β₂} {i j : n} (hij : i ≠ j) :
     single i j hij (1 : R) ∈ seaweed b₁ b₂ R ↔ b₁ i ≤ b₁ j ∧ b₂ j ≤ b₂ i := by
   rw [seaweed, LieSubalgebra.mem_inf, single_mem_upperBlockParabolic_iff hij,
     single_mem_lowerBlockParabolic_iff hij]
+
 /-- Every seaweed subalgebra over a field `K` with `card n ≠ 2 ∨ (2 : K) ≠ 0` is saturated. -/
 theorem seaweed_normalizer_eq_self {K : Type*} [Field K] [Preorder β₁] [Preorder β₂]
     (hcard : Fintype.card n ≠ 2 ∨ (2 : K) ≠ 0) (b₁ : n → β₁) (b₂ : n → β₂) :
@@ -701,36 +775,45 @@ variable {β : Type*} {R : Type*} [CommRing R]
 /-- Standard upper Borel subalgebra of `sl (Fin m) A` (`X.val i j = 0` for `j < i`). -/
 def upperBorel (m : ℕ) (A : Type*) [CommRing A] : LieSubalgebra A (sl (Fin m) A) :=
   upperBlockParabolic (id : Fin m → Fin m) A
+
 /-- Membership in `upperBorel m R`: strictly lower-triangular entries vanish. -/
 @[simp] theorem mem_upperBorel_iff {m : ℕ} {X : sl (Fin m) R} :
     X ∈ upperBorel m R ↔ ∀ i j : Fin m, j < i → X.val i j = 0 := by
   simp only [upperBorel, mem_upperBlockParabolic_iff, id_eq, not_le]
+
 /-- `diagonalCartan (Fin m) R` is contained in `upperBorel m R`. -/
 theorem diagonalCartan_le_upperBorel (m : ℕ) : diagonalCartan (Fin m) R ≤ upperBorel m R :=
   diagonalCartan_le_upperBlockParabolic _
+
 /-- For any monotone `block : Fin m → β`, `upperBorel m R ≤ upperBlockParabolic block R`. -/
 theorem upperBorel_le_upperBlockParabolic {m : ℕ} [Preorder β] {block : Fin m → β}
     (hmono : Monotone block) : upperBorel m R ≤ upperBlockParabolic block R := fun _ hX i j hij ↦
   mem_upperBorel_iff.mp hX i j (by_contra fun hle ↦ hij (hmono (not_lt.mp hle)))
+
 /-- Over a nontrivial ring, `single i j hij 1 ∈ upperBorel m R ↔ i < j`. -/
 theorem single_mem_upperBorel_iff [Nontrivial R] {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
     single i j hij (1 : R) ∈ upperBorel m R ↔ i < j := by
   rw [upperBorel, single_mem_upperBlockParabolic_iff hij, id_eq, id_eq, lt_iff_le_and_ne]
   exact ⟨fun h ↦ ⟨h, hij⟩, fun h ↦ h.1⟩
+
 /-- Standard lower Borel subalgebra of `sl (Fin m) A` (`X.val i j = 0` for `i < j`). -/
 def lowerBorel (m : ℕ) (A : Type*) [CommRing A] : LieSubalgebra A (sl (Fin m) A) :=
   lowerBlockParabolic (id : Fin m → Fin m) A
+
 /-- Membership in `lowerBorel m R`: strictly upper-triangular entries vanish. -/
 @[simp] theorem mem_lowerBorel_iff {m : ℕ} {X : sl (Fin m) R} :
     X ∈ lowerBorel m R ↔ ∀ i j : Fin m, i < j → X.val i j = 0 := by
   simp only [lowerBorel, mem_lowerBlockParabolic_iff, id_eq, not_le]
+
 /-- `diagonalCartan (Fin m) R` is contained in `lowerBorel m R`. -/
 theorem diagonalCartan_le_lowerBorel (m : ℕ) : diagonalCartan (Fin m) R ≤ lowerBorel m R :=
   diagonalCartan_le_lowerBlockParabolic _
+
 /-- For any monotone `block : Fin m → β`, `lowerBorel m R ≤ lowerBlockParabolic block R`. -/
 theorem lowerBorel_le_lowerBlockParabolic {m : ℕ} [Preorder β] {block : Fin m → β}
     (hmono : Monotone block) : lowerBorel m R ≤ lowerBlockParabolic block R := fun _ hX i j hij ↦
   mem_lowerBorel_iff.mp hX i j (by_contra fun hle ↦ hij (hmono (not_lt.mp hle)))
+
 /-- The intersection of `upperBorel m R` and `lowerBorel m R` is `diagonalCartan (Fin m) R`. -/
 theorem upperBorel_inf_lowerBorel (m : ℕ) :
     upperBorel m R ⊓ lowerBorel m R = diagonalCartan (Fin m) R := by
@@ -739,26 +822,32 @@ theorem upperBorel_inf_lowerBorel (m : ℕ) :
   rcases lt_or_gt_of_ne hij with hlt | hgt
   · exact mem_lowerBorel_iff.mp hl i j hlt
   · exact mem_upperBorel_iff.mp hu i j hgt
+
 /-- Maximal parabolic subalgebra `maxParabolic m k A`: vanishes on `k ≤ i` and `j < k`. -/
 def maxParabolic (m k : ℕ) (A : Type*) [CommRing A] : LieSubalgebra A (sl (Fin m) A) :=
   upperBlockParabolic (fun i : Fin m ↦ if i.val < k then (0 : ℕ) else 1) A
+
 /-- Membership in `maxParabolic m k R`. -/
 @[simp] theorem mem_maxParabolic_iff {m k : ℕ} {X : sl (Fin m) R} :
     X ∈ maxParabolic m k R ↔ ∀ i j : Fin m, k ≤ i.val → j.val < k → X.val i j = 0 := by
   simp only [maxParabolic, mem_upperBlockParabolic_iff, not_le]
   refine ⟨fun h i j hi hj ↦ h i j (by simp [hj, not_lt.mpr hi]), fun h i j hlt ↦ ?_⟩
   split_ifs at hlt with hj hi <;> (try omega); exact h i j (not_lt.mp hi) hj
+
 /-- `diagonalCartan (Fin m) R` is contained in `maxParabolic m k R`. -/
 theorem diagonalCartan_le_maxParabolic (m k : ℕ) :
     diagonalCartan (Fin m) R ≤ maxParabolic m k R := diagonalCartan_le_upperBlockParabolic _
+
 /-- `upperBorel m R` is contained in `maxParabolic m k R`. -/
 theorem upperBorel_le_maxParabolic (m k : ℕ) : upperBorel m R ≤ maxParabolic m k R :=
   upperBorel_le_upperBlockParabolic fun i j hij ↦ by have := Fin.le_def.mp hij; split_ifs <;> omega
+
 /-- Over a nontrivial ring, root-unit membership in `maxParabolic m k R`. -/
 theorem single_mem_maxParabolic_iff [Nontrivial R] {m k : ℕ} {i j : Fin m}
     (hij : i ≠ j) : single i j hij (1 : R) ∈ maxParabolic m k R ↔ i.val < k ∨ k ≤ j.val := by
   rw [maxParabolic, single_mem_upperBlockParabolic_iff hij]
   by_cases hi : i.val < k <;> by_cases hj : j.val < k <;> simp [hi, hj]; omega
+
 private def maxParabolicEquiv (m k : ℕ) (hm : 0 < m) :
     maxParabolic m k R ≃ₗ[R]
       ({p : Fin m × Fin m // p ≠ (⟨0, hm⟩, ⟨0, hm⟩) ∧ (p.1.val < k ∨ k ≤ p.2.val)} → R) :=
@@ -766,18 +855,21 @@ private def maxParabolicEquiv (m k : ℕ) (hm : 0 < m) :
     (fun i ↦ lt_or_ge i.val k) (maxParabolic m k R) (fun _ ↦ by
       rw [mem_maxParabolic_iff]; exact ⟨fun h i j hn ↦ by push Not at hn; exact h i j hn.1 hn.2,
         fun h i j hi hj ↦ h i j (by omega)⟩) ⟨0, hm⟩
+
 /-- `maxParabolic m k R` is a free `R`-module. -/
 instance instModuleFreeMaxParabolic (m k : ℕ) : Module.Free R (maxParabolic m k R) := by
   cases m with
   | zero => have := subsingleton_of_isEmpty (maxParabolic 0 k R); infer_instance
   | succ d =>
     exact Module.Free.of_equiv (maxParabolicEquiv (R := R) (d + 1) k (Nat.succ_pos d)).symm
+
 /-- `maxParabolic m k R` is a finite `R`-module. -/
 instance instModuleFiniteMaxParabolic (m k : ℕ) : Module.Finite R (maxParabolic m k R) := by
   cases m with
   | zero => have := subsingleton_of_isEmpty (maxParabolic 0 k R); infer_instance
   | succ d =>
     exact Module.Finite.equiv (maxParabolicEquiv (R := R) (d + 1) k (Nat.succ_pos d)).symm
+
 /-- Untruncated rank (`0 < m`, `k ≤ m`): `finrank (maxParabolic m k R) + k * (m - k) + 1 = m * m`.
 -/
 theorem finrank_maxParabolic_add [StrongRankCondition R] {m k : ℕ} (hm : 0 < m) (hk : k ≤ m) :
@@ -804,40 +896,50 @@ theorem finrank_maxParabolic_add [StrongRankCondition R] {m k : ℕ} (hm : 0 < m
   have hsub := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ (insert (i₀, i₀) bad))
   rw [Finset.card_insert_of_notMem (by simp [bad, i₀]), Finset.card_product, h1, h2, mul_comm,
     Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hsub; rw [hgood]; omega
+
 /-- First maximal parabolic subalgebra `maxParabolic m 1 A` of `sl (Fin m) A`. -/
 def firstMaxParabolic (m : ℕ) (A : Type*) [CommRing A] : LieSubalgebra A (sl (Fin m) A) :=
   maxParabolic m 1 A
+
 /-- Definitional unfolding of `firstMaxParabolic`. -/
 theorem firstMaxParabolic_def (m : ℕ) : firstMaxParabolic m R = maxParabolic m 1 R := rfl
+
 /-- Membership in `firstMaxParabolic m R`. -/
 @[simp] theorem mem_firstMaxParabolic_iff {m : ℕ} {X : sl (Fin m) R} :
     X ∈ firstMaxParabolic m R ↔ ∀ i j : Fin m, 0 < i.val → j.val = 0 → X.val i j = 0 := by
   rw [firstMaxParabolic, mem_maxParabolic_iff]
   exact ⟨fun h i j hi hj ↦ h i j hi (by omega), fun h i j hi hj ↦ h i j (by omega) (by omega)⟩
+
 /-- `diagonalCartan (Fin m) R` is contained in `firstMaxParabolic m R`. -/
 theorem diagonalCartan_le_firstMaxParabolic (m : ℕ) :
     diagonalCartan (Fin m) R ≤ firstMaxParabolic m R := diagonalCartan_le_maxParabolic m 1
+
 /-- `upperBorel m R` is contained in `firstMaxParabolic m R`. -/
 theorem upperBorel_le_firstMaxParabolic (m : ℕ) :
     upperBorel m R ≤ firstMaxParabolic m R := upperBorel_le_maxParabolic m 1
+
 /-- Over a nontrivial ring, `single i j hij 1 ∈ firstMaxParabolic m R ↔ j.val ≠ 0`. -/
 theorem single_mem_firstMaxParabolic_iff [Nontrivial R] {m : ℕ} {i j : Fin m}
     (hij : i ≠ j) : single i j hij (1 : R) ∈ firstMaxParabolic m R ↔ j.val ≠ 0 := by
   rw [firstMaxParabolic, single_mem_maxParabolic_iff hij]
   refine ⟨fun h ↦ h.elim (fun hi hj0 ↦ hij (Fin.ext (by omega))) (by omega),
     fun hj0 ↦ Or.inr (Nat.one_le_iff_ne_zero.mpr hj0)⟩
+
 /-- In `sl (Fin 2) R`, `firstMaxParabolic 2 R` coincides with `upperBorel 2 R`. -/
 theorem firstMaxParabolic_two_eq_upperBorel : firstMaxParabolic 2 R = upperBorel 2 R := by
   refine le_antisymm ?_ (upperBorel_le_firstMaxParabolic 2)
   intro X hX; rw [mem_upperBorel_iff]; intro i j hij
   fin_cases i <;> fin_cases j <;> first
     | exact absurd hij (by decide) | exact mem_firstMaxParabolic_iff.mp hX 1 0 (by decide) rfl
+
 /-- `firstMaxParabolic m R` is a free `R`-module. -/
 instance instModuleFreeFirstMaxParabolic (m : ℕ) : Module.Free R (firstMaxParabolic m R) :=
   instModuleFreeMaxParabolic m 1
+
 /-- `firstMaxParabolic m R` is a finite `R`-module. -/
 instance instModuleFiniteFirstMaxParabolic (m : ℕ) : Module.Finite R (firstMaxParabolic m R) :=
   instModuleFiniteMaxParabolic m 1
+
 /-- Exact rank: `finrank R (firstMaxParabolic m R) = m * (m - 1)` for all `m : ℕ`. -/
 theorem finrank_firstMaxParabolic [StrongRankCondition R] (m : ℕ) :
     Module.finrank R (firstMaxParabolic m R) = m * (m - 1) := by
@@ -861,6 +963,7 @@ private theorem sum_kostant_int (m : ℕ) : ∑ i : Fin m, ((m : ℤ) - 1 - 2 * 
     Fintype.sum_equiv (Equiv.ofBijective Fin.rev Fin.rev_bijective) _ _ fun i ↦ by
       simp only [Equiv.ofBijective_apply, Fin.val_rev]; have := i.isLt; omega
   rw [Finset.sum_neg_distrib] at hp; omega
+
 /-- Kostant's principal diagonal element in `sl (Fin m) A` with diagonal entries `m - 1 - 2i`. -/
 def kostantPrincipalDiag (m : ℕ) (A : Type*) [CommRing A] : sl (Fin m) A :=
   ⟨Matrix.diagonal fun i : Fin m ↦ (((m : ℤ) - 1 - 2 * (i.val : ℤ)) : A), by
@@ -870,27 +973,33 @@ def kostantPrincipalDiag (m : ℕ) (A : Type*) [CommRing A] : sl (Fin m) A :=
       simp only [Int.cast_sum, Int.cast_sub, Int.cast_natCast, Int.cast_one, Int.cast_mul,
         Int.cast_ofNat]
     rw [hcast, sum_kostant_int, Int.cast_zero]⟩
+
 /-- Underlying matrix of `kostantPrincipalDiag m R`. -/
 theorem kostantPrincipalDiag_val (m : ℕ) : (kostantPrincipalDiag m R).val =
     Matrix.diagonal fun i : Fin m ↦ (((m : ℤ) - 1 - 2 * (i.val : ℤ)) : R) := rfl
+
 /-- Diagonal entry of `kostantPrincipalDiag m R`. -/
 @[simp] theorem kostantPrincipalDiag_apply_diag (m : ℕ) (i : Fin m) :
     (kostantPrincipalDiag m R).val i i = (m : R) - 1 - 2 * (i.val : R) := by
   simp [kostantPrincipalDiag_val]
+
 /-- Off-diagonal entries of `kostantPrincipalDiag m R` vanish. -/
 @[simp] theorem kostantPrincipalDiag_apply_of_ne (m : ℕ) {i j : Fin m} (hij : i ≠ j) :
     (kostantPrincipalDiag m R).val i j = 0 := by
   simp [kostantPrincipalDiag_val, Matrix.diagonal_apply_ne _ hij]
+
 /-- `kostantPrincipalDiag m R` lies in `diagonalCartan (Fin m) R`. -/
 theorem kostantPrincipalDiag_mem_diagonalCartan (m : ℕ) :
     kostantPrincipalDiag m R ∈ diagonalCartan (Fin m) R :=
   mem_diagonalCartan_iff.mpr (Matrix.isDiag_diagonal _)
+
 /-- Adjoint action of `kostantPrincipalDiag m R` on `single i j hij r`. -/
 theorem lie_kostantPrincipalDiag_single (m : ℕ) {i j : Fin m} (hij : i ≠ j) (r : R) :
     ⁅kostantPrincipalDiag m R, single i j hij r⁆ =
       (2 * ((j.val : R) - (i.val : R))) • single i j hij r := by
   rw [lie_single_of_mem_diagonalCartan (kostantPrincipalDiag_mem_diagonalCartan m) hij r]
   congr 1; simp only [kostantPrincipalDiag_apply_diag]; ring
+
 /-- Canonical principal element of `firstMaxParabolic m R` for `IsUnit (m : R)` (even char `2`). -/
 noncomputable def firstMaxParabolicPrincipalDiag (m : ℕ) (hm : IsUnit (m : R)) :
     firstMaxParabolic m R :=
@@ -902,24 +1011,29 @@ noncomputable def firstMaxParabolicPrincipalDiag (m : ℕ) (hm : IsUnit (m : R))
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc, mul_isUnit_inv hm,
       one_mul, ← Nat.cast_sum, htri, sub_self]⟩,
     diagonalCartan_le_firstMaxParabolic m (mem_diagonalCartan_iff.mpr (Matrix.isDiag_diagonal _))⟩
+
 /-- Diagonal entry of `firstMaxParabolicPrincipalDiag m hm`. -/
 @[simp] theorem firstMaxParabolicPrincipalDiag_apply_diag (m : ℕ) (hm : IsUnit (m : R))
     (i : Fin m) : (firstMaxParabolicPrincipalDiag m hm).val.val i i =
       hm.unit.inv * ((m * (m - 1) / 2 : ℕ) : R) - (i.val : R) := by
   simp [firstMaxParabolicPrincipalDiag]
+
 /-- Off-diagonal entries of `firstMaxParabolicPrincipalDiag m hm` vanish. -/
 @[simp] theorem firstMaxParabolicPrincipalDiag_apply_of_ne (m : ℕ) (hm : IsUnit (m : R))
     {i j : Fin m} (hij : i ≠ j) : (firstMaxParabolicPrincipalDiag m hm).val.val i j = 0 := by
   simp [firstMaxParabolicPrincipalDiag, Matrix.diagonal_apply_ne _ hij]
+
 /-- `firstMaxParabolicPrincipalDiag m hm` lies in `diagonalCartan (Fin m) R`. -/
 theorem firstMaxParabolicPrincipalDiag_mem_diagonalCartan (m : ℕ) (hm : IsUnit (m : R)) :
     (firstMaxParabolicPrincipalDiag m hm : sl (Fin m) R) ∈ diagonalCartan (Fin m) R :=
   mem_diagonalCartan_iff.mpr (Matrix.isDiag_diagonal _)
+
 /-- Diagonal differences of `firstMaxParabolicPrincipalDiag m hm` equal `j - i`. -/
 theorem firstMaxParabolicPrincipalDiag_val_sub_diag (m : ℕ) (hm : IsUnit (m : R)) (i j : Fin m) :
     (firstMaxParabolicPrincipalDiag m hm).val.val i i -
       (firstMaxParabolicPrincipalDiag m hm).val.val j j = (j.val : R) - (i.val : R) := by
   simp only [firstMaxParabolicPrincipalDiag_apply_diag]; ring
+
 /-- If `IsUnit (2 : R)`, `firstMaxParabolicPrincipalDiag m hm = 2⁻¹ • kostantPrincipalDiag m R`. -/
 theorem firstMaxParabolicPrincipalDiag_eq_half_kostantPrincipalDiag (m : ℕ)
     (hm : IsUnit (m : R)) (h2 : IsUnit (2 : R)) :
@@ -938,6 +1052,7 @@ theorem firstMaxParabolicPrincipalDiag_eq_half_kostantPrincipalDiag (m : ℕ)
       (hm.unit.inv * ((m * (m - 1) / 2 : ℕ) : R) - (i.val : R)) * isUnit_inv_mul h2 +
       h2.unit.inv * ((m : R) - 1) * isUnit_inv_mul hm
   · simp [hij]
+
 /-- Adjoint action of `firstMaxParabolicPrincipalDiag m hm` on `single i j hij r`. -/
 theorem lie_firstMaxParabolicPrincipalDiag_single (m : ℕ) (hm : IsUnit (m : R))
     {i j : Fin m} (hij : i ≠ j) (r : R) :
@@ -945,23 +1060,28 @@ theorem lie_firstMaxParabolicPrincipalDiag_single (m : ℕ) (hm : IsUnit (m : R)
       ((j.val : R) - (i.val : R)) • single i j hij r := by
   rw [lie_single_of_mem_diagonalCartan (firstMaxParabolicPrincipalDiag_mem_diagonalCartan m hm)
     hij r, firstMaxParabolicPrincipalDiag_val_sub_diag]
+
 /-- The superdiagonal functional `∑ k : Fin (m - 1), e_{k, k+1}^*` on `sl (Fin m) A`. -/
 def superdiagFunctional (m : ℕ) (A : Type*) [CommRing A] : Dual A (sl (Fin m) A) :=
   ∑ k : Fin (m - 1), entryDual ⟨k.val, by omega⟩ ⟨k.val + 1, by omega⟩
+
 /-- Evaluation of `superdiagFunctional m R` on `X : sl (Fin m) R`. -/
 @[simp] theorem superdiagFunctional_apply (m : ℕ) (X : sl (Fin m) R) :
     superdiagFunctional m R X =
       ∑ k : Fin (m - 1), X.val ⟨k.val, by omega⟩ ⟨k.val + 1, by omega⟩ := by
   simp [superdiagFunctional]
+
 /-- Restriction of `superdiagFunctional m A` to `firstMaxParabolic m A`. -/
 def firstMaxParabolicFunctional (m : ℕ) (A : Type*) [CommRing A] :
     Dual A (firstMaxParabolic m A) :=
   (superdiagFunctional m A).comp (firstMaxParabolic m A).incl.toLinearMap
+
 /-- Evaluation of `firstMaxParabolicFunctional m R` on `X : firstMaxParabolic m R`. -/
 @[simp] theorem firstMaxParabolicFunctional_apply (m : ℕ) (X : firstMaxParabolic m R) :
     firstMaxParabolicFunctional m R X =
       ∑ k : Fin (m - 1), X.val.val ⟨k.val, by omega⟩ ⟨k.val + 1, by omega⟩ := by
   simp [firstMaxParabolicFunctional]
+
 /-- Principal equation `F ⁅h, X⁆ = F X` for `h = firstMaxParabolicPrincipalDiag m hm`. -/
 theorem firstMaxParabolicFunctional_lie_principalDiag (m : ℕ) (hm : IsUnit (m : R))
     (X : firstMaxParabolic m R) :
@@ -971,6 +1091,7 @@ theorem firstMaxParabolicFunctional_lie_principalDiag (m : ℕ) (hm : IsUnit (m 
   change ⁅(firstMaxParabolicPrincipalDiag m hm : sl (Fin m) R), X.val⁆.val _ _ = _
   rw [lie_apply_of_mem_diagonalCartan (firstMaxParabolicPrincipalDiag_mem_diagonalCartan m hm),
     firstMaxParabolicPrincipalDiag_val_sub_diag]; push_cast; ring
+
 private theorem superdiagFunctional_succ_lie_single_one (d : ℕ) (X : sl (Fin (d + 1)) R)
     {u v : Fin (d + 1)} (huv : u ≠ v) :
     superdiagFunctional (d + 1) R ⁅X, single u v huv (1 : R)⁆ =
@@ -980,6 +1101,7 @@ private theorem superdiagFunctional_succ_lie_single_one (d : ℕ) (X : sl (Fin (
   exact Finset.sum_congr rfl fun k _ ↦ by
     change ⁅X, single u v huv (1 : R)⁆.val k.castSucc k.succ = _
     simpa only [mul_one, one_mul] using lie_single_right_apply X huv (1 : R) k.castSucc k.succ
+
 private theorem firstMaxParabolicFunctional_ker_zero_succ (d : ℕ)
     (hm : IsUnit ((d + 1 : ℕ) : R)) (X : firstMaxParabolic (d + 1) R)
     (hX : ∀ Y : firstMaxParabolic (d + 1) R,
@@ -1069,6 +1191,7 @@ private theorem firstMaxParabolicFunctional_ker_zero_succ (d : ℕ)
   · exact h_up (d - j.val) i.val j.val i.isLt j.isLt hij rfl
   · have hij' : i = j := Fin.ext hij; subst hij'; exact (h_dg i.val i.isLt).trans h_d0
   · exact h_lo j.val i.val i.isLt j.isLt hij
+
 /-- Kirillov kernel of `firstMaxParabolicFunctional m R` is `⊥` when `m = 0 ∨ IsUnit (m : R)`. -/
 theorem ker_kirillovForm_firstMaxParabolicFunctional (m : ℕ) (hm : m = 0 ∨ IsUnit (m : R)) :
     LinearMap.ker (firstMaxParabolicFunctional m R).kirillovForm = ⊥ := by
@@ -1080,10 +1203,12 @@ theorem ker_kirillovForm_firstMaxParabolicFunctional (m : ℕ) (hm : m = 0 ∨ I
     · exact absurd h0 (Nat.succ_ne_zero d)
     · exact firstMaxParabolicFunctional_ker_zero_succ d hu X fun Y ↦ by
         simpa [Module.Dual.kirillovForm_apply] using LinearMap.congr_fun hX Y
+
 /-- Injectivity of `(firstMaxParabolicFunctional m R).kirillovForm` for `m = 0 ∨ IsUnit (m : R)`. -/
 theorem injective_kirillovForm_firstMaxParabolicFunctional (m : ℕ) (hm : m = 0 ∨ IsUnit (m : R)) :
     Function.Injective (firstMaxParabolicFunctional m R).kirillovForm :=
   LinearMap.ker_eq_bot.mp (ker_kirillovForm_firstMaxParabolicFunctional m hm)
+
 /-- Frobenius theorem: for a field `K` with `m = 0 ∨ (m : K) ≠ 0`,
 `firstMaxParabolic m K` is Frobenius. -/
 theorem bijective_kirillovForm_firstMaxParabolicFunctional {K : Type*} [Field K] (m : ℕ)
@@ -1093,6 +1218,7 @@ theorem bijective_kirillovForm_firstMaxParabolicFunctional {K : Type*} [Field K]
     (hm.imp id isUnit_iff_ne_zero.mpr)
   exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     Subspace.dual_finrank_eq.symm).mp hinj⟩
+
 /-- Uniqueness: `firstMaxParabolicPrincipalDiag m hm` is the unique `h` with `F ⁅h, X⁆ = F X`. -/
 theorem eq_firstMaxParabolicPrincipalDiag_of_forall_lie_eq (m : ℕ) (hm : IsUnit (m : R))
     {h : firstMaxParabolic m R} (hh : ∀ X : firstMaxParabolic m R,
@@ -1101,12 +1227,14 @@ theorem eq_firstMaxParabolicPrincipalDiag_of_forall_lie_eq (m : ℕ) (hm : IsUni
   apply injective_kirillovForm_firstMaxParabolicFunctional m (Or.inr hm)
   ext X; simp only [Module.Dual.kirillovForm_apply]
   rw [hh X, firstMaxParabolicFunctional_lie_principalDiag m hm X]
+
 /-- Eigenvalue bounds: every root vector in `firstMaxParabolic m R` has `j - i ∈ [2 - m, m - 1]`. -/
 theorem single_eigenvalue_bounds_firstMaxParabolic [Nontrivial R] {m : ℕ}
     {i j : Fin m} (hij : i ≠ j) (hmem : single i j hij (1 : R) ∈ firstMaxParabolic m R) :
     2 - (m : ℤ) ≤ (j.val : ℤ) - (i.val : ℤ) ∧ (j.val : ℤ) - (i.val : ℤ) ≤ (m : ℤ) - 1 := by
   have hj0 : j.val ≠ 0 := (single_mem_firstMaxParabolic_iff hij).mp hmem
   have := i.isLt; have := j.isLt; omega
+
 /-- Spectrum completeness: every nonzero `lam ∈ [2 - m, m - 1]` is a root eigenvalue on `p₁`. -/
 theorem exists_single_mem_firstMaxParabolic_with_eigenvalue [Nontrivial R] {m : ℕ}
     {lam : ℤ} (hlow : 2 - (m : ℤ) ≤ lam) (hhigh : lam ≤ (m : ℤ) - 1) (hne : lam ≠ 0) :
@@ -1125,13 +1253,16 @@ theorem exists_single_mem_firstMaxParabolic_with_eigenvalue [Nontrivial R] {m : 
 theorem bijective_kirillovForm_firstMaxParabolicFunctional_two {K : Type*} [Field K]
     (h2 : (2 : K) ≠ 0) : Function.Bijective (firstMaxParabolicFunctional 2 K).kirillovForm :=
   bijective_kirillovForm_firstMaxParabolicFunctional 2 (Or.inr (by simpa using h2))
+
 /-- Positive witness (`m = 3`): if `(3 : K) ≠ 0` (`char = 2` allowed), `p₁` is Frobenius. -/
 theorem bijective_kirillovForm_firstMaxParabolicFunctional_three {K : Type*} [Field K]
     (h3 : (3 : K) ≠ 0) : Function.Bijective (firstMaxParabolicFunctional 3 K).kirillovForm :=
   bijective_kirillovForm_firstMaxParabolicFunctional 3 (Or.inr (by simpa using h3))
+
 /-- Dimension witness: `firstMaxParabolic 3 R` has rank `6`. -/
 theorem finrank_firstMaxParabolic_three [StrongRankCondition R] :
     Module.finrank R (firstMaxParabolic 3 R) = 6 := by rw [finrank_firstMaxParabolic]
+
 /-- Sharpness witness: if `2 ≤ m` and `(m : R) = 0`, `I_m` is central so no form is injective. -/
 theorem not_injective_kirillovForm_firstMaxParabolic_of_cast_eq_zero [Nontrivial R]
     {m : ℕ} (hm2 : 2 ≤ m) (hcast : (m : R) = 0) (F : Dual R (firstMaxParabolic m R)) :
@@ -1146,6 +1277,7 @@ theorem not_injective_kirillovForm_firstMaxParabolic_of_cast_eq_zero [Nontrivial
       change (1 : Matrix (Fin m) (Fin m) R) * Y.val.val - Y.val.val * 1 = 0; simp, map_zero]
   have h00 : Imem.val.val ⟨0, by omega⟩ ⟨0, by omega⟩ = 0 := by rw [hI0]; rfl
   simp [Imem] at h00
+
 /-- Negative witness: over any nontrivial ring `R`, `sl (Fin 2) R` has no injective Kirillov form.
 -/
 theorem not_injective_kirillovForm_sl_fin_two [Nontrivial R] (F : Dual R (sl (Fin 2) R)) :
@@ -1183,6 +1315,7 @@ theorem not_injective_kirillovForm_sl_fin_two [Nontrivial R] (F : Dual R (sl (Fi
     simp [lie_add, lie_smul, show F ⁅H, E⁆ = 0 from hα, show F ⁅H, G⁆ = 0 from hβ]
   have hH00 := congrArg (fun X : sl (Fin 2) R ↦ X.val 0 0) hH0
   simp [H, val_singleSubSingle] at hH00
+
 /-- Negative witness: over ANY field `K`, `sl (Fin 2) K` has no Frobenius functional. -/
 theorem not_bijective_kirillovForm_sl_fin_two {K : Type*} [Field K]
     (F : Dual K (sl (Fin 2) K)) : ¬ Function.Bijective F.kirillovForm :=

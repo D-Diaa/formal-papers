@@ -364,6 +364,7 @@ private lemma abs_setIntegral_calDiv_inter_sub_le {n : ℕ}
     (div_nonneg (calDivBound_pos n).le hρStar.le)
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev unitVol (n : ℕ) : ℝ := volume.real (ball (0 : Euc n) 1)
 
 private lemma good_level_full_flux_gap {n : ℕ} (hn : 2 ≤ n) {U_mk : Set (Euc n)}

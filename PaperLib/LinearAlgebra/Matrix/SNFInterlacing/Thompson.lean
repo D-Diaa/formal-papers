@@ -149,7 +149,9 @@ private noncomputable def vp (p : ℕ) (x : ℤ) : ℕ∞ :=
   if x = 0 then ⊤ else (x.natAbs.factorization p : ℕ∞)
 
 private lemma vp_zero (p : ℕ) : vp p 0 = ⊤ := by simp [vp]
+
 private lemma vp_one (p : ℕ) : vp p 1 = 0 := by simp [vp]
+
 private lemma vp_neg (p : ℕ) (x : ℤ) : vp p (-x) = vp p x := by
   by_cases hx : x = 0 <;> simp [vp, hx, Int.natAbs_neg]
 

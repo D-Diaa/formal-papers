@@ -131,11 +131,15 @@ lemma glbToGLP_def (φ : PolymodalFormula (Fin 2) P) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma glbToGLP_var (p : P) : glbToGLP (.var p) = .var p := rfl
+
 @[simp, grind =] lemma glbToGLP_bot : (glbToGLP (.bot : PolymodalFormula (Fin 2) P)) = .bot := rfl
+
 @[simp, grind =] lemma glbToGLP_imp (φ ψ : PolymodalFormula (Fin 2) P) :
     glbToGLP (φ.imp ψ) = (glbToGLP φ).imp (glbToGLP ψ) := rfl
+
 @[simp, grind =] lemma glbToGLP_box (i : Fin 2) (φ : PolymodalFormula (Fin 2) P) :
     glbToGLP (PolymodalFormula.box i φ) = .box i.1 (glbToGLP φ) := rfl
+
 @[simp, grind =] lemma glbToGLP_neg (φ : PolymodalFormula (Fin 2) P) :
     glbToGLP φ.neg = (glbToGLP φ).neg := rfl
 
@@ -277,18 +281,23 @@ section OrdinalSimp
 variable (V : P → Set Ordinal.{0}) (α : Ordinal.{0})
 @[simp, grind =] lemma ordinalGLBSatisfies_var (p : P) :
     ordinalGLBSatisfies V α (.var p) ↔ α ∈ V p := Iff.rfl
+
 @[simp, grind =] lemma ordinalGLBSatisfies_bot :
     ordinalGLBSatisfies V α (.bot : PolymodalFormula (Fin 2) P) ↔ False := Iff.rfl
+
 @[simp, grind =] lemma ordinalGLBSatisfies_imp (φ ψ : PolymodalFormula (Fin 2) P) :
     ordinalGLBSatisfies V α (φ.imp ψ) ↔
       (ordinalGLBSatisfies V α φ → ordinalGLBSatisfies V α ψ) := Iff.rfl
+
 @[simp, grind =] lemma ordinalGLBSatisfies_box_zero (φ : PolymodalFormula (Fin 2) P) :
     ordinalGLBSatisfies V α (.box 0 φ) ↔ ∀ β < α, ordinalGLBSatisfies V β φ := by
   dsimp [ordinalGLBSatisfies]; simp
+
 @[simp, grind =] lemma ordinalGLBSatisfies_box_one (φ : PolymodalFormula (Fin 2) P) :
     ordinalGLBSatisfies V α (.box 1 φ) ↔
       α = 0 ∨ ∃ β < α, ∀ γ, β < γ → γ < α → ordinalGLBSatisfies V γ φ := by
   dsimp [ordinalGLBSatisfies]; simp
+
 @[simp, grind =] lemma ordinalGLBSatisfies_neg (φ : PolymodalFormula (Fin 2) P) :
     ordinalGLBSatisfies V α φ.neg ↔ ¬ ordinalGLBSatisfies V α φ := Iff.rfl
 end OrdinalSimp
@@ -380,17 +389,24 @@ structure IgnatievFrame2 : Type 1 where
 
 /-- Primary accessibility relation $R_0$ on Ignatiev's bimodal frame. -/
 @[expose] def ignRel0 (w u : IgnatievFrame2) : Prop := u.fst < w.fst
+
 lemma ignRel0_def (w u : IgnatievFrame2) : ignRel0 w u = (u.fst < w.fst) := rfl
+
 /-- Secondary accessibility relation $R_1$ on Ignatiev's bimodal frame. -/
 @[expose] def ignRel1 (w u : IgnatievFrame2) : Prop := u.fst = w.fst ∧ u.snd < w.snd
+
 lemma ignRel1_def (w u : IgnatievFrame2) : ignRel1 w u = (u.fst = w.fst ∧ u.snd < w.snd) := rfl
+
 /-- Indexed accessibility relation on Ignatiev's bimodal frame. -/
 @[expose] def ignRel (i : Fin 2) (w u : IgnatievFrame2) : Prop :=
   if i = 0 then ignRel0 w u else ignRel1 w u
+
 lemma ignRel_def (i : Fin 2) (w u : IgnatievFrame2) :
     ignRel i w u = (if i = 0 then ignRel0 w u else ignRel1 w u) := rfl
+
 @[simp, grind =] lemma ignRel_zero (w u : IgnatievFrame2) : ignRel 0 w u ↔ ignRel0 w u := by
   simp [ignRel_def]
+
 @[simp, grind =] lemma ignRel_one (w u : IgnatievFrame2) : ignRel 1 w u ↔ ignRel1 w u := by
   simp [ignRel_def]
 
@@ -412,14 +428,18 @@ section IgnatievSimp
 variable (V : P → Set IgnatievFrame2) (w : IgnatievFrame2)
 @[simp, grind =] lemma IgnatievFrame2.satisfies_var (p : P) :
     IgnatievFrame2.Satisfies V w (.var p) ↔ w ∈ V p := Iff.rfl
+
 @[simp, grind =] lemma IgnatievFrame2.satisfies_bot :
     IgnatievFrame2.Satisfies V w (.bot : PolymodalFormula (Fin 2) P) ↔ False := Iff.rfl
+
 @[simp, grind =] lemma IgnatievFrame2.satisfies_imp (φ ψ : PolymodalFormula (Fin 2) P) :
     IgnatievFrame2.Satisfies V w (φ.imp ψ) ↔
       (IgnatievFrame2.Satisfies V w φ → IgnatievFrame2.Satisfies V w ψ) := Iff.rfl
+
 @[simp, grind =] lemma IgnatievFrame2.satisfies_box (i : Fin 2) (φ : PolymodalFormula (Fin 2) P) :
     IgnatievFrame2.Satisfies V w (.box i φ) ↔
       ∀ u, ignRel i w u → IgnatievFrame2.Satisfies V u φ := Iff.rfl
+
 @[simp, grind =] lemma IgnatievFrame2.satisfies_neg (φ : PolymodalFormula (Fin 2) P) :
     IgnatievFrame2.Satisfies V w φ.neg ↔ ¬ IgnatievFrame2.Satisfies V w φ := Iff.rfl
 end IgnatievSimp

@@ -63,15 +63,19 @@ variable {R : Type*} [CommSemiring R]
 
 /-- The outer variable $x_i \in R[x; y]$ ($i \in \mathbb{N}$). -/
 noncomputable def xPoly (i : ℕ) : DoublePoly R := MvPolynomial.X i
+
 lemma xPoly_def (i : ℕ) : (xPoly i : DoublePoly R) = MvPolynomial.X i := rfl
 
 /-- The inner coefficient variable $y_j \in R[x; y]$ ($j \in \mathbb{N}$). -/
 noncomputable def yPoly (j : ℕ) : DoublePoly R := MvPolynomial.C (MvPolynomial.X j)
+
 lemma yPoly_def (j : ℕ) : (yPoly j : DoublePoly R) = MvPolynomial.C (MvPolynomial.X j) := rfl
 
 @[simp] lemma vars_yPoly (j : ℕ) : (yPoly j : DoublePoly R).vars = ∅ := MvPolynomial.vars_C
+
 @[simp] lemma rename_xPoly (e : ℕ ≃ ℕ) (i : ℕ) :
     MvPolynomial.rename e (xPoly i : DoublePoly R) = xPoly (e i) := MvPolynomial.rename_X e i
+
 @[simp] lemma rename_yPoly (e : ℕ ≃ ℕ) (j : ℕ) :
     MvPolynomial.rename e (yPoly j : DoublePoly R) = yPoly j :=
   MvPolynomial.rename_C e (MvPolynomial.X j)
@@ -87,12 +91,16 @@ variable (R) in
 as an $R[y]$-algebra homomorphism. -/
 noncomputable def evalDiag : DoublePoly R →ₐ[MvPolynomial ℕ R] MvPolynomial ℕ R :=
   MvPolynomial.aeval MvPolynomial.X
+
 variable (R) in
 lemma evalDiag_def : evalDiag R = MvPolynomial.aeval MvPolynomial.X := rfl
+
 @[simp, grind =] lemma evalDiag_xPoly (i : ℕ) : evalDiag R (xPoly i) = MvPolynomial.X i := by
   simp [evalDiag_def, xPoly_def]
+
 @[simp, grind =] lemma evalDiag_yPoly (j : ℕ) : evalDiag R (yPoly j) = MvPolynomial.X j := by
   simp [evalDiag_def, yPoly_def]
+
 /-- `evalDiag R` maps constant polynomials in $R[y]$ directly to $R[y]$. -/
 lemma evalDiag_C (q : MvPolynomial ℕ R) : evalDiag R (MvPolynomial.C q) = q := by
   simp [evalDiag_def]
@@ -102,13 +110,17 @@ variable (R) in
 $j \in \mathbb{N}$. -/
 noncomputable def evalCoeffZero : DoublePoly R →+* MvPolynomial ℕ R :=
   MvPolynomial.map (MvPolynomial.eval (fun _ ↦ (0 : R)))
+
 variable (R) in
 lemma evalCoeffZero_def :
     evalCoeffZero R = MvPolynomial.map (MvPolynomial.eval (fun _ ↦ (0 : R))) := rfl
+
 @[simp, grind =] lemma evalCoeffZero_xPoly (i : ℕ) :
     evalCoeffZero R (xPoly i) = MvPolynomial.X i := by simp [evalCoeffZero_def, xPoly_def]
+
 @[simp, grind =] lemma evalCoeffZero_yPoly (j : ℕ) : evalCoeffZero R (yPoly j) = 0 := by
   simp [evalCoeffZero_def, yPoly_def]
+
 @[simp] lemma evalCoeffZero_C (q : MvPolynomial ℕ R) :
     evalCoeffZero R (MvPolynomial.C q) = MvPolynomial.C (MvPolynomial.eval (fun _ ↦ 0) q) := by
   simp [evalCoeffZero_def]
@@ -119,17 +131,22 @@ $i < |A|$ and $x_i \mapsto 0$ for $i \ge |A|$, where $A = \{b_0 < \dots < b_{|A|
 noncomputable def substSubvars (A : Finset ℕ) : DoublePoly R →ₐ[MvPolynomial ℕ R] DoublePoly R :=
   MvPolynomial.aeval (fun i : ℕ ↦
     if hi : i < A.card then xPoly (A.orderEmbOfFin rfl ⟨i, hi⟩) else 0)
+
 variable (R) in
 lemma substSubvars_def (A : Finset ℕ) :
     substSubvars R A = MvPolynomial.aeval (fun i : ℕ ↦
       if hi : i < A.card then xPoly (A.orderEmbOfFin rfl ⟨i, hi⟩) else 0) := rfl
+
 @[simp, grind =] lemma substSubvars_xPoly_of_lt {A : Finset ℕ} {i : ℕ} (hi : i < A.card) :
     substSubvars R A (xPoly i) = xPoly (A.orderEmbOfFin rfl ⟨i, hi⟩) := by
   simp [substSubvars_def, xPoly_def, hi]
+
 @[simp] lemma substSubvars_xPoly_of_ge {A : Finset ℕ} {i : ℕ} (hi : A.card ≤ i) :
     substSubvars R A (xPoly i) = 0 := by simp [substSubvars_def, xPoly_def, not_lt.mpr hi]
+
 @[simp, grind =] lemma substSubvars_yPoly (A : Finset ℕ) (j : ℕ) :
     substSubvars R A (yPoly j) = yPoly j := by simp [substSubvars_def, yPoly_def]
+
 /-- `substSubvars R A` acts as the identity on coefficients $q \in R[y]$. -/
 lemma substSubvars_C (A : Finset ℕ) (q : MvPolynomial ℕ R) :
     substSubvars R A (MvPolynomial.C q) = MvPolynomial.C q := by simp [substSubvars_def]
@@ -162,6 +179,7 @@ variable (S) in
 $x_i$ and $x_{i+1}$. -/
 noncomputable def adjNatDivDiff (i : ℕ) : MvPolynomial ℕ S →ₗ[S] MvPolynomial ℕ S :=
   PaperLib.MvPolynomial.swapDividedDiff (Nat.ne_of_lt (Nat.lt_succ_self i))
+
 variable (S) in
 lemma adjNatDivDiff_def (i : ℕ) :
     adjNatDivDiff S i =
@@ -183,13 +201,17 @@ theorem adjNatDivDiff_eq_iff (i : ℕ) {f g : MvPolynomial ℕ S} :
 @[simp] theorem adjNatDivDiff_eq_zero_iff (i : ℕ) {f : MvPolynomial ℕ S} :
     adjNatDivDiff S i f = 0 ↔ MvPolynomial.rename (Equiv.swap i (i + 1)) f = f := by
   rw [adjNatDivDiff_def, PaperLib.MvPolynomial.swapDividedDiff_eq_zero_iff]
+
 @[simp] theorem adjNatDivDiff_C (i : ℕ) (c : S) : adjNatDivDiff S i (MvPolynomial.C c) = 0 := by
   rw [adjNatDivDiff_def, PaperLib.MvPolynomial.swapDividedDiff_C]
+
 @[simp] theorem adjNatDivDiff_one (i : ℕ) : adjNatDivDiff S i (1 : MvPolynomial ℕ S) = 0 := by
   rw [adjNatDivDiff_def, PaperLib.MvPolynomial.swapDividedDiff_one]
+
 @[simp] theorem adjNatDivDiff_X_self (i : ℕ) :
     adjNatDivDiff S i (MvPolynomial.X i : MvPolynomial ℕ S) = 1 := by
   rw [adjNatDivDiff_def, PaperLib.MvPolynomial.swapDividedDiff_X_left]
+
 @[simp] theorem adjNatDivDiff_X_succ (i : ℕ) :
     adjNatDivDiff S i (MvPolynomial.X (i + 1) : MvPolynomial ℕ S) = -1 := by
   rw [adjNatDivDiff_def, PaperLib.MvPolynomial.swapDividedDiff_X_right]
@@ -248,6 +270,7 @@ section PositivitySubsemirings
 generated by $\{x_i - y_j \mid i, j \in \mathbb{N}\}$. -/
 noncomputable def diffSubsemiring : Subsemiring (DoublePoly ℤ) :=
   Subsemiring.closure {P : DoublePoly ℤ | ∃ i j : ℕ, P = xPoly i - yPoly j}
+
 lemma diffSubsemiring_def :
     diffSubsemiring =
       Subsemiring.closure {P : DoublePoly ℤ | ∃ i j : ℕ, P = xPoly i - yPoly j} := rfl
@@ -262,6 +285,7 @@ simple root differences $\{y_{i+1} - y_i \mid i \in \mathbb{N}\}$. -/
 noncomputable def grahamSubsemiring : Subsemiring (MvPolynomial ℕ ℤ) :=
   Subsemiring.closure
     {P : MvPolynomial ℕ ℤ | ∃ i : ℕ, P = MvPolynomial.X (i + 1) - MvPolynomial.X i}
+
 lemma grahamSubsemiring_def :
     grahamSubsemiring =
       Subsemiring.closure
@@ -354,10 +378,12 @@ variable (R) in
 into $R[x; y]$. -/
 noncomputable def esymmPrefix (r k : ℕ) : DoublePoly R :=
   MvPolynomial.aeval (fun i : Fin k ↦ xPoly (R := R) i.val) (MvPolynomial.esymm (Fin k) R r)
+
 variable (R) in
 lemma esymmPrefix_def (r k : ℕ) :
     esymmPrefix R r k = MvPolynomial.aeval (fun i : Fin k ↦ xPoly (R := R) i.val)
       (MvPolynomial.esymm (Fin k) R r) := rfl
+
 @[simp] theorem esymmPrefix_zero_left (k : ℕ) : esymmPrefix R 0 k = 1 := by simp [esymmPrefix_def]
 
 /-- For $r > k$, the prefix elementary symmetric polynomial $e_{r, k}(x)$ vanishes. -/
@@ -419,18 +445,23 @@ $h_{d, m}(-y) = h_d(-y_0, \dots, -y_{m-1}) \in R[x; y]$. -/
 noncomputable def hsymmNegPrefix (d m : ℕ) : DoublePoly R :=
   MvPolynomial.C (MvPolynomial.aeval (fun j : Fin m ↦ -(MvPolynomial.X j.val : MvPolynomial ℕ R))
     (MvPolynomial.hsymm (Fin m) R d))
+
 variable (R) in
 lemma hsymmNegPrefix_def (d m : ℕ) :
     hsymmNegPrefix R d m = MvPolynomial.C (MvPolynomial.aeval
       (fun j : Fin m ↦ -(MvPolynomial.X j.val : MvPolynomial ℕ R))
       (MvPolynomial.hsymm (Fin m) R d)) := rfl
+
 @[simp] theorem hsymmNegPrefix_zero_left (m : ℕ) : hsymmNegPrefix R 0 m = 1 := by
   simp [hsymmNegPrefix_def]
+
 @[simp] theorem hsymmNegPrefix_zero_right {d : ℕ} (hd : 1 ≤ d) : hsymmNegPrefix R d 0 = 0 := by
   have hempty : IsEmpty (Sym (Fin 0) d) := ⟨fun s ↦ by
     obtain ⟨x, -⟩ := Multiset.card_pos_iff_exists_mem.mp (by rw [s.2]; omega); exact Fin.elim0 x⟩
   simp [hsymmNegPrefix_def, MvPolynomial.hsymm]
+
 @[simp] lemma vars_hsymmNegPrefix (d m : ℕ) : (hsymmNegPrefix R d m).vars = ∅ := MvPolynomial.vars_C
+
 @[simp] lemma rename_hsymmNegPrefix (e : ℕ ≃ ℕ) (d m : ℕ) :
     MvPolynomial.rename e (hsymmNegPrefix R d m) = hsymmNegPrefix R d m := MvPolynomial.rename_C e _
 
@@ -469,9 +500,11 @@ variable (R) in
 $E_k(x; y_j) = \prod_{i=0}^{k-1} (x_i - y_j) \in R[x; y]$. -/
 noncomputable def linearFactElem (k j : ℕ) : DoublePoly R :=
   ∏ i ∈ Finset.range k, (xPoly i - yPoly j)
+
 variable (R) in
 lemma linearFactElem_def (k j : ℕ) :
     linearFactElem R k j = ∏ i ∈ Finset.range k, (xPoly i - yPoly j) := rfl
+
 @[simp] theorem linearFactElem_zero (j : ℕ) : linearFactElem R 0 j = 1 := Finset.prod_range_zero _
 
 /-- Step product formula $E_{k+1}(x; y_j) = E_k(x; y_j) (x_k - y_j)$. -/
@@ -515,11 +548,13 @@ noncomputable def cauchyElemSum (p k : ℕ) : DoublePoly R :=
   if p ≤ k then
     ∑ r ∈ Finset.range (p + 1), esymmPrefix R r k * hsymmNegPrefix R (p - r) (k + 1 - p)
   else 0
+
 variable (R) in
 lemma cauchyElemSum_def (p k : ℕ) :
     cauchyElemSum R p k = if p ≤ k then
       ∑ r ∈ Finset.range (p + 1), esymmPrefix R r k * hsymmNegPrefix R (p - r) (k + 1 - p)
     else 0 := rfl
+
 @[simp] theorem cauchyElemSum_zero_left (k : ℕ) : cauchyElemSum R 0 k = 1 := by
   simp [cauchyElemSum_def]
 
@@ -590,6 +625,7 @@ noncomputable def molevSaganElemSum (p k : ℕ) : DoublePoly R :=
     ∑ a ∈ (Finset.univ : Finset (Fin p → Fin (k - p + 1))).filter Monotone,
       ∏ r : Fin p, (xPoly ((a r).val + r.val) - yPoly (a r).val)
   else 0
+
 variable (R) in
 lemma molevSaganElemSum_def (p k : ℕ) :
     molevSaganElemSum R p k = if p ≤ k then
@@ -601,9 +637,11 @@ variable (R) in
 private noncomputable def msRaw (p m : ℕ) : DoublePoly R :=
   ∑ a ∈ (Finset.univ : Finset (Fin p → Fin m)).filter Monotone,
     ∏ r : Fin p, (xPoly ((a r).val + r.val) - yPoly (a r).val)
+
 private lemma molevSaganElemSum_eq_msRaw {p k : ℕ} (hpk : p ≤ k) :
     molevSaganElemSum R p k = msRaw R p (k - p + 1) := by
   rw [molevSaganElemSum_def, ite_eq_left hpk, msRaw]
+
 @[simp] theorem molevSaganElemSum_zero_left (k : ℕ) : molevSaganElemSum R 0 k = 1 := by
   rw [molevSaganElemSum_eq_msRaw (Nat.zero_le k), msRaw]
   have hfilt : ((Finset.univ : Finset (Fin 0 → Fin (k - 0 + 1))).filter Monotone) =

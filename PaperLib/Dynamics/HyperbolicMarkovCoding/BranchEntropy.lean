@@ -42,25 +42,34 @@ section BasicSetsAndCylinders
 variable {ι : Type*}
 /-- Zero-coordinate cylinder atom `{x ∈ Σ_T^+ | x_0 = a}` for a symbol `a : ι`. -/
 def oneSidedAtomSet (T : ι → ι → Prop) (a : ι) : Set (OneSidedMarkovSpace T) := {x | x.1 0 = a}
+
 lemma oneSidedAtomSet_def (T : ι → ι → Prop) (a : ι) :
     oneSidedAtomSet T a = {x | x.1 0 = a} := rfl
+
 @[simp, grind =] lemma mem_oneSidedAtomSet_iff {T : ι → ι → Prop} {a : ι}
     {x : OneSidedMarkovSpace T} : x ∈ oneSidedAtomSet T a ↔ x.1 0 = a := Iff.rfl
+
 /-- Finite prefix cylinder `{x ∈ Σ_T^+ | ∀ j : Fin n, x_j = w_j}` determined by a word `w`. -/
 def oneSidedCylinder (T : ι → ι → Prop) {n : ℕ} (w : Fin n → ι) : Set (OneSidedMarkovSpace T) :=
   {x | ∀ j : Fin n, x.1 j.1 = w j}
+
 lemma oneSidedCylinder_def (T : ι → ι → Prop) {n : ℕ} (w : Fin n → ι) :
     oneSidedCylinder T w = {x | ∀ j : Fin n, x.1 j.1 = w j} := rfl
+
 @[simp, grind =] lemma mem_oneSidedCylinder_iff {T : ι → ι → Prop} {n : ℕ} {w : Fin n → ι}
     {x : OneSidedMarkovSpace T} : x ∈ oneSidedCylinder T w ↔ ∀ j : Fin n, x.1 j.1 = w j := Iff.rfl
+
 /-- The collection of all finite prefix cylinders in `Dynamics.OneSidedMarkovSpace T`. -/
 def oneSidedCylinders (T : ι → ι → Prop) : Set (Set (OneSidedMarkovSpace T)) :=
   {s | ∃ (n : ℕ) (w : Fin n → ι), s = oneSidedCylinder T w}
+
 lemma oneSidedCylinders_def (T : ι → ι → Prop) :
     oneSidedCylinders T = {s | ∃ (n : ℕ) (w : Fin n → ι), s = oneSidedCylinder T w} := rfl
+
 @[simp, grind =] lemma mem_oneSidedCylinders_iff {T : ι → ι → Prop}
     {s : Set (OneSidedMarkovSpace T)} :
     s ∈ oneSidedCylinders T ↔ ∃ (n : ℕ) (w : Fin n → ι), s = oneSidedCylinder T w := Iff.rfl
+
 /-- The family of finite prefix cylinders on `Dynamics.OneSidedMarkovSpace T` is a π-system. -/
 theorem isPiSystem_oneSidedCylinders (T : ι → ι → Prop) : IsPiSystem (oneSidedCylinders T) := by
   rintro _ ⟨n₁, w₁, rfl⟩ _ ⟨n₂, w₂, rfl⟩ ⟨x, hx₁, hx₂⟩
@@ -70,10 +79,12 @@ theorem isPiSystem_oneSidedCylinders (T : ι → ι → Prop) : IsPiSystem (oneS
       else (hy₂ ⟨j.1, by omega⟩).trans (hx₂ ⟨j.1, by omega⟩).symm,
     fun hy ↦ ⟨fun j ↦ (hy ⟨j.1, lt_of_lt_of_le j.2 (le_max_left _ _)⟩).trans (hx₁ j),
       fun j ↦ (hy ⟨j.1, lt_of_lt_of_le j.2 (le_max_right _ _)⟩).trans (hx₂ j)⟩⟩
+
 /-- Every zero-coordinate atom set `Dynamics.oneSidedAtomSet T a` is measurable. -/
 theorem measurableSet_oneSidedAtomSet [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (T : ι → ι → Prop) (a : ι) : MeasurableSet (oneSidedAtomSet T a) :=
   (measurableSet_singleton a).preimage (measurable_val_apply_oneSided T 0)
+
 /-- Every finite prefix cylinder `Dynamics.oneSidedCylinder T w` is measurable. -/
 theorem measurableSet_oneSidedCylinder [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (T : ι → ι → Prop) {n : ℕ} (w : Fin n → ι) : MeasurableSet (oneSidedCylinder T w) := by
@@ -90,8 +101,10 @@ variable {ι : Type*} [Finite ι]
 noncomputable def oneSidedAtomPartition (T : ι → ι → Prop) :
     Finpartition (Set.univ : Set (OneSidedMarkovSpace T)) :=
   Finpartition.ofFibers fun x : OneSidedMarkovSpace T ↦ x.1 0
+
 lemma oneSidedAtomPartition_def (T : ι → ι → Prop) :
     oneSidedAtomPartition T = Finpartition.ofFibers (fun x : OneSidedMarkovSpace T ↦ x.1 0) := rfl
+
 private lemma preimage_oneSidedAtomPartition_iterate (T : ι → ι → Prop) (j : ℕ) :
     (oneSidedAtomPartition T).preimage ((oneSidedMarkovShift T)^[j]) =
       Finpartition.ofFibers (fun x : OneSidedMarkovSpace T ↦ x.1 j) := by
@@ -106,6 +119,7 @@ private lemma preimage_oneSidedAtomPartition_iterate (T : ι → ι → Prop) (j
 variable [MeasurableSpace ι] [MeasurableSingletonClass ι]
 private lemma measurableSet_of_finite_singleton (S : Set ι) : MeasurableSet S :=
   Set.biUnion_of_singleton S ▸ S.toFinite.measurableSet_biUnion fun a _ ↦ measurableSet_singleton a
+
 /-- Every part of `Dynamics.oneSidedAtomPartition T` is measurable. -/
 theorem measurableSet_of_mem_oneSidedAtomPartition (T : ι → ι → Prop)
     {A : Set (OneSidedMarkovSpace T)} (hA : A ∈ (oneSidedAtomPartition T).parts) :
@@ -143,6 +157,7 @@ theorem isOneSidedGenerator_oneSidedAtomPartition {T : ι → ι → Prop}
     {μ : Measure (OneSidedMarkovSpace T)} [IsFiniteMeasure μ] :
     MeasureTheory.IsOneSidedGenerator (oneSidedMarkovShift T) μ (oneSidedAtomPartition T) :=
   MeasureTheory.IsOneSidedGenerator.of_generateFrom_eq generateFrom_oneSidedAtomPartition
+
 /-- KS entropy of `oneSidedMarkovShift T` equals dynamical entropy of `oneSidedAtomPartition T`. -/
 theorem kolmogorovSinaiEntropy_oneSidedMarkovShift_eq_dynamical {T : ι → ι → Prop}
     {μ : Measure (OneSidedMarkovSpace T)} [IsProbabilityMeasure μ]
@@ -151,6 +166,7 @@ theorem kolmogorovSinaiEntropy_oneSidedMarkovShift_eq_dynamical {T : ι → ι �
       ENNReal.ofReal (MeasureTheory.dynamicalPartitionEntropy (oneSidedMarkovShift T) μ
         (oneSidedAtomPartition T)) :=
   hμ.kolmogorovSinaiEntropy_eq_of_generateFrom_eq generateFrom_oneSidedAtomPartition
+
 /-- Every shift-invariant probability measure on a finite-alphabet one-sided shift has finite
 KS entropy. -/
 theorem kolmogorovSinaiEntropy_oneSidedMarkovShift_lt_top {T : ι → ι → Prop}
@@ -186,27 +202,34 @@ variable {ι : Type*}
 /-- Admissible follower domain `{x ∈ Σ_T^+ | T(a, x_0)}` on which symbol `a` can be prepended. -/
 def oneSidedBranchDomain (T : ι → ι → Prop) (a : ι) : Set (OneSidedMarkovSpace T) :=
   {x | T a (x.1 0)}
+
 lemma oneSidedBranchDomain_def (T : ι → ι → Prop) (a : ι) :
     oneSidedBranchDomain T a = {x | T a (x.1 0)} := rfl
+
 /-- Totalized inverse branch prepending `a` on `oneSidedBranchDomain T a` and `id` outside it. -/
 noncomputable def oneSidedInverseBranch (T : ι → ι → Prop) (a : ι) (x : OneSidedMarkovSpace T) :
     OneSidedMarkovSpace T := by
   classical exact if h : T a (x.1 0) then oneSidedMarkovCons a x h else x
+
 lemma oneSidedInverseBranch_def (T : ι → ι → Prop) (a : ι) (x : OneSidedMarkovSpace T) :
     oneSidedInverseBranch T a x =
       (by classical exact if h : T a (x.1 0) then oneSidedMarkovCons a x h else x) := rfl
+
 /-- Branch weight `1_{T(a, x_0)} · g(a · x)` attached to a potential weight `g` on symbol `a`. -/
 noncomputable def branchWeight (T : ι → ι → Prop) (g : OneSidedMarkovSpace T → ℝ) (a : ι)
     (x : OneSidedMarkovSpace T) : ℝ :=
   (oneSidedBranchDomain T a).indicator (fun z ↦ g (oneSidedInverseBranch T a z)) x
+
 lemma branchWeight_def (T : ι → ι → Prop) (g : OneSidedMarkovSpace T → ℝ) (a : ι)
     (x : OneSidedMarkovSpace T) :
     branchWeight T g a x =
       (oneSidedBranchDomain T a).indicator (fun z ↦ g (oneSidedInverseBranch T a z)) x := rfl
+
 /-- Branch transfer operator `(L_g φ)(x) = ∑_a branchWeight T g a x * φ(a · x)`. -/
 noncomputable def sftBranchTransferOp [Fintype ι] (T : ι → ι → Prop)
     (g φ : OneSidedMarkovSpace T → ℝ) (x : OneSidedMarkovSpace T) : ℝ :=
   ∑ a : ι, branchWeight T g a x * φ (oneSidedInverseBranch T a x)
+
 lemma sftBranchTransferOp_def [Fintype ι] (T : ι → ι → Prop) (g φ : OneSidedMarkovSpace T → ℝ)
     (x : OneSidedMarkovSpace T) :
     sftBranchTransferOp T g φ x =
@@ -215,30 +238,38 @@ lemma sftBranchTransferOp_def [Fintype ι] (T : ι → ι → Prop) (g φ : OneS
 variable {T : ι → ι → Prop} {g : OneSidedMarkovSpace T → ℝ} {a : ι} {x : OneSidedMarkovSpace T}
 @[simp, grind =] lemma mem_oneSidedBranchDomain_iff :
     x ∈ oneSidedBranchDomain T a ↔ T a (x.1 0) := Iff.rfl
+
 /-- On `oneSidedBranchDomain T a`, `oneSidedInverseBranch T a` agrees with `oneSidedMarkovCons`. -/
 theorem oneSidedInverseBranch_of_mem (hx : x ∈ oneSidedBranchDomain T a) :
     oneSidedInverseBranch T a x = oneSidedMarkovCons a x (mem_oneSidedBranchDomain_iff.mp hx) := by
   classical exact dite_eq_left (mem_oneSidedBranchDomain_iff.mp hx)
+
 /-- Outside `oneSidedBranchDomain T a`, `oneSidedInverseBranch T a` defaults to the identity. -/
 theorem oneSidedInverseBranch_of_notMem (hx : x ∉ oneSidedBranchDomain T a) :
     oneSidedInverseBranch T a x = x := by
   classical exact dite_eq_right fun h ↦ hx (mem_oneSidedBranchDomain_iff.mpr h)
+
 /-- `oneSidedInverseBranch T a` is a right inverse to `oneSidedMarkovShift T` on its domain. -/
 @[simp] theorem oneSidedMarkovShift_oneSidedInverseBranch (hx : x ∈ oneSidedBranchDomain T a) :
     oneSidedMarkovShift T (oneSidedInverseBranch T a x) = x := by
   rw [oneSidedInverseBranch_of_mem hx, oneSidedMarkovShift_oneSidedMarkovCons]
+
 /-- Prepending `x_0` to `σ_T^+(x)` recovers `x`. -/
 @[simp] theorem oneSidedInverseBranch_oneSidedMarkovShift (x : OneSidedMarkovSpace T) :
     oneSidedInverseBranch T (x.1 0) (oneSidedMarkovShift T x) = x := by
   rw [oneSidedInverseBranch_of_mem (x.2 0), oneSidedMarkovCons_oneSidedMarkovShift]
+
 /-- On `oneSidedAtomSet T a`, `oneSidedInverseBranch T a ∘ oneSidedMarkovShift T = id`. -/
 theorem oneSidedInverseBranch_oneSidedMarkovShift_of_mem (hx : x ∈ oneSidedAtomSet T a) :
     oneSidedInverseBranch T a (oneSidedMarkovShift T x) = x := by
   rw [← mem_oneSidedAtomSet_iff.mp hx, oneSidedInverseBranch_oneSidedMarkovShift]
+
 @[simp] lemma branchWeight_of_mem (hx : x ∈ oneSidedBranchDomain T a) :
     branchWeight T g a x = g (oneSidedInverseBranch T a x) := Set.indicator_of_mem hx _
+
 @[simp] lemma branchWeight_of_notMem (hx : x ∉ oneSidedBranchDomain T a) :
     branchWeight T g a x = 0 := Set.indicator_of_notMem hx _
+
 /-- Nonnegativity of `Dynamics.branchWeight` for a nonnegative weight `g`. -/
 theorem branchWeight_nonneg (hg : ∀ y, 0 ≤ g y) (a : ι) (x : OneSidedMarkovSpace T) :
     0 ≤ branchWeight T g a x := Set.indicator_nonneg (fun _ _ ↦ hg _) x
@@ -250,6 +281,7 @@ variable {ι : Type*} [Finite ι] [MeasurableSpace ι] [MeasurableSingletonClass
 theorem measurableSet_oneSidedBranchDomain (T : ι → ι → Prop) (a : ι) :
     MeasurableSet (oneSidedBranchDomain T a) :=
   (measurableSet_of_finite_singleton {b : ι | T a b}).preimage (measurable_val_apply_oneSided T 0)
+
 /-- Every totalized inverse branch `Dynamics.oneSidedInverseBranch T a` is measurable. -/
 theorem measurable_oneSidedInverseBranch (T : ι → ι → Prop) (a : ι) :
     Measurable (oneSidedInverseBranch T a) := by
@@ -269,6 +301,7 @@ theorem measurable_oneSidedInverseBranch (T : ι → ι → Prop) (a : ι) :
       (by rw [oneSidedInverseBranch_of_mem hx, oneSidedMarkovCons_val_zero])
   | succ k => exact hite (measurable_val_apply_oneSided T k) fun _ hx ↦
       (by rw [oneSidedInverseBranch_of_mem hx, oneSidedMarkovCons_val_succ])
+
 /-- Measurability of `Dynamics.branchWeight T g a` for measurable `g`. -/
 theorem measurable_branchWeight {T : ι → ι → Prop} {g : OneSidedMarkovSpace T → ℝ}
     (hg : Measurable g) (a : ι) : Measurable (branchWeight T g a) :=
@@ -289,14 +322,17 @@ variable {ι : Type*} [MeasurableSpace ι]
 noncomputable def branchCondProb (T : ι → ι → Prop) (μ : Measure (OneSidedMarkovSpace T))
     (a : ι) (x : OneSidedMarkovSpace T) : ℝ :=
   (((μ.restrict (oneSidedAtomSet T a)).map (oneSidedMarkovShift T)).rnDeriv μ x).toReal
+
 lemma branchCondProb_def (T : ι → ι → Prop) (μ : Measure (OneSidedMarkovSpace T))
     (a : ι) (x : OneSidedMarkovSpace T) :
     branchCondProb T μ a x =
       (((μ.restrict (oneSidedAtomSet T a)).map (oneSidedMarkovShift T)).rnDeriv μ x).toReal := rfl
+
 /-- Measurability of `Dynamics.branchCondProb T μ a`. -/
 theorem measurable_branchCondProb (T : ι → ι → Prop) (μ : Measure (OneSidedMarkovSpace T))
     (a : ι) : Measurable (branchCondProb T μ a) :=
   (Measure.measurable_rnDeriv _ _).ennreal_toReal
+
 /-- Nonnegativity of `Dynamics.branchCondProb T μ a`. -/
 theorem branchCondProb_nonneg (T : ι → ι → Prop) (μ : Measure (OneSidedMarkovSpace T))
     (a : ι) (x : OneSidedMarkovSpace T) : 0 ≤ branchCondProb T μ a x := ENNReal.toReal_nonneg
@@ -308,6 +344,7 @@ private lemma map_restrict_oneSidedAtomSet_le (hμ : MeasurePreserving (oneSided
     rw [Measure.map_apply (measurable_oneSidedMarkovShift T) hs,
       Measure.restrict_apply ((measurable_oneSidedMarkovShift T) hs)]
     exact (measure_mono Set.inter_subset_left).trans_eq (hμ.measure_preimage hs.nullMeasurableSet)
+
 private lemma sum_measureReal_atom_inter [Fintype ι] [MeasurableSingletonClass ι]
     [IsFiniteMeasure μ] {E : Set (OneSidedMarkovSpace T)} (hE : MeasurableSet E) :
     ∑ a : ι, μ.real (oneSidedAtomSet T a ∩ E) = μ.real E := by
@@ -316,6 +353,7 @@ private lemma sum_measureReal_atom_inter [Fintype ι] [MeasurableSingletonClass 
       (fun a _ ↦ (measurableSet_oneSidedAtomSet T a).inter hE),
     show (⋃ a ∈ (Finset.univ : Finset ι), oneSidedAtomSet T a ∩ E) = E by
       ext x; simp [oneSidedAtomSet_def]]
+
 private lemma integral_eq_sum_oneSidedAtomSet [Fintype ι] [MeasurableSingletonClass ι]
     {f : OneSidedMarkovSpace T → ℝ} (hf : Integrable f μ) :
     ∫ y, f y ∂μ = ∑ a : ι, ∫ y in oneSidedAtomSet T a, f y ∂μ := by
@@ -337,6 +375,7 @@ theorem setIntegral_branchCondProb (hμ : MeasurePreserving (oneSidedMarkovShift
     setIntegral_toReal_rnDeriv_mul (Measure.absolutelyContinuous_of_le hle) hs, setIntegral_const,
     smul_eq_mul, mul_one, Measure.real, Measure.map_apply (measurable_oneSidedMarkovShift T) hs,
     Measure.restrict_apply ((measurable_oneSidedMarkovShift T) hs), Set.inter_comm]; rfl
+
 /-- Change-of-variables `∫ x, branchCondProb T μ a x * f x ∂μ = ∫ y in C_a, f (σ_T^+ y) ∂μ`. -/
 theorem integral_branchCondProb_mul (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) (a : ι)
     {f : OneSidedMarkovSpace T → ℝ} (hf : Measurable f) :
@@ -345,6 +384,7 @@ theorem integral_branchCondProb_mul (hμ : MeasurePreserving (oneSidedMarkovShif
   have hle := map_restrict_oneSidedAtomSet_le hμ a; have _ := isFiniteMeasure_of_le μ hle
   exact (integral_toReal_rnDeriv_mul (Measure.absolutelyContinuous_of_le hle)).trans
     (integral_map (measurable_oneSidedMarkovShift T).aemeasurable hf.aestronglyMeasurable)
+
 private lemma integrable_branchCondProb_mul_iff (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ)
     (a : ι) {f : OneSidedMarkovSpace T → ℝ} (hf : Measurable f) :
     Integrable (fun x ↦ branchCondProb T μ a x * f x) μ ↔
@@ -352,6 +392,7 @@ private lemma integrable_branchCondProb_mul_iff (hμ : MeasurePreserving (oneSid
   have hle := map_restrict_oneSidedAtomSet_le hμ a; have _ := isFiniteMeasure_of_le μ hle
   exact (integrable_toReal_rnDeriv_mul_iff (Measure.absolutelyContinuous_of_le hle)).trans
     (integrable_map_measure hf.aestronglyMeasurable (measurable_oneSidedMarkovShift T).aemeasurable)
+
 /-- Almost-everywhere upper bound `branchCondProb T μ a x ≤ 1`. -/
 theorem branchCondProb_ae_le_one (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) (a : ι) :
     ∀ᵐ x ∂μ, branchCondProb T μ a x ≤ 1 := by
@@ -362,12 +403,14 @@ theorem branchCondProb_ae_le_one (hμ : MeasurePreserving (oneSidedMarkovShift T
         Measure.withDensity_rnDeriv_eq _ _ (Measure.absolutelyContinuous_of_le hle)]
       simpa using hle s).mono fun _ hx ↦
     (ENNReal.toReal_mono ENNReal.one_ne_top hx).trans_eq ENNReal.toReal_one
+
 /-- Every branch conditional probability `Dynamics.branchCondProb T μ a` is `μ`-integrable. -/
 theorem integrable_branchCondProb (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) (a : ι) :
     Integrable (branchCondProb T μ a) μ :=
   Integrable.of_bound (measurable_branchCondProb T μ a).aestronglyMeasurable 1 <|
     (branchCondProb_ae_le_one hμ a).mono fun x hx ↦ by
       rwa [Real.norm_eq_abs, abs_of_nonneg (branchCondProb_nonneg T μ a x)]
+
 /-- `Dynamics.branchCondProb T μ a` vanishes `μ`-a.e. outside `oneSidedBranchDomain T a`. -/
 theorem branchCondProb_ae_eq_zero_of_notMem_domain [Finite ι] [MeasurableSingletonClass ι]
     (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) (a : ι) :
@@ -382,6 +425,7 @@ theorem branchCondProb_ae_eq_zero_of_notMem_domain [Finite ι] [MeasurableSingle
             Set.mem_compl_iff, mem_oneSidedBranchDomain_iff, oneSidedMarkovShift_val_apply,
             Set.mem_empty_iff_false, iff_false, not_and, not_not]; exact fun hy ↦ hy ▸ y.2 0,
         measureReal_empty]
+
 /-- The branch conditional probabilities sum to `1` almost everywhere. -/
 theorem sum_branchCondProb_ae_eq_one [Fintype ι] [MeasurableSingletonClass ι]
     (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) :
@@ -403,9 +447,11 @@ variable {X : Type*}
 private lemma abs_negMulLog_le_one {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     |Real.negMulLog t| ≤ 1 := by
   rw [abs_of_nonneg (Real.negMulLog_nonneg ht0 ht1)]; linarith [Real.negMulLog_le_one_sub_self ht0]
+
 private noncomputable def avgPartition [MeasurableSpace X] (μ : Measure X)
     (Q : Finpartition (Set.univ : Set X)) (f : X → ℝ) (x : X) : ℝ :=
   ∑ B ∈ Q.parts, B.indicator (fun _ ↦ (∫ z in B, f z ∂μ) / μ.real B) x
+
 private lemma avgPartition_eq_on [MeasurableSpace X] (μ : Measure X)
     (Q : Finpartition (Set.univ : Set X)) (f : X → ℝ) {B : Set X} (hB : B ∈ Q.parts) {x : X}
     (hx : x ∈ B) : avgPartition μ Q f x = (∫ z in B, f z ∂μ) / μ.real B := by
@@ -413,6 +459,7 @@ private lemma avgPartition_eq_on [MeasurableSpace X] (μ : Measure X)
   exact (Finset.sum_eq_single B (fun C hC hCB ↦ Set.indicator_of_notMem
     (Set.disjoint_right.mp (Q.disjoint hC hB hCB) hx) _) (fun h ↦ absurd hB h)).trans
     (Set.indicator_of_mem hx _)
+
 private lemma eq_biUnion_filter_subset {Q : Finpartition (Set.univ : Set X)} {s : Set X}
     [DecidablePred (· ⊆ s)] (hs : ∀ B ∈ Q.parts, B ⊆ s ∨ Disjoint B s) :
     s = ⋃ B ∈ Q.parts.filter (· ⊆ s), B := by
@@ -422,6 +469,7 @@ private lemma eq_biUnion_filter_subset {Q : Finpartition (Set.univ : Set X)} {s 
     ((by simpa [Finset.sup_id_set_eq_sUnion] using Q.sup_parts : (⋃ B ∈ Q.parts, B) = Set.univ) ▸
       Set.mem_univ x)
   exact ⟨B, ⟨hB, (hs B hB).resolve_right fun h ↦ Set.disjoint_left.mp h hxB hxs⟩, hxB⟩
+
 private lemma subset_or_disjoint_of_measurableSet_generateFrom {P : Finpartition (Set.univ : Set X)}
     {A : Set X} (hA : MeasurableSet[MeasurableSpace.generateFrom (P.parts : Set (Set X))] A) :
     ∀ C ∈ P.parts, C ⊆ A ∨ Disjoint C A := by
@@ -437,6 +485,7 @@ private lemma subset_or_disjoint_of_measurableSet_generateFrom {P : Finpartition
     · obtain ⟨i, hi⟩ := hex; exact Or.inl (hi.trans (Set.subset_iUnion f i))
     · push Not at hex
       exact Or.inr (Set.disjoint_iUnion_right.mpr fun i ↦ (ih i C hC).resolve_left (hex i))
+
 private lemma generateFrom_parts_mono_of_le {P Q : Finpartition (Set.univ : Set X)} (hQP : Q ≤ P) :
     MeasurableSpace.generateFrom (P.parts : Set (Set X)) ≤
       MeasurableSpace.generateFrom (Q.parts : Set (Set X)) := by
@@ -448,12 +497,14 @@ private lemma generateFrom_parts_mono_of_le {P Q : Finpartition (Set.univ : Set 
   exact @MeasurableSet.biUnion _ _ (MeasurableSpace.generateFrom (Q.parts : Set (Set X))) _ _
     (Q.parts.filter (· ⊆ A)).countable_toSet fun B hB ↦
       MeasurableSpace.measurableSet_generateFrom (Finset.mem_filter.mp hB).1
+
 private lemma stronglyMeasurable_sum_indicator_generateFrom (S : Finset (Set X)) (c : Set X → ℝ) :
     StronglyMeasurable[MeasurableSpace.generateFrom (S : Set (Set X))]
       fun x ↦ ∑ B ∈ S, B.indicator (fun _ ↦ c B) x := by
   let _ : MeasurableSpace X := MeasurableSpace.generateFrom (S : Set (Set X))
   exact (Finset.measurable_sum S fun B hB ↦
     measurable_const.indicator (MeasurableSpace.measurableSet_generateFrom hB)).stronglyMeasurable
+
 private lemma avgPartition_ae_eq_condExp [MeasurableSpace X] {μ : Measure X}
     [IsFiniteMeasure μ] {Q : Finpartition (Set.univ : Set X)}
     (hQ : ∀ B ∈ Q.parts, MeasurableSet B) {f : X → ℝ} (hf : Integrable f μ) :
@@ -479,6 +530,7 @@ private lemma avgPartition_ae_eq_condExp [MeasurableSpace X] {μ : Measure X}
   · rw [hB0, zero_mul, setIntegral_measure_zero _
       (((ENNReal.toReal_eq_zero_iff _).mp hB0).resolve_right (measure_ne_top μ B))]
   · exact mul_div_cancel₀ _ hB0
+
 private lemma dynamicalRefinement_le_preimage_iterate_local (P : Finpartition (Set.univ : Set X))
     (f : X → X) (j : ℕ) : P.dynamicalRefinement f (j + 1) ≤ P.preimage (f^[j]) := by
   induction j with
@@ -497,6 +549,7 @@ private lemma measurableSet_of_mem_atomRefinement (T : ι → ι → Prop) (n : 
     MeasurableSet B :=
   (oneSidedAtomPartition T).measurableSet_of_mem_dynamicalRefinement
     (fun _ ↦ measurableSet_of_mem_oneSidedAtomPartition T) (measurable_oneSidedMarkovShift T) n hB
+
 private lemma avgPartition_branchCondProb_mem_Icc {T : ι → ι → Prop}
     {μ : Measure (OneSidedMarkovSpace T)} [IsProbabilityMeasure μ]
     (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) (n : ℕ) (a : ι)
@@ -649,21 +702,27 @@ end RokhlinFormula
 section BranchKLDefinitions
 /-- Single-branch Kullback–Leibler term `q * log (q / p)` with convention `0 * log(0 / p) = 0`. -/
 noncomputable def branchKLTerm (q p : ℝ) : ℝ := if q = 0 then 0 else q * Real.log (q / p)
+
 lemma branchKLTerm_def (q p : ℝ) :
     branchKLTerm q p = if q = 0 then 0 else q * Real.log (q / p) := rfl
+
 @[simp, grind =] lemma branchKLTerm_zero_left (p : ℝ) : branchKLTerm 0 p = 0 := ite_eq_left rfl
+
 lemma branchKLTerm_of_ne_zero {q p : ℝ} (hq : q ≠ 0) :
     branchKLTerm q p = q * Real.log (q / p) := ite_eq_right hq
+
 /-- Pointwise branch KL divergence `∑ a, branchKLTerm (q_a x) (p_a x)`. -/
 noncomputable def branchKLDiv {ι : Type*} [Fintype ι] [MeasurableSpace ι] (T : ι → ι → Prop)
     (μ : Measure (OneSidedMarkovSpace T)) (g : OneSidedMarkovSpace T → ℝ)
     (x : OneSidedMarkovSpace T) : ℝ :=
   ∑ a : ι, branchKLTerm (branchCondProb T μ a x) (branchWeight T g a x)
+
 lemma branchKLDiv_def {ι : Type*} [Fintype ι] [MeasurableSpace ι] (T : ι → ι → Prop)
     (μ : Measure (OneSidedMarkovSpace T)) (g : OneSidedMarkovSpace T → ℝ)
     (x : OneSidedMarkovSpace T) :
     branchKLDiv T μ g x =
       ∑ a : ι, branchKLTerm (branchCondProb T μ a x) (branchWeight T g a x) := rfl
+
 private lemma branchKLTerm_ge_and_eq_iff {q p : ℝ} (hq : 0 ≤ q) (hp : 0 ≤ p) (hac : p = 0 → q = 0) :
     q - p ≤ branchKLTerm q p ∧ (branchKLTerm q p = q - p ↔ q = p) := by
   by_cases hq0 : q = 0
@@ -678,6 +737,7 @@ private lemma branchKLTerm_ge_and_eq_iff {q p : ℝ} (hq : 0 ≤ q) (hp : 0 ≤ 
     have hlt := mul_lt_mul_of_pos_left (Real.log_lt_sub_one_of_pos (div_pos hpp hqp)
       fun h ↦ hne ((div_eq_one_iff_eq hq0).mp h).symm) hqp
     rw [mul_sub, mul_one, mul_div_cancel₀ _ hq0, Real.log_div hpp.ne' hqp.ne'] at hlt; linarith
+
 private lemma sum_branchKLTerm_nonneg_and_eq_zero_iff {ι : Type*} [Fintype ι] {q p : ι → ℝ}
     (hq : ∀ a, 0 ≤ q a) (hp : ∀ a, 0 ≤ p a) (hq1 : ∑ a, q a = 1) (hp1 : ∑ a, p a = 1)
     (hac : ∀ a, p a = 0 → q a = 0) :
@@ -702,6 +762,7 @@ private lemma branchCondProb_ae_ac_branchWeight
   filter_upwards [ae_all_iff.mpr fun a ↦ branchCondProb_ae_eq_zero_of_notMem_domain hμ a]
     with x hdom a hp0
   exact hdom a fun hx ↦ (hg_pos _).ne' (by rwa [branchWeight_of_mem hx] at hp0)
+
 private lemma integrable_branchKLTerm (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ)
     (hg_meas : Measurable g) (hg_pos : ∀ y, 0 < g y)
     (hlog_int : Integrable (fun y ↦ Real.log (g y)) μ) (a : ι) :
@@ -744,6 +805,7 @@ theorem measurable_branchKLDiv (T : ι → ι → Prop) (μ : Measure (OneSidedM
       measurable_const ((measurable_branchCondProb T μ a).mul
         (Real.measurable_log.comp ((measurable_branchCondProb T μ a).div
           (measurable_branchWeight hg a))))
+
 private lemma discrete_pinsker {q p : ι → ℝ} (hq : ∀ a, 0 ≤ q a) (hp : ∀ a, 0 ≤ p a)
     (hq1 : ∑ a, q a = 1) (hp1 : ∑ a, p a = 1) (hac : ∀ a, p a = 0 → q a = 0) :
     (∑ a : ι, |q a - p a|) ^ 2 ≤ 2 * ∑ a : ι, branchKLTerm (q a) (p a) := by
@@ -807,12 +869,14 @@ theorem branchKLDiv_ae_nonneg (hμ : MeasurePreserving (oneSidedMarkovShift T) �
     branchCondProb_ae_ac_branchWeight hμ hg_pos] with x hq1 hp1 hac
   exact (sum_branchKLTerm_nonneg_and_eq_zero_iff (fun a ↦ branchCondProb_nonneg T μ a x)
     (fun a ↦ branchWeight_nonneg (fun y ↦ (hg_pos y).le) a x) hq1 hp1 hac).1
+
 /-- Integrability of `Dynamics.branchKLDiv T μ g` when `log ∘ g` is `μ`-integrable. -/
 theorem integrable_branchKLDiv (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ)
     (hg_meas : Measurable g) (hg_pos : ∀ y, 0 < g y)
     (hlog_int : Integrable (fun y ↦ Real.log (g y)) μ) : Integrable (branchKLDiv T μ g) μ :=
   integrable_finsetSum Finset.univ fun a _ ↦
     (integrable_branchKLTerm hμ hg_meas hg_pos hlog_int a).1
+
 /-- **Rokhlin–Ruelle KL free-energy identity**:
 `measureFreeEnergy σ_T^+ (log ∘ g) μ = -∫ x, branchKLDiv T μ g x ∂μ`. -/
 theorem measureFreeEnergy_log_eq_neg_integral_branchKLDiv
@@ -827,6 +891,7 @@ theorem measureFreeEnergy_log_eq_neg_integral_branchKLDiv
     Finset.sum_congr rfl fun a _ ↦ (integrable_branchKLTerm hμ hg_meas hg_pos hlog_int a).2,
     Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← integral_eq_sum_oneSidedAtomSet hlog_int]
   ring
+
 /-- **Variational nonpositivity**: `measureFreeEnergy σ_T^+ (log ∘ g) μ ≤ 0` for normalized `g`. -/
 theorem measureFreeEnergy_log_nonpos (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ)
     (hg_meas : Measurable g) (hg_pos : ∀ y, 0 < g y)
@@ -835,6 +900,7 @@ theorem measureFreeEnergy_log_nonpos (hμ : MeasurePreserving (oneSidedMarkovShi
     measureFreeEnergy (oneSidedMarkovShift T) (fun y ↦ Real.log (g y)) μ ≤ 0 := by
   rw [measureFreeEnergy_log_eq_neg_integral_branchKLDiv hμ hg_meas hg_pos hlog_int, neg_nonpos]
   exact integral_nonneg_of_ae (branchKLDiv_ae_nonneg hμ hg_pos hsum_w)
+
 /-- **Variational equality characterization**: `measureFreeEnergy σ_T^+ (log ∘ g) μ = 0` iff
 `branchCondProb T μ a =ᵐ[μ] branchWeight T g a` for every symbol `a`. -/
 theorem measureFreeEnergy_log_eq_zero_iff (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ)
@@ -855,6 +921,7 @@ theorem measureFreeEnergy_log_eq_zero_iff (hμ : MeasurePreserving (oneSidedMark
       (fun a ↦ branchWeight_nonneg (fun y ↦ (hg_pos y).le) a x) hq1 hp1 hac).2
   exact ⟨fun h0 ↦ h0.and hiff |>.mono fun _ h ↦ h.2.mp h.1,
     fun heq ↦ heq.and hiff |>.mono fun _ h ↦ h.2.mpr h.1⟩
+
 /-- **Single-step branch Pinsker inequality**: for normalized positive measurable weights `g` and
 bounded measurable `φ` with `|φ| ≤ B`,
 `|∫ φ dμ - ∫ L_g φ dμ| ≤ B · √(2 · (-measureFreeEnergy σ_T^+ (log ∘ g) μ))`. -/

@@ -93,14 +93,18 @@ private lemma norm_exp_I_mul_ofReal_le_one {ρ : ℂ} (hρ : 0 ≤ ρ.im) {y : �
 
 private noncomputable def jostCosKernel (ρ : ℂ) (u : ℝ) : ℂ :=
   (1 / 2 : ℂ) * (Complex.exp (Complex.I * ρ * (u : ℂ)) + Complex.exp (-Complex.I * ρ * (u : ℂ)))
+
 private noncomputable def jostSinKernel (ρ : ℂ) (u : ℝ) : ℂ := ∫ w in (0 : ℝ)..u, jostCosKernel ρ w
+
 private lemma continuous_jostCosKernel (ρ : ℂ) : Continuous (jostCosKernel ρ) := by
   unfold jostCosKernel; fun_prop
+
 private lemma hasDerivAt_jostSinKernel (ρ : ℂ) (u : ℝ) :
     HasDerivAt (jostSinKernel ρ) (jostCosKernel ρ u) u := intervalIntegral.integral_hasDerivAt_right
   ((continuous_jostCosKernel ρ).intervalIntegrable 0 u)
   (continuous_jostCosKernel ρ).aestronglyMeasurable.stronglyMeasurableAtFilter
   (continuous_jostCosKernel ρ).continuousAt
+
 private lemma hasDerivAt_jostCosKernel (ρ : ℂ) (u : ℝ) :
     HasDerivAt (jostCosKernel ρ) (-ρ ^ 2 * jostSinKernel ρ u) u := by
   let S : ℝ → ℂ := fun w ↦
@@ -209,10 +213,12 @@ private lemma norm_sub_jostSinKernel_max_mul_exp_le {ρ : ℂ} (hρ : 0 ≤ ρ.i
 noncomputable def jostRight (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) : ℂ :=
   Complex.exp (Complex.I * ρ * (x : ℂ)) +
     ∫ t in Ioi x, levinKernelRight Q x t * Complex.exp (Complex.I * ρ * (t : ℂ))
+
 /-- Definitional formula for `ODE.jostRight`. -/
 theorem jostRight_def (Q : ℝ → ℂ) (ρ : ℂ) :
     jostRight Q ρ = fun x : ℝ ↦ Complex.exp (Complex.I * ρ * (x : ℂ)) +
       ∫ t in Ioi x, levinKernelRight Q x t * Complex.exp (Complex.I * ρ * (t : ℂ)) := by rfl
+
 /-- Evaluation formula for `ODE.jostRight`. -/
 theorem jostRight_apply (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) :
     jostRight Q ρ x = Complex.exp (Complex.I * ρ * (x : ℂ)) +
@@ -220,9 +226,11 @@ theorem jostRight_apply (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) :
 
 /-- The **left Jost solution** `f⁻(x, ρ) = f⁺_{Q(-·)}(-x, ρ)`. -/
 noncomputable def jostLeft (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) : ℂ := jostRight (fun s ↦ Q (-s)) ρ (-x)
+
 /-- Definitional reflection formula for `ODE.jostLeft`. -/
 theorem jostLeft_def (Q : ℝ → ℂ) (ρ : ℂ) :
     jostLeft Q ρ = fun x : ℝ ↦ jostRight (fun s ↦ Q (-s)) ρ (-x) := by rfl
+
 /-- Evaluation reflection formula for `ODE.jostLeft`. -/
 theorem jostLeft_apply (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) :
     jostLeft Q ρ x = jostRight (fun s ↦ Q (-s)) ρ (-x) := by rfl
@@ -241,6 +249,7 @@ theorem jostLeft_eq_levin (Q : ℝ → ℂ) (ρ : ℂ) (x : ℝ) :
 /-- Evaluation of `ODE.jostRight` on `Q = 0`. -/
 @[simp] theorem jostRight_zero (ρ : ℂ) (x : ℝ) :
     jostRight 0 ρ x = Complex.exp (Complex.I * ρ * (x : ℂ)) := by simp [jostRight_apply]
+
 /-- Evaluation of `ODE.jostLeft` on `Q = 0`. -/
 @[simp] theorem jostLeft_zero (ρ : ℂ) (x : ℝ) :
     jostLeft 0 ρ x = Complex.exp (-Complex.I * ρ * (x : ℂ)) := by rw [jostLeft_eq_levin]; simp

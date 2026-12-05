@@ -54,57 +54,82 @@ section OrbitConstants
 
 /-- The increasing permutation `1234` of size `4` (`0 ↦ 0, 1 ↦ 1, 2 ↦ 2, 3 ↦ 3`). -/
 def perm1234 : PatternPerm := increasingPerm 4 (by decide)
+
 /-- The permutation `2134` of size `4` (`0 ↦ 1, 1 ↦ 0, 2 ↦ 2, 3 ↦ 3`). -/
 def perm2134 : PatternPerm := ofList [2, 1, 3, 4] (by decide) (by decide) (by decide)
+
 /-- The decreasing permutation `4321` of size `4` (`0 ↦ 3, 1 ↦ 2, 2 ↦ 1, 3 ↦ 0`). -/
 def perm4321 : PatternPerm := decreasingPerm 4 (by decide)
+
 /-- The permutation `4312` of size `4` (`0 ↦ 3, 1 ↦ 2, 2 ↦ 0, 3 ↦ 1`). -/
 def perm4312 : PatternPerm := ofList [4, 3, 1, 2] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm1234 : perm1234.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm2134 : perm2134.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4321 : perm4321.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4312 : perm4312.size = 4 := rfl
 
 /-- Entry values of the pattern `perm1234`. -/
 theorem val_perm_perm1234 (i : Fin 4) :
     (perm1234.perm i).val = ([0, 1, 2, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm2134`. -/
 theorem val_perm_perm2134 (i : Fin 4) :
     (perm2134.perm i).val = ([1, 0, 2, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm4321`. -/
 theorem val_perm_perm4321 (i : Fin 4) :
     (perm4321.perm i).val = ([3, 2, 1, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm4312`. -/
 theorem val_perm_perm4312 (i : Fin 4) :
     (perm4312.perm i).val = ([3, 2, 0, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem reverse_perm1234 : perm1234.reverse = perm4321 := by decide
+
 @[simp, grind =] theorem complement_perm1234 : perm1234.complement = perm4321 := by decide
+
 @[simp, grind =] theorem revComplement_perm1234 : perm1234.revComplement = perm1234 := by decide
+
 @[simp, grind =] theorem inv_perm1234 : perm1234.inv = perm1234 := by decide
 
 @[simp, grind =] theorem reverse_perm2134 : perm2134.reverse = perm4312 := by decide
+
 @[simp, grind =] theorem complement_perm2134 : perm2134.complement = perm3421 := by decide
+
 @[simp, grind =] theorem revComplement_perm2134 : perm2134.revComplement = perm1243 := by decide
+
 @[simp, grind =] theorem inv_perm2134 : perm2134.inv = perm2134 := by decide
 
 @[simp, grind =] theorem reverse_perm4321 : perm4321.reverse = perm1234 := by decide
+
 @[simp, grind =] theorem complement_perm4321 : perm4321.complement = perm1234 := by decide
+
 @[simp, grind =] theorem revComplement_perm4321 : perm4321.revComplement = perm4321 := by decide
+
 @[simp, grind =] theorem inv_perm4321 : perm4321.inv = perm4321 := by decide
 
 @[simp, grind =] theorem reverse_perm4312 : perm4312.reverse = perm2134 := by decide
+
 @[simp, grind =] theorem complement_perm4312 : perm4312.complement = perm1243 := by decide
+
 @[simp, grind =] theorem revComplement_perm4312 : perm4312.revComplement = perm3421 := by decide
+
 @[simp, grind =] theorem inv_perm4312 : perm4312.inv = perm3421 := by decide
 
 @[simp, grind =] theorem complement_perm3421 : perm3421.complement = perm2134 := by decide
+
 @[simp, grind =] theorem revComplement_perm3421 : perm3421.revComplement = perm4312 := by decide
+
 @[simp, grind =] theorem inv_perm3421 : perm3421.inv = perm4312 := by decide
 
 @[simp, grind =] theorem complement_perm1243 : perm1243.complement = perm4312 := by decide
+
 @[simp, grind =] theorem revComplement_perm1243 : perm1243.revComplement = perm2134 := by decide
+
 @[simp, grind =] theorem inv_perm1243 : perm1243.inv = perm1243 := by decide
 
 end OrbitConstants

@@ -114,17 +114,22 @@ instance : FunLike (DiscreteDesign X) X ℝ where
   coe_injective ξ₁ ξ₂ h := by ext x; exact congrFun h x
 
 theorem coe_eq_weights (ξ : DiscreteDesign X) : (ξ : X → ℝ) = ξ.weights := rfl
+
 @[grind =] theorem apply_eq (ξ : DiscreteDesign X) (x : X) : ξ x = ξ.weights x := rfl
 
 /-- The finite support of a discrete design `ξ`. -/
 def support (ξ : DiscreteDesign X) : Finset X := ξ.weights.support
 
 theorem support_def (ξ : DiscreteDesign X) : ξ.support = ξ.weights.support := rfl
+
 @[simp, grind =] theorem mem_support_iff (ξ : DiscreteDesign X) {x : X} :
     x ∈ ξ.support ↔ ξ x ≠ 0 := Finsupp.mem_support_iff
+
 theorem apply_nonneg (ξ : DiscreteDesign X) (x : X) : 0 ≤ ξ x := ξ.nonneg x
+
 theorem apply_pos_of_mem_support (ξ : DiscreteDesign X) {x : X} (hx : x ∈ ξ.support) : 0 < ξ x :=
   lt_of_le_of_ne (ξ.apply_nonneg x) ((ξ.mem_support_iff.mp hx).symm)
+
 theorem sum_support_eq_one (ξ : DiscreteDesign X) : ∑ x ∈ ξ.support, ξ x = 1 := ξ.sum_weights
 
 theorem support_nonempty (ξ : DiscreteDesign X) : ξ.support.Nonempty := by
@@ -144,7 +149,9 @@ noncomputable def mass (ξ : DiscreteDesign X) (S : Set X) : ℝ := by
 
 theorem mass_def (ξ : DiscreteDesign X) (S : Set X) :
     ξ.mass S = ∑ x ∈ ξ.support, @ite ℝ (x ∈ S) (Classical.propDecidable _) (ξ x) 0 := rfl
+
 @[simp] theorem mass_empty (ξ : DiscreteDesign X) : ξ.mass ∅ = 0 := by classical simp [mass]
+
 @[simp] theorem mass_univ (ξ : DiscreteDesign X) : ξ.mass Set.univ = 1 := by
   classical simpa [mass] using ξ.sum_support_eq_one
 
@@ -198,14 +205,19 @@ noncomputable def dirac (x : X) : DiscreteDesign X where
   sum_weights := by simp
 
 theorem dirac_def (x : X) : (dirac x).weights = Finsupp.single x 1 := rfl
+
 @[simp, grind =] theorem dirac_apply (x y : X) :
     dirac x y = @ite ℝ (x = y) (Classical.propDecidable _) 1 0 := by
   classical rw [apply_eq, dirac_def, Finsupp.single_apply]
+
 theorem dirac_apply_self (x : X) : dirac x x = 1 := by
   rw [apply_eq, dirac_def, Finsupp.single_eq_same]
+
 theorem dirac_apply_ne {x y : X} (h : x ≠ y) : dirac x y = 0 := by
   rw [apply_eq, dirac_def, Finsupp.single_eq_of_ne (Ne.symm h)]
+
 @[simp] theorem dirac_support (x : X) : (dirac x).support = {x} := by simp [support, dirac]
+
 @[simp] theorem dirac_mass (x : X) (S : Set X) :
     (dirac x).mass S = @ite ℝ (x ∈ S) (Classical.propDecidable _) 1 0 := by
   classical rw [mass, dirac_support, Finset.sum_singleton, dirac_apply_self]

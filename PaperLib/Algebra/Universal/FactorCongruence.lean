@@ -48,60 +48,78 @@ section FactorPairs
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {θ θ' : L.Congruence M}
 /-- `(θ, θ')` is a *factor congruence pair* on `M` if `θ ⊓ θ' = ⊥` and `∀ x y, θ.relComp θ' x y`. -/
 def IsFactorPair (θ θ' : L.Congruence M) : Prop := θ ⊓ θ' = ⊥ ∧ ∀ x y : M, θ.relComp θ' x y
+
 /-- Definitional unfolding of `IsFactorPair θ θ'`. -/
 theorem isFactorPair_def (θ θ' : L.Congruence M) :
     IsFactorPair θ θ' = (θ ⊓ θ' = ⊥ ∧ ∀ x y : M, θ.relComp θ' x y) := rfl
+
 /-- Characterization of a factor congruence pair `IsFactorPair θ θ'`. -/
 @[simp, grind =] theorem isFactorPair_iff :
     IsFactorPair θ θ' ↔ θ ⊓ θ' = ⊥ ∧ ∀ x y : M, θ.relComp θ' x y := Iff.rfl
+
 private lemma IsFactorPair.eq_of_rel (h : IsFactorPair θ θ') {x y : M} (h₁ : θ x y) (h₂ : θ' x y) :
     x = y := by have hinf : (θ ⊓ θ') x y := ⟨h₁, h₂⟩; rwa [h.1, bot_rel] at hinf
+
 /-- Symmetry of factor congruence pairs: if `(θ, θ')` is a factor pair, so is `(θ', θ)`. -/
 theorem IsFactorPair.symm (h : IsFactorPair θ θ') : IsFactorPair θ' θ :=
   ⟨inf_comm θ' θ ▸ h.1, fun x y ↦ let ⟨z, hyz, hzx⟩ := h.2 y x; ⟨z, θ'.symm hzx, θ.symm hyz⟩⟩
+
 /-- Components of a factor congruence pair permute. -/
 theorem IsFactorPair.permutes (h : IsFactorPair θ θ') : θ.Permutes θ' :=
   permutes_iff.mpr fun x y ↦ ⟨fun _ ↦ h.symm.2 x y, fun _ ↦ h.2 x y⟩
+
 /-- Lattice join `θ ⊔ θ' = ⊤` of a factor congruence pair. -/
 theorem IsFactorPair.sup_eq_top (h : IsFactorPair θ θ') : θ ⊔ θ' = ⊤ :=
   ext fun x y ↦ ⟨fun _ ↦ trivial,
     fun _ ↦ (permutes_iff_sup_eq_relComp.mp h.permutes x y).mpr (h.2 x y)⟩
+
 /-- `(θ, θ')` is a factor pair iff `θ ⊓ θ' = ⊥`, `θ ⊔ θ' = ⊤`, and `θ.Permutes θ'`. -/
 theorem isFactorPair_iff_inf_eq_bot_and_sup_eq_top_and_permutes :
     IsFactorPair θ θ' ↔ θ ⊓ θ' = ⊥ ∧ θ ⊔ θ' = ⊤ ∧ θ.Permutes θ' :=
   ⟨fun h ↦ ⟨h.1, h.sup_eq_top, h.permutes⟩, fun ⟨hi, hs, hp⟩ ↦ ⟨hi, fun x y ↦ by
     rw [← permutes_iff_sup_eq_relComp.mp hp, hs]; exact top_rel x y⟩⟩
+
 /-- Existence and uniqueness of the `(θ, θ')`-mediating element for every `(x, y)` in `M`. -/
 theorem IsFactorPair.existsUnique_rel (h : IsFactorPair θ θ') (x y : M) :
     ∃! z : M, θ x z ∧ θ' z y :=
   let ⟨z, hxz, hzy⟩ := h.2 x y; ⟨z, ⟨hxz, hzy⟩, fun _ ⟨hxz', hz'y⟩ ↦
     h.eq_of_rel (θ.trans (θ.symm hxz') hxz) (θ'.trans hz'y (θ'.symm hzy))⟩
+
 /-- `(⊥, ⊤)` is a factor congruence pair on every `L`-structure `M`. -/
 theorem isFactorPair_bot_top : IsFactorPair (⊥ : L.Congruence M) (⊤ : L.Congruence M) :=
   ⟨bot_inf_eq _, fun x _ ↦ ⟨x, rfl, trivial⟩⟩
+
 /-- `(⊤, ⊥)` is a factor congruence pair on every `L`-structure `M`. -/
 theorem isFactorPair_top_bot : IsFactorPair (⊤ : L.Congruence M) (⊥ : L.Congruence M) :=
   isFactorPair_bot_top.symm
+
 /-- `θ` is a *factor congruence* on `M` if `(θ, θ')` is a factor pair for some `θ'`. -/
 def IsFactorCongruence (θ : L.Congruence M) : Prop := ∃ θ' : L.Congruence M, IsFactorPair θ θ'
+
 /-- Definitional unfolding of `θ.IsFactorCongruence`. -/
 theorem isFactorCongruence_def (θ : L.Congruence M) :
     θ.IsFactorCongruence = ∃ θ' : L.Congruence M, IsFactorPair θ θ' := rfl
+
 /-- Characterization of a factor congruence via existence of a complementary factor congruence. -/
 @[simp, grind =] theorem isFactorCongruence_iff :
     θ.IsFactorCongruence ↔ ∃ θ' : L.Congruence M, IsFactorPair θ θ' := Iff.rfl
+
 /-- `⊥` is a factor congruence on every `L`-structure `M`. -/
 theorem isFactorCongruence_bot : (⊥ : L.Congruence M).IsFactorCongruence :=
   ⟨⊤, isFactorPair_bot_top⟩
+
 /-- `⊤` is a factor congruence on every `L`-structure `M`. -/
 theorem isFactorCongruence_top : (⊤ : L.Congruence M).IsFactorCongruence :=
   ⟨⊥, isFactorPair_top_bot⟩
+
 variable (L M) in
 /-- Set `\mathrm{FC}(M)` of all factor congruences on an `L`-structure `M`. -/
 def factorCongruenceSet : Set (L.Congruence M) := {c | c.IsFactorCongruence}
+
 variable (L M) in
 /-- Definitional unfolding of `factorCongruenceSet L M`. -/
 theorem factorCongruenceSet_def : factorCongruenceSet L M = {c | c.IsFactorCongruence} := rfl
+
 /-- Membership characterization of `factorCongruenceSet L M`. -/
 @[simp, grind =] theorem mem_factorCongruenceSet_iff :
     θ ∈ factorCongruenceSet L M ↔ θ.IsFactorCongruence := Iff.rfl
@@ -114,10 +132,13 @@ section ProjKer
 variable (L : Language.{u, v}) (M : Type w) (N : Type w') [L.Structure M] [L.Structure N]
 /-- Definitional unfolding of `fstKer L M N`. -/
 theorem fstKer_def : fstKer L M N = ker (Hom.fst L M N) := rfl
+
 /-- Kernel congruence `ker (Hom.snd L M N)` of the second projection on `M × N`. -/
 def sndKer : L.Congruence (M × N) := ker (Hom.snd L M N)
+
 /-- Definitional unfolding of `sndKer L M N`. -/
 theorem sndKer_def : sndKer L M N = ker (Hom.snd L M N) := rfl
+
 /-- On any binary direct product `M × N`, `(fstKer L M N, sndKer L M N)` is a factor pair. -/
 theorem isFactorPair_fstKer_sndKer : IsFactorPair (fstKer L M N) (sndKer L M N) :=
   ⟨ext fun _ _ ↦ Prod.ext_iff.symm, fun p q ↦ ⟨(p.1, q.2), rfl, rfl⟩⟩
@@ -126,10 +147,12 @@ end ProjKer
 coordinates. -/
 @[simp, grind =] theorem fstKer_rel {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] {p q : M × N} : fstKer L M N p q ↔ p.1 = q.1 := Iff.rfl
+
 /-- Pointwise relation characterization of `sndKer L M N`: `p` and `q` have equal second
 coordinates. -/
 @[simp, grind =] theorem sndKer_rel {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] {p q : M × N} : sndKer L M N p q ↔ p.2 = q.2 := Iff.rfl
+
 private lemma isFactorPair_comap_fstKer_sndKer {L : Language.{u, v}} {M : Type w} {B₁ B₂ : Type*}
     [L.Structure M] [L.Structure B₁] [L.Structure B₂] (e : M ≃[L] B₁ × B₂) :
     IsFactorPair ((fstKer L B₁ B₂).comap e.toHom) ((sndKer L B₁ B₂).comap e.toHom) := by
@@ -141,27 +164,35 @@ variable {L : Language.{u, v}} {M : Type w} {N : Type w'} [L.Structure M] [L.Str
 /-- Componentwise binary product congruence `α × β` on `M × N`. -/
 def prod (α : L.Congruence M) (β : L.Congruence N) : L.Congruence (M × N) :=
   α.comap (Hom.fst L M N) ⊓ β.comap (Hom.snd L M N)
+
 /-- Definitional unfolding of the binary product congruence `α.prod β`. -/
 theorem prod_def (α : L.Congruence M) (β : L.Congruence N) :
     α.prod β = α.comap (Hom.fst L M N) ⊓ β.comap (Hom.snd L M N) := rfl
+
 /-- Pointwise relation characterization of the binary product congruence `α.prod β`. -/
 @[simp, grind =] theorem prod_rel (α : L.Congruence M) (β : L.Congruence N) {p q : M × N} :
     α.prod β p q ↔ α p.1 q.1 ∧ β p.2 q.2 := Iff.rfl
+
 /-- Binary product of equality congruences `⊥` on `M` and `N` is `⊥` on `M × N`. -/
 @[simp] theorem bot_prod_bot : (⊥ : L.Congruence M).prod (⊥ : L.Congruence N) = ⊥ :=
   ext fun _ _ ↦ Prod.ext_iff.symm
+
 /-- Binary product of universal congruences `⊤` on `M` and `N` is `⊤` on `M × N`. -/
 @[simp] theorem top_prod_top : (⊤ : L.Congruence M).prod (⊤ : L.Congruence N) = ⊤ :=
   ext fun _ _ ↦ ⟨fun _ ↦ trivial, fun _ ↦ ⟨trivial, trivial⟩⟩
+
 /-- Binary product congruence `⊥ × ⊤` equals `fstKer L M N`. -/
 theorem bot_prod_top_eq_fstKer : (⊥ : L.Congruence M).prod (⊤ : L.Congruence N) = fstKer L M N := by
   ext _ _; simp
+
 /-- Binary product congruence `⊤ × ⊥` equals `sndKer L M N`. -/
 theorem top_prod_bot_eq_sndKer : (⊤ : L.Congruence M).prod (⊥ : L.Congruence N) = sndKer L M N := by
   ext _ _; simp
+
 /-- Binary product congruences commute with binary meets `⊓`. -/
 theorem prod_inf_prod (α₁ α₂ : L.Congruence M) (β₁ β₂ : L.Congruence N) :
     α₁.prod β₁ ⊓ α₂.prod β₂ = (α₁ ⊓ α₂).prod (β₁ ⊓ β₂) := by ext _ _; simp [and_and_and_comm]
+
 private lemma sup_rel_of_map_prod {P : Type*} [L.Structure P] {α₁ α₂ : L.Congruence M}
     {β₁ β₂ : L.Congruence N} {γ₁ γ₂ : L.Congruence P} (f : P → M × N) {c₁ c₂ : P}
     (hγ : (γ₁ ⊔ γ₂) c₁ c₂) (h₁ : ∀ u v, γ₁ u v → (α₁.prod β₁) (f u) (f v))
@@ -173,6 +204,7 @@ private lemma sup_rel_of_map_prod {P : Type*} [L.Structure P] {α₁ α₂ : L.C
   | tail _ huv ih =>
     exact huv.elim (fun h ↦ δ.trans ih (le_sup_left (a := α₁.prod β₁) (h₁ _ _ h)))
       fun h ↦ δ.trans ih (le_sup_right (b := α₂.prod β₂) (h₂ _ _ h))
+
 /-- Binary product congruences commute with binary joins `⊔`. -/
 theorem prod_sup_prod (α₁ α₂ : L.Congruence M) (β₁ β₂ : L.Congruence N) :
     α₁.prod β₁ ⊔ α₂.prod β₂ = (α₁ ⊔ α₂).prod (β₁ ⊔ β₂) := by
@@ -184,6 +216,7 @@ theorem prod_sup_prod (α₁ α₂ : L.Congruence M) (β₁ β₂ : L.Congruence
       (fun _ _ h ↦ ⟨h, β₂.refl b₁⟩))
     (sup_rel_of_map_prod (fun b ↦ (a₂, b)) hβ (fun _ _ h ↦ ⟨α₁.refl a₂, h⟩)
       (fun _ _ h ↦ ⟨α₂.refl a₂, h⟩))
+
 /-- Coordinatewise product of factor congruence pairs on `M` and `N` is a factor pair on `M × N`. -/
 theorem IsFactorPair.prod {α α' : L.Congruence M} {β β' : L.Congruence N}
     (hα : IsFactorPair α α') (hβ : IsFactorPair β β') : IsFactorPair (α.prod β) (α'.prod β') :=
@@ -195,15 +228,20 @@ section IndexedPi
 variable {L : Language.{u, v}} {ι : Type*} {A : ι → Type*} [∀ i, L.Structure (A i)]
 /-- Coordinatewise indexed product congruence `⨅ i, (θ i).comap (Hom.proj L A i)` on `∀ i, A i`. -/
 def pi (θ : ∀ i, L.Congruence (A i)) : L.Congruence (∀ i, A i) := ⨅ i, (θ i).comap (Hom.proj L A i)
+
 /-- Definitional unfolding of the indexed product congruence `pi θ`. -/
 theorem pi_def (θ : ∀ i, L.Congruence (A i)) : pi θ = ⨅ i, (θ i).comap (Hom.proj L A i) := rfl
+
 /-- Pointwise relation characterization of the indexed product congruence `pi θ`. -/
 @[simp, grind =] theorem pi_rel (θ : ∀ i, L.Congruence (A i)) {x y : ∀ i, A i} :
     pi θ x y ↔ ∀ i, θ i (x i) (y i) := by simp [pi_def]
+
 /-- Indexed product of equality congruences `⊥` is `⊥` on `∀ i, A i`. -/
 @[simp] theorem pi_bot : pi (fun i ↦ (⊥ : L.Congruence (A i))) = ⊥ := by ext _ _; simp [funext_iff]
+
 /-- Indexed product of universal congruences `⊤` is `⊤` on `∀ i, A i`. -/
 @[simp] theorem pi_top : pi (fun i ↦ (⊤ : L.Congruence (A i))) = ⊤ := by ext _ _; simp
+
 /-- Indexed product congruences commute with binary meets `⊓`. -/
 theorem pi_inf_pi (θ₁ θ₂ : ∀ i, L.Congruence (A i)) :
     pi θ₁ ⊓ pi θ₂ = pi fun i ↦ θ₁ i ⊓ θ₂ i := by ext _ _; simp [forall_and]
@@ -214,26 +252,33 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 /-- Canonical diagonal quotient homomorphism `a ↦ (θ.quotMk a, θ'.quotMk a)`. -/
 def quotientProdHom (θ θ' : L.Congruence M) : M →[L] θ.Quotient × θ'.Quotient :=
   θ.quotMk.prod θ'.quotMk
+
 /-- Definitional unfolding of `quotientProdHom θ θ'`. -/
 theorem quotientProdHom_def (θ θ' : L.Congruence M) :
     quotientProdHom θ θ' = θ.quotMk.prod θ'.quotMk := rfl
+
 /-- Pointwise evaluation of `quotientProdHom θ θ'` on `a : M`. -/
 @[simp, grind =] theorem quotientProdHom_apply (θ θ' : L.Congruence M) (a : M) :
     quotientProdHom θ θ' a = (θ.quotMk a, θ'.quotMk a) := rfl
+
 /-- The kernel of `quotientProdHom θ θ'` is the congruence meet `θ ⊓ θ'`. -/
 @[simp] theorem ker_quotientProdHom (θ θ' : L.Congruence M) :
     ker (quotientProdHom θ θ') = θ ⊓ θ' := by
   rw [quotientProdHom_def, ker_prod, ker_quotMk, ker_quotMk]
+
 /-- Pulling back `fstKer` along `quotientProdHom θ θ'` recovers `θ`. -/
 @[simp] theorem comap_fstKer_quotientProdHom (θ θ' : L.Congruence M) :
     (fstKer L θ.Quotient θ'.Quotient).comap (quotientProdHom θ θ') = θ := by ext _ _; simp
+
 /-- Pulling back `sndKer` along `quotientProdHom θ θ'` recovers `θ'`. -/
 @[simp] theorem comap_sndKer_quotientProdHom (θ θ' : L.Congruence M) :
     (sndKer L θ.Quotient θ'.Quotient).comap (quotientProdHom θ θ') = θ' := by ext _ _; simp
+
 /-- `quotientProdHom θ θ'` is injective if and only if `θ ⊓ θ' = ⊥`. -/
 theorem injective_quotientProdHom_iff {θ θ' : L.Congruence M} :
     Function.Injective (quotientProdHom θ θ') ↔ θ ⊓ θ' = ⊥ := by
   rw [← ker_eq_bot_iff, ker_quotientProdHom]
+
 /-- `quotientProdHom θ θ'` is surjective if and only if `θ.relComp θ'` relates all pairs in `M`. -/
 theorem surjective_quotientProdHom_iff {θ θ' : L.Congruence M} :
     Function.Surjective (quotientProdHom θ θ') ↔ ∀ x y : M, θ.relComp θ' x y := by
@@ -244,24 +289,29 @@ theorem surjective_quotientProdHom_iff {θ θ' : L.Congruence M} :
   · obtain ⟨x, rfl⟩ := θ.quotMk_surjective q₁; obtain ⟨y, rfl⟩ := θ'.quotMk_surjective q₂
     obtain ⟨z, hxz, hzy⟩ := hmid x y
     exact ⟨z, Prod.ext (quotMk_eq_iff.mpr (θ.symm hxz)) (quotMk_eq_iff.mpr hzy)⟩
+
 /-- **Canonical Direct Product Decomposition Isomorphism**: over an algebraic language `L`, any
 factor congruence pair `(θ, θ')` on `M` induces `M ≃[L] θ.Quotient × θ'.Quotient`. -/
 noncomputable def IsFactorPair.quotientProdEquiv [L.IsAlgebraic] {θ θ' : L.Congruence M}
     (h : IsFactorPair θ θ') : M ≃[L] θ.Quotient × θ'.Quotient :=
   Equiv.ofBijective (quotientProdHom θ θ')
     ⟨injective_quotientProdHom_iff.mpr h.1, surjective_quotientProdHom_iff.mpr h.2⟩
+
 /-- Definitional unfolding of `IsFactorPair.quotientProdEquiv`. -/
 theorem IsFactorPair.quotientProdEquiv_def [L.IsAlgebraic] {θ θ' : L.Congruence M}
     (h : IsFactorPair θ θ') : h.quotientProdEquiv = Equiv.ofBijective (quotientProdHom θ θ')
       ⟨injective_quotientProdHom_iff.mpr h.1, surjective_quotientProdHom_iff.mpr h.2⟩ := rfl
+
 /-- Pointwise evaluation of `h.quotientProdEquiv` on `a : M`. -/
 @[simp, grind =] theorem IsFactorPair.quotientProdEquiv_apply [L.IsAlgebraic]
     {θ θ' : L.Congruence M} (h : IsFactorPair θ θ') (a : M) :
     h.quotientProdEquiv a = (θ.quotMk a, θ'.quotMk a) := rfl
+
 /-- The underlying homomorphism of `h.quotientProdEquiv` is `quotientProdHom θ θ'`. -/
 @[simp] theorem IsFactorPair.quotientProdEquiv_toHom [L.IsAlgebraic] {θ θ' : L.Congruence M}
     (h : IsFactorPair θ θ') : h.quotientProdEquiv.toHom = quotientProdHom θ θ' :=
   Hom.ext fun _ ↦ rfl
+
 /-- Over an algebraic language `L`, `(θ, θ')` is a factor pair on `M` iff `(θ, θ')` is the pullback
 of `(fstKer, sndKer)` along some `e : M ≃[L] B₁ × B₂` in the carrier universe. -/
 theorem isFactorPair_iff_exists_prod_equiv [L.IsAlgebraic] {θ θ' : L.Congruence M} :
@@ -282,6 +332,7 @@ theorem congruenceOrderIso_relComp_iff (e : M ≃[L] N) {α β : L.Congruence M}
       α.relComp β (e.symm x) (e.symm y) :=
   ⟨fun ⟨z, h₁, h₂⟩ ↦ ⟨e.symm z, h₁, h₂⟩,
    fun ⟨z, h₁, h₂⟩ ↦ ⟨e z, by simpa using h₁, by simpa using h₂⟩⟩
+
 /-- `Equiv.congruenceOrderIso` preserves and reflects permutability of congruences. -/
 @[grind =] theorem permutes_congruenceOrderIso_iff (e : M ≃[L] N) {α β : L.Congruence M} :
     (e.congruenceOrderIso α).Permutes (e.congruenceOrderIso β) ↔ α.Permutes β := by
@@ -291,6 +342,7 @@ theorem congruenceOrderIso_relComp_iff (e : M ≃[L] N) {α β : L.Congruence M}
     rw [e.congruenceOrderIso_relComp_iff, e.congruenceOrderIso_relComp_iff] at hb; simpa using hb
   · rw [e.congruenceOrderIso_relComp_iff, e.congruenceOrderIso_relComp_iff]
     exact h (e.symm b₁) (e.symm b₂)
+
 /-- `Equiv.congruenceOrderIso` preserves and reflects factor congruence pairs. -/
 @[grind =] theorem isFactorPair_congruenceOrderIso_iff (e : M ≃[L] N) {θ θ' : L.Congruence M} :
     (e.congruenceOrderIso θ).IsFactorPair (e.congruenceOrderIso θ') ↔ θ.IsFactorPair θ' := by
@@ -299,6 +351,7 @@ theorem congruenceOrderIso_relComp_iff (e : M ≃[L] N) {α β : L.Congruence M}
     ← e.congruenceOrderIso.map_inf, ← e.congruenceOrderIso.map_bot, e.congruenceOrderIso.eq_iff_eq,
     ← e.congruenceOrderIso.map_sup, ← e.congruenceOrderIso.map_top, e.congruenceOrderIso.eq_iff_eq,
     e.permutes_congruenceOrderIso_iff]
+
 /-- `Equiv.congruenceOrderIso` preserves and reflects factor congruences. -/
 @[grind =] theorem isFactorCongruence_congruenceOrderIso_iff (e : M ≃[L] N) {θ : L.Congruence M} :
     (e.congruenceOrderIso θ).IsFactorCongruence ↔ θ.IsFactorCongruence := by
@@ -318,6 +371,7 @@ def HasBooleanFactorCongruences (L : Language.{u, v}) (M : Type w) [L.Structure 
     (a ⊔ b).IsFactorCongruence) ∧
   ∀ ⦃a b c : L.Congruence M⦄, a.IsFactorCongruence → b.IsFactorCongruence → c.IsFactorCongruence →
     a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)
+
 /-- Definitional unfolding of `HasBooleanFactorCongruences L M`. -/
 theorem hasBooleanFactorCongruences_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     HasBooleanFactorCongruences L M =
@@ -327,6 +381,7 @@ theorem hasBooleanFactorCongruences_def (L : Language.{u, v}) (M : Type w) [L.St
           (a ⊔ b).IsFactorCongruence) ∧
         ∀ ⦃a b c : L.Congruence M⦄, a.IsFactorCongruence → b.IsFactorCongruence →
           c.IsFactorCongruence → a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)) := rfl
+
 /-- Characterization of `HasBooleanFactorCongruences L M` via sublattice closure and
 distributivity. -/
 @[grind =] theorem hasBooleanFactorCongruences_iff {L : Language.{u, v}} {M : Type w}
@@ -337,13 +392,16 @@ distributivity. -/
         (a ⊔ b).IsFactorCongruence) ∧
       ∀ ⦃a b c : L.Congruence M⦄, a.IsFactorCongruence → b.IsFactorCongruence →
         c.IsFactorCongruence → a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c) := Iff.rfl
+
 /-- A class `K` of bundled `L`-structures has *Boolean factor congruences* if every `A ∈ K` does. -/
 def HasBooleanFactorCongruencesClass {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     Prop := ∀ A ∈ K, HasBooleanFactorCongruences L A
+
 /-- Definitional unfolding of `HasBooleanFactorCongruencesClass K`. -/
 theorem hasBooleanFactorCongruencesClass_def {L : Language.{u, v}}
     (K : Set (Bundled.{w} L.Structure)) :
     HasBooleanFactorCongruencesClass K = ∀ A ∈ K, HasBooleanFactorCongruences L A := rfl
+
 /-- Pointwise characterization of `HasBooleanFactorCongruencesClass K` across members `A ∈ K`. -/
 @[grind =] theorem hasBooleanFactorCongruencesClass_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} :
@@ -359,6 +417,7 @@ theorem HasBooleanFactorCongruences.factorPair_unique (h : HasBooleanFactorCongr
       _ = (c₁ ⊓ θ) ⊔ (c₁ ⊓ c₂) := h.2.2 ⟨θ, hc₁.symm⟩ ⟨c₁, hc₁⟩ ⟨θ, hc₂.symm⟩
       _ ≤ c₂ := by rw [inf_comm c₁ θ, hc₁.1, bot_sup_eq]; exact inf_le_right
   exact le_antisymm (hle h₁ h₂) (hle h₂ h₁)
+
 /-- Canonical `BooleanAlgebra` on `{θ : L.Congruence M // θ.IsFactorCongruence}` when
 `HasBooleanFactorCongruences L M` holds. -/
 @[instance_reducible] noncomputable def HasBooleanFactorCongruences.factorBooleanAlgebra
@@ -381,6 +440,7 @@ theorem HasBooleanFactorCongruences.factorPair_unique (h : HasBooleanFactorCongr
     le_top := fun a ↦ (le_top : a.1 ≤ ⊤), bot_le := fun a ↦ (bot_le : ⊥ ≤ a.1)
     inf_compl_le_bot := fun a ↦ a.2.choose_spec.1.le
     top_le_sup_compl := fun a ↦ a.2.choose_spec.sup_eq_top.ge }
+
 /-- De Morgan factor pair `(θ₁ ⊓ θ₂, θ₁' ⊔ θ₂')` under `HasBooleanFactorCongruences`. -/
 theorem HasBooleanFactorCongruences.isFactorPair_inf_sup (h : HasBooleanFactorCongruences L M)
     {θ₁ θ₁' θ₂ θ₂' : L.Congruence M} (h₁ : θ₁.IsFactorPair θ₁') (h₂ : θ₂.IsFactorPair θ₂') :
@@ -394,10 +454,12 @@ theorem HasBooleanFactorCongruences.isFactorPair_inf_sup (h : HasBooleanFactorCo
     rw [compl_inf, Subtype.ext (h.factorPair_unique h₁ a.2.choose_spec : a'.1 = (aᶜ).1),
       Subtype.ext (h.factorPair_unique h₂ b.2.choose_spec : b'.1 = (bᶜ).1)]
   have hpair : (a ⊓ b).1.IsFactorPair ((a ⊓ b)ᶜ).1 := (a ⊓ b).2.choose_spec; rwa [hab] at hpair
+
 /-- Dual De Morgan factor pair `(θ₁ ⊔ θ₂, θ₁' ⊓ θ₂')` under `HasBooleanFactorCongruences`. -/
 theorem HasBooleanFactorCongruences.isFactorPair_sup_inf (h : HasBooleanFactorCongruences L M)
     {θ₁ θ₁' θ₂ θ₂' : L.Congruence M} (h₁ : θ₁.IsFactorPair θ₁') (h₂ : θ₂.IsFactorPair θ₂') :
     (θ₁ ⊔ θ₂).IsFactorPair (θ₁' ⊓ θ₂') := (h.isFactorPair_inf_sup h₁.symm h₂.symm).symm
+
 /-- **Chang–Jónsson–Tarski / Fraser–Horn Theorem**: every congruence-distributive `L`-structure `M`
 has Boolean factor congruences. -/
 theorem hasBooleanFactorCongruences_of_isDistribLattice (h : IsDistribLattice (L.Congruence M)) :
@@ -424,26 +486,32 @@ end BooleanFactorAPI
 /-- `M` has *compact factor congruences* if every factor congruence on `M` is compact. -/
 def HasCompactFactorCongruences (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∀ θ : L.Congruence M, θ.IsFactorCongruence → IsCompactElement θ
+
 /-- Definitional unfolding of `HasCompactFactorCongruences L M`. -/
 theorem hasCompactFactorCongruences_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     HasCompactFactorCongruences L M =
       ∀ θ : L.Congruence M, θ.IsFactorCongruence → IsCompactElement θ := rfl
+
 /-- Characterization of `HasCompactFactorCongruences L M` via compactness of all factor
 congruences. -/
 @[grind =] theorem hasCompactFactorCongruences_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] : HasCompactFactorCongruences L M ↔
       ∀ θ : L.Congruence M, θ.IsFactorCongruence → IsCompactElement θ := Iff.rfl
+
 /-- A class `K` of bundled `L`-structures has *compact factor congruences* if every `A ∈ K` does. -/
 def HasCompactFactorCongruencesClass {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     Prop := ∀ A ∈ K, HasCompactFactorCongruences L A
+
 /-- Definitional unfolding of `HasCompactFactorCongruencesClass K`. -/
 theorem hasCompactFactorCongruencesClass_def {L : Language.{u, v}}
     (K : Set (Bundled.{w} L.Structure)) :
     HasCompactFactorCongruencesClass K = ∀ A ∈ K, HasCompactFactorCongruences L A := rfl
+
 /-- Pointwise characterization of `HasCompactFactorCongruencesClass K` across members `A ∈ K`. -/
 @[grind =] theorem hasCompactFactorCongruencesClass_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} :
     HasCompactFactorCongruencesClass K ↔ ∀ A ∈ K, HasCompactFactorCongruences L A := Iff.rfl
+
 /-- Every finite `L`-structure has compact factor congruences. -/
 theorem hasCompactFactorCongruences_of_finite (L : Language.{u, v}) (M : Type w)
     [L.Structure M] [Finite M] : HasCompactFactorCongruences L M := by
@@ -464,10 +532,12 @@ private lemma hasBooleanFactorCongruences_of_equiv (e : M ≃[L] N)
   · exact φ.map_sup _ _ ▸ hM.2.1 h₁ h₂
   · rw [← φ.eq_iff_eq, φ.map_inf, φ.map_sup, φ.map_sup, φ.map_inf, φ.map_inf]
     exact hM.2.2 h₁ h₂ h₃
+
 /-- `HasBooleanFactorCongruences` is invariant under `L`-isomorphisms. -/
 theorem hasBooleanFactorCongruences_iff (e : M ≃[L] N) :
     HasBooleanFactorCongruences L M ↔ HasBooleanFactorCongruences L N :=
   ⟨hasBooleanFactorCongruences_of_equiv e, hasBooleanFactorCongruences_of_equiv e.symm⟩
+
 /-- `HasCompactFactorCongruences` is invariant under `L`-isomorphisms. -/
 theorem hasCompactFactorCongruences_iff (e : M ≃[L] N) :
     HasCompactFactorCongruences L M ↔ HasCompactFactorCongruences L N :=
@@ -506,37 +576,46 @@ variable {L : Language.{u, v}}
 `L`-substructure `S ≤ A`. -/
 def IsSemidegenerateClass (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ A ∈ K, ∀ S : L.Substructure A, (S : Set A).Nonempty → Subsingleton S → Subsingleton A
+
 /-- Definitional unfolding of `IsSemidegenerateClass K`. -/
 theorem isSemidegenerateClass_def (K : Set (Bundled.{w} L.Structure)) : IsSemidegenerateClass K =
     ∀ A ∈ K, ∀ S : L.Substructure A, (S : Set A).Nonempty → Subsingleton S → Subsingleton A := rfl
+
 /-- Characterization of `IsSemidegenerateClass K` via non-existence of nonempty singleton
 substructures in nontrivial members `A ∈ K`. -/
 @[grind =] theorem isSemidegenerateClass_iff {K : Set (Bundled.{w} L.Structure)} :
     IsSemidegenerateClass K ↔
       ∀ A ∈ K, ∀ S : L.Substructure A, (S : Set A).Nonempty → Subsingleton S → Subsingleton A :=
   Iff.rfl
+
 /-- `z₀, z₁ : Fin l → L.Term Unit` form *unary zero-one terms* for `K` if in every `A ∈ K`,
 equality of `z₀ i` and `z₁ i` at `w : A` for all `i` forces `x = y`. -/
 def IsZeroOneTerms (K : Set (Bundled.{w} L.Structure)) {l : ℕ} (z₀ z₁ : Fin l → L.Term Unit) :
     Prop := ∀ A ∈ K, ∀ w x y : A,
   (∀ i, (z₀ i).realize (fun _ ↦ w) = (z₁ i).realize (fun _ ↦ w)) → x = y
+
 /-- Definitional unfolding of `IsZeroOneTerms K z₀ z₁`. -/
 theorem isZeroOneTerms_def (K : Set (Bundled.{w} L.Structure)) {l : ℕ}
     (z₀ z₁ : Fin l → L.Term Unit) : IsZeroOneTerms K z₀ z₁ = (∀ A ∈ K, ∀ w x y : A,
       (∀ i, (z₀ i).realize (fun _ ↦ w) = (z₁ i).realize (fun _ ↦ w)) → x = y) := rfl
+
 /-- Pointwise characterization of unary zero-one terms `IsZeroOneTerms K z₀ z₁`. -/
 @[grind =] theorem isZeroOneTerms_iff {K : Set (Bundled.{w} L.Structure)} {l : ℕ}
     {z₀ z₁ : Fin l → L.Term Unit} : IsZeroOneTerms K z₀ z₁ ↔ ∀ A ∈ K, ∀ w x y : A,
       (∀ i, (z₀ i).realize (fun _ ↦ w) = (z₁ i).realize (fun _ ↦ w)) → x = y := Iff.rfl
+
 /-- `K` *admits unary zero-one terms* if `IsZeroOneTerms K z₀ z₁` holds for some `l, z₀, z₁`. -/
 def HasZeroOneTerms (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∃ (l : ℕ) (z₀ z₁ : Fin l → L.Term Unit), IsZeroOneTerms K z₀ z₁
+
 /-- Definitional unfolding of `HasZeroOneTerms K`. -/
 theorem hasZeroOneTerms_def (K : Set (Bundled.{w} L.Structure)) :
     HasZeroOneTerms K = ∃ (l : ℕ) (z₀ z₁ : Fin l → L.Term Unit), IsZeroOneTerms K z₀ z₁ := rfl
+
 /-- Existential characterization of `HasZeroOneTerms K`. -/
 @[grind =] theorem hasZeroOneTerms_iff {K : Set (Bundled.{w} L.Structure)} :
     HasZeroOneTerms K ↔ ∃ (l : ℕ) (z₀ z₁ : Fin l → L.Term Unit), IsZeroOneTerms K z₀ z₁ := Iff.rfl
+
 /-- Over any language `L` and universe `w`, every class admitting unary zero-one terms is
 semidegenerate. -/
 theorem HasZeroOneTerms.isSemidegenerateClass {K : Set (Bundled.{w} L.Structure)}
@@ -547,6 +626,7 @@ theorem HasZeroOneTerms.isSemidegenerateClass {K : Set (Bundled.{w} L.Structure)
     Subsingleton.elim _ _
   exact (HomClass.realize_term S.subtype).trans
     ((congrArg S.subtype hsub).trans (HomClass.realize_term S.subtype).symm)
+
 private lemma isCompactElement_top_of_hasZeroOneTerms {V : Set (Bundled.{w} L.Structure)}
     (h : HasZeroOneTerms V) (hV : IsEquationalVariety V) {M : Bundled.{w} L.Structure}
     (hM : M ∈ V) : IsCompactElement (⊤ : L.Congruence M) := by
@@ -562,6 +642,7 @@ private lemma isCompactElement_top_of_hasZeroOneTerms {V : Set (Bundled.{w} L.St
     exact hη_top ▸ Congruence.isCompactElement_conGenSet_range g
   · have : IsEmpty M := not_nonempty_iff.mp hne
     exact Subsingleton.elim (⊤ : L.Congruence M) ⊥ ▸ IsCompactElement.bot
+
 private lemma isSemidegenerateClass_of_forall_isCompactElement_top
     {V : Set (Bundled.{w} L.Structure)} (hV : IsEquationalVariety V)
     (htop : ∀ M ∈ V, IsCompactElement (⊤ : L.Congruence M)) : IsSemidegenerateClass V := by
@@ -595,12 +676,14 @@ private lemma isSemidegenerateClass_of_forall_isCompactElement_top
     fun n hn ↦ Function.update_of_ne (hne n hn) a (fun _ : I ↦ s₀)⟩
   have hrel : (mkW x).1 idx₀ = (mkW y).1 idx₀ := hle_ker (Congruence.top_rel (mkW x) (mkW y))
   simpa [mkW] using hrel
+
 /-- Every equational variety `V` with compact factor congruences is semidegenerate. -/
 theorem HasCompactFactorCongruencesClass.isSemidegenerateClass {V : Set (Bundled.{w} L.Structure)}
     (h : HasCompactFactorCongruencesClass V) (hV : IsEquationalVariety V) :
     IsSemidegenerateClass V :=
   isSemidegenerateClass_of_forall_isCompactElement_top hV
     fun M hM ↦ h M hM ⊤ Congruence.isFactorCongruence_top
+
 /-- Over any language `L`, the trivial variety `Set.univ` is not semidegenerate. -/
 theorem not_isSemidegenerateClass_univ :
     ¬ IsSemidegenerateClass (Set.univ : Set (Bundled.{w} L.Structure)) := by
@@ -611,6 +694,7 @@ theorem not_isSemidegenerateClass_univ :
   have hA := hsemi A (Set.mem_univ A) S ⟨ULift.up false, rfl⟩
     ⟨fun ⟨_, ha⟩ ⟨_, hb⟩ ↦ Subtype.ext (ha.trans hb.symm)⟩
   exact Bool.false_ne_true (congrArg ULift.down (hA.elim (ULift.up false) (ULift.up true)))
+
 /-- Over any language `L`, `Set.univ` does not have compact factor congruences. -/
 theorem not_hasCompactFactorCongruencesClass_univ :
     ¬ HasCompactFactorCongruencesClass (Set.univ : Set (Bundled.{w} L.Structure)) :=
@@ -659,6 +743,7 @@ private lemma hasZeroOneTerms_of_isSemidegenerateClass (hV : IsEquationalVariety
       ← HomClass.realize_term φ, ← HomClass.realize_term φ,
       show φ ∘ (fun _ : Unit ↦ w₀) = fun _ : Unit ↦ w from funext fun _ ↦ rfl]; exact hw i
   exact (hle_sup.trans hsup_le) (Congruence.self_principal x₀ y₀)
+
 /-- **Kollár's Compact-Top Theorem**: over an algebraic language `L`, an equational variety `V` in
 universe `max u w` is semidegenerate iff `⊤ : L.Congruence M` is compact for every `M ∈ V`. -/
 theorem IsEquationalVariety.isSemidegenerateClass_iff_forall_isCompactElement_top
@@ -667,11 +752,13 @@ theorem IsEquationalVariety.isSemidegenerateClass_iff_forall_isCompactElement_to
   ⟨fun h M hM ↦ isCompactElement_top_of_hasZeroOneTerms
     (hasZeroOneTerms_of_isSemidegenerateClass hV h) hV (M := M) hM,
    isSemidegenerateClass_of_forall_isCompactElement_top hV⟩
+
 /-- **Kollár's Zero-One Terms Theorem**: over an algebraic language `L`, an equational variety `V`
 in universe `max u w` is semidegenerate iff `V` admits unary zero-one terms. -/
 theorem IsEquationalVariety.isSemidegenerateClass_iff_hasZeroOneTerms
     (hV : IsEquationalVariety V) : IsSemidegenerateClass V ↔ HasZeroOneTerms V :=
   ⟨hasZeroOneTerms_of_isSemidegenerateClass hV, HasZeroOneTerms.isSemidegenerateClass⟩
+
 /-- **Kollár's Three-Way Semidegeneracy Theorem**: over an algebraic language `L`, for any
 equational variety `V` in universe `max u w`, `IsSemidegenerateClass V`,
 `∀ M ∈ V, IsCompactElement (⊤ : L.Congruence M)`, and `HasZeroOneTerms V` are equivalent. -/
@@ -681,6 +768,7 @@ theorem IsEquationalVariety.isSemidegenerateClass_tfae (hV : IsEquationalVariety
   tfae_have 1 ↔ 2 := hV.isSemidegenerateClass_iff_forall_isCompactElement_top
   tfae_have 1 ↔ 3 := hV.isSemidegenerateClass_iff_hasZeroOneTerms
   tfae_finish
+
 /-- Over an algebraic language `L`, every equational variety `V` in universe `max u w` with compact
 factor congruences admits unary zero-one terms. -/
 theorem HasCompactFactorCongruencesClass.hasZeroOneTerms (h : HasCompactFactorCongruencesClass V)
@@ -695,57 +783,73 @@ inductive MulZeroOneFunctions : ℕ → Type
   /-- Nullary zero `0`. -/ | zero : MulZeroOneFunctions 0
   /-- Nullary unit `1`. -/ | one : MulZeroOneFunctions 0
   /-- Binary product `*`. -/ | mul : MulZeroOneFunctions 2
+
 /-- Algebraic language `(·, 0, 1)` generated by binary `mul` and nullary `zero`, `one`. -/
 def mulZeroOneLanguage : Language.{0, 0} := ⟨MulZeroOneFunctions, fun _ ↦ Empty⟩
+
 /-- `mulZeroOneLanguage` has no relation symbols and is therefore algebraic. -/
 instance instIsAlgebraicMulZeroOneLanguage : mulZeroOneLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Nullary zero constant symbol of `mulZeroOneLanguage`. -/
 abbrev mulZeroConst : mulZeroOneLanguage.Constants := MulZeroOneFunctions.zero
+
 /-- Nullary unit constant symbol of `mulZeroOneLanguage`. -/
 abbrev mulOneConst : mulZeroOneLanguage.Constants := MulZeroOneFunctions.one
+
 /-- Binary multiplication symbol of `mulZeroOneLanguage`. -/
 abbrev mulBinOp : mulZeroOneLanguage.Functions 2 := MulZeroOneFunctions.mul
+
 /-- Canonical `mulZeroOneLanguage`-structure on `ℤ` with standard `(· * ·, 0, 1)`. -/
 instance intMulZeroOneStructure : mulZeroOneLanguage.Structure ℤ where
   funMap {n} f x := match n, f with | 0, .zero => 0 | 0, .one => 1 | 2, .mul => x 0 * x 1
   RelMap {_} r _ := Empty.elim r
+
 /-- Universe-lifted `mulZeroOneLanguage`-structure on `ULift.{w} ℤ`. -/
 instance uliftIntMulZeroOneStructure : mulZeroOneLanguage.Structure (ULift.{w} ℤ) where
   funMap {n} f x :=
     match n, f with | 0, .zero => ⟨0⟩ | 0, .one => ⟨1⟩ | 2, .mul => ⟨(x 0).down * (x 1).down⟩
   RelMap {_} r _ := Empty.elim r
+
 /-- Finitary equational axioms `{x * 0 ≈ 0, x * 1 ≈ x}` of `mulZeroOneVariety`. -/
 def mulZeroOneEquations : Set mulZeroOneLanguage.FinEquation :=
   {⟨1, Term.func mulBinOp ![Term.var 0, mulZeroConst.term], mulZeroConst.term⟩,
    ⟨1, Term.func mulBinOp ![Term.var 0, mulOneConst.term], Term.var 0⟩}
+
 /-- Definitional unfolding of `mulZeroOneEquations`. -/
 theorem mulZeroOneEquations_def : mulZeroOneEquations =
     {⟨1, Term.func mulBinOp ![Term.var 0, mulZeroConst.term], mulZeroConst.term⟩,
      ⟨1, Term.func mulBinOp ![Term.var 0, mulOneConst.term], Term.var 0⟩} := rfl
+
 /-- Equational variety `Mod(x * 0 ≈ 0, x * 1 ≈ x)` over `mulZeroOneLanguage` in universe `w`. -/
 def mulZeroOneVariety : Set (Bundled.{w} mulZeroOneLanguage.Structure) :=
   modelsFinEquations mulZeroOneEquations
+
 /-- Definitional unfolding of `mulZeroOneVariety`. -/
 theorem mulZeroOneVariety_def : mulZeroOneVariety.{w} = modelsFinEquations mulZeroOneEquations :=
   rfl
+
 /-- `mulZeroOneVariety` is an equational variety. -/
 theorem isEquationalVariety_mulZeroOneVariety : IsEquationalVariety mulZeroOneVariety.{w} :=
   ⟨mulZeroOneEquations, rfl⟩
+
 /-- `ULift.{w} ℤ` belongs to `mulZeroOneVariety`. -/
 theorem uliftInt_mem_mulZeroOneVariety :
     Bundled.of (c := mulZeroOneLanguage.Structure) (ULift.{w} ℤ) ∈ mulZeroOneVariety.{w} := by
   rintro _ (rfl | rfl) v; exacts [ULift.ext (mul_zero (v 0).down), ULift.ext (mul_one (v 0).down)]
+
 private lemma mulZeroOne_mul_zero {A : Bundled.{w} mulZeroOneLanguage.Structure}
     (hA : A ∈ mulZeroOneVariety) (a : A) :
     Structure.funMap mulBinOp ![a, (mulZeroConst : A)] = (mulZeroConst : A) := by
   have h := hA _ (.inl rfl) fun _ ↦ a; simp only [Term.realize_func, Term.realize_constants] at h
   exact (congrArg (Structure.funMap mulBinOp) (funext fun i ↦ by fin_cases i <;> simp)).trans h
+
 private lemma mulZeroOne_mul_one {A : Bundled.{w} mulZeroOneLanguage.Structure}
     (hA : A ∈ mulZeroOneVariety) (a : A) :
     Structure.funMap mulBinOp ![a, (mulOneConst : A)] = a := by
   have h := hA _ (.inr rfl) fun _ ↦ a; simp only [Term.realize_func, Term.realize_var] at h
   exact (congrArg (Structure.funMap mulBinOp) (funext fun i ↦ by fin_cases i <;> simp)).trans h
+
 /-- On any `A, B ∈ mulZeroOneVariety`, `fstKer` on `A × B` equals `principal (1, 0) (1, 1)`. -/
 theorem fstKer_eq_principal_of_mem_mulZeroOneVariety
     {A : Bundled.{w} mulZeroOneLanguage.Structure} {B : Bundled.{w'} mulZeroOneLanguage.Structure}
@@ -769,6 +873,7 @@ theorem fstKer_eq_principal_of_mem_mulZeroOneVariety
     rwa [hprod, hprod, mulZeroOne_mul_one hA a, mulZeroOne_mul_zero hB b,
       mulZeroOne_mul_one hB b] at hmul
   exact θ.trans (θ.symm (hstep b₁)) (hstep b₂)
+
 /-- `mulZeroOneVariety` has compact factor congruences in every universe `w`. -/
 theorem hasCompactFactorCongruencesClass_mulZeroOneVariety :
     HasCompactFactorCongruencesClass mulZeroOneVariety.{w} := by
@@ -776,15 +881,20 @@ theorem hasCompactFactorCongruencesClass_mulZeroOneVariety :
   rw [hV.hasCompactFactorCongruencesClass_iff_forall_isCompactElement_fstKer]
   intro A hA B hB; rw [fstKer_eq_principal_of_mem_mulZeroOneVariety hA hB]
   exact Congruence.isCompactElement_principal _ _
+
 /-- Arity assignment of `majorityLanguage`: `PUnit` at arity `3` and `Empty` elsewhere. -/
 def majorityArity : ℕ → Type | 3 => PUnit | _ => Empty
+
 /-- Algebraic language generated by a single ternary majority function symbol. -/
 def majorityLanguage : Language.{0, 0} := ⟨majorityArity, fun _ ↦ Empty⟩
+
 /-- `majorityLanguage` has no relation symbols and is therefore algebraic. -/
 instance instIsAlgebraicMajorityLanguage : majorityLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Ternary majority operation symbol of `majorityLanguage`. -/
 abbrev majOp : majorityLanguage.Functions 3 := PUnit.unit
+
 /-- Two-element carrier equipping `Bool` with Boolean majority over `majorityLanguage`. -/
 @[ext] structure BoolMaj : Type where
   /-- Construct an element of `BoolMaj` from `Bool`. -/ ofBool ::
@@ -794,12 +904,14 @@ namespace BoolMaj
 /-- `BoolMaj` has two distinct elements `⟨false⟩` and `⟨true⟩`. -/
 instance instNontrivial : Nontrivial BoolMaj :=
   ⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg BoolMaj.toBool h)⟩
+
 /-- `majorityLanguage`-structure on `BoolMaj` interpreting `majOp` as Boolean majority. -/
 instance instStructure : majorityLanguage.Structure BoolMaj where
   funMap {n} f x := match n, f with
     | 3, PUnit.unit => ⟨((x 0).toBool && (x 1).toBool) || ((x 1).toBool && (x 2).toBool) ||
         ((x 2).toBool && (x 0).toBool)⟩
   RelMap {_} r _ := Empty.elim r
+
 /-- Universe-lifted `majorityLanguage`-structure on `ULift.{w} BoolMaj`. -/
 instance instUliftStructure : majorityLanguage.Structure (ULift.{w} BoolMaj) where
   funMap {n} f x := match n, f with | 3, PUnit.unit => ⟨Structure.funMap majOp fun i ↦ (x i).down⟩
@@ -810,19 +922,24 @@ def majorityEquations : Set majorityLanguage.FinEquation :=
   {⟨2, Term.func majOp ![Term.var 0, Term.var 0, Term.var 1], Term.var 0⟩,
    ⟨2, Term.func majOp ![Term.var 0, Term.var 1, Term.var 0], Term.var 0⟩,
    ⟨2, Term.func majOp ![Term.var 1, Term.var 0, Term.var 0], Term.var 0⟩}
+
 /-- Definitional unfolding of `majorityEquations`. -/
 theorem majorityEquations_def : majorityEquations =
     {⟨2, Term.func majOp ![Term.var 0, Term.var 0, Term.var 1], Term.var 0⟩,
      ⟨2, Term.func majOp ![Term.var 0, Term.var 1, Term.var 0], Term.var 0⟩,
      ⟨2, Term.func majOp ![Term.var 1, Term.var 0, Term.var 0], Term.var 0⟩} := rfl
+
 /-- Equational variety `Mod(majorityEquations)` over `majorityLanguage` in universe `w`. -/
 def majorityVariety : Set (Bundled.{w} majorityLanguage.Structure) :=
   modelsFinEquations majorityEquations
+
 /-- Definitional unfolding of `majorityVariety`. -/
 theorem majorityVariety_def : majorityVariety.{w} = modelsFinEquations majorityEquations := rfl
+
 /-- `majorityVariety` is an equational variety. -/
 theorem isEquationalVariety_majorityVariety : IsEquationalVariety majorityVariety.{w} :=
   ⟨majorityEquations, rfl⟩
+
 /-- `ULift.{w} BoolMaj` belongs to `majorityVariety`. -/
 theorem uliftBoolMaj_mem_majorityVariety :
     Bundled.of (c := majorityLanguage.Structure) (ULift.{w} BoolMaj) ∈ majorityVariety.{w} := by
@@ -833,6 +950,7 @@ theorem uliftBoolMaj_mem_majorityVariety :
   exacts [ULift.ext (BoolMaj.ext (h0 (v 0).down.toBool (v 1).down.toBool)),
     ULift.ext (BoolMaj.ext (h1 (v 0).down.toBool (v 1).down.toBool)),
     ULift.ext (BoolMaj.ext (h2 (v 0).down.toBool (v 1).down.toBool))]
+
 private lemma isDistribLattice_congruence_of_mem_majorityVariety
     {A : Bundled.{w} majorityLanguage.Structure} (hA : A ∈ majorityVariety) :
     IsDistribLattice (majorityLanguage.Congruence A) := by
@@ -862,11 +980,13 @@ private lemma isDistribLattice_congruence_of_mem_majorityVariety
     rcases huv with hβ | hγ
     · exact δ.trans ih (le_sup_left (a := α ⊓ β) ⟨hα_uv, hcompat (β.refl x) hβ (β.refl z)⟩)
     · exact δ.trans ih (le_sup_right (b := α ⊓ γ) ⟨hα_uv, hcompat (γ.refl x) hγ (γ.refl z)⟩)
+
 /-- `majorityVariety` has Boolean factor congruences in every universe `w`. -/
 theorem hasBooleanFactorCongruencesClass_majorityVariety :
     HasBooleanFactorCongruencesClass majorityVariety.{w} :=
   fun _ hA ↦ hasBooleanFactorCongruences_of_isDistribLattice
     (isDistribLattice_congruence_of_mem_majorityVariety hA)
+
 /-- `majorityVariety` is *not* semidegenerate in any universe `w`. -/
 theorem not_isSemidegenerateClass_majorityVariety :
     ¬ IsSemidegenerateClass majorityVariety.{w} := by
@@ -879,12 +999,14 @@ theorem not_isSemidegenerateClass_majorityVariety :
   have hA := hsemi A uliftBoolMaj_mem_majorityVariety S ⟨⟨⟨false⟩⟩, rfl⟩
     ⟨fun ⟨_, ha⟩ ⟨_, hb⟩ ↦ Subtype.ext (ha.trans hb.symm)⟩
   exact Bool.false_ne_true (congrArg (BoolMaj.toBool ∘ ULift.down) (hA.elim ⟨⟨false⟩⟩ ⟨⟨true⟩⟩))
+
 /-- `majorityVariety` has Boolean factor congruences yet does *not* have compact factor
 congruences. -/
 theorem not_hasCompactFactorCongruencesClass_majorityVariety :
     ¬ HasCompactFactorCongruencesClass majorityVariety.{w} :=
   fun h ↦ not_isSemidegenerateClass_majorityVariety
     (h.isSemidegenerateClass isEquationalVariety_majorityVariety)
+
 private lemma eq_bot_or_eq_top_congruence_boolXor (θ : binLanguage.Congruence BoolXor) :
     θ = ⊥ ∨ θ = ⊤ := by
   by_cases h01 : θ ⟨false⟩ ⟨true⟩
@@ -893,6 +1015,7 @@ private lemma eq_bot_or_eq_top_congruence_boolXor (θ : binLanguage.Congruence B
   · have h10 : ¬ θ ⟨true⟩ ⟨false⟩ := fun h ↦ h01 (θ.symm h)
     exact .inl <| Congruence.ext fun ⟨a⟩ ⟨b⟩ ↦ by
       cases a <;> cases b <;> simp [BoolXor.ext_iff, θ.refl _, h01, h10]
+
 /-- `BoolXor` has Boolean factor congruences (`\mathrm{FC}(BoolXor) = \{⊥, ⊤\}`). -/
 theorem hasBooleanFactorCongruences_boolXor : HasBooleanFactorCongruences binLanguage BoolXor := by
   refine ⟨fun θ₁ θ₂ _ _ ↦ ?_, fun θ₁ θ₂ _ _ ↦ ?_, fun θ₁ _ _ _ _ _ ↦ ?_⟩
@@ -901,10 +1024,12 @@ theorem hasBooleanFactorCongruences_boolXor : HasBooleanFactorCongruences binLan
   · rcases eq_bot_or_eq_top_congruence_boolXor (θ₁ ⊔ θ₂) with h | h <;> rw [h]
     exacts [Congruence.isFactorCongruence_bot, Congruence.isFactorCongruence_top]
   · rcases eq_bot_or_eq_top_congruence_boolXor θ₁ with rfl | rfl <;> simp
+
 /-- `BoolXor × BoolXor` is finite and therefore has compact factor congruences. -/
 theorem hasCompactFactorCongruences_boolXor_prod :
     HasCompactFactorCongruences binLanguage (BoolXor × BoolXor) :=
   hasCompactFactorCongruences_of_finite binLanguage (BoolXor × BoolXor)
+
 private lemma isFactorPair_fstKer_ker_boolXorAddHom :
     (Congruence.fstKer binLanguage BoolXor BoolXor).IsFactorPair
       (Congruence.ker boolXorAddHom) := by
@@ -916,6 +1041,7 @@ private lemma isFactorPair_fstKer_ker_boolXorAddHom :
     cases a₁ <;> cases b₁ <;> cases a₂ <;> cases b₂ <;> decide
   · change BoolXor.ofBool (a₁ != (a₁ != (a₂ != b₂))) = BoolXor.ofBool (a₂ != b₂)
     cases a₁ <;> cases a₂ <;> cases b₂ <;> decide
+
 /-- `BoolXor × BoolXor` has compact factor congruences yet fails `HasBooleanFactorCongruences`. -/
 theorem not_hasBooleanFactorCongruences_boolXor_prod :
     ¬ HasBooleanFactorCongruences binLanguage (BoolXor × BoolXor) := by
@@ -926,15 +1052,18 @@ theorem not_hasBooleanFactorCongruences_boolXor_prod :
   have hrel : Congruence.ker boolXorAddHom (⟨false⟩, ⟨false⟩) (⟨true⟩, ⟨false⟩) := by
     rw [← heq]; rfl
   exact Bool.false_ne_true (congrArg BoolXor.toBool hrel)
+
 /-- Congruence on `(ℕ, ∅)` identifying `{0, 1}` and leaving every `n ≥ 2` as a singleton class. -/
 def emptyNatPairZeroOneCongruence : Language.empty.Congruence ℕ where
   toSetoid := ⟨fun x y ↦ x = y ∨ (x ≤ 1 ∧ y ≤ 1),
     ⟨fun _ ↦ .inl rfl, fun | .inl h => .inl h.symm | .inr ⟨hx, hy⟩ => .inr ⟨hy, hx⟩,
      fun | .inl rfl, h => h | h, .inl rfl => h | .inr ⟨hx, _⟩, .inr ⟨_, hz⟩ => .inr ⟨hx, hz⟩⟩⟩
   fun_equiv' {_} f := Empty.elim f
+
 /-- Pointwise relation characterization of `emptyNatPairZeroOneCongruence`. -/
 theorem emptyNatPairZeroOneCongruence_def (x y : ℕ) :
     emptyNatPairZeroOneCongruence x y ↔ x = y ∨ (x ≤ 1 ∧ y ≤ 1) := Iff.rfl
+
 /-- `emptyNatPairZeroOneCongruence` is not a factor congruence on `(ℕ, ∅)`. -/
 theorem not_isFactorCongruence_emptyNatPairZeroOneCongruence :
     ¬ emptyNatPairZeroOneCongruence.IsFactorCongruence := by
@@ -944,6 +1073,7 @@ theorem not_isFactorCongruence_emptyNatPairZeroOneCongruence :
   obtain rfl : 2 = y₁ := ((emptyNatPairZeroOneCongruence_def 2 y₁).mp h2y₁).resolve_right (by omega)
   exact absurd (hpair.eq_of_rel (.inr ⟨by decide, by decide⟩) (θ'.trans (θ'.symm hy₀0) hy₁1))
     (by decide)
+
 /-- Over `Language.empty`, `ℕ × ℕ` does not have compact factor congruences. -/
 theorem not_hasCompactFactorCongruences_empty_nat_prod :
     ¬ HasCompactFactorCongruences Language.empty (ℕ × ℕ) := by

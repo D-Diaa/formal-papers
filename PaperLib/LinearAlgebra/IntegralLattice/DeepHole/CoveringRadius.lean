@@ -328,15 +328,20 @@ private theorem exists_induced_affineDynkinType_of_not_posDef
 private def toReal (x : Fin 24 → ℚ) : Fin 24 → ℝ := fun i ↦ (x i : ℝ)
 
 private lemma toReal_zero : toReal 0 = 0 := by ext i; simp [toReal]
+
 private lemma toReal_add (x y : Fin 24 → ℚ) : toReal (x + y) = toReal x + toReal y := by
   ext i; simp [toReal]
+
 private lemma toReal_sub (x y : Fin 24 → ℚ) : toReal (x - y) = toReal x - toReal y := by
   ext i; simp [toReal]
+
 private lemma toReal_smul (q : ℚ) (x : Fin 24 → ℚ) : toReal (q • x) = (q : ℝ) • toReal x := by
   ext i; simp [toReal]
+
 private lemma toReal_sum {ι : Type*} (s : Finset ι) (f : ι → Fin 24 → ℚ) :
     toReal (∑ i ∈ s, f i) = ∑ i ∈ s, toReal (f i) := by
   ext j; simp [toReal]
+
 private lemma toReal_injective : Function.Injective toReal := fun _ _ h ↦
   funext fun i ↦ Rat.cast_injective (congrFun h i)
 

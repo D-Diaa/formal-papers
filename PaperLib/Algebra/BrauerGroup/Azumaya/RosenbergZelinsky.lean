@@ -187,10 +187,13 @@ section MoritaSemiring
 variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
 
 private def TwistedMod (_ : A ≃ₐ[R] A) : Type _ := A
+
 private instance instAddCommMonoidTwistedMod (σ : A ≃ₐ[R] A) : AddCommMonoid (TwistedMod σ) :=
   inferInstanceAs (AddCommMonoid A)
+
 private instance instModuleBaseTwistedMod (σ : A ≃ₐ[R] A) : Module R (TwistedMod σ) :=
   inferInstanceAs (Module R A)
+
 private def toTwistedMod (σ : A ≃ₐ[R] A) : A ≃ₗ[R] TwistedMod σ := LinearEquiv.refl R A
 
 section AzumayaMorita
@@ -575,12 +578,15 @@ section TwistedProjHelpers
 variable {R P : Type*} [CommRing R] [AddCommGroup P] [Module R P]
 
 private def TwistedProjMod (_ : Module.End R P ≃ₐ[R] Module.End R P) : Type _ := P
+
 private instance instAddCommMonoidTwistedProjMod (σ : Module.End R P ≃ₐ[R] Module.End R P) :
     AddCommMonoid (TwistedProjMod σ) :=
   inferInstanceAs (AddCommMonoid P)
+
 private instance instModuleBaseTwistedProjMod (σ : Module.End R P ≃ₐ[R] Module.End R P) :
     Module R (TwistedProjMod σ) :=
   inferInstanceAs (Module R P)
+
 private def toTwistedProjMod (σ : Module.End R P ≃ₐ[R] Module.End R P) : P ≃ₗ[R] TwistedProjMod σ :=
   LinearEquiv.refl R P
 

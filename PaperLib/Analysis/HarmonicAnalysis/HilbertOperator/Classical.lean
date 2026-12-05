@@ -706,6 +706,7 @@ end HilbertIntegralOp
 section HilbertSeriesOp
 
 private local instance instMeasurableSpacePNatClassical : MeasurableSpace ℕ+ := ⊤
+
 private local instance instMeasurableSingletonClassPNatClassical : MeasurableSingletonClass ℕ+ :=
   ⟨fun _ ↦ trivial⟩
 

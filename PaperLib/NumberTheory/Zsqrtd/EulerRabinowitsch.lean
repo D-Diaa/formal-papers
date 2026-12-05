@@ -96,15 +96,19 @@ namespace Zsqrtd
 
 /-- The Euler–Rabinowitsch polynomial $e_d(k) = k^2 + k + \lfloor (1 - d) / 4 \rfloor$. -/
 def eulerRabinowitschPoly (d k : ℤ) : ℤ := k ^ 2 + k + (1 - d) / 4
+
 /-- Definitional formula for `Zsqrtd.eulerRabinowitschPoly`. -/
 lemma eulerRabinowitschPoly_def (d k : ℤ) :
     eulerRabinowitschPoly d k = k ^ 2 + k + (1 - d) / 4 := rfl
+
 /-- Evaluating `Zsqrtd.eulerRabinowitschPoly` at $k = 0$ yields $\lfloor (1 - d) / 4 \rfloor$. -/
 @[simp, grind =] lemma eulerRabinowitschPoly_zero (d : ℤ) :
     eulerRabinowitschPoly d 0 = (1 - d) / 4 := by simp [eulerRabinowitschPoly]
+
 /-- Evaluating `Zsqrtd.eulerRabinowitschPoly` at $k = -1$ yields $\lfloor (1 - d) / 4 \rfloor$. -/
 @[simp, grind =] lemma eulerRabinowitschPoly_neg_one (d : ℤ) :
     eulerRabinowitschPoly d (-1) = (1 - d) / 4 := by simp [eulerRabinowitschPoly]
+
 /-- Reflection symmetry $e_d(-k - 1) = e_d(k)$ of `Zsqrtd.eulerRabinowitschPoly`. -/
 @[simp] lemma eulerRabinowitschPoly_neg_sub_one (d k : ℤ) :
     eulerRabinowitschPoly d (-k - 1) = eulerRabinowitschPoly d k := by

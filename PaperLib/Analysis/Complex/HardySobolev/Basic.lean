@@ -629,26 +629,36 @@ instance instSMulReal : SMul ℝ HardySobolevSpace where
   smul r f := (r : ℂ) • f
 
 @[simp, grind =] theorem toHardy_zero : (0 : HardySobolevSpace).toHardy = 0 := rfl
+
 @[simp, grind =] theorem toHardy_add (f g : HardySobolevSpace) :
     (f + g).toHardy = f.toHardy + g.toHardy := rfl
+
 @[simp, grind =] theorem toHardy_neg (f : HardySobolevSpace) :
     (-f).toHardy = -f.toHardy := rfl
+
 @[simp, grind =] theorem toHardy_sub (f g : HardySobolevSpace) :
     (f - g).toHardy = f.toHardy - g.toHardy := rfl
+
 @[simp, grind =] theorem toHardy_smul (c : ℂ) (f : HardySobolevSpace) :
     (c • f).toHardy = c • f.toHardy := rfl
+
 @[simp, grind =] theorem toHardy_real_smul (r : ℝ) (f : HardySobolevSpace) :
     (r • f).toHardy = (r : ℂ) • f.toHardy := rfl
 
 @[simp, grind =] theorem derivHardy_zero : (0 : HardySobolevSpace).derivHardy = 0 := rfl
+
 @[simp, grind =] theorem derivHardy_add (f g : HardySobolevSpace) :
     (f + g).derivHardy = f.derivHardy + g.derivHardy := rfl
+
 @[simp, grind =] theorem derivHardy_neg (f : HardySobolevSpace) :
     (-f).derivHardy = -f.derivHardy := rfl
+
 @[simp, grind =] theorem derivHardy_sub (f g : HardySobolevSpace) :
     (f - g).derivHardy = f.derivHardy - g.derivHardy := rfl
+
 @[simp, grind =] theorem derivHardy_smul (c : ℂ) (f : HardySobolevSpace) :
     (c • f).derivHardy = c • f.derivHardy := rfl
+
 @[simp, grind =] theorem derivHardy_real_smul (r : ℝ) (f : HardySobolevSpace) :
     (r • f).derivHardy = (r : ℂ) • f.derivHardy := rfl
 
@@ -825,6 +835,7 @@ def derivCLM : HardySobolevSpace →L[ℂ] TauCeti.HardySpace :=
 
 @[simp, grind =] theorem toHardyCLM_apply (f : HardySobolevSpace) :
     toHardyCLM f = f.toHardy := rfl
+
 @[simp, grind =] theorem derivCLM_apply (f : HardySobolevSpace) :
     derivCLM f = f.derivHardy := rfl
 
@@ -849,8 +860,10 @@ def monomial (n : ℕ) : HardySobolevSpace where
 
 @[simp, grind =] theorem toHardy_monomial (n : ℕ) :
     (monomial n).toHardy = TauCeti.hardyBasis n := rfl
+
 @[simp, grind =] theorem derivHardy_monomial_zero :
     (monomial 0).derivHardy = 0 := rfl
+
 @[simp, grind =] theorem derivHardy_monomial_succ (k : ℕ) :
     (monomial (k + 1)).derivHardy = ((k + 1 : ℕ) : ℂ) • TauCeti.hardyBasis k := rfl
 

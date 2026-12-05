@@ -75,6 +75,7 @@ private lemma map_pentagonalSeries {R S : Type*} [CommRing R] [CommRing S] (φ :
 defined as `expand m hm (pentagonalSeries R)` and normalized to $1$ at $m = 0$. -/
 @[expose] noncomputable def etaFactor (R : Type*) [CommRing R] (m : ℕ) : R⟦X⟧ :=
   if hm : m = 0 then 1 else expand m hm (pentagonalSeries R)
+
 lemma etaFactor_def (R : Type*) [CommRing R] (m : ℕ) :
     etaFactor R m = if hm : m = 0 then 1 else expand m hm (pentagonalSeries R) := rfl
 
@@ -82,6 +83,7 @@ section CommRing
 variable {R S : Type*} [CommRing R] [CommRing S]
 
 @[simp, grind =] lemma etaFactor_zero : etaFactor R 0 = 1 := by simp [etaFactor_def]
+
 @[simp, grind =] lemma etaFactor_one : etaFactor R 1 = pentagonalSeries R := by simp [etaFactor_def]
 
 /-- For $m \ne 0$, `etaFactor R m` agrees with `expand m hm (pentagonalSeries R)`. -/
@@ -92,6 +94,7 @@ theorem etaFactor_eq_expand {m : ℕ} (hm : m ≠ 0) :
   by_cases hm : m = 0
   · simp [hm]
   · rw [etaFactor_eq_expand hm, constantCoeff_expand, constantCoeff_pentagonalSeries]
+
 @[simp, grind =] lemma map_etaFactor (φ : R →+* S) (m : ℕ) :
     map φ (etaFactor R m) = etaFactor S m := by
   by_cases hm : m = 0
@@ -118,12 +121,14 @@ theorem isUnit_etaFactor (R : Type*) [CommRing R] (m : ℕ) : IsUnit (etaFactor 
 /-- Bundled unit in $(R[\![X]\!])^\times$ attached to `PaperLib.PowerSeries.etaFactor`. -/
 @[expose] noncomputable def etaUnit (R : Type*) [CommRing R] (m : ℕ) : (R⟦X⟧)ˣ :=
   (isUnit_etaFactor R m).unit
+
 lemma etaUnit_def (R : Type*) [CommRing R] (m : ℕ) :
     etaUnit R m = (isUnit_etaFactor R m).unit := rfl
 
 /-- Inverse scaled Euler factor $1 / f_m(X) \in R[\![X]\!]$, defined as the inverse of
 `PaperLib.PowerSeries.etaUnit`. -/
 @[expose] noncomputable def invEtaFactor (R : Type*) [CommRing R] (m : ℕ) : R⟦X⟧ := ↑(etaUnit R m)⁻¹
+
 lemma invEtaFactor_def (R : Type*) [CommRing R] (m : ℕ) :
     invEtaFactor R m = ↑(etaUnit R m)⁻¹ := rfl
 
@@ -136,25 +141,33 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 
 @[simp, grind =] lemma val_etaUnit (m : ℕ) : (↑(etaUnit R m) : R⟦X⟧) = etaFactor R m :=
   IsUnit.unit_spec _
+
 @[simp, grind =] lemma val_inv_etaUnit (m : ℕ) :
     (↑(etaUnit R m)⁻¹ : R⟦X⟧) = invEtaFactor R m := rfl
+
 @[simp, grind =] lemma etaFactor_mul_invEtaFactor (m : ℕ) :
     etaFactor R m * invEtaFactor R m = 1 := by
   rw [← val_etaUnit, ← val_inv_etaUnit, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+
 @[simp, grind =] lemma invEtaFactor_mul_etaFactor (m : ℕ) :
     invEtaFactor R m * etaFactor R m = 1 := by rw [mul_comm, etaFactor_mul_invEtaFactor]
+
 @[simp, grind =] lemma etaFactor_pow_mul_invEtaFactor_pow (m n : ℕ) :
     etaFactor R m ^ n * invEtaFactor R m ^ n = 1 := by
   rw [← mul_pow, etaFactor_mul_invEtaFactor, one_pow]
+
 @[simp, grind =] lemma invEtaFactor_pow_mul_etaFactor_pow (m n : ℕ) :
     invEtaFactor R m ^ n * etaFactor R m ^ n = 1 := by
   rw [mul_comm, etaFactor_pow_mul_invEtaFactor_pow]
+
 @[simp, grind =] lemma invEtaFactor_zero : invEtaFactor R 0 = 1 := by
   simpa using etaFactor_mul_invEtaFactor (R := R) 0
+
 @[simp, grind =] lemma constantCoeff_invEtaFactor (m : ℕ) :
     constantCoeff (invEtaFactor R m) = 1 := by
   have h := congrArg constantCoeff (etaFactor_mul_invEtaFactor (R := R) m)
   rwa [map_mul, constantCoeff_etaFactor, one_mul, map_one] at h
+
 @[simp, grind =] lemma map_invEtaFactor (φ : R →+* S) (m : ℕ) :
     map φ (invEtaFactor R m) = invEtaFactor S m := by
   refine (isUnit_etaFactor S m).mul_left_cancel ?_

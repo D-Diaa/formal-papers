@@ -1112,8 +1112,11 @@ theorem boolNatLens_def :
     boolNatLens = ⟨Bool, (cartesianComon (Type 0)).obj ℕ⟩ := rfl
 
 @[simp] theorem natBoolLens_inpt : natBoolLens.inpt = ℕ := rfl
+
 @[simp] theorem natBoolLens_outp : natBoolLens.outp = (cartesianComon (Type 0)).obj Bool := rfl
+
 @[simp] theorem boolNatLens_inpt : boolNatLens.inpt = Bool := rfl
+
 @[simp] theorem boolNatLens_outp : boolNatLens.outp = (cartesianComon (Type 0)).obj ℕ := rfl
 
 /-- A concrete non-identity lens morphism from `natBoolLens` to `boolNatLens` in `Type 0`. -/
@@ -1168,6 +1171,7 @@ def natAddTMonoid : TMonoid (MonoidalMonad.id (Type 0)) :=
   ofId (ℕ : Type 0)
 
 @[simp] theorem natAddTMonoid_carrier : natAddTMonoid.carrier = ℕ := rfl
+
 @[simp] theorem natAddTMonoid_alg : natAddTMonoid.alg = 𝟙 (ℕ : Type 0) := rfl
 
 /-- Concrete braided writer monoidal monad `X ↦ ℕ × X` in `Type 0` induced by `(ℕ, 0, +)`. -/

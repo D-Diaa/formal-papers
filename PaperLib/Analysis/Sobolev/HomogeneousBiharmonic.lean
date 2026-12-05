@@ -205,30 +205,40 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 instance : Zero (DotH2 E) := ⟨⟨0, (dotH2Submodule E).zero_mem⟩⟩
+
 instance : Add (DotH2 E) :=
   ⟨fun u v ↦ ⟨u.toLp + v.toLp, (dotH2Submodule E).add_mem u.2 v.2⟩⟩
+
 instance : Neg (DotH2 E) := ⟨fun u ↦ ⟨-u.toLp, (dotH2Submodule E).neg_mem u.2⟩⟩
+
 instance : Sub (DotH2 E) :=
   ⟨fun u v ↦ ⟨u.toLp - v.toLp, (dotH2Submodule E).sub_mem u.2 v.2⟩⟩
+
 instance : SMul ℕ (DotH2 E) :=
   ⟨fun n u ↦ ⟨n • u.toLp, by
     rw [← Nat.cast_smul_eq_nsmul ℝ n u.toLp]
     exact (dotH2Submodule E).smul_mem (n : ℝ) u.2⟩⟩
+
 instance : SMul ℤ (DotH2 E) :=
   ⟨fun n u ↦ ⟨n • u.toLp, by
     rw [← Int.cast_smul_eq_zsmul ℝ n u.toLp]
     exact (dotH2Submodule E).smul_mem (n : ℝ) u.2⟩⟩
+
 instance : SMul ℝ (DotH2 E) :=
   ⟨fun r u ↦ ⟨r • u.toLp, (dotH2Submodule E).smul_mem r u.2⟩⟩
 
 /-- The `L²` Laplacian of `0 : DotH2 E` is `0`. -/
 @[simp] theorem toLp_zero : (0 : DotH2 E).toLp = 0 := rfl
+
 /-- `toLp` preserves addition. -/
 @[simp] theorem toLp_add (u v : DotH2 E) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 /-- `toLp` preserves negation. -/
 @[simp] theorem toLp_neg (u : DotH2 E) : (-u).toLp = -u.toLp := rfl
+
 /-- `toLp` preserves subtraction. -/
 @[simp] theorem toLp_sub (u v : DotH2 E) : (u - v).toLp = u.toLp - v.toLp := rfl
+
 /-- `toLp` preserves real scalar multiplication. -/
 @[simp] theorem toLp_smul (r : ℝ) (u : DotH2 E) : (r • u).toLp = r • u.toLp := rfl
 

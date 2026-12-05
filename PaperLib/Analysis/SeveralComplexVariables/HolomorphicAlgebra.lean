@@ -46,11 +46,14 @@ variable {V : Type*} [TopologicalSpace V]
 /-- Extension by zero outside `G` of a bounded continuous function `f : G →ᵇ ℂ`. -/
 noncomputable def bcfZeroExtendOn (G : Set V) (f : G →ᵇ ℂ) (z : V) : ℂ :=
   by classical exact if hz : z ∈ G then f ⟨z, hz⟩ else 0
+
 /-- Explicit formula for `Complex.bcfZeroExtendOn`. -/
 lemma bcfZeroExtendOn_def (G : Set V) (f : G →ᵇ ℂ) (z : V) :
     bcfZeroExtendOn G f z = by classical exact if hz : z ∈ G then f ⟨z, hz⟩ else 0 := rfl
+
 @[simp, grind =] lemma bcfZeroExtendOn_of_mem (G : Set V) (f : G →ᵇ ℂ) {z : V} (hz : z ∈ G) :
     bcfZeroExtendOn G f z = f ⟨z, hz⟩ := by classical simp [bcfZeroExtendOn, hz]
+
 @[simp, grind =] lemma bcfZeroExtendOn_of_notMem (G : Set V) (f : G →ᵇ ℂ) {z : V} (hz : z ∉ G) :
     bcfZeroExtendOn G f z = 0 := by classical simp [bcfZeroExtendOn, hz]
 
@@ -85,9 +88,11 @@ noncomputable def HInftyAlg (G : Set V) : Subalgebra ℂ (G →ᵇ ℂ) where
   zero_mem' := (differentiableOn_const 0).congr fun _ hz ↦ by simp [hz]
   algebraMap_mem' c := (differentiableOn_const c).congr fun _ hz ↦ by
     simp [hz, Algebra.algebraMap_eq_smul_one]
+
 /-- Explicit carrier formula for `Complex.HInftyAlg`. -/
 lemma hInftyAlg_def (G : Set V) :
     (HInftyAlg G : Set (G →ᵇ ℂ)) = {f : G →ᵇ ℂ | DifferentiableOn ℂ (bcfZeroExtendOn G f) G} := rfl
+
 @[simp, grind =] lemma mem_hInftyAlg_iff {G : Set V} {f : G →ᵇ ℂ} :
     f ∈ HInftyAlg G ↔ DifferentiableOn ℂ (bcfZeroExtendOn G f) G := Iff.rfl
 
@@ -105,6 +110,7 @@ noncomputable def HInftyAlg.of (G : Set V) {g : V → ℂ} (hg : DifferentiableO
   ⟨ofNormedAddCommGroup (fun z : G ↦ g z.1)
     (hg.continuousOn.comp_continuous continuous_subtype_val fun z ↦ z.2) C (fun z ↦ hC z.1 z.2),
     hg.congr fun z hz ↦ by rw [bcfZeroExtendOn_of_mem G _ hz]; rfl⟩
+
 @[simp, grind =] lemma HInftyAlg.of_apply (G : Set V) {g : V → ℂ} (hg : DifferentiableOn ℂ g G)
     {C : ℝ} (hC : ∀ z ∈ G, ‖g z‖ ≤ C) (z : G) : (HInftyAlg.of G hg hC).1 z = g z.1 := rfl
 
@@ -114,9 +120,11 @@ noncomputable def HInftyAlg.evalCharacter {G : Set V} (z : G) :
   val := ⟨⟨⟨fun f ↦ f.1 z, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
     (evalCLM ℂ z).continuous.comp continuous_subtype_val⟩
   property := by rw [CharacterSpace.eq_set_map_one_map_mul]; exact ⟨rfl, fun _ _ ↦ rfl⟩
+
 /-- Explicit formula for `Complex.HInftyAlg.evalCharacter`. -/
 lemma HInftyAlg.evalCharacter_def {G : Set V} (z : G) :
     (HInftyAlg.evalCharacter z : HInftyAlg G → ℂ) = fun f ↦ f.1 z := rfl
+
 @[simp, grind =] lemma HInftyAlg.evalCharacter_apply {G : Set V} (z : G) (f : HInftyAlg G) :
     HInftyAlg.evalCharacter z f = f.1 z := rfl
 
@@ -127,6 +135,7 @@ noncomputable def HInftyAlg.coord {G : Set (ι → ℂ)} (hG : Bornology.IsBound
     (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : ι ↦ ℂ) j).differentiable.differentiableOn
     (C := (isBounded_iff_forall_norm_le.mp hG).choose) fun z hz ↦
       (norm_le_pi_norm z j).trans ((isBounded_iff_forall_norm_le.mp hG).choose_spec z hz)
+
 @[simp, grind =] lemma HInftyAlg.coord_apply {G : Set (ι → ℂ)} (hG : Bornology.IsBounded G) (j : ι)
     (z : G) : (HInftyAlg.coord hG j).1 z = z.1 j := rfl
 
@@ -146,10 +155,13 @@ noncomputable def hInftyAlgEquivHInftyBanachAlg (Ω : Set ℂ) :
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
+
 @[simp, grind =] lemma hInftyAlgEquivHInftyBanachAlg_apply (Ω : Set ℂ) (f : HInftyAlg Ω) :
     (hInftyAlgEquivHInftyBanachAlg Ω f).1 = f.1 := rfl
+
 @[simp, grind =] lemma hInftyAlgEquivHInftyBanachAlg_symm_apply (Ω : Set ℂ)
     (f : HInftyBanachAlg Ω) : ((hInftyAlgEquivHInftyBanachAlg Ω).symm f).1 = f.1 := rfl
+
 /-- `Complex.hInftyAlgEquivHInftyBanachAlg` preserves the supremum norm. -/
 theorem norm_hInftyAlgEquivHInftyBanachAlg (Ω : Set ℂ) (f : HInftyAlg Ω) :
     ‖hInftyAlgEquivHInftyBanachAlg Ω f‖ = ‖f‖ := rfl
@@ -171,10 +183,12 @@ noncomputable def DomainAlg (G : Set V) : Subalgebra ℂ (closure G →ᵇ ℂ) 
   zero_mem' := (differentiableOn_const 0).congr fun _ hz ↦ by simp [subset_closure hz]
   algebraMap_mem' c := (differentiableOn_const c).congr fun _ hz ↦ by
     simp [subset_closure hz, Algebra.algebraMap_eq_smul_one]
+
 /-- Explicit carrier formula for `Complex.DomainAlg`. -/
 lemma domainAlg_def (G : Set V) :
     (DomainAlg G : Set (closure G →ᵇ ℂ)) =
       {f : closure G →ᵇ ℂ | DifferentiableOn ℂ (bcfZeroExtendOn (closure G) f) G} := rfl
+
 @[simp, grind =] lemma mem_domainAlg_iff {G : Set V} {f : closure G →ᵇ ℂ} :
     f ∈ DomainAlg G ↔ DifferentiableOn ℂ (bcfZeroExtendOn (closure G) f) G := Iff.rfl
 
@@ -194,6 +208,7 @@ noncomputable def DomainAlg.of (G : Set V) {g : V → ℂ} (hgc : ContinuousOn g
   ⟨ofNormedAddCommGroup (fun z : closure G ↦ g z.1)
     (hgc.comp_continuous continuous_subtype_val fun z ↦ z.2) C (fun z ↦ hC z.1 z.2),
     hgd.congr fun z hz ↦ by rw [bcfZeroExtendOn_of_mem (closure G) _ (subset_closure hz)]; rfl⟩
+
 @[simp, grind =] lemma DomainAlg.of_apply (G : Set V) {g : V → ℂ} (hgc : ContinuousOn g (closure G))
     (hgd : DifferentiableOn ℂ g G) {C : ℝ} (hC : ∀ z ∈ closure G, ‖g z‖ ≤ C) (z : closure G) :
     (DomainAlg.of G hgc hgd hC).1 z = g z.1 := rfl
@@ -212,6 +227,7 @@ noncomputable def DomainAlg.toHInftyAlg (G : Set V) : DomainAlg G →ₐ[ℂ] HI
   map_zero' := rfl
   map_add' _ _ := rfl
   commutes' c := by apply Subtype.ext; ext z; simp [Algebra.algebraMap_eq_smul_one]
+
 @[simp, grind =] lemma DomainAlg.toHInftyAlg_apply (G : Set V) (f : DomainAlg G) (z : G) :
     (DomainAlg.toHInftyAlg G f).1 z = f.1 ⟨z.1, subset_closure z.2⟩ := rfl
 
@@ -249,8 +265,10 @@ noncomputable def DomainAlg.coord {G : Set (ι → ℂ)} (hG : Bornology.IsBound
     (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : ι ↦ ℂ) j).differentiable.differentiableOn
     (C := (isBounded_iff_forall_norm_le.mp hG.closure).choose) fun z hz ↦
       (norm_le_pi_norm z j).trans ((isBounded_iff_forall_norm_le.mp hG.closure).choose_spec z hz)
+
 @[simp, grind =] lemma DomainAlg.coord_apply {G : Set (ι → ℂ)} (hG : Bornology.IsBounded G) (j : ι)
     (z : closure G) : (DomainAlg.coord hG j).1 z = z.1 j := rfl
+
 @[simp, grind =] lemma DomainAlg.toHInftyAlg_coord {G : Set (ι → ℂ)} (hG : Bornology.IsBounded G)
     (j : ι) : DomainAlg.toHInftyAlg G (DomainAlg.coord hG j) = HInftyAlg.coord hG j := rfl
 
@@ -260,9 +278,11 @@ noncomputable def DomainAlg.evalCharacter {G : Set V} (z : closure G) :
   val := ⟨⟨⟨fun f ↦ f.1 z, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
     (evalCLM ℂ z).continuous.comp continuous_subtype_val⟩
   property := by rw [CharacterSpace.eq_set_map_one_map_mul]; exact ⟨rfl, fun _ _ ↦ rfl⟩
+
 /-- Explicit formula for `Complex.DomainAlg.evalCharacter`. -/
 lemma DomainAlg.evalCharacter_def {G : Set V} (z : closure G) :
     (DomainAlg.evalCharacter z : DomainAlg G → ℂ) = fun f ↦ f.1 z := rfl
+
 @[simp, grind =] lemma DomainAlg.evalCharacter_apply {G : Set V} (z : closure G) (f : DomainAlg G) :
     DomainAlg.evalCharacter z f = f.1 z := rfl
 
@@ -288,14 +308,17 @@ noncomputable def DomainAlg.adjointSpectralMap (G : Set V)
       change φ (DomainAlg.toHInftyAlg G (f * g)) =
         φ (DomainAlg.toHInftyAlg G f) * φ (DomainAlg.toHInftyAlg G g)
       rw [map_mul, map_mul]⟩
+
 @[simp, grind =] lemma DomainAlg.adjointSpectralMap_apply (G : Set V)
     (φ : characterSpace ℂ (HInftyAlg G)) (f : DomainAlg G) :
     DomainAlg.adjointSpectralMap G φ f = φ (DomainAlg.toHInftyAlg G f) := rfl
+
 /-- The adjoint spectral map $\mathfrak{M}(H^\infty(G)) \to \mathfrak{M}(A(G))$ is continuous. -/
 theorem DomainAlg.continuous_adjointSpectralMap (G : Set V) :
     Continuous (DomainAlg.adjointSpectralMap G) :=
   Continuous.subtype_mk (WeakDual.continuous_of_continuous_eval fun f ↦
     (WeakDual.eval_continuous (DomainAlg.toHInftyAlg G f)).comp continuous_subtype_val) _
+
 @[simp, grind =] lemma DomainAlg.adjointSpectralMap_evalCharacter {G : Set V} (z : G) :
     DomainAlg.adjointSpectralMap G (HInftyAlg.evalCharacter z) =
       DomainAlg.evalCharacter ⟨z.1, subset_closure z.2⟩ :=
@@ -337,6 +360,7 @@ noncomputable def DomainAlg.dilate
   map_zero' := rfl
   map_add' _ _ := rfl
   commutes' c := by apply Subtype.ext; ext z; simp [Algebra.algebraMap_eq_smul_one]
+
 @[simp, grind =] lemma DomainAlg.dilate_apply
     (hrad : ∀ r ∈ Ico (0 : ℝ) 1, ∀ z ∈ closure G, (r : ℂ) • z ∈ G)
     (r : ℝ) (hr : r ∈ Ico (0 : ℝ) 1) (f : DomainAlg G) (z : closure G) :
@@ -673,11 +697,13 @@ noncomputable def bergmanSpace (G : Set (Fin n → ℂ)) :
     (Lp.coeFn_add u v).trans (hu.add hv)⟩
   smul_mem' := by rintro c u ⟨f, hf, hu⟩; exact ⟨c • f, hf.const_smul c,
     (Lp.coeFn_smul c u).trans (hu.const_smul c)⟩
+
 /-- Explicit carrier formula for `Complex.bergmanSpace`. -/
 lemma bergmanSpace_def (G : Set (Fin n → ℂ)) :
     (bergmanSpace G : Set (Lp ℂ 2 (volume.restrict G))) =
       {u : Lp ℂ 2 (volume.restrict G) |
         ∃ f : (Fin n → ℂ) → ℂ, DifferentiableOn ℂ f G ∧ u =ᵐ[volume.restrict G] f} := rfl
+
 @[simp, grind =] lemma mem_bergmanSpace_iff {u : Lp ℂ 2 (volume.restrict G)} :
     u ∈ bergmanSpace G ↔
       ∃ f : (Fin n → ℂ) → ℂ, DifferentiableOn ℂ f G ∧ u =ᵐ[volume.restrict G] f := Iff.rfl
@@ -742,10 +768,12 @@ noncomputable def DomainAlg.toBergman (hG : IsOpen G) (hGb : Bornology.IsBounded
     DomainAlg G →L[ℂ] bergmanSpace G :=
   (HInftyAlg.toBergman hG hGb).comp ((DomainAlg.toHInftyAlg G).toLinearMap.mkContinuous 1 fun f ↦
     by rw [one_mul]; exact (DomainAlg.norm_toHInftyAlg_eq G f).le)
+
 /-- `DomainAlg.toBergman` factors as `HInftyAlg.toBergman ∘ DomainAlg.toHInftyAlg`. -/
 @[simp, grind =] theorem DomainAlg.toBergman_eq_comp (hG : IsOpen G) (hGb : Bornology.IsBounded G)
     (f : DomainAlg G) :
     DomainAlg.toBergman hG hGb f = HInftyAlg.toBergman hG hGb (DomainAlg.toHInftyAlg G f) := rfl
+
 /-- `DomainAlg.toBergman` is injective on any bounded open set `G ⊆ Fin n → ℂ`. -/
 theorem DomainAlg.toBergman_injective (hG : IsOpen G) (hGb : Bornology.IsBounded G) :
     Function.Injective (DomainAlg.toBergman hG hGb) :=

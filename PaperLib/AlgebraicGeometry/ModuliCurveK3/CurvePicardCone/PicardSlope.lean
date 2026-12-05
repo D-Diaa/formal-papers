@@ -166,14 +166,18 @@ variable {g : ℕ}
 
 /-- Zero divisor class $0 \in \mathrm{Pic}(\overline{\mathcal{M}}_g)_{\mathbb{Q}}$. -/
 instance instZero : Zero (CurveModuliPicQ g) := ⟨⟨0, 0⟩⟩
+
 /-- Addition of divisor classes in $\mathrm{Pic}(\overline{\mathcal{M}}_g)_{\mathbb{Q}}$. -/
 instance instAdd : Add (CurveModuliPicQ g) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.lambdaCoeff + D₂.lambdaCoeff, D₁.boundaryNegCoeff + D₂.boundaryNegCoeff⟩⟩
+
 /-- Negation of a divisor class in $\mathrm{Pic}(\overline{\mathcal{M}}_g)_{\mathbb{Q}}$. -/
 instance instNeg : Neg (CurveModuliPicQ g) := ⟨fun D ↦ ⟨-D.lambdaCoeff, -D.boundaryNegCoeff⟩⟩
+
 /-- Subtraction of divisor classes in $\mathrm{Pic}(\overline{\mathcal{M}}_g)_{\mathbb{Q}}$. -/
 instance instSub : Sub (CurveModuliPicQ g) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.lambdaCoeff - D₂.lambdaCoeff, D₁.boundaryNegCoeff - D₂.boundaryNegCoeff⟩⟩
+
 /-- Rational scalar multiplication on $\mathrm{Pic}(\overline{\mathcal{M}}_g)_{\mathbb{Q}}$. -/
 instance instSMulRat : SMul ℚ (CurveModuliPicQ g) :=
   ⟨fun c D ↦ ⟨c * D.lambdaCoeff, fun i ↦ c * D.boundaryNegCoeff i⟩⟩

@@ -268,8 +268,11 @@ noncomputable def vertHitProbStep : ℕ → ℕ → ℝ
   | v + 1, z + 1 => (1 / 2 : ℝ) * (vertHitProbStep v (z + 2) + vertHitProbStep v z)
 
 @[simp] theorem vertHitProbStep_zero_zero : vertHitProbStep 0 0 = 1 := (rfl)
+
 @[simp] theorem vertHitProbStep_zero_succ (z : ℕ) : vertHitProbStep 0 (z + 1) = 0 := (rfl)
+
 @[simp] theorem vertHitProbStep_succ_zero (v : ℕ) : vertHitProbStep (v + 1) 0 = 0 := (rfl)
+
 @[simp] theorem vertHitProbStep_succ_succ (v z : ℕ) :
     vertHitProbStep (v + 1) (z + 1) =
       (1 / 2 : ℝ) * (vertHitProbStep v (z + 2) + vertHitProbStep v z) := (rfl)

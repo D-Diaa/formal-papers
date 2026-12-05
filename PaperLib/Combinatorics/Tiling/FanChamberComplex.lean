@@ -284,6 +284,7 @@ private lemma zmod3_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
   revert k; decide
 
 private lemma zmod3_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
+
 private lemma zmod3_one_ne_two : (1 : ZMod 3) ≠ 2 := by decide
 
 private lemma fanS₀_involutive (m : ℕ) : Function.Involutive (fanS₀Fun m) := by

@@ -743,10 +743,15 @@ private lemma pade_three_mul_interval {m b V a z : ℕ} {δ : ℤ}
       Nat.pow_succ_factorization_not_dvd hC_pos.ne' (by decide)) hP_lt hQ_lt
 
 private def smallCycleVs1 : List ℕ := [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+
 private def smallCycleVs2 : List ℕ := [18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+
 private def smallCycleVs3 : List ℕ := [28, 30, 32, 33, 34, 35, 36, 38, 40]
+
 private def smallCycleVs4 : List ℕ := [43, 44, 45, 46, 47, 48, 49, 50, 51]
+
 private def smallCycleVs5 : List ℕ := [52, 54, 55, 56, 59, 60, 64]
+
 private def smallCycleVs : List ℕ :=
   smallCycleVs1 ++ smallCycleVs2 ++ smallCycleVs3 ++ smallCycleVs4 ++ smallCycleVs5
 

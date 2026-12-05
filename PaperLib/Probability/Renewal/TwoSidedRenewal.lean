@@ -63,7 +63,9 @@ namespace ProbabilityTheory
 section PrefixShiftHelpers
 
 private def walkPrefix (m : ℕ) (ω : ℕ → ℝ) : Fin m → ℝ := fun i ↦ ω i.1
+
 private def walkShift (m : ℕ) (ω : ℕ → ℝ) : ℕ → ℝ := fun k ↦ ω (m + k)
+
 private def prefixPartialSum (m k : ℕ) (u : Fin m → ℝ) : ℝ :=
   ∑ i : Fin m, if i.1 < k then u i else 0
 

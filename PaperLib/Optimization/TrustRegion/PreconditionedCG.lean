@@ -66,16 +66,20 @@ of `PiLp 2 E`. -/
 noncomputable def blockDiagCLM (M : ∀ k, E k →L[ℝ] E k) : PiLp 2 E →L[ℝ] PiLp 2 E :=
   (PiLp.continuousLinearEquiv 2 ℝ E).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun k ↦ (M k).comp (PiLp.proj 2 E k))
+
 /-- Definitional unfolding of `blockDiagCLM`. -/
 theorem blockDiagCLM_def (M : ∀ k, E k →L[ℝ] E k) :
     blockDiagCLM M =
       (PiLp.continuousLinearEquiv 2 ℝ E).symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun k ↦ (M k).comp (PiLp.proj 2 E k)) := rfl
+
 @[simp, grind =] theorem blockDiagCLM_apply (M : ∀ k, E k →L[ℝ] E k) (v : PiLp 2 E) (k : ι) :
     blockDiagCLM M v k = M k (v k) := rfl
+
 @[simp, grind =] theorem blockDiagCLM_id :
     blockDiagCLM (fun k ↦ ContinuousLinearMap.id ℝ (E k)) =
       ContinuousLinearMap.id ℝ (PiLp 2 E) := by ext v k; rfl
+
 /-- Composition of block-diagonal operators is blockwise composition. -/
 theorem blockDiagCLM_comp (M N : ∀ k, E k →L[ℝ] E k) :
     (blockDiagCLM M).comp (blockDiagCLM N) =
@@ -94,6 +98,7 @@ private lemma sum_univ_eq_of_zero {f : ι → ℝ} (k : ι) (h0 : ∀ i, i ≠ k
 theorem inner_blockDiagCLM (M : ∀ k, E k →L[ℝ] E k) (u v : PiLp 2 E) :
     ⟪u, blockDiagCLM M v⟫_ℝ = ∑ k : ι, ⟪u k, M k (v k)⟫_ℝ := by
   rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun k _ ↦ by rw [blockDiagCLM_apply]
+
 /-- Symmetry characterization: `blockDiagCLM M` is symmetric iff every block `M k` is symmetric. -/
 theorem isSymmetric_blockDiagCLM_iff {M : ∀ k, E k →L[ℝ] E k} :
     (blockDiagCLM M : PiLp 2 E →ₗ[ℝ] PiLp 2 E).IsSymmetric ↔
@@ -107,11 +112,13 @@ theorem isSymmetric_blockDiagCLM_iff {M : ∀ k, E k →L[ℝ] E k} :
     simpa using h
   · simp only [ContinuousLinearMap.coe_coe, PiLp.inner_apply, blockDiagCLM_apply]
     exact Finset.sum_congr rfl fun k _ ↦ hM k (u k) (v k)
+
 /-- If every block operator `M k` is symmetric, then `blockDiagCLM M` is symmetric. -/
 theorem isSymmetric_blockDiagCLM {M : ∀ k, E k →L[ℝ] E k}
     (hM : ∀ k, (M k : E k →ₗ[ℝ] E k).IsSymmetric) :
     (blockDiagCLM M : PiLp 2 E →ₗ[ℝ] PiLp 2 E).IsSymmetric :=
   isSymmetric_blockDiagCLM_iff.mpr hM
+
 /-- Uniform coercivity characterization for `blockDiagCLM` (for any lower bound `c : ℝ`). -/
 theorem coercive_blockDiagCLM_iff {M : ∀ k, E k →L[ℝ] E k} {c : ℝ} :
     (∀ v : PiLp 2 E, c * ‖v‖ ^ 2 ≤ ⟪v, blockDiagCLM M v⟫_ℝ) ↔
@@ -125,6 +132,7 @@ theorem coercive_blockDiagCLM_iff {M : ∀ k, E k →L[ℝ] E k} {c : ℝ} :
     simpa using hk
   · rw [inner_blockDiagCLM, PiLp.norm_sq_eq_of_L2, Finset.mul_sum]
     exact Finset.sum_le_sum fun k _ ↦ hM k (v k)
+
 /-- If every block `M k` satisfies `c * ‖v‖ ^ 2 ≤ ⟪v, M k v⟫`, then so does `blockDiagCLM M`. -/
 theorem coercive_blockDiagCLM {M : ∀ k, E k →L[ℝ] E k} {c : ℝ}
     (hM : ∀ k (v : E k), c * ‖v‖ ^ 2 ≤ ⟪v, M k v⟫_ℝ) (v : PiLp 2 E) :
@@ -137,29 +145,36 @@ variable {ι : Type*}
 /-- Coordinate-diagonal scaling operator `diag(w)` on `EuclideanSpace ℝ ι`. -/
 noncomputable def coordDiagCLM (w : ι → ℝ) : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
   blockDiagCLM (E := fun _ : ι ↦ ℝ) fun i ↦ w i • ContinuousLinearMap.id ℝ ℝ
+
 /-- Definitional unfolding of `coordDiagCLM`. -/
 theorem coordDiagCLM_def (w : ι → ℝ) :
     coordDiagCLM w =
       blockDiagCLM (E := fun _ : ι ↦ ℝ) fun i ↦ w i • ContinuousLinearMap.id ℝ ℝ := rfl
+
 @[simp, grind =] theorem coordDiagCLM_apply (w : ι → ℝ) (u : EuclideanSpace ℝ ι) (i : ι) :
     coordDiagCLM w u i = w i * u i := rfl
+
 @[simp, grind =] theorem coordDiagCLM_one :
     coordDiagCLM (fun _ : ι ↦ (1 : ℝ)) = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ ι) := by
   ext u i; simp
+
 /-- Composition of coordinate-diagonal scaling operators multiplies weights pointwise. -/
 theorem coordDiagCLM_comp (w₁ w₂ : ι → ℝ) :
     (coordDiagCLM w₁).comp (coordDiagCLM w₂) = coordDiagCLM (fun i ↦ w₁ i * w₂ i) := by
   ext u i; simp [mul_assoc]
+
 /-- Inner product expansion for `coordDiagCLM` on `EuclideanSpace ℝ ι`. -/
 theorem inner_coordDiagCLM [Fintype ι] (w : ι → ℝ) (u v : EuclideanSpace ℝ ι) :
     ⟪u, coordDiagCLM w v⟫_ℝ = ∑ i : ι, w i * u i * v i := by
   rw [coordDiagCLM_def, inner_blockDiagCLM]
   exact Finset.sum_congr rfl fun i _ ↦ by change (w i * v i) * u i = w i * u i * v i; ring
+
 /-- Every coordinate-diagonal scaling operator `coordDiagCLM w` is symmetric. -/
 theorem isSymmetric_coordDiagCLM [Fintype ι] (w : ι → ℝ) :
     (coordDiagCLM w : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ ι).IsSymmetric := by
   rw [coordDiagCLM_def]
   exact isSymmetric_blockDiagCLM fun i x y ↦ by change y * (w i * x) = (w i * y) * x; ring
+
 /-- Coercivity characterization: `coordDiagCLM w` is `c`-coercive iff `∀ i, c ≤ w i`. -/
 theorem coercive_coordDiagCLM_iff [Fintype ι] {w : ι → ℝ} {c : ℝ} :
     (∀ u : EuclideanSpace ℝ ι, c * ‖u‖ ^ 2 ≤ ⟪u, coordDiagCLM w u⟫_ℝ) ↔ ∀ i, c ≤ w i := by
@@ -168,6 +183,7 @@ theorem coercive_coordDiagCLM_iff [Fintype ι] {w : ι → ℝ} {c : ℝ} :
   change c * ‖x‖ ^ 2 ≤ (w i * x) * x
   rw [Real.norm_eq_abs, sq_abs, show (w i * x) * x = w i * x ^ 2 by ring]
   exact mul_le_mul_of_nonneg_right (hw i) (sq_nonneg x)
+
 /-- If `c ≤ w i` for every `i`, then `coordDiagCLM w` is `c`-coercive on `EuclideanSpace ℝ ι`. -/
 theorem coercive_coordDiagCLM [Fintype ι] {w : ι → ℝ} {c : ℝ} (hw : ∀ i, c ≤ w i)
     (u : EuclideanSpace ℝ ι) : c * ‖u‖ ^ 2 ≤ ⟪u, coordDiagCLM w u⟫_ℝ :=
@@ -183,27 +199,34 @@ variable (V : Submodule ℝ E) [V.HasOrthogonalProjection]
 /-- Subspace-projected preconditioner `P_V ∘ M ∘ P_V` for an orthogonal projection submodule `V`. -/
 noncomputable def precondReducedCLM (M : E →L[ℝ] E) : E →L[ℝ] E :=
   V.starProjection.comp (M.comp V.starProjection)
+
 /-- Definitional unfolding of `precondReducedCLM`. -/
 theorem precondReducedCLM_def (M : E →L[ℝ] E) :
     precondReducedCLM V M = V.starProjection.comp (M.comp V.starProjection) := rfl
+
 @[simp, grind =] theorem precondReducedCLM_apply (M : E →L[ℝ] E) (v : E) :
     precondReducedCLM V M v = V.starProjection (M (V.starProjection v)) := rfl
+
 /-- The image of `precondReducedCLM V M` always lies in `V`. -/
 theorem precondReducedCLM_mem (M : E →L[ℝ] E) (v : E) : precondReducedCLM V M v ∈ V :=
   V.starProjection_apply_mem _
+
 @[simp, grind =] theorem precondReducedCLM_id :
     precondReducedCLM V (ContinuousLinearMap.id ℝ E) = V.starProjection := by
   ext v; exact V.starProjection_eq_self_iff.mpr (V.starProjection_apply_mem v)
+
 /-- Bilinear form identity for `precondReducedCLM`. -/
 theorem inner_precondReducedCLM (M : E →L[ℝ] E) (u v : E) :
     ⟪u, precondReducedCLM V M v⟫_ℝ = ⟪V.starProjection u, M (V.starProjection v)⟫_ℝ := by
   rw [precondReducedCLM_apply, real_inner_comm (V.starProjection (M (V.starProjection v))) u,
     V.inner_starProjection_left_eq_right, real_inner_comm]
+
 /-- On `V`, the bilinear form of `precondReducedCLM V M` agrees with `M`. -/
 theorem inner_precondReducedCLM_of_mem (M : E →L[ℝ] E) {u v : E} (hu : u ∈ V) (hv : v ∈ V) :
     ⟪u, precondReducedCLM V M v⟫_ℝ = ⟪u, M v⟫_ℝ := by
   rw [inner_precondReducedCLM, V.starProjection_eq_self_iff.mpr hu,
     V.starProjection_eq_self_iff.mpr hv]
+
 /-- Symmetry preservation: if `M` is symmetric, then `precondReducedCLM V M` is symmetric. -/
 theorem isSymmetric_precondReducedCLM {M : E →L[ℝ] E} (hM : (M : E →ₗ[ℝ] E).IsSymmetric) :
     (precondReducedCLM V M : E →ₗ[ℝ] E).IsSymmetric := by
@@ -211,11 +234,13 @@ theorem isSymmetric_precondReducedCLM {M : E →L[ℝ] E} (hM : (M : E →ₗ[�
   rw [real_inner_comm v (precondReducedCLM V M u), inner_precondReducedCLM,
     inner_precondReducedCLM, real_inner_comm (M (V.starProjection u)) (V.starProjection v)]
   exact hM (V.starProjection u) (V.starProjection v)
+
 /-- Projected coercivity bound for `precondReducedCLM V M` on all vectors `v : E`. -/
 theorem coercive_precondReducedCLM_proj {M : E →L[ℝ] E} {c : ℝ}
     (hM : ∀ u, c * ‖u‖ ^ 2 ≤ ⟪u, M u⟫_ℝ) (v : E) :
     c * ‖V.starProjection v‖ ^ 2 ≤ ⟪v, precondReducedCLM V M v⟫_ℝ := by
   rw [inner_precondReducedCLM]; exact hM (V.starProjection v)
+
 /-- Subspace coercivity: `c`-coercivity of `M` on `E` implies `c`-coercivity on `V`. -/
 theorem coercive_precondReducedCLM {M : E →L[ℝ] E} {c : ℝ}
     (hM : ∀ u, c * ‖u‖ ^ 2 ≤ ⟪u, M u⟫_ℝ) {v : E} (hv : v ∈ V) :
@@ -250,23 +275,35 @@ structure PrecondCGState (E : Type*) where
 namespace PrecondCGState
 variable {E : Type*}
 theorem mk_p (p r y d : E) (h t : Bool) : (PrecondCGState.mk p r y d h t).p = p := rfl
+
 theorem mk_r (p r y d : E) (h t : Bool) : (PrecondCGState.mk p r y d h t).r = r := rfl
+
 theorem mk_y (p r y d : E) (h t : Bool) : (PrecondCGState.mk p r y d h t).y = y := rfl
+
 theorem mk_d (p r y d : E) (h t : Bool) : (PrecondCGState.mk p r y d h t).d = d := rfl
+
 theorem mk_halted (p r y d : E) (h t : Bool) : (PrecondCGState.mk p r y d h t).halted = h := rfl
+
 theorem mk_truncated (p r y d : E) (h t : Bool) :
     (PrecondCGState.mk p r y d h t).truncated = t := rfl
+
 /-- Forgetful projection from `PrecondCGState E` to unpreconditioned `SteihaugState E`. -/
 def toSteihaug (st : PrecondCGState E) : SteihaugState E :=
   ⟨st.p, st.r, st.d, st.halted, st.truncated⟩
+
 /-- Definitional unfolding of `PrecondCGState.toSteihaug`. -/
 theorem toSteihaug_def (st : PrecondCGState E) :
     st.toSteihaug = ⟨st.p, st.r, st.d, st.halted, st.truncated⟩ := rfl
+
 @[simp, grind =] theorem toSteihaug_p (s : PrecondCGState E) : s.toSteihaug.p = s.p := rfl
+
 @[simp, grind =] theorem toSteihaug_r (s : PrecondCGState E) : s.toSteihaug.r = s.r := rfl
+
 @[simp, grind =] theorem toSteihaug_d (s : PrecondCGState E) : s.toSteihaug.d = s.d := rfl
+
 @[simp, grind =] theorem toSteihaug_halted (s : PrecondCGState E) :
     s.toSteihaug.halted = s.halted := rfl
+
 @[simp, grind =] theorem toSteihaug_truncated (s : PrecondCGState E) :
     s.toSteihaug.truncated = s.truncated := rfl
 end PrecondCGState
@@ -278,15 +315,22 @@ variable {E : Type*} [NormedAddCommGroup E] [Module ℝ E] (M : E →L[ℝ] E) (
 halted iff `‖g‖ ≤ tol`. -/
 noncomputable def precondCGInit : PrecondCGState E :=
   ⟨0, g, M g, -(M g), if ‖g‖ ≤ tol then true else false, false⟩
+
 /-- Definitional unfolding of `precondCGInit`. -/
 theorem precondCGInit_def :
     precondCGInit M g tol = ⟨0, g, M g, -(M g), if ‖g‖ ≤ tol then true else false, false⟩ := rfl
+
 @[simp, grind =] theorem precondCGInit_p : (precondCGInit M g tol).p = 0 := rfl
+
 @[simp, grind =] theorem precondCGInit_r : (precondCGInit M g tol).r = g := rfl
+
 @[simp, grind =] theorem precondCGInit_y : (precondCGInit M g tol).y = M g := rfl
+
 @[simp, grind =] theorem precondCGInit_d : (precondCGInit M g tol).d = -(M g) := rfl
+
 @[simp, grind =] theorem precondCGInit_halted :
     (precondCGInit M g tol).halted = if ‖g‖ ≤ tol then true else false := rfl
+
 @[simp, grind =] theorem precondCGInit_truncated : (precondCGInit M g tol).truncated = false := rfl
 end PrecondCGInit
 
@@ -299,6 +343,7 @@ and `α = ry / κ < rayExitStep S st.p st.d`. -/
 def IsPrecondInteriorStep (H : E →L[ℝ] E) (S : Set E) (st : PrecondCGState E) : Prop :=
   st.halted = false ∧ 0 < ⟪st.r, st.y⟫_ℝ ∧ 0 < ⟪st.d, H st.d⟫_ℝ ∧
     ⟪st.r, st.y⟫_ℝ / ⟪st.d, H st.d⟫_ℝ < rayExitStep S st.p st.d
+
 @[simp, grind =] theorem isPrecondInteriorStep_iff (H : E →L[ℝ] E) (S : Set E)
     (st : PrecondCGState E) :
     IsPrecondInteriorStep H S st ↔
@@ -322,6 +367,7 @@ noncomputable def precondCGStep (g : E) (H M : E →L[ℝ] E) (S : Set E) (tol :
       if τ ≤ α then let p' := st.p + τ • st.d; ⟨p', g + H p', M (g + H p'), st.d, true, true⟩
       else let r' := st.r + α • H st.d; let y' := M r'; let β := ⟪r', y'⟫_ℝ / ry
         ⟨st.p + α • st.d, r', y', -y' + β • st.d, if ‖r'‖ ≤ tol then true else false, false⟩
+
 /-- Definitional unfolding of `precondCGStep`. -/
 theorem precondCGStep_def (g : E) (H M : E →L[ℝ] E) (S : Set E) (tol : ℝ)
     (st : PrecondCGState E) :
@@ -340,10 +386,12 @@ section
 variable {g : E} {H M : E →L[ℝ] E} {S : Set E} {tol : ℝ} {st : PrecondCGState E}
 @[simp, grind =] theorem precondCGStep_of_halted (h : st.halted = true) :
     precondCGStep g H M S tol st = st := by rw [precondCGStep_def]; simp [h]
+
 /-- Explicit transition formula when `ry = ⟪st.r, st.y⟫ ≤ 0` (safe non-coercive guard). -/
 theorem precondCGStep_of_nonpos_ry (hh : st.halted = false) (hry : ⟪st.r, st.y⟫_ℝ ≤ 0) :
     precondCGStep g H M S tol st = { st with halted := true } := by
   rw [precondCGStep_def]; simp [hh, hry]
+
 /-- Explicit transition formula for a nonpositive-curvature truncation step (`ry > 0`, `κ ≤ 0`). -/
 theorem precondCGStep_of_nonpos_curv (hh : st.halted = false) (hry : 0 < ⟪st.r, st.y⟫_ℝ)
     (hκ : ⟪st.d, H st.d⟫_ℝ ≤ 0) :
@@ -351,6 +399,7 @@ theorem precondCGStep_of_nonpos_curv (hh : st.halted = false) (hry : 0 < ⟪st.r
       let p' := st.p + rayExitStep S st.p st.d • st.d
       ⟨p', g + H p', M (g + H p'), st.d, true, true⟩ := by
   rw [precondCGStep_def]; simp [hh, not_le.mpr hry, hκ]
+
 /-- Explicit transition formula for a positive-curvature boundary-truncation step. -/
 theorem precondCGStep_of_boundary (hh : st.halted = false) (hry : 0 < ⟪st.r, st.y⟫_ℝ)
     (hκ : 0 < ⟪st.d, H st.d⟫_ℝ)
@@ -359,6 +408,7 @@ theorem precondCGStep_of_boundary (hh : st.halted = false) (hry : 0 < ⟪st.r, s
       let p' := st.p + rayExitStep S st.p st.d • st.d
       ⟨p', g + H p', M (g + H p'), st.d, true, true⟩ := by
   rw [precondCGStep_def]; simp [hh, not_le.mpr hry, not_le.mpr hκ, hb]
+
 /-- Explicit transition formula for an interior preconditioned conjugate-gradient step. -/
 theorem precondCGStep_of_interior (hint : IsPrecondInteriorStep H S st) :
     precondCGStep g H M S tol st =
@@ -385,16 +435,20 @@ theorem precondCGStep_cases (H : E →L[ℝ] E) (S : Set E) (st : PrecondCGState
   by_cases hb : rayExitStep S st.p st.d ≤ ⟪st.r, st.y⟫_ℝ / ⟪st.d, H st.d⟫_ℝ
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hf, hryp, hκp, hb⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hf, hryp, hκp, lt_of_not_ge hb⟩)))
+
 /-- Iterated preconditioned Steihaug–Toint state sequence starting from `precondCGInit M g tol`. -/
 noncomputable def precondCGIter (g : E) (H M : E →L[ℝ] E) (S : Set E) (tol : ℝ) :
     ℕ → PrecondCGState E
   | 0 => precondCGInit M g tol
   | k + 1 => precondCGStep g H M S tol (precondCGIter g H M S tol k)
+
 @[simp, grind =] theorem precondCGIter_zero (g : E) (H M : E →L[ℝ] E) (S : Set E) (tol : ℝ) :
     precondCGIter g H M S tol 0 = precondCGInit M g tol := rfl
+
 @[simp, grind =] theorem precondCGIter_succ (g : E) (H M : E →L[ℝ] E) (S : Set E) (tol : ℝ)
     (k : ℕ) : precondCGIter g H M S tol (k + 1) =
       precondCGStep g H M S tol (precondCGIter g H M S tol k) := rfl
+
 /-- Once `precondCGIter` halts at step `k`, all subsequent iterates remain identical. -/
 theorem precondCGIter_eq_of_halted {g : E} {H M : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {k m : ℕ} (hh : (precondCGIter g H M S tol k).halted = true) (hkm : k ≤ m) :
@@ -440,11 +494,13 @@ theorem precondCGIter_residual (k : ℕ) :
   precondCGIter_ind g H M S tol (fun st ↦ st.r = g + H st.p) (by simp)
     (fun _ _ _ ih ↦ ih) (fun _ _ _ _ ↦ rfl)
     (fun _ hi ih ↦ by rw [precondCGStep_of_interior hi]; simp only [map_add, map_smul, ih]; abel) k
+
 /-- Preconditioned residual invariant: `(precondCGIter g H M S tol k).y = M r_k` for all `k`. -/
 theorem precondCGIter_precond_residual (k : ℕ) :
     (precondCGIter g H M S tol k).y = M (precondCGIter g H M S tol k).r :=
   precondCGIter_ind g H M S tol (fun st ↦ st.y = M st.r) (by simp)
     (fun _ _ _ ih ↦ ih) (fun _ _ _ _ ↦ rfl) (fun _ hi _ ↦ by rw [precondCGStep_of_interior hi]) k
+
 /-- Any truncated iterate is necessarily halted. -/
 theorem precondCGIter_halted_of_truncated {k : ℕ}
     (htr : (precondCGIter g H M S tol k).truncated = true) :
@@ -452,6 +508,7 @@ theorem precondCGIter_halted_of_truncated {k : ℕ}
   precondCGIter_ind g H M S tol (fun st ↦ st.truncated = true → st.halted = true)
     (by simp) (fun _ _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl)
     (fun _ hi _ ht ↦ by rw [precondCGStep_of_interior hi] at ht; simp at ht) k htr
+
 /-- Contrapositive form: any non-halted iterate is not truncated. -/
 theorem precondCGIter_truncated_eq_false_of_not_halted {k : ℕ}
     (hh : (precondCGIter g H M S tol k).halted = false) :
@@ -480,9 +537,11 @@ theorem precondCGIter_lt_norm_residual_of_not_halted {k : ℕ}
     (fun _ hi _ h ↦ by
       rw [precondCGStep_of_interior hi] at h ⊢; dsimp only at h ⊢
       exact lt_of_not_ge fun hle ↦ by simp [hle] at h) k hh
+
 private lemma precond_ortho {r y d v : E} (hdesc : ⟪r, d⟫_ℝ = -⟪r, y⟫_ℝ) (hκ : ⟪d, v⟫_ℝ ≠ 0) :
     ⟪r + (⟪r, y⟫_ℝ / ⟪d, v⟫_ℝ) • v, d⟫_ℝ = 0 := by
   rw [inner_add_left, real_inner_smul_left, hdesc, real_inner_comm d v]; field_simp [hκ]; ring
+
 /-- `M`-weighted descent-direction invariant: whenever not truncated, `⟪r_k, d_k⟫ = -⟪r_k, y_k⟫`.
 Does not require symmetry or coercivity of `H` or `M`. -/
 theorem precondCGIter_inner_r_d {k : ℕ} (htr : (precondCGIter g H M S tol k).truncated = false) :
@@ -494,6 +553,7 @@ theorem precondCGIter_inner_r_d {k : ℕ} (htr : (precondCGIter g H M S tol k).t
       rw [precondCGStep_of_interior hi]; dsimp only
       rw [inner_add_right, inner_neg_right, real_inner_smul_right,
         precond_ortho ih hi.2.2.1.ne', mul_zero, add_zero]) k htr
+
 /-- One-step residual-direction orthogonality: after an interior PCG step, `⟪r_{k+1}, d_k⟫ = 0`. -/
 theorem precondCGIter_inner_r_next_d {k : ℕ}
     (hint : IsPrecondInteriorStep H S (precondCGIter g H M S tol k)) :
@@ -526,6 +586,7 @@ theorem precondCGIter_halted_iff_of_not_truncated {k : ℕ}
         (le_antisymm (nonpos_of_mul_nonpos_right (hcoer.trans hry) hc) (sq_nonneg _))
       simp [hnorm0, htol])
     (fun _ hi _ ↦ by rw [precondCGStep_of_interior hi]; simp) k htr
+
 /-- Tolerance guarantee upon interior halting: under coercive `M` and `0 ≤ tol`,
 if `halted = true` and `truncated = false`, then `‖g + H p_k‖ ≤ tol`. -/
 theorem precondCGIter_norm_residual_le_of_halted_not_truncated {k : ℕ}
@@ -534,6 +595,7 @@ theorem precondCGIter_norm_residual_le_of_halted_not_truncated {k : ℕ}
     ‖g + H (precondCGIter g H M S tol k).p‖ ≤ tol := by
   rw [← precondCGIter_residual g H M S tol k]
   exact (precondCGIter_halted_iff_of_not_truncated hc hM htol htr).mp hh
+
 /-- Under coercive `M` and `0 ≤ tol`, every non-halted iterate satisfies `0 < ⟪r_k, y_k⟫`. -/
 theorem precondCGIter_inner_r_y_pos_of_not_halted {k : ℕ}
     (hh : (precondCGIter g H M S tol k).halted = false) :
@@ -541,6 +603,7 @@ theorem precondCGIter_inner_r_y_pos_of_not_halted {k : ℕ}
   have hne := precondCGIter_r_ne_zero_of_not_halted htol hh
   rw [precondCGIter_precond_residual]
   exact (mul_pos hc (sq_pos_of_pos (norm_pos_iff.mpr hne))).trans_le (hM _)
+
 /-- Under coercive `M` and `0 ≤ tol`, every non-halted iterate has a nonzero search direction. -/
 theorem precondCGIter_d_ne_zero_of_not_halted {k : ℕ}
     (hh : (precondCGIter g H M S tol k).halted = false) :
@@ -630,16 +693,19 @@ theorem precondCGIter_inner_r_next_y {k : ℕ}
     (hint : IsPrecondInteriorStep H S (precondCGIter g H M S tol k)) :
     ⟪(precondCGIter g H M S tol (k + 1)).r, (precondCGIter g H M S tol k).y⟫_ℝ = 0 :=
   (precondCGIter_step_conjugacy hH hM g S tol hint).1
+
 /-- Adjacent preconditioned residual orthogonality: after an interior step, `⟪y_{k+1}, r_k⟫ = 0`. -/
 theorem precondCGIter_inner_y_next_r {k : ℕ}
     (hint : IsPrecondInteriorStep H S (precondCGIter g H M S tol k)) :
     ⟪(precondCGIter g H M S tol (k + 1)).y, (precondCGIter g H M S tol k).r⟫_ℝ = 0 :=
   (precondCGIter_step_conjugacy hH hM g S tol hint).2.1
+
 /-- Adjacent `H`-conjugacy of search directions: after an interior step, `⟪d_k, H d_{k+1}⟫ = 0`. -/
 theorem precondCGIter_inner_d_H_d_next {k : ℕ}
     (hint : IsPrecondInteriorStep H S (precondCGIter g H M S tol k)) :
     ⟪(precondCGIter g H M S tol k).d, H (precondCGIter g H M S tol (k + 1)).d⟫_ℝ = 0 :=
   (precondCGIter_step_conjugacy hH hM g S tol hint).2.2.2
+
 /-- **Preconditioned D'Azevedo single-synchronization curvature recurrence**: for symmetric `H`
 and symmetric `M`, after any interior PCG step at `k`,
 `⟪d_{k+1}, H d_{k+1}⟫ = ⟪y_{k+1}, H y_{k+1}⟫ - β ^ 2 * ⟪d_k, H d_k⟫` where
@@ -680,6 +746,7 @@ theorem quadObj_precondCGStep_eq_of_interior (hres : st.r = g + H st.p)
   have hκ_ne : ⟪st.d, H st.d⟫_ℝ ≠ 0 := hint.2.2.1.ne'
   rw [precondCGStep_of_interior hint]; dsimp only
   rw [quadObj_add_smul hH, ← hres, hdesc]; field_simp [hκ_ne]; ring
+
 /-- Quantitative decrease along a positive-curvature boundary-truncation step. -/
 theorem quadObj_precondCGStep_le_of_boundary (hres : st.r = g + H st.p)
     (hdesc : ⟪st.r, st.d⟫_ℝ = -⟪st.r, st.y⟫_ℝ) (hh : st.halted = false)
@@ -690,6 +757,7 @@ theorem quadObj_precondCGStep_le_of_boundary (hres : st.r = g + H st.p)
   have hτκ : rayExitStep S st.p st.d * ⟪st.d, H st.d⟫_ℝ ≤ ⟪st.r, st.y⟫_ℝ := (le_div_iff₀ hκ).mp hb
   rw [precondCGStep_of_boundary hh hry hκ hb]; dsimp only; rw [quadObj_add_smul hH, ← hres, hdesc]
   linarith [mul_le_mul_of_nonneg_left hτκ (rayExitStep_nonneg S st.p st.d)]
+
 /-- Quantitative decrease along a nonpositive-curvature truncation step (`ry > 0`, `κ ≤ 0`). -/
 theorem quadObj_precondCGStep_le_of_nonpos_curv (hres : st.r = g + H st.p)
     (hdesc : ⟪st.r, st.d⟫_ℝ = -⟪st.r, st.y⟫_ℝ) (hh : st.halted = false)
@@ -699,6 +767,7 @@ theorem quadObj_precondCGStep_le_of_nonpos_curv (hres : st.r = g + H st.p)
   rw [precondCGStep_of_nonpos_curv hh hry hκ]; dsimp only; rw [quadObj_add_smul hH, ← hres, hdesc]
   linarith [mul_nonpos_of_nonneg_of_nonpos
     (by positivity : 0 ≤ (1 / 2 : ℝ) * rayExitStep S st.p st.d ^ 2) hκ]
+
 /-- One-step quadratic decrease for `precondCGStep` (unconditional in `M`). -/
 theorem quadObj_precondCGStep_le (hres : st.r = g + H st.p)
     (hdesc : st.halted = false → ⟪st.r, st.d⟫_ℝ = -⟪st.r, st.y⟫_ℝ) :
@@ -727,10 +796,12 @@ theorem quadObj_precondCGIter_succ_le (k : ℕ) :
   quadObj_precondCGStep_le hH (precondCGIter_residual g H M S tol k)
     (fun hh ↦ precondCGIter_inner_r_d g H M S tol
       (precondCGIter_truncated_eq_false_of_not_halted g H M S tol hh))
+
 /-- The quadratic model values along `precondCGIter` are antitone in `k`. -/
 theorem quadObj_precondCGIter_antitone :
     Antitone (fun k ↦ quadObj g H (precondCGIter g H M S tol k).p) :=
   antitone_nat_of_succ_le (quadObj_precondCGIter_succ_le hH g M S tol)
+
 /-- Every preconditioned Steihaug–Toint iterate achieves `quadObj g H p_k ≤ 0`. -/
 theorem quadObj_precondCGIter_nonpos (k : ℕ) :
     quadObj g H (precondCGIter g H M S tol k).p ≤ 0 :=
@@ -745,6 +816,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 @[simp, grind =] theorem precondCGInit_id_toSteihaug (g : E) (tol : ℝ) :
     (precondCGInit (ContinuousLinearMap.id ℝ E) g tol).toSteihaug = steihaugInit g tol := rfl
+
 /-- With identity preconditioner `M = id` and `0 ≤ tol`, `precondCGIter` recovers the exact
 unpreconditioned `steihaugIter` state sequence at every iteration `k`. -/
 theorem precondCGIter_id_toSteihaug (g : E) (H : E →L[ℝ] E) (S : Set E) {tol : ℝ}
@@ -790,13 +862,17 @@ end IdentityBridge
 section Witnesses
 
 private abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
+
 private def mkVec2 (a b : ℝ) : Vec2 := WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then a else b)
+
 private lemma mkVec2_norm_sq (a b : ℝ) : ‖mkVec2 a b‖ ^ 2 = a ^ 2 + b ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
   change a * a + b * b = a ^ 2 + b ^ 2; ring
+
 private lemma mkVec2_norm_axis {a : ℝ} (ha : 0 ≤ a) : ‖mkVec2 a 0‖ = a := by
   have hsq : ‖mkVec2 a 0‖ ^ 2 = a ^ 2 := by rw [mkVec2_norm_sq]; ring
   nlinarith [norm_nonneg (mkVec2 a 0)]
+
 private lemma norm_pos_of_sq_pos {v : Vec2} {r : ℝ} (hr : 0 < r) (hsq : ‖v‖ ^ 2 = r) :
     0 < ‖v‖ := by nlinarith [norm_nonneg v]
 

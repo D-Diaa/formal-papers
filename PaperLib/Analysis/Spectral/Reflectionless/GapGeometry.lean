@@ -54,43 +54,55 @@ namespace Reflectionless
 
 /-- The open spectral gap $G_k = (a_k, b_k)$ indexed by $k \in \mathbb{Z}$. -/
 def gapSet (a b : ℤ → ℝ) (k : ℤ) : Set ℝ := Set.Ioo (a k) (b k)
+
 lemma gapSet_def (a b : ℤ → ℝ) (k : ℤ) : gapSet a b k = Set.Ioo (a k) (b k) := rfl
 
 /-- Compact gap spectrum $\Sigma = [b_0, a_0] \setminus \bigcup_{k \in \mathcal{K}} (a_k, b_k)$. -/
 def gapSpectrum (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) : Set ℝ :=
   Set.Icc b₀ a₀ \ ⋃ k ∈ K, Set.Ioo (a k) (b k)
+
 lemma gapSpectrum_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) :
     gapSpectrum b₀ a₀ K a b = Set.Icc b₀ a₀ \ ⋃ k ∈ K, Set.Ioo (a k) (b k) := rfl
 
 /-- The extended gap index set $\mathcal{K}_0 = \mathcal{K} \cup \{0\}$. -/
 def gapIndexSet (K : Set ℤ) : Set ℤ := insert 0 K
+
 lemma gapIndexSet_def (K : Set ℤ) : gapIndexSet K = insert 0 K := rfl
 
 /-- Gap length $\gamma_k = b_k - a_k$ for $k \ne 0$ and outer span $\gamma_0 = a_0 - b_0$. -/
 def gapLength (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (k : ℤ) : ℝ :=
   if k = 0 then a₀ - b₀ else b k - a k
+
 lemma gapLength_def (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (k : ℤ) :
     gapLength b₀ a₀ a b k = if k = 0 then a₀ - b₀ else b k - a k := rfl
+
 @[simp, grind =] lemma gapLength_zero (b₀ a₀ : ℝ) (a b : ℤ → ℝ) :
     gapLength b₀ a₀ a b 0 = a₀ - b₀ := by simp [gapLength]
+
 @[simp, grind =] lemma gapLength_of_ne_zero (b₀ a₀ : ℝ) (a b : ℤ → ℝ) {k : ℤ} (hk : k ≠ 0) :
     gapLength b₀ a₀ a b k = b k - a k := by simp [gapLength, hk]
 
 /-- Left gap endpoint $a_k$ for $k \ne 0$, and outer upper edge $a_0$ for $k = 0$. -/
 def gapEndpointL (_b₀ a₀ : ℝ) (a : ℤ → ℝ) (k : ℤ) : ℝ := if k = 0 then a₀ else a k
+
 lemma gapEndpointL_def (b₀ a₀ : ℝ) (a : ℤ → ℝ) (k : ℤ) :
     gapEndpointL b₀ a₀ a k = if k = 0 then a₀ else a k := rfl
+
 @[simp, grind =] lemma gapEndpointL_zero (b₀ a₀ : ℝ) (a : ℤ → ℝ) :
     gapEndpointL b₀ a₀ a 0 = a₀ := by simp [gapEndpointL]
+
 @[simp, grind =] lemma gapEndpointL_of_ne_zero (b₀ a₀ : ℝ) (a : ℤ → ℝ) {k : ℤ} (hk : k ≠ 0) :
     gapEndpointL b₀ a₀ a k = a k := by simp [gapEndpointL, hk]
 
 /-- Right gap endpoint $b_k$ for $k \ne 0$, and outer lower edge $b_0$ for $k = 0$. -/
 def gapEndpointR (b₀ _a₀ : ℝ) (b : ℤ → ℝ) (k : ℤ) : ℝ := if k = 0 then b₀ else b k
+
 lemma gapEndpointR_def (b₀ a₀ : ℝ) (b : ℤ → ℝ) (k : ℤ) :
     gapEndpointR b₀ a₀ b k = if k = 0 then b₀ else b k := rfl
+
 @[simp, grind =] lemma gapEndpointR_zero (b₀ a₀ : ℝ) (b : ℤ → ℝ) :
     gapEndpointR b₀ a₀ b 0 = b₀ := by simp [gapEndpointR]
+
 @[simp, grind =] lemma gapEndpointR_of_ne_zero (b₀ a₀ : ℝ) (b : ℤ → ℝ) {k : ℤ} (hk : k ≠ 0) :
     gapEndpointR b₀ a₀ b k = b k := by simp [gapEndpointR, hk]
 
@@ -98,10 +110,12 @@ lemma gapEndpointR_def (b₀ a₀ : ℝ) (b : ℤ → ℝ) (k : ℤ) :
 def gapDist (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (j l : ℤ) : ℝ :=
   if j = l then 0 else if j = 0 then min (a l - b₀) (a₀ - b l)
   else if l = 0 then min (a j - b₀) (a₀ - b j) else max (a l - b j) (a j - b l)
+
 lemma gapDist_def (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (j l : ℤ) :
     gapDist b₀ a₀ a b j l =
       if j = l then 0 else if j = 0 then min (a l - b₀) (a₀ - b l)
       else if l = 0 then min (a j - b₀) (a₀ - b j) else max (a l - b j) (a j - b l) := rfl
+
 @[simp, grind =] lemma gapDist_self (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (j : ℤ) :
     gapDist b₀ a₀ a b j j = 0 := by simp [gapDist]
 
@@ -119,6 +133,7 @@ lemma gapDist_symm (b₀ a₀ : ℝ) (a b : ℤ → ℝ) (j l : ℤ) :
 def IsGapConfig (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) : Prop :=
   b₀ < a₀ ∧ 0 ∉ K ∧ (∀ k ∈ K, b₀ < a k ∧ a k < b k ∧ b k < a₀) ∧
     (∀ j ∈ K, ∀ l ∈ K, j ≠ l → b j < a l ∨ b l < a j)
+
 @[simp, grind =] lemma isGapConfig_iff (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) :
     IsGapConfig b₀ a₀ K a b ↔ b₀ < a₀ ∧ 0 ∉ K ∧
       (∀ k ∈ K, b₀ < a k ∧ a k < b k ∧ b k < a₀) ∧
@@ -213,6 +228,7 @@ $\frac{1}{2} \sum_{l \in \mathcal{K}_0 \setminus \{j\}} \log(1 + \gamma_l / \eta
 def craigLogSum (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : ℤ) : ℝ :=
   ∑' l : {l : ℤ // l ∈ insert 0 K ∧ l ≠ j},
     (1 / 2 : ℝ) * Real.log (1 + gapLength b₀ a₀ a b l.1 / gapDist b₀ a₀ a b j l.1)
+
 lemma craigLogSum_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : ℤ) :
     craigLogSum b₀ a₀ K a b j = ∑' l : {l : ℤ // l ∈ insert 0 K ∧ l ≠ j},
       (1 / 2 : ℝ) * Real.log (1 + gapLength b₀ a₀ a b l.1 / gapDist b₀ a₀ a b j l.1) := rfl
@@ -221,8 +237,10 @@ lemma craigLogSum_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : �
 $\mathcal{C}_j = \prod_{l \in \mathcal{K}_0 \setminus \{j\}} (1 + \gamma_l / \eta_{jl})^{1/2}$. -/
 def craigFactor (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : ℤ) : ℝ :=
   Real.exp (craigLogSum b₀ a₀ K a b j)
+
 lemma craigFactor_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : ℤ) :
     craigFactor b₀ a₀ K a b j = Real.exp (craigLogSum b₀ a₀ K a b j) := rfl
+
 lemma craigFactor_pos (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) (j : ℤ) :
     0 < craigFactor b₀ a₀ K a b j := Real.exp_pos _
 
@@ -232,6 +250,7 @@ def SummableSqrtCraig (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) : Prop
       Real.log (1 + gapLength b₀ a₀ a b l.1 / gapDist b₀ a₀ a b j l.1)) ∧
   Summable fun j : {j : ℤ // j ∈ insert 0 K} ↦
     Real.sqrt (gapLength b₀ a₀ a b j.1) * craigFactor b₀ a₀ K a b j.1
+
 @[simp, grind =] lemma summableSqrtCraig_iff (b₀ a₀ : ℝ) (K : Set ℤ) (a b : ℤ → ℝ) :
     SummableSqrtCraig b₀ a₀ K a b ↔
       (∀ j ∈ insert 0 K, Summable fun l : {l : ℤ // l ∈ insert 0 K ∧ l ≠ j} ↦
@@ -325,6 +344,7 @@ lemma summable_gapLength_div_gapDist (hcfg : IsGapConfig b₀ a₀ K a b)
 
 /-- Valid Dirichlet data $\xi_k \in [a_k, b_k]$ for all $k \in \mathcal{K}$. -/
 def IsDirichletData (K : Set ℤ) (a b ξ : ℤ → ℝ) : Prop := ∀ k ∈ K, ξ k ∈ Set.Icc (a k) (b k)
+
 @[simp, grind =] lemma isDirichletData_iff (K : Set ℤ) (a b ξ : ℤ → ℝ) :
     IsDirichletData K a b ξ ↔ ∀ k ∈ K, ξ k ∈ Set.Icc (a k) (b k) := Iff.rfl
 
@@ -433,10 +453,14 @@ lemma exterior_denom_bound (hcfg : IsGapConfig b₀ a₀ K a b) {k : ℤ} (hk : 
 
 /-- Principal complex square root $\exp(\log(w)/2)$. -/
 def principalSqrt (w : ℂ) : ℂ := Complex.exp (Complex.log w / 2)
+
 lemma principalSqrt_def (w : ℂ) : principalSqrt w = Complex.exp (Complex.log w / 2) := rfl
+
 lemma principalSqrt_ne_zero (w : ℂ) : principalSqrt w ≠ 0 := Complex.exp_ne_zero _
+
 lemma principalSqrt_sq {w : ℂ} (hw : w ≠ 0) : principalSqrt w ^ 2 = w := by
   rw [principalSqrt, sq, ← Complex.exp_add, add_halves, Complex.exp_log hw]
+
 lemma norm_principalSqrt {w : ℂ} (hw : w ≠ 0) : ‖principalSqrt w‖ = Real.sqrt ‖w‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← norm_pow, principalSqrt_sq hw]
 
@@ -500,6 +524,7 @@ lemma tendsto_principalSqrt_ofReal_neg {x : ℝ} (hx : x < 0) :
 def finiteGapTransform (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (z : ℂ) : ℂ :=
   -(principalSqrt (z - b₀) * principalSqrt (z - a₀))⁻¹ *
     ∏ k ∈ J, ((z - ξ k) / (principalSqrt (z - a k) * principalSqrt (z - b k)))
+
 lemma finiteGapTransform_def (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (z : ℂ) :
     finiteGapTransform b₀ a₀ a b ξ J z =
       -(principalSqrt (z - b₀) * principalSqrt (z - a₀))⁻¹ *
@@ -522,6 +547,7 @@ def finiteBetaL (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (k : �
    else (ξ k - a k) / (Real.sqrt (b k - a k) * Real.sqrt ((a k - b₀) * (a₀ - a k)))) *
     ∏ l ∈ J.erase k, (|gapEndpointL b₀ a₀ a k - ξ l| /
       Real.sqrt (|gapEndpointL b₀ a₀ a k - a l| * |gapEndpointL b₀ a₀ a k - b l|))
+
 lemma finiteBetaL_def (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (k : ℤ) :
     finiteBetaL b₀ a₀ a b ξ J k =
       (if k = 0 then (Real.sqrt (a₀ - b₀))⁻¹
@@ -535,6 +561,7 @@ def finiteBetaR (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (k : �
    else (b k - ξ k) / (Real.sqrt (b k - a k) * Real.sqrt ((b k - b₀) * (a₀ - b k)))) *
     ∏ l ∈ J.erase k, (|gapEndpointR b₀ a₀ b k - ξ l| /
       Real.sqrt (|gapEndpointR b₀ a₀ b k - a l| * |gapEndpointR b₀ a₀ b k - b l|))
+
 lemma finiteBetaR_def (b₀ a₀ : ℝ) (a b ξ : ℤ → ℝ) (J : Finset ℤ) (k : ℤ) :
     finiteBetaR b₀ a₀ a b ξ J k =
       (if k = 0 then (Real.sqrt (a₀ - b₀))⁻¹
@@ -1043,6 +1070,7 @@ def endpointBetaL (b₀ a₀ : ℝ) (K : Set ℤ) (a b ξ : ℤ → ℝ) (k : �
    else (ξ k - a k) / (Real.sqrt (b k - a k) * Real.sqrt ((a k - b₀) * (a₀ - a k)))) *
     Real.exp (∑' l : {l : ℤ // l ∈ K ∧ l ≠ k}, Real.log (|gapEndpointL b₀ a₀ a k - ξ l.1| /
       Real.sqrt (|gapEndpointL b₀ a₀ a k - a l.1| * |gapEndpointL b₀ a₀ a k - b l.1|)))
+
 lemma endpointBetaL_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b ξ : ℤ → ℝ) (k : ℤ) :
     endpointBetaL b₀ a₀ K a b ξ k =
       (if k = 0 then (Real.sqrt (a₀ - b₀))⁻¹
@@ -1056,6 +1084,7 @@ def endpointBetaR (b₀ a₀ : ℝ) (K : Set ℤ) (a b ξ : ℤ → ℝ) (k : �
    else (b k - ξ k) / (Real.sqrt (b k - a k) * Real.sqrt ((b k - b₀) * (a₀ - b k)))) *
     Real.exp (∑' l : {l : ℤ // l ∈ K ∧ l ≠ k}, Real.log (|gapEndpointR b₀ a₀ b k - ξ l.1| /
       Real.sqrt (|gapEndpointR b₀ a₀ b k - a l.1| * |gapEndpointR b₀ a₀ b k - b l.1|)))
+
 lemma endpointBetaR_def (b₀ a₀ : ℝ) (K : Set ℤ) (a b ξ : ℤ → ℝ) (k : ℤ) :
     endpointBetaR b₀ a₀ K a b ξ k =
       (if k = 0 then (Real.sqrt (a₀ - b₀))⁻¹

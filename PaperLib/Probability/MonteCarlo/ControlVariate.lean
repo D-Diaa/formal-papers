@@ -757,6 +757,7 @@ end SampleCounterpart
 section BenchmarkWitnesses
 
 private def cvBenchX : Fin 3 → ℝ := ![-1, 0, 1]
+
 private def cvBenchY : Fin 3 → ℝ := ![-3, 1, 2]
 
 private lemma sampleMean_cvBenchX : sampleMean cvBenchX = 0 := by

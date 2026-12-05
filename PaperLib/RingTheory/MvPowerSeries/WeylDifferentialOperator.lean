@@ -123,20 +123,24 @@ def pderivMonomial (R : Type*) [CommSemiring R] {σ : Type*} (d : σ →₀ ℕ)
     Module.End R (MvPowerSeries σ R) :=
   d.support.noncommProd (fun i : σ ↦ (pderiv (R := R) i).toLinearMap ^ d i)
     (fun i _ j _ _ ↦ Commute.pow_pow (commute_pderiv i j) (d i) (d j))
+
 /-- Defining equation for `MvPowerSeries.pderivMonomial`. -/
 theorem pderivMonomial_def (R : Type*) [CommSemiring R] {σ : Type*} (d : σ →₀ ℕ) :
     pderivMonomial R d = d.support.noncommProd (fun i : σ ↦ (pderiv (R := R) i).toLinearMap ^ d i)
       (fun i _ j _ _ ↦ Commute.pow_pow (commute_pderiv i j) (d i) (d j)) := by rfl
+
 /-- At multi-index `0`, `pderivMonomial` is `1`. -/
 @[simp, grind =]
 theorem pderivMonomial_zero (R : Type*) [CommSemiring R] {σ : Type*} :
     pderivMonomial R (0 : σ →₀ ℕ) = 1 :=
   (Finset.noncommProd_congr Finsupp.support_zero (fun _ _ ↦ rfl) _).trans
     (Finset.noncommProd_empty _ _)
+
 /-- `pderivMonomial` converts multi-index addition into operator multiplication. -/
 theorem pderivMonomial_add (R : Type*) [CommSemiring R] {σ : Type*} (d e : σ →₀ ℕ) :
     pderivMonomial R (d + e) = pderivMonomial R d * pderivMonomial R e :=
   noncommProd_pow_add commute_pderiv d e
+
 /-- On `single i k`, `pderivMonomial` is `(pderiv i).toLinearMap ^ k`. -/
 @[simp, grind =]
 theorem pderivMonomial_single (R : Type*) [CommSemiring R] {σ : Type*} (i : σ) (k : ℕ) :
@@ -146,6 +150,7 @@ theorem pderivMonomial_single (R : Type*) [CommSemiring R] {σ : Type*} (i : σ)
   · rw [pderivMonomial_def]
     refine (Finset.noncommProd_congr (Finsupp.support_single i hk) (fun _ _ ↦ rfl) _).trans ?_
     rw [Finset.noncommProd_singleton, single_eq_same]
+
 /-- On `single i 1`, `pderivMonomial` is `(pderiv i).toLinearMap`. -/
 theorem pderivMonomial_single_one (R : Type*) [CommSemiring R] {σ : Type*} (i : σ) :
     pderivMonomial R (single i 1) = (pderiv (R := R) i).toLinearMap := by
@@ -190,6 +195,7 @@ theorem pderiv_mem_derivationMulSubalgebra [CommRing R] (i : σ) :
     (pderiv (R := R) i).toLinearMap ∈
       DifferentialOperator.derivationMulSubalgebra R (MvPowerSeries σ R) :=
   DifferentialOperator.derivation_mem_derivationMulSubalgebra (pderiv (R := R) i)
+
 /-- Every `pderivMonomial R d` belongs to `derivationMulSubalgebra`. -/
 @[simp, grind ←]
 theorem pderivMonomial_mem_derivationMulSubalgebra [CommRing R] (d : σ →₀ ℕ) :
@@ -200,6 +206,7 @@ theorem pderivMonomial_mem_derivationMulSubalgebra [CommRing R] (d : σ →₀ �
     (DifferentialOperator.derivationMulSubalgebra R (MvPowerSeries σ R)).one_mem
     fun i _ ↦ (DifferentialOperator.derivationMulSubalgebra R (MvPowerSeries σ R)).pow_mem
       (pderiv_mem_derivationMulSubalgebra i) (d i)
+
 /-- Every `pderivMonomial R d` has differential order at most `d.degree`. -/
 theorem pderivMonomial_mem_differentialOperators [CommRing R] (d : σ →₀ ℕ) :
     pderivMonomial R d ∈ TauCeti.differentialOperators R (MvPowerSeries σ R) (MvPowerSeries σ R)
@@ -214,32 +221,38 @@ def weylDiffOp (R σ : Type*) [CommSemiring R] :
       LinearMap.toSpanSingleton (MvPowerSeries σ R) (Module.End R (MvPowerSeries σ R))
         (pderivMonomial R d)).comp
     (AddMonoidAlgebra.coeffLinearEquiv (MvPowerSeries σ R)).toLinearMap
+
 /-- Defining equation for `MvPowerSeries.weylDiffOp`. -/
 theorem weylDiffOp_def (R σ : Type*) [CommSemiring R] :
     weylDiffOp R σ = (Finsupp.lsum (MvPowerSeries σ R) fun d : σ →₀ ℕ ↦
         LinearMap.toSpanSingleton (MvPowerSeries σ R) (Module.End R (MvPowerSeries σ R))
           (pderivMonomial R d)).comp
       (AddMonoidAlgebra.coeffLinearEquiv (MvPowerSeries σ R)).toLinearMap := by rfl
+
 /-- `weylDiffOp` sends `MvPolynomial.monomial d g` to `g • pderivMonomial R d`. -/
 @[simp, grind =]
 theorem weylDiffOp_monomial [CommSemiring R] (d : σ →₀ ℕ) (g : MvPowerSeries σ R) :
     weylDiffOp R σ (MvPolynomial.monomial d g) = g • pderivMonomial R d :=
   lsum_coeffLinearEquiv_monomial (pderivMonomial R) d g
+
 /-- `weylDiffOp` sends `MvPolynomial.C g` to left multiplication `Algebra.lsmul R R _ g`. -/
 @[simp, grind =]
 theorem weylDiffOp_C [CommSemiring R] (g : MvPowerSeries σ R) :
     weylDiffOp R σ (MvPolynomial.C g) = Algebra.lsmul R R (MvPowerSeries σ R) g := by
   rw [MvPolynomial.C_apply, weylDiffOp_monomial, pderivMonomial_zero]
   exact LinearMap.ext fun _ ↦ rfl
+
 /-- `weylDiffOp` sends `MvPolynomial.X i` to `(pderiv i).toLinearMap`. -/
 @[simp, grind =]
 theorem weylDiffOp_X [CommSemiring R] (i : σ) :
     weylDiffOp R σ (MvPolynomial.X i) = (pderiv (R := R) i).toLinearMap := by
   rw [MvPolynomial.X, weylDiffOp_monomial, one_smul, pderivMonomial_single_one]
+
 /-- `weylDiffOp` sends `1` to `1`. -/
 @[simp, grind =]
 theorem weylDiffOp_one [CommSemiring R] : weylDiffOp R σ 1 = 1 := by
   rw [← MvPolynomial.C_1, weylDiffOp_C, map_one]
+
 /-- Support-sum expansion of `MvPowerSeries.weylDiffOp`. -/
 theorem weylDiffOp_eq_sum [CommSemiring R] (c : MvPolynomial σ (MvPowerSeries σ R)) :
     weylDiffOp R σ c = ∑ d ∈ c.support, c.coeff d • pderivMonomial R d := by
@@ -283,6 +296,7 @@ def symbolFactorialMap (R σ : Type*) [CommSemiring R] :
         (MvPolynomial.monomial d ((∏ i ∈ d.support, (d i).factorial : ℕ) •
           (1 : MvPowerSeries σ R)))).comp
     (AddMonoidAlgebra.coeffLinearEquiv (MvPowerSeries σ R)).toLinearMap
+
 /-- `symbolFactorialMap` scales `MvPolynomial.monomial d g` by `∏ i ∈ d.support, (d i)!`. -/
 @[simp, grind =]
 theorem symbolFactorialMap_monomial [CommSemiring R] (d : σ →₀ ℕ) (g : MvPowerSeries σ R) :
@@ -290,6 +304,7 @@ theorem symbolFactorialMap_monomial [CommSemiring R] (d : σ →₀ ℕ) (g : Mv
       MvPolynomial.monomial d ((∏ i ∈ d.support, (d i).factorial) • g) := by
   rw [symbolFactorialMap, lsum_coeffLinearEquiv_monomial, MvPolynomial.smul_monomial,
     smul_eq_mul, mul_smul_comm, mul_one]
+
 /-- Coefficient formula for `MvPowerSeries.symbolFactorialMap`. -/
 @[simp, grind =]
 theorem coeff_symbolFactorialMap [CommSemiring R] (c : MvPolynomial σ (MvPowerSeries σ R))
@@ -500,11 +515,13 @@ def symbolFactorialEquiv (R σ : Type*) [CommRing R] [Algebra ℚ R] :
         Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun i _ ↦ Nat.factorial_ne_zero (d i))
       rw [LinearMap.comp_apply, symbolFactorialMap_monomial, symbolFactorialInvMap_monomial,
         ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, inv_mul_cancel₀ hq, one_smul, LinearMap.id_apply])
+
 /-- Applying `symbolFactorialEquiv R σ` agrees with `symbolFactorialMap R σ`. -/
 @[simp, grind =]
 theorem symbolFactorialEquiv_apply [CommRing R] [Algebra ℚ R]
     (c : MvPolynomial σ (MvPowerSeries σ R)) :
     symbolFactorialEquiv R σ c = symbolFactorialMap R σ c := by rfl
+
 /-- Over a commutative `ℚ`-algebra `R`, `symbolFactorialMap R σ` preserves `totalDegree`. -/
 @[simp]
 theorem totalDegree_symbolFactorialMap [CommRing R] [Algebra ℚ R]
@@ -520,11 +537,13 @@ theorem totalDegree_symbolFactorialMap [CommRing R] [Algebra ℚ R]
     have hinv := congrArg (((∏ i ∈ d.support, (d i).factorial : ℕ) : ℚ)⁻¹ • ·) h0
     rwa [smul_smul, inv_mul_cancel₀ hq, one_smul, smul_zero] at hinv
   simp only [MvPolynomial.totalDegree, hsupp]
+
 /-- Over a commutative `ℚ`-algebra `R`, `symbolFactorialEquiv R σ` preserves `totalDegree`. -/
 theorem totalDegree_symbolFactorialEquiv [CommRing R] [Algebra ℚ R]
     (c : MvPolynomial σ (MvPowerSeries σ R)) :
     (symbolFactorialEquiv R σ c).totalDegree = c.totalDegree := by
   rw [symbolFactorialEquiv_apply, totalDegree_symbolFactorialMap]
+
 /-- Also `(symbolFactorialEquiv R σ).symm` preserves `totalDegree`. -/
 @[simp]
 theorem totalDegree_symbolFactorialEquiv_symm [CommRing R] [Algebra ℚ R]
@@ -561,10 +580,12 @@ def weylDiffOpEquiv (R σ : Type*) [CommRing R] [Algebra ℚ R] [Finite σ] :
     MvPolynomial σ (MvPowerSeries σ R) ≃ₗ[R]
       DifferentialOperator.endSubalgebra R (MvPowerSeries σ R) :=
   ((symbolFactorialEquiv R σ).restrictScalars R).trans (hasseDiffOpEquiv R σ)
+
 /-- Defining equation for `MvPowerSeries.weylDiffOpEquiv`. -/
 theorem weylDiffOpEquiv_def (R σ : Type*) [CommRing R] [Algebra ℚ R] [Finite σ] :
     weylDiffOpEquiv R σ =
       ((symbolFactorialEquiv R σ).restrictScalars R).trans (hasseDiffOpEquiv R σ) := by rfl
+
 /-- Coercing `weylDiffOpEquiv R σ c` to `Module.End R _` gives `weylDiffOp R σ c`. -/
 @[simp, grind =]
 theorem coe_weylDiffOpEquiv_apply [CommRing R] [Algebra ℚ R] [Finite σ]
@@ -573,6 +594,7 @@ theorem coe_weylDiffOpEquiv_apply [CommRing R] [Algebra ℚ R] [Finite σ]
   rw [weylDiffOpEquiv_def, LinearEquiv.trans_apply, coe_hasseDiffOpEquiv_apply,
     LinearEquiv.restrictScalars_apply, symbolFactorialEquiv_apply,
     ← LinearMap.comp_apply, hasseDiffOp_comp_symbolFactorialMap]
+
 /-- Applying `weylDiffOp R σ` to `(weylDiffOpEquiv R σ).symm T` recovers `(T : Module.End R _)`. -/
 @[simp, grind =]
 theorem weylDiffOp_weylDiffOpEquiv_symm_apply [CommRing R] [Algebra ℚ R] [Finite σ]
@@ -873,6 +895,7 @@ private lemma not_isSimpleRing_subalgebra_int (σ : Type*)
 theorem not_isSimpleRing_endSubalgebra_int (σ : Type*) :
     ¬ IsSimpleRing (DifferentialOperator.endSubalgebra ℤ (MvPowerSeries σ ℤ)) :=
   not_isSimpleRing_subalgebra_int σ _
+
 /-- **Non-field sharpness for `derivationMulSubalgebra`.** -/
 theorem not_isSimpleRing_derivationMulSubalgebra_int (σ : Type*) :
     ¬ IsSimpleRing (DifferentialOperator.derivationMulSubalgebra ℤ (MvPowerSeries σ ℤ)) :=

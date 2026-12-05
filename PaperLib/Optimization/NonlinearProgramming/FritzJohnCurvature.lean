@@ -1129,9 +1129,13 @@ end NonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![0, 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl
 
 private lemma hasFDerivAt_coord_sq (i : Fin 2) (x : R2) :

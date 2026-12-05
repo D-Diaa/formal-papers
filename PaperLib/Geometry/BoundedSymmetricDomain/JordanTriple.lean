@@ -108,8 +108,11 @@ private lemma triple_sum_mid {ι : Type*} (u : E) (s : Finset ι) (f : ι → E)
 def boxOp (u v : E) : E →ₗ[ℂ] E := J.triple u v
 
 lemma boxOp_def (u v : E) : J.boxOp u v = J.triple u v := by rfl
+
 @[simp, grind =] lemma boxOp_apply (u v w : E) : J.boxOp u v w = J.triple u v w := by rfl
+
 @[simp] lemma boxOp_zero_left (v : E) : J.boxOp 0 v = 0 := by ext w; simp
+
 @[simp] lemma boxOp_zero_right (u : E) : J.boxOp u 0 = 0 := by ext w; simp
 
 /-- Operator form of the Jordan triple identity for box operators. -/
@@ -128,7 +131,9 @@ noncomputable def quadOp (u : E) : E →ₗ⋆[ℂ] E where
   map_smul' c v := by rw [map_smulₛₗ, LinearMap.smul_apply, smul_comm]
 
 lemma quadOp_def (u : E) : ⇑(J.quadOp u) = fun v ↦ (2 : ℂ)⁻¹ • J.triple u v u := by rfl
+
 @[simp, grind =] lemma quadOp_apply (u v : E) : J.quadOp u v = (2 : ℂ)⁻¹ • J.triple u v u := by rfl
+
 @[simp] lemma quadOp_zero : J.quadOp 0 = 0 := by ext v; simp
 
 /-- Antilinear symmetry of the quadratic operator: `⟨Q(u) x, y⟩ = ⟨Q(u) y, x⟩`. -/
@@ -148,9 +153,12 @@ noncomputable def bergmanOp (u v : E) : E →ₗ[ℂ] E :=
 
 lemma bergmanOp_def (u v : E) :
     J.bergmanOp u v = LinearMap.id - J.boxOp u v + (J.quadOp u).comp (J.quadOp v) := by rfl
+
 @[simp, grind =] lemma bergmanOp_apply (u v z : E) :
     J.bergmanOp u v z = z - J.boxOp u v z + J.quadOp u (J.quadOp v z) := by rfl
+
 @[simp] lemma bergmanOp_zero_left (v : E) : J.bergmanOp 0 v = LinearMap.id := by ext z; simp
+
 @[simp] lemma bergmanOp_zero_right (u : E) : J.bergmanOp u 0 = LinearMap.id := by ext z; simp
 
 /-- Hermitian adjointness of the Bergman operator: `⟨B(u, v) x, y⟩ = ⟨x, B(v, u) y⟩`. -/
@@ -173,18 +181,22 @@ def IsUnitTripotent (e : E) : Prop := ‖e‖ = 1 ∧ J.triple e e e = (2 : ℂ)
 
 lemma isUnitTripotent_def (e : E) :
     J.IsUnitTripotent e = (‖e‖ = 1 ∧ J.triple e e e = (2 : ℂ) • e) := by rfl
+
 @[simp, grind =] lemma isUnitTripotent_iff {e : E} :
     J.IsUnitTripotent e ↔ ‖e‖ = 1 ∧ J.triple e e e = (2 : ℂ) • e := by rfl
 
 /-- Every unit tripotent has unit norm. -/
 theorem IsUnitTripotent.norm_eq_one {J : HermitianJordanTriple E} {e : E}
     (he : J.IsUnitTripotent e) : ‖e‖ = 1 := he.1
+
 /-- Every unit tripotent satisfies `{e, e, e} = 2 • e`. -/
 theorem IsUnitTripotent.triple_self {J : HermitianJordanTriple E} {e : E}
     (he : J.IsUnitTripotent e) : J.triple e e e = (2 : ℂ) • e := he.2
+
 /-- Every unit tripotent is nonzero. -/
 theorem IsUnitTripotent.ne_zero {J : HermitianJordanTriple E} {e : E}
     (he : J.IsUnitTripotent e) : e ≠ 0 := by rintro rfl; simpa using he.1
+
 /-- A unit tripotent is fixed by its own quadratic operator: `Q(e) e = e`. -/
 theorem IsUnitTripotent.quadOp_self {J : HermitianJordanTriple E} {e : E}
     (he : J.IsUnitTripotent e) : J.quadOp e e = e := by
@@ -203,6 +215,7 @@ theorem IsUnitTripotent.smul_of_norm_eq_one {J : HermitianJordanTriple E} {e : E
 def IsBoxOrthogonal (u v : E) : Prop := J.triple u u v = 0
 
 lemma isBoxOrthogonal_def (u v : E) : J.IsBoxOrthogonal u v = (J.triple u u v = 0) := by rfl
+
 @[simp, grind =] lemma isBoxOrthogonal_iff {u v : E} :
     J.IsBoxOrthogonal u v ↔ J.triple u u v = 0 := by rfl
 
@@ -750,6 +763,7 @@ noncomputable def matrixTwoTripotent₀ : EuclideanSpace ℂ (Fin 2 × Fin 2) :=
   EuclideanSpace.single (0, 0) 1
 
 lemma matrixTwoTripotent₀_def : matrixTwoTripotent₀ = EuclideanSpace.single (0, 0) 1 := by rfl
+
 @[simp, grind =] lemma matrixTwoTripotent₀_apply (p : Fin 2 × Fin 2) :
     matrixTwoTripotent₀ p = if p = (0, 0) then 1 else 0 := by
   simp [matrixTwoTripotent₀, PiLp.single_apply]
@@ -759,6 +773,7 @@ noncomputable def matrixTwoTripotent₁ : EuclideanSpace ℂ (Fin 2 × Fin 2) :=
   EuclideanSpace.single (1, 1) 1
 
 lemma matrixTwoTripotent₁_def : matrixTwoTripotent₁ = EuclideanSpace.single (1, 1) 1 := by rfl
+
 @[simp, grind =] lemma matrixTwoTripotent₁_apply (p : Fin 2 × Fin 2) :
     matrixTwoTripotent₁ p = if p = (1, 1) then 1 else 0 := by
   simp [matrixTwoTripotent₁, PiLp.single_apply]

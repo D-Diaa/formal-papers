@@ -244,7 +244,9 @@ def dy : MotzkinStep → ℤ
   | .down => -1
 
 @[simp, grind =] theorem dy_up : dy .up = 1 := (rfl)
+
 @[simp, grind =] theorem dy_level : dy .level = 0 := (rfl)
+
 @[simp, grind =] theorem dy_down : dy .down = -1 := (rfl)
 
 @[simp, grind =]
@@ -276,7 +278,9 @@ def ofDy? (z : ℤ) : Option MotzkinStep :=
   else none
 
 @[simp, grind =] theorem ofDy?_one : ofDy? 1 = some .up := (rfl)
+
 @[simp, grind =] theorem ofDy?_zero : ofDy? 0 = some .level := (rfl)
+
 @[simp, grind =] theorem ofDy?_neg_one : ofDy? (-1) = some .down := (rfl)
 
 @[simp, grind =]

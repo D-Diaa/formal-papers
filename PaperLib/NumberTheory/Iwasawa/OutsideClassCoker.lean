@@ -76,8 +76,10 @@ scoped instance instAddCommGroup : AddCommGroup (sClosureClassCoker F S) :=
   Equiv.addCommGroup ⟨toQuot, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem toQuot_zero : (0 : sClosureClassCoker F S).toQuot = 0 := rfl
+
 @[scoped simp]
 theorem toQuot_add (x y : sClosureClassCoker F S) : (x + y).toQuot = x.toQuot + y.toQuot := rfl
+
 @[scoped simp] theorem toQuot_neg (x : sClosureClassCoker F S) : (-x).toQuot = -x.toQuot := rfl
 
 @[scoped simp]
@@ -87,7 +89,9 @@ theorem toQuot_nsmul (k : ℕ) (x : sClosureClassCoker F S) :
 
 /-- Discrete topology on `sClosureClassCoker F S`. -/
 scoped instance instTopologicalSpace : TopologicalSpace (sClosureClassCoker F S) := ⊥
+
 scoped instance instDiscreteTopology : DiscreteTopology (sClosureClassCoker F S) := ⟨rfl⟩
+
 scoped instance instIsTopologicalAddGroup : IsTopologicalAddGroup (sClosureClassCoker F S) := ⟨⟩
 
 /-- Quotient action homomorphism on $D_{\notin S}(F_S) / Q_S(F)$. -/

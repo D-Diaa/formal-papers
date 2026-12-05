@@ -727,8 +727,11 @@ theorem isExistentiallyDecidable_punit :
   exact isExistentiallyDecidable_subsingleton Language.empty PUnit.{1}
 
 private def arithZeroSym : Language.arithmetic.Functions 0 := .inl .zero
+
 private def arithOneSym : Language.arithmetic.Functions 0 := .inl .one
+
 private def arithAddSym : Language.arithmetic.Functions 2 := .inl .add
+
 private def arithLeSym : Language.arithmetic.Relations 2 := .inr .le
 
 private def arithNumeral : ℕ → Language.arithmetic.Term (Empty ⊕ Fin 0)

@@ -110,11 +110,13 @@ def countModeIdx (idx : Fin m → Fin n) (i : Fin n) : ℕ :=
 
 theorem countModeIdx_def (idx : Fin m → Fin n) (i : Fin n) :
     countModeIdx idx i = ∑ k : Fin m, if idx k = i then 1 else 0 := rfl
+
 /-- `countModeIdx` is invariant under permuting the modes of `idx`. -/
 @[simp, grind =] theorem countModeIdx_comp_perm (π : Equiv.Perm (Fin m))
     (idx : Fin m → Fin n) (i : Fin n) : countModeIdx (idx ∘ π) i = countModeIdx idx i := by
   simp only [countModeIdx, Function.comp_apply]
   exact Equiv.sum_comp π (fun k ↦ if idx k = i then 1 else 0)
+
 @[simp] theorem countModeIdx_const (i j : Fin n) :
     countModeIdx (fun _ : Fin m ↦ i) j = if i = j then m else 0 := by simp [countModeIdx]
 
@@ -124,18 +126,23 @@ def IsSymmetric (A : CubicTensor m n R) : Prop :=
 
 theorem isSymmetric_def (A : CubicTensor m n R) :
     A.IsSymmetric = (∀ (π : Equiv.Perm (Fin m)) (idx : Fin m → Fin n), A (idx ∘ π) = A idx) := rfl
+
 @[simp, grind =] theorem isSymmetric_iff (A : CubicTensor m n R) :
     A.IsSymmetric ↔ ∀ (π : Equiv.Perm (Fin m)) (idx : Fin m → Fin n), A (idx ∘ π) = A idx :=
   Iff.rfl
 
 theorem isSymmetric_zero [Zero R] : (0 : CubicTensor m n R).IsSymmetric := fun _ _ ↦ rfl
+
 theorem isSymmetric_add [Add R] {A B : CubicTensor m n R} (hA : A.IsSymmetric)
     (hB : B.IsSymmetric) : (A + B).IsSymmetric :=
   fun π idx ↦ congrArg₂ (· + ·) (hA π idx) (hB π idx)
+
 theorem isSymmetric_smul {S : Type*} [SMul S R] (c : S) {A : CubicTensor m n R}
     (hA : A.IsSymmetric) : (c • A).IsSymmetric := fun π idx ↦ congrArg (c • ·) (hA π idx)
+
 theorem isSymmetric_neg [Neg R] {A : CubicTensor m n R} (hA : A.IsSymmetric) :
     (-A).IsSymmetric := fun π idx ↦ congrArg (-·) (hA π idx)
+
 theorem isSymmetric_sub [Sub R] {A B : CubicTensor m n R} (hA : A.IsSymmetric)
     (hB : B.IsSymmetric) : (A - B).IsSymmetric :=
   fun π idx ↦ congrArg₂ (· - ·) (hA π idx) (hB π idx)
@@ -144,6 +151,7 @@ theorem isSymmetric_sub [Sub R] {A B : CubicTensor m n R} (hA : A.IsSymmetric)
 def toMatrix (A : CubicTensor 2 n R) : Matrix (Fin n) (Fin n) R := Matrix.of fun i j ↦ A ![i, j]
 
 theorem toMatrix_def (A : CubicTensor 2 n R) : A.toMatrix = Matrix.of fun i j ↦ A ![i, j] := rfl
+
 @[simp, grind =] theorem toMatrix_apply (A : CubicTensor 2 n R) (i j : Fin n) :
     A.toMatrix i j = A ![i, j] := rfl
 
@@ -152,10 +160,13 @@ def ofMatrix (M : Matrix (Fin n) (Fin n) R) : CubicTensor 2 n R := fun idx ↦ M
 
 theorem ofMatrix_def (M : Matrix (Fin n) (Fin n) R) :
     ofMatrix M = fun idx ↦ M (idx 0) (idx 1) := rfl
+
 @[simp, grind =] theorem ofMatrix_apply (M : Matrix (Fin n) (Fin n) R) (idx : Fin 2 → Fin n) :
     ofMatrix M idx = M (idx 0) (idx 1) := rfl
+
 @[simp, grind =] theorem toMatrix_ofMatrix (M : Matrix (Fin n) (Fin n) R) :
     (ofMatrix M).toMatrix = M := by ext i j; rfl
+
 @[simp, grind =] theorem ofMatrix_toMatrix (A : CubicTensor 2 n R) : ofMatrix A.toMatrix = A := by
   funext idx; simpa only [ofMatrix_apply, toMatrix_apply] using
     congrArg A (funext fun k ↦ by fin_cases k <;> rfl)
@@ -190,12 +201,15 @@ def diagonal (d : Fin n → R) : CubicTensor m n R :=
 
 theorem diagonal_def (d : Fin n → R) : diagonal (m := m) d = fun idx ↦ if h : 0 < m then
     if ∀ k : Fin m, idx k = idx ⟨0, h⟩ then d (idx ⟨0, h⟩) else 0 else 0 := rfl
+
 @[simp, grind =] theorem diagonal_apply (d : Fin n → R) (idx : Fin m → Fin n) :
     diagonal (m := m) d idx = if h : 0 < m then
       if ∀ k : Fin m, idx k = idx ⟨0, h⟩ then d (idx ⟨0, h⟩) else 0 else 0 := rfl
+
 /-- Evaluation of `diagonal d` on a constant multi-index when `0 < m`. -/
 theorem diagonal_apply_const (hm : 0 < m) (d : Fin n → R) (i : Fin n) :
     diagonal (m := m) d (fun _ ↦ i) = d i := by simp [hm]
+
 /-- `diagonal d` vanishes whenever two coordinates of `idx` differ. -/
 theorem diagonal_apply_of_ne (d : Fin n → R) {idx : Fin m → Fin n} {j k : Fin m}
     (hjk : idx j ≠ idx k) : diagonal (m := m) d idx = 0 := by
@@ -210,9 +224,11 @@ def IsDiagonal (A : CubicTensor m n R) : Prop :=
 
 theorem isDiagonal_def (A : CubicTensor m n R) :
     A.IsDiagonal = (∀ idx : Fin m → Fin n, (∃ j k : Fin m, idx j ≠ idx k) → A idx = 0) := rfl
+
 @[simp, grind =] theorem isDiagonal_iff (A : CubicTensor m n R) :
     A.IsDiagonal ↔ ∀ (idx : Fin m → Fin n) (j k : Fin m), idx j ≠ idx k → A idx = 0 := by
   simp only [IsDiagonal, forall_exists_index]
+
 /-- Every tensor `diagonal d` is diagonal. -/
 theorem isDiagonal_diagonal (d : Fin n → R) : (diagonal (m := m) d).IsDiagonal :=
   (isDiagonal_iff _).mpr fun _ _ _ hjk ↦ diagonal_apply_of_ne d hjk
@@ -234,15 +250,19 @@ def identity (m n : ℕ) : CubicTensor m n R := diagonal (fun _ : Fin n ↦ (1 :
 
 theorem identity_def (m n : ℕ) :
     (identity m n : CubicTensor m n R) = diagonal (fun _ : Fin n ↦ (1 : R)) := rfl
+
 @[simp, grind =] theorem identity_apply {m n : ℕ} (idx : Fin m → Fin n) :
     (identity m n : CubicTensor m n R) idx = if h : 0 < m then
       if ∀ k : Fin m, idx k = idx ⟨0, h⟩ then 1 else 0 else 0 := rfl
+
 /-- Evaluation of `identity m n` on a constant multi-index when `0 < m`. -/
 theorem identity_apply_const {m n : ℕ} (hm : 0 < m) (i : Fin n) :
     (identity m n : CubicTensor m n R) (fun _ ↦ i) = 1 := diagonal_apply_const hm _ i
+
 /-- `identity m n` vanishes whenever two coordinates of `idx` differ. -/
 theorem identity_apply_of_ne {m n : ℕ} {idx : Fin m → Fin n} {j k : Fin m} (hjk : idx j ≠ idx k) :
     (identity m n : CubicTensor m n R) idx = 0 := diagonal_apply_of_ne _ hjk
+
 /-- The identity cubic tensor `identity m n` is diagonal. -/
 theorem isDiagonal_identity (m n : ℕ) :
     (identity m n : CubicTensor m n R).IsDiagonal := isDiagonal_diagonal _
@@ -261,9 +281,11 @@ def modeMatrixProd (A : CubicTensor m n R) (k : Fin m)
 
 theorem modeMatrixProd_def (A : CubicTensor m n R) (k : Fin m) (B : Matrix (Fin n) (Fin n) R) :
     A.modeMatrixProd k B = fun idx ↦ ∑ j : Fin n, A (Function.update idx k j) * B (idx k) j := rfl
+
 @[simp, grind =] theorem modeMatrixProd_apply (A : CubicTensor m n R) (k : Fin m)
     (B : Matrix (Fin n) (Fin n) R) (idx : Fin m → Fin n) :
     (A.modeMatrixProd k B) idx = ∑ j : Fin n, A (Function.update idx k j) * B (idx k) j := rfl
+
 @[simp, grind =] theorem modeMatrixProd_one (A : CubicTensor m n R) (k : Fin m) :
     A.modeMatrixProd k 1 = A := by funext idx; simp [Matrix.one_apply, Function.update_eq_self]
 
@@ -273,6 +295,7 @@ def modeVecProd (A : CubicTensor (m + 1) n R) (k : Fin (m + 1)) (x : Fin n → R
 
 theorem modeVecProd_def (A : CubicTensor (m + 1) n R) (k : Fin (m + 1)) (x : Fin n → R) :
     A.modeVecProd k x = fun idx ↦ ∑ j : Fin n, A (k.insertNth j idx) * x j := rfl
+
 @[simp, grind =] theorem modeVecProd_apply (A : CubicTensor (m + 1) n R) (k : Fin (m + 1))
     (x : Fin n → R) (idx : Fin m → Fin n) :
     (A.modeVecProd k x) idx = ∑ j : Fin n, A (k.insertNth j idx) * x j := rfl
@@ -288,6 +311,7 @@ def multiVecProd (A : CubicTensor m n R) (xs : Fin m → Fin n → R) : R :=
 
 theorem multiVecProd_def (A : CubicTensor m n R) (xs : Fin m → Fin n → R) :
     A.multiVecProd xs = ∑ idx : Fin m → Fin n, A idx * ∏ k : Fin m, xs k (idx k) := rfl
+
 @[simp, grind =] theorem multiVecProd_zero_left (xs : Fin m → Fin n → R) :
     (0 : CubicTensor m n R).multiVecProd xs = 0 := by simp [multiVecProd]
 
@@ -298,6 +322,7 @@ def allModeMatrixProd (A : CubicTensor m n R) (B : Matrix (Fin n) (Fin n) R) :
 theorem allModeMatrixProd_def (A : CubicTensor m n R) (B : Matrix (Fin n) (Fin n) R) :
     A.allModeMatrixProd B =
       fun idx ↦ ∑ jdx : Fin m → Fin n, A jdx * ∏ k : Fin m, B (idx k) (jdx k) := rfl
+
 @[simp, grind =] theorem allModeMatrixProd_apply (A : CubicTensor m n R)
     (B : Matrix (Fin n) (Fin n) R) (idx : Fin m → Fin n) :
     (A.allModeMatrixProd B) idx = ∑ jdx : Fin m → Fin n, A jdx * ∏ k : Fin m, B (idx k) (jdx k) :=
@@ -394,6 +419,7 @@ def homogForm (A : CubicTensor m n R) (x : Fin n → R) : R :=
 
 theorem homogForm_def (A : CubicTensor m n R) (x : Fin n → R) :
     A.homogForm x = ∑ idx : Fin m → Fin n, A idx * ∏ k : Fin m, x (idx k) := rfl
+
 /-- `homogForm` coincides with `multiVecProd` evaluated on the constant tuple `fun _ ↦ x`. -/
 theorem homogForm_eq_multiVecProd (A : CubicTensor m n R) (x : Fin n → R) :
     A.homogForm x = A.multiVecProd (fun _ ↦ x) := rfl
@@ -406,9 +432,11 @@ def vecContract (A : CubicTensor m n R) (x : Fin n → R) : Fin n → R :=
 theorem vecContract_def (A : CubicTensor m n R) (x : Fin n → R) :
     A.vecContract x = fun i ↦ if h : 0 < m then ∑ idx : Fin m → Fin n,
       if idx ⟨0, h⟩ = i then A idx * ∏ k ∈ Finset.univ.erase ⟨0, h⟩, x (idx k) else 0 else 0 := rfl
+
 @[simp, grind =] theorem vecContract_apply (A : CubicTensor m n R) (x : Fin n → R) (i : Fin n) :
     A.vecContract x i = if h : 0 < m then ∑ idx : Fin m → Fin n,
       if idx ⟨0, h⟩ = i then A idx * ∏ k ∈ Finset.univ.erase ⟨0, h⟩, x (idx k) else 0 else 0 := rfl
+
 /-- Explicit entry formula for `vecContract` when `0 < m`. -/
 theorem vecContract_apply_of_pos (hm : 0 < m) (A : CubicTensor m n R) (x : Fin n → R)
     (i : Fin n) : A.vecContract x i = ∑ idx : Fin m → Fin n,
@@ -427,11 +455,13 @@ theorem matContract_def (A : CubicTensor m n R) (x : Fin n → R) :
       if idx ⟨0, Nat.zero_lt_two.trans_le h⟩ = i ∧ idx ⟨1, h⟩ = j then
         A idx * ∏ k ∈ (Finset.univ.erase ⟨0, Nat.zero_lt_two.trans_le h⟩).erase ⟨1, h⟩, x (idx k)
       else 0 else 0 := rfl
+
 @[simp, grind =] theorem matContract_apply (A : CubicTensor m n R) (x : Fin n → R) (i j : Fin n) :
     A.matContract x i j = if h : 2 ≤ m then ∑ idx : Fin m → Fin n,
       if idx ⟨0, Nat.zero_lt_two.trans_le h⟩ = i ∧ idx ⟨1, h⟩ = j then
         A idx * ∏ k ∈ (Finset.univ.erase ⟨0, Nat.zero_lt_two.trans_le h⟩).erase ⟨1, h⟩, x (idx k)
       else 0 else 0 := rfl
+
 /-- Explicit entry formula for `matContract` when `2 ≤ m`. -/
 theorem matContract_apply_of_two_le (hm : 2 ≤ m) (A : CubicTensor m n R) (x : Fin n → R)
     (i j : Fin n) : A.matContract x i j = ∑ idx : Fin m → Fin n,
@@ -461,36 +491,44 @@ private lemma matContract_mulVec_eq (hm : 2 ≤ m) (A : CubicTensor m n R) (x v 
 
 @[simp, grind =] theorem homogForm_zero_left (x : Fin n → R) :
     (0 : CubicTensor m n R).homogForm x = 0 := by simp [homogForm]
+
 @[simp, grind =] theorem vecContract_zero_left (x : Fin n → R) :
     (0 : CubicTensor m n R).vecContract x = 0 := by
   funext i; by_cases hm : 0 < m <;> simp [vecContract_apply, hm]
+
 @[simp, grind =] theorem matContract_zero_left (x : Fin n → R) :
     (0 : CubicTensor m n R).matContract x = 0 := by
   ext i j; by_cases hm : 2 ≤ m <;> simp [matContract_apply, hm]
+
 @[simp] theorem homogForm_add (A B : CubicTensor m n R) (x : Fin n → R) :
     (A + B).homogForm x = A.homogForm x + B.homogForm x := by
   simp only [homogForm, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem vecContract_add (A B : CubicTensor m n R) (x : Fin n → R) :
     (A + B).vecContract x = A.vecContract x + B.vecContract x := by
   funext i; by_cases hm : 0 < m
   · simp only [Pi.add_apply, vecContract_apply_of_pos hm, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp [add_mul]
   · simp [vecContract_apply, hm]
+
 @[simp] theorem matContract_add (A B : CubicTensor m n R) (x : Fin n → R) :
     (A + B).matContract x = A.matContract x + B.matContract x := by
   ext i j; by_cases hm : 2 ≤ m
   · simp only [Matrix.add_apply, matContract_apply_of_two_le hm, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp [add_mul]
   · simp [matContract_apply, hm]
+
 @[simp] theorem homogForm_smul_left (c : R) (A : CubicTensor m n R) (x : Fin n → R) :
     (c • A).homogForm x = c * A.homogForm x := by
   simp only [homogForm, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 @[simp] theorem vecContract_smul_left (c : R) (A : CubicTensor m n R) (x : Fin n → R) :
     (c • A).vecContract x = c • A.vecContract x := by
   funext i; by_cases hm : 0 < m
   · simp only [Pi.smul_apply, smul_eq_mul, vecContract_apply_of_pos hm, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp [mul_assoc]
   · simp [vecContract_apply, hm]
+
 @[simp] theorem matContract_smul_left (c : R) (A : CubicTensor m n R) (x : Fin n → R) :
     (c • A).matContract x = c • A.matContract x := by
   ext i j; by_cases hm : 2 ≤ m
@@ -706,16 +744,21 @@ variable {m n : ℕ} {R : Type*} [CommRing R]
 
 @[simp] theorem homogForm_neg (A : CubicTensor m n R) (x : Fin n → R) :
     (-A).homogForm x = -A.homogForm x := by simpa using homogForm_smul_left (-1 : R) A x
+
 @[simp] theorem vecContract_neg (A : CubicTensor m n R) (x : Fin n → R) :
     (-A).vecContract x = -A.vecContract x := by simpa using vecContract_smul_left (-1 : R) A x
+
 @[simp] theorem matContract_neg (A : CubicTensor m n R) (x : Fin n → R) :
     (-A).matContract x = -A.matContract x := by simpa using matContract_smul_left (-1 : R) A x
+
 @[simp] theorem homogForm_sub (A B : CubicTensor m n R) (x : Fin n → R) :
     (A - B).homogForm x = A.homogForm x - B.homogForm x := by
   rw [sub_eq_add_neg, homogForm_add, homogForm_neg, ← sub_eq_add_neg]
+
 @[simp] theorem vecContract_sub (A B : CubicTensor m n R) (x : Fin n → R) :
     (A - B).vecContract x = A.vecContract x - B.vecContract x := by
   rw [sub_eq_add_neg, vecContract_add, vecContract_neg, ← sub_eq_add_neg]
+
 @[simp] theorem matContract_sub (A B : CubicTensor m n R) (x : Fin n → R) :
     (A - B).matContract x = A.matContract x - B.matContract x := by
   rw [sub_eq_add_neg, matContract_add, matContract_neg, ← sub_eq_add_neg]
@@ -761,9 +804,11 @@ theorem contDiff_vecContract (A : CubicTensor m n ℝ) : ContDiff ℝ ⊤ A.vecC
 /-- `A.homogForm` is continuous for any cubic tensor `A` over `ℝ`. -/
 @[fun_prop] theorem continuous_homogForm (A : CubicTensor m n ℝ) : Continuous A.homogForm :=
   (contDiff_homogForm A).continuous
+
 /-- `A.vecContract` is continuous for any cubic tensor `A` over `ℝ`. -/
 @[fun_prop] theorem continuous_vecContract (A : CubicTensor m n ℝ) : Continuous A.vecContract :=
   (contDiff_vecContract A).continuous
+
 /-- `A.matContract` is continuous for any cubic tensor `A` over `ℝ`. -/
 @[fun_prop] theorem continuous_matContract (A : CubicTensor m n ℝ) : Continuous A.matContract := by
   refine continuous_matrix fun i j ↦ ContDiff.continuous (𝕜 := ℝ) (n := ⊤) ?_
@@ -775,6 +820,7 @@ theorem contDiff_vecContract (A : CubicTensor m n ℝ) : ContDiff ℝ ⊤ A.vecC
 /-- `A.homogForm` is Fréchet differentiable everywhere over `ℝ` (even without symmetry). -/
 theorem differentiable_homogForm (A : CubicTensor m n ℝ) : Differentiable ℝ A.homogForm :=
   (contDiff_homogForm A).differentiable (by simp)
+
 /-- `A.vecContract` is Fréchet differentiable everywhere over `ℝ` (even without symmetry). -/
 theorem differentiable_vecContract (A : CubicTensor m n ℝ) : Differentiable ℝ A.vecContract :=
   (contDiff_vecContract A).differentiable (by simp)
@@ -789,6 +835,7 @@ noncomputable def homogFormFDeriv (A : CubicTensor m n ℝ) (x : Fin n → ℝ) 
 theorem homogFormFDeriv_def (A : CubicTensor m n ℝ) (x : Fin n → ℝ) :
     A.homogFormFDeriv x = (m : ℝ) • ∑ i : Fin n,
       (A.vecContract x i) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i := rfl
+
 @[simp, grind =] theorem homogFormFDeriv_apply (A : CubicTensor m n ℝ) (x v : Fin n → ℝ) :
     A.homogFormFDeriv x v = (m : ℝ) * (A.vecContract x ⬝ᵥ v) := by
   simp only [homogFormFDeriv, _root_.smul_apply, _root_.sum_apply,
@@ -804,6 +851,7 @@ noncomputable def vecContractFDeriv (A : CubicTensor m n ℝ) (x : Fin n → ℝ
 theorem vecContractFDeriv_def (A : CubicTensor m n ℝ) (x : Fin n → ℝ) :
     A.vecContractFDeriv x = ((m : ℝ) - 1) • ContinuousLinearMap.pi fun i ↦ ∑ j : Fin n,
       (A.matContract x i j) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j := rfl
+
 @[simp, grind =] theorem vecContractFDeriv_apply (A : CubicTensor m n ℝ) (x v : Fin n → ℝ) :
     A.vecContractFDeriv x v = ((m : ℝ) - 1) • (A.matContract x *ᵥ v) := by
   funext i; simp only [vecContractFDeriv, _root_.smul_apply, ContinuousLinearMap.pi_apply,
@@ -888,15 +936,19 @@ section Witnesses
 /-- Order-2, dimension-2 real cubic tensor corresponding to `[[0, 1], [0, 0]]`, witnessing
 non-symmetry and non-diagonality. -/
 def nonSymmWitness : CubicTensor 2 2 ℝ := ofMatrix (Matrix.of ![![0, 1], ![0, 0]])
+
 theorem nonSymmWitness_def : nonSymmWitness = ofMatrix (Matrix.of ![![0, 1], ![0, 0]]) := rfl
+
 @[simp, grind =] theorem nonSymmWitness_apply (idx : Fin 2 → Fin 2) :
     nonSymmWitness idx = (![![(0 : ℝ), 1], ![0, 0]]) (idx 0) (idx 1) := rfl
 
 /-- Order-2, dimension-2 real cubic tensor corresponding to `[[0, 1], [1, 0]]`, witnessing a
 symmetric tensor that is not diagonal. -/
 def symmNonDiagWitness : CubicTensor 2 2 ℝ := ofMatrix (Matrix.of ![![0, 1], ![1, 0]])
+
 theorem symmNonDiagWitness_def :
     symmNonDiagWitness = ofMatrix (Matrix.of ![![0, 1], ![1, 0]]) := rfl
+
 @[simp, grind =] theorem symmNonDiagWitness_apply (idx : Fin 2 → Fin 2) :
     symmNonDiagWitness idx = (![![(0 : ℝ), 1], ![1, 0]]) (idx 0) (idx 1) := rfl
 
@@ -904,13 +956,16 @@ theorem symmNonDiagWitness_def :
 theorem not_isSymmetric_nonSymmWitness : ¬ nonSymmWitness.IsSymmetric := by
   intro h; have h01 := h (Equiv.swap (0 : Fin 2) 1) ![1, 0]
   norm_num [nonSymmWitness_apply] at h01
+
 /-- `nonSymmWitness` is not diagonal. -/
 theorem not_isDiagonal_nonSymmWitness : ¬ nonSymmWitness.IsDiagonal :=
   fun h ↦ not_isSymmetric_nonSymmWitness h.isSymmetric
+
 /-- `symmNonDiagWitness` is symmetric. -/
 theorem isSymmetric_symmNonDiagWitness : symmNonDiagWitness.IsSymmetric := by
   rw [symmNonDiagWitness_def, isSymmetric_ofMatrix_iff]
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- `symmNonDiagWitness` is not diagonal. -/
 theorem not_isDiagonal_symmNonDiagWitness : ¬ symmNonDiagWitness.IsDiagonal := by
   intro h; have h01 := h ![0, 1] ⟨0, 1, by decide⟩; norm_num [symmNonDiagWitness_apply] at h01
@@ -918,15 +973,19 @@ theorem not_isDiagonal_symmNonDiagWitness : ¬ symmNonDiagWitness.IsDiagonal := 
 /-- Positive non-vacuity witness for `IsDiagonal` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isDiagonal_two : ∃ A : CubicTensor 2 2 ℝ, A.IsDiagonal :=
   ⟨identity 2 2, isDiagonal_identity 2 2⟩
+
 /-- Negative witness for `IsDiagonal` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isDiagonal_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsDiagonal :=
   ⟨nonSymmWitness, not_isDiagonal_nonSymmWitness⟩
+
 /-- Positive non-vacuity witness for `IsSymmetric` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isSymmetric_two : ∃ A : CubicTensor 2 2 ℝ, A.IsSymmetric :=
   ⟨identity 2 2, (isDiagonal_identity 2 2).isSymmetric⟩
+
 /-- Negative witness for `IsSymmetric` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isSymmetric_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsSymmetric :=
   ⟨nonSymmWitness, not_isSymmetric_nonSymmWitness⟩
+
 /-- Strict separation witness: a symmetric `CubicTensor 2 2 ℝ` that is not diagonal. -/
 theorem exists_isSymmetric_not_isDiagonal_two :
     ∃ A : CubicTensor 2 2 ℝ, A.IsSymmetric ∧ ¬ A.IsDiagonal :=

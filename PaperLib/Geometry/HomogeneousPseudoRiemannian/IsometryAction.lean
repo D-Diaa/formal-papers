@@ -479,16 +479,22 @@ instance instGroupPseudoIsom : Group g.PseudoIsom where
   inv_mul_cancel Φ := PseudoRiemannianIsometry.ext Φ.symm_apply_apply
 
 @[simp, grind =] theorem pseudoIsom_one_apply (x : M₁) : (1 : g.PseudoIsom) x = x := rfl
+
 @[simp, grind =] theorem pseudoIsom_mul_apply (Φ Ψ : g.PseudoIsom) (x : M₁) :
     (Φ * Ψ) x = Φ (Ψ x) := rfl
+
 @[simp, grind =] theorem pseudoIsom_inv_apply (Φ : g.PseudoIsom) (x : M₁) :
     Φ⁻¹ x = Φ.symm x := rfl
+
 @[grind =] theorem pseudoIsom_inv_apply_self (Φ : g.PseudoIsom) (x : M₁) :
     Φ⁻¹ (Φ x) = x := Φ.symm_apply_apply x
+
 @[grind =] theorem pseudoIsom_apply_inv_self (Φ : g.PseudoIsom) (x : M₁) :
     Φ (Φ⁻¹ x) = x := Φ.apply_symm_apply x
+
 @[simp, grind =] theorem toContinuousMap_one :
     (1 : g.PseudoIsom).toContinuousMap = ContinuousMap.id M₁ := ContinuousMap.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem toContinuousMap_mul (Φ Ψ : g.PseudoIsom) :
     (Φ * Ψ).toContinuousMap = Φ.toContinuousMap.comp Ψ.toContinuousMap :=
   ContinuousMap.ext fun _ ↦ rfl

@@ -71,30 +71,37 @@ variable {K K' R : Type*} [Zero R] [LT R]
 
 /-- `B.HasWeightedArrow i j` holds when `B` carries a positive-weight arrow `0 < B i j`. -/
 def HasWeightedArrow (B : Matrix K K R) (i j : K) : Prop := 0 < B i j
+
 theorem hasWeightedArrow_def (B : Matrix K K R) (i j : K) :
     B.HasWeightedArrow i j ↔ 0 < B i j := by rfl
+
 @[simp, grind =] theorem hasWeightedArrow_iff {B : Matrix K K R} {i j : K} :
     B.HasWeightedArrow i j ↔ 0 < B i j := by rfl
 
 /-- `B` is an acyclic weighted quiver if it admits no nonempty directed cycle. -/
 def IsAcyclicWeightedQuiver (B : Matrix K K R) : Prop :=
   ∀ i : K, ¬ Relation.TransGen B.HasWeightedArrow i i
+
 theorem isAcyclicWeightedQuiver_def (B : Matrix K K R) :
     B.IsAcyclicWeightedQuiver ↔ ∀ i : K, ¬ Relation.TransGen B.HasWeightedArrow i i := by rfl
+
 @[grind =] theorem isAcyclicWeightedQuiver_iff {B : Matrix K K R} :
     B.IsAcyclicWeightedQuiver ↔ ∀ i : K, ¬ Relation.TransGen B.HasWeightedArrow i i := by rfl
 
 /-- `B` is a cyclic weighted quiver if some vertex admits a nonempty directed cycle. -/
 def IsCyclicWeightedQuiver (B : Matrix K K R) : Prop :=
   ∃ i : K, Relation.TransGen B.HasWeightedArrow i i
+
 theorem isCyclicWeightedQuiver_def (B : Matrix K K R) :
     B.IsCyclicWeightedQuiver ↔ ∃ i : K, Relation.TransGen B.HasWeightedArrow i i := by rfl
+
 @[grind =] theorem isCyclicWeightedQuiver_iff {B : Matrix K K R} :
     B.IsCyclicWeightedQuiver ↔ ∃ i : K, Relation.TransGen B.HasWeightedArrow i i := by rfl
 
 @[simp, grind =] theorem not_isAcyclicWeightedQuiver_iff {B : Matrix K K R} :
     ¬ B.IsAcyclicWeightedQuiver ↔ B.IsCyclicWeightedQuiver := by
   rw [isAcyclicWeightedQuiver_def, isCyclicWeightedQuiver_def]; push Not; rfl
+
 @[simp, grind =] theorem not_isCyclicWeightedQuiver_iff {B : Matrix K K R} :
     ¬ B.IsCyclicWeightedQuiver ↔ B.IsAcyclicWeightedQuiver := by
   rw [isAcyclicWeightedQuiver_def, isCyclicWeightedQuiver_def]; push Not; rfl
@@ -180,16 +187,20 @@ variable {K R : Type*} [Zero R] [LE R]
 /-- Vertex `k` is a weighted source of `B` if column `k` is nonpositive and row `k` nonnegative. -/
 def IsWeightedSource (B : Matrix K K R) (k : K) : Prop :=
   (∀ i : K, B i k ≤ 0) ∧ (∀ j : K, 0 ≤ B k j)
+
 theorem isWeightedSource_def (B : Matrix K K R) (k : K) :
     B.IsWeightedSource k ↔ (∀ i : K, B i k ≤ 0) ∧ (∀ j : K, 0 ≤ B k j) := by rfl
+
 @[simp, grind =] theorem isWeightedSource_iff {B : Matrix K K R} {k : K} :
     B.IsWeightedSource k ↔ (∀ i : K, B i k ≤ 0) ∧ (∀ j : K, 0 ≤ B k j) := by rfl
 
 /-- Vertex `k` is a weighted sink of `B` if column `k` is nonnegative and row `k` nonpositive. -/
 def IsWeightedSink (B : Matrix K K R) (k : K) : Prop :=
   (∀ i : K, 0 ≤ B i k) ∧ (∀ j : K, B k j ≤ 0)
+
 theorem isWeightedSink_def (B : Matrix K K R) (k : K) :
     B.IsWeightedSink k ↔ (∀ i : K, 0 ≤ B i k) ∧ (∀ j : K, B k j ≤ 0) := by rfl
+
 @[simp, grind =] theorem isWeightedSink_iff {B : Matrix K K R} {k : K} :
     B.IsWeightedSink k ↔ (∀ i : K, 0 ≤ B i k) ∧ (∀ j : K, B k j ≤ 0) := by rfl
 
@@ -256,24 +267,31 @@ variable {K K' R : Type*}
 /-- Undirected support graph on `K` joining `i ≠ j` whenever `B i j ≠ 0` or `B j i ≠ 0`. -/
 def quiverSupportGraph [Zero R] (B : Matrix K K R) : SimpleGraph K :=
   SimpleGraph.fromRel fun i j ↦ B i j ≠ 0
+
 theorem quiverSupportGraph_def [Zero R] (B : Matrix K K R) :
     B.quiverSupportGraph = SimpleGraph.fromRel fun i j ↦ B i j ≠ 0 := by rfl
+
 @[simp, grind =] theorem quiverSupportGraph_adj [Zero R] (B : Matrix K K R) (i j : K) :
     B.quiverSupportGraph.Adj i j ↔ i ≠ j ∧ (B i j ≠ 0 ∨ B j i ≠ 0) := by
   exact SimpleGraph.fromRel_adj _ i j
+
 @[simp, grind =] theorem quiverSupportGraph_neg [AddGroup R] (B : Matrix K K R) :
     (-B).quiverSupportGraph = B.quiverSupportGraph := by ext i j; simp
 
 /-- A matrix `B` defines a connected weighted quiver when `B.quiverSupportGraph` is connected. -/
 def IsConnectedWeightedQuiver [Zero R] (B : Matrix K K R) : Prop :=
   B.quiverSupportGraph.Connected
+
 theorem isConnectedWeightedQuiver_def [Zero R] (B : Matrix K K R) :
     B.IsConnectedWeightedQuiver ↔ B.quiverSupportGraph.Connected := by rfl
+
 @[grind =] theorem isConnectedWeightedQuiver_iff [Zero R] {B : Matrix K K R} :
     B.IsConnectedWeightedQuiver ↔ B.quiverSupportGraph.Connected := by rfl
+
 @[simp, grind =] theorem isConnectedWeightedQuiver_neg_iff [AddGroup R] (B : Matrix K K R) :
     (-B).IsConnectedWeightedQuiver ↔ B.IsConnectedWeightedQuiver := by
   simp [isConnectedWeightedQuiver_def]
+
 @[simp, grind =] theorem isConnectedWeightedQuiver_submatrix_equiv_iff [Zero R] (σ : K' ≃ K)
     (B : Matrix K K R) :
     (B.submatrix σ σ).IsConnectedWeightedQuiver ↔ B.IsConnectedWeightedQuiver := by
@@ -353,13 +371,17 @@ variable {K K' R : Type*} [DecidableEq K] [Ring R] [LinearOrder R]
 
 /-- `B` is mutation-finite if its mutation class `B.orderedMutationClass` is finite. -/
 def IsMutationFinite (B : Matrix K K R) : Prop := B.orderedMutationClass.Finite
+
 theorem isMutationFinite_def (B : Matrix K K R) :
     B.IsMutationFinite ↔ B.orderedMutationClass.Finite := by rfl
+
 @[grind =] theorem isMutationFinite_iff {B : Matrix K K R} :
     B.IsMutationFinite ↔ B.orderedMutationClass.Finite := by rfl
+
 theorem isMutationFinite_iff_of_mem {B B' : Matrix K K R} (h : B' ∈ B.orderedMutationClass) :
     B'.IsMutationFinite ↔ B.IsMutationFinite := by
   rw [isMutationFinite_def, isMutationFinite_def, orderedMutationClass_eq_of_mem h]
+
 @[simp, grind =] theorem isMutationFinite_orderedMatrixMutation_iff (B : Matrix K K R) (k : K) :
     (B.orderedMatrixMutation k).IsMutationFinite ↔ B.IsMutationFinite :=
   isMutationFinite_iff_of_mem (B.orderedMatrixMutation_mem_orderedMutationClass k)
@@ -387,16 +409,21 @@ theorem isMutationFinite_iff_of_mem {B B' : Matrix K K R} (h : B' ∈ B.orderedM
 /-- `B` is mutation-acyclic if some matrix in `B.orderedMutationClass` is acyclic. -/
 def IsMutationAcyclic (B : Matrix K K R) : Prop :=
   ∃ B' ∈ B.orderedMutationClass, B'.IsAcyclicWeightedQuiver
+
 theorem isMutationAcyclic_def (B : Matrix K K R) :
     B.IsMutationAcyclic ↔ ∃ B' ∈ B.orderedMutationClass, B'.IsAcyclicWeightedQuiver := by rfl
+
 @[grind =] theorem isMutationAcyclic_iff {B : Matrix K K R} :
     B.IsMutationAcyclic ↔ ∃ B' ∈ B.orderedMutationClass, B'.IsAcyclicWeightedQuiver := by rfl
+
 theorem IsAcyclicWeightedQuiver.isMutationAcyclic {B : Matrix K K R}
     (hB : B.IsAcyclicWeightedQuiver) : B.IsMutationAcyclic := by
   exact ⟨B, B.self_mem_orderedMutationClass, hB⟩
+
 theorem isMutationAcyclic_iff_of_mem {B B' : Matrix K K R} (h : B' ∈ B.orderedMutationClass) :
     B'.IsMutationAcyclic ↔ B.IsMutationAcyclic := by
   rw [isMutationAcyclic_def, isMutationAcyclic_def, orderedMutationClass_eq_of_mem h]
+
 @[simp, grind =] theorem isMutationAcyclic_orderedMatrixMutation_iff (B : Matrix K K R)
     (k : K) : (B.orderedMatrixMutation k).IsMutationAcyclic ↔ B.IsMutationAcyclic :=
   isMutationAcyclic_iff_of_mem (B.orderedMatrixMutation_mem_orderedMutationClass k)
@@ -445,8 +472,10 @@ variable {K K' : Type*} [Fintype K]
 /-- Entrywise supremum norm `sup_{i, j} |B i j|` of `B : Matrix K K ℝ` (`0` when `K` is empty). -/
 def quiverNorm (B : Matrix K K ℝ) : ℝ :=
   (((Finset.univ : Finset (K × K)).sup fun p ↦ ‖B p.1 p.2‖₊ : ℝ≥0) : ℝ)
+
 theorem quiverNorm_def (B : Matrix K K ℝ) :
     B.quiverNorm = (((Finset.univ : Finset (K × K)).sup fun p ↦ ‖B p.1 p.2‖₊ : ℝ≥0) : ℝ) := by rfl
+
 theorem quiverNorm_nonneg (B : Matrix K K ℝ) : 0 ≤ B.quiverNorm := by exact NNReal.coe_nonneg _
 
 theorem abs_apply_le_quiverNorm (B : Matrix K K ℝ) (i j : K) : |B i j| ≤ B.quiverNorm := by
@@ -476,8 +505,10 @@ theorem lt_quiverNorm_iff [Nonempty K] {B : Matrix K K ℝ} {c : ℝ} :
 
 @[simp, grind =] theorem quiverNorm_zero : (0 : Matrix K K ℝ).quiverNorm = 0 := by
   simp [quiverNorm_def]
+
 @[simp, grind =] theorem quiverNorm_neg (B : Matrix K K ℝ) : (-B).quiverNorm = B.quiverNorm := by
   simp [quiverNorm_def]
+
 @[simp, grind =] theorem quiverNorm_transpose (B : Matrix K K ℝ) :
     Bᵀ.quiverNorm = B.quiverNorm :=
   le_antisymm
@@ -512,11 +543,14 @@ variable {K K' : Type*} [Fintype K] [DecidableEq K]
 /-- Extended supremum `⨆ B' ∈ B.orderedMutationClass, ENNReal.ofReal B'.quiverNorm` in `ℝ≥0∞`. -/
 noncomputable def mutationClassNorm (B : Matrix K K ℝ) : ℝ≥0∞ :=
   ⨆ B' ∈ B.orderedMutationClass, ENNReal.ofReal B'.quiverNorm
+
 theorem mutationClassNorm_def (B : Matrix K K ℝ) :
     B.mutationClassNorm = ⨆ B' ∈ B.orderedMutationClass, ENNReal.ofReal B'.quiverNorm := by rfl
+
 theorem ennreal_ofReal_quiverNorm_le_mutationClassNorm_of_mem {B B' : Matrix K K ℝ}
     (h : B' ∈ B.orderedMutationClass) : ENNReal.ofReal B'.quiverNorm ≤ B.mutationClassNorm := by
   exact le_biSup (fun A ↦ ENNReal.ofReal A.quiverNorm) h
+
 theorem ennreal_ofReal_quiverNorm_le_mutationClassNorm (B : Matrix K K ℝ) :
     ENNReal.ofReal B.quiverNorm ≤ B.mutationClassNorm :=
   ennreal_ofReal_quiverNorm_le_mutationClassNorm_of_mem B.self_mem_orderedMutationClass
@@ -524,6 +558,7 @@ theorem ennreal_ofReal_quiverNorm_le_mutationClassNorm (B : Matrix K K ℝ) :
 theorem mutationClassNorm_eq_of_mem {B B' : Matrix K K ℝ} (h : B' ∈ B.orderedMutationClass) :
     B'.mutationClassNorm = B.mutationClassNorm := by
   rw [mutationClassNorm_def, mutationClassNorm_def, orderedMutationClass_eq_of_mem h]
+
 @[simp, grind =] theorem mutationClassNorm_orderedMatrixMutation (B : Matrix K K ℝ) (k : K) :
     (B.orderedMatrixMutation k).mutationClassNorm = B.mutationClassNorm :=
   mutationClassNorm_eq_of_mem (B.orderedMatrixMutation_mem_orderedMutationClass k)
@@ -553,8 +588,10 @@ theorem mutationClassNorm_le_ofReal_iff {B : Matrix K K ℝ} {c : ℝ} (hc : 0 �
 
 /-- `B : Matrix K K ℝ` is mutation-bounded if `B.mutationClassNorm < ⊤`. -/
 def IsMutationBounded (B : Matrix K K ℝ) : Prop := B.mutationClassNorm < ⊤
+
 theorem isMutationBounded_def (B : Matrix K K ℝ) :
     B.IsMutationBounded ↔ B.mutationClassNorm < ⊤ := by rfl
+
 @[grind =] theorem isMutationBounded_iff {B : Matrix K K ℝ} :
     B.IsMutationBounded ↔ B.mutationClassNorm < ⊤ := by rfl
 

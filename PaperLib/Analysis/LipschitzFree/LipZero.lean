@@ -143,15 +143,24 @@ instance instSMul : SMul ℝ (LipZeroMap M o X) where
   smul c f := mkOfIsLipschitz (c • (f : M → X)) (f.isLipschitz.smul c) (by simp)
 
 @[simp] lemma coe_zero : ((0 : LipZeroMap M o X) : M → X) = 0 := rfl
+
 @[simp] lemma zero_apply (x : M) : (0 : LipZeroMap M o X) x = 0 := rfl
+
 @[simp] lemma coe_add (f g : LipZeroMap M o X) : ((f + g : LipZeroMap M o X) : M → X) = f + g := rfl
+
 @[simp] lemma add_apply (f g : LipZeroMap M o X) (x : M) : (f + g) x = f x + g x := rfl
+
 @[simp] lemma coe_neg (f : LipZeroMap M o X) : ((-f : LipZeroMap M o X) : M → X) = -f := rfl
+
 @[simp] lemma neg_apply (f : LipZeroMap M o X) (x : M) : (-f) x = -f x := rfl
+
 @[simp] lemma coe_sub (f g : LipZeroMap M o X) : ((f - g : LipZeroMap M o X) : M → X) = f - g := rfl
+
 @[simp] lemma sub_apply (f g : LipZeroMap M o X) (x : M) : (f - g) x = f x - g x := rfl
+
 @[simp] lemma coe_smul (c : ℝ) (f : LipZeroMap M o X) :
     ((c • f : LipZeroMap M o X) : M → X) = c • (f : M → X) := rfl
+
 @[simp] lemma smul_apply (c : ℝ) (f : LipZeroMap M o X) (x : M) : (c • f) x = c • f x := rfl
 
 /-- Additive commutative group structure on `LipZeroMap M o X`. -/

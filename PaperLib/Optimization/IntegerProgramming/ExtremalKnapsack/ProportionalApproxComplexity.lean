@@ -130,9 +130,13 @@ open PaperLib.Computability PaperLib.Computability.PolyCombinators
 open Turing.MultiTapeTM (encBits encBool encUnary encNat encPair encList encOption)
 
 private abbrev idB : List Bool → List Bool := id
+
 private abbrev PropInst := Σ n : ℕ, (Fin n → ℕ) × ℕ
+
 private abbrev encProp : PropInst → List Bool := encodePropKnapsack
+
 private abbrev encPropPair : (List ℕ × ℕ) ↪ List Bool := encPair (encList encNat) encNat
+
 private abbrev encOptMask : Option (List Bool) ↪ List Bool := encOption encBits
 
 private local instance instHasCslibEncodingBinaryNat : HasCslibEncoding encodeBinaryNat encNat :=
@@ -144,104 +148,137 @@ private local instance instHasCslibEncodingBinaryNatList :
     simp [encodeBinaryNatList_def, encodeBinaryNat_def, Turing.MultiTapeTM.encNat_apply]
 
 private def u2b (n : ℕ) : ℕ := n
+
 @[local fun_prop] private lemma u2b_mt {α : Type} {e : α ↪ List Bool} {f : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ u2b (f x)) e encNat :=
   Turing.MultiTapeTM.ComputableInPolyTime.unary_to_binary.comp hf
+
 private def bdiv (a b : ℕ) : ℕ := a / b
+
 @[local fun_prop] private lemma bdiv_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ bdiv (f x) (g x)) e encNat :=
   Turing.MultiTapeTM.ComputableInPolyTime.binary_div.comp (hf.prod hg)
+
 private def bsub (a b : ℕ) : ℕ := a - b
+
 @[local fun_prop] private lemma bsub_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ bsub (f x) (g x)) e encNat :=
   Turing.MultiTapeTM.ComputableInPolyTime.binary_sub.comp (hf.prod hg)
+
 private def bminU (u b : ℕ) : ℕ := min u b
+
 @[local fun_prop] private lemma bminU_mt {α : Type} {e : α ↪ List Bool} {u b : α → ℕ}
     (hu : Turing.MultiTapeTM.ComputableInPolyTime u e encUnary)
     (hb : Turing.MultiTapeTM.ComputableInPolyTime b e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ bminU (u x) (b x)) e encUnary :=
   Turing.MultiTapeTM.ComputableInPolyTime.binary_min_unary' hu hb
+
 private def ble (a b : ℕ) : Bool := decide (a ≤ b)
+
 @[local fun_prop] private lemma ble_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ ble (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.binary_le.comp (hf.prod hg)
+
 private def blt (a b : ℕ) : Bool := decide (a < b)
+
 @[local fun_prop] private lemma blt_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ blt (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.binary_lt.comp (hf.prod hg)
+
 private def beq (a b : ℕ) : Bool := decide (a = b)
+
 @[local fun_prop] private lemma beq_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ beq (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.decide_eq' hf hg
+
 private def ule (a b : ℕ) : Bool := decide (a ≤ b)
+
 @[local fun_prop] private lemma ule_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encUnary)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ ule (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.unary_le' hf hg
+
 private def ult (a b : ℕ) : Bool := decide (a < b)
+
 @[local fun_prop] private lemma ult_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encUnary)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ ult (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.unary_lt' hf hg
+
 private def ueq (a b : ℕ) : Bool := decide (a = b)
+
 @[local fun_prop] private lemma ueq_mt {α : Type} {e : α ↪ List Bool} {f g : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encUnary)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ ueq (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.decide_eq' hf hg
+
 private def band (a b : Bool) : Bool := a && b
+
 @[local fun_prop] private lemma band_mt {α : Type} {e : α ↪ List Bool} {f g : α → Bool}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encBool)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encBool) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ band (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.bool_and.comp (hf.prod hg)
+
 private def bor (a b : Bool) : Bool := a || b
+
 @[local fun_prop] private lemma bor_mt {α : Type} {e : α ↪ List Bool} {f g : α → Bool}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encBool)
     (hg : Turing.MultiTapeTM.ComputableInPolyTime g e encBool) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ bor (f x) (g x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.bool_or.comp (hf.prod hg)
+
 private def getNat (xs : List ℕ) (i : ℕ) : ℕ := xs.getD i 0
+
 @[local fun_prop] private lemma getNat_mt {α : Type} {e : α ↪ List Bool}
     {xs : α → List ℕ} {i : α → ℕ}
     (hxs : Turing.MultiTapeTM.ComputableInPolyTime xs e (encList encNat))
     (hi : Turing.MultiTapeTM.ComputableInPolyTime i e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ getNat (xs x) (i x)) e encNat :=
   (Turing.MultiTapeTM.ComputableInPolyTime.listGetD (encA := encNat) 0).comp (hxs.prod hi)
+
 private def getBit (bs : List Bool) (i : ℕ) : Bool := bs.getD i false
+
 @[local fun_prop] private lemma getBit_mt {α : Type} {e : α ↪ List Bool}
     {bs : α → List Bool} {i : α → ℕ}
     (hbs : Turing.MultiTapeTM.ComputableInPolyTime bs e encBits)
     (hi : Turing.MultiTapeTM.ComputableInPolyTime i e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ getBit (bs x) (i x)) e encBool :=
   Turing.MultiTapeTM.ComputableInPolyTime.bitsGetDWithInput hbs hi false
+
 private def getOptMask (tbl : List (Option (List Bool))) (i : ℕ) : Option (List Bool) :=
   tbl.getD i none
+
 @[local fun_prop] private lemma getOptMask_mt {α : Type} {e : α ↪ List Bool}
     {tbl : α → List (Option (List Bool))} {i : α → ℕ}
     (htbl : Turing.MultiTapeTM.ComputableInPolyTime tbl e (encList encOptMask))
     (hi : Turing.MultiTapeTM.ComputableInPolyTime i e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ getOptMask (tbl x) (i x)) e encOptMask :=
   (Turing.MultiTapeTM.ComputableInPolyTime.listGetD (encA := encOptMask) none).comp (htbl.prod hi)
+
 private def kParam (kInv : ℕ) : ℕ := if ule 1 kInv then kInv else 1
+
 @[local fun_prop] private lemma kParam_mt {α : Type} {e : α ↪ List Bool} {f : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encUnary) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ kParam (f x)) e encUnary := by
   polytime [kParam]
+
 private def bmax1 (v : ℕ) : ℕ := if ble 1 v then v else 1
+
 @[local fun_prop] private lemma bmax1_mt {α : Type} {e : α ↪ List Bool} {f : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f e encNat) :
     Turing.MultiTapeTM.ComputableInPolyTime (fun x ↦ bmax1 (f x)) e encNat := by
@@ -976,6 +1013,7 @@ private lemma mapMaskSetTrue_mt {α : Type} {enc : α ↪ List Bool}
   exact Turing.MultiTapeTM.ComputableInPolyTime.optionMapWithInput ho (by polytime)
 
 private abbrev DPPar := (List ℕ × ℕ) × ℕ
+
 private abbrev encDPPar : DPPar ↪ List Bool := encPair (encPair (encList encNat) encNat) encUnary
 
 private def fptasDPInitM (n hi : ℕ) : List (Option (List Bool)) :=
@@ -1150,6 +1188,7 @@ private def fptasFoldMask (ws : List ℕ) (cap : ℕ) (preMask init : List Bool)
   tbl.foldl (fptasFoldStepM ws cap preMask) init
 
 private abbrev FoldIn := ((List ℕ × ℕ) × (List Bool × List Bool)) × List (Option (List Bool))
+
 private abbrev encFoldIn : FoldIn ↪ List Bool :=
   encPair (encPair encPropPair (encPair encBits encBits)) (encList encOptMask)
 

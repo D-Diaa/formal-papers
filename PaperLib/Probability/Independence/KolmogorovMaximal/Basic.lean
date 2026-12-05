@@ -90,9 +90,11 @@ variable {Ω : Type*} {d : ℕ}
 \varepsilon\}$ up to horizon $k$ in $\mathbb{R}^d$. -/
 def preExitLt (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (ε : ℝ) (k : ℕ) : Set Ω :=
   {ω : Ω | ∀ j ≤ k, ‖∑ i ∈ Finset.range j, X i ω‖ < ε}
+
 /-- Unfolding definition of `ProbabilityTheory.preExitLt`. -/
 theorem preExitLt_def (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (ε : ℝ) (k : ℕ) :
     preExitLt X ε k = {ω : Ω | ∀ j ≤ k, ‖∑ i ∈ Finset.range j, X i ω‖ < ε} := by rfl
+
 /-- Membership characterization of `ProbabilityTheory.preExitLt`. -/
 @[simp, grind =]
 theorem mem_preExitLt_iff {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)} {ε : ℝ} {k : ℕ} {ω : Ω} :
@@ -111,9 +113,11 @@ theorem notMem_preExitLt_of_nonpos {X : ℕ → Ω → EuclideanSpace ℝ (Fin d
 to horizon $k$ in $\mathbb{R}^d$. -/
 def preExitLe (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (M : ℝ) (k : ℕ) : Set Ω :=
   {ω : Ω | ∀ j ≤ k, ‖∑ i ∈ Finset.range j, X i ω‖ ≤ M}
+
 /-- Unfolding definition of `ProbabilityTheory.preExitLe`. -/
 theorem preExitLe_def (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (M : ℝ) (k : ℕ) :
     preExitLe X M k = {ω : Ω | ∀ j ≤ k, ‖∑ i ∈ Finset.range j, X i ω‖ ≤ M} := by rfl
+
 /-- Membership characterization of `ProbabilityTheory.preExitLe`. -/
 @[simp, grind =]
 theorem mem_preExitLe_iff {X : ℕ → Ω → EuclideanSpace ℝ (Fin d)} {M : ℝ} {k : ℕ} {ω : Ω} :
@@ -156,8 +160,10 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Open-ball truncation map $\tau_{< r}(x) = x$ if $\|x\| < r$ and $0$ otherwise. -/
 noncomputable def truncBall (r : ℝ) (x : E) : E := if ‖x‖ < r then x else 0
+
 /-- Unfolding definition of `MeasureTheory.truncBall`. -/
 theorem truncBall_def (r : ℝ) : truncBall (E := E) r = fun x ↦ if ‖x‖ < r then x else 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.truncBall`. -/
 @[simp, grind =]
 theorem truncBall_apply (r : ℝ) (x : E) : truncBall r x = if ‖x‖ < r then x else 0 := by rfl
@@ -172,6 +178,7 @@ theorem truncBall_of_lt {r : ℝ} {x : E} (h : ‖x‖ < r) : truncBall r x = x 
 
 /-- Outside the open ball ($r \le \|x\|$), `MeasureTheory.truncBall` vanishes. -/
 theorem truncBall_of_le {r : ℝ} {x : E} (h : r ≤ ‖x‖) : truncBall r x = 0 := by simp [not_lt.mpr h]
+
 /-- `MeasureTheory.truncBall` maps $0$ to $0$ at every radius $r \in \mathbb{R}$. -/
 @[grind =]
 theorem truncBall_zero (r : ℝ) : truncBall r (0 : E) = 0 := by simp
@@ -193,9 +200,11 @@ theorem measurable_truncBall [MeasurableSpace E] [OpensMeasurableSpace E] (r : �
 
 /-- Closed-ball truncation map $\tau_{\le r}(x) = x$ if $\|x\| \le r$ and $0$ otherwise. -/
 noncomputable def truncClosedBall (r : ℝ) (x : E) : E := if ‖x‖ ≤ r then x else 0
+
 /-- Unfolding definition of `MeasureTheory.truncClosedBall`. -/
 theorem truncClosedBall_def (r : ℝ) :
     truncClosedBall (E := E) r = fun x ↦ if ‖x‖ ≤ r then x else 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.truncClosedBall`. -/
 @[simp, grind =]
 theorem truncClosedBall_apply (r : ℝ) (x : E) : truncClosedBall r x = if ‖x‖ ≤ r then x else 0 := by
@@ -212,6 +221,7 @@ theorem truncClosedBall_of_le {r : ℝ} {x : E} (h : ‖x‖ ≤ r) : truncClose
 /-- Outside the closed ball ($r < \|x\|$), `MeasureTheory.truncClosedBall` vanishes. -/
 theorem truncClosedBall_of_lt {r : ℝ} {x : E} (h : r < ‖x‖) : truncClosedBall r x = 0 := by
   simp [not_le.mpr h]
+
 /-- `MeasureTheory.truncClosedBall` maps $0$ to $0$ at every radius $r \in \mathbb{R}$. -/
 @[grind =]
 theorem truncClosedBall_zero (r : ℝ) : truncClosedBall r (0 : E) = 0 := by simp

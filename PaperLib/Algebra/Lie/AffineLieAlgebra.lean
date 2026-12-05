@@ -40,6 +40,7 @@ variable {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 /-- Semidirect Lie bracket `[(x, u), (y, v)] = (u y - v x, u ∘ v - v ∘ u)`. -/
 instance instBracket : Bracket (Affine K V) (Affine K V) :=
   ⟨fun w₁ w₂ ↦ ⟨w₁.lin w₂.vec - w₂.lin w₁.vec, w₁.lin ∘ₗ w₂.lin - w₂.lin ∘ₗ w₁.lin⟩⟩
+
 /-- Additive commutative group structure on `LieAlgebra.Affine K V`. -/
 instance instAddCommGroup : AddCommGroup (Affine K V) where
   zero := ⟨0, 0⟩; add w₁ w₂ := ⟨w₁.vec + w₂.vec, w₁.lin + w₂.lin⟩
@@ -56,8 +57,10 @@ instance instAddCommGroup : AddCommGroup (Affine K V) where
   neg_add_cancel _ := Affine.ext (neg_add_cancel _) (neg_add_cancel _)
   add_comm _ _ := Affine.ext (add_comm _ _) (add_comm _ _)
   sub_eq_add_neg _ _ := Affine.ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
+
 /-- Inhabited instance on `LieAlgebra.Affine K V`. -/
 instance instInhabited : Inhabited (Affine K V) := ⟨0⟩
+
 /-- `K`-module structure on `LieAlgebra.Affine K V`. -/
 instance instModule : Module K (Affine K V) where
   smul r w := ⟨r • w.vec, r • w.lin⟩
@@ -69,17 +72,28 @@ instance instModule : Module K (Affine K V) where
   zero_smul _ := Affine.ext (zero_smul _ _) (zero_smul _ _)
 
 @[simp, grind =] theorem zero_vec : (0 : Affine K V).vec = 0 := rfl
+
 @[simp, grind =] theorem zero_lin : (0 : Affine K V).lin = 0 := rfl
+
 @[simp, grind =] theorem add_vec (w₁ w₂ : Affine K V) : (w₁ + w₂).vec = w₁.vec + w₂.vec := rfl
+
 @[simp, grind =] theorem add_lin (w₁ w₂ : Affine K V) : (w₁ + w₂).lin = w₁.lin + w₂.lin := rfl
+
 @[simp, grind =] theorem neg_vec (w : Affine K V) : (-w).vec = -w.vec := rfl
+
 @[simp, grind =] theorem neg_lin (w : Affine K V) : (-w).lin = -w.lin := rfl
+
 @[simp, grind =] theorem sub_vec (w₁ w₂ : Affine K V) : (w₁ - w₂).vec = w₁.vec - w₂.vec := rfl
+
 @[simp, grind =] theorem sub_lin (w₁ w₂ : Affine K V) : (w₁ - w₂).lin = w₁.lin - w₂.lin := rfl
+
 @[simp, grind =] theorem smul_vec (r : K) (w : Affine K V) : (r • w).vec = r • w.vec := rfl
+
 @[simp, grind =] theorem smul_lin (r : K) (w : Affine K V) : (r • w).lin = r • w.lin := rfl
+
 @[simp, grind =] theorem lie_vec (w₁ w₂ : Affine K V) :
     ⁅w₁, w₂⁆.vec = w₁.lin w₂.vec - w₂.lin w₁.vec := rfl
+
 @[simp, grind =] theorem lie_lin (w₁ w₂ : Affine K V) :
     ⁅w₁, w₂⁆.lin = w₁.lin ∘ₗ w₂.lin - w₂.lin ∘ₗ w₁.lin := rfl
 
@@ -89,6 +103,7 @@ instance instLieRing : LieRing (Affine K V) where
   lie_add _ _ _ := Affine.ext (by simp; abel) (by ext v; simp; abel)
   lie_self _ := by ext <;> simp
   leibniz_lie _ _ _ := Affine.ext (by simp; abel) (by ext v; simp; abel)
+
 /-- `LieAlgebra K` structure on `LieAlgebra.Affine K V`. -/
 instance instLieAlgebra : LieAlgebra K (Affine K V) where
   lie_smul _ _ _ := Affine.ext (by simp [smul_sub]) (by ext v; simp [smul_sub])
@@ -99,19 +114,25 @@ variable (K V)
 def toProdEquiv : Affine K V ≃ₗ[K] V × Module.End K V where
   toFun w := (w.vec, w.lin); invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem toProdEquiv_apply (w : Affine K V) :
     toProdEquiv K V w = (w.vec, w.lin) := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_apply (p : V × Module.End K V) :
     (toProdEquiv K V).symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- `LieAlgebra.Affine K V` is nontrivial whenever `V` is nontrivial. -/
 instance instNontrivial [Nontrivial V] : Nontrivial (Affine K V) :=
   (toProdEquiv K V).symm.injective.nontrivial
+
 /-- `LieAlgebra.Affine K V` is free whenever `V` is finite and free. -/
 instance instModuleFree [Module.Free K V] [Module.Finite K V] : Module.Free K (Affine K V) :=
   Module.Free.of_equiv (toProdEquiv K V).symm
+
 /-- `LieAlgebra.Affine K V` is finite whenever `V` is finite and free. -/
 instance instModuleFinite [Module.Free K V] [Module.Finite K V] : Module.Finite K (Affine K V) :=
   Module.Finite.equiv (toProdEquiv K V).symm
+
 /-- Dimension formula $\dim_K \mathfrak{aff}(V) = \dim_K V + (\dim_K V)^2$. -/
 theorem finrank_eq [StrongRankCondition K] [Module.Free K V] [Module.Finite K V] :
     Module.finrank K (Affine K V) = Module.finrank K V + Module.finrank K V ^ 2 := by
@@ -121,10 +142,14 @@ theorem finrank_eq [StrongRankCondition K] [Module.Free K V] [Module.Finite K V]
 def translationInl : V →ₗ[K] Affine K V where
   toFun x := ⟨x, 0⟩; map_add' _ _ := Affine.ext rfl (add_zero 0).symm
   map_smul' _ _ := Affine.ext rfl (smul_zero _).symm
+
 /-- Definitional unfolding of `LieAlgebra.Affine.translationInl`. -/
 theorem translationInl_def (x : V) : translationInl K V x = ⟨x, 0⟩ := rfl
+
 @[simp, grind =] theorem translationInl_vec (x : V) : (translationInl K V x).vec = x := rfl
+
 @[simp, grind =] theorem translationInl_lin (x : V) : (translationInl K V x).lin = 0 := rfl
+
 @[simp, grind =] theorem lie_translationInl (x y : V) :
     ⁅translationInl K V x, translationInl K V y⁆ = 0 := by ext <;> simp
 
@@ -133,12 +158,17 @@ attribute [local instance 100] LieRing.ofAssociativeRing in
 def linearInr : Module.End K V →ₗ⁅K⁆ Affine K V where
   toFun u := ⟨0, u⟩; map_add' _ _ := Affine.ext (add_zero 0).symm rfl
   map_smul' _ _ := Affine.ext (smul_zero _).symm rfl; map_lie' {_ _} := Affine.ext (by simp) rfl
+
 /-- Definitional unfolding of `LieAlgebra.Affine.linearInr`. -/
 theorem linearInr_def (u : Module.End K V) : linearInr K V u = ⟨0, u⟩ := rfl
+
 @[simp, grind =] theorem linearInr_vec (u : Module.End K V) : (linearInr K V u).vec = 0 := rfl
+
 @[simp, grind =] theorem linearInr_lin (u : Module.End K V) : (linearInr K V u).lin = u := rfl
+
 @[simp, grind =] theorem lie_linearInr_translationInl (u : Module.End K V) (x : V) :
     ⁅linearInr K V u, translationInl K V x⁆ = translationInl K V (u x) := by ext <;> simp
+
 /-- Every element splits as `translationInl K V w.vec + linearInr K V w.lin`. -/
 theorem eq_translationInl_add_linearInr (w : Affine K V) :
     w = translationInl K V w.vec + linearInr K V w.lin := by ext <;> simp
@@ -149,19 +179,23 @@ def translationIdeal : LieIdeal K (Affine K V) where
   add_mem' h₁ h₂ := by simp [Set.mem_ofPred_eq.mp h₁, Set.mem_ofPred_eq.mp h₂]
   smul_mem' _ {_} h := by simp [Set.mem_ofPred_eq.mp h]
   lie_mem h := by simp [Set.mem_ofPred_eq.mp h]
+
 @[simp, grind =] theorem mem_translationIdeal_iff {w : Affine K V} :
     w ∈ translationIdeal K V ↔ w.lin = 0 := Iff.rfl
+
 /-- The translation ideal `translationIdeal K V` is abelian. -/
 instance instIsLieAbelianTranslationIdeal : IsLieAbelian (translationIdeal K V) where
   trivial w₁ w₂ := by
     have h₁ : w₁.1.lin = 0 := w₁.2; have h₂ : w₂.1.lin = 0 := w₂.2
     exact Subtype.ext (Affine.ext (by simp [h₁, h₂]) (by simp [h₁, h₂]))
+
 /-- The linear Lie subalgebra `{0} × Module.End K V` inside `LieAlgebra.Affine K V`. -/
 def linearSubalgebra : LieSubalgebra K (Affine K V) where
   carrier := {w | w.vec = 0}; zero_mem' := rfl
   add_mem' h₁ h₂ := by simp [Set.mem_ofPred_eq.mp h₁, Set.mem_ofPred_eq.mp h₂]
   smul_mem' _ {_} h := by simp [Set.mem_ofPred_eq.mp h]
   lie_mem' h₁ h₂ := by simp [Set.mem_ofPred_eq.mp h₁, Set.mem_ofPred_eq.mp h₂]
+
 @[simp, grind =] theorem mem_linearSubalgebra_iff {w : Affine K V} :
     w ∈ linearSubalgebra K V ↔ w.vec = 0 := Iff.rfl
 
@@ -174,19 +208,25 @@ def mulBilin : Affine K V →ₗ[K] Affine K V →ₗ[K] Affine K V where
       map_smul' := fun _ _ ↦ by ext <;> simp [LinearMap.comp_smul] }
   map_add' _ _ := by ext _ <;> simp [LinearMap.add_comp]
   map_smul' _ _ := by ext _ <;> simp [LinearMap.smul_comp]
+
 /-- Definitional unfolding of `LieAlgebra.Affine.mulBilin`. -/
 theorem mulBilin_def (w₁ w₂ : Affine K V) :
     mulBilin K V w₁ w₂ = ⟨w₁.lin w₂.vec, w₁.lin ∘ₗ w₂.lin⟩ := rfl
+
 @[simp, grind =] theorem mulBilin_vec (w₁ w₂ : Affine K V) :
     (mulBilin K V w₁ w₂).vec = w₁.lin w₂.vec := rfl
+
 @[simp, grind =] theorem mulBilin_lin (w₁ w₂ : Affine K V) :
     (mulBilin K V w₁ w₂).lin = w₁.lin ∘ₗ w₂.lin := rfl
+
 /-- `mulBilin K V` is associative. -/
 theorem isAssociative_mulBilin : LinearMap.IsAssociative (mulBilin K V) := fun _ _ _ ↦ by
   ext <;> simp [LinearMap.comp_assoc]
+
 /-- `mulBilin K V` is left-symmetric (left pre-Lie). -/
 theorem isLeftSymmetric_mulBilin : LinearMap.IsLeftSymmetric (mulBilin K V) :=
   LinearMap.isLeftSymmetric_of_isAssociative (isAssociative_mulBilin K V)
+
 /-- The commutator bracket of `mulBilin K V` coincides with `LieAlgebra.lieBracket K (Affine K V)`.
 -/
 theorem commBracket_mulBilin :
@@ -222,23 +262,30 @@ def adjointEquiv (a : V ≃ᵃ[K] V) : Affine K V ≃ₗ⁅K⁆ Affine K V where
   map_add' _ _ := Affine.ext (by simp; abel) (by ext v; simp)
   map_smul' _ _ := Affine.ext (by simp [smul_sub]) (by ext v; simp)
   map_lie' {_ _} := Affine.ext (by simp; abel) (by ext v; simp)
+
 /-- Definitional unfolding of `LieAlgebra.Affine.adjointEquiv`. -/
 theorem adjointEquiv_def (a : V ≃ᵃ[K] V) (w : Affine K V) :
     adjointEquiv a w =
       ⟨a.linear w.vec - a.linear (w.lin (a.linear.symm (a 0))),
         a.linear.toLinearMap ∘ₗ w.lin ∘ₗ a.linear.symm.toLinearMap⟩ := rfl
+
 @[simp, grind =] theorem adjointEquiv_vec (a : V ≃ᵃ[K] V) (w : Affine K V) :
     (adjointEquiv a w).vec = a.linear w.vec - a.linear (w.lin (a.linear.symm (a 0))) := rfl
+
 @[simp, grind =] theorem adjointEquiv_lin (a : V ≃ᵃ[K] V) (w : Affine K V) :
     (adjointEquiv a w).lin = a.linear.toLinearMap ∘ₗ w.lin ∘ₗ a.linear.symm.toLinearMap := rfl
+
 @[simp, grind =] theorem adjointEquiv_symm_vec (a : V ≃ᵃ[K] V) (w : Affine K V) :
     ((adjointEquiv a).symm w).vec = a.linear.symm w.vec + a.linear.symm (w.lin (a 0)) := rfl
+
 @[simp, grind =] theorem adjointEquiv_symm_lin (a : V ≃ᵃ[K] V) (w : Affine K V) :
     ((adjointEquiv a).symm w).lin =
       a.linear.symm.toLinearMap ∘ₗ w.lin ∘ₗ a.linear.toLinearMap := rfl
+
 @[simp, grind =] theorem adjointEquiv_one :
     adjointEquiv (1 : V ≃ᵃ[K] V) = (1 : Affine K V ≃ₗ⁅K⁆ Affine K V) :=
   LieEquiv.ext fun _ ↦ by apply Affine.ext <;> simp [AffineEquiv.one_def]
+
 @[simp, grind =] theorem adjointEquiv_mul (a b : V ≃ᵃ[K] V) :
     adjointEquiv (a * b) = adjointEquiv a * adjointEquiv b :=
   LieEquiv.ext fun w ↦ Affine.ext (by
@@ -248,6 +295,7 @@ theorem adjointEquiv_def (a : V ≃ᵃ[K] V) (w : Affine K V) :
     simp [map_add, map_sub]; abel)
     (by ext v
         change (b.linear.trans a.linear) (w.lin ((b.linear.trans a.linear).symm v)) = _; simp)
+
 @[simp, grind =] theorem adjointEquiv_inv (a : V ≃ᵃ[K] V) :
     adjointEquiv a⁻¹ = (adjointEquiv a).symm :=
   LieEquiv.ext fun _ ↦ Affine.ext
@@ -259,32 +307,43 @@ variable (K V) in
 -/
 def adjointHom : (V ≃ᵃ[K] V) →* (Affine K V ≃ₗ⁅K⁆ Affine K V) where
   toFun := adjointEquiv; map_one' := adjointEquiv_one; map_mul' := adjointEquiv_mul
+
 @[simp, grind =] theorem adjointHom_apply (a : V ≃ᵃ[K] V) :
     adjointHom K V a = adjointEquiv a := rfl
 
 /-- Rank-one endomorphism `y ↦ h y • x` for `h : Module.Dual K V` and `x : V`. -/
 def rankOneEnd (h : Module.Dual K V) (x : V) : Module.End K V := h.smulRight x
+
 /-- Definitional unfolding of `LieAlgebra.Affine.rankOneEnd`. -/
 theorem rankOneEnd_def (h : Module.Dual K V) (x : V) : rankOneEnd h x = h.smulRight x := rfl
+
 @[simp, grind =] theorem rankOneEnd_apply (h : Module.Dual K V) (x y : V) :
     rankOneEnd h x y = h y • x := rfl
+
 @[simp, grind =] theorem rankOneEnd_zero_left (x : V) :
     rankOneEnd (0 : Module.Dual K V) x = 0 := by ext y; simp
+
 @[simp, grind =] theorem rankOneEnd_zero_right (h : Module.Dual K V) :
     rankOneEnd h (0 : V) = 0 := by ext y; simp
+
 @[simp, grind =] theorem rankOneEnd_add_right (h : Module.Dual K V) (x₁ x₂ : V) :
     rankOneEnd h (x₁ + x₂) = rankOneEnd h x₁ + rankOneEnd h x₂ := by ext y; simp [smul_add]
+
 @[simp, grind =] theorem rankOneEnd_comp (h : Module.Dual K V) (x : V) (u : Module.End K V) :
     rankOneEnd h x ∘ₗ u = rankOneEnd (h ∘ₗ u) x := by ext y; simp
+
 @[simp, grind =] theorem comp_rankOneEnd (u : Module.End K V) (h : Module.Dual K V) (x : V) :
     u ∘ₗ rankOneEnd h x = rankOneEnd h (u x) := by ext y; simp [map_smul]
+
 @[simp, grind =] theorem dual_comp_rankOneEnd (α h : Module.Dual K V) (x : V) :
     α ∘ₗ rankOneEnd h x = α x • h := by ext y; simp [mul_comm]
+
 /-- Trace pairing `trace K V (rankOneEnd h x ∘ₗ u) = h (u x)`. -/
 @[grind =] theorem trace_rankOneEnd_comp [Module.Free K V] [Module.Finite K V]
     (h : Module.Dual K V) (x : V) (u : Module.End K V) :
     LinearMap.trace K V (rankOneEnd h x ∘ₗ u) = h (u x) := by
   rw [rankOneEnd_comp, rankOneEnd_def, LinearMap.trace_smulRight, LinearMap.comp_apply]
+
 /-- Trace pairing `trace K V (u ∘ₗ rankOneEnd h x) = h (u x)`. -/
 @[grind =] theorem trace_comp_rankOneEnd [Module.Free K V] [Module.Finite K V]
     (u : Module.End K V) (h : Module.Dual K V) (x : V) :
@@ -297,9 +356,11 @@ noncomputable def dualPairing (g : Module.Dual K V) (M : Module.End K V) :
   toFun w := g w.vec + LinearMap.trace K V (M ∘ₗ w.lin)
   map_add' _ _ := by simp only [add_vec, add_lin, map_add, LinearMap.comp_add]; abel
   map_smul' _ _ := by simp [LinearMap.comp_smul, mul_add]
+
 /-- Definitional unfolding of `LieAlgebra.Affine.dualPairing`. -/
 theorem dualPairing_def (g : Module.Dual K V) (M : Module.End K V) (w : Affine K V) :
     dualPairing g M w = g w.vec + LinearMap.trace K V (M ∘ₗ w.lin) := rfl
+
 @[simp, grind =] theorem dualPairing_apply (g : Module.Dual K V) (M : Module.End K V)
     (w : Affine K V) : dualPairing g M w = g w.vec + LinearMap.trace K V (M ∘ₗ w.lin) := rfl
 
@@ -363,6 +424,7 @@ noncomputable def dualPairingEquiv [Module.Free K V] [Module.Finite K V] :
       congr 1; conv_lhs => rw [hu_decomp]
       conv_rhs => rw [hu_decomp]
       simp only [hcs, map_sum, LinearMap.comp_smul, map_smul, hM_elem]
+
 @[simp, grind =] theorem dualPairingEquiv_apply [Module.Free K V] [Module.Finite K V]
     (p : Module.Dual K V × Module.End K V) : dualPairingEquiv K V p = dualPairing p.1 p.2 := rfl
 
@@ -372,30 +434,37 @@ def coadjointPair (a : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.End K V) :
   (p.1 ∘ₗ a.linear.symm.toLinearMap,
     a.linear.toLinearMap ∘ₗ p.2 ∘ₗ a.linear.symm.toLinearMap +
       rankOneEnd (p.1 ∘ₗ a.linear.symm.toLinearMap) (a 0))
+
 /-- Definitional unfolding of `LieAlgebra.Affine.coadjointPair`. -/
 theorem coadjointPair_def (a : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.End K V) :
     coadjointPair a p =
       (p.1 ∘ₗ a.linear.symm.toLinearMap,
         a.linear.toLinearMap ∘ₗ p.2 ∘ₗ a.linear.symm.toLinearMap +
           rankOneEnd (p.1 ∘ₗ a.linear.symm.toLinearMap) (a 0)) := rfl
+
 @[simp, grind =] theorem coadjointPair_fst (a : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.End K V) :
     (coadjointPair a p).1 = p.1 ∘ₗ a.linear.symm.toLinearMap := rfl
+
 @[simp, grind =] theorem coadjointPair_snd (a : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.End K V) :
     (coadjointPair a p).2 =
       a.linear.toLinearMap ∘ₗ p.2 ∘ₗ a.linear.symm.toLinearMap +
         rankOneEnd (p.1 ∘ₗ a.linear.symm.toLinearMap) (a 0) := rfl
+
 /-- Coadjoint action of `U : V ≃ₗ[K] V`: `(g, M) ↦ (g ∘ₗ U.symm, U ∘ₗ M ∘ₗ U.symm)`. -/
 @[simp, grind =] theorem coadjointPair_toAffineEquiv (U : V ≃ₗ[K] V) (g : Module.Dual K V)
     (M : Module.End K V) :
     coadjointPair U.toAffineEquiv (g, M) =
       (g ∘ₗ U.symm.toLinearMap, U.toLinearMap ∘ₗ M ∘ₗ U.symm.toLinearMap) := by
   have hlin : U.toAffineEquiv.linear = U := rfl; ext v <;> simp [hlin]
+
 /-- Coadjoint action of `AffineEquiv.vaddConst K x`: `(g, M) ↦ (g, M + rankOneEnd g x)`. -/
 @[simp, grind =] theorem coadjointPair_vaddConst (x : V) (g : Module.Dual K V)
     (M : Module.End K V) :
     coadjointPair (AffineEquiv.vaddConst K x) (g, M) = (g, M + rankOneEnd g x) := by ext v <;> simp
+
 @[simp, grind =] theorem coadjointPair_one (p : Module.Dual K V × Module.End K V) :
     coadjointPair (1 : V ≃ᵃ[K] V) p = p := by ext v <;> simp [AffineEquiv.one_def]
+
 /-- Left group-action law for `coadjointPair`. -/
 theorem coadjointPair_mul (a b : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.End K V) :
     coadjointPair (a * b) p = coadjointPair a (coadjointPair b p) := by
@@ -406,6 +475,7 @@ theorem coadjointPair_mul (a b : V ≃ᵃ[K] V) (p : Module.Dual K V × Module.E
       Function.comp_apply, affineEquiv_apply_eq a (b 0), LinearMap.add_apply,
       LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       LinearEquiv.symm_trans_apply, rankOneEnd_apply, map_add, map_smul, smul_add]; abel
+
 /-- Exact duality between `coadjointPair` and `adjointEquiv` under `dualPairing`. -/
 theorem dualPairing_coadjointPair [Module.Free K V] [Module.Finite K V] (a : V ≃ᵃ[K] V)
     (g : Module.Dual K V) (M : Module.End K V) (w : Affine K V) :
@@ -431,11 +501,14 @@ variable {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 noncomputable def coboundaryForm (g : Module.Dual K V) (M : Module.End K V) :
     LinearMap.BilinForm K (Affine K V) :=
   -(LieAlgebra.lieBracket K (Affine K V)).compr₂ (dualPairing g M)
+
 /-- Definitional unfolding of `LieAlgebra.Affine.coboundaryForm`. -/
 theorem coboundaryForm_def (g : Module.Dual K V) (M : Module.End K V) :
     coboundaryForm g M = -(LieAlgebra.lieBracket K (Affine K V)).compr₂ (dualPairing g M) := rfl
+
 @[simp, grind =] theorem coboundaryForm_apply (g : Module.Dual K V) (M : Module.End K V)
     (w₁ w₂ : Affine K V) : coboundaryForm g M w₁ w₂ = -dualPairing g M ⁅w₁, w₂⁆ := rfl
+
 /-- Expanded component formula for `coboundaryForm g M`. -/
 theorem coboundaryForm_apply_expanded (g : Module.Dual K V) (M : Module.End K V)
     (w₁ w₂ : Affine K V) :
@@ -443,9 +516,11 @@ theorem coboundaryForm_apply_expanded (g : Module.Dual K V) (M : Module.End K V)
       -g (w₁.lin w₂.vec - w₂.lin w₁.vec) -
         LinearMap.trace K V (M ∘ₗ (w₁.lin ∘ₗ w₂.lin - w₂.lin ∘ₗ w₁.lin)) := by
   simp only [coboundaryForm_apply, dualPairing_apply, lie_vec, lie_lin, neg_add, sub_eq_add_neg]
+
 /-- `coboundaryForm g M` is alternating. -/
 theorem isAlt_coboundaryForm (g : Module.Dual K V) (M : Module.End K V) :
     (coboundaryForm g M).IsAlt := fun _ ↦ by simp
+
 /-- `coboundaryForm g M` is a scalar-valued Lie $2$-cocycle. -/
 theorem isLieTwoCocycle_coboundaryForm (g : Module.Dual K V) (M : Module.End K V) :
     (coboundaryForm g M).IsLieTwoCocycle := by
@@ -459,6 +534,7 @@ theorem isLieTwoCocycle_coboundaryForm (g : Module.Dual K V) (M : Module.End K V
       -dualPairing g M ⁅⁅z, x⁆, y⁆ =
       -dualPairing g M (⁅⁅x, y⁆, z⁆ + ⁅⁅y, z⁆, x⁆ + ⁅⁅z, x⁆, y⁆) by simp only [map_add]; abel,
     hsum, map_zero, neg_zero]
+
 /-- On a finite free module, `(x, u)` lies in the radical `(coboundaryForm g M).orthogonal ⊤`
 if and only if `g ∘ₗ u = 0` and `M ∘ₗ u - u ∘ₗ M = rankOneEnd g x`. -/
 theorem mem_ker_coboundaryForm_iff [Module.Free K V] [Module.Finite K V]
@@ -637,16 +713,21 @@ variable {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 /-- The `k`-th Krylov covector `g ∘ₗ M ^ k : Module.Dual K V`. -/
 def krylovCovector (g : Module.Dual K V) (M : Module.End K V) (k : ℕ) : Module.Dual K V :=
   g ∘ₗ (M ^ k)
+
 /-- Definitional unfolding of `LieAlgebra.Affine.krylovCovector`. -/
 theorem krylovCovector_def (g : Module.Dual K V) (M : Module.End K V) (k : ℕ) :
     krylovCovector g M k = g ∘ₗ (M ^ k) := rfl
+
 @[simp, grind =] theorem krylovCovector_apply (g : Module.Dual K V) (M : Module.End K V)
     (k : ℕ) (v : V) : krylovCovector g M k v = g ((M ^ k) v) := rfl
+
 @[simp, grind =] theorem krylovCovector_zero (g : Module.Dual K V) (M : Module.End K V) :
     krylovCovector g M 0 = g := by ext v; simp
+
 @[simp, grind =] theorem krylovCovector_succ (g : Module.Dual K V) (M : Module.End K V) (k : ℕ) :
     krylovCovector g M (k + 1) = krylovCovector g M k ∘ₗ M := by
   ext v; simp [krylovCovector_apply, pow_succ]
+
 /-- Linear conjugation equivariance of Krylov covectors. -/
 theorem krylovCovector_conj (U : V ≃ₗ[K] V) (g : Module.Dual K V) (M : Module.End K V) (k : ℕ) :
     krylovCovector (g ∘ₗ U.symm.toLinearMap) (U.toLinearMap ∘ₗ M ∘ₗ U.symm.toLinearMap) k =
@@ -654,6 +735,7 @@ theorem krylovCovector_conj (U : V ≃ₗ[K] V) (g : Module.Dual K V) (M : Modul
   induction k with
   | zero => simp
   | succ k ih => rw [krylovCovector_succ, ih, krylovCovector_succ]; ext v; simp
+
 /-- Unitriangular translation-shear law:
 `krylovCovector g (M + rankOneEnd g x) k - krylovCovector g M k` lies in the span of
 `{krylovCovector g M j | j < k}`. -/
@@ -955,19 +1037,26 @@ variable (K : Type*) [CommRing K]
 
 /-- Standard coordinate covector `v ↦ v 0` on `Fin 2 → K`. -/
 def stdCyclicCovector : Module.Dual K (Fin 2 → K) := LinearMap.proj (0 : Fin 2)
+
 /-- Definitional unfolding of `LieAlgebra.Affine.stdCyclicCovector`. -/
 theorem stdCyclicCovector_def : stdCyclicCovector K = LinearMap.proj (0 : Fin 2) := rfl
+
 @[simp, grind =] theorem stdCyclicCovector_apply (v : Fin 2 → K) :
     stdCyclicCovector K v = v 0 := rfl
+
 /-- Standard cyclic nilpotent Jordan shift `![v 0, v 1] ↦ ![v 1, 0]` on `Fin 2 → K`. -/
 def stdShiftEnd : Module.End K (Fin 2 → K) where
   toFun v := ![v 1, 0]
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 /-- Definitional unfolding of `LieAlgebra.Affine.stdShiftEnd`. -/
 theorem stdShiftEnd_def (v : Fin 2 → K) : stdShiftEnd K v = ![v 1, 0] := rfl
+
 @[simp, grind =] theorem stdShiftEnd_apply_zero (v : Fin 2 → K) : (stdShiftEnd K v) 0 = v 1 := rfl
+
 @[simp, grind =] theorem stdShiftEnd_apply_one (v : Fin 2 → K) : (stdShiftEnd K v) 1 = 0 := rfl
+
 /-- The first two Krylov covectors of `(stdCyclicCovector K, stdShiftEnd K)` on `Fin 2 → K` are
 linearly independent over any commutative ring `K`. -/
 theorem linearIndependent_krylovCovector_stdCyclicCovector_stdShiftEnd :
@@ -992,6 +1081,7 @@ theorem isSymplecticLieAlgebra_stdCyclicCovector_stdShiftEnd (K : Type*) [Field 
   rw [isSymplecticLieAlgebra_coboundaryForm_iff_linearIndependent_krylovCovector]
   let e : Fin (Module.finrank K (Fin 2 → K)) ≃ Fin 2 := finCongr (Module.finrank_fin_fun K)
   exact (linearIndependent_krylovCovector_stdCyclicCovector_stdShiftEnd K).comp e e.injective
+
 /-- Negative witness: over any field `K`, `coboundaryForm (stdCyclicCovector K) 0` on
 `LieAlgebra.Affine K (Fin 2 → K)` is degenerate. -/
 theorem not_nondegenerate_coboundaryForm_zero_end (K : Type*) [Field K] :

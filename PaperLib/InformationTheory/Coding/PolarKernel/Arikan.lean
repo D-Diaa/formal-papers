@@ -230,7 +230,9 @@ theorem arikanCheckNodeP_def (a b : ℝ) (v : ZMod 2) :
     arikanCheckNodeP a b v = (if v = 0 then 1 else -1) * a + b := (rfl)
 
 private lemma zmod_two_ite_zero : (if (0 : ZMod 2) = 0 then (1 : ℝ) else -1) = 1 := rfl
+
 private lemma zmod_two_ite_one : (if (1 : ZMod 2) = 0 then (1 : ℝ) else -1) = -1 := by simp
+
 private lemma zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x <;> [exact Or.inl rfl; exact Or.inr rfl]
 

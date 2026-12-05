@@ -422,12 +422,16 @@ private lemma exists_init_vertex_of_five_le_oreCommonMin {G : SimpleGraph V}
 
 private noncomputable def layerOne (G : SimpleGraph V) (D : Finset V) : Finset V := by
   classical exact Finset.univ.filter (fun u ↦ u ∉ D ∧ ∃ d ∈ D, G.Adj d u)
+
 private noncomputable def layerTwo (G : SimpleGraph V) (D : Finset V) : Finset V := by
   classical exact Finset.univ.filter (fun u ↦ u ∉ D ∧ ¬ ∃ d ∈ D, G.Adj d u)
+
 private lemma mem_layerOne_iff {G : SimpleGraph V} {D : Finset V} {u : V} :
     u ∈ layerOne G D ↔ u ∉ D ∧ ∃ d ∈ D, G.Adj d u := by classical simp [layerOne]
+
 private lemma mem_layerTwo_iff {G : SimpleGraph V} {D : Finset V} {u : V} :
     u ∈ layerTwo G D ↔ u ∉ D ∧ ¬ ∃ d ∈ D, G.Adj d u := by classical simp [layerTwo]
+
 private lemma layerTwo_subset_of_subset {G : SimpleGraph V} {D₁ D₂ : Finset V}
     (hsub : D₁ ⊆ D₂) : layerTwo G D₂ ⊆ layerTwo G D₁ := fun _ hz ↦
   let ⟨h1, h2⟩ := mem_layerTwo_iff.mp hz
@@ -1052,14 +1056,20 @@ private lemma buildGoodDomTree {G : SimpleGraph V} [DecidableRel G.Adj]
       _ = 6 * Fintype.card V := by rw [← Nat.mul_add, Nat.sub_add_cancel hN2_univ]
 
 private def auxA (i : Fin 4) : Fin 8 := ⟨i.val, by omega⟩
+
 private def auxCross (k : Fin 4) : Fin 8 := ⟨k.val + 4, by omega⟩
+
 private abbrev auxG : Fin 8 := 7
+
 private lemma auxCross_ne_auxA (k i : Fin 4) : auxCross k ≠ auxA i := by
   intro h; have := congrArg Fin.val h; simp [auxCross, auxA] at this; omega
+
 private lemma auxA_ne_auxG (i : Fin 4) : auxA i ≠ auxG := by
   intro h; have := congrArg Fin.val h; simp [auxA, auxG] at this; omega
+
 private lemma auxA_inj {i j : Fin 4} (h : auxA i = auxA j) : i = j :=
   Fin.ext (by simpa [auxA] using congrArg Fin.val h)
+
 private lemma auxCross_inj {i j : Fin 4} (h : auxCross i = auxCross j) : i = j :=
   Fin.ext (by have := congrArg Fin.val h; simp [auxCross] at this; omega)
 

@@ -701,6 +701,7 @@ theorem harmonicForms.poincarePairing_hodgeStar_self_nonneg
   · have _ : NeZero m := ⟨hm⟩
     rw [harmonicForms.poincarePairing_hodgeStar_eq_integralTopForm]
     exact RoughForm.integralTopForm_inner_self_smul_riemannianVolumeForm_nonneg o α.1.1
+
 /-- On a compact Hausdorff boundaryless oriented Riemannian manifold of positive dimension `m ≥ 1`,
 `⟨[α], [⋆_o α]_c⟩_M = 0` if and only if `α = 0`. -/
 theorem harmonicForms.poincarePairing_hodgeStar_self_eq_zero_iff [NeZero m]

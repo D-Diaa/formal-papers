@@ -241,84 +241,111 @@ section CoupledSlowWitness
 $\mathbb{R}^2$. -/
 def coupledSlowDomainEmbed : ℝ × (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
   (fst ℝ ℝ (ℝ × ℝ)).prod ((fst ℝ ℝ ℝ).comp (snd ℝ ℝ (ℝ × ℝ)))
+
 /-- Definitional expansion of `Dynamics.coupledSlowDomainEmbed`. -/
 lemma coupledSlowDomainEmbed_def :
     coupledSlowDomainEmbed = (fst ℝ ℝ (ℝ × ℝ)).prod ((fst ℝ ℝ ℝ).comp (snd ℝ ℝ (ℝ × ℝ))) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowDomainEmbed`. -/
 @[simp, grind =]
 lemma coupledSlowDomainEmbed_apply (v : ℝ × (ℝ × ℝ)) :
     coupledSlowDomainEmbed v = (v.1, v.2.1) := rfl
+
 /-- Boundary-coupled evolution operator $\mathcal{F}((u, (y, z)), p) = (0, -z + 2 p u^2)$. -/
 def coupledSlowEvolutionOp (vp : (ℝ × (ℝ × ℝ)) × ℝ) : ℝ × ℝ :=
   (0, -vp.1.2.2 + 2 * vp.2 * vp.1.1 ^ 2)
+
 /-- Definitional expansion of `Dynamics.coupledSlowEvolutionOp`. -/
 lemma coupledSlowEvolutionOp_def :
     coupledSlowEvolutionOp = fun vp ↦ (0, -vp.1.2.2 + 2 * vp.2 * vp.1.1 ^ 2) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowEvolutionOp` on pairs `(v, p)`. -/
 @[simp, grind =]
 lemma coupledSlowEvolutionOp_apply (v : ℝ × (ℝ × ℝ)) (p : ℝ) :
     coupledSlowEvolutionOp (v, p) = (0, -v.2.2 + 2 * p * v.1 ^ 2) := rfl
+
 /-- Nonlinear boundary operator $\mathcal{B}((u, (y, z)), p) = z - y - p u^2$. -/
 def coupledSlowBoundaryOp (vp : (ℝ × (ℝ × ℝ)) × ℝ) : ℝ :=
   vp.1.2.2 - vp.1.2.1 - vp.2 * vp.1.1 ^ 2
+
 /-- Definitional expansion of `Dynamics.coupledSlowBoundaryOp`. -/
 lemma coupledSlowBoundaryOp_def :
     coupledSlowBoundaryOp = fun vp ↦ vp.1.2.2 - vp.1.2.1 - vp.2 * vp.1.1 ^ 2 := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowBoundaryOp` on pairs `(v, p)`. -/
 @[simp, grind =]
 lemma coupledSlowBoundaryOp_apply (v : ℝ × (ℝ × ℝ)) (p : ℝ) :
     coupledSlowBoundaryOp (v, p) = v.2.2 - v.2.1 - p * v.1 ^ 2 := rfl
+
 /-- Amplitude gauge $\Pi_V(u, (y, z)) = u$ on $\mathbb{R} \times \mathbb{R}^2$. -/
 def coupledSlowAmpGauge : ℝ × (ℝ × ℝ) →L[ℝ] ℝ := fst ℝ ℝ (ℝ × ℝ)
+
 /-- Definitional expansion of `Dynamics.coupledSlowAmpGauge`. -/
 lemma coupledSlowAmpGauge_def : coupledSlowAmpGauge = fst ℝ ℝ (ℝ × ℝ) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowAmpGauge`. -/
 @[simp, grind =]
 lemma coupledSlowAmpGauge_apply (v : ℝ × (ℝ × ℝ)) : coupledSlowAmpGauge v = v.1 := rfl
+
 /-- Ambient spectral projection $\Pi_W(u, y) = u$ on $\mathbb{R} \times \mathbb{R}$. -/
 def coupledSlowSpectralProj : ℝ × ℝ →L[ℝ] ℝ := fst ℝ ℝ ℝ
+
 /-- Definitional expansion of `Dynamics.coupledSlowSpectralProj`. -/
 lemma coupledSlowSpectralProj_def : coupledSlowSpectralProj = fst ℝ ℝ ℝ := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowSpectralProj`. -/
 @[simp, grind =]
 lemma coupledSlowSpectralProj_apply (w : ℝ × ℝ) : coupledSlowSpectralProj w = w.1 := rfl
+
 /-- Equilibrium embedding $\iota_V(u) = (u, (0, 0))$ into $\mathbb{R} \times \mathbb{R}^2$. -/
 def coupledSlowEquilEmbed : ℝ →L[ℝ] ℝ × (ℝ × ℝ) := inl ℝ ℝ (ℝ × ℝ)
+
 /-- Definitional expansion of `Dynamics.coupledSlowEquilEmbed`. -/
 lemma coupledSlowEquilEmbed_def : coupledSlowEquilEmbed = inl ℝ ℝ (ℝ × ℝ) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowEquilEmbed`. -/
 @[simp, grind =]
 lemma coupledSlowEquilEmbed_apply (u : ℝ) : coupledSlowEquilEmbed u = (u, (0, 0)) := rfl
+
 /-- Critical linearization $L_u(w_1, (w_2, w_3)) = (0, -w_3)$. -/
 def coupledSlowLinearOp (_ : ℝ) : ℝ × (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
   (inr ℝ ℝ ℝ).comp ((-snd ℝ ℝ ℝ).comp (snd ℝ ℝ (ℝ × ℝ)))
+
 /-- Definitional expansion of `Dynamics.coupledSlowLinearOp`. -/
 lemma coupledSlowLinearOp_def :
     coupledSlowLinearOp = fun _ ↦ (inr ℝ ℝ ℝ).comp ((-snd ℝ ℝ ℝ).comp (snd ℝ ℝ (ℝ × ℝ))) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowLinearOp`. -/
 @[simp, grind =]
 lemma coupledSlowLinearOp_apply (u : ℝ) (v : ℝ × (ℝ × ℝ)) :
     coupledSlowLinearOp u v = (0, -v.2.2) := rfl
+
 /-- Exact curved slow-manifold chart $\Phi(u, p) = (u, (p u^2, 2 p u^2))$. -/
 def coupledSlowChartMap (up : ℝ × ℝ) : ℝ × (ℝ × ℝ) :=
   (up.1, (up.2 * up.1 ^ 2, 2 * up.2 * up.1 ^ 2))
+
 /-- Definitional expansion of `Dynamics.coupledSlowChartMap`. -/
 lemma coupledSlowChartMap_def :
     coupledSlowChartMap = fun up ↦ (up.1, (up.2 * up.1 ^ 2, 2 * up.2 * up.1 ^ 2)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowChartMap` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma coupledSlowChartMap_apply (u p : ℝ) :
     coupledSlowChartMap (u, p) = (u, (p * u ^ 2, 2 * p * u ^ 2)) := rfl
+
 /-- Exact reduced vector field $g(u, p) = 0$ on the curved slow manifold. -/
 def coupledSlowReducedField (_ : ℝ × ℝ) : ℝ := 0
+
 /-- Definitional expansion of `Dynamics.coupledSlowReducedField`. -/
 lemma coupledSlowReducedField_def : coupledSlowReducedField = fun _ ↦ 0 := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowReducedField` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma coupledSlowReducedField_apply (u p : ℝ) : coupledSlowReducedField (u, p) = 0 := rfl
 
 private def coupledSlowBoundaryLinear : ℝ × (ℝ × ℝ) →L[ℝ] ℝ :=
   ((snd ℝ ℝ ℝ) - (fst ℝ ℝ ℝ)).comp (snd ℝ ℝ (ℝ × ℝ))
+
 private lemma hasFDerivAt_coupledSlowBoundaryOp_zero (u : ℝ) :
     HasFDerivAt (fun v : ℝ × (ℝ × ℝ) ↦ coupledSlowBoundaryOp (v, 0))
       coupledSlowBoundaryLinear (coupledSlowEquilEmbed u) := by
@@ -553,30 +580,41 @@ section DriftSlowWitness
 
 /-- Nonzero-slow-drift planar evolution operator $\mathcal{F}((u, y), p) = (p, -y)$. -/
 def driftSlowEvolutionOp (vp : (ℝ × ℝ) × ℝ) : ℝ × ℝ := (vp.2, -vp.1.2)
+
 /-- Definitional expansion of `Dynamics.driftSlowEvolutionOp`. -/
 lemma driftSlowEvolutionOp_def : driftSlowEvolutionOp = fun vp ↦ (vp.2, -vp.1.2) := rfl
+
 /-- Pointwise evaluation of `Dynamics.driftSlowEvolutionOp` on pairs `(v, p)`. -/
 @[simp, grind =]
 lemma driftSlowEvolutionOp_apply (v : ℝ × ℝ) (p : ℝ) :
     driftSlowEvolutionOp (v, p) = (p, -v.2) := rfl
+
 /-- Critical fast-damping linear operator $L_u(w_1, w_2) = (0, -w_2)$ on $\mathbb{R}^2$. -/
 def driftSlowLinearOp (_ : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ := (inr ℝ ℝ ℝ).comp (-snd ℝ ℝ ℝ)
+
 /-- Definitional expansion of `Dynamics.driftSlowLinearOp`. -/
 lemma driftSlowLinearOp_def : driftSlowLinearOp = fun _ ↦ (inr ℝ ℝ ℝ).comp (-snd ℝ ℝ ℝ) := rfl
+
 /-- Pointwise evaluation of `Dynamics.driftSlowLinearOp`. -/
 @[simp, grind =]
 lemma driftSlowLinearOp_apply (u : ℝ) (v : ℝ × ℝ) : driftSlowLinearOp u v = (0, -v.2) := rfl
+
 /-- Exact slow-manifold chart $\Phi(u, p) = (u, 0)$ for the nonzero-slow-drift system. -/
 def driftSlowChartMap (up : ℝ × ℝ) : ℝ × ℝ := (up.1, 0)
+
 /-- Definitional expansion of `Dynamics.driftSlowChartMap`. -/
 lemma driftSlowChartMap_def : driftSlowChartMap = fun up ↦ (up.1, 0) := rfl
+
 /-- Pointwise evaluation of `Dynamics.driftSlowChartMap` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma driftSlowChartMap_apply (u p : ℝ) : driftSlowChartMap (u, p) = (u, 0) := rfl
+
 /-- Exact nonzero-drift reduced vector field $g(u, p) = p$. -/
 def driftSlowReducedField (up : ℝ × ℝ) : ℝ := up.2
+
 /-- Definitional expansion of `Dynamics.driftSlowReducedField`. -/
 lemma driftSlowReducedField_def : driftSlowReducedField = fun up ↦ up.2 := rfl
+
 /-- Pointwise evaluation of `Dynamics.driftSlowReducedField` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma driftSlowReducedField_apply (u p : ℝ) : driftSlowReducedField (u, p) = p := rfl

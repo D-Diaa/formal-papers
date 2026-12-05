@@ -47,60 +47,83 @@ section CommutatorHelpers
 private abbrev comm {B : Type*} [Ring B] (a b : B) : B := a * b - b * a
 
 private lemma comm_self {B : Type*} [Ring B] (a : B) : comm a a = 0 := sub_self _
+
 private lemma comm_anticomm {B : Type*} [Ring B] (a b : B) : comm a b = -comm b a := by
   simp only [comm]; abel
+
 private lemma comm_add_left {B : Type*} [Ring B] (a b c : B) :
     comm (a + b) c = comm a c + comm b c := by simp only [comm]; noncomm_ring
+
 private lemma comm_add_right {B : Type*} [Ring B] (a b c : B) :
     comm a (b + c) = comm a b + comm a c := by simp only [comm]; noncomm_ring
+
 private lemma comm_sub_left {B : Type*} [Ring B] (a b c : B) :
     comm (a - b) c = comm a c - comm b c := by simp only [comm]; noncomm_ring
+
 private lemma comm_sub_right {B : Type*} [Ring B] (a b c : B) :
     comm a (b - c) = comm a b - comm a c := by simp only [comm]; noncomm_ring
+
 private lemma comm_neg_left {B : Type*} [Ring B] (a b : B) : comm (-a) b = -comm a b := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_neg_right {B : Type*} [Ring B] (a b : B) : comm a (-b) = -comm a b := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_smul_left {B : Type*} [Ring B] [Algebra ℂ B] (c : ℂ) (a b : B) :
     comm (c • a) b = c • comm a b := by
   simp only [comm, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub]
+
 private lemma comm_smul_right {B : Type*} [Ring B] [Algebra ℂ B] (c : ℂ) (a b : B) :
     comm a (c • b) = c • comm a b := by
   simp only [comm, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub]
+
 private lemma comm_zero_left {B : Type*} [Ring B] (b : B) : comm 0 b = 0 := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_zero_right {B : Type*} [Ring B] (a : B) : comm a 0 = 0 := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_mul_left {B : Type*} [Ring B] (a b c : B) :
     comm (a * b) c = a * comm b c + comm a c * b := by simp only [comm]; noncomm_ring
+
 private lemma comm_mul_right {B : Type*} [Ring B] (a b c : B) :
     comm a (b * c) = comm a b * c + b * comm a c := by simp only [comm]; noncomm_ring
+
 private lemma jacobi {B : Type*} [Ring B] (a b c : B) :
     comm a (comm b c) = comm (comm a b) c + comm b (comm a c) := by
   simp only [comm]; noncomm_ring
+
 private lemma jacobi_left {B : Type*} [Ring B] (a b c : B) :
     comm (comm a b) c = comm a (comm b c) - comm b (comm a c) := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_sq_left {B : Type*} [Ring B] (a b : B) :
     comm (a ^ 2) b = a * comm a b + comm a b * a := by rw [sq, comm_mul_left]
+
 private lemma two_c_smul {B : Type*} [Ring B] [Algebra ℂ B] (x : B) : (2 : ℂ) • x = x + x := by
   rw [← one_add_one_eq_two, add_smul, one_smul]
+
 private lemma half_mul_two : ((1 : ℂ) / 2) * 2 = 1 := by norm_num
+
 private lemma two_mul_half : (2 : ℂ) * ((1 : ℂ) / 2) = 1 := by norm_num
+
 private lemma eq_zero_of_two_smul {B : Type*} [Ring B] [Algebra ℂ B] {x : B}
     (h : (2 : ℂ) • x = 0) : x = 0 := by
   have h1 := congr_arg (fun z : B ↦ ((1 : ℂ) / 2) • z) h
   simpa only [smul_smul, half_mul_two, one_smul, smul_zero] using h1
+
 private lemma eq_zero_of_succ_nsmul {B : Type*} [Ring B] [Algebra ℂ B] {x : B} (n : ℕ)
     (h : (n + 1) • x = 0) : x = 0 := by
   have h1 : (((n + 1 : ℕ) : ℂ)) • x = 0 := by rwa [Nat.cast_smul_eq_nsmul]
   have hne : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
   have h2 := congr_arg (fun z : B ↦ (((n + 1 : ℕ) : ℂ)⁻¹) • z) h1
   simpa only [smul_smul, inv_mul_cancel₀ hne, one_smul, smul_zero] using h2
+
 private lemma half_comm_t_comm {B : Type*} [Ring B] [Algebra ℂ B] (t a b : B) :
     ((1 : ℂ) / 2) • comm t (comm a b) =
       comm (((1 : ℂ) / 2) • comm t a) b + comm a (((1 : ℂ) / 2) • comm t b) := by
   rw [jacobi, smul_add, comm_smul_left, comm_smul_right]
+
 private lemma half_comm_t_mul {B : Type*} [Ring B] [Algebra ℂ B] (t a b : B) :
     ((1 : ℂ) / 2) • comm t (a * b) =
       (((1 : ℂ) / 2) • comm t a) * b + a * (((1 : ℂ) / 2) • comm t b) := by

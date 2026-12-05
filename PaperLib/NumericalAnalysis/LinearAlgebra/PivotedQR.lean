@@ -140,18 +140,23 @@ variable {A : Matrix (Fin m) (Fin n) 𝕜} {π : Equiv.Perm (Fin n)}
 
 /-- Unitary group membership of `Q` in `A.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.unitary_mem (h : A.IsColPivotedQR π Q R) : Q ∈ unitaryGroup (Fin m) 𝕜 := h.1
+
 /-- Upper trapezoidality of `R` in `A.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.isUpperTrapezoidal (h : A.IsColPivotedQR π Q R) : R.IsUpperTrapezoidal :=
   h.2.1
+
 /-- Nonnegativity of diagonal entries of `R` in `A.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.diag_nonneg (h : A.IsColPivotedQR π Q R) (i : Fin m) (j : Fin n)
     (hij : (i : ℕ) = (j : ℕ)) : 0 ≤ R i j := h.2.2.1 i j hij
+
 /-- Submatrix factorization identity `A.submatrix id π = Q * R`. -/
 theorem IsColPivotedQR.submatrix_eq (h : A.IsColPivotedQR π Q R) : A.submatrix id π = Q * R :=
   h.2.2.2.1
+
 /-- Permutation-matrix product form `A * (π⁻¹).permMatrix 𝕜 = Q * R` of `A.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.mul_perm_eq (h : A.IsColPivotedQR π Q R) :
     A * (π⁻¹).permMatrix 𝕜 = Q * R := by rw [← submatrix_id_perm_eq_mul_permMatrix, h.submatrix_eq]
+
 /-- Golub dominant-tail column inequality of `A.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.tail_norm_sq_le (h : A.IsColPivotedQR π Q R) (i : Fin m) (j k : Fin n)
     (hij : (i : ℕ) = (j : ℕ)) (hjk : (j : ℕ) ≤ (k : ℕ)) :
@@ -169,6 +174,7 @@ theorem IsColPivotedQR.norm_entry_le_diag (h : A.IsColPivotedQR π Q R) {i r : F
     (Finset.single_le_sum (fun s _ ↦ sq_nonneg ‖R s k‖) hmem).trans
       (h.tail_norm_sq_le i j k hij hjk)
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
+
 /-- **Pivot monotonicity**: diagonal pivot norms of `R` are antitone (`‖R k₂ k₂‖ ≤ ‖R k₁ k₁‖` for
 `k₁ ≤ k₂ < min m n`). -/
 theorem IsColPivotedQR.norm_diag_antitone (h : A.IsColPivotedQR π Q R) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
@@ -176,6 +182,7 @@ theorem IsColPivotedQR.norm_diag_antitone (h : A.IsColPivotedQR π Q R) {k₁ k�
     ‖R ⟨k₂, hk₂m⟩ ⟨k₂, hk₂n⟩‖ ≤
       ‖R ⟨k₁, lt_of_le_of_lt hk hk₂m⟩ ⟨k₁, lt_of_le_of_lt hk hk₂n⟩‖ :=
   h.norm_entry_le_diag rfl hk hk
+
 /-- **Rank preservation**: in any Golub column-pivoted QR factorization `A.IsColPivotedQR π Q R`,
 `A.rank = R.rank`. -/
 theorem IsColPivotedQR.rank_eq (h : A.IsColPivotedQR π Q R) : A.rank = R.rank := by
@@ -190,6 +197,7 @@ theorem IsColPivotedQR.rank_eq (h : A.IsColPivotedQR π Q R) : A.rank = R.rank :
       mem_unitaryGroup_iff'.mp h.unitary_mem, Matrix.one_mul]
   exact le_antisymm (hQR_A ▸ (rank_mul_le_right Q _).trans (rank_mul_le_left R _))
     (hQA_R ▸ (rank_mul_le_right Qᴴ _).trans (rank_mul_le_left A _))
+
 /-- **Rank revelation (trailing submatrix vanishing)**: if `R ⟨r, hr_m⟩ ⟨r, hr_n⟩ = 0`, then
 `R i k = 0` for all `i : Fin m` and `k : Fin n` with `r ≤ (i : ℕ)` and `r ≤ (k : ℕ)`. -/
 theorem IsColPivotedQR.eq_zero_of_diag_eq_zero (h : A.IsColPivotedQR π Q R) {r : ℕ}
@@ -198,6 +206,7 @@ theorem IsColPivotedQR.eq_zero_of_diag_eq_zero (h : A.IsColPivotedQR π Q R) {r 
   have hle : ‖R i k‖ ≤ 0 := by
     simpa [hzero] using h.norm_entry_le_diag (i := ⟨r, hr_m⟩) (j := ⟨r, hr_n⟩) rfl hk hi
   exact norm_le_zero_iff.mp hle
+
 /-- If `R ⟨r, hr_m⟩ ⟨r, hr_n⟩ = 0`, then every row `i` of `R` with `r ≤ (i : ℕ)` vanishes
 identically across all columns `k : Fin n`. -/
 theorem IsColPivotedQR.row_eq_zero_of_diag_eq_zero (h : A.IsColPivotedQR π Q R) {r : ℕ}
@@ -206,6 +215,7 @@ theorem IsColPivotedQR.row_eq_zero_of_diag_eq_zero (h : A.IsColPivotedQR π Q R)
   rcases lt_or_ge (k : ℕ) r with hlt | hge
   · exact isUpperTrapezoidal_iff.mp h.isUpperTrapezoidal i k (lt_of_lt_of_le hlt hi)
   · exact h.eq_zero_of_diag_eq_zero hzero hi hge
+
 /-- **Rank revelation**: if the `r`-th diagonal pivot `R ⟨r, hr_m⟩ ⟨r, hr_n⟩` vanishes, then
 `A.rank ≤ r`. -/
 theorem IsColPivotedQR.rank_le_of_diag_eq_zero (h : A.IsColPivotedQR π Q R) {r : ℕ}
@@ -224,6 +234,7 @@ theorem IsColPivotedQR.rank_le_of_diag_eq_zero (h : A.IsColPivotedQR π Q R) {r 
       simp [E, ne_of_gt (lt_of_lt_of_le t.isLt hge)]
   rw [h.rank_eq, hR_fac]
   exact (rank_mul_le_left E U).trans (by simpa using E.rank_le_card_width)
+
 /-- Contrapositive rank revelation: every pivot index `k < A.rank` is strictly positive in `𝕜`. -/
 theorem IsColPivotedQR.diag_pos_of_lt_rank (h : A.IsColPivotedQR π Q R) {k : ℕ}
     (hk : k < A.rank) :
@@ -275,6 +286,7 @@ theorem IsColPivotedQR.abs_diag_antitone {A : Matrix (Fin m) (Fin n) ℝ} {π : 
     |R ⟨k₂, hk₂m⟩ ⟨k₂, hk₂n⟩| ≤
       |R ⟨k₁, lt_of_le_of_lt hk hk₂m⟩ ⟨k₁, lt_of_le_of_lt hk hk₂n⟩| := by
   simpa only [Real.norm_eq_abs] using h.norm_diag_antitone hk hk₂m hk₂n
+
 /-- Over `ℝ`, diagonal pivots of `R` are nonnegative and antitone (`R k₂ k₂ ≤ R k₁ k₁`). -/
 theorem IsColPivotedQR.real_diag_antitone {A : Matrix (Fin m) (Fin n) ℝ} {π : Equiv.Perm (Fin n)}
     {Q : Matrix (Fin m) (Fin m) ℝ} {R : Matrix (Fin m) (Fin n) ℝ}
@@ -292,12 +304,14 @@ theorem IsColPivotedQR.abs_det_eq_prod_abs_diag {A : Matrix (Fin q) (Fin q) ℝ}
     {π : Equiv.Perm (Fin q)} {Q R : Matrix (Fin q) (Fin q) ℝ}
     (h : A.IsColPivotedQR π Q R) : |A.det| = ∏ k : Fin q, |R k k| := by
   simpa only [Real.norm_eq_abs] using h.norm_det_eq_prod_diag
+
 /-- Over `ℝ`, for a square matrix `A : Matrix (Fin q) (Fin q) ℝ`, `|A.det| = ∏ k : Fin q, R k k`. -/
 theorem IsColPivotedQR.abs_det_eq_prod_diag_real {A : Matrix (Fin q) (Fin q) ℝ}
     {π : Equiv.Perm (Fin q)} {Q R : Matrix (Fin q) (Fin q) ℝ}
     (h : A.IsColPivotedQR π Q R) : |A.det| = ∏ k : Fin q, R k k := by
   rw [h.abs_det_eq_prod_abs_diag]
   exact Finset.prod_congr rfl fun k _ ↦ abs_of_nonneg (h.diag_nonneg k k rfl)
+
 /-- Over `ℝ`, `(Aᵀ * A).det = |A.det| ^ 2 = ∏ k : Fin q, (R k k) ^ 2` for `A.IsColPivotedQR π Q R`.
 -/
 theorem IsColPivotedQR.det_transpose_mul_self_eq_prod_sq {A : Matrix (Fin q) (Fin q) ℝ}
@@ -333,10 +347,13 @@ private def liftUnitaryZero {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
 
 @[simp] private lemma liftUnitaryZero_zero_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) :
     liftUnitaryZero U 0 0 = 1 := rfl
+
 @[simp] private lemma liftUnitaryZero_zero_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) (j : Fin m) :
     liftUnitaryZero U 0 j.succ = 0 := rfl
+
 @[simp] private lemma liftUnitaryZero_succ_zero {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜) (i : Fin m) :
     liftUnitaryZero U i.succ 0 = 0 := rfl
+
 @[simp] private lemma liftUnitaryZero_succ_succ {m : ℕ} (U : Matrix (Fin m) (Fin m) 𝕜)
     (i j : Fin m) : liftUnitaryZero U i.succ j.succ = U i j := rfl
 
@@ -366,6 +383,7 @@ private def liftPermZero {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (
 
 @[simp] private lemma liftPermZero_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     liftPermZero σ 0 = 0 := rfl
+
 @[simp] private lemma liftPermZero_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
     liftPermZero σ j.succ = (σ j).succ := rfl
 
@@ -570,15 +588,18 @@ def pivotedRowEmbed {n_s q_a : ℕ} (hq : q_a ≤ n_s) (π : Equiv.Perm (Fin n_s
 /-- Definitional expansion of `Matrix.pivotedRowEmbed`. -/
 theorem pivotedRowEmbed_def {n_s q_a : ℕ} (hq : q_a ≤ n_s) (π : Equiv.Perm (Fin n_s)) :
     pivotedRowEmbed hq π = (Fin.castLEEmb hq).trans π.toEmbedding := by rfl
+
 /-- Evaluation formula for `Matrix.pivotedRowEmbed`. -/
 @[simp, grind =] theorem pivotedRowEmbed_apply {n_s q_a : ℕ} (hq : q_a ≤ n_s)
     (π : Equiv.Perm (Fin n_s)) (j : Fin q_a) : pivotedRowEmbed hq π j = π (Fin.castLE hq j) := by
   rfl
+
 /-- Nested prefix compatibility of `Matrix.pivotedRowEmbed` for `q ≤ q_a ≤ n_s`. -/
 theorem pivotedRowEmbed_prefix {n_s q_a q : ℕ} (hq_le : q ≤ q_a) (hq : q_a ≤ n_s)
     (π : Equiv.Perm (Fin n_s)) :
     pivotedRowEmbed (hq_le.trans hq) π = (Fin.castLEEmb hq_le).trans (pivotedRowEmbed hq π) := by
   ext j; simp
+
 /-- Restricting `M.rowSubmatrix (pivotedRowEmbed hq π)` to its leading `q ≤ q_a` rows yields
 `M.rowSubmatrix (pivotedRowEmbed (hq_le.trans hq) π)`. -/
 theorem rowSubmatrix_pivotedRowEmbed_prefix {n_s r q_a q : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
@@ -598,6 +619,7 @@ theorem IsColPivotedQR.mul_colSelectMatrix_pivotedRowEmbed
       Q * R.submatrix id (Fin.castLE hq) := by
   rw [mul_colSelectMatrix_transpose]; ext i j
   simpa [Matrix.mul_apply] using congrFun (congrFun h.submatrix_eq i) (Fin.castLE hq j)
+
 /-- Transpose row-selection QR identity `((colSelectMatrix (Fin n_s) σ)ᵀ * M)ᵀ = Q * R_a` for
 `σ = pivotedRowEmbed hq π` and `R_a = R.submatrix id (Fin.castLE hq)`. -/
 theorem IsColPivotedQR.transpose_mul_colSelectMatrix_pivotedRowEmbed
@@ -605,11 +627,13 @@ theorem IsColPivotedQR.transpose_mul_colSelectMatrix_pivotedRowEmbed
     ((colSelectMatrix (Fin n_s) (pivotedRowEmbed hq π))ᵀ * M)ᵀ =
       Q * R.submatrix id (Fin.castLE hq) := by
   rw [transpose_mul, transpose_transpose]; exact h.mul_colSelectMatrix_pivotedRowEmbed hq
+
 /-- Row-submatrix transpose QR identity `(M.rowSubmatrix (pivotedRowEmbed hq π))ᵀ = Q * R_a`. -/
 theorem IsColPivotedQR.transpose_rowSubmatrix_pivotedRowEmbed
     (h : Mᵀ.IsColPivotedQR π Q R) (hq : q_a ≤ n_s) :
     (M.rowSubmatrix (pivotedRowEmbed hq π))ᵀ = Q * R.submatrix id (Fin.castLE hq) := by
   rw [← mul_colSelectMatrix_transpose]; exact h.mul_colSelectMatrix_pivotedRowEmbed hq
+
 /-- Orthogonal group membership `Q ∈ orthogonalGroup (Fin r) ℝ` from `Mᵀ.IsColPivotedQR π Q R`. -/
 theorem IsColPivotedQR.orthogonal_mem (h : Mᵀ.IsColPivotedQR π Q R) :
     Q ∈ orthogonalGroup (Fin r) ℝ := h.unitary_mem
@@ -625,11 +649,13 @@ theorem IsColPivotedQR.isUpperTrapezoidal_submatrix_castLE
     (R.submatrix id (Fin.castLE hq)).IsUpperTrapezoidal :=
   isUpperTrapezoidal_iff.mpr fun i j hji ↦
     isUpperTrapezoidal_iff.mp h.isUpperTrapezoidal i (Fin.castLE hq j) (by simpa using hji)
+
 /-- Nonnegativity of diagonal entries of `R.submatrix id (Fin.castLE hq)`. -/
 theorem IsColPivotedQR.diag_nonneg_submatrix_castLE
     (h : A.IsColPivotedQR π Q R) (hq : q_a ≤ n_s) (i : Fin r) (j : Fin q_a)
     (hij : (i : ℕ) = (j : ℕ)) : 0 ≤ R.submatrix id (Fin.castLE hq) i j :=
   h.diag_nonneg i (Fin.castLE hq j) (by simpa using hij)
+
 /-- Descending absolute diagonal entries of `R.submatrix id (Fin.castLE hq)`. -/
 theorem IsColPivotedQR.abs_diag_antitone_submatrix_castLE
     (h : A.IsColPivotedQR π Q R) (hq : q_a ≤ n_s) {k₁ k₂ : ℕ}
@@ -637,6 +663,7 @@ theorem IsColPivotedQR.abs_diag_antitone_submatrix_castLE
     |R.submatrix id (Fin.castLE hq) ⟨k₂, hk₂r⟩ ⟨k₂, hk₂q⟩| ≤
       |R.submatrix id (Fin.castLE hq) ⟨k₁, lt_of_le_of_lt hk hk₂r⟩
         ⟨k₁, lt_of_le_of_lt hk hk₂q⟩| := h.abs_diag_antitone hk hk₂r (lt_of_lt_of_le hk₂q hq)
+
 /-- Descending real diagonal entries of `R.submatrix id (Fin.castLE hq)`. -/
 theorem IsColPivotedQR.real_diag_antitone_submatrix_castLE
     (h : A.IsColPivotedQR π Q R) (hq : q_a ≤ n_s) {k₁ k₂ : ℕ}
@@ -644,6 +671,7 @@ theorem IsColPivotedQR.real_diag_antitone_submatrix_castLE
     R.submatrix id (Fin.castLE hq) ⟨k₂, hk₂r⟩ ⟨k₂, hk₂q⟩ ≤
       R.submatrix id (Fin.castLE hq) ⟨k₁, lt_of_le_of_lt hk hk₂r⟩
         ⟨k₁, lt_of_le_of_lt hk hk₂q⟩ := h.real_diag_antitone hk hk₂r (lt_of_lt_of_le hk₂q hq)
+
 /-- Truncated Golub dominant-tail column inequality on `R.submatrix id (Fin.castLE hq)`. -/
 theorem IsColPivotedQR.tail_norm_sq_le_submatrix_castLE
     (h : A.IsColPivotedQR π Q R) (hq : q_a ≤ n_s) (i : Fin r) (j k : Fin q_a)
@@ -651,6 +679,7 @@ theorem IsColPivotedQR.tail_norm_sq_le_submatrix_castLE
     (∑ s ∈ Finset.univ.filter (fun s : Fin r ↦ (i : ℕ) ≤ (s : ℕ)),
       ‖R.submatrix id (Fin.castLE hq) s k‖ ^ 2) ≤ ‖R.submatrix id (Fin.castLE hq) i j‖ ^ 2 :=
   h.tail_norm_sq_le i (Fin.castLE hq j) (Fin.castLE hq k) (by simpa using hij) (by simpa using hjk)
+
 /-- When `q_a = r` (`hr : r ≤ n_s`), `R.submatrix id (Fin.castLE hr)` is upper triangular. -/
 theorem IsColPivotedQR.isUpperTriangular_submatrix_castLE
     (h : A.IsColPivotedQR π Q R) (hr : r ≤ n_s) :
@@ -675,6 +704,7 @@ theorem IsColPivotedQR.abs_det_colSelect_mul_eq_prod_abs_diag
   have hQ_abs : |Q.det| = 1 := by
     simpa only [Real.norm_eq_abs] using norm_det_eq_one_of_mem_unitaryGroup h.unitary_mem
   rw [abs_mul, hQ_abs, one_mul, Finset.abs_prod] at habs; exact habs
+
 /-- Square `r × r` subset-selection determinant identity
 `|(P_a * M).det| = ∏ k : Fin r, R_a k k` (using nonnegativity of pivots). -/
 theorem IsColPivotedQR.abs_det_colSelect_mul_eq_prod_diag
@@ -683,6 +713,7 @@ theorem IsColPivotedQR.abs_det_colSelect_mul_eq_prod_diag
       ∏ k : Fin r, R.submatrix id (Fin.castLE hr) k k := by
   rw [h.abs_det_colSelect_mul_eq_prod_abs_diag hr]
   exact Finset.prod_congr rfl fun k _ ↦ abs_of_nonneg (h.diag_nonneg_submatrix_castLE hr k k rfl)
+
 /-- Square `r × r` Gram determinant product identity
 `((P_a * M)ᵀ * (P_a * M)).det = |(P_a * M).det| ^ 2 = ∏ k : Fin r, (R_a k k) ^ 2`. -/
 theorem IsColPivotedQR.det_gram_colSelect_mul_eq_prod_sq
@@ -694,6 +725,7 @@ theorem IsColPivotedQR.det_gram_colSelect_mul_eq_prod_sq
   have hsq : ((P_a * M)ᵀ * (P_a * M)).det = |(P_a * M).det| ^ 2 := by
     rw [det_mul, det_transpose, sq_abs, sq]
   exact ⟨hsq, by rw [hsq, h.abs_det_colSelect_mul_eq_prod_diag hr, Finset.prod_pow]⟩
+
 /-- When `M.rank = r` and `hr : r ≤ n_s`, every diagonal entry of `R.submatrix id (Fin.castLE hr)`
 is strictly positive. -/
 theorem IsColPivotedQR.diag_submatrix_castLE_pos_of_rank_eq
@@ -729,10 +761,12 @@ section DOptimalRowSelect
 row submatrix of `M : Matrix (Fin n_s) (Fin r) ℝ` selected along `σ : Fin q_a ↪ Fin n_s`. -/
 noncomputable def gramDetRowSubmatrix {n_s r q_a : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
     (σ : Fin q_a ↪ Fin n_s) : ℝ := ((M.rowSubmatrix σ)ᵀ * M.rowSubmatrix σ).det
+
 /-- Definitional expansion of `Matrix.gramDetRowSubmatrix`. -/
 theorem gramDetRowSubmatrix_def {n_s r q_a : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
     (σ : Fin q_a ↪ Fin n_s) :
     M.gramDetRowSubmatrix σ = ((M.rowSubmatrix σ)ᵀ * M.rowSubmatrix σ).det := by rfl
+
 /-- Selection-matrix representation of `Matrix.gramDetRowSubmatrix` via
 `P_a = (colSelectMatrix (Fin n_s) σ)ᵀ`. -/
 theorem gramDetRowSubmatrix_eq_colSelect {n_s r q_a : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
@@ -740,6 +774,7 @@ theorem gramDetRowSubmatrix_eq_colSelect {n_s r q_a : ℕ} (M : Matrix (Fin n_s)
     M.gramDetRowSubmatrix σ =
       (((colSelectMatrix (Fin n_s) σ)ᵀ * M)ᵀ * ((colSelectMatrix (Fin n_s) σ)ᵀ * M)).det := by
   rw [transpose_colSelectMatrix_mul, gramDetRowSubmatrix_def]
+
 /-- When `q_a < r`, the `r × r` Gram matrix `(M.rowSubmatrix σ)ᵀ * M.rowSubmatrix σ` is rank
 deficient and `M.gramDetRowSubmatrix σ = 0`. -/
 theorem gramDetRowSubmatrix_eq_zero_of_lt {n_s r q_a : ℕ} (hq : q_a < r)
@@ -750,6 +785,7 @@ theorem gramDetRowSubmatrix_eq_zero_of_lt {n_s r q_a : ℕ} (hq : q_a < r)
   have hle : ((M.rowSubmatrix σ)ᵀ * M.rowSubmatrix σ).rank ≤ q_a :=
     (rank_mul_le_right _ _).trans (by simpa using (M.rowSubmatrix σ).rank_le_card_height)
   omega
+
 /-- Every D-optimal information determinant `M.gramDetRowSubmatrix σ` is nonnegative. -/
 theorem gramDetRowSubmatrix_nonneg {n_s r q_a : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
     (σ : Fin q_a ↪ Fin n_s) : 0 ≤ M.gramDetRowSubmatrix σ := by
@@ -760,10 +796,12 @@ theorem gramDetRowSubmatrix_nonneg {n_s r q_a : ℕ} (M : Matrix (Fin n_s) (Fin 
       simpa only [conjTranspose_eq_transpose_of_trivial] using
         (hfac ▸ hQ₁.conjTranspose_mul_self_mul R₁)
     rw [gramDetRowSubmatrix_def, hgram, det_mul, det_transpose, ← sq]; exact sq_nonneg R₁.det
+
 /-- In the square case `q_a = r`, `M.gramDetRowSubmatrix σ = (M.rowSubmatrix σ).det ^ 2`. -/
 theorem gramDetRowSubmatrix_eq_sq_det {n_s r : ℕ} (M : Matrix (Fin n_s) (Fin r) ℝ)
     (σ : Fin r ↪ Fin n_s) : M.gramDetRowSubmatrix σ = (M.rowSubmatrix σ).det ^ 2 := by
   rw [gramDetRowSubmatrix_def, det_mul, det_transpose, sq]
+
 /-- Reordering the `q_a` selected rows by `τ : Equiv.Perm (Fin q_a)` leaves
 `M.gramDetRowSubmatrix` invariant. -/
 @[simp, grind =] theorem gramDetRowSubmatrix_perm_left {n_s r q_a : ℕ}
@@ -785,6 +823,7 @@ theorem gramDetRowSubmatrix_eq_sq_det {n_s r : ℕ} (M : Matrix (Fin n_s) (Fin r
           simp only [transpose_mul, Matrix.mul_assoc]
       _ = (M.rowSubmatrix σ)ᵀ * M.rowSubmatrix σ := by rw [horth, Matrix.mul_one]
   rw [gramDetRowSubmatrix_def, gramDetRowSubmatrix_def, hgram]
+
 /-- By contrast with `Matrix.gramDetRowSubmatrix_perm_left`, in the square case `q_a = r`,
 reordering the selected rows by `τ : Equiv.Perm (Fin r)` multiplies `(M.rowSubmatrix σ).det` by
 `(Equiv.Perm.sign τ : ℝ)`. -/
@@ -795,6 +834,7 @@ theorem det_rowSubmatrix_perm_left {n_s r : ℕ} (M : Matrix (Fin n_s) (Fin r) �
   have hsub : M.rowSubmatrix (τ.toEmbedding.trans σ) = (M.rowSubmatrix σ).submatrix τ id := by
     ext j k; simp
   rw [hsub, det_permute]
+
 /-- **Existence of a global D-optimal row selection**: whenever `q_a ≤ n_s`, there exists an
 embedding `σ_star : Fin q_a ↪ Fin n_s` maximizing `M.gramDetRowSubmatrix`. -/
 theorem exists_dOptimal_rowSelect {n_s r q_a : ℕ} (hq : q_a ≤ n_s)

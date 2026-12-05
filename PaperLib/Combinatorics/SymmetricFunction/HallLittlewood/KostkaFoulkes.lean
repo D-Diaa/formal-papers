@@ -49,6 +49,7 @@ open YoungDiagram (ofPartition card_ofPartition ofRowLensFin rowLen_ofRowLensFin
 private theorem schurPoly_fin_eq_diagramSchurPoly (R : Type*) [CommSemiring R] {d : ℕ} (n : ℕ)
     (μ : d.Partition) : schurPoly (Fin n) R μ = diagramSchurPoly n R (ofPartition μ) := by
   rw [schurPoly_eq_rename, rename_diagramSchurPoly]
+
 private theorem map_aeval_mvPoly {σ τ R S : Type*} [CommSemiring R] [CommSemiring S]
     (φ : R →+* S) (f : σ → MvPolynomial τ R) (p : MvPolynomial σ R) : MvPolynomial.map φ
       (aeval f p) = aeval (fun i ↦ MvPolynomial.map φ (f i)) (MvPolynomial.map φ p) := by
@@ -56,11 +57,13 @@ private theorem map_aeval_mvPoly {σ τ R S : Type*} [CommSemiring R] [CommSemir
   | C a => simp [MvPolynomial.algebraMap_eq]
   | add p q hp hq => rw [map_add, map_add, map_add, map_add, hp, hq]
   | mul_X p i hp => rw [map_mul, map_mul, map_mul, map_mul, aeval_X, map_X, aeval_X, hp]
+
 private theorem aeval_comp_mvPoly {σ τ υ R : Type*} [CommSemiring R]
     (g : τ → MvPolynomial υ R) (f : σ → MvPolynomial τ R) (p : MvPolynomial σ R) :
     aeval g (aeval f p) = aeval (fun i ↦ aeval g (f i)) p := by
   change ((aeval g).comp (aeval f)) p = aeval (fun i ↦ aeval g (f i)) p
   exact AlgHom.congr_fun (MvPolynomial.algHom_ext fun _ ↦ by simp) p
+
 private theorem aeval_truncate_of_snoc {R : Type*} [CommSemiring R]
     (P : (n : ℕ) → MvPolynomial (Fin n) R)
     (hsnoc : ∀ k, aeval (Fin.snoc (X : Fin k → MvPolynomial (Fin k) R) 0) (P (k + 1)) = P k)
@@ -81,14 +84,18 @@ section Stability
 
 private def extendPerm {n : ℕ} (τ : Perm (Fin n)) : Perm (Fin (n + 1)) :=
   τ.viaFintypeEmbedding Fin.castSuccEmb
+
 private theorem extendPerm_castSucc {n : ℕ} (τ : Perm (Fin n)) (i : Fin n) :
     extendPerm τ i.castSucc = (τ i).castSucc := Perm.viaFintypeEmbedding_apply_image _ _ i
+
 private theorem extendPerm_last {n : ℕ} (τ : Perm (Fin n)) :
     extendPerm τ (Fin.last n) = Fin.last n :=
   Perm.viaFintypeEmbedding_apply_notMem_range _ _ (by simp)
+
 private theorem extendPerm_inv {n : ℕ} (τ : Perm (Fin n)) : (extendPerm τ)⁻¹ = extendPerm τ⁻¹ :=
   inv_eq_of_mul_eq_one_right (Perm.ext fun x ↦ Fin.lastCases (by simp [extendPerm_last])
     (fun j ↦ by simp [extendPerm_castSucc]) x)
+
 private theorem extendPerm_mul {n : ℕ} (σ τ : Perm (Fin n)) :
     extendPerm (σ * τ) = extendPerm σ * extendPerm τ := Perm.ext fun x ↦ Fin.lastCases
   (by simp [extendPerm_last]) (fun j ↦ by simp [extendPerm_castSucc]) x
@@ -809,12 +816,14 @@ lemma setEsymm_def {R : Type*} [CommRing R] {n : ℕ} (S : Finset (Fin n)) (a : 
 /-- Explicit unfolding of `TauCeti.intTopProd`. -/
 lemma intTopProd_def {R : Type*} [CommRing R] (n l a : ℕ) :
     intTopProd (R := R) n l a = ∏ i ∈ intSet n l (l + a), X i := rfl
+
 /-- Subgroup of `Perm (Fin n)` fixing every element outside `S`. -/
 @[expose] def fixOutside {n : ℕ} (S : Finset (Fin n)) : Subgroup (Perm (Fin n)) where
   carrier := {σ | ∀ i, i ∉ S → σ i = i}
   mul_mem' {σ τ} hσ hτ i hi := by simp [hτ i hi, hσ i hi]
   one_mem' _ _ := rfl
   inv_mem' {σ} hσ i hi := by simpa using congrArg (σ⁻¹ : Perm (Fin n)) (hσ i hi).symm
+
 theorem mem_of_fixOutside {n : ℕ} {S : Finset (Fin n)} {u : fixOutside S} {i : Fin n}
     (hi : i ∈ S) : u.1 i ∈ S := by
   by_contra hnot; exact hnot ((u.1.injective (u.2 (u.1 i) hnot)).symm ▸ hi)

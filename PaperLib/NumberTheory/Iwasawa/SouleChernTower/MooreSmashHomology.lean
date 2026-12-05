@@ -76,6 +76,7 @@ namespace PaperLib.NumberTheory.Iwasawa.SouleChernTower.MooreSmashHomology
 /-! ### 1. Pole-Conjugated CW Model of `P^2(d)` and Its Integral Homology -/
 
 private abbrev E2 : Type := EuclideanSpace ℝ (Fin 2)
+
 private abbrev S1 : Type := sphere (0 : E2) 1
 
 private lemma card_fin2 : Fintype.card (Fin 2) = 0 + 1 + 1 := Fintype.card_fin 2

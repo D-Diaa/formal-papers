@@ -518,16 +518,24 @@ section CommRing
 variable {ι R : Type*} [CommRing R]
 
 private instance : One (NilpotentBilinear ι R) := ⟨⟨0, 0⟩⟩
+
 private instance : Mul (NilpotentBilinear ι R) :=
   ⟨fun a b ↦ ⟨a.vec + b.vec, a.mat + b.mat + Matrix.vecMulVec a.vec b.vec⟩⟩
+
 private instance : Inv (NilpotentBilinear ι R) :=
   ⟨fun a ↦ ⟨-a.vec, -a.mat + Matrix.vecMulVec a.vec a.vec⟩⟩
+
 private lemma mul_vec (a b : NilpotentBilinear ι R) : (a * b).vec = a.vec + b.vec := rfl
+
 private lemma mul_mat (a b : NilpotentBilinear ι R) :
     (a * b).mat = a.mat + b.mat + Matrix.vecMulVec a.vec b.vec := rfl
+
 private lemma one_vec : (1 : NilpotentBilinear ι R).vec = 0 := rfl
+
 private lemma one_mat : (1 : NilpotentBilinear ι R).mat = 0 := rfl
+
 private lemma inv_vec (a : NilpotentBilinear ι R) : a⁻¹.vec = -a.vec := rfl
+
 private lemma inv_mat (a : NilpotentBilinear ι R) :
     a⁻¹.mat = -a.mat + Matrix.vecMulVec a.vec a.vec := rfl
 
@@ -541,23 +549,28 @@ private instance : Group (NilpotentBilinear ι R) where
     ext i j; · simp [inv_vec, mul_vec, one_vec]
     · simp only [inv_vec, inv_mat, mul_mat, one_mat, Matrix.add_apply, Matrix.neg_apply,
         Matrix.vecMulVec_apply, Pi.neg_apply, Matrix.zero_apply]; ring
+
 private lemma sq_eq (a : NilpotentBilinear ι R) :
     a ^ 2 = ⟨2 • a.vec, 2 • a.mat + Matrix.vecMulVec a.vec a.vec⟩ := by
   rw [sq]; ext i j <;> simp [mul_vec, mul_mat, two_smul]
+
 private lemma commutatorElement_eq (a b : NilpotentBilinear ι R) :
     ⁅a, b⁆ = ⟨0, Matrix.vecMulVec a.vec b.vec - Matrix.vecMulVec b.vec a.vec⟩ := by
   rw [commutatorElement_def]; ext i j
   · simp only [mul_vec, inv_vec, Pi.add_apply, Pi.neg_apply, Pi.zero_apply]; ring
   · simp only [mul_vec, mul_mat, inv_vec, inv_mat, Matrix.add_apply, Matrix.sub_apply,
       Matrix.neg_apply, Matrix.vecMulVec_apply, Pi.add_apply, Pi.neg_apply]; ring
+
 private lemma central_mul_mat (M : Matrix ι ι R) (b : NilpotentBilinear ι R) :
     (⟨0, M⟩ : NilpotentBilinear ι R) * b = ⟨b.vec, M + b.mat⟩ := by
   ext i j <;> simp [mul_vec, mul_mat]
+
 private lemma list_prod_central (L : List (Matrix ι ι R)) :
     (L.map fun M ↦ (⟨0, M⟩ : NilpotentBilinear ι R)).prod = ⟨0, L.sum⟩ := by
   induction L with
   | nil => rfl
   | cons M L ih => simp [ih, central_mul_mat]
+
 private lemma list_prod_sq_exists (L : List (NilpotentBilinear ι R)) :
     ∃ M' : Matrix ι ι R, (L.map fun a ↦ a ^ 2).prod =
       ⟨2 • (L.map NilpotentBilinear.vec).sum,
@@ -580,24 +593,29 @@ end NilpotentBilinear
 private lemma matrix_list_sum_apply {ι R : Type*} [AddCommMonoid R] (L : List (Matrix ι ι R))
     (i j : ι) : L.sum i j = (L.map fun M ↦ M i j).sum := by
   induction L with | nil => rfl | cons M L ih => simp [ih]
+
 private lemma pi_list_sum_apply {ι R : Type*} [AddCommMonoid R] (L : List (ι → R)) (i : ι) :
     L.sum i = (L.map fun v ↦ v i).sum := by
   induction L with | nil => rfl | cons v L ih => simp [ih]
+
 private lemma matrix_list_sum_mulVec {ι R : Type*} [Fintype ι] [NonUnitalNonAssocSemiring R]
     (L : List (Matrix ι ι R)) (w : ι → R) : L.sum *ᵥ w = (L.map fun M ↦ M *ᵥ w).sum := by
   induction L with | nil => simp | cons M L ih => simp [Matrix.add_mulVec, ih]
+
 private lemma mulVec_vecMulVec {ι R : Type*} [Fintype ι] [CommSemiring R] (u v w : ι → R) :
     Matrix.vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
   ext i
   simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 private lemma list_sum_mem_span {K V : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
     {L : List V} {S : Submodule K V} (h : ∀ x ∈ L, x ∈ S) : L.sum ∈ S := by
   induction L with
   | nil => exact S.zero_mem
   | cons a L ih =>
     exact S.add_mem (h a List.mem_cons_self) (ih fun x hx ↦ h x (List.mem_cons_of_mem a hx))
+
 private lemma card_le_length_of_top_le_span_list {K ι : Type*} [Field K] [Fintype ι]
     (L : List (ι → K)) (h : (⊤ : Submodule K (ι → K)) ≤ Submodule.span K { v | v ∈ L }) :
     Fintype.card ι ≤ L.length := by
@@ -613,11 +631,13 @@ private lemma card_le_length_of_top_le_span_list {K ι : Type*} [Field K] [Finty
   have h3 := finrank_range_le_card (R := K) (fun i : Fin L.length ↦ L[i.1])
   change Module.finrank K (Submodule.span K _) ≤ Fintype.card (Fin L.length) at h3
   rw [htop, Fintype.card_fin] at h3; omega
+
 private def symplecticMat (g : ℕ) (R : Type*) [CommRing R] :
     Matrix (Fin g × Bool) (Fin g × Bool) R :=
   (List.ofFn fun i : Fin g ↦
     Matrix.vecMulVec (Pi.single (i, false) (1 : R)) (Pi.single (i, true) (1 : R)) -
     Matrix.vecMulVec (Pi.single (i, true) (1 : R)) (Pi.single (i, false) (1 : R))).sum
+
 private lemma symplecticMat_apply (g : ℕ) (R : Type*) [CommRing R] (p q : Fin g × Bool) :
     symplecticMat g R p q =
       if p.1 = q.1 then (if !p.2 && q.2 then 1 else if p.2 && !q.2 then -1 else 0) else 0 := by
@@ -632,6 +652,7 @@ private lemma symplecticMat_apply (g : ℕ) (R : Type*) [CommRing R] (p q : Fin 
     by_cases hkp : k = p₁
     · subst hkp; cases p₂ <;> cases q₂ <;> simp [Matrix.vecMulVec_apply, Ne.symm hpq]
     · cases p₂ <;> cases q₂ <;> simp [Matrix.vecMulVec_apply, Pi.single_apply, Ne.symm hkp]
+
 private lemma mulVec_symplecticMat (g : ℕ) (R : Type*) [CommRing R] (w : Fin g × Bool → R) :
     (symplecticMat g R *ᵥ w) = fun p ↦ if p.2 then -w (p.1, false) else w (p.1, true) := by
   ext ⟨i₀, b₀⟩; rw [Matrix.mulVec, dotProduct]; simp_rw [symplecticMat_apply]
@@ -642,6 +663,7 @@ private lemma mulVec_symplecticMat (g : ℕ) (R : Type*) [CommRing R] (w : Fin g
     · subst hji; cases b₀ <;> cases c <;> simp at hjc ⊢
     · simp [hji]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 private lemma mulVec_symplecticMat_surjective (g : ℕ) (K : Type*) [Field K] :
     Function.Surjective (fun w : Fin g × Bool → K ↦ symplecticMat g K *ᵥ w) := fun v ↦
   ⟨fun p ↦ if p.2 then v (p.1, false) else -v (p.1, true),

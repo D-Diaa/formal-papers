@@ -48,7 +48,9 @@ def ratTriple (q : ℚ) : List ℕ := [cond (decide (q < 0)) 1 0, q.num.natAbs, 
 
 /-- Definitional equality for `ratTriple`. -/
 lemma ratTriple_def (q : ℚ) : ratTriple q = [cond (decide (q < 0)) 1 0, q.num.natAbs, q.den] := rfl
+
 @[simp, grind =] lemma length_ratTriple (q : ℚ) : (ratTriple q).length = 3 := rfl
+
 @[simp, grind =] lemma ratTriple_zero : ratTriple 0 = [0, 0, 1] := rfl
 
 /-- `ratTriple` uniquely determines `q : ℚ`. -/
@@ -74,6 +76,7 @@ def encodeBinaryRat (q : ℚ) : List Bool := encodeBinaryNatList (ratTriple q)
 
 /-- Definitional equality for `encodeBinaryRat`. -/
 lemma encodeBinaryRat_def (q : ℚ) : encodeBinaryRat q = encodeBinaryNatList (ratTriple q) := rfl
+
 @[simp, grind =] lemma encodeBinaryRat_zero :
     encodeBinaryRat 0 = [false, false, false, false, true, true, false, false] := by
   simp [encodeBinaryRat_def, encodeBinaryNat_def, Nat.one_bits]
@@ -88,11 +91,14 @@ def encodeBinaryRatList (qs : List ℚ) : List Bool := encodeBinaryNatList (qs.f
 /-- Definitional equality for `encodeBinaryRatList`. -/
 lemma encodeBinaryRatList_def (qs : List ℚ) :
     encodeBinaryRatList qs = encodeBinaryNatList (qs.flatMap ratTriple) := rfl
+
 @[simp, grind =] lemma encodeBinaryRatList_nil : encodeBinaryRatList [] = [] := by
   simp [encodeBinaryRatList_def]
+
 @[simp, grind =] lemma encodeBinaryRatList_cons (q : ℚ) (qs : List ℚ) :
     encodeBinaryRatList (q :: qs) = encodeBinaryRat q ++ encodeBinaryRatList qs := by
   simp [encodeBinaryRatList_def, encodeBinaryRat_def]
+
 @[simp, grind =] lemma encodeBinaryRatList_append (qs₁ qs₂ : List ℚ) :
     encodeBinaryRatList (qs₁ ++ qs₂) = encodeBinaryRatList qs₁ ++ encodeBinaryRatList qs₂ := by
   simp [encodeBinaryRatList_def, List.flatMap_append]
@@ -152,6 +158,7 @@ noncomputable def ratVecToEuclid {n : ℕ} (x : Fin n → ℚ) : EuclideanSpace 
 /-- Definitional equality for `ratVecToEuclid`. -/
 lemma ratVecToEuclid_def {n : ℕ} (x : Fin n → ℚ) :
     ratVecToEuclid x = WithLp.toLp 2 (fun i ↦ (x i : ℝ)) := rfl
+
 @[simp, grind =] lemma ratVecToEuclid_apply {n : ℕ} (x : Fin n → ℚ) (i : Fin n) :
     ratVecToEuclid x i = (x i : ℝ) := rfl
 
@@ -189,9 +196,11 @@ theorem denseRange_ratVecToEuclid {n : ℕ} : DenseRange (ratVecToEuclid (n := n
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ}
     (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
 
@@ -225,9 +234,12 @@ lemma succBinaryBits_def (bs : List Bool) : succBinaryBits bs =
     | false :: rest => true :: rest
     | true :: rest => false :: succBinaryBits rest := by
   cases bs with | nil => rfl | cons b _ => cases b <;> rfl
+
 @[simp, grind =] lemma succBinaryBits_nil : succBinaryBits [] = [true] := rfl
+
 @[simp, grind =] lemma succBinaryBits_cons_false (bs : List Bool) :
     succBinaryBits (false :: bs) = true :: bs := rfl
+
 @[simp, grind =] lemma succBinaryBits_cons_true (bs : List Bool) :
     succBinaryBits (true :: bs) = false :: succBinaryBits bs := rfl
 
@@ -367,6 +379,7 @@ def wrapBinaryNatBits (bs : List Bool) : List Bool :=
 /-- Definitional equality for `wrapBinaryNatBits`. -/
 lemma wrapBinaryNatBits_def (bs : List Bool) :
     wrapBinaryNatBits bs = bs.flatMap (fun b ↦ [true, b]) ++ [false, false] := rfl
+
 @[simp, grind =] lemma wrapBinaryNatBits_encodeBinaryNat (d : ℕ) :
     wrapBinaryNatBits (encodeBinaryNat d) = encodeBinaryNatList [d] := by
   simp [wrapBinaryNatBits_def]

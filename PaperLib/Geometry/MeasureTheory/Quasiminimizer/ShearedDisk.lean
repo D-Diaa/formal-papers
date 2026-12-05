@@ -67,15 +67,20 @@ open TauCeti
 section ShearedDisk
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def e₀ : E₂ := EuclideanSpace.single 0 1
+
 private noncomputable def e₁ : E₂ := EuclideanSpace.single 1 1
 
 private lemma e_decomp (x : E₂) : x = x 0 • e₀ + x 1 • e₁ := by
   ext i; fin_cases i <;> simp [e₀, e₁]
 
 @[simp] private lemma e₀_coord_zero : e₀ 0 = 1 := by simp [e₀]
+
 @[simp] private lemma e₀_coord_one : e₀ 1 = 0 := by simp [e₀]
+
 @[simp] private lemma e₁_coord_zero : e₁ 0 = 0 := by simp [e₁]
+
 @[simp] private lemma e₁_coord_one : e₁ 1 = 1 := by simp [e₁]
 
 private lemma inner_e₀ (x : E₂) : ⟪e₀, x⟫ = x 0 := by
@@ -177,12 +182,14 @@ def c2ShearProfile (t : ℝ) : ℝ := (16 / 45) * |t| ^ (9 / 4 : ℝ)
 theorem c2ShearProfile_def (t : ℝ) : c2ShearProfile t = (16 / 45) * |t| ^ (9 / 4 : ℝ) := rfl
 
 private def shearD1 (t : ℝ) : ℝ := (4 / 5) * t * |t| ^ (1 / 4 : ℝ)
+
 private def shearD2 (t : ℝ) : ℝ := |t| ^ (1 / 4 : ℝ)
 
 @[simp] private lemma c2ShearProfile_zero : c2ShearProfile 0 = 0 := by
   simp [c2ShearProfile, Real.zero_rpow (by norm_num : (9 / 4 : ℝ) ≠ 0)]
 
 @[simp] private lemma shearD1_zero : shearD1 0 = 0 := by simp [shearD1]
+
 @[simp] private lemma shearD2_zero : shearD2 0 = 0 := by simp [shearD2]
 
 private lemma continuous_shearD2 : Continuous shearD2 :=
@@ -376,11 +383,15 @@ private lemma frontier_c2ShearedDisk : frontier c2ShearedDisk = {x : E₂ | shea
     fun _ hx ↦ fderiv_shearFun_ne_zero hx
 
 private def capS (t : ℝ) : ℝ := Real.sqrt (1 - t ^ 2)
+
 private def capS' (t : ℝ) : ℝ := -t / Real.sqrt (1 - t ^ 2)
+
 private def topCap (t : ℝ) : E₂ := t • e₀ + (c2ShearProfile t + capS t) • e₁
+
 private def topCap' (t : ℝ) : E₂ := e₀ + (shearD1 t + capS' t) • e₁
 
 @[simp] private lemma capS_zero : capS 0 = 1 := by simp [capS]
+
 @[simp] private lemma capS'_zero : capS' 0 = 0 := by simp [capS']
 
 private lemma one_sub_sq_pos {t : ℝ} (ht : t ∈ Ioo (-1 / 2 : ℝ) (1 / 2)) : 0 < 1 - t ^ 2 := by
@@ -515,6 +526,7 @@ theorem mem_c2ShearedTranslateSeq {h : ℕ} {x : EuclideanSpace ℝ (Fin 2)} :
       x + ((h : ℝ) + 10)⁻¹ • EuclideanSpace.single 0 1 ∈ c2ShearedDisk := Iff.rfl
 
 private def shiftVec (h : ℕ) : E₂ := ((h : ℝ) + 10)⁻¹ • e₀
+
 private def shiftShearFun (h : ℕ) (x : E₂) : ℝ := shearFun (x + shiftVec h)
 
 private lemma contDiff_shiftShearFun (h : ℕ) : ContDiff ℝ 2 (shiftShearFun h) :=
@@ -694,6 +706,7 @@ private lemma contDiffAt_capRadSq_two_zero : ContDiffAt ℝ 2 capRadSq 0 := by
   exact h1.add ((contDiffAt_const.sub (contDiffAt_id.pow 2)).mul hf1_sq.contDiffAt)
 
 private def capQ (t : ℝ) : ℝ := Real.sqrt (capRadSq t)
+
 private def capNu (t : ℝ) : E₂ :=
   ((t - capS t * shearD1 t) / capQ t) • e₀ + (capS t / capQ t) • e₁
 

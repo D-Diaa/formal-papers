@@ -51,28 +51,38 @@ theorem hermitian_skewHermitian_decomp {r : ℕ} {K : Type*} [Field K] [StarRing
       (2 : K)⁻¹ * (M i j + Mᴴ i j) + (2 : K)⁻¹ * (M i j - Mᴴ i j)
         = ((2 : K) * (2 : K)⁻¹) * M i j := by ring
       _ = M i j := by rw [mul_inv_cancel₀ htwo, one_mul]
+
 /-- The Hermitian real part `(1 / 2) (W + Wᴴ)` of an `r × r` complex matrix `W`. -/
 noncomputable def hermRealPart {r : ℕ} (W : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   (2 : ℂ)⁻¹ • (W + Wᴴ)
+
 /-- The Hermitian imaginary part `(2i)⁻¹ (W - Wᴴ)` of an `r × r` complex matrix `W`. -/
 noncomputable def hermImagPart {r : ℕ} (W : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   (2 * Complex.I)⁻¹ • (W - Wᴴ)
+
 /-- The two-point Hermitian tube kernel `(2i)⁻¹ (W₁ - W₂ᴴ)` on `M_r(ℂ)`. -/
 noncomputable def twoPointKernel {r : ℕ} (W₁ W₂ : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin
     r) ℂ := (2 * Complex.I)⁻¹ • (W₁ - W₂ᴴ)
+
 /-- The canonical basepoint `i I_r` of the Hermitian tube domain `T_r`. -/
 noncomputable def tubeBasepoint (r : ℕ) : Matrix (Fin r) (Fin r) ℂ :=
   Complex.I • (1 : Matrix (Fin r) (Fin r) ℂ)
+
 /-- The Hermitian defect matrix `I_r - Zᴴ Z` measuring strict contractivity on `M_r(ℂ)`. -/
 def ballDefect {r : ℕ} (Z : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ := 1 - Zᴴ * Z
+
 /-- Membership predicate `I_r - Zᴴ Z > 0` for the Koranyi-Wolf bounded matrix ball `D_r`. -/
 def IsBallMatrix {r : ℕ} (Z : Matrix (Fin r) (Fin r) ℂ) : Prop := (ballDefect Z).PosDef
+
 /-- The bounded matrix ball `D_r = {Z ∈ M_r(ℂ) : I_r - Zᴴ Z > 0}` as a subset of `M_r(ℂ)`. -/
 def ballMatrixSet (r : ℕ) : Set (Matrix (Fin r) (Fin r) ℂ) := {Z | IsBallMatrix Z}
+
 /-- Membership predicate `(2i)⁻¹ (W - Wᴴ) > 0` for the Hermitian tube domain `T_r`. -/
 def IsTubeMatrix {r : ℕ} (W : Matrix (Fin r) (Fin r) ℂ) : Prop := (hermImagPart W).PosDef
+
 /-- The Hermitian tube domain `T_r = {W ∈ M_r(ℂ) : Im_Herm(W) > 0}` as a subset of `M_r(ℂ)`. -/
 def tubeMatrixSet (r : ℕ) : Set (Matrix (Fin r) (Fin r) ℂ) := {W | IsTubeMatrix W}
+
 /-- Conjugate-transpose symmetry `(twoPointKernel W₁ W₂)ᴴ = twoPointKernel W₂ W₁`. -/
 theorem conjTranspose_twoPointKernel {r : ℕ} (W₁ W₂ : Matrix (Fin r) (Fin r) ℂ) : (twoPointKernel
     W₁ W₂)ᴴ = twoPointKernel W₂ W₁ ∧ twoPointKernel W₁ W₁ = hermImagPart W₁ := by
@@ -82,6 +92,7 @@ theorem conjTranspose_twoPointKernel {r : ℕ} (W₁ W₂ : Matrix (Fin r) (Fin 
   refine ⟨?_, rfl⟩
   rw [twoPointKernel, twoPointKernel, Matrix.conjTranspose_smul, hstar, Matrix.conjTranspose_sub,
     Matrix.conjTranspose_conjTranspose, neg_smul, ← smul_neg, neg_sub]
+
 /-- Hermitian symmetry of `hermRealPart W`, `hermImagPart W`, and `ballDefect Z`. -/
 theorem isHermitian_parts_and_defect {r : ℕ} (W Z : Matrix (Fin r) (Fin r) ℂ) : (hermRealPart
     W).IsHermitian ∧ (hermImagPart W).IsHermitian ∧ (ballDefect Z).IsHermitian := by
@@ -91,6 +102,7 @@ theorem isHermitian_parts_and_defect {r : ℕ} (W Z : Matrix (Fin r) (Fin r) ℂ
       Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose, add_comm]
   · rw [Matrix.IsHermitian, ← (conjTranspose_twoPointKernel W W).2]
     exact (conjTranspose_twoPointKernel W W).1
+
 /-- Exact Cartesian decomposition `W = Re_Herm(W) + i Im_Herm(W)` and component uniqueness. -/
 theorem cartesian_splitting_unique {r : ℕ} (W X Y : Matrix (Fin r) (Fin r) ℂ) : hermRealPart W +
     Complex.I • hermImagPart W = W ∧ (X.IsHermitian → Y.IsHermitian → X + Complex.I • Y = W → X =
@@ -117,6 +129,7 @@ theorem cartesian_splitting_unique {r : ℕ} (W X Y : Matrix (Fin r) (Fin r) ℂ
         Y i j = ((2 * Complex.I)⁻¹ * (2 * Complex.I)) * Y i j := by rw [h2I, one_mul]
         _ = (2 * Complex.I)⁻¹ * (X i j + Complex.I * Y i j - (X i j - Complex.I * Y i j)) := by
           ring
+
 /-- The Hermitian imaginary part of `tubeBasepoint r = i I_r` is `I_r`. -/
 @[scoped simp]
 theorem hermImagPart_tubeBasepoint (r : ℕ) : hermImagPart (tubeBasepoint r) = 1 := by
@@ -126,6 +139,7 @@ theorem hermImagPart_tubeBasepoint (r : ℕ) : hermImagPart (tubeBasepoint r) = 
       Complex.conj_I, neg_smul, sub_neg_eq_add, ← two_smul ℂ _, smul_smul]
   rw [hermImagPart, hdiff, smul_smul, inv_mul_cancel₀ (mul_ne_zero two_ne_zero Complex.I_ne_zero),
     one_smul]
+
 /-- Basepoint properties for `0 ∈ D_r` and `i I_r ∈ T_r`. -/
 theorem origin_and_basepoint_mem (r : ℕ) : (0 : Matrix (Fin r) (Fin r) ℂ) ∈ ballMatrixSet r ∧
     tubeBasepoint r ∈ tubeMatrixSet r ∧ ballDefect (0 : Matrix (Fin r) (Fin r) ℂ) = 1 ∧
@@ -137,6 +151,7 @@ theorem origin_and_basepoint_mem (r : ℕ) : (0 : Matrix (Fin r) (Fin r) ℂ) �
   have h1 : (1 : Matrix (Fin r) (Fin r) ℂ).PosDef := Matrix.PosDef.one
   exact ⟨by simpa [ballMatrixSet, IsBallMatrix, h0] using h1,
     by simpa [tubeMatrixSet, IsTubeMatrix] using h1, h0, hre⟩
+
 /-- Every `Z ∈ D_r` acts as a strict Euclidean `ℓ²`-contraction `‖Z v‖₂ < ‖v‖₂` on nonzero `v`. -/
 theorem norm_mulVec_lt_of_isBallMatrix {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ} (hZ : IsBallMatrix Z)
     {v : EuclideanSpace ℂ (Fin r)} (hv : v ≠ 0) : ‖WithLp.toLp 2 (Z *ᵥ v.ofLp)‖ < ‖v‖ := by
@@ -152,6 +167,7 @@ theorem norm_mulVec_lt_of_isBallMatrix {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ
   rw [hexpand, map_sub, sub_pos, hnorm_eq, hnorm_eq] at hpos
   have hsq : ‖WithLp.toLp 2 (Z *ᵥ v.ofLp)‖ ^ 2 < ‖v‖ ^ 2 := by simpa [WithLp.toLp_ofLp] using hpos
   nlinarith [norm_nonneg (WithLp.toLp 2 (Z *ᵥ v.ofLp)), norm_nonneg v]
+
 /-- For every `Z ∈ D_r`, `I_r ± Z` are nonsingular and `det(I_r - Zᴴ Z) > 0`. -/
 theorem isUnit_det_one_sub_of_isBallMatrix {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ} (hZ :
     IsBallMatrix Z) : (∀ v : Fin r → ℂ, (1 - Z) *ᵥ v = 0 → v = 0) ∧ IsUnit (1 - Z).det ∧ IsUnit (1
@@ -175,6 +191,7 @@ theorem isUnit_det_one_sub_of_isBallMatrix {r : ℕ} {Z : Matrix (Fin r) (Fin r)
     (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp hinj_sub),
     (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp hinj_add),
     hZ.det_pos⟩
+
 /-- For every `W ∈ T_r`, `W + i I_r` is nonsingular and `det(Im_Herm(W)) > 0`. -/
 theorem isUnit_det_add_of_isTubeMatrix {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ} (hW :
     IsTubeMatrix W) : (∀ v : Fin r → ℂ, (W + tubeBasepoint r) *ᵥ v = 0 → v = 0) ∧ IsUnit (W +
@@ -213,9 +230,11 @@ theorem isUnit_det_add_of_isTubeMatrix {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ
 /-- The Koranyi-Wolf generalized Cayley transform `c(Z) = i (I_r + Z) (I_r - Z)⁻¹`. -/
 noncomputable def cayleyMap {r : ℕ} (Z : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   Complex.I • ((1 + Z) * (1 - Z)⁻¹)
+
 /-- The inverse Cayley transform `c⁻¹(W) = (W - i I_r) (W + i I_r)⁻¹`. -/
 noncomputable def invCayleyMap {r : ℕ} (W : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
   (W - tubeBasepoint r) * (W + tubeBasepoint r)⁻¹
+
 /-- Basepoint correspondence `c(0) = i I_r`, `c⁻¹(i I_r) = 0` and Cayley factor commutation. -/
 theorem cayley_basepoint_and_comm {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) : cayleyMap (0 : Matrix
     (Fin r) (Fin r) ℂ) = tubeBasepoint r ∧ invCayleyMap (tubeBasepoint r) = 0 ∧ (IsUnit (1 - Z).det
@@ -243,6 +262,7 @@ theorem cayley_basepoint_and_comm {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) :
             (W + tubeBasepoint r)⁻¹ := by rw [Matrix.nonsing_inv_mul_cancel_left _ _ hW]
       _ = (W + tubeBasepoint r)⁻¹ * (W - tubeBasepoint r) := by
         rw [hcomm, Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_right _ _ hW]
+
 /-- Two-point Koranyi-Wolf kernel identity
 `twoPointKernel (cayleyMap Z₁) (cayleyMap Z₂) = ((1 - Z₂)⁻¹)ᴴ * (1 - Z₂ᴴ * Z₁) * (1 - Z₁)⁻¹`. -/
 theorem twoPointKernel_cayleyMap {r : ℕ} {Z₁ Z₂ : Matrix (Fin r) (Fin r) ℂ} (hZ₁ : IsUnit (1 -
@@ -274,12 +294,14 @@ theorem twoPointKernel_cayleyMap {r : ℕ} {Z₁ Z₂ : Matrix (Fin r) (Fin r) �
   have hscalar : (2 * Complex.I)⁻¹ * Complex.I * 2 = (1 : ℂ) := by field_simp
   rw [twoPointKernel, hconjC, cayleyMap, neg_smul, sub_neg_eq_add, ← smul_add, hsum,
     Matrix.mul_smul, Matrix.smul_mul, smul_smul, smul_smul, hinvH, hscalar, one_smul]
+
 /-- Exact Koranyi-Wolf Hermitian kernel identity:
 `hermImagPart (cayleyMap Z) = ((1 - Z)⁻¹)ᴴ * ballDefect Z * (1 - Z)⁻¹`. -/
 theorem hermImagPart_cayleyMap {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ} (hZ : IsUnit (1 - Z).det) :
     hermImagPart (cayleyMap Z) = ((1 - Z)⁻¹)ᴴ * ballDefect Z * (1 - Z)⁻¹ := by
   rw [← (conjTranspose_twoPointKernel (cayleyMap Z) (cayleyMap Z)).2,
     twoPointKernel_cayleyMap hZ hZ, ballDefect]
+
 /-- Dual inverse Cayley kernel identity:
 `ballDefect (invCayleyMap W) = 4 • (((W + i I_r)⁻¹)ᴴ * hermImagPart W * (W + i I_r)⁻¹)`. -/
 theorem ballDefect_invCayleyMap {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ} (hW : IsUnit (W +
@@ -316,6 +338,7 @@ theorem ballDefect_invCayleyMap {r : ℕ} {W : Matrix (Fin r) (Fin r) ℂ} (hW :
     norm_num
   rw [ballDefect, hprod, hone, ← Matrix.sub_mul, ← Matrix.mul_sub, hmid, hermImagPart,
     Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, hinvH, hscalar]
+
 /-- Resolvent identities for `cayleyMap Z ± i I_r` and `1 ± invCayleyMap W`. -/
 theorem cayley_shift_identities {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) : (IsUnit (1 - Z).det →
     cayleyMap Z + tubeBasepoint r = (2 * Complex.I) • (1 - Z)⁻¹ ∧ cayleyMap Z - tubeBasepoint r =
@@ -362,6 +385,7 @@ theorem cayley_shift_identities {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) : (
       rw [hsub, Matrix.det_smul, Fintype.card_fin]
       exact ((IsUnit.mk0 (2 * Complex.I) hI).pow r).mul (Matrix.isUnit_nonsing_inv_det _ hW)
     exact ⟨hsub, hadd, hunit⟩
+
 /-- Two-sided algebraic inversion `c⁻¹(c(Z)) = Z` and `c(c⁻¹(W)) = W`. -/
 theorem cayley_left_right_inverse {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) : (IsUnit (1 - Z).det →
     invCayleyMap (cayleyMap Z) = Z) ∧ (IsUnit (W + tubeBasepoint r).det → cayleyMap (invCayleyMap
@@ -384,6 +408,7 @@ theorem cayley_left_right_inverse {r : ℕ} (Z W : Matrix (Fin r) (Fin r) ℂ) :
     have hscalar : Complex.I * 2 * (2 * Complex.I)⁻¹ = (1 : ℂ) := by field_simp
     rw [cayleyMap, hadd, hsub, hsmul_inv, Matrix.smul_mul, Matrix.mul_smul, smul_smul, smul_smul,
       Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hW, Matrix.mul_one, hscalar, one_smul]
+
 /-- Positivity equivalence `Z ∈ D_r ↔ IsUnit (1 - Z).det ∧ c(Z) ∈ T_r`, dual equivalence for `c⁻¹`,
 and exact set bijection `Set.BijOn cayleyMap D_r T_r`. -/
 theorem cayley_bijOn_ball_tube (r : ℕ) : (∀ Z : Matrix (Fin r) (Fin r) ℂ, IsBallMatrix Z ↔ IsUnit
@@ -420,6 +445,7 @@ theorem cayley_bijOn_ball_tube (r : ℕ) : (∀ Z : Matrix (Fin r) (Fin r) ℂ, 
       (cayley_left_right_inverse Z₂ 0).1 (((hiff Z₂).mp hZ₂).1)]
   · exact fun W hW ↦ ⟨invCayleyMap W, hinv_mem W hW,
       (cayley_left_right_inverse 0 W).2 (isUnit_det_add_of_isTubeMatrix hW).2.1⟩
+
 /-- Jacobian identity: `det(Im_Herm(c(Z))) = (normSq(det(I_r - Z)))⁻¹ * det(I_r - Zᴴ Z)`. -/
 theorem det_hermImagPart_cayleyMap {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ} (hZ : IsUnit (1 - Z).det)
     : (hermImagPart (cayleyMap Z)).det = ((Complex.normSq (1 - Z).det : ℂ))⁻¹ * (ballDefect Z).det
@@ -431,21 +457,27 @@ theorem det_hermImagPart_cayleyMap {r : ℕ} {Z : Matrix (Fin r) (Fin r) ℂ} (h
 /-! ### 3. Cayley Conjugation of `U(r, r)` and the Siegel Automorphy Cocycle -/
 /-- The `2r × 2r` diagonal signature-(r, r) Hermitian form `J_ball = diag(I_r, -I_r)`. -/
 def ballGramForm (r : ℕ) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ := Matrix.fromBlocks 1 0 0 (-1)
+
 /-- The `2r × 2r` Hermitian symplectic tube form `J_tube = [0, -i I_r; i I_r, 0]`. -/
 noncomputable def tubeGramForm (r : ℕ) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ :=
   Matrix.fromBlocks 0 ((-Complex.I) • 1) (Complex.I • 1) 0
+
 /-- The algebraic `2r × 2r` Cayley conjugation block matrix `C_r = [i I_r, i I_r; -I_r, I_r]`. -/
 noncomputable def cayleyConjBlock (r : ℕ) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ :=
   Matrix.fromBlocks (Complex.I • 1) (Complex.I • 1) (-1) 1
+
 /-- The exact two-sided inverse `C_r⁻¹ = (1 / 2) C_rᴴ` of `cayleyConjBlock r`. -/
 noncomputable def invConjBlock (r : ℕ) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ :=
   (2 : ℂ)⁻¹ • (cayleyConjBlock r)ᴴ
+
 /-- Defining predicate `hᴴ * J_ball * h = J_ball` for the ball realization `U(r, r)_ball`. -/
 def IsBallGroup {r : ℕ} (h : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : Prop :=
   hᴴ * ballGramForm r * h = ballGramForm r
+
 /-- Defining predicate `gᴴ * J_tube * g = J_tube` for the tube realization `U(r, r)_tube`. -/
 def IsTubeGroup {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : Prop :=
   gᴴ * tubeGramForm r * g = tubeGramForm r
+
 /-- Both `ballGramForm r` and `tubeGramForm r` are Hermitian involutions (`Jᴴ = J` and `J² = 1`). -/
 theorem gramForm_hermitian_involutive (r : ℕ) : (ballGramForm r).IsHermitian ∧ ballGramForm r *
     ballGramForm r = 1 ∧ (tubeGramForm r).IsHermitian ∧ tubeGramForm r * tubeGramForm r = 1 :=
@@ -453,6 +485,7 @@ theorem gramForm_hermitian_involutive (r : ℕ) : (ballGramForm r).IsHermitian �
    by simp [ballGramForm, Matrix.fromBlocks_multiply, Matrix.fromBlocks_one],
    by simp [tubeGramForm, Matrix.IsHermitian, Matrix.fromBlocks_conjTranspose, Complex.conj_I],
    by simp [tubeGramForm, Matrix.fromBlocks_multiply, smul_smul, Matrix.fromBlocks_one]⟩
+
 /-- Exact inversion `C_r * C_r⁻¹ = I_{2r} = C_r⁻¹ * C_r` and Gram-form intertwining. -/
 theorem cayleyConjBlock_intertwine (r : ℕ) : cayleyConjBlock r * invConjBlock r = 1 ∧ invConjBlock
     r * cayleyConjBlock r = 1 ∧ cayleyConjBlock r * ballGramForm r * (cayleyConjBlock r)ᴴ = (2 : ℂ)
@@ -487,12 +520,15 @@ theorem cayleyConjBlock_intertwine (r : ℕ) : cayleyConjBlock r * invConjBlock 
       Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_smul,
       Matrix.fromBlocks_inj]
     simp [smul_smul, two_smul]
+
 /-- Forward Cayley group conjugation `h ↦ C_r * h * C_r⁻¹` on `M_{2r}(ℂ)`. -/
 noncomputable def cayleyGroupConj {r : ℕ} (h : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : Matrix
     (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ := cayleyConjBlock r * h * invConjBlock r
+
 /-- Inverse Cayley group conjugation `g ↦ C_r⁻¹ * g * C_r` on `M_{2r}(ℂ)`. -/
 noncomputable def invGroupConj {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : Matrix (Fin
     r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ := invConjBlock r * g * cayleyConjBlock r
+
 /-- Multiplicative submonoid `U(r, r)_ball` of `2r × 2r` matrices preserving `J_ball`. -/
 def ballGroupSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) where
   carrier := {h | IsBallGroup h}
@@ -503,6 +539,7 @@ def ballGroupSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fin r) (Fin r �
         by
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
     rw [ha, hh₁, hh₂]
+
 /-- Multiplicative submonoid `U(r, r)_tube` of `2r × 2r` matrices preserving `J_tube`. -/
 noncomputable def tubeGroupSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ)
     where
@@ -514,6 +551,7 @@ noncomputable def tubeGroupSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fi
         by
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
     rw [ha, hg₁, hg₂]
+
 /-- Cayley conjugation preserves `U(r, r)` membership and inverts `invGroupConj`. -/
 theorem isTubeGroup_cayleyGroupConj_iff {r : ℕ} (h g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) :
     invGroupConj (cayleyGroupConj h) = h ∧ cayleyGroupConj (invGroupConj g) = g ∧ (IsTubeGroup
@@ -558,6 +596,7 @@ theorem isTubeGroup_cayleyGroupConj_iff {r : ℕ} (h g : Matrix (Fin r ⊕ Fin r
       smul_smul, smul_smul, hfour, one_smul]
   exact ⟨hleft h, hright g, ⟨fun ht ↦ hleft h ▸ hbwd _ ht, hfwd h⟩,
     ⟨fun hb ↦ hright g ▸ hfwd _ hb, hbwd g⟩⟩
+
 /-- Multiplicative isomorphism `U(r, r)_ball ≃* U(r, r)_tube` induced by Cayley conjugation. -/
 noncomputable def cayleyGroupEquiv (r : ℕ) : ballGroupSubmonoid r ≃* tubeGroupSubmonoid r where
   toFun h := ⟨cayleyGroupConj h.1, ((isTubeGroup_cayleyGroupConj_iff h.1 0).2.2.1).mpr h.2⟩
@@ -573,6 +612,7 @@ noncomputable def cayleyGroupEquiv (r : ℕ) : ballGroupSubmonoid r ≃* tubeGro
       by simp only [Matrix.mul_assoc]
     rw [ha, hIC, Matrix.mul_one]
     simp only [Matrix.mul_assoc]
+
 /-- Determinant preservation of `cayleyGroupEquiv r` and its inverse. -/
 theorem cayleyGroupEquiv_det {r : ℕ} (h : ballGroupSubmonoid r) (g : tubeGroupSubmonoid r) :
     (cayleyGroupEquiv r h : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ).det = h.1.det ∧
@@ -585,6 +625,7 @@ theorem cayleyGroupEquiv_det {r : ℕ} (h : ballGroupSubmonoid r) (g : tubeGroup
   · change (invConjBlock r * g.1 * cayleyConjBlock r).det = g.1.det
     rw [Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hIC, Matrix.det_one,
       one_mul]
+
 /-- Shimura symplectic block relations for `U(r, r)_tube` and group inversion. -/
 theorem isTubeGroup_blocks_and_inv {r : ℕ} (A B C D : Matrix (Fin r) (Fin r) ℂ) (g : Matrix (Fin r
     ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : (IsTubeGroup (Matrix.fromBlocks A B C D) ↔ Aᴴ * C = Cᴴ * A ∧ Bᴴ *
@@ -637,22 +678,27 @@ theorem isTubeGroup_blocks_and_inv {r : ℕ} (A B C D : Matrix (Fin r) (Fin r) �
         tubeGramForm r * (g * (tubeGramForm r * (tubeGramForm r * tubeGramForm r)) * gᴴ) *
           tubeGramForm r := by simp only [Matrix.mul_assoc]
     rw [ha, hJ2, Matrix.mul_one, hgJgH, hJ2, Matrix.one_mul]
+
 /-- Canonical matrix automorphy factor `M(g, W) = C_g W + D_g` on `M_r(ℂ)`. -/
 def siegelFactor {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) (W : Matrix (Fin r) (Fin r)
     ℂ) : Matrix (Fin r) (Fin r) ℂ := g.toBlocks₂₁ * W + g.toBlocks₂₂
+
 /-- Canonical scalar Siegel automorphy factor `j(g, W) = det(C_g W + D_g)` on `M_r(ℂ)`. -/
 noncomputable def siegelCocycle {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) (W : Matrix
     (Fin r) (Fin r) ℂ) : ℂ := (siegelFactor g W).det
+
 /-- Fractional-linear Siegel action `g · W = (A_g W + B_g) (C_g W + D_g)⁻¹` on `T_r`. -/
 noncomputable def siegelAction {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) (W : Matrix
     (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ := (g.toBlocks₁₁ * W + g.toBlocks₁₂) *
     (siegelFactor g W)⁻¹
+
 /-- Identity evaluation `1 · W = W` for the fractional-linear tube action. -/
 @[scoped simp]
 theorem siegelAction_one {r : ℕ} (W : Matrix (Fin r) (Fin r) ℂ) : siegelAction 1 W = W := by
   have hf : siegelFactor 1 W = 1 := by simp [siegelFactor, ← Matrix.fromBlocks_one]
   rw [siegelAction, hf, inv_one, Matrix.mul_one]
   simp [← Matrix.fromBlocks_one]
+
 /-- Automorphy invertibility, two-point kernel transformation, and `T_r`-invariance. -/
 theorem siegelAction_kernel_and_mem {r : ℕ} {g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ} (hg :
     IsTubeGroup g) : (∀ W : Matrix (Fin r) (Fin r) ℂ, IsTubeMatrix W → IsUnit (siegelFactor g
@@ -721,6 +767,7 @@ theorem siegelAction_kernel_and_mem {r : ℕ} {g : Matrix (Fin r ⊕ Fin r) (Fin
   rw [IsTubeMatrix, ← (conjTranspose_twoPointKernel (siegelAction g W) (siegelAction g W)).2,
     htrans W W hW hW, (conjTranspose_twoPointKernel W W).2, ← Matrix.star_eq_conjTranspose]
   exact hinv_u.posDef_star_left_conjugate_iff.mpr hW
+
 /-- Matrix and scalar Siegel 1-cocycle laws and group action associativity on `T_r`. -/
 theorem siegelCocycle_and_action_mul {r : ℕ} {g₁ g₂ : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ} {W
     : Matrix (Fin r) (Fin r) ℂ} (hg₁ : IsTubeGroup g₁) (hg₂ : IsTubeGroup g₂) (hW : IsTubeMatrix W)
@@ -764,12 +811,15 @@ theorem siegelCocycle_and_action_mul {r : ℕ} {g₁ g₂ : Matrix (Fin r ⊕ Fi
       rw [Matrix.mul_nonsing_inv_cancel_right _ _ hu₁₂]
     _ = siegelAction g₁ (siegelAction g₂ W) := by
       rw [htop, Matrix.mul_nonsing_inv_cancel_right _ _ hu₁₂]
+
 /-- Predicate `g ∈ U(r, r)_tube ∧ g · (i I_r) = i I_r` for the stabilizer of `i I_r`. -/
 def IsCompactStab {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ) : Prop :=
   IsTubeGroup g ∧ siegelAction g (tubeBasepoint r) = tubeBasepoint r
+
 /-- Embedding `(K₁, K₂) ↦ C_r * diag(K₁, K₂) * C_r⁻¹` of `M_r(ℂ) × M_r(ℂ)` into `M_{2r}(ℂ)`. -/
 noncomputable def compactBlockEmbed {r : ℕ} (K₁ K₂ : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r ⊕
     Fin r) (Fin r ⊕ Fin r) ℂ := cayleyGroupConj (Matrix.fromBlocks K₁ 0 0 K₂)
+
 /-- Submonoid `Stab_{U(r, r)_tube}(i I_r)` of elements in `U(r, r)_tube` fixing `i I_r`. -/
 noncomputable def tubeStabSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ)
     where
@@ -779,6 +829,7 @@ noncomputable def tubeStabSubmonoid (r : ℕ) : Submonoid (Matrix (Fin r ⊕ Fin
     ⟨(tubeGroupSubmonoid r).mul_mem hg₁.1 hg₂.1, by
       rw [(siegelCocycle_and_action_mul hg₁.1 hg₂.1 (origin_and_basepoint_mem r).2.1).2.2.2,
         hg₂.2, hg₁.2]⟩
+
 /-- Block formula and factor recovery for `compactBlockEmbed K₁ K₂`. -/
 theorem compactBlockEmbed_eq_fromBlocks {r : ℕ} (K₁ K₂ : Matrix (Fin r) (Fin r) ℂ) :
     compactBlockEmbed K₁ K₂ = Matrix.fromBlocks ((2 : ℂ)⁻¹ • (K₁ + K₂)) ((-(Complex.I / 2)) • (K₁ -
@@ -824,6 +875,7 @@ theorem compactBlockEmbed_eq_fromBlocks {r : ℕ} (K₁ K₂ : Matrix (Fin r) (F
     ring_nf
     rw [Complex.I_sq]
     ring
+
 /-- Maximal compact characterization `Stab(i I_r) = U(r, r)_tube ∩ U(2r)` and block recovery. -/
 theorem isCompactStab_iff_unitary_and_blocks {r : ℕ} (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) ℂ)
     (K₁ K₂ : Matrix (Fin r) (Fin r) ℂ) : (IsCompactStab g ↔ IsTubeGroup g ∧ g ∈ Matrix.unitaryGroup
@@ -959,6 +1011,7 @@ theorem isCompactStab_iff_unitary_and_blocks {r : ℕ} (g : Matrix (Fin r ⊕ Fi
       smul_smul, Complex.I_mul_I, neg_one_smul]
     abel
   rw [siegelAction, hnum, Matrix.smul_mul, Matrix.mul_nonsing_inv _ huM, tubeBasepoint]
+
 /-- Multiplicative isomorphism `U(r) × U(r) ≃* Stab_{U(r, r)_tube}(i I_r)`. -/
 noncomputable def compactStabEquiv (r : ℕ) : Matrix.unitaryGroup (Fin r) ℂ × Matrix.unitaryGroup
     (Fin r) ℂ ≃* tubeStabSubmonoid r where
@@ -1002,6 +1055,7 @@ noncomputable def compactStabEquiv (r : ℕ) : Matrix.unitaryGroup (Fin r) ℂ �
           Matrix.fromBlocks q.1.1 0 0 q.2.1 * invConjBlock r := by simp only [Matrix.mul_assoc]
     rw [hblk, ha, hIC, Matrix.mul_one]
     simp only [Matrix.mul_assoc]
+
 /-- Basepoint Siegel cocycle and full determinant for `compactStabEquiv r`. -/
 theorem compactStabEquiv_cocycle {r : ℕ} (K₁ K₂ : Matrix.unitaryGroup (Fin r) ℂ) :
     ((compactStabEquiv r (K₁, K₂) : tubeStabSubmonoid r) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r)
@@ -1032,9 +1086,11 @@ structure CayleyTubePair where
   tubeMat : Matrix (Fin genus) (Fin genus) ℂ
   /-- Nonzero probe vector in `ℂ^genus` exhibiting strict Euclidean contraction. -/
   probeVec : Fin genus → ℂ
+
 /-- Validity predicate for `CayleyTubePair` at genus `r ≥ 2`. -/
 def IsCayleyPair (P : CayleyTubePair) : Prop :=
   2 ≤ P.genus ∧ IsBallMatrix P.ballMat ∧ P.tubeMat = cayleyMap P.ballMat ∧ P.probeVec ≠ 0
+
 /-- Explicit `U(r, r)_tube` orbit realization with Siegel automorphy value. -/
 structure SiegelTubeOrbit where
   /-- Matrix genus `r` of the Hermitian tube domain. -/
@@ -1047,11 +1103,13 @@ structure SiegelTubeOrbit where
   targetTube : Matrix (Fin genus) (Fin genus) ℂ
   /-- Scalar Siegel automorphy value `j(g, W) = det(C_g W + D_g)`. -/
   cocycleVal : ℂ
+
 /-- Validity predicate for `SiegelTubeOrbit`. -/
 def IsSiegelOrbit (S : SiegelTubeOrbit) : Prop :=
   IsTubeGroup S.groupMat ∧ IsTubeMatrix S.sourceTube ∧
     S.targetTube = siegelAction S.groupMat S.sourceTube ∧
     S.cocycleVal = siegelCocycle S.groupMat S.sourceTube
+
 /-- Inverse Cayley recovery, `ℓ²`-contraction, target membership, and nonzero cocycle. -/
 theorem pair_and_orbit_consequences (P : CayleyTubePair) (S : SiegelTubeOrbit) : (IsCayleyPair P →
     IsTubeMatrix P.tubeMat ∧ invCayleyMap P.tubeMat = P.ballMat ∧ ‖WithLp.toLp 2 (P.ballMat *ᵥ
@@ -1067,52 +1125,66 @@ theorem pair_and_orbit_consequences (P : CayleyTubePair) (S : SiegelTubeOrbit) :
   · have hker := siegelAction_kernel_and_mem hg
     exact ⟨htgt ▸ hker.2.2 S.sourceTube hsrc, hcoc ▸ (hker.1 S.sourceTube hsrc).2,
       (hker.1 S.sourceTube hsrc).1⟩
+
 /-- Non-scalar off-diagonal ball matrix `[1/2, 1/4; 0, 1/3] ∈ D_2` with distinct eigenvalues. -/
 noncomputable def ballMatTwo : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![(1 / 2 : ℂ), 1 / 4], ![0, 1 / 3]]
+
 /-- Non-scalar tube matrix `[3i, (3/2)i; 0, 2i] = c(ballMatTwo) ∈ T_2`. -/
 noncomputable def tubeMatTwo : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![3 * Complex.I, (3 / 2 : ℂ) * Complex.I], ![0, 2 * Complex.I]]
+
 /-- Non-scalar off-diagonal ball matrix at genus `r = 3` with distinct eigenvalues. -/
 noncomputable def ballMatThree : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of ![![(1 / 2 : ℂ), 1 / 4, 0], ![0, 1 / 3, 0], ![0, 0, -1 / 2]]
+
 /-- Non-scalar tube matrix `c(ballMatThree) ∈ T_3` at genus `r = 3`. -/
 noncomputable def tubeMatThree : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of ![![3 * Complex.I, (3 / 2 : ℂ) * Complex.I, 0], ![0, 2 * Complex.I, 0],
     ![0, 0, (1 / 3 : ℂ) * Complex.I]]
+
 /-- Non-scalar off-diagonal ball matrix at genus `r = 4` with distinct nonzero eigenvalues. -/
 noncomputable def ballMatFour : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of ![![(1 / 2 : ℂ), 1 / 4, 0, 0], ![0, 1 / 3, 0, 0], ![0, 0, -1 / 2, 1 / 4],
     ![0, 0, 0, -1 / 4]]
+
 /-- Non-scalar tube matrix `c(ballMatFour) ∈ T_4` at genus `r = 4`. -/
 noncomputable def tubeMatFour : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of ![![3 * Complex.I, (3 / 2 : ℂ) * Complex.I, 0, 0], ![0, 2 * Complex.I, 0, 0],
     ![0, 0, (1 / 3 : ℂ) * Complex.I, (4 / 15 : ℂ) * Complex.I],
     ![0, 0, 0, (3 / 5 : ℂ) * Complex.I]]
+
 /-- Genus-`2` ground producer of `CayleyTubePair`. -/
 noncomputable def pairRankTwo : CayleyTubePair :=
   ⟨2, ballMatTwo, tubeMatTwo, ![(1 : ℂ), 2 * Complex.I]⟩
+
 /-- Genus-`3` ground producer of `CayleyTubePair`. -/
 noncomputable def pairRankThree : CayleyTubePair :=
   ⟨3, ballMatThree, tubeMatThree, ![(1 : ℂ), 2 * Complex.I, -1 + Complex.I]⟩
+
 /-- Genus-`4` ground producer of `CayleyTubePair`. -/
 noncomputable def pairRankFour : CayleyTubePair :=
   ⟨4, ballMatFour, tubeMatFour, ![(1 : ℂ), 2 * Complex.I, -1 + Complex.I, 3]⟩
+
 /-- Non-diagonal genus-`2` element `[S_2, -I_2; I_2, 0] ∈ U(2, 2)_tube` with Hermitian `S_2`. -/
 noncomputable def tubeGroupTwo : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ :=
   Matrix.fromBlocks (Matrix.of ![![(1 : ℂ), Complex.I], ![-Complex.I, 2]]) (-1) 1 0
+
 /-- Non-diagonal genus-`2` element `C_2⁻¹ * tubeGroupTwo * C_2 ∈ U(2, 2)_ball`. -/
 noncomputable def ballGroupTwo : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ :=
   invGroupConj tubeGroupTwo
+
 /-- Non-scalar genus-`2` compact stabilizer element in `Stab_{U(2, 2)_tube}(i I_2)`. -/
 noncomputable def compactStabTwo : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ :=
   compactBlockEmbed (Matrix.of ![![(0 : ℂ), 1], ![1, 0]])
     (Matrix.of ![![Complex.I, 0], ![0, -1]])
+
 /-- Genus-`2` ground producer of `SiegelTubeOrbit` with `cocycleVal = -6`. -/
 noncomputable def orbitRankTwo : SiegelTubeOrbit :=
   ⟨2, tubeGroupTwo, tubeMatTwo,
     Matrix.of ![![1 + (1 / 3 : ℂ) * Complex.I, (3 / 4 : ℂ) * Complex.I],
       ![-Complex.I, 2 + (1 / 2 : ℂ) * Complex.I]], -6⟩
+
 /-- Genus-`3` ground producer of `SiegelTubeOrbit` with `cocycleVal = -2i`. -/
 noncomputable def orbitRankThree : SiegelTubeOrbit :=
   ⟨3, Matrix.fromBlocks (Matrix.of ![![(1 : ℂ), Complex.I, 0], ![-Complex.I, 2, 1], ![0, 1, 3]])
@@ -1120,6 +1192,7 @@ noncomputable def orbitRankThree : SiegelTubeOrbit :=
     Matrix.of ![![1 + (1 / 3 : ℂ) * Complex.I, (3 / 4 : ℂ) * Complex.I, 0],
       ![-Complex.I, 2 + (1 / 2 : ℂ) * Complex.I, 1], ![0, 1, 3 + 3 * Complex.I]],
     -(2 * Complex.I)⟩
+
 /-- Genus-`4` ground producer of `SiegelTubeOrbit` with `cocycleVal = 6 / 5`. -/
 noncomputable def orbitRankFour : SiegelTubeOrbit :=
   ⟨4, Matrix.fromBlocks (Matrix.of ![![(1 : ℂ), Complex.I, 0, 0], ![-Complex.I, 2, 1, 0],
@@ -1128,8 +1201,10 @@ noncomputable def orbitRankFour : SiegelTubeOrbit :=
       ![-Complex.I, 2 + (1 / 2 : ℂ) * Complex.I, 1, 0],
       ![0, 1, 3 + 3 * Complex.I, -(7 / 3 : ℂ) * Complex.I],
       ![0, 0, Complex.I, 4 + (5 / 3 : ℂ) * Complex.I]], 6 / 5⟩
+
 /-- Genus-`2` boundary pole matrix `diag(1, 0) ∈ cl(D_2) \ D_2`. -/
 def poleMatTwo : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(1 : ℂ), 0], ![0, 0]]
+
 /-- Ground verification of `ballMatTwo`, `tubeMatTwo`, and `pairRankTwo` at genus `r = 2`. -/
 theorem pairRankTwo_valid : IsBallMatrix ballMatTwo ∧ IsTubeMatrix tubeMatTwo ∧ IsCayleyPair
     pairRankTwo ∧ ‖WithLp.toLp 2 (pairRankTwo.ballMat *ᵥ pairRankTwo.probeVec)‖ <
@@ -1166,6 +1241,7 @@ theorem pairRankTwo_valid : IsBallMatrix ballMatTwo ∧ IsTubeMatrix tubeMatTwo 
   have hpair : IsCayleyPair pairRankTwo := ⟨le_rfl, hball, hcayley.symm, hv_ne⟩
   exact ⟨hball, htube, hpair,
     ((pair_and_orbit_consequences pairRankTwo orbitRankTwo).1 hpair).2.2⟩
+
 /-- Ground verification of `ballMatThree`, `tubeMatThree`, and `pairRankThree` at genus `r = 3`. -/
 theorem pairRankThree_valid : IsBallMatrix ballMatThree ∧ IsTubeMatrix tubeMatThree ∧ IsCayleyPair
     pairRankThree ∧ ‖WithLp.toLp 2 (pairRankThree.ballMat *ᵥ pairRankThree.probeVec)‖ <
@@ -1204,6 +1280,7 @@ theorem pairRankThree_valid : IsBallMatrix ballMatThree ∧ IsTubeMatrix tubeMat
   have hpair : IsCayleyPair pairRankThree := ⟨by decide, hball, hcayley.symm, hv_ne⟩
   exact ⟨hball, htube, hpair,
     ((pair_and_orbit_consequences pairRankThree orbitRankThree).1 hpair).2.2⟩
+
 /-- Ground verification of `ballMatFour`, `tubeMatFour`, and `pairRankFour` at genus `r = 4`. -/
 theorem pairRankFour_valid : IsBallMatrix ballMatFour ∧ IsTubeMatrix tubeMatFour ∧ IsCayleyPair
     pairRankFour ∧ ‖WithLp.toLp 2 (pairRankFour.ballMat *ᵥ pairRankFour.probeVec)‖ <
@@ -1245,6 +1322,7 @@ theorem pairRankFour_valid : IsBallMatrix ballMatFour ∧ IsTubeMatrix tubeMatFo
   have hpair : IsCayleyPair pairRankFour := ⟨by decide, hball, hcayley.symm, hv_ne⟩
   exact ⟨hball, htube, hpair,
     ((pair_and_orbit_consequences pairRankFour orbitRankFour).1 hpair).2.2⟩
+
 /-- Ground verification for `tubeGroupTwo`, `ballGroupTwo`, and `compactStabTwo`. -/
 theorem groupRankTwo_valid : IsTubeGroup tubeGroupTwo ∧ IsBallGroup ballGroupTwo ∧ IsCompactStab
     compactStabTwo ∧ siegelCocycle compactStabTwo (tubeBasepoint 2) = -Complex.I := by
@@ -1270,6 +1348,7 @@ theorem groupRankTwo_valid : IsTubeGroup tubeGroupTwo ∧ IsBallGroup ballGroupT
     simp [K₂, Matrix.det_fin_two_of]
   exact ⟨htg, ((isTubeGroup_cayleyGroupConj_iff 0 tubeGroupTwo).2.2.2).mpr htg,
     (compactStabEquiv 2 (⟨K₁, hK₁⟩, ⟨K₂, hK₂⟩)).2, hcoc⟩
+
 /-- Ground verification for `orbitRankTwo` (`r = 2`, `cocycleVal = -6`). -/
 theorem orbitRankTwo_valid : IsSiegelOrbit orbitRankTwo ∧ orbitRankTwo.cocycleVal = -6 ∧
     siegelAction orbitRankTwo.groupMat orbitRankTwo.sourceTube = orbitRankTwo.targetTube ∧
@@ -1300,6 +1379,7 @@ theorem orbitRankTwo_valid : IsSiegelOrbit orbitRankTwo ∧ orbitRankTwo.cocycle
     have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ (M 0 0).re) heq
     simp [orbitRankTwo, tubeMatTwo] at h00
   exact ⟨⟨groupRankTwo_valid.1, pairRankTwo_valid.2.1, htgt, hcoc⟩, rfl, htgt.symm, hne⟩
+
 /-- Ground verification for `orbitRankThree` (`r = 3`, `cocycleVal = -2i`). -/
 theorem orbitRankThree_valid : IsSiegelOrbit orbitRankThree ∧
     orbitRankThree.cocycleVal = -(2 * Complex.I) ∧ siegelAction orbitRankThree.groupMat
@@ -1337,6 +1417,7 @@ theorem orbitRankThree_valid : IsSiegelOrbit orbitRankThree ∧
     have h00 := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ ↦ (M 0 0).re) heq
     simp [orbitRankThree, tubeMatThree] at h00
   exact ⟨⟨htg, pairRankThree_valid.2.1, htgt, hcoc⟩, rfl, htgt.symm, hne⟩
+
 /-- Ground verification for `orbitRankFour` (`r = 4`, `cocycleVal = 6 / 5`). -/
 theorem orbitRankFour_valid : IsSiegelOrbit orbitRankFour ∧ orbitRankFour.cocycleVal = 6 / 5 ∧
     siegelAction orbitRankFour.groupMat orbitRankFour.sourceTube = orbitRankFour.targetTube ∧
@@ -1374,6 +1455,7 @@ theorem orbitRankFour_valid : IsSiegelOrbit orbitRankFour ∧ orbitRankFour.cocy
     have h00 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ ↦ (M 0 0).re) heq
     simp [orbitRankFour, tubeMatFour] at h00
   exact ⟨⟨htg, pairRankFour_valid.2.1, htgt, hcoc⟩, rfl, htgt.symm, hne⟩
+
 /-- Boundary pole sharpness for `poleMatTwo = diag(1, 0) ∈ cl(D_2) \ D_2`. -/
 theorem poleMatTwo_boundary_sharpness : (ballDefect poleMatTwo).PosSemidef ∧ ¬ IsBallMatrix
     poleMatTwo ∧ (1 - poleMatTwo).det = 0 ∧ ∀ W : Matrix (Fin 2) (Fin 2) ℂ, invCayleyMap W ≠

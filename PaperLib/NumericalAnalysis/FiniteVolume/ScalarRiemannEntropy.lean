@@ -567,27 +567,34 @@ variable {f : ℝ → EuclideanSpace ℝ (Fin d)} {h : ℝ → ℝ → Euclidean
 
 /-- Nonnegativity of `L₁`. -/
 theorem nonneg_left (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) : 0 ≤ L₁ := hf.1
+
 /-- Nonnegativity of `L₂`. -/
 theorem nonneg_right (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) : 0 ≤ L₂ := hf.2.1
+
 /-- Diagonal consistency `h u u n = ⟪f u, n⟫_ℝ` on `[m, M]`. -/
 theorem consistent (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {u : ℝ}
     (hu : u ∈ Set.Icc m M) : h u u n = ⟪f u, n⟫_ℝ := hf.2.2.1 u hu
+
 /-- Reflection conservation `h uL uR n = -h uR uL (-n)` on `[m, M]`. -/
 theorem conservative (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {uL uR : ℝ}
     (huL : uL ∈ Set.Icc m M) (huR : uR ∈ Set.Icc m M) :
     h uL uR n = -h uR uL (-n) := hf.2.2.2.1 uL huL uR huR
+
 /-- Nondecreasing monotonicity in the left argument on `[m, M]`. -/
 theorem mono_left (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {uL₁ uL₂ uR : ℝ}
     (h1 : uL₁ ∈ Set.Icc m M) (h2 : uL₂ ∈ Set.Icc m M) (h3 : uR ∈ Set.Icc m M)
     (hle : uL₁ ≤ uL₂) : h uL₁ uR n ≤ h uL₂ uR n := hf.2.2.2.2.1 uL₁ h1 uL₂ h2 uR h3 hle
+
 /-- Nonincreasing antitonicity in the right argument on `[m, M]`. -/
 theorem anti_right (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {uL uR₁ uR₂ : ℝ}
     (h1 : uL ∈ Set.Icc m M) (h2 : uR₁ ∈ Set.Icc m M) (h3 : uR₂ ∈ Set.Icc m M)
     (hle : uR₁ ≤ uR₂) : h uL uR₂ n ≤ h uL uR₁ n := hf.2.2.2.2.2.1 uL h1 uR₁ h2 uR₂ h3 hle
+
 /-- Lipschitz continuity in `uL` on `[m, M]` with constant `L₁`. -/
 theorem lip_left (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {uL₁ uL₂ uR : ℝ}
     (h1 : uL₁ ∈ Set.Icc m M) (h2 : uL₂ ∈ Set.Icc m M) (h3 : uR ∈ Set.Icc m M) :
     |h uL₁ uR n - h uL₂ uR n| ≤ L₁ * |uL₁ - uL₂| := hf.2.2.2.2.2.2.1 uL₁ h1 uL₂ h2 uR h3
+
 /-- Lipschitz continuity in `uR` on `[m, M]` with constant `L₂`. -/
 theorem lip_right (hf : IsMonotoneConservativeFlux f h m M L₁ L₂ n) {uL uR₁ uR₂ : ℝ}
     (h1 : uL ∈ Set.Icc m M) (h2 : uR₁ ∈ Set.Icc m M) (h3 : uR₂ ∈ Set.Icc m M) :

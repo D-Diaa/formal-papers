@@ -11,10 +11,10 @@ import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.ModelLattice
 import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.ModelMetric.Basic
 
 /-!
-# Algebraic Model Integration-by-Parts Lipschitz Bound
+# Extension, Stalk Evaluation, and Shilov Integral Formula for Model Measures
 
-Proves the uniform Lipschitz continuity bound for integrals of `ℤ`-model functions
-`h ∈ zModelFunctions K X` against `semipositiveModelMeasure` with respect to `metricDist`:
+Establishes generic-fiber extension, Shilov-point stalk evaluation, and the Shilov integral
+formula for algebraic model measures:
 
 1. **Extension and stalk evaluation**: extending generic-fiber isomorphisms
    `jY^* ℒ₂ ≅ jY^* ℒ₁` by `ϖ^N` via `exists_pow_extend_hom` yields a monomorphism
@@ -24,9 +24,17 @@ Proves the uniform Lipschitz continuity bound for integrals of `ℤ`-model funct
 2. **Shilov integral formula**: on a projective integral model `(Y, 𝒴)` dominating a separating
    model `(X, 𝒳₁)`, `∫ f d(algModelMeasure K Ls ms)` equals the weighted Shilov sum over
    `topSpecialFiberPoints K Y 𝒴 h𝒴`, and is invariant under birational `K`-morphisms.
-3. **Model IBP Lipschitz bound**: applying `valSnapperSheaf_ibp_symmetry` and canceling `N_A, N_B`
-   yields a constant `C ≥ 0` depending only on `(h, Ls)` such that
-   `|∫ h dμ(ms₁) - ∫ h dμ(ms₂)| ≤ C * ∑ i, (ms₁ i).metricDist (ms₂ i)`.
+
+## Main results
+
+- `AlgebraicGeometry.ModelIBP.exists_pow_extend_iso_with_torsion`: extends a generic-fiber
+  isomorphism of invertible sheaves by a power of `ϖ` to a monomorphism with base-torsion cokernel.
+- `AlgebraicGeometry.ModelIBP.shilov_ratio_eval`: evaluates the stalk ratio of an extended
+  morphism at a Shilov point in terms of the relative potential of the induced model metrics.
+- `AlgebraicGeometry.ModelIBP.integralContinuous_algModelMeasure_eq_sum_shilov`: expresses the
+  integral against `algModelMeasure` as a weighted sum over top-dimensional special fiber points.
+- `AlgebraicGeometry.ModelIBP.integralContinuous_algModelMeasure_birational`: proves birational
+  invariance of integrals against `algModelMeasure`.
 -/
 
 @[expose] public section

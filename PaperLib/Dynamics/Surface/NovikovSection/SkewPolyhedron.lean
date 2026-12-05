@@ -6,10 +6,9 @@ import Mathlib.Tactic.Push
 /-!
 # Coxeter's `{4,6 | 4}` Skew Polyhedron (`μ`-Cube) and the Levitt–Yoccoz Gasket
 
-Piecewise-linear defining potential, torus level surface, horizontal cylinder leaves,
-Levitt–Yoccoz ternary gasket recursion, arithmetic odd-parity invariants, and the
-De Leo–Dynnikov classification of stability-zone souls for Coxeter's `{4,6 | 4}` regular skew
-apeirohedron (`μ`-cube):
+Piecewise-linear defining potential, torus level surface, horizontal cylinder leaves, and
+Levitt–Yoccoz ternary gasket recursion for Coxeter's `{4,6 | 4}` regular skew apeirohedron
+(`μ`-cube):
 
 1. **Median of three and the `1`-periodic tent function**: `midThree` with symmetry, order
    equivariance, and continuity; `tentFunc` (`g(t) = |2{t} - 1|`) with `ℤ`-periodicity,
@@ -19,14 +18,12 @@ apeirohedron (`μ`-cube):
    `periodicLift muCubeSurface` and `muCubeSurface`, `topologicalRank muCubeSurface = 3`,
    generic absence of height local extrema (`H 0 * H 1 * H 2 ≠ 0`), and sharpness at `H = e₂`
    via the horizontal face center `(0, 1/2, 1/4)`.
-3. **Horizontal square cylinder leaves (standard Lean axioms only)**: `muCubeHorizontalSquare` as a
-   `liftedLeaf` and `IsEssentialCylinderLeaf` of electron-like `topologicalLeafType = 1`, its
-   half-period translate of hole-like `topologicalLeafType = -1`, and
-   `¬ IsStabilityZoneSoul muCubeSurface 0`.
-4. **Levitt–Yoccoz gasket recursion and odd coordinate sum (standard Lean axioms only)**:
-   `coordSum`, `lyChild0`, `lyChild1`, `lyChild2`, `lySeed`, `IsLYReachable`, `lySoul`, and
-   `IsMuCubeSoul`, with negation invariance, mod-`2` and mod-`4` invariants, unimodularity, and
-   odd coordinate sum for stability-zone souls of `muCubeSurface`.
+3. **Horizontal square cylinder leaves**: `muCubeHorizontalSquare` as a `liftedLeaf` and
+   `IsEssentialCylinderLeaf` of electron-like `topologicalLeafType = 1`, its half-period
+   translate as an `IsEssentialCylinderLeaf`, and `¬ IsStabilityZoneSoul muCubeSurface 0`.
+4. **Levitt–Yoccoz gasket recursion**: `coordSum`, `lyChild0`, `lyChild1`, `lyChild2`, `lySeed`,
+   `IsLYReachable`, `lySoul`, and `IsMuCubeSoul`, with negation invariance and explicit low-depth
+   witnesses (`![1, 0, 0]`, `![1, 1, 1]`, `![2, 2, 1]`, `![1, -1, 1]`).
 
 ## Main definitions
 
@@ -59,6 +56,7 @@ apeirohedron (`μ`-cube):
   `PaperLib.Dynamics.planarLeafDisc_muCubeHorizontalSquare`,
   `PaperLib.Dynamics.topologicalLeafType_muCubeHorizontalSquare`,
   `PaperLib.Dynamics.muCubeHorizontalSquare_translate_halfPeriodVec`,
+  `PaperLib.Dynamics.isEssentialCylinderLeaf_muCubeHorizontalSquare_translate_halfPeriodVec`,
   `PaperLib.Dynamics.not_isStabilityZoneSoul_muCubeSurface_zero`
 - `PaperLib.Dynamics.IsLYReachable.neg`, `PaperLib.Dynamics.IsMuCubeSoul.neg`
 -/
@@ -1113,13 +1111,18 @@ section LevittYoccoz
 def coordSum (u : Fin 3 → ℤ) : ℤ := u 0 + u 1 + u 2
 
 lemma coordSum_def (u : Fin 3 → ℤ) : coordSum u = u 0 + u 1 + u 2 := by rfl
+
 @[simp] lemma coordSum_zero : coordSum 0 = 0 := by rfl
+
 @[simp] lemma coordSum_add (u v : Fin 3 → ℤ) : coordSum (u + v) = coordSum u + coordSum v := by
   simp only [coordSum_def, Pi.add_apply]; ring
+
 @[simp] lemma coordSum_neg (u : Fin 3 → ℤ) : coordSum (-u) = -coordSum u := by
   simp only [coordSum_def, Pi.neg_apply]; ring
+
 lemma coordSum_smul (c : ℤ) (u : Fin 3 → ℤ) : coordSum (c • u) = c * coordSum u := by
   simp only [coordSum_def, Pi.smul_apply, smul_eq_mul]; ring
+
 lemma coordSum_eq_sum (u : Fin 3 → ℤ) : coordSum u = ∑ i : Fin 3, u i := by
   rw [coordSum_def, Fin.sum_univ_three]
 
@@ -1129,13 +1132,17 @@ theorem coordSum_eq_dotProduct_allOnes (u : Fin 3 → ℤ) : coordSum u = u ⬝�
 
 /-- First child `(a, a + b, a + c)` in the Levitt–Yoccoz ternary gasket recursion. -/
 def lyChild0 (a b c : Fin 3 → ℤ) : (Fin 3 → ℤ) × (Fin 3 → ℤ) × (Fin 3 → ℤ) := (a, a + b, a + c)
+
 /-- Second child `(b, a + b, b + c)` in the Levitt–Yoccoz ternary gasket recursion. -/
 def lyChild1 (a b c : Fin 3 → ℤ) : (Fin 3 → ℤ) × (Fin 3 → ℤ) × (Fin 3 → ℤ) := (b, a + b, b + c)
+
 /-- Third child `(c, a + c, b + c)` in the Levitt–Yoccoz ternary gasket recursion. -/
 def lyChild2 (a b c : Fin 3 → ℤ) : (Fin 3 → ℤ) × (Fin 3 → ℤ) × (Fin 3 → ℤ) := (c, a + c, b + c)
 
 lemma lyChild0_def (a b c : Fin 3 → ℤ) : lyChild0 a b c = (a, a + b, a + c) := by rfl
+
 lemma lyChild1_def (a b c : Fin 3 → ℤ) : lyChild1 a b c = (b, a + b, b + c) := by rfl
+
 lemma lyChild2_def (a b c : Fin 3 → ℤ) : lyChild2 a b c = (c, a + c, b + c) := by rfl
 
 /-- Octant sign-variant seed triple `((ε₀, ε₁, 0), (ε₀, 0, ε₂), (0, ε₁, ε₂))` for the

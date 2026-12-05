@@ -52,16 +52,20 @@ variable {α : Type*}
 /-- Pollard pseudo-shattering of $x$ with witnesses $y$ by $\mathcal{F}$. -/
 def PseudoShatters {m : ℕ} (ℱ : Set (α → ℝ)) (x : Fin m → α) (y : Fin m → ℝ) : Prop :=
   ∀ γ : Fin m → Bool, ∃ f ∈ ℱ, ∀ i : Fin m, (y i < f (x i)) ↔ γ i = true
+
 lemma pseudoShatters_def {m : ℕ} (ℱ : Set (α → ℝ)) (x : Fin m → α) (y : Fin m → ℝ) :
     PseudoShatters ℱ x y =
       (∀ γ : Fin m → Bool, ∃ f ∈ ℱ, ∀ i : Fin m, (y i < f (x i)) ↔ γ i = true) := rfl
+
 @[simp, grind =] theorem pseudoShatters_iff {m : ℕ} {ℱ : Set (α → ℝ)} {x : Fin m → α}
     {y : Fin m → ℝ} : PseudoShatters ℱ x y ↔
       ∀ γ : Fin m → Bool, ∃ f ∈ ℱ, ∀ i : Fin m, (y i < f (x i)) ↔ γ i = true := Iff.rfl
+
 /-- Enlarging $\mathcal{F} \subseteq \mathcal{G}$ preserves `PseudoShatters`. -/
 theorem PseudoShatters.mono_left {m : ℕ} {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) {x : Fin m → α}
     {y : Fin m → ℝ} (h : PseudoShatters ℱ x y) : PseudoShatters 𝒢 x y :=
   fun γ ↦ let ⟨f, hf, hiff⟩ := h γ; ⟨f, hsub hf, hiff⟩
+
 /-- Pseudo-shattered sample–witness pairs $i \mapsto (x_i, y_i)$ are injective. -/
 theorem PseudoShatters.injective_pair {m : ℕ} {ℱ : Set (α → ℝ)} {x : Fin m → α} {y : Fin m → ℝ}
     (h : PseudoShatters ℱ x y) : Function.Injective (fun i ↦ (x i, y i)) := by
@@ -72,24 +76,33 @@ theorem PseudoShatters.injective_pair {m : ℕ} {ℱ : Set (α → ℝ)} {x : Fi
 
 /-- Strict subgraph set $\{(a, t) \in \alpha \times \mathbb{R} \mid t < f(a)\}$ of $f$. -/
 def subgraphSet (f : α → ℝ) : Set (α × ℝ) := { p | p.2 < f p.1 }
+
 lemma subgraphSet_def (f : α → ℝ) : subgraphSet f = { p : α × ℝ | p.2 < f p.1 } := rfl
+
 @[simp, grind =] theorem mem_subgraphSet_iff {f : α → ℝ} {p : α × ℝ} :
     p ∈ subgraphSet f ↔ p.2 < f p.1 := Iff.rfl
 
 /-- Strict subgraph set family $\{\mathrm{subgraphSet}(f) : f \in \mathcal{F}\}$. -/
 def subgraphClass (ℱ : Set (α → ℝ)) : Set (Set (α × ℝ)) := subgraphSet '' ℱ
+
 lemma subgraphClass_def (ℱ : Set (α → ℝ)) : subgraphClass ℱ = subgraphSet '' ℱ := rfl
+
 @[simp, grind =] theorem mem_subgraphClass_iff {ℱ : Set (α → ℝ)} {C : Set (α × ℝ)} :
     C ∈ subgraphClass ℱ ↔ ∃ f ∈ ℱ, subgraphSet f = C := Iff.rfl
+
 /-- Every $f \in \mathcal{F}$ contributes `subgraphSet f` to `subgraphClass ℱ`. -/
 theorem subgraphSet_mem_subgraphClass {ℱ : Set (α → ℝ)} {f : α → ℝ} (hf : f ∈ ℱ) :
     subgraphSet f ∈ subgraphClass ℱ := ⟨f, hf, rfl⟩
+
 @[simp, grind =] theorem subgraphClass_empty : subgraphClass (∅ : Set (α → ℝ)) = ∅ :=
   image_empty subgraphSet
+
 @[simp, grind =] theorem subgraphClass_singleton (f : α → ℝ) :
     subgraphClass ({f} : Set (α → ℝ)) = {subgraphSet f} := by simp [subgraphClass_def]
+
 @[simp] theorem subgraphClass_nonempty_iff {ℱ : Set (α → ℝ)} :
     (subgraphClass ℱ).Nonempty ↔ ℱ.Nonempty := image_nonempty
+
 /-- Monotonicity of `subgraphClass` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem subgraphClass_mono {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) :
     subgraphClass ℱ ⊆ subgraphClass 𝒢 := image_mono hsub
@@ -115,8 +128,10 @@ theorem pseudoShatters_iff_shattersSet_subgraphClass {m : ℕ} {ℱ : Set (α �
 
 /-- Bounded pseudo-dimension: `subgraphClass ℱ` has VC dimension at most $d \in \mathbb{N}$. -/
 def HasPseudoDimLe (ℱ : Set (α → ℝ)) (d : ℕ) : Prop := HasVCDimLe (subgraphClass ℱ) d
+
 lemma hasPseudoDimLe_def (ℱ : Set (α → ℝ)) (d : ℕ) :
     HasPseudoDimLe ℱ d = HasVCDimLe (subgraphClass ℱ) d := rfl
+
 /-- Characterization of `HasPseudoDimLe ℱ d` via absence of pseudo-shattered $(d + 1)$-tuples. -/
 theorem hasPseudoDimLe_iff {ℱ : Set (α → ℝ)} {d : ℕ} :
     HasPseudoDimLe ℱ d ↔ ∀ (x : Fin (d + 1) → α) (y : Fin (d + 1) → ℝ), ¬ PseudoShatters ℱ x y := by
@@ -132,16 +147,20 @@ theorem hasPseudoDimLe_iff {ℱ : Set (α → ℝ)} {d : ℕ} :
     have hrng : Set.range (fun i ↦ (x i, y i)) = (S : Set (α × ℝ)) := by
       ext q; exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (e i).2, fun hq ↦ ⟨e.symm ⟨q, hq⟩, by simp [x, y]⟩⟩
     exact h x y (pseudoShatters_iff_shattersSet_subgraphClass.mpr ⟨hinj, hrng.symm ▸ hshat⟩)
+
 /-- Restricting to a subclass $\mathcal{F} \subseteq \mathcal{G}$ preserves `HasPseudoDimLe`. -/
 theorem HasPseudoDimLe.mono_left {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) {d : ℕ}
     (h : HasPseudoDimLe 𝒢 d) : HasPseudoDimLe ℱ d :=
   HasVCDimLe.mono_left (subgraphClass_mono hsub) h
+
 /-- Increasing the dimension bound $d_1 \le d_2$ preserves `HasPseudoDimLe`. -/
 theorem HasPseudoDimLe.mono_dim {ℱ : Set (α → ℝ)} {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     (h : HasPseudoDimLe ℱ d₁) : HasPseudoDimLe ℱ d₂ := HasVCDimLe.mono_dim hd h
+
 /-- The empty function class has pseudo-dimension at most $d$ for every $d \in \mathbb{N}$. -/
 theorem hasPseudoDimLe_empty (d : ℕ) : HasPseudoDimLe (∅ : Set (α → ℝ)) d := by
   rw [hasPseudoDimLe_def, subgraphClass_empty]; exact hasVCDimLe_empty d
+
 /-- Every singleton function class `{f}` has pseudo-dimension at most $d$. -/
 theorem hasPseudoDimLe_singleton (f : α → ℝ) (d : ℕ) : HasPseudoDimLe ({f} : Set (α → ℝ)) d := by
   rw [hasPseudoDimLe_def, subgraphClass_singleton]; exact hasVCDimLe_singleton (subgraphSet f) d
@@ -149,11 +168,14 @@ theorem hasPseudoDimLe_singleton (f : α → ℝ) (d : ℕ) : HasPseudoDimLe ({f
 /-- Pollard pseudo-dimension $\mathrm{Pdim}(\mathcal{F}) \in \mathbb{N}_\infty$. -/
 def pseudoDim (ℱ : Set (α → ℝ)) : ℕ∞ :=
   sSup ((Nat.cast : ℕ → ℕ∞) '' { m : ℕ | ∃ (x : Fin m → α) (y : Fin m → ℝ), PseudoShatters ℱ x y })
+
 lemma pseudoDim_def (ℱ : Set (α → ℝ)) : pseudoDim ℱ = sSup ((Nat.cast : ℕ → ℕ∞) ''
     { m : ℕ | ∃ (x : Fin m → α) (y : Fin m → ℝ), PseudoShatters ℱ x y }) := rfl
+
 /-- Any pseudo-shattered $m$-tuple witnesses $m \le \mathrm{Pdim}(\mathcal{F})$. -/
 theorem le_pseudoDim_of_pseudoShatters {m : ℕ} {ℱ : Set (α → ℝ)} {x : Fin m → α} {y : Fin m → ℝ}
     (h : PseudoShatters ℱ x y) : (m : ℕ∞) ≤ pseudoDim ℱ := le_sSup ⟨m, ⟨x, y, h⟩, rfl⟩
+
 /-- Exact correspondence between `pseudoDim ℱ ≤ d` and `HasPseudoDimLe ℱ d`. -/
 theorem pseudoDim_le_iff_hasPseudoDimLe {ℱ : Set (α → ℝ)} {d : ℕ} :
     pseudoDim ℱ ≤ (d : ℕ∞) ↔ HasPseudoDimLe ℱ d := by
@@ -164,8 +186,10 @@ theorem pseudoDim_le_iff_hasPseudoDimLe {ℱ : Set (α → ℝ)} {d : ℕ} :
   refine hasPseudoDimLe_iff.mp hpdim (x ∘ Fin.castLE hle) (y ∘ Fin.castLE hle) fun γ ↦ ?_
   obtain ⟨f, hf, hiff⟩ := hshat fun j ↦ if hj : j.val < d + 1 then γ ⟨j.val, hj⟩ else false
   exact ⟨f, hf, fun i ↦ by simpa [Nat.lt_succ_iff.mp i.isLt] using hiff (Fin.castLE hle i)⟩
+
 @[simp, grind =] theorem pseudoDim_empty : pseudoDim (∅ : Set (α → ℝ)) = 0 :=
   le_antisymm (pseudoDim_le_iff_hasPseudoDimLe.mpr (hasPseudoDimLe_empty 0)) bot_le
+
 /-- Monotonicity of `pseudoDim` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem pseudoDim_mono {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) : pseudoDim ℱ ≤ pseudoDim 𝒢 :=
   sSup_le_sSup fun _ ⟨m, ⟨x, y, h⟩, hEq⟩ ↦ ⟨m, ⟨x, y, h.mono_left hsub⟩, hEq⟩
@@ -178,16 +202,22 @@ variable {α : Type*}
 
 /-- Sample evaluation restriction $\mathcal{F}|_x := \{(f(x_i))_i : f \in \mathcal{F}\}$. -/
 def evalSet {κ : Type*} (ℱ : Set (α → ℝ)) (x : κ → α) : Set (κ → ℝ) := (fun f i ↦ f (x i)) '' ℱ
+
 lemma evalSet_def {κ : Type*} (ℱ : Set (α → ℝ)) (x : κ → α) :
     evalSet ℱ x = (fun f i ↦ f (x i)) '' ℱ := rfl
+
 @[simp, grind =] theorem mem_evalSet_iff {κ : Type*} {ℱ : Set (α → ℝ)} {x : κ → α} {u : κ → ℝ} :
     u ∈ evalSet ℱ x ↔ ∃ f ∈ ℱ, (fun i ↦ f (x i)) = u := Iff.rfl
+
 @[simp, grind =] theorem evalSet_empty {κ : Type*} (x : κ → α) :
     evalSet (∅ : Set (α → ℝ)) x = ∅ := by simp [evalSet_def]
+
 @[simp, grind =] theorem evalSet_singleton {κ : Type*} (f : α → ℝ) (x : κ → α) :
     evalSet ({f} : Set (α → ℝ)) x = {fun i ↦ f (x i)} := by simp [evalSet_def]
+
 @[simp] theorem evalSet_nonempty_iff {κ : Type*} {ℱ : Set (α → ℝ)} {x : κ → α} :
     (evalSet ℱ x).Nonempty ↔ ℱ.Nonempty := image_nonempty
+
 /-- Monotonicity of `evalSet` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem evalSet_mono {κ : Type*} {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) (x : κ → α) :
     evalSet ℱ x ⊆ evalSet 𝒢 x := image_mono hsub
@@ -195,18 +225,23 @@ theorem evalSet_mono {κ : Type*} {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 
 /-- Uniform $L^\infty$ covering number $\mathcal{N}_\infty(\varepsilon, \mathcal{F}, n)$. -/
 def uniformLinfCoveringNumber (ε : ℝ≥0) (ℱ : Set (α → ℝ)) (n : ℕ) : ℕ∞ :=
   ⨆ x : Fin n → α, Metric.coveringNumber ε (evalSet ℱ x)
+
 lemma uniformLinfCoveringNumber_def (ε : ℝ≥0) (ℱ : Set (α → ℝ)) (n : ℕ) :
     uniformLinfCoveringNumber ε ℱ n = ⨆ x : Fin n → α, Metric.coveringNumber ε (evalSet ℱ x) := rfl
+
 /-- Every sample $x$ has covering number at most `uniformLinfCoveringNumber ε ℱ n`. -/
 theorem coveringNumber_evalSet_le_uniformLinfCoveringNumber (ε : ℝ≥0) (ℱ : Set (α → ℝ)) {n : ℕ}
     (x : Fin n → α) : Metric.coveringNumber ε (evalSet ℱ x) ≤ uniformLinfCoveringNumber ε ℱ n :=
   le_iSup (fun y : Fin n → α ↦ Metric.coveringNumber ε (evalSet ℱ y)) x
+
 /-- Upper-bound characterization of `uniformLinfCoveringNumber`. -/
 theorem uniformLinfCoveringNumber_le_iff {ε : ℝ≥0} {ℱ : Set (α → ℝ)} {n : ℕ} {k : ℕ∞} :
     uniformLinfCoveringNumber ε ℱ n ≤ k ↔
       ∀ x : Fin n → α, Metric.coveringNumber ε (evalSet ℱ x) ≤ k := iSup_le_iff
+
 @[simp, grind =] theorem uniformLinfCoveringNumber_empty (ε : ℝ≥0) (n : ℕ) :
     uniformLinfCoveringNumber ε (∅ : Set (α → ℝ)) n = 0 := by simp [uniformLinfCoveringNumber_def]
+
 /-- Antitonicity of `uniformLinfCoveringNumber` in the covering radius $\varepsilon$. -/
 theorem uniformLinfCoveringNumber_anti {ε₁ ε₂ : ℝ≥0} (h : ε₁ ≤ ε₂) (ℱ : Set (α → ℝ)) (n : ℕ) :
     uniformLinfCoveringNumber ε₂ ℱ n ≤ uniformLinfCoveringNumber ε₁ ℱ n :=
@@ -270,6 +305,7 @@ theorem HasPseudoDimLe.coveringNumber_evalSet_le_sum_choose {ℱ : Set (α → �
       (∑ k ∈ Finset.range (d + 1), (n * ⌊2 * B / (ε : ℝ)⌋₊).choose k : ℕ) :=
   (Metric.coveringNumber_le_packingNumber ε (evalSet ℱ x)).trans
     (hpdim.packingNumber_evalSet_le_sum_choose hbdd hε x)
+
 /-- **Anthony–Bartlett polynomial covering bound** on $\mathcal{F}|_x$. -/
 theorem HasPseudoDimLe.coveringNumber_evalSet_le_add_one_pow {ℱ : Set (α → ℝ)} {d n : ℕ}
     (hpdim : HasPseudoDimLe ℱ d) {B : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ a, |f a| ≤ B)
@@ -277,6 +313,7 @@ theorem HasPseudoDimLe.coveringNumber_evalSet_le_add_one_pow {ℱ : Set (α → 
     Metric.coveringNumber ε (evalSet ℱ x) ≤ ((n * ⌊2 * B / (ε : ℝ)⌋₊ + 1) ^ d : ℕ) :=
   (hpdim.coveringNumber_evalSet_le_sum_choose hbdd hε x).trans
     (Nat.cast_le.mpr (sum_choose_le_add_one_pow _ d))
+
 /-- Finiteness of `Metric.coveringNumber ε (evalSet ℱ x)` under bounded pseudo-dimension. -/
 theorem HasPseudoDimLe.coveringNumber_evalSet_ne_top {ℱ : Set (α → ℝ)} {d n : ℕ}
     (hpdim : HasPseudoDimLe ℱ d) {B : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ a, |f a| ≤ B)
@@ -318,18 +355,21 @@ theorem HasPseudoDimLe.uniformLinfCoveringNumber_le_sum_choose {ℱ : Set (α �
     {ε : ℝ≥0} (hε : 0 < (ε : ℝ)) (n : ℕ) : uniformLinfCoveringNumber ε ℱ n ≤
       (∑ k ∈ Finset.range (d + 1), (n * ⌊2 * B / (ε : ℝ)⌋₊).choose k : ℕ) :=
   uniformLinfCoveringNumber_le_iff.mpr (hpdim.coveringNumber_evalSet_le_sum_choose hbdd hε)
+
 /-- **Anthony–Bartlett polynomial uniform covering bound**. -/
 theorem HasPseudoDimLe.uniformLinfCoveringNumber_le_add_one_pow {ℱ : Set (α → ℝ)} {d : ℕ}
     (hpdim : HasPseudoDimLe ℱ d) {B : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ a, |f a| ≤ B)
     {ε : ℝ≥0} (hε : 0 < (ε : ℝ)) (n : ℕ) :
     uniformLinfCoveringNumber ε ℱ n ≤ ((n * ⌊2 * B / (ε : ℝ)⌋₊ + 1) ^ d : ℕ) :=
   uniformLinfCoveringNumber_le_iff.mpr (hpdim.coveringNumber_evalSet_le_add_one_pow hbdd hε)
+
 /-- Finiteness of `uniformLinfCoveringNumber ε ℱ n` under bounded pseudo-dimension. -/
 theorem HasPseudoDimLe.uniformLinfCoveringNumber_ne_top {ℱ : Set (α → ℝ)} {d : ℕ}
     (hpdim : HasPseudoDimLe ℱ d) {B : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ a, |f a| ≤ B)
     {ε : ℝ≥0} (hε : 0 < (ε : ℝ)) (n : ℕ) : uniformLinfCoveringNumber ε ℱ n ≠ ⊤ :=
   ne_top_of_le_ne_top (ENat.natCast_ne_top _)
     (hpdim.uniformLinfCoveringNumber_le_add_one_pow hbdd hε n)
+
 /-- **Anthony–Bartlett exponential-ratio uniform covering bound**. -/
 theorem HasPseudoDimLe.uniformLinfCoveringNumber_le_exp_mul_div_pow {ℱ : Set (α → ℝ)} {d n : ℕ}
     (hpdim : HasPseudoDimLe ℱ d) {B : ℝ} (hbdd : ∀ f ∈ ℱ, ∀ a, |f a| ≤ B) (hd : 1 ≤ d)
@@ -521,15 +561,20 @@ section LossClassAndUniformDeviation
 /-- Loss-composed function class $\{(a, b) \mapsto \ell(f(a), b) : f \in \mathcal{F}\}$. -/
 def lossClass {α β : Type*} (loss : ℝ → β → ℝ) (ℱ : Set (α → ℝ)) : Set (α × β → ℝ) :=
   (fun f p ↦ loss (f p.1) p.2) '' ℱ
+
 lemma lossClass_def {α β : Type*} (loss : ℝ → β → ℝ) (ℱ : Set (α → ℝ)) :
     lossClass loss ℱ = (fun f p ↦ loss (f p.1) p.2) '' ℱ := rfl
+
 @[simp, grind =] theorem mem_lossClass_iff {α β : Type*} {loss : ℝ → β → ℝ} {ℱ : Set (α → ℝ)}
     {g : α × β → ℝ} : g ∈ lossClass loss ℱ ↔ ∃ f ∈ ℱ, (fun p ↦ loss (f p.1) p.2) = g := Iff.rfl
+
 @[simp, grind =] theorem lossClass_empty {α β : Type*} (loss : ℝ → β → ℝ) :
     lossClass loss (∅ : Set (α → ℝ)) = ∅ := by simp [lossClass_def]
+
 /-- Monotonicity of `lossClass` under $\mathcal{F} \subseteq \mathcal{G}$. -/
 theorem lossClass_mono {α β : Type*} (loss : ℝ → β → ℝ) {ℱ 𝒢 : Set (α → ℝ)} (hsub : ℱ ⊆ 𝒢) :
     lossClass loss ℱ ⊆ lossClass loss 𝒢 := image_mono hsub
+
 /-- Countability transfers from $\mathcal{F}$ to `lossClass loss ℱ`. -/
 theorem _root_.Set.Countable.lossClass {α β : Type*} {loss : ℝ → β → ℝ} {ℱ : Set (α → ℝ)}
     (hcount : ℱ.Countable) : (lossClass loss ℱ).Countable := hcount.image _
@@ -806,14 +851,18 @@ end CoveringRademacherAndDeviation
 section CanonicalWitnesses
 /-- Constant real-valued function class $\{x \mapsto c : c \in \mathbb{R}\}$ on $\mathbb{R}$. -/
 def constRealClass : Set (ℝ → ℝ) := Set.range (fun c : ℝ ↦ Function.const ℝ c)
+
 lemma constRealClass_def : constRealClass = Set.range (fun c : ℝ ↦ Function.const ℝ c) := rfl
+
 @[simp, grind =] theorem mem_constRealClass_iff {f : ℝ → ℝ} :
     f ∈ constRealClass ↔ ∃ c : ℝ, Function.const ℝ c = f := Iff.rfl
+
 /-- `constRealClass` pseudo-shatters $x = ![0]$ with witness $y = ![0]$. -/
 theorem pseudoShatters_constRealClass_one :
     PseudoShatters constRealClass (![(0 : ℝ)] : Fin 1 → ℝ) (![(0 : ℝ)] : Fin 1 → ℝ) := fun γ ↦
   ⟨Function.const ℝ (if γ 0 = true then 1 else 0), ⟨_, rfl⟩, fun i ↦ by
     fin_cases i; cases h : γ 0 <;> simp [h]⟩
+
 /-- `constRealClass` cannot pseudo-shatter any two points on $\mathbb{R}$. -/
 theorem not_pseudoShatters_constRealClass_two (x y : Fin 2 → ℝ) :
     ¬ PseudoShatters constRealClass x y := by
@@ -824,12 +873,15 @@ theorem not_pseudoShatters_constRealClass_two (x y : Fin 2 → ℝ) :
     have hj : y j < c := by simpa using (hiff j).mpr (by simp)
     linarith
   exact fun h ↦ (le_total (y 0) (y 1)).elim (haux (by decide) · h) (haux (by decide) · h)
+
 /-- `constRealClass` has pseudo-dimension at most $1$. -/
 theorem hasPseudoDimLe_constRealClass_one : HasPseudoDimLe constRealClass 1 :=
   hasPseudoDimLe_iff.mpr not_pseudoShatters_constRealClass_two
+
 /-- `constRealClass` does not have pseudo-dimension at most $0$. -/
 theorem not_hasPseudoDimLe_constRealClass_zero : ¬ HasPseudoDimLe constRealClass 0 :=
   fun h ↦ hasPseudoDimLe_iff.mp h ![0] ![0] pseudoShatters_constRealClass_one
+
 /-- Exact pseudo-dimension $\mathrm{Pdim}(\mathrm{constRealClass}) = 1$. -/
 @[simp] theorem pseudoDim_constRealClass : pseudoDim constRealClass = 1 :=
   le_antisymm (pseudoDim_le_iff_hasPseudoDimLe.mpr hasPseudoDimLe_constRealClass_one)
@@ -837,16 +889,20 @@ theorem not_hasPseudoDimLe_constRealClass_zero : ¬ HasPseudoDimLe constRealClas
 
 /-- Affine real-valued function class $\{x \mapsto ax + b : a, b \in \mathbb{R}\}$. -/
 def affineRealClass : Set (ℝ → ℝ) := { f : ℝ → ℝ | ∃ a b : ℝ, f = fun x ↦ a * x + b }
+
 lemma affineRealClass_def :
     affineRealClass = { f : ℝ → ℝ | ∃ a b : ℝ, f = fun x ↦ a * x + b } := rfl
+
 @[simp, grind =] theorem mem_affineRealClass_iff {f : ℝ → ℝ} :
     f ∈ affineRealClass ↔ ∃ a b : ℝ, f = fun x ↦ a * x + b := Iff.rfl
+
 /-- `affineRealClass` pseudo-shatters $x = ![0, 1]$ with witness $y = ![0, 0]$. -/
 theorem pseudoShatters_affineRealClass_two :
     PseudoShatters affineRealClass (![(0 : ℝ), 1] : Fin 2 → ℝ) (![(0 : ℝ), 0] : Fin 2 → ℝ) := by
   intro γ; let v : Fin 2 → ℝ := fun i ↦ if γ i = true then 1 else -1
   refine ⟨fun x ↦ (v 1 - v 0) * x + v 0, ⟨v 1 - v 0, v 0, rfl⟩, fun i ↦ ?_⟩
   fin_cases i <;> [cases h : γ 0; cases h : γ 1] <;> simp [v, h]
+
 /-- `affineRealClass` does not have pseudo-dimension at most $1$. -/
 theorem not_hasPseudoDimLe_affineRealClass_one : ¬ HasPseudoDimLe affineRealClass 1 :=
   fun h ↦ hasPseudoDimLe_iff.mp h ![0, 1] ![0, 0] pseudoShatters_affineRealClass_two

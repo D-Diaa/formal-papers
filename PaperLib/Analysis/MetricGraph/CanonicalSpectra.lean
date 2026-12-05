@@ -43,6 +43,7 @@ open scoped ENNReal InnerProductSpace
 noncomputable local instance instNormedAddCommGroupFormDomainCanonicalSpectra
     {V BEdge : Type*} [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
     NormedAddCommGroup (G.FormDomain D) := inferInstance
+
 /-- Real inner-product space structure on `G.FormDomain D` inherited from `G.GraphH1`. -/
 noncomputable local instance instInnerProductSpaceFormDomainCanonicalSpectra
     {V BEdge : Type*} [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
@@ -728,9 +729,11 @@ noncomputable def mixedSineFun (L : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
 lemma mixedSineFun_def (L : ℝ) (k : ℕ) (x : ℝ) :
     mixedSineFun L k x = Real.sqrt (2 / L) * Real.sin (((k : ℝ) + 1 / 2) * Real.pi * x / L) := by
   rfl
+
 @[simp, grind =] lemma mixedSineFun_apply (L : ℝ) (k : ℕ) (x : ℝ) :
     mixedSineFun L k x = Real.sqrt (2 / L) * Real.sin (((k : ℝ) + 1 / 2) * Real.pi * x / L) := by
   rfl
+
 lemma mixedSineFun_zero (L : ℝ) (k : ℕ) : mixedSineFun L k 0 = 0 := by simp
 
 private noncomputable def mixedSineDerivFun (L : ℝ) (k : ℕ) (x : ℝ) : ℝ :=

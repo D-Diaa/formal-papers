@@ -67,12 +67,16 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Embedded discrete-time jump transition matrix of a finite-state CTMC rate kernel $Q$:
 zero on the diagonal and $Q(x, y) / \mathrm{outgoingRate}(Q, x)$ off the diagonal. -/
 def jumpMatrix (Q : S → S → ℝ) (x y : S) : ℝ := if x = y then 0 else Q x y / outgoingRate Q x
+
 lemma jumpMatrix_def (Q : S → S → ℝ) (x y : S) :
     jumpMatrix Q x y = if x = y then 0 else Q x y / outgoingRate Q x := (rfl)
+
 @[simp, grind =] lemma jumpMatrix_diag (Q : S → S → ℝ) (x : S) : jumpMatrix Q x x = 0 := by
   simp [jumpMatrix_def]
+
 lemma jumpMatrix_of_ne (Q : S → S → ℝ) {x y : S} (hxy : x ≠ y) :
     jumpMatrix Q x y = Q x y / outgoingRate Q x := by simp [jumpMatrix_def, hxy]
+
 lemma jumpMatrix_nonneg {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x y : S) : 0 ≤ jumpMatrix Q x y := by
   by_cases hxy : x = y
@@ -108,20 +112,25 @@ variable [MeasurableSpace S] [DiscreteMeasurableSpace S]
 def jumpKernel (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) : Kernel S S :=
   Matrix.rowStochastic.toKernel (jumpMatrixRowStochastic hQ hpos)
+
 lemma jumpKernel_def (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) :
     jumpKernel Q hQ hpos = Matrix.rowStochastic.toKernel (jumpMatrixRowStochastic hQ hpos) := (rfl)
+
 /-- The embedded jump kernel is a Markov kernel. -/
 instance isMarkovKernel_jumpKernel {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) : IsMarkovKernel (jumpKernel Q hQ hpos) :=
   inferInstanceAs (IsMarkovKernel (Matrix.rowStochastic.toKernel _))
+
 @[simp, grind =] lemma jumpKernel_apply_singleton {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x y : S) :
     jumpKernel Q hQ hpos x {y} = ENNReal.ofReal (jumpMatrix Q x y) := by
   rw [jumpKernel_def, Matrix.rowStochastic.toKernel_apply_singleton,
     ENNReal.ofReal_eq_coe_nnreal (jumpMatrix_nonneg hQ hpos x y)]; rfl
+
 lemma jumpKernel_diag_eq_zero {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x : S) : jumpKernel Q hQ hpos x {x} = 0 := by simp
+
 /-- Strictly positive off-diagonal transition rates produce strictly positive one-step mass under
 `jumpKernel`. -/
 lemma jumpKernel_apply_singleton_pos_of_pos {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
@@ -129,12 +138,14 @@ lemma jumpKernel_apply_singleton_pos_of_pos {Q : S → S → ℝ} (hQ : IsNonneg
     0 < jumpKernel Q hQ hpos x {y} := by
   rw [jumpKernel_apply_singleton, jumpMatrix_of_ne Q hxy, ENNReal.ofReal_pos]
   exact div_pos hq (hpos x)
+
 /-- Strictly positive off-diagonal transition rates imply one-step reachability under
 `jumpKernel`. -/
 theorem reaches_jumpKernel_of_rate_pos {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) {x y : S} (hxy : x ≠ y) (hq : 0 < Q x y) :
     (jumpKernel Q hQ hpos).Reaches x y :=
   Kernel.reaches_of_pos (jumpKernel_apply_singleton_pos_of_pos hQ hpos hxy hq)
+
 /-- If every state reaches every other state under `jumpKernel`, then `jumpKernel` is irreducible
 with respect to the counting measure. -/
 theorem isIrreducible_jumpKernel_of_forall_reaches {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
@@ -154,15 +165,20 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Holding time spent in the $m$-th visited state: the $m$-th unit exponential clock divided by
 the outgoing rate of the $m$-th state. -/
 def holdingTime (Q : S → S → ℝ) (ω : JumpCTMCPath S) (m : ℕ) : ℝ := ω.2 m / outgoingRate Q (ω.1 m)
+
 lemma holdingTime_def (Q : S → S → ℝ) (ω : JumpCTMCPath S) (m : ℕ) :
     holdingTime Q ω m = ω.2 m / outgoingRate Q (ω.1 m) := (rfl)
+
 /-- Cumulative jump epoch after $m$ holding times: $\sum_{j < m} \tau_j$. -/
 def jumpEpoch (Q : S → S → ℝ) (ω : JumpCTMCPath S) (m : ℕ) : ℝ :=
   ∑ j ∈ Finset.range m, holdingTime Q ω j
+
 lemma jumpEpoch_def (Q : S → S → ℝ) (ω : JumpCTMCPath S) (m : ℕ) :
     jumpEpoch Q ω m = ∑ j ∈ Finset.range m, holdingTime Q ω j := (rfl)
+
 @[simp, grind =] lemma jumpEpoch_zero (Q : S → S → ℝ) (ω : JumpCTMCPath S) :
     jumpEpoch Q ω 0 = 0 := by simp [jumpEpoch_def]
+
 @[simp, grind =] lemma jumpEpoch_succ (Q : S → S → ℝ) (ω : JumpCTMCPath S) (m : ℕ) :
     jumpEpoch Q ω (m + 1) = jumpEpoch Q ω m + holdingTime Q ω m := by
   simp [jumpEpoch_def, Finset.sum_range_succ]
@@ -180,39 +196,46 @@ def jumpCTMCLaw (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q) (hpos : ∀ x, 0 
     (x₀ : S) : Measure (JumpCTMCPath S) :=
   (markovChainLaw (Measure.dirac x₀) (jumpKernel Q hQ hpos)).prod
     (Measure.infinitePi fun _ : ℕ ↦ expMeasure 1)
+
 lemma jumpCTMCLaw_def (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     jumpCTMCLaw Q hQ hpos x₀ =
       (markovChainLaw (Measure.dirac x₀) (jumpKernel Q hQ hpos)).prod
         (Measure.infinitePi fun _ : ℕ ↦ expMeasure 1) := (rfl)
+
 /-- The canonical jump-chain CTMC path law is a probability measure. -/
 instance isProbabilityMeasure_jumpCTMCLaw {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     IsProbabilityMeasure (jumpCTMCLaw Q hQ hpos x₀) := by
   have _ : IsProbabilityMeasure (expMeasure (1 : ℝ)) := instIsProbExpOne
   rw [jumpCTMCLaw_def]; infer_instance
+
 /-- Each holding time is a measurable function on `JumpCTMCPath S`. -/
 @[fun_prop] lemma measurable_holdingTime (Q : S → S → ℝ) (m : ℕ) :
     Measurable (fun ω : JumpCTMCPath S ↦ holdingTime Q ω m) :=
   ((measurable_pi_apply m).comp measurable_snd).div
     ((Measurable.of_discrete (f := outgoingRate Q)).comp
       ((measurable_pi_apply m).comp measurable_fst))
+
 /-- Each jump epoch is a measurable function on `JumpCTMCPath S`. -/
 @[fun_prop] lemma measurable_jumpEpoch (Q : S → S → ℝ) (m : ℕ) :
     Measurable (fun ω : JumpCTMCPath S ↦ jumpEpoch Q ω m) := by
   simpa only [jumpEpoch_def] using
     Finset.measurable_sum (Finset.range m) fun j _ ↦ measurable_holdingTime Q j
+
 private lemma jumpCTMCLaw_map_fst {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     (jumpCTMCLaw Q hQ hpos x₀).map Prod.fst =
       markovChainLaw (Measure.dirac x₀) (jumpKernel Q hQ hpos) := by
   have _ : IsProbabilityMeasure (expMeasure (1 : ℝ)) := instIsProbExpOne
   rw [jumpCTMCLaw_def, Measure.map_fst_prod, measure_univ, one_smul]
+
 private lemma jumpCTMCLaw_map_snd {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     (jumpCTMCLaw Q hQ hpos x₀).map Prod.snd = Measure.infinitePi fun _ : ℕ ↦ expMeasure 1 := by
   have _ : IsProbabilityMeasure (expMeasure (1 : ℝ)) := instIsProbExpOne
   rw [jumpCTMCLaw_def, Measure.map_snd_prod, measure_univ, one_smul]
+
 private lemma hasLaw_clock {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) (m : ℕ) :
     HasLaw (fun ω : JumpCTMCPath S ↦ ω.2 m) (expMeasure 1) (jumpCTMCLaw Q hQ hpos x₀) := by
@@ -221,6 +244,7 @@ private lemma hasLaw_clock {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
   change (jumpCTMCLaw Q hQ hpos x₀).map ((fun e : ℕ → ℝ ↦ e m) ∘ Prod.snd) = expMeasure 1
   rw [← Measure.map_map (measurable_pi_apply m) measurable_snd, jumpCTMCLaw_map_snd,
     Measure.infinitePi_map_eval]
+
 private lemma ae_clock_pos {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     ∀ᵐ ω ∂jumpCTMCLaw Q hQ hpos x₀, ∀ m, 0 < ω.2 m :=
@@ -322,18 +346,23 @@ variable {S : Type*}
 `TauCeti.visitTime` (which agrees with `TauCeti.Probability.successiveVisit` whenever the visit
 exists). -/
 def visitIdx (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) : ℕ := visitTime ω.1 x₀ k
+
 lemma visitIdx_def (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) :
     visitIdx x₀ ω k = visitTime ω.1 x₀ k := (rfl)
+
 /-- Number of embedded jump steps in the $k$-th regenerative cycle from $x_0$ back to $x_0$. -/
 def cycleSteps (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) : ℕ :=
   returnGap (fun n (y : ℕ → S) ↦ y n) x₀ k ω.1
+
 lemma cycleSteps_def (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) :
     cycleSteps x₀ ω k = returnGap (fun n (y : ℕ → S) ↦ y n) x₀ k ω.1 := (rfl)
+
 /-- The $k$-th continuous-time regenerative excursion away from $x_0$, bundling the discrete
 excursion word with its `length + 1` padded unit-exponential holding clocks. -/
 def ctmcExcursion (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) : List S × (ℕ → ℝ) :=
   (excursion ω.1 x₀ k,
     fun r ↦ if r < (excursion ω.1 x₀ k).length + 1 then ω.2 (visitIdx x₀ ω k + r) else 0)
+
 lemma ctmcExcursion_def (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) :
     ctmcExcursion x₀ ω k = (excursion ω.1 x₀ k,
       fun r ↦ if r < (excursion ω.1 x₀ k).length + 1 then ω.2 (visitIdx x₀ ω k + r) else 0) :=
@@ -345,25 +374,32 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Continuous-time regenerative epoch at the $k$-th visit to $x_0$. -/
 def ctmcRegenEpoch (Q : S → S → ℝ) (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) : ℝ :=
   jumpEpoch Q ω (visitIdx x₀ ω k)
+
 lemma ctmcRegenEpoch_def (Q : S → S → ℝ) (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) :
     ctmcRegenEpoch Q x₀ ω k = jumpEpoch Q ω (visitIdx x₀ ω k) := (rfl)
+
 /-- Continuous-time duration of the $k$-th regenerative cycle from $x_0$ back to $x_0$. -/
 def cycleDuration (Q : S → S → ℝ) (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) : ℝ :=
   ctmcRegenEpoch Q x₀ ω (k + 1) - ctmcRegenEpoch Q x₀ ω k
+
 lemma cycleDuration_def (Q : S → S → ℝ) (x₀ : S) (ω : JumpCTMCPath S) (k : ℕ) :
     cycleDuration Q x₀ ω k = ctmcRegenEpoch Q x₀ ω (k + 1) - ctmcRegenEpoch Q x₀ ω k := (rfl)
+
 /-- Deterministic holding-time sum computed purely from a single CTMC excursion `(e, u)` based at
 $x_0$. -/
 def excursionDuration (Q : S → S → ℝ) (x₀ : S) (p : List S × (ℕ → ℝ)) : ℝ :=
   ∑ r ∈ Finset.range (p.1.length + 1), p.2 r / outgoingRate Q (loopPathAt x₀ [p.1] r)
+
 lemma excursionDuration_def (Q : S → S → ℝ) (x₀ : S) (p : List S × (ℕ → ℝ)) :
     excursionDuration Q x₀ p =
       ∑ r ∈ Finset.range (p.1.length + 1), p.2 r / outgoingRate Q (loopPathAt x₀ [p.1] r) := (rfl)
+
 /-- Combined jump-and-holding functional accumulated over the first regenerative cycle starting at
 $x_0$. -/
 def cycleStepSum (Q : S → S → ℝ) (x₀ : S) (f : S → S → ℝ) (g : S → ℝ) (ω : JumpCTMCPath S) : ℝ :=
   ∑ r ∈ Finset.range (cycleSteps x₀ ω 0),
     (f (ω.1 r) (ω.1 (r + 1)) - g (ω.1 r) * holdingTime Q ω r)
+
 lemma cycleStepSum_def (Q : S → S → ℝ) (x₀ : S) (f : S → S → ℝ) (g : S → ℝ)
     (ω : JumpCTMCPath S) :
     cycleStepSum Q x₀ f g ω =
@@ -374,14 +410,19 @@ end RegenerativeDurations
 section RegenerativeCombinatorics
 variable {S : Type*}
 private def loopOffset (b : ℕ → List S) (k : ℕ) : ℕ := loopSteps ((List.range k).map b)
+
 private lemma loopOffset_succ (b : ℕ → List S) (k : ℕ) :
     loopOffset b (k + 1) = loopOffset b k + ((b k).length + 1) := loopSteps_map_range_succ b k
+
 private lemma loopOffset_strictMono (b : ℕ → List S) : StrictMono (loopOffset b) :=
   strictMono_nat_of_lt_succ fun k ↦ by rw [loopOffset_succ]; omega
+
 private lemma exists_lt_loopOffset (b : ℕ → List S) (m : ℕ) : ∃ k : ℕ, m < loopOffset b (k + 1) :=
   ⟨m, lt_of_lt_of_le (Nat.lt_succ_self m) ((loopOffset_strictMono b).id_le (m + 1))⟩
+
 private def splitIndex (b : ℕ → List S) (m : ℕ) : ℕ × ℕ :=
   let k := Nat.find (exists_lt_loopOffset b m); (k, m - loopOffset b k)
+
 private lemma splitIndex_spec (b : ℕ → List S) (m : ℕ) :
     (splitIndex b m).2 < (b (splitIndex b m).1).length + 1 ∧
       loopOffset b (splitIndex b m).1 + (splitIndex b m).2 = m := by
@@ -392,6 +433,7 @@ private lemma splitIndex_spec (b : ℕ → List S) (m : ℕ) :
     | zero => simp [loopOffset]
     | succ j => exact not_lt.mp (Nat.find_min (exists_lt_loopOffset b m) (by omega))
   rw [loopOffset_succ] at hlt; omega
+
 private lemma splitIndex_eq_of_spec {b : ℕ → List S} {m k r : ℕ} (hr : r < (b k).length + 1)
     (hsum : loopOffset b k + r = m) : splitIndex b m = (k, r) := by
   have hs := splitIndex_spec b m
@@ -403,10 +445,12 @@ private lemma splitIndex_eq_of_spec {b : ℕ → List S} {m k r : ℕ} (hr : r <
     · have hle := (loopOffset_strictMono b).monotone (Nat.succ_le_of_lt hgt)
       rw [loopOffset_succ] at hle; omega
   exact Prod.ext hkk (by rw [hkk] at hs; omega)
+
 private lemma splitIndex_injective (b : ℕ → List S) : Function.Injective (splitIndex b) :=
   fun m₁ m₂ h ↦ by
     have h1 := (splitIndex_spec b m₁).2; rw [h] at h1
     exact h1.symm.trans (splitIndex_spec b m₂).2
+
 private lemma splitIndex_congr {b₁ b₂ : ℕ → List S} {m : ℕ}
     (h : ∀ k ≤ m, b₁ k = b₂ k) : splitIndex b₁ m = splitIndex b₂ m := by
   have hs := splitIndex_spec b₁ m
@@ -416,12 +460,14 @@ private lemma splitIndex_congr {b₁ b₂ : ℕ → List S} {m : ℕ}
     exact List.map_congr_left fun j hj ↦ h j (by have := List.mem_range.mp hj; omega)
   exact (splitIndex_eq_of_spec (b := b₂) (k := (splitIndex b₁ m).1) (r := (splitIndex b₁ m).2)
     (by rw [← h _ hk_le]; exact hs.1) (by rw [← hloop]; exact hs.2)).symm
+
 private lemma visitIdx_pathOfExcursions (x₀ : S) {b : ℕ → List S}
     (havoid : ∀ j, x₀ ∉ b j) (k : ℕ) :
     visitTime (pathOfExcursions x₀ b) x₀ k = loopOffset b k := by
   have hsteps := loopSteps_excursionPrefix_of_infinite_of_zero
     (infinite_setOf_pathOfExcursions_eq x₀ b) (pathOfExcursions_zero x₀ b) k
   rw [excursionPrefix_pathOfExcursions k (fun j _ ↦ havoid j)] at hsteps; exact hsteps.symm
+
 private lemma tsum_indicator_lt_hitReturn {x₀ : S} {ω : JumpCTMCPath S}
     (hT : (cycleSteps x₀ ω 0 : WithTop ℕ) = hittingAfter (fun k (y : ℕ → S) ↦ y k) {x₀} 1 ω.1)
     (g : ℕ → ℝ) :
@@ -443,6 +489,7 @@ private lemma measurableSet_lt_hitReturn (x₀ : S) (r : ℕ) :
       {y : ℕ → S | (r : WithTop ℕ) < hittingAfter (fun k (w : ℕ → S) ↦ w k) {x₀} 1 y} :=
   (Filtration.adapted_piLE.isStoppingTime_hittingAfter
     (measurableSet_singleton x₀)).measurableSet_gt r
+
 private lemma measurableSet_lt_hitReturn_ambient (x₀ : S) (r : ℕ) :
     MeasurableSet
       {y : ℕ → S | (r : WithTop ℕ) < hittingAfter (fun k (w : ℕ → S) ↦ w k) {x₀} 1 y} :=
@@ -454,6 +501,7 @@ private lemma measurable_padExcursion :
   measurable_fst.prodMk (measurable_pi_iff.mpr fun r ↦ Measurable.ite
     ((MeasurableSet.of_discrete (s := {e : List S | r < e.length + 1})).preimage measurable_fst)
     ((measurable_pi_apply r).comp measurable_snd) measurable_const)
+
 private lemma measurable_splitIndex (m : ℕ) :
     Measurable (fun b : ℕ → List S ↦ splitIndex b m) := by
   let extend : (Fin (m + 1) → List S) → (ℕ → List S) :=
@@ -464,6 +512,7 @@ private lemma measurable_splitIndex (m : ℕ) :
     simp only [extend, dite_eq_left (Nat.lt_succ_of_le hk)]
   rw [hfac]
   exact Measurable.of_discrete.comp (measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.1)
+
 /-- Every continuous-time regenerative excursion is measurable on `JumpCTMCPath S`. -/
 @[fun_prop] theorem measurable_ctmcExcursion (x₀ : S) (k : ℕ) :
     Measurable (fun ω : JumpCTMCPath S ↦ ctmcExcursion x₀ ω k) := by
@@ -477,6 +526,7 @@ private lemma measurable_splitIndex (m : ℕ) :
     ((MeasurableSet.of_discrete (s := {e : List S | r < e.length + 1})).preimage hexc)
     (heval.comp (((Measurable.of_discrete (f := (· + r))).comp hvis).prodMk measurable_snd))
     measurable_const)
+
 private lemma measurable_reconstruct (x₀ : S) :
     Measurable (fun q : (ℕ → List S) × (ℕ → ℕ → ℝ) ↦
       (pathOfExcursions x₀ q.1, fun m ↦ q.2 (splitIndex q.1 m).1 (splitIndex q.1 m).2)) := by
@@ -526,12 +576,14 @@ def ctmcExcursionLaw (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
   ((excursionLaw (jumpKernel Q hQ hpos) x₀).prod
       (Measure.infinitePi fun _ : ℕ ↦ expMeasure 1)).map
     (fun p ↦ (p.1, fun r ↦ if r < p.1.length + 1 then p.2 r else 0))
+
 lemma ctmcExcursionLaw_def (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
     ctmcExcursionLaw Q hQ hpos x₀ =
       ((excursionLaw (jumpKernel Q hQ hpos) x₀).prod
           (Measure.infinitePi fun _ : ℕ ↦ expMeasure 1)).map
         (fun p ↦ (p.1, fun r ↦ if r < p.1.length + 1 then p.2 r else 0)) := (rfl)
+
 /-- Each `ctmcExcursionLaw` is a probability measure. -/
 instance isProbabilityMeasure_ctmcExcursionLaw {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ : S) :
@@ -729,10 +781,12 @@ started from $x_0$, as a real number. -/
 def excursionOccupation (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ x : S) : ℝ :=
   ((jumpKernel Q hQ hpos).excursionMeasure x₀ {x}).toReal
+
 lemma excursionOccupation_def (Q : S → S → ℝ) (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ x : S) :
     excursionOccupation Q hQ hpos x₀ x =
       ((jumpKernel Q hQ hpos).excursionMeasure x₀ {x}).toReal := (rfl)
+
 private lemma excursionMeasure_singleton_ne_top {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) [Kernel.IsIrreducible Measure.count (jumpKernel Q hQ hpos)]
     (x₀ x : S) : (jumpKernel Q hQ hpos).excursionMeasure x₀ {x} ≠ ⊤ :=
@@ -794,6 +848,7 @@ private lemma tsum_markovChainLaw_lt_hitReturn_eq_excursionMeasure {Q : S → S 
       (jumpKernel Q hQ hpos).excursionMeasure x₀ {x} := by
   rw [Kernel.excursionMeasure_apply (jumpKernel Q hQ hpos) x₀ (measurableSet_singleton x)]
   exact tsum_congr fun _ ↦ congrArg _ (Set.ext fun _ ↦ by simp)
+
 private lemma markovChainLaw_step_before_return {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q)
     (hpos : ∀ x, 0 < outgoingRate Q x) (x₀ x y : S) (r : ℕ) :
     markovChainLaw (Measure.dirac x₀) (jumpKernel Q hQ hpos)
@@ -814,6 +869,7 @@ private lemma markovChainLaw_step_before_return {Q : S → S → ℝ} (hQ : IsNo
       hB (measurableSet_singleton y),
     setLIntegral_congr_fun (Filtration.le _ r _ hB) (fun _ hw ↦ by rw [hw.2]),
     setLIntegral_const, mul_comm]
+
 private lemma integrable_tsum_of_summable_norm {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {F : ℕ → α → ℝ} (hFm : ∀ r, Measurable (F r)) (hFi : ∀ r, Integrable (F r) μ)
     (hFs : Summable fun r ↦ ∫ a, ‖F r a‖ ∂μ) : Integrable (fun a ↦ ∑' r : ℕ, F r a) μ := by
@@ -1104,23 +1160,28 @@ theorem ae_tendsto_div_nat_zero_of_iid {Ω : Type*} [MeasurableSpace Ω] {μ : M
 /-- Discrete renewal count `sSup {r | ∑ k < r, C k ≤ n}` for positive integer cycle lengths `C`. -/
 def discreteRenewalCount (C : ℕ → ℕ) (n : ℕ) : ℕ :=
   sSup {r : ℕ | ∑ k ∈ Finset.range r, C k ≤ n}
+
 lemma discreteRenewalCount_def (C : ℕ → ℕ) (n : ℕ) :
     discreteRenewalCount C n = sSup {r : ℕ | ∑ k ∈ Finset.range r, C k ≤ n} := (rfl)
+
 private lemma bddAbove_discreteRenewalCount_set {C : ℕ → ℕ} (hC : ∀ k, 1 ≤ C k) (n : ℕ) :
     BddAbove {r : ℕ | ∑ k ∈ Finset.range r, C k ≤ n} :=
   ⟨n, fun r hr ↦ le_trans (by simpa using Finset.sum_le_sum fun k (_ : k ∈ Finset.range r) ↦ hC k)
     hr⟩
+
 /-- Whenever every increment is at least $1$, the cumulative sum up to `discreteRenewalCount C n`
 is at most $n$. -/
 lemma sum_range_discreteRenewalCount_le {C : ℕ → ℕ} (hC : ∀ k, 1 ≤ C k) (n : ℕ) :
     ∑ k ∈ Finset.range (discreteRenewalCount C n), C k ≤ n :=
   Nat.sSup_mem ⟨0, by simp⟩ (bddAbove_discreteRenewalCount_set hC n)
+
 /-- Whenever every increment is at least $1$, adding one more cycle strictly exceeds $n$. -/
 lemma lt_sum_range_discreteRenewalCount_succ {C : ℕ → ℕ} (hC : ∀ k, 1 ≤ C k) (n : ℕ) :
     n < ∑ k ∈ Finset.range (discreteRenewalCount C n + 1), C k := by
   by_contra hle
   have hle' := le_csSup (bddAbove_discreteRenewalCount_set hC n) (not_lt.mp hle)
   rw [← discreteRenewalCount_def] at hle'; omega
+
 private lemma tendsto_discreteRenewalCount_atTop {C : ℕ → ℕ} (hC : ∀ k, 1 ≤ C k) :
     Tendsto (discreteRenewalCount C) atTop atTop :=
   tendsto_atTop.mpr fun r ↦ eventually_atTop.mpr ⟨∑ k ∈ Finset.range r, C k, fun n hn ↦
@@ -1223,12 +1284,16 @@ section FinTwoWitness
 /-- Symmetric two-state unit-rate flip generator on `Fin 2`: off-diagonal rate $1$ between $0$
 and $1$, and $0$ on the diagonal. -/
 def symFlipRateFinTwo (x y : Fin 2) : ℝ := if x = y then 0 else 1
+
 lemma symFlipRateFinTwo_def (x y : Fin 2) :
     symFlipRateFinTwo x y = if x = y then 0 else 1 := (rfl)
+
 lemma isNonnegOffDiag_symFlipRateFinTwo : IsNonnegOffDiag symFlipRateFinTwo := fun _ _ hxy ↦ by
   simp [symFlipRateFinTwo_def, hxy]
+
 lemma outgoingRate_symFlipRateFinTwo (x : Fin 2) : outgoingRate symFlipRateFinTwo x = 1 := by
   fin_cases x <;> simp [outgoingRate_def, symFlipRateFinTwo_def, Fin.sum_univ_two]
+
 lemma outgoingRate_pos_symFlipRateFinTwo (x : Fin 2) : 0 < outgoingRate symFlipRateFinTwo x := by
   rw [outgoingRate_symFlipRateFinTwo]; exact zero_lt_one
 

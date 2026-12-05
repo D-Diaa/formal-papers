@@ -164,6 +164,7 @@ noncomputable def mat11Equiv : Matrix (Fin 1) (Fin 1) ℝ ≃ₗᵢ[ℝ] ℝ whe
   norm_map' A := by change ‖A 0 0‖ = ‖A‖; simp [Matrix.norm_eq_sup_sup_nnNorm]
 
 @[simp] theorem mat11Equiv_apply (A : Matrix (Fin 1) (Fin 1) ℝ) : mat11Equiv A = A 0 0 := by rfl
+
 @[simp] theorem mat11Equiv_symm_apply (x : ℝ) (i j : Fin 1) : mat11Equiv.symm x i j = x := by rfl
 
 /-- `DiophantineApproximation.mat11Equiv` preserves $1$-dimensional Lebesgue measure. -/
@@ -188,6 +189,7 @@ noncomputable def vec1Equiv : (Fin 1 → ℝ) ≃ₗᵢ[ℝ] ℝ where
   norm_map' v := by change ‖v 0‖ = ‖v‖; simp [Pi.norm_def]
 
 @[simp] theorem vec1Equiv_apply (v : Fin 1 → ℝ) : vec1Equiv v = v 0 := by rfl
+
 @[simp] theorem vec1Equiv_symm_apply (x : ℝ) (i : Fin 1) : vec1Equiv.symm x i = x := by rfl
 
 /-- `DiophantineApproximation.vec1Equiv` preserves $1$-dimensional Lebesgue measure. -/

@@ -63,6 +63,7 @@ open _root_.Subgroup
 private lemma orderOf_eq_two_of_sq {G : Type*} [Group G] {g : G} (hsq : g ^ 2 = 1) (hne : g ≠ 1) :
     orderOf g = 2 := by
   have : Fact (Nat.Prime 2) := ⟨by decide⟩; exact orderOf_eq_prime hsq hne
+
 private lemma mem_zpowers_iff_of_sq_eq_one {G : Type*} [Group G] {g x : G} (hsq : g ^ 2 = 1) :
     x ∈ zpowers g ↔ x = 1 ∨ x = g := by
   refine ⟨fun hx ↦ ?_, fun h ↦ h.elim (fun h1 ↦ h1 ▸ one_mem _) (fun hg ↦ hg ▸ mem_zpowers _)⟩
@@ -70,6 +71,7 @@ private lemma mem_zpowers_iff_of_sq_eq_one {G : Type*} [Group G] {g x : G} (hsq 
   rw [(Int.mul_ediv_add_emod k 2).symm, zpow_add, zpow_mul, zpow_ofNat, hsq, one_zpow, one_mul]
   exact (Int.emod_two_eq_zero_or_one k).imp (fun h0 ↦ by rw [h0, zpow_zero])
     (fun h1 ↦ by rw [h1, zpow_one])
+
 private lemma isLocalComplement_of_disjoint_and_card_mul {G : Type*} [Group G]
     {N K H : Subgroup G} [(N.subgroupOf H).Normal] [Finite H] (hNH : N ≤ H) (hKH : K ≤ H)
     (hdisj : Disjoint N K) (hcard : Nat.card N * Nat.card K = Nat.card H) :
@@ -170,6 +172,7 @@ section OperatorWitness
 private lemma card_prod_bot {G H : Type*} [Group G] [Group H] (S : Subgroup G) :
     Nat.card (S.prod (⊥ : Subgroup H)) = Nat.card S := by
   rw [Nat.card_congr (prodEquiv S (⊥ : Subgroup H)).toEquiv, Nat.card_prod, card_bot, mul_one]
+
 private lemma isLocalComplement_of_cards_three_two_six {G : Type*} [Group G] [Finite G]
     {N K M : Subgroup G} [N.Normal] (hNM : N ≤ M) (hKM : K ≤ M) (hN : Nat.card N = 3)
     (hK : Nat.card K = 2) (hM : Nat.card M = 6) : N.IsLocalComplement K M := by
@@ -280,6 +283,7 @@ theorem cayley_hamilton_fin_two {R : Type*} [CommRing R] (g : SpecialLinearGroup
   · ring
   · ring
   · linear_combination -hdet
+
 private lemma sq_eq_neg_one_or_cube_eq_zmod_three (g : SL2𝔽3) :
     g ^ 2 = -1 ∨ g ^ 3 = -1 ∨ g ^ 3 = 1 := by
   have hch := cayley_hamilton_fin_two g
@@ -328,15 +332,18 @@ private lemma card_sl_two_zmod_three : Nat.card SL2𝔽3 = 24 := by
 def quaternionGenJ : SL2𝔽3 :=
   ⟨Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then 0 else -1) else (if j = 0 then 1 else 0), by decide⟩
+
 /-- Definitional unfolding of `quaternionGenJ`. -/
 theorem quaternionGenJ_def :
     quaternionGenJ = ⟨Matrix.of fun i j : Fin 2 ↦
       if i = 0 then (if j = 0 then 0 else -1) else (if j = 0 then 1 else 0), by decide⟩ := by rfl
+
 /-- Matrix entry formula for `quaternionGenJ`. -/
 @[simp, grind =]
 theorem quaternionGenJ_apply (i j : Fin 2) :
     quaternionGenJ i j =
       if i = 0 then (if j = 0 then 0 else -1) else (if j = 0 then 1 else 0) := by rfl
+
 /-- The generator `quaternionGenJ` satisfies $J^2 = -I$. -/
 @[simp, grind =]
 theorem quaternionGenJ_sq : quaternionGenJ ^ 2 = -1 := by decide
@@ -344,15 +351,18 @@ theorem quaternionGenJ_sq : quaternionGenJ ^ 2 = -1 := by decide
 /-- The trace-zero order-`4` matrix `[1, 1; 1, -1]` in `SL(2, ZMod 3)`. -/
 def quaternionGenK : SL2𝔽3 :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 then 1 else (if j = 0 then 1 else -1), by decide⟩
+
 /-- Definitional unfolding of `quaternionGenK`. -/
 theorem quaternionGenK_def :
     quaternionGenK =
       ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 then 1 else (if j = 0 then 1 else -1), by decide⟩ :=
   by rfl
+
 /-- Matrix entry formula for `quaternionGenK`. -/
 @[simp, grind =]
 theorem quaternionGenK_apply (i j : Fin 2) :
     quaternionGenK i j = if i = 0 then 1 else (if j = 0 then 1 else -1) := by rfl
+
 /-- The generator `quaternionGenK` satisfies $K^2 = -I$. -/
 @[simp, grind =]
 theorem quaternionGenK_sq : quaternionGenK ^ 2 = -1 := by decide
@@ -365,15 +375,18 @@ def quaternionHom : QuaternionGroup 2 →* SL2𝔽3 where
     | QuaternionGroup.xa i => quaternionGenK * quaternionGenJ ^ i.val
   map_one' := rfl
   map_mul' := by rintro (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> decide
+
 /-- Definitional unfolding of `quaternionHom`. -/
 theorem quaternionHom_def (q : QuaternionGroup 2) :
     quaternionHom q = match q with
       | QuaternionGroup.a i => quaternionGenJ ^ i.val
       | QuaternionGroup.xa i => quaternionGenK * quaternionGenJ ^ i.val := by rfl
+
 /-- Evaluation of `quaternionHom` on rotation elements `QuaternionGroup.a i`. -/
 @[simp, grind =]
 theorem quaternionHom_a (i : ZMod 4) :
     quaternionHom (QuaternionGroup.a i) = quaternionGenJ ^ i.val := by rfl
+
 /-- Evaluation of `quaternionHom` on reflection elements `QuaternionGroup.xa i`. -/
 @[simp, grind =]
 theorem quaternionHom_xa (i : ZMod 4) :
@@ -386,6 +399,7 @@ theorem quaternionHom_injective : Function.Injective quaternionHom := by
 
 /-- The unique Sylow `2`-subgroup of `SL(2, ZMod 3)`, realized as the range of `quaternionHom`. -/
 def quaternionSubgroup : Subgroup SL2𝔽3 := quaternionHom.range
+
 /-- Definitional unfolding of `quaternionSubgroup`. -/
 theorem quaternionSubgroup_def : quaternionSubgroup = quaternionHom.range := by rfl
 
@@ -398,6 +412,7 @@ private def toQuaternionAux (A : SL2𝔽3) : QuaternionGroup 2 :=
     if A 0 0 = 1 then .a 0 else if A 0 0 = 2 then .a 2 else if A 1 0 = 1 then .a 1 else .a 3
   else if A 0 0 = 1 then (if A 0 1 = 1 then .xa 0 else .xa 1)
   else (if A 0 1 = 2 then .xa 2 else .xa 3)
+
 private lemma toQuaternionAux_quaternionHom (q : QuaternionGroup 2) :
     toQuaternionAux (quaternionHom q) = q := by rcases q with i | i <;> fin_cases i <;> decide
 
@@ -415,10 +430,12 @@ private lemma trace_eq_zero_of_sq_eq_neg_one {g : SL2𝔽3} (hg2 : g ^ 2 = -1) :
     exact absurd ((by abel : M = -(-1 - M + 1)).trans (by rw [hch, neg_zero])) (coe_ne_zero g)
   · rw [h2, neg_one_smul, sub_neg_eq_add] at hch
     exact absurd ((by abel : M = -1 + M + 1).trans hch) (coe_ne_zero g)
+
 private def qOfTraceZeroEntries (a b : ZMod 3) : QuaternionGroup 2 :=
   if a = 0 then (if b = 1 then QuaternionGroup.a 3 else QuaternionGroup.a 1)
   else if a = 1 then (if b = 1 then QuaternionGroup.xa 0 else QuaternionGroup.xa 1)
   else (if b = 1 then QuaternionGroup.xa 3 else QuaternionGroup.xa 2)
+
 private lemma quaternionHom_qOfTraceZeroEntries :
     ∀ a b c d : ZMod 3, a + d = 0 → a * d - b * c = 1 →
       quaternionHom (qOfTraceZeroEntries a b) 0 0 = a ∧
@@ -469,14 +486,17 @@ def quaternionSubgroupMulEquiv : quaternionSubgroup ≃* QuaternionGroup 2 where
     exact (congrArg toQuaternionAux hxy).trans <| (toQuaternionAux_quaternionHom (qx * qy)).trans <|
       congrArg₂ (· * ·) (hqx ▸ toQuaternionAux_quaternionHom qx).symm
         (hqy ▸ toQuaternionAux_quaternionHom qy).symm
+
 /-- Defining inverse relation of `quaternionSubgroupMulEquiv` along `quaternionHom`. -/
 theorem quaternionSubgroupMulEquiv_def (x : quaternionSubgroup) :
     quaternionHom (quaternionSubgroupMulEquiv x) = x.1 :=
   congrArg Subtype.val (quaternionSubgroupMulEquiv.symm_apply_apply x)
+
 /-- Underlying matrix of `quaternionSubgroupMulEquiv.symm q`. -/
 @[simp, grind =]
 theorem coe_quaternionSubgroupMulEquiv_symm_apply (q : QuaternionGroup 2) :
     (quaternionSubgroupMulEquiv.symm q : SL2𝔽3) = quaternionHom q := by rfl
+
 /-- Applying `quaternionSubgroupMulEquiv` to `quaternionHom q` recovers `q`. -/
 @[simp, grind =]
 theorem quaternionSubgroupMulEquiv_apply_quaternionHom (q : QuaternionGroup 2) :
@@ -511,6 +531,7 @@ local notation "C4" => Multiplicative (ZMod 4)
 -/
 def sambaleCentralSubgroup : Subgroup (SL2𝔽3 × C4) :=
   zpowers (-1, Multiplicative.ofAdd (2 : ZMod 4))
+
 /-- Definitional unfolding of `sambaleCentralSubgroup`. -/
 theorem sambaleCentralSubgroup_def :
     sambaleCentralSubgroup = zpowers (-1, Multiplicative.ofAdd (2 : ZMod 4)) := by rfl
@@ -524,6 +545,7 @@ theorem sambaleCentralSubgroup_le_center : sambaleCentralSubgroup ≤ center (SL
 /-- `sambaleCentralSubgroup` is normal in `SL(2, ZMod 3) × Multiplicative (ZMod 4)`. -/
 instance instNormalSambaleCentralSubgroup : sambaleCentralSubgroup.Normal :=
   normal_of_le_center sambaleCentralSubgroup_le_center
+
 private lemma sambaleCentralGen_sq :
     ((-1, Multiplicative.ofAdd (2 : ZMod 4)) : SL2𝔽3 × C4) ^ 2 = 1 := Prod.ext (by simp) (by decide)
 
@@ -541,6 +563,7 @@ theorem mem_sambaleCentralSubgroup_iff {x : SL2𝔽3 × C4} :
 /-- **Sambale's central quotient group** `(SL(2, ZMod 3) × Multiplicative (ZMod 4)) ⧸ Z₀` of order
 `48`. -/
 abbrev SambaleGroup : Type := (SL2𝔽3 × C4) ⧸ sambaleCentralSubgroup
+
 private lemma card_multiplicative_zmod_four : Nat.card C4 = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card 4]
 
@@ -555,9 +578,11 @@ theorem card_sambaleGroup : Nat.card SambaleGroup = 48 := by
 /-- Canonical injective homomorphism `SL(2, ZMod 3) →* SambaleGroup` induced by `A ↦ (A, 1)`. -/
 def sambaleInlHom : SL2𝔽3 →* SambaleGroup :=
   (QuotientGroup.mk' sambaleCentralSubgroup).comp (MonoidHom.inl _ _)
+
 /-- Definitional unfolding of `sambaleInlHom`. -/
 theorem sambaleInlHom_def :
     sambaleInlHom = (QuotientGroup.mk' sambaleCentralSubgroup).comp (MonoidHom.inl _ _) := by rfl
+
 /-- Evaluation of `sambaleInlHom` on a matrix `A : SL2𝔽3`. -/
 @[simp, grind =]
 theorem sambaleInlHom_apply (A : SL2𝔽3) :
@@ -565,8 +590,10 @@ theorem sambaleInlHom_apply (A : SL2𝔽3) :
 
 private def c4LiftSign (y : C4) : SL2𝔽3 :=
   if y = Multiplicative.ofAdd 1 ∨ y = Multiplicative.ofAdd 2 then -1 else 1
+
 private lemma c4LiftSign_mul_two :
     ∀ y : C4, c4LiftSign (y * Multiplicative.ofAdd 2) = -c4LiftSign y := by decide
+
 private def sambaleLiftSL : SambaleGroup → SL2𝔽3 :=
   Quotient.lift (fun p ↦ p.1 * c4LiftSign p.2) fun a b hab ↦ by
     rcases mem_sambaleCentralSubgroup_iff.mp (QuotientGroup.leftRel_apply.mp hab) with h1 | h2
@@ -574,6 +601,7 @@ private def sambaleLiftSL : SambaleGroup → SL2𝔽3 :=
     · have hb : b = a * (-1, Multiplicative.ofAdd 2) := by
         simpa only [mul_inv_cancel_left] using congrArg (a * ·) h2
       rw [hb, Prod.fst_mul, Prod.snd_mul, c4LiftSign_mul_two]; simp
+
 private lemma sambaleLiftSL_sambaleInlHom (A : SL2𝔽3) : sambaleLiftSL (sambaleInlHom A) = A := by
   change A * c4LiftSign 1 = A; rw [(by decide : c4LiftSign 1 = 1), mul_one]
 
@@ -583,15 +611,19 @@ theorem sambaleInlHom_injective : Function.Injective sambaleInlHom :=
 
 private def zmodFourModTwoHom : C4 →* Multiplicative (ZMod 2) :=
   AddMonoidHom.toMultiplicative (ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)).toAddMonoidHom
+
 private def sambaleParityHom : SambaleGroup →* Multiplicative (ZMod 2) :=
   QuotientGroup.lift sambaleCentralSubgroup (zmodFourModTwoHom.comp (MonoidHom.snd _ _))
     fun x hx ↦ (mem_sambaleCentralSubgroup_iff.mp hx).elim (fun h ↦ h ▸ map_one _)
       (fun h ↦ h ▸ by decide)
+
 private lemma zmodFourModTwoHom_eq_one_iff :
     ∀ y : C4, zmodFourModTwoHom y = 1 ↔ y = 1 ∨ y = Multiplicative.ofAdd 2 := by decide
+
 private lemma zmodFourModTwoHom_ne_one_iff :
     ∀ y : C4, zmodFourModTwoHom y ≠ 1 ↔
       y = Multiplicative.ofAdd 1 ∨ y = Multiplicative.ofAdd 3 := by decide
+
 private lemma ker_sambaleParityHom : sambaleParityHom.ker = sambaleInlHom.range := by
   ext x
   refine ⟨fun hx ↦ ?_, fun ⟨A, hA⟩ ↦ hA ▸ by rfl⟩
@@ -609,6 +641,7 @@ private lemma ker_sambaleParityHom : sambaleParityHom.ker = sambaleInlHom.range 
 /-- The normal quaternion `2`-subgroup `N` of `SambaleGroup` of order `8` (image of `Q₈ × ⊥`). -/
 def sambaleNormalSubgroup : Subgroup SambaleGroup :=
   (quaternionSubgroup.prod ⊥).map (QuotientGroup.mk' sambaleCentralSubgroup)
+
 /-- Definitional unfolding of `sambaleNormalSubgroup`. -/
 theorem sambaleNormalSubgroup_def :
     sambaleNormalSubgroup =
@@ -637,6 +670,7 @@ private def sambaleLiftQuatSub (x : sambaleNormalSubgroup) : quaternionSubgroup 
   ⟨sambaleLiftSL x.1, by
     obtain ⟨A, hA, hx⟩ := mem_sambaleNormalSubgroup_iff.mp x.2
     rwa [← hx, sambaleLiftSL_sambaleInlHom]⟩
+
 private lemma sambaleLiftQuatSub_eq {x : sambaleNormalSubgroup} {A : SL2𝔽3}
     (hA : A ∈ quaternionSubgroup) (hx : sambaleInlHom A = x.1) : sambaleLiftQuatSub x = ⟨A, hA⟩ :=
   Subtype.ext (by change sambaleLiftSL x.1 = A; rw [← hx, sambaleLiftSL_sambaleInlHom])
@@ -662,10 +696,12 @@ def sambaleNormalSubgroupMulEquiv : sambaleNormalSubgroup ≃* QuaternionGroup 2
       rw [map_mul, hx, hy, _root_.Subgroup.coe_mul]
     rw [sambaleLiftQuatSub_eq (quaternionSubgroup.mul_mem hAx hAy) hxy,
       sambaleLiftQuatSub_eq hAx hx, sambaleLiftQuatSub_eq hAy hy, ← map_mul]; rfl
+
 /-- Defining inverse relation of `sambaleNormalSubgroupMulEquiv` along `sambaleInlHom`. -/
 theorem sambaleNormalSubgroupMulEquiv_def (x : sambaleNormalSubgroup) :
     sambaleInlHom (quaternionHom (sambaleNormalSubgroupMulEquiv x)) = x.1 :=
   congrArg Subtype.val (sambaleNormalSubgroupMulEquiv.symm_apply_apply x)
+
 /-- Underlying element of `sambaleNormalSubgroupMulEquiv.symm q` in `SambaleGroup`. -/
 @[simp, grind =]
 theorem coe_sambaleNormalSubgroupMulEquiv_symm_apply (q : QuaternionGroup 2) :
@@ -700,6 +736,7 @@ theorem not_isMulCommutative_sambaleNormalSubgroup :
 /-- The subgroup `H` of `SambaleGroup` of order `16` and index `3` (image of `Q₈ × C₄`). -/
 def sambaleAmbientSubgroup : Subgroup SambaleGroup :=
   (quaternionSubgroup.prod ⊤).map (QuotientGroup.mk' sambaleCentralSubgroup)
+
 /-- Definitional unfolding of `sambaleAmbientSubgroup`. -/
 theorem sambaleAmbientSubgroup_def :
     sambaleAmbientSubgroup =
@@ -748,11 +785,13 @@ theorem coprime_index_sambaleAmbientSubgroup_card :
 `sambaleNormalSubgroup` in `sambaleAmbientSubgroup`. -/
 def sambaleLocalComplement : Subgroup SambaleGroup :=
   zpowers (QuotientGroup.mk' sambaleCentralSubgroup (quaternionGenJ, Multiplicative.ofAdd 1))
+
 /-- Definitional unfolding of `sambaleLocalComplement`. -/
 theorem sambaleLocalComplement_def :
     sambaleLocalComplement =
       zpowers (QuotientGroup.mk' sambaleCentralSubgroup (quaternionGenJ, Multiplicative.ofAdd 1)) :=
   by rfl
+
 private lemma sambaleLocalGen_sq :
     (QuotientGroup.mk' sambaleCentralSubgroup
       (quaternionGenJ, Multiplicative.ofAdd 1)) ^ 2 = 1 := by

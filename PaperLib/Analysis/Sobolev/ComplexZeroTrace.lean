@@ -108,17 +108,28 @@ instance instSMulComplex : SMul ℂ (ComplexZeroTraceH2 μ Ω) :=
   ⟨fun c Φ ↦ ⟨c.re • Φ.re - c.im • Φ.im, c.im • Φ.re + c.re • Φ.im⟩⟩
 
 @[simp] theorem zero_re : (0 : ComplexZeroTraceH2 μ Ω).re = 0 := rfl
+
 @[simp] theorem zero_im : (0 : ComplexZeroTraceH2 μ Ω).im = 0 := rfl
+
 @[simp] theorem add_re (Φ Ψ : ComplexZeroTraceH2 μ Ω) : (Φ + Ψ).re = Φ.re + Ψ.re := rfl
+
 @[simp] theorem add_im (Φ Ψ : ComplexZeroTraceH2 μ Ω) : (Φ + Ψ).im = Φ.im + Ψ.im := rfl
+
 @[simp] theorem neg_re (Φ : ComplexZeroTraceH2 μ Ω) : (-Φ).re = -Φ.re := rfl
+
 @[simp] theorem neg_im (Φ : ComplexZeroTraceH2 μ Ω) : (-Φ).im = -Φ.im := rfl
+
 @[simp] theorem sub_re (Φ Ψ : ComplexZeroTraceH2 μ Ω) : (Φ - Ψ).re = Φ.re - Ψ.re := rfl
+
 @[simp] theorem sub_im (Φ Ψ : ComplexZeroTraceH2 μ Ω) : (Φ - Ψ).im = Φ.im - Ψ.im := rfl
+
 @[simp] theorem smul_re (r : ℝ) (Φ : ComplexZeroTraceH2 μ Ω) : (r • Φ).re = r • Φ.re := rfl
+
 @[simp] theorem smul_im (r : ℝ) (Φ : ComplexZeroTraceH2 μ Ω) : (r • Φ).im = r • Φ.im := rfl
+
 @[simp] theorem complex_smul_re (c : ℂ) (Φ : ComplexZeroTraceH2 μ Ω) :
     (c • Φ).re = c.re • Φ.re - c.im • Φ.im := rfl
+
 @[simp] theorem complex_smul_im (c : ℂ) (Φ : ComplexZeroTraceH2 μ Ω) :
     (c • Φ).im = c.im • Φ.re + c.re • Φ.im := rfl
 

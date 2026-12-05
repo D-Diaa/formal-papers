@@ -61,33 +61,42 @@ section EffectiveDimensions
 @[expose] noncomputable def effectiveHausdorffDimIn (O X : ℕ → Bool) : ℝ :=
   sInf {r : ℝ | ∃ q : ℚ, 0 ≤ q ∧ (q : ℝ) = r ∧
     ∃ d : List Bool → ℝ, IsCESSupergaleIn O q d ∧ SucceedsOn d X}
+
 /-- Effective Hausdorff dimension of `X : ℕ → Bool`. -/
 @[expose] noncomputable def effectiveHausdorffDim (X : ℕ → Bool) : ℝ :=
   effectiveHausdorffDimIn (fun _ ↦ false) X
+
 /-- Effective packing dimension of `X : ℕ → Bool` relative to `O : ℕ → Bool`. -/
 @[expose] noncomputable def effectivePackingDimIn (O X : ℕ → Bool) : ℝ :=
   sInf {r : ℝ | ∃ q : ℚ, 0 ≤ q ∧ (q : ℝ) = r ∧
     ∃ d : List Bool → ℝ, IsCESSupergaleIn O q d ∧ StronglySucceedsOn d X}
+
 /-- Effective packing dimension of `X : ℕ → Bool`. -/
 @[expose] noncomputable def effectivePackingDim (X : ℕ → Bool) : ℝ :=
   effectivePackingDimIn (fun _ ↦ false) X
+
 /-- Definitional unfolding of `PaperLib.Computability.effectiveHausdorffDimIn`. -/
 lemma effectiveHausdorffDimIn_def (O X : ℕ → Bool) : effectiveHausdorffDimIn O X =
     sInf {r : ℝ | ∃ q : ℚ, 0 ≤ q ∧ (q : ℝ) = r ∧
       ∃ d : List Bool → ℝ, IsCESSupergaleIn O q d ∧ SucceedsOn d X} := rfl
+
 /-- Definitional unfolding of `PaperLib.Computability.effectiveHausdorffDim`. -/
 lemma effectiveHausdorffDim_def (X : ℕ → Bool) :
     effectiveHausdorffDim X = effectiveHausdorffDimIn (fun _ ↦ false) X := rfl
+
 /-- Relative to `fun _ ↦ false`, `effectiveHausdorffDimIn` simplifies to `effectiveHausdorffDim`. -/
 @[simp, grind =] lemma effectiveHausdorffDimIn_const_false (X : ℕ → Bool) :
     effectiveHausdorffDimIn (fun _ ↦ false) X = effectiveHausdorffDim X := rfl
+
 /-- Definitional unfolding of `PaperLib.Computability.effectivePackingDimIn`. -/
 lemma effectivePackingDimIn_def (O X : ℕ → Bool) : effectivePackingDimIn O X =
     sInf {r : ℝ | ∃ q : ℚ, 0 ≤ q ∧ (q : ℝ) = r ∧
       ∃ d : List Bool → ℝ, IsCESSupergaleIn O q d ∧ StronglySucceedsOn d X} := rfl
+
 /-- Definitional unfolding of `PaperLib.Computability.effectivePackingDim`. -/
 lemma effectivePackingDim_def (X : ℕ → Bool) :
     effectivePackingDim X = effectivePackingDimIn (fun _ ↦ false) X := rfl
+
 /-- Relative to `fun _ ↦ false`, `effectivePackingDimIn` simplifies to `effectivePackingDim`. -/
 @[simp, grind =] lemma effectivePackingDimIn_const_false (X : ℕ → Bool) :
     effectivePackingDimIn (fun _ ↦ false) X = effectivePackingDim X := rfl
@@ -160,16 +169,19 @@ private lemma nonempty_hausdorffDimSetIn (O X : ℕ → Bool) :
 theorem effectiveHausdorffDimIn_nonneg (O X : ℕ → Bool) : 0 ≤ effectiveHausdorffDimIn O X :=
   le_csInf (nonempty_hausdorffDimSetIn O X)
     (by rintro _ ⟨q, hq, rfl, -⟩; exact Rat.cast_nonneg.mpr hq)
+
 /-- Relativized effective packing dimension is nonnegative. -/
 theorem effectivePackingDimIn_nonneg (O X : ℕ → Bool) : 0 ≤ effectivePackingDimIn O X :=
   le_csInf (nonempty_packingDimSetIn O X)
     (by rintro _ ⟨q, hq, rfl, -⟩; exact Rat.cast_nonneg.mpr hq)
+
 /-- Relativized effective Hausdorff dimension is bounded above by effective packing dimension. -/
 theorem effectiveHausdorffDimIn_le_packingDimIn (O X : ℕ → Bool) :
     effectiveHausdorffDimIn O X ≤ effectivePackingDimIn O X :=
   csInf_le_csInf ⟨0, by rintro _ ⟨q, hq, rfl, -⟩; exact Rat.cast_nonneg.mpr hq⟩
     (nonempty_packingDimSetIn O X)
     fun r ⟨q, hq, hqr, d, hd, hsucc⟩ ↦ ⟨q, hq, hqr, d, hd, hsucc.succeedsOn⟩
+
 /-- Relativized effective packing dimension is at most `1`. -/
 theorem effectivePackingDimIn_le_one (O X : ℕ → Bool) : effectivePackingDimIn O X ≤ 1 := by
   have hle : ∀ k : ℕ, effectivePackingDimIn O X ≤ 1 + 1 / (2 * ((k : ℝ) + 1)) := fun k ↦ by
@@ -189,24 +201,31 @@ theorem effectivePackingDimIn_le_one (O X : ℕ → Bool) : effectivePackingDimI
         (Filter.Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2) hadd)
     simpa only [add_zero] using tendsto_const_nhds.add h1
   exact le_of_tendsto_of_tendsto tendsto_const_nhds htend (Filter.Eventually.of_forall hle)
+
 /-- Relativized effective Hausdorff dimension is at most `1`. -/
 theorem effectiveHausdorffDimIn_le_one (O X : ℕ → Bool) : effectiveHausdorffDimIn O X ≤ 1 :=
   (effectiveHausdorffDimIn_le_packingDimIn O X).trans (effectivePackingDimIn_le_one O X)
+
 /-- Unrelativized effective Hausdorff dimension is nonnegative. -/
 theorem effectiveHausdorffDim_nonneg (X : ℕ → Bool) : 0 ≤ effectiveHausdorffDim X :=
   effectiveHausdorffDimIn_nonneg _ X
+
 /-- Unrelativized effective packing dimension is nonnegative. -/
 theorem effectivePackingDim_nonneg (X : ℕ → Bool) : 0 ≤ effectivePackingDim X :=
   effectivePackingDimIn_nonneg _ X
+
 /-- Unrelativized effective Hausdorff dimension is at most effective packing dimension. -/
 theorem effectiveHausdorffDim_le_packingDim (X : ℕ → Bool) :
     effectiveHausdorffDim X ≤ effectivePackingDim X := effectiveHausdorffDimIn_le_packingDimIn _ X
+
 /-- Unrelativized effective packing dimension is at most `1`. -/
 theorem effectivePackingDim_le_one (X : ℕ → Bool) : effectivePackingDim X ≤ 1 :=
   effectivePackingDimIn_le_one _ X
+
 /-- Unrelativized effective Hausdorff dimension is at most `1`. -/
 theorem effectiveHausdorffDim_le_one (X : ℕ → Bool) : effectiveHausdorffDim X ≤ 1 :=
   effectiveHausdorffDimIn_le_one _ X
+
 /-- Effective Hausdorff dimension is antitone in the Turing degree of the oracle:
 if `seqOracle O₁ ≤ᵀ seqOracle O₂`, then
 `effectiveHausdorffDimIn O₂ X ≤ effectiveHausdorffDimIn O₁ X`. -/
@@ -216,6 +235,7 @@ theorem effectiveHausdorffDimIn.of_turingReducible {O₁ O₂ : ℕ → Bool}
   csInf_le_csInf ⟨0, by rintro _ ⟨q, hq, rfl, -⟩; exact Rat.cast_nonneg.mpr hq⟩
     (nonempty_hausdorffDimSetIn O₁ X)
     fun r ⟨q, hq, hqr, d, hd, hsucc⟩ ↦ ⟨q, hq, hqr, d, hd.of_turingReducible hred, hsucc⟩
+
 /-- Effective packing dimension is antitone in the Turing degree of the oracle:
 if `seqOracle O₁ ≤ᵀ seqOracle O₂`, then
 `effectivePackingDimIn O₂ X ≤ effectivePackingDimIn O₁ X`. -/
@@ -235,6 +255,7 @@ private lemma seqOracle_const_false_le_turing (O : ℕ → Bool) :
 theorem effectiveHausdorffDimIn_le_effectiveHausdorffDim (O X : ℕ → Bool) :
     effectiveHausdorffDimIn O X ≤ effectiveHausdorffDim X :=
   effectiveHausdorffDimIn.of_turingReducible (seqOracle_const_false_le_turing O) X
+
 /-- Relativization does not increase effective packing dimension. -/
 theorem effectivePackingDimIn_le_effectivePackingDim (O X : ℕ → Bool) :
     effectivePackingDimIn O X ≤ effectivePackingDim X :=

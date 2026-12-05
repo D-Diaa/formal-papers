@@ -107,9 +107,11 @@ private theorem multiIdxDeriv_zero_fun (O : Set (Fin p → ℝ)) (α : Fin p →
 def HasParamBound (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) : Prop :=
   ContDiffOn ℝ q f O ∧ ∀ α : Fin p → ℕ, multiIdxOrder α ≤ q →
     BddAbove ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O)
+
 theorem hasParamBound_def (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) :
     HasParamBound q O f ↔ ContDiffOn ℝ q f O ∧ ∀ α : Fin p → ℕ, multiIdxOrder α ≤ q →
       BddAbove ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O) := by rfl
+
 @[simp, grind =] theorem hasParamBound_iff (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) :
     HasParamBound q O f ↔ ContDiffOn ℝ q f O ∧ ∀ α : Fin p → ℕ, multiIdxOrder α ≤ q →
       BddAbove ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O) := by rfl
@@ -117,9 +119,11 @@ theorem hasParamBound_def (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → �
 /-- Weighted parameter norm `‖f‖_{W^{q,∞,γ}(O, E)}`. -/
 def paramNorm (q : ℕ) (γ : ℝ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) : ℝ :=
   ∑ α ∈ multiIdxSet q, γ ^ (multiIdxOrder α) * sSup ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O)
+
 theorem paramNorm_def (q : ℕ) (γ : ℝ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) :
     paramNorm q γ O f = ∑ α ∈ multiIdxSet q, γ ^ (multiIdxOrder α) *
       sSup ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O) := by rfl
+
 @[simp, grind =] theorem paramNorm_apply (q : ℕ) (γ : ℝ) (O : Set (Fin p → ℝ))
     (f : (Fin p → ℝ) → E) : paramNorm q γ O f = ∑ α ∈ multiIdxSet q,
       γ ^ (multiIdxOrder α) * sSup ((fun μ ↦ ‖multiIdxDeriv O α f μ‖) '' O) := by rfl
@@ -128,21 +132,26 @@ theorem hasParamBound_zero (q : ℕ) (O : Set (Fin p → ℝ)) :
     HasParamBound q O (0 : (Fin p → ℝ) → E) :=
   ⟨contDiffOn_const, fun α _ ↦ ⟨0, fun _ ⟨μ, _, hy⟩ ↦ by
     rw [← hy]; dsimp only; rw [multiIdxDeriv_zero_fun, norm_zero]⟩⟩
+
 theorem HasParamBound.add {q : ℕ} {O : Set (Fin p → ℝ)} {f g : (Fin p → ℝ) → E} (hO : IsOpen O)
     (hf : HasParamBound q O f) (hg : HasParamBound q O g) : HasParamBound q O (f + g) :=
   ⟨hf.1.add hg.1, fun α hα ↦ bddAbove_image_add (hf.2 α hα) (hg.2 α hα) fun μ hμ ↦ by
     rw [multiIdxDeriv_add hO (hf.1.of_le (by exact_mod_cast hα))
       (hg.1.of_le (by exact_mod_cast hα)) hμ]; exact norm_add_le _ _⟩
+
 theorem HasParamBound.smul {q : ℕ} {O : Set (Fin p → ℝ)} {f : (Fin p → ℝ) → E} (hO : IsOpen O)
     (c : ℝ) (hf : HasParamBound q O f) : HasParamBound q O (fun μ ↦ c • f μ) :=
   ⟨hf.1.const_smul c, fun α hα ↦ bddAbove_image_mul (hf.2 α hα) (norm_nonneg c) fun μ hμ ↦ by
     rw [multiIdxDeriv_smul hO c (hf.1.of_le (by exact_mod_cast hα)) hμ, norm_smul]⟩
+
 theorem HasParamBound.mono {q₁ q₂ : ℕ} {O : Set (Fin p → ℝ)} {f : (Fin p → ℝ) → E}
     (hq : q₁ ≤ q₂) (hf : HasParamBound q₂ O f) : HasParamBound q₁ O f :=
   ⟨hf.1.of_le (by exact_mod_cast hq), fun α hα ↦ hf.2 α (hα.trans hq)⟩
+
 theorem paramNorm_nonneg {q : ℕ} {γ : ℝ} (hγ : 0 ≤ γ) (O : Set (Fin p → ℝ))
     (f : (Fin p → ℝ) → E) : 0 ≤ paramNorm q γ O f := Finset.sum_nonneg fun _ _ ↦
   mul_nonneg (pow_nonneg hγ _) (Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _)
+
 theorem paramNorm_zero (q : ℕ) (γ : ℝ) (O : Set (Fin p → ℝ)) :
     paramNorm q γ O (0 : (Fin p → ℝ) → E) = 0 := by
   refine Finset.sum_eq_zero fun α _ ↦ ?_
@@ -153,6 +162,7 @@ theorem paramNorm_zero (q : ℕ) (γ : ℝ) (O : Set (Fin p → ℝ)) :
     le_antisymm (Real.sSup_le (fun x hx ↦ by simp only [Set.mem_singleton_iff.1 (himg hx)]; rfl)
       le_rfl) (Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _)
   rw [hs, mul_zero]
+
 theorem paramNorm_add_le {q : ℕ} {γ : ℝ} (hγ : 0 ≤ γ) {O : Set (Fin p → ℝ)} (hO : IsOpen O)
     {f g : (Fin p → ℝ) → E} (hf : HasParamBound q O f) (hg : HasParamBound q O g) :
     paramNorm q γ O (f + g) ≤ paramNorm q γ O f + paramNorm q γ O g := by
@@ -163,6 +173,7 @@ theorem paramNorm_add_le {q : ℕ} {γ : ℝ} (hγ : 0 ≤ γ) {O : Set (Fin p �
     fun μ hμ ↦ ?_) (pow_nonneg hγ _)
   rw [multiIdxDeriv_add hO (hf.1.of_le (by exact_mod_cast mem_multiIdxSet.1 hα))
     (hg.1.of_le (by exact_mod_cast mem_multiIdxSet.1 hα)) hμ]; exact norm_add_le _ _
+
 theorem paramNorm_smul {q : ℕ} {γ : ℝ} {O : Set (Fin p → ℝ)} (hO : IsOpen O) (c : ℝ)
     {f : (Fin p → ℝ) → E} (hf : HasParamBound q O f) :
     paramNorm q γ O (fun μ ↦ c • f μ) = ‖c‖ * paramNorm q γ O f := by
@@ -179,9 +190,11 @@ theorem paramNorm_smul {q : ℕ} {γ : ℝ} {O : Set (Fin p → ℝ)} (hO : IsOp
 def HasParamFDerivBound (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) : Prop :=
   ContDiffOn ℝ q f O ∧
     ∀ k : ℕ, k ≤ q → BddAbove ((fun μ ↦ ‖iteratedFDerivWithin ℝ k f O μ‖) '' O)
+
 theorem hasParamFDerivBound_def (q : ℕ) (O : Set (Fin p → ℝ)) (f : (Fin p → ℝ) → E) :
     HasParamFDerivBound q O f ↔ ContDiffOn ℝ q f O ∧ ∀ k : ℕ, k ≤ q →
       BddAbove ((fun μ ↦ ‖iteratedFDerivWithin ℝ k f O μ‖) '' O) := by rfl
+
 @[simp, grind =] theorem hasParamFDerivBound_iff (q : ℕ) (O : Set (Fin p → ℝ))
     (f : (Fin p → ℝ) → E) : HasParamFDerivBound q O f ↔ ContDiffOn ℝ q f O ∧
       ∀ k : ℕ, k ≤ q → BddAbove ((fun μ ↦ ‖iteratedFDerivWithin ℝ k f O μ‖) '' O) := by rfl
@@ -245,6 +258,7 @@ def HasParamSobolevBound (q : ℕ) (s : ℝ) (O : Set (Fin p → ℝ))
       fun μ ↦ toLower (sub_le_self s (Nat.cast_nonneg k)) (ρ μ)
     ContDiffOn ℝ k ρk O ∧ ∀ α : Fin p → ℕ, multiIdxOrder α = k →
       BddAbove ((fun μ ↦ splitNorm (s - k) (multiIdxDeriv O α ρk μ)) '' O)
+
 theorem hasParamSobolevBound_def (q : ℕ) (s : ℝ) (O : Set (Fin p → ℝ))
     (ρ : (Fin p → ℝ) → FracSobolev (ι₁ ⊕ ι₂) s) : HasParamSobolevBound q s O ρ ↔
       ∀ k : ℕ, k ≤ q →
@@ -252,6 +266,7 @@ theorem hasParamSobolevBound_def (q : ℕ) (s : ℝ) (O : Set (Fin p → ℝ))
           fun μ ↦ toLower (sub_le_self s (Nat.cast_nonneg k)) (ρ μ)
         ContDiffOn ℝ k ρk O ∧ ∀ α : Fin p → ℕ, multiIdxOrder α = k →
           BddAbove ((fun μ ↦ splitNorm (s - k) (multiIdxDeriv O α ρk μ)) '' O) := by rfl
+
 @[simp, grind =] theorem hasParamSobolevBound_iff (q : ℕ) (s : ℝ) (O : Set (Fin p → ℝ))
     (ρ : (Fin p → ℝ) → FracSobolev (ι₁ ⊕ ι₂) s) : HasParamSobolevBound q s O ρ ↔
       ∀ k : ℕ, k ≤ q →
@@ -266,11 +281,13 @@ def paramSobolevNorm (q : ℕ) (γ s : ℝ) (O : Set (Fin p → ℝ))
   ∑ α ∈ multiIdxSet q, γ ^ (multiIdxOrder α) * sSup ((fun μ ↦ splitNorm (s - multiIdxOrder α)
     (multiIdxDeriv O α (fun μ' ↦ toLower (sub_le_self s (Nat.cast_nonneg (multiIdxOrder α)))
       (ρ μ')) μ)) '' O)
+
 theorem paramSobolevNorm_def (q : ℕ) (γ s : ℝ) (O : Set (Fin p → ℝ))
     (ρ : (Fin p → ℝ) → FracSobolev (ι₁ ⊕ ι₂) s) : paramSobolevNorm q γ s O ρ =
       ∑ α ∈ multiIdxSet q, γ ^ (multiIdxOrder α) * sSup ((fun μ ↦ splitNorm (s - multiIdxOrder α)
         (multiIdxDeriv O α (fun μ' ↦ toLower (sub_le_self s (Nat.cast_nonneg (multiIdxOrder α)))
           (ρ μ')) μ)) '' O) := by rfl
+
 @[simp, grind =] theorem paramSobolevNorm_apply (q : ℕ) (γ s : ℝ) (O : Set (Fin p → ℝ))
     (ρ : (Fin p → ℝ) → FracSobolev (ι₁ ⊕ ι₂) s) : paramSobolevNorm q γ s O ρ =
       ∑ α ∈ multiIdxSet q, γ ^ (multiIdxOrder α) * sSup ((fun μ ↦ splitNorm (s - multiIdxOrder α)

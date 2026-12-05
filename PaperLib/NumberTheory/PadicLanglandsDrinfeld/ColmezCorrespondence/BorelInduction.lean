@@ -142,6 +142,7 @@ noncomputable def recGeom : ℚ_[p]ˣ →ₜ* Field.absoluteGaloisGroupAbelianiz
   ⟨(MulEquiv.inv (Field.absoluteGaloisGroupAbelianization ℚ_[p])).toMonoidHom.comp
       (TauCeti.ClassFieldTheory.artinMap ℚ_[p]),
     continuous_inv.comp (TauCeti.ClassFieldTheory.continuous_artinMap ℚ_[p])⟩
+
 /-- Evaluation formula for geometric Artin reciprocity `recGeom`. -/
 @[simp, grind =] theorem recGeom_apply (x : ℚ_[p]ˣ) :
     recGeom p x = (TauCeti.ClassFieldTheory.artinMap ℚ_[p] x)⁻¹ := by rw [recGeom]; rfl
@@ -570,6 +571,7 @@ functions (isometric to continuous Borel parabolic induction on `GL₂(ℚ_[p])`
   zero_mem' _ _ _ := by simp
   add_mem' {f₁ f₂} h₁ h₂ b k hk := by simp [h₁ b k hk, h₂ b k hk, mul_add]
   smul_mem' c {f} hf b k hk := by simp [hf b k hk]; ring
+
 /-- Membership characterization for `ContBorelIndSubmodule p L χ₁ χ₂`. -/
 @[simp, grind =] theorem mem_contBorelIndSubmodule_iff {f : C(gl2PadicIntOpenSubgroup p, L)} :
     f ∈ ContBorelIndSubmodule p L χ₁ χ₂ ↔

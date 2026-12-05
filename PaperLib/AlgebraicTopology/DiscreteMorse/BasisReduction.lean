@@ -453,11 +453,13 @@ variable {F : Type*} [Field F] {C : PairedChainComplex F}
 
 /-- Set of first coordinates `{σ | ∃ p ∈ L, p.1 = σ}` of a pair list `L`. -/
 def listDownSet {α γ : Type*} (L : List (α × γ)) : Set α := {σ | ∃ p ∈ L, p.1 = σ}
+
 @[simp, grind =] theorem mem_listDownSet_iff {α γ : Type*} {L : List (α × γ)} {σ : α} :
     σ ∈ listDownSet L ↔ ∃ p ∈ L, p.1 = σ := by rfl
 
 /-- Set of second coordinates `{τ | ∃ p ∈ L, p.2 = τ}` of a pair list `L`. -/
 def listUpSet {α γ : Type*} (L : List (α × γ)) : Set γ := {τ | ∃ p ∈ L, p.2 = τ}
+
 @[simp, grind =] theorem mem_listUpSet_iff {α γ : Type*} {L : List (α × γ)} {τ : γ} :
     τ ∈ listUpSet L ↔ ∃ p ∈ L, p.2 = τ := by rfl
 

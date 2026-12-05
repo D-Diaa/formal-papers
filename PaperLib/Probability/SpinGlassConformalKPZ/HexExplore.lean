@@ -131,8 +131,11 @@ theorem explorePrev_target (D : Finset (ℤ × ℤ)) (β : HexVertex → Bool) (
   dsimp only [explorePrev]; split_ifs <;> simp
 
 private lemma fin3_add1_add2 (r : Fin 3) : r + 1 + 2 = r := by fin_cases r <;> decide
+
 private lemma fin3_add2_add2 (r : Fin 3) : r + 2 + 2 = r + 1 := by fin_cases r <;> decide
+
 private lemma fin3_add1_add1 (r : Fin 3) : r + 1 + 1 = r + 2 := by fin_cases r <;> decide
+
 private lemma fin3_add2_add1 (r : Fin 3) : r + 2 + 1 = r := by fin_cases r <;> decide
 
 theorem exploreNext_invSrc {D : Finset (ℤ × ℤ)} {β : HexVertex → Bool} {σ : (ℤ × ℤ) → Bool}

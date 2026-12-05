@@ -75,6 +75,7 @@ variable {𝕜 M N P : Type*} [NontriviallyNormedField 𝕜]
 theorem summable_norm_ofConv_fiber (f : M → N) (a : MonoidLpOneAlgebra 𝕜 M) (n : N) :
     Summable fun m : {m : M // f m = n} ↦ ‖a.ofConv m.1‖ :=
   (summable_norm_ofConv a).subtype (fun m : M ↦ f m = n)
+
 /-- Coordinates `a.ofConv m.1` are summable over every fiber `{m : M // f m = n}`. -/
 theorem summable_ofConv_fiber [CompleteSpace 𝕜] (f : M → N) (a : MonoidLpOneAlgebra 𝕜 M) (n : N) :
     Summable fun m : {m : M // f m = n} ↦ a.ofConv m.1 :=
@@ -114,13 +115,16 @@ variable [CompleteSpace 𝕜]
 theorem mapDomainLinear_def (f : M → N) (a : MonoidLpOneAlgebra 𝕜 M) :
     mapDomainLinear f a = toConv ⟨fun n ↦ ∑' m : {m : M // f m = n}, a.ofConv m.1, by
       exact memℓp_mapDomain f a⟩ := (rfl)
+
 @[simp, grind =] theorem ofConv_mapDomainLinear_apply (f : M → N) (a : MonoidLpOneAlgebra 𝕜 M)
     (n : N) : (mapDomainLinear f a).ofConv n = ∑' m : {m : M // f m = n}, a.ofConv m.1 := (rfl)
+
 /-- `mapDomainLinear f` is norm-contractive: `‖mapDomainLinear f a‖ ≤ ‖a‖`. -/
 theorem norm_mapDomainLinear_le (f : M → N) (a : MonoidLpOneAlgebra 𝕜 M) :
     ‖mapDomainLinear f a‖ ≤ ‖a‖ :=
   hasSum_le (fun n ↦ norm_tsum_le_tsum_norm (summable_norm_ofConv_fiber f a n))
     (hasSum_norm (mapDomainLinear f a)) (hasSum_tsum_norm_fiber f a)
+
 /-- The operator norm of `mapDomainLinear f` is at most `1`. -/
 theorem opNorm_mapDomainLinear_le (f : M → N) : ‖mapDomainLinear (𝕜 := 𝕜) f‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -157,11 +161,13 @@ theorem mapDomainLinear_comp (g : N → P) (f : M → N) :
     (a : MonoidLpOneAlgebra 𝕜 M) :
     mapDomainLinear g (mapDomainLinear f a) = mapDomainLinear (g ∘ f) a := by
   rw [mapDomainLinear_comp, ContinuousLinearMap.comp_apply]
+
 /-- When `f : M → N` is injective, `(mapDomainLinear f a).ofConv (f m) = a.ofConv m`. -/
 theorem ofConv_mapDomainLinear_apply_of_injective {f : M → N} (hf : Function.Injective f)
     (a : MonoidLpOneAlgebra 𝕜 M) (m : M) : (mapDomainLinear f a).ofConv (f m) = a.ofConv m := by
   rw [ofConv_mapDomainLinear_apply, tsum_eq_single (⟨m, rfl⟩ : {x : M // f x = f m})]
   exact fun ⟨_, hx⟩ hne ↦ False.elim (hne (Subtype.ext (hf hx)))
+
 /-- Outside `Set.range f`, every coordinate of `mapDomainLinear f a` vanishes. -/
 theorem ofConv_mapDomainLinear_apply_of_notMem_range {f : M → N} (a : MonoidLpOneAlgebra 𝕜 M)
     {n : N} (hn : n ∉ Set.range f) : (mapDomainLinear f a).ofConv n = 0 := by
@@ -186,6 +192,7 @@ def mapDomainLinearIsometry {f : M → N} (hf : Function.Injective f) :
     MonoidLpOneAlgebra 𝕜 M →ₗᵢ[𝕜] MonoidLpOneAlgebra 𝕜 N :=
   { (mapDomainLinear (𝕜 := 𝕜) f).toLinearMap with
     norm_map' := norm_mapDomainLinear_of_injective hf }
+
 @[simp] theorem mapDomainLinearIsometry_apply {f : M → N} (hf : Function.Injective f)
     (a : MonoidLpOneAlgebra 𝕜 M) : mapDomainLinearIsometry hf a = mapDomainLinear f a := (rfl)
 end CompleteField
@@ -229,48 +236,61 @@ def mapDomain (φ : M →* N) : MonoidLpOneAlgebra 𝕜 M →ₐ[𝕜] MonoidLpO
   map_add' := map_add (mapDomainLinear φ)
   commutes' c := by
     rw [algebraMap_eq_single, mapDomainLinear_single, map_one, ← algebraMap_eq_single]
+
 /-- `mapDomain φ` agrees with `mapDomainLinear φ` on every element. -/
 theorem mapDomain_def (φ : M →* N) (a : MonoidLpOneAlgebra 𝕜 M) :
     mapDomain φ a = mapDomainLinear φ a := (rfl)
+
 @[simp, grind =] theorem ofConv_mapDomain_apply (φ : M →* N) (a : MonoidLpOneAlgebra 𝕜 M) (n : N) :
     (mapDomain φ a).ofConv n = ∑' m : {m : M // φ m = n}, a.ofConv m.1 := (rfl)
+
 @[simp, grind =] theorem mapDomain_single (φ : M →* N) (m : M) (c : 𝕜) :
     mapDomain φ (single m c) = single (φ m) c := mapDomainLinear_single φ m c
+
 /-- `mapDomain φ` is norm-contractive: `‖mapDomain φ a‖ ≤ ‖a‖`. -/
 theorem norm_mapDomain_le (φ : M →* N) (a : MonoidLpOneAlgebra 𝕜 M) :
     ‖mapDomain φ a‖ ≤ ‖a‖ := norm_mapDomainLinear_le φ a
+
 /-- `mapDomain φ` is continuous. -/
 @[fun_prop] theorem continuous_mapDomain (φ : M →* N) : Continuous (mapDomain (𝕜 := 𝕜) φ) :=
   (mapDomainLinear (𝕜 := 𝕜) φ).continuous
+
 @[simp] theorem mapDomain_id :
     mapDomain (𝕜 := 𝕜) (MonoidHom.id M) = AlgHom.id 𝕜 (MonoidLpOneAlgebra 𝕜 M) :=
   AlgHom.ext fun a ↦ by
     simpa only [mapDomain_def, MonoidHom.coe_id, ContinuousLinearMap.id_apply, AlgHom.id_apply]
       using DFunLike.congr_fun (mapDomainLinear_id (𝕜 := 𝕜) (M := M)) a
+
 /-- Functorial composition law `mapDomain (ψ.comp φ) = (mapDomain ψ).comp (mapDomain φ)`. -/
 theorem mapDomain_comp (ψ : N →* P) (φ : M →* N) :
     mapDomain (𝕜 := 𝕜) (ψ.comp φ) = (mapDomain (𝕜 := 𝕜) ψ).comp (mapDomain (𝕜 := 𝕜) φ) :=
   AlgHom.ext fun a ↦ (mapDomainLinear_mapDomainLinear (𝕜 := 𝕜) ψ φ a).symm
+
 @[simp] theorem mapDomain_mapDomain (ψ : N →* P) (φ : M →* N) (a : MonoidLpOneAlgebra 𝕜 M) :
     mapDomain ψ (mapDomain φ a) = mapDomain (ψ.comp φ) a := by
   rw [mapDomain_comp, AlgHom.comp_apply]
+
 @[simp] theorem mapDomain_ofMonoidAlgebra (φ : M →* N) (x : MonoidAlgebra 𝕜 M) :
     mapDomain φ (ofMonoidAlgebra x) = ofMonoidAlgebra (MonoidAlgebra.mapDomainAlgHom 𝕜 𝕜 φ x) := by
   induction x using MonoidAlgebra.induction_linear with
   | zero => simp
   | add x y ihx ihy => rw [map_add, map_add, ihx, ihy, ← map_add, ← map_add]
   | single m c => simp
+
 /-- When `φ : M →* N` is injective, `(mapDomain φ a).ofConv (φ m) = a.ofConv m`. -/
 theorem ofConv_mapDomain_apply_of_injective {φ : M →* N} (hφ : Function.Injective φ)
     (a : MonoidLpOneAlgebra 𝕜 M) (m : M) : (mapDomain φ a).ofConv (φ m) = a.ofConv m :=
   ofConv_mapDomainLinear_apply_of_injective hφ a m
+
 /-- Outside `Set.range φ`, every coordinate of `mapDomain φ a` vanishes. -/
 theorem ofConv_mapDomain_apply_of_notMem_range (φ : M →* N) (a : MonoidLpOneAlgebra 𝕜 M)
     {n : N} (hn : n ∉ Set.range φ) : (mapDomain φ a).ofConv n = 0 :=
   ofConv_mapDomainLinear_apply_of_notMem_range a hn
+
 /-- When `φ : M →* N` is injective, `mapDomain φ` preserves $\ell^1$ norms isometrically. -/
 theorem norm_mapDomain_of_injective {φ : M →* N} (hφ : Function.Injective φ)
     (a : MonoidLpOneAlgebra 𝕜 M) : ‖mapDomain φ a‖ = ‖a‖ := norm_mapDomainLinear_of_injective hφ a
+
 /-- When `φ : M →* N` is injective, `mapDomain φ` is an isometry. -/
 theorem isometry_mapDomain {φ : M →* N} (hφ : Function.Injective φ) :
     Isometry (mapDomain (𝕜 := 𝕜) φ) := (mapDomainLinearIsometry (𝕜 := 𝕜) hφ).isometry
@@ -282,21 +302,28 @@ def mulEquivCongr (e : M ≃* N) : MonoidLpOneAlgebra 𝕜 M ≃ₐ[𝕜] Monoid
           ext; simp, mapDomain_id])
     (by rw [← mapDomain_comp, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id M by
           ext; simp, mapDomain_id])
+
 /-- Forward evaluation of `mulEquivCongr e` equals `mapDomain e.toMonoidHom`. -/
 theorem mulEquivCongr_def (e : M ≃* N) (a : MonoidLpOneAlgebra 𝕜 M) :
     mulEquivCongr e a = mapDomain e.toMonoidHom a := (rfl)
+
 @[simp] theorem mulEquivCongr_symm (e : M ≃* N) :
     (mulEquivCongr (𝕜 := 𝕜) e).symm = mulEquivCongr (𝕜 := 𝕜) e.symm := (rfl)
+
 @[simp, grind =] theorem ofConv_mulEquivCongr_apply (e : M ≃* N) (a : MonoidLpOneAlgebra 𝕜 M)
     (n : N) : (mulEquivCongr e a).ofConv n = a.ofConv (e.symm n) := by
   simpa only [mulEquivCongr_def, MulEquiv.coe_toMonoidHom, e.apply_symm_apply n] using
     ofConv_mapDomain_apply_of_injective (φ := e.toMonoidHom) e.injective a (e.symm n)
+
 @[simp, grind =] theorem mulEquivCongr_single (e : M ≃* N) (m : M) (c : 𝕜) :
     mulEquivCongr e (single m c) = single (e m) c := mapDomain_single e.toMonoidHom m c
+
 @[simp] theorem norm_mulEquivCongr (e : M ≃* N) (a : MonoidLpOneAlgebra 𝕜 M) :
     ‖mulEquivCongr e a‖ = ‖a‖ := norm_mapDomain_of_injective (φ := e.toMonoidHom) e.injective a
+
 @[simp] theorem mulEquivCongr_refl :
     mulEquivCongr (𝕜 := 𝕜) (MulEquiv.refl M) = AlgEquiv.refl := by ext; simp
+
 /-- Transitivity of `mulEquivCongr` along composed multiplicative equivalences. -/
 theorem mulEquivCongr_trans (e₁ : M ≃* N) (e₂ : N ≃* P) :
     mulEquivCongr (𝕜 := 𝕜) (e₁.trans e₂) =
@@ -312,6 +339,7 @@ variable {𝕜 M : Type*} [NontriviallyNormedField 𝕜]
 /-- Finite-support coefficient truncation `∑ m ∈ s, single m (a.ofConv m)` on `Finset M`. -/
 def trunc (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) : MonoidLpOneAlgebra 𝕜 M :=
   ∑ m ∈ s, single m (a.ofConv m)
+
 /-- Definitional equation for `trunc s a`. -/
 theorem trunc_def (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
     trunc s a = ∑ m ∈ s, single m (a.ofConv m) := (rfl)
@@ -332,15 +360,20 @@ theorem trunc_def (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
 /-- On `m ∈ s`, `(trunc s a).ofConv m = a.ofConv m`. -/
 @[simp] theorem ofConv_trunc_of_mem {s : Finset M} (a : MonoidLpOneAlgebra 𝕜 M) {m : M}
     (hm : m ∈ s) : (trunc s a).ofConv m = a.ofConv m := by rw [ofConv_trunc_apply, ite_eq_left hm]
+
 /-- Outside `s`, `(trunc s a).ofConv m = 0`. -/
 @[simp] theorem ofConv_trunc_of_notMem {s : Finset M} (a : MonoidLpOneAlgebra 𝕜 M) {m : M}
     (hm : m ∉ s) : (trunc s a).ofConv m = 0 := by rw [ofConv_trunc_apply, ite_eq_right hm]
+
 @[simp] theorem trunc_empty (a : MonoidLpOneAlgebra 𝕜 M) : trunc (∅ : Finset M) a = 0 := by
   simp [trunc_def]
+
 @[simp] theorem trunc_zero (s : Finset M) : trunc s (0 : MonoidLpOneAlgebra 𝕜 M) = 0 := by
   simp [trunc_def]
+
 @[simp] theorem trunc_add (s : Finset M) (a b : MonoidLpOneAlgebra 𝕜 M) :
     trunc s (a + b) = trunc s a + trunc s b := by simp [trunc_def, Finset.sum_add_distrib]
+
 @[simp] theorem trunc_smul (s : Finset M) (c : 𝕜) (a : MonoidLpOneAlgebra 𝕜 M) :
     trunc s (c • a) = c • trunc s a := by simp [trunc_def, Finset.smul_sum]
 
@@ -350,10 +383,12 @@ theorem norm_trunc (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
   rw [← tsum_norm_ofConv (trunc s a), tsum_eq_sum (s := s)]
   · exact Finset.sum_congr rfl fun m hm ↦ by rw [ofConv_trunc_of_mem a hm]
   · exact fun m hm ↦ by rw [ofConv_trunc_of_notMem a hm, norm_zero]
+
 /-- Coefficient truncation is norm-contractive: `‖trunc s a‖ ≤ ‖a‖`. -/
 theorem norm_trunc_le (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) : ‖trunc s a‖ ≤ ‖a‖ := by
   rw [norm_trunc, ← tsum_norm_ofConv a]
   exact (summable_norm_ofConv a).sum_le_tsum s (fun _ _ ↦ norm_nonneg _)
+
 /-- Exact $\ell^1$ norm decomposition `‖trunc s a‖ + ‖trunc s a - a‖ = ‖a‖`. -/
 theorem norm_trunc_add_norm_trunc_sub (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
     ‖trunc s a‖ + ‖trunc s a - a‖ = ‖a‖ := by
@@ -365,6 +400,7 @@ theorem norm_trunc_add_norm_trunc_sub (s : Finset M) (a : MonoidLpOneAlgebra �
   rw [hsum_zero, zero_add, ← (summable_norm_ofConv a).sum_add_tsum_compl (s := s)]
   congr 1; refine tsum_congr fun ⟨m, hm⟩ ↦ ?_
   rw [ofConv_sub_apply, ofConv_trunc_of_notMem a (by simpa using hm), zero_sub, norm_neg]
+
 /-- Exact tail-norm formula `‖trunc s a - a‖ = ∑' m : {m : M // m ∉ s}, ‖a.ofConv m.1‖`. -/
 theorem norm_trunc_sub (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
     ‖trunc s a - a‖ = ∑' m : {m : M // m ∉ s}, ‖a.ofConv m.1‖ := by
@@ -377,13 +413,16 @@ theorem norm_trunc_sub (s : Finset M) (a : MonoidLpOneAlgebra 𝕜 M) :
   have heq : (∑' x : (↑(s : Set M)ᶜ : Type _), ‖a.ofConv x.1‖) =
       ∑' m : {m : M // m ∉ s}, ‖a.ofConv m.1‖ := e.tsum_eq fun m ↦ ‖a.ofConv m.1‖
   linarith [norm_trunc_add_norm_trunc_sub s a, hsplit, heq]
+
 /-- Every finite truncation `trunc s a` belongs to `Set.range ofMonoidAlgebra`. -/
 theorem trunc_mem_range_ofMonoidAlgebra [CompleteSpace 𝕜] [Monoid M] (s : Finset M)
     (a : MonoidLpOneAlgebra 𝕜 M) : trunc s a ∈ Set.range (ofMonoidAlgebra (𝕜 := 𝕜) (M := M)) :=
   ⟨∑ m ∈ s, MonoidAlgebra.single m (a.ofConv m), by simp [trunc_def]⟩
+
 /-- Finite-support truncations converge to `a` in $\ell^1$ norm along `Filter.atTop`. -/
 theorem tendsto_trunc_atTop (a : MonoidLpOneAlgebra 𝕜 M) :
     Tendsto (fun s : Finset M ↦ trunc s a) atTop (𝓝 a) := hasSum_single a
+
 /-- **$\ell^1$ finite-support approximation**: for every `a : MonoidLpOneAlgebra 𝕜 M` and `η > 0`,
 there exists `s : Finset M` such that `‖trunc s a - a‖ < η`. -/
 theorem exists_norm_trunc_sub_lt (a : MonoidLpOneAlgebra 𝕜 M) {η : ℝ} (hη : 0 < η) :
@@ -465,25 +504,32 @@ variable {ι E : Type*} [NormedAddCommGroup E] (U : Ultrafilter ι)
 /-- Normed additive commutative group structure on `BanachUltrapower U E`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (BanachUltrapower U E) :=
   inferInstanceAs <| NormedAddCommGroup (lp (fun _ : ι ↦ E) ∞ ⧸ ultrapowerNullAddSubgroup U E)
+
 /-- Completeness of `BanachUltrapower U E` when `E` is complete. -/
 instance instCompleteSpace [CompleteSpace E] : CompleteSpace (BanachUltrapower U E) :=
   QuotientAddGroup.completeSpace_left (lp (fun _ : ι ↦ E) ∞) (ultrapowerNullAddSubgroup U E)
+
 /-- Quotient projection `ℓ^∞(ι, E) →+ BanachUltrapower U E`. -/
 def ofLp : lp (fun _ : ι ↦ E) ∞ →+ BanachUltrapower U E :=
   QuotientAddGroup.mk' (ultrapowerNullAddSubgroup U E)
+
 /-- Unfolding equation for `ofLp`. -/
 theorem ofLp_def (x : lp (fun _ : ι ↦ E) ∞) :
     ofLp U x = QuotientAddGroup.mk' (ultrapowerNullAddSubgroup U E) x := (rfl)
+
 /-- Surjectivity of `ofLp U`. -/
 theorem ofLp_surjective : Function.Surjective (ofLp U : lp (fun _ : ι ↦ E) ∞ → _) :=
   QuotientAddGroup.mk_surjective
+
 /-- Induction principle on `BanachUltrapower U E` via bounded `ℓ^∞` representatives. -/
 @[elab_as_elim]
 theorem induction_on {p : BanachUltrapower U E → Prop} (u : BanachUltrapower U E)
     (h : ∀ x : lp (fun _ : ι ↦ E) ∞, p (ofLp U x)) : p u := Quotient.inductionOn' u h
+
 @[simp] theorem ofLp_eq_zero_iff {x : lp (fun _ : ι ↦ E) ∞} :
     ofLp U x = 0 ↔ Tendsto (fun i : ι ↦ ‖x i‖) (U : Filter ι) (𝓝 0) :=
   QuotientAddGroup.eq_zero_iff x
+
 /-- Equality of classes in `BanachUltrapower U E` holds iff `‖x i - y i‖ → 0` along `U`. -/
 theorem ofLp_eq_iff {x y : lp (fun _ : ι ↦ E) ∞} :
     ofLp U x = ofLp U y ↔ Tendsto (fun i : ι ↦ ‖x i - y i‖) (U : Filter ι) (𝓝 0) := by
@@ -493,32 +539,42 @@ private theorem memℓp_infty_of_isBounded {x : ι → E} (hx : Bornology.IsBoun
     Memℓp x ∞ := by
   obtain ⟨C, hC⟩ := (Metric.isBounded_iff_subset_closedBall (0 : E)).1 hx
   exact memℓp_infty ⟨C, by rintro _ ⟨i, rfl⟩; simpa [Metric.mem_closedBall] using hC ⟨i, rfl⟩⟩
+
 /-- Construct an element of `BanachUltrapower U E` from a norm-bounded family `x : ι → E`. -/
 def mk (x : ι → E) (hx : Bornology.IsBounded (Set.range x)) : BanachUltrapower U E :=
   ofLp U ⟨x, by exact memℓp_infty_of_isBounded hx⟩
+
 /-- Definitional equation for `mk U x hx` in terms of `ofLp`. -/
 theorem mk_def (x : ι → E) (hx : Bornology.IsBounded (Set.range x)) :
     mk U x hx = ofLp U ⟨x, by exact memℓp_infty_of_isBounded hx⟩ := (rfl)
+
 /-- Every `x : lp (fun _ : ι ↦ E) ∞` has bounded range in `E`. -/
 theorem isBounded_range_lp (x : lp (fun _ : ι ↦ E) ∞) : Bornology.IsBounded (Set.range x) :=
   isBounded_range_of_norm_le (lp.norm_apply_le_norm ENNReal.top_ne_zero x)
+
 @[simp] theorem mk_coe_lp (x : lp (fun _ : ι ↦ E) ∞) :
     mk U x (isBounded_range_lp x) = ofLp U x := (rfl)
+
 /-- Equality of `mk` classes holds iff `‖x i - y i‖ → 0` along `U`. -/
 theorem mk_eq_mk_iff {x y : ι → E} (hx : Bornology.IsBounded (Set.range x))
     (hy : Bornology.IsBounded (Set.range y)) :
     mk U x hx = mk U y hy ↔ Tendsto (fun i : ι ↦ ‖x i - y i‖) (U : Filter ι) (𝓝 0) := ofLp_eq_iff U
+
 @[simp] theorem mk_eq_zero_iff {x : ι → E} (hx : Bornology.IsBounded (Set.range x)) :
     mk U x hx = 0 ↔ Tendsto (fun i : ι ↦ ‖x i‖) (U : Filter ι) (𝓝 0) := ofLp_eq_zero_iff U
+
 @[simp, grind =] theorem mk_zero (h0 : Bornology.IsBounded (Set.range fun _ : ι ↦ (0 : E))) :
     mk U (fun _ : ι ↦ (0 : E)) h0 = 0 := (mk_eq_zero_iff U h0).2 (by simp)
+
 @[simp, grind =] theorem mk_add {x y : ι → E} (hx : Bornology.IsBounded (Set.range x))
     (hy : Bornology.IsBounded (Set.range y))
     (hxy : Bornology.IsBounded (Set.range fun i : ι ↦ x i + y i)) :
     mk U (fun i : ι ↦ x i + y i) hxy = mk U x hx + mk U y hy := (rfl)
+
 @[simp, grind =] theorem mk_neg {x : ι → E} (hx : Bornology.IsBounded (Set.range x))
     (hneg : Bornology.IsBounded (Set.range fun i : ι ↦ -x i)) :
     mk U (fun i : ι ↦ -x i) hneg = -mk U x hx := (rfl)
+
 @[simp, grind =] theorem mk_sub {x y : ι → E} (hx : Bornology.IsBounded (Set.range x))
     (hy : Bornology.IsBounded (Set.range y))
     (hxy : Bornology.IsBounded (Set.range fun i : ι ↦ x i - y i)) :
@@ -564,44 +620,60 @@ theorem tendsto_norm_ofLp (x : lp (fun _ : ι ↦ E) ∞) :
 -/
 theorem tendsto_norm_mk {x : ι → E} (hx : Bornology.IsBounded (Set.range x)) :
     Tendsto (fun i : ι ↦ ‖x i‖) (U : Filter ι) (𝓝 ‖mk U x hx‖) := tendsto_norm_ofLp U _
+
 /-- Explicit `Filter.limUnder` formula for `‖mk U x hx‖`. -/
 theorem norm_mk_eq_limUnder {x : ι → E} (hx : Bornology.IsBounded (Set.range x)) :
     ‖mk U x hx‖ = (U : Filter ι).limUnder fun i : ι ↦ ‖x i‖ :=
   (tendsto_norm_mk U hx).limUnder_eq.symm
+
 /-- Eventual norm bound `∀ᶠ i in U, ‖x i‖ ≤ C` implies `‖mk U x hx‖ ≤ C`. -/
 theorem norm_mk_le_of_eventually_le {x : ι → E} (hx : Bornology.IsBounded (Set.range x))
     {C : ℝ} (hC : ∀ᶠ i in (U : Filter ι), ‖x i‖ ≤ C) : ‖mk U x hx‖ ≤ C :=
   le_of_tendsto (tendsto_norm_mk U hx) hC
+
 /-- Eventual lower norm bound `∀ᶠ i in U, c ≤ ‖x i‖` implies `c ≤ ‖mk U x hx‖`. -/
 theorem le_norm_mk_of_eventually_le {x : ι → E} (hx : Bornology.IsBounded (Set.range x))
     {c : ℝ} (hc : ∀ᶠ i in (U : Filter ι), c ≤ ‖x i‖) : c ≤ ‖mk U x hx‖ :=
   ge_of_tendsto (tendsto_norm_mk U hx) hc
+
 /-- Constant-family representative `constLp ι a : lp (fun _ : ι ↦ E) ∞`. -/
 def constLp (ι : Type*) (a : E) : lp (fun _ : ι ↦ E) ∞ :=
   ⟨fun _ : ι ↦ a, memℓp_infty ⟨‖a‖, by rintro _ ⟨_, rfl⟩; exact le_rfl⟩⟩
+
 @[simp] theorem constLp_apply (ι : Type*) (a : E) (i : ι) : constLp ι a i = a := (rfl)
+
 /-- Diagonal embedding of `E` into `BanachUltrapower U E` via constant families. -/
 def const (a : E) : BanachUltrapower U E := ofLp U (constLp ι a)
+
 /-- Unfolding equation for `const U a`. -/
 theorem const_def (a : E) : const U a = ofLp U (constLp ι a) := (rfl)
+
 /-- `const U a` agrees with `mk U (fun _ ↦ a) _`. -/
 theorem const_eq_mk (a : E)
     (ha : Bornology.IsBounded (Set.range fun _ : ι ↦ a) := isBounded_range_lp (constLp ι a)) :
     const U a = mk U (fun _ : ι ↦ a) ha := (rfl)
+
 @[simp, grind =] theorem const_zero : const U (0 : E) = 0 := (ofLp_eq_zero_iff U).2 (by simp)
+
 @[simp, grind =] theorem const_add (a b : E) : const U (a + b) = const U a + const U b := (rfl)
+
 @[simp, grind =] theorem const_neg (a : E) : const U (-a) = -const U a := (rfl)
+
 @[simp, grind =] theorem const_sub (a b : E) : const U (a - b) = const U a - const U b := (rfl)
+
 @[simp] theorem norm_const (a : E) : ‖const U a‖ = ‖a‖ :=
   tendsto_nhds_unique (tendsto_norm_ofLp U (constLp ι a)) tendsto_const_nhds
+
 /-- `const U` is an isometry. -/
 theorem isometry_const : Isometry (const U : E → BanachUltrapower U E) :=
   AddMonoidHomClass.isometry_of_norm
     (f := ({ toFun := const U, map_zero' := const_zero U, map_add' := const_add U } :
       E →+ BanachUltrapower U E)) (norm_const U)
+
 /-- `const U` is injective. -/
 theorem const_injective : Function.Injective (const U : E → BanachUltrapower U E) :=
   (isometry_const U).injective
+
 /-- Nontriviality of `BanachUltrapower U E` when `E` is nontrivial. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (BanachUltrapower U E) :=
   (const_injective U).nontrivial
@@ -623,13 +695,17 @@ instance instSMul : SMul 𝕜 (BanachUltrapower U E) where
 
 @[simp] theorem ofLp_smul (c : 𝕜) (x : lp (fun _ : ι ↦ E) ∞) :
     ofLp U (c • x) = c • ofLp U x := (rfl)
+
 @[simp, grind =] theorem mk_smul (c : 𝕜) {x : ι → E} (hx : Bornology.IsBounded (Set.range x))
     (hcx : Bornology.IsBounded (Set.range fun i : ι ↦ c • x i)) :
     mk U (fun i : ι ↦ c • x i) hcx = c • mk U x hx := (rfl)
+
 @[simp, grind =] theorem const_smul (c : 𝕜) (a : E) : const U (c • a) = c • const U a := (rfl)
+
 /-- `𝕜`-module structure on `BanachUltrapower U E`. -/
 instance instModule : Module 𝕜 (BanachUltrapower U E) :=
   Function.Surjective.module 𝕜 (ofLp U) (ofLp_surjective U) (ofLp_smul U)
+
 /-- Normed `𝕜`-vector space structure on `BanachUltrapower U E`. -/
 instance instNormedSpace : NormedSpace 𝕜 (BanachUltrapower U E) where
   __ := instModule U
@@ -638,10 +714,12 @@ instance instNormedSpace : NormedSpace 𝕜 (BanachUltrapower U E) where
     exact le_of_tendsto_of_tendsto (tendsto_norm_ofLp U (c • x))
       ((tendsto_norm_ofLp U x).const_mul ‖c‖)
       (Filter.Eventually.of_forall fun i ↦ norm_smul_le c (x i))
+
 variable (𝕜) in
 /-- Bundled linear isometry `E →ₗᵢ[𝕜] BanachUltrapower U E` given by `const U`. -/
 def constLinearIsometry : E →ₗᵢ[𝕜] BanachUltrapower U E :=
   ⟨⟨⟨const U, const_add U⟩, const_smul U⟩, norm_const U⟩
+
 @[simp] theorem constLinearIsometry_apply (a : E) : constLinearIsometry 𝕜 U a = const U a := (rfl)
 
 end NormedSpace
@@ -651,6 +729,7 @@ variable {ι A : Type*} [NormedRing A] [NormOneClass A] (U : Ultrafilter ι)
 
 /-- Multiplicative identity on `BanachUltrapower U A`. -/
 instance instOne : One (BanachUltrapower U A) := ⟨ofLp U 1⟩
+
 /-- Multiplication on `BanachUltrapower U A`. -/
 instance instMul : Mul (BanachUltrapower U A) where
   mul := Quotient.map₂' (· * ·) fun x₁ x₂ hx y₁ y₂ hy ↦ by
@@ -671,15 +750,20 @@ instance instMul : Mul (BanachUltrapower U A) where
     exact norm_add_le _ _
 
 @[simp] theorem ofLp_one : ofLp U (1 : lp (fun _ : ι ↦ A) ∞) = 1 := (rfl)
+
 @[simp] theorem ofLp_mul (x y : lp (fun _ : ι ↦ A) ∞) :
     ofLp U (x * y) = ofLp U x * ofLp U y := (rfl)
+
 @[simp, grind =] theorem mk_one (h1 : Bornology.IsBounded (Set.range fun _ : ι ↦ (1 : A))) :
     mk U (fun _ : ι ↦ (1 : A)) h1 = 1 := (rfl)
+
 @[simp, grind =] theorem mk_mul {x y : ι → A} (hx : Bornology.IsBounded (Set.range x))
     (hy : Bornology.IsBounded (Set.range y))
     (hxy : Bornology.IsBounded (Set.range fun i : ι ↦ x i * y i)) :
     mk U (fun i : ι ↦ x i * y i) hxy = mk U x hx * mk U y hy := (rfl)
+
 @[simp, grind =] theorem const_one : const U (1 : A) = 1 := (rfl)
+
 @[simp, grind =] theorem const_mul (a b : A) : const U (a * b) = const U a * const U b := (rfl)
 
 /-- Unital Banach ring structure on `BanachUltrapower U A`. -/
@@ -709,6 +793,7 @@ instance instNormedRing : NormedRing (BanachUltrapower U A) where
     exact le_of_tendsto_of_tendsto (tendsto_norm_ofLp U (x * y))
       ((tendsto_norm_ofLp U x).mul (tendsto_norm_ofLp U y))
       (Filter.Eventually.of_forall fun i ↦ norm_mul_le (x i) (y i))
+
 /-- `‖(1 : BanachUltrapower U A)‖ = 1`. -/
 instance instNormOneClass : NormOneClass (BanachUltrapower U A) where
   norm_one := by change ‖const U (1 : A)‖ = 1; rw [norm_const, norm_one]
@@ -734,6 +819,7 @@ instance instNormedAlgebra : NormedAlgebra 𝕜 (BanachUltrapower U A) :=
       (fun c u v ↦ induction_on U u fun x ↦ induction_on U v fun y ↦ by
         rw [← ofLp_mul, ← ofLp_smul, ← ofLp_smul, ← ofLp_mul, mul_smul_comm]) with
     norm_smul_le := norm_smul_le }
+
 variable (𝕜) in
 /-- Isometric diagonal `𝕜`-algebra embedding `A →ₐ[𝕜] BanachUltrapower U A`. -/
 def constAlgHom : A →ₐ[𝕜] BanachUltrapower U A where
@@ -744,6 +830,7 @@ def constAlgHom : A →ₐ[𝕜] BanachUltrapower U A where
   map_add' := const_add U
   commutes' c := by
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, const_smul, const_one]
+
 @[simp] theorem constAlgHom_apply (a : A) : constAlgHom 𝕜 U a = const U a := (rfl)
 end NormedAlgebra
 end BanachUltrapower
@@ -759,9 +846,11 @@ def constMonoidHom {α M : Type*} (l : Filter α) [Monoid M] : M →* Filter.Ger
   toFun m := (m : Filter.Germ l M)
   map_one' := rfl
   map_mul' _ _ := rfl
+
 @[to_additive (attr := simp, grind =)]
 theorem constMonoidHom_apply {α M : Type*} (l : Filter α) [Monoid M] (m : M) :
     constMonoidHom l m = (m : Filter.Germ l M) := (rfl)
+
 /-- When `l` is `NeBot`, `Filter.Germ.constMonoidHom l` is injective. -/
 @[to_additive]
 theorem constMonoidHom_injective {α M : Type*} (l : Filter α) [l.NeBot] [Monoid M] :
@@ -800,6 +889,7 @@ private theorem norm_trunc_union_sub_lt {𝕜 G : Type*} [NontriviallyNormedFiel
 
 private def germRep {ι M : Type*} {l : Filter ι} (γ : Filter.Germ l M) : ι → M :=
   Classical.choose (Quot.exists_rep γ)
+
 private theorem coe_germRep {ι M : Type*} {l : Filter ι} (γ : Filter.Germ l M) :
     (germRep γ : Filter.Germ l M) = γ := Classical.choose_spec (Quot.exists_rep γ)
 
@@ -939,9 +1029,11 @@ def atomicUltralimitLinear :
     BanachUltrapower U (MonoidLpOneAlgebra 𝕜 M) →L[𝕜]
       MonoidLpOneAlgebra 𝕜 (Filter.Germ (U : Filter ι) M) :=
   (atomicUltralimitLinearMap U).mkContinuous 1 (by exact norm_atomicUltralimitLinearMap_le U)
+
 /-- `atomicUltralimitLinear U` agrees pointwise with `atomicUltralimitLinearMap U`. -/
 theorem atomicUltralimitLinear_apply (u : BanachUltrapower U (MonoidLpOneAlgebra 𝕜 M)) :
     atomicUltralimitLinear U u = atomicUltralimitLinearMap U u := (rfl)
+
 /-- Explicit `limUnder` formula for the `↑k`-coordinate of `atomicUltralimitLinear U (mk U x hx)`.
 -/
 theorem ofConv_atomicUltralimitLinear_mk_apply {x : ι → MonoidLpOneAlgebra 𝕜 M}
@@ -949,22 +1041,26 @@ theorem ofConv_atomicUltralimitLinear_mk_apply {x : ι → MonoidLpOneAlgebra �
     (atomicUltralimitLinear U (BanachUltrapower.mk U x hx)).ofConv
         (k : Filter.Germ (U : Filter ι) M) =
       (U : Filter ι).limUnder fun i : ι ↦ (x i).ofConv (k i) := (rfl)
+
 /-- Coordinate convergence characterization of `atomicUltralimitLinear U` on `ofLp U x`. -/
 theorem tendsto_ofConv_atomicUltralimitLinear_ofLp
     (x : lp (fun _ : ι ↦ MonoidLpOneAlgebra 𝕜 M) ∞) (k : ι → M) :
     Tendsto (fun i : ι ↦ (x i).ofConv (k i)) (U : Filter ι)
       (𝓝 ((atomicUltralimitLinear U (BanachUltrapower.ofLp U x)).ofConv
         (k : Filter.Germ (U : Filter ι) M))) := tendsto_ofConv_lp U x k
+
 /-- Coordinate convergence characterization of `atomicUltralimitLinear U` on `mk U x hx`. -/
 theorem tendsto_ofConv_atomicUltralimitLinear {x : ι → MonoidLpOneAlgebra 𝕜 M}
     (hx : Bornology.IsBounded (Set.range x)) (k : ι → M) :
     Tendsto (fun i : ι ↦ (x i).ofConv (k i)) (U : Filter ι)
       (𝓝 ((atomicUltralimitLinear U (BanachUltrapower.mk U x hx)).ofConv
         (k : Filter.Germ (U : Filter ι) M))) := tendsto_ofConv_lp U _ k
+
 /-- `atomicUltralimitLinear U` is norm-contractive: `‖atomicUltralimitLinear U u‖ ≤ ‖u‖`. -/
 theorem norm_atomicUltralimitLinear_le (u : BanachUltrapower U (MonoidLpOneAlgebra 𝕜 M)) :
     ‖atomicUltralimitLinear U u‖ ≤ ‖u‖ := by
   simpa only [atomicUltralimitLinear_apply, one_mul] using norm_atomicUltralimitLinearMap_le U u
+
 /-- Operator norm bound `‖atomicUltralimitLinear U‖ ≤ 1`. -/
 theorem opNorm_atomicUltralimitLinear_le : ‖atomicUltralimitLinear (𝕜 := 𝕜) (M := M) U‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
@@ -1214,28 +1310,34 @@ def atomicUltralimitAlgHom [CancelMonoid M] :
       change atomicUltralimitLinear U (BanachUltrapower.const U 1) = 1
       rw [atomicUltralimitLinear_const, one_def, mapDomainLinear_single]; rfl)
     (by exact atomicUltralimitLinear_map_mul U)
+
 /-- `atomicUltralimitAlgHom U` agrees pointwise with `atomicUltralimitLinear U`. -/
 theorem atomicUltralimitAlgHom_def [CancelMonoid M]
     (u : BanachUltrapower U (MonoidLpOneAlgebra 𝕜 M)) :
     atomicUltralimitAlgHom U u = atomicUltralimitLinear U u := (rfl)
+
 /-- `atomicUltralimitAlgHom U` is norm-contractive: `‖atomicUltralimitAlgHom U u‖ ≤ ‖u‖`. -/
 theorem norm_atomicUltralimitAlgHom_le [CancelMonoid M]
     (u : BanachUltrapower U (MonoidLpOneAlgebra 𝕜 M)) :
     ‖atomicUltralimitAlgHom U u‖ ≤ ‖u‖ := norm_atomicUltralimitLinear_le U u
+
 /-- `atomicUltralimitAlgHom U` is continuous. -/
 @[fun_prop] theorem continuous_atomicUltralimitAlgHom [CancelMonoid M] :
     Continuous (atomicUltralimitAlgHom (𝕜 := 𝕜) (M := M) U) :=
   (atomicUltralimitLinear (𝕜 := 𝕜) (M := M) U).continuous
+
 /-- Coordinatewise ultralimit characterization of `atomicUltralimitAlgHom U` on `mk U x hx`. -/
 theorem tendsto_ofConv_atomicUltralimitAlgHom [CancelMonoid M]
     {x : ι → MonoidLpOneAlgebra 𝕜 M} (hx : Bornology.IsBounded (Set.range x)) (k : ι → M) :
     Tendsto (fun i : ι ↦ (x i).ofConv (k i)) (U : Filter ι)
       (𝓝 ((atomicUltralimitAlgHom U (BanachUltrapower.mk U x hx)).ofConv
         (k : Filter.Germ (U : Filter ι) M))) := tendsto_ofConv_atomicUltralimitLinear U hx k
+
 @[simp, grind =] theorem atomicUltralimitAlgHom_const [CancelMonoid M]
     (a : MonoidLpOneAlgebra 𝕜 M) :
     atomicUltralimitAlgHom U (BanachUltrapower.const U a) =
       mapDomain (Filter.Germ.constMonoidHom (U : Filter ι)) a := atomicUltralimitLinear_const U a
+
 @[simp, grind =] theorem atomicUltralimitAlgHom_mk_single [CancelMonoid M]
     (g : ι → M) {c : ι → 𝕜} (hc : Bornology.IsBounded (Set.range c))
     (hgc : Bornology.IsBounded (Set.range fun i : ι ↦ single (g i) (c i)) :=

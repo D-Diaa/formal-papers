@@ -332,10 +332,15 @@ theorem toGL_injective : Function.Injective toGL :=
   Subtype.val_injective.comp toSubgroup_injective
 
 instance instOne : One SE3 where one := ⟨1⟩
+
 instance instMul : Mul SE3 where mul g h := ⟨g.toSubgroup * h.toSubgroup⟩
+
 instance instInv : Inv SE3 where inv g := ⟨g.toSubgroup⁻¹⟩
+
 instance instDiv : Div SE3 where div g h := ⟨g.toSubgroup / h.toSubgroup⟩
+
 instance instPowNat : Pow SE3 ℕ where pow g n := ⟨g.toSubgroup ^ n⟩
+
 instance instPowInt : Pow SE3 ℤ where pow g n := ⟨g.toSubgroup ^ n⟩
 
 /-- Group structure on `SE3`, inherited from `SE3Subgroup`. -/
@@ -344,14 +349,19 @@ instance instGroup : Group SE3 :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem toSubgroup_one : (1 : SE3).toSubgroup = 1 := rfl
+
 @[simp, grind =] theorem toSubgroup_mul (g h : SE3) :
     (g * h).toSubgroup = g.toSubgroup * h.toSubgroup := rfl
+
 @[simp, grind =] theorem toSubgroup_inv (g : SE3) : g⁻¹.toSubgroup = g.toSubgroup⁻¹ := rfl
+
 @[simp, grind =] theorem toSubgroup_div (g h : SE3) :
     (g / h).toSubgroup = g.toSubgroup / h.toSubgroup := rfl
 
 @[simp, grind =] theorem toGL_one : (1 : SE3).toGL = 1 := rfl
+
 @[simp, grind =] theorem toGL_mul (g h : SE3) : (g * h).toGL = g.toGL * h.toGL := rfl
+
 @[simp, grind =] theorem toGL_inv (g : SE3) : g⁻¹.toGL = g.toGL⁻¹ := rfl
 
 /-- Canonical monoid isomorphism `SE3 ≃* SE3Subgroup`. -/
@@ -623,24 +633,37 @@ namespace se3Alg
 
 /-- Zero element of `se3Alg`. -/
 instance instZero : Zero se3Alg where zero := ⟨0, 0⟩
+
 /-- Componentwise addition on `se3Alg`. -/
 instance instAdd : Add se3Alg where add ξ η := ⟨ξ.rot + η.rot, ξ.trans + η.trans⟩
+
 /-- Componentwise negation on `se3Alg`. -/
 instance instNeg : Neg se3Alg where neg ξ := ⟨-ξ.rot, -ξ.trans⟩
+
 /-- Componentwise subtraction on `se3Alg`. -/
 instance instSub : Sub se3Alg where sub ξ η := ⟨ξ.rot - η.rot, ξ.trans - η.trans⟩
+
 /-- Componentwise real scalar multiplication on `se3Alg`. -/
 instance instSMul : SMul ℝ se3Alg where smul c ξ := ⟨c • ξ.rot, c • ξ.trans⟩
 
 @[simp, grind =] theorem zero_rot : (0 : se3Alg).rot = 0 := rfl
+
 @[simp, grind =] theorem zero_trans : (0 : se3Alg).trans = 0 := rfl
+
 @[simp, grind =] theorem add_rot (ξ η : se3Alg) : (ξ + η).rot = ξ.rot + η.rot := rfl
+
 @[simp, grind =] theorem add_trans (ξ η : se3Alg) : (ξ + η).trans = ξ.trans + η.trans := rfl
+
 @[simp, grind =] theorem neg_rot (ξ : se3Alg) : (-ξ).rot = -ξ.rot := rfl
+
 @[simp, grind =] theorem neg_trans (ξ : se3Alg) : (-ξ).trans = -ξ.trans := rfl
+
 @[simp, grind =] theorem sub_rot (ξ η : se3Alg) : (ξ - η).rot = ξ.rot - η.rot := rfl
+
 @[simp, grind =] theorem sub_trans (ξ η : se3Alg) : (ξ - η).trans = ξ.trans - η.trans := rfl
+
 @[simp, grind =] theorem smul_rot (c : ℝ) (ξ : se3Alg) : (c • ξ).rot = c • ξ.rot := rfl
+
 @[simp, grind =] theorem smul_trans (c : ℝ) (ξ : se3Alg) : (c • ξ).trans = c • ξ.trans := rfl
 
 /-- Additive commutative group structure on `se3Alg`. -/
@@ -668,6 +691,7 @@ instance instBracket : Bracket se3Alg se3Alg where
   bracket ξ η := ⟨ξ.rot ⨯₃ η.rot, ξ.rot ⨯₃ η.trans - η.rot ⨯₃ ξ.trans⟩
 
 @[simp, grind =] theorem bracket_rot (ξ η : se3Alg) : ⁅ξ, η⁆.rot = ξ.rot ⨯₃ η.rot := rfl
+
 @[simp, grind =]
 theorem bracket_trans (ξ η : se3Alg) : ⁅ξ, η⁆.trans = ξ.rot ⨯₃ η.trans - η.rot ⨯₃ ξ.trans := rfl
 

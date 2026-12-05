@@ -116,28 +116,36 @@ section GeneratingSeries
 /-- Ordinary generating series `∑_{n ≥ 0} #(distincts n) X^n ∈ R⟦X⟧` of distinct partitions. -/
 noncomputable def distinctsSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ ((distincts n).card : R)
+
 lemma distinctsSeries_def (R : Type*) [Semiring R] :
     distinctsSeries R = PowerSeries.mk fun n ↦ ((distincts n).card : R) := rfl
+
 @[simp, grind =] lemma coeff_distinctsSeries (R : Type*) [Semiring R] (n : ℕ) :
     (distinctsSeries R).coeff n = ((distincts n).card : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_distinctsSeries (R : Type*) [Semiring R] :
     (distinctsSeries R).constantCoeff = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_distinctsSeries,
     card_eq_one_zero _ (by simp [distincts]), Nat.cast_one]
+
 @[simp] lemma map_distinctsSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (distinctsSeries R) = distinctsSeries S := PowerSeries.ext fun _ ↦ by simp
 
 /-- Ordinary generating series `∑_{n ≥ 0} #(odds n) X^n ∈ R⟦X⟧` of odd-part partitions. -/
 noncomputable def oddsSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ ((odds n).card : R)
+
 lemma oddsSeries_def (R : Type*) [Semiring R] :
     oddsSeries R = PowerSeries.mk fun n ↦ ((odds n).card : R) := rfl
+
 @[simp, grind =] lemma coeff_oddsSeries (R : Type*) [Semiring R] (n : ℕ) :
     (oddsSeries R).coeff n = ((odds n).card : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_oddsSeries (R : Type*) [Semiring R] :
     (oddsSeries R).constantCoeff = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_oddsSeries,
     card_eq_one_zero _ (by simp [odds, restricted]), Nat.cast_one]
+
 @[simp] lemma map_oddsSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (oddsSeries R) = oddsSeries S := PowerSeries.ext fun _ ↦ by simp
 
@@ -145,14 +153,18 @@ lemma oddsSeries_def (R : Type*) [Semiring R] :
 partitions. -/
 noncomputable def oddDistinctsSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ ((oddDistincts n).card : R)
+
 lemma oddDistinctsSeries_def (R : Type*) [Semiring R] :
     oddDistinctsSeries R = PowerSeries.mk fun n ↦ ((oddDistincts n).card : R) := rfl
+
 @[simp, grind =] lemma coeff_oddDistinctsSeries (R : Type*) [Semiring R] (n : ℕ) :
     (oddDistinctsSeries R).coeff n = ((oddDistincts n).card : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_oddDistinctsSeries (R : Type*) [Semiring R] :
     (oddDistinctsSeries R).constantCoeff = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_oddDistinctsSeries,
     card_eq_one_zero _ (by simp [oddDistincts, odds, restricted, distincts]), Nat.cast_one]
+
 @[simp] lemma map_oddDistinctsSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (oddDistinctsSeries R) = oddDistinctsSeries S :=
   PowerSeries.ext fun _ ↦ by simp
@@ -160,12 +172,16 @@ lemma oddDistinctsSeries_def (R : Type*) [Semiring R] :
 /-- Ordinary generating series `∑_{n ≥ 0} overpartitionCount n X^n ∈ R⟦X⟧` of overpartitions. -/
 noncomputable def overpartitionSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (overpartitionCount n : R)
+
 lemma overpartitionSeries_def (R : Type*) [Semiring R] :
     overpartitionSeries R = PowerSeries.mk fun n ↦ (overpartitionCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_overpartitionSeries (R : Type*) [Semiring R] (n : ℕ) :
     (overpartitionSeries R).coeff n = (overpartitionCount n : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_overpartitionSeries (R : Type*) [Semiring R] :
     (overpartitionSeries R).constantCoeff = 1 := by simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_overpartitionSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (overpartitionSeries R) = overpartitionSeries S :=
   PowerSeries.ext fun _ ↦ by simp
@@ -174,13 +190,17 @@ lemma overpartitionSeries_def (R : Type*) [Semiring R] :
 overpartitions. -/
 noncomputable def oddOverpartitionSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (oddOverpartitionCount n : R)
+
 lemma oddOverpartitionSeries_def (R : Type*) [Semiring R] :
     oddOverpartitionSeries R = PowerSeries.mk fun n ↦ (oddOverpartitionCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_oddOverpartitionSeries (R : Type*) [Semiring R] (n : ℕ) :
     (oddOverpartitionSeries R).coeff n = (oddOverpartitionCount n : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_oddOverpartitionSeries (R : Type*) [Semiring R] :
     (oddOverpartitionSeries R).constantCoeff = 1 := by
   simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_oddOverpartitionSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (oddOverpartitionSeries R) = oddOverpartitionSeries S :=
   PowerSeries.ext fun _ ↦ by simp
@@ -189,12 +209,16 @@ lemma oddOverpartitionSeries_def (R : Type*) [Semiring R] :
 distinct. -/
 noncomputable def podSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (podCount n : R)
+
 lemma podSeries_def (R : Type*) [Semiring R] :
     podSeries R = PowerSeries.mk fun n ↦ (podCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_podSeries (R : Type*) [Semiring R] (n : ℕ) :
     (podSeries R).coeff n = (podCount n : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_podSeries (R : Type*) [Semiring R] :
     (podSeries R).constantCoeff = 1 := by simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_podSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (podSeries R) = podSeries S := PowerSeries.ext fun _ ↦ by simp
 
@@ -202,12 +226,16 @@ lemma podSeries_def (R : Type*) [Semiring R] :
 distinct. -/
 noncomputable def pedSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (pedCount n : R)
+
 lemma pedSeries_def (R : Type*) [Semiring R] :
     pedSeries R = PowerSeries.mk fun n ↦ (pedCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_pedSeries (R : Type*) [Semiring R] (n : ℕ) :
     (pedSeries R).coeff n = (pedCount n : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_pedSeries (R : Type*) [Semiring R] :
     (pedSeries R).constantCoeff = 1 := by simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_pedSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (pedSeries R) = pedSeries S := PowerSeries.ext fun _ ↦ by simp
 
@@ -215,12 +243,16 @@ lemma pedSeries_def (R : Type*) [Semiring R] :
 parts `≢ 2 (mod 4)`. -/
 noncomputable def notTwoModFourSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (notTwoModFourCount n : R)
+
 lemma notTwoModFourSeries_def (R : Type*) [Semiring R] :
     notTwoModFourSeries R = PowerSeries.mk fun n ↦ (notTwoModFourCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_notTwoModFourSeries (R : Type*) [Semiring R] (n : ℕ) :
     (notTwoModFourSeries R).coeff n = (notTwoModFourCount n : R) := PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_notTwoModFourSeries (R : Type*) [Semiring R] :
     (notTwoModFourSeries R).constantCoeff = 1 := by simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_notTwoModFourSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (notTwoModFourSeries R) = notTwoModFourSeries S :=
   PowerSeries.ext fun _ ↦ by simp
@@ -229,14 +261,18 @@ lemma notTwoModFourSeries_def (R : Type*) [Semiring R] :
 bipartitions. -/
 noncomputable def distinctBipartitionSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (distinctBipartitionCount n : R)
+
 lemma distinctBipartitionSeries_def (R : Type*) [Semiring R] :
     distinctBipartitionSeries R = PowerSeries.mk fun n ↦ (distinctBipartitionCount n : R) := rfl
+
 @[simp, grind =] lemma coeff_distinctBipartitionSeries (R : Type*) [Semiring R] (n : ℕ) :
     (distinctBipartitionSeries R).coeff n = (distinctBipartitionCount n : R) :=
   PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_distinctBipartitionSeries (R : Type*) [Semiring R] :
     (distinctBipartitionSeries R).constantCoeff = 1 := by
   simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_distinctBipartitionSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) :
     PowerSeries.map f (distinctBipartitionSeries R) = distinctBipartitionSeries S :=
   PowerSeries.ext fun _ ↦ by simp

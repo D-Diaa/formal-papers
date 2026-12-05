@@ -143,8 +143,10 @@ theorem isEccentricTo_iff {G : SimpleGraph V} {u v : V} :
     G.IsEccentricTo u v ↔ u ≠ v ∧ G.edist u v = G.eccent v ∧ G.eccent v ≠ ⊤ := Iff.rfl
 
 theorem IsEccentricTo.ne {G : SimpleGraph V} {u v : V} (h : G.IsEccentricTo u v) : u ≠ v := h.1
+
 theorem IsEccentricTo.edist_eq {G : SimpleGraph V} {u v : V} (h : G.IsEccentricTo u v) :
     G.edist u v = G.eccent v := h.2.1
+
 theorem IsEccentricTo.eccent_ne_top {G : SimpleGraph V} {u v : V} (h : G.IsEccentricTo u v) :
     G.eccent v ≠ ⊤ := h.2.2
 

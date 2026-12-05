@@ -38,9 +38,11 @@ structure ThreeDMInstance where
   /-- Finite set of ternary hyperedges in `Fin partSize × Fin partSize × Fin partSize`. -/
   edges : Finset (Fin partSize × Fin partSize × Fin partSize)
   deriving DecidableEq
+
 @[ext] theorem ThreeDMInstance.ext {H₁ H₂ : ThreeDMInstance}
     (hp : H₁.partSize = H₂.partSize) (he : HEq H₁.edges H₂.edges) : H₁ = H₂ := by
   cases H₁; cases H₂; simp only at hp he; subst hp; cases he; rfl
+
 private abbrev Cube (p : ℕ) : Type := Fin p × Fin p × Fin p
 namespace ThreeDMInstance
 /-- `M` is a matching in `H` if `M ⊆ H.edges` and distinct triples disagree in all coordinates. -/
@@ -48,15 +50,18 @@ def IsMatching (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) : Prop :=
   M ⊆ H.edges ∧ (∀ a ∈ M, ∀ b ∈ M, a.1 = b.1 → a = b) ∧
     (∀ a ∈ M, ∀ b ∈ M, a.2.1 = b.2.1 → a = b) ∧ ∀ a ∈ M, ∀ b ∈ M, a.2.2 = b.2.2 → a = b
+
 lemma isMatching_def (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) :
     H.IsMatching M = (M ⊆ H.edges ∧ (∀ a ∈ M, ∀ b ∈ M, a.1 = b.1 → a = b) ∧
       (∀ a ∈ M, ∀ b ∈ M, a.2.1 = b.2.1 → a = b) ∧ ∀ a ∈ M, ∀ b ∈ M, a.2.2 = b.2.2 → a = b) := rfl
+
 @[simp, grind =] lemma isMatching_iff {H : ThreeDMInstance}
     {M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)} :
     H.IsMatching M ↔ M ⊆ H.edges ∧ (∀ a ∈ M, ∀ b ∈ M, a.1 = b.1 → a = b) ∧
       (∀ a ∈ M, ∀ b ∈ M, a.2.1 = b.2.1 → a = b) ∧ ∀ a ∈ M, ∀ b ∈ M, a.2.2 = b.2.2 → a = b :=
   Iff.rfl
+
 /-- Decidability of `ThreeDMInstance.IsMatching`. -/
 instance instDecidableIsMatching (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) :
@@ -68,31 +73,40 @@ instance instDecidableIsMatching (H : ThreeDMInstance)
       @Finset.decidableDforallFinset _ M _ fun _ _ ↦ inferInstance)
       (@Finset.decidableDforallFinset _ M _ fun _ _ ↦
         @Finset.decidableDforallFinset _ M _ fun _ _ ↦ inferInstance)
+
 /-- `M` is a perfect matching of `H` if `M` is a matching of cardinality `H.partSize`. -/
 def IsPerfectMatching (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) : Prop :=
   H.IsMatching M ∧ M.card = H.partSize
+
 lemma isPerfectMatching_def (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) :
     H.IsPerfectMatching M = (H.IsMatching M ∧ M.card = H.partSize) := rfl
+
 @[simp, grind =] lemma isPerfectMatching_iff {H : ThreeDMInstance}
     {M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)} :
     H.IsPerfectMatching M ↔ H.IsMatching M ∧ M.card = H.partSize := Iff.rfl
+
 /-- Decidability of `ThreeDMInstance.IsPerfectMatching`. -/
 instance instDecidableIsPerfectMatching (H : ThreeDMInstance)
     (M : Finset (Fin H.partSize × Fin H.partSize × Fin H.partSize)) :
     Decidable (H.IsPerfectMatching M) :=
   inferInstanceAs (Decidable (H.IsMatching M ∧ M.card = H.partSize))
+
 /-- `H` admits a perfect matching if some `M` satisfies `H.IsPerfectMatching M`. -/
 def HasPerfectMatching (H : ThreeDMInstance) : Prop := ∃ M, H.IsPerfectMatching M
+
 lemma hasPerfectMatching_def (H : ThreeDMInstance) :
     H.HasPerfectMatching = (∃ M, H.IsPerfectMatching M) := rfl
+
 @[simp, grind =] lemma hasPerfectMatching_iff {H : ThreeDMInstance} :
     H.HasPerfectMatching ↔ ∃ M, H.IsPerfectMatching M := Iff.rfl
+
 /-- Decidability of `ThreeDMInstance.HasPerfectMatching` by searching `H.edges.powerset`. -/
 instance instDecidableHasPerfectMatching (H : ThreeDMInstance) : Decidable H.HasPerfectMatching :=
   decidable_of_iff (∃ M ∈ H.edges.powerset, H.IsPerfectMatching M)
     ⟨fun ⟨M, _, hM⟩ ↦ ⟨M, hM⟩, fun ⟨M, hM⟩ ↦ ⟨M, Finset.mem_powerset.mpr hM.1.1, hM⟩⟩
+
 /-- Bijective coordinate parameterization of `HasPerfectMatching`. -/
 theorem hasPerfectMatching_iff_exists_bijective (H : ThreeDMInstance) : H.HasPerfectMatching ↔
     ∃ f : Fin H.partSize → Fin H.partSize × Fin H.partSize × Fin H.partSize,
@@ -120,22 +134,31 @@ end ThreeDMInstance
 
 /-- The canonical Three-Dimensional Matching decision language over `ThreeDMInstance`. -/
 def threeDMLanguage : Set ThreeDMInstance := {H | H.HasPerfectMatching}
+
 lemma threeDMLanguage_def : threeDMLanguage = {H : ThreeDMInstance | H.HasPerfectMatching} := rfl
+
 @[simp, grind =] lemma mem_threeDMLanguage_iff {H : ThreeDMInstance} :
     H ∈ threeDMLanguage ↔ H.HasPerfectMatching := Iff.rfl
+
 theorem zero_partSize_mem_threeDMLanguage (H : ThreeDMInstance) (h0 : H.partSize = 0) :
     H ∈ threeDMLanguage := ⟨∅, ⟨Finset.empty_subset _, by simp, by simp, by simp⟩, by simp [h0]⟩
+
 theorem not_mem_threeDMLanguage_of_card_edges_lt (H : ThreeDMInstance)
     (hlt : H.edges.card < H.partSize) : H ∉ threeDMLanguage := fun ⟨_, hM, hcard⟩ ↦
   Nat.lt_irrefl _ ((hcard.symm.trans_le (Finset.card_le_card hM.1)).trans_lt hlt)
+
 /-- Concrete positive 3DM witness with `partSize = 2` and disjoint triples `(0,0,0), (1,1,1)`. -/
 def yesWitnessThreeDM : ThreeDMInstance := ⟨2, {(0, 0, 0), (1, 1, 1)}⟩
+
 /-- Concrete negative 3DM witness with `partSize = 2` and triples `(0,0,0), (0,1,1)`. -/
 def noWitnessThreeDM : ThreeDMInstance := ⟨2, {(0, 0, 0), (0, 1, 1)}⟩
+
 theorem yesWitnessThreeDM_mem : yesWitnessThreeDM ∈ threeDMLanguage :=
   mem_threeDMLanguage_iff.mpr (by decide)
+
 theorem noWitnessThreeDM_not_mem : noWitnessThreeDM ∉ threeDMLanguage :=
   mt mem_threeDMLanguage_iff.mp (by decide)
+
 theorem exists_mem_and_not_mem_threeDMLanguage :
     ∃ H₁ H₂ : ThreeDMInstance, H₁ ∈ threeDMLanguage ∧ H₂ ∉ threeDMLanguage :=
   ⟨yesWitnessThreeDM, noWitnessThreeDM, yesWitnessThreeDM_mem, noWitnessThreeDM_not_mem⟩
@@ -145,26 +168,33 @@ theorem exists_mem_and_not_mem_threeDMLanguage :
 def encodeThreeDMTensor (H : ThreeDMInstance) : List Bool :=
   (List.finRange H.partSize).flatMap fun x ↦ (List.finRange H.partSize).flatMap fun y ↦
     (List.finRange H.partSize).map fun z ↦ decide ((x, y, z) ∈ H.edges)
+
 lemma encodeThreeDMTensor_def (H : ThreeDMInstance) :
     encodeThreeDMTensor H = (List.finRange H.partSize).flatMap fun x ↦
       (List.finRange H.partSize).flatMap fun y ↦
         (List.finRange H.partSize).map fun z ↦ decide ((x, y, z) ∈ H.edges) := rfl
+
 @[simp, grind =] lemma length_encodeThreeDMTensor (H : ThreeDMInstance) :
     (encodeThreeDMTensor H).length = H.partSize * H.partSize * H.partSize := by
   simp [encodeThreeDMTensor_def, List.length_flatMap, Nat.mul_assoc]
+
 /-- Canonical bit-and-unary encoding of `H : ThreeDMInstance` over `Bool ⊕ Unit`. -/
 def encodeThreeDM (H : ThreeDMInstance) : List (Bool ⊕ Unit) :=
   encodeProdList (id : List Bool → List Bool) unaryUnit (encodeThreeDMTensor H, H.partSize)
+
 lemma encodeThreeDM_def (H : ThreeDMInstance) :
     encodeThreeDM H = (encodeThreeDMTensor H).map Sum.inl ++ (unaryUnit H.partSize).map Sum.inr :=
   encodeProdList_apply (id : List Bool → List Bool) unaryUnit (encodeThreeDMTensor H) H.partSize
+
 @[simp, grind =] lemma encodeThreeDM_apply (p : ℕ) (E : Finset (Fin p × Fin p × Fin p)) :
     encodeThreeDM ⟨p, E⟩ =
       (encodeThreeDMTensor ⟨p, E⟩).map Sum.inl ++ (unaryUnit p).map Sum.inr :=
   encodeProdList_apply (id : List Bool → List Bool) unaryUnit (encodeThreeDMTensor ⟨p, E⟩) p
+
 @[simp, grind =] lemma length_encodeThreeDM (H : ThreeDMInstance) :
     (encodeThreeDM H).length = H.partSize * H.partSize * H.partSize + H.partSize := by
   simp [encodeThreeDM_def]
+
 private lemma getElem?_flatMap_const {α β : Type*} {f : α → List β} {m : ℕ}
     (hf : ∀ a, (f a).length = m) : ∀ (L : List α) (k j : ℕ), j < m →
     (L.flatMap f)[k * m + j]? = (L[k]?).bind fun a ↦ (f a)[j]?
@@ -176,6 +206,7 @@ private lemma getElem?_flatMap_const {α β : Type*} {f : α → List β} {m : �
     rw [List.flatMap_cons, List.getElem?_append_right (by rw [hf]; nlinarith),
       show (k + 1) * m + j - (f a).length = k * m + j by rw [hf, Nat.add_one_mul]; omega]
     exact getElem?_flatMap_const hf as k j hj
+
 private lemma encodeThreeDMTensor_getD_entry (H : ThreeDMInstance) (x y z : Fin H.partSize) :
     (encodeThreeDMTensor H).getD ((x.1 * H.partSize + y.1) * H.partSize + z.1) false =
       decide ((x, y, z) ∈ H.edges) := by
@@ -187,6 +218,7 @@ private lemma encodeThreeDMTensor_getD_entry (H : ThreeDMInstance) (x y z : Fin 
       (m := H.partSize * H.partSize) (fun _ ↦ by simp [List.length_flatMap]) _ x.1 _ hyz]
   simp only [List.length_finRange, x.2, getElem?_pos, List.getElem_finRange, Option.bind_some]
   rw [getElem?_flatMap_const (m := H.partSize) (fun _ ↦ by simp) _ y.1 z.1 z.2]; simp [y.2, z.2]
+
 /-- `encodeThreeDM` is injective on `ThreeDMInstance`. -/
 theorem encodeThreeDM_injective : Function.Injective encodeThreeDM := by
   rintro ⟨p₁, E₁⟩ ⟨p₂, E₂⟩ h; have hp : p₁ = p₂ := by
@@ -207,23 +239,33 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ} {f g : α → ℕ}
 private lemma pfst [Finite αΓ] [Finite βΓ] : Poly (encodeProdList ea eb) ea Prod.fst :=
   computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : Poly (encodeProdList ea eb) eb Prod.snd :=
   computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (n) : Poly ea U (fun _ ↦ n) := computableInPolyTime_const _ _ n
+
 private lemma padd (h₁ : Poly ea U f) (h₂ : Poly ea U g) : Poly ea U (fun x ↦ f x + g x) :=
   (h₁.prodMk h₂).comp computableInPolyTime_add_unary
+
 private lemma psub (h₁ : Poly ea U f) (h₂ : Poly ea U g) : Poly ea U (fun x ↦ f x - g x) :=
   (h₁.prodMk h₂).comp computableInPolyTime_sub_unary
+
 private lemma pmul (h₁ : Poly ea U f) (h₂ : Poly ea U g) : Poly ea U (fun x ↦ f x * g x) :=
   (h₁.prodMk h₂).comp computableInPolyTime_mul_unary
+
 private lemma pdiv (h₁ : Poly ea U f) (h₂ : Poly ea U g) : Poly ea U (fun x ↦ f x / g x) :=
   (h₁.prodMk h₂).comp computableInPolyTime_div_unary
+
 private lemma pmod (h₁ : Poly ea U f) (h₂ : Poly ea U g) : Poly ea U (fun x ↦ f x % g x) :=
   (h₁.prodMk h₂).comp computableInPolyTime_mod_unary
+
 private lemma plt (h₁ : Poly ea U f) (h₂ : Poly ea U g) :
     Poly ea B (fun x ↦ decide (f x < g x)) := (h₁.prodMk h₂).comp computableInPolyTime_lt_unary
+
 private lemma peq (h₁ : Poly ea U f) (h₂ : Poly ea U g) :
     Poly ea B (fun x ↦ decide (f x = g x)) := (h₁.prodMk h₂).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {s : α → List Bool} (hs : Poly ea id s) (hg : Poly ea U g) :
     Poly ea B (fun x ↦ (s x).getD (g x) false) :=
   (hs.prodMk hg).comp computableInPolyTime_list_getD
@@ -232,21 +274,26 @@ theorem computableInPolyTime_partSize_threeDM :
     ComputableInPolyTime encodeThreeDM unaryUnit ThreeDMInstance.partSize :=
   (computableInPolyTime_filterMap (Sum.getRight? : Bool ⊕ Unit → Option Unit)).reencode fun H ↦ by
     simp [encodeThreeDM_def, List.filterMap_append, List.filterMap_map, Function.comp_def]
+
 theorem computableInPolyTime_tensor_threeDM :
     ComputableInPolyTime encodeThreeDM (id : List Bool → List Bool) encodeThreeDMTensor :=
   (computableInPolyTime_filterMap (Sum.getLeft? : Bool ⊕ Unit → Option Bool)).reencode fun H ↦ by
     simp [encodeThreeDM_def, List.filterMap_append, List.filterMap_map, Function.comp_def]
+
 /-- Totalized coordinate membership lookup on `H : ThreeDMInstance`. -/
 def hasEdgeNat (H : ThreeDMInstance) (x y z : ℕ) : Bool :=
   if h : x < H.partSize ∧ y < H.partSize ∧ z < H.partSize then
     decide ((⟨x, h.1⟩, ⟨y, h.2.1⟩, ⟨z, h.2.2⟩) ∈ H.edges) else false
+
 lemma hasEdgeNat_def (H : ThreeDMInstance) (x y z : ℕ) :
     hasEdgeNat H x y z = if h : x < H.partSize ∧ y < H.partSize ∧ z < H.partSize then
       decide ((⟨x, h.1⟩, ⟨y, h.2.1⟩, ⟨z, h.2.2⟩) ∈ H.edges) else false := rfl
+
 @[simp, grind =] lemma hasEdgeNat_of_lt {H : ThreeDMInstance} {x y z : ℕ}
     (hx : x < H.partSize) (hy : y < H.partSize) (hz : z < H.partSize) :
     hasEdgeNat H x y z = decide ((⟨x, hx⟩, ⟨y, hy⟩, ⟨z, hz⟩) ∈ H.edges) := by
   simp [hasEdgeNat_def, hx, hy, hz]
+
 lemma hasEdgeNat_eq_getD (H : ThreeDMInstance) (x y z : ℕ) :
     hasEdgeNat H x y z = ((decide (x < H.partSize) && decide (y < H.partSize) &&
       decide (z < H.partSize)) &&
@@ -255,6 +302,7 @@ lemma hasEdgeNat_eq_getD (H : ThreeDMInstance) (x y z : ℕ) :
   · rw [hasEdgeNat_of_lt hx hy hz, ← encodeThreeDMTensor_getD_entry H ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩]
     simp [hx, hy, hz]
   all_goals simp [hasEdgeNat_def, hx, hy, hz]
+
 theorem computableInPolyTime_hasEdgeNat : ComputableInPolyTime
     (encodeProdList (encodeProdList (encodeProdList encodeThreeDM unaryUnit) unaryUnit) unaryUnit)
     encodeBool (fun q ↦ hasEdgeNat q.1.1.1 q.1.1.2 q.1.2 q.2) := by
@@ -296,6 +344,7 @@ private def cubeEquiv (p : ℕ) : Cube p ≃ Fin (p * p * p) where
   right_inv k := by
     ext; dsimp only; rw [← Nat.div_div_eq_div_mul, Nat.mul_comm (k.1 / p / p) p, Nat.div_add_mod,
       Nat.mul_comm (k.1 / p) p, Nat.div_add_mod]
+
 private lemma count_range_cube_filter (p : ℕ) (P : ℕ → Bool) :
     ((List.range (p * p * p)).filter P).length =
       ((Finset.univ : Finset (Cube p)).filter (fun e ↦ P (cubeEquiv p e).1 = true)).card := by
@@ -309,6 +358,7 @@ private lemma count_range_cube_filter (p : ℕ) (P : ℕ → Bool) :
   exact Finset.card_bij (fun k _ ↦ (cubeEquiv p).symm k) (fun k hk ↦ by simpa using hk)
     (fun _ _ _ _ h ↦ (cubeEquiv p).symm.injective h)
     (fun e he ↦ ⟨cubeEquiv p e, by simpa using he, (cubeEquiv p).symm_apply_apply e⟩)
+
 private lemma fiber_card_one_of_inj {p : ℕ} {M : Finset (Cube p)} (hcard : M.card = p)
     {π : Cube p → Fin p} (hinj : ∀ a ∈ M, ∀ b ∈ M, π a = π b → a = b) (u : Fin p) :
     (M.filter fun e ↦ π e = u).card = 1 := by
@@ -317,6 +367,7 @@ private lemma fiber_card_one_of_inj {p : ℕ} {M : Finset (Cube p)} (hcard : M.c
   exact Finset.card_eq_one.mpr ⟨e, Finset.eq_singleton_iff_unique_mem.mpr
     ⟨Finset.mem_filter.mpr ⟨heM, heu⟩, fun e' he' ↦
       hinj _ (Finset.mem_filter.mp he').1 _ heM ((Finset.mem_filter.mp he').2.trans heu.symm)⟩⟩
+
 /-- `threeDMLanguage` belongs to `InNP encodeThreeDM`. -/
 theorem threeDMLanguage_inNP : InNP encodeThreeDM threeDMLanguage := by
   let enc := encodeProdList encodeThreeDM (id : List Bool → List Bool)
@@ -400,11 +451,14 @@ theorem threeDMLanguage_inNP : InNP encodeThreeDM threeDMLanguage := by
 /-! ### Section 4: Garey–Johnson Reduction `3-SAT ≤_m^p 3DM` and $\mathrm{NP}$-Completeness -/
 private def clauseSlotVar (Φ : ThreeSATInstance) (j r : ℕ) : ℕ :=
   if r = 0 then clauseLit1Var Φ j else if r = 1 then clauseLit2Var Φ j else clauseLit3Var Φ j
+
 private def clauseSlotPol (Φ : ThreeSATInstance) (j r : ℕ) : Bool :=
   if r = 0 then clauseLit1Pol Φ j else if r = 1 then clauseLit2Pol Φ j else clauseLit3Pol Φ j
+
 private lemma clauseSlotVar_lt {Φ : ThreeSATInstance} {j} (hj : j < Φ.clauses.length) (r) :
     clauseSlotVar Φ j r < Φ.numVars := by
   by_cases hr0 : r = 0 <;> by_cases hr1 : r = 1 <;> simp [clauseSlotVar, hr0, hr1, hj]
+
 private lemma clause_satisfies_of_slot {Φ : ThreeSATInstance} {j} (hj : j < Φ.clauses.length)
     (r : ℕ) (τ : Fin Φ.numVars → Bool)
     (h : τ ⟨clauseSlotVar Φ j r, clauseSlotVar_lt hj r⟩ = clauseSlotPol Φ j r) :
@@ -414,6 +468,7 @@ private lemma clause_satisfies_of_slot {Φ : ThreeSATInstance} {j} (hj : j < Φ.
   · by_cases hr1 : r = 1
     · exact Or.inr (Or.inl (by simpa [clauseSlotVar, clauseSlotPol, hr0, hr1, hj] using h))
     · exact Or.inr (Or.inr (by simpa [clauseSlotVar, clauseSlotPol, hr0, hr1, hj] using h))
+
 private lemma exists_slot_of_clause_satisfies {Φ : ThreeSATInstance} {j}
     (hj : j < Φ.clauses.length) {τ : Fin Φ.numVars → Bool}
     (hsat : (Φ.clauses[j]'hj).Satisfies τ) :
@@ -422,6 +477,7 @@ private lemma exists_slot_of_clause_satisfies {Φ : ThreeSATInstance} {j}
   · exact ⟨0, by simpa [clauseSlotVar, clauseSlotPol, hj] using h⟩
   · exact ⟨1, by simpa [clauseSlotVar, clauseSlotPol, hj] using h⟩
   · exact ⟨2, by simpa [clauseSlotVar, clauseSlotPol, hj] using h⟩
+
 /-- Boolean edge predicate for the Garey–Johnson 3-SAT-to-3DM reduction on `(x, y, z) : ℕ³`. -/
 def threeSATToThreeDMEdge (Φ : ThreeSATInstance) (x y z : ℕ) : Bool :=
   let n := Φ.numVars; let m := Φ.clauses.length
@@ -432,12 +488,15 @@ def threeSATToThreeDMEdge (Φ : ThreeSATInstance) (x y z : ℕ) : Bool :=
      decide (z = 2 * (clauseLit2Var Φ j * m + j) + (if clauseLit2Pol Φ j then 1 else 0)) ||
      decide (z = 2 * (clauseLit3Var Φ j * m + j) + (if clauseLit3Pol Φ j then 1 else 0)))
   else decide (x = y)
+
 /-- Garey–Johnson polynomial-time reduction from `ThreeSATInstance` to `ThreeDMInstance`. -/
 def threeSATToThreeDM (Φ : ThreeSATInstance) : ThreeDMInstance :=
   ⟨2 * Φ.numVars * Φ.clauses.length,
     Finset.univ.filter fun e ↦ threeSATToThreeDMEdge Φ e.1.1 e.2.1.1 e.2.2.1 = true⟩
+
 @[simp, grind =] lemma threeSATToThreeDM_partSize (Φ : ThreeSATInstance) :
     (threeSATToThreeDM Φ).partSize = 2 * Φ.numVars * Φ.clauses.length := rfl
+
 @[simp, grind =] lemma mem_edges_threeSATToThreeDM_iff (Φ : ThreeSATInstance)
     (e : Fin (threeSATToThreeDM Φ).partSize × Fin (threeSATToThreeDM Φ).partSize ×
       Fin (threeSATToThreeDM Φ).partSize) :
@@ -445,6 +504,7 @@ def threeSATToThreeDM (Φ : ThreeSATInstance) : ThreeDMInstance :=
   have hedges : (threeSATToThreeDM Φ).edges =
       Finset.univ.filter fun e ↦ threeSATToThreeDMEdge Φ e.1.1 e.2.1.1 e.2.2.1 = true := rfl
   rw [hedges, Finset.mem_filter]; exact ⟨And.right, fun h ↦ ⟨Finset.mem_univ e, h⟩⟩
+
 private lemma clause_z_iff_slot (Φ : ThreeSATInstance) (m j z : ℕ) :
     ((decide (z = 2 * (clauseLit1Var Φ j * m + j) + (if clauseLit1Pol Φ j then 1 else 0)) ||
       decide (z = 2 * (clauseLit2Var Φ j * m + j) + (if clauseLit2Pol Φ j then 1 else 0)) ||
@@ -455,6 +515,7 @@ private lemma clause_z_iff_slot (Φ : ThreeSATInstance) (m j z : ℕ) :
   · rintro ((h | h) | h); exacts [⟨0, h⟩, ⟨1, h⟩, ⟨2, h⟩]
   · rintro ⟨⟨r, hr⟩, h⟩; rcases (show r = 0 ∨ r = 1 ∨ r = 2 by omega) with rfl | rfl | rfl
     exacts [Or.inl (Or.inl h), Or.inl (Or.inr h), Or.inr h]
+
 private lemma ring_clause_z_ne {n m y : ℕ} (hm : 0 < m) (hy : y < n * m) (τ : Fin n → Bool)
     (v : Fin n) (j : Fin m) (pol : Bool) (hτ : τ v = pol) :
     (if τ ⟨y / m, (Nat.div_lt_iff_lt_mul hm).mpr (by simpa [Nat.mul_comm] using hy)⟩ then 2 * y
@@ -468,6 +529,7 @@ private lemma ring_clause_z_ne {n m y : ℕ} (hm : 0 < m) (hy : y < n * m) (τ :
     dsimp only [v₁]; rw [hy_eq, Nat.mul_comm v.1 m, Nat.mul_add_div hm, Nat.div_eq_of_lt j.2,
       add_zero])
   rw [hv_eq, hτ] at heq; cases pol <;> simp only [Bool.false_eq_true, ↓reduceIte] at heq <;> omega
+
 private lemma succ_mod_inj {m a b : ℕ} (ha : a < m) (hb : b < m)
     (h : (a + 1) % m = (b + 1) % m) : a = b := by
   by_cases h1 : a + 1 = m <;> by_cases h2 : b + 1 = m
@@ -475,6 +537,7 @@ private lemma succ_mod_inj {m a b : ℕ} (ha : a < m) (hb : b < m)
   · rw [h1, Nat.mod_self, Nat.mod_eq_of_lt (by omega)] at h; omega
   · rw [h2, Nat.mod_self, Nat.mod_eq_of_lt (by omega)] at h; omega
   · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h; omega
+
 /-- Soundness and completeness of the Garey–Johnson reduction. -/
 theorem threeSATToThreeDM_mem_iff (Φ : ThreeSATInstance) :
     threeSATToThreeDM Φ ∈ threeDMLanguage ↔ Φ ∈ threeSATLanguage := by
@@ -650,14 +713,17 @@ theorem threeSATToThreeDM_mem_iff (Φ : ThreeSATInstance) :
             (gZ ⟨y₂, Finset.mem_sdiff.mpr ⟨Finset.mem_univ y₂, h2⟩⟩).1 := by
           simpa [zFun, h1, h2] using hz_eq
         exact congrArg Subtype.val (gZ.injective (Subtype.ext hval))
+
 private lemma map_finRange_eq_range {β : Type*} (n : ℕ) (f : Fin n → β) (g : ℕ → β)
     (h : ∀ i : Fin n, f i = g i.1) : (List.finRange n).map f = (List.range n).map g :=
   List.ext_getElem (by simp) fun i h₁ _ ↦ by simpa using h ⟨i, by simpa using h₁⟩
+
 private lemma flatMap_finRange_eq_range {β : Type*} (n : ℕ) (f : Fin n → List β) (g : ℕ → List β)
     (h : ∀ i : Fin n, f i = g i.1) : (List.finRange n).flatMap f = (List.range n).flatMap g := by
   have hfin : (List.finRange n).map Fin.val = List.range n :=
     List.ext_getElem (by simp) fun _ _ _ ↦ by simp
   rw [← hfin, List.flatMap_map]; exact List.flatMap_congr fun i _ ↦ h i
+
 /-- `threeSATToThreeDM` is computable in polynomial time. -/
 theorem computableInPolyTime_threeSATToThreeDM :
     ComputableInPolyTime encodeThreeSAT encodeThreeDM threeSATToThreeDM := by
@@ -705,26 +771,32 @@ theorem computableInPolyTime_threeSATToThreeDM :
     rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact mem_edges_threeSATToThreeDM_iff Φ (x, y, z)
   simpa [encodeThreeDM_def, encodeProdList_apply, hT_eq, threeSATToThreeDM_partSize]
     using M.outputsFun Φ
+
 /-- Polynomial-time many-one reduction from `threeSATLanguage` to `threeDMLanguage`. -/
 theorem polyTimeManyOneReducible_threeSAT_threeDM :
     PolyTimeManyOneReducible encodeThreeSAT encodeThreeDM threeSATLanguage threeDMLanguage :=
   polyTimeManyOneReducible_iff.mpr ⟨threeSATToThreeDM, computableInPolyTime_threeSATToThreeDM,
     fun Φ ↦ (threeSATToThreeDM_mem_iff Φ).symm⟩
+
 /-- **Karp–Garey–Johnson Theorem**: `threeDMLanguage` is unconditionally $\mathrm{NP}$-hard. -/
 theorem threeDMLanguage_isNPHard : IsNPHard encodeThreeDM threeDMLanguage :=
   IsNPHard.of_threeSAT_reducible polyTimeManyOneReducible_threeSAT_threeDM
+
 /-- **Karp–Garey–Johnson Theorem**: `threeDMLanguage` is $\mathrm{NP}$-complete. -/
 theorem threeDMLanguage_isNPComplete : IsNPComplete encodeThreeDM threeDMLanguage :=
   IsNPComplete.of_threeSAT_reducible threeDMLanguage_inNP
     polyTimeManyOneReducible_threeSAT_threeDM
+
 /-- **$\mathrm{P} = \mathrm{NP}$ Collapse Criterion for Three-Dimensional Matching**. -/
 theorem inP_threeDMLanguage_iff_eq : InP encodeThreeDM threeDMLanguage ↔
     {S : Set ThreeDMInstance | InP encodeThreeDM S} =
       {S : Set ThreeDMInstance | InNP encodeThreeDM S} :=
   threeDMLanguage_isNPComplete.inP_iff_eq
+
 theorem threeSATToThreeDM_satWitness_mem :
     threeSATToThreeDM satWitnessThreeSAT ∈ threeDMLanguage :=
   (threeSATToThreeDM_mem_iff satWitnessThreeSAT).mpr satWitnessThreeSAT_mem
+
 theorem threeSATToThreeDM_unsatWitness_not_mem :
     threeSATToThreeDM unsatWitnessThreeSAT ∉ threeDMLanguage :=
   fun h ↦ unsatWitnessThreeSAT_not_mem ((threeSATToThreeDM_mem_iff unsatWitnessThreeSAT).mp h)

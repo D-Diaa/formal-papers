@@ -63,12 +63,14 @@ def IsAsymptoticallyDominated {E : Type*} [SeminormedAddCommGroup E] (P : ∀ N,
     (U : ∀ N, Set (ι N)) (ξ : ∀ N, ι N → Ω N → E) (ζ : ∀ N, ι N → Ω N → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ D : ℝ, 0 < D → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ u ∈ U N,
     (P N).real {ω | (N : ℝ) ^ ε * ζ N u ω < ‖ξ N u ω‖} ≤ (N : ℝ) ^ (-D)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsAsymptoticallyDominated`. -/
 theorem isAsymptoticallyDominated_iff {E : Type*} [SeminormedAddCommGroup E]
     (P : ∀ N, Measure (Ω N)) (U : ∀ N, Set (ι N)) (ξ : ∀ N, ι N → Ω N → E)
     (ζ : ∀ N, ι N → Ω N → ℝ) : IsAsymptoticallyDominated P U ξ ζ ↔
       ∀ ε : ℝ, 0 < ε → ∀ D : ℝ, 0 < D → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ u ∈ U N,
         (P N).real {ω | (N : ℝ) ^ ε * ζ N u ω < ‖ξ N u ω‖} ≤ (N : ℝ) ^ (-D) := Iff.rfl
+
 /-- For nonnegative real families `ξ ≥ 0`, `IsAsymptoticallyDominated` drops the outer norm. -/
 theorem isAsymptoticallyDominated_of_nonneg_iff (P : ∀ N, Measure (Ω N)) (U : ∀ N, Set (ι N))
     {ξ : ∀ N, ι N → Ω N → ℝ} (hξ : ∀ N, ∀ u ∈ U N, ∀ ω, 0 ≤ ξ N u ω) (ζ : ∀ N, ι N → Ω N → ℝ) :
@@ -80,6 +82,7 @@ theorem isAsymptoticallyDominated_of_nonneg_iff (P : ∀ N, Measure (Ω N)) (U :
     forall₂_congr fun u hu ↦ ?_
   rw [show {ω | (N : ℝ) ^ ε * ζ N u ω < ‖ξ N u ω‖} = {ω | (N : ℝ) ^ ε * ζ N u ω < ξ N u ω} by
     ext ω; simp only [mem_ofPred_eq, Real.norm_eq_abs, abs_of_nonneg (hξ N u hu ω)]]
+
 /-- Reflexivity of `IsAsymptoticallyDominated` for nonnegative scale families `ζ ≥ 0`. -/
 theorem IsAsymptoticallyDominated.refl (P : ∀ N, Measure (Ω N)) (U : ∀ N, Set (ι N))
     {ζ : ∀ N, ι N → Ω N → ℝ} (hζ : ∀ N, ∀ u ∈ U N, ∀ ω, 0 ≤ ζ N u ω) :
@@ -89,6 +92,7 @@ theorem IsAsymptoticallyDominated.refl (P : ∀ N, Measure (Ω N)) (U : ∀ N, S
       Real.norm_of_nonneg (hζ N u hu ω)]
     exact le_mul_of_one_le_left (hζ N u hu ω) (Real.one_le_rpow (by exact_mod_cast hN) hε.le),
     measureReal_empty]; positivity⟩
+
 /-- Zero is asymptotically dominated by any nonnegative scale family `ζ ≥ 0`. -/
 theorem isAsymptoticallyDominated_zero {E : Type*} [SeminormedAddCommGroup E]
     (P : ∀ N, Measure (Ω N)) (U : ∀ N, Set (ι N))
@@ -111,12 +115,14 @@ theorem IsAsymptoticallyDominated.mono {E₁ E₂ : Type*} [SeminormedAddCommGro
   ⟨N₀, fun N hN u hu ↦ (measureReal_mono fun ω hω ↦
     lt_of_le_of_lt (mul_le_mul_of_nonneg_left (hζ N u hu ω) (by positivity))
       (lt_of_lt_of_le hω (hξ N u hu ω))).trans (hN₀ N hN u hu)⟩
+
 /-- Restriction to smaller index sets preserves `IsAsymptoticallyDominated`. -/
 theorem IsAsymptoticallyDominated.of_subset {E : Type*} [SeminormedAddCommGroup E]
     {U' : ∀ N, Set (ι N)} {ξ : ∀ N, ι N → Ω N → E} {ζ : ∀ N, ι N → Ω N → ℝ}
     (h : IsAsymptoticallyDominated P U ξ ζ) (hsub : ∀ N, U' N ⊆ U N) :
     IsAsymptoticallyDominated P U' ξ ζ := fun ε hε D hD ↦
   let ⟨N₀, hN₀⟩ := h ε hε D hD; ⟨N₀, fun N hN u hu ↦ hN₀ N hN u (hsub N hu)⟩
+
 /-- Reindexing along `f : ∀ N, ι' N → ι N` preserves `IsAsymptoticallyDominated`. -/
 theorem IsAsymptoticallyDominated.comp_index {ι' : ℕ → Type*} {E : Type*}
     [SeminormedAddCommGroup E] {U' : ∀ N, Set (ι' N)}
@@ -125,6 +131,7 @@ theorem IsAsymptoticallyDominated.comp_index {ι' : ℕ → Type*} {E : Type*}
     (hf : ∀ N, ∀ u ∈ U' N, f N u ∈ U N) :
     IsAsymptoticallyDominated P U' (fun N u ↦ ξ N (f N u)) (fun N u ↦ ζ N (f N u)) :=
   fun ε hε D hD ↦ let ⟨N₀, hN₀⟩ := h ε hε D hD; ⟨N₀, fun N hN u hu ↦ hN₀ N hN (f N u) (hf N u hu)⟩
+
 /-- Almost-everywhere congruence preserves `IsAsymptoticallyDominated`. -/
 theorem IsAsymptoticallyDominated.congr_ae {E : Type*} [SeminormedAddCommGroup E]
     {ξ₁ ξ₂ : ∀ N, ι N → Ω N → E} {ζ₁ ζ₂ : ∀ N, ι N → Ω N → ℝ}
@@ -338,18 +345,21 @@ def HasUniformMoments (H : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℂ) (P : ∀ 
   ∀ p : ℕ, 1 ≤ p → 0 < μ p ∧ ∀ N : ℕ, 1 ≤ N → ∀ i j : Fin N,
     MemLp (fun ω ↦ ((Real.sqrt N : ℝ) : ℂ) * H N ω i j) p (P N) ∧
     ∫ ω, ‖((Real.sqrt N : ℝ) : ℂ) * H N ω i j‖ ^ p ∂(P N) ≤ μ p
+
 /-- Definitional expansion of `ProbabilityTheory.HasUniformMoments`. -/
 theorem hasUniformMoments_def (H : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℂ) (P : ∀ N, Measure (Ω N))
     (μ : ℕ → ℝ) : HasUniformMoments H P μ ↔
       ∀ p : ℕ, 1 ≤ p → 0 < μ p ∧ ∀ N : ℕ, 1 ≤ N → ∀ i j : Fin N,
         MemLp (fun ω ↦ ((Real.sqrt N : ℝ) : ℂ) * H N ω i j) p (P N) ∧
         ∫ ω, ‖((Real.sqrt N : ℝ) : ℂ) * H N ω i j‖ ^ p ∂(P N) ≤ μ p := Iff.rfl
+
 /-- Negation preserves `ProbabilityTheory.HasUniformMoments`. -/
 theorem HasUniformMoments.neg {H : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℂ} {P : ∀ N, Measure (Ω N)}
     {μ : ℕ → ℝ} (h : HasUniformMoments H P μ) : HasUniformMoments (fun N ω ↦ -H N ω) P μ :=
   fun p hp ↦ ⟨(h p hp).1, fun N hN i j ↦ by
     simp_rw [Matrix.neg_apply, mul_neg]
     exact ⟨((h p hp).2 N hN i j).1.neg, by simpa only [norm_neg] using ((h p hp).2 N hN i j).2⟩⟩
+
 /-- **Subexponential-to-moment transfer.** Uniform subexponential tails on `√N H_{ij}` imply
 `HasUniformMoments` with `μ p = B * Γ(p / ϑ + 1)`. -/
 theorem hasUniformMoments_of_hasSubexpTail {H : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℂ}
@@ -374,6 +384,7 @@ theorem hasUniformMoments_gaussianEnsemble_one :
     (fun N hN i j ↦ (((isAsymptoticWignerMatrix_def _ _ _ _ _).mp
       (isAsymptoticWignerMatrix_gaussianEnsemble_one N hN)).2.2.2.2.1 i j).aemeasurable)
     (fun N hN i j ↦ hasSubexpTail_gaussianEnsemble_one N hN i j)
+
 /-- GUE (`β = 2`) has uniform finite moments of all orders `p ≥ 1`. -/
 theorem hasUniformMoments_gaussianEnsemble_two :
     HasUniformMoments (gaussianEnsemble 2) gaussianMatrixMeasure
@@ -383,6 +394,7 @@ theorem hasUniformMoments_gaussianEnsemble_two :
     (fun N hN i j ↦ (((isGeneralizedWignerMatrix_def _ _ _ _).mp
       (isGeneralizedWignerMatrix_gaussianEnsemble_two N hN)).2.2.2.1 i j).aemeasurable)
     (fun N hN i j ↦ hasSubexpTail_gaussianEnsemble_two N hN i j)
+
 /-- Negative witness: the growing scalar ensemble `N • I_N` has no uniform moment bound `μ`. -/
 theorem not_hasUniformMoments_scaling_diag (μ : ℕ → ℝ) :
     ¬ HasUniformMoments
@@ -413,13 +425,16 @@ variable {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
 off-diagonal entries all have exact variance `N⁻¹`. -/
 def IsStandardWignerMatrix (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (c₂ : ℝ) : Prop :=
   IsAsymptoticWignerMatrix H P 1 c₂ c₂ ∧ ∀ i j : Fin N, i ≠ j → ∫ ω, ‖H ω i j‖ ^ 2 ∂P = (N : ℝ)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.IsStandardWignerMatrix`. -/
 theorem isStandardWignerMatrix_def (H : Ω → Matrix (Fin N) (Fin N) ℂ) (P : Measure Ω) (c₂ : ℝ) :
     IsStandardWignerMatrix H P c₂ ↔ IsAsymptoticWignerMatrix H P 1 c₂ c₂ ∧
       ∀ i j : Fin N, i ≠ j → ∫ ω, ‖H ω i j‖ ^ 2 ∂P = (N : ℝ)⁻¹ := Iff.rfl
+
 /-- Every standard Wigner matrix is pointwise Hermitian. -/
 theorem IsStandardWignerMatrix.isHermitian {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω}
     {c₂ : ℝ} (h : IsStandardWignerMatrix H P c₂) (ω : Ω) : (H ω).IsHermitian := h.1.isHermitian ω
+
 /-- Negation preserves `ProbabilityTheory.IsStandardWignerMatrix`. -/
 theorem IsStandardWignerMatrix.neg {H : Ω → Matrix (Fin N) (Fin N) ℂ} {P : Measure Ω} {c₂ : ℝ}
     (h : IsStandardWignerMatrix H P c₂) : IsStandardWignerMatrix (fun ω ↦ -H ω) P c₂ :=
@@ -483,15 +498,19 @@ theorem not_isStandardWignerMatrix_zero {N : ℕ} (hN : 2 ≤ N) (c₂ : ℝ) :
 
 /-- Symmetric distance `min (k + 1) (N - k)` of an index `k : Fin N` from the spectral edges. -/
 def semicircleSymmetricRank (N : ℕ) (k : Fin N) : ℕ := min (k.val + 1) (N - k.val)
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleSymmetricRank`. -/
 theorem semicircleSymmetricRank_def (N : ℕ) (k : Fin N) :
     semicircleSymmetricRank N k = min (k.val + 1) (N - k.val) := (rfl)
+
 /-- Every index `k : Fin N` has symmetric edge rank at least `1`. -/
 theorem one_le_semicircleSymmetricRank {N : ℕ} (k : Fin N) : 1 ≤ semicircleSymmetricRank N k :=
   le_min (Nat.succ_le_succ (Nat.zero_le _)) (Nat.sub_pos_of_lt k.isLt)
+
 /-- Every index `k : Fin N` has symmetric edge rank at most `N`. -/
 theorem semicircleSymmetricRank_le {N : ℕ} (k : Fin N) : semicircleSymmetricRank N k ≤ N :=
   (min_le_right _ _).trans (Nat.sub_le N k.val)
+
 /-- Reflection invariance of `ProbabilityTheory.semicircleSymmetricRank` under `Fin.rev`. -/
 @[simp] theorem semicircleSymmetricRank_rev {N : ℕ} (k : Fin N) :
     semicircleSymmetricRank N k.rev = semicircleSymmetricRank N k := by
@@ -503,13 +522,16 @@ variable {N : ℕ} [NeZero N]
 `A` and the standard variance-`1` semicircle law `semicircleReal 0 1`. -/
 def semicircleKolmogorovDist (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) : ℝ :=
   ⨆ x : ℝ, |cdf (A.spectralMeasure hA : Measure ℝ) x - cdf (semicircleReal 0 1) x|
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleKolmogorovDist`. -/
 theorem semicircleKolmogorovDist_def (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) :
     semicircleKolmogorovDist A hA =
       ⨆ x : ℝ, |cdf (A.spectralMeasure hA : Measure ℝ) x - cdf (semicircleReal 0 1) x| := (rfl)
+
 /-- `ProbabilityTheory.semicircleKolmogorovDist` is nonnegative. -/
 theorem semicircleKolmogorovDist_nonneg (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) :
     0 ≤ semicircleKolmogorovDist A hA := Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
 /-- Pointwise CDF discrepancy is bounded above by `semicircleKolmogorovDist`. -/
 theorem abs_cdf_spectralMeasure_sub_le_semicircleKolmogorovDist (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) (x : ℝ) :
@@ -522,6 +544,7 @@ theorem abs_cdf_spectralMeasure_sub_le_semicircleKolmogorovDist (A : Matrix (Fin
           cdf_le_one (semicircleReal 0 1) y],
         by linarith [cdf_le_one (A.spectralMeasure hA : Measure ℝ) y,
           cdf_nonneg (semicircleReal 0 1) y]⟩⟩ x
+
 /-- Universal characterization of upper bounds on `ProbabilityTheory.semicircleKolmogorovDist`. -/
 theorem semicircleKolmogorovDist_le_iff (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     {r : ℝ} : semicircleKolmogorovDist A hA ≤ r ↔
@@ -600,23 +623,29 @@ end KolmogorovDist
 
 /-- Explicit semicircle edge-density comparison constant `π⁻¹ (3π / √2)^(1/3)`. -/
 def semicircleEdgeDensityConst : ℝ := Real.pi⁻¹ * (3 * Real.pi / Real.sqrt 2) ^ ((1 : ℝ) / 3)
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleEdgeDensityConst`. -/
 theorem semicircleEdgeDensityConst_def :
     semicircleEdgeDensityConst = Real.pi⁻¹ * (3 * Real.pi / Real.sqrt 2) ^ ((1 : ℝ) / 3) := (rfl)
+
 /-- `ProbabilityTheory.semicircleEdgeDensityConst` is strictly positive. -/
 theorem semicircleEdgeDensityConst_pos : 0 < semicircleEdgeDensityConst := by
   rw [semicircleEdgeDensityConst_def]; positivity
+
 /-- Explicit rigidity-to-Kolmogorov--Smirnov constant
 `max 4 ((4 * semicircleEdgeDensityConst)^(3/2))`. -/
 def semicircleKolmogorovRigidityConst : ℝ :=
   max 4 ((4 * semicircleEdgeDensityConst) ^ ((3 : ℝ) / 2))
+
 /-- Definitional expansion of `ProbabilityTheory.semicircleKolmogorovRigidityConst`. -/
 theorem semicircleKolmogorovRigidityConst_def :
     semicircleKolmogorovRigidityConst =
       max 4 ((4 * semicircleEdgeDensityConst) ^ ((3 : ℝ) / 2)) := (rfl)
+
 /-- `ProbabilityTheory.semicircleKolmogorovRigidityConst` is at least `4`. -/
 theorem four_le_semicircleKolmogorovRigidityConst : 4 ≤ semicircleKolmogorovRigidityConst :=
   le_max_left _ _
+
 /-- `ProbabilityTheory.semicircleKolmogorovRigidityConst` is strictly positive. -/
 theorem semicircleKolmogorovRigidityConst_pos : 0 < semicircleKolmogorovRigidityConst :=
   lt_of_lt_of_le (by norm_num) four_le_semicircleKolmogorovRigidityConst

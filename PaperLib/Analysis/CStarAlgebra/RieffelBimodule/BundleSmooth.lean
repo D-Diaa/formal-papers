@@ -451,18 +451,24 @@ noncomputable instance : Star (BundleSmoothTorus hθ) where
           _ ≤ max 0 C := (hC (-k)).trans (le_max_right 0 C) }
 
 @[simp] lemma eval_zero (r : X) : (0 : BundleSmoothTorus hθ).eval r = 0 := rfl
+
 @[simp] lemma eval_one (r : X) : (1 : BundleSmoothTorus hθ).eval r = 1 := by
   ext k; classical
   change (if k = 0 then (1 : C(X, ℂ)) else 0) r = if k = 0 then 1 else 0
   split_ifs <;> rfl
+
 @[simp] lemma eval_add (a b : BundleSmoothTorus hθ) (r : X) :
     (a + b).eval r = a.eval r + b.eval r := rfl
+
 @[simp] lemma eval_neg (a : BundleSmoothTorus hθ) (r : X) : (-a).eval r = -(a.eval r) := rfl
+
 @[simp] lemma eval_smul (c : ℂ) (a : BundleSmoothTorus hθ) (r : X) :
     (c • a).eval r = c • (a.eval r) := rfl
+
 @[simp] lemma eval_mul (a b : BundleSmoothTorus hθ) (r : X) :
     (a * b).eval r = a.eval r * b.eval r := by
   ext k; rfl
+
 @[simp] lemma eval_star (a : BundleSmoothTorus hθ) (r : X) :
     (star a).eval r = star (a.eval r) := by
   ext k; rfl
@@ -1057,9 +1063,12 @@ noncomputable instance : Module ℂ (BundleSpace X p q) where
   zero_smul _ := ext fun _ ↦ zero_smul ℂ _
 
 @[simp] lemma fiber_zero (r : X) : (0 : BundleSpace X p q).fiber r = 0 := rfl
+
 @[simp] lemma fiber_add (f g : BundleSpace X p q) (r : X) :
     (f + g).fiber r = f.fiber r + g.fiber r := rfl
+
 @[simp] lemma fiber_neg (f : BundleSpace X p q) (r : X) : (-f).fiber r = -(f.fiber r) := rfl
+
 @[simp] lemma fiber_smul (c : ℂ) (f : BundleSpace X p q) (r : X) :
     (c • f).fiber r = c • f.fiber r := rfl
 

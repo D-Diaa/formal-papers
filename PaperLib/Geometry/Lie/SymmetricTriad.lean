@@ -77,6 +77,7 @@ instance instGroup : Group (L ≃ₗ⁅R⁆ L) where
   inv_mul_cancel f := ext f.left_inv
 
 @[simp, grind =] theorem mul_apply (f g : L ≃ₗ⁅R⁆ L) (x : L) : (f * g) x = f (g x) := rfl
+
 @[simp, grind =] theorem inv_apply (f : L ≃ₗ⁅R⁆ L) (x : L) : f⁻¹ x = f.symm x := rfl
 
 private lemma conj_eq_iff {φ σ σ' : L ≃ₗ⁅R⁆ L} :
@@ -86,16 +87,20 @@ private lemma conj_eq_iff {φ σ σ' : L ≃ₗ⁅R⁆ L} :
 /-- The common `-1`-eigenspace `σ₁.antiFixedSubmodule ⊓ σ₂.antiFixedSubmodule`. -/
 def commonAntiFixedSubmodule (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) : Submodule R L :=
   σ₁.antiFixedSubmodule ⊓ σ₂.antiFixedSubmodule
+
 theorem commonAntiFixedSubmodule_def (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) :
     commonAntiFixedSubmodule σ₁ σ₂ = σ₁.antiFixedSubmodule ⊓ σ₂.antiFixedSubmodule := rfl
+
 @[simp, grind =] theorem mem_commonAntiFixedSubmodule_iff {σ₁ σ₂ : L ≃ₗ⁅R⁆ L} {x : L} :
     x ∈ commonAntiFixedSubmodule σ₁ σ₂ ↔ σ₁ x = -x ∧ σ₂ x = -x := Iff.rfl
+
 /-- `commonAntiFixedSubmodule` is symmetric in its two automorphisms. -/
 theorem commonAntiFixedSubmodule_comm (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) :
     commonAntiFixedSubmodule σ₁ σ₂ = commonAntiFixedSubmodule σ₂ σ₁ := inf_comm _ _
 
 /-- Order of the product automorphism `σ₁ ∘ σ₂ = σ₂.trans σ₁`. -/
 noncomputable def triadOrder (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) : ℕ := orderOf (σ₂.trans σ₁)
+
 theorem triadOrder_def (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) : triadOrder σ₁ σ₂ = orderOf (σ₂.trans σ₁) := rfl
 
 /-- For involutive `σ₁, σ₂`, `σ₂.trans σ₁` and `σ₁.trans σ₂` are inverses, so
@@ -111,13 +116,17 @@ abelian submodule `c` with `b ≤ c ≤ S` equals `b`. -/
 def IsMaximalAbelianIn (b S : Submodule R L) : Prop :=
   b ≤ S ∧ (∀ x ∈ b, ∀ y ∈ b, ⁅x, y⁆ = 0) ∧
     ∀ c : Submodule R L, b ≤ c → c ≤ S → (∀ x ∈ c, ∀ y ∈ c, ⁅x, y⁆ = 0) → c = b
+
 @[simp, grind =] theorem isMaximalAbelianIn_iff {b S : Submodule R L} :
     IsMaximalAbelianIn b S ↔
       b ≤ S ∧ (∀ x ∈ b, ∀ y ∈ b, ⁅x, y⁆ = 0) ∧
         ∀ c : Submodule R L, b ≤ c → c ≤ S → (∀ x ∈ c, ∀ y ∈ c, ⁅x, y⁆ = 0) → c = b := Iff.rfl
+
 theorem IsMaximalAbelianIn.le {b S : Submodule R L} (h : IsMaximalAbelianIn b S) : b ≤ S := h.1
+
 theorem IsMaximalAbelianIn.lie_eq_zero {b S : Submodule R L} (h : IsMaximalAbelianIn b S)
     {x y : L} (hx : x ∈ b) (hy : y ∈ b) : ⁅x, y⁆ = 0 := h.2.1 x hx y hy
+
 theorem IsMaximalAbelianIn.eq_of_le {b S c : Submodule R L} (h : IsMaximalAbelianIn b S)
     (hbc : b ≤ c) (hcS : c ≤ S) (hcab : ∀ x ∈ c, ∀ y ∈ c, ⁅x, y⁆ = 0) : c = b :=
   h.2.2 c hbc hcS hcab
@@ -141,18 +150,22 @@ theorem IsMaximalAbelianIn.map {M : Type*} [LieRing M] [LieAlgebra R M] {b S : S
 simultaneously conjugates `σ₁` to `σ₁'` and `σ₂` to `σ₂'`. -/
 def IsStronglyEquiv (σ₁ σ₂ σ₁' σ₂' : L ≃ₗ⁅R⁆ L) : Prop :=
   ∃ φ : L ≃ₗ⁅R⁆ L, (∀ x, σ₁' x = φ (σ₁ (φ.symm x))) ∧ (∀ x, σ₂' x = φ (σ₂ (φ.symm x)))
+
 @[simp, grind =] theorem isStronglyEquiv_iff {σ₁ σ₂ σ₁' σ₂' : L ≃ₗ⁅R⁆ L} :
     IsStronglyEquiv σ₁ σ₂ σ₁' σ₂' ↔
       ∃ φ : L ≃ₗ⁅R⁆ L, (∀ x, σ₁' x = φ (σ₁ (φ.symm x))) ∧ (∀ x, σ₂' x = φ (σ₂ (φ.symm x))) :=
   Iff.rfl
+
 /-- Strong equivalence is reflexive. -/
 theorem IsStronglyEquiv.refl (σ₁ σ₂ : L ≃ₗ⁅R⁆ L) : IsStronglyEquiv σ₁ σ₂ σ₁ σ₂ :=
   ⟨LieEquiv.refl, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Strong equivalence is symmetric. -/
 theorem IsStronglyEquiv.symm {σ₁ σ₂ σ₁' σ₂' : L ≃ₗ⁅R⁆ L} (h : IsStronglyEquiv σ₁ σ₂ σ₁' σ₂') :
     IsStronglyEquiv σ₁' σ₂' σ₁ σ₂ := by
   rcases h with ⟨φ, h₁, h₂⟩; rw [conj_eq_iff] at h₁ h₂
   exact ⟨φ⁻¹, conj_eq_iff.mpr (by rw [h₁]; group), conj_eq_iff.mpr (by rw [h₂]; group)⟩
+
 /-- Strong equivalence is transitive. -/
 theorem IsStronglyEquiv.trans {σ₁ σ₂ σ₁' σ₂' σ₁'' σ₂'' : L ≃ₗ⁅R⁆ L}
     (h : IsStronglyEquiv σ₁ σ₂ σ₁' σ₂') (h' : IsStronglyEquiv σ₁' σ₂' σ₁'' σ₂'') :
@@ -696,8 +709,10 @@ def jacobiEigenspace (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) : Submodule �
 theorem jacobiEigenspace_def (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) :
     (jacobiEigenspace σ ξ c : Set L) =
       { x : L | x ∈ σ.antiFixedSubmodule ∧ ⁅ξ, ⁅ξ, x⁆⁆ = -(c ^ 2) • x } := rfl
+
 @[simp, grind =] theorem mem_jacobiEigenspace_iff {σ : L ≃ₗ⁅ℝ⁆ L} {ξ : L} {c : ℝ} {x : L} :
     x ∈ jacobiEigenspace σ ξ c ↔ x ∈ σ.antiFixedSubmodule ∧ ⁅ξ, ⁅ξ, x⁆⁆ = -(c ^ 2) • x := Iff.rfl
+
 @[simp] theorem jacobiEigenspace_neg (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) :
     jacobiEigenspace σ ξ (-c) = jacobiEigenspace σ ξ c := by ext x; simp
 
@@ -713,9 +728,11 @@ def fixedJacobiEigenspace (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) : Submod
 theorem fixedJacobiEigenspace_def (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) :
     (fixedJacobiEigenspace σ ξ c : Set L) =
       { x : L | x ∈ σ.toLieHom.fixedSubalgebra ∧ ⁅ξ, ⁅ξ, x⁆⁆ = -(c ^ 2) • x } := rfl
+
 @[simp, grind =] theorem mem_fixedJacobiEigenspace_iff {σ : L ≃ₗ⁅ℝ⁆ L} {ξ : L} {c : ℝ} {x : L} :
     x ∈ fixedJacobiEigenspace σ ξ c ↔
       x ∈ σ.toLieHom.fixedSubalgebra ∧ ⁅ξ, ⁅ξ, x⁆⁆ = -(c ^ 2) • x := Iff.rfl
+
 @[simp] theorem fixedJacobiEigenspace_neg (σ : L ≃ₗ⁅ℝ⁆ L) (ξ : L) (c : ℝ) :
     fixedJacobiEigenspace σ ξ (-c) = fixedJacobiEigenspace σ ξ c := by ext x; simp
 

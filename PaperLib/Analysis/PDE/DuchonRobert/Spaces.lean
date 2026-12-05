@@ -72,10 +72,13 @@ section LatticeWeight
 
 /-- The lattice $\ell^1$ norm $|k|_1 = \sum_{i : \mathrm{Fin}\, d} |k_i|$ on `Fin d → ℤ`. -/
 @[expose] def duchonRobertL1Norm {d : ℕ} (k : Fin d → ℤ) : ℕ := ∑ i : Fin d, (k i).natAbs
+
 theorem duchonRobertL1Norm_def {d : ℕ} (k : Fin d → ℤ) :
     duchonRobertL1Norm k = ∑ i : Fin d, (k i).natAbs := rfl
+
 @[simp, grind =] theorem duchonRobertL1Norm_zero {d : ℕ} :
     duchonRobertL1Norm (0 : Fin d → ℤ) = 0 := by simp [duchonRobertL1Norm_def]
+
 @[simp] theorem duchonRobertL1Norm_neg {d : ℕ} (k : Fin d → ℤ) :
     duchonRobertL1Norm (-k) = duchonRobertL1Norm k := by simp [duchonRobertL1Norm_def]
 
@@ -95,6 +98,7 @@ theorem duchonRobertL1Norm_sub_le {d : ℕ} (k l : Fin d → ℤ) :
     duchonRobertL1Norm (Pi.single i n) = n.natAbs := by
   rw [duchonRobertL1Norm_def, Finset.sum_eq_single i (fun j _ hj ↦ by simp [hj])
     (fun hi ↦ absurd (Finset.mem_univ i) hi)]; simp
+
 private lemma natAbs_le_duchonRobertL1Norm {d : ℕ} (k : Fin d → ℤ) (i : Fin d) :
     (k i).natAbs ≤ duchonRobertL1Norm k :=
   Finset.single_le_sum (f := fun j : Fin d ↦ (k j).natAbs) (fun _ _ ↦ Nat.zero_le _)
@@ -103,33 +107,42 @@ private lemma natAbs_le_duchonRobertL1Norm {d : ℕ} (k : Fin d → ℤ) (i : Fi
 /-- The Duchon–Robert weight $\omega_{\rho, m}(k) = \exp(\rho |k|_1) (1 + |k|_1)^m$. -/
 @[expose] noncomputable def duchonRobertWeight (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) : ℝ :=
   Real.exp (ρ * (duchonRobertL1Norm k : ℝ)) * (1 + (duchonRobertL1Norm k : ℝ)) ^ m
+
 theorem duchonRobertWeight_def (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     duchonRobertWeight d ρ m k =
       Real.exp (ρ * (duchonRobertL1Norm k : ℝ)) * (1 + (duchonRobertL1Norm k : ℝ)) ^ m := rfl
+
 @[simp, grind =] theorem duchonRobertWeight_zero (d : ℕ) (ρ : ℝ) (m : ℕ) :
     duchonRobertWeight d ρ m 0 = 1 := by simp [duchonRobertWeight_def]
+
 /-- Every value of `duchonRobertWeight` is strictly positive. -/
 theorem duchonRobertWeight_pos (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     0 < duchonRobertWeight d ρ m k := by rw [duchonRobertWeight_def]; positivity
+
 /-- Every value of `duchonRobertWeight` is nonnegative. -/
 theorem duchonRobertWeight_nonneg (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     0 ≤ duchonRobertWeight d ρ m k := (duchonRobertWeight_pos d ρ m k).le
+
 /-- Every value of `duchonRobertWeight` is nonzero. -/
 theorem duchonRobertWeight_ne_zero (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     duchonRobertWeight d ρ m k ≠ 0 := (duchonRobertWeight_pos d ρ m k).ne'
+
 @[simp] theorem duchonRobertWeight_neg (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     duchonRobertWeight d ρ m (-k) = duchonRobertWeight d ρ m k := by simp [duchonRobertWeight_def]
+
 /-- Whenever `0 ≤ ρ`, `1 ≤ duchonRobertWeight d ρ m k`. -/
 theorem one_le_duchonRobertWeight {d : ℕ} {ρ : ℝ} (hρ : 0 ≤ ρ) (m : ℕ) (k : Fin d → ℤ) :
     1 ≤ duchonRobertWeight d ρ m k :=
   one_le_mul_of_one_le_of_one_le (Real.one_le_exp (mul_nonneg hρ (Nat.cast_nonneg _)))
     (one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) (duchonRobertL1Norm k)]))
+
 /-- Monotonicity of `duchonRobertWeight` in both `ρ` and `m`. -/
 theorem duchonRobertWeight_mono {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂)
     (k : Fin d → ℤ) : duchonRobertWeight d ρ₁ m₁ k ≤ duchonRobertWeight d ρ₂ m₂ k :=
   mul_le_mul (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hρ (Nat.cast_nonneg _)))
     (pow_le_pow_right₀ (by linarith [Nat.cast_nonneg (α := ℝ) (duchonRobertL1Norm k)]) hm)
     (by positivity) (by positivity)
+
 /-- Stepping `m` by `1` multiplies `duchonRobertWeight` by `1 + (duchonRobertL1Norm k : ℝ)`. -/
 theorem duchonRobertWeight_succ (d : ℕ) (ρ : ℝ) (m : ℕ) (k : Fin d → ℤ) :
     duchonRobertWeight d ρ (m + 1) k =
@@ -278,6 +291,7 @@ def duchonRobertInclusion {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ :
   map_smul' c f := by ext k; simp [mul_left_comm]
   cont := by
     exact continuous_toWeightedConv_cross_mul _ 1 zero_le_one (norm_weightRatio_le_one hρ hm)
+
 @[simp, grind =] theorem coeff_duchonRobertInclusion {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ}
     (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂) (f : DuchonRobertSpace d ρ₂ m₂) (k : Fin d → ℤ) :
     (duchonRobertInclusion hρ hm f).coeff k = f.coeff k := by
@@ -285,16 +299,19 @@ def duchonRobertInclusion {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ :
     f.ofWeightedConv k) / (duchonRobertWeight d ρ₁ m₁ k : ℂ) = f.coeff k
   have h1 := complex_duchonRobertWeight_ne_zero d ρ₁ m₁ k
   rw [Complex.ofReal_div, WeightedAddLpOneAlgebra.coeff_def]; field_simp [h1]
+
 /-- `duchonRobertInclusion` is norm-contractive: `‖duchonRobertInclusion hρ hm f‖ ≤ ‖f‖`. -/
 theorem norm_duchonRobertInclusion_le {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂)
     (hm : m₁ ≤ m₂) (f : DuchonRobertSpace d ρ₂ m₂) : ‖duchonRobertInclusion hρ hm f‖ ≤ ‖f‖ :=
   (norm_toWeightedConv_cross_mul_le (ω₁ := duchonRobertWeight d ρ₁ m₁) _ 1
     (norm_weightRatio_le_one hρ hm) f).trans_eq (one_mul ‖f‖)
+
 /-- Operator norm bound `‖duchonRobertInclusion hρ hm‖ ≤ 1`. -/
 theorem opNorm_duchonRobertInclusion_le {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂)
     (hm : m₁ ≤ m₂) : ‖duchonRobertInclusion (d := d) hρ hm‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by
     simpa only [one_mul] using norm_duchonRobertInclusion_le hρ hm f
+
 @[simp] theorem duchonRobertInclusion_single {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} (hρ : ρ₁ ≤ ρ₂)
     (hm : m₁ ≤ m₂) (k : Fin d → ℤ) (c : ℂ) :
     duchonRobertInclusion hρ hm (WeightedAddLpOneAlgebra.single k c) =
@@ -302,6 +319,7 @@ theorem opNorm_duchonRobertInclusion_le {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂
   refine toWeightedConv_cross_mul_single _ 1 (norm_weightRatio_le_one hρ hm) k c c ?_
   have h2 := complex_duchonRobertWeight_ne_zero d ρ₂ m₂ k
   rw [Complex.ofReal_div]; field_simp [h2]
+
 /-- When `0 ≤ ρ₁` and `0 ≤ ρ₂`, `duchonRobertInclusion` preserves convolution products. -/
 theorem duchonRobertInclusion_mul {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ} [Fact (0 ≤ ρ₁)] [Fact (0 ≤ ρ₂)]
     (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂) (f g : DuchonRobertSpace d ρ₂ m₂) :
@@ -314,24 +332,29 @@ theorem duchonRobertInclusion_mul {d : ℕ} {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ
     DuchonRobertSpace d ρ m →L[ℂ] DuchonRobertSpace d ρ m :=
   WeightedAddLpOneAlgebra.weightedMultiplier (S.indicator fun _ ↦ (1 : ℂ)) 1 zero_le_one fun k ↦ by
     by_cases hk : k ∈ S <;> simp [hk]
+
 theorem duchonRobertModeProj_def {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (Fin d → ℤ)) :
     duchonRobertModeProj (ρ := ρ) (m := m) S =
       WeightedAddLpOneAlgebra.weightedMultiplier (S.indicator fun _ ↦ (1 : ℂ)) 1 zero_le_one
         (fun k ↦ by by_cases hk : k ∈ S <;> simp [hk]) := rfl
+
 @[simp, grind =] theorem coeff_duchonRobertModeProj {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (Fin d → ℤ))
     (f : DuchonRobertSpace d ρ m) (k : Fin d → ℤ) :
     (duchonRobertModeProj S f).coeff k = S.indicator f.coeff k := by
   rw [duchonRobertModeProj_def, WeightedAddLpOneAlgebra.coeff_weightedMultiplier_apply]
   by_cases hk : k ∈ S <;> simp [hk]
+
 /-- `duchonRobertModeProj S` is norm-contractive: `‖duchonRobertModeProj S f‖ ≤ ‖f‖`. -/
 theorem norm_duchonRobertModeProj_le {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (Fin d → ℤ))
     (f : DuchonRobertSpace d ρ m) : ‖duchonRobertModeProj S f‖ ≤ ‖f‖ := by
   rw [duchonRobertModeProj_def]
   simpa only [one_mul] using WeightedAddLpOneAlgebra.norm_weightedMultiplier_le _ 1 zero_le_one _ f
+
 /-- Operator norm bound `‖duchonRobertModeProj S‖ ≤ 1`. -/
 theorem opNorm_duchonRobertModeProj_le {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (Fin d → ℤ)) :
     ‖duchonRobertModeProj (d := d) (ρ := ρ) (m := m) S‖ ≤ 1 :=
   WeightedAddLpOneAlgebra.opNorm_weightedMultiplier_le _ 1 zero_le_one _
+
 /-- Idempotence of `duchonRobertModeProj S` on `DuchonRobertSpace d ρ m`. -/
 @[simp] theorem duchonRobertModeProj_idem {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (Fin d → ℤ))
     (f : DuchonRobertSpace d ρ m) :
@@ -339,6 +362,7 @@ theorem opNorm_duchonRobertModeProj_le {d : ℕ} {ρ : ℝ} {m : ℕ} (S : Set (
   ext k; simp only [duchonRobertModeProj_def,
     WeightedAddLpOneAlgebra.ofWeightedConv_weightedMultiplier_apply]
   by_cases hk : k ∈ S <;> simp [hk]
+
 /-- `duchonRobertModeProj S` fixes `single k c` when `k ∈ S`. -/
 theorem duchonRobertModeProj_single_of_mem {d : ℕ} {ρ : ℝ} {m : ℕ} {S : Set (Fin d → ℤ)}
     {k : Fin d → ℤ} (hk : k ∈ S) (c : ℂ) :
@@ -346,6 +370,7 @@ theorem duchonRobertModeProj_single_of_mem {d : ℕ} {ρ : ℝ} {m : ℕ} {S : S
       WeightedAddLpOneAlgebra.single k c := by
   rw [duchonRobertModeProj_def, WeightedAddLpOneAlgebra.weightedMultiplier_single,
     Set.indicator_of_mem hk, one_mul]
+
 /-- `duchonRobertModeProj S` annihilates `single k c` when `k ∉ S`. -/
 theorem duchonRobertModeProj_single_of_notMem {d : ℕ} {ρ : ℝ} {m : ℕ} {S : Set (Fin d → ℤ)}
     {k : Fin d → ℤ} (hk : k ∉ S) (c : ℂ) :
@@ -371,13 +396,17 @@ theorem duchonRobertEval_def {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} 
 
 private def expMode {d : ℕ} (L : Fin d → ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * ∑ i : Fin d, (k i : ℂ) * (x i : ℂ) / (L i : ℂ))
+
 private lemma duchonRobertEval_eq_tsum_expMode {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ}
     (f : DuchonRobertSpace d ρ m) (x : Fin d → ℝ) :
     duchonRobertEval L f x = ∑' k : Fin d → ℤ, f.coeff k * expMode L k x := rfl
+
 private lemma expMode_zero {d : ℕ} (L : Fin d → ℝ) (x : Fin d → ℝ) : expMode L 0 x = 1 := by
   simp [expMode]
+
 private lemma continuous_expMode {d : ℕ} (L : Fin d → ℝ) (k : Fin d → ℤ) :
     Continuous (expMode L k) := by unfold expMode; fun_prop
+
 private lemma abs_real_int_eq_natAbs (n : ℤ) : |(n : ℝ)| = (n.natAbs : ℝ) := by
   rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
 
@@ -451,24 +480,28 @@ theorem duchonRobertEval_periodic {d : ℕ} {L : Fin d → ℝ} {i : Fin d} (hL 
 
 @[simp] theorem duchonRobertEval_zero {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (x : Fin d → ℝ) :
     duchonRobertEval L (0 : DuchonRobertSpace d ρ m) x = 0 := by simp [duchonRobertEval_def]
+
 /-- When `0 ≤ ρ`, `duchonRobertEval` is additive in `f`. -/
 theorem duchonRobertEval_add {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (hρ : 0 ≤ ρ)
     (f g : DuchonRobertSpace d ρ m) (x : Fin d → ℝ) :
     duchonRobertEval L (f + g) x = duchonRobertEval L f x + duchonRobertEval L g x := by
   simp only [duchonRobertEval_def, WeightedAddLpOneAlgebra.coeff_add, add_mul]
   exact (summable_duchonRobertEval_term L hρ f x).tsum_add (summable_duchonRobertEval_term L hρ g x)
+
 /-- When `0 ≤ ρ`, `duchonRobertEval` preserves subtraction in `f`. -/
 theorem duchonRobertEval_sub {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (hρ : 0 ≤ ρ)
     (f g : DuchonRobertSpace d ρ m) (x : Fin d → ℝ) :
     duchonRobertEval L (f - g) x = duchonRobertEval L f x - duchonRobertEval L g x := by
   simp only [duchonRobertEval_def, WeightedAddLpOneAlgebra.coeff_sub, sub_mul]
   exact (summable_duchonRobertEval_term L hρ f x).tsum_sub (summable_duchonRobertEval_term L hρ g x)
+
 /-- `duchonRobertEval` commutes with complex scalar multiplication. -/
 theorem duchonRobertEval_smul {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (c : ℂ)
     (f : DuchonRobertSpace d ρ m) (x : Fin d → ℝ) :
     duchonRobertEval L (c • f) x = c * duchonRobertEval L f x := by
   simp only [duchonRobertEval_def, WeightedAddLpOneAlgebra.coeff_smul, mul_assoc]
   exact tsum_mul_left
+
 @[simp] theorem duchonRobertEval_single {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (k : Fin d → ℤ)
     (c : ℂ) (x : Fin d → ℝ) :
     duchonRobertEval L (WeightedAddLpOneAlgebra.single k c : DuchonRobertSpace d ρ m) x =
@@ -476,6 +509,7 @@ theorem duchonRobertEval_smul {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ}
         (2 * Real.pi * Complex.I * ∑ i : Fin d, (k i : ℂ) * (x i : ℂ) / (L i : ℂ)) := by
   rw [duchonRobertEval_def, tsum_eq_single k (fun l hl ↦ by
     rw [WeightedAddLpOneAlgebra.coeff_single_of_ne c hl, zero_mul]), coeff_single_self_any]
+
 /-- When `0 ≤ ρ`, `duchonRobertEval` maps the convolution unit `1` to `1`. -/
 theorem duchonRobertEval_one {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} {m : ℕ} (hρ : 0 ≤ ρ)
     (x : Fin d → ℝ) : duchonRobertEval L (1 : DuchonRobertSpace d ρ m) x = 1 := by
@@ -512,6 +546,7 @@ theorem duchonRobertEval_mul {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} [Fact (0 �
   exact tsum_congr fun h ↦ by
     rw [show expMode L k x = expMode L h x * expMode L (k - h) x by
       rw [← expMode_add, add_sub_cancel]]; simp only [σ, Equiv.coe_fn_mk]; ring
+
 @[simp] theorem duchonRobertEval_inclusion {d : ℕ} (L : Fin d → ℝ) {ρ₁ ρ₂ : ℝ} {m₁ m₂ : ℕ}
     (hρ : ρ₁ ≤ ρ₂) (hm : m₁ ≤ m₂) (f : DuchonRobertSpace d ρ₂ m₂) (x : Fin d → ℝ) :
     duchonRobertEval L (duchonRobertInclusion hρ hm f) x = duchonRobertEval L f x := by
@@ -526,10 +561,12 @@ theorem duchonRobertEval_mul {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} [Fact (0 �
     refine continuous_tsum (fun k ↦ by fun_prop) (summable_norm_coeff_of_nonneg hρ f) fun k z ↦ ?_
     rw [norm_mul, norm_prod, Finset.prod_eq_one fun i _ ↦ by rw [fourier_apply, Circle.norm_coe],
       mul_one]
+
 @[simp, grind =] theorem duchonRobertTorusMap_apply {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ)
     {m : ℕ} (f : DuchonRobertSpace d ρ m) (z : ∀ i : Fin d, AddCircle (L i)) :
     duchonRobertTorusMap L hρ f z =
       ∑' k : Fin d → ℤ, f.coeff k * ∏ i : Fin d, fourier (k i) (z i) := rfl
+
 /-- Evaluating `duchonRobertTorusMap L hρ f` on `(fun i ↦ (x i : AddCircle (L i)))` recovers
 `duchonRobertEval L f x`. -/
 theorem duchonRobertTorusMap_coe {d : ℕ} (L : Fin d → ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) {m : ℕ}
@@ -645,6 +682,7 @@ def duchonRobertPartial {d : ℕ} (L : Fin d → ℝ) (i : Fin d) {ρ : ℝ} {m 
   rw [WeightedAddLpOneAlgebra.coeff_def, show (duchonRobertWeight d ρ (m + 1) k : ℂ) =
     (1 + (duchonRobertL1Norm k : ℂ)) * (duchonRobertWeight d ρ m k : ℂ) by
     rw [duchonRobertWeight_succ]; push_cast; rfl]; field_simp [hw, h1]
+
 @[simp] theorem duchonRobertPartial_single {d : ℕ} (L : Fin d → ℝ) (i : Fin d) {ρ : ℝ} {m : ℕ}
     (k : Fin d → ℤ) (c : ℂ) :
     duchonRobertPartial L i (WeightedAddLpOneAlgebra.single k c : DuchonRobertSpace d ρ (m + 1)) =
@@ -655,6 +693,7 @@ def duchonRobertPartial {d : ℕ} (L : Fin d → ℝ) (i : Fin d) {ρ : ℝ} {m 
   have h1 : (1 + (duchonRobertL1Norm k : ℂ)) ≠ 0 := by
     exact_mod_cast (by positivity : (1 + (duchonRobertL1Norm k : ℝ)) ≠ 0)
   rw [duchonRobertWeight_succ]; push_cast; field_simp [h1]
+
 /-- Norm bound `‖duchonRobertPartial L i f‖ ≤ (2 * Real.pi / L i) * ‖f‖` when `0 < L i`. -/
 theorem norm_duchonRobertPartial_le {d : ℕ} {L : Fin d → ℝ} {i : Fin d} (hL : 0 < L i) {ρ : ℝ}
     {m : ℕ} (f : DuchonRobertSpace d ρ (m + 1)) :
@@ -662,6 +701,7 @@ theorem norm_duchonRobertPartial_le {d : ℕ} {L : Fin d → ℝ} {i : Fin d} (h
   rw [← abs_of_pos hL]
   exact norm_toWeightedConv_cross_mul_le (ω₁ := duchonRobertWeight d ρ m) _
     (2 * Real.pi / |L i|) (norm_partialSymbol_le L i) f
+
 /-- When `2 * Real.pi ≤ L i`, `‖duchonRobertPartial L i f‖ ≤ ‖f‖`. -/
 theorem norm_duchonRobertPartial_le_self {d : ℕ} {L : Fin d → ℝ} {i : Fin d}
     (hL : 2 * Real.pi ≤ L i) {ρ : ℝ} {m : ℕ} (f : DuchonRobertSpace d ρ (m + 1)) :
@@ -796,6 +836,7 @@ noncomputable section RealAnalyticity
 
 private def freqLinearForm {d : ℕ} (L : Fin d → ℝ) (k : Fin d → ℤ) : (Fin d → ℝ) →L[ℝ] ℝ :=
   ∑ i : Fin d, (2 * Real.pi * (k i : ℝ) / L i) • ContinuousLinearMap.proj (R := ℝ) i
+
 private lemma freqLinearForm_apply {d : ℕ} (L : Fin d → ℝ) (k : Fin d → ℤ) (y : Fin d → ℝ) :
     freqLinearForm L k y = ∑ i : Fin d, (2 * Real.pi * (k i : ℝ) / L i) * y i := by
   simp [freqLinearForm, smul_eq_mul]

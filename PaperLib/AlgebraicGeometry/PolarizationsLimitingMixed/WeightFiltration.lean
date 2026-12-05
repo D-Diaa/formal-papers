@@ -59,17 +59,20 @@ variable {R V : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
 def monodromyWeightFiltration (N : End R V) (w k : ℤ) : Submodule R V :=
   ⨆ (p : ℕ × ℕ) (_ : (p.1 : ℤ) - (p.2 : ℤ) ≤ k - w),
     LinearMap.ker (N ^ (p.1 + 1)) ⊓ LinearMap.range (N ^ p.2)
+
 /-- Unfolded lattice formula for `Module.End.monodromyWeightFiltration`. -/
 theorem monodromyWeightFiltration_def (N : End R V) (w k : ℤ) :
     N.monodromyWeightFiltration w k =
       ⨆ (p : ℕ × ℕ) (_ : (p.1 : ℤ) - (p.2 : ℤ) ≤ k - w),
         LinearMap.ker (N ^ (p.1 + 1)) ⊓ LinearMap.range (N ^ p.2) := by
   rw [monodromyWeightFiltration]
+
 /-- Every summand `ker (N ^ (i + 1)) ⊓ range (N ^ j)` with `i - j ≤ k - w` lies in `M_k(N, w)`. -/
 theorem ker_inf_range_le_monodromyWeightFiltration {N : End R V} {w k : ℤ} {i j : ℕ}
     (hij : (i : ℤ) - (j : ℤ) ≤ k - w) :
     LinearMap.ker (N ^ (i + 1)) ⊓ LinearMap.range (N ^ j) ≤ N.monodromyWeightFiltration w k := by
   rw [monodromyWeightFiltration_def]; exact le_iSup₂_of_le (i, j) hij le_rfl
+
 /-- `M_k(N, w) ≤ U` iff every `ker (N ^ (i + 1)) ⊓ range (N ^ j)` with `i - j ≤ k - w` lies in
 `U`. -/
 @[grind =] theorem monodromyWeightFiltration_le_iff {N : End R V} {w k : ℤ} {U : Submodule R V} :
@@ -77,20 +80,24 @@ theorem ker_inf_range_le_monodromyWeightFiltration {N : End R V} {w k : ℤ} {i 
       ∀ i j : ℕ, (i : ℤ) - (j : ℤ) ≤ k - w →
         LinearMap.ker (N ^ (i + 1)) ⊓ LinearMap.range (N ^ j) ≤ U := by
   rw [monodromyWeightFiltration_def, iSup₂_le_iff, Prod.forall]
+
 /-- The explicit monodromy weight filtration is monotone in `k`. -/
 theorem monodromyWeightFiltration_mono (N : End R V) (w : ℤ) :
     Monotone (N.monodromyWeightFiltration w) := fun _ _ _ ↦
   monodromyWeightFiltration_le_iff.2 fun _ _ hij ↦
     ker_inf_range_le_monodromyWeightFiltration (by omega)
+
 /-- Shifting both `w` and `k` by `c` leaves `monodromyWeightFiltration` unchanged. -/
 @[simp] theorem monodromyWeightFiltration_add_shift (N : End R V) (w k c : ℤ) :
     N.monodromyWeightFiltration (w + c) (k + c) = N.monodromyWeightFiltration w k := by
   apply le_antisymm <;> rw [monodromyWeightFiltration_le_iff] <;> intro i j hij <;>
     exact ker_inf_range_le_monodromyWeightFiltration (by omega)
+
 /-- Shifting both `w` and `k` downward by `c` leaves `monodromyWeightFiltration` unchanged. -/
 @[simp] theorem monodromyWeightFiltration_sub_shift (N : End R V) (w k c : ℤ) :
     N.monodromyWeightFiltration (w - c) (k - c) = N.monodromyWeightFiltration w k := by
   simpa only [sub_eq_add_neg] using N.monodromyWeightFiltration_add_shift w k (-c)
+
 /-- Applying `N` shifts `monodromyWeightFiltration` downward by `2`. -/
 theorem map_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) :
     (N.monodromyWeightFiltration w k).map N ≤ N.monodromyWeightFiltration w (k - 2) := by
@@ -103,6 +110,7 @@ theorem map_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) :
       (by push_cast; omega) ⟨?_, y, ?_⟩
     · rw [SetLike.mem_coe, LinearMap.mem_ker, ← _root_.mul_apply_eq_comp, ← pow_succ]; exact hx_ker
     · rw [pow_succ', _root_.mul_apply_eq_comp]
+
 /-- Applying `N ^ r` shifts `monodromyWeightFiltration` downward by `2 * r`. -/
 theorem map_pow_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) (r : ℕ) :
     (N.monodromyWeightFiltration w k).map (N ^ r) ≤
@@ -113,6 +121,7 @@ theorem map_pow_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) (r : ℕ)
       rw [pow_succ', mul_eq_comp, Submodule.map_comp]
       exact (Submodule.map_mono (ih k)).trans ((N.map_monodromyWeightFiltration_le w _).trans
         (N.monodromyWeightFiltration_mono w (by omega)))
+
 /-- For `w ≤ k`, the monodromy weight filtration of `0` centered at `w` is `⊤`. -/
 @[simp] theorem monodromyWeightFiltration_zero_of_le {w k : ℤ} (h : w ≤ k) :
     (0 : End R V).monodromyWeightFiltration w k = ⊤ := by
@@ -120,6 +129,7 @@ theorem map_pow_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) (r : ℕ)
   refine le_trans ?_ (ker_inf_range_le_monodromyWeightFiltration (N := (0 : End R V))
     (i := 0) (j := 0) (by omega))
   rw [zero_add, pow_one, LinearMap.ker_zero, pow_zero, one_eq_id, LinearMap.range_id, top_inf_eq]
+
 /-- For `k < w`, the monodromy weight filtration of `0` centered at `w` is `⊥`. -/
 @[simp] theorem monodromyWeightFiltration_zero_of_lt {w k : ℤ} (h : k < w) :
     (0 : End R V).monodromyWeightFiltration w k = ⊥ := by
@@ -127,12 +137,14 @@ theorem map_pow_monodromyWeightFiltration_le (N : End R V) (w k : ℤ) (r : ℕ)
   rcases j with _ | j'
   · omega
   · rw [zero_pow (Nat.succ_ne_zero j'), LinearMap.range_zero, inf_bot_eq]
+
 /-- If `N ^ m = 0`, then `M_k(N, w) = ⊥` for all `k ≤ w - m`. -/
 theorem monodromyWeightFiltration_eq_bot_of_pow_eq_zero {N : End R V} {m : ℕ} (hN : N ^ m = 0)
     {w k : ℤ} (hk : k ≤ w - m) : N.monodromyWeightFiltration w k = ⊥ := by
   rw [← le_bot_iff, monodromyWeightFiltration_le_iff]; intro i j hij
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (show m ≤ j by omega)
   rw [pow_add N m d, hN, zero_mul, LinearMap.range_zero, inf_bot_eq]
+
 /-- If `N ^ m = 0`, then `M_k(N, w) = ⊤` for all `w + m - 1 ≤ k`. -/
 theorem monodromyWeightFiltration_eq_top_of_pow_eq_zero {N : End R V} {m : ℕ} (hN : N ^ m = 0)
     {w k : ℤ} (hk : w + m - 1 ≤ k) : N.monodromyWeightFiltration w k = ⊤ := by
@@ -219,12 +231,14 @@ private lemma ker_inf_range_pow_eq_map (N : End R V) (i j : ℕ) :
   · rintro ⟨y, hy, rfl⟩
     exact ⟨by rw [SetLike.mem_coe, LinearMap.mem_ker, ← _root_.mul_apply_eq_comp, ← pow_add,
       show i + 1 + j = i + j + 1 by omega]; exact hy, y, rfl⟩
+
 private lemma baseChange_pow_end (S : Type*) [CommRing S] [Algebra R S] (N : End R V) (n : ℕ) :
     LinearMap.baseChange S (N ^ n) = (LinearMap.baseChange S N : End S (S ⊗[R] V)) ^ n := by
   induction n with
   | zero => ext t; simp [one_eq_id]
   | succ n ih =>
       rw [pow_succ, pow_succ, mul_eq_comp, mul_eq_comp, LinearMap.baseChange_comp, ih]
+
 private lemma baseChange_ker_flat (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S]
     (f : End R V) :
     (LinearMap.ker f).baseChange S = LinearMap.ker (LinearMap.baseChange S f) := by
@@ -232,6 +246,7 @@ private lemma baseChange_ker_flat (S : Type*) [CommRing S] [Algebra R S] [Module
   ext t; constructor
   · rintro ⟨u, rfl⟩; exact (hex _).2 ⟨u, rfl⟩
   · intro ht; obtain ⟨u, hu⟩ := (hex t).1 ht; exact ⟨u, hu⟩
+
 private lemma baseChange_map_end (S : Type*) [CommRing S] [Algebra R S]
     (U : Submodule R V) (f : End R V) :
     (U.map f).baseChange S = (U.baseChange S).map (LinearMap.baseChange S f) := by
@@ -239,6 +254,7 @@ private lemma baseChange_map_end (S : Type*) [CommRing S] [Algebra R S]
   congr 1; ext t; constructor
   · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩; exact ⟨1 ⊗ₜ[R] y, ⟨y, hy, rfl⟩, by simp⟩
   · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩; exact ⟨f y, ⟨y, hy, rfl⟩, by simp⟩
+
 /-- **Flat scalar extension of the monodromy weight filtration**: for any flat commutative
 `R`-algebra `S`, `(N.monodromyWeightFiltration w k).baseChange S` is `M_k` of `N.baseChange S`. -/
 @[simp] theorem baseChange_monodromyWeightFiltration (S : Type*) [CommRing S] [Algebra R S]
@@ -262,6 +278,7 @@ def weightFiltrationGradedMap (N : End R V) (W : ℤ → Submodule R V) (r : ℕ
   Submodule.mapQ ((W (k - 1)).submoduleOf (W k)) ((W (l - 1)).submoduleOf (W l))
     ((N ^ r).restrict fun _ hx ↦ Submodule.map_le_iff_le_comap.1 hkl hx)
     fun _ hx ↦ Submodule.map_le_iff_le_comap.1 hkl' hx
+
 /-- Unfolded quotient-map definition of `weightFiltrationGradedMap`. -/
 theorem weightFiltrationGradedMap_def (N : End R V) (W : ℤ → Submodule R V) (r : ℕ) (k l : ℤ)
     (hkl : (W k).map (N ^ r) ≤ W l) (hkl' : (W (k - 1)).map (N ^ r) ≤ W (l - 1)) :
@@ -269,12 +286,14 @@ theorem weightFiltrationGradedMap_def (N : End R V) (W : ℤ → Submodule R V) 
       Submodule.mapQ ((W (k - 1)).submoduleOf (W k)) ((W (l - 1)).submoduleOf (W l))
         ((N ^ r).restrict fun _ hx ↦ Submodule.map_le_iff_le_comap.1 hkl hx)
         (fun _ hx ↦ Submodule.map_le_iff_le_comap.1 hkl' hx) := by rw [weightFiltrationGradedMap]
+
 /-- Evaluation of `weightFiltrationGradedMap` on a quotient class `Submodule.Quotient.mk x`. -/
 @[simp] theorem weightFiltrationGradedMap_mk (N : End R V) (W : ℤ → Submodule R V) (r : ℕ) (k l : ℤ)
     (hkl : (W k).map (N ^ r) ≤ W l) (hkl' : (W (k - 1)).map (N ^ r) ≤ W (l - 1)) (x : W k) :
     weightFiltrationGradedMap N W r k l hkl hkl' (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(N ^ r) x, Submodule.map_le_iff_le_comap.1 hkl x.2⟩ := by
   rw [weightFiltrationGradedMap_def]; rfl
+
 /-- At exponent `0`, `weightFiltrationGradedMap` on `Gr^W_k V` is the identity map. -/
 @[simp] theorem weightFiltrationGradedMap_zero (N : End R V) (W : ℤ → Submodule R V) (k : ℤ)
     (hkk : (W k).map (N ^ 0) ≤ W k) (hkk' : (W (k - 1)).map (N ^ 0) ≤ W (k - 1)) :
@@ -311,6 +330,7 @@ def weightFiltrationGradedPow (N : End R V) (W : ℤ → Submodule R V)
     LinearMap.filtrationGraded W k →ₗ[R] LinearMap.filtrationGraded W (k - 2 * (r : ℤ)) :=
   weightFiltrationGradedMap N W r k (k - 2 * (r : ℤ))
     (map_pow_le_of_map_sub_two_le hN r rfl) (map_pow_le_of_map_sub_two_le hN r (by omega))
+
 /-- Unfolded definition of `weightFiltrationGradedPow` via `weightFiltrationGradedMap`. -/
 theorem weightFiltrationGradedPow_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (r : ℕ) (k : ℤ) :
@@ -318,6 +338,7 @@ theorem weightFiltrationGradedPow_def (N : End R V) (W : ℤ → Submodule R V)
       weightFiltrationGradedMap N W r k (k - 2 * (r : ℤ))
         (map_pow_le_of_map_sub_two_le hN r rfl) (map_pow_le_of_map_sub_two_le hN r (by omega)) := by
   rw [weightFiltrationGradedPow]
+
 /-- Evaluation of `weightFiltrationGradedPow` on a quotient class `Submodule.Quotient.mk x`. -/
 @[simp] theorem weightFiltrationGradedPow_mk (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (r : ℕ) (k : ℤ) (x : W k) :
@@ -332,6 +353,7 @@ def lefschetzGradedMap (N : End R V) (W : ℤ → Submodule R V)
     LinearMap.filtrationGraded W (w + r) →ₗ[R] LinearMap.filtrationGraded W (w - r) :=
   weightFiltrationGradedMap N W r (w + r) (w - r)
     (map_pow_le_of_map_sub_two_le hN r (by omega)) (map_pow_le_of_map_sub_two_le hN r (by omega))
+
 /-- Unfolded definition of `lefschetzGradedMap` via `weightFiltrationGradedMap`. -/
 theorem lefschetzGradedMap_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r : ℕ) :
@@ -339,6 +361,7 @@ theorem lefschetzGradedMap_def (N : End R V) (W : ℤ → Submodule R V)
       weightFiltrationGradedMap N W r (w + r) (w - r)
         (map_pow_le_of_map_sub_two_le hN r (by omega))
         (map_pow_le_of_map_sub_two_le hN r (by omega)) := by rw [lefschetzGradedMap]
+
 /-- Evaluation of `lefschetzGradedMap` on a quotient class `Submodule.Quotient.mk x`. -/
 @[simp] theorem lefschetzGradedMap_mk (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r : ℕ) (x : W (w + r)) :
@@ -616,6 +639,7 @@ theorem mem_monodromyWeightFiltration_iff (c : N.JordanChainBasis ι) {w k : ℤ
     rw [c.monodromyWeightFiltration_eq_span, ← hlin]
     refine Submodule.sum_mem _ fun p hp ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
     refine ⟨p, ?_, rfl⟩; by_contra! hlt; exact (Finsupp.mem_support_iff.1 hp) (hx p hlt)
+
 /-- If `{c.len α | α : ι}` is bounded above in `ℕ`, then `N` is nilpotent. -/
 theorem isNilpotent_of_bddAbove (c : N.JordanChainBasis ι) (hbdd : BddAbove (Set.range c.len)) :
     IsNilpotent N := by
@@ -649,11 +673,13 @@ noncomputable def monodromyWeightFiltrationBasis (c : N.JordanChainBasis ι) (w 
         · rintro ⟨_, ⟨q, rfl⟩, rfl⟩; exact ⟨q.1, q.2, rfl⟩
         · rintro ⟨p, hp, rfl⟩; exact ⟨v ⟨p, hp⟩, ⟨⟨p, hp⟩, rfl⟩, rfl⟩
       rw [← hmap] at hx; obtain ⟨z, hz, hzx⟩ := hx; exact Subtype.ext hzx ▸ hz)
+
 /-- Coercing a basis vector of `monodromyWeightFiltrationBasis` to `V` recovers `c.basis q.1`. -/
 @[simp] theorem coe_monodromyWeightFiltrationBasis_apply (c : N.JordanChainBasis ι) (w k : ℤ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) ≤ k}) :
     ((c.monodromyWeightFiltrationBasis w k q : V)) = c.basis q.1 := by
   rw [monodromyWeightFiltrationBasis, Module.Basis.mk_apply]
+
 /-- Unconditional Hard Lefschetz bijectivity of `Gr^{M(N, w)}_{w + r}(N ^ r)` for any `c`. -/
 theorem bijective_lefschetzGradedMap (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     Function.Bijective (lefschetzGradedMap N (N.monodromyWeightFiltration w)
@@ -704,24 +730,28 @@ theorem bijective_lefschetzGradedMap (c : N.JordanChainBasis ι) (w : ℤ) (r : 
         Submodule.subtype_apply]
       have hsub : (N ^ r) x - y.1 = -v := by rw [← huv]; abel
       rw [hsub]; exact neg_mem hv
+
 /-- Unconditional Hard Lefschetz `R`-linear equivalence between `Gr^{M(N, w)}_{w + r} V` and
 `Gr^{M(N, w)}_{w - r} V` for any (possibly infinite) Jordan-chain basis `c`. -/
 noncomputable def lefschetzGradedEquiv (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     LinearMap.filtrationGraded (N.monodromyWeightFiltration w) (w + r) ≃ₗ[R]
       LinearMap.filtrationGraded (N.monodromyWeightFiltration w) (w - r) :=
   LinearEquiv.ofBijective _ (c.bijective_lefschetzGradedMap w r)
+
 /-- Applying `lefschetzGradedEquiv` coincides with `lefschetzGradedMap`. -/
 @[simp] theorem lefschetzGradedEquiv_apply (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (u : LinearMap.filtrationGraded (N.monodromyWeightFiltration w) (w + r)) :
     c.lefschetzGradedEquiv w r u = lefschetzGradedMap N (N.monodromyWeightFiltration w)
       (N.map_monodromyWeightFiltration_le w) w r u := by
   rw [lefschetzGradedEquiv, LinearEquiv.ofBijective_apply]
+
 /-- If `{c.len α | α : ι}` is bounded above in `ℕ`, `N.monodromyWeightFiltration w` is a monodromy
 weight filtration for `N` centered at `w`. -/
 theorem isMonodromyWeightFiltration_of_bddAbove (c : N.JordanChainBasis ι)
     (hbdd : BddAbove (Set.range c.len)) (w : ℤ) :
     LinearMap.IsMonodromyWeightFiltration N w (N.monodromyWeightFiltration w) :=
   isMonodromyWeightFiltration_monodromyWeightFiltration (c.isNilpotent_of_bddAbove hbdd) w
+
 /-- Specialization of `isMonodromyWeightFiltration_of_bddAbove` to `[Finite ι]`. -/
 theorem isMonodromyWeightFiltration [Finite ι] (c : N.JordanChainBasis ι) (w : ℤ) :
     LinearMap.IsMonodromyWeightFiltration N w (N.monodromyWeightFiltration w) :=
@@ -777,6 +807,7 @@ private lemma bilinForm_pow_apply_left {B : LinearMap.BilinForm R V} {N : End R 
       have hL : (N ^ (r + 1)) x = N ((N ^ r) x) := by rw [pow_succ', _root_.mul_apply_eq_comp]
       have hR : (N ^ r) (N y) = (N ^ (r + 1)) y := by rw [← _root_.mul_apply_eq_comp, ← pow_succ]
       rw [hL, hskew, ih (N y), hR]; ring
+
 private lemma bilinForm_pow_apply_right {B : LinearMap.BilinForm R V} {N : End R V}
     (hBN : ∀ x y, B (N x) y + B x (N y) = 0) (r : ℕ) (x y : V) :
     B x ((N ^ r) y) = (-1 : R) ^ r * B ((N ^ r) x) y := by
@@ -838,16 +869,20 @@ def nilpotentBlockFinTwo : End ℚ (Fin 2 → ℚ) where
   toFun v i := if i = 0 then v 1 else 0
   map_add' u v := by ext i; by_cases hi : i = 0 <;> simp [hi]
   map_smul' q v := by ext i; by_cases hi : i = 0 <;> simp [hi]
+
 /-- Evaluation of `nilpotentBlockFinTwo v` at coordinate `0`. -/
 @[simp]
 theorem nilpotentBlockFinTwo_apply_zero (v : Fin 2 → ℚ) : nilpotentBlockFinTwo v 0 = v 1 := by
   simp [nilpotentBlockFinTwo]
+
 /-- Evaluation of `nilpotentBlockFinTwo v` at coordinate `1`. -/
 @[simp] theorem nilpotentBlockFinTwo_apply_one (v : Fin 2 → ℚ) : nilpotentBlockFinTwo v 1 = 0 := by
   simp [nilpotentBlockFinTwo]
+
 /-- `nilpotentBlockFinTwo` is nonzero. -/
 theorem nilpotentBlockFinTwo_ne_zero : nilpotentBlockFinTwo ≠ 0 := by
   intro h; have h1 := congrFun (LinearMap.congr_fun h (fun _ ↦ 1)) 0; norm_num at h1
+
 /-- The square of `nilpotentBlockFinTwo` is zero. -/
 @[simp] theorem nilpotentBlockFinTwo_sq : nilpotentBlockFinTwo ^ 2 = 0 := by
   ext v i; fin_cases i <;> simp [sq]

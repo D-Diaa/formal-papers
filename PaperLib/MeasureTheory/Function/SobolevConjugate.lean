@@ -50,31 +50,39 @@ namespace PaperLib.MeasureTheory
 section SobolevConjugateExponent
 /-- The Sobolev conjugate exponent `N * p / (N - p)` in dimension `N`. -/
 def sobolevConjugateExp (N : ℕ) (p : ℝ) : ℝ := (N : ℝ) * p / ((N : ℝ) - p)
+
 theorem sobolevConjugateExp_def (N : ℕ) (p : ℝ) :
     sobolevConjugateExp N p = (N : ℝ) * p / ((N : ℝ) - p) := (rfl)
+
 @[simp, grind =] theorem sobolevConjugateExp_zero (N : ℕ) : sobolevConjugateExp N 0 = 0 := by
   simp [sobolevConjugateExp_def]
+
 /-- Positivity of `sobolevConjugateExp N p` for `0 < p < N`. -/
 theorem sobolevConjugateExp_pos {N : ℕ} {p : ℝ} (hp : 0 < p) (hpN : p < (N : ℝ)) :
     0 < sobolevConjugateExp N p := div_pos (mul_pos (lt_trans hp hpN) hp) (sub_pos.2 hpN)
+
 /-- Strict enlargement `p < sobolevConjugateExp N p` for `0 < p < N`. -/
 theorem lt_sobolevConjugateExp {N : ℕ} {p : ℝ} (hp : 0 < p) (hpN : p < (N : ℝ)) :
     p < sobolevConjugateExp N p := by
   rw [sobolevConjugateExp_def, lt_div_iff₀ (sub_pos.2 hpN)]; nlinarith
+
 /-- For `1 ≤ p < N`, the Sobolev conjugate exponent strictly exceeds `1`. -/
 theorem one_lt_sobolevConjugateExp {N : ℕ} {p : ℝ} (hp : 1 ≤ p) (hpN : p < (N : ℝ)) :
     1 < sobolevConjugateExp N p :=
   lt_of_le_of_lt hp (lt_sobolevConjugateExp (lt_of_lt_of_le zero_lt_one hp) hpN)
+
 /-- Strict monotonicity of `sobolevConjugateExp N` on `(0, N)`. -/
 theorem sobolevConjugateExp_strictMono {N : ℕ} {p q : ℝ} (hp : 0 < p) (hpq : p < q)
     (hqN : q < (N : ℝ)) : sobolevConjugateExp N p < sobolevConjugateExp N q := by
   rw [sobolevConjugateExp_def, sobolevConjugateExp_def,
     div_lt_div_iff₀ (sub_pos.2 (lt_trans hpq hqN)) (sub_pos.2 hqN)]
   nlinarith [mul_pos (sq_pos_of_pos (lt_trans (lt_trans hp hpq) hqN)) (sub_pos.2 hpq)]
+
 /-- Monotonicity of `sobolevConjugateExp N` on `(0, N)`. -/
 theorem sobolevConjugateExp_mono {N : ℕ} {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q)
     (hqN : q < (N : ℝ)) : sobolevConjugateExp N p ≤ sobolevConjugateExp N q :=
   (eq_or_lt_of_le hpq).elim (· ▸ le_rfl) fun h ↦ (sobolevConjugateExp_strictMono hp h hqN).le
+
 /-- Reciprocal identity `(sobolevConjugateExp N p)⁻¹ = p⁻¹ - (N : ℝ)⁻¹` for `0 < p < N`. -/
 theorem inv_sobolevConjugateExp_eq {N : ℕ} {p : ℝ} (hp : 0 < p) (hpN : p < (N : ℝ)) :
     (sobolevConjugateExp N p)⁻¹ = p⁻¹ - (N : ℝ)⁻¹ := by
@@ -85,67 +93,90 @@ section Definitions
 /-- The inverse of the Donaldson–Trudinger Sobolev conjugate $N$-function in dimension `N`. -/
 def sobolevConjugateInv (N : ℕ) (Φ : ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..|s|, nFunctionInv Φ τ * τ ^ (-(((N : ℝ) + 1) / (N : ℝ)))
+
 theorem sobolevConjugateInv_def (N : ℕ) (Φ : ℝ → ℝ) (s : ℝ) : sobolevConjugateInv N Φ s =
     ∫ τ in (0 : ℝ)..|s|, nFunctionInv Φ τ * τ ^ (-(((N : ℝ) + 1) / (N : ℝ))) := (rfl)
+
 @[simp, grind =] theorem sobolevConjugateInv_zero (N : ℕ) (Φ : ℝ → ℝ) :
     sobolevConjugateInv N Φ 0 = 0 := by simp [sobolevConjugateInv_def]
+
 @[simp, grind =] theorem sobolevConjugateInv_neg (N : ℕ) (Φ : ℝ → ℝ) (s : ℝ) :
     sobolevConjugateInv N Φ (-s) = sobolevConjugateInv N Φ s := by simp [sobolevConjugateInv_def]
+
 @[simp, grind =] theorem sobolevConjugateInv_abs (N : ℕ) (Φ : ℝ → ℝ) (s : ℝ) :
     sobolevConjugateInv N Φ |s| = sobolevConjugateInv N Φ s := by simp [sobolevConjugateInv_def]
+
 theorem sobolevConjugateInv_of_nonneg (N : ℕ) (Φ : ℝ → ℝ) {s : ℝ} (hs : 0 ≤ s) :
     sobolevConjugateInv N Φ s =
       ∫ τ in (0 : ℝ)..s, nFunctionInv Φ τ * τ ^ (-(((N : ℝ) + 1) / (N : ℝ))) := by
   rw [sobolevConjugateInv_def, abs_of_nonneg hs]
+
 /-- The Donaldson–Trudinger Sobolev conjugate $N$-function `Φ_*` in dimension `N`. -/
 def sobolevConjugate (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t = 0 then 0 else sSup {s : ℝ | 0 ≤ s ∧ sobolevConjugateInv N Φ s ≤ |t|}
+
 theorem sobolevConjugate_def (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : sobolevConjugate N Φ t =
     if t = 0 then 0 else sSup {s : ℝ | 0 ≤ s ∧ sobolevConjugateInv N Φ s ≤ |t|} := (rfl)
+
 @[simp, grind =] theorem sobolevConjugate_zero (N : ℕ) (Φ : ℝ → ℝ) :
     sobolevConjugate N Φ 0 = 0 := by simp [sobolevConjugate_def]
+
 @[simp, grind =] theorem sobolevConjugate_neg (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevConjugate N Φ (-t) = sobolevConjugate N Φ t := by simp [sobolevConjugate_def]
+
 theorem sobolevConjugate_even (N : ℕ) (Φ : ℝ → ℝ) : Function.Even (sobolevConjugate N Φ) :=
   sobolevConjugate_neg N Φ
+
 @[simp, grind =] theorem sobolevConjugate_abs (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevConjugate N Φ |t| = sobolevConjugate N Φ t := by simp [sobolevConjugate_def]
+
 /-- The density `ϕ_*` generating `sobolevConjugate N Φ` via `t * ϕ_*(t) = Φ_*'(t)` on `(0, ∞)`. -/
 def sobolevConjugateDensity (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if 0 < t then (sobolevConjugate N Φ t) ^ (((N : ℝ) + 1) / (N : ℝ)) /
     (t * nFunctionInv Φ (sobolevConjugate N Φ t)) else 0
+
 theorem sobolevConjugateDensity_def (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : sobolevConjugateDensity N Φ t =
     if 0 < t then (sobolevConjugate N Φ t) ^ (((N : ℝ) + 1) / (N : ℝ)) /
       (t * nFunctionInv Φ (sobolevConjugate N Φ t)) else 0 := (rfl)
+
 theorem sobolevConjugateDensity_of_nonpos (N : ℕ) (Φ : ℝ → ℝ) {t : ℝ} (ht : t ≤ 0) :
     sobolevConjugateDensity N Φ t = 0 := ite_eq_right_iff.2 fun h ↦ absurd h (not_lt.2 ht)
+
 /-- The Donaldson–Trudinger $C^1$ power transform `(sobolevConjugate N Φ t) ^ ((N - 1) / N)`. -/
 def sobolevPowerTransform (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   (sobolevConjugate N Φ t) ^ (((N : ℝ) - 1) / (N : ℝ))
+
 theorem sobolevPowerTransform_def (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevPowerTransform N Φ t = (sobolevConjugate N Φ t) ^ (((N : ℝ) - 1) / (N : ℝ)) := (rfl)
+
 @[simp, grind =] theorem sobolevPowerTransform_neg (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevPowerTransform N Φ (-t) = sobolevPowerTransform N Φ t := by
   simp [sobolevPowerTransform_def]
+
 @[simp, grind =] theorem sobolevPowerTransform_abs (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevPowerTransform N Φ |t| = sobolevPowerTransform N Φ t := by
   simp [sobolevPowerTransform_def]
+
 /-- For `2 ≤ N`, `sobolevPowerTransform N Φ 0 = 0`. -/
 theorem sobolevPowerTransform_zero {N : ℕ} (hN : 2 ≤ N) (Φ : ℝ → ℝ) :
     sobolevPowerTransform N Φ 0 = 0 := by
   have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (lt_of_lt_of_le one_lt_two hN)
   rw [sobolevPowerTransform_def, sobolevConjugate_zero,
     Real.zero_rpow (div_pos (sub_pos.2 hN1) (lt_trans zero_lt_one hN1)).ne']
+
 /-- Explicit global derivative of `sobolevPowerTransform N Φ`. -/
 def sobolevPowerTransformDeriv (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t = 0 then 0 else (if 0 < t then (1 : ℝ) else -1) * (((N : ℝ) - 1) / (N : ℝ)) *
     (sobolevConjugate N Φ t / nFunctionInv Φ (sobolevConjugate N Φ t))
+
 theorem sobolevPowerTransformDeriv_def (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevPowerTransformDeriv N Φ t = if t = 0 then 0 else (if 0 < t then (1 : ℝ) else -1) *
       (((N : ℝ) - 1) / (N : ℝ)) *
       (sobolevConjugate N Φ t / nFunctionInv Φ (sobolevConjugate N Φ t)) := (rfl)
+
 @[simp, grind =] theorem sobolevPowerTransformDeriv_zero (N : ℕ) (Φ : ℝ → ℝ) :
     sobolevPowerTransformDeriv N Φ 0 = 0 := by simp [sobolevPowerTransformDeriv_def]
+
 theorem sobolevPowerTransformDeriv_neg (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
     sobolevPowerTransformDeriv N Φ (-t) = -sobolevPowerTransformDeriv N Φ t := by
   rw [sobolevPowerTransformDeriv_def, sobolevPowerTransformDeriv_def]
@@ -153,9 +184,11 @@ theorem sobolevPowerTransformDeriv_neg (N : ℕ) (Φ : ℝ → ℝ) (t : ℝ) :
   · simp [ht.ne, not_lt.2 ht.le, neg_pos.2 ht]
   · simp
   · simp [ht.ne', ht, not_lt.2 (neg_nonpos.2 ht.le)]
+
 private lemma nFunctionInv_pos_of_pos {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {s : ℝ} (hs : 0 < s) :
     0 < nFunctionInv Φ s := by
   simpa [nFunctionInv_zero] using hΦ.strictMonoOn_nFunctionInv le_rfl hs.le hs
+
 private lemma monotoneOn_div_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     MonotoneOn (fun s : ℝ ↦ s / nFunctionInv Φ s) (Ioi 0) := fun s₁ hs₁ s₂ hs₂ h12 ↦ by
   have hu₁ := nFunctionInv_pos_of_pos hΦ hs₁; have hu₂ := nFunctionInv_pos_of_pos hΦ hs₂
@@ -165,6 +198,7 @@ private lemma monotoneOn_div_nFunctionInv {Φ : ℝ → ℝ} (hΦ : IsNFunction 
   have hmul := mul_le_mul_of_nonneg_right hsec hu₂.le
   rw [div_mul_eq_mul_div, div_mul_cancel₀ _ hu₂.ne', mul_comm (nFunctionInv Φ s₁)] at hmul
   exact (div_le_div_iff₀ hu₁ hu₂).2 hmul
+
 private lemma tendsto_div_nFunctionInv_zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     Tendsto (fun s : ℝ ↦ s / nFunctionInv Φ s) (𝓝[>] 0) (𝓝 0) :=
   (hΦ.tendsto_div_nhdsWithin_zero.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
@@ -173,22 +207,27 @@ private lemma tendsto_div_nFunctionInv_zero {Φ : ℝ → ℝ} (hΦ : IsNFunctio
     (eventually_nhdsWithin_of_forall fun _ hs ↦ nFunctionInv_pos_of_pos hΦ hs))).congr'
     (eventually_nhdsWithin_of_forall fun s hs ↦ by
       dsimp only [Function.comp_apply]; rw [hΦ.apply_nFunctionInv hs.le])
+
 private lemma exp_sub_add_one_eq_inv {N : ℕ} {p : ℝ} (hp : 0 < p) (hpN : p < (N : ℝ)) :
     1 / p - ((N : ℝ) + 1) / (N : ℝ) + 1 = (sobolevConjugateExp N p)⁻¹ := by
   rw [inv_sobolevConjugateExp_eq hp hpN]; field_simp [hp.ne', (lt_trans hp hpN).ne']; ring
+
 private lemma exp_sub_gt_neg_one {N : ℕ} {p : ℝ} (hp : 0 < p) (hpN : p < (N : ℝ)) :
     -1 < 1 / p - ((N : ℝ) + 1) / (N : ℝ) := by
   linarith [exp_sub_add_one_eq_inv hp hpN, inv_pos.2 (sobolevConjugateExp_pos hp hpN)]
+
 private lemma integral_rpow_zero_one_eq_sobolevConjugateExp {N : ℕ} {p : ℝ} (hp : 0 < p)
     (hpN : p < (N : ℝ)) :
     ∫ u in (0 : ℝ)..1, u ^ (1 / p - ((N : ℝ) + 1) / (N : ℝ)) = sobolevConjugateExp N p := by
   rw [integral_rpow (Or.inl (exp_sub_gt_neg_one hp hpN)), Real.one_rpow, Real.zero_rpow
     (by linarith [exp_sub_gt_neg_one hp hpN]), sub_zero, exp_sub_add_one_eq_inv hp hpN, one_div,
     inv_inv]
+
 private lemma continuousOn_sobolevConjugateInv_integrand {N : ℕ} {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) :
     ContinuousOn (fun τ : ℝ ↦ nFunctionInv Φ τ * τ ^ (-(((N : ℝ) + 1) / (N : ℝ)))) (Ioi 0) :=
   hΦ.continuous_nFunctionInv.continuousOn.mul
     (ContinuousOn.rpow_const continuousOn_id fun _ hx ↦ Or.inl (ne_of_gt hx))
+
 private lemma sobolevConjugateInv_eq_mul_integral_unit {N : ℕ} {Φ : ℝ → ℝ} (hN : (N : ℝ) ≠ 0)
     {s : ℝ} (hs : 0 < s) : sobolevConjugateInv N Φ s = s ^ (-(1 / (N : ℝ))) *
       ∫ u in (0 : ℝ)..1, nFunctionInv Φ (s * u) * u ^ (-(((N : ℝ) + 1) / (N : ℝ))) := by
@@ -233,6 +272,7 @@ theorem intervalIntegrable_sobolevConjugateInv_integrand {a b : ℝ} (ha : 0 ≤
       show τ ^ (1 / m - ((N : ℝ) + 1) / (N : ℝ)) = τ ^ (1 / m) * τ ^ (-(((N : ℝ) + 1) / (N : ℝ))) by
         rw [← Real.rpow_add hτ.1, sub_eq_add_neg]]; ring
   exact (h0 a ha).symm.trans (h0 b hb)
+
 /-- Two-sided comparison `ℓ* * s^(-1/N) * Φ⁻¹(s) ≤ Φ_*⁻¹(s) ≤ m* * s^(-1/N) * Φ⁻¹(s)` (`s > 0`). -/
 theorem sobolevConjugateInv_bounds {s : ℝ} (hs : 0 < s) :
     sobolevConjugateExp N ℓ * (s ^ (-(1 / (N : ℝ))) * nFunctionInv Φ s) ≤
@@ -278,6 +318,7 @@ theorem sobolevConjugateInv_bounds {s : ℝ} (hs : 0 < s) :
   have hs_nn := Real.rpow_nonneg hs.le (-(1 / (N : ℝ)))
   exact ⟨by nlinarith [mul_le_mul_of_nonneg_left hlo hs_nn],
     by nlinarith [mul_le_mul_of_nonneg_left hhi hs_nn]⟩
+
 /-- Exact derivative of `sobolevConjugateInv N Φ` at every `s > 0`. -/
 theorem hasDerivAt_sobolevConjugateInv {s : ℝ} (hs : 0 < s) : HasDerivAt (sobolevConjugateInv N Φ)
     (nFunctionInv Φ s * s ^ (-(((N : ℝ) + 1) / (N : ℝ)))) s :=
@@ -288,6 +329,7 @@ theorem hasDerivAt_sobolevConjugateInv {s : ℝ} (hs : 0 < s) : HasDerivAt (sobo
     ((continuousOn_sobolevConjugateInv_integrand hΦ).continuousAt
       (Ioi_mem_nhds hs))).congr_of_eventuallyEq
     (Eventually.mono (Ioi_mem_nhds hs) fun _ hx ↦ sobolevConjugateInv_of_nonneg N Φ hx.le)
+
 /-- Simonenko differential bounds `(1 / m*) * Φ_*⁻¹(s) ≤ s * (Φ_*⁻¹)'(s) ≤ (1 / ℓ*) * Φ_*⁻¹(s)`. -/
 theorem sobolevConjugateInv_deriv_bounds {s : ℝ} (hs : 0 < s) :
     1 / sobolevConjugateExp N m * sobolevConjugateInv N Φ s ≤
@@ -304,6 +346,7 @@ theorem sobolevConjugateInv_deriv_bounds {s : ℝ} (hs : 0 < s) :
       inv_mul_le_iff₀ (sobolevConjugateExp_pos hm hmN)],
     by rwa [one_div (sobolevConjugateExp N ℓ),
       le_inv_mul_iff₀ (sobolevConjugateExp_pos hℓ (lt_of_le_of_lt hℓm hmN))]⟩
+
 /-- Nonnegativity of `sobolevConjugateInv N Φ` on `ℝ`. -/
 theorem sobolevConjugateInv_nonneg (s : ℝ) : 0 ≤ sobolevConjugateInv N Φ s := by
   rw [← sobolevConjugateInv_abs]
@@ -311,16 +354,19 @@ theorem sobolevConjugateInv_nonneg (s : ℝ) : 0 ≤ sobolevConjugateInv N Φ s 
   exact le_trans (mul_nonneg (sobolevConjugateExp_pos hℓ (lt_of_le_of_lt hℓm hmN)).le
     (mul_nonneg (Real.rpow_nonneg hpos.le _) (hΦ.nFunctionInv_nonneg _)))
     (sobolevConjugateInv_bounds hΦ hℓ hℓm hmN hsc hpos).1
+
 /-- Strict positivity of `sobolevConjugateInv N Φ s` for every `s ≠ 0`. -/
 theorem sobolevConjugateInv_pos {s : ℝ} (hs : s ≠ 0) : 0 < sobolevConjugateInv N Φ s := by
   rw [← sobolevConjugateInv_abs]; have habs : 0 < |s| := abs_pos.2 hs
   exact lt_of_lt_of_le (mul_pos (sobolevConjugateExp_pos hℓ (lt_of_le_of_lt hℓm hmN))
     (mul_pos (Real.rpow_pos_of_pos habs _) (nFunctionInv_pos_of_pos hΦ habs)))
     (sobolevConjugateInv_bounds hΦ hℓ hℓm hmN hsc habs).1
+
 /-- Zero-set characterization: `sobolevConjugateInv N Φ s = 0 ↔ s = 0`. -/
 theorem sobolevConjugateInv_eq_zero_iff (s : ℝ) : sobolevConjugateInv N Φ s = 0 ↔ s = 0 :=
   ⟨fun h ↦ by_contra fun hs ↦ (sobolevConjugateInv_pos hΦ hℓ hℓm hmN hsc hs).ne' h,
     fun h ↦ by rw [h, sobolevConjugateInv_zero]⟩
+
 /-- Strict monotonicity of `sobolevConjugateInv N Φ` on `[0, ∞)`. -/
 theorem strictMonoOn_sobolevConjugateInv : StrictMonoOn (sobolevConjugateInv N Φ) (Ici 0) := by
   have hd := fun {x : ℝ} (hx : 0 < x) ↦ hasDerivAt_sobolevConjugateInv hΦ hℓ hℓm hmN hsc hx
@@ -331,6 +377,7 @@ theorem strictMonoOn_sobolevConjugateInv : StrictMonoOn (sobolevConjugateInv N �
   intro a ha b _ hab; rcases eq_or_lt_of_le ha with rfl | ha_pos
   · rw [sobolevConjugateInv_zero]; exact sobolevConjugateInv_pos hΦ hℓ hℓm hmN hsc hab.ne'
   · exact hpos ha_pos (lt_trans ha_pos hab) hab
+
 /-- Global continuity of `sobolevConjugateInv N Φ` on `ℝ`. -/
 @[fun_prop] theorem continuous_sobolevConjugateInv : Continuous (sobolevConjugateInv N Φ) := by
   have hcont_Ici : ContinuousOn (sobolevConjugateInv N Φ) (Ici 0) := fun s hs ↦ by
@@ -342,6 +389,7 @@ theorem strictMonoOn_sobolevConjugateInv : StrictMonoOn (sobolevConjugateInv N �
       ⟨mem_Ici.1 hs, by linarith⟩).mono_of_mem_nhdsWithin
       (inter_mem_nhdsWithin (Ici 0) (Iic_mem_nhds (by linarith)))
   exact (hcont_Ici.comp_continuous continuous_abs abs_nonneg).congr (sobolevConjugateInv_abs N Φ)
+
 /-- Coercivity: `sobolevConjugateInv N Φ s → +∞` as `s → +∞`. -/
 theorem tendsto_sobolevConjugateInv_atTop : Tendsto (sobolevConjugateInv N Φ) atTop atTop := by
   have hm := lt_of_lt_of_le hℓ hℓm; have hN : (N : ℝ) ≠ 0 := (lt_trans hm hmN).ne'
@@ -363,23 +411,27 @@ theorem tendsto_sobolevConjugateInv_atTop : Tendsto (sobolevConjugateInv N Φ) a
         linear_combination (sobolevConjugateExp N ℓ * nFunctionInv Φ 1) * hpow.symm
     _ ≤ sobolevConjugateInv N Φ s := (by simpa [mul_assoc] using h2 : _ ≤ _).trans
         (sobolevConjugateInv_bounds hΦ hℓ hℓm hmN hsc hs_pos).1
+
 /-- Surjectivity of `sobolevConjugateInv N Φ` from `[0, ∞)` onto `[0, ∞)`. -/
 theorem surjOn_sobolevConjugateInv_Ici : SurjOn (sobolevConjugateInv N Φ) (Ici 0) (Ici 0) := by
   have h := intermediate_value_Ici (a := (0 : ℝ))
     (continuous_sobolevConjugateInv hΦ hℓ hℓm hmN hsc).continuousOn
     (tendsto_sobolevConjugateInv_atTop hΦ hℓ hℓm hmN hsc)
   rwa [sobolevConjugateInv_zero] at h
+
 private lemma bddAbove_sobolevConjugate_sublevel (t : ℝ) :
     BddAbove {s : ℝ | 0 ≤ s ∧ sobolevConjugateInv N Φ s ≤ |t|} := by
   obtain ⟨M, hM⟩ := eventually_atTop.1
     (Filter.tendsto_atTop.1 (tendsto_sobolevConjugateInv_atTop hΦ hℓ hℓm hmN hsc) (|t| + 1))
   refine ⟨max M 0, fun s hs ↦ ?_⟩; by_contra hgt; push Not at hgt
   linarith [hM s (le_trans (le_max_left M 0) hgt.le), hs.2]
+
 /-- Nonnegativity of `sobolevConjugate N Φ` on `ℝ`. -/
 theorem sobolevConjugate_nonneg (t : ℝ) : 0 ≤ sobolevConjugate N Φ t := by
   rw [sobolevConjugate_def]; split_ifs with ht; · exact le_rfl
   exact le_csSup (bddAbove_sobolevConjugate_sublevel hΦ hℓ hℓm hmN hsc t)
     ⟨le_rfl, by rw [sobolevConjugateInv_zero]; exact abs_nonneg t⟩
+
 /-- Right-inverse identity: `sobolevConjugateInv N Φ (sobolevConjugate N Φ t) = |t|`. -/
 theorem sobolevConjugateInv_sobolevConjugate (t : ℝ) :
     sobolevConjugateInv N Φ (sobolevConjugate N Φ t) = |t| := by
@@ -391,6 +443,7 @@ theorem sobolevConjugateInv_sobolevConjugate (t : ℝ) :
     (le_csSup (bddAbove_sobolevConjugate_sublevel hΦ hℓ hℓm hmN hsc t) ⟨hs₀, heq.le⟩)
   by_contra hgt; push Not at hgt
   linarith [strictMonoOn_sobolevConjugateInv hΦ hℓ hℓm hmN hsc hs₀ hs.1 hgt, hs.2]
+
 /-- Left-inverse identity: `sobolevConjugate N Φ (sobolevConjugateInv N Φ s) = |s|`. -/
 theorem sobolevConjugate_sobolevConjugateInv (s : ℝ) :
     sobolevConjugate N Φ (sobolevConjugateInv N Φ s) = |s| :=
@@ -398,6 +451,7 @@ theorem sobolevConjugate_sobolevConjugateInv (s : ℝ) :
     (sobolevConjugate_nonneg hΦ hℓ hℓm hmN hsc _) (abs_nonneg s)
     (by rw [sobolevConjugateInv_sobolevConjugate hΦ hℓ hℓm hmN hsc,
       abs_of_nonneg (sobolevConjugateInv_nonneg hΦ hℓ hℓm hmN hsc s), sobolevConjugateInv_abs])
+
 /-- Strict monotonicity of `sobolevConjugate N Φ` on `[0, ∞)`. -/
 theorem strictMonoOn_sobolevConjugate : StrictMonoOn (sobolevConjugate N Φ) (Ici 0) :=
     fun a ha b hb hab ↦ by
@@ -407,14 +461,17 @@ theorem strictMonoOn_sobolevConjugate : StrictMonoOn (sobolevConjugate N Φ) (Ic
   rw [sobolevConjugateInv_sobolevConjugate hΦ hℓ hℓm hmN hsc,
     sobolevConjugateInv_sobolevConjugate hΦ hℓ hℓm hmN hsc, abs_of_nonneg ha, abs_of_nonneg hb] at h
   linarith
+
 /-- Strict positivity of `sobolevConjugate N Φ t` for every `t ≠ 0`. -/
 theorem sobolevConjugate_pos {t : ℝ} (ht : t ≠ 0) : 0 < sobolevConjugate N Φ t := by
   rw [← sobolevConjugate_abs, ← sobolevConjugate_zero N Φ]
   exact strictMonoOn_sobolevConjugate hΦ hℓ hℓm hmN hsc le_rfl (abs_nonneg t) (abs_pos.2 ht)
+
 /-- Zero-set characterization: `sobolevConjugate N Φ t = 0 ↔ t = 0`. -/
 theorem sobolevConjugate_eq_zero_iff (t : ℝ) : sobolevConjugate N Φ t = 0 ↔ t = 0 :=
   ⟨fun h ↦ by_contra fun ht ↦ (sobolevConjugate_pos hΦ hℓ hℓm hmN hsc ht).ne' h,
     fun h ↦ by rw [h, sobolevConjugate_zero]⟩
+
 /-- Global continuity of `sobolevConjugate N Φ` on `ℝ`. -/
 @[fun_prop] theorem continuous_sobolevConjugate : Continuous (sobolevConjugate N Φ) := by
   let g : ℝ → ℝ := fun t ↦ if t < 0 then t else sobolevConjugate N Φ t
@@ -431,6 +488,7 @@ theorem sobolevConjugate_eq_zero_iff (t : ℝ) : sobolevConjugate N Φ t = 0 ↔
         sobolevConjugate_sobolevConjugateInv hΦ hℓ hℓm hmN hsc, abs_of_nonneg hy]⟩
   exact ((hg_mono.continuous_of_surjective hg_surj).comp continuous_abs).congr fun t ↦ by
     simp [g, not_lt.2 (abs_nonneg t)]
+
 /-- Coercivity of `sobolevConjugate N Φ`: `Φ_*(t) → +∞` as `t → +∞`. -/
 theorem tendsto_sobolevConjugate_atTop : Tendsto (sobolevConjugate N Φ) atTop atTop :=
   Filter.tendsto_atTop.2 fun M ↦ eventually_atTop.2
@@ -440,6 +498,7 @@ theorem tendsto_sobolevConjugate_atTop : Tendsto (sobolevConjugate N Φ) atTop a
         hnn (le_trans hnn ht) ht
       rw [sobolevConjugate_sobolevConjugateInv hΦ hℓ hℓm hmN hsc,
         abs_of_nonneg (le_max_right M 0)] at hle; linarith [le_max_left M 0]⟩
+
 /-- Exact derivative of `sobolevConjugate N Φ` at every `t > 0`. -/
 theorem hasDerivAt_sobolevConjugate {t : ℝ} (ht : 0 < t) :
     HasDerivAt (sobolevConjugate N Φ) ((sobolevConjugate N Φ t) ^ (((N : ℝ) + 1) / (N : ℝ)) /
@@ -451,12 +510,14 @@ theorem hasDerivAt_sobolevConjugate {t : ℝ} (ht : 0 < t) :
     (Eventually.mono (Ioi_mem_nhds ht) fun y hy ↦ by
       rw [sobolevConjugateInv_sobolevConjugate hΦ hℓ hℓm hmN hsc, abs_of_pos hy]) using 1
   rw [mul_inv, Real.rpow_neg hs.le, inv_inv, div_eq_mul_inv, mul_comm]
+
 private lemma tendsto_sobolevConjugate_nhdsNE_zero :
     Tendsto (sobolevConjugate N Φ) (𝓝[≠] 0) (𝓝[>] 0) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
     (by simpa [sobolevConjugate_zero] using ((continuous_sobolevConjugate hΦ hℓ hℓm hmN
       hsc).continuousAt (x := (0 : ℝ))).tendsto.mono_left (nhdsWithin_le_nhds (s := ({0}ᶜ))))
     (eventually_nhdsWithin_of_forall fun _ hx ↦ sobolevConjugate_pos hΦ hℓ hℓm hmN hsc hx)
+
 private lemma mul_sobolevConjugateDensity_eq {t : ℝ} (ht : 0 < t) :
     t * sobolevConjugateDensity N Φ t = (sobolevConjugate N Φ t /
       nFunctionInv Φ (sobolevConjugate N Φ t)) * (sobolevConjugate N Φ t) ^ (1 / (N : ℝ)) := by
@@ -466,6 +527,7 @@ private lemma mul_sobolevConjugateDensity_eq {t : ℝ} (ht : 0 < t) :
     mul_div_mul_left _ _ ht.ne', show s ^ (((N : ℝ) + 1) / (N : ℝ)) = s * s ^ (1 / (N : ℝ)) by
       rw [show ((N : ℝ) + 1) / (N : ℝ) = 1 + 1 / (N : ℝ) by field_simp [hN],
         Real.rpow_add hs, Real.rpow_one], mul_div_right_comm]
+
 /-- Strict monotonicity of `t ↦ t * sobolevConjugateDensity N Φ t` on `(0, ∞)`. -/
 theorem strictMonoOn_mul_sobolevConjugateDensity :
     StrictMonoOn (fun t ↦ t * sobolevConjugateDensity N Φ t) (Ioi 0) := fun a ha b hb hab ↦ by
@@ -479,6 +541,7 @@ theorem strictMonoOn_mul_sobolevConjugateDensity :
     (Real.rpow_pos_of_pos hsa _).le).trans_lt (mul_lt_mul_of_pos_left
       (Real.rpow_lt_rpow hsa.le hsab (one_div_pos.2 hN))
       (div_pos hsb (nFunctionInv_pos_of_pos hΦ hsb)))
+
 /-- `sobolevConjugateDensity N Φ` is an $N$-function density (`0 < ℓ ≤ m < N`). -/
 theorem isNFunctionDensity_sobolevConjugateDensity :
     IsNFunctionDensity (sobolevConjugateDensity N Φ) := by
@@ -514,6 +577,7 @@ theorem isNFunctionDensity_sobolevConjugateDensity :
       hs_top).eventually (eventually_ge_atTop (1 : ℝ))] with t ht h2ge
     have hs := sobolevConjugate_pos hΦ hℓ hℓm hmN hsc ht.ne'
     exact le_mul_of_one_le_right (div_nonneg hs.le (nFunctionInv_pos_of_pos hΦ hs).le) h2ge
+
 /-- Density representation `Φ_* = nFunctionOfDensity ϕ_*` (`sobolevConjugateDensity N Φ`). -/
 theorem sobolevConjugate_eq_nFunctionOfDensity :
     sobolevConjugate N Φ = nFunctionOfDensity (sobolevConjugateDensity N Φ) := by
@@ -532,10 +596,12 @@ theorem sobolevConjugate_eq_nFunctionOfDensity :
   rw [sobolevConjugate_zero, nFunctionOfDensity_zero, sub_self, sub_zero, sub_zero, eq_comm,
     div_eq_zero_iff] at hc
   exact sub_eq_zero.1 (hc.resolve_right ht_pos.ne')
+
 /-- **The Donaldson–Trudinger Sobolev conjugate `sobolevConjugate N Φ` is an $N$-function.** -/
 theorem isNFunction_sobolevConjugate : IsNFunction (sobolevConjugate N Φ) := by
   rw [sobolevConjugate_eq_nFunctionOfDensity hΦ hℓ hℓm hmN hsc]
   exact (isNFunctionDensity_sobolevConjugateDensity hΦ hℓ hℓm hmN hsc).isNFunction
+
 /-- **Simonenko index bounds for `sobolevConjugate N Φ`** with exponents `(ℓ*, m*)`. -/
 theorem hasSimonenkoBounds_sobolevConjugate : HasSimonenkoBounds (sobolevConjugateDensity N Φ)
     (sobolevConjugate N Φ) (sobolevConjugateExp N ℓ) (sobolevConjugateExp N m) := by
@@ -559,6 +625,7 @@ theorem hasSimonenkoBounds_sobolevConjugate : HasSimonenkoBounds (sobolevConjuga
   exact ⟨by rw [mul_div_assoc', le_div_iff₀ hfac_pos]
             linarith [mul_le_mul_of_nonneg_right hlo hs.le],
     by rw [mul_div_assoc', div_le_iff₀ hfac_pos]; linarith [mul_le_mul_of_nonneg_right hhi hs.le]⟩
+
 /-- **Fukagai–Narukawa scaling bounds for `sobolevConjugate N Φ`** with exponents `(ℓ*, m*)`. -/
 theorem hasScalingBounds_sobolevConjugate : HasScalingBounds (sobolevConjugate N Φ)
     (sobolevConjugateExp N ℓ) (sobolevConjugateExp N m) := by
@@ -567,11 +634,13 @@ theorem hasScalingBounds_sobolevConjugate : HasScalingBounds (sobolevConjugate N
   rw [heq] at hsim ⊢
   exact (isNFunctionDensity_sobolevConjugateDensity hΦ hℓ hℓm hmN hsc).hasScalingBounds
     (sobolevConjugateExp_pos hℓ (lt_of_le_of_lt hℓm hmN)) (sobolevConjugateExp_mono hℓ hℓm hmN) hsim
+
 /-- Global `Δ₂` condition for `sobolevConjugate N Φ`. -/
 theorem satisfiesDelta2_toYoungFunction_sobolevConjugate :
     SatisfiesDelta2 (toYoungFunction (sobolevConjugate N Φ)) :=
   (hasScalingBounds_sobolevConjugate hΦ hℓ hℓm hmN hsc).satisfiesDelta2
     (isNFunction_sobolevConjugate hΦ hℓ hℓm hmN hsc) (sobolevConjugateExp_mono hℓ hℓm hmN)
+
 private lemma hasDerivAt_sobolevPowerTransform_pos {t : ℝ} (ht : 0 < t) :
     HasDerivAt (sobolevPowerTransform N Φ) ((((N : ℝ) - 1) / (N : ℝ)) *
       (sobolevConjugate N Φ t / nFunctionInv Φ (sobolevConjugate N Φ t))) t := by
@@ -586,6 +655,7 @@ private lemma hasDerivAt_sobolevPowerTransform_pos {t : ℝ} (ht : 0 < t) :
       field_simp [hN]; ring, Real.rpow_one]
   rw [mul_div_assoc', mul_div_assoc']; congr 1
   linear_combination (((N : ℝ) - 1) / (N : ℝ)) * hrpow.symm
+
 /-- Global continuity of `sobolevPowerTransformDeriv N Φ` on `ℝ`. -/
 @[fun_prop] theorem continuous_sobolevPowerTransformDeriv (hN : 2 ≤ N) :
     Continuous (sobolevPowerTransformDeriv N Φ) := by
@@ -614,6 +684,7 @@ private lemma hasDerivAt_sobolevPowerTransform_pos {t : ℝ} (ht : 0 < t) :
         (((N : ℝ) - 1) / (N : ℝ)))
   · exact (hbase ht.ne').congr (Eventually.mono (Ioi_mem_nhds ht) fun x hx ↦ by
       simp [sobolevPowerTransformDeriv_def, hx.ne', hx])
+
 /-- Global differentiability of `sobolevPowerTransform N Φ` on `ℝ` (`2 ≤ N`, `0 < ℓ ≤ m < N`). -/
 theorem hasDerivAt_sobolevPowerTransform (hN : 2 ≤ N) (t : ℝ) :
     HasDerivAt (sobolevPowerTransform N Φ) (sobolevPowerTransformDeriv N Φ t) t := by
@@ -631,6 +702,7 @@ theorem hasDerivAt_sobolevPowerTransform (hN : 2 ≤ N) (t : ℝ) :
     convert hcomp using 1; simp [sobolevPowerTransformDeriv_def, hy, not_lt.2 hy_neg.le]
   · convert hasDerivAt_sobolevPowerTransform_pos hΦ hℓ hℓm hmN hsc hy_pos using 1
     simp [sobolevPowerTransformDeriv_def, hy, hy_pos]
+
 /-- **Global $C^1$ regularity of `sobolevPowerTransform N Φ` on `ℝ`** (including `ℓ = 1`). -/
 theorem contDiff_one_sobolevPowerTransform (hN : 2 ≤ N) :
     ContDiff ℝ 1 (sobolevPowerTransform N Φ) := by
@@ -639,6 +711,7 @@ theorem contDiff_one_sobolevPowerTransform (hN : 2 ≤ N) :
   rw [show deriv (sobolevPowerTransform N Φ) = sobolevPowerTransformDeriv N Φ from
     funext fun t ↦ (hasDerivAt_sobolevPowerTransform hΦ hℓ hℓm hmN hsc hN t).deriv]
   exact continuous_sobolevPowerTransformDeriv hΦ hℓ hℓm hmN hsc hN
+
 /-- Pointwise Young-secant bound `|Ψ'(t) * v| ≤ ((N - 1) / N) * (Φ_*(t) + Φ(v))`. -/
 theorem abs_sobolevPowerTransformDeriv_mul_le (hN : 2 ≤ N) (t v : ℝ) :
     |sobolevPowerTransformDeriv N Φ t * v| ≤
@@ -655,6 +728,7 @@ theorem abs_sobolevPowerTransformDeriv_mul_le (hN : 2 ≤ N) (t v : ℝ) :
       abs_mul, abs_of_nonneg hexp_nn, abs_of_nonneg (div_nonneg hs.le ha.le)]
     split_ifs <;> simp [mul_assoc]]
   exact mul_le_mul_of_nonneg_left hsec hexp_nn
+
 /-- Unconditional Sobolev growth bound `Φ ((Φ_*(t)) ^ (1 / N) / m* * t) ≤ Φ_*(t)` (`t ≥ 0`). -/
 theorem apply_sobolevConjugate_rpow_mul_le {t : ℝ} (ht : 0 ≤ t) :
     Φ ((sobolevConjugate N Φ t) ^ (1 / (N : ℝ)) / sobolevConjugateExp N m * t) ≤
@@ -676,6 +750,7 @@ theorem apply_sobolevConjugate_rpow_mul_le {t : ℝ} (ht : 0 ≤ t) :
     (mul_nonneg (div_nonneg (Real.rpow_nonneg hs.le _) hms_pos.le) ht_pos.le)
     (hΦ.nFunctionInv_nonneg s) hle_inv
   rwa [hΦ.apply_nFunctionInv hs.le] at hmon
+
 /-- **Unconditional de la Vallée-Poussin superlinearity**: `Φ(t) / Φ_*(t) → 0` as `t → +∞`. -/
 theorem tendsto_div_sobolevConjugate_atTop :
     Tendsto (fun t ↦ Φ t / sobolevConjugate N Φ t) atTop (𝓝 0) := by
@@ -710,6 +785,7 @@ theorem satisfiesDelta2_toYoungFunction_nComplement_sobolevConjugate {N : ℕ} {
   exact ((hasScalingBounds_sobolevConjugate hΦ hℓ hℓm hmN hsc).hasScalingBounds_nComplement
     hΦs hℓs1 hℓsm).satisfiesDelta2 hΦs.nComplement (by
       rw [div_le_div_iff₀ (sub_pos.2 (lt_of_lt_of_le hℓs1 hℓsm)) (sub_pos.2 hℓs1)]; nlinarith)
+
 private lemma div_le_rpow_of_scaling_le_one {Φ A : ℝ → ℝ} {ℓ m a₁ a₂ : ℝ} (hΦ : IsNFunction Φ)
     (hA : IsNFunction A) (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (ha₁ : 0 < a₁) (ha₁₂ : a₁ ≤ a₂)
     (hscΦ : HasScalingBounds Φ ℓ m) (hscA : HasScalingBounds A a₁ a₂) {t : ℝ} (ht0 : 0 < |t|)
@@ -721,6 +797,7 @@ private lemma div_le_rpow_of_scaling_le_one {Φ A : ℝ → ℝ} {ℓ m a₁ a�
   exact (div_le_div₀ (mul_nonneg (Real.rpow_nonneg ht0.le _) (hA.nonneg 1)) hA_le
     (mul_pos (Real.rpow_pos_of_pos ht0 m) (hΦ.pos_of_ne_zero one_ne_zero)) hΦ_ge).trans_eq
     (by rw [Real.rpow_sub ht0 a₁ m]; ring)
+
 private lemma div_le_rpow_of_scaling_one_le {Ψ A : ℝ → ℝ} {p q a₁ a₂ : ℝ} (hΨ : IsNFunction Ψ)
     (hA : IsNFunction A) (hpq : p ≤ q) (ha₁₂ : a₁ ≤ a₂) (hscΨ : HasScalingBounds Ψ p q)
     (hscA : HasScalingBounds A a₁ a₂) {t : ℝ} (ht1 : 1 ≤ |t|) :
@@ -733,6 +810,7 @@ private lemma div_le_rpow_of_scaling_one_le {Ψ A : ℝ → ℝ} {p q a₁ a₂ 
   exact (div_le_div₀ (mul_nonneg (Real.rpow_nonneg ht0.le _) (hA.nonneg 1)) hA_le
     (mul_pos (Real.rpow_pos_of_pos ht0 p) (hΨ.pos_of_ne_zero one_ne_zero)) hΨ_ge).trans_eq
     (by rw [Real.rpow_sub ht0 a₂ p]; ring)
+
 private lemma apply_le_div_mul_of_annulus {Ψ A : ℝ → ℝ} (hΨ : IsNFunction Ψ) (hA : IsNFunction A)
     {r R t : ℝ} (hr : 0 < r) (hrt : r ≤ |t|) (htR : |t| ≤ R) : A t ≤ A R / Ψ r * Ψ t := by
   have hR_pos := lt_of_lt_of_le hr (le_trans hrt htR); have hΨr := hΨ.pos_of_ne_zero hr.ne'
@@ -741,6 +819,7 @@ private lemma apply_le_div_mul_of_annulus {Ψ A : ℝ → ℝ} (hΨ : IsNFunctio
     (mul_le_mul_of_nonneg_left ?_ (hA.pos_of_ne_zero hR_pos.ne').le)
   · rw [← hA.abs t]; exact hA.strictMonoOn_Ici.monotoneOn (abs_nonneg t) hR_pos.le htR
   · rw [← hΨ.abs t]; exact hΨ.strictMonoOn_Ici.monotoneOn hr.le (abs_nonneg t) hrt
+
 /-- Vanishing ratio near `0` when the lower index `a₁` of `A` strictly exceeds `m`. -/
 theorem tendsto_div_nhdsWithin_zero_of_scaling_lt {Φ A : ℝ → ℝ} {ℓ m a₁ a₂ : ℝ}
     (hΦ : IsNFunction Φ) (hA : IsNFunction A) (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (hma₁ : m < a₁)
@@ -758,6 +837,7 @@ theorem tendsto_div_nhdsWithin_zero_of_scaling_lt {Φ A : ℝ → ℝ} {ℓ m a�
     nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : ℝ) zero_lt_one)] with t ht hball
   exact div_le_rpow_of_scaling_le_one hΦ hA hℓ hℓm ha₁ ha₁₂ hscΦ hscA (abs_pos.2 ht)
     (by rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hball; exact hball.le)
+
 /-- Right-hand vanishing ratio near `0⁺` when `m < a₁`. -/
 theorem tendsto_div_nhdsGT_zero_of_scaling_lt {Φ A : ℝ → ℝ} {ℓ m a₁ a₂ : ℝ}
     (hΦ : IsNFunction Φ) (hA : IsNFunction A) (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (hma₁ : m < a₁)
@@ -765,6 +845,7 @@ theorem tendsto_div_nhdsGT_zero_of_scaling_lt {Φ A : ℝ → ℝ} {ℓ m a₁ a
     Tendsto (fun t ↦ A t / Φ t) (𝓝[>] 0) (𝓝 0) :=
   (tendsto_div_nhdsWithin_zero_of_scaling_lt hΦ hA hℓ hℓm hma₁ ha₁₂ hscΦ hscA).mono_left
     (nhdsWithin_mono 0 fun _ hx ↦ ne_of_gt hx)
+
 private lemma apply_le_div_one_mul_of_le_one {Φ A : ℝ → ℝ} {ℓ m a₁ a₂ : ℝ} (hΦ : IsNFunction Φ)
     (hA : IsNFunction A) (hℓ : 0 < ℓ) (hℓm : ℓ ≤ m) (hma₁ : m ≤ a₁) (ha₁₂ : a₁ ≤ a₂)
     (hscΦ : HasScalingBounds Φ ℓ m) (hscA : HasScalingBounds A a₁ a₂) {t : ℝ} (ht1 : |t| ≤ 1) :
@@ -793,6 +874,7 @@ theorem tendsto_div_sobolevConjugate_atTop_of_scaling_lt (ha₂ : a₂ < sobolev
     (sobolevConjugateExp_mono hℓ hℓm hmN) ha₁₂
     (hasScalingBounds_sobolevConjugate hΦ hℓ hℓm hmN hscΦ) hscA (by rwa [abs_of_pos ht_pos])
   rwa [abs_of_pos ht_pos] at h
+
 private lemma apply_le_div_sobolevConjugate_one_mul_of_one_le (ha₂ : a₂ ≤ sobolevConjugateExp N ℓ)
     {t : ℝ} (ht1 : 1 ≤ |t|) : A t ≤ A 1 / sobolevConjugate N Φ 1 * sobolevConjugate N Φ t := by
   have hS1 := sobolevConjugate_pos hΦ hℓ hℓm hmN hscΦ one_ne_zero
@@ -803,6 +885,7 @@ private lemma apply_le_div_sobolevConjugate_one_mul_of_one_le (ha₂ : a₂ ≤ 
       (hasScalingBounds_sobolevConjugate hΦ hℓ hℓm hmN hscΦ) hscA ht1).trans
       (mul_le_of_le_one_right (div_nonneg (hA.nonneg 1) hS1.le)
         (Real.rpow_le_one_of_one_le_of_nonpos ht1 (sub_nonpos.2 ha₂))))
+
 /-- Global comparison `A t ≤ (A 1 / Φ 1) * Φ t + (A 1 / Φ_*(1)) * Φ_*(t)` (`m ≤ a₁ ≤ a₂ ≤ ℓ*`). -/
 theorem le_add_sobolevConjugate_of_scaling (hma₁ : m ≤ a₁) (ha₂ : a₂ ≤ sobolevConjugateExp N ℓ)
     (t : ℝ) : A t ≤ A 1 / Φ 1 * Φ t + A 1 / sobolevConjugate N Φ 1 * sobolevConjugate N Φ t := by
@@ -813,6 +896,7 @@ theorem le_add_sobolevConjugate_of_scaling (hma₁ : m ≤ a₁) (ha₂ : a₂ �
   · linarith [apply_le_div_sobolevConjugate_one_mul_of_one_le hΦ hA hℓ hℓm hmN ha₁₂ hscΦ hscA ha₂
         ht1.le, mul_nonneg (div_nonneg (hA.nonneg 1) (hΦ.pos_of_ne_zero one_ne_zero).le)
         (hΦ.nonneg t)]
+
 /-- Small-argument absorption: `m < a₁ ≤ a₂ ≤ ℓ*` gives `∀ ε > 0, ∃ C > 0, A ≤ ε * Φ + C * Φ_*`. -/
 theorem exists_le_mul_add_sobolevConjugate_of_scaling (hma₁ : m < a₁)
     (ha₂ : a₂ ≤ sobolevConjugateExp N ℓ) {ε : ℝ} (hε : 0 < ε) :
@@ -841,6 +925,7 @@ theorem exists_le_mul_add_sobolevConjugate_of_scaling (hma₁ : m < a₁)
           hscA ha₂ ht1.le, mul_le_mul_of_nonneg_right (le_max_right (A 1 / sobolevConjugate N Φ δ)
           (A 1 / sobolevConjugate N Φ 1)) (sobolevConjugate_nonneg hΦ hℓ hℓm hmN hscΦ t),
         mul_nonneg hε.le (hΦ.nonneg t)]
+
 /-- Large-argument absorption: `m ≤ a₁ ≤ a₂ < ℓ*` gives `∀ ε > 0, ∃ C > 0, A ≤ C * Φ + ε * Φ_*`. -/
 theorem exists_le_add_mul_sobolevConjugate_of_scaling (hma₁ : m ≤ a₁)
     (ha₂ : a₂ < sobolevConjugateExp N ℓ) {ε : ℝ} (hε : 0 < ε) :
@@ -869,27 +954,33 @@ section Witnesses
 /-- Positive witness: in dimension `3`, the Sobolev conjugate of `p = 2` is `6`. -/
 theorem sobolevConjugateExp_three_two : sobolevConjugateExp 3 2 = 6 := by
   rw [sobolevConjugateExp_def]; norm_num
+
 /-- Sharpness witness: at the borderline `p = N = 3`, totalized division yields `0`. -/
 theorem sobolevConjugateExp_three_three : sobolevConjugateExp 3 3 = 0 := by
   rw [sobolevConjugateExp_def]; norm_num
+
 /-- Negative witness: for `p = 4 > N = 3`, `sobolevConjugateExp 3 4 < 0` (`m < N` is essential). -/
 theorem sobolevConjugateExp_three_four_neg : sobolevConjugateExp 3 4 < 0 := by
   rw [sobolevConjugateExp_def]; norm_num
+
 private lemma hasScalingBounds_rpow_two : HasScalingBounds (fun t : ℝ ↦ |t| ^ (2 : ℝ) / 2) 2 2 := by
   rw [show (fun t : ℝ ↦ |t| ^ (2 : ℝ) / 2) = nFunctionOfDensity (fun s : ℝ ↦ s ^ ((2 : ℝ) - 2))
     from funext fun t ↦ (nFunctionOfDensity_rpow_sub_two one_lt_two t).symm]
   exact (isNFunctionDensity_rpow_sub_two one_lt_two).hasScalingBounds
     zero_lt_two le_rfl (hasSimonenkoBounds_rpow_sub_two one_lt_two)
+
 /-- Positive witness: `sobolevConjugate 3 (fun t ↦ |t| ^ 2 / 2)` is an $N$-function. -/
 theorem isNFunction_sobolevConjugate_rpow_two :
     IsNFunction (sobolevConjugate 3 (fun t : ℝ ↦ |t| ^ (2 : ℝ) / 2)) :=
   isNFunction_sobolevConjugate (isNFunction_rpow_div one_lt_two) zero_lt_two le_rfl (by norm_num)
     hasScalingBounds_rpow_two
+
 /-- Positive scaling witness: `sobolevConjugate 3 (fun t ↦ |t| ^ 2 / 2)` has indices `(6, 6)`. -/
 theorem hasScalingBounds_sobolevConjugate_rpow_two :
     HasScalingBounds (sobolevConjugate 3 (fun t : ℝ ↦ |t| ^ (2 : ℝ) / 2)) 6 6 := by
   simpa [sobolevConjugateExp_three_two] using hasScalingBounds_sobolevConjugate (N := 3)
     (isNFunction_rpow_div one_lt_two) zero_lt_two le_rfl (by norm_num) hasScalingBounds_rpow_two
+
 /-- Positive $C^1$ witness: `sobolevPowerTransform 3 (fun t ↦ |t| ^ 2 / 2)` is `ContDiff ℝ 1`. -/
 theorem contDiff_one_sobolevPowerTransform_rpow_two :
     ContDiff ℝ 1 (sobolevPowerTransform 3 (fun t : ℝ ↦ |t| ^ (2 : ℝ) / 2)) :=

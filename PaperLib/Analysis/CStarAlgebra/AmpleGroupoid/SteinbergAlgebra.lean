@@ -137,12 +137,16 @@ instance instSMul : SMul R (SteinbergAlgebra R C) where
     f.hasCompactSupport.smul_left⟩
 
 @[simp, grind =] theorem zero_apply (γ : Quiver.Total C) : (0 : SteinbergAlgebra R C) γ = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : SteinbergAlgebra R C) (γ : Quiver.Total C) :
     (f + g) γ = f γ + g γ := rfl
+
 @[simp, grind =] theorem neg_apply (f : SteinbergAlgebra R C) (γ : Quiver.Total C) :
     (-f) γ = -f γ := rfl
+
 @[simp, grind =] theorem sub_apply (f g : SteinbergAlgebra R C) (γ : Quiver.Total C) :
     (f - g) γ = f γ - g γ := rfl
+
 @[simp, grind =] theorem smul_apply (r : R) (f : SteinbergAlgebra R C) (γ : Quiver.Total C) :
     (r • f) γ = r * f γ := rfl
 

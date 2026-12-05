@@ -75,6 +75,7 @@ variable {V W I J : Type*}
 every vertex `x : I` has `(T.neighborSet x).ncard ≤ 3`. -/
 def IsSubcubicTree (T : SimpleGraph I) : Prop :=
   Finite I ∧ T.IsTree ∧ ∀ x : I, (T.neighborSet x).ncard ≤ 3
+
 /-- Definitional unfolding of `SimpleGraph.IsSubcubicTree`. -/
 lemma isSubcubicTree_def (T : SimpleGraph I) :
     T.IsSubcubicTree = (Finite I ∧ T.IsTree ∧ ∀ x : I, (T.neighborSet x).ncard ≤ 3) := rfl
@@ -300,6 +301,7 @@ def HasRankwidthLe (G : SimpleGraph V) (k : ℕ) : Prop :=
   Subsingleton V ∨
     ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (lam : V → Fin m),
       IsRankLayout T lam ∧ ∀ ⦃s t : Fin m⦄, T.Adj s t → G.cutRank (lam ⁻¹' T.treeEdgeSide s t) ≤ k
+
 /-- Definitional unfolding of `SimpleGraph.HasRankwidthLe`. -/
 lemma hasRankwidthLe_def (G : SimpleGraph V) (k : ℕ) :
     G.HasRankwidthLe k = (Subsingleton V ∨
@@ -313,6 +315,7 @@ lemma hasRankwidthLe_def (G : SimpleGraph V) (k : ℕ) :
       ∃ (m : ℕ) (T : SimpleGraph (Fin m)) (lam : V → Fin m),
         IsRankLayout T lam ∧
           ∀ ⦃s t : Fin m⦄, T.Adj s t → G.cutRank (lam ⁻¹' T.treeEdgeSide s t) ≤ k := Iff.rfl
+
 /-- Any rank layout on an arbitrary index type `I` (which is finite by `IsSubcubicTree`) witnesses
 `G.HasRankwidthLe k`. -/
 theorem HasRankwidthLe.of_finite {G : SimpleGraph V} {k : ℕ}
@@ -332,6 +335,7 @@ theorem HasRankwidthLe.mono {G : SimpleGraph V} {k l : ℕ}
     (h : G.HasRankwidthLe k) (hkl : k ≤ l) : G.HasRankwidthLe l :=
   h.elim Or.inl fun ⟨m, T, lam, hL, hcut⟩ ↦
     Or.inr ⟨m, T, lam, hL, fun _ _ hadj ↦ (hcut hadj).trans hkl⟩
+
 private lemma Iso.hasRankwidthLe_imp {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) {k : ℕ} (h : G.HasRankwidthLe k) : H.HasRankwidthLe k := by
   rcases h with hsub | ⟨m, T, lam, hL, hcut⟩
@@ -359,6 +363,7 @@ private def caterpillarGraph (n : ℕ) : SimpleGraph (Fin n ⊕ Fin n) where
       | .inr _, .inr _ => False
   symm.symm x y := by rcases x with i | i <;> rcases y with j | j <;> simp [adj_comm, eq_comm]
   loopless.irrefl x := by rcases x with i | i <;> simp
+
 private lemma isRankLayout_caterpillarGraph {n : ℕ} (hn : 1 ≤ n) :
     IsRankLayout (caterpillarGraph n) (Sum.inr : Fin n → Fin n ⊕ Fin n) := by
   have hleaf_nbhd : ∀ i : Fin n, (caterpillarGraph n).neighborSet (.inr i) = {.inl i} := by

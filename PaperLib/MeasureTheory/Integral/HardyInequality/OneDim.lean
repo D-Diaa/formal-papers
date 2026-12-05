@@ -70,19 +70,24 @@ open scoped ENNReal Topology
 /-- Extended-nonnegative Hardy averaging operator `(A f)(x) = x⁻¹ * ∫⁻ s in (0, x), f s`. -/
 noncomputable def eHardyAverage (f : ℝ → ℝ≥0∞) (x : ℝ) : ℝ≥0∞ :=
   (ENNReal.ofReal x)⁻¹ * eHardyOp f x
+
 /-- Real-valued Hardy averaging operator `(A f)(x) = x⁻¹ * ∫ s in 0..x, f s`. -/
 noncomputable def hardyAverage (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   x⁻¹ * ∫ s in (0 : ℝ)..x, f s
+
 /-- Definitional unfolding of `eHardyAverage`. -/
 theorem eHardyAverage_def (f : ℝ → ℝ≥0∞) (x : ℝ) :
     eHardyAverage f x = (ENNReal.ofReal x)⁻¹ * eHardyOp f x := by rfl
+
 /-- Definitional unfolding of `hardyAverage`. -/
 theorem hardyAverage_def (f : ℝ → ℝ) (x : ℝ) :
     hardyAverage f x = x⁻¹ * ∫ s in (0 : ℝ)..x, f s := by rfl
+
 /-- Expresses `eHardyAverage` directly via the set Lebesgue integral on `(0, x)`. -/
 theorem eHardyAverage_eq_inv_mul_lintegral (f : ℝ → ℝ≥0∞) (x : ℝ) :
     eHardyAverage f x = (ENNReal.ofReal x)⁻¹ * ∫⁻ s in Ioo 0 x, f s := by
   rw [eHardyAverage_def, eHardyOp_def]
+
 /-- For `0 ≤ x`, expresses `hardyAverage` in terms of the half-line operator `hardyOp`. -/
 theorem hardyAverage_eq_inv_mul_hardyOp (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x) :
     hardyAverage f x = x⁻¹ * hardyOp f x := by
@@ -90,9 +95,12 @@ theorem hardyAverage_eq_inv_mul_hardyOp (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ 
     setIntegral_congr_set Ioo_ae_eq_Ioc]
 
 @[simp] theorem eHardyAverage_zero (x : ℝ) : eHardyAverage 0 x = 0 := by simp [eHardyAverage_def]
+
 @[simp] theorem eHardyAverage_of_nonpos (f : ℝ → ℝ≥0∞) {x : ℝ} (hx : x ≤ 0) :
     eHardyAverage f x = 0 := by simp [eHardyAverage_def, eHardyOp_of_nonpos f hx]
+
 @[simp] theorem hardyAverage_zero (x : ℝ) : hardyAverage 0 x = 0 := by simp [hardyAverage_def]
+
 @[simp] theorem hardyAverage_of_zero (f : ℝ → ℝ) : hardyAverage f 0 = 0 := by
   simp [hardyAverage_def]
 
@@ -100,21 +108,25 @@ theorem hardyAverage_eq_inv_mul_hardyOp (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ 
 theorem eHardyAverage_mono {f g : ℝ → ℝ≥0∞} (hfg : f ≤ g) (x : ℝ) :
     eHardyAverage f x ≤ eHardyAverage g x := by
   rw [eHardyAverage_def, eHardyAverage_def]; exact mul_le_mul_right (eHardyOp_mono hfg x) _
+
 /-- Almost-everywhere monotonicity of `eHardyAverage` on `(0, ∞)`. -/
 theorem eHardyAverage_mono_ae {f g : ℝ → ℝ≥0∞}
     (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s ≤ g s) (x : ℝ) :
     eHardyAverage f x ≤ eHardyAverage g x := by
   rw [eHardyAverage_def, eHardyAverage_def]; exact mul_le_mul_right (eHardyOp_mono_ae hfg x) _
+
 /-- Almost-everywhere congruence of `eHardyAverage` on `(0, ∞)`. -/
 theorem eHardyAverage_congr_ae {f g : ℝ → ℝ≥0∞}
     (hfg : ∀ᵐ s ∂volume.restrict (Ioi 0), f s = g s) (x : ℝ) :
     eHardyAverage f x = eHardyAverage g x := by
   rw [eHardyAverage_def, eHardyAverage_def, eHardyOp_congr_ae hfg x]
+
 /-- Measurability of `eHardyAverage f` for every `f : ℝ → ℝ≥0∞`. -/
 theorem measurable_eHardyAverage (f : ℝ → ℝ≥0∞) : Measurable (eHardyAverage f) := by
   have hfun : eHardyAverage f = fun x ↦ (ENNReal.ofReal x)⁻¹ * eHardyOp f x :=
     funext (eHardyAverage_def f)
   rw [hfun]; exact ENNReal.measurable_ofReal.inv.mul (measurable_eHardyOp f)
+
 /-- Extended-norm domination of `hardyAverage f x` by `eHardyAverage (fun s ↦ ‖f s‖ₑ) x`
 for `0 ≤ x`. -/
 theorem enorm_hardyAverage_le_eHardyAverage_enorm (f : ℝ → ℝ) {x : ℝ} (hx : 0 ≤ x) :
@@ -131,9 +143,11 @@ private lemma image_mul_left_Ioo_zero {a b : ℝ} (ha : 0 < a) :
   ext s; refine ⟨fun ⟨_, ⟨hy0, hyb⟩, h⟩ ↦ h ▸ ⟨mul_pos ha hy0, mul_lt_mul_of_pos_left hyb ha⟩,
     fun ⟨hs0, hsab⟩ ↦ ⟨s / a, ⟨div_pos hs0 ha,
       (div_lt_iff₀ ha).mpr (by simpa [mul_comm] using hsab)⟩, mul_div_cancel₀ s ha.ne'⟩⟩
+
 private lemma image_mul_right_Ioo_unit {x : ℝ} (hx : 0 < x) :
     (fun t : ℝ ↦ t * x) '' Ioo 0 1 = Ioo 0 x := by
   simpa only [mul_comm, mul_one] using image_mul_left_Ioo_zero (b := 1) hx
+
 private lemma image_mul_left_Ioi_zero {t : ℝ} (ht : 0 < t) :
     (fun x : ℝ ↦ t * x) '' Ioi (0 : ℝ) = Ioi 0 := by
   ext s; refine ⟨fun ⟨_, hx0, h⟩ ↦ h ▸ mul_pos ht hx0,
@@ -149,6 +163,7 @@ theorem eHardyAverage_eq_lintegral_Ioo_unit (f : ℝ → ℝ≥0∞) {x : ℝ} (
   simp_rw [one_mul, abs_of_pos hx]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← mul_assoc,
     ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hx).ne' ENNReal.ofReal_ne_top, one_mul]
+
 /-- Scaling identity on `(0, ∞)` for the real Hardy average: for `0 < x`,
 `hardyAverage f x = ∫ t in (0, 1), f (t * x)`. -/
 theorem hardyAverage_eq_integral_Ioo_unit (f : ℝ → ℝ) {x : ℝ} (hx : 0 < x) :
@@ -173,6 +188,7 @@ private lemma lintegral_Ioi_comp_mul_left (g : ℝ → ℝ≥0∞) {t : ℝ} (ht
     simp_rw [mul_one, abs_of_pos ht]; exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
   rw [hsc, ← mul_assoc,
     ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr ht).ne' ENNReal.ofReal_ne_top, one_mul]
+
 private lemma ae_comp_mul_of_sub {s t : Set ℝ} (hs : MeasurableSet s) (ht : MeasurableSet t)
     {a : ℝ} (ha : a ≠ 0) (hst : ∀ x ∈ t, a * x ∈ s) {P : ℝ → Prop}
     (hP : ∀ᵐ y ∂volume.restrict s, P y) : ∀ᵐ x ∂volume.restrict t, P (a * x) := by
@@ -183,6 +199,7 @@ private lemma ae_comp_mul_of_sub {s t : Set ℝ} (hs : MeasurableSet s) (ht : Me
   refine measure_mono_null (t := (fun x ↦ a * x) ⁻¹' M)
     (fun x ⟨hxP, hxt⟩ ↦ ⟨hN_sub hxP, hst x hxt⟩) ?_
   rw [Real.volume_preimage_mul_left ha, hM_vol, mul_zero]
+
 private lemma ae_comp_mul_prod_Ioi_Ioo {P : ℝ → Prop}
     (hP : ∀ᵐ s ∂volume.restrict (Ioi (0 : ℝ)), P s) :
     ∀ᵐ z ∂((volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioo (0 : ℝ) 1))),
@@ -210,11 +227,13 @@ private lemma ae_comp_mul_prod_Ioi_Ioo {P : ℝ → Prop}
     Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioo), hE_ae]
     with z hz1 hz2 hzE
   by_contra hnot; exact hzE ⟨hz1, hz2, hN_sub hnot, mul_pos hz2.1 hz1⟩
+
 private lemma integral_Ioo_unit_rpow {r : ℝ} (hr : -1 < r) :
     ∫ t in Ioo (0 : ℝ) 1, t ^ r = (r + 1)⁻¹ := by
   rw [setIntegral_congr_set Ioo_ae_eq_Ioc, ← intervalIntegral.integral_of_le zero_le_one,
     _root_.integral_rpow (Or.inl hr), Real.one_rpow, Real.zero_rpow (by linarith),
     sub_zero, one_div]
+
 private lemma lintegral_Ioo_unit_rpow {p : ℝ} (hp : 1 < p) :
     ∫⁻ t in Ioo (0 : ℝ) 1, ENNReal.ofReal (t ^ (-(1 / p))) = ENNReal.ofReal (p / (p - 1)) := by
   have hp0 : 0 < p := zero_lt_one.trans hp; have hp1 : 0 < p - 1 := sub_pos.mpr hp
@@ -349,6 +368,7 @@ theorem integrableOn_Ioo_of_integrableOn_rpow_Ioi {p : ℝ} (hp : 1 < p) {f : �
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioi (0 : ℝ)), 0 ≤ f x)
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioi 0)) (x : ℝ) : IntegrableOn f (Ioo 0 x) :=
   integrableOn_Ioo_of_nonneg_rpow_sub Ioo_subset_Ioi_self hp hf_nn hf_Lp
+
 /-- Automatic `L^1` integrability on `(0, b)` for nonnegative functions in `L^p(0, b)`
 (`1 < p`). -/
 theorem integrableOn_Ioo_of_integrableOn_rpow_Ioo {p b : ℝ} (hp : 1 < p) {f : ℝ → ℝ}
@@ -362,6 +382,7 @@ private lemma hardyAverage_nonneg_of_sub {s : Set ℝ} {f : ℝ → ℝ}
   rw [hardyAverage_eq_inv_mul_hardyOp f hx0, hardyOp_def]
   exact mul_nonneg (inv_nonneg.mpr hx0)
     (integral_nonneg_of_ae (ae_restrict_of_ae_restrict_of_subset hx_sub hf_nn))
+
 private lemma ofReal_hardyAverage_eq_eHardyAverage {s : Set ℝ} {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ y ∂volume.restrict s, 0 ≤ f y) {x : ℝ} (hx0 : 0 ≤ x) (hx_sub : Ioo 0 x ⊆ s)
     (hf_int : IntegrableOn f (Ioo 0 x)) :
@@ -371,6 +392,7 @@ private lemma ofReal_hardyAverage_eq_eHardyAverage {s : Set ℝ} {f : ℝ → �
   rw [hardyAverage_eq_inv_mul_hardyOp f hx0, hardyOp_def, eHardyAverage_eq_inv_mul_lintegral,
     ENNReal.ofReal_mul (inv_nonneg.mpr hx0), ENNReal.ofReal_inv_of_pos hx_pos,
     ofReal_integral_eq_lintegral_ofReal hf_int (ae_restrict_of_ae_restrict_of_subset hx_sub hf_nn)]
+
 private lemma aestronglyMeasurable_hardyAverage_of_sub {s : Set ℝ} (hs : MeasurableSet s)
     (hs_pos : s ⊆ Ioi (0 : ℝ)) (hs_down : ∀ x ∈ s, Ioo 0 x ⊆ s) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ y ∂volume.restrict s, 0 ≤ f y) (hf_loc : ∀ x ∈ s, IntegrableOn f (Ioo 0 x)) :
@@ -436,6 +458,7 @@ private lemma hardyAverage_rpow_of_sub_Ioi {p : ℝ} (hp : 1 < p) {f : ℝ → �
     (fun x _ ↦ integrableOn_Ioo_of_integrableOn_rpow_Ioi hp hf_nn hf_Lp x)
     (lintegral_eHardyAverage_rpow_le hp (aestronglyMeasurable_of_nonneg_rpow
       (zero_lt_one.trans hp) hf_nn hf_Lp).aemeasurable.ennreal_ofReal)
+
 private lemma hardyAverage_rpow_of_sub_Ioo {p b : ℝ} (hp : 1 < p) (hb : 0 < b) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioo 0 b), 0 ≤ f x)
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioo 0 b)) :
@@ -455,6 +478,7 @@ theorem integrableOn_hardyAverage_rpow_Ioi {p : ℝ} (hp : 1 < p) {f : ℝ → �
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioi 0)) :
     IntegrableOn (fun x ↦ (hardyAverage f x) ^ p) (Ioi 0) :=
   (hardyAverage_rpow_of_sub_Ioi hp hf_nn hf_Lp).1
+
 /-- **Sharp 1D classical Bochner Hardy inequality on `(0, ∞)`** (`1 < p`). -/
 theorem integral_hardyAverage_rpow_Ioi_le {p : ℝ} (hp : 1 < p) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioi (0 : ℝ)), 0 ≤ f x)
@@ -462,12 +486,14 @@ theorem integral_hardyAverage_rpow_Ioi_le {p : ℝ} (hp : 1 < p) {f : ℝ → �
     ∫ x in Ioi (0 : ℝ), (hardyAverage f x) ^ p ≤
       (p / (p - 1)) ^ p * ∫ x in Ioi (0 : ℝ), f x ^ p :=
   (hardyAverage_rpow_of_sub_Ioi hp hf_nn hf_Lp).2
+
 /-- **Automatic `L^p` integrability of the Hardy average on `(0, b)`** (`1 < p`, `0 < b`). -/
 theorem integrableOn_hardyAverage_rpow_Ioo {p b : ℝ} (hp : 1 < p) (hb : 0 < b) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioo 0 b), 0 ≤ f x)
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioo 0 b)) :
     IntegrableOn (fun x ↦ (hardyAverage f x) ^ p) (Ioo 0 b) :=
   (hardyAverage_rpow_of_sub_Ioo hp hb hf_nn hf_Lp).1
+
 /-- **Sharp 1D classical Bochner Hardy inequality on `(0, b)`** (`1 < p`, `0 < b`). -/
 theorem integral_hardyAverage_rpow_Ioo_le {p b : ℝ} (hp : 1 < p) (hb : 0 < b) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioo 0 b), 0 ≤ f x)
@@ -486,6 +512,7 @@ private lemma integrableOn_Ioi_comp_mul_left {h : ℝ → ℝ}
     (mul_right_injective₀ ht.ne').injOn h).mp (by rwa [image_mul_left_Ioi_zero ht])
   exact (h1.const_mul t⁻¹).congr (Eventually.of_forall fun x ↦ by
     simp only [mul_one, abs_of_pos ht, smul_eq_mul, inv_mul_cancel_left₀ ht.ne'])
+
 private lemma integral_Ioi_comp_mul_left (h : ℝ → ℝ) {t : ℝ} (ht : 0 < t) :
     ∫ x in Ioi (0 : ℝ), h (t * x) = t⁻¹ * ∫ s in Ioi (0 : ℝ), h s := by
   conv_rhs => rw [← image_mul_left_Ioi_zero ht]
@@ -494,6 +521,7 @@ private lemma integral_Ioi_comp_mul_left (h : ℝ → ℝ) {t : ℝ} (ht : 0 < t
     (mul_right_injective₀ ht.ne').injOn h]
   simp_rw [mul_one, abs_of_pos ht, smul_eq_mul]
   rw [integral_const_mul, inv_mul_cancel_left₀ ht.ne']
+
 private lemma exists_two_lt_of_ae_Ioo_unit {P : ℝ → Prop}
     (hP : ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) 1), P t) :
     ∃ a b : ℝ, 0 < a ∧ a < b ∧ b < 1 ∧ P a ∧ P b := by
@@ -754,6 +782,7 @@ private lemma ae_nonneg_indicator_Ioo_Ioi {b : ℝ} {f : ℝ → ℝ}
   by_cases hmem : x ∈ Ioo 0 b
   · simpa [hmem] using hx hmem
   · simp [hmem]
+
 private lemma integrableOn_indicator_Ioo_rpow_Ioi {p b : ℝ} (hp0 : 0 < p) {f : ℝ → ℝ}
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioo 0 b)) :
     IntegrableOn (fun x ↦ ((Ioo 0 b).indicator f x) ^ p) (Ioi 0) ∧
@@ -765,6 +794,7 @@ private lemma integrableOn_indicator_Ioo_rpow_Ioi {p b : ℝ} (hp0 : 0 < p) {f :
     Measure.restrict_restrict measurableSet_Ioo, inter_eq_left.mpr Ioo_subset_Ioi_self]
   refine ⟨hf_Lp, ?_⟩
   rw [setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
+
 private lemma setIntegral_hardyAverage_Ioo_le_Ioi_indicator {p b : ℝ} (hp : 1 < p) {f : ℝ → ℝ}
     (hf_nn : ∀ᵐ x ∂volume.restrict (Ioo 0 b), 0 ≤ f x)
     (hf_Lp : IntegrableOn (fun x ↦ f x ^ p) (Ioo 0 b)) :
@@ -810,6 +840,7 @@ private lemma hardyAverage_indicator_Ioo_unit_of_le_one {x : ℝ} (hx0 : 0 < x) 
     indicator_of_mem (⟨hs.1, hs.2.trans_le hx1⟩ : s ∈ Ioo 0 1) _
   rw [hcongr, setIntegral_const, smul_eq_mul, mul_one,
     Real.volume_real_Ioo_of_le hx0.le, sub_zero, inv_mul_cancel₀ hx0.ne']
+
 private lemma hardyAverage_indicator_Ioo_unit_of_one_lt {x : ℝ} (hx1 : 1 < x) :
     hardyAverage ((Ioo (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))) x = x⁻¹ := by
   rw [hardyAverage_eq_inv_mul_hardyOp _ (zero_lt_one.trans hx1).le, hardyOp_def,
@@ -825,6 +856,7 @@ theorem integral_indicator_Ioo_unit_rpow_Ioo (p : ℝ) :
     setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ by simp [indicator_of_mem hx]
   rw [hcongr, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ioo_of_le zero_le_one,
     sub_zero]
+
 /-- Exact `L^p` evaluation on `(0, 1)` of `hardyAverage ((Ioo 0 1).indicator 1)`: equals `1`. -/
 theorem integral_hardyAverage_indicator_Ioo_unit_rpow_Ioo (p : ℝ) :
     ∫ x in Ioo (0 : ℝ) 1,
@@ -836,6 +868,7 @@ theorem integral_hardyAverage_indicator_Ioo_unit_rpow_Ioo (p : ℝ) :
       rw [hardyAverage_indicator_Ioo_unit_of_le_one hx.1 hx.2.le, Real.one_rpow]
   rw [hcongr, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ioo_of_le zero_le_one,
     sub_zero]
+
 /-- Exact `L^p` evaluation on `(0, ∞)` of `hardyAverage ((Ioo 0 1).indicator 1)`: equals
 `p / (p - 1)` for `1 < p`. -/
 theorem integral_hardyAverage_indicator_Ioo_unit_rpow_Ioi {p : ℝ} (hp : 1 < p) :
@@ -863,6 +896,7 @@ theorem integral_hardyAverage_indicator_Ioo_unit_rpow_Ioi {p : ℝ} (hp : 1 < p)
     rw [hcongr, integral_Ioi_rpow_of_lt (by linarith) zero_lt_one, Real.one_rpow]
     field_simp [hp1.ne', show -p + 1 ≠ 0 by linarith]; ring
   rw [h1, h2]; field_simp [hp1.ne']; ring
+
 /-- Concrete non-vacuity and strict-inequality witness on `(0, 1)` at
 `f = (Ioo 0 1).indicator 1`. -/
 theorem hardyAverage_indicator_Ioo_unit_lt_Ioo {p : ℝ} (hp : 1 < p) :
@@ -873,6 +907,7 @@ theorem hardyAverage_indicator_Ioo_unit_lt_Ioo {p : ℝ} (hp : 1 < p) :
   rw [integral_hardyAverage_indicator_Ioo_unit_rpow_Ioo, integral_indicator_Ioo_unit_rpow_Ioo,
     mul_one]
   exact Real.one_lt_rpow ((one_lt_div (sub_pos.mpr hp)).mpr (by linarith)) (zero_lt_one.trans hp)
+
 /-- Concrete non-vacuity and strict-inequality witness on `(0, ∞)` at
 `f = (Ioo 0 1).indicator 1`: `p / (p - 1) < (p / (p - 1)) ^ p`. -/
 theorem hardyAverage_indicator_Ioo_unit_lt_Ioi {p : ℝ} (hp : 1 < p) :

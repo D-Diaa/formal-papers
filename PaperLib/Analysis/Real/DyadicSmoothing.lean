@@ -673,6 +673,7 @@ end QuinticHermite
 section DyadicSmooth
 
 private def dyadicGapA (n : ℕ) : ℝ := if n = 0 then 1 else 5 * (2 : ℝ) ^ n
+
 private def dyadicGapB (n : ℕ) : ℝ := if n = 0 then 7 else 7 * (2 : ℝ) ^ n
 
 private lemma dyadicGapA_lt_dyadicGapB (n : ℕ) : dyadicGapA n < dyadicGapB n := by

@@ -69,25 +69,31 @@ realized as a `Finset α` via subtype embedding of the `r a`-fiber of `s.attach`
 noncomputable def subtypeClass (s : Finset α) (r : Setoid ↥s) (a : ↥s) : Finset α :=
   (@Finset.filter (↥s) (r a) (Classical.decPred (r a)) s.attach).map
     (Function.Embedding.subtype _)
+
 /-- Definitional formula for `Finpartition.subtypeClass`. -/
 theorem subtypeClass_def (s : Finset α) (r : Setoid ↥s) (a : ↥s) :
     subtypeClass s r a =
       (@Finset.filter (↥s) (r a) (Classical.decPred (r a)) s.attach).map
         (Function.Embedding.subtype _) := rfl
+
 /-- An element `x : α` belongs to `subtypeClass s r a` if and only if `x ∈ s` and `r a ⟨x, hx⟩`. -/
 @[simp, grind =] theorem mem_subtypeClass_iff {s : Finset α} {r : Setoid ↥s} {a : ↥s} {x : α} :
     x ∈ subtypeClass s r a ↔ ∃ hx : x ∈ s, r a ⟨x, hx⟩ := by
   simp [subtypeClass, @Finset.mem_filter _ _ (Classical.decPred (r a))]
+
 /-- For `a, b : ↥s`, the underlying element `b.1` belongs to `subtypeClass s r a` iff `r a b`. -/
 @[grind =] theorem coe_mem_subtypeClass_iff {s : Finset α} {r : Setoid ↥s} {a b : ↥s} :
     b.1 ∈ subtypeClass s r a ↔ r a b :=
   mem_subtypeClass_iff.trans ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨b.2, h⟩⟩
+
 /-- Every equivalence class `subtypeClass s r a` is a subset of `s`. -/
 theorem subtypeClass_subset (s : Finset α) (r : Setoid ↥s) (a : ↥s) : subtypeClass s r a ⊆ s :=
   fun _ hx ↦ (mem_subtypeClass_iff.mp hx).1
+
 /-- Every equivalence class `subtypeClass s r a` contains `a.1` and is therefore nonempty. -/
 theorem subtypeClass_nonempty (s : Finset α) (r : Setoid ↥s) (a : ↥s) :
     (subtypeClass s r a).Nonempty := ⟨a.1, coe_mem_subtypeClass_iff.mpr (r.refl' a)⟩
+
 /-- Two equivalence classes `subtypeClass s r a` and `subtypeClass s r b` coincide iff `r a b`. -/
 theorem subtypeClass_eq_iff {s : Finset α} {r : Setoid ↥s} {a b : ↥s} :
     subtypeClass s r a = subtypeClass s r b ↔ r a b := by
@@ -110,13 +116,16 @@ relating `a` and `b` when they lie in the same block of `P`. -/
 def toSetoid (P : Finpartition s) : Setoid ↥s where
   r a b := P.SameBlock a.1 b.1
   iseqv := ⟨fun a ↦ P.sameBlock_refl a.2, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Definitional formula for `Finpartition.toSetoid`. -/
 theorem toSetoid_def (P : Finpartition s) :
     P.toSetoid = ⟨fun a b ↦ P.SameBlock a.1 b.1,
       ⟨fun a ↦ P.sameBlock_refl a.2, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩⟩ := rfl
+
 /-- Two elements `a, b : ↥s` are related by `P.toSetoid` if and only if `P.SameBlock a.1 b.1`. -/
 @[simp] theorem toSetoid_r_iff (P : Finpartition s) (a b : ↥s) :
     P.toSetoid a b ↔ P.SameBlock a.1 b.1 := Iff.rfl
+
 /-- Decidability of the equivalence relation `P.toSetoid` when equality on `α` is decidable. -/
 instance instDecidableRelToSetoid (P : Finpartition s) : DecidableRel P.toSetoid :=
   fun a b ↦ inferInstanceAs (Decidable (P.SameBlock a.1 b.1))
@@ -126,12 +135,15 @@ instance instDecidableRelToSetoid (P : Finpartition s) : DecidableRel P.toSetoid
     P.toSetoid ≤ Q.toSetoid ↔ P ≤ Q := by
   rw [le_iff_sameBlock]
   exact ⟨fun h i hi j hj hij ↦ @h ⟨i, hi⟩ ⟨j, hj⟩ hij, fun h a b hab ↦ h a.1 a.2 b.1 b.2 hab⟩
+
 /-- `P.toSetoid < Q.toSetoid` in `Setoid ↥s` if and only if `P < Q` in `Finpartition s`. -/
 @[simp, grind =] theorem toSetoid_lt_iff {P Q : Finpartition s} :
     P.toSetoid < Q.toSetoid ↔ P < Q := by simp only [lt_iff_le_not_ge, toSetoid_le_iff]
+
 /-- `Finpartition.toSetoid` is injective on `Finpartition s`. -/
 theorem toSetoid_injective : Function.Injective (toSetoid (s := s)) :=
   fun _ _ h ↦ le_antisymm (toSetoid_le_iff.mp h.le) (toSetoid_le_iff.mp h.ge)
+
 /-- Two finite partitions of `s` have equal induced setoids on `↥s` iff they are equal. -/
 @[simp, grind =] theorem toSetoid_inj {P Q : Finpartition s} :
     P.toSetoid = Q.toSetoid ↔ P = Q := toSetoid_injective.eq_iff
@@ -142,6 +154,7 @@ theorem sameBlock_inf_iff (P Q : Finpartition s) (x y : α) :
     (P ⊓ Q).SameBlock x y ↔ P.SameBlock x y ∧ Q.SameBlock x y := by
   rw [sameBlock_iff_mem_part, part_inf, mem_inter, ← sameBlock_iff_mem_part,
     ← sameBlock_iff_mem_part]
+
 /-- `Finpartition.toSetoid` preserves binary meets: `(P ⊓ Q).toSetoid = P.toSetoid ⊓ Q.toSetoid`. -/
 @[simp, grind =] theorem toSetoid_inf (P Q : Finpartition s) :
     (P ⊓ Q).toSetoid = P.toSetoid ⊓ Q.toSetoid := by ext a b; exact sameBlock_inf_iff P Q a.1 b.1
@@ -153,6 +166,7 @@ end ImplicitSet
   ext a b; rw [toSetoid_r_iff, Setoid.bot_def]
   refine ⟨fun h ↦ Subtype.ext ?_, fun h ↦ h ▸ (⊥ : Finpartition s).sameBlock_refl a.2⟩
   by_contra hne; exact not_sameBlock_bot_of_ne hne h
+
 /-- The indiscrete partition `⊤ : Finpartition s` induces the universal setoid `⊤ : Setoid ↥s`. -/
 @[simp, grind =] theorem toSetoid_top (s : Finset α) : (⊤ : Finpartition s).toSetoid = ⊤ := by
   ext a b
@@ -177,18 +191,22 @@ noncomputable def ofSubtypeSetoid (s : Finset α) (r : Setoid ↥s) : Finpartiti
       exact subtypeClass_eq_iff.mpr ((coe_mem_subtypeClass_iff (a := a) (b := ⟨x, hx⟩)).mp hxB))
     (fun hempty ↦ by
       obtain ⟨a, -, ha⟩ := mem_image.mp hempty; exact (subtypeClass_nonempty s r a).ne_empty ha)
+
 /-- Definitional formula for the parts of `Finpartition.ofSubtypeSetoid`. -/
 theorem ofSubtypeSetoid_def (s : Finset α) (r : Setoid ↥s) :
     (ofSubtypeSetoid s r).parts = s.attach.image (subtypeClass s r) := rfl
+
 /-- The parts of `ofSubtypeSetoid s r` are `s.attach.image (subtypeClass s r)`. -/
 theorem parts_ofSubtypeSetoid (s : Finset α) (r : Setoid ↥s) :
     (ofSubtypeSetoid s r).parts = s.attach.image (subtypeClass s r) := rfl
+
 /-- When `r` carries a `DecidableRel` instance, the parts of `ofSubtypeSetoid s r` are obtained by
 filtering `s.attach` by `r a` and projecting via `Subtype.val`. -/
 theorem parts_ofSubtypeSetoid_eq_image_filter (s : Finset α) (r : Setoid ↥s) [DecidableRel r] :
     (ofSubtypeSetoid s r).parts =
       s.attach.image fun a ↦ (s.attach.filter (r a)).image Subtype.val :=
   (parts_ofSubtypeSetoid s r).trans (image_congr fun a _ ↦ subtypeClass_eq_image_filter s r a)
+
 /-- For `a : ↥s`, the block of `ofSubtypeSetoid s r` containing `a.1` is `subtypeClass s r a`. -/
 theorem part_ofSubtypeSetoid (s : Finset α) (r : Setoid ↥s) (a : ↥s) :
     (ofSubtypeSetoid s r).part a.1 = subtypeClass s r a :=
@@ -203,6 +221,7 @@ for some `a : ↥s`. -/
 theorem mem_parts_ofSubtypeSetoid_iff_subtypeClass {r : Setoid ↥s} {B : Finset α} :
     B ∈ (ofSubtypeSetoid s r).parts ↔ ∃ a : ↥s, subtypeClass s r a = B := by
   simp [parts_ofSubtypeSetoid]
+
 /-- A finset `B` is a block of `ofSubtypeSetoid s r` if and only if `B ⊆ s` and `B` is the
 `r`-equivalence class of some `a : ↥s`. -/
 @[simp, grind =] theorem mem_parts_ofSubtypeSetoid_iff {r : Setoid ↥s} {B : Finset α} :
@@ -214,10 +233,12 @@ theorem mem_parts_ofSubtypeSetoid_iff_subtypeClass {r : Setoid ↥s} {B : Finset
   · ext x; rw [mem_subtypeClass_iff]
     exact ⟨fun ⟨hx, hax⟩ ↦ (hrel ⟨x, hx⟩).mpr hax,
       fun hxB ↦ ⟨hBs hxB, (hrel ⟨x, hBs hxB⟩).mp hxB⟩⟩
+
 /-- For `a, b : ↥s`, `a.1` lies in `(ofSubtypeSetoid s r).part b.1` if and only if `r a b`. -/
 @[simp, grind =] theorem mem_part_ofSubtypeSetoid_iff {r : Setoid ↥s} {a b : ↥s} :
     a.1 ∈ (ofSubtypeSetoid s r).part b.1 ↔ r a b := by
   rw [part_ofSubtypeSetoid, coe_mem_subtypeClass_iff, r.comm']
+
 /-- For `a, b : ↥s`, `(ofSubtypeSetoid s r).SameBlock a.1 b.1` holds if and only if `r a b`. -/
 @[grind =] theorem sameBlock_ofSubtypeSetoid_iff {r : Setoid ↥s} {a b : ↥s} :
     (ofSubtypeSetoid s r).SameBlock a.1 b.1 ↔ r a b := by
@@ -228,25 +249,32 @@ end OfSubtypeSetoidProps
 /-- The induced setoid of `ofSubtypeSetoid s r` recovers `r`. -/
 @[simp, grind =] theorem toSetoid_ofSubtypeSetoid (s : Finset α) (r : Setoid ↥s) :
     (ofSubtypeSetoid s r).toSetoid = r := by ext a b; exact sameBlock_ofSubtypeSetoid_iff
+
 /-- Constructing `ofSubtypeSetoid` from `P.toSetoid` recovers `P`. -/
 @[simp] theorem ofSubtypeSetoid_toSetoid {s : Finset α} (P : Finpartition s) :
     ofSubtypeSetoid s P.toSetoid = P := toSetoid_injective (toSetoid_ofSubtypeSetoid s P.toSetoid)
+
 /-- `Finpartition.ofSubtypeSetoid s` is injective. -/
 theorem ofSubtypeSetoid_injective (s : Finset α) : Function.Injective (ofSubtypeSetoid s) :=
   Function.LeftInverse.injective (toSetoid_ofSubtypeSetoid s)
+
 /-- `ofSubtypeSetoid s r₁ = ofSubtypeSetoid s r₂` if and only if `r₁ = r₂`. -/
 @[simp, grind =] theorem ofSubtypeSetoid_inj {s : Finset α} {r₁ r₂ : Setoid ↥s} :
     ofSubtypeSetoid s r₁ = ofSubtypeSetoid s r₂ ↔ r₁ = r₂ := (ofSubtypeSetoid_injective s).eq_iff
+
 /-- `ofSubtypeSetoid s r₁ ≤ ofSubtypeSetoid s r₂` if and only if `r₁ ≤ r₂`. -/
 @[simp, grind =] theorem ofSubtypeSetoid_le_iff {s : Finset α} {r₁ r₂ : Setoid ↥s} :
     ofSubtypeSetoid s r₁ ≤ ofSubtypeSetoid s r₂ ↔ r₁ ≤ r₂ := by
   rw [← toSetoid_le_iff, toSetoid_ofSubtypeSetoid, toSetoid_ofSubtypeSetoid]
+
 /-- `ofSubtypeSetoid s ⊥` is the discrete partition `⊥`. -/
 @[simp, grind =] theorem ofSubtypeSetoid_bot (s : Finset α) : ofSubtypeSetoid s ⊥ = ⊥ :=
   toSetoid_injective (by rw [toSetoid_ofSubtypeSetoid, toSetoid_bot])
+
 /-- `ofSubtypeSetoid s ⊤` is the indiscrete partition `⊤`. -/
 @[simp, grind =] theorem ofSubtypeSetoid_top (s : Finset α) : ofSubtypeSetoid s ⊤ = ⊤ :=
   toSetoid_injective (by rw [toSetoid_ofSubtypeSetoid, toSetoid_top])
+
 /-- `ofSubtypeSetoid s` preserves binary meets. -/
 @[simp, grind =] theorem ofSubtypeSetoid_inf (s : Finset α) (r₁ r₂ : Setoid ↥s) :
     ofSubtypeSetoid s (r₁ ⊓ r₂) = ofSubtypeSetoid s r₁ ⊓ ofSubtypeSetoid s r₂ :=
@@ -260,21 +288,27 @@ noncomputable def orderIsoSetoid (s : Finset α) : Finpartition s ≃o Setoid �
   left_inv := ofSubtypeSetoid_toSetoid
   right_inv := toSetoid_ofSubtypeSetoid s
   map_rel_iff' := toSetoid_le_iff
+
 /-- Definitional formula for `Finpartition.orderIsoSetoid`. -/
 theorem orderIsoSetoid_def (s : Finset α) :
     orderIsoSetoid s =
       { toFun := toSetoid, invFun := ofSubtypeSetoid s, left_inv := ofSubtypeSetoid_toSetoid,
         right_inv := toSetoid_ofSubtypeSetoid s, map_rel_iff' := toSetoid_le_iff } := rfl
+
 /-- Evaluation of `orderIsoSetoid s` at `P` is `P.toSetoid`. -/
 @[simp, grind =] theorem orderIsoSetoid_apply {s : Finset α} (P : Finpartition s) :
     orderIsoSetoid s P = P.toSetoid := rfl
+
 /-- Evaluation of `(orderIsoSetoid s).symm` at `r` is `ofSubtypeSetoid s r`. -/
 @[simp, grind =] theorem orderIsoSetoid_symm_apply {s : Finset α} (r : Setoid ↥s) :
     (orderIsoSetoid s).symm r = ofSubtypeSetoid s r := rfl
+
 /-- `orderIsoSetoid s` maps `⊥` to `⊥`. -/
 theorem orderIsoSetoid_bot (s : Finset α) : orderIsoSetoid s ⊥ = ⊥ := map_bot (orderIsoSetoid s)
+
 /-- `orderIsoSetoid s` maps `⊤` to `⊤`. -/
 theorem orderIsoSetoid_top (s : Finset α) : orderIsoSetoid s ⊤ = ⊤ := map_top (orderIsoSetoid s)
+
 /-- `orderIsoSetoid s` preserves binary meets `⊓`. -/
 theorem orderIsoSetoid_inf {s : Finset α} (P Q : Finpartition s) :
     orderIsoSetoid s (P ⊓ Q) = orderIsoSetoid s P ⊓ orderIsoSetoid s Q :=
@@ -295,14 +329,17 @@ noncomputable def quotientToSetoidEquivParts (P : Finpartition s) :
     exact Quotient.sound ((P.sameBlock_iff _ _).mpr
       ⟨P.part a.1, P.part_mem.mpr a.2, P.partRep_mem (P.part_mem.mpr a.2), P.mem_part a.2⟩)
   right_inv B := Subtype.ext (P.part_partRep B.2)
+
 /-- Definitional formula for the forward map of `Finpartition.quotientToSetoidEquivParts`. -/
 theorem quotientToSetoidEquivParts_def (P : Finpartition s) (q : Quotient P.toSetoid) :
     P.quotientToSetoidEquivParts q =
       Quotient.lift (fun a : ↥s ↦ ⟨P.part a.1, P.part_mem.mpr a.2⟩)
         (fun _ b hab ↦ Subtype.ext ((sameBlock_iff_part_eq b.2).mp hab)) q := rfl
+
 /-- `quotientToSetoidEquivParts` maps the class of `a : ↥s` to `P.part a.1`. -/
 @[simp] theorem quotientToSetoidEquivParts_mk (P : Finpartition s) (a : ↥s) :
     (P.quotientToSetoidEquivParts (Quotient.mk P.toSetoid a)).1 = P.part a.1 := rfl
+
 /-- `quotientToSetoidEquivParts.symm` sends `B : P.parts` to the class of `P.partRep B.2`. -/
 @[simp] theorem quotientToSetoidEquivParts_symm_apply (P : Finpartition s) (B : P.parts) :
     P.quotientToSetoidEquivParts.symm B =
@@ -321,6 +358,7 @@ theorem covBy_iff_toSetoid_covBy {P Q : Finpartition s} : P ⋖ Q ↔ P.toSetoid
       hcov (toSetoid_lt_iff.mpr hPR) (toSetoid_lt_iff.mpr hRQ)⟩⟩
   rw [← toSetoid_ofSubtypeSetoid s r] at hPr hrQ
   exact hcov (toSetoid_lt_iff.mp hPr) (toSetoid_lt_iff.mp hrQ)
+
 /-- `Q.toSetoid` covers `P.toSetoid` in `Setoid ↥s` if and only if `Q` covers `P` in
 `Finpartition s`. -/
 @[simp, grind =] theorem toSetoid_covBy_toSetoid_iff {P Q : Finpartition s} :
@@ -359,10 +397,12 @@ variable {s : Finset α}
 
 /-- Definitional formula for the join `P ⊔ Q` of two finite partitions of `s`. -/
 theorem sup_def (P Q : Finpartition s) : P ⊔ Q = ofSubtypeSetoid s (P.toSetoid ⊔ Q.toSetoid) := rfl
+
 /-- `Finpartition.toSetoid` preserves binary joins: `(P ⊔ Q).toSetoid = P.toSetoid ⊔ Q.toSetoid`. -/
 @[simp, grind =] theorem toSetoid_sup (P Q : Finpartition s) :
     (P ⊔ Q).toSetoid = P.toSetoid ⊔ Q.toSetoid :=
   toSetoid_ofSubtypeSetoid s (P.toSetoid ⊔ Q.toSetoid)
+
 /-- `orderIsoSetoid s` preserves binary joins `⊔`. -/
 theorem orderIsoSetoid_sup (P Q : Finpartition s) :
     orderIsoSetoid s (P ⊔ Q) = orderIsoSetoid s P ⊔ orderIsoSetoid s Q :=
@@ -401,12 +441,14 @@ theorem sameBlock_sup_iff (P Q : Finpartition s) (x y : α) :
     rw [Setoid.sup_eq_eqvGen] at hsetoid
     exact eqvGen_val_of_eqvGen_subtype hsetoid
   · exact (eq_or_sameBlock_sup_of_eqvGen hgen).elim (fun h ↦ h ▸ (P ⊔ Q).sameBlock_refl hx) id
+
 /-- For `x ∈ s`, `x` and `y` lie in the same block of `P ⊔ Q` iff `(x, y)` belongs to the
 equivalence closure of `fun u v ↦ P.SameBlock u v ∨ Q.SameBlock u v`. -/
 theorem sameBlock_sup_iff_of_mem (P Q : Finpartition s) {x y : α} (hx : x ∈ s) :
     (P ⊔ Q).SameBlock x y ↔
       Relation.EqvGen (fun u v ↦ P.SameBlock u v ∨ Q.SameBlock u v) x y := by
   rw [sameBlock_sup_iff, and_iff_right hx]
+
 /-- Universal characterization of `(P ⊔ Q).SameBlock`: two elements `x, y : α` lie in the same
 block of `P ⊔ Q` if and only if they lie in the same block of every common coarsening `R` of `P`
 and `Q`. -/
@@ -418,6 +460,7 @@ theorem sameBlock_sup_iff_forall (P Q : Finpartition s) (x y : α) :
 theorem sup_le_iff_toSetoid {P Q R : Finpartition s} :
     P ⊔ Q ≤ R ↔ P.toSetoid ≤ R.toSetoid ∧ Q.toSetoid ≤ R.toSetoid := by
   rw [sup_le_iff, toSetoid_le_iff, toSetoid_le_iff]
+
 /-- Characterization of `P ⊔ Q ≤ R` in terms of `Finpartition.SameBlock`: a partition `R` coarsens
 `P ⊔ Q` iff `R` merges all `P`-equivalent pairs and all `Q`-equivalent pairs in `s`. -/
 theorem sup_le_iff_sameBlock {P Q R : Finpartition s} :
@@ -425,9 +468,11 @@ theorem sup_le_iff_sameBlock {P Q R : Finpartition s} :
       (∀ i ∈ s, ∀ j ∈ s, P.SameBlock i j → R.SameBlock i j) ∧
         (∀ i ∈ s, ∀ j ∈ s, Q.SameBlock i j → R.SameBlock i j) := by
   rw [sup_le_iff, le_iff_sameBlock, le_iff_sameBlock]
+
 /-- Characterization of `R ≤ P ⊔ Q` in terms of `Finpartition.toSetoid`. -/
 theorem le_sup_iff_toSetoid {P Q R : Finpartition s} :
     R ≤ P ⊔ Q ↔ R.toSetoid ≤ P.toSetoid ⊔ Q.toSetoid := by rw [← toSetoid_le_iff, toSetoid_sup]
+
 /-- Characterization of `R ≤ P ⊔ Q` in terms of `Finpartition.SameBlock` and `Relation.EqvGen`. -/
 theorem le_sup_iff_sameBlock {P Q R : Finpartition s} :
     R ≤ P ⊔ Q ↔
@@ -493,6 +538,7 @@ theorem toSetoid_pairPartition {x y : α} (hxy : {x, y} ⊆ s) :
 /-- Joining `P` with `pairPartition s x y hxy` leaves `P` unchanged iff `P.SameBlock x y`. -/
 theorem sup_pairPartition_eq_left {P : Finpartition s} {x y : α} {hxy : {x, y} ⊆ s} :
     P ⊔ pairPartition s x y hxy = P ↔ P.SameBlock x y := sup_eq_left.trans pairPartition_le_iff
+
 /-- Explicit `SameBlock` formula for `P ⊔ pairPartition s x y hxy`. -/
 theorem sameBlock_sup_pairPartition_iff (P : Finpartition s) {x y : α} (hxy : {x, y} ⊆ s)
     (a b : α) :
@@ -546,6 +592,7 @@ theorem mergeParts_eq_sup_pairPartition (P : Finpartition s) {I J : Finset α}
       exact ((P.mergeParts hI hJ).sameBlock_iff _ _).mpr
         ⟨I ∪ J, by rw [parts_mergeParts]; exact mem_insert_self _ _,
           mem_union_right I haJ', mem_union_left J hbI'⟩
+
 /-- Merging the blocks `P.part x` and `P.part y` for `{x, y} ⊆ s` equals
 `P ⊔ pairPartition s x y hxy`. -/
 theorem mergeParts_part_eq_sup_pairPartition (P : Finpartition s) {x y : α} (hxy : {x, y} ⊆ s) :
@@ -565,6 +612,7 @@ theorem card_parts_sup_pairPartition_add_one {P : Finpartition s} {x y : α}
   have hdec := Setoid.numClasses_sup_pairSetoid_add_one hnot_setoid
   rwa [← toSetoid_pairPartition hxy, ← toSetoid_sup, numClasses_toSetoid,
     numClasses_toSetoid] at hdec
+
 /-- Joining `P` with any `pairPartition s x y hxy` decreases `#P.parts` by at most `1`. -/
 theorem card_parts_le_card_parts_sup_pairPartition_add_one (P : Finpartition s) {x y : α}
     (hxy : {x, y} ⊆ s) : #P.parts ≤ #(P ⊔ pairPartition s x y hxy).parts + 1 := by
@@ -641,6 +689,7 @@ theorem card_parts_pairPartition_zero_one_sup_two_three_fin_four :
   have hdec := card_parts_sup_pairPartition_add_one (P := P₀₁) (subset_univ {2, 3}) hnot23
   change #(P₀₁ ⊔ P₂₃).parts + 1 = #P₀₁.parts at hdec
   change #(P₀₁ ⊔ P₂₃).parts = 2; omega
+
 /-- On `Fin 4`, the join of the disjoint pair partitions merging `{0, 1}` and `{2, 3}` is strictly
 finer than `⊤`. -/
 theorem pairPartition_zero_one_sup_two_three_lt_top_fin_four :
@@ -648,6 +697,7 @@ theorem pairPartition_zero_one_sup_two_three_lt_top_fin_four :
       pairPartition (univ : Finset (Fin 4)) 2 3 (subset_univ _) < ⊤ :=
   lt_top_of_two_le_card_parts _
     (by rw [card_parts_pairPartition_zero_one_sup_two_three_fin_four])
+
 /-- Witness on `Fin 4` exhibiting two distinct nontrivial partitions whose join lies strictly
 between `⊥` and `⊤`. -/
 theorem exists_bot_lt_sup_lt_top_fin_four :

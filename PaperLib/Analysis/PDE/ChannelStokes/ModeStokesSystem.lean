@@ -46,8 +46,11 @@ open TauCeti.PDE.ChannelStokes
 /-! ### Private Sobolev extension, integral, and affine-transport helpers -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num
+
 private lemma uniqueDiffOn_I1 : UniqueDiffOn ℝ I1 := uniqueDiffOn_Icc (by norm_num)
 
 private lemma derivWithin_Icc_eq_deriv_of_mem {a b : ℝ} {u : ℝ → ℂ} {y : ℝ}

@@ -71,6 +71,7 @@ theorem add_swap (hω : IsAlternatingForm ω) (x y : Λ) : ω x y + ω y x = 0 :
   rw [hω.neg_swap x y, neg_add_cancel]
 
 theorem zero : IsAlternatingForm (0 : Λ →ₗ[ℤ] Λ →ₗ[ℤ] ℤ) := fun _ ↦ rfl
+
 theorem neg (hω : IsAlternatingForm ω) : IsAlternatingForm (-ω) := fun x ↦ by simp [hω x]
 
 /-- Pulling back an alternating form along a `ℤ`-linear map preserves `IsAlternatingForm`. -/
@@ -121,27 +122,40 @@ variable {Λ R : Type*} [AddCommGroup Λ] [CommRing R]
 variable {ω : Λ →ₗ[ℤ] Λ →ₗ[ℤ] ℤ} {v : Rˣ}
 
 @[simp] theorem ofFinsupp_toFinsupp (f : LatticeTorus ω v) : ofFinsupp f.toFinsupp = f := rfl
+
 @[simp] theorem toFinsupp_ofFinsupp (f : Λ →₀ R) :
     (ofFinsupp f : LatticeTorus ω v).toFinsupp = f := rfl
 
 instance instZero : Zero (LatticeTorus ω v) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (LatticeTorus ω v) := ⟨fun f g ↦ ⟨f.toFinsupp + g.toFinsupp⟩⟩
+
 noncomputable instance instNeg : Neg (LatticeTorus ω v) := ⟨fun f ↦ ⟨-f.toFinsupp⟩⟩
+
 noncomputable instance instSub : Sub (LatticeTorus ω v) := ⟨fun f g ↦ ⟨f.toFinsupp - g.toFinsupp⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (LatticeTorus ω v) := ⟨fun n f ↦ ⟨n • f.toFinsupp⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (LatticeTorus ω v) := ⟨fun n f ↦ ⟨n • f.toFinsupp⟩⟩
+
 noncomputable instance instSMul : SMul R (LatticeTorus ω v) := ⟨fun r f ↦ ⟨r • f.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_zero : (0 : LatticeTorus ω v).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add (f g : LatticeTorus ω v) :
     (f + g).toFinsupp = f.toFinsupp + g.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_neg (f : LatticeTorus ω v) : (-f).toFinsupp = -f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_sub (f g : LatticeTorus ω v) :
     (f - g).toFinsupp = f.toFinsupp - g.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_nsmul (n : ℕ) (f : LatticeTorus ω v) :
     (n • f).toFinsupp = n • f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_zsmul (n : ℤ) (f : LatticeTorus ω v) :
     (n • f).toFinsupp = n • f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_smul (r : R) (f : LatticeTorus ω v) :
     (r • f).toFinsupp = r • f.toFinsupp := rfl
 
@@ -176,27 +190,35 @@ noncomputable def toFinsuppLinearEquiv (ω : Λ →ₗ[ℤ] Λ →ₗ[ℤ] ℤ) 
 
 @[simp, grind =] theorem toFinsuppLinearEquiv_apply (f : LatticeTorus ω v) :
     toFinsuppLinearEquiv ω v f = f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsuppLinearEquiv_symm_apply (f : Λ →₀ R) :
     (toFinsuppLinearEquiv ω v).symm f = ofFinsupp f := rfl
 
 /-- The Weyl-ordered Laurent monomial `Y_a` (`a : Λ`) in `LatticeTorus ω v`. -/
 noncomputable def monomial (a : Λ) : LatticeTorus ω v := ⟨Finsupp.single a 1⟩
+
 theorem monomial_def (a : Λ) :
     (monomial a : LatticeTorus ω v).toFinsupp = Finsupp.single a 1 := rfl
 
 /-- `R`-linear functional extracting the coefficient of `monomial a` in `LatticeTorus ω v`. -/
 def coeff (a : Λ) : LatticeTorus ω v →ₗ[R] R :=
   { toFun := fun f ↦ f.toFinsupp a, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 theorem coeff_def (a : Λ) (f : LatticeTorus ω v) : coeff a f = f.toFinsupp a := rfl
+
 @[simp, grind =] theorem coeff_ofFinsupp (a : Λ) (f : Λ →₀ R) :
     coeff a (ofFinsupp f : LatticeTorus ω v) = f a := rfl
+
 @[ext] theorem ext_coeff {f g : LatticeTorus ω v} (h : ∀ a : Λ, coeff a f = coeff a g) : f = g :=
   LatticeTorus.ext (Finsupp.ext h)
+
 @[simp, grind =] theorem coeff_monomial [DecidableEq Λ] (a b : Λ) :
     coeff b (monomial a : LatticeTorus ω v) = if a = b then 1 else 0 := by
   simp [coeff_def, monomial_def, Finsupp.single_apply]
+
 theorem coeff_monomial_self (a : Λ) : coeff a (monomial a : LatticeTorus ω v) = 1 := by
   classical simp
+
 theorem coeff_monomial_of_ne {a b : Λ} (hab : a ≠ b) :
     coeff b (monomial a : LatticeTorus ω v) = 0 := by classical simp [hab]
 
@@ -205,10 +227,13 @@ theorem coeff_monomial_of_ne {a b : Λ} (hab : a ≠ b) :
 noncomputable def basisMonomials (ω : Λ →ₗ[ℤ] Λ →ₗ[ℤ] ℤ) (v : Rˣ) :
     Module.Basis Λ R (LatticeTorus ω v) :=
   Finsupp.basisSingleOne.map (toFinsuppLinearEquiv ω v).symm
+
 @[simp, grind =] theorem basisMonomials_apply (a : Λ) : basisMonomials ω v a = monomial a := by
   simp [basisMonomials, monomial]
+
 @[simp, grind =] theorem basisMonomials_repr_apply (f : LatticeTorus ω v) (a : Λ) :
     (basisMonomials ω v).repr f a = coeff a f := rfl
+
 instance instModuleFree : Module.Free R (LatticeTorus ω v) :=
   Module.Free.of_basis (basisMonomials ω v)
 
@@ -300,14 +325,19 @@ theorem smul_monomial_mul_monomial (a b : Λ) :
 
 private theorem left_distrib_aux (f g h : LatticeTorus ω v) : f * (g + h) = f * g + f * h :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem right_distrib_aux (f g h : LatticeTorus ω v) : (f + g) * h = f * h + g * h :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem zero_mul_aux (f : LatticeTorus ω v) : (0 : LatticeTorus ω v) * f = 0 :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem mul_zero_aux (f : LatticeTorus ω v) : f * (0 : LatticeTorus ω v) = 0 :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem smul_mul_assoc_aux (r : R) (f g : LatticeTorus ω v) : (r • f) * g = r • (f * g) :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem mul_smul_comm_aux (r : R) (f g : LatticeTorus ω v) : f * (r • g) = r • (f * g) :=
   LatticeTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
 
@@ -474,6 +504,7 @@ noncomputable def monomialUnit (hω : IsAlternatingForm ω) (a : Λ) : (LatticeT
 
 @[simp, grind =] theorem val_monomialUnit (hω : IsAlternatingForm ω) (a : Λ) :
     ((monomialUnit hω a : (LatticeTorus ω v)ˣ) : LatticeTorus ω v) = monomial a := rfl
+
 @[simp, grind =] theorem val_inv_monomialUnit (hω : IsAlternatingForm ω) (a : Λ) :
     (((monomialUnit hω a)⁻¹ : (LatticeTorus ω v)ˣ) : LatticeTorus ω v) = monomial (-a) := rfl
 

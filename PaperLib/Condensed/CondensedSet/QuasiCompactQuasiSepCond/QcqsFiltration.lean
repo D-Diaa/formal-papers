@@ -104,13 +104,16 @@ family onto `X` admits a finite effective epimorphic subfamily. -/
 /-- Definitional unfolding of `IsQuasiCompactCondensed`. -/
 theorem isQuasiCompactCondensed_def (X : CondensedSet.{u}) :
     IsQuasiCompactCondensed X = TauCeti.Topos.IsQuasicompact X := rfl
+
 /-- Characterization of `IsQuasiCompactCondensed` via `TauCeti.Topos.IsQuasicompact`. -/
 @[simp, grind =] theorem isQuasiCompactCondensed_iff (X : CondensedSet.{u}) :
     IsQuasiCompactCondensed X ↔ TauCeti.Topos.IsQuasicompact X := Iff.rfl
+
 /-- Quasi-compactness of condensed sets is invariant under isomorphism. -/
 theorem isQuasiCompactCondensed_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y)
     (hX : IsQuasiCompactCondensed X) : IsQuasiCompactCondensed Y :=
   TauCeti.Topos.IsQuasicompact.of_iso e hX
+
 /-- Isomorphic condensed sets are simultaneously quasi-compact. -/
 theorem isQuasiCompactCondensed_iff_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y) :
     IsQuasiCompactCondensed X ↔ IsQuasiCompactCondensed Y :=
@@ -124,6 +127,7 @@ quasi-compact condensed sets is quasi-compact. -/
 /-- Definitional unfolding of `IsQuasiSeparatedCondensed`. -/
 theorem isQuasiSeparatedCondensed_def (X : CondensedSet.{u}) :
     IsQuasiSeparatedCondensed X = TauCeti.Topos.IsQuasiseparated X := rfl
+
 /-- Characterization of `IsQuasiSeparatedCondensed` via `TauCeti.Topos.IsQuasiseparated`. -/
 @[simp, grind =] theorem isQuasiSeparatedCondensed_iff (X : CondensedSet.{u}) :
     IsQuasiSeparatedCondensed X ↔ TauCeti.Topos.IsQuasiseparated X := Iff.rfl
@@ -144,6 +148,7 @@ theorem isQuasiSeparatedCondensed_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y)
   rw [isQuasiSeparatedCondensed_iff, TauCeti.Topos.isQuasiseparated_iff] at hX ⊢
   intro A B W f g fst snd hp hA hB
   exact hX (f ≫ e.inv) (g ≫ e.inv) fst snd (isPullback_comp_right_of_mono hp e.inv) hA hB
+
 /-- Isomorphic condensed sets are simultaneously quasi-separated. -/
 theorem isQuasiSeparatedCondensed_iff_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y) :
     IsQuasiSeparatedCondensed X ↔ IsQuasiSeparatedCondensed Y :=
@@ -156,13 +161,16 @@ theorem isQuasiSeparatedCondensed_iff_of_iso {X Y : CondensedSet.{u}} (e : X ≅
 /-- Definitional unfolding of `IsQcqsCondensed`. -/
 theorem isQcqsCondensed_def (X : CondensedSet.{u}) :
     IsQcqsCondensed X = (IsQuasiCompactCondensed X ∧ IsQuasiSeparatedCondensed X) := rfl
+
 /-- Characterization of `IsQcqsCondensed` as conjunction of qc and qs. -/
 @[simp, grind =] theorem isQcqsCondensed_iff (X : CondensedSet.{u}) :
     IsQcqsCondensed X ↔ IsQuasiCompactCondensed X ∧ IsQuasiSeparatedCondensed X := Iff.rfl
+
 /-- The qcqs property for condensed sets is invariant under isomorphism. -/
 theorem isQcqsCondensed_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y) (hX : IsQcqsCondensed X) :
     IsQcqsCondensed Y :=
   ⟨isQuasiCompactCondensed_of_iso e hX.1, isQuasiSeparatedCondensed_of_iso e hX.2⟩
+
 /-- Isomorphic condensed sets are simultaneously qcqs. -/
 theorem isQcqsCondensed_iff_of_iso {X Y : CondensedSet.{u}} (e : X ≅ Y) :
     IsQcqsCondensed X ↔ IsQcqsCondensed Y :=
@@ -554,17 +562,21 @@ theorem isQuasiSeparatedCondensed_of_compHaus (K : CompHaus.{u}) :
 /-- Every compact Hausdorff space `K : CompHaus.{u}` represents a qcqs condensed set. -/
 theorem isQcqsCondensed_of_compHaus (K : CompHaus.{u}) : IsQcqsCondensed K.toCondensed :=
   ⟨isQuasiCompactCondensed_of_compHaus K, isQuasiSeparatedCondensed_of_compHaus K⟩
+
 /-- Every profinite space `S : Profinite.{u}` represents a quasi-separated condensed set. -/
 theorem isQuasiSeparatedCondensed_of_profinite (S : Profinite.{u}) :
     IsQuasiSeparatedCondensed S.toCondensed :=
   isQuasiSeparatedCondensed_of_compHaus (profiniteToCompHaus.obj S)
+
 /-- Every profinite space `S : Profinite.{u}` represents a qcqs condensed set. -/
 theorem isQcqsCondensed_of_profinite (S : Profinite.{u}) : IsQcqsCondensed S.toCondensed :=
   ⟨isQuasiCompactCondensed_of_profinite S, isQuasiSeparatedCondensed_of_profinite S⟩
+
 /-- Every Stonean space `S : Stonean.{u}` represents a quasi-separated condensed set. -/
 theorem isQuasiSeparatedCondensed_of_stonean (S : Stonean.{u}) :
     IsQuasiSeparatedCondensed S.toCondensed :=
   isQuasiSeparatedCondensed_of_compHaus (Stonean.toCompHaus.obj S)
+
 /-- Every Stonean space `S : Stonean.{u}` represents a qcqs condensed set. -/
 theorem isQcqsCondensed_of_stonean (S : Stonean.{u}) : IsQcqsCondensed S.toCondensed :=
   ⟨isQuasiCompactCondensed_of_stonean S, isQuasiSeparatedCondensed_of_stonean S⟩
@@ -572,21 +584,26 @@ theorem isQcqsCondensed_of_stonean (S : Stonean.{u}) : IsQcqsCondensed S.toConde
 /-- The initial condensed set `⊥_ CondensedSet.{u}` is quasi-compact. -/
 theorem isQuasiCompactCondensed_initial : IsQuasiCompactCondensed (⊥_ CondensedSet.{u}) :=
   TauCeti.Topos.isQuasicompact_of_isInitial initialIsInitial
+
 /-- The initial condensed set `⊥_ CondensedSet.{u}` is quasi-separated. -/
 theorem isQuasiSeparatedCondensed_initial : IsQuasiSeparatedCondensed (⊥_ CondensedSet.{u}) :=
   isQuasiSeparatedCondensed_of_iso (PreservesInitial.iso compHausToCondensed.{u})
     (isQuasiSeparatedCondensed_of_compHaus (⊥_ CompHaus.{u}))
+
 /-- The initial condensed set `⊥_ CondensedSet.{u}` is qcqs. -/
 theorem isQcqsCondensed_initial : IsQcqsCondensed (⊥_ CondensedSet.{u}) :=
   ⟨isQuasiCompactCondensed_initial, isQuasiSeparatedCondensed_initial⟩
+
 /-- The terminal condensed set `⊤_ CondensedSet.{u}` is quasi-compact. -/
 theorem isQuasiCompactCondensed_terminal : IsQuasiCompactCondensed (⊤_ CondensedSet.{u}) :=
   isQuasiCompactCondensed_of_iso (PreservesTerminal.iso compHausToCondensed.{u})
     (isQuasiCompactCondensed_of_compHaus (⊤_ CompHaus.{u}))
+
 /-- The terminal condensed set `⊤_ CondensedSet.{u}` is quasi-separated. -/
 theorem isQuasiSeparatedCondensed_terminal : IsQuasiSeparatedCondensed (⊤_ CondensedSet.{u}) :=
   isQuasiSeparatedCondensed_of_iso (PreservesTerminal.iso compHausToCondensed.{u})
     (isQuasiSeparatedCondensed_of_compHaus (⊤_ CompHaus.{u}))
+
 /-- The terminal condensed set `⊤_ CondensedSet.{u}` is qcqs. -/
 theorem isQcqsCondensed_terminal : IsQcqsCondensed (⊤_ CondensedSet.{u}) :=
   ⟨isQuasiCompactCondensed_terminal, isQuasiSeparatedCondensed_terminal⟩
@@ -1066,8 +1083,10 @@ theorem compHausToCondensed_essSurj_of_isQcqsCondensed (X : CondensedSet.{u})
 
 private instance : compHausToQcqsCondensed.{u}.Full :=
   inferInstanceAs (ObjectProperty.lift IsQcqsCondensed compHausToCondensed _).Full
+
 private instance : compHausToQcqsCondensed.{u}.Faithful :=
   inferInstanceAs (ObjectProperty.lift IsQcqsCondensed compHausToCondensed _).Faithful
+
 private instance : compHausToQcqsCondensed.{u}.EssSurj where
   mem_essImage Y :=
     let ⟨K, ⟨e⟩⟩ := compHausToCondensed_essSurj_of_isQcqsCondensed Y.obj Y.property

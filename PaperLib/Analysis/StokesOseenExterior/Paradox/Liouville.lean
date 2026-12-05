@@ -57,6 +57,7 @@ private lemma hasDerivAt_planarPolarVec (θ : ℝ) :
       funext planarPolarVec_def,
     planarPolarPerp_def]
   exact ((Real.hasDerivAt_cos θ).smul_const _).add ((Real.hasDerivAt_sin θ).smul_const _)
+
 private lemma hasDerivAt_planarPolarPerp (θ : ℝ) :
     HasDerivAt planarPolarPerp (-planarPolarVec θ) θ := by
   rw [show planarPolarPerp = fun t ↦
@@ -65,6 +66,7 @@ private lemma hasDerivAt_planarPolarPerp (θ : ℝ) :
   refine (((Real.hasDerivAt_sin θ).neg.smul_const _).add
     ((Real.hasDerivAt_cos θ).smul_const _)).congr_deriv ?_
   ext i; fin_cases i <;> simp
+
 private lemma trace_eq_fin_two
     (A : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) :
     LinearMap.trace ℝ (EuclideanSpace ℝ (Fin 2)) A.toLinearMap =
@@ -73,6 +75,7 @@ private lemma trace_eq_fin_two
   rw [LinearMap.trace_eq_sum_inner A.toLinearMap (EuclideanSpace.basisFun (Fin 2) ℝ),
     Fin.sum_univ_two]
   simp [EuclideanSpace.basisFun_apply, real_inner_comm]
+
 private lemma polar_trace_decomp
     (A : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
     LinearMap.trace ℝ (EuclideanSpace ℝ (Fin 2)) A.toLinearMap =
@@ -100,6 +103,7 @@ private def polarRadDeriv (W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ
     (p : ℝ × ℝ) : ℝ :=
   ⟪W (p.1 • planarPolarVec p.2), planarPolarVec p.2⟫_ℝ +
     p.1 * ⟪fderiv ℝ W (p.1 • planarPolarVec p.2) (planarPolarVec p.2), planarPolarVec p.2⟫_ℝ
+
 private lemma polar_div_identity
     {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)} {r θ : ℝ}
     (hW : DifferentiableAt ℝ W (r • planarPolarVec θ)) :
@@ -129,6 +133,7 @@ private lemma polar_div_identity
   refine ⟨hd1, hd2, ?_⟩
   rw [pointwiseDiv_def, polar_trace_decomp (fderiv ℝ W (r • planarPolarVec θ)) θ, polarRadDeriv]
   ring
+
 private lemma continuousAt_polarRadDeriv {a : ℝ}
     {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖})
@@ -149,6 +154,7 @@ private lemma continuousAt_polarRadDeriv {a : ℝ}
   exact (ContinuousAt.inner (𝕜 := ℝ) (ContinuousAt.comp hW_at hμ_at) hpv_at).add
     (continuous_fst.continuousAt.mul
       (ContinuousAt.inner (𝕜 := ℝ) ((ContinuousAt.comp hdW_at hμ_at).clm_apply hpv_at) hpv_at))
+
 private lemma swap_polarRadDeriv_integral {a r₁ R : ℝ} (ha : 0 < a) (har₁ : a < r₁)
     (hr₁R : r₁ ≤ R) {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖}) :
@@ -165,6 +171,7 @@ private lemma swap_polarRadDeriv_integral {a r₁ R : ℝ} (ha : 0 < a) (har₁ 
     exact (hjoint_cont.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
   exact intervalIntegral_intervalIntegral_swap (F := Function.curry (polarRadDeriv W)) hjoint_int
+
 private lemma ftc_polarRadDeriv_radial {a r₁ R : ℝ} (ha : 0 < a) (har₁ : a < r₁)
     (hr₁R : r₁ ≤ R) {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖}) (θ : ℝ) :
@@ -192,6 +199,7 @@ private lemma ftc_polarRadDeriv_radial {a r₁ R : ℝ} (ha : 0 < a) (har₁ : a
       (continuous_id.prodMk continuous_const).continuousAt).continuousWithinAt
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hr₁R hH_cont hH_deriv
     (hf_cont.intervalIntegrable_of_Icc (μ := volume) hr₁R)
+
 private lemma slice_divergence_polar {a r : ℝ} (ha : 0 < a) (har : a < r)
     {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖}) :
@@ -240,6 +248,7 @@ private lemma slice_divergence_polar {a r : ℝ} (ha : 0 < a) (har : a < r)
     intervalIntegral.integral_congr fun θ _ ↦ (polar_div_identity (hdiff_r θ)).2.2,
     intervalIntegral.integral_add (hf_rad_cont.intervalIntegrable (μ := volume) _ _)
       (hf_ang_cont.intervalIntegrable (μ := volume) _ _), hang_zero, add_zero]
+
 private lemma intervalIntegrable_polar_flux {a s : ℝ} (ha : 0 < a) (hs : a < s)
     {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖}) :
@@ -254,6 +263,7 @@ private lemma intervalIntegrable_polar_flux {a s : ℝ} (ha : 0 < a) (hs : a < s
     hW.continuousOn.comp_continuous (continuous_planarPolarVec.const_smul s) hmem
   exact (continuous_const.mul (Continuous.inner (𝕜 := ℝ) hcW
     continuous_planarPolarVec)).intervalIntegrable (μ := volume) _ _
+
 private lemma annulus_divergence_polar {a r₁ R : ℝ} (ha : 0 < a) (har₁ : a < r₁) (hr₁R : r₁ ≤ R)
     {W : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     (hW : ContDiffOn ℝ 1 W {x | a < ‖x‖}) :

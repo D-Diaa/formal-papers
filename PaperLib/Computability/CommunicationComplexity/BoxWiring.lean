@@ -1016,10 +1016,15 @@ theorem bsWiring_def :
   rfl
 
 @[simp] theorem bsWiring_f₁ (x a₂ : Bool) : bsWiring.f₁ x a₂ = x := by rfl
+
 @[simp] theorem bsWiring_f₂ (x a₁ : Bool) : bsWiring.f₂ x a₁ = (x && a₁) := by rfl
+
 @[simp] theorem bsWiring_g₁ (y b₂ : Bool) : bsWiring.g₁ y b₂ = y := by rfl
+
 @[simp] theorem bsWiring_g₂ (y b₁ : Bool) : bsWiring.g₂ y b₁ = (y && b₁) := by rfl
+
 @[simp] theorem bsWiring_f₃ (x a₁ a₂ : Bool) : bsWiring.f₃ x a₁ a₂ = xor a₁ a₂ := by rfl
+
 @[simp] theorem bsWiring_g₃ (y b₁ b₂ : Bool) : bsWiring.g₃ y b₁ b₂ = xor b₁ b₂ := by rfl
 
 /-- Right-associated depth-`k` wiring power of `P` under `W` (`rightPowBox W P 1 = P`). -/

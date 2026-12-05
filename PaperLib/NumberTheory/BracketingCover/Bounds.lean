@@ -124,14 +124,17 @@ private lemma setIntegral_closedBox_jacobian {d : ℕ} (hd : 1 ≤ d) {u v : Fin
     intervalIntegral.integral_const_mul, integral_pow, Nat.sub_add_cancel hd]
   rw [show ((d - 1 : ℕ) : ℝ) + 1 = d by exact_mod_cast Nat.sub_add_cancel hd,
     mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (by omega))]
+
 private lemma integrableOn_closedBox_jacobian {d : ℕ} (u v : Fin d → ℝ) :
     IntegrableOn (fun x : Fin d → ℝ ↦ ∏ i : Fin d, (d : ℝ) * x i ^ (d - 1))
       (closedBox u v) volume :=
   ContinuousOn.integrableOn_compact isCompact_Icc (by fun_prop : Continuous _).continuousOn
+
 private lemma jacobian_nonneg_on_closedUnitCube {d : ℕ} {x : Fin d → ℝ}
     (hx : x ∈ closedUnitCube d) : 0 ≤ ∏ i : Fin d, (d : ℝ) * x i ^ (d - 1) :=
   Finset.prod_nonneg fun i _ ↦
     mul_nonneg (Nat.cast_nonneg d) (pow_nonneg (mem_closedUnitCube_iff.mp hx i).1 _)
+
 private lemma setIntegral_mono_biUnion_of_nonneg {α ι : Type*} [MeasurableSpace α]
     {μ : Measure α} (s : Finset ι) {A : ι → Set α} {f : α → ℝ}
     (hA : ∀ i ∈ s, MeasurableSet (A i)) (hf_int : ∀ i ∈ s, IntegrableOn f (A i) μ)
@@ -228,12 +231,16 @@ theorem inv_pow_le_setBracketingNumber_anchoredBoxes_toNat {d : ℕ} (hd : 1 ≤
 /-- Classical dimension-dependent lower-bound constant $c_d = d^d (d - 1)$ for the asymptotic
 bracketing number bound $\delta^{-d}(1 - c_d \delta) \le N_{[\,]}(\mathcal{C}_d, \delta)$. -/
 def bracketingLowerBoundConst (d : ℕ) : ℝ := (d : ℝ) ^ d * ((d : ℝ) - 1)
+
 theorem bracketingLowerBoundConst_def (d : ℕ) :
     bracketingLowerBoundConst d = (d : ℝ) ^ d * ((d : ℝ) - 1) := rfl
+
 @[simp, grind =] theorem bracketingLowerBoundConst_one : bracketingLowerBoundConst 1 = 0 := by
   norm_num [bracketingLowerBoundConst_def]
+
 @[simp, grind =] theorem bracketingLowerBoundConst_two : bracketingLowerBoundConst 2 = 4 := by
   norm_num [bracketingLowerBoundConst_def]
+
 theorem bracketingLowerBoundConst_nonneg {d : ℕ} (hd : 1 ≤ d) :
     0 ≤ bracketingLowerBoundConst d := by
   rw [bracketingLowerBoundConst_def]

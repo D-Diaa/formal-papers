@@ -65,9 +65,11 @@ private theorem eq_staircase_of_injective_le {n : ℕ} {k : Fin n → ℕ}
     have hj_eq : n - 1 - (j : ℕ) = k i := by dsimp [j]; omega
     have hij : (j : ℕ) = (i : ℕ) := congrArg Fin.val (hk (ih (k i) hlt j hj_eq))
     dsimp [j] at hij; omega
+
 private theorem alternantQuotientTerm_staircase (n : ℕ) :
     alternantQuotientTerm n ℤ (fun i ↦ n - 1 - (i : ℕ)) = 1 :=
   bialternantQuotient_unique (by rw [alternantQuotientTerm_mul_alternant, one_mul])
+
 private theorem bialternantQuotient_eq_one_of_monic_natDegree {n : ℕ} {f : Fin n → Polynomial ℤ}
     (hmon : ∀ i, (f i).Monic) (hdeg : ∀ i, (f i).natDegree = n - 1 - (i : ℕ)) :
     bialternantQuotient f = 1 := by
@@ -86,6 +88,7 @@ private theorem bialternantQuotient_eq_one_of_monic_natDegree {n : ℕ} {f : Fin
         rw [← hdeg i]; exact Polynomial.le_natDegree_of_mem_supp _ ((Fintype.mem_piFinset.mp hk) i)
     rw [alternantQuotientTerm_eq_zero_of_not_injective hni, smul_zero]
   · exact fun hnot ↦ absurd hk₀ hnot
+
 private theorem unit_zpow_sub_neg_eq_chebyshevS {K : Type*} [CommRing K] (u : Kˣ) {e : ℤ}
     (he : 0 ≤ e) : ((u ^ e : Kˣ) : K) - ((u ^ (-e) : Kˣ) : K) =
       ((u : K) - ((u⁻¹ : Kˣ) : K)) *
@@ -93,6 +96,7 @@ private theorem unit_zpow_sub_neg_eq_chebyshevS {K : Type*} [CommRing K] (u : K�
   set m : ℕ := e.toNat; have hm : (m : ℤ) = e := Int.toNat_of_nonneg he
   rw [sub_inv_mul_aeval_chebyshevS, ← hm, zpow_natCast, Units.val_pow_eq_pow_val,
     zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
+
 private theorem unit_mul_inv_eq_one {K : Type*} [CommRing K] (u : Kˣ) :
     (u : K) * ((u⁻¹ : Kˣ) : K) = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 
@@ -104,22 +108,30 @@ variable {K : Type*} [CommRing K]
 exponents `e : Fin n → ℤ` and torus coordinates `x : Fin n → Kˣ`. -/
 def spWeylMatrix (n : ℕ) (e : Fin n → ℤ) (x : Fin n → Kˣ) : Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j ↦ ((x j ^ e i : Kˣ) : K) - ((x j ^ (-e i) : Kˣ) : K)
+
 theorem spWeylMatrix_def (n : ℕ) (e : Fin n → ℤ) (x : Fin n → Kˣ) : spWeylMatrix n e x =
     Matrix.of fun i j ↦ ((x j ^ e i : Kˣ) : K) - ((x j ^ (-e i) : Kˣ) : K) := rfl
+
 @[simp, grind =] theorem spWeylMatrix_apply (n : ℕ) (e : Fin n → ℤ) (x : Fin n → Kˣ)
     (i j : Fin n) :
     spWeylMatrix n e x i j = ((x j ^ e i : Kˣ) : K) - ((x j ^ (-e i) : Kˣ) : K) := rfl
+
 /-- The symplectic (`Cₙ`) Weyl character numerator `det (xⱼ^{λᵢ + ρᵢ} - xⱼ^{-(λᵢ + ρᵢ)})`. -/
 def spWeylNum (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) : K :=
   (spWeylMatrix n (lam + spRho n) x).det
+
 theorem spWeylNum_def (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) :
     spWeylNum n lam x = (spWeylMatrix n (lam + spRho n) x).det := rfl
+
 /-- The symplectic (`Cₙ`) Weyl character denominator `det (xⱼ^{ρᵢ} - xⱼ^{-ρᵢ})`. -/
 def spWeylDenom (n : ℕ) (x : Fin n → Kˣ) : K := (spWeylMatrix n (spRho n) x).det
+
 theorem spWeylDenom_def (n : ℕ) (x : Fin n → Kˣ) :
     spWeylDenom n x = (spWeylMatrix n (spRho n) x).det := rfl
+
 @[simp] theorem spWeylNum_zero (n : ℕ) (x : Fin n → Kˣ) : spWeylNum n 0 x = spWeylDenom n x := by
   rw [spWeylNum_def, zero_add, spWeylDenom_def]
+
 /-- Principal specialization (`q`-specialization) symmetry: evaluating the symplectic Weyl
 numerator at `xⱼ = q^{ρⱼ}` yields the Weyl denominator at `yᵢ = q^{λᵢ + ρᵢ}` by transpose. -/
 theorem spWeylNum_zpow_spRho (n : ℕ) (lam : Fin n → ℤ) (q : Kˣ) :
@@ -129,6 +141,7 @@ theorem spWeylNum_zpow_spRho (n : ℕ) (lam : Fin n → ℤ) (q : Kˣ) :
   rw [← zpow_mul, ← zpow_mul, ← zpow_mul, ← zpow_mul,
     show spRho n i * (lam j + spRho n j) = (lam j + spRho n j) * spRho n i by ring,
     show spRho n i * -(lam j + spRho n j) = (lam j + spRho n j) * -spRho n i by ring]
+
 private theorem spWeylMatrix_det_comp_perm (n : ℕ) (e : Fin n → ℤ) (x : Fin n → Kˣ)
     (σ : Equiv.Perm (Fin n)) :
     (spWeylMatrix n e (x ∘ σ)).det = Equiv.Perm.sign σ • (spWeylMatrix n e x).det := by
@@ -136,6 +149,7 @@ private theorem spWeylMatrix_det_comp_perm (n : ℕ) (e : Fin n → ℤ) (x : Fi
   have hsub : (spWeylMatrix n e (x ∘ σ)).transpose =
       (spWeylMatrix n e x).transpose.submatrix σ id := by ext i j; rfl
   rw [hsub, Matrix.det_permute, Units.smul_def, zsmul_eq_mul]
+
 private theorem spWeylMatrix_det_inv_coord (n : ℕ) (e : Fin n → ℤ) (x : Fin n → Kˣ) (k : Fin n) :
     (spWeylMatrix n e (Function.update x k (x k)⁻¹)).det = -(spWeylMatrix n e x).det := by
   classical
@@ -151,22 +165,27 @@ private theorem spWeylMatrix_det_inv_coord (n : ℕ) (e : Fin n → ℤ) (x : Fi
   change (Matrix.of fun i j ↦ c j * spWeylMatrix n e x i j).det = -(spWeylMatrix n e x).det
   rw [Matrix.det_mul_row, Finset.prod_eq_single k (fun j _ hjk ↦ by simp [c, hjk])
     (fun hk ↦ absurd (mem_univ k) hk)]; simp [c]
+
 /-- Permuting torus coordinates multiplies `spWeylNum` by `Equiv.Perm.sign σ`. -/
 theorem spWeylNum_comp_perm (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) (σ : Equiv.Perm (Fin n)) :
     spWeylNum n lam (x ∘ σ) = Equiv.Perm.sign σ • spWeylNum n lam x :=
   spWeylMatrix_det_comp_perm n (lam + spRho n) x σ
+
 /-- Permuting torus coordinates multiplies `spWeylDenom` by `Equiv.Perm.sign σ`. -/
 theorem spWeylDenom_comp_perm (n : ℕ) (x : Fin n → Kˣ) (σ : Equiv.Perm (Fin n)) :
     spWeylDenom n (x ∘ σ) = Equiv.Perm.sign σ • spWeylDenom n x :=
   spWeylMatrix_det_comp_perm n (spRho n) x σ
+
 /-- Inverting a single torus coordinate negates `spWeylNum`. -/
 theorem spWeylNum_inv_coord (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) (k : Fin n) :
     spWeylNum n lam (Function.update x k (x k)⁻¹) = -spWeylNum n lam x :=
   spWeylMatrix_det_inv_coord n (lam + spRho n) x k
+
 /-- Inverting a single torus coordinate negates `spWeylDenom`. -/
 theorem spWeylDenom_inv_coord (n : ℕ) (x : Fin n → Kˣ) (k : Fin n) :
     spWeylDenom n (Function.update x k (x k)⁻¹) = -spWeylDenom n x :=
   spWeylMatrix_det_inv_coord n (spRho n) x k
+
 /-- Factorization of `(spWeylMatrix n e x).det` for any nonnegative exponent tuple `e : Fin n → ℤ`
 in terms of `bialternantQuotient` of `chebyshevS` polynomials. -/
 theorem spWeylMatrix_det_eq_mul_bialternant {n : ℕ} {e : Fin n → ℤ} (he : ∀ i, 0 ≤ e i)
@@ -184,12 +203,14 @@ theorem spWeylMatrix_det_eq_mul_bialternant {n : ℕ} {e : Fin n → ℤ} (he : 
   change (Matrix.of fun i j ↦ ((x j : K) - (((x j)⁻¹ : Kˣ) : K)) *
     (Matrix.of fun a b ↦ Polynomial.aeval (y b) (chebyshevS (e a).toNat)) i j).det = _
   rw [Matrix.det_mul_row, det_aeval_bialternant_eq_mul_prod_sub, mul_assoc]
+
 private theorem bialternantQuotient_chebyshevS_spRho (n : ℕ) :
     bialternantQuotient (fun i : Fin n ↦ chebyshevS (spRho n i).toNat) = 1 := by
   have hidx : ∀ i : Fin n, (spRho n i).toNat = (n - 1 - (i : ℕ)) + 1 := fun i ↦ by
     have := i.isLt; simp only [spRho_apply]; omega
   exact bialternantQuotient_eq_one_of_monic_natDegree
     (fun i ↦ hidx i ▸ monic_chebyshevS_succ _) (fun i ↦ by rw [hidx i, natDegree_chebyshevS_succ])
+
 /-- **Symplectic Weyl denominator product formula**: over any commutative ring `K`,
 `spWeylDenom n x = (∏ j, (xⱼ - xⱼ⁻¹)) * ∏_{i < j} ((xᵢ + xᵢ⁻¹) - (xⱼ + xⱼ⁻¹))`. -/
 theorem spWeylDenom_eq_prod (n : ℕ) (x : Fin n → Kˣ) :
@@ -198,6 +219,7 @@ theorem spWeylDenom_eq_prod (n : ℕ) (x : Fin n → Kˣ) :
         (((x i : K) + (((x i)⁻¹ : Kˣ) : K)) - ((x j : K) + (((x j)⁻¹ : Kˣ) : K))) := by
   rw [spWeylDenom_def, spWeylMatrix_det_eq_mul_bialternant (fun i ↦ (spRho_pos n i).le) x,
     bialternantQuotient_chebyshevS_spRho, map_one, mul_one]
+
 /-- Squaring formula for the symplectic Weyl denominator:
 `Δ(u²) = Δ(u) * (∏ j, (uⱼ + uⱼ⁻¹)) * ∏_{i < j} ((uᵢ + uᵢ⁻¹) + (uⱼ + uⱼ⁻¹))`. -/
 theorem spWeylDenom_sq (n : ℕ) (u : Fin n → Kˣ) :
@@ -216,14 +238,17 @@ theorem spWeylDenom_sq (n : ℕ) (u : Fin n → Kˣ) :
     simp only [← inv_pow, Units.val_pow_eq_pow_val]
     linear_combination -2 * unit_mul_inv_eq_one (u i) + 2 * unit_mul_inv_eq_one (u j)
   simp_rw [h1, h2, prod_mul_distrib]; ring
+
 /-- Regularity predicate for the maximal torus of `Sp (2n)`: every coordinate satisfies
 `xⱼ ≠ xⱼ⁻¹` and the symmetrized coordinates `xⱼ + xⱼ⁻¹` are pairwise distinct. -/
 def IsSpRegularTorus (n : ℕ) (x : Fin n → Kˣ) : Prop :=
   (∀ j, (x j : K) ≠ (((x j)⁻¹ : Kˣ) : K)) ∧
     Function.Injective (fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K))
+
 @[simp, grind =] theorem isSpRegularTorus_iff (n : ℕ) (x : Fin n → Kˣ) :
     IsSpRegularTorus n x ↔ (∀ j, (x j : K) ≠ (((x j)⁻¹ : Kˣ) : K)) ∧
       Function.Injective (fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K)) := Iff.rfl
+
 /-- Over an integral domain `K`, `IsSpRegularTorus n x` means `xⱼ ≠ xⱼ⁻¹` for all `j` and for
 distinct indices `i ≠ j`, `xᵢ ≠ xⱼ` and `xᵢ ≠ xⱼ⁻¹`. -/
 theorem isSpRegularTorus_iff_units [IsDomain K] (n : ℕ) (x : Fin n → Kˣ) :
@@ -245,6 +270,7 @@ theorem isSpRegularTorus_iff_units [IsDomain K] (n : ℕ) (x : Fin n → Kˣ) :
       not_or.mp ((hdiff (x i) (x j)).not.mp fun heq ↦ hij (h2 heq))⟩,
     fun ⟨h1, h2⟩ ↦ ⟨fun j hj ↦ h1 j (Units.ext hj), fun i j heq ↦ by
       by_contra hij; exact (not_or.mpr (h2 i j hij)) ((hdiff (x i) (x j)).mp heq)⟩⟩
+
 /-- Over an integral domain `K`, the symplectic Weyl denominator is nonzero if and only if
 `x` lies in the regular locus `IsSpRegularTorus n x`. -/
 theorem spWeylDenom_ne_zero_iff [IsDomain K] (n : ℕ) (x : Fin n → Kˣ) :
@@ -267,15 +293,19 @@ Canonical when `0 ≤ λᵢ + ρᵢ` for all `i` (in particular for every `IsSpD
 negative values of `λᵢ + ρᵢ` are clamped to `0` by `Int.toNat`. -/
 noncomputable def spCharPoly (n : ℕ) (lam : Fin n → ℤ) : MvPolynomial (Fin n) ℤ :=
   bialternantQuotient (fun i : Fin n ↦ chebyshevS (lam i + spRho n i).toNat)
+
 theorem spCharPoly_def (n : ℕ) (lam : Fin n → ℤ) : spCharPoly n lam =
     bialternantQuotient (fun i : Fin n ↦ chebyshevS (lam i + spRho n i).toNat) := rfl
+
 /-- `TauCeti.spCharPoly n lam` is a symmetric multivariate polynomial over `ℤ`. -/
 theorem isSymmetric_spCharPoly (n : ℕ) (lam : Fin n → ℤ) : (spCharPoly n lam).IsSymmetric :=
   isSymmetric_bialternantQuotient _
+
 /-- The trivial representation (`lam = 0`) has character polynomial `1`. -/
 @[simp] theorem spCharPoly_zero (n : ℕ) : spCharPoly n 0 = 1 := by
   rw [spCharPoly_def]
   simpa only [Pi.zero_apply, zero_add] using bialternantQuotient_chebyshevS_spRho n
+
 /-- Rank-`0` character polynomial is `1`. -/
 @[simp] theorem spCharPoly_rank_zero (lam : Fin 0 → ℤ) : spCharPoly 0 lam = 1 := by
   rw [show lam = 0 from funext fun i ↦ i.elim0, spCharPoly_zero]
@@ -286,14 +316,18 @@ variable {K : Type*} [CommRing K]
 (in particular for all `IsSpDominantWeight n lam`). -/
 noncomputable def spCharacter (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) : K :=
   MvPolynomial.aeval (fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K)) (spCharPoly n lam)
+
 theorem spCharacter_def (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) : spCharacter n lam x =
     MvPolynomial.aeval (fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K)) (spCharPoly n lam) := rfl
+
 /-- The trivial representation has character identically `1`. -/
 @[simp] theorem spCharacter_zero_weight (n : ℕ) (x : Fin n → Kˣ) : spCharacter n 0 x = 1 := by
   rw [spCharacter_def, spCharPoly_zero, map_one]
+
 /-- In rank `0`, `spCharacter 0 lam x = 1`. -/
 @[simp] theorem spCharacter_rank_zero (lam : Fin 0 → ℤ) (x : Fin 0 → Kˣ) :
     spCharacter 0 lam x = 1 := by rw [spCharacter_def, spCharPoly_rank_zero, map_one]
+
 /-- `spCharacter` is invariant under permuting the torus coordinates. -/
 theorem spCharacter_comp_perm (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ)
     (σ : Equiv.Perm (Fin n)) : spCharacter n lam (x ∘ σ) = spCharacter n lam x := by
@@ -301,6 +335,7 @@ theorem spCharacter_comp_perm (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ
   have hsym := congrArg (MvPolynomial.aeval (fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K)))
     (isSymmetric_spCharPoly n lam σ)
   rw [MvPolynomial.aeval_rename] at hsym; simpa only [Function.comp_def] using hsym
+
 /-- `spCharacter` is invariant under inverting a single torus coordinate `x k ↦ (x k)⁻¹`. -/
 theorem spCharacter_inv_coord (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) (k : Fin n) :
     spCharacter n lam (Function.update x k (x k)⁻¹) = spCharacter n lam x := by
@@ -311,12 +346,14 @@ theorem spCharacter_inv_coord (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ
       by_cases hjk : j = k
       · subst hjk; simp [add_comm]
       · simp [Function.update_of_ne hjk]]
+
 /-- `spCharacter` is invariant under inverting all torus coordinates `x ↦ x⁻¹`. -/
 theorem spCharacter_inv (n : ℕ) (lam : Fin n → ℤ) (x : Fin n → Kˣ) :
     spCharacter n lam (fun j ↦ (x j)⁻¹) = spCharacter n lam x := by
   rw [spCharacter_def, spCharacter_def,
     show (fun j : Fin n ↦ (((x j)⁻¹ : Kˣ) : K) + ((((x j)⁻¹)⁻¹ : Kˣ) : K)) =
       fun j ↦ (x j : K) + (((x j)⁻¹ : Kˣ) : K) from funext fun j ↦ by simp [add_comm]]
+
 /-- Functoriality of `spCharacter` along any ring homomorphism `φ : K →+* L`. -/
 theorem map_spCharacter {L : Type*} [CommRing L] (φ : K →+* L) (n : ℕ) (lam : Fin n → ℤ)
     (x : Fin n → Kˣ) :
@@ -326,6 +363,7 @@ theorem map_spCharacter {L : Type*} [CommRing L] (φ : K →+* L) (n : ℕ) (lam
   refine congrArg₂ (fun f g ↦ MvPolynomial.eval₂ f g (spCharPoly n lam)) (by ext; simp)
     (funext fun j ↦ (map_add φ _ _).trans (congrArg (φ (x j : K) + ·) ?_))
   rw [← map_inv (Units.map φ.toMonoidHom)]; rfl
+
 /-- **Division-free symplectic Weyl character formula** (general nonnegative shift hypothesis):
 over any commutative ring `K`, if `0 ≤ λᵢ + ρᵢ` for all `i`, then
 `spCharacter n lam x * spWeylDenom n x = spWeylNum n lam x` for every `x : Fin n → Kˣ`. -/
@@ -335,6 +373,7 @@ theorem spCharacter_mul_spWeylDenom_of_nonneg {n : ℕ} {lam : Fin n → ℤ}
   rw [spCharacter_def, spCharPoly_def, spWeylDenom_eq_prod, spWeylNum_def,
     spWeylMatrix_det_eq_mul_bialternant (e := lam + spRho n) hnn x]
   simp only [Pi.add_apply]; ring
+
 /-- **Division-free symplectic Weyl character formula**: over any commutative ring `K`, for any
 symplectic dominant weight `lam` and every `x : Fin n → Kˣ`,
 `spCharacter n lam x * spWeylDenom n x = spWeylNum n lam x`. -/
@@ -349,6 +388,7 @@ theorem spCharacter_eq_div_of_ne_zero {n : ℕ} {lam : Fin n → ℤ} (hlam : Is
     {x : Fin n → Kˣ} (hden : spWeylDenom n x ≠ 0) :
     spCharacter n lam x = spWeylNum n lam x / spWeylDenom n x :=
   eq_div_of_mul_eq hden (spCharacter_mul_spWeylDenom hlam x)
+
 /-- Quotient form of the symplectic Weyl character formula on the regular locus
 `IsSpRegularTorus n x`. -/
 theorem spCharacter_eq_div {n : ℕ} {lam : Fin n → ℤ} (hlam : IsSpDominantWeight n lam)
@@ -374,6 +414,7 @@ theorem tendsto_spCharacter {ι : Type*} {n : ℕ} (lam : Fin n → ℤ) {F : Fi
   simp_rw [spCharacter_def, spCharPoly_def]
   exact ((continuous_eval_bialternantQuotient
     (fun i : Fin n ↦ chebyshevS (lam i + spRho n i).toNat)).tendsto _).comp hy
+
 /-- Limit formula for `spWeylNum / spWeylDenom` along any filter of eventually regular torus
 elements converging coordinatewise to `x₀` (including singular hyperplanes such as `x₀ = 1`). -/
 theorem tendsto_spWeylNum_div_spWeylDenom {ι : Type*} {n : ℕ} {lam : Fin n → ℤ}
@@ -402,11 +443,13 @@ private theorem pow_add_inv_sub_eq {K : Type*} [Field K] {z : K} (hz : z ≠ 0) 
     rw [← pow_add, show (a - b) + (a + b) = a + a by omega, pow_add, ← mul_assoc,
       inv_mul_cancel₀ hza, one_mul]
   linear_combination -h2a + hba + hpa
+
 private theorem zpow_sub_inv_eq_geom_sum {z : ℂ} (hz : z ≠ 0) (a : ℕ) :
     z ^ a - (z ^ a)⁻¹ = (z - 1) * ((z ^ a)⁻¹ * ∑ k ∈ range (2 * a), z ^ k) := by
   rw [show (z - 1) * ((z ^ a)⁻¹ * ∑ k ∈ range (2 * a), z ^ k) =
       (z ^ a)⁻¹ * ((∑ k ∈ range (2 * a), z ^ k) * (z - 1)) by ring, geom_sum_mul,
     two_mul, pow_add, mul_sub, mul_one, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero a hz), one_mul]
+
 private theorem zpow_add_inv_sub_eq_geom_sum {z : ℂ} (hz : z ≠ 0) {a b : ℕ} (hab : b ≤ a) :
     (z ^ a + (z ^ a)⁻¹) - (z ^ b + (z ^ b)⁻¹) = (z - 1) ^ 2 *
       ((z ^ a)⁻¹ * (∑ k ∈ range (a - b), z ^ k) * ∑ k ∈ range (a + b), z ^ k) := by
@@ -414,6 +457,7 @@ private theorem zpow_add_inv_sub_eq_geom_sum {z : ℂ} (hz : z ≠ 0) {a b : ℕ
     show z ^ (a - b) - 1 = (z - 1) * ∑ k ∈ range (a - b), z ^ k by rw [mul_comm, geom_sum_mul],
     show z ^ (a + b) - 1 = (z - 1) * ∑ k ∈ range (a + b), z ^ k by rw [mul_comm, geom_sum_mul]]
   ring
+
 private theorem tendsto_sum_finset_complex {α ι : Type*} {F : Filter α} (s : Finset ι)
     {f : ι → α → ℂ} {l : ι → ℂ} (h : ∀ i ∈ s, Filter.Tendsto (f i) F (nhds (l i))) :
     Filter.Tendsto (fun a ↦ ∑ i ∈ s, f i a) F (nhds (∑ i ∈ s, l i)) := by
@@ -422,6 +466,7 @@ private theorem tendsto_sum_finset_complex {α ι : Type*} {F : Filter α} (s : 
   | @insert i s hi ih =>
     simpa only [sum_insert hi] using
       (h i (mem_insert_self i s)).add (ih fun j hj ↦ h j (mem_insert_of_mem hj))
+
 private theorem tendsto_prod_finset_complex {α ι : Type*} {F : Filter α} (s : Finset ι)
     {f : ι → α → ℂ} {l : ι → ℂ} (h : ∀ i ∈ s, Filter.Tendsto (f i) F (nhds (l i))) :
     Filter.Tendsto (fun a ↦ ∏ i ∈ s, f i a) F (nhds (∏ i ∈ s, l i)) := by
@@ -430,17 +475,20 @@ private theorem tendsto_prod_finset_complex {α ι : Type*} {F : Filter α} (s :
   | @insert i s hi ih =>
     simpa only [prod_insert hi] using
       (h i (mem_insert_self i s)).mul (ih fun j hj ↦ h j (mem_insert_of_mem hj))
+
 private theorem tendsto_geom_sum_one {F : Filter ℝ}
     (ht : Filter.Tendsto (fun t : ℝ ↦ (t : ℂ)) F (nhds 1)) (m : ℕ) :
     Filter.Tendsto (fun t : ℝ ↦ ∑ k ∈ range m, (t : ℂ) ^ k) F (nhds (m : ℂ)) := by
   simpa only [one_pow, sum_const, card_range, nsmul_eq_mul, mul_one] using
     tendsto_sum_finset_complex (range m) fun k _ ↦ ht.pow k
+
 private theorem tendsto_div_of_mul_eq {F : Filter ℝ} {c f g f' g' : ℝ → ℂ} {a b : ℂ}
     (hf : Filter.Tendsto f' F (nhds a)) (hg : Filter.Tendsto g' F (nhds b)) (hb : b ≠ 0)
     (heq : ∀ᶠ t in F, c t ≠ 0 ∧ f t = c t * f' t ∧ g t = c t * g' t) :
     Filter.Tendsto (fun t ↦ f t / g t) F (nhds (a / b)) :=
   (hf.div hg hb).congr' (heq.mono fun t ⟨hc, h1, h2⟩ ↦ by
     change f' t / g' t = f t / g t; rw [h1, h2, mul_div_mul_left _ _ hc])
+
 private theorem tendsto_ratio_sub_inv {F : Filter ℝ}
     (ht : Filter.Tendsto (fun t : ℝ ↦ (t : ℂ)) F (nhds 1))
     (hgt : ∀ᶠ t : ℝ in F, 1 < t) (a : ℕ) {b : ℕ} (hb : 0 < b) :
@@ -457,6 +505,7 @@ private theorem tendsto_ratio_sub_inv {F : Filter ℝ}
   have hz : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
   exact ⟨sub_ne_zero.mpr fun h ↦ ht1.ne' (Complex.ofReal_injective (by simpa using h)),
     zpow_sub_inv_eq_geom_sum hz a, zpow_sub_inv_eq_geom_sum hz b⟩
+
 private theorem tendsto_ratio_add_inv_sub {F : Filter ℝ}
     (ht : Filter.Tendsto (fun t : ℝ ↦ (t : ℂ)) F (nhds 1))
     (hgt : ∀ᶠ t : ℝ in F, 1 < t) {a b c d : ℕ} (hab : b < a) (hcd : d < c) :
@@ -480,6 +529,7 @@ private theorem tendsto_ratio_add_inv_sub {F : Filter ℝ}
     sub_ne_zero.mpr fun h ↦ ht1.ne' (Complex.ofReal_injective (by simpa using h))
   exact ⟨pow_ne_zero 2 h1ne, zpow_add_inv_sub_eq_geom_sum hz hab.le,
     zpow_add_inv_sub_eq_geom_sum hz hcd.le⟩
+
 private theorem spCharacter_one_complex {n : ℕ} {lam : Fin n → ℤ}
     (hlam : IsSpDominantWeight n lam) : spCharacter (K := ℂ) n lam 1 = (spWeylDim n lam : ℂ) := by
   classical
@@ -551,6 +601,7 @@ private theorem spCharacter_one_complex {n : ℕ} {lam : Fin n → ℤ}
       rw [← prod_div_distrib]; exact prod_congr rfl fun j _ ↦ by
         rw [← hl_c i, ← hl_c j, ← hr_c i, ← hr_c j, hu_p ht1, hu_n ht1, hu_p ht1, hu_n ht1,
           hu_p ht1, hu_n ht1, hu_p ht1, hu_n ht1]
+
 private theorem aeval_two_eq_intCast_eval {K : Type*} [CommRing K] {n : ℕ}
     (p : MvPolynomial (Fin n) ℤ) : MvPolynomial.aeval (fun _ : Fin n ↦ ((1 : K) + 1)) p =
       ((MvPolynomial.eval (fun _ : Fin n ↦ (2 : ℤ)) p : ℤ) : K) := by
@@ -560,6 +611,7 @@ private theorem aeval_two_eq_intCast_eval {K : Type*} [CommRing K] {n : ℕ}
     show (fun _ : Fin n ↦ (Int.castRingHom K) 2) = fun _ ↦ ((1 : K) + 1) by
       funext _; simp; norm_num] at h
   exact h.symm
+
 /-- Evaluation of the integral polynomial `spCharPoly n lam` at `(2, …, 2)` equals the symplectic
 Weyl dimension `spWeylDim n lam`. -/
 theorem spCharPoly_eval_two {n : ℕ} {lam : Fin n → ℤ} (hlam : IsSpDominantWeight n lam) :
@@ -569,6 +621,7 @@ theorem spCharPoly_eval_two {n : ℕ} {lam : Fin n → ℤ} (hlam : IsSpDominant
       ((((1 : Fin n → ℂˣ) j)⁻¹ : ℂˣ) : ℂ))) = fun _ ↦ ((1 : ℂ) + 1) by funext _; simp,
     aeval_two_eq_intCast_eval] at hc
   exact Int.cast_injective (by simpa only [Int.cast_natCast] using hc)
+
 /-- **Symplectic Weyl dimension specialization**: over EVERY commutative ring `K`, the value of the
 polynomial symplectic character `spCharacter n lam` at the identity torus element `1` equals
 `(spWeylDim n lam : K)`. -/
@@ -586,20 +639,24 @@ private theorem prod_sub_fin_two_sp {R : Type*} [CommRing R] (a : Fin 2 → R) :
     (∏ i : Fin 2, ∏ j ∈ Ioi i, (a i - a j)) = a 0 - a 1 := by
   rw [Fin.prod_univ_two, show Ioi (0 : Fin 2) = {1} by decide,
     show Ioi (1 : Fin 2) = ∅ by decide]; simp
+
 /-- Rank-`0` symplectic Weyl denominator is `1`. -/
 @[simp] theorem spWeylDenom_zero_rank {K : Type*} [CommRing K] (x : Fin 0 → Kˣ) :
     spWeylDenom 0 x = 1 := by rw [spWeylDenom_eq_prod]; simp
+
 /-- Rank-`1` symplectic Weyl denominator is `x₀ - x₀⁻¹`. -/
 theorem spWeylDenom_one_rank {K : Type*} [CommRing K] (x : Fin 1 → Kˣ) :
     spWeylDenom 1 x = (x 0 : K) - (((x 0)⁻¹ : Kˣ) : K) := by
   rw [spWeylDenom_eq_prod, Fin.prod_univ_one, Fin.prod_univ_one,
     show Ioi (0 : Fin 1) = ∅ by decide, prod_empty, mul_one]
+
 /-- Rank-`2` (`Sp 4`) symplectic Weyl denominator formula. -/
 theorem spWeylDenom_two {K : Type*} [CommRing K] (x : Fin 2 → Kˣ) :
     spWeylDenom 2 x = ((x 0 : K) - (((x 0)⁻¹ : Kˣ) : K)) * ((x 1 : K) - (((x 1)⁻¹ : Kˣ) : K)) *
       (((x 0 : K) + (((x 0)⁻¹ : Kˣ) : K)) - ((x 1 : K) + (((x 1)⁻¹ : Kˣ) : K))) := by
   rw [spWeylDenom_eq_prod, Fin.prod_univ_two,
     prod_sub_fin_two_sp (fun i : Fin 2 ↦ (x i : K) + (((x i)⁻¹ : Kˣ) : K))]
+
 /-- Positive non-vacuity witness for `IsSpRegularTorus` over `ℚ` in rank `2`: `![2, 3]`. -/
 theorem isSpRegularTorus_witness_pos :
     IsSpRegularTorus (K := ℚ) 2 ![Units.mk0 2 (by norm_num), Units.mk0 3 (by norm_num)] ∧
@@ -607,6 +664,7 @@ theorem isSpRegularTorus_witness_pos :
   have hne : spWeylDenom (K := ℚ) 2 ![Units.mk0 2 (by norm_num), Units.mk0 3 (by norm_num)] ≠ 0 :=
     by rw [spWeylDenom_two]; norm_num
   exact ⟨(spWeylDenom_ne_zero_iff 2 _).mp hne, hne⟩
+
 /-- Negative witness for `IsSpRegularTorus` over `ℚ` (`x₀ = 1` fails `x₀ ≠ x₀⁻¹`). -/
 theorem not_isSpRegularTorus_witness_one :
     ¬ IsSpRegularTorus (K := ℚ) 2 ![1, Units.mk0 2 (by norm_num)] ∧
@@ -614,6 +672,7 @@ theorem not_isSpRegularTorus_witness_one :
   have h0 : spWeylDenom (K := ℚ) 2 ![1, Units.mk0 2 (by norm_num)] = 0 := by
     rw [spWeylDenom_two]; norm_num
   exact ⟨fun h ↦ ((spWeylDenom_ne_zero_iff 2 _).mpr h) h0, h0⟩
+
 /-- Negative witness for `IsSpRegularTorus` over `ℚ` (`x₁ = x₀⁻¹` fails `xᵢ + xᵢ⁻¹` injectivity). -/
 theorem not_isSpRegularTorus_witness_inv :
     ¬ IsSpRegularTorus (K := ℚ) 2 ![Units.mk0 2 (by norm_num), (Units.mk0 2 (by norm_num))⁻¹] ∧
@@ -622,6 +681,7 @@ theorem not_isSpRegularTorus_witness_inv :
       ![Units.mk0 2 (by norm_num), (Units.mk0 2 (by norm_num))⁻¹] = 0 := by
     rw [spWeylDenom_two]; norm_num
   exact ⟨fun h ↦ ((spWeylDenom_ne_zero_iff 2 _).mpr h) h0, h0⟩
+
 private theorem aeval_chebyshevS_succ_eq_sum {K : Type*} [CommRing K] (u : Kˣ) (d : ℕ) :
     Polynomial.aeval ((u : K) + ((u⁻¹ : Kˣ) : K)) (chebyshevS (d + 1)) =
       ∑ k ∈ range (d + 1), ((u ^ ((d : ℤ) - 2 * k) : Kˣ) : K) := by
@@ -645,6 +705,7 @@ private theorem aeval_chebyshevS_succ_eq_sum {K : Type*} [CommRing K] (u : Kˣ) 
       show (d : ℤ) - 2 * ((d + 1 : ℕ) : ℤ) = ((d + 2 : ℕ) : ℤ) - 2 * ((d + 2 : ℕ) : ℤ) by
         push_cast; ring,
       sum_range_succ (fun k ↦ ((u ^ (((d + 2 : ℕ) : ℤ) - 2 * k) : Kˣ) : K)) (d + 2)]; ring
+
 /-- Explicit rank-`1` (`Sp 2 ≅ SL 2`) character polynomial: `chebyshevS (d + 1)` at `X 0`. -/
 theorem spCharPoly_one (d : ℕ) : spCharPoly 1 ![(d : ℤ)] =
     Polynomial.aeval (MvPolynomial.X 0 : MvPolynomial (Fin 1) ℤ) (chebyshevS (d + 1)) := by
@@ -655,6 +716,7 @@ theorem spCharPoly_one (d : ℕ) : spCharPoly 1 ![(d : ℤ)] =
   have hidx : (fun i : Fin 1 ↦ chebyshevS ((![(d : ℤ)] : Fin 1 → ℤ) i + spRho 1 i).toNat) =
       fun _ ↦ chebyshevS (d + 1) := by funext i; fin_cases i; simp [spRho_apply]
   rw [hidx, halt, mul_one, bialternantMatrix_def, Matrix.det_unique]; rfl
+
 /-- Rank-`1` (`Sp 2 ≅ SL 2`) character formula matching `SL₂` symmetric powers:
 `spCharacter 1 ![d] ![x] = ∑_{k = 0}^d x^{d - 2k}`. -/
 theorem spCharacter_one_rank {K : Type*} [CommRing K] (d : ℕ) (x : Kˣ) :
@@ -662,16 +724,20 @@ theorem spCharacter_one_rank {K : Type*} [CommRing K] (d : ℕ) (x : Kˣ) :
   rw [spCharacter_def, spCharPoly_one,
     ← Polynomial.aeval_algHom_apply (MvPolynomial.aeval _) (MvPolynomial.X 0)]
   simp only [MvPolynomial.aeval_X, Matrix.cons_val_zero]; exact aeval_chebyshevS_succ_eq_sum x d
+
 /-- Rank-`1` trivial character (`d = 0`): `spCharacter 1 ![0] ![x] = 1`. -/
 theorem spCharacter_one_rank_zero {K : Type*} [CommRing K] (x : Kˣ) :
     spCharacter 1 ![0] ![x] = 1 := by simpa using spCharacter_one_rank (K := K) 0 x
+
 /-- Rank-`1` standard representation (`d = 1`): `spCharacter 1 ![1] ![x] = x + x⁻¹`. -/
 theorem spCharacter_one_rank_one {K : Type*} [CommRing K] (x : Kˣ) :
     spCharacter 1 ![1] ![x] = (x : K) + ((x⁻¹ : Kˣ) : K) := by
   have h := spCharacter_one_rank (K := K) 1 x
   rw [sum_range_succ, sum_range_one] at h; simpa using h
+
 private theorem chebyshevS_three : chebyshevS 3 = Polynomial.X ^ 2 - 1 := by
   rw [show (3 : ℕ) = 1 + 2 by rfl, chebyshevS_add_two, chebyshevS_two, chebyshevS_one]; ring
+
 private theorem spCharPoly_two_eq {lam : Fin 2 → ℤ} {p : MvPolynomial (Fin 2) ℤ}
     (hp : p * (MvPolynomial.X 0 - MvPolynomial.X 1) =
       Polynomial.aeval (MvPolynomial.X 0) (chebyshevS (lam 0 + spRho 2 0).toNat) *
@@ -684,6 +750,7 @@ private theorem spCharPoly_two_eq {lam : Fin 2 → ℤ} {p : MvPolynomial (Fin 2
     prod_sub_fin_two_sp (fun i : Fin 2 ↦ (MvPolynomial.X i : MvPolynomial (Fin 2) ℤ)),
     bialternantMatrix_def, Matrix.det_fin_two]
   simpa only [Matrix.of_apply] using hp
+
 private theorem six_mul_spWeylDim_two {lam : Fin 2 → ℤ} (hlam : IsSpDominantWeight 2 lam) :
     6 * (spWeylDim 2 lam : ℤ) =
       (lam 0 + 2) * (lam 1 + 1) * ((lam 0 + 2) ^ 2 - (lam 1 + 1) ^ 2) := by
@@ -691,6 +758,7 @@ private theorem six_mul_spWeylDim_two {lam : Fin 2 → ℤ} (hlam : IsSpDominant
   rw [prod_range_succ, prod_range_one, Fin.prod_univ_two, show Ioi (0 : Fin 2) = {1} by decide,
     show Ioi (1 : Fin 2) = ∅ by decide] at h
   simp only [prod_singleton, prod_empty, mul_one, spRho_apply] at h; norm_num at h; linarith
+
 /-- Character polynomial of the `4`-dimensional standard rep `![1, 0]` of `Sp 4`: `X 0 + X 1`. -/
 theorem spCharPoly_two_std : spCharPoly 2 ![1, 0] = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   refine spCharPoly_two_eq ?_
@@ -698,17 +766,20 @@ theorem spCharPoly_two_std : spCharPoly 2 ![1, 0] = MvPolynomial.X 0 + MvPolynom
   have h1 : ((![1, 0] : Fin 2 → ℤ) 1 + spRho 2 1).toNat = 1 := by decide
   simp only [h0, h1, chebyshevS_three, chebyshevS_one, map_sub, map_pow, map_one,
     Polynomial.aeval_X]; ring
+
 /-- Character of the standard representation `![1, 0]` of `Sp 4`: `x₀ + x₀⁻¹ + x₁ + x₁⁻¹`. -/
 theorem spCharacter_two_std {K : Type*} [CommRing K] (x : Fin 2 → Kˣ) :
     spCharacter 2 ![1, 0] x =
       (x 0 : K) + (((x 0)⁻¹ : Kˣ) : K) + (x 1 : K) + (((x 1)⁻¹ : Kˣ) : K) := by
   rw [spCharacter_def, spCharPoly_two_std, map_add, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
   ring
+
 /-- The standard weight `![1, 0]` of `Sp 4` has dimension `4`. -/
 theorem spWeylDim_two_std : spWeylDim 2 ![1, 0] = 4 := by
   have h := six_mul_spWeylDim_two (lam := ![1, 0])
     ⟨fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all, fun i ↦ by fin_cases i <;> decide⟩
   norm_num at h; omega
+
 /-- Non-vacuity witness for `spCharacter_one`:
 `spCharacter 2 ![1, 0] 1 = 4 = spWeylDim 2 ![1, 0]`. -/
 theorem spCharacter_two_std_one_witness {K : Type*} [CommRing K] :
@@ -716,6 +787,7 @@ theorem spCharacter_two_std_one_witness {K : Type*} [CommRing K] :
       spCharacter (K := K) 2 ![1, 0] 1 = (spWeylDim 2 ![1, 0] : K) := by
   have h1 : spCharacter (K := K) 2 ![1, 0] 1 = 4 := by rw [spCharacter_two_std]; simp; norm_num
   exact ⟨h1, by rw [h1, spWeylDim_two_std]; norm_num⟩
+
 /-- Character polynomial of the `5`-dimensional rep `![1, 1]` (`⋀²₀ V`) of `Sp 4`. -/
 theorem spCharPoly_two_wedge :
     spCharPoly 2 ![1, 1] = MvPolynomial.X 0 * MvPolynomial.X 1 + 1 := by
@@ -724,12 +796,14 @@ theorem spCharPoly_two_wedge :
   have h1 : ((![1, 1] : Fin 2 → ℤ) 1 + spRho 2 1).toNat = 2 := by decide
   simp only [h0, h1, chebyshevS_three, chebyshevS_two, map_sub, map_pow, map_one,
     Polynomial.aeval_X]; ring
+
 /-- Character of the `5`-dimensional representation `![1, 1]` of `Sp 4`. -/
 theorem spCharacter_two_wedge {K : Type*} [CommRing K] (x : Fin 2 → Kˣ) :
     spCharacter 2 ![1, 1] x =
       ((x 0 : K) + (((x 0)⁻¹ : Kˣ) : K)) * ((x 1 : K) + (((x 1)⁻¹ : Kˣ) : K)) + 1 := by
   rw [spCharacter_def, spCharPoly_two_wedge, map_add, map_mul, map_one,
     MvPolynomial.aeval_X, MvPolynomial.aeval_X]
+
 /-- The fundamental weight `![1, 1]` of `Sp 4` has dimension `5`. -/
 theorem spWeylDim_two_wedge : spWeylDim 2 ![1, 1] = 5 := by
   have h := six_mul_spWeylDim_two (lam := ![1, 1])

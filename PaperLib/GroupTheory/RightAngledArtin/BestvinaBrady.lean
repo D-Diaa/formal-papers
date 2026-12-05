@@ -1001,21 +1001,31 @@ private noncomputable instance instGroupShiftHeisenberg (f : ℤ → ℤ) :
     (neg_add_cancel _) (neg_add_cancel _)
 
 private lemma ShiftHeisenberg.one_k (f : ℤ → ℤ) : (1 : ShiftHeisenberg f).k = 0 := rfl
+
 private lemma ShiftHeisenberg.one_u (f : ℤ → ℤ) : (1 : ShiftHeisenberg f).u = 0 := rfl
+
 private lemma ShiftHeisenberg.one_v (f : ℤ → ℤ) : (1 : ShiftHeisenberg f).v = 0 := rfl
+
 private lemma ShiftHeisenberg.mul_k {f : ℤ → ℤ} (x y : ShiftHeisenberg f) :
     (x * y).k = x.k + y.k := rfl
+
 private lemma ShiftHeisenberg.mul_c {f : ℤ → ℤ} (x y : ShiftHeisenberg f) :
     (x * y).c = x.c + y.c + zPairing f x.u (zShift x.k y.v) := rfl
+
 private lemma ShiftHeisenberg.mul_u {f : ℤ → ℤ} (x y : ShiftHeisenberg f) :
     (x * y).u = x.u + zShift x.k y.u := rfl
+
 private lemma ShiftHeisenberg.mul_v {f : ℤ → ℤ} (x y : ShiftHeisenberg f) :
     (x * y).v = x.v + zShift x.k y.v := rfl
+
 private lemma ShiftHeisenberg.inv_k {f : ℤ → ℤ} (x : ShiftHeisenberg f) : x⁻¹.k = -x.k := rfl
+
 private lemma ShiftHeisenberg.inv_c {f : ℤ → ℤ} (x : ShiftHeisenberg f) :
     x⁻¹.c = -x.c + zPairing f x.u x.v := rfl
+
 private lemma ShiftHeisenberg.inv_u {f : ℤ → ℤ} (x : ShiftHeisenberg f) :
     x⁻¹.u = -(zShift (-x.k) x.u) := rfl
+
 private lemma ShiftHeisenberg.inv_v {f : ℤ → ℤ} (x : ShiftHeisenberg f) :
     x⁻¹.v = -(zShift (-x.k) x.v) := rfl
 

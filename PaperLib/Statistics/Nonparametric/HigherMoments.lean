@@ -48,36 +48,47 @@ variable {ι ι' : Type*} [Fintype ι] [Fintype ι']
 /-- Population-normalized $k$-th central moment $|\iota|^{-1} \sum_i (x_i - \bar{x})^k$. -/
 noncomputable def sampleCentralMoment (k : ℕ) (x : ι → ℝ) : ℝ :=
   (∑ i : ι, (x i - sampleMean x) ^ k) / (Fintype.card ι : ℝ)
+
 lemma sampleCentralMoment_def (k : ℕ) (x : ι → ℝ) :
     sampleCentralMoment k x = (∑ i : ι, (x i - sampleMean x) ^ k) / (Fintype.card ι : ℝ) := rfl
+
 lemma sampleCentralMoment_eq_sum_centerVec (k : ℕ) (x : ι → ℝ) :
     sampleCentralMoment k x = (∑ i : ι, centerVec x i ^ k) / (Fintype.card ι : ℝ) := rfl
+
 @[simp, grind =] lemma sampleCentralMoment_of_isEmpty [IsEmpty ι] (k : ℕ) (x : ι → ℝ) :
     sampleCentralMoment k x = 0 := by simp [sampleCentralMoment_def]
+
 @[simp, grind =] lemma sampleCentralMoment_comp_equiv (e : ι' ≃ ι) (k : ℕ) (x : ι → ℝ) :
     sampleCentralMoment k (x ∘ e) = sampleCentralMoment k x := by
   simp only [sampleCentralMoment_eq_sum_centerVec, centerVec_comp_equiv, Function.comp_apply,
     Fintype.card_congr e]; rw [e.sum_comp fun i ↦ centerVec x i ^ k]
+
 @[simp, grind =] lemma sampleCentralMoment_zero [Nonempty ι] (x : ι → ℝ) :
     sampleCentralMoment 0 x = 1 := by
   have h : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp [sampleCentralMoment_def, h]
+
 @[simp, grind =] lemma sampleCentralMoment_one (x : ι → ℝ) : sampleCentralMoment 1 x = 0 := by
   rw [sampleCentralMoment_eq_sum_centerVec]; simp only [pow_one, sum_centerVec, zero_div]
+
 lemma sampleCentralMoment_const {k : ℕ} (hk : k ≠ 0) (c : ℝ) :
     sampleCentralMoment k (fun _ : ι ↦ c) = 0 := by
   rw [sampleCentralMoment_eq_sum_centerVec, centerVec_const]; simp [zero_pow hk]
+
 @[simp] lemma sampleCentralMoment_add_const (k : ℕ) (x : ι → ℝ) (c : ℝ) :
     sampleCentralMoment k (fun i ↦ x i + c) = sampleCentralMoment k x := by
   simp only [sampleCentralMoment_eq_sum_centerVec, centerVec_add_const]
+
 /-- Scaling equivariance: multiplying $x$ by $c$ scales the $k$-th central moment by $c^k$. -/
 theorem sampleCentralMoment_const_mul (k : ℕ) (c : ℝ) (x : ι → ℝ) :
     sampleCentralMoment k (fun i ↦ c * x i) = c ^ k * sampleCentralMoment k x := by
   simp only [sampleCentralMoment_eq_sum_centerVec, centerVec_const_mul, mul_pow, ← Finset.mul_sum,
     mul_div_assoc]
+
 lemma sampleCentralMoment_neg (k : ℕ) (x : ι → ℝ) :
     sampleCentralMoment k (-x) = (-1) ^ k * sampleCentralMoment k x := by
   rw [neg_eq_neg_one_mul x, sampleCentralMoment_const_mul]
+
 /-- Every even-order central moment is nonnegative. -/
 theorem sampleCentralMoment_even_nonneg {k : ℕ} (hk : Even k) (x : ι → ℝ) :
     0 ≤ sampleCentralMoment k x :=
@@ -85,25 +96,35 @@ theorem sampleCentralMoment_even_nonneg {k : ℕ} (hk : Even k) (x : ι → ℝ)
 
 /-- Population-normalized finite-sample variance $m_2(x)$. -/
 noncomputable def sampleVariance (x : ι → ℝ) : ℝ := sampleCentralMoment 2 x
+
 lemma sampleVariance_def (x : ι → ℝ) : sampleVariance x = sampleCentralMoment 2 x := rfl
+
 lemma sampleVariance_eq_centeredL2Norm_sq_div (x : ι → ℝ) :
     sampleVariance x = centeredL2Norm x ^ 2 / (Fintype.card ι : ℝ) := by
   rw [sampleVariance_def, sampleCentralMoment_eq_sum_centerVec, sum_sq_centerVec]
+
 theorem sampleVariance_nonneg (x : ι → ℝ) : 0 ≤ sampleVariance x :=
   sampleCentralMoment_even_nonneg even_two x
+
 @[simp, grind =] lemma sampleVariance_of_isEmpty [IsEmpty ι] (x : ι → ℝ) :
     sampleVariance x = 0 := sampleCentralMoment_of_isEmpty 2 x
+
 @[simp] lemma sampleVariance_const (c : ℝ) : sampleVariance (fun _ : ι ↦ c) = 0 :=
   sampleCentralMoment_const two_ne_zero c
+
 @[simp, grind =] lemma sampleVariance_comp_equiv (e : ι' ≃ ι) (x : ι → ℝ) :
     sampleVariance (x ∘ e) = sampleVariance x := sampleCentralMoment_comp_equiv e 2 x
+
 @[simp] lemma sampleVariance_add_const (x : ι → ℝ) (c : ℝ) :
     sampleVariance (fun i ↦ x i + c) = sampleVariance x := sampleCentralMoment_add_const 2 x c
+
 lemma sampleVariance_const_mul (c : ℝ) (x : ι → ℝ) :
     sampleVariance (fun i ↦ c * x i) = c ^ 2 * sampleVariance x :=
   sampleCentralMoment_const_mul 2 c x
+
 @[simp, grind =] lemma sampleVariance_neg (x : ι → ℝ) : sampleVariance (-x) = sampleVariance x := by
   rw [sampleVariance_def, sampleCentralMoment_neg]; simp [sampleVariance_def]
+
 /-- `sampleVariance x = 0` holds iff all coordinates of $x$ are pairwise equal. -/
 theorem sampleVariance_eq_zero_iff (x : ι → ℝ) : sampleVariance x = 0 ↔ ∀ i j, x i = x j := by
   rcases isEmpty_or_nonempty ι with hι | hι
@@ -111,68 +132,88 @@ theorem sampleVariance_eq_zero_iff (x : ι → ℝ) : sampleVariance x = 0 ↔ �
   · have hcard : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     rw [sampleVariance_eq_centeredL2Norm_sq_div, div_eq_zero_iff]
     simp only [hcard, or_false, sq_eq_zero_iff, centeredL2Norm_eq_zero_iff_const]
+
 /-- `0 < sampleVariance x` holds iff $x$ takes at least two distinct values. -/
 theorem sampleVariance_pos_iff (x : ι → ℝ) : 0 < sampleVariance x ↔ ∃ i j, x i ≠ x j := by
   have hne : sampleVariance x ≠ 0 ↔ ∃ i j, x i ≠ x j := by
     have h := not_congr (sampleVariance_eq_zero_iff x); push Not at h; exact h
   rw [← hne]; exact ⟨ne_of_gt, fun h ↦ lt_of_le_of_ne (sampleVariance_nonneg x) h.symm⟩
+
 lemma nonempty_of_sampleVariance_pos {x : ι → ℝ} (hx : 0 < sampleVariance x) : Nonempty ι :=
   let ⟨i, _, _⟩ := (sampleVariance_pos_iff x).mp hx; ⟨i⟩
 
 /-- Population-normalized finite-sample standard deviation $\sigma(x) = \sqrt{m_2(x)}$. -/
 noncomputable def sampleStdDev (x : ι → ℝ) : ℝ := √(sampleVariance x)
+
 lemma sampleStdDev_def (x : ι → ℝ) : sampleStdDev x = √(sampleVariance x) := rfl
+
 lemma sampleStdDev_nonneg (x : ι → ℝ) : 0 ≤ sampleStdDev x := Real.sqrt_nonneg _
+
 @[simp, grind =] lemma sampleStdDev_sq (x : ι → ℝ) : sampleStdDev x ^ 2 = sampleVariance x :=
   Real.sq_sqrt (sampleVariance_nonneg x)
+
 @[simp, grind =] lemma sampleStdDev_of_isEmpty [IsEmpty ι] (x : ι → ℝ) : sampleStdDev x = 0 := by
   rw [sampleStdDev_def, sampleVariance_of_isEmpty, Real.sqrt_zero]
+
 @[simp] lemma sampleStdDev_const (c : ℝ) : sampleStdDev (fun _ : ι ↦ c) = 0 := by
   rw [sampleStdDev_def, sampleVariance_const, Real.sqrt_zero]
+
 @[simp, grind =] lemma sampleStdDev_comp_equiv (e : ι' ≃ ι) (x : ι → ℝ) :
     sampleStdDev (x ∘ e) = sampleStdDev x := by
   rw [sampleStdDev_def, sampleVariance_comp_equiv, sampleStdDev_def]
+
 @[simp] lemma sampleStdDev_add_const (x : ι → ℝ) (c : ℝ) :
     sampleStdDev (fun i ↦ x i + c) = sampleStdDev x := by
   rw [sampleStdDev_def, sampleVariance_add_const, sampleStdDev_def]
+
 /-- Positive homogeneity: scaling $x$ by $c$ scales `sampleStdDev` by $|c|$. -/
 theorem sampleStdDev_const_mul (c : ℝ) (x : ι → ℝ) :
     sampleStdDev (fun i ↦ c * x i) = |c| * sampleStdDev x := by
   rw [sampleStdDev_def, sampleVariance_const_mul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs, sampleStdDev_def]
+
 @[simp, grind =] lemma sampleStdDev_neg (x : ι → ℝ) : sampleStdDev (-x) = sampleStdDev x := by
   rw [sampleStdDev_def, sampleVariance_neg, sampleStdDev_def]
+
 /-- `sampleStdDev x = 0` holds iff all coordinates of $x$ are pairwise equal. -/
 theorem sampleStdDev_eq_zero_iff (x : ι → ℝ) : sampleStdDev x = 0 ↔ ∀ i j, x i = x j := by
   rw [sampleStdDev_def, Real.sqrt_eq_zero (sampleVariance_nonneg x), sampleVariance_eq_zero_iff]
+
 /-- `0 < sampleStdDev x` holds iff $x$ takes at least two distinct values. -/
 theorem sampleStdDev_pos_iff (x : ι → ℝ) : 0 < sampleStdDev x ↔ ∃ i j, x i ≠ x j := by
   rw [sampleStdDev_def, Real.sqrt_pos, sampleVariance_pos_iff]
+
 lemma sampleStdDev_pos_iff_sampleVariance_pos (x : ι → ℝ) :
     0 < sampleStdDev x ↔ 0 < sampleVariance x := by rw [sampleStdDev_def, Real.sqrt_pos]
 
 /-- Population-normalized finite-sample skewness $\gamma_1(x) = m_3(x) / \sigma(x)^3$. -/
 noncomputable def sampleSkewness (x : ι → ℝ) : ℝ := sampleCentralMoment 3 x / sampleStdDev x ^ 3
+
 lemma sampleSkewness_def (x : ι → ℝ) :
     sampleSkewness x = sampleCentralMoment 3 x / sampleStdDev x ^ 3 := rfl
+
 @[simp, grind =] lemma sampleSkewness_comp_equiv (e : ι' ≃ ι) (x : ι → ℝ) :
     sampleSkewness (x ∘ e) = sampleSkewness x := by
   rw [sampleSkewness_def, sampleCentralMoment_comp_equiv, sampleStdDev_comp_equiv,
     sampleSkewness_def]
+
 @[simp] lemma sampleSkewness_add_const (x : ι → ℝ) (c : ℝ) :
     sampleSkewness (fun i ↦ x i + c) = sampleSkewness x := by
   rw [sampleSkewness_def, sampleCentralMoment_add_const, sampleStdDev_add_const, sampleSkewness_def]
+
 /-- Positive scaling invariance of `sampleSkewness`. -/
 theorem sampleSkewness_const_mul_pos {c : ℝ} (hc : 0 < c) (x : ι → ℝ) :
     sampleSkewness (fun i ↦ c * x i) = sampleSkewness x := by
   rw [sampleSkewness_def, sampleCentralMoment_const_mul, sampleStdDev_const_mul, abs_of_pos hc,
     mul_pow, mul_div_mul_left _ _ (pow_ne_zero 3 hc.ne'), sampleSkewness_def]
+
 /-- Negative scaling reverses the sign of `sampleSkewness`. -/
 theorem sampleSkewness_const_mul_neg {c : ℝ} (hc : c < 0) (x : ι → ℝ) :
     sampleSkewness (fun i ↦ c * x i) = -sampleSkewness x := by
   rw [sampleSkewness_def, sampleCentralMoment_const_mul, sampleStdDev_const_mul, abs_of_neg hc,
     mul_pow, sampleSkewness_def, show c ^ 3 = -((-c) ^ 3) by ring, neg_mul, neg_div,
     mul_div_mul_left _ _ (pow_ne_zero 3 (neg_pos.mpr hc).ne')]
+
 @[simp, grind =] lemma sampleSkewness_neg (x : ι → ℝ) :
     sampleSkewness (-x) = -sampleSkewness x := by
   rw [neg_eq_neg_one_mul x, sampleSkewness_const_mul_neg (by norm_num)]
@@ -180,24 +221,30 @@ theorem sampleSkewness_const_mul_neg {c : ℝ} (hc : c < 0) (x : ι → ℝ) :
 /-- Population-normalized finite-sample excess kurtosis $\gamma_2(x) = m_4(x) / m_2(x)^2 - 3$. -/
 noncomputable def sampleExcessKurtosis (x : ι → ℝ) : ℝ :=
   sampleCentralMoment 4 x / sampleVariance x ^ 2 - 3
+
 lemma sampleExcessKurtosis_def (x : ι → ℝ) :
     sampleExcessKurtosis x = sampleCentralMoment 4 x / sampleVariance x ^ 2 - 3 := rfl
+
 lemma sampleExcessKurtosis_of_variance_eq_zero {x : ι → ℝ} (hx : sampleVariance x = 0) :
     sampleExcessKurtosis x = -3 := by rw [sampleExcessKurtosis_def, hx]; norm_num
+
 @[simp, grind =] lemma sampleExcessKurtosis_comp_equiv (e : ι' ≃ ι) (x : ι → ℝ) :
     sampleExcessKurtosis (x ∘ e) = sampleExcessKurtosis x := by
   rw [sampleExcessKurtosis_def, sampleCentralMoment_comp_equiv, sampleVariance_comp_equiv,
     sampleExcessKurtosis_def]
+
 @[simp] lemma sampleExcessKurtosis_add_const (x : ι → ℝ) (c : ℝ) :
     sampleExcessKurtosis (fun i ↦ x i + c) = sampleExcessKurtosis x := by
   rw [sampleExcessKurtosis_def, sampleCentralMoment_add_const, sampleVariance_add_const,
     sampleExcessKurtosis_def]
+
 /-- Nonzero scaling invariance of `sampleExcessKurtosis`. -/
 theorem sampleExcessKurtosis_const_mul {c : ℝ} (hc : c ≠ 0) (x : ι → ℝ) :
     sampleExcessKurtosis (fun i ↦ c * x i) = sampleExcessKurtosis x := by
   rw [sampleExcessKurtosis_def, sampleCentralMoment_const_mul, sampleVariance_const_mul,
     mul_pow, ← pow_mul, show 2 * 2 = 4 by rfl, mul_div_mul_left _ _ (pow_ne_zero 4 hc),
     sampleExcessKurtosis_def]
+
 @[simp, grind =] lemma sampleExcessKurtosis_neg (x : ι → ℝ) :
     sampleExcessKurtosis (-x) = sampleExcessKurtosis x := by
   rw [neg_eq_neg_one_mul x, sampleExcessKurtosis_const_mul (by norm_num)]
@@ -362,56 +409,71 @@ variable {κ κ' : Type*} [Fintype κ] [Fintype κ']
 $|\kappa|^{-1} \sum_k (x_k - \bar{x})(y_k - \bar{y})$. -/
 noncomputable def sampleCovariance (x y : κ → ℝ) : ℝ :=
   (∑ k : κ, (x k - sampleMean x) * (y k - sampleMean y)) / (Fintype.card κ : ℝ)
+
 lemma sampleCovariance_def (x y : κ → ℝ) :
     sampleCovariance x y =
       (∑ k : κ, (x k - sampleMean x) * (y k - sampleMean y)) / (Fintype.card κ : ℝ) := rfl
+
 lemma sampleCovariance_eq_sum_centerVec (x y : κ → ℝ) :
     sampleCovariance x y = (∑ k : κ, centerVec x k * centerVec y k) / (Fintype.card κ : ℝ) := rfl
+
 @[simp, grind =] lemma sampleCovariance_of_isEmpty [IsEmpty κ] (x y : κ → ℝ) :
     sampleCovariance x y = 0 := by simp [sampleCovariance_def]
+
 /-- Symmetry of `sampleCovariance`. -/
 theorem sampleCovariance_comm (x y : κ → ℝ) : sampleCovariance x y = sampleCovariance y x := by
   simp only [sampleCovariance_eq_sum_centerVec, mul_comm]
+
 /-- Self-covariance equals `sampleVariance`. -/
 @[simp, grind =] theorem sampleCovariance_self (x : κ → ℝ) :
     sampleCovariance x x = sampleVariance x := by
   simp only [sampleCovariance_eq_sum_centerVec, sampleVariance_def,
     sampleCentralMoment_eq_sum_centerVec, sq]
+
 @[simp, grind =] lemma sampleCovariance_comp_equiv (e : κ' ≃ κ) (x y : κ → ℝ) :
     sampleCovariance (x ∘ e) (y ∘ e) = sampleCovariance x y := by
   simp only [sampleCovariance_eq_sum_centerVec, centerVec_comp_equiv, Function.comp_apply,
     Fintype.card_congr e]; rw [e.sum_comp fun k ↦ centerVec x k * centerVec y k]
+
 @[simp] lemma sampleCovariance_const_left (c : ℝ) (y : κ → ℝ) :
     sampleCovariance (fun _ : κ ↦ c) y = 0 := by
   rw [sampleCovariance_eq_sum_centerVec, centerVec_const]; simp
+
 @[simp] lemma sampleCovariance_const_right (x : κ → ℝ) (c : ℝ) :
     sampleCovariance x (fun _ : κ ↦ c) = 0 := by
   rw [sampleCovariance_comm, sampleCovariance_const_left]
+
 /-- Left shift invariance of `sampleCovariance`. -/
 @[simp] theorem sampleCovariance_add_const_left (x y : κ → ℝ) (c : ℝ) :
     sampleCovariance (fun k ↦ x k + c) y = sampleCovariance x y := by
   simp only [sampleCovariance_eq_sum_centerVec, centerVec_add_const]
+
 /-- Right shift invariance of `sampleCovariance`. -/
 @[simp] theorem sampleCovariance_add_const_right (x y : κ → ℝ) (c : ℝ) :
     sampleCovariance x (fun k ↦ y k + c) = sampleCovariance x y := by
   rw [sampleCovariance_comm, sampleCovariance_add_const_left, sampleCovariance_comm]
+
 /-- Left linear scaling of `sampleCovariance`. -/
 theorem sampleCovariance_const_mul_left (c : ℝ) (x y : κ → ℝ) :
     sampleCovariance (fun k ↦ c * x k) y = c * sampleCovariance x y := by
   simp only [sampleCovariance_eq_sum_centerVec, centerVec_const_mul, mul_assoc, ← Finset.mul_sum,
     mul_div_assoc]
+
 /-- Right linear scaling of `sampleCovariance`. -/
 theorem sampleCovariance_const_mul_right (c : ℝ) (x y : κ → ℝ) :
     sampleCovariance x (fun k ↦ c * y k) = c * sampleCovariance x y := by
   rw [sampleCovariance_comm, sampleCovariance_const_mul_left, sampleCovariance_comm]
+
 /-- Left sign antisymmetry of `sampleCovariance`. -/
 @[simp, grind =] theorem sampleCovariance_neg_left (x y : κ → ℝ) :
     sampleCovariance (-x) y = -sampleCovariance x y := by
   rw [neg_eq_neg_one_mul x, sampleCovariance_const_mul_left, neg_one_mul]
+
 /-- Right sign antisymmetry of `sampleCovariance`. -/
 @[simp, grind =] theorem sampleCovariance_neg_right (x y : κ → ℝ) :
     sampleCovariance x (-y) = -sampleCovariance x y := by
   rw [sampleCovariance_comm, sampleCovariance_neg_left, sampleCovariance_comm]
+
 /-- Unconditional Cauchy–Schwarz inequality $|\mathrm{Cov}_n(x, y)| \le \sigma(x)\,\sigma(y)$. -/
 theorem abs_sampleCovariance_le (x y : κ → ℝ) :
     |sampleCovariance x y| ≤ sampleStdDev x * sampleStdDev y := by
@@ -428,23 +490,29 @@ theorem abs_sampleCovariance_le (x y : κ → ℝ) :
 /-- Empirical Pearson correlation $\rho(x, y) = \mathrm{Cov}_n(x, y) / (\sigma(x)\,\sigma(y))$. -/
 noncomputable def empiricalCorrelation (x y : κ → ℝ) : ℝ :=
   sampleCovariance x y / (sampleStdDev x * sampleStdDev y)
+
 lemma empiricalCorrelation_def (x y : κ → ℝ) :
     empiricalCorrelation x y = sampleCovariance x y / (sampleStdDev x * sampleStdDev y) := rfl
+
 @[simp, grind =] lemma empiricalCorrelation_of_isEmpty [IsEmpty κ] (x y : κ → ℝ) :
     empiricalCorrelation x y = 0 := by simp [empiricalCorrelation_def]
+
 /-- Symmetry of `empiricalCorrelation`. -/
 theorem empiricalCorrelation_comm (x y : κ → ℝ) :
     empiricalCorrelation x y = empiricalCorrelation y x := by
   rw [empiricalCorrelation_def, empiricalCorrelation_def, sampleCovariance_comm,
     mul_comm (sampleStdDev x)]
+
 @[simp, grind =] lemma empiricalCorrelation_comp_equiv (e : κ' ≃ κ) (x y : κ → ℝ) :
     empiricalCorrelation (x ∘ e) (y ∘ e) = empiricalCorrelation x y := by
   rw [empiricalCorrelation_def, sampleCovariance_comp_equiv, sampleStdDev_comp_equiv,
     sampleStdDev_comp_equiv, empiricalCorrelation_def]
+
 /-- Self-correlation equals $1$ whenever `0 < sampleVariance x`. -/
 theorem empiricalCorrelation_self {x : κ → ℝ} (hx : 0 < sampleVariance x) :
     empiricalCorrelation x x = 1 := by
   rw [empiricalCorrelation_def, sampleCovariance_self, ← sq, sampleStdDev_sq, div_self hx.ne']
+
 /-- Unconditional Cauchy–Schwarz bound $|\rho(x, y)| \le 1$. -/
 theorem abs_empiricalCorrelation_le_one (x y : κ → ℝ) : |empiricalCorrelation x y| ≤ 1 := by
   rw [empiricalCorrelation_def]
@@ -452,25 +520,30 @@ theorem abs_empiricalCorrelation_le_one (x y : κ → ℝ) : |empiricalCorrelati
   rcases eq_or_lt_of_le (mul_nonneg (sampleStdDev_nonneg x) (sampleStdDev_nonneg y)) with hd0 | hd
   · rw [show d = 0 from hd0.symm, div_zero, abs_zero]; exact zero_le_one
   · rw [abs_div, abs_of_pos hd, div_le_one hd]; exact abs_sampleCovariance_le x y
+
 /-- Left shift invariance of `empiricalCorrelation`. -/
 @[simp] theorem empiricalCorrelation_add_const_left (x y : κ → ℝ) (c : ℝ) :
     empiricalCorrelation (fun k ↦ x k + c) y = empiricalCorrelation x y := by
   rw [empiricalCorrelation_def, sampleCovariance_add_const_left, sampleStdDev_add_const,
     empiricalCorrelation_def]
+
 /-- Right shift invariance of `empiricalCorrelation`. -/
 @[simp] theorem empiricalCorrelation_add_const_right (x y : κ → ℝ) (c : ℝ) :
     empiricalCorrelation x (fun k ↦ y k + c) = empiricalCorrelation x y := by
   rw [empiricalCorrelation_comm, empiricalCorrelation_add_const_left, empiricalCorrelation_comm]
+
 /-- Left positive scaling invariance of `empiricalCorrelation`. -/
 theorem empiricalCorrelation_const_mul_pos_left {c : ℝ} (hc : 0 < c) (x y : κ → ℝ) :
     empiricalCorrelation (fun k ↦ c * x k) y = empiricalCorrelation x y := by
   rw [empiricalCorrelation_def, sampleCovariance_const_mul_left, sampleStdDev_const_mul,
     abs_of_pos hc, mul_assoc, mul_div_mul_left _ _ hc.ne', empiricalCorrelation_def]
+
 /-- Right positive scaling invariance of `empiricalCorrelation`. -/
 theorem empiricalCorrelation_const_mul_pos_right {c : ℝ} (hc : 0 < c) (x y : κ → ℝ) :
     empiricalCorrelation x (fun k ↦ c * y k) = empiricalCorrelation x y := by
   rw [empiricalCorrelation_comm, empiricalCorrelation_const_mul_pos_left hc,
     empiricalCorrelation_comm]
+
 /-- Left negative scaling flips the sign of `empiricalCorrelation`. -/
 theorem empiricalCorrelation_const_mul_neg_left {c : ℝ} (hc : c < 0) (x y : κ → ℝ) :
     empiricalCorrelation (fun k ↦ c * x k) y = -empiricalCorrelation x y := by
@@ -478,23 +551,28 @@ theorem empiricalCorrelation_const_mul_neg_left {c : ℝ} (hc : c < 0) (x y : κ
     abs_of_neg hc, empiricalCorrelation_def,
     show c * sampleCovariance x y = -((-c) * sampleCovariance x y) by ring,
     mul_assoc (-c), neg_div, mul_div_mul_left _ _ (neg_pos.mpr hc).ne']
+
 /-- Right negative scaling flips the sign of `empiricalCorrelation`. -/
 theorem empiricalCorrelation_const_mul_neg_right {c : ℝ} (hc : c < 0) (x y : κ → ℝ) :
     empiricalCorrelation x (fun k ↦ c * y k) = -empiricalCorrelation x y := by
   rw [empiricalCorrelation_comm, empiricalCorrelation_const_mul_neg_left hc,
     empiricalCorrelation_comm]
+
 /-- Left sign antisymmetry of `empiricalCorrelation`. -/
 @[simp, grind =] theorem empiricalCorrelation_neg_left (x y : κ → ℝ) :
     empiricalCorrelation (-x) y = -empiricalCorrelation x y := by
   rw [neg_eq_neg_one_mul x, empiricalCorrelation_const_mul_neg_left (by norm_num)]
+
 /-- Right sign antisymmetry of `empiricalCorrelation`. -/
 @[simp, grind =] theorem empiricalCorrelation_neg_right (x y : κ → ℝ) :
     empiricalCorrelation x (-y) = -empiricalCorrelation x y := by
   rw [empiricalCorrelation_comm, empiricalCorrelation_neg_left, empiricalCorrelation_comm]
+
 /-- Antiperfect correlation: `empiricalCorrelation x (-x) = -1` when `0 < sampleVariance x`. -/
 theorem empiricalCorrelation_self_neg {x : κ → ℝ} (hx : 0 < sampleVariance x) :
     empiricalCorrelation x (-x) = -1 := by
   rw [empiricalCorrelation_neg_right, empiricalCorrelation_self hx]
+
 /-- Sharpness witness on `Fin 3 → ℝ`: `empiricalCorrelation` attains $+1$, $-1$, and $0$. -/
 theorem exists_empiricalCorrelation_extremes_and_zero :
     ∃ x y : Fin 3 → ℝ, 0 < sampleVariance x ∧ 0 < sampleVariance y ∧
@@ -521,21 +599,26 @@ variable {ι : Type*} [Fintype ι]
 /-- Diagonal index-pair set $\{(i, i) : i \in \iota\}$. -/
 def diagPairs : Finset (ι × ι) :=
   Finset.univ.map ⟨fun i ↦ (i, i), fun _ _ h ↦ (Prod.mk.inj h).1⟩
+
 lemma diagPairs_def : (diagPairs : Finset (ι × ι)) =
     Finset.univ.map ⟨fun i ↦ (i, i), fun _ _ h ↦ (Prod.mk.inj h).1⟩ := rfl
+
 @[simp, grind =] lemma mem_diagPairs_iff (p : ι × ι) :
     p ∈ (diagPairs : Finset (ι × ι)) ↔ p.1 = p.2 :=
   ⟨fun hp ↦ by rcases Finset.mem_map.mp hp with ⟨_, _, hi⟩; cases hi; rfl,
    fun hp ↦ Finset.mem_map.mpr ⟨p.1, Finset.mem_univ p.1, Prod.ext rfl hp⟩⟩
+
 @[simp, grind =] lemma card_diagPairs : (diagPairs : Finset (ι × ι)).card = Fintype.card ι := by
   rw [diagPairs_def, Finset.card_map, Finset.card_univ]
 
 /-- Ordered site pairs `(i, j)` at exact spatial lag `|pos i - pos j| = r`. -/
 noncomputable def exactLagPairs (pos : ι → ℝ) (r : ℝ) : Finset (ι × ι) :=
   @Finset.filter _ (fun p : ι × ι ↦ |pos p.1 - pos p.2| = r) (Classical.decPred _) Finset.univ
+
 lemma exactLagPairs_def (pos : ι → ℝ) (r : ℝ) : exactLagPairs pos r =
     @Finset.filter _ (fun p : ι × ι ↦ |pos p.1 - pos p.2| = r)
       (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] lemma mem_exactLagPairs_iff (pos : ι → ℝ) (r : ℝ) (p : ι × ι) :
     p ∈ exactLagPairs pos r ↔ |pos p.1 - pos p.2| = r := by simp [exactLagPairs_def]
 
@@ -543,33 +626,40 @@ lemma exactLagPairs_def (pos : ι → ℝ) (r : ℝ) : exactLagPairs pos r =
 noncomputable def distanceBinPairs (pos : ι → ℝ) (r δ : ℝ) : Finset (ι × ι) :=
   @Finset.filter _ (fun p : ι × ι ↦ |(|pos p.1 - pos p.2| - r)| ≤ δ)
     (Classical.decPred _) Finset.univ
+
 lemma distanceBinPairs_def (pos : ι → ℝ) (r δ : ℝ) : distanceBinPairs pos r δ =
     @Finset.filter _ (fun p : ι × ι ↦ |(|pos p.1 - pos p.2| - r)| ≤ δ)
       (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] lemma mem_distanceBinPairs_iff (pos : ι → ℝ) (r δ : ℝ) (p : ι × ι) :
     p ∈ distanceBinPairs pos r δ ↔ |(|pos p.1 - pos p.2| - r)| ≤ δ := by simp [distanceBinPairs_def]
 
 /-- Every diagonal pair has zero spatial lag. -/
 theorem diagPairs_subset_exactLagPairs_zero (pos : ι → ℝ) : diagPairs ⊆ exactLagPairs pos 0 :=
   fun p hp ↦ by rw [mem_diagPairs_iff] at hp; rw [mem_exactLagPairs_iff, hp, sub_self, abs_zero]
+
 /-- For injective site coordinates, `exactLagPairs pos 0 = diagPairs`. -/
 theorem exactLagPairs_zero_eq_diagPairs {pos : ι → ℝ} (hpos : Function.Injective pos) :
     exactLagPairs pos 0 = diagPairs := by
   ext p; rw [mem_exactLagPairs_iff, mem_diagPairs_iff, abs_eq_zero, sub_eq_zero]; exact hpos.eq_iff
+
 /-- Exact-lag pairs lie in every nonnegative-width distance bin centered at `r`. -/
 theorem exactLagPairs_subset_distanceBinPairs (pos : ι → ℝ) (r : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) :
     exactLagPairs pos r ⊆ distanceBinPairs pos r δ := fun p hp ↦ by
   rw [mem_exactLagPairs_iff] at hp; rw [mem_distanceBinPairs_iff, hp, sub_self, abs_zero]; exact hδ
+
 /-- A zero-width distance bin coincides with `exactLagPairs`. -/
 theorem distanceBinPairs_zero_eq_exactLagPairs (pos : ι → ℝ) (r : ℝ) :
     distanceBinPairs pos r 0 = exactLagPairs pos r := by
   ext p; rw [mem_distanceBinPairs_iff, mem_exactLagPairs_iff, abs_nonpos_iff, sub_eq_zero]
+
 /-- `exactLagPairs` is symmetric under swapping pair coordinates. -/
 theorem exactLagPairs_map_swap (pos : ι → ℝ) (r : ℝ) :
     (exactLagPairs pos r).map ⟨Prod.swap, Prod.swap_injective⟩ = exactLagPairs pos r := by
   ext p; simp only [Finset.mem_map, Function.Embedding.coeFn_mk, mem_exactLagPairs_iff]
   exact ⟨fun ⟨q, hq, hqp⟩ ↦ hqp ▸ by simpa [Prod.swap, abs_sub_comm] using hq,
     fun hp ↦ ⟨p.swap, by simpa [Prod.swap, abs_sub_comm] using hp, Prod.swap_swap p⟩⟩
+
 /-- `distanceBinPairs` is symmetric under swapping pair coordinates. -/
 theorem distanceBinPairs_map_swap (pos : ι → ℝ) (r δ : ℝ) :
     (distanceBinPairs pos r δ).map ⟨Prod.swap, Prod.swap_injective⟩ = distanceBinPairs pos r δ := by
@@ -588,16 +678,20 @@ computed as `empiricalCorrelation` over `κ × pairs`. -/
 noncomputable def empiricalPairCorrelation (pairs : Finset (ι × ι)) (field : κ → ι → ℝ) : ℝ :=
   empiricalCorrelation (fun p : κ × pairs ↦ field p.1 p.2.1.1)
     (fun p : κ × pairs ↦ field p.1 p.2.1.2)
+
 lemma empiricalPairCorrelation_def (pairs : Finset (ι × ι)) (field : κ → ι → ℝ) :
     empiricalPairCorrelation pairs field =
       empiricalCorrelation (fun p : κ × pairs ↦ field p.1 p.2.1.1)
         (fun p : κ × pairs ↦ field p.1 p.2.1.2) := rfl
+
 /-- Unconditional Cauchy–Schwarz bound: `|empiricalPairCorrelation pairs field| ≤ 1`. -/
 theorem abs_empiricalPairCorrelation_le_one (pairs : Finset (ι × ι)) (field : κ → ι → ℝ) :
     |empiricalPairCorrelation pairs field| ≤ 1 := abs_empiricalCorrelation_le_one _ _
+
 @[simp, grind =] lemma empiricalPairCorrelation_empty (field : κ → ι → ℝ) :
     empiricalPairCorrelation (∅ : Finset (ι × ι)) field = 0 := by
   rw [empiricalPairCorrelation_def]; exact empiricalCorrelation_of_isEmpty _ _
+
 /-- Pair-reversal symmetry without `[DecidableEq ι]`. -/
 theorem empiricalPairCorrelation_map_swap (pairs : Finset (ι × ι)) (field : κ → ι → ℝ) :
     empiricalPairCorrelation (pairs.map ⟨Prod.swap, Prod.swap_injective⟩) field =
@@ -615,6 +709,7 @@ theorem empiricalPairCorrelation_map_swap (pairs : Finset (ι × ι)) (field : �
   have h2 : (fun p : κ × (pairs.map ⟨Prod.swap, Prod.swap_injective⟩) ↦ field p.1 p.2.1.2) =
       (fun p : κ × pairs ↦ field p.1 p.2.1.1) ∘ e := funext fun ⟨_, _, _⟩ ↦ rfl
   rw [h1, h2, empiricalCorrelation_comp_equiv]
+
 /-- Pair-reversal symmetry via `Finset.image Prod.swap` when `[DecidableEq ι]` is available. -/
 theorem empiricalPairCorrelation_image_swap [DecidableEq ι] (pairs : Finset (ι × ι))
     (field : κ → ι → ℝ) :
@@ -623,6 +718,7 @@ theorem empiricalPairCorrelation_image_swap [DecidableEq ι] (pairs : Finset (ι
   have heq : pairs.image Prod.swap = pairs.map ⟨Prod.swap, Prod.swap_injective⟩ := by
     ext p; simp [Finset.mem_image, Finset.mem_map]
   rw [heq]; exact empiricalPairCorrelation_map_swap pairs field
+
 /-- Any diagonal subset has unit pair correlation whenever its pooled variance is positive. -/
 theorem empiricalPairCorrelation_of_subset_diag {pairs : Finset (ι × ι)}
     (hdiag : ∀ q ∈ pairs, q.1 = q.2) (field : κ → ι → ℝ)
@@ -631,6 +727,7 @@ theorem empiricalPairCorrelation_of_subset_diag {pairs : Finset (ι × ι)}
   have heq : (fun p : κ × pairs ↦ field p.1 p.2.1.2) = (fun p : κ × pairs ↦ field p.1 p.2.1.1) :=
     funext fun ⟨_, q, hq⟩ ↦ by rw [hdiag q hq]
   rw [empiricalPairCorrelation_def, heq]; exact empiricalCorrelation_self hvar
+
 /-- Zero-lag unit normalization on `diagPairs` when the pooled field has positive variance. -/
 theorem empiricalPairCorrelation_diagPairs [Fintype ι] (field : κ → ι → ℝ)
     (hvar : 0 < sampleVariance (fun p : κ × ι ↦ field p.1 p.2)) :
@@ -646,18 +743,21 @@ theorem empiricalPairCorrelation_diagPairs [Fintype ι] (field : κ → ι → �
     rwa [show (fun p : κ × (diagPairs : Finset (ι × ι)) ↦ field p.1 p.2.1.1) =
       (fun p : κ × ι ↦ field p.1 p.2) ∘ e from rfl, sampleVariance_comp_equiv]
   exact empiricalPairCorrelation_of_subset_diag (fun q hq ↦ (mem_diagPairs_iff q).mp hq) field hvar'
+
 /-- Zero-lag normalization on `exactLagPairs pos 0` for injective site coordinates. -/
 theorem empiricalPairCorrelation_exactLagPairs_zero [Fintype ι] {pos : ι → ℝ}
     (hpos : Function.Injective pos) (field : κ → ι → ℝ)
     (hvar : 0 < sampleVariance (fun p : κ × ι ↦ field p.1 p.2)) :
     empiricalPairCorrelation (exactLagPairs pos 0) field = 1 := by
   rw [exactLagPairs_zero_eq_diagPairs hpos]; exact empiricalPairCorrelation_diagPairs field hvar
+
 /-- Shift invariance of `empiricalPairCorrelation`. -/
 @[simp] theorem empiricalPairCorrelation_add_const (pairs : Finset (ι × ι)) (field : κ → ι → ℝ)
     (c : ℝ) : empiricalPairCorrelation pairs (fun k i ↦ field k i + c) =
       empiricalPairCorrelation pairs field := by
   rw [empiricalPairCorrelation_def, empiricalCorrelation_add_const_left,
     empiricalCorrelation_add_const_right, empiricalPairCorrelation_def]
+
 /-- Nonzero scaling invariance of `empiricalPairCorrelation`. -/
 theorem empiricalPairCorrelation_const_mul (pairs : Finset (ι × ι)) {c : ℝ} (hc : c ≠ 0)
     (field : κ → ι → ℝ) :
@@ -669,6 +769,7 @@ theorem empiricalPairCorrelation_const_mul (pairs : Finset (ι × ι)) {c : ℝ}
       empiricalCorrelation_const_mul_neg_right hc_neg, neg_neg]
   · rw [empiricalCorrelation_const_mul_pos_left hc_pos,
       empiricalCorrelation_const_mul_pos_right hc_pos]
+
 /-- Non-vacuity witness on `Fin 2 × Fin 2` for diagonal pair correlation equal to $1$. -/
 theorem exists_empiricalPairCorrelation_diag_eq_one :
     ∃ field : Fin 2 → Fin 2 → ℝ,
@@ -712,30 +813,41 @@ class IsProbBox (B : ProbBox) : Prop where
       (∀ x, B.lower x ≤ B.upper x) ∧ (∀ x, B.upper x ≤ 1) :=
   ⟨fun h ↦ ⟨h.mono_lower, h.mono_upper, h.lower_nonneg, h.lower_le_upper, h.upper_le_one⟩,
    fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
+
 /-- In any probability box, `B.lower x ≤ 1`. -/
 theorem IsProbBox.lower_le_one (B : ProbBox) [IsProbBox B] (x : ℝ) : B.lower x ≤ 1 :=
   (IsProbBox.lower_le_upper x).trans (IsProbBox.upper_le_one x)
+
 /-- In any probability box, `0 ≤ B.upper x`. -/
 theorem IsProbBox.upper_nonneg (B : ProbBox) [IsProbBox B] (x : ℝ) : 0 ≤ B.upper x :=
   (IsProbBox.lower_nonneg x).trans (IsProbBox.lower_le_upper x)
 
 /-- Pointwise lower envelope $\underline{F}(x) = \inf_{\theta \in \Theta} F_\theta(x)$. -/
 noncomputable def pBoxLower {Θ : Type*} (F : Θ → ℝ → ℝ) (x : ℝ) : ℝ := ⨅ θ, F θ x
+
 lemma pBoxLower_def {Θ : Type*} (F : Θ → ℝ → ℝ) : pBoxLower F = fun x ↦ ⨅ θ, F θ x := rfl
+
 @[simp, grind =] lemma pBoxLower_apply {Θ : Type*} (F : Θ → ℝ → ℝ) (x : ℝ) :
     pBoxLower F x = ⨅ θ, F θ x := rfl
+
 /-- Pointwise upper envelope $\overline{F}(x) = \sup_{\theta \in \Theta} F_\theta(x)$. -/
 noncomputable def pBoxUpper {Θ : Type*} (F : Θ → ℝ → ℝ) (x : ℝ) : ℝ := ⨆ θ, F θ x
+
 lemma pBoxUpper_def {Θ : Type*} (F : Θ → ℝ → ℝ) : pBoxUpper F = fun x ↦ ⨆ θ, F θ x := rfl
+
 @[simp, grind =] lemma pBoxUpper_apply {Θ : Type*} (F : Θ → ℝ → ℝ) (x : ℝ) :
     pBoxUpper F x = ⨆ θ, F θ x := rfl
+
 /-- The `ProbBox` formed by the pointwise infimum and supremum envelopes of a family $F$. -/
 noncomputable def probBoxOfFamily {Θ : Type*} (F : Θ → ℝ → ℝ) : ProbBox :=
   ⟨pBoxLower F, pBoxUpper F⟩
+
 lemma probBoxOfFamily_def {Θ : Type*} (F : Θ → ℝ → ℝ) :
     probBoxOfFamily F = ⟨pBoxLower F, pBoxUpper F⟩ := rfl
+
 @[simp, grind =] lemma probBoxOfFamily_lower {Θ : Type*} (F : Θ → ℝ → ℝ) :
     (probBoxOfFamily F).lower = pBoxLower F := rfl
+
 @[simp, grind =] lemma probBoxOfFamily_upper {Θ : Type*} (F : Θ → ℝ → ℝ) :
     (probBoxOfFamily F).upper = pBoxUpper F := rfl
 
@@ -743,10 +855,12 @@ lemma probBoxOfFamily_def {Θ : Type*} (F : Θ → ℝ → ℝ) :
 theorem pBoxLower_le {Θ : Type*} {F : Θ → ℝ → ℝ} {c : ℝ} {x : ℝ}
     (hlow : ∀ θ, c ≤ F θ x) (θ : Θ) : pBoxLower F x ≤ F θ x :=
   ciInf_le ⟨c, fun _ ⟨θ', hθ'⟩ ↦ hθ' ▸ hlow θ'⟩ θ
+
 /-- Pointwise upper-envelope bound: if $F_\theta(x) \le C$ uniformly, `F θ x ≤ pBoxUpper F x`. -/
 theorem le_pBoxUpper {Θ : Type*} {F : Θ → ℝ → ℝ} {C : ℝ} {x : ℝ}
     (hhigh : ∀ θ, F θ x ≤ C) (θ : Θ) : F θ x ≤ pBoxUpper F x :=
   le_ciSup ⟨C, fun _ ⟨θ', hθ'⟩ ↦ hθ' ▸ hhigh θ'⟩ θ
+
 /-- Envelope probability-box theorem for a nonempty family of monotone $[0, 1]$-valued functions. -/
 theorem isProbBox_probBoxOfFamily {Θ : Type*} [Nonempty Θ] {F : Θ → ℝ → ℝ}
     (hmono : ∀ θ, Monotone (F θ)) (hnonneg : ∀ θ x, 0 ≤ F θ x)
@@ -757,15 +871,18 @@ theorem isProbBox_probBoxOfFamily {Θ : Type*} [Nonempty Θ] {F : Θ → ℝ →
     fun x ↦ le_ciInf fun θ ↦ hnonneg θ x, ?_, fun x ↦ ciSup_le fun θ ↦ hle_one θ x⟩
   intro x; obtain ⟨θ₀⟩ := ‹Nonempty Θ›
   exact (pBoxLower_le (fun θ ↦ hnonneg θ x) θ₀).trans (le_pBoxUpper (fun θ ↦ hle_one θ x) θ₀)
+
 /-- Pointwise enclosure of every member of a `[0, 1]`-valued family inside `probBoxOfFamily F`. -/
 theorem probBoxOfFamily_encloses {Θ : Type*} {F : Θ → ℝ → ℝ}
     (hnonneg : ∀ θ x, 0 ≤ F θ x) (hle_one : ∀ θ x, F θ x ≤ 1) (θ : Θ) (x : ℝ) :
     (probBoxOfFamily F).lower x ≤ F θ x ∧ F θ x ≤ (probBoxOfFamily F).upper x :=
   ⟨pBoxLower_le (fun θ' ↦ hnonneg θ' x) θ, le_pBoxUpper (fun θ' ↦ hle_one θ' x) θ⟩
+
 /-- Nesting of lower envelopes under reindexing `f : Θ₁ → Θ₂`. -/
 theorem pBoxLower_le_comp {Θ₁ Θ₂ : Type*} [Nonempty Θ₁] {F : Θ₂ → ℝ → ℝ} {c : ℝ}
     (hlow : ∀ θ x, c ≤ F θ x) (f : Θ₁ → Θ₂) (x : ℝ) : pBoxLower F x ≤ pBoxLower (F ∘ f) x :=
   le_ciInf fun θ ↦ pBoxLower_le (fun θ' ↦ hlow θ' x) (f θ)
+
 /-- Nesting of upper envelopes under reindexing `f : Θ₁ → Θ₂`. -/
 theorem pBoxUpper_comp_le {Θ₁ Θ₂ : Type*} [Nonempty Θ₁] {F : Θ₂ → ℝ → ℝ} {C : ℝ}
     (hhigh : ∀ θ x, F θ x ≤ C) (f : Θ₁ → Θ₂) (x : ℝ) : pBoxUpper (F ∘ f) x ≤ pBoxUpper F x :=
@@ -782,6 +899,7 @@ theorem empiricalCdfOfFintype_anti_of_pointwise_le {ι : Type*} [Fintype ι] [No
   by_cases hy : y i ≤ t
   · have hx : x i ≤ t := (hxy i).trans hy; simp [hx, hy]
   · by_cases hx : x i ≤ t <;> simp [hx, hy]
+
 /-- Sequence-prefix first-order stochastic dominance for `empiricalCdf`. -/
 theorem empiricalCdf_anti_of_pointwise_le {x y : ℕ → ℝ} {n : ℕ}
     (hxy : ∀ i ≤ n, x i ≤ y i) (t : ℝ) : empiricalCdf y n t ≤ empiricalCdf x n t := by
@@ -797,18 +915,23 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι]
 lower CDF `empiricalCdfOfFintype xR`, upper CDF `empiricalCdfOfFintype xL`. -/
 noncomputable def empiricalIntervalProbBox (xL xR : ι → ℝ) : ProbBox :=
   ⟨empiricalCdfOfFintype xR, empiricalCdfOfFintype xL⟩
+
 lemma empiricalIntervalProbBox_def (xL xR : ι → ℝ) :
     empiricalIntervalProbBox xL xR = ⟨empiricalCdfOfFintype xR, empiricalCdfOfFintype xL⟩ := rfl
+
 @[simp, grind =] lemma empiricalIntervalProbBox_lower (xL xR : ι → ℝ) :
     (empiricalIntervalProbBox xL xR).lower = empiricalCdfOfFintype xR := rfl
+
 @[simp, grind =] lemma empiricalIntervalProbBox_upper (xL xR : ι → ℝ) :
     (empiricalIntervalProbBox xL xR).upper = empiricalCdfOfFintype xL := rfl
+
 /-- If $x_L \le x_R$ coordinatewise, `empiricalIntervalProbBox xL xR` satisfies `IsProbBox`. -/
 theorem isProbBox_empiricalIntervalProbBox {xL xR : ι → ℝ} (h : ∀ i, xL i ≤ xR i) :
     IsProbBox (empiricalIntervalProbBox xL xR) :=
   ⟨monotone_empiricalCdfOfFintype xR, monotone_empiricalCdfOfFintype xL,
    empiricalCdfOfFintype_nonneg xR, empiricalCdfOfFintype_anti_of_pointwise_le h,
    empiricalCdfOfFintype_le_one xL⟩
+
 /-- Alpha-cut / interval-sample enclosure: if $x_L \le x \le x_R$ coordinatewise,
 `empiricalCdfOfFintype x` lies pointwise inside `empiricalIntervalProbBox xL xR`. -/
 theorem empiricalIntervalProbBox_encloses {xL x xR : ι → ℝ} (hL : ∀ i, xL i ≤ x i)
@@ -817,6 +940,7 @@ theorem empiricalIntervalProbBox_encloses {xL x xR : ι → ℝ} (hL : ∀ i, xL
       empiricalCdfOfFintype x t ≤ (empiricalIntervalProbBox xL xR).upper t :=
   ⟨empiricalCdfOfFintype_anti_of_pointwise_le hR t,
    empiricalCdfOfFintype_anti_of_pointwise_le hL t⟩
+
 /-- Family bridge: any nonempty family `x : Θ → ι → ℝ` bounded pointwise in `[xL, xR]` yields a
 valid `IsProbBox` nested inside `empiricalIntervalProbBox xL xR`. -/
 theorem probBoxOfFamily_empiricalCdf_nested {Θ : Type*} [Nonempty Θ] {xL xR : ι → ℝ}
@@ -831,6 +955,7 @@ theorem probBoxOfFamily_empiricalCdf_nested {Θ : Type*} [Nonempty Θ] {xL xR : 
       (fun θ ↦ empiricalCdfOfFintype_nonneg (x θ)) (fun θ ↦ empiricalCdfOfFintype_le_one (x θ)),
    fun t ↦ ⟨le_ciInf fun θ ↦ empiricalCdfOfFintype_anti_of_pointwise_le (fun i ↦ (h θ i).2) t,
      ciSup_le fun θ ↦ empiricalCdfOfFintype_anti_of_pointwise_le (fun i ↦ (h θ i).1) t⟩⟩
+
 /-- Endpoint attainment equality: if a bounded family realizes both `xL` and `xR`, its envelope
 p-box equals `empiricalIntervalProbBox xL xR`. -/
 theorem probBoxOfFamily_empiricalCdf_eq_interval {Θ : Type*} {xL xR : ι → ℝ} {x : Θ → ι → ℝ}

@@ -70,19 +70,25 @@ section BasicSlicePredicates
 variable {C : Type u} [Category.{v} C]
 /-- An object `X : C` is *slice `≥ n`* (`X ≥ n`) for `τ : ℤ → ObjectProperty C` if `τ n X` holds. -/
 def IsSliceGE (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) : Prop := τ n X
+
 @[simp, grind =] lemma isSliceGE_iff (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) :
     IsSliceGE τ n X ↔ τ n X := Iff.rfl
+
 lemma isSliceGE_def (τ : ℤ → ObjectProperty C) (n : ℤ) : IsSliceGE τ n = τ n := rfl
+
 /-- Downward monotonicity of `IsSliceGE`: `IsSliceGE τ b X` and `a ≤ b` imply `IsSliceGE τ a X`. -/
 theorem IsSliceGE.mono {τ : ℤ → ObjectProperty C} (hτ : Antitone τ) {a b : ℤ} {X : C}
     (hX : IsSliceGE τ b X) (hab : a ≤ b) : IsSliceGE τ a X := hτ hab X hX
+
 /-- Isomorphism invariance of `IsSliceGE` when `τ n` is closed under isomorphisms. -/
 theorem IsSliceGE.of_iso {τ : ℤ → ObjectProperty C} {n : ℤ} [(τ n).IsClosedUnderIsomorphisms]
     {X Y : C} (hX : IsSliceGE τ n X) (e : X ≅ Y) : IsSliceGE τ n Y := (τ n).prop_of_iso e hX
+
 /-- Isomorphism equivalence for `IsSliceGE` when `τ n` is closed under isomorphisms. -/
 theorem isSliceGE_congr {τ : ℤ → ObjectProperty C} {n : ℤ} [(τ n).IsClosedUnderIsomorphisms]
     {X Y : C} (e : X ≅ Y) : IsSliceGE τ n X ↔ IsSliceGE τ n Y :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Every zero object satisfies `IsSliceGE τ n` when `τ n` contains zero and is iso-closed. -/
 theorem IsSliceGE.of_isZero {τ : ℤ → ObjectProperty C} (n : ℤ) [(τ n).ContainsZero]
     [(τ n).IsClosedUnderIsomorphisms] {X : C} (hX : IsZero X) : IsSliceGE τ n X :=
@@ -93,51 +99,66 @@ variable [HasZeroMorphisms C]
 /-- An object `X : C` is *slice `≤ n`* (`X ≤ n`) for `τ : ℤ → ObjectProperty C` if every morphism
 from `τ (n + 1)` into `X` vanishes (`(τ (n + 1)).rightOrthogonal X`). -/
 def IsSliceLE (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) : Prop := (τ (n + 1)).rightOrthogonal X
+
 @[simp, grind =] lemma isSliceLE_iff (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) :
     IsSliceLE τ n X ↔ (τ (n + 1)).rightOrthogonal X := Iff.rfl
+
 lemma isSliceLE_def (τ : ℤ → ObjectProperty C) (n : ℤ) :
     IsSliceLE τ n = (τ (n + 1)).rightOrthogonal := rfl
+
 /-- An object `X : C` is an *`n`-slice* for `τ : ℤ → ObjectProperty C` if both `IsSliceGE τ n X`
 (`X ≥ n`) and `IsSliceLE τ n X` (`X ≤ n`) hold. -/
 def IsSlice (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) : Prop :=
   IsSliceGE τ n X ∧ IsSliceLE τ n X
+
 @[simp, grind =] lemma isSlice_iff (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) :
     IsSlice τ n X ↔ τ n X ∧ (τ (n + 1)).rightOrthogonal X := Iff.rfl
+
 lemma isSlice_def (τ : ℤ → ObjectProperty C) (n : ℤ) (X : C) :
     IsSlice τ n X = (IsSliceGE τ n X ∧ IsSliceLE τ n X) := rfl
+
 /-- Upward monotonicity of `IsSliceLE`: `IsSliceLE τ a X` and `a ≤ b` imply `IsSliceLE τ b X`. -/
 theorem IsSliceLE.mono {τ : ℤ → ObjectProperty C} (hτ : Antitone τ) {a b : ℤ} {X : C}
     (hX : IsSliceLE τ a X) (hab : a ≤ b) : IsSliceLE τ b X :=
   ObjectProperty.antitone_rightOrthogonal (hτ (Int.add_le_add_right hab 1)) X hX
+
 /-- Isomorphism invariance of `IsSliceLE`. -/
 theorem IsSliceLE.of_iso {τ : ℤ → ObjectProperty C} {n : ℤ} {X Y : C} (hX : IsSliceLE τ n X)
     (e : X ≅ Y) : IsSliceLE τ n Y := (τ (n + 1)).rightOrthogonal.prop_of_iso e hX
+
 /-- Isomorphism equivalence for `IsSliceLE`. -/
 theorem isSliceLE_congr {τ : ℤ → ObjectProperty C} {n : ℤ} {X Y : C} (e : X ≅ Y) :
     IsSliceLE τ n X ↔ IsSliceLE τ n Y := ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Isomorphism invariance of `IsSlice` when `τ n` is closed under isomorphisms. -/
 theorem IsSlice.of_iso {τ : ℤ → ObjectProperty C} {n : ℤ} [(τ n).IsClosedUnderIsomorphisms]
     {X Y : C} (hX : IsSlice τ n X) (e : X ≅ Y) : IsSlice τ n Y := ⟨hX.1.of_iso e, hX.2.of_iso e⟩
+
 /-- Isomorphism equivalence for `IsSlice` when `τ n` is closed under isomorphisms. -/
 theorem isSlice_congr {τ : ℤ → ObjectProperty C} {n : ℤ} [(τ n).IsClosedUnderIsomorphisms]
     {X Y : C} (e : X ≅ Y) : IsSlice τ n X ↔ IsSlice τ n Y :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
+
 /-- Every zero object satisfies `IsSliceLE τ n`. -/
 theorem IsSliceLE.of_isZero {τ : ℤ → ObjectProperty C} (n : ℤ) {X : C} (hX : IsZero X) :
     IsSliceLE τ n X := fun _ f _ ↦ hX.eq_of_tgt f 0
+
 /-- Every zero object is an `n`-slice for every `n : ℤ`. -/
 theorem IsSlice.of_isZero {τ : ℤ → ObjectProperty C} (n : ℤ) [(τ n).ContainsZero]
     [(τ n).IsClosedUnderIsomorphisms] {X : C} (hX : IsZero X) : IsSlice τ n X :=
   ⟨IsSliceGE.of_isZero n hX, IsSliceLE.of_isZero n hX⟩
+
 /-- Unshifted Hom-orthogonality: if `IsSliceGE τ a X`, `IsSliceLE τ b Y`, and `b < a`, then every
 morphism `f : X ⟶ Y` vanishes. -/
 theorem eq_zero_of_isSliceGE_of_isSliceLE_hom {τ : ℤ → ObjectProperty C} (hτ : Antitone τ)
     {a b : ℤ} (hba : b < a) {X Y : C} (hX : IsSliceGE τ a X) (hY : IsSliceLE τ b Y)
     (f : X ⟶ Y) : f = 0 := hY f (hX.mono hτ (Int.add_one_le_iff.mpr hba))
+
 /-- Any object simultaneously `≥ a` and `≤ b` for `b < a` is a zero object. -/
 theorem isZero_of_isSliceGE_of_isSliceLE {τ : ℤ → ObjectProperty C} (hτ : Antitone τ) {a b : ℤ}
     (hba : b < a) {X : C} (hge : IsSliceGE τ a X) (hle : IsSliceLE τ b X) : IsZero X :=
   (IsZero.iff_id_eq_zero X).mpr (eq_zero_of_isSliceGE_of_isSliceLE_hom hτ hba hge hle (𝟙 X))
+
 /-- Distinct slice degrees are mutually disjoint on nonzero objects: if `IsSlice τ m X`,
 `IsSlice τ n X`, and `m ≠ n`, then `IsZero X`. -/
 theorem isZero_of_isSlice_of_ne {τ : ℤ → ObjectProperty C} (hτ : Antitone τ) {m n : ℤ}
@@ -164,18 +185,21 @@ theorem IsSliceLE.ext_of_distTriang {n : ℤ} {F E B : C} {f : F ⟶ E} {g : E �
     {h : B ⟶ F⟦(1 : ℤ)⟧} (hT : Triangle.mk f g h ∈ distTriang C)
     (hF : IsSliceLE τ n F) (hB : IsSliceLE τ n B) : IsSliceLE τ n E :=
   (τ (n + 1)).rightOrthogonal.ext_of_isTriangulatedClosed₂ _ hT hF hB
+
 /-- Fiber closure of `IsSliceLE τ n` across distinguished triangles `F ⟶ E ⟶ B ⟶ F⟦1⟧`. -/
 theorem IsSliceLE.fiber_of_distTriang {n : ℤ} [(τ (n + 1)).IsStableUnderShiftBy (1 : ℤ)]
     {F E B : C} {f : F ⟶ E} {g : E ⟶ B} {h : B ⟶ F⟦(1 : ℤ)⟧}
     (hT : Triangle.mk f g h ∈ distTriang C) (hE : IsSliceLE τ n E) (hB : IsSliceLE τ n B) :
     IsSliceLE τ n F :=
   IsSliceLE.ext_of_distTriang (inv_rot_of_distTriang _ hT) hB.shift_neg_one hE
+
 /-- Extension closure of `IsSlice τ n` across distinguished triangles `F ⟶ E ⟶ B ⟶ F⟦1⟧`. -/
 theorem IsSlice.ext_of_distTriang {n : ℤ} [(τ n).IsTriangulatedClosed₂]
     [(τ n).IsClosedUnderIsomorphisms] {F E B : C} {f : F ⟶ E} {g : E ⟶ B} {h : B ⟶ F⟦(1 : ℤ)⟧}
     (hT : Triangle.mk f g h ∈ distTriang C) (hF : IsSlice τ n F) (hB : IsSlice τ n B) :
     IsSlice τ n E :=
   ⟨(τ n).ext_of_isTriangulatedClosed₂ _ hT hF.1 hB.1, IsSliceLE.ext_of_distTriang hT hF.2 hB.2⟩
+
 /-- Full `ℤ`-shifted orthogonality between `IsSliceGE τ a X` and `IsSliceLE τ b Y` (`b < a`) when
 every stage `τ n` is a `ℤ`-triangulated subcategory. -/
 theorem eq_zero_of_isSliceGE_of_isSliceLE [∀ n, (τ n).IsTriangulated] (hτ : Antitone τ)
@@ -204,12 +228,14 @@ theorem bijective_precomp_of_distTriang_of_mem {Q : ObjectProperty C}
     exact hv.trans ((congrArg (h ≫ ·) hv0).trans Limits.comp_zero)
   · obtain ⟨k, hk⟩ := Triangle.yoneda_exact₂ _ hT u (hZ _ hF)
     exact ⟨k, hk.symm⟩
+
 /-- Universal Hom-bijection for `L : BousfieldLocalization Q` under `+1`-shift stability of `Q`. -/
 theorem BousfieldLocalization.bijective_precomp_η_of_shiftOne {Q : ObjectProperty C}
     [Q.IsStableUnderShiftBy (1 : ℤ)] (L : BousfieldLocalization Q) (X : C) {Z : C}
     (hZ : Q.rightOrthogonal Z) :
     Function.Bijective (fun g : L.loc.obj X ⟶ Z ↦ L.η.app X ≫ g) :=
   bijective_precomp_of_distTriang_of_mem (L.distinguished X) (L.coloc_mem X) hZ
+
 /-- Uniqueness of morphisms out of `L.loc.obj X` into `Q.rightOrthogonal` under `+1`-shift
 stability of `Q`. -/
 theorem BousfieldLocalization.eq_of_η_comp_of_shiftOne {Q : ObjectProperty C}
@@ -217,6 +243,7 @@ theorem BousfieldLocalization.eq_of_η_comp_of_shiftOne {Q : ObjectProperty C}
     (hZ : Q.rightOrthogonal Z) {g₁ g₂ : L.loc.obj X ⟶ Z}
     (hg : L.η.app X ≫ g₁ = L.η.app X ≫ g₂) : g₁ = g₂ :=
   (L.bijective_precomp_η_of_shiftOne X hZ).1 hg
+
 /-- Isomorphism between fibers of distinguished triangles induced by compatible isomorphisms on
 their second and third vertices. -/
 noncomputable def Pretriangulated.isoFiberOfIso₂₃ {T₁ T₂ : Triangle C} (hT₁ : T₁ ∈ distTriang C)
@@ -234,18 +261,23 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasShi
   {τ : ℤ → ObjectProperty C} (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
 /-- Every stage-`n` localization `(P n).loc.obj X` satisfies `IsSliceLE τ n`. -/
 theorem isSliceLE_loc (n : ℤ) (X : C) : IsSliceLE τ n ((P n).loc.obj X) := (P n).loc_mem X
+
 /-- Every stage-`n` colocalization `(P n).coloc.obj X` satisfies `IsSliceGE τ (n + 1)`. -/
 theorem isSliceGE_coloc (n : ℤ) (X : C) : IsSliceGE τ (n + 1) ((P n).coloc.obj X) :=
   (P n).coloc_mem X
+
 /-- The *`n`-th slice functor* $P^n_n : C \to C$, defined as
 `BousfieldLocalization.monochromaticFunctor (P n) (P (n - 1)) = (P n).loc ⋙ (P (n - 1)).coloc`
 computing the fiber of $P^n X \to P^{n-1} X$. -/
 def sliceFunctor (n : ℤ) : C ⥤ C :=
   BousfieldLocalization.monochromaticFunctor (P n) (P (n - 1))
+
 lemma sliceFunctor_def (n : ℤ) :
     sliceFunctor P n = BousfieldLocalization.monochromaticFunctor (P n) (P (n - 1)) := rfl
+
 @[simp, grind =] lemma sliceFunctor_obj (n : ℤ) (X : C) :
     (sliceFunctor P n).obj X = (P (n - 1)).coloc.obj ((P n).loc.obj X) := rfl
+
 @[simp, grind =] lemma sliceFunctor_map (n : ℤ) {X Y : C} (f : X ⟶ Y) :
     (sliceFunctor P n).map f = (P (n - 1)).coloc.map ((P n).loc.map f) := rfl
 end SliceTowerBasic
@@ -266,52 +298,64 @@ theorem isSliceLE_iff_isIso_η (n : ℤ) (X : C) :
     (P n).eq_of_η_comp_of_shiftOne ((P n).loc_mem X)
       (by rw [← Category.assoc, hr]; exact (Category.id_comp _).trans (Category.comp_id _).symm)
   exact ⟨r, hr, hr'⟩
+
 /-- `X ≤ n` (`IsSliceLE τ n X`) holds iff `(P n).coloc.obj X` is a zero object. -/
 theorem isSliceLE_iff_isZero_coloc (n : ℤ) (X : C) :
     IsSliceLE τ n X ↔ IsZero ((P n).coloc.obj X) :=
   (isSliceLE_iff_isIso_η P n X).trans ((P n).isZero_coloc_iff_isIso_η X).symm
+
 /-- If `IsSliceLE τ b X` and `b ≤ m`, then `(P m).η.app X` is an isomorphism. -/
 theorem isIso_η_of_isSliceLE (hτ : Antitone τ) {b m : ℤ} (hbm : b ≤ m) {X : C}
     (hX : IsSliceLE τ b X) : IsIso ((P m).η.app X) :=
   (isSliceLE_iff_isIso_η P m X).mp (hX.mono hτ hbm)
+
 /-- Canonical isomorphism `(P m).loc.obj X ≅ X` when `IsSliceLE τ b X` and `b ≤ m`. -/
 noncomputable def locIsoSelfOfIsSliceLE (hτ : Antitone τ) {b m : ℤ} (hbm : b ≤ m) {X : C}
     (hX : IsSliceLE τ b X) : (P m).loc.obj X ≅ X :=
   (@asIso _ _ _ _ ((P m).η.app X) (isIso_η_of_isSliceLE P hτ hbm hX)).symm
+
 @[simp, grind =] lemma locIsoSelfOfIsSliceLE_inv (hτ : Antitone τ) {b m : ℤ} (hbm : b ≤ m) {X : C}
     (hX : IsSliceLE τ b X) : (locIsoSelfOfIsSliceLE P hτ hbm hX).inv = (P m).η.app X := rfl
+
 @[simp, reassoc, grind =] lemma η_comp_locIsoSelfOfIsSliceLE_hom (hτ : Antitone τ) {b m : ℤ}
     (hbm : b ≤ m) {X : C} (hX : IsSliceLE τ b X) :
     (P m).η.app X ≫ (locIsoSelfOfIsSliceLE P hτ hbm hX).hom = 𝟙 X :=
   (locIsoSelfOfIsSliceLE P hτ hbm hX).inv_hom_id
+
 /-- Transition morphism `(P m).loc.obj X ⟶ (P k).loc.obj X` ($P^m X \to P^k X$) for `k ≤ m`. -/
 noncomputable def sliceTransition (hτ : Antitone τ) {k m : ℤ} (hkm : k ≤ m) (X : C) :
     (P m).loc.obj X ⟶ (P k).loc.obj X :=
   (((P m).bijective_precomp_η_of_shiftOne X ((isSliceLE_loc P k X).mono hτ hkm)).2
     ((P k).η.app X)).choose
+
 lemma sliceTransition_def (hτ : Antitone τ) {k m : ℤ} (hkm : k ≤ m) (X : C) :
     sliceTransition P hτ hkm X =
       (((P m).bijective_precomp_η_of_shiftOne X ((isSliceLE_loc P k X).mono hτ hkm)).2
         ((P k).η.app X)).choose := rfl
+
 @[simp, reassoc, grind =] theorem η_comp_sliceTransition (hτ : Antitone τ) {k m : ℤ} (hkm : k ≤ m)
     (X : C) : (P m).η.app X ≫ sliceTransition P hτ hkm X = (P k).η.app X :=
   (((P m).bijective_precomp_η_of_shiftOne X ((isSliceLE_loc P k X).mono hτ hkm)).2
     ((P k).η.app X)).choose_spec
+
 /-- Uniqueness of `sliceTransition P hτ hkm X` from compatibility with the units `η`. -/
 theorem eq_sliceTransition_of_η_comp {hτ : Antitone τ} {k m : ℤ} {hkm : k ≤ m} {X : C}
     {g : (P m).loc.obj X ⟶ (P k).loc.obj X} (hg : (P m).η.app X ≫ g = (P k).η.app X) :
     g = sliceTransition P hτ hkm X :=
   (P m).eq_of_η_comp_of_shiftOne ((isSliceLE_loc P k X).mono hτ hkm)
     (hg.trans (η_comp_sliceTransition P hτ hkm X).symm)
+
 @[simp, grind =] theorem sliceTransition_self (hτ : Antitone τ) (m : ℤ) (X : C) :
     sliceTransition P hτ (le_refl m) X = 𝟙 ((P m).loc.obj X) :=
   (eq_sliceTransition_of_η_comp P (Category.comp_id _)).symm
+
 /-- Cocycle composition law for `sliceTransition` across `j ≤ k ≤ m`. -/
 @[reassoc] theorem sliceTransition_comp (hτ : Antitone τ) {j k m : ℤ} (hjk : j ≤ k) (hkm : k ≤ m)
     (X : C) : sliceTransition P hτ hkm X ≫ sliceTransition P hτ hjk X =
       sliceTransition P hτ (hjk.trans hkm) X :=
   eq_sliceTransition_of_η_comp P
     (by rw [← Category.assoc, η_comp_sliceTransition, η_comp_sliceTransition])
+
 /-- Naturality of `sliceTransition` with respect to morphisms `f : X ⟶ Y`. -/
 @[reassoc] theorem sliceTransition_naturality (hτ : Antitone τ) {k m : ℤ} (hkm : k ≤ m) {X Y : C}
     (f : X ⟶ Y) :
@@ -322,6 +366,7 @@ theorem eq_sliceTransition_of_η_comp {hτ : Antitone τ} {k m : ℤ} {hkm : k �
   have hnat_k : f ≫ (P k).η.app Y = (P k).η.app X ≫ (P k).loc.map f := (P k).η.naturality f
   rw [← Category.assoc, ← hnat_m, Category.assoc, η_comp_sliceTransition, hnat_k,
     ← Category.assoc, η_comp_sliceTransition]
+
 /-- **Fundamental fiber-step isomorphism lemma**: if `F ⟶ E ⟶ B ⟶ F⟦1⟧` is a distinguished triangle
 in `C` whose fiber satisfies `IsSliceGE τ d F` ($F \ge d$), then for every `m < d` the localization
 functor `(P m).loc` sends `g : E ⟶ B` to an isomorphism `(P m).loc.obj E ≅ (P m).loc.obj B`. -/
@@ -349,6 +394,7 @@ theorem isIso_loc_map_of_distTriang_of_isSliceGE (hτ : Antitone τ) {d m : ℤ}
     hinj ((P m).loc_mem B)
       (by rw [← Category.assoc, hr₁]; exact (Category.id_comp _).trans (Category.comp_id _).symm)
   exact ⟨r, hr₁, hr₂⟩
+
 /-- Bundled isomorphism `(P m).loc.obj E ≅ (P m).loc.obj B` induced by `(P m).loc.map g` when
 `F ⟶ E ⟶ B ⟶ F⟦1⟧` is distinguished and `IsSliceGE τ d F` with `m < d`. -/
 @[simps! hom]
@@ -357,6 +403,7 @@ noncomputable def locMapIsoOfDistTriangOfIsSliceGE (hτ : Antitone τ) {d m : �
     (hT : Triangle.mk f g h ∈ distTriang C) (hF : IsSliceGE τ d F) :
     (P m).loc.obj E ≅ (P m).loc.obj B :=
   @asIso _ _ _ _ ((P m).loc.map g) (isIso_loc_map_of_distTriang_of_isSliceGE P hτ hmd hT hF)
+
 /-- Nested localization coherence `(P (n - 1)).loc.obj X ≅ (P (n - 1)).loc.obj ((P n).loc.obj X)`.
 -/
 @[simps! hom]
@@ -364,6 +411,7 @@ noncomputable def locCompLocSliceIso (hτ : Antitone τ) (n : ℤ) (X : C) :
     (P (n - 1)).loc.obj X ≅ (P (n - 1)).loc.obj ((P n).loc.obj X) :=
   locMapIsoOfDistTriangOfIsSliceGE P hτ (by omega : n - 1 < n + 1) ((P n).distinguished X)
     ((P n).coloc_mem X)
+
 private lemma transition_comp_locCompLocSliceIso_hom (hτ : Antitone τ) (n : ℤ) (X : C) :
     sliceTransition P hτ (sub_one_lt n).le X ≫ (locCompLocSliceIso P hτ n X).hom =
       (P (n - 1)).η.app ((P n).loc.obj X) := by
@@ -373,11 +421,13 @@ private lemma transition_comp_locCompLocSliceIso_hom (hτ : Antitone τ) (n : �
       (P (n - 1)).η.app X ≫ (P (n - 1)).loc.map ((P n).η.app X) :=
     (P (n - 1)).η.naturality ((P n).η.app X)
   rw [← Category.assoc, η_comp_sliceTransition, locCompLocSliceIso_hom, hnat]
+
 /-- The *slice fiber triangle* $P^n_n X \to P^n X \to P^{n-1} X \to \Sigma P^n_n X$. -/
 @[simps! obj₁ obj₂ obj₃ mor₁ mor₂ mor₃]
 noncomputable def sliceFiberTriangle (hτ : Antitone τ) (n : ℤ) (X : C) : Triangle C :=
   Triangle.mk ((P (n - 1)).ε.app ((P n).loc.obj X)) (sliceTransition P hτ (sub_one_lt n).le X)
     ((locCompLocSliceIso P hτ n X).hom ≫ (P (n - 1)).δ.app ((P n).loc.obj X))
+
 /-- The slice fiber triangle is distinguished in `C` for every `n : ℤ` and `X : C`. -/
 theorem sliceFiberTriangle_distinguished (hτ : Antitone τ) (n : ℤ) (X : C) :
     sliceFiberTriangle P hτ n X ∈ distTriang C := by
@@ -386,20 +436,24 @@ theorem sliceFiberTriangle_distinguished (hτ : Antitone τ) (n : ℤ) (X : C) :
       ((Category.comp_id _).trans (Category.id_comp _).symm)
       ((transition_comp_locCompLocSliceIso_hom P hτ n X).trans (Category.id_comp _).symm) ?_)
   dsimp [sliceFiberTriangle]; rw [Functor.map_id, Category.comp_id]
+
 /-- Equivalence: `IsZero ((sliceFunctor P m).obj X)` holds iff the one-step slice transition
 `P^m X ⟶ P^{m-1} X` is an isomorphism. -/
 theorem isZero_sliceFunctor_iff_isIso_transition (hτ : Antitone τ) (m : ℤ) (X : C) :
     IsZero ((sliceFunctor P m).obj X) ↔ IsIso (sliceTransition P hτ (sub_one_lt m).le X) :=
   Triangle.isZero₁_iff_isIso₂ _ (sliceFiberTriangle_distinguished P hτ m X)
+
 /-- Vanishing of `sliceFunctor P m` when `P^m X ⟶ P^{m-1} X` is an isomorphism. -/
 theorem isZero_sliceFunctor_of_isIso_transition (hτ : Antitone τ) (m : ℤ) {X : C}
     (hiso : IsIso (sliceTransition P hτ (sub_one_lt m).le X)) :
     IsZero ((sliceFunctor P m).obj X) :=
   (isZero_sliceFunctor_iff_isIso_transition P hτ m X).mpr hiso
+
 /-- Vanishing of `(sliceFunctor P m).obj X` whenever `(P m).loc.obj X` is a zero object. -/
 theorem isZero_sliceFunctor_of_isZero_loc (m : ℤ) {X : C} (h0 : IsZero ((P m).loc.obj X)) :
     IsZero ((sliceFunctor P m).obj X) :=
   (isSliceLE_iff_isZero_coloc P (m - 1) ((P m).loc.obj X)).mp (IsSliceLE.of_isZero (m - 1) h0)
+
 /-- **Slice property of the slice functor**: for every `n : ℤ` and `X : C`, the `n`-th slice
 `(sliceFunctor P n).obj X` is an `n`-slice (`IsSlice τ n ((sliceFunctor P n).obj X)`). -/
 theorem isSlice_sliceFunctor (hτ : Antitone τ) (n : ℤ) (X : C) :
@@ -408,18 +462,21 @@ theorem isSlice_sliceFunctor (hτ : Antitone τ) (n : ℤ) (X : C) :
     (isSliceLE_loc P n X) ((isSliceLE_loc P (n - 1) X).mono hτ (sub_one_lt n).le)⟩
   have hmem : τ (n - 1 + 1) ((sliceFunctor P n).obj X) := (P (n - 1)).coloc_mem ((P n).loc.obj X)
   rwa [sub_add_cancel] at hmem
+
 /-- **Unshifted Hom-orthogonality of slices**: for `m < n`, every morphism from an `n`-slice of `X`
 to an `m`-slice of `Y` vanishes. -/
 theorem sliceFunctor_hom_eq_zero_of_lt (hτ : Antitone τ) {m n : ℤ} (hmn : m < n) (X Y : C)
     (f : (sliceFunctor P n).obj X ⟶ (sliceFunctor P m).obj Y) : f = 0 :=
   eq_zero_of_isSliceGE_of_isSliceLE_hom hτ hmn (isSlice_sliceFunctor P hτ n X).1
     (isSlice_sliceFunctor P hτ m Y).2 f
+
 /-- **Full `ℤ`-shifted Hom-orthogonality of slices** when every stage `τ k` is `ℤ`-triangulated. -/
 theorem sliceFunctor_shift_hom_eq_zero_of_lt [∀ k, (τ k).IsTriangulated] (hτ : Antitone τ)
     {m n : ℤ} (hmn : m < n) (X Y : C) (s : ℤ)
     (f : (sliceFunctor P n).obj X ⟶ ((sliceFunctor P m).obj Y)⟦s⟧) : f = 0 :=
   eq_zero_of_isSliceGE_of_isSliceLE hτ hmn (isSlice_sliceFunctor P hτ n X).1
     (isSlice_sliceFunctor P hτ m Y).2 s f
+
 /-- Any distinguished triangle `F ⟶ (P m).loc.obj X ⟶ (P (m - 1)).loc.obj X ⟶ F⟦1⟧` whose second
 map is `sliceTransition` identifies `F` with `(sliceFunctor P m).obj X`. -/
 noncomputable def isoSliceFunctorOfFiberTriangle (hτ : Antitone τ) (m : ℤ) {X F : C}
@@ -445,18 +502,22 @@ theorem isSliceGE_iff_isZero_loc (n : ℤ) (X : C) :
       (by rw [hη, Limits.zero_comp, Limits.zero_comp]))
   · have hε : IsIso ((P n).ε.app X) := ((P n).isZero_loc_iff_isIso_ε X).mp h0
     exact (isSliceGE_coloc P n X).of_iso (@asIso _ _ _ _ ((P n).ε.app X) hε)
+
 /-- Equivalent shifted form: `IsSliceGE τ n X` holds iff `IsZero ((P (n - 1)).loc.obj X)`. -/
 theorem isSliceGE_iff_isZero_loc_sub_one (n : ℤ) (X : C) :
     IsSliceGE τ n X ↔ IsZero ((P (n - 1)).loc.obj X) := by
   simpa only [isSliceGE_iff, sub_add_cancel] using isSliceGE_iff_isZero_loc P (n - 1) X
+
 /-- `IsSliceGE τ (n + 1) X` holds iff `(P n).ε.app X : (P n).coloc.obj X ⟶ X` is an isomorphism. -/
 theorem isSliceGE_iff_isIso_ε (n : ℤ) (X : C) :
     IsSliceGE τ (n + 1) X ↔ IsIso ((P n).ε.app X) :=
   (isSliceGE_iff_isZero_loc P n X).trans ((P n).isZero_loc_iff_isIso_ε X)
+
 /-- If `IsSliceGE τ a X` and `m < a`, then `(P m).loc.obj X` is a zero object. -/
 theorem isZero_loc_of_isSliceGE (hτ : Antitone τ) {a m : ℤ} (hma : m < a) {X : C}
     (hX : IsSliceGE τ a X) : IsZero ((P m).loc.obj X) :=
   (isSliceGE_iff_isZero_loc P m X).mp (hX.mono hτ (Int.add_one_le_iff.mpr hma))
+
 /-- **Self-slice isomorphism**: if `IsSlice τ n X`, then `(sliceFunctor P n).obj X ≅ X`. -/
 noncomputable def sliceFunctorIsoSelfOfIsSlice (hτ : Antitone τ) {n : ℤ} {X : C}
     (hX : IsSlice τ n X) : (sliceFunctor P n).obj X ≅ X := by
@@ -464,6 +525,7 @@ noncomputable def sliceFunctorIsoSelfOfIsSlice (hτ : Antitone τ) {n : ℤ} {X 
   have hε : IsIso ((P (n - 1)).ε.app X) := ((P (n - 1)).isZero_loc_iff_isIso_ε X).mp h0
   exact (P (n - 1)).coloc.mapIso (locIsoSelfOfIsSliceLE P hτ (le_refl n) hX.2) ≪≫
     @asIso _ _ _ _ ((P (n - 1)).ε.app X) hε
+
 /-- **Collapse of the slice tower of a single `n`-slice**: if `IsSlice τ n X`, then
 `IsZero ((sliceFunctor P m).obj X)` for every `m ≠ n`. -/
 theorem isZero_sliceFunctor_of_isSlice_of_ne (hτ : Antitone τ) {n m : ℤ} {X : C}
@@ -475,6 +537,7 @@ theorem isZero_sliceFunctor_of_isSlice_of_ne (hτ : Antitone τ) {n m : ℤ} {X 
       isIso_η_of_isSliceLE P hτ (Int.le_sub_one_of_lt hgt) hX.2
     exact isZero_sliceFunctor_of_isIso_transition P hτ m
       (IsIso.of_isIso_fac_left (η_comp_sliceTransition P hτ (sub_one_lt m).le X))
+
 /-- **Characterization of `n`-slices via the `n`-th slice functor**: `X` is an `n`-slice
 (`IsSlice τ n X`) if and only if `X` is isomorphic to `(sliceFunctor P n).obj X`. -/
 theorem isSlice_iff_iso_sliceFunctor (hτ : Antitone τ) (n : ℤ) (X : C) :
@@ -495,6 +558,7 @@ theorem isSliceLE_of_twoStep_distTriang (hτ : Antitone τ) {d₁ d₀ : ℤ} (h
     (hT : Triangle.mk f g h ∈ distTriang C) (hF : IsSlice τ d₁ F) (hB : IsSlice τ d₀ B) :
     IsSliceLE τ d₁ X :=
   IsSliceLE.ext_of_distTriang hT hF.2 (hB.2.mono hτ hd.le)
+
 /-- A *finite slice tower* of length `r : ℕ` for an object `X : C` with respect to `τ` consists of
 strictly decreasing slice degrees `deg : Fin (r + 1) → ℤ` ($d_0 > d_1 > \dots > d_r$), tower
 sections `sectionObj : Fin (r + 1) → C` ($E_0, \dots, E_r$) with `topIso : E_0 ≅ X`, distinguished
@@ -531,15 +595,20 @@ section Structural
 variable {X : C} {r : ℕ} (T : FiniteSliceTower τ X r)
 /-- Monotonicity `deg j ≤ deg i` for `i ≤ j` in a `FiniteSliceTower`. -/
 lemma deg_antitone : Antitone T.deg := T.deg_strictAnti.antitone
+
 /-- Strict inequality `deg i.succ < deg i.castSucc` at step `i : Fin r`. -/
 lemma deg_succ_lt (i : Fin r) : T.deg i.succ < T.deg i.castSucc :=
   T.deg_strictAnti i.castSucc_lt_succ
+
 /-- Prefix composite morphism `X ⟶ T.sectionObj s` ($X \cong E_0 \to E_1 \to \dots \to E_s$). -/
 noncomputable def prefixMap : ∀ s : Fin (r + 1), X ⟶ T.sectionObj s :=
   Fin.induction T.topIso.inv (fun i prev ↦ prev ≫ T.stepMap i)
+
 @[simp, grind =] lemma prefixMap_zero : T.prefixMap 0 = T.topIso.inv := rfl
+
 @[simp, reassoc, grind =] lemma prefixMap_succ (i : Fin r) :
     T.prefixMap i.succ = T.prefixMap i.castSucc ≫ T.stepMap i := rfl
+
 /-- **Upward slice-`≤` bound along a finite slice tower**: every section `E_s` satisfies
 `IsSliceLE τ (T.deg s) (T.sectionObj s)`. -/
 theorem isSliceLE_sectionObj (hτ : Antitone τ) :
@@ -547,9 +616,11 @@ theorem isSliceLE_sectionObj (hτ : Antitone τ) :
   Fin.reverseInduction T.isSlice_bottom.2 fun i ih ↦
     IsSliceLE.ext_of_distTriang (T.step_distinguished i) (T.isSlice_fiber i).2
       (ih.mono hτ (T.deg_succ_lt i).le)
+
 /-- Consequently, `X` itself satisfies `IsSliceLE τ (T.deg 0) X` ($X \le d_0$). -/
 theorem isSliceLE_top (hτ : Antitone τ) : IsSliceLE τ (T.deg 0) X :=
   (T.isSliceLE_sectionObj hτ 0).of_iso T.topIso
+
 /-- If `m < T.deg i.castSucc` whenever `i.succ = s`, then `m < T.deg j.castSucc` for all
 `j.castSucc < s`. -/
 lemma forall_lt_deg_of_upper {s : Fin (r + 1)} {m : ℤ}
@@ -561,6 +632,7 @@ lemma forall_lt_deg_of_upper {s : Fin (r + 1)} {m : ℤ}
   | succ k =>
     exact (hup k rfl).trans_le
       (T.deg_antitone (Fin.castSucc_le_castSucc_iff.mpr (Nat.le_of_lt_succ hj)))
+
 private lemma outside_deg_dichotomy {m : ℤ} (hm : ∀ s : Fin (r + 1), m ≠ T.deg s) :
     T.deg 0 < m ∨ m < T.deg (Fin.last r) ∨
       ∃ i : Fin r, T.deg i.succ < m ∧ m < T.deg i.castSucc := by
@@ -597,6 +669,7 @@ theorem isIso_loc_map_prefixMap (P : ∀ n : ℤ, BousfieldLocalization (τ (n +
     isIso_loc_map_of_distTriang_of_isSliceGE P hτ (hm i i.castSucc_lt_succ)
       (T.step_distinguished i) (T.isSlice_fiber i).1
   exact IsIso.comp_isIso
+
 /-- Bundled isomorphism `(P m).loc.obj X ≅ (P m).loc.obj (T.sectionObj s)` induced by
 `(P m).loc.map (T.prefixMap s)` when `m` lies strictly below all fiber degrees above `s`. -/
 @[simps! hom]
@@ -604,17 +677,21 @@ noncomputable def locPrefixIso (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 
     (s : Fin (r + 1)) {m : ℤ} (hm : ∀ i : Fin r, i.castSucc < s → m < T.deg i.castSucc) :
     (P m).loc.obj X ≅ (P m).loc.obj (T.sectionObj s) :=
   @asIso _ _ _ _ ((P m).loc.map (T.prefixMap s)) (T.isIso_loc_map_prefixMap P hτ s hm)
+
 /-- **Finite slice tower recognition — Top section**: for all `m ≥ T.deg 0` ($m \ge d_0$),
 `(P m).loc.obj X ≅ X`. -/
 noncomputable def locIsoTop (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))) (hτ : Antitone τ)
     {m : ℤ} (hm : T.deg 0 ≤ m) : (P m).loc.obj X ≅ X :=
   locIsoSelfOfIsSliceLE P hτ hm (T.isSliceLE_top hτ)
+
 lemma locIsoTop_def (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))) (hτ : Antitone τ)
     {m : ℤ} (hm : T.deg 0 ≤ m) :
     T.locIsoTop P hτ hm = locIsoSelfOfIsSliceLE P hτ hm (T.isSliceLE_top hτ) := rfl
+
 @[simp, grind =] lemma locIsoTop_inv (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
     (hτ : Antitone τ) {m : ℤ} (hm : T.deg 0 ≤ m) :
     (T.locIsoTop P hτ hm).inv = (P m).η.app X := rfl
+
 /-- **Finite slice tower recognition — Intermediate section**: for any `s : Fin (r + 1)` and any
 `m : ℤ` with `T.deg s ≤ m` and `m < T.deg i.castSucc` whenever `i.succ = s` (i.e.,
 $d_s \le m < d_{s-1}$, with no upper bound when $s = 0$), `(P m).loc.obj X ≅ T.sectionObj s`. -/
@@ -624,31 +701,37 @@ noncomputable def locIsoSection (P : ∀ n : ℤ, BousfieldLocalization (τ (n +
     (P m).loc.obj X ≅ T.sectionObj s :=
   T.locPrefixIso P hτ s (T.forall_lt_deg_of_upper hhi) ≪≫
     locIsoSelfOfIsSliceLE P hτ hlo (T.isSliceLE_sectionObj hτ s)
+
 lemma locIsoSection_def (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))) (hτ : Antitone τ)
     (s : Fin (r + 1)) {m : ℤ} (hlo : T.deg s ≤ m)
     (hhi : ∀ i : Fin r, i.succ = s → m < T.deg i.castSucc) :
     T.locIsoSection P hτ s hlo hhi =
       T.locPrefixIso P hτ s (T.forall_lt_deg_of_upper hhi) ≪≫
         locIsoSelfOfIsSliceLE P hτ hlo (T.isSliceLE_sectionObj hτ s) := rfl
+
 /-- Specialization of `locIsoSection` right at degree `m = T.deg s`:
 `(P (T.deg s)).loc.obj X ≅ T.sectionObj s`. -/
 noncomputable def locIsoSectionAt (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))) (hτ : Antitone τ)
     (s : Fin (r + 1)) : (P (T.deg s)).loc.obj X ≅ T.sectionObj s :=
   T.locIsoSection P hτ s (le_refl _) (fun _ hj ↦ hj ▸ T.deg_succ_lt _)
+
 lemma locIsoSectionAt_def (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))) (hτ : Antitone τ)
     (s : Fin (r + 1)) :
     T.locIsoSectionAt P hτ s =
       T.locIsoSection P hτ s (le_refl _) (fun _ hj ↦ hj ▸ T.deg_succ_lt _) := rfl
+
 /-- Explicit `(i.succ)`-form of `locIsoSection`: for `i : Fin r` and `T.deg i.succ ≤ m` with
 `m < T.deg i.castSucc`, `(P m).loc.obj X ≅ T.sectionObj i.succ`. -/
 noncomputable def locIsoSectionSucc (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
     (hτ : Antitone τ) (i : Fin r) {m : ℤ} (hlo : T.deg i.succ ≤ m) (hhi : m < T.deg i.castSucc) :
     (P m).loc.obj X ≅ T.sectionObj i.succ :=
   T.locIsoSection P hτ i.succ hlo (fun _ hj ↦ Fin.succ_injective _ hj ▸ hhi)
+
 lemma locIsoSectionSucc_def (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
     (hτ : Antitone τ) (i : Fin r) {m : ℤ} (hlo : T.deg i.succ ≤ m) (hhi : m < T.deg i.castSucc) :
     T.locIsoSectionSucc P hτ i hlo hhi =
       T.locIsoSection P hτ i.succ hlo (fun _ hj ↦ Fin.succ_injective _ hj ▸ hhi) := rfl
+
 /-- Compatibility of `locIsoSection` with the localization unit `(P m).η.app X`:
 `(P m).η.app X ≫ (T.locIsoSection P hτ s hlo hhi).hom = T.prefixMap s`. -/
 @[reassoc] theorem η_comp_locIsoSection_hom (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
@@ -660,6 +743,7 @@ lemma locIsoSectionSucc_def (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1))
   change (P m).η.app X ≫ (P m).loc.map (T.prefixMap s) ≫
     (locIsoSelfOfIsSliceLE P hτ hlo (T.isSliceLE_sectionObj hτ s)).hom = T.prefixMap s
   rw [← Category.assoc, ← hnat, Category.assoc, η_comp_locIsoSelfOfIsSliceLE_hom, Category.comp_id]
+
 /-- Compatibility of `locIsoSectionAt` and `locIsoSectionSucc` with `sliceTransition`: along step
 `i : Fin r`, the canonical transition `P^{d_i} X ⟶ P^{d_i - 1} X` conjugates to `T.stepMap i`. -/
 theorem locIsoSection_comm_stepMap (P : ∀ n : ℤ, BousfieldLocalization (τ (n + 1)))
@@ -673,6 +757,7 @@ theorem locIsoSection_comm_stepMap (P : ∀ n : ℤ, BousfieldLocalization (τ (
     ((T.isSliceLE_sectionObj hτ i.succ).mono hτ (T.deg_succ_lt i).le)
   rw [← Category.assoc, η_comp_sliceTransition, locIsoSectionSucc_def, η_comp_locIsoSection_hom,
     prefixMap_succ, ← Category.assoc, locIsoSectionAt_def, η_comp_locIsoSection_hom]
+
 /-- **Finite slice tower recognition — Recovery of every step slice**: for each `i : Fin r`, the
 slice of `X` at degree `T.deg i.castSucc` is isomorphic to the tower fiber `T.fiberObj i`
 ($P^{d_i}_{d_i} X \cong F_i$). -/
@@ -694,6 +779,7 @@ theorem isZero_loc_of_lt_bottom (P : ∀ n : ℤ, BousfieldLocalization (τ (n +
     {m : ℤ} (hm : m < T.deg (Fin.last r)) : IsZero ((P m).loc.obj X) :=
   (isZero_loc_of_isSliceGE P hτ hm T.isSlice_bottom.1).of_iso
     (T.locPrefixIso P hτ (Fin.last r) fun _ _ ↦ hm.trans_le (T.deg_antitone (Fin.le_last _)))
+
 /-- **Finite slice tower recognition — Recovery of the bottom slice**: at the lowest degree
 `T.deg (Fin.last r)`, the slice of `X` is isomorphic to `T.sectionObj (Fin.last r)`
 ($P^{d_r}_{d_r} X \cong E_r$). -/
@@ -706,6 +792,7 @@ noncomputable def sliceIsoBottom (P : ∀ n : ℤ, BousfieldLocalization (τ (n 
       T.isSlice_bottom.1)
   exact (P (d - 1)).coloc.mapIso (T.locIsoSectionAt P hτ (Fin.last r)) ≪≫
     @asIso _ _ _ _ ((P (d - 1)).ε.app (T.sectionObj (Fin.last r))) hε
+
 /-- **Finite slice tower recognition — Vanishing of all non-tower slices**: for every integer
 `m : ℤ` with `∀ s : Fin (r + 1), m ≠ T.deg s`, the `m`-th slice `(sliceFunctor P m).obj X` is a zero
 object. -/
@@ -756,16 +843,19 @@ private lemma isZero_coords_of_isZero [HasZeroMorphisms K₁] [HasZeroMorphisms 
   exact ⟨(IsZero.iff_id_eq_zero Y.1).mpr (congrArg (fun g : Y ⟶ Y ↦ g.1) hid),
     (IsZero.iff_id_eq_zero Y.2.1).mpr (congrArg (fun g : Y ⟶ Y ↦ g.2.1) hid),
     (IsZero.iff_id_eq_zero Y.2.2).mpr (congrArg (fun g : Y ⟶ Y ↦ g.2.2) hid)⟩
+
 /-- Three-stage `ℤ`-indexed filtration predicate on `K₁ × K₂ × K₃` with thresholds `d₂, d₁, d₀`:
 `⊤` for `n ≤ d₂`, `tripleZeroIdealZero` for `d₂ < n ≤ d₁`, `tripleZeroIdealOne` for
 `d₁ < n ≤ d₀`, and `IsZero` for `d₀ < n`. -/
 def tripleFiltrationProp (d₀ d₁ d₂ n : ℤ) : ObjectProperty (K₁ × K₂ × K₃) :=
   if n ≤ d₂ then ⊤ else if n ≤ d₁ then tripleZeroIdealZero K₁ K₂ K₃
   else if n ≤ d₀ then tripleZeroIdealOne K₁ K₂ K₃ else IsZero (C := K₁ × K₂ × K₃)
+
 lemma tripleFiltrationProp_def (d₀ d₁ d₂ n : ℤ) :
     tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂ n =
       if n ≤ d₂ then ⊤ else if n ≤ d₁ then tripleZeroIdealZero K₁ K₂ K₃
       else if n ≤ d₀ then tripleZeroIdealOne K₁ K₂ K₃ else IsZero (C := K₁ × K₂ × K₃) := rfl
+
 /-- Antitonicity of `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂` for all thresholds `d₀, d₁, d₂ : ℤ`. -/
 theorem antitone_tripleFiltrationProp [HasZeroMorphisms K₁] [HasZeroMorphisms K₂]
     [HasZeroMorphisms K₃] (d₀ d₁ d₂ : ℤ) :
@@ -780,6 +870,7 @@ theorem antitone_tripleFiltrationProp [HasZeroMorphisms K₁] [HasZeroMorphisms 
   · exact tripleZeroIdealOne_le_zero K₁ K₂ K₃ X hX
   · exact tripleZeroIdealOne_le_zero K₁ K₂ K₃ X (hbot_one hX)
   · exact hbot_one hX
+
 /-- Coordinate `(0, 0, X₃)` is a `d₀`-slice in `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂` when
 `d₂ < d₁ < d₀`. -/
 theorem isSlice_tripleCoordThree [HasZeroMorphisms K₁] [HasZeroMorphisms K₂] [HasZeroMorphisms K₃]
@@ -791,6 +882,7 @@ theorem isSlice_tripleCoordThree [HasZeroMorphisms K₁] [HasZeroMorphisms K₂]
     exact ⟨isZero_zero K₁, isZero_zero K₂⟩
   · rw [isSliceLE_iff, tripleFiltrationProp_def]; split_ifs <;> try omega
     exact fun _ f hY ↦ hY.eq_of_src f 0
+
 /-- Coordinate `(0, X₂, 0)` is a `d₁`-slice in `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂` when
 `d₂ < d₁ < d₀`. -/
 theorem isSlice_tripleCoordTwo [HasZeroMorphisms K₁] [HasZeroMorphisms K₂] [HasZeroMorphisms K₃]
@@ -803,6 +895,7 @@ theorem isSlice_tripleCoordTwo [HasZeroMorphisms K₁] [HasZeroMorphisms K₂] [
   · rw [isSliceLE_iff, tripleFiltrationProp_def]; split_ifs <;> try omega
     exact fun _ _ hY ↦ Prod.hom_ext (hY.1.eq_of_src _ _)
       (Prod.hom_ext (hY.2.eq_of_src _ _) ((isZero_zero K₃).eq_of_tgt _ _))
+
 /-- Coordinate `(X₁, 0, 0)` is a `d₂`-slice in `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂` when
 `d₂ < d₁`. -/
 theorem isSlice_tripleCoordOne [HasZeroMorphisms K₁] [HasZeroMorphisms K₂] [HasZeroMorphisms K₃]
@@ -828,18 +921,22 @@ private instance instIsTriangulatedTopObjProp {D : Type*} [Category* D] [HasZero
     (⊤ : ObjectProperty D).IsTriangulated where
   exists_zero := ⟨0, isZero_zero D, trivial⟩
   toIsTriangulatedClosed₂ := .mk' fun _ _ _ _ ↦ trivial
+
 /-- Triangulated subcategory instance on each stage of `tripleFiltrationProp`. -/
 instance instIsTriangulatedTripleFiltrationProp (d₀ d₁ d₂ n : ℤ) :
     (tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂ n).IsTriangulated := by
   rw [tripleFiltrationProp_def]; split_ifs <;> infer_instance
+
 /-- Isomorphism-closure instance on each stage of `tripleFiltrationProp`. -/
 instance instIsClosedUnderIsomorphismsTripleFiltrationProp (d₀ d₁ d₂ n : ℤ) :
     (tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂ n).IsClosedUnderIsomorphisms := by
   rw [tripleFiltrationProp_def]; split_ifs <;> infer_instance
+
 /-- `IsSliceFiltration` instance on `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂`. -/
 instance instIsSliceFiltrationTripleFiltrationProp (d₀ d₁ d₂ : ℤ) :
     IsSliceFiltration (tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂) where
   antitone := antitone_tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂
+
 /-- Trivial Bousfield localization killing `⊤` (`loc = 0`, `coloc = 𝟭`). -/
 @[simps! coloc_obj loc_obj]
 noncomputable def topBousfieldLocalization {D : Type*} [Category* D] [HasZeroObject D]
@@ -853,6 +950,7 @@ noncomputable def topBousfieldLocalization {D : Type*} [Category* D] [HasZeroObj
   distinguished X := contractible_distinguished X
   coloc_mem _ := trivial
   loc_mem _ _ f _ := (isZero_zero D).eq_of_tgt f 0
+
 /-- Trivial Bousfield localization killing `IsZero` (`loc = 𝟭`, `coloc = 0`). -/
 @[simps! coloc_obj loc_obj]
 noncomputable def botBousfieldLocalization {D : Type*} [Category* D] [HasZeroObject D]
@@ -866,6 +964,7 @@ noncomputable def botBousfieldLocalization {D : Type*} [Category* D] [HasZeroObj
   distinguished X := contractible_distinguished₁ X
   coloc_mem _ := isZero_zero D
   loc_mem _ _ f hY := hY.eq_of_src f 0
+
 /-- Stagewise `BousfieldLocalization` family for `tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂`. -/
 noncomputable def tripleSliceLocalization (d₀ d₁ d₂ n : ℤ) :
     BousfieldLocalization (tripleFiltrationProp K₁ K₂ K₃ d₀ d₁ d₂ (n + 1)) := by
@@ -874,6 +973,7 @@ noncomputable def tripleSliceLocalization (d₀ d₁ d₂ n : ℤ) :
   · exact tripleLocalizationZero K₁ K₂ K₃
   · exact tripleLocalizationOne K₁ K₂ K₃
   · exact botBousfieldLocalization
+
 /-- Explicit two-step (`r = 2`, 3 slices) `FiniteSliceTower` on `(X₁, X₂, X₃) : K₁ × K₂ × K₃`
 with slices `(0, 0, X₃)`, `(0, X₂, 0)`, and `(X₁, 0, 0)` at degrees `d₂ < d₁ < d₀`. -/
 @[simps deg topIso]
@@ -909,12 +1009,16 @@ end TriplePretriangulated
 
 section PeriodicTripleWitness
 private abbrev PV := PeriodicVectorCat ℚ
+
 private lemma not_isZero_coordThree : ¬ IsZero (((0 : PV), (0 : PV), 𝟙_ PV) : PV × PV × PV) :=
   fun h ↦ PeriodicVectorCat.not_isZero_unit ℚ (isZero_coords_of_isZero PV PV PV h).2.2
+
 private lemma not_isZero_coordTwo : ¬ IsZero (((0 : PV), 𝟙_ PV, (0 : PV)) : PV × PV × PV) :=
   fun h ↦ PeriodicVectorCat.not_isZero_unit ℚ (isZero_coords_of_isZero PV PV PV h).2.1
+
 private lemma not_isZero_coordOne : ¬ IsZero ((𝟙_ PV, (0 : PV), (0 : PV)) : PV × PV × PV) :=
   fun h ↦ PeriodicVectorCat.not_isZero_unit ℚ (isZero_coords_of_isZero PV PV PV h).1
+
 /-- **Concrete `[Nontrivial]` three-slice witness**: on `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ ×
 PeriodicVectorCat ℚ` at degrees `(4, 2, 0)`, `(𝟙_, 𝟙_, 𝟙_)` has nonzero slices at `4, 2, 0` and
 zero slices at `3, 1, -1`. -/
@@ -935,6 +1039,7 @@ theorem periodicTripleFiniteSliceTower_slices_not_isZero :
     T.isZero_slice_of_forall_ne P hτ (fun s ↦ by fin_cases s <;> decide),
     T.isZero_slice_of_forall_ne P hτ (fun s ↦ by fin_cases s <;> decide),
     T.isZero_slice_of_forall_ne P hτ (fun s ↦ by fin_cases s <;> decide)⟩
+
 /-- Negative `[Nontrivial]` witness for `IsSlice`: `(𝟙_, 𝟙_, 𝟙_)` on `PeriodicVectorCat ℚ ×
 PeriodicVectorCat ℚ × PeriodicVectorCat ℚ` is not an `m`-slice for any `m : ℤ`. -/
 theorem periodicTriple_unit_not_isSlice (m : ℤ) :
@@ -948,6 +1053,7 @@ theorem periodicTriple_unit_not_isSlice (m : ℤ) :
   by_cases hm4 : m = 4
   · subst hm4; exact h2 (isZero_sliceFunctor_of_isSlice_of_ne P hτ hm (by omega))
   · exact h4 (isZero_sliceFunctor_of_isSlice_of_ne P hτ hm (Ne.symm hm4))
+
 /-- Positive and negative `[Nontrivial]` witnesses for `IsSliceGE` and `IsSliceLE` on
 `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ × PeriodicVectorCat ℚ` at degrees `(4, 2, 0)`. -/
 theorem periodicTriple_isSliceGE_and_not_isSliceLE :

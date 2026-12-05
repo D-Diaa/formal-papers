@@ -40,23 +40,30 @@ section MasterAndGame
 variable {P : Type*} [Preorder P]
 /-- A subset `S ⊆ P` is **predense below** `q : P` if every `r ≤ q` is compatible with `S`. -/
 def IsPredenseBelow (q : P) (S : Set P) : Prop := ∀ r ≤ q, ∃ s ∈ S, Compat r s
+
 theorem isPredenseBelow_def (q : P) (S : Set P) :
     IsPredenseBelow q S = ∀ r ≤ q, ∃ s ∈ S, Compat r s := rfl
+
 @[simp, grind =] theorem isPredenseBelow_iff {q : P} {S : Set P} :
     IsPredenseBelow q S ↔ ∀ r ≤ q, ∃ s ∈ S, Compat r s := Iff.rfl
+
 /-- Every globally predense subset `S ⊆ P` is predense below every condition `q : P`. -/
 theorem IsPredense.isPredenseBelow {S : Set P} (hS : IsPredense S) (q : P) :
     IsPredenseBelow q S := fun r _ ↦ isPredense_iff.mp hS r
+
 /-- Every subset `D ⊆ P` that is dense below `q : P` is predense below `q`. -/
 theorem IsDenseBelow.isPredenseBelow {q : P} {D : Set P} (hD : IsDenseBelow q D) :
     IsPredenseBelow q D :=
   fun r hrq ↦ let ⟨s, hsr, hsD⟩ := isDenseBelow_iff.mp hD r hrq; ⟨s, hsD, compat_of_le_left hsr⟩
+
 /-- Predensity below `q` restricts to any stronger condition `q' ≤ q`. -/
 theorem IsPredenseBelow.mono_cond {q q' : P} {S : Set P} (hle : q' ≤ q)
     (hS : IsPredenseBelow q S) : IsPredenseBelow q' S := fun r hrq' ↦ hS r (hrq'.trans hle)
+
 /-- Predensity below `q` is upward closed under subset inclusion `S ⊆ T`. -/
 theorem IsPredenseBelow.mono {q : P} {S T : Set P} (hS : IsPredenseBelow q S) (hST : S ⊆ T) :
     IsPredenseBelow q T := fun r hrq ↦ let ⟨s, hs, hrs⟩ := hS r hrq; ⟨s, hST hs, hrs⟩
+
 /-- Regular-open criterion: `IsPredenseBelow q S ↔ toRegularOpen q ≤ ⨆ s ∈ S, toRegularOpen s`. -/
 theorem isPredenseBelow_iff_toRegularOpen_le_biSup {q : P} {S : Set P} :
     IsPredenseBelow q S ↔ toRegularOpen q ≤ ⨆ s ∈ S, toRegularOpen s := by
@@ -75,23 +82,32 @@ theorem isPredenseBelow_iff_toRegularOpen_le_biSup {q : P} {S : Set P} :
     obtain ⟨s, hsS, hws⟩ := LowerSet.mem_iSup₂_iff.mp hw_mem
     obtain ⟨z, hzw, hzs⟩ := Forcing.compat_iff.mp (mem_toRegularOpen_iff.mp hws w le_rfl)
     exact ⟨s, hsS, Forcing.compat_iff.mpr ⟨z, hzw.trans hwr, hzs⟩⟩
+
 /-- Given `M ⊆ P` and `D ⊆ P`, `q : P` is **`(M, D)`-generic** if `D ∩ M` is predense below `q`. -/
 def IsMasterFor (M D : Set P) (q : P) : Prop := IsPredenseBelow q (D ∩ M)
+
 theorem isMasterFor_def (M D : Set P) (q : P) : IsMasterFor M D q = IsPredenseBelow q (D ∩ M) := rfl
+
 @[simp, grind =] theorem isMasterFor_iff {M D : Set P} {q : P} :
     IsMasterFor M D q ↔ ∀ r ≤ q, ∃ s ∈ D ∩ M, Compat r s := Iff.rfl
+
 /-- Strengthening `q' ≤ q` preserves `(M, D)`-genericity. -/
 theorem IsMasterFor.mono_cond {M D : Set P} {q q' : P} (hle : q' ≤ q) (h : IsMasterFor M D q) :
     IsMasterFor M D q' := IsPredenseBelow.mono_cond hle h
+
 /-- Enlarging `M ⊆ M'` preserves `(M, D)`-genericity. -/
 theorem IsMasterFor.mono_env {M M' D : Set P} {q : P} (hMM' : M ⊆ M') (h : IsMasterFor M D q) :
     IsMasterFor M' D q := IsPredenseBelow.mono h (Set.inter_subset_inter_right D hMM')
+
 /-- `q : P` is an **`(M, 𝒟)`-master condition** if `q` is `(M, D)`-generic for all `D ∈ 𝒟`. -/
 def IsMasterCondition (M : Set P) (𝒟 : Set (Set P)) (q : P) : Prop := ∀ D ∈ 𝒟, IsMasterFor M D q
+
 theorem isMasterCondition_def (M : Set P) (𝒟 : Set (Set P)) (q : P) :
     IsMasterCondition M 𝒟 q = ∀ D ∈ 𝒟, IsMasterFor M D q := rfl
+
 @[simp, grind =] theorem isMasterCondition_iff {M : Set P} {𝒟 : Set (Set P)} {q : P} :
     IsMasterCondition M 𝒟 q ↔ ∀ D ∈ 𝒟, ∀ r ≤ q, ∃ s ∈ D ∩ M, Compat r s := Iff.rfl
+
 /-- Strengthening `q' ≤ q` preserves `IsMasterCondition M 𝒟`. -/
 theorem IsMasterCondition.mono_cond {M : Set P} {𝒟 : Set (Set P)} {q q' : P} (hle : q' ≤ q)
     (h : IsMasterCondition M 𝒟 q) : IsMasterCondition M 𝒟 q' := fun D hD ↦ (h D hD).mono_cond hle
@@ -109,6 +125,7 @@ class IsProper (P : Type u) [Preorder P] : Prop where
         ∀ Z ∈ 𝒞, ∀ p : P, Sum.inr p ∈ Z → ∃ q ≤ p,
           IsMasterCondition (Sum.inr ⁻¹' (Z : Set (I ⊕ P)))
             {D i | i ∈ Sum.inl ⁻¹' (Z : Set (I ⊕ P))} q
+
 @[grind =] theorem isProper_iff (P : Type u) [Preorder P] :
     IsProper P ↔ ∀ (I : Type u) (D : I → Set P), (∀ i, IsDense (D i)) → (∀ i, IsLowerSet (D i)) →
       ∃ 𝒞 : Set (Set.CountableSubset (I ⊕ P)), Set.CountableSubset.IsClub 𝒞 ∧
@@ -116,6 +133,7 @@ class IsProper (P : Type u) [Preorder P] : Prop where
           IsMasterCondition (Sum.inr ⁻¹' (Z : Set (I ⊕ P)))
             {D i | i ∈ Sum.inl ⁻¹' (Z : Set (I ⊕ P))} q :=
   ⟨fun h ↦ h.exists_club_master, fun h ↦ ⟨h⟩⟩
+
 /-- Propositional equality characterizing `IsProper P`. -/
 theorem isProper_def (P : Type u) [Preorder P] :
     IsProper P = (∀ (I : Type u) (D : I → Set P), (∀ i, IsDense (D i)) → (∀ i, IsLowerSet (D i)) →
@@ -124,8 +142,10 @@ theorem isProper_def (P : Type u) [Preorder P] :
           IsMasterCondition (Sum.inr ⁻¹' (Z : Set (I ⊕ P)))
             {D i | i ∈ Sum.inl ⁻¹' (Z : Set (I ⊕ P))} q) :=
   propext (isProper_iff P)
+
 /-- Bundled dense lower (open) subsets of `P`, serving as Player I's moves in Shelah's game. -/
 abbrev DenseOpenSet (P : Type u) [Preorder P] : Type u := {D : Set P // IsDense D ∧ IsLowerSet D}
+
 /-- A Player II strategy in **Shelah's properness game** `𝒢_prop(P)` assigns to each stage `n : ℕ`,
 prefix `hist : Fin (n + 1) → DenseOpenSet P`, and `k : Fin (n + 1)` a countable subset of
 `(hist k).1`. -/
@@ -136,32 +156,39 @@ structure ProperStrategy (P : Type u) [Preorder P] where
   countable_move : ∀ n hist k, (move n hist k).Countable
   /-- Every response set `move n hist k` is contained in `(hist k).1`. -/
   move_subset : ∀ n hist k, move n hist k ⊆ (hist k).1
+
 /-- Two Player II strategies in Shelah's game are equal iff their move functions coincide. -/
 @[ext] theorem ProperStrategy.ext {P : Type u} [Preorder P] {σ τ : ProperStrategy P}
     (h : ∀ n hist k, σ.move n hist k = τ.move n hist k) : σ = τ := by
   cases σ; cases τ
   have hmove : _ = _ := funext fun n ↦ funext fun hist ↦ funext fun k ↦ h n hist k
   subst hmove; rfl
+
 /-- A strategy `σ : ProperStrategy P` is **winning from `p₀ : P`** if every play
 `D : ℕ → DenseOpenSet P` admits `q ≤ p₀` below which `⋃_{n ≥ k} B_{n, k}` is predense. -/
 def ProperStrategy.IsWinningFrom {P : Type u} [Preorder P] (σ : ProperStrategy P) (p₀ : P) : Prop :=
   ∀ D : ℕ → DenseOpenSet P, ∃ q ≤ p₀, ∀ k : ℕ,
     IsPredenseBelow q (⋃ (n : ℕ) (hnk : k ≤ n),
       σ.move n (fun j : Fin (n + 1) ↦ D j.1) ⟨k, Nat.lt_succ_of_le hnk⟩)
+
 theorem ProperStrategy.isWinningFrom_def {P : Type u} [Preorder P] (σ : ProperStrategy P) (p₀ : P) :
     σ.IsWinningFrom p₀ = ∀ D : ℕ → DenseOpenSet P, ∃ q ≤ p₀, ∀ k : ℕ,
       IsPredenseBelow q (⋃ (n : ℕ) (hnk : k ≤ n),
         σ.move n (fun j : Fin (n + 1) ↦ D j.1) ⟨k, Nat.lt_succ_of_le hnk⟩) := rfl
+
 @[simp, grind =] theorem ProperStrategy.isWinningFrom_iff {P : Type u} [Preorder P]
     {σ : ProperStrategy P} {p₀ : P} :
     σ.IsWinningFrom p₀ ↔ ∀ D : ℕ → DenseOpenSet P, ∃ q ≤ p₀, ∀ k : ℕ,
       IsPredenseBelow q (⋃ (n : ℕ) (hnk : k ≤ n),
         σ.move n (fun j : Fin (n + 1) ↦ D j.1) ⟨k, Nat.lt_succ_of_le hnk⟩) := Iff.rfl
+
 /-- Player II has a **winning strategy** in Shelah's properness game starting from `p₀ : P`. -/
 def HasWinningProperStrategy (P : Type u) [Preorder P] (p₀ : P) : Prop :=
   ∃ σ : ProperStrategy P, σ.IsWinningFrom p₀
+
 theorem hasWinningProperStrategy_def (P : Type u) [Preorder P] (p₀ : P) :
     HasWinningProperStrategy P p₀ = ∃ σ : ProperStrategy P, σ.IsWinningFrom p₀ := rfl
+
 @[simp, grind =] theorem hasWinningProperStrategy_iff {P : Type u} [Preorder P] {p₀ : P} :
     HasWinningProperStrategy P p₀ ↔ ∃ σ : ProperStrategy P, σ.IsWinningFrom p₀ := Iff.rfl
 end ProperClass
@@ -172,48 +199,69 @@ variable (B) in
 /-- Ground check `B`-subset `ǎ : X → B` associated with `a : Set X` (`⊤` on `a`, `⊥` on `aᶜ`). -/
 noncomputable def bvCheckSet (a : Set X) : X → B :=
   fun x ↦ @ite B (x ∈ a) (Classical.propDecidable (x ∈ a)) ⊤ ⊥
+
 theorem bvCheckSet_def (a : Set X) :
     bvCheckSet B a = fun x ↦ @ite B (x ∈ a) (Classical.propDecidable (x ∈ a)) ⊤ ⊥ := rfl
+
 theorem bvCheckSet_apply (a : Set X) (x : X) :
     bvCheckSet B a x = @ite B (x ∈ a) (Classical.propDecidable (x ∈ a)) ⊤ ⊥ := rfl
+
 @[simp, grind =] theorem bvCheckSet_of_mem {a : Set X} {x : X} (hx : x ∈ a) :
     bvCheckSet B a x = ⊤ := by classical simp [bvCheckSet, hx]
+
 @[simp, grind =] theorem bvCheckSet_of_notMem {a : Set X} {x : X} (hx : x ∉ a) :
     bvCheckSet B a x = ⊥ := by classical simp [bvCheckSet, hx]
+
 @[simp] theorem bvCheckSet_empty : bvCheckSet B (∅ : Set X) = fun _ ↦ ⊥ := by ext x; simp
+
 /-- Boolean inclusion truth value `Sub(μ, ν) = ⨅ x : X, μ x ⇨ ν x` of `μ, ν : X → B`. -/
 def bvSub (μ ν : X → B) : B := ⨅ x : X, μ x ⇨ ν x
+
 theorem bvSub_def (μ ν : X → B) : bvSub μ ν = ⨅ x : X, μ x ⇨ ν x := rfl
+
 /-- Adjunction law `b ≤ bvSub μ ν ↔ ∀ x, b ⊓ μ x ≤ ν x`. -/
 theorem le_bvSub_iff {b : B} {μ ν : X → B} : b ≤ bvSub μ ν ↔ ∀ x : X, b ⊓ μ x ≤ ν x := by
   rw [bvSub, le_iInf_iff]; exact forall_congr' fun _ ↦ le_himp_iff
+
 @[simp, grind =] theorem bvSub_eq_top_iff {μ ν : X → B} : bvSub μ ν = ⊤ ↔ μ ≤ ν := by
   rw [bvSub, iInf_eq_top]; exact forall_congr' fun _ ↦ himp_eq_top_iff
+
 @[simp] theorem bvSub_self (μ : X → B) : bvSub μ μ = ⊤ := bvSub_eq_top_iff.mpr le_rfl
+
 /-- Boolean extensionality truth value `Eq(μ, ν) = Sub(μ, ν) ⊓ Sub(ν, μ)` of two `B`-subsets. -/
 def bvSetEq (μ ν : X → B) : B := bvSub μ ν ⊓ bvSub ν μ
+
 theorem bvSetEq_def (μ ν : X → B) : bvSetEq μ ν = bvSub μ ν ⊓ bvSub ν μ := rfl
+
 @[simp, grind =] theorem bvSetEq_eq_top_iff {μ ν : X → B} : bvSetEq μ ν = ⊤ ↔ μ = ν := by
   rw [bvSetEq, inf_eq_top_iff, bvSub_eq_top_iff, bvSub_eq_top_iff, le_antisymm_iff]
+
 @[simp] theorem bvSetEq_self (μ : X → B) : bvSetEq μ μ = ⊤ := bvSetEq_eq_top_iff.mpr rfl
+
 /-- Countable Boolean union `(⨆ n, μ n)` of a sequence `μ : ℕ → X → B` of `B`-subsets of `X`. -/
 def bvOmegaUnion (μ : ℕ → X → B) : X → B := fun x ↦ ⨆ n : ℕ, μ n x
+
 theorem bvOmegaUnion_def (μ : ℕ → X → B) : bvOmegaUnion μ = fun x ↦ ⨆ n : ℕ, μ n x := rfl
+
 @[simp, grind =] theorem bvOmegaUnion_apply (μ : ℕ → X → B) (x : X) :
     bvOmegaUnion μ x = ⨆ n : ℕ, μ n x := rfl
+
 /-- A `B`-subset `μ : X → B` is **`B`-countable** if pairwise disjoint families `W n : Set B` and
 maps `g n : W n → X` (`n : ℕ`) cover `μ x` pointwise in `B`. -/
 def IsBooleanCountable (μ : X → B) : Prop :=
   ∃ (W : ℕ → Set B) (g : ∀ n, W n → X), (∀ n, (W n).Pairwise Disjoint) ∧
     ∀ x : X, μ x ≤ ⨆ (n : ℕ) (w : W n) (_ : g n w = x), w.1
+
 theorem isBooleanCountable_def (μ : X → B) :
     IsBooleanCountable μ = ∃ (W : ℕ → Set B) (g : ∀ n, W n → X),
       (∀ n, (W n).Pairwise Disjoint) ∧
         ∀ x : X, μ x ≤ ⨆ (n : ℕ) (w : W n) (_ : g n w = x), w.1 := rfl
+
 @[simp, grind =] theorem isBooleanCountable_iff {μ : X → B} :
     IsBooleanCountable μ ↔ ∃ (W : ℕ → Set B) (g : ∀ n, W n → X),
       (∀ n, (W n).Pairwise Disjoint) ∧ ∀ x : X, μ x ≤ ⨆ (n : ℕ) (w : W n) (_ : g n w = x), w.1 :=
   Iff.rfl
+
 private lemma unpair_witness_le {W : ℕ → ℕ → Set B} {g : ∀ m n, W m n → X}
     {x : X} (m k : ℕ) (w : W m k) (hgw : g m k w = x) :
     w.1 ≤ ⨆ (n : ℕ) (u : W (Nat.unpair n).1 (Nat.unpair n).2)
@@ -222,6 +270,7 @@ private lemma unpair_witness_le {W : ℕ → ℕ → Set B} {g : ∀ m n, W m n 
   refine (?_ : ∀ p : ℕ × ℕ, p = (m, k) →
     w.1 ≤ ⨆ (u : W p.1 p.2) (_ : g p.1 p.2 u = x), u.1) _ (Nat.unpair_pair m k)
   rintro _ rfl; exact le_iSup₂_of_le w hgw le_rfl
+
 /-- Countable suprema `bvOmegaUnion μ` of `B`-countable subsets remain `B`-countable. -/
 theorem isBooleanCountable_bvOmegaUnion {μ : ℕ → X → B}
     (hμ : ∀ m, IsBooleanCountable (μ m)) : IsBooleanCountable (bvOmegaUnion μ) := by
@@ -231,6 +280,7 @@ theorem isBooleanCountable_bvOmegaUnion {μ : ℕ → X → B}
     fun n ↦ hdisj (Nat.unpair n).1 (Nat.unpair n).2,
     fun x ↦ iSup_le fun m ↦ (hle m x).trans
       (iSup₂_le fun k w ↦ iSup_le fun hgw ↦ unpair_witness_le m k w hgw)⟩
+
 /-- Binary joins `fun x ↦ μ₁ x ⊔ μ₂ x` of `B`-countable subsets are `B`-countable. -/
 theorem isBooleanCountable_sup {μ₁ μ₂ : X → B}
     (h₁ : IsBooleanCountable μ₁) (h₂ : IsBooleanCountable μ₂) :
@@ -240,6 +290,7 @@ theorem isBooleanCountable_sup {μ₁ μ₂ : X → B}
     refine le_antisymm (sup_le (le_iSup_of_le 0 le_rfl) (le_iSup_of_le 1 le_rfl))
       (iSup_le fun m ↦ by dsimp only; split_ifs <;> [exact le_sup_left; exact le_sup_right])
   rw [heq]; exact isBooleanCountable_bvOmegaUnion fun m ↦ by split_ifs <;> assumption
+
 /-- Every ground countable subset `a : Set X` has a `B`-countable check name `bvCheckSet B a`. -/
 theorem isBooleanCountable_bvCheckSet {a : Set X} (ha : a.Countable) :
     IsBooleanCountable (bvCheckSet B a) := by
@@ -251,6 +302,7 @@ theorem isBooleanCountable_bvCheckSet {a : Set X} (ha : a.Countable) :
     · obtain ⟨n, rfl⟩ : x ∈ Set.range e := he ▸ hxa
       exact le_iSup_of_le n (le_iSup₂_of_le ⟨⊤, rfl⟩ rfl le_top)
     · rw [bvCheckSet_of_notMem hxa]; exact bot_le
+
 /-- A map `Φ : (X → B) → B` is a **`B`-club** on `[X]^{≤ω}` if `Φ` is `B`-extensional, closed under
 Boolean-ascending `ℕ`-chains of `B`-countable subsets, and cofinal on `B`-countable subsets. -/
 def IsBooleanClub (Φ : (X → B) → B) : Prop :=
@@ -259,18 +311,21 @@ def IsBooleanClub (Φ : (X → B) → B) : Prop :=
       (⨅ n : ℕ, bvSub (μ n) (μ (n + 1))) ⊓ (⨅ n : ℕ, Φ (μ n)) ≤ Φ (bvOmegaUnion μ)) ∧
     (∀ μ : X → B, IsBooleanCountable μ →
       ∃ ν : X → B, IsBooleanCountable ν ∧ bvSub μ ν = ⊤ ∧ Φ ν = ⊤)
+
 theorem isBooleanClub_def (Φ : (X → B) → B) :
     IsBooleanClub Φ = ((∀ μ ν : X → B, bvSetEq μ ν ⊓ Φ μ ≤ Φ ν) ∧
       (∀ μ : ℕ → X → B, (∀ n, IsBooleanCountable (μ n)) →
         (⨅ n : ℕ, bvSub (μ n) (μ (n + 1))) ⊓ (⨅ n : ℕ, Φ (μ n)) ≤ Φ (bvOmegaUnion μ)) ∧
       (∀ μ : X → B, IsBooleanCountable μ →
         ∃ ν : X → B, IsBooleanCountable ν ∧ bvSub μ ν = ⊤ ∧ Φ ν = ⊤)) := rfl
+
 @[simp, grind =] theorem isBooleanClub_iff {Φ : (X → B) → B} :
     IsBooleanClub Φ ↔ (∀ μ ν : X → B, bvSetEq μ ν ⊓ Φ μ ≤ Φ ν) ∧
       (∀ μ : ℕ → X → B, (∀ n, IsBooleanCountable (μ n)) →
         (⨅ n : ℕ, bvSub (μ n) (μ (n + 1))) ⊓ (⨅ n : ℕ, Φ (μ n)) ≤ Φ (bvOmegaUnion μ)) ∧
       (∀ μ : X → B, IsBooleanCountable μ →
         ∃ ν : X → B, IsBooleanCountable ν ∧ bvSub μ ν = ⊤ ∧ Φ ν = ⊤) := Iff.rfl
+
 /-- The constant-`⊤` predicate `fun _ ↦ ⊤` is a `B`-club on `[X]^{≤ω}`. -/
 theorem isBooleanClub_const_top : IsBooleanClub (fun _ : X → B ↦ (⊤ : B)) :=
   ⟨fun _ _ ↦ le_top, fun _ _ ↦ le_top, fun μ hμ ↦ ⟨μ, hμ, bvSub_self μ, rfl⟩⟩
@@ -290,8 +345,10 @@ theorem HasCCC.isProper {P : Type u} [Preorder P] (hP : HasCCC P) : IsProper P w
     rintro _ ⟨i, hiZ, rfl⟩ r _
     obtain ⟨s, hsA, hrs⟩ := isPredense_iff.mp (isMaxAntichain_compat_iff.mp (hA_max i)).2 r
     exact ⟨s, ⟨hAD i hsA, hZ _ hiZ (Set.CountableSubset.mem_map_iff.mpr ⟨s, hsA, rfl⟩)⟩, hrs⟩
+
 /-- Typeclass instance deriving `IsProper P` from `[HasCCC P]`. -/
 instance instIsProperOfHasCCC {P : Type u} [Preorder P] [hP : HasCCC P] : IsProper P := hP.isProper
+
 /-- **Properness of `ω`-Closed Posets**: every `ω`-closed preordered set is proper. -/
 theorem IsOmegaClosed.isProper {P : Type u} [Preorder P] (hP : IsOmegaClosed P) : IsProper P where
   exists_club_master I D hd _ := by
@@ -320,6 +377,7 @@ theorem IsOmegaClosed.isProper {P : Type u} [Preorder P] (hP : IsOmegaClosed P) 
       obtain ⟨n, rfl⟩ : i ∈ Set.range e := he ▸ hiZ
       exact ⟨(seq (n + 1)).1, ⟨hσ_mem (e n) (seq n).1, (seq (n + 1)).2⟩,
         compat_of_le_right (hrq.trans (hq (n + 1)))⟩
+
 /-- Typeclass instance deriving `IsProper P` from `[IsOmegaClosed P]`. -/
 instance instIsProperOfIsOmegaClosed {P : Type u} [Preorder P] [hP : IsOmegaClosed P] :
     IsProper P := hP.isProper
@@ -332,6 +390,7 @@ private def skolemStratMove {P : Type u} [Preorder P] {I : Type v}
   let hist : Fin (n + 1) → DenseOpenSet P := fun j ↦ Dset (f j)
   Set.CountableSubset.map Sum.inr ⟨⋃ k : Fin (n + 1), (σ p₀).move n hist k,
     Set.countable_iUnion fun k ↦ (σ p₀).countable_move n hist k⟩
+
 /-- In a proper forcing preorder `P`, Player II has a winning strategy in Shelah's properness game
 from every starting condition `p₀ : P`. -/
 theorem IsProper.hasWinningProperStrategy {P : Type u} [Preorder P] [hP : IsProper P] (p₀ : P) :
@@ -368,6 +427,7 @@ theorem IsProper.hasWinningProperStrategy {P : Type u} [Preorder P] [hP : IsProp
   obtain ⟨m, hsm⟩ := Set.CountableSubset.mem_omegaSup_iff.mp hsZ
   exact ⟨s, Set.mem_iUnion₂.mpr ⟨max m k, le_max_right m k,
     ⟨hsD, hZ_mono (le_max_left m k) hsm⟩⟩, hrs⟩
+
 /-- Existence of winning Player II strategies from every `p₀ : P` yields a finitary Skolem club of
 master envelopes over an index type `I : Type v` in **any** universe `v`. -/
 theorem exists_club_master_of_forall_hasWinningProperStrategy {P : Type u} [Preorder P]
@@ -425,6 +485,7 @@ theorem exists_club_master_of_forall_hasWinningProperStrategy {P : Type u} [Preo
         · simp [show ¬ idx + 1 < n + 1 from fun h ↦ hlt (Nat.lt_of_succ_lt_succ h)])]
     exact Set.CountableSubset.mem_map_iff.mpr
       ⟨s, Set.mem_iUnion.mpr ⟨⟨k, Nat.lt_succ_of_le hkn⟩, hs_move⟩, rfl⟩
+
 /-- **Universe-Polymorphic Master-Club Existence**: if `P : Type u` is proper, then every family
 `D : I → Set P` (`I : Type v`) of dense open subsets admits a club of master envelopes. -/
 theorem IsProper.exists_club_master_univ {P : Type u} [Preorder P] [IsProper P]
@@ -435,12 +496,15 @@ theorem IsProper.exists_club_master_univ {P : Type u} [Preorder P] [IsProper P]
           {D i | i ∈ Sum.inl ⁻¹' (Z : Set (I ⊕ P))} q :=
   exists_club_master_of_forall_hasWinningProperStrategy IsProper.hasWinningProperStrategy I D hd
     hlow
+
 private def bcDecisionSet {P : Type*} [Preorder P] (S : Set (RegularOpenAlgebra P)) : Set P :=
   {r : P | (∃ w ∈ S, toRegularOpen r ≤ w) ∨ toRegularOpen r ≤ (sSup S)ᶜ}
+
 private lemma isLowerSet_bcDecisionSet {P : Type*} [Preorder P] (S : Set (RegularOpenAlgebra P)) :
     IsLowerSet (bcDecisionSet S) := fun _ _ hrs hr ↦
   hr.elim (fun ⟨w, hwS, hrw⟩ ↦ Or.inl ⟨w, hwS, (toRegularOpen.monotone hrs).trans hrw⟩)
     (fun hrc ↦ Or.inr ((toRegularOpen.monotone hrs).trans hrc))
+
 private lemma isDense_bcDecisionSet {P : Type*} [Preorder P] (S : Set (RegularOpenAlgebra P)) :
     IsDense (bcDecisionSet S) := isDense_iff.mpr fun p ↦ by
   by_cases hbot : toRegularOpen p ⊓ sSup S = ⊥
@@ -453,6 +517,7 @@ private lemma isDense_bcDecisionSet {P : Type*} [Preorder P] (S : Set (RegularOp
     obtain ⟨s, hsr, hsp⟩ := Forcing.compat_iff.mp
       (toRegularOpen_le_iff.mp (hr.trans inf_le_left) r le_rfl)
     exact ⟨s, hsp, Or.inl ⟨w, hwS, (toRegularOpen.monotone hsr).trans (hr.trans inf_le_right)⟩⟩
+
 private lemma stationary_chain_le_phi {B X : Type*} [CompleteBooleanAlgebra B]
     {Φ : (X → B) → B} (hΦ : IsBooleanClub Φ) {u : B} {a : Set X}
     (seq : ℕ → X → B) (hbc : ∀ k, IsBooleanCountable (seq k))
@@ -475,6 +540,7 @@ private lemma stationary_chain_le_phi {B X : Type*} [CompleteBooleanAlgebra B]
     _ ≤ bvSetEq (bvOmegaUnion seq) (bvCheckSet B a) ⊓ Φ (bvOmegaUnion seq) := by
       rw [← hPhi_top]; exact inf_le_inf_right _ hu_eq
     _ ≤ Φ (bvCheckSet B a) := hΦ.1 _ _
+
 /-- **Universe-Polymorphic Stationary Preservation**: every proper preorder `P : Type u` preserves
 all stationary `𝒮 ⊆ [X]^{≤ω}` (`X : Type v`) against `RegularOpenAlgebra P`-clubs. -/
 theorem IsProper.preserves_stationary_univ {P : Type u} [Preorder P] [IsProper P]
@@ -608,9 +674,11 @@ theorem IsProper.preserves_stationary_univ {P : Type u} [Preorder P] [IsProper P
           (le_sup_right.trans
             (bvSub_eq_top_iff.mp (hν_sub (μSup (seqQ k).1 (μSing (ea (k + 1))))) (ea (k + 1))))
     · rw [bvCheckSet_of_notMem hxa]; exact bot_le
+
 private def partitionClubPred {P : Type*} [Preorder P] {I : Type*} (A : I → Set P)
     (μ : I ⊕ P → RegularOpenAlgebra P) : RegularOpenAlgebra P :=
   ⨅ i : I, μ (Sum.inl i) ⇨ ⨆ d ∈ A i, toRegularOpen d ⊓ μ (Sum.inr d)
+
 private lemma isBooleanClub_partitionClubPred {P : Type*} [Preorder P] {I : Type*}
     {A : I → Set P} (hA : ∀ i, IsMaxAntichain Compat (A i)) :
     IsBooleanClub (partitionClubPred A) := by
@@ -736,6 +804,7 @@ private theorem isProper_of_preserves_stationary {P : Type u} [Preorder P]
     · exact inf_le_left.trans (le_biSup (fun s ↦ toRegularOpen s) ⟨hAD i hdA, hdZ⟩)
     · rw [bvCheckSet_of_notMem (show Sum.inr d ∉ (Z : Set (I ⊕ P)) from hdZ), inf_bot_eq]
       exact bot_le
+
 /-- **Shelah's Three-Way Properness Equivalence (`List.TFAE`)**: `IsProper P`, winning strategies in
 Shelah's game from all `p₀ : P`, and stationary preservation against `RO(P)`-clubs are
 equivalent. -/
@@ -751,9 +820,11 @@ theorem isProper_tfae (P : Type u) [Preorder P] : List.TFAE
     @IsProper.preserves_stationary_univ P _ hP X 𝒮 h𝒮 Φ hΦ p
   tfae_have 3 → 1 := isProper_of_preserves_stationary
   tfae_finish
+
 /-- Equivalence between `IsProper P` and winning strategies in Shelah's game from all `p₀ : P`. -/
 theorem isProper_iff_forall_hasWinningProperStrategy {P : Type u} [Preorder P] :
     IsProper P ↔ ∀ p₀ : P, HasWinningProperStrategy P p₀ := (isProper_tfae P).out 1 2
+
 /-- Equivalence between `IsProper P` and preservation of all stationary subsets of
 `Set.CountableSubset X` against `RegularOpenAlgebra P`-clubs. -/
 theorem isProper_iff_preserves_stationary {P : Type u} [Preorder P] :
@@ -798,12 +869,14 @@ theorem IsCompleteEmbedding.hasWinningProperStrategy {P : Type u} {Q : Type v}
   let u : (E (D k)).1 := ⟨c, τ.move_subset n _ ⟨k, Nat.lt_succ_of_le hkn⟩ hc_move⟩
   exact ⟨aWit (D k) u, Set.mem_iUnion₂.mpr ⟨n, hkn, Set.mem_image_of_mem (aWit (D k)) hc_move⟩,
     hi.compat_of_compat ((hzc.of_le_left hzir).of_le_right (haWit_le (D k) u))⟩
+
 /-- **Descent of Properness along Complete Embeddings**: if `i : P → Q` is a complete embedding and
 `Q` is proper, then `P` is proper. -/
 theorem IsCompleteEmbedding.isProper {P : Type u} {Q : Type v} [Preorder P] [Preorder Q]
     {i : P → Q} (hi : IsCompleteEmbedding i) [IsProper Q] : IsProper P :=
   isProper_iff_forall_hasWinningProperStrategy.mpr fun p₀ ↦
     hi.hasWinningProperStrategy (IsProper.hasWinningProperStrategy (i p₀))
+
 /-- Pushing forward winning Player II strategies along a dense embedding `i : P → Q`. -/
 theorem IsDenseEmbedding.hasWinningProperStrategy_target {P : Type u} {Q : Type v}
     [Preorder P] [Preorder Q] {i : P → Q} (hd : IsDenseEmbedding i)
@@ -833,6 +906,7 @@ theorem IsDenseEmbedding.hasWinningProperStrategy_target {P : Type u} {Q : Type 
   obtain ⟨n, hkn, hs_move⟩ := Set.mem_iUnion₂.mp hsU
   exact ⟨i s, Set.mem_iUnion₂.mpr ⟨n, hkn, Set.mem_image_of_mem i hs_move⟩,
     (hd.compat_iff.mpr hr₁s).of_le_left ((hd.mono hr₁r).trans hriq')⟩
+
 /-- **Dense Embedding Invariance of Properness**: if `i : P → Q` is a dense embedding, then `P` is
 proper if and only if `Q` is proper. -/
 theorem IsDenseEmbedding.isProper_iff {P : Type u} {Q : Type v} [Preorder P] [Preorder Q]
@@ -840,11 +914,13 @@ theorem IsDenseEmbedding.isProper_iff {P : Type u} {Q : Type v} [Preorder P] [Pr
   ⟨fun hP ↦ isProper_iff_forall_hasWinningProperStrategy.mpr
       (hd.hasWinningProperStrategy_target fun p₀ ↦ @IsProper.hasWinningProperStrategy P _ hP p₀),
    fun hQ ↦ @IsCompleteEmbedding.isProper P Q _ _ i hd.isCompleteEmbedding hQ⟩
+
 /-- **Boolean Completion Invariance of Properness**: `NonzeroRegularOpen P` (`RO(P)⁺`) is proper if
 and only if `P` is proper. -/
 theorem isProper_nonzeroRegularOpen_iff {P : Type u} [Preorder P] :
     IsProper (NonzeroRegularOpen P) ↔ IsProper P :=
   (isDenseEmbedding_toNonzeroRegularOpen (P := P)).isProper_iff.symm
+
 /-- **Separative Quotient Invariance of Properness**: `SeparativeQuotient P` is proper if and only
 if `P` is proper. -/
 theorem isProper_separativeQuotient_iff {P : Type u} [Preorder P] :
@@ -886,6 +962,7 @@ theorem IsProper.exists_countableSubset_covering {P : Type u} [Preorder P] [IsPr
     obtain ⟨s, hsr, hst⟩ := Forcing.compat_iff.mp hrt
     exact ⟨s, hsr, xWit (e m) ⟨t, htD⟩, Set.mem_iUnion.mpr ⟨m, Set.mem_image_of_mem _ htU⟩,
       hpersist (e m) hst (hxWit (e m) ⟨t, htD⟩)⟩
+
 /-- **Non-Collapse of `ℵ₁` (Set-Uncountability Form)**: if `P` is proper, `(Set.univ : Set X)` is
 uncountable, and `R : P → ℕ → X → Prop` is single-valued and densely deciding, then every `p : P`
 admits `q ≤ p` and `xStar : X` that no `r ≤ q` relates to any `n : ℕ`. -/
@@ -908,6 +985,7 @@ theorem IsProper.exists_not_rel_of_not_countable_univ {P : Type u} [Preorder P] 
   obtain ⟨s, hsr, x, hxA, p₀, hsp₀, hRp₀⟩ := hcov n r hrq
   exact hsingle hRp₀ hRr (fun heq ↦ hxStar_notMem (heq ▸ hxA))
     (Forcing.compat_iff.mpr ⟨s, hsp₀, hsr⟩)
+
 /-- **Non-Collapse of `ℵ₁` (`[Uncountable X]` Form)**: in a proper forcing preorder `P`, no
 single-valued densely deciding `R : P → ℕ → X → Prop` forces a surjection onto `[Uncountable X]`. -/
 theorem IsProper.exists_not_rel_of_uncountable {P : Type u} [Preorder P] [IsProper P]
@@ -918,6 +996,7 @@ theorem IsProper.exists_not_rel_of_uncountable {P : Type u} [Preorder P] [IsProp
     ∃ q ≤ p, ∃ xStar : X, ∀ (r : P), r ≤ q → ∀ (n : ℕ), ¬ R r n xStar :=
   IsProper.exists_not_rel_of_not_countable_univ
     (mt Set.countable_univ_iff.mp Uncountable.not_countable) R hsingle hdense p
+
 /-- **Non-Properness of the Countable Lévy Collapse**: for every uncountable type `X`, the
 countable Lévy collapse `LevyCollapse X = Col(ω, X)` is **not** proper. -/
 theorem not_isProper_levyCollapse {X : Type u} [Uncountable X] : ¬ IsProper (LevyCollapse X) := by
@@ -944,6 +1023,7 @@ section Witnesses
 nontrivial and proper. -/
 theorem nontrivial_isProper_binaryTreeCond :
     Nontrivial BinaryTreeCond ∧ IsProper BinaryTreeCond := ⟨inferInstance, inferInstance⟩
+
 /-- Positive `[Nontrivial]` witness (`ω`-closed): `AddPoset ℵ₁ (Set ℕ) Bool` is nontrivial and
 proper. -/
 theorem nontrivial_isProper_addPoset_aleph_one_set_nat :
@@ -951,6 +1031,7 @@ theorem nontrivial_isProper_addPoset_aleph_one_set_nat :
       IsProper (AddPoset (Cardinal.aleph 1) (Set ℕ) Bool) :=
   ⟨AddPoset.nontrivial_of_one_lt (Cardinal.one_lt_aleph0.trans Cardinal.aleph0_lt_aleph_one),
     inferInstance⟩
+
 /-- Negative `[Nontrivial]` witness: `LevyCollapse (Set ℕ)` is nontrivial and **not** proper. -/
 theorem nontrivial_not_isProper_levyCollapse_set_nat :
     Nontrivial (LevyCollapse (Set ℕ)) ∧ ¬ IsProper (LevyCollapse (Set ℕ)) :=

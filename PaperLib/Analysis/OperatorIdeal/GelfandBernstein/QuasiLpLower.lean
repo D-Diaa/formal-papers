@@ -252,6 +252,7 @@ private lemma mul_log_exp_div_mono {N x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) (h
   have hterm : 0 ≤ (y - x) * Real.log (N / y) := mul_nonneg (sub_nonneg.mpr hxy) hlog_Ny
   rw [hlog_split, hlog_y]
   nlinarith
+
 /-- Gilbert–Varshamov packing of `s`-sparse subsets of `Fin N` (`2 ≤ s ≤ N`) with pairwise
 symmetric difference `≥ s` and cardinality `≥ (N / (8 * e * s)) ^ (s / 2)`. -/
 private lemma exists_sparse_subset_packing {N s : ℕ} (hs2 : 2 ≤ s) (hsN : s ≤ N) :

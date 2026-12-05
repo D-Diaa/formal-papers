@@ -71,6 +71,7 @@ theorem szegoReverse_eq_circleStar (n : ℕ) (P : ℂ[X]) : szegoReverse n P = c
 /-- Degree-`n` Szegő reciprocal reversal $P^{*,n}(X) = \sum_{k=0}^n P_k X^{n-k}$ of `P : ℝ[X]`. -/
 def realSzegoReverse (n : ℕ) (P : ℝ[X]) : ℝ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (P.coeff k) * X ^ (n - k)
+
 theorem realSzegoReverse_def (n : ℕ) (P : ℝ[X]) :
     realSzegoReverse n P = ∑ k ∈ Finset.range (n + 1), C (P.coeff k) * X ^ (n - k) := by rfl
 
@@ -131,29 +132,36 @@ theorem realSzegoReverse_eq_reflect_of_mem_degreeLE {n : ℕ} {P : ℝ[X]} (hP :
 /-- Reversing `0` returns `0`. -/
 theorem szegoReverse_zero (n : ℕ) : szegoReverse n 0 = 0 := by
   rw [szegoReverse_eq_circleStar, circleStar_zero]
+
 /-- Reversing a constant polynomial `C c` gives `C (conj c) * X ^ n`. -/
 theorem szegoReverse_C (n : ℕ) (c : ℂ) :
     szegoReverse n (C c) = C (starRingEnd ℂ c) * X ^ n := by
   rw [szegoReverse_eq_circleStar, circleStar_C]
+
 /-- Reversing `1` at degree `n` gives `X ^ n`. -/
 theorem szegoReverse_one (n : ℕ) : szegoReverse n 1 = X ^ n := by
   simpa using szegoReverse_C n 1
+
 /-- Additivity of `szegoReverse n`. -/
 theorem szegoReverse_add (n : ℕ) (P Q : ℂ[X]) :
     szegoReverse n (P + Q) = szegoReverse n P + szegoReverse n Q := by
   simp only [szegoReverse_eq_circleStar, circleStar_add]
+
 /-- Negation compatibility of `szegoReverse n`. -/
 theorem szegoReverse_neg (n : ℕ) (P : ℂ[X]) :
     szegoReverse n (-P) = -szegoReverse n P := by
   simp only [szegoReverse_eq_circleStar, circleStar_neg]
+
 /-- Subtraction compatibility of `szegoReverse n`. -/
 theorem szegoReverse_sub (n : ℕ) (P Q : ℂ[X]) :
     szegoReverse n (P - Q) = szegoReverse n P - szegoReverse n Q := by
   simp only [szegoReverse_eq_circleStar, circleStar_sub]
+
 /-- Conjugate-scalar compatibility for `C c * P` under `szegoReverse n`. -/
 theorem szegoReverse_C_mul (n : ℕ) (c : ℂ) (P : ℂ[X]) :
     szegoReverse n (C c * P) = C (starRingEnd ℂ c) * szegoReverse n P := by
   simp only [szegoReverse_eq_circleStar, circleStar_C_mul]
+
 /-- Conjugate-scalar multiplication compatibility of `szegoReverse n`. -/
 theorem szegoReverse_smul (n : ℕ) (c : ℂ) (P : ℂ[X]) :
     szegoReverse n (c • P) = starRingEnd ℂ c • szegoReverse n P := by
@@ -161,6 +169,7 @@ theorem szegoReverse_smul (n : ℕ) (c : ℂ) (P : ℂ[X]) :
 
 /-- Reversing the zero real polynomial returns `0`. -/
 @[simp, grind =] theorem realSzegoReverse_zero (n : ℕ) : realSzegoReverse n 0 = 0 := by ext j; simp
+
 /-- Reversing a real constant polynomial `C c` gives `C c * X ^ n`. -/
 @[simp, grind =] theorem realSzegoReverse_C (n : ℕ) (c : ℝ) :
     realSzegoReverse n (C c) = C c * X ^ n := by
@@ -168,25 +177,31 @@ theorem szegoReverse_smul (n : ℕ) (c : ℂ) (P : ℂ[X]) :
   rw [map_realSzegoReverse, map_C, Complex.coe_algebraMap, szegoReverse_C,
     Complex.conj_ofReal, Polynomial.map_mul, map_C, Polynomial.map_pow, Polynomial.map_X,
     Complex.coe_algebraMap]
+
 /-- Reversing `1` in `ℝ[X]` at degree `n` gives `X ^ n`. -/
 @[simp, grind =] theorem realSzegoReverse_one (n : ℕ) : realSzegoReverse n 1 = X ^ n := by
   simpa using realSzegoReverse_C n 1
+
 /-- Additivity of `realSzegoReverse n`. -/
 @[simp, grind =] theorem realSzegoReverse_add (n : ℕ) (P Q : ℝ[X]) :
     realSzegoReverse n (P + Q) = realSzegoReverse n P + realSzegoReverse n Q := by
   ext j; simp only [coeff_realSzegoReverse, coeff_add]; split_ifs <;> simp
+
 /-- Negation compatibility of `realSzegoReverse n`. -/
 @[simp, grind =] theorem realSzegoReverse_neg (n : ℕ) (P : ℝ[X]) :
     realSzegoReverse n (-P) = -realSzegoReverse n P := by
   ext j; simp only [coeff_realSzegoReverse, coeff_neg]; split_ifs <;> simp
+
 /-- Subtraction compatibility of `realSzegoReverse n`. -/
 @[simp, grind =] theorem realSzegoReverse_sub (n : ℕ) (P Q : ℝ[X]) :
     realSzegoReverse n (P - Q) = realSzegoReverse n P - realSzegoReverse n Q := by
   rw [sub_eq_add_neg, realSzegoReverse_add, realSzegoReverse_neg, ← sub_eq_add_neg]
+
 /-- Scalar compatibility for `C c * P` under `realSzegoReverse n`. -/
 @[simp, grind =] theorem realSzegoReverse_C_mul (n : ℕ) (c : ℝ) (P : ℝ[X]) :
     realSzegoReverse n (C c * P) = C c * realSzegoReverse n P := by
   ext j; simp only [coeff_realSzegoReverse, coeff_C_mul]; split_ifs <;> simp
+
 /-- Scalar multiplication compatibility of `realSzegoReverse n`. -/
 @[simp, grind =] theorem realSzegoReverse_smul (n : ℕ) (c : ℝ) (P : ℝ[X]) :
     realSzegoReverse n (c • P) = c • realSzegoReverse n P := by
@@ -278,23 +293,29 @@ section SzegoRecurrence
 `0`. -/
 def verblunskyExt {R : Type*} [Zero R] [One R] [Neg R] (a : ℕ → R) (k : ℤ) : R :=
   if k = -1 then -1 else if 0 ≤ k then a k.natAbs else 0
+
 theorem verblunskyExt_def {R : Type*} [Zero R] [One R] [Neg R] (a : ℕ → R) (k : ℤ) :
     verblunskyExt a k = if k = -1 then -1 else if 0 ≤ k then a k.natAbs else 0 := by rfl
+
 /-- Boundary value `verblunskyExt a (-1) = -1`. -/
 @[simp, grind =] theorem verblunskyExt_neg_one {R : Type*} [Zero R] [One R] [Neg R]
     (a : ℕ → R) : verblunskyExt a (-1) = -1 := by simp [verblunskyExt_def]
+
 /-- Compatibility `verblunskyExt a (n : ℤ) = a n` on `ℕ`. -/
 @[simp, grind =] theorem verblunskyExt_natCast {R : Type*} [Zero R] [One R] [Neg R]
     (a : ℕ → R) (n : ℕ) : verblunskyExt a (n : ℤ) = a n := by
   rw [verblunskyExt_def, ite_eq_right (by omega), ite_eq_left (Int.natCast_nonneg n),
     Int.natAbs_natCast]
+
 /-- Value at `0`: `verblunskyExt a 0 = a 0`. -/
 @[simp, grind =] theorem verblunskyExt_zero {R : Type*} [Zero R] [One R] [Neg R]
     (a : ℕ → R) : verblunskyExt a 0 = a 0 := verblunskyExt_natCast a 0
+
 /-- Truncation `verblunskyExt a k = 0` for `k < -1`. -/
 @[simp, grind =] theorem verblunskyExt_of_lt_neg_one {R : Type*} [Zero R] [One R] [Neg R]
     (a : ℕ → R) {k : ℤ} (hk : k < -1) : verblunskyExt a k = 0 := by
   rw [verblunskyExt_def, ite_eq_right (by omega), ite_eq_right (by omega)]
+
 /-- Compatibility of `verblunskyExt` with coercion `ℝ → ℂ`. -/
 @[simp] theorem verblunskyExt_ofReal (a : ℕ → ℝ) (k : ℤ) :
     verblunskyExt (fun n ↦ ((a n : ℝ) : ℂ)) k = ((verblunskyExt a k : ℝ) : ℂ) := by
@@ -306,6 +327,7 @@ $\Phi_{n+1}(X) = X \Phi_n(X) - \overline{a_n} \Phi_n^*(X)$. -/
 def szegoPoly (a : ℕ → ℂ) : ℕ → ℂ[X]
   | 0 => 1
   | n + 1 => X * szegoPoly a n - C (starRingEnd ℂ (a n)) * szegoReverse n (szegoPoly a n)
+
 theorem szegoPoly_def (a : ℕ → ℂ) (n : ℕ) :
     szegoPoly a n =
       match n with
@@ -313,8 +335,10 @@ theorem szegoPoly_def (a : ℕ → ℂ) (n : ℕ) :
       | m + 1 =>
         X * szegoPoly a m - C (starRingEnd ℂ (a m)) * szegoReverse m (szegoPoly a m) := by
   cases n <;> rfl
+
 /-- Base polynomial `szegoPoly a 0 = 1`. -/
 @[simp, grind =] theorem szegoPoly_zero (a : ℕ → ℂ) : szegoPoly a 0 = 1 := by rfl
+
 /-- Forward Szegő step `szegoPoly a (n + 1)`. -/
 @[simp, grind =] theorem szegoPoly_succ (a : ℕ → ℂ) (n : ℕ) :
     szegoPoly a (n + 1) =
@@ -322,8 +346,10 @@ theorem szegoPoly_def (a : ℕ → ℂ) (n : ℕ) :
 
 /-- The Szegő-reversed polynomial sequence $\Phi_n^*(X) = (\Phi_n)^{*,n}(X) \in \mathbb{C}[X]$. -/
 def szegoReversePoly (a : ℕ → ℂ) (n : ℕ) : ℂ[X] := szegoReverse n (szegoPoly a n)
+
 theorem szegoReversePoly_def (a : ℕ → ℂ) (n : ℕ) :
     szegoReversePoly a n = szegoReverse n (szegoPoly a n) := by rfl
+
 /-- Base reversed polynomial `szegoReversePoly a 0 = 1`. -/
 @[simp, grind =] theorem szegoReversePoly_zero (a : ℕ → ℂ) : szegoReversePoly a 0 = 1 := by
   simp [szegoReversePoly_def, szegoReverse_one]
@@ -333,14 +359,17 @@ via $\Phi_0 = 1$ and $\Phi_{n+1}(X) = X \Phi_n(X) - a_n \Phi_n^*(X)$. -/
 def realSzegoPoly (a : ℕ → ℝ) : ℕ → ℝ[X]
   | 0 => 1
   | n + 1 => X * realSzegoPoly a n - C (a n) * realSzegoReverse n (realSzegoPoly a n)
+
 theorem realSzegoPoly_def (a : ℕ → ℝ) (n : ℕ) :
     realSzegoPoly a n =
       match n with
       | 0 => 1
       | m + 1 => X * realSzegoPoly a m - C (a m) * realSzegoReverse m (realSzegoPoly a m) := by
   cases n <;> rfl
+
 /-- Real base polynomial `realSzegoPoly a 0 = 1`. -/
 @[simp, grind =] theorem realSzegoPoly_zero (a : ℕ → ℝ) : realSzegoPoly a 0 = 1 := by rfl
+
 /-- Real forward Szegő step `realSzegoPoly a (n + 1)`. -/
 @[simp, grind =] theorem realSzegoPoly_succ (a : ℕ → ℝ) (n : ℕ) :
     realSzegoPoly a (n + 1) =
@@ -348,8 +377,10 @@ theorem realSzegoPoly_def (a : ℕ → ℝ) (n : ℕ) :
 
 /-- Real Szegő-reversed polynomial sequence $\Phi_n^*(X) = (\Phi_n)^{*,n}(X) \in \mathbb{R}[X]$. -/
 def realSzegoReversePoly (a : ℕ → ℝ) (n : ℕ) : ℝ[X] := realSzegoReverse n (realSzegoPoly a n)
+
 theorem realSzegoReversePoly_def (a : ℕ → ℝ) (n : ℕ) :
     realSzegoReversePoly a n = realSzegoReverse n (realSzegoPoly a n) := by rfl
+
 /-- Real base reversed polynomial `realSzegoReversePoly a 0 = 1`. -/
 @[simp, grind =] theorem realSzegoReversePoly_zero (a : ℕ → ℝ) : realSzegoReversePoly a 0 = 1 := by
   simp [realSzegoReversePoly_def]
@@ -419,12 +450,15 @@ private lemma monic_and_degree_szegoPoly (a : ℕ → ℂ) (n : ℕ) :
 /-- Every Szegő polynomial `szegoPoly a n` is monic. -/
 theorem monic_szegoPoly (a : ℕ → ℂ) (n : ℕ) : (szegoPoly a n).Monic :=
   (monic_and_degree_szegoPoly a n).1
+
 /-- Every Szegő polynomial `szegoPoly a n` has exact degree `n`. -/
 @[simp, grind =] theorem degree_szegoPoly (a : ℕ → ℂ) (n : ℕ) : (szegoPoly a n).degree = n :=
   (monic_and_degree_szegoPoly a n).2
+
 /-- Every Szegő polynomial `szegoPoly a n` has `natDegree = n`. -/
 @[simp, grind =] theorem natDegree_szegoPoly (a : ℕ → ℂ) (n : ℕ) :
     (szegoPoly a n).natDegree = n := natDegree_eq_of_degree_eq_some (degree_szegoPoly a n)
+
 /-- Membership of `szegoPoly a n` in `degreeLE ℂ n`. -/
 @[simp] theorem mem_degreeLE_szegoPoly (a : ℕ → ℂ) (n : ℕ) : szegoPoly a n ∈ degreeLE ℂ n := by
   rw [mem_degreeLE, degree_szegoPoly]
@@ -433,20 +467,25 @@ theorem monic_szegoPoly (a : ℕ → ℂ) (n : ℕ) : (szegoPoly a n).Monic :=
 theorem monic_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) : (realSzegoPoly a n).Monic := by
   refine monic_of_injective (RingHom.injective (algebraMap ℝ ℂ)) ?_
   rw [map_realSzegoPoly]; exact monic_szegoPoly _ n
+
 /-- Every real Szegő polynomial `realSzegoPoly a n` has exact degree `n`. -/
 @[simp, grind =] theorem degree_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) :
     (realSzegoPoly a n).degree = n := by
   rw [← degree_map_eq_of_injective (RingHom.injective (algebraMap ℝ ℂ)), map_realSzegoPoly,
     degree_szegoPoly]
+
 /-- Every real Szegő polynomial `realSzegoPoly a n` has `natDegree = n`. -/
 @[simp, grind =] theorem natDegree_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) :
     (realSzegoPoly a n).natDegree = n := natDegree_eq_of_degree_eq_some (degree_realSzegoPoly a n)
+
 /-- Membership of `realSzegoPoly a n` in `degreeLE ℝ n`. -/
 @[simp] theorem mem_degreeLE_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) :
     realSzegoPoly a n ∈ degreeLE ℝ n := by rw [mem_degreeLE, degree_realSzegoPoly]
+
 /-- Membership of `szegoReversePoly a n` in `degreeLE ℂ n`. -/
 @[simp] theorem mem_degreeLE_szegoReversePoly (a : ℕ → ℂ) (n : ℕ) :
     szegoReversePoly a n ∈ degreeLE ℂ n := mem_degreeLE_szegoReverse n _
+
 /-- Membership of `realSzegoReversePoly a n` in `degreeLE ℝ n`. -/
 @[simp] theorem mem_degreeLE_realSzegoReversePoly (a : ℕ → ℝ) (n : ℕ) :
     realSzegoReversePoly a n ∈ degreeLE ℝ n := mem_degreeLE_realSzegoReverse n _
@@ -460,6 +499,7 @@ private lemma coeff_self_of_monic_degree {R : Type*} [Semiring R] {P : R[X]} {n 
     (szegoReversePoly a n).eval 0 = 1 := by
   rw [szegoReversePoly_def, eval_szegoReverse_zero,
     coeff_self_of_monic_degree (monic_szegoPoly a n) (degree_szegoPoly a n), map_one]
+
 /-- Evaluating `realSzegoReversePoly a n` at `0` always yields `1`. -/
 @[simp, grind =] theorem eval_zero_realSzegoReversePoly (a : ℕ → ℝ) (n : ℕ) :
     (realSzegoReversePoly a n).eval 0 = 1 := by
@@ -470,10 +510,12 @@ private lemma coeff_self_of_monic_degree {R : Type*} [Semiring R] {P : R[X]} {n 
 theorem eval_zero_szegoPoly_succ (a : ℕ → ℂ) (n : ℕ) :
     (szegoPoly a (n + 1)).eval 0 = -starRingEnd ℂ (a n) := by
   rw [szegoPoly_succ, ← szegoReversePoly_def]; simp
+
 /-- Recovering the `n`-th Verblunsky coefficient via $-\overline{\Phi_{n+1}(0)} = a_n$. -/
 theorem neg_conj_eval_zero_szegoPoly_succ (a : ℕ → ℂ) (n : ℕ) :
     -starRingEnd ℂ ((szegoPoly a (n + 1)).eval 0) = a n := by
   rw [eval_zero_szegoPoly_succ, map_neg, Complex.conj_conj, neg_neg]
+
 /-- Real constant-term identity $\Phi_{n+1}(0) = -a_n$. -/
 theorem eval_zero_realSzegoPoly_succ (a : ℕ → ℝ) (n : ℕ) :
     (realSzegoPoly a (n + 1)).eval 0 = -a n := by
@@ -550,15 +592,18 @@ theorem eq_of_sum_szegoPoly_eq {a : ℕ → ℂ} {n : ℕ} {c d : ℕ → ℂ}
     (h : ∑ k ∈ Finset.range (n + 1), C (c k) * szegoPoly a k =
       ∑ k ∈ Finset.range (n + 1), C (d k) * szegoPoly a k) : ∀ k ≤ n, c k = d k :=
   eq_of_sum_monic_seq_eq (monic_szegoPoly a) (degree_szegoPoly a) h
+
 /-- Unique-coefficient extraction for `{realSzegoPoly a 0, ..., realSzegoPoly a n}`. -/
 theorem eq_of_sum_realSzegoPoly_eq {a : ℕ → ℝ} {n : ℕ} {c d : ℕ → ℝ}
     (h : ∑ k ∈ Finset.range (n + 1), C (c k) * realSzegoPoly a k =
       ∑ k ∈ Finset.range (n + 1), C (d k) * realSzegoPoly a k) : ∀ k ≤ n, c k = d k :=
   eq_of_sum_monic_seq_eq (monic_realSzegoPoly a) (degree_realSzegoPoly a) h
+
 /-- Every polynomial `P ∈ degreeLE ℂ n` expands in `{szegoPoly a 0, ..., szegoPoly a n}`. -/
 theorem exists_sum_szegoPoly_eq (a : ℕ → ℂ) {n : ℕ} {P : ℂ[X]} (hP : P ∈ degreeLE ℂ n) :
     ∃ c : ℕ → ℂ, P = ∑ k ∈ Finset.range (n + 1), C (c k) * szegoPoly a k :=
   exists_sum_monic_seq_eq (monic_szegoPoly a) (degree_szegoPoly a) hP
+
 /-- Every polynomial `P ∈ degreeLE ℝ n` expands in `{realSzegoPoly a 0, ..., realSzegoPoly a n}`. -/
 theorem exists_sum_realSzegoPoly_eq (a : ℕ → ℝ) {n : ℕ} {P : ℝ[X]} (hP : P ∈ degreeLE ℝ n) :
     ∃ c : ℕ → ℝ, P = ∑ k ∈ Finset.range (n + 1), C (c k) * realSzegoPoly a k :=
@@ -571,6 +616,7 @@ theorem szegoReversePoly_succ (a : ℕ → ℂ) (n : ℕ) :
     szegoReverse_C_mul, Complex.conj_conj,
     szegoReverse_succ_of_mem_degreeLE (mem_degreeLE_szegoReverse n _),
     szegoReverse_szegoReverse_of_mem_degreeLE (mem_degreeLE_szegoPoly a n), ← szegoReversePoly_def]
+
 /-- Real dual Szegő recurrence $\Phi_{n+1}^*(X) = \Phi_n^*(X) - a_n X \Phi_n(X)$. -/
 theorem realSzegoReversePoly_succ (a : ℕ → ℝ) (n : ℕ) :
     realSzegoReversePoly a (n + 1) =
@@ -590,18 +636,21 @@ theorem szegoReversePoly_succ_eq_sub (a : ℕ → ℂ) (n : ℕ) :
     szegoReversePoly a (n + 1) =
       C ((1 - ‖a n‖ ^ 2 : ℝ) : ℂ) * szegoReversePoly a n - C (a n) * szegoPoly a (n + 1) := by
   rw [szegoReversePoly_succ, szegoPoly_succ, ← szegoReversePoly_def, C_one_sub_norm_sq]; ring
+
 /-- Real dual recurrence $\Phi_{n+1}^*(X) = (1 - a_n^2) \Phi_n^*(X) - a_n \Phi_{n+1}(X)$. -/
 theorem realSzegoReversePoly_succ_eq_sub (a : ℕ → ℝ) (n : ℕ) :
     realSzegoReversePoly a (n + 1) =
       C (1 - a n ^ 2) * realSzegoReversePoly a n - C (a n) * realSzegoPoly a (n + 1) := by
   rw [realSzegoReversePoly_succ, realSzegoPoly_succ, ← realSzegoReversePoly_def]
   simp only [map_sub, map_one, map_pow]; ring
+
 /-- Inverse Szegő recurrence
 $(1 - \|a_n\|^2) X \Phi_n(X) = \Phi_{n+1}(X) + \overline{a_n} \Phi_{n+1}^*(X)$. -/
 theorem one_sub_norm_sq_mul_X_mul_szegoPoly (a : ℕ → ℂ) (n : ℕ) :
     C ((1 - ‖a n‖ ^ 2 : ℝ) : ℂ) * (X * szegoPoly a n) =
       szegoPoly a (n + 1) + C (starRingEnd ℂ (a n)) * szegoReversePoly a (n + 1) := by
   rw [szegoPoly_succ, szegoReversePoly_succ, ← szegoReversePoly_def, C_one_sub_norm_sq]; ring
+
 /-- Real inverse Szegő recurrence
 $(1 - a_n^2) X \Phi_n(X) = \Phi_{n+1}(X) + a_n \Phi_{n+1}^*(X)$. -/
 theorem one_sub_sq_mul_X_mul_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) :
@@ -613,11 +662,14 @@ theorem one_sub_sq_mul_X_mul_realSzegoPoly (a : ℕ → ℝ) (n : ℕ) :
 /-- Squared $L^2$-norm product $\rho_0^2 \cdots \rho_{n-1}^2 = \prod_{k=0}^{n-1} (1 - \|a_k\|^2)$
 of the `n`-th monic Szegő polynomial. -/
 def szegoRhoSq (a : ℕ → ℂ) (n : ℕ) : ℝ := ∏ k ∈ Finset.range n, (1 - ‖a k‖ ^ 2)
+
 theorem szegoRhoSq_def (a : ℕ → ℂ) (n : ℕ) :
     szegoRhoSq a n = ∏ k ∈ Finset.range n, (1 - ‖a k‖ ^ 2) := by rfl
+
 /-- Base value `szegoRhoSq a 0 = 1`. -/
 @[simp, grind =] theorem szegoRhoSq_zero (a : ℕ → ℂ) : szegoRhoSq a 0 = 1 := by
   simp [szegoRhoSq_def]
+
 /-- Multiplicative step for `PaperLib.Polynomial.szegoRhoSq`. -/
 theorem szegoRhoSq_succ (a : ℕ → ℂ) (n : ℕ) :
     szegoRhoSq a (n + 1) = szegoRhoSq a n * (1 - ‖a n‖ ^ 2) := Finset.prod_range_succ _ n
@@ -625,18 +677,23 @@ theorem szegoRhoSq_succ (a : ℕ → ℂ) (n : ℕ) :
 /-- Squared orthonormal leading coefficient $\kappa_n^2 = (\prod_{k=0}^{n-1} (1 - \|a_k\|^2))^{-1}$
 associated to `a : ℕ → ℂ`. -/
 def szegoKappaSq (a : ℕ → ℂ) (n : ℕ) : ℝ := (szegoRhoSq a n)⁻¹
+
 theorem szegoKappaSq_def (a : ℕ → ℂ) (n : ℕ) : szegoKappaSq a n = (szegoRhoSq a n)⁻¹ := by rfl
+
 /-- Base value `szegoKappaSq a 0 = 1`. -/
 @[simp, grind =] theorem szegoKappaSq_zero (a : ℕ → ℂ) : szegoKappaSq a 0 = 1 := by
   simp [szegoKappaSq_def]
 
 /-- Real squared norm product $\prod_{k=0}^{n-1} (1 - a_k^2)$ for real Verblunsky coefficients. -/
 def realSzegoRhoSq (a : ℕ → ℝ) (n : ℕ) : ℝ := ∏ k ∈ Finset.range n, (1 - a k ^ 2)
+
 theorem realSzegoRhoSq_def (a : ℕ → ℝ) (n : ℕ) :
     realSzegoRhoSq a n = ∏ k ∈ Finset.range n, (1 - a k ^ 2) := by rfl
+
 /-- Base value `realSzegoRhoSq a 0 = 1`. -/
 @[simp, grind =] theorem realSzegoRhoSq_zero (a : ℕ → ℝ) : realSzegoRhoSq a 0 = 1 := by
   simp [realSzegoRhoSq_def]
+
 /-- Multiplicative step for `PaperLib.Polynomial.realSzegoRhoSq`. -/
 theorem realSzegoRhoSq_succ (a : ℕ → ℝ) (n : ℕ) :
     realSzegoRhoSq a (n + 1) = realSzegoRhoSq a n * (1 - a n ^ 2) := Finset.prod_range_succ _ n
@@ -644,8 +701,10 @@ theorem realSzegoRhoSq_succ (a : ℕ → ℝ) (n : ℕ) :
 /-- Real squared orthonormal leading coefficient $\kappa_n^2 = (\prod_{k=0}^{n-1} (1 - a_k^2))^{-1}$
 for real Verblunsky coefficients. -/
 def realSzegoKappaSq (a : ℕ → ℝ) (n : ℕ) : ℝ := (realSzegoRhoSq a n)⁻¹
+
 theorem realSzegoKappaSq_def (a : ℕ → ℝ) (n : ℕ) :
     realSzegoKappaSq a n = (realSzegoRhoSq a n)⁻¹ := by rfl
+
 /-- Base value `realSzegoKappaSq a 0 = 1`. -/
 @[simp, grind =] theorem realSzegoKappaSq_zero (a : ℕ → ℝ) : realSzegoKappaSq a 0 = 1 := by
   simp [realSzegoKappaSq_def]
@@ -654,6 +713,7 @@ theorem realSzegoKappaSq_def (a : ℕ → ℝ) (n : ℕ) :
 @[simp] theorem szegoRhoSq_ofReal (a : ℕ → ℝ) (n : ℕ) :
     szegoRhoSq (fun k ↦ (a k : ℂ)) n = realSzegoRhoSq a n := by
   simp [szegoRhoSq_def, realSzegoRhoSq_def, Complex.norm_real]
+
 /-- Real-coefficient specialization of `szegoKappaSq`. -/
 @[simp] theorem szegoKappaSq_ofReal (a : ℕ → ℝ) (n : ℕ) :
     szegoKappaSq (fun k ↦ (a k : ℂ)) n = realSzegoKappaSq a n := by
@@ -664,14 +724,17 @@ theorem szegoRhoSq_pos {a : ℕ → ℂ} {n : ℕ} (ha : ∀ k < n, ‖a k‖ < 
   rw [szegoRhoSq_def]; refine Finset.prod_pos fun k hk ↦ ?_
   have hlt : ‖a k‖ < 1 := ha k (Finset.mem_range.mp hk)
   nlinarith [norm_nonneg (a k)]
+
 /-- Under `∀ k < n, ‖a k‖ < 1`, `szegoKappaSq a n` is strictly positive. -/
 theorem szegoKappaSq_pos {a : ℕ → ℂ} {n : ℕ} (ha : ∀ k < n, ‖a k‖ < 1) :
     0 < szegoKappaSq a n := inv_pos.mpr (szegoRhoSq_pos ha)
+
 /-- Under `∀ k < n, |a k| < 1`, `realSzegoRhoSq a n` is strictly positive. -/
 theorem realSzegoRhoSq_pos {a : ℕ → ℝ} {n : ℕ} (ha : ∀ k < n, |a k| < 1) :
     0 < realSzegoRhoSq a n := by
   rw [← szegoRhoSq_ofReal]
   exact szegoRhoSq_pos fun k hk ↦ by simpa [Complex.norm_real] using ha k hk
+
 /-- Under `∀ k < n, |a k| < 1`, `realSzegoKappaSq a n` is strictly positive. -/
 theorem realSzegoKappaSq_pos {a : ℕ → ℝ} {n : ℕ} (ha : ∀ k < n, |a k| < 1) :
     0 < realSzegoKappaSq a n := inv_pos.mpr (realSzegoRhoSq_pos ha)
@@ -934,11 +997,13 @@ theorem one_lt_norm_of_eval_szegoReversePoly_eq_zero {a : ℕ → ℂ} {n : ℕ}
   induction n with
   | zero => simp
   | succ m ih => simp [ih, pow_succ']
+
 /-- Real base witness: for identically zero Verblunsky coefficients, `realSzegoPoly 0 n = X ^ n`. -/
 @[simp, grind =] theorem realSzegoPoly_zero_seq (n : ℕ) : realSzegoPoly 0 n = X ^ n := by
   induction n with
   | zero => simp
   | succ m ih => simp [ih, pow_succ']
+
 /-- Boundary sharpness witness for `norm_lt_one_of_eval_szegoPoly_eq_zero` and
 `one_lt_norm_of_eval_szegoReversePoly_eq_zero`: when `‖a 0‖ = 1` (`a = fun _ ↦ 1`), both
 `szegoPoly a 1 = X - 1` and `szegoReversePoly a 1 = 1 - X` vanish at `1` on `Circle`. -/
@@ -947,6 +1012,7 @@ theorem eval_one_szegoPoly_const_one :
       (szegoReversePoly (fun _ ↦ 1) 1).eval 1 = 0 ∧ ‖(1 : ℂ)‖ = 1 := by
   refine ⟨by simp [szegoReverse_one], ?_, by simp⟩
   simp [szegoReversePoly_succ]
+
 /-- Non-degenerate interior witness: for the constant Verblunsky sequence `a k = 1 / 2`, every
 hypothesis of `norm_lt_one_of_eval_szegoPoly_eq_zero` holds at `n = 1` and `z = 1 / 2` is a zero
 strictly inside the unit disk. -/

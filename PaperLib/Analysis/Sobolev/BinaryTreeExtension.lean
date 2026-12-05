@@ -19,21 +19,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear Extension Operator for Sobolev Seminorms on Radially Symmetric Binary Trees
 
-This module formalizes the Fefferman--Klartag linear extension theorem for homogeneous first-order
+This module formalizes the Fefferman--Klartag linear extension operator for homogeneous first-order
 Sobolev ($L^{1,p}$) seminorms on radially symmetric weighted full binary trees of finite depth `N`
-(*Adv. Nonlinear Stud.* 23(1), 2023, 20220075), unconditionally under standard Lean axioms.
+(*Adv. Nonlinear Stud.* 23(1), 2023, 20220075).
 
-Given a binary branch alphabet `α` (`Fintype.card α = 2`), depth `N : ℕ`, exponent `p > 1`, and
+Given a binary branch alphabet `α` (`Fintype.card α = 2`), depth `N : ℕ`, exponent `p`, and
 positive radial edge weights `w : Fin N → ℝ` (`0 < w k`), the vertices of the full binary tree are
 `Vertex α N := Σ k : Fin (N + 1), (Fin k.1 → α)`, with boundary leaves identified via
 `leafEmbedding z := ⟨Fin.last N, z⟩`. Using bottom-up effective electrical resistances `effRes w p`
 and step weights `stepWeight w p k`, the recursive top-down linear extension operator
 `linearExtensionOp w p : ((Fin N → α) → ℝ) →ₗ[ℝ] (Vertex α N → ℝ)` interpolates any boundary
-function `φ` on the leaves and satisfies
-`seminorm w p (linearExtensionOp w p φ) ≤ C * seminorm w p Φ`
-for every competing extension `Φ` of `φ` with a constant `C > 0` depending only on `p`
-(independent of the tree depth `N` and radial weight profile `w`), with optimal constant `C = 1`
-when `p = 2`.
+function `φ` on the leaves and preserves constants. At `p = 2`, it achieves exact optimality
+(`seminorm w 2 (linearExtensionOp w 2 φ) ≤ seminorm w 2 Φ` for every competing extension `Φ` of
+`φ`, attaining `traceSeminorm w 2 φ`). The module also includes a sharpness counterexample for
+unweighted leaf averaging, as well as resistance comparison inequalities and martingale
+discrepancy/edge-jump decompositions of `linearExtensionOp w p`.
 
 ## Main declarations
 
@@ -56,6 +56,10 @@ when `p = 2`.
   `BinaryTreeSobolev.unweightedLeafAverage_not_optimal`:
   exact optimality at `p = 2`, depth-zero base case, and sharpness counterexample showing
   unweighted leaf averaging fails to achieve uniform constant `1`.
+* `BinaryTreeSobolev.seriesRes_le_rpow_mul`, `BinaryTreeSobolev.seriesRes_ge_rpow_mul`,
+  `BinaryTreeSobolev.leafStepDiff`, `BinaryTreeSobolev.linearExtensionOp_discrepancy_eq`,
+  `BinaryTreeSobolev.linearExtensionOp_edge_jump_eq`:
+  resistance comparison bounds and martingale discrepancy and edge-jump decompositions.
 -/
 
 @[expose] public section

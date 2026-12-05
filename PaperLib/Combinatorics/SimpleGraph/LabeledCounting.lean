@@ -61,6 +61,7 @@ theorem intFallingFactorial_def (t : ℤ) (k : ℕ) :
   | succ k ih => rw [intFallingFactorial, ih, Finset.prod_range_succ, mul_comm]
 
 @[simp, grind =] theorem intFallingFactorial_zero (t : ℤ) : intFallingFactorial t 0 = 1 := rfl
+
 @[simp, grind =] theorem intFallingFactorial_succ (t : ℤ) (k : ℕ) :
     intFallingFactorial t (k + 1) = (t - k) * intFallingFactorial t k := rfl
 
@@ -128,6 +129,7 @@ noncomputable def indEmbFinsetEquiv : F.indEmbFinset G ≃ (F ↪g G) where
 
 @[simp] theorem indEmbFinsetEquiv_apply (f : F.indEmbFinset G) (u : U) :
     F.indEmbFinsetEquiv G f u = f.1 u := rfl
+
 @[simp] theorem indEmbFinsetEquiv_symm_apply (φ : F ↪g G) (u : U) :
     ((F.indEmbFinsetEquiv G).symm φ).1 u = φ u := rfl
 
@@ -177,6 +179,7 @@ def autFinsetEquiv : F.autFinset ≃ (F ≃g F) where
   right_inv _ := by ext x; rfl
 
 @[simp] theorem autFinsetEquiv_apply (σ : F.autFinset) (u : U) : F.autFinsetEquiv σ u = σ.1 u := rfl
+
 @[simp] theorem autFinsetEquiv_symm_apply (φ : F ≃g F) (u : U) :
     ((F.autFinsetEquiv).symm φ).1 u = φ u := rfl
 

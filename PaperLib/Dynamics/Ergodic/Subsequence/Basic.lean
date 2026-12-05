@@ -335,9 +335,12 @@ theorem isPointwiseUniversallyErgodic_id_one : IsPointwiseUniversallyErgodic.{u}
     fun _ hx ↦ by simpa [ergodicSubseqAverage_id] using hx
 
 private abbrev SwapTwo := ULift.{u} (Fin 2)
+
 private noncomputable def swapTwoMeasure : Measure SwapTwo.{u} :=
   (2 : ℝ≥0∞)⁻¹ • Measure.dirac ⟨0⟩ + (2 : ℝ≥0∞)⁻¹ • Measure.dirac ⟨1⟩
+
 private def swapTwoMap : SwapTwo.{u} → SwapTwo.{u} := fun x ↦ ⟨x.down + 1⟩
+
 private def swapTwoObs : SwapTwo.{u} → ℝ := fun x ↦ if x.down = 0 then 1 else 0
 
 private lemma isProbabilityMeasure_swapTwoMeasure : IsProbabilityMeasure swapTwoMeasure.{u} := by

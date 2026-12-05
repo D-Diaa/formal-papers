@@ -41,12 +41,15 @@ namespace MatrixLogic
 
 private theorem insert_empty_eq_singleton {α : Type*} (x : α) : insert x (∅ : Set α) = {x} :=
   Set.ext fun _ ↦ by simp
+
 private theorem func0_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 0)
     (ts : Fin 0 → L.Term P) : Term.func f ts = Term.func f ![] :=
   congrArg (Term.func f) (Matrix.empty_eq ts)
+
 private theorem func1_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 1)
     (ts : Fin 1 → L.Term P) : Term.func f ts = Term.func f ![ts 0] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_one.mpr rfl))
+
 private theorem func2_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 2)
     (ts : Fin 2 → L.Term P) : Term.func f ts = Term.func f ![ts 0, ts 1] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩))
@@ -152,17 +155,23 @@ theorem LogicalMatrix.uniformity {L : Language.{u, v}} {A : Type w} [L.Structure
 
 private theorem vars_func1 {L : Language.{u, v}} {P : Type*} (f : L.Functions 1) (φ : L.Term P) :
     (Term.func f ![φ]).vars = φ.vars := by rw [Term.vars_func]; simp [Set.iUnion_const]
+
 private theorem vars_func2 {L : Language.{u, v}} {P : Type*} (f : L.Functions 2)
     (φ ψ : L.Term P) : (Term.func f ![φ, ψ]).vars = φ.vars ∪ ψ.vars := by
   rw [Term.vars_func]; ext x; simp [Fin.exists_fin_two]
+
 private theorem vars_ppImpNeg {P : Type*} (φ : ppImpLang.Term P) : (ppImpNeg φ).vars = φ.vars :=
   vars_func1 _ φ
+
 private theorem vars_ppImpCons {P : Type*} (φ : ppImpLang.Term P) :
     (ppImpCons φ).vars = φ.vars := vars_func1 _ φ
+
 private theorem vars_ppImpAnd {P : Type*} (φ ψ : ppImpLang.Term P) :
     (ppImpAnd φ ψ).vars = φ.vars ∪ ψ.vars := vars_func2 _ φ ψ
+
 private theorem vars_ppImpOr {P : Type*} (φ ψ : ppImpLang.Term P) :
     (ppImpOr φ ψ).vars = φ.vars ∪ ψ.vars := vars_func2 _ φ ψ
+
 private theorem vars_ppImpImp {P : Type*} (φ ψ : ppImpLang.Term P) :
     (ppImpImp φ ψ).vars = φ.vars ∪ ψ.vars := vars_func2 _ φ ψ
 
@@ -170,10 +179,12 @@ private theorem not_b_le_psi0 (x y : ParadefiniteSix) :
     ¬ (ParadefiniteSix.b ≤ x ⊓ (InvolutionLattice.inv x ⊓ (y ⊓ (InvolutionLattice.inv y ⊓
       InvolutionLattice.inv (PerfectParadefiniteAlgebra.cons (x ⇨ y)))))) := by
   cases x <;> cases y <;> decide
+
 private theorem not_et_le_psi0 (x y : ParadefiniteSix) :
     ¬ (ParadefiniteSix.et ≤ x ⊓ (InvolutionLattice.inv x ⊓ (y ⊓ (InvolutionLattice.inv y ⊓
       InvolutionLattice.inv (PerfectParadefiniteAlgebra.cons (x ⇨ y)))))) := by
   cases x <;> cases y <;> decide
+
 private theorem f_le_sup_inv (z : ParadefiniteSix) :
     ParadefiniteSix.f ≤ z ⊔ InvolutionLattice.inv z := by cases z <;> decide
 
@@ -243,10 +254,12 @@ of principal-filter matrices `⟨PP_6^⇒, ↑a⟩` (`a ∈ V`). -/
 @[expose] def ppSixResImpFamilySetFmla (V : Set ParadefiniteSix) (P : Type*) :
     SetFmlaRelation ppImpLang P :=
   fun Γ φ ↦ ∀ a ∈ V, (ppSixResImpMatrix (Set.Ici a)).setFmlaRel P Γ φ
+
 /-- Definitional expansion of `ppSixResImpFamilySetFmla`. -/
 theorem ppSixResImpFamilySetFmla_def (V : Set ParadefiniteSix) (P : Type*) :
     ppSixResImpFamilySetFmla V P =
       fun Γ φ ↦ ∀ a ∈ V, (ppSixResImpMatrix (Set.Ici a)).setFmlaRel P Γ φ := rfl
+
 /-- Characterization of `ppSixResImpFamilySetFmla`. -/
 @[simp, grind =] theorem ppSixResImpFamilySetFmla_iff (V : Set ParadefiniteSix) {P : Type*}
     (Γ : Set (ppImpLang.Term P)) (φ : ppImpLang.Term P) :
@@ -435,6 +448,7 @@ characterized by `Ξ`. -/
   ∀ (A : Type w₁) [L.Structure A] [Nonempty A] (M : LogicalMatrix L A),
     (∀ Γ φ, R Γ φ → M.setFmlaRel P Γ φ) →
     ∀ x y : A, M.leibnizCongruence x y ↔ ∀ ξ ∈ Ξ, ξ.realize ![x, y] ∈ M.designated
+
 /-- Definitional expansion of `IsEquivalentialSetFmla`. -/
 theorem isEquivalentialSetFmla_def {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) (Ξ : Set (L.Term (Fin 2))) :
@@ -442,6 +456,7 @@ theorem isEquivalentialSetFmla_def {L : Language.{u, v}} {P : Type w'}
       ∀ (A : Type w) [L.Structure A] [Nonempty A] (M : LogicalMatrix L A),
         (∀ Γ φ, R Γ φ → M.setFmlaRel P Γ φ) →
         ∀ x y : A, M.leibnizCongruence x y ↔ ∀ ξ ∈ Ξ, ξ.realize ![x, y] ∈ M.designated := rfl
+
 /-- Characterization of `IsEquivalentialSetFmla`. -/
 @[simp, grind =] theorem isEquivalentialSetFmla_iff {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) (Ξ : Set (L.Term (Fin 2))) :
@@ -575,6 +590,7 @@ theorem isEquivalentialSetFmla_of_syntactic {L : Language.{u, v}} {P : Type w'}
       (∀ Γ φ, R Γ φ → M.setFmlaRel P Γ φ) → M.IsReduced →
         ∀ x : A, x ∈ M.designated ↔
           ∀ p ∈ E, p.1.realize (fun _ ↦ x) = p.2.realize (fun _ ↦ x)
+
 /-- Definitional expansion of `HasEquationalDesignatedDef`. -/
 theorem hasEquationalDesignatedDef_def {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) : HasEquationalDesignatedDef.{u, v, w, w'} R =
@@ -583,6 +599,7 @@ theorem hasEquationalDesignatedDef_def {L : Language.{u, v}} {P : Type w'}
           (∀ Γ φ, R Γ φ → M.setFmlaRel P Γ φ) → M.IsReduced →
             ∀ x : A, x ∈ M.designated ↔
               ∀ p ∈ E, p.1.realize (fun _ ↦ x) = p.2.realize (fun _ ↦ x) := rfl
+
 /-- Characterization of `HasEquationalDesignatedDef`. -/
 @[simp, grind =] theorem hasEquationalDesignatedDef_iff {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) : HasEquationalDesignatedDef.{u, v, w, w'} R ↔
@@ -599,12 +616,14 @@ of `R` on a fixed algebra `A`. -/
   ∀ (A : Type w₁) [L.Structure A] [Nonempty A] (M₁ M₂ : LogicalMatrix L A),
     (∀ Γ φ, R Γ φ → M₁.setFmlaRel P Γ φ) → (∀ Γ φ, R Γ φ → M₂.setFmlaRel P Γ φ) →
     M₁.leibnizCongruence = M₂.leibnizCongruence → M₁.designated = M₂.designated
+
 /-- Definitional expansion of `LeibnizOperatorInjectiveOnModels`. -/
 theorem leibnizOperatorInjectiveOnModels_def {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) : LeibnizOperatorInjectiveOnModels.{u, v, w, w'} R =
       ∀ (A : Type w) [L.Structure A] [Nonempty A] (M₁ M₂ : LogicalMatrix L A),
         (∀ Γ φ, R Γ φ → M₁.setFmlaRel P Γ φ) → (∀ Γ φ, R Γ φ → M₂.setFmlaRel P Γ φ) →
         M₁.leibnizCongruence = M₂.leibnizCongruence → M₁.designated = M₂.designated := rfl
+
 /-- Characterization of `LeibnizOperatorInjectiveOnModels`. -/
 @[simp, grind =] theorem leibnizOperatorInjectiveOnModels_iff {L : Language.{u, v}} {P : Type w'}
     (R : SetFmlaRelation L P) : LeibnizOperatorInjectiveOnModels.{u, v, w, w'} R ↔
@@ -616,11 +635,13 @@ theorem leibnizOperatorInjectiveOnModels_def {L : Language.{u, v}} {P : Type w'}
 @[expose] def ppSixResImpEquivSet₁ : Set (ppImpLang.Term (Fin 2)) :=
   {ppImpImp (Term.var 0) (Term.var 1), ppImpImp (Term.var 1) (Term.var 0),
    ppImpCons (ppImpImp (Term.var 0) (Term.var 1)), ppImpCons (ppImpImp (Term.var 1) (Term.var 0))}
+
 /-- Definitional expansion of `ppSixResImpEquivSet₁`. -/
 theorem ppSixResImpEquivSet₁_def : ppSixResImpEquivSet₁ =
     {ppImpImp (Term.var 0) (Term.var 1), ppImpImp (Term.var 1) (Term.var 0),
      ppImpCons (ppImpImp (Term.var 0) (Term.var 1)),
      ppImpCons (ppImpImp (Term.var 1) (Term.var 0))} := rfl
+
 @[simp] theorem mem_ppSixResImpEquivSet₁_iff (ξ : ppImpLang.Term (Fin 2)) :
     ξ ∈ ppSixResImpEquivSet₁ ↔
       ξ = ppImpImp (Term.var 0) (Term.var 1) ∨ ξ = ppImpImp (Term.var 1) (Term.var 0) ∨
@@ -631,10 +652,12 @@ theorem ppSixResImpEquivSet₁_def : ppSixResImpEquivSet₁ =
 @[expose] def ppSixResImpEquivSet₂ : Set (ppImpLang.Term (Fin 2)) :=
   {ppImpDelta (ppImpImp (Term.var 0) (Term.var 1)),
    ppImpDelta (ppImpImp (Term.var 1) (Term.var 0))}
+
 /-- Definitional expansion of `ppSixResImpEquivSet₂`. -/
 theorem ppSixResImpEquivSet₂_def : ppSixResImpEquivSet₂ =
     {ppImpDelta (ppImpImp (Term.var 0) (Term.var 1)),
      ppImpDelta (ppImpImp (Term.var 1) (Term.var 0))} := rfl
+
 @[simp] theorem mem_ppSixResImpEquivSet₂_iff (ξ : ppImpLang.Term (Fin 2)) :
     ξ ∈ ppSixResImpEquivSet₂ ↔
       ξ = ppImpDelta (ppImpImp (Term.var 0) (Term.var 1)) ∨

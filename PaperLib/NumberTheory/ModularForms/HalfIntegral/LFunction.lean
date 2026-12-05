@@ -40,6 +40,7 @@ namespace PaperLib.HalfIntegralModular
 /-! ### 1. Principal-branch fractional power helpers and the Fricke slash operator -/
 
 private lemma pos_of_one_le {n : ℕ} (hn : 1 ≤ n) : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+
 private lemma mul_cpow_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) (s : ℂ) :
     (u * v) ^ s = u ^ s * v ^ s := by
   have hu0 := Complex.ne_zero_of_re_pos hu; have hv0 := Complex.ne_zero_of_re_pos hv
@@ -50,9 +51,11 @@ private lemma mul_cpow_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) (s 
     (by simp [Complex.log_im, Complex.arg_mul hu0 hv0 ⟨by linarith, by linarith⟩])
   rw [Complex.cpow_def_of_ne_zero (mul_ne_zero hu0 hv0), Complex.cpow_def_of_ne_zero hu0,
     Complex.cpow_def_of_ne_zero hv0, hlog, add_mul, Complex.exp_add]
+
 private lemma arg_pos_of_im_pos {w : ℂ} (hw : 0 < w.im) : 0 < w.arg :=
   lt_of_le_of_ne (Complex.arg_nonneg_iff.mpr hw.le) fun e ↦ by
     have := Complex.arg_eq_zero_iff.mp e.symm; linarith
+
 private lemma neg_I_mul_cpow_neg_add_half {w : ℂ} (hw : 0 < w.im) (k : ℕ) :
     (-I * w) ^ (-(k : ℂ) - 1 / 2) = I ^ ((k : ℂ) + 1 / 2) * w ^ (-(k : ℂ) - 1 / 2) := by
   have hw0 : w ≠ 0 := fun e ↦ by simp [e] at hw
@@ -67,9 +70,11 @@ private lemma neg_I_mul_cpow_neg_add_half {w : ℂ} (hw : 0 < w.im) (k : ℕ) :
         ring)
   rw [Complex.cpow_def_of_ne_zero hIw0, Complex.cpow_def_of_ne_zero I_ne_zero,
     Complex.cpow_def_of_ne_zero hw0, ← Complex.exp_add, hlog]; congr 1; ring
+
 private lemma norm_cpow_im_zero {w s : ℂ} (hw : w ≠ 0) (hs : s.im = 0) : ‖w ^ s‖ = ‖w‖ ^ s.re := by
   rw [Complex.cpow_def_of_ne_zero hw, Complex.norm_exp]
   simp [Complex.mul_re, Complex.log_re, hs, Real.rpow_def_of_pos (norm_pos_iff.mpr hw)]
+
 lemma sl_denom_and_smul {M : SL(2, ℤ)} {z : ℍ} {t : ℂ}
     (hc : (M 1 0 : ℂ) ≠ 0) (ht : t ≠ 0) (hz : (z : ℂ) = (-(M 1 1 : ℂ) + t) / (M 1 0 : ℂ)) :
     UpperHalfPlane.denom M z = t ∧ ((M • z : ℍ) : ℂ) = ((M 0 0 : ℂ) - 1 / t) / (M 1 0 : ℂ) := by
@@ -81,6 +86,7 @@ lemma sl_denom_and_smul {M : SL(2, ℤ)} {z : ℍ} {t : ℂ}
   have hcast (m : ℤ) : (algebraMap ℤ ℝ m : ℂ) = (m : ℂ) := by simp
   rw [UpperHalfPlane.coe_specialLinearGroup_apply, hcast, hcast, hcast, hcast, hden, hz]
   field_simp [hc, ht]; linear_combination -hdet
+
 private lemma inv_neg_four_mul_im {N : ℕ} (hN : 1 ≤ N) (z : ℍ) :
     (-1 / (4 * (N : ℂ) * (z : ℂ))).im = z.im / (4 * (N : ℝ) * ‖(z : ℂ)‖ ^ 2) := by
   have h4N : (0 : ℝ) < 4 * (N : ℝ) := mul_pos (by positivity) (pos_of_one_le hN)
@@ -90,47 +96,62 @@ private lemma inv_neg_four_mul_im {N : ℕ} (hN : 1 ≤ N) (z : ℍ) :
       Complex.norm_of_nonneg h4N.le]
   rw [neg_div, one_div, Complex.neg_im, Complex.inv_im, Complex.normSq_eq_norm_sq, him, hnm,
     mul_pow]; field_simp [h4N.ne']
+
 lemma frickeInv_im_pos {N : ℕ} (hN : 1 ≤ N) (z : ℍ) : 0 < (-1 / (4 * (N : ℂ) * (z : ℂ))).im := by
   rw [inv_neg_four_mul_im hN z]
   exact div_pos z.im_pos (mul_pos (mul_pos (by positivity) (pos_of_one_le hN))
     (sq_pos_of_pos (norm_pos_iff.mpr z.ne_zero)))
+
 /-- The Fricke involution $z \mapsto -1 / (4 N z)$ on $\mathbb{H}$ for $N \ge 1$. -/
 @[expose] noncomputable def frickeInv (N : ℕ) (hN : 1 ≤ N) (z : ℍ) : ℍ :=
   ⟨-1 / (4 * (N : ℂ) * (z : ℂ)), frickeInv_im_pos hN z⟩
+
 lemma frickeInv_def (N : ℕ) (hN : 1 ≤ N) (z : ℍ) :
     frickeInv N hN z = ⟨-1 / (4 * (N : ℂ) * (z : ℂ)), frickeInv_im_pos hN z⟩ := rfl
+
 @[simp, grind =] lemma coe_frickeInv (N : ℕ) (hN : 1 ≤ N) (z : ℍ) :
     ((frickeInv N hN z : ℍ) : ℂ) = -1 / (4 * (N : ℂ) * (z : ℂ)) := rfl
+
 @[simp, grind =] lemma frickeInv_im (N : ℕ) (hN : 1 ≤ N) (z : ℍ) :
     (frickeInv N hN z).im = z.im / (4 * (N : ℝ) * ‖(z : ℂ)‖ ^ 2) := inv_neg_four_mul_im hN z
+
 @[simp, grind =] lemma frickeInv_frickeInv (N : ℕ) (hN : 1 ≤ N) (z : ℍ) :
     frickeInv N hN (frickeInv N hN z) = z := by
   ext; simp only [coe_frickeInv]; field_simp [Nat.cast_ne_zero.mpr (by omega : N ≠ 0), z.ne_zero]
+
 /-- Weight-$(k + 1/2)$ Fricke slash operator $(f \mid W_{4N})(z)$ on $\mathbb{H}$ ($N \ge 1$). -/
 @[expose] noncomputable def frickeSlash (N k : ℕ) (hN : 1 ≤ N) (f : ℍ → ℂ) (z : ℍ) : ℂ :=
   (4 * (N : ℂ)) ^ (-(k : ℂ) / 2 - 1 / 4) * (-I * (z : ℂ)) ^ (-(k : ℂ) - 1 / 2) *
     f (frickeInv N hN z)
+
 lemma frickeSlash_def (N k : ℕ) (hN : 1 ≤ N) (f : ℍ → ℂ) (z : ℍ) :
     frickeSlash N k hN f z = (4 * (N : ℂ)) ^ (-(k : ℂ) / 2 - 1 / 4) *
       (-I * (z : ℂ)) ^ (-(k : ℂ) - 1 / 2) * f (frickeInv N hN z) := rfl
+
 /-- Principal-branch rewrite of `frickeSlash` separating $i^{k+1/2}$ and $z^{-k-1/2}$. -/
 lemma frickeSlash_eq_I_cpow (N k : ℕ) (hN : 1 ≤ N) (f : ℍ → ℂ) (z : ℍ) :
     frickeSlash N k hN f z = I ^ ((k : ℂ) + 1 / 2) * (4 * (N : ℂ)) ^ (-(k : ℂ) / 2 - 1 / 4) *
       (z : ℂ) ^ (-(k : ℂ) - 1 / 2) * f (frickeInv N hN z) := by
   rw [frickeSlash_def, neg_I_mul_cpow_neg_add_half z.im_pos k]; ring
+
 @[simp, grind =] lemma frickeSlash_zero (N k : ℕ) (hN : 1 ≤ N) :
     frickeSlash N k hN (0 : ℍ → ℂ) = 0 := by ext z; simp [frickeSlash_def]
+
 @[simp, grind =] lemma frickeSlash_add (N k : ℕ) (hN : 1 ≤ N) (f g : ℍ → ℂ) :
     frickeSlash N k hN (f + g) = frickeSlash N k hN f + frickeSlash N k hN g := by
   ext z; simp [frickeSlash_def, mul_add]
+
 @[simp, grind =] lemma frickeSlash_neg (N k : ℕ) (hN : 1 ≤ N) (f : ℍ → ℂ) :
     frickeSlash N k hN (-f) = -frickeSlash N k hN f := by ext z; simp [frickeSlash_def]
+
 @[simp, grind =] lemma frickeSlash_sub (N k : ℕ) (hN : 1 ≤ N) (f g : ℍ → ℂ) :
     frickeSlash N k hN (f - g) = frickeSlash N k hN f - frickeSlash N k hN g := by
   ext z; simp [frickeSlash_def, mul_sub]
+
 @[simp, grind =] lemma frickeSlash_smul (N k : ℕ) (hN : 1 ≤ N) (c : ℂ) (f : ℍ → ℂ) :
     frickeSlash N k hN (c • f) = c • frickeSlash N k hN f := by
   ext z; simp [frickeSlash_def, mul_left_comm, mul_assoc]
+
 /-- The Fricke slash operator preserves holomorphy (`MDiff`) on $\mathbb{H}$. -/
 theorem mdiff_frickeSlash {N k : ℕ} (hN : 1 ≤ N) {f : ℍ → ℂ} (hf : MDiff f) :
     MDiff (frickeSlash N k hN f) := by
@@ -150,6 +171,7 @@ theorem mdiff_frickeSlash {N k : ℕ} (hN : 1 ≤ N) {f : ℍ → ℂ} (hf : MDi
       (UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds (frickeInv N hN z).im_pos)] with w hw hwi
   simp only [Function.comp_apply, UpperHalfPlane.ofComplex_apply_of_im_pos hw, frickeSlash_def]
   congr 2; rw [UpperHalfPlane.ofComplex_apply_of_im_pos hwi]; rfl
+
 /-- **Involution property** of `frickeSlash`: $(f \mid W_{4N}) \mid W_{4N} = f$ on $\mathbb{H}$. -/
 @[simp, grind =] theorem frickeSlash_frickeSlash (N k : ℕ) (hN : 1 ≤ N) (f : ℍ → ℂ) (z : ℍ) :
     frickeSlash N k hN (frickeSlash N k hN f) z = f z := by
@@ -183,6 +205,7 @@ theorem mdiff_frickeSlash {N k : ℕ} (hN : 1 ≤ N) {f : ℍ → ℂ} (hf : MDi
     ((4 * (N : ℂ)) ^ (-(k : ℂ) / 2 - 1 / 4) * (-I * (w : ℂ)) ^ (-(k : ℂ) - 1 / 2) *
       f (frickeInv N hN w)) = f z
   rw [← mul_assoc, hprod, one_mul]; simp [w]
+
 lemma im_I_mul_div_sqrt_pos {N : ℕ} (hN : 1 ≤ N) {y : ℝ} (hy : 0 < y) :
     0 < (I * ((y : ℂ) / (Real.sqrt (4 * (N : ℝ)) : ℂ))).im := by
   have hs : 0 < Real.sqrt (4 * (N : ℝ)) :=
@@ -190,6 +213,7 @@ lemma im_I_mul_div_sqrt_pos {N : ℕ} (hN : 1 ≤ N) {y : ℝ} (hy : 0 < y) :
   rw [← Complex.ofReal_div]
   simp only [Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
     one_mul, zero_mul, zero_add]; exact div_pos hy hs
+
 /-- Evaluation of `frickeSlash` along $z = i y / \sqrt{4N}$ ($y > 0$). -/
 theorem frickeSlash_imag_axis {N k : ℕ} (hN : 1 ≤ N) (f : ℍ → ℂ) {y : ℝ} (hy : 0 < y) :
     frickeSlash N k hN f
@@ -222,6 +246,7 @@ theorem frickeSlash_imag_axis {N k : ℕ} (hN : 1 ≤ N) (f : ℍ → ℂ) {y : 
     ← Real.rpow_mul hsN_pos.le,
     show ((2 : ℕ) : ℝ) * (-(k : ℝ) / 2 - 1 / 4) = -(k : ℝ) - 1 / 2 by push_cast; ring]
   field_simp [(Real.rpow_pos_of_pos hsN_pos _).ne']
+
 lemma frickeSlash_ofComplex_I_mul {N k : ℕ} (hN : 1 ≤ N) (f : ℍ → ℂ) {y : ℝ} (hy : 0 < y) :
     frickeSlash N k hN f
         (UpperHalfPlane.ofComplex (I * ((y : ℂ) / (Real.sqrt (4 * (N : ℝ)) : ℂ)))) =
@@ -246,6 +271,7 @@ private lemma cpow_half_div_of_im_pos {w₁ w₂ : ℂ} (h₁ : 0 < w₁.im) (h�
       ⟨by linarith [arg_pos_of_im_pos h₁, Complex.arg_lt_pi_iff.mpr (Or.inr h₂.ne')],
        by linarith [Complex.arg_lt_pi_iff.mpr (Or.inr h₁.ne'), arg_pos_of_im_pos h₂]⟩)
   rw [← hsq, one_div]; exact Complex.sq_cpow_two_inv (by rwa [← one_div])
+
 /-- For any $f \in S_{k+1/2}(\Gamma_0(4N))$ ($N \ge 1$), $f \mid W_{4N}$ is `1`-periodic. -/
 theorem frickeSlash_periodic_one {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) (z : ℍ) :
     frickeSlash N k hN f ((1 : ℝ) +ᵥ z) = frickeSlash N k hN f z := by
@@ -285,6 +311,7 @@ theorem frickeSlash_periodic_one {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCus
         (((z1 : ℂ) ^ ((k : ℂ) + 1 / 2))⁻¹ *
           ((z1 : ℂ) ^ ((k : ℂ) + 1 / 2) / (z : ℂ) ^ ((k : ℂ) + 1 / 2))) * f w by ring,
     hcancel hp1_ne]
+
 private lemma norm_4N_cpow_neg (N k : ℕ) (hN : 1 ≤ N) :
     ‖(4 * (N : ℂ)) ^ (-(k : ℂ) / 2 - 1 / 4)‖ = (4 * (N : ℝ)) ^ (-(k : ℝ) / 2 - 1 / 4) := by
   have h4N_pos : (0 : ℝ) < 4 * (N : ℝ) := mul_pos (by positivity) (pos_of_one_le hN)
@@ -295,11 +322,13 @@ private lemma norm_4N_cpow_neg (N k : ℕ) (hN : 1 ≤ N) :
   rw [norm_cpow_im_zero h4N_ne (by simp), hre,
     show (4 * (N : ℂ)) = ((4 * (N : ℝ) : ℝ) : ℂ) by push_cast; rfl,
     Complex.norm_of_nonneg h4N_pos.le]
+
 private lemma norm_neg_I_mul_cpow_neg (z : ℍ) (k : ℕ) :
     ‖(-I * (z : ℂ)) ^ (-(k : ℂ) - 1 / 2)‖ = ‖(z : ℂ)‖ ^ (-(k : ℝ) - 1 / 2) := by
   have hre : (-(k : ℂ) - 1 / 2).re = -(k : ℝ) - 1 / 2 := by
     rw [show (-(k : ℂ) - 1 / 2) = ((-(k : ℝ) - 1 / 2 : ℝ) : ℂ) by push_cast; rfl, Complex.ofReal_re]
   rw [norm_cpow_im_zero (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) z.ne_zero) (by simp), hre]; simp
+
 /-- **Uniform Petersson bound** for $f \mid W_{4N}$ ($N \ge 1$). -/
 theorem exists_frickeSlash_uniform_bound {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     ∃ C > 0, ∀ z : ℍ, ‖frickeSlash N k hN f z‖ ≤ C / z.im ^ ((k : ℝ) / 2 + 1 / 4) := by
@@ -317,6 +346,7 @@ theorem exists_frickeSlash_uniform_bound {N k : ℕ} (hN : 1 ≤ N) (f : HalfInt
     show -(k : ℝ) - 1 / 2 = -((k : ℝ) + 1 / 2) by ring, Real.rpow_neg hz_pos.le]
   field_simp [(Real.rpow_pos_of_pos h4N_pos _).ne', (Real.rpow_pos_of_pos hz_pos _).ne',
     (Real.rpow_pos_of_pos z.im_pos _).ne']
+
 /-- $f \mid W_{4N}$ vanishes at $i\infty$ (`IsZeroAtImInfty`). -/
 theorem frickeSlash_zero_at_imInfty {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     UpperHalfPlane.IsZeroAtImInfty (frickeSlash N k hN f) := by
@@ -357,6 +387,7 @@ theorem frickeSlash_zero_at_imInfty {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegral
     ‖(metaplecticOfSL ModularGroup.S).factor (scaleMap z) ^ (-(2 * (k : ℤ) + 1))‖) = _
   rw [hS_smul, hnm_fac]
   linear_combination ‖f (frickeInv N hN z)‖ * ‖(z : ℂ)‖ ^ (-(k : ℝ) - 1 / 2) * hc_pow
+
 /-- **Exponential decay** of $f \mid W_{4N}$ on $\mathrm{im}\, z \ge 1$. -/
 theorem exists_frickeSlash_exp_decay {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     ∃ C > 0, ∀ z : ℍ, 1 ≤ z.im → ‖frickeSlash N k hN f z‖ ≤ C * Real.exp (-2 * Real.pi * z.im) := by
@@ -393,6 +424,7 @@ private lemma im_ray_pos (x : ℝ) {a y : ℝ} (ha : 0 < a) (hy : 0 < y) :
     0 < (((x : ℂ) + I * (y : ℂ)) / (a : ℂ)).im := by
   rw [show ((x : ℂ) + I * (y : ℂ)) / (a : ℂ) = ((x / a : ℝ) : ℂ) + I * ((y / a : ℝ) : ℂ) by
     push_cast; ring]; simpa using div_pos hy ha
+
 lemma continuousOn_ray {g : ℍ → ℂ} (hg : MDiff g) (x : ℝ) {a : ℝ} (ha : 0 < a) :
     ContinuousOn (fun y : ℝ ↦ g (UpperHalfPlane.ofComplex (((x : ℂ) + I * (y : ℂ)) / (a : ℂ))))
       (Set.Ioi 0) := fun y (hy : 0 < y) ↦ by
@@ -403,6 +435,7 @@ lemma continuousOn_ray {g : ℍ → ℂ} (hg : MDiff g) (x : ℝ) {a : ℝ} (ha 
     (UpperHalfPlane.mdifferentiableAt_ofComplex (im_ray_pos x ha hy)).continuousAt
   exact (ContinuousAt.comp (ContinuousAt.comp hg.continuous.continuousAt h1)
     hφ.continuousAt).continuousWithinAt
+
 lemma exists_ray_exp_bound {g : ℍ → ℂ} {h a : ℝ} (hh : 0 < h) (ha : 0 < a)
     (hg_zero : UpperHalfPlane.IsZeroAtImInfty g)
     (hg_per : Function.Periodic (g ∘ UpperHalfPlane.ofComplex) h) (hg_hol : MDiff g) (x : ℝ) :
@@ -445,6 +478,7 @@ lemma exists_ray_exp_bound {g : ℍ → ℂ} {h a : ℝ} (hh : 0 < h) (ha : 0 < 
           simpa using mul_le_mul hFy hexp zero_le_one (le_max_right _ _)
       _ ≤ C * Real.exp (-c * y) := by
           rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le
+
 /-- Strong `WeakFEPair ℂ` (`f₀ = g₀ = 0`) associated to exponentially decaying functions. -/
 @[expose] noncomputable def mkExpWeakFEPair (f₁ f₂ : ℝ → ℂ) {k₀ : ℝ} {ε₀ : ℂ} {c₁ c₂ : ℝ}
     (hk₀ : 0 < k₀) (hε₀ : ε₀ ≠ 0) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
@@ -466,6 +500,7 @@ lemma exists_ray_exp_bound {g : ℍ → ℂ} {h a : ℝ} (hh : 0 < h) (ha : 0 < 
         filter_upwards [eventually_ge_atTop 1] with y hy
         simpa [Real.norm_of_nonneg (Real.exp_pos _).le] using hexp₂ y hy)
         |>.trans (isLittleO_exp_neg_mul_rpow_atTop hc₂ r).isBigO }
+
 /-- Entire continuation, Mellin convergence, finite order, functional equation, and strip bound. -/
 theorem weakFEPair_strong_props (P : WeakFEPair ℂ) (hf₀ : P.f₀ = 0) (hg₀ : P.g₀ = 0)
     {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
@@ -526,11 +561,13 @@ theorem weakFEPair_strong_props (P : WeakFEPair ℂ) (hf₀ : P.f₀ = 0) (hg₀
       hu0.le) (hb₂ u hu) (norm_nonneg _) (by positivity)).trans_eq (by dsimp [maj₂]; ring)
   exact (norm_add_le _ _).trans
     (by rw [norm_smul]; linarith [mul_le_mul_of_nonneg_left hle₂ (norm_nonneg P.ε)])
+
 lemma differentiable_uncompleted {c₀ : ℝ} (hc₀ : 0 < c₀) {Λ : ℂ → ℂ} (hΛ : Differentiable ℂ Λ) :
     Differentiable ℂ (fun s : ℂ ↦ ((c₀ : ℝ) : ℂ) ^ s * (Λ s / Complex.Gamma s)) := by
   refine (differentiable_id.const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hc₀.ne'))).mul ?_
   rw [show (fun s : ℂ ↦ Λ s / Complex.Gamma s) = fun s ↦ Λ s * (Complex.Gamma s)⁻¹ by
     ext s; rw [div_eq_mul_inv] ]; exact hΛ.mul Complex.differentiable_one_div_Gamma
+
 lemma isFiniteOrder_uncompleted {c₀ : ℝ} (hc₀ : 0 < c₀) {Λ : ℂ → ℂ} (hΛ : TauCeti.IsFiniteOrder Λ) :
     TauCeti.IsFiniteOrder (fun s : ℂ ↦ ((c₀ : ℝ) : ℂ) ^ s * (Λ s / Complex.Gamma s)) := by
   have hc0_ne : ((c₀ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc₀.ne'
@@ -543,6 +580,7 @@ lemma isFiniteOrder_uncompleted {c₀ : ℝ} (hc₀ : 0 < c₀) {Λ : ℂ → �
     fun s ↦ (((c₀ : ℝ) : ℂ) ^ s * Λ s) * (Complex.Gamma s)⁻¹ by ext s; rw [div_eq_mul_inv]; ring]
   exact (hpow.mul hΛ).mul
     (TauCeti.orderLE_one_of_norm_le_exp_mul_log Complex.norm_inv_Gamma_le_exp_mul_log).isFiniteOrder
+
 lemma completed_eq_mul_uncompleted {c₀ : ℝ} (hc₀ : 0 < c₀) (Λ : ℂ → ℂ) {s : ℂ}
     (hs : ∀ m : ℕ, s ≠ -(m : ℂ)) : Λ s = ((c₀ : ℝ) : ℂ) ^ (-s) * Complex.Gamma s *
       (((c₀ : ℝ) : ℂ) ^ s * (Λ s / Complex.Gamma s)) := by
@@ -554,6 +592,7 @@ lemma completed_eq_mul_uncompleted {c₀ : ℝ} (hc₀ : 0 < c₀) (Λ : ℂ →
         (Complex.Gamma s * (Λ s / Complex.Gamma s)) := by
         rw [hcp, one_mul, mul_div_cancel₀ _ (Complex.Gamma_ne_zero hs)]
     _ = _ := by ring
+
 private lemma exists_qExpansion_coeff_bound_one {g : ℍ → ℂ} {A e : ℝ} (hA : 0 < A)
     (hg_per : Function.Periodic (g ∘ UpperHalfPlane.ofComplex) 1) (hg_hol : MDiff g)
     (hg_zero : UpperHalfPlane.IsZeroAtImInfty g) (hg_bd : ∀ z : ℍ, ‖g z‖ ≤ A / z.im ^ e) :
@@ -598,6 +637,7 @@ private lemma exists_qExpansion_coeff_bound_one {g : ℍ → ℂ} {A e : ℝ} (h
       (by ring : Real.exp (4 * Real.pi) ^ 2 * (A * (n : ℝ) ^ e) ^ 2 =
         (Real.exp (4 * Real.pi) * A * (n : ℝ) ^ e) ^ 2)
   exact (abs_le_of_sq_le_sq' hsq_le (by positivity)).2
+
 lemma hasSum_ray_uncompleted {g : ℍ → ℂ} {A : ℝ} {k : ℕ} (hA : 0 < A)
     (hg_per : Function.Periodic (g ∘ UpperHalfPlane.ofComplex) 1) (hg_hol : MDiff g)
     (hg_zero : UpperHalfPlane.IsZeroAtImInfty g)
@@ -664,6 +704,7 @@ lemma hasSum_ray_uncompleted {g : ℍ → ℂ} {A : ℝ} {k : ℕ} (hA : 0 < A)
         Complex.mul_cpow_ofReal_nonneg hc₀.le (Nat.cast_nonneg _), Complex.ofReal_natCast]
     rw [hp_eq]; field_simp [hG_ne, hc0_ne]
   · field_simp [hG_ne]
+
 lemma exists_right_halfplane_bound {g : ℍ → ℂ} {A : ℝ} {k : ℕ} (hA : 0 < A)
     (hg_per : Function.Periodic (g ∘ UpperHalfPlane.ofComplex) 1) (hg_hol : MDiff g)
     (hg_zero : UpperHalfPlane.IsZeroAtImInfty g)
@@ -697,8 +738,10 @@ lemma exists_right_halfplane_bound {g : ℍ → ℂ} {A : ℝ} {k : ℕ} (hA : 0
   have hs_n := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm_le hsum
   exact (norm_tsum_le_tsum_norm hs_n).trans
     ((Summable.tsum_le_tsum hterm_le hs_n hsum).trans (by linarith))
+
 private lemma ne_neg_nat_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (m : ℕ) : z ≠ -(m : ℂ) :=
   fun hm ↦ hz (by have := congrArg Complex.im hm; simpa using this)
+
 lemma convexity_of_fe_and_right_bounds {L₁ L₂ : ℂ → ℂ} {c₀ : ℝ} {ε₀ : ℂ} {k : ℕ}
     (hc₀ : 0 < c₀) (hε₀ : ‖ε₀‖ ≤ 1) (hL₁_diff : Differentiable ℂ L₁)
     (hL₁_ord : TauCeti.IsFiniteOrder L₁)
@@ -765,6 +808,7 @@ lemma convexity_of_fe_and_right_bounds {L₁ L₂ : ℂ → ℂ} {c₀ : ℝ} {�
   refine ⟨C, hC, fun s hs ↦ (hPL s hs).trans_eq ?_⟩
   congr 2; rw [show σ₂ - σ₁ = α by dsimp [σ₁, σ₂, α]; ring,
     mul_div_cancel_left₀ _ (by dsimp [α]; positivity)]; dsimp [σ₂]; ring
+
 lemma strip_bound_of_convexity {L : ℂ → ℂ} {k : ℕ}
     (hconv : ∀ {ε : ℝ}, 0 < ε → ∃ C > 0, ∀ s : ℂ,
       s.re ∈ Set.Icc ((k : ℝ) / 2 - 3 / 4 - ε) ((k : ℝ) / 2 + 5 / 4 + ε) →
@@ -784,6 +828,7 @@ lemma strip_bound_of_convexity {L : ℂ → ℂ} {k : ℕ}
 
 private lemma imag_arg_eq (y sN : ℝ) :
     I * ((y : ℂ) / (sN : ℂ)) = (((0 : ℝ) : ℂ) + I * (y : ℂ)) / (sN : ℂ) := by simp [mul_div_assoc]
+
 private noncomputable def untwistedWeakFEPair {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) : WeakFEPair ℂ :=
   let sN : ℝ := Real.sqrt (4 * (N : ℝ))
@@ -804,6 +849,7 @@ private noncomputable def untwistedWeakFEPair {N k : ℕ} (hN : 1 ≤ N)
           (f.frickeSlash_zero_at_imInfty hN)
           (UpperHalfPlane.periodic_comp_ofComplex (f.frickeSlash_periodic_one hN))
           (mdiff_frickeSlash hN f.holo) 0)
+
 private lemma untwistedWeakFEPair_props {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     let P := untwistedWeakFEPair hN f
     P.Λ = mellin P.f ∧ P.symm.Λ = mellin P.g ∧ Differentiable ℂ P.Λ ∧
@@ -824,34 +870,43 @@ private lemma untwistedWeakFEPair_props {N k : ℕ} (hN : 1 ≤ N) (f : HalfInte
           (f.frickeSlash_zero_at_imInfty hN)
           (UpperHalfPlane.periodic_comp_ofComplex (f.frickeSlash_periodic_one hN))
           (mdiff_frickeSlash hN f.holo) 0)
+
 /-- Completed $L$-function $\Lambda(s, f)$ of $f \in S_{k+1/2}(\Gamma_0(4N))$ ($N \ge 1$). -/
 noncomputable def halfIntegralCompletedL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k)
     (s : ℂ) : ℂ := (untwistedWeakFEPair hN f).Λ s
+
 lemma halfIntegralCompletedL_def {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     halfIntegralCompletedL hN f s = mellin (fun y : ℝ ↦
       f (UpperHalfPlane.ofComplex (I * ((y : ℂ) / (Real.sqrt (4 * (N : ℝ)) : ℂ))))) s :=
   congrFun (untwistedWeakFEPair_props hN f).1 s
+
 /-- Completed $L$-function $\Lambda(s, f \mid W_{4N})$ of $f \mid W_{4N}$ ($N \ge 1$). -/
 noncomputable def frickeCompletedL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k)
     (s : ℂ) : ℂ := (untwistedWeakFEPair hN f).symm.Λ s
+
 lemma frickeCompletedL_def {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     frickeCompletedL hN f s = mellin (fun y : ℝ ↦ frickeSlash N k hN f
       (UpperHalfPlane.ofComplex (I * ((y : ℂ) / (Real.sqrt (4 * (N : ℝ)) : ℂ))))) s :=
   congrFun (untwistedWeakFEPair_props hN f).2.1 s
+
 lemma frickeCompletedL_eq_of_coe_eq {N k : ℕ} (hN : 1 ≤ N) {f g : HalfIntegralCuspForm N k}
     (hg : ∀ z : ℍ, g z = frickeSlash N k hN f z) :
     frickeCompletedL hN f = halfIntegralCompletedL hN g := by
   ext s; simp only [frickeCompletedL_def, halfIntegralCompletedL_def, hg]
+
 /-- Uncompleted $L$-function $L(s, f) = (2\pi / \sqrt{4N})^s \Lambda(s, f) / \Gamma(s)$. -/
 @[expose] noncomputable def halfIntegralL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k)
     (s : ℂ) : ℂ := ((2 * Real.pi / Real.sqrt (4 * (N : ℝ)) : ℝ) : ℂ) ^ s *
       (halfIntegralCompletedL hN f s / Complex.Gamma s)
+
 lemma halfIntegralL_def {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     halfIntegralL hN f s = ((2 * Real.pi / Real.sqrt (4 * (N : ℝ)) : ℝ) : ℂ) ^ s *
       (halfIntegralCompletedL hN f s / Complex.Gamma s) := rfl
+
 @[simp, grind =] lemma halfIntegralL_neg_nat {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (m : ℕ) : halfIntegralL hN f (-(m : ℂ)) = 0 := by
   rw [halfIntegralL_def, Complex.Gamma_neg_nat_eq_zero, div_zero, mul_zero]
+
 /-- Gamma-factor identity $\Lambda(s, f) = (2\pi / \sqrt{4N})^{-s} \Gamma(s) L(s, f)$. -/
 theorem halfIntegralCompletedL_eq_mul_halfIntegralL {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) {s : ℂ} (hs : ∀ m : ℕ, s ≠ -(m : ℂ)) :
@@ -859,23 +914,28 @@ theorem halfIntegralCompletedL_eq_mul_halfIntegralL {N k : ℕ} (hN : 1 ≤ N)
       Complex.Gamma s * halfIntegralL hN f s := completed_eq_mul_uncompleted
   (div_pos (by positivity) (Real.sqrt_pos.mpr (mul_pos (by positivity) (pos_of_one_le hN))))
   (halfIntegralCompletedL hN f) hs
+
 lemma halfIntegralCompletedL_eq_mul_halfIntegralL_of_re_pos {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) {s : ℂ} (hs : 0 < s.re) :
     halfIntegralCompletedL hN f s = ((2 * Real.pi / Real.sqrt (4 * (N : ℝ)) : ℝ) : ℂ) ^ (-s) *
       Complex.Gamma s * halfIntegralL hN f s :=
   halfIntegralCompletedL_eq_mul_halfIntegralL hN f fun m hm ↦ by
     have := congrArg Complex.re hm; simp at this; linarith [m.cast_nonneg (α := ℝ)]
+
 /-- The completed $L$-function $\Lambda(s, f)$ is entire on $\mathbb{C}$. -/
 @[fun_prop] theorem differentiable_halfIntegralCompletedL {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) : Differentiable ℂ (halfIntegralCompletedL hN f) :=
   (untwistedWeakFEPair_props hN f).2.2.1
+
 theorem hasMellin_halfIntegralCompletedL {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (s : ℂ) : HasMellin (fun y : ℝ ↦
       f (UpperHalfPlane.ofComplex (I * ((y : ℂ) / (Real.sqrt (4 * (N : ℝ)) : ℂ))))) s
       (halfIntegralCompletedL hN f s) := (untwistedWeakFEPair_props hN f).2.2.2.1 s
+
 theorem isFiniteOrder_halfIntegralCompletedL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     TauCeti.IsFiniteOrder (halfIntegralCompletedL hN f) :=
   (untwistedWeakFEPair_props hN f).2.2.2.2.1
+
 /-- **Hecke functional equation** (slash form, valid for all $N \ge 1$). -/
 theorem halfIntegralCompletedL_functional_eq_slash {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (s : ℂ) :
@@ -883,30 +943,36 @@ theorem halfIntegralCompletedL_functional_eq_slash {N k : ℕ} (hN : 1 ≤ N)
   have h := (untwistedWeakFEPair_props hN f).2.2.2.2.2.1 s
   simpa [halfIntegralCompletedL, frickeCompletedL, untwistedWeakFEPair, mkExpWeakFEPair,
     show (((k : ℝ) + 1 / 2 : ℝ) : ℂ) = (k : ℂ) + 1 / 2 by push_cast; rfl] using h
+
 /-- **Hecke functional equation** for bundled Fricke cusp forms. -/
 theorem halfIntegralCompletedL_functional_eq_of_frickeSlash {N k : ℕ} (hN : 1 ≤ N)
     {f g : HalfIntegralCuspForm N k} (hg : ∀ z : ℍ, g z = frickeSlash N k hN f z) (s : ℂ) :
     halfIntegralCompletedL hN f s = halfIntegralCompletedL hN g ((k : ℂ) + 1 / 2 - s) := by
   rw [halfIntegralCompletedL_functional_eq_slash hN f s, frickeCompletedL_eq_of_coe_eq hN hg]
+
 @[fun_prop] theorem differentiable_frickeCompletedL {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) : Differentiable ℂ (frickeCompletedL hN f) := by
   rw [show frickeCompletedL hN f = fun w : ℂ ↦ halfIntegralCompletedL hN f ((k : ℂ) + 1 / 2 - w) by
     ext w; rw [halfIntegralCompletedL_functional_eq_slash]; ring_nf]
   exact (differentiable_halfIntegralCompletedL hN f).comp (by fun_prop)
+
 /-- The uncompleted $L$-function $L(s, f)$ is entire on $\mathbb{C}$. -/
 @[fun_prop] theorem differentiable_halfIntegralL {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) : Differentiable ℂ (halfIntegralL hN f) :=
   differentiable_uncompleted
     (div_pos (by positivity) (Real.sqrt_pos.mpr (mul_pos (by positivity) (pos_of_one_le hN))))
     (differentiable_halfIntegralCompletedL hN f)
+
 theorem isFiniteOrder_halfIntegralL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) :
     TauCeti.IsFiniteOrder (halfIntegralL hN f) := isFiniteOrder_uncompleted
   (div_pos (by positivity) (Real.sqrt_pos.mpr (mul_pos (by positivity) (pos_of_one_le hN))))
   (isFiniteOrder_halfIntegralCompletedL hN f)
+
 theorem exists_halfIntegralCompletedL_strip_bound {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (a b : ℝ) :
     ∃ C > 0, ∀ s : ℂ, s.re ∈ Set.Icc a b → ‖halfIntegralCompletedL hN f s‖ ≤ C :=
   (untwistedWeakFEPair_props hN f).2.2.2.2.2.2 a b
+
 /-- **Dirichlet series representation** of $L(s, f)$ on $\mathrm{Re}(s) > k/2 + 5/4$. -/
 theorem hasSum_halfIntegralL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) {s : ℂ}
     (hs : (k : ℝ) / 2 + 5 / 4 < s.re) :
@@ -921,6 +987,7 @@ theorem hasSum_halfIntegralL {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspFor
       ext y; congr 2; simp [mul_div_assoc],
     ← halfIntegralCompletedL_def hN f s, ← halfIntegralL_def hN f s] at h1
   exact h1.congr_fun fun n ↦ by simp [HalfIntegralCuspForm.coeff_def]
+
 theorem halfIntegralL_eq_lseries {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k) {s : ℂ}
     (hs : (k : ℝ) / 2 + 5 / 4 < s.re) : halfIntegralL hN f s = LSeries f.coeff s := by
   have h1 : HasSum (fun n : ℕ ↦ LSeries.term f.coeff s (n + 1))
@@ -928,43 +995,54 @@ theorem halfIntegralL_eq_lseries {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCus
     rw [Finset.sum_range_one, LSeries.term_zero, sub_zero]
     exact (hasSum_halfIntegralL hN f hs).congr_fun fun n ↦ by simp
   exact ((hasSum_nat_add_iff' 1).mp h1).tsum_eq.symm
+
 @[simp, grind =] lemma halfIntegralCompletedL_zero {N k : ℕ} (hN : 1 ≤ N) (s : ℂ) :
     halfIntegralCompletedL hN (0 : HalfIntegralCuspForm N k) s = 0 := by
   simp [halfIntegralCompletedL_def, mellin]
+
 @[simp, grind =] lemma halfIntegralCompletedL_add {N k : ℕ} (hN : 1 ≤ N)
     (f g : HalfIntegralCuspForm N k) (s : ℂ) : halfIntegralCompletedL hN (f + g) s =
       halfIntegralCompletedL hN f s + halfIntegralCompletedL hN g s := by
   simp only [halfIntegralCompletedL_def, HalfIntegralCuspForm.coe_add, Pi.add_apply]
   exact (hasMellin_add (hasMellin_halfIntegralCompletedL hN f s).1
     (hasMellin_halfIntegralCompletedL hN g s).1).2
+
 @[simp, grind =] lemma halfIntegralCompletedL_smul {N k : ℕ} (hN : 1 ≤ N) (c : ℂ)
     (f : HalfIntegralCuspForm N k) (s : ℂ) :
     halfIntegralCompletedL hN (c • f) s = c * halfIntegralCompletedL hN f s := by
   simp only [halfIntegralCompletedL_def, HalfIntegralCuspForm.coe_smul, Pi.smul_apply]
   simp_rw [← smul_eq_mul, mellin_const_smul]
+
 @[simp, grind =] lemma halfIntegralCompletedL_neg {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (s : ℂ) :
     halfIntegralCompletedL hN (-f) s = -halfIntegralCompletedL hN f s := by
   rw [show -f = (-1 : ℂ) • f by ext; simp, halfIntegralCompletedL_smul]; ring
+
 @[simp, grind =] lemma halfIntegralCompletedL_sub {N k : ℕ} (hN : 1 ≤ N)
     (f g : HalfIntegralCuspForm N k) (s : ℂ) : halfIntegralCompletedL hN (f - g) s =
       halfIntegralCompletedL hN f s - halfIntegralCompletedL hN g s := by
   rw [sub_eq_add_neg, halfIntegralCompletedL_add, halfIntegralCompletedL_neg, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma halfIntegralL_zero {N k : ℕ} (hN : 1 ≤ N) (s : ℂ) :
     halfIntegralL hN (0 : HalfIntegralCuspForm N k) s = 0 := by simp [halfIntegralL_def]
+
 @[simp, grind =] lemma halfIntegralL_add {N k : ℕ} (hN : 1 ≤ N) (f g : HalfIntegralCuspForm N k)
     (s : ℂ) : halfIntegralL hN (f + g) s = halfIntegralL hN f s + halfIntegralL hN g s := by
   simp only [halfIntegralL_def, halfIntegralCompletedL_add]; ring
+
 @[simp, grind =] lemma halfIntegralL_smul {N k : ℕ} (hN : 1 ≤ N) (c : ℂ)
     (f : HalfIntegralCuspForm N k) (s : ℂ) :
     halfIntegralL hN (c • f) s = c * halfIntegralL hN f s := by
   simp only [halfIntegralL_def, halfIntegralCompletedL_smul]; ring
+
 @[simp, grind =] lemma halfIntegralL_neg {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegralCuspForm N k)
     (s : ℂ) : halfIntegralL hN (-f) s = -halfIntegralL hN f s := by
   simp only [halfIntegralL_def, halfIntegralCompletedL_neg]; ring
+
 @[simp, grind =] lemma halfIntegralL_sub {N k : ℕ} (hN : 1 ≤ N) (f g : HalfIntegralCuspForm N k)
     (s : ℂ) : halfIntegralL hN (f - g) s = halfIntegralL hN f s - halfIntegralL hN g s := by
   simp only [halfIntegralL_def, halfIntegralCompletedL_sub]; ring
+
 /-- **Nonvanishing of $L(s, f)$**: if $f \neq 0$, then $L(s, f)$ is not identically zero. -/
 theorem exists_halfIntegralL_ne_zero {N k : ℕ} (hN : 1 ≤ N) {f : HalfIntegralCuspForm N k}
     (hf : f ≠ 0) : ∃ s : ℂ, halfIntegralL hN f s ≠ 0 := by
@@ -986,10 +1064,12 @@ theorem exists_halfIntegralL_ne_zero {N k : ℕ} (hN : 1 ≤ N) {f : HalfIntegra
   rcases n.eq_zero_or_pos with rfl | hn
   · simp
   · exact (hzero n hn.ne').trans (by simp)
+
 theorem exists_halfIntegralCompletedL_ne_zero {N k : ℕ} (hN : 1 ≤ N) {f : HalfIntegralCuspForm N k}
     (hf : f ≠ 0) : ∃ s : ℂ, halfIntegralCompletedL hN f s ≠ 0 := by
   obtain ⟨s, hs⟩ := exists_halfIntegralL_ne_zero hN hf
   exact ⟨s, fun h0 ↦ hs (by simp [halfIntegralL_def, h0])⟩
+
 /-- **Phragmén–Lindelöf convexity bound** for $L(s, f)$ on
 $[k/2 - 3/4 - \varepsilon, k/2 + 5/4 + \varepsilon]$. -/
 theorem exists_halfIntegralL_convexity_bound {N k : ℕ} (hN : 1 ≤ N)
@@ -1023,6 +1103,7 @@ theorem exists_halfIntegralL_convexity_bound {N k : ℕ} (hN : 1 ≤ N)
       (mdiff_frickeSlash hN f.holo) (f.frickeSlash_zero_at_imInfty hN) hbd₂ 0 hsN hσ₂
     refine ⟨M, hM, fun t ↦ ?_⟩; have ht := hbd ((σ₂ : ℂ) - (t : ℂ) * I) (by simp)
     rw [hker (frickeSlash N k hN f)] at ht; dsimp [L₂]; rw [frickeCompletedL_def]; exact ht
+
 /-- Polynomial growth bound for $L(s, f)$ on any closed vertical strip. -/
 theorem exists_halfIntegralL_strip_bound {N k : ℕ} (hN : 1 ≤ N)
     (f : HalfIntegralCuspForm N k) (a b : ℝ) :

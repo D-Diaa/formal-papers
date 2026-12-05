@@ -74,11 +74,16 @@ variable {V E V₁ E₁ V₂ E₂ : Type*}
 def IsFinite (G : Graph V E) : Prop := V(G).Finite ∧ E(G).Finite
 
 theorem isFinite_def {G : Graph V E} : IsFinite G ↔ V(G).Finite ∧ E(G).Finite := Iff.rfl
+
 theorem IsFinite.vertexSet_finite {G : Graph V E} (h : IsFinite G) : V(G).Finite := h.1
+
 theorem IsFinite.edgeSet_finite {G : Graph V E} (h : IsFinite G) : E(G).Finite := h.2
+
 @[simp] theorem isFinite_bot : IsFinite (⊥ : Graph V E) := ⟨Set.finite_empty, Set.finite_empty⟩
+
 @[simp] theorem isFinite_noEdge {S : Set V} : IsFinite (_root_.Graph.noEdge S E) ↔ S.Finite := by
   simp [IsFinite]
+
 @[simp] theorem isFinite_banana {u v : V} {F : Set E} :
     IsFinite (_root_.Graph.banana u v F) ↔ F.Finite := by
   simp [IsFinite, (Set.finite_singleton v).insert u]
@@ -135,14 +140,17 @@ def sumGraph (G₁ : Graph V₁ E₁) (G₂ : Graph V₂ E₂) : Graph (V₁ ⊕
 
 @[simp] theorem vertexSet_sumGraph (G₁ : Graph V₁ E₁) (G₂ : Graph V₂ E₂) :
     V(sumGraph G₁ G₂) = Sum.inl '' V(G₁) ∪ Sum.inr '' V(G₂) := by rfl
+
 @[simp] theorem edgeSet_sumGraph (G₁ : Graph V₁ E₁) (G₂ : Graph V₂ E₂) :
     E(sumGraph G₁ G₂) = Sum.inl '' E(G₁) ∪ Sum.inr '' E(G₂) := by rfl
+
 theorem isLink_sumGraph (G₁ : Graph V₁ E₁) (G₂ : Graph V₂ E₂) (e : E₁ ⊕ E₂)
     (x y : V₁ ⊕ V₂) :
     (sumGraph G₁ G₂).IsLink e x y ↔
       (∃ e₁ x₁ y₁, e = Sum.inl e₁ ∧ x = Sum.inl x₁ ∧ y = Sum.inl y₁ ∧ G₁.IsLink e₁ x₁ y₁) ∨
       (∃ e₂ x₂ y₂, e = Sum.inr e₂ ∧ x = Sum.inr x₂ ∧ y = Sum.inr y₂ ∧ G₂.IsLink e₂ x₂ y₂) :=
   Iff.rfl
+
 @[simp] theorem isFinite_sumGraph (G₁ : Graph V₁ E₁) (G₂ : Graph V₂ E₂) :
     IsFinite (sumGraph G₁ G₂) ↔ IsFinite G₁ ∧ IsFinite G₂ := by
   simp only [IsFinite, vertexSet_sumGraph, edgeSet_sumGraph, Set.finite_union,
@@ -309,11 +317,14 @@ def listSumGraph (gs : List (Graph ℕ ℕ)) : Graph (ℕ × ℕ) (ℕ × ℕ) w
 
 theorem mem_vertexSet_listSumGraph (gs : List (Graph ℕ ℕ)) (p : ℕ × ℕ) :
     p ∈ V(listSumGraph gs) ↔ ∃ h : p.1 < gs.length, p.2 ∈ V(gs[p.1]) := Iff.rfl
+
 theorem mem_edgeSet_listSumGraph (gs : List (Graph ℕ ℕ)) (e : ℕ × ℕ) :
     e ∈ E(listSumGraph gs) ↔ ∃ h : e.1 < gs.length, e.2 ∈ E(gs[e.1]) := Iff.rfl
+
 theorem isLink_listSumGraph (gs : List (Graph ℕ ℕ)) (e x y : ℕ × ℕ) :
     (listSumGraph gs).IsLink e x y ↔
       ∃ h : e.1 < gs.length, x.1 = e.1 ∧ y.1 = e.1 ∧ gs[e.1].IsLink e.2 x.2 y.2 := Iff.rfl
+
 theorem isFinite_listSumGraph (gs : List (Graph ℕ ℕ)) :
     IsFinite (listSumGraph gs) ↔ ∀ g ∈ gs, IsFinite g := by
   constructor
@@ -414,8 +425,10 @@ variable {VLab ELab V E V₁ E₁ V₂ E₂ V₃ E₃ VLab' ELab' : Type*}
 
 @[simp] theorem mk_graph (g : Graph V E) (lv : V → VLab) (le : E → ELab) :
     (LabeledGraph.mk g lv le).graph = g := rfl
+
 @[simp] theorem mk_vLabel (g : Graph V E) (lv : V → VLab) (le : E → ELab) :
     (LabeledGraph.mk g lv le).vLabel = lv := rfl
+
 @[simp] theorem mk_eLabel (g : Graph V E) (lv : V → VLab) (le : E → ELab) :
     (LabeledGraph.mk g lv le).eLabel = le := rfl
 
@@ -445,10 +458,14 @@ def empty (s₀ : VLab) (g₀ : ELab) : LabeledGraph VLab ELab ℕ ℕ where
   eLabel _ := g₀
 
 @[simp] theorem empty_graph (s₀ : VLab) (g₀ : ELab) : (empty s₀ g₀).graph = ⊥ := by rfl
+
 @[simp] theorem empty_vLabel (s₀ : VLab) (g₀ : ELab) (v : ℕ) : (empty s₀ g₀).vLabel v = s₀ := by rfl
+
 @[simp] theorem empty_eLabel (s₀ : VLab) (g₀ : ELab) (e : ℕ) : (empty s₀ g₀).eLabel e = g₀ := by rfl
+
 @[simp] theorem isFinite_empty (s₀ : VLab) (g₀ : ELab) : (empty s₀ g₀).IsFinite :=
   PaperLib.Graph.isFinite_bot
+
 @[simp] theorem isEmpty_empty (s₀ : VLab) (g₀ : ELab) : (empty s₀ g₀).IsEmpty := ⟨rfl, rfl⟩
 
 /-- Canonical edgeless single-vertex labeled multigraph at vertex `v : ℕ` labeled `a`. -/
@@ -459,12 +476,16 @@ def singleVertex (v : ℕ) (a : VLab) (g₀ : ELab) : LabeledGraph VLab ELab ℕ
 
 @[simp] theorem singleVertex_graph (v : ℕ) (a : VLab) (g₀ : ELab) :
     (singleVertex v a g₀).graph = _root_.Graph.noEdge {v} ℕ := by rfl
+
 @[simp] theorem singleVertex_vLabel (v : ℕ) (a : VLab) (g₀ : ELab) (x : ℕ) :
     (singleVertex v a g₀).vLabel x = a := by rfl
+
 @[simp] theorem singleVertex_eLabel (v : ℕ) (a : VLab) (g₀ : ELab) (e : ℕ) :
     (singleVertex v a g₀).eLabel e = g₀ := by rfl
+
 @[simp] theorem isFinite_singleVertex (v : ℕ) (a : VLab) (g₀ : ELab) :
     (singleVertex v a g₀).IsFinite := by simp [IsFinite]
+
 @[simp] theorem not_isEmpty_singleVertex (v : ℕ) (a : VLab) (g₀ : ELab) :
     ¬ (singleVertex v a g₀).IsEmpty := fun h ↦ by
   have hv : v ∈ V((singleVertex v a g₀).graph) := by simp
@@ -506,9 +527,11 @@ noncomputable def IsIso.toGraphIso {G : LabeledGraph VLab ELab V₁ E₁}
 theorem IsIso.toGraphIso_vLabel {G : LabeledGraph VLab ELab V₁ E₁}
     {H : LabeledGraph VLab ELab V₂ E₂} (h : G.IsIso H) (v : G.graph.vertexSet) :
     H.vLabel (h.toGraphIso.vertexEquiv v).1 = G.vLabel v.1 := (Classical.choose_spec h).1 v
+
 theorem IsIso.toGraphIso_eLabel {G : LabeledGraph VLab ELab V₁ E₁}
     {H : LabeledGraph VLab ELab V₂ E₂} (h : G.IsIso H) (ed : G.graph.edgeSet) :
     H.eLabel (h.toGraphIso.edgeEquiv ed).1 = G.eLabel ed.1 := (Classical.choose_spec h).2 ed
+
 theorem IsIso.isFinite_iff {G : LabeledGraph VLab ELab V₁ E₁}
     {H : LabeledGraph VLab ELab V₂ E₂} (h : G.IsIso H) : G.IsFinite ↔ H.IsFinite :=
   PaperLib.Graph.Iso.isFinite_iff h.toGraphIso
@@ -542,14 +565,19 @@ def relabel (f : VLab → VLab') (g : ELab → ELab') (G : LabeledGraph VLab ELa
 
 @[simp] theorem relabel_graph (f : VLab → VLab') (g : ELab → ELab')
     (G : LabeledGraph VLab ELab V E) : (G.relabel f g).graph = G.graph := by rfl
+
 @[simp] theorem relabel_vLabel (f : VLab → VLab') (g : ELab → ELab')
     (G : LabeledGraph VLab ELab V E) (v : V) : (G.relabel f g).vLabel v = f (G.vLabel v) := by rfl
+
 @[simp] theorem relabel_eLabel (f : VLab → VLab') (g : ELab → ELab')
     (G : LabeledGraph VLab ELab V E) (e : E) : (G.relabel f g).eLabel e = g (G.eLabel e) := by rfl
+
 @[simp] theorem relabel_id (G : LabeledGraph VLab ELab V E) : G.relabel id id = G := by rfl
+
 @[simp] theorem relabel_comp {VLab'' ELab'' : Type*} (f' : VLab' → VLab'') (g' : ELab' → ELab'')
     (f : VLab → VLab') (g : ELab → ELab') (G : LabeledGraph VLab ELab V E) :
     (G.relabel f g).relabel f' g' = G.relabel (f' ∘ f) (g' ∘ g) := by rfl
+
 @[simp] theorem isFinite_relabel_iff (f : VLab → VLab') (g : ELab → ELab')
     (G : LabeledGraph VLab ELab V E) : (G.relabel f g).IsFinite ↔ G.IsFinite := Iff.rfl
 
@@ -567,10 +595,13 @@ def relabelVertices (f : V → VLab) (G : LabeledGraph VLab ELab V E) :
 
 @[simp] theorem relabelVertices_graph (f : V → VLab) (G : LabeledGraph VLab ELab V E) :
     (G.relabelVertices f).graph = G.graph := by rfl
+
 @[simp] theorem relabelVertices_vLabel (f : V → VLab) (G : LabeledGraph VLab ELab V E) (v : V) :
     (G.relabelVertices f).vLabel v = f v := by rfl
+
 @[simp] theorem relabelVertices_eLabel (f : V → VLab) (G : LabeledGraph VLab ELab V E) (e : E) :
     (G.relabelVertices f).eLabel e = G.eLabel e := by rfl
+
 @[simp] theorem isFinite_relabelVertices_iff (f : V → VLab) (G : LabeledGraph VLab ELab V E) :
     (G.relabelVertices f).IsFinite ↔ G.IsFinite := Iff.rfl
 
@@ -590,12 +621,15 @@ def sumGraph (G₁ : LabeledGraph VLab ELab V₁ E₁) (G₂ : LabeledGraph VLab
 @[simp] theorem sumGraph_graph (G₁ : LabeledGraph VLab ELab V₁ E₁)
     (G₂ : LabeledGraph VLab ELab V₂ E₂) :
     (G₁.sumGraph G₂).graph = PaperLib.Graph.sumGraph G₁.graph G₂.graph := by rfl
+
 @[simp] theorem vLabel_sumGraph (G₁ : LabeledGraph VLab ELab V₁ E₁)
     (G₂ : LabeledGraph VLab ELab V₂ E₂) (v : V₁ ⊕ V₂) :
     (G₁.sumGraph G₂).vLabel v = Sum.elim G₁.vLabel G₂.vLabel v := by rfl
+
 @[simp] theorem eLabel_sumGraph (G₁ : LabeledGraph VLab ELab V₁ E₁)
     (G₂ : LabeledGraph VLab ELab V₂ E₂) (e : E₁ ⊕ E₂) :
     (G₁.sumGraph G₂).eLabel e = Sum.elim G₁.eLabel G₂.eLabel e := by rfl
+
 @[simp] theorem isFinite_sumGraph (G₁ : LabeledGraph VLab ELab V₁ E₁)
     (G₂ : LabeledGraph VLab ELab V₂ E₂) :
     (G₁.sumGraph G₂).IsFinite ↔ G₁.IsFinite ∧ G₂.IsFinite :=
@@ -637,9 +671,11 @@ theorem IsEmpty.sumGraph_left_isIso {E₀ : LabeledGraph VLab ELab V₁ E₁} (h
 theorem IsEmpty.sumGraph_right_isIso (G : LabeledGraph VLab ELab V₁ E₁)
     {E₀ : LabeledGraph VLab ELab V₂ E₂} (hE₀ : E₀.IsEmpty) : (G.sumGraph E₀).IsIso G :=
   isIso_trans (sumGraph_comm_isIso G E₀) (hE₀.sumGraph_left_isIso G)
+
 theorem sumGraph_empty_left_isIso (s₀ : VLab) (g₀ : ELab)
     (G : LabeledGraph VLab ELab V₁ E₁) : ((empty s₀ g₀).sumGraph G).IsIso G :=
   (isEmpty_empty s₀ g₀).sumGraph_left_isIso G
+
 theorem sumGraph_empty_right_isIso (G : LabeledGraph VLab ELab V₁ E₁)
     (s₀ : VLab) (g₀ : ELab) : (G.sumGraph (empty s₀ g₀)).IsIso G :=
   (isEmpty_empty s₀ g₀).sumGraph_right_isIso G
@@ -656,18 +692,22 @@ def listSumGraph (gs : List (LabeledGraph VLab ELab ℕ ℕ)) (s₀ : VLab) (g�
     (g₀ : ELab) :
     (listSumGraph gs s₀ g₀).graph = PaperLib.Graph.listSumGraph (gs.map LabeledGraph.graph) := by
   rfl
+
 @[simp] theorem vLabel_listSumGraph_of_lt {gs : List (LabeledGraph VLab ELab ℕ ℕ)}
     {s₀ : VLab} {g₀ : ELab} {p : ℕ × ℕ} (hp : p.1 < gs.length) :
     (listSumGraph gs s₀ g₀).vLabel p = gs[p.1].vLabel p.2 := by
   simp [listSumGraph, hp]
+
 @[simp] theorem eLabel_listSumGraph_of_lt {gs : List (LabeledGraph VLab ELab ℕ ℕ)}
     {s₀ : VLab} {g₀ : ELab} {e : ℕ × ℕ} (he : e.1 < gs.length) :
     (listSumGraph gs s₀ g₀).eLabel e = gs[e.1].eLabel e.2 := by
   simp [listSumGraph, he]
+
 theorem isFinite_listSumGraph (gs : List (LabeledGraph VLab ELab ℕ ℕ))
     (s₀ : VLab) (g₀ : ELab) : (listSumGraph gs s₀ g₀).IsFinite ↔ ∀ g ∈ gs, g.IsFinite := by
   simp only [IsFinite, listSumGraph_graph, PaperLib.Graph.isFinite_listSumGraph, List.mem_map]
   exact ⟨fun h g hg ↦ h g.graph ⟨g, hg, rfl⟩, fun h _ ⟨g, hg, heq⟩ ↦ heq ▸ h g hg⟩
+
 theorem listSumGraph_nil_isEmpty (s₀ : VLab) (g₀ : ELab) :
     (listSumGraph ([] : List (LabeledGraph VLab ELab ℕ ℕ)) s₀ g₀).IsEmpty := by
   refine ⟨?_, ?_⟩ <;> ext ⟨i, x⟩ <;>

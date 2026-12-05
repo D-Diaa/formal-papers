@@ -48,6 +48,7 @@ namespace AlgebraicGeometry
 section PuiseuxRoots
 
 private noncomputable abbrev PlaneGerm := analyticGerms ℂ (0 : Fin 2 → ℂ)
+
 private noncomputable abbrev LineGerm := analyticGerms ℂ (0 : ℂ)
 
 /-- Analytic germ representation of `planeCoordGerm i`. -/

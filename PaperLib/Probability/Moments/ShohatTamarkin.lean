@@ -848,9 +848,13 @@ lemma oneZeroZeroOneSeq_def (n : ℕ) :
     oneZeroZeroOneSeq n = match n with | 0 => 1 | 3 => 1 | _ => 0 := rfl
 
 @[simp, grind =] theorem oneZeroZeroOneSeq_zero : oneZeroZeroOneSeq 0 = 1 := rfl
+
 @[simp, grind =] theorem oneZeroZeroOneSeq_one : oneZeroZeroOneSeq 1 = 0 := rfl
+
 @[simp, grind =] theorem oneZeroZeroOneSeq_two : oneZeroZeroOneSeq 2 = 0 := rfl
+
 @[simp, grind =] theorem oneZeroZeroOneSeq_three : oneZeroZeroOneSeq 3 = 1 := rfl
+
 @[simp, grind =] theorem oneZeroZeroOneSeq_add_four (n : ℕ) : oneZeroZeroOneSeq (n + 4) = 0 := rfl
 
 /-- The order-$1$ Hankel determinant of `oneZeroZeroOneSeq` equals $1$. -/

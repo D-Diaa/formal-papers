@@ -238,9 +238,11 @@ theorem toLinearMap_injective :
   fun _ _ h ↦ ext fun m ↦ LinearMap.congr_fun h m
 
 @[simp, grind =] theorem coe_toLinearMap (f : LeftComodHom R C M N) : ⇑f.toLinearMap = f := (rfl)
+
 @[simp] theorem map_lcoact_apply (f : LeftComodHom R C M N) (m : M) :
     f.toLinearMap.lTensor C (LeftComodule.lcoact (R := R) (C := C) m) =
       LeftComodule.lcoact (R := R) (C := C) (f m) := LinearMap.congr_fun f.map_lcoact' m
+
 @[simp, grind =] theorem id_apply (m : M) : id R C M m = m := (rfl)
 
 /-- Composition of left comodule morphisms. -/
@@ -253,8 +255,11 @@ theorem toLinearMap_injective :
 
 @[simp, grind =] theorem comp_apply (g : LeftComodHom R C N P) (f : LeftComodHom R C M N) (m : M) :
     g.comp f m = g (f m) := (rfl)
+
 @[simp] theorem id_comp (f : LeftComodHom R C M N) : (id R C N).comp f = f := ext fun _ ↦ rfl
+
 @[simp] theorem comp_id (f : LeftComodHom R C M N) : f.comp (id R C M) = f := ext fun _ ↦ rfl
+
 @[simp] theorem comp_assoc {Q : Type*} [AddCommMonoid Q] [Module R Q] [LeftComodule R C Q]
     (h : LeftComodHom R C P Q) (g : LeftComodHom R C N P) (f : LeftComodHom R C M N) :
     (h.comp g).comp f = h.comp (g.comp f) := ext fun _ ↦ rfl
@@ -274,7 +279,9 @@ instance instSMul : SMul R (LeftComodHom R C M N) :=
                map_lcoact' := by ext m; simp [LinearMap.lTensor_smul, map_lcoact_apply] }⟩
 
 @[simp] theorem zero_apply (m : M) : (0 : LeftComodHom R C M N) m = 0 := (rfl)
+
 @[simp] theorem add_apply (f g : LeftComodHom R C M N) (m : M) : (f + g) m = f m + g m := (rfl)
+
 @[simp] theorem smul_apply (r : R) (f : LeftComodHom R C M N) (m : M) : (r • f) m = r • f m := (rfl)
 
 /-- `AddCommMonoid` instance on `LeftComodHom R C M N`. -/
@@ -332,8 +339,11 @@ instance instSemiring : Semiring (LeftComodEnd R C M) where
   right_distrib _ _ _ := LeftComodHom.ext fun _ ↦ rfl
 
 @[simp] theorem one_apply (m : M) : (1 : LeftComodEnd R C M) m = m := (rfl)
+
 @[simp] theorem mul_apply (f g : LeftComodEnd R C M) (m : M) : (f * g) m = f (g m) := (rfl)
+
 @[simp] theorem one_toLinearMap : (1 : LeftComodEnd R C M).toLinearMap = 1 := (rfl)
+
 @[simp] theorem mul_toLinearMap (f g : LeftComodEnd R C M) :
     (f * g).toLinearMap = f.toLinearMap * g.toLinearMap := (rfl)
 
@@ -350,6 +360,7 @@ instance instAlgebra : Algebra R (LeftComodEnd R C M) where
 
 @[simp] theorem algebraMap_apply (r : R) (m : M) :
     algebraMap R (LeftComodEnd R C M) r m = r • m := (rfl)
+
 @[simp] theorem pow_toLinearMap (f : LeftComodEnd R C M) (n : ℕ) :
     (f ^ n).toLinearMap = f.toLinearMap ^ n := by
   induction n with | zero => simp | succ n ih => rw [pow_succ, pow_succ, mul_toLinearMap, ih]
@@ -380,6 +391,7 @@ instance instRing : Ring (LeftComodEnd R C M) where
   sub_eq_add_neg _ _ := rfl
 
 @[simp] theorem neg_apply (f : LeftComodEnd R C M) (m : M) : (-f) m = -f m := (rfl)
+
 @[simp] theorem sub_apply (f g : LeftComodEnd R C M) (m : M) : (f - g) m = f m - g m :=
   (sub_eq_add_neg (f m) (g m)).symm
 

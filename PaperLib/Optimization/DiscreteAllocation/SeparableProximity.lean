@@ -36,6 +36,7 @@ namespace Optimization
 
 private def pairUpd {ι α : Type*} [DecidableEq ι] (i j : ι) (a b : α) (y : ι → α)
     (k : ι) : α := if k = i then a else if k = j then b else y k
+
 private lemma sum_pairUpd {ι α β : Type*} [Fintype ι] [DecidableEq ι] [AddCommGroup β]
     {i j : ι} (hij : i ≠ j) (g : ι → α → β) (y : ι → α) (a b : α) :
     ∑ k : ι, g k (pairUpd i j a b y k) =
@@ -45,13 +46,16 @@ private lemma sum_pairUpd {ι α β : Type*} [Fintype ι] [DecidableEq ι] [AddC
     Finset.mem_univ j⟩), Finset.sum_eq_zero fun k hk ↦ by simp [pairUpd, (Finset.mem_erase.mp
       (Finset.mem_erase.mp hk).2).1, (Finset.mem_erase.mp hk).1], add_zero]
   simp [pairUpd, hij.symm, sub_eq_add_neg, add_assoc, add_left_comm]
+
 private lemma sum_pairUpd_eq {ι α : Type*} [Fintype ι] [DecidableEq ι] [AddCommGroup α]
     {i j : ι} (hij : i ≠ j) {y : ι → α} {a b : α} (hab : a + b = y i + y j) :
     ∑ k : ι, pairUpd i j a b y k = ∑ k : ι, y k := by
   rw [sum_pairUpd hij (fun _ v ↦ v) y a b, sub_add_sub_comm, hab, sub_self, zero_add]
+
 private lemma eq_floor_or_ceil {m : ℤ} {x : ℝ} (h : |(m : ℝ) - x| < 1) : m = ⌊x⌋ ∨ m = ⌈x⌉ := by
   rw [abs_lt] at h; exact (le_total (m : ℝ) x).imp (fun hle ↦ (Int.floor_eq_iff.mpr
     ⟨hle, by linarith⟩).symm) fun hge ↦ (Int.ceil_eq_iff.mpr ⟨by linarith, hge⟩).symm
+
 private lemma conv_slope_le {S : Set ℝ} {g : ℝ → ℝ} (hg : ConvexOn ℝ S g) {x₁ x₂ y₁ y₂ : ℝ}
     (hx₁ : x₁ ∈ S) (hx₂ : x₂ ∈ S) (hy₁ : y₁ ∈ S) (hy₂ : y₂ ∈ S) (hx : x₁ < x₂) (hy : y₁ < y₂)
     (h1 : x₁ ≤ y₁) (h2 : x₂ ≤ y₂) : slope g x₁ x₂ ≤ slope g y₁ y₂ := by
@@ -59,6 +63,7 @@ private lemma conv_slope_le {S : Set ℝ} {g : ℝ → ℝ} (hg : ConvexOn ℝ S
     ⟨hy₂, (hx.trans h).ne'⟩ h.le).trans ((eq_or_lt_of_le h1).elim (· ▸ le_rfl) fun h ↦ ?_)
   rw [slope_comm g x₁ y₂, slope_comm g y₁ y₂]
   exact hg.slope_mono hy₂ ⟨hx₁, (hx.trans_le h2).ne⟩ ⟨hy₁, hy.ne⟩ h.le
+
 private lemma conc_slope_le {S : Set ℝ} {g : ℝ → ℝ} (hg : ConcaveOn ℝ S g) {x₁ x₂ y₁ y₂ : ℝ}
     (hx₁ : x₁ ∈ S) (hx₂ : x₂ ∈ S) (hy₁ : y₁ ∈ S) (hy₂ : y₂ ∈ S) (hx : x₁ < x₂) (hy : y₁ < y₂)
     (h1 : x₁ ≤ y₁) (h2 : x₂ ≤ y₂) : slope g y₁ y₂ ≤ slope g x₁ x₂ := by
@@ -71,21 +76,26 @@ variable {ι : Type*}
 /-- Feasible integer box-simplex `{y : ι → ℤ | (∀ i, 0 ≤ y i ∧ y i ≤ M i) ∧ ∑ i, y i = K}`. -/
 def simplexIntegerSet [Fintype ι] (M : ι → ℕ) (K : ℕ) : Set (ι → ℤ) :=
   {y | (∀ i, 0 ≤ y i ∧ y i ≤ (M i : ℤ)) ∧ ∑ i : ι, y i = (K : ℤ)}
+
 theorem simplexIntegerSet_def [Fintype ι] (M : ι → ℕ) (K : ℕ) : simplexIntegerSet M K =
     {y | (∀ i, 0 ≤ y i ∧ y i ≤ (M i : ℤ)) ∧ ∑ i : ι, y i = (K : ℤ)} := by rfl
+
 @[simp, grind =] theorem mem_simplexIntegerSet_iff [Fintype ι] {M : ι → ℕ} {K : ℕ} {y : ι → ℤ} :
     y ∈ simplexIntegerSet M K ↔ (∀ i, 0 ≤ y i ∧ y i ≤ (M i : ℤ)) ∧ ∑ i : ι, y i = K := by rfl
 
 /-- The integer rounding deficit `K - ∑ i, ⌊y' i⌋` of `y' : ι → ℝ` against budget `K : ℕ`. -/
 noncomputable def roundingDeficit [Fintype ι] (K : ℕ) (y' : ι → ℝ) : ℤ := (K : ℤ) - ∑ i, ⌊y' i⌋
+
 theorem roundingDeficit_def [Fintype ι] (K : ℕ) (y' : ι → ℝ) :
     roundingDeficit K y' = (K : ℤ) - ∑ i : ι, ⌊y' i⌋ := by rfl
 
 /-- Predicate asserting `S` has size `s` and fractional parts at least those outside `S`. -/
 def IsTopFractionalSubset (y' : ι → ℝ) (s : ℕ) (S : Finset ι) : Prop :=
   S.card = s ∧ ∀ i ∈ S, ∀ j ∉ S, y' j - (⌊y' j⌋ : ℝ) ≤ y' i - (⌊y' i⌋ : ℝ)
+
 theorem isTopFractionalSubset_def (y' : ι → ℝ) (s : ℕ) (S : Finset ι) : IsTopFractionalSubset
     y' s S = (S.card = s ∧ ∀ i ∈ S, ∀ j ∉ S, y' j - (⌊y' j⌋ : ℝ) ≤ y' i - (⌊y' i⌋ : ℝ)) := by rfl
+
 @[simp, grind =] theorem isTopFractionalSubset_iff {y' : ι → ℝ} {s : ℕ} {S : Finset ι} :
     IsTopFractionalSubset y' s S ↔
       S.card = s ∧ ∀ i ∈ S, ∀ j ∉ S, y' j - (⌊y' j⌋ : ℝ) ≤ y' i - (⌊y' i⌋ : ℝ) := by rfl
@@ -93,8 +103,10 @@ theorem isTopFractionalSubset_def (y' : ι → ℝ) (s : ℕ) (S : Finset ι) : 
 /-- Rounding of `y' : ι → ℝ` taking `⌈y' i⌉` on `i ∈ S` and `⌊y' i⌋` on `i ∉ S`. -/
 noncomputable def simplexRound [DecidableEq ι] (y' : ι → ℝ) (S : Finset ι) (i : ι) : ℤ :=
   if i ∈ S then ⌈y' i⌉ else ⌊y' i⌋
+
 theorem simplexRound_def [DecidableEq ι] (y' : ι → ℝ) (S : Finset ι) :
     simplexRound y' S = fun i ↦ if i ∈ S then ⌈y' i⌉ else ⌊y' i⌋ := by rfl
+
 @[simp, grind =] theorem simplexRound_apply [DecidableEq ι] (y' : ι → ℝ) (S : Finset ι) (i : ι) :
     simplexRound y' S i = if i ∈ S then ⌈y' i⌉ else ⌊y' i⌋ := by rfl
 
@@ -130,13 +142,17 @@ theorem roundingDeficit_le_card [Fintype ι] {K : ℕ} {y' : ι → ℝ}
     nsmul_eq_mul, mul_one] at h1
   refine Int.toNat_le.mpr (Int.cast_le (R := ℝ).mp ?_)
   rw [roundingDeficit_def]; push_cast; linarith
+
 private lemma ceil_eq_floor_add_one {x : ℝ} (hx : 0 < x - (⌊x⌋ : ℝ)) : ⌈x⌉ = ⌊x⌋ + 1 :=
   le_antisymm (Int.ceil_le_floor_add_one x) (by have := Int.lt_ceil.mpr (sub_pos.mp hx); omega)
+
 private lemma abs_floor_sub_eq {x : ℝ} : |(⌊x⌋ : ℝ) - x| = x - (⌊x⌋ : ℝ) := by
   rw [abs_of_nonpos (by linarith [Int.floor_le x])]; ring
+
 private lemma abs_ceil_sub_eq {x : ℝ} (hx : 0 < x - (⌊x⌋ : ℝ)) :
     |(⌈x⌉ : ℝ) - x| = 1 - (x - (⌊x⌋ : ℝ)) := by rw [ceil_eq_floor_add_one hx,
   abs_of_nonneg (by push_cast; linarith [Int.lt_floor_add_one x])]; push_cast; ring
+
 private lemma pos_fract_on_top [Fintype ι] {K : ℕ} {y' : ι → ℝ} {S : Finset ι}
     (hysum : ∑ i : ι, y' i = (K : ℝ)) (hS : IsTopFractionalSubset y'
       (roundingDeficit K y').toNat S) : ∀ i ∈ S, 0 < y' i - (⌊y' i⌋ : ℝ) := by
@@ -183,12 +199,14 @@ theorem simplexRound_le_K [Fintype ι] [DecidableEq ι] {K : ℕ} {y' : ι → �
   have hceil : ⌈y' i⌉ ≤ (K : ℤ) := Int.ceil_le.mpr
     (by exact_mod_cast (Finset.single_le_sum (fun j _ ↦ hy'0 j) (Finset.mem_univ i)).trans hysum)
   rw [simplexRound_apply]; split_ifs; exacts [hceil, (Int.floor_le_ceil _).trans hceil]
+
 private lemma rpow_add_nat_sub_ge {a q : ℝ} (ha : 0 ≤ a) (hq : 1 ≤ q) (m : ℕ) :
     (m : ℝ) ≤ (a + (m : ℝ)) ^ q - a ^ q := by
   have hm : (m : ℝ) ≤ (m : ℝ) ^ q := by
     rcases eq_or_ne m 0 with rfl | hm0; · simp [Real.zero_rpow (by linarith : q ≠ 0)]
     simpa using Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast Nat.pos_of_ne_zero hm0) hq
   linarith [Real.add_rpow_le_rpow_add ha (Nat.cast_nonneg m) hq]
+
 private lemma int_abs_sub_rpow_ge {x q : ℝ} (hq : 1 ≤ q) (y : ℤ) :
     ((y : ℝ) ≤ ⌊x⌋ ∧ (x - (⌊x⌋ : ℝ)) ^ q + ((⌊x⌋ : ℝ) - y) ≤ |(y : ℝ) - x| ^ q) ∨
     ((⌊x⌋ : ℝ) + 1 ≤ y ∧
@@ -300,6 +318,7 @@ private lemma one_sided_of_no_opp {ι : Type*} {a b : ι → ℝ}
     (h : ¬ ∃ i j : ι, a i ≤ b i - 1 ∧ b j + 1 ≤ a j) :
     (∀ i, a i < b i + 1) ∨ (∀ i, b i - 1 < a i) := by
   by_contra hnot; push Not at hnot; obtain ⟨⟨j, hj⟩, ⟨i, hi⟩⟩ := hnot; exact h ⟨i, j, hi, hj⟩
+
 private lemma prox_of_no_opp {ι : Type*} [Fintype ι] {a b : ι → ℝ}
     (hsum : ∑ i : ι, a i = ∑ i : ι, b i) (h : ¬ ∃ i j : ι, a i ≤ b i - 1 ∧ b j + 1 ≤ a j)
     (hcard : 2 ≤ Fintype.card ι) (i : ι) : |a i - b i| < (Fintype.card ι : ℝ) - 1 := by
@@ -325,8 +344,10 @@ variable {ι : Type*}
 /-- Continuous box-simplex `{y : ι → ℝ | (∀ i, 0 ≤ y i ∧ y i ≤ J i) ∧ ∑ i, y i = b}`. -/
 def continuousBoxSimplex [Fintype ι] (J : ι → ℝ) (b : ℝ) : Set (ι → ℝ) :=
   {y | (∀ i, 0 ≤ y i ∧ y i ≤ J i) ∧ ∑ i : ι, y i = b}
+
 theorem continuousBoxSimplex_def [Fintype ι] (J : ι → ℝ) (b : ℝ) :
     continuousBoxSimplex J b = {y | (∀ i, 0 ≤ y i ∧ y i ≤ J i) ∧ ∑ i : ι, y i = b} := by rfl
+
 @[simp, grind =] theorem mem_continuousBoxSimplex_iff [Fintype ι] {J : ι → ℝ} {b : ℝ}
     {y : ι → ℝ} :
     y ∈ continuousBoxSimplex J b ↔ (∀ i, 0 ≤ y i ∧ y i ≤ J i) ∧ ∑ i : ι, y i = b := by rfl
@@ -342,6 +363,7 @@ theorem nonempty_continuousBoxSimplex [Fintype ι] {J : ι → ℝ} {b : ℝ} (h
   exact ⟨fun i ↦ (b / ∑ k : ι, J k) * J i, mem_continuousBoxSimplex_iff.mpr ⟨fun i ↦
     ⟨mul_nonneg (div_nonneg hb0 hpos.le) (hJ0 i), mul_le_of_le_one_left (hJ0 i)
       ((div_le_one hpos).mpr hbJ)⟩, by rw [← Finset.mul_sum]; field_simp [hpos.ne']⟩⟩
+
 private lemma deriv_nonneg_on_max {b M : ℝ} {g dg : ℝ → ℝ} (hb0 : 0 < b) (hbM : b ≤ M)
     (hconc : StrictConcaveOn ℝ (Icc 0 b) g) (hmax : IsMaxOn g (Icc 0 b) b)
     (hderiv : ∀ u ∈ Icc 0 M, HasDerivWithinAt g (dg u) (Icc 0 M) u)
@@ -357,6 +379,7 @@ private lemma deriv_nonneg_on_max {b M : ℝ} {g dg : ℝ → ℝ} (hb0 : 0 < b)
     ((hderiv u (hsub hu)).mono hsub)
   rw [slope_def_field] at hsl
   exact (div_nonneg (sub_nonneg.mpr (hmax hu)) (sub_nonneg.mpr hub.le)).trans hsl
+
 private lemma conc_step_gt_deriv {b : ℝ} {g dg : ℝ → ℝ} (hconc : StrictConcaveOn ℝ (Icc 0 b) g)
     (hd : ∀ u ∈ Icc 0 b, HasDerivWithinAt g (dg u) (Icc 0 b) u) {u w : ℝ} (hu0 : 0 ≤ u)
     (huw : u + 1 ≤ w) (hwb : w ≤ b) : dg w < g (u + 1) - g u := by
@@ -368,6 +391,7 @@ private lemma conc_step_gt_deriv {b : ℝ} {g dg : ℝ → ℝ} (hconc : StrictC
   have hsl := hconc.lt_slope_of_hasDerivWithinAt hu1 hw hlt (hd w hw)
   have hm := conc_slope_le hconc.concaveOn hu hu1 hu1 hw (by linarith) hlt (by linarith) hlt.le
   simp only [slope_def_field, add_sub_cancel_left, div_one] at hsl hm; linarith
+
 private lemma conc_deriv_gt_step {b : ℝ} {g dg : ℝ → ℝ} (hconc : StrictConcaveOn ℝ (Icc 0 b) g)
     (hd : ∀ u ∈ Icc 0 b, HasDerivWithinAt g (dg u) (Icc 0 b) u) {w v : ℝ} (hw0 : 0 ≤ w)
     (hwv : w ≤ v - 1) (hvb : v ≤ b) : g v - g (v - 1) < dg w := by
@@ -379,6 +403,7 @@ private lemma conc_deriv_gt_step {b : ℝ} {g dg : ℝ → ℝ} (hconc : StrictC
   have hsl := hconc.slope_lt_of_hasDerivWithinAt hw hv1 hlt (hd w hw)
   have hm := conc_slope_le hconc.concaveOn hw hv1 hv1 hv hlt (by linarith) hlt.le (by linarith)
   simp only [slope_def_field, sub_sub_cancel, div_one] at hsl hm; linarith
+
 private lemma kkt_marginal_le [Fintype ι] {M : ι → ℕ} {J : ι → ℝ} {R dR : ι → ℝ → ℝ} {K : ℕ}
     (hJ : ∀ i, 0 ≤ J i ∧ J i ≤ (M i : ℝ))
     (hR_deriv : ∀ i, ∀ u ∈ Icc 0 (M i : ℝ), HasDerivWithinAt (R i) (dR i u) (Icc 0 (M i : ℝ)) u)
@@ -497,24 +522,30 @@ section StrictConvexDualProximity
 variable {ι : Type*}
 /-- Continuous nonnegative simplex `{x : ι → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = b}`. -/
 def nonnegSimplex [Fintype ι] (b : ℝ) : Set (ι → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i : ι, x i = b}
+
 theorem nonnegSimplex_def [Fintype ι] (b : ℝ) :
     nonnegSimplex b = {x | (∀ i, 0 ≤ x i) ∧ ∑ i : ι, x i = b} := by rfl
+
 @[simp, grind =] theorem mem_nonnegSimplex_iff [Fintype ι] {b : ℝ} {x : ι → ℝ} :
     x ∈ nonnegSimplex b ↔ (∀ i, 0 ≤ x i) ∧ ∑ i : ι, x i = b := by rfl
 
 /-- Integer nonnegative simplex `{m : ι → ℤ | (∀ i, 0 ≤ m i) ∧ ∑ i, m i = K}`. -/
 def nonnegIntegerSimplex [Fintype ι] (K : ℕ) : Set (ι → ℤ) :=
   {m | (∀ i, 0 ≤ m i) ∧ ∑ i : ι, m i = (K : ℤ)}
+
 theorem nonnegIntegerSimplex_def [Fintype ι] (K : ℕ) :
     nonnegIntegerSimplex K = {m | (∀ i, 0 ≤ m i) ∧ ∑ i : ι, m i = (K : ℤ)} := by rfl
+
 @[simp, grind =] theorem mem_nonnegIntegerSimplex_iff [Fintype ι] {K : ℕ} {m : ι → ℤ} :
     m ∈ nonnegIntegerSimplex K ↔ (∀ i, 0 ≤ m i) ∧ ∑ i : ι, m i = (K : ℤ) := by rfl
+
 private lemma conv_mid_lt {g : ℝ → ℝ} (hg : StrictConvexOn ℝ univ g) (u : ℝ) :
     g (u + 1 / 2) < (1 / 2 : ℝ) * g u + (1 / 2 : ℝ) * g (u + 1) := by
   have hs := hg.2 (mem_univ u) (mem_univ (u + 1)) (by linarith)
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
   rw [show (1 / 2 : ℝ) • u + (1 / 2 : ℝ) • (u + 1) = u + 1 / 2 by simp [smul_eq_mul]; ring] at hs
   simpa [smul_eq_mul] using hs
+
 private lemma conv_step_lt {g : ℝ → ℝ} (hg : StrictConvexOn ℝ univ g) {u w : ℝ}
     (huw : u + 1 ≤ w) : g (u + 1) - g u < 2 * (g w - g (w - 1 / 2)) := by
   have hmid := conv_mid_lt hg (w - 1)
@@ -522,6 +553,7 @@ private lemma conv_step_lt {g : ℝ → ℝ} (hg : StrictConvexOn ℝ univ g) {u
   have hm := conv_slope_le hg.convexOn (mem_univ u) (mem_univ (u + 1)) (mem_univ (w - 1))
     (mem_univ w) (by linarith) (by linarith) (by linarith) (by linarith)
   simp only [slope_def_field, add_sub_cancel_left, sub_sub_cancel, div_one] at hm; linarith
+
 private lemma conv_half_lt {g : ℝ → ℝ} (hg : StrictConvexOn ℝ univ g) {w v : ℝ}
     (hwv : w ≤ v - 1) : 2 * (g (w + 1 / 2) - g w) < g v - g (v - 1) := by
   have hmid := conv_mid_lt hg w
@@ -589,26 +621,31 @@ end StrictConvexDualProximity
 noncomputable def cubicQuarticCounterObj (i : Fin 3) (x : ℝ) : ℝ :=
   if i = 0 then (x - 11 / 10) ^ 2
   else 100 * ((3 / 2 - x) ^ 4 + (46296 / 10000 : ℝ) * x) + x ^ 2 / 10
+
 theorem cubicQuarticCounterObj_def (i : Fin 3) : cubicQuarticCounterObj i = fun x ↦
     if i = 0 then (x - 11 / 10) ^ 2
     else 100 * ((3 / 2 - x) ^ 4 + (46296 / 10000 : ℝ) * x) + x ^ 2 / 10 := by rfl
+
 @[simp, grind =] theorem cubicQuarticCounterObj_apply (i : Fin 3) (x : ℝ) :
     cubicQuarticCounterObj i x = if i = 0 then (x - 11 / 10) ^ 2
       else 100 * ((3 / 2 - x) ^ 4 + (46296 / 10000 : ℝ) * x) + x ^ 2 / 10 := by rfl
 
 /-- Continuous minimizer `![11 / 10, 9 / 20, 9 / 20]` on `Optimization.nonnegSimplex 2`. -/
 noncomputable def cubicQuarticCounterCont : Fin 3 → ℝ := ![11 / 10, 9 / 20, 9 / 20]
+
 theorem cubicQuarticCounterCont_def :
     cubicQuarticCounterCont = ![11 / 10, 9 / 20, 9 / 20] := by rfl
 
 /-- Integer minimizer `![0, 1, 1]` on `Optimization.nonnegIntegerSimplex 2`. -/
 def cubicQuarticCounterInt : Fin 3 → ℤ := ![0, 1, 1]
+
 theorem cubicQuarticCounterInt_def : cubicQuarticCounterInt = ![0, 1, 1] := by rfl
 
 private lemma hasDerivAt_quadShift (c a u : ℝ) :
     HasDerivAt (fun x : ℝ ↦ c * (x - a) ^ 2) (2 * c * (u - a)) u := by
   refine (((hasDerivAt_pow 2 (u - a)).comp u ((hasDerivAt_id u).sub_const a)).const_mul
     c).congr_deriv ?_; ring
+
 private lemma hasDerivAt_cubicQuartic12 {i : Fin 3} (hi : i ≠ 0) (u : ℝ) :
     HasDerivAt (cubicQuarticCounterObj i)
       (100 * (-4 * (3 / 2 - u) ^ 3 + (46296 / 10000 : ℝ)) + u / 5) u := by
@@ -618,6 +655,7 @@ private lemma hasDerivAt_cubicQuartic12 {i : Fin 3} (hi : i ≠ 0) (u : ℝ) :
     (by simpa using (hasDerivAt_const u (3 / 2 : ℝ)).fun_sub (hasDerivAt_id u))
   refine (((h1.fun_add (by simpa using (hasDerivAt_id u).const_mul (46296 / 10000 : ℝ))).const_mul
     100).fun_add (by simpa using (hasDerivAt_pow 2 u).div_const (10 : ℝ))).congr_deriv ?_; ring
+
 private lemma strictConvexOn_cubicQuartic12 {i : Fin 3} (hi : i ≠ 0) :
     StrictConvexOn ℝ univ (cubicQuarticCounterObj i) := by
   have hder := hasDerivAt_cubicQuartic12 hi
@@ -715,10 +753,13 @@ theorem cubicQuarticCounterInt_ne_floor_ceil :
 /-- Non-degenerate unimodal quadratic family on `Fin 2` witnessing joint satisfiability. -/
 noncomputable def unimodalFin2WitnessObj (i : Fin 2) (x : ℝ) : ℝ :=
   if i = 0 then -2 * (x - 2) ^ 2 else -(x - 3) ^ 2
+
 theorem unimodalFin2WitnessObj_def (i : Fin 2) : unimodalFin2WitnessObj i =
     fun x ↦ if i = 0 then -2 * (x - 2) ^ 2 else -(x - 3) ^ 2 := by rfl
+
 @[simp, grind =] theorem unimodalFin2WitnessObj_apply (i : Fin 2) (x : ℝ) :
     unimodalFin2WitnessObj i x = if i = 0 then -2 * (x - 2) ^ 2 else -(x - 3) ^ 2 := by rfl
+
 private lemma strictConcaveOn_negQuad {s : Set ℝ} (hs : Convex ℝ s) {c d : ℝ} (hc : 0 < c) :
     StrictConcaveOn ℝ s (fun x : ℝ ↦ -c * (x - d) ^ 2) :=
   ⟨hs, fun x _ y _ hxy a b ha hb hab ↦ by

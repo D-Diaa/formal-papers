@@ -112,12 +112,15 @@ theorem isC0Kernel_iff (k : X → X → ℝ) : IsC0Kernel k ↔ Continuous (uncu
 
 /-- Joint continuity of a $C_0$-kernel. -/
 theorem IsC0Kernel.continuous {k : X → X → ℝ} (hk : IsC0Kernel k) : Continuous (uncurry k) := hk.1
+
 /-- Sectionwise continuity of a $C_0$-kernel. -/
 theorem IsC0Kernel.continuous_section {k : X → X → ℝ} (hk : IsC0Kernel k) (x : X) :
     Continuous (k x) := hk.1.comp (continuous_const.prodMk continuous_id)
+
 /-- Each section `k x` of a $C_0$-kernel tends to `0` along `cocompact X`. -/
 theorem IsC0Kernel.tendsto_cocompact {k : X → X → ℝ} (hk : IsC0Kernel k) (x : X) :
     Tendsto (k x) (cocompact X) (𝓝 0) := hk.2.1 x
+
 /-- Diagonal boundedness above of a $C_0$-kernel. -/
 theorem IsC0Kernel.bddAbove_diag {k : X → X → ℝ} (hk : IsC0Kernel k) :
     BddAbove (Set.range fun x : X ↦ k x x) := hk.2.2
@@ -166,6 +169,7 @@ theorem isC0UniversalKernel_iff (k : X → X → ℝ) : IsC0UniversalKernel k �
 /-- Underlying `IsC0Kernel` property of a $C_0$-universal kernel. -/
 theorem IsC0UniversalKernel.isC0Kernel {k : X → X → ℝ} (hk : IsC0UniversalKernel k) :
     IsC0Kernel k := hk.1
+
 /-- Density of the span of sections of a $C_0$-universal kernel in `C₀(X, ℝ)`. -/
 theorem IsC0UniversalKernel.dense_span {k : X → X → ℝ} (hk : IsC0UniversalKernel k) :
     Dense (Submodule.span ℝ {f : C₀(X, ℝ) | ∃ x, ⇑f = k x} : Set C₀(X, ℝ)) := hk.2

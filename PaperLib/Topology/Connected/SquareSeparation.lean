@@ -70,47 +70,63 @@ lemma mem_planarUnitSquare_iff {p : ℝ × ℝ} :
 
 /-- The unit square `planarUnitSquare` is compact. -/
 lemma isCompact_planarUnitSquare : IsCompact planarUnitSquare := isCompact_Icc.prod isCompact_Icc
+
 /-- The unit square `planarUnitSquare` is closed. -/
 lemma isClosed_unitSquare : IsClosed planarUnitSquare := isCompact_planarUnitSquare.isClosed
+
 /-- The unit square `planarUnitSquare` is connected. -/
 lemma isConnected_unitSquare : IsConnected planarUnitSquare :=
   (isConnected_Icc zero_le_one).prod (isConnected_Icc zero_le_one)
+
 /-- The unit square `planarUnitSquare` is convex. -/
 lemma convex_unitSquare : Convex ℝ planarUnitSquare :=
   (convex_Icc (0 : ℝ) 1).prod (convex_Icc (0 : ℝ) 1)
+
 /-- The unit square `planarUnitSquare` is nonempty. -/
 lemma unitSquare_nonempty : planarUnitSquare.Nonempty := isConnected_unitSquare.nonempty
 
 /-- The left vertical side $\{0\} \times [0, 1]$ of `planarUnitSquare`. -/
 def unitSquareLeft : Set (ℝ × ℝ) := {(0 : ℝ)} ×ˢ Icc (0 : ℝ) 1
+
 /-- The right vertical side $\{1\} \times [0, 1]$ of `planarUnitSquare`. -/
 def unitSquareRight : Set (ℝ × ℝ) := {(1 : ℝ)} ×ˢ Icc (0 : ℝ) 1
+
 /-- The bottom horizontal side $[0, 1] \times \{0\}$ of `planarUnitSquare`. -/
 def unitSquareBottom : Set (ℝ × ℝ) := Icc (0 : ℝ) 1 ×ˢ {(0 : ℝ)}
+
 /-- The top horizontal side $[0, 1] \times \{1\}$ of `planarUnitSquare`. -/
 def unitSquareTop : Set (ℝ × ℝ) := Icc (0 : ℝ) 1 ×ˢ {(1 : ℝ)}
+
 /-- The union of the left and right vertical sides of `planarUnitSquare`. -/
 def unitSquareSides : Set (ℝ × ℝ) := unitSquareLeft ∪ unitSquareRight
 
 lemma unitSquareLeft_def : unitSquareLeft = {(0 : ℝ)} ×ˢ Icc (0 : ℝ) 1 := rfl
+
 lemma unitSquareRight_def : unitSquareRight = {(1 : ℝ)} ×ˢ Icc (0 : ℝ) 1 := rfl
+
 lemma unitSquareBottom_def : unitSquareBottom = Icc (0 : ℝ) 1 ×ˢ {(0 : ℝ)} := rfl
+
 lemma unitSquareTop_def : unitSquareTop = Icc (0 : ℝ) 1 ×ˢ {(1 : ℝ)} := rfl
+
 lemma unitSquareSides_def : unitSquareSides = unitSquareLeft ∪ unitSquareRight := rfl
 
 @[simp, grind =]
 lemma mem_unitSquareLeft_iff {p : ℝ × ℝ} : p ∈ unitSquareLeft ↔ p.1 = 0 ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 := by
   simp only [unitSquareLeft, mem_prod, mem_singleton_iff, mem_Icc]
+
 @[simp, grind =]
 lemma mem_unitSquareRight_iff {p : ℝ × ℝ} : p ∈ unitSquareRight ↔ p.1 = 1 ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 := by
   simp only [unitSquareRight, mem_prod, mem_singleton_iff, mem_Icc]
+
 @[simp, grind =]
 lemma mem_unitSquareBottom_iff {p : ℝ × ℝ} :
     p ∈ unitSquareBottom ↔ 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ p.2 = 0 := by
   simp only [unitSquareBottom, mem_prod, mem_Icc, mem_singleton_iff, and_assoc]
+
 @[simp, grind =]
 lemma mem_unitSquareTop_iff {p : ℝ × ℝ} : p ∈ unitSquareTop ↔ 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ p.2 = 1 := by
   simp only [unitSquareTop, mem_prod, mem_Icc, mem_singleton_iff, and_assoc]
+
 @[simp, grind =]
 lemma mem_unitSquareSides_iff {p : ℝ × ℝ} :
     p ∈ unitSquareSides ↔ p ∈ unitSquareLeft ∨ p ∈ unitSquareRight := Iff.rfl
@@ -118,54 +134,73 @@ lemma mem_unitSquareSides_iff {p : ℝ × ℝ} :
 lemma unitSquareLeft_subset : unitSquareLeft ⊆ planarUnitSquare := fun _ hp ↦
   let h := mem_unitSquareLeft_iff.mp hp
   mem_planarUnitSquare_iff.mpr ⟨h.1.ge, h.1.le.trans zero_le_one, h.2⟩
+
 lemma unitSquareRight_subset : unitSquareRight ⊆ planarUnitSquare := fun _ hp ↦
   let h := mem_unitSquareRight_iff.mp hp
   mem_planarUnitSquare_iff.mpr ⟨zero_le_one.trans h.1.ge, h.1.le, h.2⟩
+
 lemma unitSquareBottom_subset : unitSquareBottom ⊆ planarUnitSquare := fun _ hp ↦
   let h := mem_unitSquareBottom_iff.mp hp
   mem_planarUnitSquare_iff.mpr ⟨h.1, h.2.1, h.2.2.ge, h.2.2.le.trans zero_le_one⟩
+
 lemma unitSquareTop_subset : unitSquareTop ⊆ planarUnitSquare := fun _ hp ↦
   let h := mem_unitSquareTop_iff.mp hp
   mem_planarUnitSquare_iff.mpr ⟨h.1, h.2.1, zero_le_one.trans h.2.2.ge, h.2.2.le⟩
+
 lemma unitSquareSides_subset : unitSquareSides ⊆ planarUnitSquare :=
   union_subset unitSquareLeft_subset unitSquareRight_subset
 
 lemma disjoint_unitSquareLeft_unitSquareRight : Disjoint unitSquareLeft unitSquareRight :=
   disjoint_left.mpr fun _ hL hR ↦
     zero_ne_one ((mem_unitSquareLeft_iff.mp hL).1.symm.trans (mem_unitSquareRight_iff.mp hR).1)
+
 lemma disjoint_unitSquareBottom_unitSquareTop : Disjoint unitSquareBottom unitSquareTop :=
   disjoint_left.mpr fun _ hB hT ↦
     zero_ne_one ((mem_unitSquareBottom_iff.mp hB).2.2.symm.trans (mem_unitSquareTop_iff.mp hT).2.2)
 
 lemma isCompact_unitSquareLeft : IsCompact unitSquareLeft :=
   isCompact_singleton.prod isCompact_Icc
+
 lemma isCompact_unitSquareRight : IsCompact unitSquareRight :=
   isCompact_singleton.prod isCompact_Icc
+
 lemma isCompact_unitSquareBottom : IsCompact unitSquareBottom :=
   isCompact_Icc.prod isCompact_singleton
+
 lemma isCompact_unitSquareTop : IsCompact unitSquareTop :=
   isCompact_Icc.prod isCompact_singleton
+
 lemma isCompact_unitSquareSides : IsCompact unitSquareSides :=
   isCompact_unitSquareLeft.union isCompact_unitSquareRight
 
 lemma isClosed_unitSquareLeft : IsClosed unitSquareLeft := isCompact_unitSquareLeft.isClosed
+
 lemma isClosed_unitSquareRight : IsClosed unitSquareRight := isCompact_unitSquareRight.isClosed
+
 lemma isClosed_unitSquareBottom : IsClosed unitSquareBottom := isCompact_unitSquareBottom.isClosed
+
 lemma isClosed_unitSquareTop : IsClosed unitSquareTop := isCompact_unitSquareTop.isClosed
+
 lemma isClosed_unitSquareSides : IsClosed unitSquareSides := isCompact_unitSquareSides.isClosed
 
 lemma isConnected_unitSquareLeft : IsConnected unitSquareLeft :=
   isConnected_singleton.prod (isConnected_Icc zero_le_one)
+
 lemma isConnected_unitSquareRight : IsConnected unitSquareRight :=
   isConnected_singleton.prod (isConnected_Icc zero_le_one)
+
 lemma isConnected_unitSquareBottom : IsConnected unitSquareBottom :=
   (isConnected_Icc zero_le_one).prod isConnected_singleton
+
 lemma isConnected_unitSquareTop : IsConnected unitSquareTop :=
   (isConnected_Icc zero_le_one).prod isConnected_singleton
 
 lemma unitSquareLeft_nonempty : unitSquareLeft.Nonempty := isConnected_unitSquareLeft.nonempty
+
 lemma unitSquareRight_nonempty : unitSquareRight.Nonempty := isConnected_unitSquareRight.nonempty
+
 lemma unitSquareBottom_nonempty : unitSquareBottom.Nonempty := isConnected_unitSquareBottom.nonempty
+
 lemma unitSquareTop_nonempty : unitSquareTop.Nonempty := isConnected_unitSquareTop.nonempty
 
 /-- The coordinate-swap self-homeomorphism $(x, y) \mapsto (y, x)$ on `planarUnitSquare`. -/
@@ -188,6 +223,7 @@ def unitSquareSwap : planarUnitSquare ≃ₜ planarUnitSquare where
 @[simp, grind =]
 lemma unitSquareSwap_apply (p : planarUnitSquare) :
     (unitSquareSwap p : ℝ × ℝ) = ((p : ℝ × ℝ).2, (p : ℝ × ℝ).1) := rfl
+
 @[simp, grind =]
 lemma unitSquareSwap_symm_apply (p : planarUnitSquare) :
     (unitSquareSwap.symm p : ℝ × ℝ) = ((p : ℝ × ℝ).2, (p : ℝ × ℝ).1) := rfl
@@ -210,26 +246,34 @@ namespace OrientedRectangle
 /-- The image of `unitSquareLeft` under `R.homeo`. -/
 def leftSide (R : OrientedRectangle) : Set (ℝ × ℝ) :=
   (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareLeft)
+
 /-- The image of `unitSquareRight` under `R.homeo`. -/
 def rightSide (R : OrientedRectangle) : Set (ℝ × ℝ) :=
   (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareRight)
+
 /-- The image of `unitSquareBottom` under `R.homeo`. -/
 def bottomSide (R : OrientedRectangle) : Set (ℝ × ℝ) :=
   (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareBottom)
+
 /-- The image of `unitSquareTop` under `R.homeo`. -/
 def topSide (R : OrientedRectangle) : Set (ℝ × ℝ) :=
   (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareTop)
+
 /-- The union of the left and right sides of an oriented rectangle `R`. -/
 def sides (R : OrientedRectangle) : Set (ℝ × ℝ) := R.leftSide ∪ R.rightSide
 
 lemma leftSide_def (R : OrientedRectangle) : R.leftSide =
     (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareLeft) := rfl
+
 lemma rightSide_def (R : OrientedRectangle) : R.rightSide =
     (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareRight) := rfl
+
 lemma bottomSide_def (R : OrientedRectangle) : R.bottomSide =
     (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareBottom) := rfl
+
 lemma topSide_def (R : OrientedRectangle) : R.topSide =
     (fun p : planarUnitSquare ↦ (R.homeo p : ℝ × ℝ)) '' (Subtype.val ⁻¹' unitSquareTop) := rfl
+
 lemma sides_def (R : OrientedRectangle) : R.sides = R.leftSide ∪ R.rightSide := rfl
 
 private lemma mem_side_image_iff (R : OrientedRectangle) (S : Set (ℝ × ℝ)) {q : ℝ × ℝ} :
@@ -243,18 +287,22 @@ private lemma mem_side_image_iff (R : OrientedRectangle) (S : Set (ℝ × ℝ)) 
 lemma mem_leftSide_iff (R : OrientedRectangle) {q : ℝ × ℝ} :
     q ∈ R.leftSide ↔ ∃ hq : q ∈ R.base, (R.homeo.symm ⟨q, hq⟩ : ℝ × ℝ) ∈ unitSquareLeft :=
   mem_side_image_iff R unitSquareLeft
+
 @[simp, grind =]
 lemma mem_rightSide_iff (R : OrientedRectangle) {q : ℝ × ℝ} :
     q ∈ R.rightSide ↔ ∃ hq : q ∈ R.base, (R.homeo.symm ⟨q, hq⟩ : ℝ × ℝ) ∈ unitSquareRight :=
   mem_side_image_iff R unitSquareRight
+
 @[simp, grind =]
 lemma mem_bottomSide_iff (R : OrientedRectangle) {q : ℝ × ℝ} :
     q ∈ R.bottomSide ↔ ∃ hq : q ∈ R.base, (R.homeo.symm ⟨q, hq⟩ : ℝ × ℝ) ∈ unitSquareBottom :=
   mem_side_image_iff R unitSquareBottom
+
 @[simp, grind =]
 lemma mem_topSide_iff (R : OrientedRectangle) {q : ℝ × ℝ} :
     q ∈ R.topSide ↔ ∃ hq : q ∈ R.base, (R.homeo.symm ⟨q, hq⟩ : ℝ × ℝ) ∈ unitSquareTop :=
   mem_side_image_iff R unitSquareTop
+
 @[simp, grind =]
 lemma mem_sides_iff (R : OrientedRectangle) {q : ℝ × ℝ} :
     q ∈ R.sides ↔ q ∈ R.leftSide ∨ q ∈ R.rightSide := Iff.rfl
@@ -265,12 +313,16 @@ private lemma side_image_subset (R : OrientedRectangle) (S : Set (ℝ × ℝ)) :
 
 lemma leftSide_subset (R : OrientedRectangle) : R.leftSide ⊆ R.base :=
   side_image_subset R _
+
 lemma rightSide_subset (R : OrientedRectangle) : R.rightSide ⊆ R.base :=
   side_image_subset R _
+
 lemma bottomSide_subset (R : OrientedRectangle) : R.bottomSide ⊆ R.base :=
   side_image_subset R _
+
 lemma topSide_subset (R : OrientedRectangle) : R.topSide ⊆ R.base :=
   side_image_subset R _
+
 lemma sides_subset (R : OrientedRectangle) : R.sides ⊆ R.base :=
   union_subset R.leftSide_subset R.rightSide_subset
 
@@ -341,31 +393,42 @@ private lemma isConnected_side_image (R : OrientedRectangle) {S : Set (ℝ × �
 
 lemma isCompact_leftSide (R : OrientedRectangle) : IsCompact R.leftSide :=
   isCompact_side_image R isClosed_unitSquareLeft
+
 lemma isCompact_rightSide (R : OrientedRectangle) : IsCompact R.rightSide :=
   isCompact_side_image R isClosed_unitSquareRight
+
 lemma isCompact_bottomSide (R : OrientedRectangle) : IsCompact R.bottomSide :=
   isCompact_side_image R isClosed_unitSquareBottom
+
 lemma isCompact_topSide (R : OrientedRectangle) : IsCompact R.topSide :=
   isCompact_side_image R isClosed_unitSquareTop
+
 lemma isCompact_sides (R : OrientedRectangle) : IsCompact R.sides :=
   R.isCompact_leftSide.union R.isCompact_rightSide
 
 lemma isClosed_leftSide (R : OrientedRectangle) : IsClosed R.leftSide :=
   R.isCompact_leftSide.isClosed
+
 lemma isClosed_rightSide (R : OrientedRectangle) : IsClosed R.rightSide :=
   R.isCompact_rightSide.isClosed
+
 lemma isClosed_bottomSide (R : OrientedRectangle) : IsClosed R.bottomSide :=
   R.isCompact_bottomSide.isClosed
+
 lemma isClosed_topSide (R : OrientedRectangle) : IsClosed R.topSide :=
   R.isCompact_topSide.isClosed
+
 lemma isClosed_sides (R : OrientedRectangle) : IsClosed R.sides := R.isCompact_sides.isClosed
 
 lemma isConnected_leftSide (R : OrientedRectangle) : IsConnected R.leftSide :=
   isConnected_side_image R isConnected_unitSquareLeft unitSquareLeft_subset
+
 lemma isConnected_rightSide (R : OrientedRectangle) : IsConnected R.rightSide :=
   isConnected_side_image R isConnected_unitSquareRight unitSquareRight_subset
+
 lemma isConnected_bottomSide (R : OrientedRectangle) : IsConnected R.bottomSide :=
   isConnected_side_image R isConnected_unitSquareBottom unitSquareBottom_subset
+
 lemma isConnected_topSide (R : OrientedRectangle) : IsConnected R.topSide :=
   isConnected_side_image R isConnected_unitSquareTop unitSquareTop_subset
 
@@ -395,12 +458,15 @@ private lemma reorient_side_eq (R : OrientedRectangle) {S T : Set (ℝ × ℝ)}
 lemma leftSide_reorient (R : OrientedRectangle) : R.reorient.leftSide = R.bottomSide :=
   (reorient_side_eq R fun _ ↦ by
     simp [mem_unitSquareBottom_iff, mem_unitSquareLeft_iff, and_comm, and_left_comm])
+
 lemma rightSide_reorient (R : OrientedRectangle) : R.reorient.rightSide = R.topSide :=
   (reorient_side_eq R fun _ ↦ by
     simp [mem_unitSquareTop_iff, mem_unitSquareRight_iff, and_comm, and_left_comm])
+
 lemma bottomSide_reorient (R : OrientedRectangle) : R.reorient.bottomSide = R.leftSide :=
   (reorient_side_eq R fun _ ↦ by
     simp [mem_unitSquareBottom_iff, mem_unitSquareLeft_iff, and_comm, and_left_comm])
+
 lemma topSide_reorient (R : OrientedRectangle) : R.reorient.topSide = R.rightSide :=
   (reorient_side_eq R fun _ ↦ by
     simp [mem_unitSquareTop_iff, mem_unitSquareRight_iff, and_comm, and_left_comm])

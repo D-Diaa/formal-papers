@@ -746,7 +746,9 @@ private noncomputable def finThreeEdgeScore (s : Set (Fin 3)) : ℕ :=
     (@ite _ ((2 : Fin 3) ∈ s) (Classical.propDecidable _) 4 0)
 
 private lemma finThreeEdgeScore_01 : finThreeEdgeScore {0, 1} = 3 := by simp [finThreeEdgeScore]
+
 private lemma finThreeEdgeScore_02 : finThreeEdgeScore {0, 2} = 5 := by simp [finThreeEdgeScore]
+
 private lemma finThreeEdgeScore_12 : finThreeEdgeScore {1, 2} = 6 := by simp [finThreeEdgeScore]
 
 private lemma finThreeEdgeScore_injOn : Set.InjOn finThreeEdgeScore E(finThreeTriangle) := by

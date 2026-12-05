@@ -821,6 +821,7 @@ end Conjecture
 section ConcreteWitnesses
 
 local instance instFactPrimeFiveFCC : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 local instance instFactPrimeTwoFCC : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 /-- Concrete large-field witness over `ZMod 5` (`k = 2, t = 1`, where `2 + 2 * 1 ≤ 5`):

@@ -72,22 +72,29 @@ theorem isOrientedMatroidCovectorSystem_def (L : Set (E → SignType)) :
       (∀ X ∈ L, ∀ Y ∈ L, CovectorComplex.comp X Y ∈ L) ∧
       (∀ X ∈ L, ∀ Y ∈ L, ∀ e ∈ CovectorComplex.separator X Y, ∃ Z ∈ L, Z e = 0 ∧
         ∀ f, f ∉ CovectorComplex.separator X Y → Z f = CovectorComplex.comp X Y f)) := by rfl
+
 theorem isOrientedMatroidCovectorSystem_iff (L : Set (E → SignType)) :
     IsOrientedMatroidCovectorSystem L ↔ (0 : E → SignType) ∈ L ∧ (∀ X ∈ L, -X ∈ L) ∧
       (∀ X ∈ L, ∀ Y ∈ L, CovectorComplex.comp X Y ∈ L) ∧
       CovectorComplex.HasStrongElimination L := by rfl
+
 theorem IsOrientedMatroidCovectorSystem.zero_mem {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) : (0 : E → SignType) ∈ L := hL.1
+
 theorem IsOrientedMatroidCovectorSystem.neg_mem {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) {X : E → SignType} (hX : X ∈ L) : -X ∈ L := hL.2.1 X hX
+
 theorem IsOrientedMatroidCovectorSystem.comp_mem {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) {X Y : E → SignType} (hX : X ∈ L) (hY : Y ∈ L) :
     CovectorComplex.comp X Y ∈ L := hL.2.2.1 X hX Y hY
+
 theorem IsOrientedMatroidCovectorSystem.hasFaceSymmetry {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) : CovectorComplex.HasFaceSymmetry L :=
   fun _ hX _ hY ↦ hL.comp_mem hX (hL.neg_mem hY)
+
 theorem IsOrientedMatroidCovectorSystem.strongElimination {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) : CovectorComplex.HasStrongElimination L := hL.2.2.2
+
 theorem IsOrientedMatroidCovectorSystem.foldr_comp_mem {L : Set (E → SignType)}
     (hL : IsOrientedMatroidCovectorSystem L) :
     ∀ xs : List (E → SignType), (∀ X ∈ xs, X ∈ L) → xs.foldr CovectorComplex.comp 0 ∈ L :=
@@ -134,8 +141,10 @@ theorem isOrientedMatroidCovectorSystem_reorient_iff (L : Set (E → SignType))
 /-- Sign vectors `{fun e ↦ SignType.sign (v e) | v ∈ W}` of a subspace `W : Submodule K (E → K)`. -/
 def subspaceCovectors {K : Type*} [Field K] [LinearOrder K] (W : Submodule K (E → K)) :
     Set (E → SignType) := {X | ∃ v ∈ W, (fun e ↦ SignType.sign (v e)) = X}
+
 theorem subspaceCovectors_def {K : Type*} [Field K] [LinearOrder K] (W : Submodule K (E → K)) :
     subspaceCovectors W = {X | ∃ v ∈ W, (fun e ↦ SignType.sign (v e)) = X} := by rfl
+
 @[simp] theorem mem_subspaceCovectors_iff {K : Type*} [Field K] [LinearOrder K]
     (W : Submodule K (E → K)) (X : E → SignType) :
     X ∈ subspaceCovectors W ↔ ∃ v ∈ W, (fun e ↦ SignType.sign (v e)) = X := by rfl
@@ -231,6 +240,7 @@ def SignedOrthogonal (X Y : E → SignType) : Prop :=
 
 theorem signedOrthogonal_def (X Y : E → SignType) :
     SignedOrthogonal X Y = ((∃ e : E, X e * Y e = 1) ↔ (∃ f : E, X f * Y f = -1)) := by rfl
+
 theorem signedOrthogonal_iff (X Y : E → SignType) : SignedOrthogonal X Y ↔
     ((∃ e : E, X e * Y e = 1) ∧ (∃ f : E, X f * Y f = -1)) ∨ (∀ e : E, X e * Y e = 0) := by
   rw [signedOrthogonal_def]
@@ -239,20 +249,26 @@ theorem signedOrthogonal_iff (X Y : E → SignType) : SignedOrthogonal X Y ↔
   by_cases hp : ∃ e : E, X e * Y e = 1; · exact Or.inl ⟨hp, h.mp hp⟩
   · exact Or.inr fun e ↦ (SignType.trichotomy (X e * Y e)).elim
       (fun hn ↦ False.elim (hp (h.mpr ⟨e, hn⟩))) (·.elim id fun h1 ↦ False.elim (hp ⟨e, h1⟩))
+
 theorem SignedOrthogonal.symm {X Y : E → SignType} (h : SignedOrthogonal X Y) :
     SignedOrthogonal Y X := by simpa [SignedOrthogonal, mul_comm] using h
+
 theorem signedOrthogonal_comm (X Y : E → SignType) :
     SignedOrthogonal X Y ↔ SignedOrthogonal Y X := ⟨SignedOrthogonal.symm, SignedOrthogonal.symm⟩
+
 @[simp] theorem signedOrthogonal_zero_left (Y : E → SignType) : SignedOrthogonal 0 Y := by
   simp [SignedOrthogonal]
+
 @[simp] theorem signedOrthogonal_zero_right (X : E → SignType) : SignedOrthogonal X 0 := by
   simp [SignedOrthogonal]
+
 @[simp] theorem signedOrthogonal_neg_left (X Y : E → SignType) :
     SignedOrthogonal (-X) Y ↔ SignedOrthogonal X Y := by
   have hneg : ∀ a b : SignType, (-a * b = 1 ↔ a * b = -1) ∧ (-a * b = -1 ↔ a * b = 1) :=
     fun a b ↦ by rcases SignType.trichotomy a with rfl | rfl | rfl <;>
       rcases SignType.trichotomy b with rfl | rfl | rfl <;> decide
   simp only [signedOrthogonal_def, Pi.neg_apply, (hneg _ _).1, (hneg _ _).2]; exact iff_comm
+
 @[simp] theorem signedOrthogonal_neg_right (X Y : E → SignType) :
     SignedOrthogonal X (-Y) ↔ SignedOrthogonal X Y := by
   rw [signedOrthogonal_comm, signedOrthogonal_neg_left, signedOrthogonal_comm]
@@ -284,20 +300,25 @@ theorem signedOrthogonal_comp_left {X Y Z : E → SignType}
 /-- Convert an `OrientedMatroid.SignedSet E` into a sign vector `E → SignType`. -/
 noncomputable def toSignVec (S : OrientedMatroid.SignedSet E) : E → SignType := by
   classical exact fun e ↦ if e ∈ S.pos then 1 else if e ∈ S.neg then -1 else 0
+
 theorem toSignVec_def (S : OrientedMatroid.SignedSet E) [DecidablePred (· ∈ S.pos)]
     [DecidablePred (· ∈ S.neg)] :
     toSignVec S = fun e ↦ if e ∈ S.pos then 1 else if e ∈ S.neg then -1 else 0 := by
   classical ext e; simp only [toSignVec]
   by_cases hp : e ∈ S.pos <;> by_cases hn : e ∈ S.neg <;> simp [hp, hn]
+
 theorem toSignVec_apply_pos {S : OrientedMatroid.SignedSet E} {e : E} (he : e ∈ S.pos) :
     toSignVec S e = 1 := by classical simp [toSignVec, he]
+
 theorem toSignVec_apply_neg {S : OrientedMatroid.SignedSet E} {e : E} (he : e ∈ S.neg) :
     toSignVec S e = -1 := by
   classical simp [toSignVec, OrientedMatroid.SignedSet.notMem_pos_of_mem_neg he, he]
+
 theorem toSignVec_apply_notMem {S : OrientedMatroid.SignedSet E} {e : E} (he : e ∉ S.support) :
     toSignVec S e = 0 := by
   classical simp [toSignVec, show e ∉ S.pos from fun h ↦ he (Or.inl h),
     show e ∉ S.neg from fun h ↦ he (Or.inr h)]
+
 @[simp] theorem toSignVec_neg (S : OrientedMatroid.SignedSet E) :
     toSignVec (-S) = -toSignVec S := by
   ext e; by_cases hp : e ∈ S.pos
@@ -307,9 +328,11 @@ theorem toSignVec_apply_notMem {S : OrientedMatroid.SignedSet E} {e : E} (he : e
     · have hnot : e ∉ S.support := fun h ↦ h.elim hp hn
       rw [toSignVec_apply_notMem (by simpa using hnot), Pi.neg_apply,
         toSignVec_apply_notMem hnot, neg_zero]
+
 @[simp] theorem toSignVec_empty :
     toSignVec (OrientedMatroid.SignedSet.empty : OrientedMatroid.SignedSet E) = 0 :=
   funext fun _ ↦ toSignVec_apply_notMem (by simp)
+
 @[simp] theorem toSignVec_support (S : OrientedMatroid.SignedSet E) :
     CovectorComplex.support (toSignVec S) = S.support := by
   ext e; rw [CovectorComplex.mem_support, OrientedMatroid.SignedSet.mem_support_iff]
@@ -317,6 +340,7 @@ theorem toSignVec_apply_notMem {S : OrientedMatroid.SignedSet E} {e : E} (he : e
     (by simpa [OrientedMatroid.SignedSet.mem_support_iff] using hnot)), ?_⟩
   rintro (hp | hn); · rw [toSignVec_apply_pos hp]; decide
   · rw [toSignVec_apply_neg hn]; decide
+
 @[simp] theorem toSignVec_eq_zero_iff (S : OrientedMatroid.SignedSet E) :
     toSignVec S = 0 ↔ S = OrientedMatroid.SignedSet.empty := by
   rw [← OrientedMatroid.SignedSet.support_eq_empty_iff, ← toSignVec_support,
@@ -327,6 +351,7 @@ theorem toSignVec_apply_notMem {S : OrientedMatroid.SignedSet E} {e : E} (he : e
 /-- Two signed sets `C, D : OrientedMatroid.SignedSet E` are **orthogonal**. -/
 def SignedSetOrthogonal (C D : OrientedMatroid.SignedSet E) : Prop :=
   ((C.pos ∩ D.pos) ∪ (C.neg ∩ D.neg)).Nonempty ↔ ((C.pos ∩ D.neg) ∪ (C.neg ∩ D.pos)).Nonempty
+
 theorem signedSetOrthogonal_def (C D : OrientedMatroid.SignedSet E) :
     SignedSetOrthogonal C D = (((C.pos ∩ D.pos) ∪ (C.neg ∩ D.neg)).Nonempty ↔
       ((C.pos ∩ D.neg) ∪ (C.neg ∩ D.pos)).Nonempty) := by rfl
@@ -362,9 +387,11 @@ theorem signedSetOrthogonal_iff_signedOrthogonal (C D : OrientedMatroid.SignedSe
 /-- The **orthogonal covector set** of a signed-circuit oriented matroid `M`. -/
 def orthogonalCovectors (M : OrientedMatroid.SignedMatroid E) : Set (E → SignType) :=
   {X | ∀ C : OrientedMatroid.SignedSet E, M.IsCircuit C → SignedOrthogonal X (toSignVec C)}
+
 theorem orthogonalCovectors_def (M : OrientedMatroid.SignedMatroid E) : orthogonalCovectors M =
     {X | ∀ C : OrientedMatroid.SignedSet E, M.IsCircuit C → SignedOrthogonal X (toSignVec C)} := by
   rfl
+
 @[simp] theorem mem_orthogonalCovectors_iff (M : OrientedMatroid.SignedMatroid E)
     (X : E → SignType) : X ∈ orthogonalCovectors M ↔
       ∀ C : OrientedMatroid.SignedSet E, M.IsCircuit C → SignedOrthogonal X (toSignVec C) := by rfl
@@ -373,6 +400,7 @@ theorem orthogonalCovectors_def (M : OrientedMatroid.SignedMatroid E) : orthogon
 def MinimalCovector (L : Set (E → SignType)) (D : E → SignType) : Prop := D ∈ L ∧ D ≠ 0 ∧
   ∀ X ∈ L, X ≠ 0 → CovectorComplex.support X ⊆ CovectorComplex.support D →
     CovectorComplex.support X = CovectorComplex.support D
+
 theorem minimalCovector_def (L : Set (E → SignType)) (D : E → SignType) :
     MinimalCovector L D = (D ∈ L ∧ D ≠ 0 ∧ ∀ X ∈ L, X ≠ 0 →
       CovectorComplex.support X ⊆ CovectorComplex.support D →
@@ -382,10 +410,12 @@ theorem minimalCovector_def (L : Set (E → SignType)) (D : E → SignType) :
 `orthogonalCovectors M` and `D.support ⊆ M.E`. -/
 def IsSignedCocircuit (M : OrientedMatroid.SignedMatroid E) (D : OrientedMatroid.SignedSet E) :
     Prop := MinimalCovector (orthogonalCovectors M) (toSignVec D) ∧ D.support ⊆ M.E
+
 theorem isSignedCocircuit_def (M : OrientedMatroid.SignedMatroid E)
     (D : OrientedMatroid.SignedSet E) :
     IsSignedCocircuit M D =
       (MinimalCovector (orthogonalCovectors M) (toSignVec D) ∧ D.support ⊆ M.E) := by rfl
+
 theorem isSignedCocircuit_iff_minimal (M : OrientedMatroid.SignedMatroid E)
     (D : OrientedMatroid.SignedSet E) :
     IsSignedCocircuit M D ↔ toSignVec D ∈ orthogonalCovectors M ∧

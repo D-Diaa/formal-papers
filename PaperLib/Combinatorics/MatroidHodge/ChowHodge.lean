@@ -61,6 +61,7 @@ def IsLorentzianNefPair (deg : 𝒜 d →ₗ[ℝ] ℝ) {α β : A} (hα : α ∈
   (∀ (t : ℝ), 0 ≤ t → ∀ (k : ℕ) (hk : k + 2 ≤ d),
     sigPos (mixedWeightBilin 𝒜 d deg
       (Submodule.add_mem _ hα (Submodule.smul_mem _ t hβ)) hβ k hk).toQuadraticMap ≤ 1)
+
 /-- Definitional equation for `GradedAlgebra.IsLorentzianNefPair`. -/
 lemma isLorentzianNefPair_def (deg : 𝒜 d →ₗ[ℝ] ℝ) {α β : A} (hα : α ∈ 𝒜 1) (hβ : β ∈ 𝒜 1) :
     IsLorentzianNefPair 𝒜 d deg hα hβ =
@@ -69,6 +70,7 @@ lemma isLorentzianNefPair_def (deg : 𝒜 d →ₗ[ℝ] ℝ) {α β : A} (hα : 
           sigPos (mixedWeightBilin 𝒜 d deg
             (Submodule.add_mem _ hα (Submodule.smul_mem _ t hβ)) hβ k hk).toQuadraticMap ≤ 1)) :=
   rfl
+
 /-- Unfolding equivalence for `GradedAlgebra.IsLorentzianNefPair`. -/
 @[simp, grind =]
 lemma isLorentzianNefPair_iff {deg : 𝒜 d →ₗ[ℝ] ℝ} {α β : A} {hα : α ∈ 𝒜 1} {hβ : β ∈ 𝒜 1} :
@@ -78,6 +80,7 @@ lemma isLorentzianNefPair_iff {deg : 𝒜 d →ₗ[ℝ] ℝ} {α β : A} {hα : 
         sigPos (mixedWeightBilin 𝒜 d deg
           (Submodule.add_mem _ hα (Submodule.smul_mem _ t hβ)) hβ k hk).toQuadraticMap ≤ 1) :=
   Iff.rfl
+
 private lemma mixedIntersection_add_smul (deg : 𝒜 d →ₗ[ℝ] ℝ) {α β : A}
     (hα : α ∈ 𝒜 1) (hβ : β ∈ 𝒜 1) (t : ℝ) (s : ℕ) (hs : s ≤ d) :
     mixedIntersection 𝒜 d deg (Submodule.add_mem _ hα (Submodule.smul_mem _ t hβ)) hβ s hs =
@@ -108,6 +111,7 @@ theorem IsLorentzianNefPair.mixedIntersection_nonneg {𝒜 : ℕ → Submodule �
     [SetLike.GradedMonoid 𝒜] {d : ℕ} {deg : 𝒜 d →ₗ[ℝ] ℝ} {α β : A}
     {hα : α ∈ 𝒜 1} {hβ : β ∈ 𝒜 1} (h : IsLorentzianNefPair 𝒜 d deg hα hβ)
     (k : ℕ) (hk : k ≤ d) : 0 ≤ mixedIntersection 𝒜 d deg hα hβ k hk := h.1 k hk
+
 /-- Log-concavity of the mixed intersection sequence of a Lorentzian nef pair. -/
 theorem IsLorentzianNefPair.isLogConcaveFin_mixedIntersection {𝒜 : ℕ → Submodule ℝ A}
     [SetLike.GradedMonoid 𝒜] [FiniteDimensional ℝ (𝒜 1)] {d : ℕ} {deg : 𝒜 d →ₗ[ℝ] ℝ}
@@ -120,6 +124,7 @@ theorem IsLorentzianNefPair.isLogConcaveFin_mixedIntersection {𝒜 : ℕ → Su
       mixedWeightBilin 𝒜 d deg hα hβ k hk' := by
     ext u v; simp only [mixedWeightBilin_apply, zero_smul, add_zero]
   exact mixedIntersection_logConcave 𝒜 d deg hα hβ hk' (hB ▸ h.2 0 le_rfl k hk') (h.1 k (by omega))
+
 /-- Absence of internal zeros in the mixed intersection sequence of a Lorentzian nef pair,
 proved via the pure-algebraic perturbation `(α + ε • β, β)`. -/
 theorem IsLorentzianNefPair.hasNoInternalZerosFin_mixedIntersection {𝒜 : ℕ → Submodule ℝ A}
@@ -213,6 +218,7 @@ theorem IsLorentzianNefPair.hasNoInternalZerosFin_mixedIntersection {𝒜 : ℕ 
     exact (mul_le_mul_of_nonneg_right (min_le_right 1 (prod_pos / (2 * (C ^ 2 + 1))))
       (show (0 : ℝ) ≤ C ^ 2 + 1 by positivity)).trans_eq (by field_simp)
   linarith
+
 /-- Unimodality of the mixed intersection sequence of a Lorentzian nef pair. -/
 theorem IsLorentzianNefPair.isUnimodalFin_mixedIntersection {𝒜 : ℕ → Submodule ℝ A}
     [SetLike.GradedMonoid 𝒜] [FiniteDimensional ℝ (𝒜 1)] {d : ℕ} {deg : 𝒜 d →ₗ[ℝ] ℝ}
@@ -245,6 +251,7 @@ theorem isLorentzianNefPair_truncPoly (d : ℕ) :
     have hfin : Module.finrank ℝ (truncPolyPiece ℝ d 1) = 1 := by
       rw [← e1.finrank_eq, Module.finrank_self]
     exact (_root_.sigPos_le_finrank _).trans hfin.le
+
 /-- Negative witness: negating `truncPolyDeg ℝ d` destroys `IsLorentzianNefPair`. -/
 theorem not_isLorentzianNefPair_neg_truncPoly (d : ℕ) :
     ¬ IsLorentzianNefPair (truncPolyPiece ℝ d) d (-truncPolyDeg ℝ d)
@@ -275,6 +282,7 @@ instance instFiniteDimensionalChowPiece (K : Type*) [Field K] (M : Matroid α) [
     ((Set.toFinite (Set.univ : Set (Finset M.ProperFlat))).image (chowFlagMonomial K M)).subset
       fun _ ⟨s, _, _, hEq⟩ ↦ ⟨s, Set.mem_univ s, hEq.symm⟩
   rw [chowPiece_eq_span_flagMonomials]; exact FiniteDimensional.span_of_finite K hfin
+
 /-- A finite matroid `M` satisfies the **Chow ring Kähler package** in top degree `d` if
 `(ChowRing ℝ M, chowPiece ℝ M)` admits `deg : chowPiece ℝ M d →ₗ[ℝ] ℝ` and an ample class
 `ℓ ∈ chowPiece ℝ M 1` satisfying `SatisfiesKahlerPackage`, such that `(β_M, α_M)` is a
@@ -288,6 +296,7 @@ def HasChowKahlerPackage (M : Matroid α) [M.Finite] (d : ℕ) : Prop :=
       GradedAlgebra.mixedIntersection (chowPiece ℝ M) d deg
         (bergmanBetaClass_mem_chowPiece_one ℝ M) (bergmanAlphaClass_mem_chowPiece_one ℝ M) k hk =
         (M.reducedCharCoeff k : ℝ)
+
 /-- Definitional equation for `Matroid.HasChowKahlerPackage`. -/
 lemma hasChowKahlerPackage_def (M : Matroid α) [M.Finite] (d : ℕ) :
     M.HasChowKahlerPackage d =
@@ -299,6 +308,7 @@ lemma hasChowKahlerPackage_def (M : Matroid α) [M.Finite] (d : ℕ) :
           GradedAlgebra.mixedIntersection (chowPiece ℝ M) d deg
             (bergmanBetaClass_mem_chowPiece_one ℝ M)
             (bergmanAlphaClass_mem_chowPiece_one ℝ M) k hk = (M.reducedCharCoeff k : ℝ)) := rfl
+
 /-- Unfolding equivalence for `Matroid.HasChowKahlerPackage`. -/
 @[simp, grind =]
 lemma hasChowKahlerPackage_iff {M : Matroid α} [M.Finite] {d : ℕ} :
@@ -311,6 +321,7 @@ lemma hasChowKahlerPackage_iff {M : Matroid α} [M.Finite] {d : ℕ} :
           GradedAlgebra.mixedIntersection (chowPiece ℝ M) d deg
             (bergmanBetaClass_mem_chowPiece_one ℝ M)
             (bergmanAlphaClass_mem_chowPiece_one ℝ M) k hk = (M.reducedCharCoeff k : ℝ) := Iff.rfl
+
 private lemma poincarePairing_bijective_of_oneDim {M : Matroid α} [M.Finite] {d k : ℕ}
     (hk : k ≤ d) {deg : chowPiece ℝ M d →ₗ[ℝ] ℝ}
     (eL : ℝ ≃ₗ[ℝ] chowPiece ℝ M k) (eR : ℝ ≃ₗ[ℝ] chowPiece ℝ M (d - k))
@@ -324,6 +335,7 @@ private lemma poincarePairing_bijective_of_oneDim {M : Matroid α} [M.Finite] {d
     obtain ⟨b, rfl⟩ := eR.surjective y
     have hb : eR b = b • eR 1 := by rw [← LinearEquiv.map_smul, smul_eq_mul, mul_one]
     rw [hmul _ b, hb, map_smul, smul_eq_mul, mul_comm]
+
 /-- **Base Case (under standard Lean axioms) 1 (Rank `1`, `d = 0`)**: every finite loopless matroid
 `M` of rank `1`
 satisfies `M.HasChowKahlerPackage 0`. -/
@@ -363,12 +375,14 @@ theorem hasChowKahlerPackage_of_rank_eq_one (M : Matroid α) [M.Finite] [M.Loopl
     rw [hmix0]; exact zero_le_one
   · intro k hk; obtain rfl : k = 0 := by omega
     rw [hmix0, reducedCharCoeff_zero M (by omega), Int.cast_one]
+
 private lemma bergmanBetaClass_eq_chowFlatClass_of_rank_eq_two {M : Matroid α} [M.Finite]
     (hr : M.rank = 2) (P₀ : M.ProperFlat) : bergmanBetaClass ℝ M = chowFlatClass ℝ M P₀ := by
   obtain ⟨e, _, he_nl⟩ := P₀.exists_mem_sdiff_loops
   rw [← chowBetaClass_eq_bergmanBetaClass ℝ he_nl, chowBetaClass_def,
     chowIncidenceForm_eq_X_of_rank_eq_two ℝ hr he_nl, ← chowFlatClass_def]
   exact chowFlatClass_eq_of_rank_eq_two ℝ hr _ P₀
+
 private lemma reducedCharCoeff_one_eq_card_properFlat_sub_one {M : Matroid α} [M.Finite]
     [M.Loopless] [Fintype M.ProperFlat] (hr : M.rank = 2) :
     M.reducedCharCoeff 1 = ((Fintype.card M.ProperFlat - 1 : ℕ) : ℤ) := by
@@ -408,6 +422,7 @@ private lemma reducedCharCoeff_one_eq_card_properFlat_sub_one {M : Matroid α} [
   obtain ⟨P₀, _, _⟩ := exists_pair_ne_properFlat_of_rank_eq_two hr
   have hcard : 1 ≤ Fintype.card M.ProperFlat := Fintype.card_pos_iff.mpr ⟨P₀⟩
   rw [Nat.cast_sub hcard, Nat.cast_one]; linarith
+
 /-- **Base Case (under standard Lean axioms) 2 (Rank `2`, `d = 1`)**: every finite loopless matroid
 `M` of rank `2`
 satisfies `M.HasChowKahlerPackage 1`. -/
@@ -488,6 +503,7 @@ theorem hasChowKahlerPackage_of_rank_eq_two (M : Matroid α) [M.Finite] [M.Loopl
   · intro k hk; rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
     · rw [hmix0, reducedCharCoeff_zero M (by omega), Int.cast_one]
     · rw [hmix1, reducedCharCoeff_one_eq_card_properFlat_sub_one hr, Int.cast_natCast]
+
 private lemma not_hasChowKahlerPackage_zero_of_reducedCharCoeff_zero {M : Matroid α} [M.Finite]
     (hr : M.rank ≤ 1) (hmu0 : M.reducedCharCoeff 0 = 0) : ¬ M.HasChowKahlerPackage 0 := by
   rintro ⟨deg, ℓ, hℓ, hKP, _, hmix⟩
@@ -506,6 +522,7 @@ private lemma not_hasChowKahlerPackage_zero_of_reducedCharCoeff_zero {M : Matroi
           (bergmanBetaClass_mem_chowPiece_one ℝ M)
           (bergmanAlphaClass_mem_chowPiece_one ℝ M) le_rfl⟩ by ext; simp, h0] at hpos
   exact lt_irrefl 0 hpos
+
 /-- **Sharpness Counterexample 1 (Loopless Hypothesis)**: there exists a finite rank-`1` matroid on
 `Fin 2` with a loop (`¬ M.Loopless`) that fails `M.HasChowKahlerPackage 0`. -/
 theorem not_hasChowKahlerPackage_loop_rank_one :
@@ -526,6 +543,7 @@ theorem not_hasChowKahlerPackage_loop_rank_one :
       Polynomial.coeff_zero, mul_zero]
   exact ⟨M, inferInstance, hrk, hnotL,
     not_hasChowKahlerPackage_zero_of_reducedCharCoeff_zero hrk.le hmu0⟩
+
 /-- **Sharpness Counterexample 2 (Positive-Rank Hypothesis)**: the rank-`0` empty matroid
 `emptyOn Empty` is finite and loopless, yet fails `(emptyOn Empty).HasChowKahlerPackage 0`. -/
 theorem not_hasChowKahlerPackage_emptyOn :
@@ -544,6 +562,7 @@ theorem not_hasChowKahlerPackage_emptyOn :
     rw [reducedCharCoeff_def, reducedCharPoly_def, emptyOn_charPoly, hdiv,
       Polynomial.coeff_zero, mul_zero]
   exact ⟨hrk, hL, not_hasChowKahlerPackage_zero_of_reducedCharCoeff_zero (by omega) hmu0⟩
+
 /-- Under standard Lean axioms, top evaluation: `M.reducedCharCoeff d = MvPolynomial.eval ![1, 0]
 M.tuttePoly` for
 finite loopless `M` of rank `d + 1`. -/
@@ -552,16 +571,19 @@ theorem reducedCharCoeff_top_eq_eval_one_zero_tuttePoly (M : Matroid α) [M.Fini
     M.reducedCharCoeff d = MvPolynomial.eval ![1, 0] M.tuttePoly := by
   rw [← unsignedWhitneyFirst_rank_eq_reducedCharCoeff M hd, ← hd,
     eval_one_zero_tuttePoly_eq_unsignedWhitneyFirst_rank]
+
 /-- Under standard Lean axioms, internal zero-freeness of `(w_0^+(M), …, w_{r(M)}^+(M))` for
 finite loopless `M`. -/
 theorem hasNoInternalZerosFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
     HasNoInternalZerosFin (fun i : Fin (M.rank + 1) ↦ M.unsignedWhitneyFirst i.1) :=
   hasNoInternalZerosFin_of_pos fun i ↦ unsignedWhitneyFirst_pos M (Nat.lt_succ_iff.mp i.2)
+
 private lemma charPolyCoeff_eq_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
     (fun i : Fin (M.rank + 1) ↦ (-1 : ℤ) ^ i.1 * M.charPoly.coeff (M.rank - i.1)) =
       fun i : Fin (M.rank + 1) ↦ M.unsignedWhitneyFirst i.1 := by
   funext i
   rw [coeff_charPoly_sub_eq_whitneyFirst M (Nat.lt_succ_iff.mp i.2), unsignedWhitneyFirst_def]
+
 /-- Under standard Lean axioms, internal zero-freeness of unsigned characteristic polynomial
 coefficients
 `(-1)^i * M.charPoly.coeff (M.rank - i)` for every finite matroid `M`. -/
@@ -607,6 +629,7 @@ theorem finrank_chowPiece_symm (M : Matroid α) [M.Finite] [M.Loopless]
   obtain ⟨_, _, _, hKP, _, _⟩ := chowRing_kahlerPackage M hd
   exact GradedAlgebra.finrank_eq_finrank_sub_of_satisfiesPoincareDuality
     (chowPiece ℝ M) d hKP.1 k hk
+
 /-- **Unimodality of Chow Ring Betti Numbers**: `k ↦ finrank ℝ (chowPiece ℝ M k)` on `Fin (d + 1)`
 is unimodal for every finite loopless matroid `M` of rank `d + 1`. -/
 theorem isUnimodalFin_finrank_chowPiece (M : Matroid α) [M.Finite] [M.Loopless]
@@ -614,6 +637,7 @@ theorem isUnimodalFin_finrank_chowPiece (M : Matroid α) [M.Finite] [M.Loopless]
     IsUnimodalFin (fun i : Fin (d + 1) ↦ Module.finrank ℝ (chowPiece ℝ M i.1)) := by
   obtain ⟨_, _, _, hKP, _, _⟩ := chowRing_kahlerPackage M hd
   exact GradedAlgebra.isUnimodalFin_finrank_of_satisfiesHardLefschetz (chowPiece ℝ M) d hKP.2.1
+
 /-- **Adiprasito–Huh–Katz Log-Concavity of Reduced Characteristic Coefficients**: for every finite
 matroid `M`, `(μ^0(M), …, μ^{r(M) - 1}(M))` on `Fin M.rank → ℤ` is log-concave. -/
 theorem isLogConcaveFin_reducedCharCoeff (M : Matroid α) [M.Finite] :
@@ -633,12 +657,14 @@ theorem isLogConcaveFin_reducedCharCoeff (M : Matroid α) [M.Finite] :
       rw [reducedCharCoeff_def, reducedCharPoly_def, he.charPoly_eq_zero, zero_divByMonic,
         Polynomial.coeff_zero, mul_zero]
     intro k hk; simp [hzero]
+
 /-- **Adiprasito–Huh–Katz Unimodality of Reduced Characteristic Coefficients**: for every finite
 matroid `M` with `1 ≤ M.rank`, `(μ^0(M), …, μ^{r(M) - 1}(M))` on `Fin M.rank → ℤ` is unimodal. -/
 theorem isUnimodalFin_reducedCharCoeff (M : Matroid α) [M.Finite] (hr : 1 ≤ M.rank) :
     IsUnimodalFin (fun i : Fin M.rank ↦ M.reducedCharCoeff i.1) :=
   (isLogConcaveFin_reducedCharCoeff M).isUnimodalFin hr
     (fun i ↦ reducedCharCoeff_nonneg M i.2) (hasNoInternalZerosFin_reducedCharCoeff M)
+
 /-- **Heron–Rota–Welsh Log-Concavity of Unsigned Whitney Numbers** (Adiprasito–Huh–Katz 2018):
 `(w_0^+(M), …, w_{r(M)}^+(M))` on `Fin (M.rank + 1) → ℤ` is log-concave for finite loopless `M`. -/
 theorem isLogConcaveFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
@@ -651,6 +677,7 @@ theorem isLogConcaveFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loop
     exact unsignedWhitneyFirst_logConcave_of_reducedCharCoeff M hd
       (fun _ j _ _ _ hkd _ _ ↦ reducedCharCoeff_pos M hd (by omega))
       (fun j hj ↦ by simpa using hlc j (by omega)) (by omega)
+
 /-- **Heron–Rota–Welsh Unimodality of Unsigned Whitney Numbers** (Adiprasito–Huh–Katz 2018):
 `(w_0^+(M), …, w_{r(M)}^+(M))` on `Fin (M.rank + 1) → ℤ` is unimodal for finite loopless `M`. -/
 theorem isUnimodalFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
@@ -658,6 +685,7 @@ theorem isUnimodalFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loople
   (isLogConcaveFin_unsignedWhitneyFirst M).isUnimodalFin (Nat.succ_pos M.rank)
     (fun i ↦ (unsignedWhitneyFirst_pos M (Nat.lt_succ_iff.mp i.2)).le)
     (hasNoInternalZerosFin_unsignedWhitneyFirst M)
+
 /-- **Heron–Rota–Welsh Log-Concavity of Characteristic Polynomial Coefficients**: for every finite
 matroid `M` (with or without loops), `(-1)^i * M.charPoly.coeff (M.rank - i)` is log-concave. -/
 theorem isLogConcaveFin_charPolyCoeff (M : Matroid α) [M.Finite] :
@@ -667,6 +695,7 @@ theorem isLogConcaveFin_charPolyCoeff (M : Matroid α) [M.Finite] :
   · rw [charPolyCoeff_eq_unsignedWhitneyFirst M]; exact isLogConcaveFin_unsignedWhitneyFirst M
   · rw [loopless_iff_forall_not_isLoop] at hL; push Not at hL
     obtain ⟨_, _, he⟩ := hL; intro k hk; simp [he.charPoly_eq_zero]
+
 /-- **Heron–Rota–Welsh Unimodality of Characteristic Polynomial Coefficients**: for every finite
 matroid `M` (with or without loops), `(-1)^i * M.charPoly.coeff (M.rank - i)` is unimodal. -/
 theorem isUnimodalFin_charPolyCoeff (M : Matroid α) [M.Finite] :

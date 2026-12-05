@@ -66,6 +66,7 @@ section StateSpacesAndSemigroup
 
 /-- Canonical Banach state space $H_0 = C([0, 1]; \mathbb{R}^r)$ with $\ell^2$-supremum norm. -/
 abbrev RDStateSpace (r : ℕ) : Type := WithLp 2 (Fin r → C(unitInterval, ℝ))
+
 /-- Canonical ambient Hilbert space $H = L^2([0, 1]; \mathbb{R}^r)$. -/
 abbrev RDL2Space (r : ℕ) : Type :=
   Lp (EuclideanSpace ℝ (Fin r)) 2 (volume.restrict (Set.Icc (0 : ℝ) 1))
@@ -77,10 +78,12 @@ theorem norm_rdStateSpace_eq {r : ℕ} (x : RDStateSpace r) :
 
 /-- `RDStateSpace r` is a complete Banach space. -/
 theorem completeSpace_rdStateSpace (r : ℕ) : CompleteSpace (RDStateSpace r) := inferInstance
+
 /-- `RDStateSpace r` has second-countable topology. -/
 theorem secondCountableTopology_rdStateSpace (r : ℕ) :
     SecondCountableTopology (RDStateSpace r) :=
   (PiLp.homeomorph 2 (fun _ : Fin r ↦ C(unitInterval, ℝ))).secondCountableTopology
+
 /-- `RDStateSpace r` is a separable Banach space. -/
 theorem separableSpace_rdStateSpace (r : ℕ) :
     TopologicalSpace.SeparableSpace (RDStateSpace r) := by
@@ -90,19 +93,23 @@ theorem separableSpace_rdStateSpace (r : ℕ) :
 private noncomputable def rdEmbedFun {r : ℕ} (x : RDStateSpace r) (ξ : ℝ) :
     EuclideanSpace ℝ (Fin r) :=
   WithLp.toLp 2 fun i : Fin r ↦ x.ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one ξ)
+
 private lemma continuous_rdEmbedFun {r : ℕ} (x : RDStateSpace r) : Continuous (rdEmbedFun x) :=
   (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i ↦
     (x.ofLp i).continuous.comp (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one)))
+
 private lemma norm_rdEmbedFun_le {r : ℕ} (x : RDStateSpace r) (ξ : ℝ) :
     ‖rdEmbedFun x ξ‖ ≤ ‖x‖ := by
   refine le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg x) ?_
   rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]; exact Finset.sum_le_sum fun i _ ↦
     pow_le_pow_left₀ (norm_nonneg _) (ContinuousMap.norm_coe_le_norm (x.ofLp i) _) 2
+
 private lemma memLp_rdEmbedFun {r : ℕ} (x : RDStateSpace r) :
     MemLp (rdEmbedFun x) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := by
   have : Fact (volume (Set.Icc (0 : ℝ) 1) < ⊤) := ⟨by simp⟩
   exact MemLp.of_bound (continuous_rdEmbedFun x).aestronglyMeasurable ‖x‖
     (Filter.Eventually.of_forall (norm_rdEmbedFun_le x))
+
 private lemma norm_toLp_rdEmbedFun_le {r : ℕ} (x : RDStateSpace r) :
     ‖(memLp_rdEmbedFun x).toLp (rdEmbedFun x)‖ ≤ ‖x‖ := by
   rw [Lp.norm_toLp]; refine ENNReal.toReal_le_of_le_ofReal (norm_nonneg x)
@@ -135,9 +142,11 @@ theorem rdEmbedL2_ae_eq (r : ℕ) (x : RDStateSpace r) :
     (rdEmbedL2 r x : ℝ → EuclideanSpace ℝ (Fin r)) =ᶠ[ae (volume.restrict (Set.Icc (0 : ℝ) 1))]
       fun ξ ↦ WithLp.toLp 2 fun i : Fin r ↦ x.ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one ξ) :=
   (memLp_rdEmbedFun x).coeFn_toLp
+
 /-- Contractive norm bound `‖rdEmbedL2 r x‖ ≤ ‖x‖`. -/
 theorem norm_rdEmbedL2_apply_le {r : ℕ} (x : RDStateSpace r) : ‖rdEmbedL2 r x‖ ≤ ‖x‖ :=
   norm_toLp_rdEmbedFun_le x
+
 /-- Operator-norm bound `‖rdEmbedL2 r‖ ≤ 1`. -/
 theorem norm_rdEmbedL2_le (r : ℕ) : ‖rdEmbedL2 r‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -159,23 +168,29 @@ theorem injective_rdEmbedL2 {r : ℕ} : Function.Injective (rdEmbedL2 r) := by
 /-- 1D Dirichlet sine eigenfunctions $e_k(\xi) = \sqrt{2} \sin((k + 1)\pi \xi)$ on $[0, 1]$. -/
 noncomputable def dirichletSineMode (k : ℕ) (ξ : unitInterval) : ℝ :=
   Real.sqrt 2 * Real.sin (((k : ℝ) + 1) * Real.pi * (ξ : ℝ))
+
 theorem dirichletSineMode_def (k : ℕ) : dirichletSineMode k =
     fun ξ : unitInterval ↦ Real.sqrt 2 * Real.sin (((k : ℝ) + 1) * Real.pi * (ξ : ℝ)) := by rfl
+
 @[simp, grind =]
 theorem dirichletSineMode_apply (k : ℕ) (ξ : unitInterval) :
     dirichletSineMode k ξ = Real.sqrt 2 * Real.sin (((k : ℝ) + 1) * Real.pi * (ξ : ℝ)) := by rfl
+
 /-- Homogeneous Dirichlet vanishing at $\xi = 0$. -/
 theorem dirichletSineMode_zero_left (k : ℕ) : dirichletSineMode k 0 = 0 := by
   simp [dirichletSineMode]
+
 /-- Homogeneous Dirichlet vanishing at $\xi = 1$. -/
 theorem dirichletSineMode_one_left (k : ℕ) : dirichletSineMode k 1 = 0 := by
   rw [dirichletSineMode_apply, show ((k : ℝ) + 1) * Real.pi * ((1 : unitInterval) : ℝ) =
     ((k + 1 : ℤ) : ℝ) * Real.pi by push_cast; ring, Real.sin_int_mul_pi, mul_zero]
+
 /-- Uniform pointwise bound `|dirichletSineMode k ξ| ≤ √2` on $[0, 1]$. -/
 theorem abs_dirichletSineMode_le (k : ℕ) (ξ : unitInterval) :
     |dirichletSineMode k ξ| ≤ Real.sqrt 2 := by
   rw [dirichletSineMode_apply, abs_mul, abs_of_nonneg (Real.sqrt_nonneg 2)]
   exact mul_le_of_le_one_right (Real.sqrt_nonneg 2) (Real.abs_sin_le_one _)
+
 /-- Continuity of `ξ ↦ dirichletSineMode k ξ` on `unitInterval`. -/
 theorem continuous_dirichletSineMode (k : ℕ) : Continuous (dirichletSineMode k) :=
   continuous_const.mul (Real.continuous_sin.comp (continuous_const.mul continuous_subtype_val))
@@ -244,11 +259,14 @@ theorem integral_dirichletSineMode_mul (j k : ℕ) :
 
 /-- 1D Dirichlet Laplacian eigenvalues $\lambda_k = ((k + 1)\pi)^2$. -/
 noncomputable def dirichletEigenvalue (k : ℕ) : ℝ := (((k : ℝ) + 1) * Real.pi) ^ 2
+
 theorem dirichletEigenvalue_def :
     dirichletEigenvalue = fun k : ℕ ↦ (((k : ℝ) + 1) * Real.pi) ^ 2 := by rfl
+
 @[simp, grind =]
 theorem dirichletEigenvalue_apply (k : ℕ) :
     dirichletEigenvalue k = (((k : ℝ) + 1) * Real.pi) ^ 2 := by rfl
+
 /-- Strict positivity `0 < dirichletEigenvalue k` for all $k \in \mathbb{N}$. -/
 theorem dirichletEigenvalue_pos (k : ℕ) : 0 < dirichletEigenvalue k := by
   rw [dirichletEigenvalue_apply]; exact pow_pos (mul_pos (by positivity) Real.pi_pos) 2
@@ -257,6 +275,7 @@ theorem dirichletEigenvalue_pos (k : ℕ) : 0 < dirichletEigenvalue k := by
 $G_D(t, \xi, \eta) = \sum_{k=0}^\infty e^{-\lambda_k t} e_k(\xi) e_k(\eta)$. -/
 noncomputable def dirichletHeatKernel (t : ℝ) (ξ η : unitInterval) : ℝ :=
   ∑' k : ℕ, Real.exp (-dirichletEigenvalue k * t) * dirichletSineMode k ξ * dirichletSineMode k η
+
 theorem dirichletHeatKernel_def (t : ℝ) (ξ η : unitInterval) : dirichletHeatKernel t ξ η =
     ∑' k : ℕ, Real.exp (-dirichletEigenvalue k * t) * dirichletSineMode k ξ *
       dirichletSineMode k η := by rfl
@@ -273,6 +292,7 @@ private lemma dirichletHeatKernel_term_bound {t : ℝ} (ht : 0 < t) (k : ℕ) (�
     have hk : (k : ℝ) ≤ ((k : ℝ) + 1) ^ 2 := by nlinarith [Nat.cast_nonneg (α := ℝ) k]
     linarith [mul_le_mul_of_nonneg_right hk (mul_nonneg (sq_nonneg Real.pi) ht.le)]
   linarith [mul_le_mul hexp hmode (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (by positivity)]
+
 private lemma summable_dirichletHeatKernel_majorant {t : ℝ} (ht : 0 < t) :
     Summable (fun k : ℕ ↦ 2 * (Real.exp (-(Real.pi ^ 2 * t))) ^ k) :=
   Summable.mul_left 2 (summable_geometric_of_lt_one (Real.exp_nonneg _)
@@ -286,6 +306,7 @@ theorem tendstoUniformly_dirichletHeatKernel_of_pos {t : ℝ} (ht : 0 < t) :
       (fun p : unitInterval × unitInterval ↦ dirichletHeatKernel t p.1 p.2) atTop :=
   tendstoUniformly_tsum_nat (summable_dirichletHeatKernel_majorant ht)
     fun k p ↦ dirichletHeatKernel_term_bound ht k p.1 p.2
+
 /-- Joint spatial continuity of `(ξ, η) ↦ dirichletHeatKernel t ξ η` on $[0, 1]^2$ for $t > 0$. -/
 theorem continuous_dirichletHeatKernel_of_pos {t : ℝ} (ht : 0 < t) :
     Continuous (fun p : unitInterval × unitInterval ↦ dirichletHeatKernel t p.1 p.2) :=
@@ -294,11 +315,13 @@ theorem continuous_dirichletHeatKernel_of_pos {t : ℝ} (ht : 0 < t) :
       ((continuous_dirichletSineMode k).comp continuous_snd))
     (summable_dirichletHeatKernel_majorant ht)
     (fun k p ↦ dirichletHeatKernel_term_bound ht k p.1 p.2)
+
 /-- Homogeneous Dirichlet boundary condition `dirichletHeatKernel t 0 η = 0`. -/
 @[simp, grind =]
 theorem dirichletHeatKernel_zero_left (t : ℝ) (η : unitInterval) :
     dirichletHeatKernel t 0 η = 0 := by
   rw [dirichletHeatKernel_def]; simp_rw [dirichletSineMode_zero_left, mul_zero, zero_mul, tsum_zero]
+
 /-- Homogeneous Dirichlet boundary condition `dirichletHeatKernel t 1 η = 0`. -/
 @[simp, grind =]
 theorem dirichletHeatKernel_one_left (t : ℝ) (η : unitInterval) :
@@ -307,10 +330,12 @@ theorem dirichletHeatKernel_one_left (t : ℝ) (η : unitInterval) :
 
 private noncomputable def rdHeatSemigroupConst (t : ℝ) : ℝ :=
   if 0 < t then ∑' k : ℕ, 2 * (Real.exp (-(Real.pi ^ 2 * t))) ^ k else 1
+
 private lemma rdHeatSemigroupConst_nonneg (t : ℝ) : 0 ≤ rdHeatSemigroupConst t := by
   dsimp [rdHeatSemigroupConst]; split_ifs
   · exact tsum_nonneg fun _ ↦ by positivity
   · exact zero_le_one
+
 private lemma abs_dirichletHeatKernel_le_of_pos {t : ℝ} (ht : 0 < t) (ξ η : unitInterval) :
     |dirichletHeatKernel t ξ η| ≤ rdHeatSemigroupConst t := by
   simp only [rdHeatSemigroupConst, ht, ↓reduceIte, dirichletHeatKernel_def, ← Real.norm_eq_abs]
@@ -326,6 +351,7 @@ noncomputable def rdHeatSemigroup (r : ℕ) (t : ℝ) (x : RDStateSpace r) (i : 
     ∫ η in Ioo (0 : ℝ) 1, dirichletHeatKernel t ξ (Set.projIcc (0 : ℝ) 1 zero_le_one η) *
       x.ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one η)
   else x.ofLp i ξ
+
 theorem rdHeatSemigroup_def (r : ℕ) (t : ℝ) (x : RDStateSpace r) (i : Fin r) (ξ : unitInterval) :
     rdHeatSemigroup r t x i ξ = if 0 < t then
       ∫ η in Ioo (0 : ℝ) 1, dirichletHeatKernel t ξ (Set.projIcc (0 : ℝ) 1 zero_le_one η) *
@@ -339,6 +365,7 @@ private lemma continuous_rdHeatIntegrand {r : ℕ} {t : ℝ} (ht : 0 < t)
   ((continuous_dirichletHeatKernel_of_pos ht).comp (continuous_const.prodMk
     (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one)))).mul
     ((x.ofLp i).continuous.comp (continuous_projIcc (a := (0 : ℝ)) (b := 1) (h := zero_le_one)))
+
 private lemma norm_rdHeatIntegrand_le {r : ℕ} {t : ℝ} (ht : 0 < t) (x : RDStateSpace r)
     (i : Fin r) (ξ : unitInterval) (η : ℝ) :
     ‖dirichletHeatKernel t ξ (Set.projIcc (0 : ℝ) 1 zero_le_one η) *
@@ -371,6 +398,7 @@ private lemma integrableOn_rdHeatKernel_mul {r : ℕ} {t : ℝ} (ht : 0 < t)
   exact Integrable.mono' (integrable_const _)
     (continuous_rdHeatIntegrand ht x i ξ).aestronglyMeasurable
     (Filter.Eventually.of_forall (norm_rdHeatIntegrand_le ht x i ξ))
+
 private lemma abs_rdHeatSemigroup_le {r : ℕ} (t : ℝ) (x : RDStateSpace r) (i : Fin r)
     (ξ : unitInterval) : |rdHeatSemigroup r t x i ξ| ≤ rdHeatSemigroupConst t * ‖x.ofLp i‖ := by
   by_cases ht : 0 < t
@@ -410,26 +438,32 @@ noncomputable def rdHeatSemigroupMap (r : ℕ) (t : ℝ) : RDStateSpace r →L[�
           C(unitInterval, ℝ))‖ ≤ rdHeatSemigroupConst t * ‖x.ofLp i‖ :=
         (ContinuousMap.norm_le _ (mul_nonneg hC (norm_nonneg _))).mpr (abs_rdHeatSemigroup_le t x i)
       exact (pow_le_pow_left₀ (norm_nonneg _) hi 2).trans_eq (mul_pow _ _ 2))
+
 theorem rdHeatSemigroupMap_def (r : ℕ) (t : ℝ) (x : RDStateSpace r) :
     rdHeatSemigroupMap r t x = WithLp.toLp 2 fun i : Fin r ↦
       ⟨rdHeatSemigroup r t x i, continuous_rdHeatSemigroup r t x i⟩ := by rfl
+
 @[simp, grind =]
 theorem rdHeatSemigroupMap_apply (r : ℕ) (t : ℝ) (x : RDStateSpace r) (i : Fin r)
     (ξ : unitInterval) :
     (rdHeatSemigroupMap r t x).ofLp i ξ = rdHeatSemigroup r t x i ξ := by rfl
+
 /-- Nonpositive-time identity `rdHeatSemigroupMap r t = id` for $t \le 0$. -/
 theorem rdHeatSemigroupMap_of_nonpos {r : ℕ} {t : ℝ} (ht : t ≤ 0) :
     rdHeatSemigroupMap r t = ContinuousLinearMap.id ℝ (RDStateSpace r) := by
   ext x i ξ; simp [rdHeatSemigroup_def, not_lt.mpr ht]
+
 /-- Initial-time identity `rdHeatSemigroupMap r 0 = id`. -/
 @[simp, grind =]
 theorem rdHeatSemigroupMap_zero (r : ℕ) :
     rdHeatSemigroupMap r 0 = ContinuousLinearMap.id ℝ (RDStateSpace r) :=
   rdHeatSemigroupMap_of_nonpos le_rfl
+
 /-- Homogeneous Dirichlet vanishing of `rdHeatSemigroupMap r t x` at $\xi = 0$ for $t > 0$. -/
 theorem rdHeatSemigroupMap_eval_zero_of_pos {r : ℕ} {t : ℝ} (ht : 0 < t)
     (x : RDStateSpace r) (i : Fin r) : (rdHeatSemigroupMap r t x).ofLp i 0 = 0 := by
   simp [rdHeatSemigroup_def, ht]
+
 /-- Homogeneous Dirichlet vanishing of `rdHeatSemigroupMap r t x` at $\xi = 1$ for $t > 0$. -/
 theorem rdHeatSemigroupMap_eval_one_of_pos {r : ℕ} {t : ℝ} (ht : 0 < t)
     (x : RDStateSpace r) (i : Fin r) : (rdHeatSemigroupMap r t x).ofLp i 1 = 0 := by
@@ -440,13 +474,16 @@ noncomputable def rdNemytskiiEval {r : ℕ}
     (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (t : ℝ) (x : RDStateSpace r) (i : Fin r) (ξ : unitInterval) : ℝ :=
   f i t ξ (WithLp.toLp 2 fun j : Fin r ↦ x.ofLp j ξ)
+
 theorem rdNemytskiiEval_def {r : ℕ} (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (t : ℝ) (x : RDStateSpace r) (i : Fin r) :
     rdNemytskiiEval f t x i = fun ξ ↦ f i t ξ (WithLp.toLp 2 fun j : Fin r ↦ x.ofLp j ξ) := by rfl
+
 @[simp, grind =]
 theorem rdNemytskiiEval_apply {r : ℕ} (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (t : ℝ) (x : RDStateSpace r) (i : Fin r) (ξ : unitInterval) :
     rdNemytskiiEval f t x i ξ = f i t ξ (WithLp.toLp 2 fun j : Fin r ↦ x.ofLp j ξ) := by rfl
+
 /-- Spatial continuity of `ξ ↦ rdNemytskiiEval f t x i ξ` under joint continuity of `f i t`. -/
 theorem continuous_rdNemytskiiEval {r : ℕ}
     {f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ} {t : ℝ} {i : Fin r}
@@ -454,17 +491,20 @@ theorem continuous_rdNemytskiiEval {r : ℕ}
     (x : RDStateSpace r) : Continuous (rdNemytskiiEval f t x i) :=
   hf.comp (continuous_id.prodMk
     ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun j ↦ (x.ofLp j).continuous)))
+
 /-- Bundled Nemytskii operator `RDStateSpace r → RDStateSpace r` at time `t`. -/
 noncomputable def rdNemytskiiMap {r : ℕ}
     (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ) (t : ℝ)
     (hf : ∀ i, Continuous fun p : unitInterval × EuclideanSpace ℝ (Fin r) ↦ f i t p.1 p.2)
     (x : RDStateSpace r) : RDStateSpace r :=
   WithLp.toLp 2 fun i : Fin r ↦ ⟨rdNemytskiiEval f t x i, continuous_rdNemytskiiEval (hf i) x⟩
+
 theorem rdNemytskiiMap_def {r : ℕ} (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (t : ℝ)
     (hf : ∀ i, Continuous fun p : unitInterval × EuclideanSpace ℝ (Fin r) ↦ f i t p.1 p.2)
     (x : RDStateSpace r) : rdNemytskiiMap f t hf x = WithLp.toLp 2 fun i : Fin r ↦
       ⟨rdNemytskiiEval f t x i, continuous_rdNemytskiiEval (hf i) x⟩ := by rfl
+
 @[simp, grind =]
 theorem rdNemytskiiMap_apply {r : ℕ} (f : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (t : ℝ)
@@ -526,6 +566,7 @@ def IsDissipativePolyRDCoeffs {r : ℕ}
     (∀ i t ξ σ, 0 < t → |h i t ξ σ| ≤ C₃ * (1 + ‖σ‖)) ∧
     (∀ i t ξ (σ : EuclideanSpace ℝ (Fin r)), 0 < t → |k i t ξ (σ.ofLp i)| ≤ C₄ * (1 + ‖σ‖ ^ m)) ∧
     (∀ i t ξ a b, 0 < t → ∃ lam : ℝ, lam < C₅ ∧ k i t ξ a - k i t ξ b = lam * (a - b))
+
 theorem isDissipativePolyRDCoeffs_def {r : ℕ}
     (f g h : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (k : Fin r → ℝ → unitInterval → ℝ → ℝ) (C₂ C₃ C₄ : ℝ) (m : ℕ) (C₅ : ℝ) :
@@ -542,6 +583,7 @@ theorem isDissipativePolyRDCoeffs_def {r : ℕ}
       (∀ i t ξ σ, 0 < t → |h i t ξ σ| ≤ C₃ * (1 + ‖σ‖)) ∧
       (∀ i t ξ (σ : EuclideanSpace ℝ (Fin r)), 0 < t → |k i t ξ (σ.ofLp i)| ≤ C₄ * (1 + ‖σ‖ ^ m)) ∧
       (∀ i t ξ a b, 0 < t → ∃ lam : ℝ, lam < C₅ ∧ k i t ξ a - k i t ξ b = lam * (a - b))) := by rfl
+
 @[simp, grind =]
 theorem isDissipativePolyRDCoeffs_iff {r : ℕ}
     {f g h : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ}
@@ -568,6 +610,7 @@ def IsLocallyLipschitzRDCoeffs {r : ℕ}
     ∀ (i : Fin r) (t : ℝ) (ξ : unitInterval) (σ σ' : EuclideanSpace ℝ (Fin r)),
       0 < t → ‖σ‖ ≤ (n : ℝ) → ‖σ'‖ ≤ (n : ℝ) →
         |f i t ξ σ - f i t ξ σ'| ≤ L * ‖σ - σ'‖ ∧ |g i t ξ σ - g i t ξ σ'| ≤ L * ‖σ - σ'‖
+
 theorem isLocallyLipschitzRDCoeffs_def {r : ℕ}
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ) :
     IsLocallyLipschitzRDCoeffs f g = (∀ n : ℕ, ∃ L : ℝ, 0 ≤ L ∧
@@ -575,6 +618,7 @@ theorem isLocallyLipschitzRDCoeffs_def {r : ℕ}
         0 < t → ‖σ‖ ≤ (n : ℝ) → ‖σ'‖ ≤ (n : ℝ) →
           |f i t ξ σ - f i t ξ σ'| ≤ L * ‖σ - σ'‖ ∧ |g i t ξ σ - g i t ξ σ'| ≤ L * ‖σ - σ'‖) := by
   rfl
+
 @[simp, grind =]
 theorem isLocallyLipschitzRDCoeffs_iff {r : ℕ}
     {f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ} :
@@ -589,12 +633,14 @@ def IsGloballyLipschitzRDCoeffs {r : ℕ}
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ) (L : ℝ) : Prop :=
   0 ≤ L ∧ ∀ (i : Fin r) (t : ℝ) (ξ : unitInterval) (σ σ' : EuclideanSpace ℝ (Fin r)),
     0 < t → |f i t ξ σ - f i t ξ σ'| ≤ L * ‖σ - σ'‖ ∧ |g i t ξ σ - g i t ξ σ'| ≤ L * ‖σ - σ'‖
+
 theorem isGloballyLipschitzRDCoeffs_def {r : ℕ}
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ) (L : ℝ) :
     IsGloballyLipschitzRDCoeffs f g L = (0 ≤ L ∧
       ∀ (i : Fin r) (t : ℝ) (ξ : unitInterval) (σ σ' : EuclideanSpace ℝ (Fin r)),
         0 < t → |f i t ξ σ - f i t ξ σ'| ≤ L * ‖σ - σ'‖ ∧
           |g i t ξ σ - g i t ξ σ'| ≤ L * ‖σ - σ'‖) := by rfl
+
 @[simp, grind =]
 theorem isGloballyLipschitzRDCoeffs_iff {r : ℕ}
     {f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ} {L : ℝ} :
@@ -747,12 +793,14 @@ noncomputable def rdSineCouplingVec {r : ℕ} (u : RDStateSpace r) (i : Fin r) (
       dirichletSineMode k (Set.projIcc (0 : ℝ) 1 zero_le_one ξ) *
       dirichletSineMode j (Set.projIcc (0 : ℝ) 1 zero_le_one ξ),
     memℓp_rdSineCouplingSeq u i k⟩
+
 theorem rdSineCouplingVec_def {r : ℕ} (u : RDStateSpace r) (i : Fin r) (k : ℕ) :
     rdSineCouplingVec u i k = ⟨fun j : ℕ ↦ ∫ ξ in Ioo (0 : ℝ) 1,
       u.ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one ξ) *
         dirichletSineMode k (Set.projIcc (0 : ℝ) 1 zero_le_one ξ) *
         dirichletSineMode j (Set.projIcc (0 : ℝ) 1 zero_le_one ξ),
       memℓp_rdSineCouplingSeq u i k⟩ := by rfl
+
 @[simp, grind =]
 theorem rdSineCouplingVec_apply {r : ℕ} (u : RDStateSpace r) (i : Fin r) (k j : ℕ) :
     (rdSineCouplingVec u i k : ℕ → ℝ) j = ∫ ξ in Ioo (0 : ℝ) 1,
@@ -817,6 +865,7 @@ def IsReactionDiffusionMildConv {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (P : Me
         (HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℝ (lp (fun _ : ℕ ↦ ℝ) 2))) t
         (fun s ω ↦ Real.exp (-(dirichletEigenvalue k + lam) * ((t : ℝ) - (s : ℝ))) •
           innerSL ℝ (rdSineCouplingVec (Φ s ω) i k)) J
+
 theorem isReactionDiffusionMildConv_def {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (β : Fin r → ℕ → ℝ≥0 → Ω → ℝ) (lam : ℝ) (Φ Γ : ℝ≥0 → Ω → RDStateSpace r) :
     IsReactionDiffusionMildConv ℱ P β lam Φ Γ =
@@ -829,6 +878,7 @@ theorem isReactionDiffusionMildConv_def {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ)
             (HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℝ (lp (fun _ : ℕ ↦ ℝ) 2))) t
             (fun s ω ↦ Real.exp (-(dirichletEigenvalue k + lam) * ((t : ℝ) - (s : ℝ))) •
               innerSL ℝ (rdSineCouplingVec (Φ s ω) i k)) J) := by rfl
+
 @[simp, grind =]
 theorem isReactionDiffusionMildConv_iff {r : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {β : Fin r → ℕ → ℝ≥0 → Ω → ℝ} {lam : ℝ} {Φ Γ : ℝ≥0 → Ω → RDStateSpace r} :
@@ -913,6 +963,7 @@ def IsReactionDiffusionFeedbackSolution {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ)
               (rdNemytskiiEval f s (X s.toNNReal ω) i (Set.projIcc (0 : ℝ) 1 zero_le_one η) +
                 (fb s.toNNReal ω).ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one η))) +
           (Γ t ω).ofLp i ξ
+
 theorem isReactionDiffusionFeedbackSolution_def {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (β : Fin r → ℕ → ℝ≥0 → Ω → ℝ)
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
@@ -934,6 +985,7 @@ theorem isReactionDiffusionFeedbackSolution_def {r : ℕ} (ℱ : Filtration ℝ�
                   (rdNemytskiiEval f s (X s.toNNReal ω) i (Set.projIcc (0 : ℝ) 1 zero_le_one η) +
                     (fb s.toNNReal ω).ofLp i (Set.projIcc (0 : ℝ) 1 zero_le_one η))) +
               (Γ t ω).ofLp i ξ) := by rfl
+
 @[simp, grind =]
 theorem isReactionDiffusionFeedbackSolution_iff {r : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {β : Fin r → ℕ → ℝ≥0 → Ω → ℝ}
@@ -1025,12 +1077,14 @@ def IsReactionDiffusionMildSolution {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (P 
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (x₀ : RDStateSpace r) (X : ℝ≥0 → Ω → RDStateSpace r) : Prop :=
   IsReactionDiffusionFeedbackSolution ℱ P β f g 0 x₀ X
+
 theorem isReactionDiffusionMildSolution_def {r : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (β : Fin r → ℕ → ℝ≥0 → Ω → ℝ)
     (f g : Fin r → ℝ → unitInterval → EuclideanSpace ℝ (Fin r) → ℝ)
     (x₀ : RDStateSpace r) (X : ℝ≥0 → Ω → RDStateSpace r) :
     IsReactionDiffusionMildSolution ℱ P β f g x₀ X =
       IsReactionDiffusionFeedbackSolution ℱ P β f g 0 x₀ X := by rfl
+
 @[simp, grind =]
 theorem isReactionDiffusionMildSolution_iff {r : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {β : Fin r → ℕ → ℝ≥0 → Ω → ℝ}
@@ -1047,8 +1101,10 @@ section CubicAndSharpnessWitnesses
 
 private noncomputable def rdSingle {r : ℕ} (i : Fin r) (a : ℝ) : EuclideanSpace ℝ (Fin r) :=
   WithLp.toLp 2 (Function.update (0 : Fin r → ℝ) i a)
+
 private lemma rdSingle_ofLp_self {r : ℕ} (i : Fin r) (a : ℝ) : (rdSingle i a).ofLp i = a := by
   simp [rdSingle]
+
 private lemma norm_rdSingle {r : ℕ} (i : Fin r) (a : ℝ) : ‖rdSingle i a‖ = |a| := by
   rw [← Real.sqrt_sq_eq_abs, PiLp.norm_eq_of_L2]; congr 1
   rw [Finset.sum_eq_single i (fun _ _ hj ↦ by simp [rdSingle, hj])

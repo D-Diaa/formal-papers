@@ -63,6 +63,7 @@ private lemma restrictOpen_rationalUnit_zero {V W : X.Opens} (h : W ≤ V) :
       (rationalUnitSheaf X).presheaf)
         ((0 : Additive (((rationalFunctionsRing X).presheaf.obj (op V))ˣ))) (W) (h)) = 0 :=
   AddMonoidHom.map_zero ((rationalUnitSheaf X).presheaf.map (homOfLE h).op).hom
+
 private lemma restrictOpen_rationalUnit_add {V W : X.Opens} (h : W ≤ V)
     (a b : Additive (((rationalFunctionsRing X).presheaf.obj (op V))ˣ)) :
     (TopCat.Presheaf.restrictOpen (F :=
@@ -70,6 +71,7 @@ private lemma restrictOpen_rationalUnit_add {V W : X.Opens} (h : W ≤ V)
         (rationalUnitSheaf X).presheaf) (a) (W) (h)) + (TopCat.Presheaf.restrictOpen (F :=
           (rationalUnitSheaf X).presheaf) (b) (W) (h)) :=
   AddMonoidHom.map_add ((rationalUnitSheaf X).presheaf.map (homOfLE h).op).hom a b
+
 private lemma restrictOpen_rationalUnit_neg {V W : X.Opens} (h : W ≤ V)
     (a : Additive (((rationalFunctionsRing X).presheaf.obj (op V))ˣ)) :
     (TopCat.Presheaf.restrictOpen (F :=
@@ -99,6 +101,7 @@ theorem isCartierEquationFamily_def (U : ι →
           (rationalUnitSheaf X).presheaf) (f i) (U i ⊓ U j) (inf_le_left)) -
             (TopCat.Presheaf.restrictOpen (F :=
               (rationalUnitSheaf X).presheaf) (f j) (U i ⊓ U j) (inf_le_right)) := by rfl
+
 /-- Characterization of `IsCartierEquationFamily` by overlap regular-unit ratios. -/
 @[grind =] theorem isCartierEquationFamily_iff {U : ι →
   X.Opens} {f : (∀ i : ι, Additive (((rationalFunctionsRing X).presheaf.obj (op (U i)))ˣ))} :
@@ -191,6 +194,7 @@ theorem hasCoverEquations_def (D : CartierDivisor X) (U : ι →
     X.Opens) (f : (∀ i : ι, Additive (((rationalFunctionsRing X).presheaf.obj (op (U i)))ˣ))) :
     HasCoverEquations D U f =
       ∀ i : ι, ((toCartierDivisorSheaf X).hom.app (op (U i))).hom (f i) = D |_ (U i) := by rfl
+
 /-- Characterization of `HasCoverEquations` by local Cartier-divisor restrictions. -/
 @[grind =] theorem hasCoverEquations_iff {D : CartierDivisor X} {U : ι → X.Opens}
     {f : (∀ i : ι,
@@ -251,6 +255,7 @@ def HasFunctionFieldEquations (D : CartierDivisor X) (U : ι → X.Opens) [∀ i
 theorem hasFunctionFieldEquations_def (D : CartierDivisor X) (U : ι → X.Opens)
     [∀ i : ι, Nonempty (U i)] (g : ι → X.functionFieldˣ) : HasFunctionFieldEquations D U g =
       ∀ i : ι, rationalUnitClass X (U i) (Additive.ofMul (g i)) = D |_ (U i) := by rfl
+
 /-- Characterization of `HasFunctionFieldEquations` by local rational-unit classes. -/
 @[grind =] theorem hasFunctionFieldEquations_iff {D : CartierDivisor X} {U : ι → X.Opens}
     [∀ i : ι, Nonempty (U i)] {g : ι → X.functionFieldˣ} : HasFunctionFieldEquations D U g ↔
@@ -431,6 +436,7 @@ theorem transitionCocycle_def (D : CartierDivisor X) (U : ι →
     (hf : HasCoverEquations D U f) : (transitionCocycle D U f hf).1 = fun i j ↦
       Additive.toMul (D.transitionUnit (f i) (f j) (hasCoverEquations_iff.mp hf i)
         (hasCoverEquations_iff.mp hf j)) := by rfl
+
 /-- Entrywise evaluation of `transitionCocycle` in terms of `transitionUnit`. -/
 @[simp, grind =] theorem transitionCocycle_apply {D : CartierDivisor X} {U : ι → X.Opens}
     {f : (∀ i : ι,
@@ -634,6 +640,7 @@ theorem coverCechClass_eq (hf : HasCoverEquations D U f) (hf' : HasCoverEquation
 @[simp] theorem coverCechClass_zero (U : ι → X.Opens) :
     coverCechClass (0 : CartierDivisor X) U 0 (hasCoverEquations_zero U) = 1 := by
   rw [coverCechClass_def, transitionCocycle_zero, QuotientGroup.mk_one]
+
 /-- `coverCechClass` maps sums of divisors and equation families to products. -/
 @[simp] theorem coverCechClass_add (hf : HasCoverEquations D U f)
     (hf' : HasCoverEquations E U f') :
@@ -641,10 +648,12 @@ theorem coverCechClass_eq (hf : HasCoverEquations D U f) (hf' : HasCoverEquation
       coverCechClass D U f hf * coverCechClass E U f' hf' := by
   rw [coverCechClass_def, coverCechClass_def, coverCechClass_def, transitionCocycle_add,
     QuotientGroup.mk_mul]
+
 /-- `coverCechClass` maps negated divisors and equation families to inverses. -/
 @[simp] theorem coverCechClass_neg (hf : HasCoverEquations D U f) :
     coverCechClass (-D) U (-f) hf.neg = (coverCechClass D U f hf)⁻¹ := by
   rw [coverCechClass_def, coverCechClass_def, transitionCocycle_neg, QuotientGroup.mk_inv]
+
 /-- `coverCechClass` maps differences of divisors and equation families to quotients. -/
 @[simp] theorem coverCechClass_sub (hf : HasCoverEquations D U f)
     (hf' : HasCoverEquations E U f') :
@@ -664,6 +673,7 @@ private lemma subsingleton_sections_of_not_nonempty {X : Scheme.{u}} {W : X.Open
     (hW : ¬ Nonempty W) : Subsingleton Γ(X, W) :=
   CommRingCat.subsingleton_of_isTerminal (X.sheaf.isTerminalOfEqEmpty
     (SetLike.ext' (Set.not_nonempty_iff_eq_empty.mp fun ⟨x, hx⟩ ↦ hW ⟨⟨x, hx⟩⟩)))
+
 private lemma nonempty_of_le {X : Scheme.{u}} {A B : X.Opens} [hA : Nonempty A] (h : A ≤ B) :
     Nonempty B := ⟨⟨(Classical.choice hA).1, h (Classical.choice hA).2⟩⟩
 
@@ -674,6 +684,7 @@ private lemma eq_of_germToFunctionField_eq {W : X.Opens} {a b : Γ(X, W)}
   by_cases hW : Nonempty W
   · let _ := hW; exact X.germToFunctionField_injective W h
   · exact @Subsingleton.elim _ (subsingleton_sections_of_not_nonempty hW) a b
+
 private lemma germToFunctionField_res {V W : X.Opens} [Nonempty V] [Nonempty W] (h : W ≤ V)
     (r : Γ(X, V)) :
     X.germToFunctionField W (X.presheaf.map (homOfLE h).op r) = X.germToFunctionField V r := by
@@ -871,6 +882,7 @@ noncomputable def toCechCohomologyOne :
 /-- Definitional equation for `toCechCohomologyOne`. -/
 theorem toCechCohomologyOne_def : toCechCohomologyOne X =
     (cechCohomologyOneUnitsAddEquivPic X).symm.toAddMonoidHom.comp toLineBundleClassHom := by rfl
+
 /-- Evaluates `toCechCohomologyOne X D` via `(cechCohomologyOneUnitsAddEquivPic X).symm`. -/
 theorem toCechCohomologyOne_eq_symm_toLineBundleClass (D : CartierDivisor X) :
     toCechCohomologyOne X D =
@@ -955,6 +967,7 @@ noncomputable def classGroupAddEquivCechCohomologyOne :
   change (cechCohomologyOneUnitsAddEquivPic X).symm
       (classGroupAddEquivLineBundleClass X (divisorClass D)) = _
   rw [classGroupAddEquivLineBundleClass_divisorClass, toCechCohomologyOne_eq_symm_toLineBundleClass]
+
 /-- Inverse evaluation of `classGroupAddEquivCechCohomologyOne X` on `toCechCohomologyOne X D`. -/
 @[simp, grind =] theorem classGroupAddEquivCechCohomologyOne_symm_toCechCohomologyOne
     (D : CartierDivisor X) :

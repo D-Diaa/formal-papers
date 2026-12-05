@@ -51,9 +51,11 @@ variable {R : Type*} [Ring R]
 
 /-- The uniform cyclic group homomorphism `FreeGroup (Fin n) →* Rˣ` sending `FreeGroup.of k ↦ t`. -/
 def uniformCyclicGroupHom (n : ℕ) (t : Rˣ) : FreeGroup (Fin n) →* Rˣ := FreeGroup.lift fun _ ↦ t
+
 /-- Defining equation for `TauCeti.KnotTheory.uniformCyclicGroupHom` via `FreeGroup.lift`. -/
 theorem uniformCyclicGroupHom_def (n : ℕ) (t : Rˣ) :
     uniformCyclicGroupHom n t = FreeGroup.lift fun _ ↦ t := (rfl)
+
 /-- Evaluation of `uniformCyclicGroupHom` on a standard free generator `FreeGroup.of k`. -/
 @[simp, grind =] theorem uniformCyclicGroupHom_of (n : ℕ) (t : Rˣ) (k : Fin n) :
     uniformCyclicGroupHom n t (FreeGroup.of k) = t := by
@@ -65,18 +67,22 @@ noncomputable def uniformCyclicRingHom (n : ℕ) (t : Rˣ) :
     MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R :=
   (MonoidAlgebra.lift ℤ R (FreeGroup (Fin n))
     ((Units.coeHom R).comp (uniformCyclicGroupHom n t))).toRingHom
+
 /-- Defining equation for `TauCeti.KnotTheory.uniformCyclicRingHom` via `MonoidAlgebra.lift`. -/
 theorem uniformCyclicRingHom_def (n : ℕ) (t : Rˣ) :
     uniformCyclicRingHom n t = (MonoidAlgebra.lift ℤ R (FreeGroup (Fin n))
       ((Units.coeHom R).comp (uniformCyclicGroupHom n t))).toRingHom := (rfl)
+
 /-- Evaluation of `uniformCyclicRingHom` on a group basis element `MonoidAlgebra.of ℤ _ w`. -/
 @[grind =] theorem uniformCyclicRingHom_of (n : ℕ) (t : Rˣ) (w : FreeGroup (Fin n)) :
     uniformCyclicRingHom n t (MonoidAlgebra.of ℤ (FreeGroup (Fin n)) w) =
       (uniformCyclicGroupHom n t w : R) := by simp [uniformCyclicRingHom_def]
+
 /-- Evaluation of `uniformCyclicRingHom` on a monomial `MonoidAlgebra.single w c`. -/
 @[simp, grind =] theorem uniformCyclicRingHom_single (n : ℕ) (t : Rˣ) (w : FreeGroup (Fin n))
     (c : ℤ) : uniformCyclicRingHom n t (MonoidAlgebra.single w c) =
       c • (uniformCyclicGroupHom n t w : R) := by simp [uniformCyclicRingHom_def]
+
 private lemma uniformCyclicRingHom_mapDomain {n m : ℕ} (t : Rˣ)
     (φ : FreeGroup (Fin m) →* FreeGroup (Fin n))
     (hφ : ∀ w, uniformCyclicGroupHom n t (φ w) = uniformCyclicGroupHom m t w)
@@ -94,12 +100,14 @@ under `ρ : ℤ[FreeGroup (Fin n)] →+* R`. -/
 noncomputable def endFoxJacobian {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R)
     (φ : FreeGroup (Fin n) →* FreeGroup (Fin n)) : Matrix (Fin n) (Fin n) R :=
   PaperLib.FreeGroup.foxJacobianMatrix (fun a ↦ φ (FreeGroup.of a)) ρ
+
 /-- Defining equation for `TauCeti.KnotTheory.endFoxJacobian` via
 `PaperLib.FreeGroup.foxJacobianMatrix`. -/
 theorem endFoxJacobian_def {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R)
     (φ : FreeGroup (Fin n) →* FreeGroup (Fin n)) :
     endFoxJacobian ρ φ =
       PaperLib.FreeGroup.foxJacobianMatrix (fun a ↦ φ (FreeGroup.of a)) ρ := (rfl)
+
 /-- Entrywise evaluation of `endFoxJacobian ρ φ` at `(a, b)`. -/
 @[simp, grind =] theorem endFoxJacobian_apply {n : ℕ}
     (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R)
@@ -110,20 +118,24 @@ theorem endFoxJacobian_def {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n))
 /-- The Artin–Fox Jacobian matrix `J_{n, t}(b) ∈ M_n(R)` of `b : BraidGroup n` at `t : Rˣ`. -/
 noncomputable def artinFoxJacobian (n : ℕ) (t : Rˣ) (b : BraidGroup n) : Matrix (Fin n) (Fin n) R :=
   endFoxJacobian (uniformCyclicRingHom n t) (BraidGroup.artinRep n b).toMonoidHom
+
 /-- Defining equation for `TauCeti.KnotTheory.artinFoxJacobian` via `endFoxJacobian`. -/
 theorem artinFoxJacobian_def (n : ℕ) (t : Rˣ) (b : BraidGroup n) :
     artinFoxJacobian n t b =
       endFoxJacobian (uniformCyclicRingHom n t) (BraidGroup.artinRep n b).toMonoidHom := (rfl)
+
 /-- Entrywise evaluation of `artinFoxJacobian n t b` at `(a, c)`. -/
 @[simp, grind =] theorem artinFoxJacobian_apply (n : ℕ) (t : Rˣ) (b : BraidGroup n)
     (a c : Fin n) : artinFoxJacobian n t b a c = uniformCyclicRingHom n t
       (FreeGroup.foxGroupDeriv c (BraidGroup.artinRep n b (FreeGroup.of a))) := by
   rw [artinFoxJacobian_def, endFoxJacobian_apply, MulEquiv.coe_toMonoidHom]
+
 /-- The evaluated Fox Jacobian of `MonoidHom.id` on `FreeGroup (Fin n)` is `1`. -/
 @[simp, grind =] theorem endFoxJacobian_id {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R) :
     endFoxJacobian ρ (MonoidHom.id (FreeGroup (Fin n))) = 1 := by
   ext a b; rw [endFoxJacobian_apply, MonoidHom.id_apply, FreeGroup.foxGroupDeriv_of,
     Matrix.one_apply]; split_ifs <;> simp
+
 /-- **Contravariant Fox Chain Rule**: the Fox Jacobian of `φ.comp θ` factors as the product of the
 `φ`-twisted Fox Jacobian of `θ` and the Fox Jacobian of `φ`. -/
 theorem endFoxJacobian_comp {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)) →+* R)
@@ -157,6 +169,7 @@ theorem endFoxJacobian_comp {n : ℕ} (ρ : MonoidAlgebra ℤ (FreeGroup (Fin n)
   | inv x ihx =>
     rw [map_inv, MulAut.inv_def]
     exact (ihx ((BraidGroup.artinRep n x).symm w)).symm.trans (by simp)
+
 /-- Every braid `b : BraidGroup n` preserves `uniformCyclicRingHom n t` under the induced group-ring
 automorphism of `ℤ[FreeGroup (Fin n)]`. -/
 @[grind =] theorem uniformCyclicRingHom_mapDomain_artinRep (n : ℕ) (t : Rˣ) (b : BraidGroup n)
@@ -164,17 +177,20 @@ automorphism of `ℤ[FreeGroup (Fin n)]`. -/
       (MonoidAlgebra.mapDomainRingHom ℤ (BraidGroup.artinRep n b).toMonoidHom u) =
       uniformCyclicRingHom n t u :=
   uniformCyclicRingHom_mapDomain t _ (uniformCyclicGroupHom_artinRep n t b) u
+
 /-- Coerced `MonoidAlgebra.mapDomain` form of `uniformCyclicRingHom_mapDomain_artinRep`. -/
 @[simp, grind =] theorem uniformCyclicRingHom_mapDomain_coe_artinRep (n : ℕ) (t : Rˣ)
     (b : BraidGroup n) (u : MonoidAlgebra ℤ (FreeGroup (Fin n))) :
     uniformCyclicRingHom n t (MonoidAlgebra.mapDomain (BraidGroup.artinRep n b) u) =
       uniformCyclicRingHom n t u :=
   uniformCyclicRingHom_mapDomain_artinRep n t b u
+
 private lemma uniformCyclicGroupHom_map_castSucc (m : ℕ) (t : Rˣ) (w : FreeGroup (Fin m)) :
     uniformCyclicGroupHom (m + 1) t (FreeGroup.map Fin.castSucc w) = uniformCyclicGroupHom m t w :=
   DFunLike.congr_fun (FreeGroup.ext_hom _ _ fun _ ↦ by simp :
     (uniformCyclicGroupHom (m + 1) t).comp (FreeGroup.map Fin.castSucc) =
       uniformCyclicGroupHom m t) w
+
 /-- On `orderedGenProd n = x_0 ⋯ x_{n - 1}`, `uniformCyclicGroupHom n t` evaluates to `t ^ n`. -/
 @[simp, grind =] theorem uniformCyclicGroupHom_orderedGenProd (n : ℕ) (t : Rˣ) :
     uniformCyclicGroupHom n t (BraidGroup.orderedGenProd n) = t ^ n := by
@@ -182,6 +198,7 @@ private lemma uniformCyclicGroupHom_map_castSucc (m : ℕ) (t : Rˣ) (w : FreeGr
   | zero => simp
   | succ m ih => rw [BraidGroup.orderedGenProd_succ_castSucc, map_mul,
       uniformCyclicGroupHom_map_castSucc, uniformCyclicGroupHom_of, ih, pow_succ]
+
 /-- Under `uniformCyclicRingHom n t`, the `k`-th Fox partial derivative of `orderedGenProd n`
 evaluates to `(t : R) ^ (k : ℕ)`. -/
 @[simp, grind =] theorem uniformCyclicRingHom_foxGroupDeriv_orderedGenProd (n : ℕ) (t : Rˣ)
@@ -204,6 +221,7 @@ evaluates to `(t : R) ^ (k : ℕ)`. -/
 @[simp, grind =] theorem artinFoxJacobian_one (n : ℕ) (t : Rˣ) : artinFoxJacobian n t 1 = 1 := by
   rw [artinFoxJacobian_def, show (BraidGroup.artinRep n 1).toMonoidHom = .id _ from
     MonoidHom.ext fun _ ↦ by simp, endFoxJacobian_id]
+
 /-- Contravariant multiplicativity:
 `artinFoxJacobian n t (b₁ * b₂) = artinFoxJacobian n t b₂ * artinFoxJacobian n t b₁`. -/
 theorem artinFoxJacobian_mul (n : ℕ) (t : Rˣ) (b₁ b₂ : BraidGroup n) :
@@ -216,6 +234,7 @@ theorem artinFoxJacobian_mul (n : ℕ) (t : Rˣ) (b₁ b₂ : BraidGroup n) :
       uniformCyclicRingHom n t from
     RingHom.ext (uniformCyclicRingHom_mapDomain_artinRep n t b₁),
     ← artinFoxJacobian_def, ← artinFoxJacobian_def]
+
 /-- On each elementary crossing `sigma i`, `artinFoxJacobian n t (sigma i)` equals
 `burauMatrix (t : R) i`. -/
 @[simp, grind =] theorem artinFoxJacobian_sigma (n : ℕ) (t : Rˣ) (i : Fin (n - 1)) :
@@ -265,6 +284,7 @@ theorem artinFoxJacobian_eq_burau_reverse (n : ℕ) (t : Rˣ) (b : BraidGroup n)
       rw [BraidGroup.reverse_inv, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
         Units.val_one]
     rw [ihx] at hmul; exact (left_inv_eq_right_inv hbur hmul).symm
+
 /-- Dual form of the Birman–Magnus–Peluso identification: the unreduced Burau matrix of
 `b : BraidGroup n` equals `artinFoxJacobian n t (BraidGroup.reverse b)`. -/
 theorem coe_burau_eq_artinFoxJacobian_reverse (n : ℕ) (t : Rˣ) (b : BraidGroup n) :
@@ -292,6 +312,7 @@ private lemma coe_burau_strandIncl_entries {n : ℕ} (t : Rˣ) (g : BraidGroup (
       (by linear_combination h1)
   · simpa only [Matrix.col_apply, Pi.single_apply, eq_comm] using
       congrFun (col_burau_strandIncl_last t g) a
+
 private lemma coe_burau_fullDescSweep_apply :
     ∀ (m : ℕ) (t : Rˣ) (c b : Fin (m + 1)),
       (burau (m + 1) t (PaperLib.BraidGroup.fullDescSweep m) :
@@ -392,6 +413,7 @@ theorem coe_burau_halfTwist_apply :
           coe_burau_halfTwist_apply (n + 1) t i d, Fin.val_castSucc, Fin.val_succ]
         simp only [show n + 2 - 1 = n + 1 by omega, show n + 1 - 1 = n by omega, pow_succ]
         split_ifs <;> first | omega | ring
+
 /-- Entrywise formula for the reduced Burau matrix of Garside's half-twist `BraidGroup.halfTwist n`
 in the Burau-column basis: anti-diagonal monomial entries `-t ^ (j + 1)` when `i + j = n - 2` and
 `0` otherwise. -/
@@ -457,6 +479,7 @@ theorem coe_reducedBurauCol_halfTwist_apply (n : ℕ) (t : Rˣ) (i j : Fin (n - 
   · rw [ite_eq_right (fun heq ↦ hij (Fin.ext (by
       simp [i_rev] at heq; have := i.isLt; have := j.isLt; omega))),
       ite_eq_right hij, mul_zero, mul_zero]
+
 /-- Every integer power `fullTwist n ^ k` (`k : ℤ`) acts in the reduced Burau representation by
 scalar multiplication by `t ^ ((n : ℤ) * k)`. -/
 theorem coe_reducedBurauCol_fullTwist_zpow (n : ℕ) (t : Rˣ) (k : ℤ) :
@@ -514,6 +537,7 @@ theorem coe_burau_fullTwist (n : ℕ) (t : Rˣ) :
     ext a b; have hab := congrArg (fun X : Matrix _ _ R ↦ X a b) hMC
     simp only [F, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
     linear_combination hab
+
 /-- Entrywise unreduced Burau matrix of the central full twist `BraidGroup.fullTwist n`:
 `β_{n, t}(Δ_n²)_{a, b} = t^n δ_{a, b} + (1 - t) t^b`. -/
 theorem coe_burau_fullTwist_apply (n : ℕ) (t : Rˣ) (a b : Fin n) :
@@ -538,6 +562,7 @@ theorem burau_injective_of_reducedBurauCol_injective {n : ℕ} {t : Rˣ}
     rw [map_one]; exact Units.ext (by
       rw [Units.val_one, reducedBurauCol_eq, hb, Units.val_one, Matrix.mul_one,
         burauCoordMatrix_mul_burauColMatrix])
+
 /-- On two strands, `reducedBurauCol 2 t` is injective if and only if `-t : Rˣ` has infinite
 multiplicative order (`(-t) ^ k = 1 → k = 0` for all `k : ℤ`). -/
 theorem reducedBurauCol_two_injective_iff (t : Rˣ) :
@@ -571,16 +596,22 @@ end GeneralCommRing
 
 section ThreeStrandSL2
 private abbrev s0Three : BraidGroup 3 := BraidGroup.sigma 0
+
 private abbrev s1Three : BraidGroup 3 := BraidGroup.sigma 1
+
 private abbrev braidU : BraidGroup 3 := BraidGroup.halfTwist 3
+
 private abbrev braidV : BraidGroup 3 := s0Three * s1Three
+
 private lemma s0_s1_s0_eq : s0Three * s1Three * s0Three = s1Three * s0Three * s1Three :=
   BraidGroup.sigma_braid (n := 3) (i := (0 : Fin 2)) (j := (1 : Fin 2)) (Or.inl rfl)
+
 private lemma halfTwist_three_eq : BraidGroup.halfTwist 3 = s0Three * s1Three * s0Three := by
   rw [PaperLib.BraidGroup.halfTwist_succ_succ 1, BraidGroup.halfTwist_two,
     BraidGroup.strandIncl_sigma, PaperLib.BraidGroup.fullDescSweep_succ 1,
     PaperLib.BraidGroup.fullDescSweep_succ 0, PaperLib.BraidGroup.fullDescSweep_zero,
     map_one, mul_one, BraidGroup.strandIncl_sigma, ← mul_assoc]; rfl
+
 private lemma sigma_zero_mul_sigma_one_cube :
     (s0Three * s1Three) ^ 3 = BraidGroup.fullTwist 3 := by
   rw [BraidGroup.fullTwist_def, sq, halfTwist_three_eq, pow_succ, pow_succ, pow_one,
@@ -590,15 +621,19 @@ private lemma sigma_zero_mul_sigma_one_cube :
 private def uvMid : List Bool → BraidGroup 3
   | [] => 1 | false :: bs => (braidU * braidV) * uvMid bs
   | true :: bs => (braidU * braidV ^ 2) * uvMid bs
+
 private def uvWord (lead : Option Bool) (mid : List Bool) (trail : Bool) : BraidGroup 3 :=
   (match lead with | none => 1 | some false => braidV | some true => braidV ^ 2) *
     uvMid mid * (if trail then braidU else 1)
+
 private def InUVNormalForm (x : BraidGroup 3) : Prop :=
   ∃ (m : ℤ) (lead : Option Bool) (mid : List Bool) (trail : Bool),
     x = BraidGroup.fullTwist 3 ^ m * uvWord lead mid trail
+
 private lemma inUVNormalForm_fullTwist_zpow_mul (r : ℤ) {x : BraidGroup 3}
     (hx : InUVNormalForm x) : InUVNormalForm (BraidGroup.fullTwist 3 ^ r * x) := by
   rcases hx with ⟨m, l, mid, t, rfl⟩; exact ⟨r + m, l, mid, t, by rw [zpow_add, mul_assoc]⟩
+
 private lemma inUVNormalForm_mul_left_u {x : BraidGroup 3} (hx : InUVNormalForm x) :
     InUVNormalForm (braidU * x) := by
   rcases hx with ⟨m, lead, mid, trail, rfl⟩
@@ -616,6 +651,7 @@ private lemma inUVNormalForm_mul_left_u {x : BraidGroup 3} (hx : InUVNormalForm 
           (BraidGroup.fullTwist 3 ^ m * (braidU * braidU)) * y by group, hu2, zpow_add_one]
       cases b <;> simp only [uvWord, uvMid, one_mul] <;> simpa only [mul_assoc] using hstep _
   · exact ⟨m, none, b :: mid, trail, by cases b <;> simp [uvWord, uvMid, mul_assoc]⟩
+
 private lemma inUVNormalForm_mul_left_v {x : BraidGroup 3} (hx : InUVNormalForm x) :
     InUVNormalForm (braidV * x) := by
   rcases hx with ⟨m, lead, mid, trail, rfl⟩
@@ -631,6 +667,7 @@ private lemma inUVNormalForm_mul_left_v {x : BraidGroup 3} (hx : InUVNormalForm 
           (BraidGroup.fullTwist 3 ^ m * (braidV * braidV ^ 2)) *
           (uvMid mid * if trail then braidU else 1) by group,
         ← pow_succ', sigma_zero_mul_sigma_one_cube, zpow_add_one]
+
 private lemma exists_uvNormalWord (b : BraidGroup 3) : InUVNormalForm b := by
   have hact (x : BraidGroup 3) :
       ∀ y, InUVNormalForm y → InUVNormalForm (x * y) ∧ InUVNormalForm (x⁻¹ * y) := by
@@ -681,6 +718,7 @@ private lemma exists_uvNormalWord (b : BraidGroup 3) : InUVNormalForm b := by
 private lemma mul_fin_two_apply {α : Type*} [Semiring α] (A B : Matrix (Fin 2) (Fin 2) α)
     (i j : Fin 2) : (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
   rw [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Explicit `2 × 2` matrix of `sigma 0` under `reducedBurauCol 3 (-1 : ℤˣ)`:
 `[[1, -1], [0, 1]]`. -/
 theorem coe_reducedBurauCol_three_neg_one_sigma_zero :
@@ -689,6 +727,7 @@ theorem coe_reducedBurauCol_three_neg_one_sigma_zero :
   rw [coe_reducedBurauCol_sigma]; ext i j; rw [reducedBurauColMatrix_apply]
   have h01 := reducedBurauColRow_of_succ (n := 3) (-1 : ℤ) (i := (0 : Fin 2)) (j := (1 : Fin 2)) rfl
   fin_cases i <;> fin_cases j <;> simp [reducedBurauColRow_self, h01]
+
 /-- Explicit `2 × 2` matrix of `sigma 1` under `reducedBurauCol 3 (-1 : ℤˣ)`: `[[1, 0], [1, 1]]`. -/
 theorem coe_reducedBurauCol_three_neg_one_sigma_one :
     (reducedBurauCol 3 (-1 : ℤˣ) (BraidGroup.sigma 1) : Matrix (Fin 2) (Fin 2) ℤ) =
@@ -697,12 +736,14 @@ theorem coe_reducedBurauCol_three_neg_one_sigma_one :
   have h10 := reducedBurauColRow_of_succ_rev (n := 3) (-1 : ℤ)
     (i := (1 : Fin 2)) (j := (0 : Fin 2)) rfl
   fin_cases i <;> fin_cases j <;> simp [reducedBurauColRow_self, h10]
+
 /-- Explicit `2 × 2` matrix of `halfTwist 3` under `reducedBurauCol 3 (-1 : ℤˣ)`:
 `[[0, -1], [1, 0]]`. -/
 theorem coe_reducedBurauCol_three_neg_one_halfTwist :
     (reducedBurauCol 3 (-1 : ℤˣ) (BraidGroup.halfTwist 3) : Matrix (Fin 2) (Fin 2) ℤ) =
       Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0 := by
   ext i j; rw [coe_reducedBurauCol_halfTwist_apply]; fin_cases i <;> fin_cases j <;> simp
+
 /-- Explicit `2 × 2` matrix of `sigma 0 * sigma 1` under `reducedBurauCol 3 (-1 : ℤˣ)`:
 `[[0, -1], [1, 1]]`. -/
 theorem coe_reducedBurauCol_three_neg_one_sigma_zero_mul_sigma_one :
@@ -715,12 +756,16 @@ theorem coe_reducedBurauCol_three_neg_one_sigma_zero_mul_sigma_one :
 
 private def sl2P1 : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0
+
 private def sl2P2 : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 0 then 1 else if i = j then 1 else 0
+
 private def sl2U : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
 private def sl2Mid : List Bool → Matrix (Fin 2) (Fin 2) ℤ
   | [] => 1 | false :: bs => sl2P1 * sl2Mid bs | true :: bs => sl2P2 * sl2Mid bs
+
 private lemma sl2Mid_bounds :
     ∀ bs : List Bool, 0 ≤ sl2Mid bs 0 1 ∧ 0 ≤ sl2Mid bs 1 0 ∧ 1 ≤ sl2Mid bs 0 0 ∧
       1 ≤ sl2Mid bs 1 1 ∧ (bs ≠ [] → 1 ≤ sl2Mid bs 0 1 + sl2Mid bs 1 0)
@@ -739,6 +784,7 @@ private lemma sl2Mid_bounds :
       (true :: bs ≠ [] → 1 ≤ (1 * sl2Mid bs 0 1 + 0 * sl2Mid bs 1 1) +
         (1 * sl2Mid bs 0 0 + 1 * sl2Mid bs 1 0))
     exact ⟨by omega, by omega, by omega, by omega, fun _ ↦ by omega⟩
+
 private lemma not_sl2Mid_smul_eq_smul_one {bs : List Bool} (hbs : bs ≠ []) (s ε : ℤ)
     (hs : s ≠ 0) (h : s • sl2Mid bs = ε • 1) : False := by
   have h01 : s * sl2Mid bs 0 1 = 0 := by
@@ -747,6 +793,7 @@ private lemma not_sl2Mid_smul_eq_smul_one {bs : List Bool} (hbs : bs ≠ []) (s 
     simpa [Matrix.one_apply] using congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ ↦ M 1 0) h
   have := (sl2Mid_bounds bs).2.2.2.2 hbs
   have := (mul_eq_zero.mp h01).resolve_left hs; have := (mul_eq_zero.mp h10).resolve_left hs; omega
+
 private lemma not_sl2Mid_mul_sl2U_smul_eq_smul_one (bs : List Bool) (s ε : ℤ)
     (hs : s ≠ 0) (h : s • (sl2Mid bs * sl2U) = ε • 1) : False := by
   have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ ↦ M 0 1) h
@@ -754,6 +801,7 @@ private lemma not_sl2Mid_mul_sl2U_smul_eq_smul_one (bs : List Bool) (s ε : ℤ)
   have h01' : s * (sl2Mid bs 0 0 * (-1) + sl2Mid bs 0 1 * 0) = 0 := by
     simpa [sl2U, Matrix.one_apply] using h01
   have := (sl2Mid_bounds bs).2.2.1; have := (mul_eq_zero.mp h01').resolve_left hs; omega
+
 private lemma coe_reducedBurauCol_uvMid (bs : List Bool) :
     (reducedBurauCol 3 (-1 : ℤˣ) (uvMid bs) : Matrix (Fin 2) (Fin 2) ℤ) =
       ((-1 : ℤ) ^ bs.length) • sl2Mid bs := by
@@ -778,6 +826,7 @@ private lemma coe_reducedBurauCol_uvMid (bs : List Bool) :
         coe_reducedBurauCol_three_neg_one_halfTwist,
         coe_reducedBurauCol_three_neg_one_sigma_zero_mul_sigma_one]
       ext i j; rw [mul_fin_two_apply, mul_fin_two_apply]; fin_cases i <;> fin_cases j <;> decide
+
 private lemma uvWord_eq_none_nil_false_of_smul_one
     {lead : Option Bool} {mid : List Bool} {trail : Bool} {ε : ℤ}
     (hM : (reducedBurauCol 3 (-1 : ℤˣ) (uvWord lead mid trail) :
@@ -868,6 +917,7 @@ theorem ker_reducedBurauCol_three_neg_one :
       show (-1 : ℤˣ) ^ (((3 : ℕ) : ℤ) * (((2 : ℕ) : ℤ) * k)) = 1 by
         rw [show ((3 : ℕ) : ℤ) * (((2 : ℕ) : ℤ) * k) = 2 * (3 * k) by ring, zpow_mul]; norm_num,
       Units.val_one, one_smul]
+
 /-- Non-vacuity witness on three strands: at `t = -1 : ℤˣ`, `reducedBurauCol 3 (-1 : ℤˣ)` is
 not injective because `halfTwist 3 ^ 4 ≠ 1` lies in its kernel. -/
 theorem not_injective_reducedBurauCol_three_neg_one :
@@ -906,6 +956,7 @@ theorem reducedBurauCol_three_injective_of_map_neg_one {R : Type*} [CommRing R] 
       mul_one] at hmat
     rw [hord k (Units.ext (by rw [show 6 * k = ((3 : ℕ) : ℤ) * (2 * k) by ring]; exact hmat)),
       mul_zero, zpow_zero]
+
 /-- **Magnus–Peluso Faithfulness on `B₃` (Unreduced)**: under the hypotheses of
 `reducedBurauCol_three_injective_of_map_neg_one`, `burau 3 t` is also injective. -/
 theorem burau_three_injective_of_map_neg_one {R : Type*} [CommRing R] {t : Rˣ}
@@ -926,6 +977,7 @@ private lemma laurent_T_zpow_six_eq_one {k : ℤ}
   rw [map_zpow, map_one, hu] at hev
   have hq : (2 : ℚ) ^ (6 * k) = 1 := by simpa [u2] using congrArg (Units.val : ℚˣ → ℚ) hev
   have := (zpow_eq_one_iff_right₀ (by norm_num) (by norm_num)).mp hq; omega
+
 /-- Faithfulness of the three-strand reduced Burau representation over `ℤ[T;T⁻¹]` at `t = T`. -/
 theorem reducedBurauCol_three_laurent_injective :
     Function.Injective (reducedBurauCol 3 (LaurentPolynomial.isUnit_T (R := ℤ) 1).unit) := by
@@ -933,6 +985,7 @@ theorem reducedBurauCol_three_laurent_injective :
     (LaurentPolynomial.eval₂ (Int.castRingHom ℤ) (-1 : ℤˣ)) ?_
     (fun _ hk ↦ laurent_T_zpow_six_eq_one hk)
   rw [IsUnit.unit_spec, LaurentPolynomial.eval₂_T, zpow_one, Units.val_neg, Units.val_one]
+
 /-- Faithfulness of the three-strand unreduced Burau representation over `ℤ[T;T⁻¹]` at `t = T`. -/
 theorem burau_three_laurent_injective :
     Function.Injective (burau 3 (LaurentPolynomial.isUnit_T (R := ℤ) 1).unit) :=

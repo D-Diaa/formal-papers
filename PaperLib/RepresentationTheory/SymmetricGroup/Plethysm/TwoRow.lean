@@ -82,6 +82,7 @@ section BoxBijection
 def symFinTwoWeightOne {d k : ℕ} (u : Sym (Sym (Fin 2) k) d) : ℕ :=
   ((u : Multiset (Sym (Fin 2) k)).map
     fun s : Sym (Fin 2) k ↦ Multiset.count 1 (s : Multiset (Fin 2))).sum
+
 /-- Unfolding identity for `PaperLib.RepresentationTheory.SymmetricGroup.symFinTwoWeightOne`. -/
 theorem symFinTwoWeightOne_def {d k : ℕ} (u : Sym (Sym (Fin 2) k) d) :
     symFinTwoWeightOne u = ((u : Multiset (Sym (Fin 2) k)).map
@@ -92,6 +93,7 @@ private lemma count_zero_add_count_one {k : ℕ} (s : Sym (Fin 2) k) :
   simpa only [Fin.sum_univ_two] using (sum_subset (subset_univ (s : Multiset (Fin 2)).toFinset)
     fun i _ hi ↦ Multiset.count_eq_zero_of_notMem (by simpa using hi)).symm.trans
       ((Multiset.toFinset_sum_count_eq (s : Multiset (Fin 2))).trans s.2)
+
 private lemma sum_count_zero_add_weightOne {d k : ℕ} (u : Sym (Sym (Fin 2) k) d) :
     ((u : Multiset (Sym (Fin 2) k)).map
       fun s : Sym (Fin 2) k ↦ Multiset.count 0 (s : Multiset (Fin 2))).sum +
@@ -107,12 +109,14 @@ private lemma sum_count_zero_add_weightOne {d k : ℕ} (u : Sym (Sym (Fin 2) k) 
       simp only [Multiset.map_cons, Multiset.sum_cons, Multiset.card_cons, Nat.succ_mul]
       have := count_zero_add_count_one s; omega
   exact (haux (u : Multiset (Sym (Fin 2) k))).trans (congrArg (· * k) u.2)
+
 /-- Every `u : Sym (Sym (Fin 2) k) d` has total `1`-weight at most `d * k`. -/
 theorem symFinTwoWeightOne_le {d k : ℕ} (u : Sym (Sym (Fin 2) k) d) :
     symFinTwoWeightOne u ≤ d * k := by have := sum_count_zero_add_weightOne u; omega
 
 private def tailCount {d k : ℕ} (v : Sym (Fin (k + 1)) d) (j : ℕ) : ℕ :=
   ((v : Multiset (Fin (k + 1))).filter fun x : Fin (k + 1) ↦ j < (x : ℕ)).card
+
 private lemma tailCount_antitone {d k : ℕ} (v : Sym (Fin (k + 1)) d) :
     Antitone (fun j : Fin k ↦ tailCount v j) := fun j₁ j₂ hle ↦ by
   suffices ∀ m : Multiset (Fin (k + 1)),
@@ -121,6 +125,7 @@ private lemma tailCount_antitone {d k : ℕ} (v : Sym (Fin (k + 1)) d) :
   intro m; induction m using Multiset.induction_on with
   | empty => simp
   | cons x m ih => simp only [Multiset.filter_cons]; split_ifs <;> simp_all <;> omega
+
 private lemma sum_tailCount_eq_sum_val {k : ℕ} (m : Multiset (Fin (k + 1))) :
     ∑ j ∈ range k, (m.filter fun x : Fin (k + 1) ↦ j < (x : ℕ)).card = (m.map Fin.val).sum := by
   induction m using Multiset.induction_on with
@@ -134,6 +139,7 @@ private lemma sum_tailCount_eq_sum_val {k : ℕ} (m : Multiset (Fin (k + 1))) :
     rw [show (range k).filter (fun j ↦ j < (x : ℕ)) = range (x : ℕ) from by
       ext j; simp only [mem_filter, mem_range]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨by omega, h⟩⟩,
       card_range]
+
 private lemma geCount_eq_count_add_succ {k : ℕ} (m : Multiset (Fin (k + 1))) (a : Fin (k + 1)) :
     (m.filter fun x : Fin (k + 1) ↦ (a : ℕ) ≤ (x : ℕ)).card =
       Multiset.count a m + (m.filter fun x : Fin (k + 1) ↦ (a : ℕ) + 1 ≤ (x : ℕ)).card := by
@@ -153,6 +159,7 @@ private lemma geCount_eq_count_add_succ {k : ℕ} (m : Multiset (Fin (k + 1))) (
         simp only [Multiset.card_singleton]; omega
       · rw [ite_eq_right hlt, ite_eq_right (by omega : ¬ (a : ℕ) + 1 ≤ x)]
         simp only [Multiset.card_zero]; omega
+
 private def symFinToBoxDiagram {d k : ℕ} (v : Sym (Fin (k + 1)) d) : BoxDiagram d k :=
   ⟨(ofRowLensFin (fun j : Fin k ↦ tailCount v j) (tailCount_antitone v)).transpose,
     fitsInBox_iff.mpr ⟨by
@@ -162,6 +169,7 @@ private def symFinToBoxDiagram {d k : ℕ} (v : Sym (Fin (k + 1)) d) : BoxDiagra
       · rw [rowLen_ofRowLensFin _ _ ⟨0, hk⟩]
         exact (Multiset.card_le_card (Multiset.filter_le _ _)).trans_eq v.2,
       by rw [rowLen_transpose]; exact colLen_zero_ofRowLensFin_le _ _⟩⟩
+
 private lemma colLen_symFinToBoxDiagram {d k : ℕ} (v : Sym (Fin (k + 1)) d) (j : ℕ) :
     (symFinToBoxDiagram v).1.colLen j = tailCount v j := by
   change (ofRowLensFin _ _).transpose.colLen j = _; rw [colLen_transpose]
@@ -169,9 +177,11 @@ private lemma colLen_symFinToBoxDiagram {d k : ℕ} (v : Sym (Fin (k + 1)) d) (j
   · exact rowLen_ofRowLensFin _ _ ⟨j, hj⟩
   · rw [rowLen_ofRowLensFin_eq_zero_of_le _ _ (not_lt.mp hj), tailCount, Multiset.filter_eq_nil.mpr
       fun x _ ↦ Nat.not_lt.mpr ((Nat.lt_succ_iff.mp x.2).trans (not_lt.mp hj)), Multiset.card_zero]
+
 private def boxDiagramToSymFin {d k : ℕ} (lam : BoxDiagram d k) : Sym (Fin (k + 1)) d :=
   ⟨(univ : Finset (Fin d)).val.map
     fun i : Fin d ↦ (⟨lam.1.rowLen i, Nat.lt_succ_of_le (lam.rowLen_le i)⟩ : Fin (k + 1)), by simp⟩
+
 private lemma tailCount_boxDiagramToSymFin {d k : ℕ} (lam : BoxDiagram d k) (j : ℕ) :
     tailCount (boxDiagramToSymFin lam) j = lam.1.colLen j := by
   let f : Fin d → Fin (k + 1) := fun i ↦ ⟨lam.1.rowLen i, Nat.lt_succ_of_le (lam.rowLen_le i)⟩
@@ -212,12 +222,14 @@ def symFinEquivBoxDiagram (d k : ℕ) : Sym (Fin (k + 1)) d ≃ BoxDiagram d k w
     exact congrArg transpose <| rowLen_injective <| funext fun j ↦ by
       rw [rowLen_transpose, rowLen_transpose, colLen_symFinToBoxDiagram,
         tailCount_boxDiagramToSymFin]
+
 /-- Column lengths of `symFinEquivBoxDiagram d k v` equal strict tail counts in `v`. -/
 @[simp, grind =]
 theorem colLen_symFinEquivBoxDiagram (d k : ℕ) (v : Sym (Fin (k + 1)) d) (j : ℕ) :
     (symFinEquivBoxDiagram d k v).1.colLen j =
       ((v : Multiset (Fin (k + 1))).filter fun x : Fin (k + 1) ↦ j < (x : ℕ)).card :=
   colLen_symFinToBoxDiagram v j
+
 /-- The size of `symFinEquivBoxDiagram d k v` equals the sum of entries of `v`. -/
 @[simp, grind =]
 theorem card_symFinEquivBoxDiagram (d k : ℕ) (v : Sym (Fin (k + 1)) d) :
@@ -226,6 +238,7 @@ theorem card_symFinEquivBoxDiagram (d k : ℕ) (v : Sym (Fin (k + 1)) d) :
   rw [card_transpose, card_eq_sum_range_rowLen _ (colLen_zero_ofRowLensFin_le _ _),
     ← sum_tailCount_eq_sum_val (v : Multiset (Fin (k + 1)))]
   exact sum_congr rfl fun j hj ↦ rowLen_ofRowLensFin _ _ ⟨j, mem_range.mp hj⟩
+
 /-- Inverse of `symFinEquivBoxDiagram d k`: multiset of first `d` row lengths in `Fin (k + 1)`. -/
 theorem symFinEquivBoxDiagram_symm_apply (d k : ℕ) (lam : BoxDiagram d k) :
     (((symFinEquivBoxDiagram d k).symm lam : Sym (Fin (k + 1)) d) : Multiset (Fin (k + 1))) =
@@ -235,6 +248,7 @@ theorem symFinEquivBoxDiagram_symm_apply (d k : ℕ) (lam : BoxDiagram d k) :
 
 private noncomputable def symFinTwoCountOneEquiv (k : ℕ) : Sym (Fin 2) k ≃ Fin (k + 1) :=
   (symFinTwoEquiv k).trans ⟨Fin.rev, Fin.rev, Fin.rev_rev, Fin.rev_rev⟩
+
 private lemma coe_symFinTwoCountOneEquiv (k : ℕ) (s : Sym (Fin 2) k) :
     (symFinTwoCountOneEquiv k s : ℕ) = Multiset.count 1 (s : Multiset (Fin 2)) := by
   change (Fin.rev (symFinTwoEquiv k s) : ℕ) = _
@@ -243,6 +257,7 @@ private lemma coe_symFinTwoCountOneEquiv (k : ℕ) (s : Sym (Fin 2) k) :
 /-- Explicit bijection `Sym (Sym (Fin 2) k) d ≃ BoxDiagram d k` recording `1`-multiplicities. -/
 noncomputable def symSymFinTwoEquivBoxDiagram (d k : ℕ) : Sym (Sym (Fin 2) k) d ≃ BoxDiagram d k :=
   (Sym.equivCongr (symFinTwoCountOneEquiv k)).trans (symFinEquivBoxDiagram d k)
+
 /-- `symSymFinTwoEquivBoxDiagram` preserves weight (`lam.1.card = symFinTwoWeightOne u`). -/
 @[simp, grind =]
 theorem card_symSymFinTwoEquivBoxDiagram (d k : ℕ) (u : Sym (Sym (Fin 2) k) d) :
@@ -253,21 +268,25 @@ theorem card_symSymFinTwoEquivBoxDiagram (d k : ℕ) (u : Sym (Sym (Fin 2) k) d)
       (u : Multiset (Sym (Fin 2) k)).map (symFinTwoCountOneEquiv k) from Sym.coe_map u _,
     Multiset.map_map]
   exact congrArg Multiset.sum (Multiset.map_congr rfl fun s _ ↦ coe_symFinTwoCountOneEquiv k s)
+
 /-- The inverse `symSymFinTwoEquivBoxDiagram.symm` preserves total weight. -/
 @[simp, grind =]
 theorem symFinTwoWeightOne_symSymFinTwoEquivBoxDiagram_symm (d k : ℕ) (lam : BoxDiagram d k) :
     symFinTwoWeightOne ((symSymFinTwoEquivBoxDiagram d k).symm lam) = lam.1.card := by
   rw [← card_symSymFinTwoEquivBoxDiagram, Equiv.apply_symm_apply]
+
 /-- Weight-`n` restriction: `{u // symFinTwoWeightOne u = n} ≃ {lam // lam.1.card = n}`. -/
 noncomputable def symSymFinTwoSubtypeEquivBoxDiagram (d k n : ℕ) :
     {u : Sym (Sym (Fin 2) k) d // symFinTwoWeightOne u = n} ≃
       {lam : BoxDiagram d k // lam.1.card = n} :=
   Equiv.subtypeEquiv (symSymFinTwoEquivBoxDiagram d k) fun u ↦ by
     rw [card_symSymFinTwoEquivBoxDiagram]
+
 @[simp, grind =]
 theorem coe_symSymFinTwoSubtypeEquivBoxDiagram_apply (d k n : ℕ)
     (u : {u : Sym (Sym (Fin 2) k) d // symFinTwoWeightOne u = n}) :
     (symSymFinTwoSubtypeEquivBoxDiagram d k n u).1 = symSymFinTwoEquivBoxDiagram d k u.1 := (rfl)
+
 @[simp, grind =]
 theorem coe_symSymFinTwoSubtypeEquivBoxDiagram_symm_apply (d k n : ℕ)
     (lam : {lam : BoxDiagram d k // lam.1.card = n}) :
@@ -309,6 +328,7 @@ theorem hsymmPlethysm_fin_two_eq_sum_boxDiagram (R : Type*) [CommSemiring R] (d 
   rw [hsymmPlethysm_eq_sum]
   exact Fintype.sum_equiv (symSymFinTwoEquivBoxDiagram d k) _ _ fun u ↦ by
     rw [prod_outer_sym_fin_two R u, card_symSymFinTwoEquivBoxDiagram]
+
 /-- **Grouped monomial expansion of two-variable plethysm**:
 $h_d[h_k](X_0, X_1) = \sum_{n = 0}^{d k} p_n(d, k)\, X_0^{d k - n} X_1^n$. -/
 theorem hsymmPlethysm_fin_two_eq_sum_range (R : Type*) [CommSemiring R] (d k : ℕ) :
@@ -321,6 +341,7 @@ theorem hsymmPlethysm_fin_two_eq_sum_range (R : Type*) [CommSemiring R] (d k : �
   exact sum_congr rfl fun n _ ↦ by
     rw [sum_congr rfl fun lam hlam ↦ by rw [(mem_filter.mp hlam).2], sum_const,
       ← boxPartitionCount_eq_card_filter, Nat.cast_smul_eq_nsmul]
+
 /-- Coefficient of an exponent vector `m : Fin 2 →₀ ℕ` in `hsymmPlethysm (Fin 2) R d k`. -/
 theorem coeff_hsymmPlethysm_fin_two_of_finsupp (R : Type*) [CommSemiring R] (d k : ℕ)
     (m : Fin 2 →₀ ℕ) :
@@ -342,11 +363,13 @@ theorem coeff_hsymmPlethysm_fin_two_of_finsupp (R : Type*) [CommSemiring R] (d k
   · rw [ite_eq_right hm]; exact sum_eq_zero fun n hn ↦ by
       have := Nat.lt_succ_iff.mp (mem_range.mp hn)
       rw [ite_eq_right (by rintro ⟨h0, h1⟩; omega), mul_zero]
+
 /-- Coefficient of $X_0^a X_1^b$ in `hsymmPlethysm (Fin 2) R d k`. -/
 theorem coeff_hsymmPlethysm_fin_two_single_add (R : Type*) [CommSemiring R] (d k a b : ℕ) :
     (hsymmPlethysm (Fin 2) R d k).coeff (Finsupp.single 0 a + Finsupp.single 1 b) =
       if a + b = d * k then (boxPartitionCount b d k : R) else 0 := by
   rw [coeff_hsymmPlethysm_fin_two_of_finsupp]; simp
+
 /-- Coefficient of $X_0^{dk - n} X_1^n$ in `hsymmPlethysm (Fin 2) R d k` ($0$ for $n > d k$). -/
 theorem coeff_hsymmPlethysm_fin_two (R : Type*) [CommSemiring R] (d k n : ℕ) :
     (hsymmPlethysm (Fin 2) R d k).coeff (Finsupp.single 0 (d * k - n) + Finsupp.single 1 n) =
@@ -355,6 +378,7 @@ theorem coeff_hsymmPlethysm_fin_two (R : Type*) [CommSemiring R] (d k n : ℕ) :
   by_cases hn : n ≤ d * k
   · rw [ite_eq_left (by omega)]
   · rw [ite_eq_right (by omega), boxPartitionCount_eq_zero_of_lt (not_le.mp hn), Nat.cast_zero]
+
 /-- Conditional form of `coeff_hsymmPlethysm_fin_two` explicitly guarding $n \le d k$. -/
 theorem coeff_hsymmPlethysm_fin_two_eq_ite (R : Type*) [CommSemiring R] (d k n : ℕ) :
     (hsymmPlethysm (Fin 2) R d k).coeff (Finsupp.single 0 (d * k - n) + Finsupp.single 1 n) =
@@ -363,6 +387,7 @@ theorem coeff_hsymmPlethysm_fin_two_eq_ite (R : Type*) [CommSemiring R] (d k n :
   by_cases hn : n ≤ d * k
   · rw [ite_eq_left hn]
   · rw [ite_eq_right hn, boxPartitionCount_eq_zero_of_lt (not_le.mp hn), Nat.cast_zero]
+
 /-- **Two-variable polynomial Hermite reciprocity**: over any commutative semiring `R`,
 $h_d[h_k](X_0, X_1) = h_k[h_d](X_0, X_1)$ for all $d, k \in \mathbb{N}$. -/
 theorem hsymmPlethysm_fin_two_comm (R : Type*) [CommSemiring R] (d k : ℕ) :
@@ -379,9 +404,11 @@ section CayleySylvester
 private lemma alternant_fin_two_std :
     alternant (Fin 2) ℤ (fun j : Fin 2 ↦ 2 - 1 - (j : ℕ)) = X 0 - X 1 := by
   rw [alternant_def, Matrix.det_fin_two]; simp
+
 private lemma X_eq_monomial_single (i : Fin 2) :
     (X i : MvPolynomial (Fin 2) ℤ) = monomial (Finsupp.single i 1) 1 := by
   simpa only [pow_one] using X_pow_eq_monomial (R := ℤ) (e := 1) (n := i)
+
 private lemma coeff_twoRow_mul_alternant {d k r : ℕ} (hr : 2 * r ≤ d * k) :
     (plethysmCoeff d k (twoRowDiagram (d * k - r) r) : ℤ) =
       (boxPartitionCount r d k : ℤ) -
@@ -411,6 +438,7 @@ theorem plethysmCoeff_twoRowDiagram_zero (d k : ℕ) :
   rw [Nat.sub_zero, boxPartitionCount_zero, Nat.cast_one, coeff_mul_X', ite_eq_right (by simp),
     sub_zero] at h
   exact h
+
 /-- **Cayley--Sylvester formula (over $\mathbb{Z}$)**: for $1 \le r$ with $2 r \le d k$,
 $p_{(dk - r, r)}^{d, k} = p_r(d, k) - p_{r - 1}(d, k)$. -/
 theorem plethysmCoeff_twoRowDiagram {d k r : ℕ} (hr1 : 1 ≤ r) (hr : 2 * r ≤ d * k) :
@@ -421,6 +449,7 @@ theorem plethysmCoeff_twoRowDiagram {d k r : ℕ} (hr1 : 1 ≤ r) (hr : 2 * r �
         (Finsupp.single 0 (d * k - r + 1) + Finsupp.single 1 (r - 1)) + Finsupp.single 1 1 by
       ext i; fin_cases i <;> simp; omega,
     coeff_mul_monomial, mul_one, coeff_hsymmPlethysm_fin_two_single_add, ite_eq_left (by omega)]
+
 /-- **Cayley--Sylvester formula (in $\mathbb{N}$)**: valid without truncation under $2 r \le d k$
 because $p_{r - 1}(d, k) \le p_r(d, k)$ (`boxPartitionCount_le_of_two_mul_le`). -/
 theorem plethysmCoeff_twoRowDiagram_nat {d k r : ℕ} (hr : 2 * r ≤ d * k) :
@@ -431,11 +460,13 @@ theorem plethysmCoeff_twoRowDiagram_nat {d k r : ℕ} (hr : 2 * r ≤ d * k) :
   · rw [ite_eq_right hrpos.ne']
     have := plethysmCoeff_twoRowDiagram hrpos hr
     have := boxPartitionCount_le_of_two_mul_le hrpos hr; omega
+
 /-- Partition-indexed Cayley--Sylvester formula over $\mathbb{Z}$. -/
 theorem intCast_plethysmCoeff_ofPartition_twoRow {d k r : ℕ} (hr1 : 1 ≤ r) (hr : 2 * r ≤ d * k) :
     (plethysmCoeff d k (ofPartition (Nat.Partition.twoRow (d * k) r hr)) : ℤ) =
       (boxPartitionCount r d k : ℤ) - (boxPartitionCount (r - 1) d k : ℤ) := by
   rw [ofPartition_twoRow (d * k) r hr, plethysmCoeff_twoRowDiagram hr1 hr]
+
 /-- Partition-indexed Cayley--Sylvester formula in $\mathbb{N}$ (no underflow). -/
 theorem plethysmCoeff_ofPartition_twoRow {d k r : ℕ} (hr : 2 * r ≤ d * k) :
     plethysmCoeff d k (ofPartition (Nat.Partition.twoRow (d * k) r hr)) =
@@ -453,6 +484,7 @@ theorem nonempty_equiv_symPlethysmRep_two_comm (d k : ℕ) :
   exact IsRationalRep.nonempty_equiv_of_forall_character_diagGL_eq (W := W) (W' := W')
     (isRationalRep_symPlethysmRep 2 d k) (isRationalRep_symPlethysmRep 2 k d) fun t ↦ by
       rw [char_symPlethysmRep_diagonal, char_symPlethysmRep_diagonal, hsymmPlethysm_fin_two_comm]
+
 /-- **Hermite reciprocity, multiplicity form**: for every Young diagram $\mu$ with at most two rows
 (unconditionally, without assuming $|\mu| = d k$), $p_\mu^{d, k} = p_\mu^{k, d}$. -/
 theorem plethysmCoeff_of_colLen_le_two_comm {d k : ℕ} {μ : YoungDiagram} (hμ : μ.colLen 0 ≤ 2) :
@@ -460,10 +492,12 @@ theorem plethysmCoeff_of_colLen_le_two_comm {d k : ℕ} {μ : YoungDiagram} (hμ
   Nat.cast_injective (R := ℤ) <| by
     rw [← coeff_hsymmPlethysm_mul_alternant (R := ℤ) 2 d k hμ,
       ← coeff_hsymmPlethysm_mul_alternant (R := ℤ) 2 k d hμ, hsymmPlethysm_fin_two_comm]
+
 /-- **Hermite reciprocity on `twoRowDiagram`**: $p_{(a, b)}^{d, k} = p_{(a, b)}^{k, d}$. -/
 theorem plethysmCoeff_twoRowDiagram_comm (d k a b : ℕ) :
     plethysmCoeff d k (twoRowDiagram a b) = plethysmCoeff k d (twoRowDiagram a b) :=
   plethysmCoeff_of_colLen_le_two_comm (colLen_zero_twoRowDiagram_le a b)
+
 /-- **Hermite reciprocity for `symPlethysmMult`** across arbitrary ambient dimension `n`. -/
 theorem symPlethysmMult_of_colLen_le_two_comm (n d k : ℕ) {μ : YoungDiagram}
     (hμ : μ.colLen 0 ≤ 2) : symPlethysmMult n d k μ = symPlethysmMult n k d μ := by
@@ -492,16 +526,19 @@ theorem plethysmCoeff_eq_diagramKroneckerCoeff_rectangle {a b : ℕ} {μ : Young
       plethysmCoeff_twoRowDiagram_nat hr, diagramKroneckerCoeff_rectangle_twoRow_nat hr]
   · rw [plethysmCoeff_eq_zero_of_card_ne hcard,
       diagramKroneckerCoeff_eq_zero_of_card_ne_right (by rw [card_rectangle]; exact Ne.symm hcard)]
+
 /-- Transposed-rectangle variant: $p_\mu^{a, b} = g_{(a^b), (a^b), \mu}$ for $\ell(\mu) \le 2$. -/
 theorem plethysmCoeff_eq_diagramKroneckerCoeff_rectangle_transpose {a b : ℕ} {μ : YoungDiagram}
     (hμ : μ.colLen 0 ≤ 2) :
     plethysmCoeff a b μ = diagramKroneckerCoeff (rectangle b a) (rectangle b a) μ := by
   rw [plethysmCoeff_eq_diagramKroneckerCoeff_rectangle hμ, diagramKroneckerCoeff_rectangle_comm]
+
 /-- Explicit `twoRowDiagram` specialization of the plethysm--Kronecker bridge. -/
 theorem plethysmCoeff_twoRowDiagram_eq_diagramKroneckerCoeff (a b c d : ℕ) :
     plethysmCoeff a b (twoRowDiagram c d) =
       diagramKroneckerCoeff (rectangle a b) (rectangle a b) (twoRowDiagram c d) :=
   plethysmCoeff_eq_diagramKroneckerCoeff_rectangle (colLen_zero_twoRowDiagram_le c d)
+
 /-- Explicit `Nat.Partition.twoRow` specialization of the plethysm--Kronecker bridge. -/
 theorem plethysmCoeff_ofPartition_twoRow_eq_diagramKroneckerCoeff {a b r : ℕ}
     (hr : 2 * r ≤ a * b) :
@@ -524,6 +561,7 @@ private lemma qFactorial_add_eq_mul_prod_Icc {A : Type*} [CommSemiring A] (q : A
   | succ d ih =>
     rw [Nat.add_succ, QAnalogue.qFactorial_succ, ih, prod_Icc_succ_top (Nat.succ_pos d), mul_assoc]
     rfl
+
 /-- Over any commutative ring `R`, cancelling the regular polynomial $q$-factorial $[m]_X!$ yields
 $\binom{d + m}{d}_X [d]_X! = \prod_{i = 1}^d [m + i]_X$. -/
 theorem polyQBinom_mul_polyQFactorial (R : Type*) [CommRing R] (d m : ℕ) :
@@ -537,6 +575,7 @@ theorem polyQBinom_mul_polyQFactorial (R : Type*) [CommRing R] (d m : ℕ) :
       QAnalogue.polyQFactorial R m = _
   rw [QAnalogue.polyQBinom_def, QAnalogue.polyQFactorial_def, QAnalogue.polyQFactorial_def, hq,
     add_comm d m, qFactorial_add_eq_mul_prod_Icc, mul_comm]; congr 1
+
 /-- **Universal polynomial $q$-binomial product identity**: over any commutative ring `R`,
 $\binom{d + m}{d}_X \prod_{i = 1}^d (1 - X^i) = \prod_{i = 1}^d (1 - X^{m + i})$. -/
 theorem polyQBinom_mul_prod_one_sub_X_pow (R : Type*) [CommRing R] (d m : ℕ) :
@@ -553,6 +592,7 @@ theorem polyQBinom_mul_prod_one_sub_X_pow (R : Type*) [CommRing R] (d m : ℕ) :
     rw [hpow, ← prod_mul_distrib]
     exact prod_congr rfl fun i _ ↦ by rw [QAnalogue.polyQInt_def, QAnalogue.one_sub_mul_qInt]
   rw [h1, h2, mul_left_comm, polyQBinom_mul_polyQFactorial]
+
 /-- Splitting off the $i = 1$ factor $(1 - X)$ for $1 \le d$:
 $((1 - X) \binom{d + m}{d}_X) \prod_{i = 2}^d (1 - X^i) = \prod_{i = 1}^d (1 - X^{m + i})$. -/
 theorem one_sub_X_mul_polyQBinom_mul_prod_one_sub_X_pow (R : Type*) [CommRing R] {d : ℕ}
@@ -565,6 +605,7 @@ theorem one_sub_X_mul_polyQBinom_mul_prod_one_sub_X_pow (R : Type*) [CommRing R]
     rw [show Icc 1 d = insert 1 (Icc 2 d) by ext i; simp only [mem_Icc, mem_insert]; omega,
       prod_insert (by simp), pow_one]
   rw [mul_comm (1 - Polynomial.X), mul_assoc, ← hsplit, polyQBinom_mul_prod_one_sub_X_pow]
+
 /-- **Two-row generating series identity in `PowerSeries R`**: for $1 \le d$,
 $(1 - X)\binom{d + m}{d}_X \cdot \prod_{i = 2}^d (1 - X^i) = \prod_{i = 1}^d (1 - X^{m + i})$. -/
 theorem one_sub_X_mul_polyQBinom_powerSeries_mul_prod (R : Type*) [CommRing R] {d : ℕ}
@@ -577,6 +618,7 @@ theorem one_sub_X_mul_polyQBinom_powerSeries_mul_prod (R : Type*) [CommRing R] {
   rw [map_mul, Polynomial.coeToPowerSeries.ringHom_apply, map_prod, map_prod] at h
   simpa only [map_sub, map_one, map_pow, Polynomial.coeToPowerSeries.ringHom_apply,
     Polynomial.coe_X] using h
+
 /-- Exact coefficient of $X^r$ in $(1 - X) \binom{d + m}{d}_X \in \mathbb{Z}[X]$. -/
 theorem coeff_one_sub_X_mul_polyQBinom (d m r : ℕ) :
     ((1 - Polynomial.X) * QAnalogue.polyQBinom ℤ (d + m) d).coeff r =
@@ -586,6 +628,7 @@ theorem coeff_one_sub_X_mul_polyQBinom (d m r : ℕ) :
   rcases r with _ | r
   · simp [coeff_polyQBinom]
   · simp [Polynomial.coeff_X_mul, coeff_polyQBinom]
+
 /-- For $2 r \le d m$, the $r$-th coefficient of $(1 - X) \binom{d + m}{d}_X$ equals
 $p_{(dm - r, r)}^{d, m}$. -/
 theorem coeff_one_sub_X_mul_polyQBinom_eq_plethysmCoeff {d m r : ℕ} (hr : 2 * r ≤ d * m) :
@@ -611,10 +654,12 @@ theorem plethysmCoeff_one_left_twoRowDiagram {k r : ℕ} (hr : 2 * r ≤ k) :
   · simp
   · rw [ite_eq_right hrpos.ne', ite_eq_right hrpos.ne', boxPartitionCount_one_left,
       boxPartitionCount_one_left, ite_eq_left (by omega), ite_eq_left (by omega), Nat.sub_self]
+
 /-- Closed formula for $k = 1$: for $2 r \le d$, $p_{(d - r, r)}^{d, 1} = \mathbf{1}_{r = 0}$. -/
 theorem plethysmCoeff_one_right_twoRowDiagram {d r : ℕ} (hr : 2 * r ≤ d) :
     plethysmCoeff d 1 (twoRowDiagram (d - r) r) = if r = 0 then 1 else 0 := by
   rw [plethysmCoeff_twoRowDiagram_comm, plethysmCoeff_one_left_twoRowDiagram hr]
+
 /-- Closed formula for $d = 2$: for $r \le k$, $p_{(2k - r, r)}^{2, k} = \mathbf{1}_{2 \mid r}$. -/
 theorem plethysmCoeff_two_left_twoRowDiagram {k r : ℕ} (hr : r ≤ k) :
     plethysmCoeff 2 k (twoRowDiagram (2 * k - r) r) = if Even r then 1 else 0 := by
@@ -626,10 +671,12 @@ theorem plethysmCoeff_two_left_twoRowDiagram {k r : ℕ} (hr : r ≤ k) :
     by_cases hev : Even r
     · obtain ⟨t, rfl⟩ := hev; rw [ite_eq_left ⟨t, rfl⟩]; omega
     · rw [ite_eq_right hev]; rw [Nat.even_iff] at hev; omega
+
 /-- Closed formula for $k = 2$: for $r \le d$, $p_{(2d - r, r)}^{d, 2} = \mathbf{1}_{2 \mid r}$. -/
 theorem plethysmCoeff_two_right_twoRowDiagram {d r : ℕ} (hr : r ≤ d) :
     plethysmCoeff d 2 (twoRowDiagram (2 * d - r) r) = if Even r then 1 else 0 := by
   rw [plethysmCoeff_twoRowDiagram_comm, plethysmCoeff_two_left_twoRowDiagram hr]
+
 /-- Lattice-point bridge for $d = 2$: $p_{(2k - r, r)}^{2, k}$ counts integers in $[r/2, r/2]$. -/
 theorem plethysmCoeff_two_left_eq_ratIccCount {k r : ℕ} (hr : r ≤ k) :
     plethysmCoeff 2 k (twoRowDiagram (2 * k - r) r) =
@@ -640,9 +687,11 @@ theorem plethysmCoeff_two_left_eq_ratIccCount {k r : ℕ} (hr : r ≤ k) :
 
 /-- Number of nonnegative integer solutions $(a, b) \in \mathbb{N}^2$ to $2 a + 3 b = n$. -/
 def count23 (n : ℕ) : ℕ := ((range (n / 3 + 1)).filter fun b ↦ Even (n - 3 * b)).card
+
 /-- Unfolding identity for `PaperLib.RepresentationTheory.SymmetricGroup.count23`. -/
 theorem count23_def (n : ℕ) :
     count23 n = ((range (n / 3 + 1)).filter fun b ↦ Even (n - 3 * b)).card := (rfl)
+
 /-- `count23 n` counts pairs $(a, b) \in \{0, \dots, n\}^2$ satisfying $2 a + 3 b = n$. -/
 theorem count23_eq_card_pairs (n : ℕ) :
     count23 n = ((range (n + 1) ×ˢ range (n + 1)).filter fun p ↦ 2 * p.1 + 3 * p.2 = n).card := by
@@ -657,10 +706,15 @@ theorem count23_eq_card_pairs (n : ℕ) :
         Prod.ext (by omega) rfl⟩
 
 @[simp, grind =] theorem count23_zero : count23 0 = 1 := by decide
+
 @[simp, grind =] theorem count23_one : count23 1 = 0 := by decide
+
 @[simp, grind =] theorem count23_two : count23 2 = 1 := by decide
+
 @[simp, grind =] theorem count23_three : count23 3 = 1 := by decide
+
 @[simp, grind =] theorem count23_four : count23 4 = 1 := by decide
+
 @[simp, grind =] theorem count23_five : count23 5 = 1 := by decide
 
 /-- Period-$3$ parity recurrence: $c(n + 3) = c(n) + \mathbf{1}_{2 \mid (n + 3)}$. -/
@@ -670,6 +724,7 @@ theorem count23_add_three (n : ℕ) :
     show (n + 3) / 3 + 1 = (n / 3 + 1) + 1 by omega, sum_range_succ']
   exact congrArg (· + _) (sum_congr rfl fun b _ ↦ by
     rw [show n + 3 - 3 * (b + 1) = n - 3 * b by omega])
+
 /-- **Quasi-polynomial period-$6$ step**: $c(n + 6) = c(n) + 1$ for every $n \in \mathbb{N}$. -/
 theorem count23_add_six (n : ℕ) : count23 (n + 6) = count23 n + 1 := by
   rw [show n + 6 = (n + 3) + 3 by omega, count23_add_three, count23_add_three]
@@ -678,6 +733,7 @@ theorem count23_add_six (n : ℕ) : count23 (n + 6) = count23 n + 1 := by
       ite_eq_left (by rw [Nat.even_iff] at h ⊢; omega)]
   · rw [ite_eq_left (by rw [Nat.even_iff] at h ⊢; omega),
       ite_eq_right (by rw [Nat.even_iff] at h ⊢; omega)]
+
 /-- Iterated period-$6$ shift: $c(n + 6 q) = c(n) + q$. -/
 theorem count23_add_mul_six (n q : ℕ) : count23 (n + 6 * q) = count23 n + q := by
   induction q with
@@ -709,6 +765,7 @@ theorem count23_eq_ratIccCount_third_half (n : ℕ) :
     | succ q ih => rw [show r + 6 * (q + 1) = (r + 6 * q) + 6 by omega, hadd, ih]; omega
   rw [show n = n % 6 + 6 * (n / 6) by omega, count23_add_mul_six,
     hbase (n % 6) (Nat.mod_lt n (by decide)), ← hstep (n / 6) (n % 6)]
+
 /-- **Second rational-interval lattice-point bridge**: reflecting $z \mapsto n - z$ identifies
 `count23 n` with the number of integers in $[n/2, 2n/3]$. -/
 theorem count23_eq_ratIccCount_half_two_thirds (n : ℕ) :
@@ -728,6 +785,7 @@ theorem count23_eq_ratIccCount_half_two_thirds (n : ℕ) :
       have h := hmem _ _ z.1 z.2; rw [show (n : ℚ) - 2 * (n : ℚ) / 3 = (n : ℚ) / 3 by ring,
         show (n : ℚ) - (n : ℚ) / 2 = (n : ℚ) / 2 by ring] at h; exact h⟩,
     fun z ↦ Subtype.ext (by ring), fun z ↦ Subtype.ext (by ring)⟩
+
 /-- **Ehrhart bridge** for $[1/3, 1/2] \subset \mathbb{R}^1$: `count23 n` is its $n$-th Ehrhart
 value. -/
 theorem count23_eq_ehrCount_third_half (n : ℕ) :
@@ -735,6 +793,7 @@ theorem count23_eq_ehrCount_third_half (n : ℕ) :
       {x : Fin 1 → ℝ | (((1 / 3 : ℚ) : ℝ)) ≤ x 0 ∧ x 0 ≤ (((1 / 2 : ℚ) : ℝ))} n := by
   rw [LatticePolytope.ehrCount_ratIcc (by norm_num : (1 / 3 : ℚ) ≤ 1 / 2),
     count23_eq_ratIccCount_third_half]; congr 1 <;> ring
+
 /-- **Ehrhart bridge** for $[1/2, 2/3] \subset \mathbb{R}^1$: `count23 n` is its $n$-th Ehrhart
 value. -/
 theorem count23_eq_ehrCount_half_two_thirds (n : ℕ) :
@@ -757,6 +816,7 @@ theorem one_sub_X_pow_three_mul_mk_count23 :
     rw [show n - 3 + 3 = n by omega] at h
     by_cases hev : Even n <;> simp [hev] at h ⊢ <;> omega
   · rw [ite_eq_right hn, sub_zero]; interval_cases n <;> decide
+
 /-- **Generating series identity for `count23`**:
 $(1 - X^2)(1 - X^3) \sum_{n \ge 0} c_n X^n = 1$ in $\mathbb{Z}[[X]]$. -/
 theorem one_sub_X_sq_mul_one_sub_X_cube_mul_mk_count23 :
@@ -775,18 +835,23 @@ theorem one_sub_X_sq_mul_one_sub_X_cube_mul_mk_count23 :
 
 /-- Integer-indexed extension of `count23`, extended by `0` on negative integers. -/
 def count23Z (n : ℤ) : ℤ := if 0 ≤ n then (count23 n.toNat : ℤ) else 0
+
 /-- Unfolding identity for `PaperLib.RepresentationTheory.SymmetricGroup.count23Z`. -/
 theorem count23Z_def (n : ℤ) :
     count23Z n = if 0 ≤ n then (count23 n.toNat : ℤ) else 0 := (rfl)
+
 /-- On nonnegative integers `n : ℕ`, `count23Z` agrees with `count23`. -/
 @[simp, grind =]
 theorem count23Z_natCast (n : ℕ) : count23Z (n : ℤ) = (count23 n : ℤ) := by simp [count23Z_def]
+
 /-- `count23Z` vanishes on negative integers. -/
 @[simp, grind =]
 theorem count23Z_of_neg {n : ℤ} (hn : n < 0) : count23Z n = 0 := by
   rw [count23Z_def, ite_eq_right (not_le.mpr hn)]
+
 /-- `count23Z` is always nonnegative. -/
 theorem count23Z_nonneg (n : ℤ) : 0 ≤ count23Z n := by rw [count23Z_def]; split_ifs <;> positivity
+
 /-- Extracting `[X^r]` from $X^s \cdot \sum c_n X^n$ gives `count23Z (r - s)`. -/
 theorem coeff_X_pow_mul_mk_count23 (s r : ℕ) :
     PowerSeries.coeff r
@@ -846,18 +911,21 @@ theorem intCast_plethysmCoeff_three_twoRowDiagram {m r : ℕ} (hr : 2 * r ≤ 3 
   rw [show (r : ℤ) - ((m : ℤ) + 1) = (r : ℤ) - m - 1 by ring,
     show (r : ℤ) - ((m : ℤ) + 2) = (r : ℤ) - m - 2 by ring,
     show (r : ℤ) - ((m : ℤ) + 3) = (r : ℤ) - m - 3 by ring]; ring
+
 /-- Transposed closed cubic formula ($k = 3$) via Hermite reciprocity. -/
 theorem intCast_plethysmCoeff_three_right_twoRowDiagram {m r : ℕ} (hr : 2 * r ≤ 3 * m) :
     (plethysmCoeff m 3 (twoRowDiagram (3 * m - r) r) : ℤ) =
       count23Z r - count23Z ((r : ℤ) - m - 1) - count23Z ((r : ℤ) - m - 2) -
         count23Z ((r : ℤ) - m - 3) := by
   rw [plethysmCoeff_twoRowDiagram_comm, intCast_plethysmCoeff_three_twoRowDiagram hr]
+
 /-- **Stable range ($r \le m$) for cubic plethysm**: $p_{(3m - r, r)}^{3, m} = c_r$. -/
 theorem plethysmCoeff_three_twoRowDiagram_of_le {m r : ℕ} (hr : r ≤ m) :
     plethysmCoeff 3 m (twoRowDiagram (3 * m - r) r) = count23 r :=
   Nat.cast_injective (R := ℤ) <| by
     rw [intCast_plethysmCoeff_three_twoRowDiagram (by omega), count23Z_natCast,
       count23Z_of_neg (by omega), count23Z_of_neg (by omega), count23Z_of_neg (by omega)]; ring
+
 /-- In the stable range $r \le m$, $p_{(3m - r, r)}^{3, m}$ counts integers in $[r/3, r/2]$. -/
 theorem plethysmCoeff_three_twoRowDiagram_eq_ratIccCount_of_le {m r : ℕ} (hr : r ≤ m) :
     plethysmCoeff 3 m (twoRowDiagram (3 * m - r) r) =
@@ -875,9 +943,11 @@ theorem plethysmCoeff_three_four_seven_five : plethysmCoeff 3 4 (twoRowDiagram 7
   refine Nat.cast_injective (R := ℤ) ?_
   have h := intCast_plethysmCoeff_three_twoRowDiagram (m := 4) (r := 5) (by decide)
   norm_num [show (5 : ℤ) - 4 - 1 = (0 : ℕ) by rfl, count23Z_natCast] at h; exact h
+
 /-- Transposed vanishing witness via Hermite reciprocity: $p_{(7, 5)}^{4, 3} = 0$. -/
 theorem plethysmCoeff_four_three_seven_five : plethysmCoeff 4 3 (twoRowDiagram 7 5) = 0 := by
   rw [plethysmCoeff_twoRowDiagram_comm, plethysmCoeff_three_four_seven_five]
+
 /-- Concrete positive witness: $p_{(6, 6)}^{3, 4} = c_6 - c_1 - c_0 = 2 - 0 - 1 = 1$. -/
 theorem plethysmCoeff_three_four_six_six : plethysmCoeff 3 4 (twoRowDiagram 6 6) = 1 := by
   refine Nat.cast_injective (R := ℤ) ?_
@@ -885,6 +955,7 @@ theorem plethysmCoeff_three_four_six_six : plethysmCoeff 3 4 (twoRowDiagram 6 6)
   have hc6 : count23 6 = 2 := by rw [show (6 : ℕ) = 0 + 6 by rfl, count23_add_six]; simp
   norm_num [show (6 : ℤ) - 4 - 1 = (1 : ℕ) by rfl, show (6 : ℤ) - 4 - 2 = (0 : ℕ) by rfl,
     count23Z_natCast, hc6] at h; exact h
+
 /-- Concrete positive witness: $p_{(14, 10)}^{3, 8} = c_{10} - c_1 - c_0 = 2 - 0 - 1 = 1$. -/
 theorem plethysmCoeff_three_eight_fourteen_ten : plethysmCoeff 3 8 (twoRowDiagram 14 10) = 1 := by
   refine Nat.cast_injective (R := ℤ) ?_
@@ -892,12 +963,15 @@ theorem plethysmCoeff_three_eight_fourteen_ten : plethysmCoeff 3 8 (twoRowDiagra
   have hc10 : count23 10 = 2 := by rw [show (10 : ℕ) = 4 + 6 by rfl, count23_add_six]; simp
   norm_num [show (10 : ℤ) - 8 - 1 = (1 : ℕ) by rfl, show (10 : ℤ) - 8 - 2 = (0 : ℕ) by rfl,
     count23Z_natCast, hc10] at h; exact h
+
 /-- Concrete positive witness: $p_{(4, 2)}^{3, 2} = c_2 = 1$. -/
 theorem plethysmCoeff_three_two_four_two : plethysmCoeff 3 2 (twoRowDiagram 4 2) = 1 := by
   simpa using plethysmCoeff_three_twoRowDiagram_of_le (m := 2) (r := 2) le_rfl
+
 /-- Concrete positive witness ($d = 2$): $p_{(4, 2)}^{2, 3} = 1$. -/
 theorem plethysmCoeff_two_three_four_two : plethysmCoeff 2 3 (twoRowDiagram 4 2) = 1 := by
   simpa using plethysmCoeff_two_left_twoRowDiagram (k := 3) (r := 2) (by decide)
+
 /-- Concrete negative witness ($d = 2$): $p_{(5, 1)}^{2, 3} = 0$. -/
 theorem plethysmCoeff_two_three_five_one : plethysmCoeff 2 3 (twoRowDiagram 5 1) = 0 := by
   simpa using plethysmCoeff_two_left_twoRowDiagram (k := 3) (r := 1) (by decide)

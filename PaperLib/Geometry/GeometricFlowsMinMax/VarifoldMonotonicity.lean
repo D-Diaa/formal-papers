@@ -66,12 +66,16 @@ noncomputable def varifoldRadialField (η : ℝ → ℝ) (x₀ : E) (r : ℝ) (x
 
 theorem varifoldRadialField_def (η : ℝ → ℝ) (x₀ : E) (r : ℝ) :
     varifoldRadialField η x₀ r = fun x ↦ η (‖x - x₀‖ ^ 2 / r ^ 2) • (x - x₀) := rfl
+
 theorem varifoldRadialField_apply (η : ℝ → ℝ) (x₀ : E) (r : ℝ) (x : E) :
     varifoldRadialField η x₀ r x = η (‖x - x₀‖ ^ 2 / r ^ 2) • (x - x₀) := rfl
+
 @[simp, grind =] theorem varifoldRadialField_self (η : ℝ → ℝ) (x₀ : E) (r : ℝ) :
     varifoldRadialField η x₀ r x₀ = 0 := by simp [varifoldRadialField_apply]
+
 @[simp, grind =] theorem varifoldRadialField_zero (x₀ : E) (r : ℝ) :
     varifoldRadialField 0 x₀ r = 0 := by ext x; simp [varifoldRadialField_apply]
+
 @[simp, grind =] theorem varifoldRadialField_smul (c : ℝ) (η : ℝ → ℝ) (x₀ : E) (r : ℝ) :
     varifoldRadialField (c • η) x₀ r = c • varifoldRadialField η x₀ r := by
   ext x; simp [varifoldRadialField_apply, mul_smul]
@@ -87,27 +91,33 @@ noncomputable def smoothedVarifoldMassRatio (η : ℝ → ℝ) (V : Measure (E �
 theorem smoothedVarifoldMassRatio_def (η : ℝ → ℝ) (V : Measure (E × (E →L[ℝ] E)))
     (k : ℕ) (x₀ : E) (r : ℝ) : smoothedVarifoldMassRatio η V k x₀ r =
       (r ^ k)⁻¹ * ∫ p, η (‖p.1 - x₀‖ ^ 2 / r ^ 2) ∂V := rfl
+
 @[simp, grind =] theorem smoothedVarifoldMassRatio_zero_left (V : Measure (E × (E →L[ℝ] E)))
     (k : ℕ) (x₀ : E) (r : ℝ) : smoothedVarifoldMassRatio 0 V k x₀ r = 0 := by
   simp [smoothedVarifoldMassRatio_def]
+
 @[simp, grind =] theorem smoothedVarifoldMassRatio_zero_right (η : ℝ → ℝ) (k : ℕ) (x₀ : E)
     (r : ℝ) : smoothedVarifoldMassRatio η (0 : Measure (E × (E →L[ℝ] E))) k x₀ r = 0 := by
   simp [smoothedVarifoldMassRatio_def]
+
 @[simp, grind =] theorem smoothedVarifoldMassRatio_smul_left (c : ℝ) (η : ℝ → ℝ)
     (V : Measure (E × (E →L[ℝ] E))) (k : ℕ) (x₀ : E) (r : ℝ) :
     smoothedVarifoldMassRatio (c • η) V k x₀ r = c * smoothedVarifoldMassRatio η V k x₀ r := by
   simp only [smoothedVarifoldMassRatio_def, Pi.smul_apply, smul_eq_mul, integral_const_mul]; ring
+
 @[simp, grind =] theorem smoothedVarifoldMassRatio_smul_right (η : ℝ → ℝ) (c : ℝ≥0)
     (V : Measure (E × (E →L[ℝ] E))) (k : ℕ) (x₀ : E) (r : ℝ) :
     smoothedVarifoldMassRatio η (c • V) k x₀ r =
       (c : ℝ) * smoothedVarifoldMassRatio η V k x₀ r := by
   simp only [smoothedVarifoldMassRatio_def, integral_smul_nnreal_measure, NNReal.smul_def,
     smul_eq_mul]; ring
+
 /-- For `0 < r`, `smoothedVarifoldMassRatio` agrees with `r ^ (-(k : ℝ)) * ∫ p, η(...) dV(p)`. -/
 theorem smoothedVarifoldMassRatio_eq_rpow_mul (η : ℝ → ℝ) (V : Measure (E × (E →L[ℝ] E)))
     (k : ℕ) (x₀ : E) {r : ℝ} (hr : 0 < r) : smoothedVarifoldMassRatio η V k x₀ r =
       r ^ (-(k : ℝ)) * ∫ p, η (‖p.1 - x₀‖ ^ 2 / r ^ 2) ∂V := by
   rw [smoothedVarifoldMassRatio_def, Real.rpow_neg hr.le, Real.rpow_natCast]
+
 /-- Nonnegativity of `smoothedVarifoldMassRatio` for nonnegative `η` and `0 ≤ r`. -/
 theorem smoothedVarifoldMassRatio_nonneg {η : ℝ → ℝ} (hη : ∀ s, 0 ≤ η s)
     (V : Measure (E × (E →L[ℝ] E))) (k : ℕ) (x₀ : E) {r : ℝ} (hr : 0 ≤ r) :
@@ -124,20 +134,26 @@ noncomputable def gaussianVarifoldWeight (x₀ : E) (σ : ℝ) (x : E) : ℝ :=
 
 theorem gaussianVarifoldWeight_def (x₀ : E) (σ : ℝ) :
     gaussianVarifoldWeight x₀ σ = fun x ↦ Real.exp (-‖x - x₀‖ ^ 2 / (4 * σ)) := rfl
+
 theorem gaussianVarifoldWeight_apply (x₀ : E) (σ : ℝ) (x : E) :
     gaussianVarifoldWeight x₀ σ x = Real.exp (-‖x - x₀‖ ^ 2 / (4 * σ)) := rfl
+
 @[simp, grind =] theorem gaussianVarifoldWeight_self (x₀ : E) (σ : ℝ) :
     gaussianVarifoldWeight x₀ σ x₀ = 1 := by simp [gaussianVarifoldWeight_apply]
+
 /-- `gaussianVarifoldWeight` is strictly positive everywhere. -/
 theorem gaussianVarifoldWeight_pos (x₀ : E) (σ : ℝ) (x : E) : 0 < gaussianVarifoldWeight x₀ σ x :=
   Real.exp_pos _
+
 /-- `gaussianVarifoldWeight` is nonnegative everywhere. -/
 theorem gaussianVarifoldWeight_nonneg (x₀ : E) (σ : ℝ) (x : E) :
     0 ≤ gaussianVarifoldWeight x₀ σ x := Real.exp_nonneg _
+
 /-- Continuity of `gaussianVarifoldWeight x₀ σ`. -/
 @[continuity, fun_prop] theorem continuous_gaussianVarifoldWeight (x₀ : E) (σ : ℝ) :
     Continuous (gaussianVarifoldWeight x₀ σ) :=
   Real.continuous_exp.comp ((((continuous_id.sub continuous_const).norm.pow 2).neg).div_const _)
+
 /-- For `0 < σ`, `gaussianVarifoldWeight x₀ σ x = 1` if and only if `x = x₀`. -/
 @[simp, grind =] theorem gaussianVarifoldWeight_eq_one_iff {x₀ : E} {σ : ℝ} (hσ : 0 < σ) {x : E} :
     gaussianVarifoldWeight x₀ σ x = 1 ↔ x = x₀ := by
@@ -158,14 +174,17 @@ noncomputable def gaussianAreaFunctional (k : ℕ) (x₀ : E) (σ : ℝ)
 theorem gaussianAreaFunctional_def (k : ℕ) (x₀ : E) (σ : ℝ) (V : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaFunctional k x₀ σ V = (4 * Real.pi * σ) ^ (-(k : ℝ) / 2) *
       ∫ x, gaussianVarifoldWeight x₀ σ x ∂varifoldWeight k V := rfl
+
 @[simp, grind =] theorem gaussianAreaFunctional_zero (k : ℕ) (x₀ : E) (σ : ℝ) :
     gaussianAreaFunctional k x₀ σ (0 : Measure (E × (E →L[ℝ] E))) = 0 := by
   simp [gaussianAreaFunctional_def]
+
 @[simp, grind =] theorem gaussianAreaFunctional_smul (k : ℕ) (x₀ : E) (σ : ℝ) (c : ℝ≥0)
     (V : Measure (E × (E →L[ℝ] E))) :
     gaussianAreaFunctional k x₀ σ (c • V) = (c : ℝ) * gaussianAreaFunctional k x₀ σ V := by
   simp only [gaussianAreaFunctional_def, varifoldWeight_smul, integral_smul_nnreal_measure,
     NNReal.smul_def, smul_eq_mul]; ring
+
 /-- Nonnegativity of `gaussianAreaFunctional` for `0 ≤ σ`. -/
 theorem gaussianAreaFunctional_nonneg (k : ℕ) (x₀ : E) {σ : ℝ} (hσ : 0 ≤ σ)
     (V : Measure (E × (E →L[ℝ] E))) : 0 ≤ gaussianAreaFunctional k x₀ σ V :=
@@ -307,9 +326,11 @@ private lemma integrable_of_isCompact_support {E : Type*} [NormedAddCommGroup E]
 section AllardMonotonicity
 private noncomputable def smoothBallCutoff (m : ℕ) (s : ℝ) : ℝ :=
   Real.smoothTransition (((m : ℝ) + 3) * (1 - s) - 1)
+
 private lemma contDiff_smoothBallCutoff (m : ℕ) : ContDiff ℝ 1 (smoothBallCutoff m) :=
   Real.smoothTransition.contDiff.comp
     ((contDiff_const.mul (contDiff_const.sub contDiff_id)).sub contDiff_const)
+
 private lemma smoothBallCutoff_eq_zero_of_ge (m : ℕ) {s : ℝ}
     (hs : 1 - 1 / ((m : ℝ) + 3) ≤ s) : smoothBallCutoff m s = 0 := by
   have hm : (0 : ℝ) < (m : ℝ) + 3 := by positivity
@@ -317,15 +338,18 @@ private lemma smoothBallCutoff_eq_zero_of_ge (m : ℕ) {s : ℝ}
   exact Real.smoothTransition.zero_of_nonpos (calc
     ((m : ℝ) + 3) * (1 - s) - 1 ≤ ((m : ℝ) + 3) * (1 / ((m : ℝ) + 3)) - 1 := by gcongr
     _ = 0 := by field_simp; ring)
+
 private lemma exists_cutoff_threshold_smoothBallCutoff (m : ℕ) :
     ∃ θ ∈ Ioo (0 : ℝ) 1, ∀ s, θ ≤ s → smoothBallCutoff m s = 0 := by
   have hm : (0 : ℝ) < (m : ℝ) + 3 := by positivity
   exact ⟨1 - 1 / ((m : ℝ) + 3),
     ⟨sub_pos.mpr ((div_lt_one hm).mpr (by linarith)), sub_lt_self 1 (by positivity)⟩,
     fun _ hs ↦ smoothBallCutoff_eq_zero_of_ge m hs⟩
+
 private lemma deriv_smoothBallCutoff_nonpos (m : ℕ) (s : ℝ) : deriv (smoothBallCutoff m) s ≤ 0 :=
   Antitone.deriv_nonpos fun _ _ hs ↦ Real.smoothTransition.monotone
     (by nlinarith [show (0 : ℝ) ≤ (m : ℝ) + 3 by positivity])
+
 private lemma monotone_smoothBallCutoff_nat (s : ℝ) :
     Monotone fun m : ℕ ↦ smoothBallCutoff m s := fun m₁ m₂ hm ↦ by
   dsimp only; by_cases hs : 1 ≤ s
@@ -334,6 +358,7 @@ private lemma monotone_smoothBallCutoff_nat (s : ℝ) :
     rw [h0 m₁, h0 m₂]
   · exact Real.smoothTransition.monotone
       (by nlinarith [sub_pos.mpr (not_le.mp hs), (Nat.cast_le (α := ℝ)).mpr hm])
+
 private lemma eventuallyEq_smoothBallCutoff (s : ℝ) :
     (fun m : ℕ ↦ smoothBallCutoff m s) =ᶠ[atTop] fun _ ↦ (Iio (1 : ℝ)).indicator 1 s := by
   by_cases hs : s < 1
@@ -346,6 +371,7 @@ private lemma eventuallyEq_smoothBallCutoff (s : ℝ) :
   · filter_upwards with m; rw [indicator_of_notMem hs]
     exact smoothBallCutoff_eq_zero_of_ge m
       ((sub_le_self 1 (by positivity : (0 : ℝ) ≤ 1 / ((m : ℝ) + 3))).trans (not_lt.mp hs))
+
 private lemma iSup_ofReal_smoothBallCutoff (s : ℝ) :
     (⨆ m : ℕ, ENNReal.ofReal (smoothBallCutoff m s)) = (Iio (1 : ℝ)).indicator 1 s := by
   have ht := (ENNReal.continuous_ofReal.tendsto _).comp
@@ -353,6 +379,7 @@ private lemma iSup_ofReal_smoothBallCutoff (s : ℝ) :
   rw [tendsto_nhds_unique (tendsto_atTop_iSup fun _ _ hm ↦
     ENNReal.ofReal_le_ofReal (monotone_smoothBallCutoff_nat s hm)) ht]
   by_cases hs : s < 1 <;> simp [hs]
+
 private lemma hasDerivAt_integral_cutoff_radial {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {k : ℕ} {Ω : Set E} {V : Measure (E × (E →L[ℝ] E))} (hvar : IsVarifoldOn k Ω V)

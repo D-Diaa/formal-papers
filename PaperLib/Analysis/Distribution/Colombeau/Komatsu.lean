@@ -95,13 +95,18 @@ section KomatsuWeightSeq
 variable {M : ℕ → ℝ}
 
 theorem IsKomatsuSeq.zero_eq (hM : IsKomatsuSeq M) : M 0 = 1 := hM.1
+
 theorem IsKomatsuSeq.pos (hM : IsKomatsuSeq M) (p : ℕ) : 0 < M p := hM.2.1 p
+
 theorem IsKomatsuSeq.ne_zero (hM : IsKomatsuSeq M) (p : ℕ) : M p ≠ 0 := (hM.pos p).ne'
+
 theorem IsKomatsuSeq.logConvex (hM : IsKomatsuSeq M) {p : ℕ} (hp : 1 ≤ p) :
     M p ^ 2 ≤ M (p - 1) * M (p + 1) := hM.2.2.1 p hp
+
 theorem IsKomatsuSeq.moderateGrowth (hM : IsKomatsuSeq M) :
     ∃ c ≥ (1 : ℝ), ∃ H ≥ (1 : ℝ), ∀ p q : ℕ, q ≤ p → M p ≤ c * H ^ p * M q * M (p - q) :=
   hM.2.2.2.1
+
 theorem IsKomatsuSeq.summable_ratio (hM : IsKomatsuSeq M) :
     Summable (fun p : ℕ ↦ M p / M (p + 1)) := hM.2.2.2.2
 
@@ -188,10 +193,13 @@ theorem komatsuStar_def (M : ℕ → ℝ) (p : ℕ) :
 
 @[simp, grind =]
 theorem komatsuStar_zero (M : ℕ → ℝ) : komatsuStar M 0 = M 0 := by simp [komatsuStar_def]
+
 theorem IsKomatsuSeq.komatsuStar_zero (hM : IsKomatsuSeq M) : komatsuStar M 0 = 1 := by
   simp [hM.zero_eq]
+
 theorem IsKomatsuSeq.komatsuStar_pos (hM : IsKomatsuSeq M) (p : ℕ) : 0 < komatsuStar M p := by
   rw [komatsuStar_def]; exact div_pos (hM.pos p) (Nat.cast_pos.mpr (Nat.factorial_pos p))
+
 theorem IsKomatsuSeq.komatsuStar_ne_zero (hM : IsKomatsuSeq M) (p : ℕ) : komatsuStar M p ≠ 0 :=
   (hM.komatsuStar_pos p).ne'
 
@@ -396,6 +404,7 @@ end KomatsuWeightSeq
 /-- Komatsu associated function `M(ρ) = sup_{p ≥ 0} log (ρ ^ p / M_p)`. -/
 @[expose]
 noncomputable def komatsuAssoc (M : ℕ → ℝ) (ρ : ℝ) : ℝ := ⨆ p : ℕ, Real.log (ρ ^ p / M p)
+
 theorem komatsuAssoc_def (M : ℕ → ℝ) (ρ : ℝ) :
     komatsuAssoc M ρ = ⨆ p : ℕ, Real.log (ρ ^ p / M p) := rfl
 
@@ -408,8 +417,10 @@ theorem komatsuAssoc_eq_assocWeight (M : ℕ → ℝ) (ρ : ℝ) :
 @[expose]
 noncomputable def komatsuStarAssoc (M : ℕ → ℝ) (ρ : ℝ) : ℝ :=
   ⨆ p : ℕ, Real.log (ρ ^ p / komatsuStar M p)
+
 theorem komatsuStarAssoc_def (M : ℕ → ℝ) (ρ : ℝ) :
     komatsuStarAssoc M ρ = ⨆ p : ℕ, Real.log (ρ ^ p / komatsuStar M p) := rfl
+
 theorem komatsuStarAssoc_eq_komatsuAssoc (M : ℕ → ℝ) (ρ : ℝ) :
     komatsuStarAssoc M ρ = komatsuAssoc (komatsuStar M) ρ := rfl
 
@@ -492,18 +503,23 @@ variable {M : ℕ → ℝ}
 theorem IsKomatsuSeq.komatsuAssoc_bddAbove (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) :
     BddAbove (Set.range fun p : ℕ ↦ Real.log (ρ ^ p / M p)) :=
   komatsuAssoc_bddAbove_aux hM.pos hM.tendsto_pow_div_zero hρ
+
 theorem IsKomatsuSeq.le_komatsuAssoc (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) (p : ℕ) :
     Real.log (ρ ^ p / M p) ≤ komatsuAssoc M ρ :=
   le_ciSup (hM.komatsuAssoc_bddAbove hρ) p
+
 theorem IsKomatsuSeq.komatsuAssoc_nonneg (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) :
     0 ≤ komatsuAssoc M ρ := by
   simpa [hM.zero_eq] using hM.le_komatsuAssoc hρ 0
+
 theorem IsKomatsuSeq.komatsuAssoc_mono (hM : IsKomatsuSeq M) {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ₁)
     (h₁₂ : ρ₁ ≤ ρ₂) : komatsuAssoc M ρ₁ ≤ komatsuAssoc M ρ₂ :=
   komatsuAssoc_mono_aux hM.pos hM.tendsto_pow_div_zero h₁ h₁₂
+
 theorem IsKomatsuSeq.monotoneOn_komatsuAssoc (hM : IsKomatsuSeq M) :
     MonotoneOn (komatsuAssoc M) (Set.Ioi 0) :=
   fun _ h₁ _ _ h₁₂ ↦ hM.komatsuAssoc_mono h₁ h₁₂
+
 theorem IsKomatsuSeq.tendsto_komatsuAssoc_atTop (hM : IsKomatsuSeq M) :
     Tendsto (komatsuAssoc M) atTop atTop :=
   tendsto_komatsuAssoc_atTop_aux hM.pos hM.tendsto_pow_div_zero
@@ -512,18 +528,23 @@ theorem IsKomatsuSeq.tendsto_komatsuAssoc_atTop (hM : IsKomatsuSeq M) :
 theorem IsKomatsuSeq.komatsuStarAssoc_bddAbove (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) :
     BddAbove (Set.range fun p : ℕ ↦ Real.log (ρ ^ p / komatsuStar M p)) :=
   komatsuAssoc_bddAbove_aux hM.komatsuStar_pos hM.tendsto_pow_div_komatsuStar_zero hρ
+
 theorem IsKomatsuSeq.le_komatsuStarAssoc (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) (p : ℕ) :
     Real.log (ρ ^ p / komatsuStar M p) ≤ komatsuStarAssoc M ρ :=
   le_ciSup (hM.komatsuStarAssoc_bddAbove hρ) p
+
 theorem IsKomatsuSeq.komatsuStarAssoc_nonneg (hM : IsKomatsuSeq M) {ρ : ℝ} (hρ : 0 < ρ) :
     0 ≤ komatsuStarAssoc M ρ := by
   simpa [hM.komatsuStar_zero] using hM.le_komatsuStarAssoc hρ 0
+
 theorem IsKomatsuSeq.komatsuStarAssoc_mono (hM : IsKomatsuSeq M) {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ₁)
     (h₁₂ : ρ₁ ≤ ρ₂) : komatsuStarAssoc M ρ₁ ≤ komatsuStarAssoc M ρ₂ :=
   komatsuAssoc_mono_aux hM.komatsuStar_pos hM.tendsto_pow_div_komatsuStar_zero h₁ h₁₂
+
 theorem IsKomatsuSeq.monotoneOn_komatsuStarAssoc (hM : IsKomatsuSeq M) :
     MonotoneOn (komatsuStarAssoc M) (Set.Ioi 0) :=
   fun _ h₁ _ _ h₁₂ ↦ hM.komatsuStarAssoc_mono h₁ h₁₂
+
 theorem IsKomatsuSeq.tendsto_komatsuStarAssoc_atTop (hM : IsKomatsuSeq M) :
     Tendsto (komatsuStarAssoc M) atTop atTop :=
   tendsto_komatsuAssoc_atTop_aux hM.komatsuStar_pos hM.tendsto_pow_div_komatsuStar_zero
@@ -649,16 +670,23 @@ end AssocFunctions
 /-- The Gevrey sequence `gevreySeq s p = (p!) ^ s` for `s : ℝ`. -/
 @[expose]
 noncomputable def gevreySeq (s : ℝ) (p : ℕ) : ℝ := (p.factorial : ℝ) ^ s
+
 theorem gevreySeq_def (s : ℝ) (p : ℕ) : gevreySeq s p = (p.factorial : ℝ) ^ s := rfl
+
 @[simp, grind =]
 theorem gevreySeq_zero (s : ℝ) : gevreySeq s 0 = 1 := by simp [gevreySeq_def]
+
 theorem gevreySeq_pos (s : ℝ) (p : ℕ) : 0 < gevreySeq s p := by
   rw [gevreySeq_def]; exact Real.rpow_pos_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos p)) s
+
 theorem gevreySeq_one (p : ℕ) : gevreySeq 1 p = (p.factorial : ℝ) := by simp [gevreySeq_def]
+
 theorem gevreySeq_two (p : ℕ) : gevreySeq 2 p = (p.factorial : ℝ) ^ 2 := by
   rw [gevreySeq_def, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+
 theorem gevreySeq_three (p : ℕ) : gevreySeq 3 p = (p.factorial : ℝ) ^ 3 := by
   rw [gevreySeq_def, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+
 theorem monotone_gevreySeq {s : ℝ} (hs : 0 ≤ s) : Monotone (gevreySeq s) := fun _ _ hij ↦ by
   rw [gevreySeq_def, gevreySeq_def]
   exact Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr (Nat.factorial_le hij)) hs

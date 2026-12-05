@@ -279,10 +279,13 @@ lemma isFracDomination_iff (G : SimpleGraph V) (f : V → ℝ) :
 
 lemma IsFracDomination.mem_Icc {G : SimpleGraph V} {f : V → ℝ} (hf : G.IsFracDomination f)
     (v : V) : f v ∈ Set.Icc (0 : ℝ) 1 := hf.1 v
+
 lemma IsFracDomination.nonneg {G : SimpleGraph V} {f : V → ℝ} (hf : G.IsFracDomination f)
     (v : V) : 0 ≤ f v := (hf.1 v).1
+
 lemma IsFracDomination.le_one {G : SimpleGraph V} {f : V → ℝ} (hf : G.IsFracDomination f)
     (v : V) : f v ≤ 1 := (hf.1 v).2
+
 lemma IsFracDomination.one_le_closedNeighborSum {G : SimpleGraph V} {f : V → ℝ}
     (hf : G.IsFracDomination f) (v : V) : 1 ≤ G.closedNeighborSum f v := hf.2 v
 
@@ -485,10 +488,13 @@ theorem isFracPacking_iff_nonneg_closedNeighborSum_le_one (G : SimpleGraph V) (g
 
 lemma IsFracPacking.mem_Icc {G : SimpleGraph V} {g : V → ℝ} (hg : G.IsFracPacking g) (v : V) :
     g v ∈ Set.Icc (0 : ℝ) 1 := hg.1 v
+
 lemma IsFracPacking.nonneg {G : SimpleGraph V} {g : V → ℝ} (hg : G.IsFracPacking g) (v : V) :
     0 ≤ g v := (hg.1 v).1
+
 lemma IsFracPacking.le_one {G : SimpleGraph V} {g : V → ℝ} (hg : G.IsFracPacking g) (v : V) :
     g v ≤ 1 := (hg.1 v).2
+
 lemma IsFracPacking.closedNeighborSum_le_one {G : SimpleGraph V} {g : V → ℝ}
     (hg : G.IsFracPacking g) (v : V) : G.closedNeighborSum g v ≤ 1 := hg.2 v
 

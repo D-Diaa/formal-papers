@@ -39,13 +39,17 @@ open TauCeti TauCeti.PDE TauCeti.PDE.ChannelStokes
 open scoped ContDiff Topology
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₀ : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 private def coord0 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)
+
 private def coord1 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)
 
 @[simp] private theorem coord0_apply (x : E2) : coord0 x = x 0 := rfl
+
 @[simp] private theorem coord1_apply (x : E2) : coord1 x = x 1 := rfl
 
 private theorem fderiv_coord_eq {U : Set E2} (hU : IsOpen U) {w : E2 → E2}

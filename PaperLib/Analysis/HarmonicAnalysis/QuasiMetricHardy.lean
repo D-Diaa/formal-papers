@@ -104,6 +104,7 @@ def IsFamilyHardyAtom (μ : Measure X) (ℬ : Set (Set X)) (a : X → F) : Prop 
 theorem isFamilyHardyAtom_def (μ : Measure X) (ℬ : Set (Set X)) (a : X → F) :
     IsFamilyHardyAtom μ ℬ a = (Integrable a μ ∧ ∃ B ∈ ℬ, 0 < μ B ∧ μ B < ∞ ∧
       (∀ x ∉ B, a x = 0) ∧ ∫ x, a x ∂μ = 0 ∧ eLpNorm a ∞ μ ≤ (μ B)⁻¹) := rfl
+
 @[simp, grind =] theorem isFamilyHardyAtom_iff {μ : Measure X} {ℬ : Set (Set X)} {a : X → F} :
     IsFamilyHardyAtom μ ℬ a ↔ Integrable a μ ∧ ∃ B ∈ ℬ, 0 < μ B ∧ μ B < ∞ ∧
       (∀ x ∉ B, a x = 0) ∧ ∫ x, a x ∂μ = 0 ∧ eLpNorm a ∞ μ ≤ (μ B)⁻¹ := Iff.rfl
@@ -111,6 +112,7 @@ theorem isFamilyHardyAtom_def (μ : Measure X) (ℬ : Set (Set X)) (a : X → F)
 /-- Extraction of Bochner integrability from `IsFamilyHardyAtom`. -/
 theorem IsFamilyHardyAtom.integrable {μ : Measure X} {ℬ : Set (Set X)} {a : X → F}
     (h : IsFamilyHardyAtom μ ℬ a) : Integrable a μ := h.1
+
 /-- Extraction of vanishing Bochner integral from `IsFamilyHardyAtom`. -/
 theorem IsFamilyHardyAtom.integral_eq_zero {μ : Measure X} {ℬ : Set (Set X)} {a : X → F}
     (h : IsFamilyHardyAtom μ ℬ a) : ∫ x, a x ∂μ = 0 :=
@@ -165,6 +167,7 @@ def IsFamilyAtomicDecomp (μ : Measure X) (ℬ : Set (Set X)) (f : X → F) (lam
 theorem isFamilyAtomicDecomp_def (μ : Measure X) (ℬ : Set (Set X)) (f : X → F) (lam : ℕ → ℝ)
     (a : ℕ → X → F) : IsFamilyAtomicDecomp μ ℬ f lam a = (Summable (fun k ↦ |lam k|) ∧
       (∀ k, IsFamilyHardyAtom μ ℬ (a k)) ∧ (f =ᵐ[μ] fun x ↦ ∑' k, lam k • a k x)) := rfl
+
 @[simp, grind =] theorem isFamilyAtomicDecomp_iff {μ : Measure X} {ℬ : Set (Set X)} {f : X → F}
     {lam : ℕ → ℝ} {a : ℕ → X → F} : IsFamilyAtomicDecomp μ ℬ f lam a ↔ Summable (fun k ↦ |lam k|) ∧
       (∀ k, IsFamilyHardyAtom μ ℬ (a k)) ∧ (f =ᵐ[μ] fun x ↦ ∑' k, lam k • a k x) := Iff.rfl
@@ -175,6 +178,7 @@ def MemFamilyAtomicHardy (μ : Measure X) (ℬ : Set (Set X)) (f : X → F) : Pr
 
 theorem memFamilyAtomicHardy_def (μ : Measure X) (ℬ : Set (Set X)) (f : X → F) :
     MemFamilyAtomicHardy μ ℬ f = ∃ lam a, IsFamilyAtomicDecomp μ ℬ f lam a := rfl
+
 @[simp, grind =] theorem memFamilyAtomicHardy_iff {μ : Measure X} {ℬ : Set (Set X)} {f : X → F} :
     MemFamilyAtomicHardy μ ℬ f ↔ ∃ lam a, IsFamilyAtomicDecomp μ ℬ f lam a := Iff.rfl
 
@@ -187,6 +191,7 @@ noncomputable def eFamilyAtomicHardyNorm (μ : Measure X) (ℬ : Set (Set X)) (f
 theorem eFamilyAtomicHardyNorm_def (μ : Measure X) (ℬ : Set (Set X)) (f : X → F) :
     eFamilyAtomicHardyNorm μ ℬ f = sInf {S : ℝ≥0∞ | ∃ (lam : ℕ → ℝ) (a : ℕ → X → F),
       IsFamilyAtomicDecomp μ ℬ f lam a ∧ S = ∑' k, ‖lam k‖ₑ} := rfl
+
 /-- Any countable `(μ, ℬ)`-atomic decomposition bounds `eFamilyAtomicHardyNorm` by its `ℓ¹` sum. -/
 theorem IsFamilyAtomicDecomp.eFamilyAtomicHardyNorm_le {μ : Measure X} {ℬ : Set (Set X)}
     {f : X → F} {lam : ℕ → ℝ} {a : ℕ → X → F} (h : IsFamilyAtomicDecomp μ ℬ f lam a) :
@@ -264,6 +269,7 @@ private lemma isFamilyAtomicDecomp_single {a : X → F} (ha : IsFamilyHardyAtom 
 /-- Every `(μ, ℬ)`-atom belongs to `MemFamilyAtomicHardy μ ℬ` via a single-term decomposition. -/
 theorem IsFamilyHardyAtom.memFamilyAtomicHardy {a : X → F} (ha : IsFamilyHardyAtom μ ℬ a) :
     MemFamilyAtomicHardy μ ℬ a := ⟨_, _, isFamilyAtomicDecomp_single ha⟩
+
 /-- Every `(μ, ℬ)`-atom has extended atomic Hardy norm at most `1`. -/
 theorem IsFamilyHardyAtom.eFamilyAtomicHardyNorm_le_one {a : X → F}
     (ha : IsFamilyHardyAtom μ ℬ a) : eFamilyAtomicHardyNorm μ ℬ a ≤ 1 :=
@@ -274,10 +280,12 @@ theorem IsFamilyHardyAtom.eFamilyAtomicHardyNorm_le_one {a : X → F}
 theorem IsFamilyAtomicDecomp.mono_family {ℬ₁ ℬ₂ : Set (Set X)} (hℬ : ℬ₁ ⊆ ℬ₂) {f : X → F}
     {lam : ℕ → ℝ} {a : ℕ → X → F} (h : IsFamilyAtomicDecomp μ ℬ₁ f lam a) :
     IsFamilyAtomicDecomp μ ℬ₂ f lam a := ⟨h.1, fun k ↦ (h.2.1 k).mono_family hℬ, h.2.2⟩
+
 /-- Monotonicity of `MemFamilyAtomicHardy` under enlarging the family `ℬ`. -/
 theorem MemFamilyAtomicHardy.mono_family {ℬ₁ ℬ₂ : Set (Set X)} (hℬ : ℬ₁ ⊆ ℬ₂) {f : X → F}
     (hf : MemFamilyAtomicHardy μ ℬ₁ f) : MemFamilyAtomicHardy μ ℬ₂ f :=
   let ⟨lam, a, h⟩ := hf; ⟨lam, a, h.mono_family hℬ⟩
+
 /-- Antitonicity of `eFamilyAtomicHardyNorm` under enlarging the family `ℬ`. -/
 theorem eFamilyAtomicHardyNorm_anti_family {ℬ₁ ℬ₂ : Set (Set X)} (hℬ : ℬ₁ ⊆ ℬ₂) (f : X → F) :
     eFamilyAtomicHardyNorm μ ℬ₂ f ≤ eFamilyAtomicHardyNorm μ ℬ₁ f :=
@@ -319,10 +327,12 @@ theorem not_memFamilyAtomicHardy_of_integral_ne_zero {f : X → F} (hint : ∫ x
 theorem IsFamilyAtomicDecomp.congr_ae {f g : X → F} {lam : ℕ → ℝ} {a : ℕ → X → F}
     (h : IsFamilyAtomicDecomp μ ℬ f lam a) (hfg : f =ᵐ[μ] g) :
     IsFamilyAtomicDecomp μ ℬ g lam a := ⟨h.1, h.2.1, hfg.symm.trans h.2.2⟩
+
 /-- Almost-everywhere congruence of `MemFamilyAtomicHardy`. -/
 theorem MemFamilyAtomicHardy.congr_ae {f g : X → F} (hf : MemFamilyAtomicHardy μ ℬ f)
     (hfg : f =ᵐ[μ] g) : MemFamilyAtomicHardy μ ℬ g :=
   let ⟨lam, a, h⟩ := hf; ⟨lam, a, h.congr_ae hfg⟩
+
 /-- Almost-everywhere invariance of `eFamilyAtomicHardyNorm`. -/
 theorem eFamilyAtomicHardyNorm_congr_ae {f g : X → F} (hfg : f =ᵐ[μ] g) :
     eFamilyAtomicHardyNorm μ ℬ f = eFamilyAtomicHardyNorm μ ℬ g :=
@@ -336,10 +346,12 @@ theorem IsFamilyAtomicDecomp.const_smul {f : X → F} {lam : ℕ → ℝ} {a : �
   refine ⟨by simpa only [abs_mul] using h.1.mul_left |c|, h.2.1, ?_⟩
   filter_upwards [h.2.2] with x hx
   simp only [Pi.smul_apply, hx, mul_smul, tsum_const_smul'' c]
+
 /-- Closure of `MemFamilyAtomicHardy` under real scalar multiplication. -/
 theorem MemFamilyAtomicHardy.const_smul {f : X → F} (hf : MemFamilyAtomicHardy μ ℬ f) (c : ℝ) :
     MemFamilyAtomicHardy μ ℬ (c • f) :=
   let ⟨lam, a, h⟩ := hf; ⟨fun k ↦ c * lam k, a, h.const_smul c⟩
+
 /-- Closure of `MemFamilyAtomicHardy` under negation. -/
 theorem MemFamilyAtomicHardy.neg {f : X → F} (hf : MemFamilyAtomicHardy μ ℬ f) :
     MemFamilyAtomicHardy μ ℬ (-f) := by
@@ -378,12 +390,14 @@ theorem memFamilyAtomicHardy_zero_of_exists_mem (hmem : ∃ B ∈ ℬ, 0 < μ B 
     MemFamilyAtomicHardy μ ℬ (0 : X → F) :=
   ⟨0, fun _ ↦ 0, by simp, fun _ ↦ isFamilyHardyAtom_zero_of_exists_mem hmem,
     Filter.EventuallyEq.of_eq (funext fun _ ↦ by simp)⟩
+
 /-- Whenever `ℬ` contains a set of positive finite `μ`-measure,
 `eFamilyAtomicHardyNorm μ ℬ 0 = 0`. -/
 theorem eFamilyAtomicHardyNorm_zero_of_exists_mem (hmem : ∃ B ∈ ℬ, 0 < μ B ∧ μ B < ∞) :
     eFamilyAtomicHardyNorm μ ℬ (0 : X → F) = 0 :=
   le_antisymm (sInf_le ⟨0, fun _ ↦ 0, ⟨by simp, fun _ ↦ isFamilyHardyAtom_zero_of_exists_mem hmem,
     Filter.EventuallyEq.of_eq (funext fun _ ↦ by simp)⟩, by simp⟩) zero_le
+
 /-- Positive homogeneity `eFamilyAtomicHardyNorm μ ℬ (c • f) = ‖c‖ₑ * eFamilyAtomicHardyNorm μ ℬ f`
 for all `c : ℝ` whenever `ℬ` contains a set of positive finite `μ`-measure. -/
 theorem eFamilyAtomicHardyNorm_const_smul_of_exists_mem (hmem : ∃ B ∈ ℬ, 0 < μ B ∧ μ B < ∞)
@@ -471,6 +485,7 @@ theorem IsFamilyAtomicDecomp.summable_ae {f : X → F} {lam : ℕ → ℝ} {a : 
     (h : IsFamilyAtomicDecomp μ ℬ f lam a) : ∀ᵐ x ∂μ, Summable (fun k ↦ lam k • a k x) := by
   filter_upwards [summable_norm_of_tsum_eLpNorm_ne_top le_rfl h.tsum_eLpNorm_one_ne_top]
     with x hx using hx.of_norm
+
 /-- Almost-everywhere `HasSum` convergence of a general-family atomic decomposition to `f`. -/
 theorem IsFamilyAtomicDecomp.hasSum_ae {f : X → F} {lam : ℕ → ℝ} {a : ℕ → X → F}
     (h : IsFamilyAtomicDecomp μ ℬ f lam a) : ∀ᵐ x ∂μ, HasSum (fun k ↦ lam k • a k x) (f x) := by
@@ -1059,11 +1074,15 @@ noncomputable instance : SMul ℝ (FamilyAtomicHardy μ ℬ F hmem) :=
   ⟨fun c f ↦ ⟨c • f.toLp, (f.mem.const_smul c).congr_ae (Lp.coeFn_smul c f.toLp).symm⟩⟩
 
 @[simp] theorem toLp_zero : (0 : FamilyAtomicHardy μ ℬ F hmem).toLp = 0 := rfl
+
 @[simp] theorem toLp_add [CompleteSpace F] (f g : FamilyAtomicHardy μ ℬ F hmem) :
     (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp] theorem toLp_neg (f : FamilyAtomicHardy μ ℬ F hmem) : (-f).toLp = -f.toLp := rfl
+
 @[simp] theorem toLp_sub [CompleteSpace F] (f g : FamilyAtomicHardy μ ℬ F hmem) :
     (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (f : FamilyAtomicHardy μ ℬ F hmem) :
     (c • f).toLp = c • f.toLp := rfl
 

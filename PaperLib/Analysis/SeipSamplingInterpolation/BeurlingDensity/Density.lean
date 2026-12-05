@@ -48,6 +48,7 @@ noncomputable def maxDiskCount (Λ : Set ℂ) (r : ℝ) : ℕ :=
 /-- Definitional equation for `Complex.minDiskCount`. -/
 lemma minDiskCount_def (Λ : Set ℂ) (r : ℝ) :
     minDiskCount Λ r = sInf ((fun z : ℂ ↦ (Λ ∩ closedBall z r).ncard) '' univ) := rfl
+
 /-- Definitional equation for `Complex.maxDiskCount`. -/
 lemma maxDiskCount_def (Λ : Set ℂ) (r : ℝ) :
     maxDiskCount Λ r = sSup ((fun z : ℂ ↦ (Λ ∩ closedBall z r).ncard) '' univ) := rfl
@@ -64,6 +65,7 @@ noncomputable def upperBeurlingDensity (Λ : Set ℂ) : ℝ :=
 lemma lowerBeurlingDensity_def (Λ : Set ℂ) :
     lowerBeurlingDensity Λ =
       liminf (fun r : ℝ ↦ (minDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) atTop := rfl
+
 /-- Definitional equation for `Complex.upperBeurlingDensity`. -/
 lemma upperBeurlingDensity_def (Λ : Set ℂ) :
     upperBeurlingDensity Λ =
@@ -72,6 +74,7 @@ lemma upperBeurlingDensity_def (Λ : Set ℂ) :
 /-- The minimum closed-disk count bounds `(Λ ∩ closedBall z r).ncard` from below for all `z`. -/
 lemma minDiskCount_le_ncard (Λ : Set ℂ) (r : ℝ) (z : ℂ) :
     minDiskCount Λ r ≤ (Λ ∩ closedBall z r).ncard := Nat.sInf_le ⟨z, mem_univ z, rfl⟩
+
 /-- Characterization of `k ≤ minDiskCount Λ r` via uniform closed-disk lower bounds. -/
 lemma le_minDiskCount_iff {Λ : Set ℂ} {r : ℝ} {k : ℕ} :
     k ≤ minDiskCount Λ r ↔ ∀ z : ℂ, k ≤ (Λ ∩ closedBall z r).ncard := by
@@ -85,11 +88,13 @@ private lemma bddAbove_diskCount_image {Λ : Set ℂ} (hΛ : HasBoundedDiskCount
 lemma ncard_le_maxDiskCount {Λ : Set ℂ} (hΛ : HasBoundedDiskCounts Λ) {r : ℝ} (hr : 0 < r)
     (z : ℂ) : (Λ ∩ closedBall z r).ncard ≤ maxDiskCount Λ r :=
   le_csSup (bddAbove_diskCount_image hΛ hr) ⟨z, mem_univ z, rfl⟩
+
 /-- Characterization of `maxDiskCount Λ r ≤ k` via uniform closed-disk upper bounds. -/
 lemma maxDiskCount_le_iff {Λ : Set ℂ} (hΛ : HasBoundedDiskCounts Λ) {r : ℝ} (hr : 0 < r)
     {k : ℕ} : maxDiskCount Λ r ≤ k ↔ ∀ z : ℂ, (Λ ∩ closedBall z r).ncard ≤ k := by
   rw [maxDiskCount_def, csSup_le_iff (bddAbove_diskCount_image hΛ hr) (univ_nonempty.image _)]
   simp
+
 /-- Ordering `minDiskCount Λ r ≤ maxDiskCount Λ r` under `HasBoundedDiskCounts Λ` for `r > 0`. -/
 lemma minDiskCount_le_maxDiskCount {Λ : Set ℂ} (hΛ : HasBoundedDiskCounts Λ) {r : ℝ}
     (hr : 0 < r) : minDiskCount Λ r ≤ maxDiskCount Λ r :=
@@ -100,6 +105,7 @@ lemma minDiskCount_mono_set {Λ Γ : Set ℂ} (hsub : Λ ⊆ Γ) (hΓ : HasBound
     (r : ℝ) : minDiskCount Λ r ≤ minDiskCount Γ r :=
   le_minDiskCount_iff.mpr fun z ↦ (minDiskCount_le_ncard Λ r z).trans
     (Set.ncard_le_ncard (inter_subset_inter_left _ hsub) (hΓ.finite_inter_closedBall z r))
+
 /-- Monotonicity of `maxDiskCount` with respect to set inclusion for `r > 0`. -/
 lemma maxDiskCount_mono_set {Λ Γ : Set ℂ} (hsub : Λ ⊆ Γ) (hΓ : HasBoundedDiskCounts Γ)
     {r : ℝ} (hr : 0 < r) : maxDiskCount Λ r ≤ maxDiskCount Γ r :=
@@ -143,15 +149,18 @@ lemma HasBoundedDiskCounts.isBoundedUnder_le_minDiskCount_ratio {Λ : Set ℂ}
   let ⟨C, _, hC⟩ := hΛ.exists_ratio_bound_on_Ici_one
   isBoundedUnder_of_eventually_le (a := C)
     ((eventually_ge_atTop 1).mono fun r hr ↦ (hC r hr).2.1.trans (hC r hr).2.2)
+
 /-- Lower boundedness along `atTop` of `r ↦ minDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isBoundedUnder_ge_minDiskCount_ratio (Λ : Set ℂ) :
     IsBoundedUnder (· ≥ ·) atTop (fun r : ℝ ↦ (minDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
   isBoundedUnder_of_eventually_ge (Eventually.of_forall (nonneg_nat_div_pi_sq (minDiskCount Λ)))
+
 /-- Coboundedness from above along `atTop` of `r ↦ minDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isCoboundedUnder_ge_minDiskCount_ratio {Λ : Set ℂ}
     (hΛ : HasBoundedDiskCounts Λ) :
     IsCoboundedUnder (· ≥ ·) atTop (fun r : ℝ ↦ (minDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
   hΛ.isBoundedUnder_le_minDiskCount_ratio.isCobounded_flip
+
 /-- Coboundedness from below along `atTop` of `r ↦ minDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isCoboundedUnder_le_minDiskCount_ratio (Λ : Set ℂ) :
     IsCoboundedUnder (· ≤ ·) atTop (fun r : ℝ ↦ (minDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
@@ -163,14 +172,17 @@ lemma HasBoundedDiskCounts.isBoundedUnder_le_maxDiskCount_ratio {Λ : Set ℂ}
     IsBoundedUnder (· ≤ ·) atTop (fun r : ℝ ↦ (maxDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
   let ⟨C, _, hC⟩ := hΛ.exists_ratio_bound_on_Ici_one
   isBoundedUnder_of_eventually_le (a := C) ((eventually_ge_atTop 1).mono fun r hr ↦ (hC r hr).2.2)
+
 /-- Lower boundedness along `atTop` of `r ↦ maxDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isBoundedUnder_ge_maxDiskCount_ratio (Λ : Set ℂ) :
     IsBoundedUnder (· ≥ ·) atTop (fun r : ℝ ↦ (maxDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
   isBoundedUnder_of_eventually_ge (Eventually.of_forall (nonneg_nat_div_pi_sq (maxDiskCount Λ)))
+
 /-- Coboundedness from below along `atTop` of `r ↦ maxDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isCoboundedUnder_le_maxDiskCount_ratio (Λ : Set ℂ) :
     IsCoboundedUnder (· ≤ ·) atTop (fun r : ℝ ↦ (maxDiskCount Λ r : ℝ) / (Real.pi * r ^ 2)) :=
   (HasBoundedDiskCounts.isBoundedUnder_ge_maxDiskCount_ratio Λ).isCobounded_flip
+
 /-- Coboundedness from above along `atTop` of `r ↦ maxDiskCount Λ r / (π r²)`. -/
 lemma HasBoundedDiskCounts.isCoboundedUnder_ge_maxDiskCount_ratio {Λ : Set ℂ}
     (hΛ : HasBoundedDiskCounts Λ) :
@@ -448,6 +460,7 @@ theorem _root_.Set.Finite.lowerBeurlingDensity_eq_zero {F : Set ℂ} (hF : F.Fin
 /-- The empty subset of `ℂ` has `lowerBeurlingDensity` equal to `0`. -/
 @[simp] lemma lowerBeurlingDensity_empty : lowerBeurlingDensity (∅ : Set ℂ) = 0 :=
   finite_empty.lowerBeurlingDensity_eq_zero
+
 /-- The empty subset of `ℂ` has `upperBeurlingDensity` equal to `0`. -/
 @[simp] lemma upperBeurlingDensity_empty : upperBeurlingDensity (∅ : Set ℂ) = 0 :=
   finite_empty.upperBeurlingDensity_eq_zero

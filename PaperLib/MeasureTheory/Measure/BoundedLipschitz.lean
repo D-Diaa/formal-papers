@@ -216,19 +216,25 @@ instance instAddCommGroup : AddCommGroup (BoundedLipschitzMap X F) where
 
 @[simp, grind =] theorem toBoundedContinuousFunction_zero :
     (0 : BoundedLipschitzMap X F).toBoundedContinuousFunction = 0 := rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_add (f g : BoundedLipschitzMap X F) :
     (f + g).toBoundedContinuousFunction =
       f.toBoundedContinuousFunction + g.toBoundedContinuousFunction := rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_neg (f : BoundedLipschitzMap X F) :
     (-f).toBoundedContinuousFunction = -f.toBoundedContinuousFunction := rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_sub (f g : BoundedLipschitzMap X F) :
     (f - g).toBoundedContinuousFunction =
       f.toBoundedContinuousFunction - g.toBoundedContinuousFunction := rfl
 
 @[simp, grind =] theorem zero_apply (x : X) : (0 : BoundedLipschitzMap X F) x = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : BoundedLipschitzMap X F) (x : X) :
     (f + g) x = f x + g x := rfl
+
 @[simp, grind =] theorem neg_apply (f : BoundedLipschitzMap X F) (x : X) : (-f) x = -f x := rfl
+
 @[simp, grind =] theorem sub_apply (f g : BoundedLipschitzMap X F) (x : X) :
     (f - g) x = f x - g x := rfl
 

@@ -77,6 +77,7 @@ structure MixedHodgeStructure.IsLieCompatible
   lie_mem_WQ : ∀ j k (x y : 𝔤ℚ), x ∈ mhs.WQ j → y ∈ mhs.WQ k → ⁅x, y⁆ ∈ mhs.WQ (j + k)
   /-- The extended Lie bracket adds complex Hodge indices. -/
   lie_mem_F : ∀ p q (x y : ℂ ⊗[ℚ] 𝔤ℚ), x ∈ mhs.F p → y ∈ mhs.F q → ⁅x, y⁆ ∈ mhs.F (p + q)
+
 /-- Unfolding characterization of `MixedHodgeStructure.IsLieCompatible`. -/
 theorem MixedHodgeStructure.isLieCompatible_iff
     (mhs : MixedHodgeStructure (isBaseChange_restrictScalars_id ℤ ℚ 𝔤ℚ)
@@ -85,6 +86,7 @@ theorem MixedHodgeStructure.isLieCompatible_iff
       (∀ j k (x y : 𝔤ℚ), x ∈ mhs.WQ j → y ∈ mhs.WQ k → ⁅x, y⁆ ∈ mhs.WQ (j + k)) ∧
       (∀ p q (x y : ℂ ⊗[ℚ] 𝔤ℚ), x ∈ mhs.F p → y ∈ mhs.F q → ⁅x, y⁆ ∈ mhs.F (p + q)) :=
   ⟨fun h ↦ ⟨h.lie_mem_WQ, h.lie_mem_F⟩, fun ⟨hW, hF⟩ ↦ ⟨hW, hF⟩⟩
+
 /-- **Deligne's real splitting yields a real bigraded Lie algebra**: for any Lie-compatible mixed
 Hodge structure on a rational Lie algebra `𝔤ℚ`, `mhs.realSplittingFamily` makes `ℂ ⊗[ℚ] 𝔤ℚ` an
 `IsRealBigradedLieAlgebra` with respect to lattice conjugation. -/
@@ -106,6 +108,7 @@ theorem MixedHodgeStructure.IsLieCompatible.isRealBigradedLieAlgebra
     rw [TauCeti.Hodge.MixedHodgeStructure.realSplittingFamily_apply,
       TauCeti.Hodge.MixedHodgeStructure.realSplittingFamily_apply, latticeConjugation_toLinearMap]
     exact mhs.map_latticeConj_realSplitting pq.1 pq.2
+
 /-- **Negative bidegrees from weight and Hodge bounds**: if `mhs.WQ (-1) = ⊤` and `mhs.F 1 = ⊥`,
 then Deligne's real splitting is supported strictly in `{(p, q) | p ≤ 0 ∧ q ≤ 0 ∧ p + q ≤ -1}`. -/
 theorem MixedHodgeStructure.hasNegativeBidegrees_realSplittingFamily
@@ -287,6 +290,7 @@ private noncomputable def complexificationLinearEquivOfRatForm
     (eℝ : (ℝ ⊗[ℚ] 𝔤ℚ) ≃ₗ⁅ℝ⁆ 𝔤ℝ) : (ℂ ⊗[ℚ] 𝔤ℚ) ≃ₗ[ℂ] (ℂ ⊗[ℝ] 𝔤ℝ) :=
   (TensorProduct.AlgebraTensorModule.cancelBaseChange ℚ ℝ ℂ ℂ 𝔤ℚ).symm.trans
     (LinearEquiv.baseChange ℝ ℂ (ℝ ⊗[ℚ] 𝔤ℚ) 𝔤ℝ eℝ.toLinearEquiv)
+
 /-- Canonical complexified Lie algebra isomorphism `(ℂ ⊗[ℚ] 𝔤ℚ) ≃ₗ⁅ℂ⁆ (ℂ ⊗[ℝ] 𝔤ℝ)` induced by a
 real Lie algebra isomorphism `eℝ : (ℝ ⊗[ℚ] 𝔤ℚ) ≃ₗ⁅ℝ⁆ 𝔤ℝ`. -/
 noncomputable def complexificationLieEquivOfRatForm
@@ -311,6 +315,7 @@ noncomputable def complexificationLieEquivOfRatForm
             LieAlgebra.ExtendScalars.bracket_tmul, one_mul]
         | add y₁ y₂ hy₁ hy₂ => rw [lie_add, map_add, map_add, lie_add, hy₁, hy₂]
       | add x₁ x₂ hx₁ hx₂ => rw [add_lie, map_add, map_add, add_lie, hx₁, hx₂] }
+
 /-- Action of `complexificationLieEquivOfRatForm` on a pure tensor `z ⊗ₜ[ℚ] a`. -/
 @[simp]
 theorem complexificationLieEquivOfRatForm_tmul
@@ -319,6 +324,7 @@ theorem complexificationLieEquivOfRatForm_tmul
     complexificationLieEquivOfRatForm eℝ (z ⊗ₜ[ℚ] a) = z ⊗ₜ[ℝ] eℝ ((1 : ℝ) ⊗ₜ[ℚ] a) := by
   change complexificationLinearEquivOfRatForm eℝ (z ⊗ₜ[ℚ] a) = z ⊗ₜ[ℝ] eℝ ((1 : ℝ) ⊗ₜ[ℚ] a)
   simp [complexificationLinearEquivOfRatForm]
+
 /-- `complexificationLieEquivOfRatForm` intertwines rational lattice conjugation on `ℂ ⊗[ℚ] 𝔤ℚ`
 with the canonical complexification conjugation on `ℂ ⊗[ℝ] 𝔤ℝ`. -/
 theorem complexificationLieEquivOfRatForm_commutes_conj
@@ -355,6 +361,7 @@ and Morgan's cohomology weight condition `(W)` on `H¹` and `H²` of `ℂ ⊗[�
       mhs.WQ (-1) = ⊤ ∧
       mhs.F 1 = ⊥ ∧
       LieAlgebra.TrivialCohomology.HasMorganCohomologyWeights mhs.realSplittingFamily
+
 /-- `AdmitsMorganMixedHodgeStructure` is invariant under real Lie algebra isomorphism. -/
 theorem admitsMorganMixedHodgeStructure_iff_of_lieEquiv
     {𝔤₁ : Type u} {𝔤₂ : Type v} [LieRing 𝔤₁] [LieAlgebra ℝ 𝔤₁] [LieRing 𝔤₂] [LieAlgebra ℝ 𝔤₂]

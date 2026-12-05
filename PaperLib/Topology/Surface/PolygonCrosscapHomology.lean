@@ -130,6 +130,7 @@ end RationalInvariants
 section PrivateHelpers
 
 private abbrev QMod : ModuleCat.{0} ℚ := ModuleCat.of ℚ ℚ
+
 private abbrev SingH (n : ℕ) (Y : Type) [TopologicalSpace Y] : ModuleCat.{0} ℚ :=
   ((singularHomologyFunctor (ModuleCat.{0} ℚ) n).obj QMod).obj (TopCat.of Y)
 
@@ -840,6 +841,7 @@ private lemma injective_singularHomologyMap_rat_mulTwo :
 
 private def crosscapU (k : ℕ) : Set (PolygonQuotient (crosscapWord k)) :=
   polygonQuotientMk (crosscapWord k) '' {z : closedBall (0 : ℂ) 1 | ‖(z : ℂ)‖ < 1}
+
 private def crosscapV (k : ℕ) : Set (PolygonQuotient (crosscapWord k)) :=
   polygonQuotientMk (crosscapWord k) '' {z : closedBall (0 : ℂ) 1 | (z : ℂ) ≠ 0}
 

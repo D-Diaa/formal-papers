@@ -376,6 +376,7 @@ class IsLeftPerfect (R : Type u) [Ring R] : Prop where
     IsLeftPerfect R ↔ ∀ (M : Type u) [AddCommGroup M] [Module R M],
       ∃ (P : Type u) (_ : AddCommGroup P) (_ : Module R P) (f : P →ₗ[R] M),
         TauCeti.IsProjectiveCover f := ⟨fun ⟨h⟩ ↦ h, fun h ↦ ⟨h⟩⟩
+
 /-- Definitional expansion of `Ring.IsLeftPerfect`. -/
 theorem isLeftPerfect_def (R : Type u) [Ring R] :
     IsLeftPerfect R = ∀ (M : Type u) [AddCommGroup M] [Module R M],
@@ -782,6 +783,7 @@ theorem TauCeti.not_exists_isProjectiveCover_int_quotient_two :
 theorem TauCeti.not_isSemiperfectRing_int : ¬ TauCeti.IsSemiperfectRing ℤ := fun h ↦
   TauCeti.not_exists_isProjectiveCover_int_quotient_two
     ((TauCeti.isSemiperfectRing_iff_forall_quotient_ideal.mp h) (Ideal.span {(2 : ℤ)}))
+
 /-- The ring `ℤ` is not left perfect. -/
 theorem Ring.not_isLeftPerfect_int : ¬ Ring.IsLeftPerfect ℤ := fun h ↦
   TauCeti.not_isSemiperfectRing_int (@Ring.IsLeftPerfect.isSemiperfectRing ℤ _ h)

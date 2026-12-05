@@ -79,6 +79,7 @@ variable {α : Type*} [Semitopology α]
 /-- The **closure** of a subset `s` in a semitopology is the set of points every open neighborhood
 of which meets `s`. -/
 def closure (s : Set α) : Set α := {q | ∀ O, IsOpen O → q ∈ O → (s ∩ O).Nonempty}
+
 theorem closure_def (s : Set α) :
     closure s = {q | ∀ O, IsOpen O → q ∈ O → (s ∩ O).Nonempty} := by rfl
 
@@ -88,19 +89,25 @@ theorem mem_closure_iff {s : Set α} {q : α} :
 
 /-- A subset `s` of a semitopological space is **closed** if it equals its closure. -/
 def IsClosed (s : Set α) : Prop := closure s = s
+
 theorem isClosed_def (s : Set α) : IsClosed s = (closure s = s) := by rfl
+
 theorem isClosed_iff_closure_eq {s : Set α} : IsClosed s ↔ closure s = s := Iff.rfl
 
 variable (α) in
 /-- The collection of all closed subsets of `α`. -/
 def closeds : Set (Set α) := {c | IsClosed c}
+
 variable (α) in
 theorem closeds_def : closeds α = {c | IsClosed c} := by rfl
+
 @[simp, grind =] theorem mem_closeds_iff {c : Set α} : c ∈ closeds α ↔ IsClosed c := Iff.rfl
 
 /-- A subset `s` of a semitopological space is **clopen** if it is both closed and open. -/
 def IsClopen (s : Set α) : Prop := IsClosed s ∧ IsOpen s
+
 theorem isClopen_def (s : Set α) : IsClopen s = (IsClosed s ∧ IsOpen s) := by rfl
+
 theorem isClopen_iff {s : Set α} : IsClopen s ↔ IsClosed s ∧ IsOpen s := Iff.rfl
 
 /-- Every clopen subset is closed. -/
@@ -111,15 +118,19 @@ theorem IsClopen.isOpen {s : Set α} (hs : IsClopen s) : IsOpen s := hs.2
 
 /-- A subset `c` is a **closed neighborhood of `p`** if `c` is closed and `p ∈ interior c`. -/
 def IsClosedNbhdOf (c : Set α) (p : α) : Prop := IsClosed c ∧ p ∈ interior c
+
 theorem isClosedNbhdOf_def (c : Set α) (p : α) :
     IsClosedNbhdOf c p = (IsClosed c ∧ p ∈ interior c) := by rfl
+
 theorem isClosedNbhdOf_iff {c : Set α} {p : α} :
     IsClosedNbhdOf c p ↔ IsClosed c ∧ p ∈ interior c := Iff.rfl
 
 /-- A subset `c` is a **closed neighborhood** if `c` is closed and has nonempty interior. -/
 def IsClosedNbhd (c : Set α) : Prop := IsClosed c ∧ (interior c).Nonempty
+
 theorem isClosedNbhd_def (c : Set α) :
     IsClosedNbhd c = (IsClosed c ∧ (interior c).Nonempty) := by rfl
+
 theorem isClosedNbhd_iff {c : Set α} :
     IsClosedNbhd c ↔ IsClosed c ∧ (interior c).Nonempty := Iff.rfl
 
@@ -135,24 +146,30 @@ theorem IsClosedNbhdOf.mem {c : Set α} {p : α} (hc : IsClosedNbhdOf c p) : p �
 among all closed neighborhoods. -/
 def IsMinimalClosedNbhd (c : Set α) : Prop :=
   IsClosedNbhd c ∧ ∀ c', IsClosedNbhd c' → c' ⊆ c → c' = c
+
 theorem isMinimalClosedNbhd_def (c : Set α) :
     IsMinimalClosedNbhd c = (IsClosedNbhd c ∧ ∀ c', IsClosedNbhd c' → c' ⊆ c → c' = c) := by rfl
+
 theorem isMinimalClosedNbhd_iff {c : Set α} :
     IsMinimalClosedNbhd c ↔ IsClosedNbhd c ∧ ∀ c', IsClosedNbhd c' → c' ⊆ c → c' = c := Iff.rfl
 
 /-- A closed subset `c` is **irreducible** if it is not the union of two proper closed subsets. -/
 def IsIrreducibleClosed (c : Set α) : Prop :=
   IsClosed c ∧ ∀ c₁ c₂, IsClosed c₁ → IsClosed c₂ → c₁ ⊂ c → c₂ ⊂ c → c₁ ∪ c₂ ≠ c
+
 theorem isIrreducibleClosed_def (c : Set α) :
     IsIrreducibleClosed c =
       (IsClosed c ∧ ∀ c₁ c₂, IsClosed c₁ → IsClosed c₂ → c₁ ⊂ c → c₂ ⊂ c → c₁ ∪ c₂ ≠ c) := by rfl
+
 theorem isIrreducibleClosed_iff {c : Set α} :
     IsIrreducibleClosed c ↔
       IsClosed c ∧ ∀ c₁ c₂, IsClosed c₁ → IsClosed c₂ → c₁ ⊂ c → c₂ ⊂ c → c₁ ∪ c₂ ≠ c := Iff.rfl
 
 /-- A subset `s` is **dense** in `α` if its closure is `Set.univ`. -/
 def Dense (s : Set α) : Prop := closure s = Set.univ
+
 theorem dense_def (s : Set α) : Dense s = (closure s = Set.univ) := by rfl
+
 theorem dense_iff_closure_eq {s : Set α} : Dense s ↔ closure s = Set.univ := Iff.rfl
 
 /-- A subset `s` is dense iff every point of `α` lies in `closure s`. -/
@@ -161,17 +178,23 @@ theorem dense_iff_forall_mem_closure {s : Set α} : Dense s ↔ ∀ x : α, x �
 
 /-- A subset `s` is **regular open** if `interior (closure s) = s`. -/
 def IsRegularOpen (s : Set α) : Prop := interior (closure s) = s
+
 theorem isRegularOpen_def (s : Set α) : IsRegularOpen s = (interior (closure s) = s) := by rfl
+
 theorem isRegularOpen_iff {s : Set α} : IsRegularOpen s ↔ interior (closure s) = s := Iff.rfl
 
 /-- A subset `s` is **regular closed** if `closure (interior s) = s`. -/
 def IsRegularClosed (s : Set α) : Prop := closure (interior s) = s
+
 theorem isRegularClosed_def (s : Set α) : IsRegularClosed s = (closure (interior s) = s) := by rfl
+
 theorem isRegularClosed_iff {s : Set α} : IsRegularClosed s ↔ closure (interior s) = s := Iff.rfl
 
 /-- The **frontier** (boundary) of `s` is `closure s \ interior s`. -/
 def frontier (s : Set α) : Set α := closure s \ interior s
+
 theorem frontier_def (s : Set α) : frontier s = closure s \ interior s := by rfl
+
 @[simp, grind =] theorem mem_frontier_iff {s : Set α} {p : α} :
     p ∈ frontier s ↔ p ∈ closure s ∧ p ∉ interior s := Iff.rfl
 

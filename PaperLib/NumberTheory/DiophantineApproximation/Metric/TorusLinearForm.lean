@@ -84,8 +84,10 @@ theorem isProbabilityMeasure_volume_restrict_unitCube (ι : Type*) [Fintype ι] 
 
 /-- The coordinatewise quotient map `(ι → ℝ) → UnitAddTorus ι` reducing each coordinate mod `1`. -/
 def toUnitAddTorus (ι : Type*) (x : ι → ℝ) : UnitAddTorus ι := fun p ↦ (x p : UnitAddCircle)
+
 lemma toUnitAddTorus_def (ι : Type*) (x : ι → ℝ) :
     toUnitAddTorus ι x = fun p ↦ (x p : UnitAddCircle) := rfl
+
 @[simp, grind =] lemma toUnitAddTorus_apply {ι : Type*} (x : ι → ℝ) (p : ι) :
     toUnitAddTorus ι x p = (x p : UnitAddCircle) := rfl
 
@@ -914,7 +916,9 @@ namespace DiophantineApproximation
 
 /-- The symmetric open cube `(-δ, δ)^m ⊆ ℝ^m`. -/
 def openCube (m : ℕ) (δ : ℝ) : Set (Fin m → ℝ) := Set.univ.pi fun _ ↦ Set.Ioo (-δ) δ
+
 lemma openCube_def (m : ℕ) (δ : ℝ) : openCube m δ = Set.univ.pi fun _ ↦ Set.Ioo (-δ) δ := rfl
+
 @[simp, grind =] lemma mem_openCube {m : ℕ} {δ : ℝ} {x : Fin m → ℝ} :
     x ∈ openCube m δ ↔ ∀ j, -δ < x j ∧ x j < δ := by simp [openCube_def]
 

@@ -10,62 +10,44 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Sharp Measurement Threshold Conjecture for Sparse Bernoulli Sensing Matrices
 
-Formulations of the sharp phase-transition conjecture for the $\ell_1$ robust null space property
-of random sparse Bernoulli sensing matrices
-(`PaperLib.Matrix.BernoulliRobustNSPThresholdConjecture` with quantitative robustness scaling
-$\tau = C_3 / (mp)$, together with the unquantified formulation
-`PaperLib.Matrix.BernoulliNSPThresholdConjecture`), alongside unconditional obstruction and
-probability upper bound results for i.i.d. $\mathrm{Bernoulli}(p)$ matrices:
+Formulation of the sharp phase-transition conjecture for the $\ell_1$ robust null space property
+of random sparse Bernoulli sensing matrices (`PaperLib.Matrix.BernoulliNSPThresholdConjecture`),
+alongside unconditional obstruction and probability upper bound results for i.i.d.
+$\mathrm{Bernoulli}(p)$ matrices:
 
-1. **Quantitative conjecture statement**:
-   `PaperLib.Matrix.BernoulliRobustNSPThresholdConjecture.{u}`, asserting that for every $C_2 > 1$
-   and $\varepsilon \in (0, 1)$, once $m \ge \max(C_1 s \log(en/s), C_2 (\log n)/p)$ with
-   $0 < p \le 1/2$, an i.i.d. $\mathrm{Bernoulli}(p)$ matrix $A \in \{0, 1\}^{m \times n}$
-   satisfies the $\ell_1$ robust null space property of order $s$ with contraction constant $\rho$
-   and quantitative robustness constant $\tau = C_3 / (m p)$ with probability at least
-   $1 - \varepsilon$.
-2. **Unquantified conjecture statement**: `PaperLib.Matrix.BernoulliNSPThresholdConjecture.{u}`,
-   the weaker formulation quantifying $\tau > 0$ existentially inside the matrix parameters,
-   implied by `PaperLib.Matrix.BernoulliRobustNSPThresholdConjecture.{u}`.
-3. **All-zero column obstruction**: `PaperLib.Matrix.not_hasFiniteNullSpaceProperty_of_zero_col`,
+1. **Conjecture statement**: `PaperLib.Matrix.BernoulliNSPThresholdConjecture.{u}`, asserting that
+   for every $C_2 > 1$ and $\varepsilon \in (0, 1)$, once
+   $m \ge \max(C_1 s \log(en/s), C_2 (\log n)/p)$ with $0 < p \le 1/2$, an i.i.d.
+   $\mathrm{Bernoulli}(p)$ matrix $A \in \{0, 1\}^{m \times n}$ satisfies the $\ell_1$ robust null
+   space property of order $s$ with contraction constant $\rho \in [0, 1)$ and some $\tau > 0$
+   with probability at least $1 - \varepsilon$.
+2. **All-zero column obstruction**: `PaperLib.Matrix.not_hasFiniteNullSpaceProperty_of_zero_col`,
    proving that any matrix with an all-zero column fails
    `PaperLib.Matrix.HasFiniteNullSpaceProperty s ρ` for $s \ge 1$ and every $\rho \in \mathbb{R}$.
-4. **No-zero-column probability identity and upper bounds**:
-   `PaperLib.Matrix.measureReal_noZeroCol_eq` computes the exact probability
-   $(1 - (1 - p)^m)^n$ that an i.i.d. $\mathrm{Bernoulli}(p)$ matrix has no all-zero column,
-   yielding `PaperLib.Matrix.measureReal_exists_hasFiniteNullSpaceProperty_le_one_sub_zero_col`
-   (for arbitrary $\rho \in \mathbb{R}$) and
-   `PaperLib.Matrix.measureReal_hasFiniteNullSpaceProperty_le_one_sub_zero_col`
-   (for $0 \le \rho < 1$).
-5. **Conditional finite-NSP consequence**:
+3. **Zero-column probability upper bound**:
+   `PaperLib.Matrix.measureReal_hasFiniteNullSpaceProperty_le_one_sub_zero_col`, showing that the
+   probability an i.i.d. $\mathrm{Bernoulli}(p)$ matrix satisfies
+   `PaperLib.Matrix.HasFiniteNullSpaceProperty s ρ` for some $0 \le \rho < 1$ is at most
+   $(1 - (1 - p)^m)^n$, the probability that no column is identically zero.
+4. **Conditional finite-NSP consequence**:
    `PaperLib.Matrix.bernoulliNSPThresholdConjecture_implies_finiteNullSpaceProperty`, showing that
    `PaperLib.Matrix.BernoulliNSPThresholdConjecture` implies the corresponding high-probability
    bound for `PaperLib.Matrix.HasFiniteNullSpaceProperty`.
 
 ## Main definitions
 
-* `PaperLib.Matrix.BernoulliRobustNSPThresholdConjecture`: quantitative sharp measurement
-  threshold conjecture for the $\ell_1$ robust null space property of sparse i.i.d.
-  $\mathrm{Bernoulli}(p)$ matrices with scaling $\tau = C_3 / (m p)$.
-* `PaperLib.Matrix.BernoulliNSPThresholdConjecture`: weaker unquantified formulation with
-  existential $\tau > 0$ depending on the matrix parameters.
+* `PaperLib.Matrix.BernoulliNSPThresholdConjecture`: sharp measurement threshold conjecture for
+  the $\ell_1$ robust null space property of sparse i.i.d. $\mathrm{Bernoulli}(p)$ matrices.
 
 ## Main results
 
-* `PaperLib.Matrix.bernoulliRobustNSPThresholdConjecture_implies_thresholdConjecture`:
-  implication from the quantitative conjecture to the unquantified formulation.
 * `PaperLib.Matrix.bernoulliNSPThresholdConjecture_def`,
   `PaperLib.Matrix.bernoulliNSPThresholdConjecture_iff`: definitional unfolding and equivalence for
   `PaperLib.Matrix.BernoulliNSPThresholdConjecture`.
 * `PaperLib.Matrix.not_hasFiniteNullSpaceProperty_of_zero_col`: all-zero column obstruction to
   `PaperLib.Matrix.HasFiniteNullSpaceProperty`.
-* `PaperLib.Matrix.measureReal_noZeroCol_eq`: exact probability $(1 - (1 - p)^m)^n$ that an i.i.d.
-  $\mathrm{Bernoulli}(p)$ matrix has no all-zero column.
-* `PaperLib.Matrix.measureReal_exists_hasFiniteNullSpaceProperty_le_one_sub_zero_col`: probability
-  upper bound $(1 - (1 - p)^m)^n$ for `PaperLib.Matrix.HasFiniteNullSpaceProperty` over all
-  $\rho \in \mathbb{R}$.
-* `PaperLib.Matrix.measureReal_hasFiniteNullSpaceProperty_le_one_sub_zero_col`: specialization of
-  the probability upper bound to $0 \le \rho < 1$.
+* `PaperLib.Matrix.measureReal_hasFiniteNullSpaceProperty_le_one_sub_zero_col`: probability upper
+  bound $(1 - (1 - p)^m)^n$ for `PaperLib.Matrix.HasFiniteNullSpaceProperty` with $0 \le \rho < 1$.
 * `PaperLib.Matrix.bernoulliNSPThresholdConjecture_implies_finiteNullSpaceProperty`: conditional
   high-probability `PaperLib.Matrix.HasFiniteNullSpaceProperty` bound from
   `PaperLib.Matrix.BernoulliNSPThresholdConjecture`.

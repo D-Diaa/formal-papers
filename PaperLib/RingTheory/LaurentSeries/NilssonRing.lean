@@ -72,8 +72,11 @@ def toLexComplex : ℂ ≃+ LexComplex where
 def ofLexComplex : LexComplex ≃+ ℂ := toLexComplex.symm
 
 @[simp] theorem toLexComplex_apply_fst (z : ℂ) : (toLexComplex z).fst = z.re := by rfl
+
 @[simp] theorem toLexComplex_apply_snd (z : ℂ) : (toLexComplex z).snd = z.im := by rfl
+
 @[simp] theorem ofLexComplex_apply_re (p : LexComplex) : (ofLexComplex p).re = p.fst := by rfl
+
 @[simp] theorem ofLexComplex_apply_im (p : LexComplex) : (ofLexComplex p).im = p.snd := by rfl
 
 @[simp] theorem ofLexComplex_toLexComplex (z : ℂ) : ofLexComplex (toLexComplex z) = z :=
@@ -103,6 +106,7 @@ def intToLexComplex : ℤ →+o LexComplex where
     · exact Or.inr ⟨rfl, le_rfl⟩
 
 @[simp] theorem fst_intToLexComplex (n : ℤ) : (intToLexComplex n).fst = (n : ℝ) := by rfl
+
 @[simp] theorem snd_intToLexComplex (n : ℤ) : (intToLexComplex n).snd = 0 := by rfl
 
 theorem intToLexComplex_injective : Function.Injective intToLexComplex := by
@@ -125,6 +129,7 @@ def ratToLexComplex : ℚ →+o LexComplex where
     · exact Or.inr ⟨rfl, le_rfl⟩
 
 @[simp] theorem fst_ratToLexComplex (q : ℚ) : (ratToLexComplex q).fst = (q : ℝ) := by rfl
+
 @[simp] theorem snd_ratToLexComplex (q : ℚ) : (ratToLexComplex q).snd = 0 := by rfl
 
 theorem ratToLexComplex_injective : Function.Injective ratToLexComplex := by

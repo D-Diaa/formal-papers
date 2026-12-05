@@ -128,6 +128,7 @@ theorem degenerateEulerNumber_eq_aeval {R : Type*} [CommRing R] [Algebra ℚ R] 
   simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Polynomial.aeval_X] using
     (_root_.Bernoulli.map_degenerateEulerNumber (Polynomial.aeval lam).toRingHom
       (Polynomial.X : ℚ[X]) n).symm
+
 /-- Continuity of $\lambda \mapsto \mathcal{E}_{n, \lambda}$ in any topological $\mathbb{Q}$-algebra
 $K$. -/
 theorem continuous_degenerateEulerNumber {K : Type*} [CommRing K] [TopologicalSpace K]
@@ -138,6 +139,7 @@ theorem continuous_degenerateEulerNumber {K : Type*} [CommRing K] [TopologicalSp
         Polynomial.aeval lam (_root_.Bernoulli.degenerateEulerNumber (Polynomial.X : ℚ[X]) n)
     from funext fun lam ↦ degenerateEulerNumber_eq_aeval lam n]
   exact Polynomial.continuous_aeval _
+
 /-- Classical limit $\lim_{\lambda \to 0} \mathcal{E}_{n, \lambda} = E_n(0)$. -/
 theorem tendsto_degenerateEulerNumber_zero {K : Type*} [CommRing K] [TopologicalSpace K]
     [IsTopologicalRing K] [Algebra ℚ K] (n : ℕ) :

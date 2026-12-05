@@ -44,6 +44,7 @@ theorem Gammaℝ_conj_loc (z : ℂ) : Gammaℝ (conj z) = conj (Gammaℝ z) := b
   congr 1
   rw [Complex.cpow_def_of_ne_zero hpi, Complex.cpow_def_of_ne_zero hpi,
     ← Complex.ofReal_log Real.pi_pos.le, ← Complex.exp_conj, map_mul, Complex.conj_ofReal]
+
 private lemma norm_log_one_add_sub_quad_le_loc {u : ℂ} (hu : ‖u‖ ≤ 1 / 2) :
     ‖Complex.log (1 + u) - (u - u ^ 2 / 2)‖ ≤ ‖u‖ ^ 3 := by
   let f : ℝ → ℂ := fun τ ↦
@@ -107,6 +108,7 @@ private lemma norm_log_one_add_sub_quad_le_loc {u : ℂ} (hu : ‖u‖ ≤ 1 / 2
     (((continuous_pow 2).const_mul (2 * ‖u‖ ^ 3)).intervalIntegrable (μ := volume) 0 1)
   rw [intervalIntegral.integral_const_mul, integral_pow] at hle
   exact hle.trans (by nlinarith [pow_nonneg (norm_nonneg u) 3])
+
 private lemma abs_re_logGamma_imag_shift_le {a y : ℝ} (ha0 : 1 / 4 ≤ a) (ha1 : a ≤ 1 / 2)
     (hy : 100 ≤ y) :
     |(TauCeti.logGamma ((a : ℂ) + (y : ℂ) * Complex.I)).re -
@@ -240,6 +242,7 @@ private lemma abs_re_logGamma_imag_shift_le {a y : ℝ} (ha0 : 1 / 4 ≤ a) (ha1
     have ht3 := abs_add_le E_st.re E_log.re
     linarith
   exact (htri.trans (add_le_add (add_le_add (add_le_add h1 h2) h3) h4)).trans_eq (by ring)
+
 theorem norm_inv_gammaRatio_real_sub_rpow_le {t δ : ℝ} (ht : 200 ≤ t) (hδ0 : 0 ≤ δ)
     (hδ1 : δ ≤ 1 / 4) :
     Gammaℝ (RiemannZeta.critPt t + (δ : ℂ)) *

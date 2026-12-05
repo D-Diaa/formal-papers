@@ -37,22 +37,27 @@ variable {ι : Type*}
 spans at most `2 |S| - 3` edges in `G[S]`. -/
 def IsLamanSparse (G : SimpleGraph ι) : Prop :=
   ∀ S : Finset ι, 2 ≤ S.card → Nat.card (G.induce (S : Set ι)).edgeSet ≤ 2 * S.card - 3
+
 /-- Definitional unfolding of `SimpleGraph.IsLamanSparse`. -/
 theorem isLamanSparse_def (G : SimpleGraph ι) : G.IsLamanSparse =
     ∀ S : Finset ι, 2 ≤ S.card → Nat.card (G.induce (S : Set ι)).edgeSet ≤ 2 * S.card - 3 := rfl
+
 /-- Unfolding characterization of `SimpleGraph.IsLamanSparse`. -/
 @[simp, grind =] theorem isLamanSparse_iff {G : SimpleGraph ι} : G.IsLamanSparse ↔
     ∀ S : Finset ι, 2 ≤ S.card → Nat.card (G.induce (S : Set ι)).edgeSet ≤ 2 * S.card - 3 := Iff.rfl
+
 /-- Characterization of `SimpleGraph.IsLamanSparse` via `Fintype.card (G.induce S).edgeSet`. -/
 theorem isLamanSparse_iff_fintypeCard (G : SimpleGraph ι) [DecidableRel G.Adj] :
     G.IsLamanSparse ↔ ∀ S : Finset ι, 2 ≤ S.card →
       Fintype.card (G.induce (S : Set ι)).edgeSet ≤ 2 * S.card - 3 :=
   forall_congr' fun _ ↦ imp_congr_right fun _ ↦ by rw [Nat.card_eq_fintype_card]
+
 /-- `(2, 3)`-sparsity is downward-closed under spanning subgraphs. -/
 theorem IsLamanSparse.mono {G H : SimpleGraph ι} (hGH : G ≤ H) (hH : H.IsLamanSparse) :
     G.IsLamanSparse := fun S hS ↦
   have hle : G.induce (S : Set ι) ≤ H.induce (S : Set ι) := fun _ _ h ↦ hGH h
   (Nat.card_mono (Set.toFinite _) (edgeSet_mono hle)).trans (hH S hS)
+
 private lemma Iso.isLamanSparse_imp {α β : Type*} {G₁ : SimpleGraph α} {G₂ : SimpleGraph β}
     (e : G₁ ≃g G₂) (hG₁ : G₁.IsLamanSparse) : G₂.IsLamanSparse := by
   intro T hT
@@ -67,6 +72,7 @@ private lemma Iso.isLamanSparse_imp {α β : Type*} {G₁ : SimpleGraph α} {G�
       right_inv := fun y ↦ Subtype.ext (e.apply_symm_apply y.1)
       map_rel_iff' := e.map_rel_iff' }
   rw [← Nat.card_congr iso.mapEdgeSet, ← hcard]; exact hG₁ S (hcard ▸ hT)
+
 /-- Graph isomorphisms preserve `(2, 3)`-sparsity. -/
 theorem Iso.isLamanSparse_iff {κ : Type*} {G : SimpleGraph ι} {H : SimpleGraph κ} (f : G ≃g H) :
     G.IsLamanSparse ↔ H.IsLamanSparse := ⟨f.isLamanSparse_imp, f.symm.isLamanSparse_imp⟩
@@ -77,17 +83,21 @@ variable {ι : Type*} [Fintype ι]
 `(2, 3)`-sparse, and `|E_G| = 2 |ι| - 3`. -/
 def IsLamanGraph (G : SimpleGraph ι) : Prop :=
   2 ≤ Fintype.card ι ∧ G.IsLamanSparse ∧ Nat.card G.edgeSet = 2 * Fintype.card ι - 3
+
 /-- Definitional unfolding of `SimpleGraph.IsLamanGraph`. -/
 theorem isLamanGraph_def (G : SimpleGraph ι) : G.IsLamanGraph =
     (2 ≤ Fintype.card ι ∧ G.IsLamanSparse ∧ Nat.card G.edgeSet = 2 * Fintype.card ι - 3) := rfl
+
 /-- Unfolding characterization of `SimpleGraph.IsLamanGraph`. -/
 @[simp, grind =] theorem isLamanGraph_iff {G : SimpleGraph ι} : G.IsLamanGraph ↔
     2 ≤ Fintype.card ι ∧ G.IsLamanSparse ∧ Nat.card G.edgeSet = 2 * Fintype.card ι - 3 := Iff.rfl
+
 /-- Characterization of `SimpleGraph.IsLamanGraph` via `G.edgeFinset.card`. -/
 theorem isLamanGraph_iff_card_edgeFinset (G : SimpleGraph ι) [DecidableRel G.Adj] :
     G.IsLamanGraph ↔
       2 ≤ Fintype.card ι ∧ G.IsLamanSparse ∧ G.edgeFinset.card = 2 * Fintype.card ι - 3 := by
   classical rw [isLamanGraph_iff, Nat.card_eq_fintype_card, G.card_edgeSet]
+
 /-- Graph isomorphisms preserve the Laman graph property. -/
 theorem Iso.isLamanGraph_iff {κ : Type*} [Fintype κ] {G : SimpleGraph ι} {H : SimpleGraph κ}
     (f : G ≃g H) : G.IsLamanGraph ↔ H.IsLamanGraph := by
@@ -103,23 +113,29 @@ def hennebergZeroExt (G : SimpleGraph ι) (a b : ι) : SimpleGraph (Option ι) w
       | some u, none => u = a ∨ u = b | none, none => False
   symm := ⟨fun x y h ↦ by cases x <;> cases y <;> first | exact h | exact h.symm⟩
   loopless := ⟨fun x ↦ by cases x <;> simp⟩
+
 /-- Definitional unfolding of `SimpleGraph.hennebergZeroExt`. -/
 theorem hennebergZeroExt_def (G : SimpleGraph ι) (a b : ι) (x y : Option ι) :
     (G.hennebergZeroExt a b).Adj x y = match x, y with
       | some u, some v => G.Adj u v | none, some v => v = a ∨ v = b
       | some u, none => u = a ∨ u = b | none, none => False := rfl
+
 /-- Adjacency between two old vertices in a Henneberg `0`-extension. -/
 @[simp, grind =] theorem hennebergZeroExt_adj_some_some (G : SimpleGraph ι) (a b u v : ι) :
     (G.hennebergZeroExt a b).Adj (some u) (some v) ↔ G.Adj u v := Iff.rfl
+
 /-- Adjacency from the added vertex `none` to an old vertex in a Henneberg `0`-extension. -/
 @[simp, grind =] theorem hennebergZeroExt_adj_none_some (G : SimpleGraph ι) (a b v : ι) :
     (G.hennebergZeroExt a b).Adj none (some v) ↔ v = a ∨ v = b := Iff.rfl
+
 /-- Adjacency from an old vertex to the added vertex `none` in a Henneberg `0`-extension. -/
 @[simp, grind =] theorem hennebergZeroExt_adj_some_none (G : SimpleGraph ι) (a b u : ι) :
     (G.hennebergZeroExt a b).Adj (some u) none ↔ u = a ∨ u = b := Iff.rfl
+
 /-- The added vertex `none` has no self-loop in a Henneberg `0`-extension. -/
 @[grind =] theorem hennebergZeroExt_adj_none_none (G : SimpleGraph ι) (a b : ι) :
     (G.hennebergZeroExt a b).Adj none none ↔ False := Iff.rfl
+
 /-- The Henneberg `1`-extension (edge split) of `G` at `(a, b; c)`, deleting `s(a, b)` on
 `some '' .univ` and adjoining `none` on `Option ι` joined to `some a`, `some b`, and `some c`. -/
 def hennebergOneExt (G : SimpleGraph ι) (a b c : ι) : SimpleGraph (Option ι) where
@@ -128,20 +144,25 @@ def hennebergOneExt (G : SimpleGraph ι) (a b c : ι) : SimpleGraph (Option ι) 
   symm := ⟨fun x y h ↦ by
     cases x <;> cases y <;> first | exact h | exact ⟨h.1.symm, fun e ↦ h.2 (Sym2.eq_swap.trans e)⟩⟩
   loopless := ⟨fun x ↦ by cases x <;> simp⟩
+
 /-- Definitional unfolding of `SimpleGraph.hennebergOneExt`. -/
 theorem hennebergOneExt_def (G : SimpleGraph ι) (a b c : ι) (x y : Option ι) :
     (G.hennebergOneExt a b c).Adj x y = match x, y with
       | some u, some v => G.Adj u v ∧ s(u, v) ≠ s(a, b) | none, some v => v = a ∨ v = b ∨ v = c
       | some u, none => u = a ∨ u = b ∨ u = c | none, none => False := rfl
+
 /-- Adjacency between two old vertices in a Henneberg `1`-extension. -/
 @[simp, grind =] theorem hennebergOneExt_adj_some_some (G : SimpleGraph ι) (a b c u v : ι) :
     (G.hennebergOneExt a b c).Adj (some u) (some v) ↔ G.Adj u v ∧ s(u, v) ≠ s(a, b) := Iff.rfl
+
 /-- Adjacency from the added vertex `none` to an old vertex in a Henneberg `1`-extension. -/
 @[simp, grind =] theorem hennebergOneExt_adj_none_some (G : SimpleGraph ι) (a b c v : ι) :
     (G.hennebergOneExt a b c).Adj none (some v) ↔ v = a ∨ v = b ∨ v = c := Iff.rfl
+
 /-- Adjacency from an old vertex to the added vertex `none` in a Henneberg `1`-extension. -/
 @[simp, grind =] theorem hennebergOneExt_adj_some_none (G : SimpleGraph ι) (a b c u : ι) :
     (G.hennebergOneExt a b c).Adj (some u) none ↔ u = a ∨ u = b ∨ u = c := Iff.rfl
+
 /-- The added vertex `none` has no self-loop in a Henneberg `1`-extension. -/
 @[grind =] theorem hennebergOneExt_adj_none_none (G : SimpleGraph ι) (a b c : ι) :
     (G.hennebergOneExt a b c).Adj none none ↔ False := Iff.rfl
@@ -156,6 +177,7 @@ private lemma card_edgeSet_induce_le_three_of_card_le_three {ι : Type*}
     exact (G.induce (S : Set ι)).card_edgeFinset_le_card_choose_two
   have hc : Fintype.card (S : Set ι) = S.card := Fintype.card_coe S
   rw [hc] at hle; interval_cases hS : S.card <;> norm_num at hle ⊢ <;> omega
+
 private lemma card_edgeSet_induce_eq_zero_of_card_eq_one {ι : Type*}
     (H : SimpleGraph ι) [DecidableRel H.Adj] {S₀ : Finset ι} (h1 : S₀.card = 1) :
     Fintype.card (H.induce (S₀ : Set ι)).edgeSet = 0 := by
@@ -163,6 +185,7 @@ private lemma card_edgeSet_induce_eq_zero_of_card_eq_one {ι : Type*}
   have hle := (H.induce (S₀ : Set ι)).card_edgeFinset_le_card_choose_two
   have hc : Fintype.card (S₀ : Set ι) = 1 := (Fintype.card_coe S₀).trans h1
   rw [hc] at hle; simpa using hle
+
 private lemma card_induce_univ_eq {α : Type*} [Fintype α]
     (H : SimpleGraph α) [DecidableRel H.Adj] :
     Fintype.card (H.induce (↑(Finset.univ : Finset α) : Set α)).edgeSet = H.edgeFinset.card := by
@@ -170,22 +193,27 @@ private lemma card_induce_univ_eq {α : Type*} [Fintype α]
     { toFun := Subtype.val, invFun := fun x ↦ ⟨x, by simp⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
   rw [← card_edgeSet]; exact Fintype.card_congr iso.mapEdgeSet
+
 /-- The complete graph `K_2` on `Fin 2` is a Laman graph (`|E| = 1 = 2 · 2 - 3`). -/
 theorem isLamanGraph_top_fin_two : IsLamanGraph (⊤ : SimpleGraph (Fin 2)) :=
   (isLamanGraph_iff_card_edgeFinset _).mpr ⟨by decide, fun S hS ↦
     card_edgeSet_induce_le_three_of_card_le_three _ hS (S.card_le_univ.trans (by decide)),
     by decide⟩
+
 /-- The triangle graph `K_3` on `Fin 3` is a Laman graph (`|E| = 3 = 2 · 3 - 3`). -/
 theorem isLamanGraph_top_fin_three : IsLamanGraph (⊤ : SimpleGraph (Fin 3)) :=
   (isLamanGraph_iff_card_edgeFinset _).mpr ⟨by decide, fun S hS ↦
     card_edgeSet_induce_le_three_of_card_le_three _ hS (S.card_le_univ.trans (by decide)),
     by decide⟩
+
 /-- The `4`-cycle `C_4` on `Fin 4` has `4 < 5` edges and is not a Laman graph. -/
 theorem not_isLamanGraph_cycleGraph_four : ¬ IsLamanGraph (cycleGraph 4) := by
   rw [isLamanGraph_iff_card_edgeFinset]; rintro ⟨_, _, hcard⟩; revert hcard; decide
+
 /-- The complete graph `K_4` on `Fin 4` has `6 > 5` edges and is not a Laman graph. -/
 theorem not_isLamanGraph_top_fin_four : ¬ IsLamanGraph (⊤ : SimpleGraph (Fin 4)) := by
   rw [isLamanGraph_iff_card_edgeFinset]; rintro ⟨_, _, hcard⟩; revert hcard; decide
+
 /-- The diamond graph `K_4 \ {s(0, 2)}` on `Fin 4` is a Laman graph (`|E| = 5 = 2 · 4 - 3`). -/
 theorem isLamanGraph_diamond_fin_four :
     IsLamanGraph ((⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 2)}) := by
@@ -198,10 +226,12 @@ theorem isLamanGraph_diamond_fin_four :
   · have h4 : S.card = 4 := by omega
     rw [Finset.eq_univ_of_card S h4, Nat.card_eq_fintype_card,
       card_induce_univ_eq G, hcardG]; decide
+
 /-- The diamond graph `K_4 \ {s(0, 2)}` on `Fin 4` is `(2, 3)`-sparse. -/
 theorem isLamanSparse_diamond_fin_four :
     IsLamanSparse ((⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 2)}) :=
   isLamanGraph_diamond_fin_four.2.1
+
 /-- The complete graph `K_4` on `Fin 4` has `6 > 2 · 4 - 3` edges and is not `(2, 3)`-sparse. -/
 theorem not_isLamanSparse_top_fin_four : ¬ IsLamanSparse (⊤ : SimpleGraph (Fin 4)) := by
   intro hsparse
@@ -210,11 +240,13 @@ theorem not_isLamanSparse_top_fin_four : ¬ IsLamanSparse (⊤ : SimpleGraph (Fi
   have hcard : (⊤ : SimpleGraph (Fin 4)).edgeFinset.card = 6 := by decide
   have huniv : (Finset.univ : Finset (Fin 4)).card = 4 := by decide
   omega
+
 /-- Nontrivial positive and negative witnesses for `SimpleGraph.IsLamanSparse` on `Fin 4`. -/
 theorem exists_isLamanSparse_and_not_fin_four :
     (∃ G : SimpleGraph (Fin 4), G.IsLamanSparse) ∧ ∃ H : SimpleGraph (Fin 4), ¬ H.IsLamanSparse :=
   ⟨⟨(⊤ : SimpleGraph (Fin 4)).deleteEdges {s(0, 2)}, isLamanSparse_diamond_fin_four⟩,
    ⟨⊤, not_isLamanSparse_top_fin_four⟩⟩
+
 /-- Nontrivial positive and negative witnesses for `SimpleGraph.IsLamanGraph` on `Fin 4`. -/
 theorem exists_isLamanGraph_and_not_fin_four :
     (∃ G : SimpleGraph (Fin 4), G.IsLamanGraph) ∧ ∃ H : SimpleGraph (Fin 4), ¬ H.IsLamanGraph :=
@@ -239,6 +271,7 @@ theorem two_le_degree_of_isLamanGraph (hG : G.IsLamanGraph) (hcard : 3 ≤ Finty
     rw [← card_edgeSet, Fintype.card_congr iso.mapEdgeSet, card_edgeSet,
       G.card_edgeFinset_induce_compl_singleton v, G.card_edgeFinset_deleteIncidenceSet v]
   omega
+
 /-- Every Laman graph on at least `3` vertices contains a vertex of degree `2` or `3`. -/
 theorem exists_degree_eq_two_or_three_of_isLamanGraph (hG : G.IsLamanGraph)
     (hcard : 3 ≤ Fintype.card ι) : ∃ v : ι, G.degree v = 2 ∨ G.degree v = 3 := by
@@ -299,6 +332,7 @@ private lemma card_edgeFinset_induce_option [Fintype ι] [DecidableEq ι]
         right_inv := fun | ⟨some _, _⟩ => rfl | ⟨none, h⟩ => (hn h).elim
         map_rel_iff' := by intro u v; simp [K, hadj] }
     rw [← card_edgeSet, ← card_edgeSet]; exact Fintype.card_congr iso.mapEdgeSet.symm
+
 private lemma card_option_finset_split [Fintype ι] [DecidableEq ι] (S : Finset (Option ι)) :
     S.card = (Finset.univ.filter fun u : ι ↦ some u ∈ S).card + if none ∈ S then 1 else 0 := by
   let S₀ := Finset.univ.filter fun u : ι ↦ some u ∈ S
@@ -309,6 +343,7 @@ private lemma card_option_finset_split [Fintype ι] [DecidableEq ι] (S : Finset
     rw [himg, Finset.card_map] at h1; simp [hnone, S₀, ← h1]
   · rw [Finset.erase_eq_of_notMem hnone] at himg
     simp [hnone, S₀, show S.card = S₀.card by rw [himg, Finset.card_map]]
+
 private lemma card_edgeSet_option_univ [Fintype ι]
     (H : SimpleGraph (Option ι)) [DecidableRel H.Adj] (G₀ : SimpleGraph ι) [DecidableRel G₀.Adj]
     (hadj : ∀ u v : ι, H.Adj (some u) (some v) ↔ G₀.Adj u v) :
@@ -320,6 +355,7 @@ private lemma card_edgeSet_option_univ [Fintype ι]
     show (Finset.univ.filter fun u : ι ↦ some u ∈ (Finset.univ : Finset (Option ι))) = Finset.univ
       by ext; simp, ← card_edgeSet, card_induce_univ_eq G₀]
   simp
+
 private lemma isLamanSparse_option_of_induce_bound [Finite ι]
     (H : SimpleGraph (Option ι)) [DecidableRel H.Adj]
     {G G₀ : SimpleGraph ι} [DecidableRel G.Adj] [DecidableRel G₀.Adj]
@@ -349,6 +385,7 @@ private lemma isLamanSparse_option_of_induce_bound [Finite ι]
       have hle1 := (Finset.card_filter_le S₀ fun u ↦ H.Adj none (some u)).trans_eq hS₀1; omega
   · simp only [hnone, ↓reduceIte, add_zero] at hScard ⊢
     have hind := hG S₀ (hScard ▸ hS); rw [Nat.card_eq_fintype_card, card_edgeSet] at hind; omega
+
 /-- A Henneberg `0`-extension on `a ≠ b` increases the edge count by `2`. -/
 theorem natCard_edgeSet_hennebergZeroExt [Finite ι] (G : SimpleGraph ι) {a b : ι} (hab : a ≠ b) :
     Nat.card (G.hennebergZeroExt a b).edgeSet = Nat.card G.edgeSet + 2 := by
@@ -358,6 +395,7 @@ theorem natCard_edgeSet_hennebergZeroExt [Finite ι] (G : SimpleGraph ι) {a b :
     Nat.card_eq_fintype_card, card_edgeSet,
     show (Finset.univ.filter fun u : ι ↦ (G.hennebergZeroExt a b).Adj none (some u)) = {a, b}
       by ext; simp, Finset.card_pair hab]
+
 /-- A Henneberg `0`-extension on `a ≠ b` is `(2, 3)`-sparse iff `G` is `(2, 3)`-sparse. -/
 theorem isLamanSparse_hennebergZeroExt_iff [Finite ι] (G : SimpleGraph ι) {a b : ι} (hab : a ≠ b) :
     (G.hennebergZeroExt a b).IsLamanSparse ↔ G.IsLamanSparse := by
@@ -476,10 +514,12 @@ def undirectedRigidityRow {ι V : Type*} [NormedAddCommGroup V] [InnerProductSpa
 theorem undirectedRigidityRow_def {ι V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (p : ι → V) (e : Sym2 ι) (u : ι → V) : undirectedRigidityRow p e u =
       Sym2.lift ⟨fun i j ↦ ⟪p i - p j, u i - u j⟫_ℝ, fun _ _ ↦ inner_sub_neg_swap⟩ e := rfl
+
 /-- Evaluation of `EuclideanGeometry.undirectedRigidityRow` on an unordered edge `s(i, j)`. -/
 @[simp, grind =] theorem undirectedRigidityRow_mk {ι V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] (p : ι → V) (i j : ι) (u : ι → V) :
     undirectedRigidityRow p s(i, j) u = ⟪p i - p j, u i - u j⟫_ℝ := rfl
+
 private noncomputable def rangeRigidityEquivUndirected {ι V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] (G : SimpleGraph ι) (p : ι → V) :
     LinearMap.range (asimowRothRigidityMap G p) ≃ₗ[ℝ]
@@ -582,9 +622,11 @@ def extendConfig (p : ι → V) (xStar : V) : Option ι → V | some i => p i | 
 /-- Definitional unfolding of `EuclideanGeometry.extendConfig`. -/
 theorem extendConfig_def (p : ι → V) (xStar : V) (x : Option ι) :
     extendConfig p xStar x = match x with | some i => p i | none => xStar := rfl
+
 /-- Evaluation of `EuclideanGeometry.extendConfig` on an original vertex `some i`. -/
 @[simp, grind =] theorem extendConfig_some (p : ι → V) (xStar : V) (i : ι) :
     extendConfig p xStar (some i) = p i := rfl
+
 /-- Evaluation of `EuclideanGeometry.extendConfig` on the newly adjoined vertex `none`. -/
 @[simp, grind =] theorem extendConfig_none (p : ι → V) (xStar : V) :
     extendConfig p xStar none = xStar := rfl
@@ -653,10 +695,12 @@ independent `v₁, v₂ ∈ ℝ^2`. -/
 noncomputable def solvePlanarPair {v₁ v₂ : EuclideanSpace ℝ (Fin 2)}
     (hli : LinearIndependent ℝ ![v₁, v₂]) (r₁ r₂ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (existsUnique_inner_eq_of_linearIndependent_fin2 hli r₁ r₂).choose
+
 private lemma solvePlanarPair_spec {v₁ v₂ : EuclideanSpace ℝ (Fin 2)}
     (hli : LinearIndependent ℝ ![v₁, v₂]) (r₁ r₂ : ℝ) :
     ⟪v₁, solvePlanarPair hli r₁ r₂⟫_ℝ = r₁ ∧ ⟪v₂, solvePlanarPair hli r₁ r₂⟫_ℝ = r₂ :=
   (existsUnique_inner_eq_of_linearIndependent_fin2 hli r₁ r₂).choose_spec.1
+
 private lemma eq_solvePlanarPair {v₁ v₂ w : EuclideanSpace ℝ (Fin 2)}
     (hli : LinearIndependent ℝ ![v₁, v₂]) {r₁ r₂ : ℝ}
     (h1 : ⟪v₁, w⟫_ℝ = r₁) (h2 : ⟪v₂, w⟫_ℝ = r₂) : w = solvePlanarPair hli r₁ r₂ :=
@@ -706,17 +750,20 @@ theorem kerHennebergZeroExtLinearEquiv_def (hli : LinearIndependent ℝ ![xStar 
     (uStar : LinearMap.ker (asimowRothRigidityMap (G.hennebergZeroExt a b)
       (extendConfig p xStar))) :
     (kerHennebergZeroExtLinearEquiv G p hli uStar : ι → _) = fun i ↦ uStar.1 (some i) := rfl
+
 /-- Vertex evaluation of the forward map of `EuclideanGeometry.kerHennebergZeroExtLinearEquiv`. -/
 @[simp, grind =] theorem kerHennebergZeroExtLinearEquiv_apply
     (hli : LinearIndependent ℝ ![xStar - p a, xStar - p b])
     (uStar : LinearMap.ker (asimowRothRigidityMap (G.hennebergZeroExt a b)
       (extendConfig p xStar))) (i : ι) :
     (kerHennebergZeroExtLinearEquiv G p hli uStar : ι → _) i = uStar.1 (some i) := rfl
+
 /-- Evaluation of `(kerHennebergZeroExtLinearEquiv G p hli).symm` on an original vertex `some i`. -/
 @[simp, grind =] theorem kerHennebergZeroExtLinearEquiv_symm_apply_some
     (hli : LinearIndependent ℝ ![xStar - p a, xStar - p b])
     (u : LinearMap.ker (asimowRothRigidityMap G p)) (i : ι) :
     ((kerHennebergZeroExtLinearEquiv G p hli).symm u : Option ι → _) (some i) = u.1 i := rfl
+
 /-- Evaluation of `(kerHennebergZeroExtLinearEquiv G p hli).symm` on the newly added vertex
 `none`. -/
 @[simp, grind =] theorem kerHennebergZeroExtLinearEquiv_symm_apply_none
@@ -917,6 +964,7 @@ theorem exists_ball_affineSpan_eq_top_and_isInfinitesimallyRigid {κ : Type*} [F
     (eventually_affineSpan_eq_top_and_isInfinitesimallyRigid H hq₀ hrig)
   exact ⟨ε, hε, fun q hq ↦ hball ((dist_pi_lt_iff hε).mpr fun k ↦ by
     simpa [dist_eq_norm] using hq k)⟩
+
 private lemma linearIndependent_fin2_iff_det_ne_zero {u v : EuclideanSpace ℝ (Fin 2)} :
     LinearIndependent ℝ ![u, v] ↔ u 0 * v 1 - u 1 * v 0 ≠ 0 := by
   let e := (EuclideanSpace.equiv (Fin 2) ℝ).toLinearEquiv
@@ -925,6 +973,7 @@ private lemma linearIndependent_fin2_iff_det_ne_zero {u v : EuclideanSpace ℝ (
     ← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_row_iff_isUnit,
     show A.row = e ∘ ![u, v] from rfl]
   exact (LinearMap.linearIndependent_iff e.toLinearMap e.ker).symm
+
 private lemma isOpen_not_collinear_fin2 (p₁ p₂ : EuclideanSpace ℝ (Fin 2)) :
     IsOpen {x : EuclideanSpace ℝ (Fin 2) | ¬ Collinear ℝ ({p₁, p₂, x} : Set _)} := by
   rw [show {x : EuclideanSpace ℝ (Fin 2) | ¬ Collinear ℝ ({p₁, p₂, x} : Set _)} =
@@ -932,6 +981,7 @@ private lemma isOpen_not_collinear_fin2 (p₁ p₂ : EuclideanSpace ℝ (Fin 2))
     from Set.ext fun _ ↦ affineIndependent_iff_not_collinear_set.symm]
   exact isOpen_setOfPred_affineIndependent.preimage
     (continuous_pi fun i ↦ by fin_cases i <;> fun_prop)
+
 private lemma dense_not_collinear_fin2 {p₁ p₂ : EuclideanSpace ℝ (Fin 2)} (h12 : p₁ ≠ p₂) :
     Dense {x : EuclideanSpace ℝ (Fin 2) | ¬ Collinear ℝ ({p₁, p₂, x} : Set _)} := by
   rw [Metric.dense_iff]; intro x₀ ε hε
@@ -961,6 +1011,7 @@ private lemma dense_not_collinear_fin2 {p₁ p₂ : EuclideanSpace ℝ (Fin 2)} 
           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h0 ⊢
         linear_combination h0
       rw [hcalc]; exact mul_ne_zero hδ.ne' hsq_pos.ne'
+
 private lemma affineSpan_extendConfig_eq_top_of_not_collinear {ι : Type*}
     {p : ι → EuclideanSpace ℝ (Fin 2)} {a b c : ι}
     (hnc : ¬ Collinear ℝ ({p a, p b, p c} : Set (EuclideanSpace ℝ (Fin 2))))

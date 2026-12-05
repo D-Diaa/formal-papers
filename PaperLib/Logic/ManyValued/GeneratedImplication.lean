@@ -46,12 +46,15 @@ variable {A : I → I → I} {N : I → I} {J : I → I → I}
 /-- The $(A, N)$-operator $I_{A, N}(x, y) = A(N(x), y)$ associated with a binary operation $A$
 and unary operation $N$ on $[0, 1]$. -/
 def anImplication (A : I → I → I) (N : I → I) (x y : I) : I := A (N x) y
+
 /-- Function-level definitional unfolding of `anImplication`. -/
 lemma anImplication_def (A : I → I → I) (N : I → I) :
     anImplication A N = fun x y ↦ A (N x) y := rfl
+
 /-- Pointwise evaluation of `anImplication`. -/
 @[simp, grind =] lemma anImplication_apply (A : I → I → I) (N : I → I) (x y : I) :
     anImplication A N x y = A (N x) y := rfl
+
 /-- Evaluation of an $(A, N)$-operator at $x = 1$ when $N$ is a fuzzy negation:
 $I_{A, N}(1, y) = A(0, y)$. -/
 theorem IsFuzzyNegation.anImplication_one_left (hN : IsFuzzyNegation N) (y : I) :
@@ -130,9 +133,11 @@ theorem anImplication_lukasiewicz_symm :
 /-- The associated disjunctor $D_I(x, y) = I(1 - x, y)$ of a binary operation $I$ on $[0, 1]$
 relative to the standard negation $\sigma(x) = 1 - x$. -/
 def disjunctorOfImplication (J : I → I → I) (x y : I) : I := J (σ x) y
+
 /-- Function-level definitional unfolding of `disjunctorOfImplication`. -/
 lemma disjunctorOfImplication_def (J : I → I → I) :
     disjunctorOfImplication J = fun x y ↦ J (σ x) y := rfl
+
 /-- Pointwise evaluation of `disjunctorOfImplication`. -/
 @[simp, grind =] lemma disjunctorOfImplication_apply (J : I → I → I) (x y : I) :
     disjunctorOfImplication J x y = J (σ x) y := rfl
@@ -172,16 +177,20 @@ open unitInterval
 /-- An additive $f$-generator on $[0, 1]$ is a strictly decreasing, continuous map
 $f : [0, 1] \to [0, \infty]$ satisfying $f(1) = 0$. -/
 def IsFGenerator (f : I → ℝ≥0∞) : Prop := StrictAnti f ∧ Continuous f ∧ f 1 = 0
+
 /-- Definitional unfolding of `IsFGenerator`. -/
 @[simp, grind =] lemma isFGenerator_iff {f : I → ℝ≥0∞} :
     IsFGenerator f ↔ StrictAnti f ∧ Continuous f ∧ f 1 = 0 := Iff.rfl
 
 /-- Strict antitonicity of an $f$-generator. -/
 lemma IsFGenerator.strictAnti {f : I → ℝ≥0∞} (hf : IsFGenerator f) : StrictAnti f := hf.1
+
 /-- Continuity of an $f$-generator. -/
 lemma IsFGenerator.continuous {f : I → ℝ≥0∞} (hf : IsFGenerator f) : Continuous f := hf.2.1
+
 /-- Boundary law $f(1) = 0$ of an $f$-generator. -/
 lemma IsFGenerator.map_one {f : I → ℝ≥0∞} (hf : IsFGenerator f) : f 1 = 0 := hf.2.2
+
 /-- Upper bound $f(x) \le f(0)$ for an $f$-generator on $[0, 1]$. -/
 lemma IsFGenerator.le_apply_zero {f : I → ℝ≥0∞} (hf : IsFGenerator f) (x : I) : f x ≤ f 0 :=
   hf.strictAnti.antitone nonneg'
@@ -206,6 +215,7 @@ lemma IsFGenerator.exists_apply_eq {f : I → ℝ≥0∞} (hf : IsFGenerator f) 
 $z \in [0, 1]$ with $f(z) = t$ when $t \le f(0)$ and $0$ when $t > f(0)$. -/
 noncomputable def fPseudoInv (f : I → ℝ≥0∞) (hf : IsFGenerator f) (t : ℝ≥0∞) : I := by
   classical exact if ht : t ≤ f 0 then (hf.exists_apply_eq ht).choose else 0
+
 /-- Piecewise definitional unfolding of `fPseudoInv`. -/
 lemma fPseudoInv_def (f : I → ℝ≥0∞) (hf : IsFGenerator f) (t : ℝ≥0∞) [Decidable (t ≤ f 0)] :
     fPseudoInv f hf t = if ht : t ≤ f 0 then (hf.exists_apply_eq ht).choose else 0 := by
@@ -220,6 +230,7 @@ theorem apply_fPseudoInv {f : I → ℝ≥0∞} (hf : IsFGenerator f) {t : ℝ�
 @[simp] theorem fPseudoInv_apply {f : I → ℝ≥0∞} (hf : IsFGenerator f) (x : I) :
     fPseudoInv f hf (f x) = x :=
   hf.strictAnti.injective (apply_fPseudoInv hf (hf.le_apply_zero x))
+
 /-- Boundary evaluation $f^{(-1)}(0) = 1$ for an $f$-generator. -/
 @[simp, grind =] theorem fPseudoInv_zero {f : I → ℝ≥0∞} (hf : IsFGenerator f) :
     fPseudoInv f hf 0 = 1 := by rw [← hf.map_one, fPseudoInv_apply]
@@ -250,9 +261,11 @@ theorem continuous_fPseudoInv {f : I → ℝ≥0∞} (hf : IsFGenerator f) :
 /-- Yager's $f$-generated operation $I_f(x, y) = f^{(-1)}(x \cdot f(y))$ on $[0, 1]$. -/
 noncomputable def fImplication (f : I → ℝ≥0∞) (hf : IsFGenerator f) (x y : I) : I :=
   fPseudoInv f hf (ENNReal.ofReal (x : ℝ) * f y)
+
 /-- Function-level definitional unfolding of `fImplication`. -/
 lemma fImplication_def (f : I → ℝ≥0∞) (hf : IsFGenerator f) :
     fImplication f hf = fun x y : I ↦ fPseudoInv f hf (ENNReal.ofReal (x : ℝ) * f y) := rfl
+
 /-- Pointwise evaluation of `fImplication`. -/
 @[simp, grind =] lemma fImplication_apply (f : I → ℝ≥0∞) (hf : IsFGenerator f) (x y : I) :
     fImplication f hf x y = fPseudoInv f hf (ENNReal.ofReal (x : ℝ) * f y) := rfl
@@ -305,8 +318,10 @@ theorem isRightContinuousSecond_fImplication {f : I → ℝ≥0∞} (hf : IsFGen
 
 /-- Standard additive generator $f_0(x) = 1 - x$ valued in `ENNReal`. -/
 noncomputable def stdFGenerator (x : I) : ℝ≥0∞ := ENNReal.ofReal (1 - (x : ℝ))
+
 /-- Function-level definitional unfolding of `stdFGenerator`. -/
 lemma stdFGenerator_def : stdFGenerator = fun x : I ↦ ENNReal.ofReal (1 - (x : ℝ)) := rfl
+
 /-- Pointwise evaluation of `stdFGenerator`. -/
 @[simp, grind =] lemma stdFGenerator_apply (x : I) :
     stdFGenerator x = ENNReal.ofReal (1 - (x : ℝ)) := rfl
@@ -339,16 +354,20 @@ lemma exists_not_isFGenerator : ∃ f, ¬ IsFGenerator f := by
 /-- A multiplicative $g$-generator on $[0, 1]$ is a strictly increasing, continuous map
 $g : [0, 1] \to [0, \infty]$ satisfying $g(0) = 0$. -/
 def IsGGenerator (g : I → ℝ≥0∞) : Prop := StrictMono g ∧ Continuous g ∧ g 0 = 0
+
 /-- Definitional unfolding of `IsGGenerator`. -/
 @[simp, grind =] lemma isGGenerator_iff {g : I → ℝ≥0∞} :
     IsGGenerator g ↔ StrictMono g ∧ Continuous g ∧ g 0 = 0 := Iff.rfl
 
 /-- Strict monotonicity of a $g$-generator. -/
 lemma IsGGenerator.strictMono {g : I → ℝ≥0∞} (hg : IsGGenerator g) : StrictMono g := hg.1
+
 /-- Continuity of a $g$-generator. -/
 lemma IsGGenerator.continuous {g : I → ℝ≥0∞} (hg : IsGGenerator g) : Continuous g := hg.2.1
+
 /-- Boundary law $g(0) = 0$ of a $g$-generator. -/
 lemma IsGGenerator.map_zero {g : I → ℝ≥0∞} (hg : IsGGenerator g) : g 0 = 0 := hg.2.2
+
 /-- Upper bound $g(x) \le g(1)$ for a $g$-generator on $[0, 1]$. -/
 lemma IsGGenerator.apply_le_one {g : I → ℝ≥0∞} (hg : IsGGenerator g) (x : I) : g x ≤ g 1 :=
   hg.strictMono.monotone le_one'
@@ -373,6 +392,7 @@ lemma IsGGenerator.exists_apply_eq {g : I → ℝ≥0∞} (hg : IsGGenerator g) 
 $z \in [0, 1]$ with $g(z) = t$ when $t \le g(1)$ and $1$ when $t > g(1)$. -/
 noncomputable def gPseudoInv (g : I → ℝ≥0∞) (hg : IsGGenerator g) (t : ℝ≥0∞) : I := by
   classical exact if ht : t ≤ g 1 then (hg.exists_apply_eq ht).choose else 1
+
 /-- Piecewise definitional unfolding of `gPseudoInv`. -/
 lemma gPseudoInv_def (g : I → ℝ≥0∞) (hg : IsGGenerator g) (t : ℝ≥0∞) [Decidable (t ≤ g 1)] :
     gPseudoInv g hg t = if ht : t ≤ g 1 then (hg.exists_apply_eq ht).choose else 1 := by
@@ -387,6 +407,7 @@ theorem apply_gPseudoInv {g : I → ℝ≥0∞} (hg : IsGGenerator g) {t : ℝ�
 @[simp] theorem gPseudoInv_apply {g : I → ℝ≥0∞} (hg : IsGGenerator g) (x : I) :
     gPseudoInv g hg (g x) = x :=
   hg.strictMono.injective (apply_gPseudoInv hg (hg.apply_le_one x))
+
 /-- Boundary evaluation $g^{(-1)}(0) = 0$ for a $g$-generator. -/
 @[simp, grind =] theorem gPseudoInv_zero {g : I → ℝ≥0∞} (hg : IsGGenerator g) :
     gPseudoInv g hg 0 = 0 := by rw [← hg.map_zero, gPseudoInv_apply]
@@ -417,14 +438,17 @@ theorem continuous_gPseudoInv {g : I → ℝ≥0∞} (hg : IsGGenerator g) :
 $g^{(-1)}(g(y) / x)$ for $x > 0$. -/
 noncomputable def gImplication (g : I → ℝ≥0∞) (hg : IsGGenerator g) (x y : I) : I := by
   classical exact if x = 0 then 1 else gPseudoInv g hg (g y / ENNReal.ofReal (x : ℝ))
+
 /-- Piecewise definitional unfolding of `gImplication`. -/
 lemma gImplication_def (g : I → ℝ≥0∞) (hg : IsGGenerator g) (x y : I) [Decidable (x = 0)] :
     gImplication g hg x y =
       if x = 0 then 1 else gPseudoInv g hg (g y / ENNReal.ofReal (x : ℝ)) := by
   dsimp only [gImplication]; split_ifs <;> rfl
+
 /-- Boundary evaluation $I_g(0, y) = 1$ for a $g$-generated operation. -/
 @[simp, grind =] lemma gImplication_zero_left (g : I → ℝ≥0∞) (hg : IsGGenerator g) (y : I) :
     gImplication g hg 0 y = 1 := by dsimp only [gImplication]; simp only [↓reduceIte]
+
 /-- Evaluation $I_g(x, y) = g^{(-1)}(g(y) / x)$ of a $g$-generated operation for $x > 0$. -/
 @[simp, grind =] lemma gImplication_of_pos {g : I → ℝ≥0∞} (hg : IsGGenerator g) {x : I}
     (hx : 0 < x) (y : I) :
@@ -489,8 +513,10 @@ theorem isRightContinuousSecond_gImplication {g : I → ℝ≥0∞} (hg : IsGGen
 
 /-- Standard multiplicative generator $g_0(x) = x$ valued in `ENNReal`. -/
 noncomputable def stdGGenerator (x : I) : ℝ≥0∞ := ENNReal.ofReal (x : ℝ)
+
 /-- Function-level definitional unfolding of `stdGGenerator`. -/
 lemma stdGGenerator_def : stdGGenerator = fun x : I ↦ ENNReal.ofReal (x : ℝ) := rfl
+
 /-- Pointwise evaluation of `stdGGenerator`. -/
 @[simp, grind =] lemma stdGGenerator_apply (x : I) :
     stdGGenerator x = ENNReal.ofReal (x : ℝ) := rfl
@@ -543,13 +569,16 @@ variable {C : I → I → I}
 $x > 0$. -/
 noncomputable def probImplicationReal (C : I → I → I) (x y : I) : ℝ :=
   if (x : ℝ) = 0 then 1 else (C x y : ℝ) / x
+
 /-- Function-level definitional unfolding of `probImplicationReal`. -/
 lemma probImplicationReal_def (C : I → I → I) :
     probImplicationReal C = fun x y : I ↦ if (x : ℝ) = 0 then 1 else (C x y : ℝ) / x := rfl
+
 /-- Boundary evaluation of `probImplicationReal` at $x = 0$. -/
 @[simp, grind =] lemma probImplicationReal_zero_left (C : I → I → I) (y : I) :
     probImplicationReal C 0 y = 1 := by
   simp only [probImplicationReal, Set.Icc.coe_zero, ↓reduceIte]
+
 /-- Evaluation of `probImplicationReal` for $x > 0$. -/
 @[simp, grind =] lemma probImplicationReal_of_pos (C : I → I → I) {x : I} (hx : 0 < x) (y : I) :
     probImplicationReal C x y = (C x y : ℝ) / x := by
@@ -568,14 +597,17 @@ lemma probImplicationReal_mem_Icc (hC : IsUnitCopula C) (x y : I) :
 for $x > 0$, associated with a two-dimensional copula $C$ on $[0, 1]$. -/
 noncomputable def probImplication (C : I → I → I) (hC : IsUnitCopula C) (x y : I) : I :=
   ⟨probImplicationReal C x y, probImplicationReal_mem_Icc hC x y⟩
+
 /-- Function-level definitional unfolding of `probImplication`. -/
 lemma probImplication_def (C : I → I → I) (hC : IsUnitCopula C) :
     probImplication C hC =
       fun x y ↦ ⟨probImplicationReal C x y, probImplicationReal_mem_Icc hC x y⟩ := rfl
+
 /-- Boundary evaluation $I_C(0, y) = 1$ for the probabilistic operator of a unit copula. -/
 @[simp, grind =] lemma probImplication_zero_left (hC : IsUnitCopula C) (y : I) :
     probImplication C hC 0 y = 1 :=
   Subtype.ext (probImplicationReal_zero_left C y)
+
 /-- Real coercion $I_C(x, y) = C(x, y) / x$ of the probabilistic operator for $x > 0$. -/
 @[simp, grind =] lemma coe_probImplication_of_pos (hC : IsUnitCopula C) {x : I} (hx : 0 < x)
     (y : I) : (probImplication C hC x y : ℝ) = (C x y : ℝ) / x :=
@@ -620,6 +652,7 @@ theorem isRightContinuousSecond_probImplication (hC : IsUnitCopula C) :
 $0 < x_1 \le x_2$, $B(x_2, y) / x_2 \le B(x_1, y) / x_1$. -/
 def IsLeftTailDecreasing (C : I → I → I) : Prop :=
   ∀ ⦃x₁ x₂ : I⦄ (y : I), 0 < x₁ → x₁ ≤ x₂ → (C x₂ y : ℝ) / x₂ ≤ (C x₁ y : ℝ) / x₁
+
 /-- Definitional unfolding of `IsLeftTailDecreasing`. -/
 @[simp, grind =] lemma isLeftTailDecreasing_iff :
     IsLeftTailDecreasing C ↔ ∀ ⦃x₁ x₂ : I⦄ (y : I),
@@ -707,9 +740,11 @@ lemma probSImplication_mem_Icc (hC : IsUnitCopula C) (x y : I) :
 with a two-dimensional copula $C$ on $[0, 1]$. -/
 def probSImplication (C : I → I → I) (hC : IsUnitCopula C) (x y : I) : I :=
   ⟨(C x y : ℝ) - x + 1, probSImplication_mem_Icc hC x y⟩
+
 /-- Function-level definitional unfolding of `probSImplication`. -/
 lemma probSImplication_def (C : I → I → I) (hC : IsUnitCopula C) :
     probSImplication C hC = fun x y ↦ ⟨(C x y : ℝ) - x + 1, probSImplication_mem_Icc hC x y⟩ := rfl
+
 /-- Real coercion $\tilde{I}_C(x, y) = C(x, y) - x + 1$ of `probSImplication`. -/
 @[simp, grind =] lemma coe_probSImplication (hC : IsUnitCopula C) (x y : I) :
     (probSImplication C hC x y : ℝ) = (C x y : ℝ) - x + 1 := rfl

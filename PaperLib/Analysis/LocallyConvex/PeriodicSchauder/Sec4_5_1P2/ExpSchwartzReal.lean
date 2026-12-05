@@ -271,10 +271,15 @@ instance : SMul ℤ ExpSchwartzReal where
   smul z f := (z : ℂ) • f
 
 @[simp] theorem coe_zero : ⇑(0 : ExpSchwartzReal) = 0 := rfl
+
 @[simp] theorem coe_add (f g : ExpSchwartzReal) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem coe_neg (f : ExpSchwartzReal) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem coe_sub (f g : ExpSchwartzReal) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : ExpSchwartzReal) : ⇑(c • f) = fun x ↦ c * f x := rfl
+
 @[simp] theorem coe_real_smul (r : ℝ) (f : ExpSchwartzReal) :
     ⇑(r • f) = fun x ↦ (r : ℂ) * f x := rfl
 

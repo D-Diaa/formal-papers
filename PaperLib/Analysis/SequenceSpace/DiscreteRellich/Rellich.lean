@@ -227,6 +227,7 @@ noncomputable def rellichGammaSq (δ μ : ℕ → ℝ) : ℕ → ℝ
         (μ (n + 3) / (μ (n + 2) * rellichGammaSq δ μ (n + 1))) * (δ (n + 2) * δ (n + 3)))
 
 @[simp] theorem rellichGammaSq_zero (δ μ : ℕ → ℝ) : rellichGammaSq δ μ 0 = 0 := by rfl
+
 @[simp] theorem rellichGammaSq_one (δ μ : ℕ → ℝ) :
     rellichGammaSq δ μ 1 = (μ 2 / μ 1) * (2 * (δ 2 / δ 3) + δ 1 / δ 3 + 1) - μ 3 / μ 1 := by rfl
 
@@ -1204,26 +1205,34 @@ theorem gamma_ratio_sq_div_choose_sq_lt {α n : ℕ} (hα : 2 ≤ α) (hn : 1 �
 /-- The higher-order Rellich constant `((2 * α)!)^2 / (16^α * (α!)^2)`. -/
 noncomputable def higherOrderRellichConst (α : ℕ) : ℝ :=
   (Nat.factorial (2 * α) : ℝ) ^ 2 / ((16 : ℝ) ^ α * (Nat.factorial α : ℝ) ^ 2)
+
 /-- Definitional characterization of `PaperLib.SequenceSpace.higherOrderRellichConst`. -/
 theorem higherOrderRellichConst_def (α : ℕ) : higherOrderRellichConst α =
     (Nat.factorial (2 * α) : ℝ) ^ 2 / ((16 : ℝ) ^ α * (Nat.factorial α : ℝ) ^ 2) := by rfl
+
 @[simp] theorem higherOrderRellichConst_zero : higherOrderRellichConst 0 = 1 := by
   simp [higherOrderRellichConst_def]
+
 @[simp] theorem higherOrderRellichConst_one : higherOrderRellichConst 1 = 1 / 4 := by
   rw [higherOrderRellichConst_def]; norm_num
+
 @[simp] theorem higherOrderRellichConst_two : higherOrderRellichConst 2 = 9 / 16 := by
   rw [higherOrderRellichConst_def]; norm_num [Nat.factorial]
+
 theorem higherOrderRellichConst_pos (α : ℕ) : 0 < higherOrderRellichConst α := by
   rw [higherOrderRellichConst_def]; positivity
+
 /-- The higher-order Rellich induced weight
 `ρ_n^{(α)} = ((-Δ)^α μ^{(α)})_n / μ_n^{(α)}` with `μ_k^{(α)} = k^{α - 1/2}`. -/
 noncomputable def higherOrderRellichWeight (α n : ℕ) : ℝ :=
   (dirichletLaplacian^[α] (fun k : ℕ ↦ (((k : ℝ) ^ ((α : ℝ) - 1 / 2) : ℝ) : ℂ)) n).re /
     (n : ℝ) ^ ((α : ℝ) - 1 / 2)
+
 /-- Definitional characterization of `PaperLib.SequenceSpace.higherOrderRellichWeight`. -/
 theorem higherOrderRellichWeight_def (α n : ℕ) : higherOrderRellichWeight α n =
     (dirichletLaplacian^[α] (fun k : ℕ ↦ (((k : ℝ) ^ ((α : ℝ) - 1 / 2) : ℝ) : ℂ)) n).re /
       (n : ℝ) ^ ((α : ℝ) - 1 / 2) := by rfl
+
 private lemma dirichletLaplacian_iterate_ofReal_im (r : ℕ) (f : ℕ → ℝ) (n : ℕ) :
     (dirichletLaplacian^[r] (fun k ↦ (f k : ℂ)) n).im = 0 := by
   induction r generalizing n with
@@ -1232,6 +1241,7 @@ private lemma dirichletLaplacian_iterate_ofReal_im (r : ℕ) (f : ℕ → ℝ) (
       rw [Function.iterate_succ_apply']; cases n with
       | zero => simp [dirichletLaplacian_zero, ih 0, ih 1]
       | succ m => simp [dirichletLaplacian_succ, ih (m + 1), ih m, ih (m + 2)]
+
 /-- Identification `higherOrderRellichWeight 1 n = kppWeight n` for `1 ≤ n`. -/
 theorem higherOrderRellichWeight_one_eq_kppWeight {n : ℕ} (hn : 1 ≤ n) :
     higherOrderRellichWeight 1 n = kppWeight n := by
@@ -1247,6 +1257,7 @@ theorem higherOrderRellichWeight_one_eq_kppWeight {n : ℕ} (hn : 1 ≤ n) :
       ((dirichletLaplacian (fun k ↦ (Real.sqrt k : ℂ)) n).re : ℂ) := Complex.ext rfl him
   rw [hre, ← Complex.ofReal_div, Complex.ofReal_inj] at hdiv
   rw [← hdiv, kppWeight_eq_hardyWeight hn]
+
 /-- Identification `higherOrderRellichWeight 2 n = gksRellichWeight2 n` for `2 ≤ n`. -/
 theorem higherOrderRellichWeight_two_eq_gksRellichWeight2 {n : ℕ} (hn : 2 ≤ n) :
     higherOrderRellichWeight 2 n = gksRellichWeight2 n := by
@@ -1314,8 +1325,10 @@ def HigherOrderDiscreteRellichConjecture : Prop :=
 `PaperLib.SequenceSpace.HigherOrderDiscreteRellichConjecture`. -/
 theorem higherOrderDiscreteRellichConjecture_def : HigherOrderDiscreteRellichConjecture ↔
     ∀ α : ℕ, 1 ≤ α → HigherOrderDiscreteRellichConjectureFor α := Iff.rfl
+
 theorem higherOrderDiscreteRellichConjecture_iff : HigherOrderDiscreteRellichConjecture ↔
     ∀ α : ℕ, 1 ≤ α → HigherOrderDiscreteRellichConjectureFor α := Iff.rfl
+
 /-- Unconditional resolution of `HigherOrderDiscreteRellichConjectureFor 1` via the KPP theorem. -/
 theorem higherOrderDiscreteRellichConjectureFor_one :
     HigherOrderDiscreteRellichConjectureFor 1 := by
@@ -1331,6 +1344,7 @@ theorem higherOrderDiscreteRellichConjectureFor_one :
     simp only [Nat.cast_one, show 2 * 1 = 2 by rfl]
     simp_rw [hgrad, hwt, higherOrderRellichConst_one]
     exact ⟨hkpp.2, hkpp.1, fun hAne ↦ (improved_discrete_hardy_kpp_lt hA0 hAne).1⟩
+
 /-- Unconditional resolution of `HigherOrderDiscreteRellichConjectureFor 2` via the GKS theorem. -/
 theorem higherOrderDiscreteRellichConjectureFor_two :
     HigherOrderDiscreteRellichConjectureFor 2 := by
@@ -1348,6 +1362,7 @@ theorem higherOrderDiscreteRellichConjectureFor_two :
     simp only [Nat.cast_ofNat, show 2 * 2 = 4 by rfl]
     simp_rw [hwt, heven, higherOrderRellichConst_two]
     exact ⟨hgks.2, hgks.1, fun hAne ↦ (improved_discrete_rellich_gks_lt hA0 hA1 hAne).1⟩
+
 /-- Conditional Laplacian-pairing form of `HigherOrderDiscreteRellichConjectureFor α` for
 `1 ≤ α`. -/
 theorem HigherOrderDiscreteRellichConjectureFor.tsum_dirichletLaplacian_mul_conj_ge {α : ℕ}

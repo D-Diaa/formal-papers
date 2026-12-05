@@ -9,20 +9,18 @@ public import PaperLib.Geometry.ToleratedTverberg.Basic
 import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
-# Mulzer–Stein Projection-Halving Bounds and Cardinality Lower Bounds
+# Mulzer–Stein Projection-Halving Bounds and Sharpness Counterexamples
 
 This module establishes the all-dimension projection-halving upper bound of Mulzer and Stein
 (*Internat. J. Comput. Geom. Appl.* 24 (2014), 261–273) on tolerant Tverberg partitions and the
-tolerated Tverberg number `Convex.toleratedTverbergNumber`, together with the general cardinality
-lower bound and hypothesis-sharpness counterexamples for the Soberón–Strausz bound:
+tolerated Tverberg number `Convex.toleratedTverbergNumber`, together with hypothesis-sharpness
+counterexamples for the Soberón–Strausz bound:
 
 1. **All-dimension Mulzer–Stein (2014) projection-halving theorem**:
    `Convex.hasIndexedTolerantPartition_mulzer_stein`, `Convex.hasTolerantPartition_mulzer_stein`,
    and `Convex.mulzer_stein_toleratedTverbergNumber_le`, proving by median-coordinate halving on
    point families that `N(d, t, r) ≤ 2 ^ (d - 1) * (r * (t + 2) - 1)` for all `1 ≤ d` and `1 ≤ r`.
-2. **Cardinality lower bound and hypothesis-sharpness counterexamples**:
-   `Convex.mul_succ_le_of_hasIndexedTolerantPartition` (showing `r * (t + 1) ≤ n` for any indexed
-   `t`-tolerant `r`-partition of `n` points),
+2. **Hypothesis-sharpness counterexamples**:
    `Convex.not_toleratedTverbergNumber_le_soberonStrausz_r_eq_one` (refuting the Soberón–Strausz
    formula at `r = 1` for `1 ≤ d` and `1 ≤ t`), and
    `Convex.not_hasIndexedTolerantPartition_dim_zero_three` (refuting indexed tolerant partitions of
@@ -33,7 +31,6 @@ lower bound and hypothesis-sharpness counterexamples for the Soberón–Strausz 
 * `Convex.hasIndexedTolerantPartition_mulzer_stein`
 * `Convex.hasTolerantPartition_mulzer_stein`
 * `Convex.mulzer_stein_toleratedTverbergNumber_le`
-* `Convex.mul_succ_le_of_hasIndexedTolerantPartition`
 * `Convex.not_toleratedTverbergNumber_le_soberonStrausz_r_eq_one`
 * `Convex.not_hasIndexedTolerantPartition_dim_zero_three`
 -/

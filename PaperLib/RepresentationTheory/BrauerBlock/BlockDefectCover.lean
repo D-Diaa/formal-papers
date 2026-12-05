@@ -44,6 +44,7 @@ section ConjOrbitSum
 noncomputable def conjOrbitSum {k : Type u} {G : Type v} [CommRing k] [Group G] [Finite G]
     (z : k[G]) : k[G] := by
   classical let _ := Fintype.ofFinite G; exact ∑ x ∈ Finset.univ.image (fun g : G ↦ g • z), x
+
 /-- Explicit `Finset.image` formula for `MonoidAlgebra.conjOrbitSum`. -/
 theorem conjOrbitSum_def {k : Type u} {G : Type v} [CommRing k] [Group G] [Fintype G]
     [DecidableEq k[G]] (z : k[G]) :
@@ -65,12 +66,15 @@ theorem conjOrbitSum_of_mem_center {z : k[G]} (hz : z ∈ Subalgebra.center k k[
       Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_singleton]
     exact ⟨fun ⟨_, hx⟩ ↦ hx.symm, fun hx ↦ ⟨1, hx.symm⟩⟩
   rw [himg, Finset.sum_singleton]
+
 @[simp, grind =]
 theorem conjOrbitSum_zero : conjOrbitSum (0 : k[G]) = 0 :=
   conjOrbitSum_of_mem_center (Subalgebra.zero_mem _)
+
 @[simp, grind =]
 theorem conjOrbitSum_one : conjOrbitSum (1 : k[G]) = 1 :=
   conjOrbitSum_of_mem_center (Subalgebra.one_mem _)
+
 @[simp, grind =]
 theorem smul_conjOrbitSum (g : G) (z : k[G]) : g • conjOrbitSum z = conjOrbitSum z := by
   classical
@@ -82,6 +86,7 @@ theorem smul_conjOrbitSum (g : G) (z : k[G]) : g • conjOrbitSum z = conjOrbitS
   · rcases Finset.mem_image.mp hx with ⟨h, -, rfl⟩
     exact ⟨(g⁻¹ * h) • z, Finset.mem_image.mpr ⟨g⁻¹ * h, Finset.mem_univ _, rfl⟩,
       by rw [← mul_smul, mul_inv_cancel_left]⟩
+
 @[simp, grind =]
 theorem conjOrbitSum_smul (g : G) (z : k[G]) : conjOrbitSum (g • z) = conjOrbitSum z := by
   classical
@@ -89,10 +94,12 @@ theorem conjOrbitSum_smul (g : G) (z : k[G]) : conjOrbitSum (g • z) = conjOrbi
   simp only [Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨h, hx⟩ ↦ ⟨h * g, by rwa [mul_smul]⟩,
     fun ⟨h, hx⟩ ↦ ⟨h * g⁻¹, by rwa [mul_smul, inv_smul_smul]⟩⟩
+
 /-- For every $z \in k[G]$, `conjOrbitSum z` belongs to `Subalgebra.center k k[G]`. -/
 theorem conjOrbitSum_mem_center (z : k[G]) : conjOrbitSum z ∈ Subalgebra.center k k[G] := by
   rw [← Subalgebra.mem_toSubmodule, ← fixedPointsSubmodule_top_eq_center,
     MulAction.mem_fixedPointsSubmodule_iff]; exact fun ⟨g, _⟩ ↦ smul_conjOrbitSum g z
+
 /-- Orbit-stabilizer expansion of `conjOrbitSum z` over `G ⧸ MulAction.stabilizer G z`. -/
 theorem conjOrbitSum_eq_sum_quotient_stabilizer (z : k[G])
     [Fintype (G ⧸ MulAction.stabilizer G z)] :
@@ -108,6 +115,7 @@ theorem conjOrbitSum_eq_sum_quotient_stabilizer (z : k[G])
       (MulAction.mem_stabilizer_iff.mpr (by rw [mul_smul, inv_smul_eq_iff]; exact h.symm))
   · rcases Finset.mem_image.mp hx with ⟨g, -, rfl⟩; exact ⟨QuotientGroup.mk g, Finset.mem_univ _,
       (MulAction.smul_eq_quotientOut_smul_of_quotientGroup_mk_eq ⟨z, hfix⟩ rfl).symm⟩
+
 /-- Identification of `conjOrbitSum z` with the relative trace $\mathrm{Tr}_{I_G(z)}^G(z)$. -/
 theorem conjOrbitSum_eq_subgroupRelativeTraceMap (z : k[G])
     [Fintype ((⊤ : Subgroup G) ⧸ (MulAction.stabilizer G z).subgroupOf ⊤)] :
@@ -130,6 +138,7 @@ private theorem block_mul_eq_zero_of_ne {A : Type*} [Ring A] {b₁ b₂ : A}
   · exact (hb₂.mul_eq_zero_or_eq hb₁.mem_centralIdempotents).resolve_right fun h2 ↦ hne
       (h1.symm.trans ((TauCeti.mul_comm_of_mem_centralIdempotents
         hb₂.mem_centralIdempotents b₁).trans h2))
+
 /-- Conjugating an element from $N \trianglelefteq G$ transports via `MulAut.conjNormal`. -/
 theorem conj_smul_mapDomain_subtype {k : Type u} {G : Type v} [CommRing k] [Group G]
     (N : Subgroup G) [N.Normal] (g : G) (x : k[N]) :
@@ -138,16 +147,20 @@ theorem conj_smul_mapDomain_subtype {k : Type u} {G : Type v} [CommRing k] [Grou
   | zero => simp
   | add a b ha hb => rw [mapDomain_add, smul_add, ha, hb, map_add, mapDomain_add]
   | single n r => rw [mapDomain_single, conj_smul_single, domCongr_single, mapDomain_single]; rfl
+
 private def topQuotEquiv {H : Type*} [Group H] (P : Subgroup H) :
     (⊤ : Subgroup H) ⧸ P.subgroupOf ⊤ ≃ H ⧸ P :=
   Quotient.congr Subgroup.topEquiv.toEquiv fun _ _ ↦ by
     rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf]; rfl
+
 private theorem subgroup_map_symm_map {H K : Type*} [Group H] [Group K] (α : H ≃* K)
     (P : Subgroup H) : (P.map (α : H →* K)).map (α.symm : K →* H) = P := by
   rw [Subgroup.map_map]; convert Subgroup.map_id P; ext; simp
+
 private theorem subgroup_map_self_map {H K : Type*} [Group H] [Group K] (α : H ≃* K)
     (Q : Subgroup K) : (Q.map (α.symm : K →* H)).map (α : H →* K) = Q := by
   rw [Subgroup.map_map]; convert Subgroup.map_id Q; ext; simp
+
 private theorem domCongr_mem_centralRelTrace {k H K : Type*} [CommRing k] [Group H] [Group K]
     (β : H ≃* K) {P : Subgroup H} {w : k[H]} (hw : w ∈ centralRelTrace k H P) :
     domCongr k k β w ∈ centralRelTrace k K (P.map β.toMonoidHom) := by
@@ -183,6 +196,7 @@ private theorem domCongr_mem_centralRelTrace {k H K : Type*} [CommRing k] [Group
         (((topQuotEquiv _).trans ePQ.symm).trans (topQuotEquiv P).symm))
     rw [centralRelTrace_eq_bot_of_not_finite hfin, Submodule.mem_bot] at hw
     rw [centralRelTrace_eq_bot_of_not_finite hnotK, Submodule.mem_bot, hw, map_zero]
+
 /-- Transport of `centralRelTrace` along a group isomorphism $\alpha : H \simeq^* K$. -/
 @[simp, grind =]
 theorem domCongr_mem_centralRelTrace_iff {k H K : Type*} [CommRing k] [Group H] [Group K]
@@ -197,6 +211,7 @@ theorem domCongr_mem_centralRelTrace_iff {k H K : Type*} [CommRing k] [Group H] 
     | single m r => simp [domCongr_single]
   rwa [show (Q.map (α : H →* K)).map α.symm.toMonoidHom = Q from subgroup_map_symm_map α Q,
     hdom z] at h1
+
 /-- Transport of `IsDefectGroup` along a group isomorphism $\alpha : H \simeq^* K$. -/
 @[grind =]
 theorem isDefectGroup_domCongr_iff {k H K : Type*} [CommRing k] [Group H] [Group K]
@@ -209,6 +224,7 @@ theorem isDefectGroup_domCongr_iff {k H K : Type*} [CommRing k] [Group H] [Group
   · rw [← subgroup_map_self_map α Q, hmin (Q.map (α.symm : K →* H))
       (subgroup_map_symm_map α D ▸ Subgroup.map_mono hQle)
       ((domCongr_mem_centralRelTrace_iff α).mp (by rwa [subgroup_map_self_map α Q]))]
+
 private theorem conjOrbitSum_mapDomain_eq_mapDomain_sum {F : Type u} {G : Type v} [Field F]
     [Group G] [Fintype G] (N : Subgroup G) [N.Normal] (e : F[N]) [DecidableEq F[N]] :
     conjOrbitSum (mapDomain N.subtype e) = mapDomain N.subtype
@@ -241,6 +257,7 @@ theorem conjOrbitSum_mapDomain_mem_centralIdempotents (N : Subgroup G) [N.Normal
   rw [Finset.mul_sum, Finset.sum_eq_single x (fun y hy hyx ↦
     block_mul_eq_zero_of_ne (hS_blk x hx) (hS_blk y hy) hyx.symm) (fun h ↦ (h hx).elim)]
   exact (hS_blk x hx).isIdempotentElem.eq
+
 /-- Distinct $G$-orbit sums of block idempotents of $F[N]$ are orthogonal in $F[G]$. -/
 theorem mul_conjOrbitSum_mapDomain_eq_zero_of_ne (N : Subgroup G) [N.Normal] {e₁ e₂ : F[N]}
     (he₁ : Ring.IsBlockIdempotent e₁) (he₂ : Ring.IsBlockIdempotent e₂)
@@ -261,6 +278,7 @@ theorem mul_conjOrbitSum_mapDomain_eq_zero_of_ne (N : Subgroup G) [N.Normal] {e�
       rw [← conjOrbitSum_smul g₁ (mapDomain N.subtype e₁), conj_smul_mapDomain_subtype, hxy,
         ← conj_smul_mapDomain_subtype, conjOrbitSum_smul]
   rw [hzero, mapDomain_zero]
+
 /-- Partitioning $\mathrm{Bl}(N)$ into $G$-orbits yields complete orthogonal central idempotents. -/
 theorem exists_completeOrthogonalIdempotents_conjOrbitSum (N : Subgroup G) [N.Normal] :
     ∃ (m : ℕ) (e : Fin m → F[N]), (∀ i, Ring.IsBlockIdempotent (e i)) ∧
@@ -328,6 +346,7 @@ theorem exists_completeOrthogonalIdempotents_conjOrbitSum (N : Subgroup G) [N.No
     Finset.sum_fiberwise_of_maps_to (fun i _ ↦ Finset.mem_image_of_mem orb (Finset.mem_univ i))
       (fun i ↦ mapDomain N.subtype (fam i))]
   simp_rw [← mapDomainRingHom_apply]; rw [← map_sum, hfam_orth.complete, map_one]
+
 /-- Every block idempotent $b \in F[G]$ covers a $G$-conjugation orbit of $\mathrm{Bl}(N)$. -/
 theorem exists_isBlockIdempotent_mul_conjOrbitSum_eq (N : Subgroup G) [N.Normal] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) :
@@ -340,6 +359,7 @@ theorem exists_isBlockIdempotent_mul_conjOrbitSum_eq (N : Subgroup G) [N.Normal]
   refine ⟨e i, he_blk i, ?_⟩
   rw [TauCeti.mul_comm_of_mem_centralIdempotents hb.mem_centralIdempotents]
   exact (hb.mul_eq_zero_or_eq (hcent i)).resolve_left hi_ne
+
 /-- Uniqueness of the covered $G$-orbit of $\mathrm{Bl}(N)$ for $b \in \mathrm{Bl}(G)$. -/
 theorem conjOrbitSum_eq_of_mul_conjOrbitSum_eq (N : Subgroup G) [N.Normal] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {e₁ e₂ : F[N]} (he₁ : Ring.IsBlockIdempotent e₁)
@@ -353,8 +373,10 @@ end NormalBlockOrbits
 
 private theorem coe_smul_ideal {F R : Type*} [CommRing F] [Ring R] [Algebra F R] (I : Ideal R)
     (r : F) (x : I) : (r • x).1 = r • x.1 := rfl
+
 private theorem eq_sum_single {F H : Type*} [CommSemiring F] [Fintype H] (x : F[H]) :
     x = ∑ h : H, single h (x.coeff h) := by classical ext y; simp [coeff_sum, coeff_single]
+
 private theorem coeff_single_mul_mul_single {F H : Type*} [CommSemiring F] [Group H] [Finite H]
     (u v g : H) (x : F[H]) :
     (single u (1 : F) * x * single v (1 : F)).coeff g = x.coeff (u⁻¹ * g * v⁻¹) := by
@@ -366,21 +388,26 @@ private theorem coeff_single_mul_mul_single {F H : Type*} [CommSemiring F] [Grou
   · rw [show u * h₀ * v = g by dsimp [h₀]; group, coeff_single, Finsupp.single_eq_same]
   · rw [coeff_single, Finsupp.single_apply, ite_eq_right_iff]
     exact fun heq ↦ (hne (by dsimp [h₀]; rw [← heq]; group)).elim
+
 private theorem mapDomain_smul_of {F H K : Type*} [CommSemiring F] (f : H → K) (r : F) (x : F[H]) :
     mapDomain f (r • x) = r • mapDomain f x := by
   induction x using MonoidAlgebra.induction_linear with
   | zero => simp
   | add a b ha hb => rw [smul_add, mapDomain_add, ha, hb, mapDomain_add, smul_add]
   | single h c => rw [smul_single, mapDomain_single, mapDomain_single, smul_single]
+
 private def diagHom (G : Type*) [Group G] : G →* G × G := .prod (.id G) (.id G)
+
 @[simp]
 private theorem diagHom_apply {G : Type*} [Group G] (g : G) : diagHom G g = (g, g) := rfl
+
 private noncomputable def permRep (F : Type*) [CommRing F] {H X : Type*} [Group H] [MulAction H X] :
     Representation F H (X → F) where
   toFun g := { toFun := fun f x ↦ f (g⁻¹ • x), map_add' := fun _ _ ↦ rfl,
                map_smul' := fun _ _ ↦ rfl }
   map_one' := LinearMap.ext fun _ ↦ funext fun _ ↦ by simp
   map_mul' _ _ := LinearMap.ext fun _ ↦ funext fun _ ↦ by simp [mul_inv_rev, mul_smul]
+
 @[simp]
 private theorem permRep_single {F H X : Type*} [CommRing F] [Group H] [MulAction H X]
     [DecidableEq X] (g : H) (x : X) (r : F) :
@@ -390,6 +417,7 @@ private theorem permRep_single {F H X : Type*} [CommRing F] [Group H] [MulAction
   by_cases hy : y = g • x
   · subst hy; simp
   · simp [hy, show g⁻¹ • y ≠ x from fun h ↦ hy (by rw [← h, smul_inv_smul])]
+
 private noncomputable def spanBimodRep {F H K : Type*} [CommRing F] [Group H] [Group K]
     (l r : H →* K) {c : F[K]} (hc : c ∈ TauCeti.centralIdempotents F[K]) :
     Representation F H (Ideal.span ({c} : Set F[K])) where
@@ -410,17 +438,21 @@ private noncomputable def spanBimodRep {F H K : Type*} [CommRing F] [Group H] [G
     rw [map_mul, map_mul, mul_inv_rev, ← mul_assoc (single (l h₁) 1),
       ← mul_assoc (single (l h₁) 1), single_mul_single, mul_one]
     simp only [mul_assoc, single_mul_single, mul_one]
+
 private noncomputable abbrev bimodSubrep {F G : Type*} [CommRing F] [Group G] {b : F[G]}
     (hb : b ∈ TauCeti.centralIdempotents F[G]) :
     Representation F (G × G) (Ideal.span ({b} : Set F[G])) := spanBimodRep (.fst G G) (.snd G G) hb
+
 private noncomputable abbrev resBimodSubrep {F G : Type*} [CommRing F] [Group G] (N : Subgroup G)
     {b : F[G]} (hb : b ∈ TauCeti.centralIdempotents F[G]) :
     Representation F (N × N) (Ideal.span ({b} : Set F[G])) :=
   (bimodSubrep hb).comp (N.subtype.prodMap N.subtype)
+
 private noncomputable abbrev twistedSpanRep {F G : Type*} [CommRing F] [Group G]
     (N : Subgroup G) [N.Normal] (t : G) {e' : F[N]} (he' : e' ∈ TauCeti.centralIdempotents F[N]) :
     Representation F (N × N) (Ideal.span ({e'} : Set F[N])) :=
   spanBimodRep ((MulAut.conjNormal t⁻¹).toMonoidHom.comp (.fst N N)) (.snd N N) he'
+
 private theorem exists_bimod_retract {F G : Type*} [Field F] [Group G] [Finite G]
     {b : F[G]} (hb : b ∈ TauCeti.centralIdempotents F[G]) {D : Subgroup G}
     (hbD : b ∈ centralRelTrace F G D) :
@@ -515,6 +547,7 @@ private theorem exists_bimod_retract {F G : Type*} [Field F] [Group G] [Finite G
   simp_rw [hv]; rw [← Finset.mul_sum, ← eq_sum_single a.1,
     TauCeti.mul_comm_of_mem_centralIdempotents hb a.1,
     (TauCeti.mem_span_singleton_iff_mul_eq_self hb_idem).mp a.2]
+
 private theorem isLocalRing_end_twistedSpanRep {F G : Type*} [Field F] [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] (t : G) {e' : F[N]} (he' : Ring.IsBlockIdempotent e') :
     IsLocalRing (Module.End F[N × N] (twistedSpanRep N t he'.mem_centralIdempotents).asModule) := by
@@ -593,12 +626,14 @@ private theorem isLocalRing_end_twistedSpanRep {F G : Type*} [Field F] [Group G]
   have : IsLocalRing he'.isIdempotentElem_centerElem.Corner := he'.isLocalRing_centerCorner
   exact ((Representation.IntertwiningMap.equivAlgEnd (ρ := ρ)).symm.toRingEquiv.trans
     eqvInt).symm.isLocalRing
+
 private theorem eq_one_of_isIdempotentElem_of_ne_zero {R : Type*} [Ring R] [IsLocalRing R]
     {e : R} (he : IsIdempotentElem e) (hne : e ≠ 0) : e = 1 := by
   rcases IsLocalRing.isUnit_or_isUnit_of_add_one (a := e) (b := 1 - e) (add_sub_cancel e 1) with
     ⟨u, hu⟩ | ⟨u, hu⟩
   · exact u.mul_right_inj.mp (by rw [hu, he.eq, mul_one])
   · exact (hne (u.mul_left_inj.mp (by rw [hu, he.mul_one_sub_self, zero_mul]))).elim
+
 private noncomputable def cosetSlice {F G : Type*} [CommRing F] [Group G] (N : Subgroup G)
     [Fintype N] (t : G) : F[G] →ₗ[F] F[N] where
   toFun x := ∑ n : N, single n (x.coeff (t * (n : G)))
@@ -606,12 +641,14 @@ private noncomputable def cosetSlice {F G : Type*} [CommRing F] [Group G] (N : S
   map_smul' _ _ := by
     simp only [coeff_smul, Finsupp.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum,
       smul_single']
+
 @[simp]
 private theorem coeff_cosetSlice {F G : Type*} [CommRing F] [Group G] (N : Subgroup G) [Fintype N]
     (t : G) (x : F[G]) (n : N) : (cosetSlice N t x).coeff n = x.coeff (t * (n : G)) := by
   classical
   change (∑ m : N, single m (x.coeff (t * (m : G)))).coeff n = _
   simp [coeff_sum, coeff_single, Finsupp.single_apply]
+
 private theorem cosetSlice_bimod {F G : Type*} [CommRing F] [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] [Fintype N] (t : G) (uv : N × N) (x : F[G]) :
     cosetSlice N t (single (uv.1 : G) 1 * x * single (uv.2 : G)⁻¹ 1) =
@@ -619,6 +656,7 @@ private theorem cosetSlice_bimod {F G : Type*} [CommRing F] [Group G] [Finite G]
   ext n; rw [coeff_cosetSlice, coeff_single_mul_mul_single, coeff_single_mul_mul_single,
     coeff_cosetSlice, inv_inv]
   congr 1; simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.conjNormal_apply]; group
+
 private theorem exists_coset_orbit_resolution {F G : Type*} [Field F] [Group G] [Fintype G]
     (N : Subgroup G) [N.Normal] [Fintype (G ⧸ N)] [DecidableEq F[N]] {b : F[G]}
     (hb : Ring.IsBlockIdempotent b) {e : F[N]} (he : Ring.IsBlockIdempotent e)
@@ -731,6 +769,7 @@ private theorem exists_coset_orbit_resolution {F G : Type*} [Field F] [Group G] 
     exact (cosetEquiv.sum_comp (fun g : G ↦ single g (a.1.coeff g))).trans (eq_sum_single a.1).symm
   rw [hcoset, ← mul_assoc, TauCeti.mul_comm_of_mem_centralIdempotents hb.mem_centralIdempotents,
     mul_assoc, hbe, (TauCeti.mem_span_singleton_iff_mul_eq_self hb.isIdempotentElem).mp a.2]
+
 private theorem exists_twistedSpanRep_retract {F G : Type*} [Field F] [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] {b : F[G]} (hb : Ring.IsBlockIdempotent b) {e : F[N]}
     (he : Ring.IsBlockIdempotent e) (hbe : b * conjOrbitSum (mapDomain N.subtype e) = b) :
@@ -806,6 +845,7 @@ private theorem exists_twistedSpanRep_retract {F G : Type*} [Field F] [Group G] 
     Representation.IntertwiningMap.ext <| LinearMap.ext fun w ↦
       congrArg (ρM q₀ ⟨_, he'_mem⟩).asModuleEquiv
         (LinearMap.congr_fun hq_j ((ρM q₀ ⟨_, he'_mem⟩).asModuleEquiv.symm w))⟩
+
 private theorem orbitSum_mem_centralRelTrace {F N X : Type*} [CommRing F] [Group N] [Finite N]
     [Fintype X] [DecidableEq X] [MulAction N X] [DecidableEq (Quotient (MulAction.orbitRel N X))]
     {M : Submodule F F[N]} (β : (X → F) →ₗ[F] M)
@@ -975,6 +1015,7 @@ theorem natCard_defectGroup_le_of_mul_conjOrbitSum_eq [N.Normal] {b : F[G]}
         calc (u₁.1 : G) = g₂ * (g₂⁻¹ * (u₁.1 : G) * g₂) * g₂⁻¹ := by group
           _ = g₂ * (g₂⁻¹ * (u₂.1 : G) * g₂) * g₂⁻¹ := by rw [h1]
           _ = (u₂.1 : G) := by group
+
 /-- **Coprime-index trace lift**: under `IsUnit (N.index : F)`, for $e \in Z(F[N]) \cap (F[N])_Q^N$,
 its $G$-orbit sum lies in $(F[G])_{Q.\mathrm{map}\,N.\mathrm{subtype}}^G$. -/
 theorem conjOrbitSum_mapDomain_mem_centralRelTrace_of_isUnit_index (hcop : IsUnit (N.index : F))
@@ -1044,6 +1085,7 @@ theorem conjOrbitSum_mapDomain_mem_centralRelTrace_of_isUnit_index (hcop : IsUni
   refine mem_centralRelTrace_iff.mpr ⟨aG, ?_⟩
   rw [← MulAction.subgroupRelativeTraceMap_trans (hQGN.trans hNT₁) le_top aG, htr_T₁Q,
     conjOrbitSum_eq_subgroupRelativeTraceMap]
+
 /-- **Defect group of a covering block across a coprime-index normal subgroup (`IsUnit` form)**. -/
 theorem isDefectGroup_map_subtype_of_isUnit_index [N.Normal] (hcop : IsUnit (N.index : F))
     {b : F[G]}
@@ -1062,6 +1104,7 @@ theorem isDefectGroup_map_subtype_of_isUnit_index [N.Normal] (hcop : IsUnit (N.i
       ((natCard_defectGroup_le_of_mul_conjOrbitSum_eq N hb he hbe hDB hDe).trans_eq
         (Nat.card_congr ((MulAut.conj g).subgroupMap D_B).toEquiv))
   exact Subgroup.eq_of_le_of_card_ge hg_le hcard_ge ▸ hDB.conj_smul g
+
 /-- **Defect-group order equality across a coprime-index normal subgroup (`IsUnit` form)**. -/
 theorem natCard_defectGroup_eq_of_isUnit_index [N.Normal] (hcop : IsUnit (N.index : F))
     {b : F[G]}
@@ -1082,6 +1125,7 @@ theorem isDefectGroup_map_subtype_of_not_dvd_index (p : ℕ) {F : Type u} {G : T
     (hDe : IsDefectGroup e D_e) : IsDefectGroup b (D_e.map N.subtype) :=
   isDefectGroup_map_subtype_of_isUnit_index N
     (Ne.isUnit (mt (CharP.cast_eq_zero_iff F p N.index).mp hndvd)) hb he hbe hDe
+
 /-- **Defect-group order equality across a $p'$-index normal subgroup**: $|D_B| = |D_e|$. -/
 theorem natCard_defectGroup_eq_of_not_dvd_index (p : ℕ) {F : Type u} {G : Type v} [Field F]
     [CharP F p] [Group G] [Finite G] (N : Subgroup G) [N.Normal] (hndvd : ¬ p ∣ N.index)
@@ -1091,6 +1135,7 @@ theorem natCard_defectGroup_eq_of_not_dvd_index (p : ℕ) {F : Type u} {G : Type
     Nat.card D_B = Nat.card D_e :=
   natCard_defectGroup_eq_of_isUnit_index N
     (Ne.isUnit (mt (CharP.cast_eq_zero_iff F p N.index).mp hndvd)) hb he hbe hDB hDe
+
 /-- **`[Nontrivial]` separation witness**: (1) for $A_3 \trianglelefteq S_3$ over `ZMod 3`
 ($3 \nmid [S_3 : A_3] = 2$), every block of $\mathbb{F}_3[S_3]$ has defect group $A_3$;
 (2) for $\bot \trianglelefteq C_2$ over `ZMod 2` ($2 \mid [C_2 : \bot] = 2$),

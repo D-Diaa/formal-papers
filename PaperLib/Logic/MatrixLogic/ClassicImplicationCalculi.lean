@@ -53,11 +53,13 @@ section MultialgebraExpansions
 
 /-- The binary implication symbol `DMImpBinOp.imp` in `ppImpLang`. -/
 @[expose] def ppImpImpSym : ppImpLang.Functions 2 := DMImpBinOp.imp
+
 /-- Definitional expansion of `ppImpImpSym`. -/
 theorem ppImpImpSym_def : ppImpImpSym = (DMImpBinOp.imp : ppImpLang.Functions 2) := rfl
 
 /-- The binary implication schema `Term.var 0 ⇒ Term.var 1` in `ppImpLang`. -/
 @[expose] def ppImpImpTerm : ppImpLang.Term (Fin 2) := ppImpImp (Term.var 0) (Term.var 1)
+
 /-- Definitional expansion of `ppImpImpTerm`. -/
 theorem ppImpImpTerm_def : ppImpImpTerm = ppImpImp (Term.var 0) (Term.var 1) := rfl
 
@@ -69,6 +71,7 @@ theorem ppImpImpTerm_applyBin {P : Type*} (φ ψ : ppImpLang.Term P) :
 
 /-- The binary disjunction schema `Term.var 0 ∨ Term.var 1` in `ppImpLang`. -/
 @[expose] def ppImpOrTerm : ppImpLang.Term (Fin 2) := ppImpOr (Term.var 0) (Term.var 1)
+
 /-- Definitional expansion of `ppImpOrTerm`. -/
 theorem ppImpOrTerm_def : ppImpOrTerm = ppImpOr (Term.var 0) (Term.var 1) := rfl
 
@@ -434,6 +437,7 @@ theorem mem_fullClassicImpOp_iff (a c d : Order.ParadefiniteSix) :
 @[expose, instance_reducible] noncomputable def ppSixFullImpMultiStruct :
     MultiStructure ppImpLang Order.ParadefiniteSix :=
   ppImpMultiStruct fullClassicImpOp
+
 /-- Definitional expansion of `ppSixFullImpMultiStruct`. -/
 theorem ppSixFullImpMultiStruct_def :
     ppSixFullImpMultiStruct = ppImpMultiStruct fullClassicImpOp := rfl
@@ -442,6 +446,7 @@ theorem ppSixFullImpMultiStruct_def :
 @[expose] noncomputable def ppSixFullImpMatrix :
     @PNMatrix ppImpLang Order.ParadefiniteSix ppSixFullImpMultiStruct _ :=
   ppSixImpPNMatrix fullClassicImpOp
+
 /-- Definitional expansion of `ppSixFullImpMatrix`. -/
 theorem ppSixFullImpMatrix_def : ppSixFullImpMatrix = ppSixImpPNMatrix fullClassicImpOp := rfl
 
@@ -511,6 +516,7 @@ variable {P : Type*}
 $\{q\} \triangleright \{p \Rightarrow q\}$. -/
 @[expose] def clImpRule1 (p q : P) : SetSetRule ppImpLang P :=
   ⟨{Term.var q}, {ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Definitional expansion of `clImpRule1`. -/
 theorem clImpRule1_def (p q : P) :
     clImpRule1 p q = ⟨{Term.var q}, {ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
@@ -519,6 +525,7 @@ theorem clImpRule1_def (p q : P) :
 $\varnothing \triangleright \{p, p \Rightarrow q\}$. -/
 @[expose] def clImpRule2 (p q : P) : SetSetRule ppImpLang P :=
   ⟨∅, {Term.var p, ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Definitional expansion of `clImpRule2`. -/
 theorem clImpRule2_def (p q : P) :
     clImpRule2 p q = ⟨∅, {Term.var p, ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
@@ -527,6 +534,7 @@ theorem clImpRule2_def (p q : P) :
 $\{p, p \Rightarrow q\} \triangleright \{q\}$. -/
 @[expose] def clImpRule3 (p q : P) : SetSetRule ppImpLang P :=
   ⟨{Term.var p, ppImpImp (Term.var p) (Term.var q)}, {Term.var q}⟩
+
 /-- Definitional expansion of `clImpRule3`. -/
 theorem clImpRule3_def (p q : P) :
     clImpRule3 p q = ⟨{Term.var p, ppImpImp (Term.var p) (Term.var q)}, {Term.var q}⟩ := rfl
@@ -537,11 +545,13 @@ $\mathsf{R}_{\mathfrak{M}^{\Rightarrow_{\mathsf{A1}}}}$ over schema variables `p
   schemas :=
     (SetSetRule.mapLanguage ppToPPImp '' (ppCalc p q).schemas) ∪
       {clImpRule1 p q, clImpRule2 p q, clImpRule3 p q}
+
 /-- Definitional expansion of `fullClassicImpCalc`. -/
 theorem fullClassicImpCalc_def (p q : P) :
     fullClassicImpCalc p q =
       ⟨(SetSetRule.mapLanguage ppToPPImp '' (ppCalc p q).schemas) ∪
         {clImpRule1 p q, clImpRule2 p q, clImpRule3 p q}⟩ := rfl
+
 /-- Schemas of `fullClassicImpCalc`. -/
 @[simp, grind =]
 theorem fullClassicImpCalc_schemas (p q : P) :
@@ -576,11 +586,13 @@ def SetSetCalculus.SoundForPNMatrix {L : Language.{u, v}} {A : Type w}
     [MultiStructure L A] [Nonempty A]
     (R : SetSetCalculus L P) (M : PNMatrix L A) : Prop :=
   ∀ r ∈ R.schemas, M.setSetRel P r.premises r.conclusions
+
 /-- Definitional expansion of `SetSetCalculus.SoundForPNMatrix`. -/
 theorem SetSetCalculus.soundForPNMatrix_def {L : Language.{u, v}} {A : Type w}
     [MultiStructure L A] [Nonempty A]
     (R : SetSetCalculus L P) (M : PNMatrix L A) :
     R.SoundForPNMatrix M = ∀ r ∈ R.schemas, M.setSetRel P r.premises r.conclusions := by rfl
+
 /-- Characterization of `SetSetCalculus.SoundForPNMatrix`. -/
 @[simp, grind =]
 theorem SetSetCalculus.soundForPNMatrix_iff {L : Language.{u, v}} {A : Type w}

@@ -65,6 +65,7 @@ section RingCore
 variable [CommRing k] [Group G] [TopologicalSpace G] [AddCommGroup V] [Module k V]
 private abbrev iSub (ρ : Representation k G V) (U : OpenSubgroup G) :=
   invariants (ρ.comp U.toSubgroup.subtype)
+
 private theorem memInv {ρ : Representation k G V} {U : OpenSubgroup G} {v : V}
     (hv : v ∈ iSub ρ U) {u : G} (hu : u ∈ U) : ρ u v = v := hv ⟨u, hu⟩
 end RingCore
@@ -73,6 +74,7 @@ variable [Semiring k] [Group G] [AddCommMonoid V] [Module k V] [AddCommMonoid W]
 private theorem mRho {ρ : Representation k G V} {σ : Representation k G W}
     (f : IntertwiningMap ρ σ) (g : G) (v : V) : f (ρ g v) = σ g (f v) :=
   IntertwiningMap.isIntertwining ρ σ f g v
+
 private theorem eRho {ρ : Representation k G V} {σ : Representation k G W} (e : ρ.Equiv σ)
     (g : G) (v : V) : e (ρ g v) = σ g (e v) :=
   IntertwiningMap.isIntertwining ρ σ e.toIntertwiningMap g v
@@ -88,6 +90,7 @@ private theorem irrEq [Group G] [Group H] {ρ : Representation k G V} (h : ρ.Is
     simpa using P.apply_mem_toSubmodule (φ.symm g) hx⟩).imp
     (toSubmodule_injective <| congrArg (·.toSubmodule) ·)
     (toSubmodule_injective <| congrArg (·.toSubmodule) ·)⟩
+
 private theorem irrAll [Group G] {ρ : Representation k G V} (hirr : ρ.IsIrreducible)
     {P : Submodule k V} {v : V} (hv : v ≠ 0) (hG : ∀ g : G, ρ g v ∈ P) (w : V) : w ∈ P := by
   have := (irreducible_iff_isSimpleModule_asModule ρ).mp hirr
@@ -100,10 +103,12 @@ private theorem irrAll [Group G] {ρ : Representation k G V} (hirr : ρ.IsIrredu
     | single g c => rw [asAlgebraHom_single]; exact P.smul_mem c (hG g)
   exact (by simpa [LinearMap.toSpanSingleton_apply] using congrArg ρ.asModuleEquiv hr :
     ρ.asAlgebraHom r v = w) ▸ hm r
+
 private theorem lidR {A B : Type*} [AddCommGroup A] [Module k A] [AddCommGroup B] [Module k B]
     (α : Module.Dual k A) (f : Module.End k B) (t : A ⊗[k] B) :
     lid k B (α.rTensor B (f.lTensor A t)) = f (lid k B (α.rTensor B t)) := by
   induction t using inductionOn with | tmul _ _ => simp | add _ _ a b => simp [a, b]
+
 private theorem tProj {A B : Type*} [AddCommGroup A] [Module k A] [AddCommGroup B] [Module k B]
     {M : Submodule k B} (p : B →ₗ[k] M) (hp : ∀ x ∈ M, (p x : B) = x) {z : A ⊗[k] B}
     (hz : ∀ α : Module.Dual k A, lid k B (α.rTensor B z) ∈ M) : (M.subtype ∘ₗ p).lTensor A z = z :=
@@ -122,6 +127,7 @@ abbrev RestrictedGroup (K : ∀ v, OpenSubgroup (G v)) : Type (max u v) :=
   TauCeti.RestrictedProductGroup fun v ↦ (K v).toSubgroup
 variable {G} (K : ∀ v, OpenSubgroup (G v))
 private abbrev RGA (S : Finset ι) := RestrictedGroup (fun v : {v // v ∉ S} ↦ G v.1) (fun v ↦ K v.1)
+
 /-- Open subgroup box in `RestrictedGroup G K`: `g v ∈ U v` on `S` and `g v ∈ K v` off `S`. -/
 def openSubgroupBox (S : Finset ι) (U : ∀ v : S, OpenSubgroup (G v)) :
     OpenSubgroup (RestrictedGroup G K) := by
@@ -131,6 +137,7 @@ def openSubgroupBox (S : Finset ι) (U : ∀ v : S, OpenSubgroup (G v)) :
     TauCeti.isOpen_integralSubgroupOf_of_eventually_le _ _ (fun v ↦ by
       by_cases hv : v ∈ S <;> simp [hv, (K v).isOpen, OpenSubgroup.isOpen])
       ((eventually_cofinite.mpr (by simp)).mono fun v (hv : v ∉ S) ↦ by simp [hv])⟩
+
 /-- Membership criterion for `openSubgroupBox`. -/
 @[simp] theorem mem_openSubgroupBox {K : ∀ v, OpenSubgroup (G v)} {S : Finset ι}
     {U : ∀ v : S, OpenSubgroup (G v)} {x : RestrictedGroup G K} :
@@ -141,6 +148,7 @@ def openSubgroupBox (S : Finset ι) (U : ∀ v : S, OpenSubgroup (G v)) :
   exact ⟨fun h ↦ ⟨fun v ↦ by simpa [v.2] using h v.1, fun v hv ↦ by simpa [hv] using h v⟩,
     fun ⟨h1, h2⟩ v ↦ by by_cases hv : v ∈ S <;> [simpa [hv] using h1 ⟨v, hv⟩;
       simpa [hv] using h2 v hv]⟩
+
 /-- `openSubgroupBox K S U` is compact when every `U v` and `K v` is compact. -/
 theorem isCompact_openSubgroupBox {K : ∀ v, OpenSubgroup (G v)}
     (hK : ∀ v, IsCompact (K v : Set (G v))) {S : Finset ι} {U : ∀ v : S, OpenSubgroup (G v)}
@@ -150,6 +158,7 @@ theorem isCompact_openSubgroupBox {K : ∀ v, OpenSubgroup (G v)}
   exact TauCeti.isCompact_integralSubgroupOf_of_eventually_le (fun v ↦ (K v).toSubgroup) _
     (fun v ↦ by by_cases hv : v ∈ S <;> [simpa [hv] using hU ⟨v, hv⟩; simpa [hv] using hK v])
     ((eventually_cofinite.mpr (by simp)).mono fun v (hv : v ∉ S) ↦ by simp [hv])
+
 /-- Every neighborhood of `1` in `RestrictedGroup G K` contains a compact `openSubgroupBox`. -/
 theorem exists_openSubgroupBox_subset [∀ v, NonarchimedeanGroup (G v)]
     [∀ v, LocallyCompactSpace (G v)] {Ω : Set (RestrictedGroup G K)}
@@ -172,6 +181,7 @@ theorem exists_openSubgroupBox_subset [∀ v, NonarchimedeanGroup (G v)]
   exact if hv : v ∈ S then hUs ⟨v, hv⟩ (hx.1 ⟨v, hv⟩) else (by_contra fun hn ↦ hv
     ((eventually_cofinite.mp hCK).mem_toFinset.mpr hn) : C v = ((K v).toSubgroup : Set _)).symm ▸
     hx.2 v hv
+
 /-- The restricted direct product of locally compact nonarchimedean groups is nonarchimedean. -/
 theorem nonarchimedeanGroup_restrictedGroup [∀ v, NonarchimedeanGroup (G v)]
     [∀ v, LocallyCompactSpace (G v)] : NonarchimedeanGroup (RestrictedGroup G K) :=
@@ -211,6 +221,7 @@ theorem admissible_schur_lemma [IsAlgClosed k] [TopologicalSpace G] [Nonarchimed
     (hirr.injective_or_eq_zero (f - c • IntertwiningMap.id ρ)).resolve_left fun hinj ↦ hw.2 <|
       Subtype.ext (hinj <| (sub_eq_zero.mpr (congrArg Subtype.val hw.apply_eq_smul) :
         (f - c • IntertwiningMap.id ρ) w.1 = 0).trans (map_zero _).symm))⟩
+
 private theorem pCm (ρ : Representation k (G₁ × G₂) V) (g₁ : G₁) (g₂ : G₂) (v : V) :
     ρ (1, g₂) (ρ (g₁, 1) v) = ρ (g₁, 1) (ρ (1, g₂) v) ∧ ρ (g₁, g₂) v = ρ (g₁, 1) (ρ (1, g₂) v) :=
   ⟨by rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]; simp,
@@ -219,6 +230,7 @@ variable [TopologicalSpace G] [TopologicalSpace G₁] [TopologicalSpace G₂]
 private theorem smC {ρ : Representation k G V} (hρ : ρ.IsSmooth) (φ : G₁ →* G)
     (hφ : Continuous φ) : Representation.IsSmooth (ρ.comp φ) :=
   isSmooth_iff.mpr fun v ↦ let ⟨U, hU⟩ := isSmooth_iff.mp hρ v; ⟨U.comap φ hφ, fun _ hh ↦ hU _ hh⟩
+
 private def invE {ρ₁ : Representation k G₁ V₁} {ρ₂ : Representation k G₂ V₂} {φ : G₁ ≃* G₂}
     (e : ρ₁.Equiv (ρ₂.comp φ.toMonoidHom)) {U₁ : OpenSubgroup G₁} {U₂ : OpenSubgroup G₂}
     (hU : ∀ g, g ∈ U₁ ↔ φ g ∈ U₂) : iSub ρ₁ U₁ ≃ₗ[k] iSub ρ₂ U₂ :=
@@ -231,6 +243,7 @@ private def invE {ρ₁ : Representation k G₁ V₁} {ρ₂ : Representation k 
                         rw [eRho e g, e.apply_symm_apply]; exact memInv w.2 ((hU g).mp hg))
     (LinearMap.ext fun _ ↦ Subtype.ext (e.apply_symm_apply _))
     (LinearMap.ext fun _ ↦ Subtype.ext (e.symm_apply_apply _))
+
 /-- Canonical linear equivalence `(V₁^{U₁}) ⊗ (V₂^{U₂}) ≃ₗ (V₁ ⊗ V₂)^{U₁ × U₂}`. -/
 def externalTensorInvariantsEquiv (ρ₁ : Representation k G₁ V₁) (ρ₂ : Representation k G₂ V₂)
     (U₁ : OpenSubgroup G₁) (U₂ : OpenSubgroup G₂) :
@@ -270,6 +283,7 @@ def externalTensorInvariantsEquiv (ρ₁ : Representation k G₁ V₁) (ρ₂ : 
     (TensorProduct.ext' fun a b ↦ by
       change (TensorProduct.map p₁ p₂) (a.1 ⊗ₜ[k] b.1) = _; rw [map_tmul]
       exact congrArg₂ (· ⊗ₜ[k] ·) (Subtype.ext (hp₁ a.1 a.2)) (Subtype.ext (hp₂ b.1 b.2)))
+
 /-- Action of `externalTensorInvariantsEquiv` on a pure tensor of invariant vectors. -/
 theorem externalTensorInvariantsEquiv_tmul (ρ₁ : Representation k G₁ V₁)
     (ρ₂ : Representation k G₂ V₂) (U₁ : OpenSubgroup G₁) (U₂ : OpenSubgroup G₂)
@@ -277,6 +291,7 @@ theorem externalTensorInvariantsEquiv_tmul (ρ₁ : Representation k G₁ V₁)
     (b : invariants (ρ₂.comp U₂.toSubgroup.subtype)) :
     (externalTensorInvariantsEquiv ρ₁ ρ₂ U₁ U₂ (a ⊗ₜ[k] b) : V₁ ⊗[k] V₂) = a.1 ⊗ₜ[k] b.1 := by
   rfl
+
 private theorem avgN [CharZero k] [IsTopologicalGroup G] {ρ : Representation k G V}
     (hρ : ρ.IsSmooth) {U : OpenSubgroup G} (hU : IsCompact (U : Set G)) (N : Subrepresentation ρ)
     {x : V} (hx : x ∈ N.toSubmodule) : smoothAverage ρ hρ U hU x ∈ N.toSubmodule :=
@@ -334,6 +349,7 @@ private theorem tMem [IsAlgClosed k] [TopologicalSpace G₁] [NonarchimedeanGrou
   exact ⟨v₀, lid k N (lam.rTensor N z), hv₀, hlam, ((hs _ _ fun v hv ↦ by
     simpa [T, LinearMap.smulRight_apply] using (congrArg ρ₁.asModuleEquiv
       (hr (ρ₁.asModuleEquiv.symm v) (mem_image_of_mem _ hv))).symm).trans (hkey z)) ▸ hPalg r⟩
+
 /-- The external tensor product of admissible representations is admissible. -/
 theorem isAdmissible_externalTensor [TopologicalSpace G₁] [TopologicalSpace G₂]
     [NonarchimedeanGroup G₁] [LocallyCompactSpace G₁] [NonarchimedeanGroup G₂]
@@ -348,6 +364,7 @@ theorem isAdmissible_externalTensor [TopologicalSpace G₁] [TopologicalSpace G�
     exact Module.Finite.of_injective (Submodule.inclusion (show iSub (ρ₁ ⊠ ρ₂) K ≤
       iSub (ρ₁ ⊠ ρ₂) (U₁.prod U₂) from fun _ hv ⟨g, hg⟩ ↦ hv ⟨g, hsub' ⟨h1s hg.1, h2s hg.2⟩⟩))
       (Submodule.inclusion_injective _)⟩
+
 /-- External tensor product of an irred. admissible rep with an irred. rep is irreducible. -/
 theorem isIrreducible_externalTensor_of_isAdmissible [IsAlgClosed k] [TopologicalSpace G₁]
     [NonarchimedeanGroup G₁] [LocallyCompactSpace G₁]
@@ -369,6 +386,7 @@ theorem isIrreducible_externalTensor_of_isAdmissible [IsAlgClosed k] [Topologica
   | tmul x y => exact irrAll hirr₂ (P := P.toSubmodule.comap (TensorProduct.mk k V₁ V₂ x)) hv₂
                   (fun g₂ ↦ by simpa using P.apply_mem_toSubmodule (1, g₂) (hL x)) y
   | add _ _ a b => exact add_mem (a trivial) (b trivial)
+
 /-- An injective `G₁`-equivariant map `V₁ →ₗ V₂ ⊗ N` between irreducibles yields `ρ₁ ≃ ρ₂`. -/
 theorem equiv_of_injective_rTensor {ρ₁ : Representation k G₁ V₁} {ρ₂ : Representation k G₁ V₂}
     (hi₁ : ρ₁.IsIrreducible) (hi₂ : ρ₂.IsIrreducible) (F : V₁ →ₗ[k] V₂ ⊗[k] N)
@@ -388,6 +406,7 @@ theorem equiv_of_injective_rTensor {ρ₁ : Representation k G₁ V₁} {ρ₂ :
       induction t using inductionOn with | tmul _ _ => simp | add _ _ a b => simp [a, b]⟩
   exact ⟨f.ofBijective ((hi₁.bijective_or_eq_zero (σ := ρ₂) f).resolve_right fun h ↦
     hlam (congrArg (fun φ : IntertwiningMap ρ₁ ρ₂ ↦ φ x₀) h))⟩
+
 private theorem irrR {ρ₁ : Representation k G₁ V₁} {ρ₂ : Representation k G₂ V₂} [Nontrivial V₁]
     [Nontrivial V₂] (hirr : (ρ₁ ⊠ ρ₂).IsIrreducible) : ρ₂.IsIrreducible := by
   obtain ⟨x₁, hx₁⟩ := exists_ne (0 : V₁); refine ⟨fun N₂ ↦ or_iff_not_imp_left.mpr fun hN₂bot ↦ ?_⟩
@@ -419,6 +438,7 @@ private def oSub {k G V : Type*} [Ring k] [Group G] [AddCommGroup V] [Module k V
     (by rintro _ ⟨h, s, hs, rfl⟩; exact subset_span ⟨g * h, s, hs, by simp⟩) (by simp)
     (fun _ _ _ _ a b ↦ by rw [map_add]; exact add_mem a b)
     (fun c _ _ ih ↦ by rw [map_smul]; exact Submodule.smul_mem _ c ih) hv⟩
+
 /-- **Binary factorization**: over an algebraically closed field of char 0, every irreducible
 admissible representation of `G₁ × G₂` decomposes as `ρ₁ ⊠ ρ₂` with `ρ₁, ρ₂` irred. admissible. -/
 theorem binary_admissible_factorization.{u, v₁, v₂, w}
@@ -587,10 +607,12 @@ private def piSplit :
     (⨂[k] i, V i) ≃ₗ[k] (⨂[k] i : {i // p i}, V i.1) ⊗[k] (⨂[k] i : {i // ¬ p i}, V i.1) :=
   (PiTensorProduct.reindex k V (Equiv.sumCompl p).symm).trans
     (tmulEquivDep k (fun j : {i // p i} ⊕ {i // ¬ p i} ↦ V (Equiv.sumCompl p j))).symm
+
 private theorem piSplit_tprod (f : ∀ i, V i) : piSplit V p (tprod k f) =
     (tprod k fun i : {i // p i} ↦ f i.1) ⊗ₜ[k] (tprod k fun i : {i // ¬ p i} ↦ f i.1) := by
   change (tmulEquivDep k _).symm (PiTensorProduct.reindex k V (Equiv.sumCompl p).symm (tprod k f)) =
     _; rw [reindex_tprod, tmulEquivDep_symm_apply]; rfl
+
 private theorem piSplit_symm (f₁ : ∀ i : {i // p i}, V i.1) (f₂ : ∀ i : {i // ¬ p i}, V i.1) :
     (piSplit V p).symm ((tprod k f₁) ⊗ₜ[k] (tprod k f₂)) =
       tprod k (fun i ↦ if hi : p i then f₁ ⟨i, hi⟩ else f₂ ⟨i, hi⟩) := by
@@ -602,6 +624,7 @@ end PiSplit
 def restrictedTensorSubmodule {ι : Type*} (k : Type*) [CommSemiring k] (V : ι → Type*)
     [∀ v, AddCommMonoid (V v)] [∀ v, Module k (V v)] (ξ : ∀ v, V v) : Submodule k (⨂[k] v, V v) :=
   Submodule.span k {z | ∃ f : ∀ v, V v, (∀ᶠ v in cofinite, f v = ξ v) ∧ tprod k f = z}
+
 /-- The restricted tensor product `⨂'_v (V v, ξ v)`. -/
 abbrev RestrictedTensor {ι : Type*} (k : Type*) [CommSemiring k] (V : ι → Type*)
     [∀ v, AddCommMonoid (V v)] [∀ v, Module k (V v)] (ξ : ∀ v, V v) :=
@@ -622,6 +645,7 @@ def restrictedTensorOf (S : Finset ι) : (⨂[k] v : S, V v.1) →ₗ[k] Restric
       (S.finite_toSet.subset fun v (hv : ¬ (if hv' : v ∈ S then _ else _) = _) ↦
         by_contra fun hS ↦ hv (by simp [show v ∉ S from hS])), rfl⟩)
   | add _ _ i₁ i₂ => rw [map_add]; exact Submodule.add_mem _ i₁ i₂
+
 /-- Value of `restrictedTensorOf` on a pure tensor in `⨂[k] v : S, V v.1`. -/
 @[simp] theorem restrictedTensorOf_tprod (S : Finset ι) [DecidablePred (· ∈ S)]
     (f : ∀ v : S, V v.1) :
@@ -630,6 +654,7 @@ def restrictedTensorOf (S : Finset ι) : (⨂[k] v : S, V v.1) →ₗ[k] Restric
   classical
   simp only [restrictedTensorOf, codRestrict_apply, comp_apply, flip_apply, mk_apply,
     LinearEquiv.coe_coe, piSplit_symm]
+
 /-- Transition map `⨂_{v ∈ S} V v →ₗ[k] ⨂_{v ∈ T} V v` inserting `ξ v` on `T \ S`. -/
 def restrictedTensorPush {S T : Finset ι} (hST : S ⊆ T) :
     (⨂[k] v : S, V v.1) →ₗ[k] (⨂[k] v : T, V v.1) := by
@@ -638,6 +663,7 @@ def restrictedTensorPush {S T : Finset ι} (hST : S ⊆ T) :
     (((TensorProduct.mk k _ _).flip (tprod k fun v : {v : T // v.1 ∉ S} ↦ ξ v.1.1)).comp
       (PiTensorProduct.reindex k (fun v : S ↦ V v.1) ⟨fun v : S ↦ (⟨⟨v.1, hST v.2⟩, v.2⟩ :
         {v : T // v.1 ∈ S}), fun v ↦ ⟨v.1.1, v.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩).toLinearMap)
+
 /-- Value of `restrictedTensorPush` on a pure tensor. -/
 @[simp] theorem restrictedTensorPush_tprod {S T : Finset ι} (hST : S ⊆ T)
     [DecidablePred (· ∈ S)] (f : ∀ v : S, V v.1) : restrictedTensorPush V ξ hST (tprod k f) =
@@ -645,6 +671,7 @@ def restrictedTensorPush {S T : Finset ι} (hST : S ⊆ T) :
   classical
   simp only [restrictedTensorPush, comp_apply, LinearEquiv.coe_coe, reindex_tprod, flip_apply,
     mk_apply, piSplit_symm]; rfl
+
 /-- Compatibility of `restrictedTensorOf` with the transition maps `restrictedTensorPush`. -/
 @[simp] theorem restrictedTensorOf_push {S T : Finset ι} (hST : S ⊆ T) (z : ⨂[k] v : S, V v.1) :
     restrictedTensorOf V ξ T (restrictedTensorPush V ξ hST z) = restrictedTensorOf V ξ S z := by
@@ -655,6 +682,7 @@ def restrictedTensorPush {S T : Finset ι} (hST : S ⊆ T) :
     rw [restrictedTensorPush_tprod, restrictedTensorOf_tprod, restrictedTensorOf_tprod]; congr 1
     funext v; by_cases hS : v ∈ S <;> [simp [hS, hST hS]; by_cases hT : v ∈ T <;> simp [hS, hT]]
   | add _ _ i₁ i₂ => simp only [map_add, i₁, i₂]
+
 /-- Every element of `RestrictedTensor k V ξ` lies in the image of a finite stage `S ⊇ S₀`. -/
 theorem exists_restrictedTensorOf (x : RestrictedTensor k V ξ) (S₀ : Finset ι) :
     ∃ (S : Finset ι) (_ : S₀ ⊆ S) (z : ⨂[k] v : S, V v.1), restrictedTensorOf V ξ S z = x := by
@@ -704,6 +732,7 @@ theorem tprod_ne_zero_of_ne_zero {k α : Type*} [Field k] (W : α → Type*) [�
                        · simp [hfin, hS]⟩
   exact fun h0 ↦ one_ne_zero <| (by simp [M, hφ] : M w = 1).symm.trans <| by
     simpa [PiTensorProduct.lift.tprod] using congrArg (PiTensorProduct.lift M) h0
+
 /-- For nonzero reference vectors `ξ v ≠ 0`, `restrictedTensorOf V ξ S` is injective. -/
 theorem restrictedTensorOf_injective {k ι : Type*} [Field k] (V : ι → Type*)
     [∀ v, AddCommGroup (V v)] [∀ v, Module k (V v)] (ξ : ∀ v, V v) (hξ : ∀ v, ξ v ≠ 0)
@@ -740,6 +769,7 @@ def restrictedTensorRep (π : ∀ v, Representation k (G v) (V v)) (K : ∀ v, O
     generalize x.1 = z
     induction z using induction_on with
     | smul_tprod _ _ => simp [map_mul] | add _ _ i₁ i₂ => simp only [map_add, i₁, i₂]
+
 /-- Underlying element of `⨂[k] v, V v` for the action of `restrictedTensorRep`. -/
 @[simp] theorem restrictedTensorRep_apply_val (π : ∀ v, Representation k (G v) (V v))
     (K : ∀ v, OpenSubgroup (G v)) (ξ : ∀ v, V v)
@@ -747,6 +777,7 @@ def restrictedTensorRep (π : ∀ v, Representation k (G v) (V v)) (K : ∀ v, O
     (x : RestrictedTensor k V ξ) :
     (restrictedTensorRep π K ξ hξK g x : ⨂[k] v, V v) =
       PiTensorProduct.map (fun v ↦ π v (g v)) x.1 := by rfl
+
 omit [∀ v, TopologicalSpace (G v)] in
 /-- Finite external tensor product representation `⨂_{v ∈ S} π_v` of `∀ v : S, G v.1`. -/
 def finiteProductRep (π : ∀ v, Representation k (G v) (V v)) (S : Finset ι) :
@@ -754,11 +785,13 @@ def finiteProductRep (π : ∀ v, Representation k (G v) (V v)) (S : Finset ι) 
   toFun g := PiTensorProduct.map fun v : S ↦ π v.1 (g v)
   map_one' := PiTensorProduct.ext (MultilinearMap.ext fun _ ↦ by simp)
   map_mul' _ _ := PiTensorProduct.ext (MultilinearMap.ext fun _ ↦ by simp [map_mul])
+
 omit [∀ v, TopologicalSpace (G v)] in
 /-- Action of `finiteProductRep` on `⨂[k] v : S, V v.1`. -/
 @[simp] theorem finiteProductRep_apply (π : ∀ v, Representation k (G v) (V v)) (S : Finset ι)
     (g : ∀ v : S, G v.1) (z : ⨂[k] v : S, V v.1) :
     finiteProductRep π S g z = PiTensorProduct.map (fun v : S ↦ π v.1 (g v)) z := by rfl
+
 omit [∀ v, TopologicalSpace (G v)] in
 /-- Equivariance of `restrictedTensorPush` for elements fixing `ξ` on `T \ S`. -/
 theorem restrictedTensorPush_equivariant (π : ∀ v, Representation k (G v) (V v)) (ξ : ∀ v, V v)
@@ -776,6 +809,7 @@ theorem restrictedTensorPush_equivariant (π : ∀ v, Representation k (G v) (V 
     congr 1; funext v
     by_cases hv : v.1 ∈ S <;> [simp [hv]; simp [hv, hg v hv]]
   | add _ _ i₁ i₂ => simp only [map_add, i₁, i₂]
+
 /-- Action of `restrictedTensorRep` on `restrictedTensorOf` when `g` fixes `ξ` off `S`. -/
 theorem restrictedTensorRep_of (π : ∀ v, Representation k (G v) (V v)) (K : ∀ v, OpenSubgroup (G v))
     (ξ : ∀ v, V v) (hξK : ∀ᶠ v in cofinite, ∀ u ∈ K v, π v u (ξ v) = ξ v) (S : Finset ι)
@@ -799,13 +833,16 @@ variable {α : Type*} [Finite α] {H : α → Type*} [∀ a, Group (H a)] [∀ a
 def piOpenSubgroup (U : ∀ a, OpenSubgroup (H a)) : OpenSubgroup (∀ a, H a) :=
   ⟨Subgroup.pi Set.univ fun a ↦ (U a).toSubgroup,
    isOpen_set_pi Set.finite_univ fun a _ ↦ (U a).isOpen⟩
+
 /-- Membership criterion for `piOpenSubgroup`. -/
 @[simp] theorem mem_piOpenSubgroup {U : ∀ a, OpenSubgroup (H a)} {g : ∀ a, H a} :
     g ∈ piOpenSubgroup U ↔ ∀ a, g a ∈ U a := by
   exact ⟨fun h a ↦ h a trivial, fun h a _ ↦ h a⟩
+
 /-- Underlying set of `piOpenSubgroup U`. -/
 @[simp] theorem coe_piOpenSubgroup (U : ∀ a, OpenSubgroup (H a)) :
     (piOpenSubgroup U : Set (∀ a, H a)) = Set.univ.pi fun a ↦ (U a : Set (H a)) := by rfl
+
 /-- A finite product of nonarchimedean groups is nonarchimedean. -/
 theorem nonarchimedeanGroup_pi (H : α → Type*) [∀ a, Group (H a)] [∀ a, TopologicalSpace (H a)]
     [∀ a, NonarchimedeanGroup (H a)] : NonarchimedeanGroup (∀ a, H a) :=
@@ -820,12 +857,16 @@ variable {ι : Type*} {G : ι → Type*} [∀ v, Group (G v)] [∀ v, Topologica
   (K : ∀ v, OpenSubgroup (G v))
 private def awEq (S : Finset ι) : RestrictedGroup G K ≃* (∀ v : S, G v.1) × RGA K S :=
   awayDecomposition (S : Set ι) S.finite_toSet (fun v ↦ (K v).toSubgroup)
+
 private def mFin (S : Finset ι) : (∀ v : S, G v.1) →* RestrictedGroup G K :=
   (awEq K S).symm.toMonoidHom.comp (MonoidHom.inl _ _)
+
 private theorem mFinM (S : Finset ι) (g : ∀ v : S, G v.1) (v : S) : mFin K S g v.1 = g v :=
   awayDecomposition_symm_apply_of_mem (S : Set ι) S.finite_toSet _ (g, 1) v.1 v.2
+
 private theorem mFinN (S : Finset ι) (g : ∀ v : S, G v.1) {v : ι} (hv : v ∉ S) : mFin K S g v = 1 :=
   awayDecomposition_symm_apply_of_notMem (S : Set ι) S.finite_toSet _ (g, 1) v hv
+
 private theorem admEq {k H₁ H₂ V : Type*} [Field k] [Group H₁] [Group H₂] [TopologicalSpace H₁]
     [TopologicalSpace H₂] [AddCommGroup V] [Module k V] {ρ : Representation k H₁ V}
     (hadm : ρ.IsAdmissible) (φ : H₂ ≃* H₁) (hφ : Continuous φ) (hφs : Continuous φ.symm) :
@@ -838,6 +879,7 @@ private theorem admEq {k H₁ H₂ V : Type*} [Field k] [Group H₁] [Group H₂
     have := hadm.finite_invariants K' hK'c
     exact Module.Finite.equiv (invE (ρ₁ := ρ.comp φ.toMonoidHom) (ρ₂ := ρ) (.refl _) (U₁ := K)
       (U₂ := K') (fun g ↦ by simp [K'])).symm⟩
+
 private def insEq [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
     (∀ v : (insert a S : Finset ι), G v.1) ≃* G a × (∀ v : S, G v.1) where
   toFun g := (g ⟨a, mem_insert_self a S⟩, fun v ↦ g ⟨v.1, mem_insert_of_mem v.2⟩)
@@ -850,6 +892,7 @@ private def insEq [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
   right_inv p := Prod.ext (by simp) (funext fun v ↦ by
     have : v.1 ≠ a := fun h ↦ ha (h ▸ v.2); simp [this])
   map_mul' _ _ := rfl
+
 private theorem insPi [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S)
     (U : ∀ v, OpenSubgroup (G v)) (g : ∀ v : (insert a S : Finset ι), G v.1) :
     g ∈ piOpenSubgroup (fun v : (insert a S : Finset ι) ↦ U v.1) ↔
@@ -860,6 +903,7 @@ private theorem insPi [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S)
     by_cases hv : v.1 = a
     · cases v with | mk x hx => simp only at hv; subst hv; exact h1
     · exact h2 ⟨v.1, (mem_insert.mp v.2).resolve_left hv⟩ trivial⟩
+
 private theorem cIns [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
     Continuous (insEq (G := G) ha) ∧ Continuous (insEq (G := G) ha).symm :=
   ⟨(continuous_apply _).prodMk (continuous_pi fun _ ↦ continuous_apply _), continuous_pi fun v ↦ by
@@ -869,12 +913,14 @@ private theorem cIns [DecidableEq ι] {a : ι} {S : Finset ι} (ha : a ∉ S) :
         (insEq ha).symm p v) = (fun q : ∀ w : S, G w.1 ↦
         q ⟨v.1, (mem_insert.mp v.2).resolve_left hv⟩) ∘ Prod.snd) ▸
         (continuous_apply _).comp continuous_snd⟩
+
 private def fp0 {k : Type*} [CommSemiring k] {V : ι → Type*} [∀ v, AddCommMonoid (V v)]
     [∀ v, Module k (V v)] (π : ∀ v, Representation k (G v) (V v)) :
     (finiteProductRep π ∅).Equiv (Representation.trivial k (∀ v : (∅ : Finset ι), G v.1) k) :=
   have : IsEmpty (∅ : Finset ι) := ⟨fun v ↦ notMem_empty v.1 v.2⟩
   Representation.Equiv.mk (isEmptyEquiv (ι := (∅ : Finset ι))) fun _ ↦
     PiTensorProduct.ext (MultilinearMap.ext fun _ ↦ by simp [finiteProductRep])
+
 private def fpIns [DecidableEq ι] {k : Type*} [CommSemiring k] {V : ι → Type*}
     [∀ v, AddCommMonoid (V v)] [∀ v, Module k (V v)] (π : ∀ v, Representation k (G v) (V v))
     {a : ι} {S : Finset ι} (ha : a ∉ S) : (finiteProductRep π (insert a S)).Equiv
@@ -912,6 +958,7 @@ theorem isAdmissible_finiteProductRep (π : ∀ v, Representation k (G v) (V v))
     have := nonarchimedeanGroup_pi (fun v : S ↦ G v.1)
     exact (admEq (isAdmissible_externalTensor (hadm a) ih) (insEq ha) (cIns ha).1
       (cIns ha).2).of_equiv (fpIns π ha).symm
+
 /-- Finite external tensor product of irreducible admissible representations is irreducible. -/
 theorem isIrreducible_finiteProductRep [IsAlgClosed k] (π : ∀ v, Representation k (G v) (V v))
     (hadm : ∀ v, (π v).IsAdmissible) (hirr : ∀ v, (π v).IsIrreducible) (S : Finset ι) :
@@ -922,6 +969,7 @@ theorem isIrreducible_finiteProductRep [IsAlgClosed k] (π : ∀ v, Representati
   | @insert a S ha ih =>
     exact (fpIns π ha).symm.isIrreducible <| irrEq
       (isIrreducible_externalTensor_of_isAdmissible (hadm a) (hirr a) ih) (insEq ha)
+
 omit [∀ v, NonarchimedeanGroup (G v)] [∀ v, LocallyCompactSpace (G v)] in
 /-- Dimension of product-open-subgroup invariants of `finiteProductRep` is multiplicative. -/
 theorem finrank_invariants_finiteProductRep (π : ∀ v, Representation k (G v) (V v)) (S : Finset ι)
@@ -943,6 +991,7 @@ theorem finrank_invariants_finiteProductRep (π : ∀ v, Representation k (G v) 
       ← (externalTensorInvariantsEquiv (π a) (finiteProductRep π S) (U a)
         (piOpenSubgroup fun v : S ↦ U v.1)).finrank_eq,
       finrank_tensorProduct, ih, prod_insert ha]
+
 /-- Over an algebraically closed field, `⨂'_v π_v` of irred. admissible reps is irreducible. -/
 theorem isIrreducible_restrictedTensorRep [IsAlgClosed k] (π : ∀ v, Representation k (G v) (V v))
     (K : ∀ v, OpenSubgroup (G v)) (ξ : ∀ v, V v) (hξne : ∀ v, ξ v ≠ 0)

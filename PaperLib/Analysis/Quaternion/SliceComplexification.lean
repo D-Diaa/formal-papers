@@ -89,15 +89,23 @@ section AddGroup
 variable [AddCommGroup V]
 
 instance : Zero (SliceComplex I V) := ⟨⟨0⟩⟩
+
 instance : Add (SliceComplex I V) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (SliceComplex I V) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (SliceComplex I V) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (SliceComplex I V) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (SliceComplex I V) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : SliceComplex I V).val = 0 := rfl
+
 @[simp] theorem val_add (x y : SliceComplex I V) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : SliceComplex I V) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : SliceComplex I V) : (x - y).val = x.val - y.val := rfl
 
 instance : AddCommGroup (SliceComplex I V) :=
@@ -111,10 +119,13 @@ section NormedGroup
 variable [NormedAddCommGroup V]
 
 noncomputable instance : Norm (SliceComplex I V) := ⟨fun x ↦ ‖x.val‖⟩
+
 noncomputable instance : Dist (SliceComplex I V) := ⟨fun x y ↦ dist x.val y.val⟩
+
 noncomputable instance : EDist (SliceComplex I V) := ⟨fun x y ↦ edist x.val y.val⟩
 
 @[simp] theorem val_norm (x : SliceComplex I V) : ‖x‖ = ‖x.val‖ := rfl
+
 @[simp] theorem dist_eq (x y : SliceComplex I V) : dist x y = dist x.val y.val := rfl
 
 noncomputable instance : NormedAddCommGroup (SliceComplex I V) where

@@ -94,14 +94,17 @@ theorem RandomVar.setoid_rel_iff {μ : Measure Ω} {f g : {f : Ω → M // Measu
 /-- Equivalence class in `RandomVar M μ` of a measurable function `f : Ω → M`. -/
 def RandomVar.mk (μ : Measure Ω) (f : Ω → M) (hf : Measurable f) : RandomVar M μ :=
   Quotient.mk (RandomVar.setoid M μ) ⟨f, hf⟩
+
 /-- Definitional unfolding of `PaperLib.FirstOrder.Language.RandomVar.mk`. -/
 theorem RandomVar.mk_def (μ : Measure Ω) (f : Ω → M) (hf : Measurable f) :
     RandomVar.mk μ f hf = Quotient.mk (RandomVar.setoid M μ) ⟨f, hf⟩ := by rfl
+
 /-- Induction principle for `PaperLib.FirstOrder.Language.RandomVar` along `RandomVar.mk`. -/
 @[elab_as_elim]
 theorem RandomVar.ind {μ : Measure Ω} {motive : RandomVar M μ → Prop}
     (h : ∀ (f : Ω → M) (hf : Measurable f), motive (RandomVar.mk μ f hf))
     (x : RandomVar M μ) : motive x := Quotient.ind (fun f ↦ h f.1 f.2) x
+
 @[simp, grind =]
 theorem RandomVar.mk_eq_mk_iff {μ : Measure Ω} {f g : Ω → M}
     {hf : Measurable f} {hg : Measurable g} :
@@ -110,6 +113,7 @@ theorem RandomVar.mk_eq_mk_iff {μ : Measure Ω} {f g : Ω → M}
 /-- Constant random variable taking value `a : M` everywhere on `Ω`. -/
 def RandomVar.const (μ : Measure Ω) (a : M) : RandomVar M μ :=
   RandomVar.mk μ (fun _ ↦ a) measurable_const
+
 /-- Definitional unfolding of `PaperLib.FirstOrder.Language.RandomVar.const`. -/
 theorem RandomVar.const_def (μ : Measure Ω) (a : M) :
     RandomVar.const μ a = RandomVar.mk μ (fun _ ↦ a) measurable_const := by rfl
@@ -117,6 +121,7 @@ theorem RandomVar.const_def (μ : Measure Ω) (a : M) :
 /-- `RandomVar M μ` is nonempty whenever `M` is nonempty. -/
 instance RandomVar.instNonempty [Nonempty M] {μ : Measure Ω} : Nonempty (RandomVar M μ) :=
   Nonempty.map (RandomVar.const μ) inferInstance
+
 /-- `RandomVar M μ` is inhabited whenever `M` is inhabited. -/
 instance RandomVar.instInhabited [Inhabited M] {μ : Measure Ω} : Inhabited (RandomVar M μ) :=
   ⟨RandomVar.const μ default⟩
@@ -130,9 +135,11 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- The subset of constant random variables in `RandomVar M μ`. -/
 def RandomVar.constSet (M : Type*) [MeasurableSpace M] (μ : Measure Ω) : Set (RandomVar M μ) :=
   Set.range (RandomVar.const μ)
+
 /-- Definitional unfolding of `PaperLib.FirstOrder.Language.RandomVar.constSet`. -/
 theorem RandomVar.constSet_def (M : Type*) [MeasurableSpace M] (μ : Measure Ω) :
     RandomVar.constSet M μ = Set.range (RandomVar.const μ) := by rfl
+
 @[grind =]
 theorem RandomVar.mem_constSet_iff {M : Type*} [MeasurableSpace M] {μ : Measure Ω}
     {x : RandomVar M μ} :
@@ -214,6 +221,7 @@ noncomputable instance RandomVar.instMetricSpace {μ : Measure Ω} [IsFiniteMeas
 /-- Definitional formula relating `dist` and `edist` on `RandomVar M μ`. -/
 theorem RandomVar.dist_eq_edist_toReal {μ : Measure Ω} [IsFiniteMeasure μ]
     (x y : RandomVar M μ) : dist x y = (edist x y).toReal := by rfl
+
 @[simp, grind =]
 theorem RandomVar.dist_mk_mk {μ : Measure Ω} [IsFiniteMeasure μ] {f g : Ω → M}
     (hf : Measurable f) (hg : Measurable g) :
@@ -396,6 +404,7 @@ noncomputable def eventMap {μ : Measure Ω} {n : ℕ} (φ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) : MeasureAlgebra μ :=
   MeasureAlgebra.mk μ {ω | φ.Realize (fun i ↦ (Quotient.out (fs i)).1 ω)}
     (measurableSet_realize_of_measurable φ fun i ↦ (Quotient.out (fs i)).2)
+
 /-- Definitional unfolding of `PaperLib.FirstOrder.Language.eventMap`. -/
 theorem eventMap_def {μ : Measure Ω} {n : ℕ} (φ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) :
@@ -423,21 +432,25 @@ theorem eventMap_bot {μ : Measure Ω} {n : ℕ} (fs : Fin n → RandomVar M μ)
     eventMap (⊥ : L.Formula (Fin n)) fs = ⊥ := by
   rw [eventMap_def, ← MeasureAlgebra.mk_empty μ, MeasureAlgebra.mk_eq_mk_iff]
   simp [Formula.Realize]
+
 @[simp, grind =]
 theorem eventMap_not {μ : Measure Ω} {n : ℕ} (φ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) : eventMap (∼φ) fs = (eventMap φ fs)ᶜ := by
   rw [eventMap_def, eventMap_def, ← MeasureAlgebra.mk_compl]; rfl
+
 @[simp, grind =]
 theorem eventMap_imp {μ : Measure Ω} {n : ℕ} (φ ψ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) : eventMap (φ ⟹ ψ) fs = (eventMap φ fs)ᶜ ⊔ eventMap ψ fs := by
   rw [eventMap_def, eventMap_def, eventMap_def, ← MeasureAlgebra.mk_compl,
     ← MeasureAlgebra.mk_union]
   congr 1; ext ω; simp [Formula.Realize, imp_iff_not_or]
+
 @[simp, grind =]
 theorem eventMap_inf {μ : Measure Ω} {n : ℕ} (φ ψ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) : eventMap (φ ⊓ ψ) fs = eventMap φ fs ⊓ eventMap ψ fs := by
   rw [eventMap_def, eventMap_def, eventMap_def, ← MeasureAlgebra.mk_inter]
   congr 1; ext ω; simp [Formula.Realize]
+
 @[simp, grind =]
 theorem eventMap_sup {μ : Measure Ω} {n : ℕ} (φ ψ : L.Formula (Fin n))
     (fs : Fin n → RandomVar M μ) : eventMap (φ ⊔ ψ) fs = eventMap φ fs ⊔ eventMap ψ fs := by
@@ -538,12 +551,14 @@ def RandomVar.fiberMap (μ : Measure Ω) (τ : Ω → (M ≃[L] M))
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) : RandomVar M μ → RandomVar M μ :=
   Quotient.map (fun f ↦ ⟨fun ω ↦ τ ω (f.1 ω), RandomVar.measurable_fiberApply hτ f.2⟩)
     fun _ _ hfg ↦ Eventually.mono hfg fun ω hω ↦ congrArg (τ ω) hω
+
 /-- Definitional unfolding of `PaperLib.FirstOrder.Language.RandomVar.fiberMap`. -/
 theorem RandomVar.fiberMap_def (μ : Measure Ω) (τ : Ω → (M ≃[L] M))
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) :
     RandomVar.fiberMap μ τ hτ =
       Quotient.map (fun f ↦ ⟨fun ω ↦ τ ω (f.1 ω), RandomVar.measurable_fiberApply hτ f.2⟩)
         fun _ _ hfg ↦ Eventually.mono hfg fun ω hω ↦ congrArg (τ ω) hω := by rfl
+
 @[simp, grind =]
 theorem RandomVar.fiberMap_mk (μ : Measure Ω) (τ : Ω → (M ≃[L] M))
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) (f : Ω → M) (hf : Measurable f) :
@@ -593,11 +608,13 @@ theorem RandomVar.edist_fiberMap (μ : Measure Ω) {τ : Ω → (M ≃[L] M)}
   induction x using RandomVar.ind; induction y using RandomVar.ind
   rw [RandomVar.fiberMap_mk, RandomVar.fiberMap_mk, RandomVar.edist_mk_mk, RandomVar.edist_mk_mk]
   congr 1; ext ω; exact (τ ω).injective.ne_iff
+
 @[simp, grind =]
 theorem RandomVar.dist_fiberMap (μ : Measure Ω) [IsFiniteMeasure μ] {τ : Ω → (M ≃[L] M)}
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) (x y : RandomVar M μ) :
     dist (RandomVar.fiberMap μ τ hτ x) (RandomVar.fiberMap μ τ hτ y) = dist x y := by
   rw [RandomVar.dist_eq_edist_toReal, RandomVar.dist_eq_edist_toReal, RandomVar.edist_fiberMap]
+
 /-- For a finite measure `μ`, every fiberwise `L`-automorphism is an isometry of `RandomVar M μ`. -/
 theorem RandomVar.isometry_fiberMap (μ : Measure Ω) [IsFiniteMeasure μ] {τ : Ω → (M ≃[L] M)}
     (hτ : ∀ a : M, Measurable (fun ω ↦ τ ω a)) :
@@ -684,8 +701,10 @@ def symm (e : MeasurePreservingAEIso μ₁ μ₂) : MeasurePreservingAEIso μ₂
   measurePreserving_toFun := e.measurePreserving_invFun
   measurePreserving_invFun := e.measurePreserving_toFun
   left_inv_ae := e.right_inv_ae; right_inv_ae := e.left_inv_ae
+
 @[simp, grind =]
 theorem symm_toFun (e : MeasurePreservingAEIso μ₁ μ₂) : e.symm.toFun = e.invFun := by rfl
+
 @[simp, grind =]
 theorem symm_invFun (e : MeasurePreservingAEIso μ₁ μ₂) : e.symm.invFun = e.toFun := by rfl
 
@@ -722,49 +741,60 @@ theorem mapMeasureAlgebra_def (e : MeasurePreservingAEIso μ₁ μ₂) (a : Meas
           rw [← Set.preimage_symmDiff,
             e.measurePreserving_invFun.measure_preimage (A.2.symmDiff B.2).nullMeasurableSet, h])
         a := by rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_mk (e : MeasurePreservingAEIso μ₁ μ₂) (A : Set Ω₁)
     (hA : MeasurableSet A) :
     e.mapMeasureAlgebra (MeasureAlgebra.mk μ₁ A hA) =
       MeasureAlgebra.mk μ₂ (e.invFun ⁻¹' A) (e.measurePreserving_invFun.measurable hA) := by rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_symm (e : MeasurePreservingAEIso μ₁ μ₂) :
     e.mapMeasureAlgebra.symm = e.symm.mapMeasureAlgebra := by rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_measure (e : MeasurePreservingAEIso μ₁ μ₂) (a : MeasureAlgebra μ₁) :
     (e.mapMeasureAlgebra a).measure = a.measure := by
   induction a using MeasureAlgebra.ind with | _ A hA =>
   rw [mapMeasureAlgebra_mk, MeasureAlgebra.measure_mk, MeasureAlgebra.measure_mk,
     e.measurePreserving_invFun.measure_preimage hA.nullMeasurableSet]
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_bot (e : MeasurePreservingAEIso μ₁ μ₂) :
     e.mapMeasureAlgebra ⊥ = ⊥ := by rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_top (e : MeasurePreservingAEIso μ₁ μ₂) :
     e.mapMeasureAlgebra ⊤ = ⊤ := by rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_sup (e : MeasurePreservingAEIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     e.mapMeasureAlgebra (a ⊔ b) = e.mapMeasureAlgebra a ⊔ e.mapMeasureAlgebra b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind; rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_inf (e : MeasurePreservingAEIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     e.mapMeasureAlgebra (a ⊓ b) = e.mapMeasureAlgebra a ⊓ e.mapMeasureAlgebra b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind; rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_compl (e : MeasurePreservingAEIso μ₁ μ₂) (a : MeasureAlgebra μ₁) :
     e.mapMeasureAlgebra aᶜ = (e.mapMeasureAlgebra a)ᶜ := by
   induction a using MeasureAlgebra.ind; rfl
+
 @[simp, grind =]
 theorem mapMeasureAlgebra_symmDiff (e : MeasurePreservingAEIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     e.mapMeasureAlgebra (a ∆ b) = e.mapMeasureAlgebra a ∆ e.mapMeasureAlgebra b := by
   induction a using MeasureAlgebra.ind; induction b using MeasureAlgebra.ind
   rw [← MeasureAlgebra.mk_symmDiff, mapMeasureAlgebra_mk, mapMeasureAlgebra_mk,
     mapMeasureAlgebra_mk, ← MeasureAlgebra.mk_symmDiff]; rfl
+
 @[simp, grind =]
 theorem edist_mapMeasureAlgebra (e : MeasurePreservingAEIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
     edist (e.mapMeasureAlgebra a) (e.mapMeasureAlgebra b) = edist a b := by
   rw [MeasureAlgebra.edist_eq, MeasureAlgebra.edist_eq, ← mapMeasureAlgebra_symmDiff,
     mapMeasureAlgebra_measure]
+
 @[simp, grind =]
 theorem dist_mapMeasureAlgebra [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (e : MeasurePreservingAEIso μ₁ μ₂) (a b : MeasureAlgebra μ₁) :
@@ -781,6 +811,7 @@ def mapRandomVar (e : MeasurePreservingAEIso μ₁ μ₂) (M : Type*) [Measurabl
     fun _ _ h ↦ e.measurePreserving_toFun.quasiMeasurePreserving.ae_eq_comp h
   left_inv := Quotient.ind fun f ↦ Quotient.sound <| e.left_inv_ae.mono fun _ hω ↦ congrArg f.1 hω
   right_inv := Quotient.ind fun g ↦ Quotient.sound <| e.right_inv_ae.mono fun _ hω ↦ congrArg g.1 hω
+
 /-- Definitional unfolding of `MeasurePreservingAEIso.mapRandomVar`. -/
 theorem mapRandomVar_def (e : MeasurePreservingAEIso μ₁ μ₂) (M : Type*) [MeasurableSpace M] :
     (e.mapRandomVar M :
@@ -788,20 +819,24 @@ theorem mapRandomVar_def (e : MeasurePreservingAEIso μ₁ μ₂) (M : Type*) [M
           PaperLib.FirstOrder.Language.RandomVar M μ₂) =
       Quotient.map (fun f ↦ ⟨f.1 ∘ e.invFun, f.2.comp e.measurePreserving_invFun.measurable⟩)
         fun _ _ h ↦ e.measurePreserving_invFun.quasiMeasurePreserving.ae_eq_comp h := by rfl
+
 @[simp, grind =]
 theorem mapRandomVar_mk (e : MeasurePreservingAEIso μ₁ μ₂) {M : Type*} [MeasurableSpace M]
     (f : Ω₁ → M) (hf : Measurable f) :
     e.mapRandomVar M (PaperLib.FirstOrder.Language.RandomVar.mk μ₁ f hf) =
       PaperLib.FirstOrder.Language.RandomVar.mk μ₂ (f ∘ e.invFun)
         (hf.comp e.measurePreserving_invFun.measurable) := by rfl
+
 @[simp, grind =]
 theorem mapRandomVar_symm (e : MeasurePreservingAEIso μ₁ μ₂) (M : Type*) [MeasurableSpace M] :
     (e.mapRandomVar M).symm = e.symm.mapRandomVar M := by rfl
+
 @[simp, grind =]
 theorem mapRandomVar_const (e : MeasurePreservingAEIso μ₁ μ₂) {M : Type*} [MeasurableSpace M]
     (a : M) :
     e.mapRandomVar M (PaperLib.FirstOrder.Language.RandomVar.const μ₁ a) =
       PaperLib.FirstOrder.Language.RandomVar.const μ₂ a := by rfl
+
 @[simp, grind =]
 theorem edist_mapRandomVar (e : MeasurePreservingAEIso μ₁ μ₂) {M : Type*} [MeasurableSpace M]
     [DiscreteMeasurableSpace M] [Countable M]
@@ -813,6 +848,7 @@ theorem edist_mapRandomVar (e : MeasurePreservingAEIso μ₁ μ₂) {M : Type*} 
     PaperLib.FirstOrder.Language.RandomVar.edist_mk_mk]
   exact e.measurePreserving_invFun.measure_preimage
     (PaperLib.FirstOrder.Language.RandomVar.measurableSet_ne hf hg).nullMeasurableSet
+
 @[simp, grind =]
 theorem dist_mapRandomVar [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (e : MeasurePreservingAEIso μ₁ μ₂) {M : Type*} [MeasurableSpace M]
@@ -854,6 +890,7 @@ abbrev UnitIco := Set.Ico (0 : ℝ) 1
 
 /-- Normalized Lebesgue measure restricted to the half-open unit interval `UnitIco`. -/
 noncomputable def unitIcoMeasure : Measure UnitIco := volume.comap Subtype.val
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.unitIcoMeasure`. -/
 theorem unitIcoMeasure_def : unitIcoMeasure = volume.comap Subtype.val := by rfl
 
@@ -902,6 +939,7 @@ section BinaryExpansion
 /-- Left endpoint of the dyadic interval in `[0, 1)` indexed by a finite binary word `σ`. -/
 noncomputable def dyadicLeft (σ : List Bool) : ℝ :=
   ∑ i : Fin σ.length, if σ[i] then (2 : ℝ)⁻¹ ^ (i.1 + 1) else 0
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.dyadicLeft`. -/
 theorem dyadicLeft_def (σ : List Bool) :
     dyadicLeft σ = ∑ i : Fin σ.length, if σ[i] then (2 : ℝ)⁻¹ ^ (i.1 + 1) else 0 := by rfl
@@ -953,6 +991,7 @@ private lemma dyadicLeft_add_width_le_one (σ : List Bool) :
 binary digits `⌊2^(n+1) x⌋ mod 2 = 1`. -/
 noncomputable def unitIcoToBin (x : UnitIco) (n : ℕ) : Bool :=
   decide (Nat.floor ((2 : ℝ) ^ (n + 1) * x.1) % 2 = 1)
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.unitIcoToBin`. -/
 theorem unitIcoToBin_def (x : UnitIco) (n : ℕ) :
     unitIcoToBin x n = decide (Nat.floor ((2 : ℝ) ^ (n + 1) * x.1) % 2 = 1) := by rfl
@@ -1000,6 +1039,7 @@ theorem preimage_unitIcoToBin_wordCylinder (σ : List Bool) :
 /-- Real value `∑' n, (if X n then 2⁻¹^(n+1) else 0)` of an infinite binary sequence `X`. -/
 noncomputable def binVal (X : ℕ → Bool) : ℝ :=
   ∑' n : ℕ, if X n then (2 : ℝ)⁻¹ ^ (n + 1) else 0
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.binVal`. -/
 theorem binVal_def (X : ℕ → Bool) :
     binVal X = ∑' n : ℕ, if X n then (2 : ℝ)⁻¹ ^ (n + 1) else 0 := by rfl
@@ -1066,6 +1106,7 @@ private lemma binVal_tail_lt {X : ℕ → Bool} {N k₀ : ℕ} (hk₀ : X (N + k
 the all-ones sequence `binVal X = 1` to `0`. -/
 noncomputable def binToUnitIco (X : ℕ → Bool) : UnitIco :=
   if h : binVal X < 1 then ⟨binVal X, ⟨binVal_nonneg X, h⟩⟩ else ⟨0, by norm_num⟩
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.binToUnitIco`. -/
 theorem binToUnitIco_def (X : ℕ → Bool) :
     binToUnitIco X =
@@ -1234,8 +1275,10 @@ noncomputable def binaryExpansionIso :
   measurePreserving_invFun := measurePreserving_unitIcoToBin
   left_inv_ae := unitIcoToBin_comp_binToUnitIco_ae
   right_inv_ae := EventuallyEq.of_eq (funext binToUnitIco_unitIcoToBin)
+
 @[simp, grind =]
 theorem binaryExpansionIso_toFun : binaryExpansionIso.toFun = binToUnitIco := by rfl
+
 @[simp, grind =]
 theorem binaryExpansionIso_invFun : binaryExpansionIso.invFun = unitIcoToBin := by rfl
 

@@ -292,13 +292,16 @@ variable {V W : Type*}
 ($\ell$-admissible) in `G` if `G.subsetDegree S v ≡ (ℓ v).val [MOD 2]` for every `v ∈ S`. -/
 @[expose] def IsParityAdmissible (G : SimpleGraph V) (ℓ : V → Fin 2) (S : Finset V) : Prop :=
   ∀ v ∈ S, subsetDegree G S v ≡ (ℓ v).val [MOD 2]
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsParityAdmissible`. -/
 theorem isParityAdmissible_def (G : SimpleGraph V) (ℓ : V → Fin 2) (S : Finset V) :
     IsParityAdmissible G ℓ S = ∀ v ∈ S, subsetDegree G S v ≡ (ℓ v).val [MOD 2] := rfl
+
 /-- Characterization of `PaperLib.SimpleGraph.IsParityAdmissible`. -/
 @[grind =]
 theorem isParityAdmissible_iff {G : SimpleGraph V} {ℓ : V → Fin 2} {S : Finset V} :
     IsParityAdmissible G ℓ S ↔ ∀ v ∈ S, subsetDegree G S v ≡ (ℓ v).val [MOD 2] := Iff.rfl
+
 /-- The empty vertex set is parity-admissible for every labeling `ℓ`. -/
 @[simp, grind .]
 theorem isParityAdmissible_empty (G : SimpleGraph V) (ℓ : V → Fin 2) :
@@ -325,13 +328,16 @@ theorem Iso.isParityAdmissible_map_iff {G : SimpleGraph V} {H : SimpleGraph W} (
 subset degree `G.subsetDegree S v`. -/
 @[expose] def IsOddInducedSet (G : SimpleGraph V) (S : Finset V) : Prop :=
   ∀ v ∈ S, Odd (subsetDegree G S v)
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsOddInducedSet`. -/
 theorem isOddInducedSet_def (G : SimpleGraph V) (S : Finset V) :
     IsOddInducedSet G S = ∀ v ∈ S, Odd (subsetDegree G S v) := rfl
+
 /-- Characterization of `PaperLib.SimpleGraph.IsOddInducedSet`. -/
 @[grind =]
 theorem isOddInducedSet_iff {G : SimpleGraph V} {S : Finset V} :
     IsOddInducedSet G S ↔ ∀ v ∈ S, Odd (subsetDegree G S v) := Iff.rfl
+
 /-- The empty vertex set is an odd induced set in every graph `G`. -/
 @[simp, grind .]
 theorem isOddInducedSet_empty (G : SimpleGraph V) : IsOddInducedSet G ∅ :=

@@ -488,6 +488,7 @@ end LinearMap
 section Witnesses
 
 local instance instFactPrimeThreeEquidist : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveEquidist : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 namespace ZMod

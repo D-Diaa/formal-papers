@@ -63,14 +63,18 @@ variable (K : Type*) [CommRing K] [Algebra ℚ K]
 /-- Commutation relation of Virasoro generators `L_m` and `L_n` when `m + n ≠ 0`. -/
 theorem lie_L_of_add_ne_zero {m n : ℤ} (h : m + n ≠ 0) :
     ⁅L K m, L K n⁆ = (m - n) • L K (m + n) := by simp [lie_L, h]
+
 /-- Commutation relation of opposite Virasoro generators `L_m` and `L_{-m}`. -/
 @[grind =] theorem lie_L_neg (m : ℤ) :
     ⁅L K m, L K (-m)⁆ = (2 * m) • L K 0 + algebraMap ℚ K (centralCoeff m) • c K := by
   rw [lie_L]; simp only [add_neg_cancel, ↓reduceIte]; congr 2; ring
+
 /-- `L_0` acts adjointly on `L_n` with eigenvalue `-n`: `⁅L K 0, L K n⁆ = -(n • L K n)`. -/
 @[grind =] theorem lie_L_zero_L (n : ℤ) : ⁅L K 0, L K n⁆ = -(n • L K n) := by simp [lie_L]
+
 /-- Every generator `L_n` commutes on the left with the central element `c K`. -/
 @[grind =] theorem lie_L_c (n : ℤ) : ⁅L K n, c K⁆ = 0 := lie_c_right (L K n)
+
 /-- Every generator `L_n` commutes on the right with the central element `c K`. -/
 @[grind =] theorem lie_c_L (n : ℤ) : ⁅c K, L K n⁆ = 0 := lie_c_left (L K n)
 end ModeRelations
@@ -87,10 +91,12 @@ private lemma inv_rat_smul_int_smul {K M : Type*} [CommRing K] [Algebra ℚ K] [
 `⁅L K 0, v⁆ = h • v`. -/
 def HasWeight (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M] [Module K M]
     [LieRingModule (Virasoro K) M] (h : K) (v : M) : Prop := ⁅L K 0, v⁆ = h • v
+
 /-- Definitional formula for `LieAlgebra.Virasoro.HasWeight`. -/
 theorem hasWeight_def (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M]
     [Module K M] [LieRingModule (Virasoro K) M] (h : K) (v : M) :
     HasWeight K h v = (⁅L K 0, v⁆ = h • v) := by rfl
+
 @[simp, grind =] theorem hasWeight_iff {K : Type*} [CommRing K] [Algebra ℚ K] {M : Type*}
     [AddCommGroup M] [Module K M] [LieRingModule (Virasoro K) M] {h : K} {v : M} :
     HasWeight K h v ↔ ⁅L K 0, v⁆ = h • v := by rfl
@@ -100,10 +106,12 @@ theorem hasWeight_def (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddC
 def IsQuasiPrimary (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M]
     [Module K M] [LieRingModule (Virasoro K) M] (h : K) (v : M) : Prop :=
   HasWeight K h v ∧ ⁅L K 1, v⁆ = 0
+
 /-- Definitional formula for `LieAlgebra.Virasoro.IsQuasiPrimary`. -/
 theorem isQuasiPrimary_def (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M]
     [Module K M] [LieRingModule (Virasoro K) M] (h : K) (v : M) :
     IsQuasiPrimary K h v = (HasWeight K h v ∧ ⁅L K 1, v⁆ = 0) := by rfl
+
 @[simp, grind =] theorem isQuasiPrimary_iff {K : Type*} [CommRing K] [Algebra ℚ K] {M : Type*}
     [AddCommGroup M] [Module K M] [LieRingModule (Virasoro K) M] {h : K} {v : M} :
     IsQuasiPrimary K h v ↔ ⁅L K 0, v⁆ = h • v ∧ ⁅L K 1, v⁆ = 0 := by rfl
@@ -113,10 +121,12 @@ vector) of conformal weight `h ∈ K` if `HasWeight K h v` and `⁅L K n, v⁆ =
 def IsPrimary (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M] [Module K M]
     [LieRingModule (Virasoro K) M] (h : K) (v : M) : Prop :=
   HasWeight K h v ∧ ∀ n : ℤ, 1 ≤ n → ⁅L K n, v⁆ = 0
+
 /-- Definitional formula for `LieAlgebra.Virasoro.IsPrimary`. -/
 theorem isPrimary_def (K : Type*) [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M]
     [Module K M] [LieRingModule (Virasoro K) M] (h : K) (v : M) :
     IsPrimary K h v = (HasWeight K h v ∧ ∀ n : ℤ, 1 ≤ n → ⁅L K n, v⁆ = 0) := by rfl
+
 @[simp, grind =] theorem isPrimary_iff {K : Type*} [CommRing K] [Algebra ℚ K] {M : Type*}
     [AddCommGroup M] [Module K M] [LieRingModule (Virasoro K) M] {h : K} {v : M} :
     IsPrimary K h v ↔ ⁅L K 0, v⁆ = h • v ∧ ∀ n : ℤ, 1 ≤ n → ⁅L K n, v⁆ = 0 := by rfl
@@ -128,14 +138,18 @@ variable {K : Type*} [CommRing K] [Algebra ℚ K] {M : Type*} [AddCommGroup M] [
 /-- Every quasi-primary vector of weight `h` has conformal weight `h`. -/
 theorem IsQuasiPrimary.hasWeight {h : K} {v : M} (hv : IsQuasiPrimary K h v) :
     HasWeight K h v := hv.1
+
 /-- Every quasi-primary vector is annihilated by `L_1`. -/
 theorem IsQuasiPrimary.lie_L_one {h : K} {v : M} (hv : IsQuasiPrimary K h v) :
     ⁅L K 1, v⁆ = 0 := hv.2
+
 /-- Every primary vector of weight `h` has conformal weight `h`. -/
 theorem IsPrimary.hasWeight {h : K} {v : M} (hv : IsPrimary K h v) : HasWeight K h v := hv.1
+
 /-- Every primary vector of weight `h` is quasi-primary of weight `h`. -/
 theorem IsPrimary.isQuasiPrimary {h : K} {v : M} (hv : IsPrimary K h v) :
     IsQuasiPrimary K h v := ⟨hv.1, hv.2 1 le_rfl⟩
+
 /-- Every primary vector is annihilated by `L_n` for all `n ≥ 1`. -/
 theorem IsPrimary.lie_L_eq_zero_of_one_le {h : K} {v : M} (hv : IsPrimary K h v) {n : ℤ}
     (hn : 1 ≤ n) : ⁅L K n, v⁆ = 0 := hv.2 n hn
@@ -171,11 +185,13 @@ theorem isPrimary_iff_one_two (h : K) (v : M) :
 theorem HasWeight.map {N : Type*} [AddCommGroup N] [Module K N] [LieRingModule (Virasoro K) N]
     {h : K} {v : M} (hv : HasWeight K h v) (f : M →ₗ⁅K,Virasoro K⁆ N) :
     HasWeight K h (f v) := by rw [hasWeight_iff, ← f.map_lie, hv, map_smul]
+
 /-- Homomorphisms of Virasoro modules preserve quasi-primary vectors of weight `h`. -/
 theorem IsQuasiPrimary.map {N : Type*} [AddCommGroup N] [Module K N]
     [LieRingModule (Virasoro K) N] {h : K} {v : M} (hv : IsQuasiPrimary K h v)
     (f : M →ₗ⁅K,Virasoro K⁆ N) : IsQuasiPrimary K h (f v) :=
   ⟨hv.1.map f, by rw [← f.map_lie, hv.2, map_zero]⟩
+
 /-- Homomorphisms of Virasoro modules preserve primary vectors of weight `h`. -/
 theorem IsPrimary.map {N : Type*} [AddCommGroup N] [Module K N] [LieRingModule (Virasoro K) N]
     {h : K} {v : M} (hv : IsPrimary K h v) (f : M →ₗ⁅K,Virasoro K⁆ N) :
@@ -192,6 +208,7 @@ def weightSubmodule (h : K) : Submodule K M where
   zero_mem' := by simp [HasWeight]
   add_mem' {u v} hu hv := by change ⁅L K 0, u + v⁆ = h • (u + v); rw [lie_add, hu, hv, smul_add]
   smul_mem' r {v} hv := by change ⁅L K 0, r • v⁆ = h • (r • v); rw [lie_smul, hv, smul_comm]
+
 /-- Definitional carrier of `LieAlgebra.Virasoro.weightSubmodule`. -/
 theorem weightSubmodule_def (h : K) :
     (weightSubmodule K M h : Set M) = {v : M | HasWeight K h v} := by rfl
@@ -204,6 +221,7 @@ def quasiPrimarySubmodule (h : K) : Submodule K M where
     ⟨(weightSubmodule K M h).add_mem hu.1 hv.1, by rw [lie_add, hu.2, hv.2, add_zero]⟩
   smul_mem' r {v} hv :=
     ⟨(weightSubmodule K M h).smul_mem r hv.1, by rw [lie_smul, hv.2, smul_zero]⟩
+
 /-- Definitional carrier of `LieAlgebra.Virasoro.quasiPrimarySubmodule`. -/
 theorem quasiPrimarySubmodule_def (h : K) :
     (quasiPrimarySubmodule K M h : Set M) = {v : M | IsQuasiPrimary K h v} := by rfl
@@ -218,6 +236,7 @@ def primarySubmodule (h : K) : Submodule K M where
   smul_mem' r {v} hv :=
     ⟨(weightSubmodule K M h).smul_mem r hv.1,
       fun n hn ↦ by rw [lie_smul, hv.2 n hn, smul_zero]⟩
+
 /-- Definitional carrier of `LieAlgebra.Virasoro.primarySubmodule`. -/
 theorem primarySubmodule_def (h : K) :
     (primarySubmodule K M h : Set M) = {v : M | IsPrimary K h v} := by rfl
@@ -226,8 +245,10 @@ variable {K M}
 
 @[simp, grind =] theorem mem_weightSubmodule_iff {h : K} {v : M} :
     v ∈ weightSubmodule K M h ↔ HasWeight K h v := by rfl
+
 @[simp, grind =] theorem mem_quasiPrimarySubmodule_iff {h : K} {v : M} :
     v ∈ quasiPrimarySubmodule K M h ↔ IsQuasiPrimary K h v := by rfl
+
 @[simp, grind =] theorem mem_primarySubmodule_iff {h : K} {v : M} :
     v ∈ primarySubmodule K M h ↔ IsPrimary K h v := by rfl
 
@@ -274,24 +295,31 @@ noncomputable def descendant (μ : List ℕ+) : M →ₗ[K] M :=
   match μ with
   | [] => LinearMap.id
   | m :: μ => LieModule.toEnd K (Virasoro K) M (L K (-(m : ℤ))) ∘ₗ descendant μ
+
 /-- The empty-word descendant operator is the identity `K`-linear map. -/
 theorem descendant_nil : descendant K M [] = LinearMap.id := by rfl
+
 /-- Recursive step for `LieAlgebra.Virasoro.descendant` on `m :: μ`. -/
 theorem descendant_cons (m : ℕ+) (μ : List ℕ+) :
     descendant K M (m :: μ) =
       LieModule.toEnd K (Virasoro K) M (L K (-(m : ℤ))) ∘ₗ descendant K M μ := by rfl
+
 @[simp, grind =] theorem descendant_nil_apply (v : M) : descendant K M [] v = v := by rfl
+
 @[simp, grind =] theorem descendant_cons_apply (m : ℕ+) (μ : List ℕ+) (v : M) :
     descendant K M (m :: μ) v = ⁅L K (-(m : ℤ)), descendant K M μ v⁆ := by rfl
+
 /-- Applying a singleton descendant `[m]` acts by `L_{-m}`. -/
 theorem descendant_singleton_apply (m : ℕ+) (v : M) :
     descendant K M [m] v = ⁅L K (-(m : ℤ)), v⁆ := by simp
+
 /-- Concatenation of mode lists corresponds to composition of descendant operators. -/
 theorem descendant_append (μ₁ μ₂ : List ℕ+) :
     descendant K M (μ₁ ++ μ₂) = descendant K M μ₁ ∘ₗ descendant K M μ₂ := by
   induction μ₁ with
   | nil => ext v; simp
   | cons m μ₁ ih => ext v; simp [ih]
+
 /-- Evaluation of `descendant` on a concatenated list `μ₁ ++ μ₂`. -/
 theorem descendant_append_apply (μ₁ μ₂ : List ℕ+) (v : M) :
     descendant K M (μ₁ ++ μ₂) v = descendant K M μ₁ (descendant K M μ₂ v) := by
@@ -512,14 +540,17 @@ instance instModule : Module K (ConformalVertexModule hω) where
   zero_smul _ := ConformalVertexModule.ext (zero_smul _ _)
 
 @[simp, grind =] theorem zero_toVertex : (0 : ConformalVertexModule hω).toVertex = 0 := by rfl
+
 @[simp, grind =] theorem add_toVertex (x y : ConformalVertexModule hω) :
     (x + y).toVertex = x.toVertex + y.toVertex := by rfl
+
 @[simp, grind =] theorem smul_toVertex (r : K) (x : ConformalVertexModule hω) :
     (r • x).toVertex = r • x.toVertex := by rfl
 
 /-- Lie bracket action of `Virasoro K` on `ConformalVertexModule hω`. -/
 noncomputable instance instBracket : Bracket (Virasoro K) (ConformalVertexModule hω) :=
   ⟨fun x v ↦ ⟨conformalAction A ω c₀ x v.toVertex⟩⟩
+
 @[simp, grind =] theorem lie_toVertex (x : Virasoro K) (v : ConformalVertexModule hω) :
     (⁅x, v⁆ : ConformalVertexModule hω).toVertex = conformalAction A ω c₀ x v.toVertex := by rfl
 
@@ -541,10 +572,12 @@ noncomputable instance instLieModule : LieModule K (Virasoro K) (ConformalVertex
 @[grind =] theorem hasWeight_mk_iff (h : K) (v : V) :
     HasWeight K h (⟨v⟩ : ConformalVertexModule hω) ↔ A.HasConformalWeight ω v h := by
   simp [ConformalVertexModule.ext_iff]
+
 /-- Quasi-primarity on `ConformalVertexModule hω` matches vertex-algebraic quasi-primarity. -/
 @[grind =] theorem isQuasiPrimary_mk_iff (h : K) (v : V) :
     IsQuasiPrimary K h (⟨v⟩ : ConformalVertexModule hω) ↔ A.IsQuasiPrimary ω v h := by
   simp [ConformalVertexModule.ext_iff]
+
 /-- Primarity on `ConformalVertexModule hω` matches vertex-algebraic primarity. -/
 @[grind =] theorem isPrimary_mk_iff (h : K) (v : V) :
     IsPrimary K h (⟨v⟩ : ConformalVertexModule hω) ↔ A.IsPrimary ω v h := by
@@ -582,6 +615,7 @@ def borelLinearForm (K : Type*) [CommRing K] (c₀ h₀ : K) : Virasoro K →ₗ
   toFun x := -h₀ * x.mode 0 + c₀ * x.central
   map_add' _ _ := by simp; ring
   map_smul' _ _ := by simp; ring
+
 @[simp, grind =] theorem borelLinearForm_apply {K : Type*} [CommRing K] (c₀ h₀ : K)
     (x : Virasoro K) : borelLinearForm K c₀ h₀ x = -h₀ * x.mode 0 + c₀ * x.central := by rfl
 
@@ -639,14 +673,17 @@ noncomputable instance instModule : Module K (VermaModule K c₀ h₀) where
   zero_smul _ := VermaModule.ext (zero_smul _ _)
 
 @[simp, grind =] theorem zero_toQuotient : (0 : VermaModule K c₀ h₀).toQuotient = 0 := by rfl
+
 @[simp, grind =] theorem add_toQuotient (x y : VermaModule K c₀ h₀) :
     (x + y).toQuotient = x.toQuotient + y.toQuotient := by rfl
+
 @[simp, grind =] theorem smul_toQuotient (r : K) (x : VermaModule K c₀ h₀) :
     (r • x).toQuotient = r • x.toQuotient := by rfl
 
 /-- Lie bracket action of `Virasoro K` on `VermaModule K c₀ h₀`. -/
 noncomputable instance instBracket : Bracket (Virasoro K) (VermaModule K c₀ h₀) :=
   ⟨fun g x ↦ ⟨(UniversalEnvelopingAlgebra.ι K g) • x.1⟩⟩
+
 theorem lie_toQuotient (g : Virasoro K) (x : VermaModule K c₀ h₀) :
     (⁅g, x⁆ : VermaModule K c₀ h₀).toQuotient =
       (UniversalEnvelopingAlgebra.ι K g) • x.toQuotient := by rfl

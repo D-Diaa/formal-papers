@@ -53,7 +53,9 @@ namespace Matrix
 noncomputable section
 
 private abbrev SpGroup (d : ℕ) := unitary (Matrix (Fin d) (Fin d) ℍ[ℝ])
+
 private abbrev S3 := Metric.sphere (0 : ℍ[ℝ]) 1
+
 private abbrev SQuat (k : ℕ) := Metric.sphere (0 : PiLp 2 fun _ : Fin k ↦ ℍ[ℝ]) 1
 
 private theorem mulVec_op_smul_quat {m n : Type*} [Fintype n] (A : Matrix m n ℍ[ℝ])

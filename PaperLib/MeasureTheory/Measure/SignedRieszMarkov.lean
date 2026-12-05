@@ -181,21 +181,29 @@ instance instNormedSpace : NormedSpace ℝ (RadonSignedMeasure α) where
     rw [SignedMeasure.radonNorm_smul, Real.norm_eq_abs]
 
 @[simp] theorem toSignedMeasure_zero : (0 : RadonSignedMeasure α).toSignedMeasure = 0 := rfl
+
 @[simp] theorem toSignedMeasure_add (μ ν : RadonSignedMeasure α) :
     (μ + ν).toSignedMeasure = μ.toSignedMeasure + ν.toSignedMeasure := rfl
+
 @[simp] theorem toSignedMeasure_neg (μ : RadonSignedMeasure α) :
     (-μ).toSignedMeasure = -μ.toSignedMeasure := rfl
+
 @[simp] theorem toSignedMeasure_sub (μ ν : RadonSignedMeasure α) :
     (μ - ν).toSignedMeasure = μ.toSignedMeasure - ν.toSignedMeasure := rfl
+
 @[simp] theorem toSignedMeasure_smul (c : ℝ) (μ : RadonSignedMeasure α) :
     (c • μ).toSignedMeasure = c • μ.toSignedMeasure := rfl
 
 @[simp] theorem zero_apply (s : Set α) : (0 : RadonSignedMeasure α) s = 0 := rfl
+
 @[simp] theorem add_apply (μ ν : RadonSignedMeasure α) (s : Set α) :
     (μ + ν) s = μ s + ν s := rfl
+
 @[simp] theorem neg_apply (μ : RadonSignedMeasure α) (s : Set α) : (-μ) s = -μ s := rfl
+
 @[simp] theorem sub_apply (μ ν : RadonSignedMeasure α) (s : Set α) :
     (μ - ν) s = μ s - ν s := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (μ : RadonSignedMeasure α) (s : Set α) :
     (c • μ) s = c * μ s := rfl
 
@@ -403,6 +411,7 @@ theorem negPart_def (μ : RadonSignedMeasure α) :
     μ.negPart = ofMeasure μ.toSignedMeasure.toJordanDecomposition.negPart := by rw [negPart]
 
 theorem posPart_nonneg (μ : RadonSignedMeasure α) : 0 ≤ μ.posPart := ofMeasure_nonneg _
+
 theorem negPart_nonneg (μ : RadonSignedMeasure α) : 0 ≤ μ.negPart := ofMeasure_nonneg _
 
 theorem posPart_sub_negPart (μ : RadonSignedMeasure α) : μ.posPart - μ.negPart = μ := by

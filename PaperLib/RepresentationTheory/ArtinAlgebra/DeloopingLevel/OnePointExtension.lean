@@ -93,9 +93,13 @@ variable {k A M : Type*}
 theorem val_ofCorner (c : k) : (ofCorner c : CornerSimple k A M).val = c := rfl
 
 instance instZero [Zero k] : Zero (CornerSimple k A M) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero k] : Inhabited (CornerSimple k A M) := ⟨0⟩
+
 instance instAdd [Add k] : Add (CornerSimple k A M) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg [Neg k] : Neg (CornerSimple k A M) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub [Sub k] : Sub (CornerSimple k A M) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
 
 @[simp, grind =]
@@ -286,10 +290,13 @@ private structure ZeroCornerRight (K₀ : Type u) where
 namespace ZeroCornerRight
 
 private instance instZero {K₀ : Type u} [Zero K₀] : Zero (ZeroCornerRight K₀) := ⟨⟨0⟩⟩
+
 private instance instAdd {K₀ : Type u} [Add K₀] : Add (ZeroCornerRight K₀) :=
   ⟨fun x y ↦ ⟨x.toZero + y.toZero⟩⟩
+
 private instance instNeg {K₀ : Type u} [Neg K₀] : Neg (ZeroCornerRight K₀) :=
   ⟨fun x ↦ ⟨-x.toZero⟩⟩
+
 private instance instSub {K₀ : Type u} [Sub K₀] : Sub (ZeroCornerRight K₀) :=
   ⟨fun x y ↦ ⟨x.toZero - y.toZero⟩⟩
 
@@ -763,9 +770,12 @@ namespace BimoduleOfRight
 variable {k A M : Type u}
 
 private instance instZero [Zero M] : Zero (BimoduleOfRight k A M) := ⟨⟨0⟩⟩
+
 private instance instAdd [Add M] : Add (BimoduleOfRight k A M) :=
   ⟨fun x y ↦ ⟨x.toMod + y.toMod⟩⟩
+
 private instance instNeg [Neg M] : Neg (BimoduleOfRight k A M) := ⟨fun x ↦ ⟨-x.toMod⟩⟩
+
 private instance instSub [Sub M] : Sub (BimoduleOfRight k A M) :=
   ⟨fun x y ↦ ⟨x.toMod - y.toMod⟩⟩
 

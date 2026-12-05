@@ -196,38 +196,45 @@ variable {d : Type*} [Fintype d] {T : ℝ}
 
 /-- The identically zero smooth torus function. -/
 instance instZero : Zero (SmoothTorusFun d T) := ⟨const 0⟩
+
 /-- `SmoothTorusFun d T` is inhabited by `0`. -/
 instance instInhabited : Inhabited (SmoothTorusFun d T) := ⟨0⟩
+
 /-- Pointwise evaluation of `0 : SmoothTorusFun d T`. -/
 instance instIsZeroApply : IsZeroApply (SmoothTorusFun d T) where
 
 /-- Pointwise addition of smooth torus functions. -/
 instance instAdd : Add (SmoothTorusFun d T) where
   add f g := ⟨f + g, f.lift_contDiff.add g.lift_contDiff⟩
+
 /-- Pointwise evaluation of `f + g`. -/
 instance instIsAddApply : IsAddApply (SmoothTorusFun d T) where
 
 /-- Pointwise negation of a smooth torus function. -/
 instance instNeg : Neg (SmoothTorusFun d T) where
   neg f := ⟨-f, f.lift_contDiff.neg⟩
+
 /-- Pointwise evaluation of `-f`. -/
 instance instIsNegApply : IsNegApply (SmoothTorusFun d T) where
 
 /-- Pointwise subtraction of smooth torus functions. -/
 instance instSub : Sub (SmoothTorusFun d T) where
   sub f g := ⟨f - g, f.lift_contDiff.sub g.lift_contDiff⟩
+
 /-- Pointwise evaluation of `f - g`. -/
 instance instIsSubApply : IsSubApply (SmoothTorusFun d T) where
 
 /-- Pointwise `ℕ`-scalar multiplication on `SmoothTorusFun d T`. -/
 instance instNSMul : SMul ℕ (SmoothTorusFun d T) where
   smul n f := ⟨n • (f : (d → AddCircle T) → ℂ), f.lift_contDiff.const_smul n⟩
+
 /-- Pointwise evaluation of `n • f` for `n : ℕ`. -/
 instance instIsNSMulApply : IsSMulApply ℕ (SmoothTorusFun d T) where
 
 /-- Pointwise `ℤ`-scalar multiplication on `SmoothTorusFun d T`. -/
 instance instZSMul : SMul ℤ (SmoothTorusFun d T) where
   smul n f := ⟨n • (f : (d → AddCircle T) → ℂ), f.lift_contDiff.const_smul n⟩
+
 /-- Pointwise evaluation of `n • f` for `n : ℤ`. -/
 instance instIsZSMulApply : IsSMulApply ℤ (SmoothTorusFun d T) where
 
@@ -239,9 +246,11 @@ instance instAddCommGroup : AddCommGroup (SmoothTorusFun d T) :=
 instance instSMul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ] :
     SMul 𝕜 (SmoothTorusFun d T) where
   smul c f := ⟨c • (f : (d → AddCircle T) → ℂ), f.lift_contDiff.const_smul c⟩
+
 /-- Pointwise evaluation of `c • f` for a compatible normed field `𝕜`. -/
 instance instIsSMulApply {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ] :
     IsSMulApply 𝕜 (SmoothTorusFun d T) where
+
 /-- `𝕜`-module structure on `SmoothTorusFun d T` for a compatible normed field `𝕜` (in particular
 `ℝ` and `ℂ`). -/
 instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ] :
@@ -263,28 +272,33 @@ instance instSMulCommClass {𝕜 𝕜' : Type*} [NormedField 𝕜] [NormedSpace 
 
 /-- The constant smooth torus function `1`. -/
 instance instOne : One (SmoothTorusFun d T) := ⟨const 1⟩
+
 /-- Pointwise evaluation of `1 : SmoothTorusFun d T`. -/
 instance instIsOneApply : IsOneApply (SmoothTorusFun d T) where
 
 /-- Pointwise multiplication of smooth torus functions. -/
 instance instMul : Mul (SmoothTorusFun d T) where
   mul f g := ⟨f * g, f.lift_contDiff.mul g.lift_contDiff⟩
+
 /-- Pointwise evaluation of `f * g`. -/
 instance instIsMulApply : IsMulApply (SmoothTorusFun d T) where
 
 /-- Pointwise natural powers of smooth torus functions. -/
 instance instNPow : Pow (SmoothTorusFun d T) ℕ where
   pow f n := ⟨fun z ↦ f z ^ n, f.lift_contDiff.pow n⟩
+
 /-- Pointwise evaluation of `f ^ n`. -/
 instance instIsPowApply : IsPowApply ℕ (SmoothTorusFun d T) where
 
 /-- Natural number cast into `SmoothTorusFun d T` via constant functions. -/
 instance instNatCast : NatCast (SmoothTorusFun d T) := ⟨fun n ↦ const (n : ℂ)⟩
+
 /-- Pointwise evaluation of `(n : SmoothTorusFun d T)`. -/
 instance instIsNatCastApply : IsNatCastApply (SmoothTorusFun d T) where
 
 /-- Integer cast into `SmoothTorusFun d T` via constant functions. -/
 instance instIntCast : IntCast (SmoothTorusFun d T) := ⟨fun n ↦ const (n : ℂ)⟩
+
 /-- Pointwise evaluation of `(n : SmoothTorusFun d T)` for integers. -/
 instance instIsIntCastApply : IsIntCastApply (SmoothTorusFun d T) where
 
@@ -304,20 +318,31 @@ instance instAlgebra : Algebra ℂ (SmoothTorusFun d T) where
   smul_def' _ _ := ext fun _ ↦ rfl
 
 @[simp] theorem const_zero : (const 0 : SmoothTorusFun d T) = 0  := by rfl
+
 @[simp] theorem const_one : (const 1 : SmoothTorusFun d T) = 1  := by rfl
+
 @[simp, grind =] theorem algebraMap_apply (c : ℂ) (z : d → AddCircle T) :
     (algebraMap ℂ (SmoothTorusFun d T) c) z = c  := by rfl
 
 @[simp] theorem lift_zero : (0 : SmoothTorusFun d T).lift = 0  := by rfl
+
 @[simp] theorem lift_add (f g : SmoothTorusFun d T) : (f + g).lift = f.lift + g.lift  := by rfl
+
 @[simp] theorem lift_neg (f : SmoothTorusFun d T) : (-f).lift = -f.lift  := by rfl
+
 @[simp] theorem lift_sub (f g : SmoothTorusFun d T) : (f - g).lift = f.lift - g.lift  := by rfl
+
 @[simp] theorem lift_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 ℂ] [SMulCommClass ℝ 𝕜 ℂ]
     (c : 𝕜) (f : SmoothTorusFun d T) : (c • f).lift = c • f.lift  := by rfl
+
 @[simp] theorem lift_one : (1 : SmoothTorusFun d T).lift = 1  := by rfl
+
 @[simp] theorem lift_mul (f g : SmoothTorusFun d T) : (f * g).lift = f.lift * g.lift  := by rfl
+
 @[simp] theorem lift_const (c : ℂ) : (const c : SmoothTorusFun d T).lift = fun _ ↦ c  := by rfl
+
 @[simp] theorem lift_exp (f : SmoothTorusFun d T) : f.exp.lift = cexp ∘ f.lift  := by rfl
+
 @[simp] theorem exp_zero : (0 : SmoothTorusFun d T).exp = 1 := by ext z; simp
 
 /-- Exponential turns sums into products in `SmoothTorusFun d T`. -/

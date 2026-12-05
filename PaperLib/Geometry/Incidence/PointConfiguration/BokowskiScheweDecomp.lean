@@ -3,7 +3,7 @@ module
 public import PaperLib.Geometry.Incidence.PointConfiguration.BokowskiScheweLeaf
 
 /-!
-# Line-0 Decomposition and Stage-1 Canonicalization for `(16_4)` and `(17_4)`
+# Line-0 Decomposition for `(16_4)` and `(17_4)`
 
 This module formalizes the structural decomposition of a combinatorial `(n_4)` configuration
 (`n = M + 4`, `M = 9 + E`, for `(M, E) = (12, 3)` and `(13, 4)`) around a globally minimal
@@ -13,14 +13,9 @@ line `L_0`:
    every realizable `(n_4)` configuration can be relabeled (possibly passing to its dual) into
    a `Decomp M E` whose line `0` attains the global minimum `lineKeySpec` among all lines
    and points.
-2. Symmetry group action `Decomp.relabel` (preserving `DecompGood` and fixing line `0`)
-   and the exact combinatorial counting laws (`pm_popcount_eq_em_popcount`, `fam_miss_card`,
-   `line_hit_exists`, `em_high_inj`).
-3. Stage-1 canonical `E`-type verification `checkAllETypes` and completeness `exists_canonEType`,
-   reducing every `DecompGood` configuration to one of the canonical `E`-types (`5` for `n = 16`,
-   `11` for `n = 17`).
-4. Exact closed-form evaluation `lineKey0` of `lineKeySpec` at line `0` as a function of
-   `(em, pm)` alone (`lineKey0_eq_spec`).
+2. Symmetry group action `Decomp.relabel` (preserving `DecompGood` via `DecompGood.relabel` and
+   fixing line `0`) and the exact combinatorial counting laws (`Decomp.pm_popcount_eq_em_popcount`,
+   `Decomp.fam_miss_card`, `Decomp.line_hit_exists`, `Decomp.em_high_inj`).
 
 ## References
 

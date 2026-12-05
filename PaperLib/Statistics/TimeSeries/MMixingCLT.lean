@@ -95,7 +95,9 @@ private lemma tendstoInMeasure_zero_of_tendsto_eLpNorm_two {Ω : Type*} [Measura
   exact hlim.congr fun n ↦ by rw [sub_zero, ENNReal.ofReal_toReal (hLp n).eLpNorm_ne_top]
 
 private noncomputable def bhsBigLen (n : ℕ) : ℕ := Nat.floor ((n : ℝ) ^ (7 / 8 : ℝ))
+
 private noncomputable def bhsGapLen (θ : ℝ) (n : ℕ) : ℕ := Nat.floor ((n : ℝ) ^ θ)
+
 private noncomputable def bhsBlockCount (θ : ℝ) (n : ℕ) : ℕ := n / (bhsBigLen n + bhsGapLen θ n)
 
 private noncomputable def bhsBlockInterval (θ : ℝ) (n j : ℕ) : Finset ℤ :=

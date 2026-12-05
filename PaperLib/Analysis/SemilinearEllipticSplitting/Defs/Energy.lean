@@ -49,9 +49,11 @@ variable {N : ℕ}
 \|u\|_{L^2(\Omega)} = \rho\}$. -/
 def massSphere (Omega : Opens ℝ^[N]) (ρ : ℝ) : Set H₀¹(Omega) :=
   {u : H₀¹(Omega) | ‖W1p.value (u : H¹(Omega))‖ = ρ}
+
 /-- Definitional equality for `TauCeti.massSphere`. -/
 theorem massSphere_def (Omega : Opens ℝ^[N]) (ρ : ℝ) :
     massSphere Omega ρ = {u : H₀¹(Omega) | ‖W1p.value (u : H¹(Omega))‖ = ρ} := by rfl
+
 /-- Membership characterization for the $L^2(\Omega)$-mass sphere `TauCeti.massSphere`. -/
 @[simp, grind =] theorem mem_massSphere_iff {Omega : Opens ℝ^[N]} {ρ : ℝ} {u : H₀¹(Omega)} :
     u ∈ massSphere Omega ρ ↔ ‖W1p.value (u : H¹(Omega))‖ = ρ := by rfl
@@ -65,23 +67,28 @@ theorem exists_mem_massSphere {Omega : Opens ℝ^[N]} (hne : (Omega : Set ℝ^[N
   refine ⟨(ρ / ‖W1p.value (v : H¹(Omega))‖) • v, ?_⟩
   rw [mem_massSphere_iff, Submodule.coe_smul, W1p.value_smul, norm_smul,
     Real.norm_of_nonneg (div_nonneg hρ.le (norm_nonneg _)), div_mul_cancel₀ _ hnorm_ne]
+
 /-- For $\rho \ne 0$, the zero element does not belong to $S_\rho(\Omega)$. -/
 theorem zero_notMem_massSphere (Omega : Opens ℝ^[N]) {ρ : ℝ} (hρ : ρ ≠ 0) :
     (0 : H₀¹(Omega)) ∉ massSphere Omega ρ := by
   simp [mem_massSphere_iff, hρ.symm]
+
 /-- Oddness invariance of `massSphere`. -/
 @[grind =] theorem neg_mem_massSphere_iff {Omega : Opens ℝ^[N]} {ρ : ℝ} {u : H₀¹(Omega)} :
     -u ∈ massSphere Omega ρ ↔ u ∈ massSphere Omega ρ := by
   simp [mem_massSphere_iff]
+
 /-- Zero-extension invariance of `massSphere`. -/
 @[grind =] theorem extendByZeroL_mem_massSphere_iff {Omega Omega' : Opens ℝ^[N]}
     (hsub : Omega ≤ Omega') {ρ : ℝ} {u : H₀¹(Omega)} :
     W1p0.extendByZeroL hsub u ∈ massSphere Omega' ρ ↔ u ∈ massSphere Omega ρ := by
   simp [mem_massSphere_iff]
+
 /-- Whole-space translation invariance of `massSphere`. -/
 @[grind =] theorem translateUniv_mem_massSphere_iff (y : ℝ^[N]) {ρ : ℝ} {u : H₀¹(⊤Ω[N])} :
     W1p0.translateUniv y u ∈ massSphere ⊤Ω[N] ρ ↔ u ∈ massSphere ⊤Ω[N] ρ := by
   rw [mem_massSphere_iff, mem_massSphere_iff, W1p0.norm_value_translateUniv y u]
+
 /-- Fiber-dilation invariance of `massSphere`. -/
 @[grind =] theorem fiberDilateUniv_mem_massSphere_iff (t : ℝ) (ht : 0 < t) {ρ : ℝ}
     {u : H₀¹(⊤Ω[N])} :
@@ -94,6 +101,7 @@ $E_\infty(u; \Omega) = \frac{1}{2} \|\nabla u\|_{L^2(\Omega)}^2 - \frac{1}{p} \i
 def autonomousEnergy (Omega : Opens ℝ^[N]) (p : ℝ) (u : H₀¹(Omega)) : ℝ :=
   (1 / 2 : ℝ) * ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 -
     (1 / p) * ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ p
+
 /-- Definitional equality for `TauCeti.autonomousEnergy`. -/
 theorem autonomousEnergy_def (Omega : Opens ℝ^[N]) (p : ℝ) (u : H₀¹(Omega)) :
     autonomousEnergy Omega p u = (1 / 2 : ℝ) * ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 -
@@ -104,6 +112,7 @@ private lemma coeFn_value_zero (Omega : Opens ℝ^[N]) :
       0 := by
   rw [Submodule.coe_zero, W1p.value_zero]
   exact Lp.coeFn_zero ℝ 2 (volume.restrict (Omega : Set ℝ^[N]))
+
 private lemma coeFn_value_neg {Omega : Opens ℝ^[N]} (u : H₀¹(Omega)) :
     (W1p.value ((-u : H₀¹(Omega)) : H¹(Omega)) : ℝ^[N] → ℝ) =ᵐ[volume.restrict Omega]
       -(W1p.value (u : H¹(Omega)) : ℝ^[N] → ℝ) := by
@@ -202,19 +211,23 @@ theorem autonomousEnergy_fiberDilateUniv (t : ℝ) (ht : 0 < t) (p : ℝ) (u : H
 $E_{\lambda,\infty}(u; \Omega) = E_\infty(u; \Omega) + \frac{\lambda}{2} \|u\|_{L^2(\Omega)}^2$. -/
 def autonomousAction (Omega : Opens ℝ^[N]) (p lam : ℝ) (u : H₀¹(Omega)) : ℝ :=
   autonomousEnergy Omega p u + (lam / 2) * ‖W1p.value (u : H¹(Omega))‖ ^ 2
+
 /-- Definitional equality for `TauCeti.autonomousAction`. -/
 theorem autonomousAction_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (u : H₀¹(Omega)) :
     autonomousAction Omega p lam u =
       autonomousEnergy Omega p u + (lam / 2) * ‖W1p.value (u : H¹(Omega))‖ ^ 2 := by rfl
+
 /-- For $p > 0$, `TauCeti.autonomousAction` vanishes at $0 \in H_0^1(\Omega)$. -/
 @[simp, grind =] theorem autonomousAction_zero (Omega : Opens ℝ^[N]) {p : ℝ} (hp : 0 < p)
     (lam : ℝ) : autonomousAction Omega p lam 0 = 0 := by
   simp [autonomousAction_def, autonomousEnergy_zero Omega hp]
+
 /-- Evenness of `TauCeti.autonomousAction` under $u \mapsto -u$. -/
 @[simp, grind =] theorem autonomousAction_neg (Omega : Opens ℝ^[N]) (p lam : ℝ) (u : H₀¹(Omega)) :
     autonomousAction Omega p lam (-u) = autonomousAction Omega p lam u := by
   rw [autonomousAction_def, autonomousAction_def, autonomousEnergy_neg, Submodule.coe_neg,
     W1p.value_neg (mu := volume) (Omega := Omega) (p := 2), norm_neg]
+
 private lemma action_eq_of_parts {lam e₁ e₂ n₁ n₂ : ℝ} (he : e₁ = e₂) (hn : n₁ = n₂) :
     e₁ + (lam / 2) * n₁ ^ 2 = e₂ + (lam / 2) * n₂ ^ 2 := by
   rw [he, hn]
@@ -223,6 +236,7 @@ private lemma action_eq_of_parts {lam e₁ e₂ n₁ n₂ : ℝ} (he : e₁ = e�
 @[grind =] theorem autonomousAction_translateUniv (y : ℝ^[N]) (p lam : ℝ) (u : H₀¹(⊤Ω[N])) :
     autonomousAction ⊤Ω[N] p lam (W1p0.translateUniv y u) = autonomousAction ⊤Ω[N] p lam u :=
   action_eq_of_parts (autonomousEnergy_translateUniv y p u) (W1p0.norm_value_translateUniv y u)
+
 /-- Zero-extension invariance of `autonomousAction` for $p > 0$. -/
 theorem autonomousAction_extendByZeroL_top {Omega : Opens ℝ^[N]} {p : ℝ} (hp : 0 < p) (lam : ℝ)
     (u : H₀¹(Omega)) :
@@ -230,6 +244,7 @@ theorem autonomousAction_extendByZeroL_top {Omega : Opens ℝ^[N]} {p : ℝ} (hp
       autonomousAction Omega p lam u :=
   action_eq_of_parts (autonomousEnergy_extendByZeroL_top hp u)
     (W1p0.norm_value_extendByZeroL (E := ℝ^[N]) (mu := volume) (p := 2) (le_top : Omega ≤ ⊤Ω[N]) u)
+
 /-- On $S_\rho(\Omega)$, `autonomousAction` differs from `autonomousEnergy` by
 $\frac{\lambda}{2} \rho^2$. -/
 theorem autonomousAction_of_mem_massSphere {Omega : Opens ℝ^[N]} {p lam ρ : ℝ} {u : H₀¹(Omega)}
@@ -244,22 +259,26 @@ def schrodingerEnergy (Omega : Opens ℝ^[N]) (p : ℝ) (V : ℝ^[N] → ℝ) (u
   (1 / 2 : ℝ) * ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 +
     (1 / 2 : ℝ) * (∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2) -
     (1 / p) * ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ p
+
 /-- Definitional equality for `TauCeti.schrodingerEnergy`. -/
 theorem schrodingerEnergy_def (Omega : Opens ℝ^[N]) (p : ℝ) (V : ℝ^[N] → ℝ) (u : H₀¹(Omega)) :
     schrodingerEnergy Omega p V u = (1 / 2 : ℝ) * ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 +
       (1 / 2 : ℝ) * (∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2) -
       (1 / p) * ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ p := by rfl
+
 /-- Decomposition $E(u) = E_\infty(u; \Omega) + \frac{1}{2} \int_\Omega V(x) u(x)^2 \, dx$. -/
 theorem schrodingerEnergy_eq_autonomousEnergy_add (Omega : Opens ℝ^[N]) (p : ℝ) (V : ℝ^[N] → ℝ)
     (u : H₀¹(Omega)) :
     schrodingerEnergy Omega p V u = autonomousEnergy Omega p u +
       (1 / 2 : ℝ) * ∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2 := by
   rw [schrodingerEnergy_def, autonomousEnergy_def]; ring
+
 /-- With zero potential $V = 0$, `TauCeti.schrodingerEnergy` reduces to
 `TauCeti.autonomousEnergy`. -/
 @[simp, grind =] theorem schrodingerEnergy_zero_pot (Omega : Opens ℝ^[N]) (p : ℝ)
     (u : H₀¹(Omega)) : schrodingerEnergy Omega p 0 u = autonomousEnergy Omega p u := by
   simp [schrodingerEnergy_eq_autonomousEnergy_add]
+
 /-- For $p > 0$, `TauCeti.schrodingerEnergy` vanishes at $0 \in H_0^1(\Omega)$. -/
 @[simp, grind =] theorem schrodingerEnergy_zero (Omega : Opens ℝ^[N]) {p : ℝ} (hp : 0 < p)
     (V : ℝ^[N] → ℝ) : schrodingerEnergy Omega p V 0 = 0 := by
@@ -269,6 +288,7 @@ theorem schrodingerEnergy_eq_autonomousEnergy_add (Omega : Opens ℝ^[N]) (p : �
     (coeFn_value_zero Omega).mono fun x hx ↦ by
       change V x * (W1p.value ((0 : H₀¹(Omega)) : H¹(Omega)) x) ^ 2 = 0; rw [hx]; simp
   rw [integral_congr_ae hae, Pi.zero_def, integral_zero]; ring
+
 /-- Evenness of `TauCeti.schrodingerEnergy` under $u \mapsto -u$. -/
 @[simp, grind =] theorem schrodingerEnergy_neg (Omega : Opens ℝ^[N]) (p : ℝ) (V : ℝ^[N] → ℝ)
     (u : H₀¹(Omega)) : schrodingerEnergy Omega p V (-u) = schrodingerEnergy Omega p V u := by
@@ -279,6 +299,7 @@ theorem schrodingerEnergy_eq_autonomousEnergy_add (Omega : Opens ℝ^[N]) (p : �
     change V x * (W1p.value ((-u : H₀¹(Omega)) : H¹(Omega)) x) ^ 2 =
       V x * (W1p.value (u : H¹(Omega)) x) ^ 2
     rw [hx, Pi.neg_apply, neg_sq])
+
 /-- When $V(x) \ge 0$ a.e. on $\Omega$, $E_\infty(u; \Omega) \le E(u)$ for $u \in H_0^1(\Omega)$. -/
 theorem autonomousEnergy_le_schrodingerEnergy {Omega : Opens ℝ^[N]} (p : ℝ) {V : ℝ^[N] → ℝ}
     (hV : ∀ᵐ x ∂volume.restrict Omega, 0 ≤ V x) (u : H₀¹(Omega)) :
@@ -291,10 +312,12 @@ theorem autonomousEnergy_le_schrodingerEnergy {Omega : Opens ℝ^[N]} (p : ℝ) 
 $E_\lambda(u) = E(u) + \frac{\lambda}{2} \|u\|_{L^2(\Omega)}^2$. -/
 def schrodingerAction (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ) (u : H₀¹(Omega)) : ℝ :=
   schrodingerEnergy Omega p V u + (lam / 2) * ‖W1p.value (u : H¹(Omega))‖ ^ 2
+
 /-- Definitional equality for `TauCeti.schrodingerAction`. -/
 theorem schrodingerAction_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ) (u : H₀¹(Omega)) :
     schrodingerAction Omega p lam V u =
       schrodingerEnergy Omega p V u + (lam / 2) * ‖W1p.value (u : H¹(Omega))‖ ^ 2 := by rfl
+
 /-- Decomposition $E_\lambda(u) = E_{\lambda,\infty}(u; \Omega) + \frac{1}{2} \int_\Omega
 V(x) u(x)^2 \, dx$. -/
 theorem schrodingerAction_eq_autonomousAction_add (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ)
@@ -302,27 +325,32 @@ theorem schrodingerAction_eq_autonomousAction_add (Omega : Opens ℝ^[N]) (p lam
     schrodingerAction Omega p lam V u = autonomousAction Omega p lam u +
       (1 / 2 : ℝ) * ∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2 := by
   rw [schrodingerAction_def, schrodingerEnergy_eq_autonomousEnergy_add, autonomousAction_def]; ring
+
 /-- With zero potential $V = 0$, `TauCeti.schrodingerAction` reduces to
 `TauCeti.autonomousAction`. -/
 @[simp, grind =] theorem schrodingerAction_zero_pot (Omega : Opens ℝ^[N]) (p lam : ℝ)
     (u : H₀¹(Omega)) : schrodingerAction Omega p lam 0 u = autonomousAction Omega p lam u := by
   simp [schrodingerAction_def, autonomousAction_def]
+
 /-- For $p > 0$, `TauCeti.schrodingerAction` vanishes at $0 \in H_0^1(\Omega)$. -/
 @[simp, grind =] theorem schrodingerAction_zero (Omega : Opens ℝ^[N]) {p : ℝ} (hp : 0 < p)
     (lam : ℝ) (V : ℝ^[N] → ℝ) : schrodingerAction Omega p lam V 0 = 0 := by
   simp [schrodingerAction_def, schrodingerEnergy_zero Omega hp]
+
 /-- Evenness of `TauCeti.schrodingerAction` under $u \mapsto -u$. -/
 @[simp, grind =] theorem schrodingerAction_neg (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ)
     (u : H₀¹(Omega)) :
     schrodingerAction Omega p lam V (-u) = schrodingerAction Omega p lam V u := by
   rw [schrodingerAction_def, schrodingerAction_def, schrodingerEnergy_neg, Submodule.coe_neg,
     W1p.value_neg (mu := volume) (Omega := Omega) (p := 2), norm_neg]
+
 /-- When $V(x) \ge 0$ a.e. on $\Omega$, $E_{\lambda,\infty}(u; \Omega) \le E_\lambda(u)$. -/
 theorem autonomousAction_le_schrodingerAction {Omega : Opens ℝ^[N]} (p lam : ℝ) {V : ℝ^[N] → ℝ}
     (hV : ∀ᵐ x ∂volume.restrict Omega, 0 ≤ V x) (u : H₀¹(Omega)) :
     autonomousAction Omega p lam u ≤ schrodingerAction Omega p lam V u := by
   rw [autonomousAction_def, schrodingerAction_def]
   linarith [autonomousEnergy_le_schrodingerEnergy p hV u]
+
 /-- On $S_\rho(\Omega)$, `schrodingerAction` differs from `schrodingerEnergy` by
 $\frac{\lambda}{2} \rho^2$. -/
 theorem schrodingerAction_of_mem_massSphere {Omega : Opens ℝ^[N]} {p lam ρ : ℝ} {V : ℝ^[N] → ℝ}
@@ -344,6 +372,7 @@ def IsWeakSchrodingerSol (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → 
         (∫ x in Omega, V x * W1p.value (u : H¹(Omega)) x * W1p.value (v : H¹(Omega)) x) =
       ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ (p - 2) * W1p.value (u : H¹(Omega)) x *
         W1p.value (v : H¹(Omega)) x
+
 /-- Definitional equality for `TauCeti.IsWeakSchrodingerSol`. -/
 theorem isWeakSchrodingerSol_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ)
     (u : H₀¹(Omega)) :
@@ -357,6 +386,7 @@ theorem isWeakSchrodingerSol_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^
           (∫ x in Omega, V x * W1p.value (u : H¹(Omega)) x * W1p.value (v : H¹(Omega)) x) =
         ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ (p - 2) * W1p.value (u : H¹(Omega)) x *
           W1p.value (v : H¹(Omega)) x := by rfl
+
 /-- Characterization of `TauCeti.IsWeakSchrodingerSol` via testing against all
 $v \in H_0^1(\Omega)$. -/
 @[simp, grind =] theorem isWeakSchrodingerSol_iff {Omega : Opens ℝ^[N]} {p lam : ℝ}
@@ -483,18 +513,22 @@ theorem IsWeakSchrodingerSol.neg {Omega : Opens ℝ^[N]} {p lam : ℝ} {V : ℝ^
 $-\Delta u + \lambda u = |u|^{p-2} u$ on $\mathbb{R}^N$. -/
 def IsAutonomousLimitSol (p lam : ℝ) (u : H₀¹(⊤Ω[N])) : Prop :=
   IsWeakSchrodingerSol ⊤Ω[N] p lam 0 u
+
 /-- Definitional equality for `TauCeti.IsAutonomousLimitSol`. -/
 theorem isAutonomousLimitSol_def (p lam : ℝ) (u : H₀¹(⊤Ω[N])) :
     IsAutonomousLimitSol p lam u = IsWeakSchrodingerSol ⊤Ω[N] p lam 0 u := by rfl
+
 /-- Characterization of `TauCeti.IsAutonomousLimitSol` as a zero-potential whole-space
 `TauCeti.IsWeakSchrodingerSol`. -/
 @[grind =] theorem isAutonomousLimitSol_iff {p lam : ℝ} {u : H₀¹(⊤Ω[N])} :
     IsAutonomousLimitSol p lam u ↔ IsWeakSchrodingerSol ⊤Ω[N] p lam 0 u := by rfl
+
 /-- The zero element $0 \in H^1(\mathbb{R}^N)$ is an autonomous whole-space solution for every
 $p, \lambda \in \mathbb{R}$. -/
 theorem isAutonomousLimitSol_zero (p lam : ℝ) :
     IsAutonomousLimitSol p lam (0 : H₀¹(⊤Ω[N])) :=
   isWeakSchrodingerSol_zero ⊤Ω[N] p lam 0
+
 /-- Oddness symmetry for autonomous whole-space solutions. -/
 theorem IsAutonomousLimitSol.neg {p lam : ℝ} {u : H₀¹(⊤Ω[N])}
     (h : IsAutonomousLimitSol p lam u) : IsAutonomousLimitSol p lam (-u) :=
@@ -633,6 +667,7 @@ def IsMassNehariMember (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → �
     ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 + lam * ‖W1p.value (u : H¹(Omega))‖ ^ 2 +
         (∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2) =
       ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ p
+
 /-- Definitional equality for `TauCeti.IsMassNehariMember`. -/
 theorem isMassNehariMember_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ)
     (u : H₀¹(Omega)) :
@@ -642,6 +677,7 @@ theorem isMassNehariMember_def (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N
       ‖W1p.gradient (u : H¹(Omega))‖ ^ 2 + lam * ‖W1p.value (u : H¹(Omega))‖ ^ 2 +
           (∫ x in Omega, V x * (W1p.value (u : H¹(Omega)) x) ^ 2) =
         ∫ x in Omega, |W1p.value (u : H¹(Omega)) x| ^ p) := by rfl
+
 /-- Characterization of Nehari manifold membership `TauCeti.IsMassNehariMember`. -/
 @[simp, grind =] theorem isMassNehariMember_iff {Omega : Opens ℝ^[N]} {p lam : ℝ}
     {V : ℝ^[N] → ℝ} {u : H₀¹(Omega)} :
@@ -657,6 +693,7 @@ Nehari manifold $\mathcal{N}_\lambda(\Omega; V)$. -/
 theorem IsWeakSchrodingerSol.isMassNehariMember {Omega : Opens ℝ^[N]} {p lam : ℝ} (hp : 2 < p)
     {V : ℝ^[N] → ℝ} {u : H₀¹(Omega)} (hsol : IsWeakSchrodingerSol Omega p lam V u) (hu : u ≠ 0) :
     IsMassNehariMember Omega p lam V u := ⟨hu, hsol.nehari_eq hp⟩
+
 /-- The zero element never belongs to the Nehari manifold $\mathcal{N}_\lambda(\Omega; V)$. -/
 theorem not_isMassNehariMember_zero (Omega : Opens ℝ^[N]) (p lam : ℝ) (V : ℝ^[N] → ℝ) :
     ¬ IsMassNehariMember Omega p lam V 0 := fun h ↦ h.1 rfl

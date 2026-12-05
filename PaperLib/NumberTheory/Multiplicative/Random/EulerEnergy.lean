@@ -840,10 +840,13 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Normalized whole-line critical-chaos energy $Z_y(\omega) = \mathcal{E}_y(\omega) / C_f(y)$. -/
 def criticalEnergy (μ : Measure Ω) (f : ℕ → Ω → ℂ) (y : ℝ) (ω : Ω) : ℝ :=
   smoothEnergy f y ω / eulerMeanSq μ f y
+
 theorem criticalEnergy_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) (y : ℝ) (ω : Ω) :
     criticalEnergy μ f y ω = smoothEnergy f y ω / eulerMeanSq μ f y := by rfl
+
 @[simp] theorem criticalEnergy_apply (μ : Measure Ω) (f : ℕ → Ω → ℂ) (y : ℝ) (ω : Ω) :
     criticalEnergy μ f y ω = smoothEnergy f y ω / eulerMeanSq μ f y := by rfl
+
 theorem criticalEnergy_nonneg (μ : Measure Ω) (f : ℕ → Ω → ℂ) (y : ℝ) (ω : Ω) :
     0 ≤ criticalEnergy μ f y ω := div_nonneg (smoothEnergy_nonneg f y ω) (eulerMeanSq_nonneg μ f y)
 

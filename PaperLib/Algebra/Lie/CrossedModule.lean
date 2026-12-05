@@ -264,6 +264,7 @@ def ofLieAlgebra : CrossedModule R PUnit.{1} L where
   act_bdry _ _ := rfl
 
 @[simp] theorem ofLieAlgebra_bdry : (ofLieAlgebra R L).bdry = 0 := rfl
+
 @[simp] theorem ofLieAlgebra_act : (ofLieAlgebra R L).act = 0 := rfl
 
 /-- The image ideal of `ofLieAlgebra R L` is `⊥`. -/
@@ -315,6 +316,7 @@ def ofLieIdeal : CrossedModule R I L where
   act_bdry m n := by ext; rw [LieIdeal.ad_apply_apply]; rfl
 
 @[simp] theorem ofLieIdeal_bdry : (ofLieIdeal I).bdry = (I : LieSubalgebra R L).incl := rfl
+
 @[simp] theorem ofLieIdeal_act : (ofLieIdeal I).act = LieIdeal.ad I := rfl
 
 /-- The boundary map of `ofLieIdeal I` is injective. -/
@@ -349,6 +351,7 @@ def h0OfLieIdealEquiv : (ofLieIdeal I).H0 ≃ₗ⁅R⁆ L ⧸ I where
     h0OfLieIdealEquiv I (LieSubmodule.Quotient.mk x) = LieSubmodule.Quotient.mk x := by
   change LieIdeal.factor _ (LieSubmodule.Quotient.mk x) = _
   simp only [LieIdeal.factor_apply]
+
 @[simp] theorem h0OfLieIdealEquiv_symm_mk (x : L) :
     (h0OfLieIdealEquiv I).symm (LieSubmodule.Quotient.mk x) = LieSubmodule.Quotient.mk x := by
   change LieIdeal.factor _ (LieSubmodule.Quotient.mk x) = _
@@ -368,9 +371,12 @@ def self : CrossedModule R L L where
   act_bdry m n := by simp
 
 @[simp] theorem self_bdry : (self R L).bdry = LieHom.id := rfl
+
 @[simp] theorem self_act : (self R L).act = LieDerivation.ad R L := rfl
+
 @[simp] theorem self_rangeIdeal : (self R L).rangeIdeal = ⊤ :=
   (self R L).rangeIdeal_eq_top_iff.mpr Function.surjective_id
+
 @[simp] theorem self_kerIdeal : (self R L).kerIdeal = ⊥ :=
   (self R L).kerIdeal_eq_bot_iff.mpr Function.injective_id
 
@@ -392,6 +398,7 @@ def adjoint : CrossedModule R L (LieDerivation R L L) where
   act_bdry m n := by simp
 
 @[simp] theorem adjoint_bdry : (adjoint R L).bdry = LieDerivation.ad R L := rfl
+
 @[simp] theorem adjoint_act : (adjoint R L).act = LieHom.id := rfl
 
 /-- The kernel ideal of `adjoint R L` is the center `LieAlgebra.center R L`. -/
@@ -415,6 +422,7 @@ def h1AdjointEquivCenter : (adjoint R L).H1 ≃ₗ⁅R⁆ LieAlgebra.center R L 
 
 @[simp] theorem coe_h1AdjointEquivCenter_apply (m : (adjoint R L).H1) :
     (h1AdjointEquivCenter R L m : L) = m := rfl
+
 @[simp] theorem coe_h1AdjointEquivCenter_symm_apply (m : LieAlgebra.center R L) :
     ((h1AdjointEquivCenter R L).symm m : L) = m := rfl
 
@@ -434,10 +442,13 @@ def ofZero [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) : Crosse
 
 @[simp] theorem ofZero_bdry [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
     (ofZero act).bdry = 0 := rfl
+
 @[simp] theorem ofZero_act [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
     (ofZero act).act = act := rfl
+
 @[simp] theorem ofZero_rangeIdeal [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
     (ofZero act).rangeIdeal = ⊥ := (ofZero act).rangeIdeal_eq_bot_iff.mpr rfl
+
 @[simp] theorem ofZero_kerIdeal [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
     (ofZero act).kerIdeal = ⊤ := by ext m; simp
 
@@ -459,6 +470,7 @@ def h0OfZeroEquiv [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
     h0OfZeroEquiv act (LieSubmodule.Quotient.mk x) = x := by
   change (ofZero act).rangeIdeal.liftQ LieHom.id _ (LieSubmodule.Quotient.mk x) = x
   simp only [LieIdeal.liftQ_apply, LieHom.id_apply]
+
 @[simp] theorem h0OfZeroEquiv_symm_apply [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M)
     (x : L) : (h0OfZeroEquiv act).symm x = LieSubmodule.Quotient.mk x := rfl
 
@@ -475,6 +487,7 @@ def h1OfZeroEquiv [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M) :
 
 @[simp] theorem h1OfZeroEquiv_apply [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M)
     (m : (ofZero act).H1) : h1OfZeroEquiv act m = m.1 := rfl
+
 @[simp] theorem coe_h1OfZeroEquiv_symm_apply [IsLieAbelian M] (act : L →ₗ⁅R⁆ LieDerivation R M M)
     (m : M) : ((h1OfZeroEquiv act).symm m : M) = m := rfl
 
@@ -516,6 +529,7 @@ def id (C : CrossedModule R M₁ L₁) : Hom C C where
   comm_act _ _ := rfl
 
 @[simp] theorem id_toFunM (C : CrossedModule R M₁ L₁) : (id C).toFunM = LieHom.id := rfl
+
 @[simp] theorem id_toFunL (C : CrossedModule R M₁ L₁) : (id C).toFunL = LieHom.id := rfl
 
 /-- Composition of crossed-module morphisms. -/
@@ -527,10 +541,14 @@ def comp (g : Hom C₂ C₃) (f : Hom C₁ C₂) : Hom C₁ C₃ where
 
 @[simp] theorem comp_toFunM (g : Hom C₂ C₃) (f : Hom C₁ C₂) :
     (g.comp f).toFunM = g.toFunM.comp f.toFunM := rfl
+
 @[simp] theorem comp_toFunL (g : Hom C₂ C₃) (f : Hom C₁ C₂) :
     (g.comp f).toFunL = g.toFunL.comp f.toFunL := rfl
+
 @[simp] theorem id_comp (f : Hom C₁ C₂) : (id C₂).comp f = f := by ext <;> rfl
+
 @[simp] theorem comp_id (f : Hom C₁ C₂) : f.comp (id C₁) = f := by ext <;> rfl
+
 @[simp] theorem comp_assoc (h : Hom C₃ C₄) (g : Hom C₂ C₃) (f : Hom C₁ C₂) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext <;> rfl
 
@@ -651,6 +669,7 @@ noncomputable def IsQuasiIso.h1Equiv {f : Hom C₁ C₂} (hf : f.IsQuasiIso) :
 
 @[simp] theorem IsQuasiIso.h0Equiv_apply {f : Hom C₁ C₂} (hf : f.IsQuasiIso) (x : C₁.H0) :
     hf.h0Equiv x = f.mapH0 x := rfl
+
 @[simp] theorem IsQuasiIso.h1Equiv_apply {f : Hom C₁ C₂} (hf : f.IsQuasiIso) (m : C₁.H1) :
     hf.h1Equiv m = f.mapH1 m := rfl
 
@@ -674,6 +693,7 @@ def toOfLieAlgebra (C : CrossedModule R M L) (φ : L →ₗ⁅R⁆ L')
 
 @[simp] theorem toOfLieAlgebra_toFunM (C : CrossedModule R M L) (φ : L →ₗ⁅R⁆ L')
     (hφ : ∀ m : M, φ (C.bdry m) = 0) : (C.toOfLieAlgebra φ hφ).toFunM = 0 := rfl
+
 @[simp] theorem toOfLieAlgebra_toFunL (C : CrossedModule R M L) (φ : L →ₗ⁅R⁆ L')
     (hφ : ∀ m : M, φ (C.bdry m) = 0) : (C.toOfLieAlgebra φ hφ).toFunL = φ := rfl
 
@@ -733,6 +753,7 @@ def toQuotient (C : CrossedModule R M L) : Hom C (ofLieAlgebra R (L ⧸ C.rangeI
   C.toOfLieAlgebra C.mkH0 C.mkH0_bdry
 
 @[simp] theorem toQuotient_toFunM (C : CrossedModule R M L) : C.toQuotient.toFunM = 0 := rfl
+
 @[simp] theorem toQuotient_toFunL (C : CrossedModule R M L) : C.toQuotient.toFunL = C.mkH0 := rfl
 
 /-- `C.toQuotient : C → ofLieAlgebra R (L ⧸ C.rangeIdeal)` is a quasi-isomorphism if and only if
@@ -750,6 +771,7 @@ def homOfQuotientEquiv (C : CrossedModule R M L) (e : (L ⧸ C.rangeIdeal) ≃�
 
 @[simp] theorem homOfQuotientEquiv_toFunM (C : CrossedModule R M L)
     (e : (L ⧸ C.rangeIdeal) ≃ₗ⁅R⁆ L') : (C.homOfQuotientEquiv e).toFunM = 0 := rfl
+
 @[simp] theorem homOfQuotientEquiv_toFunL (C : CrossedModule R M L)
     (e : (L ⧸ C.rangeIdeal) ≃ₗ⁅R⁆ L') :
     (C.homOfQuotientEquiv e).toFunL = e.toLieHom.comp C.mkH0 := rfl

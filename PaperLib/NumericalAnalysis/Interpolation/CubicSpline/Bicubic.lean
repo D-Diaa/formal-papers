@@ -51,6 +51,7 @@ open scoped Matrix Topology
 namespace PaperLib.CubicSpline
 
 private lemma fin2_one_ne_zero : (1 : Fin 2) ≠ 0 := by decide
+
 private lemma exists_cell_piecewiseHermite {N : ℕ} {x : Fin (N + 2) → ℝ} (hx : StrictMono x)
     (t : ℝ) :
     ∃ r : Fin (N + 1), ∀ f d : Fin (N + 2) → ℝ, piecewiseHermite x f d t =
@@ -67,11 +68,13 @@ private lemma exists_cell_piecewiseHermite {N : ℕ} {x : Fin (N + 2) → ℝ} (
       have hne := (hx (Fin.castSucc_lt_succ (i := Fin.last N))).ne
       rw [(piecewiseHermite_def x f d t).2.2 h0 hex, panelHermitePoly_def,
         hermiteCell_eq_eval_hermitePoly hne]
+
 private def piecewiseHermiteLinear {N : ℕ} (x : Fin (N + 2) → ℝ) (s : ℝ) :
     ((Fin (N + 2) → ℝ) × (Fin (N + 2) → ℝ)) →ₗ[ℝ] ℝ where
   toFun p := piecewiseHermite x p.1 p.2 s
   map_add' p q := piecewiseHermite_add x p.1 p.2 q.1 q.2 s
   map_smul' c p := piecewiseHermite_smul x c p.1 p.2 s
+
 private lemma piecewiseHermite_basis_sum {N : ℕ} (x f d : Fin (N + 2) → ℝ) (s : ℝ) :
     piecewiseHermite x f d s = ∑ i : Fin (N + 2), (f i * piecewiseHermite x (Pi.single i 1) 0 s +
       d i * piecewiseHermite x 0 (Pi.single i 1) s) := by
@@ -88,24 +91,29 @@ private lemma piecewiseHermite_basis_sum {N : ℕ} (x f d : Fin (N + 2) → ℝ)
 /-- Pointwise evaluation $\sum_{i=0}^3 \sum_{j=0}^3 c_{i,j} x^i y^j$ of a bicubic polynomial. -/
 def bicubicPolyEval (c : Fin 4 → Fin 4 → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ i : Fin 4, ∑ j : Fin 4, c i j * p.1 ^ i.val * p.2 ^ j.val
+
 theorem bicubicPolyEval_apply (c : Fin 4 → Fin 4 → ℝ) (p : ℝ × ℝ) :
     bicubicPolyEval c p = ∑ i : Fin 4, ∑ j : Fin 4, c i j * p.1 ^ i.val * p.2 ^ j.val := by rfl
+
 /-- Arbitrary-order smoothness of `bicubicPolyEval c` on `ℝ × ℝ`. -/
 theorem contDiff_bicubicPolyEval {n : WithTop ℕ∞} (c : Fin 4 → Fin 4 → ℝ) :
     ContDiff ℝ n (bicubicPolyEval c) := by
   rw [show bicubicPolyEval c = _ from funext (bicubicPolyEval_apply c)]
   exact ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦
     (contDiff_const.mul (contDiff_fst.pow i.val)).mul (contDiff_snd.pow j.val)
+
 private lemma hasDerivAt_fst_bicubicPolyEval (c : Fin 4 → Fin 4 → ℝ) (x y : ℝ) :
     HasDerivAt (fun s ↦ bicubicPolyEval c (s, y))
       (∑ i : Fin 4, ∑ j : Fin 4, c i j * (↑i.val * x ^ (i.val - 1)) * y ^ j.val) x := by
   simp only [bicubicPolyEval_apply]; exact HasDerivAt.fun_sum fun i _ ↦ HasDerivAt.fun_sum
     fun j _ ↦ ((hasDerivAt_pow i.val x).const_mul (c i j)).mul_const (y ^ j.val)
+
 private lemma hasDerivAt_snd_bicubicPolyEval (c : Fin 4 → Fin 4 → ℝ) (x y : ℝ) :
     HasDerivAt (fun t ↦ bicubicPolyEval c (x, t))
       (∑ i : Fin 4, ∑ j : Fin 4, c i j * x ^ i.val * (↑j.val * y ^ (j.val - 1))) y := by
   simp only [bicubicPolyEval_apply]; exact HasDerivAt.fun_sum fun i _ ↦
     HasDerivAt.fun_sum fun j _ ↦ (hasDerivAt_pow j.val y).const_mul (c i j * x ^ i.val)
+
 private lemma deriv_mixed_bicubicPolyEval (c : Fin 4 → Fin 4 → ℝ) (x y : ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ bicubicPolyEval c (s, t)) y) x =
       deriv (fun t ↦ deriv (fun s ↦ bicubicPolyEval c (s, t)) x) y := by
@@ -130,6 +138,7 @@ def bicubicCell (p : ℝ × ℝ) : ℝ :=
   let ψy := ![hy * hermiteK0 uy, hy * hermiteK1 uy]
   ∑ a : Fin 2, ∑ b : Fin 2,
     (f a b * φx a * φy b + fx a b * ψx a * φy b + fy a b * φx a * ψy b + fxy a b * ψx a * ψy b)
+
 theorem bicubicCell_def : bicubicCell ax bx ay by_ f fx fy fxy = fun p ↦
     let hx := bx - ax; let hy := by_ - ay; let ux := (p.1 - ax) / hx; let uy := (p.2 - ay) / hy
     let φx := ![hermiteH0 ux, hermiteH1 ux]; let φy := ![hermiteH0 uy, hermiteH1 uy]
@@ -137,6 +146,7 @@ theorem bicubicCell_def : bicubicCell ax bx ay by_ f fx fy fxy = fun p ↦
     let ψy := ![hy * hermiteK0 uy, hy * hermiteK1 uy]
     ∑ a : Fin 2, ∑ b : Fin 2, (f a b * φx a * φy b + fx a b * ψx a * φy b +
       fy a b * φx a * ψy b + fxy a b * ψx a * ψy b) := by rfl
+
 theorem bicubicCell_apply (p : ℝ × ℝ) :
     bicubicCell ax bx ay by_ f fx fy fxy p =
       let hx := bx - ax; let hy := by_ - ay; let ux := (p.1 - ax) / hx; let uy := (p.2 - ay) / hy
@@ -145,6 +155,7 @@ theorem bicubicCell_apply (p : ℝ × ℝ) :
       let ψy := ![hy * hermiteK0 uy, hy * hermiteK1 uy]
       ∑ a : Fin 2, ∑ b : Fin 2, (f a b * φx a * φy b + fx a b * ψx a * φy b +
         fy a b * φx a * ψy b + fxy a b * ψx a * ψy b) := by rfl
+
 /-- Iterated $1$-dimensional Hermite factorization (`y`-then-`x`) of `bicubicCell`. -/
 theorem bicubicCell_eq_hermiteCell_x (p : ℝ × ℝ) : bicubicCell ax bx ay by_ f fx fy fxy p =
     hermiteCell ax bx (hermiteCell ay by_ (f 0 0) (f 0 1) (fy 0 0) (fy 0 1) p.2)
@@ -153,6 +164,7 @@ theorem bicubicCell_eq_hermiteCell_x (p : ℝ × ℝ) : bicubicCell ax bx ay by_
       (hermiteCell ay by_ (fx 1 0) (fx 1 1) (fxy 1 0) (fxy 1 1) p.2) p.1 := by
   simp only [bicubicCell_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
     hermiteCell_def]; ring
+
 /-- Iterated $1$-dimensional Hermite factorization (`x`-then-`y`) of `bicubicCell`. -/
 theorem bicubicCell_eq_hermiteCell_y (p : ℝ × ℝ) : bicubicCell ax bx ay by_ f fx fy fxy p =
     hermiteCell ay by_ (hermiteCell ax bx (f 0 0) (f 1 0) (fx 0 0) (fx 1 0) p.1)
@@ -161,20 +173,24 @@ theorem bicubicCell_eq_hermiteCell_y (p : ℝ × ℝ) : bicubicCell ax bx ay by_
       (hermiteCell ax bx (fy 0 1) (fy 1 1) (fxy 0 1) (fxy 1 1) p.1) p.2 := by
   simp only [bicubicCell_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
     hermiteCell_def]; ring
+
 /-- Additivity of `bicubicCell` in `(f, fx, fy, fxy)`. -/
 theorem bicubicCell_add (f₂ fx₂ fy₂ fxy₂ : Fin 2 → Fin 2 → ℝ) (p : ℝ × ℝ) :
     bicubicCell ax bx ay by_ (f + f₂) (fx + fx₂) (fy + fy₂) (fxy + fxy₂) p =
       bicubicCell ax bx ay by_ f fx fy fxy p + bicubicCell ax bx ay by_ f₂ fx₂ fy₂ fxy₂ p := by
   simp only [bicubicCell_apply, Pi.add_apply, Fin.sum_univ_two]; ring
+
 /-- Scalar homogeneity of `bicubicCell` in `(f, fx, fy, fxy)`. -/
 theorem bicubicCell_smul (c : ℝ) (p : ℝ × ℝ) :
     bicubicCell ax bx ay by_ (c • f) (c • fx) (c • fy) (c • fxy) p =
       c * bicubicCell ax bx ay by_ f fx fy fxy p := by
   simp only [bicubicCell_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_two]; ring
+
 /-- Exact reproduction of constant functions by `bicubicCell`. -/
 theorem bicubicCell_const (c : ℝ) (p : ℝ × ℝ) :
     bicubicCell ax bx ay by_ (fun _ _ ↦ c) 0 0 0 p = c := by
   rw [bicubicCell_eq_hermiteCell_x]; simp
+
 private def bicubicCellCoeffs : Fin 4 → Fin 4 → ℝ :=
   let φx := ![hermiteCellPoly ax bx 1 0 0 0, hermiteCellPoly ax bx 0 1 0 0]
   let ψx := ![hermiteCellPoly ax bx 0 0 1 0, hermiteCellPoly ax bx 0 0 0 1]
@@ -184,6 +200,7 @@ private def bicubicCellCoeffs : Fin 4 → Fin 4 → ℝ :=
     fx a b * (ψx a).coeff i.val * (φy b).coeff j.val +
     fy a b * (φx a).coeff i.val * (ψy b).coeff j.val +
     fxy a b * (ψx a).coeff i.val * (ψy b).coeff j.val)
+
 private lemma bicubicCell_eq_bicubicPolyEval_coeffs (p : ℝ × ℝ) :
     bicubicCell ax bx ay by_ f fx fy fxy p =
       bicubicPolyEval (bicubicCellCoeffs ax bx ay by_ f fx fy fxy) p := by
@@ -208,11 +225,13 @@ private lemma bicubicCell_eq_bicubicPolyEval_coeffs (p : ℝ × ℝ) :
   simp only [bicubicCell_apply, bicubicPolyEval_apply, bicubicCellCoeffs, Fin.sum_univ_two,
     Matrix.cons_val_zero, Matrix.cons_val_one, hx0, hx1, hdx0, hdx1, hy0, hy1, hdy0, hdy1,
     Fin.sum_univ_four]; ring
+
 /-- Arbitrary-order $C^\infty$ smoothness (`ContDiff ℝ n`) of `bicubicCell`. -/
 theorem contDiff_bicubicCell {n : WithTop ℕ∞} :
     ContDiff ℝ n (bicubicCell ax bx ay by_ f fx fy fxy) := by
   rw [funext (bicubicCell_eq_bicubicPolyEval_coeffs ax bx ay by_ f fx fy fxy)]
   exact contDiff_bicubicPolyEval _
+
 /-- Global mixed-partial symmetry $\partial_x \partial_y Q = \partial_y \partial_x Q$. -/
 theorem deriv_mixed_xy_bicubicCell_eq_yx (p : ℝ × ℝ) :
     deriv (fun x ↦ deriv (fun y ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, y)) p.2) p.1 =
@@ -227,43 +246,51 @@ theorem bicubicCell_edge_horiz (hay : ay ≠ by_) (b : Fin 2) (x : ℝ) :
     bicubicCell ax bx ay by_ f fx fy fxy (x, if b = 0 then ay else by_) =
       hermiteCell ax bx (f 0 b) (f 1 b) (fx 0 b) (fx 1 b) x := by
   rw [bicubicCell_eq_hermiteCell_y]; fin_cases b <;> simp [hermiteCell_right hay]
+
 /-- Horizontal edge normal-derivative compatibility $\partial_y Q(x, y_b)$ (`ay ≠ by_`). -/
 theorem deriv_snd_bicubicCell_edge_horiz (hay : ay ≠ by_) (b : Fin 2) (x : ℝ) :
     deriv (fun y ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, y)) (if b = 0 then ay else by_) =
       hermiteCell ax bx (fy 0 b) (fy 1 b) (fxy 0 b) (fxy 1 b) x := by
   rw [funext fun y ↦ bicubicCell_eq_hermiteCell_y ax bx ay by_ f fx fy fxy (x, y)]
   fin_cases b <;> simp [deriv_hermiteCell_left hay, deriv_hermiteCell_right hay]
+
 /-- Vertical edge trace compatibility along `(if a = 0 then ax else bx, y)` (`ax ≠ bx`). -/
 theorem bicubicCell_edge_vert (hax : ax ≠ bx) (a : Fin 2) (y : ℝ) :
     bicubicCell ax bx ay by_ f fx fy fxy (if a = 0 then ax else bx, y) =
       hermiteCell ay by_ (f a 0) (f a 1) (fy a 0) (fy a 1) y := by
   rw [bicubicCell_eq_hermiteCell_x]; fin_cases a <;> simp [hermiteCell_right hax]
+
 /-- Vertical edge normal-derivative compatibility $\partial_x Q(x_a, y)$ (`ax ≠ bx`). -/
 theorem deriv_fst_bicubicCell_edge_vert (hax : ax ≠ bx) (a : Fin 2) (y : ℝ) :
     deriv (fun x ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, y)) (if a = 0 then ax else bx) =
       hermiteCell ay by_ (fx a 0) (fx a 1) (fxy a 0) (fxy a 1) y := by
   rw [funext fun x ↦ bicubicCell_eq_hermiteCell_x ax bx ay by_ f fx fy fxy (x, y)]
   fin_cases a <;> simp [deriv_hermiteCell_left hax, deriv_hermiteCell_right hax]
+
 /-- Exact corner value interpolation at all four corners `(a, b) : Fin 2 × Fin 2`. -/
 theorem bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (a b : Fin 2) :
     bicubicCell ax bx ay by_ f fx fy fxy (if a = 0 then ax else bx, if b = 0 then ay else by_) =
       f a b := by rw [bicubicCell_edge_horiz hay]; fin_cases a <;> simp [hermiteCell_right hax]
+
 /-- Exact corner `x`-partial derivative interpolation at all four corners `(a, b)`. -/
 theorem deriv_fst_bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (a b : Fin 2) :
     deriv (fun x ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, if b = 0 then ay else by_))
       (if a = 0 then ax else bx) = fx a b := by
   rw [deriv_fst_bicubicCell_edge_vert hax]; fin_cases b <;> simp [hermiteCell_right hay]
+
 /-- Exact corner `y`-partial derivative interpolation at all four corners `(a, b)`. -/
 theorem deriv_snd_bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (a b : Fin 2) :
     deriv (fun y ↦ bicubicCell ax bx ay by_ f fx fy fxy (if a = 0 then ax else bx, y))
       (if b = 0 then ay else by_) = fy a b := by
   rw [deriv_snd_bicubicCell_edge_horiz hay]; fin_cases a <;> simp [hermiteCell_right hax]
+
 /-- Exact corner mixed partial derivative $\partial_x \partial_y Q = f^{xy}_{ab}$ at `(a, b)`. -/
 theorem deriv_mixed_xy_bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (a b : Fin 2) :
     deriv (fun x ↦ deriv (fun y ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, y))
         (if b = 0 then ay else by_)) (if a = 0 then ax else bx) = fxy a b := by
   rw [funext (deriv_snd_bicubicCell_edge_horiz hay b)]
   fin_cases a <;> simp [deriv_hermiteCell_left hax, deriv_hermiteCell_right hax]
+
 /-- Exact corner mixed partial derivative $\partial_y \partial_x Q = f^{xy}_{ab}$ at `(a, b)`. -/
 theorem deriv_mixed_yx_bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (a b : Fin 2) :
     deriv (fun y ↦ deriv (fun x ↦ bicubicCell ax bx ay by_ f fx fy fxy (x, y))
@@ -271,6 +298,7 @@ theorem deriv_mixed_yx_bicubicCell_corner (hax : ax ≠ bx) (hay : ay ≠ by_) (
   rw [← deriv_mixed_xy_bicubicCell_eq_yx ax bx ay by_ f fx fy fxy
     (if a = 0 then ax else bx, if b = 0 then ay else by_)]
   exact deriv_mixed_xy_bicubicCell_corner hax hay a b
+
 private lemma hermiteCell_of_cubic_sum {a b : ℝ} (hab : a ≠ b) (w : Fin 4 → ℝ) {g : ℝ → ℝ}
     (hg : ∀ s, ∑ i : Fin 4, w i * s ^ i.val = g s) (t : ℝ) :
     g t = hermiteCell a b (g a) (g b) (deriv g a) (deriv g b) t := by
@@ -283,6 +311,7 @@ private lemma hermiteCell_of_cubic_sum {a b : ℝ} (hab : a ≠ b) (w : Fin 4 �
   have hder (u : ℝ) : P.derivative.eval u = deriv g u := by
     rw [← funext hev]; exact (P.hasDerivAt u).deriv.symm
   simpa only [hev, hder] using eval_eq_hermiteCell_of_natDegree_le_three hab hdeg t
+
 private lemma eq_of_sum_fin_four_eq {u v : Fin 4 → ℝ}
     (h : ∀ t : ℝ, ∑ i : Fin 4, u i * t ^ i.val = ∑ i : Fin 4, v i * t ^ i.val) : u = v := by
   have h0 := h 0; have h1 := h 1; have hm1 := h (-1); have h2 := h 2
@@ -291,6 +320,7 @@ private lemma eq_of_sum_fin_four_eq {u v : Fin 4 → ℝ}
   ext ⟨k, hk⟩; interval_cases k <;> [exact (by linarith : u 0 = v 0);
     exact (by linarith : u 1 = v 1); exact (by linarith : u 2 = v 2);
     exact (by linarith : u 3 = v 3)]
+
 /-- Injectivity of `bicubicPolyEval` on `Fin 4 → Fin 4 → ℝ`. -/
 theorem bicubicPolyEval_injective {c₁ c₂ : Fin 4 → Fin 4 → ℝ}
     (h : bicubicPolyEval c₁ = bicubicPolyEval c₂) : c₁ = c₂ := by
@@ -299,6 +329,7 @@ theorem bicubicPolyEval_injective {c₁ c₂ : Fin 4 → Fin 4 → ℝ}
     have hx := congr_fun h (x, y); simp only [bicubicPolyEval_apply, Fin.sum_univ_four] at hx ⊢
     linarith
   ext i j; exact congr_fun (eq_of_sum_fin_four_eq fun y ↦ congr_fun (hrow y) i) j
+
 /-- **Bicubic Polynomial Reproduction**: for `ax ≠ bx` and `ay ≠ by_`, every `bicubicPolyEval c`
 coincides everywhere on `ℝ × ℝ` with `bicubicCell` of its $16$ corner values and partials. -/
 theorem bicubicPolyEval_eq_bicubicCell (hax : ax ≠ bx) (hay : ay ≠ by_)
@@ -331,6 +362,7 @@ theorem bicubicPolyEval_eq_bicubicCell (hax : ax ≠ bx) (hay : ay ≠ by_)
     simpa only [hsym] using hraw
   rw [bicubicCell_eq_hermiteCell_x]; simp only [fin2_one_ne_zero, ↓reduceIte]; change q p = _
   rw [← hqy ax p.2, ← hqy bx p.2, ← hqxy ax p.2, ← hqxy bx p.2]; exact hqx p.2 p.1
+
 private def cornerJet (ax bx ay by_ : ℝ) (c : Fin 4 → Fin 4 → ℝ) : Fin 4 → Fin 2 → Fin 2 → ℝ :=
   ![fun a b ↦ bicubicPolyEval c (if a = 0 then ax else bx, if b = 0 then ay else by_),
     fun a b ↦ deriv (fun s ↦ bicubicPolyEval c (s, if b = 0 then ay else by_))
@@ -339,6 +371,7 @@ private def cornerJet (ax bx ay by_ : ℝ) (c : Fin 4 → Fin 4 → ℝ) : Fin 4
       (if b = 0 then ay else by_),
     fun a b ↦ deriv (fun s ↦ deriv (fun t ↦ bicubicPolyEval c (s, t))
         (if b = 0 then ay else by_)) (if a = 0 then ax else bx)]
+
 /-- **Bicubic 16-Jet Linear Equivalence** at `{ax, bx} × {ay, by_}` (`ax ≠ bx`, `ay ≠ by_`). -/
 def bicubicCornerJetEquiv (hax : ax ≠ bx) (hay : ay ≠ by_) :
     (Fin 4 → Fin 4 → ℝ) ≃ₗ[ℝ] (Fin 4 → Fin 2 → Fin 2 → ℝ) :=
@@ -361,6 +394,7 @@ def bicubicCornerJetEquiv (hax : ax ≠ bx) (hay : ay ≠ by_) :
         dsimp only [cornerJet, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.cons_val_three]; rw [← bicubicCell_eq_bicubicPolyEval_coeffs]
         exact (bicubicPolyEval_eq_bicubicCell hax hay c p).symm) }
+
 @[simp] theorem bicubicCornerJetEquiv_apply (hax : ax ≠ bx) (hay : ay ≠ by_)
     (c : Fin 4 → Fin 4 → ℝ) : bicubicCornerJetEquiv hax hay c =
       ![fun a b ↦ bicubicPolyEval c (if a = 0 then ax else bx, if b = 0 then ay else by_),
@@ -370,18 +404,22 @@ def bicubicCornerJetEquiv (hax : ax ≠ bx) (hay : ay ≠ by_) :
           (if b = 0 then ay else by_),
         fun a b ↦ deriv (fun s ↦ deriv (fun t ↦ bicubicPolyEval c (s, t))
             (if b = 0 then ay else by_)) (if a = 0 then ax else bx)] := by rfl
+
 /-- Evaluating `(bicubicCornerJetEquiv hax hay).symm J` recovers `bicubicCell`. -/
 theorem bicubicPolyEval_bicubicCornerJetEquiv_symm (hax : ax ≠ bx) (hay : ay ≠ by_)
     (J : Fin 4 → Fin 2 → Fin 2 → ℝ) (p : ℝ × ℝ) :
     bicubicPolyEval ((bicubicCornerJetEquiv hax hay).symm J) p =
       bicubicCell ax bx ay by_ (J 0) (J 1) (J 2) (J 3) p :=
   (bicubicCell_eq_bicubicPolyEval_coeffs ax bx ay by_ (J 0) (J 1) (J 2) (J 3) p).symm
+
 /-- Rectangular bicubic corner-twist bubble $K_0(u(x)) K_0(v(y))$ at `(ax, ay)`. -/
 def bicubicTwistBubble (ax bx ay by_ : ℝ) (p : ℝ × ℝ) : ℝ :=
   hermiteK0 ((p.1 - ax) / (bx - ax)) * hermiteK0 ((p.2 - ay) / (by_ - ay))
+
 theorem bicubicTwistBubble_apply (ax bx ay by_ : ℝ) (p : ℝ × ℝ) :
     bicubicTwistBubble ax bx ay by_ p =
       hermiteK0 ((p.1 - ax) / (bx - ax)) * hermiteK0 ((p.2 - ay) / (by_ - ay)) := by rfl
+
 /-- `bicubicTwistBubble` vanishes with `∂_x, ∂_y` at corners with nonzero twist at `(ax, ay)`. -/
 theorem bicubicTwistBubble_corner_spec (hax : ax ≠ bx) (hay : ay ≠ by_) :
     let B := bicubicTwistBubble ax bx ay by_
@@ -416,9 +454,11 @@ variable {Nx Ny : ℕ} (x : Fin (Nx + 2) → ℝ) (y : Fin (Ny + 2) → ℝ)
 def piecewiseBicubic (p : ℝ × ℝ) : ℝ :=
   piecewiseHermite x (fun i ↦ piecewiseHermite y (f i) (fy i) p.2)
     (fun i ↦ piecewiseHermite y (fx i) (fxy i) p.2) p.1
+
 theorem piecewiseBicubic_apply (p : ℝ × ℝ) : piecewiseBicubic x y f fx fy fxy p =
     piecewiseHermite x (fun i ↦ piecewiseHermite y (f i) (fy i) p.2)
       (fun i ↦ piecewiseHermite y (fx i) (fxy i) p.2) p.1 := by rfl
+
 /-- **Tensor-Product Transpose Symmetry (`x`-then-`y` equals `y`-then-`x`)** on `ℝ × ℝ`. -/
 theorem piecewiseBicubic_eq_piecewiseHermite_y (hx : StrictMono x) (hy : StrictMono y)
     (p : ℝ × ℝ) : piecewiseBicubic x y f fx fy fxy p =
@@ -434,6 +474,7 @@ theorem piecewiseBicubic_eq_piecewiseHermite_y (hx : StrictMono x) (hy : StrictM
       (fun a b ↦ f (ix a) (iy b)) (fun a b ↦ fx (ix a) (iy b))
       (fun a b ↦ fy (ix a) (iy b)) (fun a b ↦ fxy (ix a) (iy b)) p).symm.trans
     (bicubicCell_eq_hermiteCell_y _ _ _ _ _ _ _ _ p)
+
 /-- Coordinate-swap symmetry of `piecewiseBicubic` under `Prod.swap`. -/
 theorem piecewiseBicubic_swap (hx : StrictMono x) (hy : StrictMono y) (p : ℝ × ℝ) :
     piecewiseBicubic x y f fx fy fxy p =
@@ -457,6 +498,7 @@ private def clampedSlopesLinear {N : ℕ} (x : Fin (N + 2) → ℝ) :
       ext r; simp only [clampedSlopeRhs_def, Pi.smul_apply, smul_eq_mul]
       split_ifs <;> [rfl; rfl; exact slopeGamma_smul _ _ _ _ _ _]
     simp [clampedSlopes_def, hrhs, Matrix.mulVec_smul]
+
 private lemma linearMap_clamped_triple {N : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (L : ((Fin (N + 2) → ℝ) × ℝ × ℝ) →ₗ[ℝ] E) (g : Fin (N + 2) → ℝ) (a b : ℝ) :
     L (g, a, b) = (∑ k, g k • L (Pi.single k 1, 0, 0)) + a • L (0, 1, 0) + b • L (0, 0, 1) := by
@@ -464,6 +506,7 @@ private lemma linearMap_clamped_triple {N : ℕ} {E : Type*} [AddCommMonoid E] [
     Prod.ext (by ext m; simp [Prod.fst_sum, Pi.single_apply])
       (Prod.ext (by simp [Prod.snd_sum]) (by simp [Prod.snd_sum]))
   simpa only [map_add, map_sum, LinearMap.map_smul] using congrArg L hb
+
 private lemma clampedSlopes_decomp {N : ℕ} (x g : Fin (N + 2) → ℝ) (a b : ℝ) (i : Fin (N + 2)) :
     clampedSlopes x g a b i = (∑ k, clampedSlopesLinear x (Pi.single k 1, 0, 0) i * g k) +
       clampedSlopesLinear x (0, 1, 0) i * a + clampedSlopesLinear x (0, 0, 1) i * b := by
@@ -471,6 +514,7 @@ private lemma clampedSlopes_decomp {N : ℕ} (x g : Fin (N + 2) → ℝ) (a b : 
   simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
   change clampedSlopesLinear x (g, a, b) i = _; rw [h]
   simp only [mul_comm (g _), mul_comm a, mul_comm b]
+
 private lemma clampedCubicSpline_decomp {N : ℕ} (x g : Fin (N + 2) → ℝ) (a b s : ℝ) :
     clampedCubicSpline x g a b s = (∑ k, g k * clampedCubicSpline x (Pi.single k 1) 0 0 s) +
       a * clampedCubicSpline x 0 1 0 s + b * clampedCubicSpline x 0 0 1 s := by
@@ -479,14 +523,17 @@ private lemma clampedCubicSpline_decomp {N : ℕ} (x g : Fin (N + 2) → ℝ) (a
       map_add' := fun p q ↦ clampedCubicSpline_add x p.1 q.1 p.2.1 p.2.2 q.2.1 q.2.2 s
       map_smul' := fun c p ↦ clampedCubicSpline_smul x c p.1 p.2.1 p.2.2 s }
   have h := linearMap_clamped_triple L g a b; simp only [smul_eq_mul] at h; exact h
+
 private lemma eq_clampedSlopes_of_contDiff_two {N : ℕ} {x f d : Fin (N + 2) → ℝ}
     (hx : StrictMono x) {s₀ sL : ℝ} (hc2 : ContDiff ℝ 2 (piecewiseHermite x f d))
     (h0 : d 0 = s₀) (hL : d (Fin.last (N + 1)) = sL) : d = clampedSlopes x f s₀ sL :=
   (existsUnique_clampedSlopes hx f s₀ sL).unique ⟨hc2, h0, hL⟩ ⟨contDiff_two_clampedCubicSpline
     hx f s₀ sL, clampedSlopes_zero hx f s₀ sL, clampedSlopes_last hx f s₀ sL⟩
+
 private def threeSlopeRes {N : ℕ} (x f d : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   d i.succ.castSucc - (interiorGamma x f i +
     interiorAlpha x i * d i.succ.succ + interiorBeta x i * d i.castSucc.castSucc)
+
 private lemma threeSlopeRes_hermiteCell {Nx : ℕ} (x : Fin (Nx + 2) → ℝ) (a b : ℝ)
     (f₀ f₁ d₀ d₁ fy₀ fy₁ fxy₀ fxy₁ : Fin (Nx + 2) → ℝ) (i : Fin Nx) (t : ℝ) :
     threeSlopeRes x (fun k ↦ hermiteCell a b (f₀ k) (f₁ k) (fy₀ k) (fy₁ k) t)
@@ -497,6 +544,7 @@ private lemma threeSlopeRes_hermiteCell {Nx : ℕ} (x : Fin (Nx + 2) → ℝ) (a
       slopeGamma dxL dxR u v w * c := by simp only [mul_comm _ c, slopeGamma_smul]
   simp only [threeSlopeRes, interiorGamma_def, hermiteCell_def, mul_assoc]
   rw [slopeGamma_add, slopeGamma_add, slopeGamma_add, hmul, hmul, hmul, hmul]; ring
+
 private lemma deriv_piecewiseHermite_basis_sum {N : ℕ} {g : Fin (N + 2) → ℝ} (hg : StrictMono g)
     (u v : Fin (N + 2) → ℝ) (s : ℝ) : deriv (piecewiseHermite g u v) s = ∑ i : Fin (N + 2),
       (u i * deriv (piecewiseHermite g (Pi.single i 1) 0) s +
@@ -525,6 +573,7 @@ theorem piecewiseBicubic_eq_bicubicCell_of_mem_Icc (hx : StrictMono x) (hy : Str
   rw [piecewiseBicubic_apply, piecewiseHermite_eq_hermiteCell_of_mem_Icc hx _ _ r hp.1]
   simp only [piecewiseHermite_eq_hermiteCell_of_mem_Icc hy _ _ s hp.2,
     bicubicCell_eq_hermiteCell_x, fin2_one_ne_zero, ↓reduceIte]
+
 /-- **Global $C^1(\mathbb{R}^2)$ Regularity** of `piecewiseBicubic`. -/
 theorem contDiff_one_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y) :
     ContDiff ℝ 1 (piecewiseBicubic x y f fx fy fxy) := by
@@ -537,12 +586,14 @@ theorem contDiff_one_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y) :
       ((contDiff_one_piecewiseHermite hx).comp contDiff_fst)).add
     (((contDiff_one_piecewiseHermite hy).comp contDiff_snd).mul
       ((contDiff_one_piecewiseHermite hx).comp contDiff_fst))
+
 private def mixedDerivSum (x : Fin (Nx + 2) → ℝ) (y : Fin (Ny + 2) → ℝ)
     (f fx fy fxy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑ i : Fin (Nx + 2), (deriv (piecewiseHermite y (f i) (fy i)) p.2 *
       deriv (piecewiseHermite x (Pi.single i 1) 0) p.1 +
     deriv (piecewiseHermite y (fx i) (fxy i)) p.2 *
       deriv (piecewiseHermite x 0 (Pi.single i 1)) p.1)
+
 private lemma deriv_snd_piecewiseBicubic_eq (hy : StrictMono y) (s t : ℝ) :
     deriv (fun t' ↦ piecewiseBicubic x y f fx fy fxy (s, t')) t =
       piecewiseHermite x (fun i ↦ deriv (piecewiseHermite y (f i) (fy i)) t)
@@ -554,6 +605,7 @@ private lemma deriv_snd_piecewiseBicubic_eq (hy : StrictMono y) (s t : ℝ) :
   exact (HasDerivAt.fun_sum fun i _ ↦
     ((differentiable_piecewiseHermite hy (f i) (fy i) t).hasDerivAt.mul_const _).fun_add
       ((differentiable_piecewiseHermite hy (fx i) (fxy i) t).hasDerivAt.mul_const _)).deriv
+
 private lemma hasDerivAt_deriv_fst_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y)
     (p : ℝ × ℝ) : HasDerivAt (fun t ↦ deriv (fun s ↦ piecewiseBicubic x y f fx fy fxy (s, t)) p.1)
       (mixedDerivSum x y f fx fy fxy p) p.2 := by
@@ -565,11 +617,13 @@ private lemma hasDerivAt_deriv_fst_piecewiseBicubic (hx : StrictMono x) (hy : St
   exact HasDerivAt.fun_sum fun i _ ↦
     ((differentiable_piecewiseHermite hy (f i) (fy i) p.2).hasDerivAt.mul_const _).fun_add
       ((differentiable_piecewiseHermite hy (fx i) (fxy i) p.2).hasDerivAt.mul_const _)
+
 private lemma deriv_mixed_xy_eq_sum (hx : StrictMono x) (hy : StrictMono y) (p : ℝ × ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ piecewiseBicubic x y f fx fy fxy (s, t)) p.2) p.1 =
       mixedDerivSum x y f fx fy fxy p := by
   rw [funext fun s ↦ deriv_snd_piecewiseBicubic_eq (f := f) (fx := fx) (fy := fy) (fxy := fxy)
     hy s p.2, deriv_piecewiseHermite_basis_sum hx]; rfl
+
 /-- Existence of the mixed partial derivative $\partial_x (\partial_y S)$ on `ℝ × ℝ`. -/
 theorem differentiable_deriv_snd_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y)
     (p : ℝ × ℝ) :
@@ -577,17 +631,20 @@ theorem differentiable_deriv_snd_piecewiseBicubic (hx : StrictMono x) (hy : Stri
       p.1 := by
   rw [funext fun s ↦ deriv_snd_piecewiseBicubic_eq (f := f) (fx := fx) (fy := fy) (fxy := fxy)
     hy s p.2]; exact differentiable_piecewiseHermite hx _ _ p.1
+
 /-- Existence of the mixed partial derivative $\partial_y (\partial_x S)$ on `ℝ × ℝ`. -/
 theorem differentiable_deriv_fst_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y)
     (p : ℝ × ℝ) :
     DifferentiableAt ℝ (fun t ↦ deriv (fun s ↦ piecewiseBicubic x y f fx fy fxy (s, t)) p.1)
       p.2 := (hasDerivAt_deriv_fst_piecewiseBicubic hx hy p).differentiableAt
+
 /-- **Mixed Partial Symmetry**: $\partial_x (\partial_y S) = \partial_y (\partial_x S)$. -/
 theorem deriv_mixed_xy_piecewiseBicubic_eq_yx (hx : StrictMono x) (hy : StrictMono y)
     (p : ℝ × ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ piecewiseBicubic x y f fx fy fxy (s, t)) p.2) p.1 =
       deriv (fun t ↦ deriv (fun s ↦ piecewiseBicubic x y f fx fy fxy (s, t)) p.1) p.2 := by
   rw [deriv_mixed_xy_eq_sum hx hy, (hasDerivAt_deriv_fst_piecewiseBicubic hx hy p).deriv]
+
 /-- **Global Continuity of the Mixed Partial Derivative** $\partial_x (\partial_y S)$. -/
 theorem continuous_deriv_mixed_piecewiseBicubic (hx : StrictMono x) (hy : StrictMono y) :
     Continuous (fun p : ℝ × ℝ ↦
@@ -602,40 +659,48 @@ theorem continuous_deriv_mixed_piecewiseBicubic (hx : StrictMono x) (hy : Strict
       continuous_snd).mul
     ((contDiff_one_piecewiseHermite hx).continuous_deriv_one.comp
       continuous_fst))
+
 /-- Horizontal grid-line value slice $s \mapsto S(s, y_j)$. -/
 @[simp] theorem piecewiseBicubic_slice_y (hy : StrictMono y) (j : Fin (Ny + 2)) (s : ℝ) :
     piecewiseBicubic x y f fx fy fxy (s, y j) =
       piecewiseHermite x (fun i ↦ f i j) (fun i ↦ fx i j) s := by
   simp [piecewiseBicubic_apply, piecewiseHermite_node hy]
+
 /-- Vertical grid-line value slice $t \mapsto S(x_i, t)$. -/
 @[simp] theorem piecewiseBicubic_slice_x (hx : StrictMono x) (i : Fin (Nx + 2)) (t : ℝ) :
     piecewiseBicubic x y f fx fy fxy (x i, t) = piecewiseHermite y (f i) (fy i) t := by
   simp [piecewiseBicubic_apply, piecewiseHermite_node hx]
+
 /-- Horizontal grid-line normal-derivative slice $s \mapsto \partial_y S(s, y_j)$. -/
 theorem deriv_snd_piecewiseBicubic_slice_y (hy : StrictMono y) (j : Fin (Ny + 2)) (s : ℝ) :
     deriv (fun t ↦ piecewiseBicubic x y f fx fy fxy (s, t)) (y j) =
       piecewiseHermite x (fun i ↦ fy i j) (fun i ↦ fxy i j) s := by
   rw [deriv_snd_piecewiseBicubic_eq hy s (y j)]; simp [deriv_piecewiseHermite_node hy]
+
 /-- Vertical grid-line normal-derivative slice $t \mapsto \partial_x S(x_i, t)$. -/
 theorem deriv_fst_piecewiseBicubic_slice_x (hx : StrictMono x) (i : Fin (Nx + 2)) (t : ℝ) :
     deriv (fun s ↦ piecewiseBicubic x y f fx fy fxy (s, t)) (x i) =
       piecewiseHermite y (fx i) (fxy i) t := by
   simp only [piecewiseBicubic_apply]; exact deriv_piecewiseHermite_node hx _ _ i
+
 /-- Nodal value interpolation $S(x_i, y_j) = f_{i,j}$ at `(i, j)`. -/
 theorem piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     piecewiseBicubic x y f fx fy fxy (x i, y j) = f i j := by
   rw [piecewiseBicubic_slice_y hy]; exact piecewiseHermite_node hx _ _ i
+
 /-- Nodal `x`-partial derivative interpolation $\partial_x S(x_i, y_j) = f^x_{i,j}$. -/
 theorem deriv_fst_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     deriv (fun s ↦ piecewiseBicubic x y f fx fy fxy (s, y j)) (x i) = fx i j := by
   rw [deriv_fst_piecewiseBicubic_slice_x hx]; exact piecewiseHermite_node hy _ _ j
+
 /-- Nodal `y`-partial derivative interpolation $\partial_y S(x_i, y_j) = f^y_{i,j}$. -/
 theorem deriv_snd_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     deriv (fun t ↦ piecewiseBicubic x y f fx fy fxy (x i, t)) (y j) = fy i j := by
   rw [deriv_snd_piecewiseBicubic_slice_y hy]; exact piecewiseHermite_node hx _ _ i
+
 /-- Nodal mixed partial derivative $\partial_x \partial_y S(x_i, y_j) = f^{xy}_{i,j}$. -/
 theorem deriv_mixed_xy_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
@@ -643,6 +708,7 @@ theorem deriv_mixed_xy_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMon
       fxy i j := by
   rw [funext (deriv_snd_piecewiseBicubic_slice_y hy j)]
   exact deriv_piecewiseHermite_node hx _ _ i
+
 /-- Nodal mixed partial derivative $\partial_y \partial_x S(x_i, y_j) = f^{xy}_{i,j}$. -/
 theorem deriv_mixed_yx_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
@@ -650,6 +716,7 @@ theorem deriv_mixed_yx_piecewiseBicubic_node (hx : StrictMono x) (hy : StrictMon
       fxy i j := by
   rw [funext (deriv_fst_piecewiseBicubic_slice_x hx i)]
   exact deriv_piecewiseHermite_node hy _ _ j
+
 private def horizThreeSlope {Nx Ny : ℕ} (x : Fin (Nx + 2) → ℝ)
     (f fx fy fxy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ) : Prop :=
   ∀ (j : Fin (Ny + 2)) (i : Fin Nx),
@@ -657,6 +724,7 @@ private def horizThreeSlope {Nx Ny : ℕ} (x : Fin (Nx + 2) → ℝ)
         interiorAlpha x i * fx i.succ.succ j + interiorBeta x i * fx i.castSucc.castSucc j) ∧
       (fxy i.succ.castSucc j = interiorGamma x (fun k ↦ fy k j) i +
         interiorAlpha x i * fxy i.succ.succ j + interiorBeta x i * fxy i.castSucc.castSucc j)
+
 private lemma horiz_threeSlope_of_contDiffOn_two (hx : StrictMono x) (hy : StrictMono y)
     (hc2 : ContDiffOn ℝ 2 (piecewiseBicubic x y f fx fy fxy)
       (Icc (x 0) (x (Fin.last (Nx + 1))) ×ˢ Icc (y 0) (y (Fin.last (Ny + 1))))) :
@@ -680,6 +748,7 @@ private lemma horiz_threeSlope_of_contDiffOn_two (hx : StrictMono x) (hy : Stric
   · obtain ⟨_, h1, _, h2⟩ := hcell (Fin.last Ny) i; rw [Fin.succ_last] at h1 h2
     exact ⟨sub_eq_zero.mp h1, sub_eq_zero.mp h2⟩
   · obtain ⟨h1, _, h2, _⟩ := hcell s i; exact ⟨sub_eq_zero.mp h1, sub_eq_zero.mp h2⟩
+
 private lemma swap_contDiffOn_two (hx : StrictMono x) (hy : StrictMono y)
     (hc2 : ContDiffOn ℝ 2 (piecewiseBicubic x y f fx fy fxy)
       (Icc (x 0) (x (Fin.last (Nx + 1))) ×ˢ Icc (y 0) (y (Fin.last (Ny + 1))))) :
@@ -690,6 +759,7 @@ private lemma swap_contDiffOn_two (hx : StrictMono x) (hy : StrictMono y)
       (fun j i ↦ fx i j) (fun j i ↦ fxy i j) = (piecewiseBicubic x y f fx fy fxy) ∘ Prod.swap from
     funext fun p : ℝ × ℝ ↦ (piecewiseBicubic_swap x y f fx fy fxy hx hy p.swap).symm]
   exact hc2.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn fun p hp ↦ ⟨hp.2, hp.1⟩
+
 private lemma contDiff_two_of_directional_threeSlope (hx : StrictMono x) (hy : StrictMono y)
     (ha : horizThreeSlope x f fx fy fxy) (hb : horizThreeSlope y (fun j i ↦ f i j)
       (fun j i ↦ fy i j) (fun j i ↦ fx i j) (fun j i ↦ fxy i j)) :
@@ -724,6 +794,7 @@ private lemma contDiff_two_of_directional_threeSlope (hx : StrictMono x) (hy : S
       ((contDiff_two_clampedCubicSpline hx 0 1 0).comp contDiff_fst))).add
     (((hD (Fin.last (Nx + 1))).comp contDiff_snd).mul
       ((contDiff_two_clampedCubicSpline hx 0 0 1).comp contDiff_fst))
+
 /-- Equivalence between global `ContDiff ℝ 2` and grid-domain `ContDiffOn ℝ 2`. -/
 theorem contDiff_two_piecewiseBicubic_iff_contDiffOn (hx : StrictMono x) (hy : StrictMono y) :
     ContDiff ℝ 2 (piecewiseBicubic x y f fx fy fxy) ↔
@@ -732,6 +803,7 @@ theorem contDiff_two_piecewiseBicubic_iff_contDiffOn (hx : StrictMono x) (hy : S
   ⟨ContDiff.contDiffOn, fun hc2 ↦ contDiff_two_of_directional_threeSlope hx hy
     (horiz_threeSlope_of_contDiffOn_two hx hy hc2)
     (horiz_threeSlope_of_contDiffOn_two hy hx (swap_contDiffOn_two hx hy hc2))⟩
+
 /-- **Directional Three-Slope Characterization of `ContDiff ℝ 2`** for `piecewiseBicubic`. -/
 theorem contDiff_two_piecewiseBicubic_iff (hx : StrictMono x) (hy : StrictMono y) :
     ContDiff ℝ 2 (piecewiseBicubic x y f fx fy fxy) ↔ (∀ (j : Fin (Ny + 2)) (i : Fin Nx),
@@ -759,20 +831,26 @@ variable {Nx Ny : ℕ} (x : Fin (Nx + 2) → ℝ) (y : Fin (Ny + 2) → ℝ)
 /-- Nodal `x`-slopes `fx` of the clamped $C^2$ bicubic spline along horizontal grid lines. -/
 def clampedBicubicFx : Fin (Nx + 2) → Fin (Ny + 2) → ℝ :=
   fun i j ↦ clampedSlopes x (fun k ↦ f k j) (fx0 j) (fxN j) i
+
 theorem clampedBicubicFx_def : clampedBicubicFx x f fx0 fxN =
     fun i j ↦ clampedSlopes x (fun k ↦ f k j) (fx0 j) (fxN j) i := by rfl
+
 /-- Nodal `y`-slopes `fy` of the clamped $C^2$ bicubic spline along vertical grid lines. -/
 def clampedBicubicFy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ :=
   fun i j ↦ clampedSlopes y (f i) (fy0 i) (fyN i) j
+
 theorem clampedBicubicFy_def :
     clampedBicubicFy y f fy0 fyN = fun i j ↦ clampedSlopes y (f i) (fy0 i) (fyN i) j := by rfl
+
 /-- Nodal twists `fxy` of the clamped $C^2$ bicubic spline solved first in `x` and then in `y`. -/
 def clampedBicubicFxy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ :=
   fun i j ↦ clampedSlopes y (clampedBicubicFx x f fx0 fxN i)
     (clampedSlopes x fy0 fxy00 fxyN0 i) (clampedSlopes x fyN fxy0N fxyNN i) j
+
 theorem clampedBicubicFxy_def : clampedBicubicFxy x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN =
     fun i j ↦ clampedSlopes y (clampedBicubicFx x f fx0 fxN i)
       (clampedSlopes x fy0 fxy00 fxyN0 i) (clampedSlopes x fyN fxy0N fxyNN i) j := by rfl
+
 /-- **Commutation of Clamped Bicubic Twist Computation (`x`-then-`y` equals `y`-then-`x`)**. -/
 theorem clampedBicubicFxy_eq_swap (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     clampedBicubicFxy x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN i j =
@@ -783,10 +861,12 @@ theorem clampedBicubicFxy_eq_swap (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     clampedSlopes_decomp y, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
   rw [Finset.sum_comm]
   simp only [← mul_assoc, mul_comm (clampedSlopesLinear y _ j) (clampedSlopesLinear x _ i)]; ring
+
 /-- Global clamped $C^2$ bicubic spline surface from grid values, normal slopes, and twists. -/
 def clampedBicubicSpline : ℝ × ℝ → ℝ :=
   piecewiseBicubic x y f (clampedBicubicFx x f fx0 fxN) (clampedBicubicFy y f fy0 fyN)
     (clampedBicubicFxy x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN)
+
 theorem clampedBicubicSpline_def :
     clampedBicubicSpline x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN =
       piecewiseBicubic x y f (clampedBicubicFx x f fx0 fxN) (clampedBicubicFy y f fy0 fyN)
@@ -814,17 +894,20 @@ theorem contDiff_two_clampedBicubicSpline (hx : StrictMono x) (hy : StrictMono y
       (contDiff_two_clampedCubicSpline hy _ _ _) j
   · exact (contDiff_two_piecewiseHermite_iff hy _ _).mp
       (contDiff_two_clampedCubicSpline hy _ _ _) j
+
 /-- Nodal value interpolation of `clampedBicubicSpline` at `(x i, y j)`. -/
 @[simp] theorem clampedBicubicSpline_node (hx : StrictMono x) (hy : StrictMono y)
     (i : Fin (Nx + 2)) (j : Fin (Ny + 2)) :
     clampedBicubicSpline x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN (x i, y j) = f i j := by
   rw [clampedBicubicSpline_def]; exact piecewiseBicubic_node hx hy i j
+
 private def clampedDerivsSpec (fx fy fxy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ) : Prop :=
   ContDiff ℝ 2 (piecewiseBicubic x y f fx fy fxy) ∧
     (∀ j, fx 0 j = fx0 j ∧ fx (Fin.last (Nx + 1)) j = fxN j) ∧
     (∀ i, fy i 0 = fy0 i ∧ fy i (Fin.last (Ny + 1)) = fyN i) ∧
     fxy 0 0 = fxy00 ∧ fxy (Fin.last (Nx + 1)) 0 = fxyN0 ∧
     fxy 0 (Fin.last (Ny + 1)) = fxy0N ∧ fxy (Fin.last (Nx + 1)) (Fin.last (Ny + 1)) = fxyNN
+
 private lemma clamped_derivs_eq_iff {fx fy fxy : Fin (Nx + 2) → Fin (Ny + 2) → ℝ}
     (hx : StrictMono x) (hy : StrictMono y) :
     clampedDerivsSpec (x := x) (y := y) (f := f) (fx0 := fx0) (fxN := fxN) (fy0 := fy0)
@@ -857,6 +940,7 @@ private lemma clamped_derivs_eq_iff {fx fy fxy : Fin (Nx + 2) → Fin (Ny + 2) �
     refine ⟨contDiff_two_clampedBicubicSpline hx hy, fun _ ↦ ?_, fun _ ↦ ?_, ?_, ?_, ?_, ?_⟩ <;>
       simp [clampedBicubicFx_def, clampedBicubicFy_def, clampedBicubicFxy_def,
         clampedSlopes_zero, clampedSlopes_last, hx, hy]
+
 /-- **Clamped $C^2$ Bicubic Spline Surface Unisolvence** for `(fx, fy, fxy)`. -/
 theorem existsUnique_clampedBicubicDerivs (hx : StrictMono x) (hy : StrictMono y) :
     ∃! d : (Fin (Nx + 2) → Fin (Ny + 2) → ℝ) ×
@@ -871,6 +955,7 @@ theorem existsUnique_clampedBicubicDerivs (hx : StrictMono x) (hy : StrictMono y
       clampedBicubicFxy x y f fx0 fxN fy0 fyN fxy00 fxyN0 fxy0N fxyNN),
     (clamped_derivs_eq_iff hx hy).mpr ⟨rfl, rfl, rfl⟩,
     fun ⟨_, _, _⟩ hd ↦ by obtain ⟨rfl, rfl, rfl⟩ := (clamped_derivs_eq_iff hx hy).mp hd; rfl⟩
+
 /-- **Clamped Bicubic Polynomial Reproduction** of `bicubicPolyEval c` on `ℝ × ℝ`. -/
 theorem bicubicPolyEval_eq_clampedBicubicSpline (hx : StrictMono x) (hy : StrictMono y)
     (c : Fin 4 → Fin 4 → ℝ) (p : ℝ × ℝ) :

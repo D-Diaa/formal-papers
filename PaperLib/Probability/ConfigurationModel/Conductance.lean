@@ -72,6 +72,7 @@ theorem simpleCutCount_def (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset 
 
 @[simp] theorem simpleCutCount_empty (G : SimpleGraph V) [DecidableRel G.Adj] :
     simpleCutCount G (∅ : Finset V) = 0 := by simp [simpleCutCount]
+
 @[simp] theorem simpleCutCount_univ (G : SimpleGraph V) [DecidableRel G.Adj] :
     simpleCutCount G (Finset.univ : Finset V) = 0 := by simp [simpleCutCount]
 
@@ -1402,6 +1403,7 @@ def splitConfigEquiv {V : Type*} {d : V → ℕ} (hd : ∀ v, 3 ≤ d v) :
 @[simp] theorem splitConfigEquiv_apply {V : Type*} {d : V → ℕ} (hd : ∀ v, 3 ≤ d v)
     (C : Configuration (splitDegree d)) (x : Stub d) :
     splitConfigEquiv hd C x = splitStubEquiv hd (C ((splitStubEquiv hd).symm x)) := rfl
+
 @[simp] theorem splitConfigEquiv_symm_apply {V : Type*} {d : V → ℕ} (hd : ∀ v, 3 ≤ d v)
     (C : Configuration d) (x : Stub (splitDegree d)) :
     (splitConfigEquiv hd).symm C x = (splitStubEquiv hd).symm (C (splitStubEquiv hd x)) := rfl

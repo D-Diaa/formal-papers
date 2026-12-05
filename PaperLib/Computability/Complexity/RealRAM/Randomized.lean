@@ -188,24 +188,34 @@ def RandStmt.IsDeterministic : RandStmt → Prop
   | .forLoop _ _ body | .whileBounded _ _ body => body.IsDeterministic
 
 @[simp] theorem RandStmt.isDeterministic_skip : RandStmt.skip.IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_setI (d : ℕ) (e : IntExpr) :
     (RandStmt.setI d e).IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_setIFloor (d : ℕ) (e : RealExpr) :
     (RandStmt.setIFloor d e).IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_setR (d : ℕ) (e : RealExpr) :
     (RandStmt.setR d e).IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_setArrI (a : ℕ) (idx val : IntExpr) :
     (RandStmt.setArrI a idx val).IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_setArrR (a : ℕ) (idx : IntExpr) (val : RealExpr) :
     (RandStmt.setArrR a idx val).IsDeterministic := by trivial
+
 @[simp] theorem RandStmt.isDeterministic_sampleUnif (d : ℕ) (lo hi : RealExpr) :
     ¬ (RandStmt.sampleUnif d lo hi).IsDeterministic := by intro h; exact h
+
 @[simp] theorem RandStmt.isDeterministic_seq (s₁ s₂ : RandStmt) :
     (RandStmt.seq s₁ s₂).IsDeterministic ↔ s₁.IsDeterministic ∧ s₂.IsDeterministic := by rfl
+
 @[simp] theorem RandStmt.isDeterministic_ite (c : BoolExpr) (s₁ s₂ : RandStmt) :
     (RandStmt.ite c s₁ s₂).IsDeterministic ↔ s₁.IsDeterministic ∧ s₂.IsDeterministic := by rfl
+
 @[simp] theorem RandStmt.isDeterministic_forLoop (idx : ℕ) (b : IntExpr) (body : RandStmt) :
     (RandStmt.forLoop idx b body).IsDeterministic ↔ body.IsDeterministic := by rfl
+
 @[simp] theorem RandStmt.isDeterministic_whileBounded (m : IntExpr) (c : BoolExpr)
     (body : RandStmt) :
     (RandStmt.whileBounded m c body).IsDeterministic ↔ body.IsDeterministic := by rfl
@@ -237,10 +247,15 @@ theorem RandMem.init_def : RandMem.init imem rmem iarr rarr = ⟨imem, rmem, iar
   rfl
 
 @[simp] theorem RandMem.init_imem : (RandMem.init imem rmem iarr rarr).imem = imem := by rfl
+
 @[simp] theorem RandMem.init_rmem : (RandMem.init imem rmem iarr rarr).rmem = rmem := by rfl
+
 @[simp] theorem RandMem.init_iarr : (RandMem.init imem rmem iarr rarr).iarr = iarr := by rfl
+
 @[simp] theorem RandMem.init_rarr : (RandMem.init imem rmem iarr rarr).rarr = rarr := by rfl
+
 @[simp] theorem RandMem.init_randIdx : (RandMem.init imem rmem iarr rarr).randIdx = 0 := by rfl
+
 @[simp] theorem RandMem.init_steps : (RandMem.init imem rmem iarr rarr).steps = 0 := by rfl
 
 end RandMemAPI
@@ -268,17 +283,24 @@ def evalInt : IntExpr → RandMem → ℤ
   | .mod e₁ e₂, m => evalInt e₁ m % evalInt e₂ m
 
 @[simp] theorem evalInt_const (z : ℤ) (m : RandMem) : evalInt (.const z) m = z := by rfl
+
 @[simp] theorem evalInt_var (k : ℕ) (m : RandMem) : evalInt (.var k) m = m.imem k := by rfl
+
 @[simp] theorem evalInt_arr (a : ℕ) (idx : IntExpr) (m : RandMem) :
     evalInt (.arr a idx) m = m.iarr a (evalInt idx m) := by rfl
+
 @[simp] theorem evalInt_add (e₁ e₂ : IntExpr) (m : RandMem) :
     evalInt (.add e₁ e₂) m = evalInt e₁ m + evalInt e₂ m := by rfl
+
 @[simp] theorem evalInt_sub (e₁ e₂ : IntExpr) (m : RandMem) :
     evalInt (.sub e₁ e₂) m = evalInt e₁ m - evalInt e₂ m := by rfl
+
 @[simp] theorem evalInt_mul (e₁ e₂ : IntExpr) (m : RandMem) :
     evalInt (.mul e₁ e₂) m = evalInt e₁ m * evalInt e₂ m := by rfl
+
 @[simp] theorem evalInt_div (e₁ e₂ : IntExpr) (m : RandMem) :
     evalInt (.div e₁ e₂) m = evalInt e₁ m / evalInt e₂ m := by rfl
+
 @[simp] theorem evalInt_mod (e₁ e₂ : IntExpr) (m : RandMem) :
     evalInt (.mod e₁ e₂) m = evalInt e₁ m % evalInt e₂ m := by rfl
 
@@ -303,19 +325,27 @@ noncomputable def evalReal : RealExpr → RandMem → ℝ
   | .sqrt e, m => Real.sqrt (evalReal e m)
 
 @[simp] theorem evalReal_qConst (q : ℚ) (m : RandMem) : evalReal (.qConst q) m = (q : ℝ) := by rfl
+
 @[simp] theorem evalReal_ofInt (e : IntExpr) (m : RandMem) :
     evalReal (.ofInt e) m = (evalInt e m : ℝ) := by rfl
+
 @[simp] theorem evalReal_var (k : ℕ) (m : RandMem) : evalReal (.var k) m = m.rmem k := by rfl
+
 @[simp] theorem evalReal_arr (a : ℕ) (idx : IntExpr) (m : RandMem) :
     evalReal (.arr a idx) m = m.rarr a (evalInt idx m) := by rfl
+
 @[simp] theorem evalReal_add (e₁ e₂ : RealExpr) (m : RandMem) :
     evalReal (.add e₁ e₂) m = evalReal e₁ m + evalReal e₂ m := by rfl
+
 @[simp] theorem evalReal_sub (e₁ e₂ : RealExpr) (m : RandMem) :
     evalReal (.sub e₁ e₂) m = evalReal e₁ m - evalReal e₂ m := by rfl
+
 @[simp] theorem evalReal_mul (e₁ e₂ : RealExpr) (m : RandMem) :
     evalReal (.mul e₁ e₂) m = evalReal e₁ m * evalReal e₂ m := by rfl
+
 @[simp] theorem evalReal_div (e₁ e₂ : RealExpr) (m : RandMem) :
     evalReal (.div e₁ e₂) m = evalReal e₁ m / evalReal e₂ m := by rfl
+
 @[simp] theorem evalReal_sqrt (e : RealExpr) (m : RandMem) :
     evalReal (.sqrt e) m = Real.sqrt (evalReal e m) := by rfl
 
@@ -337,15 +367,20 @@ noncomputable def evalBool : BoolExpr → RandMem → Bool
   | .and a b, m => evalBool a m && evalBool b m
 
 @[simp] theorem evalBool_bTrue (m : RandMem) : evalBool .bTrue m = true := by rfl
+
 @[simp] theorem evalBool_iEq (a b : IntExpr) (m : RandMem) :
     evalBool (.iEq a b) m = decide (evalInt a m = evalInt b m) := by rfl
+
 @[simp] theorem evalBool_iLt (a b : IntExpr) (m : RandMem) :
     evalBool (.iLt a b) m = decide (evalInt a m < evalInt b m) := by rfl
+
 @[simp] theorem evalBool_rLt (a b : RealExpr) (m : RandMem) :
     evalBool (.rLt a b) m = @decide (evalReal a m < evalReal b m) (Classical.propDecidable _) := by
   rfl
+
 @[simp] theorem evalBool_not (b : BoolExpr) (m : RandMem) :
     evalBool (.not b) m = !(evalBool b m) := by rfl
+
 @[simp] theorem evalBool_and (a b : BoolExpr) (m : RandMem) :
     evalBool (.and a b) m = (evalBool a m && evalBool b m) := by rfl
 
@@ -448,21 +483,26 @@ noncomputable def execStmt : RandStmt → RandMem → (ℕ → ℝ) → RandMem
       { m with steps := m.steps + 1 }
 
 @[simp] theorem execStmt_skip (m : RandMem) (ω : ℕ → ℝ) : execStmt .skip m ω = m := by rfl
+
 @[simp] theorem execStmt_setI (dst : ℕ) (e : IntExpr) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.setI dst e) m ω =
       { m with imem := Function.update m.imem dst (evalInt e m), steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_setIFloor (dst : ℕ) (e : RealExpr) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.setIFloor dst e) m ω =
       { m with imem := Function.update m.imem dst ⌊evalReal e m⌋, steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_setR (dst : ℕ) (e : RealExpr) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.setR dst e) m ω =
       { m with rmem := Function.update m.rmem dst (evalReal e m), steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_setArrI (a : ℕ) (idx val : IntExpr) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.setArrI a idx val) m ω =
       { m with
           iarr := Function.update m.iarr a
             (Function.update (m.iarr a) (evalInt idx m) (evalInt val m)),
           steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_setArrR (a : ℕ) (idx : IntExpr) (val : RealExpr) (m : RandMem)
     (ω : ℕ → ℝ) :
     execStmt (.setArrR a idx val) m ω =
@@ -470,24 +510,29 @@ noncomputable def execStmt : RandStmt → RandMem → (ℕ → ℝ) → RandMem
           rarr := Function.update m.rarr a
             (Function.update (m.rarr a) (evalInt idx m) (evalReal val m)),
           steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_sampleUnif (dst : ℕ) (lo hi : RealExpr) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.sampleUnif dst lo hi) m ω =
       { m with
           rmem := Function.update m.rmem dst
             (evalReal lo m + (evalReal hi m - evalReal lo m) * ω m.randIdx),
           randIdx := m.randIdx + 1, steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_seq (s₁ s₂ : RandStmt) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.seq s₁ s₂) m ω = execStmt s₂ (execStmt s₁ m ω) ω := by rfl
+
 @[simp] theorem execStmt_ite (cond : BoolExpr) (s₁ s₂ : RandStmt) (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.ite cond s₁ s₂) m ω =
       if evalBool cond m then execStmt s₁ { m with steps := m.steps + 1 } ω
       else execStmt s₂ { m with steps := m.steps + 1 } ω := by
   simp [execStmt]
+
 @[simp] theorem execStmt_forLoop (idx : ℕ) (bound : IntExpr) (body : RandStmt) (m : RandMem)
     (ω : ℕ → ℝ) :
     execStmt (.forLoop idx bound body) m ω =
       execForLoop (fun m' ↦ execStmt body m' ω) idx (evalInt bound m).toNat 0
         { m with steps := m.steps + 1 } := by rfl
+
 @[simp] theorem execStmt_whileBounded (maxIter : IntExpr) (cond : BoolExpr) (body : RandStmt)
     (m : RandMem) (ω : ℕ → ℝ) :
     execStmt (.whileBounded maxIter cond body) m ω =

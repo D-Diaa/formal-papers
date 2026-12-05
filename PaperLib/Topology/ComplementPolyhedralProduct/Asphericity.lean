@@ -121,13 +121,16 @@ lemma isAsphericalPair_def {X : Type u} [TopologicalSpace X] (B : Set X) :
 /-- An aspherical pair $(X, B)$ has a path-connected ambient space $X$. -/
 theorem IsAsphericalPair.pathConnectedSpace {X : Type u} [TopologicalSpace X] {B : Set X}
     (h : IsAsphericalPair B) : PathConnectedSpace X := by exact h.1
+
 /-- Every point of the ambient space $X$ of an aspherical pair $(X, B)$ is aspherical. -/
 theorem IsAsphericalPair.isAspherical {X : Type u} [TopologicalSpace X] {B : Set X}
     (h : IsAsphericalPair B) (x : X) : TauCeti.IsAspherical X x := by exact h.2.1 x
+
 /-- Every basepoint $b \in B$ of an aspherical pair $(X, B)$ has trivial $\pi_{n+2}(B, b)$. -/
 theorem IsAsphericalPair.subsingleton_homotopyGroup {X : Type u} [TopologicalSpace X] {B : Set X}
     (h : IsAsphericalPair B) (b : B) (n : ℕ) : Subsingleton (π_ (n + 2) B b) := by
   exact h.2.2.1 b n
+
 /-- In an aspherical pair $(X, B)$, $B \hookrightarrow X$ injects on $\pi_1$ at all $b \in B$. -/
 theorem IsAsphericalPair.injective_homotopyGroup_map {X : Type u} [TopologicalSpace X] {B : Set X}
     (h : IsAsphericalPair B) (b : B) :

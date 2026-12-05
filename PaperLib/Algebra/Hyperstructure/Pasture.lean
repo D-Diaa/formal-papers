@@ -42,12 +42,15 @@ symmetric, multiplicatively invariant ternary nullset):
 
 - `PaperLib.Hyperstructure.Pasture`: typeclass for Baker--Lorscheid pastures.
 - `PaperLib.Hyperstructure.PastureHom`: bundled morphisms of pastures (`P₁ →ₚ P₂`).
+- `PaperLib.Hyperstructure.PastureHom.ofNullset`: constructor for pasture morphisms from
+  multiplicativity and nullset preservation (deriving negation preservation automatically).
 - `PaperLib.Hyperstructure.PastureCat`: the bundled concrete category of pastures.
 - `PaperLib.Hyperstructure.Pasture.ofField`,
   `PaperLib.Hyperstructure.Pasture.ofKrasnerHyperfield`: canonical pastures associated to fields
   and Krasner hyperfields.
 - `PaperLib.Hyperstructure.Pasture.F1Pm`, `PaperLib.Hyperstructure.Pasture.KrasnerTwo`:
-  canonical finite pastures (initial and terminal objects in `PastureCat`).
+  canonical finite pastures, with canonical morphisms `F1Pm.toPasture` and
+  `KrasnerTwo.fromPasture`.
 
 ## Main results
 
@@ -56,8 +59,6 @@ symmetric, multiplicatively invariant ternary nullset):
   `PaperLib.Hyperstructure.Pasture.mul_neg`, `PaperLib.Hyperstructure.Pasture.neg_inv`,
   `PaperLib.Hyperstructure.Pasture.neg_eq_zero`: `S₃`-symmetry of the nullset and multiplicative
   sign laws.
-- `PaperLib.Hyperstructure.PastureHom.ofNullset`: automatic negation preservation from
-  multiplicativity and nullset preservation.
 - `PaperLib.Hyperstructure.Pasture.F1Pm.hom_unique`,
   `PaperLib.Hyperstructure.Pasture.KrasnerTwo.hom_unique`: universal initial and terminal
   properties of `𝔽₁^±` and `𝕂`.

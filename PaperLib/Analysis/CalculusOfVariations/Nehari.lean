@@ -56,18 +56,22 @@ section NehariInfimum
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The *Nehari infimum* `inf_{u ∈ nehariManifold φ} φ u` of a functional `φ : E → ℝ`. -/
 noncomputable def nehariInfimum (φ : E → ℝ) : ℝ := sInf (φ '' nehariManifold φ)
+
 /-- Definitional equality for `TauCeti.nehariInfimum`. -/
 theorem nehariInfimum_def (φ : E → ℝ) : nehariInfimum φ = sInf (φ '' nehariManifold φ) := rfl
+
 /-- Under `BddBelow (φ '' nehariManifold φ)`, `TauCeti.nehariInfimum φ ≤ φ u` for every
 `u ∈ TauCeti.nehariManifold φ`. -/
 theorem nehariInfimum_le {φ : E → ℝ} (hbdd : BddBelow (φ '' nehariManifold φ)) {u : E}
     (hu : u ∈ nehariManifold φ) : nehariInfimum φ ≤ φ u :=
   csInf_le hbdd (mem_image_of_mem φ hu)
+
 /-- When `TauCeti.nehariManifold φ` is nonempty, any uniform lower bound `M ≤ φ u` on
 `TauCeti.nehariManifold φ` bounds `TauCeti.nehariInfimum φ` from below. -/
 theorem le_nehariInfimum {φ : E → ℝ} (hne : (nehariManifold φ).Nonempty) {M : ℝ}
     (hM : ∀ u ∈ nehariManifold φ, M ≤ φ u) : M ≤ nehariInfimum φ :=
   le_csInf (hne.image φ) <| by rintro _ ⟨u, hu, rfl⟩; exact hM u hu
+
 /-- When `TauCeti.nehariManifold φ` is nonempty and `φ '' nehariManifold φ` is bounded below,
 `M ≤ TauCeti.nehariInfimum φ` holds if and only if `M ≤ φ u` for all `u ∈ nehariManifold φ`. -/
 theorem le_nehariInfimum_iff {φ : E → ℝ} (hne : (nehariManifold φ).Nonempty)

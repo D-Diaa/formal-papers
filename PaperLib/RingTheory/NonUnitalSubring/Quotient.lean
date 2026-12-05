@@ -99,6 +99,7 @@ theorem toNonUnitalSubringOrderEmbedding_def :
       { toFun := toNonUnitalSubring
         inj' := toNonUnitalSubring_injective
         map_rel_iff' := toNonUnitalSubring_le_iff } := rfl
+
 /-- Evaluating `toNonUnitalSubringOrderEmbedding` at `I` returns `I.toNonUnitalSubring`. -/
 @[simp] theorem toNonUnitalSubringOrderEmbedding_apply (I : TwoSidedIdeal R) :
     toNonUnitalSubringOrderEmbedding I = I.toNonUnitalSubring := rfl
@@ -379,6 +380,7 @@ theorem toSupQuotient_def (S : NonUnitalSubring A) (I : TwoSidedIdeal A) :
       (TwoSidedIdeal.Quotient.mk
         (I.comap (NonUnitalSubringClass.subtype (S ⊔ I.toNonUnitalSubring)))).comp
         (NonUnitalSubring.inclusion le_sup_left) := rfl
+
 /-- Evaluating `S.toSupQuotient I` at `s : S` yields the coset of `s` inside
 `(S ⊔ I.toNonUnitalSubring) ⧸ I|_{S ⊔ I}`. -/
 @[simp, grind =] theorem toSupQuotient_apply (S : NonUnitalSubring A) (I : TwoSidedIdeal A)

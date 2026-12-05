@@ -182,20 +182,26 @@ variable {𝕜} {a : ι → E} {bDual : ι → StrongDual 𝕜 E} {S : E ≃L[�
 lemma isUnconditionalApproxFrameWith_def :
     IsUnconditionalApproxFrameWith 𝕜 a bDual S ↔
       ∀ x : E, HasSum (fun i : ι ↦ bDual i x • a i) (S x) := Iff.rfl
+
 @[simp, grind =] lemma isUnconditionalApproxFrameWith_iff :
     IsUnconditionalApproxFrameWith 𝕜 a bDual S ↔
       ∀ x : E, HasSum (fun i : ι ↦ bDual i x • a i) (S x) := Iff.rfl
+
 lemma IsUnconditionalApproxFrameWith.hasSum
     (hf : IsUnconditionalApproxFrameWith 𝕜 a bDual S) (x : E) :
     HasSum (fun i : ι ↦ bDual i x • a i) (S x) := hf x
+
 lemma IsUnconditionalApproxFrameWith.summable
     (hf : IsUnconditionalApproxFrameWith 𝕜 a bDual S) (x : E) :
     Summable (fun i : ι ↦ bDual i x • a i) := ⟨S x, hf x⟩
+
 lemma IsUnconditionalApproxFrameWith.isUnconditionalApproxFrame
     (hf : IsUnconditionalApproxFrameWith 𝕜 a bDual S) :
     IsUnconditionalApproxFrame 𝕜 a bDual := ⟨S, hf⟩
+
 lemma isUnconditionalApproxFrame_def : IsUnconditionalApproxFrame 𝕜 a bDual ↔
     ∃ S : E ≃L[𝕜] E, IsUnconditionalApproxFrameWith 𝕜 a bDual S := Iff.rfl
+
 @[simp, grind =] lemma isUnconditionalApproxFrame_iff :
     IsUnconditionalApproxFrame 𝕜 a bDual ↔
       ∃ S : E ≃L[𝕜] E, IsUnconditionalApproxFrameWith 𝕜 a bDual S := Iff.rfl
@@ -333,25 +339,32 @@ lemma isPApproxBessel_def : IsPApproxBessel 𝕜 p a bDual ↔
     (∃ Θ : E →L[𝕜] lp (fun _ : ι ↦ 𝕜) p, ∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∃ T : lp (fun _ : ι ↦ 𝕜) p →L[𝕜] E,
         ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (T c) := Iff.rfl
+
 @[simp, grind =] lemma isPApproxBessel_iff : IsPApproxBessel 𝕜 p a bDual ↔
     (∃ Θ : E →L[𝕜] lp (fun _ : ι ↦ 𝕜) p, ∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∃ T : lp (fun _ : ι ↦ 𝕜) p →L[𝕜] E,
         ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (T c) := Iff.rfl
+
 lemma isPApproxSchauderFrame_def : IsPApproxSchauderFrame 𝕜 p a bDual ↔
     IsPApproxBessel 𝕜 p a bDual ∧ IsUnconditionalApproxFrame 𝕜 a bDual := Iff.rfl
+
 @[simp, grind =] lemma isPApproxSchauderFrame_iff : IsPApproxSchauderFrame 𝕜 p a bDual ↔
     IsPApproxBessel 𝕜 p a bDual ∧ IsUnconditionalApproxFrame 𝕜 a bDual := Iff.rfl
+
 lemma isPApproxRieszBasis_def : IsPApproxRieszBasis 𝕜 p a bDual ↔
     (∃ Θ : E ≃L[𝕜] lp (fun _ : ι ↦ 𝕜) p, ∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∃ T : lp (fun _ : ι ↦ 𝕜) p ≃L[𝕜] E,
         ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (T c) := Iff.rfl
+
 @[simp, grind =] lemma isPApproxRieszBasis_iff : IsPApproxRieszBasis 𝕜 p a bDual ↔
     (∃ Θ : E ≃L[𝕜] lp (fun _ : ι ↦ 𝕜) p, ∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∃ T : lp (fun _ : ι ↦ 𝕜) p ≃L[𝕜] E,
         ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (T c) := Iff.rfl
+
 lemma isPOrthonormalBasis_def : IsPOrthonormalBasis 𝕜 p a bDual ↔
     ∃ Θ : E ≃ₗᵢ[𝕜] lp (fun _ : ι ↦ 𝕜) p, (∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (Θ.symm c) := Iff.rfl
+
 @[simp, grind =] lemma isPOrthonormalBasis_iff : IsPOrthonormalBasis 𝕜 p a bDual ↔
     ∃ Θ : E ≃ₗᵢ[𝕜] lp (fun _ : ι ↦ 𝕜) p, (∀ (x : E) (i : ι), Θ x i = bDual i x) ∧
       ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (Θ.symm c) := Iff.rfl
@@ -359,8 +372,10 @@ lemma isPOrthonormalBasis_def : IsPOrthonormalBasis 𝕜 p a bDual ↔
 /-- The canonical bounded `ℓᵖ`-analysis operator `E →L[𝕜] lp (fun _ : ι ↦ 𝕜) p`. -/
 noncomputable def IsPApproxBessel.analysisCLM (h : IsPApproxBessel 𝕜 p a bDual) :
     E →L[𝕜] lp (fun _ : ι ↦ 𝕜) p := h.1.choose
+
 @[simp, grind =] lemma IsPApproxBessel.analysisCLM_apply (h : IsPApproxBessel 𝕜 p a bDual)
     (x : E) (i : ι) : h.analysisCLM x i = bDual i x := h.1.choose_spec x i
+
 /-- Uniqueness of the bounded `ℓᵖ`-analysis operator. -/
 theorem IsPApproxBessel.analysisCLM_eq (h : IsPApproxBessel 𝕜 p a bDual)
     {Θ : E →L[𝕜] lp (fun _ : ι ↦ 𝕜) p} (hΘ : ∀ (x : E) (i : ι), Θ x i = bDual i x) :
@@ -369,10 +384,12 @@ theorem IsPApproxBessel.analysisCLM_eq (h : IsPApproxBessel 𝕜 p a bDual)
 /-- The canonical bounded `ℓᵖ`-synthesis operator `lp (fun _ : ι ↦ 𝕜) p →L[𝕜] E`. -/
 noncomputable def IsPApproxBessel.synthesisCLM (h : IsPApproxBessel 𝕜 p a bDual) :
     lp (fun _ : ι ↦ 𝕜) p →L[𝕜] E := h.2.choose
+
 /-- `synthesisCLM c` is the unconditional sum of `i ↦ c i • a i`. -/
 theorem IsPApproxBessel.hasSum_synthesisCLM (h : IsPApproxBessel 𝕜 p a bDual)
     (c : lp (fun _ : ι ↦ 𝕜) p) :
     HasSum (fun i : ι ↦ c i • a i) (h.synthesisCLM c) := h.2.choose_spec c
+
 /-- Uniqueness of the bounded `ℓᵖ`-synthesis operator. -/
 theorem IsPApproxBessel.synthesisCLM_eq (h : IsPApproxBessel 𝕜 p a bDual)
     {T : lp (fun _ : ι ↦ 𝕜) p →L[𝕜] E}
@@ -421,12 +438,14 @@ theorem isPApproxSchauderFrame_iff_bijective_comp [CompleteSpace E]
 theorem IsPOrthonormalBasis.isPApproxRieszBasis (hf : IsPOrthonormalBasis 𝕜 p a bDual) :
     IsPApproxRieszBasis 𝕜 p a bDual :=
   let ⟨Θ, hΘ, hsyn⟩ := hf; ⟨⟨Θ.toContinuousLinearEquiv, hΘ⟩, ⟨Θ.symm.toContinuousLinearEquiv, hsyn⟩⟩
+
 /-- Every `p`-approximate Riesz basis is a `p`-approximate Schauder frame. -/
 theorem IsPApproxRieszBasis.isPApproxSchauderFrame (hf : IsPApproxRieszBasis 𝕜 p a bDual) :
     IsPApproxSchauderFrame 𝕜 p a bDual := by
   obtain ⟨⟨Θ, hΘ⟩, ⟨T, hT⟩⟩ := hf
   refine ⟨⟨⟨Θ.toContinuousLinearMap, hΘ⟩, ⟨T.toContinuousLinearMap, hT⟩⟩, Θ.trans T, fun x ↦ ?_⟩
   simpa only [ContinuousLinearEquiv.trans_apply, hΘ x] using hT (Θ x)
+
 /-- Every `p`-approximate Schauder frame is a `p`-approximate Bessel pair. -/
 theorem IsPApproxSchauderFrame.isPApproxBessel (hf : IsPApproxSchauderFrame 𝕜 p a bDual) :
     IsPApproxBessel 𝕜 p a bDual := hf.1
@@ -456,6 +475,7 @@ theorem IsPOrthonormalBasis.symm_single [DecidableEq ι] {Θ : E ≃ₗᵢ[𝕜]
     (hsyn : ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (Θ.symm c))
     (j : ι) (c : 𝕜) : Θ.symm (lp.single p j c) = c • a j :=
   IsPApproxRieszBasis.synthesis_single (T := Θ.symm.toContinuousLinearEquiv) hsyn j c
+
 /-- Specializing `symm_single` to `c = 1` gives `Θ.symm (lp.single p j 1) = a j`. -/
 theorem IsPOrthonormalBasis.symm_single_one [DecidableEq ι] {Θ : E ≃ₗᵢ[𝕜] lp (fun _ : ι ↦ 𝕜) p}
     (hsyn : ∀ c : lp (fun _ : ι ↦ 𝕜) p, HasSum (fun i : ι ↦ c i • a i) (Θ.symm c)) (j : ι) :

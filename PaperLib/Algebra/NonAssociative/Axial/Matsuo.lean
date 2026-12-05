@@ -44,18 +44,23 @@ section SMulOps
 variable {K : Type*} {η : K}
 /-- Coordinate map sending `(c0, c1, c2)` to `![c0, c1, c2] : Fin 3 → K`. -/
 def toFin3 (x : Matsuo3C K η) : Fin 3 → K := ![x.c0, x.c1, x.c2]
+
 /-- The coordinate map `Matsuo3C.toFin3` is injective. -/
 theorem toFin3_injective : Function.Injective (toFin3 (K := K) (η := η)) :=
   fun _ _ h ↦ Matsuo3C.ext (congrFun h 0) (congrFun h 1) (congrFun h 2)
+
 /-- Componentwise scalar multiplication on `Matsuo3C K η`. -/
 instance instSMul {S : Type*} [SMul S K] : SMul S (Matsuo3C K η) :=
   ⟨fun s x ↦ ⟨s • x.c0, s • x.c1, s • x.c2⟩⟩
+
 /-- The `c0` coordinate of a scalar multiple in `Matsuo3C K η`. -/
 @[simp, grind =] theorem smul_c0 {S : Type*} [SMul S K] (s : S) (x : Matsuo3C K η) :
     (s • x).c0 = s • x.c0 := by rfl
+
 /-- The `c1` coordinate of a scalar multiple in `Matsuo3C K η`. -/
 @[simp, grind =] theorem smul_c1 {S : Type*} [SMul S K] (s : S) (x : Matsuo3C K η) :
     (s • x).c1 = s • x.c1 := by rfl
+
 /-- The `c2` coordinate of a scalar multiple in `Matsuo3C K η`. -/
 @[simp, grind =] theorem smul_c2 {S : Type*} [SMul S K] (s : S) (x : Matsuo3C K η) :
     (s • x).c2 = s • x.c2 := by rfl
@@ -64,12 +69,16 @@ section RingModule
 variable {K : Type*} [Field K] {η : K}
 /-- Zero vector $(0, 0, 0)$ in `Matsuo3C K η`. -/
 instance instZero : Zero (Matsuo3C K η) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Componentwise addition on `Matsuo3C K η`. -/
 instance instAdd : Add (Matsuo3C K η) := ⟨fun x y ↦ ⟨x.c0 + y.c0, x.c1 + y.c1, x.c2 + y.c2⟩⟩
+
 /-- Componentwise negation on `Matsuo3C K η`. -/
 instance instNeg : Neg (Matsuo3C K η) := ⟨fun x ↦ ⟨-x.c0, -x.c1, -x.c2⟩⟩
+
 /-- Componentwise subtraction on `Matsuo3C K η`. -/
 instance instSub : Sub (Matsuo3C K η) := ⟨fun x y ↦ ⟨x.c0 - y.c0, x.c1 - y.c1, x.c2 - y.c2⟩⟩
+
 /-- Matsuo / Norton--Sakuma multiplication on `Matsuo3C K η`. -/
 instance instMul : Mul (Matsuo3C K η) :=
   ⟨fun x y ↦
@@ -79,48 +88,65 @@ instance instMul : Mul (Matsuo3C K η) :=
         (x.c0 * y.c1 + x.c1 * y.c0 + x.c1 * y.c2 + x.c2 * y.c1 - x.c0 * y.c2 - x.c2 * y.c0),
      x.c2 * y.c2 + (2⁻¹ * η) *
         (x.c0 * y.c2 + x.c2 * y.c0 + x.c1 * y.c2 + x.c2 * y.c1 - x.c0 * y.c1 - x.c1 * y.c0)⟩⟩
+
 /-- The `c0` coordinate of `0 : Matsuo3C K η` is `0`. -/
 @[simp, grind =] theorem zero_c0 : (0 : Matsuo3C K η).c0 = 0 := by rfl
+
 /-- The `c1` coordinate of `0 : Matsuo3C K η` is `0`. -/
 @[simp, grind =] theorem zero_c1 : (0 : Matsuo3C K η).c1 = 0 := by rfl
+
 /-- The `c2` coordinate of `0 : Matsuo3C K η` is `0`. -/
 @[simp, grind =] theorem zero_c2 : (0 : Matsuo3C K η).c2 = 0 := by rfl
+
 /-- The `c0` coordinate of a sum in `Matsuo3C K η`. -/
 @[simp, grind =] theorem add_c0 (x y : Matsuo3C K η) : (x + y).c0 = x.c0 + y.c0 := by rfl
+
 /-- The `c1` coordinate of a sum in `Matsuo3C K η`. -/
 @[simp, grind =] theorem add_c1 (x y : Matsuo3C K η) : (x + y).c1 = x.c1 + y.c1 := by rfl
+
 /-- The `c2` coordinate of a sum in `Matsuo3C K η`. -/
 @[simp, grind =] theorem add_c2 (x y : Matsuo3C K η) : (x + y).c2 = x.c2 + y.c2 := by rfl
+
 /-- The `c0` coordinate of a negation in `Matsuo3C K η`. -/
 @[simp, grind =] theorem neg_c0 (x : Matsuo3C K η) : (-x).c0 = -x.c0 := by rfl
+
 /-- The `c1` coordinate of a negation in `Matsuo3C K η`. -/
 @[simp, grind =] theorem neg_c1 (x : Matsuo3C K η) : (-x).c1 = -x.c1 := by rfl
+
 /-- The `c2` coordinate of a negation in `Matsuo3C K η`. -/
 @[simp, grind =] theorem neg_c2 (x : Matsuo3C K η) : (-x).c2 = -x.c2 := by rfl
+
 /-- The `c0` coordinate of a difference in `Matsuo3C K η`. -/
 @[simp, grind =] theorem sub_c0 (x y : Matsuo3C K η) : (x - y).c0 = x.c0 - y.c0 := by rfl
+
 /-- The `c1` coordinate of a difference in `Matsuo3C K η`. -/
 @[simp, grind =] theorem sub_c1 (x y : Matsuo3C K η) : (x - y).c1 = x.c1 - y.c1 := by rfl
+
 /-- The `c2` coordinate of a difference in `Matsuo3C K η`. -/
 @[simp, grind =] theorem sub_c2 (x y : Matsuo3C K η) : (x - y).c2 = x.c2 - y.c2 := by rfl
+
 /-- The `c0` coordinate of a product in `Matsuo3C K η`. -/
 @[simp, grind =] theorem mul_c0 (x y : Matsuo3C K η) :
     (x * y).c0 = x.c0 * y.c0 + (2⁻¹ * η) *
       (x.c0 * y.c1 + x.c1 * y.c0 + x.c0 * y.c2 + x.c2 * y.c0 - x.c1 * y.c2 - x.c2 * y.c1) := by rfl
+
 /-- The `c1` coordinate of a product in `Matsuo3C K η`. -/
 @[simp, grind =] theorem mul_c1 (x y : Matsuo3C K η) :
     (x * y).c1 = x.c1 * y.c1 + (2⁻¹ * η) *
       (x.c0 * y.c1 + x.c1 * y.c0 + x.c1 * y.c2 + x.c2 * y.c1 - x.c0 * y.c2 - x.c2 * y.c0) := by rfl
+
 /-- The `c2` coordinate of a product in `Matsuo3C K η`. -/
 @[simp, grind =] theorem mul_c2 (x y : Matsuo3C K η) :
     (x * y).c2 = x.c2 * y.c2 + (2⁻¹ * η) *
       (x.c0 * y.c2 + x.c2 * y.c0 + x.c1 * y.c2 + x.c2 * y.c1 - x.c0 * y.c1 - x.c1 * y.c0) := by rfl
+
 /-- Additive abelian group structure on `Matsuo3C K η`. -/
 instance instAddCommGroup : AddCommGroup (Matsuo3C K η) :=
   toFin3_injective.addCommGroup toFin3 (by ext i; fin_cases i <;> rfl)
     (fun _ _ ↦ by ext i; fin_cases i <;> rfl) (fun _ ↦ by ext i; fin_cases i <;> rfl)
     (fun _ _ ↦ by ext i; fin_cases i <;> rfl) (fun _ _ ↦ by ext i; fin_cases i <;> rfl)
     (fun _ _ ↦ by ext i; fin_cases i <;> rfl)
+
 /-- Non-unital commutative nonassociative ring structure on `Matsuo3C K η`. -/
 instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing (Matsuo3C K η) where
   left_distrib _ _ _ := by ext <;> simp <;> ring
@@ -128,56 +154,79 @@ instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing (Matsuo3C K �
   zero_mul _ := by ext <;> simp
   mul_zero _ := by ext <;> simp
   mul_comm _ _ := by ext <;> simp <;> ring
+
 /-- `K`-vector space structure on `Matsuo3C K η`. -/
 instance instModule : Module K (Matsuo3C K η) :=
   Function.Injective.module K ⟨⟨toFin3, by ext i; fin_cases i <;> rfl⟩,
     fun _ _ ↦ by ext i; fin_cases i <;> rfl⟩ toFin3_injective
     (fun _ _ ↦ by ext i; fin_cases i <;> rfl)
+
 /-- Scalar multiplication commutes with multiplication in `Matsuo3C K η`. -/
 instance instSMulCommClass : SMulCommClass K (Matsuo3C K η) (Matsuo3C K η) where
   smul_comm _ _ _ := by ext <;> simp <;> ring
+
 /-- Scalar multiplication forms a scalar tower with multiplication in `Matsuo3C K η`. -/
 instance instIsScalarTower : IsScalarTower K (Matsuo3C K η) (Matsuo3C K η) where
   smul_assoc _ _ _ := by ext <;> simp <;> ring
+
 /-- First standard basis idempotent $a_0 = (1, 0, 0)$ of $M_\eta$. -/
 def a0 : Matsuo3C K η := ⟨1, 0, 0⟩
+
 /-- Second standard basis idempotent $a_1 = (0, 1, 0)$ of $M_\eta$. -/
 def a1 : Matsuo3C K η := ⟨0, 1, 0⟩
+
 /-- Third standard basis idempotent $a_2 = (0, 0, 1)$ of $M_\eta$. -/
 def a2 : Matsuo3C K η := ⟨0, 0, 1⟩
+
 /-- The `c0` coordinate of `a0` is `1`. -/
 @[simp, grind =] theorem a0_c0 : (a0 : Matsuo3C K η).c0 = 1 := by rfl
+
 /-- The `c1` coordinate of `a0` is `0`. -/
 @[simp, grind =] theorem a0_c1 : (a0 : Matsuo3C K η).c1 = 0 := by rfl
+
 /-- The `c2` coordinate of `a0` is `0`. -/
 @[simp, grind =] theorem a0_c2 : (a0 : Matsuo3C K η).c2 = 0 := by rfl
+
 /-- The `c0` coordinate of `a1` is `0`. -/
 @[simp, grind =] theorem a1_c0 : (a1 : Matsuo3C K η).c0 = 0 := by rfl
+
 /-- The `c1` coordinate of `a1` is `1`. -/
 @[simp, grind =] theorem a1_c1 : (a1 : Matsuo3C K η).c1 = 1 := by rfl
+
 /-- The `c2` coordinate of `a1` is `0`. -/
 @[simp, grind =] theorem a1_c2 : (a1 : Matsuo3C K η).c2 = 0 := by rfl
+
 /-- The `c0` coordinate of `a2` is `0`. -/
 @[simp, grind =] theorem a2_c0 : (a2 : Matsuo3C K η).c0 = 0 := by rfl
+
 /-- The `c1` coordinate of `a2` is `0`. -/
 @[simp, grind =] theorem a2_c1 : (a2 : Matsuo3C K η).c1 = 0 := by rfl
+
 /-- The `c2` coordinate of `a2` is `1`. -/
 @[simp, grind =] theorem a2_c2 : (a2 : Matsuo3C K η).c2 = 1 := by rfl
+
 /-- `Matsuo3C K η` is a nontrivial `K`-algebra over every field `K`. -/
 instance instNontrivial : Nontrivial (Matsuo3C K η) :=
   ⟨⟨0, a0, fun h ↦ zero_ne_one (congrArg c0 h)⟩⟩
+
 /-- The basis element `a0` is idempotent: $a_0^2 = a_0$. -/
 @[simp] theorem a0_mul_a0 : (a0 : Matsuo3C K η) * a0 = a0 := by ext <;> simp
+
 /-- The basis element `a1` is idempotent: $a_1^2 = a_1$. -/
 @[simp] theorem a1_mul_a1 : (a1 : Matsuo3C K η) * a1 = a1 := by ext <;> simp
+
 /-- The basis element `a2` is idempotent: $a_2^2 = a_2$. -/
 @[simp] theorem a2_mul_a2 : (a2 : Matsuo3C K η) * a2 = a2 := by ext <;> simp
+
 /-- Norton--Sakuma product $a_0 a_1 = 2^{-1}\eta(a_0 + a_1 - a_2)$. -/
 theorem a0_mul_a1 : (a0 : Matsuo3C K η) * a1 = (2⁻¹ * η) • (a0 + a1 - a2) := by ext <;> simp
+
 /-- Norton--Sakuma product $a_0 a_2 = 2^{-1}\eta(a_0 + a_2 - a_1)$. -/
 theorem a0_mul_a2 : (a0 : Matsuo3C K η) * a2 = (2⁻¹ * η) • (a0 + a2 - a1) := by ext <;> simp
+
 /-- Norton--Sakuma product $a_1 a_2 = 2^{-1}\eta(a_1 + a_2 - a_0)$. -/
 theorem a1_mul_a2 : (a1 : Matsuo3C K η) * a2 = (2⁻¹ * η) • (a1 + a2 - a0) := by ext <;> simp
+
 /-- Cyclic coordinate permutation $(c_0, c_1, c_2) \mapsto (c_1, c_2, c_0)$ on $M_\eta$. -/
 def cycleEquiv : Matsuo3C K η ≃ₗ[K] Matsuo3C K η where
   toFun x := ⟨x.c1, x.c2, x.c0⟩
@@ -186,17 +235,22 @@ def cycleEquiv : Matsuo3C K η ≃ₗ[K] Matsuo3C K η where
   invFun x := ⟨x.c2, x.c0, x.c1⟩
   left_inv _ := by ext <;> rfl
   right_inv _ := by ext <;> rfl
+
 /-- The cyclic coordinate permutation `cycleEquiv` is an algebra automorphism of `Matsuo3C K η`. -/
 theorem cycleEquiv_mul (x y : Matsuo3C K η) :
     cycleEquiv (x * y) = cycleEquiv x * cycleEquiv y := by
   ext <;> simp only [cycleEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
     mul_c0, mul_c1, mul_c2] <;> ring
+
 /-- Action of `cycleEquiv` on `a0`: `cycleEquiv a0 = a2`. -/
 @[simp] theorem cycleEquiv_a0 : cycleEquiv (a0 : Matsuo3C K η) = a2 := by ext <;> rfl
+
 /-- Action of `cycleEquiv` on `a2`: `cycleEquiv a2 = a1`. -/
 @[simp] theorem cycleEquiv_a2 : cycleEquiv (a2 : Matsuo3C K η) = a1 := by ext <;> rfl
+
 /-- Action of `cycleEquiv` on `a1`: `cycleEquiv a1 = a0`. -/
 @[simp] theorem cycleEquiv_a1 : cycleEquiv (a1 : Matsuo3C K η) = a0 := by ext <;> rfl
+
 /-- The Norton--Sakuma symmetric bilinear form on `Matsuo3C K η` defined by
 $(a_i, a_i) = 1$ and $(a_i, a_j) = 2^{-1}\eta$ for $i \ne j$. -/
 def frobeniusForm : LinearMap.BilinForm K (Matsuo3C K η) :=
@@ -208,16 +262,19 @@ def frobeniusForm : LinearMap.BilinForm K (Matsuo3C K η) :=
     (fun _ _ _ ↦ by simp only [smul_c0, smul_c1, smul_c2, smul_eq_mul]; ring)
     (fun _ _ _ ↦ by simp only [add_c0, add_c1, add_c2]; ring)
     (fun _ _ _ ↦ by simp only [smul_c0, smul_c1, smul_c2, smul_eq_mul]; ring)
+
 /-- Coordinate evaluation formula for `Matsuo3C.frobeniusForm`. -/
 @[simp, grind =] theorem frobeniusForm_apply (x y : Matsuo3C K η) :
     frobeniusForm x y = x.c0 * y.c0 + x.c1 * y.c1 + x.c2 * y.c2 +
       (2⁻¹ * η) * (x.c0 * y.c1 + x.c1 * y.c0 + x.c0 * y.c2 + x.c2 * y.c0 +
         x.c1 * y.c2 + x.c2 * y.c1) := by rfl
+
 /-- The Norton--Sakuma bilinear form `Matsuo3C.frobeniusForm` is a Frobenius form on $M_\eta$. -/
 theorem isFrobeniusForm_frobeniusForm :
     IsFrobeniusForm (frobeniusForm : LinearMap.BilinForm K (Matsuo3C K η)) :=
   isFrobeniusForm_iff.mpr ⟨⟨fun _ _ ↦ by simp only [frobeniusForm_apply]; ring⟩,
     fun _ _ _ ↦ by simp only [frobeniusForm_apply, mul_c0, mul_c1, mul_c2]; ring⟩
+
 /-- Standard ordered `K`-basis $(a_0, a_1, a_2)$ of `Matsuo3C K η`. -/
 noncomputable def stdBasis : Module.Basis (Fin 3) K (Matsuo3C K η) :=
   Module.Basis.ofEquivFun
@@ -227,28 +284,40 @@ noncomputable def stdBasis : Module.Basis (Fin 3) K (Matsuo3C K η) :=
       invFun := fun f ↦ ⟨f 0, f 1, f 2⟩
       left_inv := fun _ ↦ by ext <;> rfl
       right_inv := fun _ ↦ by ext i; fin_cases i <;> rfl }
+
 /-- The `0`-th vector of `Matsuo3C.stdBasis` is `a0`. -/
 @[simp] theorem stdBasis_zero : stdBasis (0 : Fin 3) = (a0 : Matsuo3C K η) := by
   ext <;> simp [stdBasis, Module.Basis.ofEquivFun]
+
 /-- The `1`-st vector of `Matsuo3C.stdBasis` is `a1`. -/
 @[simp] theorem stdBasis_one : stdBasis (1 : Fin 3) = (a1 : Matsuo3C K η) := by
   ext <;> simp [stdBasis, Module.Basis.ofEquivFun]
+
 /-- The `2`-nd vector of `Matsuo3C.stdBasis` is `a2`. -/
 @[simp] theorem stdBasis_two : stdBasis (2 : Fin 3) = (a2 : Matsuo3C K η) := by
   ext <;> simp [stdBasis, Module.Basis.ofEquivFun]
+
 /-- Entries of the Gram matrix of `Matsuo3C.frobeniusForm` in `stdBasis`. -/
 theorem toMatrix_frobeniusForm_eq :
     LinearMap.BilinForm.toMatrix (stdBasis (K := K) (η := η)) frobeniusForm =
       Matrix.of fun i j : Fin 3 ↦ if i = j then (1 : K) else 2⁻¹ * η := by
   ext i j; rw [LinearMap.BilinForm.toMatrix_apply, Matrix.of_apply]
   fin_cases i <;> fin_cases j <;> simp
+
 private def v0 : Matsuo3C K η := ⟨η, -1, -1⟩
+
 private def vEta : Matsuo3C K η := ⟨0, 1, -1⟩
+
 @[simp] private lemma v0_c0 : (v0 : Matsuo3C K η).c0 = η := rfl
+
 @[simp] private lemma v0_c1 : (v0 : Matsuo3C K η).c1 = -1 := rfl
+
 @[simp] private lemma v0_c2 : (v0 : Matsuo3C K η).c2 = -1 := rfl
+
 @[simp] private lemma vEta_c0 : (vEta : Matsuo3C K η).c0 = 0 := rfl
+
 @[simp] private lemma vEta_c1 : (vEta : Matsuo3C K η).c1 = 1 := rfl
+
 @[simp] private lemma vEta_c2 : (vEta : Matsuo3C K η).c2 = -1 := rfl
 end RingModule
 section AxesAndDet
@@ -260,16 +329,19 @@ private lemma matsuo_decomp (x : Matsuo3C K η) :
   ext <;> simp only [add_c0, add_c1, add_c2, smul_c0, smul_c1, smul_c2,
     a0_c0, a0_c1, a0_c2, v0_c0, v0_c1, v0_c2, vEta_c0, vEta_c1, vEta_c2, smul_eq_mul] <;>
     field_simp <;> ring
+
 private lemma a0_mul_v0_mem : (v0 : Matsuo3C K η) ∈ eigenspace K a0 0 := by
   have : (2 : K) ≠ 0 := NeZero.ne (2 : K)
   rw [mem_eigenspace_iff]; ext <;>
     simp only [mul_c0, mul_c1, mul_c2, a0_c0, a0_c1, a0_c2, v0_c0, v0_c1, v0_c2,
       zero_smul, zero_c0, zero_c1, zero_c2] <;> field_simp <;> ring
+
 private lemma a0_mul_vEta_mem : (vEta : Matsuo3C K η) ∈ eigenspace K a0 η := by
   have : (2 : K) ≠ 0 := NeZero.ne (2 : K)
   rw [mem_eigenspace_iff]; ext <;>
     simp only [mul_c0, mul_c1, mul_c2, a0_c0, a0_c1, a0_c2, smul_c0, smul_c1, smul_c2,
       vEta_c0, vEta_c1, vEta_c2, smul_eq_mul] <;> field_simp <;> ring
+
 private lemma eigenspace_a0_eq (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     eigenspace K (a0 : Matsuo3C K η) 1 = K ∙ a0 ∧
       eigenspace K (a0 : Matsuo3C K η) 0 = K ∙ v0 ∧
@@ -323,6 +395,7 @@ private lemma eigenspace_a0_eq (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
   exact ⟨le_antisymm (fun _ hx ↦ (hall 1 hx).1 rfl) (hle ha0),
     le_antisymm (fun _ hx ↦ (hall 0 hx).2.1 rfl) (hle hv0),
     le_antisymm (fun _ hx ↦ (hall η hx).2.2 rfl) (hle hvη)⟩
+
 /-- The basis idempotent $a_0 \in M_\eta$ is a primitive $\mathcal{J}(\eta)$-axis. -/
 theorem isPrimitiveAxis_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw (a0 : Matsuo3C K η) := by
@@ -388,16 +461,19 @@ theorem isPrimitiveAxis_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
         eigenspaceSum_singleton, smul_mul_assoc, mul_smul_comm, hvη_sq]
       exact Submodule.smul_mem _ r (Submodule.smul_mem _ s
         (Submodule.add_mem_sup (Submodule.smul_mem _ _ ha0_mem) (Submodule.smul_mem _ _ hv0_mem)))
+
 /-- The basis idempotent $a_2 \in M_\eta$ is a primitive $\mathcal{J}(\eta)$-axis. -/
 theorem isPrimitiveAxis_a2 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw (a2 : Matsuo3C K η) :=
   cycleEquiv_a0 (K := K) (η := η) ▸
     (isPrimitiveAxis_a0 hη0 hη1).map_equiv cycleEquiv cycleEquiv_mul
+
 /-- The basis idempotent $a_1 \in M_\eta$ is a primitive $\mathcal{J}(\eta)$-axis. -/
 theorem isPrimitiveAxis_a1 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw (a1 : Matsuo3C K η) :=
   cycleEquiv_a2 (K := K) (η := η) ▸
     (isPrimitiveAxis_a2 hη0 hη1).map_equiv cycleEquiv cycleEquiv_mul
+
 /-- Explicit coordinate formula $\tau_{a_0}(c_0, c_1, c_2) = (c_0, c_2, c_1)$ for the Miyamoto
 involution of $a_0$. -/
 theorem miyamoto_a0_apply (hη0 : η ≠ 0) (hη1 : η ≠ 1) (x : Matsuo3C K η) :
@@ -417,41 +493,50 @@ theorem miyamoto_a0_apply (hη0 : η ≠ 0) (hη1 : η ≠ 1) (x : Matsuo3C K η
   ext <;> simp only [add_c0, add_c1, add_c2, smul_c0, smul_c1, smul_c2, neg_c0, neg_c1, neg_c2,
     a0_c0, a0_c1, a0_c2, v0_c0, v0_c1, v0_c2, vEta_c0, vEta_c1, vEta_c2, smul_eq_mul] <;>
     field_simp <;> ring
+
 /-- The Miyamoto involution $\tau_{a_0}$ fixes $a_0$. -/
 @[simp] theorem miyamoto_a0_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a0 (K := K) hη0 hη1) a0 = a0 := by rw [miyamoto_a0_apply]; rfl
+
 /-- The Miyamoto involution $\tau_{a_0}$ sends $a_1$ to $a_2$ (nontrivial since $a_1 \ne a_2$). -/
 @[simp] theorem miyamoto_a0_a1 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a0 (K := K) hη0 hη1) a1 = a2 := by rw [miyamoto_a0_apply]; rfl
+
 /-- The Miyamoto involution $\tau_{a_0}$ sends $a_2$ to $a_1$. -/
 @[simp] theorem miyamoto_a0_a2 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a0 (K := K) hη0 hη1) a2 = a1 := by rw [miyamoto_a0_apply]; rfl
+
 /-- The Miyamoto involution $\tau_{a_2}$ sends $a_0$ to $a_1$. -/
 @[simp] theorem miyamoto_a2_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a2 (K := K) hη0 hη1) a0 = a1 := by
   simpa only [cycleEquiv_a1, miyamoto_a0_a1, cycleEquiv_a2] using
     miyamoto_conj_equiv (isPrimitiveAxis_a0 (K := K) hη0 hη1)
       (isPrimitiveAxis_a2 (K := K) hη0 hη1) cycleEquiv cycleEquiv_mul cycleEquiv_a0 a1
+
 /-- The Miyamoto involution $\tau_{a_2}$ sends $a_1$ to $a_0$. -/
 @[simp] theorem miyamoto_a2_a1 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a2 (K := K) hη0 hη1) a1 = a0 := by
   rw [← miyamoto_a2_a0 hη0 hη1, miyamoto_involutive]
+
 /-- The Miyamoto involution $\tau_{a_1}$ sends $a_2$ to $a_0$. -/
 @[simp] theorem miyamoto_a1_a2 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a1 (K := K) hη0 hη1) a2 = a0 := by
   simpa only [cycleEquiv_a0, miyamoto_a2_a0, cycleEquiv_a1] using
     miyamoto_conj_equiv (isPrimitiveAxis_a2 (K := K) hη0 hη1)
       (isPrimitiveAxis_a1 (K := K) hη0 hη1) cycleEquiv cycleEquiv_mul cycleEquiv_a2 a0
+
 /-- The Miyamoto involution $\tau_{a_1}$ sends $a_0$ to $a_2$. -/
 @[simp] theorem miyamoto_a1_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a1 (K := K) hη0 hη1) a0 = a2 := by
   rw [← miyamoto_a1_a2 hη0 hη1, miyamoto_involutive]
+
 /-- Nontriviality witness for the Miyamoto involution: $\tau_{a_0} \ne \mathrm{id}$ on $M_\eta$. -/
 theorem miyamoto_a0_ne_refl (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     miyamoto (isPrimitiveAxis_a0 (K := K) hη0 hη1) ≠
       LinearEquiv.refl K (Matsuo3C K η) := fun h ↦ by
   have h1 := congrArg c1 (LinearEquiv.congr_fun h a1)
   simp only [miyamoto_a0_a1, LinearEquiv.refl_apply, a2_c1, a1_c1] at h1; exact zero_ne_one h1
+
 /-- Nonzero negative witness for `IsPrimitiveAxis`: $2 a_0 \in M_\eta$ is not a primitive axis. -/
 theorem not_isPrimitiveAxis_two_smul_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     ¬ IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw ((2 : K) • (a0 : Matsuo3C K η)) := by
@@ -461,6 +546,7 @@ theorem not_isPrimitiveAxis_two_smul_a0 (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
   have h21 : (2 : K) = 1 := mul_left_cancel₀ (NeZero.ne (2 : K)) (by linear_combination hsq)
   have h11 : (1 : K) + 1 = 2 := one_add_one_eq_two
   rw [h21] at h11; exact one_ne_zero (by linear_combination h11)
+
 /-- The Gram matrix of `Matsuo3C.frobeniusForm` in the basis $(a_0, a_1, a_2)$ has determinant
 $4^{-1}(\eta - 2)^2(\eta + 1)$. -/
 theorem det_toMatrix_frobeniusForm :
@@ -473,6 +559,7 @@ theorem det_toMatrix_frobeniusForm :
     ↓reduceIte]
   have : (2 : K) ≠ 0 := NeZero.ne (2 : K)
   rw [show (4 : K) = 2 * 2 by norm_num]; field_simp; ring
+
 /-- `Matsuo3C.frobeniusForm` is nondegenerate if and only if $\eta \ne 2$ and $\eta \ne -1$. -/
 theorem nondegenerate_frobeniusForm_iff :
     (frobeniusForm : LinearMap.BilinForm K (Matsuo3C K η)).Nondegenerate ↔
@@ -498,6 +585,7 @@ theorem not_isPrimitiveAxis_prod_one {K : Type*} [Field K] {η : K}
   have hr1 : r = 1 := by simpa only [Prod.smul_fst, smul_eq_mul, mul_one] using congrArg Prod.fst hr
   have hr0 : r = 0 := by simpa only [Prod.smul_snd, smul_eq_mul, mul_one] using congrArg Prod.snd hr
   exact one_ne_zero (hr1.symm.trans hr0)
+
 /-- Negative witness for `IsFrobeniusForm` on $K \times K$. -/
 theorem exists_not_isFrobeniusForm (K : Type*) [Field K] :
     ∃ B : LinearMap.BilinForm K (K × K), ¬ IsFrobeniusForm B := by

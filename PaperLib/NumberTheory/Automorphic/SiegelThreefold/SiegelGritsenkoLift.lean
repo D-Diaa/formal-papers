@@ -46,12 +46,16 @@ public section
 /-- Positivity of a half-integral symmetric $2 \times 2$ Fourier index $(n, r, m)$. -/
 @[expose] def IsPosDefHalfInt (n : ℕ) (r : ℤ) (m : ℕ) : Prop :=
   0 < n ∧ 0 < m ∧ r ^ 2 < 4 * (n : ℤ) * (m : ℤ)
+
 /-- Discriminant $D = 4nm - r^{2} \in \mathbb{N}$ of $(n, r, m)$. -/
 @[expose] def halfIntDisc (n : ℕ) (r : ℤ) (m : ℕ) : ℕ := (4 * (n : ℤ) * (m : ℤ) - r ^ 2).toNat
+
 /-- Integer content $\gcd(n, |r|, m)$ of $(n, r, m)$. -/
 @[expose] def halfIntContent (n : ℕ) (r : ℤ) (m : ℕ) : ℕ := Nat.gcd n (Nat.gcd r.natAbs m)
+
 /-- Associated binary Humbert form $(n, r, m, 0, 0)$ with discriminant $-(4nm - r^{2})$. -/
 @[expose] def halfIntToHumbert (n : ℕ) (r : ℤ) (m : ℕ) : HumbertForm := ⟨(n : ℤ), r, (m : ℤ), 0, 0⟩
+
 private lemma sq_mod_four (z : ℤ) : z ^ 2 % 4 = 0 ∨ z ^ 2 % 4 = 1 := by
   rcases (show z % 2 = 0 ∨ z % 2 = 1 by omega) with h0 | h1
   · left; obtain ⟨t, rfl⟩ := Int.dvd_of_emod_eq_zero h0
@@ -62,13 +66,16 @@ private lemma sq_mod_four (z : ℤ) : z ^ 2 % 4 = 0 ∨ z ^ 2 % 4 = 1 := by
 theorem halfIntDisc_cast {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) :
     (halfIntDisc n r m : ℤ) = 4 * (n : ℤ) * (m : ℤ) - r ^ 2 := by
   unfold halfIntDisc; have := h.2.2; omega
+
 theorem halfIntDisc_pos {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) : 0 < halfIntDisc n r m := by
   have := halfIntDisc_cast h; have := h.2.2; omega
+
 theorem halfIntDisc_mod_four {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) :
     halfIntDisc n r m % 4 = 0 ∨ halfIntDisc n r m % 4 = 3 := by
   have := halfIntDisc_cast h; have := sq_mod_four r
   have : (4 * (n : ℤ) * (m : ℤ)) % 4 = 0 := by rw [mul_assoc]; omega
   omega
+
 theorem halfIntContent_pos {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) :
     0 < halfIntContent n r m :=
   Nat.pos_of_ne_zero fun h0 => by have := (Nat.gcd_eq_zero_iff.mp h0).1; have := h.1; omega
@@ -99,16 +106,20 @@ theorem gritsenkoLift_of_posDef {k n m : ℕ} {r : ℤ} {C : ℕ → ℤ} (h : I
     gritsenkoLift k C n r m =
       ∑ d ∈ (halfIntContent n r m).divisors, (d : ℤ) ^ (k - 1) * C (halfIntDisc n r m / d ^ 2) := by
   simp [gritsenkoLift, h.1, h.2.1, h.2.2]
+
 theorem gritsenkoLift_of_not_posDef {k n m : ℕ} {r : ℤ} {C : ℕ → ℤ} (h : ¬ IsPosDefHalfInt n r m) :
     gritsenkoLift k C n r m = 0 := by unfold IsPosDefHalfInt at h; simp [gritsenkoLift, h]
+
 @[simp] theorem gritsenkoLift_zero (k n m : ℕ) (r : ℤ) :
     gritsenkoLift k (fun _ => 0) n r m = 0 := by unfold gritsenkoLift; split_ifs <;> simp
+
 theorem gritsenkoLift_add (k n m : ℕ) (r : ℤ) (C₁ C₂ : ℕ → ℤ) :
     gritsenkoLift k (fun D => C₁ D + C₂ D) n r m =
       gritsenkoLift k C₁ n r m + gritsenkoLift k C₂ n r m := by
   unfold gritsenkoLift; split_ifs
   · rw [← sum_add_distrib]; exact sum_congr rfl fun _ _ => by ring
   · simp
+
 theorem gritsenkoLift_smul (k n m : ℕ) (r : ℤ) (c : ℤ) (C : ℕ → ℤ) :
     gritsenkoLift k (fun D => c * C D) n r m = c * gritsenkoLift k C n r m := by
   unfold gritsenkoLift; split_ifs
@@ -139,8 +150,10 @@ theorem gritsenkoLift_injective (k : ℕ) {C₁ C₂ : ℕ → ℤ}
 private lemma isPosDefHalfInt_swap {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) :
     IsPosDefHalfInt m r n :=
   ⟨h.2.1, h.1, by linarith [h.2.2, show 4 * (m : ℤ) * (n : ℤ) = 4 * (n : ℤ) * (m : ℤ) by ring]⟩
+
 private lemma halfIntDisc_swap (n m : ℕ) (r : ℤ) : halfIntDisc m r n = halfIntDisc n r m := by
   unfold halfIntDisc; congr 1; ring
+
 private lemma halfIntContent_swap (n m : ℕ) (r : ℤ) :
     halfIntContent m r n = halfIntContent n r m := by
   unfold halfIntContent
@@ -155,6 +168,7 @@ theorem gritsenkoLift_swap (k n m : ℕ) (r : ℤ) (C : ℕ → ℤ) :
       halfIntDisc_swap, halfIntContent_swap]
   · rw [gritsenkoLift_of_not_posDef (fun h' => h (isPosDefHalfInt_swap h')),
       gritsenkoLift_of_not_posDef h]
+
 @[simp] theorem gritsenkoLift_neg_r (k n m : ℕ) (r : ℤ) (C : ℕ → ℤ) :
     gritsenkoLift k C n (-r) m = gritsenkoLift k C n r m := by
   have hcond : IsPosDefHalfInt n (-r) m ↔ IsPosDefHalfInt n r m := by unfold IsPosDefHalfInt; simp
@@ -162,14 +176,18 @@ theorem gritsenkoLift_swap (k n m : ℕ) (r : ℤ) (C : ℕ → ℤ) :
   · rw [gritsenkoLift_of_posDef (hcond.mpr h), gritsenkoLift_of_posDef h]
     simp [halfIntDisc, halfIntContent]
   · rw [gritsenkoLift_of_not_posDef (mt hcond.mp h), gritsenkoLift_of_not_posDef h]
+
 private abbrev shearZ (n : ℕ) (r : ℤ) (m : ℕ) (u : ℤ) : ℤ := (n : ℤ) + u * r + u ^ 2 * (m : ℤ)
+
 private abbrev shearR (r : ℤ) (m : ℕ) (u : ℤ) : ℤ := r + 2 * u * (m : ℤ)
+
 private lemma shear_num_pos {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) (u : ℤ) :
     0 < shearZ n r m u := by
   have hm : (0 : ℤ) < (m : ℤ) := by exact_mod_cast h.2.1
   have h1 : 4 * (m : ℤ) * shearZ n r m u =
       (2 * (m : ℤ) * u + r) ^ 2 + (4 * (n : ℤ) * (m : ℤ) - r ^ 2) := by ring
   nlinarith [hm, sq_nonneg (2 * (m : ℤ) * u + r), h.2.2, h1]
+
 private lemma halfIntContent_shear_dvd {n m n' : ℕ} {r r' u : ℤ}
     (hn' : (n' : ℤ) = shearZ n r m u) (hr' : r' = shearR r m u) :
     halfIntContent n r m ∣ halfIntContent n' r' m := by
@@ -182,6 +200,7 @@ private lemma halfIntContent_shear_dvd {n m n' : ℕ} {r r' u : ℤ}
   refine Nat.dvd_gcd (Int.natCast_dvd_natCast.mp ?_) (Nat.dvd_gcd (Int.natCast_dvd.mp ?_) hm)
   · rw [hn']; exact dvd_add (dvd_add hz1 (dvd_mul_of_dvd_right hz2 _)) (dvd_mul_of_dvd_right hz3 _)
   · rw [hr']; exact dvd_add hz2 (dvd_mul_of_dvd_right hz3 _)
+
 private lemma shear_invariants {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m) (u : ℤ) :
     IsPosDefHalfInt (shearZ n r m u).toNat (shearR r m u) m ∧
     halfIntDisc (shearZ n r m u).toNat (shearR r m u) m = halfIntDisc n r m ∧
@@ -195,6 +214,7 @@ private lemma shear_invariants {n m : ℕ} {r : ℤ} (h : IsPosDefHalfInt n r m)
   exact ⟨hpos', hdisc, Nat.dvd_antisymm
     (halfIntContent_shear_dvd (u := -u) (by dsimp only [shearZ, shearR]; rw [hn']; ring) (by ring))
     (halfIntContent_shear_dvd hn' rfl)⟩
+
 theorem gritsenkoLift_shear (k n m : ℕ) (r u : ℤ) (C : ℕ → ℤ) (h : IsPosDefHalfInt n r m) :
     let n' : ℕ := ((n : ℤ) + u * r + u ^ 2 * (m : ℤ)).toNat
     gritsenkoLift k C n' (r + 2 * u * (m : ℤ)) m = gritsenkoLift k C n r m := by
@@ -238,17 +258,21 @@ Eichler–Zagier $T_{J}(p)$ -/
 @[expose] noncomputable def kroneckerPrime (p : ℕ) (a : ℤ) : ℤ :=
   if p = 2 then if a % 2 = 0 then 0 else if a % 8 = 1 ∨ a % 8 = 7 then 1 else -1
   else if hp : p.Prime then @legendreSym p ⟨hp⟩ a else 0
+
 @[simp] theorem kroneckerPrime_two (a : ℤ) :
     kroneckerPrime 2 a = if a % 2 = 0 then 0 else if a % 8 = 1 ∨ a % 8 = 7 then 1 else -1 := by
   simp [kroneckerPrime]
+
 theorem kroneckerPrime_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a : ℤ) :
     kroneckerPrime p a = @legendreSym p ⟨hp⟩ a := by simp [kroneckerPrime, hp2, hp]
+
 theorem kroneckerPrime_eq_zero_of_dvd {p : ℕ} (hp : p.Prime) {a : ℤ} (hd : (p : ℤ) ∣ a) :
     kroneckerPrime p a = 0 := by
   by_cases hp2 : p = 2
   · subst hp2; simp [kroneckerPrime, Int.emod_eq_zero_of_dvd (by simpa using hd)]
   · rw [kroneckerPrime_odd_prime hp hp2]
     exact (@legendreSym.eq_zero_iff p ⟨hp⟩ a).mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd a p).mpr hd)
+
 private lemma odd_sq_mod8 (x : ℤ) (hx : x % 2 = 1) : x ^ 2 % 8 = 1 := by
   have ⟨t, ht⟩ : ∃ t : ℤ, x = 2 * t + 1 := ⟨x / 2, by omega⟩
   have ⟨s, hs⟩ : (2 : ℤ) ∣ t * (t + 1) := by
@@ -256,6 +280,7 @@ private lemma odd_sq_mod8 (x : ℤ) (hx : x % 2 = 1) : x ^ 2 % 8 = 1 := by
     · exact ⟨q * (q + q + 1), by ring⟩
     · exact ⟨(2 * q + 1) * (q + 1), by ring⟩
   rw [ht, show (2 * t + 1) ^ 2 = 4 * (t * (t + 1)) + 1 by ring, hs]; omega
+
 private lemma kroneckerPrime_mul_sq_coprime {p q : ℕ} (hp : p.Prime) (hcop : ¬ p ∣ q)
     (a : ℤ) : kroneckerPrime p (a * (q : ℤ) ^ 2) = kroneckerPrime p a := by
   by_cases hp2 : p = 2
@@ -268,6 +293,7 @@ private lemma kroneckerPrime_mul_sq_coprime {p q : ℕ} (hp : p.Prime) (hcop : �
   · rw [kroneckerPrime_odd_prime hp hp2, kroneckerPrime_odd_prime hp hp2,
       @legendreSym.mul p ⟨hp⟩, @legendreSym.sq_one' p ⟨hp⟩ (q : ℤ) fun h =>
         hcop ((ZMod.natCast_eq_zero_iff q p).mp (by simpa using h)), mul_one]
+
 private lemma card_quad_roots_proj1_odd (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (n0 : ℕ)
     (r0 : ℤ) (m0 : ℕ) (hprim : ¬ (p ∣ n0 ∧ (p : ℤ) ∣ r0 ∧ p ∣ m0)) :
     (if p ∣ m0 then (1 : ℤ) else 0) +
@@ -395,6 +421,7 @@ private lemma dvd_D0_of_p2_dvd {p a c : ℕ} {b : ℤ} (hpos : IsPosDefHalfInt a
     push_cast; rw [halfIntDisc_cast hpos]
     exact dvd_sub (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (by exact_mod_cast ha) 4) _)
       ⟨t ^ 2, by ring⟩)
+
 private lemma card_double_roots_proj1_mul_sq {p q : ℕ} (hp : p.Prime) (hq : ¬ p ∣ q)
     {n0 m0 : ℕ} {r0 : ℤ} (hpos : IsPosDefHalfInt n0 r0 m0)
     (hprim : ¬ (p ∣ n0 ∧ (p : ℤ) ∣ r0 ∧ p ∣ m0)) {C : ℕ → ℤ} (hC : IsJacobiIndex1Support C) :
@@ -559,8 +586,10 @@ Equivariance -/
 
 private lemma isCoprime_dvd_mul_left_iff {a b c : ℤ} (h : IsCoprime a b) :
     a ∣ b * c ↔ a ∣ c := ⟨h.dvd_of_dvd_mul_left, fun hc => dvd_mul_of_dvd_right hc b⟩
+
 private lemma not_dvd_div_of_mem {p g0 d0 : ℕ} (hcop : ¬ p ∣ g0) (hd0 : d0 ∈ g0.divisors) :
     ¬ p ∣ g0 / d0 := fun h => hcop (dvd_trans h (Nat.div_dvd_of_dvd (Nat.dvd_of_mem_divisors hd0)))
+
 private lemma sum_lincomb3 {s : Finset ℕ} {w : ℕ → ℤ} (a b c : ℤ) (f g h : ℕ → ℤ) :
     a * (∑ d ∈ s, w d * f d) + b * (∑ d ∈ s, w d * g d) + c * (∑ d ∈ s, w d * h d) =
       ∑ d ∈ s, w d * (a * f d + b * g d + c * h d) := by
@@ -601,7 +630,9 @@ private lemma sum_divisors_mul_prime_pow {p v g0 : ℕ} (hp : p.Prime) (hcop : �
 
 private def gritP (p k : ℕ) (C : ℕ → ℤ) (v D : ℕ) : ℤ :=
   ∑ j ∈ range (v + 1), (p : ℤ) ^ (j * (k - 1)) * C (p ^ (2 * (v - j)) * D)
+
 private lemma gritP_zero (p k : ℕ) (C : ℕ → ℤ) (D : ℕ) : gritP p k C 0 D = C D := by simp [gritP]
+
 private lemma gritP_succ (p k : ℕ) (C : ℕ → ℤ) (v D : ℕ) :
     gritP p k C (v + 1) D =
       gritP p k C v (p ^ 2 * D) + (p : ℤ) ^ ((v + 1) * (k - 1)) * C D := by
@@ -610,6 +641,7 @@ private lemma gritP_succ (p k : ℕ) (C : ℕ → ℤ) (v D : ℕ) :
   have hjv : j ≤ v := Nat.lt_succ_iff.mp (mem_range.mp hj)
   congr 2; rw [show p ^ (2 * (v + 1 - j)) * D = p ^ (2 * (v - j)) * (p ^ 2 * D) by
     rw [← mul_assoc, ← pow_add]; congr 2; omega]
+
 private lemma gritP_linear (p k : ℕ) (a b : ℤ) (C₁ C₂ : ℕ → ℤ) (v D : ℕ) :
     gritP p k (fun x => a * C₁ x + b * C₂ x) v D =
       a * gritP p k C₁ v D + b * gritP p k C₂ v D := by
@@ -645,15 +677,18 @@ private lemma halfIntContent_mul_left (c n m : ℕ) (r : ℤ) :
     halfIntContent (c * n) ((c : ℤ) * r) (c * m) = c * halfIntContent n r m := by
   unfold halfIntContent
   rw [Int.natAbs_mul, Int.natAbs_natCast, ← Nat.gcd_mul_left, ← Nat.gcd_mul_left]
+
 private lemma isPosDefHalfInt_mul_left {c n m : ℕ} {r : ℤ} (hc : 0 < c)
     (h : IsPosDefHalfInt n r m) : IsPosDefHalfInt (c * n) ((c : ℤ) * r) (c * m) := by
   refine ⟨Nat.mul_pos hc h.1, Nat.mul_pos hc h.2.1, ?_⟩
   have := mul_lt_mul_of_pos_left h.2.2 (sq_pos_of_pos (by exact_mod_cast hc : (0 : ℤ) < c))
   push_cast; linarith
+
 private lemma halfIntDisc_mul_left {c n m : ℕ} {r : ℤ} (hc : 0 < c) (h : IsPosDefHalfInt n r m) :
     halfIntDisc (c * n) ((c : ℤ) * r) (c * m) = c ^ 2 * halfIntDisc n r m :=
   Int.natCast_inj.mp (by
     rw [halfIntDisc_cast (isPosDefHalfInt_mul_left hc h)]; push_cast; rw [halfIntDisc_cast h]; ring)
+
 private lemma disc_mul_sq_good {D0 s : ℕ} (hD0 : 0 < D0) (hmod : D0 % 4 = 0 ∨ D0 % 4 = 3)
     (hs : 0 < s) : ¬ (D0 * s ^ 2 = 0 ∨ D0 * s ^ 2 % 4 = 1 ∨ D0 * s ^ 2 % 4 = 2) := by
   have := Nat.mul_pos hD0 (sq_pos_of_pos hs)
@@ -679,6 +714,7 @@ private lemma eichlerZagierTp_mul_sq_zero {p k D0 q : ℕ} {C : ℕ → ℤ} (hp
   rw [hkr]; by_cases h : p ^ 2 ∣ D0
   · simp [hdvd.mpr h, h, Nat.div_mul_right_comm h]
   · simp [mt hdvd.mp h, h]
+
 private lemma gritP_eichlerZagierTp_succ {p k v D0 q : ℕ} {C : ℕ → ℤ} (hp : p.Prime)
     (hD0 : 0 < D0) (hmod : D0 % 4 = 0 ∨ D0 % 4 = 3) (hq : ¬ p ∣ q) :
     gritP p k (eichlerZagierTp p k C) (v + 1) (D0 * q ^ 2) =
@@ -721,6 +757,7 @@ private lemma gritP_eichlerZagierTp_succ {p k v D0 q : ℕ} {C : ℕ → ℤ} (h
       (p : ℤ) ^ ((v + 1) * (k - 1)) * f E := fun _ _ => by
     unfold gritP; rw [sum_range_succ]; simp only [Nat.sub_self, mul_zero, pow_zero, one_mul]
   rw [hsplit, hsplit, hsum, eichlerZagierTp_mul_sq_zero hp hD0 hmod hq]; ring
+
 private lemma halfInt_primitive_factor {p : ℕ} (hp : p.Prime) {n m : ℕ} {r : ℤ}
     (hpos : IsPosDefHalfInt n r m) :
     ∃ (v g0 n0 m0 : ℕ) (r0 : ℤ), ¬ p ∣ g0 ∧ 0 < g0 ∧
@@ -747,6 +784,7 @@ private lemma halfInt_primitive_factor {p : ℕ} (hp : p.Prime) {n m : ℕ} {r :
     (by rw [← halfIntContent_mul_left, ← hn, ← hr, ← hm, mul_one])
   exact ⟨v, g0, n0, m0, r0, hcop, hg0, by rw [hn, hg_eq], by rw [hr, hg_eq], by rw [hm, hg_eq],
     hpos0, hc0, hg_eq, by rw [hn, hr, hm, halfIntDisc_mul_left hgpos hpos0, hg_eq]⟩
+
 private lemma content_scaled_quad_p {p a c : ℕ} {b : ℤ} (hp : p.Prime)
     (hprim : halfIntContent a b c = 1) :
     halfIntContent a ((p : ℤ) * b) (p ^ 2 * c) =
@@ -777,6 +815,7 @@ private lemma content_scaled_quad_p {p a c : ℕ} {b : ℤ} (hp : p.Prime)
   · have hnp2 : ¬ p ^ 2 ∣ p := fun h1 => by have := Nat.le_of_dvd hp.pos h1; nlinarith [hp.two_le]
     rw [pow_one] at heq; rw [heq]; simp [mt h2_iff.mpr (heq ▸ hnp2), h1_iff.mp (heq ▸ dvd_rfl)]
   · rw [heq]; simp [h2_iff.mp (heq ▸ dvd_rfl)]
+
 private lemma content_div_p {p a c : ℕ} {b : ℤ} (hp : p.Prime)
     (hprim : halfIntContent a b c = 1) (ha : p ∣ a) :
     halfIntContent (a / p) b (p * c) = if p ^ 2 ∣ a ∧ (p : ℤ) ∣ b then p else 1 := by
@@ -798,6 +837,7 @@ private lemma content_div_p {p a c : ℕ} {b : ℤ} (hp : p.Prime)
   rcases hp.eq_one_or_self_of_dvd h hp_dvd with heq | heq
   · rw [heq]; simp [mt h1_iff.mpr (heq ▸ fun h1 => hp.ne_one (Nat.dvd_one.mp h1))]
   · rw [heq]; simp [h1_iff.mp (heq ▸ dvd_rfl)]
+
 private lemma sum_proj1_forms {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hpos : IsPosDefHalfInt n0 r0 m0) (hprim : halfIntContent n0 r0 m0 = 1)
     (hC : IsJacobiIndex1Support C) (F : ℕ → ℤ → ℕ → ℤ) (A B : ℕ → ℕ → ℤ) (E : ℕ → ℤ)
@@ -849,6 +889,7 @@ private lemma sum_proj1_forms {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} 
       E d0 * if p ^ 2 ∣ D0 then C (D0 / p ^ 2 * (g0 / d0) ^ 2) else 0 := by
     rw [← h2]; split_ifs <;> ring
   linear_combination hs1 + hs2
+
 private lemma grit_term_scaled {p k v g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt a b c)
     (hprim : halfIntContent a b c = 1) :
@@ -901,6 +942,7 @@ private lemma grit_term_scaled {p k v g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} 
         (by simp only [h2, h1, ↓reduceIte, mul_one] at hcont_raw; exact hcont_raw) hcop hg0
         (by rw [hdisc_raw, pow_succ]; ring)]
       exact sum_congr rfl fun _ _ => by simp only [h1, h2, ↓reduceIte, add_zero, mul_assoc]
+
 private lemma grit_term_div_p {p k g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt a b c)
     (hprim : halfIntContent a b c = 1) :
@@ -943,6 +985,7 @@ private lemma grit_term_div_p {p k g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} (hp
       exact sum_congr rfl fun _ _ => by simp [h2, gritP_zero]
   · simp [ha, show ¬ (p ^ 2 ∣ a ∧ (p : ℤ) ∣ b) from
       fun h => ha (dvd_trans (dvd_pow_self p (by decide : 2 ≠ 0)) h.1)]
+
 private lemma grit_term_div_p2 {p k g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt a b c)
     (hprim : halfIntContent a b c = 1) :
@@ -976,6 +1019,7 @@ private lemma grit_term_div_p2 {p k g0 a c : ℕ} {b : ℤ} {C : ℕ → ℤ} (h
       (by rw [halfIntDisc_mul_left hg0 hpos_s, hdisc_s]; simp)]
     exact sum_congr rfl fun _ _ => by rw [gritP_zero]
   · simp [h2]
+
 private lemma sum_proj1_scaled {p k v g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt n0 r0 m0)
     (hprim : halfIntContent n0 r0 m0 = 1) (hC : IsJacobiIndex1Support C) :
@@ -995,6 +1039,7 @@ private lemma sum_proj1_scaled {p k v g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → �
     (fun d0 D => gritP p k C v (p ^ 2 * (D * (g0 / d0) ^ 2)))
     (fun d0 D => (p : ℤ) ^ ((v + 1) * (k - 1)) * C (D * (g0 / d0) ^ 2))
     (fun _ => (p : ℤ) ^ ((v + 2) * (k - 1))) fun _ _ _ h1 h2 => grit_term_scaled hp hcop hg0 h1 h2
+
 private lemma sum_proj1_div_p {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt n0 r0 m0)
     (hprim : halfIntContent n0 r0 m0 = 1) (hC : IsJacobiIndex1Support C) :
@@ -1011,6 +1056,7 @@ private lemma sum_proj1_div_p {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} 
     (fun a b c => if p ∣ a then gritsenkoLift k C (g0 * (a / p)) ((g0 : ℤ) * b) (p * g0 * c) else 0)
     (fun _ _ => 0) (fun d0 D => C (D * (g0 / d0) ^ 2)) (fun _ => (p : ℤ) ^ (k - 1))
     fun _ _ _ h1 h2 => grit_term_div_p hp hcop hg0 h1 h2
+
 private lemma sum_proj1_div_p2 {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ} (hp : p.Prime)
     (hcop : ¬ p ∣ g0) (hg0 : 0 < g0) (hpos : IsPosDefHalfInt n0 r0 m0)
     (hprim : halfIntContent n0 r0 m0 = 1) (hC : IsJacobiIndex1Support C) :
@@ -1026,6 +1072,7 @@ private lemma sum_proj1_div_p2 {p k g0 n0 m0 : ℕ} {r0 : ℤ} {C : ℕ → ℤ}
       gritsenkoLift k C (g0 * (a / p ^ 2)) ((g0 : ℤ) * (b / (p : ℤ))) (g0 * c) else 0)
     (fun _ _ => 0) (fun _ _ => 0) (fun _ => 1)
     fun _ _ _ h1 h2 => grit_term_div_p2 hp hcop hg0 h1 h2
+
 private lemma shear_scaled_eq {c n0 m0 : ℕ} {r0 : ℤ} (hpos0 : IsPosDefHalfInt n0 r0 m0) (u : ℤ) :
     shearZ (c * n0) ((c : ℤ) * r0) (c * m0) u = (c : ℤ) * ((shearZ n0 r0 m0 u).toNat : ℤ) ∧
     shearR ((c : ℤ) * r0) (c * m0) u = (c : ℤ) * shearR r0 m0 u := by
@@ -1043,6 +1090,7 @@ private lemma tp_alg_succ {p k : ℕ} (hk : 3 ≤ k) (v : ℕ) (Gp2 Gv Gvp2 C0 I
   simp only [show k' + 3 - 2 = k' + 1 by omega, show k' + 3 - 1 = k' + 2 by omega,
     show 2 * (k' + 3) - 3 = 2 * k' + 3 by omega, add_mul, one_mul, pow_add, pow_mul, pow_succ]
   ring
+
 private lemma t1p2_alg_zero {p k : ℕ} (hk : 3 ≤ k) (Cp2 C0 I K : ℤ) :
     (p : ℤ) ^ (k - 3) * (((p : ℤ) + 1) * Cp2 + (1 + K) * ((p : ℤ) ^ (k - 1) * C0) +
       (p : ℤ) ^ (2 * (k - 1)) * I) +
@@ -1054,6 +1102,7 @@ private lemma t1p2_alg_zero {p k : ℕ} (hk : 3 ≤ k) (Cp2 C0 I K : ℤ) :
     show k' + 3 - 1 = k' + 2 by omega, show 2 * (k' + 3) - 6 = 2 * k' by omega,
     show 2 * (k' + 3) - 3 = 2 * k' + 3 by omega, show 3 * (k' + 3) - 6 = 3 * k' + 3 by omega,
     pow_mul, pow_succ]; ring
+
 private lemma t1p2_alg_succ {p k : ℕ} (hk : 3 ≤ k) (w : ℕ) (Gp2 G1 Gw C0 I K : ℤ) :
     (p : ℤ) ^ (k - 3) * (((p : ℤ) + 1) * Gp2 + (1 + K) * ((p : ℤ) ^ ((w + 2) * (k - 1)) * C0) +
       (p : ℤ) ^ ((w + 3) * (k - 1)) * I) +

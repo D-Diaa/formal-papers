@@ -5,19 +5,14 @@ public import PaperLib.Probability.SingularSPDE.KpzColeHopf.RenormBlocks
 /-!
 # Block Stripping and Factorization for the Renormalized Weight
 
-This module proves the weak convergence of the renormalized path weight `renormFactor` on
-Brownian motion (`gluedWienerPath` / `torusBM`) to the periodic heat semigroup `torusHeatFlow1D`:
+This module proves block-stripping bounds and exact $N$-block factorization for Fourier-mode
+expectations weighted by the renormalized path factor `renormFactor` on `gluedWienerPath`:
 1. `abs_integral_renormFactor_sub_scaled_le`: strips torus wraparound and boundary remainders and
    applies Brownian scaling $B_t = \varepsilon \tilde{B}_{t/\varepsilon^2}$.
 2. `abs_integral_scaled_sub_blocks_le`: strips the $N$ gap blocks and final tail block from the
    scaled path integral.
 3. `integral_cos_blocks_eq_pow`: exact $N$-th power factorization via independent block increments
    and odd-symmetry vanishing.
-4. `tendsto_integral_cos_mul_renormFactor`: Fourier-mode limit
-   $\mathbb{E}[\cos(\theta B_t)\,\Phi_\varepsilon(t, B)] \to e^{-\theta^2 t / 2}$.
-5. `tendsto_integral_continuous_mul_renormFactor`: full weak convergence
-   $\mathbb{E}[f(\mathrm{torusBM}\,x\,t)\,\Phi_\varepsilon(t, B)] \to (P_t f)(x)$ for every
-   continuous $f \in C(\mathbb{T}^1, \mathbb{R})$.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter Topology

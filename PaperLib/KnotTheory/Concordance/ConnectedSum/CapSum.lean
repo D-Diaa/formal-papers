@@ -469,6 +469,7 @@ private theorem IsCapConfiguration.capSumFun_eq_planeSlide (h : IsCapConfigurati
     capSumFun ι c Ks z = planeSlide ι (c j) (Ks j) z := by
   rw [capSumFun, Finset.sum_eq_single j (fun k _ hk ↦ by
     rw [(h.isCapPosition k).coe_planeSlide_apply_of_le (hz k hk), sub_self]) (by simp)]; abel
+
 private theorem IsCapConfiguration.capSumFun_eq (h : IsCapConfiguration ι r c Ks) {z : Circle}
     (hz : ∀ k, ⟪(z : ℂ), (c k : ℂ) * Complex.I⟫ ≤ r) : capSumFun ι c Ks z = ι z := by
   rw [capSumFun, Finset.sum_eq_zero (fun k _ ↦ by
@@ -481,6 +482,7 @@ private theorem IsCapConfiguration.eventually_capSumFun_eq (h : IsCapConfigurati
     (continuous_subtype_val.inner continuous_const).continuousAt.eventually
       (gt_mem_nhds (hz k))] with w hw using
     (h.capSumFun_eq fun k ↦ (hw k).le).trans (coe_greatCircle_apply ι w).symm
+
 private theorem IsCapConfiguration.exists_eventually_capSumFun_eq
     (h : IsCapConfiguration ι r c Ks) (z : Circle) :
     ∃ G : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1),
@@ -492,9 +494,11 @@ private theorem IsCapConfiguration.exists_eventually_capSumFun_eq
         (gt_mem_nhds (h.inner_lt_of_le (Ne.symm hkj) hj))] with w hw
       using h.capSumFun_eq_planeSlide j fun k hk ↦ (hw k hk).le
   · push Not at hj; exact ⟨greatCircle ι, h.eventually_capSumFun_eq hj⟩
+
 private theorem IsCapConfiguration.capSumFun_mem_sphere (h : IsCapConfiguration ι r c Ks)
     (z : Circle) : capSumFun ι c Ks z ∈ sphere (0 : E) 1 :=
   let ⟨G, hG⟩ := h.exists_eventually_capSumFun_eq z; hG.self_of_nhds.symm ▸ (G z).2
+
 private theorem IsCapConfiguration.lt_inner_capSumFun_iff (h : IsCapConfiguration ι r c Ks)
     (j : Fin m) (z : Circle) :
     r < ⟪capSumFun ι c Ks z, ι ((c j : ℂ) * Complex.I)⟫ ↔
@@ -512,6 +516,7 @@ private theorem IsCapConfiguration.lt_inner_capSumFun_iff (h : IsCapConfiguratio
         ι.inner_map_map] at hlt
       exact (h.inner_lt_of_le (Ne.symm hjk) hk).not_gt hlt
   · push Not at hk; rw [h.capSumFun_eq fun k ↦ (hk k).le, ι.inner_map_map]
+
 private theorem IsCapConfiguration.injective_capSumFun (h : IsCapConfiguration ι r c Ks) :
     Function.Injective (capSumFun ι c Ks) := fun z w hzw ↦ by
   by_cases hj : ∃ j, r < ⟪(z : ℂ), (c j : ℂ) * Complex.I⟫
@@ -525,8 +530,10 @@ private theorem IsCapConfiguration.injective_capSumFun (h : IsCapConfiguration �
     have hj' : ∀ k, ⟪(w : ℂ), (c k : ℂ) * Complex.I⟫ ≤ r := fun k ↦ not_lt.1 fun h' ↦
       (hj k).not_gt ((h.lt_inner_capSumFun_iff k z).1 (hzw ▸ (h.lt_inner_capSumFun_iff k w).2 h'))
     rw [h.capSumFun_eq hj, h.capSumFun_eq hj'] at hzw; exact Subtype.ext (ι.injective hzw)
+
 private def capSumSphere (h : IsCapConfiguration ι r c Ks) (z : Circle) : sphere (0 : E) 1 :=
   ⟨capSumFun ι c Ks z, h.capSumFun_mem_sphere z⟩
+
 private theorem isSmoothEmbedding_capSumSphere (h : IsCapConfiguration ι r c Ks) :
     IsSmoothEmbedding (𝓡 1) (𝓡 n) ∞ (capSumSphere h) := by
   have hloc (z : Circle) : ∃ G : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1),
@@ -646,6 +653,7 @@ theorem connectedSum_eq_capSum {c : Fin 2 → Circle} (h : IsCapConfiguration ι
     · rw [hc₁, ← reflection_planeSlide_neg, planeSlide_one]; simp
     · obtain rfl : k = 0 := by omega
       rw [hc₀]; simpa [Complex.real_inner_I_right] using hz.le.trans h.pos.le
+
 /-- **Left 3-cap decomposition**: summing an upper-hemisphere 2-cap sum on the left with `K₃`
 equals the 3-cap sum at `(c 0, c 1, -1)`. -/
 theorem connectedSum_capSum_eq {c : Fin 2 → Circle} {c' : Fin 3 → Circle}
@@ -666,6 +674,7 @@ theorem connectedSum_capSum_eq {c : Fin 2 → Circle} {c' : Fin 3 → Circle}
     · have hk' : c' k = c 0 ∨ c' k = c 1 := by fin_cases k <;> simp_all
       rcases hk' with hk' | hk' <;> rw [hk'] <;> exact not_lt.1 fun h'' ↦
         hz.not_ge (Circle.im_pos_of_le_inner h.pos (hc _) (hc' _) h''.le).le
+
 /-- **Right 3-cap decomposition**: summing `K₁` on the left with an upper-hemisphere 2-cap sum
 equals the 3-cap sum at `(1, -c 0, -c 1)`. -/
 theorem connectedSum_capSum_eq' {c : Fin 2 → Circle} {c' : Fin 3 → Circle}
@@ -710,6 +719,7 @@ private theorem connectedSum_congr {K₁' K₂' : SmoothCircleEmbedding (𝓡 n)
     {h₁' : IsConnectedSumPosition ι K₁'} {h₂' : IsConnectedSumPosition ι K₂'}
     (e₁ : K₁ = K₁') (e₂ : K₂ = K₂') :
     connectedSum K₁ K₂ h₁ h₂ = connectedSum K₁' K₂' h₁' h₂' := by subst e₁ e₂; rfl
+
 private theorem im_circleBoostDiffeotopy_nonpos {c : ℝ} (hc : 0 ≤ c) (t : unitInterval)
     {w : Circle} (hw : (w : ℂ).im ≤ 0) :
     ((circleBoostDiffeotopy (m := ∞) (-c) (t, w) : Circle) : ℂ).im ≤ 0 := by
@@ -856,31 +866,38 @@ theorem smoothAmbientIsotopic_connectedSum_boost_right (h₁ : IsConnectedSumPos
 /-! ### Smooth-isotopy and ambient-isotopy associativity -/
 
 private abbrev capRadius : ℝ := 19 / 20
+
 private abbrev capPoint : Circle := Circle.exp (7 * π / 4)
 
 private theorem circleExp_pi_add_three_pi_div_four : Circle.exp (π + 3 * π / 4) = capPoint := by
   rw [capPoint]; congr 1; ring
+
 private def pathTwo (t : unitInterval) : Fin 2 → Circle :=
   ![Circle.exp 0, Circle.exp (π + 3 * π / 4 * t)]
+
 private def pathThree (t : unitInterval) : Fin 3 → Circle :=
   ![Circle.exp 0, Circle.exp (π + 3 * π / 4 * t), Circle.exp (3 * π / 4 + π / 4 * t)]
 
 private theorem pathTwo_zero : pathTwo 0 = ![1, -1] := by
   funext j; fin_cases j <;> simp [pathTwo, Circle.exp_pi]
+
 private theorem pathTwo_one : pathTwo 1 = ![1, capPoint] := by
   funext j; fin_cases j
   exacts [by simp [pathTwo],
     by simp only [pathTwo, Set.Icc.coe_one, mul_one]; exact circleExp_pi_add_three_pi_div_four]
+
 private theorem pathThree_zero : pathThree 0 = ![1, -1, -capPoint] := by
   have h3 : Circle.exp (3 * π / 4) = -capPoint := by
     rw [← circleExp_pi_add_three_pi_div_four, Circle.exp_add, Circle.exp_pi, neg_mul, one_mul,
       neg_neg]
   funext j; fin_cases j <;> simp [pathThree, Circle.exp_pi, h3]
+
 private theorem pathThree_one : pathThree 1 = ![1, capPoint, -1] := by
   funext j; fin_cases j
   exacts [by simp [pathThree],
     by simp only [pathThree, Set.Icc.coe_one, mul_one]; exact circleExp_pi_add_three_pi_div_four,
     by simp [pathThree, show 3 * π / 4 + π / 4 = π by ring, Circle.exp_pi]]
+
 private theorem re_pathTwo_one (j : Fin 2) :
     0 ≤ (pathTwo 1 j : ℂ).re ∧ 1 - (pathTwo 1 j : ℂ).re ^ 2 < capRadius ^ 2 := by
   rw [pathTwo_one]; fin_cases j
@@ -889,13 +906,16 @@ private theorem re_pathTwo_one (j : Fin 2) :
     rw [capPoint, Circle.coe_exp, Complex.exp_ofReal_mul_I_re,
       show 7 * π / 4 = -(π / 4) + 2 * π by ring, cos_add_two_pi, cos_neg, cos_pi_div_four]
     refine ⟨by positivity, ?_⟩; rw [div_pow, sq_sqrt (by norm_num)]; norm_num [capRadius]
+
 private theorem contMDiff_circleExp_linear (a b : ℝ) :
     ContMDiff (𝓡∂ 1) (𝓡 1) ∞ fun t : unitInterval ↦ Circle.exp (a + b * t) :=
   contMDiff_circleExp.comp
     (contMDiff_const.add (contMDiff_const.mul (contMDiff_subtypeVal_Icc (x := 0) (y := 1))))
+
 private theorem contMDiff_pathTwo (j : Fin 2) :
     ContMDiff (𝓡∂ 1) (𝓡 1) ∞ fun t ↦ pathTwo t j := by
   fin_cases j; exacts [contMDiff_const, contMDiff_circleExp_linear _ _]
+
 private theorem contMDiff_pathThree (j : Fin 3) :
     ContMDiff (𝓡∂ 1) (𝓡 1) ∞ fun t ↦ pathThree t j := by
   fin_cases j
@@ -916,6 +936,7 @@ private theorem inner_circleExp_lt {a b : ℝ}
   rw [Circle.inner_exp_exp]
   rcases h with h | h
   exacts [hcos h.1 h.2, by rw [← cos_neg, neg_sub]; exact hcos h.1 h.2]
+
 private theorem inner_pathTwo_lt (t : unitInterval) :
     Pairwise fun j k : Fin 2 ↦ ⟪(pathTwo t j : ℂ), (pathTwo t k : ℂ)⟫ < 2 * capRadius ^ 2 - 1 := by
   intro j k hjk; obtain ⟨t, ht₀, ht₁⟩ := t
@@ -923,6 +944,7 @@ private theorem inner_pathTwo_lt (t : unitInterval) :
     simp only [pathTwo, Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one]
   exacts [inner_circleExp_lt (Or.inr ⟨by nlinarith [pi_pos], by nlinarith [pi_pos]⟩),
     inner_circleExp_lt (Or.inl ⟨by nlinarith [pi_pos], by nlinarith [pi_pos]⟩)]
+
 private theorem inner_pathThree_lt (t : unitInterval) :
     Pairwise fun j k : Fin 3 ↦
       ⟪(pathThree t j : ℂ), (pathThree t k : ℂ)⟫ < 2 * capRadius ^ 2 - 1 := by

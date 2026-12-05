@@ -105,6 +105,7 @@ scoped instance instIsDiscreteContGModuleAdjointSmallExt
     (ρ₀ : ContinuousResidualRep G n k) :
     IsDiscreteContGModule G (GaloisDeformation.AdjointModule ρ₀.hom) :=
   isDiscreteContGModule_adjointModule_of_isOpen_ker ρ₀.isOpen_ker
+
 /-- Over a finite group `G` and finite-dimensional `k`-module `M`, `ContZ2 k G M` is
 finite-dimensional over `k`. -/
 theorem moduleFinite_contZ2_of_finite {k G M : Type*} [Field k] [Group G]
@@ -112,6 +113,7 @@ theorem moduleFinite_contZ2_of_finite {k G M : Type*} [Field k] [Group G]
     [Finite G] [AddCommGroup M] [Module k M] [DistribMulAction G M] [SMulCommClass G k M]
     [Module.Finite k M] : Module.Finite k (ContZ2 k G M) :=
   Module.Finite.of_fg_top (IsNoetherian.noetherian (⊤ : Submodule k (ContZ2 k G M)))
+
 /-- Over a finite group `G` and finite-dimensional `k`-module `M`, `ContH2 k G M` is
 finite-dimensional over `k`. -/
 theorem moduleFinite_contH2_of_finite {k G M : Type*} [Field k] [Group G]
@@ -121,6 +123,7 @@ theorem moduleFinite_contH2_of_finite {k G M : Type*} [Field k] [Group G]
     Module.Finite k (ContH2 k G M) :=
   let _ : Module.Finite k (ContZ2 k G M) := moduleFinite_contZ2_of_finite
   Module.Finite.of_surjective (contH2Mk k G M) (contH2Mk_surjective k G M)
+
 /-- Over any finite topological group `G`, `ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom)`
 is finite-dimensional over `k`. -/
 theorem moduleFinite_contH2_adjointModule_of_finite {k : Type v} [Field k] {G : Type uG} [Group G]
@@ -128,6 +131,7 @@ theorem moduleFinite_contH2_adjointModule_of_finite {k : Type v} [Field k] {G : 
     (ρ₀ : ContinuousResidualRep G n k) :
     Module.Finite k (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
   moduleFinite_contH2_of_finite
+
 private theorem isLocallyConstant_comp₂ {X α β γ : Type*} [TopologicalSpace X] {f : X → α}
     {g : X → β} (hf : IsLocallyConstant f) (hg : IsLocallyConstant g) (op : α → β → γ) :
     IsLocallyConstant (fun x ↦ op (f x) (g x)) :=
@@ -135,6 +139,7 @@ private theorem isLocallyConstant_comp₂ {X α β γ : Type*} [TopologicalSpace
     let ⟨U, hU, hxU, hfU⟩ := hf.exists_open x
     let ⟨V, hV, hxV, hgV⟩ := hg.exists_open x
     ⟨U ∩ V, hU.inter hV, ⟨hxU, hxV⟩, fun y hy ↦ by rw [hfU y hy.1, hgV y hy.2]⟩
+
 private theorem isLocallyConstant_subtype {X α : Type*} [TopologicalSpace X] {P : α → Prop}
     {f : X → α} (hf : IsLocallyConstant f) (hP : ∀ x, P (f x)) :
     IsLocallyConstant (fun x ↦ (⟨f x, hP x⟩ : {a : α // P a})) :=
@@ -168,6 +173,7 @@ theorem generalLinearGroup_map_surjective_of_surjective {A' A : ArtinLocalAlg O 
   refine ⟨GeneralLinearGroup.mk'' M' hdet, Units.ext ?_⟩
   change p.hom.left.hom.toRingHom.mapMatrix (GeneralLinearGroup.mk'' M' hdet : Matrix n n _) = _
   rw [GeneralLinearGroup.val_mk'', hM']
+
 /-- Along any annihilated extension `p : A' ⟶ A`, `GL_n(p) : GL_n(A') →* GL_n(A)` is surjective. -/
 theorem generalLinearGroup_map_surjective {A' A : ArtinLocalAlg O k} (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] :
@@ -183,24 +189,29 @@ def IsContNormalizedGLSection (p : A' ⟶ A) (ρ : ContFramedLift ρ₀ A)
     (s : G → GeneralLinearGroup n A'.obj.left) : Prop :=
   s 1 = 1 ∧ (∀ g : G, GeneralLinearGroup.map p.hom.left.hom.toRingHom (s g) = ρ.hom g) ∧
     IsLocallyConstant s
+
 /-- Unfolding characterization of `IsContNormalizedGLSection`. -/
 @[simp, grind =] theorem isContNormalizedGLSection_iff {p : A' ⟶ A} {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} :
     IsContNormalizedGLSection p ρ s ↔
       s 1 = 1 ∧ (∀ g : G, GeneralLinearGroup.map p.hom.left.hom.toRingHom (s g) = ρ.hom g) ∧
         IsLocallyConstant s := Iff.rfl
+
 /-- Identity normalization `s 1 = 1` of a continuous normalized section. -/
 theorem IsContNormalizedGLSection.map_one {p : A' ⟶ A} {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) :
     s 1 = 1 := hs.1
+
 /-- Reduction identity `GL_n(p)(s g) = ρ.hom g` of a continuous normalized section. -/
 theorem IsContNormalizedGLSection.map_eq {p : A' ⟶ A} {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) (g : G) :
     GeneralLinearGroup.map p.hom.left.hom.toRingHom (s g) = ρ.hom g := hs.2.1 g
+
 /-- Local constancy of a continuous normalized section `s : G → GL_n(A')`. -/
 theorem IsContNormalizedGLSection.isLocallyConstant {p : A' ⟶ A} {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) :
     IsLocallyConstant s := hs.2.2
+
 /-- Every continuous normalized section `s` of `ρ` reduces modulo `𝔪_{A'}` to `ρ₀.hom`. -/
 theorem IsContNormalizedGLSection.map_augmentation {p : A' ⟶ A} {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) (g : G) :
@@ -210,6 +221,7 @@ theorem IsContNormalizedGLSection.map_augmentation {p : A' ⟶ A} {ρ : ContFram
     RingHom.ext fun x ↦ ArtinLocalAlg.augmentation_hom_apply p x
   rw [← hcomp, GeneralLinearGroup.map_comp, MonoidHom.comp_apply, hs.map_eq g,
     ρ.map_augmentation_hom g]
+
 /-- Equivalence between `IsContNormalizedGLSection p ρ s` and topological continuity of `s` into
 `GL_n(A')` equipped with `(maximalIdeal A'.obj.left).adicTopology`. -/
 theorem isContNormalizedGLSection_iff_continuous_adicTopology (p : A' ⟶ A) (ρ : ContFramedLift ρ₀ A)
@@ -222,6 +234,7 @@ theorem isContNormalizedGLSection_iff_continuous_adicTopology (p : A' ⟶ A) (ρ
   have : DiscreteTopology A'.obj.left := discreteTopology_maximalIdeal_adicTopology A'
   have : DiscreteTopology (GeneralLinearGroup n A'.obj.left) := inferInstance
   rw [isContNormalizedGLSection_iff, IsLocallyConstant.iff_continuous]
+
 /-- Any continuous framed lift `ρ' : ContFramedLift ρ₀ A'` defines a continuous normalized section
 of `ContFramedLift.map p ρ'`. -/
 theorem IsContNormalizedGLSection.of_lift [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -229,6 +242,7 @@ theorem IsContNormalizedGLSection.of_lift [IsTopologicalGroup G] (p : A' ⟶ A)
     IsContNormalizedGLSection p (ContFramedLift.map p ρ') ρ'.hom :=
   ⟨ρ'.hom.map_one, fun g ↦ (ContFramedLift.map_hom_apply p ρ' g).symm,
     (isLocallyConstant_monoidHom_iff_isOpen_ker ρ'.hom).mpr ρ'.isOpen_ker⟩
+
 /-- Pushing a continuous normalized section `s` forward along a commutative square
 `φ' ≫ q = p ≫ φ` yields a continuous normalized section of `ContFramedLift.map φ ρ`. -/
 theorem IsContNormalizedGLSection.comp_hom [IsTopologicalGroup G] {B' B : ArtinLocalAlg O k}
@@ -245,6 +259,7 @@ theorem IsContNormalizedGLSection.comp_hom [IsTopologicalGroup G] {B' B : ArtinL
     RingHom.ext fun x ↦ congrArg (fun ψ ↦ ψ.hom.left.hom x) hcomm
   rw [← MonoidHom.comp_apply, ← GeneralLinearGroup.map_comp, hring, GeneralLinearGroup.map_comp,
     MonoidHom.comp_apply, hs.map_eq g, ContFramedLift.map_hom_apply]
+
 /-- Conjugating a continuous normalized section `s` of `ρ` by `u' : kerAugmentationGL n A'` yields
 a continuous normalized section of `mapKerAugmentationGL p u' • ρ`. -/
 theorem IsContNormalizedGLSection.conj (p : A' ⟶ A) (u' : GaloisDeformation.kerAugmentationGL n A')
@@ -258,6 +273,7 @@ theorem IsContNormalizedGLSection.conj (p : A' ⟶ A) (u' : GaloisDeformation.ke
      rw [map_mul, map_mul, map_inv, hs.map_eq g, ContFramedLift.smul_hom_apply,
        GaloisDeformation.coe_mapKerAugmentationGL_apply],
    hs.isLocallyConstant.comp (fun v ↦ u'.1 * v * u'.1⁻¹)⟩
+
 /-- **Existence of Continuous Normalized Sections** (Mazur 1989, §1.6, Böckle 2013, Prop. 1.5):
 along any surjective morphism `p : A' ⟶ A` in `ArtinLocalAlg O k`, every `ρ : ContFramedLift ρ₀ A`
 admits a continuous normalized set-theoretic section `s : G → GL_n(A')`. -/
@@ -275,6 +291,7 @@ theorem exists_isContNormalizedGLSection_of_surjective [IsTopologicalGroup G] (p
   split_ifs with hg
   · rw [hg, map_one]
   · exact (hsurj (ρ.hom g)).choose_spec
+
 /-- Along any annihilated extension `p : A' ⟶ A` in `ArtinLocalAlg O k`, every continuous framed
 lift `ρ : ContFramedLift ρ₀ A` admits a continuous normalized section `s : G → GL_n(A')`. -/
 theorem exists_isContNormalizedGLSection [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -362,15 +379,18 @@ def adjointTensorEquivMatrix (ρ₀ : G →* GeneralLinearGroup n k) (I : Type*)
         rw [map_sum]
         exact Finset.sum_congr rfl fun j _ ↦ (map_smul toMatLin _ _).trans (hsingle i j)
       exact hsum_mat.trans (Matrix.matrix_eq_sum_single X.toMatrix).symm)
+
 /-- Entrywise evaluation of `adjointTensorEquivMatrix` on a pure tensor `X ⊗ₜ y`. -/
 @[simp] theorem adjointTensorEquivMatrix_tmul_apply (ρ₀ : G →* GeneralLinearGroup n k)
     {I : Type*} [AddCommGroup I] [Module k I] (X : GaloisDeformation.AdjointModule ρ₀) (y : I)
     (i j : n) : adjointTensorEquivMatrix ρ₀ I (X ⊗ₜ[k] y) i j = X.toMatrix i j • y := rfl
+
 /-- Inverse formula for `adjointTensorEquivMatrix` as a sum over matrix units. -/
 theorem adjointTensorEquivMatrix_symm_apply (ρ₀ : G →* GeneralLinearGroup n k)
     {I : Type*} [AddCommGroup I] [Module k I] (Y : Matrix n n I) :
     (adjointTensorEquivMatrix ρ₀ I).symm Y = ∑ i : n, ∑ j : n,
       GaloisDeformation.AdjointModule.ofMatrix (Matrix.single i j (1 : k)) ⊗ₜ[k] Y i j := rfl
+
 /-- Naturality of `adjointTensorEquivMatrix` under `ψ : I →ₗ[k] J`. -/
 @[simp] theorem adjointTensorEquivMatrix_lTensor_apply (ρ₀ : G →* GeneralLinearGroup n k)
     {I J : Type*} [AddCommGroup I] [Module k I] [AddCommGroup J] [Module k J] (ψ : I →ₗ[k] J)
@@ -395,24 +415,30 @@ noncomputable def annihilatedTensorMatrix (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihi
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     Matrix n n A'.obj.left :=
   Matrix.of fun i j ↦ (adjointTensorEquivMatrix ρ₀.hom (ArtinLocalAlg.AnnihilatedKer p) w i j).val
+
 /-- Entrywise evaluation of `annihilatedTensorMatrix`. -/
 @[simp] theorem annihilatedTensorMatrix_apply (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) (i j : n) :
     annihilatedTensorMatrix p w i j =
       (adjointTensorEquivMatrix ρ₀.hom (ArtinLocalAlg.AnnihilatedKer p) w i j).val := rfl
+
 private theorem annihilatedTensorMatrix_zero (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p] :
     annihilatedTensorMatrix (ρ₀ := ρ₀) p 0 = 0 := Matrix.ext fun _ _ ↦ by simp
+
 private theorem annihilatedTensorMatrix_add (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w₁ w₂ : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     annihilatedTensorMatrix p (w₁ + w₂) =
       annihilatedTensorMatrix p w₁ + annihilatedTensorMatrix p w₂ := Matrix.ext fun _ _ ↦ by simp
+
 private theorem annihilatedTensorMatrix_neg (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     annihilatedTensorMatrix p (-w) = -annihilatedTensorMatrix p w := Matrix.ext fun _ _ ↦ by simp
+
 private theorem annihilatedTensorMatrix_mem_ker (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) (i j : n) :
     annihilatedTensorMatrix p w i j ∈ RingHom.ker p.hom.left.hom :=
   (adjointTensorEquivMatrix ρ₀.hom (ArtinLocalAlg.AnnihilatedKer p) w i j).property
+
 private theorem annihilatedTensorMatrix_mul_self (p : A' ⟶ A)
     [hp : ArtinLocalAlg.IsAnnihilatedHom p]
     (w₁ w₂ : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
@@ -442,26 +468,31 @@ noncomputable def oneAddAdjointTensor (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilate
         = 1 + annihilatedTensorMatrix p w - annihilatedTensorMatrix p w -
             annihilatedTensorMatrix p w * annihilatedTensorMatrix p w := by noncomm_ring
       _ = 1 := by rw [hsq, add_sub_cancel_right, sub_zero]
+
 /-- Underlying matrix of `oneAddAdjointTensor p w`. -/
 @[scoped simp] theorem val_oneAddAdjointTensor (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     ((oneAddAdjointTensor p w : GeneralLinearGroup n A'.obj.left) : Matrix n n A'.obj.left) =
       1 + annihilatedTensorMatrix p w := rfl
+
 /-- Underlying matrix of `(oneAddAdjointTensor p w)⁻¹`. -/
 @[scoped simp] theorem val_inv_oneAddAdjointTensor (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     ((↑(oneAddAdjointTensor p w)⁻¹ : GeneralLinearGroup n A'.obj.left) : Matrix n n A'.obj.left) =
       1 - annihilatedTensorMatrix p w := rfl
+
 /-- Entrywise formula for `oneAddAdjointTensor p w`. -/
 @[grind =] theorem oneAddAdjointTensor_apply (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) (i j : n) :
     (oneAddAdjointTensor p w : Matrix n n A'.obj.left) i j = (1 : Matrix n n A'.obj.left) i j +
       (adjointTensorEquivMatrix ρ₀.hom (ArtinLocalAlg.AnnihilatedKer p) w i j).val := rfl
+
 /-- `oneAddAdjointTensor p` maps `0` to `1 ∈ GL_n(A')`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_zero (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p] :
     oneAddAdjointTensor (ρ₀ := ρ₀) p 0 = 1 := by
   apply Units.ext
   rw [val_oneAddAdjointTensor, annihilatedTensorMatrix_zero, add_zero, Units.val_one]
+
 /-- `oneAddAdjointTensor p` sends addition in `AdjointModule ρ₀.hom ⊗[k] AnnihilatedKer p` to
 multiplication in `GL_n(A')`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_add (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -477,6 +508,7 @@ multiplication in `GL_n(A')`. -/
           rw [hsq, add_zero]
           abel
     _ = (1 + annihilatedTensorMatrix p w₁) * (1 + annihilatedTensorMatrix p w₂) := by noncomm_ring
+
 /-- `oneAddAdjointTensor p` sends negation to group inversion in `GL_n(A')`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_neg (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
@@ -484,11 +516,13 @@ multiplication in `GL_n(A')`. -/
   apply Units.ext
   rw [val_oneAddAdjointTensor, val_inv_oneAddAdjointTensor, annihilatedTensorMatrix_neg]
   abel
+
 /-- Subtraction identity for `oneAddAdjointTensor p`. -/
 theorem oneAddAdjointTensor_sub (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (w₁ w₂ : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     oneAddAdjointTensor p (w₁ - w₂) = oneAddAdjointTensor p w₁ * (oneAddAdjointTensor p w₂)⁻¹ := by
   rw [sub_eq_add_neg, oneAddAdjointTensor_add, oneAddAdjointTensor_neg]
+
 /-- Every element `oneAddAdjointTensor p w` maps to `1` under `GL_n(p)`. -/
 @[grind =] theorem map_oneAddAdjointTensor_eq_one (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -504,6 +538,7 @@ theorem oneAddAdjointTensor_sub (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p
   split_ifs with hij
   · exact map_one p.hom.left.hom.toRingHom
   · exact map_zero p.hom.left.hom.toRingHom
+
 /-- `oneAddAdjointTensor p` is injective. -/
 theorem oneAddAdjointTensor_injective (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p] :
     Function.Injective (oneAddAdjointTensor (ρ₀ := ρ₀) p) := by
@@ -515,17 +550,20 @@ theorem oneAddAdjointTensor_injective (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilate
     congrArg (fun u : GeneralLinearGroup n A'.obj.left ↦ (u : Matrix n n A'.obj.left) i j) h
   rw [oneAddAdjointTensor_apply, oneAddAdjointTensor_apply] at hij
   exact add_left_cancel hij
+
 /-- Equality characterization for `oneAddAdjointTensor p`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_inj {p : A' ⟶ A} [ArtinLocalAlg.IsAnnihilatedHom p]
     {w₁ w₂ : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p} :
     oneAddAdjointTensor p w₁ = oneAddAdjointTensor p w₂ ↔ w₁ = w₂ :=
   (oneAddAdjointTensor_injective p).eq_iff
+
 /-- `oneAddAdjointTensor p w = 1` iff `w = 0`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_eq_one_iff {p : A' ⟶ A}
     [ArtinLocalAlg.IsAnnihilatedHom p]
     {w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p} :
     oneAddAdjointTensor p w = 1 ↔ w = 0 := by
   rw [← oneAddAdjointTensor_zero (ρ₀ := ρ₀) p, oneAddAdjointTensor_inj]
+
 private theorem sub_one_mem_ker_of_mem_ker_gl (p : A' ⟶ A) {u : GeneralLinearGroup n A'.obj.left}
     (hu : u ∈ (GeneralLinearGroup.map (n := n) p.hom.left.hom.toRingHom).ker) (i j : n) :
     ((u : Matrix n n A'.obj.left) i j - (1 : Matrix n n A'.obj.left) i j) ∈
@@ -570,6 +608,7 @@ noncomputable def kerGLAnnihilatedMulEquiv (p : A' ⟶ A) [ArtinLocalAlg.IsAnnih
     exact add_sub_cancel ((1 : Matrix n n A'.obj.left) i j) ((u.1 : Matrix n n A'.obj.left) i j)
   map_mul' x y :=
     Subtype.ext (oneAddAdjointTensor_add p (Multiplicative.toAdd x) (Multiplicative.toAdd y))
+
 /-- Applying `oneAddAdjointTensor p` to `(kerGLAnnihilatedMulEquiv ρ₀ p).symm u` recovers `u.1`. -/
 @[grind =] theorem oneAddAdjointTensor_kerGLAnnihilatedMulEquiv_symm (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -632,6 +671,7 @@ theorem conj_oneAddAdjointTensor_of_map_augmentation (p : A' ⟶ A) [ArtinLocalA
           (u' : Matrix n n A'.obj.left) * annihilatedTensorMatrix p w *
             (↑u'⁻¹ : Matrix n n A'.obj.left) := by noncomm_ring
     _ = 1 + annihilatedTensorMatrix p (g • w) := by rw [Units.mul_inv, hmul]
+
 /-- Conjugating `oneAddAdjointTensor p w` by `s g` for any continuous normalized section `s`
 applies the adjoint action `g • w`. -/
 theorem conj_oneAddAdjointTensor_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -640,6 +680,7 @@ theorem conj_oneAddAdjointTensor_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnni
     (w : GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :
     s g * oneAddAdjointTensor p w * (s g)⁻¹ = oneAddAdjointTensor p (g • w) :=
   conj_oneAddAdjointTensor_of_map_augmentation p (hs.map_augmentation g) w
+
 /-- Semidirect multiplication identity for `oneAddAdjointTensor` and a normalized section `s`. -/
 theorem oneAddAdjointTensor_mul_section_mul (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     {ρ : ContFramedLift ρ₀ A} {s : G → GeneralLinearGroup n A'.obj.left}
@@ -653,6 +694,7 @@ theorem oneAddAdjointTensor_mul_section_mul (p : A' ⟶ A) [ArtinLocalAlg.IsAnni
           group
     _ = oneAddAdjointTensor p (w₁ + g • w₂) * (s g * v) := by
           rw [conj_oneAddAdjointTensor_of_section p hs g w₂, ← oneAddAdjointTensor_add]
+
 /-- Every congruence element `u' : kerAugmentationGL n A'` acts trivially by conjugation on
 `oneAddAdjointTensor p w`. -/
 @[scoped simp] theorem conj_oneAddAdjointTensor_kerAugmentationGL (p : A' ⟶ A)
@@ -664,6 +706,7 @@ theorem oneAddAdjointTensor_mul_section_mul (p : A' ⟶ A) [ArtinLocalAlg.IsAnni
     exact GaloisDeformation.mem_kerAugmentationGL_iff_map.mp u'.2
   exact (conj_oneAddAdjointTensor_of_map_augmentation p hu' w).trans
     (congrArg (oneAddAdjointTensor p) (one_smul G w))
+
 /-- Functoriality of `oneAddAdjointTensor` along a commutative square `φ' ≫ q = p ≫ φ` between
 annihilated extensions. -/
 theorem map_oneAddAdjointTensor_naturality {B' B : ArtinLocalAlg O k} (p : A' ⟶ A) (q : B' ⟶ B)
@@ -682,6 +725,7 @@ theorem map_oneAddAdjointTensor_naturality {B' B : ArtinLocalAlg O k} (p : A' �
   split_ifs with h
   · exact map_one φ'.hom.left.hom
   · exact map_zero φ'.hom.left.hom
+
 private theorem mul_inv_mem_ker_gl_of_map_eq (p : A' ⟶ A) {u v : GeneralLinearGroup n A'.obj.left}
     (h : GeneralLinearGroup.map p.hom.left.hom.toRingHom u =
       GeneralLinearGroup.map p.hom.left.hom.toRingHom v) :
@@ -738,6 +782,7 @@ noncomputable def contSectionCocycle [IsTopologicalGroup G] (p : A' ⟶ A)
       calc g • c (h, l) - c (g * h, l) + c (g, h * l) - c (g, h)
           = (g • c (h, l) + c (g, h * l)) - (c (g, h) + c (g * h, l)) := by abel
         _ = 0 := sub_eq_zero.mpr heq.symm⟩
+
 /-- Applying `oneAddAdjointTensor p` to `(contSectionCocycle p hs).1 (g, h)` recovers
 `s g * s h * (s (g * h))⁻¹`. -/
 @[simp, grind =] theorem oneAddAdjointTensor_contSectionCocycle [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -745,12 +790,14 @@ noncomputable def contSectionCocycle [IsTopologicalGroup G] (p : A' ⟶ A)
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) (g h : G) :
     oneAddAdjointTensor p ((contSectionCocycle p hs).1 (g, h)) = s g * s h * (s (g * h))⁻¹ :=
   oneAddAdjointTensor_kerGLAnnihilatedMulEquiv_symm p _
+
 /-- Multiplicativity defect formula `s g * s h = (I_n + c_s(g, h)) * s (g * h)`. -/
 theorem mul_eq_oneAddAdjointTensor_contSectionCocycle [IsTopologicalGroup G] (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] {ρ : ContFramedLift ρ₀ A}
     {s : G → GeneralLinearGroup n A'.obj.left} (hs : IsContNormalizedGLSection p ρ s) (g h : G) :
     s g * s h = oneAddAdjointTensor p ((contSectionCocycle p hs).1 (g, h)) * s (g * h) := by
   rw [oneAddAdjointTensor_contSectionCocycle, inv_mul_cancel_right]
+
 /-- A normalized section has vanishing continuous $2$-cocycle on `(1, g)`. -/
 @[scoped simp, grind =] theorem contSectionCocycle_one_left [IsTopologicalGroup G] (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] {ρ : ContFramedLift ρ₀ A}
@@ -758,6 +805,7 @@ theorem mul_eq_oneAddAdjointTensor_contSectionCocycle [IsTopologicalGroup G] (p 
     (contSectionCocycle p hs).1 (1, g) = 0 :=
   oneAddAdjointTensor_eq_one_iff.mp <| by
     rw [oneAddAdjointTensor_contSectionCocycle, hs.map_one, one_mul, one_mul, mul_inv_cancel]
+
 /-- A normalized section has vanishing continuous $2$-cocycle on `(g, 1)`. -/
 @[scoped simp, grind =] theorem contSectionCocycle_one_right [IsTopologicalGroup G] (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] {ρ : ContFramedLift ρ₀ A}
@@ -765,6 +813,7 @@ theorem mul_eq_oneAddAdjointTensor_contSectionCocycle [IsTopologicalGroup G] (p 
     (contSectionCocycle p hs).1 (g, 1) = 0 :=
   oneAddAdjointTensor_eq_one_iff.mp <| by
     rw [oneAddAdjointTensor_contSectionCocycle, hs.map_one, mul_one, mul_one, mul_inv_cancel]
+
 /-- When `s = ρ'.hom` comes from a genuine homomorphic lift `ρ' : ContFramedLift ρ₀ A'`,
 `contSectionCocycle` vanishes identically. -/
 @[simp] theorem contSectionCocycle_of_lift [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -772,6 +821,7 @@ theorem mul_eq_oneAddAdjointTensor_contSectionCocycle [IsTopologicalGroup G] (p 
     contSectionCocycle p (IsContNormalizedGLSection.of_lift p ρ') = 0 :=
   Subtype.ext <| funext fun ⟨g, h⟩ ↦ oneAddAdjointTensor_eq_one_iff.mp <| by
     rw [oneAddAdjointTensor_contSectionCocycle, ← ρ'.hom.map_mul, mul_inv_cancel]
+
 /-- Continuous $1$-cochain `b ∈ C^1_cont(G, AdjointModule ρ₀.hom ⊗[k] AnnihilatedKer p)` measuring
 the ratio `s'(g) s(g)⁻¹ = I_n + b(g)` between two continuous normalized sections. -/
 noncomputable def contSectionDiffCochain (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -788,6 +838,7 @@ noncomputable def contSectionDiffCochain (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihil
       exact (isLocallyConstant_subtype
         (isLocallyConstant_comp₂ hs'.isLocallyConstant hs.isLocallyConstant (fun a b ↦ a * b⁻¹))
         hmem).comp (fun u ↦ Multiplicative.toAdd ((kerGLAnnihilatedMulEquiv ρ₀ p).symm u))⟩
+
 /-- Applying `oneAddAdjointTensor p` to `contSectionDiffCochain p hs hs' g` gives `s' g * (s g)⁻¹`.
 -/
 @[simp, grind =] theorem oneAddAdjointTensor_contSectionDiffCochain (p : A' ⟶ A)
@@ -796,6 +847,7 @@ noncomputable def contSectionDiffCochain (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihil
     (hs' : IsContNormalizedGLSection p ρ s') (g : G) :
     oneAddAdjointTensor p ((contSectionDiffCochain p hs hs').1 g) = s' g * (s g)⁻¹ :=
   oneAddAdjointTensor_kerGLAnnihilatedMulEquiv_symm p _
+
 /-- Changing the continuous normalized section from `s` to `s'` shifts `contSectionCocycle` by the
 continuous $2$-coboundary `contD1LinearMap _ _ _ (contSectionDiffCochain p hs hs')`. -/
 theorem contSectionCocycle_sub_eq_contD1 [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -825,6 +877,7 @@ theorem contSectionCocycle_sub_eq_contD1 [IsTopologicalGroup G] (p : A' ⟶ A)
   calc c' (g, h) - c (g, h) = (c' (g, h) + b (g * h)) - b (g * h) - c (g, h) := by abel
     _ = (b g + g • b h + c (g, h)) - b (g * h) - c (g, h) := by rw [heq]
     _ = g • b h - b (g * h) + b g := by abel
+
 /-- **Section Independence in `ContH2`**: any two continuous normalized sections of `ρ` define the
 same cohomology class in `ContH2 k G (AdjointModule ρ₀.hom ⊗[k] AnnihilatedKer p)`. -/
 theorem contH2Mk_contSectionCocycle_eq [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -838,6 +891,7 @@ theorem contH2Mk_contSectionCocycle_eq [IsTopologicalGroup G] (p : A' ⟶ A)
   symm
   rw [contH2Mk_eq_iff, contSectionCocycle_sub_eq_contD1 p hs hs']
   exact LinearMap.mem_range_self _ (contSectionDiffCochain p hs hs')
+
 /-- Conjugating a continuous normalized section `s` by `u' : kerAugmentationGL n A'` leaves
 `contSectionCocycle` unchanged on the nose. -/
 theorem contSectionCocycle_conj_eq [IsTopologicalGroup G] (p : A' ⟶ A)
@@ -852,6 +906,7 @@ theorem contSectionCocycle_conj_eq [IsTopologicalGroup G] (p : A' ⟶ A)
     ← conj_oneAddAdjointTensor_kerAugmentationGL p u' ((contSectionCocycle p hs).1 (g, h)),
     oneAddAdjointTensor_contSectionCocycle]
   group
+
 /-- Naturality of `contSectionCocycle` along a commutative square `φ' ≫ q = p ≫ φ` between
 annihilated extensions. -/
 theorem contSectionCocycle_naturality [IsTopologicalGroup G] {B' B : ArtinLocalAlg O k}
@@ -889,6 +944,7 @@ noncomputable def contFramedObstructionRaw (p : A' ⟶ A) [ArtinLocalAlg.IsAnnih
     ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p) :=
   contH2Mk k G (GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p)
     (contSectionCocycle p (exists_isContNormalizedGLSection p ρ).choose_spec)
+
 /-- Any continuous normalized section `s` of `ρ` computes `contFramedObstructionRaw p ρ`. -/
 theorem contFramedObstructionRaw_eq_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     {ρ : ContFramedLift ρ₀ A} {s : G → GeneralLinearGroup n A'.obj.left}
@@ -897,6 +953,7 @@ theorem contFramedObstructionRaw_eq_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsA
       contH2Mk k G (GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p)
         (contSectionCocycle p hs) :=
   contH2Mk_contSectionCocycle_eq p (exists_isContNormalizedGLSection p ρ).choose_spec hs
+
 /-- Tensor-factored continuous obstruction class of `ρ : ContFramedLift ρ₀ A` in
 `ContH2 k G (AdjointModule ρ₀.hom) ⊗[k] AnnihilatedKer p` via `contH2TensorEquiv`. -/
 noncomputable def contFramedObstruction (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -904,6 +961,7 @@ noncomputable def contFramedObstruction (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihila
     ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom) ⊗[k] ArtinLocalAlg.AnnihilatedKer p :=
   contH2TensorEquiv k G (GaloisDeformation.AdjointModule ρ₀.hom) (ArtinLocalAlg.AnnihilatedKer p)
     (contFramedObstructionRaw p ρ)
+
 /-- Any continuous normalized section `s` of `ρ` computes `contFramedObstruction p ρ`. -/
 theorem contFramedObstruction_eq_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     {ρ : ContFramedLift ρ₀ A} {s : G → GeneralLinearGroup n A'.obj.left}
@@ -913,6 +971,7 @@ theorem contFramedObstruction_eq_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnni
       (contH2Mk k G (GaloisDeformation.AdjointModule ρ₀.hom ⊗[k] ArtinLocalAlg.AnnihilatedKer p)
         (contSectionCocycle p hs)) :=
   congrArg (contH2TensorEquiv k G _ _) (contFramedObstructionRaw_eq_of_section p hs)
+
 /-- **Strict Conjugation Invariance**: conjugating `ρ` by `u : kerAugmentationGL n A` preserves
 `contFramedObstruction p ρ`. -/
 @[simp] theorem contFramedObstruction_smul (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
@@ -923,6 +982,7 @@ theorem contFramedObstruction_eq_of_section (p : A' ⟶ A) [ArtinLocalAlg.IsAnni
   obtain ⟨s, hs⟩ := exists_isContNormalizedGLSection p ρ
   rw [contFramedObstruction_eq_of_section p (hs.conj p u'),
     contFramedObstruction_eq_of_section p hs, contSectionCocycle_conj_eq p u' hs]
+
 /-- Strictly equivalent continuous framed lifts have identical obstruction classes. -/
 theorem contFramedObstruction_eq_of_areContStrictlyEquivalent (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] {ρ₁ ρ₂ : ContFramedLift ρ₀ A}
@@ -930,6 +990,7 @@ theorem contFramedObstruction_eq_of_areContStrictlyEquivalent (p : A' ⟶ A)
     contFramedObstruction p ρ₁ = contFramedObstruction p ρ₂ := by
   obtain ⟨u, rfl⟩ := areContStrictlyEquivalent_iff.mp h
   exact (contFramedObstruction_smul p u ρ₁).symm
+
 /-- **Base-Change Naturality of `contFramedObstruction`** along commutative squares
 `φ' ≫ q = p ≫ φ` between annihilated extensions. -/
 theorem contFramedObstruction_naturality (p : A' ⟶ A) (q : B' ⟶ B)
@@ -946,11 +1007,13 @@ theorem contFramedObstruction_naturality (p : A' ⟶ A) (q : B' ⟶ B)
     contFramedObstruction_eq_of_section p hs]
   exact (DFunLike.congr_fun (contH2TensorEquiv_naturality k G M ψ)
     (contH2Mk k G (M ⊗[k] ArtinLocalAlg.AnnihilatedKer p) (contSectionCocycle p hs))).symm
+
 /-- Soundness: every lifted representation `ContFramedLift.map p ρ'` has zero obstruction. -/
 @[simp] theorem contFramedObstruction_map_eq_zero (p : A' ⟶ A) [ArtinLocalAlg.IsAnnihilatedHom p]
     (ρ' : ContFramedLift ρ₀ A') : contFramedObstruction p (ContFramedLift.map p ρ') = 0 := by
   rw [contFramedObstruction_eq_of_section p (IsContNormalizedGLSection.of_lift p ρ'),
     contSectionCocycle_of_lift, map_zero, map_zero]
+
 /-- **Exact Lifting Criterion for `ContFramedLift`**: `contFramedObstruction p ρ = 0` if and only if
 `ρ` lifts across `p : A' ⟶ A` to a continuous framed representation `ρ' : ContFramedLift ρ₀ A'`. -/
 theorem contFramedObstruction_eq_zero_iff_exists_lift (p : A' ⟶ A)
@@ -1011,16 +1074,19 @@ noncomputable def contFramedObstructionTheory (O : Type u) [CommRing O] [Algebra
   ob p _ ρ := contFramedObstruction p ρ
   naturality p q _ _ φ' φ hcomm ρ := contFramedObstruction_naturality p q φ' φ hcomm ρ
   ob_map_eq_zero p _ ρ' := contFramedObstruction_map_eq_zero p ρ'
+
 /-- Definitional evaluation of `(contFramedObstructionTheory O ρ₀).ob`. -/
 theorem contFramedObstructionTheory_ob_def (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k) {A' A : ArtinLocalAlg O k} (p : A' ⟶ A)
     [ArtinLocalAlg.IsAnnihilatedHom p] (ρ : ContFramedLift ρ₀ A) :
     (contFramedObstructionTheory O ρ₀).ob p ρ = contFramedObstruction p ρ := rfl
+
 /-- **Completeness of `contFramedObstructionTheory`** (Mazur 1989, §1.6, Böckle 2013, Prop. 1.5). -/
 theorem isComplete_contFramedObstructionTheory (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k) : (contFramedObstructionTheory O ρ₀).IsComplete :=
   ObstructionTheory.IsComplete.of_exists_of_ob_eq_zero fun p _ ρ hob ↦
     (contFramedObstruction_eq_zero_iff_exists_lift p ρ).mp hob
+
 /-- **Fantechi–Manetti Obstruction Theory on `contDeformationFunctor`** (Mazur 1989, §1.6,
 Böckle 2013, Prop. 1.5) descended via strict-equivalence invariance to `D_{ρ₀}`. -/
 noncomputable def contDeformationObstructionTheory (O : Type u) [CommRing O] [Algebra O k]
@@ -1032,6 +1098,7 @@ noncomputable def contDeformationObstructionTheory (O : Type u) [CommRing O] [Al
   naturality p q _ _ φ' φ hcomm := ContDeformation.ind fun ρ ↦
     contFramedObstruction_naturality p q φ' φ hcomm ρ
   ob_map_eq_zero p _ := ContDeformation.ind fun ρ' ↦ contFramedObstruction_map_eq_zero p ρ'
+
 /-- Evaluating `(contDeformationObstructionTheory O ρ₀).ob p` on `ContDeformation.mk ρ` equals
 `(contFramedObstructionTheory O ρ₀).ob p ρ`. -/
 @[scoped simp, grind =] theorem contDeformationObstructionTheory_ob_mk (O : Type u) [CommRing O]
@@ -1039,6 +1106,7 @@ noncomputable def contDeformationObstructionTheory (O : Type u) [CommRing O] [Al
     [ArtinLocalAlg.IsAnnihilatedHom p] (ρ : ContFramedLift ρ₀ A) :
     (contDeformationObstructionTheory O ρ₀).ob p (ContDeformation.mk ρ) =
       (contFramedObstructionTheory O ρ₀).ob p ρ := rfl
+
 /-- **Exact Lifting Criterion for `ContDeformation`**: `(contDeformationObstructionTheory O ρ₀).ob p
 x = 0` if and only if `x` lifts across `p : A' ⟶ A` to `ContDeformation ρ₀ A'`. -/
 theorem contDeformationObstruction_eq_zero_iff_exists_lift {O : Type u} [CommRing O] [Algebra O k]
@@ -1053,12 +1121,14 @@ theorem contDeformationObstruction_eq_zero_iff_exists_lift {O : Type u} [CommRin
     contFramedObstruction_eq_zero_iff_exists_lift] at hob
   obtain ⟨ρ', rfl⟩ := hob
   exact ⟨ContDeformation.mk ρ', rfl⟩
+
 /-- **Completeness of `contDeformationObstructionTheory`** (Mazur 1989, §1.6, Böckle 2013,
 Prop. 1.5). -/
 theorem isComplete_contDeformationObstructionTheory (O : Type u) [CommRing O] [Algebra O k]
     (ρ₀ : ContinuousResidualRep G n k) : (contDeformationObstructionTheory O ρ₀).IsComplete :=
   ObstructionTheory.IsComplete.of_exists_of_ob_eq_zero fun p _ x hob ↦
     (contDeformationObstruction_eq_zero_iff_exists_lift p x).mp hob
+
 /-- Compatibility of `toContDeformationNatTrans O ρ₀` with `LinearMap.id` on
 `ContH2 k G (AdjointModule ρ₀.hom)`. -/
 theorem isCompatible_toContDeformationNatTrans (O : Type u) [CommRing O] [Algebra O k]
@@ -1071,6 +1141,7 @@ theorem isCompatible_toContDeformationNatTrans (O : Type u) [CommRing O] [Algebr
       LinearMap.rTensor (ArtinLocalAlg.AnnihilatedKer p) LinearMap.id
         ((contFramedObstructionTheory O ρ₀).ob p ρ')
     rw [contDeformationObstructionTheory_ob_mk, LinearMap.rTensor_id, LinearMap.id_apply]
+
 /-- **Unobstructedness of `D^□_{ρ₀}` when `H^2_cont(G, ad ρ₀) = 0`**: if
 `ContH2 k G (AdjointModule ρ₀.hom)` is a subsingleton, `contFramedDeformationFunctor O ρ₀` is
 unobstructed. -/
@@ -1080,6 +1151,7 @@ theorem isUnobstructedFunctor_contFramed_of_subsingleton_contH2 (O : Type u) [Co
     IsUnobstructedFunctor (contFramedDeformationFunctor O ρ₀) :=
   (contFramedObstructionTheory O ρ₀).isUnobstructedFunctor_of_isComplete_of_subsingleton
     (isComplete_contFramedObstructionTheory O ρ₀)
+
 /-- **Unobstructedness of `D_{ρ₀}` when `H^2_cont(G, ad ρ₀) = 0`**: if
 `ContH2 k G (AdjointModule ρ₀.hom)` is a subsingleton, `contDeformationFunctor O ρ₀` is
 unobstructed. -/
@@ -1089,6 +1161,7 @@ theorem isUnobstructedFunctor_contDeformation_of_subsingleton_contH2 (O : Type u
     IsUnobstructedFunctor (contDeformationFunctor O ρ₀) :=
   (contDeformationObstructionTheory O ρ₀).isUnobstructedFunctor_of_isComplete_of_subsingleton
     (isComplete_contDeformationObstructionTheory O ρ₀)
+
 /-- Over a finite discrete group `G` of order invertible in `k`, `contFramedDeformationFunctor O ρ₀`
 is unobstructed. -/
 theorem isUnobstructedFunctor_contFramed_of_isUnit_card (O : Type u) [CommRing O] [Algebra O k]
@@ -1098,6 +1171,7 @@ theorem isUnobstructedFunctor_contFramed_of_isUnit_card (O : Type u) [CommRing O
   have : Subsingleton (ContH2 k G (GaloisDeformation.AdjointModule ρ₀.hom)) :=
     subsingleton_contH2_of_isUnit_card hcard
   exact isUnobstructedFunctor_contFramed_of_subsingleton_contH2 O ρ₀
+
 /-- Over a finite discrete group `G` of order invertible in `k`, `contDeformationFunctor O ρ₀` is
 unobstructed. -/
 theorem isUnobstructedFunctor_contDeformation_of_isUnit_card (O : Type u) [CommRing O] [Algebra O k]
@@ -1120,6 +1194,7 @@ private theorem zmod_two_smul_add_self {M : Type*} [AddCommGroup M] [Module (ZMo
   calc x + x = (1 : ZMod 2) • x + (1 : ZMod 2) • x := by rw [one_smul]
     _ = ((1 : ZMod 2) + 1) • x := (add_smul 1 1 x).symm
     _ = 0 := by rw [h11, zero_smul]
+
 private theorem dual_zmod_two_mul_one_add (a b : ZMod 2) :
     ((1 : (ZMod 2)[ε]) + TrivSqZeroExt.inr a) * ((1 : (ZMod 2)[ε]) + TrivSqZeroExt.inr b) =
       (1 : (ZMod 2)[ε]) + TrivSqZeroExt.inr (a + b) := by
@@ -1159,6 +1234,7 @@ noncomputable def modTwoDualContFramedLift (O : Type u) [CommRing O] [Algebra O 
         augmentation_map := fun g ↦
           GaloisDeformation.map_augmentation_kerAugmentationGL (s (Multiplicative.toAdd g)) }
     isOpen_ker := isOpen_discrete _ }
+
 /-- Evaluating `modTwoDualContFramedLift O` at `Multiplicative.ofAdd 1` gives `1 + ε` at `(0, 0)`.
 -/
 @[scoped simp] theorem modTwoDualContFramedLift_ofAdd_one_apply (O : Type u) [CommRing O]
@@ -1172,10 +1248,12 @@ noncomputable def modTwoDualContFramedLift (O : Type u) [CommRing O] [Algebra O 
       GeneralLinearGroup (Fin 1) D.obj.left) 0 0 = Matrix.scalar (Fin 1) (1 + m1) 0 0 :=
     GaloisDeformation.scalarOneAddMaximal_apply (n := Fin 1) D m1 _ 0 0
   exact congrArg (fun x : D.obj.left ↦ (x : (ZMod 2)[ε])) h
+
 /-- Unframed deformation class of `modTwoDualContFramedLift O` over `dualNumbers O (ZMod 2)`. -/
 noncomputable def modTwoDualContDeformation (O : Type u) [CommRing O] [Algebra O (ZMod 2)] :
     ContDeformation (trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2))
       (ArtinLocalAlg.dualNumbers O (ZMod 2)) := ContDeformation.mk (modTwoDualContFramedLift O)
+
 /-- **Non-Existence of Framed Lift to `𝔽₂[X]/(X³)`**: `modTwoDualContFramedLift O` admits no
 continuous framed lift across `ArtinLocalAlg.cubeAlgToDualNumbers O (ZMod 2)`. -/
 theorem not_exists_lift_cubeAlg_modTwoDualContFramedLift (O : Type u) [CommRing O]
@@ -1234,6 +1312,7 @@ theorem not_exists_lift_cubeAlg_modTwoDualContFramedLift (O : Type u) [CommRing 
           rw [hchar (r + z), hrz, mul_comm z r, hrz, hzz, add_zero, add_zero, add_zero, add_zero]
   have hrr0 : r * r = 0 := add_left_cancel (hy_sq'.symm.trans (hy_sq.trans (add_zero 1).symm))
   exact ArtinLocalAlg.cubeAlg_root_mul_self_ne_zero (ZMod 2) hrr0
+
 /-- **Non-Vanishing Framed Obstruction Witness** (Mazur 1989, §1.6): along
 `cubeAlgToDualNumbers O (ZMod 2)`, `modTwoDualContFramedLift O` has nonzero obstruction class. -/
 theorem contFramedObstruction_modTwoDual_ne_zero (O : Type u) [CommRing O] [Algebra O (ZMod 2)] :
@@ -1242,6 +1321,7 @@ theorem contFramedObstruction_modTwoDual_ne_zero (O : Type u) [CommRing O] [Alge
       (ArtinLocalAlg.cubeAlgToDualNumbers O (ZMod 2)) (modTwoDualContFramedLift O) ≠ 0 :=
   fun hob ↦ not_exists_lift_cubeAlg_modTwoDualContFramedLift O <|
     (contFramedObstruction_eq_zero_iff_exists_lift _ _).mp hob
+
 /-- **Non-Vanishing Unframed Obstruction Witness** (Mazur 1989, §1.6): along
 `cubeAlgToDualNumbers O (ZMod 2)`, `modTwoDualContDeformation O` has nonzero obstruction class. -/
 theorem contDeformationObstruction_modTwoDual_ne_zero (O : Type u) [CommRing O]
@@ -1251,6 +1331,7 @@ theorem contDeformationObstruction_modTwoDual_ne_zero (O : Type u) [CommRing O]
       (ArtinLocalAlg.cubeAlgToDualNumbers O (ZMod 2)) (modTwoDualContDeformation O) ≠ 0 := by
   rw [modTwoDualContDeformation, contDeformationObstructionTheory_ob_mk]
   exact contFramedObstruction_modTwoDual_ne_zero O
+
 /-- **Non-Existence of Unframed Deformation Lift to `𝔽₂[X]/(X³)`**: `modTwoDualContDeformation O`
 admits no lift in `ContDeformation` across `cubeAlgToDualNumbers O (ZMod 2)`. -/
 theorem not_exists_lift_cubeAlg_modTwoDualContDeformation (O : Type u) [CommRing O]
@@ -1261,12 +1342,14 @@ theorem not_exists_lift_cubeAlg_modTwoDualContDeformation (O : Type u) [CommRing
         modTwoDualContDeformation O :=
   fun hx ↦ contDeformationObstruction_modTwoDual_ne_zero O <|
     (contDeformationObstructionTheory O _).ob_eq_zero_of_exists_map_eq _ hx
+
 /-- Specialization of `contFramedObstruction_modTwoDual_ne_zero` to `O = ZMod 2`. -/
 theorem contFramedObstruction_zmodTwo_ne_zero :
     (contFramedObstructionTheory (ZMod 2)
       (trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2))).ob
       (ArtinLocalAlg.cubeAlgToDualNumbers (ZMod 2) (ZMod 2))
       (modTwoDualContFramedLift (ZMod 2)) ≠ 0 := contFramedObstruction_modTwoDual_ne_zero (ZMod 2)
+
 /-- Specialization of `contDeformationObstruction_modTwoDual_ne_zero` to `O = ZMod 2`. -/
 theorem contDeformationObstruction_zmodTwo_ne_zero :
     (contDeformationObstructionTheory (ZMod 2)
@@ -1274,6 +1357,7 @@ theorem contDeformationObstruction_zmodTwo_ne_zero :
       (ArtinLocalAlg.cubeAlgToDualNumbers (ZMod 2) (ZMod 2))
       (modTwoDualContDeformation (ZMod 2)) ≠ 0 :=
   contDeformationObstruction_modTwoDual_ne_zero (ZMod 2)
+
 /-- `ContH2 (ZMod 2) (Multiplicative (ZMod 2)) (AdjointModule 1)` is nontrivial. -/
 theorem nontrivial_contH2_modTwo_trivial :
     Nontrivial (ContH2 (ZMod 2) (Multiplicative (ZMod 2))
@@ -1285,6 +1369,7 @@ theorem nontrivial_contH2_modTwo_trivial :
         (trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2)).hom)) :=
     not_nontrivial_iff_subsingleton.mp hnot
   exact contFramedObstruction_zmodTwo_ne_zero (Subsingleton.elim _ _)
+
 /-- `contFramedDeformationFunctor O (trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1)
 (ZMod 2))` fails `IsUnobstructedFunctor`. -/
 theorem not_isUnobstructedFunctor_contFramed_modTwo (O : Type u) [CommRing O] [Algebra O (ZMod 2)] :
@@ -1294,6 +1379,7 @@ theorem not_isUnobstructedFunctor_contFramed_modTwo (O : Type u) [CommRing O] [A
   fun h ↦ not_exists_lift_cubeAlg_modTwoDualContFramedLift O <|
     h.surjective_map_of_isSmallExtension (ArtinLocalAlg.cubeAlgToDualNumbers O (ZMod 2))
       ArtinLocalAlg.isSmallExtension_cubeAlgToDualNumbers (modTwoDualContFramedLift O)
+
 /-- `contDeformationFunctor O (trivialResidualRep (Multiplicative (ZMod 2)) (Fin 1) (ZMod 2))`
 fails `IsUnobstructedFunctor`. -/
 theorem not_isUnobstructedFunctor_contDeformation_modTwo (O : Type u) [CommRing O]

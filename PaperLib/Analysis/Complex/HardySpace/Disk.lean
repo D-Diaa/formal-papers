@@ -36,69 +36,98 @@ section DomainsAndMeasure
 
 /-- The open unit disc $\mathbb{D} = \{z \in \mathbb{C} : \|z\| < 1\}$. -/
 def openUnitDisk : Set ℂ := ball 0 1
+
 /-- The closed unit disc $\overline{\mathbb{D}} = \{z \in \mathbb{C} : \|z\| \le 1\}$. -/
 def closedUnitDisk : Set ℂ := closedBall 0 1
+
 /-- The exterior unit disc $\overline{\mathbb{D}}^c = \{z \in \mathbb{C} : 1 < \|z\|\}$. -/
 def extUnitDisk : Set ℂ := {z : ℂ | 1 < ‖z‖}
+
 /-- The unit circle $\mathbb{T} = \{z \in \mathbb{C} : \|z\| = 1\}$. -/
 def unitCircleSet : Set ℂ := sphere 0 1
+
 /-- Angular parametrization $\theta \mapsto e^{i\theta}$ of the unit circle. -/
 def unitCircleParam (θ : ℝ) : ℂ := exp (I * (θ : ℂ))
+
 /-- Normalized arc-length probability measure on $\mathbb{T}$. -/
 def unitCircleMeasure : Measure ℂ :=
   ENNReal.ofReal (2 * π)⁻¹ • Measure.map unitCircleParam (volume.restrict (Ioc 0 (2 * π)))
 
 theorem openUnitDisk_def : openUnitDisk = ball 0 1 := rfl
+
 theorem closedUnitDisk_def : closedUnitDisk = closedBall 0 1 := rfl
+
 theorem extUnitDisk_def : extUnitDisk = {z : ℂ | 1 < ‖z‖} := rfl
+
 theorem unitCircleSet_def : unitCircleSet = sphere 0 1 := rfl
+
 theorem unitCircleParam_def (θ : ℝ) : unitCircleParam θ = exp (I * (θ : ℂ)) := rfl
+
 theorem unitCircleMeasure_def : unitCircleMeasure =
     ENNReal.ofReal (2 * π)⁻¹ • Measure.map unitCircleParam (volume.restrict (Ioc 0 (2 * π))) := rfl
 
 @[simp, grind =] theorem mem_openUnitDisk_iff {z : ℂ} : z ∈ openUnitDisk ↔ ‖z‖ < 1 := by
   simp [openUnitDisk_def]
+
 @[simp, grind =] theorem mem_closedUnitDisk_iff {z : ℂ} : z ∈ closedUnitDisk ↔ ‖z‖ ≤ 1 := by
   simp [closedUnitDisk_def]
+
 @[simp, grind =] theorem mem_extUnitDisk_iff {z : ℂ} : z ∈ extUnitDisk ↔ 1 < ‖z‖ := Iff.rfl
+
 @[simp, grind =] theorem mem_unitCircleSet_iff {z : ℂ} : z ∈ unitCircleSet ↔ ‖z‖ = 1 := by
   simp [unitCircleSet_def]
 
 theorem isOpen_openUnitDisk : IsOpen openUnitDisk := isOpen_ball
+
 theorem isClosed_closedUnitDisk : IsClosed closedUnitDisk := isClosed_closedBall
+
 theorem isCompact_closedUnitDisk : IsCompact closedUnitDisk := isCompact_closedBall 0 1
+
 theorem isOpen_extUnitDisk : IsOpen extUnitDisk := isOpen_lt continuous_const continuous_norm
+
 theorem isCompact_unitCircleSet : IsCompact unitCircleSet := isCompact_sphere 0 1
+
 theorem measurableSet_unitCircleSet : MeasurableSet unitCircleSet := isClosed_sphere.measurableSet
 
 @[simp, grind =] theorem norm_unitCircleParam (θ : ℝ) : ‖unitCircleParam θ‖ = 1 := by
   rw [unitCircleParam_def, mul_comm]; exact norm_exp_ofReal_mul_I θ
+
 @[simp] theorem unitCircleParam_ne_zero (θ : ℝ) : unitCircleParam θ ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_unitCircleParam]; exact one_ne_zero)
+
 theorem unitCircleParam_mem_unitCircleSet (θ : ℝ) : unitCircleParam θ ∈ unitCircleSet :=
   mem_unitCircleSet_iff.mpr (norm_unitCircleParam θ)
+
 @[simp] theorem star_unitCircleParam (θ : ℝ) : star (unitCircleParam θ) = unitCircleParam (-θ) := by
   rw [unitCircleParam_def, unitCircleParam_def, star_def, ← exp_conj]; simp [mul_comm]
+
 theorem inv_unitCircleParam (θ : ℝ) : (unitCircleParam θ)⁻¹ = star (unitCircleParam θ) := by
   rw [star_unitCircleParam, unitCircleParam_def, unitCircleParam_def, ← exp_neg]
   congr 1; push_cast; ring
+
 theorem star_eq_inv_of_mem_unitCircleSet {z : ℂ} (hz : z ∈ unitCircleSet) : star z = z⁻¹ := by
   apply eq_inv_of_mul_eq_one_left; rw [star_def, conj_mul', mem_unitCircleSet_iff.mp hz]; simp
+
 theorem unitCircleParam_eq_circleMap (θ : ℝ) : unitCircleParam θ = circleMap 0 1 θ := by
   simp [unitCircleParam_def, circleMap, mul_comm]
+
 theorem continuous_unitCircleParam : Continuous unitCircleParam := by
   unfold unitCircleParam; fun_prop
+
 theorem measurable_unitCircleParam : Measurable unitCircleParam :=
   continuous_unitCircleParam.measurable
 
 private lemma inv_two_pi_ne_zero : ENNReal.ofReal (2 * π)⁻¹ ≠ 0 :=
   (ENNReal.ofReal_pos.mpr (inv_pos.mpr Real.two_pi_pos)).ne'
+
 private lemma vol_Ioc_ne_top : volume (Ioc (0 : ℝ) (2 * π)) ≠ ⊤ := by
   rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top
+
 private lemma conj_emb : MeasurableEmbedding (star : ℂ → ℂ) :=
   conjCLE.toHomeomorph.measurableEmbedding
 
 private def unitCircleArg (z : ℂ) : ℝ := if arg z ≤ 0 then arg z + 2 * π else arg z
+
 private lemma measurable_unitCircleArg : Measurable unitCircleArg :=
   Measurable.ite (measurableSet_le measurable_arg measurable_const)
     (measurable_arg.add measurable_const) measurable_arg
@@ -135,8 +164,10 @@ theorem ae_mem_unitCircleSet : ∀ᵐ z ∂unitCircleMeasure, z ∈ unitCircleSe
 
 theorem ae_norm_eq_one_unitCircleMeasure : ∀ᵐ z ∂unitCircleMeasure, ‖z‖ = 1 :=
   ae_mem_unitCircleSet.mono fun _ hz ↦ mem_unitCircleSet_iff.mp hz
+
 theorem ae_ne_zero_unitCircleMeasure : ∀ᵐ z ∂unitCircleMeasure, z ≠ 0 :=
   ae_norm_eq_one_unitCircleMeasure.mono fun _ hz ↦ norm_ne_zero_iff.mp (hz ▸ one_ne_zero)
+
 theorem ae_star_eq_inv_unitCircleMeasure : ∀ᵐ z ∂unitCircleMeasure, star z = z⁻¹ :=
   ae_mem_unitCircleSet.mono fun _ hz ↦ star_eq_inv_of_mem_unitCircleSet hz
 
@@ -271,16 +302,21 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Squared $\mathcal{H}_2(\mathbb{D}; E)$ boundary norm
 $\|F\|_{\mathcal{H}_2}^2 = \int_{\mathbb{T}} \|F(z)\|^2\,d\mu(z)$. -/
 def unitDiskHardyNormSq (F : ℂ → E) : ℝ := ∫ z, ‖F z‖ ^ 2 ∂unitCircleMeasure
+
 theorem unitDiskHardyNormSq_def (F : ℂ → E) :
     unitDiskHardyNormSq F = ∫ z, ‖F z‖ ^ 2 ∂unitCircleMeasure := rfl
+
 theorem unitDiskHardyNormSq_nonneg (F : ℂ → E) : 0 ≤ unitDiskHardyNormSq F :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 @[simp, grind =] theorem unitDiskHardyNormSq_zero :
     unitDiskHardyNormSq (fun _ : ℂ ↦ (0 : E)) = 0 := by simp [unitDiskHardyNormSq_def]
+
 @[simp] theorem unitDiskHardyNormSq_const (c : E) :
     unitDiskHardyNormSq (fun _ : ℂ ↦ c) = ‖c‖ ^ 2 := by
   have : IsProbabilityMeasure unitCircleMeasure := isProbabilityMeasure_unitCircleMeasure
   simp [unitDiskHardyNormSq_def]
+
 theorem unitDiskHardyNormSq_eq_intervalIntegral (F : ℂ → E) :
     unitDiskHardyNormSq F = (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..(2 * π), ‖F (unitCircleParam θ)‖ ^ 2 := by
   simpa [unitDiskHardyNormSq_def, smul_eq_mul] using
@@ -288,6 +324,7 @@ theorem unitDiskHardyNormSq_eq_intervalIntegral (F : ℂ → E) :
 
 private lemma norm_le_one_add_sq (x : E) : ‖x‖ ≤ 1 + ‖x‖ ^ 2 := by
   nlinarith [sq_nonneg (‖x‖ - 1 / 2)]
+
 private lemma norm_add_sq_le (x y : E) : ‖x + y‖ ^ 2 ≤ 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2) := by
   have := norm_add_le x y
   nlinarith [sq_nonneg (‖x‖ - ‖y‖), norm_nonneg (x + y), norm_nonneg x, norm_nonneg y]
@@ -370,8 +407,10 @@ theorem IsInUnitDiskHardy.integrableOn_circle {F : ℂ → E} (hF : IsInUnitDisk
     IntegrableOn (fun θ : ℝ ↦ F (unitCircleParam θ)) (Ioc 0 (2 * π)) volume :=
   ((integrableOn_const vol_Ioc_ne_top).add hF.integrableOn_norm_sq).mono'
     hF.aestronglyMeasurable (ae_of_all _ fun θ ↦ norm_le_one_add_sq _)
+
 theorem IsInUnitDiskHardy.integrable_unitCircleMeasure {F : ℂ → E} (hF : IsInUnitDiskHardy F) :
     Integrable F unitCircleMeasure := integrable_unitCircleMeasure_iff.mpr hF.integrableOn_circle
+
 theorem IsInUnitDiskHardy.integrable_norm_sq_unitCircleMeasure {F : ℂ → E}
     (hF : IsInUnitDiskHardy F) : Integrable (fun z ↦ ‖F z‖ ^ 2) unitCircleMeasure :=
   integrable_unitCircleMeasure_iff.mpr hF.integrableOn_norm_sq
@@ -390,6 +429,7 @@ theorem IsInUnitDiskHardy.integrable_smul_unitCircleMeasure {F : ℂ → E}
 
 theorem isInUnitDiskHardy_zero : IsInUnitDiskHardy (fun _ : ℂ ↦ (0 : E)) :=
   ⟨differentiableOn_const 0, ⟨0, fun _ _ _ ↦ by simp⟩, aestronglyMeasurable_const, by simp, by simp⟩
+
 theorem isInUnitDiskHardy_const (c : E) : IsInUnitDiskHardy (fun _ : ℂ ↦ c) :=
   ⟨differentiableOn_const c,
     ⟨2 * π * ‖c‖ ^ 2, fun _ _ _ ↦ by simp [intervalIntegral.integral_const, smul_eq_mul, mul_comm]⟩,
@@ -471,8 +511,10 @@ theorem IsInUnitDiskHardy.comp_continuousLinearMap {E' : Type*} [NormedAddCommGr
 theorem IsInUnitDiskHardy.smul {F : ℂ → E} (hF : IsInUnitDiskHardy F) (a : ℂ) :
     IsInUnitDiskHardy (fun z ↦ a • F z) :=
   hF.comp_continuousLinearMap (a • ContinuousLinearMap.id ℂ E)
+
 theorem IsInUnitDiskHardy.neg {F : ℂ → E} (hF : IsInUnitDiskHardy F) :
     IsInUnitDiskHardy (fun z ↦ -F z) := by simpa using hF.smul (-1 : ℂ)
+
 theorem IsInUnitDiskHardy.sub {F G : ℂ → E} (hF : IsInUnitDiskHardy F)
     (hG : IsInUnitDiskHardy G) : IsInUnitDiskHardy (fun z ↦ F z - G z) := by
   simpa only [sub_eq_add_neg] using hF.add hG.neg
@@ -524,9 +566,11 @@ theorem isInUnitDiskHardy_of_continuousOn_closedBall {F : ℂ → E}
 
 theorem isInUnitDiskHardy_id : IsInUnitDiskHardy (id : ℂ → ℂ) :=
   isInUnitDiskHardy_of_continuousOn_closedBall continuous_id.continuousOn differentiableOn_id
+
 theorem isInUnitDiskHardy_pow (n : ℕ) : IsInUnitDiskHardy (fun z : ℂ ↦ z ^ n) :=
   isInUnitDiskHardy_of_continuousOn_closedBall (continuous_pow n).continuousOn
     (differentiable_pow n).differentiableOn
+
 /-- Simple pole outside the closed unit disc: `1 < ‖p‖ → IsInUnitDiskHardy (fun z ↦ (z - p)⁻¹)`. -/
 theorem isInUnitDiskHardy_inv_sub {p : ℂ} (hp : 1 < ‖p‖) :
     IsInUnitDiskHardy (fun z : ℂ ↦ (z - p)⁻¹) := by
@@ -834,20 +878,26 @@ def extDiskInvFlip {E : Type*} (F : ℂ → E) (v : E) : ℂ → E :=
 
 theorem extDiskInvFlip_def {E : Type*} (F : ℂ → E) (v : E) (w : ℂ) :
     extDiskInvFlip F v w = by classical exact if w = 0 then v else F w⁻¹ := rfl
+
 @[simp, grind =] theorem extDiskInvFlip_zero {E : Type*} (F : ℂ → E) (v : E) :
     extDiskInvFlip F v 0 = v := by classical simp [extDiskInvFlip_def]
+
 @[simp, grind =] theorem extDiskInvFlip_of_ne_zero {E : Type*} (F : ℂ → E) (v : E) {w : ℂ}
     (hw : w ≠ 0) : extDiskInvFlip F v w = F w⁻¹ := by classical simp [extDiskInvFlip_def, hw]
+
 theorem extDiskInvFlip_const {E : Type*} (c : E) :
     extDiskInvFlip (fun _ : ℂ ↦ c) c = fun _ ↦ c := by
   ext w; classical by_cases hw : w = 0 <;> simp [extDiskInvFlip_def, hw]
+
 theorem extDiskInvFlip_add {E : Type*} [Add E] (F G : ℂ → E) (v w : E) :
     extDiskInvFlip (fun z ↦ F z + G z) (v + w) =
       fun z ↦ extDiskInvFlip F v z + extDiskInvFlip G w z := by
   ext z; classical by_cases hz : z = 0 <;> simp [extDiskInvFlip_def, hz]
+
 theorem extDiskInvFlip_smul {E : Type*} [SMul ℂ E] (a : ℂ) (F : ℂ → E) (v : E) :
     extDiskInvFlip (fun z ↦ a • F z) (a • v) = fun z ↦ a • extDiskInvFlip F v z := by
   ext z; classical by_cases hz : z = 0 <;> simp [extDiskInvFlip_def, hz]
+
 theorem extDiskInvFlip_comp {E E' : Type*} (L : E → E') (F : ℂ → E) (v : E) :
     extDiskInvFlip (L ∘ F) (L v) = L ∘ extDiskInvFlip F v := by
   ext z; classical by_cases hz : z = 0 <;> simp [extDiskInvFlip_def, hz]
@@ -855,8 +905,10 @@ theorem extDiskInvFlip_comp {E E' : Type*} (L : E → E') (F : ℂ → E) (v : E
 /-- Limit of `F` at infinity along `Filter.comap norm Filter.atTop`. -/
 def extDiskValAtInfty {E : Type*} [TopologicalSpace E] [Nonempty E] (F : ℂ → E) : E :=
   limUnder (comap (norm : ℂ → ℝ) atTop) F
+
 theorem extDiskValAtInfty_def {E : Type*} [TopologicalSpace E] [Nonempty E] (F : ℂ → E) :
     extDiskValAtInfty F = limUnder (comap (norm : ℂ → ℝ) atTop) F := rfl
+
 theorem extDiskValAtInfty_eq_of_tendsto {E : Type*} [TopologicalSpace E] [T2Space E]
     [Nonempty E] {F : ℂ → E} {v : E} (h : Tendsto F (comap norm atTop) (𝓝 v)) :
     extDiskValAtInfty F = v := by
@@ -870,8 +922,10 @@ private lemma extDiskInvFlip_ae_eq {E : Type*} (F : ℂ → E) (v : E) :
 /-- Squared $h_2(\overline{\mathbb{D}}^c; E)$ boundary norm. -/
 def extDiskHardyNormSq {E : Type*} [NormedAddCommGroup E] (F : ℂ → E) : ℝ :=
   ∫ z, ‖F z‖ ^ 2 ∂unitCircleMeasure
+
 theorem extDiskHardyNormSq_def {E : Type*} [NormedAddCommGroup E] (F : ℂ → E) :
     extDiskHardyNormSq F = ∫ z, ‖F z‖ ^ 2 ∂unitCircleMeasure := rfl
+
 theorem extDiskHardyNormSq_eq_invFlip {E : Type*} [NormedAddCommGroup E] (F : ℂ → E) (v : E) :
     extDiskHardyNormSq F = unitDiskHardyNormSq (extDiskInvFlip F v) := by
   rw [extDiskHardyNormSq_def, unitDiskHardyNormSq_def, ← integral_comp_star_unitCircleMeasure]
@@ -887,40 +941,50 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 flip lies in `IsInUnitDiskHardy`. -/
 def IsInExtDiskHardy (F : ℂ → E) : Prop :=
   ∃ v : E, Tendsto F (comap norm atTop) (𝓝 v) ∧ IsInUnitDiskHardy (extDiskInvFlip F v)
+
 theorem isInExtDiskHardy_def (F : ℂ → E) : IsInExtDiskHardy F ↔
     ∃ v : E, Tendsto F (comap norm atTop) (𝓝 v) ∧ IsInUnitDiskHardy (extDiskInvFlip F v) := Iff.rfl
 
 /-- Membership in $h_{2,0}(\overline{\mathbb{D}}^c; E)$ (`IsInExtDiskHardy` vanishing at `∞`). -/
 def IsInExtDiskHardyZero (F : ℂ → E) : Prop := IsInExtDiskHardy F ∧ extDiskValAtInfty F = 0
+
 theorem isInExtDiskHardyZero_def (F : ℂ → E) :
     IsInExtDiskHardyZero F ↔ IsInExtDiskHardy F ∧ extDiskValAtInfty F = 0 := Iff.rfl
 
 theorem IsInExtDiskHardy.tendsto_atInfty {F : ℂ → E} (hF : IsInExtDiskHardy F) :
     Tendsto F (comap norm atTop) (𝓝 (extDiskValAtInfty F)) := by
   obtain ⟨v, hv, _⟩ := hF; rwa [extDiskValAtInfty_eq_of_tendsto hv]
+
 theorem IsInExtDiskHardy.isInUnitDiskHardy_invFlip {F : ℂ → E} (hF : IsInExtDiskHardy F) :
     IsInUnitDiskHardy (extDiskInvFlip F (extDiskValAtInfty F)) := by
   obtain ⟨v, hv, hinv⟩ := hF; rwa [extDiskValAtInfty_eq_of_tendsto hv]
+
 private lemma IsInExtDiskHardyZero.tendsto_zero {F : ℂ → E} (hF : IsInExtDiskHardyZero F) :
     Tendsto F (comap norm atTop) (𝓝 0) := by
   have h := hF.1.tendsto_atInfty; rwa [hF.2] at h
 
 theorem isInExtDiskHardy_zero : IsInExtDiskHardy (fun _ : ℂ ↦ (0 : E)) :=
   ⟨0, tendsto_const_nhds, by rw [extDiskInvFlip_const]; exact isInUnitDiskHardy_zero⟩
+
 theorem isInExtDiskHardy_const (c : E) : IsInExtDiskHardy (fun _ : ℂ ↦ c) :=
   ⟨c, tendsto_const_nhds, by rw [extDiskInvFlip_const]; exact isInUnitDiskHardy_const c⟩
+
 theorem IsInExtDiskHardy.add {F G : ℂ → E} (hF : IsInExtDiskHardy F) (hG : IsInExtDiskHardy G) :
     IsInExtDiskHardy (fun z ↦ F z + G z) := by
   obtain ⟨v, hv, hFv⟩ := hF; obtain ⟨w, hw, hGw⟩ := hG
   exact ⟨v + w, hv.add hw, by rw [extDiskInvFlip_add]; exact hFv.add hGw⟩
+
 theorem IsInExtDiskHardy.smul {F : ℂ → E} (hF : IsInExtDiskHardy F) (a : ℂ) :
     IsInExtDiskHardy (fun z ↦ a • F z) := by
   obtain ⟨v, hv, hFv⟩ := hF
   exact ⟨a • v, hv.const_smul a, by rw [extDiskInvFlip_smul]; exact hFv.smul a⟩
+
 theorem IsInExtDiskHardy.neg {F : ℂ → E} (hF : IsInExtDiskHardy F) :
     IsInExtDiskHardy (fun z ↦ -F z) := by simpa using hF.smul (-1 : ℂ)
+
 theorem IsInExtDiskHardy.sub {F G : ℂ → E} (hF : IsInExtDiskHardy F) (hG : IsInExtDiskHardy G) :
     IsInExtDiskHardy (fun z ↦ F z - G z) := by simpa only [sub_eq_add_neg] using hF.add hG.neg
+
 theorem IsInExtDiskHardy.comp_continuousLinearMap {E' : Type*} [NormedAddCommGroup E']
     [NormedSpace ℂ E'] (L : E →L[ℂ] E') {F : ℂ → E} (hF : IsInExtDiskHardy F) :
     IsInExtDiskHardy (L ∘ F) := by
@@ -930,18 +994,23 @@ theorem IsInExtDiskHardy.comp_continuousLinearMap {E' : Type*} [NormedAddCommGro
 
 theorem isInExtDiskHardyZero_zero : IsInExtDiskHardyZero (fun _ : ℂ ↦ (0 : E)) :=
   ⟨isInExtDiskHardy_zero, extDiskValAtInfty_eq_of_tendsto tendsto_const_nhds⟩
+
 theorem IsInExtDiskHardyZero.add {F G : ℂ → E} (hF : IsInExtDiskHardyZero F)
     (hG : IsInExtDiskHardyZero G) : IsInExtDiskHardyZero (fun z ↦ F z + G z) :=
   ⟨hF.1.add hG.1, extDiskValAtInfty_eq_of_tendsto
     (by simpa using hF.tendsto_zero.add hG.tendsto_zero)⟩
+
 theorem IsInExtDiskHardyZero.smul {F : ℂ → E} (hF : IsInExtDiskHardyZero F) (a : ℂ) :
     IsInExtDiskHardyZero (fun z ↦ a • F z) :=
   ⟨hF.1.smul a, extDiskValAtInfty_eq_of_tendsto (by simpa using hF.tendsto_zero.const_smul a)⟩
+
 theorem IsInExtDiskHardyZero.neg {F : ℂ → E} (hF : IsInExtDiskHardyZero F) :
     IsInExtDiskHardyZero (fun z ↦ -F z) := by simpa using hF.smul (-1 : ℂ)
+
 theorem IsInExtDiskHardyZero.sub {F G : ℂ → E} (hF : IsInExtDiskHardyZero F)
     (hG : IsInExtDiskHardyZero G) : IsInExtDiskHardyZero (fun z ↦ F z - G z) := by
   simpa only [sub_eq_add_neg] using hF.add hG.neg
+
 theorem IsInExtDiskHardyZero.comp_continuousLinearMap {E' : Type*} [NormedAddCommGroup E']
     [NormedSpace ℂ E'] (L : E →L[ℂ] E') {F : ℂ → E} (hF : IsInExtDiskHardyZero F) :
     IsInExtDiskHardyZero (L ∘ F) :=
@@ -1035,11 +1104,14 @@ theorem isInExtDiskHardyZero_inv_sub {μ : ℂ} (hμ : ‖μ‖ < 1) :
 
 /-- First Markov coefficient $F_1 = (F^{\#})'(0)$ of an exterior-disc function. -/
 def extDiskMarkov1 (F : ℂ → E) : E := deriv (extDiskInvFlip F (extDiskValAtInfty F)) 0
+
 /-- Second Markov coefficient $F_2 = \frac{1}{2}(F^{\#})''(0)$ of an exterior-disc function. -/
 def extDiskMarkov2 (F : ℂ → E) : E :=
   (2 : ℂ)⁻¹ • deriv (deriv (extDiskInvFlip F (extDiskValAtInfty F))) 0
+
 theorem extDiskMarkov1_def (F : ℂ → E) :
     extDiskMarkov1 F = deriv (extDiskInvFlip F (extDiskValAtInfty F)) 0 := rfl
+
 theorem extDiskMarkov2_def (F : ℂ → E) :
     extDiskMarkov2 F = (2 : ℂ)⁻¹ • deriv (deriv (extDiskInvFlip F (extDiskValAtInfty F))) 0 := rfl
 
@@ -1227,10 +1299,13 @@ private lemma tendsto_one_add_inv_sub_half :
 
 theorem isInUnitDiskHardy_const_one : IsInUnitDiskHardy (fun _ : ℂ ↦ (1 : ℂ)) :=
   isInUnitDiskHardy_const 1
+
 theorem isInExtDiskHardy_const_one : IsInExtDiskHardy (fun _ : ℂ ↦ (1 : ℂ)) :=
   isInExtDiskHardy_const 1
+
 theorem not_isInExtDiskHardyZero_const_one : ¬ IsInExtDiskHardyZero (fun _ : ℂ ↦ (1 : ℂ)) :=
   fun ⟨_, h0⟩ ↦ one_ne_zero ((extDiskValAtInfty_eq_of_tendsto tendsto_const_nhds).symm.trans h0)
+
 theorem not_isInExtDiskHardy_id : ¬ IsInExtDiskHardy (id : ℂ → ℂ) := by
   rintro ⟨v, hv, _⟩
   have h1 := hv.norm.eventually (Iio_mem_nhds (lt_add_one ‖v‖))
@@ -1238,14 +1313,18 @@ theorem not_isInExtDiskHardy_id : ¬ IsInExtDiskHardy (id : ℂ → ℂ) := by
     mem_comap.mpr ⟨Ici (‖v‖ + 1), Ici_mem_atTop _, fun _ h ↦ h⟩
   have : (comap (norm : ℂ → ℝ) atTop).NeBot := neBot_comap_norm_atTop
   obtain ⟨z, hz1, hz2⟩ := (h1.and h2).exists; simp only [id_eq] at hz1; linarith
+
 theorem isInExtDiskHardyZero_inv : IsInExtDiskHardyZero (fun z : ℂ ↦ z⁻¹) := by
   simpa using isInExtDiskHardyZero_inv_sub (μ := (0 : ℂ)) (by norm_num)
+
 theorem not_isInUnitDiskHardy_inv : ¬ IsInUnitDiskHardy (fun z : ℂ ↦ z⁻¹) := fun h ↦
   not_continuousAt_inv_sub 0 (by simpa only [sub_zero] using (h.differentiableOn.differentiableAt
     (isOpen_openUnitDisk.mem_nhds (by rw [mem_openUnitDisk_iff]; norm_num))).continuousAt)
+
 theorem isInExtDiskHardy_one_add_inv_sub_half :
     IsInExtDiskHardy (fun z : ℂ ↦ 1 + (z - (1 / 2 : ℂ))⁻¹) :=
   (isInExtDiskHardy_const 1).add (isInExtDiskHardyZero_inv_sub (μ := (1 / 2 : ℂ)) (by norm_num)).1
+
 theorem not_isInExtDiskHardyZero_one_add_inv_sub_half :
     ¬ IsInExtDiskHardyZero (fun z : ℂ ↦ 1 + (z - (1 / 2 : ℂ))⁻¹) := fun ⟨_, h0⟩ ↦
   one_ne_zero ((extDiskValAtInfty_eq_of_tendsto tendsto_one_add_inv_sub_half).symm.trans h0)
@@ -1272,6 +1351,7 @@ theorem extDiskMarkov1_one_add_inv_sub_half :
 
 theorem isInUnitDiskHardy_inv_sub_two : IsInUnitDiskHardy (fun z : ℂ ↦ (z - 2)⁻¹) :=
   isInUnitDiskHardy_inv_sub (by norm_num)
+
 theorem not_isInExtDiskHardy_inv_sub_two : ¬ IsInExtDiskHardy (fun z : ℂ ↦ (z - 2)⁻¹) := fun h ↦
   not_continuousAt_inv_sub 2 (h.differentiableOn.differentiableAt
     (isOpen_extUnitDisk.mem_nhds (by simp : (1 : ℝ) < ‖(2 : ℂ)‖))).continuousAt
@@ -1281,20 +1361,24 @@ theorem integral_inv_star_sub_two_const_one :
     ∫ z : ℂ, (star (z - 2))⁻¹ * (1 : ℂ) ∂unitCircleMeasure = -(1 / 2 : ℂ) := by
   simpa [smul_eq_mul] using integral_inv_star_sub_smul_unitCircleMeasure_disk
     isInUnitDiskHardy_const_one (p := (2 : ℂ)) (by norm_num)
+
 theorem integral_inv_star_sub_two_id :
     ∫ z : ℂ, (star (z - 2))⁻¹ * z ∂unitCircleMeasure = -(1 / 4 : ℂ) := by
   simpa [smul_eq_mul] using (by rw [integral_inv_star_sub_smul_unitCircleMeasure_disk
     isInUnitDiskHardy_id (p := (2 : ℂ)) (by norm_num)]; norm_num :
     ∫ z : ℂ, (star (z - 2))⁻¹ • id z ∂unitCircleMeasure = -(1 / 4 : ℂ))
+
 theorem integral_inv_star_sub_sq_two_id :
     ∫ z : ℂ, ((star (z - 2)) ^ 2)⁻¹ * z ∂unitCircleMeasure = (1 / 4 : ℂ) := by
   simpa [smul_eq_mul] using (by rw [integral_inv_star_sub_sq_smul_unitCircleMeasure_disk
     isInUnitDiskHardy_id (p := (2 : ℂ)) (by norm_num)]; simp; norm_num :
     ∫ z : ℂ, ((star (z - 2)) ^ 2)⁻¹ • id z ∂unitCircleMeasure = (1 / 4 : ℂ))
+
 theorem integral_inv_star_sub_half_inv :
     ∫ z : ℂ, (star (z - (1 / 2 : ℂ)))⁻¹ * z⁻¹ ∂unitCircleMeasure = 1 := by
   simpa [smul_eq_mul] using integral_inv_star_sub_smul_unitCircleMeasure_extDiskZero
     isInExtDiskHardyZero_inv (μ := (1 / 2 : ℂ)) (by norm_num) (by norm_num)
+
 theorem integral_inv_star_inv : ∫ z : ℂ, (star z)⁻¹ * z⁻¹ ∂unitCircleMeasure = 1 := by
   have hm : extDiskMarkov1 (fun z : ℂ ↦ z⁻¹) = 1 := by
     rw [extDiskMarkov1_def, isInExtDiskHardyZero_inv.2,

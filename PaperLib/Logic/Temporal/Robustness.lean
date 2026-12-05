@@ -352,32 +352,39 @@ theorem robustness_xor_eq_neg_robustness_iff (μ : P → T → R) (φ ψ : STLFo
 theorem robustness_neg_conj (μ : P → T → R) (φ ψ : STLFormula P T) (t : T) :
     (φ.conj ψ).neg.robustness μ t = (φ.neg.disj ψ.neg).robustness μ t := by
   simp only [robustness_neg, robustness_conj, robustness_disj, max_neg_neg]
+
 /-- Quantitative De Morgan duality for `¬(φ ∨ ψ)`. -/
 theorem robustness_neg_disj (μ : P → T → R) (φ ψ : STLFormula P T) (t : T) :
     (φ.disj ψ).neg.robustness μ t = (φ.neg.conj ψ.neg).robustness μ t := by
   simp only [robustness_neg, robustness_disj, robustness_conj, min_neg_neg]
+
 /-- Quantitative De Morgan duality for `¬(◇_I φ)`. -/
 theorem robustness_neg_eventually (μ : P → T → R) (I : IntervalWindow T) (φ : STLFormula P T)
     (t : T) : (eventually I φ).neg.robustness μ t = (always I φ.neg).robustness μ t := by
   rw [robustness_neg, robustness_eventually, robustness_always, neg_sup'_eq_inf'_neg]; rfl
+
 /-- Quantitative De Morgan duality for `¬(□_I φ)`. -/
 theorem robustness_neg_always (μ : P → T → R) (I : IntervalWindow T) (φ : STLFormula P T)
     (t : T) : (always I φ).neg.robustness μ t = (eventually I φ.neg).robustness μ t := by
   rw [robustness_neg, robustness_always, robustness_eventually, neg_inf'_eq_sup'_neg]; rfl
+
 /-- Quantitative De Morgan duality for `¬(□_{≤} φ)`. -/
 theorem robustness_neg_alwaysBefore (μ : P → T → R) (φ : STLFormula P T) (t : T) :
     φ.alwaysBefore.neg.robustness μ t = φ.neg.eventuallyBefore.robustness μ t := by
   rw [robustness_neg, robustness_alwaysBefore, robustness_eventuallyBefore, neg_inf'_eq_sup'_neg]
   rfl
+
 /-- Quantitative De Morgan duality for `¬(□_{≥} φ)`. -/
 theorem robustness_neg_alwaysAfter (μ : P → T → R) (φ : STLFormula P T) (t : T) :
     φ.alwaysAfter.neg.robustness μ t = φ.neg.eventuallyAfter.robustness μ t := by
   rw [robustness_neg, robustness_alwaysAfter, robustness_eventuallyAfter, neg_inf'_eq_sup'_neg]; rfl
+
 /-- Quantitative De Morgan duality for `¬(◇_{≤} φ)`. -/
 theorem robustness_neg_eventuallyBefore (μ : P → T → R) (φ : STLFormula P T) (t : T) :
     φ.eventuallyBefore.neg.robustness μ t = φ.neg.alwaysBefore.robustness μ t := by
   rw [robustness_neg, robustness_eventuallyBefore, robustness_alwaysBefore, neg_sup'_eq_inf'_neg]
   rfl
+
 /-- Quantitative De Morgan duality for `¬(◇_{≥} φ)`. -/
 theorem robustness_neg_eventuallyAfter (μ : P → T → R) (φ : STLFormula P T) (t : T) :
     φ.eventuallyAfter.neg.robustness μ t = φ.neg.alwaysAfter.robustness μ t := by
@@ -536,12 +543,15 @@ variable {N : ℕ} {α : Type*}
 `k.succ ↦ χ (prefixScan χ v k.castSucc) (v k.succ)`. -/
 @[expose] def prefixScan (χ : α → α → α) (v : Fin (N + 1) → α) : Fin (N + 1) → α :=
   Fin.induction (v 0) fun k acc ↦ χ acc (v k.succ)
+
 /-- Definitional formula for `TemporalScan.prefixScan`. -/
 lemma prefixScan_def (χ : α → α → α) (v : Fin (N + 1) → α) :
     prefixScan χ v = Fin.induction (v 0) (fun k acc ↦ χ acc (v k.succ)) := rfl
+
 /-- Initial value of `TemporalScan.prefixScan` at `0`. -/
 @[simp, grind =] theorem prefixScan_zero (χ : α → α → α) (v : Fin (N + 1) → α) :
     prefixScan χ v 0 = v 0 := Fin.induction_zero _ _
+
 /-- Step recurrence of `TemporalScan.prefixScan` at `k.succ`. -/
 @[simp, grind =] theorem prefixScan_succ (χ : α → α → α) (v : Fin (N + 1) → α) (k : Fin N) :
     prefixScan χ v k.succ = χ (prefixScan χ v k.castSucc) (v k.succ) := Fin.induction_succ _ _ k
@@ -559,13 +569,16 @@ theorem eq_prefixScan_iff {χ : α → α → α} {v w : Fin (N + 1) → α} :
 `k.castSucc ↦ χ (suffixScan χ v k.succ) (v k.castSucc)`. -/
 @[expose] def suffixScan (χ : α → α → α) (v : Fin (N + 1) → α) : Fin (N + 1) → α :=
   Fin.reverseInduction (v (Fin.last N)) fun k acc ↦ χ acc (v k.castSucc)
+
 /-- Definitional formula for `TemporalScan.suffixScan`. -/
 lemma suffixScan_def (χ : α → α → α) (v : Fin (N + 1) → α) :
     suffixScan χ v = Fin.reverseInduction (v (Fin.last N)) (fun k acc ↦ χ acc (v k.castSucc)) :=
   rfl
+
 /-- Terminal value of `TemporalScan.suffixScan` at `Fin.last N`. -/
 @[simp, grind =] theorem suffixScan_last (χ : α → α → α) (v : Fin (N + 1) → α) :
     suffixScan χ v (Fin.last N) = v (Fin.last N) := Fin.reverseInduction_last
+
 /-- Backward step recurrence of `TemporalScan.suffixScan` at `k.castSucc`. -/
 @[simp, grind =] theorem suffixScan_castSucc (χ : α → α → α) (v : Fin (N + 1) → α) (k : Fin N) :
     suffixScan χ v k.castSucc = χ (suffixScan χ v k.succ) (v k.castSucc) :=
@@ -589,11 +602,13 @@ theorem eq_suffixScan_iff {χ : α → α → α} {v w : Fin (N + 1) → α} :
     (v : Fin (N + 1) → α) : Fin (N + 1) → α :=
   Fin.induction (v I.lower) fun k acc ↦
     if I.lower ≤ k.castSucc ∧ k.castSucc < I.upper then χ acc (v k.succ) else acc
+
 /-- Definitional formula for `TemporalScan.windowedForwardScan`. -/
 lemma windowedForwardScan_def (χ : α → α → α) (I : IntervalWindow (Fin (N + 1)))
     (v : Fin (N + 1) → α) :
     windowedForwardScan χ I v = Fin.induction (v I.lower) (fun k acc ↦
       if I.lower ≤ k.castSucc ∧ k.castSucc < I.upper then χ acc (v k.succ) else acc) := rfl
+
 /-- Initial value of `TemporalScan.windowedForwardScan` at `0`. -/
 @[simp, grind =] theorem windowedForwardScan_zero (χ : α → α → α) (I : IntervalWindow (Fin (N + 1)))
     (v : Fin (N + 1) → α) : windowedForwardScan χ I v 0 = v I.lower := Fin.induction_zero _ _
@@ -675,11 +690,13 @@ below `I.lower`. -/
     (v : Fin (N + 1) → α) : Fin (N + 1) → α :=
   Fin.reverseInduction (v I.upper) fun k acc ↦
     if I.lower ≤ k.castSucc ∧ k.castSucc < I.upper then χ acc (v k.castSucc) else acc
+
 /-- Definitional formula for `TemporalScan.windowedBackwardScan`. -/
 lemma windowedBackwardScan_def (χ : α → α → α) (I : IntervalWindow (Fin (N + 1)))
     (v : Fin (N + 1) → α) :
     windowedBackwardScan χ I v = Fin.reverseInduction (v I.upper) (fun k acc ↦
       if I.lower ≤ k.castSucc ∧ k.castSucc < I.upper then χ acc (v k.castSucc) else acc) := rfl
+
 /-- Terminal value of `TemporalScan.windowedBackwardScan` at `Fin.last N`. -/
 @[simp, grind =] theorem windowedBackwardScan_last (χ : α → α → α)
     (I : IntervalWindow (Fin (N + 1))) (v : Fin (N + 1) → α) :

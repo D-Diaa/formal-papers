@@ -95,12 +95,16 @@ instance instSMulNat : SMul ℕ (Sobolev T m) := ⟨fun k u ↦ (k : ℝ) • u�
 instance instSMulInt : SMul ℤ (Sobolev T m) := ⟨fun k u ↦ (k : ℝ) • u⟩
 
 @[simp] theorem toCircleSobolev_zero : (0 : Sobolev T m).toCircleSobolev = 0 := rfl
+
 @[simp] theorem toCircleSobolev_add (u v : Sobolev T m) :
     (u + v).toCircleSobolev = u.toCircleSobolev + v.toCircleSobolev := rfl
+
 @[simp] theorem toCircleSobolev_neg (u : Sobolev T m) :
     (-u).toCircleSobolev = -u.toCircleSobolev := rfl
+
 @[simp] theorem toCircleSobolev_sub (u v : Sobolev T m) :
     (u - v).toCircleSobolev = u.toCircleSobolev - v.toCircleSobolev := rfl
+
 @[simp] theorem toCircleSobolev_smul (r : ℝ) (u : Sobolev T m) :
     (r • u).toCircleSobolev = r • u.toCircleSobolev :=
   Complex.coe_smul r u.toCircleSobolev
@@ -134,11 +138,15 @@ theorem ext_coeff {u v : Sobolev T m} (h : ∀ n : ℤ, u.coeff n = v.coeff n) :
   coeff_injective (funext h)
 
 @[simp, grind =] theorem coeff_zero (n : ℤ) : (0 : Sobolev T m).coeff n = 0 := rfl
+
 @[simp, grind =] theorem coeff_add (u v : Sobolev T m) (n : ℤ) :
     (u + v).coeff n = u.coeff n + v.coeff n := rfl
+
 @[simp, grind =] theorem coeff_sub (u v : Sobolev T m) (n : ℤ) :
     (u - v).coeff n = u.coeff n - v.coeff n := rfl
+
 @[simp, grind =] theorem coeff_neg (u : Sobolev T m) (n : ℤ) : (-u).coeff n = -u.coeff n := rfl
+
 @[simp, grind =] theorem coeff_smul (r : ℝ) (u : Sobolev T m) (n : ℤ) :
     (r • u).coeff n = r • u.coeff n := by simp [coeff_def]
 
@@ -245,8 +253,10 @@ theorem sq_derivWeight (T : ℝ) [hT : Fact (0 < T)] (m : ℕ) (n : ℤ) :
 
 @[simp, grind =] theorem derivWeight_zero_right (T : ℝ) (m : ℕ) :
     derivWeight T m 0 = Real.sqrt T := by simp [derivWeight_def]
+
 @[simp, grind =] theorem derivWeight_zero_order (T : ℝ) (n : ℤ) :
     derivWeight T 0 n = Real.sqrt T := by simp [derivWeight_def]
+
 @[simp, grind =] theorem derivWeight_neg (T : ℝ) (m : ℕ) (n : ℤ) :
     derivWeight T m (-n) = derivWeight T m n := by simp [derivWeight_def]
 

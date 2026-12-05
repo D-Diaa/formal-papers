@@ -313,30 +313,38 @@ section Additive
 variable {R F : Type*} [CommRing R] [CommRing F] [Algebra R F] {δ : Derivation R F F}
 
 instance instZero : Zero (PseudoDiffOp δ) := ⟨⟨0, ⟨0, fun _ _ ↦ rfl⟩⟩⟩
+
 instance instAdd : Add (PseudoDiffOp δ) := ⟨fun P Q ↦ ⟨P.coeff + Q.coeff, by
   obtain ⟨NP, hP⟩ := P.exists_upper; obtain ⟨NQ, hQ⟩ := Q.exists_upper
   exact ⟨max NP NQ, fun n hn ↦ by
     simp [hP n ((le_max_left NP NQ).trans_lt hn), hQ n ((le_max_right NP NQ).trans_lt hn)]⟩⟩⟩
+
 instance instNeg : Neg (PseudoDiffOp δ) := ⟨fun P ↦ ⟨-P.coeff, by
   obtain ⟨NP, hP⟩ := P.exists_upper; exact ⟨NP, fun n hn ↦ by simp [hP n hn]⟩⟩⟩
+
 instance instSub : Sub (PseudoDiffOp δ) := ⟨fun P Q ↦ ⟨P.coeff - Q.coeff, by
   obtain ⟨NP, hP⟩ := P.exists_upper; obtain ⟨NQ, hQ⟩ := Q.exists_upper
   exact ⟨max NP NQ, fun n hn ↦ by
     simp [hP n ((le_max_left NP NQ).trans_lt hn), hQ n ((le_max_right NP NQ).trans_lt hn)]⟩⟩⟩
+
 instance instSMul {S : Type*} [SMulZeroClass S F] : SMul S (PseudoDiffOp δ) :=
   ⟨fun r P ↦ ⟨fun n ↦ r • P.coeff n, by
     obtain ⟨NP, hP⟩ := P.exists_upper; exact ⟨NP, fun n hn ↦ by simp [hP n hn]⟩⟩⟩
 
 /-- Coefficient of `0 : PseudoDiffOp δ`. -/
 @[simp, grind =] theorem zero_coeff (n : ℤ) : (0 : PseudoDiffOp δ).coeff n = 0 := rfl
+
 /-- Coefficient of `P + Q`. -/
 @[simp, grind =] theorem add_coeff (P Q : PseudoDiffOp δ) (n : ℤ) :
     (P + Q).coeff n = P.coeff n + Q.coeff n := rfl
+
 /-- Coefficient of `-P`. -/
 @[simp, grind =] theorem neg_coeff (P : PseudoDiffOp δ) (n : ℤ) : (-P).coeff n = -P.coeff n := rfl
+
 /-- Coefficient of `P - Q`. -/
 @[simp, grind =] theorem sub_coeff (P Q : PseudoDiffOp δ) (n : ℤ) :
     (P - Q).coeff n = P.coeff n - Q.coeff n := rfl
+
 /-- Coefficient of `r • P`. -/
 @[simp, grind =] theorem smul_coeff {S : Type*} [SMulZeroClass S F] (r : S)
     (P : PseudoDiffOp δ) (n : ℤ) : (r • P).coeff n = r • P.coeff n := rfl
@@ -797,8 +805,10 @@ instance instRing : Ring (PseudoDiffOp δ) where
 /-- Coefficient of a monomial `monomial δ n f`. -/
 @[simp, grind =] theorem monomial_coeff (n k : ℤ) (f : F) :
     (monomial δ n f).coeff k = if k = n then f else 0 := rfl
+
 /-- `monomial δ n 0 = 0`. -/
 @[simp] theorem monomial_zero (n : ℤ) : monomial δ n (0 : F) = 0 := by ext; simp
+
 /-- Additivity of `monomial δ n` in the coefficient argument. -/
 theorem monomial_add (n : ℤ) (f g : F) :
     monomial δ n (f + g) = monomial δ n f + monomial δ n g := by
@@ -859,6 +869,7 @@ instance instAlgebra : Algebra R (PseudoDiffOp δ) where
 
 /-- Coefficient of `C δ f`. -/
 @[simp, grind =] theorem C_coeff (f : F) (n : ℤ) : (C δ f).coeff n = if n = 0 then f else 0 := rfl
+
 /-- Underlying monomial form of `C δ f`. -/
 theorem C_apply (f : F) : C δ f = monomial δ 0 f := rfl
 
@@ -873,22 +884,29 @@ theorem C_injective : Function.Injective (C δ) := fun _ _ h ↦ by
 
 /-- Formal derivation operator `D` in `PseudoDiffOp δ`. -/
 @[expose] def D (δ : Derivation R F F) : PseudoDiffOp δ := monomial δ 1 1
+
 /-- Formal inverse operator `D⁻¹` in `PseudoDiffOp δ`. -/
 @[expose] def DInv (δ : Derivation R F F) : PseudoDiffOp δ := monomial δ (-1) 1
+
 /-- Integer power `D^n` in `PseudoDiffOp δ`. -/
 @[expose] def dPow (δ : Derivation R F F) (n : ℤ) : PseudoDiffOp δ := monomial δ n 1
 
 /-- Coefficient of `D δ`. -/
 @[simp, grind =] theorem D_coeff (k : ℤ) : (D δ).coeff k = if k = 1 then 1 else 0 := rfl
+
 /-- Coefficient of `DInv δ`. -/
 @[simp, grind =] theorem DInv_coeff (k : ℤ) : (DInv δ).coeff k = if k = -1 then 1 else 0 := rfl
+
 /-- Coefficient of `dPow δ n`. -/
 @[simp, grind =] theorem dPow_coeff (n k : ℤ) :
     (dPow δ n).coeff k = if k = n then 1 else 0 := rfl
+
 /-- `D^0 = 1`. -/
 @[simp] theorem dPow_zero : dPow δ 0 = 1 := by ext; simp
+
 /-- `D^1 = D`. -/
 @[simp] theorem dPow_one : dPow δ 1 = D δ := rfl
+
 /-- `D^{-1} = DInv`. -/
 @[simp] theorem dPow_neg_one : dPow δ (-1) = DInv δ := rfl
 
@@ -904,6 +922,7 @@ theorem monomial_eq_C_mul_dPow (n : ℤ) (f : F) : monomial δ n f = C δ f * dP
 
 /-- Right inverse relation `D * D⁻¹ = 1`. -/
 @[simp] theorem D_mul_DInv : D δ * DInv δ = 1 := by simpa using dPow_mul_dPow (δ := δ) 1 (-1)
+
 /-- Left inverse relation `D⁻¹ * D = 1`. -/
 @[simp] theorem DInv_mul_D : DInv δ * D δ = 1 := by simpa using dPow_mul_dPow (δ := δ) (-1) 1
 
@@ -913,6 +932,7 @@ theorem monomial_eq_C_mul_dPow (n : ℤ) (f : F) : monomial δ n f = C δ f * dP
 
 /-- Coercion of `DUnit δ` to `PseudoDiffOp δ`. -/
 @[simp] theorem coe_DUnit : ((DUnit δ : (PseudoDiffOp δ)ˣ) : PseudoDiffOp δ) = D δ := rfl
+
 /-- Coercion of `(DUnit δ)⁻¹` to `PseudoDiffOp δ`. -/
 @[simp] theorem coe_DUnit_inv : (((DUnit δ)⁻¹ : (PseudoDiffOp δ)ˣ) : PseudoDiffOp δ) = DInv δ :=
   rfl

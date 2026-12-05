@@ -283,16 +283,21 @@ def weissBlock (k : ℕ) : ℕ → List Bool := (weissStage k).2.2
 
 private def weissRawSweep (k : ℕ) : List Bool :=
   (List.range (weissLen k)).flatMap (fun i ↦ weissBlock k i ++ weissBlock k 0)
+
 private def weissSweep (k : ℕ) : List Bool :=
   weissRawSweep k ++ padBlocks (weissLen k) (weissBlock k)
     (2 * weissLen k - (weissRawSweep k).length % weissLen k)
+
 private def weissMult (k : ℕ) : ℕ := (weissSweep k).length / weissLen k
+
 private def weissRep (k : ℕ) : ℕ := weissMult k + 2
 
 private lemma weissWord_succ (k : ℕ) : weissWord (k + 1) =
     weissSweep k ++ (List.replicate (weissRep k) (weissBlock k 0)).flatten := rfl
+
 private lemma weissLen_succ (k : ℕ) :
     weissLen (k + 1) = (weissWord (k + 1)).length + weissLen k := rfl
+
 private lemma weissBlock_succ (k j : ℕ) : weissBlock (k + 1) j =
     weissWord (k + 1) ++ padBlocks (weissLen k) (weissBlock k) (weissLen k + j) := rfl
 

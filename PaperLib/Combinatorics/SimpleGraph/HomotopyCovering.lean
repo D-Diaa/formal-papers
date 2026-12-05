@@ -73,27 +73,33 @@ variable {V W U : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {K : SimpleGrap
 bijectively lifts neighbors at every vertex. -/
 def Hom.IsCoveringMap (f : G →g H) : Prop :=
   Function.Surjective f ∧ ∀ (x : V) (u : W), H.Adj (f x) u → ∃! y : V, G.Adj x y ∧ f y = u
+
 /-- Definitional expansion of `SimpleGraph.Hom.IsCoveringMap`. -/
 theorem Hom.isCoveringMap_def (f : G →g H) :
     f.IsCoveringMap =
       (Function.Surjective f ∧
         ∀ (x : V) (u : W), H.Adj (f x) u → ∃! y : V, G.Adj x y ∧ f y = u) := by rfl
+
 /-- Characterization of `SimpleGraph.Hom.IsCoveringMap`. -/
 @[simp] theorem Hom.isCoveringMap_iff {f : G →g H} :
     f.IsCoveringMap ↔
       Function.Surjective f ∧
         ∀ (x : V) (u : W), H.Adj (f x) u → ∃! y : V, G.Adj x y ∧ f y = u := by rfl
+
 /-- Every graph covering map is a strong covering map in `PaperLib.SimpleGraph.IsStrongCovering`. -/
 theorem Hom.IsCoveringMap.isStrongCovering {f : G →g H} (hf : f.IsCoveringMap) :
     PaperLib.SimpleGraph.IsStrongCovering G H f :=
   ⟨fun _ _ h ↦ f.map_rel h, hf.2⟩
+
 /-- Covering maps of graphs are closed under composition. -/
 theorem Hom.IsCoveringMap.comp {f : G →g H} {g : H →g K} (hg : g.IsCoveringMap)
     (hf : f.IsCoveringMap) : (g.comp f).IsCoveringMap :=
   ⟨hg.1.comp hf.1, (hg.isStrongCovering.comp hf.isStrongCovering).2⟩
+
 /-- The identity graph homomorphism is a covering map. -/
 theorem Hom.isCoveringMap_id (G : SimpleGraph V) : (Hom.id : G →g G).IsCoveringMap :=
   ⟨Function.surjective_id, (PaperLib.SimpleGraph.isStrongCovering_id G).2⟩
+
 /-- Every graph isomorphism is a covering map. -/
 theorem Iso.isCoveringMap (e : G ≃g H) : e.toHom.IsCoveringMap :=
   ⟨e.surjective, (PaperLib.SimpleGraph.Iso.isStrongCovering e).2⟩
@@ -112,21 +118,27 @@ theorem Iso.isCoveringMap (e : G ≃g H) : e.toHom.IsCoveringMap :=
 /-- Pushforward of a $2$-step walk along a graph homomorphism. -/
 def TwoStepWalk.map (f : G →g H) {v : V} (w : TwoStepWalk G v) : TwoStepWalk H (f v) where
   mid := f w.mid; endpoint := f w.endpoint; adj₁ := f.map_rel w.adj₁; adj₂ := f.map_rel w.adj₂
+
 /-- The intermediate vertex of `w.map f` is `f w.mid`. -/
 @[simp] theorem TwoStepWalk.map_mid (f : G →g H) {v : V} (w : TwoStepWalk G v) :
     (w.map f).mid = f w.mid := by rfl
+
 /-- The endpoint of `w.map f` is `f w.endpoint`. -/
 @[simp] theorem TwoStepWalk.map_endpoint (f : G →g H) {v : V} (w : TwoStepWalk G v) :
     (w.map f).endpoint = f w.endpoint := by rfl
+
 /-- Mapping a $2$-step walk by the identity homomorphism is the identity. -/
 @[simp] theorem TwoStepWalk.map_id {v : V} (w : TwoStepWalk G v) : w.map Hom.id = w := by
   ext <;> rfl
+
 /-- Mapping a $2$-step walk respects composition of graph homomorphisms. -/
 theorem TwoStepWalk.map_comp (g : H →g K) (f : G →g H) {v : V} (w : TwoStepWalk G v) :
     w.map (g.comp f) = (w.map f).map g := by ext <;> rfl
+
 /-- Realization of a `TwoStepWalk G v` as a `G.Walk v w.endpoint` of length `2`. -/
 def TwoStepWalk.toWalk {v : V} (w : TwoStepWalk G v) : G.Walk v w.endpoint :=
   Walk.cons w.adj₁ (Walk.cons w.adj₂ .nil)
+
 /-- Every `TwoStepWalk` has walk length `2`. -/
 @[simp] theorem TwoStepWalk.toWalk_length {v : V} (w : TwoStepWalk G v) :
     w.toWalk.length = 2 := by rfl
@@ -138,6 +150,7 @@ def Hom.IsHomotopyCoveringMap (f : G →g H) : Prop :=
   Function.Surjective f ∧
     ∀ x : V, Function.Bijective (TwoStepWalk.map f (v := x)) ∧
       ∀ w₁ w₂ : TwoStepWalk G x, w₁.endpoint = w₂.endpoint ↔ f w₁.endpoint = f w₂.endpoint
+
 /-- Definitional expansion of `SimpleGraph.Hom.IsHomotopyCoveringMap`. -/
 theorem Hom.isHomotopyCoveringMap_def (f : G →g H) :
     f.IsHomotopyCoveringMap =
@@ -145,6 +158,7 @@ theorem Hom.isHomotopyCoveringMap_def (f : G →g H) :
         ∀ x : V, Function.Bijective (TwoStepWalk.map f (v := x)) ∧
           ∀ w₁ w₂ : TwoStepWalk G x,
             w₁.endpoint = w₂.endpoint ↔ f w₁.endpoint = f w₂.endpoint) := by rfl
+
 /-- Characterization of `SimpleGraph.Hom.IsHomotopyCoveringMap`. -/
 @[simp] theorem Hom.isHomotopyCoveringMap_iff {f : G →g H} :
     f.IsHomotopyCoveringMap ↔
@@ -207,11 +221,13 @@ theorem Hom.IsHomotopyCoveringMap.comp {f : G →g H} {g : H →g K} (hg : g.IsH
       funext (TwoStepWalk.map_comp g f)
     rw [hcomp]; exact (hg.2 (f x)).1.comp (hf.2 x).1
   · exact ((hf.2 x).2 w₁ w₂).trans ((hg.2 (f x)).2 (w₁.map f) (w₂.map f))
+
 /-- The identity graph homomorphism is a homotopy covering map. -/
 theorem Hom.isHomotopyCoveringMap_id (G : SimpleGraph V) :
     (Hom.id : G →g G).IsHomotopyCoveringMap :=
   Hom.isHomotopyCoveringMap_iff_isCoveringMap_and_endpoint.mpr
     ⟨Hom.isCoveringMap_id G, fun _ _ _ _ _ _ _ _ _ h ↦ h⟩
+
 /-- Every graph isomorphism is a homotopy covering map. -/
 theorem Iso.isHomotopyCoveringMap (e : G ≃g H) : e.toHom.IsHomotopyCoveringMap :=
   Hom.isHomotopyCoveringMap_iff_isCoveringMap_and_endpoint.mpr
@@ -294,23 +310,28 @@ private noncomputable def strongLiftWalkEndpoint {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {v : W} (p : H.Walk (f x) v) : V :=
   (hf.existsUnique_walk_lift p rfl).choose.1
+
 private noncomputable def strongLiftWalk {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {v : W} (p : H.Walk (f x) v) : G.Walk x (strongLiftWalkEndpoint hf x p) :=
   (hf.existsUnique_walk_lift p rfl).choose.2
+
 private lemma strongLiftWalk_support_map {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {v : W} (p : H.Walk (f x) v) : (strongLiftWalk hf x p).support.map f = p.support :=
   (hf.existsUnique_walk_lift p rfl).choose_spec.1
+
 private lemma strongLiftWalkEndpoint_map {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {v : W} (p : H.Walk (f x) v) : f (strongLiftWalkEndpoint hf x p) = v :=
   walk_endpoint_eq_of_support_map (strongLiftWalk_support_map hf x p)
+
 private lemma strongLiftWalkEndpoint_eq {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {y : V} {v : W} {p : H.Walk (f x) v} {q : G.Walk x y}
     (hq : q.support.map f = p.support) : strongLiftWalkEndpoint hf x p = y :=
   (congrArg Sigma.fst ((hf.existsUnique_walk_lift p rfl).choose_spec.2 ⟨y, q⟩ hq)).symm
+
 private lemma strongLiftWalk_eq {f : G →g H}
     (hf : PaperLib.SimpleGraph.IsStrongCovering G H f)
     (x : V) {y : V} {v : W} {p : H.Walk (f x) v} {q : G.Walk x y}
@@ -391,39 +412,47 @@ covering map `f : G →g H`. -/
 noncomputable def Hom.IsCoveringMap.liftWalkEndpoint {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {v : W} (p : H.Walk (f x) v) : V :=
   strongLiftWalkEndpoint hf.isStrongCovering x p
+
 /-- The unique lifted walk in `G` starting at `x` projecting to `p : H.Walk (f x) v` along a
 covering map `f : G →g H`. -/
 noncomputable def Hom.IsCoveringMap.liftWalk {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {v : W} (p : H.Walk (f x) v) : G.Walk x (hf.liftWalkEndpoint x p) :=
   strongLiftWalk hf.isStrongCovering x p
+
 /-- The projected vertex sequence of `hf.liftWalk x p` equals `p.support`. -/
 @[simp] theorem Hom.IsCoveringMap.liftWalk_support_map {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {v : W} (p : H.Walk (f x) v) : (hf.liftWalk x p).support.map f = p.support :=
   strongLiftWalk_support_map hf.isStrongCovering x p
+
 /-- The endpoint of the unique lift of `p : H.Walk (f x) v` projects to `v`. -/
 @[simp] theorem Hom.IsCoveringMap.liftWalkEndpoint_map {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {v : W} (p : H.Walk (f x) v) : f (hf.liftWalkEndpoint x p) = v :=
   strongLiftWalkEndpoint_map hf.isStrongCovering x p
+
 /-- Projecting `hf.liftWalk x p` along `f` recovers `p` (up to endpoint transport). -/
 theorem Hom.IsCoveringMap.liftWalk_map {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {v : W} (p : H.Walk (f x) v) :
     (hf.liftWalk x p).map f = p.copy rfl (hf.liftWalkEndpoint_map x p).symm :=
   walk_map_eq_copy_of_support_map rfl (hf.liftWalkEndpoint_map x p) (hf.liftWalk_support_map x p)
+
 /-- Uniqueness of the lifted walk endpoint from support projection. -/
 theorem Hom.IsCoveringMap.liftWalkEndpoint_eq_of_support_map {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {y : V} {v : W} {p : H.Walk (f x) v} {q : G.Walk x y}
     (hq : q.support.map f = p.support) : hf.liftWalkEndpoint x p = y :=
   strongLiftWalkEndpoint_eq hf.isStrongCovering x hq
+
 /-- Uniqueness of the lifted walk from support projection. -/
 theorem Hom.IsCoveringMap.liftWalk_eq_of_support_map {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {y : V} {v : W} {p : H.Walk (f x) v} {q : G.Walk x y}
     (hq : q.support.map f = p.support) :
     hf.liftWalk x p = q.copy rfl (hf.liftWalkEndpoint_eq_of_support_map x hq).symm :=
   strongLiftWalk_eq hf.isStrongCovering x hq
+
 /-- Lifting the trivial walk at `f x` ends at `x`. -/
 @[simp] theorem Hom.IsCoveringMap.liftWalkEndpoint_nil {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) : hf.liftWalkEndpoint x (.nil : H.Walk (f x) (f x)) = x :=
   hf.liftWalkEndpoint_eq_of_support_map x (q := .nil) (by simp)
+
 /-- Endpoint of lifting `cons h p` agrees with lifting `p` from the lifted neighbor `y`. -/
 theorem Hom.IsCoveringMap.liftWalkEndpoint_cons {f : G →g H} (hf : f.IsCoveringMap)
     (x y : V) {u v : W} (hxy : G.Adj x y) (hy : f y = u) (h : H.Adj (f x) u) (p : H.Walk u v) :
@@ -431,6 +460,7 @@ theorem Hom.IsCoveringMap.liftWalkEndpoint_cons {f : G →g H} (hf : f.IsCoverin
   hf.liftWalkEndpoint_eq_of_support_map x
     (q := Walk.cons hxy (hf.liftWalk y (p.copy hy.symm rfl)))
     (by simp only [Walk.support_cons, List.map_cons, hf.liftWalk_support_map, walk_support_copy])
+
 /-- Endpoint of lifting a concatenated walk `p.append q`. -/
 theorem Hom.IsCoveringMap.liftWalkEndpoint_append {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {u v : W} (p : H.Walk (f x) u) (q : H.Walk u v) :
@@ -442,6 +472,7 @@ theorem Hom.IsCoveringMap.liftWalkEndpoint_append {f : G →g H} (hf : f.IsCover
       (hf.liftWalk (hf.liftWalkEndpoint x p) (q.copy (hf.liftWalkEndpoint_map x p).symm rfl)))
     (walk_support_append_map (hf.liftWalk_support_map x p)
       (by rw [hf.liftWalk_support_map, walk_support_copy]))
+
 /-- Lifting a concatenated walk `p.append q` is the concatenation of the lifted walks. -/
 theorem Hom.IsCoveringMap.liftWalk_append {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {u v : W} (p : H.Walk (f x) u) (q : H.Walk u v) :
@@ -453,10 +484,12 @@ theorem Hom.IsCoveringMap.liftWalk_append {f : G →g H} (hf : f.IsCoveringMap)
   hf.liftWalk_eq_of_support_map x
     (walk_support_append_map (hf.liftWalk_support_map x p)
       (by rw [hf.liftWalk_support_map, walk_support_copy]))
+
 /-- Lifting the projected walk `q.map f` starting at `x` ends at `y`. -/
 @[simp] theorem Hom.IsCoveringMap.liftWalkEndpoint_map_self {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {y : V} (q : G.Walk x y) : hf.liftWalkEndpoint x (q.map f) = y :=
   hf.liftWalkEndpoint_eq_of_support_map x (q := q) (Walk.support_map f q).symm
+
 /-- Lifting the projected walk `q.map f` starting at `x` recovers `q`. -/
 theorem Hom.IsCoveringMap.liftWalk_map_self {f : G →g H} (hf : f.IsCoveringMap)
     (x : V) {y : V} (q : G.Walk x y) :
@@ -530,12 +563,15 @@ private theorem relHomotopyClass_inv_comp {G : SimpleGraph V} {u v t : V}
   obtain ⟨w₁, rfl⟩ := exists_mk_rel a; obtain ⟨w₂, rfl⟩ := exists_mk_rel b
   rw [RelHomotopyClass.comp_mk, RelHomotopyClass.inv_mk, RelHomotopyClass.inv_mk,
     RelHomotopyClass.inv_mk, RelHomotopyClass.comp_mk, Walk.reverse_append]
+
 private theorem relHomotopyClass_mk_cons_inv {G : SimpleGraph V} {u v : V} (h : G.Adj u v) :
     (RelHomotopyClass.mk (C := fourCycleCell) (.cons h .nil)).inv =
       RelHomotopyClass.mk (.cons h.symm .nil) := by rw [RelHomotopyClass.inv_mk]; rfl
+
 private theorem relHomotopyClass_comp_mk_nil {G : SimpleGraph V} {u v : V}
     (α : RelHomotopyClass G fourCycleCell u v) : α.comp (RelHomotopyClass.mk .nil) = α := by
   rw [← RelHomotopyClass.id_def, RelHomotopyClass.comp_id]
+
 private theorem relHomotopyClass_mk_nil_comp {G : SimpleGraph V} {u v : V}
     (α : RelHomotopyClass G fourCycleCell u v) : (RelHomotopyClass.mk .nil).comp α = α := by
   rw [← RelHomotopyClass.id_def, RelHomotopyClass.id_comp]
@@ -553,6 +589,7 @@ theorem UniversalHomotopyCoverVert.ext_snd {G : SimpleGraph V} {v₀ v : V}
     {α β : RelHomotopyClass G fourCycleCell v₀ v} (h : α = β) :
     (⟨v, α⟩ : UniversalHomotopyCoverVert G v₀) = ⟨v, β⟩ :=
   congrArg (UniversalHomotopyCoverVert.mk v) h
+
 /-- Injectivity of `UniversalHomotopyCoverVert.mk` in the second component. -/
 theorem UniversalHomotopyCoverVert.snd_eq_of_eq {G : SimpleGraph V} {v₀ v : V}
     {α β : RelHomotopyClass G fourCycleCell v₀ v}
@@ -572,21 +609,26 @@ def universalHomotopyCover (G : SimpleGraph V) (v₀ : V) :
     {u v : UniversalHomotopyCoverVert G v₀} :
     (universalHomotopyCover G v₀).Adj u v ↔
       ∃ h : G.Adj u.1 v.1, u.2.comp (RelHomotopyClass.mk (.cons h .nil)) = v.2 := by rfl
+
 /-- The canonical projection homomorphism from `universalHomotopyCover G v₀` to `G`. -/
 @[expose] def universalHomotopyCoverProj (G : SimpleGraph V) (v₀ : V) :
     universalHomotopyCover G v₀ →g G where
   toFun u := u.1
   map_rel' h := (universalHomotopyCover_adj_iff.mp h).1
+
 /-- Evaluation of `SimpleGraph.universalHomotopyCoverProj`. -/
 @[simp] theorem universalHomotopyCoverProj_apply {G : SimpleGraph V} {v₀ : V}
     (u : UniversalHomotopyCoverVert G v₀) : universalHomotopyCoverProj G v₀ u = u.1 := by rfl
+
 /-- The canonical basepoint `⟨v₀, [nil]⟩` of `universalHomotopyCover G v₀`. -/
 @[expose] def universalHomotopyCoverBase (G : SimpleGraph V) (v₀ : V) :
     UniversalHomotopyCoverVert G v₀ :=
   ⟨v₀, RelHomotopyClass.mk .nil⟩
+
 /-- First coordinate of `universalHomotopyCoverBase G v₀` is `v₀`. -/
 @[simp] theorem universalHomotopyCoverBase_fst (G : SimpleGraph V) (v₀ : V) :
     (universalHomotopyCoverBase G v₀).fst = v₀ := by rfl
+
 /-- `universalHomotopyCoverProj` maps `universalHomotopyCoverBase` to `v₀`. -/
 theorem universalHomotopyCoverProj_base (G : SimpleGraph V) (v₀ : V) :
     universalHomotopyCoverProj G v₀ (universalHomotopyCoverBase G v₀) = v₀ := by rfl
@@ -744,6 +786,7 @@ theorem universalHomotopyCoverLift_mk {G : SimpleGraph V} {H : SimpleGraph W}
     universalHomotopyCoverLift hf v₀ x₀ hx₀ ⟨v, RelHomotopyClass.mk w⟩ =
       hf.isCoveringMap.liftWalkEndpoint x₀ (w.copy hx₀.symm rfl) := by
   change Quotient.liftOn (RelHomotopyClass.mk w) _ _ = _; rw [RelHomotopyClass.mk_def]; rfl
+
 /-- `universalHomotopyCoverLift` lifts `universalHomotopyCoverProj G v₀` through `f`. -/
 @[simp] theorem universalHomotopyCoverLift_comp {G : SimpleGraph V} {H : SimpleGraph W}
     {f : H →g G} (hf : f.IsHomotopyCoveringMap) (v₀ : V) (x₀ : W) (hx₀ : f x₀ = v₀) :
@@ -751,6 +794,7 @@ theorem universalHomotopyCoverLift_mk {G : SimpleGraph V} {H : SimpleGraph W}
   ext ⟨v, α⟩; obtain ⟨w, rfl⟩ := exists_mk_rel α
   change f (universalHomotopyCoverLift hf v₀ x₀ hx₀ ⟨v, RelHomotopyClass.mk w⟩) = v
   rw [universalHomotopyCoverLift_mk, hf.isCoveringMap.liftWalkEndpoint_map]
+
 /-- `universalHomotopyCoverLift` sends the basepoint of the universal homotopy cover to `x₀`. -/
 @[simp] theorem universalHomotopyCoverLift_base {G : SimpleGraph V} {H : SimpleGraph W}
     {f : H →g G} (hf : f.IsHomotopyCoveringMap) (v₀ : V) (x₀ : W) (hx₀ : f x₀ = v₀) :
@@ -816,9 +860,11 @@ pre-concatenation of walk homotopy classes. -/
 @[expose] def universalHomotopyCoverAct (g : timesFundamentalGroup G v₀)
     (u : UniversalHomotopyCoverVert G v₀) : UniversalHomotopyCoverVert G v₀ :=
   ⟨u.1, g.comp u.2⟩
+
 /-- First coordinate of `universalHomotopyCoverAct g u` equals `u.1`. -/
 @[simp] theorem universalHomotopyCoverAct_fst (g : timesFundamentalGroup G v₀)
     (u : UniversalHomotopyCoverVert G v₀) : (universalHomotopyCoverAct g u).fst = u.fst := by rfl
+
 /-- Canonical `MulAction` of `timesFundamentalGroup G v₀` on `UniversalHomotopyCoverVert G v₀`. -/
 instance instMulActionTimesFundamentalGroupUniversalHomotopyCoverVert
     (G : SimpleGraph V) (v₀ : V) :
@@ -827,19 +873,23 @@ instance instMulActionTimesFundamentalGroupUniversalHomotopyCoverVert
   one_smul u := UniversalHomotopyCoverVert.ext_snd (by
     change (RelHomotopyClass.id v₀).comp u.2 = u.2; exact RelHomotopyClass.id_comp u.2)
   mul_smul g₁ g₂ u := UniversalHomotopyCoverVert.ext_snd (RelHomotopyClass.comp_assoc g₁ g₂ u.2)
+
 /-- Definitional unfolding of the `timesFundamentalGroup` action on `UniversalHomotopyCoverVert`. -/
 theorem universalHomotopyCover_smul_def (g : timesFundamentalGroup G v₀)
     (u : UniversalHomotopyCoverVert G v₀) : g • u = universalHomotopyCoverAct g u := by rfl
+
 /-- The identity element acts trivially under `universalHomotopyCoverAct`. -/
 theorem universalHomotopyCoverAct_one (u : UniversalHomotopyCoverVert G v₀) :
     universalHomotopyCoverAct 1 u = u :=
   one_smul (timesFundamentalGroup G v₀) u
+
 /-- Multiplication compatibility of `universalHomotopyCoverAct`. -/
 theorem universalHomotopyCoverAct_mul (g₁ g₂ : timesFundamentalGroup G v₀)
     (u : UniversalHomotopyCoverVert G v₀) :
     universalHomotopyCoverAct (g₁ * g₂) u =
       universalHomotopyCoverAct g₁ (universalHomotopyCoverAct g₂ u) :=
   mul_smul g₁ g₂ u
+
 /-- The deck action preserves the projection to `G`. -/
 theorem universalHomotopyCoverProj_act (g : timesFundamentalGroup G v₀)
     (u : UniversalHomotopyCoverVert G v₀) :
@@ -892,26 +942,31 @@ theorem universalHomotopyCoverAct_free (g : timesFundamentalGroup G v₀)
 @[expose] def HomotopyCoverQuotientVert (G : SimpleGraph V) (v₀ : V)
     (S : Subgroup (timesFundamentalGroup G v₀)) : Type _ :=
   Quotient (homotopyCoverSetoid G v₀ S)
+
 /-- Canonical quotient map `UniversalHomotopyCoverVert G v₀ → HomotopyCoverQuotientVert G v₀ S`. -/
 @[expose] def homotopyCoverQuotientMk (S : Subgroup (timesFundamentalGroup G v₀))
     (u : UniversalHomotopyCoverVert G v₀) : HomotopyCoverQuotientVert G v₀ S :=
   Quotient.mk (homotopyCoverSetoid G v₀ S) u
+
 private lemma exists_mk_quot {S : Subgroup (timesFundamentalGroup G v₀)}
     (q : HomotopyCoverQuotientVert G v₀ S) :
     ∃ u : UniversalHomotopyCoverVert G v₀, homotopyCoverQuotientMk S u = q :=
   Quotient.inductionOn q fun u ↦ ⟨u, rfl⟩
+
 /-- Two universal cover vertices have the same quotient image iff they lie in the same `S`-orbit. -/
 @[simp] theorem homotopyCoverQuotientMk_eq_iff (S : Subgroup (timesFundamentalGroup G v₀))
     {u₁ u₂ : UniversalHomotopyCoverVert G v₀} :
     homotopyCoverQuotientMk S u₁ = homotopyCoverQuotientMk S u₂ ↔
       ∃ s ∈ S, universalHomotopyCoverAct s u₁ = u₂ :=
   Quotient.eq (r := homotopyCoverSetoid G v₀ S)
+
 /-- Elements of `S` act trivially on `HomotopyCoverQuotientVert G v₀ S`. -/
 @[simp] theorem homotopyCoverQuotientMk_act (S : Subgroup (timesFundamentalGroup G v₀))
     {s : timesFundamentalGroup G v₀} (hs : s ∈ S) (u : UniversalHomotopyCoverVert G v₀) :
     homotopyCoverQuotientMk S (universalHomotopyCoverAct s u) = homotopyCoverQuotientMk S u :=
   (homotopyCoverQuotientMk_eq_iff S).mpr ⟨s⁻¹, S.inv_mem hs, by
     rw [← universalHomotopyCoverAct_mul, inv_mul_cancel, universalHomotopyCoverAct_one]⟩
+
 /-- The canonical basepoint of `HomotopyCoverQuotientVert G v₀ S`. -/
 @[expose] def homotopyCoverQuotientBase (G : SimpleGraph V) (v₀ : V)
     (S : Subgroup (timesFundamentalGroup G v₀)) : HomotopyCoverQuotientVert G v₀ S :=
@@ -953,20 +1008,24 @@ def homotopyCoverQuotientMap (G : SimpleGraph V) (v₀ : V)
     universalHomotopyCover G v₀ →g homotopyCoverQuotient G v₀ S where
   toFun := homotopyCoverQuotientMk S
   map_rel' h := ⟨_, _, rfl, rfl, h⟩
+
 /-- Evaluation of `SimpleGraph.homotopyCoverQuotientMap`. -/
 @[simp] theorem homotopyCoverQuotientMap_apply (S : Subgroup (timesFundamentalGroup G v₀))
     (u : UniversalHomotopyCoverVert G v₀) :
     homotopyCoverQuotientMap G v₀ S u = homotopyCoverQuotientMk S u := by rfl
+
 /-- The canonical covering projection `homotopyCoverQuotient G v₀ S →g G`. -/
 @[expose] def homotopyCoverQuotientProj (G : SimpleGraph V) (v₀ : V)
     (S : Subgroup (timesFundamentalGroup G v₀)) : homotopyCoverQuotient G v₀ S →g G where
   toFun := Quotient.lift (universalHomotopyCoverProj G v₀) fun u₁ _ ⟨s, _, hs⟩ ↦
     (universalHomotopyCoverAct_fst s u₁).symm.trans (congrArg UniversalHomotopyCoverVert.fst hs)
   map_rel' := by rintro _ _ ⟨_, _, rfl, rfl, hadj⟩; exact hadj.1
+
 /-- `homotopyCoverQuotientProj` maps `homotopyCoverQuotientMk S u` to `u.1`. -/
 @[simp] theorem homotopyCoverQuotientProj_mk (S : Subgroup (timesFundamentalGroup G v₀))
     (u : UniversalHomotopyCoverVert G v₀) :
     homotopyCoverQuotientProj G v₀ S (homotopyCoverQuotientMk S u) = u.1 := by rfl
+
 /-- `homotopyCoverQuotientProj` maps `homotopyCoverQuotientBase` to `v₀`. -/
 @[simp] theorem homotopyCoverQuotientProj_base (G : SimpleGraph V) (v₀ : V)
     (S : Subgroup (timesFundamentalGroup G v₀)) :
@@ -1190,6 +1249,7 @@ noncomputable def homotopyCoverQuotientIsoOfConnected {f : H →g G} (hf : f.IsH
     rw [← (universalHomotopyCoverLift_eq_iff hf x₀).mpr ((homotopyCoverQuotientMk_eq_iff S).mp ha),
       ← (universalHomotopyCoverLift_eq_iff hf x₀).mpr ((homotopyCoverQuotientMk_eq_iff S).mp hb)]
     exact ρ.map_rel hab
+
 /-- `homotopyCoverQuotientIsoOfConnected` commutes with the covering projections to `G`. -/
 @[simp] theorem homotopyCoverQuotientIsoOfConnected_proj {f : H →g G} (hf : f.IsHomotopyCoveringMap)
     (hH : H.Connected) (x₀ : W)
@@ -1198,6 +1258,7 @@ noncomputable def homotopyCoverQuotientIsoOfConnected {f : H →g G} (hf : f.IsH
       homotopyCoverQuotientProj G (f x₀) (f.mapTimesFundamentalGroup x₀).range q := by
   obtain ⟨u, rfl⟩ := exists_mk_quot q
   exact DFunLike.congr_fun (universalHomotopyCoverLift_comp hf (f x₀) x₀ rfl) u
+
 /-- `homotopyCoverQuotientIsoOfConnected` maps the quotient basepoint to `x₀`. -/
 @[simp] theorem homotopyCoverQuotientIsoOfConnected_base {f : H →g G} (hf : f.IsHomotopyCoveringMap)
     (hH : H.Connected) (x₀ : W) :
@@ -1222,6 +1283,7 @@ noncomputable def universalHomotopyCoverIsoOfSimplyConnected {f : H →g G}
       map_rel_iff' := fun {u₁ u₂} ↦ ⟨fun hadj ↦ ?_, fun hadj ↦ ρ.map_rel hadj⟩ }
   obtain ⟨u₂', ⟨hu₁₂', hρu₂'⟩, _⟩ := hρ_cov.isCoveringMap.2 u₁ (ρ u₂) hadj
   rwa [hinj hρu₂'] at hu₁₂'
+
 /-- `universalHomotopyCoverIsoOfSimplyConnected` commutes with the covering projections to `G`. -/
 @[simp] theorem universalHomotopyCoverIsoOfSimplyConnected_proj {f : H →g G}
     (hf : f.IsHomotopyCoveringMap) (hH : H.Connected) (v₀ : V) (x₀ : W) (hx₀ : f x₀ = v₀)
@@ -1229,6 +1291,7 @@ noncomputable def universalHomotopyCoverIsoOfSimplyConnected {f : H →g G}
     f (universalHomotopyCoverIsoOfSimplyConnected hf hH v₀ x₀ hx₀ hsc u) =
       universalHomotopyCoverProj G v₀ u :=
   DFunLike.congr_fun (universalHomotopyCoverLift_comp hf v₀ x₀ hx₀) u
+
 /-- `universalHomotopyCoverIsoOfSimplyConnected` maps the basepoint to `x₀`. -/
 @[simp] theorem universalHomotopyCoverIsoOfSimplyConnected_base {f : H →g G}
     (hf : f.IsHomotopyCoveringMap) (hH : H.Connected) (v₀ : V) (x₀ : W) (hx₀ : f x₀ = v₀)

@@ -69,17 +69,21 @@ variable {Ω : Set Euclid3}
 /-- Smooth compactly supported complex scalar test predicate $C_c^\infty(\Omega; \mathbb{C})$. -/
 def IsSmoothCompactComplexTestOn (Ω : Set Euclid3) (ψ : Euclid3 → ℂ) : Prop :=
   IsSmoothCompactSupportedOn Ω (fun x ↦ (ψ x).re) ∧ IsSmoothCompactSupportedOn Ω (fun x ↦ (ψ x).im)
+
 /-- Real-and-imaginary characterization of `IsSmoothCompactComplexTestOn`. -/
 @[simp, grind =] lemma isSmoothCompactComplexTestOn_iff {ψ : Euclid3 → ℂ} :
     IsSmoothCompactComplexTestOn Ω ψ ↔ IsSmoothCompactSupportedOn Ω (fun x ↦ (ψ x).re) ∧
         IsSmoothCompactSupportedOn Ω (fun x ↦ (ψ x).im) := Iff.rfl
+
 /-- Smooth compactly supported complex vector test predicate $C_c^\infty(\Omega; \mathbb{C}^3)$. -/
 def IsSmoothCompactVec3TestOn (Ω : Set Euclid3) (Φ : Euclid3 → Vec3C) : Prop :=
   ∀ j : Fin 3, IsSmoothCompactComplexTestOn Ω (fun x ↦ Φ x j)
+
 /-- Coordinatewise characterization of `IsSmoothCompactVec3TestOn`. -/
 @[simp, grind =] lemma isSmoothCompactVec3TestOn_iff {Φ : Euclid3 → Vec3C} :
     IsSmoothCompactVec3TestOn Ω Φ ↔
       ∀ j : Fin 3, IsSmoothCompactComplexTestOn Ω (fun x ↦ Φ x j) := Iff.rfl
+
 /-- Smoothness $C^\infty(\mathbb{R}^3; \mathbb{C})$ of `IsSmoothCompactComplexTestOn` elements. -/
 lemma contDiff_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
     (hψ : IsSmoothCompactComplexTestOn Ω ψ) : ContDiff ℝ ∞ ψ := by
@@ -87,6 +91,7 @@ lemma contDiff_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
     ext x; apply Complex.ext <;> simp
   rw [heq]; exact (Complex.ofRealCLM.contDiff.comp hψ.1.2.1).add
     (contDiff_const.mul (Complex.ofRealCLM.contDiff.comp hψ.2.2.1))
+
 /-- Compact support of any scalar test function satisfying `IsSmoothCompactComplexTestOn`. -/
 lemma hasCompactSupport_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
     (hψ : IsSmoothCompactComplexTestOn Ω ψ) : HasCompactSupport ψ := by
@@ -95,11 +100,13 @@ lemma hasCompactSupport_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
   rw [Function.mem_support] at hx; by_contra hnot; exact hx (Complex.ext
     (image_eq_zero_of_notMem_tsupport (f := fun y ↦ (ψ y).re) fun hm ↦ hnot (Or.inl hm))
     (image_eq_zero_of_notMem_tsupport (f := fun y ↦ (ψ y).im) fun hm ↦ hnot (Or.inr hm)))
+
 /-- $L^2(\Omega)$ integrability of any scalar test function in `IsSmoothCompactComplexTestOn`. -/
 lemma memLp_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
     (hψ : IsSmoothCompactComplexTestOn Ω ψ) : MemLp ψ 2 (volume.restrict Ω) :=
   ((contDiff_of_isSmoothCompactComplexTestOn hψ).continuous.memLp_of_hasCompactSupport
     (hasCompactSupport_of_isSmoothCompactComplexTestOn hψ)).restrict Ω
+
 /-- $L^2(\Omega)$ integrability of `classicalGradScalar3C ψ` for scalar test functions $\psi$. -/
 lemma memLp_classicalGradScalar3C_of_isSmoothCompactComplexTestOn {ψ : Euclid3 → ℂ}
     (hψ : IsSmoothCompactComplexTestOn Ω ψ) :
@@ -115,6 +122,7 @@ lemma memLp_classicalGradScalar3C_of_isSmoothCompactComplexTestOn {ψ : Euclid3 
     rw [classicalGradScalar3C_apply]
     exact image_eq_zero_of_notMem_tsupport fun hm ↦ hnot (mem_iUnion.mpr ⟨j, hm⟩)
   exact (hgrad_cont.memLp_of_hasCompactSupport hgrad_supp).restrict Ω
+
 /-- $L^2(\Omega)$ integrability of any vector test field satisfying `IsSmoothCompactVec3TestOn`. -/
 lemma memLp_of_isSmoothCompactVec3TestOn {Φ : Euclid3 → Vec3C}
     (hΦ : IsSmoothCompactVec3TestOn Ω Φ) : MemLp Φ 2 (volume.restrict Ω) := by
@@ -127,6 +135,7 @@ lemma memLp_of_isSmoothCompactVec3TestOn {Φ : Euclid3 → Vec3C}
     exact image_eq_zero_of_notMem_tsupport (f := fun y ↦ Φ y j) fun hm ↦
       hnot (mem_iUnion.mpr ⟨j, hm⟩)
   exact (hΦ_cont.memLp_of_hasCompactSupport hΦ_supp).restrict Ω
+
 /-- $L^2(\Omega)$ integrability of `classicalCurlVec3C Φ` for vector test fields $\Phi$. -/
 lemma memLp_classicalCurlVec3C_of_isSmoothCompactVec3TestOn {Φ : Euclid3 → Vec3C}
     (hΦ : IsSmoothCompactVec3TestOn Ω Φ) : MemLp (classicalCurlVec3C Φ) 2 (volume.restrict Ω) := by
@@ -145,22 +154,26 @@ lemma memLp_classicalCurlVec3C_of_isSmoothCompactVec3TestOn {Φ : Euclid3 → Ve
       classicalCurlVec3C_apply_zero, classicalCurlVec3C_apply_one,
       classicalCurlVec3C_apply_two, hcz, sub_self]
   exact (hcurl_cont.memLp_of_hasCompactSupport hcurl_supp).restrict Ω
+
 /-- Distributional weak curl $\nabla \times u = w$ on a subset $\Omega \subseteq \mathbb{R}^3$. -/
 def HasWeakCurlOn (Ω : Set Euclid3) (u w : Euclid3 → Vec3C) : Prop :=
   LocallyIntegrableOn u Ω volume ∧ LocallyIntegrableOn w Ω volume ∧
   ∀ Φ : Euclid3 → Vec3C, IsSmoothCompactVec3TestOn Ω Φ →
     ∫ x in Ω, ⟪u x, classicalCurlVec3C Φ x⟫_ℂ = ∫ x in Ω, ⟪w x, Φ x⟫_ℂ
+
 /-- Distributional pairing characterization of `HasWeakCurlOn`. -/
 @[simp, grind =] lemma hasWeakCurlOn_iff {u w : Euclid3 → Vec3C} : HasWeakCurlOn Ω u w ↔
       LocallyIntegrableOn u Ω volume ∧ LocallyIntegrableOn w Ω volume ∧
       ∀ Φ : Euclid3 → Vec3C, IsSmoothCompactVec3TestOn Ω Φ →
         ∫ x in Ω, ⟪u x, classicalCurlVec3C Φ x⟫_ℂ = ∫ x in Ω, ⟪w x, Φ x⟫_ℂ := Iff.rfl
+
 /-- Distributional $\varepsilon$-weighted weak divergence $\mathrm{div}(\varepsilon u) = g$. -/
 def HasWeakEpsDivOn (Ω : Set Euclid3) (ε : Euclid3 → ℝ)
     (u : Euclid3 → Vec3C) (g : Euclid3 → ℂ) : Prop :=
   LocallyIntegrableOn (fun x ↦ (ε x : ℂ) • u x) Ω volume ∧ LocallyIntegrableOn g Ω volume ∧
   ∀ ψ : Euclid3 → ℂ, IsSmoothCompactComplexTestOn Ω ψ →
     ∫ x in Ω, ⟪(ε x : ℂ) • u x, classicalGradScalar3C ψ x⟫_ℂ = -∫ x in Ω, star (g x) * ψ x
+
 /-- Distributional pairing characterization of `HasWeakEpsDivOn`. -/
 @[simp, grind =] lemma hasWeakEpsDivOn_iff {ε : Euclid3 → ℝ} {u : Euclid3 → Vec3C}
     {g : Euclid3 → ℂ} : HasWeakEpsDivOn Ω ε u g ↔
@@ -168,31 +181,38 @@ def HasWeakEpsDivOn (Ω : Set Euclid3) (ε : Euclid3 → ℝ)
       ∀ ψ : Euclid3 → ℂ, IsSmoothCompactComplexTestOn Ω ψ →
         ∫ x in Ω, ⟪(ε x : ℂ) • u x, classicalGradScalar3C ψ x⟫_ℂ =
           -∫ x in Ω, star (g x) * ψ x := Iff.rfl
+
 /-- Unweighted distributional weak divergence $\mathrm{div}\,u = g$ on $\Omega$. -/
 def HasWeakDivOn (Ω : Set Euclid3) (u : Euclid3 → Vec3C) (g : Euclid3 → ℂ) : Prop :=
   HasWeakEpsDivOn Ω (fun _ ↦ 1) u g
+
 /-- Reduction of `HasWeakDivOn` to `HasWeakEpsDivOn` with unit weight $\varepsilon \equiv 1$. -/
 @[simp, grind =] lemma hasWeakDivOn_iff {u : Euclid3 → Vec3C} {g : Euclid3 → ℂ} :
     HasWeakDivOn Ω u g ↔ HasWeakEpsDivOn Ω (fun _ ↦ 1) u g := Iff.rfl
+
 /-- Weak spatial gradient $Dp : \mathbb{R}^3 \to \mathbb{C}^3$ of a scalar potential $p$. -/
 def HasWeakGradScalarOn (Ω : Set Euclid3) (p : Euclid3 → ℂ) (Dp : Euclid3 → Vec3C) : Prop :=
   ∀ k : Fin 3, HasComplexMultiIndexWeakDeriv Ω (unitMultiIndex k) p (fun x ↦ Dp x k)
+
 /-- Coordinatewise weak partial derivative characterization of `HasWeakGradScalarOn`. -/
 @[simp, grind =] lemma hasWeakGradScalarOn_iff {p : Euclid3 → ℂ} {Dp : Euclid3 → Vec3C} :
     HasWeakGradScalarOn Ω p Dp ↔
       ∀ k : Fin 3, HasComplexMultiIndexWeakDeriv Ω (unitMultiIndex k) p (fun x ↦ Dp x k) := Iff.rfl
+
 /-- Higher-order complex scalar Sobolev $H^m(\Omega; \mathbb{C})$ jet predicate. -/
 def HasComplexSobolevJetScalarOn (Ω : Set Euclid3) (m : ℕ) (u : Euclid3 → ℂ)
     (U : multiIndicesLe 3 m → Euclid3 → ℂ) : Prop :=
   (∀ α : multiIndicesLe 3 m,
     HasComplexMultiIndexWeakDeriv Ω α.1 u (U α) ∧ MemLp (U α) 2 (volume.restrict Ω)) ∧
   U ⟨0, by simp⟩ =ᵐ[volume.restrict Ω] u
+
 /-- Unfolding characterization of `HasComplexSobolevJetScalarOn`. -/
 @[simp, grind =] lemma hasComplexSobolevJetScalarOn_iff {m : ℕ} {u : Euclid3 → ℂ}
     {U : multiIndicesLe 3 m → Euclid3 → ℂ} :
     HasComplexSobolevJetScalarOn Ω m u U ↔ (∀ α : multiIndicesLe 3 m,
         HasComplexMultiIndexWeakDeriv Ω α.1 u (U α) ∧ MemLp (U α) 2 (volume.restrict Ω)) ∧
       U ⟨0, by simp⟩ =ᵐ[volume.restrict Ω] u := Iff.rfl
+
 /-- Higher-order complex vector Sobolev $\mathbf{H}^m(\Omega; \mathbb{C}^3)$ jet predicate. -/
 def HasComplexSobolevJetVecOn (Ω : Set Euclid3) (m : ℕ) (u : Euclid3 → Vec3C)
     (U : multiIndicesLe 3 m → Euclid3 → Vec3C) : Prop :=
@@ -200,6 +220,7 @@ def HasComplexSobolevJetVecOn (Ω : Set Euclid3) (m : ℕ) (u : Euclid3 → Vec3
     HasComplexMultiIndexWeakDeriv Ω α.1 (fun x ↦ u x j) (fun x ↦ U α x j)) ∧
   (∀ α : multiIndicesLe 3 m, MemLp (U α) 2 (volume.restrict Ω)) ∧
   U ⟨0, by simp⟩ =ᵐ[volume.restrict Ω] u
+
 /-- Unfolding characterization of `HasComplexSobolevJetVecOn`. -/
 @[simp, grind =] lemma hasComplexSobolevJetVecOn_iff {m : ℕ} {u : Euclid3 → Vec3C}
     {U : multiIndicesLe 3 m → Euclid3 → Vec3C} :
@@ -207,42 +228,51 @@ def HasComplexSobolevJetVecOn (Ω : Set Euclid3) (m : ℕ) (u : Euclid3 → Vec3
         HasComplexMultiIndexWeakDeriv Ω α.1 (fun x ↦ u x j) (fun x ↦ U α x j)) ∧
       (∀ α : multiIndicesLe 3 m, MemLp (U α) 2 (volume.restrict Ω)) ∧
       U ⟨0, by simp⟩ =ᵐ[volume.restrict Ω] u := Iff.rfl
+
 /-- Squared $H^m(\Omega)$ Sobolev jet norm $\sum_{|\alpha| \le m} \|U_\alpha\|_{L^2(\Omega)}^2$. -/
 noncomputable def sobolevHmNormSqOn {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) : ℝ :=
   ∑ α : multiIndicesLe 3 m, lpNorm (U α) 2 (volume.restrict Ω) ^ 2
+
 /-- Evaluation of `sobolevHmNormSqOn` as a finite sum of squared $L^2(\Omega)$ norms. -/
 @[simp, grind =] lemma sobolevHmNormSqOn_apply {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) :
     sobolevHmNormSqOn Ω m U = ∑ α : multiIndicesLe 3 m, lpNorm (U α) 2 (volume.restrict Ω) ^ 2 :=
   rfl
+
 /-- Nonnegativity of `sobolevHmNormSqOn`. -/
 lemma sobolevHmNormSqOn_nonneg {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) :
     0 ≤ sobolevHmNormSqOn Ω m U := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- $H^m(\Omega)$ Sobolev jet norm $(\sum_{|\alpha| \le m} \|U_\alpha\|_{L^2(\Omega)}^2)^{1/2}$. -/
 noncomputable def sobolevHmNormOn {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) : ℝ :=
   Real.sqrt (sobolevHmNormSqOn Ω m U)
+
 /-- Evaluation of `sobolevHmNormOn` as the square root of `sobolevHmNormSqOn`. -/
 @[simp, grind =] lemma sobolevHmNormOn_apply {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) :
     sobolevHmNormOn Ω m U = Real.sqrt (sobolevHmNormSqOn Ω m U) := rfl
+
 /-- Nonnegativity of `sobolevHmNormOn`. -/
 lemma sobolevHmNormOn_nonneg {V : Type*} [NormedAddCommGroup V]
     (Ω : Set Euclid3) (m : ℕ) (U : multiIndicesLe 3 m → Euclid3 → V) :
     0 ≤ sobolevHmNormOn Ω m U := Real.sqrt_nonneg _
+
 /-- Homogeneous Dirichlet complex Sobolev membership $u \in H_0^1(\Omega; \mathbb{C})$ bridged
 directly to `TauCeti.W1p0` on an open set $\Omega \subseteq \mathbb{R}^3$. -/
 def MemComplexSobolevH01On (Ω : Set Euclid3) (u : Euclid3 → ℂ) : Prop :=
   ∃ (hΩ : IsOpen Ω) (u_re u_im : TauCeti.W1p0 volume ⟨Ω, hΩ⟩ 2),
     (fun x ↦ (u x).re) =ᵐ[volume.restrict Ω] TauCeti.W1p0.valueL u_re ∧
     (fun x ↦ (u x).im) =ᵐ[volume.restrict Ω] TauCeti.W1p0.valueL u_im
+
 /-- Unfolding characterization of `MemComplexSobolevH01On`. -/
 @[simp, grind =] lemma memComplexSobolevH01On_iff {u : Euclid3 → ℂ} : MemComplexSobolevH01On Ω u ↔
       ∃ (hΩ : IsOpen Ω) (u_re u_im : TauCeti.W1p0 volume ⟨Ω, hΩ⟩ 2),
         (fun x ↦ (u x).re) =ᵐ[volume.restrict Ω] TauCeti.W1p0.valueL u_re ∧
         (fun x ↦ (u x).im) =ᵐ[volume.restrict Ω] TauCeti.W1p0.valueL u_im := Iff.rfl
+
 /-- Every real test function $\chi \in C_c^\infty(\Omega; \mathbb{R})$ on open $\Omega$ belongs to
 `MemComplexSobolevH01On` via `TauCeti.W1p.ofTestFunctionₗ`. -/
 theorem memComplexSobolevH01On_of_isSmoothCompactSupportedOn (hΩ : IsOpen Ω) {χ : Euclid3 → ℝ}
@@ -266,13 +296,16 @@ open scoped ENNReal InnerProductSpace
 /-- Ambient $\ell^2$-product Hilbert space for the curl graph submodule. -/
 abbrev HCurlGraphAmbient (Ω : Set Euclid3) : Type :=
   PiLp 2 fun _ : Fin 2 ↦ Lp Vec3C 2 (volume.restrict Ω)
+
 /-- Ambient $\ell^2$-product Hilbert space for the divergence graph submodule. -/
 abbrev HDivGraphAmbient (Ω : Set Euclid3) : Type :=
   WithLp 2 (Lp Vec3C 2 (volume.restrict Ω) × Lp ℂ 2 (volume.restrict Ω))
+
 private lemma integral_conj_mul_eq_L2_inner {Ω : Set Euclid3} (w : Lp ℂ 2 (volume.restrict Ω))
     {ψ : Euclid3 → ℂ} (hmψ : MemLp ψ 2 (volume.restrict Ω)) :
     ∫ x in Ω, star (w x) * ψ x = ⟪w, hmψ.toLp ψ⟫_ℂ := by
   simpa [RCLike.inner_apply, mul_comm] using (L2.inner_toLp (𝕜 := ℂ) w hmψ).symm
+
 /-- Complex-linear curl graph submodule $\mathcal{G}_{\mathrm{curl}}(\Omega)$ inside
 `HCurlGraphAmbient Ω`. -/
 noncomputable def hcurlGraphSubmodule (Ω : Set Euclid3) : Submodule ℂ (HCurlGraphAmbient Ω) where
@@ -295,12 +328,15 @@ noncomputable def hcurlGraphSubmodule (Ω : Set Euclid3) : Submodule ℂ (HCurlG
     have hP_eq := hP.2.2 Φ hΦ
     rw [← L2.inner_toLp _ hmc, ← L2.inner_toLp _ hmΦ] at hP_eq ⊢
     simp only [PiLp.smul_apply, inner_smul_left, hP_eq]
+
 /-- Underlying carrier set of `hcurlGraphSubmodule`. -/
 lemma hcurlGraphSubmodule_def (Ω : Set Euclid3) :
     (hcurlGraphSubmodule Ω : Set (HCurlGraphAmbient Ω)) = {P | HasWeakCurlOn Ω (P 0) (P 1)} := rfl
+
 /-- Membership characterization for `hcurlGraphSubmodule`. -/
 @[simp, grind =] lemma mem_hcurlGraphSubmodule_iff {Ω : Set Euclid3} {P : HCurlGraphAmbient Ω} :
     P ∈ hcurlGraphSubmodule Ω ↔ HasWeakCurlOn Ω (P 0) (P 1) := Iff.rfl
+
 /-- Norm-closedness of `hcurlGraphSubmodule Ω` inside `HCurlGraphAmbient Ω`. -/
 theorem isClosed_hcurlGraphSubmodule (Ω : Set Euclid3) :
     IsClosed (hcurlGraphSubmodule Ω : Set (HCurlGraphAmbient Ω)) := by
@@ -322,9 +358,11 @@ theorem isClosed_hcurlGraphSubmodule (Ω : Set Euclid3) :
   refine isClosed_eq ?_ ?_
   · rw [h1]; exact (PiLp.continuous_apply 2 _ 0).inner continuous_const
   · rw [h2]; exact (PiLp.continuous_apply 2 _ 1).inner continuous_const
+
 /-- Hilbert completeness of the curl graph space `hcurlGraphSubmodule Ω`. -/
 instance instCompleteSpaceHCurlGraphSubmodule (Ω : Set Euclid3) :
     CompleteSpace (hcurlGraphSubmodule Ω) := (isClosed_hcurlGraphSubmodule Ω).completeSpace_coe
+
 /-- Complex-linear divergence graph submodule $\mathcal{G}_{\mathrm{div}}(\Omega)$ inside
 `HDivGraphAmbient Ω`. -/
 noncomputable def hdivGraphSubmodule (Ω : Set Euclid3) : Submodule ℂ (HDivGraphAmbient Ω) where
@@ -355,12 +393,15 @@ noncomputable def hdivGraphSubmodule (Ω : Set Euclid3) : Submodule ℂ (HDivGra
     rw [← L2.inner_toLp _ hmg, integral_conj_mul_eq_L2_inner _ hmψ] at hP_eq ⊢
     change ⟪c • P.ofLp.1, hmg.toLp _⟫_ℂ = -⟪c • P.ofLp.2, hmψ.toLp ψ⟫_ℂ
     rw [inner_smul_left, inner_smul_left, hP_eq, mul_neg]
+
 /-- Underlying carrier set of `hdivGraphSubmodule`. -/
 lemma hdivGraphSubmodule_def (Ω : Set Euclid3) : (hdivGraphSubmodule Ω : Set (HDivGraphAmbient Ω)) =
       {P | HasWeakDivOn Ω P.ofLp.1 P.ofLp.2} := rfl
+
 /-- Membership characterization for `hdivGraphSubmodule`. -/
 @[simp, grind =] lemma mem_hdivGraphSubmodule_iff {Ω : Set Euclid3} {P : HDivGraphAmbient Ω} :
     P ∈ hdivGraphSubmodule Ω ↔ HasWeakDivOn Ω P.ofLp.1 P.ofLp.2 := Iff.rfl
+
 /-- Norm-closedness of `hdivGraphSubmodule Ω` inside `HDivGraphAmbient Ω`. -/
 theorem isClosed_hdivGraphSubmodule (Ω : Set Euclid3) :
     IsClosed (hdivGraphSubmodule Ω : Set (HDivGraphAmbient Ω)) := by
@@ -388,6 +429,7 @@ theorem isClosed_hdivGraphSubmodule (Ω : Set Euclid3) :
   · rw [h2]
     exact (((WithLp.prodContinuousLinearEquiv 2 ℂ (Lp Vec3C 2 (volume.restrict Ω))
       (Lp ℂ 2 (volume.restrict Ω))).continuous.snd).inner continuous_const).neg
+
 /-- Hilbert completeness of the divergence graph space `hdivGraphSubmodule Ω`. -/
 instance instCompleteSpaceHDivGraphSubmodule (Ω : Set Euclid3) :
     CompleteSpace (hdivGraphSubmodule Ω) := (isClosed_hdivGraphSubmodule Ω).completeSpace_coe
@@ -402,6 +444,7 @@ variable {Ω : Set Euclid3}
 private lemma isSmoothCompactSupportedOn_zero (Ω : Set Euclid3) :
     IsSmoothCompactSupportedOn Ω (fun _ : Euclid3 ↦ (0 : ℝ)) :=
   ⟨HasCompactSupport.zero, contDiff_const, by simp⟩
+
 /-- Scalar multiplication of $e_0$ by a real smooth cutoff $\chi$ yields a vector test field. -/
 lemma isSmoothCompactVec3TestOn_smul_single_zero {χ : Euclid3 → ℝ}
     (hχ : IsSmoothCompactSupportedOn Ω χ) :
@@ -409,6 +452,7 @@ lemma isSmoothCompactVec3TestOn_smul_single_zero {χ : Euclid3 → ℝ}
   fin_cases j <;> refine ⟨?_, by simpa [PiLp.single_apply] using isSmoothCompactSupportedOn_zero Ω⟩
   · simpa [PiLp.single_apply] using hχ
   all_goals simpa [PiLp.single_apply] using isSmoothCompactSupportedOn_zero Ω
+
 /-- Positive non-degenerate witness for `IsSmoothCompactComplexTestOn` on nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_isSmoothCompactComplexTestOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ ψ : Euclid3 → ℂ, ¬ (ψ =ᵐ[volume.restrict Ω] 0) ∧ IsSmoothCompactComplexTestOn Ω ψ := by
@@ -416,6 +460,7 @@ theorem exists_not_ae_zero_isSmoothCompactComplexTestOn (hΩ : IsOpen Ω) (hne :
   exact ⟨fun x ↦ (χ x : ℂ),
     fun hae ↦ hχ_ne (hae.mono fun _ hx ↦ by simpa using congrArg Complex.re hx),
     by simpa using hχ, by simpa using isSmoothCompactSupportedOn_zero Ω⟩
+
 /-- Negative non-tautology witness for `IsSmoothCompactComplexTestOn` on $B(0, 1)$. -/
 theorem not_isSmoothCompactComplexTestOn_const_one_ball :
     ¬ IsSmoothCompactComplexTestOn (Metric.ball (0 : Euclid3) 1) (fun _ ↦ 1) := by
@@ -425,6 +470,7 @@ theorem not_isSmoothCompactComplexTestOn_const_one_ball :
   have hmem := hsub (subset_tsupport _ hp)
   rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos zero_lt_two,
     PiLp.norm_single 2 (fun _ : Fin 3 ↦ ℝ), norm_one, mul_one] at hmem; linarith
+
 /-- Positive non-degenerate witness for `IsSmoothCompactVec3TestOn` on nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_isSmoothCompactVec3TestOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ Φ : Euclid3 → Vec3C, ¬ (Φ =ᵐ[volume.restrict Ω] 0) ∧ IsSmoothCompactVec3TestOn Ω Φ := by
@@ -433,10 +479,12 @@ theorem exists_not_ae_zero_isSmoothCompactVec3TestOn (hΩ : IsOpen Ω) (hne : Ω
     fun hae ↦ hχ_ne (hae.mono fun x hx ↦ by
       simpa [PiLp.single_apply] using congrArg (fun v : Vec3C ↦ (v 0).re) hx),
     isSmoothCompactVec3TestOn_smul_single_zero hχ⟩
+
 /-- Negative non-tautology witness for `IsSmoothCompactVec3TestOn` on $B(0, 1)$. -/
 theorem not_isSmoothCompactVec3TestOn_const_e0_ball :
     ¬ IsSmoothCompactVec3TestOn (Metric.ball (0 : Euclid3) 1) (fun _ ↦ EuclideanSpace.single 0 1) :=
   fun h ↦ not_isSmoothCompactComplexTestOn_const_one_ball (by simpa [PiLp.single_apply] using h 0)
+
 private lemma setIntegral_ofReal_mul_partialDerivComplex {χ : Euclid3 → ℝ} (hχ : ContDiff ℝ ∞ χ)
     {ψ : Euclid3 → ℂ} (hψ : IsSmoothCompactComplexTestOn Ω ψ) (j : Fin 3) :
     ∫ x in Ω, (χ x : ℂ) * partialDerivComplex j ψ x =
@@ -467,6 +515,7 @@ private lemma setIntegral_ofReal_mul_partialDerivComplex {χ : Euclid3 → ℝ} 
       ((hint_prod (contDiff_partialDerivReal j hχ) hψ.2).const_mul Complex.I),
     integral_const_mul, integral_const_mul, hcast, hcast, hcast, hcast, hibp_r, hibp_i]
   push_cast; ring
+
 private lemma exists_memLp_not_ae_zero_hasWeakCurlOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ u w : Euclid3 → Vec3C, MemLp u 2 (volume.restrict Ω) ∧ MemLp w 2 (volume.restrict Ω) ∧
       ¬ (u =ᵐ[volume.restrict Ω] 0) ∧ ¬ (w =ᵐ[volume.restrict Ω] 0) ∧
@@ -527,12 +576,14 @@ private lemma exists_memLp_not_ae_zero_hasWeakCurlOn (hΩ : IsOpen Ω) (hne : Ω
   rw [hlhs, hrhs, integral_sub (hint_l 1 2) (hint_l 2 1), integral_sub (hint_r 2 1) (hint_r 1 2),
     setIntegral_ofReal_mul_partialDerivComplex hχ.2.1 (hΦ 2) 1,
     setIntegral_ofReal_mul_partialDerivComplex hχ.2.1 (hΦ 1) 2]; ring
+
 /-- Positive non-degenerate witness for `HasWeakCurlOn` on any nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_hasWeakCurlOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ u w : Euclid3 → Vec3C, ¬ (u =ᵐ[volume.restrict Ω] 0) ∧ ¬ (w =ᵐ[volume.restrict Ω] 0) ∧
       HasWeakCurlOn Ω u w :=
   let ⟨u, w, _, _, hu, hw, hcurl⟩ := exists_memLp_not_ae_zero_hasWeakCurlOn hΩ hne
   ⟨u, w, hu, hw, hcurl⟩
+
 /-- Non-vacuity witness: `hcurlGraphSubmodule Ω` is nontrivial on every nonempty open $\Omega$. -/
 theorem nontrivial_hcurlGraphSubmodule (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     Nontrivial (hcurlGraphSubmodule Ω) := by
@@ -552,6 +603,7 @@ theorem nontrivial_hcurlGraphSubmodule (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
   have h0 : hu_lp.toLp u = 0 := by
     simpa [P] using congrArg (fun z : hcurlGraphSubmodule Ω ↦ (z.1 : HCurlGraphAmbient Ω) 0) h.symm
   exact hu_lp.coeFn_toLp.symm.trans (h0 ▸ Lp.coeFn_zero Vec3C 2 (volume.restrict Ω))
+
 /-- Negative non-tautology witness for `HasWeakCurlOn`: $0$ does not have weak curl $e_0$. -/
 theorem not_hasWeakCurlOn_zero_const_e0 (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ¬ HasWeakCurlOn Ω 0 (fun _ ↦ EuclideanSpace.single 0 1) := by
@@ -566,6 +618,7 @@ theorem not_hasWeakCurlOn_zero_const_e0 (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     exact integral_ofReal
   simp only [Pi.zero_apply, inner_zero_left, integral_zero] at heq
   rw [hrhs] at heq; exact (Complex.ofReal_eq_zero.mp heq.symm).not_gt hpos
+
 private lemma exists_memLp_not_ae_zero_hasWeakEpsDivOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty)
     {κ : ℝ} (hκ : 0 < κ) :
     ∃ (u : Euclid3 → Vec3C) (g : Euclid3 → ℂ), MemLp u 2 (volume.restrict Ω) ∧
@@ -600,6 +653,7 @@ private lemma exists_memLp_not_ae_zero_hasWeakEpsDivOn (hΩ : IsOpen Ω) (hne : 
       fun x ↦ (κ : ℂ) * ((partialDerivReal 0 χ x : ℂ) * ψ x) := by ext x; simp [g, mul_assoc]
   rw [hlhs, hrhs, integral_const_mul, integral_const_mul,
     setIntegral_ofReal_mul_partialDerivComplex hχ.2.1 hψ 0, mul_neg]
+
 /-- Positive witness for `HasWeakEpsDivOn` on nonempty open $\Omega$ for $\kappa > 0$. -/
 theorem exists_not_ae_zero_hasWeakEpsDivOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) {κ : ℝ}
     (hκ : 0 < κ) : ∃ (u : Euclid3 → Vec3C) (g : Euclid3 → ℂ),
@@ -607,6 +661,7 @@ theorem exists_not_ae_zero_hasWeakEpsDivOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty)
       HasWeakEpsDivOn Ω (fun _ ↦ κ) u g :=
   let ⟨u, g, _, _, hu, hg, hdiv⟩ := exists_memLp_not_ae_zero_hasWeakEpsDivOn hΩ hne hκ
   ⟨u, g, hu, hg, hdiv⟩
+
 /-- Negative witness for `HasWeakEpsDivOn`: $0$ does not have $\varepsilon$-divergence $1$. -/
 theorem not_hasWeakEpsDivOn_zero_const_one (hΩ : IsOpen Ω) (hne : Ω.Nonempty) (ε : Euclid3 → ℝ) :
     ¬ HasWeakEpsDivOn Ω ε 0 (fun _ ↦ 1) := by
@@ -619,11 +674,13 @@ theorem not_hasWeakEpsDivOn_zero_const_one (hΩ : IsOpen Ω) (hne : Ω.Nonempty)
     eq_neg_iff_add_eq_zero, zero_add] at heq
   have hio : (∫ x in Ω, (χ x : ℂ)) = ((∫ x in Ω, χ x : ℝ) : ℂ) := integral_ofReal
   rw [hio] at heq; exact (Complex.ofReal_eq_zero.mp heq).not_gt hpos
+
 /-- Positive non-degenerate witness for `HasWeakDivOn` on any nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_hasWeakDivOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ (u : Euclid3 → Vec3C) (g : Euclid3 → ℂ),
       ¬ (u =ᵐ[volume.restrict Ω] 0) ∧ ¬ (g =ᵐ[volume.restrict Ω] 0) ∧ HasWeakDivOn Ω u g :=
   exists_not_ae_zero_hasWeakEpsDivOn hΩ hne zero_lt_one
+
 /-- Non-vacuity witness: `hdivGraphSubmodule Ω` is nontrivial on every nonempty open $\Omega$. -/
 theorem nontrivial_hdivGraphSubmodule (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     Nontrivial (hdivGraphSubmodule Ω) := by
@@ -646,9 +703,11 @@ theorem nontrivial_hdivGraphSubmodule (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     simpa [P] using
       congrArg (fun z : hdivGraphSubmodule Ω ↦ (z.1 : HDivGraphAmbient Ω).ofLp.1) h.symm
   exact hu_lp.coeFn_toLp.symm.trans (h0 ▸ Lp.coeFn_zero Vec3C 2 (volume.restrict Ω))
+
 /-- Negative non-tautology witness for `HasWeakDivOn` on any nonempty open $\Omega$. -/
 theorem not_hasWeakDivOn_zero_const_one (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ¬ HasWeakDivOn Ω 0 (fun _ ↦ 1) := not_hasWeakEpsDivOn_zero_const_one hΩ hne (fun _ ↦ 1)
+
 /-- Positive non-degenerate witness for `HasWeakGradScalarOn` on any nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_hasWeakGradScalarOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ (p : Euclid3 → ℂ) (Dp : Euclid3 → Vec3C), ¬ (p =ᵐ[volume.restrict Ω] 0) ∧
@@ -662,11 +721,13 @@ theorem exists_not_ae_zero_hasWeakGradScalarOn (hΩ : IsOpen Ω) (hne : Ω.Nonem
   rw [multiIndexPartialDeriv_unitMultiIndex] at hwd
   exact hwd.congr_ae (EventuallyEq.of_eq (funext fun _ ↦ (Complex.ofReal_re _).symm))
     (EventuallyEq.of_eq (funext fun _ ↦ (Complex.ofReal_re _).symm))
+
 /-- Negative non-tautology witness for `HasWeakGradScalarOn` on any nonempty open $\Omega$. -/
 theorem not_hasWeakGradScalarOn_zero_const_e0 (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ¬ HasWeakGradScalarOn Ω 0 (fun _ ↦ EuclideanSpace.single 0 1) :=
   fun h ↦ not_hasComplexMultiIndexWeakDeriv_zero_one hΩ hne 0
     (by simpa [PiLp.single_apply] using h 0)
+
 /-- Positive non-degenerate witness for `HasComplexSobolevJetScalarOn` at every order $m$. -/
 theorem exists_not_ae_zero_hasComplexSobolevJetScalarOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty)
     (m : ℕ) : ∃ (u : Euclid3 → ℂ) (U : multiIndicesLe 3 m → Euclid3 → ℂ),
@@ -683,6 +744,7 @@ theorem exists_not_ae_zero_hasComplexSobolevJetScalarOn (hΩ : IsOpen Ω) (hne :
   · have hd_sc := hχ.multiIndexPartialDeriv α.1
     exact ((Complex.continuous_ofReal.comp hd_sc.2.1.continuous).memLp_of_hasCompactSupport
       (hd_sc.1.comp_left Complex.ofReal_zero)).restrict Ω
+
 /-- Negative non-tautology witness for `HasComplexSobolevJetScalarOn` on $\mathbb{R}^3$. -/
 theorem not_hasComplexSobolevJetScalarOn_const_one_univ (m : ℕ)
     (U : multiIndicesLe 3 m → Euclid3 → ℂ) :
@@ -694,6 +756,7 @@ theorem not_hasComplexSobolevJetScalarOn_const_one_univ (m : ℕ)
   rcases hm1 with hzero | hlt
   · exact one_ne_zero hzero
   · exact absurd hlt (by simp)
+
 /-- Positive non-degenerate witness for `MemComplexSobolevH01On` on nonempty open $\Omega$. -/
 theorem exists_not_ae_zero_memComplexSobolevH01On (hΩ : IsOpen Ω) (hne : Ω.Nonempty) :
     ∃ u : Euclid3 → ℂ, ¬ (u =ᵐ[volume.restrict Ω] 0) ∧ MemComplexSobolevH01On Ω u := by
@@ -701,6 +764,7 @@ theorem exists_not_ae_zero_memComplexSobolevH01On (hΩ : IsOpen Ω) (hne : Ω.No
   exact ⟨fun x ↦ (χ x : ℂ),
     fun hae ↦ hχ_ne (hae.mono fun _ hx ↦ by simpa using congrArg Complex.re hx),
     memComplexSobolevH01On_of_isSmoothCompactSupportedOn hΩ hχ⟩
+
 /-- Negative witness for `MemComplexSobolevH01On`: $1 \notin H_0^1(\mathbb{R}^3; \mathbb{C})$. -/
 theorem not_memComplexSobolevH01On_const_one_univ : ¬ MemComplexSobolevH01On univ (fun _ ↦ 1) := by
   rintro ⟨hΩ, u_re, -, hre_ae, -⟩
@@ -712,6 +776,7 @@ theorem not_memComplexSobolevH01On_const_one_univ : ¬ MemComplexSobolevH01On un
   rcases hm_res with hzero | hlt
   · exact one_ne_zero hzero
   · exact absurd hlt (by simp)
+
 /-- Positive non-degenerate witness for `HasComplexSobolevJetVecOn` at every order $m$. -/
 theorem exists_not_ae_zero_hasComplexSobolevJetVecOn (hΩ : IsOpen Ω) (hne : Ω.Nonempty) (m : ℕ) :
     ∃ (u : Euclid3 → Vec3C) (U : multiIndicesLe 3 m → Euclid3 → Vec3C),
@@ -730,6 +795,7 @@ theorem exists_not_ae_zero_hasComplexSobolevJetVecOn (hΩ : IsOpen Ω) (hne : Ω
     all_goals simpa [u, U, PiLp.single_apply] using hzero_wd α
   · exact ((ContinuousLinearMap.id ℂ ℂ).smulRight
       (EuclideanSpace.single 0 (1 : ℂ) : Vec3C)).comp_memLp' (hjet.1 α).2
+
 /-- Negative non-tautology witness for `HasComplexSobolevJetVecOn` on $\mathbb{R}^3$. -/
 theorem not_hasComplexSobolevJetVecOn_const_e0_univ (m : ℕ)
     (U : multiIndicesLe 3 m → Euclid3 → Vec3C) :

@@ -60,13 +60,17 @@ def IsDensityKernel (K : ℝ → ℝ) : Prop :=
 /-- Unfolding lemma for `IsDensityKernel`. -/
 lemma isDensityKernel_def (K : ℝ → ℝ) :
     IsDensityKernel K = (Integrable K volume ∧ (∀ u, 0 ≤ K u) ∧ ∫ u, K u = 1) := rfl
+
 /-- Characterization of `IsDensityKernel`. -/
 @[simp, grind =] lemma isDensityKernel_iff {K : ℝ → ℝ} :
     IsDensityKernel K ↔ Integrable K volume ∧ (∀ u, 0 ≤ K u) ∧ ∫ u, K u = 1 := Iff.rfl
+
 /-- Every probability density kernel is Lebesgue integrable on $\mathbb{R}$. -/
 lemma IsDensityKernel.integrable {K : ℝ → ℝ} (hK : IsDensityKernel K) : Integrable K volume := hK.1
+
 /-- Every probability density kernel is pointwise nonnegative on $\mathbb{R}$. -/
 lemma IsDensityKernel.nonneg {K : ℝ → ℝ} (hK : IsDensityKernel K) (u : ℝ) : 0 ≤ K u := hK.2.1 u
+
 /-- Every probability density kernel has total Lebesgue integral equal to $1$. -/
 lemma IsDensityKernel.integral_eq_one {K : ℝ → ℝ} (hK : IsDensityKernel K) : ∫ u, K u = 1 := hK.2.2
 
@@ -95,22 +99,28 @@ def IsSecondOrderKernel (K : ℝ → ℝ) : Prop :=
 lemma isSecondOrderKernel_def (K : ℝ → ℝ) : IsSecondOrderKernel K =
     (Integrable K volume ∧ ∫ u, K u = 1 ∧ Integrable (fun u ↦ u * K u) volume ∧
       (∫ u, u * K u = 0) ∧ Integrable (fun u ↦ u ^ 2 * K u) volume) := rfl
+
 /-- Characterization of `IsSecondOrderKernel`. -/
 @[simp, grind =] lemma isSecondOrderKernel_iff {K : ℝ → ℝ} : IsSecondOrderKernel K ↔
     Integrable K volume ∧ ∫ u, K u = 1 ∧ Integrable (fun u ↦ u * K u) volume ∧
       (∫ u, u * K u = 0) ∧ Integrable (fun u ↦ u ^ 2 * K u) volume := Iff.rfl
+
 /-- Every second-order smoothing kernel is Lebesgue integrable on $\mathbb{R}$. -/
 lemma IsSecondOrderKernel.integrable {K : ℝ → ℝ} (hK : IsSecondOrderKernel K) :
     Integrable K volume := hK.1
+
 /-- Every second-order smoothing kernel has unit total Lebesgue integral. -/
 lemma IsSecondOrderKernel.integral_eq_one {K : ℝ → ℝ} (hK : IsSecondOrderKernel K) :
     ∫ u, K u = 1 := hK.2.1
+
 /-- Every second-order smoothing kernel has Lebesgue integrable first moment $u K(u)$. -/
 lemma IsSecondOrderKernel.integrable_id_mul {K : ℝ → ℝ} (hK : IsSecondOrderKernel K) :
     Integrable (fun u ↦ u * K u) volume := hK.2.2.1
+
 /-- Every second-order smoothing kernel has vanishing first moment $\int u K(u) = 0$. -/
 lemma IsSecondOrderKernel.integral_id_mul_eq_zero {K : ℝ → ℝ} (hK : IsSecondOrderKernel K) :
     ∫ u, u * K u = 0 := hK.2.2.2.1
+
 /-- Every second-order smoothing kernel has Lebesgue integrable second moment $u^2 K(u)$. -/
 lemma IsSecondOrderKernel.integrable_sq_mul {K : ℝ → ℝ} (hK : IsSecondOrderKernel K) :
     Integrable (fun u ↦ u ^ 2 * K u) volume := hK.2.2.2.2
@@ -129,14 +139,18 @@ lemma isSecondOrderKernel_of_even {K : ℝ → ℝ} (heven : ∀ u, K (-u) = K u
 /-- Bandwidth-rescaled smoothing kernel $K_h(u) = h^{-1} K(u / h)$ on $\mathbb{R}$ ($0$ at
 $h = 0$). -/
 def scaledKernel (K : ℝ → ℝ) (h u : ℝ) : ℝ := h⁻¹ * K (u / h)
+
 /-- Unfolding lemma for `scaledKernel`. -/
 lemma scaledKernel_def (K : ℝ → ℝ) (h : ℝ) : scaledKernel K h = fun u ↦ h⁻¹ * K (u / h) := rfl
+
 /-- Pointwise evaluation of `scaledKernel`. -/
 @[simp, grind =] lemma scaledKernel_apply (K : ℝ → ℝ) (h u : ℝ) :
     scaledKernel K h u = h⁻¹ * K (u / h) := rfl
+
 /-- Borel measurability of `scaledKernel K h` for measurable $K$ and any $h \in \mathbb{R}$. -/
 lemma measurable_scaledKernel {K : ℝ → ℝ} (hK : Measurable K) (h : ℝ) :
     Measurable (scaledKernel K h) := measurable_const.mul (hK.comp (measurable_id.div_const h))
+
 /-- Pointwise nonnegativity of `scaledKernel K h` for $K \ge 0$ and $h \ge 0$. -/
 lemma scaledKernel_nonneg {K : ℝ → ℝ} (hK : ∀ u, 0 ≤ K u) {h : ℝ} (hh : 0 ≤ h) (u : ℝ) :
     0 ≤ scaledKernel K h u := mul_nonneg (inv_nonneg.mpr hh) (hK (u / h))
@@ -163,14 +177,17 @@ theorem IsDensityKernel.scaledKernel {K : ℝ → ℝ} (hK : IsDensityKernel K) 
 \mathbb{R}$. -/
 def parzenRosenblattKDE {κ : Type*} [Fintype κ] (K : ℝ → ℝ) (h : ℝ) (x : κ → ℝ) (t : ℝ) : ℝ :=
   ((Fintype.card κ : ℕ) : ℝ)⁻¹ * ∑ i, scaledKernel K h (t - x i)
+
 /-- Unfolding lemma for `parzenRosenblattKDE`. -/
 lemma parzenRosenblattKDE_def {κ : Type*} [Fintype κ] (K : ℝ → ℝ) (h : ℝ) (x : κ → ℝ) :
     parzenRosenblattKDE K h x =
       fun t ↦ ((Fintype.card κ : ℕ) : ℝ)⁻¹ * ∑ i, scaledKernel K h (t - x i) := rfl
+
 /-- Pointwise evaluation of `parzenRosenblattKDE`. -/
 @[simp, grind =] lemma parzenRosenblattKDE_apply {κ : Type*} [Fintype κ] (K : ℝ → ℝ) (h : ℝ)
     (x : κ → ℝ) (t : ℝ) : parzenRosenblattKDE K h x t =
       ((Fintype.card κ : ℕ) : ℝ)⁻¹ * ∑ i, scaledKernel K h (t - x i) := rfl
+
 /-- Over an empty sample index set, `parzenRosenblattKDE` vanishes identically. -/
 @[grind =] lemma parzenRosenblattKDE_of_isEmpty {κ : Type*} [Fintype κ] [IsEmpty κ] (K : ℝ → ℝ)
     (h : ℝ) (x : κ → ℝ) (t : ℝ) : parzenRosenblattKDE K h x t = 0 := by simp
@@ -293,13 +310,16 @@ theorem not_isDensityKernel_of_integral_sq_mul_eq_zero {K : ℝ → ℝ}
 private lemma integrable_indicator_Icc_of_continuous {a b : ℝ} {g : ℝ → ℝ} (hg : Continuous g) :
     Integrable ((Set.Icc a b).indicator g) volume :=
   hg.integrableOn_Icc.integrable_indicator measurableSet_Icc
+
 private lemma integral_indicator_Icc_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (g : ℝ → ℝ) :
     ∫ u, (Set.Icc a b).indicator g u = ∫ u in a..b, g u := by
   rw [integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
+
 private lemma mul_indicator_eq {s : Set ℝ} (f g : ℝ → ℝ) :
     (fun u ↦ f u * s.indicator g u) = s.indicator (fun u ↦ f u * g u) := by
   ext u; by_cases hu : u ∈ s <;> simp [hu]
+
 private lemma indicator_Icc_symm_even {g : ℝ → ℝ} (hg : ∀ u, g (-u) = g u) (u : ℝ) :
     (Set.Icc (-1 : ℝ) 1).indicator g (-u) = (Set.Icc (-1 : ℝ) 1).indicator g u := by
   have hmem : -u ∈ Set.Icc (-1 : ℝ) 1 ↔ u ∈ Set.Icc (-1 : ℝ) 1 :=
@@ -320,12 +340,15 @@ private lemma isSecondOrderKernel_indicator_Icc {g : ℝ → ℝ} (hg : Continuo
 
 /-- The rectangular (boxcar) kernel $K_{\mathrm{rect}}(u) = \frac{1}{2} \mathbf{1}_{[-1, 1]}(u)$. -/
 def rectKernel (u : ℝ) : ℝ := (Set.Icc (-1 : ℝ) 1).indicator (fun _ ↦ (1 / 2 : ℝ)) u
+
 /-- Unfolding lemma for `rectKernel`. -/
 lemma rectKernel_def :
     rectKernel = fun u ↦ (Set.Icc (-1 : ℝ) 1).indicator (fun _ ↦ (1 / 2 : ℝ)) u := rfl
+
 /-- Pointwise evaluation of `rectKernel`. -/
 @[simp, grind =] lemma rectKernel_apply (u : ℝ) :
     rectKernel u = (Set.Icc (-1 : ℝ) 1).indicator (fun _ ↦ (1 / 2 : ℝ)) u := rfl
+
 /-- Borel measurability of `rectKernel`. -/
 lemma measurable_rectKernel : Measurable rectKernel := measurable_const.indicator measurableSet_Icc
 
@@ -351,12 +374,15 @@ theorem integral_sq_mul_rectKernel : ∫ u, u ^ 2 * rectKernel u = 1 / 3 := by
 $K_{\mathrm{leg}}(u) = \frac{3}{8}(3 - 5u^2)\mathbf{1}_{[-1, 1]}(u)$. -/
 def legendreOrderFourKernel (u : ℝ) : ℝ :=
   (Set.Icc (-1 : ℝ) 1).indicator (fun v ↦ (3 / 8 : ℝ) * (3 - 5 * v ^ 2)) u
+
 /-- Unfolding lemma for `legendreOrderFourKernel`. -/
 lemma legendreOrderFourKernel_def : legendreOrderFourKernel =
     fun u ↦ (Set.Icc (-1 : ℝ) 1).indicator (fun v ↦ (3 / 8 : ℝ) * (3 - 5 * v ^ 2)) u := rfl
+
 /-- Pointwise evaluation of `legendreOrderFourKernel`. -/
 @[simp, grind =] lemma legendreOrderFourKernel_apply (u : ℝ) : legendreOrderFourKernel u =
     (Set.Icc (-1 : ℝ) 1).indicator (fun v ↦ (3 / 8 : ℝ) * (3 - 5 * v ^ 2)) u := rfl
+
 /-- Borel measurability of `legendreOrderFourKernel`. -/
 lemma measurable_legendreOrderFourKernel : Measurable legendreOrderFourKernel :=
   (Continuous.measurable (by fun_prop)).indicator measurableSet_Icc
@@ -391,12 +417,15 @@ theorem not_isDensityKernel_legendreOrderFourKernel : ¬ IsDensityKernel legendr
 
 /-- The one-sided unit-interval boxcar kernel $\mathbf{1}_{[0, 1]}(u)$. -/
 def unitBoxcarKernel (u : ℝ) : ℝ := (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) u
+
 /-- Unfolding lemma for `unitBoxcarKernel`. -/
 lemma unitBoxcarKernel_def :
     unitBoxcarKernel = fun u ↦ (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) u := rfl
+
 /-- Pointwise evaluation of `unitBoxcarKernel`. -/
 @[simp, grind =] lemma unitBoxcarKernel_apply (u : ℝ) :
     unitBoxcarKernel u = (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) u := rfl
+
 /-- Borel measurability of `unitBoxcarKernel`. -/
 lemma measurable_unitBoxcarKernel : Measurable unitBoxcarKernel :=
   measurable_const.indicator measurableSet_Icc

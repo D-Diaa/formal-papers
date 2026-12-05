@@ -178,37 +178,57 @@ instance instContinuousMapClass : ContinuousMapClass SchwartzPosReal ℝ≥0ˣ �
   map_continuous f := f.toSchwartz.continuous.comp posRealLogEquiv.continuous
 
 noncomputable instance instZero : Zero SchwartzPosReal := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add SchwartzPosReal :=
   ⟨fun f g ↦ ⟨f.toSchwartz + g.toSchwartz⟩⟩
+
 noncomputable instance instNeg : Neg SchwartzPosReal := ⟨fun f ↦ ⟨-f.toSchwartz⟩⟩
+
 noncomputable instance instSub : Sub SchwartzPosReal :=
   ⟨fun f g ↦ ⟨f.toSchwartz - g.toSchwartz⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ SchwartzPosReal := ⟨fun n f ↦ ⟨n • f.toSchwartz⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ SchwartzPosReal := ⟨fun n f ↦ ⟨n • f.toSchwartz⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ SchwartzPosReal := ⟨fun c f ↦ ⟨c • f.toSchwartz⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ SchwartzPosReal := ⟨fun c f ↦ ⟨c • f.toSchwartz⟩⟩
+
 instance : IsZeroApply SchwartzPosReal where
+
 instance : IsAddApply SchwartzPosReal where
+
 instance : IsNegApply SchwartzPosReal where
+
 instance : IsSubApply SchwartzPosReal where
+
 instance : IsSMulApply ℕ SchwartzPosReal where
+
 instance : IsSMulApply ℤ SchwartzPosReal where
+
 instance : IsSMulApply ℝ SchwartzPosReal where
+
 instance : IsSMulApply ℂ SchwartzPosReal where
 
 /-- `toSchwartz` preserves `0`. -/
 @[simp] theorem zero_toSchwartz : (0 : SchwartzPosReal).toSchwartz = 0 := rfl
+
 /-- `toSchwartz` preserves addition. -/
 @[simp] theorem add_toSchwartz (f g : SchwartzPosReal) :
     (f + g).toSchwartz = f.toSchwartz + g.toSchwartz := rfl
+
 /-- `toSchwartz` preserves negation. -/
 @[simp] theorem neg_toSchwartz (f : SchwartzPosReal) : (-f).toSchwartz = -f.toSchwartz := rfl
+
 /-- `toSchwartz` preserves subtraction. -/
 @[simp] theorem sub_toSchwartz (f g : SchwartzPosReal) :
     (f - g).toSchwartz = f.toSchwartz - g.toSchwartz := rfl
+
 /-- `toSchwartz` preserves real scalar multiplication. -/
 @[simp] theorem smul_real_toSchwartz (c : ℝ) (f : SchwartzPosReal) :
     (c • f).toSchwartz = c • f.toSchwartz := rfl
+
 /-- `toSchwartz` preserves complex scalar multiplication. -/
 @[simp] theorem smul_complex_toSchwartz (c : ℂ) (f : SchwartzPosReal) :
     (c • f).toSchwartz = c • f.toSchwartz := rfl
@@ -216,13 +236,17 @@ instance : IsSMulApply ℂ SchwartzPosReal where
 /-- Additive commutative group structure on `SchwartzPosReal`. -/
 noncomputable instance instAddCommGroup : AddCommGroup SchwartzPosReal :=
   fast_instance% FunLike.addCommGroup
+
 /-- Real vector space structure on `SchwartzPosReal`. -/
 noncomputable instance instModuleReal : Module ℝ SchwartzPosReal := fast_instance% FunLike.module
+
 /-- Complex vector space structure on `SchwartzPosReal`. -/
 noncomputable instance instModuleComplex : Module ℂ SchwartzPosReal :=
   fast_instance% FunLike.module
+
 /-- Scalar tower compatibility between `ℝ` and `ℂ` on `SchwartzPosReal`. -/
 instance instIsScalarTower : IsScalarTower ℝ ℂ SchwartzPosReal := FunLike.isScalarTower
+
 /-- Uniform structure on `SchwartzPosReal` induced by `toSchwartz`. -/
 noncomputable instance instUniformSpace : UniformSpace SchwartzPosReal :=
   UniformSpace.comap SchwartzPosReal.toSchwartz inferInstance
@@ -257,12 +281,15 @@ noncomputable def seminormFamily : SeminormFamily ℝ SchwartzPosReal (ℕ × �
 instance instIsUniformAddGroup : IsUniformAddGroup SchwartzPosReal :=
   ⟨toUniformEquiv.symm.uniformContinuous.comp (uniformContinuous_sub.comp
     (toUniformEquiv.uniformContinuous.prodMap toUniformEquiv.uniformContinuous))⟩
+
 /-- `SchwartzPosReal` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup SchwartzPosReal := inferInstance
+
 /-- Scalar multiplication by `ℝ` is jointly continuous on `SchwartzPosReal`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ SchwartzPosReal :=
   ⟨toUniformEquiv.symm.continuous.comp
     (continuous_fst.smul (toUniformEquiv.continuous.comp continuous_snd))⟩
+
 /-- Scalar multiplication by `ℂ` is jointly continuous on `SchwartzPosReal`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ SchwartzPosReal :=
   ⟨toUniformEquiv.symm.continuous.comp
@@ -279,9 +306,11 @@ theorem withSeminorms : WithSeminorms seminormFamily := by
 /-- `SchwartzPosReal` is a real locally convex topological vector space. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ SchwartzPosReal :=
   withSeminorms.toLocallyConvexSpace
+
 /-- `SchwartzPosReal` is Hausdorff. -/
 instance instT2Space : T2Space SchwartzPosReal :=
   toUniformEquiv.toHomeomorph.isEmbedding.t2Space
+
 /-- `SchwartzPosReal` is a complete uniform space. -/
 instance instCompleteSpace : CompleteSpace SchwartzPosReal :=
   toUniformEquiv.completeSpace_iff.mpr inferInstance
@@ -297,12 +326,15 @@ end SchwartzPosReal
 /-- Alias for `SchwartzPosReal.toContinuousLinearEquiv`. -/
 noncomputable abbrev schwartzPosRealEquiv : SchwartzPosReal ≃L[ℂ] 𝓢(ℝ, ℂ) :=
   SchwartzPosReal.toContinuousLinearEquiv
+
 /-- Alias for `SchwartzPosReal.toUniformEquiv`. -/
 noncomputable abbrev schwartzPosRealUniformEquiv : SchwartzPosReal ≃ᵤ 𝓢(ℝ, ℂ) :=
   SchwartzPosReal.toUniformEquiv
+
 /-- Alias for `SchwartzPosReal.seminormFamily`. -/
 noncomputable abbrev schwartzPosRealSeminormFamily : SeminormFamily ℝ SchwartzPosReal (ℕ × ℕ) :=
   SchwartzPosReal.seminormFamily
+
 /-- Alias for `SchwartzPosReal.withSeminorms`. -/
 theorem schwartzPosReal_withSeminorms : WithSeminorms schwartzPosRealSeminormFamily :=
   SchwartzPosReal.withSeminorms
@@ -545,61 +577,80 @@ private theorem decay_add_sub {u v : Γ → ℂ} {Cf Cg : ℝ} {k : ℕ}
     ((mul_add _ _ _).le.trans (add_le_add (hu γ) (hv γ)))
 
 instance instZero : Zero (SchwartzDiscreteRange Γ) := ⟨⟨0, fun _ ↦ ⟨0, fun _ ↦ by simp⟩⟩⟩
+
 instance instAdd : Add (SchwartzDiscreteRange Γ) :=
   ⟨fun f g ↦ ⟨fun γ ↦ f γ + g γ, fun k ↦ by
     obtain ⟨Cf, hCf⟩ := f.decay' k; obtain ⟨Cg, hCg⟩ := g.decay' k
     exact ⟨Cf + Cg, decay_add_sub hCf hCg _ fun γ ↦ norm_add_le _ _⟩⟩⟩
+
 instance instNeg : Neg (SchwartzDiscreteRange Γ) :=
   ⟨fun f ↦ ⟨fun γ ↦ -f γ, fun k ↦ by
     obtain ⟨Cf, hCf⟩ := f.decay' k; exact ⟨Cf, fun γ ↦ by rw [norm_neg]; exact hCf γ⟩⟩⟩
+
 instance instSub : Sub (SchwartzDiscreteRange Γ) :=
   ⟨fun f g ↦ ⟨fun γ ↦ f γ - g γ, fun k ↦ by
     obtain ⟨Cf, hCf⟩ := f.decay' k; obtain ⟨Cg, hCg⟩ := g.decay' k
     exact ⟨Cf + Cg, decay_add_sub hCf hCg _ fun γ ↦ norm_sub_le _ _⟩⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (SchwartzDiscreteRange Γ) :=
   ⟨fun c f ↦ ⟨fun γ ↦ c • f γ, fun k ↦ by
     obtain ⟨Cf, _, hCf⟩ := f.decay k
     exact ⟨‖c‖ * Cf, fun γ ↦ by
       rw [norm_smul, mul_left_comm]
       exact mul_le_mul_of_nonneg_left (hCf γ) (norm_nonneg c)⟩⟩⟩
+
 instance instSMulComplex : SMul ℂ (SchwartzDiscreteRange Γ) :=
   ⟨fun c f ↦ ⟨fun γ ↦ c • f γ, fun k ↦ by
     obtain ⟨Cf, _, hCf⟩ := f.decay k
     exact ⟨‖c‖ * Cf, fun γ ↦ by
       rw [norm_smul, mul_left_comm]
       exact mul_le_mul_of_nonneg_left (hCf γ) (norm_nonneg c)⟩⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ (SchwartzDiscreteRange Γ) :=
   ⟨fun n f ↦ ⟨fun γ ↦ n • f γ, fun k ↦ by
     obtain ⟨Cf, _, hCf⟩ := f.decay k
     exact ⟨(n : ℝ) * Cf, fun γ ↦ by
       rw [← Nat.cast_smul_eq_nsmul ℝ, norm_smul, Real.norm_natCast, mul_left_comm]
       exact mul_le_mul_of_nonneg_left (hCf γ) (Nat.cast_nonneg n)⟩⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ (SchwartzDiscreteRange Γ) :=
   ⟨fun n f ↦ ⟨fun γ ↦ n • f γ, fun k ↦ by
     obtain ⟨Cf, _, hCf⟩ := f.decay k
     exact ⟨|(n : ℝ)| * Cf, fun γ ↦ by
       rw [← Int.cast_smul_eq_zsmul ℝ, norm_smul, Real.norm_eq_abs, mul_left_comm]
       exact mul_le_mul_of_nonneg_left (hCf γ) (abs_nonneg _)⟩⟩⟩
+
 instance : IsZeroApply (SchwartzDiscreteRange Γ) where
+
 instance : IsAddApply (SchwartzDiscreteRange Γ) where
+
 instance : IsNegApply (SchwartzDiscreteRange Γ) where
+
 instance : IsSubApply (SchwartzDiscreteRange Γ) where
+
 instance : IsSMulApply ℕ (SchwartzDiscreteRange Γ) where
+
 instance : IsSMulApply ℤ (SchwartzDiscreteRange Γ) where
+
 instance : IsSMulApply ℝ (SchwartzDiscreteRange Γ) where
+
 instance : IsSMulApply ℂ (SchwartzDiscreteRange Γ) where
 
 /-- Additive commutative group structure on `SchwartzDiscreteRange Γ`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (SchwartzDiscreteRange Γ) :=
   fast_instance% FunLike.addCommGroup
+
 /-- Real vector space structure on `SchwartzDiscreteRange Γ`. -/
 noncomputable instance instModuleReal : Module ℝ (SchwartzDiscreteRange Γ) :=
   fast_instance% FunLike.module
+
 /-- Complex vector space structure on `SchwartzDiscreteRange Γ`. -/
 noncomputable instance instModuleComplex : Module ℂ (SchwartzDiscreteRange Γ) :=
   fast_instance% FunLike.module
+
 /-- Scalar tower compatibility between `ℝ` and `ℂ` on `SchwartzDiscreteRange Γ`. -/
 instance instIsScalarTower : IsScalarTower ℝ ℂ (SchwartzDiscreteRange Γ) := FunLike.isScalarTower
+
 /-- Every function in `SchwartzDiscreteRange Γ` is continuous when `Γ` is discrete. -/
 instance instContinuousMapClass [DiscreteTopology Γ] :
     ContinuousMapClass (SchwartzDiscreteRange Γ) Γ ℂ where
@@ -690,14 +741,18 @@ noncomputable def seminormFamily : SeminormFamily ℝ (SchwartzDiscreteRange Γ)
 /-- Uniform structure on `SchwartzDiscreteRange Γ` generated by `seminormFamily Γ`. -/
 noncomputable instance instUniformSpace : UniformSpace (SchwartzDiscreteRange Γ) :=
   fast_instance% (seminormFamily Γ).addGroupFilterBasis.uniformSpace
+
 /-- `SchwartzDiscreteRange Γ` is a uniform additive group. -/
 instance instIsUniformAddGroup : IsUniformAddGroup (SchwartzDiscreteRange Γ) :=
   (seminormFamily Γ).addGroupFilterBasis.isUniformAddGroup
+
 /-- `SchwartzDiscreteRange Γ` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SchwartzDiscreteRange Γ) :=
   (seminormFamily Γ).addGroupFilterBasis.isTopologicalAddGroup
+
 /-- The topology on `SchwartzDiscreteRange Γ` is generated by `seminormFamily Γ`. -/
 theorem withSeminorms : WithSeminorms (seminormFamily Γ) := ⟨rfl⟩
+
 /-- Scalar multiplication by `ℝ` is jointly continuous on `SchwartzDiscreteRange Γ`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (SchwartzDiscreteRange Γ) :=
   withSeminorms.continuousSMul
@@ -865,9 +920,11 @@ end SchwartzDiscreteRange
 /-- Alias for `SchwartzDiscreteRange.seminormFamily`. -/
 noncomputable abbrev schwartzDiscreteSeminormFamily (Γ : Subgroup ℝ≥0ˣ) :
     SeminormFamily ℝ (SchwartzDiscreteRange Γ) (ℕ × ℕ) := SchwartzDiscreteRange.seminormFamily Γ
+
 /-- Alias for `SchwartzDiscreteRange.withSeminorms`. -/
 theorem schwartzDiscrete_withSeminorms (Γ : Subgroup ℝ≥0ˣ) :
     WithSeminorms (schwartzDiscreteSeminormFamily Γ) := SchwartzDiscreteRange.withSeminorms
+
 /-- Alias for `SchwartzDiscreteRange.leftAction`. -/
 noncomputable abbrev schwartzDiscreteLeftAction (Γ : Subgroup ℝ≥0ˣ) :
     ContLinAction Γ (SchwartzDiscreteRange Γ) := SchwartzDiscreteRange.leftAction Γ
@@ -920,9 +977,11 @@ noncomputable def ofPosReal (hΓ : Γ = ⊤) (g : SchwartzPosReal) : SchwartzMod
 /-- Evaluation of `ofPosReal`. -/
 @[simp] theorem ofPosReal_apply (hΓ : Γ = ⊤) (g : SchwartzPosReal) (γ : Γ) :
     ofPosReal hΓ g γ = g γ := rfl
+
 /-- `toPosReal ∘ ofPosReal = id`. -/
 @[simp] theorem toPosReal_ofPosReal (hΓ : Γ = ⊤) (g : SchwartzPosReal) :
     (ofPosReal hΓ g).toPosReal hΓ = g := toPosReal_eq_of_eq hΓ fun _ ↦ rfl
+
 /-- `ofPosReal ∘ toPosReal = id`. -/
 @[simp] theorem ofPosReal_toPosReal (hΓ : Γ = ⊤) (f : SchwartzModuleRange Γ) :
     ofPosReal hΓ (f.toPosReal hΓ) = f := ext fun γ ↦ toPosReal_apply hΓ f γ
@@ -930,6 +989,7 @@ noncomputable def ofPosReal (hΓ : Γ = ⊤) (g : SchwartzPosReal) : SchwartzMod
 /-- Convert `f : SchwartzModuleRange Γ` to `SchwartzDiscreteRange Γ` when `Γ ≠ ⊤`. -/
 def toDiscrete (hΓ : Γ ≠ ⊤) (f : SchwartzModuleRange Γ) : SchwartzDiscreteRange Γ :=
   ⟨f.toFun, f.decay' hΓ⟩
+
 /-- Convert `g : SchwartzDiscreteRange Γ` to `SchwartzModuleRange Γ` when `Γ ≠ ⊤`. -/
 def ofDiscrete (hΓ : Γ ≠ ⊤) (g : SchwartzDiscreteRange Γ) : SchwartzModuleRange Γ :=
   ⟨g.toFun, fun htop ↦ absurd htop hΓ, fun _ ↦ g.decay'⟩
@@ -937,64 +997,85 @@ def ofDiscrete (hΓ : Γ ≠ ⊤) (g : SchwartzDiscreteRange Γ) : SchwartzModul
 /-- Evaluation of `toDiscrete`. -/
 @[simp] theorem toDiscrete_apply (hΓ : Γ ≠ ⊤) (f : SchwartzModuleRange Γ) (γ : Γ) :
     f.toDiscrete hΓ γ = f γ := rfl
+
 /-- Evaluation of `ofDiscrete`. -/
 @[simp] theorem ofDiscrete_apply (hΓ : Γ ≠ ⊤) (g : SchwartzDiscreteRange Γ) (γ : Γ) :
     ofDiscrete hΓ g γ = g γ := rfl
+
 /-- `toDiscrete ∘ ofDiscrete = id`. -/
 @[simp] theorem toDiscrete_ofDiscrete (hΓ : Γ ≠ ⊤) (g : SchwartzDiscreteRange Γ) :
     (ofDiscrete hΓ g).toDiscrete hΓ = g := rfl
+
 /-- `ofDiscrete ∘ toDiscrete = id`. -/
 @[simp] theorem ofDiscrete_toDiscrete (hΓ : Γ ≠ ⊤) (f : SchwartzModuleRange Γ) :
     ofDiscrete hΓ (f.toDiscrete hΓ) = f := rfl
 
 noncomputable instance instZero : Zero (SchwartzModuleRange Γ) :=
   ⟨⟨0, fun _ ↦ ⟨0, fun _ ↦ rfl⟩, fun _ _ ↦ ⟨0, fun _ ↦ by simp⟩⟩⟩
+
 noncomputable instance instAdd : Add (SchwartzModuleRange Γ) :=
   ⟨fun f g ↦ ⟨fun γ ↦ f γ + g γ,
     fun hΓ ↦ ⟨f.toPosReal hΓ + g.toPosReal hΓ, fun γ ↦ by simp only [add_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (f.toDiscrete hΓ + g.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instNeg : Neg (SchwartzModuleRange Γ) :=
   ⟨fun f ↦ ⟨fun γ ↦ -f γ,
     fun hΓ ↦ ⟨-f.toPosReal hΓ, fun γ ↦ by simp only [neg_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (-f.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instSub : Sub (SchwartzModuleRange Γ) :=
   ⟨fun f g ↦ ⟨fun γ ↦ f γ - g γ,
     fun hΓ ↦ ⟨f.toPosReal hΓ - g.toPosReal hΓ, fun γ ↦ by simp only [sub_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (f.toDiscrete hΓ - g.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (SchwartzModuleRange Γ) :=
   ⟨fun c f ↦ ⟨fun γ ↦ c • f γ,
     fun hΓ ↦ ⟨c • f.toPosReal hΓ, fun γ ↦ by simp only [smul_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (c • f.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (SchwartzModuleRange Γ) :=
   ⟨fun c f ↦ ⟨fun γ ↦ c • f γ,
     fun hΓ ↦ ⟨c • f.toPosReal hΓ, fun γ ↦ by simp only [smul_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (c • f.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instNSMul : SMul ℕ (SchwartzModuleRange Γ) :=
   ⟨fun n f ↦ ⟨fun γ ↦ n • f γ,
     fun hΓ ↦ ⟨n • f.toPosReal hΓ, fun γ ↦ by simp only [smul_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (n • f.toDiscrete hΓ).decay'⟩⟩
+
 noncomputable instance instZSMul : SMul ℤ (SchwartzModuleRange Γ) :=
   ⟨fun n f ↦ ⟨fun γ ↦ n • f γ,
     fun hΓ ↦ ⟨n • f.toPosReal hΓ, fun γ ↦ by simp only [smul_apply, toPosReal_apply]⟩,
     fun hΓ ↦ (n • f.toDiscrete hΓ).decay'⟩⟩
+
 instance : IsZeroApply (SchwartzModuleRange Γ) where
+
 instance : IsAddApply (SchwartzModuleRange Γ) where
+
 instance : IsNegApply (SchwartzModuleRange Γ) where
+
 instance : IsSubApply (SchwartzModuleRange Γ) where
+
 instance : IsSMulApply ℕ (SchwartzModuleRange Γ) where
+
 instance : IsSMulApply ℤ (SchwartzModuleRange Γ) where
+
 instance : IsSMulApply ℝ (SchwartzModuleRange Γ) where
+
 instance : IsSMulApply ℂ (SchwartzModuleRange Γ) where
 
 /-- Additive commutative group structure on `SchwartzModuleRange Γ`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (SchwartzModuleRange Γ) :=
   fast_instance% FunLike.addCommGroup
+
 /-- Real vector space structure on `SchwartzModuleRange Γ`. -/
 noncomputable instance instModuleReal : Module ℝ (SchwartzModuleRange Γ) :=
   fast_instance% FunLike.module
+
 /-- Complex vector space structure on `SchwartzModuleRange Γ`. -/
 noncomputable instance instModuleComplex : Module ℂ (SchwartzModuleRange Γ) :=
   fast_instance% FunLike.module
+
 /-- Scalar tower compatibility between `ℝ` and `ℂ` on `SchwartzModuleRange Γ`. -/
 instance instIsScalarTower : IsScalarTower ℝ ℂ (SchwartzModuleRange Γ) := FunLike.isScalarTower
 
@@ -1002,10 +1083,12 @@ instance instIsScalarTower : IsScalarTower ℝ ℂ (SchwartzModuleRange Γ) := F
 theorem toPosReal_add (hΓ : Γ = ⊤) (f g : SchwartzModuleRange Γ) :
     (f + g).toPosReal hΓ = f.toPosReal hΓ + g.toPosReal hΓ :=
   toPosReal_eq_of_eq hΓ fun γ ↦ by simp only [add_apply, toPosReal_apply]
+
 /-- Real scalar linearity of `SchwartzModuleRange.toPosReal`. -/
 theorem toPosReal_smul_real (hΓ : Γ = ⊤) (c : ℝ) (f : SchwartzModuleRange Γ) :
     (c • f).toPosReal hΓ = c • f.toPosReal hΓ :=
   toPosReal_eq_of_eq hΓ fun γ ↦ by simp only [smul_apply, toPosReal_apply]
+
 /-- Complex scalar linearity of `SchwartzModuleRange.toPosReal`. -/
 theorem toPosReal_smul_complex (hΓ : Γ = ⊤) (c : ℂ) (f : SchwartzModuleRange Γ) :
     (c • f).toPosReal hΓ = c • f.toPosReal hΓ :=
@@ -1015,6 +1098,7 @@ theorem toPosReal_smul_complex (hΓ : Γ = ⊤) (c : ℂ) (f : SchwartzModuleRan
 noncomputable def toPosRealLinearMapReal (hΓ : Γ = ⊤) :
     SchwartzModuleRange Γ →ₗ[ℝ] SchwartzPosReal :=
   ⟨⟨toPosReal hΓ, toPosReal_add hΓ⟩, toPosReal_smul_real hΓ⟩
+
 /-- Linear map `SchwartzModuleRange Γ →ₗ[ℝ] SchwartzDiscreteRange Γ` when `Γ ≠ ⊤`. -/
 def toDiscreteLinearMapReal (hΓ : Γ ≠ ⊤) : SchwartzModuleRange Γ →ₗ[ℝ] SchwartzDiscreteRange Γ :=
   ⟨⟨toDiscrete hΓ, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
@@ -1057,17 +1141,22 @@ theorem norm_apply_le_seminorm (f : SchwartzModuleRange Γ) (γ : Γ) :
 /-- Uniform structure on `SchwartzModuleRange Γ` generated by `seminormFamily Γ`. -/
 noncomputable instance instUniformSpace : UniformSpace (SchwartzModuleRange Γ) :=
   fast_instance% (seminormFamily Γ).addGroupFilterBasis.uniformSpace
+
 /-- `SchwartzModuleRange Γ` is a uniform additive group. -/
 instance instIsUniformAddGroup : IsUniformAddGroup (SchwartzModuleRange Γ) :=
   (seminormFamily Γ).addGroupFilterBasis.isUniformAddGroup
+
 /-- `SchwartzModuleRange Γ` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (SchwartzModuleRange Γ) :=
   (seminormFamily Γ).addGroupFilterBasis.isTopologicalAddGroup
+
 /-- The topology on `SchwartzModuleRange Γ` is generated by `seminormFamily Γ`. -/
 theorem withSeminorms : WithSeminorms (seminormFamily Γ) := ⟨rfl⟩
+
 /-- Scalar multiplication by `ℝ` is jointly continuous on `SchwartzModuleRange Γ`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (SchwartzModuleRange Γ) :=
   withSeminorms.continuousSMul
+
 /-- `SchwartzModuleRange Γ` is a real locally convex topological vector space. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (SchwartzModuleRange Γ) :=
   withSeminorms.toLocallyConvexSpace
@@ -1134,6 +1223,7 @@ noncomputable def equivPosReal (hΓ : Γ = ⊤) : SchwartzModuleRange Γ ≃L[�
 /-- Evaluation of `equivPosReal`. -/
 theorem equivPosReal_apply (hΓ : Γ = ⊤) (f : SchwartzModuleRange Γ) (γ : Γ) :
     equivPosReal hΓ f γ = f γ := toPosReal_apply hΓ f γ
+
 /-- Evaluation of `(equivPosReal hΓ).symm`. -/
 @[simp] theorem equivPosReal_symm_apply (hΓ : Γ = ⊤) (g : SchwartzPosReal) (γ : Γ) :
     (equivPosReal hΓ).symm g γ = g γ := rfl
@@ -1158,6 +1248,7 @@ noncomputable def equivDiscrete (hΓ : Γ ≠ ⊤) :
 /-- Evaluation of `equivDiscrete`. -/
 @[simp] theorem equivDiscrete_apply (hΓ : Γ ≠ ⊤) (f : SchwartzModuleRange Γ) (γ : Γ) :
     equivDiscrete hΓ f γ = f γ := rfl
+
 /-- Evaluation of `(equivDiscrete hΓ).symm`. -/
 @[simp] theorem equivDiscrete_symm_apply (hΓ : Γ ≠ ⊤) (g : SchwartzDiscreteRange Γ) (γ : Γ) :
     (equivDiscrete hΓ).symm g γ = g γ := rfl
@@ -1325,9 +1416,11 @@ end SchwartzModuleRange
 /-- Alias for `SchwartzModuleRange.seminormFamily`. -/
 noncomputable abbrev schwartzModuleRangeSeminormFamily (Γ : Subgroup ℝ≥0ˣ) :
     SeminormFamily ℝ (SchwartzModuleRange Γ) (ℕ × ℕ) := SchwartzModuleRange.seminormFamily Γ
+
 /-- Alias for `SchwartzModuleRange.withSeminorms`. -/
 theorem schwartzModuleRange_withSeminorms (Γ : Subgroup ℝ≥0ˣ) :
     WithSeminorms (schwartzModuleRangeSeminormFamily Γ) := SchwartzModuleRange.withSeminorms
+
 /-- Alias for `SchwartzModuleRange.leftAction`. -/
 noncomputable abbrev schwartzModuleRangeLeftAction (Γ : Subgroup ℝ≥0ˣ) :
     ContLinAction Γ (SchwartzModuleRange Γ) := SchwartzModuleRange.leftAction Γ

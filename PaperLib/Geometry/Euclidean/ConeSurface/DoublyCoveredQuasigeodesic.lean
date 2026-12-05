@@ -290,6 +290,7 @@ private noncomputable def edgeUnitDir (α : ℝ) : E2 :=
   WithLp.toLp 2 ![Real.cos α, Real.sin α]
 
 private lemma edgeUnitDir_apply_zero (α : ℝ) : edgeUnitDir α 0 = Real.cos α := rfl
+
 private lemma edgeUnitDir_apply_one (α : ℝ) : edgeUnitDir α 1 = Real.sin α := rfl
 
 private lemma edgeUnitDir_add_pi (α : ℝ) : edgeUnitDir (α + Real.pi) = -edgeUnitDir α := by

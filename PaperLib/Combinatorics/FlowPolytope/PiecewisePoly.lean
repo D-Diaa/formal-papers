@@ -45,26 +45,33 @@ variable {m : ℕ} {E : Type*}
 /-- Integer net flow at vertex `i` of an edge weighting `f : E → ℤ`: outgoing minus incoming. -/
 def OrderedDigraph.intNetFlow [Fintype E] (G : OrderedDigraph m E) (f : E → ℤ) (i : Fin m) : ℤ :=
   (∑ e ∈ univ.filter (G.src · = i), f e) - (∑ e ∈ univ.filter (G.dst · = i), f e)
+
 theorem OrderedDigraph.intNetFlow_def [Fintype E] (G : OrderedDigraph m E) (f : E → ℤ) (i : Fin m) :
     G.intNetFlow f i =
       (∑ e ∈ univ.filter (G.src · = i), f e) - (∑ e ∈ univ.filter (G.dst · = i), f e) := rfl
+
 @[simp, grind =] theorem OrderedDigraph.intNetFlow_zero [Fintype E] (G : OrderedDigraph m E)
     (i : Fin m) : G.intNetFlow 0 i = 0 := by simp [intNetFlow_def]
+
 @[simp, grind =] theorem OrderedDigraph.intNetFlow_add [Fintype E] (G : OrderedDigraph m E)
     (f g : E → ℤ) (i : Fin m) : G.intNetFlow (f + g) i = G.intNetFlow f i + G.intNetFlow g i := by
   simp only [intNetFlow_def, Pi.add_apply, sum_add_distrib]; ring
+
 @[simp, grind =] theorem OrderedDigraph.intNetFlow_sub [Fintype E] (G : OrderedDigraph m E)
     (f g : E → ℤ) (i : Fin m) : G.intNetFlow (f - g) i = G.intNetFlow f i - G.intNetFlow g i := by
   simp only [intNetFlow_def, Pi.sub_apply, sum_sub_distrib]; ring
+
 @[simp, grind =] theorem OrderedDigraph.intNetFlow_neg [Fintype E] (G : OrderedDigraph m E)
     (f : E → ℤ) (i : Fin m) : G.intNetFlow (-f) i = -G.intNetFlow f i := by
   simp only [intNetFlow_def, Pi.neg_apply, sum_neg_distrib]; ring
+
 /-- The sum of integer net flows over all vertices vanishes identically. -/
 theorem OrderedDigraph.sum_intNetFlow_eq_zero [Fintype E] (G : OrderedDigraph m E) (f : E → ℤ) :
     ∑ i : Fin m, G.intNetFlow f i = 0 := by
   simp only [intNetFlow_def, sum_sub_distrib]
   rw [sum_fiberwise_of_maps_to (g := G.src) (fun _ _ ↦ mem_univ _),
     sum_fiberwise_of_maps_to (g := G.dst) (fun _ _ ↦ mem_univ _), sub_self]
+
 /-- Prefix-cut identity: summing `G.intNetFlow f` over `{j ≤ i}` gives the cut flow `(≤ i, > i)`. -/
 theorem OrderedDigraph.sum_prefix_intNetFlow [Fintype E] (G : OrderedDigraph m E) (f : E → ℤ)
     (i : Fin m) : ∑ j ∈ univ.filter (· ≤ i), G.intNetFlow f j =
@@ -83,57 +90,75 @@ theorem OrderedDigraph.sum_prefix_intNetFlow [Fintype E] (G : OrderedDigraph m E
       fun h ↦ h.elim (fun hd ↦ le_of_lt ((G.src_lt_dst e).trans_le hd)) And.left⟩
   rw [hfib G.src, hfib G.dst, hunion,
     sum_union (disjoint_filter.2 fun _ _ hd hgt ↦ not_lt_of_ge hd hgt.2)]; ring
+
 /-- Net degree of vertex `i` in `G`: outdegree minus indegree, equal to the net flow of `1`. -/
 def OrderedDigraph.netDegree [Fintype E] (G : OrderedDigraph m E) (i : Fin m) : ℤ :=
   (G.outdeg i : ℤ) - (G.indeg i : ℤ)
+
 theorem OrderedDigraph.netDegree_def [Fintype E] (G : OrderedDigraph m E) (i : Fin m) :
     G.netDegree i = (G.outdeg i : ℤ) - (G.indeg i : ℤ) := rfl
+
 @[simp, grind =] theorem OrderedDigraph.intNetFlow_one [Fintype E] (G : OrderedDigraph m E)
     (i : Fin m) : G.intNetFlow (fun _ ↦ 1) i = G.netDegree i := by
   simp [intNetFlow_def, netDegree_def, outdeg_def, indeg_def]
+
 /-- Cut functional `∑_{i ∈ S} a_i` associated to a vertex subset `S ⊆ Fin m`. -/
 def cutFunctional (S : Finset (Fin m)) (a : Fin m → ℤ) : ℤ := ∑ i ∈ S, a i
+
 theorem cutFunctional_def (S : Finset (Fin m)) (a : Fin m → ℤ) :
     cutFunctional S a = ∑ i ∈ S, a i := rfl
+
 @[simp, grind =] theorem cutFunctional_empty (a : Fin m → ℤ) : cutFunctional ∅ a = 0 := by
   simp [cutFunctional_def]
+
 @[simp, grind =] theorem cutFunctional_singleton (i : Fin m) (a : Fin m → ℤ) :
     cutFunctional {i} a = a i := by simp [cutFunctional_def]
+
 @[simp, grind =] theorem cutFunctional_insert {S : Finset (Fin m)} {i : Fin m} (hi : i ∉ S)
     (a : Fin m → ℤ) : cutFunctional (insert i S) a = a i + cutFunctional S a := by
   simp [cutFunctional_def, sum_insert hi]
+
 /-- Sign-pattern equivalence of two net-flow vectors on all cut functionals `∑_{i ∈ S} ·`. -/
 def SameCutSigns (a b : Fin m → ℤ) : Prop := ∀ S : Finset (Fin m),
   (cutFunctional S a < 0 ↔ cutFunctional S b < 0) ∧ (cutFunctional S a = 0 ↔ cutFunctional S b = 0)
+
 theorem sameCutSigns_def (a b : Fin m → ℤ) : SameCutSigns a b = ∀ S : Finset (Fin m),
     (cutFunctional S a < 0 ↔ cutFunctional S b < 0) ∧
     (cutFunctional S a = 0 ↔ cutFunctional S b = 0) := rfl
+
 @[simp, grind =] theorem sameCutSigns_iff (a b : Fin m → ℤ) : SameCutSigns a b ↔
     ∀ S : Finset (Fin m), (cutFunctional S a < 0 ↔ cutFunctional S b < 0) ∧
       (cutFunctional S a = 0 ↔ cutFunctional S b = 0) := Iff.rfl
+
 /-- Reflexivity of `SameCutSigns`. -/
 theorem SameCutSigns.refl (a : Fin m → ℤ) : SameCutSigns a a := fun _ ↦ ⟨Iff.rfl, Iff.rfl⟩
+
 /-- Symmetry of `SameCutSigns`. -/
 theorem SameCutSigns.symm {a b : Fin m → ℤ} (h : SameCutSigns a b) : SameCutSigns b a :=
   fun S ↦ ⟨(h S).1.symm, (h S).2.symm⟩
+
 /-- Transitivity of `SameCutSigns`. -/
 theorem SameCutSigns.trans {a b c : Fin m → ℤ} (h1 : SameCutSigns a b) (h2 : SameCutSigns b c) :
     SameCutSigns a c := fun S ↦ ⟨(h1 S).1.trans (h2 S).1, (h1 S).2.trans (h2 S).2⟩
+
 /-- A nonnegative integer flow on `G` with prescribed net-flow vector `a : Fin m → ℤ`. -/
 @[ext] structure NonnegFlow [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) where
   /-- Nonnegative integer flow on each edge. -/ edge : E → ℕ
   /-- Conservation of net flow at every vertex. -/
   balance : ∀ i : Fin m, G.intNetFlow (fun e ↦ (edge e : ℤ)) i = a i
+
 /-- Every edge value of a nonnegative flow is bounded above by the prefix cut sum at its source. -/
 theorem NonnegFlow.edge_le_prefix_cut [Fintype E] {G : OrderedDigraph m E} {a : Fin m → ℤ}
     (F : NonnegFlow G a) (e : E) : (F.edge e : ℤ) ≤ ∑ j ∈ univ.filter (· ≤ G.src e), a j := by
   have hpref := G.sum_prefix_intNetFlow (fun e' ↦ (F.edge e' : ℤ)) (G.src e)
   rw [sum_congr rfl fun j _ ↦ F.balance j] at hpref; rw [hpref]
   exact single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (by simp [G.src_lt_dst e])
+
 /-- Natural-number form of the prefix-cut bound on each edge flow. -/
 theorem NonnegFlow.edge_le_toNat_prefix_cut [Fintype E] {G : OrderedDigraph m E} {a : Fin m → ℤ}
     (F : NonnegFlow G a) (e : E) : F.edge e ≤ (∑ j ∈ univ.filter (· ≤ G.src e), a j).toNat := by
   have := F.edge_le_prefix_cut e; omega
+
 /-- Finiteness of nonnegative integer flows with fixed net-flow vector. -/
 instance NonnegFlow.instFinite [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) :
     Finite (NonnegFlow G a) :=
@@ -141,15 +166,18 @@ instance NonnegFlow.instFinite [Fintype E] (G : OrderedDigraph m E) (a : Fin m �
     (⟨F.edge e, Nat.lt_succ_of_le (F.edge_le_toNat_prefix_cut e)⟩ :
       Fin ((∑ j ∈ univ.filter (· ≤ G.src e), a j).toNat + 1)))
     fun _ _ h ↦ NonnegFlow.ext (funext fun e ↦ congrArg Fin.val (congrFun h e))
+
 /-- Canonical `Fintype` instance on `NonnegFlow G a`. -/
 noncomputable instance NonnegFlow.instFintype [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) :
     Fintype (NonnegFlow G a) := Fintype.ofFinite _
+
 /-- A strictly positive integer flow on `G` with prescribed net-flow vector `a : Fin m → ℤ`. -/
 @[ext] structure PosFlow [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) where
   /-- Positive integer flow on each edge. -/ edge : E → ℕ
   /-- Positivity of the flow on every edge. -/ edge_pos : ∀ e : E, 0 < edge e
   /-- Conservation of net flow at every vertex. -/
   balance : ∀ i : Fin m, G.intNetFlow (fun e ↦ (edge e : ℤ)) i = a i
+
 /-- Shift bijection `PosFlow G a ≃ NonnegFlow G (a - G.netDegree)` via `w e ↦ w e - 1`. -/
 def posFlowEquivNonnegFlow [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) :
     PosFlow G a ≃ NonnegFlow G (a - G.netDegree) where
@@ -163,35 +191,45 @@ def posFlowEquivNonnegFlow [Fintype E] (G : OrderedDigraph m E) (a : Fin m → �
     ring⟩
   left_inv F := by ext e; have := F.edge_pos e; dsimp; omega
   right_inv _ := by ext; rfl
+
 @[simp, grind =] theorem posFlowEquivNonnegFlow_apply_edge [Fintype E] (G : OrderedDigraph m E)
     (a : Fin m → ℤ) (F : PosFlow G a) (e : E) :
     (posFlowEquivNonnegFlow G a F).edge e = F.edge e - 1 := rfl
+
 @[simp, grind =] theorem posFlowEquivNonnegFlow_symm_apply_edge [Fintype E] (G : OrderedDigraph m E)
     (a : Fin m → ℤ) (F : NonnegFlow G (a - G.netDegree)) (e : E) :
     ((posFlowEquivNonnegFlow G a).symm F).edge e = F.edge e + 1 := rfl
+
 /-- Finiteness of strictly positive integer flows with fixed net-flow vector. -/
 instance PosFlow.instFinite [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) :
     Finite (PosFlow G a) := Finite.of_equiv _ (posFlowEquivNonnegFlow G a).symm
+
 /-- Canonical `Fintype` instance on `PosFlow G a`. -/
 noncomputable instance PosFlow.instFintype [Fintype E] (G : OrderedDigraph m E) (a : Fin m → ℤ) :
     Fintype (PosFlow G a) := Fintype.ofFinite _
+
 /-- Sum of `Q : MvPolynomial E ℚ` over all nonnegative integer flows on `G` at net flow `a`. -/
 noncomputable def weightedFlowSum [Fintype E] (G : OrderedDigraph m E) (Q : MvPolynomial E ℚ)
     (a : Fin m → ℤ) : ℚ := ∑ F : NonnegFlow G a, MvPolynomial.eval (fun e ↦ (F.edge e : ℚ)) Q
+
 theorem weightedFlowSum_def [Fintype E] (G : OrderedDigraph m E) (Q : MvPolynomial E ℚ)
     (a : Fin m → ℤ) : weightedFlowSum G Q a =
       ∑ F : NonnegFlow G a, MvPolynomial.eval (fun e ↦ (F.edge e : ℚ)) Q := rfl
+
 /-- Sum of `Q : MvPolynomial E ℚ` over all strictly positive flows on `G` at net flow `a`. -/
 noncomputable def weightedPosFlowSum [Fintype E] (G : OrderedDigraph m E) (Q : MvPolynomial E ℚ)
     (a : Fin m → ℤ) : ℚ := ∑ F : PosFlow G a, MvPolynomial.eval (fun e ↦ (F.edge e : ℚ)) Q
+
 theorem weightedPosFlowSum_def [Fintype E] (G : OrderedDigraph m E) (Q : MvPolynomial E ℚ)
     (a : Fin m → ℤ) : weightedPosFlowSum G Q a =
       ∑ F : PosFlow G a, MvPolynomial.eval (fun e ↦ (F.edge e : ℚ)) Q := rfl
+
 private theorem eval_aeval_rat {σ τ : Type*} (v : τ → ℚ) (g : σ → MvPolynomial τ ℚ)
     (P : MvPolynomial σ ℚ) : MvPolynomial.eval v (MvPolynomial.aeval g P) =
       MvPolynomial.eval (fun s ↦ MvPolynomial.eval v (g s)) P :=
   DFunLike.congr_fun (MvPolynomial.ringHom_ext (fun _ ↦ by simp) (fun _ ↦ by simp) :
     (MvPolynomial.eval v).comp (MvPolynomial.aeval g).toRingHom = _) P
+
 /-- Shifting variables by `+1` reduces positive-flow sums to nonnegative-flow sums. -/
 theorem weightedPosFlowSum_eq_weightedFlowSum [Fintype E] (G : OrderedDigraph m E)
     (Q : MvPolynomial E ℚ) (a : Fin m → ℤ) : weightedPosFlowSum G Q a =
@@ -214,26 +252,34 @@ def OrderedDigraph.incidenceMap [Fintype E] (G : OrderedDigraph m E) :
   toFun w i := (∑ e ∈ univ.filter (G.src · = i), w e) - (∑ e ∈ univ.filter (G.dst · = i), w e)
   map_add' _ _ := by ext; simp only [Pi.add_apply, sum_add_distrib]; ring
   map_smul' _ _ := by ext; simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem OrderedDigraph.incidenceMap_apply [Fintype E] (G : OrderedDigraph m E)
     (w : E → ℚ) (i : Fin m) : G.incidenceMap w i =
       (∑ e ∈ univ.filter (G.src · = i), w e) - (∑ e ∈ univ.filter (G.dst · = i), w e) := rfl
+
 /-- On integer edge weightings cast to `ℚ`, `G.incidenceMap` agrees with `G.intNetFlow`. -/
 theorem OrderedDigraph.incidenceMap_intCast [Fintype E] (G : OrderedDigraph m E) (f : E → ℤ)
     (i : Fin m) : G.incidenceMap (fun e ↦ (f e : ℚ)) i = (G.intNetFlow f i : ℚ) := by
   simp [incidenceMap_apply, intNetFlow_def]
+
 /-- First Betti number (cycle space rank) of `G`, equal to `dim_ℚ (ker G.incidenceMap)`. -/
 noncomputable def OrderedDigraph.cycleRank [Fintype E] (G : OrderedDigraph m E) : ℕ :=
   Module.finrank ℚ (LinearMap.ker G.incidenceMap)
+
 theorem OrderedDigraph.cycleRank_def [Fintype E] (G : OrderedDigraph m E) :
     G.cycleRank = Module.finrank ℚ (LinearMap.ker G.incidenceMap) := rfl
+
 /-- Restrict an ordered directed multigraph `G` to edges satisfying a predicate `p`. -/
 def OrderedDigraph.restrict (G : OrderedDigraph m E) (p : E → Prop) :
     OrderedDigraph m {e : E // p e} :=
   ⟨fun e ↦ G.src e.1, fun e ↦ G.dst e.1, fun e ↦ G.src_lt_dst e.1⟩
+
 @[simp, grind =] theorem OrderedDigraph.restrict_src (G : OrderedDigraph m E) (p : E → Prop)
     (e : {e : E // p e}) : (G.restrict p).src e = G.src e.1 := rfl
+
 @[simp, grind =] theorem OrderedDigraph.restrict_dst (G : OrderedDigraph m E) (p : E → Prop)
     (e : {e : E // p e}) : (G.restrict p).dst e = G.dst e.1 := rfl
+
 private theorem sum_filter_extend_zero {R : Type*} [AddCommMonoid R] [Fintype E] (q p : E → Prop)
     [DecidablePred q] [DecidablePred p] (w : {e : E // p e} → R) :
     ∑ e ∈ univ.filter q, (if h : p e then w ⟨e, h⟩ else 0) =
@@ -244,15 +290,18 @@ private theorem sum_filter_extend_zero {R : Type*} [AddCommMonoid R] [Fintype E]
     (fun _ _ _ _ h ↦ congrArg Subtype.val h)
     (fun e he ↦ ⟨e.1, mem_filter.2 ⟨mem_filter.2 ⟨mem_univ _, (mem_filter.1 he).2⟩, e.2⟩, rfl⟩)
     fun _ he ↦ by simp [(mem_filter.1 he).2]
+
 private theorem intNetFlow_restrict_dite [Fintype E] (G : OrderedDigraph m E) (p : E → Prop)
     [DecidablePred p] (w : {e : E // p e} → ℤ) (i : Fin m) :
     G.intNetFlow (fun e ↦ if h : p e then w ⟨e, h⟩ else 0) i = (G.restrict p).intNetFlow w i :=
   congrArg₂ (· - ·) (sum_filter_extend_zero (G.src · = i) p w)
     (sum_filter_extend_zero (G.dst · = i) p w)
+
 private def extendByZero (p : E → Prop) [DecidablePred p] : ({e : E // p e} → ℚ) →ₗ[ℚ] (E → ℚ) where
   toFun w e := if h : p e then w ⟨e, h⟩ else 0
   map_add' _ _ := by ext e; by_cases h : p e <;> simp [h]
   map_smul' _ _ := by ext e; by_cases h : p e <;> simp [h]
+
 private theorem finrank_map_extendByZero (p : E → Prop) [DecidablePred p]
     (K : Submodule ℚ ({e : E // p e} → ℚ)) :
     Module.finrank ℚ (K.map (extendByZero p)) = Module.finrank ℚ K := by
@@ -261,17 +310,20 @@ private theorem finrank_map_extendByZero (p : E → Prop) [DecidablePred p]
   rw [show K.map (extendByZero p) = LinearMap.range ((extendByZero p).comp K.subtype) by
     rw [LinearMap.range_comp, Submodule.range_subtype]]
   exact LinearMap.finrank_range_of_inj (hinj.comp Subtype.val_injective)
+
 private theorem incidenceMap_extendByZero [Fintype E] (G : OrderedDigraph m E) (p : E → Prop)
     [DecidablePred p] (w : {e : E // p e} → ℚ) :
     G.incidenceMap (extendByZero p w) = (G.restrict p).incidenceMap w :=
   funext fun i ↦ congrArg₂ (· - ·) (sum_filter_extend_zero (G.src · = i) p w)
     (sum_filter_extend_zero (G.dst · = i) p w)
+
 /-- Deleting edges cannot increase the cycle space rank. -/
 theorem OrderedDigraph.cycleRank_restrict_le [Fintype E] (G : OrderedDigraph m E) (p : E → Prop)
     [DecidablePred p] : (G.restrict p).cycleRank ≤ G.cycleRank := by
   rw [cycleRank_def, cycleRank_def, ← finrank_map_extendByZero p]
   exact Submodule.finrank_mono fun _ ⟨w, hw, hrfl⟩ ↦ by
     rw [← hrfl, LinearMap.mem_ker, incidenceMap_extendByZero]; exact hw
+
 /-- Deleting an edge carrying nonzero flow in an integer circulation strictly lowers `cycleRank`. -/
 theorem OrderedDigraph.cycleRank_restrict_lt [Fintype E] (G : OrderedDigraph m E) (p : E → Prop)
     [DecidablePred p] (χ : E → ℤ) (hχ : ∀ i, G.intNetFlow χ i = 0) (e₀ : E) (he₀ : ¬ p e₀)
@@ -284,45 +336,59 @@ theorem OrderedDigraph.cycleRank_restrict_lt [Fintype E] (G : OrderedDigraph m E
     rw [← heq] at hv; rcases hv with ⟨w, _, hw⟩
     have h0 : (if h : p e₀ then w ⟨e₀, h⟩ else 0) = (χ e₀ : ℚ) := congrFun hw e₀
     simp only [he₀, dite_false] at h0; exact hχ0 (Int.cast_eq_zero.1 h0.symm)
+
 /-- Undirected adjacency relation on `Fin m` induced by the edges of `G`. -/
 def OrderedDigraph.UndirAdj (G : OrderedDigraph m E) (u v : Fin m) : Prop :=
   ∃ e : E, (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u)
+
 theorem OrderedDigraph.undirAdj_def (G : OrderedDigraph m E) (u v : Fin m) :
     G.UndirAdj u v = ∃ e : E, (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u) := rfl
+
 /-- Symmetry of undirected adjacency. -/
 theorem OrderedDigraph.UndirAdj.symm {G : OrderedDigraph m E} {u v : Fin m} (h : G.UndirAdj u v) :
     G.UndirAdj v u := let ⟨e, he⟩ := h; ⟨e, he.symm⟩
+
 /-- Undirected connected-component equivalence relation on `Fin m`. -/
 def OrderedDigraph.SameComp (G : OrderedDigraph m E) (u v : Fin m) : Prop :=
   Relation.ReflTransGen G.UndirAdj u v
+
 theorem OrderedDigraph.sameComp_def (G : OrderedDigraph m E) (u v : Fin m) :
     G.SameComp u v = Relation.ReflTransGen G.UndirAdj u v := rfl
+
 /-- Reflexivity of `OrderedDigraph.SameComp`. -/
 theorem OrderedDigraph.sameComp_refl (G : OrderedDigraph m E) (u : Fin m) : G.SameComp u u :=
   Relation.ReflTransGen.refl
+
 /-- Symmetry of `OrderedDigraph.SameComp`. -/
 theorem OrderedDigraph.SameComp.symm {G : OrderedDigraph m E} {u v : Fin m} (h : G.SameComp u v) :
     G.SameComp v u := by
   induction h with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hstep ih => exact Relation.ReflTransGen.head hstep.symm ih
+
 /-- Transitivity of `OrderedDigraph.SameComp`. -/
 theorem OrderedDigraph.SameComp.trans {G : OrderedDigraph m E} {u v w : Fin m} (h1 : G.SameComp u v)
     (h2 : G.SameComp v w) : G.SameComp u w := Relation.ReflTransGen.trans h1 h2
+
 /-- Setoid of undirected connected components of `G` on `Fin m`. -/
 def OrderedDigraph.compSetoid (G : OrderedDigraph m E) : Setoid (Fin m) :=
   ⟨G.SameComp, G.sameComp_refl, fun h ↦ h.symm, fun h1 h2 ↦ h1.trans h2⟩
+
 /-- Number of undirected connected components of `G` on `Fin m`. -/
 noncomputable def OrderedDigraph.numComponents (G : OrderedDigraph m E) : ℕ :=
   Nat.card (Quotient G.compSetoid)
+
 theorem OrderedDigraph.numComponents_def (G : OrderedDigraph m E) :
     G.numComponents = Nat.card (Quotient G.compSetoid) := rfl
+
 private def incidenceMatrix (G : OrderedDigraph m E) : Matrix (Fin m) E ℚ :=
   Matrix.of fun i e ↦ (if G.src e = i then (1 : ℚ) else 0) - (if G.dst e = i then 1 else 0)
+
 private theorem incidenceMatrix_transpose_mulVecLin (G : OrderedDigraph m E) (φ : Fin m → ℚ)
     (e : E) : (incidenceMatrix G)ᵀ.mulVecLin φ e = φ (G.src e) - φ (G.dst e) := by
   change (∑ i : Fin m, ((if G.src e = i then (1 : ℚ) else 0) -
     (if G.dst e = i then 1 else 0)) * φ i) = _; simp [sub_mul, sum_sub_distrib]
+
 /-- Euler--Poincare rank-nullity identity `b₁(G) + m = |E| + c(G)`. -/
 theorem OrderedDigraph.cycleRank_add_vertex_card [Fintype E] (G : OrderedDigraph m E) :
     G.cycleRank + m = Fintype.card E + G.numComponents := by
@@ -356,6 +422,7 @@ theorem OrderedDigraph.cycleRank_add_vertex_card [Fintype E] (G : OrderedDigraph
   rw [← equivKer.finrank_eq, Module.finrank_pi, ← Nat.card_eq_fintype_card,
     ← numComponents_def] at h2
   have := Matrix.rank_transpose M; omega
+
 /-- For an undirected-connected ordered digraph on `m > 0` vertices, `b₁(G) + m = |E| + 1`. -/
 theorem OrderedDigraph.cycleRank_of_connected [Fintype E] (G : OrderedDigraph m E) (hm : 0 < m)
     (hconn : ∀ u v : Fin m, G.SameComp u v) : G.cycleRank + m = Fintype.card E + 1 := by
@@ -363,6 +430,7 @@ theorem OrderedDigraph.cycleRank_of_connected [Fintype E] (G : OrderedDigraph m 
     ⟨⟨⟦⟨0, hm⟩⟧⟩, fun q ↦ Quotient.inductionOn q fun v ↦ Quotient.sound (hconn v ⟨0, hm⟩)⟩
   rw [← (by rw [numComponents_def]; exact Nat.card_unique : G.numComponents = 1)]
   exact G.cycleRank_add_vertex_card
+
 private theorem sum_filter_ite_eq {α : Type*} [Fintype α] [DecidableEq α] (e₀ : α) (c : ℤ)
     (P : α → Prop) [DecidablePred P] :
     (∑ e ∈ univ.filter P, if e = e₀ then c else 0) = if P e₀ then c else 0 := by
@@ -372,6 +440,7 @@ private theorem sum_filter_ite_eq {α : Type*} [Fintype α] [DecidableEq α] (e�
       fun h ↦ absurd (mem_filter.2 ⟨mem_univ _, hP⟩) h).trans (by simp)
   · simp only [hP, ite_false]
     exact sum_eq_zero fun e he ↦ by simp [show e ≠ e₀ from fun h ↦ hP (h ▸ (mem_filter.1 he).2)]
+
 /-- Forest--cycle dichotomy: if `Nonempty E`, either `G` has a leaf vertex incident to a unique
 edge, or `G` admits a `{-1, 0, 1}`-valued circulation `χ` taking both `+1` and `-1`. -/
 theorem OrderedDigraph.exists_leaf_or_cycle [Fintype E] (G : OrderedDigraph m E) [Nonempty E] :
@@ -511,6 +580,7 @@ private theorem totalDegree_aeval_le {σ τ : Type*} (f : σ → MvPolynomial τ
     (MvPolynomial.totalDegree_pow _ _).trans
       ((Nat.mul_le_mul_left _ (hf x)).trans (Nat.mul_one _).le)).trans
     (MvPolynomial.le_totalDegree hs))
+
 private theorem exists_poly_diff_eq_X_pow (d : ℕ) :
     ∃ B : Polynomial ℚ, B.natDegree ≤ d + 1 ∧ B - B.comp (Polynomial.X - 1) = Polynomial.X ^ d := by
   refine ⟨Polynomial.C (((d + 1 : ℚ))⁻¹) * (Polynomial.bernoulli (d + 1)).comp (Polynomial.X + 1),
@@ -529,6 +599,7 @@ private theorem exists_poly_diff_eq_X_pow (d : ℕ) :
     rw [Polynomial.mul_comp, Polynomial.C_comp, ← mul_sub, hcomp, add_comm Polynomial.X 1, h1,
       add_sub_cancel_left, ← mul_assoc, ← map_mul, Nat.cast_add_one, inv_mul_cancel₀ hne,
       map_one, one_mul]
+
 /-- Discrete antiderivative along `χ : E → ℤ` with `χ e₀ = 1` increasing total degree by `≤ 1`. -/
 theorem exists_discreteAntideriv_along_cycle {E : Type*} (χ : E → ℤ) (e₀ : E) (hχ0 : χ e₀ = 1)
     (Q : MvPolynomial E ℚ) : ∃ R : MvPolynomial E ℚ, R.totalDegree ≤ Q.totalDegree + 1 ∧
@@ -640,8 +711,10 @@ universe u
 
 private def leafSgn {m : ℕ} {E : Type*} (G : OrderedDigraph m E) (v₀ : Fin m) (e₀ : E) : ℤ :=
   if G.src e₀ = v₀ then 1 else -1
+
 private def leafOther {m : ℕ} {E : Type*} (G : OrderedDigraph m E) (v₀ : Fin m) (e₀ : E) : Fin m :=
   if G.src e₀ = v₀ then G.dst e₀ else G.src e₀
+
 private theorem leaf_shift_sameCutSigns {m : ℕ} {v₀ u₀ : Fin m} (hu₀_ne : u₀ ≠ v₀)
     {a a₀ : Fin m → ℤ} (ha : SameCutSigns a a₀) :
     SameCutSigns (fun v ↦ if v = v₀ then 0 else if v = u₀ then a v + a v₀ else a v)
@@ -671,6 +744,7 @@ private theorem leaf_shift_sameCutSigns {m : ℕ} {v₀ u₀ : Fin m} (hu₀_ne 
     · exact ⟨S, fun b ↦ sum_congr rfl fun x hx ↦ by
         simp [sh, show x ≠ v₀ from fun h ↦ hv (h ▸ hx), show x ≠ u₀ from fun h ↦ hu (h ▸ hx)]⟩
   obtain ⟨S', hS'⟩ := hcut; change (_ ∧ _); rw [hS' a, hS' a₀]; exact ha S'
+
 private theorem leaf_netFlow_split {m : ℕ} {E : Type*} [Fintype E] [DecidableEq E]
     (G : OrderedDigraph m E) {v₀ : Fin m} {e₀ : E} (he₀_inc : G.src e₀ = v₀ ∨ G.dst e₀ = v₀)
     (he₀_uniq : ∀ e : E, (G.src e = v₀ ∨ G.dst e = v₀) → e = e₀) (f : E → ℤ) :
@@ -709,6 +783,7 @@ private theorem leaf_netFlow_split {m : ℕ} {E : Type*} [Fintype E] [DecidableE
   rw [OrderedDigraph.intNetFlow_def, sum_eq_zero fun e he ↦ absurd (he₀_uniq e.1
     (Or.inl (mem_filter.1 he).2)) e.2, sum_eq_zero fun e he ↦ absurd (he₀_uniq e.1
     (Or.inr (mem_filter.1 he).2)) e.2, sub_self, zero_add]
+
 private theorem leaf_step_poly {m : ℕ} {E : Type u} [Fintype E] (G : OrderedDigraph m E)
     (Q : MvPolynomial E ℚ) (a₀ : Fin m → ℤ) (v₀ : Fin m) (e₀ : E)
     (he₀_inc : G.src e₀ = v₀ ∨ G.dst e₀ = v₀)
@@ -846,6 +921,7 @@ private theorem leaf_step_poly {m : ℕ} {E : Type u} [Fintype E] (G : OrderedDi
       · by_cases hvu : v = u₀
         · rw [hvu]; simp [shiftPoly, shift, hu₀_ne]
         · simp [shiftPoly, shift, hv, hvu]
+
 private theorem sum_ite_exists_eq_alternating {α ι : Type*} [Fintype α] [DecidableEq ι]
     (C : Finset ι) (P : α → ι → Prop) [∀ x i, Decidable (P x i)] (g : α → ℚ) :
     (∑ x : α, if (∃ i ∈ C, P x i) then g x else 0) =
@@ -865,6 +941,7 @@ private theorem sum_ite_exists_eq_alternating {α ι : Type*} [Fintype α] [Deci
   have hpos := card_pos.2 (nonempty_iff_ne_empty.2 (ne_of_mem_erase hJ))
   conv_lhs => rw [show J.card + 1 = (J.card - 1) + 2 by omega, pow_add]
   norm_num
+
 private theorem cycle_telescope_sum {m : ℕ} {E : Type*} [Fintype E] (G : OrderedDigraph m E)
     (Q R : MvPolynomial E ℚ) (χ : E → ℤ) (Cpos Cneg : Finset E)
     (hCpos : ∀ e, e ∈ Cpos ↔ χ e = 1) (hCneg : ∀ e, e ∈ Cneg ↔ χ e = -1)
@@ -934,6 +1011,7 @@ private theorem cycle_telescope_sum {m : ℕ} {E : Type*} [Fintype E] (G : Order
           simpa using congrArg (Int.cast (R := ℚ)) hspec
         simp only [Int.cast_natCast] at hq; linarith)
   rw [← hsplit1, ← hsplit2, hcancel]; ring
+
 private theorem cycle_step_poly {m : ℕ} {E : Type u} [Fintype E] (G : OrderedDigraph m E)
     (Q : MvPolynomial E ℚ) (a₀ : Fin m → ℤ) (χ : E → ℤ)
     (hχ_vals : ∀ e, χ e = -1 ∨ χ e = 0 ∨ χ e = 1) (hχ_flow : ∀ i, G.intNetFlow χ i = 0)
@@ -1028,6 +1106,7 @@ private theorem cycle_step_poly {m : ℕ} {E : Type u} [Fintype E] (G : OrderedD
       (hside Cpos (fun e he ↦ by have := (mem_filter.1 he).2; omega) (fun e ↦ (χ e : ℚ)) a ha)
     simpa [sub_zero] using hside Cneg (fun e he ↦ by have := (mem_filter.1 he).2; omega)
       (fun _ ↦ 0) a ha
+
 /-- **Sturmfels's Piecewise Polynomiality Theorem (Nonnegative Integer Flows)**:
 `weightedFlowSum G Q a` is represented by a polynomial of total degree `≤ deg Q + b₁(G)` on the
 cut sign-pattern cell `SameCutSigns a a₀` of any base net-flow vector `a₀ : Fin m → ℤ`. -/
@@ -1074,6 +1153,7 @@ theorem exists_poly_weightedFlowSum_on_cutRegion {m : ℕ} {E : Type u} [Fintype
         · exact leaf_step_poly G₁ Q₁ a₁ v₀ e₀ he₀_inc he₀_uniq ih'
         · exact cycle_step_poly G₁ Q₁ a₁ χ hχ_vals hχ_flow ePos hePos ih'
   exact aux (Fintype.card E) G Q a₀ rfl
+
 /-- **Sturmfels's Piecewise Polynomiality Theorem (Strictly Positive Integer Flows)**:
 `weightedPosFlowSum G Q a` is represented by a polynomial of total degree `≤ deg Q + b₁(G)` on
 every shifted cut sign-pattern cell `SameCutSigns (a - G.netDegree) (a₀ - G.netDegree)`. -/
@@ -1097,6 +1177,7 @@ theorem exists_poly_weightedPosFlowSum_on_cutRegion {m : ℕ} {E : Type*} [Finty
       (hP'_deg.trans (Nat.add_le_add_right hQ' G.cycleRank)), fun a ha ↦ ?_⟩
   rw [weightedPosFlowSum_eq_weightedFlowSum, hP'_eval (a - G.netDegree) ha, eval_aeval_rat]
   exact congrArg (MvPolynomial.eval · P') (funext fun i ↦ by simp [sb]).symm
+
 /-- Affine-pullback form of positive-flow piecewise polynomiality preserving `deg Q + b₁(G)`. -/
 theorem exists_poly_weightedPosFlowSum_affinePullback {m : ℕ} {E ι : Type*} [Fintype E]
     (G : OrderedDigraph m E) (Q : MvPolynomial E ℚ) (L : Fin m → MvPolynomial ι ℚ)
@@ -1118,6 +1199,7 @@ section Witnesses
 
 /-- Parallel-edge digon on `Fin 2` with two edges `0 → 1`. -/
 def digonDigraph : OrderedDigraph 2 (Fin 2) := ⟨fun _ ↦ 0, fun _ ↦ 1, fun _ ↦ by decide⟩
+
 /-- The parallel digon on `Fin 2` has cycle space rank `1`. -/
 theorem cycleRank_digonDigraph : digonDigraph.cycleRank = 1 := by
   have h01 : digonDigraph.SameComp 0 1 := Relation.ReflTransGen.single ⟨0, Or.inl ⟨rfl, rfl⟩⟩
@@ -1128,9 +1210,11 @@ theorem cycleRank_digonDigraph : digonDigraph.cycleRank = 1 := by
     · exact h01.symm
     · exact digonDigraph.sameComp_refl 1
   simp at h; omega
+
 private theorem digon_netFlow (f : Fin 2 → ℤ) :
     digonDigraph.intNetFlow f 0 = f 0 + f 1 ∧ digonDigraph.intNetFlow f 1 = -(f 0 + f 1) := by
   simp [OrderedDigraph.intNetFlow_def, digonDigraph, Fin.sum_univ_two]
+
 private def digonPosFlowEquiv (N : ℤ) (hN : 1 ≤ N) :
     PosFlow digonDigraph ![N, -N] ≃ Fin (N - 1).toNat where
   toFun F := ⟨F.edge 0 - 1, by
@@ -1149,6 +1233,7 @@ private def digonPosFlowEquiv (N : ℤ) (hN : 1 ≤ N) :
     have h0 := F.balance 0; rw [(digon_netFlow _).1] at h0; simp only [Matrix.cons_val_zero] at h0
     have := F.edge_pos 0; have := F.edge_pos 1; ext e; fin_cases e <;> dsimp <;> omega
   right_inv _ := by ext; simp
+
 /-- For `N ≥ 1`, the parallel digon has `N - 1` positive flows at `![N, -N]` (degree `1`). -/
 theorem weightedPosFlowSum_digon_one (N : ℤ) (hN : 1 ≤ N) :
     weightedPosFlowSum digonDigraph 1 ![N, -N] = (N : ℚ) - 1 := by
@@ -1156,6 +1241,7 @@ theorem weightedPosFlowSum_digon_one (N : ℤ) (hN : 1 ≤ N) :
     Fintype.sum_equiv (digonPosFlowEquiv N hN) _ (fun _ ↦ (1 : ℚ)) (fun _ ↦ by simp)]
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
   exact_mod_cast (Int.toNat_of_nonneg (by omega) : ((N - 1).toNat : ℤ) = N - 1)
+
 /-- Weighting the digon by `X 0 * X 1` gives `(N - 1) N (N + 1) / 6` (sharp degree `3`). -/
 theorem weightedPosFlowSum_digon_mul (N : ℤ) (hN : 1 ≤ N) :
     weightedPosFlowSum digonDigraph (MvPolynomial.X 0 * MvPolynomial.X 1) ![N, -N] =
@@ -1187,6 +1273,7 @@ theorem weightedPosFlowSum_digon_mul (N : ℤ) (hN : 1 ≤ N) :
     · exact_mod_cast (by omega : F.edge 0 = (F.edge 0 - 1) + 1)
     · have : (n : ℤ) = N - 1 := Int.toNat_of_nonneg (by omega)
       exact_mod_cast (by omega : F.edge 1 = n - (F.edge 0 - 1))
+
 /-- For `N ≤ 1`, the parallel digon admits no strictly positive flow at `![N, -N]`. -/
 theorem weightedPosFlowSum_digon_eq_zero (Q : MvPolynomial (Fin 2) ℚ) (N : ℤ) (hN : N ≤ 1) :
     weightedPosFlowSum digonDigraph Q ![N, -N] = 0 := by
@@ -1194,10 +1281,12 @@ theorem weightedPosFlowSum_digon_eq_zero (Q : MvPolynomial (Fin 2) ℚ) (N : ℤ
     have h0 := F.balance 0; rw [(digon_netFlow _).1] at h0
     have := F.edge_pos 0; have := F.edge_pos 1; simp only [Matrix.cons_val_zero] at h0; omega⟩
   rw [weightedPosFlowSum_def, Fintype.sum_empty]
+
 /-- Complete bipartite ordered digraph `K_{2,2}` on `Fin 4` with edges `{0, 1} → {2, 3}`. -/
 def bipartiteTwoTwoDigraph : OrderedDigraph 4 (Fin 2 × Fin 2) :=
   ⟨fun p ↦ ⟨p.1.val, by omega⟩, fun p ↦ ⟨p.2.val + 2, by omega⟩,
     fun p ↦ by change p.1.val < p.2.val + 2; omega⟩
+
 /-- The complete bipartite ordered digraph `K_{2,2}` has cycle space rank `1`. -/
 theorem cycleRank_bipartiteTwoTwoDigraph : bipartiteTwoTwoDigraph.cycleRank = 1 := by
   have h0 : ∀ v : Fin 4, bipartiteTwoTwoDigraph.SameComp 0 v := fun v ↦ by
@@ -1213,6 +1302,7 @@ theorem cycleRank_bipartiteTwoTwoDigraph : bipartiteTwoTwoDigraph.cycleRank = 1 
   have h := bipartiteTwoTwoDigraph.cycleRank_of_connected (by decide)
     fun u v ↦ (h0 u).symm.trans (h0 v)
   simp at h; omega
+
 private theorem k22_netFlow_eval (f : Fin 2 × Fin 2 → ℤ) :
     bipartiteTwoTwoDigraph.intNetFlow f 0 = f (0, 0) + f (0, 1) ∧
     bipartiteTwoTwoDigraph.intNetFlow f 1 = f (1, 0) + f (1, 1) ∧
@@ -1226,6 +1316,7 @@ private theorem k22_netFlow_eval (f : Fin 2 × Fin 2 → ℤ) :
     simp only [OrderedDigraph.intNetFlow_def, sum_filter, Fintype.sum_prod_type, Fin.sum_univ_two,
       bipartiteTwoTwoDigraph, Fin.ext_iff, Fin.val_zero, Fin.val_one]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [h] <;> simp
+
 /-- On `K_{2,2}` with net flow `![x, y, -y, -x]` (`0 ≤ x, 0 ≤ y`), the nonnegative flow count
 equals `min x y + 1`, exhibiting wall-crossing across `a_0 + a_2 = x - y = 0`. -/
 theorem weightedFlowSum_bipartiteTwoTwo_one (x y : ℤ) (hx : 0 ≤ x) (hy : 0 ≤ y) :

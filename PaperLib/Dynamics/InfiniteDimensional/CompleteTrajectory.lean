@@ -55,17 +55,21 @@ variable {H : Type*}
 $\gamma(s + t) = S_t(\gamma(s))$ for all $s \in \mathbb{R}$ and $t \ge 0$. -/
 def IsCompleteTrajectory (S : ℝ → H → H) (γ : ℝ → H) : Prop :=
   ∀ s : ℝ, ∀ ⦃t : ℝ⦄, 0 ≤ t → γ (s + t) = S t (γ s)
+
 lemma isCompleteTrajectory_def :
     IsCompleteTrajectory (H := H) = fun S γ ↦ ∀ s : ℝ, ∀ ⦃t : ℝ⦄, 0 ≤ t → γ (s + t) = S t (γ s) :=
   rfl
+
 @[simp, grind =]
 lemma isCompleteTrajectory_iff {S : ℝ → H → H} {γ : ℝ → H} :
     IsCompleteTrajectory S γ ↔ ∀ s : ℝ, ∀ ⦃t : ℝ⦄, 0 ≤ t → γ (s + t) = S t (γ s) := Iff.rfl
 
 lemma IsCompleteTrajectory.map_add_apply {S : ℝ → H → H} {γ : ℝ → H}
     (hγ : IsCompleteTrajectory S γ) (s : ℝ) {t : ℝ} (ht : 0 ≤ t) : γ (s + t) = S t (γ s) := hγ s ht
+
 lemma IsCompleteTrajectory.apply_nonneg {S : ℝ → H → H} {γ : ℝ → H}
     (hγ : IsCompleteTrajectory S γ) {t : ℝ} (ht : 0 ≤ t) : γ t = S t (γ 0) := by simpa using hγ 0 ht
+
 lemma IsCompleteTrajectory.apply_sub_eq {S : ℝ → H → H} {γ : ℝ → H}
     (hγ : IsCompleteTrajectory S γ) (s : ℝ) {t : ℝ} (ht : 0 ≤ t) : S t (γ (s - t)) = γ s := by
   simpa [sub_add_cancel] using (hγ (s - t) ht).symm
@@ -169,7 +173,9 @@ lemma _root_.Flow.isCompleteTrajectory (ϕ : Flow ℝ H) (x : H) :
 /-- Backward $\alpha$-limit set $\alpha(\gamma) = \bigcap_{T \in \mathbb{R}}
 \overline{\gamma((-\infty, T])}$ of $\gamma : \mathbb{R} \to H$. -/
 def alphaLimitSet (γ : ℝ → H) : Set H := ⋂ T : ℝ, closure (γ '' Iic T)
+
 lemma alphaLimitSet_def (γ : ℝ → H) : alphaLimitSet γ = ⋂ T : ℝ, closure (γ '' Iic T) := rfl
+
 lemma mem_alphaLimitSet_iff {γ : ℝ → H} {y : H} :
     y ∈ alphaLimitSet γ ↔ ∀ T : ℝ, y ∈ closure (γ '' Iic T) := mem_iInter
 
@@ -297,9 +303,11 @@ theorem isConnected_alphaLimitSet [T2Space H] {S : ℝ → H → H} {γ : ℝ �
 /-- Pointwise semiflow unstable set $W^u_0(z)$ of complete trajectories converging to $z$. -/
 def semiflowPointUnstableSet (S : ℝ → H → H) (z : H) : Set H :=
   {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ γ 0 = x ∧ Tendsto γ atBot (𝓝 z)}
+
 lemma semiflowPointUnstableSet_def (S : ℝ → H → H) (z : H) :
     semiflowPointUnstableSet S z =
       {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ γ 0 = x ∧ Tendsto γ atBot (𝓝 z)} := rfl
+
 @[simp, grind =]
 lemma mem_semiflowPointUnstableSet_iff {S : ℝ → H → H} {z x : H} :
     x ∈ semiflowPointUnstableSet S z ↔
@@ -332,9 +340,11 @@ variable {H : Type*} [PseudoMetricSpace H]
 /-- Bounded kernel section $\mathcal{K}_b(S)$ of bounded complete trajectories of $S$. -/
 def boundedKernelSection (S : ℝ → H → H) : Set H :=
   {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ IsBounded (range γ) ∧ γ 0 = x}
+
 lemma boundedKernelSection_def (S : ℝ → H → H) :
     boundedKernelSection S =
       {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ IsBounded (range γ) ∧ γ 0 = x} := rfl
+
 @[simp, grind =]
 lemma mem_boundedKernelSection_iff {S : ℝ → H → H} {x : H} :
     x ∈ boundedKernelSection S ↔
@@ -400,10 +410,12 @@ theorem IsGlobalAttractor.eq_boundedKernelSection {S : ℝ → H → H} {A : Set
 def semiflowUnstableSet (S : ℝ → H → H) (E : Set H) : Set H :=
   {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ γ 0 = x ∧
     Tendsto (fun t ↦ infEDist (γ t) E) atBot (𝓝 0)}
+
 lemma semiflowUnstableSet_def (S : ℝ → H → H) (E : Set H) :
     semiflowUnstableSet S E =
       {x : H | ∃ γ : ℝ → H, IsCompleteTrajectory S γ ∧ γ 0 = x ∧
         Tendsto (fun t ↦ infEDist (γ t) E) atBot (𝓝 0)} := rfl
+
 @[simp, grind =]
 lemma mem_semiflowUnstableSet_iff {S : ℝ → H → H} {E : Set H} {x : H} :
     x ∈ semiflowUnstableSet S E ↔
@@ -813,7 +825,9 @@ open Set Filter Topology Bornology Metric
 
 /-- The unit circle $S^1 = \{p \in \mathbb{R} \times \mathbb{R} \mid p_1^2 + p_2^2 = 1\}$. -/
 def planarUnitCircle : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 = 1}
+
 lemma planarUnitCircle_def : planarUnitCircle = {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 = 1} := rfl
+
 @[simp, grind =]
 lemma mem_planarUnitCircle_iff {p : ℝ × ℝ} : p ∈ planarUnitCircle ↔ p.1 ^ 2 + p.2 ^ 2 = 1 :=
   Iff.rfl
@@ -865,14 +879,17 @@ instance instNontrivialPlanarUnitCircle : Nontrivial planarUnitCircle :=
 /-- The planar rotation semiflow restricted to the invariant unit circle subtype $S^1$. -/
 noncomputable def circleRotationSemiflow : ℝ → planarUnitCircle → planarUnitCircle :=
   restrictSemigroup planarRotationFlow planarUnitCircle isForwardInvariant_planarUnitCircle
+
 lemma circleRotationSemiflow_def :
     circleRotationSemiflow =
       restrictSemigroup planarRotationFlow planarUnitCircle isForwardInvariant_planarUnitCircle :=
   rfl
+
 @[simp, grind =]
 lemma coe_circleRotationSemiflow_of_nonneg {t : ℝ} (ht : 0 ≤ t) (z : planarUnitCircle) :
     (circleRotationSemiflow t z : ℝ × ℝ) = planarRotationFlow t z.1 := by
   rw [circleRotationSemiflow_def, coe_restrictSemigroup_of_nonneg _ _ _ ht]
+
 @[simp, grind =]
 lemma circleRotationSemiflow_of_neg {t : ℝ} (ht : t < 0) (z : planarUnitCircle) :
     circleRotationSemiflow t z = z := by

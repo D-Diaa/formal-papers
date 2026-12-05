@@ -91,19 +91,23 @@ theorem nat_addRingConvolution_apply_swap (f g : ℕ → R) (n : ℕ) :
     (f ⋆ᵣ₊ g) n = ∑ s ∈ Finset.range (n + 1), f s * g (n - s) := by
   rw [addRingConvolution_eq_sum_antidiagonal]
   exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j ↦ f i * g j) n
+
 /-- On `ℕ`, additive ring convolution `(f ⋆ᵣ₊ g) n` equals the finite Cauchy sum
 `∑ s ∈ Finset.range (n + 1), f (n - s) * g s`. -/
 theorem nat_addRingConvolution_apply (f g : ℕ → R) (n : ℕ) :
     (f ⋆ᵣ₊ g) n = ∑ s ∈ Finset.range (n + 1), f (n - s) * g s := by
   rw [addRingConvolution_eq_sum_antidiagonal, ← Finset.Nat.sum_antidiagonal_swap]
   exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun p ↦ f p.2 * g p.1) n
+
 /-- At `n = 0`, causal convolution on `ℕ` evaluates to `f 0 * g 0`. -/
 theorem nat_addRingConvolution_apply_zero (f g : ℕ → R) : (f ⋆ᵣ₊ g) 0 = f 0 * g 0 := by
   rw [nat_addRingConvolution_apply, Finset.sum_range_one, Nat.sub_zero]
+
 /-- Left distributivity of `addRingConvolution` on `ℕ → R` without topological separation or
 summability hypotheses, since every fiber is finite. -/
 theorem nat_addRingConvolution_add (f g h : ℕ → R) : f ⋆ᵣ₊ (g + h) = f ⋆ᵣ₊ g + f ⋆ᵣ₊ h := by
   ext n; simp only [Pi.add_apply, nat_addRingConvolution_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Right distributivity of `addRingConvolution` on `ℕ → R` without topological separation or
 summability hypotheses, since every fiber is finite. -/
 theorem nat_add_addRingConvolution (f g h : ℕ → R) : (f + g) ⋆ᵣ₊ h = f ⋆ᵣ₊ h + g ⋆ᵣ₊ h := by
@@ -185,8 +189,10 @@ section BanachSpace
 
 /-- Unwrapping `toCausal f` recovers the underlying $\ell^1$ sequence `f`. -/
 @[simp] theorem ofCausal_toCausal (f : lp (fun _ : ℕ ↦ ℂ) 1) : (toCausal f).ofCausal = f := (rfl)
+
 /-- Wrapping `a.ofCausal` via `toCausal` recovers `a`. -/
 @[simp] theorem toCausal_ofCausal (a : CausalLpOneAlgebra) : toCausal a.ofCausal = a := (rfl)
+
 /-- `ofCausal` is injective on `CausalLpOneAlgebra`. -/
 theorem ofCausal_injective :
     Function.Injective (ofCausal : CausalLpOneAlgebra → lp (fun _ : ℕ ↦ ℂ) 1) :=
@@ -195,28 +201,36 @@ theorem ofCausal_injective :
 /-- Equivalence between `CausalLpOneAlgebra` and `lp (fun _ : ℕ ↦ ℂ) 1`. -/
 def equiv : CausalLpOneAlgebra ≃ lp (fun _ : ℕ ↦ ℂ) 1 :=
   ⟨ofCausal, toCausal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `equiv` is `ofCausal`. -/
 @[simp] theorem equiv_apply (a : CausalLpOneAlgebra) : equiv a = a.ofCausal := (rfl)
+
 /-- Inverse evaluation of `equiv` is `toCausal`. -/
 @[simp] theorem equiv_symm_apply (f : lp (fun _ : ℕ ↦ ℂ) 1) : equiv.symm f = toCausal f := (rfl)
+
 /-- Additive commutative group structure on `CausalLpOneAlgebra`. -/
 instance instAddCommGroup : AddCommGroup CausalLpOneAlgebra := equiv.addCommGroup
 
 /-- Additive equivalence between `CausalLpOneAlgebra` and `lp (fun _ : ℕ ↦ ℂ) 1`. -/
 def addEquiv : CausalLpOneAlgebra ≃+ lp (fun _ : ℕ ↦ ℂ) 1 := { equiv with map_add' _ _ := rfl }
+
 /-- Forward evaluation of `addEquiv` is `ofCausal`. -/
 @[simp] theorem addEquiv_apply (a : CausalLpOneAlgebra) : addEquiv a = a.ofCausal := (rfl)
+
 /-- Inverse evaluation of `addEquiv` is `toCausal`. -/
 @[simp] theorem addEquiv_symm_apply (f : lp (fun _ : ℕ ↦ ℂ) 1) :
     addEquiv.symm f = toCausal f := (rfl)
+
 /-- Complex module structure on `CausalLpOneAlgebra`. -/
 instance instModule : Module ℂ CausalLpOneAlgebra := addEquiv.module ℂ
 
 /-- Complex linear equivalence between `CausalLpOneAlgebra` and `lp (fun _ : ℕ ↦ ℂ) 1`. -/
 def linearEquiv : CausalLpOneAlgebra ≃ₗ[ℂ] lp (fun _ : ℕ ↦ ℂ) 1 :=
   { addEquiv with map_smul' _ _ := rfl }
+
 /-- Forward evaluation of `linearEquiv` is `ofCausal`. -/
 @[simp] theorem linearEquiv_apply (a : CausalLpOneAlgebra) : linearEquiv a = a.ofCausal := (rfl)
+
 /-- Inverse evaluation of `linearEquiv` is `toCausal`. -/
 @[simp] theorem linearEquiv_symm_apply (f : lp (fun _ : ℕ ↦ ℂ) 1) :
     linearEquiv.symm f = toCausal f := (rfl)
@@ -224,13 +238,17 @@ def linearEquiv : CausalLpOneAlgebra ≃ₗ[ℂ] lp (fun _ : ℕ ↦ ℂ) 1 :=
 /-- Normed additive commutative group structure on `CausalLpOneAlgebra` induced by `ofCausal`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup CausalLpOneAlgebra :=
   NormedAddCommGroup.induced _ _ (linearEquiv : CausalLpOneAlgebra ≃ₗ[ℂ] _) linearEquiv.injective
+
 /-- Normed complex vector space structure on `CausalLpOneAlgebra` induced by `ofCausal`. -/
 instance instNormedSpace : NormedSpace ℂ CausalLpOneAlgebra :=
   NormedSpace.induced ℂ _ _ (linearEquiv : CausalLpOneAlgebra ≃ₗ[ℂ] _)
+
 /-- Definitional equation `‖a‖ = ‖a.ofCausal‖` for the $\ell^1$ norm on `CausalLpOneAlgebra`. -/
 theorem norm_def (a : CausalLpOneAlgebra) : ‖a‖ = ‖a.ofCausal‖ := (rfl)
+
 /-- The $\ell^1$ norm of `a.ofCausal` equals `‖a‖`. -/
 @[simp] theorem norm_ofCausal (a : CausalLpOneAlgebra) : ‖a.ofCausal‖ = ‖a‖ := (rfl)
+
 /-- The norm of `toCausal f` equals `‖f‖`. -/
 @[simp] theorem norm_toCausal (f : lp (fun _ : ℕ ↦ ℂ) 1) : ‖toCausal f‖ = ‖f‖ := (rfl)
 
@@ -238,42 +256,54 @@ theorem norm_def (a : CausalLpOneAlgebra) : ‖a‖ = ‖a.ofCausal‖ := (rfl)
 -/
 def linearIsometryEquiv : CausalLpOneAlgebra ≃ₗᵢ[ℂ] lp (fun _ : ℕ ↦ ℂ) 1 :=
   { linearEquiv with norm_map' := norm_ofCausal }
+
 /-- Forward evaluation of `linearIsometryEquiv` is `ofCausal`. -/
 @[simp] theorem linearIsometryEquiv_apply (a : CausalLpOneAlgebra) :
     linearIsometryEquiv a = a.ofCausal := (rfl)
+
 /-- Inverse evaluation of `linearIsometryEquiv` is `toCausal`. -/
 @[simp] theorem linearIsometryEquiv_symm_apply (f : lp (fun _ : ℕ ↦ ℂ) 1) :
     linearIsometryEquiv.symm f = toCausal f := (rfl)
+
 /-- Completeness of `CausalLpOneAlgebra` inherited isometrically from `lp (fun _ : ℕ ↦ ℂ) 1`. -/
 instance instCompleteSpace : CompleteSpace CausalLpOneAlgebra :=
   linearIsometryEquiv.toIsometryEquiv.completeSpace_iff.2 inferInstance
 
 /-- The $n$-th coefficient `a.ofCausal n` of `a : CausalLpOneAlgebra`. -/
 def coeff (a : CausalLpOneAlgebra) (n : ℕ) : ℂ := a.ofCausal n
+
 /-- Definitional equation `a.coeff n = a.ofCausal n`. -/
 theorem coeff_def (a : CausalLpOneAlgebra) (n : ℕ) : a.coeff n = a.ofCausal n := (rfl)
+
 /-- Coefficient formula for `toCausal f`. -/
 @[simp] theorem coeff_toCausal (f : lp (fun _ : ℕ ↦ ℂ) 1) (n : ℕ) :
     (toCausal f).coeff n = f n := (rfl)
+
 /-- Extensionality of elements in `CausalLpOneAlgebra` via their coefficient sequences. -/
 theorem ext_coeff {a b : CausalLpOneAlgebra} (h : ∀ n : ℕ, a.coeff n = b.coeff n) : a = b := by
   ext n; exact h n
+
 /-- The coefficient map `coeff : CausalLpOneAlgebra → ℕ → ℂ` is injective. -/
 theorem coeff_injective : Function.Injective coeff := fun _ _ h ↦ ext_coeff (congrFun h)
 
 /-- Every coefficient of `0 : CausalLpOneAlgebra` is `0`. -/
 @[simp] theorem coeff_zero (n : ℕ) : (0 : CausalLpOneAlgebra).coeff n = 0 := (rfl)
+
 /-- Addition acts coordinatewise on `coeff`. -/
 @[simp] theorem coeff_add (a b : CausalLpOneAlgebra) (n : ℕ) :
     (a + b).coeff n = a.coeff n + b.coeff n := (rfl)
+
 /-- Negation acts coordinatewise on `coeff`. -/
 @[simp] theorem coeff_neg (a : CausalLpOneAlgebra) (n : ℕ) : (-a).coeff n = -a.coeff n := (rfl)
+
 /-- Subtraction acts coordinatewise on `coeff`. -/
 @[simp] theorem coeff_sub (a b : CausalLpOneAlgebra) (n : ℕ) :
     (a - b).coeff n = a.coeff n - b.coeff n := (rfl)
+
 /-- Complex scalar multiplication acts coordinatewise on `coeff`. -/
 @[simp] theorem coeff_smul (c : ℂ) (a : CausalLpOneAlgebra) (n : ℕ) :
     (c • a).coeff n = c * a.coeff n := (rfl)
+
 /-- Finite sums act coordinatewise on `coeff`. -/
 @[simp] theorem coeff_sum {ι : Type*} (s : Finset ι) (f : ι → CausalLpOneAlgebra) (n : ℕ) :
     (∑ i ∈ s, f i).coeff n = ∑ i ∈ s, (f i).coeff n := by
@@ -285,15 +315,19 @@ theorem coeff_injective : Function.Injective coeff := fun _ _ h ↦ ext_coeff (c
 /-- The $\ell^1$ norm of `a : CausalLpOneAlgebra` is the unconditional sum of `‖a.coeff n‖`. -/
 theorem hasSum_norm_coeff (a : CausalLpOneAlgebra) :
     HasSum (fun n : ℕ ↦ ‖a.coeff n‖) ‖a‖ := lp.hasSum_norm_one a.ofCausal
+
 /-- The $\ell^1$ norm of `a : CausalLpOneAlgebra` equals `∑' n : ℕ, ‖a.coeff n‖`. -/
 theorem tsum_norm_coeff (a : CausalLpOneAlgebra) :
     (∑' n : ℕ, ‖a.coeff n‖) = ‖a‖ := (hasSum_norm_coeff a).tsum_eq
+
 /-- The sequence of norms `n ↦ ‖a.coeff n‖` is summable for every `a : CausalLpOneAlgebra`. -/
 theorem summable_norm_coeff (a : CausalLpOneAlgebra) :
     Summable fun n : ℕ ↦ ‖a.coeff n‖ := (hasSum_norm_coeff a).summable
+
 /-- The coefficient sequence `a.coeff` is summable in `ℂ` for every `a : CausalLpOneAlgebra`. -/
 theorem summable_coeff (a : CausalLpOneAlgebra) : Summable a.coeff :=
   (summable_norm_coeff a).of_norm
+
 /-- Every coefficient of `a : CausalLpOneAlgebra` is bounded in norm by `‖a‖`. -/
 theorem norm_coeff_le (a : CausalLpOneAlgebra) (n : ℕ) : ‖a.coeff n‖ ≤ ‖a‖ :=
   lp.norm_apply_le_norm one_ne_zero a.ofCausal n
@@ -306,48 +340,62 @@ private theorem memℓp_of_summable_norm {c : ℕ → ℂ} (hc : Summable fun n 
 -/
 def ofCoeff (c : ℕ → ℂ) (hc : Summable fun n : ℕ ↦ ‖c n‖) : CausalLpOneAlgebra :=
   toCausal ⟨c, by exact memℓp_of_summable_norm hc⟩
+
 /-- Definitional characterization of the `n`-th coefficient of `ofCoeff c hc`. -/
 @[simp, grind =] theorem coeff_ofCoeff (c : ℕ → ℂ) (hc : Summable fun n : ℕ ↦ ‖c n‖) (n : ℕ) :
     (ofCoeff c hc).coeff n = c n := (rfl)
+
 /-- Rebuilding `a` from `a.coeff` recovers `a`. -/
 @[simp] theorem ofCoeff_coeff (a : CausalLpOneAlgebra) :
     ofCoeff a.coeff a.summable_norm_coeff = a := ext_coeff fun _ ↦ rfl
+
 /-- The $\ell^1$ norm of `ofCoeff c hc` equals `∑' n : ℕ, ‖c n‖`. -/
 theorem norm_ofCoeff (c : ℕ → ℂ) (hc : Summable fun n : ℕ ↦ ‖c n‖) :
     ‖ofCoeff c hc‖ = ∑' n : ℕ, ‖c n‖ := (tsum_norm_coeff (ofCoeff c hc)).symm
 
 /-- The point-mass element `c δ_n` in `CausalLpOneAlgebra` supported at index `n : ℕ`. -/
 def single (n : ℕ) (c : ℂ) : CausalLpOneAlgebra := toCausal (lp.single 1 n c)
+
 /-- Definitional equation `single n c = toCausal (lp.single 1 n c)`. -/
 theorem single_def (n : ℕ) (c : ℂ) : single n c = toCausal (lp.single 1 n c) := (rfl)
+
 /-- Underlying `lp` element of `single n c`. -/
 @[simp] theorem ofCausal_single (n : ℕ) (c : ℂ) : (single n c).ofCausal = lp.single 1 n c := (rfl)
+
 /-- The `k`-th coefficient of `single n c` equals `Pi.single n c k`. -/
 theorem coeff_single (n k : ℕ) (c : ℂ) : (single n c).coeff k = (Pi.single n c : ℕ → ℂ) k := (rfl)
+
 /-- The `n`-th coefficient of `single n c` is `c`. -/
 @[simp] theorem coeff_single_self (n : ℕ) (c : ℂ) : (single n c).coeff n = c := by
   simp [coeff_single]
+
 /-- Every coefficient of `single n c` at `k ≠ n` vanishes. -/
 theorem coeff_single_of_ne {n k : ℕ} (c : ℂ) (hne : k ≠ n) : (single n c).coeff k = 0 := by
   rw [coeff_single, Pi.single_eq_of_ne hne]
+
 /-- The point mass with coefficient `0` is `0`. -/
 @[simp] theorem single_zero (n : ℕ) : single n 0 = 0 := by
   apply ext_coeff; intro k; rcases eq_or_ne k n with rfl | hkn <;> simp [coeff_single_of_ne, *]
+
 /-- Point masses at the same index preserve addition. -/
 @[simp] theorem single_add (n : ℕ) (c₁ c₂ : ℂ) :
     single n (c₁ + c₂) = single n c₁ + single n c₂ := by
   apply ext_coeff; intro k; rcases eq_or_ne k n with rfl | hkn <;> simp [coeff_single_of_ne, *]
+
 /-- Point masses negate in their scalar argument. -/
 @[simp] theorem single_neg (n : ℕ) (c : ℂ) : single n (-c) = -single n c := by
   apply ext_coeff; intro k; rcases eq_or_ne k n with rfl | hkn <;> simp [coeff_single_of_ne, *]
+
 /-- Point masses at the same index preserve subtraction. -/
 @[simp] theorem single_sub (n : ℕ) (c₁ c₂ : ℂ) :
     single n (c₁ - c₂) = single n c₁ - single n c₂ := by
   rw [sub_eq_add_neg, single_add, single_neg, ← sub_eq_add_neg]
+
 /-- Scaling the value of a point mass pulls out as complex scalar multiplication. -/
 @[simp] theorem single_smul (n : ℕ) (r c : ℂ) : single n (r * c) = r • single n c := by
   apply ext_coeff; intro k; rw [coeff_smul]
   rcases eq_or_ne k n with rfl | hkn <;> simp [coeff_single_of_ne, *]
+
 /-- The $\ell^1$ norm of `single n c` is `‖c‖`. -/
 @[simp] theorem norm_single (n : ℕ) (c : ℂ) : ‖single n c‖ = ‖c‖ := by
   rw [← norm_ofCausal, ofCausal_single, lp.norm_single zero_lt_one]
@@ -407,21 +455,26 @@ private theorem summable_norm_conv_coeff (a b : CausalLpOneAlgebra) :
 /-- Multiplication on `CausalLpOneAlgebra` by causal Cauchy convolution of coefficients. -/
 instance instMul : Mul CausalLpOneAlgebra where
   mul a b := ofCoeff (a.coeff ⋆ᵣ₊ b.coeff) (by exact summable_norm_conv_coeff a b)
+
 /-- The coefficient sequence of `a * b` is the causal convolution `a.coeff ⋆ᵣ₊ b.coeff`. -/
 theorem coeff_mul (a b : CausalLpOneAlgebra) : (a * b).coeff = a.coeff ⋆ᵣ₊ b.coeff := (rfl)
+
 /-- Coordinatewise causal convolution formula for `(a * b).coeff n`. -/
 @[simp, grind =] theorem coeff_mul_apply (a b : CausalLpOneAlgebra) (n : ℕ) :
     (a * b).coeff n = (a.coeff ⋆ᵣ₊ b.coeff) n := (rfl)
+
 /-- Finite Cauchy sum formula `(a * b).coeff n = ∑ s ∈ Finset.range (n + 1), a.coeff (n - s) *
 b.coeff s`. -/
 theorem coeff_mul_eq_sum_range (a b : CausalLpOneAlgebra) (n : ℕ) :
     (a * b).coeff n = ∑ s ∈ Finset.range (n + 1), a.coeff (n - s) * b.coeff s :=
   nat_addRingConvolution_apply a.coeff b.coeff n
+
 /-- Swapped finite Cauchy sum formula `(a * b).coeff n = ∑ s ∈ Finset.range (n + 1), a.coeff s *
 b.coeff (n - s)`. -/
 theorem coeff_mul_eq_sum_range_swap (a b : CausalLpOneAlgebra) (n : ℕ) :
     (a * b).coeff n = ∑ s ∈ Finset.range (n + 1), a.coeff s * b.coeff (n - s) :=
   nat_addRingConvolution_apply_swap a.coeff b.coeff n
+
 /-- Submultiplicativity of the $\ell^1$ norm under Cauchy convolution: `‖a * b‖ ≤ ‖a‖ * ‖b‖`. -/
 theorem norm_mul_le (a b : CausalLpOneAlgebra) : ‖a * b‖ ≤ ‖a‖ * ‖b‖ :=
   hasSum_le (norm_conv_coeff_le a b) (hasSum_norm_coeff (a * b))
@@ -429,16 +482,21 @@ theorem norm_mul_le (a b : CausalLpOneAlgebra) : ‖a * b‖ ≤ ‖a‖ * ‖b�
 
 /-- The multiplicative identity of `CausalLpOneAlgebra` is `single 0 1`. -/
 instance instOne : One CausalLpOneAlgebra := ⟨single 0 1⟩
+
 /-- Definitional equation `(1 : CausalLpOneAlgebra) = single 0 1`. -/
 theorem one_def : (1 : CausalLpOneAlgebra) = single 0 1 := (rfl)
+
 /-- The coefficient sequence of `1 : CausalLpOneAlgebra` is `Pi.single 0 1`. -/
 theorem coeff_one : (1 : CausalLpOneAlgebra).coeff = Pi.single 0 1 := (rfl)
+
 /-- Coordinatewise formula for `(1 : CausalLpOneAlgebra).coeff n`. -/
 @[simp] theorem coeff_one_apply (n : ℕ) :
     (1 : CausalLpOneAlgebra).coeff n = (Pi.single 0 1 : ℕ → ℂ) n := (rfl)
+
 /-- Every coefficient of `1 : CausalLpOneAlgebra` at `n ≠ 0` vanishes. -/
 theorem coeff_one_of_ne {n : ℕ} (hn : n ≠ 0) : (1 : CausalLpOneAlgebra).coeff n = 0 :=
   coeff_single_of_ne 1 hn
+
 /-- `CausalLpOneAlgebra` has unit norm `‖(1 : CausalLpOneAlgebra)‖ = 1`. -/
 instance instNormOneClass : NormOneClass CausalLpOneAlgebra where
   norm_one := by rw [one_def, norm_single, norm_one]
@@ -509,6 +567,7 @@ section DiskEvaluation
 /-- Closed-disk power series evaluation `∑' n : ℕ, a.coeff n * w ^ n` of `a : CausalLpOneAlgebra`
 at `w : ℂ`. -/
 def evalDisk (a : CausalLpOneAlgebra) (w : ℂ) : ℂ := ∑' n : ℕ, a.coeff n * w ^ n
+
 /-- Definitional equation `a.evalDisk w = ∑' n : ℕ, a.coeff n * w ^ n`. -/
 theorem evalDisk_def (a : CausalLpOneAlgebra) (w : ℂ) :
     a.evalDisk w = ∑' n : ℕ, a.coeff n * w ^ n := (rfl)
@@ -519,9 +578,11 @@ theorem summable_norm_coeff_mul_pow (a : CausalLpOneAlgebra) {w : ℂ} (hw : ‖
   (summable_norm_coeff a).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun n ↦ by
     rw [norm_mul, norm_pow]
     exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg w) hw)
+
 /-- Summability of `n ↦ a.coeff n * w ^ n` in `ℂ` whenever `‖w‖ ≤ 1`. -/
 theorem summable_coeff_mul_pow (a : CausalLpOneAlgebra) {w : ℂ} (hw : ‖w‖ ≤ 1) :
     Summable fun n : ℕ ↦ a.coeff n * w ^ n := (summable_norm_coeff_mul_pow a hw).of_norm
+
 /-- Unconditional `HasSum` convergence of `n ↦ a.coeff n * w ^ n` to `a.evalDisk w` for `‖w‖ ≤ 1`.
 -/
 theorem hasSum_evalDisk (a : CausalLpOneAlgebra) {w : ℂ} (hw : ‖w‖ ≤ 1) :
@@ -554,35 +615,44 @@ theorem continuousOn_evalDisk (a : CausalLpOneAlgebra) :
 /-- Closed-disk evaluation of `0` is `0`. -/
 @[simp] theorem evalDisk_zero (w : ℂ) : (0 : CausalLpOneAlgebra).evalDisk w = 0 := by
   simp [evalDisk_def]
+
 /-- Closed-disk evaluation of a point mass `single n c` is `c * w ^ n`. -/
 @[simp] theorem evalDisk_single (n : ℕ) (c w : ℂ) : (single n c).evalDisk w = c * w ^ n := by
   rw [evalDisk_def, tsum_eq_single n (fun k hk ↦ by rw [coeff_single_of_ne c hk, zero_mul])]; simp
+
 /-- Closed-disk evaluation of `1` is `1`. -/
 @[simp] theorem evalDisk_one (w : ℂ) : (1 : CausalLpOneAlgebra).evalDisk w = 1 := by
   rw [one_def, evalDisk_single, pow_zero, mul_one]
+
 /-- Closed-disk evaluation of `algebraMap ℂ CausalLpOneAlgebra c` is `c`. -/
 theorem evalDisk_algebraMap (c w : ℂ) :
     (algebraMap ℂ CausalLpOneAlgebra c).evalDisk w = c := by
   rw [algebraMap_eq_single, evalDisk_single, pow_zero, mul_one]
+
 /-- Evaluating `a.evalDisk` at `0` recovers `a.coeff 0`. -/
 @[simp] theorem evalDisk_apply_zero (a : CausalLpOneAlgebra) : a.evalDisk 0 = a.coeff 0 := by
   rw [evalDisk_def, tsum_eq_single 0 (fun k hk ↦ by rw [zero_pow hk, mul_zero])]; simp
+
 /-- Evaluating `a.evalDisk` at `w = 1` gives the sum of all coefficients `∑' n : ℕ, a.coeff n`. -/
 theorem evalDisk_apply_one (a : CausalLpOneAlgebra) : a.evalDisk 1 = ∑' n : ℕ, a.coeff n := by
   simp [evalDisk_def]
+
 /-- Closed-disk evaluation is additive on `CausalLpOneAlgebra` for `‖w‖ ≤ 1`. -/
 theorem evalDisk_add (a b : CausalLpOneAlgebra) {w : ℂ} (hw : ‖w‖ ≤ 1) :
     (a + b).evalDisk w = a.evalDisk w + b.evalDisk w := by
   simp only [evalDisk_def, coeff_add, add_mul]
   exact (summable_coeff_mul_pow a hw).tsum_add (summable_coeff_mul_pow b hw)
+
 /-- Closed-disk evaluation commutes with negation. -/
 @[simp] theorem evalDisk_neg (a : CausalLpOneAlgebra) (w : ℂ) :
     (-a).evalDisk w = -a.evalDisk w := by
   simp [evalDisk_def, neg_mul, tsum_neg]
+
 /-- Closed-disk evaluation preserves subtraction on `CausalLpOneAlgebra` for `‖w‖ ≤ 1`. -/
 theorem evalDisk_sub (a b : CausalLpOneAlgebra) {w : ℂ} (hw : ‖w‖ ≤ 1) :
     (a - b).evalDisk w = a.evalDisk w - b.evalDisk w := by
   rw [sub_eq_add_neg, evalDisk_add _ _ hw, evalDisk_neg, ← sub_eq_add_neg]
+
 /-- Closed-disk evaluation is homogeneous under complex scalar multiplication. -/
 @[simp] theorem evalDisk_smul (c : ℂ) (a : CausalLpOneAlgebra) (w : ℂ) :
     (c • a).evalDisk w = c * a.evalDisk w := by
@@ -628,6 +698,7 @@ def evalDiskAlgHom {w : ℂ} (hw : ‖w‖ ≤ 1) : CausalLpOneAlgebra →ₐ[�
   map_zero' := evalDisk_zero w
   map_add' a b := evalDisk_add a b hw
   commutes' c := evalDisk_algebraMap c w
+
 /-- Application of `evalDiskAlgHom hw` agrees with `evalDisk`. -/
 @[simp, grind =] theorem evalDiskAlgHom_apply {w : ℂ} (hw : ‖w‖ ≤ 1) (a : CausalLpOneAlgebra) :
     evalDiskAlgHom hw a = a.evalDisk w := (rfl)
@@ -637,6 +708,7 @@ theorem norm_algHom_le (φ : CausalLpOneAlgebra →ₐ[ℂ] ℂ) (a : CausalLpOn
     ‖φ a‖ ≤ ‖a‖ := by
   simpa [mem_closedBall] using
     spectrum.subset_closedBall_norm a (AlgHom.apply_mem_spectrum φ a)
+
 /-- Every unital complex algebra homomorphism `φ : CausalLpOneAlgebra →ₐ[ℂ] ℂ` maps the shift
 generator `single 1 1` into `‖φ (single 1 1)‖ ≤ 1`. -/
 theorem norm_algHom_single_one_le (φ : CausalLpOneAlgebra →ₐ[ℂ] ℂ) : ‖φ (single 1 1)‖ ≤ 1 := by
@@ -662,9 +734,11 @@ def algHomEquivClosedBall : (CausalLpOneAlgebra →ₐ[ℂ] ℂ) ≃ closedBall 
   left_inv φ := AlgHom.ext fun a ↦ by
     change a.evalDisk (φ (single 1 1)) = φ a; exact (algHom_apply_eq_evalDisk φ a).symm
   right_inv w := Subtype.ext <| by change (single 1 1).evalDisk w.1 = w.1; simp
+
 /-- The closed-unit-disk point associated to `φ` is `φ (single 1 1)`. -/
 @[simp] theorem coe_algHomEquivClosedBall_apply (φ : CausalLpOneAlgebra →ₐ[ℂ] ℂ) :
     (algHomEquivClosedBall φ : ℂ) = φ (single 1 1) := (rfl)
+
 /-- The inverse of `algHomEquivClosedBall` evaluates `a` at `w.1`. -/
 @[simp] theorem algHomEquivClosedBall_symm_apply (w : closedBall (0 : ℂ) 1)
     (a : CausalLpOneAlgebra) : algHomEquivClosedBall.symm w a = a.evalDisk w.1 := by rfl
@@ -674,12 +748,14 @@ def algHomEquivClosedBall : (CausalLpOneAlgebra →ₐ[ℂ] ℂ) ≃ closedBall 
 theorem norm_characterSpace_single_one_le
     (φ : WeakDual.characterSpace ℂ CausalLpOneAlgebra) : ‖φ (single 1 1)‖ ≤ 1 :=
   norm_algHom_single_one_le (WeakDual.CharacterSpace.equivAlgHom φ)
+
 /-- Every Gelfand character `φ : WeakDual.characterSpace ℂ CausalLpOneAlgebra` sends `single 1 1`
 into `Metric.closedBall (0 : ℂ) 1`. -/
 theorem characterSpace_single_one_mem_closedBall
     (φ : WeakDual.characterSpace ℂ CausalLpOneAlgebra) :
     φ (single 1 1) ∈ closedBall (0 : ℂ) 1 :=
   mem_closedBall_zero_iff.mpr (norm_characterSpace_single_one_le φ)
+
 /-- Gelfand character classification on `CausalLpOneAlgebra`: every character
 `φ : WeakDual.characterSpace ℂ CausalLpOneAlgebra` agrees with `evalDisk` at `w = φ (single 1 1)`.
 -/
@@ -856,8 +932,10 @@ private theorem summable_norm_half_pow : Summable fun n : ℕ ↦ ‖((1 / 2 : �
 /-- The geometric causal sequence `n ↦ (1 / 2 : ℂ) ^ n` as an element of `CausalLpOneAlgebra`. -/
 def halfGeom : CausalLpOneAlgebra :=
   ofCoeff (fun n : ℕ ↦ (1 / 2 : ℂ) ^ n) (by exact summable_norm_half_pow)
+
 /-- Coefficient formula `halfGeom.coeff n = (1 / 2 : ℂ) ^ n`. -/
 @[simp, grind =] theorem coeff_halfGeom (n : ℕ) : halfGeom.coeff n = (1 / 2 : ℂ) ^ n := (rfl)
+
 /-- The $\ell^1$ norm of the geometric causal sequence `halfGeom` equals `2`. -/
 theorem norm_halfGeom : ‖halfGeom‖ = 2 := by
   rw [← tsum_norm_coeff]
@@ -894,6 +972,7 @@ theorem one_sub_half_shift_mul_halfGeom :
 theorem halfGeom_mul_one_sub_half_shift :
     halfGeom * (single 0 1 - single 1 (1 / 2 : ℂ)) = 1 := by
   rw [mul_comm, one_sub_half_shift_mul_halfGeom]
+
 /-- On `Metric.closedBall (0 : ℂ) 1`, `(single 0 1 - single 1 (1 / 2)).evalDisk w = 1 - w / 2`
 is strictly nonzero. -/
 theorem evalDisk_one_sub_half_shift_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) 1) :
@@ -902,10 +981,12 @@ theorem evalDisk_one_sub_half_shift_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 
   rw [evalDisk_sub _ _ hw', evalDisk_single, evalDisk_single]; intro h0
   have hw2 : w = 2 := by linear_combination -2 * h0
   rw [hw2] at hw'; norm_num at hw'
+
 /-- Positive witness: `single 0 1 - single 1 (1 / 2 : ℂ)` is a unit in `CausalLpOneAlgebra`. -/
 theorem isUnit_one_sub_half_shift : IsUnit (single 0 1 - single 1 (1 / 2 : ℂ)) :=
   ⟨⟨single 0 1 - single 1 (1 / 2 : ℂ), halfGeom,
     one_sub_half_shift_mul_halfGeom, halfGeom_mul_one_sub_half_shift⟩, rfl⟩
+
 /-- Power series evaluation of `single 0 1 - single 1 1` is `1 - w` for every `w : ℂ`. -/
 theorem evalDisk_one_sub_shift (w : ℂ) : (single 0 1 - single 1 1).evalDisk w = 1 - w := by
   rw [evalDisk_def, tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
@@ -915,15 +996,18 @@ theorem evalDisk_one_sub_shift (w : ℂ) : (single 0 1 - single 1 1).evalDisk w 
       ← sub_eq_add_neg]
   · intro n hn; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
     rw [coeff_sub, coeff_single_of_ne 1 hn.1, coeff_single_of_ne 1 hn.2, sub_zero, zero_mul]
+
 /-- Boundary sharpness witness (interior nonvanishing): `single 0 1 - single 1 1` has `evalDisk w ≠
 0` at every point `w` of the open unit disk `Metric.ball (0 : ℂ) 1`. -/
 theorem evalDisk_one_sub_shift_ne_zero_of_mem_ball {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
     (single 0 1 - single 1 1).evalDisk w ≠ 0 := by
   have hw_lt : ‖w‖ < 1 := mem_ball_zero_iff.mp hw
   rw [evalDisk_one_sub_shift w, sub_ne_zero]; rintro rfl; simp at hw_lt
+
 /-- Boundary sharpness witness (boundary zero): `(single 0 1 - single 1 1).evalDisk 1 = 0`. -/
 @[simp] theorem evalDisk_one_sub_shift_one : (single 0 1 - single 1 1).evalDisk 1 = 0 := by
   rw [evalDisk_one_sub_shift, sub_self]
+
 /-- Boundary sharpness witness (non-invertibility): although `single 0 1 - single 1 1` vanishes
 nowhere on the open unit disk `Metric.ball (0 : ℂ) 1`, its boundary zero at `w = 1` prevents it
 from being a unit in `CausalLpOneAlgebra`. -/

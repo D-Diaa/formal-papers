@@ -55,23 +55,30 @@ private theorem sum_antidiagonal_choose_mul_choose {M : Type*} [AddCommMonoid M]
   exact sum_congr rfl fun i _ ↦ by
     rw [show M₀ + r - (r + i) = M₀ - i by omega, add_comm r i,
       Nat.choose_mul (Nat.le_add_left r i), Nat.add_sub_cancel, Nat.add_sub_cancel, mul_smul]
+
 private abbrev Dist3 (M : Type*) := ℤ → ℤ → ℤ → M
+
 private def diffOp {M : Type*} [AddCommGroup M] (a₁ b₁ c₁ a₂ b₂ c₂ : ℤ) :
     AddMonoid.End (Dist3 M) where
   toFun f m n p := f (m + a₁) (n + b₁) (p + c₁) - f (m + a₂) (n + b₂) (p + c₂)
   map_zero' := by ext; simp
   map_add' _ _ := by ext; simp; abel
+
 private abbrev delta12 {M : Type*} [AddCommGroup M] : AddMonoid.End (Dist3 M) :=
   diffOp 1 0 0 0 1 0
+
 private abbrev delta13 {M : Type*} [AddCommGroup M] : AddMonoid.End (Dist3 M) :=
   diffOp 1 0 0 0 0 1
+
 private abbrev delta23 {M : Type*} [AddCommGroup M] : AddMonoid.End (Dist3 M) :=
   diffOp 0 1 0 0 0 1
+
 @[simp]
 private theorem diffOp_apply {M : Type*} [AddCommGroup M]
     (a₁ b₁ c₁ a₂ b₂ c₂ : ℤ) (f : Dist3 M) (m n p : ℤ) :
     diffOp a₁ b₁ c₁ a₂ b₂ c₂ f m n p =
       f (m + a₁) (n + b₁) (p + c₁) - f (m + a₂) (n + b₂) (p + c₂) := rfl
+
 private theorem diffOp_pow_apply {M : Type*} [AddCommGroup M]
     (a₁ b₁ c₁ a₂ b₂ c₂ : ℤ) (N : ℕ) (f : Dist3 M) (m n p : ℤ) :
     ((diffOp a₁ b₁ c₁ a₂ b₂ c₂ : AddMonoid.End (Dist3 M)) ^ N) f m n p =
@@ -103,18 +110,22 @@ private theorem diffOp_pow_apply {M : Type*} [AddCommGroup M]
             (p + ij.1 * c₁ + ↑(ij.2 + 1) * c₂) := by congr 1 <;> push_cast <;> ring
       rw [harg]; module
     rw [sub_eq_add_neg, h1, h2, add_comm, ← sum_antidiagonal_choose_succ_nsmul term N]
+
 private theorem delta12_pow_apply {M : Type*} [AddCommGroup M] (N : ℕ) (f : Dist3 M) (m n p : ℤ) :
     ((delta12 : AddMonoid.End (Dist3 M)) ^ N) f m n p =
       ∑ ij ∈ antidiagonal N, N.choose ij.1 • (-1 : ℤ) ^ ij.2 • f (m + ij.1) (n + ij.2) p := by
   simpa [delta12] using diffOp_pow_apply 1 0 0 0 1 0 N f m n p
+
 private theorem delta13_pow_apply {M : Type*} [AddCommGroup M] (N : ℕ) (f : Dist3 M) (m n p : ℤ) :
     ((delta13 : AddMonoid.End (Dist3 M)) ^ N) f m n p =
       ∑ ij ∈ antidiagonal N, N.choose ij.1 • (-1 : ℤ) ^ ij.2 • f (m + ij.1) n (p + ij.2) := by
   simpa [delta13] using diffOp_pow_apply 1 0 0 0 0 1 N f m n p
+
 private theorem delta23_pow_apply {M : Type*} [AddCommGroup M] (N : ℕ) (f : Dist3 M) (m n p : ℤ) :
     ((delta23 : AddMonoid.End (Dist3 M)) ^ N) f m n p =
       ∑ ij ∈ antidiagonal N, N.choose ij.1 • (-1 : ℤ) ^ ij.2 • f m (n + ij.1) (p + ij.2) := by
   simpa [delta23] using diffOp_pow_apply 0 1 0 0 0 1 N f m n p
+
 private theorem commute_diffOp {M : Type*} [AddCommGroup M]
     (a₁ b₁ c₁ a₂ b₂ c₂ d₁ e₁ k₁ d₂ e₂ k₂ : ℤ) :
     Commute (diffOp a₁ b₁ c₁ a₂ b₂ c₂ : AddMonoid.End (Dist3 M))
@@ -122,11 +133,13 @@ private theorem commute_diffOp {M : Type*} [AddCommGroup M]
   ext f m n p; simp only [AddMonoid.End.coe_mul, Function.comp_apply, diffOp_apply,
     add_right_comm m, add_right_comm n, add_right_comm p]
   abel
+
 private theorem end_pow_apply_eq_zero_of_le {M : Type*} [AddCommGroup M]
     {D : AddMonoid.End M} {f : M} {N k : ℕ} (h : (D ^ N) f = 0) (hk : N ≤ k) :
     (D ^ k) f = 0 := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hk
   rw [add_comm, pow_add, AddMonoid.End.coe_mul, Function.comp_apply, h, map_zero]
+
 private theorem delta23_pow_eq_zero_of_delta12_of_delta13_mul_delta23
     {M : Type*} [AddCommGroup M] {g : Dist3 M} {K N₂ N₃ : ℕ}
     (h12 : ((delta12 : AddMonoid.End (Dist3 M)) ^ K) g = 0)
@@ -161,16 +174,21 @@ private theorem delta23_pow_eq_zero_of_delta12_of_delta13_mul_delta23
     rw [hr, pow_add, mul_assoc (delta13 ^ r), (hcomm.pow_pow N₂ ij.2).eq,
       ← mul_assoc (delta13 ^ r), mul_assoc _ (delta13 ^ N₂) (delta23 ^ N₃),
       AddMonoid.End.coe_mul, Function.comp_apply, h1323, map_zero, smul_zero]
+
 private def swap12 {M : Type*} (F : Dist3 M) : Dist3 M := fun m n p ↦ F n m p
+
 private def dongI {M : Type*} [AddCommGroup M] (k : ℕ) (F : Dist3 M) : Dist3 M :=
   fun m n p ↦ ∑ᶠ j : ℕ, (j + k).choose k • F (m - j - k - 1) (n + j) p
+
 private theorem dongI_eq_sum {M : Type*} [AddCommGroup M] (k : ℕ) (F : Dist3 M)
     (m n p : ℤ) {P : ℕ} (hP : ∀ j : ℕ, P ≤ j → F (m - j - k - 1) (n + j) p = 0) :
     dongI k F m n p = ∑ j ∈ range P, (j + k).choose k • F (m - j - k - 1) (n + j) p :=
   finsum_eq_sum_of_support_subset _ fun j hj ↦ by
     rw [mem_coe, mem_range]; by_contra! hge; exact hj (by dsimp only; rw [hP j hge, smul_zero])
+
 private def HasRightTrunc {M : Type*} [AddCommGroup M] (F : Dist3 M) : Prop :=
   ∀ p : ℤ, ∃ N : ℕ, ∀ a b : ℤ, (N : ℤ) ≤ b → F a b p = 0
+
 private theorem HasRightTrunc.sub {M : Type*} [AddCommGroup M] {F₁ F₂ : Dist3 M}
     (h₁ : HasRightTrunc F₁) (h₂ : HasRightTrunc F₂) :
     HasRightTrunc (F₁ - F₂) := fun p ↦ by
@@ -178,6 +196,7 @@ private theorem HasRightTrunc.sub {M : Type*} [AddCommGroup M] {F₁ F₂ : Dist
   exact ⟨N₁ + N₂, fun _ _ _ ↦ by
     rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply,
       hN₁ _ _ (by omega), hN₂ _ _ (by omega), sub_zero]⟩
+
 private theorem dongI_sub {M : Type*} [AddCommGroup M] (k : ℕ) {F₁ F₂ : Dist3 M}
     (h₁ : HasRightTrunc F₁) (h₂ : HasRightTrunc F₂) :
     dongI k (F₁ - F₂) = dongI k F₁ - dongI k F₂ := by
@@ -188,6 +207,7 @@ private theorem dongI_sub {M : Type*} [AddCommGroup M] (k : ℕ) {F₁ F₂ : Di
         sub_zero]), dongI_eq_sum k F₁ m n p (P := P) (fun _ _ ↦ hN₁ _ _ (by omega)),
     dongI_eq_sum k F₂ m n p (P := P) (fun _ _ ↦ hN₂ _ _ (by omega)), ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ smul_sub _ _ _
+
 private theorem delta12_pow_dongI {M : Type*} [AddCommGroup M] (k : ℕ) {F : Dist3 M}
     (hF : HasRightTrunc F) :
     ((delta12 : AddMonoid.End (Dist3 M)) ^ (k + 1)) (dongI k F) = F := by
@@ -225,6 +245,7 @@ private theorem delta12_pow_dongI {M : Type*} [AddCommGroup M] (k : ℕ) {F : Di
           show n + 1 + (r : ℤ) = n + ↑(r + 1) by omega, hbin, add_nsmul]; abel
       rw [show m + 1 - ↑(k + 1) - 1 = m - k - 1 by omega, ← hsum]; abel
     rw [pow_succ, AddMonoid.End.coe_mul, Function.comp_apply, hstep, ih]
+
 private theorem delta12_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : Dist3 M) :
     ((delta12 : AddMonoid.End (Dist3 M)) ^ N) (swap12 F) =
       (-1 : ℤ) ^ N • swap12 (((delta12 : AddMonoid.End (Dist3 M)) ^ N) F) := by
@@ -236,6 +257,7 @@ private theorem delta12_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : D
     change (delta12 ^ N) (delta12 (swap12 F)) =
       (-1 : ℤ) ^ (N + 1) • swap12 ((delta12 ^ N) (delta12 F))
     rw [hstep, map_neg, ih]; ext; simp only [Pi.neg_apply, Pi.smul_apply, swap12, pow_succ]; module
+
 private theorem diffOp_pow_dongI {M : Type*} [AddCommGroup M]
     (a b : ℤ) (hb : 0 ≤ b) (k N : ℕ) {F : Dist3 M} (hF : HasRightTrunc F) :
     ((diffOp a b 0 0 0 1 : AddMonoid.End (Dist3 M)) ^ N) (dongI k F) =
@@ -262,6 +284,7 @@ private theorem diffOp_pow_dongI {M : Type*} [AddCommGroup M]
     change (diffOp a b 0 0 0 1 ^ _) (diffOp a b 0 0 0 1 (dongI k F)) =
       dongI k ((diffOp a b 0 0 0 1 ^ _) (diffOp a b 0 0 0 1 F))
     rw [hstep, ih hDF]
+
 private theorem delta13_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : Dist3 M) :
     ((delta13 : AddMonoid.End (Dist3 M)) ^ N) (swap12 F) =
       swap12 (((delta23 : AddMonoid.End (Dist3 M)) ^ N) F) := by
@@ -270,6 +293,7 @@ private theorem delta13_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : D
   | succ _ ih =>
     change (delta13 ^ _) (delta13 (swap12 F)) = swap12 ((delta23 ^ _) (delta23 F))
     rw [show delta13 (swap12 F) = swap12 (delta23 F) from rfl, ih]
+
 private theorem delta23_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : Dist3 M) :
     ((delta23 : AddMonoid.End (Dist3 M)) ^ N) (swap12 F) =
       swap12 (((delta13 : AddMonoid.End (Dist3 M)) ^ N) F) := by
@@ -278,6 +302,7 @@ private theorem delta23_pow_swap12 {M : Type*} [AddCommGroup M] (N : ℕ) (F : D
   | succ _ ih =>
     change (delta23 ^ _) (delta23 (swap12 F)) = swap12 ((delta13 ^ _) (delta13 F))
     rw [show delta23 (swap12 F) = swap12 (delta13 F) from rfl, ih]
+
 private theorem delta1323_dongI_sub_eq_zero {M : Type*} [AddCommGroup M]
     (k N₂ N₃ : ℕ) {F₁ M₁ F₂ : Dist3 M}
     (hF₁ : HasRightTrunc F₁) (hM₁ : HasRightTrunc M₁) (hF₂ : HasRightTrunc F₂)
@@ -298,13 +323,16 @@ private theorem delta1323_dongI_sub_eq_zero {M : Type*} [AddCommGroup M]
       AddMonoid.End.coe_mul, Function.comp_apply,
       diffOp_pow_dongI 1 0 (by omega) k N₂ (hM₁.sub hF₂), h13, hz, map_zero]
   rw [hsplit, map_add, h1, h2, add_zero]
+
 private theorem nsmul_zsmul_comm_end_left (a : ℕ) (b : ℤ) (x y : Module.End R V) :
     a • b • (x * y - y * x) = (a • b • x) * y - y * (a • b • x) := by
   ext; simp only [LinearMap.sub_apply, LinearMap.smul_apply, mul_apply_eq_comp,
     map_nsmul, map_zsmul]; module
+
 private def tripleCommEnd (A B C : VertexOperator R V) : Dist3 (Module.End R V) :=
   fun m n p ↦
     (A[[m]] * B[[n]] - B[[n]] * A[[m]]) * C[[p]] - C[[p]] * (A[[m]] * B[[n]] - B[[n]] * A[[m]])
+
 private theorem delta13_pow_mul_delta23_pow_tripleCommEnd_eq_zero
     {A B C : VertexOperator R V} {N₂ N₃ : ℕ}
     (h13 : A.IsLocalOfOrder C N₂) (h23 : B.IsLocalOfOrder C N₃) :
@@ -339,6 +367,7 @@ private theorem delta13_pow_mul_delta23_pow_tripleCommEnd_eq_zero
       AddMonoid.End (Dist3 (Module.End R V)))) t₂ = 0 := by
     rw [AddMonoid.End.coe_mul, Function.comp_apply, ht₂, map_zero]
   rw [hfirst, hsecond, add_zero]
+
 private theorem sum_antidiagonal_comm_apply_eq_zero {X Y : VertexOperator R V} {N : ℕ}
     (h : X.IsLocalOfOrder Y N) (L : V →+ V) (w : V) (a b : ℤ) :
     (∑ ij ∈ antidiagonal N, N.choose ij.1 • (-1 : ℤ) ^ ij.2 •
@@ -352,6 +381,7 @@ private theorem sum_antidiagonal_comm_apply_eq_zero {X Y : VertexOperator R V} {
       map_sub, map_nsmul, map_zsmul]
   rw [sum_congr rfl heq, ← map_sum, ← LinearMap.sum_apply,
     isLocalOfOrder_iff.mp h a b, LinearMap.zero_apply, map_zero]
+
 private theorem map_dongI_apply {k : ℕ} (L : Module.End R V) {Y : VertexOperator R V}
     {w : V} (X : ℤ → Module.End R V) (m n p : ℤ) :
     dongI k (fun a c _ ↦ L ((X a) ((Y[[c]]) w))) m n p =

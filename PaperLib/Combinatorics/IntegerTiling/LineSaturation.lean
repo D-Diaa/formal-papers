@@ -64,20 +64,26 @@ section TreeDivisibilityHelpers
 
 private lemma prime_of_mem_primeFactors {M p : ℕ} (hp : p ∈ M.primeFactors) : p.Prime :=
   Nat.prime_of_mem_primeFactors hp
+
 private lemma dvd_of_mem_primeFactors {M p : ℕ} (hp : p ∈ M.primeFactors) : p ∣ M :=
   Nat.dvd_of_mem_primeFactors hp
+
 private lemma pow_dvd_M_of_le {M p s : ℕ} (hs : s ≤ M.factorization p) : p ^ s ∣ M :=
   (pow_dvd_pow p hs).trans (Nat.ordProj_dvd M p)
+
 private lemma div_pow_dvd_M {M p s : ℕ} (hs : s ≤ M.factorization p) : M / p ^ s ∣ M :=
   Nat.div_dvd_of_dvd (pow_dvd_M_of_le hs)
+
 private lemma factorization_pos_of_mem_primeFactors {M p : ℕ} [NeZero M]
     (hp : p ∈ M.primeFactors) : 1 ≤ M.factorization p :=
   Nat.Prime.factorization_pos_of_dvd (prime_of_mem_primeFactors hp) (NeZero.ne M)
     (dvd_of_mem_primeFactors hp)
+
 private lemma div_pow_pos {M p s : ℕ} [NeZero M] (hp : p ∈ M.primeFactors)
     (hs : s ≤ M.factorization p) : 0 < M / p ^ s :=
   Nat.div_pos (Nat.le_of_dvd (NeZero.pos M) (pow_dvd_M_of_le hs))
     (pow_pos (prime_of_mem_primeFactors hp).pos s)
+
 private lemma div_pow_ne_zero {M p s : ℕ} [NeZero M] (hp : p ∈ M.primeFactors)
     (hs : s ≤ M.factorization p) : M / p ^ s ≠ 0 := (div_pow_pos hp hs).ne'
 
@@ -335,11 +341,14 @@ variable {M : ℕ} [NeZero M]
 
 private def branchBase (M p k : ℕ) (y : ZMod M) (c : ℕ) : ZMod M :=
   y + ((c * (M / p ^ k) : ℕ) : ZMod M)
+
 private def branchDepths (M p k : ℕ) (S : Finset (ZMod M)) : Finset ℕ :=
   (Finset.Icc 1 k).filter fun t ↦ M / p ^ t ∈ divSet S
+
 private lemma branchBase_mem_grid {p k : ℕ} (y : ZMod M) (c : ℕ) :
     branchBase M p k y c ∈ grid y (M / p ^ k) := by
   rw [branchBase, mem_grid_iff]; exact ⟨(c : ZMod M), by rw [Nat.cast_mul, mul_comm]⟩
+
 private lemma branchDepths_zero (M p : ℕ) (S : Finset (ZMod M)) :
     branchDepths M p 0 S = ∅ := by simp [branchDepths]
 

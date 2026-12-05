@@ -583,11 +583,17 @@ private lemma BraidOp.ext {x y : BraidOp K n} (h : x.val = y.val) : x = y := by
   cases x; cases y; congr
 
 private noncomputable instance : Zero (BraidOp K n) := ⟨⟨0⟩⟩
+
 private noncomputable instance : Add (BraidOp K n) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private noncomputable instance : Neg (BraidOp K n) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private noncomputable instance : Sub (BraidOp K n) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private noncomputable instance : SMul ℕ (BraidOp K n) := ⟨fun m x ↦ ⟨m • x.val⟩⟩
+
 private noncomputable instance : SMul ℤ (BraidOp K n) := ⟨fun m x ↦ ⟨m • x.val⟩⟩
+
 private noncomputable instance : SMul K (BraidOp K n) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
 
 private noncomputable instance instAddCommGroupBraidOp : AddCommGroup (BraidOp K n) :=

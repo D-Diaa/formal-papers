@@ -80,19 +80,26 @@ instance instAddCommGroup : AddCommGroup (PullbackAction f M) where
 
 /-- Zero in `PullbackAction f M` has underlying value `0`. -/
 @[simp, grind =] theorem val_zero : (0 : PullbackAction f M).val = 0 := rfl
+
 /-- Addition in `PullbackAction f M` is pointwise. -/
 @[simp, grind =] theorem val_add (x y : PullbackAction f M) : (x + y).val = x.val + y.val := rfl
+
 /-- Negation in `PullbackAction f M` is pointwise. -/
 @[simp, grind =] theorem val_neg (x : PullbackAction f M) : (-x).val = -x.val := rfl
+
 /-- Subtraction in `PullbackAction f M` is pointwise. -/
 @[simp, grind =] theorem val_sub (x y : PullbackAction f M) : (x - y).val = x.val - y.val := rfl
+
 /-- `PullbackAction.of 0` equals `0`. -/
 @[simp, grind =] theorem of_zero : (of (0 : M) : PullbackAction f M) = 0 := rfl
+
 /-- `PullbackAction.of` preserves addition. -/
 @[simp, grind =] theorem of_add (x y : M) :
     (of (x + y) : PullbackAction f M) = of x + of y := rfl
+
 /-- `PullbackAction.of` preserves negation. -/
 @[simp, grind =] theorem of_neg (x : M) : (of (-x) : PullbackAction f M) = -(of x) := rfl
+
 /-- `PullbackAction.of` preserves subtraction. -/
 @[simp, grind =] theorem of_sub (x y : M) :
     (of (x - y) : PullbackAction f M) = of x - of y := rfl
@@ -114,6 +121,7 @@ instance instModule : Module R (PullbackAction f M) where
 
 /-- Scalar multiplication by `R` on `PullbackAction f M` acts on the underlying value. -/
 @[simp, grind =] theorem val_smul (r : R) (x : PullbackAction f M) : (r • x).val = r • x.val := rfl
+
 /-- `PullbackAction.of` commutes with `R`-scalar multiplication. -/
 @[simp, grind =] theorem of_smul (r : R) (x : M) :
     (of (r • x) : PullbackAction f M) = r • of x := rfl
@@ -510,32 +518,40 @@ variable {S M d₁ d₂ : Type*} [CommRing S] [AddCommGroup M] [Module S M]
 
 private lemma matMulLeft_one_aux [Fintype d₁] [DecidableEq d₁] (X : Matrix d₁ d₂ M) :
     matMulLeft (1 : Matrix d₁ d₁ S) X = X := by ext i j; simp [matMulLeft_apply, Matrix.one_apply]
+
 private lemma matMulRight_one_aux [Fintype d₂] [DecidableEq d₂] (X : Matrix d₁ d₂ M) :
     matMulRight X (1 : Matrix d₂ d₂ S) = X := by ext i j; simp [matMulRight_apply, Matrix.one_apply]
+
 private lemma matMulLeft_mul_aux [Fintype d₁] (A₁ A₂ : Matrix d₁ d₁ S) (X : Matrix d₁ d₂ M) :
     matMulLeft (A₁ * A₂) X = matMulLeft A₁ (matMulLeft A₂ X) := by
   ext i j; simp only [matMulLeft_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum,
     mul_smul]; rw [Finset.sum_comm]
+
 private lemma matMulRight_mul_aux [Fintype d₂] (X : Matrix d₁ d₂ M) (D₁ D₂ : Matrix d₂ d₂ S) :
     matMulRight X (D₁ * D₂) = matMulRight (matMulRight X D₁) D₂ := by
   ext i j; simp only [matMulRight_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm, mul_smul]
+
 private lemma matMulLeft_matMulRight_comm_aux [Fintype d₁] [Fintype d₂]
     (A : Matrix d₁ d₁ S) (X : Matrix d₁ d₂ M) (D : Matrix d₂ d₂ S) :
     matMulLeft A (matMulRight X D) = matMulRight (matMulLeft A X) D := by
   ext i j; simp only [matMulLeft_apply, matMulRight_apply, Finset.smul_sum]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
+
 private lemma matMulLeft_add_aux [Fintype d₁] (A : Matrix d₁ d₁ S) (X Y : Matrix d₁ d₂ M) :
     matMulLeft A (X + Y) = matMulLeft A X + matMulLeft A Y := by
   ext i j; simp [matMulLeft_apply, smul_add, Finset.sum_add_distrib]
+
 private lemma matMulRight_add_aux [Fintype d₂] (X Y : Matrix d₁ d₂ M) (D : Matrix d₂ d₂ S) :
     matMulRight (X + Y) D = matMulRight X D + matMulRight Y D := by
   ext i j; simp [matMulRight_apply, smul_add, Finset.sum_add_distrib]
+
 private lemma matMulLeft_smul_aux [Fintype d₁] (A : Matrix d₁ d₁ S) (s : S) (X : Matrix d₁ d₂ M) :
     matMulLeft A (s • X) = s • matMulLeft A X := by
   ext i j; simp only [matMulLeft_apply, Matrix.smul_apply, Finset.smul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
+
 private lemma matMulRight_smul_aux [Fintype d₂] (s : S) (X : Matrix d₁ d₂ M) (D : Matrix d₂ d₂ S) :
     matMulRight (s • X) D = s • matMulRight X D := by
   ext i j; simp only [matMulRight_apply, Matrix.smul_apply, Finset.smul_sum]

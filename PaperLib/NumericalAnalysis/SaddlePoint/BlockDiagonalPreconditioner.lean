@@ -97,10 +97,13 @@ theorem blockDiagALPrecond_def (G : Matrix n n R) (A : Matrix m n R) (W : Matrix
 
 @[simp, grind =] theorem blockDiagALPrecond_toBlocks₁₁ (G : Matrix n n R) (A : Matrix m n R)
     (W : Matrix m m R) : (blockDiagALPrecond G A W).toBlocks₁₁ = G + Aᵀ * W⁻¹ * A := by rfl
+
 @[simp, grind =] theorem blockDiagALPrecond_toBlocks₁₂ (G : Matrix n n R) (A : Matrix m n R)
     (W : Matrix m m R) : (blockDiagALPrecond G A W).toBlocks₁₂ = 0 := by rfl
+
 @[simp, grind =] theorem blockDiagALPrecond_toBlocks₂₁ (G : Matrix n n R) (A : Matrix m n R)
     (W : Matrix m m R) : (blockDiagALPrecond G A W).toBlocks₂₁ = 0 := by rfl
+
 @[simp, grind =] theorem blockDiagALPrecond_toBlocks₂₂ (G : Matrix n n R) (A : Matrix m n R)
     (W : Matrix m m R) : (blockDiagALPrecond G A W).toBlocks₂₂ = W := by rfl
 

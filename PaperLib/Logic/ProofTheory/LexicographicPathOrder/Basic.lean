@@ -591,7 +591,9 @@ private abbrev lpoFinAr : Fin 3 → ℕ
   | ⟨2, _⟩ => 0
 
 private abbrev lpoZero : GroundTerm (Fin 3) lpoFinAr := GroundTerm.func 0 Fin.elim0
+
 private abbrev lpoTop : GroundTerm (Fin 3) lpoFinAr := GroundTerm.func 2 Fin.elim0
+
 private abbrev lpoSucc (t : GroundTerm (Fin 3) lpoFinAr) : GroundTerm (Fin 3) lpoFinAr :=
   GroundTerm.func 1 (fun _ ↦ t)
 

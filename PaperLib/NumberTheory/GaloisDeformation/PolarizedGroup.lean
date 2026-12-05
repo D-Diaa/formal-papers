@@ -180,26 +180,34 @@ instance instInv : Inv (CHTGroup n R) where
 
 /-- Matrix component of `1 : CHTGroup n R`. -/
 @[simp] theorem one_mat : (1 : CHTGroup n R).mat = 1 := rfl
+
 /-- Multiplier component of `1 : CHTGroup n R`. -/
 @[simp] theorem one_mult : (1 : CHTGroup n R).mult = 1 := rfl
+
 /-- Parity component of `1 : CHTGroup n R`. -/
 @[simp] theorem one_parity : (1 : CHTGroup n R).parity = false := rfl
+
 /-- Matrix component of `x * y` in `CHTGroup n R`. -/
 @[simp] theorem mul_mat (x y : CHTGroup n R) :
     (x * y).mat = x.mat *
       (if x.parity then GeneralLinearGroup.scalar n y.mult * glInvTranspose n R y.mat else y.mat) :=
   rfl
+
 /-- Multiplier component of `x * y` in `CHTGroup n R`. -/
 @[simp] theorem mul_mult (x y : CHTGroup n R) : (x * y).mult = x.mult * y.mult := rfl
+
 /-- Parity component of `x * y` in `CHTGroup n R`. -/
 @[simp] theorem mul_parity (x y : CHTGroup n R) : (x * y).parity = bne x.parity y.parity := rfl
+
 /-- Matrix component of `x⁻¹` in `CHTGroup n R`. -/
 @[simp] theorem inv_mat (x : CHTGroup n R) :
     x⁻¹.mat =
       if x.parity then GeneralLinearGroup.scalar n x.mult⁻¹ * glInvTranspose n R x.mat⁻¹
       else x.mat⁻¹ := rfl
+
 /-- Multiplier component of `x⁻¹` in `CHTGroup n R`. -/
 @[simp] theorem inv_mult (x : CHTGroup n R) : x⁻¹.mult = x.mult⁻¹ := rfl
+
 /-- Parity component of `x⁻¹` in `CHTGroup n R`. -/
 @[simp] theorem inv_parity (x : CHTGroup n R) : x⁻¹.parity = x.parity := rfl
 
@@ -266,8 +274,10 @@ variable (n R) in
 
 /-- Matrix component of `jElem n R`. -/
 @[simp] theorem jElem_mat : (jElem n R).mat = 1 := rfl
+
 /-- Multiplier component of `jElem n R`. -/
 @[simp] theorem jElem_mult : (jElem n R).mult = 1 := rfl
+
 /-- Parity component of `jElem n R`. -/
 @[simp] theorem jElem_parity : (jElem n R).parity = true := rfl
 
@@ -288,8 +298,10 @@ $(g, 1, \mathrm{false})$. -/
 
 /-- Matrix component of `ofGL g`. -/
 @[simp] theorem ofGL_mat (g : GeneralLinearGroup n R) : (ofGL g).mat = g := rfl
+
 /-- Multiplier component of `ofGL g`. -/
 @[simp] theorem ofGL_mult (g : GeneralLinearGroup n R) : (ofGL g).mult = 1 := rfl
+
 /-- Parity component of `ofGL g`. -/
 @[simp] theorem ofGL_parity (g : GeneralLinearGroup n R) : (ofGL g).parity = false := rfl
 
@@ -401,9 +413,11 @@ theorem mult_eq_of_multiplier (x : CHTGroup n R) :
 /-- Matrix component of `CHTGroup.map f x`. -/
 @[simp] theorem map_mat (f : R →+* S) (x : CHTGroup n R) :
     (map f x).mat = GeneralLinearGroup.map f x.mat := rfl
+
 /-- Multiplier component of `CHTGroup.map f x`. -/
 @[simp] theorem map_mult (f : R →+* S) (x : CHTGroup n R) :
     (map f x).mult = Units.map f.toMonoidHom x.mult := rfl
+
 /-- Parity component of `CHTGroup.map f x`. -/
 @[simp] theorem map_parity (f : R →+* S) (x : CHTGroup n R) : (map f x).parity = x.parity := rfl
 
@@ -825,18 +839,23 @@ instance instDistribMulAction (r₀ : Γ →* CHTGroup n R) :
 /-- Underlying matrix of `0 : PolarizedAdjointModule r₀`. -/
 @[simp] theorem toMatrix_zero {r₀ : Γ →* CHTGroup n R} :
     (0 : PolarizedAdjointModule r₀).toMatrix = 0 := rfl
+
 /-- Underlying matrix of `x + y` in `PolarizedAdjointModule r₀`. -/
 @[simp] theorem toMatrix_add {r₀ : Γ →* CHTGroup n R} (x y : PolarizedAdjointModule r₀) :
     (x + y).toMatrix = x.toMatrix + y.toMatrix := rfl
+
 /-- Underlying matrix of `-x` in `PolarizedAdjointModule r₀`. -/
 @[simp] theorem toMatrix_neg {r₀ : Γ →* CHTGroup n R} (x : PolarizedAdjointModule r₀) :
     (-x).toMatrix = -x.toMatrix := rfl
+
 /-- Underlying matrix of `x - y` in `PolarizedAdjointModule r₀`. -/
 @[simp] theorem toMatrix_sub {r₀ : Γ →* CHTGroup n R} (x y : PolarizedAdjointModule r₀) :
     (x - y).toMatrix = x.toMatrix - y.toMatrix := rfl
+
 /-- Underlying matrix of `c • x` (`c : R`) in `PolarizedAdjointModule r₀`. -/
 theorem toMatrix_smul {r₀ : Γ →* CHTGroup n R} (c : R) (x : PolarizedAdjointModule r₀) :
     (c • x).toMatrix = c • x.toMatrix := rfl
+
 /-- Underlying matrix of `γ • x` (`γ : Γ`) in `PolarizedAdjointModule r₀`. -/
 theorem smul_toMatrix {r₀ : Γ →* CHTGroup n R} (γ : Γ) (x : PolarizedAdjointModule r₀) :
     (γ • x).toMatrix = chtAdjointAction (r₀ γ) x.toMatrix := rfl

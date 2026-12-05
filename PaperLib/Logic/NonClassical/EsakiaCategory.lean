@@ -100,57 +100,83 @@ variable {X Y Z : Type*} [Preorder X] [Preorder Y] [Preorder Z]
 
 /-- Underlying `OrderIso` of an `EsakiaIso`. -/
 def toOrderIso (e : X ≃ₑ Y) : X ≃o Y := e.toRelIso
+
 /-- `EquivLike` coercion for `EsakiaIso`. -/
 instance instEquivLike : EquivLike (X ≃ₑ Y) X Y where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact RelIso.ext (congrFun h₁)
+
 /-- `OrderIsoClass` instance for `EsakiaIso`. -/
 instance instOrderIsoClass : OrderIsoClass (X ≃ₑ Y) X Y where map_le_map_iff e _ _ := e.map_rel_iff'
+
 /-- `EsakiaHomClass` instance for `EsakiaIso`. -/
 instance instEsakiaHomClass : EsakiaHomClass (X ≃ₑ Y) X Y where
   map_monotone e _ _ h := e.map_rel_iff'.mpr h
   map_continuous e := e.continuous_toFun
   exists_map_eq_of_map_le e := exists_map_eq_of_map_le e.toOrderIso
+
 @[ext] theorem ext {e₁ e₂ : X ≃ₑ Y} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] lemma toOrderIso_apply (e : X ≃ₑ Y) (x : X) : e.toOrderIso x = e x := rfl
+
 @[grind =] lemma map_le_map_iff (e : X ≃ₑ Y) {x₁ x₂ : X} : e x₁ ≤ e x₂ ↔ x₁ ≤ x₂ :=
   e.map_rel_iff'
+
 /-- Underlying `Homeomorph` of an `EsakiaIso`. -/
 def toHomeomorph (e : X ≃ₑ Y) : X ≃ₜ Y := ⟨e.toEquiv, e.continuous_toFun, e.continuous_invFun⟩
+
 lemma toHomeomorph_def (e : X ≃ₑ Y) :
     e.toHomeomorph = ⟨e.toEquiv, e.continuous_toFun, e.continuous_invFun⟩ := rfl
+
 @[simp, grind =] lemma toHomeomorph_apply (e : X ≃ₑ Y) (x : X) : e.toHomeomorph x = e x := rfl
+
 /-- Underlying `EsakiaHom` of an `EsakiaIso`. -/
 def toEsakiaHom (e : X ≃ₑ Y) : EsakiaHom X Y where
   toFun := e; monotone' _ _ h := e.map_rel_iff'.mpr h; continuous_toFun := e.continuous_toFun
   exists_map_eq_of_map_le' := exists_map_eq_of_map_le e.toOrderIso
+
 lemma toEsakiaHom_def (e : X ≃ₑ Y) : ⇑e.toEsakiaHom = ⇑e := rfl
+
 @[simp, grind =] lemma toEsakiaHom_apply (e : X ≃ₑ Y) (x : X) : e.toEsakiaHom x = e x := rfl
+
 variable (X) in
 /-- Identity Esakia isomorphism `X ≃ₑ X`. -/
 def refl : X ≃ₑ X := ⟨OrderIso.refl X, continuous_id, continuous_id⟩
+
 @[simp, grind =] lemma refl_apply (x : X) : refl X x = x := rfl
+
 @[simp, grind =] lemma toEsakiaHom_refl : (refl X).toEsakiaHom = EsakiaHom.id X := rfl
+
 /-- Inverse Esakia isomorphism `Y ≃ₑ X`. -/
 def symm (e : X ≃ₑ Y) : Y ≃ₑ X := ⟨e.toRelIso.symm, e.continuous_invFun, e.continuous_toFun⟩
+
 @[simp, grind =] lemma symm_symm (e : X ≃ₑ Y) : e.symm.symm = e := rfl
+
 @[simp, grind =] lemma symm_apply_apply (e : X ≃ₑ Y) (x : X) : e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] lemma apply_symm_apply (e : X ≃ₑ Y) (y : Y) : e (e.symm y) = y := e.right_inv y
+
 @[simp, grind =] lemma toHomeomorph_symm_apply (e : X ≃ₑ Y) (y : Y) :
     e.toHomeomorph.symm y = e.symm y := rfl
+
 @[simp, grind =] lemma toOrderIso_symm_apply (e : X ≃ₑ Y) (y : Y) :
     e.toOrderIso.symm y = e.symm y := rfl
+
 /-- Composition of Esakia isomorphisms. -/
 def trans (e₁ : X ≃ₑ Y) (e₂ : Y ≃ₑ Z) : X ≃ₑ Z :=
   ⟨e₁.toRelIso.trans e₂.toRelIso, e₂.continuous_toFun.comp e₁.continuous_toFun,
     e₁.continuous_invFun.comp e₂.continuous_invFun⟩
+
 @[simp, grind =] lemma trans_apply (e₁ : X ≃ₑ Y) (e₂ : Y ≃ₑ Z) (x : X) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp, grind =] lemma toEsakiaHom_trans (e₁ : X ≃ₑ Y) (e₂ : Y ≃ₑ Z) :
     (e₁.trans e₂).toEsakiaHom = e₂.toEsakiaHom.comp e₁.toEsakiaHom := rfl
+
 @[simp, grind =] lemma symm_comp_toEsakiaHom (e : X ≃ₑ Y) :
     e.symm.toEsakiaHom.comp e.toEsakiaHom = EsakiaHom.id X :=
   EsakiaHom.ext fun x ↦ e.symm_apply_apply x
+
 @[simp, grind =] lemma toEsakiaHom_comp_symm (e : X ≃ₑ Y) :
     e.toEsakiaHom.comp e.symm.toEsakiaHom = EsakiaHom.id Y :=
   EsakiaHom.ext fun y ↦ e.apply_symm_apply y
@@ -168,9 +194,11 @@ theorem image_isUpperSet (f : EsakiaHom X Y) {s : Set X} (hs : IsUpperSet s) :
     IsUpperSet (f '' s) := by
   rintro _ y h ⟨x, hx, rfl⟩
   obtain ⟨x', hxx', rfl⟩ := exists_map_eq_of_map_le f h; exact ⟨x', hs hxx' hx, rfl⟩
+
 /-- The range of any Esakia morphism is an upper set. -/
 theorem range_isUpperSet (f : EsakiaHom X Y) : IsUpperSet (Set.range f) := by
   rw [← Set.image_univ]; exact f.image_isUpperSet isUpperSet_univ
+
 /-- Any injective Esakia morphism reflects the preorder: `f x ≤ f y ↔ x ≤ y`. -/
 theorem map_le_map_iff_of_injective {f : EsakiaHom X Y} (hf : Function.Injective f) {x₁ x₂ : X} :
     f x₁ ≤ f x₂ ↔ x₁ ≤ x₂ := by
@@ -187,10 +215,13 @@ noncomputable def esakiaIsoOfBijective (f : EsakiaHom X Y) (hf : Function.Biject
   continuous_invFun :=
     Continuous.continuous_symm_of_equiv_compact_to_t2 (f := Equiv.ofBijective f hf)
       f.continuous_toFun
+
 lemma esakiaIsoOfBijective_def (f : EsakiaHom X Y) (hf : Function.Bijective f) :
     ⇑(f.esakiaIsoOfBijective hf) = ⇑f := rfl
+
 @[simp, grind =] lemma esakiaIsoOfBijective_apply (f : EsakiaHom X Y) (hf : Function.Bijective f)
     (x : X) : f.esakiaIsoOfBijective hf x = f x := rfl
+
 @[simp, grind =] lemma toEsakiaHom_esakiaIsoOfBijective (f : EsakiaHom X Y)
     (hf : Function.Bijective f) : (f.esakiaIsoOfBijective hf).toEsakiaHom = f :=
   EsakiaHom.ext fun _ ↦ rfl
@@ -203,14 +234,20 @@ variable (X : Type*) [PartialOrder X] [TopologicalSpace X] [CompactSpace X] [Esa
 /-- Spatial Esakia duality packaged as an `EsakiaIso`: `X ≃ₑ HeytingSpectrum (ClopenUpperSet X)`. -/
 noncomputable def evalEsakiaIso : X ≃ₑ HeytingSpectrum (ClopenUpperSet X) :=
   ⟨evalOrderIso X, continuous_evalSpectrum, (evalHomeomorph X).symm.continuous⟩
+
 lemma evalEsakiaIso_def : (evalEsakiaIso X).toOrderIso = evalOrderIso X := rfl
+
 @[simp, grind =] lemma evalEsakiaIso_apply (x : X) : evalEsakiaIso X x = evalSpectrum x := rfl
+
 @[simp, grind =] lemma evalEsakiaIso_symm_apply (P : HeytingSpectrum (ClopenUpperSet X)) :
     (evalEsakiaIso X).symm P = (evalOrderIso X).symm P := rfl
+
 @[simp, grind =] lemma toEsakiaHom_evalEsakiaIso :
     (evalEsakiaIso X).toEsakiaHom = evalEsakiaHom X := EsakiaHom.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma toEsakiaHom_evalEsakiaIso_symm :
     (evalEsakiaIso X).symm.toEsakiaHom = evalSymmEsakiaHom X := EsakiaHom.ext fun _ ↦ rfl
+
 @[grind =] lemma mem_evalEsakiaIso_symm_iff {P : HeytingSpectrum (ClopenUpperSet X)}
     {U : ClopenUpperSet X} : (evalEsakiaIso X).symm P ∈ U ↔ U ∈ P := by
   rw [← mem_evalSpectrum_iff, ← evalEsakiaIso_apply, EsakiaIso.apply_symm_apply]
@@ -232,8 +269,10 @@ def comapOrderIso (e : X ≃ₑ Y) : ClopenUpperSet Y ≃o ClopenUpperSet X wher
         change e (e.symm y) ∈ U₁; rwa [e.apply_symm_apply]
       have h₂ : e (e.symm y) ∈ U₂ := h h₁
       rwa [e.apply_symm_apply] at h₂, fun h _ hx ↦ h hx⟩
+
 @[simp, grind =] lemma comapOrderIso_apply (e : X ≃ₑ Y) (U : ClopenUpperSet Y) :
     comapOrderIso e U = comap e.toEsakiaHom U := rfl
+
 @[simp, grind =] lemma comapOrderIso_symm_apply (e : X ≃ₑ Y) (V : ClopenUpperSet X) :
     (comapOrderIso e).symm V = comap e.symm.toEsakiaHom V := rfl
 
@@ -302,17 +341,23 @@ def comap (f : HeytingHom A B) : EsakiaHom (HeytingSpectrum B) (HeytingSpectrum 
 
 lemma comap_def (f : HeytingHom A B) (P : HeytingSpectrum B) :
     ((comap f P : HeytingSpectrum A) : Set A) = f ⁻¹' (P : Set B) := rfl
+
 @[simp, grind =] lemma mem_comap_iff {f : HeytingHom A B} {P : HeytingSpectrum B} {a : A} :
     a ∈ comap f P ↔ f a ∈ P := Iff.rfl
+
 @[simp, grind =] lemma comap_id : comap (HeytingHom.id A) = EsakiaHom.id (HeytingSpectrum A) :=
   EsakiaHom.ext fun _ ↦ ext fun _ ↦ Iff.rfl
+
 @[simp, grind =] lemma comap_comp (g : HeytingHom B C) (f : HeytingHom A B) :
     comap (g.comp f) = (comap f).comp (comap g) := EsakiaHom.ext fun _ ↦ ext fun _ ↦ Iff.rfl
+
 @[simp, grind =] lemma preimage_basicOpen_comap (f : HeytingHom A B) (a : A) :
     comap f ⁻¹' basicOpen a = basicOpen (f a) := rfl
+
 @[simp, grind =] lemma comapHeytingHom_comap_toClopenUpperSet (f : HeytingHom A B) (a : A) :
     (comap f).comapHeytingHom (toClopenUpperSet a) = toClopenUpperSet (f a) :=
   SetLike.ext fun _ ↦ Iff.rfl
+
 @[grind =] lemma comapHeytingHom_comap_clopenUpperSetEquiv (f : HeytingHom A B) (a : A) :
     (comap f).comapHeytingHom (clopenUpperSetEquiv A a) = clopenUpperSetEquiv B (f a) :=
   SetLike.ext fun _ ↦ Iff.rfl
@@ -357,11 +402,13 @@ lemma ClopenUpperSet.comapEquiv_def :
 variable {X Y}
 @[simp, grind =] lemma ClopenUpperSet.comapEquiv_apply (f : EsakiaHom X Y) :
     ClopenUpperSet.comapEquiv X Y f = f.comapHeytingHom := rfl
+
 @[simp, grind =] lemma ClopenUpperSet.comapEquiv_symm_apply
     (ψ : HeytingHom (ClopenUpperSet Y) (ClopenUpperSet X)) (x : X) :
     (ClopenUpperSet.comapEquiv X Y).symm ψ x =
       (EsakiaSpace.evalOrderIso Y).symm
         (HeytingSpectrum.comap ψ (EsakiaSpace.evalSpectrum x)) := rfl
+
 @[simp, grind =] lemma ClopenUpperSet.comapHeytingHom_comapEquiv_symm
     (ψ : HeytingHom (ClopenUpperSet Y) (ClopenUpperSet X)) :
     ((ClopenUpperSet.comapEquiv X Y).symm ψ).comapHeytingHom = ψ :=
@@ -479,6 +526,7 @@ attribute [coe] EsakiaCat.carrier
 /-- Construct a bundled object of `EsakiaCat.{u}` from a carrier and its typeclass instances. -/
 abbrev of (X : Type u) [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [EsakiaSpace X] : EsakiaCat.{u} := ⟨X⟩
+
 theorem coe_of (X : Type u) [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [EsakiaSpace X] : (of X : Type u) = X := rfl
 
@@ -489,7 +537,9 @@ theorem coe_of (X : Type u) [PartialOrder X] [TopologicalSpace X] [CompactSpace 
 
 instance : Category EsakiaCat.{u} where
   Hom X Y := Hom X Y; id X := ⟨EsakiaHom.id X⟩; comp f g := ⟨g.hom'.comp f.hom'⟩
+
 instance : ConcreteCategory EsakiaCat.{u} (EsakiaHom · ·) where hom := Hom.hom'; ofHom := Hom.mk
+
 /-- Underlying `EsakiaHom` of a morphism in `EsakiaCat.{u}`. -/
 abbrev Hom.hom {X Y : EsakiaCat.{u}} (f : Hom X Y) : EsakiaHom X Y :=
   ConcreteCategory.hom (C := EsakiaCat.{u}) f
@@ -499,25 +549,34 @@ variable {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [CompactSpace X] [
   [PartialOrder Y] [TopologicalSpace Y] [CompactSpace Y] [EsakiaSpace Y]
 /-- Bundle an `EsakiaHom` as a morphism in `EsakiaCat.{u}`. -/
 abbrev ofHom (f : EsakiaHom X Y) : of X ⟶ of Y := ConcreteCategory.ofHom (C := EsakiaCat.{u}) f
+
 lemma hom_ofHom (f : EsakiaHom X Y) : (ofHom f).hom = f := rfl
+
 lemma ofHom_apply (f : EsakiaHom X Y) (x : X) : (ofHom f) x = f x := rfl
 end Morphisms
 
 @[ext] lemma ext {X Y : EsakiaCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[ext] lemma hom_ext {X Y : EsakiaCat.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g := Hom.ext hf
+
 lemma hom_id {X : EsakiaCat.{u}} : (𝟙 X : X ⟶ X).hom = EsakiaHom.id X := rfl
+
 lemma hom_comp {X Y Z : EsakiaCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 lemma ofHom_hom {X Y : EsakiaCat.{u}} (f : X ⟶ Y) : ofHom (Hom.hom f) = f := rfl
+
 instance : Inhabited EsakiaCat.{u} := ⟨of PUnit⟩
 
 /-- Construct a categorical isomorphism in `EsakiaCat.{u}` from an `EsakiaIso`. -/
 def Iso.mk {X Y : EsakiaCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
   hom := ofHom e.toEsakiaHom; inv := ofHom e.symm.toEsakiaHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x; inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 @[simp] lemma Iso.mk_hom {X Y : EsakiaCat.{u}} (e : X ≃ₑ Y) :
     (Iso.mk e).hom = ofHom e.toEsakiaHom := rfl
+
 @[simp] lemma Iso.mk_inv {X Y : EsakiaCat.{u}} (e : X ≃ₑ Y) :
     (Iso.mk e).inv = ofHom e.symm.toEsakiaHom := rfl
 
@@ -527,6 +586,7 @@ noncomputable def Iso.toEsakiaIso {X Y : EsakiaCat.{u}} (e : X ≅ Y) : X ≃ₑ
     ⟨fun x₁ x₂ h ↦ by
       have h' : (e.hom ≫ e.inv) x₁ = (e.hom ≫ e.inv) x₂ := congrArg (fun y ↦ e.inv y) h
       simpa using h', fun y ↦ ⟨e.inv y, by simp⟩⟩
+
 @[simp, grind =] lemma Iso.toEsakiaIso_apply {X Y : EsakiaCat.{u}} (e : X ≅ Y) (x : X) :
     Iso.toEsakiaIso e x = e.hom x := rfl
 
@@ -538,8 +598,10 @@ noncomputable def HeytAlg.toEsakiaCat : HeytAlg.{u}ᵒᵖ ⥤ EsakiaCat.{u} wher
   map f := EsakiaCat.ofHom (HeytingSpectrum.comap f.unop.hom)
   map_id _ := EsakiaCat.hom_ext HeytingSpectrum.comap_id
   map_comp _ _ := EsakiaCat.hom_ext (HeytingSpectrum.comap_comp _ _)
+
 @[simp] lemma HeytAlg.toEsakiaCat_obj (A : HeytAlg.{u}ᵒᵖ) :
     HeytAlg.toEsakiaCat.obj A = EsakiaCat.of (HeytingSpectrum A.unop) := rfl
+
 @[simp] lemma HeytAlg.toEsakiaCat_map {A B : HeytAlg.{u}ᵒᵖ} (f : A ⟶ B) :
     HeytAlg.toEsakiaCat.map f = EsakiaCat.ofHom (HeytingSpectrum.comap f.unop.hom) := rfl
 
@@ -549,8 +611,10 @@ def EsakiaCat.toHeytAlg : EsakiaCat.{u} ⥤ HeytAlg.{u}ᵒᵖ where
   map f := (HeytAlg.ofHom f.hom.comapHeytingHom).op
   map_id _ := Quiver.Hom.unop_inj (HeytAlg.hom_ext EsakiaHom.comapHeytingHom_id)
   map_comp _ _ := Quiver.Hom.unop_inj (HeytAlg.hom_ext (EsakiaHom.comapHeytingHom_comp _ _))
+
 @[simp] lemma EsakiaCat.toHeytAlg_obj (X : EsakiaCat.{u}) :
     EsakiaCat.toHeytAlg.obj X = Opposite.op (HeytAlg.of (ClopenUpperSet X)) := rfl
+
 @[simp] lemma EsakiaCat.toHeytAlg_map {X Y : EsakiaCat.{u}} (f : X ⟶ Y) :
     EsakiaCat.toHeytAlg.map f = (HeytAlg.ofHom f.hom.comapHeytingHom).op := rfl
 
@@ -635,6 +699,7 @@ def EsakiaCat.closedUpperSubspace (X : EsakiaCat.{u}) (s : Set X)
   let _ : CompactSpace s := isCompact_iff_compactSpace.mp hs_closed.isCompact
   let _ : EsakiaSpace s := EsakiaSpace.ofIsClosedUpper hs_closed hs_up
   of s
+
 lemma EsakiaCat.closedUpperSubspace_def (X : EsakiaCat.{u}) (s : Set X) (hs_closed : IsClosed s)
     (hs_up : IsUpperSet s) : (closedUpperSubspace X s hs_closed hs_up : Type u) = ↥s := rfl
 
@@ -645,8 +710,10 @@ def subtypeOfIsUpperSet {X : Type*} [Preorder X] [TopologicalSpace X] {s : Set X
     (hs : IsUpperSet s) : EsakiaHom s X where
   toFun := Subtype.val; monotone' _ _ h := h; continuous_toFun := continuous_subtype_val
   exists_map_eq_of_map_le' {x _} h := ⟨⟨_, hs h x.2⟩, h, rfl⟩
+
 lemma subtypeOfIsUpperSet_def {X : Type*} [Preorder X] [TopologicalSpace X] {s : Set X}
     (hs : IsUpperSet s) : ⇑(subtypeOfIsUpperSet hs) = Subtype.val := rfl
+
 @[simp, grind =] lemma subtypeOfIsUpperSet_apply {X : Type*} [Preorder X] [TopologicalSpace X]
     {s : Set X} (hs : IsUpperSet s) (x : s) : subtypeOfIsUpperSet hs x = x.1 := rfl
 
@@ -654,6 +721,7 @@ lemma subtypeOfIsUpperSet_def {X : Type*} [Preorder X] [TopologicalSpace X] {s :
 def subtypeOfIsClosedUpper (X : EsakiaCat.{u}) (s : Set X) (hs_closed : IsClosed s)
     (hs_up : IsUpperSet s) : EsakiaHom (EsakiaCat.closedUpperSubspace X s hs_closed hs_up) X :=
   subtypeOfIsUpperSet hs_up
+
 @[simp, grind =] lemma subtypeOfIsClosedUpper_apply (X : EsakiaCat.{u}) (s : Set X)
     (hs_closed : IsClosed s) (hs_up : IsUpperSet s)
     (x : EsakiaCat.closedUpperSubspace X s hs_closed hs_up) :
@@ -678,7 +746,9 @@ def inr : EsakiaHom Y (X ⊕ Y) where
     cases p with
     | inl _ => exact (Sum.not_inr_le_inl h).elim
     | inr y' => exact ⟨y', Sum.inr_le_inr_iff.mp h, rfl⟩
+
 @[simp, grind =] lemma inl_apply (x : X) : (inl (Y := Y)) x = Sum.inl x := rfl
+
 @[simp, grind =] lemma inr_apply (y : Y) : (inr (X := X)) y = Sum.inr y := rfl
 
 /-- Universal binary coproduct map `X ⊕ Y → Z` as an `EsakiaHom`. -/
@@ -692,8 +762,10 @@ def sumElim (f : EsakiaHom X Z) (g : EsakiaHom Y Z) : EsakiaHom (X ⊕ Y) Z wher
                exact ⟨Sum.inl x', Sum.inl_le_inl_iff.mpr hxx', rfl⟩
     | inr _ => obtain ⟨y', hyy', rfl⟩ := exists_map_eq_of_map_le g h
                exact ⟨Sum.inr y', Sum.inr_le_inr_iff.mpr hyy', rfl⟩
+
 @[simp, grind =] lemma sumElim_inl (f : EsakiaHom X Z) (g : EsakiaHom Y Z) (x : X) :
     sumElim f g (Sum.inl x) = f x := rfl
+
 @[simp, grind =] lemma sumElim_inr (f : EsakiaHom X Z) (g : EsakiaHom Y Z) (y : Y) :
     sumElim f g (Sum.inr y) = g y := rfl
 end Sum
@@ -707,6 +779,7 @@ def sigmaMk (i : ι) : EsakiaHom (X i) (Σ j, X j) where
   toFun := Sigma.mk i; monotone' _ _ h := Sigma.mk_le_mk_iff.mpr h
   continuous_toFun := continuous_sigmaMk
   exists_map_eq_of_map_le' {_ _} h := by cases h with | fiber _ _ x' hle => exact ⟨x', hle, rfl⟩
+
 @[simp, grind =] lemma sigmaMk_apply (i : ι) (x : X i) : sigmaMk (X := X) i x = ⟨i, x⟩ := rfl
 
 /-- Universal map `(Σ i, X i) → Z` induced by a family `f : ∀ i, EsakiaHom (X i) Z`. -/
@@ -717,8 +790,10 @@ def sigmaDesc (f : ∀ i, EsakiaHom (X i) Z) : EsakiaHom (Σ i, X i) Z where
   exists_map_eq_of_map_le' {p _} h := by
     obtain ⟨i, _⟩ := p; obtain ⟨x', hxx', rfl⟩ := exists_map_eq_of_map_le (f i) h
     exact ⟨⟨i, x'⟩, Sigma.mk_le_mk_iff.mpr hxx', rfl⟩
+
 @[simp, grind =] lemma sigmaDesc_apply (f : ∀ i, EsakiaHom (X i) Z) (i : ι) (x : X i) :
     sigmaDesc f ⟨i, x⟩ = f i x := rfl
+
 @[simp, grind =] lemma sigmaDesc_comp_sigmaMk (f : ∀ i, EsakiaHom (X i) Z) (i : ι) :
     (sigmaDesc f).comp (sigmaMk i) = f i := EsakiaHom.ext fun _ ↦ rfl
 end Sigma
@@ -807,11 +882,13 @@ def IsEsakiaCoproduct (X : ι → EsakiaCat.{u}) (Y : EsakiaCat.{u})
     (in_ : ∀ i, EsakiaHom (X i) Y) : Prop :=
   ∀ (Z : EsakiaCat.{u}) (f : ∀ i, EsakiaHom (X i) Z),
     ∃! g : EsakiaHom Y Z, ∀ i, g.comp (in_ i) = f i
+
 lemma isEsakiaCoproduct_def (X : ι → EsakiaCat.{u}) (Y : EsakiaCat.{u})
     (in_ : ∀ i, EsakiaHom (X i) Y) :
     IsEsakiaCoproduct X Y in_ =
       (∀ (Z : EsakiaCat.{u}) (f : ∀ i, EsakiaHom (X i) Z),
         ∃! g : EsakiaHom Y Z, ∀ i, g.comp (in_ i) = f i) := rfl
+
 @[simp, grind =] lemma isEsakiaCoproduct_iff {X : ι → EsakiaCat.{u}} {Y : EsakiaCat.{u}}
     {in_ : ∀ i, EsakiaHom (X i) Y} :
     IsEsakiaCoproduct X Y in_ ↔
@@ -861,10 +938,13 @@ variable {X : ι → EsakiaCat.{u}} {Y Z Y₁ Y₂ : EsakiaCat.{u}} {in_ : ∀ i
 /-- Universal comparison morphism `Y → Z` out of any categorical coproduct `(Y, in_)`. -/
 noncomputable def desc (h : IsEsakiaCoproduct X Y in_) (f : ∀ i, EsakiaHom (X i) Z) :
     EsakiaHom Y Z := (h Z f).choose
+
 @[simp] lemma desc_comp (h : IsEsakiaCoproduct X Y in_) (f : ∀ i, EsakiaHom (X i) Z) (i : ι) :
     (h.desc f).comp (in_ i) = f i := (h Z f).choose_spec.1 i
+
 @[simp] lemma desc_apply_in (h : IsEsakiaCoproduct X Y in_) (f : ∀ i, EsakiaHom (X i) Z) (i : ι)
     (x : X i) : h.desc f (in_ i x) = f i x := DFunLike.congr_fun (h.desc_comp f i) x
+
 lemma desc_unique (h : IsEsakiaCoproduct X Y in_) {f : ∀ i, EsakiaHom (X i) Z}
     {g : EsakiaHom Y Z} (hg : ∀ i, g.comp (in_ i) = f i) : g = h.desc f :=
   (h Z f).choose_spec.2 g hg
@@ -882,6 +962,7 @@ noncomputable def esakiaIso (h₁ : IsEsakiaCoproduct X Y₁ in₁)
     exact ⟨fun a b hab ↦ (DFunLike.congr_fun h₁₂ a).symm.trans
         ((congrArg (h₂.desc in₁) hab).trans (DFunLike.congr_fun h₁₂ b)),
       fun y ↦ ⟨h₂.desc in₁ y, DFunLike.congr_fun h₂₁ y⟩⟩
+
 @[simp, grind =] lemma esakiaIso_apply (h₁ : IsEsakiaCoproduct X Y₁ in₁)
     (h₂ : IsEsakiaCoproduct X Y₂ in₂) (y : Y₁) : h₁.esakiaIso h₂ y = h₁.desc in₂ y := rfl
 
@@ -893,6 +974,7 @@ namespace EsakiaCat
 of the direct product `∀ i, ClopenUpperSet (X i)`. -/
 noncomputable abbrev coprodObj (X : ι → EsakiaCat.{u}) : EsakiaCat.{u} :=
   EsakiaCat.of (HeytingSpectrum (∀ i, ClopenUpperSet (X i)))
+
 lemma coprodObj_def (X : ι → EsakiaCat.{u}) :
     coprodObj X = EsakiaCat.of (HeytingSpectrum (∀ i, ClopenUpperSet (X i))) := rfl
 
@@ -900,6 +982,7 @@ lemma coprodObj_def (X : ι → EsakiaCat.{u}) :
 noncomputable def coprodInj (X : ι → EsakiaCat.{u}) (i : ι) : EsakiaHom (X i) (coprodObj X) :=
   (HeytingSpectrum.comap (HeytingHom.eval (fun j ↦ ClopenUpperSet (X j)) i)).comp
     (EsakiaSpace.evalEsakiaHom (X i))
+
 @[simp, grind =] lemma mem_coprodInj_iff {X : ι → EsakiaCat.{u}} {i : ι} {x : X i}
     {U : ∀ j, ClopenUpperSet (X j)} : U ∈ coprodInj X i x ↔ x ∈ U i := Iff.rfl
 
@@ -924,9 +1007,11 @@ noncomputable def coprodClopenUpperSetOrderIso (X : ι → EsakiaCat.{u}) :
   map_rel_iff' {W₁ W₂} := by
     simp only [Equiv.coe_fn_mk]; rw [coprodInj_comap_eq_symm, coprodInj_comap_eq_symm]
     exact (HeytingSpectrum.clopenUpperSetEquiv (∀ i, ClopenUpperSet (X i))).symm.map_rel_iff'
+
 @[simp, grind =] lemma coprodClopenUpperSetOrderIso_apply (X : ι → EsakiaCat.{u})
     (W : ClopenUpperSet (coprodObj X)) (i : ι) :
     coprodClopenUpperSetOrderIso X W i = (coprodInj X i).comapHeytingHom W := rfl
+
 @[simp, grind =] lemma coprodClopenUpperSetOrderIso_symm_apply (X : ι → EsakiaCat.{u})
     (U : ∀ i, ClopenUpperSet (X i)) :
     (coprodClopenUpperSetOrderIso X).symm U =
@@ -941,6 +1026,7 @@ theorem isEsakiaCoproduct_coprodObj (X : ι → EsakiaCat.{u}) :
 noncomputable def coprodDesc {X : ι → EsakiaCat.{u}} {Z : EsakiaCat.{u}}
     (f : ∀ i, EsakiaHom (X i) Z) : EsakiaHom (coprodObj X) Z :=
   (isEsakiaCoproduct_coprodObj X).desc f
+
 @[simp, grind =] lemma coprodDesc_comp_coprodInj {X : ι → EsakiaCat.{u}} {Z : EsakiaCat.{u}}
     (f : ∀ i, EsakiaHom (X i) Z) (i : ι) :
     (coprodDesc f).comp (coprodInj X i) = f i := (isEsakiaCoproduct_coprodObj X).desc_comp f i
@@ -1010,6 +1096,7 @@ theorem isClosed_setOf_isMax {X : Type*} [Preorder X] [TopologicalSpace X] [Esak
 /-- In any preorder, the set of maximal elements is upward closed. -/
 theorem isUpperSet_setOf_isMax {X : Type*} [Preorder X] : IsUpperSet {x : X | IsMax x} :=
   fun _ _ hxy hx _ hyz ↦ (hx (hxy.trans hyz)).trans hxy
+
 @[simp, grind =] lemma max_le_iff_eq {X : Type*} [PartialOrder X] {x y : {z : X // IsMax z}} :
     x ≤ y ↔ x = y := ⟨fun h ↦ Subtype.ext (le_antisymm h (x.2 h)), fun h ↦ h ▸ le_rfl⟩
 
@@ -1029,8 +1116,10 @@ instance esakiaSpace_max {X : Type*} [PartialOrder X] [TopologicalSpace X] [Comp
 singleton `{r}` is open. -/
 def IsStronglyRooted (X : Type*) [PartialOrder X] [TopologicalSpace X] : Prop :=
   ∃ r : X, (∀ x : X, r ≤ x) ∧ IsOpen ({r} : Set X)
+
 lemma isStronglyRooted_def (X : Type*) [PartialOrder X] [TopologicalSpace X] :
     IsStronglyRooted X = ∃ r : X, (∀ x : X, r ≤ x) ∧ IsOpen ({r} : Set X) := rfl
+
 @[simp, grind =] lemma isStronglyRooted_iff {X : Type*} [PartialOrder X] [TopologicalSpace X] :
     IsStronglyRooted X ↔ ∃ r : X, (∀ x : X, r ≤ x) ∧ IsOpen ({r} : Set X) := Iff.rfl
 

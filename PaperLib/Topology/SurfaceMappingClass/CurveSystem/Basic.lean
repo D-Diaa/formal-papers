@@ -45,6 +45,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A subset `C ⊆ X` is a *simple closed curve* if it is homeomorphic to `Circle`. -/
 def IsSimpleClosedCurve (C : Set X) : Prop := Nonempty (Circle ≃ₜ C)
+
 /-- Characterization of `IsSimpleClosedCurve`. -/
 @[grind =] theorem isSimpleClosedCurve_iff {C : Set X} :
     IsSimpleClosedCurve C ↔ Nonempty (Circle ≃ₜ C) := Iff.rfl
@@ -84,6 +85,7 @@ def IsEssentialSimpleClosedCurve (C : Set X) : Prop :=
   IsSimpleClosedCurve C ∧
     ¬ ∃ x : X, (⟨Subtype.val, continuous_subtype_val⟩ : C(C, X)).Homotopic
       (ContinuousMap.const C x)
+
 /-- Characterization of `IsEssentialSimpleClosedCurve`. -/
 @[grind =] theorem isEssentialSimpleClosedCurve_iff {C : Set X} :
     IsEssentialSimpleClosedCurve C ↔
@@ -129,12 +131,15 @@ theorem not_isEssentialSimpleClosedCurve_of_simplyConnectedSpace [SimplyConnecte
 /-- The empty set is never a simple closed curve. -/
 theorem not_isSimpleClosedCurve_empty : ¬ IsSimpleClosedCurve (∅ : Set X) :=
   fun h ↦ Set.not_nonempty_empty h.nonempty
+
 /-- The empty set is never an essential simple closed curve. -/
 theorem not_isEssentialSimpleClosedCurve_empty : ¬ IsEssentialSimpleClosedCurve (∅ : Set X) :=
   fun h ↦ not_isSimpleClosedCurve_empty h.1
+
 /-- No singleton subset is a simple closed curve. -/
 theorem not_isSimpleClosedCurve_singleton (x : X) : ¬ IsSimpleClosedCurve ({x} : Set X) := by
   rintro ⟨φ⟩; exact Circle.neg_ne_self 1 (φ.injective (Subsingleton.elim (φ 1) (φ (-1)))).symm
+
 /-- No singleton subset is an essential simple closed curve. -/
 theorem not_isEssentialSimpleClosedCurve_singleton (x : X) :
     ¬ IsEssentialSimpleClosedCurve ({x} : Set X) :=
@@ -142,18 +147,22 @@ theorem not_isEssentialSimpleClosedCurve_singleton (x : X) :
 
 /-- The standard meridian circle $S^1 \times \{1\}$ inside `Circle × Circle`. -/
 noncomputable def torusMeridianCurve : Set (Circle × Circle) := Set.univ ×ˢ {(1 : Circle)}
+
 /-- Definitional unfolding of `torusMeridianCurve`. -/
 theorem torusMeridianCurve_def :
     torusMeridianCurve = (Set.univ ×ˢ {(1 : Circle)} : Set (Circle × Circle)) := rfl
+
 /-- Membership characterization for `torusMeridianCurve`. -/
 @[simp, grind =] theorem mem_torusMeridianCurve_iff {p : Circle × Circle} :
     p ∈ torusMeridianCurve ↔ p.2 = 1 := by simp [torusMeridianCurve]
 
 /-- The standard longitude circle $\{1\} \times S^1$ inside `Circle × Circle`. -/
 noncomputable def torusLongitudeCurve : Set (Circle × Circle) := {(1 : Circle)} ×ˢ Set.univ
+
 /-- Definitional unfolding of `torusLongitudeCurve`. -/
 theorem torusLongitudeCurve_def :
     torusLongitudeCurve = ({(1 : Circle)} ×ˢ Set.univ : Set (Circle × Circle)) := rfl
+
 /-- Membership characterization for `torusLongitudeCurve`. -/
 @[simp, grind =] theorem mem_torusLongitudeCurve_iff {p : Circle × Circle} :
     p ∈ torusLongitudeCurve ↔ p.1 = 1 := by simp [torusLongitudeCurve]
@@ -208,6 +217,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 `Φ.finalHomeomorph '' C₁ = C₂`. -/
 def IsAmbientlyIsotopicSet (C₁ C₂ : Set X) : Prop :=
   ∃ Φ : TauCeti.AmbientIsotopy X, Φ.finalHomeomorph '' C₁ = C₂
+
 /-- Characterization of `IsAmbientlyIsotopicSet`. -/
 @[grind =] theorem isAmbientlyIsotopicSet_iff {C₁ C₂ : Set X} :
     IsAmbientlyIsotopicSet C₁ C₂ ↔
@@ -297,6 +307,7 @@ noncomputable def congr (e : X ≃ₜ Y) : EssentialCurveClass X ≃ EssentialCu
 /-- Action of `EssentialCurveClass.congr` on curve representatives. -/
 @[simp, grind =] theorem congr_mk (e : X ≃ₜ Y) (C : Set X) (hC : IsEssentialSimpleClosedCurve C) :
     congr e (mk C hC) = mk (e '' C) (hC.image e) := rfl
+
 /-- Action of `(EssentialCurveClass.congr e).symm` on curve representatives. -/
 @[simp, grind =] theorem congr_symm_mk (e : X ≃ₜ Y) (C : Set Y)
     (hC : IsEssentialSimpleClosedCurve C) :
@@ -392,6 +403,7 @@ classes is the infimum of `(C₁ ∩ C₂).encard` over all representatives `C�
 noncomputable def geomIntersectionNum (α β : EssentialCurveClass X) : ℕ∞ :=
   ⨅ (C₁ : Set X) (_ : ∃ h₁, EssentialCurveClass.mk C₁ h₁ = α)
     (C₂ : Set X) (_ : ∃ h₂, EssentialCurveClass.mk C₂ h₂ = β), (C₁ ∩ C₂).encard
+
 /-- Definitional unfolding of `geomIntersectionNum`. -/
 theorem geomIntersectionNum_def (α β : EssentialCurveClass X) :
     geomIntersectionNum α β =
@@ -477,6 +489,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 noncomputable def curveGraphCongrIso (e : X ≃ₜ Y) : curveGraph X ≃g curveGraph Y where
   toEquiv := EssentialCurveClass.congr e
   map_rel_iff' := by intro α β; simp [(EssentialCurveClass.congr e).injective.ne_iff]
+
 /-- Application formula for `curveGraphCongrIso`. -/
 @[simp, grind =] theorem curveGraphCongrIso_apply (e : X ≃ₜ Y) (α : EssentialCurveClass X) :
     curveGraphCongrIso e α = EssentialCurveClass.congr e α := rfl
@@ -486,6 +499,7 @@ noncomputable def curveGraphSmulIso (g : Homeomorph.MappingClassGroup X) :
     curveGraph X ≃g curveGraph X where
   toEquiv := MulAction.toPerm g
   map_rel_iff' := by intro α β; simp
+
 /-- Application formula for `curveGraphSmulIso`. -/
 @[simp, grind =] theorem curveGraphSmulIso_apply (g : Homeomorph.MappingClassGroup X)
     (α : EssentialCurveClass X) : curveGraphSmulIso g α = g • α := rfl

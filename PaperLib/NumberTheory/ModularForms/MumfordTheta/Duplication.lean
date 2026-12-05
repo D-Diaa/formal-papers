@@ -120,26 +120,32 @@ private lemma summable_norm_theta11 (τ : ℍ) (z : ℂ) : Summable fun n : ℤ 
 
 private lemma neg_one_zpow_two_mul_complex (k : ℤ) : (-1 : ℂ) ^ (2 * k) = 1 := by
   rw [zpow_mul]; norm_num
+
 private lemma neg_one_zpow_two_mul_add_one_complex (k : ℤ) : (-1 : ℂ) ^ (2 * k + 1) = -1 := by
   rw [zpow_add₀ (by norm_num), neg_one_zpow_two_mul_complex]; norm_num
+
 private lemma neg_one_zpow_sub_complex (a b : ℤ) :
     (-1 : ℂ) ^ (a - b) = (-1 : ℂ) ^ a * (-1 : ℂ) ^ b := by
   have h : (-1 : ℂ) ^ (-b) = (-1 : ℂ) ^ b := by rw [zpow_neg, ← inv_zpow, inv_neg, inv_one]
   rw [sub_eq_add_neg, zpow_add₀ (by norm_num), h]
+
 private lemma cexp_theta01_factor (n : ℤ) :
     cexp (2 * π * Complex.I * (n : ℂ) * (1 / 2 : ℂ)) = (-1 : ℂ) ^ n := by
   rw [show 2 * π * Complex.I * (n : ℂ) * (1 / 2 : ℂ) = (n : ℂ) * (π * Complex.I) by ring,
     Complex.exp_int_mul, Complex.exp_pi_mul_I]
+
 private lemma cexp_theta01_term_eq (τ : ℍ) (z : ℂ) (n : ℤ) :
     cexp (π * Complex.I * (n : ℂ) ^ 2 * (τ : ℂ) + 2 * π * Complex.I * (n : ℂ) * (z + 1 / 2)) =
       (-1 : ℂ) ^ n *
         cexp (π * Complex.I * (n : ℂ) ^ 2 * (τ : ℂ) + 2 * π * Complex.I * (n : ℂ) * z) := by
   rw [mul_add, ← add_assoc, Complex.exp_add, cexp_theta01_factor]; ring
+
 private lemma cexp_theta11_factor (n : ℤ) :
     cexp (2 * π * Complex.I * ((n : ℂ) + 1 / 2) * (1 / 2 : ℂ)) = Complex.I * (-1 : ℂ) ^ n := by
   rw [show 2 * π * Complex.I * ((n : ℂ) + 1 / 2) * (1 / 2 : ℂ) =
       π / 2 * Complex.I + (n : ℂ) * (π * Complex.I) by ring,
     Complex.exp_add, Complex.exp_pi_div_two_mul_I, Complex.exp_int_mul, Complex.exp_pi_mul_I]
+
 private lemma cexp_theta11_term_eq (τ : ℍ) (z : ℂ) (n : ℤ) :
     cexp (π * Complex.I * ((n : ℂ) + 1 / 2) ^ 2 * (τ : ℂ) +
         2 * π * Complex.I * ((n : ℂ) + 1 / 2) * (z + 1 / 2)) =
@@ -612,6 +618,7 @@ private lemma tsum_int_split_pair {f : ℤ → ℂ} (hf : Summable f) :
   rw [← hnat.tsum_eq, hnat.summable.tsum_eq_zero_add]
   simp only [Nat.cast_zero, zero_add, neg_add_rev]
   congr 1; refine tsum_congr fun k ↦ ?_; congr 1; push_cast; ring_nf
+
 private lemma cexp_imag_linear_re (x y : ℂ) (hx : x.im = 0) :
     (2 * π * Complex.I * x * y).re = -2 * π * x.re * y.im := by
   set r : ℝ := x.re

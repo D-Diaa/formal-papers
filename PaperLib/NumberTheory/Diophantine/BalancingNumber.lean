@@ -87,6 +87,7 @@ theorem pellNumber_def (n : ℕ) :
   | succ k => cases k <;> rfl
 
 @[simp, grind =] theorem pellNumber_zero : pellNumber 0 = 0 := rfl
+
 @[simp, grind =] theorem pellNumber_one : pellNumber 1 = 1 := rfl
 
 @[simp, grind =]
@@ -95,6 +96,7 @@ theorem pellNumber_add_two (n : ℕ) :
 
 /-- The second standard Pell number $P_2 = 2$. -/
 @[grind =] theorem pellNumber_two : pellNumber 2 = 2 := rfl
+
 /-- The third standard Pell number $P_3 = 5$. -/
 @[grind =] theorem pellNumber_three : pellNumber 3 = 5 := rfl
 
@@ -541,7 +543,9 @@ theorem cobalancer_def (n : ℕ) :
     cobalancer n = (lucasCobalancingNumber n - (2 * cobalancingNumber n + 1)) / 2 := rfl
 
 @[simp, grind =] theorem balancingNumber_zero : balancingNumber 0 = 0 := rfl
+
 @[simp, grind =] theorem balancingNumber_one : balancingNumber 1 = 1 := rfl
+
 @[simp, grind =] theorem balancingNumber_two : balancingNumber 2 = 6 := rfl
 
 /-- First-order coupled step $B_{n+1} = 3 B_n + C_n$. -/
@@ -549,7 +553,9 @@ theorem balancingNumber_succ (n : ℕ) :
     balancingNumber (n + 1) = 3 * balancingNumber n + lucasBalancingNumber n := rfl
 
 @[simp, grind =] theorem lucasBalancingNumber_zero : lucasBalancingNumber 0 = 1 := rfl
+
 @[simp, grind =] theorem lucasBalancingNumber_one : lucasBalancingNumber 1 = 3 := rfl
+
 @[simp, grind =] theorem lucasBalancingNumber_two : lucasBalancingNumber 2 = 17 := rfl
 
 /-- First-order coupled step $C_{n+1} = 8 B_n + 3 C_n$. -/
@@ -597,8 +603,11 @@ theorem intCast_lucasBalancingNumber_add_two (n : ℕ) :
   linarith
 
 @[simp, grind =] theorem cobalancingNumber_zero : cobalancingNumber 0 = 0 := rfl
+
 @[simp, grind =] theorem cobalancingNumber_one : cobalancingNumber 1 = 0 := rfl
+
 @[simp, grind =] theorem cobalancingNumber_two : cobalancingNumber 2 = 2 := rfl
+
 @[simp, grind =] theorem cobalancingNumber_three : cobalancingNumber 3 = 14 := rfl
 
 /-- First-order coupled step $b_{n+2} = 3 b_{n+1} + c_{n+1} + 1$. -/
@@ -607,8 +616,11 @@ theorem cobalancingNumber_add_two_step (n : ℕ) :
       3 * cobalancingNumber (n + 1) + lucasCobalancingNumber (n + 1) + 1 := rfl
 
 @[simp, grind =] theorem lucasCobalancingNumber_zero : lucasCobalancingNumber 0 = 1 := rfl
+
 @[simp, grind =] theorem lucasCobalancingNumber_one : lucasCobalancingNumber 1 = 1 := rfl
+
 @[simp, grind =] theorem lucasCobalancingNumber_two : lucasCobalancingNumber 2 = 7 := rfl
+
 @[simp, grind =] theorem lucasCobalancingNumber_three : lucasCobalancingNumber 3 = 41 := rfl
 
 /-- First-order coupled step $c_{n+2} = 8 b_{n+1} + 3 c_{n+1} + 4$. -/

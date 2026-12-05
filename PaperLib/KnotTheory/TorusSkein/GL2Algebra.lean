@@ -102,25 +102,33 @@ variable (R : Type*) [CommRing R] (t : Rˣ)
 
 /-- Zero element of `GL2TorusSkein R t`. -/
 noncomputable instance instZero : Zero (GL2TorusSkein R t) := ⟨⟨0⟩⟩
+
 /-- Addition on `GL2TorusSkein R t`. -/
 noncomputable instance instAdd : Add (GL2TorusSkein R t) :=
   ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 /-- Negation on `GL2TorusSkein R t`. -/
 noncomputable instance instNeg : Neg (GL2TorusSkein R t) := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 /-- Subtraction on `GL2TorusSkein R t`. -/
 noncomputable instance instSub : Sub (GL2TorusSkein R t) :=
   ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 /-- Scalar multiplication on `GL2TorusSkein R t` inherited from `GL2TorusBasis →₀ R`. -/
 noncomputable instance instSMul {S : Type*} [SMul S (GL2TorusBasis →₀ R)] :
     SMul S (GL2TorusSkein R t) := ⟨fun s x ↦ ⟨s • x.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_zero : (0 : GL2TorusSkein R t).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add (x y : GL2TorusSkein R t) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_neg (x : GL2TorusSkein R t) :
     (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_sub (x y : GL2TorusSkein R t) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_smul {S : Type*} [SMul S (GL2TorusBasis →₀ R)]
     (s : S) (x : GL2TorusSkein R t) : (s • x).toFinsupp = s • x.toFinsupp := rfl
 
@@ -137,29 +145,37 @@ noncomputable instance instModule : Module R (GL2TorusSkein R t) :=
 /-- Canonical `R`-linear isomorphism `(GL2TorusBasis →₀ R) ≃ₗ[R] GL2TorusSkein R t`. -/
 noncomputable def ofFinsupp : (GL2TorusBasis →₀ R) ≃ₗ[R] GL2TorusSkein R t :=
   ⟨⟨⟨fun f ↦ ⟨f⟩, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, toFinsupp, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Definitional formula for `GL2TorusSkein.ofFinsupp`. -/
 theorem ofFinsupp_def (f : GL2TorusBasis →₀ R) : ofFinsupp R t f = ⟨f⟩ := by rfl
+
 @[simp, grind =] theorem toFinsupp_ofFinsupp (f : GL2TorusBasis →₀ R) :
     (ofFinsupp R t f).toFinsupp = f := by rfl
+
 @[simp, grind =] theorem ofFinsupp_symm_apply (x : GL2TorusSkein R t) :
     (ofFinsupp R t).symm x = x.toFinsupp := by rfl
 
 /-- The canonical Queffelec–Wedrich $T$-basis of `GL2TorusSkein R t`. -/
 noncomputable def basis : Module.Basis GL2TorusBasis R (GL2TorusSkein R t) :=
   Module.Basis.ofRepr (ofFinsupp R t).symm
+
 /-- Definitional formula for `GL2TorusSkein.basis`. -/
 theorem basis_def : basis R t = Module.Basis.ofRepr (ofFinsupp R t).symm := by rfl
+
 @[simp, grind =] theorem basis_apply (b : GL2TorusBasis) :
     basis R t b = ofFinsupp R t (Finsupp.single b (1 : R)) := by simp [basis]
+
 @[simp, grind =] theorem basis_repr (x : GL2TorusSkein R t) :
     (basis R t).repr x = x.toFinsupp := by simp [basis]
 
 /-- The exterior (2-labeled) torus generator $\wedge^{(r, s)} \in G_t(\mathbb{T})$. -/
 noncomputable def wedge (r s : ℤ) : GL2TorusSkein R t :=
   ofFinsupp R t (Finsupp.single (Sum.inl (r, s)) (1 : R))
+
 /-- Definitional formula for `GL2TorusSkein.wedge`. -/
 theorem wedge_def (r s : ℤ) :
     wedge R t r s = ofFinsupp R t (Finsupp.single (Sum.inl (r, s)) (1 : R)) := by rfl
+
 @[simp, grind =] theorem toFinsupp_wedge (r s : ℤ) :
     (wedge R t r s).toFinsupp = Finsupp.single (Sum.inl (r, s)) (1 : R) := by
   rw [wedge_def, toFinsupp_ofFinsupp]
@@ -222,8 +238,10 @@ theorem curveWedge_neg (m n r s : ℤ) :
 
 /-- The Queffelec–Wedrich $T$-basis curve element $(m, n)_T \in G_t(\mathbb{T})$. -/
 noncomputable def curve (m n : ℤ) : GL2TorusSkein R t := curveWedge R t m n 0 0
+
 /-- Definitional formula for `GL2TorusSkein.curve`. -/
 theorem curve_def (m n : ℤ) : curve R t m n = curveWedge R t m n 0 0 := by rfl
+
 /-- Degree-zero normalization $(0, 0)_T = 2 \wedge^{(0, 0)}$ in `GL2TorusSkein R t`. -/
 theorem curve_zero_zero : curve R t 0 0 = (2 : R) • wedge R t 0 0 :=
   curveWedge_zero_zero R t 0 0
@@ -576,12 +594,16 @@ theorem mulBilin_assoc (x y z : GL2TorusSkein R t) :
 
 /-- Multiplicative identity `1 = wedge R t 0 0` on `GL2TorusSkein R t`. -/
 noncomputable instance instOne : One (GL2TorusSkein R t) := ⟨wedge R t 0 0⟩
+
 /-- Queffelec–Wedrich multiplication on `GL2TorusSkein R t`. -/
 noncomputable instance instMul : Mul (GL2TorusSkein R t) := ⟨fun x y ↦ mulBilin R t x y⟩
+
 /-- Definitional equality identifying `1 : GL2TorusSkein R t` with `wedge R t 0 0`. -/
 theorem one_def : (1 : GL2TorusSkein R t) = wedge R t 0 0 := rfl
+
 /-- Identification of the zero exterior generator $\wedge^{(0, 0)}$ with `1`. -/
 @[simp, grind =] theorem wedge_zero_zero : wedge R t 0 0 = 1 := rfl
+
 /-- Definitional equality relating multiplication on `GL2TorusSkein R t` to `mulBilin`. -/
 theorem mul_def (x y : GL2TorusSkein R t) : x * y = mulBilin R t x y := rfl
 
@@ -1045,6 +1067,7 @@ unwrapping `MulOpposite` from `antiAct R t γ hdet`. -/
 noncomputable def antiMap (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (x : GL2TorusSkein R t) : GL2TorusSkein R t :=
   MulOpposite.unop (antiAct R t γ hdet x)
+
 /-- Definitional formula for `GL2TorusSkein.antiMap`. -/
 theorem antiMap_def (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1) (x : GL2TorusSkein R t) :
     antiMap R t γ hdet x = MulOpposite.unop (antiAct R t γ hdet x) := by rfl
@@ -1058,22 +1081,29 @@ noncomputable def antiMapLinear (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det
 
 @[simp, grind =] theorem antiMapLinear_apply (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (x : GL2TorusSkein R t) : antiMapLinear R t γ hdet x = antiMap R t γ hdet x := by rfl
+
 @[simp, grind =] theorem antiMap_mul (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (x y : GL2TorusSkein R t) :
     antiMap R t γ hdet (x * y) = antiMap R t γ hdet y * antiMap R t γ hdet x := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_one (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1) :
     antiMap R t γ hdet 1 = 1 := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_zero (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1) :
     antiMap R t γ hdet 0 = 0 := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_add (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (x y : GL2TorusSkein R t) :
     antiMap R t γ hdet (x + y) = antiMap R t γ hdet x + antiMap R t γ hdet y := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_smul (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (r : R) (x : GL2TorusSkein R t) :
     antiMap R t γ hdet (r • x) = r • antiMap R t γ hdet x := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_curve (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (m n : ℤ) : antiMap R t γ hdet (curve R t m n) =
       curve R t (γ 0 0 * m + γ 0 1 * n) (γ 1 0 * m + γ 1 1 * n) := by simp [antiMap]
+
 @[simp, grind =] theorem antiMap_wedge (γ : Matrix (Fin 2) (Fin 2) ℤ) (hdet : γ.det = -1)
     (r s : ℤ) : antiMap R t γ hdet (wedge R t r s) =
       wedge R t (γ 0 0 * r + γ 0 1 * s) (γ 1 0 * r + γ 1 1 * s) := by simp [antiMap]
@@ -1112,10 +1142,12 @@ $d$-th power of the primitive curve $(m/d, n/d)_T$ where $d = \gcd(m, n)$ (and e
 $(0, 0)$). -/
 noncomputable def stdCurve (m n : ℤ) : GL2TorusSkein R t :=
   curve R t (m / (Int.gcd m n : ℤ)) (n / (Int.gcd m n : ℤ)) ^ Int.gcd m n
+
 /-- Definitional formula for `GL2TorusSkein.stdCurve`. -/
 theorem stdCurve_def (m n : ℤ) :
     stdCurve R t m n =
       curve R t (m / (Int.gcd m n : ℤ)) (n / (Int.gcd m n : ℤ)) ^ Int.gcd m n := by rfl
+
 @[simp, grind =] theorem stdCurve_zero_zero : stdCurve R t 0 0 = 1 := by simp [stdCurve]
 
 /-- On any primitive slope $\gcd(a, b) = 1$, the standard curve agrees with the $T$-basis curve. -/

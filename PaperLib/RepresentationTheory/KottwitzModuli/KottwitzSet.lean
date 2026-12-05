@@ -68,22 +68,28 @@ variable (G : Type*) [Group G] (σ : G →* G)
 
 /-- Left `σ`-conjugation `(g, b) ↦ g * b * (σ g)⁻¹` on a group `G` equipped with `σ : G →* G`. -/
 def sigmaConj (g b : G) : G := g * b * (σ g)⁻¹
+
 variable {G σ} in
 theorem sigmaConj_def (g b : G) : sigmaConj G σ g b = g * b * (σ g)⁻¹ := rfl
+
 variable {G σ} in
 @[simp, grind =] theorem sigmaConj_one (b : G) : sigmaConj G σ 1 b = b := by simp [sigmaConj]
+
 variable {G σ} in
 @[simp, grind =] theorem sigmaConj_mul (g₁ g₂ b : G) :
     sigmaConj G σ (g₁ * g₂) b = sigmaConj G σ g₁ (sigmaConj G σ g₂ b) := by
   simp [sigmaConj, mul_assoc]
+
 variable {G σ} in
 @[simp, grind =] theorem sigmaConj_inv_sigmaConj (g b : G) :
     sigmaConj G σ g⁻¹ (sigmaConj G σ g b) = b := by
   rw [← sigmaConj_mul, inv_mul_cancel, sigmaConj_one]
+
 variable {G σ} in
 @[simp, grind =] theorem sigmaConj_sigmaConj_inv (g b : G) :
     sigmaConj G σ g (sigmaConj G σ g⁻¹ b) = b := by
   rw [← sigmaConj_mul, mul_inv_cancel, sigmaConj_one]
+
 variable {G σ} in
 /-- `sigmaConj G σ g b = b` if and only if `g * b = b * σ g`. -/
 theorem sigmaConj_eq_self_iff (g b : G) :
@@ -91,9 +97,11 @@ theorem sigmaConj_eq_self_iff (g b : G) :
 
 /-- The `σ`-conjugacy relation `b₁ ~ b₂ ↔ ∃ g : G, g * b₁ * (σ g)⁻¹ = b₂`. -/
 def SigmaConjRel (b₁ b₂ : G) : Prop := ∃ g : G, sigmaConj G σ g b₁ = b₂
+
 variable {G σ} in
 theorem sigmaConjRel_def (b₁ b₂ : G) :
     SigmaConjRel G σ b₁ b₂ = ∃ g : G, sigmaConj G σ g b₁ = b₂ := rfl
+
 variable {G σ} in
 @[simp, grind =] theorem sigmaConjRel_iff (b₁ b₂ : G) :
     SigmaConjRel G σ b₁ b₂ ↔ ∃ g : G, sigmaConj G σ g b₁ = b₂ := Iff.rfl
@@ -119,15 +127,20 @@ variable {σ₁ : G₁ →* G₁} {σ₂ : G₂ →* G₂} {σ₃ : G₃ →* G�
 
 /-- The canonical quotient map `G → B(G)` sending `b` to its `σ`-conjugacy class `[b]`. -/
 def mk (b : G) : KottwitzSet G σ := Quotient.mk (sigmaConjSetoid G σ) b
+
 theorem mk_def (b : G) : mk (G := G) (σ := σ) b = Quotient.mk (sigmaConjSetoid G σ) b := rfl
+
 /-- Surjectivity of `KottwitzSet.mk`. -/
 theorem mk_surjective : Function.Surjective (mk (G := G) (σ := σ)) := Quotient.mk_surjective
+
 @[simp, grind =] theorem mk_eq_mk_iff {b₁ b₂ : G} :
     mk (G := G) (σ := σ) b₁ = mk (G := G) (σ := σ) b₂ ↔ SigmaConjRel G σ b₁ b₂ :=
   Quotient.eq (r := sigmaConjSetoid G σ)
+
 @[simp, grind =] theorem mk_sigmaConj (g b : G) :
     mk (G := G) (σ := σ) (sigmaConj G σ g b) = mk (G := G) (σ := σ) b :=
   mk_eq_mk_iff.mpr ⟨g⁻¹, sigmaConj_inv_sigmaConj g b⟩
+
 /-- Induction principle for `KottwitzSet G σ`. -/
 @[elab_as_elim] theorem ind {motive : KottwitzSet G σ → Prop}
     (h : ∀ b : G, motive (mk b)) (x : KottwitzSet G σ) : motive x := Quotient.ind h x
@@ -138,14 +151,18 @@ def map (φ : G₁ →* G₂) (hφ : ∀ g, φ (σ₁ g) = σ₂ (φ g)) :
   Quotient.lift (fun b ↦ mk (G := G₂) (σ := σ₂) (φ b)) fun _ _ ⟨g, hg⟩ ↦
     mk_eq_mk_iff.mpr ⟨φ g, by
       rw [sigmaConj, ← hφ g, ← map_inv, ← map_mul, ← map_mul, ← sigmaConj_def, hg]⟩
+
 theorem map_def (φ : G₁ →* G₂) (hφ : ∀ g, φ (σ₁ g) = σ₂ (φ g)) (b : G₁) :
     map φ hφ (mk b) = mk (φ b) := rfl
+
 @[simp, grind =] theorem map_mk (φ : G₁ →* G₂) (hφ : ∀ g, φ (σ₁ g) = σ₂ (φ g)) (b : G₁) :
     map φ hφ (mk b) = mk (φ b) := rfl
+
 @[simp, grind =] theorem map_id (hσ : ∀ g : G, MonoidHom.id G (σ g) = σ (MonoidHom.id G g))
     (x : KottwitzSet G σ) :
     map (σ₁ := σ) (σ₂ := σ) (MonoidHom.id G) hσ x = x := by
   induction x using ind with | h _ => rfl
+
 theorem map_comp (φ : G₁ →* G₂) (hφ : ∀ g, φ (σ₁ g) = σ₂ (φ g))
     (ψ : G₂ →* G₃) (hψ : ∀ g, ψ (σ₂ g) = σ₃ (ψ g)) (x : KottwitzSet G₁ σ₁) :
     map ψ hψ (map φ hφ x) = map (ψ.comp φ) (fun g ↦ by simp [hφ, hψ]) x := by
@@ -160,8 +177,10 @@ def mapEquiv (e : G₁ ≃* G₂) (he : ∀ g, e (σ₁ g) = σ₂ (e g)) :
     rw [e.apply_symm_apply, he, e.apply_symm_apply]
   left_inv x := by induction x using ind with | h _ => simp
   right_inv y := by induction y using ind with | h _ => simp
+
 @[simp, grind =] theorem mapEquiv_mk (e : G₁ ≃* G₂) (he : ∀ g, e (σ₁ g) = σ₂ (e g)) (b : G₁) :
     mapEquiv e he (mk b) = mk (e b) := rfl
+
 @[simp, grind =] theorem mapEquiv_symm_mk (e : G₁ ≃* G₂) (he : ∀ g, e (σ₁ g) = σ₂ (e g)) (b : G₂) :
     (mapEquiv e he).symm (mk b) = mk (e.symm b) := rfl
 
@@ -171,9 +190,11 @@ def kottwitzInvariant {A : Type*} [CommGroup A] (v : G →* A)
     (hv : ∀ g, v (σ g) = v g) : KottwitzSet G σ → A :=
   Quotient.lift v fun _ _ ⟨g, hg⟩ ↦ by
     rw [← hg, sigmaConj, map_mul, map_mul, map_inv, hv g, mul_right_comm, mul_inv_cancel, one_mul]
+
 theorem kottwitzInvariant_def {A : Type*} [CommGroup A] (v : G →* A)
     (hv : ∀ g, v (σ g) = v g) (b : G) :
     kottwitzInvariant (G := G) (σ := σ) v hv (mk b) = v b := rfl
+
 @[simp, grind =] theorem kottwitzInvariant_mk {A : Type*} [CommGroup A] (v : G →* A)
     (hv : ∀ g, v (σ g) = v g) (b : G) :
     kottwitzInvariant (G := G) (σ := σ) v hv (mk b) = v b := rfl
@@ -191,10 +212,13 @@ variable {G σ}
 
 theorem sigmaCentralizer_def (b : G) :
     (sigmaCentralizer G σ b : Set G) = {g : G | sigmaConj G σ g b = b} := rfl
+
 @[simp, grind =] theorem mem_sigmaCentralizer_iff (b g : G) :
     g ∈ sigmaCentralizer G σ b ↔ sigmaConj G σ g b = b := Iff.rfl
+
 theorem mem_sigmaCentralizer_iff_mul_eq (b g : G) :
     g ∈ sigmaCentralizer G σ b ↔ g * b = b * σ g := sigmaConj_eq_self_iff g b
+
 theorem mem_sigmaCentralizer_one_iff (g : G) :
     g ∈ sigmaCentralizer G σ 1 ↔ σ g = g := by
   rw [mem_sigmaCentralizer_iff_mul_eq, mul_one, one_mul, eq_comm]
@@ -337,6 +361,7 @@ def sigmaCentralizerInnerTwistEquiv (σ : G →* G) (b' b : G) :
 @[simp, grind =] theorem coe_sigmaCentralizerInnerTwistEquiv (σ : G →* G) (b' b : G)
     (x : sigmaCentralizer G (sigmaInnerTwist σ b') (b * b'⁻¹)) :
     (sigmaCentralizerInnerTwistEquiv σ b' b x : G) = x.1 := rfl
+
 @[simp, grind =] theorem coe_sigmaCentralizerInnerTwistEquiv_symm (σ : G →* G) (b' b : G)
     (y : sigmaCentralizer G σ b) :
     ((sigmaCentralizerInnerTwistEquiv σ b' b).symm y : G) = y.1 := rfl
@@ -352,17 +377,21 @@ variable {G X π₁ : Type*} [Group G] {σ : G →* G}
 /-- The **Kottwitz dominance relation** `x' ≤ x ↔ κ x' = κ x ∧ ν x' ≤ ν x` on `B(G)`. -/
 def KottwitzLE [Preorder X] (ν : KottwitzSet G σ → X) (κ : KottwitzSet G σ → π₁)
     (x' x : KottwitzSet G σ) : Prop := κ x' = κ x ∧ ν x' ≤ ν x
+
 theorem kottwitzLE_def [Preorder X] (ν : KottwitzSet G σ → X) (κ : KottwitzSet G σ → π₁)
     (x' x : KottwitzSet G σ) : KottwitzLE ν κ x' x = (κ x' = κ x ∧ ν x' ≤ ν x) := rfl
+
 @[simp, grind =] theorem kottwitzLE_iff [Preorder X] (ν : KottwitzSet G σ → X)
     (κ : KottwitzSet G σ → π₁) (x' x : KottwitzSet G σ) :
     KottwitzLE ν κ x' x ↔ κ x' = κ x ∧ ν x' ≤ ν x := Iff.rfl
 
 theorem KottwitzLE.refl [Preorder X] (ν : KottwitzSet G σ → X) (κ : KottwitzSet G σ → π₁)
     (x : KottwitzSet G σ) : KottwitzLE ν κ x x := ⟨rfl, le_rfl⟩
+
 theorem KottwitzLE.trans [Preorder X] {ν : KottwitzSet G σ → X} {κ : KottwitzSet G σ → π₁}
     {x₁ x₂ x₃ : KottwitzSet G σ} (h₁₂ : KottwitzLE ν κ x₁ x₂) (h₂₃ : KottwitzLE ν κ x₂ x₃) :
     KottwitzLE ν κ x₁ x₃ := ⟨h₁₂.1.trans h₂₃.1, h₁₂.2.trans h₂₃.2⟩
+
 /-- Antisymmetry of `KottwitzLE` when `(ν, κ)` separates elements of `B(G)`. -/
 theorem KottwitzLE.antisymm [PartialOrder X] {ν : KottwitzSet G σ → X}
     {κ : KottwitzSet G σ → π₁} (hinj : Function.Injective fun x ↦ (ν x, κ x))
@@ -377,6 +406,7 @@ def kottwitzPartialOrder [PartialOrder X] (ν : KottwitzSet G σ → X) (κ : Ko
   le_refl := KottwitzLE.refl ν κ
   le_trans _ _ _ := KottwitzLE.trans
   le_antisymm _ _ := KottwitzLE.antisymm hinj
+
 /-- Unfolding of `(kottwitzPartialOrder ν κ hinj).le` to `KottwitzLE ν κ`. -/
 theorem kottwitzPartialOrder_le_iff [PartialOrder X] (ν : KottwitzSet G σ → X)
     (κ : KottwitzSet G σ → π₁) (hinj : Function.Injective fun x ↦ (ν x, κ x))
@@ -386,6 +416,7 @@ theorem kottwitzPartialOrder_le_iff [PartialOrder X] (ν : KottwitzSet G σ → 
 /-- An element `x ∈ B(G)` is **basic** when every `x' ≤ x` satisfies `ν x ≤ ν x'`. -/
 def IsKottwitzBasic [Preorder X] (ν : KottwitzSet G σ → X) (κ : KottwitzSet G σ → π₁)
     (x : KottwitzSet G σ) : Prop := ∀ x' : KottwitzSet G σ, KottwitzLE ν κ x' x → ν x ≤ ν x'
+
 theorem isKottwitzBasic_def [Preorder X] (ν : KottwitzSet G σ → X) (κ : KottwitzSet G σ → π₁)
     (x : KottwitzSet G σ) :
     IsKottwitzBasic ν κ x = ∀ x' : KottwitzSet G σ, KottwitzLE ν κ x' x → ν x ≤ ν x' := rfl
@@ -460,9 +491,11 @@ variable {G : Type*} [Group G]
 /-- A subset `S ⊆ G` is closed under `(M, L)`-double cosets when `M * S * L ⊆ S`. -/
 def IsDoubleCosetClosed (M L : Subgroup G) (S : Set G) : Prop :=
   ∀ ⦃m : G⦄, m ∈ M → ∀ ⦃s : G⦄, s ∈ S → ∀ ⦃l : G⦄, l ∈ L → m * s * l ∈ S
+
 theorem isDoubleCosetClosed_def (M L : Subgroup G) (S : Set G) :
     IsDoubleCosetClosed M L S =
       ∀ ⦃m : G⦄, m ∈ M → ∀ ⦃s : G⦄, s ∈ S → ∀ ⦃l : G⦄, l ∈ L → m * s * l ∈ S := rfl
+
 @[simp, grind =] theorem isDoubleCosetClosed_iff (M L : Subgroup G) (S : Set G) :
     IsDoubleCosetClosed M L S ↔
       ∀ ⦃m : G⦄, m ∈ M → ∀ ⦃s : G⦄, s ∈ S → ∀ ⦃l : G⦄, l ∈ L → m * s * l ∈ S := Iff.rfl
@@ -481,11 +514,14 @@ namespace DoubleCosetSubsetQuotient
 /-- Quotient projection `S → M \ S / L`. -/
 def mk (M L : Subgroup G) {S : Set G} (s : S) : DoubleCosetSubsetQuotient M L S :=
   Quotient.mk (doubleCosetSubsetSetoid M L S) s
+
 theorem mk_def (M L : Subgroup G) {S : Set G} (s : S) :
     mk M L s = Quotient.mk (doubleCosetSubsetSetoid M L S) s := rfl
+
 @[simp, grind =] theorem mk_eq_mk_iff {M L : Subgroup G} {S : Set G} {s₁ s₂ : S} :
     mk M L s₁ = mk M L s₂ ↔ DoubleCoset.mk M L s₁.1 = DoubleCoset.mk M L s₂.1 :=
   Quotient.eq.trans DoubleCoset.eq''.symm
+
 /-- Induction principle for `DoubleCosetSubsetQuotient M L S`. -/
 @[elab_as_elim] theorem ind {M L : Subgroup G} {S : Set G}
     {motive : DoubleCosetSubsetQuotient M L S → Prop}
@@ -500,6 +536,7 @@ def doubleCosetSubsetToAmbient {M L Q P : Subgroup G} (S : Set G) (hM : M ≤ Q)
   Quotient.lift (fun s : S ↦ DoubleCoset.mk Q P s.1) fun _ _ h ↦
     let ⟨m, hm, l, hl, hml⟩ := DoubleCoset.rel_iff.mp h
     DoubleCoset.eq.mpr ⟨m, hM hm, l, hL hl, hml⟩
+
 @[simp, grind =] theorem doubleCosetSubsetToAmbient_mk {M L Q P : Subgroup G} (S : Set G)
     (hM : M ≤ Q) (hL : L ≤ P) (s : S) :
     doubleCosetSubsetToAmbient S hM hL (DoubleCosetSubsetQuotient.mk M L s) =
@@ -612,23 +649,30 @@ variable {Γ G}
 instance instFunLike : FunLike (H1Cocycle Γ G) Γ G where
   coe := toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[simp, grind =] theorem coe_mk (f : Γ → G) (hf : ∀ γ₁ γ₂, f (γ₁ * γ₂) = f γ₁ * (γ₁ • f γ₂)) :
     ⇑(⟨f, hf⟩ : H1Cocycle Γ G) = f := rfl
+
 theorem map_mul (c : H1Cocycle Γ G) (γ₁ γ₂ : Γ) :
     c (γ₁ * γ₂) = c γ₁ * (γ₁ • c γ₂) := c.map_mul' γ₁ γ₂
+
 @[simp, grind =] theorem map_one (c : H1Cocycle Γ G) : c 1 = 1 := by simpa using c.map_mul 1 1
+
 @[simp, grind =] theorem map_inv (c : H1Cocycle Γ G) (γ : Γ) : c γ⁻¹ = γ⁻¹ • (c γ)⁻¹ := by
   have h := c.map_mul γ⁻¹ γ
   rw [inv_mul_cancel, map_one, eq_comm, mul_eq_one_iff_eq_inv] at h
   rw [h, smul_inv']
 
 instance instOne : One (H1Cocycle Γ G) := ⟨⟨fun _ ↦ 1, fun _ _ ↦ by simp⟩⟩
+
 instance instInhabited : Inhabited (H1Cocycle Γ G) := ⟨1⟩
+
 @[simp, grind =] theorem one_apply (γ : Γ) : (1 : H1Cocycle Γ G) γ = 1 := rfl
 
 /-- Two `1`-cocycles `c₁, c₂ : Γ → G` are **cohomologous** when `c₂ γ = g⁻¹ * c₁ γ * (γ • g)`. -/
 def Cohomologous (c₁ c₂ : H1Cocycle Γ G) : Prop :=
   ∃ g : G, ∀ γ : Γ, c₂ γ = g⁻¹ * c₁ γ * (γ • g)
+
 @[simp, grind =] theorem cohomologous_iff (c₁ c₂ : H1Cocycle Γ G) :
     Cohomologous c₁ c₂ ↔ ∃ g : G, ∀ γ : Γ, c₂ γ = g⁻¹ * c₁ γ * (γ • g) := Iff.rfl
 
@@ -646,6 +690,7 @@ def map {H : Type*} [Group H] [MulDistribMulAction Γ H] (φ : G →* H)
     (hφ : ∀ (γ : Γ) (g : G), φ (γ • g) = γ • φ g) (c : H1Cocycle Γ G) : H1Cocycle Γ H where
   toFun γ := φ (c γ)
   map_mul' γ₁ γ₂ := by rw [c.map_mul, _root_.map_mul, hφ]
+
 @[simp, grind =] theorem map_apply {H : Type*} [Group H] [MulDistribMulAction Γ H] (φ : G →* H)
     (hφ : ∀ (γ : Γ) (g : G), φ (γ • g) = γ • φ g) (c : H1Cocycle Γ G) (γ : Γ) :
     c.map φ hφ γ = φ (c γ) := rfl
@@ -661,15 +706,22 @@ variable {Γ G}
 
 /-- Class `[c] ∈ H¹(Γ, G)` of a `1`-cocycle `c`. -/
 def mk (c : H1Cocycle Γ G) : H1Quotient Γ G := Quotient.mk (H1Cocycle.setoid Γ G) c
+
 theorem mk_def (c : H1Cocycle Γ G) : mk c = Quotient.mk (H1Cocycle.setoid Γ G) c := rfl
+
 instance instOne : One (H1Quotient Γ G) := ⟨mk 1⟩
+
 instance instInhabited : Inhabited (H1Quotient Γ G) := ⟨1⟩
+
 @[simp, grind =] theorem mk_one : mk (1 : H1Cocycle Γ G) = 1 := rfl
+
 @[simp, grind =] theorem mk_eq_mk_iff {c₁ c₂ : H1Cocycle Γ G} :
     mk c₁ = mk c₂ ↔ H1Cocycle.Cohomologous c₁ c₂ := Quotient.eq
+
 theorem mk_eq_one_iff {c : H1Cocycle Γ G} :
     mk c = 1 ↔ ∃ g : G, ∀ γ : Γ, c γ = g⁻¹ * (γ • g) := by
   rw [← mk_one, eq_comm, mk_eq_mk_iff, H1Cocycle.cohomologous_iff]; simp
+
 /-- Induction principle for `H1Quotient Γ G`. -/
 @[elab_as_elim] theorem ind {motive : H1Quotient Γ G → Prop}
     (h : ∀ c : H1Cocycle Γ G, motive (mk c)) (x : H1Quotient Γ G) : motive x := Quotient.ind h x
@@ -681,9 +733,11 @@ def map {H : Type*} [Group H] [MulDistribMulAction Γ H] (φ : G →* H)
     mk_eq_mk_iff.mpr ⟨φ g, fun γ ↦ by
       rw [H1Cocycle.map_apply, hg γ, _root_.map_mul, _root_.map_mul, _root_.map_inv, hφ,
         H1Cocycle.map_apply]⟩
+
 @[simp, grind =] theorem map_mk {H : Type*} [Group H] [MulDistribMulAction Γ H] (φ : G →* H)
     (hφ : ∀ (γ : Γ) (g : G), φ (γ • g) = γ • φ g) (c : H1Cocycle Γ G) :
     map φ hφ (mk c) = mk (c.map φ hφ) := rfl
+
 @[simp, grind =] theorem map_one {H : Type*} [Group H] [MulDistribMulAction Γ H] (φ : G →* H)
     (hφ : ∀ (γ : Γ) (g : G), φ (γ • g) = γ • φ g) : map φ hφ 1 = 1 := by
   rw [← mk_one, map_mk]; exact congrArg mk (DFunLike.ext _ _ fun _ ↦ _root_.map_one φ)

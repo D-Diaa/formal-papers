@@ -63,6 +63,7 @@ section TypeBCarrier
 variable (K : Type u) [Field K]
 
 private abbrev bZero (m : ℕ) : Fin (DynkinType.B (m + 1)).rank := ⟨0, by simp⟩
+
 private abbrev bLast (m : ℕ) : Fin (DynkinType.B (m + 1)).rank := ⟨m, by simp⟩
 
 private lemma typeB_hself {l : ℕ} (ht : (DynkinType.B l).Valid)

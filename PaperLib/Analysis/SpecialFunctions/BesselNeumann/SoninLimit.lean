@@ -716,6 +716,7 @@ private lemma tendsto_inv_log_mul_integral_exp_neg_div :
 /-! ### Order-zero Sonin limit via monotonicity and Laplace comparison -/
 
 private def besselU0 (y : ℝ) : ℝ := √y * besselJ 0 y
+
 private def besselU0' (y : ℝ) : ℝ := 1 / (2 * √y) * besselJ 0 y + √y * deriv (besselJ 0) y
 
 private lemma hasDerivAt_besselU0 {x : ℝ} (hx : 0 < x) : HasDerivAt besselU0 (besselU0' x) x := by

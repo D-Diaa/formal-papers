@@ -46,6 +46,7 @@ def MemDomainHk (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (u : EuclideanSpace ℝ (Fin 3) → ℝ) : Prop :=
   ∃ (hΩ : IsOpen Ω) (U : Wkp volume ⟨Ω, hΩ⟩ 2 k),
     (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u
+
 /-- Zero-boundary membership $u \in H_0^k(\Omega)$ via `TauCeti.wkp0Submodule`. -/
 def MemDomainH0k (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (u : EuclideanSpace ℝ (Fin 3) → ℝ) : Prop :=
@@ -58,32 +59,40 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin 3))} {k : ℕ} {u v : EuclideanSpace
 @[simp, grind =] theorem memDomainHk_iff : MemDomainHk Ω k u ↔
     ∃ (hΩ : IsOpen Ω) (U : Wkp volume ⟨Ω, hΩ⟩ 2 k),
       (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u := Iff.rfl
+
 /-- Characterization of `MemDomainH0k` via a `wkp0Submodule` representative matching $u$ a.e. on
 $\Omega$. -/
 @[simp, grind =] theorem memDomainH0k_iff : MemDomainH0k Ω k u ↔
     ∃ (hΩ : IsOpen Ω) (U : Wkp volume ⟨Ω, hΩ⟩ 2 k), U ∈ wkp0Submodule volume ⟨Ω, hΩ⟩ 2 k ∧
       (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u := Iff.rfl
+
 /-- Characterization of `MemDomainHk` when $\Omega$ is already known to be open. -/
 theorem memDomainHk_iff_of_isOpen (hΩ : IsOpen Ω) : MemDomainHk Ω k u ↔
     ∃ U : Wkp volume ⟨Ω, hΩ⟩ 2 k,
       (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u :=
   ⟨fun ⟨_, U, hU⟩ ↦ ⟨U, hU⟩, fun ⟨U, hU⟩ ↦ ⟨hΩ, U, hU⟩⟩
+
 /-- Characterization of `MemDomainH0k` when $\Omega$ is already known to be open. -/
 theorem memDomainH0k_iff_of_isOpen (hΩ : IsOpen Ω) : MemDomainH0k Ω k u ↔
     ∃ U : Wkp volume ⟨Ω, hΩ⟩ 2 k, U ∈ wkp0Submodule volume ⟨Ω, hΩ⟩ 2 k ∧
       (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u :=
   ⟨fun ⟨_, U, hU⟩ ↦ ⟨U, hU⟩, fun ⟨U, hU⟩ ↦ ⟨hΩ, U, hU⟩⟩
+
 /-- Inclusion $H_0^k(\Omega) \subseteq H^k(\Omega)$. -/
 theorem MemDomainH0k.memDomainHk (hu : MemDomainH0k Ω k u) : MemDomainHk Ω k u :=
   let ⟨hΩ, U, _, hU⟩ := hu; ⟨hΩ, U, hU⟩
+
 /-- Any witness of `MemDomainHk Ω k u` certifies that $\Omega$ is open. -/
 theorem MemDomainHk.isOpen (hu : MemDomainHk Ω k u) : IsOpen Ω := hu.1
+
 /-- Almost-everywhere congruence of `MemDomainHk` on $\Omega$. -/
 theorem MemDomainHk.congr_ae (hu : MemDomainHk Ω k u) (huv : u =ᵐ[volume.restrict Ω] v) :
     MemDomainHk Ω k v := let ⟨hΩ, U, hU⟩ := hu; ⟨hΩ, U, hU.trans huv⟩
+
 /-- Almost-everywhere congruence of `MemDomainH0k` on $\Omega$. -/
 theorem MemDomainH0k.congr_ae (hu : MemDomainH0k Ω k u) (huv : u =ᵐ[volume.restrict Ω] v) :
     MemDomainH0k Ω k v := let ⟨hΩ, U, hU0, hU⟩ := hu; ⟨hΩ, U, hU0, hU.trans huv⟩
+
 private lemma exists_lowerOrder_le {Omega : Opens (EuclideanSpace ℝ (Fin 3))} {k₁ k₂ : ℕ}
     (hk : k₁ ≤ k₂) (U : Wkp volume Omega 2 k₂) :
     ∃ V : Wkp volume Omega 2 k₁, Wkp.value k₁ V = Wkp.value k₂ U ∧ ‖V‖ ≤ ‖U‖ := by
@@ -91,41 +100,51 @@ private lemma exists_lowerOrder_le {Omega : Opens (EuclideanSpace ℝ (Fin 3))} 
   | refl => exact ⟨U, rfl, le_rfl⟩
   | @step m _ ih => obtain ⟨V, hV, hN⟩ := ih (Wkp.lowerOrder m U); exact
       ⟨V, hV.trans (Wkp.value_succ m U).symm, hN.trans (Wkp.norm_lowerOrder_le m U)⟩
+
 /-- Sobolev order monotonicity: $k_1 \le k_2$ gives $H^{k_2}(\Omega) \subseteq H^{k_1}(\Omega)$. -/
 theorem MemDomainHk.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (hu : MemDomainHk Ω k₂ u) :
     MemDomainHk Ω k₁ u :=
   let ⟨hΩ, U, hU⟩ := hu; let ⟨V, hV, _⟩ := exists_lowerOrder_le hk U; ⟨hΩ, V, by rwa [hV]⟩
+
 /-- Closure of $H^k(\Omega)$ under pointwise addition. -/
 theorem MemDomainHk.add (hu : MemDomainHk Ω k u) (hv : MemDomainHk Ω k v) :
     MemDomainHk Ω k (u + v) := let ⟨hΩ, U, hU⟩ := hu; let ⟨_, V, hV⟩ := hv
   ⟨hΩ, U + V, by rw [Wkp.value_add]; exact (Lp.coeFn_add _ _).trans (hU.add hV)⟩
+
 /-- Closure of $H^k(\Omega)$ under real scalar multiplication. -/
 theorem MemDomainHk.smul (c : ℝ) (hu : MemDomainHk Ω k u) : MemDomainHk Ω k (c • u) :=
   let ⟨hΩ, U, hU⟩ := hu
   ⟨hΩ, c • U, by rw [Wkp.value_smul]; exact (Lp.coeFn_smul c _).trans (hU.const_smul c)⟩
+
 /-- Closure of $H^k(\Omega)$ under pointwise negation. -/
 theorem MemDomainHk.neg (hu : MemDomainHk Ω k u) : MemDomainHk Ω k (-u) := by
   rw [show -u = (-1 : ℝ) • u by ext x; simp]; exact hu.smul (-1)
+
 /-- Closure of $H^k(\Omega)$ under pointwise subtraction. -/
 theorem MemDomainHk.sub (hu : MemDomainHk Ω k u) (hv : MemDomainHk Ω k v) :
     MemDomainHk Ω k (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 /-- The zero function belongs to $H^k(\Omega)$ on every open set $\Omega$. -/
 theorem memDomainHk_zero_fun (hΩ : IsOpen Ω) (k : ℕ) : MemDomainHk Ω k 0 :=
   ⟨hΩ, 0, by rw [← Wkp.valueL_apply, map_zero]; exact Lp.coeFn_zero ℝ 2 _⟩
+
 /-- The zero function belongs to $H_0^k(\Omega)$ on every open set $\Omega$. -/
 theorem memDomainH0k_zero_fun (hΩ : IsOpen Ω) (k : ℕ) : MemDomainH0k Ω k 0 :=
   ⟨hΩ, 0, Submodule.zero_mem _, by rw [← Wkp.valueL_apply, map_zero]; exact Lp.coeFn_zero ℝ 2 _⟩
+
 /-- Order-zero Sobolev membership $H^0(\Omega)$ coincides with $L^2(\Omega)$ on open $\Omega$. -/
 theorem memDomainHk_zero_iff_memLp (hΩ : IsOpen Ω) :
     MemDomainHk Ω 0 u ↔ MemLp u 2 (volume.restrict Ω) :=
   ⟨fun ⟨_, U, hU⟩ ↦ (Lp.memLp (Wkp.value 0 U)).ae_eq hU,
    fun hu ↦ ⟨hΩ, hu.toLp u, by simpa only [Wkp.value_zero] using hu.coeFn_toLp⟩⟩
+
 /-- Every globally smooth function belongs to $H^k(\Omega)$ on any bounded open $\Omega$. -/
 theorem memDomainHk_of_contDiff_of_isBounded (hΩ : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     (k : ℕ) (hu : ContDiff ℝ ∞ u) : MemDomainHk Ω k u :=
   let ⟨U, hU⟩ := Wkp.exists_value_ae_eq_of_contDiffOn_of_isCompact (mu := volume)
     (Omega := ⟨Ω, hΩ⟩) (p := 2) k isOpen_univ (hu.contDiffOn.of_le (by simp))
     hbdd.isCompact_closure subset_closure (subset_univ _); ⟨hΩ, U, hU⟩
+
 /-- Every smooth function compactly supported inside an open set $\Omega$ belongs to
 $H_0^k(\Omega)$. -/
 theorem memDomainH0k_of_contDiff_hasCompactSupport (hΩ : IsOpen Ω) (k : ℕ)
@@ -148,6 +167,7 @@ variable (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ) (u : EuclideanSpace �
 theorem domainHkNormSq_def : domainHkNormSq Ω k u = by
     classical exact if h : MemDomainHk Ω k u then
       ‖Classical.choose (Classical.choose_spec (memDomainHk_iff.mp h))‖ ^ 2 else 0 := rfl
+
 /-- Nonnegativity of `domainHkNormSq`. -/
 theorem domainHkNormSq_nonneg : 0 ≤ domainHkNormSq Ω k u := by
   classical rw [domainHkNormSq_def]; split_ifs; exacts [sq_nonneg _, le_rfl]
@@ -157,6 +177,7 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin 3))} {k : ℕ} {u v : EuclideanSpace
 /-- Totalized junk-value guard: `domainHkNormSq Ω k u = 0` whenever $u \notin H^k(\Omega)$. -/
 theorem domainHkNormSq_of_not_memDomainHk (hu : ¬ MemDomainHk Ω k u) :
     domainHkNormSq Ω k u = 0 := by classical rw [domainHkNormSq_def]; simp only [hu, ↓reduceDIte]
+
 /-- Identification of `domainHkNormSq Ω k u` with $\|U\|^2$ for any `Wkp` representative $U$. -/
 theorem domainHkNormSq_eq_norm_sq {hΩ : IsOpen Ω} (U : Wkp volume ⟨Ω, hΩ⟩ 2 k)
     (hU : (Wkp.value k U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u) :
@@ -165,6 +186,7 @@ theorem domainHkNormSq_eq_norm_sq {hΩ : IsOpen Ω} (U : Wkp volume ⟨Ω, hΩ�
   rw [domainHkNormSq_def]; simp only [hm, ↓reduceDIte]
   exact congrArg (fun W : Wkp volume ⟨Ω, hΩ⟩ 2 k ↦ ‖W‖ ^ 2) <| Wkp.ext k (Lp.ext
     ((Classical.choose_spec (Classical.choose_spec (memDomainHk_iff.mp hm))).trans hU.symm))
+
 /-- Almost-everywhere congruence of `domainHkNormSq` on $\Omega$. -/
 theorem domainHkNormSq_congr_ae (huv : u =ᵐ[volume.restrict Ω] v) :
     domainHkNormSq Ω k u = domainHkNormSq Ω k v := by
@@ -173,6 +195,7 @@ theorem domainHkNormSq_congr_ae (huv : u =ᵐ[volume.restrict Ω] v) :
       domainHkNormSq_eq_norm_sq U (hU.trans huv)]
   · exact (domainHkNormSq_of_not_memDomainHk hu).trans
       (domainHkNormSq_of_not_memDomainHk fun hv ↦ hu (hv.congr_ae huv.symm)).symm
+
 /-- The squared $H^k(\Omega)$ norm of the zero function vanishes. -/
 @[simp] theorem domainHkNormSq_zero_fun (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ) :
     domainHkNormSq Ω k 0 = 0 := by
@@ -180,6 +203,7 @@ theorem domainHkNormSq_congr_ae (huv : u =ᵐ[volume.restrict Ω] v) :
   · rw [domainHkNormSq_eq_norm_sq (hΩ := hΩ) 0 (by
       rw [← Wkp.valueL_apply, map_zero]; exact Lp.coeFn_zero ℝ 2 _)]; simp
   · exact domainHkNormSq_of_not_memDomainHk fun h ↦ hΩ h.isOpen
+
 /-- Order monotonicity $\|u\|_{H^{k_1}(\Omega)}^2 \le \|u\|_{H^{k_2}(\Omega)}^2$ for $k_1 \le k_2$
 and $u \in H^{k_2}(\Omega)$. -/
 theorem domainHkNormSq_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (hu : MemDomainHk Ω k₂ u) :
@@ -187,6 +211,7 @@ theorem domainHkNormSq_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (hu : MemDoma
   obtain ⟨_, U, hU⟩ := hu; obtain ⟨V, hV, hN⟩ := exists_lowerOrder_le hk U
   rw [domainHkNormSq_eq_norm_sq V (by rwa [hV]), domainHkNormSq_eq_norm_sq U hU]
   exact pow_le_pow_left₀ (norm_nonneg _) hN 2
+
 /-- Quadratic scaling $\|c u\|_{H^k(\Omega)}^2 = c^2 \|u\|_{H^k(\Omega)}^2$. -/
 theorem domainHkNormSq_smul (c : ℝ) :
     domainHkNormSq Ω k (c • u) = c ^ 2 * domainHkNormSq Ω k u := by
@@ -198,9 +223,11 @@ theorem domainHkNormSq_smul (c : ℝ) :
         norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
     · rw [domainHkNormSq_of_not_memDomainHk hu,
         domainHkNormSq_of_not_memDomainHk fun h ↦ hu (by simpa [hc] using h.smul c⁻¹), mul_zero]
+
 /-- Invariance of `domainHkNormSq` under negation. -/
 @[simp] theorem domainHkNormSq_neg : domainHkNormSq Ω k (-u) = domainHkNormSq Ω k u := by
   rw [show -u = (-1 : ℝ) • u by ext x; simp, domainHkNormSq_smul]; norm_num
+
 /-- Quasi-triangle inequality $\|u + v\|_{H^k}^2 \le 2\|u\|_{H^k}^2 + 2\|v\|_{H^k}^2$ on
 $H^k(\Omega)$. -/
 theorem domainHkNormSq_add_le (hu : MemDomainHk Ω k u) (hv : MemDomainHk Ω k v) :
@@ -209,6 +236,7 @@ theorem domainHkNormSq_add_le (hu : MemDomainHk Ω k u) (hv : MemDomainHk Ω k v
   rw [domainHkNormSq_eq_norm_sq U hU, domainHkNormSq_eq_norm_sq V hV, domainHkNormSq_eq_norm_sq
     (U + V) (by rw [Wkp.value_add]; exact (Lp.coeFn_add _ _).trans (hU.add hV))]
   nlinarith [pow_le_pow_left₀ (norm_nonneg (U + V)) (norm_add_le U V) 2, sq_nonneg (‖U‖ - ‖V‖)]
+
 /-- At order $k = 0$, `domainHkNormSq Ω 0 u` equals the $L^2(\Omega)$ integral
 $\int_\Omega u(x)^2\,dx$ for $u \in L^2(\Omega)$ on open $\Omega$. -/
 theorem domainHkNormSq_zero_eq_setIntegral_sq (hΩ : IsOpen Ω)
@@ -234,10 +262,12 @@ theorem weakPartialDeriv_def (Ω : Set (EuclideanSpace ℝ (Fin 3))) (j : Fin 3)
     classical exact if h : MemDomainHk Ω 1 u then
       ⇑((EuclideanSpace.proj (𝕜 := ℝ) j).compLp (Wkp.iteratedGradient 0
         (Classical.choose (Classical.choose_spec (memDomainHk_iff.mp h))))) else 0 := rfl
+
 /-- Totalized junk-value guard: `weakPartialDeriv Ω j u = 0` whenever $u \notin H^1(\Omega)$. -/
 theorem weakPartialDeriv_of_not_memDomainHk (j : Fin 3) (hu : ¬ MemDomainHk Ω 1 u) :
     weakPartialDeriv Ω j u = 0 := by
   classical rw [weakPartialDeriv_def]; simp only [hu, ↓reduceDIte]
+
 private lemma weakPartialDeriv_ae_eq_iteratedGradient {hΩ : IsOpen Ω} (j : Fin 3)
     (U : Wkp volume ⟨Ω, hΩ⟩ 2 1)
     (hU : (Wkp.value 1 U : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] u) :
@@ -248,6 +278,7 @@ private lemma weakPartialDeriv_ae_eq_iteratedGradient {hΩ : IsOpen Ω} (j : Fin
     (Wkp.iteratedGradient 0 W))) (Wkp.ext 1 (Lp.ext ((Classical.choose_spec (Classical.choose_spec
       (memDomainHk_iff.mp hm))).trans hU.symm)))]
   exact (EuclideanSpace.proj (𝕜 := ℝ) j).coeFn_compLp (Wkp.iteratedGradient 0 U)
+
 /-- Identification of `weakPartialDeriv Ω j u` with the $j$-th coordinate of `W1p.gradient U`
 a.e. on $\Omega$. -/
 theorem weakPartialDeriv_ae_eq_gradient {hΩ : IsOpen Ω} (j : Fin 3) (U : W1p volume ⟨Ω, hΩ⟩ 2)
@@ -257,9 +288,11 @@ theorem weakPartialDeriv_ae_eq_gradient {hΩ : IsOpen Ω} (j : Fin 3) (U : W1p v
   have hg := weakPartialDeriv_ae_eq_iteratedGradient j U' (u := u)
     (by rw [Wkp.value_one U']; exact hU)
   rw [Wkp.iteratedGradient_zero U'] at hg; exact hg
+
 private lemma proj_eq_inner_single (j : Fin 3) (y : EuclideanSpace ℝ (Fin 3)) :
     y j = ⟪y, EuclideanSpace.single j (1 : ℝ)⟫ := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]; fin_cases j <;> simp
+
 /-- Uniqueness a.e. of `weakPartialDeriv Ω j u` against any distributional directional derivative
 along $e_j$. -/
 theorem weakPartialDeriv_ae_eq_of_hasWeakLineDerivOn {hΩ : IsOpen Ω} (j : Fin 3)
@@ -271,6 +304,7 @@ theorem weakPartialDeriv_ae_eq_of_hasWeakLineDerivOn {hΩ : IsOpen Ω} (j : Fin 
     (((Wkp.hasWeakFDerivOn_value U).hasWeakLineDerivOn (EuclideanSpace.single j 1)
       |>.congr_ae hU).congr_ae_deriv (Filter.Eventually.of_forall fun _ ↦ by
         dsimp only; rw [innerSL_apply_apply, proj_eq_inner_single])).ae_eq hw
+
 /-- Almost-everywhere congruence of `weakPartialDeriv` on $\Omega$. -/
 theorem weakPartialDeriv_congr_ae (j : Fin 3) (huv : u =ᵐ[volume.restrict Ω] v) :
     weakPartialDeriv Ω j u = weakPartialDeriv Ω j v := by
@@ -284,6 +318,7 @@ theorem weakPartialDeriv_congr_ae (j : Fin 3) (huv : u =ᵐ[volume.restrict Ω] 
         (Classical.choose_spec (Classical.choose_spec (memDomainHk_iff.mp hv))).symm))
   · exact (weakPartialDeriv_of_not_memDomainHk j hu).trans
       (weakPartialDeriv_of_not_memDomainHk j fun hv ↦ hu (hv.congr_ae huv.symm)).symm
+
 /-- The weak partial derivative of the zero function vanishes a.e. on $\Omega$. -/
 theorem weakPartialDeriv_zero_ae (Ω : Set (EuclideanSpace ℝ (Fin 3))) (j : Fin 3) :
     weakPartialDeriv Ω j 0 =ᵐ[volume.restrict Ω] 0 := by
@@ -294,6 +329,7 @@ theorem weakPartialDeriv_zero_ae (Ω : Set (EuclideanSpace ℝ (Fin 3))) (j : Fi
         (Wkp.iteratedGradient 0 (0 : Wkp volume ⟨Ω, hΩ⟩ 2 1) : _ → _) =ᵐ[volume.restrict Ω] 0).mono
         fun _ hx ↦ by dsimp only; rw [hx]; simp)
   · rw [weakPartialDeriv_of_not_memDomainHk j fun h ↦ hΩ h.isOpen]
+
 /-- For globally smooth $u$ on bounded open $\Omega$, `weakPartialDeriv Ω j u` agrees a.e. with
 the classical directional Fréchet derivative $Du(x)(e_j)$. -/
 theorem weakPartialDeriv_eq_fderiv_ae_of_contDiff (hΩ : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
@@ -305,11 +341,13 @@ theorem weakPartialDeriv_eq_fderiv_ae_of_contDiff (hΩ : IsOpen Ω) (hbdd : Born
     ((Wkp.iteratedGradient_ae_eq_of_contDiffOn 0 U (hu.contDiffOn.of_le (by simp)) hU).mono
       fun _ hx ↦ by dsimp only; rw [hx, iteratedGradientChain_zero, proj_eq_inner_single,
         gradient, InnerProductSpace.toDual_symm_apply])
+
 /-- On any bounded open $\Omega$, the weak partial derivative of a constant vanishes a.e. -/
 theorem weakPartialDeriv_const_ae_zero (hΩ : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     (j : Fin 3) (c : ℝ) : weakPartialDeriv Ω j (fun _ ↦ c) =ᵐ[volume.restrict Ω] 0 :=
   (weakPartialDeriv_eq_fderiv_ae_of_contDiff hΩ hbdd j contDiff_const).trans
     (Filter.Eventually.of_forall fun _ ↦ by simp)
+
 /-- Almost-everywhere additivity of `weakPartialDeriv` on $H^1(\Omega)$. -/
 theorem weakPartialDeriv_add_ae (j : Fin 3) (hu : MemDomainHk Ω 1 u) (hv : MemDomainHk Ω 1 v) :
     weakPartialDeriv Ω j (u + v) =ᵐ[volume.restrict Ω]
@@ -326,6 +364,7 @@ theorem weakPartialDeriv_add_ae (j : Fin 3) (hu : MemDomainHk Ω 1 u) (hv : MemD
     (by rw [hadd]; exact Lp.coeFn_add _ _ : (Wkp.iteratedGradient 0 (U + V) : _ → _)
       =ᵐ[volume.restrict Ω] Wkp.iteratedGradient 0 U + Wkp.iteratedGradient 0 V)]
     with _ hxUV hxU hxV hxg; rw [hxUV, hxg, Pi.add_apply, PiLp.add_apply, Pi.add_apply, hxU, hxV]
+
 /-- Almost-everywhere scalar homogeneity of `weakPartialDeriv` on $H^1(\Omega)$. -/
 theorem weakPartialDeriv_smul_ae (j : Fin 3) (c : ℝ) (hu : MemDomainHk Ω 1 u) :
     weakPartialDeriv Ω j (c • u) =ᵐ[volume.restrict Ω] c • weakPartialDeriv Ω j u := by
@@ -338,6 +377,7 @@ theorem weakPartialDeriv_smul_ae (j : Fin 3) (c : ℝ) (hu : MemDomainHk Ω 1 u)
     (by rw [hsm]; exact Lp.coeFn_smul c _ : (Wkp.iteratedGradient 0 (c • U) : _ → _)
       =ᵐ[volume.restrict Ω] c • Wkp.iteratedGradient 0 U)] with _ hxcU hxU hxg
   rw [hxcU, hxg, Pi.smul_apply, PiLp.smul_apply, Pi.smul_apply, hxU]
+
 /-- Almost-everywhere subtractivity of `weakPartialDeriv` on $H^1(\Omega)$. -/
 theorem weakPartialDeriv_sub_ae (j : Fin 3) (hu : MemDomainHk Ω 1 u) (hv : MemDomainHk Ω 1 v) :
     weakPartialDeriv Ω j (u - v) =ᵐ[volume.restrict Ω]
@@ -356,23 +396,27 @@ private def dirContractL (v : EuclideanSpace ℝ (Fin 3)) :
       { toFun := fun A ↦ adjoint A v, map_add' := fun _ _ ↦ by simp,
         map_smul' := fun _ _ ↦ by simp }
   | m + 1 => compL ℝ (EuclideanSpace ℝ (Fin 3)) _ _ (dirContractL v m)
+
 private lemma opNorm_dirContractL_le (v : EuclideanSpace ℝ (Fin 3)) :
     ∀ m : ℕ, ‖dirContractL v m‖ ≤ ‖v‖
   | 0 => opNorm_le_bound _ (norm_nonneg v) fun A ↦
       (le_opNorm (adjoint A) v).trans (by rw [LinearIsometryEquiv.norm_map, mul_comm])
   | m + 1 => opNorm_le_bound _ (norm_nonneg v) fun A ↦ (opNorm_comp_le (dirContractL v m) A).trans
       (mul_le_mul_of_nonneg_right (opNorm_dirContractL_le v m) (norm_nonneg A))
+
 private lemma norm_compLp_dirContractL_le {μ : Measure (EuclideanSpace ℝ (Fin 3))}
     {v : EuclideanSpace ℝ (Fin 3)} (hv : ‖v‖ ≤ 1) (m : ℕ)
     (f : Lp (IteratedGradient (EuclideanSpace ℝ (Fin 3)) (m + 1)) 2 μ) :
     ‖(dirContractL v m).compLp f‖ ≤ ‖f‖ := ((dirContractL v m).norm_compLp_le f).trans <|
   mul_le_of_le_one_left (norm_nonneg f) ((opNorm_dirContractL_le v m).trans hv)
+
 private lemma hasWeakLineDerivOn_innerSL {Omega : Opens (EuclideanSpace ℝ (Fin 3))}
     (v : EuclideanSpace ℝ (Fin 3)) (U : Wkp volume Omega 2 1) :
     HasWeakLineDerivOn volume Omega (value 1 U) ((innerSL ℝ v).compLp (iteratedGradient 0 U)) v :=
   ((hasWeakFDerivOn_value U).hasWeakLineDerivOn v).congr_ae_deriv <|
     ((innerSL ℝ v).coeFn_compLp _).mono fun _ hx ↦ by
       dsimp only; rw [hx, innerSL_apply_apply, innerSL_apply_apply, real_inner_comm]
+
 private lemma norm_compLp_innerSL_le {Omega : Opens (EuclideanSpace ℝ (Fin 3))}
     {v : EuclideanSpace ℝ (Fin 3)} (hv : ‖v‖ ≤ 1) (U : Wkp volume Omega 2 1) :
     ‖(innerSL ℝ v).compLp (iteratedGradient 0 U)‖ ≤ ‖U‖ :=
@@ -380,6 +424,7 @@ private lemma norm_compLp_innerSL_le {Omega : Opens (EuclideanSpace ℝ (Fin 3))
     (opNorm_le_bound _ (norm_nonneg v) fun x ↦ by
       rw [innerSL_apply_apply]; exact norm_inner_le_norm v x).trans hv).trans
     (norm_iteratedGradient_le 0 U)
+
 private lemma exists_wkp_dirDeriv_norm_le {Omega : Opens (EuclideanSpace ℝ (Fin 3))}
     {v : EuclideanSpace ℝ (Fin 3)} (hv : ‖v‖ ≤ 1) :
     ∀ (k : ℕ) (U : Wkp volume Omega 2 (k + 1)), ∃ D : Wkp volume Omega 2 k,
@@ -436,9 +481,11 @@ private lemma weakPartialDeriv_mem_and_norm_le {k : ℕ} (j : Fin 3)
       (MemDomainHk.mono (by omega : 1 ≤ k + 1) ⟨hΩ, U, hU⟩) (hDline.congr_ae hU)).symm
   refine ⟨⟨hΩ, D, hDae⟩, ?_⟩; rw [domainHkNormSq_eq_norm_sq D hDae, domainHkNormSq_eq_norm_sq U hU]
   exact pow_le_pow_left₀ (norm_nonneg _) hDnorm 2
+
 /-- If $u \in H^{k+1}(\Omega)$, then every weak partial $\partial_j u$ lies in $H^k(\Omega)$. -/
 theorem MemDomainHk.weakPartialDeriv_mem {k : ℕ} (j : Fin 3) (hu : MemDomainHk Ω (k + 1) u) :
     MemDomainHk Ω k (weakPartialDeriv Ω j u) := (weakPartialDeriv_mem_and_norm_le j hu).1
+
 /-- If $u \in H^{k+1}(\Omega)$, then $\|\partial_j u\|_{H^k(\Omega)}^2 \le \|u\|_{H^{k+1}}^2$. -/
 theorem domainHkNormSq_weakPartialDeriv_le {k : ℕ} (j : Fin 3) (hu : MemDomainHk Ω (k + 1) u) :
     domainHkNormSq Ω k (weakPartialDeriv Ω j u) ≤ domainHkNormSq Ω (k + 1) u :=
@@ -467,6 +514,7 @@ theorem not_memDomainH0k_one_const_of_isBounded_nonempty {Ω : Set (EuclideanSpa
   have : Filter.NeBot (ae (volume.restrict Ω)) :=
     ae_neBot.mpr (by simp [Measure.restrict_eq_zero, (hΩ.measure_pos volume hne).ne'])
   obtain ⟨_, hx⟩ := h0.exists; exact hc hx
+
 /-- Non-vacuity witness: a nonzero smooth bump in $H_0^k$ of `periodicBox 1 1 1`. -/
 theorem exists_memDomainH0k_periodicBox (k : ℕ) : ∃ u : EuclideanSpace ℝ (Fin 3) → ℝ,
     ¬ (u =ᵐ[volume.restrict (periodicBox 1 1 1)] 0) ∧ MemDomainH0k (periodicBox 1 1 1) k u := by
@@ -481,6 +529,7 @@ theorem exists_memDomainH0k_periodicBox (k : ℕ) : ∃ u : EuclideanSpace ℝ (
       (Filter.EventuallyEq.trans (testFunctionLp_apply_ae 2 phi) hae)
       (Filter.EventuallyEq.symm (testFunctionLp_apply_ae 2 (0 : 𝓓(periodicBoxOpens 1 1 1, ℝ))))
   linarith
+
 /-- Non-tautology witness: the constant function $1$ does not belong to $H^k(\mathbb{R}^3)$. -/
 theorem not_memDomainHk_univ_const_one (k : ℕ) :
     ¬ MemDomainHk (univ : Set (EuclideanSpace ℝ (Fin 3))) k (fun _ ↦ (1 : ℝ)) := fun h ↦ by
@@ -500,13 +549,16 @@ section CompositeNorms
 def MemHorizHk (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ i : Fin 2, MemDomainHk Ω k (fun x ↦ uh x i)
+
 /-- Componentwise zero-boundary membership $\mathbf{u}_h \in H_0^1(\Omega)^2$. -/
 def MemHorizH01 (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ i : Fin 2, MemDomainH0k Ω 1 (fun x ↦ uh x i)
+
 /-- Periodic scalar Sobolev membership on `periodicBox` and `extPeriodicBox`. -/
 def MemPeriodicDomainHk (L₁ L₂ h : ℝ) (k : ℕ) (u : EuclideanSpace ℝ (Fin 3) → ℝ) : Prop :=
   MemDomainHk (periodicBox L₁ L₂ h) k u ∧ MemDomainHk (extPeriodicBox L₁ L₂ h) k u
+
 /-- Periodic horizontal Sobolev membership on `periodicBox` and `extPeriodicBox`. -/
 def MemPeriodicHorizHk (L₁ L₂ h : ℝ) (k : ℕ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : Prop :=
@@ -519,37 +571,47 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin 3))} {L₁ L₂ h : ℝ} {k : ℕ}
 /-- Characterization of `MemHorizHk` by componentwise membership in $H^k(\Omega)$. -/
 @[simp, grind =] theorem memHorizHk_iff :
     MemHorizHk Ω k uh ↔ ∀ i : Fin 2, MemDomainHk Ω k (fun x ↦ uh x i) := Iff.rfl
+
 /-- Characterization of `MemHorizH01` by componentwise membership in $H_0^1(\Omega)$. -/
 @[simp, grind =] theorem memHorizH01_iff :
     MemHorizH01 Ω uh ↔ ∀ i : Fin 2, MemDomainH0k Ω 1 (fun x ↦ uh x i) := Iff.rfl
+
 /-- Inclusion $H_0^1(\Omega)^2 \subseteq H^1(\Omega)^2$. -/
 theorem MemHorizH01.memHorizHk (hu : MemHorizH01 Ω uh) : MemHorizHk Ω 1 uh :=
   fun i ↦ (hu i).memDomainHk
+
 /-- Sobolev order monotonicity $H^{k_2}(\Omega)^2 \subseteq H^{k_1}(\Omega)^2$ for
 $k_1 \le k_2$. -/
 theorem MemHorizHk.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (hu : MemHorizHk Ω k₂ uh) :
     MemHorizHk Ω k₁ uh := fun i ↦ (hu i).mono hk
+
 /-- Closure of $H^k(\Omega)^2$ under pointwise addition. -/
 theorem MemHorizHk.add (hu : MemHorizHk Ω k uh) (hv : MemHorizHk Ω k vh) :
     MemHorizHk Ω k (uh + vh) := fun i ↦ (hu i).add (hv i)
+
 /-- Closure of $H^k(\Omega)^2$ under real scalar multiplication. -/
 theorem MemHorizHk.smul (c : ℝ) (hu : MemHorizHk Ω k uh) : MemHorizHk Ω k (c • uh) :=
   fun i ↦ (hu i).smul c
+
 /-- Closure of $H^k(\Omega)^2$ under pointwise subtraction. -/
 theorem MemHorizHk.sub (hu : MemHorizHk Ω k uh) (hv : MemHorizHk Ω k vh) :
     MemHorizHk Ω k (uh - vh) := fun i ↦ (hu i).sub (hv i)
+
 /-- Almost-everywhere congruence of `MemHorizHk` on $\Omega$. -/
 theorem MemHorizHk.congr_ae (hu : MemHorizHk Ω k uh) (huv : uh =ᵐ[volume.restrict Ω] vh) :
     MemHorizHk Ω k vh :=
   fun i ↦ (hu i).congr_ae (huv.mono fun _ hx ↦ congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z i) hx)
+
 /-- The zero horizontal vector field belongs to $H^k(\Omega)^2$ on every open set $\Omega$. -/
 theorem memHorizHk_zero_fun (hΩ : IsOpen Ω) (k : ℕ) :
     MemHorizHk Ω k (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) :=
   fun _ ↦ memDomainHk_zero_fun hΩ k
+
 /-- The zero horizontal vector field belongs to $H_0^1(\Omega)^2$ on every open set $\Omega$. -/
 theorem memHorizH01_zero_fun (hΩ : IsOpen Ω) :
     MemHorizH01 Ω (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) :=
   fun _ ↦ memDomainH0k_zero_fun hΩ 1
+
 /-- Poincaré sharpness: on a bounded nonempty open set $\Omega \subseteq \mathbb{R}^3$, no
 nonzero constant horizontal vector field belongs to $H_0^1(\Omega)^2$. -/
 theorem not_memHorizH01_const_of_isBounded_nonempty (hΩ : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
@@ -558,30 +620,37 @@ theorem not_memHorizH01_const_of_isBounded_nonempty (hΩ : IsOpen Ω) (hbdd : Bo
   have ⟨i, hi⟩ : ∃ i : Fin 2, c i ≠ 0 := by
     by_contra hall; push Not at hall; exact hc (by ext i; exact hall i)
   exact not_memDomainH0k_one_const_of_isBounded_nonempty hΩ hbdd hne hi (h i)
+
 /-- Characterization of `MemPeriodicDomainHk` by membership on both `periodicBox` and
 `extPeriodicBox`. -/
 @[simp, grind =] theorem memPeriodicDomainHk_iff : MemPeriodicDomainHk L₁ L₂ h k u ↔
     MemDomainHk (periodicBox L₁ L₂ h) k u ∧ MemDomainHk (extPeriodicBox L₁ L₂ h) k u := Iff.rfl
+
 /-- Sobolev order monotonicity for `MemPeriodicDomainHk`. -/
 theorem MemPeriodicDomainHk.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
     (hu : MemPeriodicDomainHk L₁ L₂ h k₂ u) : MemPeriodicDomainHk L₁ L₂ h k₁ u :=
   ⟨hu.1.mono hk, hu.2.mono hk⟩
+
 /-- Closure of `MemPeriodicDomainHk` under pointwise addition. -/
 theorem MemPeriodicDomainHk.add (hu : MemPeriodicDomainHk L₁ L₂ h k u)
     (hv : MemPeriodicDomainHk L₁ L₂ h k v) : MemPeriodicDomainHk L₁ L₂ h k (u + v) :=
   ⟨hu.1.add hv.1, hu.2.add hv.2⟩
+
 /-- Closure of `MemPeriodicDomainHk` under real scalar multiplication. -/
 theorem MemPeriodicDomainHk.smul (c : ℝ) (hu : MemPeriodicDomainHk L₁ L₂ h k u) :
     MemPeriodicDomainHk L₁ L₂ h k (c • u) := ⟨hu.1.smul c, hu.2.smul c⟩
+
 /-- Closure of `MemPeriodicDomainHk` under pointwise subtraction. -/
 theorem MemPeriodicDomainHk.sub (hu : MemPeriodicDomainHk L₁ L₂ h k u)
     (hv : MemPeriodicDomainHk L₁ L₂ h k v) : MemPeriodicDomainHk L₁ L₂ h k (u - v) :=
   ⟨hu.1.sub hv.1, hu.2.sub hv.2⟩
+
 /-- The zero scalar function belongs to `MemPeriodicDomainHk L₁ L₂ h k`. -/
 theorem memPeriodicDomainHk_zero_fun (L₁ L₂ h : ℝ) (k : ℕ) :
     MemPeriodicDomainHk L₁ L₂ h k (0 : EuclideanSpace ℝ (Fin 3) → ℝ) :=
   ⟨memDomainHk_zero_fun (isOpen_periodicBox L₁ L₂ h) k,
    memDomainHk_zero_fun (isOpen_extPeriodicBox L₁ L₂ h) k⟩
+
 /-- Every globally smooth scalar function belongs to `MemPeriodicDomainHk L₁ L₂ h k`. -/
 theorem memPeriodicDomainHk_of_contDiff (L₁ L₂ h : ℝ) (k : ℕ) (hu : ContDiff ℝ ∞ u) :
     MemPeriodicDomainHk L₁ L₂ h k u :=
@@ -589,30 +658,37 @@ theorem memPeriodicDomainHk_of_contDiff (L₁ L₂ h : ℝ) (k : ℕ) (hu : Cont
       (isBounded_periodicBox L₁ L₂ h) k hu,
    memDomainHk_of_contDiff_of_isBounded (isOpen_extPeriodicBox L₁ L₂ h)
       (isBounded_extPeriodicBox L₁ L₂ h) k hu⟩
+
 /-- Characterization of `MemPeriodicHorizHk` by membership on both `periodicBox` and
 `extPeriodicBox`. -/
 @[simp, grind =] theorem memPeriodicHorizHk_iff : MemPeriodicHorizHk L₁ L₂ h k uh ↔
     MemHorizHk (periodicBox L₁ L₂ h) k uh ∧ MemHorizHk (extPeriodicBox L₁ L₂ h) k uh := Iff.rfl
+
 /-- Sobolev order monotonicity for `MemPeriodicHorizHk`. -/
 theorem MemPeriodicHorizHk.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
     (hu : MemPeriodicHorizHk L₁ L₂ h k₂ uh) : MemPeriodicHorizHk L₁ L₂ h k₁ uh :=
   ⟨hu.1.mono hk, hu.2.mono hk⟩
+
 /-- Closure of `MemPeriodicHorizHk` under pointwise addition. -/
 theorem MemPeriodicHorizHk.add (hu : MemPeriodicHorizHk L₁ L₂ h k uh)
     (hv : MemPeriodicHorizHk L₁ L₂ h k vh) : MemPeriodicHorizHk L₁ L₂ h k (uh + vh) :=
   ⟨hu.1.add hv.1, hu.2.add hv.2⟩
+
 /-- Closure of `MemPeriodicHorizHk` under real scalar multiplication. -/
 theorem MemPeriodicHorizHk.smul (c : ℝ) (hu : MemPeriodicHorizHk L₁ L₂ h k uh) :
     MemPeriodicHorizHk L₁ L₂ h k (c • uh) := ⟨hu.1.smul c, hu.2.smul c⟩
+
 /-- Closure of `MemPeriodicHorizHk` under pointwise subtraction. -/
 theorem MemPeriodicHorizHk.sub (hu : MemPeriodicHorizHk L₁ L₂ h k uh)
     (hv : MemPeriodicHorizHk L₁ L₂ h k vh) : MemPeriodicHorizHk L₁ L₂ h k (uh - vh) :=
   ⟨hu.1.sub hv.1, hu.2.sub hv.2⟩
+
 /-- The zero horizontal vector field belongs to `MemPeriodicHorizHk L₁ L₂ h k`. -/
 theorem memPeriodicHorizHk_zero_fun (L₁ L₂ h : ℝ) (k : ℕ) :
     MemPeriodicHorizHk L₁ L₂ h k (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) :=
   ⟨memHorizHk_zero_fun (isOpen_periodicBox L₁ L₂ h) k,
    memHorizHk_zero_fun (isOpen_extPeriodicBox L₁ L₂ h) k⟩
+
 /-- Every globally smooth horizontal vector field belongs to `MemPeriodicHorizHk L₁ L₂ h k`. -/
 theorem memPeriodicHorizHk_of_contDiff (L₁ L₂ h : ℝ) (k : ℕ)
     (hu : ∀ i : Fin 2, ContDiff ℝ ∞ (fun x ↦ uh x i)) : MemPeriodicHorizHk L₁ L₂ h k uh :=
@@ -624,23 +700,28 @@ end
 def horizHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, domainHkNormSq Ω k (fun x ↦ uh x i)
+
 /-- Squared $H^k(\Omega)$ norm $\|\nabla w\|_{H^k(\Omega)}^2$ of the 3D gradient of $w$. -/
 def scalarGradHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (w : EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   ∑ j : Fin 3, domainHkNormSq Ω k (weakPartialDeriv Ω j w)
+
 /-- Squared $H^k(\Omega)$ norm $\|\nabla \mathbf{u}_h\|_{H^k(\Omega)}^2$. -/
 def horizGradHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, scalarGradHkNormSq Ω k (fun x ↦ uh x i)
+
 /-- Squared diffusive gradient $H^k$ norm $\|\partial_2 c\|_{H^k}^2 + \|\partial_3 c\|_{H^k}^2$. -/
 def diffusiveGradHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ)
     (c : EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   domainHkNormSq Ω k (weakPartialDeriv Ω 1 c) + domainHkNormSq Ω k (weakPartialDeriv Ω 2 c)
+
 /-- Aspect-ratio-scaled squared velocity norm $\|(\mathbf{u}_h, \varepsilon u_3)\|_{H^k}^2$. -/
 def scaledVelHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ) (ε : ℝ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
     (u3 : EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   horizHkNormSq Ω k uh + domainHkNormSq Ω k (ε • u3)
+
 /-- Aspect-ratio-scaled squared velocity-gradient norm
 $\|\nabla(\mathbf{u}_h, \varepsilon u_3)\|_{H^k}^2$. -/
 def scaledVelGradHkNormSq (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ) (ε : ℝ)
@@ -655,85 +736,108 @@ variable (Ω : Set (EuclideanSpace ℝ (Fin 3))) (k : ℕ) (ε : ℝ)
 /-- Definitional unfolding of `horizHkNormSq`. -/
 theorem horizHkNormSq_def :
     horizHkNormSq Ω k uh = ∑ i : Fin 2, domainHkNormSq Ω k (fun x ↦ uh x i) := rfl
+
 /-- Expanded two-component formula for `horizHkNormSq`. -/
 @[simp, grind =] theorem horizHkNormSq_apply : horizHkNormSq Ω k uh =
     domainHkNormSq Ω k (fun x ↦ uh x 0) + domainHkNormSq Ω k (fun x ↦ uh x 1) := Fin.sum_univ_two _
+
 /-- Nonnegativity of `horizHkNormSq`. -/
 theorem horizHkNormSq_nonneg : 0 ≤ horizHkNormSq Ω k uh :=
   Finset.sum_nonneg fun _ _ ↦ domainHkNormSq_nonneg Ω k _
+
 /-- Vanishing of `horizHkNormSq` for the zero horizontal vector field. -/
 theorem horizHkNormSq_zero :
     horizHkNormSq Ω k (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) = 0 := by
   rw [horizHkNormSq_apply]; change domainHkNormSq Ω k 0 + domainHkNormSq Ω k 0 = 0; simp
+
 /-- Definitional unfolding of `scalarGradHkNormSq`. -/
 theorem scalarGradHkNormSq_def :
     scalarGradHkNormSq Ω k w = ∑ j : Fin 3, domainHkNormSq Ω k (weakPartialDeriv Ω j w) := rfl
+
 /-- Expanded three-partial formula for `scalarGradHkNormSq`. -/
 @[simp, grind =] theorem scalarGradHkNormSq_apply : scalarGradHkNormSq Ω k w =
     domainHkNormSq Ω k (weakPartialDeriv Ω 0 w) + domainHkNormSq Ω k (weakPartialDeriv Ω 1 w) +
       domainHkNormSq Ω k (weakPartialDeriv Ω 2 w) := by
   simp [scalarGradHkNormSq, Fin.sum_univ_three]
+
 /-- Nonnegativity of `scalarGradHkNormSq`. -/
 theorem scalarGradHkNormSq_nonneg : 0 ≤ scalarGradHkNormSq Ω k w :=
   Finset.sum_nonneg fun _ _ ↦ domainHkNormSq_nonneg Ω k _
+
 /-- Vanishing of `scalarGradHkNormSq` for the zero scalar function. -/
 theorem scalarGradHkNormSq_zero :
     scalarGradHkNormSq Ω k (0 : EuclideanSpace ℝ (Fin 3) → ℝ) = 0 := by
   rw [scalarGradHkNormSq_apply]; have h (j) : domainHkNormSq Ω k (weakPartialDeriv Ω j 0) = 0 := by
     rw [domainHkNormSq_congr_ae (weakPartialDeriv_zero_ae Ω j), domainHkNormSq_zero_fun]
   rw [h 0, h 1, h 2]; ring
+
 /-- Definitional unfolding of `horizGradHkNormSq`. -/
 theorem horizGradHkNormSq_def :
     horizGradHkNormSq Ω k uh = ∑ i : Fin 2, scalarGradHkNormSq Ω k (fun x ↦ uh x i) := rfl
+
 /-- Expanded two-component formula for `horizGradHkNormSq`. -/
 @[simp, grind =] theorem horizGradHkNormSq_apply : horizGradHkNormSq Ω k uh =
     scalarGradHkNormSq Ω k (fun x ↦ uh x 0) + scalarGradHkNormSq Ω k (fun x ↦ uh x 1) :=
   Fin.sum_univ_two _
+
 /-- Nonnegativity of `horizGradHkNormSq`. -/
 theorem horizGradHkNormSq_nonneg : 0 ≤ horizGradHkNormSq Ω k uh :=
   Finset.sum_nonneg fun _ _ ↦ scalarGradHkNormSq_nonneg Ω k _
+
 /-- Vanishing of `horizGradHkNormSq` for the zero horizontal vector field. -/
 theorem horizGradHkNormSq_zero :
     horizGradHkNormSq Ω k (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) = 0 := by
   rw [horizGradHkNormSq_apply]; change scalarGradHkNormSq Ω k 0 + scalarGradHkNormSq Ω k 0 = 0
   rw [scalarGradHkNormSq_zero, add_zero]
+
 /-- Definitional unfolding of `diffusiveGradHkNormSq`. -/
 theorem diffusiveGradHkNormSq_def : diffusiveGradHkNormSq Ω k c =
     domainHkNormSq Ω k (weakPartialDeriv Ω 1 c) + domainHkNormSq Ω k (weakPartialDeriv Ω 2 c) := rfl
+
 /-- Evaluation formula for `diffusiveGradHkNormSq`. -/
 @[simp, grind =] theorem diffusiveGradHkNormSq_apply : diffusiveGradHkNormSq Ω k c =
     domainHkNormSq Ω k (weakPartialDeriv Ω 1 c) + domainHkNormSq Ω k (weakPartialDeriv Ω 2 c) := rfl
+
 /-- Nonnegativity of `diffusiveGradHkNormSq`. -/
 theorem diffusiveGradHkNormSq_nonneg : 0 ≤ diffusiveGradHkNormSq Ω k c :=
   add_nonneg (domainHkNormSq_nonneg Ω k _) (domainHkNormSq_nonneg Ω k _)
+
 /-- Vanishing of `diffusiveGradHkNormSq` for the zero concentration field. -/
 theorem diffusiveGradHkNormSq_zero :
     diffusiveGradHkNormSq Ω k (0 : EuclideanSpace ℝ (Fin 3) → ℝ) = 0 := by
   rw [diffusiveGradHkNormSq_apply, domainHkNormSq_congr_ae (weakPartialDeriv_zero_ae Ω 1),
     domainHkNormSq_congr_ae (weakPartialDeriv_zero_ae Ω 2), domainHkNormSq_zero_fun, add_zero]
+
 /-- Definitional unfolding of `scaledVelHkNormSq`. -/
 theorem scaledVelHkNormSq_def :
     scaledVelHkNormSq Ω k ε uh u3 = horizHkNormSq Ω k uh + domainHkNormSq Ω k (ε • u3) := rfl
+
 /-- Evaluation formula for `scaledVelHkNormSq`. -/
 @[simp, grind =] theorem scaledVelHkNormSq_apply :
     scaledVelHkNormSq Ω k ε uh u3 = horizHkNormSq Ω k uh + domainHkNormSq Ω k (ε • u3) := rfl
+
 /-- Nonnegativity of `scaledVelHkNormSq`. -/
 theorem scaledVelHkNormSq_nonneg : 0 ≤ scaledVelHkNormSq Ω k ε uh u3 :=
   add_nonneg (horizHkNormSq_nonneg Ω k uh) (domainHkNormSq_nonneg Ω k _)
+
 /-- Vanishing of `scaledVelHkNormSq` for the zero velocity field. -/
 theorem scaledVelHkNormSq_zero :
     scaledVelHkNormSq Ω k ε (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
       (0 : EuclideanSpace ℝ (Fin 3) → ℝ) = 0 := by
   rw [scaledVelHkNormSq_apply, horizHkNormSq_zero, smul_zero, domainHkNormSq_zero_fun, add_zero]
+
 /-- Definitional unfolding of `scaledVelGradHkNormSq`. -/
 theorem scaledVelGradHkNormSq_def : scaledVelGradHkNormSq Ω k ε uh u3 =
     horizGradHkNormSq Ω k uh + scalarGradHkNormSq Ω k (ε • u3) := rfl
+
 /-- Evaluation formula for `scaledVelGradHkNormSq`. -/
 @[simp, grind =] theorem scaledVelGradHkNormSq_apply : scaledVelGradHkNormSq Ω k ε uh u3 =
     horizGradHkNormSq Ω k uh + scalarGradHkNormSq Ω k (ε • u3) := rfl
+
 /-- Nonnegativity of `scaledVelGradHkNormSq`. -/
 theorem scaledVelGradHkNormSq_nonneg : 0 ≤ scaledVelGradHkNormSq Ω k ε uh u3 :=
   add_nonneg (horizGradHkNormSq_nonneg Ω k uh) (scalarGradHkNormSq_nonneg Ω k _)
+
 /-- Vanishing of `scaledVelGradHkNormSq` for the zero velocity field. -/
 theorem scaledVelGradHkNormSq_zero :
     scaledVelGradHkNormSq Ω k ε (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
@@ -749,26 +853,31 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin 3))} {k : ℕ} {ε : ℝ}
 theorem horizHkNormSq_congr_ae (huv : uh =ᵐ[volume.restrict Ω] vh) :
     horizHkNormSq Ω k uh = horizHkNormSq Ω k vh := Finset.sum_congr rfl fun i _ ↦
   domainHkNormSq_congr_ae (huv.mono fun _ hx ↦ congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z i) hx)
+
 /-- Almost-everywhere congruence of `scalarGradHkNormSq` on $\Omega$. -/
 theorem scalarGradHkNormSq_congr_ae (huv : u =ᵐ[volume.restrict Ω] v) :
     scalarGradHkNormSq Ω k u = scalarGradHkNormSq Ω k v :=
   Finset.sum_congr rfl fun j _ ↦ by rw [weakPartialDeriv_congr_ae j huv]
+
 /-- Almost-everywhere congruence of `horizGradHkNormSq` on $\Omega$. -/
 theorem horizGradHkNormSq_congr_ae (huv : uh =ᵐ[volume.restrict Ω] vh) :
     horizGradHkNormSq Ω k uh = horizGradHkNormSq Ω k vh := Finset.sum_congr rfl fun i _ ↦
   scalarGradHkNormSq_congr_ae
     (huv.mono fun _ hx ↦ congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z i) hx)
+
 /-- Almost-everywhere congruence of `diffusiveGradHkNormSq` on $\Omega$. -/
 theorem diffusiveGradHkNormSq_congr_ae (huv : u =ᵐ[volume.restrict Ω] v) :
     diffusiveGradHkNormSq Ω k u = diffusiveGradHkNormSq Ω k v := by
   simp only [diffusiveGradHkNormSq_apply, weakPartialDeriv_congr_ae 1 huv,
     weakPartialDeriv_congr_ae 2 huv]
+
 /-- Almost-everywhere congruence of `scaledVelHkNormSq` on $\Omega$. -/
 theorem scaledVelHkNormSq_congr_ae (huh : uh =ᵐ[volume.restrict Ω] vh)
     (hu3 : u =ᵐ[volume.restrict Ω] v) :
     scaledVelHkNormSq Ω k ε uh u = scaledVelHkNormSq Ω k ε vh v := by
   rw [scaledVelHkNormSq_apply, scaledVelHkNormSq_apply, horizHkNormSq_congr_ae huh,
     domainHkNormSq_congr_ae (hu3.const_smul ε)]
+
 /-- Almost-everywhere congruence of `scaledVelGradHkNormSq` on $\Omega$. -/
 theorem scaledVelGradHkNormSq_congr_ae (huh : uh =ᵐ[volume.restrict Ω] vh)
     (hu3 : u =ᵐ[volume.restrict Ω] v) :
@@ -788,36 +897,43 @@ def weakHorizDiv (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   weakPartialDeriv Ω 0 (fun y ↦ uh y 0) x + weakPartialDeriv Ω 1 (fun y ↦ uh y 1) x
+
 /-- Weak baroclinic vertical velocity $-\int_{z_0}^z (\nabla_h \cdot \mathbf{u}_h)\,d\xi$. -/
 def weakBaroclinicVertVel (Ω : Set (EuclideanSpace ℝ (Fin 3))) (z₀ : ℝ)
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   - ∫ ξ in z₀..slabVert x, weakHorizDiv Ω uh (slabJoin (slabHoriz x) ξ)
+
 /-- Weak anisotropic viscous Laplacian $\sum_{j=0}^2 \nu_{j+1}\partial_j^2 w$. -/
 def weakAnisotropicLaplacian (ν₁ ν₂ ν₃ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (w : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ν₁ * weakPartialDeriv Ω 0 (weakPartialDeriv Ω 0 w) x +
     ν₂ * weakPartialDeriv Ω 1 (weakPartialDeriv Ω 1 w) x +
     ν₃ * weakPartialDeriv Ω 2 (weakPartialDeriv Ω 2 w) x
+
 /-- Pointwise anisotropic gradient density $\sum_{j=0}^2 \nu_{j+1}\partial_j u\,\partial_j v$. -/
 def weakAnisotropicGradInner (ν₁ ν₂ ν₃ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (u v : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ν₁ * weakPartialDeriv Ω 0 u x * weakPartialDeriv Ω 0 v x +
     ν₂ * weakPartialDeriv Ω 1 u x * weakPartialDeriv Ω 1 v x +
     ν₃ * weakPartialDeriv Ω 2 u x * weakPartialDeriv Ω 2 v x
+
 /-- Integrated anisotropic viscous dissipation $\sum_i \int_\Omega |\nabla_\nu u_i|^2$. -/
 def horizAnisotropicGradSq (ν₁ ν₂ ν₃ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, ∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω (fun y ↦ uh y i) (fun y ↦ uh y i) x
+
 /-- Horizontal Coriolis vector $b(\mathbf{w}) = (-\gamma w_1, \gamma w_0) \in \mathbb{R}^2$. -/
 def horizCoriolisVec (γ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-γ * w 1, γ * w 0]
+
 /-- Weak 3D directional convection $(\mathbf{u} \cdot \nabla) w$. -/
 def weakConvect3D (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
     (u3 w : EuclideanSpace ℝ (Fin 3) → ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   uh x 0 * weakPartialDeriv Ω 0 w x + uh x 1 * weakPartialDeriv Ω 1 w x +
     u3 x * weakPartialDeriv Ω 2 w x
+
 /-- Pointwise $i$-th horizontal momentum PDE residual for the 3D viscous primitive equations. -/
 def peHorizMomentumResidual (ν₁ ν₂ ν₃ γ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh dtUh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
@@ -834,54 +950,68 @@ variable (ν₁ ν₂ ν₃ γ z₀ : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 3)
 /-- Pointwise evaluation formula for `weakHorizDiv`. -/
 @[simp, grind =] theorem weakHorizDiv_apply : weakHorizDiv Ω uh x =
     weakPartialDeriv Ω 0 (fun y ↦ uh y 0) x + weakPartialDeriv Ω 1 (fun y ↦ uh y 1) x := rfl
+
 /-- Pointwise evaluation formula for `weakBaroclinicVertVel`. -/
 @[simp, grind =] theorem weakBaroclinicVertVel_apply : weakBaroclinicVertVel Ω z₀ uh x =
     - ∫ ξ in z₀..slabVert x, weakHorizDiv Ω uh (slabJoin (slabHoriz x) ξ) := rfl
+
 /-- Vanishing of `weakBaroclinicVertVel` at the base level $z = z_0$. -/
 @[grind =] theorem weakBaroclinicVertVel_at_base (y : EuclideanSpace ℝ (Fin 2)) :
     weakBaroclinicVertVel Ω z₀ uh (slabJoin y z₀) = 0 := by simp
+
 /-- Pointwise evaluation formula for `weakAnisotropicLaplacian`. -/
 @[simp, grind =] theorem weakAnisotropicLaplacian_apply : weakAnisotropicLaplacian ν₁ ν₂ ν₃ Ω w x =
     ν₁ * weakPartialDeriv Ω 0 (weakPartialDeriv Ω 0 w) x +
       ν₂ * weakPartialDeriv Ω 1 (weakPartialDeriv Ω 1 w) x +
       ν₃ * weakPartialDeriv Ω 2 (weakPartialDeriv Ω 2 w) x := rfl
+
 /-- Pointwise evaluation formula for `weakAnisotropicGradInner`. -/
 @[simp, grind =] theorem weakAnisotropicGradInner_apply :
     weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω u v x =
       ν₁ * weakPartialDeriv Ω 0 u x * weakPartialDeriv Ω 0 v x +
         ν₂ * weakPartialDeriv Ω 1 u x * weakPartialDeriv Ω 1 v x +
         ν₃ * weakPartialDeriv Ω 2 u x * weakPartialDeriv Ω 2 v x := rfl
+
 /-- Definitional unfolding of `horizAnisotropicGradSq`. -/
 theorem horizAnisotropicGradSq_def : horizAnisotropicGradSq ν₁ ν₂ ν₃ Ω uh = ∑ i : Fin 2,
     ∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω (fun y ↦ uh y i) (fun y ↦ uh y i) x := rfl
+
 /-- Expanded two-component formula for `horizAnisotropicGradSq`. -/
 @[simp, grind =] theorem horizAnisotropicGradSq_apply : horizAnisotropicGradSq ν₁ ν₂ ν₃ Ω uh =
     (∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω (fun y ↦ uh y 0) (fun y ↦ uh y 0) x) +
     (∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω (fun y ↦ uh y 1) (fun y ↦ uh y 1) x) :=
   Fin.sum_univ_two _
+
 /-- Definitional unfolding of `horizCoriolisVec`. -/
 theorem horizCoriolisVec_def : horizCoriolisVec γ wh = WithLp.toLp 2 ![-γ * wh 1, γ * wh 0] := rfl
+
 /-- First component $(-\gamma w_1)$ of `horizCoriolisVec γ wh`. -/
 @[simp, grind =] theorem horizCoriolisVec_zero : horizCoriolisVec γ wh 0 = -γ * wh 1 := rfl
+
 /-- Second component $(\gamma w_0)$ of `horizCoriolisVec γ wh`. -/
 @[simp, grind =] theorem horizCoriolisVec_one : horizCoriolisVec γ wh 1 = γ * wh 0 := rfl
+
 /-- Vanishing of `horizCoriolisVec` at the zero vector. -/
 @[simp, grind =] theorem horizCoriolisVec_zero_vec : horizCoriolisVec γ 0 = 0 := by
   ext j; fin_cases j <;> simp
+
 /-- Pointwise energetic neutrality $\langle b(\mathbf{w}), \mathbf{w} \rangle = 0$ of
 `horizCoriolisVec`. -/
 @[simp] theorem inner_horizCoriolisVec_self : ⟪horizCoriolisVec γ wh, wh⟫ = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp; ring
+
 /-- Pointwise evaluation formula for `weakConvect3D`. -/
 @[simp, grind =] theorem weakConvect3D_apply : weakConvect3D Ω uh u3 w x =
     uh x 0 * weakPartialDeriv Ω 0 w x + uh x 1 * weakPartialDeriv Ω 1 w x +
       u3 x * weakPartialDeriv Ω 2 w x := rfl
+
 /-- Pointwise evaluation formula for `peHorizMomentumResidual`. -/
 @[simp, grind =] theorem peHorizMomentumResidual_apply (i : Fin 2) :
     peHorizMomentumResidual ν₁ ν₂ ν₃ γ Ω uh dtUh u3 p i x =
       dtUh x i + weakConvect3D Ω uh u3 (fun y ↦ uh y i) x -
         weakAnisotropicLaplacian ν₁ ν₂ ν₃ Ω (fun y ↦ uh y i) x +
         horizCoriolisVec γ (uh x) i + weakPartialDeriv Ω i.castSucc p x := rfl
+
 /-- Vanishing of `horizAnisotropicGradSq` for the zero horizontal velocity field. -/
 theorem horizAnisotropicGradSq_zero :
     horizAnisotropicGradSq ν₁ ν₂ ν₃ Ω
@@ -893,6 +1023,7 @@ theorem horizAnisotropicGradSq_zero :
       add_zero]).trans (integral_zero _ _)
   rw [horizAnisotropicGradSq_apply]; change (∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω 0 0 x) +
     (∫ x in Ω, weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω 0 0 x) = 0; rw [hz, add_zero]
+
 /-- The weak horizontal divergence of the zero horizontal velocity field vanishes a.e. -/
 theorem weakHorizDiv_zero_ae :
     weakHorizDiv Ω (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2))
@@ -900,6 +1031,7 @@ theorem weakHorizDiv_zero_ae :
   filter_upwards [weakPartialDeriv_zero_ae Ω 0, weakPartialDeriv_zero_ae Ω 1] with x h0 h1
   change weakPartialDeriv Ω 0 0 x + weakPartialDeriv Ω 1 0 x = 0
   rw [h0, h1, Pi.zero_apply, add_zero]
+
 /-- The weak anisotropic Laplacian of the zero scalar function vanishes a.e. on $\Omega$. -/
 theorem weakAnisotropicLaplacian_zero_ae :
     weakAnisotropicLaplacian ν₁ ν₂ ν₃ Ω (0 : EuclideanSpace ℝ (Fin 3) → ℝ)
@@ -909,6 +1041,7 @@ theorem weakAnisotropicLaplacian_zero_ae :
     exact weakPartialDeriv_zero_ae Ω j
   filter_upwards [h2 0, h2 1, h2 2] with _ h0 h1 h2
   simp only [weakAnisotropicLaplacian_apply, Pi.zero_apply, h0, h1, h2, mul_zero, add_zero]
+
 /-- Weak 3D convection of the zero scalar field vanishes a.e. on $\Omega$. -/
 theorem weakConvect3D_zero_right_ae :
     weakConvect3D Ω uh u3 (0 : EuclideanSpace ℝ (Fin 3) → ℝ) =ᵐ[volume.restrict Ω] 0 := by
@@ -925,18 +1058,21 @@ theorem weakAnisotropicGradInner_self_nonneg (hν₁ : 0 ≤ ν₁) (hν₂ : 0 
     (x : EuclideanSpace ℝ (Fin 3)) : 0 ≤ weakAnisotropicGradInner ν₁ ν₂ ν₃ Ω u u x := by
   rw [weakAnisotropicGradInner_apply]; nlinarith [sq_nonneg (weakPartialDeriv Ω 0 u x),
     sq_nonneg (weakPartialDeriv Ω 1 u x), sq_nonneg (weakPartialDeriv Ω 2 u x)]
+
 /-- Nonnegativity of `horizAnisotropicGradSq` when $\nu_1, \nu_2, \nu_3 \ge 0$. -/
 theorem horizAnisotropicGradSq_nonneg (hν₁ : 0 ≤ ν₁) (hν₂ : 0 ≤ ν₂) (hν₃ : 0 ≤ ν₃)
     (Ω : Set (EuclideanSpace ℝ (Fin 3)))
     (uh : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) :
     0 ≤ horizAnisotropicGradSq ν₁ ν₂ ν₃ Ω uh := Finset.sum_nonneg fun _ _ ↦
   integral_nonneg fun x ↦ weakAnisotropicGradInner_self_nonneg hν₁ hν₂ hν₃ Ω _ x
+
 /-- Weak 3D convection vanishes a.e. when $\mathbf{u}_h = 0$ and $u_3 = 0$ a.e. on $\Omega$. -/
 theorem weakConvect3D_zero_left_ae {u3 : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hu3 : u3 =ᵐ[volume.restrict Ω] 0) (w : EuclideanSpace ℝ (Fin 3) → ℝ) :
     weakConvect3D Ω (0 : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2)) u3 w
       =ᵐ[volume.restrict Ω] 0 :=
   hu3.mono fun _ hx ↦ by simp [weakConvect3D_apply, hx]
+
 /-- On any bounded open $\Omega$, the horizontal momentum PDE residual vanishes a.e. for zero
 velocity and constant pressure. -/
 theorem peHorizMomentumResidual_zero_const_ae (ν₁ ν₂ ν₃ γ : ℝ) (hΩ : IsOpen Ω)
@@ -966,6 +1102,7 @@ private lemma ae_fiber_eq_zero_of_ae_eq_zero_cylSlab {Γ : Set (EuclideanSpace �
     hprod.prod_right_ae] with _ hy hyi
   exact ((integral_eq_zero_iff_of_nonneg_ae
     (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _) hyi).mp hy).mono fun _ ↦ sq_eq_zero_iff.mp
+
 /-- If $\nabla_h \cdot \mathbf{u}_h = 0$ a.e. on $\Gamma \times (a, b)$, then the baroclinic
 vertical velocity vanishes a.e. on $\Gamma \times (a, b)$. -/
 theorem weakBaroclinicVertVel_ae_eq_zero_of_weakHorizDiv_ae_eq_zero
@@ -991,6 +1128,7 @@ theorem weakBaroclinicVertVel_ae_eq_zero_of_weakHorizDiv_ae_eq_zero
       fun _ hξ ↦ ⟨hξ.1, hξ.2.trans hpz.2⟩) le_rfl) hpy)).trans (integral_zero _ _)
   exact ((hmp.symm slabMeasurableEquiv).quasiMeasurePreserving.ae_eq_comp hpull).mono fun _ hx ↦ by
     simpa only [Function.comp_apply, MeasurableEquiv.apply_symm_apply, Pi.zero_apply] using hx
+
 /-- If $\nabla_h \cdot \mathbf{u}_h = 0$ a.e. on $\Gamma \times (a, b)$ ($a \le b$), then the
 top-lid vertical velocity vanishes for almost every $y \in \Gamma$. -/
 theorem weakBaroclinicVertVel_top_ae_eq_zero_of_weakHorizDiv_ae_eq_zero
@@ -1018,6 +1156,7 @@ private lemma sq_setIntegral_Ioc_le {a z : ℝ} (haz : a < z) {f : ℝ → ℝ}
   have halg : (z - a) * ((∫ ξ in Ioc a z, f ξ ^ 2) - 2 * c * I + (z - a) * c ^ 2) =
       (z - a) * (∫ ξ in Ioc a z, f ξ ^ 2) - I ^ 2 := by dsimp [c]; field_simp [hp.ne']; ring
   linarith [mul_nonneg hp.le hnn]
+
 /-- Unconditional cylindrical vertical-antiderivative $L^2$ Hardy/Cauchy–Schwarz estimate:
 on $\Gamma \times (a, b)$ ($a \le b$), $\int (-\int_a^{x_2} g)^2 \le (b - a)^2 \int g^2$. -/
 theorem setIntegral_sq_verticalAntideriv_cylSlab_le {Γ : Set (EuclideanSpace ℝ (Fin 2))} {a b : ℝ}
@@ -1073,6 +1212,7 @@ def IsAdmissiblePeriodicVelocityInit (L₁ L₂ h : ℝ)
   0 < L₁ ∧ 0 < L₂ ∧ 0 < h ∧ MemPeriodicHorizHk L₁ L₂ h 3 uh₀ ∧ MemPeriodicDomainHk L₁ L₂ h 2 u3₀ ∧
   IsBoxPeriodic L₁ L₂ h uh₀ ∧ IsEvenInZ uh₀ ∧ IsBoxPeriodic L₁ L₂ h u3₀ ∧ IsOddInZ u3₀ ∧
   u3₀ =ᵐ[volume.restrict (periodicBox L₁ L₂ h)] weakBaroclinicVertVel (periodicBox L₁ L₂ h) (-h) uh₀
+
 /-- Global parity-symmetric periodic $H^3 / H^4$ strong velocity solution of the 3D viscous
 primitive equations on $(0, L_1) \times (0, L_2) \times (-h, h)$. -/
 def IsPeriodicPEVelocityStrongSolution (ν₁ ν₂ ν₃ γ L₁ L₂ h : ℝ)
@@ -1115,6 +1255,7 @@ Sobolev regularity, parity symmetry, and the diagnostic vertical velocity relati
       MemPeriodicDomainHk L₁ L₂ h 2 u3₀ ∧ IsBoxPeriodic L₁ L₂ h uh₀ ∧ IsEvenInZ uh₀ ∧
       IsBoxPeriodic L₁ L₂ h u3₀ ∧ IsOddInZ u3₀ ∧ u3₀ =ᵐ[volume.restrict (periodicBox L₁ L₂ h)]
         weakBaroclinicVertVel (periodicBox L₁ L₂ h) (-h) uh₀ := Iff.rfl
+
 /-- Characterization of `IsPeriodicPEVelocityStrongSolution` by initial data, periodicity/parity,
 energy/regularity bounds, diagnostic vertical velocity, hydrostatic pressure invariance, and
 vanishing horizontal momentum residual. -/
@@ -1182,10 +1323,12 @@ theorem exists_isAdmissiblePeriodicVelocityInit_nonzero :
     change weakPartialDeriv (periodicBox 1 1 1) 0 f x +
       weakPartialDeriv (periodicBox 1 1 1) 1 0 x = 0; rw [h0, h1, Pi.zero_apply, add_zero]
   exact (weakBaroclinicVertVel_ae_eq_zero_of_weakHorizDiv_ae_eq_zero hdiv).symm
+
 /-- Non-tautology witness: $u_{3,0} \equiv 1$ fails `IsAdmissiblePeriodicVelocityInit`. -/
 theorem not_isAdmissiblePeriodicVelocityInit_const_odd :
     ¬ IsAdmissiblePeriodicVelocityInit 1 1 1 0 (fun _ ↦ (1 : ℝ)) :=
   fun h ↦ not_isOddInZ_const_of_ne_zero one_ne_zero h.2.2.2.2.2.2.2.2.1
+
 /-- Stationary constant-pressure strong velocity solution $(0, 0, 0, c)$ on any periodic box. -/
 theorem isPeriodicPEVelocityStrongSolution_constPressure (ν₁ ν₂ ν₃ γ L₁ L₂ h c : ℝ) :
     IsPeriodicPEVelocityStrongSolution ν₁ ν₂ ν₃ γ L₁ L₂ h 0 0 0 0 (fun _ _ ↦ c) := by
@@ -1209,10 +1352,12 @@ theorem isPeriodicPEVelocityStrongSolution_constPressure (ν₁ ν₂ ν₃ γ L
     ae_of_all _ fun _ ↦ memPeriodicDomainHk_of_contDiff L₁ L₂ h 1 contDiff_const,
     ae_of_all _ fun _ ↦ weakPartialDeriv_const_ae_zero hΩ hbdd 2 c,
     ae_of_all _ fun _ i ↦ peHorizMomentumResidual_zero_const_ae ν₁ ν₂ ν₃ γ hΩ hbdd 0 c i⟩
+
 /-- Zero strong velocity solution $(0, 0, 0, 0)$ on any periodic box. -/
 theorem isPeriodicPEVelocityStrongSolution_zero (ν₁ ν₂ ν₃ γ L₁ L₂ h : ℝ) :
     IsPeriodicPEVelocityStrongSolution ν₁ ν₂ ν₃ γ L₁ L₂ h 0 0 0 0 0 :=
   isPeriodicPEVelocityStrongSolution_constPressure ν₁ ν₂ ν₃ γ L₁ L₂ h 0
+
 /-- Non-tautology witness: the zero trajectory fails for nonzero initial data $(1, 0)$. -/
 theorem not_isPeriodicPEVelocityStrongSolution_mismatch_init (ν₁ ν₂ ν₃ γ : ℝ) :
     ¬ IsPeriodicPEVelocityStrongSolution ν₁ ν₂ ν₃ γ 1 1 1 (fun _ ↦ WithLp.toLp 2 ![1, 0])

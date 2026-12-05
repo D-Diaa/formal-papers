@@ -76,15 +76,21 @@ def vecOfQuat (q : ℍ[ℝ]) : Fin 3 → ℝ :=
   ![q.imI, q.imJ, q.imK]
 
 theorem pureOfVec_def (v : Fin 3 → ℝ) : pureOfVec v = ⟨0, v 0, v 1, v 2⟩ := (rfl)
+
 theorem vecOfQuat_def (q : ℍ[ℝ]) : vecOfQuat q = ![q.imI, q.imJ, q.imK] := (rfl)
 
 @[simp, grind =] theorem pureOfVec_re (v : Fin 3 → ℝ) : (pureOfVec v).re = 0 := (rfl)
+
 @[simp, grind =] theorem pureOfVec_imI (v : Fin 3 → ℝ) : (pureOfVec v).imI = v 0 := (rfl)
+
 @[simp, grind =] theorem pureOfVec_imJ (v : Fin 3 → ℝ) : (pureOfVec v).imJ = v 1 := (rfl)
+
 @[simp, grind =] theorem pureOfVec_imK (v : Fin 3 → ℝ) : (pureOfVec v).imK = v 2 := (rfl)
 
 @[simp, grind =] theorem vecOfQuat_apply_zero (q : ℍ[ℝ]) : vecOfQuat q 0 = q.imI := (rfl)
+
 @[simp, grind =] theorem vecOfQuat_apply_one (q : ℍ[ℝ]) : vecOfQuat q 1 = q.imJ := (rfl)
+
 @[simp, grind =] theorem vecOfQuat_apply_two (q : ℍ[ℝ]) : vecOfQuat q 2 = q.imK := (rfl)
 
 @[simp, grind =] theorem vecOfQuat_pureOfVec (v : Fin 3 → ℝ) : vecOfQuat (pureOfVec v) = v := by
@@ -156,10 +162,13 @@ theorem axisAngle_def (θ : ℝ) (u : Fin 3 → ℝ) :
 
 @[simp, grind =] theorem axisAngle_re (θ : ℝ) (u : Fin 3 → ℝ) :
     (axisAngle θ u).re = Real.cos (θ / 2) := (rfl)
+
 @[simp, grind =] theorem axisAngle_imI (θ : ℝ) (u : Fin 3 → ℝ) :
     (axisAngle θ u).imI = u 0 * Real.sin (θ / 2) := (rfl)
+
 @[simp, grind =] theorem axisAngle_imJ (θ : ℝ) (u : Fin 3 → ℝ) :
     (axisAngle θ u).imJ = u 1 * Real.sin (θ / 2) := (rfl)
+
 @[simp, grind =] theorem axisAngle_imK (θ : ℝ) (u : Fin 3 → ℝ) :
     (axisAngle θ u).imK = u 2 * Real.sin (θ / 2) := (rfl)
 
@@ -246,20 +255,28 @@ theorem rotMatrix_def (q : ℍ[ℝ]) :
 
 @[simp, grind =] theorem rotMatrix_zero_zero (q : ℍ[ℝ]) :
     rotMatrix q 0 0 = q.re ^ 2 + q.imI ^ 2 - q.imJ ^ 2 - q.imK ^ 2 := (rfl)
+
 @[simp, grind =] theorem rotMatrix_zero_one (q : ℍ[ℝ]) :
     rotMatrix q 0 1 = 2 * (q.imI * q.imJ - q.re * q.imK) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_zero_two (q : ℍ[ℝ]) :
     rotMatrix q 0 2 = 2 * (q.imI * q.imK + q.re * q.imJ) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_one_zero (q : ℍ[ℝ]) :
     rotMatrix q 1 0 = 2 * (q.imI * q.imJ + q.re * q.imK) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_one_one (q : ℍ[ℝ]) :
     rotMatrix q 1 1 = q.re ^ 2 - q.imI ^ 2 + q.imJ ^ 2 - q.imK ^ 2 := (rfl)
+
 @[simp, grind =] theorem rotMatrix_one_two (q : ℍ[ℝ]) :
     rotMatrix q 1 2 = 2 * (q.imJ * q.imK - q.re * q.imI) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_two_zero (q : ℍ[ℝ]) :
     rotMatrix q 2 0 = 2 * (q.imI * q.imK - q.re * q.imJ) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_two_one (q : ℍ[ℝ]) :
     rotMatrix q 2 1 = 2 * (q.imJ * q.imK + q.re * q.imI) := (rfl)
+
 @[simp, grind =] theorem rotMatrix_two_two (q : ℍ[ℝ]) :
     rotMatrix q 2 2 = q.re ^ 2 - q.imI ^ 2 - q.imJ ^ 2 + q.imK ^ 2 := (rfl)
 
@@ -487,23 +504,34 @@ theorem kinematicMatrix_def (q : ℍ[ℝ]) :
 
 @[simp, grind =] theorem kinematicMatrix_zero_zero (q : ℍ[ℝ]) : kinematicMatrix q 0 0 = -q.imI :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_zero_one (q : ℍ[ℝ]) : kinematicMatrix q 0 1 = -q.imJ :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_zero_two (q : ℍ[ℝ]) : kinematicMatrix q 0 2 = -q.imK :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_one_zero (q : ℍ[ℝ]) : kinematicMatrix q 1 0 = q.re := (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_one_one (q : ℍ[ℝ]) : kinematicMatrix q 1 1 = -q.imK :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_one_two (q : ℍ[ℝ]) : kinematicMatrix q 1 2 = q.imJ := (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_two_zero (q : ℍ[ℝ]) : kinematicMatrix q 2 0 = q.imK :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_two_one (q : ℍ[ℝ]) : kinematicMatrix q 2 1 = q.re := (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_two_two (q : ℍ[ℝ]) : kinematicMatrix q 2 2 = -q.imI :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_three_zero (q : ℍ[ℝ]) : kinematicMatrix q 3 0 = -q.imJ :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_three_one (q : ℍ[ℝ]) : kinematicMatrix q 3 1 = q.imI :=
   (rfl)
+
 @[simp, grind =] theorem kinematicMatrix_three_two (q : ℍ[ℝ]) : kinematicMatrix q 3 2 = q.re :=
   (rfl)
 

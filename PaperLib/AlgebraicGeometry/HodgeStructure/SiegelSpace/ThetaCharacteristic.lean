@@ -77,8 +77,10 @@ def thetaCharParity (c : ThetaCharacteristic I) : ZMod 2 :=
 
 theorem thetaCharParity_def (c : ThetaCharacteristic I) :
     thetaCharParity c = ∑ i : I, c.1 i * c.2 i := (rfl)
+
 @[simp, grind =] theorem thetaCharParity_mk (a b : I → ZMod 2) :
     thetaCharParity (a, b) = ∑ i : I, a i * b i := (rfl)
+
 @[simp] theorem thetaCharParity_zero : thetaCharParity (0 : ThetaCharacteristic I) = 0 := by
   simp [thetaCharParity_def]
 
@@ -105,11 +107,14 @@ def IsEvenThetaChar (c : ThetaCharacteristic I) : Prop :=
 
 theorem isEvenThetaChar_def (c : ThetaCharacteristic I) :
     IsEvenThetaChar c = (thetaCharParity c = 0) := (rfl)
+
 @[simp, grind =] theorem isEvenThetaChar_iff {c : ThetaCharacteristic I} :
     IsEvenThetaChar c ↔ thetaCharParity c = 0 := Iff.rfl
+
 /-- Decidability of evenness for half-integer theta characteristics. -/
 instance instDecidablePredIsEvenThetaChar : DecidablePred (IsEvenThetaChar (I := I)) :=
   fun c ↦ inferInstanceAs (Decidable (thetaCharParity c = 0))
+
 /-- The zero theta characteristic `(0, 0)` is even. -/
 theorem isEvenThetaChar_zero : IsEvenThetaChar (0 : ThetaCharacteristic I) := by
   simp [isEvenThetaChar_iff]
@@ -121,8 +126,10 @@ def IsOddThetaChar (c : ThetaCharacteristic I) : Prop :=
 
 theorem isOddThetaChar_def (c : ThetaCharacteristic I) :
     IsOddThetaChar c = (thetaCharParity c = 1) := (rfl)
+
 @[simp, grind =] theorem isOddThetaChar_iff {c : ThetaCharacteristic I} :
     IsOddThetaChar c ↔ thetaCharParity c = 1 := Iff.rfl
+
 /-- Decidability of oddness for half-integer theta characteristics. -/
 instance instDecidablePredIsOddThetaChar : DecidablePred (IsOddThetaChar (I := I)) :=
   fun c ↦ inferInstanceAs (Decidable (thetaCharParity c = 1))
@@ -345,24 +352,32 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- The imaginary part `τ.im` of `τ : Matrix.SiegelUpperHalfSpace I` is invertible. -/
 theorem isUnit_im (τ : SiegelUpperHalfSpace I) : IsUnit τ.im := τ.im_posDef.isUnit
+
 /-- The determinant of `τ.im` is strictly positive on `Matrix.SiegelUpperHalfSpace I`. -/
 theorem det_im_pos (τ : SiegelUpperHalfSpace I) : 0 < τ.im.det := τ.im_posDef.det_pos
+
 /-- The determinant of `τ.im` is nonzero on `Matrix.SiegelUpperHalfSpace I`. -/
 theorem det_im_ne_zero (τ : SiegelUpperHalfSpace I) : τ.im.det ≠ 0 := τ.det_im_pos.ne'
+
 /-- The determinant of `τ.im` is a unit in `ℝ`. -/
 theorem isUnit_det_im (τ : SiegelUpperHalfSpace I) : IsUnit τ.im.det := τ.det_im_ne_zero.isUnit
+
 /-- The inverse imaginary part `τ.im⁻¹` is positive definite on `Matrix.SiegelUpperHalfSpace I`. -/
 theorem posDef_im_inv (τ : SiegelUpperHalfSpace I) : τ.im⁻¹.PosDef := τ.im_posDef.inv
+
 /-- The inverse imaginary part `τ.im⁻¹` is symmetric on `Matrix.SiegelUpperHalfSpace I`. -/
 theorem isSymm_im_inv (τ : SiegelUpperHalfSpace I) : τ.im⁻¹.IsSymm := by
   rw [IsSymm, transpose_nonsing_inv, τ.isSymm_im.eq]
 
 @[simp] theorem im_mul_im_inv (τ : SiegelUpperHalfSpace I) : τ.im * τ.im⁻¹ = 1 :=
   mul_nonsing_inv τ.im τ.isUnit_det_im
+
 @[simp] theorem im_inv_mul_im (τ : SiegelUpperHalfSpace I) : τ.im⁻¹ * τ.im = 1 :=
   nonsing_inv_mul τ.im τ.isUnit_det_im
+
 @[simp] theorem re_imagOne : (imagOne : SiegelUpperHalfSpace I).re = 0 := by
   ext i j; by_cases hij : i = j <;> simp [re_apply, hij]
+
 @[simp] theorem im_imagOne : (imagOne : SiegelUpperHalfSpace I).im = 1 := by
   ext i j; by_cases hij : i = j <;> simp [im_apply, Matrix.one_apply, hij]
 
@@ -373,19 +388,25 @@ noncomputable def coordY1 (τ : SiegelUpperHalfSpace I) (y : I → ℝ) : I → 
 
 theorem coordY1_def (τ : SiegelUpperHalfSpace I) (y : I → ℝ) :
     τ.coordY1 y = τ.im⁻¹ *ᵥ y := (rfl)
+
 @[simp, grind =] theorem coordY1_apply (τ : SiegelUpperHalfSpace I) (y : I → ℝ) (i : I) :
     τ.coordY1 y i = (τ.im⁻¹ *ᵥ y) i := (rfl)
+
 @[simp] theorem coordY1_zero (τ : SiegelUpperHalfSpace I) : τ.coordY1 0 = 0 := by
   simp [coordY1_def]
+
 /-- `SiegelUpperHalfSpace.coordY1` is additive in `y`. -/
 theorem coordY1_add (τ : SiegelUpperHalfSpace I) (y₁ y₂ : I → ℝ) :
     τ.coordY1 (y₁ + y₂) = τ.coordY1 y₁ + τ.coordY1 y₂ := by simp [coordY1_def, mulVec_add]
+
 /-- `SiegelUpperHalfSpace.coordY1` is `ℝ`-homogeneous in `y`. -/
 theorem coordY1_smul (τ : SiegelUpperHalfSpace I) (c : ℝ) (y : I → ℝ) :
     τ.coordY1 (c • y) = c • τ.coordY1 y := by simp [coordY1_def, mulVec_smul]
+
 @[simp] theorem im_mulVec_coordY1 (τ : SiegelUpperHalfSpace I) (y : I → ℝ) :
     τ.im *ᵥ τ.coordY1 y = y := by
   rw [coordY1_def, mulVec_mulVec, im_mul_im_inv, one_mulVec]
+
 @[simp] theorem coordY1_im_mulVec (τ : SiegelUpperHalfSpace I) (y₁ : I → ℝ) :
     τ.coordY1 (τ.im *ᵥ y₁) = y₁ := by
   rw [coordY1_def, mulVec_mulVec, im_inv_mul_im, one_mulVec]
@@ -397,8 +418,10 @@ noncomputable def coordX1 (τ : SiegelUpperHalfSpace I) (x y : I → ℝ) : I �
 
 theorem coordX1_def (τ : SiegelUpperHalfSpace I) (x y : I → ℝ) :
     τ.coordX1 x y = x - τ.re *ᵥ (τ.coordY1 y) := (rfl)
+
 @[simp, grind =] theorem coordX1_apply (τ : SiegelUpperHalfSpace I) (x y : I → ℝ) (i : I) :
     τ.coordX1 x y i = x i - (τ.re *ᵥ τ.coordY1 y) i := (rfl)
+
 @[simp] theorem coordX1_zero_snd (τ : SiegelUpperHalfSpace I) (x : I → ℝ) :
     τ.coordX1 x 0 = x := by simp [coordX1_def]
 

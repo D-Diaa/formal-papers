@@ -382,11 +382,16 @@ section OpenSetKrasnoselskii
 open Dynamics TopologicalSpace
 
 private noncomputable def unitProj (t : ℝ) : ℝ := projIcc (0 : ℝ) 1 zero_le_one t
+
 private lemma continuous_unitProj : Continuous unitProj :=
   continuous_subtype_val.comp continuous_projIcc
+
 private lemma unitProj_mem (t : ℝ) : unitProj t ∈ Icc (0 : ℝ) 1 := (projIcc 0 1 zero_le_one t).2
+
 private lemma unitProj_zero : unitProj 0 = 0 := by simp [unitProj]
+
 private lemma unitProj_one : unitProj 1 = 1 := by simp [unitProj]
+
 private lemma unitProj_of_mem {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : unitProj t = t :=
   congrArg Subtype.val (projIcc_of_mem zero_le_one ht)
 

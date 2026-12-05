@@ -93,34 +93,44 @@ variable {Z : Type*} {R : Set (Z → ℝ)}
 
 /-- A Riesz space of functions is nonempty. -/
 theorem nonempty (hR : IsRieszSpace R) : R.Nonempty := hR.1
+
 /-- A Riesz space of functions contains the zero function. -/
 theorem zero_mem (hR : IsRieszSpace R) : (0 : Z → ℝ) ∈ R := by
   obtain ⟨f, hf⟩ := hR.1; simpa using hR.2.2.1 0 hf
+
 /-- A Riesz space of functions is closed under pointwise addition. -/
 theorem add_mem (hR : IsRieszSpace R) {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f + g ∈ R :=
   hR.2.1 hf hg
+
 /-- A Riesz space of functions is closed under real scalar multiplication. -/
 theorem smul_mem (hR : IsRieszSpace R) (r : ℝ) {f : Z → ℝ} (hf : f ∈ R) : r • f ∈ R :=
   hR.2.2.1 r hf
+
 /-- A Riesz space of functions is closed under pointwise negation. -/
 theorem neg_mem (hR : IsRieszSpace R) {f : Z → ℝ} (hf : f ∈ R) : -f ∈ R := by
   simpa using hR.smul_mem (-1) hf
+
 /-- A Riesz space of functions is closed under pointwise subtraction. -/
 theorem sub_mem (hR : IsRieszSpace R) {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f - g ∈ R :=
   sub_eq_add_neg f g ▸ hR.add_mem hf (hR.neg_mem hg)
+
 /-- A Riesz space of functions is closed under pointwise absolute value. -/
 theorem abs_mem (hR : IsRieszSpace R) {f : Z → ℝ} (hf : f ∈ R) : |f| ∈ R := hR.2.2.2 hf
+
 /-- Closure under pointwise supremum `f ⊔ g = 2⁻¹ • (f + g + |f - g|)`. -/
 theorem sup_mem (hR : IsRieszSpace R) {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f ⊔ g ∈ R := by
   rw [pi_sup_eq_inv_two_smul]
   exact hR.smul_mem 2⁻¹ (hR.add_mem (hR.add_mem hf hg) (hR.abs_mem (hR.sub_mem hf hg)))
+
 /-- Closure under pointwise infimum `f ⊓ g = 2⁻¹ • (f + g - |f - g|)`. -/
 theorem inf_mem (hR : IsRieszSpace R) {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f ⊓ g ∈ R := by
   rw [pi_inf_eq_inv_two_smul]
   exact hR.smul_mem 2⁻¹ (hR.sub_mem (hR.add_mem hf hg) (hR.abs_mem (hR.sub_mem hf hg)))
+
 /-- Closure under pointwise positive part `f⁺ = f ⊔ 0`. -/
 theorem posPart_mem (hR : IsRieszSpace R) {f : Z → ℝ} (hf : f ∈ R) : f⁺ ∈ R :=
   hR.sup_mem hf hR.zero_mem
+
 /-- Closure under pointwise negative part `f⁻ = (-f) ⊔ 0`. -/
 theorem negPart_mem (hR : IsRieszSpace R) {f : Z → ℝ} (hf : f ∈ R) : f⁻ ∈ R :=
   hR.sup_mem (hR.neg_mem hf) hR.zero_mem
@@ -148,13 +158,16 @@ variable {Z : Type*}
 instance instSetLike : SetLike (RieszSubspace Z) (Z → ℝ) where
   coe R := R.carrier
   coe_injective R₁ R₂ h := by cases R₁; cases R₂; congr; exact SetLike.coe_injective h
+
 /-- Inclusion partial order on `RieszSubspace Z`. -/
 instance instPartialOrder : PartialOrder (RieszSubspace Z) := .ofSetLike (RieszSubspace Z)
+
 /-- Additive subgroup class structure on `RieszSubspace Z`. -/
 instance instAddSubgroupClass : AddSubgroupClass (RieszSubspace Z) (Z → ℝ) where
   add_mem {R} := R.add_mem'
   zero_mem R := R.zero_mem'
   neg_mem {R} _ hf := R.toSubmodule.neg_mem hf
+
 /-- Real scalar multiplication closure class on `RieszSubspace Z`. -/
 instance instSMulMemClass : SMulMemClass (RieszSubspace Z) ℝ (Z → ℝ) where
   smul_mem {R} r _ hf := R.smul_mem' r hf
@@ -165,10 +178,13 @@ instance instSMulMemClass : SMulMemClass (RieszSubspace Z) ℝ (Z → ℝ) where
 
 @[simp] theorem mem_mk {p : Submodule ℝ (Z → ℝ)} {h} {f : Z → ℝ} :
     f ∈ (⟨p, h⟩ : RieszSubspace Z) ↔ f ∈ p := Iff.rfl
+
 @[simp] theorem coe_mk (p : Submodule ℝ (Z → ℝ)) (h) :
     ((⟨p, h⟩ : RieszSubspace Z) : Set (Z → ℝ)) = p := rfl
+
 @[simp] theorem mem_toSubmodule {R : RieszSubspace Z} {f : Z → ℝ} :
     f ∈ R.toSubmodule ↔ f ∈ R := Iff.rfl
+
 @[simp] theorem coe_toSubmodule (R : RieszSubspace Z) : (R.toSubmodule : Set (Z → ℝ)) = R := rfl
 
 /-- Forgetting absolute-value closure to `Submodule ℝ (Z → ℝ)` is injective. -/
@@ -178,6 +194,7 @@ theorem toSubmodule_injective :
 
 @[simp] theorem toSubmodule_inj {R₁ R₂ : RieszSubspace Z} :
     R₁.toSubmodule = R₂.toSubmodule ↔ R₁ = R₂ := toSubmodule_injective.eq_iff
+
 @[simp] theorem toSubmodule_le_toSubmodule {R₁ R₂ : RieszSubspace Z} :
     R₁.toSubmodule ≤ R₂.toSubmodule ↔ R₁ ≤ R₂ := Iff.rfl
 
@@ -188,24 +205,30 @@ protected def copy (R : RieszSubspace Z) (s : Set (Z → ℝ)) (hs : s = ↑R) :
 
 @[simp, norm_cast] theorem coe_copy (R : RieszSubspace Z) (s : Set (Z → ℝ)) (hs : s = ↑R) :
     (R.copy s hs : Set (Z → ℝ)) = s := rfl
+
 /-- `RieszSubspace.copy` equals the original Riesz subspace. -/
 theorem copy_eq (R : RieszSubspace Z) (s : Set (Z → ℝ)) (hs : s = ↑R) : R.copy s hs = R :=
   SetLike.coe_injective hs
 
 /-- A `RieszSubspace` contains the zero function. -/
 protected theorem zero_mem (R : RieszSubspace Z) : (0 : Z → ℝ) ∈ R := R.toSubmodule.zero_mem
+
 /-- A `RieszSubspace` is closed under pointwise addition. -/
 protected theorem add_mem {R : RieszSubspace Z} {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) :
     f + g ∈ R := R.toSubmodule.add_mem hf hg
+
 /-- A `RieszSubspace` is closed under real scalar multiplication. -/
 protected theorem smul_mem {R : RieszSubspace Z} (r : ℝ) {f : Z → ℝ} (hf : f ∈ R) :
     r • f ∈ R := R.toSubmodule.smul_mem r hf
+
 /-- A `RieszSubspace` is closed under pointwise negation. -/
 protected theorem neg_mem {R : RieszSubspace Z} {f : Z → ℝ} (hf : f ∈ R) :
     -f ∈ R := R.toSubmodule.neg_mem hf
+
 /-- A `RieszSubspace` is closed under pointwise subtraction. -/
 protected theorem sub_mem {R : RieszSubspace Z} {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) :
     f - g ∈ R := R.toSubmodule.sub_mem hf hg
+
 /-- A `RieszSubspace` is closed under pointwise absolute value. -/
 theorem abs_mem {R : RieszSubspace Z} {f : Z → ℝ} (hf : f ∈ R) : |f| ∈ R := R.abs_mem' hf
 
@@ -217,15 +240,19 @@ theorem isRieszSpace_coe (R : RieszSubspace Z) : IsRieszSpace (R : Set (Z → �
 /-- A `RieszSubspace` is closed under pointwise binary supremum `f ⊔ g`. -/
 theorem sup_mem {R : RieszSubspace Z} {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f ⊔ g ∈ R :=
   R.isRieszSpace_coe.sup_mem hf hg
+
 /-- A `RieszSubspace` is closed under pointwise binary infimum `f ⊓ g`. -/
 theorem inf_mem {R : RieszSubspace Z} {f g : Z → ℝ} (hf : f ∈ R) (hg : g ∈ R) : f ⊓ g ∈ R :=
   R.isRieszSpace_coe.inf_mem hf hg
+
 /-- A `RieszSubspace` is closed under pointwise positive part `f⁺`. -/
 theorem posPart_mem {R : RieszSubspace Z} {f : Z → ℝ} (hf : f ∈ R) : f⁺ ∈ R :=
   R.isRieszSpace_coe.posPart_mem hf
+
 /-- A `RieszSubspace` is closed under pointwise negative part `f⁻`. -/
 theorem negPart_mem {R : RieszSubspace Z} {f : Z → ℝ} (hf : f ∈ R) : f⁻ ∈ R :=
   R.isRieszSpace_coe.negPart_mem hf
+
 /-- A `RieszSubspace` is closed under finite sums. -/
 theorem finset_sum_mem {ι : Type*} {R : RieszSubspace Z} {s : Finset ι} {f : ι → Z → ℝ}
     (hf : ∀ i ∈ s, f i ∈ R) : (∑ i ∈ s, f i) ∈ R := sum_mem hf
@@ -244,6 +271,7 @@ def IsRieszSpace.toRieszSubspace {Z : Type*} {R : Set (Z → ℝ)} (hR : IsRiesz
 
 @[simp, norm_cast] theorem IsRieszSpace.coe_toRieszSubspace {Z : Type*} {R : Set (Z → ℝ)}
     (hR : IsRieszSpace R) : (hR.toRieszSubspace : Set (Z → ℝ)) = R := rfl
+
 @[simp] theorem IsRieszSpace.mem_toRieszSubspace {Z : Type*} {R : Set (Z → ℝ)}
     (hR : IsRieszSpace R) {f : Z → ℝ} : f ∈ hR.toRieszSubspace ↔ f ∈ R := Iff.rfl
 
@@ -256,14 +284,18 @@ variable {Z : Type*} (R : RieszSubspace Z)
 
 /-- Pointwise binary supremum on elements of a `RieszSubspace`. -/
 instance instMaxCoe : Max R where max f g := ⟨(f : Z → ℝ) ⊔ g, R.sup_mem f.2 g.2⟩
+
 /-- Pointwise binary infimum on elements of a `RieszSubspace`. -/
 instance instMinCoe : Min R where min f g := ⟨(f : Z → ℝ) ⊓ g, R.inf_mem f.2 g.2⟩
+
 /-- Lattice structure on `↥R` inherited from pointwise order on `Z → ℝ`. -/
 instance instLatticeCoe : Lattice R :=
   Subtype.coe_injective.lattice _ .rfl .rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Ordered additive monoid structure on `↥R`. -/
 instance instIsOrderedAddMonoidCoe : IsOrderedAddMonoid R :=
   Function.Injective.isOrderedAddMonoid Subtype.val (fun _ _ ↦ rfl) .rfl
+
 /-- Nonnegative real scalar multiplication is monotone on `↥R`. -/
 instance instPosSMulMonoCoe : PosSMulMono ℝ R where
   smul_le_smul_of_nonneg_left _ hr _ _ hfg z := mul_le_mul_of_nonneg_left (hfg z) hr
@@ -271,17 +303,27 @@ instance instPosSMulMonoCoe : PosSMulMono ℝ R where
 variable {R}
 
 @[simp, norm_cast] theorem coe_zero : ((0 : R) : Z → ℝ) = 0 := rfl
+
 @[simp, norm_cast] theorem coe_add (f g : R) : ((f + g : R) : Z → ℝ) = f + g := rfl
+
 @[simp, norm_cast] theorem coe_neg (f : R) : ((-f : R) : Z → ℝ) = -f := rfl
+
 @[simp, norm_cast] theorem coe_sub (f g : R) : ((f - g : R) : Z → ℝ) = f - g := rfl
+
 @[simp, norm_cast] theorem coe_smul (r : ℝ) (f : R) : ((r • f : R) : Z → ℝ) = r • f := rfl
+
 @[simp, norm_cast] theorem coe_sup (f g : R) :
     ((f ⊔ g : R) : Z → ℝ) = (f : Z → ℝ) ⊔ (g : Z → ℝ) := rfl
+
 @[simp, norm_cast] theorem coe_inf (f g : R) :
     ((f ⊓ g : R) : Z → ℝ) = (f : Z → ℝ) ⊓ (g : Z → ℝ) := rfl
+
 @[simp, norm_cast] theorem coe_abs (f : R) : ((|f| : R) : Z → ℝ) = |(f : Z → ℝ)| := rfl
+
 @[simp, norm_cast] theorem coe_posPart (f : R) : ((f⁺ : R) : Z → ℝ) = (f : Z → ℝ)⁺ := rfl
+
 @[simp, norm_cast] theorem coe_negPart (f : R) : ((f⁻ : R) : Z → ℝ) = (f : Z → ℝ)⁻ := rfl
+
 @[norm_cast] theorem coe_le_coe {f g : R} : (f : Z → ℝ) ≤ g ↔ f ≤ g := Iff.rfl
 
 end SubtypeInstances
@@ -294,19 +336,23 @@ variable {Z : Type*}
 /-- The top `RieszSubspace` of `Z → ℝ`, consisting of all functions `Z → ℝ`. -/
 instance instTop : Top (RieszSubspace Z) where
   top := { toSubmodule := ⊤, abs_mem' := fun _ ↦ trivial }
+
 /-- The bottom `RieszSubspace` of `Z → ℝ`, consisting only of `{0}`. -/
 instance instBot : Bot (RieszSubspace Z) where
   bot :=
     { toSubmodule := ⊥
       abs_mem' := fun {f} (hf : f ∈ ({0} : Set (Z → ℝ))) ↦ by
         rw [mem_singleton_iff.mp hf, abs_zero]; exact mem_singleton 0 }
+
 /-- Inhabited instance on `RieszSubspace Z` with default `⊥`. -/
 instance instInhabited : Inhabited (RieszSubspace Z) := ⟨⊥⟩
+
 /-- Intersection of two Riesz subspaces as their binary infimum. -/
 instance instMin : Min (RieszSubspace Z) where
   min R₁ R₂ :=
     { toSubmodule := R₁.toSubmodule ⊓ R₂.toSubmodule
       abs_mem' := fun hf ↦ ⟨R₁.abs_mem hf.1, R₂.abs_mem hf.2⟩ }
+
 /-- Intersection of an arbitrary family of Riesz subspaces. -/
 instance instInfSet : InfSet (RieszSubspace Z) where
   sInf S :=
@@ -320,30 +366,42 @@ instance instInfSet : InfSet (RieszSubspace Z) where
         R.abs_mem (mem_iInter₂.mp hf R hR) }
 
 @[simp, norm_cast] theorem coe_top : ((⊤ : RieszSubspace Z) : Set (Z → ℝ)) = univ := rfl
+
 @[simp] theorem mem_top (f : Z → ℝ) : f ∈ (⊤ : RieszSubspace Z) := trivial
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : RieszSubspace Z) : Set (Z → ℝ)) = {0} := rfl
+
 @[simp] theorem mem_bot {f : Z → ℝ} : f ∈ (⊥ : RieszSubspace Z) ↔ f = 0 := mem_singleton_iff
+
 @[simp, norm_cast] theorem coe_inf' (R₁ R₂ : RieszSubspace Z) :
     ((R₁ ⊓ R₂ : RieszSubspace Z) : Set (Z → ℝ)) = (R₁ : Set (Z → ℝ)) ∩ R₂ := rfl
+
 @[simp] theorem mem_inf {R₁ R₂ : RieszSubspace Z} {f : Z → ℝ} :
     f ∈ R₁ ⊓ R₂ ↔ f ∈ R₁ ∧ f ∈ R₂ := Iff.rfl
+
 @[simp, norm_cast] theorem coe_sInf (S : Set (RieszSubspace Z)) :
     ((sInf S : RieszSubspace Z) : Set (Z → ℝ)) = ⋂ R ∈ S, (R : Set (Z → ℝ)) := rfl
+
 @[simp] theorem mem_sInf {S : Set (RieszSubspace Z)} {f : Z → ℝ} :
     f ∈ sInf S ↔ ∀ R ∈ S, f ∈ R := mem_iInter₂
 
 /-- The smallest `RieszSubspace Z` containing a given set `M` of real-valued functions on `Z`. -/
 def span (M : Set (Z → ℝ)) : RieszSubspace Z := sInf {R : RieszSubspace Z | M ⊆ R}
+
 /-- Every generating set `M` is contained in `RieszSubspace.span M`. -/
 theorem subset_span {M : Set (Z → ℝ)} : M ⊆ span M :=
   fun _ hf ↦ mem_sInf.mpr fun _ hR ↦ hR hf
+
 /-- Any element of `M` belongs to `RieszSubspace.span M`. -/
 theorem mem_span_of_mem {M : Set (Z → ℝ)} {f : Z → ℝ} (hf : f ∈ M) : f ∈ span M := subset_span hf
+
 @[simp] theorem span_le {M : Set (Z → ℝ)} {R : RieszSubspace Z} : span M ≤ R ↔ M ⊆ R :=
   ⟨subset_span.trans, fun h _ hf ↦ mem_sInf.mp hf R h⟩
+
 /-- Monotonicity of `RieszSubspace.span` with respect to set inclusion. -/
 theorem span_mono {M₁ M₂ : Set (Z → ℝ)} (h : M₁ ⊆ M₂) : span M₁ ≤ span M₂ :=
   span_le.mpr (h.trans subset_span)
+
 /-- Galois connection between `RieszSubspace.span` and coercion to `Set (Z → ℝ)`. -/
 theorem gc_span_coe : GaloisConnection (span : Set (Z → ℝ) → RieszSubspace Z) (↑) :=
   fun _ _ ↦ span_le
@@ -379,10 +437,13 @@ instance instCompleteLattice : CompleteLattice (RieszSubspace Z) where
 
 @[simp, norm_cast] theorem coe_iInf {ι : Sort*} (R : ι → RieszSubspace Z) :
     ((⨅ i, R i : RieszSubspace Z) : Set (Z → ℝ)) = ⋂ i, (R i : Set (Z → ℝ)) := by simp [iInf]
+
 @[simp] theorem mem_iInf {ι : Sort*} {R : ι → RieszSubspace Z} {f : Z → ℝ} :
     f ∈ ⨅ i, R i ↔ ∀ i, f ∈ R i := by rw [← SetLike.mem_coe, coe_iInf, mem_iInter]; rfl
+
 @[simp] theorem span_coe (R : RieszSubspace Z) : span (R : Set (Z → ℝ)) = R :=
   (RieszSubspace.gi Z).l_u_eq R
+
 @[simp] theorem span_empty : span (∅ : Set (Z → ℝ)) = ⊥ := (RieszSubspace.gi Z).gc.l_bot
 
 /-- Structural induction principle for elements of `RieszSubspace.span M`. -/
@@ -420,26 +481,33 @@ def comap (e : X → Y) (R : RieszSubspace Y) : RieszSubspace X where
 
 @[simp, norm_cast] theorem coe_comap (e : X → Y) (R : RieszSubspace Y) :
     (R.comap e : Set (X → ℝ)) = (· ∘ e) '' (R : Set (Y → ℝ)) := rfl
+
 /-- Characterization of membership in `R.comap e`. -/
 theorem mem_comap {e : X → Y} {R : RieszSubspace Y} {f : X → ℝ} :
     f ∈ R.comap e ↔ ∃ g ∈ R, g ∘ e = f := Iff.rfl
+
 /-- Precomposing any `g ∈ R` with `e : X → Y` produces an element of `R.comap e`. -/
 theorem comp_mem_comap {e : X → Y} {R : RieszSubspace Y} {g : Y → ℝ} (hg : g ∈ R) :
     g ∘ e ∈ R.comap e := ⟨g, hg, rfl⟩
+
 @[simp] theorem mem_comap_equiv {e : X ≃ Y} {R : RieszSubspace Y} {f : X → ℝ} :
     f ∈ R.comap e ↔ f ∘ e.symm ∈ R := by
   refine ⟨?_, fun hf ↦ ⟨f ∘ e.symm, hf, by ext x; simp⟩⟩
   rintro ⟨g, hg, rfl⟩; have hge : (g ∘ e) ∘ e.symm = g := by ext y; simp
   rwa [hge]
+
 /-- `RieszSubspace.comap` is monotone with respect to inclusion. -/
 theorem comap_mono (e : X → Y) : Monotone (comap e : RieszSubspace Y → RieszSubspace X) :=
   fun _ _ h ↦ image_mono h
+
 @[simp] theorem comap_id (R : RieszSubspace X) : R.comap id = R := by ext f; simp [mem_comap]
+
 /-- Functoriality of `RieszSubspace.comap` under function composition. -/
 theorem comap_comp (e₂ : Y → W) (e₁ : X → Y) (R : RieszSubspace W) :
     R.comap (e₂ ∘ e₁) = (R.comap e₂).comap e₁ := by
   ext f; simp only [mem_comap]
   exact ⟨fun ⟨g, hg, h⟩ ↦ ⟨g ∘ e₂, ⟨g, hg, rfl⟩, h⟩, fun ⟨_, ⟨g, hg, rfl⟩, h⟩ ↦ ⟨g, hg, h⟩⟩
+
 @[simp] theorem comap_symm_comap (e : X ≃ Y) (R : RieszSubspace X) :
     (R.comap e.symm).comap e = R := by
   rw [← comap_comp]; have hid : (e.symm : Y → X) ∘ (e : X → Y) = id := by ext x; simp
@@ -473,7 +541,9 @@ def congr (e : X ≃ Y) : RieszSubspace X ≃o RieszSubspace Y where
      fun h ↦ comap_mono e.symm h⟩
 
 @[simp] theorem congr_apply (e : X ≃ Y) (R : RieszSubspace X) : congr e R = R.comap e.symm := rfl
+
 @[simp] theorem congr_symm (e : X ≃ Y) : (congr e).symm = congr e.symm := rfl
+
 /-- Characterization of membership in `RieszSubspace.congr e R`. -/
 theorem mem_congr {e : X ≃ Y} {R : RieszSubspace X} {g : Y → ℝ} :
     g ∈ congr e R ↔ g ∘ e ∈ R := by simp
@@ -508,6 +578,7 @@ variable {Z : Type*} {R : RieszSubspace Z}
 instance instFunLike : FunLike (DaniellIntegral R) R ℝ where
   coe I := I.toLinearMap
   coe_injective I₁ I₂ h := by cases I₁; cases I₂; congr; exact DFunLike.coe_injective h
+
 /-- `ℝ`-linear map class structure on `DaniellIntegral R`. -/
 instance instLinearMapClass : LinearMapClass (DaniellIntegral R) ℝ R ℝ where
   map_add I := I.toLinearMap.map_add
@@ -518,12 +589,15 @@ instance instLinearMapClass : LinearMapClass (DaniellIntegral R) ℝ R ℝ where
   DFunLike.ext I₁ I₂ h
 
 @[simp] theorem coe_toLinearMap (I : DaniellIntegral R) : (I.toLinearMap : R → ℝ) = I := rfl
+
 /-- Agreement between `DaniellIntegral.toLinearMap` and the `LinearMapClass` coercion. -/
 theorem toLinearMap_eq_coe (I : DaniellIntegral R) : I.toLinearMap = (I : R →ₗ[ℝ] ℝ) := rfl
+
 /-- Forgetting positivity and order continuity to `R →ₗ[ℝ] ℝ` is injective. -/
 theorem toLinearMap_injective :
     Function.Injective (toLinearMap : DaniellIntegral R → (R →ₗ[ℝ] ℝ)) :=
   fun _ _ h ↦ ext fun f ↦ congrArg (fun L : R →ₗ[ℝ] ℝ ↦ L f) h
+
 @[simp] theorem toLinearMap_inj {I₁ I₂ : DaniellIntegral R} :
     I₁.toLinearMap = I₂.toLinearMap ↔ I₁ = I₂ := toLinearMap_injective.eq_iff
 
@@ -596,6 +670,7 @@ def ofTendstoZero (toLinearMap : R →ₗ[ℝ] ℝ)
 
 @[simp] theorem ofTendstoZero_apply (toLinearMap : R →ₗ[ℝ] ℝ) (map_nonneg) (tendsto_zero) (f : R) :
     ofTendstoZero toLinearMap map_nonneg tendsto_zero f = toLinearMap f := rfl
+
 @[simp] theorem toLinearMap_ofTendstoZero (toLinearMap : R →ₗ[ℝ] ℝ) (map_nonneg) (tendsto_zero) :
     (ofTendstoZero toLinearMap map_nonneg tendsto_zero).toLinearMap = toLinearMap := rfl
 
@@ -712,6 +787,7 @@ def comap (e : X ≃ Y) {R : RieszSubspace Y} (I : DaniellIntegral R) :
 @[simp] theorem comap_apply (e : X ≃ Y) {R : RieszSubspace Y} (I : DaniellIntegral R)
     (f : R.comap e) :
     I.comap e f = I ⟨(f : X → ℝ) ∘ e.symm, RieszSubspace.mem_comap_equiv.mp f.2⟩ := rfl
+
 /-- Evaluating `I.comap e` on `g ∘ e` recovers `I g`. -/
 theorem comap_comp_apply (e : X ≃ Y) {R : RieszSubspace Y} (I : DaniellIntegral R) (g : R) :
     I.comap e ⟨(g : Y → ℝ) ∘ e, RieszSubspace.comp_mem_comap g.2⟩ = I g := by
@@ -722,14 +798,17 @@ variable {R : RieszSubspace Z}
 /-- The zero Daniell integral on `R`. -/
 instance instZero : Zero (DaniellIntegral R) where
   zero := ofTendstoZero 0 (fun _ _ ↦ le_rfl) (fun _ _ _ _ ↦ tendsto_const_nhds)
+
 /-- Inhabited instance on `DaniellIntegral R` with default `0`. -/
 instance instInhabited : Inhabited (DaniellIntegral R) := ⟨0⟩
+
 /-- Pointwise sum of two Daniell integrals on `R`. -/
 instance instAdd : Add (DaniellIntegral R) where
   add I J := ofTendstoZero (I.toLinearMap + J.toLinearMap)
     (fun _ hf ↦ add_nonneg (I.map_nonneg hf) (J.map_nonneg hf))
     (fun _ hf _ hlim ↦ by
       simpa using (I.tendsto_zero_of_antitone hf hlim).add (J.tendsto_zero_of_antitone hf hlim))
+
 /-- Nonnegative scalar multiple of a Daniell integral by `c : ℝ≥0`. -/
 instance instSMulNNReal : SMul ℝ≥0 (DaniellIntegral R) where
   smul c I := ofTendstoZero ((c : ℝ) • I.toLinearMap)
@@ -738,12 +817,17 @@ instance instSMulNNReal : SMul ℝ≥0 (DaniellIntegral R) where
       simpa using (I.tendsto_zero_of_antitone hf hlim).const_mul (c : ℝ))
 
 @[simp] theorem zero_apply (f : R) : (0 : DaniellIntegral R) f = 0 := rfl
+
 @[simp] theorem toLinearMap_zero : (0 : DaniellIntegral R).toLinearMap = 0 := rfl
+
 @[simp] theorem add_apply (I J : DaniellIntegral R) (f : R) : (I + J) f = I f + J f := rfl
+
 @[simp] theorem toLinearMap_add (I J : DaniellIntegral R) :
     (I + J).toLinearMap = I.toLinearMap + J.toLinearMap := rfl
+
 @[simp] theorem smul_apply (c : ℝ≥0) (I : DaniellIntegral R) (f : R) :
     (c • I) f = (c : ℝ) * I f := rfl
+
 @[simp] theorem toLinearMap_smul (c : ℝ≥0) (I : DaniellIntegral R) :
     (c • I).toLinearMap = (c : ℝ) • I.toLinearMap := rfl
 
@@ -865,10 +949,12 @@ noncomputable def limSeqLinearMap : convergentSeqRieszSubspace →ₗ[ℝ] ℝ w
 /-- Every sequence `f ∈ convergentSeqRieszSubspace` converges to `limSeqLinearMap f`. -/
 theorem tendsto_limSeqLinearMap (f : convergentSeqRieszSubspace) :
     Filter.Tendsto (f : ℕ → ℝ) Filter.atTop (nhds (limSeqLinearMap f)) := Classical.choose_spec f.2
+
 /-- If `f ∈ convergentSeqRieszSubspace` converges to `L`, then `limSeqLinearMap f = L`. -/
 theorem limSeqLinearMap_eq_of_tendsto {f : convergentSeqRieszSubspace} {L : ℝ}
     (hL : Filter.Tendsto (f : ℕ → ℝ) Filter.atTop (nhds L)) : limSeqLinearMap f = L :=
   tendsto_nhds_unique (tendsto_limSeqLinearMap f) hL
+
 /-- `limSeqLinearMap` satisfies `I f ≤ I |f|` for all `f ∈ convergentSeqRieszSubspace`. -/
 theorem le_map_abs_limSeqLinearMap (f : convergentSeqRieszSubspace) :
     limSeqLinearMap f ≤ limSeqLinearMap |f| :=

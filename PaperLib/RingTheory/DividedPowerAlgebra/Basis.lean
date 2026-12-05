@@ -304,9 +304,13 @@ variable [IsDirectedOrder ι] [Nonempty ι] [DecidableEq ι]
   (f : ∀ i j, i ≤ j → G i →ₗ[R] G j) [DirectedSystem G fun i j h ↦ f i j h]
 
 private abbrev dpSys (i : ι) := DividedPowerAlgebra R (G i)
+
 private noncomputable abbrev dpAlgMap (i j : ι) (h : i ≤ j) := map R (f i j h)
+
 private noncomputable abbrev dpLinMap (i j : ι) (h : i ≤ j) := (map R (f i j h)).toLinearMap
+
 private noncomputable abbrev homSys (d : ℕ) (i : ι) := ↥(homogeneousSubmodule (R := R) (M := G i) d)
+
 private noncomputable abbrev homMap (d : ℕ) (i j : ι) (h : i ≤ j) :
     homSys (R := R) G d i →ₗ[R] homSys (R := R) G d j :=
   mapHomogeneousSubmodule (f i j h) d
@@ -520,6 +524,7 @@ variable {R : Type u} [CommRing R] {ι : Type v} [Preorder ι] [IsDirectedOrder 
   (f : ∀ i j, i ≤ j → G i →ₗ[R] G j) [DirectedSystem G fun i j h ↦ f i j h]
 
 private abbrev dpRingSys (i : ι) := DividedPowerAlgebra R (G i)
+
 private noncomputable abbrev dpRingFn (i j : ι) (h : i ≤ j) := ⇑(map R (f i j h))
 
 /-- Canonical ring isomorphism `Ring.DirectLimit (Γ_R(G i)) ≃+* Γ_R(Module.DirectLimit G f)`. -/

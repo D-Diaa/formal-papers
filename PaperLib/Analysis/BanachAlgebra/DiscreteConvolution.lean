@@ -968,9 +968,11 @@ private theorem memℓp_ofConv_ofAdd (a : NatLpOneAlgebra) :
 /-- Coordinatewise evaluation of `linearIsometryEquiv a` at `n : ℕ`. -/
 @[simp] theorem linearIsometryEquiv_apply_apply (a : NatLpOneAlgebra) (n : ℕ) :
     linearIsometryEquiv a n = a.ofConv (Multiplicative.ofAdd n) := (rfl)
+
 /-- Inverse evaluation of `linearIsometryEquiv` is `toConv`. -/
 @[simp] theorem linearIsometryEquiv_symm_apply (f : lp (fun _ : ℕ ↦ ℂ) 1) :
     linearIsometryEquiv.symm f = toConv f := (rfl)
+
 /-- The norm of `toConv f` in `NatLpOneAlgebra` equals the $\ell^1$ norm of `f`. -/
 @[simp] theorem norm_toConv (f : lp (fun _ : ℕ ↦ ℂ) 1) : ‖toConv f‖ = ‖f‖ :=
   linearIsometryEquiv.symm.norm_map f
@@ -982,10 +984,12 @@ private theorem memℓp_ofConv_ofAdd (a : NatLpOneAlgebra) :
 /-- Definitional equation `single n c = MonoidLpOneAlgebra.single (Multiplicative.ofAdd n) c`. -/
 theorem single_def (n : ℕ) (c : ℂ) :
     single n c = MonoidLpOneAlgebra.single (Multiplicative.ofAdd n) c := (rfl)
+
 /-- Unwrapping `(single n c).ofConv` yields `lp.single 1 (Multiplicative.ofAdd n) c`. -/
 @[simp] theorem ofConv_single_ofAdd (n : ℕ) (c : ℂ) :
     (single n c).ofConv = lp.single 1 (Multiplicative.ofAdd n) c :=
   MonoidLpOneAlgebra.ofConv_single (Multiplicative.ofAdd n) c
+
 /-- Coordinate evaluation of `(single n c).ofConv` at `Multiplicative.ofAdd m`. -/
 theorem ofConv_single_ofAdd_apply (n m : ℕ) (c : ℂ) :
     (single n c).ofConv (Multiplicative.ofAdd m) = (Pi.single n c : ℕ → ℂ) m := by
@@ -995,48 +999,60 @@ theorem ofConv_single_ofAdd_apply (n m : ℕ) (c : ℂ) :
   · have hne : Multiplicative.ofAdd m ≠ Multiplicative.ofAdd n :=
       fun h ↦ hmn (Multiplicative.ofAdd.injective h)
     simp [Pi.single_eq_of_ne hne, Pi.single_eq_of_ne hmn]
+
 /-- The `(Multiplicative.ofAdd n)`-th coordinate of `single n c` is `c`. -/
 theorem ofConv_single_ofAdd_self (n : ℕ) (c : ℂ) :
     (single n c).ofConv (Multiplicative.ofAdd n) = c :=
   MonoidLpOneAlgebra.ofConv_single_self (Multiplicative.ofAdd n) c
+
 /-- Every coordinate of `single n c` at `Multiplicative.ofAdd m` for `m ≠ n` vanishes. -/
 theorem ofConv_single_ofAdd_of_ne {n m : ℕ} (c : ℂ) (hne : m ≠ n) :
     (single n c).ofConv (Multiplicative.ofAdd m) = 0 :=
   MonoidLpOneAlgebra.ofConv_single_of_ne c (fun h ↦ hne (Multiplicative.ofAdd.injective h))
+
 /-- The zero-valued point mass at `n` is `0`. -/
 @[simp] theorem single_zero (n : ℕ) : single n 0 = 0 :=
   MonoidLpOneAlgebra.single_zero (Multiplicative.ofAdd n)
+
 /-- Point masses at the same index add in their scalar values. -/
 @[simp] theorem single_add (n : ℕ) (c₁ c₂ : ℂ) :
     single n (c₁ + c₂) = single n c₁ + single n c₂ :=
   MonoidLpOneAlgebra.single_add (Multiplicative.ofAdd n) c₁ c₂
+
 /-- Negating the coefficient of a point mass negates the point mass. -/
 @[simp] theorem single_neg (n : ℕ) (c : ℂ) : single n (-c) = -single n c :=
   MonoidLpOneAlgebra.single_neg (Multiplicative.ofAdd n) c
+
 /-- Point masses at the same index preserve subtraction in their scalar coefficient. -/
 @[simp] theorem single_sub (n : ℕ) (c₁ c₂ : ℂ) :
     single n (c₁ - c₂) = single n c₁ - single n c₂ :=
   MonoidLpOneAlgebra.single_sub (Multiplicative.ofAdd n) c₁ c₂
+
 /-- Scaling the value of a point mass pulls out as complex scalar multiplication. -/
 @[simp] theorem single_smul (n : ℕ) (r c : ℂ) : single n (r * c) = r • single n c :=
   MonoidLpOneAlgebra.single_smul (Multiplicative.ofAdd n) r c
+
 /-- The $\ell^1$ norm of `single n c` equals `‖c‖`. -/
 @[simp] theorem norm_single (n : ℕ) (c : ℂ) : ‖single n c‖ = ‖c‖ :=
   MonoidLpOneAlgebra.norm_single (Multiplicative.ofAdd n) c
+
 /-- Every `a : NatLpOneAlgebra` is the unconditional $\ell^1$-norm sum of its point masses. -/
 theorem hasSum_single (a : NatLpOneAlgebra) :
     HasSum (fun k : ℕ ↦ single k (a.ofConv (Multiplicative.ofAdd k))) a := by
   let e : ℕ ≃ Multiplicative ℕ :=
     ⟨Multiplicative.ofAdd, Multiplicative.toAdd, toAdd_ofAdd, ofAdd_toAdd⟩
   exact (e.hasSum_iff).2 (MonoidLpOneAlgebra.hasSum_single a)
+
 /-- Definitional equation `(1 : NatLpOneAlgebra) = single 0 1`. -/
 theorem one_def : (1 : NatLpOneAlgebra) = single 0 1 := MonoidLpOneAlgebra.one_def
+
 /-- Causal convolution of point masses:
 `single m c₁ * single n c₂ = single (m + n) (c₁ * c₂)`. -/
 @[simp] theorem single_mul_single (m n : ℕ) (c₁ c₂ : ℂ) :
     single m c₁ * single n c₂ = single (m + n) (c₁ * c₂) := by
   simpa only [single_def, ofAdd_add] using
     MonoidLpOneAlgebra.single_mul_single (Multiplicative.ofAdd m) (Multiplicative.ofAdd n) c₁ c₂
+
 /-- The complex scalar embedding `algebraMap ℂ NatLpOneAlgebra c` equals `single 0 c`. -/
 @[grind =] theorem algebraMap_eq_single (c : ℂ) :
     algebraMap ℂ NatLpOneAlgebra c = single 0 c :=
@@ -1047,28 +1063,35 @@ theorem one_def : (1 : NatLpOneAlgebra) = single 0 1 := MonoidLpOneAlgebra.one_d
 
 /-- Definitional equation `shift = single 1 1`. -/
 theorem shift_def : shift = single 1 1 := (rfl)
+
 /-- The `(Multiplicative.ofAdd 1)`-coordinate of `shift` is `1`. -/
 @[simp] theorem ofConv_shift_one : shift.ofConv (Multiplicative.ofAdd 1) = 1 :=
   ofConv_single_ofAdd_self 1 1
+
 /-- Every coordinate of `shift` at `Multiplicative.ofAdd n` for `n ≠ 1` vanishes. -/
 theorem ofConv_shift_of_ne {n : ℕ} (hn : n ≠ 1) :
     shift.ofConv (Multiplicative.ofAdd n) = 0 :=
   ofConv_single_ofAdd_of_ne 1 hn
+
 /-- The $\ell^1$ norm of `shift` is `1`. -/
 @[simp] theorem norm_shift : ‖shift‖ = 1 := by rw [shift_def, norm_single, norm_one]
+
 /-- The $k$-th causal convolution power of `shift` is the point mass `single k 1`. -/
 @[simp] theorem shift_pow (k : ℕ) : shift ^ k = single k 1 := by
   induction k with
   | zero => rw [pow_zero, one_def]
   | succ k ih => rw [pow_succ, ih, shift_def, single_mul_single, mul_one]
+
 /-- Scaling `shift ^ k` by `c : ℂ` produces `single k c`. -/
 theorem smul_shift_pow (c : ℂ) (k : ℕ) : c • shift ^ k = single k c := by
   rw [shift_pow, ← single_smul, mul_one]
+
 /-- Unconditional $\ell^1$-norm series representation
 `∑' k, a.ofConv (Multiplicative.ofAdd k) • shift ^ k = a`. -/
 theorem hasSum_smul_shift_pow (a : NatLpOneAlgebra) :
     HasSum (fun k : ℕ ↦ a.ofConv (Multiplicative.ofAdd k) • shift ^ k) a := by
   simpa only [smul_shift_pow] using hasSum_single a
+
 /-- Partial shift-power sums `∑ k ∈ Finset.range N, a.ofConv (ofAdd k) • shift ^ k` converge
 to `a` in the $\ell^1$ norm as `N → ∞`. -/
 theorem tendsto_sum_range_smul_shift_pow (a : NatLpOneAlgebra) :
@@ -1087,6 +1110,7 @@ theorem tendsto_sum_range_smul_shift_pow (a : NatLpOneAlgebra) :
 `diskEval z a = ∑' k : ℕ, a.ofConv (Multiplicative.ofAdd k) * z ^ k`. -/
 theorem diskEval_def (z : ℂ) (a : NatLpOneAlgebra) :
     diskEval z a = ∑' k : ℕ, a.ofConv (Multiplicative.ofAdd k) * z ^ k := (rfl)
+
 /-- On `‖z‖ ≤ 1`, term norms `‖a.ofConv (Multiplicative.ofAdd k) * z ^ k‖` are summable. -/
 theorem summable_norm_diskEval_term {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
     Summable fun k : ℕ ↦ ‖a.ofConv (Multiplicative.ofAdd k) * z ^ k‖ :=
@@ -1094,10 +1118,12 @@ theorem summable_norm_diskEval_term {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOne
       Multiplicative.ofAdd.injective).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun k ↦ by
     rw [norm_mul, norm_pow]
     exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg z) hz)
+
 /-- On `‖z‖ ≤ 1`, the series `k ↦ a.ofConv (Multiplicative.ofAdd k) * z ^ k` is summable. -/
 theorem summable_diskEval_term {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
     Summable fun k : ℕ ↦ a.ofConv (Multiplicative.ofAdd k) * z ^ k :=
   (summable_norm_diskEval_term hz a).of_norm
+
 /-- On `‖z‖ ≤ 1`, `k ↦ a.ofConv (Multiplicative.ofAdd k) * z ^ k` sums to `diskEval z a`. -/
 theorem hasSum_diskEval {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
     HasSum (fun k : ℕ ↦ a.ofConv (Multiplicative.ofAdd k) * z ^ k) (diskEval z a) :=
@@ -1105,11 +1131,13 @@ theorem hasSum_diskEval {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
 
 /-- Evaluating `diskEval z` at `0 : NatLpOneAlgebra` yields `0`. -/
 @[simp, grind =] theorem diskEval_zero (z : ℂ) : diskEval z 0 = 0 := by simp [diskEval_def]
+
 /-- Evaluating `diskEval z` on a point mass `single n c` yields `c * z ^ n`. -/
 @[simp, grind =] theorem diskEval_single (z : ℂ) (n : ℕ) (c : ℂ) :
     diskEval z (single n c) = c * z ^ n := by
   rw [diskEval_def, tsum_eq_single n
     (fun k hk ↦ by rw [ofConv_single_ofAdd_of_ne c hk, zero_mul]), ofConv_single_ofAdd_self]
+
 /-- Evaluating `diskEval z` on `MonoidLpOneAlgebra.single m c` yields
 `c * z ^ Multiplicative.toAdd m`. -/
 @[simp] theorem diskEval_monoidSingle (z : ℂ) (m : Multiplicative ℕ) (c : ℂ) :
@@ -1117,31 +1145,39 @@ theorem hasSum_diskEval {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
   rw [show MonoidLpOneAlgebra.single m c = single (Multiplicative.toAdd m) c by
     rw [single_def, ofAdd_toAdd]]
   exact diskEval_single z (Multiplicative.toAdd m) c
+
 /-- Evaluating `diskEval z` at `1 : NatLpOneAlgebra` yields `1`. -/
 @[simp, grind =] theorem diskEval_one (z : ℂ) : diskEval z 1 = 1 := by simp [one_def]
+
 /-- Evaluating `diskEval z` at `shift` yields `z`. -/
 @[simp, grind =] theorem diskEval_shift (z : ℂ) : diskEval z shift = z := by simp [shift_def]
+
 /-- Evaluating `diskEval z` on an embedded scalar `algebraMap ℂ NatLpOneAlgebra c` yields `c`. -/
 @[grind =] theorem diskEval_algebraMap (z c : ℂ) :
     diskEval z (algebraMap ℂ NatLpOneAlgebra c) = c := by
   rw [algebraMap_eq_single, diskEval_single, pow_zero, mul_one]
+
 /-- `diskEval z` commutes with negation. -/
 @[simp, grind =] theorem diskEval_neg (z : ℂ) (a : NatLpOneAlgebra) :
     diskEval z (-a) = -diskEval z a := by
   simp only [diskEval_def, MonoidLpOneAlgebra.ofConv_neg_apply, neg_mul, tsum_neg]
+
 /-- `diskEval z` commutes with complex scalar multiplication. -/
 @[simp, grind =] theorem diskEval_smul (z c : ℂ) (a : NatLpOneAlgebra) :
     diskEval z (c • a) = c * diskEval z a := by
   simp only [diskEval_def, MonoidLpOneAlgebra.ofConv_smul_apply, mul_assoc, tsum_mul_left]
+
 /-- Evaluating `diskEval` at the origin `z = 0` recovers the `1`-coordinate `a.ofConv 1`. -/
 @[simp, grind =] theorem diskEval_zero_left (a : NatLpOneAlgebra) :
     diskEval 0 a = a.ofConv 1 := by
   rw [diskEval_def, tsum_eq_single 0 (fun k hk ↦ by simp [hk])]; simp
+
 /-- On `‖z‖ ≤ 1`, `diskEval z` preserves addition. -/
 theorem diskEval_add {z : ℂ} (hz : ‖z‖ ≤ 1) (a b : NatLpOneAlgebra) :
     diskEval z (a + b) = diskEval z a + diskEval z b := by
   simp only [diskEval_def, MonoidLpOneAlgebra.ofConv_add_apply, add_mul]
   exact (summable_diskEval_term hz a).tsum_add (summable_diskEval_term hz b)
+
 /-- On `‖z‖ ≤ 1`, `diskEval z` preserves subtraction. -/
 theorem diskEval_sub {z : ℂ} (hz : ‖z‖ ≤ 1) (a b : NatLpOneAlgebra) :
     diskEval z (a - b) = diskEval z a - diskEval z b := by
@@ -1195,12 +1231,15 @@ theorem diskEval_mul {z : ℂ} (hz : ‖z‖ ≤ 1) (a b : NatLpOneAlgebra) :
 /-- Applying `diskEvalAlgHom hz` agrees with `diskEval z`. -/
 @[simp, grind =] theorem diskEvalAlgHom_apply {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
     diskEvalAlgHom hz a = diskEval z a := (rfl)
+
 /-- On `‖z‖ ≤ 1`, `diskEval z` commutes with natural-number powers. -/
 theorem diskEval_pow {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) (k : ℕ) :
     diskEval z (a ^ k) = diskEval z a ^ k := map_pow (diskEvalAlgHom hz) a k
+
 /-- Contractivity of closed-disk evaluation: for `‖z‖ ≤ 1`, `‖diskEval z a‖ ≤ ‖a‖`. -/
 theorem norm_diskEval_le {z : ℂ} (hz : ‖z‖ ≤ 1) (a : NatLpOneAlgebra) :
     ‖diskEval z a‖ ≤ ‖a‖ := AlgHom.norm_apply_le_self (diskEvalAlgHom hz) a
+
 /-- For `‖z‖ ≤ 1`, `diskEval z : NatLpOneAlgebra → ℂ` is continuous. -/
 @[fun_prop] theorem continuous_diskEval {z : ℂ} (hz : ‖z‖ ≤ 1) : Continuous (diskEval z) :=
   ((diskEvalAlgHom hz).toLinearMap.mkContinuous 1 fun a ↦ by
@@ -1338,6 +1377,7 @@ of the closed unit disk `Metric.closedBall (0 : ℂ) 1`, sending `χ` to `χ shi
 @[simp] theorem coe_characterSpaceEquivClosedBall_apply
     (χ : WeakDual.characterSpace ℂ NatLpOneAlgebra) :
     (characterSpaceEquivClosedBall χ : ℂ) = χ shift := (rfl)
+
 /-- Inverse evaluation of `characterSpaceEquivClosedBall` sends `z` to `diskEval z`. -/
 @[simp] theorem characterSpaceEquivClosedBall_symm_apply
     (z : Metric.closedBall (0 : ℂ) 1) (a : NatLpOneAlgebra) :

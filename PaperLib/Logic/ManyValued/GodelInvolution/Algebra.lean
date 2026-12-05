@@ -79,59 +79,77 @@ variable {A : Type*} [GodelInvAlgebra A]
 /-- The Baaz–Monteiro projection operator `Δa := (inv a) ⇨ ⊥` in a `GodelInvAlgebra`. -/
 @[expose]
 def delta (a : A) : A := (InvolutionLattice.inv a) ⇨ ⊥
+
 /-- Definitional unfolding of `GodelInvAlgebra.delta`. -/
 lemma delta_def (a : A) : delta a = (InvolutionLattice.inv a) ⇨ ⊥ := rfl
+
 private lemma himp_bot_le_inv' (a : A) : a ⇨ ⊥ ≤ InvolutionLattice.inv a :=
   GodelInvAlgebra.himp_bot_le_inv a
+
 private lemma delta_himp_le' (a b : A) :
     delta (a ⇨ b) ≤ delta (InvolutionLattice.inv b ⇨ InvolutionLattice.inv a) :=
   GodelInvAlgebra.delta_himp_le a b
+
 private lemma delta_sup_neg_delta' (a : A) : delta a ⊔ (delta a ⇨ ⊥) = ⊤ :=
   GodelInvAlgebra.delta_sup_neg_delta a
+
 private lemma delta_himp_distrib' (a b : A) : delta (a ⇨ b) ≤ delta a ⇨ delta b :=
   GodelInvAlgebra.delta_himp_distrib a b
+
 /-- Involution of `⊤` is `⊥`. -/
 theorem inv_top : InvolutionLattice.inv (⊤ : A) = ⊥ := InvolutionLattice.inv_top
+
 /-- Involution of `⊥` is `⊤`. -/
 theorem inv_bot : InvolutionLattice.inv (⊥ : A) = ⊤ := InvolutionLattice.inv_bot
+
 /-- `Δ⊤ = ⊤` in any `GodelInvAlgebra`. -/
 @[grind =] theorem delta_top : delta (⊤ : A) = ⊤ := by rw [delta_def, inv_top, bot_himp]
+
 /-- `Δ⊥ = ⊥` in any `GodelInvAlgebra`. -/
 @[grind =] theorem delta_bot : delta (⊥ : A) = ⊥ := by rw [delta_def, inv_bot, top_himp]
+
 /-- Monotonicity of `delta`: `a ≤ b → delta a ≤ delta b`. -/
 theorem delta_monotone : Monotone (delta : A → A) := fun _ _ hab ↦
   himp_le_himp_right (InvolutionLattice.inv_antitone hab)
+
 /-- `delta a ≤ a` in any `GodelInvAlgebra`. -/
 theorem delta_le_self (a : A) : delta a ≤ a := by
   rw [delta_def]; simpa only [InvolutionLattice.inv_inv] using
     himp_bot_le_inv' (InvolutionLattice.inv a)
+
 /-- `delta a = ⊤` if and only if `a = ⊤`. -/
 @[grind =] theorem delta_eq_top_iff {a : A} : delta a = ⊤ ↔ a = ⊤ :=
   ⟨fun h ↦ top_le_iff.mp (h ▸ delta_le_self a), fun h ↦ by rw [h, delta_top]⟩
+
 /-- Idempotence of `delta`: `delta (delta a) = delta a`. -/
 @[grind =] theorem delta_idem (a : A) : delta (delta a) = delta a :=
   le_antisymm (delta_le_self _)
     (by simpa only [top_himp, inv_top, ← delta_def] using delta_himp_le' (⊤ : A) a)
+
 /-- Involution of `delta a` coincides with its Heyting pseudocomplement `delta a ⇨ ⊥`. -/
 theorem inv_delta (a : A) : InvolutionLattice.inv (delta a) = delta a ⇨ ⊥ := by
   refine le_antisymm ?_ (himp_bot_le_inv' (delta a)); rw [le_himp_iff]
   have hinf : InvolutionLattice.inv (delta a) ⊓ delta (delta a) = ⊥ := by
     rw [delta_def (delta a), himp_bot, inf_compl_self]
   rw [delta_idem a] at hinf; exact hinf.le
+
 /-- `delta` distributes over binary meets: `delta (a ⊓ b) = delta a ⊓ delta b`. -/
 @[grind =] theorem delta_inf (a b : A) : delta (a ⊓ b) = delta a ⊓ delta b := by
   rw [delta_def, InvolutionLattice.inv_inf, himp_bot, compl_sup, ← himp_bot, ← himp_bot,
     ← delta_def, ← delta_def]
+
 /-- `delta` distributes over binary joins: `delta (a ⊔ b) = delta a ⊔ delta b`. -/
 @[grind =] theorem delta_sup (a b : A) : delta (a ⊔ b) = delta a ⊔ delta b :=
   le_antisymm (GodelInvAlgebra.delta_sup_le a b)
     (sup_le (delta_monotone le_sup_left) (delta_monotone le_sup_right))
+
 /-- Contraposition equality under `delta`: `delta (a ⇨ b) = delta (inv b ⇨ inv a)`. -/
 @[grind =] theorem delta_himp (a b : A) :
     delta (a ⇨ b) = delta (InvolutionLattice.inv b ⇨ InvolutionLattice.inv a) :=
   le_antisymm (delta_himp_le' a b) (by
     simpa only [InvolutionLattice.inv_inv] using
       delta_himp_le' (InvolutionLattice.inv b) (InvolutionLattice.inv a))
+
 /-- `delta (delta a ⇨ b) = delta a ⇨ delta b` in any `GodelInvAlgebra`. -/
 @[grind =] theorem delta_delta_himp (a b : A) : delta (delta a ⇨ b) = delta a ⇨ delta b := by
   refine le_antisymm ((delta_himp_distrib' (delta a) b).trans (by rw [delta_idem a])) ?_
@@ -143,6 +161,7 @@ theorem inv_delta (a : A) : InvolutionLattice.inv (delta a) = delta a ⇨ ⊥ :=
       inf_sup_left _ _ _
     _ ≤ delta (delta a ⇨ b) := sup_le (himp_inf_le.trans (delta_monotone le_himp))
       (inf_le_right.trans (hid ▸ delta_monotone (himp_le_himp_left bot_le)))
+
 /-- Prelinearity under `delta`: `delta (a ⇨ b) ⊔ delta (b ⇨ a) = ⊤`. -/
 theorem delta_himp_sup (a b : A) : delta (a ⇨ b) ⊔ delta (b ⇨ a) = ⊤ := by
   rw [← delta_sup, prelinear, delta_top]
@@ -160,10 +179,12 @@ theorem inv_le_inv_iff_of_linear [Std.Total (α := A) (· ≤ ·)] (a b : A) :
   · exact ⟨fun h ↦ (le_antisymm (InvolutionLattice.inv_le_inv_iff.mp h) hab).le,
       fun h ↦ InvolutionLattice.inv_antitone h⟩
   · exact ⟨fun _ ↦ hba, fun _ ↦ InvolutionLattice.inv_antitone hba⟩
+
 /-- Strict order-reversal equivalence of `inv` on a linearly ordered `GodelInvAlgebra`. -/
 theorem inv_lt_inv_iff_of_linear [Std.Total (α := A) (· ≤ ·)] (a b : A) :
     InvolutionLattice.inv a < InvolutionLattice.inv b ↔ b < a := by
   rw [lt_iff_le_not_ge, lt_iff_le_not_ge, inv_le_inv_iff_of_linear, inv_le_inv_iff_of_linear]
+
 /-- In a linearly ordered `GodelInvAlgebra`, if `b < a`, then `a ⇨ b = b`. -/
 theorem himp_eq_of_lt_of_linear [Std.Total (α := A) (· ≤ ·)] {a b : A} (hba : b < a) :
     a ⇨ b = b := by
@@ -171,6 +192,7 @@ theorem himp_eq_of_lt_of_linear [Std.Total (α := A) (· ≤ ·)] {a b : A} (hba
   rcases total_of (· ≤ ·) (a ⇨ b) a with hle | hge
   · rwa [inf_eq_left.mpr hle] at hinf
   · rw [inf_eq_right.mpr hge] at hinf; exact absurd hinf.symm hba.ne
+
 /-- In a linearly ordered `GodelInvAlgebra`, `delta a` is either `⊤` or `⊥`. -/
 theorem delta_eq_top_or_bot_of_linear [Std.Total (α := A) (· ≤ ·)] (a : A) :
     delta a = ⊤ ∨ delta a = ⊥ := by
@@ -180,20 +202,25 @@ theorem delta_eq_top_or_bot_of_linear [Std.Total (α := A) (· ≤ ·)] (a : A) 
     have hlt : (⊥ : A) < InvolutionLattice.inv a := by
       rw [← inv_top, inv_lt_inv_iff_of_linear]; exact lt_of_le_of_ne hle ha
     exact Or.inr (by rw [delta_def, himp_eq_of_lt_of_linear hlt])
+
 /-- Ternary discriminator term on a `GodelInvAlgebra`. -/
 @[expose]
 def discrim (x y z : A) : A :=
   let d := delta ((x ⇨ y) ⊓ (y ⇨ x)); (d ⊓ z) ⊔ ((d ⇨ ⊥) ⊓ x)
+
 /-- Definitional unfolding of `GodelInvAlgebra.discrim`. -/
 lemma discrim_def (x y z : A) : discrim x y z =
     (delta ((x ⇨ y) ⊓ (y ⇨ x)) ⊓ z) ⊔ ((delta ((x ⇨ y) ⊓ (y ⇨ x)) ⇨ ⊥) ⊓ x) := rfl
+
 /-- First discriminator equation: `discrim x x z = z`. -/
 @[simp, grind =] theorem discrim_self (x z : A) : discrim x x z = z := by
   rw [discrim_def, himp_self, inf_idem, delta_top, top_inf_eq, top_himp, bot_inf_eq, sup_bot_eq]
+
 private lemma delta_himp_eq_bot_of_lt [Std.Total (α := A) (· ≤ ·)] {u v : A} (h : u < v) :
     delta (v ⇨ u) = ⊥ :=
   (delta_eq_top_or_bot_of_linear (v ⇨ u)).resolve_left fun htop ↦
     ((himp_eq_of_lt_of_linear h).symm ▸ h.trans_le le_top).ne (delta_eq_top_iff.mp htop)
+
 /-- Second discriminator equation on a linearly ordered `GodelInvAlgebra`. -/
 theorem discrim_of_ne [Std.Total (α := A) (· ≤ ·)] {x y z : A} (hxy : x ≠ y) :
     discrim x y z = x := by
@@ -215,6 +242,7 @@ private lemma antitone_inv_bot {A : Type*} [PartialOrder A] [BoundedOrder A]
     (f : A → A) (hanti : ∀ ⦃a b : A⦄, a ≤ b → f b ≤ f a) (hinv : ∀ a : A, f (f a) = a) :
     f ⊥ = ⊤ :=
   eq_top_iff.mpr (by simpa only [hinv] using hanti (bot_le : (⊥ : A) ≤ f ⊤))
+
 private lemma antitone_inv_absurd {A : Type*} [LinearOrder A] [BoundedOrder A]
     (f : A → A) (hanti : ∀ ⦃a b : A⦄, a ≤ b → f b ≤ f a) (hinv : ∀ a : A, f (f a) = a)
     {a b : A} (hab : ¬ a ≤ b) (hfb : f b ≤ ⊥) : False :=
@@ -275,10 +303,12 @@ lemma ofLinearOrder_def {A : Type*} [LinearOrder A] [BoundedOrder A]
         delta_sup_neg_delta := (ofLinearOrder f hanti hinv).delta_sup_neg_delta
         delta_sup_le := (ofLinearOrder f hanti hinv).delta_sup_le
         delta_himp_distrib := (ofLinearOrder f hanti hinv).delta_himp_distrib } := rfl
+
 /-- Evaluation of `InvolutionLattice.inv` in `GodelInvAlgebra.ofLinearOrder`. -/
 lemma inv_ofLinearOrder {A : Type*} [LinearOrder A] [BoundedOrder A]
     (f : A → A) (hanti : ∀ ⦃a b : A⦄, a ≤ b → f b ≤ f a) (hinv : ∀ a : A, f (f a) = a) (a : A) :
     @InvolutionLattice.inv A (ofLinearOrder f hanti hinv).toInvolutionLattice a = f a := rfl
+
 /-- Evaluation of Heyting implication in `GodelInvAlgebra.ofLinearOrder`. -/
 lemma himp_ofLinearOrder {A : Type*} [LinearOrder A] [BoundedOrder A]
     (f : A → A) (hanti : ∀ ⦃a b : A⦄, a ≤ b → f b ≤ f a) (hinv : ∀ a : A, f (f a) = a)
@@ -328,21 +358,26 @@ instance (priority := 100) BooleanAlgebra.toGodelInvAlgebra {B : Type*} [Boolean
 @[simp, grind =] lemma GodelInvAlgebra.delta_of_boolean {B : Type*} [BooleanAlgebra B] (a : B) :
     GodelInvAlgebra.delta a = a := by
   rw [delta_def, BooleanAlgebra.inv_eq_compl, himp_bot, compl_compl]
+
 /-- Canonical `BLAlgebra` induced by any `GodelInvAlgebra`. -/
 @[expose, instance_reducible]
 def GodelInvAlgebra.toBLAlgebra (A : Type*) [GodelInvAlgebra A] : BLAlgebra A :=
   HeytingAlgebra.toBLAlgebra GodelInvAlgebra.prelinear
+
 /-- Definitional unfolding of `GodelInvAlgebra.toBLAlgebra`. -/
 lemma GodelInvAlgebra.toBLAlgebra_def (A : Type*) [GodelInvAlgebra A] :
     GodelInvAlgebra.toBLAlgebra A = HeytingAlgebra.toBLAlgebra GodelInvAlgebra.prelinear := rfl
+
 /-- Multiplication in `GodelInvAlgebra.toBLAlgebra A` is lattice meet `⊓`. -/
 @[simp, grind =]
 lemma GodelInvAlgebra.mul_toBLAlgebra {A : Type*} [GodelInvAlgebra A] (a b : A) :
     @HMul.hMul A A A (@instHMul A (GodelInvAlgebra.toBLAlgebra A).toMul) a b = a ⊓ b := rfl
+
 /-- Residuation in `GodelInvAlgebra.toBLAlgebra A` is Heyting implication `⇨`. -/
 @[simp, grind =]
 lemma GodelInvAlgebra.resid_toBLAlgebra {A : Type*} [GodelInvAlgebra A] (a b : A) :
     @BLAlgebra.resid A (GodelInvAlgebra.toBLAlgebra A) a b = a ⇨ b := rfl
+
 /-- The canonical `BLAlgebra` induced by any `GodelInvAlgebra` is a Gödel BL-algebra. -/
 theorem GodelInvAlgebra.isGodelAlgebra_toBLAlgebra (A : Type*) [GodelInvAlgebra A] :
     @BLAlgebra.IsGodelAlgebra A (GodelInvAlgebra.toBLAlgebra A) :=
@@ -374,10 +409,12 @@ attribute [simp] GodelInvHomClass.map_inv
 instance {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] : FunLike (A →gᵢ B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 instance {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] :
     GodelInvHomClass (A →gᵢ B) A B where
   map_sup f := f.map_sup'; map_inf f := f.map_inf'; map_bot f := f.map_bot'
   map_himp f := f.map_himp'; map_inv f := f.map_inv'
+
 /-- Every `GodelInvHomClass` morphism preserves `GodelInvAlgebra.delta`. -/
 theorem GodelInvHomClass.map_delta {F A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B]
     [FunLike F A B] [GodelInvHomClass F A B] (f : F) (a : A) :
@@ -391,14 +428,19 @@ variable {A B C : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] [GodelInvAlgebr
 
 /-- Extensionality for `GodelInvHom`. -/
 @[ext] lemma ext {f g : A →gᵢ B} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] lemma coe_toHeytingHom (f : A →gᵢ B) : ⇑f.toHeytingHom = ⇑f := rfl
+
 variable (A) in
 /-- Identity homomorphism on a `GodelInvAlgebra`. -/
 @[expose]
 def id : A →gᵢ A where toHeytingHom := HeytingHom.id A; map_inv' _ := rfl
+
 /-- Definitional unfolding of `GodelInvHom.id`. -/
 lemma id_def : GodelInvHom.id A = ⟨HeytingHom.id A, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma id_apply (a : A) : GodelInvHom.id A a = a := rfl
+
 /-- Composition of `GodelInvHom`s. -/
 @[expose]
 def comp (g : B →gᵢ C) (f : A →gᵢ B) : A →gᵢ C where
@@ -406,6 +448,7 @@ def comp (g : B →gᵢ C) (f : A →gᵢ B) : A →gᵢ C where
   map_inv' a := by
     change g (f (InvolutionLattice.inv a)) = InvolutionLattice.inv (g (f a))
     rw [GodelInvHomClass.map_inv f, GodelInvHomClass.map_inv g]
+
 @[simp, grind =] lemma comp_apply (g : B →gᵢ C) (f : A →gᵢ B) (a : A) : g.comp f a = g (f a) := rfl
 
 /-- Construct a `GodelInvHom` between linearly ordered `GodelInvAlgebra`s from a strictly
@@ -426,6 +469,7 @@ def ofStrictMonoInv [Std.Total (α := A) (· ≤ ·)] [Std.Total (α := B) (· �
       have hlt : y < x := lt_of_le_of_ne h (Ne.symm hxy)
       rw [GodelInvAlgebra.himp_eq_of_lt_of_linear hlt,
         GodelInvAlgebra.himp_eq_of_lt_of_linear (hmono hlt)]
+
 @[simp, grind =]
 lemma coe_ofStrictMonoInv [Std.Total (α := A) (· ≤ ·)] [Std.Total (α := B) (· ≤ ·)]
     (f : A → B) (hmono : StrictMono f) (hbot : f ⊥ = ⊥)
@@ -454,6 +498,7 @@ scoped[PaperLib.GodelInvAlgebra] infixr:25 " ≃gᵢ " => PaperLib.GodelInvEquiv
 instance {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] : EquivLike (A ≃gᵢ B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
+
 instance {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] :
     GodelInvHomClass (A ≃gᵢ B) A B where
   map_sup e := e.map_sup'; map_inf e := e.map_inf'; map_bot e := e.map_bot'
@@ -465,20 +510,26 @@ variable {A B C : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] [GodelInvAlgebr
 
 /-- Extensionality for `GodelInvEquiv`. -/
 @[ext] lemma ext {e₁ e₂ : A ≃gᵢ B} (h : ∀ a, e₁ a = e₂ a) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- Underlying `GodelInvHom A B` of a `GodelInvEquiv A B`. -/
 @[expose]
 def toGodelInvHom (e : A ≃gᵢ B) : A →gᵢ B where
   toFun := e; map_sup' := e.map_sup'; map_inf' := e.map_inf'
   map_bot' := e.map_bot'; map_himp' := e.map_himp'; map_inv' := e.map_inv'
+
 lemma toGodelInvHom_def (e : A ≃gᵢ B) : ⇑e.toGodelInvHom = ⇑e := rfl
+
 @[simp, grind =] lemma toGodelInvHom_apply (e : A ≃gᵢ B) (a : A) : e.toGodelInvHom a = e a := rfl
+
 variable (A) in
 /-- Reflexive `GodelInvEquiv`. -/
 @[expose]
 def refl : A ≃gᵢ A where
   toEquiv := Equiv.refl A
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_bot' := rfl; map_himp' _ _ := rfl; map_inv' _ := rfl
+
 @[simp, grind =] lemma refl_apply (a : A) : GodelInvEquiv.refl A a = a := rfl
+
 /-- Inverse of a `GodelInvEquiv`. -/
 @[expose]
 def symm (e : A ≃gᵢ B) : B ≃gᵢ A where
@@ -493,8 +544,11 @@ def symm (e : A ≃gᵢ B) : B ≃gᵢ A where
   map_inv' a := e.toEquiv.injective ((e.right_inv _).trans
     ((congrArg InvolutionLattice.inv (e.right_inv a).symm).trans
       (GodelInvHomClass.map_inv e _).symm))
+
 @[simp, grind =] lemma symm_apply_apply (e : A ≃gᵢ B) (a : A) : e.symm (e a) = a := e.left_inv a
+
 @[simp, grind =] lemma apply_symm_apply (e : A ≃gᵢ B) (b : B) : e (e.symm b) = b := e.right_inv b
+
 /-- Composition of `GodelInvEquiv`s. -/
 @[expose]
 def trans (e₁ : A ≃gᵢ B) (e₂ : B ≃gᵢ C) : A ≃gᵢ C where
@@ -505,8 +559,10 @@ def trans (e₁ : A ≃gᵢ B) (e₂ : B ≃gᵢ C) : A ≃gᵢ C where
   map_himp' a b := (congrArg e₂ (map_himp e₁ a b)).trans (map_himp e₂ _ _)
   map_inv' a := (congrArg e₂ (GodelInvHomClass.map_inv e₁ a)).trans
     (GodelInvHomClass.map_inv e₂ _)
+
 @[simp, grind =] lemma trans_apply (e₁ : A ≃gᵢ B) (e₂ : B ≃gᵢ C) (a : A) :
     e₁.trans e₂ a = e₂ (e₁ a) := rfl
+
 /-- Underlying order isomorphism `A ≃o B` of a `GodelInvEquiv`. -/
 @[expose]
 def toOrderIso (e : A ≃gᵢ B) : A ≃o B where
@@ -517,6 +573,7 @@ def toOrderIso (e : A ≃gᵢ B) : A ≃o B where
       change (symm e) (e a ⊓ e b) = (symm e) (e a) at h1
       rw [map_inf (symm e), symm_apply_apply, symm_apply_apply] at h1; exact inf_eq_left.mp h1,
      fun h ↦ OrderHomClass.mono e h⟩
+
 @[simp, grind =] lemma toOrderIso_apply (e : A ≃gᵢ B) (a : A) : e.toOrderIso a = e a := rfl
 
 end GodelInvEquiv
@@ -528,6 +585,7 @@ def IsGodelInvSubalgebra {A : Type*} [GodelInvAlgebra A] (s : Set A) : Prop :=
     (∀ ⦃a b : A⦄, a ∈ s → b ∈ s → a ⊓ b ∈ s) ∧
     (∀ ⦃a b : A⦄, a ∈ s → b ∈ s → a ⇨ b ∈ s) ∧
     (∀ ⦃a : A⦄, a ∈ s → InvolutionLattice.inv a ∈ s)
+
 @[grind =] lemma isGodelInvSubalgebra_iff {A : Type*} [GodelInvAlgebra A] (s : Set A) :
     IsGodelInvSubalgebra s ↔
       ⊥ ∈ s ∧ (∀ ⦃a b : A⦄, a ∈ s → b ∈ s → a ⊔ b ∈ s) ∧
@@ -555,26 +613,38 @@ def ofSet (s : Set A) (hs : IsGodelInvSubalgebra s) : GodelInvSubalgebra A :=
   { carrier := s, bot_mem' := hs.1, supClosed' := fun _ ha _ hb ↦ hs.2.1 ha hb,
     infClosed' := fun _ ha _ hb ↦ hs.2.2.1 ha hb,
     himp_mem' := fun _ _ ha hb ↦ hs.2.2.2.1 ha hb, inv_mem' := fun _ ha ↦ hs.2.2.2.2 ha }
+
 instance instSetLike : SetLike (GodelInvSubalgebra A) A where
   coe S := S.carrier
   coe_injective S T h := by cases S; cases T; congr; exact SetLike.coe_injective h
+
 instance instPartialOrder : PartialOrder (GodelInvSubalgebra A) := .ofSetLike (GodelInvSubalgebra A)
+
 @[ext] lemma ext {S T : GodelInvSubalgebra A} (h : ∀ a, a ∈ S ↔ a ∈ T) : S = T := SetLike.ext h
+
 @[simp, norm_cast] lemma coe_ofSet (s : Set A) (hs : IsGodelInvSubalgebra s) :
     (ofSet s hs : Set A) = s := rfl
+
 @[simp] lemma mem_ofSet {s : Set A} (hs : IsGodelInvSubalgebra s) {a : A} :
     a ∈ ofSet s hs ↔ a ∈ s := Iff.rfl
+
 @[simp] lemma bot_mem (S : GodelInvSubalgebra A) : (⊥ : A) ∈ S := S.bot_mem'
+
 lemma himp_mem {S : GodelInvSubalgebra A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) : a ⇨ b ∈ S :=
   S.himp_mem' ha hb
+
 @[simp] lemma top_mem (S : GodelInvSubalgebra A) : (⊤ : A) ∈ S :=
   himp_self (a := (⊥ : A)) ▸ S.himp_mem S.bot_mem S.bot_mem
+
 lemma sup_mem {S : GodelInvSubalgebra A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) : a ⊔ b ∈ S :=
   S.supClosed' ha hb
+
 lemma inf_mem {S : GodelInvSubalgebra A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) : a ⊓ b ∈ S :=
   S.infClosed' ha hb
+
 lemma inv_mem {S : GodelInvSubalgebra A} {a : A} (ha : a ∈ S) : InvolutionLattice.inv a ∈ S :=
   S.inv_mem' ha
+
 lemma compl_mem {S : GodelInvSubalgebra A} {a : A} (ha : a ∈ S) : aᶜ ∈ S :=
   himp_bot a ▸ S.himp_mem ha S.bot_mem
 
@@ -602,15 +672,21 @@ instance instGodelInvAlgebra (S : GodelInvSubalgebra A) : GodelInvAlgebra S wher
   delta_himp_distrib a b := GodelInvAlgebra.delta_himp_distrib (a : A) b
 
 @[simp, norm_cast] lemma val_top (S : GodelInvSubalgebra A) : ((⊤ : S) : A) = ⊤ := rfl
+
 @[simp, norm_cast] lemma val_bot (S : GodelInvSubalgebra A) : ((⊥ : S) : A) = ⊥ := rfl
+
 @[simp, norm_cast] lemma val_sup {S : GodelInvSubalgebra A} (a b : S) :
     ((a ⊔ b : S) : A) = (a : A) ⊔ b := rfl
+
 @[simp, norm_cast] lemma val_inf {S : GodelInvSubalgebra A} (a b : S) :
     ((a ⊓ b : S) : A) = (a : A) ⊓ b := rfl
+
 @[simp, norm_cast] lemma val_himp {S : GodelInvSubalgebra A} (a b : S) :
     ((a ⇨ b : S) : A) = (a : A) ⇨ b := rfl
+
 @[simp, norm_cast] lemma val_compl {S : GodelInvSubalgebra A} (a : S) :
     ((aᶜ : S) : A) = (a : A)ᶜ := rfl
+
 @[simp, norm_cast] lemma val_inv {S : GodelInvSubalgebra A} (a : S) :
     ((InvolutionLattice.inv a : S) : A) = InvolutionLattice.inv (a : A) := rfl
 
@@ -619,13 +695,17 @@ instance instGodelInvAlgebra (S : GodelInvSubalgebra A) : GodelInvAlgebra S wher
 def subtype (S : GodelInvSubalgebra A) : S →gᵢ A where
   toFun := Subtype.val
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_bot' := rfl; map_himp' _ _ := rfl; map_inv' _ := rfl
+
 @[simp, norm_cast] lemma coe_subtype (S : GodelInvSubalgebra A) : ⇑S.subtype = Subtype.val := rfl
+
 /-- Injectivity of `GodelInvSubalgebra.subtype`. -/
 theorem subtype_injective (S : GodelInvSubalgebra A) : Function.Injective S.subtype :=
   Subtype.coe_injective
+
 instance instTop : Top (GodelInvSubalgebra A) :=
   ⟨{ toSublattice := ⊤, bot_mem' := trivial,
      himp_mem' := fun _ _ _ _ ↦ trivial, inv_mem' := fun _ _ ↦ trivial }⟩
+
 instance instBot : Bot (GodelInvSubalgebra A) :=
   ⟨{ carrier := {⊥, ⊤}, bot_mem' := Or.inl rfl,
      supClosed' := by rintro _ (rfl | rfl) _ (rfl | rfl) <;> simp,
@@ -634,10 +714,12 @@ instance instBot : Bot (GodelInvSubalgebra A) :=
      inv_mem' := by
        rintro _ (rfl | rfl); · exact Or.inr GodelInvAlgebra.inv_bot
        exact Or.inl GodelInvAlgebra.inv_top }⟩
+
 instance instInf : Min (GodelInvSubalgebra A) :=
   ⟨fun S T ↦ { toSublattice := S.toSublattice ⊓ T.toSublattice, bot_mem' := ⟨S.bot_mem, T.bot_mem⟩,
                himp_mem' := fun _ _ ha hb ↦ ⟨S.himp_mem ha.1 hb.1, T.himp_mem ha.2 hb.2⟩,
                inv_mem' := fun _ ha ↦ ⟨S.inv_mem ha.1, T.inv_mem ha.2⟩ }⟩
+
 instance instInfSet : InfSet (GodelInvSubalgebra A) :=
   ⟨fun 𝒮 ↦ { carrier := ⋂ S ∈ 𝒮, (S : Set A),
              supClosed' := supClosed_iInter fun S ↦ supClosed_iInter fun _ ↦ S.supClosed',
@@ -647,12 +729,17 @@ instance instInfSet : InfSet (GodelInvSubalgebra A) :=
                S.himp_mem (Set.mem_iInter₂.mp ha S hS) (Set.mem_iInter₂.mp hb S hS),
              inv_mem' := fun _ ha ↦ Set.mem_iInter₂.mpr fun S hS ↦
                S.inv_mem (Set.mem_iInter₂.mp ha S hS) }⟩
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : GodelInvSubalgebra A) : Set A) = Set.univ := rfl
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : GodelInvSubalgebra A) : Set A) = {⊥, ⊤} := rfl
+
 @[simp, norm_cast] lemma coe_inf (S T : GodelInvSubalgebra A) :
     ((S ⊓ T : GodelInvSubalgebra A) : Set A) = (S : Set A) ∩ T := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set (GodelInvSubalgebra A)) :
     ((sInf 𝒮 : GodelInvSubalgebra A) : Set A) = ⋂ S ∈ 𝒮, (S : Set A) := rfl
+
 /-- Complete lattice structure on `GodelInvSubalgebra A`. -/
 instance instCompleteLattice : CompleteLattice (GodelInvSubalgebra A) :=
   { bot := ⊥, bot_le := fun S _ ha ↦ by rcases ha with rfl | rfl; exacts [S.bot_mem, S.top_mem],
@@ -674,8 +761,10 @@ def GodelInvHom.range {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] (f :
     himp_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a ⇨ b, map_himp f a b⟩,
     inv_mem' := by
       rintro _ ⟨a, rfl⟩; exact ⟨InvolutionLattice.inv a, GodelInvHomClass.map_inv f a⟩ }
+
 lemma GodelInvHom.range_def {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] (f : A →gᵢ B) :
     (f.range : Set B) = Set.range f := rfl
+
 @[simp, grind =] lemma GodelInvHom.mem_range {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B]
     (f : A →gᵢ B) {b : B} : b ∈ f.range ↔ ∃ a : A, f a = b := Iff.rfl
 
@@ -697,19 +786,24 @@ namespace GodelInvUnit
 noncomputable instance instLinearOrder (n : unitInterval → unitInterval) :
     LinearOrder (GodelInvUnit n) :=
   LinearOrder.lift' GodelInvUnit.val (fun _ _ h ↦ GodelInvUnit.ext h)
+
 instance instBoundedOrder (n : unitInterval → unitInterval) : BoundedOrder (GodelInvUnit n) :=
   { top := ⟨1⟩, bot := ⟨0⟩, le_top := fun x ↦ le_one x.val, bot_le := fun x ↦ nonneg x.val }
+
 instance instNontrivial (n : unitInterval → unitInterval) : Nontrivial (GodelInvUnit n) :=
   ⟨⟨⊥, ⊤, fun h ↦ zero_ne_one (congrArg GodelInvUnit.val h)⟩⟩
+
 /-- Canonical `GodelInvAlgebra` structure on `GodelInvUnit n`. -/
 @[expose, instance_reducible]
 noncomputable def godelInvAlgebra {n : unitInterval → unitInterval}
     (hanti : Antitone n) (hinv : Function.Involutive n) : GodelInvAlgebra (GodelInvUnit n) :=
   GodelInvAlgebra.ofLinearOrder (fun x ↦ ⟨n x.val⟩) (fun _ _ h ↦ hanti h)
     (fun x ↦ GodelInvUnit.ext (hinv x.val))
+
 noncomputable instance instGodelInvAlgebra (n : unitInterval → unitInterval)
     [hanti : Fact (Antitone n)] [hinv : Fact (Function.Involutive n)] :
     GodelInvAlgebra (GodelInvUnit n) := godelInvAlgebra hanti.out hinv.out
+
 @[simp, grind =] lemma val_inv {n : unitInterval → unitInterval} (x : GodelInvUnit n)
     [Fact (Antitone n)] [Fact (Function.Involutive n)] :
     (InvolutionLattice.inv x).val = n x.val := rfl
@@ -720,6 +814,7 @@ end GodelInvUnit
 noncomputable instance instGodelInvAlgebraUnitInterval : GodelInvAlgebra unitInterval :=
   GodelInvAlgebra.ofLinearOrder unitInterval.symm
     (fun _ _ h ↦ unitInterval.symm_le_symm.mpr h) unitInterval.symm_symm
+
 @[simp, grind =] lemma unitInterval_coe_inv (x : unitInterval) :
     ((InvolutionLattice.inv x : unitInterval) : ℝ) = 1 - x := rfl
 
@@ -734,24 +829,34 @@ namespace GVChain
 
 instance instFintype (n : ℕ) : Fintype (GVChain n) :=
   Fintype.ofEquiv (Fin n) ⟨GVChain.mk, GVChain.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] lemma card (n : ℕ) : Fintype.card (GVChain n) = n :=
   (Fintype.card_congr ⟨GVChain.val, GVChain.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩).trans
     (Fintype.card_fin n)
+
 instance instLinearOrder (n : ℕ) : LinearOrder (GVChain n) :=
   LinearOrder.lift' GVChain.val (fun _ _ h ↦ GVChain.ext h)
+
 @[simp, grind =] lemma val_le_val_iff {n : ℕ} {a b : GVChain n} : a.val ≤ b.val ↔ a ≤ b := Iff.rfl
+
 @[simp, grind =] lemma val_lt_val_iff {n : ℕ} {a b : GVChain n} : a.val < b.val ↔ a < b := Iff.rfl
+
 instance instBoundedOrder (n : ℕ) [NeZero n] : BoundedOrder (GVChain n) :=
   { bot := ⟨0⟩, top := ⟨⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩⟩,
     bot_le := fun x ↦ Nat.zero_le x.val.val, le_top := fun x ↦ Nat.le_pred_of_lt x.val.isLt }
+
 @[simp, grind =] lemma val_bot (n : ℕ) [NeZero n] : (⊥ : GVChain n).val.val = 0 := rfl
+
 @[simp, grind =] lemma val_top (n : ℕ) [NeZero n] : (⊤ : GVChain n).val.val = n - 1 := rfl
+
 /-- Involution `k ↦ n - 1 - k` on `GVChain n`. -/
 @[expose]
 def invFun {n : ℕ} [NeZero n] (k : GVChain n) : GVChain n :=
   ⟨⟨n - 1 - k.val.val, by have := k.val.isLt; have := NeZero.pos n; omega⟩⟩
+
 lemma invFun_def {n : ℕ} [NeZero n] (k : GVChain n) :
     invFun k = ⟨⟨n - 1 - k.val.val, by have := k.val.isLt; have := NeZero.pos n; omega⟩⟩ := rfl
+
 instance instGodelInvAlgebra (n : ℕ) [NeZero n] : GodelInvAlgebra (GVChain n) :=
   GodelInvAlgebra.ofLinearOrder invFun
     (fun a b h ↦ by
@@ -759,6 +864,7 @@ instance instGodelInvAlgebra (n : ℕ) [NeZero n] : GodelInvAlgebra (GVChain n) 
       change n - 1 - b.val.val ≤ n - 1 - a.val.val; omega)
     (fun a ↦ GVChain.ext (Fin.ext (by
       have ha := a.val.isLt; change n - 1 - (n - 1 - a.val.val) = a.val.val; omega)))
+
 @[simp, grind =] lemma val_inv {n : ℕ} [NeZero n] (k : GVChain n) :
     (InvolutionLattice.inv k).val.val = n - 1 - k.val.val := rfl
 
@@ -780,12 +886,14 @@ noncomputable def toUnitInterval {n : ℕ} [NeZero n] (hn : 2 ≤ n) : GVChain n
       have hne : (n : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (by omega : n ≠ 1))
       simp only [f, val_inv, unitInterval_coe_inv]
       rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]; field_simp))
+
 @[simp, grind =] lemma coe_toUnitInterval {n : ℕ} [NeZero n] (hn : 2 ≤ n) (k : GVChain n) :
     (toUnitInterval hn k : ℝ) = (k.val.val : ℝ) / ((n : ℝ) - 1) := rfl
 
 noncomputable instance instFintypeSubalgebra {n : ℕ} [NeZero n]
     (S : GodelInvSubalgebra (GVChain n)) : Fintype S := by
   classical exact Subtype.fintype (· ∈ S)
+
 instance instNeZeroCardSubalgebra {n : ℕ} [NeZero n] (S : GodelInvSubalgebra (GVChain n)) :
     NeZero (Fintype.card S) := by
   let _ : Nonempty S := ⟨⟨⊥, S.bot_mem⟩⟩; exact ⟨(Fintype.card_pos (α := S)).ne'⟩
@@ -946,11 +1054,14 @@ namespace FirstOrder.Language
 @[expose]
 def godelInvLang : FirstOrder.Language.{0, 0} :=
   ⟨fun | 0 => Unit | 1 => Unit | 2 => Bool | _ + 3 => Empty, fun _ ↦ Empty⟩
+
 /-- Definitional unfolding of `FirstOrder.Language.godelInvLang`. -/
 lemma godelInvLang_def : godelInvLang =
     ⟨fun | 0 => Unit | 1 => Unit | 2 => Bool | _ + 3 => Empty, fun _ ↦ Empty⟩ := rfl
+
 instance instIsAlgebraicGodelInvLang : godelInvLang.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Canonical `godelInvLang.Structure A` for every `GodelInvAlgebra A`. -/
 instance instStructureGodelInvLang (A : Type*) [GodelInvAlgebra A] :
     godelInvLang.Structure A :=
@@ -958,14 +1069,18 @@ instance instStructureGodelInvLang (A : Type*) [GodelInvAlgebra A] :
       | 0, () => ⊥ | 1, () => InvolutionLattice.inv (args 0)
       | 2, false => args 0 ⊓ args 1 | 2, true => args 0 ⇨ args 1,
     RelMap := fun {_} r ↦ Empty.elim r }
+
 @[simp, grind =] lemma funMap_godelInvBot {A : Type*} [GodelInvAlgebra A] (args : Fin 0 → A) :
     _root_.FirstOrder.Language.Structure.funMap (L := godelInvLang) (n := 0) () args = ⊥ := rfl
+
 @[simp, grind =] lemma funMap_godelInvNeg {A : Type*} [GodelInvAlgebra A] (args : Fin 1 → A) :
     _root_.FirstOrder.Language.Structure.funMap (L := godelInvLang) (n := 1) () args =
       InvolutionLattice.inv (args 0) := rfl
+
 @[simp, grind =] lemma funMap_godelInvInf {A : Type*} [GodelInvAlgebra A] (args : Fin 2 → A) :
     _root_.FirstOrder.Language.Structure.funMap (L := godelInvLang) (n := 2) false args =
       args 0 ⊓ args 1 := rfl
+
 @[simp, grind =] lemma funMap_godelInvHImp {A : Type*} [GodelInvAlgebra A] (args : Fin 2 → A) :
     _root_.FirstOrder.Language.Structure.funMap (L := godelInvLang) (n := 2) true args =
       args 0 ⇨ args 1 := rfl
@@ -984,6 +1099,7 @@ def GodelInvHom.toLHom {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] (f 
     · cases fn; exacts [map_inf f (args 0) (args 1), map_himp f (args 0) (args 1)]
     · exact Empty.elim fn
   map_rel' {_} r := Empty.elim r
+
 @[simp, grind =] lemma GodelInvHom.toLHom_apply {A B : Type*} [GodelInvAlgebra A]
     [GodelInvAlgebra B] (f : A →gᵢ B) (a : A) : f.toLHom a = f a := rfl
 
@@ -992,6 +1108,7 @@ def GodelInvHom.toLHom {A B : Type*} [GodelInvAlgebra A] [GodelInvAlgebra B] (f 
 def godelInvMatrix (A : Type*) [GodelInvAlgebra A] :
     MatrixLogic.LogicalMatrix FirstOrder.Language.godelInvLang A :=
   ⟨{⊤}⟩
+
 @[grind =] lemma godelInvMatrix_def (A : Type*) [GodelInvAlgebra A] :
     godelInvMatrix A = ⟨{⊤}⟩ := rfl
 

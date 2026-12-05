@@ -346,9 +346,11 @@ private lemma detFinTwo_toFinTwoVec_ne_zero_iff {z w : OnePoint K} :
 private lemma detFinTwo_toFinTwoVec_coe_coe (x y : K) :
     detFinTwo (toFinTwoVec (x : OnePoint K)) (toFinTwoVec (y : OnePoint K)) = x - y := by
   simp [toFinTwoVec, detFinTwo_def]
+
 private lemma detFinTwo_toFinTwoVec_infty_coe (y : K) :
     detFinTwo (toFinTwoVec (∞ : OnePoint K)) (toFinTwoVec (y : OnePoint K)) = 1 := by
   simp [toFinTwoVec, detFinTwo_def]
+
 private lemma detFinTwo_toFinTwoVec_coe_infty (x : K) :
     detFinTwo (toFinTwoVec (x : OnePoint K)) (toFinTwoVec (∞ : OnePoint K)) = -1 := by
   simp [toFinTwoVec, detFinTwo_def]
@@ -475,21 +477,25 @@ private def crossRatioInvMatrix (v₁ v₂ v₃ : Fin 2 → K) : Matrix (Fin 2) 
 private lemma crossRatioMatrix_det (v₁ v₂ v₃ : Fin 2 → K) :
     (crossRatioMatrix v₁ v₂ v₃).det = -(detFinTwo v₁ v₂ * detFinTwo v₁ v₃ * detFinTwo v₂ v₃) := by
   simp [crossRatioMatrix, detFinTwo_def, Matrix.det_fin_two]; ring
+
 private lemma crossRatioInvMatrix_det (v₁ v₂ v₃ : Fin 2 → K) :
     (crossRatioInvMatrix v₁ v₂ v₃).det =
       -(detFinTwo v₁ v₂ * detFinTwo v₁ v₃ * detFinTwo v₂ v₃) := by
   simp [crossRatioInvMatrix, detFinTwo_def, Matrix.det_fin_two]; ring
+
 private lemma crossRatioMatrix_mulVec (v₁ v₂ v₃ v : Fin 2 → K) :
     (crossRatioMatrix v₁ v₂ v₃).mulVec v =
       ![detFinTwo v₁ v₃ * detFinTwo v₂ v, detFinTwo v₂ v₃ * detFinTwo v₁ v] := by
   ext i; fin_cases i <;> simp only [crossRatioMatrix, detFinTwo_def, Matrix.mulVec_fin_two,
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;> ring
+
 private lemma crossRatioMatrix_mul_invMatrix (v₁ v₂ v₃ : Fin 2 → K) :
     crossRatioMatrix v₁ v₂ v₃ * crossRatioInvMatrix v₁ v₂ v₃ =
       Matrix.scalar (Fin 2) (detFinTwo v₁ v₂ * detFinTwo v₁ v₃ * detFinTwo v₂ v₃) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [crossRatioMatrix, crossRatioInvMatrix, detFinTwo_def, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.scalar_apply] <;> ring
+
 private lemma crossRatioInvMatrix_mul_matrix (v₁ v₂ v₃ : Fin 2 → K) :
     crossRatioInvMatrix v₁ v₂ v₃ * crossRatioMatrix v₁ v₂ v₃ =
       Matrix.scalar (Fin 2) (detFinTwo v₁ v₂ * detFinTwo v₁ v₃ * detFinTwo v₂ v₃) := by

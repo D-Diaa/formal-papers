@@ -66,7 +66,9 @@ def splittingQuasiIdentity (n : ℕ) : pAlgLanguage.QuasiIdentity where
 
 /-- The quasivariety $\mathrm{Mod}(\mathbf{q}_n)$ cut out by `splittingQuasiIdentity n`. -/
 def qbQuasivariety (n : ℕ) : pAlgLanguage.Quasivariety := ⟨{splittingQuasiIdentity n}⟩
+
 theorem qbQuasivariety_def (n : ℕ) : qbQuasivariety n = ⟨{splittingQuasiIdentity n}⟩ := rfl
+
 @[simp, grind =] theorem models_qbQuasivariety_iff (n : ℕ) (M : Type w) [pAlgLanguage.Structure M] :
     (qbQuasivariety n).Models M ↔ (splittingQuasiIdentity n).Holds M := by
   simp [qbQuasivariety_def, Quasivariety.models_iff]
@@ -74,8 +76,10 @@ theorem qbQuasivariety_def (n : ℕ) : qbQuasivariety n = ⟨{splittingQuasiIden
 /-- The quasivariety $\mathcal{P}_n^- = \mathcal{P}_n \cap \mathrm{Mod}(\mathbf{q}_n)$. -/
 def paMinus (n : ℕ) : pAlgLanguage.Quasivariety :=
   ⟨insert (splittingQuasiIdentity n) (leeVariety n).toQuasivariety.axioms⟩
+
 theorem paMinus_def (n : ℕ) :
     paMinus n = ⟨insert (splittingQuasiIdentity n) (leeVariety n).toQuasivariety.axioms⟩ := rfl
+
 @[simp, grind =] theorem models_paMinus_iff (n : ℕ) (M : Type w) [pAlgLanguage.Structure M] :
     (paMinus n).Models M ↔ (leeVariety n).Models M ∧ (splittingQuasiIdentity n).Holds M := by
   rw [paMinus_def, Quasivariety.models_iff, Set.forall_mem_insert, ← Quasivariety.models_iff,
@@ -274,6 +278,7 @@ def quasivarietyClosure {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)
 
 theorem quasivarietyClosure_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     quasivarietyClosure K = ⟨{q : L.QuasiIdentity | ∀ M ∈ K, q.Holds M}⟩ := rfl
+
 @[simp, grind =] theorem mem_quasivarietyClosure_axioms {L : Language.{u, v}}
     (K : Set (Bundled.{w} L.Structure)) (q : L.QuasiIdentity) :
     q ∈ (quasivarietyClosure K).axioms ↔ ∀ M ∈ K, q.Holds M := Iff.rfl
@@ -284,6 +289,7 @@ def quasivarietyOf {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) : L
 
 theorem quasivarietyOf_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     quasivarietyOf K = quasivarietyClosure K := rfl
+
 @[simp, grind =] theorem mem_quasivarietyOf_axioms {L : Language.{u, v}}
     (K : Set (Bundled.{w} L.Structure)) (q : L.QuasiIdentity) :
     q ∈ (quasivarietyOf K).axioms ↔ ∀ M ∈ K, q.Holds M := Iff.rfl

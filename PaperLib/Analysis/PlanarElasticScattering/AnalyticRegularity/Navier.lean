@@ -55,6 +55,7 @@ open ContinuousLinearMap Filter InnerProductSpace Laplacian MeasureTheory Metric
 open scoped ContDiff Convolution Distributions
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev C₂ := EuclideanSpace ℂ (Fin 2)
 
 /-! ### Private Differential, Mollification, and Average-Convergence Helpers -/

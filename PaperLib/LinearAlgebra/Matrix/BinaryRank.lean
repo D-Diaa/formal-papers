@@ -87,8 +87,10 @@ variable {m n m' n' R : Type*}
 
 /-- The all-ones complement of a matrix `M : Matrix m n R`, with `(i, j)`-entry `1 - M i j`. -/
 def zoComplement [One R] [Sub R] (M : Matrix m n R) : Matrix m n R := Matrix.of fun i j ↦ 1 - M i j
+
 theorem zoComplement_def [One R] [Sub R] (M : Matrix m n R) :
     M.zoComplement = Matrix.of fun i j ↦ 1 - M i j := by rfl
+
 @[simp, grind =] theorem zoComplement_apply [One R] [Sub R] (M : Matrix m n R) (i : m) (j : n) :
     M.zoComplement i j = 1 - M i j := by rfl
 
@@ -139,11 +141,14 @@ variable {m n m' n' R : Type*}
 /-- The `{0, 1}` rectangle indicator matrix of `A ×ˢ B ⊆ m × n`. -/
 noncomputable def rectMatrix [Zero R] [One R] (A : Set m) (B : Set n) : Matrix m n R :=
   Matrix.of fun i j ↦ if (Classical.propDecidable (i ∈ A ∧ j ∈ B)).decide then 1 else 0
+
 theorem rectMatrix_def [Zero R] [One R] (A : Set m) (B : Set n) : rectMatrix (R := R) A B =
     Matrix.of fun i j ↦ if (Classical.propDecidable (i ∈ A ∧ j ∈ B)).decide then 1 else 0 := by rfl
+
 @[simp] theorem rectMatrix_apply_of_mem [Zero R] [One R] {A : Set m} {B : Set n} {i : m} {j : n}
     (hi : i ∈ A) (hj : j ∈ B) : rectMatrix (R := R) A B i j = 1 := by
   simp [rectMatrix_def, decide_eq_true_eq, hi, hj]
+
 theorem rectMatrix_apply_of_not_mem [Zero R] [One R] {A : Set m} {B : Set n} {i : m} {j : n}
     (h : ¬ (i ∈ A ∧ j ∈ B)) : rectMatrix (R := R) A B i j = 0 := by
   simp [rectMatrix_def, decide_eq_true_eq, h]
@@ -182,6 +187,7 @@ def IsOnesRectPartition [One R]
   (∀ l i j, i ∈ A l → j ∈ B l → M i j = 1) ∧
     (∀ l₁ l₂ i j, i ∈ A l₁ → j ∈ B l₁ → i ∈ A l₂ → j ∈ B l₂ → l₁ = l₂) ∧
     (∀ i j, M i j = 1 → ∃ l, i ∈ A l ∧ j ∈ B l)
+
 theorem isOnesRectPartition_def [One R]
     (M : Matrix m n R) (d : ℕ) (A : Fin d → Set m) (B : Fin d → Set n) :
     M.IsOnesRectPartition d A B ↔ (∀ l i j, i ∈ A l → j ∈ B l → M i j = 1) ∧
@@ -193,10 +199,12 @@ variable [One R] {M : Matrix m n R} {d : ℕ} {A : Fin d → Set m} {B : Fin d �
 
 theorem IsOnesRectPartition.apply_eq_one (hP : M.IsOnesRectPartition d A B)
     {l : Fin d} {i : m} {j : n} (hi : i ∈ A l) (hj : j ∈ B l) : M i j = 1 := hP.1 l i j hi hj
+
 theorem IsOnesRectPartition.eq_of_mem (hP : M.IsOnesRectPartition d A B)
     {l₁ l₂ : Fin d} {i : m} {j : n}
     (hi₁ : i ∈ A l₁) (hj₁ : j ∈ B l₁) (hi₂ : i ∈ A l₂) (hj₂ : j ∈ B l₂) : l₁ = l₂ :=
   hP.2.1 l₁ l₂ i j hi₁ hj₁ hi₂ hj₂
+
 theorem IsOnesRectPartition.exists_mem (hP : M.IsOnesRectPartition d A B)
     {i : m} {j : n} (hij : M i j = 1) : ∃ l, i ∈ A l ∧ j ∈ B l := hP.2.2 i j hij
 
@@ -216,11 +224,13 @@ theorem IsOnesRectPartition.transpose (hP : M.IsOnesRectPartition d A B) :
   ⟨fun _ _ _ hj hi ↦ hP.apply_eq_one hi hj,
     fun _ _ _ _ hj₁ hi₁ hj₂ hi₂ ↦ hP.eq_of_mem hi₁ hj₁ hi₂ hj₂,
     fun _ _ hij ↦ (hP.exists_mem hij).imp fun _ ⟨hi, hj⟩ ↦ ⟨hj, hi⟩⟩
+
 theorem IsOnesRectPartition.submatrix_equiv (hP : M.IsOnesRectPartition d A B)
     (e₁ : m' ≃ m) (e₂ : n' ≃ n) :
     (M.submatrix e₁ e₂).IsOnesRectPartition d (fun l ↦ e₁ ⁻¹' A l) (fun l ↦ e₂ ⁻¹' B l) :=
   ⟨fun _ _ _ hi hj ↦ hP.apply_eq_one hi hj,
     fun _ _ _ _ hi₁ hj₁ hi₂ hj₂ ↦ hP.eq_of_mem hi₁ hj₁ hi₂ hj₂, fun _ _ hij ↦ hP.exists_mem hij⟩
+
 theorem IsOnesRectPartition.reindex (hP : M.IsOnesRectPartition d A B)
     (e₁ : m ≃ m') (e₂ : n ≃ n') :
     (reindex e₁ e₂ M).IsOnesRectPartition d (fun l ↦ e₁.symm ⁻¹' A l) (fun l ↦ e₂.symm ⁻¹' B l) :=
@@ -354,6 +364,7 @@ theorem isLeast_binaryRank_isOnesRectPartition [Fintype m] [Fintype n] [One R]
 on `S` and for distinct `p₁ ≠ p₂` in `S`, either `M p₁.1 p₂.2 = 0` or `M p₂.1 p₁.2 = 0`. -/
 def IsIsolationSet [Zero R] [One R] (M : Matrix m n R) (S : Finset (m × n)) : Prop :=
   (∀ p ∈ S, M p.1 p.2 = 1) ∧ ∀ p₁ ∈ S, ∀ p₂ ∈ S, p₁ ≠ p₂ → M p₁.1 p₂.2 = 0 ∨ M p₂.1 p₁.2 = 0
+
 theorem isIsolationSet_def [Zero R] [One R] (M : Matrix m n R) (S : Finset (m × n)) :
     M.IsIsolationSet S ↔ (∀ p ∈ S, M p.1 p.2 = 1) ∧
       ∀ p₁ ∈ S, ∀ p₂ ∈ S, p₁ ≠ p₂ → M p₁.1 p₂.2 = 0 ∨ M p₂.1 p₁.2 = 0 := Iff.rfl
@@ -638,10 +649,13 @@ theorem isZeroOneRegular_def [Zero R] [One R] (M : Matrix m n R) (k : ℕ) :
 section RegularBasic
 variable [Zero R] [One R] {M : Matrix m n R} {k : ℕ}
 theorem IsZeroOneRegular.isZeroOne (hM : M.IsZeroOneRegular k) : M.IsZeroOne := hM.1
+
 theorem IsZeroOneRegular.ncard_row (hM : M.IsZeroOneRegular k) (i : m) :
     {j : n | M i j = 1}.ncard = k := hM.2.1 i
+
 theorem IsZeroOneRegular.ncard_col (hM : M.IsZeroOneRegular k) (j : n) :
     {i : m | M i j = 1}.ncard = k := hM.2.2 j
+
 /-- Transposition preserves `k`-regularity of `{0, 1}`-matrices. -/
 theorem IsZeroOneRegular.transpose (hM : M.IsZeroOneRegular k) : Mᵀ.IsZeroOneRegular k :=
   ⟨hM.isZeroOne.transpose, hM.ncard_col, hM.ncard_row⟩
@@ -847,6 +861,7 @@ def cyclicAdjFour : Matrix (Fin 4) (Fin 4) ℚ :=
 theorem cyclicAdjFour_def :
     cyclicAdjFour = Matrix.of fun (i j : Fin 4) ↦ if j = i ∨ j = i + 1 then (1 : ℚ) else 0 := by
   rfl
+
 @[simp, grind =] theorem cyclicAdjFour_apply (i j : Fin 4) :
     cyclicAdjFour i j = if j = i ∨ j = i + 1 then 1 else 0 := by rfl
 

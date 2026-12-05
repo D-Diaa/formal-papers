@@ -63,9 +63,13 @@ namespace TauCeti.RiemannSurface
   simp [slitPlaneOf]
 
 @[simp] lemma sectorLo_apply (θ : Fin 4 → ℝ) (k : Fin 4) : sectorLo θ k = θ k := rfl
+
 @[simp] lemma sectorHi_0 (θ : Fin 4 → ℝ) : sectorHi θ 0 = θ 1 := rfl
+
 @[simp] lemma sectorHi_1 (θ : Fin 4 → ℝ) : sectorHi θ 1 = θ 2 := rfl
+
 @[simp] lemma sectorHi_2 (θ : Fin 4 → ℝ) : sectorHi θ 2 = θ 3 := rfl
+
 @[simp] lemma sectorHi_3 (θ : Fin 4 → ℝ) : sectorHi θ 3 = θ 0 + 2 * Real.pi := rfl
 
 lemma mem_coneRay_iff {s_i u_i z : ℂ} (hu : ‖u_i‖ = 1) :

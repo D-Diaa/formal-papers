@@ -102,26 +102,37 @@ theorem basisK_def : basisK R = ⟨0, 0, 0, 1⟩ := rfl
 
 /-- Real coordinate of `basisI R`. -/
 @[simp, grind =] theorem re_basisI : (basisI R).re = 0 := rfl
+
 /-- `i`-coordinate of `basisI R`. -/
 @[simp, grind =] theorem imI_basisI : (basisI R).imI = 1 := rfl
+
 /-- `j`-coordinate of `basisI R`. -/
 @[simp, grind =] theorem imJ_basisI : (basisI R).imJ = 0 := rfl
+
 /-- `k`-coordinate of `basisI R`. -/
 @[simp, grind =] theorem imK_basisI : (basisI R).imK = 0 := rfl
+
 /-- Real coordinate of `basisJ R`. -/
 @[simp, grind =] theorem re_basisJ : (basisJ R).re = 0 := rfl
+
 /-- `i`-coordinate of `basisJ R`. -/
 @[simp, grind =] theorem imI_basisJ : (basisJ R).imI = 0 := rfl
+
 /-- `j`-coordinate of `basisJ R`. -/
 @[simp, grind =] theorem imJ_basisJ : (basisJ R).imJ = 1 := rfl
+
 /-- `k`-coordinate of `basisJ R`. -/
 @[simp, grind =] theorem imK_basisJ : (basisJ R).imK = 0 := rfl
+
 /-- Real coordinate of `basisK R`. -/
 @[simp, grind =] theorem re_basisK : (basisK R).re = 0 := rfl
+
 /-- `i`-coordinate of `basisK R`. -/
 @[simp, grind =] theorem imI_basisK : (basisK R).imI = 0 := rfl
+
 /-- `j`-coordinate of `basisK R`. -/
 @[simp, grind =] theorem imJ_basisK : (basisK R).imJ = 0 := rfl
+
 /-- `k`-coordinate of `basisK R`. -/
 @[simp, grind =] theorem imK_basisK : (basisK R).imK = 1 := rfl
 
@@ -394,26 +405,37 @@ variable {R : Type*} [CommRing R]
 
 /-- Hamilton relation `i * i = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisI_mul_basisI : basisI R * basisI R = (-1 : ℍ[R]) := by ext <;> simp
+
 /-- Hamilton relation `j * j = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisJ_mul_basisJ : basisJ R * basisJ R = (-1 : ℍ[R]) := by ext <;> simp
+
 /-- Hamilton relation `k * k = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisK_mul_basisK : basisK R * basisK R = (-1 : ℍ[R]) := by ext <;> simp
+
 /-- Hamilton relation `i ^ 2 = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisI_sq : basisI R ^ 2 = (-1 : ℍ[R]) := by rw [sq, basisI_mul_basisI]
+
 /-- Hamilton relation `j ^ 2 = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisJ_sq : basisJ R ^ 2 = (-1 : ℍ[R]) := by rw [sq, basisJ_mul_basisJ]
+
 /-- Hamilton relation `k ^ 2 = -1` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisK_sq : basisK R ^ 2 = (-1 : ℍ[R]) := by rw [sq, basisK_mul_basisK]
+
 /-- Hamilton relation `i * j = k` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisI_mul_basisJ : basisI R * basisJ R = basisK R := by ext <;> simp
+
 /-- Hamilton relation `j * i = -k` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisJ_mul_basisI : basisJ R * basisI R = -basisK R := by ext <;> simp
+
 /-- Hamilton relation `j * k = i` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisJ_mul_basisK : basisJ R * basisK R = basisI R := by ext <;> simp
+
 /-- Hamilton relation `k * j = -i` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisK_mul_basisJ : basisK R * basisJ R = -basisI R := by ext <;> simp
+
 /-- Hamilton relation `k * i = j` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisK_mul_basisI : basisK R * basisI R = basisJ R := by ext <;> simp
+
 /-- Hamilton relation `i * k = -j` in `ℍ[R]`. -/
 @[simp, grind =] theorem basisI_mul_basisK : basisI R * basisK R = -basisJ R := by ext <;> simp
 
@@ -423,14 +445,19 @@ theorem basisI_mul_basisJ_mul_basisK : basisI R * basisJ R * basisK R = (-1 : �
 
 /-- Conjugation negates the imaginary unit `i` in `ℍ[R]`. -/
 @[simp, grind =] theorem star_basisI : star (basisI R) = -basisI R := by ext <;> simp
+
 /-- Conjugation negates the imaginary unit `j` in `ℍ[R]`. -/
 @[simp, grind =] theorem star_basisJ : star (basisJ R) = -basisJ R := by ext <;> simp
+
 /-- Conjugation negates the imaginary unit `k` in `ℍ[R]`. -/
 @[simp, grind =] theorem star_basisK : star (basisK R) = -basisK R := by ext <;> simp
+
 /-- The reduced norm of `basisI R` is `1`. -/
 @[simp, grind =] theorem normSq_basisI : (basisI R).normSq = 1 := by simp [normSq_def']
+
 /-- The reduced norm of `basisJ R` is `1`. -/
 @[simp, grind =] theorem normSq_basisJ : (basisJ R).normSq = 1 := by simp [normSq_def']
+
 /-- The reduced norm of `basisK R` is `1`. -/
 @[simp, grind =] theorem normSq_basisK : (basisK R).normSq = 1 := by simp [normSq_def']
 
@@ -468,12 +495,16 @@ theorem coordSum_apply (q : ℍ[R]) : coordSum R q = q.re + q.imI + q.imJ + q.im
 
 /-- The coordinate sum of `1 : ℍ[R]` is `1`. -/
 @[grind =] theorem coordSum_one : coordSum R 1 = 1 := by simp
+
 /-- The coordinate sum of `basisI R` is `1`. -/
 @[grind =] theorem coordSum_basisI : coordSum R (basisI R) = 1 := by simp
+
 /-- The coordinate sum of `basisJ R` is `1`. -/
 @[grind =] theorem coordSum_basisJ : coordSum R (basisJ R) = 1 := by simp
+
 /-- The coordinate sum of `basisK R` is `1`. -/
 @[grind =] theorem coordSum_basisK : coordSum R (basisK R) = 1 := by simp
+
 /-- The coordinate sum of a scalar quaternion `(r : ℍ[R])` is `r`. -/
 @[grind =] theorem coordSum_coe (r : R) : coordSum R (r : ℍ[R]) = r := by simp
 
@@ -534,9 +565,11 @@ theorem mem_lipschitzSubring_iff_exists_mapRingHom {x : ℍ[A]} :
 /-- The imaginary unit `basisI A` belongs to `lipschitzSubring A`. -/
 theorem basisI_mem_lipschitzSubring : basisI A ∈ lipschitzSubring A :=
   ⟨basisI ℤ, mapRingHom_basisI (Int.castRingHom A)⟩
+
 /-- The imaginary unit `basisJ A` belongs to `lipschitzSubring A`. -/
 theorem basisJ_mem_lipschitzSubring : basisJ A ∈ lipschitzSubring A :=
   ⟨basisJ ℤ, mapRingHom_basisJ (Int.castRingHom A)⟩
+
 /-- The imaginary unit `basisK A` belongs to `lipschitzSubring A`. -/
 theorem basisK_mem_lipschitzSubring : basisK A ∈ lipschitzSubring A :=
   ⟨basisK ℤ, mapRingHom_basisK (Int.castRingHom A)⟩

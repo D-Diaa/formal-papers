@@ -69,11 +69,15 @@ section MasterLemma3
   | ⟨2, _⟩ => -1
 
 @[simp] lemma blDir_zero (ξ' : Euc2) : blDir 0 ξ' = blTau 0 ξ' / blA ξ' := rfl
+
 @[simp] lemma blDir_one (ξ' : Euc2) : blDir 1 ξ' = blTau 1 ξ' / blA ξ' := rfl
+
 @[simp] lemma blDir_two (ξ' : Euc2) : blDir 2 ξ' = 1 := rfl
 
 @[simp] lemma blCoef_zero (ξ' : Euc2) : blCoef 0 ξ' = blTau 0 ξ' / blA ξ' := rfl
+
 @[simp] lemma blCoef_one (ξ' : Euc2) : blCoef 1 ξ' = blTau 1 ξ' / blA ξ' := rfl
+
 @[simp] lemma blCoef_two (ξ' : Euc2) : blCoef 2 ξ' = -1 := rfl
 
 lemma blDir_neg_tang (k : Fin 2) (ξ' : Euc2) :

@@ -66,11 +66,13 @@ end
 
 /-- Decidable equality on planar rooted Butcher trees. -/
 instance : DecidableEq ButcherTree := decEq
+
 /-- Default inhabitant of `ButcherTree`, given by the single-vertex leaf. -/
 instance : Inhabited ButcherTree := ⟨.node []⟩
 
 /-- The unique 1-vertex rooted Butcher tree (leaf) `.node []`. -/
 def leaf : ButcherTree := .node []
+
 /-- Definitional unfolding of `ButcherTree.leaf`. -/
 lemma leaf_def : leaf = .node [] := rfl
 
@@ -78,21 +80,26 @@ lemma leaf_def : leaf = .node [] := rfl
 `|(node cs)| = 1 + ∑ c ∈ cs, |c|`. -/
 def order : ButcherTree → ℕ
   | .node cs => 1 + (cs.map order).sum
+
 /-- Recursive formula for `ButcherTree.order` at a node. -/
 @[simp, grind =] lemma order_node (cs : List ButcherTree) :
     (node cs).order = 1 + (cs.map order).sum := by rw [order]
+
 /-- The leaf tree has order `1`. -/
 @[simp, grind =] lemma order_leaf : leaf.order = 1 := by
   rw [leaf_def, order_node, List.map_nil, List.sum_nil, add_zero]
+
 /-- Every Butcher tree has order at least `1`. -/
 theorem order_pos (τ : ButcherTree) : 1 ≤ τ.order := by
   cases τ with | node cs => rw [order_node]; exact Nat.le_add_right 1 _
+
 /-- Every child subtree has strictly smaller order than its parent node. -/
 theorem order_mem_lt {cs : List ButcherTree} {c : ButcherTree} (hc : c ∈ cs) :
     c.order < (node cs).order := by
   rw [order_node]
   have hle : c.order ≤ (cs.map order).sum := List.le_sum_of_mem (List.mem_map_of_mem hc)
   omega
+
 /-- A Butcher tree has order `1` if and only if it is `leaf`. -/
 theorem order_eq_one_iff {τ : ButcherTree} : τ.order = 1 ↔ τ = leaf := by
   cases τ with
@@ -102,6 +109,7 @@ theorem order_eq_one_iff {τ : ButcherTree} : τ.order = 1 ↔ τ = leaf := by
     cases cs with
     | nil => rfl
     | cons c _ => simp only [List.map_cons, List.sum_cons] at h; have := order_pos c; omega
+
 /-- A Butcher tree has order at most `1` if and only if it is `leaf`. -/
 theorem order_le_one_iff {τ : ButcherTree} : τ.order ≤ 1 ↔ τ = leaf :=
   ⟨fun h ↦ order_eq_one_iff.mp (le_antisymm h (order_pos τ)), fun h ↦ by rw [h, order_leaf]⟩
@@ -110,12 +118,15 @@ theorem order_le_one_iff {τ : ButcherTree} : τ.order ≤ 1 ↔ τ = leaf :=
 `γ(node cs) = |(node cs)| * ∏ c ∈ cs, γ(c)`. -/
 def density : ButcherTree → ℕ
   | .node cs => (node cs).order * (cs.map density).prod
+
 /-- Recursive formula for `ButcherTree.density` at a node. -/
 @[simp, grind =] lemma density_node (cs : List ButcherTree) :
     (node cs).density = (node cs).order * (cs.map density).prod := by rw [density]
+
 /-- The leaf tree has density `1`. -/
 @[simp, grind =] lemma density_leaf : leaf.density = 1 := by
   rw [leaf_def, density_node, ← leaf_def, order_leaf, List.map_nil, List.prod_nil, mul_one]
+
 /-- Every Butcher tree has density at least `1`. -/
 theorem density_pos (τ : ButcherTree) : 1 ≤ τ.density := by
   match τ with
@@ -129,13 +140,16 @@ theorem density_pos (τ : ButcherTree) : 1 ≤ τ.density := by
 /-- The ordered-tree combinatorial coefficient `(cs.length ! : ℝ)⁻¹ * ∏ c ∈ cs, ordCoeff c`. -/
 noncomputable def ordCoeff : ButcherTree → ℝ
   | .node cs => (cs.length.factorial : ℝ)⁻¹ * (cs.map ordCoeff).prod
+
 /-- Recursive formula for `ButcherTree.ordCoeff` at a node. -/
 @[simp, grind =] lemma ordCoeff_node (cs : List ButcherTree) :
     (node cs).ordCoeff = (cs.length.factorial : ℝ)⁻¹ * (cs.map ordCoeff).prod := by rw [ordCoeff]
+
 /-- The leaf tree has ordered coefficient `1`. -/
 @[simp, grind =] lemma ordCoeff_leaf : leaf.ordCoeff = 1 := by
   rw [leaf_def, ordCoeff_node, List.length_nil, Nat.factorial_zero, Nat.cast_one, inv_one,
     List.map_nil, List.prod_nil, mul_one]
+
 /-- Every Butcher tree has strictly positive ordered coefficient `0 < τ.ordCoeff`. -/
 theorem ordCoeff_pos (τ : ButcherTree) : 0 < τ.ordCoeff := by
   match τ with
@@ -152,6 +166,7 @@ def forestsOfOrder : ℕ → List (List ButcherTree)
     (List.finRange (k + 1)).flatMap fun i ↦
       (treesOfOrder (i.1 + 1)).flatMap fun c ↦ (forestsOfOrder (k - i.1)).map (c :: ·)
 termination_by k => 2 * k + 1
+
 /-- Computable list of all ordered Butcher trees of exact order `n`. -/
 def treesOfOrder : ℕ → List ButcherTree
   | 0 => []
@@ -160,9 +175,12 @@ termination_by n => 2 * n
 end
 
 private lemma treesOfOrder_zero : treesOfOrder 0 = [] := by rw [treesOfOrder]
+
 private lemma treesOfOrder_succ (m : ℕ) : treesOfOrder (m + 1) = (forestsOfOrder m).map node := by
   rw [treesOfOrder]
+
 private lemma forestsOfOrder_zero : forestsOfOrder 0 = [[]] := by rw [forestsOfOrder]
+
 private lemma forestsOfOrder_succ (k : ℕ) :
     forestsOfOrder (k + 1) =
       (List.finRange (k + 1)).flatMap fun i ↦
@@ -247,12 +265,15 @@ private lemma treesOfOrder_and_forestsOfOrder_spec :
 /-- A Butcher tree `τ` belongs to `treesOfOrder n` if and only if `τ.order = n`. -/
 theorem mem_treesOfOrder_iff {n : ℕ} {τ : ButcherTree} : τ ∈ treesOfOrder n ↔ τ.order = n :=
   (treesOfOrder_and_forestsOfOrder_spec (2 * n)).1 n le_rfl |>.1 τ
+
 /-- The enumerated list `treesOfOrder n` contains no duplicates. -/
 theorem nodup_treesOfOrder (n : ℕ) : (treesOfOrder n).Nodup :=
   (treesOfOrder_and_forestsOfOrder_spec (2 * n)).1 n le_rfl |>.2
+
 /-- Computable finite set of all ordered Butcher trees of order at most `p`. -/
 def treesUpToOrder (p : ℕ) : Finset ButcherTree :=
   ((List.range (p + 1)).flatMap treesOfOrder).toFinset
+
 /-- A Butcher tree `τ` belongs to `treesUpToOrder p` if and only if `τ.order ≤ p`. -/
 theorem mem_treesUpToOrder_iff {p : ℕ} {τ : ButcherTree} : τ ∈ treesUpToOrder p ↔ τ.order ≤ p := by
   simp only [treesUpToOrder, List.mem_toFinset, List.mem_flatMap, List.mem_range,
@@ -474,9 +495,11 @@ lemma elemWeight_def (T : ButcherTableau s) (τ : ButcherTree) (i : Fin s) :
 /-- Total Runge–Kutta tree weight `Φ(τ) = ∑ i, b_i Φ_i(τ)` associated with a Butcher tree `τ`. -/
 def treeWeight (T : ButcherTableau s) (τ : ButcherTree) : ℝ :=
   ∑ i : Fin s, T.weights i * T.elemWeight τ i
+
 /-- Definitional unfolding of `ButcherTableau.treeWeight`. -/
 lemma treeWeight_def (T : ButcherTableau s) :
     T.treeWeight = fun τ ↦ ∑ i : Fin s, T.weights i * T.elemWeight τ i := rfl
+
 /-- Evaluation formula for `ButcherTableau.treeWeight`. -/
 @[simp, grind =] lemma treeWeight_apply (T : ButcherTableau s) (τ : ButcherTree) :
     T.treeWeight τ = ∑ i : Fin s, T.weights i * T.elemWeight τ i := rfl
@@ -523,39 +546,48 @@ private lemma elemWeight_singleton (T : ButcherTableau s) (c : ButcherTree) (i :
 /-- Elementary weight of `[leaf]`: `Φ_i([leaf]) = c_i`. -/
 lemma elemWeight_bushy1 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [leaf]) i = T.nodes i := by simp [elemWeight_cons_leaf hnc]
+
 /-- Elementary weight of `[leaf, leaf]`: `Φ_i([leaf, leaf]) = c_i^2`. -/
 lemma elemWeight_bushy2 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [leaf, leaf]) i = T.nodes i ^ 2 := by
   simp [elemWeight_cons_leaf hnc, sq]
+
 /-- Elementary weight of `[[leaf]]`: `Φ_i([[leaf]]) = (A c)_i`. -/
 lemma elemWeight_tall3 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [leaf]]) i = (T.matrix *ᵥ T.nodes) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_bushy1 hnc j
+
 /-- Elementary weight of `[leaf, leaf, leaf]`. -/
 lemma elemWeight_bushy3 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [leaf, leaf, leaf]) i = T.nodes i ^ 3 := by
   simp [elemWeight_cons_leaf hnc]; ring
+
 /-- Elementary weight of `[[leaf, leaf]]`. -/
 lemma elemWeight_tallBushy4 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [leaf, leaf]]) i = (T.matrix *ᵥ (fun j ↦ T.nodes j ^ 2)) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_bushy2 hnc j
+
 /-- Elementary weight of `[[leaf], leaf]`. -/
 lemma elemWeight_fork4 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [leaf], leaf]) i = T.nodes i * (T.matrix *ᵥ T.nodes) i := by
   simp [isNodeConsistent_iff.mp hnc i, Matrix.mulVec, dotProduct, elemWeight_bushy1 hnc, mul_comm]
+
 /-- Elementary weight of `[[[leaf]]]`. -/
 lemma elemWeight_tall4 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [.node [leaf]]]) i = (T.matrix *ᵥ (T.matrix *ᵥ T.nodes)) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_tall3 hnc j
+
 /-- Elementary weight of `[leaf, leaf, leaf, leaf]`. -/
 lemma elemWeight_bushy4 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [leaf, leaf, leaf, leaf]) i = T.nodes i ^ 4 := by
   simp [elemWeight_cons_leaf hnc]; ring
+
 /-- Elementary weight of `[[leaf], leaf, leaf]`. -/
 lemma elemWeight_order5_twoLeafFork {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [leaf], leaf, leaf]) i =
       T.nodes i ^ 2 * (T.matrix *ᵥ T.nodes) i := by
   simp [isNodeConsistent_iff.mp hnc i, Matrix.mulVec, dotProduct, elemWeight_bushy1 hnc]; ring
+
 /-- Elementary weight of `[[leaf], [leaf]]`. -/
 lemma elemWeight_order5_doubleBranch {T : ButcherTableau s} (hnc : T.IsNodeConsistent)
     (i : Fin s) :
@@ -563,33 +595,39 @@ lemma elemWeight_order5_doubleBranch {T : ButcherTableau s} (hnc : T.IsNodeConsi
   simp only [elemWeight_node, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
     elemWeight_bushy1 hnc, sq]
   rfl
+
 /-- Elementary weight of `[[leaf, leaf], leaf]`. -/
 lemma elemWeight_order5_leafTallBushy {T : ButcherTableau s} (hnc : T.IsNodeConsistent)
     (i : Fin s) :
     T.elemWeight (.node [.node [leaf, leaf], leaf]) i =
       T.nodes i * (T.matrix *ᵥ (fun j ↦ T.nodes j ^ 2)) i := by
   simp [isNodeConsistent_iff.mp hnc i, Matrix.mulVec, dotProduct, elemWeight_bushy2 hnc, mul_comm]
+
 /-- Elementary weight of `[[[leaf]], leaf]`. -/
 lemma elemWeight_order5_leafTall3 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [.node [leaf]], leaf]) i =
       T.nodes i * (T.matrix *ᵥ (T.matrix *ᵥ T.nodes)) i := by
   simp [isNodeConsistent_iff.mp hnc i, Matrix.mulVec, dotProduct, elemWeight_tall3 hnc, mul_comm]
+
 /-- Elementary weight of `[[leaf, leaf, leaf]]`. -/
 lemma elemWeight_order5_tallBushy3 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [leaf, leaf, leaf]]) i =
       (T.matrix *ᵥ (fun j ↦ T.nodes j ^ 3)) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_bushy3 hnc j
+
 /-- Elementary weight of `[[[leaf], leaf]]`. -/
 lemma elemWeight_order5_tallFork {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [.node [leaf], leaf]]) i =
       (T.matrix *ᵥ (fun j ↦ T.nodes j * (T.matrix *ᵥ T.nodes) j)) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_fork4 hnc j
+
 /-- Elementary weight of `[[[leaf, leaf]]]`. -/
 lemma elemWeight_order5_tall2Bushy2 {T : ButcherTableau s} (hnc : T.IsNodeConsistent)
     (i : Fin s) :
     T.elemWeight (.node [.node [.node [leaf, leaf]]]) i =
       (T.matrix *ᵥ (T.matrix *ᵥ (fun j ↦ T.nodes j ^ 2))) i := by
   rw [elemWeight_singleton]; congr 1; ext j; exact elemWeight_tallBushy4 hnc j
+
 /-- Elementary weight of `[[[[leaf]]]]`. -/
 lemma elemWeight_tall5 {T : ButcherTableau s} (hnc : T.IsNodeConsistent) (i : Fin s) :
     T.elemWeight (.node [.node [.node [.node [leaf]]]]) i =
@@ -606,17 +644,21 @@ variable {s : ℕ}
 Butcher tree `τ` of order at most `p`. -/
 def IsOrder (T : ButcherTableau s) (p : ℕ) : Prop :=
   ∀ τ : ButcherTree, τ.order ≤ p → T.treeWeight τ = 1 / (τ.density : ℝ)
+
 /-- Definitional unfolding of `ButcherTableau.IsOrder`. -/
 lemma isOrder_def (T : ButcherTableau s) (p : ℕ) :
     T.IsOrder p = (∀ τ : ButcherTree, τ.order ≤ p → T.treeWeight τ = 1 / (τ.density : ℝ)) := rfl
+
 /-- Characterization of `ButcherTableau.IsOrder`. -/
 @[simp, grind =] lemma isOrder_iff {T : ButcherTableau s} {p : ℕ} :
     T.IsOrder p ↔ ∀ τ : ButcherTree, τ.order ≤ p → T.treeWeight τ = 1 / (τ.density : ℝ) :=
   Iff.rfl
+
 /-- Downward monotonicity of `ButcherTableau.IsOrder`. -/
 theorem IsOrder.mono {T : ButcherTableau s} {p q : ℕ} (h : T.IsOrder q) (hpq : p ≤ q) :
     T.IsOrder p :=
   fun τ hτ ↦ h τ (hτ.trans hpq)
+
 /-- Extracting the tree-weight equation from `T.IsOrder p`. -/
 theorem IsOrder.treeWeight_eq {T : ButcherTableau s} {p : ℕ} (h : T.IsOrder p)
     {τ : ButcherTree} (hτ : τ.order ≤ p) : T.treeWeight τ = 1 / (τ.density : ℝ) :=
@@ -645,16 +687,19 @@ theorem isOrder_one_iff_isOrderOne (T : ButcherTableau s) : T.IsOrder 1 ↔ T.Is
 private lemma treesOfOrder_two_eq : treesOfOrder 2 = [.node [leaf]] := by
   simp [treesOfOrder_succ, forestsOfOrder_succ, forestsOfOrder_zero, List.finRange_succ,
     List.finRange_zero, leaf_def]
+
 private lemma treesOfOrder_three_eq :
     treesOfOrder 3 = [.node [leaf, leaf], .node [.node [leaf]]] := by
   simp [treesOfOrder_succ, forestsOfOrder_succ, forestsOfOrder_zero, List.finRange_succ,
     List.finRange_zero, leaf_def]
+
 private lemma treesOfOrder_four_eq :
     treesOfOrder 4 =
       [.node [leaf, leaf, leaf], .node [leaf, .node [leaf]], .node [.node [leaf], leaf],
        .node [.node [leaf, leaf]], .node [.node [.node [leaf]]]] := by
   simp [treesOfOrder_succ, forestsOfOrder_succ, forestsOfOrder_zero, List.finRange_succ,
     List.finRange_zero, leaf_def]
+
 private lemma treesOfOrder_five_eq :
     treesOfOrder 5 =
       [.node [leaf, leaf, leaf, leaf], .node [leaf, leaf, .node [leaf]],
@@ -758,11 +803,13 @@ variable {s : ℕ}
 stage `j : Fin s`. -/
 def HasAdjointOrderOne (T : ButcherTableau s) : Prop :=
   ∀ j : Fin s, (∑ i : Fin s, T.weights i * T.matrix i j) = T.weights j * (1 - T.nodes j)
+
 /-- Definitional unfolding of `ButcherTableau.HasAdjointOrderOne`. -/
 lemma hasAdjointOrderOne_def (T : ButcherTableau s) :
     T.HasAdjointOrderOne =
       (∀ j : Fin s, (∑ i : Fin s, T.weights i * T.matrix i j) = T.weights j * (1 - T.nodes j)) :=
   rfl
+
 /-- Characterization of `ButcherTableau.HasAdjointOrderOne`. -/
 @[simp, grind =] lemma hasAdjointOrderOne_iff {T : ButcherTableau s} :
     T.HasAdjointOrderOne ↔
@@ -847,10 +894,12 @@ section OrderWitnesses
 /-- Forward Euler has Butcher-tree order `1`. -/
 theorem forwardEulerTableau_isOrder_one : forwardEulerTableau.IsOrder 1 :=
   (ButcherTableau.isOrder_one_iff_isOrderOne forwardEulerTableau).mpr forwardEulerTableau_isOrderOne
+
 /-- Forward Euler does not have Butcher-tree order `2`. -/
 theorem not_forwardEulerTableau_isOrder_two : ¬ forwardEulerTableau.IsOrder 2 := by
   rw [ButcherTableau.isOrder_two_iff_isOrderTwo forwardEulerTableau_isNodeConsistent]
   exact not_forwardEulerTableau_isOrderTwo
+
 /-- Forward Euler violates the adjoint simplifying assumption `D(1)`. -/
 theorem not_forwardEulerTableau_hasAdjointOrderOne : ¬ forwardEulerTableau.HasAdjointOrderOne := by
   intro hD; have h0 := hD 0
@@ -861,10 +910,12 @@ theorem not_forwardEulerTableau_hasAdjointOrderOne : ¬ forwardEulerTableau.HasA
 theorem implicitMidpointTableau_isOrder_two : implicitMidpointTableau.IsOrder 2 :=
   (ButcherTableau.isOrder_two_iff_isOrderTwo implicitMidpointTableau_isNodeConsistent).mpr
     implicitMidpointTableau_isOrderTwo
+
 /-- Implicit Midpoint does not have Butcher-tree order `3`. -/
 theorem not_implicitMidpointTableau_isOrder_three : ¬ implicitMidpointTableau.IsOrder 3 := by
   rw [ButcherTableau.isOrder_three_iff_isOrderThree implicitMidpointTableau_isNodeConsistent]
   exact not_implicitMidpointTableau_isOrderThree
+
 /-- Implicit Midpoint satisfies the adjoint simplifying assumption `D(1)`. -/
 theorem implicitMidpointTableau_hasAdjointOrderOne :
     implicitMidpointTableau.HasAdjointOrderOne := fun j ↦ by
@@ -876,6 +927,7 @@ theorem implicitMidpointTableau_hasAdjointOrderOne :
 theorem shuOsherRK3Tableau_isOrder_three : shuOsherRK3Tableau.IsOrder 3 :=
   (ButcherTableau.isOrder_three_iff_isOrderThree shuOsherRK3Tableau_isNodeConsistent).mpr
     shuOsherRK3Tableau_isOrderThree
+
 /-- The 3-stage Shu–Osher RK3 tableau does not have Butcher-tree order `4`. -/
 theorem not_shuOsherRK3Tableau_isOrder_four : ¬ shuOsherRK3Tableau.IsOrder 4 := by
   rw [ButcherTableau.isOrder_four_iff shuOsherRK3Tableau_isNodeConsistent]
@@ -892,6 +944,7 @@ theorem not_shuOsherRK3Tableau_isOrder_four : ¬ shuOsherRK3Tableau.IsOrder 4 :=
     shuOsherRK3Tableau_matrix_two_one, shuOsherRK3Tableau_nodes_zero,
     shuOsherRK3Tableau_nodes_one, shuOsherRK3Tableau_nodes_two] at hchain
   norm_num at hchain
+
 /-- The 3-stage Shu–Osher RK3 tableau violates the adjoint simplifying assumption `D(1)`. -/
 theorem not_shuOsherRK3Tableau_hasAdjointOrderOne : ¬ shuOsherRK3Tableau.HasAdjointOrderOne := by
   intro hD; have h0 := hD 0
@@ -907,31 +960,39 @@ noncomputable def classicRK4Tableau : ButcherTableau 4 where
     match i.1, j.1 with | 1, 0 => 1 / 2 | 2, 1 => 1 / 2 | 3, 2 => 1 | _, _ => 0
   weights := fun i ↦ match i.1 with | 0 => 1 / 6 | 1 => 1 / 3 | 2 => 1 / 3 | _ => 1 / 6
   nodes := fun i ↦ match i.1 with | 0 => 0 | 1 => 1 / 2 | 2 => 1 / 2 | _ => 1
+
 lemma classicRK4Tableau_def : classicRK4Tableau =
     ⟨Matrix.of fun i j ↦
       match i.1, j.1 with | 1, 0 => 1 / 2 | 2, 1 => 1 / 2 | 3, 2 => 1 | _, _ => 0,
       fun i ↦ match i.1 with | 0 => 1 / 6 | 1 => 1 / 3 | 2 => 1 / 3 | _ => 1 / 6,
       fun i ↦ match i.1 with | 0 => 0 | 1 => 1 / 2 | 2 => 1 / 2 | _ => 1⟩ := rfl
+
 @[simp, grind =] lemma classicRK4Tableau_matrix_apply (i j : Fin 4) :
     classicRK4Tableau.matrix i j =
       match i.1, j.1 with | 1, 0 => 1 / 2 | 2, 1 => 1 / 2 | 3, 2 => 1 | _, _ => 0 := rfl
+
 @[simp, grind =] lemma classicRK4Tableau_weights_apply (i : Fin 4) :
     classicRK4Tableau.weights i =
       match i.1 with | 0 => 1 / 6 | 1 => 1 / 3 | 2 => 1 / 3 | _ => 1 / 6 := rfl
+
 @[simp, grind =] lemma classicRK4Tableau_nodes_apply (i : Fin 4) :
     classicRK4Tableau.nodes i =
       match i.1 with | 0 => 0 | 1 => 1 / 2 | 2 => 1 / 2 | _ => 1 := rfl
+
 /-- The classical RK4 tableau is node-consistent. -/
 theorem classicRK4Tableau_isNodeConsistent : classicRK4Tableau.IsNodeConsistent := by
   rw [ButcherTableau.isNodeConsistent_iff]; intro i
   rw [Fin.sum_univ_four]; fin_cases i <;> norm_num
+
 /-- The classical RK4 tableau is explicit. -/
 theorem classicRK4Tableau_isExplicit : classicRK4Tableau.IsExplicit := by
   rw [ButcherTableau.isExplicit_iff]; intro i j hij
   fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 /-- The classical RK4 tableau satisfies the adjoint simplifying assumption `D(1)`. -/
 theorem classicRK4Tableau_hasAdjointOrderOne : classicRK4Tableau.HasAdjointOrderOne := by
   intro j; rw [Fin.sum_univ_four]; fin_cases j <;> norm_num
+
 /-- The classical RK4 tableau has Butcher-tree order `4`. -/
 theorem classicRK4Tableau_isOrder_four : classicRK4Tableau.IsOrder 4 := by
   have h1 : classicRK4Tableau.IsOrderOne := by
@@ -945,6 +1006,7 @@ theorem classicRK4Tableau_isOrder_four : classicRK4Tableau.IsOrder 4 := by
   simp only [Fin.sum_univ_four, Matrix.mulVec, dotProduct, classicRK4Tableau_weights_apply,
     classicRK4Tableau_nodes_apply, classicRK4Tableau_matrix_apply]
   norm_num
+
 /-- The classical RK4 tableau does not have Butcher-tree order `5`. -/
 theorem not_classicRK4Tableau_isOrder_five : ¬ classicRK4Tableau.IsOrder 5 := by
   rw [ButcherTableau.isOrder_five_iff classicRK4Tableau_isNodeConsistent]

@@ -12,12 +12,10 @@ public import TauCeti.Analysis.Matrix.Frobenius
 Reusable simplicial finite element mesh geometry and local `[P_1(K)]^d` affine vector space
 operators for Enriched Galerkin (EG) methods:
 
-1. **Simplicial mesh and facet geometry**: `SimplicialMesh` storing lightweight element simplex
-   data, diameters, measures, elementwise exact affine divergence identities
+1. **Simplicial mesh and facet geometry**: `SimplicialMesh` storing element simplex data,
+   diameters, measures, elementwise exact affine divergence identities
    (`FiniteElement.HasAffineDivergenceIdentity`), and indexed interior and boundary facet data,
-   together with `ConformingSimplicialMesh` adding positive element face areas, unit element
-   outward normals, simplex-vertex diameter coupling, and face-index incidence compatibility for
-   interior and boundary facets, as well as `SimplicialMesh.meshSize`, `SimplicialMesh.facetSize`,
+   together with `SimplicialMesh.meshSize`, `SimplicialMesh.facetSize`,
    `SimplicialMesh.facetMeasure`, `SimplicialMesh.facetCentroid`, `SimplicialMesh.facetNormal`,
    and the exact simplex divergence flux identity `div_volume_eq_boundary_flux`.
 2. **Local affine vector fields and exact simplicial quadrature**: `LocalAffineVec d`,
@@ -36,11 +34,6 @@ operators for Enriched Galerkin (EG) methods:
   `FiniteElement.EnrichedGalerkin.SimplicialMesh.facetMeasure`,
   `FiniteElement.EnrichedGalerkin.SimplicialMesh.facetCentroid`,
   `FiniteElement.EnrichedGalerkin.SimplicialMesh.facetNormal`,
-  `FiniteElement.EnrichedGalerkin.ConformingSimplicialMesh`,
-  `FiniteElement.EnrichedGalerkin.ConformingSimplicialMesh.dist_points_le_elemDiam`,
-  `FiniteElement.EnrichedGalerkin.ConformingSimplicialMesh.intFaceBarycenter_eq`,
-  `FiniteElement.EnrichedGalerkin.ConformingSimplicialMesh.intFaceArea_eq`,
-  `FiniteElement.EnrichedGalerkin.ConformingSimplicialMesh.intOutwardNormal_add_eq_zero`,
   `FiniteElement.EnrichedGalerkin.div_volume_eq_boundary_flux`.
 * `FiniteElement.EnrichedGalerkin.LocalAffineVec`,
   `FiniteElement.EnrichedGalerkin.localAffineGrad`,
@@ -150,8 +143,10 @@ def facetSize (M : SimplicialMesh d Elem IntFacet BdryFacet) : IntFacet ⊕ Bdry
 
 theorem facetSize_def (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     M.facetSize = Sum.elim M.intFacetSize M.bdryFacetSize := by unfold facetSize; rfl
+
 @[simp, grind =] theorem facetSize_inl (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : IntFacet) : M.facetSize (Sum.inl e) = M.intFacetSize e := by unfold facetSize; rfl
+
 @[simp, grind =] theorem facetSize_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : BdryFacet) : M.facetSize (Sum.inr e) = M.bdryFacetSize e := by unfold facetSize; rfl
 
@@ -169,8 +164,10 @@ def facetMeasure (M : SimplicialMesh d Elem IntFacet BdryFacet) : IntFacet ⊕ B
 theorem facetMeasure_def (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     M.facetMeasure = Sum.elim M.intFacetMeasure M.bdryFacetMeasure := by
   unfold facetMeasure; rfl
+
 @[simp, grind =] theorem facetMeasure_inl (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : IntFacet) : M.facetMeasure (Sum.inl e) = M.intFacetMeasure e := by unfold facetMeasure; rfl
+
 @[simp, grind =] theorem facetMeasure_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : BdryFacet) : M.facetMeasure (Sum.inr e) = M.bdryFacetMeasure e := by
   unfold facetMeasure; rfl
@@ -190,9 +187,11 @@ def facetCentroid (M : SimplicialMesh d Elem IntFacet BdryFacet) :
 theorem facetCentroid_def (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     M.facetCentroid = Sum.elim M.intFacetCentroid M.bdryFacetCentroid := by
   unfold facetCentroid; rfl
+
 @[simp, grind =] theorem facetCentroid_inl (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : IntFacet) : M.facetCentroid (Sum.inl e) = M.intFacetCentroid e := by
   unfold facetCentroid; rfl
+
 @[simp, grind =] theorem facetCentroid_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : BdryFacet) : M.facetCentroid (Sum.inr e) = M.bdryFacetCentroid e := by
   unfold facetCentroid; rfl
@@ -204,8 +203,10 @@ def facetNormal (M : SimplicialMesh d Elem IntFacet BdryFacet) :
 
 theorem facetNormal_def (M : SimplicialMesh d Elem IntFacet BdryFacet) :
     M.facetNormal = Sum.elim M.intNormal M.bdryNormal := by unfold facetNormal; rfl
+
 @[simp, grind =] theorem facetNormal_inl (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : IntFacet) : M.facetNormal (Sum.inl e) = M.intNormal e := by unfold facetNormal; rfl
+
 @[simp, grind =] theorem facetNormal_inr (M : SimplicialMesh d Elem IntFacet BdryFacet)
     (e : BdryFacet) : M.facetNormal (Sum.inr e) = M.bdryNormal e := by unfold facetNormal; rfl
 
@@ -237,20 +238,26 @@ noncomputable def localAffineGrad (v : LocalAffineVec d) : Matrix (Fin d) (Fin d
 
 theorem localAffineGrad_def (v : LocalAffineVec d) :
     localAffineGrad v = FiniteElement.affineGradMatrix v := by unfold localAffineGrad; rfl
+
 @[simp, grind =] theorem localAffineGrad_apply (v : LocalAffineVec d) (r c : Fin d) :
     localAffineGrad v r c = (v.linear (EuclideanSpace.single c (1 : ℝ))).ofLp r := by
   unfold localAffineGrad; rfl
+
 @[simp] theorem localAffineGrad_zero : localAffineGrad (0 : LocalAffineVec d) = 0 := by
   unfold localAffineGrad; exact FiniteElement.affineGradMatrix_zero
+
 @[simp] theorem localAffineGrad_add (u v : LocalAffineVec d) :
     localAffineGrad (u + v) = localAffineGrad u + localAffineGrad v := by
   unfold localAffineGrad; exact FiniteElement.affineGradMatrix_add u v
+
 @[simp] theorem localAffineGrad_smul (c : ℝ) (v : LocalAffineVec d) :
     localAffineGrad (c • v) = c • localAffineGrad v := by
   unfold localAffineGrad; exact FiniteElement.affineGradMatrix_smul c v
+
 @[simp] theorem localAffineGrad_neg (v : LocalAffineVec d) :
     localAffineGrad (-v) = -localAffineGrad v := by
   rw [← neg_one_smul ℝ v, localAffineGrad_smul, neg_one_smul]
+
 @[simp] theorem localAffineGrad_sub (u v : LocalAffineVec d) :
     localAffineGrad (u - v) = localAffineGrad u - localAffineGrad v := by
   rw [sub_eq_add_neg, localAffineGrad_add, localAffineGrad_neg, ← sub_eq_add_neg]
@@ -261,19 +268,25 @@ noncomputable def localAffineDiv (v : LocalAffineVec d) : ℝ :=
 
 theorem localAffineDiv_def (v : LocalAffineVec d) :
     localAffineDiv v = Matrix.trace (localAffineGrad v) := by unfold localAffineDiv; rfl
+
 theorem localAffineDiv_eq_sum (v : LocalAffineVec d) :
     localAffineDiv v = ∑ r : Fin d, localAffineGrad v r r := by unfold localAffineDiv; rfl
+
 @[simp] theorem localAffineDiv_zero : localAffineDiv (0 : LocalAffineVec d) = 0 := by
   simp [localAffineDiv_def]
+
 @[simp] theorem localAffineDiv_add (u v : LocalAffineVec d) :
     localAffineDiv (u + v) = localAffineDiv u + localAffineDiv v := by
   simp [localAffineDiv_def]
+
 @[simp] theorem localAffineDiv_smul (c : ℝ) (v : LocalAffineVec d) :
     localAffineDiv (c • v) = c * localAffineDiv v := by
   simp [localAffineDiv_def]
+
 @[simp] theorem localAffineDiv_neg (v : LocalAffineVec d) :
     localAffineDiv (-v) = -localAffineDiv v := by
   simp [localAffineDiv_def]
+
 @[simp] theorem localAffineDiv_sub (u v : LocalAffineVec d) :
     localAffineDiv (u - v) = localAffineDiv u - localAffineDiv v := by
   simp [localAffineDiv_def]

@@ -93,23 +93,30 @@ theorem IsDirichletRegularCompact.isRegularBoundaryPoint {K : Set ℂ}
 
 private lemma harmonicAt_congr {u v : ℂ → ℝ} {z : ℂ} (hv : HarmonicAt v z) (h : u =ᶠ[𝓝 z] v) :
     HarmonicAt u z := ⟨hv.1.congr_of_eventuallyEq h, (laplacian_congr_nhds h).trans hv.2⟩
+
 private lemma norm_inv01 (w : ℂ) : ‖inversion (0 : ℂ) 1 w‖ = ‖w‖⁻¹ := by
   rw [← dist_zero_right (inversion (0 : ℂ) 1 w), dist_inversion_center, dist_zero_right]; simp
+
 private lemma mem_closure_inter_ball {Ω : Set ℂ} {c x : ℂ} {r : ℝ} (h1 : x ∈ closure Ω)
     (h2 : x ∈ ball c r) : x ∈ closure (Ω ∩ ball c r) := by
   simpa only [inter_comm] using isOpen_ball.inter_closure ⟨h2, h1⟩
+
 private lemma exterior_subset_compl {K : Set ℂ} {R : ℝ} (h : K ⊆ ball (0 : ℂ) R) :
     {z : ℂ | R < ‖z‖} ⊆ Kᶜ := fun _ hz hK ↦ not_lt.mpr (mem_ball_zero_iff.mp (h hK)).le hz
+
 private lemma frontier_compl_subset {K : Set ℂ} (hK : IsCompact K) : frontier Kᶜ ⊆ K :=
   fun _ h ↦ hK.isClosed.frontier_subset (frontier_compl K ▸ h)
+
 private lemma eventually_norm_ge_of_cocompact {p : ℂ → Prop} (h : ∀ᶠ z in cocompact ℂ, p z) :
     ∃ R : ℝ, ∀ ⦃z : ℂ⦄, R ≤ ‖z‖ → p z :=
   let ⟨R, _, hR⟩ := hasBasis_cobounded_norm.eventually_iff.mp (cobounded_eq_cocompact (α := ℂ) ▸ h)
   ⟨R, fun _ hz ↦ hR hz⟩
+
 private lemma isBounded_image_frontier {Ω : Set ℂ} (hΩ : Bornology.IsBounded Ω) {g : ℂ → ℝ}
     (hg : Continuous g) : Bornology.IsBounded (g '' frontier Ω) :=
   ((hΩ.isCompact_closure.of_isClosed_subset isClosed_frontier
     frontier_subset_closure).image_of_continuousOn hg.continuousOn).isBounded
+
 private lemma le_of_harmonicOnNhd_compl_inter_ball {K : Set ℂ} (hK : IsCompact K) {u : ℂ → ℝ}
     (hu : HarmonicOnNhd u Kᶜ) (huc : ContinuousOn u (closure Kᶜ)) (a R : ℝ) (hR : 0 < R)
     (hfr : ∀ y ∈ frontier Kᶜ, a ≤ u y) (hsph : ∀ y : ℂ, ‖y‖ = R → a ≤ u y)
@@ -121,6 +128,7 @@ private lemma le_of_harmonicOnNhd_compl_inter_ball {K : Set ℂ} (hK : IsCompact
       fun ⟨_, hyB⟩ ↦ by
         simpa using hsph y (mem_sphere_zero_iff_norm.mp ((frontier_ball (0 : ℂ) hR.ne') ▸ hyB)))
     z (subset_closure ⟨hz, mem_ball_zero_iff.mpr hzR⟩)
+
 private lemma ite_max_subharmonic_continuous {Ω : Set ℂ} {c : ℂ} {r₁ r₂ : ℝ} {f₁ f₂ : ℂ → ℝ}
     (hΩ : IsOpen Ω) (hr : r₁ < r₂) (h1s : TauCeti.SubharmonicOn f₁ Ω)
     (h1c : ContinuousOn f₁ (closure Ω)) (h2s : TauCeti.SubharmonicOn f₂ (Ω ∩ ball c r₂))
@@ -148,6 +156,7 @@ private lemma ite_max_subharmonic_continuous {Ω : Set ℂ} {c : ℂ} {r₁ r₂
         (h2c.mono fun _ hy ↦ mem_closure_inter_ball hy.1 hy.2)).congr fun _ hy ↦ hnear hy.2⟩)
       (fun hx ↦ ⟨_, isClosed_closedBall.isOpen_compl, hx,
         (h1c.mono inter_subset_left).congr hfar⟩)⟩
+
 private lemma exists_isBarrier_of_subset_closedBall {Ω : Set ℂ} {c ξ : ℂ} {R : ℝ} (hR : 0 < R)
     (hΩ : closure Ω ⊆ closedBall c R) (hξ : ξ ∈ sphere c R) :
     ∃ w : ℂ → ℝ, TauCeti.IsBarrier Ω ξ w := by
@@ -164,6 +173,7 @@ private lemma exists_isBarrier_of_subset_closedBall {Ω : Set ℂ} {c ξ : ℂ} 
   have : ‖a‖ ^ 2 ≤ ‖b‖ ^ 2 := hξc.symm ▸ sq_le_sq' (by linarith [norm_nonneg a])
     (by simpa [a, dist_eq_norm] using mem_closedBall.mp (hΩ hx))
   nlinarith
+
 private lemma exists_isBarrier_eq_const_outside_ball {Ω : Set ℂ} {ξ : ℂ} (hΩ : IsOpen Ω)
     (hw : ∃ w : ℂ → ℝ, TauCeti.IsBarrier Ω ξ w) :
     ∃ W : ℂ → ℝ, ∃ m > 0, TauCeti.IsBarrier Ω ξ W ∧ ∀ z : ℂ, 1 ≤ dist z ξ → W z = m := by
@@ -186,9 +196,11 @@ private lemma exists_isBarrier_eq_const_outside_ball {Ω : Set ℂ} {ξ : ℂ} (
       · exact neg_pos.mpr (max_lt_iff.mpr ⟨neg_lt_zero.mpr hm,
           neg_lt_zero.mpr (hw'.pos x (mem_closure_inter_ball hx hx1) hxξ)⟩)
       · simpa using hm⟩, fun z hz ↦ by simp [F, show ¬dist z ξ < 1 from not_lt.mpr hz]⟩
+
 private lemma kelvinTransform_complex_of_ne_zero (u : ℂ → ℝ) {w : ℂ} (hw : w ≠ 0) :
     kelvinTransform u w = u (inversion (0 : ℂ) 1 w) := by
   rw [kelvinTransform_of_ne_zero u hw, finrank_real_complex]; norm_num
+
 private lemma kelvinTransform_harmonic_extension {u : ℂ → ℝ} {R : ℝ} (hR : 0 < R)
     (hu : HarmonicOnNhd u {z : ℂ | R < ‖z‖}) (hb : ∃ B : ℝ, ∀ z : ℂ, R < ‖z‖ → |u z| ≤ B) :
     ∃ v : ℂ → ℝ, HarmonicOnNhd v (ball (0 : ℂ) R⁻¹) ∧
@@ -249,6 +261,7 @@ private lemma kelvinTransform_harmonic_extension {u : ℂ → ℝ} {R : ℝ} (hR
         (norm_nonneg _) (by dsimp [M]; positivity)).trans (by
           rw [one_div, inv_pow, ← div_eq_mul_inv]
           exact div_le_div_of_nonneg_right (by linarith) (sq_nonneg _)))⟩
+
 private lemma nonneg_of_harmonicOnNhd_compl_of_nonneg_frontier {K : Set ℂ} (hK : IsCompact K)
     (hKne : K.Nonempty) {u : ℂ → ℝ} (hu : HarmonicOnNhd u Kᶜ)
     (huc : ContinuousOn u (closure Kᶜ)) (hb : Bornology.IsBounded (u '' Kᶜ))
@@ -312,6 +325,7 @@ private lemma nonneg_of_harmonicOnNhd_compl_of_nonneg_frontier {K : Set ℂ} (hK
       ⟨closure_mono hU_sub hξ.1, hξ_not_Kc⟩)]
   exact ⟨c, hu_lim, fun z hz ↦ (em (z ∈ Kᶜ)).elim (fun h ↦ min_eq_left hc_nonneg ▸ hge_min z h)
     fun h ↦ hfr z (hK.isClosed.isOpen_compl.frontier_eq.symm ▸ ⟨hz, h⟩), hc_nonneg⟩
+
 private lemma isBounded_linear_image {K : Set ℂ} {v₁ v₂ : ℂ → ℝ} (a b : ℝ)
     (hb₁ : Bornology.IsBounded (v₁ '' K)) (hb₂ : Bornology.IsBounded (v₂ '' K)) :
     Bornology.IsBounded ((fun z ↦ a * v₁ z + b * v₂ z) '' K) := by
@@ -542,6 +556,7 @@ theorem exists_bounded_exteriorDirichlet {K : Set ℂ} (hreg : IsDirichletRegula
 
 private noncomputable def extendByZero (K : Set ℂ) (f : C(K, ℝ)) (z : ℂ) : ℝ :=
   let _ := Classical.propDecidable (z ∈ K); if hz : z ∈ K then f ⟨z, hz⟩ else 0
+
 private abbrev extEx (K : Set ℂ) (hreg : IsDirichletRegularCompact K) (hKne : K.Nonempty)
     (f : C(K, ℝ)) := exists_bounded_exteriorDirichlet hreg hKne (by
   rw [continuousOn_iff_continuous_domRestrict]
@@ -588,6 +603,7 @@ theorem exteriorDirichletSolution_tendsto (K : Set ℂ) (hreg : IsDirichletRegul
 private noncomputable def exteriorDirichletLim (K : Set ℂ) (hreg : IsDirichletRegularCompact K)
     (hKne : K.Nonempty) (f : C(K, ℝ)) : ℝ :=
   Classical.choose (exteriorDirichletSolution_tendsto K hreg hKne f)
+
 private lemma exteriorDirichletLim_eq_of_solution {K : Set ℂ} (hreg : IsDirichletRegularCompact K)
     (hKne : K.Nonempty) (f : C(K, ℝ)) {u : ℂ → ℝ} (hu : HarmonicOnNhd u Kᶜ)
     (huc : ContinuousOn u (closure Kᶜ)) (hub : Bornology.IsBounded (u '' Kᶜ))
@@ -602,6 +618,7 @@ private lemma exteriorDirichletLim_eq_of_solution {K : Set ℂ} (hreg : IsDirich
       (fun z hz ↦ by rw [heq z hz, exteriorDirichletSolution_eqOn K hreg hKne f z hz])
       (subset_closure hz)))
     (Classical.choose_spec (exteriorDirichletSolution_tendsto K hreg hKne f))
+
 private lemma exists_exteriorHarmonicMeasureOnSubtype (K : Set ℂ)
     (hreg : IsDirichletRegularCompact K) (hKne : K.Nonempty) :
     ∃ ν : Measure K, IsProbabilityMeasure ν ∧
@@ -953,21 +970,25 @@ theorem isDirichletRegularCompact_of_isAhlforsRegularUpTo {μ : Measure ℂ} {s 
 private lemma eq_of_abs_sub_le_two_mul {a b : ℝ} (h : ∀ δ > 0, |a - b| ≤ 2 * δ) : a = b :=
   sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm
     (le_of_forall_pos_le_add fun ε hε ↦ by linarith [h (ε / 2) (half_pos hε)]) (abs_nonneg _)))
+
 private lemma abs_integral_le_of_abs_le {ν : Measure ℂ} {f g : ℂ → ℝ} (hg : Integrable g ν)
     (h : ∀ᵐ z ∂ν, |f z| ≤ g z) : |∫ z, f z ∂ν| ≤ ∫ z, g z ∂ν :=
   Real.norm_eq_abs _ ▸ norm_integral_le_of_norm_le hg (h.mono fun _ hz ↦ Real.norm_eq_abs _ ▸ hz)
+
 private lemma integral_sub_mul_cs {f₁ f₂ g : ℂ → ℝ} (h1 : Continuous f₁) (h2 : Continuous f₂)
     (hg : Continuous g) (hgc : HasCompactSupport g) :
     ∫ z, (f₁ z - f₂ z) * g z = (∫ z, f₁ z * g z) - ∫ z, f₂ z * g z := by
   simpa only [Pi.mul_apply, sub_mul] using integral_sub
     ((h1.mul hg).integrable_of_hasCompactSupport hgc.mul_left)
     ((h2.mul hg).integrable_of_hasCompactSupport hgc.mul_left)
+
 private lemma integral_mul_sub_cs {f g₁ g₂ : ℂ → ℝ} (hf : Continuous f) (h1 : Continuous g₁)
     (h2 : Continuous g₂) (hfc : HasCompactSupport f) :
     ∫ z, f z * (g₁ z - g₂ z) = (∫ z, f z * g₁ z) - ∫ z, f z * g₂ z := by
   simpa only [Pi.mul_apply, mul_sub] using integral_sub
     ((hf.mul h1).integrable_of_hasCompactSupport hfc.mul_right)
     ((hf.mul h2).integrable_of_hasCompactSupport hfc.mul_right)
+
 private lemma integral_laplacian_mul_planarLogPotential {μ : Measure ℂ} [IsFiniteMeasure μ]
     {K : Set ℂ} (hK : IsCompact K) (hμ : μ Kᶜ = 0) {ψ : ℂ → ℝ} (hψ : ContDiff ℝ 2 ψ)
     (hψc : HasCompactSupport ψ) :
@@ -1031,6 +1052,7 @@ private lemma integral_laplacian_mul_planarLogPotential {μ : Measure ℂ} [IsFi
           integral_const_mul, TauCeti.integral_laplacian_mul_planarNewtonianKernel_sub hψ hψc y]
         ring)
     _ = 2 * Real.pi * ∫ y, ψ y ∂μ := integral_const_mul _ _
+
 private lemma integral_mul_laplacian_eq_of_hasCompactSupport {f₁ f₂ : ℂ → ℝ}
     (hf₁ : ContDiff ℝ 2 f₁) (hf₂ : ContDiff ℝ 2 f₂) (hfc : HasCompactSupport f₁) :
     ∫ z, f₁ z * Δ f₂ z = ∫ z, Δ f₁ z * f₂ z := by
@@ -1057,8 +1079,10 @@ private lemma integral_mul_laplacian_eq_of_hasCompactSupport {f₁ f₂ : ℂ �
   have := integral_congr_ae (μ := volume)
     (Eventually.of_forall fun z ↦ real_inner_comm (gradient f₁ z) (gradient g z))
   rw [h1, ← h2]; linarith
+
 private noncomputable def smoothHinge (ε t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, Real.smoothTransition ((s - ε / 2) / ε)
+
 private lemma smoothHinge_properties {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ 2 (smoothHinge ε) ∧ (∀ t, 0 ≤ deriv (deriv (smoothHinge ε)) t) ∧
     (∀ t ≤ ε / 2, smoothHinge ε t = 0) ∧
@@ -1103,6 +1127,7 @@ private lemma smoothHinge_properties {ε : ℝ} (hε : 0 < ε) :
           (fun _ _ ↦ Real.smoothTransition.le_one _)
       linarith, (le_or_gt t (3 * ε / 2)).elim (fun _ ↦ by linarith [hnn t ht])
         (fun h ↦ by rw [haff t h.le]; linarith [hnn (3 * ε / 2) (by linarith)])⟩⟩
+
 private lemma integral_eq_exteriorHarmonicMeasureInf_of_contDiff {K : Set ℂ}
     (hreg : IsDirichletRegularCompact K) (hKne : K.Nonempty)
     {μ : Measure ℂ} [IsProbabilityMeasure μ] (hμ_supp : μ Kᶜ = 0)

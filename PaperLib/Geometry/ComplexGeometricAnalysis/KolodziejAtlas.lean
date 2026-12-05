@@ -58,15 +58,18 @@ theorem continuous_finsetSum {X ι : Type*} [TopologicalSpace X] {s : Finset ι}
 variable {E : Type*} [NormedAddCommGroup E]
 theorem continuous_holderEval {α : ℝ≥0} (z : E) : Continuous (fun f : HolderSpace α E ℝ ↦ f z) :=
   (HolderSpace.evalCLM z).continuous.congr fun f ↦ HolderSpace.evalCLM_apply z f
+
 /-- Pointwise multiplication on `HolderSpace α E ℝ` as a bilinear continuous map. -/
 abbrev holderMulCLM {α : ℝ≥0} : HolderSpace α E ℝ →L[ℝ] HolderSpace α E ℝ →L[ℝ] HolderSpace α E ℝ :=
   (ContinuousLinearMap.mul ℝ ℝ).compHolder₂
+
 theorem norm_holderMulCLM_le {α : ℝ≥0} (f g : HolderSpace α E ℝ) : ‖holderMulCLM f g‖ ≤ ‖f‖ * ‖g‖ :=
   ((holderMulCLM (E := E) (α := α)).le_opNorm₂ f g).trans <| by
     have h2 : ‖holderMulCLM (E := E) (α := α)‖ ≤ 1 :=
       ((ContinuousLinearMap.mul ℝ ℝ).norm_compHolder₂_le).trans
         (ContinuousLinearMap.opNorm_mul_le ℝ ℝ)
     nlinarith [mul_nonneg (norm_nonneg f) (norm_nonneg g)]
+
 private def postcompCLMHolder {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] {α : ℝ≥0} (L : Y →L[ℝ] Z)
     (A : HolderSpace α E Y) : HolderSpace α E Z :=
@@ -79,15 +82,18 @@ private def postcompCLMHolder {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace 
       (L.lipschitzWith.dist_le_mul (A x) (A y)).trans
         ((mul_le_mul_of_nonneg_left (A.holderWith_nnnorm.dist_le x y)
         (NNReal.coe_nonneg _)).trans_eq (by push_cast; ring))⟩
+
 private theorem postcompCLMHolder_apply {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] {α : ℝ≥0} (L : Y →L[ℝ] Z) (A : HolderSpace α E Y)
     (z : E) :
     postcompCLMHolder L A z = L (A z) := HolderSpace.ofBoundedContinuousFunction_apply _ _ z
+
 private theorem exists_lsmulHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     (a : HolderSpace α E ℝ) (B : HolderSpace α E Y) :
     ∃ C : HolderSpace α E Y, ∀ z, C z = a z • B z :=
   ⟨(ContinuousLinearMap.lsmul ℝ ℝ).compHolder₂ a B,
     fun z ↦ by simp only [ContinuousLinearMap.compHolder₂_apply, ContinuousLinearMap.lsmul_apply]⟩
+
 private def compCutoffCLM_of_exists {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F]
     (ev : F → E → ℝ) (hev_inj : Function.Injective ev)
@@ -135,6 +141,7 @@ theorem exists_holderInv {α : ℝ≥0} (g : HolderSpace α E ℝ) {δ : ℝ} (h
     (fun z ↦ by rw [hgi_eq]; exact hsup z)
     (by rwa [show (gi : E → ℝ) = fun z ↦ (g z)⁻¹ from funext hgi_eq])).trans_eq
       (by rw [NNReal.coe_mul, coe_nnNorm]; rfl)⟩
+
 private theorem exists_holderLog {α : ℝ≥0} (g : HolderSpace α E ℝ) :
     ∃ l : HolderSpace α E ℝ, (∃ δ > 0, ∀ z, δ ≤ g z) → ∀ z, l z = Real.log (g z) := by
   classical by_cases hg : ∃ δ > 0, ∀ z, δ ≤ g z
@@ -177,8 +184,10 @@ private theorem exists_holderLog {α : ℝ≥0} (g : HolderSpace α E ℝ) :
         (max |Real.log δ| |Real.log (‖g‖ + 1)|) hsup) hhol.memHolder,
         fun _ z ↦ HolderSpace.ofBoundedContinuousFunction_apply _ _ z⟩
   · exact ⟨0, fun h ↦ False.elim (hg h)⟩
+
 /-- Logarithm on strictly positive functions in `HolderSpace α E ℝ`. -/
 def holderLog {α : ℝ≥0} (g : HolderSpace α E ℝ) : HolderSpace α E ℝ := (exists_holderLog g).choose
+
 theorem holderLog_apply {α : ℝ≥0} {g : HolderSpace α E ℝ} (hg : ∃ δ > 0, ∀ z, δ ≤ g z)
     (z : E) : holderLog g z = Real.log (g z) := (exists_holderLog g).choose_spec hg z
 
@@ -332,6 +341,7 @@ theorem cauchySeq_of_restrict {Y : Type*} [NormedAddCommGroup Y] {K : Set E} {f 
     by_cases hz : z ∈ K
     · exact (BoundedContinuousFunction.dist_coe_le_dist (⟨z, hz⟩ : K)).trans (hN m hm n hn).le
     · simp [hzero m z hz, hzero n z hz, (half_pos hε).le]
+
 private theorem exists_holder_limit_of_tendsto {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} {R : ℝ}
     {u : ℕ → HolderSpace α E Y} (hbd : ∀ n, ‖u n‖ ≤ R) {v : E →ᵇ Y}
@@ -364,6 +374,7 @@ private theorem exists_holder_limit_of_tendsto {Y : Type*} [NormedAddCommGroup Y
   rw [HolderSpace.norm_def, HolderSpace.toBoundedContinuousFunction_ofBoundedContinuousFunction]
   have hhh : (nnHolderNorm α (v : E → Y) : ℝ) ≤ R - ‖v‖ := (by exact_mod_cast hH'.nnholderNorm_le)
   linarith
+
 /-- Construct a `HolderSpace` element on a subset `s` from uniform and Hölder bounds. -/
 def mkHolderOnSub {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0} {s : Set E}
     (g : E → Y) (hc : ContinuousOn g s) (M : ℝ) (hM : ∀ z ∈ s, ‖g z‖ ≤ M) (K : ℝ≥0)
@@ -372,11 +383,13 @@ def mkHolderOnSub {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : �
     (BoundedContinuousFunction.ofNormedAddCommGroup (fun z : s ↦ g z.1) hc.domRestrict (max M 0)
     fun z ↦ (hM z.1 z.2).trans (le_max_left _ _))
     ⟨K, holderOnWith_univ.1 <| HolderOnWith.of_dist_le fun x _ y _ ↦ hK.dist_le x.2 y.2⟩
+
 theorem mkHolderOnSub_apply {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     {s : Set E}
     (g : E → Y) (hc : ContinuousOn g s) (M : ℝ) (hM : ∀ z ∈ s, ‖g z‖ ≤ M) (K : ℝ≥0)
       (hK : HolderOnWith K α g s) (z : s) :
     mkHolderOnSub g hc M hM K hK z = g z.1 := HolderSpace.ofBoundedContinuousFunction_apply _ _ z
+
 theorem norm_mkHolderOnSub_le {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     {s : Set E}
     (g : E → Y) (hc : ContinuousOn g s) (M : ℝ) (hM0 : 0 ≤ M) (hM : ∀ z ∈ s, ‖g z‖ ≤ M) (K : ℝ≥0)
@@ -387,6 +400,7 @@ theorem norm_mkHolderOnSub_le {Y : Type*} [NormedAddCommGroup Y] [NormedSpace �
     (holderOnWith_univ.1 <| HolderOnWith.of_dist_le
       fun x _ y _ ↦ by
         rw [mkHolderOnSub_apply, mkHolderOnSub_apply, Subtype.dist_eq]; exact hK.dist_le x.2 y.2)
+
 private theorem exists_bilinExtendByZero {F₁ F₂ F₃ : Type*} [NormedAddCommGroup F₁]
     [NormedSpace ℝ F₁] [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [NormedAddCommGroup F₃]
     [NormedSpace ℝ F₃]
@@ -399,6 +413,7 @@ private theorem exists_bilinExtendByZero {F₁ F₂ F₃ : Type*} [NormedAddComm
     (by nlinarith [norm_nonneg a])) (norm_nonneg b)),
     fun _ hz ↦ ContinuousLinearMap.compHolder₂ExtendByZero_apply_of_mem B a b hz,
       fun _ hz ↦ ContinuousLinearMap.compHolder₂ExtendByZero_apply_of_notMem B a b hz⟩
+
 theorem exists_lsmulExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     {s : Set E}
     (a : supportedHolderSubmodule α s (Y := Y)) (b : HolderSpace α s ℝ) :
@@ -409,6 +424,7 @@ theorem exists_lsmulExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace
       fun c ↦ by
         rw [one_mul]; exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg c) fun y ↦ by
           simp [norm_smul]) a b
+
 theorem exists_lsmulFlipExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     {s : Set E}
     (a : supportedHolderSubmodule α s (Y := ℝ)) (b : HolderSpace α s Y) :
@@ -424,6 +440,7 @@ variable [NormedSpace ℝ E]
 theorem continuous_c2Eval {α : ℝ≥0} (z : E) : Continuous (fun f : C2HolderSpace α E ℝ ↦ f z) :=
   ((BoundedContinuousFunction.evalCLM ℝ z).comp C2HolderSpace.valueL).continuous.congr fun f ↦ by
     simp [C2HolderSpace.valueL_apply, C2HolderSpace.toBoundedContinuousFunction_apply]
+
 theorem memHolder_of_hasFDerivAt_bcf {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     (hα : α ≤ 1)
     (f : E →ᵇ Y) (f' : E →ᵇ (E →L[ℝ] Y)) (hf : ∀ x, HasFDerivAt f (f' x) x) : MemHolder α
@@ -432,6 +449,7 @@ theorem memHolder_of_hasFDerivAt_bcf {Y : Type*} [NormedAddCommGroup Y] [NormedS
     (fun x ↦ (hf x).differentiableAt)
     (fun x ↦ by simpa using f.norm_coe_le_norm x)
       (fun x ↦ by rw [(hf x).fderiv]; simpa using f'.norm_coe_le_norm x)).memHolder
+
 theorem holderOnWith_of_convex_fderiv_le {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} (hα : α ≤ 1)
     {s : Set E} (hs : Convex ℝ s) {f : E → Y} {N₀ N₁ : ℝ≥0} (hd : ∀ z ∈ s, DifferentiableAt ℝ f z)
@@ -454,6 +472,7 @@ theorem holderOnWith_of_convex_fderiv_le {Y : Type*} [NormedAddCommGroup Y] [Nor
         _ ≤ 2 * (N₀ : ℝ) * dist x y ^ (α : ℝ) := by
             gcongr; exact Real.one_le_rpow hxy.le α.coe_nonneg
         _ ≤ ((N₁ + 2 * N₀ : ℝ≥0) : ℝ) * dist x y ^ (α : ℝ) := by gcongr; exact_mod_cast le_add_self
+
 /-- Embed a compactly supported smooth function into `HolderSpace α E Y`. -/
 def contDiffCompactToHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     (hα : α ≤ 1) {f : E → Y} (hf : ContDiff ℝ ∞ f)
@@ -468,10 +487,12 @@ def contDiffCompactToHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ 
     (h1.choose_spec x).trans (le_max_left _ _)
   HolderSpace.ofBoundedContinuousFunction fb
     (memHolder_of_hasFDerivAt_bcf hα fb fb' fun x ↦ (hf.differentiable (by simp) x).hasFDerivAt)
+
 theorem contDiffCompactToHolder_apply {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} (hα : α ≤ 1) {f : E → Y} (hf : ContDiff ℝ ∞ f) (hsupp : HasCompactSupport f) (x : E) :
     contDiffCompactToHolder hα hf hsupp x = f x :=
       HolderSpace.ofBoundedContinuousFunction_apply _ _ x
+
 /-- Embed a compactly supported smooth real function into `C2HolderSpace α E ℝ`. -/
 def contDiffCompactToC2Holder {α : ℝ≥0} (hα : α ≤ 1) {f : E → ℝ} (hf : ContDiff ℝ ∞ f)
     (hsupp : HasCompactSupport f) : C2HolderSpace α E ℝ :=
@@ -494,12 +515,14 @@ def contDiffCompactToC2Holder {α : ℝ≥0} (hα : α ≤ 1) {f : E → ℝ} (h
             rw [HolderSpace.toBoundedContinuousFunction_apply, contDiffCompactToHolder_apply],
               contDiffCompactToHolder_apply]
         exact (h1.differentiable (by simp) x).hasFDerivAt)
+
 theorem contDiffCompactToC2Holder_apply {α : ℝ≥0} (hα : α ≤ 1) {f : E → ℝ} (hf : ContDiff ℝ ∞ f)
     (hsupp : HasCompactSupport f) (x : E) :
     contDiffCompactToC2Holder hα hf hsupp x = f x := by
       rw [← C2HolderSpace.toBoundedContinuousFunction_apply, contDiffCompactToC2Holder,
         C2HolderSpace.toBoundedContinuousFunction_mk,
         HolderSpace.toBoundedContinuousFunction_apply, contDiffCompactToHolder_apply]
+
 private theorem exists_compHolder_post {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] {α : ℝ≥0} (A : HolderSpace α E (Y →L[ℝ] Z))
     (B : HolderSpace α E (E →L[ℝ] Y)) :
@@ -508,6 +531,7 @@ private theorem exists_compHolder_post {Y Z : Type*} [NormedAddCommGroup Y] [Nor
         fun z v ↦ by
           simp only [ContinuousLinearMap.compHolder₂_apply, ContinuousLinearMap.compL_apply,
             ContinuousLinearMap.comp_apply]⟩
+
 private theorem exists_smulRightHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} (A : HolderSpace α E (E →L[ℝ] ℝ)) (B : HolderSpace α E Y) :
     ∃ C : HolderSpace α E (E →L[ℝ] Y), ∀ z v, C z v = A z v • B z :=
@@ -515,6 +539,7 @@ private theorem exists_smulRightHolder {Y : Type*} [NormedAddCommGroup Y] [Norme
         fun z v ↦ by
           simp only [ContinuousLinearMap.compHolder₂_apply,
             ContinuousLinearMap.smulRightL_apply_apply, ContinuousLinearMap.smulRight_apply]⟩
+
 private theorem exists_f2H_chain {α : ℝ≥0} (P0 φ0H : HolderSpace α E ℝ)
     (P1 φ1H : HolderSpace α E (E →L[ℝ] ℝ)) (P2 φ2H : HolderSpace α E (E →L[ℝ] E →L[ℝ] ℝ))
     (τ1H : HolderSpace α E (E →L[ℝ] E)) (τ2H : HolderSpace α E (E →L[ℝ] E →L[ℝ] E)) :
@@ -535,6 +560,7 @@ private theorem exists_f2H_chain {α : ℝ≥0} (P0 φ0H : HolderSpace α E ℝ)
     simp only [HolderSpace.add_apply, _root_.add_apply, hT1, hT2, hT3, hT4, hT5, _root_.smul_apply,
       smul_eq_mul, hD1, hU4, hU5, postcompCLMHolder_apply, ContinuousLinearMap.compL_apply,
       ContinuousLinearMap.flip_apply, ContinuousLinearMap.comp_apply, hQ2]⟩
+
 private def contDiffCompactSmulToHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOpen W)
     {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψ_supp : HasCompactSupport ψ) (hψ_sub : tsupport ψ ⊆ W)
@@ -635,6 +661,7 @@ theorem exists_c2_limit_of_tendsto {α : ℝ≥0} {R : ℝ} {u : ℕ → C2Holde
     (Eventually.of_forall fun k ↦ (u k).norm_toBoundedContinuousFunction_le.trans (hbd k)))
     (max_le (le_of_tendsto ((continuous_norm.tendsto v1).comp hv1)
       (Eventually.of_forall fun k ↦ (u k).norm_fderiv_le.trans (hbd k))) hw2_norm)
+
 theorem exists_smulRightExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     {s : Set E}
     (a : supportedHolderSubmodule α s (Y := Y)) (b : HolderSpace α s (StrongDual ℝ E)) :
@@ -642,6 +669,7 @@ theorem exists_smulRightExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedS
       (∀ z (hz : z ∈ s), T z = (b ⟨z, hz⟩).smulRight (a.1 z)) ∧ (∀ z, z ∉ s → T z = 0) :=
   exists_bilinExtendByZero (ContinuousLinearMap.smulRightL ℝ E Y)
     ContinuousLinearMap.norm_smulRightL_le a b
+
 theorem exists_smulRightFlipExtendByZero {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {α : ℝ≥0} {s : Set E}
     (a : supportedHolderSubmodule α s (Y := StrongDual ℝ E)) (b : HolderSpace α s Y) :
@@ -649,6 +677,7 @@ theorem exists_smulRightFlipExtendByZero {Y : Type*} [NormedAddCommGroup Y] [Nor
       (∀ z (hz : z ∈ s), T z = (a.1 z).smulRight (b ⟨z, hz⟩)) ∧ (∀ z, z ∉ s → T z = 0) :=
   exists_bilinExtendByZero (ContinuousLinearMap.smulRightL ℝ E Y).flip
     (by rw [ContinuousLinearMap.opNorm_flip]; exact ContinuousLinearMap.norm_smulRightL_le) a b
+
 /-- Embed a compactly supported smooth function vanishing off `s` into
 `supportedHolderSubmodule`. -/
 def mkSupportedHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0} (hα : α ≤ 1)
@@ -657,6 +686,7 @@ def mkSupportedHolder {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α
       (h0 : ∀ z ∉ s, g z = 0) : supportedHolderSubmodule α s (Y := Y) :=
   ⟨contDiffCompactToHolder hα hg hsupp, mem_supportedHolderSubmodule_iff.mpr
     fun z hz ↦ by rw [contDiffCompactToHolder_apply]; exact h0 z hz⟩
+
 theorem mkSupportedHolder_apply {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {α : ℝ≥0}
     (hα : α ≤ 1) {s : Set E}
     (g : E → Y) (hg : ContDiff ℝ ∞ g) (hsupp : HasCompactSupport g) (h0 : ∀ z ∉ s, g z = 0)
@@ -798,6 +828,7 @@ def compCutoffHolderCLM {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOpen
     (fun _ _ _ ↦ HolderSpace.add_apply _ _ _)
     (fun _ _ _ ↦ HolderSpace.smul_apply _ _ _) continuous_holderEval τ φ
     fun g ↦ by simpa [smul_eq_mul] using exists_compCutoffHolder hα hW hτ hφ hφ_supp hφ_sub g
+
 theorem compCutoffHolderCLM_apply {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOpen W) {τ : E → E}
     (hτ : ContDiffOn ℝ ∞ τ W)
     {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφ_supp : HasCompactSupport φ) (hφ_sub : tsupport φ ⊆ W)
@@ -877,6 +908,7 @@ private theorem exists_compCutoffC2Holder {α : ℝ≥0} (hα : α ≤ 1) {W : S
       rw [← C2HolderSpace.toBoundedContinuousFunction_apply,
         C2HolderSpace.toBoundedContinuousFunction_mk]
       rfl⟩
+
 /-- Pull back along `τ` and multiply by a compactly supported smooth cutoff `φ` on
 `C2HolderSpace`. -/
 def compCutoffC2HolderCLM {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOpen W) {τ : E → E}
@@ -887,6 +919,7 @@ def compCutoffC2HolderCLM {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOp
     (fun _ _ _ ↦ C2HolderSpace.add_apply _ _ _)
     (fun _ _ _ ↦ C2HolderSpace.smul_apply _ _ _) continuous_c2Eval τ φ
     (exists_compCutoffC2Holder hα hW hτ hφ hφ_supp hφ_sub)
+
 theorem compCutoffC2HolderCLM_apply {α : ℝ≥0} (hα : α ≤ 1) {W : Set E} (hW : IsOpen W) {τ : E → E}
     (hτ : ContDiffOn ℝ ∞ τ W)
     {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφ_supp : HasCompactSupport φ) (hφ_sub : tsupport φ ⊆ W)
@@ -977,40 +1010,51 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSp
 
 /-- Coordinate chart `chartAt E (A.center i)`. -/
 abbrev chart (A : HolomorphicAtlas E M) (i : Fin A.nCharts) := chartAt E (A.center i)
+
 /-- Inner open coordinate ball `B(c_i, r_i)`. -/
 abbrev ball₁ (A : HolomorphicAtlas E M) (i : Fin A.nCharts) := ball (A.chart i (A.center i)) (A.r i)
+
 /-- Double open coordinate ball `B(c_i, 2 r_i)`. -/
 abbrev ball₂ (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :=
   ball (A.chart i (A.center i)) (2 * A.r i)
+
 /-- Closed inner coordinate ball. -/
 abbrev closedBall₁ (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :=
   closedBall (A.chart i (A.center i)) (A.r i)
+
 /-- Overlap domain in chart `i` for transitioning to chart `j`. -/
 abbrev transOpen (A : HolomorphicAtlas E M) (i j : Fin A.nCharts) :=
   (A.chart i).target ∩ (A.chart i).symm ⁻¹' (A.chart j).source
+
 /-- Coordinate transition map from chart `i` to chart `j`. -/
 abbrev transMap (A : HolomorphicAtlas E M) (i j : Fin A.nCharts) : E → E :=
   fun z ↦ A.chart j ((A.chart i).symm z)
+
 /-- The `i`-th partition-of-unity function read in chart `i`, extended by `0` outside the target. -/
 def ρChart (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : E → ℝ := fun z ↦ by
   classical exact if z ∈ (A.chart i).target then A.ρ i ((A.chart i).symm z) else 0
+
 theorem ρChart_apply (A : HolomorphicAtlas E M) (i : Fin A.nCharts) (z : E) :
     A.ρChart i z = by classical exact
       if z ∈ (A.chart i).target then A.ρ i ((A.chart i).symm z) else 0 := by
   unfold ρChart; rfl
+
 /-- The inner chart ball `A.ball₁ i` lies inside `(A.chart i).target`. -/
 theorem ball₁_subset_target (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : A.ball₁ i ⊆
     (A.chart i).target :=
       (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith [A.r_pos i]))).trans
         (A.ball_subset i)
+
 /-- The double chart ball `A.ball₂ i` lies inside `(A.chart i).target`. -/
 theorem ball₂_subset_target (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : A.ball₂ i ⊆
     (A.chart i).target := ball_subset_closedBall.trans (A.ball_subset i)
+
 /-- The transition overlap `A.transOpen i j` is open in `E`. -/
 theorem isOpen_transOpen (A : HolomorphicAtlas E M) (i j : Fin A.nCharts) : IsOpen
     (A.transOpen i j) :=
       (A.chart i).continuousOn_symm.isOpen_inter_preimage (A.chart i).open_target
         (A.chart j).open_source
+
 /-- The topological support of `A.ρChart i` lies inside the inner ball `A.ball₁ i`. -/
 theorem tsupport_ρChart_subset (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : tsupport
     (A.ρChart i) ⊆ A.ball₁ i := fun z hz ↦ by
@@ -1031,18 +1075,21 @@ theorem tsupport_ρChart_subset (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :
       exact image_eq_zero_of_notMem_tsupport fun h ↦ hy
         (ball_subset_closedBall (by simpa [(A.chart i).right_inv hyt] using (A.ρ_supp i h).2))
     · simp [ρChart, hyt]
+
 /-- `A.ρChart i` has compact support in `E`. -/
 theorem hasCompactSupport_ρChart [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M)
     (i : Fin A.nCharts) : HasCompactSupport (A.ρChart i) := by
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E
   exact HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _)
     ((subset_tsupport _).trans ((A.tsupport_ρChart_subset i).trans ball_subset_closedBall))
+
 /-- Smooth cutoff in chart `i` equal to `1` on `tsupport (A.ρChart i)` and supported in `A.ball₁
 i`. -/
 def ψChart [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : E → ℝ :=
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E
   (exists_smooth_cutoff_on_open (A.hasCompactSupport_ρChart i) isOpen_ball
     (A.tsupport_ρChart_subset i)).choose
+
 /-- Specification of `A.ψChart i`. -/
 theorem ψChart_spec [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :
     ContDiff ℝ ∞ (A.ψChart i) ∧ HasCompactSupport (A.ψChart i) ∧ tsupport
@@ -1052,12 +1099,14 @@ theorem ψChart_spec [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M) (i : F
   have h := (exists_smooth_cutoff_on_open (A.hasCompactSupport_ρChart i) isOpen_ball
     (A.tsupport_ρChart_subset i)).choose_spec
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.2⟩
+
 /-- Smooth bump in chart `i` equal to `1` on `A.closedBall₁ i` and supported in `A.ball₂ i`. -/
 def bump [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : E → ℝ :=
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E
   (exists_smooth_cutoff_on_open (K := A.closedBall₁ i) (W := A.ball₂ i)
     (isCompact_closedBall _ _) isOpen_ball
     (closedBall_subset_ball (by linarith [A.r_pos i]))).choose
+
 /-- Specification of `A.bump i`. -/
 theorem bump_spec [FiniteDimensional ℂ E] (A : HolomorphicAtlas E M) (i : Fin A.nCharts) :
     ContDiff ℝ ∞ (A.bump i) ∧ HasCompactSupport (A.bump i) ∧ tsupport (A.bump i) ⊆ A.ball₂ i ∧
@@ -1074,6 +1123,7 @@ theorem contDiffOn_transMap (A : HolomorphicAtlas E M) (i j : Fin A.nCharts) : C
   ((contMDiffOn_chart (I := 𝓘(ℝ, E)) (x := A.center j)).comp
     ((contMDiffOn_chart_symm (I := 𝓘(ℝ, E)) (x := A.center i)).mono inter_subset_left)
     fun _ hz ↦ hz.2).contDiffOn
+
 /-- `A.ρChart i` is smooth (`C^∞`) on `E`. -/
 theorem contDiff_ρChart (A : HolomorphicAtlas E M) (i : Fin A.nCharts) : ContDiff ℝ ∞
     (A.ρChart i) :=

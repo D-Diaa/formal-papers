@@ -49,13 +49,17 @@ inductive CommTree (X Y Λ : Type*) where
 /-- Height (worst-case bit depth) of a communication tree. -/
 def CommTree.depth : CommTree X Y Λ → ℕ
   | .leaf _ => 0 | .alice _ z o => 1 + max z.depth o.depth | .bob _ z o => 1 + max z.depth o.depth
+
 lemma CommTree.depth_def (P : CommTree X Y Λ) : P.depth = match P with
   | .leaf _ => 0 | .alice _ z o => 1 + max z.depth o.depth
   | .bob _ z o => 1 + max z.depth o.depth := by cases P <;> rfl
+
 @[simp, grind =] lemma CommTree.depth_leaf (l : Λ) :
     (CommTree.leaf l : CommTree X Y Λ).depth = 0 := rfl
+
 @[simp, grind =] lemma CommTree.depth_alice (d : X → Bool) (z o : CommTree X Y Λ) :
     (CommTree.alice d z o).depth = 1 + max z.depth o.depth := rfl
+
 @[simp, grind =] lemma CommTree.depth_bob (d : Y → Bool) (z o : CommTree X Y Λ) :
     (CommTree.bob d z o).depth = 1 + max z.depth o.depth := rfl
 
@@ -63,13 +67,17 @@ lemma CommTree.depth_def (P : CommTree X Y Λ) : P.depth = match P with
 def CommTree.numLeaves : CommTree X Y Λ → ℕ
   | .leaf _ => 1 | .alice _ z o => z.numLeaves + o.numLeaves
   | .bob _ z o => z.numLeaves + o.numLeaves
+
 lemma CommTree.numLeaves_def (P : CommTree X Y Λ) : P.numLeaves = match P with
   | .leaf _ => 1 | .alice _ z o => z.numLeaves + o.numLeaves
   | .bob _ z o => z.numLeaves + o.numLeaves := by cases P <;> rfl
+
 @[simp, grind =] lemma CommTree.numLeaves_leaf (l : Λ) :
     (CommTree.leaf l : CommTree X Y Λ).numLeaves = 1 := rfl
+
 @[simp, grind =] lemma CommTree.numLeaves_alice (d : X → Bool) (z o : CommTree X Y Λ) :
     (CommTree.alice d z o).numLeaves = z.numLeaves + o.numLeaves := rfl
+
 @[simp, grind =] lemma CommTree.numLeaves_bob (d : Y → Bool) (z o : CommTree X Y Λ) :
     (CommTree.bob d z o).numLeaves = z.numLeaves + o.numLeaves := rfl
 
@@ -95,14 +103,18 @@ def CommTree.reachLabel : CommTree X Y Λ → X → Y → Λ
   | .leaf label, _, _ => label
   | .alice d z o, x, y => if d x then o.reachLabel x y else z.reachLabel x y
   | .bob d z o, x, y => if d y then o.reachLabel x y else z.reachLabel x y
+
 lemma CommTree.reachLabel_def (P : CommTree X Y Λ) (x : X) (y : Y) : P.reachLabel x y = match P with
   | .leaf l => l | .alice d z o => if d x then o.reachLabel x y else z.reachLabel x y
   | .bob d z o => if d y then o.reachLabel x y else z.reachLabel x y := by cases P <;> rfl
+
 @[simp, grind =] lemma CommTree.reachLabel_leaf (l : Λ) (x : X) (y : Y) :
     (CommTree.leaf l : CommTree X Y Λ).reachLabel x y = l := rfl
+
 @[simp, grind =] lemma CommTree.reachLabel_alice (d : X → Bool) (z o : CommTree X Y Λ) (x : X)
     (y : Y) : (CommTree.alice d z o).reachLabel x y =
       if d x then o.reachLabel x y else z.reachLabel x y := rfl
+
 @[simp, grind =] lemma CommTree.reachLabel_bob (d : Y → Bool) (z o : CommTree X Y Λ) (x : X)
     (y : Y) : (CommTree.bob d z o).reachLabel x y =
       if d y then o.reachLabel x y else z.reachLabel x y := rfl
@@ -112,21 +124,28 @@ def CommTree.mapLeaves : CommTree X Y Λ → (Λ → Λ') → CommTree X Y Λ'
   | .leaf label, φ => .leaf (φ label)
   | .alice d z o, φ => .alice d (z.mapLeaves φ) (o.mapLeaves φ)
   | .bob d z o, φ => .bob d (z.mapLeaves φ) (o.mapLeaves φ)
+
 lemma CommTree.mapLeaves_def (P : CommTree X Y Λ) (φ : Λ → Λ') : P.mapLeaves φ = match P with
   | .leaf l => .leaf (φ l) | .alice d z o => .alice d (z.mapLeaves φ) (o.mapLeaves φ)
   | .bob d z o => .bob d (z.mapLeaves φ) (o.mapLeaves φ) := by cases P <;> rfl
+
 @[simp, grind =] lemma CommTree.mapLeaves_leaf (l : Λ) (φ : Λ → Λ') :
     (CommTree.leaf l : CommTree X Y Λ).mapLeaves φ = .leaf (φ l) := rfl
+
 @[simp, grind =] lemma CommTree.mapLeaves_alice (d : X → Bool) (z o : CommTree X Y Λ)
     (φ : Λ → Λ') :
     (CommTree.alice d z o).mapLeaves φ = .alice d (z.mapLeaves φ) (o.mapLeaves φ) := rfl
+
 @[simp, grind =] lemma CommTree.mapLeaves_bob (d : Y → Bool) (z o : CommTree X Y Λ)
     (φ : Λ → Λ') :
     (CommTree.bob d z o).mapLeaves φ = .bob d (z.mapLeaves φ) (o.mapLeaves φ) := rfl
+
 @[simp, grind =] lemma CommTree.depth_mapLeaves (P : CommTree X Y Λ) (φ : Λ → Λ') :
     (P.mapLeaves φ).depth = P.depth := by induction P <;> simp [*]
+
 @[simp, grind =] lemma CommTree.numLeaves_mapLeaves (P : CommTree X Y Λ) (φ : Λ → Λ') :
     (P.mapLeaves φ).numLeaves = P.numLeaves := by induction P <;> simp [*]
+
 @[simp, grind =] lemma CommTree.reachLabel_mapLeaves (P : CommTree X Y Λ) (φ : Λ → Λ')
     (x : X) (y : Y) : (P.mapLeaves φ).reachLabel x y = φ (P.reachLabel x y) := by
   induction P with
@@ -139,23 +158,30 @@ def CommTree.restrict : CommTree X Y Λ → (X' → X) → (Y' → Y) → CommTr
   | .leaf label, _, _ => .leaf label
   | .alice d z o, ιX, ιY => .alice (d ∘ ιX) (z.restrict ιX ιY) (o.restrict ιX ιY)
   | .bob d z o, ιX, ιY => .bob (d ∘ ιY) (z.restrict ιX ιY) (o.restrict ιX ιY)
+
 lemma CommTree.restrict_def (P : CommTree X Y Λ) (ιX : X' → X) (ιY : Y' → Y) :
     P.restrict ιX ιY = match P with
       | .leaf l => .leaf l | .alice d z o => .alice (d ∘ ιX) (z.restrict ιX ιY) (o.restrict ιX ιY)
       | .bob d z o => .bob (d ∘ ιY) (z.restrict ιX ιY) (o.restrict ιX ιY) := by cases P <;> rfl
+
 @[simp, grind =] lemma CommTree.restrict_leaf (l : Λ) (ιX : X' → X) (ιY : Y' → Y) :
     (CommTree.leaf l : CommTree X Y Λ).restrict ιX ιY = .leaf l := rfl
+
 @[simp, grind =] lemma CommTree.restrict_alice (d : X → Bool) (z o : CommTree X Y Λ)
     (ιX : X' → X) (ιY : Y' → Y) : (CommTree.alice d z o).restrict ιX ιY =
       .alice (d ∘ ιX) (z.restrict ιX ιY) (o.restrict ιX ιY) := rfl
+
 @[simp, grind =] lemma CommTree.restrict_bob (d : Y → Bool) (z o : CommTree X Y Λ)
     (ιX : X' → X) (ιY : Y' → Y) : (CommTree.bob d z o).restrict ιX ιY =
       .bob (d ∘ ιY) (z.restrict ιX ιY) (o.restrict ιX ιY) := rfl
+
 @[simp, grind =] lemma CommTree.depth_restrict (P : CommTree X Y Λ) (ιX : X' → X) (ιY : Y' → Y) :
     (P.restrict ιX ιY).depth = P.depth := by induction P <;> simp [*]
+
 @[simp, grind =] lemma CommTree.numLeaves_restrict (P : CommTree X Y Λ)
     (ιX : X' → X) (ιY : Y' → Y) : (P.restrict ιX ιY).numLeaves = P.numLeaves := by
   induction P <;> simp [*]
+
 @[simp, grind =] lemma CommTree.reachLabel_restrict (P : CommTree X Y Λ)
     (ιX : X' → X) (ιY : Y' → Y) (x' : X') (y' : Y') :
     (P.restrict ιX ιY).reachLabel x' y' = P.reachLabel (ιX x') (ιY y') := by
@@ -219,13 +245,17 @@ private lemma InteractiveProtocol.reachLabel_toCommTreeFrom {c : ℕ}
 /-- Canonical embedding of a $c$-bit interactive protocol into a depth-$c$ `CommTree`. -/
 def InteractiveProtocol.toCommTree {c : ℕ} (P : InteractiveProtocol X Y Z c) : CommTree X Y Z :=
   P.toCommTreeFrom c 0 (Nat.zero_add c) Fin.elim0
+
 lemma InteractiveProtocol.toCommTree_def {c : ℕ} (P : InteractiveProtocol X Y Z c) :
     P.toCommTree = P.toCommTreeFrom c 0 (Nat.zero_add c) Fin.elim0 := rfl
+
 @[simp, grind =] lemma InteractiveProtocol.depth_toCommTree {c : ℕ}
     (P : InteractiveProtocol X Y Z c) : P.toCommTree.depth = c :=
   P.depth_toCommTreeFrom c 0 (Nat.zero_add c) Fin.elim0
+
 lemma InteractiveProtocol.depth_toCommTree_le {c : ℕ} (P : InteractiveProtocol X Y Z c) :
     P.toCommTree.depth ≤ c := P.depth_toCommTree.le
+
 @[simp, grind =] lemma InteractiveProtocol.reachLabel_toCommTree {c : ℕ}
     (P : InteractiveProtocol X Y Z c) (x : X) (y : Y) : P.toCommTree.reachLabel x y = P.run x y :=
   P.reachLabel_toCommTreeFrom x y c 0 (Nat.zero_add c) Fin.elim0 (funext fun i ↦ Fin.elim0 i)
@@ -247,21 +277,26 @@ def CommTree.leafRegions : ∀ (P : CommTree X Y Λ), Fin P.numLeaves → Set X 
   | .bob d z o, i => Fin.addCases
       (fun j ↦ let r := z.leafRegions j; (r.1, {y | d y = false} ∩ r.2.1, r.2.2))
       (fun j ↦ let r := o.leafRegions j; (r.1, {y | d y = true} ∩ r.2.1, r.2.2)) i
+
 @[simp, grind =] lemma CommTree.leafRegions_leaf (l : Λ)
     (i : Fin (CommTree.leaf l : CommTree X Y Λ).numLeaves) :
     (CommTree.leaf l : CommTree X Y Λ).leafRegions i = (Set.univ, Set.univ, l) := rfl
+
 @[simp, grind =] lemma CommTree.leafRegions_alice_castAdd (d : X → Bool) (z o : CommTree X Y Λ)
     (j : Fin z.numLeaves) : (CommTree.alice d z o).leafRegions (Fin.castAdd o.numLeaves j) =
       ({x | d x = false} ∩ (z.leafRegions j).1, (z.leafRegions j).2.1, (z.leafRegions j).2.2) :=
   Fin.addCases_left j
+
 @[simp, grind =] lemma CommTree.leafRegions_alice_natAdd (d : X → Bool) (z o : CommTree X Y Λ)
     (j : Fin o.numLeaves) : (CommTree.alice d z o).leafRegions (Fin.natAdd z.numLeaves j) =
       ({x | d x = true} ∩ (o.leafRegions j).1, (o.leafRegions j).2.1, (o.leafRegions j).2.2) :=
   Fin.addCases_right j
+
 @[simp, grind =] lemma CommTree.leafRegions_bob_castAdd (d : Y → Bool) (z o : CommTree X Y Λ)
     (j : Fin z.numLeaves) : (CommTree.bob d z o).leafRegions (Fin.castAdd o.numLeaves j) =
       ((z.leafRegions j).1, {y | d y = false} ∩ (z.leafRegions j).2.1, (z.leafRegions j).2.2) :=
   Fin.addCases_left j
+
 @[simp, grind =] lemma CommTree.leafRegions_bob_natAdd (d : Y → Bool) (z o : CommTree X Y Λ)
     (j : Fin o.numLeaves) : (CommTree.bob d z o).leafRegions (Fin.natAdd z.numLeaves j) =
       ((o.leafRegions j).1, {y | d y = true} ∩ (o.leafRegions j).2.1, (o.leafRegions j).2.2) :=
@@ -274,11 +309,14 @@ def CommTree.leafIndex : ∀ (P : CommTree X Y Λ), X → Y → Fin P.numLeaves
       else Fin.castAdd o.numLeaves (z.leafIndex x y)
   | .bob d z o, x, y => if d y then Fin.natAdd z.numLeaves (o.leafIndex x y)
       else Fin.castAdd o.numLeaves (z.leafIndex x y)
+
 @[simp, grind =] lemma CommTree.leafIndex_leaf (l : Λ) (x : X) (y : Y) :
     (CommTree.leaf l : CommTree X Y Λ).leafIndex x y = ⟨0, by simp⟩ := rfl
+
 @[simp, grind =] lemma CommTree.leafIndex_alice (d : X → Bool) (z o : CommTree X Y Λ) (x : X)
     (y : Y) : (CommTree.alice d z o).leafIndex x y = if d x then
       Fin.natAdd z.numLeaves (o.leafIndex x y) else Fin.castAdd o.numLeaves (z.leafIndex x y) := rfl
+
 @[simp, grind =] lemma CommTree.leafIndex_bob (d : Y → Bool) (z o : CommTree X Y Λ) (x : X)
     (y : Y) : (CommTree.bob d z o).leafIndex x y = if d y then
       Fin.natAdd z.numLeaves (o.leafIndex x y) else Fin.castAdd o.numLeaves (z.leafIndex x y) := rfl
@@ -352,10 +390,13 @@ theorem CommTree.reachLabel_eq_of_mem_leafRegions (P : CommTree X Y Λ) {x : X} 
 
 /-- Global output of a communication tree $P : \mathrm{CommTree}\,X\,Y\,Z$ on $(x, y)$. -/
 def CommTree.runGlobal (P : CommTree X Y Z) (x : X) (y : Y) : Z := P.reachLabel x y
+
 lemma CommTree.runGlobal_def (P : CommTree X Y Z) (x : X) (y : Y) :
     P.runGlobal x y = P.reachLabel x y := rfl
+
 @[simp, grind =] lemma CommTree.runGlobal_eq (P : CommTree X Y Z) (x : X) (y : Y) :
     P.runGlobal x y = P.reachLabel x y := rfl
+
 @[grind =] lemma InteractiveProtocol.runGlobal_toCommTree {c : ℕ}
     (P : InteractiveProtocol X Y Z c) (x : X) (y : Y) :
     P.toCommTree.runGlobal x y = P.run x y := by simp [CommTree.runGlobal_eq]
@@ -363,23 +404,29 @@ lemma CommTree.runGlobal_def (P : CommTree X Y Z) (x : X) (y : Y) :
 /-- A communication tree $P$ computes $f : X \times Y \to \mathrm{Option}\,Z$ globally. -/
 def CommTree.ComputesPartial (P : CommTree X Y Z) (f : X × Y → Option Z) : Prop :=
   ∀ x y z, f (x, y) = some z → P.runGlobal x y = z
+
 lemma CommTree.computesPartial_def (P : CommTree X Y Z) (f : X × Y → Option Z) :
     P.ComputesPartial f = ∀ x y z, f (x, y) = some z → P.runGlobal x y = z := rfl
+
 @[simp, grind =] lemma CommTree.computesPartial_iff {P : CommTree X Y Z} {f : X × Y → Option Z} :
     P.ComputesPartial f ↔ ∀ x y z, f (x, y) = some z → P.runGlobal x y = z := Iff.rfl
 
 /-- A communication tree $P$ computes $f$ globally on $R \subseteq X \times Y$. -/
 def CommTree.ComputesPartialOn (P : CommTree X Y Z) (f : X × Y → Option Z) (R : Set (X × Y)) :
     Prop := ∀ x y z, (x, y) ∈ R → f (x, y) = some z → P.runGlobal x y = z
+
 lemma CommTree.computesPartialOn_def (P : CommTree X Y Z) (f : X × Y → Option Z)
     (R : Set (X × Y)) : P.ComputesPartialOn f R =
       ∀ x y z, (x, y) ∈ R → f (x, y) = some z → P.runGlobal x y = z := rfl
+
 @[simp, grind =] lemma CommTree.computesPartialOn_iff {P : CommTree X Y Z} {f : X × Y → Option Z}
     {R : Set (X × Y)} : P.ComputesPartialOn f R ↔
       ∀ x y z, (x, y) ∈ R → f (x, y) = some z → P.runGlobal x y = z := Iff.rfl
+
 lemma CommTree.ComputesPartialOn.mono {P : CommTree X Y Z} {f : X × Y → Option Z}
     {R₁ R₂ : Set (X × Y)} (hP : P.ComputesPartialOn f R₂) (hsub : R₁ ⊆ R₂) :
     P.ComputesPartialOn f R₁ := fun x y z hxy hz ↦ hP x y z (hsub hxy) hz
+
 lemma CommTree.ComputesPartial.computesPartialOn {P : CommTree X Y Z} {f : X × Y → Option Z}
     (hP : P.ComputesPartial f) (R : Set (X × Y)) : P.ComputesPartialOn f R :=
   fun x y z _ hz ↦ hP x y z hz
@@ -387,13 +434,17 @@ lemma CommTree.ComputesPartial.computesPartialOn {P : CommTree X Y Z} {f : X × 
 /-- A communication tree $P$ computes a total function $f : X \times Y \to Z$. -/
 def CommTree.Computes (P : CommTree X Y Z) (f : X × Y → Z) : Prop :=
   ∀ x y, P.runGlobal x y = f (x, y)
+
 lemma CommTree.computes_def (P : CommTree X Y Z) (f : X × Y → Z) :
     P.Computes f = ∀ x y, P.runGlobal x y = f (x, y) := rfl
+
 @[simp, grind =] lemma CommTree.computes_iff {P : CommTree X Y Z} {f : X × Y → Z} :
     P.Computes f ↔ ∀ x y, P.runGlobal x y = f (x, y) := Iff.rfl
+
 lemma CommTree.computes_iff_computesPartial {P : CommTree X Y Z} {f : X × Y → Z} :
     P.Computes f ↔ P.ComputesPartial (some ∘ f) :=
   ⟨fun h x y _ hz ↦ (h x y).trans (Option.some.inj hz), fun h x y ↦ h x y (f (x, y)) rfl⟩
+
 @[grind =] lemma InteractiveProtocol.computes_toCommTree_iff {c : ℕ}
     {P : InteractiveProtocol X Y Z c} {f : X × Y → Z} : P.toCommTree.Computes f ↔ P.Computes f := by
   simp [CommTree.computes_iff, InteractiveProtocol.computes_iff]
@@ -404,9 +455,11 @@ noncomputable def CommTree.runLocal (P : CommTree X Y ((X → Z) × (Y → Z))) 
   classical
   exact if (P.reachLabel x y).1 x = (P.reachLabel x y).2 y then some ((P.reachLabel x y).1 x)
     else none
+
 lemma CommTree.runLocal_def (P : CommTree X Y ((X → Z) × (Y → Z))) (x : X) (y : Y) :
     P.runLocal x y = @ite (Option Z) ((P.reachLabel x y).1 x = (P.reachLabel x y).2 y)
         (Classical.propDecidable _) (some ((P.reachLabel x y).1 x)) none := rfl
+
 @[simp, grind =] lemma CommTree.runLocal_eq_some_iff (P : CommTree X Y ((X → Z) × (Y → Z)))
     (x : X) (y : Y) (z : Z) :
     P.runLocal x y = some z ↔ (P.reachLabel x y).1 x = z ∧ (P.reachLabel x y).2 y = z := by
@@ -414,6 +467,7 @@ lemma CommTree.runLocal_def (P : CommTree X Y ((X → Z) × (Y → Z))) (x : X) 
   · exact ⟨fun hz ↦ ⟨Option.some.inj hz, h.symm.trans (Option.some.inj hz)⟩,
       fun ⟨hx, _⟩ ↦ congrArg some hx⟩
   · exact ⟨fun hn ↦ by simp at hn, fun ⟨hx, hy⟩ ↦ absurd (hx.trans hy.symm) h⟩
+
 @[simp, grind =] lemma CommTree.runLocal_eq_none_iff (P : CommTree X Y ((X → Z) × (Y → Z)))
     (x : X) (y : Y) : P.runLocal x y = none ↔ (P.reachLabel x y).1 x ≠ (P.reachLabel x y).2 y := by
   classical rw [CommTree.runLocal_def]; split_ifs with h <;> simp [h]
@@ -421,8 +475,10 @@ lemma CommTree.runLocal_def (P : CommTree X Y ((X → Z) × (Y → Z))) (x : X) 
 /-- A local communication tree $P$ computes $f : X \times Y \to \mathrm{Option}\,Z$ locally. -/
 def CommTree.ComputesLocal (P : CommTree X Y ((X → Z) × (Y → Z))) (f : X × Y → Option Z) : Prop :=
   ∀ x y z, f (x, y) = some z → P.runLocal x y = some z
+
 lemma CommTree.computesLocal_def (P : CommTree X Y ((X → Z) × (Y → Z))) (f : X × Y → Option Z) :
     P.ComputesLocal f = ∀ x y z, f (x, y) = some z → P.runLocal x y = some z := rfl
+
 @[simp, grind =] lemma CommTree.computesLocal_iff {P : CommTree X Y ((X → Z) × (Y → Z))}
     {f : X × Y → Option Z} :
     P.ComputesLocal f ↔ ∀ x y z, f (x, y) = some z → P.runLocal x y = some z := Iff.rfl
@@ -430,17 +486,23 @@ lemma CommTree.computesLocal_def (P : CommTree X Y ((X → Z) × (Y → Z))) (f 
 /-- Lift a global communication tree to a local one with constant predictors at each leaf. -/
 def CommTree.toLocal (P : CommTree X Y Z) : CommTree X Y ((X → Z) × (Y → Z)) :=
   P.mapLeaves (fun z ↦ (fun _ ↦ z, fun _ ↦ z))
+
 lemma CommTree.toLocal_def (P : CommTree X Y Z) :
     P.toLocal = P.mapLeaves (fun z ↦ (fun _ ↦ z, fun _ ↦ z)) := rfl
+
 @[simp, grind =] lemma CommTree.depth_toLocal (P : CommTree X Y Z) : P.toLocal.depth = P.depth :=
   P.depth_mapLeaves _
+
 @[simp, grind =] lemma CommTree.numLeaves_toLocal (P : CommTree X Y Z) :
     P.toLocal.numLeaves = P.numLeaves := P.numLeaves_mapLeaves _
+
 @[simp, grind =] lemma CommTree.reachLabel_toLocal (P : CommTree X Y Z) (x : X) (y : Y) :
     P.toLocal.reachLabel x y = (fun _ ↦ P.reachLabel x y, fun _ ↦ P.reachLabel x y) :=
   P.reachLabel_mapLeaves _ x y
+
 @[simp, grind =] lemma CommTree.runLocal_toLocal (P : CommTree X Y Z) (x : X) (y : Y) :
     P.toLocal.runLocal x y = some (P.runGlobal x y) := by rw [CommTree.runLocal_eq_some_iff]; simp
+
 lemma CommTree.ComputesPartial.computesLocal_toLocal {P : CommTree X Y Z} {f : X × Y → Option Z}
     (hP : P.ComputesPartial f) : P.toLocal.ComputesLocal f :=
   fun x y z hz ↦ by rw [CommTree.runLocal_toLocal, hP x y z hz]
@@ -448,19 +510,24 @@ lemma CommTree.ComputesPartial.computesLocal_toLocal {P : CommTree X Y Z} {f : X
 /-- Predicate asserting that $f$ is computed globally by a communication tree of depth $\le d$. -/
 def HasClassicalComplexity (f : X × Y → Option Z) (d : ℕ) : Prop :=
   ∃ P : CommTree X Y Z, P.depth ≤ d ∧ P.ComputesPartial f
+
 lemma hasClassicalComplexity_def (f : X × Y → Option Z) (d : ℕ) :
     HasClassicalComplexity f d = ∃ P : CommTree X Y Z, P.depth ≤ d ∧ P.ComputesPartial f := rfl
+
 @[simp, grind =] lemma hasClassicalComplexity_iff {f : X × Y → Option Z} {d : ℕ} :
     HasClassicalComplexity f d ↔ ∃ P : CommTree X Y Z, P.depth ≤ d ∧ P.ComputesPartial f := Iff.rfl
+
 lemma HasClassicalComplexity.mono {f : X × Y → Option Z} {d₁ d₂ : ℕ}
     (h : HasClassicalComplexity f d₁) (hd : d₁ ≤ d₂) : HasClassicalComplexity f d₂ :=
   let ⟨P, hPd, hP⟩ := h; ⟨P, hPd.trans hd, hP⟩
+
 lemma HasClassicalComplexity.comp {f : X × Y → Option Z} {d : ℕ}
     (h : HasClassicalComplexity f d) (ιX : X' → X) (ιY : Y' → Y) :
     HasClassicalComplexity (fun p ↦ f (ιX p.1, ιY p.2)) d :=
   let ⟨P, hPd, hP⟩ := h
   ⟨P.restrict ιX ιY, by simpa using hPd, fun x' y' z hz ↦ by
     simpa [CommTree.runGlobal_eq] using hP (ιX x') (ιY y') z hz⟩
+
 theorem HasClassicalComplexity.of_interactiveProtocol {c : ℕ} {P : InteractiveProtocol X Y Z c}
     {f : X × Y → Z} (hP : P.Computes f) : HasClassicalComplexity (some ∘ f) c :=
   ⟨P.toCommTree, P.depth_toCommTree_le, CommTree.computes_iff_computesPartial.mp
@@ -469,15 +536,19 @@ theorem HasClassicalComplexity.of_interactiveProtocol {c : ℕ} {P : Interactive
 /-- Predicate asserting that $f$ is computed locally by a local tree of depth $\le d$. -/
 def HasLocalClassicalComplexity (f : X × Y → Option Z) (d : ℕ) : Prop :=
   ∃ P : CommTree X Y ((X → Z) × (Y → Z)), P.depth ≤ d ∧ P.ComputesLocal f
+
 lemma hasLocalClassicalComplexity_def (f : X × Y → Option Z) (d : ℕ) :
     HasLocalClassicalComplexity f d =
       ∃ P : CommTree X Y ((X → Z) × (Y → Z)), P.depth ≤ d ∧ P.ComputesLocal f := rfl
+
 @[simp, grind =] lemma hasLocalClassicalComplexity_iff {f : X × Y → Option Z} {d : ℕ} :
     HasLocalClassicalComplexity f d ↔
       ∃ P : CommTree X Y ((X → Z) × (Y → Z)), P.depth ≤ d ∧ P.ComputesLocal f := Iff.rfl
+
 lemma HasLocalClassicalComplexity.mono {f : X × Y → Option Z} {d₁ d₂ : ℕ}
     (h : HasLocalClassicalComplexity f d₁) (hd : d₁ ≤ d₂) : HasLocalClassicalComplexity f d₂ :=
   let ⟨P, hPd, hP⟩ := h; ⟨P, hPd.trans hd, hP⟩
+
 lemma HasLocalClassicalComplexity.comp {f : X × Y → Option Z} {d : ℕ}
     (h : HasLocalClassicalComplexity f d) (ιX : X' → X) (ιY : Y' → Y) :
     HasLocalClassicalComplexity (fun p ↦ f (ιX p.1, ιY p.2)) d :=
@@ -486,6 +557,7 @@ lemma HasLocalClassicalComplexity.comp {f : X × Y → Option Z} {d : ℕ}
     fun x' y' z hz ↦ by
       rw [CommTree.runLocal_eq_some_iff]
       simpa [CommTree.runLocal_eq_some_iff] using hP (ιX x') (ιY y') z hz⟩
+
 theorem HasClassicalComplexity.hasLocalClassicalComplexity {f : X × Y → Option Z} {d : ℕ}
     (h : HasClassicalComplexity f d) : HasLocalClassicalComplexity f d :=
   let ⟨P, hPd, hP⟩ := h; ⟨P.toLocal, by simpa using hPd, hP.computesLocal_toLocal⟩
@@ -493,10 +565,13 @@ theorem HasClassicalComplexity.hasLocalClassicalComplexity {f : X × Y → Optio
 /-- Deterministic global tree communication complexity of $f$ (defaults to `0` if unbounded). -/
 noncomputable def classicalComplexity (f : X × Y → Option Z) : ℕ :=
   sInf {d | HasClassicalComplexity f d}
+
 lemma classicalComplexity_def (f : X × Y → Option Z) :
     classicalComplexity f = sInf {d | HasClassicalComplexity f d} := rfl
+
 lemma classicalComplexity_le_of_exists {f : X × Y → Option Z} {d : ℕ}
     (h : HasClassicalComplexity f d) : classicalComplexity f ≤ d := Nat.sInf_le h
+
 lemma le_classicalComplexity_of_forall_not {f : X × Y → Option Z} {b d₀ : ℕ}
     (hEx : HasClassicalComplexity f d₀) (hLow : ∀ d < b, ¬ HasClassicalComplexity f d) :
     b ≤ classicalComplexity f :=
@@ -505,10 +580,13 @@ lemma le_classicalComplexity_of_forall_not {f : X × Y → Option Z} {b d₀ : �
 /-- Deterministic local tree communication complexity of $f$ (defaults to `0` if unbounded). -/
 noncomputable def localClassicalComplexity (f : X × Y → Option Z) : ℕ :=
   sInf {d | HasLocalClassicalComplexity f d}
+
 lemma localClassicalComplexity_def (f : X × Y → Option Z) :
     localClassicalComplexity f = sInf {d | HasLocalClassicalComplexity f d} := rfl
+
 lemma localClassicalComplexity_le_of_exists {f : X × Y → Option Z} {d : ℕ}
     (h : HasLocalClassicalComplexity f d) : localClassicalComplexity f ≤ d := Nat.sInf_le h
+
 lemma le_localClassicalComplexity_of_forall_not {f : X × Y → Option Z} {b d₀ : ℕ}
     (hEx : HasLocalClassicalComplexity f d₀) (hLow : ∀ d < b, ¬ HasLocalClassicalComplexity f d) :
     b ≤ localClassicalComplexity f :=
@@ -530,17 +608,20 @@ def IsPartialMono (f : X × Y → Option Z) (R : Set (X × Y)) : Prop :=
     (x, y₁) ∈ R → (x, y₂) ∈ R → f (x, y₁) = some z₁ → f (x, y₂) = some z₂ → z₁ = z₂) ∧
   (∀ ⦃x₁ x₂ y z₁ z₂⦄,
     (x₁, y) ∈ R → (x₂, y) ∈ R → f (x₁, y) = some z₁ → f (x₂, y) = some z₂ → z₁ = z₂)
+
 lemma isPartialMono_def (f : X × Y → Option Z) (R : Set (X × Y)) : IsPartialMono f R =
     ((∀ ⦃x y₁ y₂ z₁ z₂⦄,
       (x, y₁) ∈ R → (x, y₂) ∈ R → f (x, y₁) = some z₁ → f (x, y₂) = some z₂ → z₁ = z₂) ∧
     (∀ ⦃x₁ x₂ y z₁ z₂⦄,
       (x₁, y) ∈ R → (x₂, y) ∈ R → f (x₁, y) = some z₁ → f (x₂, y) = some z₂ → z₁ = z₂)) := rfl
+
 @[simp, grind =] lemma isPartialMono_iff {f : X × Y → Option Z} {R : Set (X × Y)} :
     IsPartialMono f R ↔
       (∀ ⦃x y₁ y₂ z₁ z₂⦄,
         (x, y₁) ∈ R → (x, y₂) ∈ R → f (x, y₁) = some z₁ → f (x, y₂) = some z₂ → z₁ = z₂) ∧
       (∀ ⦃x₁ x₂ y z₁ z₂⦄,
         (x₁, y) ∈ R → (x₂, y) ∈ R → f (x₁, y) = some z₁ → f (x₂, y) = some z₂ → z₁ = z₂) := Iff.rfl
+
 lemma IsPartialMono.mono {f : X × Y → Option Z} {R₁ R₂ : Set (X × Y)}
     (h : IsPartialMono f R₂) (hsub : R₁ ⊆ R₂) : IsPartialMono f R₁ :=
   ⟨fun _ _ _ _ _ h₁ h₂ ↦ h.1 (hsub h₁) (hsub h₂), fun _ _ _ _ _ h₁ h₂ ↦ h.2 (hsub h₁) (hsub h₂)⟩
@@ -586,6 +667,7 @@ private noncomputable def relabelLocalToGlobal [Nonempty Z] :
       (relabelLocalToGlobal o ({x | d x = true} ∩ A) B)
   | .bob d z o, A, B => .bob d (relabelLocalToGlobal z A ({y | d y = false} ∩ B))
       (relabelLocalToGlobal o A ({y | d y = true} ∩ B))
+
 private lemma depth_relabelLocalToGlobal [Nonempty Z]
     (P : CommTree X Y ((X → Z) × (Y → Z))) (A : Set X) (B : Set Y) :
     (relabelLocalToGlobal P A B).depth = P.depth := by
@@ -593,6 +675,7 @@ private lemma depth_relabelLocalToGlobal [Nonempty Z]
   | leaf pq => rcases pq with ⟨_, _⟩; dsimp only [relabelLocalToGlobal]; split_ifs <;> rfl
   | alice _ _ _ ihz iho => simp [relabelLocalToGlobal, ihz, iho]
   | bob _ _ _ ihz iho => simp [relabelLocalToGlobal, ihz, iho]
+
 private lemma reachLabel_relabelLocalToGlobal [Nonempty Z] {f : X × Y → Z} :
     ∀ (P : CommTree X Y ((X → Z) × (Y → Z))) (A : Set X) (B : Set Y),
       (∀ x' y', (x', y') ∈ A ×ˢ B → P.runLocal x' y' = some (f (x', y'))) →
@@ -650,12 +733,15 @@ distinct points of $F$ lie in a common $f$-monochromatic rectangle. -/
 def IsCrossFoolingSet (f : X × Y → Z) (F : Set (X × Y)) : Prop :=
   ∀ ⦃p₁ p₂ : X × Y⦄, p₁ ∈ F → p₂ ∈ F → p₁ ≠ p₂ →
     ¬ (f p₁ = f p₂ ∧ f (p₁.1, p₂.2) = f p₁ ∧ f (p₂.1, p₁.2) = f p₁)
+
 lemma isCrossFoolingSet_def (f : X × Y → Z) (F : Set (X × Y)) : IsCrossFoolingSet f F =
     ∀ ⦃p₁ p₂ : X × Y⦄, p₁ ∈ F → p₂ ∈ F → p₁ ≠ p₂ →
       ¬ (f p₁ = f p₂ ∧ f (p₁.1, p₂.2) = f p₁ ∧ f (p₂.1, p₁.2) = f p₁) := rfl
+
 @[simp, grind =] lemma isCrossFoolingSet_iff {f : X × Y → Z} {F : Set (X × Y)} :
     IsCrossFoolingSet f F ↔ ∀ ⦃p₁ p₂ : X × Y⦄, p₁ ∈ F → p₂ ∈ F → p₁ ≠ p₂ →
       ¬ (f p₁ = f p₂ ∧ f (p₁.1, p₂.2) = f p₁ ∧ f (p₂.1, p₁.2) = f p₁) := Iff.rfl
+
 lemma IsCrossFoolingSet.mono {f : X × Y → Z} {F₁ F₂ : Set (X × Y)}
     (hF : IsCrossFoolingSet f F₂) (hsub : F₁ ⊆ F₂) : IsCrossFoolingSet f F₁ :=
   fun _ _ hp₁ hp₂ hne ↦ hF (hsub hp₁) (hsub hp₂) hne
@@ -821,12 +907,15 @@ theorem not_hasClassicalComplexity_succ_of_partition_fooling {f : X × Y → Z} 
 /-- Every constant partial function has classical communication complexity $0$. -/
 theorem hasClassicalComplexity_const (z : Z) : HasClassicalComplexity (fun _ : X × Y ↦ some z) 0 :=
   ⟨.leaf z, le_rfl, fun _ _ _ hw ↦ Option.some.inj hw⟩
+
 @[simp] theorem classicalComplexity_const (z : Z) :
     classicalComplexity (fun _ : X × Y ↦ some z) = 0 :=
   Nat.eq_zero_of_le_zero (classicalComplexity_le_of_exists (hasClassicalComplexity_const z))
+
 theorem hasLocalClassicalComplexity_const (z : Z) :
     HasLocalClassicalComplexity (fun _ : X × Y ↦ some z) 0 :=
   (hasClassicalComplexity_const z).hasLocalClassicalComplexity
+
 @[simp] theorem localClassicalComplexity_const (z : Z) :
     localClassicalComplexity (fun _ : X × Y ↦ some z) = 0 :=
   Nat.eq_zero_of_le_zero
@@ -892,8 +981,10 @@ theorem not_hasClassicalComplexity_one_eqFun_bool :
 /-- Partial diagonal function on $\alpha \times \alpha$: `some x` when $x = y$, else `none`. -/
 def partialDiag (α : Type*) [DecidableEq α] (p : α × α) : Option α :=
   if p.1 = p.2 then some p.1 else none
+
 lemma partialDiag_def (α : Type*) [DecidableEq α] (p : α × α) :
     partialDiag α p = if p.1 = p.2 then some p.1 else none := rfl
+
 @[simp, grind =] lemma partialDiag_apply (α : Type*) [DecidableEq α] (x y : α) :
     partialDiag α (x, y) = if x = y then some x else none := rfl
 
@@ -904,6 +995,7 @@ theorem hasLocalClassicalComplexity_partialDiag (α : Type*) [DecidableEq α] :
   rw [partialDiag_apply] at hz; split_ifs at hz with hxy
   have hxz : x = z := Option.some.inj hz
   rw [CommTree.runLocal_eq_some_iff]; exact ⟨hxz, hxy.symm.trans hxz⟩
+
 @[simp] theorem localClassicalComplexity_partialDiag (α : Type*) [DecidableEq α] :
     localClassicalComplexity (partialDiag α) = 0 :=
   Nat.eq_zero_of_le_zero

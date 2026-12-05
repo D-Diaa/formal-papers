@@ -133,20 +133,25 @@ variable {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℤ}
 /-- Every entry of a partial alternating sign matrix lies in `{-1, 0, 1}`. -/
 theorem entry_mem (h : IsPartialAlternatingSign A) (i : Fin m) (j : Fin n) :
     A i j = -1 ∨ A i j = 0 ∨ A i j = 1 := h.1 i j
+
 /-- Every entry of a partial alternating sign matrix is at least `-1`. -/
 theorem entry_ge_neg_one (h : IsPartialAlternatingSign A) (i : Fin m) (j : Fin n) :
     -1 ≤ A i j := by rcases h.entry_mem i j with h' | h' | h' <;> omega
+
 /-- Every entry of a partial alternating sign matrix is at most `1`. -/
 theorem entry_le_one (h : IsPartialAlternatingSign A) (i : Fin m) (j : Fin n) :
     A i j ≤ 1 := by rcases h.entry_mem i j with h' | h' | h' <;> omega
+
 /-- Every partial column sum of a partial alternating sign matrix lies in `{0, 1}`. -/
 theorem partialColSum_eq_zero_or_one (h : IsPartialAlternatingSign A) (i : Fin m) (j : Fin n) :
     (∑ i' : Fin m with i' ≤ i, A i' j) = 0 ∨ (∑ i' : Fin m with i' ≤ i, A i' j) = 1 :=
   h.2.1 i j
+
 /-- Every partial row sum of a partial alternating sign matrix lies in `{0, 1}`. -/
 theorem partialRowSum_eq_zero_or_one (h : IsPartialAlternatingSign A) (i : Fin m) (j : Fin n) :
     (∑ j' : Fin n with j' ≤ j, A i j') = 0 ∨ (∑ j' : Fin n with j' ≤ j, A i j') = 1 :=
   h.2.2 i j
+
 /-- Transposing a partial alternating sign matrix yields a partial alternating sign matrix. -/
 theorem transpose (h : IsPartialAlternatingSign A) : IsPartialAlternatingSign Aᵀ :=
   ⟨fun i j ↦ h.1 j i, fun i j ↦ h.2.2 j i, fun i j ↦ h.2.1 j i⟩
@@ -177,14 +182,17 @@ variable {m n : ℕ}
 instance instCoeOutMatrix :
     CoeOut (PartialAlternatingSignMatrix m n) (Matrix (Fin m) (Fin n) ℤ) where
   coe := toMatrix
+
 /-- Function-like entry evaluation `(A : PartialAlternatingSignMatrix m n) i j`. -/
 instance instCoeFun :
     CoeFun (PartialAlternatingSignMatrix m n) (fun _ ↦ Fin m → Fin n → ℤ) where
   coe A := A.toMatrix
+
 /-- Entrywise extensionality for `PartialAlternatingSignMatrix`. -/
 theorem ext_apply {A B : PartialAlternatingSignMatrix m n}
     (h : ∀ i : Fin m, ∀ j : Fin n, A i j = B i j) : A = B :=
   PartialAlternatingSignMatrix.ext (Matrix.ext h)
+
 /-- Decidable equality on `PartialAlternatingSignMatrix m n`. -/
 instance instDecidableEq : DecidableEq (PartialAlternatingSignMatrix m n) :=
   fun A B ↦ decidable_of_iff (A.toMatrix = B.toMatrix) PartialAlternatingSignMatrix.ext_iff.symm
@@ -213,8 +221,11 @@ instance instFintype (m n : ℕ) : Fintype (PartialAlternatingSignMatrix m n) :=
 /-- The zero `m × n` partial alternating sign matrix. -/
 def zero (m n : ℕ) : PartialAlternatingSignMatrix m n :=
   ⟨0, Matrix.isPartialAlternatingSign_zero m n⟩
+
 theorem zero_def (m n : ℕ) : zero m n = ⟨0, Matrix.isPartialAlternatingSign_zero m n⟩ := rfl
+
 @[simp, grind =] theorem zero_toMatrix (m n : ℕ) : (zero m n).toMatrix = 0 := rfl
+
 @[simp, grind =] theorem zero_apply (i : Fin m) (j : Fin n) : zero m n i j = 0 := rfl
 
 /-- Default inhabitant of `PartialAlternatingSignMatrix m n` (the zero matrix). -/
@@ -223,11 +234,14 @@ instance instInhabited (m n : ℕ) : Inhabited (PartialAlternatingSignMatrix m n
 /-- Transpose of a partial alternating sign matrix. -/
 def transpose (A : PartialAlternatingSignMatrix m n) : PartialAlternatingSignMatrix n m :=
   ⟨A.toMatrix.transpose, A.isPartialAlternatingSign.transpose⟩
+
 theorem transpose_def (A : PartialAlternatingSignMatrix m n) :
     A.transpose = ⟨A.toMatrix.transpose, A.isPartialAlternatingSign.transpose⟩ := rfl
+
 @[simp, grind =]
 theorem transpose_apply (A : PartialAlternatingSignMatrix m n) (i : Fin n) (j : Fin m) :
     A.transpose i j = A j i := rfl
+
 @[simp]
 theorem transpose_toMatrix (A : PartialAlternatingSignMatrix m n) :
     A.transpose.toMatrix = A.toMatrix.transpose := rfl
@@ -236,14 +250,18 @@ theorem transpose_toMatrix (A : PartialAlternatingSignMatrix m n) :
 -/
 def ofAlternatingSignMatrix (A : AlternatingSignMatrix n) : PartialAlternatingSignMatrix n n :=
   ⟨A.toMatrix, A.isAlternatingSign.isPartialAlternatingSign⟩
+
 theorem ofAlternatingSignMatrix_def (A : AlternatingSignMatrix n) :
     ofAlternatingSignMatrix A = ⟨A.toMatrix, A.isAlternatingSign.isPartialAlternatingSign⟩ := rfl
+
 @[simp, grind =]
 theorem ofAlternatingSignMatrix_toMatrix (A : AlternatingSignMatrix n) :
     (ofAlternatingSignMatrix A).toMatrix = A.toMatrix := rfl
+
 @[simp, grind =]
 theorem ofAlternatingSignMatrix_apply (A : AlternatingSignMatrix n) (i j : Fin n) :
     ofAlternatingSignMatrix A i j = A i j := rfl
+
 /-- The embedding `ofAlternatingSignMatrix` is injective. -/
 theorem ofAlternatingSignMatrix_injective :
     Function.Injective (ofAlternatingSignMatrix (n := n)) :=
@@ -252,11 +270,13 @@ theorem ofAlternatingSignMatrix_injective :
 /-- Every entry of a partial alternating sign matrix belongs to `{-1, 0, 1}`. -/
 theorem entry_mem (A : PartialAlternatingSignMatrix m n) (i : Fin m) (j : Fin n) :
     A i j = -1 ∨ A i j = 0 ∨ A i j = 1 := A.isPartialAlternatingSign.entry_mem i j
+
 /-- Partial column sums of a partial alternating sign matrix lie in `{0, 1}`. -/
 theorem partialColSum_eq_zero_or_one (A : PartialAlternatingSignMatrix m n)
     (i : Fin m) (j : Fin n) :
     (∑ i' : Fin m with i' ≤ i, A i' j) = 0 ∨ (∑ i' : Fin m with i' ≤ i, A i' j) = 1 :=
   A.isPartialAlternatingSign.partialColSum_eq_zero_or_one i j
+
 /-- Partial row sums of a partial alternating sign matrix lie in `{0, 1}`. -/
 theorem partialRowSum_eq_zero_or_one (A : PartialAlternatingSignMatrix m n)
     (i : Fin m) (j : Fin n) :
@@ -272,27 +292,34 @@ namespace Matrix
 /-- Real vector realization of an `m × n` integer matrix in `Fin m × Fin n → ℝ`. -/
 def toRealVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) : Fin m × Fin n → ℝ :=
   fun p ↦ (A p.1 p.2 : ℝ)
+
 /-- Definitional unfolding of `Matrix.toRealVec`. -/
 theorem toRealVec_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
     A.toRealVec = fun p ↦ (A p.1 p.2 : ℝ) := rfl
+
 @[simp, grind =]
 theorem toRealVec_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (p : Fin m × Fin n) :
     A.toRealVec p = (A p.1 p.2 : ℝ) := rfl
+
 /-- Real vector realization of the zero matrix is zero. -/
 @[simp]
 theorem toRealVec_zero (m n : ℕ) : (0 : Matrix (Fin m) (Fin n) ℤ).toRealVec = 0 := by ext p; simp
+
 /-- `Matrix.toRealVec` is injective. -/
 theorem toRealVec_injective {m n : ℕ} : Function.Injective (toRealVec (m := m) (n := n)) :=
   fun _ _ h ↦ Matrix.ext fun i j ↦ Int.cast_injective (congrFun h (i, j))
 
 /-- Integer vector realization of an `m × n` integer matrix in `Fin m × Fin n → ℤ`. -/
 def toIntVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) : Fin m × Fin n → ℤ := fun p ↦ A p.1 p.2
+
 /-- Definitional unfolding of `Matrix.toIntVec`. -/
 theorem toIntVec_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
     A.toIntVec = fun p ↦ A p.1 p.2 := rfl
+
 @[simp, grind =]
 theorem toIntVec_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (p : Fin m × Fin n) :
     A.toIntVec p = A p.1 p.2 := rfl
+
 /-- `Matrix.toIntVec` is injective. -/
 theorem toIntVec_injective {m n : ℕ} : Function.Injective (toIntVec (m := m) (n := n)) :=
   fun _ _ h ↦ Matrix.ext fun i j ↦ congrFun h (i, j)
@@ -302,6 +329,7 @@ the convex hull of the real vector realizations of all `m × n` partial alternat
 def pasmPolytope (m n : ℕ) : Set (Fin m × Fin n → ℝ) :=
   convexHull ℝ
     {X | ∃ A : Matrix (Fin m) (Fin n) ℤ, Matrix.IsPartialAlternatingSign A ∧ X = A.toRealVec}
+
 /-- Definitional unfolding of `Matrix.pasmPolytope`. -/
 theorem pasmPolytope_def (m n : ℕ) :
     pasmPolytope m n = convexHull ℝ
@@ -313,6 +341,7 @@ the convex hull of the real vector realizations of all `n × n` alternating sign
 def asmPolytope (n : ℕ) : Set (Fin n × Fin n → ℝ) :=
   convexHull ℝ
     {X | ∃ A : Matrix (Fin n) (Fin n) ℤ, Matrix.IsAlternatingSign A ∧ X = A.toRealVec}
+
 /-- Definitional unfolding of `Matrix.asmPolytope`. -/
 theorem asmPolytope_def (n : ℕ) :
     asmPolytope n = convexHull ℝ
@@ -339,6 +368,7 @@ theorem asmPolytope_eq_convexHull_range (n : ℕ) :
 theorem toRealVec_mem_pasmPolytope {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℤ}
     (hA : IsPartialAlternatingSign A) : A.toRealVec ∈ pasmPolytope m n :=
   subset_convexHull ℝ _ ⟨A, hA, rfl⟩
+
 /-- Every alternating sign matrix lies in `asmPolytope n`. -/
 theorem toRealVec_mem_asmPolytope {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
     (hA : IsAlternatingSign A) : A.toRealVec ∈ asmPolytope n :=
@@ -349,11 +379,14 @@ theorem isPolytope_pasmPolytope (m n : ℕ) : Convex.IsPolytope (pasmPolytope m 
   classical
   refine ⟨Finset.univ.image (fun M : PartialAlternatingSignMatrix m n ↦ M.toMatrix.toRealVec), ?_⟩
   rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, pasmPolytope_eq_convexHull_range]
+
 /-- `pasmPolytope m n` is convex. -/
 theorem convex_pasmPolytope (m n : ℕ) : Convex ℝ (pasmPolytope m n) := convex_convexHull ℝ _
+
 /-- `0` belongs to `pasmPolytope m n`. -/
 theorem zero_mem_pasmPolytope (m n : ℕ) : (0 : Fin m × Fin n → ℝ) ∈ pasmPolytope m n := by
   rw [← toRealVec_zero m n]; exact toRealVec_mem_pasmPolytope (isPartialAlternatingSign_zero m n)
+
 /-- `pasmPolytope m n` is nonempty. -/
 theorem pasmPolytope_nonempty (m n : ℕ) : (pasmPolytope m n).Nonempty :=
   ⟨0, zero_mem_pasmPolytope m n⟩
@@ -363,11 +396,14 @@ theorem isPolytope_asmPolytope (n : ℕ) : Convex.IsPolytope (asmPolytope n) := 
   classical
   refine ⟨Finset.univ.image (fun M : AlternatingSignMatrix n ↦ M.toMatrix.toRealVec), ?_⟩
   rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, asmPolytope_eq_convexHull_range]
+
 /-- `asmPolytope n` is convex. -/
 theorem convex_asmPolytope (n : ℕ) : Convex ℝ (asmPolytope n) := convex_convexHull ℝ _
+
 /-- `asmPolytope n` is nonempty (containing the identity matrix). -/
 theorem asmPolytope_nonempty (n : ℕ) : (asmPolytope n).Nonempty :=
   ⟨(1 : Matrix (Fin n) (Fin n) ℤ).toRealVec, toRealVec_mem_asmPolytope (isAlternatingSign_one n)⟩
+
 /-- `asmPolytope n` is a subset of `pasmPolytope n n`. -/
 theorem asmPolytope_subset_pasmPolytope (n : ℕ) : asmPolytope n ⊆ pasmPolytope n n :=
   convexHull_mono fun _ ⟨A, hA, hX⟩ ↦ ⟨A, hA.isPartialAlternatingSign, hX⟩
@@ -413,6 +449,7 @@ theorem mem_asmPolytope_partialColSum_bounds {n : ℕ} {X : Fin n × Fin n → �
     (hX : X ∈ asmPolytope n) (i j : Fin n) :
     0 ≤ (∑ i' : Fin n with i' ≤ i, X (i', j)) ∧ (∑ i' : Fin n with i' ≤ i, X (i', j)) ≤ 1 :=
   mem_pasmPolytope_partialColSum_bounds (asmPolytope_subset_pasmPolytope n hX) i j
+
 /-- Every point `X ∈ asmPolytope n` has partial row sums in `[0, 1]`. -/
 theorem mem_asmPolytope_partialRowSum_bounds {n : ℕ} {X : Fin n × Fin n → ℝ}
     (hX : X ∈ asmPolytope n) (i j : Fin n) :
@@ -470,6 +507,7 @@ def equivSum (m n : ℕ) : GridEdge m n ≃ (Fin m × Fin n) ⊕ (Fin m × Fin n
   invFun | Sum.inl (i, j) => .horiz i j | Sum.inr (i, j) => .vert i j
   left_inv | .horiz _ _ => rfl | .vert _ _ => rfl
   right_inv | Sum.inl (_, _) => rfl | Sum.inr (_, _) => rfl
+
 /-- Finite enumeration of `GridEdge m n`. -/
 instance instFintype (m n : ℕ) : Fintype (GridEdge m n) :=
   Fintype.ofEquiv _ (equivSum m n).symm
@@ -478,17 +516,22 @@ instance instFintype (m n : ℕ) : Fintype (GridEdge m n) :=
 def src : GridEdge m n → Fin (m + 1) × Fin (n + 1)
   | .horiz i j => (i.castSucc, j.castSucc)
   | .vert i j => (i.castSucc, j.castSucc)
+
 /-- Target vertex in `Fin (m + 1) × Fin (n + 1)` of an edge in `GridEdge m n`:
 `(i, j + 1)` for `horiz i j` and `(i + 1, j)` for `vert i j`. -/
 def dst : GridEdge m n → Fin (m + 1) × Fin (n + 1)
   | .horiz i j => (i.castSucc, j.succ)
   | .vert i j => (i.succ, j.castSucc)
+
 @[simp, grind =]
 theorem src_horiz (i : Fin m) (j : Fin n) : (horiz i j).src = (i.castSucc, j.castSucc) := rfl
+
 @[simp, grind =]
 theorem src_vert (i : Fin m) (j : Fin n) : (vert i j).src = (i.castSucc, j.castSucc) := rfl
+
 @[simp, grind =]
 theorem dst_horiz (i : Fin m) (j : Fin n) : (horiz i j).dst = (i.castSucc, j.succ) := rfl
+
 @[simp, grind =]
 theorem dst_vert (i : Fin m) (j : Fin n) : (vert i j).dst = (i.succ, j.castSucc) := rfl
 end GridEdge
@@ -506,6 +549,7 @@ def gridPartialSumLabel {m n : ℕ} (X : Fin m × Fin n → ℝ) : GridEdge m n 
 @[simp, grind =]
 theorem gridPartialSumLabel_horiz {m n : ℕ} (X : Fin m × Fin n → ℝ) (i : Fin m) (j : Fin n) :
     gridPartialSumLabel X (.horiz i j) = ∑ j' : Fin n with j' ≤ j, X (i, j') := rfl
+
 /-- Definitional unfolding of `Matrix.gridPartialSumLabel` on vertical edges. -/
 @[simp, grind =]
 theorem gridPartialSumLabel_vert {m n : ℕ} (X : Fin m × Fin n → ℝ) (i : Fin m) (j : Fin n) :
@@ -525,8 +569,10 @@ def gridPartialSumLabelLinear (m n : ℕ) : (Fin m × Fin n → ℝ) →ₗ[ℝ]
     cases e with
     | horiz i j => simp [Finset.mul_sum]
     | vert i j => simp [Finset.mul_sum]
+
 theorem gridPartialSumLabelLinear_def (m n : ℕ) (X : Fin m × Fin n → ℝ) :
     gridPartialSumLabelLinear m n X = gridPartialSumLabel X := rfl
+
 @[simp, grind =]
 theorem gridPartialSumLabelLinear_apply (m n : ℕ) (X : Fin m × Fin n → ℝ) (e : GridEdge m n) :
     gridPartialSumLabelLinear m n X e = gridPartialSumLabel X e := rfl
@@ -580,9 +626,11 @@ $\Gamma_{(m, n)}$ the singleton `Finset ℤ` containing the corresponding partia
 def basicSumLabeling {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) : GridEdge m n → Finset ℤ
   | .horiz i j => {∑ j' : Fin n with j' ≤ j, A i j'}
   | .vert i j => {∑ i' : Fin m with i' ≤ i, A i' j}
+
 @[simp, grind =]
 theorem basicSumLabeling_horiz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (i : Fin m) (j : Fin n) :
     basicSumLabeling A (.horiz i j) = {∑ j' : Fin n with j' ≤ j, A i j'} := rfl
+
 @[simp, grind =]
 theorem basicSumLabeling_vert {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (i : Fin m) (j : Fin n) :
     basicSumLabeling A (.vert i j) = {∑ i' : Fin m with i' ≤ i, A i' j} := rfl
@@ -640,14 +688,17 @@ theorem gridPartialSumLabel_toRealVec_eq_zero_or_one {m n : ℕ} {A : Matrix (Fi
 union of their basic sum-labelings. -/
 def sumLabelingOfFinset {m n : ℕ} (S : Finset (PartialAlternatingSignMatrix m n))
     (e : GridEdge m n) : Finset ℤ := S.biUnion fun M ↦ basicSumLabeling M.toMatrix e
+
 theorem sumLabelingOfFinset_def {m n : ℕ} (S : Finset (PartialAlternatingSignMatrix m n))
     (e : GridEdge m n) :
     sumLabelingOfFinset S e = S.biUnion fun M ↦ basicSumLabeling M.toMatrix e := rfl
+
 @[simp, grind =]
 theorem mem_sumLabelingOfFinset_iff {m n : ℕ} {S : Finset (PartialAlternatingSignMatrix m n)}
     {e : GridEdge m n} {z : ℤ} :
     z ∈ sumLabelingOfFinset S e ↔ ∃ M ∈ S, z ∈ basicSumLabeling M.toMatrix e := by
   simp [sumLabelingOfFinset]
+
 /-- Every sum-labeling of a finite set of PASMs takes values in subsets of `{0, 1}`. -/
 theorem sumLabelingOfFinset_subset_zero_one {m n : ℕ}
     (S : Finset (PartialAlternatingSignMatrix m n)) (e : GridEdge m n) :
@@ -688,6 +739,7 @@ theorem toRealVec_mem_extremePoints_pasmPolytope {m n : ℕ}
     M.toMatrix.toRealVec ∈ (pasmPolytope m n).extremePoints ℝ :=
   toRealVec_mem_extremePoints_of_subset_pasm Subset.rfl M.isPartialAlternatingSign
     (toRealVec_mem_pasmPolytope M.isPartialAlternatingSign)
+
 /-- The extreme points of `pasmPolytope m n` are precisely the real vector realizations of the
 `m × n` partial alternating sign matrices. -/
 theorem extremePoints_pasmPolytope (m n : ℕ) :
@@ -702,6 +754,7 @@ theorem toRealVec_mem_extremePoints_asmPolytope {n : ℕ} (M : AlternatingSignMa
     M.toMatrix.toRealVec ∈ (asmPolytope n).extremePoints ℝ :=
   toRealVec_mem_extremePoints_of_subset_pasm (asmPolytope_subset_pasmPolytope n)
     M.isAlternatingSign.isPartialAlternatingSign (toRealVec_mem_asmPolytope M.isAlternatingSign)
+
 /-- The extreme points of `asmPolytope n` are precisely the real vector realizations of the `n × n`
 alternating sign matrices. -/
 theorem extremePoints_asmPolytope (n : ℕ) :
@@ -945,17 +998,22 @@ column sum to `0`). -/
 def nonAsmNegOneMatrix3 : Matrix (Fin 3) (Fin 3) ℤ :=
   Matrix.of fun i j : Fin 3 ↦
     if i = 1 ∧ j = 1 then -1 else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0
+
 /-- `nonAsmNegOneMatrix3` satisfies `Matrix.IsPartialAlternatingSign`. -/
 theorem isPartialAlternatingSign_nonAsmNegOneMatrix3 :
     nonAsmNegOneMatrix3.IsPartialAlternatingSign := by decide
+
 /-- `nonAsmNegOneMatrix3` is not an alternating sign matrix. -/
 theorem not_isAlternatingSign_nonAsmNegOneMatrix3 :
     ¬ nonAsmNegOneMatrix3.IsAlternatingSign := by decide
+
 /-- Bundled `3 × 3` partial alternating sign matrix with a `-1` entry that is not an ASM. -/
 def nonAsmNegOne3 : PartialAlternatingSignMatrix 3 3 :=
   ⟨nonAsmNegOneMatrix3, isPartialAlternatingSign_nonAsmNegOneMatrix3⟩
+
 theorem nonAsmNegOne3_def :
     nonAsmNegOne3 = ⟨nonAsmNegOneMatrix3, isPartialAlternatingSign_nonAsmNegOneMatrix3⟩ := rfl
+
 @[simp] theorem nonAsmNegOne3_center : nonAsmNegOne3 1 1 = -1 := rfl
 end PartialAlternatingSignMatrix
 

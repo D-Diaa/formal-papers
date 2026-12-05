@@ -1062,6 +1062,7 @@ end InclusionsAndHopf
 section Witness
 
 private abbrev Z2G := Multiplicative (ZMod 2)
+
 private abbrev QZ2 := MonoidAlgebra ℚ Z2G
 
 private def z2Sign (x : ZMod 2) : ℚ := if x = 0 then 1 else -1
@@ -1074,6 +1075,7 @@ private lemma z2Sign_add (x y : ZMod 2) : z2Sign (x + y) = z2Sign x * z2Sign y :
     simp [z2Sign, h11, h10]
 
 private lemma z2Sign_zero : z2Sign 0 = 1 := rfl
+
 private lemma z2Sign_one : z2Sign 1 = -1 := by decide
 
 private noncomputable def z2Char : QZ2 →ₐ[ℚ] ℚ :=

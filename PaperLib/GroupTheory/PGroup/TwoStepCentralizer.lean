@@ -924,19 +924,29 @@ private instance : Inv Ex5 where
     ⟨-g.t, w.1, w.2.1, w.2.2.1, w.2.2.2, -g.z⟩
 
 private lemma ex5_one_t : (1 : Ex5).t = 0 := rfl
+
 private lemma ex5_one_v0 : (1 : Ex5).v0 = 0 := rfl
+
 private lemma ex5_one_v1 : (1 : Ex5).v1 = 0 := rfl
+
 private lemma ex5_one_v2 : (1 : Ex5).v2 = 0 := rfl
+
 private lemma ex5_one_v3 : (1 : Ex5).v3 = 0 := rfl
+
 private lemma ex5_one_z : (1 : Ex5).z = 0 := rfl
 
 private lemma ex5_mul_t (g h : Ex5) : (g * h).t = g.t + h.t := rfl
+
 private lemma ex5_mul_v0 (g h : Ex5) : (g * h).v0 = g.v0 + h.v0 := rfl
+
 private lemma ex5_mul_v1 (g h : Ex5) : (g * h).v1 = g.v1 + (h.v1 + g.t * h.v0) := rfl
+
 private lemma ex5_mul_v2 (g h : Ex5) :
     (g * h).v2 = g.v2 + (h.v2 + g.t * h.v1 + 3 * g.t ^ 2 * h.v0) := rfl
+
 private lemma ex5_mul_v3 (g h : Ex5) :
     (g * h).v3 = g.v3 + (h.v3 + g.t * h.v2 + 3 * g.t ^ 2 * h.v1 + g.t ^ 3 * h.v0) := rfl
+
 private lemma ex5_mul_z (g h : Ex5) :
     (g * h).z = g.z + h.z + ex5Form g.v0 g.v1 g.v2 g.v3
       (ex5Shift g.t h.v0 h.v1 h.v2 h.v3).1
@@ -945,18 +955,23 @@ private lemma ex5_mul_z (g h : Ex5) :
       (ex5Shift g.t h.v0 h.v1 h.v2 h.v3).2.2.2 := rfl
 
 private lemma ex5_inv_t (g : Ex5) : (g⁻¹).t = -g.t := rfl
+
 private lemma ex5_inv_v0 (g : Ex5) : (g⁻¹).v0 = -g.v0 := rfl
+
 private lemma ex5_inv_v1 (g : Ex5) : (g⁻¹).v1 = -g.v1 + g.t * g.v0 := by
   change -g.v1 + -g.t * -g.v0 = -g.v1 + g.t * g.v0; ring
+
 private lemma ex5_inv_v2 (g : Ex5) :
     (g⁻¹).v2 = -g.v2 + g.t * g.v1 - 3 * g.t ^ 2 * g.v0 := by
   change -g.v2 + -g.t * -g.v1 + 3 * (-g.t) ^ 2 * -g.v0 = -g.v2 + g.t * g.v1 - 3 * g.t ^ 2 * g.v0
   ring
+
 private lemma ex5_inv_v3 (g : Ex5) :
     (g⁻¹).v3 = -g.v3 + g.t * g.v2 - 3 * g.t ^ 2 * g.v1 + g.t ^ 3 * g.v0 := by
   change -g.v3 + -g.t * -g.v2 + 3 * (-g.t) ^ 2 * -g.v1 + (-g.t) ^ 3 * -g.v0 =
     -g.v3 + g.t * g.v2 - 3 * g.t ^ 2 * g.v1 + g.t ^ 3 * g.v0
   ring
+
 private lemma ex5_inv_z (g : Ex5) : (g⁻¹).z = -g.z := rfl
 
 private instance : Group Ex5 where
@@ -1060,10 +1075,15 @@ private lemma natCard_ex5 : Nat.card Ex5 = 5 ^ 6 := by
   norm_num
 
 private def ex5τ : Ex5 := ⟨1, 0, 0, 0, 0, 0⟩
+
 private def ex5x0 : Ex5 := ⟨0, 1, 0, 0, 0, 0⟩
+
 private def ex5x1 : Ex5 := ⟨0, 0, 1, 0, 0, 0⟩
+
 private def ex5x2 : Ex5 := ⟨0, 0, 0, 1, 0, 0⟩
+
 private def ex5x3 : Ex5 := ⟨0, 0, 0, 0, 1, 0⟩
+
 private def ex5zGen : Ex5 := ⟨0, 0, 0, 0, 0, 1⟩
 
 private def ex5L1 : Subgroup Ex5 where

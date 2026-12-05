@@ -572,8 +572,11 @@ private def stepPoly0 : Polynomial ℝ :=
     Polynomial.C 70 * Polynomial.X ^ 9
 
 private def stepPoly1 : Polynomial ℝ := Polynomial.derivative stepPoly0
+
 private def stepPoly2 : Polynomial ℝ := Polynomial.derivative stepPoly1
+
 private def stepPoly3 : Polynomial ℝ := Polynomial.derivative stepPoly2
+
 private def stepPoly4 : Polynomial ℝ := Polynomial.derivative stepPoly3
 
 private lemma stepPoly_evals :

@@ -41,23 +41,32 @@ variable {E : Type*}
 
 /-- A family `𝒜 : Set (Set E)` is down-closed if every subset of a member lies in `𝒜`. -/
 def IsDownClosed (𝒜 : Set (Set E)) : Prop := ∀ ⦃P Q : Set E⦄, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜
+
 theorem isDownClosed_def (𝒜 : Set (Set E)) :
     IsDownClosed 𝒜 ↔ ∀ ⦃P Q : Set E⦄, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜 := Iff.rfl
+
 @[simp, grind =] theorem isDownClosed_iff {𝒜 : Set (Set E)} :
     IsDownClosed 𝒜 ↔ ∀ P Q : Set E, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜 := isDownClosed_def 𝒜
+
 /-- Down-closure of `𝒜 : Set (Set E)` coincides with `IsLowerSet 𝒜`. -/
 theorem isDownClosed_iff_isLowerSet {𝒜 : Set (Set E)} : IsDownClosed 𝒜 ↔ IsLowerSet 𝒜 :=
   ⟨fun h _ _ hQP hP ↦ h hP hQP, fun h _ _ hP hQP ↦ h hQP hP⟩
+
 theorem IsDownClosed.isLowerSet {𝒜 : Set (Set E)} (h : IsDownClosed 𝒜) : IsLowerSet 𝒜 :=
   isDownClosed_iff_isLowerSet.mp h
+
 theorem isDownClosed_empty : IsDownClosed (∅ : Set (Set E)) := fun _ _ hP _ ↦ False.elim hP
+
 /-- Packages a down-closed family `𝒜 : Set (Set E)` as an element of `LowerSet (Set E)`. -/
 def IsDownClosed.toLowerSet {𝒜 : Set (Set E)} (h : IsDownClosed 𝒜) : LowerSet (Set E) :=
   ⟨𝒜, h.isLowerSet⟩
+
 theorem IsDownClosed.toLowerSet_def {𝒜 : Set (Set E)} (h : IsDownClosed 𝒜) :
     h.toLowerSet = ⟨𝒜, h.isLowerSet⟩ := by rfl
+
 @[simp, grind =] theorem IsDownClosed.coe_toLowerSet {𝒜 : Set (Set E)} (h : IsDownClosed 𝒜) :
     (h.toLowerSet : Set (Set E)) = 𝒜 := by rfl
+
 @[simp, grind =] theorem IsDownClosed.mem_toLowerSet_iff {𝒜 : Set (Set E)}
     (h : IsDownClosed 𝒜) {S : Set E} : S ∈ h.toLowerSet ↔ S ∈ 𝒜 := Iff.rfl
 end DownClosed
@@ -70,6 +79,7 @@ theorem covBy_iff_exists_mem_sdiff_union {A B : Set E} : A ⋖ B ↔ ∃ b ∈ B
   rw [Set.covBy_iff_exists_insert]; refine ⟨?_, ?_⟩
   · rintro ⟨b, hbA, rfl⟩; exact ⟨b, ⟨Set.mem_insert b A, hbA⟩, Set.union_singleton.symm⟩
   · rintro ⟨b, ⟨_, hbA⟩, rfl⟩; exact ⟨b, hbA, Set.union_singleton.symm⟩
+
 /-- Characterization of `A ⋖ B` on `Set E` via `A ⊆ B` and `(B \ A).ncard = 1`. -/
 theorem covBy_iff_ncard_sdiff_eq_one {A B : Set E} : A ⋖ B ↔ A ⊆ B ∧ (B \ A).ncard = 1 := by
   rw [covBy_iff_exists_mem_sdiff_union]
@@ -118,10 +128,13 @@ theorem eq_of_mem_of_erase_covBy [DecidableEq E] {X Y : Finset E} {u : E}
 
 /-- A finite family `𝒜 : Finset (Finset E)` is down-closed if subsets of members remain in `𝒜`. -/
 def IsDownClosed (𝒜 : Finset (Finset E)) : Prop := ∀ ⦃P Q : Finset E⦄, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜
+
 theorem isDownClosed_def (𝒜 : Finset (Finset E)) :
     IsDownClosed 𝒜 ↔ ∀ ⦃P Q : Finset E⦄, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜 := Iff.rfl
+
 @[simp, grind =] theorem isDownClosed_iff {𝒜 : Finset (Finset E)} :
     IsDownClosed 𝒜 ↔ ∀ P Q : Finset E, P ∈ 𝒜 → Q ⊆ P → Q ∈ 𝒜 := isDownClosed_def 𝒜
+
 theorem isDownClosed_empty : IsDownClosed (∅ : Finset (Finset E)) :=
   fun _ _ hP _ ↦ absurd hP (Finset.notMem_empty _)
 
@@ -145,15 +158,18 @@ def IsDownClosed.toPreAbstractSimplicialComplex {𝒜 : Finset (Finset E)} (h : 
   faces := {σ : Finset E | σ.Nonempty ∧ σ ∈ 𝒜}
   isRelLowerSet_faces :=
     fun _ ⟨hσne, hσ𝒜⟩ ↦ ⟨hσne, fun _ hτσ hτne ↦ ⟨hτne, isDownClosed_iff.mp h _ _ hσ𝒜 hτσ⟩⟩
+
 theorem IsDownClosed.toPreAbstractSimplicialComplex_def {𝒜 : Finset (Finset E)}
     (h : IsDownClosed 𝒜) :
     h.toPreAbstractSimplicialComplex =
       { faces := {σ : Finset E | σ.Nonempty ∧ σ ∈ 𝒜}
         isRelLowerSet_faces := fun _ ⟨hσne, hσ𝒜⟩ ↦
           ⟨hσne, fun _ hτσ hτne ↦ ⟨hτne, isDownClosed_iff.mp h _ _ hσ𝒜 hτσ⟩⟩ } := by rfl
+
 @[simp, grind =] theorem IsDownClosed.mem_toPreAbstractSimplicialComplex_iff
     {𝒜 : Finset (Finset E)} (h : IsDownClosed 𝒜) {σ : Finset E} :
     σ ∈ h.toPreAbstractSimplicialComplex ↔ σ.Nonempty ∧ σ ∈ 𝒜 := Iff.rfl
+
 theorem IsDownClosed.faces_finite_toPreAbstractSimplicialComplex {𝒜 : Finset (Finset E)}
     (h : IsDownClosed 𝒜) : h.toPreAbstractSimplicialComplex.faces.Finite :=
   𝒜.finite_toSet.subset fun _ hσ ↦ Finset.mem_coe.mpr hσ.2
@@ -167,28 +183,35 @@ variable {E : Type*}
 /-- Augmented face finset `K.augFaces hfin = insert ∅ hfin.toFinset` of finite-face `K`. -/
 noncomputable def augFaces [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) : Finset (Finset E) := insert ∅ hfin.toFinset
+
 theorem augFaces_def [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) : K.augFaces hfin = insert ∅ hfin.toFinset := by rfl
+
 @[simp, grind =] theorem mem_augFaces_iff [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     {hfin : K.faces.Finite} {σ : Finset E} : σ ∈ K.augFaces hfin ↔ σ = ∅ ∨ σ ∈ K := by
   rw [augFaces_def, Finset.mem_insert, Set.Finite.mem_toFinset]; rfl
+
 theorem empty_mem_augFaces [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) : (∅ : Finset E) ∈ K.augFaces hfin :=
   mem_augFaces_iff.mpr (Or.inl rfl)
+
 theorem mem_augFaces_of_mem [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) {σ : Finset E} (hσ : σ ∈ K) : σ ∈ K.augFaces hfin :=
   mem_augFaces_iff.mpr (Or.inr hσ)
+
 /-- A finset `σ` lies in `K.augFaces hfin` iff `(σ : Set E) ∈ K.faceIdeal`. -/
 theorem mem_augFaces_iff_coe_mem_faceIdeal [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     {hfin : K.faces.Finite} {σ : Finset E} :
     σ ∈ K.augFaces hfin ↔ (σ : Set E) ∈ K.faceIdeal := by
   rw [mem_augFaces_iff, coe_mem_faceIdeal_iff]
+
 /-- Cardinality of `K.augFaces hfin` equals `hfin.toFinset.card + 1`. -/
 theorem card_augFaces [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) : (K.augFaces hfin).card = hfin.toFinset.card + 1 := by
   have hnot : (∅ : Finset E) ∉ hfin.toFinset := fun h ↦
     (K.isRelLowerSet_faces (hfin.mem_toFinset.mp h)).1.ne_empty rfl
   rw [augFaces_def, Finset.card_insert_of_notMem hnot]
+
 /-- The augmented face finset `K.augFaces hfin` of any finite-face precomplex is down-closed. -/
 theorem isDownClosed_augFaces [DecidableEq E] {K : PreAbstractSimplicialComplex E}
     (hfin : K.faces.Finite) : Finset.IsDownClosed (K.augFaces hfin) := by
@@ -215,16 +238,20 @@ theorem IsDownClosed.augFaces_toPreAbstractSimplicialComplex [DecidableEq E]
 /-- Combinatorial Alexander dual `{F : Finset E | Fᶜ ∉ 𝒜}` on a finite ground type `E`. -/
 def alexanderDual [Fintype E] [DecidableEq E] (𝒜 : Finset (Finset E)) : Finset (Finset E) :=
   Finset.univ.filter fun F ↦ Fᶜ ∉ 𝒜
+
 theorem alexanderDual_def [Fintype E] [DecidableEq E] (𝒜 : Finset (Finset E)) :
     alexanderDual 𝒜 = Finset.univ.filter fun F ↦ Fᶜ ∉ 𝒜 := by rfl
+
 @[simp, grind =] theorem mem_alexanderDual_iff [Fintype E] [DecidableEq E]
     {𝒜 : Finset (Finset E)} {F : Finset E} : F ∈ alexanderDual 𝒜 ↔ Fᶜ ∉ 𝒜 := by
   rw [alexanderDual_def, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ F)
+
 /-- The combinatorial Alexander dual of a down-closed `𝒜 : Finset (Finset E)` is down-closed. -/
 theorem isDownClosed_alexanderDual [Fintype E] [DecidableEq E] {𝒜 : Finset (Finset E)}
     (h𝒜 : IsDownClosed 𝒜) : IsDownClosed (alexanderDual 𝒜) := fun P Q hP hQP ↦ by
   rw [mem_alexanderDual_iff] at hP ⊢
   exact fun hQ ↦ hP (h𝒜 hQ (Finset.compl_subset_compl.mpr hQP))
+
 /-- Alexander biduality on `Finset (Finset E)`: `alexanderDual (alexanderDual 𝒜) = 𝒜`. -/
 @[simp] theorem alexanderDual_alexanderDual [Fintype E] [DecidableEq E]
     (𝒜 : Finset (Finset E)) : alexanderDual (alexanderDual 𝒜) = 𝒜 := by ext F; simp [compl_compl]
@@ -261,13 +288,16 @@ variable {E : Type*}
 /-- Involutive cover matching `μ : 𝒜 → 𝒜` on `𝒜 : Set (Set E)`. -/
 def IsCompleteMatching (𝒜 : Set (Set E)) (μ : 𝒜 → 𝒜) : Prop :=
   Function.Involutive μ ∧ ∀ F : 𝒜, (μ F : Set E) ⋖ (F : Set E) ∨ (F : Set E) ⋖ (μ F : Set E)
+
 theorem isCompleteMatching_def (𝒜 : Set (Set E)) (μ : 𝒜 → 𝒜) :
     IsCompleteMatching 𝒜 μ ↔ Function.Involutive μ ∧
       ∀ F : 𝒜, (μ F : Set E) ⋖ (F : Set E) ∨ (F : Set E) ⋖ (μ F : Set E) := Iff.rfl
+
 @[simp, grind =] theorem isCompleteMatching_iff {𝒜 : Set (Set E)} {μ : 𝒜 → 𝒜} :
     IsCompleteMatching 𝒜 μ ↔ Function.Involutive μ ∧
       ∀ F : 𝒜, (μ F : Set E) ⋖ (F : Set E) ∨ (F : Set E) ⋖ (μ F : Set E) :=
   isCompleteMatching_def 𝒜 μ
+
 /-- A complete matching on `Set (Set E)` has no fixed points. -/
 theorem IsCompleteMatching.ne_self {𝒜 : Set (Set E)} {μ : 𝒜 → 𝒜}
     (h : IsCompleteMatching 𝒜 μ) (F : 𝒜) : μ F ≠ F := fun hEq ↦ by
@@ -306,13 +336,16 @@ variable {E : Type*}
 def IsCompleteMatching (𝒜 : Finset (Finset E)) (μ : 𝒜 → 𝒜) : Prop :=
   Function.Involutive μ ∧
     ∀ F : 𝒜, (μ F : Finset E) ⋖ (F : Finset E) ∨ (F : Finset E) ⋖ (μ F : Finset E)
+
 theorem isCompleteMatching_def (𝒜 : Finset (Finset E)) (μ : 𝒜 → 𝒜) :
     IsCompleteMatching 𝒜 μ ↔ Function.Involutive μ ∧
       ∀ F : 𝒜, (μ F : Finset E) ⋖ (F : Finset E) ∨ (F : Finset E) ⋖ (μ F : Finset E) := Iff.rfl
+
 @[simp, grind =] theorem isCompleteMatching_iff {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜} :
     IsCompleteMatching 𝒜 μ ↔ Function.Involutive μ ∧
       ∀ F : 𝒜, (μ F : Finset E) ⋖ (F : Finset E) ∨ (F : Finset E) ⋖ (μ F : Finset E) :=
   isCompleteMatching_def 𝒜 μ
+
 /-- A complete matching on `Finset (Finset E)` has no fixed points. -/
 theorem IsCompleteMatching.ne_self {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜}
     (h : IsCompleteMatching 𝒜 μ) (F : 𝒜) : μ F ≠ F := fun hEq ↦ by
@@ -327,6 +360,7 @@ noncomputable def coeSetEquiv (𝒜 : Finset (Finset E)) :
     (⟨F.1, Finset.mem_coe.mpr F.2, rfl⟩ :
       ∃ σ ∈ (𝒜 : Set (Finset E)), (σ : Set E) = (F.1 : Set E)).choose_spec.2)
   right_inv S := Subtype.ext S.2.choose_spec.2
+
 theorem coeSetEquiv_def (𝒜 : Finset (Finset E)) :
     coeSetEquiv 𝒜 =
       { toFun := fun F ↦ ⟨(F.1 : Set E), ⟨F.1, Finset.mem_coe.mpr F.2, rfl⟩⟩
@@ -335,9 +369,11 @@ theorem coeSetEquiv_def (𝒜 : Finset (Finset E)) :
           (⟨F.1, Finset.mem_coe.mpr F.2, rfl⟩ :
             ∃ σ ∈ (𝒜 : Set (Finset E)), (σ : Set E) = (F.1 : Set E)).choose_spec.2)
         right_inv := fun S ↦ Subtype.ext S.2.choose_spec.2 } := by rfl
+
 @[simp, grind =] theorem coeSetEquiv_apply_coe (𝒜 : Finset (Finset E)) (F : 𝒜) :
     ((coeSetEquiv 𝒜 F : (((↑) : Finset E → Set E) '' (𝒜 : Set (Finset E)))) : Set E) =
       (F.1 : Set E) := by rfl
+
 @[simp, grind =] theorem coeSetEquiv_symm_coe (𝒜 : Finset (Finset E))
     (S : (((↑) : Finset E → Set E) '' (𝒜 : Set (Finset E)))) :
     (((coeSetEquiv 𝒜).symm S : Finset E) : Set E) = (S : Set E) := S.2.choose_spec.2
@@ -409,6 +445,7 @@ theorem ne_bot_of_isCompleteMatching_augFaces [DecidableEq E]
   · exact not_lt_bot hcov.lt
   · exact (mem_augFaces_iff.mp x.2).elim hcov.ne.symm
       fun hxK ↦ (hbot ▸ hxK : (x : Finset E) ∈ (⊥ : PreAbstractSimplicialComplex E))
+
 /-- A complete matching on `K.augFaces hfin` forces `K.reducedEulerChar = 0`. -/
 theorem reducedEulerChar_eq_zero_of_isCompleteMatching [DecidableEq E]
     {K : PreAbstractSimplicialComplex E} (hfin : K.faces.Finite)
@@ -422,6 +459,7 @@ theorem reducedEulerChar_eq_zero_of_isCompleteMatching [DecidableEq E]
     rw [eulerChar_eq_sum_toFinset hfin, ← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun σ _ ↦ by rw [pow_succ]; ring
   rw [hfaces] at hsum; rw [reducedEulerChar_def]; omega
+
 /-- Finite-face precomplexes with a complete matching on `augFaces` have `eulerChar = 1`. -/
 theorem eulerChar_eq_one_of_isCompleteMatching [DecidableEq E]
     {K : PreAbstractSimplicialComplex E} (hfin : K.faces.Finite)
@@ -467,16 +505,19 @@ def IsAcyclicMatching (𝒜 : Set (Set E)) (μ : 𝒜 → 𝒜) : Prop :=
     (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B i : Set E)) →
     (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Set E)) →
     False
+
 theorem isAcyclicMatching_def (𝒜 : Set (Set E)) (μ : 𝒜 → 𝒜) :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧ ∀ (n : ℕ) (hn : 2 ≤ n) (B : Fin n → 𝒜),
       Function.Injective B → (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B i : Set E)) →
       (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Set E)) →
       False := Iff.rfl
+
 @[simp, grind =] theorem isAcyclicMatching_iff {𝒜 : Set (Set E)} {μ : 𝒜 → 𝒜} :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧ ∀ (n : ℕ) (hn : 2 ≤ n) (B : Fin n → 𝒜),
       Function.Injective B → (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B i : Set E)) →
       (∀ i : Fin n, (μ (B i) : Set E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Set E)) →
       False := isAcyclicMatching_def 𝒜 μ
+
 /-- Split-chain characterization of `Set.IsAcyclicMatching`. -/
 theorem isAcyclicMatching_iff_chain {𝒜 : Set (Set E)} {μ : 𝒜 → 𝒜} :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧
@@ -488,14 +529,18 @@ theorem isAcyclicMatching_iff_chain {𝒜 : Set (Set E)} {μ : 𝒜 → 𝒜} :
           (B ⟨0, by omega⟩ : Set E) → False := by
   rw [isAcyclicMatching_iff]; refine and_congr_right' (forall₅_congr fun n hn B _ _ ↦ ?_)
   rw [forall_mod_succ_iff_chain hn (fun i j ↦ (μ (B i) : Set E) ⋖ (B j : Set E)), and_imp]
+
 /-- A family `𝒜 : Set (Set E)` is Morse-collapsible if down-closed with an acyclic matching. -/
 def IsMorseCollapsible (𝒜 : Set (Set E)) : Prop :=
   IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ
+
 theorem isMorseCollapsible_def (𝒜 : Set (Set E)) :
     IsMorseCollapsible 𝒜 ↔ IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ := Iff.rfl
+
 @[simp, grind =] theorem isMorseCollapsible_iff {𝒜 : Set (Set E)} :
     IsMorseCollapsible 𝒜 ↔ IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ :=
   isMorseCollapsible_def 𝒜
+
 /-- The empty family `∅ : Set (Set E)` is Morse-collapsible via the empty matching. -/
 theorem isMorseCollapsible_empty : IsMorseCollapsible (∅ : Set (Set E)) :=
   ⟨isDownClosed_empty, id, ⟨⟨fun x ↦ False.elim x.2, fun x ↦ False.elim x.2⟩,
@@ -514,18 +559,21 @@ def IsAcyclicMatching (𝒜 : Finset (Finset E)) (μ : 𝒜 → 𝒜) : Prop :=
     (∀ i : Fin n,
       (μ (B i) : Finset E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Finset E)) →
     False
+
 theorem isAcyclicMatching_def (𝒜 : Finset (Finset E)) (μ : 𝒜 → 𝒜) :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧ ∀ (n : ℕ) (hn : 2 ≤ n) (B : Fin n → 𝒜),
       Function.Injective B → (∀ i : Fin n, (μ (B i) : Finset E) ⋖ (B i : Finset E)) →
       (∀ i : Fin n,
         (μ (B i) : Finset E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Finset E)) →
       False := Iff.rfl
+
 @[simp, grind =] theorem isAcyclicMatching_iff {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜} :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧ ∀ (n : ℕ) (hn : 2 ≤ n) (B : Fin n → 𝒜),
       Function.Injective B → (∀ i : Fin n, (μ (B i) : Finset E) ⋖ (B i : Finset E)) →
       (∀ i : Fin n,
         (μ (B i) : Finset E) ⋖ (B ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ : Finset E)) →
       False := isAcyclicMatching_def 𝒜 μ
+
 /-- Split-chain characterization of `Finset.IsAcyclicMatching`. -/
 theorem isAcyclicMatching_iff_chain {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜} :
     IsAcyclicMatching 𝒜 μ ↔ IsCompleteMatching 𝒜 μ ∧
@@ -537,19 +585,24 @@ theorem isAcyclicMatching_iff_chain {𝒜 : Finset (Finset E)} {μ : 𝒜 → �
           (B ⟨0, by omega⟩ : Finset E) → False := by
   rw [isAcyclicMatching_iff]; refine and_congr_right' (forall₅_congr fun n hn B _ _ ↦ ?_)
   rw [forall_mod_succ_iff_chain hn (fun i j ↦ (μ (B i) : Finset E) ⋖ (B j : Finset E)), and_imp]
+
 /-- A finite family `𝒜 : Finset (Finset E)` is Morse-collapsible if down-closed and acyclic. -/
 def IsMorseCollapsible (𝒜 : Finset (Finset E)) : Prop :=
   IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ
+
 theorem isMorseCollapsible_def (𝒜 : Finset (Finset E)) :
     IsMorseCollapsible 𝒜 ↔ IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ := Iff.rfl
+
 @[simp, grind =] theorem isMorseCollapsible_iff {𝒜 : Finset (Finset E)} :
     IsMorseCollapsible 𝒜 ↔ IsDownClosed 𝒜 ∧ ∃ μ : 𝒜 → 𝒜, IsAcyclicMatching 𝒜 μ :=
   isMorseCollapsible_def 𝒜
+
 /-- The empty finite family `∅ : Finset (Finset E)` is Morse-collapsible. -/
 theorem isMorseCollapsible_empty : IsMorseCollapsible (∅ : Finset (Finset E)) :=
   ⟨isDownClosed_empty, id, ⟨⟨fun x ↦ absurd x.2 (Finset.notMem_empty _),
     fun x ↦ absurd x.2 (Finset.notMem_empty _)⟩,
     fun _ hn B _ _ _ ↦ absurd (B ⟨0, by omega⟩).2 (Finset.notMem_empty _)⟩⟩
+
 /-- Set-coercion conjugacy characterization of `Finset.IsAcyclicMatching`. -/
 theorem isAcyclicMatching_iff_set {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜} :
     IsAcyclicMatching 𝒜 μ ↔
@@ -568,6 +621,7 @@ theorem isAcyclicMatching_iff_set {𝒜 : Finset (Finset E)} {μ : 𝒜 → 𝒜
           Equiv.symm_apply_apply] using hB_up i)
         (fun i ↦ by simpa only [← Finset.coe_covBy_coe, coeSetEquiv_apply_coe,
           Equiv.symm_apply_apply] using hB_cyc i)⟩
+
 /-- `𝒜 : Finset (Finset E)` is Morse-collapsible iff its `Set (Set E)` image is. -/
 theorem isMorseCollapsible_iff_set {𝒜 : Finset (Finset E)} :
     IsMorseCollapsible 𝒜 ↔
@@ -576,6 +630,7 @@ theorem isMorseCollapsible_iff_set {𝒜 : Finset (Finset E)} :
   refine and_congr_right' ⟨fun ⟨μ, hμ⟩ ↦ ⟨_, isAcyclicMatching_iff_set.mp hμ⟩,
     fun ⟨μs, hμs⟩ ↦ ⟨fun F ↦ (coeSetEquiv 𝒜).symm (μs (coeSetEquiv 𝒜 F)), ?_⟩⟩
   rw [isAcyclicMatching_iff_set]; convert hμs; simp
+
 /-- Parity obstruction: `{∅} : Finset (Finset E)` is down-closed yet never Morse-collapsible. -/
 theorem not_isMorseCollapsible_singleton_empty :
     ¬ IsMorseCollapsible ({∅} : Finset (Finset E)) := by
@@ -594,20 +649,24 @@ theorem isMorseCollapsible_augFaces_iff [DecidableEq E] {K : PreAbstractSimplici
     Finset.IsMorseCollapsible (K.augFaces hfin) ↔
       ∃ μ : K.augFaces hfin → K.augFaces hfin, Finset.IsAcyclicMatching (K.augFaces hfin) μ :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨isDownClosed_augFaces hfin, h⟩⟩
+
 /-- Morse collapsibility of `K.augFaces hfin` implies `K.reducedEulerChar = 0`. -/
 theorem reducedEulerChar_eq_zero_of_isMorseCollapsible [DecidableEq E]
     {K : PreAbstractSimplicialComplex E} (hfin : K.faces.Finite)
     (hM : Finset.IsMorseCollapsible (K.augFaces hfin)) : K.reducedEulerChar = 0 :=
   let ⟨_, hμ⟩ := hM.2; reducedEulerChar_eq_zero_of_isCompleteMatching hfin hμ.1
+
 /-- Morse collapsibility of `K.augFaces hfin` implies `K.eulerChar = 1`. -/
 theorem eulerChar_eq_one_of_isMorseCollapsible [DecidableEq E]
     {K : PreAbstractSimplicialComplex E} (hfin : K.faces.Finite)
     (hM : Finset.IsMorseCollapsible (K.augFaces hfin)) : K.eulerChar = 1 :=
   let ⟨_, hμ⟩ := hM.2; eulerChar_eq_one_of_isCompleteMatching hfin hμ.1
+
 /-- The single-vertex precomplex `point v` has finitely many faces. -/
 theorem faces_finite_point (v : E) : (point v).faces.Finite :=
   (Set.finite_singleton ({v} : Finset E)).subset fun _ hσ ↦
     Set.mem_singleton_iff.mpr (mem_point.mp hσ)
+
 /-- For any `v : E`, `(point v).augFaces` is Morse-collapsible by swapping `∅` and `{v}`. -/
 theorem isMorseCollapsible_augFaces_point [DecidableEq E] (v : E)
     (hfin : (point v).faces.Finite := faces_finite_point v) :

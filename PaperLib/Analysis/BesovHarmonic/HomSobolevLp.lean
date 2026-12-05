@@ -596,6 +596,7 @@ theorem normedCore : NormedSpace.Core ℂ (HomSobolevLpSpace F φ s p) where
   norm_triangle u v := norm_add_le u.toLp v.toLp
 
 instance : NormedAddCommGroup (HomSobolevLpSpace F φ s p) := NormedAddCommGroup.ofCore normedCore
+
 instance : NormedSpace ℂ (HomSobolevLpSpace F φ s p) := NormedSpace.ofCore normedCore
 
 /-- Every `u : HomSobolevLpSpace F φ s p` satisfies `u.toDistr.MemHomSobolevLp φ s p`. -/

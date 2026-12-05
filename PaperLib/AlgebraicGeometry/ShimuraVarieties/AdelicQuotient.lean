@@ -309,12 +309,14 @@ theorem adelicTowerProj_surjective (ι : Γ →* Gf) (X : Type*) [MulAction Γ X
   intro z; obtain ⟨⟨x, c⟩, rfl⟩ := adelicShimuraMk_surjective ι X K z
   induction c using QuotientGroup.induction_on with | _ g =>
   exact ⟨adelicShimuraMk ι X K' (x, g), adelicTowerProj_mk ι X h x g⟩
+
 private def towerFiberCover (ι : Γ →* Gf) (X : Type*) [MulAction Γ X]
     {K' K : Subgroup Gf} (h : K' ≤ K) (x : X) (hK : Gf ⧸ K)
     (c : {c : Gf ⧸ K' // Subgroup.quotientMapOfLE h c = hK}) :
     {w : AdelicShimuraQuotient ι X K' //
       adelicTowerProj ι X h w = adelicShimuraMk ι X K (x, hK)} :=
   ⟨adelicShimuraMk ι X K' (x, c.1), by rw [adelicTowerProj_mk_coset, c.2]⟩
+
 private lemma towerFiberCover_surjective (ι : Γ →* Gf) (X : Type*) [MulAction Γ X]
     {K' K : Subgroup Gf} (h : K' ≤ K) (x : X) (hK : Gf ⧸ K) :
     Function.Surjective (towerFiberCover ι X h x hK) := by
@@ -798,6 +800,7 @@ theorem IsBorelNeat.stabilizer_eq_bot_of_finite_stabilizer
     MulAction.stabilizer Λ y = ⊥ := by
   rw [eq_bot_iff]; intro g hgy; rw [Subgroup.mem_bot]
   exact Subtype.ext (IsBorelNeat.eq_one_of_smul_eq_self_of_finite_stabilizer hf hΛ g.2 hgy)
+
 private lemma isIntegral_eigenvalue_div_of_mem_principalCongruence
     {N : ℕ} (hN : N ≠ 0) {γ : GeneralLinearGroup I ℤ}
     (hγ : γ ∈ principalCongruenceSubgroupZMod I N) {u : ℂˣ} (hu : u ∈ eigenvalueUnits γ) :
@@ -945,6 +948,7 @@ def jordanNegUnipotent : GeneralLinearGroup (Fin 2) ℤ where
 /-- Explicit matrix entries of `jordanNegUnipotent`. -/
 theorem jordanNegUnipotent_def :
     (jordanNegUnipotent : Matrix (Fin 2) (Fin 2) ℤ) = Matrix.of ![![(-1 : ℤ), 1], ![0, -1]] := rfl
+
 private lemma jordanNegUnipotent_pow_entries (n : ℕ) :
     let M : Matrix (Fin 2) (Fin 2) ℤ := (jordanNegUnipotent ^ n : GeneralLinearGroup (Fin 2) ℤ)
     M 0 0 = (-1 : ℤ) ^ n ∧ M 1 0 = 0 ∧ M 1 1 = (-1 : ℤ) ^ n ∧

@@ -665,11 +665,14 @@ end NCBFInvariance
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def e2_0 : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
 
 private lemma e2_0_apply_zero : e2_0 0 = 1 := by simp [e2_0]
+
 private lemma e2_0_norm : ‖e2_0‖ = 1 := by
   rw [e2_0, PiLp.norm_single, norm_one]
+
 private lemma inner_e2_0 (v : E2) : ⟪e2_0, v⟫_ℝ = v 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]
   simp [e2_0]

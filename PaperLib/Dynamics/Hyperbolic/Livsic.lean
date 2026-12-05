@@ -45,8 +45,10 @@ variable {X G : Type*} [AddCommGroup G]
 /-- An observable `φ : X → G` is a discrete coboundary for `f` with transfer `u` if
 `φ x = u (f x) - u x` for all `x : X`. -/
 def IsDiscreteCoboundaryWith (f : X → X) (φ u : X → G) : Prop := ∀ x : X, φ x = u (f x) - u x
+
 lemma isDiscreteCoboundaryWith_def (f : X → X) (φ u : X → G) :
     IsDiscreteCoboundaryWith f φ u = ∀ x : X, φ x = u (f x) - u x := rfl
+
 @[simp, grind =] lemma isDiscreteCoboundaryWith_iff {f : X → X} {φ u : X → G} :
     IsDiscreteCoboundaryWith f φ u ↔ ∀ x : X, φ x = u (f x) - u x := Iff.rfl
 
@@ -58,8 +60,10 @@ theorem IsDiscreteCoboundaryWith.sub_const {f : X → X} {φ u : X → G}
 /-- An observable `φ : X → G` is a discrete coboundary for `f` if it admits a transfer function. -/
 def IsDiscreteCoboundary (f : X → X) (φ : X → G) : Prop :=
   ∃ u : X → G, IsDiscreteCoboundaryWith f φ u
+
 lemma isDiscreteCoboundary_def (f : X → X) (φ : X → G) :
     IsDiscreteCoboundary f φ = ∃ u : X → G, IsDiscreteCoboundaryWith f φ u := rfl
+
 @[simp, grind =] lemma isDiscreteCoboundary_iff {f : X → X} {φ : X → G} :
     IsDiscreteCoboundary f φ ↔ ∃ u : X → G, IsDiscreteCoboundaryWith f φ u := Iff.rfl
 
@@ -75,8 +79,10 @@ variable {X G : Type*} [TopologicalSpace X] [TopologicalSpace G] [AddCommGroup G
 function `u : X → G`. -/
 def IsContCoboundary (f : X → X) (φ : X → G) : Prop :=
   ∃ u : X → G, Continuous u ∧ IsDiscreteCoboundaryWith f φ u
+
 lemma isContCoboundary_def (f : X → X) (φ : X → G) :
     IsContCoboundary f φ = ∃ u : X → G, Continuous u ∧ IsDiscreteCoboundaryWith f φ u := rfl
+
 @[simp, grind =] lemma isContCoboundary_iff {f : X → X} {φ : X → G} :
     IsContCoboundary f φ ↔ ∃ u : X → G, Continuous u ∧ IsDiscreteCoboundaryWith f φ u := Iff.rfl
 
@@ -103,8 +109,10 @@ theorem IsContCoboundary.neg [ContinuousNeg G] {f : X → X} {φ : X → G}
 /-- Two observables `φ, ψ : X → G` are continuously cohomologous under `f` if `φ - ψ` is a
 continuous coboundary. -/
 def IsContCohomologous (f : X → X) (φ ψ : X → G) : Prop := IsContCoboundary f (φ - ψ)
+
 lemma isContCohomologous_def (f : X → X) (φ ψ : X → G) :
     IsContCohomologous f φ ψ = IsContCoboundary f (φ - ψ) := rfl
+
 @[simp, grind =] lemma isContCohomologous_iff {f : X → X} {φ ψ : X → G} :
     IsContCohomologous f φ ψ ↔ IsContCoboundary f (φ - ψ) := Iff.rfl
 
@@ -132,9 +140,11 @@ theorem equivalence_isContCohomologous [IsTopologicalAddGroup G] (f : X → X) :
 def contCohomologousSetoid [IsTopologicalAddGroup G] (f : X → X) : Setoid (X → G) where
   r := IsContCohomologous f
   iseqv := equivalence_isContCohomologous f
+
 lemma contCohomologousSetoid_def [IsTopologicalAddGroup G] (f : X → X) :
     contCohomologousSetoid (G := G) f = ⟨IsContCohomologous f, equivalence_isContCohomologous f⟩ :=
   rfl
+
 @[simp] lemma contCohomologousSetoid_rel [IsTopologicalAddGroup G] {f : X → X} {φ ψ : X → G} :
     (contCohomologousSetoid f).r φ ψ ↔ IsContCohomologous f φ ψ := Iff.rfl
 end ContCohomologyDefs
@@ -152,10 +162,12 @@ def HasAnosovClosingWith (δ₀ K θ : ℝ) (f : X → X) : Prop :=
     ∀ (x : X) (n : ℕ), 1 ≤ n → dist (f^[n] x) x < δ₀ →
       ∃ p : X, IsPeriodicPt f n p ∧
         ∀ k : ℕ, k ≤ n → dist (f^[k] x) (f^[k] p) ≤ K * θ ^ min k (n - k) * dist (f^[n] x) x
+
 lemma hasAnosovClosingWith_def (δ₀ K θ : ℝ) (f : X → X) :
     HasAnosovClosingWith δ₀ K θ f = (0 < δ₀ ∧ 0 ≤ K ∧ 0 < θ ∧ θ < 1 ∧
       ∀ (x : X) (n : ℕ), 1 ≤ n → dist (f^[n] x) x < δ₀ → ∃ p : X, IsPeriodicPt f n p ∧
         ∀ k : ℕ, k ≤ n → dist (f^[k] x) (f^[k] p) ≤ K * θ ^ min k (n - k) * dist (f^[n] x) x) := rfl
+
 @[simp, grind =] lemma hasAnosovClosingWith_iff {δ₀ K θ : ℝ} {f : X → X} :
     HasAnosovClosingWith δ₀ K θ f ↔ 0 < δ₀ ∧ 0 ≤ K ∧ 0 < θ ∧ θ < 1 ∧
       ∀ (x : X) (n : ℕ), 1 ≤ n → dist (f^[n] x) x < δ₀ → ∃ p : X, IsPeriodicPt f n p ∧
@@ -176,8 +188,10 @@ theorem HasAnosovClosingWith.mono {δ₀ δ₀' K K' θ θ' : ℝ} {f : X → X}
 /-- Quantitative Anosov closing property: existence of `(δ₀, K, θ)` satisfying
 `HasAnosovClosingWith δ₀ K θ f`. -/
 def HasAnosovClosing (f : X → X) : Prop := ∃ δ₀ K θ : ℝ, HasAnosovClosingWith δ₀ K θ f
+
 lemma hasAnosovClosing_def (f : X → X) :
     HasAnosovClosing f = ∃ δ₀ K θ : ℝ, HasAnosovClosingWith δ₀ K θ f := rfl
+
 @[simp, grind =] lemma hasAnosovClosing_iff {f : X → X} :
     HasAnosovClosing f ↔ ∃ δ₀ K θ : ℝ, HasAnosovClosingWith δ₀ K θ f := Iff.rfl
 
@@ -437,6 +451,7 @@ noncomputable def livsicTransfer {X E : Type*} [TopologicalSpace X] [Topological
     [AddCommMonoid E] (f : X → X) (φ : X → E) (x₀ : X) (x : X) : E :=
   limUnder (comap (Subtype.val : (range fun n : ℕ ↦ f^[n] x₀) → X) (𝓝 x))
     (fun z ↦ birkhoffSum f φ z.2.choose x₀)
+
 lemma livsicTransfer_def {X E : Type*} [TopologicalSpace X] [TopologicalSpace E] [AddCommMonoid E]
     (f : X → X) (φ : X → E) (x₀ : X) (x : X) :
     livsicTransfer f φ x₀ x =
@@ -705,6 +720,7 @@ section SymmetricShiftMetric
 `symmShiftDist x y = sSup (insert 0 ((fun j : ℤ ↦ (1 / 2 : ℝ) ^ j.natAbs) '' {j | x j ≠ y j}))`. -/
 noncomputable def symmShiftDist {A : Type*} (x y : ℤ → A) : ℝ :=
   sSup (insert (0 : ℝ) ((fun j : ℤ ↦ (1 / 2 : ℝ) ^ j.natAbs) '' {j : ℤ | x j ≠ y j}))
+
 lemma symmShiftDist_def {A : Type*} (x y : ℤ → A) :
     symmShiftDist x y =
       sSup (insert (0 : ℝ) ((fun j : ℤ ↦ (1 / 2 : ℝ) ^ j.natAbs) '' {j : ℤ | x j ≠ y j})) := rfl
@@ -726,6 +742,7 @@ theorem symmShiftDist_comm {A : Type*} (x y : ℤ → A) : symmShiftDist x y = s
 /-- Nonnegativity of `symmShiftDist`. -/
 theorem symmShiftDist_nonneg {A : Type*} (x y : ℤ → A) : 0 ≤ symmShiftDist x y :=
   le_csSup (bddAbove_symmShiftSet x y) (mem_insert 0 _)
+
 /-- For `r ≥ 0`, `symmShiftDist x y ≤ r` iff `(1 / 2) ^ j.natAbs ≤ r` whenever `x j ≠ y j`. -/
 theorem symmShiftDist_le_iff {A : Type*} {x y : ℤ → A} {r : ℝ} (hr : 0 ≤ r) :
     symmShiftDist x y ≤ r ↔ ∀ j : ℤ, x j ≠ y j → (1 / 2 : ℝ) ^ j.natAbs ≤ r := by
@@ -739,6 +756,7 @@ theorem symmShiftDist_le_iff {A : Type*} {x y : ℤ → A} {r : ℝ} (hr : 0 ≤
 theorem le_symmShiftDist_of_ne {A : Type*} {x y : ℤ → A} {j : ℤ} (hj : x j ≠ y j) :
     (1 / 2 : ℝ) ^ j.natAbs ≤ symmShiftDist x y :=
   le_csSup (bddAbove_symmShiftSet x y) (mem_insert_of_mem _ ⟨j, hj, rfl⟩)
+
 /-- Strong ultrametric inequality `symmShiftDist x z ≤ max (symmShiftDist x y) (symmShiftDist y z)`.
 -/
 theorem symmShiftDist_ultrametric {A : Type*} (x y z : ℤ → A) :
@@ -754,6 +772,7 @@ theorem symmShiftDist_triangle {A : Type*} (x y z : ℤ → A) :
     symmShiftDist x z ≤ symmShiftDist x y + symmShiftDist y z :=
   (symmShiftDist_ultrametric x y z).trans
     (max_le_add_of_nonneg (symmShiftDist_nonneg x y) (symmShiftDist_nonneg y z))
+
 /-- Separation property `symmShiftDist x y = 0 ↔ x = y`. -/
 @[simp, grind =] theorem symmShiftDist_eq_zero_iff {A : Type*} {x y : ℤ → A} :
     symmShiftDist x y = 0 ↔ x = y := by

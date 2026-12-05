@@ -54,14 +54,17 @@ $K \le G$ such that the canonical homomorphism $H \ast K \to^* G$ induced by the
 inclusions is bijective. -/
 def IsFreeFactor (G : Type*) [Group G] (H : Subgroup G) : Prop :=
   ∃ K : Subgroup G, Function.Bijective (Monoid.Coprod.lift H.subtype K.subtype)
+
 /-- Definitional unfolding of `Group.IsFreeFactor`. -/
 theorem isFreeFactor_def (G : Type*) [Group G] (H : Subgroup G) :
     IsFreeFactor G H =
       (∃ K : Subgroup G, Function.Bijective (Monoid.Coprod.lift H.subtype K.subtype)) := by rfl
+
 /-- Characterization of `Group.IsFreeFactor`. -/
 @[simp] theorem isFreeFactor_iff {G : Type*} [Group G] {H : Subgroup G} :
     IsFreeFactor G H ↔
       ∃ K : Subgroup G, Function.Bijective (Monoid.Coprod.lift H.subtype K.subtype) := by rfl
+
 /-- The trivial subgroup is a free factor of every group. -/
 theorem isFreeFactor_bot (G : Type*) [Group G] : IsFreeFactor G ⊥ := by
   refine ⟨⊤, ?_⟩
@@ -81,6 +84,7 @@ theorem isFreeFactor_bot (G : Type*) [Group G] : IsFreeFactor G ⊥ := by
       change Monoid.Coprod.inr (Subgroup.topEquiv.symm x) = Monoid.Coprod.inr ⟨x, _⟩
       rfl
   exact (MonoidHom.toMulEquiv f g hgf hfg).bijective
+
 /-- The whole group is a free factor of itself. -/
 theorem isFreeFactor_top (G : Type*) [Group G] : IsFreeFactor G ⊤ := by
   refine ⟨⊥, ?_⟩
@@ -100,6 +104,7 @@ theorem isFreeFactor_top (G : Type*) [Group G] : IsFreeFactor G ⊤ := by
       have h1 : (⟨1, hx⟩ : (⊥ : Subgroup G)) = 1 := rfl
       simp [f, g, h1]
   exact (MonoidHom.toMulEquiv f g hgf hfg).bijective
+
 /-- A proper free factor admits a nontrivial complementary free factor. -/
 theorem IsFreeFactor.exists_nontrivial_complement_of_ne_top {G : Type*} [Group G]
     {H : Subgroup G} (hH : IsFreeFactor G H) (hne : H ≠ ⊤) :
@@ -121,29 +126,36 @@ theorem IsFreeFactor.exists_nontrivial_complement_of_ne_top {G : Type*} [Group G
       simp [hk]
     | mul _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   exact hmem w
+
 /-- A group $G$ is **freely decomposable** if it is isomorphic to the free product $A \ast B$ of
 two nontrivial groups $A$ and $B$. -/
 def IsFreelyDecomposable (G : Type u) [Group G] : Prop :=
   ∃ (A B : Type u) (_ : Group A) (_ : Group B),
     Nontrivial A ∧ Nontrivial B ∧ Nonempty (G ≃* Monoid.Coprod A B)
+
 /-- Definitional unfolding of `Group.IsFreelyDecomposable`. -/
 theorem isFreelyDecomposable_def (G : Type u) [Group G] :
     IsFreelyDecomposable G =
       (∃ (A B : Type u) (_ : Group A) (_ : Group B),
         Nontrivial A ∧ Nontrivial B ∧ Nonempty (G ≃* Monoid.Coprod A B)) := by rfl
+
 /-- Characterization of `Group.IsFreelyDecomposable`. -/
 @[simp] theorem isFreelyDecomposable_iff {G : Type u} [Group G] :
     IsFreelyDecomposable G ↔
       ∃ (A B : Type u) (_ : Group A) (_ : Group B),
         Nontrivial A ∧ Nontrivial B ∧ Nonempty (G ≃* Monoid.Coprod A B) := by rfl
+
 /-- A group $G$ is **freely indecomposable** if it is not freely decomposable. -/
 def IsFreelyIndecomposable (G : Type u) [Group G] : Prop := ¬ IsFreelyDecomposable G
+
 /-- Definitional unfolding of `Group.IsFreelyIndecomposable`. -/
 theorem isFreelyIndecomposable_def (G : Type u) [Group G] :
     IsFreelyIndecomposable G = ¬ IsFreelyDecomposable G := by rfl
+
 /-- Characterization of `Group.IsFreelyIndecomposable`. -/
 @[simp] theorem isFreelyIndecomposable_iff {G : Type u} [Group G] :
     IsFreelyIndecomposable G ↔ ¬ IsFreelyDecomposable G := by rfl
+
 /-- Isomorphism invariance of `Group.IsFreelyDecomposable`. -/
 theorem isFreelyDecomposable_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) : IsFreelyDecomposable G ↔ IsFreelyDecomposable H := by
@@ -152,10 +164,12 @@ theorem isFreelyDecomposable_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     exact ⟨A, B, inferInstance, inferInstance, hA, hB, ⟨e.symm.trans φ⟩⟩
   · rintro ⟨A, B, _, _, hA, hB, ⟨φ⟩⟩
     exact ⟨A, B, inferInstance, inferInstance, hA, hB, ⟨e.trans φ⟩⟩
+
 /-- Isomorphism invariance of `Group.IsFreelyIndecomposable`. -/
 theorem isFreelyIndecomposable_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) : IsFreelyIndecomposable G ↔ IsFreelyIndecomposable H :=
   not_congr (isFreelyDecomposable_iff_of_mulEquiv e)
+
 /-- A group $G$ is **freely decomposable relative to** a family $\mathcal{H}$ of subgroups if
 there is a nontrivial free decomposition $e : G \simeq^* A \ast B$ such that every $H \in
 \mathcal{H}$ is conjugate in $A \ast B$ into one of the two free factors. -/
@@ -165,6 +179,7 @@ def IsFreelyDecomposableRel (G : Type u) [Group G] (ℋ : Set (Subgroup G)) : Pr
     ∀ H ∈ ℋ, ∃ g : Monoid.Coprod A B,
       (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤ Monoid.Coprod.inl.range ∨
       (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤ Monoid.Coprod.inr.range
+
 /-- Definitional unfolding of `Group.IsFreelyDecomposableRel`. -/
 theorem isFreelyDecomposableRel_def (G : Type u) [Group G] (ℋ : Set (Subgroup G)) :
     IsFreelyDecomposableRel G ℋ =
@@ -174,6 +189,7 @@ theorem isFreelyDecomposableRel_def (G : Type u) [Group G] (ℋ : Set (Subgroup 
           (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤ Monoid.Coprod.inl.range ∨
           (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤
             Monoid.Coprod.inr.range) := by rfl
+
 /-- Characterization of `Group.IsFreelyDecomposableRel`. -/
 @[simp] theorem isFreelyDecomposableRel_iff {G : Type u} [Group G] {ℋ : Set (Subgroup G)} :
     IsFreelyDecomposableRel G ℋ ↔
@@ -183,25 +199,31 @@ theorem isFreelyDecomposableRel_def (G : Type u) [Group G] (ℋ : Set (Subgroup 
           (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤ Monoid.Coprod.inl.range ∨
           (H.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤
             Monoid.Coprod.inr.range := by rfl
+
 /-- A group $G$ is **freely indecomposable relative to** $\mathcal{H}$ if it is not freely
 decomposable relative to $\mathcal{H}$. -/
 def IsFreelyIndecomposableRel (G : Type u) [Group G] (ℋ : Set (Subgroup G)) : Prop :=
   ¬ IsFreelyDecomposableRel G ℋ
+
 /-- Definitional unfolding of `Group.IsFreelyIndecomposableRel`. -/
 theorem isFreelyIndecomposableRel_def (G : Type u) [Group G] (ℋ : Set (Subgroup G)) :
     IsFreelyIndecomposableRel G ℋ = ¬ IsFreelyDecomposableRel G ℋ := by rfl
+
 /-- Characterization of `Group.IsFreelyIndecomposableRel`. -/
 @[simp] theorem isFreelyIndecomposableRel_iff {G : Type u} [Group G] {ℋ : Set (Subgroup G)} :
     IsFreelyIndecomposableRel G ℋ ↔ ¬ IsFreelyDecomposableRel G ℋ := by rfl
+
 /-- Relative free decomposability implies ordinary free decomposability. -/
 theorem IsFreelyDecomposableRel.isFreelyDecomposable {G : Type u} [Group G]
     {ℋ : Set (Subgroup G)} (h : IsFreelyDecomposableRel G ℋ) : IsFreelyDecomposable G := by
   obtain ⟨A, B, _, _, e, hA, hB, _⟩ := h
   exact ⟨A, B, inferInstance, inferInstance, hA, hB, ⟨e⟩⟩
+
 /-- Ordinary free indecomposability implies relative free indecomposability. -/
 theorem IsFreelyIndecomposable.isFreelyIndecomposableRel {G : Type u} [Group G]
     (h : IsFreelyIndecomposable G) (ℋ : Set (Subgroup G)) :
     IsFreelyIndecomposableRel G ℋ := fun hrel ↦ h hrel.isFreelyDecomposable
+
 /-- Relative free decomposability with respect to $\emptyset$ coincides with
 `Group.IsFreelyDecomposable`. -/
 theorem isFreelyDecomposableRel_empty_iff (G : Type u) [Group G] :
@@ -210,6 +232,7 @@ theorem isFreelyDecomposableRel_empty_iff (G : Type u) [Group G] :
   · exact IsFreelyDecomposableRel.isFreelyDecomposable
   · rintro ⟨A, B, _, _, hA, hB, ⟨e⟩⟩
     exact ⟨A, B, inferInstance, inferInstance, e, hA, hB, fun _ hmem ↦ False.elim hmem⟩
+
 /-- Isomorphism invariance of `Group.IsFreelyDecomposableRel` under pushing forward the
 peripheral family along `e : G ≃* H`. -/
 theorem isFreelyDecomposableRel_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
@@ -228,6 +251,7 @@ theorem isFreelyDecomposableRel_iff_of_mulEquiv {G H : Type u} [Group G] [Group 
     have hmap : K.map (e.trans φ).toMonoidHom = (K.map e.toMonoidHom).map φ.toMonoidHom := by
       rw [Subgroup.map_map]; rfl
     rw [hmap]; exact hconj (K.map e.toMonoidHom) ⟨K, hK, rfl⟩
+
 /-- Isomorphism invariance of `Group.IsFreelyIndecomposableRel`. -/
 theorem isFreelyIndecomposableRel_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (ℋ : Set (Subgroup G)) :
@@ -250,6 +274,7 @@ def IsAmalgamatedSplitting (G : Type u) [Group G] (A B C : Type u)
     (iA : C →* A) (iB : C →* B) (jA : A →* G) (jB : B →* G) : Prop :=
   Group.IsPushoutSquare.{u} iA iB jA jB ∧
     Function.Injective iA ∧ Function.Injective iB ∧ iA.range ≠ ⊤ ∧ iB.range ≠ ⊤
+
 /-- Definitional unfolding of `Group.IsAmalgamatedSplitting`. -/
 theorem isAmalgamatedSplitting_def (G : Type u) [Group G] (A B C : Type u)
     [Group A] [Group B] [Group C]
@@ -257,6 +282,7 @@ theorem isAmalgamatedSplitting_def (G : Type u) [Group G] (A B C : Type u)
     IsAmalgamatedSplitting G A B C iA iB jA jB =
       (Group.IsPushoutSquare.{u} iA iB jA jB ∧
         Function.Injective iA ∧ Function.Injective iB ∧ iA.range ≠ ⊤ ∧ iB.range ≠ ⊤) := by rfl
+
 /-- Characterization of `Group.IsAmalgamatedSplitting`. -/
 @[simp] theorem isAmalgamatedSplitting_iff {G A B C : Type u}
     [Group G] [Group A] [Group B] [Group C]
@@ -264,23 +290,27 @@ theorem isAmalgamatedSplitting_def (G : Type u) [Group G] (A B C : Type u)
     IsAmalgamatedSplitting G A B C iA iB jA jB ↔
       Group.IsPushoutSquare.{u} iA iB jA jB ∧
         Function.Injective iA ∧ Function.Injective iB ∧ iA.range ≠ ⊤ ∧ iB.range ≠ ⊤ := by rfl
+
 private lemma nontrivial_of_subgroup_ne_top {G : Type*} [Group G] {H : Subgroup G}
     (hH : H ≠ ⊤) : Nontrivial G := by
   by_contra hsub
   rw [not_nontrivial_iff_subsingleton] at hsub
   apply hH; rw [eq_top_iff]; intro x _; rw [Subsingleton.elim x 1]; exact H.one_mem
+
 /-- The left factor $A$ in a nontrivial amalgamated splitting is nontrivial. -/
 theorem IsAmalgamatedSplitting.nontrivial_left {G A B C : Type u}
     [Group G] [Group A] [Group B] [Group C]
     {iA : C →* A} {iB : C →* B} {jA : A →* G} {jB : B →* G}
     (h : IsAmalgamatedSplitting G A B C iA iB jA jB) : Nontrivial A :=
   nontrivial_of_subgroup_ne_top h.2.2.2.1
+
 /-- The right factor $B$ in a nontrivial amalgamated splitting is nontrivial. -/
 theorem IsAmalgamatedSplitting.nontrivial_right {G A B C : Type u}
     [Group G] [Group A] [Group B] [Group C]
     {iA : C →* A} {iB : C →* B} {jA : A →* G} {jB : B →* G}
     (h : IsAmalgamatedSplitting G A B C iA iB jA jB) : Nontrivial B :=
   nontrivial_of_subgroup_ne_top h.2.2.2.2
+
 /-- Every group admitting a nontrivial amalgamated splitting $A \ast_C B$ ($C \neq A$, $C \neq B$)
 is non-abelian. -/
 theorem IsAmalgamatedSplitting.not_isMulCommutative {G A B C : Type u}
@@ -329,30 +359,35 @@ theorem IsAmalgamatedSplitting.not_isMulCommutative {G A B C : Type u}
   have hfst := Monoid.PushoutI.map_fst_eq_of_alternatingProd_eq hφ hl₁ hl₂ (by
     simpa [l₁, l₂] using hprod_eq)
   simp [l₁, l₂] at hfst
+
 /-- A group $G$ admits an **abelian splitting** if it acts without inversions and without a
 global fixed vertex on a $G$-tree whose edge stabilizers are abelian. -/
 def IsAbelianSplitting (G : Type u) [Group G] : Prop :=
   ∃ T : TauCeti.GTree.{u, u} G,
     ¬ (∃ v : T.V, ∀ g : G, g • v = v) ∧
     ∀ e : T.E, IsMulCommutative (MulAction.stabilizer G e)
+
 /-- Definitional unfolding of `Group.IsAbelianSplitting`. -/
 theorem isAbelianSplitting_def (G : Type u) [Group G] :
     IsAbelianSplitting G =
       (∃ T : TauCeti.GTree.{u, u} G,
         ¬ (∃ v : T.V, ∀ g : G, g • v = v) ∧
         ∀ e : T.E, IsMulCommutative (MulAction.stabilizer G e)) := by rfl
+
 /-- Characterization of `Group.IsAbelianSplitting`. -/
 @[simp] theorem isAbelianSplitting_iff {G : Type u} [Group G] :
     IsAbelianSplitting G ↔
       ∃ T : TauCeti.GTree.{u, u} G,
         ¬ (∃ v : T.V, ∀ g : G, g • v = v) ∧
         ∀ e : T.E, IsMulCommutative (MulAction.stabilizer G e) := by rfl
+
 private def mapGTreeOfMulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (T : TauCeti.GTree.{u, u} G) : TauCeti.GTree.{u, u} H where
   toSerreGraph := T.toSerreGraph
   isTree := T.isTree
   action := T.action.comp e.symm.toMonoidHom
   action_smul_ne_rev h d := T.action_smul_ne_rev (e.symm h) d
+
 /-- Isomorphism invariance of `Group.IsAbelianSplitting`. -/
 theorem isAbelianSplitting_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) : IsAbelianSplitting G ↔ IsAbelianSplitting H := by
@@ -413,9 +448,11 @@ attribute [instance] RootSplitting.groupA RootSplitting.groupB RootSplitting.gro
 /-- The **order** of a root splitting $G \cong A \ast_C B$, defined as the index $[B : i_B(C)]$. -/
 noncomputable def RootSplitting.order {G : Type u} [Group G] (S : RootSplitting G) : ℕ :=
   S.iB.range.index
+
 /-- Definitional unfolding of `Group.RootSplitting.order`. -/
 theorem RootSplitting.order_def {G : Type u} [Group G] (S : RootSplitting G) :
     S.order = S.iB.range.index := by rfl
+
 /-- Every root splitting has order strictly greater than $1$. -/
 theorem RootSplitting.one_lt_order {G : Type u} [Group G] (S : RootSplitting G) :
     1 < S.order := by
@@ -424,25 +461,32 @@ theorem RootSplitting.one_lt_order {G : Type u} [Group G] (S : RootSplitting G) 
   have hne1 : S.iB.range.index ≠ 1 := fun h1 ↦
     S.isAmalgamated.2.2.2.2 (Subgroup.index_eq_one.mp h1)
   omega
+
 /-- A root splitting $G \cong A \ast_C B$ is **non-essential** if $i_A(C)$ is a free factor of $A$
 and $C \simeq^* B$. -/
 def RootSplitting.IsNonEssential {G : Type u} [Group G] (S : RootSplitting G) : Prop :=
   Group.IsFreeFactor S.A S.iA.range ∧ Nonempty (S.C ≃* S.B)
+
 /-- Definitional unfolding of `Group.RootSplitting.IsNonEssential`. -/
 theorem RootSplitting.isNonEssential_def {G : Type u} [Group G] (S : RootSplitting G) :
     S.IsNonEssential = (Group.IsFreeFactor S.A S.iA.range ∧ Nonempty (S.C ≃* S.B)) := by rfl
+
 /-- Characterization of `Group.RootSplitting.IsNonEssential`. -/
 @[simp] theorem RootSplitting.isNonEssential_iff {G : Type u} [Group G] {S : RootSplitting G} :
     S.IsNonEssential ↔ Group.IsFreeFactor S.A S.iA.range ∧ Nonempty (S.C ≃* S.B) := by rfl
+
 /-- A root splitting is **essential** if it is not non-essential. -/
 def RootSplitting.IsEssential {G : Type u} [Group G] (S : RootSplitting G) : Prop :=
   ¬ S.IsNonEssential
+
 /-- Definitional unfolding of `Group.RootSplitting.IsEssential`. -/
 theorem RootSplitting.isEssential_def {G : Type u} [Group G] (S : RootSplitting G) :
     S.IsEssential = ¬ S.IsNonEssential := by rfl
+
 /-- Characterization of `Group.RootSplitting.IsEssential`. -/
 @[simp] theorem RootSplitting.isEssential_iff {G : Type u} [Group G] {S : RootSplitting G} :
     S.IsEssential ↔ ¬ S.IsNonEssential := by rfl
+
 /-- Transport a root splitting along a group isomorphism `e : G ≃* H`. -/
 @[expose]
 def RootSplitting.mapMulEquiv {G H : Type u} [Group G] [Group H]
@@ -457,40 +501,51 @@ def RootSplitting.mapMulEquiv {G H : Type u} [Group G] [Group H]
         (isAmalgamatedSplitting_iff.mp S.isAmalgamated).2.2.2.1,
         (isAmalgamatedSplitting_iff.mp S.isAmalgamated).2.2.2.2⟩,
     S.commB, S.finiteIndex⟩
+
 /-- Left factor carrier of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_A {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).A = S.A := by rfl
+
 /-- Right factor carrier of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_B {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).B = S.B := by rfl
+
 /-- Amalgamated subgroup carrier of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_C {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).C = S.C := by rfl
+
 /-- Left embedding of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_iA {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).iA = S.iA := by rfl
+
 /-- Right embedding of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_iB {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).iB = S.iB := by rfl
+
 /-- Left structural homomorphism of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_jA {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) :
     (S.mapMulEquiv e).jA = e.toMonoidHom.comp S.jA := by rfl
+
 /-- Right structural homomorphism of `RootSplitting.mapMulEquiv`. -/
 @[simp] theorem RootSplitting.mapMulEquiv_jB {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) :
     (S.mapMulEquiv e).jB = e.toMonoidHom.comp S.jB := by rfl
+
 /-- Transporting a root splitting along a group isomorphism preserves its order. -/
 @[simp] theorem RootSplitting.order_mapMulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) : (S.mapMulEquiv e).order = S.order := by rfl
+
 /-- Transporting a root splitting along a group isomorphism preserves `IsNonEssential`. -/
 theorem RootSplitting.isNonEssential_mapMulEquiv_iff {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) :
     (S.mapMulEquiv e).IsNonEssential ↔ S.IsNonEssential := by rfl
+
 /-- Transporting a root splitting along a group isomorphism preserves `IsEssential`. -/
 theorem RootSplitting.isEssential_mapMulEquiv_iff {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) (S : RootSplitting G) :
     (S.mapMulEquiv e).IsEssential ↔ S.IsEssential := by rfl
+
 /-- If $G \cong A \ast_C B$ is a root splitting in which $i_A(C)$ is a free factor of $A$, then
 $G$ is freely decomposable (specifically $G \simeq^* K \ast B$ for a nontrivial complement
 $K \le A$). -/
@@ -555,63 +610,80 @@ theorem RootSplitting.isFreelyDecomposable_of_isFreeFactor {G : Type u} [Group G
       rw [hpush.desc_apply_right]; rfl
   exact ⟨K, S.B, inferInstance, inferInstance, hKnontriv, hBnontriv,
     ⟨MonoidHom.toMulEquiv φ ψ hψφ hφψ⟩⟩
+
 /-- In a freely indecomposable group, no root splitting can have $i_A(C)$ as a free factor of
 $A$. -/
 theorem RootSplitting.not_isFreeFactor_of_isFreelyIndecomposable {G : Type u} [Group G]
     (hG : IsFreelyIndecomposable G) (S : RootSplitting G) : ¬ IsFreeFactor S.A S.iA.range :=
   fun hff ↦ hG (S.isFreelyDecomposable_of_isFreeFactor hff)
+
 /-- Every root splitting of a freely indecomposable group is essential. -/
 theorem RootSplitting.isEssential_of_isFreelyIndecomposable {G : Type u} [Group G]
     (hG : IsFreelyIndecomposable G) (S : RootSplitting G) : S.IsEssential :=
   fun hne ↦ S.not_isFreeFactor_of_isFreelyIndecomposable hG hne.1
+
 /-- A group $G$ **admits a root splitting** if `Group.RootSplitting G` is nonempty. -/
 def AdmitsRootSplitting (G : Type u) [Group G] : Prop := Nonempty (RootSplitting G)
+
 /-- Definitional unfolding of `Group.AdmitsRootSplitting`. -/
 theorem admitsRootSplitting_def (G : Type u) [Group G] :
     AdmitsRootSplitting G = Nonempty (RootSplitting G) := by rfl
+
 /-- Characterization of `Group.AdmitsRootSplitting`. -/
 @[simp] theorem admitsRootSplitting_iff {G : Type u} [Group G] :
     AdmitsRootSplitting G ↔ Nonempty (RootSplitting G) := by rfl
+
 /-- A group $G$ **admits an essential root splitting** if it admits a root splitting $S$
 satisfying `S.IsEssential`. -/
 def AdmitsEssentialRootSplitting (G : Type u) [Group G] : Prop :=
   ∃ S : RootSplitting G, S.IsEssential
+
 /-- Definitional unfolding of `Group.AdmitsEssentialRootSplitting`. -/
 theorem admitsEssentialRootSplitting_def (G : Type u) [Group G] :
     AdmitsEssentialRootSplitting G = (∃ S : RootSplitting G, S.IsEssential) := by rfl
+
 /-- Characterization of `Group.AdmitsEssentialRootSplitting`. -/
 @[simp] theorem admitsEssentialRootSplitting_iff {G : Type u} [Group G] :
     AdmitsEssentialRootSplitting G ↔ ∃ S : RootSplitting G, S.IsEssential := by rfl
+
 /-- No quotient of $G$ admits an essential root splitting. -/
 def NoQuotientAdmitsEssentialRootSplitting (G : Type u) [Group G] : Prop :=
   ∀ (N : Subgroup G) [N.Normal], ¬ AdmitsEssentialRootSplitting (G ⧸ N)
+
 /-- Definitional unfolding of `Group.NoQuotientAdmitsEssentialRootSplitting`. -/
 theorem noQuotientAdmitsEssentialRootSplitting_def (G : Type u) [Group G] :
     NoQuotientAdmitsEssentialRootSplitting G =
       (∀ (N : Subgroup G) [N.Normal], ¬ AdmitsEssentialRootSplitting (G ⧸ N)) := by rfl
+
 /-- Characterization of `Group.NoQuotientAdmitsEssentialRootSplitting`. -/
 @[simp] theorem noQuotientAdmitsEssentialRootSplitting_iff {G : Type u} [Group G] :
     NoQuotientAdmitsEssentialRootSplitting G ↔
       ∀ (N : Subgroup G) [N.Normal], ¬ AdmitsEssentialRootSplitting (G ⧸ N) := by rfl
+
 /-- No quotient of $G$ admits an abelian splitting. -/
 def NoQuotientAdmitsAbelianSplitting (G : Type u) [Group G] : Prop :=
   ∀ (N : Subgroup G) [N.Normal], ¬ IsAbelianSplitting (G ⧸ N)
+
 /-- Definitional unfolding of `Group.NoQuotientAdmitsAbelianSplitting`. -/
 theorem noQuotientAdmitsAbelianSplitting_def (G : Type u) [Group G] :
     NoQuotientAdmitsAbelianSplitting G =
       (∀ (N : Subgroup G) [N.Normal], ¬ IsAbelianSplitting (G ⧸ N)) := by rfl
+
 /-- Characterization of `Group.NoQuotientAdmitsAbelianSplitting`. -/
 @[simp] theorem noQuotientAdmitsAbelianSplitting_iff {G : Type u} [Group G] :
     NoQuotientAdmitsAbelianSplitting G ↔
       ∀ (N : Subgroup G) [N.Normal], ¬ IsAbelianSplitting (G ⧸ N) := by rfl
+
 /-- Isomorphism invariance of `Group.AdmitsRootSplitting`. -/
 theorem admitsRootSplitting_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) : AdmitsRootSplitting G ↔ AdmitsRootSplitting H :=
   ⟨fun ⟨S⟩ ↦ ⟨S.mapMulEquiv e⟩, fun ⟨S⟩ ↦ ⟨S.mapMulEquiv e.symm⟩⟩
+
 /-- Isomorphism invariance of `Group.AdmitsEssentialRootSplitting`. -/
 theorem admitsEssentialRootSplitting_iff_of_mulEquiv {G H : Type u} [Group G] [Group H]
     (e : G ≃* H) : AdmitsEssentialRootSplitting G ↔ AdmitsEssentialRootSplitting H :=
   ⟨fun ⟨S, hS⟩ ↦ ⟨S.mapMulEquiv e, hS⟩, fun ⟨S, hS⟩ ↦ ⟨S.mapMulEquiv e.symm, hS⟩⟩
+
 private lemma noQuotient_iff_of_mulEquiv {P : ∀ G : Type u, [Group G] → Prop}
     (hP : ∀ {A B : Type u} [Group A] [Group B], (A ≃* B) → (P A ↔ P B))
     {G H : Type u} [Group G] [Group H] (e : G ≃* H) :
@@ -626,12 +698,14 @@ private lemma noQuotient_iff_of_mulEquiv {P : ∀ G : Type u, [Group G] → Prop
       QuotientGroup.congr M N f (Subgroup.map_comap_eq_self_of_surjective f.surjective N)
     exact hA M ((hP eqv).mpr hN)
   exact ⟨hfwd e, hfwd e.symm⟩
+
 /-- Isomorphism invariance of `Group.NoQuotientAdmitsEssentialRootSplitting`. -/
 theorem noQuotientAdmitsEssentialRootSplitting_iff_of_mulEquiv {G H : Type u}
     [Group G] [Group H] (e : G ≃* H) :
     NoQuotientAdmitsEssentialRootSplitting G ↔ NoQuotientAdmitsEssentialRootSplitting H :=
   noQuotient_iff_of_mulEquiv (P := fun K _ ↦ AdmitsEssentialRootSplitting K)
     (fun f ↦ admitsEssentialRootSplitting_iff_of_mulEquiv f) e
+
 /-- Isomorphism invariance of `Group.NoQuotientAdmitsAbelianSplitting`. -/
 theorem noQuotientAdmitsAbelianSplitting_iff_of_mulEquiv {G H : Type u}
     [Group G] [Group H] (e : G ≃* H) :
@@ -654,6 +728,7 @@ private lemma isPushoutSquare_coprod (A B : Type u) [Group A] [Group B] :
     fun ψ ⟨h₁, h₂⟩ ↦ ?_⟩
   exact Monoid.Coprod.hom_ext (by rw [h₁, Monoid.Coprod.lift_comp_inl])
     (by rw [h₂, Monoid.Coprod.lift_comp_inr])
+
 /-- The free product of two nontrivial groups is non-abelian. -/
 theorem not_isMulCommutative_coprod {A B : Type u} [Group A] [Group B]
     [Nontrivial A] [Nontrivial B] : ¬ IsMulCommutative (Monoid.Coprod A B) := by
@@ -669,6 +744,7 @@ theorem not_isMulCommutative_coprod {A B : Type u} [Group A] [Group B]
     ⟨isPushoutSquare_coprod A B, Function.injective_of_subsingleton _,
       Function.injective_of_subsingleton _, hne, hne⟩
   exact hsplit.not_isMulCommutative
+
 /-- Every abelian group is freely indecomposable. -/
 theorem isFreelyIndecomposable_of_isMulCommutative (G : Type u) [Group G] [IsMulCommutative G] :
     IsFreelyIndecomposable G := by
@@ -679,10 +755,12 @@ theorem isFreelyIndecomposable_of_isMulCommutative (G : Type u) [Group G] [IsMul
     obtain ⟨b, rfl⟩ := e.surjective y
     rw [← map_mul, ← map_mul, IsMulCommutative.is_comm.comm a b]
   exact not_isMulCommutative_coprod (A := A) (B := B) hcomm
+
 /-- Negative witness for free decomposability: `Multiplicative ℤ` is freely indecomposable. -/
 theorem isFreelyIndecomposable_multiplicative_int :
     IsFreelyIndecomposable (Multiplicative ℤ) :=
   isFreelyIndecomposable_of_isMulCommutative (Multiplicative ℤ)
+
 /-- Positive witness for free decomposability: `FreeGroup (Fin 2)` is freely decomposable,
 being isomorphic to `Multiplicative ℤ * Multiplicative ℤ`. -/
 theorem isFreelyDecomposable_freeGroup_fin_two :
@@ -719,21 +797,25 @@ theorem isFreelyDecomposable_freeGroup_fin_two :
         congr 1; exact Multiplicative.toAdd.injective (by simp [g₀])
   exact ⟨Multiplicative ℤ, Multiplicative ℤ, inferInstance, inferInstance,
     inferInstance, inferInstance, ⟨MonoidHom.toMulEquiv φ ψ hψφ hφψ⟩⟩
+
 /-- No abelian group admits a root splitting. -/
 theorem not_admitsRootSplitting_of_isMulCommutative (G : Type u) [Group G] [IsMulCommutative G] :
     ¬ AdmitsRootSplitting G := by
   rintro ⟨S⟩
   exact S.isAmalgamated.not_isMulCommutative inferInstance
+
 /-- Negative witness: `Multiplicative ℤ` admits no root splitting. -/
 theorem not_admitsRootSplitting_multiplicative_int :
     ¬ AdmitsRootSplitting (Multiplicative ℤ) :=
   not_admitsRootSplitting_of_isMulCommutative (Multiplicative ℤ)
+
 /-- Positive witness for `Group.NoQuotientAdmitsEssentialRootSplitting`: no quotient of
 `Multiplicative ℤ` admits an essential root splitting. -/
 theorem noQuotientAdmitsEssentialRootSplitting_multiplicative_int :
     NoQuotientAdmitsEssentialRootSplitting (Multiplicative ℤ) := by
   intro N _ ⟨S, _⟩
   exact not_admitsRootSplitting_of_isMulCommutative (Multiplicative ℤ ⧸ N) ⟨S⟩
+
 /-- Positive witness for `Group.AdmitsEssentialRootSplitting`: the squaring amalgam
 $\mathbb{Z} \ast_{2\mathbb{Z}} \mathbb{Z}$ admits an essential root splitting of order $2$. -/
 theorem exists_admitsEssentialRootSplitting_order_two :

@@ -84,23 +84,33 @@ section Basic
 variable {R : Type u} [CommRing R] (M : FIModule.{u, v} R)
 /-- The underlying $\mathrm{FI}$-set obtained by forgetting the $R$-module structure. -/
 def toFISet : FISet.{v} := ⟨M.obj, fun f x ↦ M.map f x, M.map_id, M.map_comp⟩
+
 @[simp, grind =] lemma toFISet_obj (n : ℕ) : M.toFISet.obj n = M.obj n := rfl
+
 @[simp, grind =] lemma toFISet_map {m n : ℕ} (f : Fin m ↪ Fin n) (x : M.obj m) :
     M.toFISet.map f x = M.map f x := rfl
+
 /-- Canonical one-step $R$-linear transition map $M_n \to M_{n + 1}$. -/
 def stepMap (n : ℕ) : M.obj n →ₗ[R] M.obj (n + 1) := M.map (FISet.stepEmb n)
+
 lemma stepMap_def (n : ℕ) : M.stepMap n = M.map (FISet.stepEmb n) := rfl
+
 /-- Order-preserving $R$-linear transition map $M_m \to M_n$ for $m \le n$. -/
 def castLEMap {m n : ℕ} (h : m ≤ n) : M.obj m →ₗ[R] M.obj n := M.map (Fin.castLEEmb h)
+
 lemma castLEMap_def {m n : ℕ} (h : m ≤ n) : M.castLEMap h = M.map (Fin.castLEEmb h) := rfl
+
 @[simp, grind =] lemma castLEMap_refl (n : ℕ) (x : M.obj n) : M.castLEMap (le_refl n) x = x := by
   rw [castLEMap, show Fin.castLEEmb (le_refl n) = Function.Embedding.refl _ by ext; rfl, M.map_id]
+
 @[simp, grind =] lemma castLEMap_trans {k m n : ℕ} (h₁ : k ≤ m) (h₂ : m ≤ n) (x : M.obj k) :
     M.castLEMap h₂ (M.castLEMap h₁ x) = M.castLEMap (h₁.trans h₂) x := by
   rw [castLEMap, castLEMap, ← M.map_comp]; congr 1
+
 @[simp, grind =] lemma castLEMap_succ (n : ℕ) (x : M.obj n) :
     M.castLEMap (Nat.le_succ n) x = M.stepMap n x :=
   congrArg (fun e ↦ M.map e x) (Function.Embedding.ext fun _ ↦ rfl)
+
 /-- The symmetric group $\mathfrak{S}_n$ acts additively on $M_n$ via functorial transport. -/
 instance instDistribMulActionPerm (n : ℕ) : DistribMulAction (Equiv.Perm (Fin n)) (M.obj n) where
   smul σ x := M.map σ.toEmbedding x
@@ -112,34 +122,45 @@ instance instDistribMulActionPerm (n : ℕ) : DistribMulAction (Equiv.Perm (Fin 
     rw [show (σ * τ).toEmbedding = τ.toEmbedding.trans σ.toEmbedding by ext; rfl, M.map_comp]
   smul_zero σ := map_zero (M.map σ.toEmbedding)
   smul_add σ x y := map_add (M.map σ.toEmbedding) x y
+
 /-- The $\mathfrak{S}_n$-action on $M_n$ commutes with scalar multiplication by $R$. -/
 instance instSMulCommClassPerm (n : ℕ) : SMulCommClass (Equiv.Perm (Fin n)) R (M.obj n) :=
   ⟨fun σ r x ↦ map_smul (M.map σ.toEmbedding) r x⟩
+
 lemma smul_def {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : M.obj n) : σ • x = M.map σ.toEmbedding x := rfl
+
 @[simp, grind =] lemma map_toEmbedding {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : M.obj n) :
     M.map σ.toEmbedding x = σ • x := rfl
+
 lemma map_perm_left {m n : ℕ} (σ : Equiv.Perm (Fin m)) (f : Fin m ↪ Fin n) (x : M.obj m) :
     M.map (σ.toEmbedding.trans f) x = M.map f (σ • x) := M.map_comp f σ.toEmbedding x
+
 lemma map_perm_right {m n : ℕ} (f : Fin m ↪ Fin n) (τ : Equiv.Perm (Fin n)) (x : M.obj m) :
     M.map (f.trans τ.toEmbedding) x = τ • M.map f x := M.map_comp τ.toEmbedding f x
+
 /-- The $R$-linear automorphism $M_n \simeq_R M_n$ induced by $\sigma \in \mathfrak{S}_n$. -/
 def permLinearEquiv {n : ℕ} (σ : Equiv.Perm (Fin n)) : M.obj n ≃ₗ[R] M.obj n :=
   LinearEquiv.ofLinearMap (M.map σ.toEmbedding) (M.map σ⁻¹.toEmbedding)
     (LinearMap.ext fun x ↦ by change σ • (σ⁻¹ • x) = x; rw [← mul_smul, mul_inv_cancel, one_smul])
     (LinearMap.ext fun x ↦ by change σ⁻¹ • (σ • x) = x; rw [← mul_smul, inv_mul_cancel, one_smul])
+
 @[simp, grind =] lemma permLinearEquiv_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : M.obj n) :
     M.permLinearEquiv σ x = σ • x := rfl
+
 @[simp, grind =] lemma permLinearEquiv_symm_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : M.obj n) :
     (M.permLinearEquiv σ).symm x = σ⁻¹ • x := rfl
+
 /-- Permutations induce bijections on each degree $M_n$. -/
 theorem map_perm_bijective {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     Function.Bijective (M.map σ.toEmbedding) := (M.permLinearEquiv σ).bijective
+
 /-- Every transition map `M.map f` equals a permutation translate of `M.castLEMap`. -/
 theorem exists_perm_smul_castLEMap {m n : ℕ} (f : Fin m ↪ Fin n) :
     ∃ σ : Equiv.Perm (Fin n), ∀ x : M.obj m,
       M.map f x = σ • M.castLEMap (Fin.le_of_embedding f) x :=
   let ⟨σ, hσ⟩ := FISet.exists_perm_trans_castLEEmb f
   ⟨σ, fun x ↦ by rw [← hσ, map_perm_right, castLEMap_def]⟩
+
 /-- Every one-step embedding map `M.map f` equals a permutation translate of `M.stepMap n`. -/
 theorem exists_perm_smul_stepMap {n : ℕ} (f : Fin n ↪ Fin (n + 1)) :
     ∃ σ : Equiv.Perm (Fin (n + 1)), ∀ x : M.obj n, M.map f x = σ • M.stepMap n x :=
@@ -164,20 +185,28 @@ namespace Hom
 variable {M : FIModule.{u, v} R} {N : FIModule.{u, w} R} {P : FIModule.{u, z} R}
 /-- The identity morphism on an $\mathrm{FI}$-module. -/
 def id (M : FIModule.{u, v} R) : Hom M M := ⟨fun _ ↦ LinearMap.id, fun _ _ ↦ rfl⟩
+
 /-- Composition of $\mathrm{FI}$-module morphisms. -/
 def comp (g : Hom N P) (f : Hom M N) : Hom M P :=
   ⟨fun n ↦ (g.toFun n).comp (f.toFun n), fun h x ↦ by
     change g.toFun _ (f.toFun _ (M.map h x)) = P.map h (g.toFun _ (f.toFun _ x))
     rw [f.naturality, g.naturality]⟩
+
 @[simp, grind =] lemma id_toFun (n : ℕ) (x : M.obj n) : (Hom.id M).toFun n x = x := rfl
+
 @[simp, grind =] lemma comp_toFun (g : Hom N P) (f : Hom M N) (n : ℕ) (x : M.obj n) :
     (g.comp f).toFun n x = g.toFun n (f.toFun n x) := rfl
+
 @[simp] lemma id_comp (f : Hom M N) : (Hom.id N).comp f = f := by ext n x; rfl
+
 @[simp] lemma comp_id (f : Hom M N) : f.comp (Hom.id M) = f := by ext n x; rfl
+
 lemma comp_assoc {Q : FIModule R} (h : Hom P Q) (g : Hom N P) (f : Hom M N) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext n x; rfl
+
 @[simp, grind =] lemma map_smul_perm (φ : Hom M N) {n : ℕ} (σ : Equiv.Perm (Fin n))
     (x : M.obj n) : φ.toFun n (σ • x) = σ • φ.toFun n x := φ.naturality σ.toEmbedding x
+
 /-- Pointwise `AddCommGroup` structure on morphisms `Hom M N`. -/
 instance instAddCommGroup : AddCommGroup (Hom M N) where
   zero := ⟨fun _ ↦ 0, fun _ _ ↦ by simp⟩
@@ -201,13 +230,18 @@ instance instAddCommGroup : AddCommGroup (Hom M N) where
   neg_add_cancel _ := Hom.ext (funext fun _ ↦ neg_add_cancel _)
   add_comm _ _ := Hom.ext (funext fun _ ↦ add_comm _ _)
   sub_eq_add_neg _ _ := Hom.ext (funext fun _ ↦ sub_eq_add_neg _ _)
+
 @[simp, grind =] lemma zero_toFun (n : ℕ) (x : M.obj n) : (0 : Hom M N).toFun n x = 0 := rfl
+
 @[simp, grind =] lemma add_toFun (φ ψ : Hom M N) (n : ℕ) (x : M.obj n) :
     (φ + ψ).toFun n x = φ.toFun n x + ψ.toFun n x := rfl
+
 @[simp, grind =] lemma neg_toFun (φ : Hom M N) (n : ℕ) (x : M.obj n) :
     (-φ).toFun n x = -(φ.toFun n x) := rfl
+
 @[simp, grind =] lemma sub_toFun (φ ψ : Hom M N) (n : ℕ) (x : M.obj n) :
     (φ - ψ).toFun n x = φ.toFun n x - ψ.toFun n x := rfl
+
 /-- Pointwise $R$-module structure on morphisms `Hom M N`. -/
 instance instModule : Module R (Hom M N) where
   smul r φ := ⟨fun n ↦ r • φ.toFun n,
@@ -218,6 +252,7 @@ instance instModule : Module R (Hom M N) where
   smul_add _ _ _ := Hom.ext (funext fun _ ↦ smul_add _ _ _)
   add_smul _ _ _ := Hom.ext (funext fun _ ↦ add_smul _ _ _)
   zero_smul _ := Hom.ext (funext fun _ ↦ zero_smul R _)
+
 @[simp, grind =] lemma smul_toFun (r : R) (φ : Hom M N) (n : ℕ) (x : M.obj n) :
     (r • φ).toFun n x = r • φ.toFun n x := rfl
 end Hom
@@ -234,26 +269,35 @@ namespace Iso
 variable {M : FIModule.{u, v} R} {N : FIModule.{u, w} R} {P : FIModule.{u, z} R}
 /-- The identity isomorphism on an $\mathrm{FI}$-module. -/
 def refl (M : FIModule.{u, v} R) : Iso M M := ⟨fun n ↦ LinearEquiv.refl R (M.obj n), fun _ _ ↦ rfl⟩
+
 lemma naturality_symm (e : Iso M N) {m n : ℕ} (f : Fin m ↪ Fin n) (y : N.obj m) :
     (e.objEquiv n).symm (N.map f y) = M.map f ((e.objEquiv m).symm y) :=
   (e.objEquiv n).injective
     (by rw [LinearEquiv.apply_symm_apply, e.naturality, LinearEquiv.apply_symm_apply])
+
 /-- The inverse isomorphism $N \cong M$. -/
 def symm (e : Iso M N) : Iso N M := ⟨fun n ↦ (e.objEquiv n).symm, fun f y ↦ e.naturality_symm f y⟩
+
 /-- Composition of $\mathrm{FI}$-module isomorphisms. -/
 def trans (e₁ : Iso M N) (e₂ : Iso N P) : Iso M P :=
   ⟨fun n ↦ (e₁.objEquiv n).trans (e₂.objEquiv n),
    fun f x ↦ by dsimp; rw [e₁.naturality, e₂.naturality]⟩
+
 /-- The underlying morphism $M \to N$ of an isomorphism. -/
 def toHom (e : Iso M N) : Hom M N :=
   ⟨fun n ↦ (e.objEquiv n).toLinearMap, fun f x ↦ e.naturality f x⟩
+
 @[simp, grind =] lemma refl_objEquiv (n : ℕ) : (refl M).objEquiv n = LinearEquiv.refl R _ := rfl
+
 @[simp, grind =] lemma symm_objEquiv (e : Iso M N) (n : ℕ) :
     e.symm.objEquiv n = (e.objEquiv n).symm := rfl
+
 @[simp, grind =] lemma trans_objEquiv (e₁ : Iso M N) (e₂ : Iso N P) (n : ℕ) :
     (e₁.trans e₂).objEquiv n = (e₁.objEquiv n).trans (e₂.objEquiv n) := rfl
+
 @[simp, grind =] lemma toHom_toFun (e : Iso M N) (n : ℕ) (x : M.obj n) :
     e.toHom.toFun n x = e.objEquiv n x := rfl
+
 lemma finrank_eq (e : Iso M N) (n : ℕ) :
     Module.finrank R (M.obj n) = Module.finrank R (N.obj n) := (e.objEquiv n).finrank_eq
 end Iso
@@ -272,36 +316,47 @@ variable {N : ℕ} {M : FIModule.{u, v} R} {M' : FIModule.{u, w} R} {P : FIModul
 /-- The identity tail isomorphism from degree $N$. -/
 def refl (N : ℕ) (M : FIModule.{u, v} R) : TailIsoFrom N M M :=
   ⟨fun _ ↦ LinearEquiv.refl R _, fun _ _ _ ↦ rfl⟩
+
 lemma naturality_symm (e : TailIsoFrom N M M') {m n : ℕ} (hm : N ≤ m) (f : Fin m ↪ Fin n)
     (y : M'.obj m) :
     (e.objEquiv (hm.trans (Fin.le_of_embedding f))).symm (M'.map f y) =
       M.map f ((e.objEquiv hm).symm y) :=
   (e.objEquiv (hm.trans (Fin.le_of_embedding f))).injective
     (by rw [LinearEquiv.apply_symm_apply, e.naturality hm f, LinearEquiv.apply_symm_apply])
+
 /-- The inverse tail isomorphism. -/
 def symm (e : TailIsoFrom N M M') : TailIsoFrom N M' M :=
   ⟨fun hn ↦ (e.objEquiv hn).symm, fun hm f y ↦ e.naturality_symm hm f y⟩
+
 /-- Composition of tail isomorphisms from the same threshold $N$. -/
 def trans (e₁ : TailIsoFrom N M M') (e₂ : TailIsoFrom N M' P) : TailIsoFrom N M P :=
   ⟨fun hn ↦ (e₁.objEquiv hn).trans (e₂.objEquiv hn),
    fun hm f x ↦ by dsimp; rw [e₁.naturality hm f x, e₂.naturality hm f]⟩
+
 /-- Restricting a tail isomorphism from threshold $N$ to $N' \ge N$. -/
 def mono {N' : ℕ} (e : TailIsoFrom N M M') (h : N ≤ N') : TailIsoFrom N' M M' :=
   ⟨fun hn ↦ e.objEquiv (h.trans hn), fun hm f x ↦ e.naturality (h.trans hm) f x⟩
+
 /-- Promoting a global isomorphism to a tail isomorphism from any degree $N$. -/
 def ofIso (N : ℕ) (e : Iso M M') : TailIsoFrom N M M' :=
   ⟨fun {n} _ ↦ e.objEquiv n, fun _ f x ↦ e.naturality f x⟩
+
 @[simp, grind =] lemma refl_objEquiv {n : ℕ} (hn : N ≤ n) :
     (refl N M).objEquiv hn = LinearEquiv.refl R (M.obj n) := rfl
+
 @[simp, grind =] lemma symm_objEquiv (e : TailIsoFrom N M M') {n : ℕ} (hn : N ≤ n) :
     e.symm.objEquiv hn = (e.objEquiv hn).symm := rfl
+
 @[simp, grind =] lemma trans_objEquiv (e₁ : TailIsoFrom N M M') (e₂ : TailIsoFrom N M' P)
     {n : ℕ} (hn : N ≤ n) :
     (e₁.trans e₂).objEquiv hn = (e₁.objEquiv hn).trans (e₂.objEquiv hn) := rfl
+
 @[simp, grind =] lemma mono_objEquiv {N' : ℕ} (e : TailIsoFrom N M M') (h : N ≤ N') {n : ℕ}
     (hn : N' ≤ n) : (e.mono h).objEquiv hn = e.objEquiv (h.trans hn) := rfl
+
 @[simp, grind =] lemma ofIso_objEquiv (N : ℕ) (e : Iso M M') {n : ℕ} (hn : N ≤ n) :
     (ofIso N e).objEquiv hn = e.objEquiv n := rfl
+
 lemma finrank_eq (e : TailIsoFrom N M M') {n : ℕ} (hn : N ≤ n) :
     Module.finrank R (M.obj n) = Module.finrank R (M'.obj n) := (e.objEquiv hn).finrank_eq
 end TailIsoFrom
@@ -322,6 +377,7 @@ namespace FISubmodule
 variable {R : Type u} [CommRing R] {M : FIModule.{u, v} R}
 lemma smul_mem (S : FISubmodule M) {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : M.obj n}
     (hx : x ∈ S.carrier n) : σ • x ∈ S.carrier n := S.map_mem σ.toEmbedding hx
+
 /-- Complete lattice structure on $\mathrm{FI}$-submodules of $M$, ordered degreewise. -/
 instance instCompleteLattice : CompleteLattice (FISubmodule M) where
   le S T := ∀ n, S.carrier n ≤ T.carrier n
@@ -354,31 +410,45 @@ instance instCompleteLattice : CompleteLattice (FISubmodule M) where
     (Submodule.mem_iInf _).mpr fun S ↦ (Submodule.mem_iInf _).mpr fun hS ↦
       S.map_mem f ((Submodule.mem_iInf _).mp ((Submodule.mem_iInf _).mp hx S) hS)⟩
   isGLB_sInf 𝒮 := ⟨fun S hS n ↦ iInf₂_le S hS, fun _ hT n ↦ le_iInf₂ fun S hS ↦ hT hS n⟩
+
 lemma le_def {S T : FISubmodule M} : S ≤ T ↔ ∀ n, S.carrier n ≤ T.carrier n := Iff.rfl
+
 @[simp, grind =] lemma bot_carrier (n : ℕ) : (⊥ : FISubmodule M).carrier n = ⊥ := rfl
+
 @[simp, grind =] lemma top_carrier (n : ℕ) : (⊤ : FISubmodule M).carrier n = ⊤ := rfl
+
 @[simp, grind =] lemma inf_carrier (S T : FISubmodule M) (n : ℕ) :
     (S ⊓ T).carrier n = S.carrier n ⊓ T.carrier n := rfl
+
 @[simp, grind =] lemma sup_carrier (S T : FISubmodule M) (n : ℕ) :
     (S ⊔ T).carrier n = S.carrier n ⊔ T.carrier n := rfl
+
 @[simp, grind =] lemma sSup_carrier (𝒮 : Set (FISubmodule M)) (n : ℕ) :
     (sSup 𝒮).carrier n = ⨆ S ∈ 𝒮, S.carrier n := rfl
+
 @[simp, grind =] lemma sInf_carrier (𝒮 : Set (FISubmodule M)) (n : ℕ) :
     (sInf 𝒮).carrier n = ⨅ S ∈ 𝒮, S.carrier n := rfl
+
 /-- The $\mathrm{FI}$-module obtained by restricting $M$ to an $\mathrm{FI}$-submodule $S$. -/
 def toFIModule (S : FISubmodule M) : FIModule.{u, v} R :=
   ⟨fun n ↦ S.carrier n, fun f ↦ (M.map f).restrict fun _ hx ↦ S.map_mem f hx,
    fun n x ↦ Subtype.ext (M.map_id n x.1), fun g f x ↦ Subtype.ext (M.map_comp g f x.1)⟩
+
 lemma toFIModule_obj (S : FISubmodule M) (n : ℕ) : S.toFIModule.obj n = S.carrier n := rfl
+
 @[simp, grind =] lemma toFIModule_map_val (S : FISubmodule M) {m n : ℕ} (f : Fin m ↪ Fin n)
     (x : S.toFIModule.obj m) : (S.toFIModule.map f x).1 = M.map f x.1 := rfl
+
 /-- The canonical inclusion morphism $S \hookrightarrow M$. -/
 def inclusionHom (S : FISubmodule M) : FIModule.Hom S.toFIModule M :=
   ⟨fun n ↦ (S.carrier n).subtype, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma inclusionHom_toFun (S : FISubmodule M) (n : ℕ) (x : S.toFIModule.obj n) :
     S.inclusionHom.toFun n x = x.1 := rfl
+
 lemma inclusionHom_injective (S : FISubmodule M) (n : ℕ) :
     Function.Injective (S.inclusionHom.toFun n) := Subtype.val_injective
+
 /-- The quotient $\mathrm{FI}$-module $M / S$ with degree-$n$ component $M_n / S_n$. -/
 def quotient (S : FISubmodule M) : FIModule.{u, v} R :=
   ⟨fun n ↦ M.obj n ⧸ S.carrier n,
@@ -387,17 +457,23 @@ def quotient (S : FISubmodule M) : FIModule.{u, v} R :=
      hy ▸ congrArg Submodule.Quotient.mk (M.map_id n y),
    fun g f x ↦ let ⟨y, hy⟩ := Submodule.Quotient.mk_surjective _ x
      hy ▸ congrArg Submodule.Quotient.mk (M.map_comp g f y)⟩
+
 lemma quotient_obj (S : FISubmodule M) (n : ℕ) : S.quotient.obj n = (M.obj n ⧸ S.carrier n) := rfl
+
 @[simp, grind =] lemma quotient_map_mk (S : FISubmodule M) {m n : ℕ} (f : Fin m ↪ Fin n)
     (x : M.obj m) :
     S.quotient.map f (Submodule.Quotient.mk x) = Submodule.Quotient.mk (M.map f x) := rfl
+
 /-- The canonical surjective quotient morphism $M \to M / S$. -/
 def quotientMkHom (S : FISubmodule M) : FIModule.Hom M S.quotient :=
   ⟨fun n ↦ (S.carrier n).mkQ, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] lemma quotientMkHom_toFun (S : FISubmodule M) (n : ℕ) (x : M.obj n) :
     S.quotientMkHom.toFun n x = Submodule.Quotient.mk x := rfl
+
 lemma quotientMkHom_surjective (S : FISubmodule M) (n : ℕ) :
     Function.Surjective (S.quotientMkHom.toFun n) := Submodule.Quotient.mk_surjective _
+
 /-- The smallest $\mathrm{FI}$-submodule of $M$ containing a degree-indexed family of sets $T$. -/
 def generate (M : FIModule.{u, v} R) (T : ∀ n, Set (M.obj n)) : FISubmodule M :=
   ⟨fun n ↦ Submodule.span R {y : M.obj n | ∃ m, ∃ (f : Fin m ↪ Fin n), ∃ x ∈ T m, M.map f x = y},
@@ -406,16 +482,20 @@ def generate (M : FIModule.{u, v} R) (T : ∀ n, Set (M.obj n)) : FISubmodule M 
        Submodule.subset_span ⟨m, f.trans g, x, hxT, hy ▸ M.map_comp g f x⟩)
      (by simp) (fun _ _ _ _ ha hb ↦ by rw [map_add]; exact Submodule.add_mem _ ha hb)
      (fun r _ _ ha ↦ by rw [map_smul]; exact Submodule.smul_mem _ r ha) hz⟩
+
 @[simp, grind =] lemma generate_carrier (T : ∀ n, Set (M.obj n)) (n : ℕ) :
     (generate M T).carrier n = Submodule.span R
       {y : M.obj n | ∃ m, ∃ (f : Fin m ↪ Fin n), ∃ x ∈ T m, M.map f x = y} := rfl
+
 lemma subset_generate (T : ∀ n, Set (M.obj n)) (n : ℕ) :
     T n ⊆ ((generate M T).carrier n : Set (M.obj n)) :=
   fun x hx ↦ Submodule.subset_span ⟨n, Function.Embedding.refl (Fin n), x, hx, M.map_id n x⟩
+
 lemma generate_le_iff {T : ∀ n, Set (M.obj n)} {S : FISubmodule M} :
     generate M T ≤ S ↔ ∀ n, T n ⊆ (S.carrier n : Set (M.obj n)) :=
   ⟨fun h n _ hx ↦ h n (subset_generate T n hx),
    fun h _ ↦ Submodule.span_le.mpr fun _ ⟨_, f, _, hxT, heq⟩ ↦ heq ▸ S.map_mem f (h _ hxT)⟩
+
 lemma generate_eq_top_iff {T : ∀ n, Set (M.obj n)} :
     generate M T = ⊤ ↔ ∀ n, Submodule.span R
       {y : M.obj n | ∃ m, ∃ (f : Fin m ↪ Fin n), ∃ x ∈ T m, M.map f x = y} = ⊤ :=
@@ -429,24 +509,32 @@ variable {R : Type u} [CommRing R] {M : FIModule.{u, v} R} {N : FIModule.{u, w} 
 def ker (φ : Hom M N) : FISubmodule M :=
   ⟨fun n ↦ LinearMap.ker (φ.toFun n), fun {_ _} f {_} hx ↦ by
     rw [LinearMap.mem_ker] at hx ⊢; rw [φ.naturality, hx, map_zero]⟩
+
 @[simp, grind =] lemma ker_carrier (φ : Hom M N) (n : ℕ) :
     φ.ker.carrier n = LinearMap.ker (φ.toFun n) := rfl
+
 lemma mem_ker_iff (φ : Hom M N) {n : ℕ} (x : M.obj n) :
     x ∈ φ.ker.carrier n ↔ φ.toFun n x = 0 := LinearMap.mem_ker
+
 lemma ker_eq_bot_iff (φ : Hom M N) : φ.ker = ⊥ ↔ ∀ n, Function.Injective (φ.toFun n) :=
   ⟨fun h n ↦ LinearMap.ker_eq_bot.mp (congrArg (fun S ↦ S.carrier n) h),
    fun h ↦ FISubmodule.ext (funext fun n ↦ LinearMap.ker_eq_bot.mpr (h n))⟩
+
 /-- The range of an $\mathrm{FI}$-module morphism as an $\mathrm{FI}$-submodule of the target. -/
 def range (φ : Hom M N) : FISubmodule N :=
   ⟨fun n ↦ LinearMap.range (φ.toFun n),
    fun {_ _} f {_} ⟨x, hx⟩ ↦ ⟨M.map f x, hx ▸ φ.naturality f x⟩⟩
+
 @[simp, grind =] lemma range_carrier (φ : Hom M N) (n : ℕ) :
     φ.range.carrier n = LinearMap.range (φ.toFun n) := rfl
+
 lemma mem_range_iff (φ : Hom M N) {n : ℕ} (y : N.obj n) :
     y ∈ φ.range.carrier n ↔ ∃ x : M.obj n, φ.toFun n x = y := Iff.rfl
+
 lemma range_eq_top_iff (φ : Hom M N) : φ.range = ⊤ ↔ ∀ n, Function.Surjective (φ.toFun n) :=
   ⟨fun h n ↦ LinearMap.range_eq_top.mp (congrArg (fun S ↦ S.carrier n) h),
    fun h ↦ FISubmodule.ext (funext fun n ↦ LinearMap.range_eq_top.mpr (h n))⟩
+
 /-- First isomorphism theorem: $M / \ker \varphi \cong \mathrm{im}\,\varphi$. -/
 noncomputable def quotKerEquivRange (φ : Hom M N) : Iso φ.ker.quotient φ.range.toFIModule :=
   ⟨fun n ↦ (φ.toFun n).quotKerEquivRange, fun f x ↦
@@ -461,20 +549,25 @@ variable {R : Type u} [CommRing R]
 
 /-- An $\mathrm{FI}$-module has finite degrees if each $M_n$ is finitely generated over $R$. -/
 def IsFiniteDegree (M : FIModule.{u, v} R) : Prop := ∀ n, Module.Finite R (M.obj n)
+
 lemma isFiniteDegree_def (M : FIModule.{u, v} R) :
     M.IsFiniteDegree ↔ ∀ n, Module.Finite R (M.obj n) := Iff.rfl
+
 /-- An $\mathrm{FI}$-module is generated in degree $\le d$ if every $M_n$ is spanned over $R$ by
 images of elements from degrees $m \le d$. -/
 def IsGeneratedInDegreeLE (M : FIModule.{u, v} R) (d : ℕ) : Prop :=
   ∀ n, Submodule.span R
     {y : M.obj n | ∃ m ≤ d, ∃ (f : Fin m ↪ Fin n) (x : M.obj m), M.map f x = y} = ⊤
+
 lemma isGeneratedInDegreeLE_def (M : FIModule.{u, v} R) (d : ℕ) :
     M.IsGeneratedInDegreeLE d ↔ ∀ n, Submodule.span R
       {y : M.obj n | ∃ m ≤ d, ∃ (f : Fin m ↪ Fin n) (x : M.obj m), M.map f x = y} = ⊤ := Iff.rfl
+
 lemma IsGeneratedInDegreeLE.mono {M : FIModule.{u, v} R} {d d' : ℕ}
     (h : M.IsGeneratedInDegreeLE d) (hdd' : d ≤ d') : M.IsGeneratedInDegreeLE d' := fun n ↦
   top_unique <| (h n).symm.le.trans <| Submodule.span_mono fun _ ⟨m, hmd, f, x, hxy⟩ ↦
     ⟨m, hmd.trans hdd', f, x, hxy⟩
+
 /-- Generation in degree $\le d$ is equivalent to $M_{n + 1}$ being spanned over $R$ by all
 one-step transition images from $M_n$ for every $n \ge d$. -/
 theorem isGeneratedInDegreeLE_iff_step_span (M : FIModule.{u, v} R) (d : ℕ) :
@@ -507,9 +600,11 @@ generators across all degrees whose $\mathrm{FI}$-translates span every $M_n$ ov
 def IsFinitelyGenerated (M : FIModule.{u, v} R) : Prop :=
   ∃ S : Finset (Σ n, M.obj n), ∀ n, Submodule.span R
     {y : M.obj n | ∃ p ∈ S, ∃ f : Fin p.1 ↪ Fin n, M.map f p.2 = y} = ⊤
+
 lemma isFinitelyGenerated_def (M : FIModule.{u, v} R) :
     M.IsFinitelyGenerated ↔ ∃ S : Finset (Σ n, M.obj n), ∀ n, Submodule.span R
       {y : M.obj n | ∃ p ∈ S, ∃ f : Fin p.1 ↪ Fin n, M.map f p.2 = y} = ⊤ := Iff.rfl
+
 /-- Over any commutative ring $R$, an $\mathrm{FI}$-module is finitely generated iff it has finite
 degrees and is generated in some bounded degree $d$. -/
 theorem isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE
@@ -540,11 +635,13 @@ variable (φ : Hom M N)
 lemma isFiniteDegree_of_surjective (hφ : ∀ n, Function.Surjective (φ.toFun n))
     (hM : M.IsFiniteDegree) : N.IsFiniteDegree := fun n ↦
   let _ := hM n; Module.Finite.of_surjective (φ.toFun n) (hφ n)
+
 lemma isGeneratedInDegreeLE_of_surjective (hφ : ∀ n, Function.Surjective (φ.toFun n)) {d : ℕ}
     (hM : M.IsGeneratedInDegreeLE d) : N.IsGeneratedInDegreeLE d := fun n ↦ by
   rw [eq_top_iff]; intro y _; obtain ⟨x, rfl⟩ := hφ n y
   refine span_map_le_span (φ.toFun n) (hM n) ?_ x
   rintro _ ⟨m, hmd, f, x₀, rfl⟩; exact ⟨m, hmd, f, φ.toFun m x₀, (φ.naturality f x₀).symm⟩
+
 lemma isFinitelyGenerated_of_surjective (hφ : ∀ n, Function.Surjective (φ.toFun n))
     (hM : M.IsFinitelyGenerated) : N.IsFinitelyGenerated := by
   rw [isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE] at hM ⊢
@@ -554,22 +651,28 @@ end HomPres
 lemma isFiniteDegree_quotient (S : FISubmodule M) (hM : M.IsFiniteDegree) :
     S.quotient.IsFiniteDegree :=
   isFiniteDegree_of_surjective S.quotientMkHom S.quotientMkHom_surjective hM
+
 lemma isGeneratedInDegreeLE_quotient (S : FISubmodule M) {d : ℕ} (hM : M.IsGeneratedInDegreeLE d) :
     S.quotient.IsGeneratedInDegreeLE d :=
   isGeneratedInDegreeLE_of_surjective S.quotientMkHom S.quotientMkHom_surjective hM
+
 lemma isFinitelyGenerated_quotient (S : FISubmodule M) (hM : M.IsFinitelyGenerated) :
     S.quotient.IsFinitelyGenerated :=
   isFinitelyGenerated_of_surjective S.quotientMkHom S.quotientMkHom_surjective hM
+
 lemma Iso.isFiniteDegree_iff (e : Iso M N) : M.IsFiniteDegree ↔ N.IsFiniteDegree :=
   ⟨isFiniteDegree_of_surjective e.toHom fun n ↦ (e.objEquiv n).surjective,
    isFiniteDegree_of_surjective e.symm.toHom fun n ↦ (e.objEquiv n).symm.surjective⟩
+
 lemma Iso.isGeneratedInDegreeLE_iff (e : Iso M N) (d : ℕ) :
     M.IsGeneratedInDegreeLE d ↔ N.IsGeneratedInDegreeLE d :=
   ⟨isGeneratedInDegreeLE_of_surjective e.toHom fun n ↦ (e.objEquiv n).surjective,
    isGeneratedInDegreeLE_of_surjective e.symm.toHom fun n ↦ (e.objEquiv n).symm.surjective⟩
+
 lemma Iso.isFinitelyGenerated_iff (e : Iso M N) : M.IsFinitelyGenerated ↔ N.IsFinitelyGenerated :=
   ⟨isFinitelyGenerated_of_surjective e.toHom fun n ↦ (e.objEquiv n).surjective,
    isFinitelyGenerated_of_surjective e.symm.toHom fun n ↦ (e.objEquiv n).symm.surjective⟩
+
 private lemma tailIsoFrom_gen_fwd {K d : ℕ} {A : FIModule.{u, v} R} {B : FIModule.{u, w} R}
     (e : TailIsoFrom K A B) (hd : K ≤ d) (h : A.IsGeneratedInDegreeLE d) :
     B.IsGeneratedInDegreeLE d := by
@@ -581,20 +684,24 @@ private lemma tailIsoFrom_gen_fwd {K d : ℕ} {A : FIModule.{u, v} R} {B : FIMod
     refine span_map_le_span (e.objEquiv hKn1).toLinearMap (h n hn) ?_ ((e.objEquiv hKn1).symm y)
     rintro _ ⟨f, x, rfl⟩; exact ⟨f, e.objEquiv hKn x, (e.naturality hKn f x).symm⟩
   simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using hm
+
 lemma TailIsoFrom.finite_iff {K : ℕ} (e : TailIsoFrom K M N) {n : ℕ} (hn : K ≤ n) :
     Module.Finite R (M.obj n) ↔ Module.Finite R (N.obj n) :=
   ⟨fun _ ↦ Module.Finite.of_surjective (e.objEquiv hn).toLinearMap (e.objEquiv hn).surjective,
    fun _ ↦ Module.Finite.of_surjective (e.objEquiv hn).symm.toLinearMap
      (e.objEquiv hn).symm.surjective⟩
+
 lemma TailIsoFrom.isGeneratedInDegreeLE_iff {K : ℕ} (e : TailIsoFrom K M N) {d : ℕ} (hd : K ≤ d) :
     M.IsGeneratedInDegreeLE d ↔ N.IsGeneratedInDegreeLE d :=
   ⟨tailIsoFrom_gen_fwd e hd, tailIsoFrom_gen_fwd e.symm hd⟩
+
 lemma TailIsoFrom.exists_isGeneratedInDegreeLE_iff {K : ℕ} (e : TailIsoFrom K M N) :
     (∃ d, M.IsGeneratedInDegreeLE d) ↔ (∃ d, N.IsGeneratedInDegreeLE d) :=
   ⟨fun ⟨d, hd⟩ ↦ ⟨max d K, (e.isGeneratedInDegreeLE_iff (le_max_right d K)).mp
      (hd.mono (le_max_left d K))⟩,
    fun ⟨d, hd⟩ ↦ ⟨max d K, (e.isGeneratedInDegreeLE_iff (le_max_right d K)).mpr
      (hd.mono (le_max_left d K))⟩⟩
+
 lemma TailIsoFrom.isFinitelyGenerated_of_lt {K : ℕ} (e : TailIsoFrom K M N)
     (hM : M.IsFinitelyGenerated) (hfin : ∀ n < K, Module.Finite R (N.obj n)) :
     N.IsFinitelyGenerated := by
@@ -609,14 +716,18 @@ def prod (M : FIModule.{u, v} R) (N : FIModule.{u, w} R) : FIModule.{u, max v w}
   ⟨fun n ↦ M.obj n × N.obj n, fun f ↦ LinearMap.prodMap (M.map f) (N.map f),
    fun n p ↦ Prod.ext (M.map_id n p.1) (N.map_id n p.2),
    fun g f p ↦ Prod.ext (M.map_comp g f p.1) (N.map_comp g f p.2)⟩
+
 lemma prod_obj (M : FIModule.{u, v} R) (N : FIModule.{u, w} R) (n : ℕ) :
     (M.prod N).obj n = (M.obj n × N.obj n) := rfl
+
 @[simp, grind =] lemma prod_map (M : FIModule.{u, v} R) (N : FIModule.{u, w} R)
     {m n : ℕ} (f : Fin m ↪ Fin n) (p : M.obj m × N.obj m) :
     (M.prod N).map f p = (M.map f p.1, N.map f p.2) := rfl
+
 lemma isFiniteDegree_prod {M : FIModule.{u, v} R} {N : FIModule.{u, w} R}
     (hM : M.IsFiniteDegree) (hN : N.IsFiniteDegree) : (M.prod N).IsFiniteDegree := fun n ↦ by
   have := hM n; have := hN n; exact (inferInstance : Module.Finite R (M.obj n × N.obj n))
+
 lemma isGeneratedInDegreeLE_prod {M : FIModule.{u, v} R} {N : FIModule.{u, w} R} {d₁ d₂ : ℕ}
     (hM : M.IsGeneratedInDegreeLE d₁) (hN : N.IsGeneratedInDegreeLE d₂) :
     (M.prod N).IsGeneratedInDegreeLE (max d₁ d₂) := fun n ↦ by
@@ -633,6 +744,7 @@ lemma isGeneratedInDegreeLE_prod {M : FIModule.{u, v} R} {N : FIModule.{u, w} R}
     exact ⟨m, hmd.trans (le_max_right d₁ d₂), f, (0, y₀), Prod.ext (map_zero (M.map f)) rfl⟩
   change (x, y) ∈ Submodule.span R s
   simpa only [Prod.mk_add_mk, add_zero, zero_add] using Submodule.add_mem _ h1 h2
+
 lemma isFinitelyGenerated_prod {M : FIModule.{u, v} R} {N : FIModule.{u, w} R}
     (hM : M.IsFinitelyGenerated) (hN : N.IsFinitelyGenerated) : (M.prod N).IsFinitelyGenerated := by
   rw [isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE] at hM hN ⊢
@@ -644,14 +756,18 @@ def directSum {ι : Type w} (F : ι → FIModule.{u, v} R) : FIModule.{u, max v 
   ⟨fun n ↦ ⨁ i, (F i).obj n, fun f ↦ DirectSum.lmap fun i ↦ (F i).map f,
    fun n x ↦ by ext i; exact (F i).map_id n (x i),
    fun g f x ↦ by ext i; exact (F i).map_comp g f (x i)⟩
+
 lemma directSum_obj {ι : Type w} (F : ι → FIModule.{u, v} R) (n : ℕ) :
     (directSum F).obj n = ⨁ i, (F i).obj n := rfl
+
 lemma directSum_map_def {ι : Type w} (F : ι → FIModule.{u, v} R) {m n : ℕ} (f : Fin m ↪ Fin n) :
     (directSum F).map f = DirectSum.lmap fun i ↦ (F i).map f := rfl
+
 lemma isFiniteDegree_directSum {ι : Type w} [Finite ι] {F : ι → FIModule.{u, v} R}
     (hF : ∀ i, (F i).IsFiniteDegree) : (directSum F).IsFiniteDegree := fun n ↦ by
   have : ∀ i, Module.Finite R ((F i).obj n) := fun i ↦ hF i n
   exact (inferInstance : Module.Finite R (⨁ i, (F i).obj n))
+
 lemma isGeneratedInDegreeLE_directSum {ι : Type w} {F : ι → FIModule.{u, v} R} {d : ℕ}
     (hF : ∀ i, (F i).IsGeneratedInDegreeLE d) : (directSum F).IsGeneratedInDegreeLE d := by
   classical
@@ -665,6 +781,7 @@ lemma isGeneratedInDegreeLE_directSum {ι : Type w} {F : ι → FIModule.{u, v} 
   rintro _ ⟨m, hmd, f, y₀, rfl⟩
   exact ⟨m, hmd, f, DirectSum.lof R ι (fun j ↦ (F j).obj m) i y₀,
     DirectSum.lmap_lof (fun j ↦ (F j).map f) i y₀⟩
+
 lemma isFinitelyGenerated_directSum {ι : Type w} [Finite ι] {F : ι → FIModule.{u, v} R}
     (hF : ∀ i, (F i).IsFinitelyGenerated) : (directSum F).IsFinitelyGenerated := by
   classical
@@ -702,13 +819,18 @@ def shift (k : ℕ) (M : FIModule.{u, v} R) : FIModule.{u, v} R :=
   ⟨fun n ↦ M.obj (n + k), fun f ↦ M.map (FISet.shiftEmb k f),
    fun _ _ ↦ by rw [FISet.shiftEmb_refl, M.map_id],
    fun _ _ _ ↦ by rw [FISet.shiftEmb_trans, M.map_comp]⟩
+
 lemma shift_obj (k : ℕ) (M : FIModule.{u, v} R) (n : ℕ) : (M.shift k).obj n = M.obj (n + k) := rfl
+
 @[simp, grind =] lemma shift_map (k : ℕ) (M : FIModule.{u, v} R) {m n : ℕ} (f : Fin m ↪ Fin n)
     (x : M.obj (m + k)) : (M.shift k).map f x = M.map (FISet.shiftEmb k f) x := rfl
+
 lemma finrank_shift (k : ℕ) (M : FIModule.{u, v} R) (n : ℕ) :
     Module.finrank R ((M.shift k).obj n) = Module.finrank R (M.obj (n + k)) := rfl
+
 lemma isFiniteDegree_shift (k : ℕ) {M : FIModule.{u, v} R} (hM : M.IsFiniteDegree) :
     (M.shift k).IsFiniteDegree := fun n ↦ hM (n + k)
+
 /-- Shifting preserves generation degree: if $M$ is generated in degree $\le d$, then so is
 `M.shift k`. -/
 theorem isGeneratedInDegreeLE_shift (k : ℕ) {M : FIModule.{u, v} R} {d : ℕ}
@@ -716,6 +838,7 @@ theorem isGeneratedInDegreeLE_shift (k : ℕ) {M : FIModule.{u, v} R} {d : ℕ}
   top_unique ((hM (n + k)).symm.le.trans (Submodule.span_mono fun _ ⟨m, hmd, f, x₀, hy⟩ ↦ by
     obtain ⟨s, hsm, g, h, htrans⟩ := exists_factor_shiftEmb k f
     exact ⟨s, hsm.trans hmd, g, M.map h x₀, by rw [shift_map, ← M.map_comp, htrans, hy]⟩))
+
 lemma isFinitelyGenerated_shift (k : ℕ) {M : FIModule.{u, v} R} (hM : M.IsFinitelyGenerated) :
     (M.shift k).IsFinitelyGenerated := by
   rw [isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE] at hM ⊢
@@ -744,9 +867,12 @@ noncomputable def linearize (X : FISet.{v}) : FIModule.{u, max u v} R where
       Finsupp.mapDomain (X.map g) (Finsupp.mapDomain (X.map f) x)
     rw [show X.map (f.trans g) = X.map g ∘ X.map f from funext (X.map_comp g f)]
     exact Finsupp.mapDomain_comp
+
 lemma linearize_obj (X : FISet.{v}) (n : ℕ) : (X.linearize R).obj n = (X.obj n →₀ R) := rfl
+
 lemma linearize_map_def (X : FISet.{v}) {m n : ℕ} (f : Fin m ↪ Fin n) :
     (X.linearize R).map f = Finsupp.lmapDomain R R (X.map f) := rfl
+
 @[simp, grind =] lemma linearize_map_single (X : FISet.{v}) {m n : ℕ} (f : Fin m ↪ Fin n)
     (x : X.obj m) (r : R) :
     (X.linearize R).map f (Finsupp.single x r) = Finsupp.single (X.map f x) r := by
@@ -763,15 +889,18 @@ noncomputable def linearizeHom {X : FISet.{v}} {Y : FISet.{w}} (φ : FISet.Hom X
       Finsupp.mapDomain (Y.map f) (Finsupp.mapDomain (φ.toFun _) x')
     rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
     exact congrArg (Finsupp.mapDomain · x') (funext (φ.naturality f))
+
 @[simp, grind =] lemma linearizeHom_single {X : FISet.{v}} {Y : FISet.{w}} (φ : FISet.Hom X Y)
     (n : ℕ) (x : X.obj n) (r : R) :
     (linearizeHom R φ).toFun n (Finsupp.single x r) = Finsupp.single (φ.toFun n x) r := by
   classical
   exact Finsupp.mapDomain_single
+
 @[simp] lemma linearizeHom_id (X : FISet.{v}) :
     linearizeHom R (FISet.Hom.id X) = FIModule.Hom.id (X.linearize R) := by
   ext n x; let x' : X.obj n →₀ R := x
   change Finsupp.mapDomain _root_.id x' = x'; exact Finsupp.mapDomain_id
+
 @[simp] lemma linearizeHom_comp {X : FISet.{v}} {Y : FISet.{w}} {Z : FISet.{z}}
     (ψ : FISet.Hom Y Z) (φ : FISet.Hom X Y) :
     linearizeHom R (ψ.comp φ) = (linearizeHom R ψ).comp (linearizeHom R φ) := by
@@ -785,6 +914,7 @@ noncomputable def linearizeIso {X : FISet.{v}} {Y : FISet.{w}} (e : FISet.Iso X 
     FIModule.Iso (X.linearize R) (Y.linearize R) where
   objEquiv n := Finsupp.mapDomain.linearEquiv R R (e.objEquiv n)
   naturality f x := (linearizeHom R e.toHom).naturality f x
+
 @[simp, grind =] lemma linearizeIso_single {X : FISet.{v}} {Y : FISet.{w}} (e : FISet.Iso X Y)
     (n : ℕ) (x : X.obj n) (r : R) :
     (linearizeIso R e).objEquiv n (Finsupp.single x r) = Finsupp.single (e.objEquiv n x) r := by
@@ -812,9 +942,11 @@ theorem finrank_linearize [Nontrivial R] (X : FISet.{v}) (n : ℕ) [Finite (X.ob
   have := Fintype.ofFinite (X.obj n)
   change Module.finrank R (X.obj n →₀ R) = Nat.card (X.obj n)
   rw [Module.finrank_finsupp_self, Nat.card_eq_fintype_card]
+
 lemma isFiniteDegree_linearize {X : FISet.{v}} (hX : X.IsFiniteDegree) :
     (X.linearize R).IsFiniteDegree := fun n ↦ by
   have := hX n; exact (inferInstance : Module.Finite R (X.obj n →₀ R))
+
 /-- Over any nontrivial commutative ring $R$, $R[X]$ has finite degrees iff $X$ does. -/
 theorem isFiniteDegree_linearize_iff [Nontrivial R] (X : FISet.{v}) :
     (X.linearize R).IsFiniteDegree ↔ X.IsFiniteDegree := by
@@ -829,6 +961,7 @@ theorem isFiniteDegree_linearize_iff [Nontrivial R] (X : FISet.{v}) :
       (fun _ _ _ ha ↦ Finsupp.support_smul.trans ha) hv
   exact hmem (Finsupp.single x (1 : R)) (by rw [hG]; trivial)
     (Finsupp.mem_support_iff.mpr (by simp))
+
 /-- Linearization preserves generation in degree $\le d$. -/
 theorem isGeneratedInDegreeLE_linearize {X : FISet.{v}} {d : ℕ}
     (hX : X.IsGeneratedInDegreeLE d) : (X.linearize R).IsGeneratedInDegreeLE d := by
@@ -838,6 +971,7 @@ theorem isGeneratedInDegreeLE_linearize {X : FISet.{v}} {d : ℕ}
     (fun _ _ ha hb ↦ Submodule.add_mem _ ha hb) fun y r ↦ ?_
   obtain ⟨m, hmd, f, x, rfl⟩ := hX n y
   exact Submodule.subset_span ⟨m, hmd, f, Finsupp.single x r, linearize_map_single R X f x r⟩
+
 /-- Over any nontrivial commutative ring $R$, $R[X]$ is generated in degree $\le d$ iff $X$ is. -/
 theorem isGeneratedInDegreeLE_linearize_iff [Nontrivial R] (X : FISet.{v}) (d : ℕ) :
     (X.linearize R).IsGeneratedInDegreeLE d ↔ X.IsGeneratedInDegreeLE d := by
@@ -856,12 +990,14 @@ theorem isGeneratedInDegreeLE_linearize_iff [Nontrivial R] (X : FISet.{v}) (d : 
       (fun _ _ _ hu a ha ↦ hu a (Finsupp.support_smul ha)) hv
   exact hsupp (Finsupp.single y (1 : R)) (by rw [hspan]; trivial) y
     (Finsupp.mem_support_iff.mpr (by simp))
+
 /-- Linearization preserves finite generation. -/
 theorem isFinitelyGenerated_linearize {X : FISet.{v}} (hX : X.IsFinitelyGenerated) :
     (X.linearize R).IsFinitelyGenerated := by
   rw [FIModule.isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE]
   exact ⟨isFiniteDegree_linearize R hX.1,
     let ⟨d, hd⟩ := hX.2; ⟨d, isGeneratedInDegreeLE_linearize R hd⟩⟩
+
 /-- Over any nontrivial commutative ring $R$, $R[X]$ is finitely generated iff $X$ is. -/
 theorem isFinitelyGenerated_linearize_iff [Nontrivial R] (X : FISet.{v}) :
     (X.linearize R).IsFinitelyGenerated ↔ X.IsFinitelyGenerated := by
@@ -880,11 +1016,14 @@ variable (R : Type u) [CommRing R]
 /-- The fundamental projective $\mathrm{FI}$-module $M(d) = R[\mathrm{Hom}_{\mathrm{FI}}(d, -)]$,
 linearizing `FISet.orderedTuple d`. -/
 noncomputable def freeMod (d : ℕ) : FIModule.{u, u} R := (FISet.orderedTuple d).linearize R
+
 lemma freeMod_obj (d n : ℕ) : (freeMod R d).obj n = ((Fin d ↪ Fin n) →₀ R) := rfl
+
 @[simp, grind =] lemma freeMod_map_single (d : ℕ) {m n : ℕ} (f : Fin m ↪ Fin n)
     (e : Fin d ↪ Fin m) (r : R) :
     (freeMod R d).map f (Finsupp.single e r) = Finsupp.single (e.trans f) r :=
   FISet.linearize_map_single R (FISet.orderedTuple d) f e r
+
 /-- Universal property of $M(d)$: $\mathrm{Hom}_{\mathrm{FI}}(M(d), M) \simeq_R M_d$. -/
 noncomputable def freeModHomEquiv (d : ℕ) (M : FIModule.{u, v} R) :
     Hom (freeMod R d) M ≃ₗ[R] M.obj d where
@@ -925,36 +1064,46 @@ noncomputable def freeModHomEquiv (d : ℕ) (M : FIModule.{u, v} R) :
     change (Finsupp.linearCombination R fun e : Fin d ↪ Fin d ↦ M.map e v)
       (Finsupp.single (Function.Embedding.refl (Fin d)) (1 : R)) = v
     rw [Finsupp.linearCombination_single, one_smul, M.map_id]
+
 @[simp, grind =] lemma freeModHomEquiv_apply (d : ℕ) (M : FIModule.{u, v} R)
     (φ : Hom (freeMod R d) M) :
     freeModHomEquiv R d M φ =
       φ.toFun d (Finsupp.single (Function.Embedding.refl (Fin d)) (1 : R)) := rfl
+
 @[simp, grind =] lemma freeModHomEquiv_symm_single (d : ℕ) (M : FIModule.{u, v} R) (v : M.obj d)
     (n : ℕ) (e : Fin d ↪ Fin n) (r : R) :
     ((freeModHomEquiv R d M).symm v).toFun n (Finsupp.single e r) = r • M.map e v := by
   change (Finsupp.linearCombination R fun e : Fin d ↪ Fin n ↦ M.map e v) (Finsupp.single e r) = _
   rw [Finsupp.linearCombination_single]
+
 /-- Over any nontrivial commutative ring $R$, the rank of $M(d)_n$ is $n^{\underline{d}}$. -/
 theorem finrank_freeMod [Nontrivial R] (d n : ℕ) :
     Module.finrank R ((freeMod R d).obj n) = n.descFactorial d := by
   have := FISet.isFiniteDegree_orderedTuple d n
   rw [freeMod, FISet.finrank_linearize, FISet.natCard_orderedTuple]
+
 lemma isGeneratedInDegreeLE_freeMod (d : ℕ) : (freeMod R d).IsGeneratedInDegreeLE d :=
   FISet.isGeneratedInDegreeLE_linearize R (FISet.isGeneratedInDegreeLE_orderedTuple d)
+
 lemma isFinitelyGenerated_freeMod (d : ℕ) : (freeMod R d).IsFinitelyGenerated :=
   FISet.isFinitelyGenerated_linearize R (FISet.isFinitelyGenerated_orderedTuple d)
 
 /-- The constant $\mathrm{FI}$-module at an $R$-module $V$ (`obj n = V`, transition maps `id`). -/
 def const (V : Type v) [AddCommGroup V] [Module R V] : FIModule.{u, v} R :=
   ⟨fun _ ↦ V, fun _ ↦ LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 lemma const_obj (V : Type v) [AddCommGroup V] [Module R V] (n : ℕ) : (const R V).obj n = V := rfl
+
 @[simp, grind =] lemma const_map (V : Type v) [AddCommGroup V] [Module R V]
     {m n : ℕ} (f : Fin m ↪ Fin n) (x : V) : (const R V).map f x = x := rfl
+
 lemma isGeneratedInDegreeLE_const (V : Type v) [AddCommGroup V] [Module R V] :
     (const R V).IsGeneratedInDegreeLE 0 := fun n ↦ eq_top_iff.mpr fun x _ ↦
   Submodule.subset_span ⟨0, le_refl 0, Fin.castLEEmb (Nat.zero_le n), x, rfl⟩
+
 lemma isFiniteDegree_const_iff (V : Type v) [AddCommGroup V] [Module R V] :
     (const R V).IsFiniteDegree ↔ Module.Finite R V := ⟨fun h ↦ h 0, fun h _ ↦ h⟩
+
 lemma isFinitelyGenerated_const_iff (V : Type v) [AddCommGroup V] [Module R V] :
     (const R V).IsFinitelyGenerated ↔ Module.Finite R V := by
   rw [isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE,
@@ -963,33 +1112,45 @@ lemma isFinitelyGenerated_const_iff (V : Type v) [AddCommGroup V] [Module R V] :
 
 /-- The zero $\mathrm{FI}$-module over $R$. -/
 def zero : FIModule.{u, u} R := const R PUnit.{u + 1}
+
 lemma zero_obj (n : ℕ) : (zero R).obj n = PUnit.{u + 1} := rfl
+
 lemma isFinitelyGenerated_zero : (zero R).IsFinitelyGenerated :=
   (isFinitelyGenerated_const_iff R PUnit.{u + 1}).mpr inferInstance
+
 /-- The trivial rank-$1$ constant $\mathrm{FI}$-module $n \mapsto R$. -/
 def constMod : FIModule.{u, u} R := const R R
+
 lemma constMod_obj (n : ℕ) : (constMod R).obj n = R := rfl
+
 /-- Over any nontrivial commutative ring $R$, the constant rank-$1$ module has rank $1$. -/
 theorem finrank_constMod [Nontrivial R] (n : ℕ) : Module.finrank R ((constMod R).obj n) = 1 :=
   Module.finrank_self R
+
 lemma isGeneratedInDegreeLE_constMod : (constMod R).IsGeneratedInDegreeLE 0 :=
   isGeneratedInDegreeLE_const R R
+
 lemma isFinitelyGenerated_constMod : (constMod R).IsFinitelyGenerated :=
   (isFinitelyGenerated_const_iff R R).mpr inferInstance
 
 /-- The standard permutation $\mathrm{FI}$-module $n \mapsto R[\mathrm{Fin}\,n]$. -/
 noncomputable def stdMod : FIModule.{u, u} R := FISet.fin.linearize R
+
 lemma stdMod_obj (n : ℕ) : (stdMod R).obj n = (Fin n →₀ R) := rfl
+
 /-- Over any nontrivial commutative ring $R$, the standard permutation module has rank $n$. -/
 theorem finrank_stdMod [Nontrivial R] (n : ℕ) : Module.finrank R ((stdMod R).obj n) = n := by
   have := FISet.isFiniteDegree_fin n; rw [stdMod, FISet.finrank_linearize, FISet.natCard_fin]
+
 lemma isGeneratedInDegreeLE_stdMod : (stdMod R).IsGeneratedInDegreeLE 1 :=
   FISet.isGeneratedInDegreeLE_linearize R FISet.isGeneratedInDegreeLE_fin
+
 /-- Over any nontrivial commutative ring $R$, `stdMod R` is not generated in degree $0$. -/
 theorem not_isGeneratedInDegreeLE_stdMod_zero [Nontrivial R] :
     ¬ (stdMod R).IsGeneratedInDegreeLE 0 := by
   rw [stdMod, FISet.isGeneratedInDegreeLE_linearize_iff]
   exact FISet.not_isGeneratedInDegreeLE_fin_zero
+
 lemma isFinitelyGenerated_stdMod : (stdMod R).IsFinitelyGenerated :=
   FISet.isFinitelyGenerated_linearize R FISet.isFinitelyGenerated_fin
 
@@ -1010,30 +1171,39 @@ def degZeroTorsion : FIModule.{u, u} R where
     | succ _ => cases k with
       | zero => cases m <;> rfl
       | succ _ => cases m with | zero => exact Fin.elim0 (f 0) | succ _ => rfl
+
 lemma degZeroTorsion_obj_zero : (degZeroTorsion R).obj 0 = R := rfl
+
 lemma degZeroTorsion_obj_succ (n : ℕ) : (degZeroTorsion R).obj (n + 1) = PUnit.{u + 1} := rfl
+
 /-- Over any nontrivial commutative ring $R$, `degZeroTorsion R` has rank $1$ at degree $0$. -/
 theorem finrank_degZeroTorsion_zero [Nontrivial R] :
     Module.finrank R ((degZeroTorsion R).obj 0) = 1 := Module.finrank_self R
+
 /-- Over any nontrivial commutative ring $R$, `degZeroTorsion R` has rank $0$ in positive
 degrees. -/
 theorem finrank_degZeroTorsion_succ [Nontrivial R] (n : ℕ) :
     Module.finrank R ((degZeroTorsion R).obj (n + 1)) = 0 := by
   change Module.finrank R PUnit.{u + 1} = 0
   exact Module.finrank_eq_zero_of_subsingleton R PUnit.{u + 1}
+
 lemma stepMap_degZeroTorsion_zero : (degZeroTorsion R).stepMap 0 = 0 := rfl
+
 lemma isGeneratedInDegreeLE_degZeroTorsion : (degZeroTorsion R).IsGeneratedInDegreeLE 0 := by
   rintro (_ | _)
   · exact eq_top_iff.mpr fun x _ ↦
       Submodule.subset_span ⟨0, le_refl 0, Function.Embedding.refl (Fin 0), x, rfl⟩
   · exact eq_top_iff.mpr fun x _ ↦ by
       rw [Subsingleton.elim (α := PUnit.{u + 1}) x 0]; exact Submodule.zero_mem _
+
 lemma isFiniteDegree_degZeroTorsion : (degZeroTorsion R).IsFiniteDegree := fun n ↦ by
   cases n with | zero => exact (inferInstance : Module.Finite R R)
                | succ _ => exact (inferInstance : Module.Finite R PUnit.{u + 1})
+
 lemma isFinitelyGenerated_degZeroTorsion : (degZeroTorsion R).IsFinitelyGenerated :=
   (isFinitelyGenerated_iff_isFiniteDegree_and_exists_isGeneratedInDegreeLE _).mpr
     ⟨isFiniteDegree_degZeroTorsion R, 0, isGeneratedInDegreeLE_degZeroTorsion R⟩
+
 /-- `degZeroTorsion R` is tail-isomorphic to `zero R` from degree $1$. -/
 def degZeroTorsionTailIsoZero : TailIsoFrom 1 (degZeroTorsion R) (zero R) where
   objEquiv {n} hn := match n, hn with | _ + 1, _ => LinearEquiv.refl R PUnit.{u + 1}
@@ -1046,10 +1216,12 @@ $2^n$. -/
 theorem finrank_linearize_powerset [Nontrivial R] (n : ℕ) :
     Module.finrank R ((FISet.powerset.linearize R).obj n) = 2 ^ n := by
   have := FISet.isFiniteDegree_powerset n; rw [FISet.finrank_linearize, FISet.natCard_powerset]
+
 /-- Over any nontrivial commutative ring $R$, $R[\mathcal{P}]$ is not generated in any degree. -/
 theorem not_isGeneratedInDegreeLE_linearize_powerset [Nontrivial R] (d : ℕ) :
     ¬ (FISet.powerset.linearize R).IsGeneratedInDegreeLE d := by
   rw [FISet.isGeneratedInDegreeLE_linearize_iff]; exact FISet.not_isGeneratedInDegreeLE_powerset d
+
 /-- Over any nontrivial commutative ring $R$, $R[\mathcal{P}]$ is not finitely generated. -/
 theorem not_isFinitelyGenerated_linearize_powerset [Nontrivial R] :
     ¬ (FISet.powerset.linearize R).IsFinitelyGenerated := by
@@ -1060,23 +1232,28 @@ section RationalWitnesses
 /-- Dimension witness over $\mathbb{Q}$: $\dim_{\mathbb{Q}}(\mathrm{constMod}_n) = 1$. -/
 theorem finrank_constMod_rat (n : ℕ) : Module.finrank ℚ ((constMod ℚ).obj n) = 1 :=
   finrank_constMod ℚ n
+
 /-- Dimension witness over $\mathbb{Q}$: $\dim_{\mathbb{Q}}(\mathrm{stdMod}_n) = n$. -/
 theorem finrank_stdMod_rat (n : ℕ) : Module.finrank ℚ ((stdMod ℚ).obj n) = n := finrank_stdMod ℚ n
+
 /-- Dimension witness over $\mathbb{Q}$: $\dim_{\mathbb{Q}}(M(2)_n) = n(n - 1)$. -/
 theorem finrank_freeMod_two_rat (n : ℕ) :
     Module.finrank ℚ ((freeMod ℚ 2).obj n) = n * (n - 1) := by
   rw [finrank_freeMod, Nat.descFactorial_succ, Nat.descFactorial_one, mul_comm]
+
 /-- Dimension witness over $\mathbb{Q}$:
 $\dim_{\mathbb{Q}}(\mathbb{Q}[\binom{\mathrm{Fin}\,n}{2}]) = n(n-1)/2$. -/
 theorem finrank_powersetCard_two_rat (n : ℕ) :
     Module.finrank ℚ (((FISet.powersetCard 2).linearize ℚ).obj n) = n * (n - 1) / 2 := by
   have := FISet.isFiniteDegree_powersetCard 2 n
   rw [FISet.finrank_linearize, FISet.natCard_powersetCard, Nat.choose_two_right]
+
 /-- Exponential dimension witness over $\mathbb{Q}$:
 $\dim_{\mathbb{Q}}(\mathbb{Q}[\mathcal{P}_n]) = 2^n$. -/
 theorem finrank_linearize_powerset_rat (n : ℕ) :
     Module.finrank ℚ ((FISet.powerset.linearize ℚ).obj n) = 2 ^ n :=
   finrank_linearize_powerset ℚ n
+
 /-- Non-finitely-generated $\mathrm{FI}$-module witness over $\mathbb{Q}$. -/
 theorem not_isFinitelyGenerated_linearize_powerset_rat :
     ¬ (FISet.powerset.linearize ℚ).IsFinitelyGenerated :=

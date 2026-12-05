@@ -49,12 +49,17 @@ def g2Len (μ : ℤ × ℤ) : ℤ := μ.1 + 2 * μ.2
 def g2LenNat (μ : ℕ × ℕ) : ℕ := μ.1 + 2 * μ.2
 
 @[simp] lemma g2Len_zero : g2Len (0, 0) = 0 := rfl
+
 lemma g2Len_add (μ ν : ℤ × ℤ) : g2Len (μ + ν) = g2Len μ + g2Len ν := by
   simp only [g2Len, Prod.fst_add, Prod.snd_add]; ring
+
 lemma g2Len_sub (μ ν : ℤ × ℤ) : g2Len (μ - ν) = g2Len μ - g2Len ν := by
   simp only [g2Len, Prod.fst_sub, Prod.snd_sub]; ring
+
 lemma g2Len_simpleRoot_zero : g2Len (g2SimpleRoot 0) = 0 := by rw [g2SimpleRoot_zero]; rfl
+
 lemma g2Len_simpleRoot_one : g2Len (g2SimpleRoot 1) = 1 := by rw [g2SimpleRoot_one]; rfl
+
 lemma g2Len_natPair (μ : ℕ × ℕ) :
     g2Len ((μ.1 : ℤ), (μ.2 : ℤ)) = (g2LenNat μ : ℤ) := by
   simp only [g2Len, g2LenNat, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]

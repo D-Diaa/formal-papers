@@ -83,17 +83,22 @@ open _root_.Zsqrtd
 /-- Ring map `ℤ√(n ^ 2 * d) →+* ℤ√d` sending `⟨x, y⟩ ↦ ⟨x, n * y⟩`. -/
 @[expose] def orderEmbedding (n d : ℤ) : ℤ√(n ^ 2 * d) →+* ℤ√d :=
   _root_.Zsqrtd.lift ⟨⟨0, n⟩, by rw [sq]; ext <;> simp; ring⟩
+
 /-- Coordinate action of `PaperLib.Zsqrtd.orderEmbedding n d` on `⟨x, y⟩`. -/
 @[simp, grind =] lemma orderEmbedding_apply (n d x y : ℤ) :
     orderEmbedding n d ⟨x, y⟩ = ⟨x, n * y⟩ := by ext <;> simp [orderEmbedding, mul_comm]
+
 /-- `PaperLib.Zsqrtd.orderEmbedding n d` preserves the real coordinate. -/
 @[simp] lemma re_orderEmbedding (n d : ℤ) (z : ℤ√(n ^ 2 * d)) :
     (orderEmbedding n d z).re = z.re := by cases z; simp
+
 /-- `PaperLib.Zsqrtd.orderEmbedding n d` scales the imaginary coordinate by $n$. -/
 @[simp] lemma im_orderEmbedding (n d : ℤ) (z : ℤ√(n ^ 2 * d)) :
     (orderEmbedding n d z).im = n * z.im := by cases z; simp
+
 /-- Image of the radical generator $\sqrt{n^2 d}$ under `PaperLib.Zsqrtd.orderEmbedding n d`. -/
 @[simp] lemma orderEmbedding_sqrtd (n d : ℤ) : orderEmbedding n d sqrtd = ⟨0, n⟩ := by ext <;> simp
+
 /-- `PaperLib.Zsqrtd.orderEmbedding n d` preserves the algebraic norm. -/
 @[simp] lemma norm_orderEmbedding (n d : ℤ) (z : ℤ√(n ^ 2 * d)) :
     (orderEmbedding n d z).norm = z.norm := by
@@ -323,28 +328,36 @@ theorem four_mul_norm (hd : d % 4 = 1) (z : OmegaOrder n d) :
 /-- When $d \equiv 1 \pmod 4$, $\omega \in \mathrm{OmegaOrder}\,n\,d$ has norm $n^2(1-d)/4$. -/
 theorem norm_omega (hd : d % 4 = 1) :
     (ω : OmegaOrder n d).norm = n ^ 2 * ((1 - d) / 4) := by rw [norm_eq hd]; simp
+
 /-- Canonical $\mathbb{Z}$-algebra embedding $\mathbb{Z}[n\omega_d] \to \mathbb{Z}[\omega_d]$. -/
 @[expose] def toMaximal (n d : ℤ) : OmegaOrder n d →ₐ[ℤ] OmegaOrder 1 d :=
   changeGenerator (1 ^ 2 * ((d - 1) / 4)) 1 n 0 (by ring) (by ring)
+
 /-- Coordinate formula for `OmegaOrder.toMaximal`. -/
 @[simp, grind =] lemma toMaximal_apply (n d x y : ℤ) : toMaximal n d ⟨x, y⟩ = ⟨x, n * y⟩ := by
   rw [← re_smul_add_im_smul ⟨x, y⟩, map_add, map_smul, map_smul, map_one, toMaximal,
     changeGenerator_omega]
   ext <;> simp [mul_comm]
+
 /-- `OmegaOrder.toMaximal` preserves the real coordinate. -/
 @[simp] lemma re_toMaximal (n d : ℤ) (z : OmegaOrder n d) : (toMaximal n d z).re = z.re := by
   cases z; simp
+
 /-- `OmegaOrder.toMaximal` multiplies the imaginary coordinate by $n$. -/
 @[simp] lemma im_toMaximal (n d : ℤ) (z : OmegaOrder n d) : (toMaximal n d z).im = n * z.im := by
   cases z; simp
+
 /-- `OmegaOrder.toMaximal` sends the generator $\omega$ to $\langle 0, n \rangle$. -/
 @[simp] lemma toMaximal_omega (n d : ℤ) : toMaximal n d ω = ⟨0, n⟩ := by ext <;> simp
+
 /-- `OmegaOrder.toMaximal` preserves the quadratic norm. -/
 @[simp] lemma norm_toMaximal (n d : ℤ) (z : OmegaOrder n d) : (toMaximal n d z).norm = z.norm := by
   simp only [norm_def, re_toMaximal, im_toMaximal]; ring
+
 /-- For $n \ne 0$, `OmegaOrder.toMaximal n d` is injective. -/
 theorem toMaximal_injective {n : ℤ} (d : ℤ) (hn : n ≠ 0) : Function.Injective (toMaximal n d) :=
   changeGenerator_injective _ _ n 0 (by ring) (by ring) (IsRegular.of_ne_zero hn)
+
 /-- For $n \ge 0$, `OmegaOrder.toMaximal n d` is surjective if and only if $n = 1$. -/
 theorem toMaximal_surjective_iff (d : ℤ) {n : ℤ} (hn : 0 ≤ n) :
     Function.Surjective (toMaximal n d) ↔ n = 1 :=
@@ -354,12 +367,15 @@ theorem toMaximal_surjective_iff (d : ℤ) {n : ℤ} (hn : 0 ≤ n) :
 /-- When $n \ne 0$, $d < 0$, and $d \equiv 1 \pmod 4$, `OmegaOrder n d` has no zero divisors. -/
 theorem noZeroDivisors (hn : n ≠ 0) (hd0 : d < 0) (hd : d % 4 = 1) :
     NoZeroDivisors (OmegaOrder n d) := noZeroDivisors_of_discr_neg (discr_neg hn hd0 hd)
+
 /-- When $n \ne 0$, $d < 0$, and $d \equiv 1 \pmod 4$, `OmegaOrder n d` is an integral domain. -/
 theorem isDomain (hn : n ≠ 0) (hd0 : d < 0) (hd : d % 4 = 1) :
     IsDomain (OmegaOrder n d) := isDomain_of_discr_neg (discr_neg hn hd0 hd)
+
 /-- When $n \ne 0$, $d < 0$, and $d \equiv 1 \pmod 4$, `OmegaOrder n d` is a `WfDvdMonoid`. -/
 theorem wfDvdMonoid (hn : n ≠ 0) (hd0 : d < 0) (hd : d % 4 = 1) :
     WfDvdMonoid (OmegaOrder n d) := wfDvdMonoid_of_discr_neg (discr_neg hn hd0 hd)
+
 /-- In `OmegaOrder n d` ($n \ne 0, d < 0, d \equiv 1 \pmod 4$), $m \ne \pm 1$ is a nonunit. -/
 theorem not_isUnit_intCast (hn : n ≠ 0) (hd0 : d < 0) (hd : d % 4 = 1) {m : ℤ}
     (hm1 : m ≠ 1) (hm2 : m ≠ -1) : ¬ IsUnit (m : OmegaOrder n d) := by
@@ -404,111 +420,145 @@ private lemma norm_quadRingEquivZsqrtdOfEq {a b d : ℤ} (ha : a = d) (hb : b = 
 /-- For $d \equiv 1 \pmod 4$, `ImaginaryOrder n d` is `ℤ`-isomorphic to `OmegaOrder n d`. -/
 def equivOmega (n : ℤ) {d : ℤ} (hd : d % 4 = 1) : ImaginaryOrder n d ≃ₐ[ℤ] OmegaOrder n d :=
   quadAlgEquivOfEq (by simp [hd]) (by simp [hd])
+
 /-- Coordinate formula for `ImaginaryOrder.equivOmega`. -/
 @[simp, grind =] lemma equivOmega_apply (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (x y : ℤ) :
     equivOmega n hd ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- Coordinate formula for `(ImaginaryOrder.equivOmega n hd).symm`. -/
 @[simp, grind =] lemma equivOmega_symm_apply (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (x y : ℤ) :
     (equivOmega n hd).symm ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- `ImaginaryOrder.equivOmega` preserves the real coordinate. -/
 @[simp] lemma re_equivOmega (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (z : ImaginaryOrder n d) :
     (equivOmega n hd z).re = z.re := by rfl
+
 /-- `ImaginaryOrder.equivOmega` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivOmega (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (z : ImaginaryOrder n d) :
     (equivOmega n hd z).im = z.im := by rfl
+
 /-- `(ImaginaryOrder.equivOmega n hd).symm` preserves the real coordinate. -/
 @[simp] lemma re_equivOmega_symm (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (w : OmegaOrder n d) :
     ((equivOmega n hd).symm w).re = w.re := by rfl
+
 /-- `(ImaginaryOrder.equivOmega n hd).symm` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivOmega_symm (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (w : OmegaOrder n d) :
     ((equivOmega n hd).symm w).im = w.im := by rfl
+
 /-- `ImaginaryOrder.equivOmega` preserves the quadratic norm. -/
 @[simp] lemma norm_equivOmega (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (z : ImaginaryOrder n d) :
     (equivOmega n hd z).norm = z.norm := norm_quadAlgEquivOfEq _ _ z
+
 /-- `(ImaginaryOrder.equivOmega n hd).symm` preserves the quadratic norm. -/
 @[simp] lemma norm_equivOmega_symm (n : ℤ) {d : ℤ} (hd : d % 4 = 1) (w : OmegaOrder n d) :
     ((equivOmega n hd).symm w).norm = w.norm := by
   rw [← norm_equivOmega n hd, AlgEquiv.apply_symm_apply]
+
 /-- When $d \equiv 1 \pmod 4$, `ImaginaryOrder 1 d` is $\mathbb{Z}$-algebra isomorphic to
 `QuadraticAlgebra ℤ ((d - 1) / 4) 1`. -/
 def equivModelOfModFourEqOne {d : ℤ} (hd : d % 4 = 1) :
     ImaginaryOrder 1 d ≃ₐ[ℤ] QuadraticAlgebra ℤ ((d - 1) / 4) 1 :=
   quadAlgEquivOfEq (by simp [hd]) (by simp [hd])
+
 /-- Coordinate formula for `ImaginaryOrder.equivModelOfModFourEqOne`. -/
 @[simp, grind =] lemma equivModelOfModFourEqOne_apply {d : ℤ} (hd : d % 4 = 1) (x y : ℤ) :
     equivModelOfModFourEqOne hd ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- Coordinate formula for `(ImaginaryOrder.equivModelOfModFourEqOne hd).symm`. -/
 @[simp, grind =] lemma equivModelOfModFourEqOne_symm_apply {d : ℤ} (hd : d % 4 = 1) (x y : ℤ) :
     (equivModelOfModFourEqOne hd).symm ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- `ImaginaryOrder.equivModelOfModFourEqOne` preserves the quadratic norm. -/
 @[simp] lemma norm_equivModelOfModFourEqOne {d : ℤ} (hd : d % 4 = 1) (z : ImaginaryOrder 1 d) :
     (equivModelOfModFourEqOne hd z).norm = z.norm := norm_quadAlgEquivOfEq _ _ z
+
 /-- When $d \not\equiv 1 \pmod 4$, `ImaginaryOrder 1 d` is $\mathbb{Z}$-algebra isomorphic to
 `QuadraticAlgebra ℤ d 0`. -/
 def equivModelOfModFourNeOne {d : ℤ} (hd : d % 4 ≠ 1) :
     ImaginaryOrder 1 d ≃ₐ[ℤ] QuadraticAlgebra ℤ d 0 :=
   quadAlgEquivOfEq (by simp [hd]) (by simp [hd])
+
 /-- Coordinate formula for `ImaginaryOrder.equivModelOfModFourNeOne`. -/
 @[simp, grind =] lemma equivModelOfModFourNeOne_apply {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     equivModelOfModFourNeOne hd ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- Coordinate formula for `(ImaginaryOrder.equivModelOfModFourNeOne hd).symm`. -/
 @[simp, grind =] lemma equivModelOfModFourNeOne_symm_apply {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     (equivModelOfModFourNeOne hd).symm ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- `ImaginaryOrder.equivModelOfModFourNeOne` preserves the quadratic norm. -/
 @[simp] lemma norm_equivModelOfModFourNeOne {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder 1 d) :
     (equivModelOfModFourNeOne hd z).norm = z.norm := norm_quadAlgEquivOfEq _ _ z
+
 /-- When $d \not\equiv 1 \pmod 4$, `ImaginaryOrder n d` is ring-isomorphic to `ℤ√(n ^ 2 * d)`. -/
 def equivZsqrtd (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) : ImaginaryOrder n d ≃+* ℤ√(n ^ 2 * d) :=
   quadRingEquivZsqrtdOfEq (by simp [hd]) (by simp [hd])
+
 /-- Coordinate formula for `ImaginaryOrder.equivZsqrtd`. -/
 @[simp, grind =] lemma equivZsqrtd_apply (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     equivZsqrtd n hd ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- Coordinate formula for `(ImaginaryOrder.equivZsqrtd n hd).symm`. -/
 @[simp, grind =] lemma equivZsqrtd_symm_apply (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     (equivZsqrtd n hd).symm ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- `ImaginaryOrder.equivZsqrtd` preserves the real coordinate. -/
 @[simp] lemma re_equivZsqrtd (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder n d) :
     (equivZsqrtd n hd z).re = z.re := by rfl
+
 /-- `ImaginaryOrder.equivZsqrtd` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivZsqrtd (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder n d) :
     (equivZsqrtd n hd z).im = z.im := by rfl
+
 /-- `(ImaginaryOrder.equivZsqrtd n hd).symm` preserves the real coordinate. -/
 @[simp] lemma re_equivZsqrtd_symm (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√(n ^ 2 * d)) :
     ((equivZsqrtd n hd).symm w).re = w.re := by rfl
+
 /-- `(ImaginaryOrder.equivZsqrtd n hd).symm` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivZsqrtd_symm (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√(n ^ 2 * d)) :
     ((equivZsqrtd n hd).symm w).im = w.im := by rfl
+
 /-- `ImaginaryOrder.equivZsqrtd` preserves the quadratic norm. -/
 @[simp] lemma norm_equivZsqrtd (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder n d) :
     (equivZsqrtd n hd z).norm = z.norm := norm_quadRingEquivZsqrtdOfEq _ _ z
+
 /-- `(ImaginaryOrder.equivZsqrtd n hd).symm` preserves the quadratic norm. -/
 @[simp] lemma norm_equivZsqrtd_symm (n : ℤ) {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√(n ^ 2 * d)) :
     ((equivZsqrtd n hd).symm w).norm = w.norm := by
   rw [← norm_equivZsqrtd n hd, RingEquiv.apply_symm_apply]
+
 /-- When $d \not\equiv 1 \pmod 4$, `ImaginaryOrder 1 d` is canonically ring-isomorphic to `ℤ√d`. -/
 def equivMaximalZsqrtd {d : ℤ} (hd : d % 4 ≠ 1) : ImaginaryOrder 1 d ≃+* ℤ√d :=
   quadRingEquivZsqrtdOfEq (by simp [hd]) (by simp [hd])
+
 /-- Coordinate formula for `ImaginaryOrder.equivMaximalZsqrtd`. -/
 @[simp, grind =] lemma equivMaximalZsqrtd_apply {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     equivMaximalZsqrtd hd ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- Coordinate formula for `(ImaginaryOrder.equivMaximalZsqrtd hd).symm`. -/
 @[simp, grind =] lemma equivMaximalZsqrtd_symm_apply {d : ℤ} (hd : d % 4 ≠ 1) (x y : ℤ) :
     (equivMaximalZsqrtd hd).symm ⟨x, y⟩ = ⟨x, y⟩ := by rfl
+
 /-- `ImaginaryOrder.equivMaximalZsqrtd` preserves the real coordinate. -/
 @[simp] lemma re_equivMaximalZsqrtd {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder 1 d) :
     (equivMaximalZsqrtd hd z).re = z.re := by rfl
+
 /-- `ImaginaryOrder.equivMaximalZsqrtd` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivMaximalZsqrtd {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder 1 d) :
     (equivMaximalZsqrtd hd z).im = z.im := by rfl
+
 /-- `(ImaginaryOrder.equivMaximalZsqrtd hd).symm` preserves the real coordinate. -/
 @[simp] lemma re_equivMaximalZsqrtd_symm {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√d) :
     ((equivMaximalZsqrtd hd).symm w).re = w.re := by rfl
+
 /-- `(ImaginaryOrder.equivMaximalZsqrtd hd).symm` preserves the imaginary coordinate. -/
 @[simp] lemma im_equivMaximalZsqrtd_symm {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√d) :
     ((equivMaximalZsqrtd hd).symm w).im = w.im := by rfl
+
 /-- `ImaginaryOrder.equivMaximalZsqrtd` preserves the quadratic norm. -/
 @[simp] lemma norm_equivMaximalZsqrtd {d : ℤ} (hd : d % 4 ≠ 1) (z : ImaginaryOrder 1 d) :
     (equivMaximalZsqrtd hd z).norm = z.norm := norm_quadRingEquivZsqrtdOfEq _ _ z
+
 /-- `(ImaginaryOrder.equivMaximalZsqrtd hd).symm` preserves the quadratic norm. -/
 @[simp] lemma norm_equivMaximalZsqrtd_symm {d : ℤ} (hd : d % 4 ≠ 1) (w : ℤ√d) :
     ((equivMaximalZsqrtd hd).symm w).norm = w.norm := by
@@ -518,19 +568,24 @@ def equivMaximalZsqrtd {d : ℤ} (hd : d % 4 ≠ 1) : ImaginaryOrder 1 d ≃+* �
 @[expose] def toMaximal (n d : ℤ) : ImaginaryOrder n d →ₐ[ℤ] ImaginaryOrder 1 d :=
   changeGenerator (if d % 4 = 1 then 1 ^ 2 * ((d - 1) / 4) else 1 ^ 2 * d)
     (if d % 4 = 1 then 1 else 0) n 0 (by split_ifs <;> ring) (by split_ifs <;> ring)
+
 /-- Coordinate formula for `ImaginaryOrder.toMaximal`. -/
 @[simp, grind =] lemma toMaximal_apply (n d x y : ℤ) : toMaximal n d ⟨x, y⟩ = ⟨x, n * y⟩ := by
   rw [← re_smul_add_im_smul ⟨x, y⟩, map_add, map_smul, map_smul, map_one, toMaximal,
     changeGenerator_omega]
   ext <;> simp [mul_comm]
+
 /-- `ImaginaryOrder.toMaximal` preserves the real coordinate. -/
 @[simp] lemma re_toMaximal (n d : ℤ) (z : ImaginaryOrder n d) : (toMaximal n d z).re = z.re := by
   cases z; simp
+
 /-- `ImaginaryOrder.toMaximal` multiplies the imaginary coordinate by $n$. -/
 @[simp] lemma im_toMaximal (n d : ℤ) (z : ImaginaryOrder n d) :
     (toMaximal n d z).im = n * z.im := by cases z; simp
+
 /-- `ImaginaryOrder.toMaximal` sends the generator $\omega$ to $\langle 0, n \rangle$. -/
 @[simp] lemma toMaximal_omega (n d : ℤ) : toMaximal n d ω = ⟨0, n⟩ := by ext <;> simp
+
 /-- `ImaginaryOrder.toMaximal` preserves the quadratic norm. -/
 @[simp] lemma norm_toMaximal (n d : ℤ) (z : ImaginaryOrder n d) :
     (toMaximal n d z).norm = z.norm := by
@@ -558,24 +613,31 @@ theorem discr_neg (hn : n ≠ 0) (hd0 : d < 0) : discr
 /-- When $n \ne 0$ and $d < 0$, every element of `ImaginaryOrder n d` has nonnegative norm. -/
 theorem norm_nonneg (hn : n ≠ 0) (hd0 : d < 0) (z : ImaginaryOrder n d) : 0 ≤ z.norm :=
   norm_nonneg_of_discr_nonpos (discr_neg hn hd0).le z
+
 /-- When $n \ne 0$ and $d < 0$, $N(z) = 0$ in `ImaginaryOrder n d` iff $z = 0$. -/
 theorem norm_eq_zero_iff (hn : n ≠ 0) (hd0 : d < 0) (z : ImaginaryOrder n d) :
     z.norm = 0 ↔ z = 0 := norm_eq_zero_iff_of_discr_neg (discr_neg hn hd0) z
+
 /-- When $n \ne 0$ and $d < 0$, $0 < N(z)$ in `ImaginaryOrder n d` iff $z \ne 0$. -/
 theorem norm_pos_iff (hn : n ≠ 0) (hd0 : d < 0) (z : ImaginaryOrder n d) :
     0 < z.norm ↔ z ≠ 0 := norm_pos_iff_of_discr_neg (discr_neg hn hd0) z
+
 /-- When $n \ne 0$ and $d < 0$, $z \in (\mathrm{ImaginaryOrder}\,n\,d)^\times$ iff $N(z) = 1$. -/
 theorem isUnit_iff_norm_eq_one (hn : n ≠ 0) (hd0 : d < 0) (z : ImaginaryOrder n d) :
     IsUnit z ↔ z.norm = 1 := isUnit_iff_norm_eq_one_of_discr_nonpos (discr_neg hn hd0).le z
+
 /-- When $n \ne 0$ and $d < 0$, a nonzero $z$ satisfies $1 < N(z)$ iff $z$ is not a unit. -/
 theorem one_lt_norm_iff (hn : n ≠ 0) (hd0 : d < 0) {z : ImaginaryOrder n d} (hz : z ≠ 0) :
     1 < z.norm ↔ ¬ IsUnit z := one_lt_norm_iff_of_discr_neg (discr_neg hn hd0) hz
+
 /-- When $n \ne 0$ and $d < 0$, `ImaginaryOrder n d` has no zero divisors. -/
 theorem noZeroDivisors (hn : n ≠ 0) (hd0 : d < 0) : NoZeroDivisors (ImaginaryOrder n d) :=
   noZeroDivisors_of_discr_neg (discr_neg hn hd0)
+
 /-- When $n \ne 0$ and $d < 0$, `ImaginaryOrder n d` is an integral domain. -/
 theorem isDomain (hn : n ≠ 0) (hd0 : d < 0) : IsDomain (ImaginaryOrder n d) :=
   isDomain_of_discr_neg (discr_neg hn hd0)
+
 /-- When $n \ne 0$ and $d < 0$, `DvdNotUnit x y` into $y \ne 0$ implies $|N(x)| < |N(y)|$. -/
 theorem natAbs_norm_lt_of_dvdNotUnit (hn : n ≠ 0) (hd0 : d < 0)
     {x y : ImaginaryOrder n d} (hy : y ≠ 0) (h : DvdNotUnit x y) : x.norm.natAbs < y.norm.natAbs :=
@@ -584,6 +646,7 @@ theorem natAbs_norm_lt_of_dvdNotUnit (hn : n ≠ 0) (hd0 : d < 0)
 /-- When $n \ne 0$ and $d < 0$, `ImaginaryOrder n d` is a `WfDvdMonoid`. -/
 theorem wfDvdMonoid (hn : n ≠ 0) (hd0 : d < 0) : WfDvdMonoid (ImaginaryOrder n d) :=
   wfDvdMonoid_of_discr_neg (discr_neg hn hd0)
+
 /-- In `ImaginaryOrder n d` ($n \ne 0, d < 0$), any integer $m \ne \pm 1$ casts to a nonunit. -/
 theorem not_isUnit_intCast (hn : n ≠ 0) (hd0 : d < 0) {m : ℤ} (hm1 : m ≠ 1) (hm2 : m ≠ -1) :
     ¬ IsUnit (m : ImaginaryOrder n d) := by
@@ -616,29 +679,40 @@ theorem classNumber_eq_one_iff_uniqueFactorizationMonoid
 
 /-- Constant-term parameter $A_d$ presenting $\mathcal{O}_{1,d}$ over $\mathbb{Z}$. -/
 @[expose] def paramA (d : ℤ) : ℤ := if d % 4 = 1 then (d - 1) / 4 else d
+
 /-- When $d \equiv 1 \pmod 4$, `paramA d = (d - 1) / 4`. -/
 @[simp] lemma paramA_of_mod_four_eq_one (hd : d % 4 = 1) : paramA d = (d - 1) / 4 := by
   simp [paramA, hd]
+
 /-- When $d \not\equiv 1 \pmod 4$, `paramA d = d`. -/
 @[simp] lemma paramA_of_mod_four_ne_one (hd : d % 4 ≠ 1) : paramA d = d := by simp [paramA, hd]
+
 /-- Linear-term parameter $B_d \in \{0, 1\}$ presenting $\mathcal{O}_{1,d}$ over $\mathbb{Z}$. -/
 @[expose] def paramB (d : ℤ) : ℤ := if d % 4 = 1 then 1 else 0
+
 /-- When $d \equiv 1 \pmod 4$, `paramB d = 1`. -/
 @[simp] lemma paramB_of_mod_four_eq_one (hd : d % 4 = 1) : paramB d = 1 := by simp [paramB, hd]
+
 /-- When $d \not\equiv 1 \pmod 4$, `paramB d = 0`. -/
 @[simp] lemma paramB_of_mod_four_ne_one (hd : d % 4 ≠ 1) : paramB d = 0 := by simp [paramB, hd]
+
 /-- Absolute field discriminant $|\Delta_d|$ ($-d$ if $d \equiv 1 \pmod 4$, else $-4d$). -/
 @[expose] def absDiscr (d : ℤ) : ℤ := if d % 4 = 1 then -d else -4 * d
+
 /-- When $d \equiv 1 \pmod 4$, `absDiscr d = -d`. -/
 @[simp] lemma absDiscr_of_mod_four_eq_one (hd : d % 4 = 1) : absDiscr d = -d := by
   simp [absDiscr, hd]
+
 /-- When $d \not\equiv 1 \pmod 4$, `absDiscr d = -4 * d`. -/
 @[simp] lemma absDiscr_of_mod_four_ne_one (hd : d % 4 ≠ 1) : absDiscr d = -4 * d := by
   simp [absDiscr, hd]
+
 /-- Generator norm $\mathcal{N}_d(r) = N(r + \xi_d) = r^2 + B_d r - A_d$ in `ImaginaryOrder 1 d`. -/
 @[expose] def normGen (d r : ℤ) : ℤ := r ^ 2 + paramB d * r - paramA d
+
 /-- Definitional formula for `PaperLib.QuadraticAlgebra.ImaginaryOrder.normGen`. -/
 lemma normGen_def (d r : ℤ) : normGen d r = r ^ 2 + paramB d * r - paramA d := rfl
+
 /-- In `ImaginaryOrder 1 d`, the norm of `⟨r, 1⟩` equals `normGen d r`. -/
 @[simp] theorem norm_mk_one_eq_normGen (d r : ℤ) :
     (⟨r, 1⟩ : ImaginaryOrder 1 d).norm = normGen d r := by
@@ -663,6 +737,7 @@ theorem star_mk_one_eq_neg (d r : ℤ) :
 /-- Conjugate symmetry `normGen d (-r - paramB d) = normGen d r`. -/
 @[simp] theorem normGen_neg_sub_paramB (d r : ℤ) :
     normGen d (-r - paramB d) = normGen d r := by rw [normGen_def, normGen_def]; ring
+
 /-- In `ImaginaryOrder 1 d`, $\langle r, 1 \rangle + \overline{\langle r, 1 \rangle} = 2r + B_d$. -/
 theorem mk_one_add_star_mk_one (d r : ℤ) :
     (⟨r, 1⟩ : ImaginaryOrder 1 d) + star (⟨r, 1⟩ : ImaginaryOrder 1 d) =
@@ -690,6 +765,7 @@ theorem four_mul_norm_one_eq (d : ℤ) (z : ImaginaryOrder 1 d) :
 /-- For $d < 0$, `absDiscr d > 0`. -/
 theorem absDiscr_pos (hd0 : d < 0) : 0 < absDiscr d := by
   by_cases hd : d % 4 = 1 <;> simp only [absDiscr, hd, ↓reduceIte] <;> omega
+
 /-- For $d < 0$ and any $r \in \mathbb{Z}$, `normGen d r > 0`. -/
 theorem normGen_pos (hd0 : d < 0) (r : ℤ) : 0 < normGen d r := by
   linarith [four_mul_normGen_eq d r, sq_nonneg (2 * r + paramB d), absDiscr_pos hd0]
@@ -704,6 +780,7 @@ section NormBoundsAndInertPrimes
 
 private lemma int_two_le_of_prime_of_pos {p : ℤ} (hp : Prime p) (hp0 : 0 < p) : 2 ≤ p := by
   have := (Int.prime_iff_natAbs_prime.mp hp).two_le; omega
+
 private lemma mul_self_ne_of_prime {M : Type*} [CommMonoidWithZero M] [IsCancelMulZero M]
     (x : M) {p : M} (hp : Prime p) : x * x ≠ p := fun h ↦
   have hu : IsUnit x := (hp.irreducible.isUnit_or_isUnit h.symm).elim id id
@@ -759,6 +836,7 @@ theorem re_sq_sub_self_le_norm_of_im_ne_zero (hd : d < 0) {z : ℤ√d} (hy : z.
 /-- For $d < 0$ and $z \in \mathbb{Z}[\sqrt{d}]$, $\mathrm{im}(z) \ne 0$ implies $-d \le N(z)$. -/
 theorem neg_le_norm_of_im_ne_zero (hd : d < 0) {z : ℤ√d} (hy : z.im ≠ 0) : -d ≤ z.norm := by
   linarith [re_sq_sub_self_le_norm_of_im_ne_zero hd hy, sq_nonneg z.re]
+
 /-- For $d \le -2$, every $z \in \mathbb{Z}[\sqrt{d}]$ with $\mathrm{im}(z) \ne 0$ is a nonunit. -/
 theorem not_isUnit_of_im_ne_zero (hd : d ≤ -2) {z : ℤ√d} (hy : z.im ≠ 0) : ¬ IsUnit z := by
   rw [← norm_eq_one_iff' (by omega : d ≤ 0)]

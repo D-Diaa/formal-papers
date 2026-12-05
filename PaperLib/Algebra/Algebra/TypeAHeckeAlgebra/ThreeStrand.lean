@@ -73,12 +73,15 @@ theorem stdMatrixZero_def (q : Rˣ) : stdMatrixZero q = Matrix.of fun
 /-- The `(0, 0)`-entry of `stdMatrixZero q` is `q`. -/
 @[simp, grind =] theorem stdMatrixZero_apply_zero_zero (q : Rˣ) :
     stdMatrixZero q 0 0 = q := by rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixZero q` is `1`. -/
 @[simp, grind =] theorem stdMatrixZero_apply_zero_one (q : Rˣ) :
     stdMatrixZero q 0 1 = 1 := by rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixZero q` is `0`. -/
 @[simp, grind =] theorem stdMatrixZero_apply_one_zero (q : Rˣ) :
     stdMatrixZero q 1 0 = 0 := by rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixZero q` is `-q⁻¹`. -/
 @[simp, grind =] theorem stdMatrixZero_apply_one_one (q : Rˣ) :
     stdMatrixZero q 1 1 = -(↑q⁻¹ : R) := by rfl
@@ -96,12 +99,15 @@ theorem stdMatrixOne_def (q : Rˣ) : stdMatrixOne q = Matrix.of fun
 /-- The `(0, 0)`-entry of `stdMatrixOne q` is `-q⁻¹`. -/
 @[simp, grind =] theorem stdMatrixOne_apply_zero_zero (q : Rˣ) :
     stdMatrixOne q 0 0 = -(↑q⁻¹ : R) := by rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixOne q` is `0`. -/
 @[simp, grind =] theorem stdMatrixOne_apply_zero_one (q : Rˣ) :
     stdMatrixOne q 0 1 = 0 := by rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixOne q` is `1`. -/
 @[simp, grind =] theorem stdMatrixOne_apply_one_zero (q : Rˣ) :
     stdMatrixOne q 1 0 = 1 := by rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixOne q` is `q`. -/
 @[simp, grind =] theorem stdMatrixOne_apply_one_one (q : Rˣ) :
     stdMatrixOne q 1 1 = q := by rfl
@@ -178,6 +184,7 @@ theorem threeStrandStdRep_def (q : Rˣ) : threeStrandStdRep q =
 /-- `threeStrandStdRep q` maps the first generator `T q 0` to `stdMatrixZero q`. -/
 @[simp, grind =] theorem threeStrandStdRep_T_zero (q : Rˣ) :
     threeStrandStdRep q (T q 0) = stdMatrixZero q := by rw [threeStrandStdRep_def, lift_T]; rfl
+
 /-- `threeStrandStdRep q` maps the second generator `T q 1` to `stdMatrixOne q`. -/
 @[simp, grind =] theorem threeStrandStdRep_T_one (q : Rˣ) :
     threeStrandStdRep q (T q 1) = stdMatrixOne q := by rw [threeStrandStdRep_def, lift_T]; rfl
@@ -490,10 +497,12 @@ theorem wedderburnHomThree_apply (q : Rˣ) (x : TypeAHeckeAlgebra R q 3) :
 @[simp, grind =] theorem wedderburnHomThree_fst (q : Rˣ) (x : TypeAHeckeAlgebra R q 3) :
     (wedderburnHomThree q x).1 =
       InfiniteTypeAHeckeAlgebra.indexCharacter R q (toInfinite R q 3 x) := by rfl
+
 /-- Second projection of `wedderburnHomThree q x` is the sign character on `toInfinite R q 3 x`. -/
 @[simp, grind =] theorem wedderburnHomThree_snd_fst (q : Rˣ) (x : TypeAHeckeAlgebra R q 3) :
     (wedderburnHomThree q x).2.1 =
       InfiniteTypeAHeckeAlgebra.signCharacter R q (toInfinite R q 3 x) := by rfl
+
 /-- Matrix projection of `wedderburnHomThree q x` is `threeStrandStdRep q x`. -/
 @[simp, grind =] theorem wedderburnHomThree_snd_snd (q : Rˣ) (x : TypeAHeckeAlgebra R q 3) :
     (wedderburnHomThree q x).2.2 = threeStrandStdRep q x := by rfl
@@ -838,6 +847,7 @@ noncomputable def wedderburnAlgEquivThree {q : Rˣ} (h : IsUnit (poincareDiscrim
 @[simp, grind =] theorem wedderburnAlgEquivThree_apply {q : Rˣ}
     (h : IsUnit (poincareDiscriminantThree q)) (x : TypeAHeckeAlgebra R q 3) :
     wedderburnAlgEquivThree h x = wedderburnHomThree q x := by rfl
+
 /-- Inverse evaluation of `wedderburnAlgEquivThree h` agrees with `wedderburnInvThree q` at
 `Ring.inverse (poincareDiscriminantThree q)`. -/
 @[simp, grind =] theorem wedderburnAlgEquivThree_symm_apply {q : Rˣ}

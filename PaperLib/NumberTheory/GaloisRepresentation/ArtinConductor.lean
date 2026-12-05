@@ -51,9 +51,11 @@ variable {G : Type*} [Group G]
 if it is antitone (`i ≤ j → G_fil j ≤ G_fil i`) and eventually trivial (`∃ N : ℕ, G_fil N = ⊥`). -/
 def IsRamificationFiltration (G_fil : ℕ → Subgroup G) : Prop :=
   Antitone G_fil ∧ ∃ N : ℕ, G_fil N = ⊥
+
 /-- Definitional equality expanding `IsRamificationFiltration G_fil`. -/
 theorem isRamificationFiltration_def (G_fil : ℕ → Subgroup G) :
     IsRamificationFiltration G_fil = (Antitone G_fil ∧ ∃ N : ℕ, G_fil N = ⊥) := (rfl)
+
 /-- `G_fil` is a ramification filtration iff it is antitone and eventually reaches `⊥`. -/
 @[simp, grind =] theorem isRamificationFiltration_iff {G_fil : ℕ → Subgroup G} :
     IsRamificationFiltration G_fil ↔ Antitone G_fil ∧ ∃ N : ℕ, G_fil N = ⊥ := Iff.rfl
@@ -61,18 +63,22 @@ theorem isRamificationFiltration_def (G_fil : ℕ → Subgroup G) :
 /-- A ramification filtration is antitone. -/
 theorem IsRamificationFiltration.antitone {G_fil : ℕ → Subgroup G}
     (h : IsRamificationFiltration G_fil) : Antitone G_fil := h.1
+
 /-- A ramification filtration reaches the trivial subgroup at some natural index `N`. -/
 theorem IsRamificationFiltration.exists_eq_bot {G_fil : ℕ → Subgroup G}
     (h : IsRamificationFiltration G_fil) : ∃ N : ℕ, G_fil N = ⊥ := h.2
+
 /-- If a ramification filtration is trivial at `N`, it remains trivial at every `i ≥ N`. -/
 theorem IsRamificationFiltration.eq_bot_of_le {G_fil : ℕ → Subgroup G}
     (h : IsRamificationFiltration G_fil) {N i : ℕ} (hN : G_fil N = ⊥) (hi : N ≤ i) :
     G_fil i = ⊥ := eq_bot_iff.mpr ((h.antitone hi).trans (eq_bot_iff.mp hN))
+
 /-- Shifting a ramification filtration by one step preserves `IsRamificationFiltration`. -/
 theorem IsRamificationFiltration.shift_one {G_fil : ℕ → Subgroup G}
     (h : IsRamificationFiltration G_fil) : IsRamificationFiltration (fun j ↦ G_fil (j + 1)) :=
   let ⟨N, hN⟩ := h.exists_eq_bot
   ⟨fun _ _ hij ↦ h.antitone (Nat.add_le_add_right hij 1), N, h.eq_bot_of_le hN (Nat.le_succ N)⟩
+
 /-- Every subgroup of a finite group has strictly positive `Nat.card`. -/
 theorem natCard_subgroup_pos [Finite G] (H : Subgroup G) : 0 < Nat.card H := Nat.card_pos
 
@@ -85,9 +91,11 @@ variable {E G V : Type*} [Field E] [Group G] [AddCommGroup V] [Module E V]
 `H`-invariants has dimension at most `Module.finrank E V`. -/
 theorem finrank_invariants_le [FiniteDimensional E V] (H : Subgroup G) (ρ : Representation E G V) :
     Module.finrank E (invariants (ρ.comp H.subtype)) ≤ Module.finrank E V := Submodule.finrank_le _
+
 /-- The `H`-invariant codimension `dim_E V - dim_E V^H` of an `E`-representation `ρ` of `G`. -/
 noncomputable def invariantCodim (H : Subgroup G) (ρ : Representation E G V) : ℕ :=
   Module.finrank E V - Module.finrank E (invariants (ρ.comp H.subtype))
+
 /-- Definitional expansion of `invariantCodim H ρ` as `finrank E V - finrank E V^H`. -/
 theorem invariantCodim_def (H : Subgroup G) (ρ : Representation E G V) :
     invariantCodim H ρ =
@@ -98,34 +106,43 @@ theorem invariantCodim_def (H : Subgroup G) (ρ : Representation E G V) :
     (H : Subgroup G) (ρ : Representation E G V) :
     invariantCodim H ρ + Module.finrank E (invariants (ρ.comp H.subtype)) = Module.finrank E V :=
   Nat.sub_add_cancel (finrank_invariants_le H ρ)
+
 /-- The tame ramification defect `ε(G₀, ρ) := dim_E V - dim_E V^{G₀}` of `ρ` at `G₀ ≤ G`. -/
 noncomputable def tameDefect (G₀ : Subgroup G) (ρ : Representation E G V) : ℕ := invariantCodim G₀ ρ
+
 /-- Definitional identification of `tameDefect G₀ ρ` with `invariantCodim G₀ ρ`. -/
 theorem tameDefect_def (G₀ : Subgroup G) (ρ : Representation E G V) :
     tameDefect G₀ ρ = invariantCodim G₀ ρ := (rfl)
+
 /-- The scaled Artin conductor `N_Art(G_•, ρ) = ∑ᶠ i, |G_i| * codim_E(V^{G_i}) ∈ ℕ`. -/
 noncomputable def artinConductorNum (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) : ℕ :=
   ∑ᶠ i : ℕ, Nat.card (G_fil i) * invariantCodim (G_fil i) ρ
+
 /-- Definitional expansion of `artinConductorNum G_fil ρ` as a `finsum` over `ℕ`. -/
 theorem artinConductorNum_def (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) :
     artinConductorNum G_fil ρ = ∑ᶠ i : ℕ, Nat.card (G_fil i) * invariantCodim (G_fil i) ρ := (rfl)
+
 /-- The scaled Swan conductor `N_Sw(G_•, ρ) = ∑ᶠ j, |G_{j + 1}| * codim_E(V^{G_{j + 1}}) ∈ ℕ`. -/
 noncomputable def swanConductorNum (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) : ℕ :=
   ∑ᶠ j : ℕ, Nat.card (G_fil (j + 1)) * invariantCodim (G_fil (j + 1)) ρ
+
 /-- Definitional expansion of `swanConductorNum G_fil ρ` as a shifted `finsum` over `ℕ`. -/
 theorem swanConductorNum_def (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) :
     swanConductorNum G_fil ρ =
       ∑ᶠ j : ℕ, Nat.card (G_fil (j + 1)) * invariantCodim (G_fil (j + 1)) ρ := (rfl)
+
 /-- The rational Artin conductor `f_ℚ(G_•, ρ) = N_Art(G_•, ρ) / |G_0| ∈ ℚ` for `[Finite G]`. -/
 noncomputable def artinConductorRat [Finite G] (G_fil : ℕ → Subgroup G)
     (ρ : Representation E G V) : ℚ :=
   let _ : Fintype (G_fil 0) := Fintype.ofFinite (G_fil 0)
   (artinConductorNum G_fil ρ : ℚ) / (Fintype.card (G_fil 0) : ℚ)
+
 /-- Expresses `artinConductorRat G_fil ρ` as `artinConductorNum G_fil ρ / Nat.card (G_fil 0)`. -/
 theorem artinConductorRat_def [Finite G] (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) :
     artinConductorRat G_fil ρ = (artinConductorNum G_fil ρ : ℚ) / (Nat.card (G_fil 0) : ℚ) := by
   let _ : Fintype (G_fil 0) := Fintype.ofFinite (G_fil 0)
   rw [artinConductorRat, Nat.card_eq_fintype_card]
+
 /-- Clearing the denominator `Nat.card (G_fil 0)` from `artinConductorRat G_fil ρ` recovers
 `(artinConductorNum G_fil ρ : ℚ)`. -/
 @[simp, grind =] theorem artinConductorRat_mul_card [Finite G] (G_fil : ℕ → Subgroup G)
@@ -133,16 +150,19 @@ theorem artinConductorRat_def [Finite G] (G_fil : ℕ → Subgroup G) (ρ : Repr
     artinConductorRat G_fil ρ * (Nat.card (G_fil 0) : ℚ) = (artinConductorNum G_fil ρ : ℚ) := by
   rw [artinConductorRat_def]
   exact div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr (natCard_subgroup_pos (G_fil 0)).ne')
+
 /-- The rational Swan conductor `sw_ℚ(G_•, ρ) = N_Sw(G_•, ρ) / |G_0| ∈ ℚ` for `[Finite G]`. -/
 noncomputable def swanConductorRat [Finite G] (G_fil : ℕ → Subgroup G)
     (ρ : Representation E G V) : ℚ :=
   let _ : Fintype (G_fil 0) := Fintype.ofFinite (G_fil 0)
   (swanConductorNum G_fil ρ : ℚ) / (Fintype.card (G_fil 0) : ℚ)
+
 /-- Expresses `swanConductorRat G_fil ρ` as `swanConductorNum G_fil ρ / Nat.card (G_fil 0)`. -/
 theorem swanConductorRat_def [Finite G] (G_fil : ℕ → Subgroup G) (ρ : Representation E G V) :
     swanConductorRat G_fil ρ = (swanConductorNum G_fil ρ : ℚ) / (Nat.card (G_fil 0) : ℚ) := by
   let _ : Fintype (G_fil 0) := Fintype.ofFinite (G_fil 0)
   rw [swanConductorRat, Nat.card_eq_fintype_card]
+
 /-- Clearing the denominator `Nat.card (G_fil 0)` from `swanConductorRat G_fil ρ` recovers
 `(swanConductorNum G_fil ρ : ℚ)`. -/
 @[simp, grind =] theorem swanConductorRat_mul_card [Finite G] (G_fil : ℕ → Subgroup G)
@@ -167,6 +187,7 @@ theorem swanConductorRat_nonneg [Finite G] (G_fil : ℕ → Subgroup G) (ρ : Re
     (ρ : Representation E G V) : artinConductorRat G_fil ρ = 0 ↔ artinConductorNum G_fil ρ = 0 := by
   rw [artinConductorRat_def, div_eq_zero_iff,
     or_iff_left (Nat.cast_ne_zero.mpr (natCard_subgroup_pos (G_fil 0)).ne'), Nat.cast_eq_zero]
+
 /-- The rational Swan conductor vanishes iff the scaled Swan conductor vanishes. -/
 @[simp, grind =] theorem swanConductorRat_eq_zero_iff_num [Finite G] (G_fil : ℕ → Subgroup G)
     (ρ : Representation E G V) : swanConductorRat G_fil ρ = 0 ↔ swanConductorNum G_fil ρ = 0 := by
@@ -185,6 +206,7 @@ variable [FiniteDimensional E V]
   rw [invariantCodim_def, Nat.sub_eq_zero_iff_le, ← htop]
   exact ⟨fun h ↦ Submodule.eq_top_of_finrank_eq (le_antisymm (finrank_invariants_le H ρ) h),
     fun h ↦ by rw [h, finrank_top]⟩
+
 /-- The tame ramification defect at `G₀` vanishes if and only if `G₀ ≤ ρ.ker`. -/
 @[simp, grind =] theorem tameDefect_eq_zero_iff (G₀ : Subgroup G) (ρ : Representation E G V) :
     tameDefect G₀ ρ = 0 ↔ G₀ ≤ ρ.ker := invariantCodim_eq_zero_iff G₀ ρ
@@ -192,6 +214,7 @@ variable [FiniteDimensional E V]
 /-- At the trivial subgroup `⊥`, the invariant codimension vanishes identically. -/
 @[simp, grind =] theorem invariantCodim_bot (ρ : Representation E G V) :
     invariantCodim (⊥ : Subgroup G) ρ = 0 := (invariantCodim_eq_zero_iff ⊥ ρ).mpr bot_le
+
 /-- The invariant codimension of the trivial representation vanishes for every subgroup `H`. -/
 @[simp, grind =] theorem invariantCodim_trivial (H : Subgroup G) :
     invariantCodim H (Representation.trivial E G V) = 0 :=
@@ -206,6 +229,7 @@ theorem artinConductorNum_eq_sum_range {G_fil : ℕ → Subgroup G}
   rw [Function.mem_support, ne_eq] at hi
   rw [Finset.mem_coe, Finset.mem_range]; by_contra hle
   exact hi (by rw [hG.eq_bot_of_le hN (not_lt.mp hle), invariantCodim_bot, mul_zero])
+
 /-- Finite truncation of the scaled Swan conductor at any index `N` with `G_fil N = ⊥`. -/
 theorem swanConductorNum_eq_sum_range {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) {N : ℕ} (hN : G_fil N = ⊥) (ρ : Representation E G V) :
@@ -222,6 +246,7 @@ theorem artinConductorNum_eq_add_swanConductorNum {G_fil : ℕ → Subgroup G}
   obtain ⟨N, hN⟩ := hG.exists_eq_bot
   rw [artinConductorNum_eq_sum_range hG (hG.eq_bot_of_le hN (Nat.le_succ N)) ρ,
     swanConductorNum_eq_sum_range hG hN ρ, Finset.sum_range_succ', add_comm, tameDefect_def]
+
 /-- Tame-wild decomposition of the rational Artin conductor:
 `f_ℚ(G_•, ρ) = ε(G_0, ρ) + sw_ℚ(G_•, ρ)`. -/
 theorem artinConductorRat_eq_tameDefect_add_swanConductorRat [Finite G] {G_fil : ℕ → Subgroup G}
@@ -231,6 +256,7 @@ theorem artinConductorRat_eq_tameDefect_add_swanConductorRat [Finite G] {G_fil :
     Nat.cast_ne_zero.mpr (natCard_subgroup_pos (G_fil 0)).ne'
   rw [artinConductorRat_def, swanConductorRat_def, artinConductorNum_eq_add_swanConductorNum hG ρ,
     Nat.cast_add, Nat.cast_mul, add_div, mul_div_cancel_left₀ _ hpos]
+
 /-- Under a ramification filtration on a finite group, `sw_ℚ(G_•, ρ) ≤ f_ℚ(G_•, ρ)`. -/
 theorem swanConductorRat_le_artinConductorRat [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
@@ -254,23 +280,27 @@ theorem artinConductorNum_eq_zero_iff [Finite G] {G_fil : ℕ → Subgroup G}
       · exact (invariantCodim_eq_zero_iff (G_fil 0) ρ).mp hcodim
   · rw [(invariantCodim_eq_zero_iff (G_fil i) ρ).mpr ((hG.antitone (Nat.zero_le i)).trans h0),
       mul_zero]
+
 /-- Sharp vanishing criterion for the rational Artin conductor:
 `f_ℚ(G_•, ρ) = 0` if and only if `G_0 ≤ ker(ρ)`. -/
 theorem artinConductorRat_eq_zero_iff [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
     artinConductorRat G_fil ρ = 0 ↔ G_fil 0 ≤ ρ.ker :=
   (artinConductorRat_eq_zero_iff_num G_fil ρ).trans (artinConductorNum_eq_zero_iff hG ρ)
+
 /-- Sharp vanishing criterion for the scaled Swan conductor:
 `N_Sw(G_•, ρ) = 0` if and only if `G_1 ≤ ker(ρ)`. -/
 theorem swanConductorNum_eq_zero_iff [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
     swanConductorNum G_fil ρ = 0 ↔ G_fil 1 ≤ ρ.ker := artinConductorNum_eq_zero_iff hG.shift_one ρ
+
 /-- Sharp vanishing criterion for the rational Swan conductor:
 `sw_ℚ(G_•, ρ) = 0` if and only if `G_1 ≤ ker(ρ)`. -/
 theorem swanConductorRat_eq_zero_iff [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
     swanConductorRat G_fil ρ = 0 ↔ G_fil 1 ≤ ρ.ker :=
   (swanConductorRat_eq_zero_iff_num G_fil ρ).trans (swanConductorNum_eq_zero_iff hG ρ)
+
 /-- For a tamely ramified representation (`G_1 ≤ ker(ρ)`), `artinConductorRat` equals the
 natural-number tame defect `(tameDefect (G_fil 0) ρ : ℚ)`. -/
 theorem artinConductorRat_eq_tameDefect_of_le_ker [Finite G] {G_fil : ℕ → Subgroup G}
@@ -292,18 +322,22 @@ theorem Equiv.invariantCodim_eq (e : ρ₁.Equiv ρ₂) (H : Subgroup G) :
     invariantCodim H ρ₁ = invariantCodim H ρ₂ := by
   rw [invariantCodim_def, invariantCodim_def, e.toLinearEquiv.finrank_eq,
     (e.res H.subtype).invariantsLinearEquiv.finrank_eq]
+
 /-- An equivariant isomorphism preserves the scaled Artin conductor `artinConductorNum`. -/
 theorem Equiv.artinConductorNum_eq (e : ρ₁.Equiv ρ₂) (G_fil : ℕ → Subgroup G) :
     artinConductorNum G_fil ρ₁ = artinConductorNum G_fil ρ₂ := by
   simp_rw [artinConductorNum_def, e.invariantCodim_eq]
+
 /-- An equivariant isomorphism preserves the scaled Swan conductor `swanConductorNum`. -/
 theorem Equiv.swanConductorNum_eq (e : ρ₁.Equiv ρ₂) (G_fil : ℕ → Subgroup G) :
     swanConductorNum G_fil ρ₁ = swanConductorNum G_fil ρ₂ := by
   simp_rw [swanConductorNum_def, e.invariantCodim_eq]
+
 /-- An equivariant isomorphism preserves the rational Artin conductor `artinConductorRat`. -/
 theorem Equiv.artinConductorRat_eq [Finite G] (e : ρ₁.Equiv ρ₂) (G_fil : ℕ → Subgroup G) :
     artinConductorRat G_fil ρ₁ = artinConductorRat G_fil ρ₂ := by
   rw [artinConductorRat_def, artinConductorRat_def, e.artinConductorNum_eq]
+
 /-- An equivariant isomorphism preserves the rational Swan conductor `swanConductorRat`. -/
 theorem Equiv.swanConductorRat_eq [Finite G] (e : ρ₁.Equiv ρ₂) (G_fil : ℕ → Subgroup G) :
     swanConductorRat G_fil ρ₁ = swanConductorRat G_fil ρ₂ := by
@@ -353,12 +387,14 @@ theorem finrank_invariants_baseChange (ρ : Representation E G V) :
       exact ⟨eInv.symm u, Subtype.ext <| eV.injective <| Finsupp.ext fun i ↦ by
         rw [hcomm, LinearEquiv.apply_symm_apply]; rfl⟩
   rw [← (LinearEquiv.ofBijective toInv hbij).finrank_eq, Module.finrank_baseChange]
+
 /-- Unconditional dimension invariance of `H`-invariants under arbitrary field extensions `F / E`
 for any subgroup `H ≤ G` and any characteristic. -/
 theorem finrank_invariants_comp_baseChange (H : Subgroup G) (ρ : Representation E G V) :
     Module.finrank F (invariants ((ρ.baseChange F).comp H.subtype)) =
       Module.finrank E (invariants (ρ.comp H.subtype)) := by
   rw [← baseChange_comp, finrank_invariants_baseChange]
+
 /-- Unconditional field-extension invariance of `invariantCodim` under arbitrary field extensions
 `F / E` in all characteristics. -/
 @[simp, grind =] theorem invariantCodim_baseChange (H : Subgroup G) (ρ : Representation E G V) :
@@ -372,6 +408,7 @@ characteristics. -/
     (ρ : Representation E G V) :
     artinConductorRat G_fil (ρ.baseChange F) = artinConductorRat G_fil ρ := by
   simp_rw [artinConductorRat_def, artinConductorNum_def, invariantCodim_baseChange]
+
 /-- Unconditional field-extension invariance of the rational Swan conductor in all
 characteristics. -/
 @[simp, grind =] theorem swanConductorRat_baseChange [Finite G] (G_fil : ℕ → Subgroup G)
@@ -403,6 +440,7 @@ theorem finrank_invariants_prod (ρ₁ : Representation E G V₁) (ρ₂ : Repre
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   rw [e.finrank_eq, Module.finrank_prod]
+
 /-- Direct-sum additivity of `invariantCodim H` for finite-dimensional representations. -/
 @[simp, grind =] theorem invariantCodim_prod (H : Subgroup G) (ρ₁ : Representation E G V₁)
     (ρ₂ : Representation E G V₂) :
@@ -431,6 +469,7 @@ theorem artinConductorRat_prod [Finite G] {G_fil : ℕ → Subgroup G}
       artinConductorRat G_fil ρ₁ + artinConductorRat G_fil ρ₂ := by
   rw [artinConductorRat_def, artinConductorRat_def, artinConductorRat_def,
     artinConductorNum_prod hG ρ₁ ρ₂, Nat.cast_add, add_div]
+
 /-- Unconditional direct-sum additivity of the rational Swan conductor `swanConductorRat`. -/
 theorem swanConductorRat_prod [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (ρ₁ : Representation E G V₁)
@@ -556,6 +595,7 @@ theorem artinConductorRat_eq_add_of_shortExact {G_fil : ℕ → Subgroup G}
     artinConductorRat G_fil ρ₂ = artinConductorRat G_fil ρ₁ + artinConductorRat G_fil ρ₃ := by
   rw [artinConductorRat_def, artinConductorRat_def, artinConductorRat_def,
     artinConductorNum_eq_add_of_shortExact hG hcard ι π hι hexact hπ, Nat.cast_add, add_div]
+
 /-- Short-exact-sequence additivity of the rational Swan conductor when `(|G_0| : E) ≠ 0`. -/
 theorem swanConductorRat_eq_add_of_shortExact {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) (hcard : (Nat.card (G_fil 0) : E) ≠ 0)
@@ -568,6 +608,7 @@ theorem swanConductorRat_eq_add_of_shortExact {G_fil : ℕ → Subgroup G}
     artinConductorNum_eq_add_of_shortExact hG.shift_one
       (natCard_subgroup_cast_ne_zero_of_le hcard (hG.antitone (Nat.zero_le 1))) ι π hι hexact hπ
   rw [swanConductorRat_def, swanConductorRat_def, swanConductorRat_def, hnum, Nat.cast_add, add_div]
+
 /-- Characteristic-zero specialization: `artinConductorRat` is additive along every `G`-equivariant
 short exact sequence when `[CharZero E]`. -/
 theorem artinConductorRat_eq_add_of_shortExact_charZero [CharZero E] {G_fil : ℕ → Subgroup G}
@@ -577,6 +618,7 @@ theorem artinConductorRat_eq_add_of_shortExact_charZero [CharZero E] {G_fil : �
     artinConductorRat G_fil ρ₂ = artinConductorRat G_fil ρ₁ + artinConductorRat G_fil ρ₃ :=
   artinConductorRat_eq_add_of_shortExact hG
     (Nat.cast_ne_zero.mpr (natCard_subgroup_pos (G_fil 0)).ne') ι π hι hexact hπ
+
 /-- Characteristic-zero specialization: `swanConductorRat` is additive along every `G`-equivariant
 short exact sequence when `[CharZero E]`. -/
 theorem swanConductorRat_eq_add_of_shortExact_charZero [CharZero E] {G_fil : ℕ → Subgroup G}
@@ -598,6 +640,7 @@ theorem artinConductorRat_dual (hG : IsRamificationFiltration G_fil)
     (hcard : (Nat.card (G_fil 0) : E) ≠ 0) (ρ : Representation E G V) :
     artinConductorRat G_fil ρ.dual = artinConductorRat G_fil ρ := by
   rw [artinConductorRat_def, artinConductorRat_def, artinConductorNum_dual hG hcard ρ]
+
 /-- Contragredient symmetry of the rational Swan conductor when `(|G_0| : E) ≠ 0`. -/
 theorem swanConductorRat_dual (hG : IsRamificationFiltration G_fil)
     (hcard : (Nat.card (G_fil 0) : E) ≠ 0) (ρ : Representation E G V) :
@@ -606,11 +649,13 @@ theorem swanConductorRat_dual (hG : IsRamificationFiltration G_fil)
     artinConductorNum_dual hG.shift_one
       (natCard_subgroup_cast_ne_zero_of_le hcard (hG.antitone (Nat.zero_le 1))) ρ
   rw [swanConductorRat_def, swanConductorRat_def, hnum]
+
 /-- Characteristic-zero contragredient symmetry of the rational Artin conductor. -/
 theorem artinConductorRat_dual_charZero [CharZero E]
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
     artinConductorRat G_fil ρ.dual = artinConductorRat G_fil ρ :=
   artinConductorRat_dual hG (Nat.cast_ne_zero.mpr (natCard_subgroup_pos (G_fil 0)).ne') ρ
+
 /-- Characteristic-zero contragredient symmetry of the rational Swan conductor. -/
 theorem swanConductorRat_dual_charZero [CharZero E]
     (hG : IsRamificationFiltration G_fil) (ρ : Representation E G V) :
@@ -642,6 +687,7 @@ private theorem artinConductorNum_charTwist_of_le_ker {G_fil : ℕ → Subgroup 
   rw [artinConductorNum_eq_sum_range hG hN, artinConductorNum_eq_sum_range hG hN]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [invariantCodim_charTwist_of_le_ker ((hG.antitone (Nat.zero_le i)).trans hχ) ρ]
+
 /-- Tame character-twist invariance of the rational Swan conductor when `G_1 ≤ ker(χ)`. -/
 theorem swanConductorRat_charTwist_of_le_ker [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) {χ : G →* Eˣ} (hχ : G_fil 1 ≤ χ.ker)
@@ -650,6 +696,7 @@ theorem swanConductorRat_charTwist_of_le_ker [Finite G] {G_fil : ℕ → Subgrou
   have hnum : swanConductorNum G_fil (charTwist χ ρ) = swanConductorNum G_fil ρ :=
     artinConductorNum_charTwist_of_le_ker hG.shift_one hχ ρ
   rw [swanConductorRat_def, swanConductorRat_def, hnum]
+
 /-- Unramified character-twist invariance of the rational Artin conductor when `G_0 ≤ ker(χ)`. -/
 theorem artinConductorRat_charTwist_of_le_ker [Finite G] {G_fil : ℕ → Subgroup G}
     (hG : IsRamificationFiltration G_fil) {χ : G →* Eˣ} (hχ : G_fil 0 ≤ χ.ker)
@@ -692,10 +739,12 @@ variable (K L : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K]
 extension `L / K` of nonarchimedean local fields (`TauCeti.LocalFieldsRamification`). -/
 noncomputable def localLowerFiltration (i : ℕ) : Subgroup (L ≃ₐ[K] L) :=
   lowerRamificationGroup K L i
+
 /-- Definitional identification of `localLowerFiltration K L i` with
 `lowerRamificationGroup K L i`. -/
 theorem localLowerFiltration_def (i : ℕ) :
     localLowerFiltration K L i = lowerRamificationGroup K L i := (rfl)
+
 /-- The `0`-th step of `localLowerFiltration K L` is the inertia group
 `lowerRamificationGroup K L 0`. -/
 @[simp, grind =] theorem localLowerFiltration_zero :
@@ -711,13 +760,16 @@ theorem isRamificationFiltration_localLowerFiltration :
 /-- The local rational Artin conductor `f_ℚ(L / K, ρ)` of a representation `ρ` of `Gal(L / K)`. -/
 noncomputable def localArtinConductorRat {E V : Type*} [Field E] [AddCommGroup V] [Module E V]
     (ρ : Representation E (L ≃ₐ[K] L) V) : ℚ := artinConductorRat (localLowerFiltration K L) ρ
+
 /-- Definitional expansion of `localArtinConductorRat K L ρ` via `localLowerFiltration K L`. -/
 theorem localArtinConductorRat_def {E V : Type*} [Field E] [AddCommGroup V] [Module E V]
     (ρ : Representation E (L ≃ₐ[K] L) V) :
     localArtinConductorRat K L ρ = artinConductorRat (localLowerFiltration K L) ρ := (rfl)
+
 /-- The local rational Swan conductor `sw_ℚ(L / K, ρ)` of a representation `ρ` of `Gal(L / K)`. -/
 noncomputable def localSwanConductorRat {E V : Type*} [Field E] [AddCommGroup V] [Module E V]
     (ρ : Representation E (L ≃ₐ[K] L) V) : ℚ := swanConductorRat (localLowerFiltration K L) ρ
+
 /-- Definitional expansion of `localSwanConductorRat K L ρ` via `localLowerFiltration K L`. -/
 theorem localSwanConductorRat_def {E V : Type*} [Field E] [AddCommGroup V] [Module E V]
     (ρ : Representation E (L ≃ₐ[K] L) V) :
@@ -737,6 +789,7 @@ theorem artinConductorNum_localLowerFiltration_ofLinearCharacter (χ : (L ≃ₐ
   simp only [finsum_eq_if]
   refine finsum_congr fun i ↦ ?_
   rw [localLowerFiltration_def, invariantCodim_ofLinearCharacter]; split_ifs <;> simp
+
 /-- **Hasse–Arf Rank-One Rational Bridge**: for an abelian Galois extension `L / K` of
 nonarchimedean local fields and `χ : Gal(L / K) →* Eˣ`, `localArtinConductorRat` of
 `ofLinearCharacter χ` equals `(artinConductorExponent K L χ : ℚ)`. -/
@@ -747,6 +800,7 @@ nonarchimedean local fields and `χ : Gal(L / K) →* Eˣ`, `localArtinConductor
   rw [localArtinConductorRat_def, artinConductorRat_def,
     artinConductorNum_localLowerFiltration_ofLinearCharacter K L χ,
     localLowerFiltration_zero, Nat.cast_mul, mul_div_cancel_right₀ _ hpos]
+
 /-- **Hasse–Arf Rank-One Swan Integrality**: for an abelian Galois extension `L / K` of
 nonarchimedean local fields and `χ : Gal(L / K) →* Eˣ`, `localSwanConductorRat` of
 `ofLinearCharacter χ` is a nonnegative integer. -/
@@ -781,11 +835,14 @@ section ZModTwoWitnesses
 /-- The tame ramification filtration on `Multiplicative (ZMod 2)`: `G_0 = ⊤`, `G_{n+1} = ⊥`. -/
 def zmodTwoTameFiltration : ℕ → Subgroup (Multiplicative (ZMod 2)) :=
   fun i ↦ if i = 0 then ⊤ else ⊥
+
 /-- At index `0`, `zmodTwoTameFiltration` equals `⊤`. -/
 @[simp, grind =] theorem zmodTwoTameFiltration_zero : zmodTwoTameFiltration 0 = ⊤ := (rfl)
+
 /-- At every positive index `n + 1`, `zmodTwoTameFiltration` equals `⊥`. -/
 @[simp, grind =] theorem zmodTwoTameFiltration_succ (n : ℕ) :
     zmodTwoTameFiltration (n + 1) = ⊥ := (rfl)
+
 /-- `zmodTwoTameFiltration` is a valid ramification filtration on `Multiplicative (ZMod 2)`. -/
 theorem isRamificationFiltration_zmodTwoTameFiltration :
     IsRamificationFiltration zmodTwoTameFiltration :=
@@ -798,13 +855,17 @@ theorem isRamificationFiltration_zmodTwoTameFiltration :
 `G_{n+2} = ⊥`. -/
 def zmodTwoWildFiltration : ℕ → Subgroup (Multiplicative (ZMod 2)) :=
   fun i ↦ if i < 2 then ⊤ else ⊥
+
 /-- At index `0`, `zmodTwoWildFiltration` equals `⊤`. -/
 @[simp, grind =] theorem zmodTwoWildFiltration_zero : zmodTwoWildFiltration 0 = ⊤ := (rfl)
+
 /-- At index `1`, `zmodTwoWildFiltration` equals `⊤`. -/
 @[simp, grind =] theorem zmodTwoWildFiltration_one : zmodTwoWildFiltration 1 = ⊤ := (rfl)
+
 /-- At every index `n + 2`, `zmodTwoWildFiltration` equals `⊥`. -/
 @[simp, grind =] theorem zmodTwoWildFiltration_add_two (n : ℕ) :
     zmodTwoWildFiltration (n + 2) = ⊥ := by simp [zmodTwoWildFiltration]
+
 /-- `zmodTwoWildFiltration` is a valid ramification filtration on `Multiplicative (ZMod 2)`. -/
 theorem isRamificationFiltration_zmodTwoWildFiltration :
     IsRamificationFiltration zmodTwoWildFiltration :=
@@ -818,13 +879,16 @@ theorem isRamificationFiltration_zmodTwoWildFiltration :
 /-- The constant full filtration `i ↦ ⊤` on `Multiplicative (ZMod 2)`, failing eventual
 triviality. -/
 def zmodTwoConstantTopFiltration : ℕ → Subgroup (Multiplicative (ZMod 2)) := fun _ ↦ ⊤
+
 /-- At every index `i`, `zmodTwoConstantTopFiltration i` equals `⊤`. -/
 @[simp, grind =] theorem zmodTwoConstantTopFiltration_apply (i : ℕ) :
     zmodTwoConstantTopFiltration i = ⊤ := (rfl)
+
 /-- `zmodTwoConstantTopFiltration` is *not* a ramification filtration on
 `Multiplicative (ZMod 2)`. -/
 theorem not_isRamificationFiltration_zmodTwoConstantTopFiltration :
     ¬ IsRamificationFiltration zmodTwoConstantTopFiltration := fun ⟨_, _, hN⟩ ↦ top_ne_bot hN
+
 /-- Positive and negative witnesses for `IsRamificationFiltration` on `Multiplicative (ZMod 2)`. -/
 theorem exists_and_not_isRamificationFiltration_zmodTwo :
     (∃ G_fil : ℕ → Subgroup (Multiplicative (ZMod 2)), IsRamificationFiltration G_fil) ∧
@@ -847,17 +911,20 @@ theorem not_top_le_ker_zmodTwoSignCharacterRat :
       (Representation.trivial ℚ (Multiplicative (ZMod 2)) ℚ) = 0 :=
   (artinConductorRat_eq_zero_iff isRamificationFiltration_zmodTwoTameFiltration _).mpr
     fun _ _ ↦ rfl
+
 /-- Unramified regime witness: `sw_ℚ = 0` for the trivial `ℚ`-representation under
 `zmodTwoTameFiltration`. -/
 @[simp, grind =] theorem swanConductorRat_zmodTwoTame_trivial :
     swanConductorRat zmodTwoTameFiltration
       (Representation.trivial ℚ (Multiplicative (ZMod 2)) ℚ) = 0 :=
   (swanConductorRat_eq_zero_iff isRamificationFiltration_zmodTwoTameFiltration _).mpr bot_le
+
 /-- Tame regime witness: `sw_ℚ = 0` for `ofLinearCharacter zmodTwoSignCharacterRat` under
 `zmodTwoTameFiltration`. -/
 @[simp, grind =] theorem swanConductorRat_zmodTwoTame_sign :
     swanConductorRat zmodTwoTameFiltration (ofLinearCharacter zmodTwoSignCharacterRat) = 0 :=
   (swanConductorRat_eq_zero_iff isRamificationFiltration_zmodTwoTameFiltration _).mpr bot_le
+
 /-- Tame regime witness: `f_ℚ = 1` for `ofLinearCharacter zmodTwoSignCharacterRat` under
 `zmodTwoTameFiltration`. -/
 @[simp, grind =] theorem artinConductorRat_zmodTwoTame_sign :
@@ -868,6 +935,7 @@ theorem not_top_le_ker_zmodTwoSignCharacterRat :
     swanConductorRat_zmodTwoTame_sign, add_zero, tameDefect_def, zmodTwoTameFiltration_zero,
     invariantCodim_ofLinearCharacter, ite_eq_right not_top_le_ker_zmodTwoSignCharacterRat,
     Nat.cast_one]
+
 /-- Wild regime witness: `tameDefect = 1` for `ofLinearCharacter zmodTwoSignCharacterRat` under
 `zmodTwoWildFiltration`. -/
 theorem tameDefect_zmodTwoWild_sign :
@@ -875,6 +943,7 @@ theorem tameDefect_zmodTwoWild_sign :
   classical
   rw [tameDefect_def, zmodTwoWildFiltration_zero, invariantCodim_ofLinearCharacter,
     ite_eq_right not_top_le_ker_zmodTwoSignCharacterRat]
+
 /-- Wild regime witness: `sw_ℚ = 1` for `ofLinearCharacter zmodTwoSignCharacterRat` under
 `zmodTwoWildFiltration`. -/
 @[simp, grind =] theorem swanConductorRat_zmodTwoWild_sign :
@@ -891,6 +960,7 @@ theorem tameDefect_zmodTwoWild_sign :
     ite_eq_right not_top_le_ker_zmodTwoSignCharacterRat,
     mul_one, hcard]
   norm_num
+
 /-- Wild regime witness: `f_ℚ = 2` for `ofLinearCharacter zmodTwoSignCharacterRat` under
 `zmodTwoWildFiltration`. -/
 @[simp, grind =] theorem artinConductorRat_zmodTwoWild_sign :

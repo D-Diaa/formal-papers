@@ -77,15 +77,20 @@ theorem ofRel_rel (r : X → Y → Prop) (x : X) (y : Y) : (ofRel r).rel x y ↔
 
 /-- The dual relational system `R.dual` on `Y` and `X`, given by `y R^⊥ x ↔ ¬ R.rel x y`. -/
 @[expose] def dual (R : RelSys X Y) : RelSys Y X := ofRel fun y x ↦ ¬ R.rel x y
+
 /-- Definitional unfolding of `RelSys.dual`. -/
 lemma dual_def (R : RelSys X Y) : R.dual = ofRel fun y x ↦ ¬ R.rel x y := rfl
+
 @[simp, grind =]
 theorem dual_rel (R : RelSys X Y) (y : Y) (x : X) : R.dual.rel y x ↔ ¬ R.rel x y := Iff.rfl
+
 /-- Dualizing a relational system twice recovers the original system. -/
 @[simp] theorem dual_dual (R : RelSys X Y) : R.dual.dual = R := by ext x y; simp
+
 /-- Dualization of relational systems is injective. -/
 theorem dual_injective : Function.Injective (dual : RelSys X Y → RelSys Y X) :=
   fun _ _ h ↦ by simpa using congrArg dual h
+
 @[simp] theorem dual_inj {R₁ R₂ : RelSys X Y} : R₁.dual = R₂.dual ↔ R₁ = R₂ :=
   dual_injective.eq_iff
 
@@ -93,9 +98,11 @@ theorem dual_injective : Function.Injective (dual : RelSys X Y → RelSys Y X) :
 `X × (Y → X')` and `Y × Y'`. -/
 @[expose] def seqComp (R : RelSys X Y) (R' : RelSys X' Y') : RelSys (X × (Y → X')) (Y × Y') :=
   ofRel fun p q ↦ R.rel p.1 q.1 ∧ R'.rel (p.2 q.1) q.2
+
 /-- Definitional unfolding of `RelSys.seqComp`. -/
 lemma seqComp_def (R : RelSys X Y) (R' : RelSys X' Y') :
     R.seqComp R' = ofRel fun p q ↦ R.rel p.1 q.1 ∧ R'.rel (p.2 q.1) q.2 := rfl
+
 @[simp, grind =]
 theorem seqComp_rel (R : RelSys X Y) (R' : RelSys X' Y') (p : X × (Y → X')) (q : Y × Y') :
     (R.seqComp R').rel p q ↔ R.rel p.1 q.1 ∧ R'.rel (p.2 q.1) q.2 := Iff.rfl
@@ -104,16 +111,20 @@ theorem seqComp_rel (R : RelSys X Y) (R' : RelSys X' Y') (p : X × (Y → X')) (
 when `∃ n, R.rel x (y n)`. -/
 @[expose] def omegaExt (R : RelSys X Y) : RelSys X (ℕ → Y) :=
   ofRel fun x y ↦ ∃ n : ℕ, R.rel x (y n)
+
 /-- Definitional unfolding of `RelSys.omegaExt`. -/
 lemma omegaExt_def (R : RelSys X Y) : R.omegaExt = ofRel fun x y ↦ ∃ n : ℕ, R.rel x (y n) := rfl
+
 @[simp, grind =]
 theorem omegaExt_rel (R : RelSys X Y) (x : X) (y : ℕ → Y) :
     R.omegaExt.rel x y ↔ ∃ n : ℕ, R.rel x (y n) := Iff.rfl
 
 /-- The relational system `(P, P, ≤)` associated with a preorder `P`. -/
 @[expose] def ofPreorder (P : Type u) [Preorder P] : RelSys P P := ofRel (· ≤ ·)
+
 /-- Definitional unfolding of `RelSys.ofPreorder`. -/
 lemma ofPreorder_def (P : Type u) [Preorder P] : ofPreorder P = ofRel (· ≤ ·) := rfl
+
 @[simp, grind =]
 theorem ofPreorder_rel (P : Type u) [Preorder P] (x y : P) : (ofPreorder P).rel x y ↔ x ≤ y :=
   Iff.rfl
@@ -127,23 +138,30 @@ variable {X : Type u} {Y : Type v}
 /-- A subset `F ⊆ X` is *unbounded* for `R : RelSys X Y` if no `y : Y` relates to all `x ∈ F`. -/
 @[expose] def IsUnbounded (R : RelSys X Y) (F : Set X) : Prop :=
   ¬ ∃ y : Y, ∀ x ∈ F, R.rel x y
+
 /-- Definitional unfolding of `RelSys.IsUnbounded`. -/
 lemma isUnbounded_def (R : RelSys X Y) (F : Set X) :
     R.IsUnbounded F = ¬ ∃ y : Y, ∀ x ∈ F, R.rel x y := rfl
+
 @[grind =]
 lemma isUnbounded_iff (R : RelSys X Y) (F : Set X) :
     R.IsUnbounded F ↔ ¬ ∃ y : Y, ∀ x ∈ F, R.rel x y := Iff.rfl
+
 /-- Characterization of `R.IsUnbounded F` via `∀ y, ∃ x ∈ F, ¬ R.rel x y`. -/
 theorem isUnbounded_iff_forall_exists (R : RelSys X Y) (F : Set X) :
     R.IsUnbounded F ↔ ∀ y : Y, ∃ x ∈ F, ¬ R.rel x y := by
   simp only [isUnbounded_iff]; push Not; rfl
+
 theorem isUnbounded_empty_iff (R : RelSys X Y) : R.IsUnbounded ∅ ↔ IsEmpty Y := by
   simp [isUnbounded_iff]
+
 /-- Every superset of an unbounded subset is unbounded. -/
 theorem IsUnbounded.mono {R : RelSys X Y} {F₁ F₂ : Set X} (hsub : F₁ ⊆ F₂)
     (hF₁ : R.IsUnbounded F₁) : R.IsUnbounded F₂ := fun ⟨y, hy⟩ ↦ hF₁ ⟨y, fun x hx ↦ hy x (hsub hx)⟩
+
 theorem isUnbounded_univ_iff (R : RelSys X Y) :
     R.IsUnbounded Set.univ ↔ ∀ y : Y, ∃ x : X, ¬ R.rel x y := by simp [isUnbounded_iff]
+
 theorem exists_isUnbounded_iff (R : RelSys X Y) :
     (∃ F : Set X, R.IsUnbounded F) ↔ ∀ y : Y, ∃ x : X, ¬ R.rel x y :=
   ⟨fun ⟨F, hF⟩ y ↦ let ⟨x, _, hx⟩ := (R.isUnbounded_iff_forall_exists F).mp hF y; ⟨x, hx⟩,
@@ -152,30 +170,40 @@ theorem exists_isUnbounded_iff (R : RelSys X Y) :
 /-- A subset `D ⊆ Y` is *dominating* for `R : RelSys X Y` if every `x : X` admits `y ∈ D` with
 `R.rel x y`. -/
 @[expose] def IsDominating (R : RelSys X Y) (D : Set Y) : Prop := ∀ x : X, ∃ y ∈ D, R.rel x y
+
 /-- Definitional unfolding of `RelSys.IsDominating`. -/
 lemma isDominating_def (R : RelSys X Y) (D : Set Y) :
     R.IsDominating D = ∀ x : X, ∃ y ∈ D, R.rel x y := rfl
+
 @[grind =]
 lemma isDominating_iff (R : RelSys X Y) (D : Set Y) :
     R.IsDominating D ↔ ∀ x : X, ∃ y ∈ D, R.rel x y := Iff.rfl
+
 theorem isDominating_empty_iff (R : RelSys X Y) : R.IsDominating ∅ ↔ IsEmpty X :=
   ⟨fun h ↦ ⟨fun x ↦ let ⟨_, hy, _⟩ := h x; hy⟩, fun h x ↦ h.elim x⟩
+
 /-- Every superset of a dominating subset is dominating. -/
 theorem IsDominating.mono {R : RelSys X Y} {D₁ D₂ : Set Y} (hsub : D₁ ⊆ D₂)
     (hD₁ : R.IsDominating D₁) : R.IsDominating D₂ :=
   fun x ↦ let ⟨y, hy, hxy⟩ := hD₁ x; ⟨y, hsub hy, hxy⟩
+
 theorem isDominating_univ_iff (R : RelSys X Y) :
     R.IsDominating Set.univ ↔ ∀ x : X, ∃ y : Y, R.rel x y := by simp [isDominating_iff]
+
 theorem exists_isDominating_iff (R : RelSys X Y) :
     (∃ D : Set Y, R.IsDominating D) ↔ ∀ x : X, ∃ y : Y, R.rel x y :=
   ⟨fun ⟨_, hD⟩ x ↦ let ⟨y, _, hxy⟩ := hD x; ⟨y, hxy⟩,
     fun h ↦ ⟨Set.univ, (R.isDominating_univ_iff).mpr h⟩⟩
+
 theorem isDominating_dual_iff (R : RelSys X Y) (F : Set X) :
     R.dual.IsDominating F ↔ R.IsUnbounded F := by simp [isDominating_iff, isUnbounded_iff]
+
 theorem isUnbounded_dual_iff (R : RelSys X Y) (D : Set Y) :
     R.dual.IsUnbounded D ↔ R.IsDominating D := by simp [isUnbounded_iff, isDominating_iff]
+
 theorem isDominating_ofPreorder_iff (P : Type u) [Preorder P] (D : Set P) :
     (ofPreorder P).IsDominating D ↔ IsCofinal D := Iff.rfl
+
 theorem isUnbounded_ofPreorder_iff (P : Type u) [Preorder P] (F : Set P) :
     (ofPreorder P).IsUnbounded F ↔ ¬ BddAbove F := Iff.rfl
 
@@ -487,42 +515,51 @@ variable {X : Type u} {Y : Type v} {X' : Type u'} {Y' : Type v'} {X'' : Type u''
 @[expose] def IsTukeyMorphism (R : RelSys X Y) (R' : RelSys X' Y')
     (ψMinus : X → X') (ψPlus : Y' → Y) : Prop :=
   ∀ (x : X) (y' : Y'), R'.rel (ψMinus x) y' → R.rel x (ψPlus y')
+
 /-- Definitional unfolding of `RelSys.IsTukeyMorphism`. -/
 lemma isTukeyMorphism_def (R : RelSys X Y) (R' : RelSys X' Y')
     (ψMinus : X → X') (ψPlus : Y' → Y) :
     R.IsTukeyMorphism R' ψMinus ψPlus =
       ∀ (x : X) (y' : Y'), R'.rel (ψMinus x) y' → R.rel x (ψPlus y') := rfl
+
 @[grind =]
 lemma isTukeyMorphism_iff (R : RelSys X Y) (R' : RelSys X' Y')
     (ψMinus : X → X') (ψPlus : Y' → Y) :
     R.IsTukeyMorphism R' ψMinus ψPlus ↔
       ∀ (x : X) (y' : Y'), R'.rel (ψMinus x) y' → R.rel x (ψPlus y') := Iff.rfl
+
 /-- The identity pair `(id, id)` is a Tukey morphism from `R` to `R`. -/
 theorem IsTukeyMorphism.id (R : RelSys X Y) : R.IsTukeyMorphism R id id := fun _ _ h ↦ h
+
 /-- Composition of Tukey morphisms `R → R'` and `R' → R''`. -/
 theorem IsTukeyMorphism.comp {R : RelSys X Y} {R' : RelSys X' Y'} {R'' : RelSys X'' Y''}
     {ψMinus : X → X'} {ψPlus : Y' → Y} {φMinus : X' → X''} {φPlus : Y'' → Y'}
     (h₂ : R'.IsTukeyMorphism R'' φMinus φPlus) (h₁ : R.IsTukeyMorphism R' ψMinus ψPlus) :
     R.IsTukeyMorphism R'' (φMinus ∘ ψMinus) (ψPlus ∘ φPlus) :=
   fun x y'' h ↦ h₁ x (φPlus y'') (h₂ (ψMinus x) y'' h)
+
 /-- Contravariant dualization of a Tukey morphism. -/
 theorem IsTukeyMorphism.dual {R : RelSys X Y} {R' : RelSys X' Y'}
     {ψMinus : X → X'} {ψPlus : Y' → Y} (h : R.IsTukeyMorphism R' ψMinus ψPlus) :
     R'.dual.IsTukeyMorphism R.dual ψPlus ψMinus := fun y' x hnot ↦ mt (h x y') hnot
+
 theorem isTukeyMorphism_dual_iff (R : RelSys X Y) (R' : RelSys X' Y')
     (ψMinus : X → X') (ψPlus : Y' → Y) :
     R'.dual.IsTukeyMorphism R.dual ψPlus ψMinus ↔ R.IsTukeyMorphism R' ψMinus ψPlus :=
   ⟨fun h ↦ by simpa using h.dual, IsTukeyMorphism.dual⟩
+
 /-- The forward map `ψMinus` sends `R`-unbounded sets to `R'`-unbounded sets. -/
 theorem IsTukeyMorphism.map_isUnbounded {R : RelSys X Y} {R' : RelSys X' Y'}
     {ψMinus : X → X'} {ψPlus : Y' → Y} (h : R.IsTukeyMorphism R' ψMinus ψPlus)
     {F : Set X} (hF : R.IsUnbounded F) : R'.IsUnbounded (ψMinus '' F) :=
   fun ⟨y', hy'⟩ ↦ hF ⟨ψPlus y', fun x hx ↦ h x y' (hy' (ψMinus x) ⟨x, hx, rfl⟩)⟩
+
 /-- The backward map `ψPlus` sends `R'`-dominating sets to `R`-dominating sets. -/
 theorem IsTukeyMorphism.map_isDominating {R : RelSys X Y} {R' : RelSys X' Y'}
     {ψMinus : X → X'} {ψPlus : Y' → Y} (h : R.IsTukeyMorphism R' ψMinus ψPlus)
     {D' : Set Y'} (hD' : R'.IsDominating D') : R.IsDominating (ψPlus '' D') := fun x ↦
   let ⟨y', hy', hrel⟩ := hD' (ψMinus x); ⟨ψPlus y', ⟨y', hy', rfl⟩, h x y' hrel⟩
+
 theorem isTukeyMorphism_ofPreorder_iff (P : Type u) (Q : Type v) [Preorder P] [Preorder Q]
     (ψMinus : P → Q) (ψPlus : Q → P) :
     (ofPreorder P).IsTukeyMorphism (ofPreorder Q) ψMinus ψPlus ↔
@@ -532,9 +569,11 @@ theorem isTukeyMorphism_ofPreorder_iff (P : Type u) (Q : Type v) [Preorder P] [P
 `R' : RelSys X' Y'`, holding when a Tukey morphism `(ψMinus, ψPlus)` from `R` to `R'` exists. -/
 @[expose] def TukeyLe (R : RelSys X Y) (R' : RelSys X' Y') : Prop :=
   ∃ (ψMinus : X → X') (ψPlus : Y' → Y), R.IsTukeyMorphism R' ψMinus ψPlus
+
 /-- Definitional unfolding of `RelSys.TukeyLe`. -/
 lemma tukeyLe_def (R : RelSys X Y) (R' : RelSys X' Y') :
     R.TukeyLe R' = ∃ (ψMinus : X → X') (ψPlus : Y' → Y), R.IsTukeyMorphism R' ψMinus ψPlus := rfl
+
 @[grind =]
 lemma tukeyLe_iff (R : RelSys X Y) (R' : RelSys X' Y') :
     R.TukeyLe R' ↔ ∃ (ψMinus : X → X') (ψPlus : Y' → Y), R.IsTukeyMorphism R' ψMinus ψPlus :=
@@ -543,34 +582,43 @@ lemma tukeyLe_iff (R : RelSys X Y) (R' : RelSys X' Y') :
 /-- Tukey equivalence `R ≃_T R'` between relational systems: `R.TukeyLe R' ∧ R'.TukeyLe R`. -/
 @[expose] def TukeyEquiv (R : RelSys X Y) (R' : RelSys X' Y') : Prop :=
   R.TukeyLe R' ∧ R'.TukeyLe R
+
 /-- Definitional unfolding of `RelSys.TukeyEquiv`. -/
 lemma tukeyEquiv_def (R : RelSys X Y) (R' : RelSys X' Y') :
     R.TukeyEquiv R' = (R.TukeyLe R' ∧ R'.TukeyLe R) := rfl
+
 @[simp, grind =]
 lemma tukeyEquiv_iff (R : RelSys X Y) (R' : RelSys X' Y') :
     R.TukeyEquiv R' ↔ R.TukeyLe R' ∧ R'.TukeyLe R := Iff.rfl
 
 /-- Reflexivity of `RelSys.TukeyLe`. -/
 theorem tukeyLe_refl (R : RelSys X Y) : R.TukeyLe R := ⟨id, id, IsTukeyMorphism.id R⟩
+
 /-- Transitivity of `RelSys.TukeyLe`. -/
 theorem tukeyLe_trans {R : RelSys X Y} {R' : RelSys X' Y'} {R'' : RelSys X'' Y''}
     (h₁ : R.TukeyLe R') (h₂ : R'.TukeyLe R'') : R.TukeyLe R'' :=
   let ⟨ψ₁, θ₁, hm₁⟩ := h₁; let ⟨ψ₂, θ₂, hm₂⟩ := h₂; ⟨ψ₂ ∘ ψ₁, θ₁ ∘ θ₂, hm₂.comp hm₁⟩
+
 /-- Reflexivity of `RelSys.TukeyEquiv`. -/
 theorem tukeyEquiv_refl (R : RelSys X Y) : R.TukeyEquiv R := ⟨R.tukeyLe_refl, R.tukeyLe_refl⟩
+
 /-- Symmetry of `RelSys.TukeyEquiv`. -/
 theorem tukeyEquiv_symm {R : RelSys X Y} {R' : RelSys X' Y'} (h : R.TukeyEquiv R') :
     R'.TukeyEquiv R := ⟨h.2, h.1⟩
+
 /-- Transitivity of `RelSys.TukeyEquiv`. -/
 theorem tukeyEquiv_trans {R : RelSys X Y} {R' : RelSys X' Y'} {R'' : RelSys X'' Y''}
     (h₁ : R.TukeyEquiv R') (h₂ : R'.TukeyEquiv R'') : R.TukeyEquiv R'' :=
   ⟨tukeyLe_trans h₁.1 h₂.1, tukeyLe_trans h₂.2 h₁.2⟩
+
 /-- Contravariance of `RelSys.dual` with respect to `RelSys.TukeyLe`. -/
 theorem dual_tukeyLe_dual {R : RelSys X Y} {R' : RelSys X' Y'} (h : R.TukeyLe R') :
     R'.dual.TukeyLe R.dual := let ⟨ψMinus, ψPlus, hm⟩ := h; ⟨ψPlus, ψMinus, hm.dual⟩
+
 theorem dual_tukeyLe_dual_iff {R : RelSys X Y} {R' : RelSys X' Y'} :
     R'.dual.TukeyLe R.dual ↔ R.TukeyLe R' :=
   ⟨fun h ↦ by simpa using dual_tukeyLe_dual h, dual_tukeyLe_dual⟩
+
 /-- Dualizing preserves `RelSys.TukeyEquiv`. -/
 theorem dual_tukeyEquiv_dual {R : RelSys X Y} {R' : RelSys X' Y'} (h : R.TukeyEquiv R') :
     R.dual.TukeyEquiv R'.dual := ⟨dual_tukeyLe_dual h.2, dual_tukeyLe_dual h.1⟩

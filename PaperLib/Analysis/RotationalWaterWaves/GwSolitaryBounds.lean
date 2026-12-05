@@ -11,19 +11,24 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Parameter-Only Contraction Bounds and Denominator Estimates
 
-This module establishes the uniform Banach contraction theorem on the closed invariant symmetry
-ball `solitaryBall (S.bounds.Cb * S.lam) S.bounds.Rv` for the coupled KdV--strip fixed-point
-operator constructed in `SolitaryWaveMaps.lean`.
+This module defines the parameter-only contraction constants, ball radii, and smallness threshold
+used for the coupled KdV--strip fixed-point operator constructed in `SolitaryWaveMaps.lean`, and
+establishes uniform norm and Lipschitz estimates for the amplitudes, gradient fields, and
+Neumann-series denominator operators on `solitaryBall (S.bounds.Cb * S.lam) S.bounds.Rv`.
 
 ## Main declarations
 
 - `WaterWave.GwBounds`: parameter-only uniform contraction constants depending solely on the
   near-critical laminar and eigenpair bounds `(m₀, M₀, Mω, cφ, Cφ, m₁, M₁, k₁, K₁)` (and
-  independent of `s`, `λ`, and `φ`).
-- `WaterWave.GwFixedPoint`: a bundled fixed point of the coupled KdV--strip operator satisfying
-  exact weighted-Fourier equations, reality, even/odd parity, and exponential weight consistency.
-- `WaterWave.StripBackground.exists_gwFixedPoint`: Banach fixed-point existence whenever
-  `S.lam ≤ S.bounds.lamFp`.
+  independent of `s`, `λ`, and `φ`), including the ball radii `Rv`, `Cb` and smallness threshold
+  `lamFp`.
+- `WaterWave.StripBackground.bounds`: extracts the `GwBounds` structure from a `StripBackground`.
+- `WaterWave.StripBackground.norm_u_le` and `WaterWave.StripBackground.norm_u_sub_le`: uniform
+  norm and Lipschitz bounds on the gradient fields `up0`, `up34`, `uX0`, `uX34`.
+- `WaterWave.StripBackground.norm_divDenom_le`, `WaterWave.StripBackground.norm_divDenom_sub_le`,
+  `WaterWave.StripBackground.norm_divDenomSq_le`, and
+  `WaterWave.StripBackground.norm_divDenomSq_sub_le`: uniform norm and Lipschitz estimates for
+  division by the perturbed denominator and its square on `solitaryBall`.
 -/
 
 @[expose] public section
@@ -105,8 +110,11 @@ namespace GwBounds
 variable (P : GwBounds)
 
 lemma hM₀_pos : 0 < P.M₀ := P.hm₀.trans_le P.hM₀
+
 lemma hCφ_pos : 0 < P.Cφ := P.hcφ.trans_le P.hCφ
+
 lemma hM₁_pos : 0 < P.M₁ := P.hm₁.trans_le P.hM₁
+
 lemma hK₁_pos : 0 < P.K₁ := P.hk₁.trans_le P.hK₁
 
 /-- Uniform 1D strip resolvent constant. -/
@@ -214,6 +222,7 @@ lemma hMM_pos : 0 < P.MM := by
   unfold MM; have hm := P.hm₀; have hU := P.hMU_pos; positivity
 
 lemma one_le_Rv : 1 ≤ P.Rv := le_max_left _ _
+
 lemma hRv_pos : 0 < P.Rv := zero_lt_one.trans_le P.one_le_Rv
 
 lemma hMNremInner_pos : 0 < P.MNremInner := by
@@ -234,6 +243,7 @@ lemma hMR_pos : 0 < P.MR := by
   positivity
 
 lemma one_le_Cb : 1 ≤ P.Cb := le_max_left _ _
+
 lemma hCb_pos : 0 < P.Cb := zero_lt_one.trans_le P.one_le_Cb
 
 lemma hLU_pos : 0 < P.LU := by
@@ -278,37 +288,58 @@ lemma lamFp_pos : 0 < P.lamFp := by
   exact lt_min h1 (lt_min h2 (lt_min h3 (lt_min h4 h5)))
 
 lemma Cres_def : P.Cres = stripResolventConst P.m₀ P.M₀ P.Mω P.cφ P.Cφ P.m₁ := by rfl
+
 lemma Cflux_def : P.Cflux = max (2 * P.M₀ ^ 3 * (P.Cres + 1)) (4 * Real.pi * P.Cres) := by rfl
+
 lemma MA0_def : P.MA0 = (P.M₁ / P.k₁) * gwKdvBaseConst := by rfl
+
 lemma Mamp_def : P.Mamp = P.MA0 + 10 := by rfl
+
 lemma MU_def : P.MU = P.Cφ * P.Mamp + 2 * gwInterpConst := by rfl
+
 lemma MNInner_def : P.MNInner =
     3 * (P.m₀ ^ 2)⁻¹ * P.MU ^ 2 + 2 * (P.m₀ ^ 3)⁻¹ * P.MU ^ 3 + P.MU ^ 2 := by rfl
+
 lemma MN_def : P.MN = 2 * (P.m₀ ^ 2)⁻¹ * P.MNInner := by rfl
+
 lemma MM_def : P.MM = 2 * (P.m₀ ^ 2)⁻¹ * P.MU ^ 2 := by rfl
+
 lemma Rv_def : P.Rv = max 1 (P.Cflux * (P.MN + P.MM)) := by rfl
+
 lemma MNremInner_def : P.MNremInner =
     4 * (P.m₀ ^ 3)⁻¹ * P.MU ^ 3 + 3 * (P.m₀ ^ 4)⁻¹ * P.MU ^ 4 + P.MU ^ 2 := by rfl
+
 lemma MNrem_def : P.MNrem = 2 * (P.m₀ ^ 2)⁻¹ * P.MNremInner := by rfl
+
 lemma MQuad_def : P.MQuad =
     P.Cφ * (P.m₀ ^ 4)⁻¹ * (2 * P.Cφ * P.Mamp * P.Rv + P.Rv ^ 2) := by rfl
+
 lemma MR_def : P.MR =
     (3 / 2) * P.K₁ + P.Cφ * P.MNrem + (3 / 2) * P.MQuad + 10 * P.Cφ * P.MM := by rfl
+
 lemma Cb_def : P.Cb = max 1 (2 * kdvGreenConst * P.m₁⁻¹ * P.MR) := by rfl
+
 lemma LU_def : P.LU = 10 * P.Cφ + 2 * gwInterpConst := by rfl
+
 lemma LN_def : P.LN =
     (2 * (P.m₀ ^ 2)⁻¹ * (6 * (P.m₀ ^ 2)⁻¹ * P.MU + 6 * (P.m₀ ^ 3)⁻¹ * P.MU ^ 2 + 2 * P.MU) +
       8 * (P.m₀ ^ 3)⁻¹ * P.MNInner) * P.LU := by rfl
+
 lemma LM_def : P.LM = (4 * (P.m₀ ^ 2)⁻¹ * P.MU + 4 * (P.m₀ ^ 3)⁻¹ * P.MU ^ 2) * P.LU := by rfl
+
 lemma LNrem_def : P.LNrem =
     (2 * (P.m₀ ^ 2)⁻¹ * (12 * (P.m₀ ^ 3)⁻¹ * P.MU ^ 2 + 12 * (P.m₀ ^ 4)⁻¹ * P.MU ^ 3 + 2 * P.MU) +
       8 * (P.m₀ ^ 3)⁻¹ * P.MNremInner) * P.LU := by rfl
+
 lemma LQuad_def : P.LQuad =
     P.Cφ * (P.m₀ ^ 4)⁻¹ * (2 * P.Cφ * (P.Mamp + P.Rv) + 2 * P.Rv) := by rfl
+
 lemma LR_def : P.LR =
     3 * P.K₁ + P.Cφ * P.LNrem + (3 / 2) * P.LQuad + 10 * P.Cφ * P.LM := by rfl
+
 lemma Ltot_def : P.Ltot =
     max (P.Cflux * (P.LN + P.LM)) (2 * kdvGreenConst * P.m₁⁻¹ * P.LR) := by rfl
+
 lemma lamFp_def : P.lamFp =
     min (1 / 2) (min P.Cb⁻¹ (min P.Rv⁻¹
       (min (1 / (2 * P.m₀⁻¹ * P.MU + 1)) (1 / (2 * P.Ltot + 1))))) := by rfl
@@ -447,11 +478,17 @@ def bounds : GwBounds where
   hK₁ := S.hK₁
 
 @[simp] lemma bounds_m₀ : S.bounds.m₀ = S.m₀ := rfl
+
 @[simp] lemma bounds_M₀ : S.bounds.M₀ = S.M₀ := rfl
+
 @[simp] lemma bounds_Cφ : S.bounds.Cφ = S.Cφ := rfl
+
 @[simp] lemma bounds_m₁ : S.bounds.m₁ = S.m₁ := rfl
+
 @[simp] lemma bounds_M₁ : S.bounds.M₁ = S.M₁ := rfl
+
 @[simp] lemma bounds_k₁ : S.bounds.k₁ = S.k₁ := rfl
+
 @[simp] lemma bounds_K₁ : S.bounds.K₁ = S.K₁ := rfl
 
 lemma bounds_Cflux : S.bounds.Cflux = S.Cflux := by

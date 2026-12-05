@@ -25,37 +25,31 @@ import TauCeti.AlgebraicGeometry.IrreducibleOfConnectedDomainStalk
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ChartEquality
 
 /-!
-# Smooth Proper Model `X₁(L)` over `ℤ_{(ℓ)}` and Geometric Integrality in Characteristic `ℓ`
+# Smooth Proper Model `X₁(L)` over `ℤ_{(ℓ)}` and Zariski Connectedness of Fibers
 
 For `4 ≤ L` and a prime `ℓ ∤ L`, this module glues the affine modular curve
 `Spec (Y1CoordRing (ZLocAt ℓ) L)` and the smooth infinity chart
 `Spec (Y1InfRing (ZLocAt ℓ) ℚ L)` along `y1InfAwayEquiv` to construct the smooth, proper,
-integral model `X1Model L ℓ h4 hℓL` over `Spec (ZLocAt ℓ)` together with its finite `j`-line
-morphism `x1ToProjLine : X1Model L ℓ h4 hℓL ⟶ projectiveLine (ZLocAt ℓ)`.
+regular, integral model `X1Model L ℓ h4 hℓL` over `Spec (ZLocAt ℓ)` together with its finite
+`j`-line morphism `x1ToProjLine : X1Model L ℓ h4 hℓL ⟶ projectiveLine (ZLocAt ℓ)`, and proves
+that its global sections are `ℤ_{(ℓ)}` (`baseRingToGlobalSections_bijective_x1Model`).
 
-Using a direct formal-functions connectedness theorem
+We also prove a direct formal-functions connectedness theorem
 (`connectedSpace_fiber_of_isFinite_to_projectiveLine`) built from
 `finite_cohomology_of_isFinite_to_projectiveLine` and
-`existsUnique_cohomologyMapLinear_eq_of_isAdicComplete`, we deduce that `Γ(X₁(L)_{𝔽_ℓ}, 𝒪) = 𝔽_ℓ`,
-and hence by flat base change that for every field `K` of characteristic `ℓ` (including `ZMod ℓ`
-and `ResidueFieldAt Q`), the fiber `X1Fiber L ℓ h4 hℓL K` is smooth, proper, and integral,
-`Y1CoordRing K L` is an integral domain, `Y1FunctionField K L` is an algebraic function field over
-`K` in which `K` is integrally closed, and `X1Fiber L ℓ h4 hℓL K` is canonically isomorphic to
-`twoChartModel`.
+`existsUnique_cohomologyMapLinear_eq_of_isAdicComplete`: over a Noetherian complete local ring
+`W` with a non-unit nonzerodivisor `π`, if `X` is a flat `W`-scheme finite over `ℙ¹_W` with
+`Γ(X, 𝒪_X) = W`, then the fiber `X ×_W (W / π)` is connected.
 
 ## Main Declarations
 
-* `X1Model`, `x1ToProjLine`: smooth proper integral model of `X₁(L)` over `ℤ_{(ℓ)}` and its
-  finite morphism to `ℙ¹_{ℤ_{(ℓ)}}`.
+* `X1Model`, `x1ToProjLine`: smooth proper regular integral model of `X₁(L)` over `ℤ_{(ℓ)}` and
+  its finite morphism to `ℙ¹_{ℤ_{(ℓ)}}`.
+* `baseRingToGlobalSections_bijective_x1Model`: global sections of `X₁(L)_{ℤ_{(ℓ)}}` are
+  `ℤ_{(ℓ)}`.
 * `connectedSpace_fiber_of_isFinite_to_projectiveLine`: Zariski connectedness of the special
-  fiber of a flat proper model finite over `ℙ¹_W` with `Γ(X, 𝒪) = W` over a complete Noetherian
-  local ring `W`.
-* `X1Fiber`: base change `X₁(L)_S` to any `ℤ_{(ℓ)}`-algebra `S`.
-* `isDomain_y1CoordRing_of_charP`, `isDomain_y1CoordRing_zmod`,
-  `isDomain_y1CoordRing_residueFieldAt`: integrality of `Y1CoordRing K L` in characteristic `ℓ`.
-* `isFunctionField_y1FunctionField_of_charP`, `isFunctionField_y1FunctionField_zmod`,
-  `isIntegrallyClosedIn_y1FunctionField_of_charP`, `isIntegrallyClosedIn_y1FunctionField_zmod`:
-  function-field and constant-field properties in characteristic `ℓ`.
+  fiber `X ×_W (W / π)` of a flat model finite over `ℙ¹_W` with `Γ(X, 𝒪_X) = W` over a complete
+  Noetherian local ring `W`.
 -/
 
 public section

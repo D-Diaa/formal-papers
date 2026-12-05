@@ -449,26 +449,37 @@ private def colOfList (xs : List (ℕ × (Fin 24 × ℤ))) : D4Col := fun b ↦
 
 private def f₀ : D4Col :=
   colOfList [(1, 0, 1), (7, 6, 1), (11, 10, 1), (13, 12, 1), (19, 18, 1), (21, 20, 1)]
+
 private def f₁ : D4Col :=
   colOfList [(2, 1, 1), (6, 5, 1), (10, 9, 1), (14, 13, 1), (18, 17, 1), (22, 21, 1)]
+
 private def f₂ : D4Col :=
   colOfList [(3, 2, 1), (5, 4, 1), (9, 8, 1), (15, 14, 1), (20, 18, 1), (21, 19, 1)]
+
 private def f₃ : D4Col :=
   colOfList [(4, 2, 1), (5, 3, 1), (12, 10, 1), (13, 11, 1), (17, 16, 1), (23, 22, 1)]
+
 private def f₀₁ : D4Col :=
   colOfList [(2, 0, 1), (7, 5, -1), (11, 9, -1), (14, 12, 1), (19, 17, -1), (22, 20, 1)]
+
 private def f₂₁ : D4Col :=
   colOfList [(3, 1, -1), (6, 4, 1), (10, 8, 1), (15, 13, -1), (20, 17, -1), (22, 19, 1)]
+
 private def f₃₁ : D4Col :=
   colOfList [(4, 1, -1), (6, 3, 1), (12, 9, -1), (14, 11, 1), (18, 16, 1), (23, 21, -1)]
+
 private def f₁₂₃ : D4Col :=
   colOfList [(5, 1, 1), (6, 2, 1), (12, 8, -1), (15, 11, -1), (20, 16, -1), (23, 19, -1)]
+
 private def f₁₃₀ : D4Col :=
   colOfList [(4, 0, -1), (7, 3, -1), (13, 9, 1), (14, 10, 1), (19, 16, -1), (23, 20, -1)]
+
 private def f₁₀₂ : D4Col :=
   colOfList [(3, 0, -1), (7, 4, -1), (11, 8, -1), (15, 12, -1), (21, 17, 1), (22, 18, 1)]
+
 private def f₀₁₂₃ : D4Col :=
   colOfList [(5, 0, -1), (7, 2, 1), (13, 8, -1), (15, 10, 1), (21, 16, -1), (23, 18, 1)]
+
 private def f₀₁₁₂₃ : D4Col :=
   colOfList [(6, 0, -1), (7, 1, -1), (14, 8, -1), (15, 9, -1), (22, 16, -1), (23, 17, -1)]
 
@@ -491,26 +502,37 @@ private lemma conjAut_apply {G : Type*} [Group G] (n x : G) :
 
 private noncomputable def x₀ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   rootSubgroupPoints (.inl 0) A
+
 private noncomputable def x₁ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   rootSubgroupPoints (.inl 1) A
+
 private noncomputable def x₂ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   rootSubgroupPoints (.inl 2) A
+
 private noncomputable def x₃ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   rootSubgroupPoints (.inl 3) A
+
 private noncomputable def x₀₁ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylShort A)).comp (x₀ A)
+
 private noncomputable def x₂₁ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylShort A)).comp (x₂ A)
+
 private noncomputable def x₃₁ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylShort A)).comp (x₃ A)
+
 private noncomputable def x₁₂₃ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylLong A)).comp (x₀₁ A)
+
 private noncomputable def x₁₃₀ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylLong A)).comp (x₂₁ A)
+
 private noncomputable def x₁₀₂ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylLong A)).comp (x₃₁ A)
+
 private noncomputable def x₀₁₂₃ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylLong A)).comp (x₁ A)
+
 private noncomputable def x₀₁₁₂₃ (A : Type*) [CommRing A] : Multiplicative A →* points A :=
   (conjAut (d4TrialityWeylShort A)).comp (x₀₁₂₃ A)
 

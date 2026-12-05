@@ -33,38 +33,49 @@ def symmPart (X : E →L[ℝ] E) : E →L[ℝ] E := (1 / 2 : ℝ) • (X + adjoi
 
 theorem symmPart_def (X : E →L[ℝ] E) : symmPart X = (1 / 2 : ℝ) • (X + adjoint X) := by
   rw [symmPart]
+
 theorem isSymmetric_symmPart (X : E →L[ℝ] E) : (symmPart X).IsSymmetric := fun v w ↦ by
   simp only [symmPart_def, ContinuousLinearMap.coe_coe, smul_apply, add_apply,
     real_inner_smul_left, real_inner_smul_right, inner_add_left, inner_add_right,
     ContinuousLinearMap.adjoint_inner_left, ContinuousLinearMap.adjoint_inner_right]; ring
+
 theorem symmPart_eq_self {X : E →L[ℝ] E} (hX : X.IsSymmetric) : symmPart X = X := by
   have hadj : adjoint X = X := by
     ext v; refine ext_inner_right ℝ fun w ↦ ?_
     rw [ContinuousLinearMap.adjoint_inner_left]; exact (hX v w).symm
   rw [symmPart_def, hadj, ← two_smul ℝ X, smul_smul]; norm_num
+
 @[simp, grind =] theorem symmPart_zero : symmPart (0 : E →L[ℝ] E) = 0 := by simp [symmPart_def]
+
 @[simp, grind =] theorem symmPart_id :
     symmPart (ContinuousLinearMap.id ℝ E) = ContinuousLinearMap.id ℝ E :=
   symmPart_eq_self fun _ _ ↦ rfl
+
 @[simp, grind =] theorem symmPart_add (X Y : E →L[ℝ] E) :
     symmPart (X + Y) = symmPart X + symmPart Y := by
   simp only [symmPart_def, map_add, smul_add]; abel
+
 @[simp, grind =] theorem symmPart_smul (c : ℝ) (X : E →L[ℝ] E) :
     symmPart (c • X) = c • symmPart X := by
   rw [symmPart_def, symmPart_def, map_smulₛₗ, starRingEnd_apply, star_trivial, ← smul_add,
     smul_comm]
+
 @[simp, grind =] theorem symmPart_neg (X : E →L[ℝ] E) : symmPart (-X) = -symmPart X := by
   simpa using symmPart_smul (-1 : ℝ) X
+
 @[simp, grind =] theorem symmPart_sub (X Y : E →L[ℝ] E) :
     symmPart (X - Y) = symmPart X - symmPart Y := by
   rw [sub_eq_add_neg, symmPart_add, symmPart_neg, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem inner_symmPart_self (X : E →L[ℝ] E) (v : E) :
     ⟪symmPart X v, v⟫_ℝ = ⟪X v, v⟫_ℝ := by
   simp only [symmPart_def, smul_apply, add_apply, real_inner_smul_left, inner_add_left,
     ContinuousLinearMap.adjoint_inner_left, real_inner_comm v (X v)]; ring
+
 theorem norm_symmPart_le (X : E →L[ℝ] E) : ‖symmPart X‖ ≤ ‖X‖ := by
   rw [symmPart_def, norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 2)]
   linarith [norm_add_le X (adjoint X), adjoint.norm_map X]
+
 theorem continuous_symmPart : Continuous (symmPart : (E →L[ℝ] E) → (E →L[ℝ] E)) := by
   change Continuous fun X : E →L[ℝ] E ↦ (1 / 2 : ℝ) • (X + adjoint X)
   exact (continuous_const : Continuous fun _ : E →L[ℝ] E ↦ (1 / 2 : ℝ)).smul
@@ -81,13 +92,16 @@ def orderedEig (i : Fin N) (X : E →L[ℝ] E) : ℝ :=
 
 theorem orderedEig_def (i : Fin N) (X : E →L[ℝ] E) :
     orderedEig hn i X = (isSymmetric_symmPart X).eigenvalues hn i.rev := by rw [orderedEig]
+
 theorem orderedEig_eq_of_isSymmetric (i : Fin N) {X : E →L[ℝ] E} (hX : X.IsSymmetric) :
     orderedEig hn i X = hX.eigenvalues hn i.rev :=
   congrFun (LinearMap.IsSymmetric.eigenvalues_congr
     (congrArg ContinuousLinearMap.toLinearMap (symmPart_eq_self hX)) _ hX hn) i.rev
+
 @[simp, grind =] theorem orderedEig_symmPart (i : Fin N) (X : E →L[ℝ] E) :
     orderedEig hn i (symmPart X) = orderedEig hn i X :=
   orderedEig_eq_of_isSymmetric hn i (isSymmetric_symmPart X)
+
 theorem orderedEig_eq_of_eigenbasis {X : E →L[ℝ] E} (hX : X.IsSymmetric)
     (w : OrthonormalBasis (Fin N) ℝ E) {μ : Fin N → ℝ} (hμ : Monotone μ)
     (hw : ∀ j : Fin N, X (w j) = μ j • w j) (i : Fin N) : orderedEig hn i X = μ i := by
@@ -97,25 +111,30 @@ theorem orderedEig_eq_of_eigenbasis {X : E →L[ℝ] E} (hX : X.IsSymmetric)
     (fun j ↦ by
       simpa only [OrthonormalBasis.reindex_apply, Fin.revPerm_symm, Fin.revPerm_apply,
         ContinuousLinearMap.coe_coe, RCLike.ofReal_real_eq_id, id_eq] using hw j.rev)) i.rev
+
 private lemma apply_symmPart_eigenvectorBasis (X : E →L[ℝ] E) (j : Fin N) :
     symmPart X ((isSymmetric_symmPart X).eigenvectorBasis hn j) =
       (isSymmetric_symmPart X).eigenvalues hn j •
         (isSymmetric_symmPart X).eigenvectorBasis hn j := by
   simpa only [ContinuousLinearMap.coe_coe, RCLike.ofReal_real_eq_id, id_eq] using
     (isSymmetric_symmPart X).apply_eigenvectorBasis hn j
+
 theorem orderedEig_monotone_index {i j : Fin N} (hij : i ≤ j) (X : E →L[ℝ] E) :
     orderedEig hn i X ≤ orderedEig hn j X :=
   (isSymmetric_symmPart X).eigenvalues_antitone hn (Fin.rev_le_rev.mpr hij)
+
 theorem orderedEig_mono_of_isSymmetric (i : Fin N) {X Y : E →L[ℝ] E} (hX : X.IsSymmetric)
     (hY : Y.IsSymmetric) (h : ∀ v : E, ⟪X v, v⟫_ℝ ≤ ⟪Y v, v⟫_ℝ) :
     orderedEig hn i X ≤ orderedEig hn i Y := by
   rw [orderedEig_eq_of_isSymmetric hn i hX, orderedEig_eq_of_isSymmetric hn i hY]
   exact LinearMap.IsSymmetric.eigenvalue_mono hX hY hn (fun v ↦ by simpa using h v) i.rev
+
 theorem orderedEig_mono (i : Fin N) {X Y : E →L[ℝ] E} (h : ∀ v : E, ⟪X v, v⟫_ℝ ≤ ⟪Y v, v⟫_ℝ) :
     orderedEig hn i X ≤ orderedEig hn i Y := by
   rw [← orderedEig_symmPart hn i X, ← orderedEig_symmPart hn i Y]
   exact orderedEig_mono_of_isSymmetric hn i (isSymmetric_symmPart X) (isSymmetric_symmPart Y)
     (fun v ↦ by simpa [inner_symmPart_self] using h v)
+
 theorem orderedEig_smul_nonneg (i : Fin N) {t : ℝ} (ht : 0 ≤ t) (X : E →L[ℝ] E) :
     orderedEig hn i (t • X) = t * orderedEig hn i X := by
   rw [← orderedEig_symmPart hn i (t • X)]
@@ -123,6 +142,7 @@ theorem orderedEig_smul_nonneg (i : Fin N) {t : ℝ} (ht : 0 ≤ t) (X : E →L[
     (((isSymmetric_symmPart X).eigenvectorBasis hn).reindex Fin.revPerm)
     (fun _ _ h ↦ mul_le_mul_of_nonneg_left (orderedEig_monotone_index hn h X) ht)
     (fun j ↦ by simp [apply_symmPart_eigenvectorBasis, orderedEig_def, mul_smul]) i
+
 theorem orderedEig_neg (i : Fin N) (X : E →L[ℝ] E) :
     orderedEig hn i (-X) = -orderedEig hn i.rev X := by
   rw [← orderedEig_symmPart hn i (-X)]
@@ -130,23 +150,29 @@ theorem orderedEig_neg (i : Fin N) (X : E →L[ℝ] E) :
     (isSymmetric_symmPart (-X)) ((isSymmetric_symmPart X).eigenvectorBasis hn)
     (fun _ _ h ↦ neg_le_neg ((isSymmetric_symmPart X).eigenvalues_antitone hn h))
     (fun j ↦ by simp [apply_symmPart_eigenvectorBasis]) i
+
 theorem abs_orderedEig_sub_le_norm (i : Fin N) (X Y : E →L[ℝ] E) :
     |orderedEig hn i X - orderedEig hn i Y| ≤ ‖X - Y‖ := by
   have h := LinearMap.IsSymmetric.abs_eigenvalue_sub_eigenvalue_le_norm
     (isSymmetric_symmPart X) (isSymmetric_symmPart Y) hn i.rev
   rw [← symmPart_sub] at h; exact h.trans (norm_symmPart_le (X - Y))
+
 theorem continuous_orderedEig (i : Fin N) : Continuous (orderedEig hn i) :=
   (LipschitzWith.of_dist_le_mul (K := 1) fun X Y ↦ by
     simpa [Real.dist_eq, dist_eq_norm] using abs_orderedEig_sub_le_norm hn i X Y).continuous
+
 @[simp, grind =] theorem orderedEig_smul_id (i : Fin N) (c : ℝ) :
     orderedEig hn i (c • ContinuousLinearMap.id ℝ E) = c := by
   rw [← orderedEig_symmPart hn i]
   exact orderedEig_eq_of_eigenbasis hn (isSymmetric_symmPart _)
     ((stdOrthonormalBasis ℝ E).reindex (finCongr hn)) monotone_const (fun _ ↦ by simp) i
+
 @[simp, grind =] theorem orderedEig_zero (i : Fin N) : orderedEig hn i (0 : E →L[ℝ] E) = 0 := by
   simpa using orderedEig_smul_id hn i 0
+
 @[simp, grind =] theorem orderedEig_id (i : Fin N) :
     orderedEig hn i (ContinuousLinearMap.id ℝ E) = 1 := by simpa using orderedEig_smul_id hn i 1
+
 theorem orderedEig_add_smul_id (i : Fin N) (X : E →L[ℝ] E) (c : ℝ) :
     orderedEig hn i (X + c • ContinuousLinearMap.id ℝ E) = orderedEig hn i X + c := by
   rw [← orderedEig_symmPart hn i]
@@ -174,8 +200,10 @@ theorem orderedEig_conj_linearIsometryEquiv (i : Fin N) (U : E ≃ₗᵢ[ℝ] E)
     ((((isSymmetric_symmPart X).eigenvectorBasis hn).map U).reindex Fin.revPerm)
     (fun _ _ h ↦ orderedEig_monotone_index hn h X)
     (fun j ↦ by simp [S, u, u', apply_symmPart_eigenvectorBasis, orderedEig_def]) i
+
 private lemma fin_last_rev (hN : 0 < N) :
     (⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ : Fin N).rev = ⟨0, hN⟩ := by ext; simp [Fin.val_rev]; omega
+
 theorem orderedEig_last_ge_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {v : E} (hv : ‖v‖ = 1) :
     ⟪X v, v⟫_ℝ ≤ orderedEig hn ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ X := by
   rw [← inner_symmPart_self X v, orderedEig_def, fin_last_rev hN]
@@ -183,10 +211,12 @@ theorem orderedEig_last_ge_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {v : E} (hv
     (s := Set.univ) (c := (isSymmetric_symmPart X).eigenvalues hn ⟨0, hN⟩)
     (fun _ _ ↦ (isSymmetric_symmPart X).eigenvalues_antitone hn (Fin.le_def.mpr (Nat.zero_le _)))
     (by simp) (x := v)
+
 theorem orderedEig_zero_le_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {v : E} (hv : ‖v‖ = 1) :
     orderedEig hn ⟨0, hN⟩ X ≤ ⟪X v, v⟫_ℝ := by
   have h := orderedEig_last_ge_rayleigh hn hN (-X) hv
   rw [orderedEig_neg, fin_last_rev hN, neg_apply, inner_neg_left] at h; linarith
+
 theorem orderedEig_last_le_of_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {c : ℝ}
     (hc : ∀ v : E, ‖v‖ = 1 → ⟪X v, v⟫_ℝ ≤ c) :
     orderedEig hn ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ X ≤ c := by
@@ -196,15 +226,18 @@ theorem orderedEig_last_le_of_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {c : ℝ
     rw [← inner_symmPart_self X v, orderedEig_def, fin_last_rev hN,
       apply_symmPart_eigenvectorBasis, real_inner_smul_left, real_inner_self_eq_norm_sq, hv]; ring
   rw [← hval]; exact hc v hv
+
 theorem orderedEig_zero_ge_of_rayleigh (hN : 0 < N) (X : E →L[ℝ] E) {c : ℝ}
     (hc : ∀ v : E, ‖v‖ = 1 → c ≤ ⟪X v, v⟫_ℝ) : c ≤ orderedEig hn ⟨0, hN⟩ X := by
   have h := orderedEig_last_le_of_rayleigh hn hN (-X) (c := -c) fun v hv ↦ by
     rw [neg_apply, inner_neg_left]; linarith [hc v hv]
   rw [orderedEig_neg, fin_last_rev hN] at h; linarith
+
 theorem isDegenerateElliptic_neg_orderedEig (i : Fin N) :
     IsDegenerateElliptic (fun (_ : E) (_ : ℝ) (_ : E) (X : E →L[ℝ] E) ↦ -orderedEig hn i X) :=
   isDegenerateElliptic_iff.mpr fun _ _ _ _ _ hX hY hle ↦
     neg_le_neg (orderedEig_mono_of_isSymmetric hn i hX hY hle)
+
 theorem orderedEig_toEuclideanCLM {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsHermitian)
     (i : Fin N) :
     orderedEig finrank_euclideanSpace_fin i A.toEuclideanLin.toContinuousLinearMap =
@@ -252,26 +285,31 @@ theorem orderedEig_rankOne {e : E} (he : ‖e‖ = 1) (a b : ℝ) (i : Fin N) :
   · simp [μ, idx, hba, Fin.ext_iff]
   · have := i.2
     simp only [μ, idx, hba, ite_false, Fin.ext_iff, show (i.1 = N - 1) ↔ (i.1 + 1 = N) by omega]
+
 theorem orderedEig_rankOne_eq_min (hN : 2 ≤ N) {e : E} (he : ‖e‖ = 1) (a b : ℝ) :
     orderedEig hn ⟨0, by omega⟩ (a • ContinuousLinearMap.id ℝ E + (b - a) • symmRankOne e) =
       min a b := by
   rw [orderedEig_rankOne hn he a b]; by_cases hba : b ≤ a
   · simp [hba]
   · simp [hba, show (0 : ℕ) + 1 ≠ N by omega, min_eq_left (le_of_not_ge hba)]
+
 theorem orderedEig_rankOne_eq_max (hN : 2 ≤ N) {e : E} (he : ‖e‖ = 1) (a b : ℝ) :
     orderedEig hn ⟨N - 1, by omega⟩ (a • ContinuousLinearMap.id ℝ E + (b - a) • symmRankOne e) =
       max a b := by
   rw [orderedEig_rankOne hn he a b]; by_cases hba : b ≤ a
   · simp [hba, show N - 1 ≠ 0 by omega]
   · simp [hba, show N - 1 + 1 = N by omega, max_eq_right (le_of_not_ge hba)]
+
 theorem orderedEig_rankOne_eq_of_lt_of_lt {e : E} (he : ‖e‖ = 1) (a b : ℝ) {i : Fin N}
     (hi0 : 0 < i.1) (hiN : i.1 + 1 < N) :
     orderedEig hn i (a • ContinuousLinearMap.id ℝ E + (b - a) • symmRankOne e) = a := by
   rw [orderedEig_rankOne hn he a b]; split_ifs <;> first | rfl | omega
+
 theorem orderedEig_rankOne_le_of_lt {e : E} (he : ‖e‖ = 1) (a b : ℝ) {i : Fin N}
     (hiN : i.1 + 1 < N) :
     orderedEig hn i (a • ContinuousLinearMap.id ℝ E + (b - a) • symmRankOne e) ≤ a := by
   rw [orderedEig_rankOne hn he a b]; split_ifs with hba <;> first | exact hba | exact le_rfl | omega
+
 theorem orderedEig_rankOne_oneDim (hn1 : Module.finrank ℝ E = 1) {e : E} (he : ‖e‖ = 1)
     (a b : ℝ) (i : Fin 1) :
     orderedEig hn1 i (a • ContinuousLinearMap.id ℝ E + (b - a) • symmRankOne e) = b := by
@@ -305,31 +343,41 @@ theorem orderedEig_last_eq_of_eigenvector_ge_orth (hN : 0 < N) {X : E →L[ℝ] 
 /-! ### Section 3: Truncated Laplacians -/
 /-- Lower `k`-truncated Laplacian $\mathcal{P}_k^-(X) = \sum_{i < k} \lambda_i(X)$. -/
 def truncLaplaceMinus (k : ℕ) (X : E →L[ℝ] E) : ℝ := ∑ i : Fin N with i.1 < k, orderedEig hn i X
+
 /-- Upper `k`-truncated Laplacian $\mathcal{P}_k^+(X) = \sum_{i \ge N - k} \lambda_i(X)$. -/
 def truncLaplacePlus (k : ℕ) (X : E →L[ℝ] E) : ℝ := ∑ i : Fin N with N - k ≤ i.1, orderedEig hn i X
+
 theorem truncLaplaceMinus_def (k : ℕ) (X : E →L[ℝ] E) :
     truncLaplaceMinus hn k X = ∑ i : Fin N with i.1 < k, orderedEig hn i X := by
   rw [truncLaplaceMinus]
+
 theorem truncLaplacePlus_def (k : ℕ) (X : E →L[ℝ] E) :
     truncLaplacePlus hn k X = ∑ i : Fin N with N - k ≤ i.1, orderedEig hn i X := by
   rw [truncLaplacePlus]
+
 @[simp, grind =] theorem truncLaplaceMinus_zero (X : E →L[ℝ] E) : truncLaplaceMinus hn 0 X = 0 := by
   simp [truncLaplaceMinus_def]
+
 @[simp, grind =] theorem truncLaplacePlus_zero (X : E →L[ℝ] E) : truncLaplacePlus hn 0 X = 0 := by
   rw [truncLaplacePlus_def]; refine Finset.sum_eq_zero fun i hi ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.sub_zero] at hi; omega
+
 theorem truncLaplaceMinus_mono (k : ℕ) {X Y : E →L[ℝ] E} (h : ∀ v : E, ⟪X v, v⟫_ℝ ≤ ⟪Y v, v⟫_ℝ) :
     truncLaplaceMinus hn k X ≤ truncLaplaceMinus hn k Y :=
   Finset.sum_le_sum fun i _ ↦ orderedEig_mono hn i h
+
 theorem truncLaplacePlus_mono (k : ℕ) {X Y : E →L[ℝ] E} (h : ∀ v : E, ⟪X v, v⟫_ℝ ≤ ⟪Y v, v⟫_ℝ) :
     truncLaplacePlus hn k X ≤ truncLaplacePlus hn k Y :=
   Finset.sum_le_sum fun i _ ↦ orderedEig_mono hn i h
+
 theorem truncLaplaceMinus_smul_nonneg (k : ℕ) {t : ℝ} (ht : 0 ≤ t) (X : E →L[ℝ] E) :
     truncLaplaceMinus hn k (t • X) = t * truncLaplaceMinus hn k X := by
   simp only [truncLaplaceMinus_def, orderedEig_smul_nonneg hn _ ht, Finset.mul_sum]
+
 theorem truncLaplacePlus_smul_nonneg (k : ℕ) {t : ℝ} (ht : 0 ≤ t) (X : E →L[ℝ] E) :
     truncLaplacePlus hn k (t • X) = t * truncLaplacePlus hn k X := by
   simp only [truncLaplacePlus_def, orderedEig_smul_nonneg hn _ ht, Finset.mul_sum]
+
 theorem truncLaplaceMinus_neg (k : ℕ) (X : E →L[ℝ] E) :
     truncLaplaceMinus hn k (-X) = -truncLaplacePlus hn k X := by
   rw [truncLaplaceMinus_def, truncLaplacePlus_def, ← Finset.sum_neg_distrib]
@@ -337,9 +385,11 @@ theorem truncLaplaceMinus_neg (k : ℕ) (X : E →L[ℝ] E) :
     (fun j hj ↦ ⟨j.rev, ?_, Fin.rev_rev j⟩) (fun i _ ↦ orderedEig_neg hn i X)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.val_rev] at hi ⊢; omega
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.val_rev] at hj ⊢; omega
+
 theorem truncLaplacePlus_neg (k : ℕ) (X : E →L[ℝ] E) :
     truncLaplacePlus hn k (-X) = -truncLaplaceMinus hn k X := by
   have h := truncLaplaceMinus_neg hn k (-X); rw [neg_neg] at h; linarith
+
 theorem truncLaplaceMinus_le_truncLaplacePlus (k : ℕ) (X : E →L[ℝ] E) :
     truncLaplaceMinus hn k X ≤ truncLaplacePlus hn k X := by
   rw [truncLaplaceMinus_def, truncLaplacePlus_def]; by_cases hk : k ≤ N
@@ -358,6 +408,7 @@ theorem truncLaplaceMinus_le_truncLaplacePlus (k : ℕ) (X : E →L[ℝ] E) :
         ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega, hbi (N - k) le_rfl]
     exact Finset.sum_le_sum fun _ _ ↦ orderedEig_monotone_index hn (by simp [Fin.le_def]) X
   · exact le_of_eq (Finset.sum_congr (by ext; simp; omega) fun _ _ ↦ rfl)
+
 theorem abs_truncLaplaceMinus_sub_le (k : ℕ) (X Y : E →L[ℝ] E) :
     |truncLaplaceMinus hn k X - truncLaplaceMinus hn k Y| ≤ (k : ℝ) * ‖X - Y‖ := by
   have hcard : (Finset.univ.filter fun i : Fin N ↦ i.1 < k).card ≤ k :=
@@ -369,21 +420,26 @@ theorem abs_truncLaplaceMinus_sub_le (k : ℕ) (X Y : E →L[ℝ] E) :
     abs_orderedEig_sub_le_norm hn i X Y).trans ?_)
   simpa [nsmul_eq_mul] using
     mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) (norm_nonneg (X - Y))
+
 theorem abs_truncLaplacePlus_sub_le (k : ℕ) (X Y : E →L[ℝ] E) :
     |truncLaplacePlus hn k X - truncLaplacePlus hn k Y| ≤ (k : ℝ) * ‖X - Y‖ := by
   have h := abs_truncLaplaceMinus_sub_le hn k (-X) (-Y)
   rw [truncLaplaceMinus_neg, truncLaplaceMinus_neg, neg_sub_neg, abs_sub_comm,
     show (-X) - (-Y) = -(X - Y) by abel, norm_neg] at h; exact h
+
 theorem continuous_truncLaplaceMinus (k : ℕ) : Continuous (truncLaplaceMinus hn k) :=
   (LipschitzWith.of_dist_le_mul (K := k) fun X Y ↦ by
     simpa [Real.dist_eq, dist_eq_norm] using abs_truncLaplaceMinus_sub_le hn k X Y).continuous
+
 theorem continuous_truncLaplacePlus (k : ℕ) : Continuous (truncLaplacePlus hn k) :=
   (LipschitzWith.of_dist_le_mul (K := k) fun X Y ↦ by
     simpa [Real.dist_eq, dist_eq_norm] using abs_truncLaplacePlus_sub_le hn k X Y).continuous
+
 theorem isDegenerateElliptic_neg_truncLaplaceMinus (k : ℕ) :
     IsDegenerateElliptic
       (fun (_ : E) (_ : ℝ) (_ : E) (X : E →L[ℝ] E) ↦ -truncLaplaceMinus hn k X) :=
   isDegenerateElliptic_iff.mpr fun _ _ _ _ _ _ _ hle ↦ neg_le_neg (truncLaplaceMinus_mono hn k hle)
+
 theorem isDegenerateElliptic_neg_truncLaplacePlus (k : ℕ) :
     IsDegenerateElliptic
       (fun (_ : E) (_ : ℝ) (_ : E) (X : E →L[ℝ] E) ↦ -truncLaplacePlus hn k X) :=
@@ -399,15 +455,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 theorem contDiffAt_radial {n : WithTop ℕ∞} {U : ℝ → ℝ} {x y₀ : E} (hx : x ≠ y₀)
     (hU : ContDiffAt ℝ n U ‖x - y₀‖) : ContDiffAt ℝ n (fun z ↦ U ‖z - y₀‖) x :=
   hU.comp x ((contDiffAt_id.sub contDiffAt_const).norm ℝ (sub_ne_zero.mpr hx))
+
 private lemma differentiableAt_deriv_of_contDiffAt {U : ℝ → ℝ} {r : ℝ} (hU : ContDiffAt ℝ 2 U r) :
     DifferentiableAt ℝ (deriv U) r := by
   rw [show deriv U = fun s ↦ fderiv ℝ U s 1 from funext fun _ ↦ fderiv_apply_one_eq_deriv.symm]
   exact ((hU.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).clm_apply
     (differentiableAt_const (1 : ℝ))
+
 private lemma hasFDerivAt_norm_sub_of_ne {x y₀ : E} (hx : x ≠ y₀) :
     HasFDerivAt (fun z : E ↦ ‖z - y₀‖) (‖x - y₀‖⁻¹ • innerSL ℝ (x - y₀)) x := by
   simpa only [Function.comp_def, id_eq, ContinuousLinearMap.comp_id] using
     (hasFDerivAt_norm_of_ne (sub_ne_zero.mpr hx)).comp x ((hasFDerivAt_id x).sub_const y₀)
+
 private lemma hasFDerivAt_radialGradient_of_ne {U : ℝ → ℝ} {x y₀ : E} (hx : x ≠ y₀)
     (hU : ContDiffAt ℝ 2 U ‖x - y₀‖) :
     HasFDerivAt (fun z : E ↦ (deriv U ‖z - y₀‖ / ‖z - y₀‖) • (z - y₀))
@@ -428,10 +487,12 @@ private lemma hasFDerivAt_radialGradient_of_ne {U : ℝ → ℝ} {x y₀ : E} (h
   congr 1; congr 1
   change (deriv (deriv U) r * r - deriv U r * 1) / r ^ 2 * r⁻¹ * ⟪x - y₀, v⟫_ℝ =
     (deriv (deriv U) r - deriv U r / r) * (r⁻¹ * ⟪x - y₀, v⟫_ℝ * r⁻¹); field_simp [hr]
+
 private lemma tendsto_deriv_div_self {U : ℝ → ℝ} (hU : ContDiffAt ℝ 2 U 0) (hU0 : deriv U 0 = 0) :
     Tendsto (fun r : ℝ ↦ deriv U r / r) (𝓝[≠] 0) (𝓝 (deriv (deriv U) 0)) :=
   (hasDerivAt_iff_tendsto_slope.mp (differentiableAt_deriv_of_contDiffAt hU).hasDerivAt).congr'
     (Filter.eventually_of_mem self_mem_nhdsWithin fun _ _ ↦ by simp [slope_def_field, hU0])
+
 private lemma hasFDerivAt_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffAt ℝ 2 U 0)
     (hU0 : deriv U 0 = 0) : HasFDerivAt (fun z : E ↦ U ‖z - y₀‖) (0 : E →L[ℝ] ℝ) y₀ := by
   rw [hasFDerivAt_iff_isLittleO_nhds_zero]
@@ -441,6 +502,7 @@ private lemma hasFDerivAt_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : Co
       ((hU.differentiableAt (by norm_num)).hasDerivAt.hasFDerivAt)
   exact Asymptotics.isLittleO_norm_right.mp (hU_o.comp_tendsto
     (by simpa only [norm_zero] using (continuous_norm.continuousAt (x := (0 : E))).tendsto))
+
 private lemma hasFDerivAt_radialGradient_zero {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffAt ℝ 2 U 0)
     (hU0 : deriv U 0 = 0) :
     HasFDerivAt (fun z : E ↦ (deriv U ‖z - y₀‖ / ‖z - y₀‖) • (z - y₀))
@@ -456,6 +518,7 @@ private lemma hasFDerivAt_radialGradient_zero {U : ℝ → ℝ} {y₀ : E} (hU :
   · have h1 := (hbd (norm_ne_zero_iff.mpr hh0) (by simpa [mem_ball, dist_eq_norm] using hh)).le
     rw [Real.dist_eq] at h1; rw [← sub_smul, norm_smul, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right h1 (norm_nonneg h)
+
 private lemma hasDerivAt_evenOdd {f : ℝ → ℝ} {R σ : ℝ} (hR : 0 < R)
     (hf : DifferentiableOn ℝ f (Ico 0 R)) (hf0 : f 0 = σ * f 0)
     (hL : -(σ * derivWithin f (Ico 0 R) 0) = derivWithin f (Ico 0 R) 0) :
@@ -532,6 +595,7 @@ theorem contDiffOn_comp_abs_of_contDiffOn_Ico {U : ℝ → ℝ} {R : ℝ} (hR : 
     Filter.eventually_of_mem (isOpen_Ioo.mem_nhds h0_mem) fun t ht ↦ (hV_d t ht).deriv
   exact ⟨hV_cd, (hV_d 0 h0_mem).deriv.trans (by simpa [U₁] using hU₁_0),
     by rw [hev.deriv_eq, (hV₁_d 0 h0_mem).deriv]; simpa [U₂] using hU₂_0⟩
+
 theorem exists_even_contDiffOn_of_contDiffOn_Ico {U : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
     (hU : ContDiffOn ℝ 2 U (Ico 0 R)) (hU0 : derivWithin U (Ici 0) 0 = 0) :
     ∃ V : ℝ → ℝ, ContDiffOn ℝ 2 V (Ioo (-R) R) ∧ (∀ t, V (-t) = V t) ∧ (∀ t ≥ 0, V t = U t) ∧
@@ -550,13 +614,16 @@ theorem hasGradientAt_radial {U : ℝ → ℝ} {U' : ℝ} {x y₀ : E} (hx : x �
   refine (hU.comp_hasFDerivAt x (hasFDerivAt_norm_sub_of_ne hx)).congr_fderiv ?_
   ext v; simp only [toDual_apply_apply, smul_apply, innerSL_apply_apply, real_inner_smul_left,
     smul_eq_mul]; ring
+
 theorem gradient_radial {U : ℝ → ℝ} {x y₀ : E} (hx : x ≠ y₀) (hU : DifferentiableAt ℝ U ‖x - y₀‖) :
     ∇ (fun z ↦ U ‖z - y₀‖) x = (deriv U ‖x - y₀‖ / ‖x - y₀‖) • (x - y₀) :=
   (hasGradientAt_radial hx hU.hasDerivAt).gradient
+
 theorem norm_gradient_radial {U : ℝ → ℝ} {x y₀ : E} (hx : x ≠ y₀)
     (hU : DifferentiableAt ℝ U ‖x - y₀‖) : ‖∇ (fun z ↦ U ‖z - y₀‖) x‖ = |deriv U ‖x - y₀‖| := by
   rw [gradient_radial hx hU, norm_smul, Real.norm_eq_abs, abs_div, abs_norm,
     div_mul_cancel₀ _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx))]
+
 theorem hessianOperator_radial {U : ℝ → ℝ} {x y₀ : E} (hx : x ≠ y₀)
     (hU : ContDiffAt ℝ 2 U ‖x - y₀‖) :
     hessianOperator (fun z ↦ U ‖z - y₀‖) x =
@@ -633,9 +700,11 @@ theorem contDiffAt_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffA
   exact ⟨fun z ↦ innerSL ℝ (g z), ⟨B, ball_mem_nhds y₀ hδ, hf_d⟩,
     (innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ).contDiff.contDiffAt.comp y₀
       (contDiffAt_one_iff.mpr ⟨H, B, ball_mem_nhds y₀ hδ, hH_cont, hg_d⟩)⟩
+
 theorem gradient_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffAt ℝ 2 U 0)
     (hU0 : deriv U 0 = 0) : ∇ (fun z ↦ U ‖z - y₀‖) y₀ = 0 := by
   rw [gradient, (hasFDerivAt_even_radial_zero hU hU0).fderiv, map_zero]
+
 theorem hessianOperator_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffAt ℝ 2 U 0)
     (hU0 : deriv U 0 = 0) :
     hessianOperator (fun z ↦ U ‖z - y₀‖) y₀ = (deriv (deriv U) 0) • ContinuousLinearMap.id ℝ E := by
@@ -649,6 +718,7 @@ theorem hessianOperator_even_radial_zero {U : ℝ → ℝ} {y₀ : E} (hU : Cont
     · subst hzy; simpa using gradient_even_radial_zero hU hU0
     · exact gradient_radial hzy hUz
   exact ((hasFDerivAt_radialGradient_zero hU hU0).congr_of_eventuallyEq hev).fderiv
+
 theorem contDiffOn_radial_ball {U : ℝ → ℝ} {y₀ : E} {R : ℝ} (hR : 0 < R)
     (hU : ContDiffOn ℝ 2 U (Ico 0 R)) (hU0 : derivWithin U (Ici 0) 0 = 0) :
     ContDiffOn ℝ 2 (fun z ↦ U ‖z - y₀‖) (ball y₀ R) := by
@@ -662,6 +732,7 @@ theorem contDiffOn_radial_ball {U : ℝ → ℝ} {y₀ : E} {R : ℝ} (hR : 0 < 
   · have hrz : ‖z - y₀‖ ∈ Ioo (-R) R :=
       ⟨by linarith [norm_nonneg (z - y₀)], by simpa [mem_ball, dist_eq_norm] using hz⟩
     exact (contDiffAt_radial hzy (hV_cd.contDiffAt (isOpen_Ioo.mem_nhds hrz))).contDiffWithinAt
+
 theorem contDiffAt_radial_origin {U : ℝ → ℝ} {y₀ : E} (hU : ContDiffOn ℝ 2 U (Ici 0))
     (hU0 : derivWithin U (Ici 0) 0 = 0) : ContDiffAt ℝ 2 (fun z ↦ U ‖z - y₀‖) y₀ :=
   (contDiffOn_radial_ball zero_lt_one (hU.mono Ico_subset_Ici_self) hU0).contDiffAt
@@ -687,6 +758,7 @@ theorem orderedEig_witness_diagonal :
   exact ⟨he 0, he 1, he 2,
     by rw [truncLaplaceMinus_def, Finset.sum_filter, Fin.sum_univ_three]; simp [he, d]; norm_num,
     by rw [truncLaplacePlus_def, Finset.sum_filter, Fin.sum_univ_three]; simp [he, d]; norm_num⟩
+
 /-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 3)` for `id + 3 • (e₀ ⊗ e₀)`. -/
 theorem orderedEig_witness_rankOne :
     let e : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 (1 : ℝ)
@@ -699,6 +771,7 @@ theorem orderedEig_witness_rankOne :
   exact ⟨by simpa [X] using orderedEig_rankOne_eq_min hn (by omega) he 1 4,
     orderedEig_rankOne_eq_of_lt_of_lt hn he 1 4 (i := 1) (by decide) (by decide),
     by simpa [X] using orderedEig_rankOne_eq_max hn (by omega) he 1 4⟩
+
 /-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 3)` for `x ↦ ‖x‖ ^ 2 / 2`. -/
 theorem orderedEig_witness_radial_quadratic :
     let u : EuclideanSpace ℝ (Fin 3) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2

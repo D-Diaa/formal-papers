@@ -239,6 +239,7 @@ private def eC2 : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ where
     change x 0 * x 0 + x 1 * x 1 = x 0 ^ 2 + x 1 ^ 2; ring
 
 private lemma eC2_re (x : EuclideanSpace ℝ (Fin 2)) : (eC2 x).re = x 0 := rfl
+
 private lemma eC2_im (x : EuclideanSpace ℝ (Fin 2)) : (eC2 x).im = x 1 := rfl
 
 private lemma dbarSymbol_eC2 (ξ v : EuclideanSpace ℝ (Fin 2)) :

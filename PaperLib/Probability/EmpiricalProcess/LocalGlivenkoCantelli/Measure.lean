@@ -141,8 +141,10 @@ def bernoulliProductKernel : Kernel (ℕ → unitInterval) (ℕ → Bool) where
 
 lemma bernoulliProductKernel_def :
     bernoulliProductKernel = ⟨bernoulliProductMeasure, measurable_bernoulliProductMeasure⟩ := by rfl
+
 @[simp, grind =] theorem bernoulliProductKernel_apply (p : ℕ → unitInterval) :
     bernoulliProductKernel p = bernoulliProductMeasure p := by rfl
+
 /-- `bernoulliProductKernel` is a Markov kernel. -/
 instance isMarkovKernel_bernoulliProductKernel : IsMarkovKernel bernoulliProductKernel :=
   ⟨fun p ↦ by rw [bernoulliProductKernel_apply]; infer_instance⟩
@@ -154,6 +156,7 @@ def bernoulliSampleMeasure (n : ℕ) (p : ℕ → unitInterval) : Measure (Fin n
 
 lemma bernoulliSampleMeasure_def (n : ℕ) (p : ℕ → unitInterval) :
     bernoulliSampleMeasure n p = Measure.pi fun _ : Fin n ↦ bernoulliProductMeasure p := by rfl
+
 /-- `bernoulliSampleMeasure n p` is a probability measure. -/
 instance isProbabilityMeasure_bernoulliSampleMeasure (n : ℕ) (p : ℕ → unitInterval) :
     IsProbabilityMeasure (bernoulliSampleMeasure n p) := by
@@ -182,8 +185,10 @@ def bernoulliSampleKernel (n : ℕ) : Kernel (ℕ → unitInterval) (Fin n → �
 lemma bernoulliSampleKernel_def (n : ℕ) :
     bernoulliSampleKernel n =
       ⟨bernoulliSampleMeasure n, measurable_bernoulliSampleMeasure n⟩ := by rfl
+
 @[simp, grind =] theorem bernoulliSampleKernel_apply (n : ℕ) (p : ℕ → unitInterval) :
     bernoulliSampleKernel n p = bernoulliSampleMeasure n p := by rfl
+
 /-- `bernoulliSampleKernel n` is a Markov kernel. -/
 instance isMarkovKernel_bernoulliSampleKernel (n : ℕ) :
     IsMarkovKernel (bernoulliSampleKernel n) :=
@@ -205,6 +210,7 @@ def sampleTransposeEquiv (n : ℕ) : (Fin n → ℕ → Bool) ≃ᵐ (ℕ → Fi
 
 @[simp, grind =] theorem sampleTransposeEquiv_apply (n : ℕ) (X : Fin n → ℕ → Bool)
     (j : ℕ) (i : Fin n) : sampleTransposeEquiv n X j i = X i j := by rfl
+
 @[simp, grind =] theorem sampleTransposeEquiv_symm_apply (n : ℕ) (Y : ℕ → Fin n → Bool)
     (i : Fin n) (j : ℕ) : (sampleTransposeEquiv n).symm Y i j = Y j i := by rfl
 
@@ -325,19 +331,26 @@ $\mathbb{N} \to \mathbb{R}$, taking values in $[0, \infty]$. -/
 def eSupDist (x y : ℕ → ℝ) : ℝ≥0∞ := ⨆ j : ℕ, edist (x j) (y j)
 
 lemma eSupDist_def (x y : ℕ → ℝ) : eSupDist x y = ⨆ j : ℕ, edist (x j) (y j) := by rfl
+
 @[simp, grind =] theorem eSupDist_self (x : ℕ → ℝ) : eSupDist x x = 0 := by simp [eSupDist_def]
+
 theorem eSupDist_comm (x y : ℕ → ℝ) : eSupDist x y = eSupDist y x :=
   iSup_congr fun j ↦ edist_comm (x j) (y j)
+
 theorem edist_le_eSupDist (x y : ℕ → ℝ) (j : ℕ) : edist (x j) (y j) ≤ eSupDist x y :=
   le_iSup (fun k ↦ edist (x k) (y k)) j
+
 theorem eSupDist_le_iff {x y : ℕ → ℝ} {c : ℝ≥0∞} :
     eSupDist x y ≤ c ↔ ∀ j : ℕ, edist (x j) (y j) ≤ c := iSup_le_iff
+
 theorem eSupDist_triangle (x y z : ℕ → ℝ) : eSupDist x z ≤ eSupDist x y + eSupDist y z :=
   eSupDist_le_iff.mpr fun j ↦ (edist_triangle (x j) (y j) (z j)).trans
     (add_le_add (edist_le_eSupDist x y j) (edist_le_eSupDist y z j))
+
 theorem eSupDist_eq_zero_iff {x y : ℕ → ℝ} : eSupDist x y = 0 ↔ x = y :=
   ⟨fun h ↦ funext fun j ↦ edist_eq_zero.mp
     (le_antisymm ((edist_le_eSupDist x y j).trans_eq h) zero_le), fun h ↦ h ▸ eSupDist_self x⟩
+
 theorem eSupDist_comp_perm (x y : ℕ → ℝ) (σ : Equiv.Perm ℕ) :
     eSupDist (x ∘ σ) (y ∘ σ) = eSupDist x y :=
   Equiv.iSup_comp (g := fun j ↦ edist (x j) (y j)) σ
@@ -359,8 +372,10 @@ theorem eSupDist_bernoulliReflection (s : ℕ → Bool) (p q : ℕ → unitInter
 theorem measurable_eSupDist : Measurable (fun z : (ℕ → ℝ) × (ℕ → ℝ) ↦ eSupDist z.1 z.2) :=
   Measurable.iSup fun j ↦ ((measurable_pi_apply j).comp measurable_fst).edist
     ((measurable_pi_apply j).comp measurable_snd)
+
 theorem measurable_eSupDist_left (y : ℕ → ℝ) : Measurable (fun x : ℕ → ℝ ↦ eSupDist x y) :=
   measurable_eSupDist.comp (measurable_id.prodMk measurable_const)
+
 theorem measurable_eSupDist_right (x : ℕ → ℝ) : Measurable (fun y : ℕ → ℝ ↦ eSupDist x y) :=
   measurable_eSupDist.comp (measurable_const.prodMk measurable_id)
 
@@ -375,6 +390,7 @@ theorem eSupDist_le_one_of_mem_Icc {x y : ℕ → ℝ} (hx : ∀ j, x j ∈ Set.
 theorem eSupDist_unitInterval_le_one (p q : ℕ → unitInterval) :
     eSupDist (fun j ↦ (p j : ℝ)) (fun j ↦ (q j : ℝ)) ≤ 1 :=
   eSupDist_le_one_of_mem_Icc (fun j ↦ (p j).2) (fun j ↦ (q j).2)
+
 theorem eSupDist_unitInterval_ne_top (p q : ℕ → unitInterval) :
     eSupDist (fun j ↦ (p j : ℝ)) (fun j ↦ (q j : ℝ)) ≠ ⊤ :=
   (lt_of_le_of_lt (eSupDist_unitInterval_le_one p q) ENNReal.one_lt_top).ne
@@ -405,6 +421,7 @@ def clampProfile (y : ℕ → ℝ) : ℕ → unitInterval :=
 
 lemma clampProfile_def (y : ℕ → ℝ) :
     clampProfile y = fun j ↦ Set.projIcc (0 : ℝ) 1 zero_le_one (y j) := by rfl
+
 @[simp, grind =] theorem clampProfile_apply (y : ℕ → ℝ) (j : ℕ) :
     clampProfile y j = Set.projIcc (0 : ℝ) 1 zero_le_one (y j) := by rfl
 
@@ -460,8 +477,10 @@ lemma bernoulliMLE_def (n : ℕ) (X : Fin n → ℕ → Bool) (j : ℕ) :
     (bernoulliMLE n X j : ℝ) =
       if n = 0 then 0 else (∑ i : Fin n, if X i j then (1 : ℝ) else 0) / (n : ℝ) := by
   by_cases hn : n = 0 <;> simp [bernoulliMLE, hn]
+
 @[simp, grind =] theorem coe_bernoulliMLE_zero (X : Fin 0 → ℕ → Bool) (j : ℕ) :
     (bernoulliMLE 0 X j : ℝ) = 0 := by simp [bernoulliMLE_def]
+
 theorem coe_bernoulliMLE_of_pos {n : ℕ} (hn : 0 < n) (X : Fin n → ℕ → Bool) (j : ℕ) :
     (bernoulliMLE n X j : ℝ) = (∑ i : Fin n, if X i j then (1 : ℝ) else 0) / (n : ℝ) := by
   simp [bernoulliMLE_def, hn.ne']
@@ -517,6 +536,7 @@ def profileLoss (p : ℕ → unitInterval) (y : ℕ → ℝ) : ℝ≥0∞ := eSu
 
 lemma profileLoss_def (p : ℕ → unitInterval) (y : ℕ → ℝ) :
     profileLoss p y = eSupDist y (fun j ↦ (p j : ℝ)) := by rfl
+
 /-- `profileLoss p` is measurable in the estimate $y : \mathbb{N} \to \mathbb{R}$. -/
 theorem measurable_profileLoss (p : ℕ → unitInterval) : Measurable (profileLoss p) :=
   measurable_eSupDist_left (fun j ↦ (p j : ℝ))
@@ -598,8 +618,10 @@ def estimatorUniformRisk (n : ℕ) (est : (Fin n → ℕ → Bool) → (ℕ → 
 lemma estimatorUniformRisk_def (n : ℕ) (est : (Fin n → ℕ → Bool) → (ℕ → ℝ))
     (p : ℕ → unitInterval) :
     estimatorUniformRisk n est p = (detEstimatorUniformERisk n est p).toReal := by rfl
+
 theorem estimatorUniformRisk_nonneg (n : ℕ) (est : (Fin n → ℕ → Bool) → (ℕ → ℝ))
     (p : ℕ → unitInterval) : 0 ≤ estimatorUniformRisk n est p := ENNReal.toReal_nonneg
+
 theorem estimatorUniformRisk_le_one_of_unitInterval (n : ℕ)
     {est : (Fin n → ℕ → Bool) → (ℕ → ℝ)} (hmem : ∀ X j, est X j ∈ Set.Icc (0 : ℝ) 1)
     (p : ℕ → unitInterval) : estimatorUniformRisk n est p ≤ 1 := by
@@ -630,16 +652,22 @@ def mleUniformRisk (n : ℕ) (p : ℕ → unitInterval) : ℝ := (mleUniformERis
 lemma mleUniformERisk_def (n : ℕ) (p : ℕ → unitInterval) :
     mleUniformERisk n p =
       detEstimatorUniformERisk n (fun X j ↦ (bernoulliMLE n X j : ℝ)) p := by rfl
+
 theorem mleUniformRisk_eq_toReal (n : ℕ) (p : ℕ → unitInterval) :
     mleUniformRisk n p = (mleUniformERisk n p).toReal := by rfl
+
 theorem mleUniformERisk_le_one (n : ℕ) (p : ℕ → unitInterval) : mleUniformERisk n p ≤ 1 :=
   detEstimatorUniformERisk_le_one_of_unitInterval n (fun X j ↦ (bernoulliMLE n X j).2) p
+
 theorem mleUniformERisk_ne_top (n : ℕ) (p : ℕ → unitInterval) : mleUniformERisk n p ≠ ⊤ :=
   detEstimatorUniformERisk_ne_top_of_unitInterval n (fun X j ↦ (bernoulliMLE n X j).2) p
+
 theorem mleUniformRisk_nonneg (n : ℕ) (p : ℕ → unitInterval) : 0 ≤ mleUniformRisk n p :=
   ENNReal.toReal_nonneg
+
 theorem mleUniformRisk_le_one (n : ℕ) (p : ℕ → unitInterval) : mleUniformRisk n p ≤ 1 :=
   estimatorUniformRisk_le_one_of_unitInterval n (fun X j ↦ (bernoulliMLE n X j).2) p
+
 theorem mleUniformRisk_eq_integral (n : ℕ) (p : ℕ → unitInterval) :
     mleUniformRisk n p =
       ∫ X, (eSupDist (fun j ↦ (bernoulliMLE n X j : ℝ)) (fun j ↦ (p j : ℝ))).toReal
@@ -701,9 +729,11 @@ theorem mleUniformERisk_foldedProb {n : ℕ} (hn : 1 ≤ n) (p : ℕ → unitInt
 theorem mleUniformRisk_comp_perm (n : ℕ) (p : ℕ → unitInterval) (σ : Equiv.Perm ℕ) :
     mleUniformRisk n (p ∘ σ) = mleUniformRisk n p := by
   rw [mleUniformRisk_eq_toReal, mleUniformRisk_eq_toReal, mleUniformERisk_comp_perm]
+
 theorem mleUniformRisk_bernoulliReflection {n : ℕ} (hn : 1 ≤ n) (s : ℕ → Bool)
     (p : ℕ → unitInterval) : mleUniformRisk n (bernoulliReflection s p) = mleUniformRisk n p := by
   rw [mleUniformRisk_eq_toReal, mleUniformRisk_eq_toReal, mleUniformERisk_bernoulliReflection hn]
+
 theorem mleUniformRisk_foldedProb {n : ℕ} (hn : 1 ≤ n) (p : ℕ → unitInterval) :
     mleUniformRisk n (fun j ↦ foldedProb (p j)) = mleUniformRisk n p := by
   rw [mleUniformRisk_eq_toReal, mleUniformRisk_eq_toReal, mleUniformERisk_foldedProb hn]
@@ -723,12 +753,16 @@ section
 variable {κ : (n : ℕ) → Kernel (Fin n → ℕ → Bool) (ℕ → ℝ)}
 theorem isLearnableByKernel_iff : IsLearnableByKernel F κ ↔
     ∀ p ∈ F, Tendsto (fun n ↦ estimatorUniformERisk n (κ n) p) atTop (𝓝 0) := Iff.rfl
+
 theorem IsLearnableByKernel.mono (h : IsLearnableByKernel F κ) (hGF : G ⊆ F) :
     IsLearnableByKernel G κ := fun p hp ↦ h p (hGF hp)
+
 theorem IsLearnableByKernel.union (hF : IsLearnableByKernel F κ) (hG : IsLearnableByKernel G κ) :
     IsLearnableByKernel (F ∪ G) κ := fun p hp ↦ hp.elim (hF p) (hG p)
+
 theorem IsLearnableByKernel.inter_left (hF : IsLearnableByKernel F κ) :
     IsLearnableByKernel (F ∩ G) κ := hF.mono Set.inter_subset_left
+
 theorem IsLearnableByKernel.inter_right (hG : IsLearnableByKernel G κ) :
     IsLearnableByKernel (F ∩ G) κ := hG.mono Set.inter_subset_right
 end
@@ -744,12 +778,16 @@ section
 variable {est : (n : ℕ) → (Fin n → ℕ → Bool) → (ℕ → ℝ)}
 theorem isLearnableBy_iff : IsLearnableBy F est ↔
     ∀ p ∈ F, Tendsto (fun n ↦ detEstimatorUniformERisk n (est n) p) atTop (𝓝 0) := Iff.rfl
+
 theorem IsLearnableBy.mono (h : IsLearnableBy F est) (hGF : G ⊆ F) : IsLearnableBy G est :=
   fun p hp ↦ h p (hGF hp)
+
 theorem IsLearnableBy.union (hF : IsLearnableBy F est) (hG : IsLearnableBy G est) :
     IsLearnableBy (F ∪ G) est := fun p hp ↦ hp.elim (hF p) (hG p)
+
 theorem IsLearnableBy.inter_left (hF : IsLearnableBy F est) : IsLearnableBy (F ∩ G) est :=
   hF.mono Set.inter_subset_left
+
 theorem IsLearnableBy.inter_right (hG : IsLearnableBy G est) : IsLearnableBy (F ∩ G) est :=
   hG.mono Set.inter_subset_right
 
@@ -783,10 +821,13 @@ def IsKernelLearnableFamily (F : Set (ℕ → unitInterval)) : Prop :=
 theorem isKernelLearnableFamily_iff :
     IsKernelLearnableFamily F ↔ ∃ κ, (∀ n, IsMarkovKernel (κ n)) ∧ IsLearnableByKernel F κ :=
   Iff.rfl
+
 theorem IsKernelLearnableFamily.mono (h : IsKernelLearnableFamily F) (hGF : G ⊆ F) :
     IsKernelLearnableFamily G := let ⟨κ, hκ, hl⟩ := h; ⟨κ, hκ, hl.mono hGF⟩
+
 theorem IsKernelLearnableFamily.inter_left (hF : IsKernelLearnableFamily F) :
     IsKernelLearnableFamily (F ∩ G) := hF.mono Set.inter_subset_left
+
 theorem IsKernelLearnableFamily.inter_right (hG : IsKernelLearnableFamily G) :
     IsKernelLearnableFamily (F ∩ G) := hG.mono Set.inter_subset_right
 
@@ -797,10 +838,13 @@ def IsLearnableProfileFamily (F : Set (ℕ → unitInterval)) : Prop :=
 
 theorem isLearnableProfileFamily_iff :
     IsLearnableProfileFamily F ↔ ∃ est, (∀ n, Measurable (est n)) ∧ IsLearnableBy F est := Iff.rfl
+
 theorem IsLearnableProfileFamily.mono (h : IsLearnableProfileFamily F) (hGF : G ⊆ F) :
     IsLearnableProfileFamily G := let ⟨est, hm, hl⟩ := h; ⟨est, hm, hl.mono hGF⟩
+
 theorem IsLearnableProfileFamily.inter_left (hF : IsLearnableProfileFamily F) :
     IsLearnableProfileFamily (F ∩ G) := hF.mono Set.inter_subset_left
+
 theorem IsLearnableProfileFamily.inter_right (hG : IsLearnableProfileFamily G) :
     IsLearnableProfileFamily (F ∩ G) := hG.mono Set.inter_subset_right
 
@@ -819,13 +863,17 @@ def IsDecayingProfileFamily (F : Set (ℕ → unitInterval)) : Prop :=
 theorem isDecayingProfileFamily_iff :
     IsDecayingProfileFamily F ↔
       ∀ p ∈ F, Tendsto (fun j ↦ (foldedProb (p j) : ℝ)) atTop (𝓝 0) := Iff.rfl
+
 theorem IsDecayingProfileFamily.mono (h : IsDecayingProfileFamily F) (hGF : G ⊆ F) :
     IsDecayingProfileFamily G := fun p hp ↦ h p (hGF hp)
+
 theorem IsDecayingProfileFamily.union (hF : IsDecayingProfileFamily F)
     (hG : IsDecayingProfileFamily G) : IsDecayingProfileFamily (F ∪ G) :=
   fun p hp ↦ hp.elim (hF p) (hG p)
+
 theorem IsDecayingProfileFamily.inter_left (hF : IsDecayingProfileFamily F) :
     IsDecayingProfileFamily (F ∩ G) := hF.mono Set.inter_subset_left
+
 theorem IsDecayingProfileFamily.inter_right (hG : IsDecayingProfileFamily G) :
     IsDecayingProfileFamily (F ∩ G) := hG.mono Set.inter_subset_right
 
@@ -837,9 +885,11 @@ def IsStronglySymmetricProfileFamily (F : Set (ℕ → unitInterval)) : Prop :=
 theorem isStronglySymmetricProfileFamily_iff :
     IsStronglySymmetricProfileFamily F ↔
       ∀ p ∈ F, ∀ s : ℕ → Bool, bernoulliReflection s p ∈ F := Iff.rfl
+
 theorem IsStronglySymmetricProfileFamily.union (hF : IsStronglySymmetricProfileFamily F)
     (hG : IsStronglySymmetricProfileFamily G) : IsStronglySymmetricProfileFamily (F ∪ G) :=
   fun p hp s ↦ hp.elim (fun h ↦ Or.inl (hF p h s)) (fun h ↦ Or.inr (hG p h s))
+
 theorem IsStronglySymmetricProfileFamily.inter (hF : IsStronglySymmetricProfileFamily F)
     (hG : IsStronglySymmetricProfileFamily G) : IsStronglySymmetricProfileFamily (F ∩ G) :=
   fun p ⟨hFp, hGp⟩ s ↦ ⟨hF p hFp s, hG p hGp s⟩

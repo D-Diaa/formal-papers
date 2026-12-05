@@ -209,9 +209,11 @@ private lemma take_succ_prod {M : Type*} [Monoid M] (W : List M) {i : ℕ} (hi :
     (W.take (i + 1)).prod = (W.take i).prod * W[i] := by
   rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some,
     List.prod_append, List.prod_singleton]
+
 private lemma pow_mul_self_of_mul_mul_eq {M : Type*} [Monoid M] {a x : M}
     (h : a * x * a = a) (k : ℕ) : (a * x) ^ k * a = a := by
   induction k with | zero => simp | succ m ih => rw [pow_succ, mul_assoc, h, ih]
+
 private lemma map_coe_prod_eq_listProd (L : List S) (hL : L ≠ []) :
     (L.map fun x : S ↦ (x : WithOne S)).prod = WithOne.coe (listProd L hL) := by
   induction L with
@@ -221,6 +223,7 @@ private lemma map_coe_prod_eq_listProd (L : List S) (hL : L ≠ []) :
     | cons b ys =>
       rw [listProd_cons_cons, List.map_cons, List.prod_cons, ih (List.cons_ne_nil b ys)]
       exact (WithOne.coe_mul a (listProd (b :: ys) (List.cons_ne_nil b ys))).symm
+
 private lemma exists_coe_of_mul_coe_mul (u : WithOne S) (x : S) (v : WithOne S) :
     ∃ s : S, u * (x : WithOne S) * v = (s : WithOne S) := by cases u with
   | one => cases v with
@@ -229,6 +232,7 @@ private lemma exists_coe_of_mul_coe_mul (u : WithOne S) (x : S) (v : WithOne S) 
   | coe a => cases v with
     | one => exact ⟨a * x, by rw [mul_one, WithOne.coe_mul]⟩
     | coe b => exact ⟨a * x * b, by simp only [WithOne.coe_mul]⟩
+
 private lemma mid_xax {M : Type*} [Monoid M] {x y z u : M}
     (h1 : z * u = y) (hx : x * y * x = x) (s p : M) :
     (s * x * z) * (u * x * p) = s * x * p := by

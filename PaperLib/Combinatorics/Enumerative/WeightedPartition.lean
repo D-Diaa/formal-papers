@@ -58,34 +58,43 @@ namespace Combinatorics
 color multiplicity sequence $\alpha : \mathbb{N} \to \mathbb{N}$. Since `0.divisors = ∅`, we have
 $\sigma_\alpha(0) = 0$ and the value $\alpha(0)$ is never read. -/
 def weightedDivisorSum (α : ℕ → ℕ) (m : ℕ) : ℕ := ∑ d ∈ m.divisors, d * α d
+
 /-- Definitional unfolding of `Combinatorics.weightedDivisorSum`. -/
 theorem weightedDivisorSum_def (α : ℕ → ℕ) (m : ℕ) :
     weightedDivisorSum α m = ∑ d ∈ m.divisors, d * α d := rfl
+
 /-- At `m = 0`, `weightedDivisorSum α 0 = 0`. -/
 @[simp, grind =] theorem weightedDivisorSum_zero (α : ℕ → ℕ) : weightedDivisorSum α 0 = 0 := by
   simp [weightedDivisorSum]
+
 /-- At `m = 1`, `weightedDivisorSum α 1 = α 1`. -/
 @[simp, grind =] theorem weightedDivisorSum_one (α : ℕ → ℕ) : weightedDivisorSum α 1 = α 1 := by
   simp [weightedDivisorSum]
+
 /-- For the zero weight sequence, `weightedDivisorSum` vanishes everywhere. -/
 @[simp, grind =] theorem weightedDivisorSum_zero_fun (m : ℕ) :
     weightedDivisorSum (fun _ ↦ 0) m = 0 := by simp [weightedDivisorSum]
+
 /-- Congruence of `weightedDivisorSum α m`: depends only on `α` on `m.divisors`. -/
 theorem weightedDivisorSum_congr {α β : ℕ → ℕ} {m : ℕ} (h : ∀ d ∈ m.divisors, α d = β d) :
     weightedDivisorSum α m = weightedDivisorSum β m :=
   Finset.sum_congr rfl fun d hd ↦ by rw [h d hd]
+
 /-- Monotonicity of `weightedDivisorSum α m` under pointwise domination on `m.divisors`. -/
 theorem weightedDivisorSum_mono {α β : ℕ → ℕ} {m : ℕ} (h : ∀ d ∈ m.divisors, α d ≤ β d) :
     weightedDivisorSum α m ≤ weightedDivisorSum β m :=
   Finset.sum_le_sum fun d hd ↦ Nat.mul_le_mul_left d (h d hd)
+
 /-- Additivity of `weightedDivisorSum` in the weight sequence `α`. -/
 theorem weightedDivisorSum_add (α β : ℕ → ℕ) (m : ℕ) :
     weightedDivisorSum (fun k ↦ α k + β k) m =
       weightedDivisorSum α m + weightedDivisorSum β m := by
   simp [weightedDivisorSum, mul_add, Finset.sum_add_distrib]
+
 /-- At `m = 2`, `weightedDivisorSum α 2 = α 1 + 2 * α 2`. -/
 theorem weightedDivisorSum_two (α : ℕ → ℕ) : weightedDivisorSum α 2 = α 1 + 2 * α 2 := by
   rw [weightedDivisorSum, Nat.prime_two.divisors, Finset.sum_pair (by decide), one_mul]
+
 /-- Specializing `weightedDivisorSum` to `k ↦ k ^ (d - 1)` for `1 ≤ d` recovers
 `ArithmeticFunction.sigma d m`. -/
 theorem weightedDivisorSum_pow_pred {d : ℕ} (hd : 1 ≤ d) (m : ℕ) :
@@ -103,6 +112,7 @@ never read. -/
 noncomputable def weightedPartitionCount (α : ℕ → ℕ) (n : ℕ) : ℕ :=
   #(Finset.univ.weightedFinsuppAntidiag
     (fun p : (k : Fin n) × Fin (α (k.val + 1)) ↦ ⟨p.1.val + 1, Nat.succ_pos _⟩) n)
+
 /-- Definitional unfolding of `Combinatorics.weightedPartitionCount`. -/
 theorem weightedPartitionCount_def (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCount α n =
@@ -157,12 +167,14 @@ theorem weightedPartitionCount_congr {α β : ℕ → ℕ} {n : ℕ}
     natCast_weightedPartitionCount_eq_coeff_prod_range ℤ β n]
   exact congrArg (PowerSeries.coeff n) <| Finset.prod_congr rfl fun m hm ↦ by
     rw [Finset.mem_range] at hm; rw [h (m + 1) (Nat.succ_pos m) (by omega)]
+
 /-- At `n = 0`, `weightedPartitionCount α 0 = 1` for every weight sequence `α`. -/
 @[simp, grind =] theorem weightedPartitionCount_zero (α : ℕ → ℕ) :
     weightedPartitionCount α 0 = 1 :=
   Nat.cast_injective (R := ℤ) <| by
     rw [natCast_weightedPartitionCount_eq_coeff_prod_range ℤ α 0, Finset.prod_range_zero,
       Nat.cast_one, PowerSeries.coeff_one, ite_eq_left rfl]
+
 /-- For the identically zero weight sequence, `weightedPartitionCount (fun _ ↦ 0) n` is `1` at
 `n = 0` and `0` for `n ≥ 1`. -/
 @[simp, grind =] theorem weightedPartitionCount_zero_fun (n : ℕ) :
@@ -173,6 +185,7 @@ theorem weightedPartitionCount_congr {α β : ℕ → ℕ} {n : ℕ}
       (((PowerSeries.oneSubXPowUnit ℤ (m + 1) m.succ_ne_zero)⁻¹ ^ (0 : ℕ) : ℤ⟦X⟧ˣ) : ℤ⟦X⟧)) =
       1 := Finset.prod_eq_one fun _ _ ↦ by simp
   rw [hprod, PowerSeries.coeff_one]; split_ifs <;> simp
+
 /-- **Cauchy convolution law** for adding two weight sequences:
 $p_{\alpha + \beta}(n) = \sum_{i + j = n} p_\alpha(i)\, p_\beta(j)$. -/
 theorem weightedPartitionCount_add (α β : ℕ → ℕ) (n : ℕ) :
@@ -199,6 +212,7 @@ theorem weightedPartitionCount_add (α β : ℕ → ℕ) (n : ℕ) :
   rw [Nat.cast_mul,
     ← natCast_weightedPartitionCount_eq_coeff_prod_of_le ℤ α (by omega : ij.1 ≤ n),
     ← natCast_weightedPartitionCount_eq_coeff_prod_of_le ℤ β (by omega : ij.2 ≤ n)]
+
 /-- Pointwise monotonicity of `weightedPartitionCount`: if `α m ≤ β m` for all `1 ≤ m ≤ n`, then
 `weightedPartitionCount α n ≤ weightedPartitionCount β n`. -/
 theorem weightedPartitionCount_mono {α β : ℕ → ℕ} {n : ℕ}
@@ -215,6 +229,7 @@ theorem weightedPartitionCount_mono {α β : ℕ → ℕ} {n : ℕ}
         Finset.single_le_sum
           (f := fun ij : ℕ × ℕ ↦ weightedPartitionCount α ij.1 * weightedPartitionCount γ ij.2)
           (fun _ _ ↦ Nat.zero_le _) hmem
+
 /-- Single-part specialization at weight supported only at `1` with `1 ≤ c`:
 `weightedPartitionCount (fun k ↦ if k = 1 then c else 0) n = Nat.choose (c + n - 1) n`. -/
 theorem weightedPartitionCount_singleton_one {c : ℕ} (hc : 1 ≤ c) (n : ℕ) :
@@ -234,6 +249,7 @@ theorem weightedPartitionCount_singleton_one {c : ℕ} (hc : 1 ≤ c) (n : ℕ) 
         absurd (Finset.mem_range.mpr (lt_of_lt_of_le Nat.zero_lt_one (le_max_right n 1))) h0
   rw [hprod, PowerSeries.mk_one_pow_eq_mk_choose_add, PowerSeries.coeff_mk,
     show d + 1 + n - 1 = d + n by omega, Nat.choose_symm_add]
+
 /-- At `n = 1`, `weightedPartitionCount α 1 = α 1`. -/
 @[simp, grind =] theorem weightedPartitionCount_one (α : ℕ → ℕ) :
     weightedPartitionCount α 1 = α 1 := by
@@ -246,6 +262,7 @@ theorem weightedPartitionCount_singleton_one {c : ℕ} (hc : 1 ≤ c) (n : ℕ) 
         obtain rfl : m = 1 := by omega
         simp),
       weightedPartitionCount_singleton_one hpos 1]; simp
+
 /-- When `1 ≤ α 1`, every weighted partition count `weightedPartitionCount α n` is positive. -/
 theorem weightedPartitionCount_pos {α : ℕ → ℕ} (h1 : 1 ≤ α 1) (n : ℕ) :
     0 < weightedPartitionCount α n := by
@@ -264,21 +281,27 @@ in $S \subseteq \mathbb{N}$, defined via `Set.indicator S α` without any `[Deci
 assumption. -/
 noncomputable def weightedPartitionCountOn (S : Set ℕ) (α : ℕ → ℕ) (n : ℕ) : ℕ :=
   weightedPartitionCount (S.indicator α) n
+
 /-- Definitional unfolding of `Combinatorics.weightedPartitionCountOn`. -/
 theorem weightedPartitionCountOn_def (S : Set ℕ) (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCountOn S α n = weightedPartitionCount (S.indicator α) n := rfl
+
 @[simp, grind =] theorem weightedPartitionCountOn_zero (S : Set ℕ) (α : ℕ → ℕ) :
     weightedPartitionCountOn S α 0 = 1 := weightedPartitionCount_zero (S.indicator α)
+
 @[simp, grind =] theorem weightedPartitionCountOn_one (S : Set ℕ) (α : ℕ → ℕ) :
     weightedPartitionCountOn S α 1 = S.indicator α 1 := weightedPartitionCount_one (S.indicator α)
+
 /-- Restricting to `Set.univ` recovers `weightedPartitionCount α n`. -/
 @[simp, grind =] theorem weightedPartitionCountOn_univ (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCountOn Set.univ α n = weightedPartitionCount α n := by
   rw [weightedPartitionCountOn_def, Set.indicator_univ]
+
 /-- Restricting to `∅` gives `1` at `n = 0` and `0` for `n ≥ 1`. -/
 @[simp, grind =] theorem weightedPartitionCountOn_empty (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCountOn ∅ α n = if n = 0 then 1 else 0 := by
   rw [weightedPartitionCountOn_def, Set.indicator_empty]; exact weightedPartitionCount_zero_fun n
+
 /-- Congruence of `weightedPartitionCountOn S α n` on `1 ≤ m ≤ n` (`0 ∈ S` has no effect). -/
 theorem weightedPartitionCountOn_congr {S T : Set ℕ} {α β : ℕ → ℕ} {n : ℕ}
     (hST : ∀ m, 1 ≤ m → m ≤ n → (m ∈ S ↔ m ∈ T))
@@ -291,6 +314,7 @@ theorem weightedPartitionCountOn_congr {S T : Set ℕ} {α β : ℕ → ℕ} {n 
       hαβ m hm1 hmn hmS]
   · rw [Set.indicator_of_notMem hmS,
       Set.indicator_of_notMem fun hmT ↦ hmS ((hST m hm1 hmn).mpr hmT)]
+
 /-- Joint monotonicity of `weightedPartitionCountOn` in `S` and `α` on `1 ≤ m ≤ n`. -/
 theorem weightedPartitionCountOn_mono {S T : Set ℕ} {α β : ℕ → ℕ} {n : ℕ}
     (hST : ∀ m, 1 ≤ m → m ≤ n → m ∈ S → m ∈ T)
@@ -301,11 +325,13 @@ theorem weightedPartitionCountOn_mono {S T : Set ℕ} {α β : ℕ → ℕ} {n :
   by_cases hmS : m ∈ S
   · rw [Set.indicator_of_mem hmS, Set.indicator_of_mem (hST m hm1 hmn hmS)]; exact hαβ m hm1 hmn hmS
   · rw [Set.indicator_of_notMem hmS]; exact Nat.zero_le _
+
 /-- Every subset-restricted count is bounded above by the unrestricted count. -/
 theorem weightedPartitionCountOn_le (S : Set ℕ) (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCountOn S α n ≤ weightedPartitionCount α n := by
   rw [← weightedPartitionCountOn_univ]
   exact weightedPartitionCountOn_mono (fun _ _ _ _ ↦ Set.mem_univ _) (fun _ _ _ _ ↦ le_rfl)
+
 /-- Restricting to `{1}` with `1 ≤ α 1` yields `Nat.choose (α 1 + n - 1) n`. -/
 theorem weightedPartitionCountOn_singleton_one {α : ℕ → ℕ} (h1 : 1 ≤ α 1) (n : ℕ) :
     weightedPartitionCountOn {1} α n = Nat.choose (α 1 + n - 1) n := by
@@ -326,24 +352,29 @@ namespace PowerSeries
 $\sum_{n = 0}^\infty p_\alpha(n) X^n \in R\llbracket X \rrbracket$ over any semiring $R$. -/
 noncomputable def weightedPartitionSeries (R : Type*) [Semiring R] (α : ℕ → ℕ) : R⟦X⟧ :=
   mk fun n ↦ (Combinatorics.weightedPartitionCount α n : R)
+
 /-- Definitional unfolding of `PowerSeries.weightedPartitionSeries`. -/
 theorem weightedPartitionSeries_def (R : Type*) [Semiring R] (α : ℕ → ℕ) :
     weightedPartitionSeries R α = mk fun n ↦ (Combinatorics.weightedPartitionCount α n : R) := rfl
+
 /-- The `n`-th coefficient of `weightedPartitionSeries R α` is `weightedPartitionCount α n`. -/
 @[simp, grind =] theorem coeff_weightedPartitionSeries (R : Type*) [Semiring R]
     (α : ℕ → ℕ) (n : ℕ) :
     coeff n (weightedPartitionSeries R α) = (Combinatorics.weightedPartitionCount α n : R) :=
   coeff_mk n _
+
 /-- The constant coefficient of `weightedPartitionSeries R α` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_weightedPartitionSeries (R : Type*) [Semiring R]
     (α : ℕ → ℕ) : constantCoeff (weightedPartitionSeries R α) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_weightedPartitionSeries,
     Combinatorics.weightedPartitionCount_zero, Nat.cast_one]
+
 /-- Base change along any semiring homomorphism `φ : R →+* S` preserves
 `weightedPartitionSeries`. -/
 @[simp] theorem map_weightedPartitionSeries {R S : Type*} [Semiring R] [Semiring S]
     (φ : R →+* S) (α : ℕ → ℕ) :
     map φ (weightedPartitionSeries R α) = weightedPartitionSeries S α := by ext n; simp
+
 /-- **Finite-cutoff Euler product stability**: for every `n ≤ N`, the `n`-th coefficient of
 `weightedPartitionSeries R α` equals the `n`-th coefficient of
 $\prod_{m < N} ((1 - X^{m+1})^{-1})^{\alpha(m+1)}$. -/
@@ -354,10 +385,12 @@ theorem coeff_weightedPartitionSeries_eq_coeff_prod {R : Type*} [CommRing R]
         (((oneSubXPowUnit R (m + 1) m.succ_ne_zero)⁻¹ ^ α (m + 1) : R⟦X⟧ˣ) : R⟦X⟧)) := by
   rw [coeff_weightedPartitionSeries]
   exact Combinatorics.natCast_weightedPartitionCount_eq_coeff_prod_of_le R α hn
+
 /-- Every weighted partition generating series is a unit in `R⟦X⟧` (having constant term `1`). -/
 theorem isUnit_weightedPartitionSeries (R : Type*) [CommRing R] (α : ℕ → ℕ) :
     IsUnit (weightedPartitionSeries R α) :=
   isUnit_iff_constantCoeff.mpr (by rw [constantCoeff_weightedPartitionSeries]; exact isUnit_one)
+
 /-- Adding weight sequences pointwise multiplies their generating series:
 $P_{\alpha + \beta}(X) = P_\alpha(X) \cdot P_\beta(X)$ in `R⟦X⟧`. -/
 theorem weightedPartitionSeries_add (R : Type*) [CommRing R] (α β : ℕ → ℕ) :
@@ -365,6 +398,7 @@ theorem weightedPartitionSeries_add (R : Type*) [CommRing R] (α β : ℕ → �
       weightedPartitionSeries R α * weightedPartitionSeries R β := by
   ext n; rw [coeff_weightedPartitionSeries, Combinatorics.weightedPartitionCount_add, coeff_mul,
     Nat.cast_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- **Euler infinite product for weighted partition series (`HasProd` form)** in
 `PowerSeries.WithPiTopology` over any topological commutative ring `R`. -/
 theorem hasProd_weightedPartitionSeries {R : Type*} [CommRing R] [TopologicalSpace R]
@@ -386,6 +420,7 @@ theorem hasProd_weightedPartitionSeries {R : Type*} [CommRing R] [TopologicalSpa
       weightedPartitionSeries R α := by
     ext n; rw [coeff_mk, coeff_weightedPartitionSeries_eq_coeff_prod α le_rfl]
   rwa [heq] at hprod
+
 /-- **Euler infinite product for weighted partition series (`tprod` form)** over any Hausdorff
 topological commutative ring `R` (including discrete rings). -/
 theorem weightedPartitionSeries_eq_tprod {R : Type*} [CommRing R] [TopologicalSpace R] [T2Space R]
@@ -394,6 +429,7 @@ theorem weightedPartitionSeries_eq_tprod {R : Type*} [CommRing R] [TopologicalSp
       ∏' m : ℕ,
         (((oneSubXPowUnit R (m + 1) m.succ_ne_zero)⁻¹ ^ α (m + 1) : R⟦X⟧ˣ) : R⟦X⟧) :=
   (hasProd_weightedPartitionSeries (R := R) α).tprod_eq.symm
+
 /-- Explicit coefficient evaluation of `divisorTransform` on $\sum_{m \ge 1} \alpha(m) X^m$: for
 every $m \neq 0$, its $m$-th coefficient equals $\sigma_\alpha(m) / m$ in $A$. -/
 theorem coeff_divisorTransform_mk_natCast {A : Type*} [CommRing A] [Algebra ℚ A]
@@ -424,6 +460,7 @@ theorem coeff_divisorTransform_mk_natCast {A : Type*} [CommRing A] [Algebra ℚ 
       exact_mod_cast (Nat.div_mul_cancel hd_dvd).symm
     push_cast; rw [hm_eq]; field_simp
   rw [hbij, ← Finset.sum_div, Combinatorics.weightedDivisorSum_def, Nat.cast_sum]
+
 /-- Series-level evaluation of `divisorTransform` on $\sum_{m \ge 1} \alpha(m) X^m$: equals
 $\sum_{m \ge 1} \frac{\sigma_\alpha(m)}{m} X^m$. -/
 theorem divisorTransform_mk_natCast (A : Type*) [CommRing A] [Algebra ℚ A] (α : ℕ → ℕ) :
@@ -433,6 +470,7 @@ theorem divisorTransform_mk_natCast (A : Type*) [CommRing A] [Algebra ℚ A] (α
   · simp
   · rw [coeff_divisorTransform_mk_natCast α hm, coeff_mk, Algebra.smul_def,
       ← map_natCast (algebraMap ℚ A), ← map_mul, div_eq_inv_mul]
+
 /-- **Plethystic exponential identity**: over any commutative $\mathbb{Q}$-algebra $A$, the
 weighted partition generating series equals the plethystic exponential of
 $\sum_{m \ge 1} \alpha(m) X^m$. -/
@@ -446,6 +484,7 @@ theorem weightedPartitionSeries_eq_plethysticExp (A : Type*) [CommRing A] [Algeb
   have h2 := hasProd_plethysticExp_euler_product (A := A) (fun k ↦ (α k : ℤ))
   simp only [zpow_natCast, Int.cast_natCast] at h2
   exact h1.unique h2
+
 /-- Formal logarithm of `weightedPartitionSeries A α`:
 $\log(\sum_{n \ge 0} p_\alpha(n) X^n) = \sum_{m \ge 1} \frac{\sigma_\alpha(m)}{m} X^m$. -/
 theorem logOf_weightedPartitionSeries (A : Type*) [CommRing A] [Algebra ℚ A] (α : ℕ → ℕ) :
@@ -453,6 +492,7 @@ theorem logOf_weightedPartitionSeries (A : Type*) [CommRing A] [Algebra ℚ A] (
       mk fun m ↦ (m : ℚ)⁻¹ • (Combinatorics.weightedDivisorSum α m : A) := by
   rw [weightedPartitionSeries_eq_plethysticExp, plethysticExp_def,
     logOf_subst_exp (constantCoeff_divisorTransform _), divisorTransform_mk_natCast]
+
 /-- For every `m ≠ 0`, `[X^m] log(weightedPartitionSeries A α) = σ_α(m) / m` in `A`. -/
 theorem coeff_logOf_weightedPartitionSeries (A : Type*) [CommRing A] [Algebra ℚ A]
     (α : ℕ → ℕ) {m : ℕ} (hm : m ≠ 0) :
@@ -500,6 +540,7 @@ theorem mul_weightedPartitionCount_eq_sum_Icc (α : ℕ → ℕ) (n : ℕ) :
       (fun m r ↦ (weightedDivisorSum α m : ℚ) * (weightedPartitionCount α r : ℚ))] at hcoeff
     refine Nat.cast_injective (R := ℚ) ?_
     push_cast; rw [mul_comm, hcoeff]
+
 /-- Power-weighted specialization of Euler's divisor-sum recurrence for `1 ≤ d`:
 $n\, p_{k \mapsto k^{d-1}}(n) = \sum_{m = 1}^n \sigma_d(m)\, p_{k \mapsto k^{d-1}}(n - m)$. -/
 theorem mul_weightedPartitionCount_pow_pred_eq_sum_Icc {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
@@ -508,6 +549,7 @@ theorem mul_weightedPartitionCount_pow_pred_eq_sum_Icc {d : ℕ} (hd : 1 ≤ d) 
         ArithmeticFunction.sigma d m * weightedPartitionCount (fun k ↦ k ^ (d - 1)) (n - m) := by
   rw [mul_weightedPartitionCount_eq_sum_Icc]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [weightedDivisorSum_pow_pred hd m]
+
 /-- Exact degree-`2` closed form: `weightedPartitionCount α 2 = α 2 + (α 1 + 1).choose 2`. -/
 theorem weightedPartitionCount_two (α : ℕ → ℕ) :
     weightedPartitionCount α 2 = α 2 + (α 1 + 1).choose 2 := by
@@ -581,6 +623,7 @@ theorem natCast_weightedPartitionCount_eq_sum_range (α : ℕ → ℕ) (n : ℕ)
   refine Finset.sum_congr rfl fun K hK ↦ congrArg List.prod (List.map_congr_left fun m hm ↦ ?_)
   have hpos := (mem_posCompositionsOfLength_iff.mp hK).2.1 m hm
   exact PowerSeries.coeff_divisorTransform_mk_natCast (A := A) α (by omega)
+
 /-- **Kostant's ordered-composition formula** over any commutative $\mathbb{Q}$-algebra $A$ for
 $n \ge 1$ (`Finset.Icc 1 n` form, dropping the empty `k = 0` term). -/
 theorem natCast_weightedPartitionCount_eq_sum_Icc (α : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
@@ -592,6 +635,7 @@ theorem natCast_weightedPartitionCount_eq_sum_Icc (α : ℕ → ℕ) {n : ℕ} (
   rw [natCast_weightedPartitionCount_eq_sum_range (A := A) α n,
     Finset.sum_range_eq_add_Ico _ (by omega), posCompositionsOfLength_zero_left,
     ite_eq_right (by omega), Finset.sum_empty, mul_zero, zero_add]; rfl
+
 /-- Unstratified form of Kostant's formula over `posCompositions n` in any commutative
 $\mathbb{Q}$-algebra $A$. -/
 theorem natCast_weightedPartitionCount_eq_sum_posCompositions (α : ℕ → ℕ) (n : ℕ) :
@@ -620,6 +664,7 @@ theorem weightedPartitionCount_eq_sum_range (α : ℕ → ℕ) (n : ℕ) :
             (L.map fun m ↦ (weightedDivisorSum α m : K) / (m : K)).prod := by
   rw [natCast_weightedPartitionCount_eq_sum_range (A := K) α n]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [map_div₀, map_one, map_natCast]
+
 /-- **Kostant's ordered-composition formula** over any field $K$ containing $\mathbb{Q}$ for
 $n \ge 1$ (`Finset.Icc 1 n` form). -/
 theorem weightedPartitionCount_eq_sum_Icc (α : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
@@ -630,6 +675,7 @@ theorem weightedPartitionCount_eq_sum_Icc (α : ℕ → ℕ) {n : ℕ} (hn : 1 �
             (L.map fun m ↦ (weightedDivisorSum α m : K) / (m : K)).prod := by
   rw [natCast_weightedPartitionCount_eq_sum_Icc (A := K) α hn]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp only [map_div₀, map_one, map_natCast]
+
 /-- Power-weighted specialization of Kostant's formula over any field $K$ containing $\mathbb{Q}$:
 for `1 ≤ d` and `1 ≤ n`, replaces `weightedDivisorSum` with `ArithmeticFunction.sigma d`. -/
 theorem weightedPartitionCount_pow_pred_eq_sum_Icc {d : ℕ} (hd : 1 ≤ d) {n : ℕ} (hn : 1 ≤ n) :
@@ -747,9 +793,11 @@ theorem weightedPartitionRevList_spec (α : ℕ → ℕ) (n : ℕ) :
 using pure `Nat` arithmetic and Euler's divisor-sum recurrence for fast kernel evaluation via
 `rfl`/`decide`. -/
 def weightedPartitionCompute (α : ℕ → ℕ) (n : ℕ) : ℕ := (weightedPartitionRevList α n).headD 1
+
 /-- Definitional unfolding of `Combinatorics.weightedPartitionCompute`. -/
 theorem weightedPartitionCompute_def (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCompute α n = (weightedPartitionRevList α n).headD 1 := rfl
+
 /-- `weightedPartitionCompute α n` equals `weightedPartitionCount α n` for all `α` and `n`. -/
 @[simp, grind =] theorem weightedPartitionCompute_eq (α : ℕ → ℕ) (n : ℕ) :
     weightedPartitionCompute α n = weightedPartitionCount α n := by
@@ -791,12 +839,14 @@ theorem weightedPartitionSeries_const_one (R : Type*) [CommRing R] :
       _ = (((oneSubXPowUnit R (m + 1) m.succ_ne_zero)⁻¹ : R⟦X⟧ˣ) : R⟦X⟧) := by
             rw [← mul_assoc, hmul, one_mul]
   rw [hterm] at h2; exact h1.unique h2
+
 /-- **Bridge to MacMahon's series**: at identity weight `id`, `weightedPartitionSeries R id`
 equals `macMahonSeries R` over every commutative ring `R`. -/
 theorem weightedPartitionSeries_id_eq_macMahonSeries (R : Type*) [CommRing R] :
     weightedPartitionSeries R id = macMahonSeries R := by
   ext n; rw [coeff_weightedPartitionSeries_eq_coeff_prod id le_rfl, macMahonSeries_def, coeff_mk]
   rfl
+
 /-- **Bridge to plane partitions**: at identity weight `id`, `weightedPartitionSeries R id` equals
 `PlanePartition.generatingSeries R` over every commutative ring `R`. -/
 theorem weightedPartitionSeries_id (R : Type*) [CommRing R] :
@@ -814,12 +864,14 @@ theorem weightedPartitionCount_const_one (n : ℕ) :
     weightedPartitionCount (fun _ ↦ 1) n = Fintype.card n.Partition :=
   Nat.cast_injective (R := ℤ) <| by
     simpa using congrArg (PowerSeries.coeff n) (PowerSeries.weightedPartitionSeries_const_one ℤ)
+
 /-- **MacMahon's plane-partition bridge**: at identity weight `id`, `weightedPartitionCount id n`
 equals the plane partition count `Nat.card {π : PlanePartition // π.volume = n}`. -/
 theorem weightedPartitionCount_id (n : ℕ) :
     weightedPartitionCount id n = Nat.card {π : PlanePartition // π.volume = n} :=
   Nat.cast_injective (R := ℤ) <| by
     simpa using congrArg (PowerSeries.coeff n) (PowerSeries.weightedPartitionSeries_id ℤ)
+
 /-- Composition-surjection upper bound: for every `n ≥ 1`,
 `weightedPartitionCount (fun _ ↦ 1) n ≤ 2 ^ (n - 1)`. -/
 theorem weightedPartitionCount_const_one_le_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) :
@@ -828,6 +880,7 @@ theorem weightedPartitionCount_const_one_le_two_pow_sub_one {n : ℕ} (hn : 1 �
   rw [weightedPartitionCount_const_one]
   simpa only [composition_card, Nat.add_sub_cancel] using
     Fintype.card_le_of_surjective _ (Nat.Partition.ofComposition_surj (n := k + 1))
+
 /-- Unconditional exponential upper bound: `weightedPartitionCount (fun _ ↦ 1) n ≤ 2 ^ n`. -/
 theorem weightedPartitionCount_const_one_le_two_pow (n : ℕ) :
     weightedPartitionCount (fun _ ↦ 1) n ≤ 2 ^ n := by
@@ -842,15 +895,19 @@ theorem weightedPartitionCount_const_one_le_two_pow (n : ℕ) :
 /-- At `n = 2`, `weightedPartitionCount (fun _ ↦ 1) 2 = 2`. -/
 theorem weightedPartitionCount_const_one_two : weightedPartitionCount (fun _ ↦ 1) 2 = 2 := by
   rw [← weightedPartitionCompute_eq]; decide
+
 /-- At `n = 2`, `weightedPartitionCount id 2 = 3`. -/
 theorem weightedPartitionCount_id_two : weightedPartitionCount id 2 = 3 := by
   rw [← weightedPartitionCompute_eq]; decide
+
 /-- At `n = 2`, `weightedPartitionCount (· ^ 2) 2 = 5`. -/
 theorem weightedPartitionCount_sq_two : weightedPartitionCount (· ^ 2) 2 = 5 := by
   rw [← weightedPartitionCompute_eq]; decide
+
 /-- At `n = 5`, `weightedPartitionCount (fun _ ↦ 1) 5 = 7` (via `weightedPartitionCompute`). -/
 theorem weightedPartitionCount_const_one_five : weightedPartitionCount (fun _ ↦ 1) 5 = 7 := by
   rw [← weightedPartitionCompute_eq]; decide
+
 /-- Restricting `id` to `{1}` gives `weightedPartitionCountOn {1} id 2 = 1`. -/
 theorem weightedPartitionCountOn_singleton_one_id_two :
     weightedPartitionCountOn {1} id 2 = 1 := by

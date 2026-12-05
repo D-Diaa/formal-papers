@@ -61,55 +61,75 @@ variable {γ : ℝ} {S E : Type*}
 
 @[simp] theorem ofScaled_toScaled (x : E) :
     (WithScaledInner.toScaled x : WithScaledInner γ E).ofScaled = x := rfl
+
 @[simp] theorem toScaled_ofScaled (x : WithScaledInner γ E) :
     WithScaledInner.toScaled x.ofScaled = x := rfl
+
 /-- Zero element of `WithScaledInner γ E`. -/
 instance instZeroWithScaledInner [Zero E] : Zero (WithScaledInner γ E) := ⟨⟨0⟩⟩
+
 /-- Addition on `WithScaledInner γ E`. -/
 instance instAddWithScaledInner [Add E] : Add (WithScaledInner γ E) :=
   ⟨fun x y ↦ ⟨x.ofScaled + y.ofScaled⟩⟩
+
 /-- Negation on `WithScaledInner γ E`. -/
 instance instNegWithScaledInner [Neg E] : Neg (WithScaledInner γ E) := ⟨fun x ↦ ⟨-x.ofScaled⟩⟩
+
 /-- Subtraction on `WithScaledInner γ E`. -/
 instance instSubWithScaledInner [Sub E] : Sub (WithScaledInner γ E) :=
   ⟨fun x y ↦ ⟨x.ofScaled - y.ofScaled⟩⟩
+
 /-- Scalar multiplication on `WithScaledInner γ E`. -/
 instance instSMulWithScaledInner [SMul S E] : SMul S (WithScaledInner γ E) :=
   ⟨fun c x ↦ ⟨c • x.ofScaled⟩⟩
 
 @[simp] theorem ofScaled_zero [Zero E] : (0 : WithScaledInner γ E).ofScaled = 0 := rfl
+
 @[simp] theorem ofScaled_add [Add E] (x y : WithScaledInner γ E) :
     (x + y).ofScaled = x.ofScaled + y.ofScaled := rfl
+
 @[simp] theorem ofScaled_sub [Sub E] (x y : WithScaledInner γ E) :
     (x - y).ofScaled = x.ofScaled - y.ofScaled := rfl
+
 @[simp] theorem ofScaled_neg [Neg E] (x : WithScaledInner γ E) : (-x).ofScaled = -x.ofScaled := rfl
+
 @[simp] theorem ofScaled_smul [SMul S E] (c : S) (x : WithScaledInner γ E) :
     (c • x).ofScaled = c • x.ofScaled := rfl
+
 @[simp] theorem toScaled_zero [Zero E] : (.toScaled (0 : E) : WithScaledInner γ E) = 0 := rfl
+
 @[simp] theorem toScaled_add [Add E] (x y : E) :
     (.toScaled (x + y) : WithScaledInner γ E) = .toScaled x + .toScaled y := rfl
+
 @[simp] theorem toScaled_sub [Sub E] (x y : E) :
     (.toScaled (x - y) : WithScaledInner γ E) = .toScaled x - .toScaled y := rfl
+
 @[simp] theorem toScaled_neg [Neg E] (x : E) :
     (.toScaled (-x) : WithScaledInner γ E) = -.toScaled x := rfl
+
 @[simp] theorem toScaled_smul [SMul S E] (c : S) (x : E) :
     (.toScaled (c • x) : WithScaledInner γ E) = c • .toScaled x := rfl
+
 /-- Additive commutative monoid structure on `WithScaledInner γ E`. -/
 instance instAddCommMonoidWithScaledInner [AddCommMonoid E] : AddCommMonoid (WithScaledInner γ E) :=
   Function.Injective.addCommMonoid WithScaledInner.ofScaled (fun _ _ ↦ WithScaledInner.ext) rfl
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Additive commutative group structure on `WithScaledInner γ E`. -/
 instance instAddCommGroupWithScaledInner [AddCommGroup E] : AddCommGroup (WithScaledInner γ E) :=
   Function.Injective.addCommGroup WithScaledInner.ofScaled (fun _ _ ↦ WithScaledInner.ext) rfl
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real module structure on `WithScaledInner γ E`. -/
 instance instModuleWithScaledInner [AddCommMonoid E] [Module ℝ E] :
     Module ℝ (WithScaledInner γ E) :=
   Function.Injective.module ℝ ⟨⟨WithScaledInner.ofScaled, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ WithScaledInner.ext) (fun _ _ ↦ rfl)
+
 /-- `WithScaledInner γ E` is nontrivial whenever `E` is nontrivial. -/
 instance instNontrivialWithScaledInner [Nontrivial E] : Nontrivial (WithScaledInner γ E) :=
   let ⟨x, y, hxy⟩ := exists_pair_ne E; ⟨⟨⟨x⟩, ⟨y⟩, fun h ↦ hxy (congrArg (·.ofScaled) h)⟩⟩
+
 /-- `WithScaledInner γ E` is a subsingleton whenever `E` is a subsingleton. -/
 instance instSubsingletonWithScaledInner [Subsingleton E] : Subsingleton (WithScaledInner γ E) :=
   ⟨fun _ _ ↦ WithScaledInner.ext (Subsingleton.elim _ _)⟩
@@ -120,8 +140,10 @@ def scaledLinearEquiv (γ : ℝ) (E : Type*) [AddCommGroup E] [Module ℝ E] :
     E ≃ₗ[ℝ] WithScaledInner γ E where
   toFun := WithScaledInner.toScaled; invFun := WithScaledInner.ofScaled
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl; right_inv _ := rfl
+
 @[simp] theorem scaledLinearEquiv_apply {γ : ℝ} {E : Type*} [AddCommGroup E] [Module ℝ E]
     (x : E) : scaledLinearEquiv γ E x = WithScaledInner.toScaled x := rfl
+
 @[simp] theorem scaledLinearEquiv_symm_apply {γ : ℝ} {E : Type*} [AddCommGroup E] [Module ℝ E]
     (x : WithScaledInner γ E) : (scaledLinearEquiv γ E).symm x = x.ofScaled := rfl
 
@@ -142,15 +164,19 @@ noncomputable instance instNormedAddCommGroupWithScaledInner :
   eq_of_dist_eq_zero h := WithScaledInner.ext <|
     eq_of_dist_eq_zero ((mul_eq_zero.mp h).resolve_left (Real.sqrt_pos.mpr hγ.out).ne')
   dist_eq _ _ := by simp [dist_eq_norm_neg_add]
+
 /-- The norm on `WithScaledInner γ E` is `√γ * ‖x.ofScaled‖`. -/
 @[simp] theorem withScaledInner_norm (x : WithScaledInner γ E) : ‖x‖ = Real.sqrt γ * ‖x.ofScaled‖ :=
   rfl
+
 /-- The squared norm on `WithScaledInner γ E` is `γ * ‖x.ofScaled‖ ^ 2`. -/
 theorem withScaledInner_norm_sq (x : WithScaledInner γ E) : ‖x‖ ^ 2 = γ * ‖x.ofScaled‖ ^ 2 := by
   rw [withScaledInner_norm, mul_pow, Real.sq_sqrt hγ.out.le]
+
 /-- The distance on `WithScaledInner γ E` is `√γ * dist x.ofScaled y.ofScaled`. -/
 theorem withScaledInner_dist (x y : WithScaledInner γ E) :
     dist x y = Real.sqrt γ * dist x.ofScaled y.ofScaled := rfl
+
 /-- For `γ > 0`, wrapping into `WithScaledInner γ E` via `WithScaledInner.toScaled` is a uniform
 embedding. -/
 theorem isUniformEmbedding_toScaled :
@@ -166,21 +192,25 @@ theorem isUniformEmbedding_toScaled :
       rw [Real.coe_toNNReal _ (inv_nonneg.mpr hpos.le), withScaledInner_dist,
         inv_mul_cancel_left₀ hpos.ne']
   exact hanti.isUniformEmbedding hlip.uniformContinuous
+
 /-- For `γ > 0`, `WithScaledInner γ E` is complete if and only if `E` is complete. -/
 theorem completeSpace_withScaledInner_iff :
     CompleteSpace (WithScaledInner γ E) ↔ CompleteSpace E :=
   (completeSpace_congr
     (e := ⟨WithScaledInner.toScaled, WithScaledInner.ofScaled, fun _ ↦ rfl, fun _ ↦ rfl⟩)
     isUniformEmbedding_toScaled).symm
+
 /-- Completeness transfers from `E` to `WithScaledInner γ E` for `γ > 0`. -/
 instance instCompleteSpaceWithScaledInner [CompleteSpace E] : CompleteSpace (WithScaledInner γ E) :=
   completeSpace_withScaledInner_iff.mpr ‹_›
+
 /-- Strong convergence in `WithScaledInner γ E` via `toScaled` is equivalent to strong convergence
 in `E`. -/
 theorem tendsto_toScaled_iff {α : Type*} {l : Filter α} {u : α → E} {x : E} :
     Tendsto (fun n ↦ (WithScaledInner.toScaled (u n) : WithScaledInner γ E)) l
         (𝓝 (WithScaledInner.toScaled x)) ↔ Tendsto u l (𝓝 x) :=
   isUniformEmbedding_toScaled.isEmbedding.tendsto_nhds_iff.symm
+
 /-- Strong convergence in `E` via `ofScaled` is equivalent to strong convergence in
 `WithScaledInner γ E`. -/
 theorem tendsto_ofScaled_iff {α : Type*} {l : Filter α} {u : α → WithScaledInner γ E}
@@ -223,12 +253,16 @@ noncomputable instance instInnerProductSpaceWithScaledInner :
   smul_left x y r := by
     change γ * ⟪(r • x).ofScaled, y.ofScaled⟫_ℝ = r * (γ * ⟪x.ofScaled, y.ofScaled⟫_ℝ)
     rw [ofScaled_smul, real_inner_smul_left]; ring
+
 /-- The real inner product on `WithScaledInner γ E` is `γ * ⟪x.ofScaled, y.ofScaled⟫_ℝ`. -/
 @[simp] theorem withScaledInner_inner (x y : WithScaledInner γ E) :
     ⟪x, y⟫_ℝ = γ * ⟪x.ofScaled, y.ofScaled⟫_ℝ := rfl
+
 @[simp] theorem scaledCLE_apply (x : E) : scaledCLE γ E x = WithScaledInner.toScaled x := rfl
+
 @[simp] theorem scaledCLE_symm_apply (x : WithScaledInner γ E) :
     (scaledCLE γ E).symm x = x.ofScaled := rfl
+
 /-- Weak convergence in `WithScaledInner γ E` via `toScaled` is equivalent to weak convergence in
 `E`. -/
 theorem tendsto_toWeakSpace_toScaled_iff {α : Type*} {l : Filter α} {u : α → E} {x : E} :
@@ -238,6 +272,7 @@ theorem tendsto_toWeakSpace_toScaled_iff {α : Type*} {l : Filter α} {u : α �
   simp only [TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto]
   exact ⟨fun h f ↦ by simpa using h (f.comp (scaledCLE γ E).symm.toContinuousLinearMap),
     fun h g ↦ by simpa using h (g.comp (scaledCLE γ E).toContinuousLinearMap)⟩
+
 /-- Weak convergence in `E` via `ofScaled` is equivalent to weak convergence in
 `WithScaledInner γ E`. -/
 theorem tendsto_toWeakSpace_ofScaled_iff {α : Type*} {l : Filter α}
@@ -246,6 +281,7 @@ theorem tendsto_toWeakSpace_ofScaled_iff {α : Type*} {l : Filter α}
       Tendsto (fun n ↦ toWeakSpace ℝ (WithScaledInner γ E) (u n)) l
         (𝓝 (toWeakSpace ℝ (WithScaledInner γ E) x)) :=
   (tendsto_toWeakSpace_toScaled_iff (γ := γ)).symm
+
 /-- Riesz representation rescaling on `WithScaledInner γ E` for `γ > 0`: the functional
 `x ↦ ⟪x, g⟫_ℝ` is represented in `WithScaledInner γ E` by `toScaled (γ⁻¹ • g)` with squared
 scaled norm `γ⁻¹ * ‖g‖ ^ 2`. -/
@@ -267,19 +303,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Closed affine sublevel half-space $\{p \in H \mid \langle p, g \rangle + c_0 \le 0\}$. -/
 def affineSublevel (g : H) (c₀ : ℝ) : Set H := {p | ⟪p, g⟫_ℝ + c₀ ≤ 0}
+
 /-- Definitional unfolding of `MonotoneOperator.affineSublevel`. -/
 theorem affineSublevel_def (g : H) (c₀ : ℝ) : affineSublevel g c₀ = {p | ⟪p, g⟫_ℝ + c₀ ≤ 0} := rfl
+
 @[simp, grind =] theorem mem_affineSublevel_iff {g : H} {c₀ : ℝ} {p : H} :
     p ∈ affineSublevel g c₀ ↔ ⟪p, g⟫_ℝ + c₀ ≤ 0 := Iff.rfl
+
 /-- Every affine sublevel half-space `affineSublevel g c₀` is closed. -/
 theorem isClosed_affineSublevel (g : H) (c₀ : ℝ) : IsClosed (affineSublevel g c₀) :=
   isClosed_le ((continuous_id.inner continuous_const).add continuous_const) continuous_const
+
 /-- Every affine sublevel half-space `affineSublevel g c₀` is convex. -/
 theorem convex_affineSublevel (g : H) (c₀ : ℝ) : Convex ℝ (affineSublevel g c₀) := by
   intro x hx y hy a b ha hb hab; rw [mem_affineSublevel_iff] at hx hy ⊢
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
   have hc₀ : c₀ = a * c₀ + b * c₀ := by rw [← add_mul, hab, one_mul]
   nlinarith
+
 /-- Whenever `g ≠ 0`, the affine sublevel half-space `affineSublevel g c₀` is nonempty. -/
 theorem nonempty_affineSublevel_of_ne_zero {g : H} (hg : g ≠ 0) (c₀ : ℝ) :
     (affineSublevel g c₀).Nonempty := by
@@ -287,9 +328,11 @@ theorem nonempty_affineSublevel_of_ne_zero {g : H} (hg : g ≠ 0) (c₀ : ℝ) :
   refine ⟨-(c₀ / ‖g‖ ^ 2) • g, ?_⟩
   rw [mem_affineSublevel_iff, real_inner_smul_left, real_inner_self_eq_norm_sq, neg_mul,
     div_mul_cancel₀ _ hg2, neg_add_cancel]
+
 /-- For `g = 0` and `c₀ ≤ 0`, `affineSublevel 0 c₀` equals `Set.univ`. -/
 theorem affineSublevel_zero_of_nonpos {c₀ : ℝ} (hc₀ : c₀ ≤ 0) :
     affineSublevel (0 : H) c₀ = Set.univ := by ext p; simp [hc₀]
+
 /-- Lower bound on distance to `affineSublevel g c₀`: if `g ≠ 0` and `q ∈ affineSublevel g c₀`,
 then `(⟪p, g⟫_ℝ + c₀) / ‖g‖ ≤ ‖q - p‖` for every `p : H`. -/
 theorem div_norm_le_norm_sub_of_mem_affineSublevel {g p q : H} {c₀ : ℝ}
@@ -299,6 +342,7 @@ theorem div_norm_le_norm_sub_of_mem_affineSublevel {g p q : H} {c₀ : ℝ}
     _ = ⟪p - q, g⟫_ℝ := (inner_sub_left p q g).symm
     _ ≤ ‖p - q‖ * ‖g‖ := real_inner_le_norm (p - q) g
     _ = ‖q - p‖ * ‖g‖ := by rw [norm_sub_rev]
+
 /-- Obtuse-angle variational characterization, metric-projection membership, and unique
 nearest-point property for `affineSublevel g c₀` when `g ≠ 0` on a real inner product space. -/
 theorem mem_metricProjSet_and_unpSet_affineSublevel {g : H} (hg : g ≠ 0) (c₀ : ℝ) (p : H) :
@@ -325,6 +369,7 @@ theorem mem_metricProjSet_and_unpSet_affineSublevel {g : H} (hg : g ≠ 0) (c₀
   exact ⟨hvi.1, hvi.2, hproj, Metric.mem_unpSet_iff.mpr <| Metric.hasUniqueNearestPoint_iff.mpr
     ⟨q, hproj, fun _ hr ↦
       Metric.subsingleton_metricProjSet_of_convex (convex_affineSublevel g c₀) p hr hproj⟩⟩
+
 /-- Explicit closed-form formula for `Metric.nearestPointProj` onto `affineSublevel g c₀` when
 `g ≠ 0`: $P_C(p) = p - \frac{\max(0, \langle p, g \rangle + c_0)}{\|g\|^2} g$. -/
 theorem nearestPointProj_affineSublevel {g : H} (hg : g ≠ 0) (c₀ : ℝ) (p : H) :
@@ -332,6 +377,7 @@ theorem nearestPointProj_affineSublevel {g : H} (hg : g ≠ 0) (c₀ : ℝ) (p :
       p - (max 0 (⟪p, g⟫_ℝ + c₀) / ‖g‖ ^ 2) • g := by
   obtain ⟨-, -, hproj, hunp⟩ := mem_metricProjSet_and_unpSet_affineSublevel hg c₀ p
   exact (Metric.eq_nearestPointProj_of_mem_unpSet hunp hproj).symm
+
 /-- Exact projection displacement norm onto `affineSublevel g c₀` when `g ≠ 0` and
 `0 ≤ ⟪p, g⟫_ℝ + c₀`. -/
 theorem norm_nearestPointProj_affineSublevel_sub_of_nonneg {g p : H} {c₀ : ℝ}
@@ -351,14 +397,18 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The Haugazeau outer-approximation half-space
 $H(p_0, p_k) = \{p \in H \mid \langle p_0 - p_k, p - p_k \rangle \le 0\}$. -/
 def haugazeauHalfspace (p₀ pₖ : H) : Set H := {p | ⟪p₀ - pₖ, p - pₖ⟫_ℝ ≤ 0}
+
 /-- Definitional unfolding of `MonotoneOperator.haugazeauHalfspace`. -/
 theorem haugazeauHalfspace_def (p₀ pₖ : H) :
     haugazeauHalfspace p₀ pₖ = {p | ⟪p₀ - pₖ, p - pₖ⟫_ℝ ≤ 0} := rfl
+
 @[simp, grind =] theorem mem_haugazeauHalfspace_iff {p₀ pₖ p : H} :
     p ∈ haugazeauHalfspace p₀ pₖ ↔ ⟪p₀ - pₖ, p - pₖ⟫_ℝ ≤ 0 := Iff.rfl
+
 /-- Every Haugazeau half-space `haugazeauHalfspace p₀ pₖ` is closed. -/
 theorem isClosed_haugazeauHalfspace (p₀ pₖ : H) : IsClosed (haugazeauHalfspace p₀ pₖ) :=
   isClosed_le (continuous_const.inner (continuous_id.sub continuous_const)) continuous_const
+
 /-- Every Haugazeau half-space `haugazeauHalfspace p₀ pₖ` is convex. -/
 theorem convex_haugazeauHalfspace (p₀ pₖ : H) : Convex ℝ (haugazeauHalfspace p₀ pₖ) := by
   intro x hx y hy a b ha hb hab; rw [mem_haugazeauHalfspace_iff] at hx hy ⊢
@@ -367,11 +417,14 @@ theorem convex_haugazeauHalfspace (p₀ pₖ : H) : Convex ℝ (haugazeauHalfspa
       _ = a • (x - pₖ) + b • (y - pₖ) := by rw [add_smul, smul_sub, smul_sub]; abel
   rw [hcomb, inner_add_right, real_inner_smul_right, real_inner_smul_right]
   exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha hx) (mul_nonpos_of_nonneg_of_nonpos hb hy)
+
 /-- The base point `pₖ` belongs to `haugazeauHalfspace p₀ pₖ`. -/
 theorem self_mem_haugazeauHalfspace (p₀ pₖ : H) : pₖ ∈ haugazeauHalfspace p₀ pₖ := by simp
+
 /-- When `pₖ = p₀`, `haugazeauHalfspace p₀ p₀` is the entire space `Set.univ`. -/
 @[simp] theorem haugazeauHalfspace_self (p₀ : H) : haugazeauHalfspace p₀ p₀ = Set.univ := by
   ext p; simp
+
 /-- In any real inner product space, the nearest-point projection of `p₀` onto
 `haugazeauHalfspace p₀ pₖ` is `pₖ`. -/
 theorem nearestPointProj_haugazeauHalfspace_init (p₀ pₖ : H) :
@@ -426,6 +479,7 @@ theorem haugazeau_subset_inter {S : Set H} (hS_ne : S.Nonempty)
       exact fun q hq ↦ hvi q (hSK hq)
   intro k; have hSK := Set.subset_inter (hS_sub k) (hsub_half k)
   exact ⟨hSK, hS_ne.mono hSK, hsub_half (k + 1)⟩
+
 /-- Obtuse-angle inequality $\langle p_0 - p_k, p_{k+1} - p_k \rangle \le 0$ for Haugazeau outer
 approximation. -/
 theorem haugazeau_inner_le_zero {S : Set H} (hS_ne : S.Nonempty)
@@ -437,6 +491,7 @@ theorem haugazeau_inner_le_zero {S : Set H} (hS_ne : S.Nonempty)
   have hunp := mem_unpSet_inter_haugazeau (hH_closed k) (hH_conv k)
     (haugazeau_subset_inter hS_ne hH_closed hH_conv hS_sub hstep k).2.1
   rw [hstep k]; exact (Metric.nearestPointProj_mem_of_mem_unpSet hunp).2
+
 /-- Superadditive anchor-distance growth $\|p_k - p_0\|^2 + \|p_{k+1} - p_k\|^2 \le
 \|p_{k+1} - p_0\|^2$ for Haugazeau outer approximation. -/
 theorem haugazeau_norm_sub_init_sq_ge {S : Set H} (hS_ne : S.Nonempty)
@@ -452,6 +507,7 @@ theorem haugazeau_norm_sub_init_sq_ge {S : Set H} (hS_ne : S.Nonempty)
   have hneg : ⟪p k - p 0, p (k + 1) - p k⟫_ℝ = -⟪p 0 - p k, p (k + 1) - p k⟫_ℝ := by
     rw [show p k - p 0 = -(p 0 - p k) by abel, inner_neg_left]
   linarith
+
 /-- Anchor-distance bound $\|p_k - p_0\| \le d(p_0, S)$ for Haugazeau outer approximation. -/
 theorem haugazeau_norm_sub_init_le_infDist {S : Set H} (hS_ne : S.Nonempty)
     {H_cut : ℕ → Set H} (hH_closed : ∀ k, IsClosed (H_cut k)) (hH_conv : ∀ k, Convex ℝ (H_cut k))
@@ -467,6 +523,7 @@ theorem haugazeau_norm_sub_init_le_infDist {S : Set H} (hS_ne : S.Nonempty)
     have hproj := hstep k ▸ Metric.nearestPointProj_mem_metricProjSet_of_mem_unpSet hunp
     refine (Metric.le_infDist hS_ne).mpr fun q hq ↦ ?_
     rw [norm_sub_rev, ← dist_eq_norm]; exact (Metric.mem_metricProjSet_iff.mp hproj).2 q (hSK hq)
+
 /-- Uniform projection-distance bound $\|p_k - p_0\| \le \|P_S(p_0) - p_0\|$ when `S` is nonempty,
 closed, and convex. -/
 theorem haugazeau_norm_sub_init_le_nearestPointProj {S : Set H} (hS_ne : S.Nonempty)
@@ -481,6 +538,7 @@ theorem haugazeau_norm_sub_init_le_nearestPointProj {S : Set H} (hS_ne : S.Nonem
   rw [norm_sub_rev (Metric.nearestPointProj S (p 0)), ← dist_eq_norm (p 0),
     Metric.dist_nearestPointProj_of_mem_unpSet hunp]
   exact haugazeau_norm_sub_init_le_infDist hS_ne hH_closed hH_conv hS_sub hstep k
+
 /-- Finite telescopic partial-sum bound $\sum_{k < n} \|p_{k+1} - p_k\|^2 \le d(p_0, S)^2$. -/
 theorem haugazeau_sum_norm_succ_sub_sq_le {S : Set H} (hS_ne : S.Nonempty)
     {H_cut : ℕ → Set H} (hH_closed : ∀ k, IsClosed (H_cut k)) (hH_conv : ∀ k, Convex ℝ (H_cut k))
@@ -497,6 +555,7 @@ theorem haugazeau_sum_norm_succ_sub_sq_le {S : Set H} (hS_ne : S.Nonempty)
         (haugazeau_norm_sub_init_sq_ge hS_ne hH_closed hH_conv hS_sub hstep m)
   exact (htel n).trans <| pow_le_pow_left₀ (norm_nonneg _)
     (haugazeau_norm_sub_init_le_infDist hS_ne hH_closed hH_conv hS_sub hstep n) 2
+
 /-- Square-summability and total series bound $\sum_{k=0}^{\infty} \|p_{k+1} - p_k\|^2 \le
 d(p_0, S)^2$ for Haugazeau outer approximation. -/
 theorem haugazeau_summable_norm_succ_sub_sq {S : Set H} (hS_ne : S.Nonempty)
@@ -509,6 +568,7 @@ theorem haugazeau_summable_norm_succ_sub_sq {S : Set H} (hS_ne : S.Nonempty)
   have hsum := haugazeau_sum_norm_succ_sub_sq_le hS_ne hH_closed hH_conv hS_sub hstep
   exact ⟨summable_of_sum_range_le (fun _ ↦ sq_nonneg _) hsum,
     Real.tsum_le_of_sum_range_le (fun _ ↦ sq_nonneg _) hsum⟩
+
 /-- Asymptotic regularity $p_{k+1} - p_k \to 0$ for Haugazeau outer approximation. -/
 theorem haugazeau_tendsto_succ_sub_zero {S : Set H} (hS_ne : S.Nonempty)
     {H_cut : ℕ → Set H} (hH_closed : ∀ k, IsClosed (H_cut k)) (hH_conv : ∀ k, Convex ℝ (H_cut k))
@@ -526,22 +586,29 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- First-stage Polyak inertial extrapolation $\hat{p}_k = p_k + \alpha_k (p_k - p_{k-1})$ with
 convention $p_{-1} = p_0$ (realized via `k - 1` on `ℕ`). -/
 def inertialHat (α : ℕ → ℝ) (p : ℕ → E) (k : ℕ) : E := p k + α k • (p k - p (k - 1))
+
 /-- Definitional unfolding of `MonotoneOperator.inertialHat`. -/
 theorem inertialHat_def (α : ℕ → ℝ) (p : ℕ → E) (k : ℕ) :
     inertialHat α p k = p k + α k • (p k - p (k - 1)) := rfl
+
 @[simp] theorem inertialHat_zero (α : ℕ → ℝ) (p : ℕ → E) : inertialHat α p 0 = p 0 := by
   simp [inertialHat]
+
 @[simp] theorem inertialHat_succ (α : ℕ → ℝ) (p : ℕ → E) (k : ℕ) :
     inertialHat α p (k + 1) = p (k + 1) + α (k + 1) • (p (k + 1) - p k) := rfl
+
 /-- Second-stage anchored double-inertial extrapolation
 $\tilde{p}_k = \hat{p}_k + \beta_k (\hat{p}_k - p_0)$. -/
 def inertialTilde (α β : ℕ → ℝ) (p : ℕ → E) (k : ℕ) : E :=
   inertialHat α p k + β k • (inertialHat α p k - p 0)
+
 /-- Definitional unfolding of `MonotoneOperator.inertialTilde` in terms of `inertialHat`. -/
 theorem inertialTilde_def (α β : ℕ → ℝ) (p : ℕ → E) (k : ℕ) :
     inertialTilde α β p k = inertialHat α p k + β k • (inertialHat α p k - p 0) := rfl
+
 @[simp] theorem inertialTilde_zero (α β : ℕ → ℝ) (p : ℕ → E) : inertialTilde α β p 0 = p 0 := by
   simp [inertialTilde]
+
 theorem inertialTilde_apply (α β : ℕ → ℝ) (p : ℕ → E) (k : ℕ) :
     inertialTilde α β p k =
       (p k + α k • (p k - p (k - 1))) + β k • ((p k + α k • (p k - p (k - 1))) - p 0) := rfl
@@ -550,22 +617,27 @@ end ExtrapolationDefs
 \bar{\beta})(1 + \bar{\alpha}(1 + \bar{\beta})) + \sum_{k=0}^\infty \beta_k^2\bigr)$. -/
 noncomputable def inertialOmega (α β : ℕ → ℝ) : ℝ :=
   (1 + ⨆ k, α k) * ((1 + ⨆ k, β k) * (1 + (⨆ k, α k) * (1 + ⨆ k, β k)) + ∑' k, (β k) ^ 2)
+
 /-- Definitional unfolding of `MonotoneOperator.inertialOmega`. -/
 theorem inertialOmega_def (α β : ℕ → ℝ) : inertialOmega α β =
     (1 + ⨆ k, α k) * ((1 + ⨆ k, β k) * (1 + (⨆ k, α k) * (1 + ⨆ k, β k)) + ∑' k, (β k) ^ 2) := rfl
+
 /-- Any nonnegative square-summable sequence `β : ℕ → ℝ` converges to `0`. -/
 theorem tendsto_zero_of_nonneg_of_summable_sq {β : ℕ → ℝ}
     (hβ_nn : ∀ k, 0 ≤ β k) (hβ_sum : Summable (fun k ↦ (β k) ^ 2)) : Tendsto β atTop (𝓝 0) := by
   have hcomp := (Real.continuous_sqrt.tendsto 0).comp hβ_sum.tendsto_atTop_zero
   rw [Real.sqrt_zero] at hcomp; exact hcomp.congr fun k ↦ Real.sqrt_sq (hβ_nn k)
+
 /-- Any nonnegative square-summable sequence `β : ℕ → ℝ` has bounded-above range. -/
 theorem bddAbove_range_of_nonneg_of_summable_sq {β : ℕ → ℝ}
     (hβ_nn : ∀ k, 0 ≤ β k) (hβ_sum : Summable (fun k ↦ (β k) ^ 2)) : BddAbove (Set.range β) := by
   refine ⟨Real.sqrt (∑' j, (β j) ^ 2), ?_⟩; rintro _ ⟨k, rfl⟩; rw [← Real.sqrt_sq (hβ_nn k)]
   exact Real.sqrt_le_sqrt (hβ_sum.le_tsum k fun _ _ ↦ sq_nonneg _)
+
 /-- For any bounded-above nonnegative sequence `γ : ℕ → ℝ`, `0 ≤ ⨆ k, γ k`. -/
 theorem iSup_nonneg_of_nonneg {γ : ℕ → ℝ} (hγ_nn : ∀ k, 0 ≤ γ k)
     (hγ_bdd : BddAbove (Set.range γ)) : 0 ≤ ⨆ k, γ k := (hγ_nn 0).trans (le_ciSup hγ_bdd 0)
+
 /-- Under `0 ≤ α k`, `BddAbove (Set.range α)`, `0 ≤ β k`, and `Summable (fun k ↦ (β k) ^ 2)`, the
 amplification factor satisfies `1 ≤ inertialOmega α β`. -/
 theorem one_le_inertialOmega {α β : ℕ → ℝ} (hα_nn : ∀ k, 0 ≤ α k) (hα_bdd : BddAbove (Set.range α))
@@ -577,11 +649,13 @@ theorem one_le_inertialOmega {α β : ℕ → ℝ} (hα_nn : ∀ k, 0 ≤ α k) 
     (sq_nonneg (β 0)).trans (hβ_sum.le_tsum 0 fun _ _ ↦ sq_nonneg _)
   rw [inertialOmega_def]
   nlinarith [mul_nonneg hα_sup (by linarith : 0 ≤ 1 + ⨆ k, β k)]
+
 /-- Under `0 ≤ α k`, `BddAbove (Set.range α)`, `0 ≤ β k`, and `Summable (fun k ↦ (β k) ^ 2)`, the
 amplification factor `inertialOmega α β` is strictly positive. -/
 theorem inertialOmega_pos {α β : ℕ → ℝ} (hα_nn : ∀ k, 0 ≤ α k) (hα_bdd : BddAbove (Set.range α))
     (hβ_nn : ∀ k, 0 ≤ β k) (hβ_sum : Summable (fun k ↦ (β k) ^ 2)) : 0 < inertialOmega α β :=
   lt_of_lt_of_le zero_lt_one (one_le_inertialOmega hα_nn hα_bdd hβ_nn hβ_sum)
+
 private lemma norm_sub_smul_sq_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {a : ℝ} (ha : 0 ≤ a) (X Z : H) :
     ‖X - a • Z‖ ^ 2 ≤ (1 + a) * ‖X‖ ^ 2 + a * (1 + a) * ‖Z‖ ^ 2 := by
@@ -713,6 +787,7 @@ theorem haugazeau_summable_and_tsum_inertialTilde_le {S : Set H} (hS_ne : S.None
       (haugazeau_norm_sub_init_le_infDist hS_ne hH_closed hH_conv hS_sub hstep)
       (haugazeau_norm_sub_init_sq_ge hS_ne hH_closed hH_conv hS_sub hstep)
       hα_nn (le_ciSup hα_bdd) hβ_nn (le_ciSup hβ_bdd) hβ_sum le_rfl
+
 /-- Asymptotic vanishing $p_{k+1} - \tilde{p}_k \to 0$ of double-inertial Haugazeau residuals. -/
 theorem haugazeau_tendsto_sub_inertialTilde_zero {S : Set H} (hS_ne : S.Nonempty)
     {H_cut : ℕ → Set H} (hH_closed : ∀ k, IsClosed (H_cut k)) (hH_conv : ∀ k, Convex ℝ (H_cut k))
@@ -815,6 +890,7 @@ theorem withScaledInner_norm_ne_norm_witness (H : Type*) [NormedAddCommGroup H]
   have hs1 : Real.sqrt γ = 1 :=
     mul_right_cancel₀ (norm_ne_zero_iff.mpr hv) (heq.trans (one_mul ‖v‖).symm)
   rw [← Real.sq_sqrt hγ.out.le, hs1, one_pow]
+
 /-- Nontrivial affine half-space separation and projection witness on any real inner product space:
 for `v ≠ 0` and `C = affineSublevel v (-‖v‖ ^ 2)`, the point `2 • v` lies strictly outside `C` and
 projects onto `v ∈ C` at positive distance `‖v‖`. -/
@@ -835,6 +911,7 @@ theorem nearestPointProj_affineSublevel_two_smul {H : Type*} [NormedAddCommGroup
   · rw [mem_affineSublevel_iff, ← sub_eq_add_neg, hval]; exact not_le_of_gt hv_sq
   · rw [mem_affineSublevel_iff, real_inner_self_eq_norm_sq, add_neg_cancel]
   · rw [hproj, two_smul, sub_add_cancel_left, norm_neg]
+
 /-- Concrete nontrivial witness for Haugazeau outer approximation and strong convergence on any
 nontrivial real Hilbert space: starting strictly outside a closed convex half-space `S` (`p 0 ∉ S`),
 the exact Haugazeau iteration satisfies all outer-approximation and weak-cluster hypotheses and
@@ -882,6 +959,7 @@ theorem exists_nontrivial_haugazeau_tendsto_nearestPointProj (H : Type*) [Normed
   refine ⟨S, H_cut, p, hS_ne, hS_closed, hS_conv, hp0_notMem, fun _ ↦ hS_closed,
     fun _ ↦ hS_conv, fun _ ↦ Subset.rfl, hstep, ?_, hconv⟩
   change Metric.nearestPointProj S v ≠ v; rw [hproj_S]; exact hv.symm
+
 /-- Hypothesis-sharpness witness for `haugazeau_tendsto_nearestPointProj`: on `ℝ` with
 `S = Set.Icc 0 1` and anchor `p₀ = 2`, the constant sequence `p = fun _ ↦ 0` satisfies the
 weak-cluster hypothesis in `S`, yet violates `‖p k - p₀‖ ≤ Metric.infDist p₀ S` and fails to
@@ -919,6 +997,7 @@ theorem haugazeau_sharpness_without_anchor_bound :
   · have h0 := hbd 0; rw [hinf] at h0; norm_num [p, p₀] at h0
   · rw [hproj]; intro hconv
     have h01 : (0 : ℝ) = 1 := tendsto_nhds_unique tendsto_const_nhds hconv; norm_num at h01
+
 /-- Hypothesis-sharpness witness for `haugazeau_tendsto_nearestPointProj`: dropping the weak-cluster
 condition (`H_cut k = Set.univ`, `p 0 ∉ S`) gives a stationary Haugazeau sequence failing to
 converge to `Metric.nearestPointProj S (p 0)`. -/

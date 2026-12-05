@@ -166,10 +166,13 @@ open StronglyDistributiveSkewLattice (skew_sup_inf_right skew_inf_sup_left)
 
 @[simp, grind =] theorem bot_inf_eq (x : H) : (⊥ : H) ⊓ x = ⊥ :=
   NoncommutativeHeytingAlgebra.bot_inf x
+
 @[simp, grind =] theorem inf_bot_eq (x : H) : x ⊓ (⊥ : H) = ⊥ :=
   NoncommutativeHeytingAlgebra.inf_bot x
+
 @[simp, grind =] theorem bot_sup_eq (x : H) : (⊥ : H) ⊔ x = x :=
   NoncommutativeHeytingAlgebra.bot_sup x
+
 @[simp, grind =] theorem sup_bot_eq (x : H) : x ⊔ (⊥ : H) = x :=
   NoncommutativeHeytingAlgebra.sup_bot x
 
@@ -269,8 +272,10 @@ instance PrincipalCone.instHeytingAlgebra :
 
 @[simp, grind =] theorem PrincipalCone.coe_top :
     (⊤ : PrincipalCone (distTop : H)).1 = distTop := rfl
+
 @[simp, grind =] theorem PrincipalCone.coe_bot :
     (⊥ : PrincipalCone (distTop : H)).1 = ⊥ := rfl
+
 @[simp, grind =] theorem PrincipalCone.coe_himp (u v : PrincipalCone (distTop : H)) :
     (u ⇨ v).1 = u.1 ⇨ v.1 := rfl
 
@@ -354,6 +359,7 @@ instance greensDQuotientHeytingAlgebra : HeytingAlgebra (SkewLattice.Quotient H)
     rw [← e.symm_apply_le, le_himp_iff, ← map_inf, e.symm_apply_le, OrderIso.apply_symm_apply]
 
 @[simp, grind =] theorem proj_top : proj (distTop : H) = ⊤ := rfl
+
 @[simp, grind =] theorem proj_bot : proj (⊥ : H) = ⊥ := rfl
 
 @[simp, grind =] theorem proj_himp (x y : H) : proj (x ⇨ y) = proj x ⇨ proj y := by
@@ -780,11 +786,15 @@ instance instFunLike : FunLike (NcHAHom H₁ H₂) H₁ H₂ where
 
 @[simp, grind =] theorem map_inf (f : NcHAHom H₁ H₂) (x y : H₁) :
     f (x ⊓ y) = f x ⊓ f y := f.map_inf' x y
+
 @[simp, grind =] theorem map_sup (f : NcHAHom H₁ H₂) (x y : H₁) :
     f (x ⊔ y) = f x ⊔ f y := f.map_sup' x y
+
 @[simp, grind =] theorem map_himp (f : NcHAHom H₁ H₂) (x y : H₁) :
     f (x ⇨ y) = f x ⇨ f y := f.map_himp' x y
+
 @[simp, grind =] theorem map_bot (f : NcHAHom H₁ H₂) : f ⊥ = ⊥ := f.map_bot'
+
 @[simp, grind =] theorem map_distTop (f : NcHAHom H₁ H₂) :
     f NoncommutativeHeytingAlgebra.distTop = NoncommutativeHeytingAlgebra.distTop :=
   f.map_distTop'
@@ -1000,8 +1010,7 @@ instance instStronglyDistributiveSkewLattice (P : Type u) :
   skew_sup_inf_right x y z := by cases x <;> cases y <;> cases z <;> rfl
   skew_inf_sup_left x y z := by cases x <;> cases y <;> cases z <;> rfl
 
-/-- On `FlatTopSkewHeyting Bool`, `some true` and `some false` are distinct top elements that
-do not commute under `⊓` or `⊔`. -/
+/-- On `FlatTopSkewHeyting Bool`, there exist top elements that do not commute under `⊓`. -/
 theorem exists_noncomm_topElem :
     ∃ x y : FlatTopSkewHeyting Bool,
       SkewLattice.IsTopElem x ∧ SkewLattice.IsTopElem y ∧ x ⊓ y ≠ y ⊓ x := by

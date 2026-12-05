@@ -3,12 +3,11 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.WeakPairing
 
 /-!
-# Upgraded Weak-Pairing Increment Bounds and Interpolation Bridge
+# Upgraded Weak-Pairing Increment Bounds
 
-Establishes the martingale term $L^2$ bound `mart_L2_le`, the combined upgraded weak-pairing
-increment $L^2$ estimate `microscopic_weak_pairing_L2_le_of_upgraded`, time-shifted sequence
-wrappers, and the $L^2$ spatial linear-interpolation comparison
-`spatialLinearInterp_pairing_sub_L2`.
+Establishes the rescaled martingale pairing term `weakPairingMart`, the martingale term $L^2$
+bound `mart_L2_le`, and the combined upgraded weak-pairing increment $L^2$ estimate
+`microscopic_weak_pairing_L2_le_of_upgraded`.
 -/
 
 @[expose] public section

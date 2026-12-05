@@ -75,16 +75,19 @@ def d4Lattice : Submodule ℤ (EuclideanSpace ℝ (Fin 4)) where
     rw [show (∑ i : Fin 4, (c • zx) i) = c * ∑ i : Fin 4, zx i by
       simp [Pi.smul_apply, Finset.mul_sum]]
     exact Even.mul_left hex c
+
 /-- Membership characterization for `PaperLib.ZLattice.d4Lattice`. -/
 @[grind =]
 theorem mem_d4Lattice_iff {x : EuclideanSpace ℝ (Fin 4)} :
     x ∈ d4Lattice ↔ ∃ z : Fin 4 → ℤ, (∀ i, x.ofLp i = (z i : ℝ)) ∧ Even (∑ i, z i) := Iff.rfl
+
 private lemma d4Lattice_le_span_basisFun :
     d4Lattice ≤ Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 4) ℝ)) := by
   rintro x ⟨z, hz, _⟩
   rw [show x = ∑ i : Fin 4, z i • EuclideanSpace.basisFun (Fin 4) ℝ i by
     ext i; rw [Fin.sum_univ_four]; fin_cases i <;> simp [hz, EuclideanSpace.basisFun_apply]]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
 /-- `PaperLib.ZLattice.d4Lattice` is a discrete subgroup of `EuclideanSpace ℝ (Fin 4)`. -/
 instance instDiscreteTopologyD4Lattice : DiscreteTopology d4Lattice := by
   have : DiscreteTopology (Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 4) ℝ))) :=
@@ -92,19 +95,24 @@ instance instDiscreteTopologyD4Lattice : DiscreteTopology d4Lattice := by
   exact DiscreteTopology.of_continuous_injective
     (f := Submodule.inclusion d4Lattice_le_span_basisFun) (continuous_subtype_val.subtype_mk _)
     (Submodule.inclusion_injective d4Lattice_le_span_basisFun)
+
 private def d4GenFun (j i : Fin 4) : ℝ := match j, i with
   | 0, 0 => 1 | 0, 1 => -1 | 0, _ => 0
   | 1, 1 => 1 | 1, 2 => -1 | 1, _ => 0
   | 2, 2 => 1 | 2, 3 => -1 | 2, _ => 0
   | 3, 2 => 1 | 3, 3 => 1 | 3, _ => 0
+
 private def d4GenVec (j : Fin 4) : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 (d4GenFun j)
+
 private lemma d4GenVec_mem (j : Fin 4) : d4GenVec j ∈ d4Lattice := by
   fin_cases j
   · exact ⟨![1, -1, 0, 0], fun i ↦ by fin_cases i <;> simp [d4GenVec, d4GenFun], ⟨0, by decide⟩⟩
   · exact ⟨![0, 1, -1, 0], fun i ↦ by fin_cases i <;> simp [d4GenVec, d4GenFun], ⟨0, by decide⟩⟩
   · exact ⟨![0, 0, 1, -1], fun i ↦ by fin_cases i <;> simp [d4GenVec, d4GenFun], ⟨0, by decide⟩⟩
   · exact ⟨![0, 0, 1, 1], fun i ↦ by fin_cases i <;> simp [d4GenVec, d4GenFun], ⟨1, by decide⟩⟩
+
 private def d4Gen (j : Fin 4) : d4Lattice := ⟨d4GenVec j, d4GenVec_mem j⟩
+
 private lemma linearIndependent_d4GenVec : LinearIndependent ℝ d4GenVec := by
   rw [Fintype.linearIndependent_iff]; intro c hc
   have h := fun k : Fin 4 ↦ congrArg (fun v : EuclideanSpace ℝ (Fin 4) ↦ v.ofLp k) hc
@@ -112,12 +120,14 @@ private lemma linearIndependent_d4GenVec : LinearIndependent ℝ d4GenVec := by
   simp only [Fin.sum_univ_four, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, d4GenVec, d4GenFun,
     PiLp.zero_apply] at h0 h1 h2 h3
   intro j; fin_cases j <;> dsimp <;> linarith
+
 /-- `PaperLib.ZLattice.d4Lattice` is a full-rank $\mathbb{Z}$-lattice in
 `EuclideanSpace ℝ (Fin 4)`. -/
 instance instIsZLatticeD4Lattice : IsZLattice ℝ d4Lattice where
   span_top := by
     rw [eq_top_iff, ← linearIndependent_d4GenVec.span_eq_top_of_card_eq_finrank' (by simp)]
     exact Submodule.span_mono fun _ ⟨j, hj⟩ ↦ hj ▸ d4GenVec_mem j
+
 private def d4Basis : Basis (Fin 4) ℤ d4Lattice :=
   Basis.mk (v := d4Gen)
     (by
@@ -137,6 +147,7 @@ private def d4Basis : Basis (Fin 4) ℤ d4Lattice :=
         fin_cases i <;> simp [Fin.sum_univ_four, d4GenVec, d4GenFun, c, hz] <;> linarith
       rw [← (Subtype.ext (by simpa [d4Gen] using hval) : ∑ j : Fin 4, c j • d4Gen j = ⟨x, hx⟩)]
       exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩))
+
 /-- Every vector in `PaperLib.ZLattice.d4Lattice` has even squared Euclidean norm. -/
 theorem isEven_d4Lattice : ZLattice.IsEven d4Lattice := by
   rw [ZLattice.isEven_iff]; rintro x hx; rcases mem_d4Lattice_iff.mp hx with ⟨z, hz, k, hk⟩
@@ -146,21 +157,26 @@ theorem isEven_d4Lattice : ZLattice.IsEven d4Lattice := by
   exact_mod_cast (show z 0 ^ 2 + z 1 ^ 2 + z 2 ^ 2 + z 3 ^ 2 =
     2 * (2 * k ^ 2 - (z 0 * z 1 + z 0 * z 2 + z 0 * z 3 + z 1 * z 2 + z 1 * z 3 + z 2 * z 3)) by
     linear_combination (z 0 + z 1 + z 2 + z 3 + k + k) * hsum)
+
 /-- `PaperLib.ZLattice.d4Lattice` is an integral $\mathbb{Z}$-lattice. -/
 theorem isIntegral_d4Lattice : ZLattice.IsIntegral d4Lattice := isEven_d4Lattice.isIntegral
+
 private def d4Gram : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j : Fin 4 ↦
     if i = j then (2 : ℝ)
     else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) ∨
       (i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1) then -1 else 0
+
 private lemma inner_d4GenVec (i j : Fin 4) : ⟪d4GenVec i, d4GenVec j⟫ = d4Gram i j := by
   have hsum : ⟪d4GenVec i, d4GenVec j⟫ = ∑ k : Fin 4, d4GenFun i k * d4GenFun j k := by
     rw [PiLp.inner_apply, Fin.sum_univ_four]
     simp only [d4GenVec, RCLike.inner_apply, conj_trivial, mul_comm, Fin.sum_univ_four]
   rw [hsum]; fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_four, d4GenFun, d4Gram] <;> norm_num
+
 private lemma det_d4Gram : d4Gram.det = 4 := by
   simp [d4Gram, Matrix.det_succ_row_zero, Fin.sum_univ_four, Fin.sum_univ_three, Fin.succAbove]
   norm_num
+
 /-- **Covolume of $D_4$**: `covolume d4Lattice = 2`. -/
 @[simp, grind =]
 theorem covolume_d4Lattice : covolume d4Lattice = 2 := by
@@ -169,6 +185,7 @@ theorem covolume_d4Lattice : covolume d4Lattice = 2 := by
   have hsq : covolume d4Lattice ^ 2 = 2 ^ 2 := by
     rw [covolume_sq_eq_det_gram d4Lattice d4Basis, hG, det_d4Gram]; norm_num
   exact (sq_eq_sq₀ (covolume_pos d4Lattice volume).le zero_le_two).mp hsq
+
 /-- **Minimal nonzero norm of $D_4$**: `minNorm d4Lattice = Real.sqrt 2`. -/
 @[simp, grind =]
 theorem minNorm_d4Lattice : minNorm d4Lattice = Real.sqrt 2 := by
@@ -188,17 +205,20 @@ theorem minNorm_d4Lattice : minNorm d4Lattice = Real.sqrt 2 := by
     have hsq : Real.sqrt 2 ^ 2 ≤ ‖x‖ ^ 2 := by
       rw [Real.sq_sqrt zero_le_two, hm]; exact_mod_cast (show (2 : ℤ) ≤ 2 * m by linarith)
     exact (sq_le_sq₀ (Real.sqrt_nonneg 2) (norm_nonneg x)).mp hsq
+
 /-- `PaperLib.ZLattice.d4Lattice` forms a sphere packing of radius $\sqrt{2}/2$ in
 $\mathbb{R}^4$. -/
 theorem isSpherePacking_d4Lattice :
     IsSpherePacking (Real.sqrt 2 / 2) (d4Lattice : Set (EuclideanSpace ℝ (Fin 4))) := by
   have h := isSpherePacking_minNorm_div_two d4Lattice; rwa [minNorm_d4Lattice] at h
+
 /-- Lebesgue volume of the open unit ball in $\mathbb{R}^4$: $\pi^2 / 2$. -/
 private theorem volume_real_unitBall_four :
     volume.real (ball (0 : EuclideanSpace ℝ (Fin 4)) 1) = Real.pi ^ 2 / 2 := by
   rw [measureReal_def, InnerProductSpace.volume_ball_of_dim_even (k := 2) (by simp) 0 1]
   rw [show finrank ℝ (EuclideanSpace ℝ (Fin 4)) = 4 by
     simp, ENNReal.ofReal_one, one_pow, one_mul, ENNReal.toReal_ofReal (by positivity)]; norm_num
+
 /-- **Canonical packing density of $D_4$**: $\pi^2 / 16$. -/
 @[simp, grind =]
 theorem canonicalPackingDensity_d4Lattice :
@@ -251,6 +271,7 @@ private def twoDimReducedBasis {L : Submodule ℤ (EuclideanSpace ℝ (Fin 2))}
       rw [← hsum]
       exact Submodule.add_mem _ (Submodule.smul_mem _ y₀ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ y₁ (Submodule.subset_span ⟨1, rfl⟩)))
+
 /-- **Hermite's inequality in dimension $2$ ($\gamma_2 = 2 / \sqrt{3}$)**: every discrete
 full-rank $\mathbb{Z}$-lattice $L \le \mathbb{R}^2$ satisfies
 $\mathrm{minNorm}(L)^2 \le (2 / \sqrt{3})\,\mathrm{covolume}(L)$. -/
@@ -342,11 +363,13 @@ private theorem exists_min_norm_outside {E : Type*} [NormedAddCommGroup E] [Prop
   refine ⟨v, hvF.1.2, hvF.2, fun w hwL hwS ↦ ?_⟩; by_cases hw : ‖w‖ ≤ ‖x₀‖
   · exact hvmin w ⟨⟨by simpa [mem_closedBall_zero_iff] using hw, hwL⟩, hwS⟩
   · exact (hvmin x₀ ⟨⟨by simp, hx₀L⟩, hx₀S⟩).trans (le_of_not_ge hw)
+
 private lemma inner_le_half_norm_sq_of_add_sub_ge {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {u v : E} (hadd : ‖v‖ ^ 2 ≤ ‖v + u‖ ^ 2)
     (hsub : ‖v‖ ^ 2 ≤ ‖v - u‖ ^ 2) : |⟪u, v⟫| ≤ ‖u‖ ^ 2 / 2 := by
   rw [norm_add_sq_real, real_inner_comm u v] at hadd
   rw [norm_sub_sq_real, real_inner_comm u v] at hsub; rw [abs_le]; constructor <;> linarith
+
 private lemma threeDim_shift_identity {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u₀ u₁ u₂ : E) (s₀ s₁ s₂ : ℝ) : (1 - s₀) * ‖s₀ • u₀ + s₁ • u₁ + s₂ • u₂‖ ^ 2 +
       s₀ * ‖(s₀ - 1) • u₀ + s₁ • u₁ + s₂ • u₂‖ ^ 2 =
@@ -355,6 +378,7 @@ private lemma threeDim_shift_identity {E : Type*} [NormedAddCommGroup E] [InnerP
     show (s₀ - 1) • u₀ + s₁ • u₁ + s₂ • u₂ = (s₀ - 1) • u₀ + (s₁ • u₁ + s₂ • u₂) by module]
   generalize s₁ • u₁ + s₂ • u₂ = w; rw [norm_add_sq_real, norm_add_sq_real]
   simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, real_inner_smul_left]; ring
+
 private lemma threeDim_half_corner_contradiction {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {L : Submodule ℤ E} {u₀ u₁ u₂ : E}
     (hu₀L : u₀ ∈ L) (hu₁L : u₁ ∈ L) (hu₂_not_span : u₂ ∉ Submodule.span ℤ {u₀, u₁})
@@ -400,6 +424,7 @@ private lemma threeDim_half_corner_contradiction {E : Type*} [NormedAddCommGroup
     simp only [norm_add_sq_real, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
       real_inner_smul_left, real_inner_smul_right, inner_add_left]; linarith
   linarith
+
 private lemma det_gram_three_ge_half_mul_of_nonneg_de {a b d e f : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hd0 : 0 ≤ d) (hd : d ≤ a / 2) (he0 : 0 ≤ e) (he : e ≤ a / 2)
     (hf_abs : |f| ≤ b / 2) (hneg : -(a + b) / 2 ≤ -d - e + f) :
@@ -460,6 +485,7 @@ private lemma det_gram_three_ge_half_mul_of_nonneg_de {a b d e f : ℝ}
         (mul_nonneg hg_pos.le hPu))
         (mul_nonneg (mul_nonneg (mul_nonneg hu_pos.le ha) hg_pos.le) (sub_nonneg.mpr hgu))
       nlinarith [show u * Q = R by dsimp [Q, R, g]; ring]
+
 private lemma det_gram_three_ge_half_mul {a b c d e f : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hbc : b ≤ c)
     (hd : |d| ≤ a / 2) (he : |e| ≤ a / 2) (hf : |f| ≤ b / 2)
@@ -499,6 +525,7 @@ private lemma det_gram_three_ge_half_mul {a b c d e f : ℝ}
     linear_combination (2 * d * e * f * ε₁ ^ 2 - b * d ^ 2 * ε₁ ^ 2 - b * e ^ 2) * hε₀_sq +
       (2 * d * e * f - b * d ^ 2 - a * f ^ 2) * hε₁_sq
   linarith
+
 private lemma threeDim_reduced_linearIndependent
     {L : Submodule ℤ (EuclideanSpace ℝ (Fin 3))} {v₀ v₁ v₂ : EuclideanSpace ℝ (Fin 3)}
     (hv₀L : v₀ ∈ L) (hv₀_ne : v₀ ≠ 0) (hv₁L : v₁ ∈ L) (hv₁_not_S₁ : v₁ ∉ Submodule.span ℤ {v₀})
@@ -582,6 +609,7 @@ private lemma threeDim_reduced_linearIndependent
     rw [hc1, hc2, zero_smul, zero_smul, add_zero, add_zero] at hc
     exact (smul_eq_zero.mp hc).resolve_right hv₀_ne
   intro i; fin_cases i <;> assumption
+
 private lemma threeDim_reduced_mem_span_pair
     (L : Submodule ℤ (EuclideanSpace ℝ (Fin 3))) [DiscreteTopology L] [IsZLattice ℝ L]
     {v₁ v₂ x' : EuclideanSpace ℝ (Fin 3)} {r₀ r₁ r₂ : ℝ}
@@ -757,6 +785,7 @@ private lemma threeDim_reduced_mem_span_pair
     (hu₀_norm ▸ ha_pos) (hu₀_norm ▸ hu₁_norm ▸ h01_sq)
     (hu₁_norm ▸ hu₂_norm ▸ h12_sq) hu₀₁_in hx'L (hspan_eq.symm ▸ hx'_not_S₂)
     (by rw [hx'_u, hs₀_half, hs₁_half, hs₂_half])
+
 private lemma threeDim_reduced_span_eq
     (L : Submodule ℤ (EuclideanSpace ℝ (Fin 3))) [DiscreteTopology L] [IsZLattice ℝ L]
     {v₁ v₂ : EuclideanSpace ℝ (Fin 3)}
@@ -849,6 +878,7 @@ private lemma threeDim_reduced_span_eq
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩)))
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨2, rfl⟩))
+
 /-- **Seeber's inequality in dimension $3$ ($\gamma_3^3 = 2$)**: every discrete full-rank
 $\mathbb{Z}$-lattice $L \le \mathbb{R}^3$ satisfies
 $\mathrm{minNorm}(L)^6 \le 2\,\mathrm{covolume}(L)^2$. -/
@@ -1091,6 +1121,7 @@ private theorem exists_dual_primitive_split {m : ℕ}
   refine ⟨x₁, K, bK, bL, ?_, ?_, by simp [bL, vL], fun i ↦ by simp [bL, vL]⟩
   · rw [← hφ_spec x₁, hx₁, Int.cast_one]
   · intro k; rw [← hφ_spec (k : L), show φ (k : L) = 0 from k.2, Int.cast_zero]
+
 private theorem exists_hyperplane_section_isZLattice {m : ℕ} (hm : 1 ≤ m)
     (L : Submodule ℤ (EuclideanSpace ℝ (Fin (m + 1)))) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ (x₁ : L) (K : Submodule ℤ L) (bK : Basis (Fin m) ℤ K) (bL : Basis (Fin (m + 1)) ℤ L)
@@ -1198,6 +1229,7 @@ private theorem exists_hyperplane_section_isZLattice {m : ℕ} (hm : 1 ≤ m)
     rw [← hk, hιK_norm k]; exact minNorm_le_norm (k : L).2 hk_ne
   exact ⟨x₁, K, bK, bL, ιK, bL₀, hDisc₀, hLat₀, hx₁_inner, hk_orth, hbL0, hbLs, hbK_li,
     hιK_norm, hιK_inner, fun _ ↦ rfl, hmin_le⟩
+
 private lemma det_gram_upper_tri_one {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u v : Fin (m + 1) → E) (coeff : Fin m → ℝ)
     (hu0 : u 0 = v 0 + ∑ i : Fin m, coeff i • v i.succ) (hus : ∀ j : Fin m, u j.succ = v j.succ) :
@@ -1224,6 +1256,7 @@ private lemma det_gram_upper_tri_one {m : ℕ} {E : Type*} [NormedAddCommGroup E
     simp_rw [Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
   rw [hgram, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, hT'_det, one_mul, mul_one]
+
 private lemma det_gram_orth_first {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (v : Fin (m + 1) → E) (c0 : ℝ) (h00 : ⟪v 0, v 0⟫ = c0)
     (h0j : ∀ j : Fin m, ⟪v 0, v j.succ⟫ = 0) :
@@ -1231,6 +1264,7 @@ private lemma det_gram_orth_first {m : ℕ} {E : Type*} [NormedAddCommGroup E]
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ]
   simp only [Matrix.gram_apply, h00, h0j, Fin.val_zero, pow_zero, one_mul, Fin.succAbove_zero,
     mul_zero, zero_mul, Finset.sum_const_zero, add_zero]; rfl
+
 private theorem exists_hyperplane_section_covolume {n : ℕ} (hn : 2 ≤ n)
     (L : Submodule ℤ (EuclideanSpace ℝ (Fin n))) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ (L₀ : Submodule ℤ (EuclideanSpace ℝ (Fin (n - 1)))) (_ : DiscreteTopology L₀)
@@ -1296,6 +1330,7 @@ private theorem exists_hyperplane_section_covolume {n : ℕ} (hn : 2 ≤ n)
       div_self (pow_ne_zero 2 hm_ne), one_mul]
   exact ⟨L₀, hDisc₀, hLat₀, hmin_le, (sq_eq_sq₀ (covolume_pos L₀ volume).le
     (mul_nonneg (minNorm_nonneg L_dual) (covolume_pos L volume).le)).mp hcov_sq⟩
+
 /-- **Mordell's inequality (Mordell 1944)**: for every $n \ge 3$, if every discrete full-rank
 $\mathbb{Z}$-lattice $L' \le \mathbb{R}^{n-1}$ satisfies
 $\mathrm{minNorm}(L')^{n-1} \le C\,\mathrm{covolume}(L')$, then every discrete full-rank
@@ -1373,6 +1408,7 @@ theorem hermite_bound_four (L : Submodule ℤ (EuclideanSpace ℝ (Fin 4)))
   exact (sq_le_sq₀ (pow_nonneg (minNorm_nonneg L) 4)
     (mul_nonneg zero_le_two (covolume_pos L volume).le)).mp
     (by linarith [show (minNorm L ^ 4) ^ 2 = minNorm L ^ 8 by ring])
+
 /-- Every discrete full-rank $\mathbb{Z}$-lattice $L \le \mathbb{R}^4$ of covolume $1$ satisfies
 $\mathrm{minNorm}(L) \le \sqrt{2}$. -/
 theorem minNorm_le_sqrt_two_of_covolume_eq_one
@@ -1381,6 +1417,7 @@ theorem minNorm_le_sqrt_two_of_covolume_eq_one
   have h := hermite_bound_four L; rw [hcov, mul_one] at h
   exact (sq_le_sq₀ (minNorm_nonneg L) (Real.sqrt_nonneg 2)).mp
     (by rw [Real.sq_sqrt zero_le_two]; nlinarith [sq_nonneg (minNorm L)])
+
 /-- **Sharp $4$-dimensional lattice packing density bound**: every discrete full-rank
 $\mathbb{Z}$-lattice $L \le \mathbb{R}^4$ has density at most `Real.pi ^ 2 / 16`. -/
 theorem canonicalPackingDensity_le_pi_sq_div_sixteen (L : Submodule ℤ (EuclideanSpace ℝ (Fin 4)))
@@ -1390,6 +1427,7 @@ theorem canonicalPackingDensity_le_pi_sq_div_sixteen (L : Submodule ℤ (Euclide
   have hmin4 := hermite_bound_four L
   exact (div_le_iff₀ (covolume_pos L volume)).mpr
     (by rw [show (minNorm L / 2) ^ 4 = minNorm L ^ 4 / 16 by ring]; nlinarith)
+
 /-- Every $4$-dimensional lattice sphere packing $(r, L)$ has density at most $\pi^2 / 16$. -/
 theorem packingDensity_le_pi_sq_div_sixteen {r : ℝ}
     {L : Submodule ℤ (EuclideanSpace ℝ (Fin 4))} [DiscreteTopology L] [IsZLattice ℝ L]
@@ -1397,15 +1435,18 @@ theorem packingDensity_le_pi_sq_div_sixteen {r : ℝ}
     packingDensity r L ≤ Real.pi ^ 2 / 16 :=
   (packingDensity_le_canonicalPackingDensity (by decide) hP).trans
     (canonicalPackingDensity_le_pi_sq_div_sixteen L)
+
 /-- **Korkine--Zolotareff optimality theorem (1872)**: `PaperLib.ZLattice.d4Lattice` is a densest
 discrete full-rank $\mathbb{Z}$-lattice in `EuclideanSpace ℝ (Fin 4)`. -/
 theorem isDensestLattice_d4Lattice : IsDensestLattice d4Lattice := fun L _ _ ↦ by
   rw [canonicalPackingDensity_d4Lattice]; exact canonicalPackingDensity_le_pi_sq_div_sixteen L
+
 /-- $\mathbb{Z}^4 \le \mathbb{R}^4$ has canonical packing density $\pi^2 / 32$. -/
 theorem canonicalPackingDensity_span_basisFun_four :
     canonicalPackingDensity (Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 4) ℝ))) =
       Real.pi ^ 2 / 32 := by
   rw [canonicalPackingDensity_span_basisFun (by decide), volume_real_unitBall_four]; ring
+
 /-- $\mathbb{Z}^4 \le \mathbb{R}^4$ has strictly smaller density than
 `PaperLib.ZLattice.d4Lattice`. -/
 theorem canonicalPackingDensity_span_basisFun_four_lt_d4 :
@@ -1413,10 +1454,12 @@ theorem canonicalPackingDensity_span_basisFun_four_lt_d4 :
       canonicalPackingDensity d4Lattice := by
   rw [canonicalPackingDensity_span_basisFun_four, canonicalPackingDensity_d4Lattice]
   linarith [pow_pos Real.pi_pos 2]
+
 /-- $\mathbb{Z}^4 \le \mathbb{R}^4$ is not a densest lattice in $\mathbb{R}^4$. -/
 theorem not_isDensestLattice_span_basisFun_four :
     ¬ IsDensestLattice (Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 4) ℝ))) :=
   fun h ↦ canonicalPackingDensity_span_basisFun_four_lt_d4.not_ge (h d4Lattice)
+
 /-- $\mathbb{Z}^4$ and `PaperLib.ZLattice.d4Lattice` in $\mathbb{R}^4$ are not similar. -/
 theorem not_areSimilar_span_basisFun_four_d4 :
     ¬ AreSimilar (Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin 4) ℝ))) d4Lattice := by
@@ -1425,6 +1468,7 @@ theorem not_areSimilar_span_basisFun_four_d4 :
   have : IsZLattice ℝ (Submodule.span ℤ (Set.range b)) := ⟨hUni.span_eq_top⟩; intro hsim
   exact canonicalPackingDensity_span_basisFun_four_lt_d4.ne
     (hsim.canonicalPackingDensity_eq (by decide))
+
 /-- Hypothesis-sharpness witness for `PaperLib.ZLattice.minNorm_le_sqrt_two_of_covolume_eq_one`:
 omitting `covolume L = 1` admits $2\mathbb{Z}^4 \le \mathbb{R}^4$ with `minNorm L = 2`. -/
 theorem exists_isZLattice_four_not_minNorm_le_sqrt_two :

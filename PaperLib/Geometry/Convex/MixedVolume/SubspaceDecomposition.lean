@@ -1444,10 +1444,12 @@ theorem subspaceMixedVolume_coord_fin_two {a c d : ℝ} (ha : 0 ≤ a) (hc : 0 �
       Eᗮ.starProjection '' (if ((1 : Fin 2) : ℕ) < 1 then L else M)) =
       fun _ : Fin 1 ↦ Eᗮ.starProjection '' M := funext fun _ ↦ by simp
   rw [h1, h2] at hfact; simpa [Nat.choose_one_right] using hfact
+
 /-- Simplex reflection mixed-volume witness in `EuclideanSpace ℝ (Fin 2)`: `V(Δ₂, -Δ₂) = 1`. -/
 theorem mixedVolumePair_fullSimplex_two_neg :
     mixedVolumePair 1 (TauCeti.fullSimplex 2) (-TauCeti.fullSimplex 2) = 1 := by
   rw [mixedVolumePair_fullSimplex_neg (by omega), TauCeti.volume_real_fullSimplex 2]; norm_num
+
 /-- Dimensionality vanishing witness in `EuclideanSpace ℝ (Fin 2)`: for the unit coordinate
 segment `L₀ = [0, 1] × {0} ⊆ ℝ ∙ e₀`, `V(L₀, L₀) = 0`. -/
 theorem mixedVolume_eq_zero_coord_line_fin_two :

@@ -64,30 +64,38 @@ section ScalarEmbedding
 (`n ≥ 2`): every `q ≥ 1` is admissible when `n = 2`, and `1 ≤ q ≤ 2n / (n - 2)` when `n ≥ 3`. -/
 def IsAdmissibleH1Target (n : ℕ) (q : ℝ) : Prop :=
   2 ≤ n ∧ 1 ≤ q ∧ (n = 2 ∨ (3 ≤ n ∧ q ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)))
+
 /-- Definition lemma for `IsAdmissibleH1Target`. -/
 theorem isAdmissibleH1Target_def (n : ℕ) (q : ℝ) : IsAdmissibleH1Target n q =
     (2 ≤ n ∧ 1 ≤ q ∧ (n = 2 ∨ (3 ≤ n ∧ q ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)))) := by rfl
+
 /-- Equivalence characterization of `IsAdmissibleH1Target`. -/
 @[grind =] theorem isAdmissibleH1Target_iff {n : ℕ} {q : ℝ} : IsAdmissibleH1Target n q ↔
     2 ≤ n ∧ 1 ≤ q ∧ (n = 2 ∨ (3 ≤ n ∧ q ≤ 2 * (n : ℝ) / ((n : ℝ) - 2))) := by rfl
+
 /-- Dimension lower bound `2 ≤ n` from `IsAdmissibleH1Target n q`. -/
 theorem IsAdmissibleH1Target.two_le {n : ℕ} {q : ℝ} (h : IsAdmissibleH1Target n q) : 2 ≤ n := h.1
+
 /-- Exponent lower bound `1 ≤ q` from `IsAdmissibleH1Target n q`. -/
 theorem IsAdmissibleH1Target.one_le {n : ℕ} {q : ℝ} (h : IsAdmissibleH1Target n q) : 1 ≤ q :=
   h.2.1
+
 /-- Critical exponent disjunction on `(ENNReal.ofReal q).toReal` from `IsAdmissibleH1Target`. -/
 theorem IsAdmissibleH1Target.crit_ofReal {n : ℕ} {q : ℝ} (h : IsAdmissibleH1Target n q) :
     n = 2 ∨ (ENNReal.ofReal q).toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2) := by
   rw [ENNReal.toReal_ofReal (zero_le_one.trans h.2.1)]; exact h.2.2.imp id And.right
+
 /-- In dimension `n = 2`, every finite exponent `q ≥ 1` is an admissible `H¹` target. -/
 theorem isAdmissibleH1Target_two {q : ℝ} (hq : 1 ≤ q) : IsAdmissibleH1Target 2 q :=
   ⟨le_rfl, hq, Or.inl rfl⟩
+
 /-- For every `n ≥ 2`, `q = 2` is an admissible `H¹` target exponent. -/
 theorem isAdmissibleH1Target_self {n : ℕ} (hn : 2 ≤ n) : IsAdmissibleH1Target n 2 := by
   rcases eq_or_lt_of_le hn with rfl | hn3
   · exact ⟨le_rfl, one_le_two, Or.inl rfl⟩
   · have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     exact ⟨hn, one_le_two, Or.inr ⟨hn3, (le_div_iff₀ (by linarith)).mpr (by linarith)⟩⟩
+
 /-- For every `n ≥ 3`, the critical exponent `2n / (n - 2)` is an admissible `H¹` target. -/
 theorem isAdmissibleH1Target_critical {n : ℕ} (hn : 3 ≤ n) :
     IsAdmissibleH1Target n (2 * (n : ℝ) / ((n : ℝ) - 2)) := by
@@ -95,28 +103,37 @@ theorem isAdmissibleH1Target_critical {n : ℕ} (hn : 3 ≤ n) :
   exact ⟨by omega, (one_le_div (by linarith)).mpr (by linarith), Or.inr ⟨hn, le_rfl⟩⟩
 
 private abbrev torusProj (n : ℕ) (y : Fin n → ℝ) : UnitAddTorus (Fin n) := fun i ↦ ↑(y i)
+
 private theorem continuous_torusProj_ofLp (n : ℕ) :
     Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ torusProj n x.ofLp) :=
   continuous_pi fun i ↦
     (AddCircle.continuous_mk' 1).comp (EuclideanSpace.proj (𝕜 := ℝ) i).continuous
+
 private def cubeOpen (n : ℕ) : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin n)) :=
   ⟨{x | ∀ i : Fin n, x.ofLp i ∈ Set.Ioo (-1 : ℝ) 2}, by
     rw [show {x : EuclideanSpace ℝ (Fin n) | ∀ i : Fin n, x.ofLp i ∈ Set.Ioo (-1 : ℝ) 2} =
       ⋂ i : Fin n, EuclideanSpace.proj (𝕜 := ℝ) i ⁻¹' Set.Ioo (-1 : ℝ) 2 by ext; simp]
     exact isOpen_iInter_of_finite fun i ↦ isOpen_Ioo.preimage (EuclideanSpace.proj i).continuous⟩
+
 private def fundCube (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) := {x | ∀ i, x.ofLp i ∈ Set.Ioc 0 1}
+
 private def closedBox (n : ℕ) (a b : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   (EuclideanSpace.equiv (Fin n) ℝ).symm '' Set.univ.pi (fun _ ↦ Set.Icc a b)
+
 private theorem isCompact_closedBox (n : ℕ) (a b : ℝ) : IsCompact (closedBox n a b) :=
   (isCompact_univ_pi fun _ ↦ isCompact_Icc).image (EuclideanSpace.equiv (Fin n) ℝ).symm.continuous
+
 private theorem mem_closedBox {n : ℕ} {a b : ℝ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ closedBox n a b ↔ ∀ i : Fin n, x.ofLp i ∈ Set.Icc a b :=
   ⟨by rintro ⟨y, hy, rfl⟩ i; exact hy i (Set.mem_univ i), fun hx ↦ ⟨x.ofLp, fun i _ ↦ hx i, rfl⟩⟩
+
 private theorem closure_fundCube_sub (n : ℕ) : closure (fundCube n) ⊆ closedBox n 0 1 :=
   closure_minimal (fun _ hx ↦ mem_closedBox.mpr fun i ↦ Set.Ioc_subset_Icc_self (hx i))
     (isCompact_closedBox n 0 1).isClosed
+
 private theorem isCompact_closure_fundCube (n : ℕ) : IsCompact (closure (fundCube n)) :=
   (isCompact_closedBox n 0 1).of_isClosed_subset isClosed_closure (closure_fundCube_sub n)
+
 private theorem closure_fundCube_subset_cubeOpen (n : ℕ) :
     closure (fundCube n) ⊆ (cubeOpen n : Set (EuclideanSpace ℝ (Fin n))) :=
   (closure_fundCube_sub n).trans fun _ hx i ↦ by
@@ -174,6 +191,7 @@ private theorem setIntegral_cubeOpen_le {n : ℕ} {ψ : UnitAddTorus (Fin n) →
 private def ballFinset (n m : ℕ) : Finset (Fin n → ℤ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(m : ℤ)) (m : ℤ)).filter
     fun ξ ↦ ∑ j : Fin n, ξ j ^ 2 ≤ (m : ℤ) ^ 2
+
 private theorem mem_ballFinset {n m : ℕ} {ξ : Fin n → ℤ} :
     ξ ∈ ballFinset n m ↔ waveNormSq ξ ≤ (m : ℝ) ^ 2 := by
   have hcast : (∑ j : Fin n, ξ j ^ 2 ≤ (m : ℤ) ^ 2) ↔ waveNormSq ξ ≤ (m : ℝ) ^ 2 := by
@@ -187,6 +205,7 @@ private theorem mem_ballFinset {n m : ℕ} {ξ : Fin n → ℤ} :
 
 private def trigTrunc (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobolev n s)
     (z : UnitAddTorus (Fin n)) : ℝ := (∑ ξ ∈ ballFinset n m, u.coeff ξ * mFourier ξ z).re
+
 private theorem ofReal_trigTrunc (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobolev n s)
     (z : UnitAddTorus (Fin n)) :
     ((trigTrunc n m u z : ℝ) : ℂ) = ∑ ξ ∈ ballFinset n m, u.coeff ξ * mFourier ξ z := by
@@ -194,17 +213,21 @@ private theorem ofReal_trigTrunc (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobo
   exact (map_sum (starRingEnd ℂ) _ _).trans <| Finset.sum_equiv (Equiv.neg (Fin n → ℤ))
     (fun ξ ↦ by simp [mem_ballFinset, waveNormSq_neg])
     fun ξ _ ↦ by simp [u.hermitian ξ, mFourier_neg]
+
 private theorem trigTrunc_mem_smoothFunctions (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobolev n s) :
     (fun z ↦ (trigTrunc n m u z : ℂ)) ∈ smoothFunctions (Fin n) := by
   simpa only [ofReal_trigTrunc] using trigSum_mem_smooth (ballFinset n m) u.coeff
+
 private theorem continuous_trigTrunc (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobolev n s) :
     Continuous (trigTrunc n m u) := by
   simpa only [Function.comp_def, Complex.ofReal_re] using Complex.continuous_re.comp
     (continuous_of_mem_smoothFunctions (trigTrunc_mem_smoothFunctions n m u))
+
 private theorem mFourierCoeff_trigTrunc (n : ℕ) {s : ℝ} (m : ℕ) (u : ToroidalSobolev n s)
     (η : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (trigTrunc n m u z : ℂ)) η = (freqTrunc n s m u).coeff η := by
   simp only [ofReal_trigTrunc, mFourierCoeff_trigSum, mem_ballFinset, freqTrunc_coeff]
+
 private theorem toL2_freqTrunc_ae (n m : ℕ) (v : ToroidalSobolev n 0) :
     (toL2 n (freqTrunc n 0 m v) : UnitAddTorus (Fin n) → ℝ) =ᵐ[volume] trigTrunc n m v := by
   let c : C(UnitAddTorus (Fin n), ℝ) := ⟨trigTrunc n m v, continuous_trigTrunc n m v⟩
@@ -215,6 +238,7 @@ private theorem toL2_freqTrunc_ae (n m : ℕ) (v : ToroidalSobolev n 0) :
       mFourierCoeff_eq_integral_volume, mFourierCoeff_eq_integral_volume]
     exact integral_congr_ae (hg.mono fun _ hz ↦ by simp [c, hz])
   exact (hsymm ▸ LinearIsometryEquiv.apply_symm_apply (toL2 n) g) ▸ hg
+
 private theorem integral_trigTrunc_sq (n m : ℕ) (v : ToroidalSobolev n 0) :
     ∫ z : UnitAddTorus (Fin n), (trigTrunc n m v z) ^ 2 = ‖freqTrunc n 0 m v‖ ^ 2 := by
   rw [← norm_toL2 n (freqTrunc n 0 m v), ← Lp.integral_norm_sq_eq_norm_sq]
@@ -386,6 +410,7 @@ private theorem freqTrunc_idem_of_le {n : ℕ} {s : ℝ} {m M : ℕ} (h : m ≤ 
   have hm : (m : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 :=
     pow_le_pow_left₀ (Nat.cast_nonneg m) (by exact_mod_cast h) 2
   ext ξ; simp only [freqTrunc_coeff]; split_ifs with h1 h2 <;> [rfl; rfl; linarith; rfl]
+
 private theorem trigTrunc_freqTrunc_of_le {n : ℕ} {s : ℝ} {m M : ℕ} (h : m ≤ M)
     (u : ToroidalSobolev n s) : trigTrunc n M (freqTrunc n s m u) = trigTrunc n m u := by
   have hm : (m : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 :=
@@ -509,6 +534,7 @@ def sobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq
           (eLpNorm_congr_ae (memLp_toL2_inclusion hn hq_top hq_crit u).coeFn_toLp)
       simpa [ENNReal.toReal_mul] using ENNReal.toReal_mono (by finiteness) (heq.trans_le
         ((exists_memLp_and_eLpNorm_toL2_inclusion_le (q := q) hn hq_top hq_crit).choose_spec u).2)
+
 /-- Definition lemma for `sobolevH1ToLp`. -/
 theorem sobolevH1ToLp_def {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
@@ -516,16 +542,19 @@ theorem sobolevH1ToLp_def {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 �
       ToroidalSobolev n 1 → Lp ℝ q (volume : Measure (UnitAddTorus (Fin n)))) =
       fun u ↦ (memLp_toL2_inclusion hn hq_top hq_crit u).toLp
         (toL2 n (inclusion zero_le_one u)) := by rfl
+
 /-- Evaluation formula for `sobolevH1ToLp`. -/
 @[grind =] theorem sobolevH1ToLp_apply {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n)
     (hq_top : q ≠ ⊤) (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2))
     (u : ToroidalSobolev n 1) : sobolevH1ToLp hn hq_top hq_crit u =
       (memLp_toL2_inclusion hn hq_top hq_crit u).toLp (toL2 n (inclusion zero_le_one u)) := by rfl
+
 /-- `sobolevH1ToLp` agrees almost everywhere on `𝕋ⁿ` with `toL2 n (inclusion zero_le_one u)`. -/
 theorem coeFn_sobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) (u : ToroidalSobolev n 1) :
     (sobolevH1ToLp hn hq_top hq_crit u : UnitAddTorus (Fin n) → ℝ) =ᵐ[volume]
       toL2 n (inclusion zero_le_one u) := (memLp_toL2_inclusion hn hq_top hq_crit u).coeFn_toLp
+
 /-- The Haar Fourier coefficients of `sobolevH1ToLp ... u` recover `u.coeff`. -/
 @[simp] theorem mFourierCoeff_sobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n)
     (hq_top : q ≠ ⊤) (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2))
@@ -534,12 +563,14 @@ theorem coeFn_sobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 
   rw [mFourierCoeff_eq_integral_volume, ← inclusion_coeff zero_le_one u ξ,
     ← mFourierCoeff_toL2 n (inclusion zero_le_one u) ξ, mFourierCoeff_eq_integral_volume]
   exact integral_congr_ae ((coeFn_sobolevH1ToLp hn hq_top hq_crit u).mono fun _ hz ↦ by simp [hz])
+
 /-- `sobolevH1ToLp` is injective. -/
 theorem sobolevH1ToLp_injective {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
     Function.Injective (sobolevH1ToLp hn hq_top hq_crit) := fun u v huv ↦ by
   ext ξ; rw [← mFourierCoeff_sobolevH1ToLp hn hq_top hq_crit u ξ, huv,
     mFourierCoeff_sobolevH1ToLp hn hq_top hq_crit v ξ]
+
 /-- Positive-constant periodic `H¹ ↪ L^q` Sobolev embedding bound. -/
 theorem exists_sobolevH1ToLp_const {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
@@ -547,27 +578,32 @@ theorem exists_sobolevH1ToLp_const {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (
   ⟨max 1 ‖sobolevH1ToLp hn hq_top hq_crit‖, by positivity, fun u ↦
     ((sobolevH1ToLp hn hq_top hq_crit).le_opNorm u).trans
       (mul_le_mul_of_nonneg_right (le_max_right 1 _) (norm_nonneg u))⟩
+
 /-- Real-exponent continuous linear Sobolev embedding under `IsAdmissibleH1Target n q`. -/
 def sobolevH1ToLpOfReal {n : ℕ} {q : ℝ} [Fact (1 ≤ ENNReal.ofReal q)]
     (hq : IsAdmissibleH1Target n q) :
     ToroidalSobolev n 1 →L[ℝ] Lp ℝ (ENNReal.ofReal q) (volume : Measure (UnitAddTorus (Fin n))) :=
   sobolevH1ToLp hq.two_le ENNReal.ofReal_ne_top hq.crit_ofReal
+
 /-- Definition lemma for `sobolevH1ToLpOfReal`. -/
 theorem sobolevH1ToLpOfReal_def {n : ℕ} {q : ℝ} [Fact (1 ≤ ENNReal.ofReal q)]
     (hq : IsAdmissibleH1Target n q) :
     sobolevH1ToLpOfReal hq =
       sobolevH1ToLp hq.two_le ENNReal.ofReal_ne_top hq.crit_ofReal := by rfl
+
 /-- Evaluation formula for `sobolevH1ToLpOfReal`. -/
 @[simp, grind =] theorem sobolevH1ToLpOfReal_apply {n : ℕ} {q : ℝ} [Fact (1 ≤ ENNReal.ofReal q)]
     (hq : IsAdmissibleH1Target n q) (u : ToroidalSobolev n 1) :
     sobolevH1ToLpOfReal hq u =
       sobolevH1ToLp hq.two_le ENNReal.ofReal_ne_top hq.crit_ofReal u := by rfl
+
 /-- `sobolevH1ToLpOfReal` agrees almost everywhere with `toL2 n (inclusion zero_le_one u)`. -/
 theorem coeFn_sobolevH1ToLpOfReal {n : ℕ} {q : ℝ} [Fact (1 ≤ ENNReal.ofReal q)]
     (hq : IsAdmissibleH1Target n q) (u : ToroidalSobolev n 1) :
     (sobolevH1ToLpOfReal hq u : UnitAddTorus (Fin n) → ℝ) =ᵐ[volume]
       toL2 n (inclusion zero_le_one u) :=
   coeFn_sobolevH1ToLp hq.two_le ENNReal.ofReal_ne_top hq.crit_ofReal u
+
 /-- Real-exponent periodic `H¹ ↪ L^q` norm estimate without an ambient `Fact` instance. -/
 theorem exists_eLpNorm_toL2_le_of_isAdmissibleH1Target {n : ℕ} {q : ℝ}
     (hq : IsAdmissibleH1Target n q) :
@@ -643,6 +679,7 @@ def vecToL2 (n : ℕ) : ToroidalVec n 0 ≃ₗᵢ[ℝ] ToroidalVecLp n 2 where
 theorem coeFn_vecToL2 (n : ℕ) (v : ToroidalVec n 0) :
     (vecToL2 n v : UnitAddTorus (Fin n) → EuclideanSpace ℝ (Fin n)) =ᵐ[volume]
       fun z ↦ WithLp.toLp 2 fun j ↦ toL2 n (v j) z := (memLp_vecToL2_aux n v).coeFn_toLp
+
 /-- `vecToL2` preserves the Hilbert norm. -/
 theorem norm_vecToL2 (n : ℕ) (v : ToroidalVec n 0) : ‖vecToL2 n v‖ = ‖v‖ :=
   (vecToL2 n).norm_map v
@@ -655,6 +692,7 @@ def vecSobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) 
     ((ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (EuclideanSpace.single j (1 : ℝ))).compLpL
       q volume).comp ((sobolevH1ToLp hn hq_top hq_crit).comp
       (PiLp.proj (𝕜 := ℝ) (p := 2) (β := fun _ : Fin n ↦ ToroidalSobolev n 1) j))
+
 /-- Definition lemma for `vecSobolevH1ToLp`. -/
 theorem vecSobolevH1ToLp_def {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
@@ -662,6 +700,7 @@ theorem vecSobolevH1ToLp_def {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2
       ((ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (EuclideanSpace.single j (1 : ℝ))).compLpL
         q volume).comp ((sobolevH1ToLp hn hq_top hq_crit).comp
         (PiLp.proj (𝕜 := ℝ) (p := 2) (β := fun _ : Fin n ↦ ToroidalSobolev n 1) j)) := by rfl
+
 /-- Evaluation formula for `vecSobolevH1ToLp`. -/
 @[grind =] theorem vecSobolevH1ToLp_apply {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n)
     (hq_top : q ≠ ⊤) (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2))
@@ -669,6 +708,7 @@ theorem vecSobolevH1ToLp_def {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2
       (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (EuclideanSpace.single j (1 : ℝ))).compLpL
         q volume (sobolevH1ToLp hn hq_top hq_crit (v j)) := by
   simp [vecSobolevH1ToLp_def]
+
 /-- `vecSobolevH1ToLp` agrees almost everywhere with componentwise `toL2 ∘ inclusion`. -/
 theorem coeFn_vecSobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) (v : ToroidalVec n 1) :
@@ -683,6 +723,7 @@ theorem coeFn_vecSobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn :
   rw [vecSobolevH1ToLp_apply hn hq_top hq_crit v]
   filter_upwards [Lp.coeFn_finsetSum Finset.univ S, hterm] with z hz1 hz2
   rw [hz1, Finset.sum_apply]; ext i; simp [hz2, Pi.single_apply]
+
 /-- Componentwise Haar Fourier coefficients of `vecSobolevH1ToLp ... v` recover `(v j).coeff`. -/
 @[simp] theorem mFourierCoeff_vecSobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n)
     (hq_top : q ≠ ⊤) (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2))
@@ -693,12 +734,14 @@ theorem coeFn_vecSobolevH1ToLp {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn :
     ← mFourierCoeff_toL2 n (inclusion zero_le_one (v j)) ξ, mFourierCoeff_eq_integral_volume]
   exact integral_congr_ae ((coeFn_vecSobolevH1ToLp hn hq_top hq_crit v).mono fun _ hz ↦ by
     simp [hz])
+
 /-- `vecSobolevH1ToLp` is injective. -/
 theorem vecSobolevH1ToLp_injective {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n) (hq_top : q ≠ ⊤)
     (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
     Function.Injective (vecSobolevH1ToLp hn hq_top hq_crit) := fun u v huv ↦ by
   ext j ξ; rw [← mFourierCoeff_vecSobolevH1ToLp hn hq_top hq_crit u j ξ, huv,
     mFourierCoeff_vecSobolevH1ToLp hn hq_top hq_crit v j ξ]
+
 /-- Positive-constant vector periodic `H¹ ↪ L^q` Sobolev embedding bound. -/
 theorem exists_vecSobolevH1ToLp_const {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (hn : 2 ≤ n)
     (hq_top : q ≠ ⊤) (hq_crit : n = 2 ∨ q.toReal ≤ 2 * (n : ℝ) / ((n : ℝ) - 2)) :
@@ -716,19 +759,24 @@ section FejerSmoothing
 /-- Multivariate Cesàro–Fejér Fourier multiplier weight of order `N : ℕ` on `ℤⁿ`. -/
 def fejerWeight {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) : ℝ :=
   ∏ j : Fin n, max (0 : ℝ) (1 - |(ξ j : ℝ)| / ((N : ℝ) + 1))
+
 /-- Definition lemma for `fejerWeight`. -/
 theorem fejerWeight_def {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) :
     fejerWeight N ξ = ∏ j : Fin n, max (0 : ℝ) (1 - |(ξ j : ℝ)| / ((N : ℝ) + 1)) := by rfl
+
 /-- `fejerWeight N ξ` is nonnegative for all `N` and `ξ`. -/
 theorem fejerWeight_nonneg {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) : 0 ≤ fejerWeight N ξ :=
   Finset.prod_nonneg fun _ _ ↦ le_max_left 0 _
+
 /-- `fejerWeight N ξ ≤ 1` for all `N` and `ξ`. -/
 theorem fejerWeight_le_one {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) : fejerWeight N ξ ≤ 1 :=
   Finset.prod_le_one₀ (fun _ _ ↦ le_max_left 0 _) fun _ _ ↦
     max_le zero_le_one (sub_le_self 1 (div_nonneg (abs_nonneg _) (by positivity)))
+
 /-- At the zero wavevector `ξ = 0`, `fejerWeight N 0 = 1`. -/
 @[simp, grind =] theorem fejerWeight_zero {n : ℕ} (N : ℕ) :
     fejerWeight N (0 : Fin n → ℤ) = 1 := by simp [fejerWeight_def]
+
 /-- `fejerWeight` is even: `fejerWeight N (-ξ) = fejerWeight N ξ`. -/
 @[simp, grind =] theorem fejerWeight_neg {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) :
     fejerWeight N (-ξ) = fejerWeight N ξ := by simp [fejerWeight_def]
@@ -736,17 +784,21 @@ theorem fejerWeight_le_one {n : ℕ} (N : ℕ) (ξ : Fin n → ℤ) : fejerWeigh
 /-- Finite integer wavevector cube `[-N, N]^n` supporting `fejerWeight N`. -/
 def fejerBox (n N : ℕ) : Finset (Fin n → ℤ) :=
   Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(N : ℤ)) (N : ℤ)
+
 /-- Definition lemma for `fejerBox`. -/
 theorem fejerBox_def (n N : ℕ) :
     fejerBox n N = Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(N : ℤ)) (N : ℤ) := by rfl
+
 /-- Membership characterization of `fejerBox`. -/
 @[simp, grind =] theorem mem_fejerBox {n N : ℕ} {ξ : Fin n → ℤ} :
     ξ ∈ fejerBox n N ↔ ∀ j : Fin n, |ξ j| ≤ (N : ℤ) := by simp [fejerBox_def, abs_le]
+
 private theorem fejerWeight_eq_zero_of_notMem_fejerBox {n N : ℕ} {ξ : Fin n → ℤ}
     (h : ξ ∉ fejerBox n N) : fejerWeight N ξ = 0 := by
   rw [mem_fejerBox] at h; push Not at h; obtain ⟨j, hj⟩ := h
   rw [fejerWeight_def]; refine Finset.prod_eq_zero (Finset.mem_univ j) (max_eq_left ?_)
   rw [sub_nonpos, one_le_div (by positivity)]; exact_mod_cast Int.add_one_le_iff.mpr hj
+
 /-- Mode-by-mode convergence `fejerWeight N ξ → 1` as `N → ∞`. -/
 theorem tendsto_fejerWeight {n : ℕ} (ξ : Fin n → ℤ) :
     Tendsto (fun N : ℕ ↦ fejerWeight N ξ) atTop (𝓝 1) := by
@@ -773,9 +825,11 @@ private theorem mFourier_sub_apply {n : ℕ} (ξ : Fin n → ℤ) (z w : UnitAdd
 /-- Multivariate periodic Fejér kernel of order `N : ℕ` on `UnitAddTorus (Fin n)`. -/
 def fejerKernel (n N : ℕ) (z : UnitAddTorus (Fin n)) : ℝ :=
   ∑ ξ ∈ fejerBox n N, fejerWeight N ξ * (UnitAddTorus.mFourier ξ z).re
+
 /-- Definition lemma for `fejerKernel`. -/
 theorem fejerKernel_def (n N : ℕ) : fejerKernel n N =
     fun z ↦ ∑ ξ ∈ fejerBox n N, fejerWeight N ξ * (UnitAddTorus.mFourier ξ z).re := by rfl
+
 /-- Evaluation formula for `fejerKernel`. -/
 @[grind =] theorem fejerKernel_apply (n N : ℕ) (z : UnitAddTorus (Fin n)) : fejerKernel n N z =
     ∑ ξ ∈ fejerBox n N, fejerWeight N ξ * (UnitAddTorus.mFourier ξ z).re := by rfl
@@ -869,15 +923,18 @@ theorem fejerKernel_eq_prod_norm_sq (n N : ℕ) (z : UnitAddTorus (Fin n)) :
 /-- Pointwise nonnegativity of the multivariate Fejér kernel: `0 ≤ fejerKernel n N z`. -/
 theorem fejerKernel_nonneg (n N : ℕ) (z : UnitAddTorus (Fin n)) : 0 ≤ fejerKernel n N z := by
   rw [fejerKernel_eq_prod_norm_sq]; exact Finset.prod_nonneg fun _ _ ↦ by positivity
+
 /-- `fejerKernel n N` belongs to `TauCeti.UnitAddTorus.smoothFunctions (Fin n)`. -/
 theorem fejerKernel_mem_smoothFunctions (n N : ℕ) :
     (fun z ↦ (fejerKernel n N z : ℂ)) ∈ smoothFunctions (Fin n) := by
   simpa only [ofReal_fejerKernel_eq_sum] using
     trigSum_mem_smooth (fejerBox n N) (fun ξ ↦ (fejerWeight N ξ : ℂ))
+
 /-- `fejerKernel n N` is continuous on `UnitAddTorus (Fin n)`. -/
 theorem continuous_fejerKernel (n N : ℕ) : Continuous (fejerKernel n N) := by
   simpa only [Function.comp_def, Complex.ofReal_re] using Complex.continuous_re.comp
     (continuous_of_mem_smoothFunctions (fejerKernel_mem_smoothFunctions n N))
+
 /-- The `ξ`-th Fourier coefficient of `fejerKernel n N` equals `fejerWeight N ξ`. -/
 @[simp] theorem mFourierCoeff_fejerKernel (n N : ℕ) (ξ : Fin n → ℤ) :
     mFourierCoeff (fun z ↦ (fejerKernel n N z : ℂ)) ξ = (fejerWeight N ξ : ℂ) := by
@@ -885,6 +942,7 @@ theorem continuous_fejerKernel (n N : ℕ) : Continuous (fejerKernel n N) := by
   split_ifs with h
   · rfl
   · exact (congrArg Complex.ofReal (fejerWeight_eq_zero_of_notMem_fejerBox h)).symm
+
 /-- `fejerKernel n N` has unit Haar integral: `∫ z, fejerKernel n N z = 1`. -/
 @[simp, grind =] theorem integral_fejerKernel (n N : ℕ) :
     ∫ z : UnitAddTorus (Fin n), fejerKernel n N z = 1 := by
@@ -896,6 +954,7 @@ theorem continuous_fejerKernel (n N : ℕ) : Continuous (fejerKernel n N) := by
       (HasCompactSupport.of_compactSpace (fejerKernel n N))
   refine Complex.ofReal_injective ((Complex.ofRealCLM.integral_comp_comm hint).symm.trans ?_)
   exact (integral_congr_ae (Eventually.of_forall fun _ ↦ by simp)).trans hc
+
 private theorem eLpNorm_fejerKernel_one (n N : ℕ) :
     eLpNorm (fejerKernel n N) 1 (volume : Measure (UnitAddTorus (Fin n))) = 1 := by
   have hint : Integrable (fejerKernel n N) volume :=
@@ -928,18 +987,22 @@ def sobolevFejerSmooth (n : ℕ) (s : ℝ) (N : ℕ) :
       map_add' := fun _ _ ↦ by ext ξ; simp [mul_add]
       map_smul' := fun _ _ ↦ by ext ξ; simp [smul_coeff]; ring }
     1 fun u ↦ by simpa only [one_mul] using norm_le_of_forall_le zero_le_one (fejer_bessel_le s N u)
+
 /-- Definition lemma for `sobolevFejerSmooth`. -/
 theorem sobolevFejerSmooth_def (n : ℕ) (s : ℝ) (N : ℕ) (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (sobolevFejerSmooth n s N u).coeff ξ = (fejerWeight N ξ : ℂ) * u.coeff ξ := by rfl
+
 /-- Fourier coefficient formula for `sobolevFejerSmooth`. -/
 @[simp, grind =] theorem sobolevFejerSmooth_coeff (n : ℕ) (s : ℝ) (N : ℕ)
     (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (sobolevFejerSmooth n s N u).coeff ξ = (fejerWeight N ξ : ℂ) * u.coeff ξ := by rfl
+
 /-- `sobolevFejerSmooth` is a contraction: `‖sobolevFejerSmooth n s N u‖ ≤ ‖u‖`. -/
 theorem norm_sobolevFejerSmooth_le (n : ℕ) (s : ℝ) (N : ℕ) (u : ToroidalSobolev n s) :
     ‖sobolevFejerSmooth n s N u‖ ≤ ‖u‖ := by
   simpa only [one_mul] using
     (sobolevFejerSmooth n s N).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ zero_le_one _) u
+
 /-- `sobolevFejerSmooth n s N u → u` in `ToroidalSobolev n s` as `N → ∞`. -/
 theorem tendsto_sobolevFejerSmooth {n : ℕ} {s : ℝ} (u : ToroidalSobolev n s) :
     Tendsto (fun N : ℕ ↦ sobolevFejerSmooth n s N u) atTop (𝓝 u) := by
@@ -970,13 +1033,16 @@ def vecSobolevFejerSmooth (n : ℕ) (s : ℝ) (N : ℕ) : ToroidalVec n s →L[�
       rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
       exact Finset.sum_le_sum fun j _ ↦
         pow_le_pow_left₀ (norm_nonneg _) (norm_sobolevFejerSmooth_le n s N (v j)) 2
+
 /-- Definition lemma for `vecSobolevFejerSmooth`. -/
 theorem vecSobolevFejerSmooth_def (n : ℕ) (s : ℝ) (N : ℕ) (v : ToroidalVec n s) :
     vecSobolevFejerSmooth n s N v = WithLp.toLp 2 fun j ↦ sobolevFejerSmooth n s N (v j) := by rfl
+
 /-- Componentwise evaluation of `vecSobolevFejerSmooth`. -/
 @[simp, grind =] theorem vecSobolevFejerSmooth_apply (n : ℕ) (s : ℝ) (N : ℕ)
     (v : ToroidalVec n s) (j : Fin n) :
     vecSobolevFejerSmooth n s N v j = sobolevFejerSmooth n s N (v j) := by rfl
+
 /-- `vecSobolevFejerSmooth n s N v → v` in `ToroidalVec n s` as `N → ∞`. -/
 theorem tendsto_vecSobolevFejerSmooth {n : ℕ} {s : ℝ} (v : ToroidalVec n s) :
     Tendsto (fun N : ℕ ↦ vecSobolevFejerSmooth n s N v) atTop (𝓝 v) :=
@@ -1007,17 +1073,20 @@ def solenoidalFejerSmooth (n : ℕ) (s : ℝ) (N : ℕ) :
       rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]; refine Finset.sum_le_sum fun j _ ↦ ?_
       rw [← ToroidalZeroMean.norm_subtype, ← ToroidalZeroMean.norm_subtype]
       exact pow_le_pow_left₀ (norm_nonneg _) (norm_sobolevFejerSmooth_le n s N (w.1 j)) 2
+
 /-- Definition lemma for `solenoidalFejerSmooth`. -/
 theorem solenoidalFejerSmooth_def (n : ℕ) (s : ℝ) (N : ℕ) (w : ToroidalSolenoidal n s) :
     ToroidalSolenoidal.toVecCLM n s (solenoidalFejerSmooth n s N w) =
       vecSobolevFejerSmooth n s N (ToroidalSolenoidal.toVecCLM n s w) := by
   ext j ξ; simp [solenoidalFejerSmooth]
+
 /-- Intertwining of `solenoidalFejerSmooth` with `ToroidalSolenoidal.toVecCLM`. -/
 @[simp, grind =] theorem solenoidalFejerSmooth_toVecCLM (n : ℕ) (s : ℝ) (N : ℕ)
     (w : ToroidalSolenoidal n s) :
     ToroidalSolenoidal.toVecCLM n s (solenoidalFejerSmooth n s N w) =
       vecSobolevFejerSmooth n s N (ToroidalSolenoidal.toVecCLM n s w) :=
   solenoidalFejerSmooth_def n s N w
+
 /-- `solenoidalFejerSmooth n s N w → w` in `ToroidalSolenoidal n s` as `N → ∞`. -/
 theorem tendsto_solenoidalFejerSmooth {n : ℕ} {s : ℝ} (w : ToroidalSolenoidal n s) :
     Tendsto (fun N : ℕ ↦ solenoidalFejerSmooth n s N w) atTop (𝓝 w) := by
@@ -1032,10 +1101,12 @@ theorem tendsto_solenoidalFejerSmooth {n : ℕ} {s : ℝ} (w : ToroidalSolenoida
 def vecFejerSmooth (n : ℕ) (q : ℝ≥0∞) (N : ℕ) (f : ToroidalVecLp n q)
     (z : UnitAddTorus (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   ∫ y : UnitAddTorus (Fin n), fejerKernel n N y • f (z - y)
+
 /-- Definition lemma for `vecFejerSmooth`. -/
 theorem vecFejerSmooth_def (n : ℕ) (q : ℝ≥0∞) (N : ℕ) (f : ToroidalVecLp n q) :
     vecFejerSmooth n q N f =
       fun z ↦ ∫ y : UnitAddTorus (Fin n), fejerKernel n N y • f (z - y) := by rfl
+
 /-- Evaluation formula for `vecFejerSmooth`. -/
 @[grind =] theorem vecFejerSmooth_apply (n : ℕ) (q : ℝ≥0∞) (N : ℕ)
     (f : ToroidalVecLp n q) (z : UnitAddTorus (Fin n)) :
@@ -1100,6 +1171,7 @@ theorem vecFejerSmooth_mem_smoothFunctions (n : ℕ) (q : ℝ≥0∞) [Fact (1 �
     (fun z ↦ (((vecFejerSmooth n q N f z).ofLp j : ℝ) : ℂ)) ∈ smoothFunctions (Fin n) := by
   simpa only [ofReal_vecFejerSmooth_eq_sum] using trigSum_mem_smooth (fejerBox n N)
     (fun ξ ↦ (fejerWeight N ξ : ℂ) * mFourierCoeff (fun w ↦ (((f w).ofLp j : ℝ) : ℂ)) ξ)
+
 /-- Fourier coefficients of the `j`-th component of `vecFejerSmooth n q N f`. -/
 @[simp] theorem mFourierCoeff_vecFejerSmooth (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ)
     (f : ToroidalVecLp n q) (j : Fin n) (ξ : Fin n → ℤ) :
@@ -1109,12 +1181,14 @@ theorem vecFejerSmooth_mem_smoothFunctions (n : ℕ) (q : ℝ≥0∞) [Fact (1 �
   split_ifs with h
   · simp [Complex.real_smul]
   · simp [fejerWeight_eq_zero_of_notMem_fejerBox h]
+
 /-- `vecFejerSmooth` preserves zero mean of each coordinate component for every `N : ℕ`. -/
 theorem mFourierCoeff_vecFejerSmooth_zero_of_eq_zero {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (N : ℕ)
     {f : ToroidalVecLp n q} {j : Fin n}
     (hz : mFourierCoeff (fun z ↦ (((f z).ofLp j : ℝ) : ℂ)) 0 = 0) :
     mFourierCoeff (fun z ↦ (((vecFejerSmooth n q N f z).ofLp j : ℝ) : ℂ)) 0 = 0 := by
   rw [mFourierCoeff_vecFejerSmooth, hz, smul_zero]
+
 /-- `vecFejerSmooth` preserves vanishing distributional divergence mode-by-mode for every `N`. -/
 theorem sum_mul_mFourierCoeff_vecFejerSmooth_eq_zero {n : ℕ} {q : ℝ≥0∞} [Fact (1 ≤ q)] (N : ℕ)
     {f : ToroidalVecLp n q} {ξ : Fin n → ℤ}
@@ -1128,6 +1202,7 @@ theorem sum_mul_mFourierCoeff_vecFejerSmooth_eq_zero {n : ℕ} {q : ℝ≥0∞} 
         ∑ j : Fin n, (ξ j : ℂ) * mFourierCoeff (fun z ↦ (((f z).ofLp j : ℝ) : ℂ)) ξ := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hfactor, hdiv, mul_zero]
+
 private theorem eLpNorm_vecFejerSmooth_le (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ)
     (f : ToroidalVecLp n q) :
     eLpNorm (vecFejerSmooth n q N f) q (volume : Measure (UnitAddTorus (Fin n))) ≤ ‖f‖ₑ := by
@@ -1142,6 +1217,7 @@ private theorem eLpNorm_vecFejerSmooth_le (n : ℕ) (q : ℝ≥0∞) [Fact (1 �
   refine (show vecFejerSmooth n q N f = (fejerKernel n N ⋆[L, volume] f) from rfl) ▸ hy.trans ?_
   rw [eLpNorm_fejerKernel_one, mul_one, ← Lp.eNorm_def]
   exact mul_le_of_le_one_left zero_le hL
+
 /-- `vecFejerSmooth n q N f` belongs to `MemLp _ q volume` for all `1 ≤ q ≤ ∞`. -/
 theorem memLp_vecFejerSmooth (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ) (f : ToroidalVecLp n q) :
     MemLp (vecFejerSmooth n q N f) q (volume : Measure (UnitAddTorus (Fin n))) :=
@@ -1170,19 +1246,23 @@ def vecFejerSmoothLp (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ) :
       simpa using ENNReal.toReal_mono (by finiteness)
         ((Lp.eNorm_def _).trans_le ((eLpNorm_congr_ae
           (memLp_vecFejerSmooth n q N f).coeFn_toLp).trans_le (eLpNorm_vecFejerSmooth_le n q N f)))
+
 /-- Definition lemma for `vecFejerSmoothLp`. -/
 theorem vecFejerSmoothLp_def (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ) :
     (vecFejerSmoothLp n q N : ToroidalVecLp n q → ToroidalVecLp n q) =
       fun f ↦ (memLp_vecFejerSmooth n q N f).toLp (vecFejerSmooth n q N f) := by rfl
+
 /-- Evaluation formula for `vecFejerSmoothLp`. -/
 @[grind =] theorem vecFejerSmoothLp_apply (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ)
     (f : ToroidalVecLp n q) : vecFejerSmoothLp n q N f =
       (memLp_vecFejerSmooth n q N f).toLp (vecFejerSmooth n q N f) := by rfl
+
 /-- `vecFejerSmoothLp n q N f` agrees almost everywhere with `vecFejerSmooth n q N f`. -/
 theorem coeFn_vecFejerSmoothLp (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ)
     (f : ToroidalVecLp n q) :
     (vecFejerSmoothLp n q N f : UnitAddTorus (Fin n) → EuclideanSpace ℝ (Fin n)) =ᵐ[volume]
       vecFejerSmooth n q N f := (memLp_vecFejerSmooth n q N f).coeFn_toLp
+
 /-- `vecFejerSmoothLp` is a contraction on `ToroidalVecLp n q`. -/
 theorem norm_vecFejerSmoothLp_le (n : ℕ) (q : ℝ≥0∞) [Fact (1 ≤ q)] (N : ℕ)
     (f : ToroidalVecLp n q) : ‖vecFejerSmoothLp n q N f‖ ≤ ‖f‖ := by

@@ -124,8 +124,10 @@ variable {ι R : Type*}
 
 /-- A vector `z : ι → R` is an Ising spin vector if every coordinate equals `1` or `-1`. -/
 def IsIsingSpinVec [One R] [Neg R] (z : ι → R) : Prop := ∀ i, z i = 1 ∨ z i = -1
+
 lemma isIsingSpinVec_def [One R] [Neg R] (z : ι → R) :
     IsIsingSpinVec z = (∀ i, z i = 1 ∨ z i = -1) := rfl
+
 @[simp, grind =] lemma isIsingSpinVec_iff [One R] [Neg R] (z : ι → R) :
     IsIsingSpinVec z ↔ ∀ i, z i = 1 ∨ z i = -1 := Iff.rfl
 
@@ -149,13 +151,17 @@ theorem isIsingSpinVec_iff_sq_eq_one [Ring R] [NoZeroDivisors R] {z : ι → R} 
 
 /-- Affine map sending Ising spins `z ∈ {-1, 1}^ι` to binary vectors via `x_i = (1 - z_i) / 2`. -/
 noncomputable def isingToBinary (z : ι → ℝ) : ι → ℝ := fun i ↦ (1 - z i) / 2
+
 lemma isingToBinary_def (z : ι → ℝ) : isingToBinary z = fun i ↦ (1 - z i) / 2 := rfl
+
 @[simp, grind =] lemma isingToBinary_apply (z : ι → ℝ) (i : ι) :
     isingToBinary z i = (1 - z i) / 2 := rfl
 
 /-- Affine map sending binary vectors `x ∈ {0, 1}^ι` to Ising spins via `z_i = 1 - 2 x_i`. -/
 def binaryToIsing (x : ι → ℝ) : ι → ℝ := fun i ↦ 1 - 2 * x i
+
 lemma binaryToIsing_def (x : ι → ℝ) : binaryToIsing x = fun i ↦ 1 - 2 * x i := rfl
+
 @[simp, grind =] lemma binaryToIsing_apply (x : ι → ℝ) (i : ι) :
     binaryToIsing x i = 1 - 2 * x i := rfl
 
@@ -174,6 +180,7 @@ noncomputable def isingBinaryEquiv : (ι → ℝ) ≃ (ι → ℝ) where
 
 @[simp, grind =] lemma isingBinaryEquiv_apply (z : ι → ℝ) :
     isingBinaryEquiv z = isingToBinary z := rfl
+
 @[simp, grind =] lemma isingBinaryEquiv_symm_apply (x : ι → ℝ) :
     isingBinaryEquiv.symm x = binaryToIsing x := rfl
 
@@ -201,15 +208,19 @@ section BinaryAncilla
 /-- Real value decoded from an `m`-bit ancilla vector `a : Fin m → ℝ`:
 `∑ k : Fin m, 2^k * a k`. -/
 def binaryAncillaVal {m : ℕ} (a : Fin m → ℝ) : ℝ := ∑ k : Fin m, (2 : ℝ) ^ (k : ℕ) * a k
+
 lemma binaryAncillaVal_def {m : ℕ} (a : Fin m → ℝ) :
     binaryAncillaVal a = ∑ k : Fin m, (2 : ℝ) ^ (k : ℕ) * a k := rfl
+
 @[simp, grind =] lemma binaryAncillaVal_apply {m : ℕ} (a : Fin m → ℝ) :
     binaryAncillaVal a = ∑ k : Fin m, (2 : ℝ) ^ (k : ℕ) * a k := rfl
 
 /-- Canonical `m`-bit binary vector encoding the low `m` bits of a natural number `N`. -/
 def binaryAncillaOfNat (m N : ℕ) : Fin m → ℝ := fun k ↦ if N.testBit k.1 then 1 else 0
+
 lemma binaryAncillaOfNat_def (m N : ℕ) :
     binaryAncillaOfNat m N = fun k ↦ if N.testBit k.1 then 1 else 0 := rfl
+
 @[simp, grind =] lemma binaryAncillaOfNat_apply (m N : ℕ) (k : Fin m) :
     binaryAncillaOfNat m N k = if N.testBit k.1 then 1 else 0 := rfl
 
@@ -310,8 +321,10 @@ variable {ι Y : Type*} [Fintype ι]
 /-- The QUBO quadratic objective `x ↦ xᵀ A x + bᵀ x + c` on `ℝ^ι`. -/
 def quboObj (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) : ℝ :=
   x ⬝ᵥ A *ᵥ x + b ⬝ᵥ x + c
+
 lemma quboObj_def (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) :
     quboObj A b c x = x ⬝ᵥ A *ᵥ x + b ⬝ᵥ x + c := rfl
+
 @[simp, grind =] lemma quboObj_apply (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) :
     quboObj A b c x = x ⬝ᵥ A *ᵥ x + b ⬝ᵥ x + c := rfl
 
@@ -331,9 +344,11 @@ theorem quboObj_eq_sum (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι
 def IsQUBOMinSol (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) : Prop :=
   PaperLib.UnitCommitment.IsBinaryVec x ∧ ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' →
     quboObj A b c x ≤ quboObj A b c x'
+
 lemma isQUBOMinSol_def (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) :
     IsQUBOMinSol A b c x = (PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' → quboObj A b c x ≤ quboObj A b c x') := rfl
+
 @[simp, grind =] lemma isQUBOMinSol_iff (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (x : ι → ℝ) :
     IsQUBOMinSol A b c x ↔ PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' → quboObj A b c x ≤ quboObj A b c x' := Iff.rfl
@@ -362,8 +377,10 @@ theorem exists_isQUBOMinSol (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) :
 binary variables `x : ι → ℝ` with auxiliary variables `y : Y`. -/
 def mboObj (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → ℝ) (x : ι → ℝ) (y : Y) : ℝ :=
   quboObj (A y) (b y) (c y) x
+
 lemma mboObj_def (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → ℝ) (x : ι → ℝ) (y : Y) :
     mboObj A b c x y = quboObj (A y) (b y) (c y) x := rfl
+
 @[simp, grind =] lemma mboObj_apply (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → ℝ)
     (x : ι → ℝ) (y : Y) : mboObj A b c x y = x ⬝ᵥ A y *ᵥ x + b y ⬝ᵥ x + c y := rfl
 
@@ -372,11 +389,13 @@ def IsMBOMinSol (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → �
     (S : Set Y) (x : ι → ℝ) (y : Y) : Prop :=
   PaperLib.UnitCommitment.IsBinaryVec x ∧ y ∈ S ∧
     ∀ x' y', PaperLib.UnitCommitment.IsBinaryVec x' → y' ∈ S → mboObj A b c x y ≤ mboObj A b c x' y'
+
 lemma isMBOMinSol_def (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → ℝ)
     (S : Set Y) (x : ι → ℝ) (y : Y) :
     IsMBOMinSol A b c S x y = (PaperLib.UnitCommitment.IsBinaryVec x ∧ y ∈ S ∧
       ∀ x' y', PaperLib.UnitCommitment.IsBinaryVec x' → y' ∈ S →
         mboObj A b c x y ≤ mboObj A b c x' y') := rfl
+
 @[simp, grind =] lemma isMBOMinSol_iff (A : Y → Matrix ι ι ℝ) (b : Y → ι → ℝ) (c : Y → ℝ)
     (S : Set Y) (x : ι → ℝ) (y : Y) :
     IsMBOMinSol A b c S x y ↔ PaperLib.UnitCommitment.IsBinaryVec x ∧ y ∈ S ∧
@@ -431,34 +450,44 @@ variable {ι : Type*}
 
 /-- Entrywise upper-threshold feasibility: `x i ≤ α i` for every coordinate `i`. -/
 def IsThresholdFeasible (x α : ι → ℝ) : Prop := ∀ i, x i ≤ α i
+
 lemma isThresholdFeasible_def (x α : ι → ℝ) : IsThresholdFeasible x α = (∀ i, x i ≤ α i) := rfl
+
 @[simp, grind =] lemma isThresholdFeasible_iff (x α : ι → ℝ) :
     IsThresholdFeasible x α ↔ ∀ i, x i ≤ α i := Iff.rfl
 
 /-- Coordinatewise slack equality residual `i ↦ x i - α i + s i`. -/
 def slackResidual (x α s : ι → ℝ) : ι → ℝ := fun i ↦ x i - α i + s i
+
 lemma slackResidual_def (x α s : ι → ℝ) :
     slackResidual x α s = fun i ↦ x i - α i + s i := rfl
+
 @[simp, grind =] lemma slackResidual_apply (x α s : ι → ℝ) (i : ι) :
     slackResidual x α s i = x i - α i + s i := rfl
 
 /-- Canonical slack vector `i ↦ α i - x i` turning `x ≤ α` into exact equality. -/
 def canonicalSlack (x α : ι → ℝ) : ι → ℝ := fun i ↦ α i - x i
+
 lemma canonicalSlack_def (x α : ι → ℝ) : canonicalSlack x α = fun i ↦ α i - x i := rfl
+
 @[simp, grind =] lemma canonicalSlack_apply (x α : ι → ℝ) (i : ι) :
     canonicalSlack x α i = α i - x i := rfl
 
 /-- Coordinatewise slack equality constraint `x i - α i + s i = 0` for all `i`. -/
 def IsSlackEquality (x α s : ι → ℝ) : Prop := ∀ i, x i - α i + s i = 0
+
 lemma isSlackEquality_def (x α s : ι → ℝ) :
     IsSlackEquality x α s = (∀ i, x i - α i + s i = 0) := rfl
+
 @[simp, grind =] lemma isSlackEquality_iff (x α s : ι → ℝ) :
     IsSlackEquality x α s ↔ ∀ i, x i - α i + s i = 0 := Iff.rfl
 
 /-- Uniform scalar slack equality constraint `x i - α i + s₀ = 0` for all `i`. -/
 def IsUniformSlackEquality (x α : ι → ℝ) (s₀ : ℝ) : Prop := ∀ i, x i - α i + s₀ = 0
+
 lemma isUniformSlackEquality_def (x α : ι → ℝ) (s₀ : ℝ) :
     IsUniformSlackEquality x α s₀ = (∀ i, x i - α i + s₀ = 0) := rfl
+
 @[simp, grind =] lemma isUniformSlackEquality_iff (x α : ι → ℝ) (s₀ : ℝ) :
     IsUniformSlackEquality x α s₀ ↔ ∀ i, x i - α i + s₀ = 0 := Iff.rfl
 
@@ -519,36 +548,46 @@ variable {ι : Type*} [Fintype ι]
 via a nonnegative scalar slack `s`. -/
 def cardinalitySlackPenalty (A K : ℝ) (x : ι → ℝ) (s : ℝ) : ℝ :=
   A * ((∑ i, x i) + s - K) ^ 2
+
 lemma cardinalitySlackPenalty_def (A K : ℝ) (x : ι → ℝ) (s : ℝ) :
     cardinalitySlackPenalty A K x s = A * ((∑ i, x i) + s - K) ^ 2 := rfl
+
 @[simp, grind =] lemma cardinalitySlackPenalty_apply (A K : ℝ) (x : ι → ℝ) (s : ℝ) :
     cardinalitySlackPenalty A K x s = A * ((∑ i, x i) + s - K) ^ 2 := rfl
 
 /-- Direct quadratic cardinality penalty `A * ((∑ i, x i) - K)^2` enforcing `∑ i, x i = K`. -/
 def directCardinalityPenalty (A K : ℝ) (x : ι → ℝ) : ℝ := A * ((∑ i, x i) - K) ^ 2
+
 lemma directCardinalityPenalty_def (A K : ℝ) (x : ι → ℝ) :
     directCardinalityPenalty A K x = A * ((∑ i, x i) - K) ^ 2 := rfl
+
 @[simp, grind =] lemma directCardinalityPenalty_apply (A K : ℝ) (x : ι → ℝ) :
     directCardinalityPenalty A K x = A * ((∑ i, x i) - K) ^ 2 := rfl
 
 /-- Unweighted sum of squared slack residuals `∑ i, (x i - α i + s i)^2`. -/
 def slackPenaltySq (x α s : ι → ℝ) : ℝ := ∑ i, (x i - α i + s i) ^ 2
+
 lemma slackPenaltySq_def (x α s : ι → ℝ) :
     slackPenaltySq x α s = ∑ i, (x i - α i + s i) ^ 2 := rfl
+
 @[simp, grind =] lemma slackPenaltySq_apply (x α s : ι → ℝ) :
     slackPenaltySq x α s = ∑ i, (x i - α i + s i) ^ 2 := rfl
 
 /-- Scalar-weighted quadratic slack penalty `β * slackPenaltySq x α s`. -/
 def scalarSlackPenalty (β : ℝ) (x α s : ι → ℝ) : ℝ := β * slackPenaltySq x α s
+
 lemma scalarSlackPenalty_def (β : ℝ) (x α s : ι → ℝ) :
     scalarSlackPenalty β x α s = β * slackPenaltySq x α s := rfl
+
 @[simp, grind =] lemma scalarSlackPenalty_apply (β : ℝ) (x α s : ι → ℝ) :
     scalarSlackPenalty β x α s = β * ∑ i, (x i - α i + s i) ^ 2 := rfl
 
 /-- Coordinatewise-weighted quadratic slack penalty `∑ i, β i * (x i - α i + s i)^2`. -/
 def vectorSlackPenalty (β : ι → ℝ) (x α s : ι → ℝ) : ℝ := ∑ i, β i * (x i - α i + s i) ^ 2
+
 lemma vectorSlackPenalty_def (β : ι → ℝ) (x α s : ι → ℝ) :
     vectorSlackPenalty β x α s = ∑ i, β i * (x i - α i + s i) ^ 2 := rfl
+
 @[simp, grind =] lemma vectorSlackPenalty_apply (β : ι → ℝ) (x α s : ι → ℝ) :
     vectorSlackPenalty β x α s = ∑ i, β i * (x i - α i + s i) ^ 2 := rfl
 
@@ -671,8 +710,10 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Spin-spin quadratic Ising coupling term `(zᵀ A z) / 4`. -/
 noncomputable def isingZZTerm (A : Matrix ι ι ℝ) (z : ι → ℝ) : ℝ := (z ⬝ᵥ A *ᵥ z) / 4
+
 lemma isingZZTerm_def (A : Matrix ι ι ℝ) (z : ι → ℝ) :
     isingZZTerm A z = (z ⬝ᵥ A *ᵥ z) / 4 := rfl
+
 @[simp, grind =] lemma isingZZTerm_apply (A : Matrix ι ι ℝ) (z : ι → ℝ) :
     isingZZTerm A z = (z ⬝ᵥ A *ᵥ z) / 4 := rfl
 
@@ -687,16 +728,20 @@ theorem isingZZTerm_eq_sum (A : Matrix ι ι ℝ) (z : ι → ℝ) :
 `quboObj A b c x + vectorSlackPenalty β x α s`. -/
 noncomputable def isingZFieldCoeff (A : Matrix ι ι ℝ) (b β α s : ι → ℝ) (i : ι) : ℝ :=
   -((∑ j, A i j) / 2 + b i / 2 + β i * (2⁻¹ - α i + s i))
+
 lemma isingZFieldCoeff_def (A : Matrix ι ι ℝ) (b β α s : ι → ℝ) (i : ι) :
     isingZFieldCoeff A b β α s i = -((∑ j, A i j) / 2 + b i / 2 + β i * (2⁻¹ - α i + s i)) := rfl
+
 @[simp, grind =] lemma isingZFieldCoeff_apply (A : Matrix ι ι ℝ) (b β α s : ι → ℝ) (i : ι) :
     isingZFieldCoeff A b β α s i = -((∑ j, A i j) / 2 + b i / 2 + β i * (2⁻¹ - α i + s i)) := rfl
 
 /-- Linear Ising magnetic-field term `∑ i, isingZFieldCoeff A b β α s i * z i`. -/
 noncomputable def isingZFieldTerm (A : Matrix ι ι ℝ) (b β α s z : ι → ℝ) : ℝ :=
   ∑ i, isingZFieldCoeff A b β α s i * z i
+
 lemma isingZFieldTerm_def (A : Matrix ι ι ℝ) (b β α s z : ι → ℝ) :
     isingZFieldTerm A b β α s z = ∑ i, isingZFieldCoeff A b β α s i * z i := rfl
+
 @[simp, grind =] lemma isingZFieldTerm_apply (A : Matrix ι ι ℝ) (b β α s z : ι → ℝ) :
     isingZFieldTerm A b β α s z =
       ∑ i, -(((∑ j, A i j) / 2 + b i / 2 + β i * (2⁻¹ - α i + s i)) * z i) :=
@@ -704,7 +749,9 @@ lemma isingZFieldTerm_def (A : Matrix ι ι ℝ) (b β α s z : ι → ℝ) :
 
 /-- Pure quadratic spin-square term `(∑ i, β i * z i ^ 2) / 4` from the diagonal slack penalty. -/
 noncomputable def isingZSqTerm (β z : ι → ℝ) : ℝ := (∑ i, β i * z i ^ 2) / 4
+
 lemma isingZSqTerm_def (β z : ι → ℝ) : isingZSqTerm β z = (∑ i, β i * z i ^ 2) / 4 := rfl
+
 @[simp, grind =] lemma isingZSqTerm_apply (β z : ι → ℝ) :
     isingZSqTerm β z = (∑ i, β i * z i ^ 2) / 4 := rfl
 
@@ -717,9 +764,11 @@ theorem isingZSqTerm_of_isIsingSpinVec (β : ι → ℝ) {z : ι → ℝ} (hz : 
 /-- Constant offset in the 4-term Ising expansion of `quboObj + vectorSlackPenalty`. -/
 noncomputable def isingConstTerm (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (β α s : ι → ℝ) : ℝ :=
   (∑ i, ∑ j, A i j) / 4 + (∑ i, b i) / 2 + c + ∑ i, β i * (2⁻¹ - α i + s i) ^ 2
+
 lemma isingConstTerm_def (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (β α s : ι → ℝ) :
     isingConstTerm A b c β α s =
       (∑ i, ∑ j, A i j) / 4 + (∑ i, b i) / 2 + c + ∑ i, β i * (2⁻¹ - α i + s i) ^ 2 := rfl
+
 @[simp, grind =] lemma isingConstTerm_apply (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ)
     (β α s : ι → ℝ) : isingConstTerm A b c β α s =
       (∑ i, ∑ j, A i j) / 4 + (∑ i, b i) / 2 + c + ∑ i, β i * (2⁻¹ - α i + s i) ^ 2 := rfl
@@ -728,8 +777,10 @@ lemma isingConstTerm_def (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (β �
 noncomputable def isingThreeTermConst (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ)
     (β α s : ι → ℝ) : ℝ :=
   isingConstTerm A b c β α s + (∑ i, β i) / 4
+
 lemma isingThreeTermConst_def (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) (β α s : ι → ℝ) :
     isingThreeTermConst A b c β α s = isingConstTerm A b c β α s + (∑ i, β i) / 4 := rfl
+
 @[simp, grind =] lemma isingThreeTermConst_apply (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ)
     (β α s : ι → ℝ) : isingThreeTermConst A b c β α s =
       (∑ i, ∑ j, A i j) / 4 + (∑ i, b i) / 2 + c + ∑ i, β i * (2⁻¹ - α i + s i) ^ 2 +

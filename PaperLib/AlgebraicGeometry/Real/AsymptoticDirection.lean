@@ -49,24 +49,34 @@ section ProjectiveLine
 
 /-- The planar projective direction corresponding to the line `y = α * x`. -/
 def slopeDir (α : ℝ) : ℙ ℝ (ℝ × ℝ) := Projectivization.mk ℝ (1, α) (by simp)
+
 /-- The horizontal `x`-axis direction (`y = 0`). -/
 def xAxisDir : ℙ ℝ (ℝ × ℝ) := slopeDir 0
+
 /-- The vertical `y`-axis direction (`x = 0`). -/
 def yAxisDir : ℙ ℝ (ℝ × ℝ) := Projectivization.mk ℝ (0, 1) (by simp)
+
 /-- The planar projective direction corresponding to the line `x = β * y`. -/
 def invSlopeDir (β : ℝ) : ℙ ℝ (ℝ × ℝ) := Projectivization.mk ℝ (β, 1) (by simp)
 
 theorem slopeDir_def (α : ℝ) : slopeDir α = Projectivization.mk ℝ (1, α) (by simp) := rfl
+
 theorem xAxisDir_def : xAxisDir = slopeDir 0 := rfl
+
 theorem yAxisDir_def : yAxisDir = Projectivization.mk ℝ (0, 1) (by simp) := rfl
+
 theorem invSlopeDir_def (β : ℝ) : invSlopeDir β = Projectivization.mk ℝ (β, 1) (by simp) := rfl
+
 @[simp, grind =] theorem invSlopeDir_zero : invSlopeDir 0 = yAxisDir := rfl
+
 theorem mk_eq_slopeDir {v : ℝ × ℝ} (hv : v ≠ 0) (hv1 : v.1 ≠ 0) :
     Projectivization.mk ℝ v hv = slopeDir (v.2 / v.1) :=
   (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).mpr ⟨v.1, by ext <;> simp [mul_div_cancel₀ _ hv1]⟩
+
 theorem mk_eq_yAxisDir {v : ℝ × ℝ} (hv : v ≠ 0) (hv1 : v.1 = 0) :
     Projectivization.mk ℝ v hv = yAxisDir :=
   (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).mpr ⟨v.2, by ext <;> simp [hv1]⟩
+
 theorem mk_eq_invSlopeDir {v : ℝ × ℝ} (hv : v ≠ 0) (hv2 : v.2 ≠ 0) :
     Projectivization.mk ℝ v hv = invSlopeDir (v.1 / v.2) :=
   (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).mpr ⟨v.2, by ext <;> simp [mul_div_cancel₀ _ hv2]⟩
@@ -86,16 +96,22 @@ def projLineEquivOption : ℙ ℝ (ℝ × ℝ) ≃ Option ℝ where
     rw [Projectivization.lift_mk]
     by_cases h1 : v.1 = 0 <;> simp [h1, mk_eq_yAxisDir, mk_eq_slopeDir]
   right_inv o := by cases o <;> simp [yAxisDir_def, slopeDir_def]
+
 @[simp, grind =] theorem projLineEquivOption_slopeDir (α : ℝ) :
     projLineEquivOption (slopeDir α) = some α := by simp [projLineEquivOption, slopeDir_def]
+
 @[simp, grind =] theorem projLineEquivOption_yAxisDir :
     projLineEquivOption yAxisDir = none := by simp [projLineEquivOption, yAxisDir_def]
+
 @[simp, grind =] theorem projLineEquivOption_xAxisDir :
     projLineEquivOption xAxisDir = some 0 := projLineEquivOption_slopeDir 0
+
 @[simp, grind =] theorem projLineEquivOption_symm_some (α : ℝ) :
     projLineEquivOption.symm (some α) = slopeDir α := rfl
+
 @[simp, grind =] theorem projLineEquivOption_symm_none :
     projLineEquivOption.symm none = yAxisDir := rfl
+
 /-- The coordinate-swap involution `ℙ ℝ (ℝ × ℝ) ≃ ℙ ℝ (ℝ × ℝ)` induced by `(x, y) ↦ (y, x)`. -/
 def swapDir : ℙ ℝ (ℝ × ℝ) ≃ ℙ ℝ (ℝ × ℝ) where
   toFun := Projectivization.map
@@ -104,39 +120,58 @@ def swapDir : ℙ ℝ (ℝ × ℝ) ≃ ℙ ℝ (ℝ × ℝ) where
     (LinearEquiv.prodComm ℝ ℝ ℝ).toLinearMap (LinearEquiv.prodComm ℝ ℝ ℝ).injective
   left_inv d := Projectivization.ind (fun _ _ ↦ by simp [Projectivization.map_mk]) d
   right_inv d := Projectivization.ind (fun _ _ ↦ by simp [Projectivization.map_mk]) d
+
 theorem swapDir_mk (v : ℝ × ℝ) (hv : v ≠ 0) : swapDir (Projectivization.mk ℝ v hv) =
     Projectivization.mk ℝ v.swap (fun h ↦ hv (Prod.swap_injective (by simpa using h))) := rfl
+
 @[simp, grind =] theorem swapDir_slopeDir (α : ℝ) : swapDir (slopeDir α) = invSlopeDir α := rfl
+
 @[simp, grind =] theorem swapDir_invSlopeDir (β : ℝ) : swapDir (invSlopeDir β) = slopeDir β := rfl
+
 @[simp, grind =] theorem swapDir_yAxisDir : swapDir yAxisDir = slopeDir 0 := rfl
+
 @[simp, grind =] theorem swapDir_xAxisDir : swapDir xAxisDir = yAxisDir := rfl
+
 @[simp, grind =] theorem swapDir_swapDir (d : ℙ ℝ (ℝ × ℝ)) : swapDir (swapDir d) = d :=
   swapDir.left_inv d
+
 @[simp, grind =] theorem swapDir_symm : swapDir.symm = swapDir := rfl
+
 theorem invSlopeDir_eq_slopeDir_inv {β : ℝ} (hβ : β ≠ 0) : invSlopeDir β = slopeDir β⁻¹ :=
   (Projectivization.mk_eq_mk_iff' ℝ _ _ _ _).mpr ⟨β, by ext <;> simp [hβ]⟩
+
 theorem slopeDir_eq_invSlopeDir_inv {α : ℝ} (hα : α ≠ 0) : slopeDir α = invSlopeDir α⁻¹ := by
   rw [invSlopeDir_eq_slopeDir_inv (inv_ne_zero hα), inv_inv]
+
 theorem swapDir_slopeDir_eq_of_ne_zero {α : ℝ} (hα : α ≠ 0) :
     swapDir (slopeDir α) = slopeDir α⁻¹ := by rw [swapDir_slopeDir, invSlopeDir_eq_slopeDir_inv hα]
+
 /-- `slopeDir` is injective on `ℝ`. -/
 theorem slopeDir_injective : Function.Injective slopeDir := fun _ _ h ↦
   Option.some.inj (by simpa using congrArg projLineEquivOption h)
+
 /-- `invSlopeDir` is injective on `ℝ`. -/
 theorem invSlopeDir_injective : Function.Injective invSlopeDir := fun _ _ h ↦
   slopeDir_injective (by simpa using congrArg swapDir h)
+
 @[simp, grind =] theorem slopeDir_eq_iff {α β : ℝ} : slopeDir α = slopeDir β ↔ α = β :=
   slopeDir_injective.eq_iff
+
 @[simp, grind =] theorem invSlopeDir_eq_iff {α β : ℝ} : invSlopeDir α = invSlopeDir β ↔ α = β :=
   invSlopeDir_injective.eq_iff
+
 @[simp] theorem slopeDir_ne_yAxisDir (α : ℝ) : slopeDir α ≠ yAxisDir := fun h ↦ by
   simpa using congrArg projLineEquivOption h
+
 @[simp] theorem yAxisDir_ne_slopeDir (α : ℝ) : yAxisDir ≠ slopeDir α :=
   (slopeDir_ne_yAxisDir α).symm
+
 @[simp, grind =] theorem invSlopeDir_eq_yAxisDir_iff {β : ℝ} :
     invSlopeDir β = yAxisDir ↔ β = 0 := by rw [← invSlopeDir_zero, invSlopeDir_eq_iff]
+
 @[simp] theorem invSlopeDir_ne_xAxisDir (β : ℝ) : invSlopeDir β ≠ xAxisDir := fun h ↦
   slopeDir_ne_yAxisDir β (by simpa using congrArg swapDir h)
+
 @[simp] theorem xAxisDir_ne_invSlopeDir (β : ℝ) : xAxisDir ≠ invSlopeDir β :=
   (invSlopeDir_ne_xAxisDir β).symm
 
@@ -144,6 +179,7 @@ theorem invSlopeDir_injective : Function.Injective invSlopeDir := fun _ _ h ↦
 theorem eq_slopeDir_or_yAxisDir (d : ℙ ℝ (ℝ × ℝ)) : (∃ α : ℝ, d = slopeDir α) ∨ d = yAxisDir :=
   Projectivization.ind (fun v hv ↦ if h1 : v.1 = 0 then Or.inr (mk_eq_yAxisDir hv h1) else
     Or.inl ⟨v.2 / v.1, mk_eq_slopeDir hv h1⟩) d
+
 /-- Every point of `ℙ ℝ (ℝ × ℝ)` is either `invSlopeDir β` for a unique `β : ℝ` or `xAxisDir`. -/
 theorem eq_invSlopeDir_or_xAxisDir (d : ℙ ℝ (ℝ × ℝ)) :
     (∃ β : ℝ, d = invSlopeDir β) ∨ d = xAxisDir := by
@@ -153,21 +189,29 @@ theorem eq_invSlopeDir_or_xAxisDir (d : ℙ ℝ (ℝ × ℝ)) :
 
 @[fun_prop] theorem continuous_slopeDir : Continuous slopeDir :=
   Projectivization.continuous_mk (continuous_const.prodMk continuous_id) (by simp)
+
 @[fun_prop] theorem continuous_invSlopeDir : Continuous invSlopeDir :=
   Projectivization.continuous_mk (continuous_id.prodMk continuous_const) (by simp)
+
 @[fun_prop] theorem continuous_swapDir : Continuous swapDir :=
   Projectivization.continuous_map (LinearEquiv.prodComm ℝ ℝ ℝ).injective continuous_swap
 
 /-- Canonical direction vector: `(1, α)` for `slopeDir α`, `(0, 1)` for `yAxisDir`. -/
 def dirVec (d : ℙ ℝ (ℝ × ℝ)) : ℝ × ℝ :=
   match projLineEquivOption d with | some α => (1, α) | none => (0, 1)
+
 theorem dirVec_def (d : ℙ ℝ (ℝ × ℝ)) :
     dirVec d = match projLineEquivOption d with | some α => (1, α) | none => (0, 1) := rfl
+
 @[simp, grind =] theorem dirVec_slopeDir (α : ℝ) : dirVec (slopeDir α) = (1, α) := by simp [dirVec]
+
 @[simp, grind =] theorem dirVec_yAxisDir : dirVec yAxisDir = (0, 1) := by simp [dirVec]
+
 @[simp, grind =] theorem dirVec_xAxisDir : dirVec xAxisDir = (1, 0) := dirVec_slopeDir 0
+
 theorem dirVec_ne_zero (d : ℙ ℝ (ℝ × ℝ)) : dirVec d ≠ 0 := by
   rcases eq_slopeDir_or_yAxisDir d with ⟨α, rfl⟩ | rfl <;> simp
+
 @[simp] theorem mk_dirVec (d : ℙ ℝ (ℝ × ℝ)) :
     Projectivization.mk ℝ (dirVec d) (dirVec_ne_zero d) = d := by
   rcases eq_slopeDir_or_yAxisDir d with ⟨α, rfl⟩ | rfl
@@ -176,35 +220,49 @@ theorem dirVec_ne_zero (d : ℙ ℝ (ℝ × ℝ)) : dirVec d ≠ 0 := by
 
 /-- The closed ray `{t • dirVec d | t ≥ 0}` in `ℝ × ℝ` generated by a direction `d`. -/
 def dirRay (d : ℙ ℝ (ℝ × ℝ)) : Set (ℝ × ℝ) := {z | ∃ t : ℝ, 0 ≤ t ∧ z = t • dirVec d}
+
 theorem dirRay_def (d : ℙ ℝ (ℝ × ℝ)) :
     dirRay d = {z | ∃ t : ℝ, 0 ≤ t ∧ z = t • dirVec d} := rfl
+
 @[simp, grind =] theorem mem_dirRay_iff {d : ℙ ℝ (ℝ × ℝ)} {z : ℝ × ℝ} :
     z ∈ dirRay d ↔ ∃ t : ℝ, 0 ≤ t ∧ z = t • dirVec d := Iff.rfl
+
 theorem smul_dirVec_mem_dirRay {d : ℙ ℝ (ℝ × ℝ)} {t : ℝ} (ht : 0 ≤ t) :
     t • dirVec d ∈ dirRay d := ⟨t, ht, rfl⟩
+
 theorem zero_mem_dirRay (d : ℙ ℝ (ℝ × ℝ)) : (0 : ℝ × ℝ) ∈ dirRay d :=
   ⟨0, le_rfl, (zero_smul ℝ (dirVec d)).symm⟩
 
 /-- Closed horizontal double cone `{(x, y) ∈ ℝ² | |y| ≤ c * |x|}`. -/
 def horizDoubleCone (c : ℝ) : Set (ℝ × ℝ) := {z | |z.2| ≤ c * |z.1|}
+
 /-- Closed vertical double cone `{(x, y) ∈ ℝ² | |x| ≤ c * |y|}`. -/
 def vertDoubleCone (c : ℝ) : Set (ℝ × ℝ) := {z | |z.1| ≤ c * |z.2|}
+
 theorem horizDoubleCone_def (c : ℝ) : horizDoubleCone c = {z | |z.2| ≤ c * |z.1|} := rfl
+
 theorem vertDoubleCone_def (c : ℝ) : vertDoubleCone c = {z | |z.1| ≤ c * |z.2|} := rfl
+
 @[simp, grind =] theorem mem_horizDoubleCone_iff {c : ℝ} {z : ℝ × ℝ} :
     z ∈ horizDoubleCone c ↔ |z.2| ≤ c * |z.1| := Iff.rfl
+
 @[simp, grind =] theorem mem_vertDoubleCone_iff {c : ℝ} {z : ℝ × ℝ} :
     z ∈ vertDoubleCone c ↔ |z.1| ≤ c * |z.2| := Iff.rfl
+
 theorem horizDoubleCone_mono {c₁ c₂ : ℝ} (h : c₁ ≤ c₂) : horizDoubleCone c₁ ⊆ horizDoubleCone c₂ :=
   fun _ hz ↦ hz.trans (mul_le_mul_of_nonneg_right h (abs_nonneg _))
+
 theorem vertDoubleCone_mono {c₁ c₂ : ℝ} (h : c₁ ≤ c₂) : vertDoubleCone c₁ ⊆ vertDoubleCone c₂ :=
   fun _ hz ↦ hz.trans (mul_le_mul_of_nonneg_right h (abs_nonneg _))
+
 @[simp] theorem image_swap_horizDoubleCone (c : ℝ) :
     Prod.swap '' horizDoubleCone c = vertDoubleCone c := by
   ext ⟨x, y⟩; exact ⟨by rintro ⟨⟨a, b⟩, hab, h⟩; cases h; exact hab, fun h ↦ ⟨(y, x), h, rfl⟩⟩
+
 @[simp] theorem image_swap_vertDoubleCone (c : ℝ) :
     Prod.swap '' vertDoubleCone c = horizDoubleCone c := by
   rw [← image_swap_horizDoubleCone, ← Set.image_comp]; simp
+
 theorem horizDoubleCone_union_vertDoubleCone_one :
     horizDoubleCone 1 ∪ vertDoubleCone 1 = Set.univ := by
   ext ⟨x, y⟩; simpa using le_total |y| |x|
@@ -224,20 +282,24 @@ def asymptoticDirections (A : Set (ℝ × ℝ)) : Set (ℙ ℝ (ℝ × ℝ)) :=
         Tendsto (fun m ↦ |p m|) atTop atTop ∧ Tendsto (fun m ↦ q m / p m) atTop (𝓝 α)
     | none => ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
         Tendsto (fun m ↦ |q m|) atTop atTop ∧ Tendsto (fun m ↦ p m / q m) atTop (𝓝 0)}
+
 theorem asymptoticDirections_def (A : Set (ℝ × ℝ)) :
     asymptoticDirections A = {d | match projLineEquivOption d with
       | some α => ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
           Tendsto (fun m ↦ |p m|) atTop atTop ∧ Tendsto (fun m ↦ q m / p m) atTop (𝓝 α)
       | none => ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
           Tendsto (fun m ↦ |q m|) atTop atTop ∧ Tendsto (fun m ↦ p m / q m) atTop (𝓝 0)} := rfl
+
 @[simp, grind =] theorem slopeDir_mem_asymptoticDirections_iff :
     slopeDir α ∈ asymptoticDirections A ↔ ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
       Tendsto (fun m ↦ |p m|) atTop atTop ∧ Tendsto (fun m ↦ q m / p m) atTop (𝓝 α) := by
   simp [asymptoticDirections]
+
 @[simp, grind =] theorem yAxisDir_mem_asymptoticDirections_iff :
     yAxisDir ∈ asymptoticDirections A ↔ ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
       Tendsto (fun m ↦ |q m|) atTop atTop ∧ Tendsto (fun m ↦ p m / q m) atTop (𝓝 0) := by
   simp [asymptoticDirections]
+
 private lemma tendsto_abs_and_inv_div_of_ne_zero {u v : ℕ → ℝ} {γ : ℝ} (hγ : γ ≠ 0)
     (hu : Tendsto (fun m ↦ |u m|) atTop atTop) (hdiv : Tendsto (fun m ↦ v m / u m) atTop (𝓝 γ)) :
     Tendsto (fun m ↦ |v m|) atTop atTop ∧ Tendsto (fun m ↦ u m / v m) atTop (𝓝 γ⁻¹) := by
@@ -246,6 +308,7 @@ private lemma tendsto_abs_and_inv_div_of_ne_zero {u v : ℕ → ℝ} {γ : ℝ} 
   refine tendsto_atTop_mono' atTop ?_ (hu.const_mul_atTop (half_pos (abs_pos.mpr hγ)))
   filter_upwards [hlo, hu.eventually (Ioi_mem_atTop 0)] with m hm hu0
   rwa [abs_div, le_div_iff₀ hu0] at hm
+
 /-- Three-way equivalence for nonzero finite asymptotic slopes `α ≠ 0`. -/
 theorem slopeDir_ne_zero_mem_asymptoticDirections_tfae (A : Set (ℝ × ℝ)) {α : ℝ} (hα : α ≠ 0) :
     List.TFAE
@@ -264,6 +327,7 @@ theorem slopeDir_ne_zero_mem_asymptoticDirections_tfae (A : Set (ℝ × ℝ)) {�
     have ⟨hp, hd'⟩ := tendsto_abs_and_inv_div_of_ne_zero (inv_ne_zero hα) hq hd
     exact ⟨p, q, hm, hp, by simpa [inv_inv] using hd'⟩
   tfae_finish
+
 @[simp, grind =] theorem invSlopeDir_mem_asymptoticDirections_iff :
     invSlopeDir β ∈ asymptoticDirections A ↔ ∃ p q : ℕ → ℝ, (∀ m, (p m, q m) ∈ A) ∧
       Tendsto (fun m ↦ |q m|) atTop atTop ∧ Tendsto (fun m ↦ p m / q m) atTop (𝓝 β) := by
@@ -272,6 +336,7 @@ theorem slopeDir_ne_zero_mem_asymptoticDirections_tfae (A : Set (ℝ × ℝ)) {�
   · rw [invSlopeDir_eq_slopeDir_inv hβ]
     have ht := (slopeDir_ne_zero_mem_asymptoticDirections_tfae A (inv_ne_zero hβ)).out 1 3
     rwa [inv_inv] at ht
+
 theorem asymptoticDirections_mono (h : A ⊆ B) :
     asymptoticDirections A ⊆ asymptoticDirections B := fun d hd ↦ by
   rcases eq_slopeDir_or_yAxisDir d with ⟨α, rfl⟩ | rfl
@@ -279,8 +344,10 @@ theorem asymptoticDirections_mono (h : A ⊆ B) :
     exact slopeDir_mem_asymptoticDirections_iff.mpr ⟨p, q, fun m ↦ h (hm m), hp, hd⟩
   · rcases yAxisDir_mem_asymptoticDirections_iff.mp hd with ⟨p, q, hm, hq, hd⟩
     exact yAxisDir_mem_asymptoticDirections_iff.mpr ⟨p, q, fun m ↦ h (hm m), hq, hd⟩
+
 @[simp] theorem asymptoticDirections_empty : asymptoticDirections ∅ = ∅ := by
   ext d; rcases eq_slopeDir_or_yAxisDir d with ⟨α, rfl⟩ | rfl <;> simp
+
 private lemma union_subseq {p q : ℕ → ℝ} (h : ∀ m, (p m, q m) ∈ A ∪ B) :
     (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ m, (p (φ m), q (φ m)) ∈ A) ∨
       (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ m, (p (φ m), q (φ m)) ∈ B) := by
@@ -288,6 +355,7 @@ private lemma union_subseq {p q : ℕ → ℝ} (h : ∀ m, (p m, q m) ∈ A ∪ 
   · exact Or.inl (extraction_of_frequently_atTop hA)
   · exact Or.inr <| extraction_of_frequently_atTop <| Eventually.frequently <|
       (Filter.not_frequently.mp hA).mono fun m hm ↦ (h m).resolve_left hm
+
 /-- Asymptotic directions distribute over binary union. -/
 @[simp] theorem asymptoticDirections_union (A B : Set (ℝ × ℝ)) :
     asymptoticDirections (A ∪ B) = asymptoticDirections A ∪ asymptoticDirections B := by
@@ -316,6 +384,7 @@ private lemma union_subseq {p q : ℕ → ℝ} (h : ∀ m, (p m, q m) ∈ A ∪ 
       yAxisDir_mem_asymptoticDirections_iff, invSlopeDir_mem_asymptoticDirections_iff] <;>
     exact ⟨fun ⟨p, q, hm, h1, h2⟩ ↦ ⟨q, p, fun m ↦ hmem.mp (hm m), h1, h2⟩,
       fun ⟨p, q, hm, h1, h2⟩ ↦ ⟨q, p, fun m ↦ hmem.mpr (hm m), h1, h2⟩⟩
+
 /-- A bounded planar set has no asymptotic directions. -/
 theorem asymptoticDirections_eq_empty_of_isBounded (hB : Bornology.IsBounded B) :
     asymptoticDirections B = ∅ := by
@@ -328,6 +397,7 @@ theorem asymptoticDirections_eq_empty_of_isBounded (hB : Bornology.IsBounded B) 
     exact hn (fun m ↦ by simpa [Real.norm_eq_abs] using (norm_fst_le _).trans (hC _ (hm m))) hp
   · rw [yAxisDir_mem_asymptoticDirections_iff]; rintro ⟨p, q, hm, hq, -⟩
     exact hn (fun m ↦ by simpa [Real.norm_eq_abs] using (norm_snd_le _).trans (hC _ (hm m))) hq
+
 /-- Removing a bounded subset preserves asymptotic directions. -/
 theorem asymptoticDirections_diff_of_isBounded (hB : Bornology.IsBounded B) :
     asymptoticDirections (A \ B) = asymptoticDirections A := by
@@ -335,6 +405,7 @@ theorem asymptoticDirections_diff_of_isBounded (hB : Bornology.IsBounded B) :
   have hmono := asymptoticDirections_mono (Set.subset_sdiff_union A B)
   rwa [asymptoticDirections_union, asymptoticDirections_eq_empty_of_isBounded hB,
     union_empty] at hmono
+
 private lemma asymptoticDirections_dirRay_slopeDir (α : ℝ) :
     asymptoticDirections (dirRay (slopeDir α)) = {slopeDir α} := by
   have hsnd : ∀ {x y : ℝ}, (x, y) ∈ dirRay (slopeDir α) → y = x * α := by
@@ -362,6 +433,7 @@ private lemma asymptoticDirections_dirRay_slopeDir (α : ℝ) :
       (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).congr fun _ ↦
         (abs_of_pos (by positivity)).symm,
       tendsto_const_nhds.congr fun _ ↦ (mul_div_cancel_left₀ α (by positivity)).symm⟩
+
 /-- The closed ray `dirRay d` has unique asymptotic direction `d`. -/
 @[simp] theorem asymptoticDirections_dirRay (d : ℙ ℝ (ℝ × ℝ)) :
     asymptoticDirections (dirRay d) = {d} := by
@@ -373,6 +445,7 @@ private lemma asymptoticDirections_dirRay_slopeDir (α : ℝ) :
       exact ⟨fun ⟨t, ht, hx, hy⟩ ↦ ⟨t, 0, ⟨t, ht, rfl, rfl⟩, hx.symm, hy.symm⟩,
         fun ⟨_, _, ⟨t, ht, rfl, rfl⟩, hx, hy⟩ ↦ ⟨t, ht, hx.symm, hy.symm⟩⟩
     rw [hswap, asymptoticDirections_image_swap, asymptoticDirections_dirRay_slopeDir]; simp
+
 /-- Bolzano–Weierstrass in a closed horizontal double cone: if `A ∩ horizDoubleCone c` is
 unbounded, it admits an asymptotic direction `slopeDir α` with `α ∈ [-c, c]`. -/
 theorem exists_mem_asymptoticDirections_horizDoubleCone
@@ -396,6 +469,7 @@ theorem exists_mem_asymptoticDirections_horizDoubleCone
     ⟨fun m ↦ (z (φ m)).1, fun m ↦ (z (φ m)).2, fun m ↦ hz_mem (φ m),
       (tendsto_atTop_mono (fun m ↦ (hx_gt m).le)
         (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)).comp hφ.tendsto_atTop, hlim⟩⟩
+
 /-- Bolzano–Weierstrass in a closed vertical double cone: if `A ∩ vertDoubleCone c` is unbounded,
 it admits an asymptotic direction `invSlopeDir β` with `β ∈ [-c, c]`. -/
 theorem exists_mem_asymptoticDirections_vertDoubleCone
@@ -409,6 +483,7 @@ theorem exists_mem_asymptoticDirections_vertDoubleCone
       rintro _ ⟨w, hw, rfl⟩; simpa [Prod.norm_def, max_comm] using hC w hw⟩
   obtain ⟨β, hβ, hdir⟩ := exists_mem_asymptoticDirections_horizDoubleCone hU'
   exact ⟨β, hβ, by rw [← heq, asymptoticDirections_image_swap]; exact ⟨slopeDir β, hdir, rfl⟩⟩
+
 /-- A planar set `A ⊆ ℝ × ℝ` is bounded if and only if it has no asymptotic directions. -/
 theorem asymptoticDirections_eq_empty_iff_isBounded (A : Set (ℝ × ℝ)) :
     asymptoticDirections A = ∅ ↔ Bornology.IsBounded A := by
@@ -421,6 +496,7 @@ theorem asymptoticDirections_eq_empty_iff_isBounded (A : Set (ℝ × ℝ)) :
     exact Set.notMem_empty _ (h ▸ asymptoticDirections_mono inter_subset_left hβ)
   · obtain ⟨α, -, hα⟩ := exists_mem_asymptoticDirections_horizDoubleCone hH
     exact Set.notMem_empty _ (h ▸ asymptoticDirections_mono inter_subset_left hα)
+
 /-- If two planar sets have disjoint asymptotic direction sets, their intersection is bounded. -/
 theorem isBounded_inter_of_disjoint_asymptoticDirections
     (h : Disjoint (asymptoticDirections A) (asymptoticDirections B)) :
@@ -428,6 +504,7 @@ theorem isBounded_inter_of_disjoint_asymptoticDirections
   rw [← asymptoticDirections_eq_empty_iff_isBounded]; ext d
   exact ⟨fun hd ↦ Set.disjoint_left.mp h (asymptoticDirections_mono inter_subset_left hd)
     (asymptoticDirections_mono inter_subset_right hd), False.elim⟩
+
 /-- If two planar sets have disjoint asymptotic direction sets, their intersection lies inside a
 closed Euclidean disk `{x² + y² ≤ R²}` of positive radius `R`. -/
 theorem exists_radius_sq_le_of_disjoint_asymptoticDirections
@@ -447,36 +524,52 @@ end AsymptoticDirections
 section PlaneCurves
 /-- Evaluation of a bivariate real polynomial `P : MvPolynomial (Fin 2) ℝ` at `z : ℝ × ℝ`. -/
 def planeEval (P : MvPolynomial (Fin 2) ℝ) (z : ℝ × ℝ) : ℝ := MvPolynomial.eval ![z.1, z.2] P
+
 /-- Zero locus `{(x, y) ∈ ℝ² | P(x, y) = 0}` of a bivariate real polynomial `P`. -/
 def planeZeroLocus (P : MvPolynomial (Fin 2) ℝ) : Set (ℝ × ℝ) := {z | planeEval P z = 0}
 
 section PlaneEvalAPI
 variable (P Q : MvPolynomial (Fin 2) ℝ)
 theorem planeEval_def (z : ℝ × ℝ) : planeEval P z = MvPolynomial.eval ![z.1, z.2] P := rfl
+
 theorem planeZeroLocus_def : planeZeroLocus P = {z | planeEval P z = 0} := rfl
+
 @[simp, grind =] theorem mem_planeZeroLocus_iff {P : MvPolynomial (Fin 2) ℝ} {z : ℝ × ℝ} :
     z ∈ planeZeroLocus P ↔ planeEval P z = 0 := Iff.rfl
+
 @[simp] theorem planeEval_zero (z) : planeEval 0 z = 0 := map_zero _
+
 @[simp] theorem planeEval_one (z) : planeEval 1 z = 1 := map_one _
+
 @[simp] theorem planeEval_C (r) (z) : planeEval (MvPolynomial.C r) z = r := MvPolynomial.eval_C _
+
 @[simp] theorem planeEval_X_zero (z) : planeEval (MvPolynomial.X 0) z = z.1 := by simp [planeEval]
+
 @[simp] theorem planeEval_X_one (z) : planeEval (MvPolynomial.X 1) z = z.2 := by simp [planeEval]
+
 @[simp] theorem planeEval_add (z) : planeEval (P + Q) z = planeEval P z + planeEval Q z :=
   map_add _ P Q
+
 @[simp] theorem planeEval_sub (z) : planeEval (P - Q) z = planeEval P z - planeEval Q z :=
   map_sub _ P Q
+
 @[simp] theorem planeEval_neg (z) : planeEval (-P) z = -planeEval P z := map_neg _ P
+
 @[simp] theorem planeEval_mul (z) : planeEval (P * Q) z = planeEval P z * planeEval Q z :=
   map_mul _ P Q
+
 @[simp] theorem planeEval_pow (n : ℕ) (z) : planeEval (P ^ n) z = planeEval P z ^ n := map_pow _ P n
+
 @[simp] theorem planeEval_sum {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℝ) (z) :
     planeEval (∑ i ∈ s, f i) z = ∑ i ∈ s, planeEval (f i) z := map_sum _ f s
+
 theorem planeEval_smul_of_isHomogeneous {P : MvPolynomial (Fin 2) ℝ} {d : ℕ}
     (hP : P.IsHomogeneous d) (t : ℝ) (z : ℝ × ℝ) :
     planeEval P (t • z) = t ^ d * planeEval P z := by
   have hvec : ![t * z.1, t * z.2] = t • ![z.1, z.2] := by ext i; fin_cases i <;> simp
   change MvPolynomial.eval ![t * z.1, t * z.2] P = t ^ d * MvPolynomial.eval ![z.1, z.2] P
   rw [hvec, hP.eval_smul]
+
 @[fun_prop] theorem continuous_planeEval : Continuous (planeEval P) :=
   (MvPolynomial.continuous_eval P).comp <| continuous_pi fun i ↦ by
     fin_cases i; exacts [continuous_fst, continuous_snd]
@@ -514,22 +607,27 @@ private lemma eval_topHomog_eq_zero_of_tendsto_smul (P : MvPolynomial (Fin 2) �
     ← mul_assoc]; congr 1
   rw [inv_pow]; field_simp [abs_pos.mp hum]
   rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))]
+
 private def dehomogSlice : MvPolynomial (Fin 2) ℝ →ₐ[ℝ] Polynomial ℝ :=
   MvPolynomial.aeval ![1, Polynomial.X]
+
 private lemma dehomogSlice_eval (H : MvPolynomial (Fin 2) ℝ) (α : ℝ) :
     (dehomogSlice H).eval α = planeEval H (1, α) :=
   RingHom.congr_fun (show (Polynomial.evalRingHom α).comp dehomogSlice.toRingHom =
     MvPolynomial.eval ![1, α] from MvPolynomial.ringHom_ext (fun _ ↦ by simp [dehomogSlice])
       (fun i ↦ by fin_cases i <;> simp [dehomogSlice])) H
+
 private lemma fin2_deg_eq {H : MvPolynomial (Fin 2) ℝ} {d : ℕ} (hH : H.IsHomogeneous d)
     {s : Fin 2 →₀ ℕ} (hs : s ∈ H.support) : s 0 + s 1 = d := by
   simpa [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_two] using
     hH (MvPolynomial.mem_support_iff.mp hs)
+
 private lemma sum_ite_coeff (H : MvPolynomial (Fin 2) ℝ) (s₀ : Fin 2 →₀ ℕ) :
     (∑ s ∈ H.support, if s = s₀ then H.coeff s else 0) = H.coeff s₀ := by
   rw [Finset.sum_ite_eq']; split_ifs with h
   · rfl
   · exact (MvPolynomial.notMem_support_iff.mp h).symm
+
 private lemma coeff_dehomogSlice_of_isHomogeneous {H : MvPolynomial (Fin 2) ℝ} {d : ℕ}
     (hH : H.IsHomogeneous d) (k : ℕ) : (dehomogSlice H).coeff k =
       if k ≤ d then H.coeff (Finsupp.single 0 (d - k) + Finsupp.single 1 k) else 0 := by
@@ -548,6 +646,7 @@ private lemma coeff_dehomogSlice_of_isHomogeneous {H : MvPolynomial (Fin 2) ℝ}
       ext i; fin_cases i <;> simp [s₀, h1]; omega, fun h ↦ by simp [h, s₀]⟩]
   · exact Finset.sum_eq_zero fun s hs ↦ by
       have := fin2_deg_eq hH hs; simp [show s 1 ≠ k by omega]
+
 private lemma dehomogSlice_ne_zero {H : MvPolynomial (Fin 2) ℝ} {d : ℕ}
     (hH : H.IsHomogeneous d) (h0 : H ≠ 0) : dehomogSlice H ≠ 0 := by
   obtain ⟨s, hs⟩ := MvPolynomial.support_nonempty.mpr h0
@@ -558,10 +657,12 @@ private lemma dehomogSlice_ne_zero {H : MvPolynomial (Fin 2) ℝ} {d : ℕ}
   exact MvPolynomial.mem_support_iff.mp hs <|
     (show Finsupp.single 0 (d - s 1) + Finsupp.single 1 (s 1) = s by
       ext i; fin_cases i <;> simp; omega) ▸ hc
+
 private lemma natDegree_dehomogSlice_le {H : MvPolynomial (Fin 2) ℝ} {d : ℕ}
     (hH : H.IsHomogeneous d) : (dehomogSlice H).natDegree ≤ d :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
     rw [coeff_dehomogSlice_of_isHomogeneous hH]; simp [not_le.mpr hk]
+
 private lemma planeEval_zero_one_eq_coeff {H : MvPolynomial (Fin 2) ℝ} {d : ℕ}
     (hH : H.IsHomogeneous d) : planeEval H (0, 1) = (dehomogSlice H).coeff d := by
   rw [coeff_dehomogSlice_of_isHomogeneous hH]
@@ -589,6 +690,7 @@ theorem eval_topHomog_slope_eq_zero (hB : Bornology.IsBounded B) (hsub : A \ B �
   filter_upwards [hp.eventually (Ioi_mem_atTop 0)] with m hm
   rw [show p m • ((1 : ℝ), q m / p m) = (p m, q m) by
     ext <;> simp [mul_div_cancel₀ _ (abs_pos.mp hm)]]; exact hsub (hmem m)
+
 /-- If `yAxisDir` is an asymptotic direction of `A` lying in `planeZeroLocus P` outside a bounded
 set `B`, then the top homogeneous component of `P` vanishes at `(0, 1)`. -/
 theorem eval_topHomog_yAxis_eq_zero (hB : Bornology.IsBounded B) (hsub : A \ B ⊆ planeZeroLocus P)
@@ -600,6 +702,7 @@ theorem eval_topHomog_yAxis_eq_zero (hB : Bornology.IsBounded B) (hsub : A \ B �
   filter_upwards [hq.eventually (Ioi_mem_atTop 0)] with m hm
   rw [show q m • (p m / q m, (1 : ℝ)) = (p m, q m) by
     ext <;> simp [mul_div_cancel₀ _ (abs_pos.mp hm)]]; exact hsub (hmem m)
+
 private lemma slopeSet_finite_and_ncard_le (hP : P ≠ 0) (hB : Bornology.IsBounded B)
     (hsub : A \ B ⊆ planeZeroLocus P) : {α | slopeDir α ∈ asymptoticDirections A}.Finite ∧
       {α | slopeDir α ∈ asymptoticDirections A}.ncard ≤
@@ -615,6 +718,7 @@ private lemma slopeSet_finite_and_ncard_le (hP : P ≠ 0) (hB : Bornology.IsBoun
   refine ⟨(Finset.finite_toSet _).subset hS_sub,
     (Set.ncard_le_ncard hS_sub (Finset.finite_toSet _)).trans ?_⟩
   rw [Set.ncard_coe_finset]; exact (Multiset.toFinset_card_le _).trans (Polynomial.card_roots' _)
+
 /-- For a nonzero bivariate polynomial `P`, if `A \ B ⊆ planeZeroLocus P` with `B` bounded, then
 `asymptoticDirections A` is finite. -/
 theorem finite_asymptoticDirections_of_subset_planeZeroLocus (hP : P ≠ 0)
@@ -624,6 +728,7 @@ theorem finite_asymptoticDirections_of_subset_planeZeroLocus (hP : P ≠ 0)
     by rcases eq_slopeDir_or_yAxisDir d with ⟨α, rfl⟩ | rfl
        · exact Or.inr ⟨α, hd, rfl⟩
        · exact Or.inl rfl
+
 /-- **Total-degree bound on asymptotic directions**: for any nonzero `P : MvPolynomial (Fin 2) ℝ`
 and `A, B ⊆ ℝ × ℝ` with `B` bounded and `A \ B ⊆ planeZeroLocus P`, the number of asymptotic
 directions of `A` is at most `P.totalDegree`. -/
@@ -650,29 +755,35 @@ theorem ncard_asymptoticDirections_le_totalDegree (hP : P ≠ 0) (hB : Bornology
       ext e; rcases eq_slopeDir_or_yAxisDir e with ⟨α, rfl⟩ | rfl <;> simp [S, hy]
     rw [h_eq, Set.ncard_image_of_injective _ slopeDir_injective]
     exact hS_card.trans (natDegree_dehomogSlice_le hH_hom)
+
 /-- Extended cardinal version of `ncard_asymptoticDirections_le_totalDegree`. -/
 theorem encard_asymptoticDirections_le_totalDegree (hP : P ≠ 0) (hB : Bornology.IsBounded B)
     (hsub : A \ B ⊆ planeZeroLocus P) : (asymptoticDirections A).encard ≤ P.totalDegree := by
   rw [← (finite_asymptoticDirections_of_subset_planeZeroLocus hP hB hsub).cast_ncard_eq]
   exact_mod_cast ncard_asymptoticDirections_le_totalDegree hP hB hsub
+
 /-- Specialization of `eval_topHomog_slope_eq_zero` to `planeZeroLocus P`. -/
 theorem eval_topHomog_slope_eq_zero_of_planeZeroLocus {α : ℝ}
     (hα : slopeDir α ∈ asymptoticDirections (planeZeroLocus P)) :
     planeEval (P.homogeneousComponent P.totalDegree) (1, α) = 0 :=
   eval_topHomog_slope_eq_zero Bornology.isBounded_empty (by simp) hα
+
 /-- Specialization of `eval_topHomog_yAxis_eq_zero` to `planeZeroLocus P`. -/
 theorem eval_topHomog_yAxis_eq_zero_of_planeZeroLocus
     (hy : yAxisDir ∈ asymptoticDirections (planeZeroLocus P)) :
     planeEval (P.homogeneousComponent P.totalDegree) (0, 1) = 0 :=
   eval_topHomog_yAxis_eq_zero Bornology.isBounded_empty (by simp) hy
+
 /-- Specialization of `finite_asymptoticDirections_of_subset_planeZeroLocus`. -/
 theorem finite_asymptoticDirections_planeZeroLocus (hP : P ≠ 0) :
     (asymptoticDirections (planeZeroLocus P)).Finite :=
   finite_asymptoticDirections_of_subset_planeZeroLocus hP Bornology.isBounded_empty (by simp)
+
 /-- Specialization of `ncard_asymptoticDirections_le_totalDegree` to `planeZeroLocus P`. -/
 theorem ncard_asymptoticDirections_planeZeroLocus_le (hP : P ≠ 0) :
     (asymptoticDirections (planeZeroLocus P)).ncard ≤ P.totalDegree :=
   ncard_asymptoticDirections_le_totalDegree hP Bornology.isBounded_empty (by simp)
+
 /-- Specialization of `encard_asymptoticDirections_le_totalDegree` to `planeZeroLocus P`. -/
 theorem encard_asymptoticDirections_planeZeroLocus_le (hP : P ≠ 0) :
     (asymptoticDirections (planeZeroLocus P)).encard ≤ P.totalDegree :=
@@ -691,9 +802,11 @@ theorem asymptoticDirections_ray_two :
       smul_eq_mul, mul_one, Prod.mk.injEq]
     exact ⟨fun ⟨hx, hy⟩ ↦ ⟨x, hx, rfl, by linarith⟩, fun ⟨_, ht, h1, h2⟩ ↦ ⟨h1 ▸ ht, by linarith⟩⟩,
     asymptoticDirections_dirRay]
+
 theorem yAxisDir_notMem_asymptoticDirections_ray_two :
     yAxisDir ∉ asymptoticDirections {z : ℝ × ℝ | 0 ≤ z.1 ∧ z.2 = 2 * z.1} := by
   rw [asymptoticDirections_ray_two]; simp
+
 /-- Witness: the unit circle `{(x, y) | x² + y² = 1}` has empty asymptotic direction set. -/
 theorem asymptoticDirections_unitCircle :
     asymptoticDirections {z : ℝ × ℝ | z.1 ^ 2 + z.2 ^ 2 = 1} = ∅ := by
@@ -701,6 +814,7 @@ theorem asymptoticDirections_unitCircle :
   intro z (hz : z.1 ^ 2 + z.2 ^ 2 = 1); rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs]
   exact max_le (abs_le.mpr ⟨by nlinarith [sq_nonneg z.2], by nlinarith [sq_nonneg z.2]⟩)
     (abs_le.mpr ⟨by nlinarith [sq_nonneg z.1], by nlinarith [sq_nonneg z.1]⟩)
+
 /-- The polynomial `X₀² - X₁² - 1` defining the unit hyperbola has total degree `2`. -/
 theorem totalDegree_unitHyperbola_poly :
     ((MvPolynomial.X 0 ^ 2 - MvPolynomial.X 1 ^ 2 - 1 :
@@ -718,6 +832,7 @@ theorem totalDegree_unitHyperbola_poly :
           fun h ↦ by simpa using DFunLike.congr_fun h 0]
     exact (show 2 = (Finsupp.single (0 : Fin 2) 2).sum fun _ e ↦ e by simp).trans_le
       (MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr (by rw [hcoeff]; norm_num)))
+
 private lemma hyperbola_branch_mem (s : ℝ) (hs : s ^ 2 = 1) :
     slopeDir s ∈ asymptoticDirections {z : ℝ × ℝ | z.1 ^ 2 - z.2 ^ 2 = 1} := by
   rw [slopeDir_mem_asymptoticDirections_iff]
@@ -740,6 +855,7 @@ private lemma hyperbola_branch_mem (s : ℝ) (hs : s ^ 2 = 1) :
     exact hdiv.congr fun m ↦ by
       field_simp [show t m ≠ 0 by positivity, show t m + (t m)⁻¹ ≠ 0 by positivity,
         show 1 + ((t m)⁻¹) ^ 2 ≠ 0 by positivity]
+
 /-- Sharpness witness: the unit hyperbola `{(x, y) | x² - y² = 1}` has exact asymptotic direction
 set `{slopeDir 1, slopeDir (-1)}`. -/
 theorem asymptoticDirections_unitHyperbola :
@@ -760,6 +876,7 @@ theorem asymptoticDirections_unitHyperbola :
     · have h0 := eval_topHomog_yAxis_eq_zero_of_planeZeroLocus hd; rw [hhom] at h0; simp at h0
   · rcases (by simpa using hd : d = slopeDir 1 ∨ d = slopeDir (-1)) with rfl | rfl <;>
       exact hyperbola_branch_mem _ (by norm_num)
+
 /-- Sharpness witness: the unit hyperbola attains the total-degree bound with cardinality `2`. -/
 theorem ncard_asymptoticDirections_unitHyperbola :
     (asymptoticDirections {z : ℝ × ℝ | z.1 ^ 2 - z.2 ^ 2 = 1}).ncard = 2 := by

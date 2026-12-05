@@ -150,29 +150,35 @@ $W_1 / (W_1 \cap W_2)$ and $W_2 / (W_1 \cap W_2)$ are finite-dimensional over $K
 def IsCommensurable (W₁ W₂ : Submodule K K⸨X⸩) : Prop :=
   FiniteDimensional K (W₁ ⧸ (W₁ ⊓ W₂).comap W₁.subtype) ∧
     FiniteDimensional K (W₂ ⧸ (W₁ ⊓ W₂).comap W₂.subtype)
+
 /-- Logical equivalence characterizing `IsCommensurable W₁ W₂`. -/
 @[simp, grind =] theorem isCommensurable_iff {W₁ W₂ : Submodule K K⸨X⸩} :
     IsCommensurable W₁ W₂ ↔
       FiniteDimensional K (W₁ ⧸ (W₁ ⊓ W₂).comap W₁.subtype) ∧
         FiniteDimensional K (W₂ ⧸ (W₁ ⊓ W₂).comap W₂.subtype) := Iff.rfl
+
 /-- Every $K$-subspace of $K((X))$ is commensurable with itself. -/
 theorem isCommensurable_refl (W : Submodule K K⸨X⸩) : IsCommensurable W W := by
   have hsub : Subsingleton (W ⧸ (W ⊓ W).comap W.subtype) :=
     subsingleton_quotient_comap_of_le (le_inf le_rfl le_rfl)
   exact ⟨inferInstance, inferInstance⟩
+
 /-- Commensurability of $K$-subspaces of $K((X))$ is symmetric. -/
 theorem IsCommensurable.symm {W₁ W₂ : Submodule K K⸨X⸩} (h : IsCommensurable W₁ W₂) :
     IsCommensurable W₂ W₁ := by
   have h₁ := h.1; have h₂ := h.2
   exact ⟨LinearEquiv.finiteDimensional (Submodule.quotEquivOfEq _ _ (by rw [inf_comm])),
     LinearEquiv.finiteDimensional (Submodule.quotEquivOfEq _ _ (by rw [inf_comm]))⟩
+
 /-- Symmetric equivalence for `IsCommensurable`. -/
 theorem isCommensurable_comm {W₁ W₂ : Submodule K K⸨X⸩} :
     IsCommensurable W₁ W₂ ↔ IsCommensurable W₂ W₁ :=
   ⟨IsCommensurable.symm, IsCommensurable.symm⟩
+
 private lemma IsCommensurable.finiteDimensional_left {W₁ W₂ : Submodule K K⸨X⸩}
     (h : IsCommensurable W₁ W₂) : FiniteDimensional K (W₁ ⧸ W₂.comap W₁.subtype) := by
   have h₁ := h.1; exact LinearEquiv.finiteDimensional (quotComapInfLeftEquiv W₁ W₂)
+
 private lemma finiteDimensional_quotient_triple_inf {W₁ W₂ W₃ : Submodule K K⸨X⸩}
     (h₁₂ : FiniteDimensional K (W₁ ⧸ (W₁ ⊓ W₂).comap W₁.subtype))
     (h₂₃ : FiniteDimensional K (W₂ ⧸ W₃.comap W₂.subtype)) :
@@ -184,6 +190,7 @@ private lemma finiteDimensional_quotient_triple_inf {W₁ W₂ W₃ : Submodule 
     Submodule.quotEquivOfEq _ _ (by ext x; simp)
   exact finiteDimensional_quotient_comap_of_nested inf_le_left inf_le_left h₁₂
     (LinearEquiv.finiteDimensional e)
+
 /-- Commensurability of $K$-subspaces of $K((X))$ is transitive. -/
 theorem IsCommensurable.trans {W₁ W₂ W₃ : Submodule K K⸨X⸩}
     (h₁₂ : IsCommensurable W₁ W₂) (h₂₃ : IsCommensurable W₂ W₃) :
@@ -196,9 +203,11 @@ theorem IsCommensurable.trans {W₁ W₂ W₃ : Submodule K K⸨X⸩}
       (finiteDimensional_quotient_triple_inf h₂₃.symm.1 h₁₂.symm.finiteDimensional_left)
   exact ⟨LinearEquiv.finiteDimensional (quotComapInfLeftEquiv W₁ W₃).symm,
     LinearEquiv.finiteDimensional (quotComapInfRightEquiv W₁ W₃).symm⟩
+
 /-- `IsCommensurable` is an equivalence relation on $K$-subspaces of $K((X))$. -/
 theorem equivalence_isCommensurable : Equivalence (IsCommensurable (K := K)) :=
   ⟨isCommensurable_refl, IsCommensurable.symm, IsCommensurable.trans⟩
+
 /-- Difference of quotient `finrank`s
 $\dim_K(W_1 / (W_1 \cap W_2)) - \dim_K(W_2 / (W_1 \cap W_2)) \in \mathbb{Z}$ for arbitrary
 $K$-subspaces $W_1, W_2 \subseteq K((X))$, realizing their relative virtual dimension
@@ -206,11 +215,13 @@ $\dim_{\mathrm{rel}}(W_1, W_2)$ whenever `IsCommensurable W₁ W₂` holds. -/
 noncomputable def relDim (W₁ W₂ : Submodule K K⸨X⸩) : ℤ :=
   (Module.finrank K (W₁ ⧸ (W₁ ⊓ W₂).comap W₁.subtype) : ℤ) -
     (Module.finrank K (W₂ ⧸ (W₁ ⊓ W₂).comap W₂.subtype) : ℤ)
+
 /-- Explicit unfolding of `relDim` as the difference of quotient `finrank`s. -/
 lemma relDim_def (W₁ W₂ : Submodule K K⸨X⸩) :
     relDim W₁ W₂ =
       (Module.finrank K (W₁ ⧸ (W₁ ⊓ W₂).comap W₁.subtype) : ℤ) -
         (Module.finrank K (W₂ ⧸ (W₁ ⊓ W₂).comap W₂.subtype) : ℤ) := rfl
+
 private lemma relDim_eq_sub_of_le {W₁ W₂ N : Submodule K K⸨X⸩}
     (hN₁ : N ≤ W₁) (hN₂ : N ≤ W₂)
     (hfin₁ : FiniteDimensional K (W₁ ⧸ N.comap W₁.subtype))
@@ -223,6 +234,7 @@ private lemma relDim_eq_sub_of_le {W₁ W₂ N : Submodule K K⸨X⸩}
   have h2 := finrank_quotient_comap_add (le_inf hN₁ hN₂) (inf_le_right : W₁ ⊓ W₂ ≤ W₂) hfin₂
   refine ⟨⟨h1.1, h2.1⟩, ?_⟩
   rw [relDim_def, h1.2.2, h2.2.2]; omega
+
 /-- **Chasles cocycle law** for mutually commensurable $K$-subspaces of $K((X))$:
 $\dim_{\mathrm{rel}}(W_1, W_2) + \dim_{\mathrm{rel}}(W_2, W_3) = \dim_{\mathrm{rel}}(W_1, W_3)$. -/
 theorem IsCommensurable.relDim_add_relDim {W₁ W₂ W₃ : Submodule K K⸨X⸩}
@@ -262,16 +274,19 @@ integers $a \le b$ such that $U_b \subseteq W \subseteq U_a$. -/
 def IsSatoSubspace (W : Submodule K K⸨X⸩) : Prop :=
   ∃ a b : ℤ, a ≤ b ∧
     TauCeti.LaurentSeries.lattice K K b ≤ W ∧ W ≤ TauCeti.LaurentSeries.lattice K K a
+
 /-- Logical equivalence characterizing `IsSatoSubspace W` via $U_b \subseteq W \subseteq U_a$. -/
 @[simp, grind =] theorem isSatoSubspace_iff {W : Submodule K K⸨X⸩} :
     IsSatoSubspace W ↔
       ∃ a b : ℤ, a ≤ b ∧
         TauCeti.LaurentSeries.lattice K K b ≤ W ∧ W ≤ TauCeti.LaurentSeries.lattice K K a :=
   Iff.rfl
+
 /-- Every shifted valuation lattice $U_a = X^a K\llbracket X \rrbracket$ is a Sato subspace. -/
 theorem isSatoSubspace_lattice (a : ℤ) :
     IsSatoSubspace (TauCeti.LaurentSeries.lattice K K a) :=
   ⟨a, a, le_rfl, le_rfl, le_rfl⟩
+
 variable (K) in
 /-- The algebraic Sato Grassmannian $\mathrm{Gr}(K)$ of Sato subspaces (Tate lattices) inside
 $K((X))$. -/
@@ -287,23 +302,29 @@ namespace SatoGrassmannian
 instance instSetLike : SetLike (SatoGrassmannian K) K⸨X⸩ where
   coe W := W.toSubmodule
   coe_injective W₁ W₂ h := by ext1; exact SetLike.coe_injective h
+
 /-- Membership in `W.toSubmodule` agrees with `SetLike` membership in `W`. -/
 @[simp, grind =] theorem mem_toSubmodule {W : SatoGrassmannian K} {f : K⸨X⸩} :
     f ∈ W.toSubmodule ↔ f ∈ W := Iff.rfl
+
 /-- The underlying set of `W.toSubmodule` equals the `SetLike` carrier of `W`. -/
 @[simp, grind =] theorem coe_toSubmodule (W : SatoGrassmannian K) :
     (W.toSubmodule : Set K⸨X⸩) = (W : Set K⸨X⸩) := rfl
+
 variable (K) in
 /-- The shifted lattice $U_a = X^a K\llbracket X \rrbracket$ as a point of `SatoGrassmannian K`. -/
 noncomputable def ofLattice (a : ℤ) : SatoGrassmannian K where
   toSubmodule := TauCeti.LaurentSeries.lattice K K a
   isSatoSubspace := isSatoSubspace_lattice a
+
 /-- The underlying submodule of `ofLattice K a` is the shifted lattice $U_a$. -/
 @[simp, grind =] theorem toSubmodule_ofLattice (a : ℤ) :
     (ofLattice K a).toSubmodule = TauCeti.LaurentSeries.lattice K K a := rfl
+
 /-- Membership in `ofLattice K a` agrees with membership in the shifted lattice $U_a$. -/
 @[simp, grind =] theorem mem_ofLattice_iff {a : ℤ} {f : K⸨X⸩} :
     f ∈ ofLattice K a ↔ f ∈ TauCeti.LaurentSeries.lattice K K a := Iff.rfl
+
 /-- `ofLattice K` is injective on integer shift indices. -/
 theorem ofLattice_injective : Function.Injective (ofLattice K) := by
   intro a b hab
@@ -313,29 +334,38 @@ theorem ofLattice_injective : Function.Injective (ofLattice K) := by
     simpa only [toSubmodule_ofLattice] using (congrArg toSubmodule hab).ge
   exact le_antisymm (TauCeti.LaurentSeries.lattice_le_lattice_iff.mp hle₂)
     (TauCeti.LaurentSeries.lattice_le_lattice_iff.mp hle₁)
+
 /-- Shifted lattices `ofLattice K a` and `ofLattice K b` coincide iff $a = b$. -/
 @[simp, grind =] theorem ofLattice_inj {a b : ℤ} : ofLattice K a = ofLattice K b ↔ a = b :=
   ofLattice_injective.eq_iff
+
 variable (K) in
 /-- The distinguished basepoint $U_0 = K\llbracket X \rrbracket$ of `SatoGrassmannian K`. -/
 noncomputable def basePoint : SatoGrassmannian K := ofLattice K 0
+
 /-- Definitional unfolding of `basePoint K` as `ofLattice K 0`. -/
 lemma basePoint_def : basePoint K = ofLattice K 0 := rfl
+
 /-- The underlying submodule of `basePoint K` is the zero-shift lattice $U_0$. -/
 @[simp, grind =] theorem toSubmodule_basePoint :
     (basePoint K).toSubmodule = TauCeti.LaurentSeries.lattice K K 0 := rfl
+
 /-- Membership in `basePoint K` agrees with membership in $U_0 = K\llbracket X \rrbracket$. -/
 @[simp, grind =] theorem mem_basePoint_iff {f : K⸨X⸩} :
     f ∈ basePoint K ↔ f ∈ TauCeti.LaurentSeries.lattice K K 0 := Iff.rfl
+
 /-- Default basepoint instance on `SatoGrassmannian K`. -/
 noncomputable instance instInhabited : Inhabited (SatoGrassmannian K) := ⟨basePoint K⟩
+
 /-- `SatoGrassmannian K` is nontrivial over every field $K$ (`U_0 ≠ U_1`). -/
 instance instNontrivial : Nontrivial (SatoGrassmannian K) :=
   ⟨⟨ofLattice K 0, ofLattice K 1, fun h ↦ by have h01 := ofLattice_inj.mp h; omega⟩⟩
+
 /-- The Sato virtual dimension (Fredholm index)
 $\mathrm{ind}(W) := \dim_{\mathrm{rel}}(W, U_0) \in \mathbb{Z}$ of $W \in \mathrm{Gr}(K)$. -/
 noncomputable def index (W : SatoGrassmannian K) : ℤ :=
   relDim W.toSubmodule (TauCeti.LaurentSeries.lattice K K 0)
+
 /-- Explicit unfolding of `SatoGrassmannian.index` as `relDim W.toSubmodule U₀`. -/
 lemma index_def (W : SatoGrassmannian K) :
     W.index = relDim W.toSubmodule (TauCeti.LaurentSeries.lattice K K 0) := rfl
@@ -347,9 +377,11 @@ $\mathcal{M}(W) = \{\mathrm{ord}_{\mathbb{Z}}(w) \mid w \in W \setminus \{0\}\} 
 \mathbb{Z}$ of a $K$-subspace $W \subseteq K((X))$. -/
 def mayaSet (W : Submodule K K⸨X⸩) : Set ℤ :=
   {n : ℤ | ∃ w ∈ W, w ≠ 0 ∧ w.order = n}
+
 /-- Explicit unfolding of `mayaSet`. -/
 lemma mayaSet_def (W : Submodule K K⸨X⸩) :
     mayaSet W = {n : ℤ | ∃ w ∈ W, w ≠ 0 ∧ w.order = n} := rfl
+
 /-- Membership in `mayaSet W` holds iff $n = \mathrm{ord}_{\mathbb{Z}}(w)$ for nonzero $w \in W$. -/
 @[simp, grind =] theorem mem_mayaSet_iff {W : Submodule K K⸨X⸩} {n : ℤ} :
     n ∈ mayaSet W ↔ ∃ w ∈ W, w ≠ 0 ∧ w.order = n := Iff.rfl
@@ -369,12 +401,14 @@ theorem isOpen_submodule_iff_exists_lattice_le (W : Submodule K K⸨X⸩) :
     exact ⟨b, hb⟩
   · exact W.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
       (TauCeti.LaurentSeries.hasBasis_nhds_zero_lattice.mem_iff.mpr ⟨b, trivial, hb⟩)
+
 private lemma finiteDimensional_quotient_lattice_of_upper {W : Submodule K K⸨X⸩} {a : ℤ}
     (b : ℤ) (ha : W ≤ TauCeti.LaurentSeries.lattice K K a) :
     FiniteDimensional K (W ⧸ (TauCeti.LaurentSeries.lattice K K b).comap W.subtype) := by
   have hfin_amb : FiniteDimensional K (TauCeti.LaurentSeries.latticeQuotient K K a b) :=
     inferInstance
   exact finiteDimensional_quotient_comap_mono_left ha hfin_amb
+
 private lemma isCommensurable_lattice_zero_of_isSatoSubspace {W : Submodule K K⸨X⸩}
     (hW : IsSatoSubspace W) :
     IsCommensurable W (TauCeti.LaurentSeries.lattice K K 0) := by
@@ -392,6 +426,7 @@ private lemma isCommensurable_lattice_zero_of_isSatoSubspace {W : Submodule K K�
   exact (relDim_eq_sub_of_le hUM_W hUM_U0
     (finiteDimensional_quotient_lattice_of_upper (max b 0) hW_Um)
     (finiteDimensional_quotient_lattice_of_upper (max b 0) hU0_Um)).1
+
 private lemma exists_lattice_ge_of_finiteDimensional {W : Submodule K K⸨X⸩} {b : ℤ}
     (hfin : FiniteDimensional K (W ⧸ (W ⊓ TauCeti.LaurentSeries.lattice K K 0).comap W.subtype)) :
     ∃ a : ℤ, a ≤ b ∧ W ≤ TauCeti.LaurentSeries.lattice K K a := by
@@ -429,6 +464,7 @@ private lemma exists_lattice_ge_of_finiteDimensional {W : Submodule K K⸨X⸩} 
       coeff_eq_zero_of_lt_order (lt_of_lt_of_le hn haq)
   rw [← sub_add_cancel w (∑ q ∈ s, c q • (rep q).1)]
   exact Submodule.add_mem _ (TauCeti.LaurentSeries.lattice_antitone ha0 hdiff) hsum_mem
+
 /-- A $K$-subspace $W \subseteq K((X))$ is a Sato subspace if and only if it contains some lattice
 $U_b$ and $W / (W \cap U_0)$ is finite-dimensional over $K$. -/
 theorem isSatoSubspace_iff_exists_lattice_le_and_finiteDimensional (W : Submodule K K⸨X⸩) :
@@ -442,6 +478,7 @@ theorem isSatoSubspace_iff_exists_lattice_le_and_finiteDimensional (W : Submodul
     exact ⟨b, hb, hcomm.1⟩
   · obtain ⟨a, hab, ha⟩ := exists_lattice_ge_of_finiteDimensional (b := b) hfin
     exact ⟨a, b, hab, hb, ha⟩
+
 /-- A $K$-subspace $W \subseteq K((X))$ is a Sato subspace if and only if it contains some lattice
 $U_b$ and is commensurable with $U_0$. -/
 theorem isSatoSubspace_iff_exists_lattice_le_and_isCommensurable (W : Submodule K K⸨X⸩) :
@@ -453,6 +490,7 @@ theorem isSatoSubspace_iff_exists_lattice_le_and_isCommensurable (W : Submodule 
     obtain ⟨_, b, -, hb, -⟩ := hW
     exact ⟨⟨b, hb⟩, hcomm⟩
   · exact (isSatoSubspace_iff_exists_lattice_le_and_finiteDimensional W).mpr ⟨b, hb, hcomm.1⟩
+
 /-- A $K$-subspace $W \subseteq K((X))$ is a Sato subspace if and only if it is open in the
 valuation topology and commensurable with $U_0$. -/
 theorem isSatoSubspace_iff_isOpen_and_isCommensurable (W : Submodule K K⸨X⸩) :
@@ -466,29 +504,35 @@ namespace SatoGrassmannian
 /-- Every point of `SatoGrassmannian K` is open in $K((X))$. -/
 theorem isOpen (W : SatoGrassmannian K) : IsOpen (W : Set K⸨X⸩) :=
   (isSatoSubspace_iff_isOpen_and_isCommensurable W.toSubmodule).mp W.isSatoSubspace |>.1
+
 /-- Every point of `SatoGrassmannian K` is commensurable with $U_0$. -/
 theorem isCommensurable_lattice_zero (W : SatoGrassmannian K) :
     IsCommensurable W.toSubmodule (TauCeti.LaurentSeries.lattice K K 0) :=
   isCommensurable_lattice_zero_of_isSatoSubspace W.isSatoSubspace
+
 /-- Any two points of `SatoGrassmannian K` are mutually commensurable. -/
 theorem isCommensurable (W₁ W₂ : SatoGrassmannian K) :
     IsCommensurable W₁.toSubmodule W₂.toSubmodule :=
   (W₁.isCommensurable_lattice_zero).trans (W₂.isCommensurable_lattice_zero).symm
+
 /-- **Chasles cocycle law** on `SatoGrassmannian K`:
 $\dim_{\mathrm{rel}}(W_1, W_2) + \dim_{\mathrm{rel}}(W_2, W_3) = \dim_{\mathrm{rel}}(W_1, W_3)$. -/
 theorem relDim_cocycle (W₁ W₂ W₃ : SatoGrassmannian K) :
     relDim W₁.toSubmodule W₂.toSubmodule + relDim W₂.toSubmodule W₃.toSubmodule =
       relDim W₁.toSubmodule W₃.toSubmodule :=
   (W₁.isCommensurable W₂).relDim_add_relDim (W₂.isCommensurable W₃)
+
 /-- For all $W_1, W_2 \in \mathrm{Gr}(K)$,
 $\dim_{\mathrm{rel}}(W_1, W_2) = \mathrm{ind}(W_1) - \mathrm{ind}(W_2)$. -/
 theorem relDim_eq_index_sub_index (W₁ W₂ : SatoGrassmannian K) :
     relDim W₁.toSubmodule W₂.toSubmodule = W₁.index - W₂.index := by
   have hcoc := relDim_cocycle W₁ W₂ (basePoint K)
   rw [index_def, index_def, ← toSubmodule_basePoint]; omega
+
 /-- The relative virtual dimension of any $W \in \mathrm{Gr}(K)$ relative to itself is $0$. -/
 @[simp, grind =] theorem relDim_self (W : SatoGrassmannian K) :
     relDim W.toSubmodule W.toSubmodule = 0 := sub_self _
+
 /-- Antisymmetry $\dim_{\mathrm{rel}}(W_2, W_1) = -\dim_{\mathrm{rel}}(W_1, W_2)$ on
 `SatoGrassmannian K`. -/
 theorem relDim_swap (W₁ W₂ : SatoGrassmannian K) :

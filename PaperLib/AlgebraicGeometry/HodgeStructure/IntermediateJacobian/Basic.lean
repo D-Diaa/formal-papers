@@ -47,6 +47,7 @@ variable {V : Type u} {Vℂ : Type v} [AddCommGroup V] [AddCommGroup Vℂ] [Modu
 noncomputable def intermediateJacobianSubgroup (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ}
     (hs : HodgeStructure hℂ n) (p : ℤ) : AddSubgroup Vℂ :=
   (hs.F p).toAddSubgroup ⊔ ιℂ.toAddMonoidHom.range
+
 /-- Unfolding identity for `intermediateJacobianSubgroup`. -/
 theorem intermediateJacobianSubgroup_def (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ}
     (hs : HodgeStructure hℂ n) (p : ℤ) :
@@ -184,6 +185,7 @@ theorem intermediateJacobianMap_def {r : ℤ} {hs₁ : HodgeStructure h₁ n₁}
   change TauCeti.Hodge.intermediateJacobianMap f.toIntLinearMap f.isTypedMorphism p
       (intermediateJacobianMk h₁ hs₁ p z) = intermediateJacobianMk h₂ hs₂ (p + r) (f.toLinearMap z)
   rw [TauCeti.Hodge.intermediateJacobianMap_mk, TypedHom.toLinearMap_def]
+
 /-- Identity functoriality $J^p(\mathrm{id}) = \mathrm{id}_{J^p(H)}$ up to `p + 0 = p`. -/
 theorem intermediateJacobianMap_id (hs : HodgeStructure h₁ n₁) (p : ℤ) :
     (QuotientAddGroup.map (intermediateJacobianSubgroup h₁ hs (p + 0))
@@ -195,6 +197,7 @@ theorem intermediateJacobianMap_id (hs : HodgeStructure h₁ n₁) (p : ℤ) :
   rw [AddMonoidHom.comp_apply, intermediateJacobianMap_mk, TypedHom.id_apply,
     intermediateJacobianMk_def, intermediateJacobianMk_def, QuotientAddGroup.map_mk',
     AddMonoidHom.id_apply, AddMonoidHom.id_apply, QuotientAddGroup.mk'_apply]
+
 /-- Composition functoriality $J^p(g \circ f) = J^{p + r_1}(g) \circ J^p(f)$ up to `add_assoc`. -/
 theorem intermediateJacobianMap_comp {r₁ r₂ : ℤ} {hs₁ : HodgeStructure h₁ n₁}
     {hs₂ : HodgeStructure h₂ n₂} {hs₃ : HodgeStructure h₃ n₃}
@@ -283,6 +286,7 @@ noncomputable def oddWeightRealTorusEquiv (hs : HodgeStructureOn W ω n) (hn : n
     rw [show (y + ω.toEquiv y) - z = ω.toEquiv y - (z - y) by abel]
     exact Submodule.sub_mem _ ((hs.mem_conjF_iff p y).mp (Submodule.projection_apply_mem _ z))
       (Submodule.sub_projection_mem _ z)
+
 /-- Unfolding identity for `(hs.oddWeightRealTorusEquiv hn).toLinearMap`. -/
 theorem oddWeightRealTorusEquiv_def (hs : HodgeStructureOn W ω n) (hn : n = 2 * p - 1) :
     (hs.oddWeightRealTorusEquiv hn).toLinearMap =
@@ -345,14 +349,17 @@ private noncomputable def oddWeightLatticeRealTorusEquiv (hℂ : IsBaseChange �
     realPoints (latticeConj hℂ) ≃ₗ[ℝ] (Vℂ ⧸ (hs.F p).restrictScalars ℝ) :=
   (LinearEquiv.ofEq _ _ (realPoints_latticeConjugation_eq hℂ).symm).trans
     (hs.oddWeightRealTorusEquiv hn)
+
 @[simp] private theorem oddWeightLatticeRealTorusEquiv_apply (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ}
     (hs : HodgeStructure hℂ n) (hn : n = 2 * p - 1) (x : realPoints (latticeConj hℂ)) :
     oddWeightLatticeRealTorusEquiv hℂ hs hn x = Submodule.Quotient.mk x.1 := by
   simp [oddWeightLatticeRealTorusEquiv]
+
 private noncomputable def oddWeightRealPointsProj (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ}
     (hs : HodgeStructure hℂ n) (hn : n = 2 * p - 1) : Vℂ →+ realPoints (latticeConj hℂ) :=
   ((oddWeightLatticeRealTorusEquiv hℂ hs hn).symm.toLinearMap ∘ₗ
     ((hs.F p).restrictScalars ℝ).mkQ).toAddMonoidHom
+
 private theorem oddWeightRealPointsProj_real (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ}
     (hs : HodgeStructure hℂ n) (hn : n = 2 * p - 1) (x : realPoints (latticeConj hℂ)) :
     oddWeightRealPointsProj hℂ hs hn x.1 = x := by

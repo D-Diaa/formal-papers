@@ -92,12 +92,15 @@ noncomputable def basedHolonomySubspace (σ : G.OrthogonalConnection d) (v₀ : 
   zero_mem' c := σ.walkAct_zero c
   add_mem' hx hy c := by rw [σ.walkAct_add, hx c, hy c]
   smul_mem' r x hx c := by rw [σ.walkAct_smul, hx c]
+
 lemma basedHolonomySubspace_def (σ : G.OrthogonalConnection d) (v₀ : V) :
     (σ.basedHolonomySubspace v₀ : Set (EuclideanSpace ℝ (Fin d))) =
       {x | ∀ c : G.Walk v₀ v₀, σ.walkAct c x = x} := rfl
+
 @[simp, grind =] lemma mem_basedHolonomySubspace_iff (σ : G.OrthogonalConnection d) (v₀ : V)
     (x : EuclideanSpace ℝ (Fin d)) :
     x ∈ σ.basedHolonomySubspace v₀ ↔ ∀ c : G.Walk v₀ v₀, σ.walkAct c x = x := Iff.rfl
+
 @[simp] theorem basedHolonomySubspace_trivial (v₀ : V) :
     (trivial G d).basedHolonomySubspace v₀ = ⊤ := by
   ext x; simp
@@ -122,9 +125,11 @@ noncomputable def unbasedHolonomySubspace (σ : G.OrthogonalConnection d) :
   zero_mem' u c := σ.walkAct_zero c
   add_mem' hx hy u c := by rw [σ.walkAct_add, hx u c, hy u c]
   smul_mem' r x hx u c := by rw [σ.walkAct_smul, hx u c]
+
 lemma unbasedHolonomySubspace_def (σ : G.OrthogonalConnection d) :
     (σ.unbasedHolonomySubspace : Set (EuclideanSpace ℝ (Fin d))) =
       {x | ∀ (u : V) (c : G.Walk u u), σ.walkAct c x = x} := rfl
+
 @[simp, grind =] lemma mem_unbasedHolonomySubspace_iff (σ : G.OrthogonalConnection d)
     (x : EuclideanSpace ℝ (Fin d)) :
     x ∈ σ.unbasedHolonomySubspace ↔ ∀ (u : V) (c : G.Walk u u), σ.walkAct c x = x := Iff.rfl
@@ -139,6 +144,7 @@ theorem unbasedHolonomySubspace_le_based (σ : G.OrthogonalConnection d) (v₀ :
 theorem unbasedHolonomySubspace_eq_iInf (σ : G.OrthogonalConnection d) :
     σ.unbasedHolonomySubspace = ⨅ u : V, σ.basedHolonomySubspace u := by
   ext x; simp
+
 @[simp] theorem unbasedHolonomySubspace_trivial : (trivial G d).unbasedHolonomySubspace = ⊤ := by
   ext x; simp
 end HolonomySubspaces
@@ -157,10 +163,12 @@ def constVertexFieldSubspace (V : Type*) {d : ℕ}
   smul_mem' := by
     rintro r f ⟨a, ha, hfa⟩
     exact ⟨r • a, A.smul_mem r ha, fun i ↦ by simp [hfa i]⟩
+
 lemma constVertexFieldSubspace_def (V : Type*) {d : ℕ}
     (A : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     (constVertexFieldSubspace V A : Set (EuclideanField V d)) =
       {f | ∃ a ∈ A, ∀ i : V, f i = a} := rfl
+
 @[simp, grind =] lemma mem_constVertexFieldSubspace_iff (V : Type*) {d : ℕ}
     (A : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (f : EuclideanField V d) :
     f ∈ constVertexFieldSubspace V A ↔ ∃ a ∈ A, ∀ i : V, f i = a := Iff.rfl
@@ -187,9 +195,11 @@ noncomputable def constVertexFieldSubspaceEquiv (V : Type*) [Nonempty V] {d : �
     obtain ⟨a, _, hfa⟩ := (mem_constVertexFieldSubspace_iff V A f.1).mp f.2
     simp [hfa i, hfa (Classical.arbitrary V)]
   right_inv a := rfl
+
 @[simp, grind =] lemma constVertexFieldSubspaceEquiv_apply (V : Type*) [Nonempty V] {d : ℕ}
     (A : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (f : constVertexFieldSubspace V A) :
     (constVertexFieldSubspaceEquiv V A f).1 = f.1 (Classical.arbitrary V) := rfl
+
 @[simp, grind =] lemma constVertexFieldSubspaceEquiv_symm_apply (V : Type*) [Nonempty V] {d : ℕ}
     (A : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (a : A) (i : V) :
     ((constVertexFieldSubspaceEquiv V A).symm a).1 i = a.1 := rfl
@@ -215,6 +225,7 @@ theorem mem_ker_connGradLinearMap_walkAct {V : Type*} {d : ℕ} [LinearOrder V]
   | nil => simp
   | cons h q ih =>
     rw [OrthogonalConnection.walkAct_cons, ← ih, (G.mem_ker_connGradLinearMap_iff σ f).mp hf h]
+
 private lemma walkAct_eq_of_mem_basedHolonomySubspace {V : Type*} {d : ℕ} {G : SimpleGraph V}
     {σ : G.OrthogonalConnection d} {v₀ : V} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ σ.basedHolonomySubspace v₀) {i : V} (p q : G.Walk i v₀) :
@@ -252,9 +263,11 @@ noncomputable def connGradKerEquivBasedHolonomy (hconn : G.Preconnected) (v₀ :
     ext r
     have hind := walkAct_eq_of_mem_basedHolonomySubspace x.2 (hconn v₀ v₀).some Walk.nil
     simpa using congrArg (fun z : EuclideanSpace ℝ (Fin d) ↦ z r) hind
+
 @[simp, grind =] lemma connGradKerEquivBasedHolonomy_apply (hconn : G.Preconnected) (v₀ : V)
     (f : LinearMap.ker (G.connGradLinearMap σ)) :
     (G.connGradKerEquivBasedHolonomy σ hconn v₀ f).1 = f.1 v₀ := rfl
+
 @[simp, grind =] lemma connGradKerEquivBasedHolonomy_symm_apply (hconn : G.Preconnected) (v₀ : V)
     (x : σ.basedHolonomySubspace v₀) (i : V) :
     ((G.connGradKerEquivBasedHolonomy σ hconn v₀).symm x).1 i =
@@ -314,13 +327,16 @@ noncomputable def connLapKerEquivBasedHolonomy (hconn : G.Preconnected) (v₀ : 
   right_inv x := by
     let _ : LinearOrder V := liftLinearOrder
     exact (G.connGradKerEquivBasedHolonomy σ hconn v₀).right_inv x
+
 @[simp, grind =] lemma connLapKerEquivBasedHolonomy_apply (hconn : G.Preconnected) (v₀ : V)
     (f : LinearMap.ker (G.connLapLinearMap w σ)) :
     (G.connLapKerEquivBasedHolonomy hw hwpos σ hconn v₀ f).1 = f.1 v₀ := rfl
+
 @[simp, grind =] lemma connLapKerEquivBasedHolonomy_symm_apply (hconn : G.Preconnected) (v₀ : V)
     (x : σ.basedHolonomySubspace v₀) (i : V) :
     ((G.connLapKerEquivBasedHolonomy hw hwpos σ hconn v₀).symm x).1 i =
       σ.walkAct (hconn i v₀).some x.1 := rfl
+
 include hw hwpos in
 /-- On a finite preconnected graph with symmetric positive weights,
 `finrank (ker (G.connLapLinearMap w σ))` equals `finrank (σ.basedHolonomySubspace v₀)`. -/
@@ -328,6 +344,7 @@ theorem finrank_ker_connLapLinearMap_eq (hconn : G.Preconnected) (v₀ : V) :
     Module.finrank ℝ (LinearMap.ker (G.connLapLinearMap w σ)) =
       Module.finrank ℝ (σ.basedHolonomySubspace v₀) :=
   (G.connLapKerEquivBasedHolonomy hw hwpos σ hconn v₀).finrank_eq
+
 include hw hwpos in
 /-- On a finite preconnected graph with symmetric positive weights,
 `finrank (ker (G.connLapLinearMap w σ)) ≤ d`. -/
@@ -375,12 +392,15 @@ section K3Counterexample
 private def k3Rot90Mat : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r s : Fin 2 ↦
     if r = 0 then (if s = 0 then 0 else -1) else (if s = 0 then 1 else 0)
+
 private def k3ReflMat : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r s : Fin 2 ↦ if r = s then (if r = 0 then 1 else -1) else 0
+
 private def k3Rot90 : Matrix.orthogonalGroup (Fin 2) ℝ :=
   ⟨k3Rot90Mat, (Matrix.mem_orthogonalGroup_iff' (Fin 2) ℝ).mpr (by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [k3Rot90Mat, Matrix.mul_apply, Fin.sum_univ_two, Function.swap])⟩
+
 private def k3Refl : Matrix.orthogonalGroup (Fin 2) ℝ :=
   ⟨k3ReflMat, (Matrix.mem_orthogonalGroup_iff' (Fin 2) ℝ).mpr (by
     ext i j; fin_cases i <;> fin_cases j <;> simp [k3ReflMat, Matrix.mul_apply, Function.swap])⟩
@@ -399,30 +419,37 @@ def k3UnbasedCounterexample : (completeGraph (Fin 3)).OrthogonalConnection 2 :=
       ⟨Matrix.of fun r s : Fin 2 ↦ if r = s then (if r = 0 then 1 else -1) else 0,
         (Matrix.mem_orthogonalGroup_iff' (Fin 2) ℝ).mpr (by
           ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Function.swap])⟩
+
 private lemma k3UnbasedCounterexample_toMatrix_zero_one :
     k3UnbasedCounterexample.toMatrix (by decide : (completeGraph (Fin 3)).Adj 0 1) = k3Rot90 := by
   rw [k3UnbasedCounterexample,
     orientedEdgeConnectionEquiv_toMatrix_of_lt (completeGraph (Fin 3)) 2 _
       (by decide : (0 : Fin 3) < 1) (by decide)]
   rfl
+
 private lemma k3UnbasedCounterexample_toMatrix_zero_two :
     k3UnbasedCounterexample.toMatrix (by decide : (completeGraph (Fin 3)).Adj 0 2) = k3Rot90 := by
   rw [k3UnbasedCounterexample,
     orientedEdgeConnectionEquiv_toMatrix_of_lt (completeGraph (Fin 3)) 2 _
       (by decide : (0 : Fin 3) < 2) (by decide)]
   rfl
+
 private lemma k3UnbasedCounterexample_toMatrix_one_two :
     k3UnbasedCounterexample.toMatrix (by decide : (completeGraph (Fin 3)).Adj 1 2) = k3Refl := by
   rw [k3UnbasedCounterexample,
     orientedEdgeConnectionEquiv_toMatrix_of_lt (completeGraph (Fin 3)) 2 _
       (by decide : (1 : Fin 3) < 2) (by decide)]
   rfl
+
 private noncomputable def k3BasisVec0 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (fun r : Fin 2 ↦ if r = 0 then (0 : ℝ) else 1)
+
 private noncomputable def k3BasisVec1 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (fun r : Fin 2 ↦ if r = 0 then (1 : ℝ) else 0)
+
 private noncomputable def k3HarmonicField : EuclideanField (Fin 3) 2 :=
   WithLp.toLp 2 (fun i : Fin 3 ↦ if i = 0 then k3BasisVec0 else k3BasisVec1)
+
 private lemma k3HarmonicField_mem_ker :
     k3HarmonicField ∈
       LinearMap.ker ((completeGraph (Fin 3)).connGradLinearMap k3UnbasedCounterexample) := by
@@ -446,12 +473,15 @@ private lemma k3HarmonicField_mem_ker :
       OrthogonalConnection.coe_toMatrix_symm, k3UnbasedCounterexample_toMatrix_one_two,
       k3Refl, k3ReflMat, Matrix.mulVec, dotProduct, Function.swap]
   · exact absurd hadj (by decide)
+
 private def k3Cycle0 : (completeGraph (Fin 3)).Walk 0 0 :=
   Walk.cons (v := (1 : Fin 3)) (by decide)
     (Walk.cons (v := (2 : Fin 3)) (by decide) (Walk.cons (v := (0 : Fin 3)) (by decide) Walk.nil))
+
 private def k3Cycle1 : (completeGraph (Fin 3)).Walk 1 1 :=
   Walk.cons (v := (2 : Fin 3)) (by decide)
     (Walk.cons (v := (0 : Fin 3)) (by decide) (Walk.cons (v := (1 : Fin 3)) (by decide) Walk.nil))
+
 private lemma walkAct_k3Cycle0_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     k3UnbasedCounterexample.walkAct k3Cycle0 x 0 = -x 0 := by
   have h10 : k3UnbasedCounterexample.toMatrix (by decide : (completeGraph (Fin 3)).Adj 2 0) =
@@ -464,6 +494,7 @@ private lemma walkAct_k3Cycle0_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     k3UnbasedCounterexample_toMatrix_zero_one, k3UnbasedCounterexample_toMatrix_one_two, h10]
   simp [k3Rot90, k3Refl, k3Rot90Mat, k3ReflMat, Matrix.mulVec, dotProduct, Matrix.mul_apply,
     Fin.sum_univ_two]
+
 private lemma walkAct_k3Cycle1_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     k3UnbasedCounterexample.walkAct k3Cycle1 x 1 = -x 1 := by
   have h20 : k3UnbasedCounterexample.toMatrix (by decide : (completeGraph (Fin 3)).Adj 2 0) =
@@ -537,8 +568,10 @@ variable {V : Type*} {G : SimpleGraph V} {d : ℕ}
 def spanningWalkGauge (σ : G.OrthogonalConnection d) (v₀ : V) (P : ∀ i : V, G.Walk i v₀) :
     V → Matrix.orthogonalGroup (Fin d) ℝ :=
   fun i ↦ σ.walkProd (P i)
+
 lemma spanningWalkGauge_def (σ : G.OrthogonalConnection d) (v₀ : V) (P : ∀ i : V, G.Walk i v₀) :
     spanningWalkGauge σ v₀ P = fun i ↦ σ.walkProd (P i) := rfl
+
 @[simp, grind =] lemma spanningWalkGauge_apply (σ : G.OrthogonalConnection d) (v₀ : V)
     (P : ∀ i : V, G.Walk i v₀) (i : V) :
     spanningWalkGauge σ v₀ P i = σ.walkProd (P i) := rfl
@@ -723,6 +756,7 @@ private lemma connLapMatrix_trivial_eq_blockDiagonal {w : V → V → ℝ}
       Matrix.blockDiagonal (fun _ : Fin d ↦ G.weightedLapMatrix w) := by
   ext ⟨i, r⟩ ⟨j, s⟩
   rw [G.connLapMatrix_trivial_apply hw, Matrix.blockDiagonal_apply]
+
 private lemma charmatrix_blockDiagonal {o n R : Type*} [Fintype o] [DecidableEq o]
     [Fintype n] [DecidableEq n] [CommRing R] (M : o → Matrix n n R) :
     (Matrix.blockDiagonal M).charmatrix =
@@ -755,10 +789,12 @@ theorem charpoly_connLapMatrix_switch (w : V → V → ℝ) (σ : G.OrthogonalCo
   rw [G.connLapMatrix_switch w σ τ, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
     (Matrix.mem_orthogonalGroup_iff (V × Fin d) ℝ).mp (gaugeBlockMatrix_mem_orthogonalGroup τ),
     Matrix.one_mul]
+
 private lemma roots_charpoly_real_eq_eigenvalues {q : Type*} [Fintype q] [DecidableEq q]
     {A : Matrix q q ℝ} (hA : A.IsHermitian) :
     A.charpoly.roots = Multiset.map hA.eigenvalues Finset.univ.val := by
   simpa using hA.roots_charpoly_eq_eigenvalues
+
 private lemma charpoly_real_eq_prod_eigenvalues {q : Type*} [Fintype q] [DecidableEq q]
     {A : Matrix q q ℝ} (hA : A.IsHermitian) :
     A.charpoly =
@@ -786,6 +822,7 @@ theorem charpoly_connLapMatrix_eq_pow_iff_eigenvalues {w : V → V → ℝ}
   · intro hmult
     rw [charpoly_real_eq_prod_eigenvalues hL, charpoly_real_eq_prod_eigenvalues hΔ, hmult,
       Multiset.map_nsmul, Multiset.prod_nsmul]
+
 private lemma multiset_bind_replicate_eq_nsmul {α : Type*} (m : Multiset α) (d : ℕ) :
     m.bind (Multiset.replicate d) = d • m := by
   induction m using Multiset.induction_on with
@@ -804,6 +841,7 @@ theorem charpoly_connLapMatrix_eq_pow_iff_eigenvalues_bind {w : V → V → ℝ}
           (Matrix.isHermitian_iff_isSymm.mpr (G.isSymm_weightedLapMatrix hw)).eigenvalues
           Finset.univ.val).bind (Multiset.replicate d) := by
   rw [charpoly_connLapMatrix_eq_pow_iff_eigenvalues G hw σ, multiset_bind_replicate_eq_nsmul]
+
 private lemma finrank_ker_toEuclideanLin_eq_count_zero {q : Type*} [Fintype q] [DecidableEq q]
     {A : Matrix q q ℝ} (hA : A.IsHermitian) :
     Module.finrank ℝ (LinearMap.ker A.toEuclideanLin) = A.charpoly.roots.count 0 := by
@@ -836,6 +874,7 @@ private lemma finrank_ker_toEuclideanLin_eq_count_zero {q : Type*} [Fintype q] [
     Finset.card_def, Finset.filter_val]
   exact congrArg Multiset.card (Multiset.filter_congr (p := fun i ↦ hA.eigenvalues i = 0)
     (q := fun a ↦ 0 = hA.eigenvalues a) fun _ _ ↦ eq_comm)
+
 private lemma finrank_ker_connLapLinearMap_eq_finrank_toEuclideanLin {w : V → V → ℝ}
     (σ : G.OrthogonalConnection d) :
     Module.finrank ℝ (LinearMap.ker (G.connLapLinearMap w σ)) =
@@ -857,6 +896,7 @@ private lemma finrank_ker_connLapLinearMap_eq_finrank_toEuclideanLin {w : V → 
       left_inv := fun f ↦ Subtype.ext ((euclideanFieldEquivFlat d).symm_apply_apply f.1)
       right_inv := fun g ↦ Subtype.ext ((euclideanFieldEquivFlat d).apply_symm_apply g.1) }
   exact e.finrank_eq
+
 private lemma finrank_ker_connLapLinearMap_eq_count_zero {w : V → V → ℝ}
     (hw : ∀ i j, w i j = w j i) (σ : G.OrthogonalConnection d) :
     Module.finrank ℝ (LinearMap.ker (G.connLapLinearMap w σ)) =
@@ -933,6 +973,7 @@ theorem connLapMatrix_consistency_tfae :
     rw [OrthogonalConnection.basedHolonomySubspace_eq_top_iff] at htop
     exact (OrthogonalConnection.isConsistent_iff_based hconn v₀).mpr htop
   tfae_finish
+
 include hconn hw hwpos in
 /-- Consistency of `σ` is equivalent to `Module.finrank ℝ (LinearMap.ker (G.connLapMatrix w
 σ).toEuclideanLin) = d`. -/
@@ -941,6 +982,7 @@ theorem isConsistent_iff_finrank_ker_toEuclideanLin :
       Module.finrank ℝ (LinearMap.ker (G.connLapMatrix w σ).toEuclideanLin) = d := by
   rw [← finrank_ker_connLapLinearMap_eq_finrank_toEuclideanLin G σ]
   exact (connLapMatrix_consistency_tfae G hconn hw hwpos σ).out 1 2
+
 include hconn hw hwpos in
 /-- Consistency of `σ` is equivalent to the eigenvalue multiset of `G.connLapMatrix w σ`
 repeating each eigenvalue of `G.weightedLapMatrix w` `d` times. -/

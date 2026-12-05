@@ -1126,8 +1126,11 @@ theorem card_quotientGaloisKernel_regPermThreeAction :
 private abbrev PermThreeGrp : Type := Equiv.Perm (Fin 3)
 
 private local instance instTopologicalSpacePermThreeGrp : TopologicalSpace PermThreeGrp := ⊥
+
 private local instance instDiscreteTopologyPermThreeGrp : DiscreteTopology PermThreeGrp := ⟨rfl⟩
+
 private local instance instIsTopologicalGroupPermThreeGrp : IsTopologicalGroup PermThreeGrp := ⟨⟩
+
 private local instance instCompactSpacePermThreeGrp : CompactSpace PermThreeGrp :=
   Finite.compactSpace
 

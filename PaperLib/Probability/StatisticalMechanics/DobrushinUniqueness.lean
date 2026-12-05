@@ -52,35 +52,44 @@ variable {I : Type*} {Ξ : I → Type*}
 $\eta \in A$ by $\zeta_j$ ($\zeta \in A$) remains in $A$. -/
 def IsCoordUpdateClosed (A : Set (∀ k, Ξ k)) : Prop :=
   ∀ η ∈ A, ∀ ζ ∈ A, ∀ j : I, updateCoord η j (ζ j) ∈ A
+
 /-- Definitional unfolding of `IsCoordUpdateClosed`. -/
 theorem isCoordUpdateClosed_def (A : Set (∀ k, Ξ k)) :
     IsCoordUpdateClosed A = ∀ η ∈ A, ∀ ζ ∈ A, ∀ j : I, updateCoord η j (ζ j) ∈ A := rfl
+
 /-- Characterization of coordinate-update closure of $A$ by invariance under single-site
 coordinate replacement. -/
 @[simp, grind =] theorem isCoordUpdateClosed_iff {A : Set (∀ k, Ξ k)} :
     IsCoordUpdateClosed A ↔ ∀ η ∈ A, ∀ ζ ∈ A, ∀ j : I, updateCoord η j (ζ j) ∈ A := Iff.rfl
+
 /-- Applying `updateCoord η j (ζ j)` stays inside a coordinate-update closed set $A$. -/
 theorem IsCoordUpdateClosed.updateCoord_mem {A : Set (∀ k, Ξ k)} (hA : IsCoordUpdateClosed A)
     {η ζ : ∀ k, Ξ k} (hη : η ∈ A) (hζ : ζ ∈ A) (j : I) :
     updateCoord η j (ζ j) ∈ A := hA η hη ζ hζ j
+
 /-- The empty configuration set is vacuously coordinate-update closed. -/
 theorem isCoordUpdateClosed_empty : IsCoordUpdateClosed (∅ : Set (∀ k, Ξ k)) := fun _ hη ↦ hη.elim
+
 /-- The full configuration space `Set.univ` is coordinate-update closed. -/
 theorem isCoordUpdateClosed_univ : IsCoordUpdateClosed (Set.univ : Set (∀ k, Ξ k)) :=
   fun _ _ _ _ _ ↦ mem_univ _
+
 /-- Every singleton configuration set `{ξ}` is coordinate-update closed. -/
 theorem isCoordUpdateClosed_singleton (ξ : ∀ k, Ξ k) :
     IsCoordUpdateClosed ({ξ} : Set (∀ k, Ξ k)) := by simp
+
 /-- Coordinate-update closed subsets are closed under binary intersection. -/
 theorem IsCoordUpdateClosed.inter {A B : Set (∀ k, Ξ k)} (hA : IsCoordUpdateClosed A)
     (hB : IsCoordUpdateClosed B) : IsCoordUpdateClosed (A ∩ B) :=
   fun _ hη _ hζ j ↦ ⟨hA.updateCoord_mem hη.1 hζ.1 j, hB.updateCoord_mem hη.2 hζ.2 j⟩
+
 /-- Every product subset $\prod_{k \in I} S_k$ (`Set.univ.pi S`) is coordinate-update closed. -/
 theorem isCoordUpdateClosed_univ_pi (S : ∀ k, Set (Ξ k)) :
     IsCoordUpdateClosed (Set.univ.pi S) := fun η hη ζ hζ j k hk ↦ by
   rcases eq_or_ne k j with rfl | hkj
   · simpa using hζ k hk
   · simpa [updateCoord_of_ne hkj] using hη k hk
+
 /-- A coordinate-update closed subset $A$ is closed under finite-subset configuration splicing
 $\mathrm{sp}_\Gamma(\eta, \zeta)$. -/
 theorem IsCoordUpdateClosed.spliceConfig_mem {A : Set (∀ k, Ξ k)} (hA : IsCoordUpdateClosed A)
@@ -88,6 +97,7 @@ theorem IsCoordUpdateClosed.spliceConfig_mem {A : Set (∀ k, Ξ k)} (hA : IsCoo
   induction Γ using Finset.cons_induction with
   | empty => simpa using hζ
   | cons i Γ hi ih => rw [spliceConfig_cons hi]; exact hA.updateCoord_mem ih hη i
+
 /-- Restricted finite-subset telescoping splice bound on a coordinate-update closed set $A$. -/
 theorem abs_spliceConfig_sub_le_sum_of_single_site_on {A : Set (∀ k, Ξ k)}
     (hA : IsCoordUpdateClosed A) {g : (∀ k, Ξ k) → ℝ} {b : I → ℝ}
@@ -103,6 +113,7 @@ theorem abs_spliceConfig_sub_le_sum_of_single_site_on {A : Set (∀ k, Ξ k)}
     refine (abs_sub_le _ (g (spliceConfig Γ η ζ)) _).trans (add_le_add ?_ ih)
     refine hb i _ hcons _ hsp fun k hk ↦ ?_
     rw [spliceConfig_cons hi, updateCoord_of_ne hk]
+
 /-- Restricted global oscillation bound $|g(\eta) - g(\zeta)| \le \sum_{j \in I} b_j$ for
 $\eta, \zeta \in A$ when $A$ is coordinate-update closed and $g$ is uniformly local on $A$. -/
 theorem IsUniformlyLocalOn.abs_sub_le_tsum_of_single_site {A : Set (∀ k, Ξ k)}
@@ -136,15 +147,18 @@ theorem cylinderEvents_eq_comap_restrict (Δ : Set I) :
       (⨆ k : Δ, MeasurableSpace.comap (fun σ : ∀ j : Δ, Ξ j.1 ↦ σ k) inferInstance)
   rw [MeasurableSpace.comap_iSup, iSup_subtype']
   exact iSup_congr fun _ ↦ by rw [MeasurableSpace.comap_comp]; rfl
+
 /-- Summability of the finite-window indicator profile $b_j^0 = \mathbf{1}_{j \in \Lambda}$. -/
 theorem summable_indicator_finset_one (Λ : Finset I) :
     Summable ((Λ : Set I).indicator (1 : I → ℝ)) :=
   summable_of_ne_finset_zero (s := Λ) fun _ hj ↦ indicator_of_notMem hj _
+
 /-- Total sum $\sum_{j \in I} \mathbf{1}_{j \in \Lambda} = |\Lambda|$ for finite $\Lambda$. -/
 theorem tsum_indicator_finset_one (Λ : Finset I) :
     ∑' j, (Λ : Set I).indicator (1 : I → ℝ) j = Λ.card := by
   rw [tsum_eq_sum (s := Λ) fun _ hj ↦ indicator_of_notMem hj _]
   exact (Finset.sum_congr rfl fun _ hj ↦ indicator_of_mem (Finset.mem_coe.mpr hj) _).trans (by simp)
+
 private lemma indicator_eq_of_cylinderEvents {Δ : Set I} {E : Set (∀ k, Ξ k)}
     (hE : MeasurableSet[cylinderEvents Δ] E) {η ζ : ∀ k, Ξ k} (heq : ∀ k ∈ Δ, η k = ζ k) :
     E.indicator (1 : (∀ k, Ξ k) → ℝ) η = E.indicator (1 : (∀ k, Ξ k) → ℝ) ζ := by
@@ -154,11 +168,13 @@ private lemma indicator_eq_of_cylinderEvents {Δ : Set I} {E : Set (∀ k, Ξ k)
   obtain ⟨B, _, rfl⟩ := hE'
   have hres : (fun k : Δ ↦ η k.1) = fun k : Δ ↦ ζ k.1 := funext fun k ↦ heq k.1 k.2
   exact indicator_const_eq_indicator_const (by simp [mem_preimage, hres])
+
 /-- Every $\mathcal{F}_\Lambda$-measurable event has a product-measurable real indicator. -/
 theorem measurable_indicator_one_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k, Ξ k)}
     (hE : MeasurableSet[cylinderEvents (Λ : Set I)] E) :
     Measurable (E.indicator (1 : (∀ k, Ξ k) → ℝ)) :=
   measurable_const.indicator (cylinderEvents_le_pi E hE)
+
 /-- For any finite $\Lambda \subseteq I$ and $\mathcal{F}_\Lambda$-measurable $E$, $\mathbf{1}_E$ is
 uniformly local on every subset $A \subseteq \Omega$. -/
 theorem isUniformlyLocalOn_indicator_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k, Ξ k)}
@@ -166,6 +182,7 @@ theorem isUniformlyLocalOn_indicator_of_cylinderEvents {Λ : Finset I} {E : Set 
     IsUniformlyLocalOn A (E.indicator (1 : (∀ k, Ξ k) → ℝ)) := by
   refine isUniformlyLocalOn_iff.mpr fun _ hε ↦ ⟨Λ, fun η _ ζ _ heq ↦ ?_⟩
   rw [indicator_eq_of_cylinderEvents hE fun k hk ↦ heq k (Finset.mem_coe.mp hk)]; simpa using hε.le
+
 /-- Pullback-measurable formulation of `isUniformlyLocalOn_indicator_of_cylinderEvents`. -/
 theorem isUniformlyLocalOn_indicator_of_comap_restrict {Λ : Finset I} {E : Set (∀ k, Ξ k)}
     (hE : MeasurableSet[MeasurableSpace.comap
@@ -173,6 +190,7 @@ theorem isUniformlyLocalOn_indicator_of_comap_restrict {Λ : Finset I} {E : Set 
     IsUniformlyLocalOn A (E.indicator (1 : (∀ k, Ξ k) → ℝ)) :=
   isUniformlyLocalOn_indicator_of_cylinderEvents
     ((cylinderEvents_eq_comap_restrict (Ξ := Ξ) (Λ : Set I)).symm ▸ hE) A
+
 /-- Single-site differences of an $\mathcal{F}_\Lambda$-measurable indicator satisfy
 $|\mathbf{1}_E(\eta) - \mathbf{1}_E(\zeta)| \le \mathbf{1}_{j \in \Lambda}$. -/
 theorem abs_indicator_sub_le_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k, Ξ k)}
@@ -186,6 +204,7 @@ theorem abs_indicator_sub_le_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k, 
   · rw [indicator_of_notMem hj,
       indicator_eq_of_cylinderEvents hE fun k hk ↦ heq k fun hkj ↦ hj (hkj ▸ hk), sub_self,
       abs_zero]
+
 /-- Single-site oscillation bound $\delta_j(\mathbf{1}_E; A) \le \mathbf{1}_{j \in \Lambda}$ for any
 $\mathcal{F}_\Lambda$-measurable event $E$. -/
 theorem siteOscOn_indicator_le_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k, Ξ k)}
@@ -193,6 +212,7 @@ theorem siteOscOn_indicator_le_of_cylinderEvents {Λ : Finset I} {E : Set (∀ k
     siteOscOn (E.indicator (1 : (∀ k, Ξ k) → ℝ)) A j ≤ (Λ : Set I).indicator (1 : I → ℝ) j :=
   siteOscOn_le_of_forall (indicator_nonneg (fun _ _ ↦ zero_le_one) j)
     fun _ _ _ _ heq ↦ abs_indicator_sub_le_of_cylinderEvents hE heq
+
 /-- Packaged boundedness, measurability, uniform locality, and single-site oscillation bounds for
 the indicator of any event measurable with respect to the pullback $\sigma$-algebra on $\Lambda$. -/
 theorem indicator_cylinderEvents_props {Λ : Finset I} {E : Set (∀ k, Ξ k)}
@@ -213,6 +233,7 @@ theorem indicator_cylinderEvents_props {Λ : Finset I} {E : Set (∀ k, Ξ k)}
     isUniformlyLocalOn_indicator_of_cylinderEvents hE' A,
     fun _ _ _ heq ↦ abs_indicator_sub_le_of_cylinderEvents hE' heq,
     summable_indicator_finset_one Λ, tsum_indicator_finset_one Λ⟩
+
 /-- Every finite cylinder rectangle `(Λ : Set I).pi B` (`⋂ k ∈ Λ, Function.eval k ⁻¹' B k`) with
 measurable factors is measurable with respect to `cylinderEvents (Λ : Set I)`. -/
 theorem measurableSet_cylinderEvents_finset_pi {Λ : Finset I} {B : ∀ k, Set (Ξ k)}
@@ -220,6 +241,7 @@ theorem measurableSet_cylinderEvents_finset_pi {Λ : Finset I} {B : ∀ k, Set (
     MeasurableSet[cylinderEvents (Λ : Set I)] ((Λ : Set I).pi B) := by
   rw [Set.pi_def]; exact MeasurableSet.biInter (Finset.countable_toSet Λ) fun k hk ↦
     (measurable_cylinderEvent_apply hk) (hB k (Finset.mem_coe.mp hk))
+
 /-- Packaged boundedness, measurability, uniform locality, and single-site oscillation bounds for
 any finite cylinder rectangle `(Λ : Set I).pi B = ⋂ k ∈ Λ, Function.eval k ⁻¹' B k`. -/
 theorem indicator_finset_pi_props {Λ : Finset I} {B : ∀ k, Set (Ξ k)}
@@ -251,30 +273,36 @@ $b_j + b_i C_{i, j}^A(\pi)$ for $j \neq i$. -/
 noncomputable def dobrushinOscStep (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     (A : Set (∀ k, Ξ k)) (i : I) (b : I → ℝ) (j : I) : ℝ :=
   @ite _ (j = i) (Classical.propDecidable (j = i)) 0 (b j + b i * dobrushinEntryOn π A i j)
+
 /-- Definitional unfolding of Föllmer's single-site oscillation step `dobrushinOscStep`. -/
 theorem dobrushinOscStep_def (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (A : Set (∀ k, Ξ k))
     (i : I) (b : I → ℝ) (j : I) : dobrushinOscStep π A i b j =
       @ite _ (j = i) (Classical.propDecidable (j = i))
         0 (b j + b i * dobrushinEntryOn π A i j) := rfl
+
 /-- Evaluating Föllmer's oscillation step $D_i^A(\pi) b$ at the updated site $i$ yields $0$. -/
 @[simp, grind =] theorem dobrushinOscStep_same (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     (A : Set (∀ k, Ξ k)) (i : I) (b : I → ℝ) :
     dobrushinOscStep π A i b i = 0 := by simp [dobrushinOscStep_def]
+
 /-- At any site $j \neq i$, $(D_i^A(\pi) b)_j = b_j + b_i C_{i, j}^A(\pi)$. -/
 @[simp, grind =] theorem dobrushinOscStep_of_ne (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     (A : Set (∀ k, Ξ k)) {i j : I} (h : j ≠ i) (b : I → ℝ) :
     dobrushinOscStep π A i b j = b j + b i * dobrushinEntryOn π A i j := by
   simp [dobrushinOscStep_def, h]
+
 /-- Applying Föllmer's oscillation step $D_i^A(\pi)$ to the zero oscillation profile yields $0$. -/
 @[simp, grind =] theorem dobrushinOscStep_zero (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i))
     (A : Set (∀ k, Ξ k)) (i j : I) : dobrushinOscStep π A i 0 j = 0 := by
   rcases eq_or_ne j i with rfl | hj <;> [simp; simp [dobrushinOscStep_of_ne π A hj]]
+
 /-- Nonnegativity of Föllmer's oscillation step $D_i^A(\pi) b$ for nonnegative $b$. -/
 theorem dobrushinOscStep_nonneg (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (A : Set (∀ k, Ξ k))
     (i : I) {b : I → ℝ} (hb : ∀ k, 0 ≤ b k) (j : I) : 0 ≤ dobrushinOscStep π A i b j := by
   rcases eq_or_ne j i with rfl | hj; · simp
   rw [dobrushinOscStep_of_ne π A hj]
   exact add_nonneg (hb j) (mul_nonneg (hb i) (dobrushinEntryOn_nonneg π A i j))
+
 /-- Pointwise monotonicity of Föllmer's oscillation step $D_i^A(\pi)$. -/
 theorem dobrushinOscStep_mono (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (A : Set (∀ k, Ξ k))
     (i : I) {b₁ b₂ : I → ℝ} (h : ∀ k, b₁ k ≤ b₂ k) (j : I) :
@@ -282,11 +310,13 @@ theorem dobrushinOscStep_mono (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (A :
   rcases eq_or_ne j i with rfl | hj; · simp
   rw [dobrushinOscStep_of_ne π A hj, dobrushinOscStep_of_ne π A hj]
   exact add_le_add (h j) (mul_le_mul_of_nonneg_right (h i) (dobrushinEntryOn_nonneg π A i j))
+
 /-- At every off-diagonal coordinate $j \neq i$, $(D_i^A(\pi) b)_j \ge b_j$ whenever $b_i \ge 0$. -/
 theorem le_dobrushinOscStep_of_ne (π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)) (A : Set (∀ k, Ξ k))
     {i j : I} (h : j ≠ i) {b : I → ℝ} (hbi : 0 ≤ b i) : b j ≤ dobrushinOscStep π A i b j := by
   rw [dobrushinOscStep_of_ne π A h]
   exact le_add_of_nonneg_right (mul_nonneg hbi (dobrushinEntryOn_nonneg π A i j))
+
 /-- Summability of $D_i^A(\pi) b$ for nonnegative summable $b$ and summable $i$-th Dobrushin row. -/
 theorem summable_dobrushinOscStep {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} {A : Set (∀ k, Ξ k)}
     {i : I} {b : I → ℝ} (hb_nonneg : ∀ k, 0 ≤ b k) (hb_summ : Summable b)
@@ -297,6 +327,7 @@ theorem summable_dobrushinOscStep {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} 
   · rw [dobrushinOscStep_same]
     exact add_nonneg (hb_nonneg j) (mul_nonneg (hb_nonneg j) (dobrushinEntryOn_nonneg π A j j))
   · rw [dobrushinOscStep_of_ne π A hj]
+
 /-- One-step total oscillation bound $\sum_{k \in I} (D_i^A(\pi) b)_k \le \sum_{k \in I} b_k -
 (1 - c) b_i$ when $\pi$ is boundary-only and $\sum_{k \in I} C_{i, k}^A(\pi) \le c$. -/
 theorem tsum_dobrushinOscStep_le {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)}
@@ -335,10 +366,12 @@ private lemma integrable_of_abs_le {α : Type*} [MeasurableSpace α] (μ : Measu
     Integrable f μ :=
   Integrable.of_bound hf.aestronglyMeasurable M
     (Eventually.of_forall fun x ↦ by simpa [Real.norm_eq_abs] using hM x)
+
 private lemma ae_of_measure_eq_one_of_subset {E : Type*} [MeasurableSpace E]
     {μ : Measure E} [IsProbabilityMeasure μ] {S T : Set E}
     (hS : μ S = 1) (hT : MeasurableSet T) (hST : S ⊆ T) : ∀ᵐ x ∂μ, x ∈ T :=
   ae_iff.mpr ((prob_compl_eq_zero_iff hT).mpr (le_antisymm prob_le_one (hS ▸ measure_mono hST)))
+
 private lemma abs_integral_sub_le_of_measure_eq_one {E : Type*} [MeasurableSpace E]
     {μ : Measure E} [IsProbabilityMeasure μ] {f₁ f₂ : E → ℝ} {M B : ℝ}
     (hf₁ : Measurable f₁) (hf₂ : Measurable f₂) (hM₁ : ∀ x, |f₁ x| ≤ M) (hM₂ : ∀ x, |f₂ x| ≤ M)
@@ -351,6 +384,7 @@ private lemma abs_integral_sub_le_of_measure_eq_one {E : Type*} [MeasurableSpace
     ae_of_measure_eq_one_of_subset hS hT fun x hx ↦ by
       rw [mem_ofPred_eq, Real.norm_eq_abs]; exact hB x hx
   simpa [Real.norm_eq_abs] using norm_integral_le_of_norm_le_const hae
+
 private lemma exists_center_abs_sub_le_half_osc {α : Type*} {f : α → ℝ} {M B : ℝ}
     (hM : ∀ x, |f x| ≤ M) {S : Set α} (hosc : ∀ x ∈ S, ∀ y ∈ S, |f x - f y| ≤ B) :
     ∃ m : ℝ, ∀ x ∈ S, |f x - m| ≤ B / 2 := by
@@ -370,6 +404,7 @@ private lemma exists_center_abs_sub_le_half_osc {α : Type*} {f : α → ℝ} {M
     refine ⟨(supS + infS) / 2, fun x hx ↦ abs_le.mpr ⟨?_, ?_⟩⟩
     · linarith [csInf_le hbddB ⟨x, hx, rfl⟩, hdiff]
     · linarith [le_csSup hbddA ⟨x, hx, rfl⟩, hdiff]
+
 /-- Under coordinate-update closure, single-site kernel invariance of $A$, and total-variation
 quasilocality on $A$, `siteCondExp π i` preserves uniform locality on $A$ for bounded measurable
 observables. -/
@@ -408,6 +443,7 @@ theorem IsUniformlyLocalOn.siteCondExp {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ
         refine hW₁ _ hxη _ hx fun k hk ↦ ?_; rcases eq_or_ne k i with rfl | hki; · simp
         rw [updateCoord_of_ne hki, updateCoord_of_ne hki, heq k (Finset.mem_union_left W₂ hk)]
   linarith [abs_sub_le (∫ x, fη x ∂(π i η)) (∫ x, fη x ∂(π i ζ)) (∫ x, fζ x ∂(π i ζ))]
+
 /-- A boundary-only single-site conditional expectation $\Pi_i g$ has zero oscillation at $i$. -/
 theorem abs_siteCondExp_sub_eq_zero_of_eq_outside
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} (hπ : IsBoundaryOnlySiteKernel π)
@@ -419,6 +455,7 @@ theorem abs_siteCondExp_sub_eq_zero_of_eq_outside
     · simp
     · rw [updateCoord_of_ne hki, updateCoord_of_ne hki, heq k hki]
   rw [siteCondExp_apply, siteCondExp_apply, hker, hfun, sub_self, abs_zero]
+
 /-- Föllmer's single-site oscillation contraction bound: if $|g(\eta) - g(\zeta)| \le b_k$ on $A$
 for pairs agreeing outside $\{k\}$, then $|(\Pi_i g)(\eta) - (\Pi_i g)(\zeta)| \le
 (D_i^A(\pi) b)_j$ on $A$ for pairs agreeing outside $\{j\}$. -/
@@ -478,6 +515,7 @@ theorem abs_siteCondExp_sub_le_dobrushinOscStep
           rcases eq_or_ne l i with rfl | hli; · simp
           rw [updateCoord_of_ne hli, updateCoord_of_ne hli, heq l hlj]
     linarith [abs_sub_le (∫ x, fη x ∂(π i η)) (∫ x, fη x ∂(π i ζ)) (∫ x, fζ x ∂(π i ζ))]
+
 /-- Oscillation-supremum formulation $\delta_j(\Pi_i g; A) \le (D_i^A(\pi) b)_j$. -/
 theorem siteOscOn_siteCondExp_le_dobrushinOscStep
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} (hπ : IsBoundaryOnlySiteKernel π)
@@ -490,6 +528,7 @@ theorem siteOscOn_siteCondExp_le_dobrushinOscStep
     siteOscOn (siteCondExp π i g) A j ≤ dobrushinOscStep π A i b j :=
   siteOscOn_le_of_forall (dobrushinOscStep_nonneg π A i hb_nonneg j) fun _ hη _ hζ heq ↦
     abs_siteCondExp_sub_le_dobrushinOscStep hπ hA hA_inv hg_meas hM hb i j hη hζ heq
+
 private lemma foldl_dobrushinOscStep_props
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} (hπ : IsBoundaryOnlySiteKernel π)
     {A : Set (∀ k, Ξ k)} (hsumm : ∀ i, Summable (dobrushinEntryOn π A i))
@@ -515,6 +554,7 @@ private lemma foldl_dobrushinOscStep_props
     have hmul_le : (1 - c) * (L.map b).sum ≤ (1 - c) * (L.map b').sum :=
       mul_le_mul_of_nonneg_left hmap_le (sub_nonneg.mpr hc)
     refine ⟨hnn, hsm, ?_⟩; simp only [List.foldl_cons, List.map_cons, List.sum_cons]; linarith
+
 /-- Finite-sweep total oscillation contraction: if $\pi$ is boundary-only and every row of
 $C^A(\pi)$ is summable with sum $\le c < 1$, then for every nonnegative summable profile $b$ there
 exists a duplicate-free finite sweep $L$ contracting $\sum_k b_k$ by at most $1 - (1 - c) / 2$. -/
@@ -541,6 +581,7 @@ theorem exists_list_foldl_dobrushinOscStep_tsum_le
     have hdrop : (1 - c) * ((1 / 2 : ℝ) * ∑' k, b k) ≤ (1 - c) * ∑ k ∈ F, b k :=
       mul_le_mul_of_nonneg_left hF.le (sub_nonneg.mpr hc.le)
     linarith
+
 /-- Uniform finite-sweep contraction factor $\theta \in (0, 1)$ under `SatisfiesDobrushinOn π A`. -/
 theorem SatisfiesDobrushinOn.exists_list_foldl_dobrushinOscStep
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} (hπ : IsBoundaryOnlySiteKernel π)
@@ -571,6 +612,7 @@ private lemma abs_integral_sub_const_le_of_ae {α : Type*} [MeasurableSpace α]
     rw [integral_sub hf (integrable_const c), integral_const]; simp
   have hb : ∀ᵐ x ∂Q, ‖f x - c‖ ≤ D := hae.mono fun _ hx ↦ by rwa [Real.norm_eq_abs]
   rw [hsub]; simpa [Real.norm_eq_abs] using norm_integral_le_of_norm_le_const hb
+
 private lemma foldl_siteCondExp_props
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} [∀ i, IsMarkovKernel (π i)]
     (hπ : IsBoundaryOnlySiteKernel π) {A : Set (∀ k, Ξ k)} (hA : IsCoordUpdateClosed A)
@@ -593,6 +635,7 @@ private lemma foldl_siteCondExp_props
       (hg_loc.siteCondExp hA hA_inv hql i hg_meas hM)
       fun j _ hη _ hζ heq ↦
         abs_siteCondExp_sub_le_dobrushinOscStep hπ hA hA_inv hg_meas hM hb i j hη hζ heq
+
 private lemma integral_foldl_siteCondExp_eq
     {π : ∀ i : I, Kernel (∀ k, Ξ k) (Ξ i)} [∀ i, IsMarkovKernel (π i)]
     {Q : Measure (∀ k, Ξ k)} (hQ : IsSiteDLRCompatible π Q) (L : List I)
@@ -603,6 +646,7 @@ private lemma integral_foldl_siteCondExp_eq
   | cons i L ih =>
     exact (ih (measurable_siteCondExp π i hg_meas) (abs_siteCondExp_le π i hM)).trans
       (isSiteDLRCompatible_iff.mp hQ i g hg_meas ⟨M, hM⟩).symm
+
 /-- Under the restricted Dobrushin hypotheses on $A$, any two $\pi$-compatible probability measures
 concentrated on $A$ assign identical expectations to every bounded measurable observable uniformly
 local on $A$ with summable single-site oscillations on $A$. -/
@@ -663,6 +707,7 @@ theorem integral_eq_of_isUniformlyLocalOn_of_satisfiesDobrushinOn
     simpa using
       ((tendsto_pow_atTop_nhds_zero_of_lt_one hθ_pos.le hθ_lt).mul_const (∑' j, b₀ j)).const_mul 2
   exact sub_eq_zero.mp (abs_nonpos_iff.mp (ge_of_tendsto' htend hbound))
+
 /-- **Restricted Dobrushin uniqueness theorem**: if $\pi$ is a boundary-only single-site Markov
 kernel family and $A \subseteq \Omega$ is a measurable coordinate-update closed subset invariant
 under $\pi$ on which $\pi$ is total-variation quasilocal and satisfies Dobrushin's uniqueness
@@ -693,6 +738,7 @@ theorem eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn
   rw [integral_indicator_one hE_meas, integral_indicator_one hE_meas,
     measureReal_def, measureReal_def] at hint
   exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top Q₁ _) (measure_ne_top Q₂ _)).mp hint
+
 /-- **Full-space Dobrushin uniqueness theorem**: if $\pi$ is boundary-only, total-variation
 quasilocal, and satisfies Dobrushin's uniqueness condition on $\Omega$, then at most one probability
 measure is single-site DLR Gibbs compatible with $\pi$. -/
@@ -704,6 +750,7 @@ theorem eq_of_isSiteDLRCompatible_of_satisfiesDobrushin
   eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn hπ MeasurableSet.univ isCoordUpdateClosed_univ
     (fun i η _ ↦ by simp) (isTVQuasilocal_def π ▸ hql) (satisfiesDobrushin_def π ▸ hdob)
     hQ₁ hQ₂ measure_univ measure_univ
+
 /-- Restricted Dobrushin uniqueness for finite-volume specifications $\gamma$ via their induced
 single-site marginals `inducedSiteKernel γ`. -/
 theorem eq_of_isVolDLRCompatible_of_satisfiesDobrushinOn
@@ -718,6 +765,7 @@ theorem eq_of_isVolDLRCompatible_of_satisfiesDobrushinOn
     (hQ₁A : Q₁ A = 1) (hQ₂A : Q₂ A = 1) : Q₁ = Q₂ :=
   eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn hγ.inducedSiteKernel hA_meas hA hA_inv hql hdob
     hQ₁.isSiteDLRCompatible_inducedSiteKernel hQ₂.isSiteDLRCompatible_inducedSiteKernel hQ₁A hQ₂A
+
 /-- **Finite-volume specification Dobrushin uniqueness**: if $\gamma$ is boundary-only and its
 single-site marginal family `inducedSiteKernel γ` is total-variation quasilocal and satisfies
 Dobrushin's condition, then at most one probability measure is finite-volume DLR Gibbs compatible
@@ -731,6 +779,7 @@ theorem eq_of_isVolDLRCompatible_of_satisfiesDobrushin
     (hQ₁ : IsVolDLRCompatible γ Q₁) (hQ₂ : IsVolDLRCompatible γ Q₂) : Q₁ = Q₂ :=
   eq_of_isSiteDLRCompatible_of_satisfiesDobrushin hγ.inducedSiteKernel hql hdob
     hQ₁.isSiteDLRCompatible_inducedSiteKernel hQ₂.isSiteDLRCompatible_inducedSiteKernel
+
 /-- **Product-subset Dobrushin uniqueness**: on a measurable product subset
 $A = \prod_{i \in I} S_i$ (`Set.univ.pi S`) with $\pi_i(\eta, S_i) = 1$ for all $\eta \in A$,
 quasilocality and Dobrushin's condition on $A$ force uniqueness of compatible probability measures
@@ -754,6 +803,7 @@ theorem eq_of_isSiteDLRCompatible_univ_pi_of_satisfiesDobrushinOn
     · simpa using hx
     · rw [updateCoord_of_ne hki]; exact hη k (mem_univ k)
   rw [hset]; exact hS_inv i η hη
+
 /-- Countable-index product-subset Dobrushin uniqueness, discharging product measurability
 automatically from coordinatewise measurability `∀ i, MeasurableSet (S i)`. -/
 theorem eq_of_isSiteDLRCompatible_univ_pi_of_countable [Countable I]
@@ -787,6 +837,7 @@ private lemma isSiteDLRCompatible_dirac_of_eq {I : Type*} {Ξ : I → Type*}
     hE.preimage (measurable_updateCoord_right ξ₀ i)
   rw [Measure.dirac_apply' _ hE, lintegral_dirac' _ hmeas, hπ i, Measure.dirac_apply' _ hEx]
   classical rw [Set.indicator_apply, Set.indicator_apply]; by_cases h : ξ₀ ∈ E <;> simp [h]
+
 /-- Nontrivial positive witness for `IsCoordUpdateClosed`: a proper, multi-element product subset
 of `ℕ → Bool` that is coordinate-update closed. -/
 theorem exists_nontrivial_isCoordUpdateClosed_witness :
@@ -800,6 +851,7 @@ theorem exists_nontrivial_isCoordUpdateClosed_witness :
   · intro k _; by_cases hk : k = 0 <;> simp [S, hk]
   · intro h; exact Bool.false_ne_true (congrFun h 1).symm
   · intro h; have h0 := (h ▸ mem_univ (fun _ : ℕ ↦ false)) 0 (mem_univ 0); simp [S] at h0
+
 /-- Nontrivial negative witness for `IsCoordUpdateClosed`: the measurable multi-element diagonal
 subset `{ξ : ℕ → Bool | ξ 0 = ξ 1}` is not coordinate-update closed. -/
 theorem exists_nontrivial_not_isCoordUpdateClosed_witness :
@@ -816,6 +868,7 @@ theorem exists_nontrivial_not_isCoordUpdateClosed_witness :
     updateCoord (fun _ : ℕ ↦ true) 0 false 1 at hmem
   rw [updateCoord_same, updateCoord_of_ne (by decide : (1 : ℕ) ≠ 0)] at hmem
   exact Bool.false_ne_true hmem
+
 /-- Active non-vacuity witness on the nontrivial product space `ℕ → Fin 3`: a proper, multi-element
 coordinate-update closed subset `A` and boundary-only Markov kernel family `π` satisfying all
 hypotheses of `eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn` and uniquely determining `Q`. -/
@@ -869,6 +922,7 @@ theorem exists_nontrivial_dobrushin_uniqueness_witness :
       @eq_of_isSiteDLRCompatible_of_satisfiesDobrushinOn _ _ _ _ _ hπ_bo _ hA_meas hA_closed
         hA_inv hql hdob Q' Q hQ'_prob inferInstance hQ'_dlr hQ_dlr hQ'A hQA⟩
   have h20 := (h ▸ mem_univ (fun _ : ℕ ↦ (2 : Fin 3))) 0 (mem_univ 0); simp [S] at h20
+
 /-- Threshold sharpness witness on `Fin 2 → Bool`: a boundary-only, quasilocal Markov kernel family
 violating `SatisfiesDobrushin` (row sums equal to $1$) that admits two distinct compatible Gibbs
 probability measures. -/

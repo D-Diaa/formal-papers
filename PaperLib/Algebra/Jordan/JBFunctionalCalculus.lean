@@ -61,26 +61,36 @@ private lemma singleGenAlg_ext {a : A} {x y : SingleGenAlg a} (h : x.val = y.val
   cases x; cases y; congr
 
 private instance (a : A) : Zero (SingleGenAlg a) := ⟨⟨0, (singleGenSubalgebra a).zero_mem⟩⟩
+
 private instance (a : A) : One (SingleGenAlg a) := ⟨⟨1, one_mem_singleGenSubalgebra a⟩⟩
+
 private instance (a : A) : Add (SingleGenAlg a) :=
   ⟨fun x y ↦ ⟨x.val + y.val, (singleGenSubalgebra a).add_mem x.mem y.mem⟩⟩
+
 private instance (a : A) : Neg (SingleGenAlg a) :=
   ⟨fun x ↦ ⟨-x.val, (singleGenSubalgebra a).neg_mem x.mem⟩⟩
+
 private instance (a : A) : Sub (SingleGenAlg a) :=
   ⟨fun x y ↦ ⟨x.val - y.val, (singleGenSubalgebra a).sub_mem x.mem y.mem⟩⟩
+
 private instance (a : A) : Mul (SingleGenAlg a) :=
   ⟨fun x y ↦ ⟨x.val * y.val, mul_mem_singleGenSubalgebra x.mem y.mem⟩⟩
+
 private instance (a : A) : SMul ℕ (SingleGenAlg a) :=
   ⟨fun n x ↦ ⟨n • x.val, by
     rw [← Nat.cast_smul_eq_nsmul ℝ]
     exact (singleGenSubalgebra a).smul_mem (n : ℝ) x.mem⟩⟩
+
 private instance (a : A) : SMul ℤ (SingleGenAlg a) :=
   ⟨fun n x ↦ ⟨n • x.val, by
     rw [← Int.cast_smul_eq_zsmul ℝ]
     exact (singleGenSubalgebra a).smul_mem (n : ℝ) x.mem⟩⟩
+
 private instance (a : A) : SMul ℝ (SingleGenAlg a) :=
   ⟨fun r x ↦ ⟨r • x.val, (singleGenSubalgebra a).smul_mem r x.mem⟩⟩
+
 private instance (a : A) : Norm (SingleGenAlg a) := ⟨fun x ↦ ‖x.val‖⟩
+
 private instance (a : A) : Dist (SingleGenAlg a) := ⟨fun x y ↦ dist x.val y.val⟩
 
 private instance (a : A) : CommRing (SingleGenAlg a) where
@@ -239,25 +249,35 @@ private lemma complexAlg_ext {B : Type*} {z w : ComplexAlg B}
 private def mkComplex {B : Type*} (x y : B) : ComplexAlg B := ⟨⟨x, y⟩⟩
 
 private instance {B : Type*} [Zero B] : Zero (ComplexAlg B) := ⟨mkComplex 0 0⟩
+
 private instance {B : Type*} [One B] [Zero B] : One (ComplexAlg B) := ⟨mkComplex 1 0⟩
+
 private instance {B : Type*} [Add B] : Add (ComplexAlg B) :=
   ⟨fun z w ↦ ⟨z.toC + w.toC⟩⟩
+
 private instance {B : Type*} [Neg B] : Neg (ComplexAlg B) :=
   ⟨fun z ↦ ⟨-z.toC⟩⟩
+
 private instance {B : Type*} [Sub B] : Sub (ComplexAlg B) :=
   ⟨fun z w ↦ ⟨z.toC - w.toC⟩⟩
+
 private instance {B : Type*} [Mul B] [Add B] [Sub B] : Mul (ComplexAlg B) :=
   ⟨fun z w ↦ mkComplex (z.toC.re * w.toC.re - z.toC.im * w.toC.im)
     (z.toC.re * w.toC.im + z.toC.im * w.toC.re)⟩
+
 private instance {B : Type*} [SMul ℕ B] : SMul ℕ (ComplexAlg B) :=
   ⟨fun n z ↦ ⟨n • z.toC⟩⟩
+
 private instance {B : Type*} [SMul ℤ B] : SMul ℤ (ComplexAlg B) :=
   ⟨fun n z ↦ ⟨n • z.toC⟩⟩
+
 private instance {B : Type*} [AddCommGroup B] [Module ℝ B] : SMul ℂ (ComplexAlg B) :=
   ⟨fun c z ↦ ⟨c • z.toC⟩⟩
+
 private noncomputable instance {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B] :
     Norm (ComplexAlg B) :=
   ⟨fun z ↦ 8 * ‖z.toC‖⟩
+
 private noncomputable instance {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B] :
     Dist (ComplexAlg B) :=
   ⟨fun z w ↦ 8 * dist z.toC w.toC⟩

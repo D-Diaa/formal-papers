@@ -80,37 +80,45 @@ the product diffeology. -/
 class DSmoothMul (M : Type*) [DiffeologicalSpace M] [Mul M] : Prop where
   /-- Multiplication `M × M → M` is smooth. -/
   dSmooth_mul : DSmooth fun p : M × M ↦ p.1 * p.2
+
 /-- Typeclass asserting that addition `(x, y) ↦ x + y` on `A × A` is smooth with respect to the
 product diffeology. -/
 class DSmoothAdd (A : Type*) [DiffeologicalSpace A] [Add A] : Prop where
   /-- Addition `A × A → A` is smooth. -/
   dSmooth_add : DSmooth fun p : A × A ↦ p.1 + p.2
+
 /-- Typeclass asserting that inversion `g ↦ g⁻¹` on `G` is smooth. -/
 class DSmoothInv (G : Type*) [DiffeologicalSpace G] [Inv G] : Prop where
   /-- Inversion `G → G` is smooth. -/
   dSmooth_inv : DSmooth (Inv.inv : G → G)
+
 /-- Typeclass asserting that negation `x ↦ -x` on `A` is smooth. -/
 class DSmoothNeg (A : Type*) [DiffeologicalSpace A] [Neg A] : Prop where
   /-- Negation `A → A` is smooth. -/
   dSmooth_neg : DSmooth (Neg.neg : A → A)
+
 /-- A diffeological group is a group `G` equipped with a diffeology for which both multiplication
 `G × G → G` and inversion `G → G` are smooth. -/
 class IsDiffeologicalGroup (G : Type*) [DiffeologicalSpace G] [Group G] : Prop
     extends DSmoothMul G, DSmoothInv G
+
 /-- A diffeological additive group is an additive group `A` equipped with a diffeology for which
 both addition `A × A → A` and negation `A → A` are smooth. -/
 class IsDiffeologicalAddGroup (A : Type*) [DiffeologicalSpace A] [AddGroup A] : Prop
     extends DSmoothAdd A, DSmoothNeg A
+
 /-- A diffeological ring is a ring `R` equipped with a diffeology for which `(R, +)` is a
 diffeological additive group and multiplication `R × R → R` is smooth. -/
 class IsDiffeologicalRing (R : Type*) [DiffeologicalSpace R] [Ring R] : Prop
     extends IsDiffeologicalAddGroup R, DSmoothMul R
+
 /-- Typeclass asserting that scalar multiplication `(m, x) ↦ m • x` on `M × X` is smooth with
 respect to the product diffeology. -/
 class DSmoothSMul (M X : Type*) [DiffeologicalSpace M] [DiffeologicalSpace X] [SMul M X] :
     Prop where
   /-- Scalar multiplication `M × X → X` is smooth. -/
   dSmooth_smul : DSmooth fun p : M × X ↦ p.1 • p.2
+
 /-- A diffeological `R`-module is a module `M` over a ring `R`, both equipped with diffeologies,
 such that `(M, +)` is a diffeological additive group and scalar multiplication `R × M → M` is
 smooth. -/
@@ -122,38 +130,46 @@ class IsDiffeologicalModule (R M : Type*) [Ring R] [DiffeologicalSpace R] [AddCo
 @[grind =] theorem dSmoothMul_iff {M : Type*} [DiffeologicalSpace M] [Mul M] :
     DSmoothMul M ↔ DSmooth fun p : M × M ↦ p.1 * p.2 :=
   ⟨fun h ↦ h.dSmooth_mul, fun h ↦ ⟨h⟩⟩
+
 /-- `DSmoothAdd A` holds if and only if addition `A × A → A` is smooth. -/
 @[grind =] theorem dSmoothAdd_iff {A : Type*} [DiffeologicalSpace A] [Add A] :
     DSmoothAdd A ↔ DSmooth fun p : A × A ↦ p.1 + p.2 :=
   ⟨fun h ↦ h.dSmooth_add, fun h ↦ ⟨h⟩⟩
+
 /-- `DSmoothInv G` holds if and only if inversion `G → G` is smooth. -/
 @[grind =] theorem dSmoothInv_iff {G : Type*} [DiffeologicalSpace G] [Inv G] :
     DSmoothInv G ↔ DSmooth (Inv.inv : G → G) :=
   ⟨fun h ↦ h.dSmooth_inv, fun h ↦ ⟨h⟩⟩
+
 /-- `DSmoothNeg A` holds if and only if negation `A → A` is smooth. -/
 @[grind =] theorem dSmoothNeg_iff {A : Type*} [DiffeologicalSpace A] [Neg A] :
     DSmoothNeg A ↔ DSmooth (Neg.neg : A → A) :=
   ⟨fun h ↦ h.dSmooth_neg, fun h ↦ ⟨h⟩⟩
+
 /-- `IsDiffeologicalGroup G` holds if and only if both `DSmoothMul G` and `DSmoothInv G` hold. -/
 @[grind =] theorem isDiffeologicalGroup_iff {G : Type*} [DiffeologicalSpace G] [Group G] :
     IsDiffeologicalGroup G ↔ DSmoothMul G ∧ DSmoothInv G :=
   ⟨fun h ↦ ⟨h.toDSmoothMul, h.toDSmoothInv⟩,
    fun ⟨hm, hi⟩ ↦ { toDSmoothMul := hm, toDSmoothInv := hi }⟩
+
 /-- `IsDiffeologicalAddGroup A` holds if and only if both `DSmoothAdd A` and `DSmoothNeg A` hold. -/
 @[grind =] theorem isDiffeologicalAddGroup_iff {A : Type*} [DiffeologicalSpace A] [AddGroup A] :
     IsDiffeologicalAddGroup A ↔ DSmoothAdd A ∧ DSmoothNeg A :=
   ⟨fun h ↦ ⟨h.toDSmoothAdd, h.toDSmoothNeg⟩,
    fun ⟨ha, hn⟩ ↦ { toDSmoothAdd := ha, toDSmoothNeg := hn }⟩
+
 /-- `IsDiffeologicalRing R` holds if and only if `IsDiffeologicalAddGroup R` and `DSmoothMul R`
 hold. -/
 @[grind =] theorem isDiffeologicalRing_iff {R : Type*} [DiffeologicalSpace R] [Ring R] :
     IsDiffeologicalRing R ↔ IsDiffeologicalAddGroup R ∧ DSmoothMul R :=
   ⟨fun h ↦ ⟨h.toIsDiffeologicalAddGroup, h.toDSmoothMul⟩,
    fun ⟨ha, hm⟩ ↦ { toIsDiffeologicalAddGroup := ha, toDSmoothMul := hm }⟩
+
 /-- `DSmoothSMul M X` holds if and only if scalar multiplication `M × X → X` is smooth. -/
 @[grind =] theorem dSmoothSMul_iff {M X : Type*} [DiffeologicalSpace M] [DiffeologicalSpace X]
     [SMul M X] : DSmoothSMul M X ↔ DSmooth fun p : M × X ↦ p.1 • p.2 :=
   ⟨fun h ↦ h.dSmooth_smul, fun h ↦ ⟨h⟩⟩
+
 /-- `IsDiffeologicalModule R M` holds if and only if `IsDiffeologicalAddGroup M` and
 `DSmoothSMul R M` hold. -/
 @[grind =] theorem isDiffeologicalModule_iff {R M : Type*} [Ring R] [DiffeologicalSpace R]
@@ -165,15 +181,19 @@ hold. -/
 /-- Multiplication `M × M → M` is smooth on any `DSmoothMul` space. -/
 @[fun_prop] theorem dSmooth_mul {M : Type*} [DiffeologicalSpace M] [Mul M] [DSmoothMul M] :
     DSmooth fun p : M × M ↦ p.1 * p.2 := DSmoothMul.dSmooth_mul
+
 /-- Addition `A × A → A` is smooth on any `DSmoothAdd` space. -/
 @[fun_prop] theorem dSmooth_add {A : Type*} [DiffeologicalSpace A] [Add A] [DSmoothAdd A] :
     DSmooth fun p : A × A ↦ p.1 + p.2 := DSmoothAdd.dSmooth_add
+
 /-- Inversion `G → G` is smooth on any `DSmoothInv` space. -/
 @[fun_prop] theorem dSmooth_inv {G : Type*} [DiffeologicalSpace G] [Inv G] [DSmoothInv G] :
     DSmooth (Inv.inv : G → G) := DSmoothInv.dSmooth_inv
+
 /-- Negation `A → A` is smooth on any `DSmoothNeg` space. -/
 @[fun_prop] theorem dSmooth_neg {A : Type*} [DiffeologicalSpace A] [Neg A] [DSmoothNeg A] :
     DSmooth (Neg.neg : A → A) := DSmoothNeg.dSmooth_neg
+
 /-- Scalar multiplication `M × X → X` is smooth on any `DSmoothSMul M X` pair. -/
 @[fun_prop] theorem dSmooth_smul {M X : Type*} [DiffeologicalSpace M] [DiffeologicalSpace X]
     [SMul M X] [DSmoothSMul M X] : DSmooth fun p : M × X ↦ p.1 • p.2 := DSmoothSMul.dSmooth_smul
@@ -187,40 +207,49 @@ variable {X M G : Type*} [DiffeologicalSpace X]
 @[fun_prop] theorem DSmooth.mul [DiffeologicalSpace M] [Mul M] [DSmoothMul M]
     {f g : X → M} (hf : DSmooth f) (hg : DSmooth g) : DSmooth fun x ↦ f x * g x :=
   dSmooth_mul.comp (hf.prodMk hg)
+
 /-- Left multiplication by a fixed element `m : M` is smooth when `M` has smooth multiplication. -/
 @[fun_prop] theorem dSmooth_mul_left [DiffeologicalSpace M] [Mul M] [DSmoothMul M] (m : M) :
     DSmooth fun x : M ↦ m * x := dSmooth_const.mul dSmooth_id'
+
 /-- Right multiplication by a fixed element `m : M` is smooth when `M` has smooth multiplication. -/
 @[fun_prop] theorem dSmooth_mul_right [DiffeologicalSpace M] [Mul M] [DSmoothMul M] (m : M) :
     DSmooth fun x : M ↦ x * m := dSmooth_id'.mul dSmooth_const
+
 /-- Pointwise inverse of a smooth map into a `DSmoothInv` space is smooth. -/
 @[fun_prop] theorem DSmooth.inv [DiffeologicalSpace G] [Inv G] [DSmoothInv G]
     {f : X → G} (hf : DSmooth f) : DSmooth fun x ↦ (f x)⁻¹ :=
   dSmooth_inv.comp hf
+
 /-- Division `(g, h) ↦ g / h` on a diffeological group `G × G → G` is smooth. -/
 @[fun_prop] theorem dSmooth_div [DiffeologicalSpace G] [Group G] [IsDiffeologicalGroup G] :
     DSmooth fun p : G × G ↦ p.1 / p.2 := by
   simpa only [div_eq_mul_inv] using dSmooth_fst.mul dSmooth_snd.inv
+
 /-- Pointwise quotient of two smooth maps into a diffeological group is smooth. -/
 @[fun_prop] theorem DSmooth.div [DiffeologicalSpace G] [Group G] [IsDiffeologicalGroup G]
     {f g : X → G} (hf : DSmooth f) (hg : DSmooth g) : DSmooth fun x ↦ f x / g x :=
   dSmooth_div.comp (hf.prodMk hg)
+
 /-- Every natural-number power map `x ↦ x ^ n` on a diffeological monoid is smooth. -/
 @[fun_prop] theorem dSmooth_pow [DiffeologicalSpace M] [Monoid M] [DSmoothMul M] (n : ℕ) :
     DSmooth fun x : M ↦ x ^ n := by
   induction n with
   | zero => simpa only [pow_zero] using dSmooth_const
   | succ k ih => simpa only [pow_succ] using ih.mul dSmooth_id'
+
 /-- Raising a smooth map into a diffeological monoid to a natural power `n : ℕ` is smooth. -/
 @[fun_prop] theorem DSmooth.pow [DiffeologicalSpace M] [Monoid M] [DSmoothMul M]
     {f : X → M} (hf : DSmooth f) (n : ℕ) : DSmooth fun x ↦ f x ^ n :=
   (dSmooth_pow n).comp hf
+
 /-- Every integer power map `g ↦ g ^ k` on a diffeological group is smooth. -/
 @[fun_prop] theorem dSmooth_zpow [DiffeologicalSpace G] [Group G] [IsDiffeologicalGroup G]
     (k : ℤ) : DSmooth fun g : G ↦ g ^ k := by
   cases k with
   | ofNat n => simpa only [Int.ofNat_eq_natCast, zpow_natCast] using dSmooth_pow n
   | negSucc n => simpa only [zpow_negSucc] using (dSmooth_pow (n + 1)).inv
+
 /-- Raising a smooth map into a diffeological group to an integer power `k : ℤ` is smooth. -/
 @[fun_prop] theorem DSmooth.zpow [DiffeologicalSpace G] [Group G] [IsDiffeologicalGroup G]
     {f : X → G} (hf : DSmooth f) (k : ℤ) : DSmooth fun x ↦ f x ^ k :=
@@ -234,40 +263,49 @@ variable {X A : Type*} [DiffeologicalSpace X] [DiffeologicalSpace A]
 @[fun_prop] theorem DSmooth.add_comp [Add A] [DSmoothAdd A]
     {f g : X → A} (hf : DSmooth f) (hg : DSmooth g) : DSmooth fun x ↦ f x + g x :=
   dSmooth_add.comp (hf.prodMk hg)
+
 /-- Left addition by a fixed element `a : A` is smooth when `A` has smooth addition. -/
 @[fun_prop] theorem dSmooth_add_left [Add A] [DSmoothAdd A] (a : A) :
     DSmooth fun x : A ↦ a + x := dSmooth_const.add_comp dSmooth_id'
+
 /-- Right addition by a fixed element `a : A` is smooth when `A` has smooth addition. -/
 @[fun_prop] theorem dSmooth_add_right [Add A] [DSmoothAdd A] (a : A) :
     DSmooth fun x : A ↦ x + a := dSmooth_id'.add_comp dSmooth_const
+
 /-- Pointwise negation of a smooth map into a `DSmoothNeg` space is smooth. -/
 @[fun_prop] theorem DSmooth.neg_comp [Neg A] [DSmoothNeg A]
     {f : X → A} (hf : DSmooth f) : DSmooth fun x ↦ -f x :=
   dSmooth_neg.comp hf
+
 /-- Subtraction `(x, y) ↦ x - y` on a diffeological additive group `A × A → A` is smooth. -/
 @[fun_prop] theorem dSmooth_sub [AddGroup A] [IsDiffeologicalAddGroup A] :
     DSmooth fun p : A × A ↦ p.1 - p.2 := by
   simpa only [sub_eq_add_neg] using dSmooth_fst.add_comp dSmooth_snd.neg_comp
+
 /-- Pointwise difference of two smooth maps into a diffeological additive group is smooth. -/
 @[fun_prop] theorem DSmooth.sub_comp [AddGroup A] [IsDiffeologicalAddGroup A]
     {f g : X → A} (hf : DSmooth f) (hg : DSmooth g) : DSmooth fun x ↦ f x - g x :=
   dSmooth_sub.comp (hf.prodMk hg)
+
 /-- Every natural-number multiple map `x ↦ n • x` on a diffeological additive monoid is smooth. -/
 @[fun_prop] theorem dSmooth_nsmul [AddMonoid A] [DSmoothAdd A] (n : ℕ) :
     DSmooth fun x : A ↦ n • x := by
   induction n with
   | zero => simpa only [zero_nsmul] using dSmooth_const
   | succ k ih => simpa only [succ_nsmul] using ih.add_comp dSmooth_id'
+
 /-- Scaling a smooth map into a diffeological additive monoid by `n : ℕ` is smooth. -/
 @[fun_prop] theorem DSmooth.nsmul [AddMonoid A] [DSmoothAdd A]
     {f : X → A} (hf : DSmooth f) (n : ℕ) : DSmooth fun x ↦ n • f x :=
   (dSmooth_nsmul n).comp hf
+
 /-- Every integer multiple map `x ↦ k • x` on a diffeological additive group is smooth. -/
 @[fun_prop] theorem dSmooth_zsmul [AddGroup A] [IsDiffeologicalAddGroup A] (k : ℤ) :
     DSmooth fun x : A ↦ k • x := by
   cases k with
   | ofNat n => simpa only [Int.ofNat_eq_natCast, natCast_zsmul] using dSmooth_nsmul n
   | negSucc n => simpa only [negSucc_zsmul] using (dSmooth_nsmul (n + 1)).neg_comp
+
 /-- Scaling a smooth map into a diffeological additive group by `k : ℤ` is smooth. -/
 @[fun_prop] theorem DSmooth.zsmul [AddGroup A] [IsDiffeologicalAddGroup A]
     {f : X → A} (hf : DSmooth f) (k : ℤ) : DSmooth fun x ↦ k • f x :=
@@ -282,6 +320,7 @@ variable {Z M X : Type*} [DiffeologicalSpace Z] [DiffeologicalSpace M] [Diffeolo
 @[fun_prop] theorem DSmooth.smul_comp {c : Z → M} {f : Z → X}
     (hc : DSmooth c) (hf : DSmooth f) : DSmooth fun z ↦ c z • f z :=
   dSmooth_smul.comp (hc.prodMk hf)
+
 /-- Action by a fixed scalar `m : M` on `X` is smooth when `DSmoothSMul M X` holds. -/
 @[fun_prop] theorem dSmooth_const_smul_of_dSmoothSMul (m : M) :
     DSmooth fun x : X ↦ m • x := dSmooth_const.smul_comp dSmooth_id'
@@ -301,10 +340,13 @@ def inv : G ≃ᵈ G where
 
 /-- Underlying equivalence of `DDiffeomorph.inv G`. -/
 theorem inv_def : (DDiffeomorph.inv G).toEquiv = Equiv.inv G := rfl
+
 /-- Applying `DDiffeomorph.inv G` to `g` returns `g⁻¹`. -/
 @[simp, grind =] theorem inv_apply_group (g : G) : DDiffeomorph.inv G g = g⁻¹ := rfl
+
 /-- Applying `(DDiffeomorph.inv G).symm` to `g` returns `g⁻¹`. -/
 @[simp, grind =] theorem inv_symm_apply (g : G) : (DDiffeomorph.inv G).symm g = g⁻¹ := rfl
+
 /-- Left translation `h ↦ g * h` as a self-diffeomorphism of a diffeological group `G`. -/
 def mulLeft (g : G) : G ≃ᵈ G where
   toEquiv := Equiv.mulLeft g
@@ -313,10 +355,13 @@ def mulLeft (g : G) : G ≃ᵈ G where
 
 /-- Underlying equivalence of `mulLeft g`. -/
 theorem mulLeft_def (g : G) : (mulLeft g).toEquiv = Equiv.mulLeft g := rfl
+
 /-- Applying `mulLeft g` to `h` returns `g * h`. -/
 @[simp, grind =] theorem mulLeft_apply (g h : G) : mulLeft g h = g * h := rfl
+
 /-- Applying `(mulLeft g).symm` to `h` returns `g⁻¹ * h`. -/
 @[simp, grind =] theorem mulLeft_symm_apply (g h : G) : (mulLeft g).symm h = g⁻¹ * h := rfl
+
 /-- Right translation `h ↦ h * g` as a self-diffeomorphism of a diffeological group `G`. -/
 def mulRight (g : G) : G ≃ᵈ G where
   toEquiv := Equiv.mulRight g
@@ -325,19 +370,24 @@ def mulRight (g : G) : G ≃ᵈ G where
 
 /-- Underlying equivalence of `mulRight g`. -/
 theorem mulRight_def (g : G) : (mulRight g).toEquiv = Equiv.mulRight g := rfl
+
 /-- Applying `mulRight g` to `h` returns `h * g`. -/
 @[simp, grind =] theorem mulRight_apply (g h : G) : mulRight g h = h * g := rfl
+
 /-- Applying `(mulRight g).symm` to `h` returns `h * g⁻¹`. -/
 @[simp, grind =] theorem mulRight_symm_apply (g h : G) : (mulRight g).symm h = h * g⁻¹ := rfl
+
 /-- Inner automorphism (conjugation) `h ↦ g * h * g⁻¹` as a self-diffeomorphism of `G`. -/
 def conj (g : G) : G ≃ᵈ G :=
   (mulRight g⁻¹).trans (mulLeft g)
 
 /-- Definitional unfolding of `conj g` as `(mulRight g⁻¹).trans (mulLeft g)`. -/
 theorem conj_def (g : G) : conj g = (mulRight g⁻¹).trans (mulLeft g) := rfl
+
 /-- Applying `conj g` to `h` returns `g * h * g⁻¹`. -/
 @[simp, grind =] theorem conj_apply (g h : G) : conj g h = g * h * g⁻¹ := by
   simp [conj, mul_assoc]
+
 /-- Applying `(conj g).symm` to `h` returns `g⁻¹ * h * g`. -/
 @[simp, grind =] theorem conj_symm_apply (g h : G) : (conj g).symm h = g⁻¹ * h * g := by
   simp [conj, mul_assoc]
@@ -355,10 +405,13 @@ def neg : A ≃ᵈ A where
 
 /-- Underlying equivalence of `DDiffeomorph.neg A`. -/
 theorem neg_def : (DDiffeomorph.neg A).toEquiv = Equiv.neg A := rfl
+
 /-- Applying `DDiffeomorph.neg A` to `a` returns `-a`. -/
 @[simp, grind =] theorem neg_apply (a : A) : DDiffeomorph.neg A a = -a := rfl
+
 /-- Applying `(DDiffeomorph.neg A).symm` to `a` returns `-a`. -/
 @[simp, grind =] theorem neg_symm_apply (a : A) : (DDiffeomorph.neg A).symm a = -a := rfl
+
 /-- Left translation `x ↦ a + x` as a self-diffeomorphism of a diffeological additive group `A`. -/
 def addLeft (a : A) : A ≃ᵈ A where
   toEquiv := Equiv.addLeft a
@@ -367,10 +420,13 @@ def addLeft (a : A) : A ≃ᵈ A where
 
 /-- Underlying equivalence of `addLeft a`. -/
 theorem addLeft_def (a : A) : (addLeft a).toEquiv = Equiv.addLeft a := rfl
+
 /-- Applying `addLeft a` to `b` returns `a + b`. -/
 @[simp, grind =] theorem addLeft_apply (a b : A) : addLeft a b = a + b := rfl
+
 /-- Applying `(addLeft a).symm` to `b` returns `-a + b`. -/
 @[simp, grind =] theorem addLeft_symm_apply (a b : A) : (addLeft a).symm b = -a + b := rfl
+
 /-- Right translation `x ↦ x + a` as a self-diffeomorphism of a diffeological additive group `A`. -/
 def addRight (a : A) : A ≃ᵈ A where
   toEquiv := Equiv.addRight a
@@ -379,8 +435,10 @@ def addRight (a : A) : A ≃ᵈ A where
 
 /-- Underlying equivalence of `addRight a`. -/
 theorem addRight_def (a : A) : (addRight a).toEquiv = Equiv.addRight a := rfl
+
 /-- Applying `addRight a` to `b` returns `b + a`. -/
 @[simp, grind =] theorem addRight_apply (a b : A) : addRight a b = b + a := rfl
+
 /-- Applying `(addRight a).symm` to `b` returns `b + -a`. -/
 @[simp, grind =] theorem addRight_symm_apply (a b : A) : (addRight a).symm b = b + -a := rfl
 end AddGroupTranslations
@@ -396,14 +454,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [DiffeologicalSp
 /-- Addition on any smooth-compatible real normed space is diffeologically smooth. -/
 instance instDSmoothAddOfIsContDiffCompatible : DSmoothAdd E where
   dSmooth_add := dSmooth_fst.add dSmooth_snd
+
 /-- Negation on any smooth-compatible real normed space is diffeologically smooth. -/
 instance instDSmoothNegOfIsContDiffCompatible : DSmoothNeg E where
   dSmooth_neg := dSmooth_id'.neg
+
 /-- Every smooth-compatible real normed space is a diffeological additive group. -/
 instance instIsDiffeologicalAddGroupOfIsContDiffCompatible : IsDiffeologicalAddGroup E where
+
 /-- Scalar multiplication `ℝ × E → E` on any smooth-compatible real normed space is smooth. -/
 instance instDSmoothSMulRealOfIsContDiffCompatible : DSmoothSMul ℝ E where
   dSmooth_smul := dSmooth_fst.smul dSmooth_snd
+
 /-- Every smooth-compatible real normed space is a diffeological `ℝ`-vector space. -/
 instance instIsDiffeologicalModuleRealOfIsContDiffCompatible : IsDiffeologicalModule ℝ E where
 end NormedSpaceInstances
@@ -411,6 +473,7 @@ end NormedSpaceInstances
 /-- Multiplication on `ℝ` with its standard smooth diffeology is smooth. -/
 instance instDSmoothMulReal : DSmoothMul ℝ where
   dSmooth_mul := contDiff_mul.dSmooth
+
 /-- `ℝ` with its standard smooth diffeology is a diffeological ring. -/
 instance instIsDiffeologicalRingReal : IsDiffeologicalRing ℝ where
 
@@ -421,38 +484,46 @@ instance instDSmoothMulProd {M N : Type*} [DiffeologicalSpace M] [DiffeologicalS
     [Mul M] [Mul N] [DSmoothMul M] [DSmoothMul N] : DSmoothMul (M × N) where
   dSmooth_mul := ((dSmooth_fst.comp dSmooth_fst).mul (dSmooth_fst.comp dSmooth_snd)).prodMk
     ((dSmooth_snd.comp dSmooth_fst).mul (dSmooth_snd.comp dSmooth_snd))
+
 /-- Smooth addition passes to binary products `A × B`. -/
 instance instDSmoothAddProd {A B : Type*} [DiffeologicalSpace A] [DiffeologicalSpace B]
     [Add A] [Add B] [DSmoothAdd A] [DSmoothAdd B] : DSmoothAdd (A × B) where
   dSmooth_add := ((dSmooth_fst.comp dSmooth_fst).add_comp (dSmooth_fst.comp dSmooth_snd)).prodMk
     ((dSmooth_snd.comp dSmooth_fst).add_comp (dSmooth_snd.comp dSmooth_snd))
+
 /-- Smooth inversion passes to binary products `G × H`. -/
 instance instDSmoothInvProd {G H : Type*} [DiffeologicalSpace G] [DiffeologicalSpace H]
     [Inv G] [Inv H] [DSmoothInv G] [DSmoothInv H] : DSmoothInv (G × H) where
   dSmooth_inv := dSmooth_fst.inv.prodMk dSmooth_snd.inv
+
 /-- Smooth negation passes to binary products `A × B`. -/
 instance instDSmoothNegProd {A B : Type*} [DiffeologicalSpace A] [DiffeologicalSpace B]
     [Neg A] [Neg B] [DSmoothNeg A] [DSmoothNeg B] : DSmoothNeg (A × B) where
   dSmooth_neg := dSmooth_fst.neg_comp.prodMk dSmooth_snd.neg_comp
+
 /-- Binary products of diffeological groups are diffeological groups. -/
 instance instIsDiffeologicalGroupProd {G H : Type*} [DiffeologicalSpace G] [DiffeologicalSpace H]
     [Group G] [Group H] [IsDiffeologicalGroup G] [IsDiffeologicalGroup H] :
     IsDiffeologicalGroup (G × H) where
+
 /-- Binary products of diffeological additive groups are diffeological additive groups. -/
 instance instIsDiffeologicalAddGroupProd {A B : Type*} [DiffeologicalSpace A]
     [DiffeologicalSpace B] [AddGroup A] [AddGroup B]
     [IsDiffeologicalAddGroup A] [IsDiffeologicalAddGroup B] :
     IsDiffeologicalAddGroup (A × B) where
+
 /-- Binary products of diffeological rings are diffeological rings. -/
 instance instIsDiffeologicalRingProd {R S : Type*} [DiffeologicalSpace R] [DiffeologicalSpace S]
     [Ring R] [Ring S] [IsDiffeologicalRing R] [IsDiffeologicalRing S] :
     IsDiffeologicalRing (R × S) where
+
 /-- Diagonal scalar multiplication of `M` on `X × Y` is smooth when both factor actions are. -/
 instance instDSmoothSMulProd {M X Y : Type*} [DiffeologicalSpace M] [DiffeologicalSpace X]
     [DiffeologicalSpace Y] [SMul M X] [SMul M Y] [DSmoothSMul M X] [DSmoothSMul M Y] :
     DSmoothSMul M (X × Y) where
   dSmooth_smul := (dSmooth_fst.smul_comp (dSmooth_fst.comp dSmooth_snd)).prodMk
     (dSmooth_fst.smul_comp (dSmooth_snd.comp dSmooth_snd))
+
 /-- Binary products of diffeological `R`-modules are diffeological `R`-modules. -/
 instance instIsDiffeologicalModuleProd {R M N : Type*} [Ring R] [DiffeologicalSpace R]
     [AddCommGroup M] [Module R M] [DiffeologicalSpace M] [IsDiffeologicalModule R M]
@@ -468,36 +539,44 @@ instance instDSmoothMulPi {M : ι → Type*} [∀ i, DiffeologicalSpace (M i)] [
     [∀ i, DSmoothMul (M i)] : DSmoothMul (∀ i, M i) where
   dSmooth_mul := DSmooth.pi fun i ↦
     ((dSmooth_apply i).comp dSmooth_fst).mul ((dSmooth_apply i).comp dSmooth_snd)
+
 /-- Smooth addition passes to indexed products `∀ i, A i`. -/
 instance instDSmoothAddPi {A : ι → Type*} [∀ i, DiffeologicalSpace (A i)] [∀ i, Add (A i)]
     [∀ i, DSmoothAdd (A i)] : DSmoothAdd (∀ i, A i) where
   dSmooth_add := DSmooth.pi fun i ↦
     ((dSmooth_apply i).comp dSmooth_fst).add_comp ((dSmooth_apply i).comp dSmooth_snd)
+
 /-- Smooth inversion passes to indexed products `∀ i, G i`. -/
 instance instDSmoothInvPi {G : ι → Type*} [∀ i, DiffeologicalSpace (G i)] [∀ i, Inv (G i)]
     [∀ i, DSmoothInv (G i)] : DSmoothInv (∀ i, G i) where
   dSmooth_inv := DSmooth.pi fun i ↦ (dSmooth_apply i).inv
+
 /-- Smooth negation passes to indexed products `∀ i, A i`. -/
 instance instDSmoothNegPi {A : ι → Type*} [∀ i, DiffeologicalSpace (A i)] [∀ i, Neg (A i)]
     [∀ i, DSmoothNeg (A i)] : DSmoothNeg (∀ i, A i) where
   dSmooth_neg := DSmooth.pi fun i ↦ (dSmooth_apply i).neg_comp
+
 /-- Indexed products of diffeological groups are diffeological groups. -/
 instance instIsDiffeologicalGroupPi {G : ι → Type*} [∀ i, DiffeologicalSpace (G i)]
     [∀ i, Group (G i)] [∀ i, IsDiffeologicalGroup (G i)] :
     IsDiffeologicalGroup (∀ i, G i) where
+
 /-- Indexed products of diffeological additive groups are diffeological additive groups. -/
 instance instIsDiffeologicalAddGroupPi {A : ι → Type*} [∀ i, DiffeologicalSpace (A i)]
     [∀ i, AddGroup (A i)] [∀ i, IsDiffeologicalAddGroup (A i)] :
     IsDiffeologicalAddGroup (∀ i, A i) where
+
 /-- Indexed products of diffeological rings are diffeological rings. -/
 instance instIsDiffeologicalRingPi {R : ι → Type*} [∀ i, DiffeologicalSpace (R i)]
     [∀ i, Ring (R i)] [∀ i, IsDiffeologicalRing (R i)] :
     IsDiffeologicalRing (∀ i, R i) where
+
 /-- Coordinatewise scalar action of `M` on `∀ i, X i` is smooth when each factor action is. -/
 instance instDSmoothSMulPi {M : Type*} {X : ι → Type*} [DiffeologicalSpace M]
     [∀ i, DiffeologicalSpace (X i)] [∀ i, SMul M (X i)] [∀ i, DSmoothSMul M (X i)] :
     DSmoothSMul M (∀ i, X i) where
   dSmooth_smul := DSmooth.pi fun i ↦ dSmooth_fst.smul_comp ((dSmooth_apply i).comp dSmooth_snd)
+
 /-- Indexed products of diffeological `R`-modules are diffeological `R`-modules. -/
 instance instIsDiffeologicalModulePi {R : Type*} {M : ι → Type*} [Ring R] [DiffeologicalSpace R]
     [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, DiffeologicalSpace (M i)]
@@ -512,64 +591,79 @@ instance instDSmoothMulSubmonoid {M : Type*} [MulOneClass M] [DiffeologicalSpace
     (S : Submonoid M) : DSmoothMul S where
   dSmooth_mul := ((dSmooth_subtype_val.comp dSmooth_fst).mul
     (dSmooth_subtype_val.comp dSmooth_snd)).subtype_mk fun p ↦ S.mul_mem p.1.2 p.2.2
+
 /-- Additive submonoids of a `DSmoothAdd` additive monoid inherit smooth addition under the
 subspace diffeology. -/
 instance instDSmoothAddAddSubmonoid {A : Type*} [AddZeroClass A] [DiffeologicalSpace A]
     [DSmoothAdd A] (S : AddSubmonoid A) : DSmoothAdd S where
   dSmooth_add := ((dSmooth_subtype_val.comp dSmooth_fst).add_comp
     (dSmooth_subtype_val.comp dSmooth_snd)).subtype_mk fun p ↦ S.add_mem p.1.2 p.2.2
+
 /-- Subgroups of a `DSmoothMul` group inherit smooth multiplication. -/
 instance instDSmoothMulSubgroup {G : Type*} [Group G] [DiffeologicalSpace G] [DSmoothMul G]
     (H : Subgroup G) : DSmoothMul H :=
   instDSmoothMulSubmonoid H.toSubmonoid
+
 /-- Subgroups of a `DSmoothInv` group inherit smooth inversion. -/
 instance instDSmoothInvSubgroup {G : Type*} [Group G] [DiffeologicalSpace G] [DSmoothInv G]
     (H : Subgroup G) : DSmoothInv H where
   dSmooth_inv := dSmooth_subtype_val.inv.subtype_mk fun x ↦ H.inv_mem x.2
+
 /-- Subgroups of a diffeological group are diffeological groups under the subspace diffeology. -/
 instance instIsDiffeologicalGroupSubgroup {G : Type*} [Group G] [DiffeologicalSpace G]
     [IsDiffeologicalGroup G] (H : Subgroup G) : IsDiffeologicalGroup H where
+
 /-- Additive subgroups of a `DSmoothAdd` additive group inherit smooth addition. -/
 instance instDSmoothAddAddSubgroup {A : Type*} [AddGroup A] [DiffeologicalSpace A] [DSmoothAdd A]
     (H : AddSubgroup A) : DSmoothAdd H :=
   instDSmoothAddAddSubmonoid H.toAddSubmonoid
+
 /-- Additive subgroups of a `DSmoothNeg` additive group inherit smooth negation. -/
 instance instDSmoothNegAddSubgroup {A : Type*} [AddGroup A] [DiffeologicalSpace A] [DSmoothNeg A]
     (H : AddSubgroup A) : DSmoothNeg H where
   dSmooth_neg := dSmooth_subtype_val.neg_comp.subtype_mk fun x ↦ H.neg_mem x.2
+
 /-- Additive subgroups of a diffeological additive group are diffeological additive groups under
 the subspace diffeology. -/
 instance instIsDiffeologicalAddGroupAddSubgroup {A : Type*} [AddGroup A] [DiffeologicalSpace A]
     [IsDiffeologicalAddGroup A] (H : AddSubgroup A) : IsDiffeologicalAddGroup H where
+
 /-- Subrings of a `DSmoothAdd` ring inherit smooth addition. -/
 instance instDSmoothAddSubring {R : Type*} [Ring R] [DiffeologicalSpace R] [DSmoothAdd R]
     (S : Subring R) : DSmoothAdd S :=
   instDSmoothAddAddSubgroup S.toAddSubgroup
+
 /-- Subrings of a `DSmoothNeg` ring inherit smooth negation. -/
 instance instDSmoothNegSubring {R : Type*} [Ring R] [DiffeologicalSpace R] [DSmoothNeg R]
     (S : Subring R) : DSmoothNeg S :=
   instDSmoothNegAddSubgroup S.toAddSubgroup
+
 /-- Subrings of a `DSmoothMul` ring inherit smooth multiplication. -/
 instance instDSmoothMulSubring {R : Type*} [Ring R] [DiffeologicalSpace R] [DSmoothMul R]
     (S : Subring R) : DSmoothMul S :=
   instDSmoothMulSubmonoid S.toSubmonoid
+
 /-- Subrings of a diffeological ring are diffeological rings under the subspace diffeology. -/
 instance instIsDiffeologicalRingSubring {R : Type*} [Ring R] [DiffeologicalSpace R]
     [IsDiffeologicalRing R] (S : Subring R) : IsDiffeologicalRing S where
+
 /-- Submodules of a `DSmoothAdd` module inherit smooth addition. -/
 instance instDSmoothAddSubmodule {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     [DiffeologicalSpace M] [DSmoothAdd M] (W : Submodule R M) : DSmoothAdd W :=
   instDSmoothAddAddSubmonoid W.toAddSubmonoid
+
 /-- Submodules of a `DSmoothNeg` module inherit smooth negation. -/
 instance instDSmoothNegSubmodule {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [DiffeologicalSpace M] [DSmoothNeg M] (W : Submodule R M) : DSmoothNeg W :=
   instDSmoothNegAddSubgroup W.toAddSubgroup
+
 /-- Submodules of a `DSmoothSMul R M` module inherit smooth `R`-scalar multiplication. -/
 instance instDSmoothSMulSubmodule {R M : Type*} [Semiring R] [DiffeologicalSpace R]
     [AddCommMonoid M] [Module R M] [DiffeologicalSpace M] [DSmoothSMul R M]
     (W : Submodule R M) : DSmoothSMul R W where
   dSmooth_smul := (dSmooth_fst.smul_comp (dSmooth_subtype_val.comp dSmooth_snd)).subtype_mk
     fun p ↦ W.smul_mem p.1 p.2.2
+
 /-- Submodules of a diffeological `R`-module are diffeological `R`-modules under the subspace
 diffeology. -/
 instance instIsDiffeologicalModuleSubmodule {R M : Type*} [Ring R] [DiffeologicalSpace R]
@@ -586,27 +680,32 @@ canonical projection `G → G ⧸ N`. -/
 instance instDiffeologicalSpaceQuotientGroup {G : Type*} [Group G] [DiffeologicalSpace G]
     (N : Subgroup G) : DiffeologicalSpace (G ⧸ N) :=
   TauCeti.Diffeology.instDiffeologicalSpaceQuotient (QuotientGroup.leftRel N)
+
 /-- Quotient diffeology on `A ⧸ H` for an additive subgroup `H ≤ A`, coinduced by `A → A ⧸ H`. -/
 instance instDiffeologicalSpaceQuotientAddGroup {A : Type*} [AddGroup A] [DiffeologicalSpace A]
     (H : AddSubgroup A) : DiffeologicalSpace (A ⧸ H) :=
   TauCeti.Diffeology.instDiffeologicalSpaceQuotient (QuotientAddGroup.leftRel H)
+
 /-- Quotient diffeology on the quotient module `M ⧸ W` by a submodule `W ≤ M`, coinduced by the
 linear projection `W.mkQ : M →ₗ[R] M ⧸ W`. -/
 instance instDiffeologicalSpaceSubmoduleQuotient {R M : Type*} [Ring R] [AddCommGroup M]
     [Module R M] [DiffeologicalSpace M] (W : Submodule R M) : DiffeologicalSpace (M ⧸ W) :=
   TauCeti.Diffeology.instDiffeologicalSpaceQuotient (Submodule.quotientRel W)
+
 /-- Compatibility of the quotient topology and `D`-topology on `G ⧸ N` whenever `G` has compatible
 `D`-topology. -/
 instance instIsDTopologyCompatibleQuotientGroup {G : Type*} [Group G] [TopologicalSpace G]
     [DiffeologicalSpace G] [IsDTopologyCompatible G] (N : Subgroup G) :
     IsDTopologyCompatible (G ⧸ N) :=
   TauCeti.Diffeology.instIsDTopologyCompatibleQuotient (s := QuotientGroup.leftRel N)
+
 /-- Compatibility of the quotient topology and `D`-topology on `A ⧸ H` whenever `A` has compatible
 `D`-topology. -/
 instance instIsDTopologyCompatibleQuotientAddGroup {A : Type*} [AddGroup A] [TopologicalSpace A]
     [DiffeologicalSpace A] [IsDTopologyCompatible A] (H : AddSubgroup A) :
     IsDTopologyCompatible (A ⧸ H) :=
   TauCeti.Diffeology.instIsDTopologyCompatibleQuotient (s := QuotientAddGroup.leftRel H)
+
 /-- Compatibility of the quotient topology and `D`-topology on `M ⧸ W` whenever `M` has compatible
 `D`-topology. -/
 instance instIsDTopologyCompatibleSubmoduleQuotient {R M : Type*} [Ring R] [AddCommGroup M]
@@ -618,22 +717,27 @@ instance instIsDTopologyCompatibleSubmoduleQuotient {R M : Type*} [Ring R] [AddC
 theorem isSubduction_quotientGroup_mk {G : Type*} [Group G] [DiffeologicalSpace G]
     (N : Subgroup G) : IsSubduction (QuotientGroup.mk : G → G ⧸ N) :=
   isSubduction_quotient_mk (QuotientGroup.leftRel N)
+
 /-- The canonical projection `QuotientAddGroup.mk : A → A ⧸ H` is a subduction. -/
 theorem isSubduction_quotientAddGroup_mk {A : Type*} [AddGroup A] [DiffeologicalSpace A]
     (H : AddSubgroup A) : IsSubduction (QuotientAddGroup.mk : A → A ⧸ H) :=
   isSubduction_quotient_mk (QuotientAddGroup.leftRel H)
+
 /-- The canonical linear projection `W.mkQ : M → M ⧸ W` onto a quotient module is a subduction. -/
 theorem isSubduction_submodule_mkQ {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [DiffeologicalSpace M] (W : Submodule R M) : IsSubduction (W.mkQ : M → M ⧸ W) :=
   isSubduction_quotient_mk (Submodule.quotientRel W)
+
 /-- The canonical projection `QuotientGroup.mk : G → G ⧸ N` is smooth. -/
 @[fun_prop] theorem dSmooth_quotientGroup_mk {G : Type*} [Group G] [DiffeologicalSpace G]
     (N : Subgroup G) : DSmooth (QuotientGroup.mk : G → G ⧸ N) :=
   (isSubduction_quotientGroup_mk N).dSmooth
+
 /-- The canonical projection `QuotientAddGroup.mk : A → A ⧸ H` is smooth. -/
 @[fun_prop] theorem dSmooth_quotientAddGroup_mk {A : Type*} [AddGroup A] [DiffeologicalSpace A]
     (H : AddSubgroup A) : DSmooth (QuotientAddGroup.mk : A → A ⧸ H) :=
   (isSubduction_quotientAddGroup_mk H).dSmooth
+
 /-- The canonical linear projection `W.mkQ : M → M ⧸ W` is smooth. -/
 @[fun_prop] theorem dSmooth_submodule_mkQ {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [DiffeologicalSpace M] (W : Submodule R M) : DSmooth (W.mkQ : M → M ⧸ W) :=
@@ -858,41 +962,51 @@ theorem DiffeologicalTorus_def (α : ℝ) :
 /-- Additive commutative group structure on `DiffeologicalTorus α`. -/
 instance instAddCommGroupDiffeologicalTorus (α : ℝ) : AddCommGroup (DiffeologicalTorus α) :=
   inferInstanceAs (AddCommGroup (ℝ ⧸ AddSubgroup.closure ({1, α} : Set ℝ)))
+
 /-- Quotient diffeology on `DiffeologicalTorus α`. -/
 instance instDiffeologicalSpaceDiffeologicalTorus (α : ℝ) :
     DiffeologicalSpace (DiffeologicalTorus α) :=
   instDiffeologicalSpaceQuotientAddGroup (AddSubgroup.closure ({1, α} : Set ℝ))
+
 /-- `DiffeologicalTorus α` is a diffeological additive group for every `α : ℝ`. -/
 instance instIsDiffeologicalAddGroupDiffeologicalTorus (α : ℝ) :
     IsDiffeologicalAddGroup (DiffeologicalTorus α) :=
   instIsDiffeologicalAddGroupQuotient (AddSubgroup.closure ({1, α} : Set ℝ))
+
 /-- Canonical additive group quotient projection `ℝ →+ DiffeologicalTorus α`. -/
 def DiffeologicalTorus.mk (α : ℝ) : ℝ →+ DiffeologicalTorus α :=
   QuotientAddGroup.mk' (AddSubgroup.closure ({1, α} : Set ℝ))
+
 /-- Unfolding identity for `DiffeologicalTorus.mk`. -/
 theorem DiffeologicalTorus.mk_def (α : ℝ) :
     DiffeologicalTorus.mk α = QuotientAddGroup.mk' (AddSubgroup.closure ({1, α} : Set ℝ)) := rfl
+
 /-- A real number projects to `0` in `DiffeologicalTorus α` if and only if it lies in the
 additive subgroup generated by `1` and `α`. -/
 @[simp, grind =] theorem DiffeologicalTorus.mk_eq_zero_iff {α x : ℝ} :
     DiffeologicalTorus.mk α x = 0 ↔ x ∈ AddSubgroup.closure ({1, α} : Set ℝ) :=
   QuotientAddGroup.eq_zero_iff x
+
 /-- The canonical projection `DiffeologicalTorus.mk α` is surjective. -/
 theorem DiffeologicalTorus.mk_surjective (α : ℝ) : Surjective (DiffeologicalTorus.mk α) :=
   QuotientAddGroup.mk_surjective
+
 /-- Quotient topology on `DiffeologicalTorus α`. -/
 instance instTopologicalSpaceDiffeologicalTorus (α : ℝ) :
     TopologicalSpace (DiffeologicalTorus α) :=
   inferInstanceAs (TopologicalSpace (ℝ ⧸ AddSubgroup.closure ({1, α} : Set ℝ)))
+
 /-- Compatibility of the quotient topology and `D`-topology on `DiffeologicalTorus α`. -/
 instance instIsDTopologyCompatibleDiffeologicalTorus (α : ℝ) :
     IsDTopologyCompatible (DiffeologicalTorus α) :=
   instIsDTopologyCompatibleQuotientAddGroup (AddSubgroup.closure ({1, α} : Set ℝ))
+
 /-- The canonical projection `DiffeologicalTorus.mk α : ℝ → DiffeologicalTorus α` is a
 subduction. -/
 theorem isSubduction_diffeologicalTorus_mk (α : ℝ) :
     IsSubduction (DiffeologicalTorus.mk α) :=
   isSubduction_quotientAddGroup_mk (AddSubgroup.closure ({1, α} : Set ℝ))
+
 /-- The canonical projection `DiffeologicalTorus.mk α : ℝ → DiffeologicalTorus α` is smooth. -/
 @[fun_prop] theorem dSmooth_diffeologicalTorus_mk (α : ℝ) :
     DSmooth (DiffeologicalTorus.mk α) :=
@@ -917,14 +1031,17 @@ private lemma countable_closure_pair_one (α : ℝ) :
 /-- Every diffeological torus `DiffeologicalTorus α` (`α : ℝ`) is nontrivial. -/
 instance instNontrivialDiffeologicalTorus (α : ℝ) : Nontrivial (DiffeologicalTorus α) :=
   nontrivial_quotient_real_of_countable (countable_closure_pair_one α)
+
 /-- For every `α : ℝ`, the diffeology on `DiffeologicalTorus α` is not discrete. -/
 theorem not_isDiscreteDiffeology_diffeologicalTorus (α : ℝ) :
     ¬ IsDiscreteDiffeology (DiffeologicalTorus α) :=
   not_isDiscreteDiffeology_quotient_real_of_countable (countable_closure_pair_one α)
+
 /-- For every `α : ℝ`, the diffeology on `DiffeologicalTorus α` is not coarse. -/
 theorem not_isCoarseDiffeology_diffeologicalTorus (α : ℝ) :
     ¬ IsCoarseDiffeology (DiffeologicalTorus α) :=
   not_isCoarseDiffeology_quotient_real_of_countable (countable_closure_pair_one α)
+
 /-- The `D`-topology of `DiffeologicalTorus α` is indiscrete (`⊤`) if and only if `α` is
 irrational. -/
 theorem dTopology_diffeologicalTorus_eq_top_iff (α : ℝ) :

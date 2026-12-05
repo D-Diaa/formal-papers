@@ -53,10 +53,12 @@ instance instDieudonneModule :
     rw [mul_comm (WittVector.frobenius w) x, WittVector.verschiebung_mul_frobenius, mul_comm]
   frob_verschiebung x := by simp [WittVector.frobenius_verschiebung, mul_comm]
   verschiebung_frob x := by simp [WittVector.verschiebung_frobenius, mul_comm]
+
 /-- The Dieudonné Frobenius operator on $\mathbb{W}(R)$ is `WittVector.frobenius`. -/
 @[simp, grind =] theorem dieudonne_frob_apply (x : WittVector p R) :
     DieudonneModule.frob p (σ := WittVector.frobenius (p := p) (R := R)) x =
       WittVector.frobenius x := rfl
+
 /-- The Dieudonné Verschiebung operator on $\mathbb{W}(R)$ is `WittVector.verschiebung`. -/
 @[simp, grind =] theorem dieudonne_verschiebung_apply (x : WittVector p R) :
     DieudonneModule.verschiebung p (WittVector.frobenius (p := p) (R := R)) x =
@@ -73,31 +75,40 @@ namespace IsocrystalHom
 instance instFunLike : FunLike (V₁ →ᶠⁱ[p, k] V₂) V₁ V₂ where
   coe f := f.toLinearMap
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- `LinearMapClass` instance on `WittVector.IsocrystalHom`. -/
 instance instLinearMapClass : LinearMapClass (V₁ →ᶠⁱ[p, k] V₂) K(p, k) V₁ V₂ where
   map_add f := f.toLinearMap.map_add
   map_smulₛₗ f := f.toLinearMap.map_smul
+
 /-- Two $F$-isocrystal homomorphisms are equal if they agree pointwise. -/
 @[ext] theorem ext {f g : V₁ →ᶠⁱ[p, k] V₂} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 /-- Evaluating `f.toLinearMap` agrees with evaluating `f`. -/
 @[simp, grind =] theorem toLinearMap_apply (f : V₁ →ᶠⁱ[p, k] V₂) (x : V₁) :
     f.toLinearMap x = f x := rfl
+
 variable (p k V₁) in
 /-- Identity morphism on an $F$-isocrystal $V_1$. -/
 def id : V₁ →ᶠⁱ[p, k] V₁ := ⟨LinearMap.id, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `WittVector.IsocrystalHom.id`. -/
 theorem id_def : id p k V₁ = ⟨LinearMap.id, fun _ ↦ rfl⟩ := rfl
+
 /-- The identity $F$-isocrystal morphism acts as the identity function. -/
 @[simp, grind =] theorem id_apply (x : V₁) : id p k V₁ x = x := rfl
+
 /-- Composition of morphisms of $F$-isocrystals. -/
 def comp (g : V₂ →ᶠⁱ[p, k] V₃) (f : V₁ →ᶠⁱ[p, k] V₂) :
     V₁ →ᶠⁱ[p, k] V₃ :=
   ⟨g.toLinearMap.comp f.toLinearMap, fun x ↦ by
     simp only [LinearMap.comp_apply]; rw [g.frob_equivariant, f.frob_equivariant]⟩
+
 /-- Definitional unfolding of `WittVector.IsocrystalHom.comp`. -/
 theorem comp_def (g : V₂ →ᶠⁱ[p, k] V₃) (f : V₁ →ᶠⁱ[p, k] V₂) :
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := rfl
+
 /-- Composition of $F$-isocrystal morphisms acts by function composition. -/
 @[simp, grind =] theorem comp_apply (g : V₂ →ᶠⁱ[p, k] V₃)
     (f : V₁ →ᶠⁱ[p, k] V₂) (x : V₁) :
@@ -112,45 +123,58 @@ instance instEquivLike : EquivLike (V₁ ≃ᶠⁱ[p, k] V₂) V₁ V₂ where
   left_inv e := e.toLinearEquiv.left_inv
   right_inv e := e.toLinearEquiv.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact DFunLike.coe_injective h
+
 /-- `LinearEquivClass` instance on `WittVector.IsocrystalEquiv`. -/
 instance instLinearEquivClass : LinearEquivClass (V₁ ≃ᶠⁱ[p, k] V₂) K(p, k) V₁ V₂ where
   map_add e := e.toLinearEquiv.map_add
   map_smulₛₗ e := e.toLinearEquiv.map_smul
+
 /-- Two $F$-isocrystal equivalences are equal if they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : V₁ ≃ᶠⁱ[p, k] V₂} (h : ∀ x, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- Evaluating `e.toLinearEquiv` agrees with evaluating `e`. -/
 @[simp, grind =] theorem toLinearEquiv_apply (e : V₁ ≃ᶠⁱ[p, k] V₂) (x : V₁) :
     e.toLinearEquiv x = e x := rfl
+
 variable (p k V₁) in
 /-- Reflexive isomorphism on an $F$-isocrystal $V_1$. -/
 def refl : V₁ ≃ᶠⁱ[p, k] V₁ := ⟨LinearEquiv.refl K(p, k) V₁, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `WittVector.IsocrystalEquiv.refl`. -/
 theorem refl_def : refl p k V₁ = ⟨LinearEquiv.refl K(p, k) V₁, fun _ ↦ rfl⟩ := rfl
+
 /-- The reflexive $F$-isocrystal equivalence acts as the identity function. -/
 @[simp, grind =] theorem refl_apply (x : V₁) : refl p k V₁ x = x := rfl
+
 /-- Inverse of an isomorphism of $F$-isocrystals. -/
 def symm (e : V₁ ≃ᶠⁱ[p, k] V₂) : V₂ ≃ᶠⁱ[p, k] V₁ :=
   ⟨e.toLinearEquiv.symm, fun _ ↦ e.toLinearEquiv.injective <| by
     rw [e.toLinearEquiv.apply_symm_apply, ← e.frob_equivariant,
       e.toLinearEquiv.apply_symm_apply]⟩
+
 /-- Definitional unfolding of `WittVector.IsocrystalEquiv.symm`. -/
 theorem symm_def (e : V₁ ≃ᶠⁱ[p, k] V₂) :
     (IsocrystalEquiv.symm e).toLinearEquiv = e.toLinearEquiv.symm := rfl
+
 /-- Left inverse cancellation for `WittVector.IsocrystalEquiv.symm`. -/
 @[simp, grind =] theorem symm_apply_apply (e : V₁ ≃ᶠⁱ[p, k] V₂) (x : V₁) :
     IsocrystalEquiv.symm e (e x) = x := e.toLinearEquiv.symm_apply_apply x
+
 /-- Right inverse cancellation for `WittVector.IsocrystalEquiv.symm`. -/
 @[simp, grind =] theorem apply_symm_apply (e : V₁ ≃ᶠⁱ[p, k] V₂) (y : V₂) :
     e (IsocrystalEquiv.symm e y) = y := e.toLinearEquiv.apply_symm_apply y
+
 /-- Transitive composition of isomorphisms of $F$-isocrystals. -/
 def trans (e₁ : V₁ ≃ᶠⁱ[p, k] V₂) (e₂ : V₂ ≃ᶠⁱ[p, k] V₃) :
     V₁ ≃ᶠⁱ[p, k] V₃ :=
   ⟨e₁.toLinearEquiv.trans e₂.toLinearEquiv, fun x ↦ by
     simp only [LinearEquiv.trans_apply]; rw [e₂.frob_equivariant, e₁.frob_equivariant]⟩
+
 /-- Definitional unfolding of `WittVector.IsocrystalEquiv.trans`. -/
 theorem trans_def (e₁ : V₁ ≃ᶠⁱ[p, k] V₂) (e₂ : V₂ ≃ᶠⁱ[p, k] V₃) :
     (e₁.trans e₂).toLinearEquiv = e₁.toLinearEquiv.trans e₂.toLinearEquiv := rfl
+
 /-- Evaluating `e₁.trans e₂` applies `e₁` followed by `e₂`. -/
 @[simp, grind =] theorem trans_apply (e₁ : V₁ ≃ᶠⁱ[p, k] V₂)
     (e₂ : V₂ ≃ᶠⁱ[p, k] V₃) (x : V₁) :
@@ -167,6 +191,7 @@ private lemma frobenius_algebraMap (w : WittVector p k) :
       algebraMap (WittVector p k) K(p, k) (WittVector.frobenius w) := by
   change IsFractionRing.ringEquivOfRingEquiv (WittVector.frobeniusEquiv p k)
       (algebraMap (WittVector p k) K(p, k) w) = _; simp
+
 omit [IsDomain k] in
 private lemma frobenius_symm_algebraMap (w : WittVector p k) :
     (WittVector.FractionRing.frobenius p k).symm (algebraMap (WittVector p k) K(p, k) w) =
@@ -239,6 +264,7 @@ instance instIsocrystalTensorProduct (M : Type*) [AddCommGroup M] [Module (WittV
               Algebra.smul_def, map_natCast]
             congr 1; field_simp [hp0]
           | add _ _ ihx ihy => rw [map_add, map_add, ihx, ihy] } }
+
 /-- On pure tensors, Frobenius of $K(p, k) \otimes_{\mathbb{W}(k)} M$ acts as
 $\varphi(p, k) \otimes \mathcal{F}$. -/
 @[simp, grind =] theorem frobenius_tmul {M : Type*} [AddCommGroup M] [Module (WittVector p k) M]
@@ -246,6 +272,7 @@ $\varphi(p, k) \otimes \mathcal{F}$. -/
     Φ(p, k) (c ⊗ₜ[WittVector p k] m) =
       φ(p, k) c ⊗ₜ[WittVector p k]
         DieudonneModule.frob p (σ := WittVector.frobenius (p := p) (R := k)) m := rfl
+
 /-- On pure tensors, the inverse of Frobenius on $K(p, k) \otimes_{\mathbb{W}(k)} M$ acts as
 $(p^{-1} \varphi(p, k)^{-1}) \otimes \mathcal{V}$. -/
 @[simp, grind =] theorem frobenius_symm_tmul {M : Type*} [AddCommGroup M]
@@ -254,6 +281,7 @@ $(p^{-1} \varphi(p, k)^{-1}) \otimes \mathcal{V}$. -/
     (Φ(p, k)).symm (c ⊗ₜ[WittVector p k] m) =
       ((p : K(p, k))⁻¹ * (WittVector.FractionRing.frobenius p k).symm c) ⊗ₜ[WittVector p k]
         DieudonneModule.verschiebung p (WittVector.frobenius (p := p) (R := k)) m := rfl
+
 /-- Uniqueness of the $\varphi(p, k)$-semilinear Frobenius automorphism on
 $K(p, k) \otimes_{\mathbb{W}(k)} M$ prescribed on pure tensors. -/
 theorem eq_isocrystal_frobenius_of_tmul {M : Type*} [AddCommGroup M] [Module (WittVector p k) M]
@@ -291,19 +319,23 @@ def toIsocrystalHom (f : DieudonneHom p (WittVector.frobenius (p := p) (R := k))
     (K(p, k) ⊗[WittVector p k] M) →ᶠⁱ[p, k] (K(p, k) ⊗[WittVector p k] N) :=
   ⟨f.toLinearMap.baseChange K(p, k), fun x ↦ by
     induction x using TensorProduct.inductionOn <;> simp_all [map_add]⟩
+
 /-- Definitional unfolding of `DieudonneHom.toIsocrystalHom`. -/
 theorem toIsocrystalHom_def (f : DieudonneHom p (WittVector.frobenius (p := p) (R := k)) M N) :
     (f.toIsocrystalHom k).toLinearMap = f.toLinearMap.baseChange K(p, k) := rfl
+
 /-- Evaluating `f.toIsocrystalHom k` on a pure tensor $c \otimes m$ yields $c \otimes f(m)$. -/
 @[simp, grind =] theorem toIsocrystalHom_tmul
     (f : DieudonneHom p (WittVector.frobenius (p := p) (R := k)) M N) (c : K(p, k)) (m : M) :
     f.toIsocrystalHom k (c ⊗ₜ[WittVector p k] m) = c ⊗ₜ[WittVector p k] f m := rfl
+
 /-- Rationalization preserves identity Dieudonné homomorphisms. -/
 @[simp] theorem toIsocrystalHom_id :
     (DieudonneHom.id p (WittVector.frobenius (p := p) (R := k)) M).toIsocrystalHom k =
       WittVector.IsocrystalHom.id p k (K(p, k) ⊗[WittVector p k] M) :=
   WittVector.IsocrystalHom.ext fun x ↦ by
     induction x using TensorProduct.inductionOn <;> simp_all [map_add]
+
 /-- Rationalization preserves composition of Dieudonné homomorphisms. -/
 @[simp] theorem toIsocrystalHom_comp
     (g : DieudonneHom p (WittVector.frobenius (p := p) (R := k)) N P)
@@ -330,25 +362,30 @@ def toIsocrystalEquiv (e : DieudonneEquiv p (WittVector.frobenius (p := p) (R :=
     (K(p, k) ⊗[WittVector p k] M) ≃ᶠⁱ[p, k] (K(p, k) ⊗[WittVector p k] N) :=
   ⟨e.toLinearEquiv.baseChange (WittVector p k) K(p, k) M N, fun x ↦ by
     induction x using TensorProduct.inductionOn <;> simp_all [map_add]⟩
+
 /-- Definitional unfolding of `DieudonneEquiv.toIsocrystalEquiv`. -/
 theorem toIsocrystalEquiv_def (e : DieudonneEquiv p (WittVector.frobenius (p := p) (R := k)) M N) :
     (e.toIsocrystalEquiv k).toLinearEquiv =
       e.toLinearEquiv.baseChange (WittVector p k) K(p, k) M N := rfl
+
 /-- Evaluating `e.toIsocrystalEquiv k` on a pure tensor $c \otimes m$ yields $c \otimes e(m)$. -/
 @[simp, grind =] theorem toIsocrystalEquiv_tmul
     (e : DieudonneEquiv p (WittVector.frobenius (p := p) (R := k)) M N) (c : K(p, k)) (m : M) :
     e.toIsocrystalEquiv k (c ⊗ₜ[WittVector p k] m) = c ⊗ₜ[WittVector p k] e m := rfl
+
 /-- Evaluating `(e.toIsocrystalEquiv k).symm` on $c \otimes n$ yields $c \otimes e^{-1}(n)$. -/
 @[simp, grind =] theorem toIsocrystalEquiv_symm_tmul
     (e : DieudonneEquiv p (WittVector.frobenius (p := p) (R := k)) M N) (c : K(p, k)) (n : N) :
     WittVector.IsocrystalEquiv.symm (e.toIsocrystalEquiv k) (c ⊗ₜ[WittVector p k] n) =
       c ⊗ₜ[WittVector p k] DieudonneEquiv.symm e n := rfl
+
 /-- Rationalization preserves reflexive Dieudonné equivalences. -/
 @[simp] theorem toIsocrystalEquiv_refl :
     (DieudonneEquiv.refl p (WittVector.frobenius (p := p) (R := k)) M).toIsocrystalEquiv k =
       WittVector.IsocrystalEquiv.refl p k (K(p, k) ⊗[WittVector p k] M) :=
   WittVector.IsocrystalEquiv.ext fun x ↦ by
     induction x using TensorProduct.inductionOn <;> simp_all [map_add]
+
 /-- Rationalization commutes with inversion of Dieudonné equivalences. -/
 @[simp] theorem toIsocrystalEquiv_symm
     (e : DieudonneEquiv p (WittVector.frobenius (p := p) (R := k)) M N) :
@@ -356,6 +393,7 @@ theorem toIsocrystalEquiv_def (e : DieudonneEquiv p (WittVector.frobenius (p := 
       WittVector.IsocrystalEquiv.symm (e.toIsocrystalEquiv k) :=
   WittVector.IsocrystalEquiv.ext fun x ↦ by
     induction x using TensorProduct.inductionOn <;> simp_all [map_add]
+
 /-- Rationalization preserves composition of Dieudonné equivalences. -/
 @[simp] theorem toIsocrystalEquiv_trans
     (e₁ : DieudonneEquiv p (WittVector.frobenius (p := p) (R := k)) M N)

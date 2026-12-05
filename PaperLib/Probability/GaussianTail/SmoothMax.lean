@@ -351,8 +351,11 @@ private lemma hasDerivAt_clamp_comp {p p' : ℝ → ℝ}
         (by filter_upwards [eventually_gt_nhds hx1] with y hy; rw [hcl1 y hy.le])
 
 private def bumpPoly (x : ℝ) : ℝ := (1 - x ^ 4) ^ 4
+
 private def bumpPoly1 (x : ℝ) : ℝ := -16 * x ^ 3 * (1 - x ^ 4) ^ 3
+
 private def bumpPoly2 (x : ℝ) : ℝ := -48 * x ^ 2 * (1 - x ^ 4) ^ 2 * (1 - 5 * x ^ 4)
+
 private def bumpPoly3 (x : ℝ) : ℝ := -96 * x * (1 - x ^ 4) * (1 - 20 * x ^ 4 + 35 * x ^ 8)
 
 private lemma hasDerivAt_bumpPoly (x : ℝ) : HasDerivAt bumpPoly (bumpPoly1 x) x := by

@@ -200,30 +200,43 @@ def sym (x : TrivialToeplitz π) : UnitalLoop R := x.1.2
 
 /-- `op π` maps `0` to `0`. -/
 @[simp] lemma op_zero : op π 0 = 0 := rfl
+
 /-- `sym π` maps `0` to `0`. -/
 @[simp] lemma sym_zero : sym π 0 = 0 := rfl
+
 /-- `op π` maps `1` to `1`. -/
 @[simp] lemma op_one : op π 1 = 1 := rfl
+
 /-- `sym π` maps `1` to `1`. -/
 @[simp] lemma sym_one : sym π 1 = 1 := rfl
+
 /-- `op π` preserves addition. -/
 @[simp] lemma op_add (x y : TrivialToeplitz π) : op π (x + y) = op π x + op π y := rfl
+
 /-- `sym π` preserves addition. -/
 @[simp] lemma sym_add (x y : TrivialToeplitz π) : sym π (x + y) = sym π x + sym π y := rfl
+
 /-- `op π` preserves subtraction. -/
 @[simp] lemma op_sub (x y : TrivialToeplitz π) : op π (x - y) = op π x - op π y := rfl
+
 /-- `sym π` preserves subtraction. -/
 @[simp] lemma sym_sub (x y : TrivialToeplitz π) : sym π (x - y) = sym π x - sym π y := rfl
+
 /-- `op π` preserves multiplication. -/
 @[simp] lemma op_mul (x y : TrivialToeplitz π) : op π (x * y) = op π x * op π y := rfl
+
 /-- `sym π` preserves multiplication. -/
 @[simp] lemma sym_mul (x y : TrivialToeplitz π) : sym π (x * y) = sym π x * sym π y := rfl
+
 /-- `op π` preserves complex scalar multiplication. -/
 @[simp] lemma op_smul (c : ℂ) (x : TrivialToeplitz π) : op π (c • x) = c • op π x := rfl
+
 /-- `sym π` preserves complex scalar multiplication. -/
 @[simp] lemma sym_smul (c : ℂ) (x : TrivialToeplitz π) : sym π (c • x) = c • sym π x := rfl
+
 /-- `op π` preserves the $*$-involution. -/
 @[simp] lemma op_star (x : TrivialToeplitz π) : op π (star x) = star (op π x) := rfl
+
 /-- `sym π` preserves the $*$-involution. -/
 @[simp] lemma sym_star (x : TrivialToeplitz π) : sym π (star x) = star (sym π x) := rfl
 
@@ -429,26 +442,37 @@ def sym (x : TrivialToeplitzZero π) : Suspension A := x.1.2
 
 /-- `op π` maps `0` to `0`. -/
 @[simp] lemma op_zero : op π 0 = 0 := rfl
+
 /-- `sym π` maps `0` to `0`. -/
 @[simp] lemma sym_zero : sym π 0 = 0 := rfl
+
 /-- `op π` preserves addition. -/
 @[simp] lemma op_add (x y : TrivialToeplitzZero π) : op π (x + y) = op π x + op π y := rfl
+
 /-- `sym π` preserves addition. -/
 @[simp] lemma sym_add (x y : TrivialToeplitzZero π) : sym π (x + y) = sym π x + sym π y := rfl
+
 /-- `op π` preserves subtraction. -/
 @[simp] lemma op_sub (x y : TrivialToeplitzZero π) : op π (x - y) = op π x - op π y := rfl
+
 /-- `sym π` preserves subtraction. -/
 @[simp] lemma sym_sub (x y : TrivialToeplitzZero π) : sym π (x - y) = sym π x - sym π y := rfl
+
 /-- `op π` preserves multiplication. -/
 @[simp] lemma op_mul (x y : TrivialToeplitzZero π) : op π (x * y) = op π x * op π y := rfl
+
 /-- `sym π` preserves multiplication. -/
 @[simp] lemma sym_mul (x y : TrivialToeplitzZero π) : sym π (x * y) = sym π x * sym π y := rfl
+
 /-- `op π` preserves complex scalar multiplication. -/
 @[simp] lemma op_smul (c : ℂ) (x : TrivialToeplitzZero π) : op π (c • x) = c • op π x := rfl
+
 /-- `sym π` preserves complex scalar multiplication. -/
 @[simp] lemma sym_smul (c : ℂ) (x : TrivialToeplitzZero π) : sym π (c • x) = c • sym π x := rfl
+
 /-- `op π` preserves the $*$-involution. -/
 @[simp] lemma op_star (x : TrivialToeplitzZero π) : op π (star x) = star (op π x) := rfl
+
 /-- `sym π` preserves the $*$-involution. -/
 @[simp] lemma sym_star (x : TrivialToeplitzZero π) : sym π (star x) = star (sym π x) := rfl
 

@@ -62,13 +62,16 @@ $\mathcal{H}_{1,1}^{1,0}(s) = \Gamma(b_1 + B_1 s) / \Gamma(a_1 + A_1 s)$ of the 
 $H$-function $H_{1,1}^{1,0}$. -/
 def foxHKernel (a₁ A₁ b₁ B₁ : ℝ) (s : ℂ) : ℂ :=
   Complex.Gamma ((b₁ : ℂ) + (B₁ : ℂ) * s) / Complex.Gamma ((a₁ : ℂ) + (A₁ : ℂ) * s)
+
 /-- Function-level unfolding of `Complex.foxHKernel`. -/
 lemma foxHKernel_def (a₁ A₁ b₁ B₁ : ℝ) : foxHKernel a₁ A₁ b₁ B₁ = fun s ↦
     Complex.Gamma ((b₁ : ℂ) + (B₁ : ℂ) * s) / Complex.Gamma ((a₁ : ℂ) + (A₁ : ℂ) * s) := rfl
+
 /-- Pointwise evaluation of `Complex.foxHKernel`. -/
 @[simp, grind =]
 lemma foxHKernel_apply (a₁ A₁ b₁ B₁ : ℝ) (s : ℂ) : foxHKernel a₁ A₁ b₁ B₁ s =
     Complex.Gamma ((b₁ : ℂ) + (B₁ : ℂ) * s) / Complex.Gamma ((a₁ : ℂ) + (A₁ : ℂ) * s) := rfl
+
 /-- Complex single-channel Fox $H$-function $H_{1,1}^{1,0}(z \mid (a_1, A_1); (b_1, B_1))$, defined
 for $0 < A_1 < B_1$ by the principal-branch vertical Mellin–Barnes contour integral
 `MeasureTheory.holomorphicMellinInv (1 - b₁ / B₁) (Complex.foxHKernel a₁ A₁ b₁ B₁) z`, and `0`
@@ -77,17 +80,20 @@ def foxH1110 (a₁ A₁ b₁ B₁ : ℝ) (z : ℂ) : ℂ :=
   if 0 < A₁ ∧ A₁ < B₁ then
     MeasureTheory.holomorphicMellinInv (1 - b₁ / B₁) (foxHKernel a₁ A₁ b₁ B₁) z
   else 0
+
 /-- Definitional unfolding of `Complex.foxH1110`. -/
 lemma foxH1110_def (a₁ A₁ b₁ B₁ : ℝ) (z : ℂ) : foxH1110 a₁ A₁ b₁ B₁ z =
     if 0 < A₁ ∧ A₁ < B₁ then
       MeasureTheory.holomorphicMellinInv (1 - b₁ / B₁) (foxHKernel a₁ A₁ b₁ B₁) z
     else 0 := rfl
+
 /-- Evaluation of `Complex.foxH1110` in the convergent regime $0 < A_1 < B_1$. -/
 @[simp, grind =]
 theorem foxH1110_of_valid {a₁ A₁ b₁ B₁ : ℝ} (hA₁ : 0 < A₁) (hAB : A₁ < B₁) (z : ℂ) :
     foxH1110 a₁ A₁ b₁ B₁ z =
       MeasureTheory.holomorphicMellinInv (1 - b₁ / B₁) (foxHKernel a₁ A₁ b₁ B₁) z :=
   ite_eq_left_iff.mpr fun h ↦ (h ⟨hA₁, hAB⟩).elim
+
 /-- Outside $0 < A_1 < B_1$, `Complex.foxH1110` takes the value `0`. -/
 @[simp, grind =]
 theorem foxH1110_of_not_valid {a₁ A₁ b₁ B₁ : ℝ} (h : ¬ (0 < A₁ ∧ A₁ < B₁)) (z : ℂ) :
@@ -105,22 +111,26 @@ def foxH1110 (a₁ A₁ b₁ B₁ x : ℝ) : ℝ :=
   if 0 < A₁ ∧ A₁ < B₁ ∧ 0 < x then
     (mellinInv (1 - b₁ / B₁) (Complex.foxHKernel a₁ A₁ b₁ B₁) x).re
   else 0
+
 /-- Definitional unfolding of `Real.foxH1110`. -/
 lemma foxH1110_def (a₁ A₁ b₁ B₁ x : ℝ) : foxH1110 a₁ A₁ b₁ B₁ x =
     if 0 < A₁ ∧ A₁ < B₁ ∧ 0 < x then
       (mellinInv (1 - b₁ / B₁) (Complex.foxHKernel a₁ A₁ b₁ B₁) x).re
     else 0 := rfl
+
 /-- Evaluation of `Real.foxH1110` for $0 < A_1 < B_1$ and $x > 0$. -/
 @[simp, grind =]
 theorem foxH1110_of_valid {a₁ A₁ b₁ B₁ x : ℝ} (hA₁ : 0 < A₁) (hAB : A₁ < B₁) (hx : 0 < x) :
     foxH1110 a₁ A₁ b₁ B₁ x =
       (mellinInv (1 - b₁ / B₁) (Complex.foxHKernel a₁ A₁ b₁ B₁) x).re :=
   ite_eq_left_iff.mpr fun h ↦ (h ⟨hA₁, hAB, hx⟩).elim
+
 /-- Support vanishing of `Real.foxH1110` on $(-\infty, 0]$. -/
 @[simp, grind =]
 theorem foxH1110_of_nonpos (a₁ A₁ b₁ B₁ : ℝ) {x : ℝ} (hx : x ≤ 0) :
     foxH1110 a₁ A₁ b₁ B₁ x = 0 :=
   ite_eq_right_iff.mpr fun h ↦ (not_lt_of_ge hx h.2.2).elim
+
 /-- Outside $0 < A_1 < B_1$, `Real.foxH1110` vanishes identically. -/
 @[simp, grind =]
 theorem foxH1110_of_not_valid {a₁ A₁ b₁ B₁ : ℝ} (h : ¬ (0 < A₁ ∧ A₁ < B₁)) (x : ℝ) :

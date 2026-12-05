@@ -96,8 +96,11 @@ variable {A₀ A₁ V : Type*} [AddCommGroup A₀] [Norm A₀] [AddCommGroup A�
   [AddCommGroup V] (C : GroupCouple A₀ A₁ V)
 
 theorem one_le_K₀ : 1 ≤ C.K₀ := C.quasi₀.one_le
+
 theorem K₀_pos : 0 < C.K₀ := C.quasi₀.pos
+
 theorem one_le_K₁ : 1 ≤ C.K₁ := C.quasi₁.one_le
+
 theorem K₁_pos : 0 < C.K₁ := C.quasi₁.pos
 
 /-- The swapped couple `(A₁, A₀)` in the same ambient Abelian group `V`. -/

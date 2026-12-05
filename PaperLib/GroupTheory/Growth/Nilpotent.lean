@@ -67,6 +67,7 @@ private def hallBassWeightFinset (S : Finset G) : ℕ → Finset G
       (hallBassWeightFinset S p ×ˢ hallBassWeightFinset S (w + 2 - p)).biUnion fun xy ↦
         {⁅xy.1, xy.2⁆, ⁅xy.1, xy.2⁆⁻¹}
 termination_by w => w
+
 private lemma hallBassWeightFinset_add_two (S : Finset G) (w : ℕ) :
     hallBassWeightFinset S (w + 2) = (Finset.Icc 1 (w + 1)).biUnion fun p ↦
       (hallBassWeightFinset S p ×ˢ hallBassWeightFinset S (w + 2 - p)).biUnion fun xy ↦
@@ -74,6 +75,7 @@ private lemma hallBassWeightFinset_add_two (S : Finset G) (w : ℕ) :
   rw [hallBassWeightFinset]
   ext x; simp only [Finset.mem_biUnion, Finset.mem_attach, true_and, Subtype.exists]
   exact ⟨fun ⟨p, hp, h⟩ ↦ ⟨p, hp, h⟩, fun ⟨p, hp, h⟩ ↦ ⟨p, hp, h⟩⟩
+
 private lemma commutatorElement_mem_hallBassWeightFinset {S : Finset G} {p q : ℕ}
     (hp : 1 ≤ p) (hq : 1 ≤ q) {x y : G}
     (hx : x ∈ hallBassWeightFinset S p) (hy : y ∈ hallBassWeightFinset S q) :
@@ -83,6 +85,7 @@ private lemma commutatorElement_mem_hallBassWeightFinset {S : Finset G} {p q : �
   refine Finset.mem_biUnion.mpr ⟨p, Finset.mem_Icc.mpr ⟨hp, by omega⟩,
     Finset.mem_biUnion.mpr ⟨(x, y), Finset.mem_product.mpr ⟨hx, ?_⟩, by simp⟩⟩
   rwa [show k + 2 - p = q by omega]
+
 private lemma inv_mem_hallBassWeightFinset {S : Finset G} :
     ∀ {w : ℕ} {x : G}, x ∈ hallBassWeightFinset S w → x⁻¹ ∈ hallBassWeightFinset S w
   | 0, _, hx => by rw [hallBassWeightFinset] at hx; simp at hx
@@ -96,6 +99,7 @@ private lemma inv_mem_hallBassWeightFinset {S : Finset G} :
     rcases Finset.mem_insert.mp hpair with rfl | hinv
     · simp
     · rw [Finset.mem_singleton.mp hinv, inv_inv]; simp
+
 private lemma mem_lowerCentralSeries_of_mem_hallBassWeightFinset {S : Finset G} :
     ∀ {w : ℕ}, 1 ≤ w → ∀ {x : G}, x ∈ hallBassWeightFinset S w →
       x ∈ (⊤ : Subgroup G).lowerCentralSeries (w - 1) := by
@@ -116,6 +120,7 @@ private lemma mem_lowerCentralSeries_of_mem_hallBassWeightFinset {S : Finset G} 
       change x ∈ (⊤ : Subgroup G).lowerCentralSeries (w + 1)
       exact (Finset.mem_insert.mp hpair).elim (fun h ↦ h ▸ hcomm)
         (fun hinv ↦ Finset.mem_singleton.mp hinv ▸ Subgroup.inv_mem _ hcomm)
+
 private lemma commute_of_mem_hallBassWeightFinset_of_gt {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) {p q : ℕ}
     (hp : 1 ≤ p) (hq : 1 ≤ q) (hgt : c < p + q) {x y : G}
@@ -127,8 +132,10 @@ private lemma commute_of_mem_hallBassWeightFinset_of_gt {S : Finset G} {c : ℕ}
   have hbot : ⁅x, y⁆ ∈ (⊥ : Subgroup G) :=
     hc ▸ Subgroup.lowerCentralSeries_antitone ⊤ (by omega) hcomm
   exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hbot)
+
 private noncomputable def hallBassLetters (S : Finset G) (c : ℕ) : List (G × ℕ) :=
   (List.range c).flatMap fun k ↦ (hallBassWeightFinset S (k + 1)).toList.map fun g ↦ (g, k + 1)
+
 private lemma mem_hallBassLetters_iff {S : Finset G} {c : ℕ} {p : G × ℕ} :
     p ∈ hallBassLetters S c ↔ 1 ≤ p.2 ∧ p.2 ≤ c ∧ p.1 ∈ hallBassWeightFinset S p.2 := by
   rcases p with ⟨g, w⟩
@@ -138,12 +145,14 @@ private lemma mem_hallBassLetters_iff {S : Finset G} {c : ℕ} {p : G × ℕ} :
   · rintro ⟨k, hkc, x, hx, rfl, rfl⟩; exact ⟨by omega, by omega, hx⟩
   · rintro ⟨hw1, hwc, hg⟩
     exact ⟨w - 1, by omega, g, by rwa [show w - 1 + 1 = w by omega], rfl, by omega⟩
+
 private lemma hallBassLetters_weight_bounds {S : Finset G} {c : ℕ}
     (idx : Fin (hallBassLetters S c).length) :
     1 ≤ ((hallBassLetters S c).get idx).2 ∧ ((hallBassLetters S c).get idx).2 ≤ c ∧
       ((hallBassLetters S c).get idx).1 ∈
         hallBassWeightFinset S ((hallBassLetters S c).get idx).2 :=
   mem_hallBassLetters_iff.mp (List.get_mem (hallBassLetters S c) idx)
+
 private lemma lt_of_weight_lt_hallBassLetters {S : Finset G} {c : ℕ}
     {i j : Fin (hallBassLetters S c).length}
     (hw : ((hallBassLetters S c).get i).2 < ((hallBassLetters S c).get j).2) : i < j := by
@@ -165,6 +174,7 @@ private lemma lt_of_weight_lt_hallBassLetters {S : Finset G} {c : ℕ}
   by_contra! hge
   exact (lt_or_eq_of_le hge).elim (fun hlt ↦ hw.not_ge (List.pairwise_iff_get.mp hpw j i hlt))
     (fun heq ↦ lt_irrefl _ (heq ▸ hw))
+
 private lemma exists_fin_hallBassLetters {S : Finset G} {c w : ℕ} {g : G}
     (hw1 : 1 ≤ w) (hwc : w ≤ c) (hg : g ∈ hallBassWeightFinset S w) :
     ∃ idx : Fin (hallBassLetters S c).length, (hallBassLetters S c).get idx = (g, w) :=
@@ -174,14 +184,17 @@ end DecidableHallBass
 section FormalWords
 private def weightCount {α : Type*} (L : List (α × ℕ)) (w : ℕ) (W : List (Fin L.length)) : ℕ :=
   W.countP fun idx ↦ (L.get idx).2 == w
+
 private lemma weightCount_cons {α : Type*} (L : List (α × ℕ)) (w : ℕ) (idx : Fin L.length)
     (W : List (Fin L.length)) :
     weightCount L w (idx :: W) = weightCount L w W + if (L.get idx).2 = w then 1 else 0 := by
   simp only [weightCount, List.countP_cons, beq_iff_eq]
+
 private lemma weightCount_append {α : Type*} (L : List (α × ℕ)) (w : ℕ)
     (W₁ W₂ : List (Fin L.length)) :
     weightCount L w (W₁ ++ W₂) = weightCount L w W₁ + weightCount L w W₂ := by
   simp [weightCount, List.countP_append]
+
 private lemma count_le_weightCount {α : Type*} (L : List (α × ℕ)) (t : Fin L.length)
     (W : List (Fin L.length)) : W.count t ≤ weightCount L (L.get t).2 W := by
   induction W with
@@ -193,6 +206,7 @@ private lemma count_le_weightCount {α : Type*} (L : List (α × ℕ)) (t : Fin 
     · rw [beq_false_of_ne h]
       simpa only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero] using
         ih.trans (Nat.le_add_right _ _)
+
 private lemma split_at_first_occurrence {α : Type*} (t : α) :
     ∀ W : List α, t ∈ W → ∃ pref suff : List α, W = pref ++ t :: suff ∧ ∀ x ∈ pref, x ≠ t
   | [], h => (List.not_mem_nil h).elim
@@ -204,16 +218,20 @@ private lemma split_at_first_occurrence {α : Type*} (t : α) :
         split_at_first_occurrence t xs ((List.mem_cons.mp h).resolve_left (Ne.symm hxt))
       exact ⟨x :: pref, suff, rfl, fun y hy ↦
         (List.mem_cons.mp hy).elim (fun h ↦ h ▸ hxt) (hne y)⟩
+
 private def evalFormalWord {G : Type*} [Group G] (L : List (G × ℕ))
     (W : List (Fin L.length)) : G := (W.map fun idx ↦ (L.get idx).1).prod
+
 private lemma evalFormalWord_cons {G : Type*} [Group G] (L : List (G × ℕ)) (idx : Fin L.length)
     (W : List (Fin L.length)) :
     evalFormalWord L (idx :: W) = (L.get idx).1 * evalFormalWord L W := by
   simp [evalFormalWord]
+
 private lemma evalFormalWord_append {G : Type*} [Group G] (L : List (G × ℕ))
     (W₁ W₂ : List (Fin L.length)) :
     evalFormalWord L (W₁ ++ W₂) = evalFormalWord L W₁ * evalFormalWord L W₂ := by
   simp [evalFormalWord]
+
 private def nextWeightBound (K : ℕ → ℕ) (wt : ℕ) : ℕ → ℕ
   | w =>
     if hw : w ≤ wt ∨ wt = 0 then K w
@@ -221,6 +239,7 @@ private def nextWeightBound (K : ℕ → ℕ) (wt : ℕ) : ℕ → ℕ
       have _hdec : w - wt < w := by omega
       K w + K wt * nextWeightBound K wt (w - wt)
 termination_by w => w
+
 private lemma weightCount_seq_le_nextWeightBound {α : Type*} (L : List (α × ℕ))
     {wt k n : ℕ} (hwt : 1 ≤ wt) {K : ℕ → ℕ} (hk : k ≤ K wt * n ^ wt)
     (seq : Fin (k + 1) → List (Fin L.length))
@@ -313,6 +332,7 @@ private lemma single_pull_prefix {S : Finset G} {c : ℕ}
         exact Nat.add_le_add_right (hle_low w hw) _
       · intro w hw; rw [weightCount_cons, weightCount_cons, weightCount_cons]
         have := hle_high w hw; split_ifs <;> omega
+
 private lemma single_pull_word {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) (t : Fin (hallBassLetters S c).length)
     (W : List (Fin (hallBassLetters S c).length)) (hge : ∀ idx ∈ W, t ≤ idx) (hmem : t ∈ W) :
@@ -342,6 +362,7 @@ private lemma single_pull_word {S : Finset G} {c : ℕ}
     rw [weightCount_append, weightCount_append, weightCount_append, weightCount_cons,
       weightCount_cons]
     have := hhigh w hw; split_ifs <;> omega
+
 private lemma collect_index_aux {S : Finset G} {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) (t : Fin (hallBassLetters S c).length) :
     ∀ (k : ℕ) (W : List (Fin (hallBassLetters S c).length)),
@@ -376,6 +397,7 @@ private lemma collect_index_aux {S : Finset G} {c : ℕ}
     · refine Fin.cases ?_ (fun i ↦ ?_) j
       · simpa only [Fin.cons_succ, Fin.castSucc_zero, Fin.cons_zero, hseq0] using hhigh1 w hw
       · simpa only [Fin.cons_succ, Fin.castSucc_succ] using hhigh_k i w hw
+
 private lemma collect_from_step (S : Finset G) {c : ℕ}
     (hc : (⊤ : Subgroup G).lowerCentralSeries c = ⊥) :
     ∀ m : ℕ, m ≤ (hallBassLetters S c).length →
@@ -438,6 +460,7 @@ private lemma collect_from_step (S : Finset G) {c : ℕ}
         simp [e, hit]
       rw [heval_t, heval_tail, hdrop, List.map_cons, List.prod_cons, hmap_eq]
       simp only [e, ↓reduceIte]; rfl
+
 private lemma exists_formalWord_of_mem_wordBall {S : Finset G} {c : ℕ} (hc1 : 1 ≤ c) :
     ∀ {n : ℕ} {g : G}, g ∈ wordBall S n → ∃ W : List (Fin (hallBassLetters S c).length),
       evalFormalWord (hallBassLetters S c) W = g ∧ W.length = n ∧
@@ -471,6 +494,7 @@ private lemma prod_add_one_mul_pow_le {ι : Type*} (s : Finset ι) (C w : ι →
     have hfactor : C a * n ^ w a + 1 ≤ (C a + 1) * n ^ w a :=
       (Nat.add_le_add_left (Nat.one_le_pow (w a) n hn) _).trans_eq (by ring)
     exact (Nat.mul_le_mul hfactor ih).trans_eq (by ring)
+
 /-- **Wolf's polynomial upper bound**: if `(⊤ : Subgroup G).lowerCentralSeries c = ⊥`, then for
 every `S : Finset G` there exist `C ≥ 1` and `D` with `wordGrowth S n ≤ C * n ^ D` (`n ≥ 1`). -/
 theorem exists_wordGrowth_le_pow_of_lowerCentralSeries_eq_bot {G : Type*} [Group G] {c : ℕ}
@@ -513,6 +537,7 @@ theorem exists_wordGrowth_le_pow_of_lowerCentralSeries_eq_bot {G : Type*} [Group
     exact (Finset.card_le_card hsub).trans (Finset.card_image_le.trans
       (by simpa [box, Fintype.card_piFinset] using
         prod_add_one_mul_pow_le Finset.univ C_exp (fun i ↦ (L.get i).2) hn))
+
 /-- **Wolf's Polynomial Growth Theorem (1968)**: finitely generated nilpotent groups have
 polynomial word growth. -/
 instance (priority := 100) instHasPolynomialGrowthOfFGOfIsNilpotent {G : Type*} [Group G]
@@ -521,9 +546,11 @@ instance (priority := 100) instHasPolynomialGrowthOfFGOfIsNilpotent {G : Type*} 
   obtain ⟨c, hc⟩ := Subgroup.nilpotent_iff_lowerCentralSeries.mp hNil
   obtain ⟨C, D, hC, hbd⟩ := exists_wordGrowth_le_pow_of_lowerCentralSeries_eq_bot hc S
   exact hasPolynomialGrowth_iff_exists_bound.mpr ⟨S, hS, C, D, hC, hbd⟩
+
 /-- Named constructor of `Group.HasPolynomialGrowth` for finitely generated nilpotent groups. -/
 theorem HasPolynomialGrowth.of_fg_isNilpotent {G : Type*} [Group G] [Group.FG G]
     [Group.IsNilpotent G] : HasPolynomialGrowth G := inferInstance
+
 /-- Every finitely generated nilpotent group has subexponential word growth. -/
 theorem HasSubexponentialGrowth.of_fg_isNilpotent {G : Type*} [Group G] [Group.FG G]
     [Group.IsNilpotent G] : HasSubexponentialGrowth G := inferInstance
@@ -533,13 +560,16 @@ section FreeAbelianGrowth
 /-- Standard basis finset `{e₁, …, e_d}` of `(Fin d → Multiplicative ℤ)`. -/
 def freeAbelianStdGenFinset (d : ℕ) : Finset (Fin d → Multiplicative ℤ) :=
   Finset.univ.image fun i : Fin d ↦ Pi.mulSingle i (Multiplicative.ofAdd 1)
+
 /-- Definitional unfolding of `Group.freeAbelianStdGenFinset`. -/
 theorem freeAbelianStdGenFinset_def (d : ℕ) :
     freeAbelianStdGenFinset d =
       Finset.univ.image fun i : Fin d ↦ Pi.mulSingle i (.ofAdd 1) := by rfl
+
 @[simp, grind =] theorem mem_freeAbelianStdGenFinset_iff {d : ℕ} {v : Fin d → Multiplicative ℤ} :
     v ∈ freeAbelianStdGenFinset d ↔ ∃ i : Fin d, Pi.mulSingle i (.ofAdd 1) = v := by
   simp [freeAbelianStdGenFinset_def]
+
 /-- The standard basis finset `freeAbelianStdGenFinset d` generates `(Fin d → Multiplicative ℤ)`. -/
 theorem closure_freeAbelianStdGenFinset_eq_top (d : ℕ) :
     Subgroup.closure (freeAbelianStdGenFinset d : Set (Fin d → Multiplicative ℤ)) = ⊤ := by
@@ -551,6 +581,7 @@ theorem closure_freeAbelianStdGenFinset_eq_top (d : ℕ) :
     · exact fun hj ↦ (hj (Finset.mem_univ j)).elim
   exact hprod ▸ Subgroup.prod_mem _ fun i _ ↦ Subgroup.zpow_mem _
     (Subgroup.subset_closure (Finset.mem_coe.mpr (mem_freeAbelianStdGenFinset_iff.mpr ⟨i, rfl⟩))) _
+
 private lemma abs_toAdd_le_of_mem_wordBall_freeAbelianStdGenFinset (d : ℕ) :
     ∀ {n : ℕ} {v : Fin d → Multiplicative ℤ},
       v ∈ wordBall (freeAbelianStdGenFinset d) n → ∀ i : Fin d, |(v i).toAdd| ≤ (n : ℤ)
@@ -570,6 +601,7 @@ private lemma abs_toAdd_le_of_mem_wordBall_freeAbelianStdGenFinset (d : ℕ) :
       · simp
     rw [Pi.mul_apply, toAdd_mul, Nat.cast_add, Nat.cast_one]
     exact (abs_add_le _ _).trans (add_le_add hx_le hy_le)
+
 private lemma mulSingle_zpow_mem_wordBall_freeAbelianStdGenFinset {d : ℕ} (i : Fin d) (z : ℤ) :
     Pi.mulSingle i (Multiplicative.ofAdd z) ∈
       wordBall (freeAbelianStdGenFinset d) z.natAbs := by
@@ -599,6 +631,7 @@ private lemma mulSingle_zpow_mem_wordBall_freeAbelianStdGenFinset {d : ℕ} (i :
   rcases Int.natAbs_eq z with hz | hz
   · have hmem := (haux z.natAbs).1; rwa [← hz] at hmem
   · have hmem := (haux z.natAbs).2; rwa [← hz] at hmem
+
 private lemma mem_wordBall_freeAbelianStdGenFinset_of_sum_natAbs_le {d n : ℕ}
     {v : Fin d → Multiplicative ℤ} (hsum : ∑ i : Fin d, (v i).toAdd.natAbs ≤ n) :
     v ∈ wordBall (freeAbelianStdGenFinset d) n := by
@@ -616,6 +649,7 @@ private lemma mem_wordBall_freeAbelianStdGenFinset_of_sum_natAbs_le {d n : ℕ}
     · intro i _ hij; simp [Pi.mulSingle_eq_of_ne hij.symm]
     · exact fun hj ↦ (hj (Finset.mem_univ j)).elim
   have hmem := hprod_mem Finset.univ; rw [hv_eq] at hmem; exact wordBall_mono hsum hmem
+
 /-- Upper bound $\gamma_{S_d}(n) \le (2n + 1)^d$ on `(Fin d → Multiplicative ℤ)`. -/
 theorem wordGrowth_freeAbelianStdGenFinset_le (d n : ℕ) :
     wordGrowth (freeAbelianStdGenFinset d) n ≤ (2 * n + 1) ^ d := by
@@ -631,6 +665,7 @@ theorem wordGrowth_freeAbelianStdGenFinset_le (d n : ℕ) :
   refine (Finset.card_le_card hsub).trans_eq ?_
   rw [Finset.card_map, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   congr 1; rw [Int.card_Icc]; omega
+
 /-- Lower bound $(2 \lfloor n / d \rfloor + 1)^d \le \gamma_{S_d}(n)$ for `1 ≤ d`. -/
 theorem pow_le_wordGrowth_freeAbelianStdGenFinset {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
     (2 * (n / d) + 1) ^ d ≤ wordGrowth (freeAbelianStdGenFinset d) n := by
@@ -653,6 +688,7 @@ theorem pow_le_wordGrowth_freeAbelianStdGenFinset {d : ℕ} (hd : 1 ≤ d) (n : 
       Fintype.card_fin]
     congr 1; rw [Int.card_Icc]; omega
   rw [← card_wordBall, ← hcard]; exact Finset.card_le_card hsub
+
 /-- **Exact degree-`d` polynomial growth of $\mathbb{Z}^d$**: word growth over
 `freeAbelianStdGenFinset d` is growth-equivalent to `n ↦ n ^ d`. -/
 theorem growthEquiv_wordGrowth_freeAbelianStdGenFinset (d : ℕ) :
@@ -671,6 +707,7 @@ theorem growthEquiv_wordGrowth_freeAbelianStdGenFinset (d : ℕ) :
       _ ≤ wordGrowth (freeAbelianStdGenFinset d) (d * n) :=
           pow_le_wordGrowth_freeAbelianStdGenFinset hd (d * n)
       _ ≤ d * wordGrowth (freeAbelianStdGenFinset d) (d * n) := Nat.le_mul_of_pos_left _ hd
+
 /-- **Growth-degree uniqueness**: `wordGrowth (freeAbelianStdGenFinset d₁)` and
 `wordGrowth (freeAbelianStdGenFinset d₂)` are growth-equivalent iff `d₁ = d₂`. -/
 @[simp high] theorem growthEquiv_wordGrowth_freeAbelianStdGenFinset_iff {d₁ d₂ : ℕ} :
@@ -688,43 +725,65 @@ section HeisenbergQuarticGrowth
 /-- Coordinatewise `DecidableEq` instance on `HeisenbergGroup R` when `[DecidableEq R]`. -/
 instance instDecidableEq {R : Type*} [DecidableEq R] : DecidableEq (HeisenbergGroup R) :=
   fun a b ↦ decidable_of_iff (equivProd a = equivProd b) equivProd.injective.eq_iff
+
 /-- First standard generator `X = (1, 0, 0)` of `HeisenbergGroup ℤ`. -/
 def stdGenX : HeisenbergGroup ℤ := ⟨1, 0, 0⟩
+
 /-- Second standard generator `Y = (0, 1, 0)` of `HeisenbergGroup ℤ`. -/
 def stdGenY : HeisenbergGroup ℤ := ⟨0, 1, 0⟩
+
 /-- Central commutator generator `Z = (0, 0, 1)` of `HeisenbergGroup ℤ`. -/
 def stdGenZ : HeisenbergGroup ℤ := ⟨0, 0, 1⟩
+
 /-- Standard two-element generating finset `{X, Y}` of `HeisenbergGroup ℤ`. -/
 def stdGenFinset : Finset (HeisenbergGroup ℤ) := {stdGenX, stdGenY}
+
 /-- Definitional unfolding of `TauCeti.HeisenbergGroup.stdGenX`. -/
 theorem stdGenX_def : stdGenX = (⟨1, 0, 0⟩ : HeisenbergGroup ℤ) := by rfl
+
 /-- Definitional unfolding of `TauCeti.HeisenbergGroup.stdGenY`. -/
 theorem stdGenY_def : stdGenY = (⟨0, 1, 0⟩ : HeisenbergGroup ℤ) := by rfl
+
 /-- Definitional unfolding of `TauCeti.HeisenbergGroup.stdGenZ`. -/
 theorem stdGenZ_def : stdGenZ = (⟨0, 0, 1⟩ : HeisenbergGroup ℤ) := by rfl
+
 /-- Definitional unfolding of `TauCeti.HeisenbergGroup.stdGenFinset`. -/
 theorem stdGenFinset_def : stdGenFinset = ({stdGenX, stdGenY} : Finset _) := by rfl
+
 /-- The standard generator `stdGenX` of `HeisenbergGroup ℤ` is nontrivial (`stdGenX ≠ 1`). -/
 theorem stdGenX_ne_one : stdGenX ≠ 1 := fun h ↦ by
   have hx := congrArg HeisenbergGroup.x h
   simp [stdGenX_def] at hx
+
 /-- Non-vacuity witness showing that `HeisenbergGroup ℤ` is nontrivial. -/
 theorem nontrivial_int : Nontrivial (HeisenbergGroup ℤ) :=
   ⟨⟨stdGenX, 1, stdGenX_ne_one⟩⟩
+
 @[simp, grind =] theorem stdGenX_x : stdGenX.x = 1 := by rfl
+
 @[simp, grind =] theorem stdGenX_y : stdGenX.y = 0 := by rfl
+
 @[simp, grind =] theorem stdGenX_z : stdGenX.z = 0 := by rfl
+
 @[simp, grind =] theorem stdGenY_x : stdGenY.x = 0 := by rfl
+
 @[simp, grind =] theorem stdGenY_y : stdGenY.y = 1 := by rfl
+
 @[simp, grind =] theorem stdGenY_z : stdGenY.z = 0 := by rfl
+
 @[simp, grind =] theorem stdGenZ_x : stdGenZ.x = 0 := by rfl
+
 @[simp, grind =] theorem stdGenZ_y : stdGenZ.y = 0 := by rfl
+
 @[simp, grind =] theorem stdGenZ_z : stdGenZ.z = 1 := by rfl
+
 @[simp, grind =] theorem mem_stdGenFinset_iff {g : HeisenbergGroup ℤ} :
     g ∈ stdGenFinset ↔ g = stdGenX ∨ g = stdGenY := by simp [stdGenFinset_def]
+
 /-- Commutator identity `⁅X, Y⁆ = Z` in `HeisenbergGroup ℤ`. -/
 @[simp, grind =] theorem commutatorElement_stdGenX_stdGenY : ⁅stdGenX, stdGenY⁆ = stdGenZ := by
   rw [commutatorElement_eq]; ext <;> simp
+
 /-- The two-element finset `{X, Y}` generates the integer Heisenberg group `HeisenbergGroup ℤ`. -/
 theorem closure_stdGenFinset_eq_top :
     Subgroup.closure (stdGenFinset : Set (HeisenbergGroup ℤ)) = ⊤ := by
@@ -744,15 +803,18 @@ theorem closure_stdGenFinset_eq_top :
   exact hprod ▸ Subgroup.mul_mem _
     (Subgroup.mul_mem _ (Subgroup.zpow_mem _ hY g.y) (Subgroup.zpow_mem _ hX g.x))
     (Subgroup.zpow_mem _ hZ g.z)
+
 /-- The integer Heisenberg group `HeisenbergGroup ℤ` is finitely generated. -/
 instance instFGInt : Group.FG (HeisenbergGroup ℤ) :=
   Group.fg_iff'.mpr ⟨stdGenFinset.card, stdGenFinset, rfl, closure_stdGenFinset_eq_top⟩
+
 /-- Over any ring `R`, `HeisenbergGroup R` is nilpotent (of class at most `2`). -/
 instance instIsNilpotent {R : Type*} [Ring R] : Group.IsNilpotent (HeisenbergGroup R) := by
   refine Subgroup.nilpotent_iff_lowerCentralSeries.mpr ⟨2, ?_⟩
   rw [Subgroup.lowerCentralSeries_succ, Subgroup.top_lowerCentralSeries_one, commutator_eq_zAxis,
     Subgroup.commutator_top_right_eq_bot_iff_le_center]
   exact zAxis_le_center
+
 /-- Coordinate box bound on `HeisenbergGroup ℤ`: every `g ∈ Group.wordBall stdGenFinset n`
 satisfies `|g.x| ≤ n`, `|g.y| ≤ n`, and `|g.z| ≤ n ^ 2`. -/
 theorem abs_coords_le_of_mem_wordBall_stdGenFinset :
@@ -782,6 +844,7 @@ theorem abs_coords_le_of_mem_wordBall_stdGenFinset :
           (fun hy1 ↦ by rw [hy1, mul_one]; exact hux)
       exact (abs_add_le _ _).trans
         ((add_le_add huz hprod_le).trans (by nlinarith : (n : ℤ) ^ 2 + n ≤ (n + 1) ^ 2))
+
 /-- Quartic upper bound $\gamma_{\{X, Y\}}(n) \le (2n + 1)^2 (2n^2 + 1)$ on `HeisenbergGroup ℤ`. -/
 theorem wordGrowth_stdGenFinset_le (n : ℕ) :
     Group.wordGrowth stdGenFinset n ≤ (2 * n + 1) ^ 2 * (2 * n ^ 2 + 1) := by
@@ -803,6 +866,7 @@ theorem wordGrowth_stdGenFinset_le (n : ℕ) :
       push_cast; ring
     simp only [boxZ, Int.card_Icc, hcast, Int.toNat_natCast]
   rw [hX, hZ]; ring
+
 private lemma pow_mem_wordBall_of_mem_stdGenFinset {g : HeisenbergGroup ℤ}
     (hg : g ∈ stdGenFinset) :
     ∀ k : ℕ, g ^ k ∈ Group.wordBall stdGenFinset k ∧ (g ^ k)⁻¹ ∈ Group.wordBall stdGenFinset k
@@ -816,6 +880,7 @@ private lemma pow_mem_wordBall_of_mem_stdGenFinset {g : HeisenbergGroup ℤ}
       exact Group.mem_symmUnitFinset_iff.mpr (Or.inr (Or.inl (by simpa only [inv_inv] using hg)))
     exact ⟨by rw [pow_succ, Group.wordBall_add]; exact Finset.mul_mem_mul hk hg1,
       by rw [pow_succ', mul_inv_rev, Group.wordBall_add]; exact Finset.mul_mem_mul hkinv hginv1⟩
+
 private lemma commutator_pow_stdGenX_stdGenY_mem_wordBall (p q : ℕ) :
     ⁅stdGenX ^ p, stdGenY ^ q⁆ ∈ Group.wordBall stdGenFinset (2 * p + 2 * q) := by
   have hX := pow_mem_wordBall_of_mem_stdGenFinset (mem_stdGenFinset_iff.mpr (Or.inl rfl)) p
@@ -823,6 +888,7 @@ private lemma commutator_pow_stdGenX_stdGenY_mem_wordBall (p q : ℕ) :
   rw [commutatorElement_def, show 2 * p + 2 * q = p + q + p + q by omega,
     Group.wordBall_add, Group.wordBall_add, Group.wordBall_add]
   exact Finset.mul_mem_mul (Finset.mul_mem_mul (Finset.mul_mem_mul hX.1 hY.1) hX.2) hY.2
+
 /-- Euclidean commutator-shortcut inclusion: for `1 ≤ n` and `a, b ≤ n`, `c ≤ n ^ 2`, the triple
 `⟨a, b, c⟩ : HeisenbergGroup ℤ` belongs to `Group.wordBall stdGenFinset (8 * n)`. -/
 theorem mk_mem_wordBall_stdGenFinset_eight_mul {n a b c : ℕ} (hn : 1 ≤ n)
@@ -858,6 +924,7 @@ theorem mk_mem_wordBall_stdGenFinset_eight_mul {n a b c : ℕ} (hn : 1 ≤ n)
   rw [← hprod_eq, show 8 * n = n + n + 4 * n + 2 * n by omega,
     Group.wordBall_add, Group.wordBall_add, Group.wordBall_add]
   exact Finset.mul_mem_mul (Finset.mul_mem_mul (Finset.mul_mem_mul hYb hXa) hcomm1) hcomm2
+
 /-- Quartic lower bound $(n + 1)^2 (n^2 + 1) \le \gamma_{\{X, Y\}}(8 n)$ for `1 ≤ n`. -/
 theorem le_wordGrowth_stdGenFinset_eight_mul {n : ℕ} (hn : 1 ≤ n) :
     (n + 1) ^ 2 * (n ^ 2 + 1) ≤ Group.wordGrowth stdGenFinset (8 * n) := by
@@ -875,6 +942,7 @@ theorem le_wordGrowth_stdGenFinset_eight_mul {n : ℕ} (hn : 1 ≤ n) :
   have hcard : (box.map emb).card = (n + 1) ^ 2 * (n ^ 2 + 1) := by
     simp only [box, Finset.card_map, Finset.card_product, Finset.card_range, sq, mul_assoc]
   rw [← Group.card_wordBall, ← hcard]; exact Finset.card_le_card hsub
+
 /-- **Exact homogeneous quartic growth of $H_3(\mathbb{Z})$**: `wordGrowth stdGenFinset` on
 `HeisenbergGroup ℤ` is growth-equivalent to `n ↦ n ^ 4`. -/
 theorem growthEquiv_wordGrowth_stdGenFinset :
@@ -892,11 +960,13 @@ theorem growthEquiv_wordGrowth_stdGenFinset :
         Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.le_succ n) 2) (Nat.le_succ _)
       _ ≤ Group.wordGrowth stdGenFinset (8 * n) := le_wordGrowth_stdGenFinset_eight_mul hn
       _ ≤ 8 * Group.wordGrowth stdGenFinset (8 * n) := Nat.le_mul_of_pos_left _ (by decide)
+
 /-- For every `d ≠ 4` (in particular for the Hirsch length `d = 3`), the word growth of
 `HeisenbergGroup ℤ` is not growth-equivalent to `n ↦ n ^ d`. -/
 theorem not_growthEquiv_wordGrowth_stdGenFinset_pow {d : ℕ} (hd : d ≠ 4) :
     ¬ Group.GrowthEquiv (Group.wordGrowth stdGenFinset) (fun n ↦ n ^ d) := fun h ↦
   hd (Group.growthEquiv_pow_iff.mp (h.symm.trans growthEquiv_wordGrowth_stdGenFinset))
+
 /-- Domain-authentic `[Nontrivial]` non-abelian nilpotent witness for Wolf's polynomial growth
 theorem (`HeisenbergGroup ℤ`). -/
 theorem exists_nontrivial_nonabelian_nilpotent_hasPolynomialGrowth :

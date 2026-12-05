@@ -217,43 +217,55 @@ variable {m m₁ m₂ : α → ℕ}
 /-- Pointwise addition preserves limit convergence. -/
 theorem Converges.add [Add R] (h₁ : Converges f₁ g₁) (h₂ : Converges f₂ g₂) :
     Converges (f₁ + f₂) (g₁ + g₂) := Converges.map₂ h₁ h₂ (· + ·)
+
 /-- Pointwise addition combines moduli via `max (m₁ x) (m₂ x)`. -/
 theorem IsModulus.add [Add R] (h₁ : IsModulus f₁ g₁ m₁) (h₂ : IsModulus f₂ g₂ m₂) :
     IsModulus (f₁ + f₂) (g₁ + g₂) fun x ↦ max (m₁ x) (m₂ x) :=
   IsModulus.map₂ h₁ h₂ (· + ·)
+
 /-- Pointwise multiplication preserves limit convergence. -/
 theorem Converges.mul [Mul R] (h₁ : Converges f₁ g₁) (h₂ : Converges f₂ g₂) :
     Converges (f₁ * f₂) (g₁ * g₂) := Converges.map₂ h₁ h₂ (· * ·)
+
 /-- Pointwise multiplication combines moduli via `max (m₁ x) (m₂ x)`. -/
 theorem IsModulus.mul [Mul R] (h₁ : IsModulus f₁ g₁ m₁) (h₂ : IsModulus f₂ g₂ m₂) :
     IsModulus (f₁ * f₂) (g₁ * g₂) fun x ↦ max (m₁ x) (m₂ x) :=
   IsModulus.map₂ h₁ h₂ (· * ·)
+
 /-- Pointwise negation preserves limit convergence. -/
 theorem Converges.neg [Neg R] (h : Converges f g) : Converges (-f) (-g) := Converges.map h (- ·)
+
 /-- Pointwise negation preserves any convergence modulus `m`. -/
 theorem IsModulus.neg [Neg R] (hm : IsModulus f g m) : IsModulus (-f) (-g) m :=
   IsModulus.map hm (- ·)
+
 /-- Pointwise subtraction preserves limit convergence. -/
 theorem Converges.sub [Sub R] (h₁ : Converges f₁ g₁) (h₂ : Converges f₂ g₂) :
     Converges (f₁ - f₂) (g₁ - g₂) := Converges.map₂ h₁ h₂ (· - ·)
+
 /-- Pointwise subtraction combines moduli via `max (m₁ x) (m₂ x)`. -/
 theorem IsModulus.sub [Sub R] (h₁ : IsModulus f₁ g₁ m₁) (h₂ : IsModulus f₂ g₂ m₂) :
     IsModulus (f₁ - f₂) (g₁ - g₂) fun x ↦ max (m₁ x) (m₂ x) :=
   IsModulus.map₂ h₁ h₂ (· - ·)
+
 /-- Pointwise binary supremum preserves limit convergence. -/
 theorem Converges.sup [Max R] (h₁ : Converges f₁ g₁) (h₂ : Converges f₂ g₂) :
     Converges (f₁ ⊔ f₂) (g₁ ⊔ g₂) := Converges.map₂ h₁ h₂ (· ⊔ ·)
+
 /-- Pointwise binary supremum combines moduli via `max (m₁ x) (m₂ x)`. -/
 theorem IsModulus.sup [Max R] (h₁ : IsModulus f₁ g₁ m₁) (h₂ : IsModulus f₂ g₂ m₂) :
     IsModulus (f₁ ⊔ f₂) (g₁ ⊔ g₂) fun x ↦ max (m₁ x) (m₂ x) :=
   IsModulus.map₂ h₁ h₂ (· ⊔ ·)
+
 /-- Pointwise binary infimum preserves limit convergence. -/
 theorem Converges.inf [Min R] (h₁ : Converges f₁ g₁) (h₂ : Converges f₂ g₂) :
     Converges (f₁ ⊓ f₂) (g₁ ⊓ g₂) := Converges.map₂ h₁ h₂ (· ⊓ ·)
+
 /-- Pointwise binary infimum combines moduli via `max (m₁ x) (m₂ x)`. -/
 theorem IsModulus.inf [Min R] (h₁ : IsModulus f₁ g₁ m₁) (h₂ : IsModulus f₂ g₂ m₂) :
     IsModulus (f₁ ⊓ f₂) (g₁ ⊓ g₂) fun x ↦ max (m₁ x) (m₂ x) :=
   IsModulus.map₂ h₁ h₂ (· ⊓ ·)
+
 /-- Pointwise finite sums over a `Finset` preserve limit convergence. -/
 theorem Converges.finset_sum {ι : Type*} [AddCommMonoid R] (I : Finset ι)
     {f : ι → ℕ → α → R} {g : ι → α → R} (h : ∀ i ∈ I, Converges (f i) (g i)) :
@@ -265,6 +277,7 @@ theorem Converges.finset_sum {ι : Type*} [AddCommMonoid R] (I : Finset ι)
     have hstep := Converges.add (h i (Finset.mem_insert_self i I))
       (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
     simpa [Pi.add_def, Finset.sum_insert hi] using hstep
+
 /-- Pointwise finite sums over a `Finset` admit the supremum modulus `I.sup fun i ↦ m i x`. -/
 theorem IsModulus.finset_sum {ι : Type*} [AddCommMonoid R] (I : Finset ι)
     {f : ι → ℕ → α → R} {g : ι → α → R} {m : ι → α → ℕ}
@@ -273,6 +286,7 @@ theorem IsModulus.finset_sum {ι : Type*} [AddCommMonoid R] (I : Finset ι)
       fun x ↦ I.sup fun i ↦ m i x :=
   isModulus_iff.2 fun x s hs ↦ Finset.sum_congr rfl fun i hi ↦
     isModulus_iff.1 (hm i hi) x s ((Finset.le_sup (f := fun j ↦ m j x) hi).trans hs)
+
 /-- Pointwise finite products over a `Finset` preserve limit convergence. -/
 theorem Converges.finset_prod {ι : Type*} [CommMonoid R] (I : Finset ι)
     {f : ι → ℕ → α → R} {g : ι → α → R} (h : ∀ i ∈ I, Converges (f i) (g i)) :
@@ -284,6 +298,7 @@ theorem Converges.finset_prod {ι : Type*} [CommMonoid R] (I : Finset ι)
     have hstep := Converges.mul (h i (Finset.mem_insert_self i I))
       (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
     simpa [Pi.mul_def, Finset.prod_insert hi] using hstep
+
 /-- Pointwise finite products over a `Finset` admit the supremum modulus `I.sup fun i ↦ m i x`. -/
 theorem IsModulus.finset_prod {ι : Type*} [CommMonoid R] (I : Finset ι)
     {f : ι → ℕ → α → R} {g : ι → α → R} {m : ι → α → ℕ}
@@ -304,11 +319,13 @@ def convergesAddSubmonoid (α R : Type*) [AddZeroClass R] :
     AddSubmonoid ((ℕ → α → R) × (α → R)) where
   carrier := {p | Converges p.1 p.2}; zero_mem' := converges_const 0
   add_mem' a b := Converges.add a b
+
 /-- Definitional unfolding of `convergesAddSubmonoid`. -/
 theorem convergesAddSubmonoid_def (α R : Type*) [AddZeroClass R] :
     convergesAddSubmonoid α R =
       { carrier := {p | Converges p.1 p.2}, zero_mem' := converges_const 0
         add_mem' := fun a b ↦ Converges.add a b } := (rfl)
+
 /-- Membership in `convergesAddSubmonoid α R` is equivalent to `Converges p.1 p.2`. -/
 @[simp, grind =] theorem mem_convergesAddSubmonoid_iff {α R : Type*} [AddZeroClass R]
     {p : (ℕ → α → R) × (α → R)} :
@@ -319,11 +336,13 @@ def convergesAddSubgroup (α R : Type*) [AddGroup R] :
     AddSubgroup ((ℕ → α → R) × (α → R)) where
   carrier := {p | Converges p.1 p.2}; zero_mem' := converges_const 0
   add_mem' a b := Converges.add a b; neg_mem' a := Converges.neg a
+
 /-- Definitional unfolding of `convergesAddSubgroup`. -/
 theorem convergesAddSubgroup_def (α R : Type*) [AddGroup R] :
     convergesAddSubgroup α R =
       { carrier := {p | Converges p.1 p.2}, zero_mem' := converges_const 0
         add_mem' := fun a b ↦ Converges.add a b, neg_mem' := fun a ↦ Converges.neg a } := (rfl)
+
 /-- Membership in `convergesAddSubgroup α R` is equivalent to `Converges p.1 p.2`. -/
 @[simp, grind =] theorem mem_convergesAddSubgroup_iff {α R : Type*} [AddGroup R]
     {p : (ℕ → α → R) × (α → R)} :
@@ -334,12 +353,14 @@ def convergesSubsemiring (α R : Type*) [Semiring R] :
     Subsemiring ((ℕ → α → R) × (α → R)) where
   carrier := {p | Converges p.1 p.2}; zero_mem' := converges_const 0; one_mem' := converges_const 1
   add_mem' a b := Converges.add a b; mul_mem' a b := Converges.mul a b
+
 /-- Definitional unfolding of `convergesSubsemiring`. -/
 theorem convergesSubsemiring_def (α R : Type*) [Semiring R] :
     convergesSubsemiring α R =
       { carrier := {p | Converges p.1 p.2}, zero_mem' := converges_const 0
         one_mem' := converges_const 1, add_mem' := fun a b ↦ Converges.add a b
         mul_mem' := fun a b ↦ Converges.mul a b } := (rfl)
+
 /-- Membership in `convergesSubsemiring α R` is equivalent to `Converges p.1 p.2`. -/
 @[simp, grind =] theorem mem_convergesSubsemiring_iff {α R : Type*} [Semiring R]
     {p : (ℕ → α → R) × (α → R)} :
@@ -351,12 +372,14 @@ def convergesSubring (α R : Type*) [Ring R] :
   carrier := {p | Converges p.1 p.2}; zero_mem' := converges_const 0; one_mem' := converges_const 1
   add_mem' a b := Converges.add a b; mul_mem' a b := Converges.mul a b
   neg_mem' a := Converges.neg a
+
 /-- Definitional unfolding of `convergesSubring`. -/
 theorem convergesSubring_def (α R : Type*) [Ring R] :
     convergesSubring α R =
       { carrier := {p | Converges p.1 p.2}, zero_mem' := converges_const 0
         one_mem' := converges_const 1, add_mem' := fun a b ↦ Converges.add a b
         mul_mem' := fun a b ↦ Converges.mul a b, neg_mem' := fun a ↦ Converges.neg a } := (rfl)
+
 /-- Membership in `convergesSubring α R` is equivalent to `Converges p.1 p.2`. -/
 @[simp, grind =] theorem mem_convergesSubring_iff {α R : Type*} [Ring R]
     {p : (ℕ → α → R) × (α → R)} :
@@ -367,12 +390,14 @@ def convergesSublattice (α L : Type*) [Lattice L] :
     Sublattice ((ℕ → α → L) × (α → L)) where
   carrier := {p | Converges p.1 p.2}; supClosed' _ a _ b := Converges.sup a b
   infClosed' _ a _ b := Converges.inf a b
+
 /-- Definitional unfolding of `convergesSublattice`. -/
 theorem convergesSublattice_def (α L : Type*) [Lattice L] :
     convergesSublattice α L =
       { carrier := {p | Converges p.1 p.2}
         supClosed' := fun _ a _ b ↦ Converges.sup a b
         infClosed' := fun _ a _ b ↦ Converges.inf a b } := (rfl)
+
 /-- Membership in `convergesSublattice α L` is equivalent to `Converges p.1 p.2`. -/
 @[simp, grind =] theorem mem_convergesSublattice_iff {α L : Type*} [Lattice L]
     {p : (ℕ → α → L) × (α → L)} :
@@ -385,43 +410,56 @@ end BundledSubobjects
 section ClampBit
 /-- Clamps a natural number into `{0, 1}` by sending `0` to `0` and nonzero values to `1`. -/
 def clampBit (n : ℕ) : ℕ := if n = 0 then 0 else 1
+
 /-- Definitional unfolding of `clampBit`. -/
 theorem clampBit_def (n : ℕ) : clampBit n = if n = 0 then 0 else 1 := (rfl)
+
 /-- `clampBit 0` evaluates to `0`. -/
 @[simp, grind =] theorem clampBit_zero : clampBit 0 = 0 := (rfl)
+
 /-- `clampBit 1` evaluates to `1`. -/
 theorem clampBit_one : clampBit 1 = 1 := (rfl)
+
 /-- `clampBit` sends every successor `n + 1` to `1`. -/
 @[simp, grind =] theorem clampBit_succ (n : ℕ) : clampBit (n + 1) = 1 := (rfl)
+
 /-- `clampBit n = 0` holds if and only if `n = 0`. -/
 @[simp, grind =] theorem clampBit_eq_zero_iff {n : ℕ} : clampBit n = 0 ↔ n = 0 := by
   by_cases h : n = 0 <;> simp [clampBit_def, h]
+
 /-- `clampBit n = 1` holds if and only if `n ≠ 0`. -/
 @[simp, grind =] theorem clampBit_eq_one_iff {n : ℕ} : clampBit n = 1 ↔ n ≠ 0 := by
   by_cases h : n = 0 <;> simp [clampBit_def, h]
+
 /-- `clampBit` is idempotent on `ℕ`. -/
 @[simp, grind =] theorem clampBit_idem (n : ℕ) : clampBit (clampBit n) = clampBit n := by
   by_cases h : n = 0 <;> simp [clampBit_def, h]
+
 /-- Every output of `clampBit` is at most `1`. -/
 theorem clampBit_le_one (n : ℕ) : clampBit n ≤ 1 := by
   by_cases h : n = 0 <;> simp [clampBit_def, h]
+
 /-- Every output of `clampBit` is `0` or `1`. -/
 theorem clampBit_eq_zero_or_one (n : ℕ) : clampBit n = 0 ∨ clampBit n = 1 := by
   by_cases h : n = 0 <;> simp [clampBit_def, h]
+
 /-- `clampBit` fixes every value of the `{0, 1}`-valued set indicator `A.indicator 1`. -/
 @[simp, grind =] theorem clampBit_indicator_one {α : Type*} (A : Set α) (x : α) :
     clampBit (A.indicator (1 : α → ℕ) x) = A.indicator (1 : α → ℕ) x := by
   classical
   by_cases hx : x ∈ A <;> simp [hx]
+
 /-- `clampBit` fixes `{0, 1}`-valued Boolean conditionals `cond b 1 0`. -/
 theorem clampBit_cond_one_zero (b : Bool) : clampBit (cond b 1 0) = cond b 1 0 := by
   cases b <;> rfl
+
 /-- Clamping any natural-valued approximation to `A.indicator 1` yields a `{0, 1}`-valued stage
 sequence converging to `A.indicator 1`. -/
 theorem Converges.clampBit_indicator_one {α : Type*} {f : ℕ → α → ℕ} {A : Set α}
     (h : Converges f (A.indicator 1)) :
     Converges (fun s x ↦ clampBit (f s x)) (A.indicator 1) := by
   simpa [Function.comp_def] using Converges.map h clampBit
+
 /-- Clamping a natural-valued approximation to `A.indicator 1` preserves every modulus `m`. -/
 theorem IsModulus.clampBit_indicator_one {α : Type*} {f : ℕ → α → ℕ} {A : Set α}
     {m : α → ℕ} (hm : IsModulus f (A.indicator 1) m) :
@@ -432,12 +470,14 @@ private lemma cond_one_zero_eq_indicator_one_iff {α : Type*} {A : Set α} {b : 
     cond b (1 : ℕ) 0 = A.indicator (1 : α → ℕ) x ↔ (b = true ↔ x ∈ A) := by
   classical
   cases b <;> by_cases hx : x ∈ A <;> simp [hx]
+
 /-- A Boolean stage sequence `p` induces `{0, 1}` guesses converging to `A.indicator 1` if and
 only if `p s x = true ↔ x ∈ A` holds eventually in `s` at every point `x`. -/
 theorem converges_cond_one_zero_indicator_iff {α : Type*} {p : ℕ → α → Bool} {A : Set α} :
     Converges (fun s x ↦ cond (p s x) (1 : ℕ) 0) (A.indicator 1) ↔
       ∀ x, ∀ᶠ s in atTop, (p s x = true ↔ x ∈ A) := by
   simp only [converges_iff_eventually, cond_one_zero_eq_indicator_one_iff]
+
 /-- A function `m : α → ℕ` is a modulus for `cond (p s x) 1 0` converging to `A.indicator 1`
 if and only if `p s x = true ↔ x ∈ A` holds for all `s ≥ m x`. -/
 theorem isModulus_cond_one_zero_indicator_iff {α : Type*} {p : ℕ → α → Bool} {A : Set α}
@@ -445,42 +485,53 @@ theorem isModulus_cond_one_zero_indicator_iff {α : Type*} {p : ℕ → α → B
     IsModulus (fun s x ↦ cond (p s x) (1 : ℕ) 0) (A.indicator 1) m ↔
       ∀ x s, m x ≤ s → (p s x = true ↔ x ∈ A) := by
   simp only [isModulus_iff, cond_one_zero_eq_indicator_one_iff]
+
 /-- Bit clamping `clampBit : ℕ → ℕ` is primitive recursive. -/
 theorem primrec_clampBit : Primrec clampBit :=
   Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const 0)) (Primrec.const 0) (Primrec.const 1)
+
 /-- Bit clamping `clampBit : ℕ → ℕ` is computable. -/
 theorem computable_clampBit : Computable clampBit := primrec_clampBit.to_comp
+
 /-- Bit clamping `clampBit : ℕ → ℕ` is computable relative to any oracle set `O`. -/
 theorem computableIn_clampBit (O : Set (ℕ →. ℕ)) : ComputableIn O clampBit :=
   primrec_clampBit.computableIn
+
 /-- Testing equality with `1 : ℕ` as a Boolean `(· == 1)` is primitive recursive. -/
 theorem primrec_beq_one : Primrec (· == (1 : ℕ)) :=
   Primrec.beq.comp Primrec.id (Primrec.const 1)
+
 /-- Testing equality with `1 : ℕ` as a Boolean `(· == 1)` is computable. -/
 theorem computable_beq_one : Computable (· == (1 : ℕ)) := primrec_beq_one.to_comp
+
 /-- Testing equality with `1 : ℕ` as a Boolean `(· == 1)` is computable in any oracle set `O`. -/
 theorem computableIn_beq_one (O : Set (ℕ →. ℕ)) : ComputableIn O (· == (1 : ℕ)) :=
   primrec_beq_one.computableIn
+
 /-- Post-composing a uniformly computable binary function with `clampBit` preserves
 `Computable₂`. -/
 theorem Computable₂.clampBit_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → β → ℕ} (hf : Computable₂ f) :
     Computable₂ fun a b ↦ clampBit (f a b) := computable_clampBit.comp hf
+
 /-- Post-composing an oracle-computable binary function with `clampBit` preserves
 `ComputableIn₂ O`. -/
 theorem ComputableIn₂.clampBit_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {O : Set (ℕ →. ℕ)} {f : α → β → ℕ} (hf : ComputableIn₂ O f) :
     ComputableIn₂ O fun a b ↦ clampBit (f a b) := (computableIn_clampBit O).comp hf
+
 /-- Converting a uniformly computable natural-valued binary function to `Bool` via `(· == 1)`
 preserves `Computable₂`. -/
 theorem Computable₂.beq_one_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → β → ℕ} (hf : Computable₂ f) :
     Computable₂ fun a b ↦ f a b == 1 := computable_beq_one.comp hf
+
 /-- Converting an oracle-computable natural-valued binary function to `Bool` via `(· == 1)`
 preserves `ComputableIn₂ O`. -/
 theorem ComputableIn₂.beq_one_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {O : Set (ℕ →. ℕ)} {f : α → β → ℕ} (hf : ComputableIn₂ O f) :
     ComputableIn₂ O fun a b ↦ f a b == 1 := (computableIn_beq_one O).comp hf
+
 /-- Projecting a natural-valued approximation to `A.indicator 1` via `(· != 0)` yields Boolean
 guesses whose `{0, 1}` conditionals converge to `A.indicator 1` (`(f s x != 0) = true ↔ x ∈ A`). -/
 theorem Converges.bne_zero_indicator_one {α : Type*} {f : ℕ → α → ℕ} {A : Set α}
@@ -488,6 +539,7 @@ theorem Converges.bne_zero_indicator_one {α : Type*} {f : ℕ → α → ℕ} {
     Converges (fun s x ↦ cond (f s x != 0) (1 : ℕ) 0) (A.indicator 1) :=
   Converges.congr_eventually (Converges.clampBit_indicator_one h) fun x ↦
     Eventually.of_forall fun s ↦ by cases f s x <;> rfl
+
 /-- Projecting a natural-valued approximation to `A.indicator 1` via `(· != 0)` preserves any
 convergence modulus `m`. -/
 theorem IsModulus.bne_zero_indicator_one {α : Type*} {f : ℕ → α → ℕ} {A : Set α} {m : α → ℕ}
@@ -496,13 +548,16 @@ theorem IsModulus.bne_zero_indicator_one {α : Type*} {f : ℕ → α → ℕ} {
   isModulus_iff.2 fun x s hs ↦ by
     have heq : cond (f s x != 0) (1 : ℕ) 0 = clampBit (f s x) := by cases f s x <;> rfl
     exact heq.trans (isModulus_iff.1 (IsModulus.clampBit_indicator_one hm) x s hs)
+
 /-- Nonzero Boolean projection `(· != (0 : ℕ))` is primitive recursive. -/
 theorem primrec_bne_zero : Primrec (· != (0 : ℕ)) :=
   Primrec.not.comp (Primrec.beq.comp Primrec.id (Primrec.const 0))
+
 /-- Post-composing with `(· != 0)` preserves `Computable₂`. -/
 theorem Computable₂.bne_zero_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {f : α → β → ℕ} (hf : Computable₂ f) :
     Computable₂ fun a b ↦ f a b != 0 := primrec_bne_zero.to_comp.comp hf
+
 /-- Post-composing with `(· != 0)` preserves `ComputableIn₂ O`. -/
 theorem ComputableIn₂.bne_zero_comp {α β : Type*} [Primcodable α] [Primcodable β]
     {O : Set (ℕ →. ℕ)} {f : α → β → ℕ} (hf : ComputableIn₂ O f) :
@@ -878,22 +933,28 @@ section Witnesses
 /-- Explicit `{0, 1}`-valued computable approximation `stepApprox s x` equal to `1` for `s ≤ x`
 and `0` for `x < s`, stabilizing to `0` at exact stage `x + 1`. -/
 def stepApprox (s x : ℕ) : ℕ := if s ≤ x then 1 else 0
+
 /-- Definitional unfolding of `stepApprox`. -/
 theorem stepApprox_def (s x : ℕ) : stepApprox s x = if s ≤ x then 1 else 0 := (rfl)
+
 /-- `stepApprox s x` equals `1` whenever `s ≤ x`. -/
 @[simp, grind =]
 theorem stepApprox_eq_one_of_le {s x : ℕ} (h : s ≤ x) : stepApprox s x = 1 := by
   simp [stepApprox_def, h]
+
 /-- `stepApprox s x` equals `0` whenever `x < s`. -/
 @[simp, grind =]
 theorem stepApprox_eq_zero_of_lt {s x : ℕ} (h : x < s) : stepApprox s x = 0 := by
   simp [stepApprox_def, Nat.not_le_of_lt h]
+
 /-- `stepApprox` has explicit modulus `x ↦ x + 1` for converging to the zero function. -/
 theorem isModulus_stepApprox : IsModulus stepApprox (fun _ ↦ 0) (· + 1) :=
   isModulus_iff.2 fun _ _ hs ↦ stepApprox_eq_zero_of_lt hs
+
 /-- `stepApprox` converges pointwise to the zero function `fun _ ↦ 0`. -/
 theorem converges_stepApprox : Converges stepApprox (fun _ ↦ 0) :=
   isModulus_stepApprox.converges
+
 /-- The canonical least modulus of `stepApprox` is `x ↦ x + 1`, which is strictly positive and
 unbounded across `ℕ`. -/
 @[simp, grind =]
@@ -901,14 +962,17 @@ theorem leastModulus_stepApprox (x : ℕ) :
     Converges.leastModulus converges_stepApprox x = x + 1 :=
   (Converges.leastModulus_eq_succ_iff converges_stepApprox).2
     ⟨by simp, fun _ ht ↦ stepApprox_eq_zero_of_lt ht⟩
+
 /-- `stepApprox` is primitive recursive, hence uniformly computable. -/
 theorem computable₂_stepApprox : Computable₂ stepApprox :=
   (Primrec.ite Primrec.nat_le (Primrec.const 1) (Primrec.const 0)).to_comp
+
 /-- The least modulus of `stepApprox` is computable despite being strictly positive and
 unbounded. -/
 theorem computable_leastModulus_stepApprox :
     Computable (Converges.leastModulus converges_stepApprox) :=
   Primrec.succ.to_comp.of_eq fun x ↦ (leastModulus_stepApprox x).symm
+
 /-- The bounded diagonal-halting approximation `(∅ : Set ℕ).jumpApproximation` to `∅'` is
 uniformly computable without oracles. -/
 theorem computable₂_jumpApproximation_empty :
@@ -917,6 +981,7 @@ theorem computable₂_jumpApproximation_empty :
     (∅ : Set ℕ).computableIn₂_jumpApproximation
   rw [Set.oracle_empty] at h0
   exact (RecursiveIn.partrec_of_const h0).of_eq_tot fun _ ↦ Part.mem_some_iff.2 rfl
+
 /-- The computable approximation `(∅ : Set ℕ).jumpApproximation` to the halting set `∅'`
 admits no computable modulus of convergence. -/
 theorem not_exists_computable_isModulus_jumpApproximation_empty :
@@ -930,11 +995,13 @@ theorem not_exists_computable_isModulus_jumpApproximation_empty :
   have hred : TuringReducible (∅ : Set ℕ).jump.oracle (∅ : Set ℕ).oracle :=
     (Set.turingReducible_empty_iff _).2 ((Set.partrec_oracle_iff _).1 hp)
   exact (∅ : Set ℕ).not_jump_turingReducible hred
+
 /-- The least modulus of `(∅ : Set ℕ).converges_jumpApproximation` is not computable. -/
 theorem not_computable_leastModulus_jumpApproximation_empty :
     ¬ Computable (Converges.leastModulus (∅ : Set ℕ).converges_jumpApproximation) :=
   mt ((Converges.computable_leastModulus_iff (∅ : Set ℕ).converges_jumpApproximation
     computable₂_jumpApproximation_empty).1) not_exists_computable_isModulus_jumpApproximation_empty
+
 /-- No computable function eventually dominates `(∅ : Set ℕ).converges_jumpApproximation`'s
 least modulus. -/
 theorem not_exists_computable_eventuallyLE_leastModulus_jumpApproximation_empty :
@@ -943,6 +1010,7 @@ theorem not_exists_computable_eventuallyLE_leastModulus_jumpApproximation_empty 
   fun ⟨_, hd, hdom⟩ ↦ not_exists_computable_isModulus_jumpApproximation_empty <|
     IsModulus.exists_computable_of_eventuallyLE
       (Converges.isModulus_leastModulus (∅ : Set ℕ).converges_jumpApproximation) hd hdom
+
 /-- Although `Converges.leastModulus (∅ : Set ℕ).converges_jumpApproximation` is not computable,
 it is Turing equivalent to the halting oracle `(∅ : Set ℕ).jump.oracle`. -/
 theorem turingEquivalent_leastModulus_jumpApproximation_empty :

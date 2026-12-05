@@ -64,42 +64,54 @@ variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
 
 /-- `T : E →L[𝕜] F` is a **Weyl operator** if it is Fredholm of index `0`. -/
 def IsWeyl (T : E →L[𝕜] F) : Prop := T.IsFredholm ∧ T.index = 0
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsWeyl`. -/
 theorem isWeyl_def (T : E →L[𝕜] F) : T.IsWeyl = (T.IsFredholm ∧ T.index = 0) := (rfl)
+
 /-- Characterization of `T.IsWeyl` as Fredholmness with Fredholm index `0`. -/
 @[simp, grind =] theorem isWeyl_iff {T : E →L[𝕜] F} :
     T.IsWeyl ↔ T.IsFredholm ∧ T.index = 0 := Iff.rfl
 
 /-- Every bounded Weyl operator is Fredholm. -/
 theorem IsWeyl.isFredholm {T : E →L[𝕜] F} (hT : T.IsWeyl) : T.IsFredholm := hT.1
+
 /-- Every bounded Weyl operator has Fredholm index `0`. -/
 theorem IsWeyl.index_eq_zero {T : E →L[𝕜] F} (hT : T.IsWeyl) : T.index = 0 := hT.2
+
 /-- Underlying algebraic `LinearMap.IsWeylLinearMap` of a bounded Weyl operator. -/
 theorem IsWeyl.isWeylLinearMap {T : E →L[𝕜] F} (hT : T.IsWeyl) :
     T.toLinearMap.IsWeylLinearMap := by
   rw [LinearMap.isWeylLinearMap_iff, LinearMap.isFredholmLinearMap_iff,
     LinearMap.hasFiniteKernel_iff, LinearMap.hasFiniteCokernel_iff, ← index_def]
   exact ⟨⟨hT.1.finite_ker, hT.1.finite_coker⟩, hT.2⟩
+
 /-- The identity continuous linear map is a Weyl operator. -/
 protected theorem IsWeyl.id : (ContinuousLinearMap.id 𝕜 E).IsWeyl := ⟨.id, index_id⟩
+
 /-- Every continuous linear equivalence is a Weyl operator. -/
 theorem _root_.ContinuousLinearEquiv.isWeyl (e : E ≃L[𝕜] F) : (e : E →L[𝕜] F).IsWeyl :=
   ⟨e.isFredholm, e.index_eq_zero⟩
+
 /-- Every invertible continuous linear map is a Weyl operator. -/
 theorem IsInvertible.isWeyl {T : E →L[𝕜] F} (hT : T.IsInvertible) : T.IsWeyl :=
   let ⟨e, he⟩ := hT; he ▸ e.isWeyl
+
 /-- Postcomposing a Weyl operator with a continuous linear equivalence preserves `IsWeyl`. -/
 theorem IsWeyl.equiv_comp {T : E →L[𝕜] F} (hT : T.IsWeyl) (e : F ≃L[𝕜] G) :
     ((e : F →L[𝕜] G).comp T).IsWeyl := ⟨hT.1.equiv_comp e, (index_equiv_comp T e).trans hT.2⟩
+
 /-- Precomposing a Weyl operator with a continuous linear equivalence preserves `IsWeyl`. -/
 theorem IsWeyl.comp_equiv {T : E →L[𝕜] F} (hT : T.IsWeyl) (e : G ≃L[𝕜] E) :
     (T.comp (e : G →L[𝕜] E)).IsWeyl := ⟨hT.1.comp_equiv e, (index_comp_equiv T e).trans hT.2⟩
+
 /-- Negating a Weyl operator preserves `IsWeyl`. -/
 theorem IsWeyl.neg [IsTopologicalAddGroup F] {T : E →L[𝕜] F} (hT : T.IsWeyl) : (-T).IsWeyl :=
   ⟨hT.1.neg, (index_neg T).trans hT.2⟩
+
 /-- Negation invariance of `ContinuousLinearMap.IsWeyl`. -/
 theorem isWeyl_neg_iff [IsTopologicalAddGroup F] {T : E →L[𝕜] F} :
     (-T).IsWeyl ↔ T.IsWeyl := ⟨fun h ↦ neg_neg T ▸ h.neg, IsWeyl.neg⟩
+
 /-- Nonzero scalar multiples of Weyl operators are Weyl operators. -/
 theorem IsWeyl.smul [ContinuousConstSMul 𝕜 F] {T : E →L[𝕜] F} (hT : T.IsWeyl) {c : 𝕜}
     (hc : c ≠ 0) : (c • T).IsWeyl := ⟨hT.1.smul hc, (index_smul T hc).trans hT.2⟩
@@ -107,10 +119,12 @@ theorem IsWeyl.smul [ContinuousConstSMul 𝕜 F] {T : E →L[𝕜] F} (hT : T.Is
 /-- `T : E →L[𝕜] E` is a **Browder operator** if it is Fredholm with finite ascent and descent. -/
 def IsBrowder (T : E →L[𝕜] E) : Prop :=
   T.IsFredholm ∧ HasFiniteAscent (T : Module.End 𝕜 E) ∧ HasFiniteDescent (T : Module.End 𝕜 E)
+
 /-- Definitional unfolding of `ContinuousLinearMap.IsBrowder`. -/
 theorem isBrowder_def (T : E →L[𝕜] E) :
     T.IsBrowder = (T.IsFredholm ∧ HasFiniteAscent (T : Module.End 𝕜 E) ∧
       HasFiniteDescent (T : Module.End 𝕜 E)) := (rfl)
+
 /-- Characterization of `T.IsBrowder` as Fredholmness with finite ascent and finite descent. -/
 @[simp, grind =] theorem isBrowder_iff {T : E →L[𝕜] E} :
     T.IsBrowder ↔ T.IsFredholm ∧ HasFiniteAscent (T : Module.End 𝕜 E) ∧
@@ -118,31 +132,39 @@ theorem isBrowder_def (T : E →L[𝕜] E) :
 
 /-- Every bounded Browder operator is Fredholm. -/
 theorem IsBrowder.isFredholm {T : E →L[𝕜] E} (hT : T.IsBrowder) : T.IsFredholm := hT.1
+
 /-- Every bounded Browder operator has finite ascent. -/
 theorem IsBrowder.hasFiniteAscent {T : E →L[𝕜] E} (hT : T.IsBrowder) :
     HasFiniteAscent (T : Module.End 𝕜 E) := hT.2.1
+
 /-- Every bounded Browder operator has finite descent. -/
 theorem IsBrowder.hasFiniteDescent {T : E →L[𝕜] E} (hT : T.IsBrowder) :
     HasFiniteDescent (T : Module.End 𝕜 E) := hT.2.2
+
 /-- Underlying algebraic `LinearMap.IsBrowderLinearMap` of a bounded Browder operator. -/
 theorem IsBrowder.isBrowderLinearMap {T : E →L[𝕜] E} (hT : T.IsBrowder) :
     LinearMap.IsBrowderLinearMap (T : Module.End 𝕜 E) := by
   rw [LinearMap.isBrowderLinearMap_iff, LinearMap.isFredholmLinearMap_iff,
     LinearMap.hasFiniteKernel_iff, LinearMap.hasFiniteCokernel_iff]
   exact ⟨⟨hT.1.finite_ker, hT.1.finite_coker⟩, hT.2.1, hT.2.2⟩
+
 /-- Every bounded Browder operator has Fredholm index `0`. -/
 theorem IsBrowder.index_eq_zero {T : E →L[𝕜] E} (hT : T.IsBrowder) : T.index = 0 :=
   index_def T ▸ hT.isBrowderLinearMap.index_eq_zero
+
 /-- Every bounded Browder operator is a Weyl operator. -/
 theorem IsBrowder.isWeyl {T : E →L[𝕜] E} (hT : T.IsBrowder) : T.IsWeyl := ⟨hT.1, hT.index_eq_zero⟩
+
 /-- For a bounded Browder operator, ascent and descent coincide. -/
 theorem IsBrowder.ascent_eq_descent {T : E →L[𝕜] E} (hT : T.IsBrowder) :
     ascent (T : Module.End 𝕜 E) = descent (T : Module.End 𝕜 E) :=
   Module.End.ascent_eq_descent hT.2.1 hT.2.2
+
 /-- The identity continuous linear endomorphism is a Browder operator. -/
 protected theorem IsBrowder.id : (ContinuousLinearMap.id 𝕜 E).IsBrowder :=
   ⟨.id, (ascent_lt_top_iff (1 : Module.End 𝕜 E)).mp (by simp),
     (descent_lt_top_iff (1 : Module.End 𝕜 E)).mp (by simp)⟩
+
 /-- Every invertible continuous linear endomorphism is a Browder operator. -/
 theorem IsInvertible.isBrowder {T : E →L[𝕜] E} (hT : T.IsInvertible) : T.IsBrowder := by
   obtain ⟨e, rfl⟩ := hT
@@ -152,20 +174,25 @@ theorem IsInvertible.isBrowder {T : E →L[𝕜] E} (hT : T.IsInvertible) : T.Is
     (LinearMap.range_eq_top.mpr e.surjective)
   exact ⟨e.isFredholm, (ascent_lt_top_iff _).mp (ha ▸ ENat.natCast_lt_top 0),
     (descent_lt_top_iff _).mp (hd ▸ ENat.natCast_lt_top 0)⟩
+
 /-- Every unit in `E →L[𝕜] E` is a Browder operator. -/
 theorem _root_.IsUnit.isBrowder {T : E →L[𝕜] E} (hT : IsUnit T) : T.IsBrowder :=
   let ⟨u, hu⟩ := hT; hu ▸ (IsInvertible.of_inverse u.val_inv u.inv_val).isBrowder
+
 /-- Every unit in `E →L[𝕜] E` is a Weyl operator. -/
 theorem _root_.IsUnit.isWeyl {T : E →L[𝕜] E} (hT : IsUnit T) : T.IsWeyl := hT.isBrowder.isWeyl
+
 /-- Negating a Browder operator preserves `IsBrowder`. -/
 theorem IsBrowder.neg [IsTopologicalAddGroup E] {T : E →L[𝕜] E} (hT : T.IsBrowder) :
     (-T).IsBrowder :=
   ⟨hT.1.neg,
     by rw [← ascent_lt_top_iff, toLinearMap_neg, ascent_neg, ascent_lt_top_iff]; exact hT.2.1,
     by rw [← descent_lt_top_iff, toLinearMap_neg, descent_neg, descent_lt_top_iff]; exact hT.2.2⟩
+
 /-- Negation invariance of `ContinuousLinearMap.IsBrowder`. -/
 theorem isBrowder_neg_iff [IsTopologicalAddGroup E] {T : E →L[𝕜] E} :
     (-T).IsBrowder ↔ T.IsBrowder := ⟨fun h ↦ neg_neg T ▸ h.neg, IsBrowder.neg⟩
+
 /-- Nonzero scalar multiples of Browder operators are Browder operators. -/
 theorem IsBrowder.smul [ContinuousConstSMul 𝕜 E] {T : E →L[𝕜] E} (hT : T.IsBrowder) {c : 𝕜}
     (hc : c ≠ 0) : (c • T).IsBrowder := by
@@ -190,9 +217,11 @@ variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
 variable (𝕜) in
 /-- The **Fredholm essential spectrum** `σ_ess(T)` of `T : E →L[𝕜] E` over `𝕜`. -/
 def essentialSpectrum (T : E →L[𝕜] E) : Set 𝕜 := {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsFredholm}
+
 /-- Definitional unfolding of `ContinuousLinearMap.essentialSpectrum`. -/
 theorem essentialSpectrum_def (T : E →L[𝕜] E) :
     essentialSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsFredholm} := (rfl)
+
 /-- Membership in `essentialSpectrum 𝕜 T`: `μ ∈ σ_ess(T)` iff `T - μ • 1` is not Fredholm. -/
 @[simp, grind =] theorem mem_essentialSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ essentialSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsFredholm := Iff.rfl
@@ -200,9 +229,11 @@ theorem essentialSpectrum_def (T : E →L[𝕜] E) :
 variable (𝕜) in
 /-- The **Weyl spectrum** `σ_W(T)` of `T : E →L[𝕜] E` over `𝕜`. -/
 def weylSpectrum (T : E →L[𝕜] E) : Set 𝕜 := {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsWeyl}
+
 /-- Definitional unfolding of `ContinuousLinearMap.weylSpectrum`. -/
 theorem weylSpectrum_def (T : E →L[𝕜] E) :
     weylSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsWeyl} := (rfl)
+
 /-- Membership in `weylSpectrum 𝕜 T`: `μ ∈ σ_W(T)` iff `T - μ • 1` is not Weyl. -/
 @[simp, grind =] theorem mem_weylSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ weylSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsWeyl := Iff.rfl
@@ -210,9 +241,11 @@ theorem weylSpectrum_def (T : E →L[𝕜] E) :
 variable (𝕜) in
 /-- The **Browder spectrum** `σ_B(T)` of `T : E →L[𝕜] E` over `𝕜`. -/
 def browderSpectrum (T : E →L[𝕜] E) : Set 𝕜 := {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsBrowder}
+
 /-- Definitional unfolding of `ContinuousLinearMap.browderSpectrum`. -/
 theorem browderSpectrum_def (T : E →L[𝕜] E) :
     browderSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsBrowder} := (rfl)
+
 /-- Membership in `browderSpectrum 𝕜 T`: `μ ∈ σ_B(T)` iff `T - μ • 1` is not Browder. -/
 @[simp, grind =] theorem mem_browderSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ browderSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsBrowder := Iff.rfl
@@ -220,9 +253,11 @@ theorem browderSpectrum_def (T : E →L[𝕜] E) :
 /-- `0 ∈ essentialSpectrum 𝕜 T` iff `T` is not Fredholm. -/
 theorem zero_mem_essentialSpectrum_iff {T : E →L[𝕜] E} :
     (0 : 𝕜) ∈ essentialSpectrum 𝕜 T ↔ ¬ T.IsFredholm := by simp
+
 /-- `0 ∈ weylSpectrum 𝕜 T` iff `T` is not a Weyl operator. -/
 theorem zero_mem_weylSpectrum_iff {T : E →L[𝕜] E} :
     (0 : 𝕜) ∈ weylSpectrum 𝕜 T ↔ ¬ T.IsWeyl := by simp
+
 /-- `0 ∈ browderSpectrum 𝕜 T` iff `T` is not a Browder operator. -/
 theorem zero_mem_browderSpectrum_iff {T : E →L[𝕜] E} :
     (0 : 𝕜) ∈ browderSpectrum 𝕜 T ↔ ¬ T.IsBrowder := by simp
@@ -230,21 +265,26 @@ theorem zero_mem_browderSpectrum_iff {T : E →L[𝕜] E} :
 /-- The Fredholm essential spectrum is contained in the Weyl spectrum. -/
 theorem essentialSpectrum_subset_weylSpectrum (T : E →L[𝕜] E) :
     essentialSpectrum 𝕜 T ⊆ weylSpectrum 𝕜 T := fun _ hμ hW ↦ hμ hW.isFredholm
+
 /-- The Weyl spectrum is contained in the Browder spectrum. -/
 theorem weylSpectrum_subset_browderSpectrum (T : E →L[𝕜] E) :
     weylSpectrum 𝕜 T ⊆ browderSpectrum 𝕜 T := fun _ hμ hB ↦ hμ hB.isWeyl
+
 /-- The Fredholm essential spectrum is contained in the Browder spectrum. -/
 theorem essentialSpectrum_subset_browderSpectrum (T : E →L[𝕜] E) :
     essentialSpectrum 𝕜 T ⊆ browderSpectrum 𝕜 T :=
   (essentialSpectrum_subset_weylSpectrum T).trans (weylSpectrum_subset_browderSpectrum T)
+
 /-- The Browder spectrum is contained in the algebra spectrum `spectrum 𝕜 T`. -/
 theorem browderSpectrum_subset_spectrum (T : E →L[𝕜] E) :
     browderSpectrum 𝕜 T ⊆ spectrum 𝕜 T := fun μ hμ ↦ spectrum.mem_iff.mpr fun hu ↦ by
   rw [Algebra.algebraMap_eq_smul_one] at hu
   exact hμ (neg_sub (μ • (1 : E →L[𝕜] E)) T ▸ hu.neg.isBrowder)
+
 /-- The Weyl spectrum is contained in the algebra spectrum `spectrum 𝕜 T`. -/
 theorem weylSpectrum_subset_spectrum (T : E →L[𝕜] E) : weylSpectrum 𝕜 T ⊆ spectrum 𝕜 T :=
   (weylSpectrum_subset_browderSpectrum T).trans (browderSpectrum_subset_spectrum T)
+
 /-- The Fredholm essential spectrum is contained in the algebra spectrum `spectrum 𝕜 T`. -/
 theorem essentialSpectrum_subset_spectrum (T : E →L[𝕜] E) : essentialSpectrum 𝕜 T ⊆ spectrum 𝕜 T :=
   (essentialSpectrum_subset_weylSpectrum T).trans (weylSpectrum_subset_spectrum T)

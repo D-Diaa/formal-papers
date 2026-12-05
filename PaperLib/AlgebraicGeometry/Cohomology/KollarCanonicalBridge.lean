@@ -156,7 +156,9 @@ theorem localBasisKaehler_apply (L : LocalSmoothChart X d) (r : Fin d) :
     localBasisKaehler L r =
       KaehlerDifferential.D ℂ Γ((L.V : Scheme.{0}), ⊤) (L.P.val (L.coordEquiv (Sum.inl r))) :=
   L.P.basisKaehlerOfIsCompl_apply _ _ r
+
 private instance instIsOverOpenSubscheme (V : X.Opens) : V.ι.IsOver (Spec (.of ℂ)) := ⟨rfl⟩
+
 private lemma isOver_isoSpec_inv (V : X.Opens) (hV : IsAffineOpen V) :
     let _ : IsAffine (V : Scheme.{0}) := hV
     ((V : Scheme.{0}).isoSpec.inv ≫ V.ι).IsOver (Spec (.of ℂ)) := by
@@ -194,9 +196,11 @@ theorem exists_linearMap_relativeDifferentials_of_derivation
   change L (eSec.symm ((X.universalDerivation ℂ).d g)) = δ g
   rw [← relativeDifferentialsSectionsEquiv_D ℂ X ⟨U, hU⟩ g, eSec.symm_apply_apply]
   exact Derivation.liftKaehlerDifferential_comp_D D g
+
 private lemma tilde_toOpen_one (A : CommRingCat.{0}) (W' : (Spec A).Opens) :
     tilde.toOpen (.of A A) W' (1 : A) = (1 : Γ(Spec A, W')) :=
   StructureSheaf.const_one (R := A) (A := A) W'
+
 private lemma tilde_map_proj_toOpen (A : CommRingCat.{0}) (d : ℕ) (W' : (Spec A).Opens)
     (r s : Fin d) :
     let f : ModuleCat.of A (Fin d → A) ⟶ ModuleCat.of A A :=
@@ -210,6 +214,7 @@ private lemma tilde_map_proj_toOpen (A : CommRingCat.{0}) (d : ℕ) (W' : (Spec 
       tilde (.of A (Fin d → A)) ⟶ 𝟙_ (Spec A).Modules)).app W' = (tilde.map f).app W' by
     rw [Scheme.Modules.Hom.comp_app]; exact Category.comp_id _]
   exact ConcreteCategory.congr_hom (tilde.toOpen_map_app f W') _
+
 private lemma chartIsoSpec_image_preimage (L : LocalSmoothChart X d) {W : X.Opens} (hW : W ≤ L.V) :
     let _ : IsAffine (L.V : Scheme.{0}) := L.hV
     let f : Spec Γ((L.V : Scheme.{0}), ⊤) ⟶ X := (L.V : Scheme.{0}).isoSpec.inv ≫ L.V.ι
@@ -224,6 +229,7 @@ private lemma chartIsoSpec_image_preimage (L : LocalSmoothChart X d) {W : X.Open
     exact (Scheme.Hom.comp_apply _ _ _).trans ((congrArg L.V.ι hhi).trans rfl)
   refine ⟨(L.V : Scheme.{0}).isoSpec.hom xV, ?_, hf⟩
   change f ((L.V : Scheme.{0}).isoSpec.hom xV) ∈ W; rwa [hf]
+
 private lemma localCoord_appIso_eq (L : LocalSmoothChart X d) {W : X.Opens} (hW : W ≤ L.V)
     (r : Fin d) :
     let _ : IsAffine (L.V : Scheme.{0}) := L.hV

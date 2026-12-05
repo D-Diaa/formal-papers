@@ -67,6 +67,7 @@ lemma point_def (t : T) : point t = ⟨t, t, le_rfl⟩ := rfl
 
 /-- Lower endpoint of `IntervalWindow.point t`. -/
 @[simp, grind =] theorem point_lower (t : T) : (point t).lower = t := rfl
+
 /-- Upper endpoint of `IntervalWindow.point t`. -/
 @[simp, grind =] theorem point_upper (t : T) : (point t).upper = t := rfl
 
@@ -96,6 +97,7 @@ lemma full_def : (full : IntervalWindow T) = ⟨⊥, ⊤, bot_le⟩ := rfl
 
 /-- Lower endpoint of `IntervalWindow.full`. -/
 @[simp, grind =] theorem full_lower : (full : IntervalWindow T).lower = ⊥ := rfl
+
 /-- Upper endpoint of `IntervalWindow.full`. -/
 @[simp, grind =] theorem full_upper : (full : IntervalWindow T).upper = ⊤ := rfl
 
@@ -172,22 +174,26 @@ variable {P Q S T : Type*} [Preorder T]
 
 /-- Material implication `φ → ψ := (¬ φ) ∨ ψ`. -/
 def imp (φ ψ : STLFormula P T) : STLFormula P T := disj (neg φ) ψ
+
 /-- Definitional formula for `STLFormula.imp`. -/
 lemma imp_def (φ ψ : STLFormula P T) : φ.imp ψ = disj (neg φ) ψ := rfl
 
 /-- Logical bi-implication `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)`. -/
 def iff (φ ψ : STLFormula P T) : STLFormula P T := conj (imp φ ψ) (imp ψ φ)
+
 /-- Definitional formula for `STLFormula.iff`. -/
 lemma iff_def (φ ψ : STLFormula P T) : φ.iff ψ = conj (imp φ ψ) (imp ψ φ) := rfl
 
 /-- Exclusive disjunction `φ ⊕ ψ := (φ ∧ ¬ ψ) ∨ ((¬ φ) ∧ ψ)`. -/
 def xor (φ ψ : STLFormula P T) : STLFormula P T := disj (conj φ (neg ψ)) (conj (neg φ) ψ)
+
 /-- Definitional formula for `STLFormula.xor`. -/
 lemma xor_def (φ ψ : STLFormula P T) : φ.xor ψ = disj (conj φ (neg ψ)) (conj (neg φ) ψ) := rfl
 
 /-- Windowed until `φ U_I ψ := ◇_I (ψ ∧ □_{≤} φ)`. -/
 def «until» (I : IntervalWindow T) (φ ψ : STLFormula P T) : STLFormula P T :=
   eventually I (conj ψ (alwaysBefore φ))
+
 /-- Definitional formula for `STLFormula.until`. -/
 lemma until_def (I : IntervalWindow T) (φ ψ : STLFormula P T) :
     «until» I φ ψ = eventually I (conj ψ (alwaysBefore φ)) := rfl
@@ -195,6 +201,7 @@ lemma until_def (I : IntervalWindow T) (φ ψ : STLFormula P T) :
 /-- Full-horizon until `φ U ψ := φ U_{[⊥, ⊤]} ψ` over a bounded preorder `T`. -/
 def untilFull [OrderBot T] [OrderTop T] (φ ψ : STLFormula P T) : STLFormula P T :=
   «until» IntervalWindow.full φ ψ
+
 /-- Definitional formula for `STLFormula.untilFull`. -/
 lemma untilFull_def [OrderBot T] [OrderTop T] (φ ψ : STLFormula P T) :
     untilFull φ ψ = «until» IntervalWindow.full φ ψ := rfl
@@ -223,32 +230,46 @@ lemma isPositive_def (φ : STLFormula P T) :
   cases φ <;> rfl
 
 @[simp] theorem isPositive_atom (p : P) : (atom p : STLFormula P T).IsPositive := trivial
+
 @[simp] theorem isPositive_neg (φ : STLFormula P T) : ¬ φ.neg.IsPositive := id
+
 @[simp, grind =] theorem isPositive_conj {φ ψ : STLFormula P T} :
     (φ.conj ψ).IsPositive ↔ φ.IsPositive ∧ ψ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_disj {φ ψ : STLFormula P T} :
     (φ.disj ψ).IsPositive ↔ φ.IsPositive ∧ ψ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_eventually {I : IntervalWindow T} {φ : STLFormula P T} :
     (eventually I φ).IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_always {I : IntervalWindow T} {φ : STLFormula P T} :
     (always I φ).IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_alwaysBefore {φ : STLFormula P T} :
     φ.alwaysBefore.IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_alwaysAfter {φ : STLFormula P T} :
     φ.alwaysAfter.IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_eventuallyBefore {φ : STLFormula P T} :
     φ.eventuallyBefore.IsPositive ↔ φ.IsPositive := Iff.rfl
+
 @[simp, grind =] theorem isPositive_eventuallyAfter {φ : STLFormula P T} :
     φ.eventuallyAfter.IsPositive ↔ φ.IsPositive := Iff.rfl
+
 /-- Material implication is never syntactically positive. -/
 @[simp] theorem isPositive_imp (φ ψ : STLFormula P T) : ¬ (φ.imp ψ).IsPositive := fun h ↦ h.1
+
 /-- Logical bi-implication is never syntactically positive. -/
 @[simp] theorem isPositive_iff (φ ψ : STLFormula P T) : ¬ (φ.iff ψ).IsPositive := fun h ↦ h.1.1
+
 /-- Exclusive disjunction is never syntactically positive. -/
 @[simp] theorem isPositive_xor (φ ψ : STLFormula P T) : ¬ (φ.xor ψ).IsPositive := by simp [xor_def]
+
 /-- Windowed until is positive iff both operand formulas are positive. -/
 @[simp, grind =] theorem isPositive_until {I : IntervalWindow T} {φ ψ : STLFormula P T} :
     («until» I φ ψ).IsPositive ↔ ψ.IsPositive ∧ φ.IsPositive := Iff.rfl
+
 /-- Full-horizon until is positive iff both operand formulas are positive. -/
 @[simp, grind =] theorem isPositive_untilFull [OrderBot T] [OrderTop T] {φ ψ : STLFormula P T} :
     (untilFull φ ψ).IsPositive ↔ ψ.IsPositive ∧ φ.IsPositive := Iff.rfl
@@ -277,21 +298,30 @@ lemma depth_def (φ : STLFormula P T) :
   cases φ <;> rfl
 
 @[simp, grind =] theorem depth_atom (p : P) : (atom p : STLFormula P T).depth = 0 := rfl
+
 @[simp, grind =] theorem depth_neg (φ : STLFormula P T) : φ.neg.depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_conj (φ ψ : STLFormula P T) :
     (φ.conj ψ).depth = max φ.depth ψ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_disj (φ ψ : STLFormula P T) :
     (φ.disj ψ).depth = max φ.depth ψ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_eventually (I : IntervalWindow T) (φ : STLFormula P T) :
     (eventually I φ).depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_always (I : IntervalWindow T) (φ : STLFormula P T) :
     (always I φ).depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_alwaysBefore (φ : STLFormula P T) :
     φ.alwaysBefore.depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_alwaysAfter (φ : STLFormula P T) :
     φ.alwaysAfter.depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_eventuallyBefore (φ : STLFormula P T) :
     φ.eventuallyBefore.depth = φ.depth + 1 := rfl
+
 @[simp, grind =] theorem depth_eventuallyAfter (φ : STLFormula P T) :
     φ.eventuallyAfter.depth = φ.depth + 1 := rfl
 
@@ -324,32 +354,46 @@ lemma mapAtom_def (f : P → Q) (φ : STLFormula P T) :
 
 @[simp, grind =] theorem mapAtom_atom (f : P → Q) (p : P) :
     (atom p : STLFormula P T).mapAtom f = atom (f p) := rfl
+
 @[simp, grind =] theorem mapAtom_neg (f : P → Q) (φ : STLFormula P T) :
     φ.neg.mapAtom f = (φ.mapAtom f).neg := rfl
+
 @[simp, grind =] theorem mapAtom_conj (f : P → Q) (φ ψ : STLFormula P T) :
     (φ.conj ψ).mapAtom f = (φ.mapAtom f).conj (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_disj (f : P → Q) (φ ψ : STLFormula P T) :
     (φ.disj ψ).mapAtom f = (φ.mapAtom f).disj (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_eventually (f : P → Q) (I : IntervalWindow T)
     (φ : STLFormula P T) : (eventually I φ).mapAtom f = eventually I (φ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_always (f : P → Q) (I : IntervalWindow T) (φ : STLFormula P T) :
     (always I φ).mapAtom f = always I (φ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_alwaysBefore (f : P → Q) (φ : STLFormula P T) :
     φ.alwaysBefore.mapAtom f = (φ.mapAtom f).alwaysBefore := rfl
+
 @[simp, grind =] theorem mapAtom_alwaysAfter (f : P → Q) (φ : STLFormula P T) :
     φ.alwaysAfter.mapAtom f = (φ.mapAtom f).alwaysAfter := rfl
+
 @[simp, grind =] theorem mapAtom_eventuallyBefore (f : P → Q) (φ : STLFormula P T) :
     φ.eventuallyBefore.mapAtom f = (φ.mapAtom f).eventuallyBefore := rfl
+
 @[simp, grind =] theorem mapAtom_eventuallyAfter (f : P → Q) (φ : STLFormula P T) :
     φ.eventuallyAfter.mapAtom f = (φ.mapAtom f).eventuallyAfter := rfl
+
 @[simp, grind =] theorem mapAtom_imp (f : P → Q) (φ ψ : STLFormula P T) :
     (φ.imp ψ).mapAtom f = (φ.mapAtom f).imp (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_iff (f : P → Q) (φ ψ : STLFormula P T) :
     (φ.iff ψ).mapAtom f = (φ.mapAtom f).iff (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_xor (f : P → Q) (φ ψ : STLFormula P T) :
     (φ.xor ψ).mapAtom f = (φ.mapAtom f).xor (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_until (f : P → Q) (I : IntervalWindow T) (φ ψ : STLFormula P T) :
     («until» I φ ψ).mapAtom f = «until» I (φ.mapAtom f) (ψ.mapAtom f) := rfl
+
 @[simp, grind =] theorem mapAtom_untilFull [OrderBot T] [OrderTop T] (f : P → Q)
     (φ ψ : STLFormula P T) :
     (untilFull φ ψ).mapAtom f = untilFull (φ.mapAtom f) (ψ.mapAtom f) := rfl
@@ -412,46 +456,60 @@ lemma satisfiesBool_def (V : P → T → Prop) (φ : STLFormula P T) (t : T) :
 
 @[simp, grind =] theorem satisfiesBool_atom {V : P → T → Prop} {p : P} {t : T} :
     (atom p : STLFormula P T).SatisfiesBool V t ↔ V p t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_neg {V : P → T → Prop} {φ : STLFormula P T} {t : T} :
     φ.neg.SatisfiesBool V t ↔ ¬ φ.SatisfiesBool V t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_conj {V : P → T → Prop} {φ ψ : STLFormula P T} {t : T} :
     (φ.conj ψ).SatisfiesBool V t ↔ φ.SatisfiesBool V t ∧ ψ.SatisfiesBool V t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_disj {V : P → T → Prop} {φ ψ : STLFormula P T} {t : T} :
     (φ.disj ψ).SatisfiesBool V t ↔ φ.SatisfiesBool V t ∨ ψ.SatisfiesBool V t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_eventually {V : P → T → Prop} {I : IntervalWindow T}
     {φ : STLFormula P T} {t : T} :
     (eventually I φ).SatisfiesBool V t ↔
       ∃ k ∈ Set.Icc I.lower I.upper, φ.SatisfiesBool V k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_always {V : P → T → Prop} {I : IntervalWindow T}
     {φ : STLFormula P T} {t : T} :
     (always I φ).SatisfiesBool V t ↔
       ∀ k ∈ Set.Icc I.lower I.upper, φ.SatisfiesBool V k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_alwaysBefore {V : P → T → Prop} {φ : STLFormula P T}
     {t : T} : φ.alwaysBefore.SatisfiesBool V t ↔ ∀ k ≤ t, φ.SatisfiesBool V k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_alwaysAfter {V : P → T → Prop} {φ : STLFormula P T}
     {t : T} : φ.alwaysAfter.SatisfiesBool V t ↔ ∀ k, t ≤ k → φ.SatisfiesBool V k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_eventuallyBefore {V : P → T → Prop} {φ : STLFormula P T}
     {t : T} : φ.eventuallyBefore.SatisfiesBool V t ↔ ∃ k ≤ t, φ.SatisfiesBool V k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesBool_eventuallyAfter {V : P → T → Prop} {φ : STLFormula P T}
     {t : T} : φ.eventuallyAfter.SatisfiesBool V t ↔ ∃ k, t ≤ k ∧ φ.SatisfiesBool V k := Iff.rfl
+
 /-- Boolean trace satisfaction clause for material implication `φ.imp ψ`. -/
 @[simp, grind =] theorem satisfiesBool_imp {V : P → T → Prop} {φ ψ : STLFormula P T} {t : T} :
     (φ.imp ψ).SatisfiesBool V t ↔ (φ.SatisfiesBool V t → ψ.SatisfiesBool V t) := by
   classical simp [imp_def, imp_iff_not_or]
+
 /-- Boolean trace satisfaction clause for bi-implication `φ.iff ψ`. -/
 @[simp, grind =] theorem satisfiesBool_iff {V : P → T → Prop} {φ ψ : STLFormula P T} {t : T} :
     (φ.iff ψ).SatisfiesBool V t ↔ (φ.SatisfiesBool V t ↔ ψ.SatisfiesBool V t) := by
   simp [iff_def, iff_iff_implies_and_implies]
+
 /-- Boolean trace satisfaction clause for exclusive disjunction `φ.xor ψ`. -/
 @[simp, grind =] theorem satisfiesBool_xor {V : P → T → Prop} {φ ψ : STLFormula P T} {t : T} :
     (φ.xor ψ).SatisfiesBool V t ↔ ¬ (φ.SatisfiesBool V t ↔ ψ.SatisfiesBool V t) := by
   classical simp only [xor_def, satisfiesBool_disj, satisfiesBool_conj, satisfiesBool_neg]; tauto
+
 /-- Boolean trace satisfaction clause for windowed until `STLFormula.«until» I φ ψ`. -/
 @[simp, grind =] theorem satisfiesBool_until {V : P → T → Prop} {I : IntervalWindow T}
     {φ ψ : STLFormula P T} {t : T} :
     («until» I φ ψ).SatisfiesBool V t ↔
       ∃ k ∈ Set.Icc I.lower I.upper, ψ.SatisfiesBool V k ∧ ∀ s ≤ k, φ.SatisfiesBool V s :=
   Iff.rfl
+
 /-- Boolean trace satisfaction clause for full-horizon until `STLFormula.untilFull φ ψ`. -/
 @[simp, grind =] theorem satisfiesBool_untilFull [OrderBot T] [OrderTop T] {V : P → T → Prop}
     {φ ψ : STLFormula P T} {t : T} :
@@ -487,51 +545,66 @@ lemma satisfies_iff_satisfiesBool {R : Type*} [Zero R] [LT R] {μ : P → T → 
 
 @[simp, grind =] theorem satisfies_atom {R : Type*} [Zero R] [LT R] {μ : P → T → R} {p : P}
     {t : T} : (atom p : STLFormula P T).Satisfies μ t ↔ 0 < μ p t := Iff.rfl
+
 @[simp, grind =] theorem satisfies_neg {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} : φ.neg.Satisfies μ t ↔ ¬ φ.Satisfies μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfies_conj {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.conj ψ).Satisfies μ t ↔ φ.Satisfies μ t ∧ ψ.Satisfies μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfies_disj {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.disj ψ).Satisfies μ t ↔ φ.Satisfies μ t ∨ ψ.Satisfies μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfies_eventually {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {I : IntervalWindow T} {φ : STLFormula P T} {t : T} :
     (eventually I φ).Satisfies μ t ↔
       ∃ k ∈ Set.Icc I.lower I.upper, φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_always {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {I : IntervalWindow T} {φ : STLFormula P T} {t : T} :
     (always I φ).Satisfies μ t ↔
       ∀ k ∈ Set.Icc I.lower I.upper, φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_alwaysBefore {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.alwaysBefore.Satisfies μ t ↔ ∀ k ≤ t, φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_alwaysAfter {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.alwaysAfter.Satisfies μ t ↔ ∀ k, t ≤ k → φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_eventuallyBefore {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.eventuallyBefore.Satisfies μ t ↔ ∃ k ≤ t, φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_eventuallyAfter {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.eventuallyAfter.Satisfies μ t ↔ ∃ k, t ≤ k ∧ φ.Satisfies μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfies_imp {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.imp ψ).Satisfies μ t ↔ (φ.Satisfies μ t → ψ.Satisfies μ t) := satisfiesBool_imp
+
 @[simp, grind =] theorem satisfies_iff {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.iff ψ).Satisfies μ t ↔ (φ.Satisfies μ t ↔ ψ.Satisfies μ t) := satisfiesBool_iff
+
 @[simp, grind =] theorem satisfies_xor {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.xor ψ).Satisfies μ t ↔ ¬ (φ.Satisfies μ t ↔ ψ.Satisfies μ t) := satisfiesBool_xor
+
 @[simp, grind =] theorem satisfies_until {R : Type*} [Zero R] [LT R] {μ : P → T → R}
     {I : IntervalWindow T} {φ ψ : STLFormula P T} {t : T} :
     («until» I φ ψ).Satisfies μ t ↔
       ∃ k ∈ Set.Icc I.lower I.upper, ψ.Satisfies μ k ∧ ∀ s ≤ k, φ.Satisfies μ s := Iff.rfl
+
 @[simp, grind =] theorem satisfies_untilFull [OrderBot T] [OrderTop T] {R : Type*} [Zero R]
     [LT R] {μ : P → T → R} {φ ψ : STLFormula P T} {t : T} :
     (untilFull φ ψ).Satisfies μ t ↔
       ∃ k : T, ψ.Satisfies μ k ∧ ∀ s ≤ k, φ.Satisfies μ s := satisfiesBool_untilFull
+
 @[simp, grind =] theorem satisfies_mapAtom {R : Type*} [Zero R] [LT R] {ν : Q → T → R}
     {f : P → Q} {φ : STLFormula P T} {t : T} :
     (φ.mapAtom f).Satisfies ν t ↔ φ.Satisfies (fun p s ↦ ν (f p) s) t := satisfiesBool_mapAtom
@@ -554,56 +627,71 @@ lemma satisfiesNonneg_iff_satisfiesBool {R : Type*} [Zero R] [LE R] {μ : P → 
 
 @[simp, grind =] theorem satisfiesNonneg_atom {R : Type*} [Zero R] [LE R] {μ : P → T → R} {p : P}
     {t : T} : (atom p : STLFormula P T).SatisfiesNonneg μ t ↔ 0 ≤ μ p t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_neg {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.neg.SatisfiesNonneg μ t ↔ ¬ φ.SatisfiesNonneg μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_conj {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.conj ψ).SatisfiesNonneg μ t ↔ φ.SatisfiesNonneg μ t ∧ ψ.SatisfiesNonneg μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_disj {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.disj ψ).SatisfiesNonneg μ t ↔ φ.SatisfiesNonneg μ t ∨ ψ.SatisfiesNonneg μ t := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_eventually {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {I : IntervalWindow T} {φ : STLFormula P T} {t : T} :
     (eventually I φ).SatisfiesNonneg μ t ↔
       ∃ k ∈ Set.Icc I.lower I.upper, φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_always {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {I : IntervalWindow T} {φ : STLFormula P T} {t : T} :
     (always I φ).SatisfiesNonneg μ t ↔
       ∀ k ∈ Set.Icc I.lower I.upper, φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_alwaysBefore {R : Type*} [Zero R] [LE R]
     {μ : P → T → R} {φ : STLFormula P T} {t : T} :
     φ.alwaysBefore.SatisfiesNonneg μ t ↔ ∀ k ≤ t, φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_alwaysAfter {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ : STLFormula P T} {t : T} :
     φ.alwaysAfter.SatisfiesNonneg μ t ↔ ∀ k, t ≤ k → φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_eventuallyBefore {R : Type*} [Zero R] [LE R]
     {μ : P → T → R} {φ : STLFormula P T} {t : T} :
     φ.eventuallyBefore.SatisfiesNonneg μ t ↔ ∃ k ≤ t, φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_eventuallyAfter {R : Type*} [Zero R] [LE R]
     {μ : P → T → R} {φ : STLFormula P T} {t : T} :
     φ.eventuallyAfter.SatisfiesNonneg μ t ↔ ∃ k, t ≤ k ∧ φ.SatisfiesNonneg μ k := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_imp {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.imp ψ).SatisfiesNonneg μ t ↔ (φ.SatisfiesNonneg μ t → ψ.SatisfiesNonneg μ t) :=
   satisfiesBool_imp
+
 @[simp, grind =] theorem satisfiesNonneg_iff {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.iff ψ).SatisfiesNonneg μ t ↔ (φ.SatisfiesNonneg μ t ↔ ψ.SatisfiesNonneg μ t) :=
   satisfiesBool_iff
+
 @[simp, grind =] theorem satisfiesNonneg_xor {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {φ ψ : STLFormula P T} {t : T} :
     (φ.xor ψ).SatisfiesNonneg μ t ↔ ¬ (φ.SatisfiesNonneg μ t ↔ ψ.SatisfiesNonneg μ t) :=
   satisfiesBool_xor
+
 @[simp, grind =] theorem satisfiesNonneg_until {R : Type*} [Zero R] [LE R] {μ : P → T → R}
     {I : IntervalWindow T} {φ ψ : STLFormula P T} {t : T} :
     («until» I φ ψ).SatisfiesNonneg μ t ↔
       ∃ k ∈ Set.Icc I.lower I.upper,
         ψ.SatisfiesNonneg μ k ∧ ∀ s ≤ k, φ.SatisfiesNonneg μ s := Iff.rfl
+
 @[simp, grind =] theorem satisfiesNonneg_untilFull [OrderBot T] [OrderTop T] {R : Type*}
     [Zero R] [LE R] {μ : P → T → R} {φ ψ : STLFormula P T} {t : T} :
     (untilFull φ ψ).SatisfiesNonneg μ t ↔
       ∃ k : T, ψ.SatisfiesNonneg μ k ∧ ∀ s ≤ k, φ.SatisfiesNonneg μ s := satisfiesBool_untilFull
+
 @[simp, grind =] theorem satisfiesNonneg_mapAtom {R : Type*} [Zero R] [LE R] {ν : Q → T → R}
     {f : P → Q} {φ : STLFormula P T} {t : T} :
     (φ.mapAtom f).SatisfiesNonneg ν t ↔ φ.SatisfiesNonneg (fun p s ↦ ν (f p) s) t :=

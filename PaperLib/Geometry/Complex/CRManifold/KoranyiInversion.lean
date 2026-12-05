@@ -158,9 +158,11 @@ theorem koranyiInversion_def (p : CRHeisenberg 1) :
 
 @[simp, grind =] theorem zCoord_koranyiInversion (p : CRHeisenberg 1) :
     (koranyiInversion p).zCoord = -p.zCoord / p.complexPotential := by simp [koranyiInversion_def]
+
 @[simp, grind =] theorem vert_koranyiInversion (p : CRHeisenberg 1) :
     (koranyiInversion p).vert = -p.vert / (p.vert ^ 2 + ‖p.zCoord‖ ^ 4) := by
   simp [koranyiInversion_def]
+
 @[simp, grind =] theorem koranyiInversion_one : koranyiInversion 1 = 1 := by apply ext1 <;> simp
 
 /-- Under Korányi inversion, `(koranyiInversion p).complexPotential = -(p.complexPotential)⁻¹`. -/
@@ -281,10 +283,13 @@ private lemma contMDiff_dilation (r : ℝ) {k : ℕ∞ω} :
 
 @[simp] theorem koranyiInversionPartialDiffeomorph_source (k : ℕ∞ω) :
     (koranyiInversionPartialDiffeomorph k).source = {1}ᶜ := rfl
+
 @[simp] theorem koranyiInversionPartialDiffeomorph_target (k : ℕ∞ω) :
     (koranyiInversionPartialDiffeomorph k).target = {1}ᶜ := rfl
+
 @[simp] theorem koranyiInversionPartialDiffeomorph_apply (k : ℕ∞ω) (p : CRHeisenberg 1) :
     koranyiInversionPartialDiffeomorph k p = koranyiInversion p := rfl
+
 @[simp] theorem koranyiInversionPartialDiffeomorph_symm_apply (k : ℕ∞ω) (p : CRHeisenberg 1) :
     (koranyiInversionPartialDiffeomorph k).symm p = koranyiInversion (dilation (-1) p) := rfl
 

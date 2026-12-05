@@ -56,25 +56,32 @@ section MultivariateKernels
 probability density kernel if it is Lebesgue integrable, nonnegative, and integrates to $1$. -/
 def IsMultivariateDensityKernel {d : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   Integrable K volume ∧ (∀ x, 0 ≤ K x) ∧ ∫ x, K x = 1
+
 lemma isMultivariateDensityKernel_def {d : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsMultivariateDensityKernel K = (Integrable K volume ∧ (∀ x, 0 ≤ K x) ∧ ∫ x, K x = 1) := rfl
+
 @[simp, grind =] lemma isMultivariateDensityKernel_iff {d : ℕ}
     {K : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsMultivariateDensityKernel K ↔ Integrable K volume ∧ (∀ x, 0 ≤ K x) ∧ ∫ x, K x = 1 := Iff.rfl
+
 /-- Every multivariate density kernel is Lebesgue integrable on `EuclideanSpace ℝ (Fin d)`. -/
 lemma IsMultivariateDensityKernel.integrable {d : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsMultivariateDensityKernel K) : Integrable K volume := hK.1
+
 /-- Every multivariate density kernel is pointwise nonnegative on `EuclideanSpace ℝ (Fin d)`. -/
 lemma IsMultivariateDensityKernel.nonneg {d : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsMultivariateDensityKernel K) (x : EuclideanSpace ℝ (Fin d)) : 0 ≤ K x := hK.2.1 x
+
 /-- Every multivariate density kernel has unit total Lebesgue integral on $\mathbb{R}^d$. -/
 lemma IsMultivariateDensityKernel.integral_eq_one {d : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsMultivariateDensityKernel K) : ∫ x, K x = 1 := hK.2.2
+
 /-- Reflecting a multivariate density kernel across the origin preserves the kernel property. -/
 theorem IsMultivariateDensityKernel.comp_neg {d : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsMultivariateDensityKernel K) : IsMultivariateDensityKernel (fun x ↦ K (-x)) :=
   ⟨hK.integrable.comp_neg, fun x ↦ hK.nonneg (-x),
     (integral_neg_eq_self K volume).trans hK.integral_eq_one⟩
+
 /-- Precomposing a multivariate density kernel with a linear isometric equivalence preserves it. -/
 theorem IsMultivariateDensityKernel.comp_linearIsometryEquiv {d : ℕ}
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMultivariateDensityKernel K)
@@ -83,6 +90,7 @@ theorem IsMultivariateDensityKernel.comp_linearIsometryEquiv {d : ℕ}
   have hmp : MeasurePreserving L.toMeasurableEquiv volume volume := L.measurePreserving
   exact ⟨(hmp.integrable_comp_emb L.toMeasurableEquiv.measurableEmbedding).mpr hK.integrable,
     fun x ↦ hK.nonneg (L x), (hmp.integral_comp' K).trans hK.integral_eq_one⟩
+
 /-- Weighting Lebesgue measure by `ENNReal.ofReal ∘ K` yields a Borel probability measure. -/
 theorem IsMultivariateDensityKernel.isProbabilityMeasure_withDensity {d : ℕ}
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMultivariateDensityKernel K) :
@@ -95,47 +103,58 @@ theorem IsMultivariateDensityKernel.isProbabilityMeasure_withDensity {d : ℕ}
 $K_{\mathrm{G}, d}(x) = (2\pi)^{-d/2} \exp(-\|x\|^2 / 2)$ on `EuclideanSpace ℝ (Fin d)`. -/
 def stdGaussianDensityKernel (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   1 / (2 * Real.pi) ^ ((d : ℝ) / 2) * Real.exp (-‖x‖ ^ 2 / 2)
+
 lemma stdGaussianDensityKernel_def (d : ℕ) :
     stdGaussianDensityKernel d =
       fun x ↦ 1 / (2 * Real.pi) ^ ((d : ℝ) / 2) * Real.exp (-‖x‖ ^ 2 / 2) := rfl
+
 @[grind =] lemma stdGaussianDensityKernel_apply (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d x =
       1 / (2 * Real.pi) ^ ((d : ℝ) / 2) * Real.exp (-‖x‖ ^ 2 / 2) := rfl
+
 /-- The standard isotropic Gaussian kernel is strictly positive everywhere on $\mathbb{R}^d$. -/
 theorem stdGaussianDensityKernel_pos (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     0 < stdGaussianDensityKernel d x := by rw [stdGaussianDensityKernel_apply]; positivity
+
 /-- The standard isotropic Gaussian kernel is nonnegative everywhere on $\mathbb{R}^d$. -/
 theorem stdGaussianDensityKernel_nonneg (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     0 ≤ stdGaussianDensityKernel d x := (stdGaussianDensityKernel_pos d x).le
+
 /-- Evaluation of `stdGaussianDensityKernel` at the origin equals $(2\pi)^{-d/2}$. -/
 @[simp, grind =] theorem stdGaussianDensityKernel_zero (d : ℕ) :
     stdGaussianDensityKernel d 0 = 1 / (2 * Real.pi) ^ ((d : ℝ) / 2) := by
   simp [stdGaussianDensityKernel_apply]
+
 /-- Reflection symmetry of `stdGaussianDensityKernel` across the origin. -/
 @[simp, grind =] theorem stdGaussianDensityKernel_neg (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d (-x) = stdGaussianDensityKernel d x := by
   simp [stdGaussianDensityKernel_apply]
+
 /-- The standard isotropic Gaussian kernel attains its global maximum at the origin. -/
 theorem stdGaussianDensityKernel_le_zero (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d x ≤ stdGaussianDensityKernel d 0 := by
   rw [stdGaussianDensityKernel_apply, stdGaussianDensityKernel_zero]
   exact mul_le_of_le_one_right (by positivity) <| Real.exp_le_one_iff.mpr <|
     div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg ‖x‖)) zero_le_two
+
 /-- Orthogonal / linear-isometry invariance of `stdGaussianDensityKernel`. -/
 theorem stdGaussianDensityKernel_comp_linearIsometry {d : ℕ}
     (L : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d (L x) = stdGaussianDensityKernel d x := by
   simp [stdGaussianDensityKernel_apply]
+
 /-- Invariance of `stdGaussianDensityKernel` under any linear isometric equivalence. -/
 @[simp] theorem stdGaussianDensityKernel_comp_linearIsometryEquiv {d : ℕ}
     (L : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d (L x) = stdGaussianDensityKernel d x :=
   stdGaussianDensityKernel_comp_linearIsometry L.toLinearIsometry x
+
 /-- Borel measurability of `stdGaussianDensityKernel d`. -/
 @[fun_prop] theorem measurable_stdGaussianDensityKernel (d : ℕ) :
     Measurable (stdGaussianDensityKernel d) := by unfold stdGaussianDensityKernel; fun_prop
+
 /-- **Coordinatewise product factorization** of `stdGaussianDensityKernel`. -/
 theorem stdGaussianDensityKernel_eq_prod_gaussianPDFReal (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     stdGaussianDensityKernel d x = ∏ i : Fin d, gaussianPDFReal 0 1 (x.ofLp i) := by
@@ -173,15 +192,19 @@ $\hat{f}_{K, h}(X; x) = |X|^{-1} \sum_{y \in X} h^{-d} K(h^{-1}(x - y))$. -/
 def multivariateKDE (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (X.card : ℝ)⁻¹ * ∑ y ∈ X, (1 / h ^ d) * K (h⁻¹ • (x - y))
+
 lemma multivariateKDE_def (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) :
     multivariateKDE K h X =
       fun x ↦ (X.card : ℝ)⁻¹ * ∑ y ∈ X, (1 / h ^ d) * K (h⁻¹ • (x - y)) := rfl
+
 @[grind =] lemma multivariateKDE_apply (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) (x : EuclideanSpace ℝ (Fin d)) :
     multivariateKDE K h X x = (X.card : ℝ)⁻¹ * ∑ y ∈ X, (1 / h ^ d) * K (h⁻¹ • (x - y)) := rfl
+
 @[simp, grind =] lemma multivariateKDE_empty (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : multivariateKDE K h ∅ x = 0 := by simp [multivariateKDE_apply]
+
 /-- Pointwise nonnegativity of `multivariateKDE` for $h > 0$ and a nonnegative kernel $K \ge 0$. -/
 theorem multivariateKDE_nonneg {K : EuclideanSpace ℝ (Fin d) → ℝ} {h : ℝ} (hh : 0 < h)
     (hK : ∀ u, 0 ≤ K u) (X : Finset (EuclideanSpace ℝ (Fin d)))
@@ -203,6 +226,7 @@ theorem multivariateKDE_ge_of_mem {K : EuclideanSpace ℝ (Fin d) → ℝ} {h : 
         (fun _ _ ↦ mul_nonneg (by positivity) (hK _)) hx
   exact (by ring : K 0 / ((X.card : ℝ) * h ^ d) = (X.card : ℝ)⁻¹ * ((1 / h ^ d) * K 0)) ▸
     mul_le_mul_of_nonneg_left hsingle (inv_nonneg.mpr (Nat.cast_nonneg _))
+
 /-- At every sample point $x \in X$, `multivariateKDE K h X x > 0` for $h > 0$, $K \ge 0$,
 $K(0) > 0$. -/
 theorem multivariateKDE_pos_of_mem {K : EuclideanSpace ℝ (Fin d) → ℝ} {h : ℝ}
@@ -211,6 +235,7 @@ theorem multivariateKDE_pos_of_mem {K : EuclideanSpace ℝ (Fin d) → ℝ} {h :
     0 < multivariateKDE K h X x :=
   (div_pos hK0 (mul_pos (Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨x, hx⟩)) (pow_pos hh d))).trans_le
     (multivariateKDE_ge_of_mem hx hh hK)
+
 /-- Global strict positivity of the isotropic Gaussian multivariate KDE for nonempty $X$ and
 $h > 0$. -/
 theorem multivariateKDE_stdGaussian_pos {h : ℝ} {X : Finset (EuclideanSpace ℝ (Fin d))}
@@ -219,6 +244,7 @@ theorem multivariateKDE_stdGaussian_pos {h : ℝ} {X : Finset (EuclideanSpace �
   rw [multivariateKDE_apply]
   exact mul_pos (inv_pos.mpr (Nat.cast_pos.mpr hX.card_pos))
     (Finset.sum_pos (fun _ _ ↦ mul_pos (by positivity) (stdGaussianDensityKernel_pos d _)) hX)
+
 /-- Lebesgue integrability of `multivariateKDE K h X` for integrable $K$ and $h > 0$. -/
 theorem integrable_multivariateKDE {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Integrable K volume)
     {h : ℝ} (hh : 0 < h) (X : Finset (EuclideanSpace ℝ (Fin d))) :
@@ -245,6 +271,7 @@ theorem IsMultivariateDensityKernel.integral_multivariateKDE_eq_one
       hK.integral_eq_one, smul_eq_mul, mul_one, one_div, inv_mul_cancel₀ (pow_ne_zero d hh.ne')]
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_one,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hX.card_pos.ne')]
+
 /-- Over a nonempty finite sample and $h > 0$, `multivariateKDE K h X` is a multivariate density
 kernel whenever $K$ is. -/
 theorem IsMultivariateDensityKernel.isMultivariateDensityKernel_multivariateKDE
@@ -253,16 +280,19 @@ theorem IsMultivariateDensityKernel.isMultivariateDensityKernel_multivariateKDE
     IsMultivariateDensityKernel (multivariateKDE K h X) :=
   ⟨integrable_multivariateKDE hK.integrable hh X, multivariateKDE_nonneg hh hK.nonneg X,
     hK.integral_multivariateKDE_eq_one hX hh⟩
+
 /-- Left-translation equivariance of `multivariateKDE` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem multivariateKDE_map_add_left (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) (v x : EuclideanSpace ℝ (Fin d)) :
     multivariateKDE K h (X.map (Equiv.addLeft v).toEmbedding) (v + x) =
       multivariateKDE K h X x := by simp [multivariateKDE_apply, add_sub_add_left_eq_sub]
+
 /-- Right-translation equivariance of `multivariateKDE` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem multivariateKDE_map_add_right (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) (v x : EuclideanSpace ℝ (Fin d)) :
     multivariateKDE K h (X.map (Equiv.addRight v).toEmbedding) (x + v) =
       multivariateKDE K h X x := by simp [multivariateKDE_apply, add_sub_add_right_eq_sub]
+
 /-- Linear-isometry equivariance of `multivariateKDE`. -/
 theorem multivariateKDE_map_linearIsometry (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (L : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -270,6 +300,7 @@ theorem multivariateKDE_map_linearIsometry (K : EuclideanSpace ℝ (Fin d) → �
     multivariateKDE K h (X.map ⟨L, L.injective⟩) (L x) = multivariateKDE (K ∘ L) h X x := by
   simp only [multivariateKDE_apply, Finset.card_map, Finset.sum_map, Function.Embedding.coeFn_mk,
     Function.comp_apply, ← map_sub, ← map_smul]
+
 /-- Orthogonal / linear-isometry invariance of the isotropic Gaussian `multivariateKDE`. -/
 theorem multivariateKDE_stdGaussian_map_linearIsometry (h : ℝ)
     (L : EuclideanSpace ℝ (Fin d) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -288,14 +319,17 @@ section SilvermanAndMaxSample
 $h_{\mathrm{Sil}}(d, N) = \bigl(\frac{1}{4} N (d + 2)\bigr)^{-1 / (d + 4)}$. -/
 def silvermanBandwidth (d N : ℕ) : ℝ :=
   ((1 / 4 : ℝ) * (N : ℝ) * ((d : ℝ) + 2)) ^ (-(1 : ℝ) / ((d : ℝ) + 4))
+
 lemma silvermanBandwidth_def (d N : ℕ) :
     silvermanBandwidth d N =
       ((1 / 4 : ℝ) * (N : ℝ) * ((d : ℝ) + 2)) ^ (-(1 : ℝ) / ((d : ℝ) + 4)) := rfl
+
 /-- Silverman's bandwidth is strictly positive for every positive sample size $N > 0$. -/
 theorem silvermanBandwidth_pos {d N : ℕ} (hN : 0 < N) : 0 < silvermanBandwidth d N := by
   rw [silvermanBandwidth_def]
   have : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   exact Real.rpow_pos_of_pos (by positivity) _
+
 /-- Silverman's bandwidth is strictly decreasing in the sample size $N$ for $0 < N_1 < N_2$. -/
 theorem silvermanBandwidth_strictAnti {d N₁ N₂ : ℕ} (hN₁ : 0 < N₁) (h : N₁ < N₂) :
     silvermanBandwidth d N₂ < silvermanBandwidth d N₁ := by
@@ -314,6 +348,7 @@ theorem silvermanBandwidth_strictAnti {d N₁ N₂ : ℕ} (hN₁ : 0 < N₁) (h 
   rw [show -(1 : ℝ) / ((d : ℝ) + 4) = -q by dsimp [q]; ring, Real.rpow_neg ha₁.le,
     Real.rpow_neg ha₂.le]
   exact inv_strictAnti₀ (Real.rpow_pos_of_pos ha₁ q) (Real.rpow_lt_rpow ha₁.le hlt hq)
+
 /-- Silverman's bandwidth converges to $0$ as $N \to \infty$ at rate $N^{-1 / (d + 4)}$. -/
 theorem tendsto_silvermanBandwidth_atTop (d : ℕ) :
     Tendsto (silvermanBandwidth d) atTop (𝓝 0) := by
@@ -333,18 +368,22 @@ theorem tendsto_silvermanBandwidth_atTop (d : ℕ) :
 sample $X$, defined as $\sup (\rho(X))$. -/
 def maxSampleDensity {α : Type*} (ρ : α → ℝ) (X : Finset α) : ℝ :=
   sSup (ρ '' (X : Set α))
+
 lemma maxSampleDensity_def {α : Type*} (ρ : α → ℝ) (X : Finset α) :
     maxSampleDensity ρ X = sSup (ρ '' (X : Set α)) := rfl
+
 /-- Over a nonempty finite sample $X$, `maxSampleDensity ρ X` coincides with `X.sup' hX ρ`. -/
 theorem maxSampleDensity_eq_sup' {α : Type*} (ρ : α → ℝ) {X : Finset α} (hX : X.Nonempty) :
     maxSampleDensity ρ X = X.sup' hX ρ := by
   rw [maxSampleDensity_def]
   obtain ⟨x₀, hx₀, hsup⟩ := Finset.exists_mem_eq_sup' hX ρ
   exact IsGreatest.csSup_eq ⟨⟨x₀, hx₀, hsup.symm⟩, fun _ ⟨_, hx, hEq⟩ ↦ hEq ▸ Finset.le_sup' ρ hx⟩
+
 /-- Every point $x \in X$ has score bounded above by `maxSampleDensity ρ X`. -/
 theorem le_maxSampleDensity {α : Type*} (ρ : α → ℝ) {X : Finset α} {x : α} (hx : x ∈ X) :
     ρ x ≤ maxSampleDensity ρ X := by
   rw [maxSampleDensity_eq_sup' ρ ⟨x, hx⟩]; exact Finset.le_sup' ρ hx
+
 /-- Over any nonempty finite sample $X$, `maxSampleDensity ρ X` is attained on $X$. -/
 theorem exists_mem_eq_maxSampleDensity {α : Type*} (ρ : α → ℝ) {X : Finset α} (hX : X.Nonempty) :
     ∃ x ∈ X, ρ x = maxSampleDensity ρ X := by
@@ -371,24 +410,29 @@ strictly exceeds $\gamma$ times the maximum sample KDE value on $X$. -/
 def kdeFilteredSet (K : EuclideanSpace ℝ (Fin d) → ℝ) (h γ : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) : Finset (EuclideanSpace ℝ (Fin d)) :=
   X.filter (fun x ↦ γ * maxSampleDensity (multivariateKDE K h X) X < multivariateKDE K h X x)
+
 lemma kdeFilteredSet_def (K : EuclideanSpace ℝ (Fin d) → ℝ) (h γ : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) :
     kdeFilteredSet K h γ X =
       X.filter (fun x ↦ γ * maxSampleDensity (multivariateKDE K h X) X < multivariateKDE K h X x) :=
   rfl
+
 @[simp, grind =] lemma mem_kdeFilteredSet_iff {K : EuclideanSpace ℝ (Fin d) → ℝ} {h γ : ℝ}
     {X : Finset (EuclideanSpace ℝ (Fin d))} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ kdeFilteredSet K h γ X ↔
       x ∈ X ∧ γ * maxSampleDensity (multivariateKDE K h X) X < multivariateKDE K h X x :=
   Finset.mem_filter
+
 /-- Every KDE-filtered subset is contained in the original sample $X$. -/
 theorem kdeFilteredSet_subset (K : EuclideanSpace ℝ (Fin d) → ℝ) (h γ : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) : kdeFilteredSet K h γ X ⊆ X :=
   Finset.filter_subset _ X
+
 /-- Cardinality of `kdeFilteredSet K h γ X` never exceeds `X.card`. -/
 theorem card_kdeFilteredSet_le (K : EuclideanSpace ℝ (Fin d) → ℝ) (h γ : ℝ)
     (X : Finset (EuclideanSpace ℝ (Fin d))) : (kdeFilteredSet K h γ X).card ≤ X.card :=
   Finset.card_filter_le X _
+
 /-- **Guaranteed nonemptiness of `kdeFilteredSet`**: for any nonempty sample $X$, $h > 0$,
 nonnegative kernel $K$ with $K(0) > 0$, and relative threshold $\gamma < 1$, at least one sample
 mode maximizer survives filtering. -/
@@ -401,6 +445,7 @@ theorem kdeFilteredSet_nonempty {K : EuclideanSpace ℝ (Fin d) → ℝ} {h γ :
     maxSampleDensity_multivariateKDE_pos hX hh hK hK0
   refine ⟨x, mem_kdeFilteredSet_iff.mpr ⟨hx, ?_⟩⟩
   rw [hmax]; exact mul_lt_of_lt_one_left hM_pos hγ
+
 /-- **Threshold antitonicity of `kdeFilteredSet`**: raising $\gamma_1$ to $\gamma_2 \ge \gamma_1$
 shrinks the retained sample subset whenever $X$ is nonempty, $h > 0$, and $K \ge 0$. -/
 theorem kdeFilteredSet_anti_threshold {K : EuclideanSpace ℝ (Fin d) → ℝ} {h γ₁ γ₂ : ℝ}
@@ -412,6 +457,7 @@ theorem kdeFilteredSet_anti_threshold {K : EuclideanSpace ℝ (Fin d) → ℝ} {
     (multivariateKDE_nonneg hh hK X x₀).trans (le_maxSampleDensity (multivariateKDE K h X) hx₀)
   intro x hx; rw [mem_kdeFilteredSet_iff] at hx ⊢
   exact ⟨hx.1, (mul_le_mul_of_nonneg_right hγ hM_nn).trans_lt hx.2⟩
+
 /-- Raising $\gamma_1$ to $\gamma_2 \ge \gamma_1$ monotonically decreases filtered sample size. -/
 theorem card_kdeFilteredSet_anti_threshold {K : EuclideanSpace ℝ (Fin d) → ℝ} {h γ₁ γ₂ : ℝ}
     {X : Finset (EuclideanSpace ℝ (Fin d))} (hX : X.Nonempty) (hh : 0 < h)
@@ -432,6 +478,7 @@ every remaining point in $(X \setminus \{x\}) \setminus N_x$. -/
 def IsKNearestNeighborSet (X : Finset E) (x : E) (k : ℕ) (N_x : Finset E) : Prop := by
   classical
   exact N_x ⊆ X.erase x ∧ N_x.card = k ∧ ∀ z ∈ N_x, ∀ w ∈ X.erase x \ N_x, dist x z ≤ dist x w
+
 lemma isKNearestNeighborSet_def [DecidableEq E] (X : Finset E) (x : E) (k : ℕ)
     (N_x : Finset E) :
     IsKNearestNeighborSet X x k N_x =
@@ -439,6 +486,7 @@ lemma isKNearestNeighborSet_def [DecidableEq E] (X : Finset E) (x : E) (k : ℕ)
         ∀ z ∈ N_x, ∀ w ∈ X.erase x \ N_x, dist x z ≤ dist x w) := by
   apply propext
   simp only [IsKNearestNeighborSet, Finset.subset_iff, Finset.mem_erase, Finset.mem_sdiff]
+
 @[simp, grind =] lemma isKNearestNeighborSet_iff [DecidableEq E] {X : Finset E} {x : E} {k : ℕ}
     {N_x : Finset E} :
     IsKNearestNeighborSet X x k N_x ↔
@@ -451,12 +499,14 @@ every point in $X \setminus N_x$. -/
 def IsSelfKNearestNeighborSet (X : Finset E) (x : E) (k : ℕ) (N_x : Finset E) : Prop := by
   classical
   exact N_x ⊆ X ∧ N_x.card = k ∧ ∀ z ∈ N_x, ∀ w ∈ X \ N_x, dist x z ≤ dist x w
+
 lemma isSelfKNearestNeighborSet_def [DecidableEq E] (X : Finset E) (x : E) (k : ℕ)
     (N_x : Finset E) :
     IsSelfKNearestNeighborSet X x k N_x =
       (N_x ⊆ X ∧ N_x.card = k ∧ ∀ z ∈ N_x, ∀ w ∈ X \ N_x, dist x z ≤ dist x w) := by
   apply propext
   simp only [IsSelfKNearestNeighborSet, Finset.subset_iff, Finset.mem_sdiff]
+
 @[simp, grind =] lemma isSelfKNearestNeighborSet_iff [DecidableEq E] {X : Finset E} {x : E}
     {k : ℕ} {N_x : Finset E} :
     IsSelfKNearestNeighborSet X x k N_x ↔
@@ -507,6 +557,7 @@ def knnClusterEnergy (X : Finset E) (k : ℕ) (x : E) : ℝ := by
   classical
   exact sInf ((fun S : Finset E ↦ ∑ z ∈ S, dist x z ^ 2) ''
     {S : Finset E | S ⊆ X.erase x ∧ S.card = k})
+
 lemma knnClusterEnergy_def [DecidableEq E] (X : Finset E) (k : ℕ) (x : E) :
     knnClusterEnergy X k x =
       sInf ((fun S : Finset E ↦ ∑ z ∈ S, dist x z ^ 2) ''
@@ -514,6 +565,7 @@ lemma knnClusterEnergy_def [DecidableEq E] (X : Finset E) (k : ℕ) (x : E) :
   unfold knnClusterEnergy
   have herase : @Finset.erase E (Classical.decEq E) X x = X.erase x := by ext y; simp
   rw [herase]
+
 /-- **Existence of a $k$-nearest-neighbor set** whenever $k \le |X \setminus \{x\}|$. -/
 theorem exists_isKNearestNeighborSet [DecidableEq E] {X : Finset E} {x : E} {k : ℕ}
     (hk : k ≤ (X.erase x).card) : ∃ N_x, IsKNearestNeighborSet X x k N_x := by
@@ -574,6 +626,7 @@ theorem IsKNearestNeighborSet.sum_dist_sq_eq {X : Finset E} {x : E} {k : ℕ} {N
     conv_lhs => rw [← Finset.sdiff_union_inter S N_x]
     rw [Finset.sum_union (Finset.disjoint_sdiff_inter S N_x), Finset.inter_comm]
   linarith
+
 /-- For $x \in X$ and $k \ge 1$, every self-included $k$-nearest-neighbor set $N_x$ achieves
 $\sum_{z \in N_x} \mathrm{dist}(x, z)^2 = \sum_{z \in N_x \setminus \{x\}} \mathrm{dist}(x, z)^2 =
 \mathcal{E}_{X, k - 1}(x)$. -/
@@ -585,11 +638,13 @@ theorem IsSelfKNearestNeighborSet.sum_dist_sq_eq [DecidableEq E] {X : Finset E} 
   have her : ∑ z ∈ N_x, dist x z ^ 2 = ∑ z ∈ N_x.erase x, dist x z ^ 2 := by
     rw [← Finset.add_sum_erase N_x (fun z ↦ dist x z ^ 2) hxN, dist_self]; simp
   exact ⟨her, her.trans hNer.sum_dist_sq_eq⟩
+
 /-- Nonnegativity of `knnClusterEnergy X k x` whenever $k \le |X \setminus \{x\}|$. -/
 theorem knnClusterEnergy_nonneg [DecidableEq E] {X : Finset E} {x : E} {k : ℕ}
     (hk : k ≤ (X.erase x).card) : 0 ≤ knnClusterEnergy X k x := by
   obtain ⟨N_x, hN⟩ := exists_isKNearestNeighborSet hk
   rw [← hN.sum_dist_sq_eq]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- **Strict positivity of `knnClusterEnergy`** for $x \in X$, $k \ge 1$, and $k + 1 \le |X|$. -/
 theorem knnClusterEnergy_pos {X : Finset E} {x : E} {k : ℕ} (hx : x ∈ X) (hk : 1 ≤ k)
     (hcard : k + 1 ≤ X.card) : 0 < knnClusterEnergy X k x := by
@@ -605,8 +660,10 @@ theorem knnClusterEnergy_pos {X : Finset E} {x : E} {k : ℕ} (hx : x ∈ X) (hk
 /-- Empirical minimum $k$NN cluster energy $m_{X, k} = \inf_{x \in X} \mathcal{E}_{X, k}(x)$. -/
 def minKnnClusterEnergy (X : Finset E) (k : ℕ) : ℝ :=
   sInf (knnClusterEnergy X k '' (X : Set E))
+
 lemma minKnnClusterEnergy_def (X : Finset E) (k : ℕ) :
     minKnnClusterEnergy X k = sInf (knnClusterEnergy X k '' (X : Set E)) := rfl
+
 /-- Over a nonempty sample $X$, `minKnnClusterEnergy` equals `Finset.inf'`. -/
 theorem minKnnClusterEnergy_eq_inf' {X : Finset E} (k : ℕ) (hX : X.Nonempty) :
     minKnnClusterEnergy X k = X.inf' hX (knnClusterEnergy X k) := by
@@ -614,15 +671,18 @@ theorem minKnnClusterEnergy_eq_inf' {X : Finset E} (k : ℕ) (hX : X.Nonempty) :
   obtain ⟨x₀, hx₀, hinf⟩ := Finset.exists_mem_eq_inf' hX (knnClusterEnergy X k)
   exact IsLeast.csInf_eq ⟨⟨x₀, hx₀, hinf.symm⟩,
     fun _ ⟨_, hx, hEq⟩ ↦ hEq ▸ Finset.inf'_le (knnClusterEnergy X k) hx⟩
+
 /-- For every $x \in X$, `minKnnClusterEnergy X k ≤ knnClusterEnergy X k x`. -/
 theorem minKnnClusterEnergy_le {X : Finset E} {x : E} (k : ℕ) (hx : x ∈ X) :
     minKnnClusterEnergy X k ≤ knnClusterEnergy X k x := by
   rw [minKnnClusterEnergy_eq_inf' k ⟨x, hx⟩]; exact Finset.inf'_le (knnClusterEnergy X k) hx
+
 /-- Over any nonempty sample $X$, `minKnnClusterEnergy X k` is attained at some point $x \in X$. -/
 theorem exists_mem_eq_minKnnClusterEnergy {X : Finset E} {k : ℕ} (hX : X.Nonempty) :
     ∃ x ∈ X, knnClusterEnergy X k x = minKnnClusterEnergy X k := by
   obtain ⟨x, hx, hinf⟩ := Finset.exists_mem_eq_inf' hX (knnClusterEnergy X k)
   exact ⟨x, hx, by rw [minKnnClusterEnergy_eq_inf' k hX, hinf]⟩
+
 /-- **Strict positivity of `minKnnClusterEnergy`** for $k \ge 1$ and $k + 1 \le |X|$. -/
 theorem minKnnClusterEnergy_pos {X : Finset E} {k : ℕ} (hk : 1 ≤ k) (hcard : k + 1 ≤ X.card) :
     0 < minKnnClusterEnergy X k := by
@@ -634,18 +694,23 @@ theorem minKnnClusterEnergy_pos {X : Finset E} {k : ℕ} (hk : 1 ≤ k) (hcard :
 cluster energy is strictly smaller than $m_{X, k} / \gamma$. -/
 def knnFilteredSet (X : Finset E) (k : ℕ) (γ : ℝ) : Finset E :=
   X.filter (fun x ↦ knnClusterEnergy X k x < minKnnClusterEnergy X k / γ)
+
 lemma knnFilteredSet_def (X : Finset E) (k : ℕ) (γ : ℝ) :
     knnFilteredSet X k γ =
       X.filter (fun x ↦ knnClusterEnergy X k x < minKnnClusterEnergy X k / γ) := rfl
+
 @[simp, grind =] lemma mem_knnFilteredSet_iff {X : Finset E} {k : ℕ} {γ : ℝ} {x : E} :
     x ∈ knnFilteredSet X k γ ↔
       x ∈ X ∧ knnClusterEnergy X k x < minKnnClusterEnergy X k / γ := Finset.mem_filter
+
 /-- Every $k$NN-filtered subset is contained in the original sample $X$. -/
 theorem knnFilteredSet_subset (X : Finset E) (k : ℕ) (γ : ℝ) : knnFilteredSet X k γ ⊆ X :=
   Finset.filter_subset _ X
+
 /-- Cardinality of `knnFilteredSet X k γ` never exceeds `X.card`. -/
 theorem card_knnFilteredSet_le (X : Finset E) (k : ℕ) (γ : ℝ) :
     (knnFilteredSet X k γ).card ≤ X.card := Finset.card_filter_le X _
+
 /-- **Guaranteed nonemptiness of `knnFilteredSet`**: whenever $k \ge 1$, $k + 1 \le |X|$, and
 $\gamma \in (0, 1)$, at least one minimum-energy cluster core point survives filtering. -/
 theorem knnFilteredSet_nonempty {X : Finset E} {k : ℕ} {γ : ℝ} (hk : 1 ≤ k)
@@ -656,6 +721,7 @@ theorem knnFilteredSet_nonempty {X : Finset E} {k : ℕ} {γ : ℝ} (hk : 1 ≤ 
   have hm_pos : 0 < minKnnClusterEnergy X k := minKnnClusterEnergy_pos hk hcard
   refine ⟨x, mem_knnFilteredSet_iff.mpr ⟨hx, ?_⟩⟩
   rw [hmin, lt_div_iff₀ hγ.1]; exact mul_lt_of_lt_one_right hm_pos hγ.2
+
 /-- **Threshold antitonicity of `knnFilteredSet`** for $k \ge 1$, $k + 1 \le |X|$, and
 $0 < \gamma_1 \le \gamma_2$. -/
 theorem knnFilteredSet_anti_threshold {X : Finset E} {k : ℕ} {γ₁ γ₂ : ℝ} (hk : 1 ≤ k)
@@ -664,6 +730,7 @@ theorem knnFilteredSet_anti_threshold {X : Finset E} {k : ℕ} {γ₁ γ₂ : �
   have hm_nn : 0 ≤ minKnnClusterEnergy X k := (minKnnClusterEnergy_pos hk hcard).le
   intro x hx; rw [mem_knnFilteredSet_iff] at hx ⊢
   exact ⟨hx.1, hx.2.trans_le (div_le_div_of_nonneg_left hm_nn hγ₁ hγ)⟩
+
 /-- Raising $\gamma_1 > 0$ to $\gamma_2 \ge \gamma_1$ decreases the $k$NN-filtered sample size. -/
 theorem card_knnFilteredSet_anti_threshold {X : Finset E} {k : ℕ} {γ₁ γ₂ : ℝ} (hk : 1 ≤ k)
     (hcard : k + 1 ≤ X.card) (hγ₁ : 0 < γ₁) (hγ : γ₁ ≤ γ₂) :
@@ -727,6 +794,7 @@ theorem knnClusterEnergy_image_of_dist_mul {f : E → F} {c : ℝ} (hc : 0 < c)
       have hle := Finset.card_le_card hsub
       rw [Finset.card_image_of_injective _ hinj] at hle; exact hk (hcard ▸ hle)
     rw [hemp₁, hemp₂, Set.image_empty, Set.image_empty, Real.sInf_empty, mul_zero]
+
 /-- **Scale equivariance of `minKnnClusterEnergy` under metric similarities** on nonempty $X$. -/
 theorem minKnnClusterEnergy_image_of_dist_mul {f : E → F} {c : ℝ} (hc : 0 < c)
     (hf : ∀ x y, dist (f x) (f y) = c * dist x y) {X : Finset E} (k : ℕ) (hX : X.Nonempty) :
@@ -739,6 +807,7 @@ theorem minKnnClusterEnergy_image_of_dist_mul {f : E → F} {c : ℝ} (hc : 0 < 
     rcases Finset.mem_image.mp (Finset.mem_coe.mp hy) with ⟨x, hx, rfl⟩
     rw [knnClusterEnergy_image_of_dist_mul hc hf X k x]
     exact mul_le_mul_of_nonneg_left (minKnnClusterEnergy_le k hx) (sq_nonneg c)
+
 /-- **Metric similarity equivariance of `knnFilteredSet`** for $c > 0$ and $\gamma > 0$. -/
 theorem knnFilteredSet_image_of_dist_mul {f : E → F} {c : ℝ} (hc : 0 < c)
     (hf : ∀ x y, dist (f x) (f y) = c * dist x y) (X : Finset E) (k : ℕ) {γ : ℝ} (hγ : 0 < γ) :
@@ -754,6 +823,7 @@ theorem knnFilteredSet_image_of_dist_mul {f : E → F} {c : ℝ} (hc : 0 < c)
     exact mul_lt_mul_iff_right₀ hc2
   exact ⟨fun ⟨⟨x, hx, hfx⟩, hlt⟩ ↦ ⟨x, ⟨hx, (hiff x).mp (hfx ▸ hlt)⟩, hfx⟩,
     fun ⟨x, ⟨hx, hlt⟩, hfx⟩ ↦ ⟨⟨x, hx, hfx⟩, hfx ▸ (hiff x).mpr hlt⟩⟩
+
 /-- **Isometric equivariance of `knnFilteredSet`** for any metric isometry $f$ and $\gamma > 0$. -/
 theorem knnFilteredSet_image_of_isometry {f : E → F} (hf : Isometry f) (X : Finset E) (k : ℕ)
     {γ : ℝ} (hγ : 0 < γ) :
@@ -769,19 +839,24 @@ section PlanarOutlierWitnesses
 
 private def planarAxisPt (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   t • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private lemma norm_planarAxisPt_sub (s t : ℝ) :
     ‖planarAxisPt s - planarAxisPt t‖ ^ 2 = (s - t) ^ 2 := by
   have he₀ : ‖EuclideanSpace.single (0 : Fin 2) (1 : ℝ)‖ = 1 := by
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]; simp
   rw [planarAxisPt, planarAxisPt, ← sub_smul, norm_smul, he₀, mul_one, Real.norm_eq_abs, sq_abs]
+
 private lemma dist_planarAxisPt_sq (s t : ℝ) :
     dist (planarAxisPt s) (planarAxisPt t) ^ 2 = (s - t) ^ 2 := by
   rw [dist_eq_norm, norm_planarAxisPt_sub]
+
 private lemma planarAxisPt_ne {s t : ℝ} (hst : s ≠ t) : planarAxisPt s ≠ planarAxisPt t :=
   fun h ↦ hst <| sub_eq_zero.mp <| sq_eq_zero_iff.mp <| by
     rw [← dist_planarAxisPt_sq, h, dist_self, zero_pow two_ne_zero]
+
 private lemma exp_neg_le_inv_add_one {t : ℝ} (ht : 0 ≤ t) : Real.exp (-t) ≤ 1 / (1 + t) := by
   rw [Real.exp_neg, one_div]; exact inv_anti₀ (by linarith) (by linarith [Real.add_one_le_exp t])
+
 private lemma subset_triple_eq_pair {α : Type*} [DecidableEq α] {S : Finset α} {p₀ p₁ p₂ : α}
     (hS : S ⊆ {p₀, p₁, p₂}) (h0 : p₀ ∈ S) (h1 : p₁ ∈ S) (h2 : p₂ ∉ S) : S = {p₀, p₁} := by
   ext y; refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
@@ -789,6 +864,7 @@ private lemma subset_triple_eq_pair {α : Type*} [DecidableEq α] {S : Finset α
     rcases hy3 with rfl | rfl | rfl <;> [exact Or.inl rfl; exact Or.inr rfl; exact absurd hy h2]
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hy
     rcases hy with rfl | rfl <;> assumption
+
 private lemma isKNearestNeighborSet_singleton_of_le {E : Type*} [MetricSpace E]
     {X : Finset E} {x z₀ : E} (hz₀ : z₀ ∈ X) (hxz : z₀ ≠ x)
     (hle : ∀ w ∈ X, w ≠ x → w ≠ z₀ → dist x z₀ ^ 2 ≤ dist x w ^ 2) :
@@ -802,6 +878,7 @@ private lemma isKNearestNeighborSet_singleton_of_le {E : Type*} [MetricSpace E]
   rcases Finset.mem_erase.mp hw_er with ⟨hwx, hwX⟩
   nlinarith [hle w hwX hwx (Finset.notMem_singleton.mp hw_not),
     dist_nonneg (x := x) (y := z), dist_nonneg (x := x) (y := w)]
+
 private lemma card_planarTriple :
     ({planarAxisPt 0, planarAxisPt (1 / 2), planarAxisPt 4} :
       Finset (EuclideanSpace ℝ (Fin 2))).card = 3 := by

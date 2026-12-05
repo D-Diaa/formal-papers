@@ -54,15 +54,19 @@ private lemma starAlgHom_monotone (ι : B →⋆ₐ[ℂ] A) : Monotone ι := by
 def compStarAlgHom (φ : A →ₚ[ℂ] ℂ) (ι : B →⋆ₐ[ℂ] A) : B →ₚ[ℂ] ℂ where
   toLinearMap := φ.toLinearMap.comp ι.toAlgHom.toLinearMap
   monotone' := φ.monotone'.comp (starAlgHom_monotone ι)
+
 /-- Definitional expansion of `PositiveLinearMap.compStarAlgHom`. -/
 theorem compStarAlgHom_def (φ : A →ₚ[ℂ] ℂ) (ι : B →⋆ₐ[ℂ] A) :
     (φ.compStarAlgHom ι).toLinearMap = φ.toLinearMap.comp ι.toAlgHom.toLinearMap := by rfl
+
 /-- Pointwise evaluation of `PositiveLinearMap.compStarAlgHom`. -/
 @[simp] theorem compStarAlgHom_apply (φ : A →ₚ[ℂ] ℂ) (ι : B →⋆ₐ[ℂ] A) (b : B) :
     φ.compStarAlgHom ι b = φ (ι b) := by rfl
+
 /-- Pulling back along the identity `⋆`-homomorphism is the identity. -/
 @[simp] theorem compStarAlgHom_id (φ : A →ₚ[ℂ] ℂ) :
     φ.compStarAlgHom (StarAlgHom.id ℂ A) = φ := by ext; simp
+
 /-- Pulling back along a composition of `⋆`-homomorphisms factors through the two pullbacks. -/
 theorem compStarAlgHom_comp (φ : A →ₚ[ℂ] ℂ) (ι₂ : B →⋆ₐ[ℂ] A) (ι₁ : C →⋆ₐ[ℂ] B) :
     φ.compStarAlgHom (ι₂.comp ι₁) = (φ.compStarAlgHom ι₂).compStarAlgHom ι₁ := by ext; simp
@@ -74,10 +78,12 @@ variable {A : Type*} [Ring A] [StarRing A] [PartialOrder A] [Algebra ℂ A] [Sta
 def compSubalgebra (φ : A →ₚ[ℂ] ℂ) (S : StarSubalgebra ℂ A) : S →ₚ[ℂ] ℂ where
   toLinearMap := φ.toLinearMap.comp S.subtype.toAlgHom.toLinearMap
   monotone' _ _ h := φ.monotone' h
+
 /-- Definitional expansion of `PositiveLinearMap.compSubalgebra`. -/
 theorem compSubalgebra_def (φ : A →ₚ[ℂ] ℂ) (S : StarSubalgebra ℂ A) :
     (φ.compSubalgebra S).toLinearMap =
       φ.toLinearMap.comp S.subtype.toAlgHom.toLinearMap := by rfl
+
 /-- Pointwise evaluation of `PositiveLinearMap.compSubalgebra`. -/
 @[simp] theorem compSubalgebra_apply (φ : A →ₚ[ℂ] ℂ) (S : StarSubalgebra ℂ A) (x : S) :
     φ.compSubalgebra S x = φ (x : A) := by rfl
@@ -98,24 +104,30 @@ structure IsKosakiGrid {m : ℕ} (t : Fin (m + 1) → ℝ) : Prop where
   zero_pos : 0 < t 0
   /-- The nodes of a Kosaki grid are strictly increasing. -/
   strictMono : StrictMono t
+
 /-- Characterization of `CStarAlgebra.IsKosakiGrid`. -/
 @[simp] theorem isKosakiGrid_iff {m : ℕ} {t : Fin (m + 1) → ℝ} :
     IsKosakiGrid t ↔ 1 ≤ m ∧ 0 < t 0 ∧ StrictMono t :=
   ⟨fun ht ↦ ⟨ht.one_le, ht.zero_pos, ht.strictMono⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
+
 /-- Definitional expansion of `CStarAlgebra.IsKosakiGrid`. -/
 theorem isKosakiGrid_def {m : ℕ} (t : Fin (m + 1) → ℝ) :
     IsKosakiGrid t = (1 ≤ m ∧ 0 < t 0 ∧ StrictMono t) := propext isKosakiGrid_iff
+
 /-- Every node of a Kosaki grid is strictly positive. -/
 theorem IsKosakiGrid.pos {m : ℕ} {t : Fin (m + 1) → ℝ} (ht : IsKosakiGrid t)
     (i : Fin (m + 1)) : 0 < t i :=
   ht.zero_pos.trans_le (ht.strictMono.monotone (Fin.zero_le i))
+
 /-- Adjacent nodes of a Kosaki grid are strictly increasing. -/
 theorem IsKosakiGrid.lt_succ {m : ℕ} {t : Fin (m + 1) → ℝ} (ht : IsKosakiGrid t)
     (k : Fin m) : t k.castSucc < t k.succ := ht.strictMono Fin.castSucc_lt_succ
+
 /-- The initial node of a Kosaki grid is strictly less than the final node. -/
 theorem IsKosakiGrid.zero_lt_last {m : ℕ} {t : Fin (m + 1) → ℝ}
     (ht : IsKosakiGrid t) : t 0 < t (Fin.last m) :=
   ht.strictMono (Fin.lt_def.mpr (by simpa using Nat.lt_of_lt_of_le zero_lt_one ht.one_le))
+
 private lemma isKosakiGrid_two : IsKosakiGrid (fun i : Fin 2 ↦ (i : ℝ) + 1) :=
   ⟨le_rfl, by simp, fun i j hij ↦ by simpa using Nat.cast_lt (α := ℝ).mpr hij⟩
 
@@ -126,11 +138,13 @@ def kosakiStepSum (φ ψ : A →ₚ[ℂ] ℂ) (m : ℕ) (t : Fin (m + 1) → ℝ
   -(φ 1).re * Real.log (t 0) - (ψ 1).re * (t (Fin.last m))⁻¹ - ∑ k : Fin m,
     ((φ (star (x k) * x k)).re * Real.log (t k.succ / t k.castSucc) +
       (ψ ((1 - x k) * star (1 - x k))).re * ((t k.castSucc)⁻¹ - (t k.succ)⁻¹))
+
 /-- Definitional expansion of `CStarAlgebra.kosakiStepSum`. -/
 theorem kosakiStepSum_def : (kosakiStepSum (A := A)) = fun φ ψ m t x ↦
     -(φ 1).re * Real.log (t 0) - (ψ 1).re * (t (Fin.last m))⁻¹ - ∑ k : Fin m,
       ((φ (star (x k) * x k)).re * Real.log (t k.succ / t k.castSucc) +
         (ψ ((1 - x k) * star (1 - x k))).re * ((t k.castSucc)⁻¹ - (t k.succ)⁻¹)) := by rfl
+
 /-- Pointwise evaluation of `CStarAlgebra.kosakiStepSum`. -/
 @[simp] theorem kosakiStepSum_apply (φ ψ : A →ₚ[ℂ] ℂ) (m : ℕ) (t : Fin (m + 1) → ℝ)
     (x : Fin m → A) : kosakiStepSum φ ψ m t x = -(φ 1).re * Real.log (t 0) -
@@ -142,39 +156,47 @@ theorem kosakiStepSum_def : (kosakiStepSum (A := A)) = fun φ ψ m t x ↦
 def cstarRelativeEntropy (φ ψ : A →ₚ[ℂ] ℂ) : EReal :=
   ⨆ p : Σ m : ℕ, {t : Fin (m + 1) → ℝ // IsKosakiGrid t} × (Fin m → A),
     (kosakiStepSum φ ψ p.1 p.2.1.1 p.2.2 : EReal)
+
 /-- Definitional expansion of `CStarAlgebra.cstarRelativeEntropy`. -/
 theorem cstarRelativeEntropy_def : (cstarRelativeEntropy (A := A)) = fun φ ψ ↦
     ⨆ p : Σ m : ℕ, {t : Fin (m + 1) → ℝ // IsKosakiGrid t} × (Fin m → A),
       (kosakiStepSum φ ψ p.1 p.2.1.1 p.2.2 : EReal) := by rfl
+
 /-- Applied expansion of `CStarAlgebra.cstarRelativeEntropy`. -/
 theorem cstarRelativeEntropy_apply (φ ψ : A →ₚ[ℂ] ℂ) : cstarRelativeEntropy φ ψ =
     ⨆ p : Σ m : ℕ, {t : Fin (m + 1) → ℝ // IsKosakiGrid t} × (Fin m → A),
       (kosakiStepSum φ ψ p.1 p.2.1.1 p.2.2 : EReal) := by rfl
+
 /-- Every Kosaki step sum is a lower bound for `cstarRelativeEntropy`. -/
 theorem le_cstarRelativeEntropy {φ ψ : A →ₚ[ℂ] ℂ} {m : ℕ} {t : Fin (m + 1) → ℝ}
     (ht : IsKosakiGrid t) (x : Fin m → A) :
     (kosakiStepSum φ ψ m t x : EReal) ≤ cstarRelativeEntropy φ ψ :=
   le_iSup (fun p : Σ m : ℕ, {t : Fin (m + 1) → ℝ // IsKosakiGrid t} × (Fin m → A) ↦
     (kosakiStepSum φ ψ p.1 p.2.1.1 p.2.2 : EReal)) ⟨m, ⟨t, ht⟩, x⟩
+
 /-- Universal characterization of upper bounds on `cstarRelativeEntropy`. -/
 theorem cstarRelativeEntropy_le {φ ψ : A →ₚ[ℂ] ℂ} {c : EReal}
     (h : ∀ (m : ℕ) (t : Fin (m + 1) → ℝ), IsKosakiGrid t → ∀ x : Fin m → A,
       (kosakiStepSum φ ψ m t x : EReal) ≤ c) : cstarRelativeEntropy φ ψ ≤ c :=
   iSup_le fun p ↦ h p.1 p.2.1.1 p.2.1.2 p.2.2
+
 /-- Characterization of `cstarRelativeEntropy φ ψ ≤ c`. -/
 theorem cstarRelativeEntropy_le_iff {φ ψ : A →ₚ[ℂ] ℂ} {c : EReal} :
     cstarRelativeEntropy φ ψ ≤ c ↔ ∀ (m : ℕ) (t : Fin (m + 1) → ℝ), IsKosakiGrid t →
       ∀ x : Fin m → A, (kosakiStepSum φ ψ m t x : EReal) ≤ c :=
   ⟨fun hc _ _ ht x ↦ (le_cstarRelativeEntropy ht x).trans hc, cstarRelativeEntropy_le⟩
+
 /-- `cstarRelativeEntropy` is never `⊥`. -/
 theorem bot_lt_cstarRelativeEntropy (φ ψ : A →ₚ[ℂ] ℂ) : ⊥ < cstarRelativeEntropy φ ψ :=
   (EReal.bot_lt_coe _).trans_le (le_cstarRelativeEntropy isKosakiGrid_two (fun _ ↦ 0))
 
 /-- Relative entropy of a positive functional `φ` against a reference product state `ψProd`. -/
 def cstarMutualInfo (φ ψProd : A →ₚ[ℂ] ℂ) : EReal := cstarRelativeEntropy φ ψProd
+
 /-- Definitional expansion of `CStarAlgebra.cstarMutualInfo`. -/
 theorem cstarMutualInfo_def (φ ψProd : A →ₚ[ℂ] ℂ) :
     cstarMutualInfo φ ψProd = cstarRelativeEntropy φ ψProd := by rfl
+
 /-- Pointwise simplification of `CStarAlgebra.cstarMutualInfo`. -/
 @[simp] theorem cstarMutualInfo_apply (φ ψProd : A →ₚ[ℂ] ℂ) :
     cstarMutualInfo φ ψProd = cstarRelativeEntropy φ ψProd := by rfl
@@ -273,10 +295,12 @@ private lemma kosakiScalarGrid_upper {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {m : 
 
 private def kosakiGeomGrid (t₀ : ℝ) (K N : ℕ) : Fin (K * N + 1) → ℝ :=
   fun k ↦ t₀ * (1 + (N : ℝ)⁻¹) ^ (k : ℕ)
+
 private lemma isKosakiGrid_kosakiGeomGrid {t₀ : ℝ} (ht₀ : 0 < t₀) {K N : ℕ}
     (hK : 1 ≤ K) (hN : 1 ≤ N) : IsKosakiGrid (kosakiGeomGrid t₀ K N) :=
   ⟨by nlinarith, by simp [kosakiGeomGrid, ht₀], fun i j hij ↦ mul_lt_mul_of_pos_left
     (pow_lt_pow_right₀ (by linarith [show (0 : ℝ) < (N : ℝ)⁻¹ by positivity]) hij) ht₀⟩
+
 private lemma kosakiGeomGrid_last_ge {t₀ : ℝ} (ht₀ : 0 < t₀) {K N : ℕ} (hN : 1 ≤ N) :
     t₀ * (1 + (K : ℝ)) ≤ kosakiGeomGrid t₀ K N (Fin.last (K * N)) := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -596,14 +620,17 @@ def matrixPositiveLinearMap {n : Type*} [Fintype n] [DecidableEq n] {ρ : Matrix
         rw [hz, map_mul, map_star, Matrix.star_eq_conjTranspose],
       ← Matrix.mul_assoc, Matrix.trace_mul_cycle]
     exact (hρ.mul_mul_conjTranspose_same M).trace_nonneg
+
 /-- Definitional expansion of `CStarAlgebra.matrixPositiveLinearMap`. -/
 theorem matrixPositiveLinearMap_def {n : Type*} [Fintype n] [DecidableEq n] {ρ : Matrix n n ℂ}
     (hρ : ρ.PosSemidef) : (matrixPositiveLinearMap hρ : CStarMatrix n n ℂ → ℂ) =
       fun x ↦ (ρ * CStarMatrix.ofMatrix.symm x).trace := by rfl
+
 /-- Pointwise evaluation of `CStarAlgebra.matrixPositiveLinearMap`. -/
 @[simp] theorem matrixPositiveLinearMap_apply {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (x : CStarMatrix n n ℂ) :
     matrixPositiveLinearMap hρ x = (ρ * CStarMatrix.ofMatrix.symm x).trace := by rfl
+
 /-- Evaluation of `CStarAlgebra.matrixPositiveLinearMap` at the identity matrix. -/
 theorem matrixPositiveLinearMap_one {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) : matrixPositiveLinearMap hρ 1 = ρ.trace := by

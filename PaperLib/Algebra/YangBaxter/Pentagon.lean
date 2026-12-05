@@ -75,16 +75,20 @@ variable (R V) in
 def tensorSwap23 : ((V ⊗[R] V) ⊗[R] V) ≃ₗ[R] ((V ⊗[R] V) ⊗[R] V) :=
   (TensorProduct.assoc R V V V) ≪≫ₗ (TensorProduct.comm R V V).lTensor V ≪≫ₗ
     (TensorProduct.assoc R V V V).symm
+
 lemma tensorSwap23_def : tensorSwap23 R V =
     (TensorProduct.assoc R V V V) ≪≫ₗ (TensorProduct.comm R V V).lTensor V ≪≫ₗ
       (TensorProduct.assoc R V V V).symm := rfl
+
 @[simp, grind =] lemma tensorSwap23_tmul (u v w : V) :
     tensorSwap23 R V ((u ⊗ₜ[R] v) ⊗ₜ[R] w) = (u ⊗ₜ[R] w) ⊗ₜ[R] v := rfl
 
 /-- First-and-second-leg operator $S_{12} = S \otimes \mathrm{id}_V$. -/
 def tensorLeg12 (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) :
     ((V ⊗[R] V) ⊗[R] V) →ₗ[R] ((V ⊗[R] V) ⊗[R] V) := S.rTensor V
+
 lemma tensorLeg12_def (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : tensorLeg12 S = S.rTensor V := rfl
+
 @[simp, grind =] lemma tensorLeg12_tmul (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) (u v w : V) :
     tensorLeg12 S ((u ⊗ₜ[R] v) ⊗ₜ[R] w) = S (u ⊗ₜ[R] v) ⊗ₜ[R] w := rfl
 
@@ -94,9 +98,11 @@ def tensorLeg23 (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) :
     ((V ⊗[R] V) ⊗[R] V) →ₗ[R] ((V ⊗[R] V) ⊗[R] V) :=
   (TensorProduct.assoc R V V V).symm.toLinearMap ∘ₗ
     S.lTensor V ∘ₗ (TensorProduct.assoc R V V V).toLinearMap
+
 lemma tensorLeg23_def (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : tensorLeg23 S =
     (TensorProduct.assoc R V V V).symm.toLinearMap ∘ₗ
       S.lTensor V ∘ₗ (TensorProduct.assoc R V V V).toLinearMap := rfl
+
 @[simp, grind =] lemma tensorLeg23_tmul (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) (u v w : V) :
     tensorLeg23 S ((u ⊗ₜ[R] v) ⊗ₜ[R] w) =
       (TensorProduct.assoc R V V V).symm (u ⊗ₜ[R] S (v ⊗ₜ[R] w)) := rfl
@@ -105,16 +111,20 @@ lemma tensorLeg23_def (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : tensorLeg23 S 
 def tensorLeg13 (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) :
     ((V ⊗[R] V) ⊗[R] V) →ₗ[R] ((V ⊗[R] V) ⊗[R] V) :=
   (tensorSwap23 R V).toLinearMap ∘ₗ tensorLeg12 S ∘ₗ (tensorSwap23 R V).toLinearMap
+
 lemma tensorLeg13_def (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : tensorLeg13 S =
     (tensorSwap23 R V).toLinearMap ∘ₗ tensorLeg12 S ∘ₗ (tensorSwap23 R V).toLinearMap := rfl
+
 @[simp, grind =] lemma tensorLeg13_tmul (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) (u v w : V) :
     tensorLeg13 S ((u ⊗ₜ[R] v) ⊗ₜ[R] w) = tensorSwap23 R V (S (u ⊗ₜ[R] w) ⊗ₜ[R] v) := rfl
 
 /-- Linear pentagon equation $S_{12} \circ S_{13} \circ S_{23} = S_{23} \circ S_{12}$. -/
 def IsLinearPentagon (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : Prop :=
   tensorLeg12 S ∘ₗ tensorLeg13 S ∘ₗ tensorLeg23 S = tensorLeg23 S ∘ₗ tensorLeg12 S
+
 lemma isLinearPentagon_def (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) : IsLinearPentagon S =
     (tensorLeg12 S ∘ₗ tensorLeg13 S ∘ₗ tensorLeg23 S = tensorLeg23 S ∘ₗ tensorLeg12 S) := rfl
+
 @[simp, grind =] lemma isLinearPentagon_iff (S : (V ⊗[R] V) →ₗ[R] (V ⊗[R] V)) :
     IsLinearPentagon S ↔
       tensorLeg12 S ∘ₗ tensorLeg13 S ∘ₗ tensorLeg23 S = tensorLeg23 S ∘ₗ tensorLeg12 S := Iff.rfl
@@ -180,8 +190,10 @@ variable {X X' : Type*}
 /-- Set-theoretic pentagon equation $s_{23} \circ s_{13} \circ s_{12} = s_{12} \circ s_{23}$. -/
 def IsPentagonSolution (s : X × X → X × X) : Prop :=
   map23 s ∘ map13 s ∘ map12 s = map12 s ∘ map23 s
+
 lemma isPentagonSolution_def (s : X × X → X × X) :
     IsPentagonSolution s = (map23 s ∘ map13 s ∘ map12 s = map12 s ∘ map23 s) := rfl
+
 @[simp, grind =] lemma isPentagonSolution_iff (s : X × X → X × X) :
     IsPentagonSolution s ↔ map23 s ∘ map13 s ∘ map12 s = map12 s ∘ map23 s := Iff.rfl
 
@@ -196,7 +208,9 @@ theorem isPentagonSolution_id : IsPentagonSolution (id : X × X → X × X) :=
 
 /-- A map $f : \alpha \to \alpha$ is idempotent if $f \circ f = f$. -/
 def IsIdempotentMap {α : Type*} (f : α → α) : Prop := f ∘ f = f
+
 lemma isIdempotentMap_def {α : Type*} (f : α → α) : IsIdempotentMap f = (f ∘ f = f) := rfl
+
 @[simp, grind =] lemma isIdempotentMap_iff {α : Type*} (f : α → α) :
     IsIdempotentMap f ↔ f ∘ f = f := Iff.rfl
 
@@ -217,23 +231,28 @@ private theorem map_legs (e : SolEquiv s s') (t : X × X × X) :
       map23 s' (Prod.map e (Prod.map e e) t) = Prod.map e (Prod.map e e) (map23 s t) := by
   rcases t with ⟨x, y, z⟩
   simp only [map12_apply, map13_apply, map23_apply, Prod.map_apply, e.map_pair, and_self]
+
 private theorem pre3 (e : SolEquiv s s') (t : X' × X' × X') :
     t = Prod.map e (Prod.map e e) (Prod.map e.symm (Prod.map e.symm e.symm) t) := by
   rcases t with ⟨x', y', z'⟩; simp only [Prod.map_apply, apply_symm_apply]
+
 private theorem isPentagonSolution_mp (e : SolEquiv s s') (hs : IsPentagonSolution s) :
     IsPentagonSolution s' := by
   rw [YangBaxter.isPentagonSolution_iff] at hs ⊢; funext t; rw [e.pre3 t]
   simp only [Function.comp_apply, (e.map_legs _).1, (e.map_legs _).2.1, (e.map_legs _).2.2]
   exact congr_arg (Prod.map e (Prod.map e e)) (congr_fun hs _)
+
 private theorem isIdempotentMap_mp (e : SolEquiv s s') (hs : IsIdempotentMap s) :
     IsIdempotentMap s' := (isIdempotentMap_iff_forall s').mpr fun ⟨x', y'⟩ ↦ by
   have hp : (x', y') = Prod.map e e (SolEquiv.symm e x', SolEquiv.symm e y') := by
     simp only [Prod.map_apply, apply_symm_apply]
   rw [hp, e.map_prod, e.map_prod, (isIdempotentMap_iff_forall s).mp hs]
+
 private theorem isCommutative_mp (e : SolEquiv s s') (hs : IsCommutative s) : IsCommutative s' := by
   rw [YangBaxter.isCommutative_iff] at hs ⊢; funext t; rw [e.pre3 t]
   simp only [Function.comp_apply, (e.map_legs _).1, (e.map_legs _).2.1]
   exact congr_arg (Prod.map e (Prod.map e e)) (congr_fun hs _)
+
 private theorem isCocommutative_mp (e : SolEquiv s s') (hs : IsCocommutative s) :
     IsCocommutative s' := by
   rw [YangBaxter.isCocommutative_iff] at hs ⊢; funext t; rw [e.pre3 t]
@@ -251,6 +270,7 @@ theorem isIdempotentMap_iff (e : SolEquiv s s') : IsIdempotentMap s ↔ IsIdempo
 
 protected theorem isCommutative_iff (e : SolEquiv s s') : IsCommutative s ↔ IsCommutative s' :=
   ⟨e.isCommutative_mp, (SolEquiv.symm e).isCommutative_mp⟩
+
 protected theorem isCocommutative_iff (e : SolEquiv s s') :
     IsCocommutative s ↔ IsCocommutative s' :=
   ⟨e.isCocommutative_mp, (SolEquiv.symm e).isCocommutative_mp⟩
@@ -318,9 +338,12 @@ variable (R : Type*) [Semiring R] {X : Type*}
 /-- Contravariant linear pullback $f \mapsto f \circ s$ on $(X \times X \to R)$. -/
 def pullbackMap (s : X × X → X × X) : (X × X → R) →ₗ[R] (X × X → R) :=
   { toFun := fun f p ↦ f (s p), map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 lemma pullbackMap_def (s : X × X → X × X) (f : X × X → R) : pullbackMap R s f = f ∘ s := rfl
+
 @[simp, grind =] lemma pullbackMap_apply (s : X × X → X × X) (f : X × X → R) (p : X × X) :
     pullbackMap R s f p = f (s p) := rfl
+
 @[simp, grind =] lemma pullbackMap_id : pullbackMap R (id : X × X → X × X) = LinearMap.id := rfl
 
 /-- Contravariant functoriality of `YangBaxter.pullbackMap`. -/
@@ -384,12 +407,15 @@ variable (X) in
 /-- Canonical $R$-linear equivalence $((X \to R) \otimes_R (X \to R)) \simeq_R (X \times X \to R)$
 for finite $X$, sending $g \otimes h \mapsto ((x, y) \mapsto g(x)h(y))$. -/
 def funTensorEquiv : ((X → R) ⊗[R] (X → R)) ≃ₗ[R] (X × X → R) := funProdTensorEquiv R X X
+
 variable (X) in
 lemma funTensorEquiv_def :
     funTensorEquiv R X = funProdTensorEquiv R X X := rfl
+
 variable (X) in
 @[simp, grind =] lemma funTensorEquiv_tmul (g h : X → R) :
     funTensorEquiv R X (g ⊗ₜ[R] h) = fun p ↦ g p.1 * h p.2 := rfl
+
 variable (X) in
 @[simp, grind =] lemma funTensorEquiv_symm_apply (f : X × X → R) :
     (funTensorEquiv R X).symm f = ∑ p : X × X, f p •
@@ -398,13 +424,16 @@ variable (X) in
 /-- Kashaev--Sergeev $R$-linear operator conjugating `pullbackMap R s` via `funTensorEquiv R X`. -/
 def kashaevSergeevOp (s : X × X → X × X) : ((X → R) ⊗[R] (X → R)) →ₗ[R] ((X → R) ⊗[R] (X → R)) :=
   (funTensorEquiv R X).symm.toLinearMap ∘ₗ pullbackMap R s ∘ₗ (funTensorEquiv R X).toLinearMap
+
 lemma kashaevSergeevOp_def (s : X × X → X × X) : kashaevSergeevOp R s =
     (funTensorEquiv R X).symm.toLinearMap ∘ₗ
       pullbackMap R s ∘ₗ (funTensorEquiv R X).toLinearMap := rfl
+
 @[simp, grind =] lemma funTensorEquiv_kashaevSergeevOp (s : X × X → X × X)
     (z : (X → R) ⊗[R] (X → R)) :
     funTensorEquiv R X (kashaevSergeevOp R s z) = pullbackMap R s (funTensorEquiv R X z) :=
   (funTensorEquiv R X).apply_symm_apply _
+
 @[simp, grind =] lemma kashaevSergeevOp_id :
     kashaevSergeevOp R (id : X × X → X × X) = LinearMap.id :=
   LinearMap.ext fun _ ↦ (funTensorEquiv R X).injective (by simp)
@@ -419,9 +448,11 @@ private def funTensorEquiv3 : (((X → R) ⊗[R] (X → R)) ⊗[R] (X → R)) �
   TensorProduct.congr (funTensorEquiv R X) (LinearEquiv.refl R (X → R)) ≪≫ₗ
     funProdTensorEquiv R (X × X) X ≪≫ₗ
     LinearEquiv.piCongrLeft R (fun _ ↦ R) (Equiv.prodAssoc X X X)
+
 private lemma funTensorEquiv3_tmul (g h k : X → R) :
     funTensorEquiv3 R ((g ⊗ₜ[R] h) ⊗ₜ[R] k) = fun t ↦ g t.1 * h t.2.1 * k t.2.2 := by
   funext ⟨x, y, z⟩; simp [funTensorEquiv3, funProdTensorEquiv, LinearEquiv.piCongrLeft]
+
 private def pull3 (m : X × X × X → X × X × X) : (X × X × X → R) →ₗ[R] (X × X × X → R) :=
   { toFun := (· ∘ m), map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
@@ -520,8 +551,10 @@ def IsPentagonSolution.toSemigroup {X : Type*} {s : X × X → X × X}
 
 /-- A family $\theta : X \to X \to X$ is non-degenerate if every $\theta_x$ is bijective. -/
 def IsNondegenerateTheta {X : Type*} (θ : X → X → X) : Prop := ∀ x : X, Function.Bijective (θ x)
+
 lemma isNondegenerateTheta_def {X : Type*} (θ : X → X → X) :
     IsNondegenerateTheta θ = ∀ x : X, Function.Bijective (θ x) := rfl
+
 @[simp, grind =] lemma isNondegenerateTheta_iff {X : Type*} (θ : X → X → X) :
     IsNondegenerateTheta θ ↔ ∀ x : X, Function.Bijective (θ x) := Iff.rfl
 
@@ -530,7 +563,9 @@ variable {X Y : Type*} [Mul X] [Mul Y]
 
 /-- The map $(x, y) \mapsto (x \cdot y, \theta_x(y))$ on $X \times X$. -/
 def pentagonMap (θ : X → X → X) (p : X × X) : X × X := (p.1 * p.2, θ p.1 p.2)
+
 lemma pentagonMap_def (θ : X → X → X) (p : X × X) : pentagonMap θ p = (p.1 * p.2, θ p.1 p.2) := rfl
+
 @[simp, grind =] lemma pentagonMap_apply (θ : X → X → X) (x y : X) :
     pentagonMap θ (x, y) = (x * y, θ x y) := rfl
 
@@ -539,9 +574,11 @@ $(\mathrm{P2})$ $\theta_{\theta_x(y)}(\theta_{xy}(z)) = \theta_y(z)$. -/
 def IsPentagonTheta (θ : X → X → X) : Prop :=
   (∀ x y z : X, θ x y * θ (x * y) z = θ x (y * z)) ∧
     (∀ x y z : X, θ (θ x y) (θ (x * y) z) = θ y z)
+
 lemma isPentagonTheta_def (θ : X → X → X) : IsPentagonTheta θ =
     ((∀ x y z : X, θ x y * θ (x * y) z = θ x (y * z)) ∧
       (∀ x y z : X, θ (θ x y) (θ (x * y) z) = θ y z)) := rfl
+
 @[simp, grind =] lemma isPentagonTheta_iff (θ : X → X → X) : IsPentagonTheta θ ↔
     (∀ x y z : X, θ x y * θ (x * y) z = θ x (y * z)) ∧
       (∀ x y z : X, θ (θ x y) (θ (x * y) z) = θ y z) := Iff.rfl
@@ -588,8 +625,10 @@ theorem isCocommutative_pentagonMap_iff (θ : X → X → X) : IsCocommutative (
 /-- Isomorphism condition $f(\theta_x(y)) = \eta_{f(x)}(f(y))$ along $f : X \simeq^* Y$. -/
 def IsPentagonThetaIso (θ : X → X → X) (η : Y → Y → Y) (f : X ≃* Y) : Prop :=
   ∀ x y : X, f (θ x y) = η (f x) (f y)
+
 lemma isPentagonThetaIso_def (θ : X → X → X) (η : Y → Y → Y) (f : X ≃* Y) :
     IsPentagonThetaIso θ η f = ∀ x y : X, f (θ x y) = η (f x) (f y) := rfl
+
 @[simp, grind =] lemma isPentagonThetaIso_iff (θ : X → X → X) (η : Y → Y → Y) (f : X ≃* Y) :
     IsPentagonThetaIso θ η f ↔ ∀ x y : X, f (θ x y) = η (f x) (f y) := Iff.rfl
 
@@ -611,8 +650,10 @@ theorem IsPentagonThetaIso.symm (hf : IsPentagonThetaIso θ η f) : IsPentagonTh
 def IsPentagonThetaIso.toSolEquiv (hf : IsPentagonThetaIso θ η f) :
     SolEquiv (pentagonMap θ) (pentagonMap η) :=
   { toEquiv := f.toEquiv, map_sol := fun x y ↦ Prod.ext (map_mul f x y).symm (hf x y).symm }
+
 @[simp, grind =] lemma IsPentagonThetaIso.toSolEquiv_apply (hf : IsPentagonThetaIso θ η f)
     (x : X) : hf.toSolEquiv x = f x := rfl
+
 @[simp, grind =] lemma IsPentagonThetaIso.toSolEquiv_symm_apply (hf : IsPentagonThetaIso θ η f)
     (y : Y) : (SolEquiv.symm hf.toSolEquiv) y = f.symm y := rfl
 
@@ -624,6 +665,7 @@ private theorem isPentagonTheta_mp {A B : Type*} [Mul A] [Mul B] {u : A → A �
     simpa only [MulEquiv.apply_symm_apply] using h1
   · have h2 := congr_arg g (hu.theta_theta_eq (g.symm x) (g.symm y) (g.symm z))
     rw [hg, hg, hg, hg, ← map_mul] at h2; simpa only [MulEquiv.apply_symm_apply] using h2
+
 private theorem isNondegenerateTheta_mp {A B : Type*} [Mul A] [Mul B] {u : A → A → A}
     {v : B → B → B} {g : A ≃* B} (hg : IsPentagonThetaIso u v g) (hu : IsNondegenerateTheta u) :
     IsNondegenerateTheta v := fun y ↦ by
@@ -684,7 +726,9 @@ theorem forall_mul_inv_mem_iff_exists_mul (K : Subgroup G) (μ : G → G) :
 
 /-- Catino--Mazzotta--Miccoli family $\theta_x(y) := \mu(x)^{-1} \mu(x y)$ on a group $G$. -/
 def groupTheta (μ : G → G) (x y : G) : G := (μ x)⁻¹ * μ (x * y)
+
 lemma groupTheta_def (μ : G → G) (x y : G) : groupTheta μ x y = (μ x)⁻¹ * μ (x * y) := rfl
+
 @[simp, grind =] lemma groupTheta_apply (μ : G → G) (x y : G) :
     groupTheta μ x y = (μ x)⁻¹ * μ (x * y) := rfl
 
@@ -759,19 +803,24 @@ variable {θ : G → G → G}
 /-- Converse (1a): $\theta_x(1) = 1$ for every $x \in G$. -/
 theorem IsPentagonTheta.apply_one (hθ : IsPentagonTheta θ) (x : G) : θ x 1 = 1 := by
   simpa using hθ.mul_theta_mul x 1 1
+
 /-- Identity $\theta_1(\theta_x(z)) = \theta_1(z)$ on a group $G$. -/
 theorem IsPentagonTheta.theta_one_apply_theta (hθ : IsPentagonTheta θ) (x z : G) :
     θ 1 (θ x z) = θ 1 z := by simpa only [hθ.apply_one x, mul_one] using hθ.theta_theta_eq x 1 z
+
 /-- Converse (1b): $\theta_1 : G \to G$ is idempotent. -/
 theorem IsPentagonTheta.isIdempotentMap_one (hθ : IsPentagonTheta θ) : IsIdempotentMap (θ 1) :=
   (isIdempotentMap_iff_forall _).mpr fun z ↦ hθ.theta_one_apply_theta 1 z
+
 /-- Converse (2): $\theta_x(y) = \theta_1(x)^{-1} \theta_1(x y)$ for all $x, y \in G$. -/
 theorem IsPentagonTheta.apply_eq_inv_mul (hθ : IsPentagonTheta θ) (x y : G) :
     θ x y = (θ 1 x)⁻¹ * θ 1 (x * y) :=
   eq_inv_mul_of_mul_eq (by simpa only [one_mul] using hθ.mul_theta_mul 1 x y)
+
 /-- Functional equality $\theta = \mathrm{groupTheta}(\theta_1)$ on a group $G$. -/
 theorem IsPentagonTheta.eq_groupTheta_one (hθ : IsPentagonTheta θ) : θ = groupTheta (θ 1) :=
   funext fun x ↦ funext fun y ↦ hθ.apply_eq_inv_mul x y
+
 /-- Left invariance $\theta_1(a b) = \theta_1(b)$ whenever $\theta_1(a) = 1$. -/
 theorem IsPentagonTheta.one_mul_of_eq_one (hθ : IsPentagonTheta θ) {a : G} (ha : θ 1 a = 1)
     (b : G) : θ 1 (a * b) = θ 1 b := by
@@ -789,6 +838,7 @@ def thetaOneKer (hθ : IsPentagonTheta θ) : Subgroup G where
     have h := hθ.theta_theta_eq a a⁻¹ a
     rw [haa, mul_inv_cancel, ha, hθ.apply_one 1, hθ.apply_eq_inv_mul a⁻¹ a, inv_mul_cancel,
       hθ.apply_one 1, mul_one] at h; exact inv_eq_one.mp h.symm
+
 @[simp, grind =] lemma mem_thetaOneKer_iff (hθ : IsPentagonTheta θ) (x : G) :
     x ∈ thetaOneKer hθ ↔ θ 1 x = 1 := Iff.rfl
 
@@ -819,6 +869,7 @@ instance instNormalThetaOneKer (hθ : IsPentagonTheta θ) : (thetaOneKer hθ).No
 /-- Converse (4a): $1 \in \mathrm{range}(\theta_1)$. -/
 theorem IsPentagonTheta.one_mem_range_one (hθ : IsPentagonTheta θ) :
     (1 : G) ∈ Set.range (θ 1) := ⟨1, hθ.apply_one 1⟩
+
 /-- Converse (4b): $\theta_1(x) x^{-1} \in K_\theta$ for every $x \in G$. -/
 theorem IsPentagonTheta.theta_one_mul_inv_mem_thetaOneKer (hθ : IsPentagonTheta θ) (x : G) :
     θ 1 x * x⁻¹ ∈ thetaOneKer hθ := by

@@ -75,18 +75,25 @@ def sixTupleOf {C : Type*} (i j k l m n : C) : Fin 6 → C := ![i, j, k, l, m, n
 
 theorem sixTupleOf_def {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n = ![i, j, k, l, m, n] := by rfl
+
 @[simp, grind =] theorem sixTupleOf_zero {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 0 = i := by rfl
+
 @[simp, grind =] theorem sixTupleOf_one {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 1 = j := by rfl
+
 @[simp, grind =] theorem sixTupleOf_two {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 2 = k := by rfl
+
 @[simp, grind =] theorem sixTupleOf_three {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 3 = l := by rfl
+
 @[simp, grind =] theorem sixTupleOf_four {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 4 = m := by rfl
+
 @[simp, grind =] theorem sixTupleOf_five {C : Type*} (i j k l m n : C) :
     sixTupleOf i j k l m n 5 = n := by rfl
+
 @[simp] theorem sixTupleOf_eta {C : Type*} (x : Fin 6 → C) :
     sixTupleOf (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) = x := by ext a; fin_cases a <;> rfl
 
@@ -96,6 +103,7 @@ def applySixTuple {C R : Type*} (T : C → C → C → C → C → C → R) (x :
 
 theorem applySixTuple_def {C R : Type*} (T : C → C → C → C → C → C → R) (x : Fin 6 → C) :
     applySixTuple T x = T (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) := by rfl
+
 @[simp, grind =] theorem applySixTuple_sixTupleOf {C R : Type*}
     (T : C → C → C → C → C → C → R) (i j k l m n : C) :
     applySixTuple T (sixTupleOf i j k l m n) = T i j k l m n := by rfl
@@ -157,20 +165,25 @@ def tetrahedralAct {C : Type*} (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) : Fin
 
 theorem tetrahedralAct_def {C : Type*} (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) :
     tetrahedralAct σ x = fun a ↦ x (tetrahedralEdgePerm σ⁻¹ a) := by rfl
+
 /-- Pointwise evaluation of the tetrahedral permutation action `tetrahedralAct`. -/
 @[grind =] theorem tetrahedralAct_apply {C : Type*}
     (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) (a : Fin 6) :
     tetrahedralAct σ x a = x (tetrahedralEdgePerm σ⁻¹ a) := by rfl
+
 @[simp, grind =] theorem tetrahedralAct_one {C : Type*} (x : Fin 6 → C) :
     tetrahedralAct 1 x = x := by ext a; simp [tetrahedralAct_apply]
+
 @[simp, grind =] theorem tetrahedralAct_mul {C : Type*}
     (σ τ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) :
     tetrahedralAct (σ * τ) x = tetrahedralAct σ (tetrahedralAct τ x) := by
   ext a; simp [tetrahedralAct_apply, mul_inv_rev]
+
 @[simp, grind =] theorem tetrahedralAct_inv_self {C : Type*}
     (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) :
     tetrahedralAct σ⁻¹ (tetrahedralAct σ x) = x := by
   rw [← tetrahedralAct_mul, inv_mul_cancel, tetrahedralAct_one]
+
 @[simp, grind =] theorem tetrahedralAct_self_inv {C : Type*}
     (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → C) :
     tetrahedralAct σ (tetrahedralAct σ⁻¹ x) = x := by
@@ -178,8 +191,10 @@ theorem tetrahedralAct_def {C : Type*} (σ : Equiv.Perm (Fin 4)) (x : Fin 6 → 
 
 private lemma edgePermFun_swap_zero_one :
     (tetrahedralEdgePerm (Equiv.swap 0 1)⁻¹ : Fin 6 → Fin 6) = ![0, 2, 1, 3, 5, 4] := by decide
+
 private lemma edgePermFun_swap_one_two :
     (tetrahedralEdgePerm (Equiv.swap 1 2)⁻¹ : Fin 6 → Fin 6) = ![2, 1, 0, 5, 4, 3] := by decide
+
 private lemma edgePermFun_swap_two_three :
     (tetrahedralEdgePerm (Equiv.swap 2 3)⁻¹ : Fin 6 → Fin 6) = ![0, 5, 4, 3, 2, 1] := by decide
 
@@ -638,8 +653,10 @@ Turaev–Viro type order `n + 1 = (r + 1) / 2` to odd order `r = 2 * n + 1`. -/
 def evenFinEmbed {n : ℕ} (x : Fin n) : Fin (2 * n) := ⟨2 * x.1, by omega⟩
 
 theorem evenFinEmbed_def {n : ℕ} (x : Fin n) : evenFinEmbed x = ⟨2 * x.1, by omega⟩ := by rfl
+
 @[simp, grind =] theorem val_evenFinEmbed {n : ℕ} (x : Fin n) :
     (evenFinEmbed x).1 = 2 * x.1 := by rfl
+
 /-- The value of `evenFinEmbed x` is even. -/
 theorem even_val_evenFinEmbed {n : ℕ} (x : Fin n) : Even (evenFinEmbed x).1 :=
   ⟨x.1, by simp [two_mul]⟩
@@ -659,6 +676,7 @@ def evenWeight {n : ℕ} {R : Type*} (w : Fin (2 * n) → R) (i : Fin n) : R := 
 
 theorem evenWeight_def {n : ℕ} {R : Type*} (w : Fin (2 * n) → R) :
     evenWeight w = fun i ↦ w (evenFinEmbed i) := by rfl
+
 /-- Pointwise evaluation of the even-colour weight restriction `evenWeight`. -/
 @[grind =] theorem evenWeight_apply {n : ℕ} {R : Type*} (w : Fin (2 * n) → R) (i : Fin n) :
     evenWeight w i = w (evenFinEmbed i) := by rfl
@@ -675,6 +693,7 @@ theorem evenSixJ_def {n : ℕ} {R : Type*}
     (T : Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → R) :
     evenSixJ T = fun i j k l m p ↦ T (evenFinEmbed i) (evenFinEmbed j) (evenFinEmbed k)
       (evenFinEmbed l) (evenFinEmbed m) (evenFinEmbed p) := by rfl
+
 /-- Pointwise evaluation of the even-colour `6j`-symbol restriction `evenSixJ`. -/
 @[grind =] theorem evenSixJ_apply {n : ℕ} {R : Type*}
     (T : Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → Fin (2 * n) → R)
@@ -694,6 +713,7 @@ def homologicallyTrivialWeight (w' : Fin n → R) (y : Fin (2 * n)) : R :=
 
 theorem homologicallyTrivialWeight_def (w' : Fin n → R) (y : Fin (2 * n)) :
     homologicallyTrivialWeight w' y = if y.1 % 2 = 0 then w' ⟨y.1 / 2, by omega⟩ else 0 := by rfl
+
 @[simp, grind =] theorem homologicallyTrivialWeight_evenFinEmbed (w' : Fin n → R) (x : Fin n) :
     homologicallyTrivialWeight w' (evenFinEmbed x) = w' x := by
   have hmod : (2 * x.1) % 2 = 0 := by omega
@@ -725,11 +745,13 @@ theorem homologicallyTrivialSixJ_def
         T' ⟨a.1 / 2, by omega⟩ ⟨b.1 / 2, by omega⟩ ⟨c.1 / 2, by omega⟩
           ⟨d.1 / 2, by omega⟩ ⟨e.1 / 2, by omega⟩ ⟨f.1 / 2, by omega⟩
       else 0 := by rfl
+
 @[simp, grind =] theorem homologicallyTrivialSixJ_evenFinEmbed
     (T' : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → R) (i j k l m p : Fin n) :
     homologicallyTrivialSixJ T' (evenFinEmbed i) (evenFinEmbed j) (evenFinEmbed k)
       (evenFinEmbed l) (evenFinEmbed m) (evenFinEmbed p) = T' i j k l m p := by
   simp [homologicallyTrivialSixJ, Nat.mul_mod_right]
+
 @[simp, grind =] theorem evenSixJ_homologicallyTrivialSixJ
     (T' : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → R) :
     evenSixJ (homologicallyTrivialSixJ T') = T' := by
@@ -896,7 +918,9 @@ def zmod2SixJ (i j k l m n : Fin 2) : ℚ :=
       (m.1 + n.1 + i.1) % 2 = 0 ∧ (j.1 + l.1 + n.1) % 2 = 0 then 1 else 0
 
 @[simp, grind =] theorem zmod2SixJ_zero : zmod2SixJ 0 0 0 0 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem zmod2SixJ_apex_one : zmod2SixJ 0 0 0 1 1 1 = 1 := by rfl
+
 @[simp, grind =] theorem zmod2SixJ_one_zero_eq_zero : zmod2SixJ 1 0 0 0 0 0 = 0 := by rfl
 
 /-- `zmod2SixJ` is tetrahedrally symmetric on `Fin 2`. -/

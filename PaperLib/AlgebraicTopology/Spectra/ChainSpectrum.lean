@@ -102,6 +102,7 @@ variable {R : Type u} [CommRing R]
     [∀ n, Module R (G n)] (step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)) (n : ℕ) :
     stepLinearSystem step n (n + 1) (Nat.le_succ n) = step n := by
   rw [stepLinearSystem_step step le_rfl, stepLinearSystem_self, LinearMap.comp_id]
+
 /-- Composition compatibility for `stepLinearSystem` across `i ≤ j ≤ k`. -/
 theorem stepLinearSystem_comp {G : ℕ → Type u} [∀ n, AddCommGroup (G n)] [∀ n, Module R (G n)]
     (step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)) {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
@@ -114,12 +115,14 @@ theorem stepLinearSystem_comp {G : ℕ → Type u} [∀ n, AddCommGroup (G n)] [
     have hjk' : j ≤ k := Nat.le_of_lt_succ (lt_of_le_of_ne hjk hjk_eq)
     rw [stepLinearSystem_step step hjk', stepLinearSystem_step step (hij.trans hjk'),
       LinearMap.comp_assoc, ih hjk']
+
 /-- Every single-step `ℕ`-indexed linear family defines a `DirectedSystem` of `R`-modules. -/
 @[expose] instance instDirectedSystemStepLinearSystem {G : ℕ → Type u} [∀ n, AddCommGroup (G n)]
     [∀ n, Module R (G n)] (step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)) :
     DirectedSystem G (fun i j h ↦ stepLinearSystem step i j h) where
   map_self i x := by simp
   map_map {i j k} hij hjk x := congr($(stepLinearSystem_comp step hij hjk) x)
+
 /-- Levelwise linear maps commuting with single steps commute with `stepLinearSystem`. -/
 theorem intertwine_stepLinearSystem {G G' : ℕ → Type u} [∀ n, AddCommGroup (G n)]
     [∀ n, Module R (G n)] [∀ n, AddCommGroup (G' n)] [∀ n, Module R (G' n)]
@@ -134,6 +137,7 @@ theorem intertwine_stepLinearSystem {G G' : ℕ → Type u} [∀ n, AddCommGroup
     have hij' : i ≤ j := Nat.le_of_lt_succ (lt_of_le_of_ne hij heq)
     rw [stepLinearSystem_step step hij', stepLinearSystem_step step' hij',
       ← LinearMap.comp_assoc, hg j, LinearMap.comp_assoc, ih hij', ← LinearMap.comp_assoc]
+
 /-- Cocone compatibility along `stepLinearSystem` from `(g (n + 1)) ∘ step n = g n`. -/
 theorem compat_stepLinearSystem {G : ℕ → Type u} [∀ n, AddCommGroup (G n)] [∀ n, Module R (G n)]
     {M : Type u} [AddCommGroup M] [Module R M] {step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)}
@@ -146,6 +150,7 @@ theorem compat_stepLinearSystem {G : ℕ → Type u} [∀ n, AddCommGroup (G n)]
     have hij' : i ≤ j := Nat.le_of_lt_succ (lt_of_le_of_ne hij heq)
     have hstep := congr($(hg j) (stepLinearSystem step i j hij' x))
     rw [stepLinearSystem_step step hij', LinearMap.comp_apply]; exact hstep.trans (ih hij')
+
 private theorem bijective_stepLinearSystem_of_bijective {G : ℕ → Type u} [∀ n, AddCommGroup (G n)]
     [∀ n, Module R (G n)] {step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)}
     (hstep : ∀ n : ℕ, Function.Bijective (step n)) :
@@ -156,6 +161,7 @@ private theorem bijective_stepLinearSystem_of_bijective {G : ℕ → Type u} [�
     by_cases heq : i = j + 1; · subst heq; simpa using Function.bijective_id
     have hij' : i ≤ j := Nat.le_of_lt_succ (lt_of_le_of_ne hij heq)
     rw [stepLinearSystem_step step hij']; exact (hstep j).comp (ih hij')
+
 /-- Colimit insertions into `Module.DirectLimit` are bijective when all `step n` are bijective. -/
 theorem bijective_directLimit_of_of_bijective {G : ℕ → Type u} [∀ n, AddCommGroup (G n)]
     [∀ n, Module R (G n)] {step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)}
@@ -169,16 +175,19 @@ theorem bijective_directLimit_of_of_bijective {G : ℕ → Type u} [∀ n, AddCo
     · obtain ⟨y, rfl⟩ := (bijective_stepLinearSystem_of_bijective hstep n m hnm).2 x
       exact ⟨y, (Module.DirectLimit.of_f (hij := hnm)).symm⟩
     · exact ⟨stepLinearSystem step m n hmn x, Module.DirectLimit.of_f (hij := hmn)⟩
+
 /-- Canonical `R`-linear isomorphism `S.homology ≃ₗ[R] (ker S.g / range S.moduleCatToCycles)`. -/
 noncomputable abbrev shortComplexHomologyConcreteEquiv
     (S : ShortComplex (ModuleCat.{u} R)) :
     ↥S.homology ≃ₗ[R] (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) :=
   S.moduleCatHomologyIso.toLinearEquiv
+
 /-- Morphisms of short complexes in `ModuleCat R` map cycles into cycles. -/
 theorem map_mem_ker_of_shortComplexHom {S₁ S₂ : ShortComplex (ModuleCat.{u} R)} (φ : S₁ ⟶ S₂)
     (x : LinearMap.ker S₁.g.hom) : φ.τ₂.hom x.1 ∈ LinearMap.ker S₂.g.hom := by
   have hcomm : S₂.g.hom (φ.τ₂.hom x.1) = φ.τ₃.hom (S₁.g.hom x.1) := congr($(φ.comm₂₃).hom x.1)
   rw [LinearMap.mem_ker, hcomm, LinearMap.mem_ker.mp x.2, map_zero]
+
 private noncomputable def concreteShortComplexLeftMap {S₁ S₂ : ShortComplex (ModuleCat.{u} R)}
     (φ : S₁ ⟶ S₂) : ShortComplex.LeftHomologyMapData φ S₁.moduleCatLeftHomologyData
       S₂.moduleCatLeftHomologyData where
@@ -192,6 +201,7 @@ private noncomputable def concreteShortComplexLeftMap {S₁ S₂ : ShortComplex 
   commi := by ext x; rfl
   commf' := by apply ModuleCat.hom_ext; ext x; exact Subtype.ext congr($(φ.comm₁₂.symm).hom x)
   commπ := by ext x; rfl
+
 /-- Under `shortComplexHomologyConcreteEquiv`, `homologyMap φ` maps `[x]` to `[φ.τ₂ x]`. -/
 theorem homologyConcreteEquiv_homologyMap_symm_mk {S₁ S₂ : ShortComplex (ModuleCat.{u} R)}
     (φ : S₁ ⟶ S₂) (x : LinearMap.ker S₁.g.hom) :
@@ -203,6 +213,7 @@ theorem homologyConcreteEquiv_homologyMap_symm_mk {S₁ S₂ : ShortComplex (Mod
     rw [(concreteShortComplexLeftMap φ).homologyMap_eq]; dsimp [ShortComplex.moduleCatHomologyIso]
     rw [← assoc, ← assoc, Iso.inv_hom_id, id_comp, assoc, Iso.inv_hom_id, comp_id]
   exact congr($(hconj).hom (Submodule.Quotient.mk x))
+
 /-- Intertwining of `(S r).f` with `stepLinearSystem` for a sequential system of short complexes. -/
 theorem stepShortComplex_intertwine_f (S : ℕ → ShortComplex (ModuleCat.{u} R))
     (step : ∀ r : ℕ, S r ⟶ S (r + 1)) :
@@ -210,6 +221,7 @@ theorem stepShortComplex_intertwine_f (S : ℕ → ShortComplex (ModuleCat.{u} R
       (stepLinearSystem (fun n ↦ (step n).τ₂.hom) i j hij).comp (S i).f.hom :=
   intertwine_stepLinearSystem (fun n ↦ (S n).f.hom) fun n ↦ by
     ext a; exact congr($((step n).comm₁₂).hom a)
+
 /-- Intertwining of `(S r).g` with `stepLinearSystem` for a sequential system of short complexes. -/
 theorem stepShortComplex_intertwine_g (S : ℕ → ShortComplex (ModuleCat.{u} R))
     (step : ∀ r : ℕ, S r ⟶ S (r + 1)) :
@@ -217,6 +229,7 @@ theorem stepShortComplex_intertwine_g (S : ℕ → ShortComplex (ModuleCat.{u} R
       (stepLinearSystem (fun n ↦ (step n).τ₃.hom) i j hij).comp (S i).g.hom :=
   intertwine_stepLinearSystem (fun n ↦ (S n).g.hom) fun n ↦ by
     ext a; exact congr($((step n).comm₂₃).hom a)
+
 /-- Sequential direct-limit short complex in `ModuleCat R` of `(S r, step r)_{r ∈ ℕ}`. -/
 noncomputable abbrev shortComplexOfStepDirectLimit
     (S : ℕ → ShortComplex (ModuleCat.{u} R)) (step : ∀ r : ℕ, S r ⟶ S (r + 1)) :
@@ -228,6 +241,7 @@ noncomputable abbrev shortComplexOfStepDirectLimit
         simp only [LinearMap.comp_apply, Module.DirectLimit.map_apply_of, LinearMap.zero_apply]
         have hz : (S r).g.hom ((S r).f.hom x) = 0 := congr($((S r).zero).hom x)
         rw [hz, map_zero])
+
 /-- Canonical colimit insertion morphism `S r ⟶ shortComplexOfStepDirectLimit S step` at `r : ℕ`. -/
 noncomputable abbrev shortComplexOfStepDirectLimitOf
     (S : ℕ → ShortComplex (ModuleCat.{u} R)) (step : ∀ r : ℕ, S r ⟶ S (r + 1)) (r : ℕ) :
@@ -243,6 +257,7 @@ noncomputable abbrev shortComplexOfStepDirectLimitOf
         exact Module.DirectLimit.map_apply_of _ (stepShortComplex_intertwine_f S step) x)
     (by apply ModuleCat.hom_ext; ext x
         exact Module.DirectLimit.map_apply_of _ (stepShortComplex_intertwine_g S step) x)
+
 /-- Single-step colimit insertion identity `of (r + 1) (step r x) = of r x`. -/
 theorem directLimit_of_step_succ {G : ℕ → Type u} [∀ n, AddCommGroup (G n)] [∀ n, Module R (G n)]
     (step : ∀ n : ℕ, G n →ₗ[R] G (n + 1)) (r : ℕ) (x : G r) :
@@ -250,6 +265,7 @@ theorem directLimit_of_step_succ {G : ℕ → Type u} [∀ n, AddCommGroup (G n)
       Module.DirectLimit.of R ℕ G (stepLinearSystem step) r x := by
   simpa [stepLinearSystem_succ] using Module.DirectLimit.of_f (R := R) (ι := ℕ) (G := G)
     (f := stepLinearSystem step) (i := r) (j := r + 1) (hij := Nat.le_succ r) (x := x)
+
 /-- The colimit insertions `shortComplexOfStepDirectLimitOf S step` commute with `step r`. -/
 theorem shortComplexOfStepDirectLimitOf_step (S : ℕ → ShortComplex (ModuleCat.{u} R))
     (step : ∀ r : ℕ, S r ⟶ S (r + 1)) (r : ℕ) :
@@ -259,6 +275,7 @@ theorem shortComplexOfStepDirectLimitOf_step (S : ℕ → ShortComplex (ModuleCa
   · apply ModuleCat.hom_ext; ext x; exact directLimit_of_step_succ (fun n ↦ (step n).τ₁.hom) r x
   · apply ModuleCat.hom_ext; ext x; exact directLimit_of_step_succ (fun n ↦ (step n).τ₂.hom) r x
   · apply ModuleCat.hom_ext; ext x; exact directLimit_of_step_succ (fun n ↦ (step n).τ₃.hom) r x
+
 /-- Sequential direct limits in `ModuleCat R` commute with homology of short complexes. -/
 theorem bijective_homologyOfStepDirectLimitFromColimit (S : ℕ → ShortComplex (ModuleCat.{u} R))
     (step : ∀ r : ℕ, S r ⟶ S (r + 1)) :
@@ -397,6 +414,7 @@ theorem xIsoOfEq_comp_bondingMap_comp_xIsoOfEq (X : ChainSpectrum.{u} R) (n : �
     ((X.level n).XIsoOfEq hk).hom ≫ X.bondingMap n k' ≫ ((X.level (n + 1)).XIsoOfEq hm).hom =
       X.bondingMap n k ≫ ((X.level (n + 1)).XIsoOfEq (by omega : k + 1 = m)).hom := by
   subst hk hm; simp
+
 /-- Transport-free compatibility `d_{n, k+1} ≫ σ_{n, k} = σ_{n, k+1} ≫ d_{n+1, k+2}`. -/
 theorem comm_d_add_one (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     (X.level n).d (k + 1) k ≫ X.bondingMap n k =
@@ -407,12 +425,14 @@ theorem comm_d_add_one (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
   have hd : (X.level n).d (k + 1) (k + 1 - 1) = (X.level n).d (k + 1) k ≫
       ((X.level n).XIsoOfEq (add_sub_cancel_right k 1).symm).hom := by simp
   rw [hd, assoc, hbond] at h; simpa using h
+
 /-- Elementwise differential compatibility for `X.bondingMap n (k + 1)` and `X.bondingMap n k`. -/
 theorem comm_d_add_one_apply (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ)
     (x : ↥((X.level n).X (k + 1))) :
     (X.bondingMap n k).hom (((X.level n).d (k + 1) k).hom x) =
       ((X.level (n + 1)).d (k + 1 + 1) (k + 1)).hom ((X.bondingMap n (k + 1)).hom x) :=
   congr($(X.comm_d_add_one n k).hom x)
+
 /-- A morphism `f : X ⟶ Y` of sequential chain spectra over `R`. -/
 @[ext] structure Hom (X Y : ChainSpectrum.{u} R) where
   /-- The levelwise chain morphism `f_n : X_n ⟶ Y_n`. -/
@@ -420,6 +440,7 @@ theorem comm_d_add_one_apply (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ)
   /-- Compatibility `f_{n+1, k+1} ∘ σ_{n, k}^X = σ_{n, k}^Y ∘ f_{n, k}` in `ModuleCat R`. -/
   comm_bonding (n : ℕ) (k : ℤ) :
     X.bondingMap n k ≫ (app (n + 1)).f (k + 1) = (app n).f k ≫ Y.bondingMap n k
+
 /-- Sequential chain spectra over `R` form a category. -/
 instance instCategory : Category (ChainSpectrum.{u} R) where
   Hom := Hom
@@ -531,6 +552,7 @@ variable (R) in
 @[simp, grind =] theorem bondingSc'Hom_τ₃ (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     (X.bondingSc'Hom n k).τ₃ = X.bondingMap n (k - 1) ≫
       ((X.level (n + 1)).XIsoOfEq (by omega : k - 1 + 1 = k + 1 - 1)).hom := rfl
+
 private theorem bondingSc'Hom_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (n : ℕ) (k : ℤ) :
     X.bondingSc'Hom n k ≫
       (shortComplexFunctor' (ModuleCat.{u} R) (ComplexShape.down ℤ)
@@ -544,11 +566,13 @@ private theorem bondingSc'Hom_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ 
     (f.app n).f (k - 1) ≫ Y.bondingMap n (k - 1) ≫ ((Y.level (n + 1)).XIsoOfEq heq).hom
   rw [assoc, ← XIsoOfEq_hom_naturality (f.app (n + 1)) heq, ← assoc, f.comm_bonding n (k - 1),
     assoc]
+
 /-- Canonical isomorphism `C.homology k ≅ (C.sc' (k + 1) k (k - 1)).homology`. -/
 @[expose] noncomputable def homologyIsoSc' (C : ChainComplex (ModuleCat.{u} R) ℤ) (k : ℤ) :
     C.homology k ≅ (C.sc' (k + 1) k (k - 1)).homology :=
   (homologyFunctorIso' (ModuleCat.{u} R) (ComplexShape.down ℤ) (k + 1) k (k - 1)
     (ChainComplex.prev ℤ k) (ChainComplex.next ℤ k)).app C
+
 /-- Naturality of `(homologyIsoSc' · k).hom` with respect to chain morphisms. -/
 theorem homologyMap_comp_homologyIsoSc'_hom {C D : ChainComplex (ModuleCat.{u} R) ℤ}
     (φ : C ⟶ D) (k : ℤ) : HomologicalComplex.homologyMap φ k ≫ (homologyIsoSc' D k).hom =
@@ -556,6 +580,7 @@ theorem homologyMap_comp_homologyIsoSc'_hom {C D : ChainComplex (ModuleCat.{u} R
         ((shortComplexFunctor' (ModuleCat.{u} R) (ComplexShape.down ℤ) (k + 1) k (k - 1)).map φ) :=
   (homologyFunctorIso' (ModuleCat.{u} R) (ComplexShape.down ℤ) (k + 1) k (k - 1)
     (ChainComplex.prev ℤ k) (ChainComplex.next ℤ k)).hom.naturality φ
+
 /-- Naturality of `(homologyIsoSc' · k).inv` with respect to chain morphisms. -/
 theorem homologyMap_shortComplexFunctor'_comp_homologyIsoSc'_inv
     {C D : ChainComplex (ModuleCat.{u} R) ℤ} (φ : C ⟶ D) (k : ℤ) :
@@ -564,23 +589,28 @@ theorem homologyMap_shortComplexFunctor'_comp_homologyIsoSc'_inv
       (homologyIsoSc' C k).inv ≫ HomologicalComplex.homologyMap φ k :=
   (homologyFunctorIso' (ModuleCat.{u} R) (ComplexShape.down ℤ) (k + 1) k (k - 1)
     (ChainComplex.prev ℤ k) (ChainComplex.next ℤ k)).inv.naturality φ
+
 /-- Categorical homology bonding morphism in `ModuleCat R`. -/
 @[expose] noncomputable def homologyBondingCatMap (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     (X.level n).homology k ⟶ (X.level (n + 1)).homology (k + 1) :=
   (homologyIsoSc' (X.level n) k).hom ≫ ShortComplex.homologyMap (X.bondingSc'Hom n k) ≫
     (homologyIsoSc' (X.level (n + 1)) (k + 1)).inv
+
 /-- Definition of `homologyBondingCatMap` via `bondingSc'Hom`. -/
 theorem homologyBondingCatMap_def (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     X.homologyBondingCatMap n k = (homologyIsoSc' (X.level n) k).hom ≫
       ShortComplex.homologyMap (X.bondingSc'Hom n k) ≫
       (homologyIsoSc' (X.level (n + 1)) (k + 1)).inv := rfl
+
 /-- Induced `R`-linear homology bonding map `H_k(X_n) →ₗ[R] H_{k+1}(X_{n+1})`. -/
 @[expose] noncomputable def homologyBondingMap (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     ↥((X.level n).homology k) →ₗ[R] ↥((X.level (n + 1)).homology (k + 1)) :=
   (X.homologyBondingCatMap n k).hom
+
 /-- Definition of `homologyBondingMap` via `homologyBondingCatMap`. -/
 theorem homologyBondingMap_def (X : ChainSpectrum.{u} R) (n : ℕ) (k : ℤ) :
     X.homologyBondingMap n k = (X.homologyBondingCatMap n k).hom := rfl
+
 /-- Concrete `R`-linear isomorphism `C.homology k ≃ₗ[R] ker(d_{k, k-1}) / im(d_{k+1, k})`. -/
 noncomputable abbrev chainHomologyConcreteEquiv
     (C : ChainComplex (ModuleCat.{u} R) ℤ) (k : ℤ) :
@@ -588,6 +618,7 @@ noncomputable abbrev chainHomologyConcreteEquiv
       LinearMap.range ((C.sc' (k + 1) k (k - 1)).moduleCatToCycles)) :=
   (homologyIsoSc' C k).toLinearEquiv ≪≫ₗ
     shortComplexHomologyConcreteEquiv (C.sc' (k + 1) k (k - 1))
+
 /-- If the degree-`k` module `C.X k` is a subsingleton, then `C.homology k` is a subsingleton. -/
 theorem subsingleton_homology_of_subsingleton_X (C : ChainComplex (ModuleCat.{u} R) ℤ) (k : ℤ)
     [Subsingleton ↥(C.X k)] : Subsingleton ↥(C.homology k) := by
@@ -595,6 +626,7 @@ theorem subsingleton_homology_of_subsingleton_X (C : ChainComplex (ModuleCat.{u}
   have : Subsingleton (LinearMap.ker (C.d k (k - 1)).hom ⧸
       LinearMap.range ((C.sc' (k + 1) k (k - 1)).moduleCatToCycles)) := inferInstance
   exact (chainHomologyConcreteEquiv C k).toEquiv.subsingleton
+
 /-- Under `chainHomologyConcreteEquiv`, `homologyBondingMap` maps `[x]` to `[σ_{n, k}^X(x)]`. -/
 theorem chainHomologyConcreteEquiv_homologyBondingMap_symm_mk (X : ChainSpectrum.{u} R) (n : ℕ)
     (k : ℤ) (x : LinearMap.ker ((X.level n).d k (k - 1)).hom) :
@@ -618,6 +650,7 @@ theorem chainHomologyConcreteEquiv_homologyBondingMap_symm_mk (X : ChainSpectrum
           ((shortComplexHomologyConcreteEquiv ((X.level n).sc' (k + 1) k (k - 1))).symm
             (Submodule.Quotient.mk x))) := rfl
   rw [happ, hcancel]; exact homologyConcreteEquiv_homologyMap_symm_mk (X.bondingSc'Hom n k) x
+
 private theorem homologyBondingCatMap_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (n : ℕ)
     (k : ℤ) : X.homologyBondingCatMap n k ≫ HomologicalComplex.homologyMap (f.app (n + 1)) (k + 1) =
       HomologicalComplex.homologyMap (f.app n) k ≫ Y.homologyBondingCatMap n k := by
@@ -628,15 +661,18 @@ private theorem homologyBondingCatMap_naturality {X Y : ChainSpectrum.{u} R} (f 
     bondingSc'Hom_naturality, ShortComplex.homologyMap_comp, assoc,
     ← assoc (homologyIsoSc' (X.level n) k).hom, ← homologyMap_comp_homologyIsoSc'_hom (f.app n) k,
     assoc]
+
 /-- Morphisms of sequential chain spectra intertwine the `R`-linear `homologyBondingMap`s. -/
 theorem homologyBondingMap_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (n : ℕ) (k : ℤ) :
     (HomologicalComplex.homologyMap (f.app (n + 1)) (k + 1)).hom.comp (X.homologyBondingMap n k) =
       (Y.homologyBondingMap n k).comp (HomologicalComplex.homologyMap (f.app n) k).hom := by
   ext x; exact congr($(homologyBondingCatMap_naturality f n k).hom x)
+
 /-- `X` is `Ω`-fibrant if every `X.homologyBondingMap n k` (`n : ℕ`, `k : ℤ`) is bijective. -/
 class IsOmegaFibrant (X : ChainSpectrum.{u} R) : Prop where
   /-- Every induced homology bonding map of `X` is bijective. -/
   bijective_homologyBondingMap (n : ℕ) (k : ℤ) : Function.Bijective (X.homologyBondingMap n k)
+
 /-- `X` is `Ω`-fibrant iff every induced homology bonding map `X.homologyBondingMap n k` is
 bijective. -/
 @[grind =] theorem isOmegaFibrant_iff (X : ChainSpectrum.{u} R) :
@@ -702,42 +738,51 @@ private theorem homologyEqIso_naturality {C D : ChainComplex (ModuleCat.{u} R) �
     {i j : ℤ} (h : i = j) :
     (HomologicalComplex.homologyMap φ j).hom.comp (homologyEqIso C h).hom.hom =
       (homologyEqIso D h).hom.hom.comp (HomologicalComplex.homologyMap φ i).hom := by subst h; rfl
+
 /-- Stem-`t` single-step homology bonding map `H_{t+n}(X_n) →ₗ[R] H_{t+↑(n+1)}(X_{n+1})`. -/
 @[expose] noncomputable def stemHomologyStep (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ) :
     ↥((X.level n).homology (t + n)) →ₗ[R] ↥((X.level (n + 1)).homology (t + ↑(n + 1))) :=
   (X.homologyBondingCatMap n (t + n) ≫
     (homologyEqIso (X.level (n + 1)) (by omega : t + ↑n + 1 = t + ↑(n + 1))).hom).hom
+
 /-- Definition of `stemHomologyStep` via `homologyBondingCatMap` and `homologyEqIso`. -/
 theorem stemHomologyStep_def (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ) :
     X.stemHomologyStep t n = (X.homologyBondingCatMap n (t + n) ≫
       (homologyEqIso (X.level (n + 1)) (by omega : t + ↑n + 1 = t + ↑(n + 1))).hom).hom := rfl
+
 /-- The `t`-th stable homology `R`-module `π_t^{\mathrm{st}}(X)` via `Module.DirectLimit`. -/
 @[expose] def stableHomology (X : ChainSpectrum.{u} R) (t : ℤ) : Type u :=
   Module.DirectLimit (fun n : ℕ ↦ ↥((X.level n).homology (t + n)))
     (stepLinearSystem (X.stemHomologyStep t))
+
 /-- Definition of `X.stableHomology t` as `Module.DirectLimit` along `X.stemHomologyStep t`. -/
 theorem stableHomology_def (X : ChainSpectrum.{u} R) (t : ℤ) :
     X.stableHomology t = Module.DirectLimit (fun n : ℕ ↦ ↥((X.level n).homology (t + n)))
       (stepLinearSystem (X.stemHomologyStep t)) := rfl
+
 /-- Abelian group structure on `X.stableHomology t`. -/
 noncomputable instance instAddCommGroupStableHomology (X : ChainSpectrum.{u} R)
     (t : ℤ) : AddCommGroup (X.stableHomology t) :=
   inferInstanceAs <| AddCommGroup (Module.DirectLimit
     (fun n : ℕ ↦ ↥((X.level n).homology (t + n))) (stepLinearSystem (X.stemHomologyStep t)))
+
 /-- `R`-module structure on `X.stableHomology t`. -/
 noncomputable instance instModuleStableHomology (X : ChainSpectrum.{u} R) (t : ℤ) :
     Module R (X.stableHomology t) :=
   inferInstanceAs <| Module R (Module.DirectLimit
     (fun n : ℕ ↦ ↥((X.level n).homology (t + n))) (stepLinearSystem (X.stemHomologyStep t)))
+
 /-- Canonical `R`-linear colimit insertion `H_{t+n}(X_n) →ₗ[R] π_t^{\mathrm{st}}(X)` at `n : ℕ`. -/
 @[expose] noncomputable def stableHomologyOf (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ) :
     ↥((X.level n).homology (t + n)) →ₗ[R] X.stableHomology t :=
   Module.DirectLimit.of R ℕ (fun m : ℕ ↦ ↥((X.level m).homology (t + m)))
     (stepLinearSystem (X.stemHomologyStep t)) n
+
 /-- Definition of `X.stableHomologyOf t n` as `Module.DirectLimit.of`. -/
 theorem stableHomologyOf_def (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ) : X.stableHomologyOf t n =
     Module.DirectLimit.of R ℕ (fun m ↦ ↥((X.level m).homology (t + m)))
       (stepLinearSystem (X.stemHomologyStep t)) n := rfl
+
 /-- Single-step compatibility for `X.stableHomologyOf` along `X.stemHomologyStep`. -/
 @[grind =] theorem stableHomologyOf_step (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ)
     (x : ↥((X.level n).homology (t + n))) :
@@ -761,6 +806,7 @@ theorem stableHomologyOf_def (X : ChainSpectrum.{u} R) (t : ℤ) (n : ℕ) : X.s
 theorem exists_stableHomologyOf (X : ChainSpectrum.{u} R) (t : ℤ) (z : X.stableHomology t) :
     ∃ (n : ℕ) (x : ↥((X.level n).homology (t + n))), X.stableHomologyOf t n x = z :=
   Module.DirectLimit.exists_of z
+
 /-- Morphisms of sequential chain spectra intertwine `stemHomologyStep`. -/
 theorem stemHomologyStep_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (t : ℤ) (n : ℕ) :
     (HomologicalComplex.homologyMap (f.app (n + 1)) (t + ↑(n + 1))).hom.comp
@@ -774,6 +820,7 @@ theorem stemHomologyStep_naturality {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (t
     ((homologyEqIso (Y.level (n + 1)) _).hom.hom.comp (Y.homologyBondingMap n (t + n))).comp
       (HomologicalComplex.homologyMap (f.app n) (t + n)).hom
   rw [homologyBondingMap_naturality, ← LinearMap.comp_assoc]
+
 /-- Induced `R`-linear map `π_t^{\mathrm{st}}(f)` on stable homology. -/
 @[expose] noncomputable def stableHomologyMap {X Y : ChainSpectrum.{u} R} (f : X ⟶ Y) (t : ℤ) :
     X.stableHomology t →ₗ[R] Y.stableHomology t :=
@@ -841,15 +888,18 @@ private theorem stableWeakEquivalences_eq_iInf : stableWeakEquivalences R = ⨅ 
   refine ⟨fun h ↦ ?_, fun h ↦ (asIso ((stableHomologyFunctor R t).map f)).toLinearEquiv.bijective⟩
   let e := (LinearEquiv.ofBijective (stableHomologyMap f t) h).toModuleIso
   change IsIso e.hom; infer_instance
+
 /-- Every isomorphism in `ChainSpectrum R` is a stable weak equivalence. -/
 theorem isomorphisms_le_stableWeakEquivalences :
     MorphismProperty.isomorphisms (ChainSpectrum.{u} R) ≤ stableWeakEquivalences R := by
   intro X Y f hf t; have hIso : IsIso f := hf
   exact ((stableHomologyFunctor R t).mapIso (asIso f)).toLinearEquiv.bijective
+
 /-- Stable weak equivalences contain identities and are closed under composition. -/
 instance instIsMultiplicativeStableWeakEquivalences :
     (stableWeakEquivalences R).IsMultiplicative := by
   rw [stableWeakEquivalences_eq_iInf]; infer_instance
+
 /-- Stable weak equivalences in `ChainSpectrum R` satisfy the two-out-of-three property. -/
 instance instHasTwoOutOfThreeStableWeakEquivalences :
     (stableWeakEquivalences R).HasTwoOutOfThreeProperty where
@@ -861,6 +911,7 @@ instance instHasTwoOutOfThreeStableWeakEquivalences :
     have hcomp : Function.Bijective ((stableHomologyMap g t).comp (stableHomologyMap f t)) := by
       rw [← stableHomologyMap_comp]; exact hfg t
     exact (Function.Bijective.of_comp_iff (stableHomologyMap g t) (hf t)).mp hcomp
+
 /-- Two-out-of-six property for `stableWeakEquivalences R`. -/
 theorem stableWeakEquivalences_of_two_out_of_six {W X Y Z : ChainSpectrum.{u} R} (f : W ⟶ X)
     (g : X ⟶ Y) (h : Y ⟶ Z) (hfg : stableWeakEquivalences R (f ≫ g))
@@ -876,6 +927,7 @@ theorem stableWeakEquivalences_of_two_out_of_six {W X Y Z : ChainSpectrum.{u} R}
   have hf := (stableWeakEquivalences R).of_postcomp f g hg hfg
   exact ⟨hf, hg, (stableWeakEquivalences R).of_precomp g h hg hgh,
     (stableWeakEquivalences R).comp_mem f (g ≫ h) hf hgh⟩
+
 /-- Stable weak equivalences in `ChainSpectrum R` are stable under retracts. -/
 instance instIsStableUnderRetractsStableWeakEquivalences :
     (stableWeakEquivalences R).IsStableUnderRetracts where
@@ -886,14 +938,17 @@ instance instIsStableUnderRetractsStableWeakEquivalences :
     have hfiso := MorphismProperty.of_retract (hr.map (stableHomologyFunctor R t)) hiso
     rw [MorphismProperty.isomorphisms.iff] at hfiso
     exact (asIso ((stableHomologyFunctor R t).map f)).toLinearEquiv.bijective
+
 private theorem bijective_stemHomologyStep (X : ChainSpectrum.{u} R) [X.IsOmegaFibrant] (t : ℤ)
     (n : ℕ) : Function.Bijective (X.stemHomologyStep t n) :=
   (homologyEqIso (X.level (n + 1)) _).toLinearEquiv.bijective.comp
     (IsOmegaFibrant.bijective_homologyBondingMap n (t + n))
+
 /-- When `X` is `Ω`-fibrant, `X.stableHomologyOf t n` is bijective for all `t : ℤ` and `n : ℕ`. -/
 theorem bijective_stableHomologyOf (X : ChainSpectrum.{u} R) [X.IsOmegaFibrant] (t : ℤ) (n : ℕ) :
     Function.Bijective (X.stableHomologyOf t n) :=
   bijective_directLimit_of_of_bijective (X.bijective_stemHomologyStep t) n
+
 /-- `R`-linear isomorphism `H_{t+n}(X_n) ≃ₗ[R] π_t^{\mathrm{st}}(X)` for `Ω`-fibrant `X`. -/
 @[expose] noncomputable def stableHomologyEquivLevel (X : ChainSpectrum.{u} R) [X.IsOmegaFibrant]
     (t : ℤ) (n : ℕ) : ↥((X.level n).homology (t + n)) ≃ₗ[R] X.stableHomology t :=
@@ -923,18 +978,21 @@ variable {R : Type u} [CommRing R]
 abbrev zeroDiffChainComplex (M : ℤ → ModuleCat.{u} R) :
     ChainComplex (ModuleCat.{u} R) ℤ :=
   ChainComplex.of M (fun _ ↦ 0) (fun _ ↦ by simp)
+
 /-- Every differential `(zeroDiffChainComplex M).d i j` vanishes. -/
 @[simp, grind =] theorem zeroDiffChainComplex_d (M : ℤ → ModuleCat.{u} R) (i j : ℤ) :
     (zeroDiffChainComplex M).d i j = 0 := by
   by_cases h : i = j + 1
   · subst h; exact ChainComplex.of_d M (fun _ ↦ 0) j
   · exact ChainComplex.of_d_ne M (fun _ ↦ 0) h
+
 /-- Canonical `R`-linear isomorphism `H_k(C) ≃ₗ[R] C_k` when adjacent differentials vanish. -/
 @[expose] noncomputable def homologyEquivOfZeroDiff (C : ChainComplex (ModuleCat.{u} R) ℤ)
     (k : ℤ) (h_in : C.d (k + 1) k = 0) (h_out : C.d k (k - 1) = 0) :
     ↥(C.homology k) ≃ₗ[R] ↥(C.X k) :=
   ((C.isoHomologyπ (k + 1) k (ChainComplex.prev ℤ k) h_in).symm ≪≫
     C.iCyclesIso k (k - 1) (ChainComplex.next ℤ k) h_out).toLinearEquiv
+
 /-- Explicit definition of `homologyEquivOfZeroDiff` from `isoHomologyπ` and `iCyclesIso`. -/
 theorem homologyEquivOfZeroDiff_def (C : ChainComplex (ModuleCat.{u} R) ℤ) (k : ℤ)
     (h_in : C.d (k + 1) k = 0) (h_out : C.d k (k - 1) = 0) :
@@ -980,10 +1038,12 @@ theorem homologyEquivOfZeroDiff_def (C : ChainComplex (ModuleCat.{u} R) ℤ) (k 
 @[expose] instance instIsIsoEilenbergMacLaneBondingMap (M : ℤ → ModuleCat.{u} R) (n : ℕ)
     (k : ℤ) : IsIso ((eilenbergMacLane M).bondingMap n k) := by
   dsimp [eilenbergMacLane]; infer_instance
+
 /-- Every graded Eilenberg–Mac Lane chain spectrum `H(M)` is `Ω`-fibrant. -/
 instance instIsOmegaFibrantEilenbergMacLane (M : ℤ → ModuleCat.{u} R) :
     (eilenbergMacLane M).IsOmegaFibrant :=
   isOmegaFibrant_of_isIso_bondingMap (eilenbergMacLane M)
+
 /-- Canonical `R`-linear isomorphism `π_t^{\mathrm{st}}(H(M)) ≃ₗ[R] M t` for every `t : ℤ`. -/
 @[expose] noncomputable def eilenbergMacLaneStableHomologyEquiv (M : ℤ → ModuleCat.{u} R)
     (t : ℤ) : (eilenbergMacLane M).stableHomology t ≃ₗ[R] ↥(M t) :=
@@ -991,6 +1051,7 @@ instance instIsOmegaFibrantEilenbergMacLane (M : ℤ → ModuleCat.{u} R) :
     homologyEquivOfZeroDiff ((eilenbergMacLane M).level 0) t
       (zeroDiffChainComplex_d _ _ _) (zeroDiffChainComplex_d _ _ _) ≪≫ₗ
     (eqToIso (by congr 1; omega : M (t - (0 : ℕ)) = M t)).toLinearEquiv
+
 /-- Explicit composite formula for `eilenbergMacLaneStableHomologyEquiv`. -/
 theorem eilenbergMacLaneStableHomologyEquiv_def (M : ℤ → ModuleCat.{u} R) (t : ℤ) :
     eilenbergMacLaneStableHomologyEquiv M t =
@@ -1023,6 +1084,7 @@ variable (R : Type u) [CommRing R]
 /-- Constant graded Eilenberg–Mac Lane chain spectrum `H(R)` with `M_t = R` in every stem `t`. -/
 @[expose] def constChainSpectrum : ChainSpectrum.{u} R :=
   eilenbergMacLane fun _ ↦ ModuleCat.of R R
+
 /-- Definition of `constChainSpectrum R` via `eilenbergMacLane`. -/
 theorem constChainSpectrum_def :
     constChainSpectrum R = eilenbergMacLane fun _ ↦ ModuleCat.of R R := rfl
@@ -1038,10 +1100,12 @@ theorem constChainSpectrum_def :
 /-- `constChainSpectrum R` is `Ω`-fibrant over every commutative ring `R`. -/
 instance instIsOmegaFibrantConstChainSpectrum : (constChainSpectrum R).IsOmegaFibrant :=
   inferInstanceAs ((eilenbergMacLane fun _ ↦ ModuleCat.of R R).IsOmegaFibrant)
+
 /-- Canonical `R`-linear isomorphism `π_t^{\mathrm{st}}(constChainSpectrum R) ≃ₗ[R] R`. -/
 @[expose] noncomputable def constChainSpectrumStableHomologyEquiv (t : ℤ) :
     (constChainSpectrum R).stableHomology t ≃ₗ[R] R :=
   eilenbergMacLaneStableHomologyEquiv (fun _ ↦ ModuleCat.of R R) t
+
 /-- Explicit definition of `constChainSpectrumStableHomologyEquiv` via `eilenbergMacLane`. -/
 theorem constChainSpectrumStableHomologyEquiv_def (t : ℤ) :
     constChainSpectrumStableHomologyEquiv R t =
@@ -1062,6 +1126,7 @@ theorem constChainSpectrumStableHomologyEquiv_def (t : ℤ) :
 instance instNontrivialConstChainSpectrumStableHomology [Nontrivial R] (t : ℤ) :
     Nontrivial ((constChainSpectrum R).stableHomology t) :=
   (constChainSpectrumStableHomologyEquiv R t).toEquiv.nontrivial
+
 /-- Sequential chain spectrum with constant `R` levels and zero bonding maps. -/
 @[expose] def zeroBondingConstChainSpectrum : ChainSpectrum.{u} R where
   level _ := zeroDiffChainComplex fun _ ↦ ModuleCat.of R R
@@ -1089,6 +1154,7 @@ instance instNontrivialConstChainSpectrumStableHomology [Nontrivial R] (t : ℤ)
     rw [homologyBondingCatMap_def, hsc, ShortComplex.homologyMap_zero, Limits.zero_comp,
       Limits.comp_zero]
   rw [homologyBondingMap_def, hcat]; rfl
+
 /-- Over `[Nontrivial R]`, `zeroBondingConstChainSpectrum R` is not `Ω`-fibrant. -/
 theorem not_isOmegaFibrant_zeroBondingConstChainSpectrum [Nontrivial R] :
     ¬ (zeroBondingConstChainSpectrum R).IsOmegaFibrant := by
@@ -1100,6 +1166,7 @@ theorem not_isOmegaFibrant_zeroBondingConstChainSpectrum [Nontrivial R] :
       (zeroDiffChainComplex_d _ _ _) (zeroDiffChainComplex_d _ _ _)).toEquiv.nontrivial
   obtain ⟨x, hx⟩ := exists_ne (0 : ↥(((zeroBondingConstChainSpectrum R).level 0).homology 0))
   exact hx (hbij.1 rfl)
+
 /-- Over `[Nontrivial R]`, `0` on `constChainSpectrum R` is not a stable weak equivalence. -/
 theorem not_stableWeakEquivalences_zero_constChainSpectrum [Nontrivial R] :
     ¬ stableWeakEquivalences R (0 : constChainSpectrum R ⟶ constChainSpectrum R) := by

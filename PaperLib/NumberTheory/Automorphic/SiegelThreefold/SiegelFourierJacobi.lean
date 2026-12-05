@@ -682,7 +682,9 @@ def fjExpSwapMat (T : HalfIntSym2Pos) : HalfIntSym2Pos :=
   HalfIntSym2Pos.mk T.m T.r T.n (by linarith [T.r_sq_le])
 
 @[simp] theorem fjExp_swapMat_n (T : HalfIntSym2Pos) : (fjExpSwapMat T).n = T.m := rfl
+
 @[simp] theorem fjExp_swapMat_r (T : HalfIntSym2Pos) : (fjExpSwapMat T).r = T.r := rfl
+
 @[simp] theorem fjExp_swapMat_m (T : HalfIntSym2Pos) : (fjExpSwapMat T).m = T.n := rfl
 
 /-- `fjExpSwapMat` is an involution preserving discriminant, positive definiteness, and addition. -/

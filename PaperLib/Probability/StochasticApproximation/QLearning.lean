@@ -1197,9 +1197,12 @@ private lemma measurable_boolCoord_filtration {k j : ℕ} (hj : j ≤ 4 * k + 1)
     (le_biSup boolCoordMeas (show j ∈ Set.Iic (4 * k + 1) from hj)) le_rfl
 
 private def boolSProc (k : ℕ) (ω : ℕ → Bool) : Bool := ω (4 * k)
+
 private def boolAProc (k : ℕ) (ω : ℕ → Bool) : Bool := ω (4 * k + 1)
+
 private noncomputable def boolCostProc (k : ℕ) (ω : ℕ → Bool) : ℝ :=
   boolQLearningCost (boolSProc k ω) (boolAProc k ω) + if ω (4 * k + 2) then 1 / 4 else -(1 / 4)
+
 private def boolNextStateProc (k : ℕ) (ω : ℕ → Bool) : Bool :=
   if boolAProc k ω then ω (4 * k + 3) else boolSProc k ω
 

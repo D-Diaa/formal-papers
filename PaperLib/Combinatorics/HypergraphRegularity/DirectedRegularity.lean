@@ -38,6 +38,7 @@ private lemma l1 {P : Finpartition (univ : Finset V)}
    rw [sub_lt_iff_lt_add, div_lt_iff₀ h2]
    nlinarith
   exact ⟨h8.le.trans h7, h5.trans (by linarith)⟩
+
 private lemma l2 (G : SimpleGraph V) [DecidableRel G.Adj]
   {P : Finpartition (univ : Finset V)} (hP : P.IsEquipartition) (hd : 0 < #P.parts)
   (hg : #P.parts ≤ Fintype.card V) :
@@ -93,6 +94,7 @@ private lemma l2 (G : SimpleGraph V) [DecidableRel G.Adj]
      simpa [k, sq] using (Nat.cast_le (α := ℝ).mpr h8)
     exact mul_le_mul_of_nonneg_right h4 (by positivity)
   _ = 3 * k / n := by field_simp
+
 private lemma l3 (G : SimpleGraph V) [DecidableRel G.Adj]
   {P : Finpartition (univ : Finset V)} (hP : P.IsEquipartition) (h3 : 0 < #P.parts)
   (h5 : #P.parts ≤ Fintype.card V) :
@@ -118,6 +120,7 @@ private lemma l3 (G : SimpleGraph V) [DecidableRel G.Adj]
    nlinarith
   exact h1.trans h4
  exact ⟨by linarith, by linarith⟩
+
 private lemma l4 (k : ℕ) : k ≤ 4 ^ k := by
  induction k with
  | zero => simp
@@ -125,6 +128,7 @@ private lemma l4 (k : ℕ) : k ≤ 4 ^ k := by
    have h1 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by omega)
    rw [pow_succ]
    omega
+
 private lemma l5 {i j : ℕ} (h1 : i ≤ j) (k : ℕ) :
   stepBound^[i] k ≤ stepBound^[j] k := by
  induction h1 with
@@ -132,6 +136,7 @@ private lemma l5 {i j : ℕ} (h1 : i ≤ j) (k : ℕ) :
  | step _ ih =>
    rw [Function.iterate_succ_apply']
    exact ih.trans (le_stepBound _)
+
 private lemma l6 {G₁ G₂ : SimpleGraph V}
   [DecidableRel G₁.Adj] [DecidableRel G₂.Adj]
   {P : Finpartition (univ : Finset V)} (hP : P.IsEquipartition) {ε : ℝ}
@@ -187,6 +192,7 @@ private lemma l6 {G₁ G₂ : SimpleGraph V}
   (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
    (by exact_mod_cast (h1 ▸ le_stepBound #P.parts)) (by norm_num)) ha.le).trans hd
  exact ⟨h7, h8, h1, by linarith [pow_pos h4 5]⟩
+
 private lemma l7 (G₁ G₂ : SimpleGraph V)
   [DecidableRel G₁.Adj] [DecidableRel G₂.Adj]
   {P₀ : Finpartition (univ : Finset V)} (hg : P₀.IsEquipartition) {ε : ℝ}
@@ -270,26 +276,34 @@ variable {V : Type*}
 /-- Directed arc count from `A` to `B`. -/
 def dirArcCount (D : Digraph V) [DecidableRel D.Adj] (A B : Finset V) : ℕ :=
  #((A ×ˢ B).filter fun p ↦ D.Adj p.1 p.2)
+
 /-- Directed arc density from `A` to `B`. -/
 noncomputable def dirDensity (D : Digraph V) [DecidableRel D.Adj] (A B : Finset V) : ℝ :=
  (dirArcCount D A B : ℝ) / ((#A : ℝ) * (#B : ℝ))
+
 /-- `ε`-regularity of directed arcs from `A` to `B`. -/
 def DirUniform (D : Digraph V) [DecidableRel D.Adj] (ε : ℝ) (A B : Finset V) : Prop :=
  ∀ ⦃A' : Finset V⦄, A' ⊆ A → ∀ ⦃B' : Finset V⦄, B' ⊆ B → (#A : ℝ) * ε ≤ (#A' : ℝ) →
   (#B : ℝ) * ε ≤ (#B' : ℝ) → |dirDensity D A' B' - dirDensity D A B| < ε
+
 @[simp] theorem dirArcCount_empty_left (D : Digraph V) [DecidableRel D.Adj] (B : Finset V) :
   dirArcCount D ∅ B = 0 := by simp [dirArcCount]
+
 @[simp] theorem dirDensity_empty_left (D : Digraph V) [DecidableRel D.Adj] (B : Finset V) :
   dirDensity D ∅ B = 0 := by simp [dirDensity]
+
 theorem dirArcCount_eq_sum_out (D : Digraph V) [DecidableRel D.Adj] (A B : Finset V) :
   dirArcCount D A B = ∑ u ∈ A, #(B.filter fun w ↦ D.Adj u w) := by
  simp only [dirArcCount, card_filter, sum_product]
+
 theorem dirArcCount_eq_sum_in (D : Digraph V) [DecidableRel D.Adj] (A B : Finset V) :
   dirArcCount D A B = ∑ w ∈ B, #(A.filter fun u ↦ D.Adj u w) := by
  simp only [dirArcCount, card_filter, sum_product_right]
+
 theorem dirArcCount_le_mul (D : Digraph V) [DecidableRel D.Adj] (A B : Finset V) :
   (dirArcCount D A B : ℝ) ≤ (#A : ℝ) * (#B : ℝ) := by
  exact_mod_cast (card_filter_le _ _).trans_eq (card_product A B)
+
 theorem dirArcCount_le_mul_of_dirDensity_lt (D : Digraph V) [DecidableRel D.Adj]
   {d : ℝ} (A B : Finset V) (hlt : dirDensity D A B < d) :
   (dirArcCount D A B : ℝ) ≤ d * (#A : ℝ) * (#B : ℝ) := by
@@ -300,6 +314,7 @@ theorem dirArcCount_le_mul_of_dirDensity_lt (D : Digraph V) [DecidableRel D.Adj]
  ·have h1 : 0 < (#A : ℝ) * (#B : ℝ) := lt_of_le_of_ne (by positivity) (Ne.symm h0)
   unfold dirDensity at hlt
   linarith [(div_lt_iff₀ h1).mp hlt]
+
 private lemma l8 (D : Digraph V) [DecidableRel D.Adj]
   (G : SimpleGraph V) [DecidableRel G.Adj] {A B : Finset V}
   (h1 : ∀ u ∈ A, ∀ w ∈ B, G.Adj u w ↔ D.Adj u w) :
@@ -308,12 +323,14 @@ private lemma l8 (D : Digraph V) [DecidableRel D.Adj]
  simp only [mem_filter, mem_product, SimpleGraph.mem_interedges_iff]
  exact ⟨fun ⟨⟨hu, hw⟩, h⟩ ↦ ⟨hu, hw, (h1 u hu w hw).mpr h⟩,
   fun ⟨hu, hw, h⟩ ↦ ⟨⟨hu, hw⟩, (h1 u hu w hw).mp h⟩⟩
+
 private lemma l9 (D : Digraph V) [DecidableRel D.Adj]
   (G : SimpleGraph V) [DecidableRel G.Adj] {A B : Finset V}
   (h1 : ∀ u ∈ A, ∀ w ∈ B, G.Adj u w ↔ D.Adj u w) :
   dirDensity D A B = (G.edgeDensity A B : ℝ) := by
  unfold dirDensity; rw [l8 D G h1]
  simp only [SimpleGraph.edgeDensity, Rel.edgeDensity]; push_cast; rfl
+
 private lemma l10 (D : Digraph V) [DecidableRel D.Adj]
   (G : SimpleGraph V) [DecidableRel G.Adj] {ε : ℝ} {A B : Finset V}
   (h1 : ∀ u ∈ A, ∀ w ∈ B, G.Adj u w ↔ D.Adj u w) :
@@ -329,8 +346,10 @@ private def l11 (n t₀ i : ℕ) : ℕ :=
  let q := n / t₀
  let r := n % t₀
  if i ≤ r then i * (q + 1) else r * (q + 1) + (i - r) * q
+
 private lemma l12 (n t₀ : ℕ) : l11 n t₀ 0 = 0 := by
  simp [l11]
+
 private lemma l13 (n t₀ : ℕ) (ht : 0 < t₀) :
   l11 n t₀ t₀ = n := by
  unfold l11
@@ -341,6 +360,7 @@ private lemma l13 (n t₀ : ℕ) (ht : 0 < t₀) :
  have : n % t₀ * (n / t₀ + 1) + (t₀ - n % t₀) * (n / t₀) = t₀ * (n / t₀) + n % t₀ := by
   zify [hr.le]; ring
  omega
+
 private lemma l14 (n t₀ i : ℕ) :
   l11 n t₀ (i + 1) =
    l11 n t₀ i + (if i < n % t₀ then n / t₀ + 1 else n / t₀) := by
@@ -359,6 +379,7 @@ private lemma l14 (n t₀ i : ℕ) :
    simp only [h3, h1, h2, ↓reduceIte]
    zify [h5, (show n % t₀ ≤ i + 1 by omega)]
    ring
+
 private lemma l15 (n t₀ : ℕ) : Monotone (l11 n t₀) := by
  intro a b hab
  induction hab with
@@ -481,14 +502,17 @@ private lemma l16 (e : V ≃ Fin (Fintype.card V))
   have h1 := (mem_filter.mp hu).2.1
   have h2 := (mem_filter.mp hw).2.2
   exact Fin.lt_def.mpr (by omega)
+
 private def l17 (D : Digraph V) (e : V ≃ Fin (Fintype.card V)) : SimpleGraph V where
  Adj u v := (e u < e v ∧ D.Adj u v) ∨ (e v < e u ∧ D.Adj v u)
  symm := ⟨fun _ _ h ↦ h.symm⟩
  loopless := ⟨fun _ h ↦ by rcases h with ⟨h, _⟩ | ⟨h, _⟩ <;> exact lt_irrefl _ h⟩
+
 private def l18 (D : Digraph V) (e : V ≃ Fin (Fintype.card V)) : SimpleGraph V where
  Adj u v := (e u < e v ∧ D.Adj v u) ∨ (e v < e u ∧ D.Adj u v)
  symm := ⟨fun _ _ h ↦ h.symm⟩
  loopless := ⟨fun _ h ↦ by rcases h with ⟨h, _⟩ | ⟨h, _⟩ <;> exact lt_irrefl _ h⟩
+
 private lemma l19 {P P₀ : Finpartition (univ : Finset V)}
   (ha : P ≤ P₀) (hP : P.IsEquipartition) (hb : P₀.IsEquipartition)
   (hd : 0 < #P₀.parts) (h2 : 0 < #P.parts)
@@ -526,6 +550,7 @@ private lemma l19 {P P₀ : Finpartition (univ : Finset V)}
    _ = 4 * #P.parts * Fintype.card V := by ring
  rw [le_div_iff₀ (Nat.cast_pos.mpr hd)]
  exact_mod_cast h6
+
 theorem directed_szemeredi_regularity (D : Digraph V) [DecidableRel D.Adj]
   {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) {t₀ : ℕ} (ht₇ : 7 ≤ t₀)
   (ht_eps : 4 / (ε / 4) ≤ (t₀ : ℝ)) (ht200 : 200 / (ε / 4) ^ 5 ≤ (t₀ : ℝ))
@@ -683,6 +708,7 @@ private lemma l20 {V : Type*} (D : Digraph V) [DecidableRel D.Adj]
   linarith
  have h7 := abs_lt.mp h3
  linarith
+
 theorem exists_regular_cycle_path {V : Type*} [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
   {s m : ℕ} (hs : 2 ≤ s) {ε d : ℝ} (hε0 : 0 < ε) (h4εd : 4 * ε ≤ d) (hd1 : d ≤ 1)
   (h4εdm : 4 * ε / d ≤ 1 / 2) (hm_big : 10 / ε ≤ (m : ℝ))
@@ -945,6 +971,7 @@ theorem exists_regular_cycle_path {V : Type*} [DecidableEq V] (D : Digraph V) [D
   _ ≤ (s : ℝ) * ((5 * ε / d) * (m : ℝ)) := mul_le_mul_of_nonneg_left hU (Nat.cast_nonneg _)
   _ = (5 * ε / d) * ((s : ℝ) * (m : ℝ)) := by ring
   _ ≤ (5 * ε / d) * (#(univ.biUnion W) : ℝ) := mul_le_mul_of_nonneg_left hB (by positivity)
+
 theorem exists_perm_cycle_decomp {α : Type*} [Fintype α]
   (π : Equiv.Perm α) (hfix : ∀ x : α, π x ≠ x) :
   ∃ (cycles : List (Σ s : ℕ, Fin s → α)), cycles.length ≤ Fintype.card α / 2 ∧

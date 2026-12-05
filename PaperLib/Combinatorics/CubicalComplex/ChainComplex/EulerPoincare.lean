@@ -48,6 +48,7 @@ theorem bettiNumber_eq_zero_of_bound {K : CubicalComplex ι} (D : Type v) [Divis
   have : Subsingleton (K.CubicalChain D n) := inferInstance
   have : Subsingleton (K.CubicalHomology D n) := inferInstance
   rw [bettiNumber_def]; exact Module.finrank_zero_of_subsingleton
+
 private theorem faceCount_eq_bettiNumber_add_finrank_ranges {K : CubicalComplex ι}
     (hK : K.cells.Finite) (D : Type v) [DivisionRing D] (n : ℕ) :
     K.faceCount n = K.bettiNumber D n +
@@ -66,10 +67,12 @@ private theorem faceCount_eq_bettiNumber_add_finrank_ranges {K : CubicalComplex 
   have hquot : Module.finrank D (LinearMap.ker (K.cubicalOutBoundary D n) ⧸ Bsub) =
       K.bettiNumber D n := (K.bettiNumber_def D n).symm
   rw [← finrank_cubicalChain hK D n, ← h1, ← h2, hquot, eB.finrank_eq]; omega
+
 private theorem alternating_sum_telescope (r : ℕ → ℤ) :
     ∀ k : ℕ, ∑ n ∈ Finset.range k, (-1 : ℤ) ^ n * (r (n + 1) + r n) = r 0 - (-1 : ℤ) ^ k * r k
   | 0 => by simp
   | m + 1 => by rw [Finset.sum_range_succ, alternating_sum_telescope r m, pow_succ]; ring
+
 /-- Cubical Euler–Poincaré formula (bounded sum): for a finite cubical complex `K` of dimension
 bounded by `d` and any division ring `D`, `χ(K) = ∑_{n = 0}^d (-1)^n β_n(K; D)`. -/
 theorem eulerChar_eq_sum_bettiNumber {K : CubicalComplex ι} (hK : K.cells.Finite)
@@ -100,6 +103,7 @@ theorem eulerChar_eq_sum_bettiNumber {K : CubicalComplex ι} (hK : K.cells.Finit
           ∑ n ∈ Finset.range (d + 1), (-1 : ℤ) ^ n * (r (n + 1) + r n) := Finset.sum_add_distrib
     _ = ∑ n ∈ Finset.range (d + 1), (-1 : ℤ) ^ n * (K.bettiNumber D n : ℤ) := by
       rw [alternating_sum_telescope r (d + 1), hr0, hrd1, mul_zero, sub_self, add_zero]
+
 /-- Cubical Euler–Poincaré formula (`finsum` form with dimension bound `d`). -/
 theorem eulerChar_eq_finsum_bettiNumber_of_bound {K : CubicalComplex ι} (hK : K.cells.Finite)
     (D : Type v) [DivisionRing D] {d : ℕ} (hd : ∀ c ∈ K, c.dim ≤ d) :
@@ -109,6 +113,7 @@ theorem eulerChar_eq_finsum_bettiNumber_of_bound {K : CubicalComplex ι} (hK : K
   intro n hn; rw [Function.mem_support] at hn; rw [Finset.mem_coe, Finset.mem_range]
   by_contra hnd
   exact hn (by rw [K.bettiNumber_eq_zero_of_bound D hd (by omega), Nat.cast_zero, mul_zero])
+
 /-- Cubical Euler–Poincaré formula (`finsum` form): for any finite cubical complex `K` and any
 division ring `D`, `χ(K) = ∑ᶠ n : ℕ, (-1)^n β_n(K; D)`. -/
 theorem eulerChar_eq_finsum_bettiNumber {K : CubicalComplex ι} (hK : K.cells.Finite)
@@ -124,6 +129,7 @@ def hollowSquareVertex (b₀ b₁ : Bool) :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).DimCell 0 :=
   ⟨Subcube.vertex ![b₀, b₁], mem_cubeBoundary_iff.mpr (lt_of_le_of_ne le_top fun h ↦ by
     have h0 := congrArg (fun c : Subcube (Fin 2) ↦ c 0) h; simp at h0), Subcube.dim_vertex _⟩
+
 /-- The `1`-cell of `∂□(⊤)` on `Fin 2` obtained by fixing coordinate `i` to `b`. -/
 noncomputable def hollowSquareEdge (i : Fin 2) (b : Bool) :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).DimCell 1 :=
@@ -132,12 +138,14 @@ noncomputable def hollowSquareEdge (i : Fin 2) (b : Bool) :
     by have hf := (Subcube.isFiniteDim_of_finite (⊤ : Subcube (Fin 2))).dim_facet_of_mem_freeSet
         (i := i) (by simp) b
        rw [Subcube.dim_top, Fintype.card_fin] at hf; omega⟩
+
 private theorem hollowSquareVertex_surjective
     (v : (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).DimCell 0) :
     v = hollowSquareVertex ((v : Subcube (Fin 2)).lowerVertex 0)
       ((v : Subcube (Fin 2)).lowerVertex 1) := by
   obtain ⟨x, hx⟩ := v.isFiniteDim.dim_eq_zero_iff.mp v.dim_coe
   refine DimCell.ext (Subcube.ext fun i ↦ ?_); fin_cases i <;> simp [hollowSquareVertex, hx]
+
 private theorem hollowSquareEdge_cases
     (e : (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).DimCell 1) :
     e = hollowSquareEdge 1 false ∨ e = hollowSquareEdge 1 true ∨
@@ -171,6 +179,7 @@ private theorem hollowSquareEdge_cases
       cases b₀ <;>
         [exact Or.inr (Or.inr (Or.inl (DimCell.ext hsub)));
          exact Or.inr (Or.inr (Or.inr (DimCell.ext hsub)))]
+
 private theorem hollowSquareEdge_inj {i₁ i₂ : Fin 2} {b₁ b₂ : Bool} :
     hollowSquareEdge i₁ b₁ = hollowSquareEdge i₂ b₂ ↔ i₁ = i₂ ∧ b₁ = b₂ := by
   refine ⟨fun h ↦ ?_, fun ⟨hi, hb⟩ ↦ by rw [hi, hb]⟩
@@ -184,12 +193,14 @@ private theorem hollowSquareEdge_inj {i₁ i₂ : Fin 2} {b₁ b₂ : Bool} :
   · have h1 := congrArg (fun c : Subcube (Fin 2) ↦ c i₁) hsub
     rw [Subcube.facet_apply_self, Subcube.facet_apply_of_ne hi, Subcube.top_apply] at h1
     cases h1
+
 private theorem hollowSquareVertex_inj {a₀ a₁ b₀ b₁ : Bool} :
     hollowSquareVertex a₀ a₁ = hollowSquareVertex b₀ b₁ ↔ a₀ = b₀ ∧ a₁ = b₁ := by
   refine ⟨fun h ↦ ?_, fun ⟨h₀, h₁⟩ ↦ by rw [h₀, h₁]⟩
   have h0 : some a₀ = some b₀ := congrArg (fun c ↦ c.subcube 0) h
   have h1 : some a₁ = some b₁ := congrArg (fun c ↦ c.subcube 1) h
   exact ⟨Option.some.inj h0, Option.some.inj h1⟩
+
 private theorem cubicalBoundaryCell_singleton {K : CubicalComplex (Fin 2)} (R : Type v) [Ring R]
     (e : K.DimCell 1) (j : Fin 2) (hff : e.isFiniteDim.freeFinset = {j}) :
     K.cubicalBoundaryCell R e =
@@ -201,6 +212,7 @@ private theorem cubicalBoundaryCell_singleton {K : CubicalComplex (Fin 2)} (R : 
   dsimp only
   rw [show coordPos e.isFiniteDim.freeFinset j = 0 by rw [hff, coordPos_singleton_self],
     pow_zero, one_smul]
+
 private theorem cubicalBoundaryCell_edge_one (R : Type v) [Ring R] (b₁ : Bool) :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).cubicalBoundaryCell R
       (hollowSquareEdge 1 b₁) =
@@ -219,6 +231,7 @@ private theorem cubicalBoundaryCell_edge_one (R : Type v) [Ring R] (b₁ : Bool)
   · exact Subcube.facet_apply_self _ 0 false
   · exact (Subcube.facet_apply_of_ne (by decide : (1 : Fin 2) ≠ 0) false).trans
       (Subcube.facet_apply_self ⊤ 1 b₁)
+
 private theorem cubicalBoundaryCell_edge_zero (R : Type v) [Ring R] (b₀ : Bool) :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).cubicalBoundaryCell R
       (hollowSquareEdge 0 b₀) =
@@ -237,16 +250,19 @@ private theorem cubicalBoundaryCell_edge_zero (R : Type v) [Ring R] (b₀ : Bool
   · exact (Subcube.facet_apply_of_ne (by decide : (0 : Fin 2) ≠ 1) false).trans
       (Subcube.facet_apply_self ⊤ 0 b₀)
   · exact Subcube.facet_apply_self _ 1 false
+
 /-- Fundamental `1`-cycle `[(*, 0)] + [(1, *)] - [(*, 1)] - [(0, *)]` of `∂□(⊤)` on `Fin 2`. -/
 noncomputable def hollowSquareCycle (R : Type v) [Ring R] :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).CubicalChain R 1 :=
   Finsupp.single (hollowSquareEdge 1 false) 1 + Finsupp.single (hollowSquareEdge 0 true) 1 -
     Finsupp.single (hollowSquareEdge 1 true) 1 - Finsupp.single (hollowSquareEdge 0 false) 1
+
 private theorem cubicalBoundary_hollowSquareCycle (R : Type v) [Ring R] :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).cubicalBoundary R 0
       (hollowSquareCycle R) = 0 := by
   simp only [hollowSquareCycle, map_sub, map_add, cubicalBoundary_single, one_smul,
     cubicalBoundaryCell_edge_one, cubicalBoundaryCell_edge_zero]; abel
+
 private theorem eval_four_vertices {R : Type v} [Ring R] (a₀₀ a₁₀ a₀₁ a₁₁ : R) (b₀ b₁ : Bool) :
     (Finsupp.single (hollowSquareVertex false false) a₀₀ +
       Finsupp.single (hollowSquareVertex true false) a₁₀ +
@@ -255,6 +271,7 @@ private theorem eval_four_vertices {R : Type v} [Ring R] (a₀₀ a₁₀ a₀�
     match b₀, b₁ with
     | false, false => a₀₀ | true, false => a₁₀ | false, true => a₀₁ | true, true => a₁₁ := by
   cases b₀ <;> cases b₁ <;> simp [hollowSquareVertex_inj]
+
 private theorem eval_four_edges {R : Type v} [Ring R] (r₁ r₂ r₃ r₄ : R) (i : Fin 2) (b : Bool) :
     (Finsupp.single (hollowSquareEdge 1 false) r₁ +
       Finsupp.single (hollowSquareEdge 0 true) r₂ +
@@ -262,6 +279,7 @@ private theorem eval_four_edges {R : Type v} [Ring R] (r₁ r₂ r₃ r₄ : R) 
       Finsupp.single (hollowSquareEdge 0 false) r₄) (hollowSquareEdge i b) =
     if i = 1 then (if b then r₃ else r₁) else (if b then r₂ else r₄) := by
   fin_cases i <;> cases b <;> simp [hollowSquareEdge_inj]
+
 /-- `R`-linear isomorphism `ker ∂_0 ≃ₗ[R] R` on `1`-chains of `∂□(⊤)` on `Fin 2`. -/
 noncomputable def hollowSquareKerOneEquiv (R : Type v) [Ring R] :
     (LinearMap.ker
@@ -318,6 +336,7 @@ noncomputable def hollowSquareKerOneEquiv (R : Type v) [Ring R] :
   right_inv r := by dsimp only [hollowSquareCycle]; simp [hollowSquareEdge_inj]
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Explicit `R`-linear isomorphism `H_1(∂□(⊤); R) ≃ₗ[R] R` for the hollow square on `Fin 2` over
 any associative unital ring `R`, evaluating `1`-cycles at the bottom edge `(*, 0)`. -/
 noncomputable def hollowSquareHomologyOneEquiv (R : Type v) [Ring R] :
@@ -336,6 +355,7 @@ noncomputable def hollowSquareHomologyOneEquiv (R : Type v) [Ring R] :
     exact (Submodule.mem_bot R).mpr (Subtype.ext hw.symm)
   (Submodule.Quotient.equiv _ ⊥ (hollowSquareKerOneEquiv R)
     (by rw [hbot, Submodule.map_bot])).trans (Submodule.quotEquivOfEqBot ⊥ rfl)
+
 /-- Exactness `im ∂_0 = ker ε` on `0`-chains of the hollow square `∂□(⊤)` on `Fin 2`. -/
 theorem range_cubicalBoundary_zero_hollowSquare (R : Type v) [Ring R] :
     LinearMap.range
@@ -370,6 +390,7 @@ theorem range_cubicalBoundary_zero_hollowSquare (R : Type v) [Ring R] :
     eq_neg_of_add_eq_zero_left (by rw [← hα]; abel)
   conv_rhs => rw [hα_decomp, h00]
   simp only [Finsupp.single_neg, Finsupp.single_add]; abel
+
 /-- Explicit `R`-linear isomorphism `H_0(∂□(⊤); R) ≃ₗ[R] R` for the hollow square on `Fin 2` over
 any associative unital ring `R`, induced by `augmentation`. -/
 noncomputable def hollowSquareHomologyZeroEquiv (R : Type v) [Ring R] :
@@ -377,16 +398,19 @@ noncomputable def hollowSquareHomologyZeroEquiv (R : Type v) [Ring R] :
       ≃ₗ[R] R :=
   homologyZeroEquivOfRangeEqKerAugmentation R (hollowSquareVertex false false)
     (range_cubicalBoundary_zero_hollowSquare R)
+
 /-- Over any division ring `D`, the hollow square `∂□(⊤)` on `Fin 2` has `β_0 = 1`. -/
 @[simp, grind =]
 theorem bettiNumber_hollowSquare_zero (D : Type v) [DivisionRing D] :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).bettiNumber D 0 = 1 := by
   rw [bettiNumber_def, (hollowSquareHomologyZeroEquiv D).finrank_eq, Module.finrank_self]
+
 /-- Over any division ring `D`, the hollow square `∂□(⊤)` on `Fin 2` has `β_1 = 1`. -/
 @[simp, grind =]
 theorem bettiNumber_hollowSquare_one (D : Type v) [DivisionRing D] :
     (cubeBoundary (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).bettiNumber D 1 = 1 := by
   rw [bettiNumber_def, (hollowSquareHomologyOneEquiv D).finrank_eq, Module.finrank_self]
+
 /-- Over any division ring `D`, the solid square `□(⊤)` on `Fin 2` has `β_1 = 0`. -/
 @[simp, grind =]
 theorem bettiNumber_solidSquare_one (D : Type v) [DivisionRing D] :
@@ -395,11 +419,13 @@ theorem bettiNumber_solidSquare_one (D : Type v) [DivisionRing D] :
       ((cube (⊤ : Subcube (Fin 2)) (Subcube.isFiniteDim_of_finite ⊤)).CubicalHomology D 1) :=
     subsingleton_cubicalHomology_cube_succ ⊤ (Subcube.isFiniteDim_of_finite ⊤) D 0
   rw [bettiNumber_def]; exact Module.finrank_zero_of_subsingleton
+
 /-- Non-vacuity witness on `Fin 2`: there exists a cubical complex on `Fin 2` with positive first
 Betti number over `D` (namely the hollow square `∂□(⊤)`). -/
 theorem exists_bettiNumber_one_pos_fin_two (D : Type v) [DivisionRing D] :
     ∃ K : CubicalComplex (Fin 2), 0 < K.bettiNumber D 1 :=
   ⟨cubeBoundary ⊤ (Subcube.isFiniteDim_of_finite ⊤), by simp⟩
+
 /-- Non-tautology witness on `Fin 2`: there exists a nonempty cubical complex on `Fin 2` with
 vanishing first Betti number over `D` (namely the solid square `□(⊤)`). -/
 theorem exists_bettiNumber_one_eq_zero_fin_two (D : Type v) [DivisionRing D] :

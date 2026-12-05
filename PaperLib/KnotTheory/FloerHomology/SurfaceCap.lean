@@ -57,11 +57,15 @@ open scoped ContDiff Manifold InnerProductSpace
 namespace TauCeti
 
 private abbrev E1 := EuclideanSpace ℝ (Fin 1)
+
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private local instance : Fact (finrank ℝ E2 = 2) := ⟨finrank_euclideanSpace_fin⟩
+
 private local instance : Fact (finrank ℝ E3 = 2 + 1) := ⟨finrank_euclideanSpace_fin⟩
+
 private local instance : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
 
 /-! ### Section 1: Euclidean, annulus, radial squash, and hemisphere helpers -/

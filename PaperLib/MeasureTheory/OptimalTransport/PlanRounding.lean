@@ -70,6 +70,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-- The unregularized discrete optimal transport cost `⟨C, P⟩ = ∑ i, ∑ j, C i j * P i j` of a
 plan matrix `P` against a cost matrix `C`. -/
 def unregularizedTransportCost (C P : Matrix ι κ ℝ) : ℝ := ∑ i, ∑ j, C i j * P i j
+
 theorem unregularizedTransportCost_def (C P : Matrix ι κ ℝ) :
     C.unregularizedTransportCost P = ∑ i, ∑ j, C i j * P i j := rfl
 
@@ -77,8 +78,10 @@ theorem unregularizedTransportCost_def (C P : Matrix ι κ ℝ) :
 `⟪C, P⟫_ℝ`. -/
 theorem unregularizedTransportCost_eq_inner (C P : Matrix ι κ ℝ) :
     C.unregularizedTransportCost P = ⟪C, P⟫_ℝ := (frobenius_real_inner_eq_sum_mul C P).symm
+
 @[simp, grind =] theorem unregularizedTransportCost_zero_left (P : Matrix ι κ ℝ) :
     (0 : Matrix ι κ ℝ).unregularizedTransportCost P = 0 := by simp [unregularizedTransportCost_def]
+
 @[simp, grind =] theorem unregularizedTransportCost_zero_right (C : Matrix ι κ ℝ) :
     C.unregularizedTransportCost 0 = 0 := by simp [unregularizedTransportCost_def]
 
@@ -105,6 +108,7 @@ theorem unregularizedTransportCost_smul (C : Matrix ι κ ℝ) (a : ℝ) (P : Ma
     C.unregularizedTransportCost (a • P) = a * C.unregularizedTransportCost P := by
   simp only [unregularizedTransportCost_def, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem unregularizedTransportCost_transpose (C P : Matrix ι κ ℝ) :
     Cᵀ.unregularizedTransportCost Pᵀ = C.unregularizedTransportCost P := by
   simp only [unregularizedTransportCost_def, transpose_apply]; exact Finset.sum_comm
@@ -137,6 +141,7 @@ theorem unregularizedTransportCost_toRealFun (C : Matrix ι κ ℝ) {μ : PMF ι
 and column potential `g` against marginals `r` and `c`. -/
 def unregularizedDualValue (r : ι → ℝ) (c : κ → ℝ) (f : ι → ℝ) (g : κ → ℝ) : ℝ :=
   ∑ i, r i * f i + ∑ j, c j * g j
+
 theorem unregularizedDualValue_def (r : ι → ℝ) (c : κ → ℝ) (f : ι → ℝ) (g : κ → ℝ) :
     unregularizedDualValue r c f g = ∑ i, r i * f i + ∑ j, c j * g j := rfl
 
@@ -161,9 +166,11 @@ theorem unregularizedDualValue_toReal_eq_finiteDualValue (μ : PMF ι) (ν : PMF
 discrete optimal transport problem. -/
 def unregularizedTransportValue (C : Matrix ι κ ℝ) (r : ι → ℝ) (c : κ → ℝ) : ℝ :=
   sInf (C.unregularizedTransportCost '' transportPolytope r c)
+
 theorem unregularizedTransportValue_def (C : Matrix ι κ ℝ) (r : ι → ℝ) (c : κ → ℝ) :
     C.unregularizedTransportValue r c =
       sInf (C.unregularizedTransportCost '' transportPolytope r c) := rfl
+
 private theorem transportPolytope_eq_setOf (r : ι → ℝ) (c : κ → ℝ) :
     transportPolytope r c = {P : Matrix ι κ ℝ | (∀ i j, 0 ≤ P i j) ∧ HasMarginals P r c} := by
   ext P; exact mem_transportPolytope
@@ -172,6 +179,7 @@ private theorem transportPolytope_eq_setOf (r : ι → ℝ) (c : κ → ℝ) :
 theorem isCompact_transportPolytope (r : ι → ℝ) (c : κ → ℝ) :
     IsCompact (transportPolytope r c) := by
   rw [transportPolytope_eq_setOf]; exact isCompact_setOf_nonneg_hasMarginals r c
+
 /-- The transport polytope `Matrix.transportPolytope r c` is convex in `Matrix ι κ ℝ`. -/
 theorem convex_transportPolytope (r : ι → ℝ) (c : κ → ℝ) : Convex ℝ (transportPolytope r c) := by
   rw [transportPolytope_eq_setOf]; exact convex_setOf_nonneg_hasMarginals r c
@@ -372,12 +380,14 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι] [Nonempty κ]
 /-- Maximum entry `max_{i, j} C i j` of a real matrix on a nonempty finite grid. -/
 def maxEntry (C : Matrix ι κ ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun p : ι × κ ↦ C p.1 p.2
+
 theorem maxEntry_def (C : Matrix ι κ ℝ) :
     C.maxEntry = Finset.univ.sup' Finset.univ_nonempty fun p : ι × κ ↦ C p.1 p.2 := rfl
 
 /-- Minimum entry `min_{i, j} C i j` of a real matrix on a nonempty finite grid. -/
 def minEntry (C : Matrix ι κ ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun p : ι × κ ↦ C p.1 p.2
+
 theorem minEntry_def (C : Matrix ι κ ℝ) :
     C.minEntry = Finset.univ.inf' Finset.univ_nonempty fun p : ι × κ ↦ C p.1 p.2 := rfl
 
@@ -386,45 +396,57 @@ grid. -/
 def osc (C : Matrix ι κ ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun p : ι × κ ↦ C p.1 p.2) -
     Finset.univ.inf' Finset.univ_nonempty (fun p : ι × κ ↦ C p.1 p.2)
+
 theorem osc_def (C : Matrix ι κ ℝ) :
     C.osc = Finset.univ.sup' Finset.univ_nonempty (fun p : ι × κ ↦ C p.1 p.2) -
       Finset.univ.inf' Finset.univ_nonempty (fun p : ι × κ ↦ C p.1 p.2) := rfl
+
 theorem osc_eq_maxEntry_sub_minEntry (C : Matrix ι κ ℝ) : C.osc = C.maxEntry - C.minEntry := rfl
+
 /-- Every entry of `C` is at most `C.maxEntry`. -/
 theorem le_max_entry (C : Matrix ι κ ℝ) (i : ι) (j : κ) : C i j ≤ C.maxEntry :=
   Finset.le_sup' (f := fun p : ι × κ ↦ C p.1 p.2) (Finset.mem_univ (i, j))
+
 /-- Every entry of `C` is at least `C.minEntry`. -/
 theorem min_entry_le (C : Matrix ι κ ℝ) (i : ι) (j : κ) : C.minEntry ≤ C i j :=
   Finset.inf'_le (f := fun p : ι × κ ↦ C p.1 p.2) (Finset.mem_univ (i, j))
+
 /-- Any pairwise entry difference `C i j - C i' j'` is bounded above by `C.osc`. -/
 theorem sub_le_osc (C : Matrix ι κ ℝ) (i i' : ι) (j j' : κ) : C i j - C i' j' ≤ C.osc := by
   rw [osc_eq_maxEntry_sub_minEntry]; exact sub_le_sub (C.le_max_entry i j) (C.min_entry_le i' j')
+
 /-- Any pairwise absolute entry difference `|C i j - C i' j'|` is bounded by `C.osc`. -/
 theorem abs_sub_le_osc (C : Matrix ι κ ℝ) (i i' : ι) (j j' : κ) : |C i j - C i' j'| ≤ C.osc :=
   abs_sub_le_iff.2 ⟨C.sub_le_osc i i' j j', C.sub_le_osc i' i j' j⟩
+
 /-- The oscillation of any matrix on a nonempty finite grid is nonnegative. -/
 theorem osc_nonneg (C : Matrix ι κ ℝ) : 0 ≤ C.osc := by
   obtain ⟨i⟩ := ‹Nonempty ι›; obtain ⟨j⟩ := ‹Nonempty κ›; simpa using C.sub_le_osc i i j j
+
 /-- If all entries of `C` lie in `[m, M]`, then `C.osc ≤ M - m`. -/
 theorem osc_le_of_bounds {C : Matrix ι κ ℝ} {m M : ℝ}
     (hm : ∀ i j, m ≤ C i j) (hM : ∀ i j, C i j ≤ M) : C.osc ≤ M - m := by
   rw [osc_def]
   exact sub_le_sub (Finset.sup'_le _ _ fun p _ ↦ hM p.1 p.2)
     (Finset.le_inf' _ _ fun p _ ↦ hm p.1 p.2)
+
 /-- If all entries of `C` lie in `[0, 1]`, then `C.osc ≤ 1`. -/
 theorem osc_le_one_of_mem_Icc {C : Matrix ι κ ℝ} (hC : ∀ i j, C i j ∈ Set.Icc (0 : ℝ) 1) :
     C.osc ≤ 1 := by simpa using osc_le_of_bounds (fun i j ↦ (hC i j).1) (fun i j ↦ (hC i j).2)
+
 /-- Every constant matrix has zero oscillation. -/
 theorem osc_const (a : ℝ) : (of fun (_ : ι) (_ : κ) ↦ a).osc = 0 := by
   refine le_antisymm ?_ (osc_nonneg _)
   have h := osc_le_of_bounds (C := of fun (_ : ι) (_ : κ) ↦ a) (m := a) (M := a)
     (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl)
   simpa using h
+
 @[simp, grind =] theorem osc_zero : (0 : Matrix ι κ ℝ).osc = 0 := by
   refine le_antisymm ?_ (osc_nonneg _)
   have h := osc_le_of_bounds (C := (0 : Matrix ι κ ℝ)) (m := 0) (M := 0)
     (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl)
   simpa using h
+
 /-- Transposing a matrix preserves its oscillation. -/
 @[simp, grind =] theorem osc_transpose (C : Matrix ι κ ℝ) : Cᵀ.osc = C.osc := by
   refine le_antisymm ?_ ?_
@@ -443,16 +465,20 @@ variable {ι κ : Type*} [Fintype ι]
 of `Z` has zero sum). -/
 def clipScale (Z : Matrix ι κ ℝ) (c : κ → ℝ) (j : κ) : ℝ :=
   if ∑ i, Z i j = 0 then 0 else min 1 (c j / ∑ i, Z i j)
+
 theorem clipScale_def (Z : Matrix ι κ ℝ) (c : κ → ℝ) (j : κ) :
     Z.clipScale c j = if ∑ i, Z i j = 0 then 0 else min 1 (c j / ∑ i, Z i j) := rfl
+
 private theorem clipScale_nonneg {Z : Matrix ι κ ℝ} {c : κ → ℝ}
     (hZ : ∀ i j, 0 ≤ Z i j) (hc : ∀ j, 0 ≤ c j) (j : κ) : 0 ≤ Z.clipScale c j := by
   rw [clipScale_def]; split_ifs with hs
   · exact le_rfl
   · have hs_pos : 0 < ∑ i, Z i j := (Finset.sum_nonneg fun i _ ↦ hZ i j).lt_of_ne' hs
     exact le_min zero_le_one (div_nonneg (hc j) hs_pos.le)
+
 private theorem clipScale_le_one (Z : Matrix ι κ ℝ) (c : κ → ℝ) (j : κ) : Z.clipScale c j ≤ 1 := by
   rw [clipScale_def]; split_ifs; exacts [zero_le_one, min_le_left 1 _]
+
 private theorem sum_mul_clipScale_eq_min {Z : Matrix ι κ ℝ} {c : κ → ℝ}
     (hZ : ∀ i j, 0 ≤ Z i j) (hc : ∀ j, 0 ≤ c j) (j : κ) :
     ∑ i, Z i j * Z.clipScale c j = min (∑ i, Z i j) (c j) := by
@@ -472,6 +498,7 @@ def rowFeasibleRepair (Z : Matrix ι κ ℝ) (c : κ → ℝ) : Matrix ι κ ℝ
   let q : κ → ℝ := fun j ↦ c j - ∑ i, Ztilde i j
   let δ : ℝ := (1 / 2 : ℝ) * ∑ j, |(∑ i, Z i j) - c j|
   if δ = 0 then Z else of fun i j ↦ Ztilde i j + p i * q j / δ
+
 theorem rowFeasibleRepair_def (Z : Matrix ι κ ℝ) (c : κ → ℝ) :
     Z.rowFeasibleRepair c =
       let Ztilde : Matrix ι κ ℝ := of fun i j ↦ Z i j * Z.clipScale c j
@@ -479,10 +506,12 @@ theorem rowFeasibleRepair_def (Z : Matrix ι κ ℝ) (c : κ → ℝ) :
       let q : κ → ℝ := fun j ↦ c j - ∑ i, Ztilde i j
       let δ : ℝ := (1 / 2 : ℝ) * ∑ j, |(∑ i, Z i j) - c j|
       if δ = 0 then Z else of fun i j ↦ Ztilde i j + p i * q j / δ := rfl
+
 private theorem two_mul_min_eq_add_sub_abs (a b : ℝ) : 2 * min a b = a + b - |a - b| := by
   rcases le_total a b with h | h
   · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.2 h)]; ring
   · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.2 h)]; ring
+
 private theorem colSum_eq_of_tv_eq_zero {Z : Matrix ι κ ℝ} {c : κ → ℝ}
     (h0 : (1 / 2 : ℝ) * ∑ j, |(∑ i, Z i j) - c j| = 0) (j : κ) : ∑ i, Z i j = c j := by
   have hsum : ∑ j', |(∑ i, Z i j') - c j'| = 0 := by linarith

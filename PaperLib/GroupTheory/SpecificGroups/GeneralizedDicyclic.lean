@@ -176,8 +176,11 @@ theorem sumEquiv_symm_def (A : Type*) (z : A) (s : A ⊕ A) :
     (sumEquiv A z).symm s = match s with | Sum.inl a => rot a | Sum.inr a => xa a := rfl
 
 @[simp, grind =] theorem sumEquiv_rot (a : A) : sumEquiv A z (rot a) = Sum.inl a := rfl
+
 @[simp, grind =] theorem sumEquiv_xa (a : A) : sumEquiv A z (xa a) = Sum.inr a := rfl
+
 @[simp, grind =] theorem sumEquiv_symm_inl (a : A) : (sumEquiv A z).symm (Sum.inl a) = rot a := rfl
+
 @[simp, grind =] theorem sumEquiv_symm_inr (a : A) : (sumEquiv A z).symm (Sum.inr a) = xa a := rfl
 
 /-- Decidable equality on `GeneralizedDicyclic A z` transferred from `A ⊕ A`. -/
@@ -298,6 +301,7 @@ theorem xa_mul_rot (a b : A) : (xa a : GeneralizedDicyclic A z) * rot b = xa (a 
 theorem xa_mul_xa (a b : A) : (xa a : GeneralizedDicyclic A z) * xa b = rot (a * b⁻¹ * z) := rfl
 
 @[simp, grind =] theorem inv_rot (a : A) : (rot a : GeneralizedDicyclic A z)⁻¹ = rot a⁻¹ := rfl
+
 @[simp, grind =] theorem inv_xa (a : A) : (xa a : GeneralizedDicyclic A z)⁻¹ = xa (a * z) := rfl
 
 /-- Conjugating `rot a` by `xa b` on the right inverts `a`: `(xa b)⁻¹ * rot a * xa b = rot a⁻¹`. -/

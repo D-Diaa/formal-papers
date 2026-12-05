@@ -52,35 +52,43 @@ section ReciprocalRightTailQuantile
 /-- Reciprocal right-tail quantile function (RTQF) `t ↦ genInvCdf F (1 - 1 / t)`. -/
 noncomputable def reciprocalRightTailQuantile (F : ℝ → ℝ) (t : ℝ) : ℝ :=
   genInvCdf F (1 - 1 / t)
+
 /-- Function-level unfolding of `ProbabilityTheory.reciprocalRightTailQuantile`. -/
 theorem reciprocalRightTailQuantile_def (F : ℝ → ℝ) :
     reciprocalRightTailQuantile F = fun t ↦ genInvCdf F (1 - 1 / t) := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.reciprocalRightTailQuantile`. -/
 @[simp, grind =] theorem reciprocalRightTailQuantile_apply (F : ℝ → ℝ) (t : ℝ) :
     reciprocalRightTailQuantile F t = genInvCdf F (1 - 1 / t) := (rfl)
+
 /-- Bridge between `reciprocalRightTailQuantile (cdf μ)` and `Measure.quantile μ`. -/
 theorem reciprocalRightTailQuantile_cdf (μ : Measure ℝ) (t : ℝ) :
     reciprocalRightTailQuantile (cdf μ) t = μ.quantile (1 - 1 / t) := by
   rw [reciprocalRightTailQuantile_apply, genInvCdf_cdf]
+
 private lemma one_sub_one_div_mem_Ioo {t : ℝ} (ht : 1 < t) : 1 - 1 / t ∈ Ioo (0 : ℝ) 1 :=
   ⟨sub_pos.mpr ((div_lt_one (zero_lt_one.trans ht)).mpr ht),
     sub_lt_self 1 (one_div_pos.mpr (zero_lt_one.trans ht))⟩
+
 /-- For any `IsCdf F`, `reciprocalRightTailQuantile F` is monotone on `(1, ∞)`. -/
 theorem IsCdf.monotoneOn_reciprocalRightTailQuantile {F : ℝ → ℝ} (hF : IsCdf F) :
     MonotoneOn (reciprocalRightTailQuantile F) (Ioi 1) := fun _ ht₁ _ ht₂ hle ↦
   hF.genInvCdf_mono (one_sub_one_div_mem_Ioo ht₁).1
     (sub_le_sub_left (one_div_le_one_div_of_le (zero_lt_one.trans ht₁) hle) 1)
     (one_sub_one_div_mem_Ioo ht₂).2
+
 /-- Monotonicity of `reciprocalRightTailQuantile F` for `1 < t₁ ≤ t₂` under `IsCdf F`. -/
 theorem IsCdf.reciprocalRightTailQuantile_mono {F : ℝ → ℝ} (hF : IsCdf F) {t₁ t₂ : ℝ}
     (ht₁ : 1 < t₁) (hle : t₁ ≤ t₂) :
     reciprocalRightTailQuantile F t₁ ≤ reciprocalRightTailQuantile F t₂ :=
   hF.monotoneOn_reciprocalRightTailQuantile ht₁ (ht₁.trans_le hle) hle
+
 /-- Galois characterization of `reciprocalRightTailQuantile F` for `1 < t` under `IsCdf F`. -/
 theorem IsCdf.reciprocalRightTailQuantile_le_iff {F : ℝ → ℝ} (hF : IsCdf F) {t x : ℝ}
     (ht : 1 < t) : reciprocalRightTailQuantile F t ≤ x ↔ 1 - 1 / t ≤ F x := by
   have hu := one_sub_one_div_mem_Ioo ht
   rw [reciprocalRightTailQuantile_apply, hF.genInvCdf_le_iff hu.1 hu.2]
+
 /-- For any `IsCdf F`, `reciprocalRightTailQuantile F` is Borel measurable. -/
 theorem IsCdf.measurable_reciprocalRightTailQuantile {F : ℝ → ℝ} (hF : IsCdf F) :
     Measurable (reciprocalRightTailQuantile F) := by
@@ -93,18 +101,21 @@ theorem reciprocalRightTailQuantile_cdf_expMeasure {t : ℝ} (ht : 1 < t) :
     reciprocalRightTailQuantile (cdf (expMeasure 1)) t = Real.log t := by
   rw [reciprocalRightTailQuantile_cdf, quantile_expMeasure one_pos (one_sub_one_div_mem_Ioo ht),
     div_one, sub_sub_cancel, one_div, Real.log_inv, neg_neg]
+
 /-- Exact RTQF for `weibullMeasure k lam` (`k > 0, lam > 0`): `lam * (Real.log t) ^ (1 / k)`. -/
 theorem reciprocalRightTailQuantile_cdf_weibullMeasure {k lam : ℝ} (hk : 0 < k) (hlam : 0 < lam)
     {t : ℝ} (ht : 1 < t) :
     reciprocalRightTailQuantile (cdf (weibullMeasure k lam)) t = lam * (Real.log t) ^ (1 / k) := by
   rw [reciprocalRightTailQuantile_cdf, quantile_weibullMeasure hk hlam (one_sub_one_div_mem_Ioo ht),
     sub_sub_cancel, one_div, Real.log_inv, neg_neg]
+
 /-- Exact RTQF for `gumbelMeasure μ 1`: `μ - Real.log (-Real.log (1 - 1 / t))` for `1 < t`. -/
 theorem reciprocalRightTailQuantile_cdf_gumbelMeasure (μ : ℝ) {t : ℝ} (ht : 1 < t) :
     reciprocalRightTailQuantile (cdf (gumbelMeasure μ 1)) t =
       μ - Real.log (-Real.log (1 - 1 / t)) := by
   rw [reciprocalRightTailQuantile_cdf,
     quantile_gumbelMeasure one_pos μ (one_sub_one_div_mem_Ioo ht), one_mul]
+
 /-- Exact RTQF for `logisticMeasure 0 1`: `Real.log (t - 1)` for `1 < t`. -/
 theorem reciprocalRightTailQuantile_cdf_logisticMeasure {t : ℝ} (ht : 1 < t) :
     reciprocalRightTailQuantile (cdf (logisticMeasure 0 1)) t = Real.log (t - 1) := by
@@ -116,15 +127,19 @@ theorem reciprocalRightTailQuantile_cdf_logisticMeasure {t : ℝ} (ht : 1 < t) :
 /-- Half-logistic CDF: `0` for `x ≤ 0`, and `1 - 2 / (1 + Real.exp x)` for `x > 0`. -/
 noncomputable def halfLogisticCdf (x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else 1 - 2 / (1 + Real.exp x)
+
 /-- Unfolding of `ProbabilityTheory.halfLogisticCdf`. -/
 theorem halfLogisticCdf_def (x : ℝ) :
     halfLogisticCdf x = if x ≤ 0 then 0 else 1 - 2 / (1 + Real.exp x) := (rfl)
+
 /-- On `x ≤ 0`, `halfLogisticCdf x = 0`. -/
 @[simp, grind =] theorem halfLogisticCdf_of_nonpos {x : ℝ} (hx : x ≤ 0) :
     halfLogisticCdf x = 0 := ite_eq_left hx
+
 /-- On `0 < x`, `halfLogisticCdf x = 1 - 2 / (1 + Real.exp x)`. -/
 @[simp, grind =] theorem halfLogisticCdf_of_pos {x : ℝ} (hx : 0 < x) :
     halfLogisticCdf x = 1 - 2 / (1 + Real.exp x) := ite_eq_right hx.not_ge
+
 /-- The half-logistic CDF `halfLogisticCdf` is continuous on `ℝ`. -/
 theorem continuous_halfLogisticCdf : Continuous halfLogisticCdf := by
   have hcont_pos : Continuous (fun y : ℝ ↦ 1 - 2 / (1 + Real.exp y)) :=
@@ -145,6 +160,7 @@ theorem continuous_halfLogisticCdf : Continuous halfLogisticCdf := by
     exact continuousAt_iff_continuous_left_right.mpr ⟨hleft, hright⟩
   · exact hcont_pos.continuousAt.congr
       ((eventually_gt_nhds hx).mono fun _ hy ↦ (halfLogisticCdf_of_pos hy).symm)
+
 /-- The half-logistic CDF `halfLogisticCdf` satisfies `ProbabilityTheory.IsCdf`. -/
 theorem isCdf_halfLogisticCdf : IsCdf halfLogisticCdf := by
   refine isCdf_iff.mpr ⟨?_, fun x ↦ continuous_halfLogisticCdf.continuousAt.continuousWithinAt,
@@ -165,6 +181,7 @@ theorem isCdf_halfLogisticCdf : IsCdf halfLogisticCdf := by
         (tendsto_atTop_add_const_left _ 1 Real.tendsto_exp_atTop))
     exact hlim.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun _ hx ↦
       (halfLogisticCdf_of_pos hx).symm)
+
 /-- `halfLogisticCdf` has an infinite right endpoint. -/
 theorem hasInfiniteRightEndpoint_halfLogisticCdf : HasInfiniteRightEndpoint halfLogisticCdf := by
   rw [hasInfiniteRightEndpoint_iff]; intro x
@@ -172,6 +189,7 @@ theorem hasInfiniteRightEndpoint_halfLogisticCdf : HasInfiniteRightEndpoint half
   · rw [halfLogisticCdf_of_nonpos hx]; exact zero_lt_one
   · rw [halfLogisticCdf_of_pos (not_le.mp hx)]
     linarith [show 0 < 2 / (1 + Real.exp x) by positivity]
+
 /-- Exact RTQF for `halfLogisticCdf`: `Real.log (2 * t - 1)` for `1 < t`. -/
 theorem reciprocalRightTailQuantile_halfLogisticCdf {t : ℝ} (ht : 1 < t) :
     reciprocalRightTailQuantile halfLogisticCdf t = Real.log (2 * t - 1) := by
@@ -198,9 +216,11 @@ section WeibullSecondOrderDefs
 /-- Slowly varying Weibull tail factor `t ↦ reciprocalRightTailQuantile F (Real.exp t) / t ^ θ`. -/
 noncomputable def weibullSlowlyVarying (F : ℝ → ℝ) (θ t : ℝ) : ℝ :=
   reciprocalRightTailQuantile F (Real.exp t) / t ^ θ
+
 /-- Function-level unfolding of `ProbabilityTheory.weibullSlowlyVarying`. -/
 theorem weibullSlowlyVarying_def (F : ℝ → ℝ) (θ : ℝ) :
     weibullSlowlyVarying F θ = fun t ↦ reciprocalRightTailQuantile F (Real.exp t) / t ^ θ := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.weibullSlowlyVarying`. -/
 @[simp, grind =] theorem weibullSlowlyVarying_apply (F : ℝ → ℝ) (θ t : ℝ) :
     weibullSlowlyVarying F θ t = reciprocalRightTailQuantile F (Real.exp t) / t ^ θ := (rfl)
@@ -210,32 +230,39 @@ theorem weibullSlowlyVarying_def (F : ℝ → ℝ) (θ : ℝ) :
 def HasWeibullTailQuantile (F : ℝ → ℝ) (θ : ℝ) : Prop :=
   0 < θ ∧ HasInfiniteRightEndpoint F ∧
     Asymptotics.IsRegularlyVarying (fun t ↦ reciprocalRightTailQuantile F (Real.exp t)) θ
+
 /-- Equivalence characterization of `ProbabilityTheory.HasWeibullTailQuantile`. -/
 @[simp, grind =] theorem hasWeibullTailQuantile_iff {F : ℝ → ℝ} {θ : ℝ} :
     HasWeibullTailQuantile F θ ↔ 0 < θ ∧ HasInfiniteRightEndpoint F ∧
       Asymptotics.IsRegularlyVarying (fun t ↦ reciprocalRightTailQuantile F (Real.exp t)) θ :=
   Iff.rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.HasWeibullTailQuantile`. -/
 theorem hasWeibullTailQuantile_def (F : ℝ → ℝ) (θ : ℝ) :
     HasWeibullTailQuantile F θ = (0 < θ ∧ HasInfiniteRightEndpoint F ∧
       Asymptotics.IsRegularlyVarying (fun t ↦ reciprocalRightTailQuantile F (Real.exp t)) θ) :=
   rfl
+
 /-- Positivity of `θ` under `HasWeibullTailQuantile`. -/
 theorem HasWeibullTailQuantile.pos_theta {F : ℝ → ℝ} {θ : ℝ} (hF : HasWeibullTailQuantile F θ) :
     0 < θ := hF.1
+
 /-- Infinite right endpoint under `HasWeibullTailQuantile`. -/
 theorem HasWeibullTailQuantile.hasInfiniteRightEndpoint {F : ℝ → ℝ} {θ : ℝ}
     (hF : HasWeibullTailQuantile F θ) : HasInfiniteRightEndpoint F := hF.2.1
+
 /-- Regular variation of `t ↦ reciprocalRightTailQuantile F (Real.exp t)`. -/
 theorem HasWeibullTailQuantile.isRegularlyVarying {F : ℝ → ℝ} {θ : ℝ}
     (hF : HasWeibullTailQuantile F θ) :
     Asymptotics.IsRegularlyVarying (fun t ↦ reciprocalRightTailQuantile F (Real.exp t)) θ := hF.2.2
+
 /-- Slow variation of `weibullSlowlyVarying F θ` under `HasWeibullTailQuantile F θ`. -/
 theorem HasWeibullTailQuantile.isSlowlyVarying {F : ℝ → ℝ} {θ : ℝ}
     (hF : HasWeibullTailQuantile F θ) : Asymptotics.IsSlowlyVarying (weibullSlowlyVarying F θ) := by
   refine (Asymptotics.isRegularlyVarying_iff_isSlowlyVarying_rpow_neg_mul.mp hF.2.2).congr
     ((eventually_gt_atTop (0 : ℝ)).mono fun t ht ↦ ?_)
   dsimp only; rw [weibullSlowlyVarying_apply, Real.rpow_neg ht.le, div_eq_mul_inv, mul_comm]
+
 /-- Uniqueness of the Weibull tail index `θ` in `HasWeibullTailQuantile`. -/
 theorem HasWeibullTailQuantile.theta_unique {F : ℝ → ℝ} {θ₁ θ₂ : ℝ}
     (h₁ : HasWeibullTailQuantile F θ₁) (h₂ : HasWeibullTailQuantile F θ₂) : θ₁ = θ₂ :=
@@ -244,20 +271,26 @@ theorem HasWeibullTailQuantile.theta_unique {F : ℝ → ℝ} {θ₁ θ₂ : ℝ
 /-- Second-order auxiliary function `H_β(x) = log x` if `β = 0`, else `(x ^ β - 1) / β`. -/
 noncomputable def secondOrderAux (β x : ℝ) : ℝ :=
   if β = 0 then Real.log x else (x ^ β - 1) / β
+
 /-- Function-level unfolding of `ProbabilityTheory.secondOrderAux`. -/
 theorem secondOrderAux_def (β : ℝ) :
     secondOrderAux β = fun x ↦ if β = 0 then Real.log x else (x ^ β - 1) / β := (rfl)
+
 /-- Pointwise evaluation of `ProbabilityTheory.secondOrderAux`. -/
 @[simp, grind =] theorem secondOrderAux_apply (β x : ℝ) :
     secondOrderAux β x = if β = 0 then Real.log x else (x ^ β - 1) / β := (rfl)
+
 /-- Value of `secondOrderAux 0 x`. -/
 theorem secondOrderAux_zero (x : ℝ) : secondOrderAux 0 x = Real.log x := by simp
+
 /-- Value of `secondOrderAux β x` when `β ≠ 0`. -/
 theorem secondOrderAux_of_ne_zero {β : ℝ} (hβ : β ≠ 0) (x : ℝ) :
     secondOrderAux β x = (x ^ β - 1) / β := ite_eq_right hβ
+
 /-- `secondOrderAux β 1 = 0` for every `β : ℝ`. -/
 theorem secondOrderAux_one (β : ℝ) : secondOrderAux β 1 = 0 := by
   by_cases hβ : β = 0 <;> simp [hβ]
+
 /-- Integral representation `∫ u in 1..x, u ^ (β - 1) = secondOrderAux β x` for `x > 0`. -/
 theorem integral_rpow_sub_one_eq_secondOrderAux {β x : ℝ} (hx : 0 < x) :
     (∫ u in (1 : ℝ)..x, u ^ (β - 1)) = secondOrderAux β x := by
@@ -277,6 +310,7 @@ def HasWeibullSecondOrder (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → ℝ) : Pr
       (Asymptotics.IsRegularlyVarying (fun t ↦ |B t|) β ∧
         ∀ x > 0, Tendsto (fun t ↦ (Real.log (weibullSlowlyVarying F θ (t * x)) -
           Real.log (weibullSlowlyVarying F θ t)) / B t) atTop (𝓝 (secondOrderAux β x))))
+
 /-- Characterization of `ProbabilityTheory.HasWeibullSecondOrder`. -/
 @[simp, grind =] theorem hasWeibullSecondOrder_iff {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ} :
     HasWeibullSecondOrder F θ β B ↔ 0 < θ ∧ β ≤ 0 ∧ HasWeibullTailQuantile F θ ∧
@@ -286,6 +320,7 @@ def HasWeibullSecondOrder (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → ℝ) : Pr
           ∀ x > 0, Tendsto (fun t ↦ (Real.log (weibullSlowlyVarying F θ (t * x)) -
             Real.log (weibullSlowlyVarying F θ t)) / B t) atTop (𝓝 (secondOrderAux β x)))) :=
   Iff.rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.HasWeibullSecondOrder`. -/
 theorem hasWeibullSecondOrder_def (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → ℝ) :
     HasWeibullSecondOrder F θ β B = (0 < θ ∧ β ≤ 0 ∧ HasWeibullTailQuantile F θ ∧
@@ -307,6 +342,7 @@ def HasWeibullSecondOrderVonMises (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → �
       (((∀ t, B t = 0) ∧ (∀ t ≥ t₀, b t = 0)) ∨
         (Asymptotics.IsRegularlyVarying (fun t ↦ |B t|) β ∧
           (∀ᶠ t in atTop, B t ≠ 0) ∧ Tendsto (fun t ↦ b t / B t) atTop (𝓝 1)))
+
 /-- Characterization of `ProbabilityTheory.HasWeibullSecondOrderVonMises`. -/
 @[simp, grind =] theorem hasWeibullSecondOrderVonMises_iff {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ} :
     HasWeibullSecondOrderVonMises F θ β B ↔
@@ -319,6 +355,7 @@ def HasWeibullSecondOrderVonMises (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → �
           (((∀ t, B t = 0) ∧ (∀ t ≥ t₀, b t = 0)) ∨
             (Asymptotics.IsRegularlyVarying (fun t ↦ |B t|) β ∧
               (∀ᶠ t in atTop, B t ≠ 0) ∧ Tendsto (fun t ↦ b t / B t) atTop (𝓝 1))) := Iff.rfl
+
 /-- Definitional unfolding of `ProbabilityTheory.HasWeibullSecondOrderVonMises`. -/
 theorem hasWeibullSecondOrderVonMises_def (F : ℝ → ℝ) (θ β : ℝ) (B : ℝ → ℝ) :
     HasWeibullSecondOrderVonMises F θ β B =
@@ -335,27 +372,35 @@ theorem hasWeibullSecondOrderVonMises_def (F : ℝ → ℝ) (θ β : ℝ) (B : �
 /-- Positivity of `θ` under `HasWeibullSecondOrder`. -/
 theorem HasWeibullSecondOrder.pos_theta {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrder F θ β B) : 0 < θ := h.1
+
 /-- Nonpositivity of `β` under `HasWeibullSecondOrder`. -/
 theorem HasWeibullSecondOrder.nonpos_beta {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrder F θ β B) : β ≤ 0 := h.2.1
+
 /-- First-order Weibull tail quantile condition from `HasWeibullSecondOrder`. -/
 theorem HasWeibullSecondOrder.hasWeibullTailQuantile {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrder F θ β B) : HasWeibullTailQuantile F θ := h.2.2.1
+
 /-- Rate convergence `B t → 0` under `HasWeibullSecondOrder`. -/
 theorem HasWeibullSecondOrder.tendsto_rate_zero {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrder F θ β B) : Tendsto B atTop (𝓝 0) := h.2.2.2.1
+
 /-- Positivity of `θ` under `HasWeibullSecondOrderVonMises`. -/
 theorem HasWeibullSecondOrderVonMises.pos_theta {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrderVonMises F θ β B) : 0 < θ := h.1
+
 /-- Nonpositivity of `β` under `HasWeibullSecondOrderVonMises`. -/
 theorem HasWeibullSecondOrderVonMises.nonpos_beta {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrderVonMises F θ β B) : β ≤ 0 := h.2.1
+
 /-- First-order Weibull tail quantile condition from `HasWeibullSecondOrderVonMises`. -/
 theorem HasWeibullSecondOrderVonMises.hasWeibullTailQuantile {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrderVonMises F θ β B) : HasWeibullTailQuantile F θ := h.2.2.1
+
 /-- Rate convergence `B t → 0` under `HasWeibullSecondOrderVonMises`. -/
 theorem HasWeibullSecondOrderVonMises.tendsto_rate_zero {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrderVonMises F θ β B) : Tendsto B atTop (𝓝 0) := h.2.2.2.1
+
 /-- Slow variation of `weibullSlowlyVarying F θ` under `HasWeibullSecondOrderVonMises`. -/
 theorem HasWeibullSecondOrderVonMises.isSlowlyVarying {F : ℝ → ℝ} {θ β : ℝ} {B : ℝ → ℝ}
     (h : HasWeibullSecondOrderVonMises F θ β B) :

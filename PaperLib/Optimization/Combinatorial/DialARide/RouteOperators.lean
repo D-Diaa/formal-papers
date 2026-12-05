@@ -119,20 +119,26 @@ variable {R : Type*}
 /-- Underlying request `r : R` associated with a paired stop `s : DARPStop R`. -/
 def DARPStop.request : DARPStop R → R
   | .pickup r => r | .delivery r => r
+
 lemma DARPStop.request_def (s : DARPStop R) :
     s.request = match s with | .pickup r => r | .delivery r => r := by rfl
+
 @[simp, grind =] lemma DARPStop.request_pickup (r : R) :
     (DARPStop.pickup r).request = r := by rfl
+
 @[simp, grind =] lemma DARPStop.request_delivery (r : R) :
     (DARPStop.delivery r).request = r := by rfl
 
 /-- Boolean indicator equal to `true` on pickup stops and `false` on delivery stops. -/
 def DARPStop.isPickup : DARPStop R → Bool
   | .pickup _ => true | .delivery _ => false
+
 lemma DARPStop.isPickup_def (s : DARPStop R) :
     s.isPickup = match s with | .pickup _ => true | .delivery _ => false := by rfl
+
 @[simp, grind =] lemma DARPStop.isPickup_pickup (r : R) :
     (DARPStop.pickup r).isPickup = true := by rfl
+
 @[simp, grind =] lemma DARPStop.isPickup_delivery (r : R) :
     (DARPStop.delivery r).isPickup = false := by rfl
 
@@ -142,12 +148,16 @@ lemma DARPStop.isPickup_def (s : DARPStop R) :
   invFun | Sum.inl r => .pickup r | Sum.inr r => .delivery r
   left_inv s := by cases s <;> rfl
   right_inv s := by cases s <;> rfl
+
 @[simp, grind =] lemma DARPStop.equivSum_pickup (r : R) :
     DARPStop.equivSum R (.pickup r) = Sum.inl r := rfl
+
 @[simp, grind =] lemma DARPStop.equivSum_delivery (r : R) :
     DARPStop.equivSum R (.delivery r) = Sum.inr r := rfl
+
 @[simp, grind =] lemma DARPStop.equivSum_symm_inl (r : R) :
     (DARPStop.equivSum R).symm (Sum.inl r) = .pickup r := rfl
+
 @[simp, grind =] lemma DARPStop.equivSum_symm_inr (r : R) :
     (DARPStop.equivSum R).symm (Sum.inr r) = .delivery r := rfl
 
@@ -164,10 +174,13 @@ instance instFintypeDARPStop [Fintype R] : Fintype (DARPStop R) :=
 `delivery r`. -/
 def stopLoad (dem : R → ℝ) : DARPStop R → ℝ
   | .pickup r => dem r | .delivery r => -dem r
+
 lemma stopLoad_def (dem : R → ℝ) (s : DARPStop R) :
     stopLoad dem s = match s with | .pickup r => dem r | .delivery r => -dem r := by rfl
+
 @[simp, grind =] lemma stopLoad_pickup (dem : R → ℝ) (r : R) :
     stopLoad dem (.pickup r) = dem r := by rfl
+
 @[simp, grind =] lemma stopLoad_delivery (dem : R → ℝ) (r : R) :
     stopLoad dem (.delivery r) = -dem r := by rfl
 
@@ -185,6 +198,7 @@ def IsPairedStopSeq (seq : List (DARPStop R)) : Prop :=
     (∀ r : R, DARPStop.pickup r ∈ seq →
       ∃ (i j : ℕ) (hi : i < seq.length) (hj : j < seq.length),
         i < j ∧ seq[i] = DARPStop.pickup r ∧ seq[j] = DARPStop.delivery r)
+
 lemma isPairedStopSeq_def (seq : List (DARPStop R)) :
     IsPairedStopSeq seq ↔
       seq.Nodup ∧
@@ -279,11 +293,14 @@ variable {R : Type*}
 /-- Finite set of requests served by `seq`, given by those `r : R` with `pickup r ∈ seq`. -/
 noncomputable def servedRequests [Fintype R] (seq : List (DARPStop R)) : Finset R := by
   classical exact Finset.univ.filter fun r ↦ DARPStop.pickup r ∈ seq
+
 lemma servedRequests_def [Fintype R] (seq : List (DARPStop R)) :
     servedRequests seq = by
       classical exact Finset.univ.filter fun r ↦ DARPStop.pickup r ∈ seq := by rfl
+
 @[simp, grind =] lemma mem_servedRequests_iff [Fintype R] {seq : List (DARPStop R)} {r : R} :
     r ∈ servedRequests seq ↔ DARPStop.pickup r ∈ seq := by classical simp [servedRequests]
+
 @[simp] lemma servedRequests_nil [Fintype R] : servedRequests ([] : List (DARPStop R)) = ∅ := by
   ext r; simp
 
@@ -296,10 +313,13 @@ theorem servedRequests_append [Fintype R] [DecidableEq R] (seq₁ seq₂ : List 
 /-- Cumulative onboard passenger load after the first `m` stops of `seq`. -/
 def cumLoad (dem : R → ℝ) (seq : List (DARPStop R)) (m : ℕ) : ℝ :=
   ((seq.take m).map (stopLoad dem)).sum
+
 lemma cumLoad_def (dem : R → ℝ) (seq : List (DARPStop R)) (m : ℕ) :
     cumLoad dem seq m = ((seq.take m).map (stopLoad dem)).sum := by rfl
+
 @[simp, grind =] lemma cumLoad_zero (dem : R → ℝ) (seq : List (DARPStop R)) :
     cumLoad dem seq 0 = 0 := by simp [cumLoad]
+
 @[simp, grind =] lemma cumLoad_nil (dem : R → ℝ) (m : ℕ) :
     cumLoad dem ([] : List (DARPStop R)) m = 0 := by simp [cumLoad]
 
@@ -337,16 +357,19 @@ lemma cumLoad_append_of_ge (dem : R → ℝ) (seq₁ seq₂ : List (DARPStop R))
 noncomputable def activeRequests [Fintype R] (seq : List (DARPStop R)) (m : ℕ) : Finset R := by
   classical
   exact Finset.univ.filter fun r ↦ DARPStop.pickup r ∈ seq.take m ∧ DARPStop.delivery r ∈ seq.drop m
+
 lemma activeRequests_def [Fintype R] (seq : List (DARPStop R)) (m : ℕ) :
     activeRequests seq m = by
       classical
       exact Finset.univ.filter fun r ↦
         DARPStop.pickup r ∈ seq.take m ∧ DARPStop.delivery r ∈ seq.drop m := by rfl
+
 @[simp, grind =] lemma mem_activeRequests_iff [Fintype R] {seq : List (DARPStop R)} {m : ℕ}
     {r : R} :
     r ∈ activeRequests seq m ↔
       DARPStop.pickup r ∈ seq.take m ∧ DARPStop.delivery r ∈ seq.drop m := by
   classical simp [activeRequests]
+
 @[simp] lemma activeRequests_zero [Fintype R] (seq : List (DARPStop R)) :
     activeRequests seq 0 = ∅ := by ext r; simp
 
@@ -568,24 +591,30 @@ section NaturalBlocks
 `a ≤ b ≤ seq.length` and the vehicle carries zero onboard load at both endpoints `a` and `b`. -/
 def IsNaturalBlock {R : Type*} (dem : R → ℝ) (seq : List (DARPStop R)) (a b : ℕ) : Prop :=
   a ≤ b ∧ b ≤ seq.length ∧ cumLoad dem seq a = 0 ∧ cumLoad dem seq b = 0
+
 lemma isNaturalBlock_def {R : Type*} (dem : R → ℝ) (seq : List (DARPStop R)) (a b : ℕ) :
     IsNaturalBlock dem seq a b ↔
       a ≤ b ∧ b ≤ seq.length ∧ cumLoad dem seq a = 0 ∧ cumLoad dem seq b = 0 := Iff.rfl
 
 /-- Contiguous subblock `(seq.take b).drop a` covering positions `a` through `b - 1` of `seq`. -/
 def extractBlock {α : Type*} (seq : List α) (a b : ℕ) : List α := (seq.take b).drop a
+
 lemma extractBlock_def {α : Type*} (seq : List α) (a b : ℕ) :
     extractBlock seq a b = (seq.take b).drop a := by rfl
+
 @[simp, grind =] lemma length_extractBlock {α : Type*} (seq : List α) (a b : ℕ) :
     (extractBlock seq a b).length = min b seq.length - a := by simp [extractBlock]
+
 @[simp] lemma extractBlock_self {α : Type*} (seq : List α) (a : ℕ) :
     extractBlock seq a a = [] := by simp [extractBlock, List.drop_of_length_le]
+
 @[simp] lemma extractBlock_zero_length {α : Type*} (seq : List α) :
     extractBlock seq 0 seq.length = seq := by simp [extractBlock]
 
 /-- Replaces the contiguous subblock `[a, b)` of `seq` with `mid`. -/
 def spliceBlock {α : Type*} (seq : List α) (a b : ℕ) (mid : List α) : List α :=
   seq.take a ++ mid ++ seq.drop b
+
 lemma spliceBlock_def {α : Type*} (seq : List α) (a b : ℕ) (mid : List α) :
     spliceBlock seq a b mid = seq.take a ++ mid ++ seq.drop b := by rfl
 
@@ -814,13 +843,17 @@ variable {V : Type*}
 length at most `1`. -/
 def routeArcCost (t : V → V → ℝ) : List V → ℝ
   | [] => 0 | [_] => 0 | u :: v :: rest => t u v + routeArcCost t (v :: rest)
+
 lemma routeArcCost_def (t : V → V → ℝ) (route : List V) :
     routeArcCost t route = match route with
       | [] => 0 | [_] => 0 | u :: v :: rest => t u v + routeArcCost t (v :: rest) := by
   cases route with | nil => rfl | cons u tail => cases tail <;> rfl
+
 @[simp, grind =] lemma routeArcCost_nil (t : V → V → ℝ) : routeArcCost t [] = 0 := by rfl
+
 @[simp, grind =] lemma routeArcCost_singleton (t : V → V → ℝ) (v : V) :
     routeArcCost t [v] = 0 := by rfl
+
 @[simp, grind =] lemma routeArcCost_cons_cons (t : V → V → ℝ) (u v : V) (rest : List V) :
     routeArcCost t (u :: v :: rest) = t u v + routeArcCost t (v :: rest) := by rfl
 
@@ -872,6 +905,7 @@ theorem routeArcCost_sub_eraseIdx (t : V → V → ℝ) (L : List V)
 
 /-- Deletes the paired stops at indices `p` and `d` (`p < d`) by erasing `d` first and then `p`. -/
 def eraseStopPair (route : List V) (p d : ℕ) : List V := (route.eraseIdx d).eraseIdx p
+
 lemma eraseStopPair_def (route : List V) (p d : ℕ) :
     eraseStopPair route p d = (route.eraseIdx d).eraseIdx p := by rfl
 
@@ -895,6 +929,7 @@ def greedyRemovalSaving (t : V → V → ℝ) (route : List V) (p d : ℕ) : ℝ
       (t route[p - 1] route[p] + t route[p] route[p + 1] - t route[p - 1] route[p + 1]) +
         (t route[d - 1] route[d] + t route[d] route[d + 1] - t route[d - 1] route[d + 1])
   else 0
+
 lemma greedyRemovalSaving_def (t : V → V → ℝ) (route : List V) (p d : ℕ) :
     greedyRemovalSaving t route p d =
       if h : 1 ≤ p ∧ p < d ∧ d + 1 < route.length then

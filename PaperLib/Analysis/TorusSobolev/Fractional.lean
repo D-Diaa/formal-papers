@@ -464,17 +464,27 @@ theorem val_injective : Function.Injective
   fun _ _ h ↦ FracSobolev.ext h
 
 instance instZero : Zero (FracSobolev d s) := ⟨⟨0, memFracSobolev_zero s⟩⟩
+
 instance instAdd : Add (FracSobolev d s) := ⟨fun u v ↦ ⟨u.val + v.val, u.mem.add v.mem⟩⟩
+
 instance instNeg : Neg (FracSobolev d s) := ⟨fun u ↦ ⟨-u.val, u.mem.neg⟩⟩
+
 instance instSub : Sub (FracSobolev d s) := ⟨fun u v ↦ ⟨u.val - v.val, u.mem.sub v.mem⟩⟩
+
 instance instSMulComplex : SMul ℂ (FracSobolev d s) := ⟨fun c u ↦ ⟨c • u.val, u.mem.smul c⟩⟩
+
 instance instSMulNat : SMul ℕ (FracSobolev d s) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 instance instSMulInt : SMul ℤ (FracSobolev d s) := ⟨fun n u ↦ (n : ℂ) • u⟩
 
 @[simp] theorem val_zero : (0 : FracSobolev d s).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : FracSobolev d s) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : FracSobolev d s) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : FracSobolev d s) : (u - v).val = u.val - v.val := by rfl
+
 @[simp] theorem val_smul (c : ℂ) (u : FracSobolev d s) : (c • u).val = c • u.val := by rfl
 
 instance instAddCommGroup : AddCommGroup (FracSobolev d s) :=

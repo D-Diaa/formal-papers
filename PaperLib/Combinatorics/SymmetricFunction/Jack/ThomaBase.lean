@@ -193,8 +193,10 @@ theorem psumAlgHom_bijective : Function.Bijective (psumAlgHom R) := by
 $X_r \mapsto p_{r+1}$. -/
 @[expose] noncomputable def psumAlgEquiv : MvPolynomial ℕ R ≃ₐ[R] SymmetricFunction R :=
   AlgEquiv.ofBijective (psumAlgHom R) (psumAlgHom_bijective R)
+
 @[simp, grind =] theorem psumAlgEquiv_apply (p : MvPolynomial ℕ R) :
     psumAlgEquiv R p = psumAlgHom R p := (rfl)
+
 @[simp, grind =] theorem psumAlgEquiv_symm_of_stablePsum (r : ℕ) :
     (psumAlgEquiv R).symm (DirectSum.of _ (r + 1) (stablePsum R (Nat.succ_ne_zero r))) = X r := by
   rw [AlgEquiv.symm_apply_eq, psumAlgEquiv_apply, psumAlgHom_X]
@@ -219,9 +221,11 @@ sending $p_k \mapsto v_k$ for all $k \ge 1$. -/
 @[expose] noncomputable def psumLift {A : Type*} [CommSemiring A] [Algebra R A] (v : ℕ → A) :
     SymmetricFunction R →ₐ[R] A :=
   (aeval fun r ↦ v (r + 1)).comp (psumAlgEquiv R).symm.toAlgHom
+
 /-- Definitional expansion of `PaperLib.SymmetricFunction.psumLift`. -/
 theorem psumLift_def {A : Type*} [CommSemiring A] [Algebra R A] (v : ℕ → A) :
     psumLift v = (aeval fun r ↦ v (r + 1)).comp (psumAlgEquiv R).symm.toAlgHom := (rfl)
+
 @[simp, grind =] theorem psumLift_of_stablePsum {A : Type*} [CommSemiring A] [Algebra R A]
     (v : ℕ → A) {k : ℕ} (hk : k ≠ 0) :
     psumLift v (DirectSum.of _ k (stablePsum R hk)) = v k := by
@@ -256,11 +260,13 @@ section StableJackInner
     stableSymmetricSubmodule ℝ n →ₗ[ℝ] stableSymmetricSubmodule ℝ n →ₗ[ℝ] ℝ :=
   (stablePsumBasis ℝ n).constr ℝ fun μ ↦ (stablePsumBasis ℝ n).constr ℝ fun ν ↦
     if μ = ν then (zPart μ : ℝ) * θ ^ (-(μ.parts.card : ℤ)) else 0
+
 /-- Definitional expansion of `PaperLib.stableJackInner`. -/
 theorem stableJackInner_def (θ : ℝ) (n : ℕ) :
     stableJackInner θ n = (stablePsumBasis ℝ n).constr ℝ fun μ ↦
       (stablePsumBasis ℝ n).constr ℝ fun ν ↦
         if μ = ν then (zPart μ : ℝ) * θ ^ (-(μ.parts.card : ℤ)) else 0 := (rfl)
+
 @[simp, grind =] theorem stableJackInner_stablePsumPart (θ : ℝ) {n : ℕ} (μ ν : n.Partition) :
     stableJackInner θ n (stablePsumPartBases ℝ μ) (stablePsumPartBases ℝ ν) =
       if μ = ν then (zPart μ : ℝ) * θ ^ (-(μ.parts.card : ℤ)) else 0 := by
@@ -281,9 +287,11 @@ theorem stableJackInner_apply (θ : ℝ) {n : ℕ} (f g : stableSymmetricSubmodu
 theorem stableJackInner_comm (θ : ℝ) {n : ℕ} (f g : stableSymmetricSubmodule ℝ n) :
     stableJackInner θ n f g = stableJackInner θ n g f := by
   simp only [stableJackInner_apply, mul_comm]
+
 /-- `PaperLib.stableJackInner` is a symmetric bilinear form. -/
 theorem isSymm_stableJackInner (θ : ℝ) (n : ℕ) : (stableJackInner θ n).IsSymm :=
   LinearMap.isSymm_def.mpr fun f g ↦ stableJackInner_comm θ f g
+
 /-- At $\theta = 1$, `PaperLib.stableJackInner` coincides with `TauCeti.stableHallInner`. -/
 @[simp, grind =] theorem stableJackInner_one_eq_stableHallInner (n : ℕ) :
     stableJackInner 1 n = stableHallInner ℝ n :=
@@ -327,10 +335,12 @@ $\Lambda_{\mathbb{R}}$. -/
 @[expose] noncomputable def jackInner (θ : ℝ) : LinearMap.BilinForm ℝ (SymmetricFunction ℝ) :=
   DirectSum.toModule ℝ ℕ _ fun n ↦ LinearMap.compl₂ (stableJackInner θ n)
     (DirectSum.component ℝ ℕ (fun m ↦ stableSymmetricSubmodule ℝ m) n)
+
 /-- Definitional expansion of `PaperLib.SymmetricFunction.jackInner`. -/
 theorem jackInner_def (θ : ℝ) :
     jackInner θ = DirectSum.toModule ℝ ℕ _ fun n ↦ LinearMap.compl₂ (stableJackInner θ n)
       (DirectSum.component ℝ ℕ (fun m ↦ stableSymmetricSubmodule ℝ m) n) := (rfl)
+
 @[simp, grind =] theorem jackInner_of_left (θ : ℝ) (n : ℕ)
     (f : stableSymmetricSubmodule ℝ n) (y : SymmetricFunction ℝ) :
     jackInner θ (DirectSum.of _ n f) y = stableJackInner θ n f (y n) := by
@@ -352,19 +362,23 @@ theorem jackInner_comm (θ : ℝ) (x y : SymmetricFunction ℝ) :
       · simp only [jackInner_of_left, DirectSum.of_eq_same, stableJackInner_comm]
       · simp only [jackInner_of_left, DirectSum.of_eq_of_ne _ _ _ h,
           DirectSum.of_eq_of_ne _ _ _ h.symm, map_zero]
+
 @[simp, grind =] theorem jackInner_of_right (θ : ℝ) (x : SymmetricFunction ℝ) (n : ℕ)
     (g : stableSymmetricSubmodule ℝ n) :
     jackInner θ x (DirectSum.of _ n g) = stableJackInner θ n (x n) g := by
   rw [jackInner_comm, jackInner_of_left, stableJackInner_comm]
+
 /-- On homogeneous elements of the same degree $n$, `jackInner` agrees with `stableJackInner`. -/
 theorem jackInner_of_same (θ : ℝ) (n : ℕ) (f g : stableSymmetricSubmodule ℝ n) :
     jackInner θ (DirectSum.of _ n f) (DirectSum.of _ n g) = stableJackInner θ n f g := by
   rw [jackInner_of_left, DirectSum.of_eq_same]
+
 /-- Homogeneous symmetric functions of distinct degrees are orthogonal under `jackInner`. -/
 theorem jackInner_of_ne (θ : ℝ) {n m : ℕ} (hnm : n ≠ m)
     (f : stableSymmetricSubmodule ℝ n) (g : stableSymmetricSubmodule ℝ m) :
     jackInner θ (DirectSum.of _ n f) (DirectSum.of _ m g) = 0 := by
   rw [jackInner_of_left, DirectSum.of_eq_of_ne _ _ _ hnm, map_zero]
+
 /-- General evaluation of `PaperLib.SymmetricFunction.jackInner` on homogeneous summands. -/
 theorem jackInner_of_of (θ : ℝ) (n m : ℕ) (f : stableSymmetricSubmodule ℝ n)
     (g : stableSymmetricSubmodule ℝ m) : jackInner θ (DirectSum.of _ n f) (DirectSum.of _ m g) =
@@ -372,10 +386,12 @@ theorem jackInner_of_of (θ : ℝ) (n m : ℕ) (f : stableSymmetricSubmodule ℝ
   split_ifs with h
   · subst h; exact jackInner_of_same θ n f g
   · exact jackInner_of_ne θ h f g
+
 /-- `PaperLib.SymmetricFunction.jackInner` is a symmetric bilinear form on
 $\Lambda_{\mathbb{R}}$. -/
 theorem isSymm_jackInner (θ : ℝ) : (jackInner θ).IsSymm :=
   (LinearMap.BilinForm.isSymm_def (B := jackInner θ)).mpr (jackInner_comm θ)
+
 /-- At $\theta = 1$, `PaperLib.SymmetricFunction.jackInner` agrees with `hallInner ℝ`. -/
 @[simp, grind =] theorem jackInner_one_eq_hallInner : jackInner 1 = hallInner ℝ := by
   refine LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ ?_
@@ -431,6 +447,7 @@ $p_k \mapsto (-1)^{k-1}\theta^{-1} p_k$. -/
     SymmetricFunction ℝ →ₐ[ℝ] SymmetricFunction ℝ :=
   psumLift fun k ↦ if hk : k = 0 then 0 else
     ((-1 : ℝ) ^ (k - 1) * θ⁻¹) • DirectSum.of _ k (stablePsum ℝ hk)
+
 /-- Evaluation of `omegaThetaHom` on power-sum generators. -/
 theorem omegaThetaHom_of_stablePsum (θ : ℝ) {k : ℕ} (hk : k ≠ 0) :
     omegaThetaHom θ (DirectSum.of _ k (stablePsum ℝ hk)) =
@@ -447,6 +464,7 @@ theorem omegaThetaHom_comp_inv {θ : ℝ} (hθ : θ ≠ 0) :
       rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
     rw [show ((-1 : ℝ) ^ (k - 1) * θ) * ((-1 : ℝ) ^ (k - 1) * θ⁻¹) = 1 by
       linear_combination (θ * θ⁻¹) * hs + mul_inv_cancel₀ hθ, one_smul]
+
 /-- Right inverse identity for `omegaThetaHom`. -/
 theorem omegaThetaHom_inv_comp {θ : ℝ} (hθ : θ ≠ 0) :
     (omegaThetaHom θ⁻¹).comp (omegaThetaHom θ) = AlgHom.id ℝ (SymmetricFunction ℝ) := by
@@ -459,19 +477,23 @@ at $\theta = 0$). -/
   if hθ : θ = 0 then AlgEquiv.refl
   else AlgEquiv.ofAlgHom (omegaThetaHom θ) (omegaThetaHom θ⁻¹)
     (omegaThetaHom_comp_inv hθ) (omegaThetaHom_inv_comp hθ)
+
 /-- At $\theta = 0$, `omegaTheta 0` defaults to `AlgEquiv.refl`. -/
 theorem omegaTheta_zero : omegaTheta 0 = AlgEquiv.refl := dite_eq_left rfl
+
 @[simp, grind =] theorem omegaTheta_of_stablePsum {θ : ℝ} (hθ : θ ≠ 0) {k : ℕ}
     (hk : k ≠ 0) :
     omegaTheta θ (DirectSum.of _ k (stablePsum ℝ hk)) =
       ((-1 : ℝ) ^ (k - 1) * θ⁻¹) • DirectSum.of _ k (stablePsum ℝ hk) := by
   rw [omegaTheta, dite_eq_right (fun h ↦ (hθ h).elim), AlgEquiv.ofAlgHom_apply,
     omegaThetaHom_of_stablePsum]
+
 /-- At $\theta = 1$, `omegaTheta 1` equals the fundamental involution `omega ℝ`. -/
 theorem omegaTheta_one_eq_omega : omegaTheta 1 = omega ℝ :=
   AlgEquiv.ext fun x ↦ DFunLike.congr_fun ((algHom_ext_psum
     (f := (omegaTheta 1).toAlgHom) (g := (omega ℝ).toAlgHom)).mpr fun k hk ↦ by
       simp [omegaTheta_of_stablePsum one_ne_zero hk]) x
+
 /-- Composing `omegaTheta θ` with `omegaTheta θ⁻¹` yields the identity for $\theta \ne 0$. -/
 theorem omegaTheta_comp_inv {θ : ℝ} (hθ : θ ≠ 0) :
     (omegaTheta θ).trans (omegaTheta θ⁻¹) = AlgEquiv.refl :=
@@ -480,6 +502,7 @@ theorem omegaTheta_comp_inv {θ : ℝ} (hθ : θ ≠ 0) :
       dite_eq_right (fun h ↦ (inv_ne_zero hθ h).elim), AlgEquiv.trans_apply,
       AlgEquiv.ofAlgHom_apply, AlgEquiv.coe_refl, id_eq]
     exact DFunLike.congr_fun (omegaThetaHom_inv_comp hθ) x
+
 /-- For $\theta \ne 0$, the inverse of `omegaTheta θ` is `omegaTheta θ⁻¹`. -/
 @[simp, grind =] theorem omegaTheta_symm {θ : ℝ} (hθ : θ ≠ 0) :
     (omegaTheta θ).symm = omegaTheta θ⁻¹ := by
@@ -590,6 +613,7 @@ theorem specUnion_assoc (ρ₁ ρ₂ ρ₃ : SymmetricFunction R →ₐ[R] A) :
 @[simp, grind =] theorem specNSmul_zero (ρ : SymmetricFunction R →ₐ[R] A) :
     specNSmul 0 ρ = (Algebra.ofId R A).comp (Bialgebra.counitAlgHom R (SymmetricFunction R)) :=
   (rfl)
+
 @[simp, grind =] theorem specNSmul_succ (n : ℕ) (ρ : SymmetricFunction R →ₐ[R] A) :
     specNSmul (n + 1) ρ = specUnion (specNSmul n ρ) ρ := (rfl)
 
@@ -702,20 +726,29 @@ theorem tsum_sortExt_pow {n : ℕ} (a : Fin n → ℝ) {k : ℕ} (hk : k ≠ 0) 
   tsum_add_le_delta := by simpa using hδ
 
 @[simp, grind =] theorem zero_alpha (i : ℕ) : zero.alpha i = 0 := rfl
+
 @[simp, grind =] theorem zero_beta (i : ℕ) : zero.beta i = 0 := rfl
+
 @[simp, grind =] theorem zero_delta : zero.delta = 0 := rfl
+
 @[simp, grind =] theorem pureAlpha_beta {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i)
     (i : ℕ) : (pureAlpha a ha).beta i = 0 := rfl
+
 @[simp, grind =] theorem pureAlpha_delta {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
     (pureAlpha a ha).delta = ∑ i : Fin n, a i := rfl
+
 @[simp, grind =] theorem pureBeta_alpha {n : ℕ} (b : Fin n → ℝ) (hb : ∀ i, 0 ≤ b i)
     (i : ℕ) : (pureBeta b hb).alpha i = 0 := rfl
+
 @[simp, grind =] theorem pureBeta_delta {n : ℕ} (b : Fin n → ℝ) (hb : ∀ i, 0 ≤ b i) :
     (pureBeta b hb).delta = ∑ i : Fin n, b i := rfl
+
 @[simp, grind =] theorem plancherel_alpha (δ : ℝ) (hδ : 0 ≤ δ) (i : ℕ) :
     (plancherel δ hδ).alpha i = 0 := rfl
+
 @[simp, grind =] theorem plancherel_beta (δ : ℝ) (hδ : 0 ≤ δ) (i : ℕ) :
     (plancherel δ hδ).beta i = 0 := rfl
+
 @[simp, grind =] theorem plancherel_delta (δ : ℝ) (hδ : 0 ≤ δ) :
     (plancherel δ hδ).delta = δ := rfl
 

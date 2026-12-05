@@ -67,11 +67,13 @@ section DomainsAndVieta
 $\sum_{|S| = k + 1} \prod_{j \in S} z_j$. -/
 noncomputable def symmMap (n : ℕ) (z : Fin n → ℂ) : Fin n → ℂ :=
   fun k ↦ ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard (k.1 + 1), ∏ j ∈ s, z j
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.symmMap`. -/
 theorem symmMap_def (n : ℕ) (z : Fin n → ℂ) :
     symmMap n z =
       fun k ↦ ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard (k.1 + 1), ∏ j ∈ s, z j := by
   rfl
+
 @[simp, grind =] theorem symmMap_apply (n : ℕ) (z : Fin n → ℂ) (k : Fin n) :
     symmMap n z k =
       ∑ s ∈ (Finset.univ : Finset (Fin n)).powersetCard (k.1 + 1), ∏ j ∈ s, z j := by
@@ -129,27 +131,33 @@ theorem continuous_symmMap (n : ℕ) : Continuous (symmMap n) := by
 /-- The closed symmetrized $n$-disc $\Gamma_n = \pi_n(\overline{\mathbb{D}}^n)$. -/
 noncomputable def closedSymmPolydisc (n : ℕ) : Set (Fin n → ℂ) :=
   symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ ≤ 1}
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.closedSymmPolydisc`. -/
 theorem closedSymmPolydisc_def (n : ℕ) :
     closedSymmPolydisc n = symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ ≤ 1} := by rfl
+
 theorem mem_closedSymmPolydisc_iff (n : ℕ) (s : Fin n → ℂ) :
     s ∈ closedSymmPolydisc n ↔ ∃ z : Fin n → ℂ, (∀ i, ‖z i‖ ≤ 1) ∧ symmMap n z = s := by rfl
 
 /-- The open symmetrized $n$-disc $\mathbb{G}_n = \pi_n(\mathbb{D}^n)$. -/
 noncomputable def openSymmPolydisc (n : ℕ) : Set (Fin n → ℂ) :=
   symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ < 1}
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.openSymmPolydisc`. -/
 theorem openSymmPolydisc_def (n : ℕ) :
     openSymmPolydisc n = symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ < 1} := by rfl
+
 theorem mem_openSymmPolydisc_iff (n : ℕ) (s : Fin n → ℂ) :
     s ∈ openSymmPolydisc n ↔ ∃ z : Fin n → ℂ, (∀ i, ‖z i‖ < 1) ∧ symmMap n z = s := by rfl
 
 /-- The distinguished boundary $b\Gamma_n = \pi_n(\mathbb{T}^n)$ of the symmetrized $n$-disc. -/
 noncomputable def distinguishedBoundary (n : ℕ) : Set (Fin n → ℂ) :=
   symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ = 1}
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.distinguishedBoundary`. -/
 theorem distinguishedBoundary_def (n : ℕ) :
     distinguishedBoundary n = symmMap n '' {z : Fin n → ℂ | ∀ i, ‖z i‖ = 1} := by rfl
+
 theorem mem_distinguishedBoundary_iff (n : ℕ) (s : Fin n → ℂ) :
     s ∈ distinguishedBoundary n ↔ ∃ z : Fin n → ℂ, (∀ i, ‖z i‖ = 1) ∧ symmMap n z = s := by rfl
 
@@ -159,12 +167,14 @@ $s \in \mathbb{C}^n$. -/
 noncomputable def charPoly (n : ℕ) (s : Fin n → ℂ) : Polynomial ℂ :=
   Polynomial.X ^ n +
     ∑ k : Fin n, Polynomial.C ((-1 : ℂ) ^ (k.1 + 1) * s k) * Polynomial.X ^ (n - 1 - k.1)
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.charPoly`. -/
 theorem charPoly_def (n : ℕ) (s : Fin n → ℂ) :
     charPoly n s =
       Polynomial.X ^ n +
         ∑ k : Fin n,
           Polynomial.C ((-1 : ℂ) ^ (k.1 + 1) * s k) * Polynomial.X ^ (n - 1 - k.1) := by rfl
+
 @[simp] theorem charPoly_zero (s : Fin 0 → ℂ) : charPoly 0 s = 1 := by simp [charPoly_def]
 
 private lemma coeff_charPoly_lt {n : ℕ} (s : Fin n → ℂ) {j : ℕ} (hj : j < n) :
@@ -203,9 +213,11 @@ theorem coeff_charPoly_sub (n : ℕ) (s : Fin n → ℂ) (k : Fin n) :
   natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_le_iff_coeff_eq_zero.mpr fun j hj ↦ coeff_charPoly_gt s hj)
     (by rw [coeff_charPoly_self]; exact one_ne_zero)
+
 /-- `charPoly n s` is monic for every $s \in \mathbb{C}^n$. -/
 theorem monic_charPoly (n : ℕ) (s : Fin n → ℂ) : (charPoly n s).Monic := by
   rw [Monic, leadingCoeff, natDegree_charPoly, coeff_charPoly_self]
+
 @[simp] theorem degree_charPoly (n : ℕ) (s : Fin n → ℂ) : (charPoly n s).degree = n := by
   rw [degree_eq_natDegree (monic_charPoly n s).ne_zero, natDegree_charPoly]
 
@@ -268,6 +280,7 @@ theorem symmMap_surjective (n : ℕ) : Function.Surjective (symmMap n) := by
 private lemma eval_charPoly_symmMap (n : ℕ) (z : Fin n → ℂ) (w : ℂ) :
     (charPoly n (symmMap n z)).eval w = ∏ i : Fin n, (w - z i) := by
   rw [charPoly_symmMap, eval_prod]; simp
+
 private lemma eval_charPoly_symmMap_eq_zero_iff (n : ℕ) (z : Fin n → ℂ) (w : ℂ) :
     (charPoly n (symmMap n z)).eval w = 0 ↔ ∃ i : Fin n, w = z i := by
   rw [eval_charPoly_symmMap, Finset.prod_eq_zero_iff]; simp [sub_eq_zero]
@@ -287,11 +300,13 @@ $s \in \Gamma_n$ if and only if every root $w$ of `charPoly n s` satisfies $\|w\
 theorem mem_closedSymmPolydisc_iff_roots (n : ℕ) (s : Fin n → ℂ) :
     s ∈ closedSymmPolydisc n ↔ ∀ w : ℂ, (charPoly n s).eval w = 0 → ‖w‖ ≤ 1 :=
   exists_symmMap_eq_iff_roots n (fun w ↦ ‖w‖ ≤ 1) s
+
 /-- Root characterization of the open symmetrized polydisc $\mathbb{G}_n$:
 $s \in \mathbb{G}_n$ if and only if every root $w$ of `charPoly n s` satisfies $\|w\| < 1$. -/
 theorem mem_openSymmPolydisc_iff_roots (n : ℕ) (s : Fin n → ℂ) :
     s ∈ openSymmPolydisc n ↔ ∀ w : ℂ, (charPoly n s).eval w = 0 → ‖w‖ < 1 :=
   exists_symmMap_eq_iff_roots n (fun w ↦ ‖w‖ < 1) s
+
 /-- Root characterization of the distinguished boundary $b\Gamma_n$:
 $s \in b\Gamma_n$ if and only if every root $w$ of `charPoly n s` satisfies $\|w\| = 1$. -/
 theorem mem_distinguishedBoundary_iff_roots (n : ℕ) (s : Fin n → ℂ) :
@@ -302,6 +317,7 @@ theorem mem_distinguishedBoundary_iff_roots (n : ℕ) (s : Fin n → ℂ) :
 theorem distinguishedBoundary_subset_closedSymmPolydisc (n : ℕ) :
     distinguishedBoundary n ⊆ closedSymmPolydisc n := by
   rintro _ ⟨z, hz, rfl⟩; exact ⟨z, fun i ↦ (hz i).le, rfl⟩
+
 /-- The open symmetrized polydisc $\mathbb{G}_n$ is contained in $\Gamma_n$. -/
 theorem openSymmPolydisc_subset_closedSymmPolydisc (n : ℕ) :
     openSymmPolydisc n ⊆ closedSymmPolydisc n := by
@@ -313,6 +329,7 @@ theorem isCompact_closedSymmPolydisc (n : ℕ) : IsCompact (closedSymmPolydisc n
       Set.pi Set.univ fun _ : Fin n ↦ Metric.closedBall (0 : ℂ) 1 := by ext z; simp
   rw [closedSymmPolydisc_def, heq]
   exact (isCompact_univ_pi fun _ ↦ isCompact_closedBall (0 : ℂ) 1).image (continuous_symmMap n)
+
 /-- The closed symmetrized polydisc $\Gamma_n$ is closed. -/
 theorem isClosed_closedSymmPolydisc (n : ℕ) : IsClosed (closedSymmPolydisc n) :=
   (isCompact_closedSymmPolydisc n).isClosed
@@ -323,6 +340,7 @@ theorem isCompact_distinguishedBoundary (n : ℕ) : IsCompact (distinguishedBoun
       Set.pi Set.univ fun _ : Fin n ↦ Metric.sphere (0 : ℂ) 1 := by ext z; simp
   rw [distinguishedBoundary_def, heq]
   exact (isCompact_univ_pi fun _ ↦ isCompact_sphere (0 : ℂ) 1).image (continuous_symmMap n)
+
 /-- The distinguished boundary $b\Gamma_n$ is closed. -/
 theorem isClosed_distinguishedBoundary (n : ℕ) : IsClosed (distinguishedBoundary n) :=
   (isCompact_distinguishedBoundary n).isClosed
@@ -330,15 +348,19 @@ theorem isClosed_distinguishedBoundary (n : ℕ) : IsClosed (distinguishedBounda
 /-- The origin belongs to $\mathbb{G}_n$. -/
 theorem zero_mem_openSymmPolydisc (n : ℕ) : (0 : Fin n → ℂ) ∈ openSymmPolydisc n :=
   ⟨0, by simp, symmMap_zero n⟩
+
 /-- The origin belongs to $\Gamma_n$. -/
 theorem zero_mem_closedSymmPolydisc (n : ℕ) : (0 : Fin n → ℂ) ∈ closedSymmPolydisc n :=
   openSymmPolydisc_subset_closedSymmPolydisc n (zero_mem_openSymmPolydisc n)
+
 /-- The open symmetrized polydisc $\mathbb{G}_n$ is nonempty. -/
 theorem openSymmPolydisc_nonempty (n : ℕ) : (openSymmPolydisc n).Nonempty :=
   ⟨0, zero_mem_openSymmPolydisc n⟩
+
 /-- The closed symmetrized polydisc $\Gamma_n$ is nonempty. -/
 theorem closedSymmPolydisc_nonempty (n : ℕ) : (closedSymmPolydisc n).Nonempty :=
   ⟨0, zero_mem_closedSymmPolydisc n⟩
+
 /-- The distinguished boundary $b\Gamma_n$ is nonempty. -/
 theorem distinguishedBoundary_nonempty (n : ℕ) : (distinguishedBoundary n).Nonempty :=
   ⟨symmMap n fun _ ↦ 1, fun _ ↦ 1, by simp, rfl⟩
@@ -400,17 +422,20 @@ theorem scale_mem_closedSymmPolydisc {n : ℕ} {s : Fin n → ℂ} (hs : s ∈ c
   obtain ⟨z, hz, rfl⟩ := hs
   refine ⟨fun i ↦ α * z i, fun i ↦ ?_, funext fun k ↦ symmMap_smul n α z k⟩
   rw [norm_mul]; nlinarith [norm_nonneg α, norm_nonneg (z i), hz i]
+
 /-- Weighted unimodular scaling preserves $b\Gamma_n$ whenever $\|\alpha\| = 1$. -/
 theorem scale_mem_distinguishedBoundary {n : ℕ} {s : Fin n → ℂ} (hs : s ∈ distinguishedBoundary n)
     {α : ℂ} (hα : ‖α‖ = 1) : (fun k ↦ α ^ (k.1 + 1) * s k) ∈ distinguishedBoundary n := by
   obtain ⟨z, hz, rfl⟩ := hs
   exact ⟨fun i ↦ α * z i, fun i ↦ by rw [norm_mul, hα, hz i, mul_one],
     funext fun k ↦ symmMap_smul n α z k⟩
+
 /-- Coordinatewise conjugation preserves $\Gamma_n$. -/
 theorem conj_mem_closedSymmPolydisc {n : ℕ} {s : Fin n → ℂ} (hs : s ∈ closedSymmPolydisc n) :
     (fun k ↦ star (s k)) ∈ closedSymmPolydisc n := by
   obtain ⟨z, hz, rfl⟩ := hs
   exact ⟨fun i ↦ star (z i), fun i ↦ by simpa using hz i, funext fun k ↦ symmMap_conj n z k⟩
+
 /-- Coordinatewise conjugation preserves $b\Gamma_n$. -/
 theorem conj_mem_distinguishedBoundary {n : ℕ} {s : Fin n → ℂ}
     (hs : s ∈ distinguishedBoundary n) : (fun k ↦ star (s k)) ∈ distinguishedBoundary n := by
@@ -458,9 +483,12 @@ section GaussLucasReduction
 /-- The derivative scaling weight $\gamma_{n, i} = (n - i) / n$ (with truncated subtraction on
 $\mathbb{N}$). -/
 noncomputable def gammaWeight (n : ℕ) (i : ℕ) : ℝ := ((n - i : ℕ) : ℝ) / (n : ℝ)
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.gammaWeight`. -/
 theorem gammaWeight_def (n i : ℕ) : gammaWeight n i = ((n - i : ℕ) : ℝ) / (n : ℝ) := by rfl
+
 @[simp] theorem gammaWeight_self (n : ℕ) : gammaWeight n n = 0 := by simp [gammaWeight_def]
+
 /-- `gammaWeight n i` is always nonnegative. -/
 theorem gammaWeight_nonneg (n i : ℕ) : 0 ≤ gammaWeight n i := by rw [gammaWeight_def]; positivity
 
@@ -475,9 +503,11 @@ theorem gammaWeight_add_sub {n i : ℕ} (hn : 0 < n) (hi : i ≤ n) :
 $s \mapsto \left(\frac{n - k}{n + 1} s_k\right)_{k=0}^{n-1}$. -/
 noncomputable def derivScaleMap (n : ℕ) (s : Fin (n + 1) → ℂ) : Fin n → ℂ :=
   fun k ↦ (gammaWeight (n + 1) (k.1 + 1) : ℂ) * s k.castSucc
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.derivScaleMap`. -/
 theorem derivScaleMap_def (n : ℕ) (s : Fin (n + 1) → ℂ) :
     derivScaleMap n s = fun k ↦ (gammaWeight (n + 1) (k.1 + 1) : ℂ) * s k.castSucc := by rfl
+
 @[simp, grind =] theorem derivScaleMap_apply (n : ℕ) (s : Fin (n + 1) → ℂ) (k : Fin n) :
     derivScaleMap n s k = (gammaWeight (n + 1) (k.1 + 1) : ℂ) * s k.castSucc := by rfl
 
@@ -525,6 +555,7 @@ theorem derivScaleMap_mem_closedSymmPolydisc {n : ℕ} {s : Fin (n + 1) → ℂ}
   rw [mem_closedSymmPolydisc_iff_roots] at hs ⊢; intro w hw
   exact mem_closedBall_zero_iff.mp (derivScaleMap_roots_mem_convex (convex_closedBall (0 : ℂ) 1)
     (fun z hz ↦ mem_closedBall_zero_iff.mpr (hs z hz)) hw)
+
 /-- **Gauss--Lucas reduction** for $\mathbb{G}_{n+1}$: if $s \in \mathbb{G}_{n+1}$, then
 `derivScaleMap n s ∈ openSymmPolydisc n`. -/
 theorem derivScaleMap_mem_openSymmPolydisc {n : ℕ} {s : Fin (n + 1) → ℂ}
@@ -693,7 +724,9 @@ noncomputable def homogSymmPoly (n : ℕ) : ℕ → MvPolynomial (Fin n) ℂ
       if k.1 ≤ d then ((-1 : ℂ) ^ k.1) • (MvPolynomial.X k * homogSymmPoly n (d - k.1)) else 0
 termination_by d => d
 decreasing_by exact Nat.sub_lt_succ d k.1
+
 @[simp] theorem homogSymmPoly_zero (n : ℕ) : homogSymmPoly n 0 = 1 := by rw [homogSymmPoly]
+
 /-- Recurrence formula for `homogSymmPoly n (d + 1)`. -/
 theorem homogSymmPoly_succ (n d : ℕ) :
     homogSymmPoly n (d + 1) =
@@ -761,6 +794,7 @@ private lemma coeff_revCharPoly_mul (n : ℕ) (s : Fin n → ℂ) (Q : Polynomia
 
 private lemma coeff_revCharPoly_zero (n : ℕ) (s : Fin n → ℂ) : (revCharPoly n s).coeff 0 = 1 := by
   simpa using coeff_revCharPoly_mul n s 1 0
+
 private lemma coeff_revCharPoly_gt {n : ℕ} (s : Fin n → ℂ) {m : ℕ} (hmn : n < m) :
     (revCharPoly n s).coeff m = 0 := by
   rw [revCharPoly, coeff_add, coeff_one, ite_eq_right (by omega), zero_add, finsetSum_coeff]
@@ -768,6 +802,7 @@ private lemma coeff_revCharPoly_gt {n : ℕ} (s : Fin n → ℂ) {m : ℕ} (hmn 
 
 private noncomputable def truncGen (D : ℕ) (a : ℕ → ℂ) : Polynomial ℂ :=
   ∑ d ∈ Finset.range (D + 1), Polynomial.C (a d) * Polynomial.X ^ d
+
 private lemma coeff_truncGen (D : ℕ) (a : ℕ → ℂ) (d : ℕ) :
     (truncGen D a).coeff d = if d ≤ D then a d else 0 := by
   rw [truncGen, finsetSum_coeff]; simp_rw [coeff_C_mul_X_pow]
@@ -953,6 +988,7 @@ theorem polynomial_convexity_closedSymmPolydisc (n : ℕ) {w : Fin n → ℂ}
   obtain ⟨d, hd⟩ := exists_homogSymmPoly_gt_outside n hw
   have : Nonempty (closedSymmPolydisc n) := (closedSymmPolydisc_nonempty n).to_subtype
   exact ⟨homogSymmPoly n d, lt_of_le_of_lt (ciSup_le fun s ↦ norm_eval_homogSymmPoly_le s.2 d) hd⟩
+
 /-- **Polynomial convexity of the closed symmetrized polydisc $\Gamma_n$** (pointwise form):
 for every $w \notin \Gamma_n$, there exists a polynomial $p \in \mathbb{C}[X_0, \dots, X_{n-1}]$
 such that $\|p(s)\| < \|p(w)\|$ for all $s \in \Gamma_n$. -/
@@ -969,6 +1005,7 @@ section RationalPencilAndBidisc
 
 /-- Binomial sum $\binom{n - 1}{i} + \binom{n - 1}{n - i}$. -/
 def binomSum (n i : ℕ) : ℕ := (n - 1).choose i + (n - 1).choose (n - i)
+
 /-- Definitional formula for `PaperLib.SymmetrizedPolydisc.binomSum`. -/
 theorem binomSum_def (n i : ℕ) :
     binomSum n i = (n - 1).choose i + (n - 1).choose (n - i) := by rfl
@@ -1270,20 +1307,24 @@ theorem one_one_one_mem_distinguishedBoundary_three :
   rw [mem_distinguishedBoundary_iff_derivScaleMap]
   refine ⟨?_, by norm_num, fun k ↦ by fin_cases k <;> norm_num⟩
   rw [mem_closedSymmPolydisc_two_iff]; simp only [derivScaleMap_apply, gammaWeight_def]; norm_num
+
 /-- Explicit closed-polydisc witness: $(1, 1, 1) \in \Gamma_3$. -/
 theorem one_one_one_mem_closedSymmPolydisc_three :
     ![(1 : ℂ), 1, 1] ∈ closedSymmPolydisc 3 :=
   distinguishedBoundary_subset_closedSymmPolydisc 3 one_one_one_mem_distinguishedBoundary_three
+
 /-- Explicit scaled distinguished-boundary witness: $(1/3, 1/3, 1) \in b\Gamma_3$. -/
 theorem third_third_one_mem_distinguishedBoundary_three :
     ![(1 : ℂ) / 3, 1 / 3, 1] ∈ distinguishedBoundary 3 := by
   have h := scaledSymm3_mem_distinguishedBoundary (z₁ := (1 : ℂ)) (z₂ := Complex.I)
     (z₃ := -Complex.I) (by simp) (by simp) (by simp)
   convert h using 1; ext k; fin_cases k <;> simp
+
 /-- Explicit negative witness for $b\Gamma_3$: the origin lies in $\mathbb{G}_3 \subseteq \Gamma_3$
 but not in $b\Gamma_3$. -/
 theorem zero_notMem_distinguishedBoundary_three : (0 : Fin 3 → ℂ) ∉ distinguishedBoundary 3 :=
   fun h ↦ by have h1 := norm_last_eq_one_of_mem_distinguishedBoundary h; simp at h1
+
 /-- Explicit negative witness for $\Gamma_3$: $(4, 0, 0) \notin \Gamma_3$. -/
 theorem four_zero_zero_notMem_closedSymmPolydisc_three :
     ![(4 : ℂ), 0, 0] ∉ closedSymmPolydisc 3 := fun h ↦ by

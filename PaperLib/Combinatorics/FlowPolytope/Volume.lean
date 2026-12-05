@@ -170,6 +170,7 @@ def completeDst (n : ℕ) (e : CompleteEdge n) : Fin (n + 1) := e.1.2
 
 @[simp, grind =] theorem completeSrc_apply (n : ℕ) (e : CompleteEdge n) :
     completeSrc n e = e.1.1 := rfl
+
 @[simp, grind =] theorem completeDst_apply (n : ℕ) (e : CompleteEdge n) :
     completeDst n e = e.1.2 := rfl
 
@@ -213,10 +214,13 @@ def augDst (dst : E → Fin (m + 1)) : E ⊕ Fin (m + 1) → Fin (m + 2)
 
 @[simp, grind =] theorem augSrc_inl (src : E → Fin (m + 1)) (e : E) :
     augSrc src (Sum.inl e) = (src e).castSucc := rfl
+
 @[simp, grind =] theorem augSrc_inr (src : E → Fin (m + 1)) (i : Fin (m + 1)) :
     augSrc src (Sum.inr i) = i.castSucc := rfl
+
 @[simp, grind =] theorem augDst_inl (dst : E → Fin (m + 1)) (e : E) :
     augDst dst (Sum.inl e) = (dst e).castSucc := rfl
+
 @[simp, grind =] theorem augDst_inr (dst : E → Fin (m + 1)) (i : Fin (m + 1)) :
     augDst dst (Sum.inr i) = Fin.last (m + 1) := rfl
 
@@ -299,6 +303,7 @@ def augLift (src dst : E → Fin (m + 1)) (a : Fin (m + 2) → ℝ) (z : E → �
 
 @[simp, grind =] theorem augLift_inl (src dst : E → Fin (m + 1)) (a : Fin (m + 2) → ℝ)
     (z : E → ℝ) (e : E) : augLift src dst a z (Sum.inl e) = z e := rfl
+
 @[simp, grind =] theorem augLift_inr (src dst : E → Fin (m + 1)) (a : Fin (m + 2) → ℝ)
     (z : E → ℝ) (i : Fin (m + 1)) :
     augLift src dst a z (Sum.inr i) = a i.castSucc - realNetFlow src dst z i := rfl
@@ -321,8 +326,10 @@ def flowKerEquiv (src dst : E → Fin (m + 1)) :
 @[simp, grind =] theorem flowKerEquiv_apply (src dst : E → Fin (m + 1))
     (y : flowKerSubspace (augSrc src) (augDst dst)) (e : E) :
     flowKerEquiv src dst y e = y.1 (Sum.inl e) := rfl
+
 @[simp, grind =] theorem flowKerEquiv_symm_inl (src dst : E → Fin (m + 1)) (z : E → ℝ) (e : E) :
     ((flowKerEquiv src dst).symm z).1 (Sum.inl e) = z e := rfl
+
 @[simp, grind =] theorem flowKerEquiv_symm_inr (src dst : E → Fin (m + 1)) (z : E → ℝ)
     (i : Fin (m + 1)) :
     ((flowKerEquiv src dst).symm z).1 (Sum.inr i) = -realNetFlow src dst z i := by

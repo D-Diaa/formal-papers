@@ -261,7 +261,7 @@ theorem im_mul_dotProduct_inv_sub_smul_one_nonneg {B : Matrix (Fin p) (Fin p) �
   exact div_nonneg hz.le (Complex.normSq_nonneg _)
 
 /-- For a PSD complex matrix `B`, `0 < z.im`, `0 ≤ a`, and vector `u`, the Sherman–Morrison
-denominator `1 + a * uᴴ (B - z • 1)⁻¹ u` is nonzero and has inverse norm `≤ ‖z‖ / z.im`. -/
+denominator `1 + a * uᴴ (B - z • 1)⁻¹ u` has inverse norm `≤ ‖z‖ / z.im`. -/
 theorem norm_inv_one_add_mul_dotProduct_inv_sub_smul_one_le {B : Matrix (Fin p) (Fin p) ℂ}
     (hB : B.PosSemidef) {z : ℂ} (hz : 0 < z.im) {a : ℝ} (ha : 0 ≤ a) (u : Fin p → ℂ) :
     ‖(1 + (a : ℂ) * (star u ⬝ᵥ ((B - z • 1)⁻¹ *ᵥ u)))⁻¹‖ ≤ ‖z‖ / z.im := by
@@ -691,7 +691,7 @@ end SilversteinStability
 
 section ContinuityGrid
 
-/-- For any finite Borel measure `H` on `ℝ`, `0 ≤ M`, and mesh `0 < δ`, there exists a finite
+/-- For any probability measure `H` on `ℝ`, `0 ≤ M`, and mesh `0 < δ`, there exists a finite
 strictly increasing grid of `H`-continuity points `t : Fin (N + 1) → ℝ` covering `[0, M]` with
 `t 0 < 0`, `M ≤ t (Fin.last N)`, and mesh `t i.succ - t i.castSucc ≤ δ`. -/
 theorem exists_continuity_grid {H : Measure ℝ} [IsProbabilityMeasure H] {M δ : ℝ}

@@ -58,7 +58,9 @@ theorem ehlichBound_def (v : ℕ) :
     ehlichBound v = 2 ^ v * (2 * (v : ℤ) - 1) * ((v : ℤ) - 1) ^ (v - 1) := by rfl
 
 @[simp] theorem ehlichBound_one : ehlichBound 1 = 2 := by norm_num [ehlichBound_def]
+
 @[simp] theorem ehlichBound_two : ehlichBound 2 = 12 := by norm_num [ehlichBound_def]
+
 @[simp] theorem ehlichBound_three : ehlichBound 3 = 160 := by norm_num [ehlichBound_def]
 
 /-- `Matrix.ehlichBound v` is strictly positive for all `1 ≤ v`. -/

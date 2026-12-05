@@ -53,13 +53,17 @@ def IsConvexBodyEpsNet (K : Set E) (ε : ℝ) (N : Set E) : Prop :=
 
 theorem isConvexBodyEpsNet_def (K : Set E) (ε : ℝ) (N : Set E) :
     IsConvexBodyEpsNet K ε N = (0 < ε ∧ K ⊆ ⋃ x ∈ N, (x +ᵥ (ε • K))) := rfl
+
 @[simp, grind =]
 theorem isConvexBodyEpsNet_iff {K : Set E} {ε : ℝ} {N : Set E} :
     IsConvexBodyEpsNet K ε N ↔ 0 < ε ∧ K ⊆ ⋃ x ∈ N, (x +ᵥ (ε • K)) := Iff.rfl
+
 theorem IsConvexBodyEpsNet.eps_pos {K : Set E} {ε : ℝ} {N : Set E}
     (h : IsConvexBodyEpsNet K ε N) : 0 < ε := h.1
+
 theorem IsConvexBodyEpsNet.subset_biUnion {K : Set E} {ε : ℝ} {N : Set E}
     (h : IsConvexBodyEpsNet K ε N) : K ⊆ ⋃ x ∈ N, (x +ᵥ (ε • K)) := h.2
+
 theorem IsConvexBodyEpsNet.mono_net {K : Set E} {ε : ℝ} {N₁ N₂ : Set E}
     (h : IsConvexBodyEpsNet K ε N₁) (hsub : N₁ ⊆ N₂) : IsConvexBodyEpsNet K ε N₂ :=
   ⟨h.1, h.2.trans (biUnion_subset_biUnion_left hsub)⟩
@@ -145,13 +149,16 @@ theorem isConvexBodyEpsNet_vadd_iff {K : Set E} {ε : ℝ} {N : Set E} (v : E) :
 /-- Negative witness: `∅` is never an `ε`-net for a nonempty set `K`. -/
 theorem not_isConvexBodyEpsNet_empty {K : Set E} (hK : K.Nonempty) (ε : ℝ) :
     ¬ IsConvexBodyEpsNet K ε ∅ := fun ⟨_, hsub⟩ ↦ let ⟨_, hx⟩ := hK; by simpa using hsub hx
+
 /-- Negative witness: no set is an `ε`-net when `ε ≤ 0`. -/
 theorem not_isConvexBodyEpsNet_of_nonpos (K : Set E) {ε : ℝ} (hε : ε ≤ 0) (N : Set E) :
     ¬ IsConvexBodyEpsNet K ε N := fun h ↦ hε.not_gt h.1
+
 /-- Positive witness: `{0}` is a `1`-net for the symmetric unit cube `symmUnitCube n`. -/
 theorem isConvexBodyEpsNet_symmUnitCube_one (n : ℕ) :
     IsConvexBodyEpsNet (symmUnitCube n) 1 ({0} : Set (EuclideanSpace ℝ (Fin n))) :=
   isConvexBodyEpsNet_self_singleton_zero (symmUnitCube n)
+
 /-- Positive witness: `{-1 / 2, 1 / 2}` is a `(1 / 2)`-net for `[-1, 1] ⊆ ℝ`. -/
 theorem isConvexBodyEpsNet_Icc_half :
     IsConvexBodyEpsNet (Set.Icc (-1 : ℝ) 1) (1 / 2) ({-1 / 2, 1 / 2} : Set ℝ) := by
@@ -161,6 +168,7 @@ theorem isConvexBodyEpsNet_Icc_half :
       ⟨2 * x + 1, ⟨by linarith [hx.1], by linarith⟩, by norm_num; ring⟩, by dsimp; ring⟩
   · exact mem_iUnion₂.mpr ⟨1 / 2, Or.inr rfl, x - 1 / 2,
       ⟨2 * x - 1, ⟨by linarith, by linarith [hx.2]⟩, by norm_num; ring⟩, by dsimp; ring⟩
+
 /-- Negative witness: in positive dimension (`[NeZero n]`), no singleton `{x}` is a `(1 / 2)`-net
 for the symmetric unit cube `[-1, 1]^n`. -/
 theorem not_isConvexBodyEpsNet_symmUnitCube_singleton_half (n : ℕ) [NeZero n]
@@ -187,10 +195,13 @@ noncomputable def rogersZongFactor (n : ℕ) : ℝ :=
 
 theorem rogersZongFactor_def (n : ℕ) :
     rogersZongFactor n = (n : ℝ) * Real.log n + (n : ℝ) * Real.log (Real.log n) + 5 * n := rfl
+
 @[simp, grind =]
 theorem rogersZongFactor_zero : rogersZongFactor 0 = 0 := by simp [rogersZongFactor]
+
 @[simp, grind =]
 theorem rogersZongFactor_one : rogersZongFactor 1 = 5 := by simp [rogersZongFactor]
+
 private theorem log_log_two_gt : (-0.5 : ℝ) < Real.log (Real.log 2) := by
   have h2 : (0.69 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
   have hle := Real.log_inv (Real.log 2) ▸
@@ -277,40 +288,54 @@ end RogersZongFactor
 
 section PeriodicTiling
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev latticeVec (n : ℕ) (L : ℝ) (z : Fin n → ℤ) : Euc n :=
   L • WithLp.toLp 2 (Int.cast ∘ z : Fin n → ℝ)
+
 private theorem latticeVec_add {n : ℕ} (L : ℝ) (z₁ z₂ : Fin n → ℤ) :
     latticeVec n L (z₁ + z₂) = latticeVec n L z₁ + latticeVec n L z₂ := by ext i; simp [mul_add]
+
 private theorem latticeVec_neg {n : ℕ} (L : ℝ) (z : Fin n → ℤ) :
     latticeVec n L (-z) = -latticeVec n L z := by ext i; simp
+
 private theorem latticeVec_sub {n : ℕ} (L : ℝ) (z₁ z₂ : Fin n → ℤ) :
     latticeVec n L (z₁ - z₂) = latticeVec n L z₁ - latticeVec n L z₂ := by ext i; simp [mul_sub]
+
 private theorem latticeVec_zero {n : ℕ} (L : ℝ) : latticeVec n L 0 = 0 := by ext i; simp
+
 private def fundBox (n : ℕ) (L : ℝ) : Set (Euc n) := {x | ∀ i : Fin n, x i ∈ Set.Ico (0 : ℝ) L}
+
 private theorem fundBox_eq_preimage (n : ℕ) (L : ℝ) :
     fundBox n L = (MeasurableEquiv.toLp 2 (Fin n → ℝ)).symm ⁻¹'
       Set.univ.pi (fun _ : Fin n ↦ Set.Ico (0 : ℝ) L) := by
   ext x; simp only [fundBox, mem_ofPred_eq, mem_preimage, mem_univ_pi]; rfl
+
 private theorem measurableSet_fundBox (n : ℕ) (L : ℝ) : MeasurableSet (fundBox n L) :=
   fundBox_eq_preimage n L ▸ (MeasurableEquiv.toLp 2 (Fin n → ℝ)).symm.measurable
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico)
+
 private theorem volume_fundBox (n : ℕ) (L : ℝ) : volume (fundBox n L) = ENNReal.ofReal L ^ n := by
   rw [fundBox_eq_preimage, (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp
     (Fin n)).measure_preimage (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico).nullMeasurableSet,
     volume_pi, Measure.pi_pi]; simp [Real.volume_Ico, sub_zero]
+
 private theorem volumeReal_fundBox (n : ℕ) {L : ℝ} (hL : 0 ≤ L) :
     volume.real (fundBox n L) = L ^ n := by
   rw [measureReal_def, volume_fundBox n L, ENNReal.toReal_pow, ENNReal.toReal_ofReal hL]
+
 private theorem volume_fundBox_ne_zero (n : ℕ) {L : ℝ} (hL : 0 < L) : volume (fundBox n L) ≠ 0 :=
   volume_fundBox n L ▸ pow_ne_zero n (ENNReal.ofReal_pos.mpr hL).ne'
+
 private theorem volume_fundBox_ne_top (n : ℕ) (L : ℝ) : volume (fundBox n L) ≠ ∞ :=
   volume_fundBox n L ▸ ENNReal.pow_ne_top ENNReal.ofReal_ne_top
+
 private theorem iUnion_vadd_fundBox {n : ℕ} {L : ℝ} (hL : 0 < L) :
     ⋃ z : Fin n → ℤ, (latticeVec n L z +ᵥ fundBox n L) = Set.univ := by
   refine Set.eq_univ_iff_forall.mpr fun x ↦ ?_; let z : Fin n → ℤ := fun i ↦ ⌊x i / L⌋
   refine Set.mem_iUnion.mpr ⟨z, x - latticeVec n L z, fun i ↦ ⟨?_, ?_⟩, by simp⟩
   · change 0 ≤ x i - L * (z i : ℝ); linarith [(le_div_iff₀' hL).mp (Int.floor_le (x i / L))]
   · change x i - L * (z i : ℝ) < L; linarith [(div_lt_iff₀' hL).mp (Int.lt_floor_add_one (x i / L))]
+
 private theorem pairwise_disjoint_vadd_fundBox {n : ℕ} {L : ℝ} (hL : 0 < L) :
     Pairwise fun z₁ z₂ : Fin n → ℤ ↦
       Disjoint (latticeVec n L z₁ +ᵥ fundBox n L) (latticeVec n L z₂ +ᵥ fundBox n L) := by
@@ -324,6 +349,7 @@ private theorem pairwise_disjoint_vadd_fundBox {n : ℕ} {L : ℝ} (hL : 0 < L) 
      by exact_mod_cast (by push_cast; nlinarith [(hq₁ i).2, (hq₂ i).1] :
         ((z₂ i - z₁ i : ℤ) : ℝ) < 1)⟩
   omega
+
 private theorem lintegral_eq_lintegral_fundBox_tsum {n : ℕ} {L : ℝ} (hL : 0 < L)
     {f : Euc n → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x = ∫⁻ q in fundBox n L, ∑' z : Fin n → ℤ, f (q + latticeVec n L z) := by
@@ -341,15 +367,19 @@ private theorem lintegral_eq_lintegral_fundBox_tsum {n : ℕ} {L : ℝ} (hL : 0 
   · rw [indicator_of_notMem hq, indicator_of_notMem]; rintro ⟨q', hq', heq⟩
     exact hq (add_left_cancel (show latticeVec n L z + q' = latticeVec n L z + q from
       heq.trans (add_comm _ _)) ▸ hq')
+
 private def perSet (n : ℕ) (L : ℝ) (A : Set (Euc n)) : Set (Euc n) :=
   ⋃ z : Fin n → ℤ, (latticeVec n L z +ᵥ A)
+
 private theorem mem_perSet_iff {n : ℕ} {L : ℝ} {A : Set (Euc n)} {x : Euc n} :
     x ∈ perSet n L A ↔ ∃ z : Fin n → ℤ, x - latticeVec n L z ∈ A := by
   simp only [perSet, mem_iUnion, mem_vadd_set, vadd_eq_add]
   exact ⟨fun ⟨z, a, ha, h⟩ ↦ ⟨z, by rwa [← h, add_sub_cancel_left]⟩,
     fun ⟨z, ha⟩ ↦ ⟨z, x - latticeVec n L z, ha, add_sub_cancel _ _⟩⟩
+
 private theorem measurableSet_perSet {n : ℕ} {L : ℝ} {A : Set (Euc n)} (hA : MeasurableSet A) :
     MeasurableSet (perSet n L A) := MeasurableSet.iUnion fun _ ↦ hA.const_vadd _
+
 private theorem mem_perSet_vadd_symm {n : ℕ} {L : ℝ} {A : Set (Euc n)} (x y : Euc n) :
     x ∈ perSet n L (y +ᵥ A) ↔ y ∈ perSet n L (x +ᵥ (-A)) := by
   suffices ∀ {B : Set (Euc n)} {u v : Euc n},
@@ -360,6 +390,7 @@ private theorem mem_perSet_vadd_symm {n : ℕ} {L : ℝ} {A : Set (Euc n)} (x y 
     change u + -a = v - latticeVec n L (-z)
     rw [latticeVec_neg, sub_neg_eq_add, eq_add_of_sub_eq (show u - latticeVec n L z = v + a from
       heq.symm)]; abel⟩
+
 private theorem volume_fundBox_inter_perSet {n : ℕ} {L : ℝ} (hL : 0 < L) {A : Set (Euc n)}
     (hA : MeasurableSet A) (hdisj : ∀ a ∈ A, ∀ b ∈ A, ∀ i : Fin n, |a i - b i| < L) :
     volume (fundBox n L ∩ perSet n L A) = volume A := by
@@ -389,12 +420,14 @@ private theorem volume_fundBox_inter_perSet {n : ℕ} {L : ℝ} (hL : 0 < L) {A 
   · rw [indicator_of_notMem hmem]
     exact (tsum_eq_zero_iff.mpr fun z ↦ indicator_of_notMem (fun hz ↦
       hmem (mem_perSet_iff.mpr ⟨-z, by rwa [latticeVec_neg, sub_neg_eq_add]⟩)) _).symm
+
 private theorem volume_fundBox_inter_perSet_vadd {n : ℕ} {L : ℝ} (hL : 0 < L) {A : Set (Euc n)}
     (hA : MeasurableSet A) (hdisj : ∀ a ∈ A, ∀ b ∈ A, ∀ i : Fin n, |a i - b i| < L) (p : Euc n) :
     volume (fundBox n L ∩ perSet n L (p +ᵥ A)) = volume A := by
   rw [volume_fundBox_inter_perSet hL (hA.const_vadd p) (by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ i
     simpa [vadd_eq_add] using hdisj a ha b hb i), measure_vadd]
+
 private theorem exists_le_of_lintegral_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsProbabilityMeasure μ] {f : α → ℝ≥0∞} {c : ℝ≥0∞} (hf : Measurable f)
     (hc : c ≠ ∞) (hle : ∫⁻ a, f a ∂μ ≤ c) : ∃ a, f a ≤ c := by
@@ -444,6 +477,7 @@ private theorem exists_periodic_cover_rogers_one {K : Set (Euc 1)} (hK : IsConve
             linarith [(le_div_iff₀' hL).mp (Int.floor_le ((x 0 - a) / (b - a)))],
          by change x 0 - (b - a) * (z 0 : ℝ) ≤ b
             linarith [(div_lt_iff₀' hL).mp (Int.lt_floor_add_one ((x 0 - a) / (b - a)))]⟩
+
 private theorem exists_random_uncovered_le {n : ℕ} (m : ℕ) {L : ℝ} (hL : 0 < L)
     {B : Set (Euc n)} (hB : MeasurableSet B)
     (hdisj : ∀ a ∈ B, ∀ b ∈ B, ∀ i : Fin n, |a i - b i| < L) :
@@ -498,6 +532,7 @@ private theorem exists_random_uncovered_le {n : ℕ} (m : ℕ) {L : ℝ} (hL : 0
     rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_sub_of_le hrat ENNReal.one_ne_top,
       ENNReal.toReal_one, ENNReal.toReal_mul, ENNReal.toReal_inv, ← measureReal_def,
       ← measureReal_def, volumeReal_fundBox n hL.le, mul_comm, inv_mul_eq_div]
+
 private theorem exists_max_periodic_packing {n : ℕ} {L : ℝ} (hL : 0 < L)
     {A U S_unc : Set (Euc n)} (hA : MeasurableSet A) (hA_pos : 0 < volume.real A)
     (hU_fin : volume U ≠ ∞) (hA_disj : ∀ a ∈ A, ∀ b ∈ A, ∀ i : Fin n, |a i - b i| < L)
@@ -536,6 +571,7 @@ private theorem exists_max_periodic_packing {n : ℕ} {L : ℝ} (hL : 0 < L)
     exact (show P.card < (insert x P).card by rw [Finset.card_insert_of_notMem hxP]; omega).not_ge
       (hk_max _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le
         (Nat.le_floor ((le_div_iff₀ hA_pos).mpr (hcard_le _ hP')))), insert x P, hP', rfl⟩))
+
 private theorem coord_diam_smul_lt {n : ℕ} {K : Set (Euc n)} {R L s : ℝ}
     (hK : ∀ u ∈ K, ∀ i : Fin n, |u i| ≤ R) (hs : |s| ≤ 1) (hL : 2 * R < L) :
     ∀ a ∈ s • K, ∀ b ∈ s • K, ∀ i : Fin n, |a i - b i| < L := by
@@ -543,11 +579,13 @@ private theorem coord_diam_smul_lt {n : ℕ} {K : Set (Euc n)} {R L s : ℝ}
   have hbd (u : Euc n) (hu : u ∈ K) : |(s • u) i| ≤ R := by
     change |s * u i| ≤ R; rw [abs_mul]; nlinarith [hK u hu i, abs_nonneg (u i), abs_nonneg s]
   exact (abs_sub _ _).trans_lt (by linarith [hbd a ha, hbd b hb])
+
 private theorem mem_perSet_neg_smul {n : ℕ} {L r : ℝ} {K : Set (Euc n)} {p w : Euc n}
     (h : w ∈ perSet n L (p +ᵥ ((-r) • K))) :
     ∃ z : Fin n → ℤ, ∃ k ∈ K, w = p - r • k + latticeVec n L z := by
   obtain ⟨z, _, ⟨k, hk, rfl⟩, heq⟩ := mem_perSet_iff.mp h
   exact ⟨z, k, hk, eq_add_of_sub_eq (by simpa [neg_smul, sub_eq_add_neg] using heq.symm)⟩
+
 private theorem rogers_asymmetry_diff_mem {n : ℕ} (hn : n ≠ 0) {K₀ : Set (Euc n)}
     (hconv : Convex ℝ K₀) (h0 : (0 : Euc n) ∈ K₀) (hneg : -(1 / (n : ℝ)) • K₀ ⊆ K₀)
     {r : ℝ} (hr0 : 0 ≤ r) (hrm : r * ((n : ℝ) + 1) ≤ 1) {k₁ k₂ : Euc n}
@@ -563,6 +601,7 @@ private theorem rogers_asymmetry_diff_mem {n : ℕ} (hn : n ≠ 0) {K₀ : Set (
       show r * ((n : ℝ) + 1) * ((n : ℝ) / ((n : ℝ) + 1)) * (1 / (n : ℝ)) = r by
         field_simp [hn1.ne', hn_pos.ne']]; abel]
   simpa using hconv hu h0 (by positivity) (sub_nonneg.mpr hrm) (add_sub_cancel _ _)
+
 private theorem rogers_density_arith {n m p : ℕ} {L r ρ δ vK vU : ℝ}
     (hL : 0 < L) (hr : 0 < r) (h1r : 0 < 1 - r) (hvK : 0 < vK)
     (hρ_eq : ρ + r⁻¹ ^ n * Real.exp (-ρ * (1 - r) ^ n) + δ = rogersZongFactor n)
@@ -589,6 +628,7 @@ private theorem rogers_density_arith {n m p : ℕ} {L r ρ δ vK vU : ℝ}
     rw [add_mul, one_mul, div_mul_cancel₀ _ hvK.ne'] at h1
     linarith [(div_le_iff₀ (pow_pos hL n)).mp hL_vol]
   rw [add_mul]; exact (add_le_add hm_vol hP_bd).trans_eq (by rw [← hρ_eq]; ring)
+
 private theorem exists_periodic_cover_rogers_density_step {n : ℕ} (hn : 2 ≤ n)
     {K₀ : Set (Euc n)} (hK₀ : IsConvexBody K₀) (h0 : (0 : Euc n) ∈ K₀)
     (hneg_sub : -(1 / (n : ℝ)) • K₀ ⊆ K₀) :
@@ -800,6 +840,7 @@ section FiveDivEpsBound
 /-- Dimension threshold `32` above which the Rogers–Zong covering factor combined with the
 Rogers–Shephard bound yields `(5 / ε) ^ n` for every `ε ∈ (0, 1]`. -/
 def epsNetDimThreshold : ℕ := 32
+
 theorem epsNetDimThreshold_def : epsNetDimThreshold = 32 := rfl
 
 private theorem poly_le_five_div_four_pow {n : ℕ} (hn : 32 ≤ n) :

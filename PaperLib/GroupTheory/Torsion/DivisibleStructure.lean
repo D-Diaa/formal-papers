@@ -83,6 +83,7 @@ for any divisible additive subgroup $H \le A$. -/
 noncomputable def divisibleRetraction (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] :
   A →+ H :=
   (exists_divisibleRetraction H).choose
+
 /-- Definitional unfolding of `AddSubgroup.divisibleRetraction`. -/
 lemma divisibleRetraction_def (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] :
     divisibleRetraction H = (exists_divisibleRetraction H).choose := rfl
@@ -91,15 +92,18 @@ lemma divisibleRetraction_def (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivis
 theorem divisibleRetraction_comp_subtype (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] :
     (divisibleRetraction H).comp H.subtype = AddMonoidHom.id H :=
   (exists_divisibleRetraction H).choose_spec
+
 /-- `AddSubgroup.divisibleRetraction H` acts as the identity on elements of $H$. -/
 @[simp, grind =]
 theorem divisibleRetraction_coe (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] (h : H) :
     divisibleRetraction H (h : A) = h :=
   DFunLike.congr_fun (divisibleRetraction_comp_subtype H) h
+
 /-- `AddSubgroup.divisibleRetraction` is idempotent along the subgroup coercion. -/
 theorem divisibleRetraction_idem (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] (a : A) :
     divisibleRetraction H (divisibleRetraction H a : A) = divisibleRetraction H a :=
   divisibleRetraction_coe H (divisibleRetraction H a)
+
 /-- Subtracting `divisibleRetraction H a` sends $a \in A$ into `(divisibleRetraction H).ker`. -/
 theorem sub_divisibleRetraction_mem_ker (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H]
   (a : A) :
@@ -137,6 +141,7 @@ noncomputable def divisibleQuotientSection (H : AddSubgroup A) [PaperLib.AddComm
       AddMonoidHom.comp_apply, H.subtype_apply]
     change x - (divisibleRetraction H (⟨x, hx⟩ : H) : A) = 0
     rw [divisibleRetraction_coe, sub_self]
+
 /-- Evaluation of `AddSubgroup.divisibleQuotientSection` on a quotient class $a + H$. -/
 @[simp, grind =]
 theorem divisibleQuotientSection_mk (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] (a :
@@ -167,16 +172,19 @@ noncomputable def divisibleProdQuotientEquiv (H : AddSubgroup A)
         (QuotientAddGroup.eq_zero_iff _).mpr h.2,
         (QuotientAddGroup.eq_zero_iff _).mpr (divisibleRetraction H a).2, zero_add, sub_zero]
   map_add' a b := Prod.ext (map_add _ a b) (QuotientAddGroup.mk_add (N := H) a b)
+
 /-- The underlying additive homomorphism of `AddSubgroup.divisibleProdQuotientEquiv` is the product
 of `divisibleRetraction` and `QuotientAddGroup.mk'`. -/
 lemma divisibleProdQuotientEquiv_def (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H] :
     (divisibleProdQuotientEquiv H).toAddMonoidHom =
       (divisibleRetraction H).prod (QuotientAddGroup.mk' H) := rfl
+
 /-- Evaluation of `AddSubgroup.divisibleProdQuotientEquiv` on $a \in A$. -/
 @[simp, grind =]
 theorem divisibleProdQuotientEquiv_apply (H : AddSubgroup A) [PaperLib.AddCommGroup.IsDivisible H]
   (a : A) :
     divisibleProdQuotientEquiv H a = (divisibleRetraction H a, QuotientAddGroup.mk a) := rfl
+
 /-- Evaluation of the inverse of `AddSubgroup.divisibleProdQuotientEquiv` on $(h, a + H)$. -/
 @[simp, grind =]
 theorem divisibleProdQuotientEquiv_symm_apply_mk (H : AddSubgroup A)
@@ -262,6 +270,7 @@ theorem isDivisible_of_isAddPGroup {p : ℕ} (hp : p.Prime) {P : Type*} [AddComm
 instance instIsDivisibleTorsion (D : Type*) [AddCommGroup D] [IsDivisible D] :
     IsDivisible (torsion D) := by
   rw [← PaperLib.AddSubgroup.divisionSubgroup_bot (M := D)]; infer_instance
+
 /-- Explicit theorem form of divisibility of `AddCommGroup.torsion D`. -/
 theorem isDivisible_torsion (D : Type*) [AddCommGroup D] [IsDivisible D] :
     IsDivisible (torsion D) := inferInstance
@@ -287,6 +296,7 @@ instance instIsDivisiblePrimaryComponent (D : Type*) [AddCommGroup D] [IsDivisib
     (p : ℕ) [Fact p.Prime] : IsDivisible (primaryComponent D p) :=
   isDivisible_of_isAddPGroup (Fact.out : p.Prime) (isAddPGroup_primaryComponent D p)
     (exists_smul_eq_primaryComponent D (Fact.out : p.Prime).pos)
+
 /-- Explicit theorem form of divisibility of `AddCommGroup.primaryComponent D p` for prime $p$. -/
 theorem isDivisible_primaryComponent (D : Type*) [AddCommGroup D] [IsDivisible D]
     {p : ℕ} (hp : p.Prime) : IsDivisible (primaryComponent D p) :=
@@ -437,15 +447,18 @@ $\mathbb{Q}$-basis `b : Module.Basis κ₀ ℚ V` of a $\mathbb{Q}$-vector space
 noncomputable def ratDirectSumEquivOfBasis {κ₀ V : Type*} [DecidableEq κ₀] [AddCommGroup V]
     [Module ℚ V] (b : Module.Basis κ₀ ℚ V) : V ≃+ (⨁ _ : κ₀, ℚ) :=
   (b.repr.trans (finsuppLEquivDirectSum ℚ ℚ κ₀)).toAddEquiv
+
 /-- Definitional unfolding of `AddCommGroup.ratDirectSumEquivOfBasis`. -/
 lemma ratDirectSumEquivOfBasis_def {κ₀ V : Type*} [DecidableEq κ₀] [AddCommGroup V]
     [Module ℚ V] (b : Module.Basis κ₀ ℚ V) :
     ratDirectSumEquivOfBasis b = (b.repr.trans (finsuppLEquivDirectSum ℚ ℚ κ₀)).toAddEquiv := rfl
+
 /-- The $i$-th coordinate of `AddCommGroup.ratDirectSumEquivOfBasis b v` is `b.repr v i`. -/
 @[simp, grind =]
 theorem ratDirectSumEquivOfBasis_apply {κ₀ V : Type*} [DecidableEq κ₀] [AddCommGroup V]
     [Module ℚ V] (b : Module.Basis κ₀ ℚ V) (v : V) (i : κ₀) :
     ratDirectSumEquivOfBasis b v i = b.repr v i := rfl
+
 /-- The inverse of `AddCommGroup.ratDirectSumEquivOfBasis b` maps a single-coordinate element
 `DirectSum.of _ i q` to $q \cdot b_i$. -/
 @[simp, grind =]
@@ -475,14 +488,17 @@ section PruferTowersAndPGroups
 $p$-divisible tower* if $u_0 = 0$ and $p \cdot u_{k + 1} = u_k$ for all $k \in \mathbb{N}$. -/
 def AddCommGroup.IsPDivisibleTower (p : ℕ) {P : Type*} [AddCommGroup P] (u : ℕ → P) : Prop :=
   u 0 = 0 ∧ ∀ k : ℕ, p • u (k + 1) = u k
+
 /-- A sequence $u : \mathbb{N} \to P$ is a compatible $p$-divisible tower if and only if $u_0 = 0$
 and $p \cdot u_{k + 1} = u_k$ for every $k \in \mathbb{N}$. -/
 @[simp, grind =]
 lemma AddCommGroup.isPDivisibleTower_iff {p : ℕ} {P : Type*} [AddCommGroup P] {u : ℕ → P} :
     AddCommGroup.IsPDivisibleTower p u ↔ u 0 = 0 ∧ ∀ k : ℕ, p • u (k + 1) = u k := Iff.rfl
+
 /-- Level $0$ of any compatible $p$-divisible tower vanishes. -/
 theorem AddCommGroup.IsPDivisibleTower.zero_eq {p : ℕ} {P : Type*} [AddCommGroup P] {u : ℕ → P}
     (hu : AddCommGroup.IsPDivisibleTower p u) : u 0 = 0 := hu.1
+
 /-- One-step compatibility $p \cdot u_{k + 1} = u_k$ in a compatible $p$-divisible tower. -/
 theorem AddCommGroup.IsPDivisibleTower.smul_succ {p : ℕ} {P : Type*} [AddCommGroup P] {u : ℕ → P}
     (hu : AddCommGroup.IsPDivisibleTower p u) (k : ℕ) : p • u (k + 1) = u k := hu.2 k
@@ -495,6 +511,7 @@ theorem AddCommGroup.IsPDivisibleTower.pow_smul_add {p : ℕ} {P : Type*} [AddCo
   induction d with
   | zero => simp
   | succ d ih => rw [pow_succ', mul_nsmul, ← add_assoc, hu.2 (k + d), ih]
+
 /-- Every level $u_k$ of a compatible $p$-divisible tower is annihilated by $p^k$. -/
 theorem AddCommGroup.IsPDivisibleTower.pow_smul_eq_zero {p : ℕ} {P : Type*} [AddCommGroup P]
     {u : ℕ → P} (hu : AddCommGroup.IsPDivisibleTower p u) (k : ℕ) :
@@ -505,6 +522,7 @@ theorem AddCommGroup.IsPDivisibleTower.pow_smul_eq_zero {p : ℕ} {P : Type*} [A
 `Rat.PruferGroup p` for a prime $p$. -/
 noncomputable def Rat.pruferStdTower {p : ℕ} (hp : p.Prime) (k : ℕ) : Rat.PruferGroup p :=
   Rat.pruferQuotientMk p ⟨((p : ℚ) ^ k)⁻¹, Rat.inv_natCast_pow_mem_addSubgroupInvPrime hp k⟩
+
 /-- Definitional unfolding of `Rat.pruferStdTower hp k`. -/
 lemma Rat.pruferStdTower_def {p : ℕ} (hp : p.Prime) (k : ℕ) :
     Rat.pruferStdTower hp k =
@@ -548,9 +566,11 @@ theorem AddCommGroup.exists_isPDivisibleTower_witness :
   ⟨Rat.PruferGroup 2, inferInstance, Rat.PruferGroup.nontrivial Nat.prime_two,
     Rat.pruferStdTower Nat.prime_two, Rat.pruferStdTower_one_ne_zero Nat.prime_two,
     Rat.isPDivisibleTower_pruferStdTower Nat.prime_two⟩
+
 /-- The constant sequence $k \mapsto 1$ in $\mathbb{Z}$ is not a $2$-divisible tower. -/
 theorem AddCommGroup.not_isPDivisibleTower_const_one_int :
     ¬ AddCommGroup.IsPDivisibleTower 2 (fun _ : ℕ ↦ (1 : ℤ)) := fun h ↦ one_ne_zero h.1
+
 /-- Non-tautology witness: there exists a sequence in a nontrivial additive commutative group
 failing `AddCommGroup.IsPDivisibleTower 2`. -/
 theorem AddCommGroup.exists_not_isPDivisibleTower_witness :
@@ -627,6 +647,7 @@ noncomputable def Rat.pruferTowerHom {p : ℕ} (hp : p.Prime) {P : Type*} [AddCo
     simpa using tower_zsmul_well_defined hp hu (a := h.choose) (b := 0)
       (k := h.choose_spec.choose) (l := 0)
       (by rw [← h.choose_spec.choose_spec, Int.cast_zero, zero_div, sub_zero]; exact hx)
+
 /-- Evaluation formula for `Rat.pruferTowerHom` on a quotient class represented as $a / p^k$. -/
 lemma Rat.pruferTowerHom_def {p : ℕ} (hp : p.Prime) {P : Type*} [AddCommGroup P]
     {u : ℕ → P} (hu : AddCommGroup.IsPDivisibleTower p u) (x : Rat.addSubgroupInvPrime p)
@@ -636,6 +657,7 @@ lemma Rat.pruferTowerHom_def {p : ℕ} (hp : p.Prime) {P : Type*} [AddCommGroup 
   change h.choose • u h.choose_spec.choose = a • u k
   exact tower_zsmul_well_defined hp hu
     (by rw [← h.choose_spec.choose_spec, hx, sub_self]; exact zero_mem _)
+
 /-- `Rat.pruferTowerHom` sends the quotient class of $a / p^k$ to $a \cdot u_k$. -/
 @[simp, grind =]
 theorem Rat.pruferTowerHom_mk_div_pow {p : ℕ} (hp : p.Prime) {P : Type*} [AddCommGroup P]
@@ -644,6 +666,7 @@ theorem Rat.pruferTowerHom_mk_div_pow {p : ℕ} (hp : p.Prime) {P : Type*} [AddC
     Rat.pruferTowerHom hp hu (Rat.pruferQuotientMk p ⟨(a : ℚ) / (p : ℚ) ^ k, hmem⟩) =
       a • u k :=
   Rat.pruferTowerHom_def hp hu _ rfl
+
 /-- `Rat.pruferTowerHom` sends the $k$-th standard Prüfer tower generator to $u_k$. -/
 @[simp, grind =]
 theorem Rat.pruferTowerHom_pruferStdTower_apply {p : ℕ} (hp : p.Prime) {P : Type*} [AddCommGroup P]
@@ -806,6 +829,7 @@ noncomputable def pruferDirectSumEquivOfBasis {p : ℕ} (hp : p.Prime) {P : Type
     (⨁ _ : ι, Rat.PruferGroup p) ≃+ P :=
   AddEquiv.ofBijective (DirectSum.toAddMonoid fun i ↦ Rat.pruferTowerHom hp (hu i))
     (bijective_toAddMonoid_pruferTowerHom hp hP b hu hu1)
+
 /-- The underlying additive homomorphism of `AddCommGroup.pruferDirectSumEquivOfBasis` is the
 direct-sum map induced by the Prüfer tower homomorphisms. -/
 lemma pruferDirectSumEquivOfBasis_def {p : ℕ} (hp : p.Prime) {P : Type*} [AddCommGroup P]
@@ -814,6 +838,7 @@ lemma pruferDirectSumEquivOfBasis_def {p : ℕ} (hp : p.Prime) {P : Type*} [AddC
     {u : ι → ℕ → P} (hu : ∀ i, IsPDivisibleTower p (u i)) (hu1 : ∀ i, u i 1 = (b i).1) :
     (pruferDirectSumEquivOfBasis hp hP b hu hu1 : (⨁ _ : ι, Rat.PruferGroup p) →+ P) =
       DirectSum.toAddMonoid fun i ↦ Rat.pruferTowerHom hp (hu i) := rfl
+
 /-- Evaluation of `AddCommGroup.pruferDirectSumEquivOfBasis` on a single-coordinate element
 `DirectSum.of`. -/
 @[simp, grind =]
@@ -875,22 +900,26 @@ noncomputable def divisibleStructureEquiv (D : Type*) [AddCommGroup D] [IsDivisi
   ((torsion D).divisibleProdQuotientEquiv).trans <|
     AddEquiv.prodCongr (divisibleTorsionEquiv D)
       (divisibleTorsionFreeEquivRatDirectSum (D ⧸ torsion D))
+
 /-- Definitional unfolding of `AddCommGroup.divisibleStructureEquiv`. -/
 lemma divisibleStructureEquiv_def (D : Type*) [AddCommGroup D] [IsDivisible D] :
     divisibleStructureEquiv D =
       ((torsion D).divisibleProdQuotientEquiv).trans
         (AddEquiv.prodCongr (divisibleTorsionEquiv D)
           (divisibleTorsionFreeEquivRatDirectSum (D ⧸ torsion D))) := rfl
+
 /-- The first (torsion) component of `AddCommGroup.divisibleStructureEquiv D x`. -/
 @[simp, grind =]
 theorem divisibleStructureEquiv_fst_apply (D : Type*) [AddCommGroup D] [IsDivisible D] (x : D) :
     (divisibleStructureEquiv D x).1 =
       divisibleTorsionEquiv D ((torsion D).divisibleRetraction x) := rfl
+
 /-- The second (torsion-free) component of `AddCommGroup.divisibleStructureEquiv D x`. -/
 @[simp, grind =]
 theorem divisibleStructureEquiv_snd_apply (D : Type*) [AddCommGroup D] [IsDivisible D] (x : D) :
     (divisibleStructureEquiv D x).2 =
       divisibleTorsionFreeEquivRatDirectSum (D ⧸ torsion D) (QuotientAddGroup.mk x) := rfl
+
 /-- Dot-notation projection for `AddCommGroup.divisibleStructureEquiv` from an explicit
 `PaperLib.AddCommGroup.IsDivisible D` proof. -/
 noncomputable def IsDivisible.structureEquiv {D : Type*} [AddCommGroup D] (hD : IsDivisible D) :

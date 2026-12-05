@@ -53,30 +53,37 @@ variable {T : Type u} {V : Type v} {E : Type w}
 /-- The controlled Taylor remainder $R^Y_{X, Y, Y'}(s, t) = Y(t) - Y(s) - Y'(s)(X(s, t))$. -/
 def controlledRemainder (X : T × T → V) (Y : T → E) (Y' : T → V →L[ℝ] E) (st : T × T) : E :=
   Y st.2 - Y st.1 - Y' st.1 (X st)
+
 /-- Definitional expansion of `RoughPath.controlledRemainder`. -/
 theorem controlledRemainder_def (X : T × T → V) (Y : T → E) (Y' : T → V →L[ℝ] E) :
     controlledRemainder X Y Y' = fun st : T × T ↦ Y st.2 - Y st.1 - Y' st.1 (X st) := rfl
+
 /-- Pointwise evaluation of `RoughPath.controlledRemainder`. -/
 @[simp, grind =] theorem controlledRemainder_apply (X : T × T → V) (Y : T → E)
     (Y' : T → V →L[ℝ] E) (st : T × T) :
     controlledRemainder X Y Y' st = Y st.2 - Y st.1 - Y' st.1 (X st) := rfl
+
 /-- The controlled Taylor remainder of the zero pair $(0, 0)$ vanishes. -/
 @[simp, grind =] theorem controlledRemainder_zero (X : T × T → V) :
     controlledRemainder X (0 : T → E) (0 : T → V →L[ℝ] E) = 0 := by ext st; simp
+
 /-- Additivity of `RoughPath.controlledRemainder` in the pair $(Y, Y')$. -/
 @[simp, grind =] theorem controlledRemainder_add (X : T × T → V) (Y₁ Y₂ : T → E)
     (Y'₁ Y'₂ : T → V →L[ℝ] E) : controlledRemainder X (Y₁ + Y₂) (Y'₁ + Y'₂) =
       controlledRemainder X Y₁ Y'₁ + controlledRemainder X Y₂ Y'₂ := by
   ext st; simp only [controlledRemainder_apply, Pi.add_apply, FunLike.coe_add]; abel
+
 /-- Negation preservation for `RoughPath.controlledRemainder`. -/
 @[simp, grind =] theorem controlledRemainder_neg (X : T × T → V) (Y : T → E) (Y' : T → V →L[ℝ] E) :
     controlledRemainder X (-Y) (-Y') = -controlledRemainder X Y Y' := by
   ext st; simp only [controlledRemainder_apply, Pi.neg_apply, FunLike.coe_neg]; abel
+
 /-- Subtraction linearity of `RoughPath.controlledRemainder` in the pair $(Y, Y')$. -/
 @[simp, grind =] theorem controlledRemainder_sub (X : T × T → V) (Y₁ Y₂ : T → E)
     (Y'₁ Y'₂ : T → V →L[ℝ] E) : controlledRemainder X (Y₁ - Y₂) (Y'₁ - Y'₂) =
       controlledRemainder X Y₁ Y'₁ - controlledRemainder X Y₂ Y'₂ := by
   ext st; simp only [controlledRemainder_apply, Pi.sub_apply, FunLike.coe_sub]; abel
+
 /-- Real scalar linearity of `RoughPath.controlledRemainder` in the pair $(Y, Y')$. -/
 @[simp, grind =] theorem controlledRemainder_smul (X : T × T → V) (c : ℝ) (Y : T → E)
     (Y' : T → V →L[ℝ] E) :
@@ -94,20 +101,24 @@ $(s, t) \mapsto Y'(t) - Y'(s)$ belongs to $\mathcal{C}_2^\alpha(T, \mathcal{L}(V
 def IsControlledPath (α : ℝ≥0) (X : T × T → V) (Y : T → E) (Y' : T → V →L[ℝ] E) : Prop :=
   MemTwoParamHolder α (fun st : T × T ↦ Y' st.2 - Y' st.1) ∧
     MemTwoParamHolder (2 * α) (controlledRemainder X Y Y')
+
 /-- Definitional expansion of `RoughPath.IsControlledPath`. -/
 theorem isControlledPath_def (α : ℝ≥0) (X : T × T → V) (Y : T → E) (Y' : T → V →L[ℝ] E) :
     IsControlledPath α X Y Y' = (MemTwoParamHolder α (fun st : T × T ↦ Y' st.2 - Y' st.1) ∧
       MemTwoParamHolder (2 * α) (controlledRemainder X Y Y')) := rfl
+
 /-- Equational characterization of `RoughPath.IsControlledPath`. -/
 @[grind =] theorem isControlledPath_iff {α : ℝ≥0} {X : T × T → V} {Y : T → E}
     {Y' : T → V →L[ℝ] E} : IsControlledPath α X Y Y' ↔
       MemTwoParamHolder α (fun st : T × T ↦ Y' st.2 - Y' st.1) ∧
         MemTwoParamHolder (2 * α) (controlledRemainder X Y Y') := Iff.rfl
+
 /-- The zero pair $(0, 0)$ satisfies `RoughPath.IsControlledPath` over every driver $X$. -/
 @[simp] theorem isControlledPath_zero (α : ℝ≥0) (X : T × T → V) :
     IsControlledPath α X (0 : T → E) (0 : T → V →L[ℝ] E) :=
   ⟨by simp only [Pi.zero_apply, sub_self]; exact memTwoParamHolder_zero α,
     by rw [controlledRemainder_zero]; exact memTwoParamHolder_zero (2 * α)⟩
+
 /-- Closure of `RoughPath.IsControlledPath` under pointwise addition. -/
 theorem IsControlledPath.add {α : ℝ≥0} {X : T × T → V} {Y₁ Y₂ : T → E}
     {Y'₁ Y'₂ : T → V →L[ℝ] E} (h₁ : IsControlledPath α X Y₁ Y'₁)
@@ -118,6 +129,7 @@ theorem IsControlledPath.add {α : ℝ≥0} {X : T × T → V} {Y₁ Y₂ : T �
       ext st x; simp only [Pi.add_apply, FunLike.coe_add, FunLike.coe_sub, Pi.sub_apply]; abel
     rw [heq]; exact h₁.1.add h₂.1
   · rw [controlledRemainder_add]; exact h₁.2.add h₂.2
+
 /-- Closure of `RoughPath.IsControlledPath` under pointwise negation. -/
 theorem IsControlledPath.neg {α : ℝ≥0} {X : T × T → V} {Y : T → E} {Y' : T → V →L[ℝ] E}
     (h : IsControlledPath α X Y Y') : IsControlledPath α X (-Y) (-Y') := by
@@ -127,11 +139,13 @@ theorem IsControlledPath.neg {α : ℝ≥0} {X : T × T → V} {Y : T → E} {Y'
       ext st x; simp only [Pi.neg_apply, FunLike.coe_neg, FunLike.coe_sub, Pi.sub_apply]; abel
     rw [heq]; exact h.1.neg
   · rw [controlledRemainder_neg]; exact h.2.neg
+
 /-- Closure of `RoughPath.IsControlledPath` under pointwise subtraction. -/
 theorem IsControlledPath.sub {α : ℝ≥0} {X : T × T → V} {Y₁ Y₂ : T → E}
     {Y'₁ Y'₂ : T → V →L[ℝ] E} (h₁ : IsControlledPath α X Y₁ Y'₁)
     (h₂ : IsControlledPath α X Y₂ Y'₂) : IsControlledPath α X (Y₁ - Y₂) (Y'₁ - Y'₂) := by
   rw [sub_eq_add_neg, sub_eq_add_neg]; exact h₁.add h₂.neg
+
 /-- Closure of `RoughPath.IsControlledPath` under real scalar multiplication. -/
 theorem IsControlledPath.smul {α : ℝ≥0} {X : T × T → V} {Y : T → E} {Y' : T → V →L[ℝ] E}
     (c : ℝ) (h : IsControlledPath α X Y Y') : IsControlledPath α X (c • Y) (c • Y') := by
@@ -140,12 +154,14 @@ theorem IsControlledPath.smul {α : ℝ≥0} {X : T × T → V} {Y : T → E} {Y
         c • fun st : T × T ↦ Y' st.2 - Y' st.1 := by ext st x; simp [smul_sub]
     rw [heq]; exact h.1.smul c
   · rw [controlledRemainder_smul]; exact h.2.smul c
+
 /-- Every constant path $(t \mapsto y_0, 0)$ satisfies `RoughPath.IsControlledPath`. -/
 theorem isControlledPath_const (α : ℝ≥0) (X : T × T → V) (y₀ : E) :
     IsControlledPath α X (fun _ ↦ y₀) 0 :=
   ⟨by simp only [Pi.zero_apply, sub_self]; exact memTwoParamHolder_zero α, by
     rw [show controlledRemainder X (fun _ ↦ y₀) (0 : T → V →L[ℝ] E) = 0 by ext; simp]
     exact memTwoParamHolder_zero (2 * α)⟩
+
 /-- Chordal pair $(x, \mathrm{id}_V)$ satisfies `IsControlledPath` when $X = \delta_1 x$. -/
 theorem isControlledPath_of_chordal (α : ℝ≥0) {X : T × T → V} {x : T → V}
     (hX : ∀ s t : T, X (s, t) = x t - x s) :
@@ -165,12 +181,14 @@ def controlledSubmodule (α : ℝ≥0) {T : Type u} {V : Type v} [PseudoMetricSp
   zero_mem' := isControlledPath_zero α X
   add_mem' := fun h₁ h₂ ↦ h₁.add h₂
   smul_mem' := fun c _ h ↦ h.smul c
+
 /-- Definitional expansion of the carrier of `RoughPath.controlledSubmodule`. -/
 theorem controlledSubmodule_def (α : ℝ≥0) {T : Type u} {V : Type v} [PseudoMetricSpace T]
     [SeminormedAddCommGroup V] [NormedSpace ℝ V] (X : T × T → V) (E : Type w)
     [SeminormedAddCommGroup E] [NormedSpace ℝ E] :
     (controlledSubmodule α X E : Set ((T → E) × (T → V →L[ℝ] E))) =
       {p | IsControlledPath α X p.1 p.2} := rfl
+
 /-- Membership in `RoughPath.controlledSubmodule α X E` is equivalent to `IsControlledPath`. -/
 @[simp, grind =] theorem mem_controlledSubmodule_iff {T : Type u} {V : Type v} {E : Type w}
     [PseudoMetricSpace T] [SeminormedAddCommGroup V] [NormedSpace ℝ V]
@@ -193,6 +211,7 @@ theorem exists_isControlledPath_ne_zero :
   · have h1 := congrFun hY ⟨1, by norm_num⟩; norm_num at h1
   · have h0 := congrArg (fun f : Set.Icc (0 : ℝ) 1 → ℝ →L[ℝ] ℝ ↦ f ⟨0, by norm_num⟩ 1) hY'
     norm_num at h0
+
 /-- Negative nontrivial witness on $[0, 1]$: over $X = 0$, the indicator at $0$ paired with
 $Y' = 0$ fails `IsControlledPath 1`. -/
 theorem exists_not_isControlledPath :
@@ -226,6 +245,7 @@ theorem exists_not_isControlledPath :
     _ = 1 / 2 := by dsimp [δ]; field_simp
     _ < 1 := by norm_num
   linarith
+
 /-- Positive `[Nontrivial]` witness for `RoughPath.IsControlledPath`. -/
 example : ∃ (T V E : Type) (pm : PseudoMetricSpace T) (ngV : SeminormedAddCommGroup V)
     (nsV : @NormedSpace ℝ V _ ngV) (ngE : SeminormedAddCommGroup E) (nsE : @NormedSpace ℝ E _ ngE),
@@ -235,6 +255,7 @@ example : ∃ (T V E : Type) (pm : PseudoMetricSpace T) (ngV : SeminormedAddComm
   exact ⟨Set.Icc (0 : ℝ) 1, ℝ, ℝ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, (inferInstance : Nontrivial unitInterval), inferInstance, inferInstance,
     X, Y, Y', h⟩
+
 /-- Negative `[Nontrivial]` witness for `RoughPath.IsControlledPath`. -/
 example : ∃ (T V E : Type) (pm : PseudoMetricSpace T) (ngV : SeminormedAddCommGroup V)
     (nsV : @NormedSpace ℝ V _ ngV) (ngE : SeminormedAddCommGroup E) (nsE : @NormedSpace ℝ E _ ngE),
@@ -249,12 +270,15 @@ end ControlledWitnesses
 
 /-- The left endpoint $a \in [a, b]$ used to pin controlled path norms on `Set.Icc a b`. -/
 def controlledBasepoint {a b : ℝ} (hab : a ≤ b) : Set.Icc a b := ⟨a, Set.left_mem_Icc.mpr hab⟩
+
 /-- Definitional expansion of `RoughPath.controlledBasepoint`. -/
 theorem controlledBasepoint_def {a b : ℝ} (hab : a ≤ b) :
     controlledBasepoint hab = ⟨a, Set.left_mem_Icc.mpr hab⟩ := rfl
+
 /-- Coercion of `RoughPath.controlledBasepoint hab` to `ℝ` equals the left endpoint `a`. -/
 @[simp, grind =] theorem coe_controlledBasepoint {a b : ℝ} (hab : a ≤ b) :
     ((controlledBasepoint hab : Set.Icc a b) : ℝ) = a := rfl
+
 /-- The bundled space $\mathscr{D}_X^{2\alpha}([a, b], E)$ of $\alpha$-controlled paths $(Y, Y')$
 over $X \in \mathcal{C}_2^\alpha([a, b], V)$ on a compact interval $[a, b]$ ($a \le b$). -/
 structure ControlledPath (α : ℝ≥0) {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -272,148 +296,196 @@ variable {α : ℝ≥0} {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The first-level trajectory $Y : [a, b] \to E$ of a bundled controlled path. -/
 def path (Y : ControlledPath α a b hab X E) : Set.Icc a b → E := Y.toSubmodule.1.1
+
 /-- Definitional expansion of `ControlledPath.path`. -/
 theorem path_def (Y : ControlledPath α a b hab X E) : Y.path = Y.toSubmodule.1.1 := rfl
+
 /-- The Gubinelli derivative $Y' : [a, b] \to \mathcal{L}(V, E)$ of a bundled controlled path. -/
 def deriv (Y : ControlledPath α a b hab X E) : Set.Icc a b → V →L[ℝ] E := Y.toSubmodule.1.2
+
 /-- Definitional expansion of `ControlledPath.deriv`. -/
 theorem deriv_def (Y : ControlledPath α a b hab X E) : Y.deriv = Y.toSubmodule.1.2 := rfl
+
 /-- Two bundled controlled paths are equal iff their paths and Gubinelli derivatives agree. -/
 @[ext] theorem ext {Y₁ Y₂ : ControlledPath α a b hab X E}
     (hpath : Y₁.path = Y₂.path) (hderiv : Y₁.deriv = Y₂.deriv) : Y₁ = Y₂ := by
   cases Y₁; cases Y₂; congr 1; exact Subtype.ext (Prod.ext hpath hderiv)
+
 /-- Construct an element of `ControlledPath` from a pair $(Y, Y')$ satisfying `IsControlledPath`. -/
 def ofIsControlledPath (Y : Set.Icc a b → E) (Y' : Set.Icc a b → V →L[ℝ] E)
     (h : IsControlledPath α (X : Set.Icc a b × Set.Icc a b → V) Y Y') :
     ControlledPath α a b hab X E := ⟨⟨(Y, Y'), h⟩⟩
+
 /-- Definitional expansion of `ControlledPath.ofIsControlledPath`. -/
 theorem ofIsControlledPath_def (Y : Set.Icc a b → E) (Y' : Set.Icc a b → V →L[ℝ] E)
     (h : IsControlledPath α (X : Set.Icc a b × Set.Icc a b → V) Y Y') :
     ofIsControlledPath (hab := hab) Y Y' h = ⟨⟨(Y, Y'), h⟩⟩ := rfl
+
 /-- The path component of `ControlledPath.ofIsControlledPath Y Y' h` is `Y`. -/
 @[simp, grind =] theorem ofIsControlledPath_path (Y : Set.Icc a b → E)
     (Y' : Set.Icc a b → V →L[ℝ] E)
     (h : IsControlledPath α (X : Set.Icc a b × Set.Icc a b → V) Y Y') :
     (ofIsControlledPath (hab := hab) Y Y' h).path = Y := rfl
+
 /-- The Gubinelli derivative of `ControlledPath.ofIsControlledPath Y Y' h` is `Y'`. -/
 @[simp, grind =] theorem ofIsControlledPath_deriv (Y : Set.Icc a b → E)
     (Y' : Set.Icc a b → V →L[ℝ] E)
     (h : IsControlledPath α (X : Set.Icc a b × Set.Icc a b → V) Y Y') :
     (ofIsControlledPath (hab := hab) Y Y' h).deriv = Y' := rfl
+
 /-- Every bundled controlled path satisfies `RoughPath.IsControlledPath`. -/
 theorem isControlledPath (Y : ControlledPath α a b hab X E) :
     IsControlledPath α (X : Set.Icc a b × Set.Icc a b → V) Y.path Y.deriv := Y.toSubmodule.2
+
 /-- The two-parameter $\alpha$-Hölder chordal increment $(s, t) \mapsto Y'(t) - Y'(s)$. -/
 noncomputable def derivIncrement (Y : ControlledPath α a b hab X E) :
     TwoParamHolderSpace α (Set.Icc a b) (V →L[ℝ] E) :=
   TwoParamHolderSpace.ofMem (fun st ↦ Y.deriv st.2 - Y.deriv st.1) Y.isControlledPath.1
+
 /-- Definitional expansion of `ControlledPath.derivIncrement`. -/
 theorem derivIncrement_def (Y : ControlledPath α a b hab X E) : Y.derivIncrement =
     TwoParamHolderSpace.ofMem (fun st ↦ Y.deriv st.2 - Y.deriv st.1) Y.isControlledPath.1 := rfl
+
 /-- Pointwise evaluation of `ControlledPath.derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_apply (Y : ControlledPath α a b hab X E)
     (st : Set.Icc a b × Set.Icc a b) : Y.derivIncrement st = Y.deriv st.2 - Y.deriv st.1 := rfl
+
 /-- The two-parameter $2\alpha$-Hölder controlled Taylor remainder
 $R^Y_{X, Y, Y'} \in \mathcal{C}_2^{2\alpha}([a, b], E)$. -/
 noncomputable def remainder (Y : ControlledPath α a b hab X E) :
     TwoParamHolderSpace (2 * α) (Set.Icc a b) E :=
   TwoParamHolderSpace.ofMem
     (controlledRemainder (X : Set.Icc a b × Set.Icc a b → V) Y.path Y.deriv) Y.isControlledPath.2
+
 /-- Definitional expansion of `ControlledPath.remainder`. -/
 theorem remainder_def (Y : ControlledPath α a b hab X E) : Y.remainder = TwoParamHolderSpace.ofMem
     (controlledRemainder (X : Set.Icc a b × Set.Icc a b → V) Y.path Y.deriv)
     Y.isControlledPath.2 := rfl
+
 /-- Pointwise evaluation of `ControlledPath.remainder`. -/
 @[simp, grind =] theorem remainder_apply (Y : ControlledPath α a b hab X E)
     (st : Set.Icc a b × Set.Icc a b) :
     Y.remainder st = Y.path st.2 - Y.path st.1 - Y.deriv st.1 (X st) := rfl
+
 /-- Zero element of `ControlledPath`. -/
 instance instZero : Zero (ControlledPath α a b hab X E) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `ControlledPath`. -/
 instance instAdd : Add (ControlledPath α a b hab X E) := ⟨fun Y₁ Y₂ ↦ ⟨Y₁.1 + Y₂.1⟩⟩
+
 /-- Pointwise negation on `ControlledPath`. -/
 instance instNeg : Neg (ControlledPath α a b hab X E) := ⟨fun Y ↦ ⟨-Y.1⟩⟩
+
 /-- Pointwise subtraction on `ControlledPath`. -/
 instance instSub : Sub (ControlledPath α a b hab X E) := ⟨fun Y₁ Y₂ ↦ ⟨Y₁.1 - Y₂.1⟩⟩
+
 /-- Natural-number scalar multiplication on `ControlledPath`. -/
 instance instSMulNat : SMul ℕ (ControlledPath α a b hab X E) := ⟨fun n Y ↦ ⟨n • Y.1⟩⟩
+
 /-- Integer scalar multiplication on `ControlledPath`. -/
 instance instSMulInt : SMul ℤ (ControlledPath α a b hab X E) := ⟨fun n Y ↦ ⟨n • Y.1⟩⟩
+
 /-- Real scalar multiplication on `ControlledPath`. -/
 instance instSMulReal : SMul ℝ (ControlledPath α a b hab X E) := ⟨fun c Y ↦ ⟨c • Y.1⟩⟩
+
 /-- The path component of `0 : ControlledPath α a b hab X E` is `0`. -/
 @[simp, grind =] theorem path_zero : (0 : ControlledPath α a b hab X E).path = 0 := rfl
+
 /-- The Gubinelli derivative of `0 : ControlledPath α a b hab X E` is `0`. -/
 @[simp, grind =] theorem deriv_zero : (0 : ControlledPath α a b hab X E).deriv = 0 := rfl
+
 /-- Path component of a sum of controlled paths. -/
 @[simp, grind =] theorem path_add (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ + Y₂).path = Y₁.path + Y₂.path := rfl
+
 /-- Gubinelli derivative of a sum of controlled paths. -/
 @[simp, grind =] theorem deriv_add (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ + Y₂).deriv = Y₁.deriv + Y₂.deriv := rfl
+
 /-- Path component of the negation of a controlled path. -/
 @[simp, grind =] theorem path_neg (Y : ControlledPath α a b hab X E) : (-Y).path = -Y.path := rfl
+
 /-- Gubinelli derivative of the negation of a controlled path. -/
 @[simp, grind =] theorem deriv_neg (Y : ControlledPath α a b hab X E) : (-Y).deriv = -Y.deriv := rfl
+
 /-- Path component of a difference of controlled paths. -/
 @[simp, grind =] theorem path_sub (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ - Y₂).path = Y₁.path - Y₂.path := rfl
+
 /-- Gubinelli derivative of a difference of controlled paths. -/
 @[simp, grind =] theorem deriv_sub (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ - Y₂).deriv = Y₁.deriv - Y₂.deriv := rfl
+
 /-- Path component of a natural-number multiple of a controlled path. -/
 @[simp, grind =] theorem path_nsmul (n : ℕ) (Y : ControlledPath α a b hab X E) :
     (n • Y).path = n • Y.path := rfl
+
 /-- Gubinelli derivative of a natural-number multiple of a controlled path. -/
 @[simp, grind =] theorem deriv_nsmul (n : ℕ) (Y : ControlledPath α a b hab X E) :
     (n • Y).deriv = n • Y.deriv := rfl
+
 /-- Path component of an integer multiple of a controlled path. -/
 @[simp, grind =] theorem path_zsmul (n : ℤ) (Y : ControlledPath α a b hab X E) :
     (n • Y).path = n • Y.path := rfl
+
 /-- Gubinelli derivative of an integer multiple of a controlled path. -/
 @[simp, grind =] theorem deriv_zsmul (n : ℤ) (Y : ControlledPath α a b hab X E) :
     (n • Y).deriv = n • Y.deriv := rfl
+
 /-- Path component of a real scalar multiple of a controlled path. -/
 @[simp, grind =] theorem path_smul (c : ℝ) (Y : ControlledPath α a b hab X E) :
     (c • Y).path = c • Y.path := rfl
+
 /-- Gubinelli derivative of a real scalar multiple of a controlled path. -/
 @[simp, grind =] theorem deriv_smul (c : ℝ) (Y : ControlledPath α a b hab X E) :
     (c • Y).deriv = c • Y.deriv := rfl
+
 /-- The derivative increment of the zero controlled path vanishes. -/
 @[simp, grind =] theorem derivIncrement_zero :
     (0 : ControlledPath α a b hab X E).derivIncrement = 0 := by ext st; simp
+
 /-- The controlled Taylor remainder of the zero controlled path vanishes. -/
 @[simp, grind =] theorem remainder_zero :
     (0 : ControlledPath α a b hab X E).remainder = 0 := by ext st; simp
+
 /-- Additivity of `ControlledPath.derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_add (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ + Y₂).derivIncrement = Y₁.derivIncrement + Y₂.derivIncrement := by ext st; simp; abel
+
 /-- Additivity of `ControlledPath.remainder`. -/
 @[simp, grind =] theorem remainder_add (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ + Y₂).remainder = Y₁.remainder + Y₂.remainder := by ext st; simp; abel
+
 /-- Negation preservation for `ControlledPath.derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_neg (Y : ControlledPath α a b hab X E) :
     (-Y).derivIncrement = -Y.derivIncrement := by ext st; simp; abel
+
 /-- Negation preservation for `ControlledPath.remainder`. -/
 @[simp, grind =] theorem remainder_neg (Y : ControlledPath α a b hab X E) :
     (-Y).remainder = -Y.remainder := by ext st; simp; abel
+
 /-- Subtraction linearity of `ControlledPath.derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_sub (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ - Y₂).derivIncrement = Y₁.derivIncrement - Y₂.derivIncrement := by ext st; simp; abel
+
 /-- Subtraction linearity of `ControlledPath.remainder`. -/
 @[simp, grind =] theorem remainder_sub (Y₁ Y₂ : ControlledPath α a b hab X E) :
     (Y₁ - Y₂).remainder = Y₁.remainder - Y₂.remainder := by ext st; simp; abel
+
 /-- Real scalar linearity of `ControlledPath.derivIncrement`. -/
 @[simp, grind =] theorem derivIncrement_smul (c : ℝ) (Y : ControlledPath α a b hab X E) :
     (c • Y).derivIncrement = c • Y.derivIncrement := by ext st; simp [smul_sub]
+
 /-- Real scalar linearity of `ControlledPath.remainder`. -/
 @[simp, grind =] theorem remainder_smul (c : ℝ) (Y : ControlledPath α a b hab X E) :
     (c • Y).remainder = c • Y.remainder := by ext st; simp [smul_sub]
+
 /-- Additive commutative group structure on `ControlledPath`. -/
 instance instAddCommGroup : AddCommGroup (ControlledPath α a b hab X E) :=
   Function.Injective.addCommGroup ControlledPath.toSubmodule
     (fun ⟨_⟩ ⟨_⟩ h ↦ congrArg ControlledPath.mk h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `ControlledPath`. -/
 instance instModule : Module ℝ (ControlledPath α a b hab X E) :=
   Function.Injective.module ℝ
@@ -433,26 +505,32 @@ variable {α : ℝ≥0} {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 $\|Y, Y'\|_{X, 2\alpha} = \|\delta_1 Y'\|_\alpha + \|R^Y_{X, Y, Y'}\|_{2\alpha}$. -/
 noncomputable def controlledSeminorm (Y : ControlledPath α a b hab X E) : ℝ :=
   ‖Y.derivIncrement‖ + ‖Y.remainder‖
+
 /-- Definitional expansion of `ControlledPath.controlledSeminorm`. -/
 theorem controlledSeminorm_def (Y : ControlledPath α a b hab X E) :
     Y.controlledSeminorm = ‖Y.derivIncrement‖ + ‖Y.remainder‖ := rfl
+
 /-- Nonnegativity of `ControlledPath.controlledSeminorm`. -/
 theorem controlledSeminorm_nonneg (Y : ControlledPath α a b hab X E) :
     0 ≤ Y.controlledSeminorm := by
   let _ : NormedAddCommGroup (V →L[ℝ] E) := inferInstance
   exact add_nonneg (norm_nonneg _) (norm_nonneg _)
+
 /-- The homogeneous controlled seminorm of the zero controlled path is `0`. -/
 @[simp, grind =] theorem controlledSeminorm_zero :
     (0 : ControlledPath α a b hab X E).controlledSeminorm = 0 := by
   let _ : NormedAddCommGroup (V →L[ℝ] E) := inferInstance; simp [controlledSeminorm_def]
+
 /-- Basepoint-pinned norm $\|Y(a)\| + \|Y'(a)\| + \|\delta_1 Y'\|_\alpha + \|R^Y\|_{2\alpha}$. -/
 noncomputable instance instNorm : Norm (ControlledPath α a b hab X E) where
   norm Y := ‖Y.path (controlledBasepoint hab)‖ + ‖Y.deriv (controlledBasepoint hab)‖ +
     ‖Y.derivIncrement‖ + ‖Y.remainder‖
+
 /-- Definitional expansion of the norm on `ControlledPath`. -/
 theorem norm_def (Y : ControlledPath α a b hab X E) :
     ‖Y‖ = ‖Y.path (controlledBasepoint hab)‖ + ‖Y.deriv (controlledBasepoint hab)‖ +
       ‖Y.derivIncrement‖ + ‖Y.remainder‖ := rfl
+
 /-- Normed additive commutative group structure on `ControlledPath α a b hab X E`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (ControlledPath α a b hab X E) :=
   let core : NormedSpace.Core ℝ (ControlledPath α a b hab X E) :=
@@ -490,6 +568,7 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (ControlledPa
             rwa [derivIncrement_apply, hd_base, sub_zero] at ht
         · rintro rfl; simp [norm_def] }
   NormedAddCommGroup.ofCore core
+
 /-- Real normed vector space structure on `ControlledPath α a b hab X E`. -/
 noncomputable instance instNormedSpace : NormedSpace ℝ (ControlledPath α a b hab X E) where
   toModule := inferInstance
@@ -497,9 +576,11 @@ noncomputable instance instNormedSpace : NormedSpace ℝ (ControlledPath α a b 
     let _ : NormedAddCommGroup (V →L[ℝ] E) := inferInstance
     simp only [norm_def, path_smul, deriv_smul, derivIncrement_smul, remainder_smul,
       Pi.smul_apply, norm_smul]; linarith
+
 private theorem rpow_two_mul_nnreal {d : ℝ} (hd : 0 ≤ d) (γ : ℝ≥0) :
     d ^ ((2 * γ : ℝ≥0) : ℝ) = d ^ (γ : ℝ) * d ^ (γ : ℝ) := by
   rw [NNReal.coe_mul, NNReal.coe_ofNat, mul_comm, Real.rpow_mul hd, Real.rpow_two, sq]
+
 /-- Uniform Gubinelli derivative bound on $[a, b]$:
 $\|Y'(t)\| \le \|Y'(a)\| + \|\delta_1 Y'\|_\alpha (b - a)^\alpha$ for all $t \in [a, b]$. -/
 theorem norm_deriv_apply_le (Y : ControlledPath α a b hab X E) (t : Set.Icc a b) :
@@ -518,6 +599,7 @@ theorem norm_deriv_apply_le (Y : ControlledPath α a b hab X E) (t : Set.Icc a b
         ((Subtype.dist_eq t₀ t).trans_le ((Metric.dist_le_diam_of_mem
           (Metric.isBounded_Icc a b) t₀.2 t.2).trans_eq (Real.diam_Icc hab)))
         α.coe_nonneg) (norm_nonneg _))
+
 /-- First-level $\alpha$-Hölder path bound on $[a, b]$:
 $\|Y(t) - Y(s)\| \le \bigl((\|Y'(a)\| + \|\delta_1 Y'\|_\alpha (b - a)^\alpha)\|X\|_\alpha +
 \|R^Y\|_{2\alpha}(b - a)^\alpha\bigr)|t - s|^\alpha$ for all $s, t \in [a, b]$. -/
@@ -547,6 +629,7 @@ theorem norm_path_sub_le (Y : ControlledPath α a b hab X E) (s t : Set.Icc a b)
     _ = ((‖Y.deriv (controlledBasepoint hab)‖ + ‖Y.derivIncrement‖ * (b - a) ^ (α : ℝ)) * ‖X‖ +
           ‖Y.remainder‖ * (b - a) ^ (α : ℝ)) * |(t : ℝ) - (s : ℝ)| ^ (α : ℝ) := by
       rw [hdist_eq]; ring
+
 /-- Uniform trajectory bound on $[a, b]$ deduced from `ControlledPath.norm_path_sub_le`. -/
 theorem norm_path_apply_le (Y : ControlledPath α a b hab X E) (t : Set.Icc a b) :
     ‖Y.path t‖ ≤ ‖Y.path (controlledBasepoint hab)‖ +
@@ -568,6 +651,7 @@ theorem norm_path_apply_le (Y : ControlledPath α a b hab X E) (t : Set.Icc a b)
           ‖Y.remainder‖ * (b - a) ^ (α : ℝ)) * (b - a) ^ (α : ℝ) :=
       add_le_add le_rfl (mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow (abs_nonneg _) hsub α.coe_nonneg) (by positivity))
+
 private theorem continuous_of_norm_sub_le_rpow {F : Type*} [SeminormedAddCommGroup F]
     {f : Set.Icc a b → F} (C : ℝ) (hα : 0 < α)
     (hf : ∀ s t : Set.Icc a b, ‖f t - f s‖ ≤ C * dist s t ^ (α : ℝ)) : Continuous f := by
@@ -581,11 +665,13 @@ private theorem continuous_of_norm_sub_le_rpow {F : Type*} [SeminormedAddCommGro
   exact (ENNReal.ofReal_le_ofReal hts).trans_eq (by
     rw [ENNReal.ofReal_mul C'.coe_nonneg, ENNReal.ofReal_coe_nnreal,
       ENNReal.ofReal_rpow_of_nonneg dist_nonneg α.coe_nonneg])
+
 /-- When $\alpha > 0$, the Gubinelli derivative $Y'$ is continuous on $[a, b]$. -/
 theorem continuous_deriv (Y : ControlledPath α a b hab X E) (hα : 0 < α) : Continuous Y.deriv := by
   let _ : NormedAddCommGroup (V →L[ℝ] E) := inferInstance
   exact continuous_of_norm_sub_le_rpow ‖Y.derivIncrement‖ hα fun s t ↦
     Y.derivIncrement.norm_apply_le s t
+
 /-- When $\alpha > 0$, the trajectory $Y : [a, b] \to E$ of a controlled path is continuous. -/
 theorem continuous_path (Y : ControlledPath α a b hab X E) (hα : 0 < α) : Continuous Y.path := by
   let _ : NormedAddCommGroup (V →L[ℝ] E) := inferInstance
@@ -595,6 +681,7 @@ theorem continuous_path (Y : ControlledPath α a b hab X E) (hα : 0 < α) : Con
   have hdist_eq : |(t : ℝ) - (s : ℝ)| = dist s t := by
     rw [Subtype.dist_eq, Real.dist_eq, abs_sub_comm]
   simpa only [hdist_eq] using Y.norm_path_sub_le s t
+
 private theorem cauchySeq_of_le_norm_sub {F : Type*} [SeminormedAddCommGroup F]
     {u : ℕ → ControlledPath α a b hab X E} (hu : CauchySeq u) (g : ControlledPath α a b hab X E → F)
     (hg : ∀ m n : ℕ, ‖g (u m) - g (u n)‖ ≤ ‖u m - u n‖) : CauchySeq (fun n ↦ g (u n)) := by
@@ -602,6 +689,7 @@ private theorem cauchySeq_of_le_norm_sub {F : Type*} [SeminormedAddCommGroup F]
   rcases Metric.cauchySeq_iff.mp hu ε hε with ⟨N, hN⟩
   exact ⟨N, fun m hm n hn ↦ by
     rw [dist_eq_norm]; exact (hg m n).trans_lt (by simpa only [dist_eq_norm] using hN m hm n hn)⟩
+
 /-- Whenever $E$ is a Banach space, $\mathscr{D}_X^{2\alpha}([a, b], E)$ is a Banach space. -/
 noncomputable instance instCompleteSpace [CompleteSpace E] :
     CompleteSpace (ControlledPath α a b hab X E) :=
@@ -686,38 +774,48 @@ variable {α : ℝ≥0} {V : Type v} [NormedAddCommGroup V] [NormedSpace ℝ V]
 def const (X : TwoParamHolderSpace α (Set.Icc a b) V) (y₀ : E) : ControlledPath α a b hab X E :=
   ofIsControlledPath (fun _ ↦ y₀) 0
     (isControlledPath_const α (X : Set.Icc a b × Set.Icc a b → V) y₀)
+
 /-- Definitional expansion of `ControlledPath.const`. -/
 theorem const_def (X : TwoParamHolderSpace α (Set.Icc a b) V) (y₀ : E) :
     const hab X y₀ = ofIsControlledPath (fun _ ↦ y₀) 0
       (isControlledPath_const α (X : Set.Icc a b × Set.Icc a b → V) y₀) := rfl
+
 /-- The underlying trajectory of `ControlledPath.const hab X y₀` is constantly `y₀`. -/
 @[simp, grind =] theorem const_path (X : TwoParamHolderSpace α (Set.Icc a b) V) (y₀ : E) :
     (const hab X y₀).path = fun _ ↦ y₀ := rfl
+
 /-- The Gubinelli derivative of `ControlledPath.const hab X y₀` is `0`. -/
 @[simp, grind =] theorem const_deriv (X : TwoParamHolderSpace α (Set.Icc a b) V) (y₀ : E) :
     (const hab X y₀).deriv = 0 := rfl
+
 /-- The controlled Taylor remainder of `ControlledPath.const hab X y₀` vanishes. -/
 @[simp, grind =] theorem remainder_const (X : TwoParamHolderSpace α (Set.Icc a b) V) (y₀ : E) :
     (const hab X y₀).remainder = 0 := by ext st; simp
+
 /-- Tautological chordal pair $(x, \mathrm{id}_V)$ when $X(s, t) = x(t) - x(s)$ on $[a, b]$. -/
 def ofChordal (x : Set.Icc a b → V) (hX : ∀ s t : Set.Icc a b, X (s, t) = x t - x s) :
     ControlledPath α a b hab X V :=
   ofIsControlledPath x (fun _ ↦ ContinuousLinearMap.id ℝ V) (isControlledPath_of_chordal α hX)
+
 /-- Definitional expansion of `ControlledPath.ofChordal`. -/
 theorem ofChordal_def (x : Set.Icc a b → V) (hX : ∀ s t : Set.Icc a b, X (s, t) = x t - x s) :
     ofChordal hab x hX = ofIsControlledPath x (fun _ ↦ ContinuousLinearMap.id ℝ V)
       (isControlledPath_of_chordal α hX) := rfl
+
 /-- The underlying trajectory of `ControlledPath.ofChordal hab x hX` is `x`. -/
 @[simp, grind =] theorem ofChordal_path (x : Set.Icc a b → V)
     (hX : ∀ s t : Set.Icc a b, X (s, t) = x t - x s) : (ofChordal hab x hX).path = x := rfl
+
 /-- The Gubinelli derivative of `ControlledPath.ofChordal hab x hX` is constantly `id ℝ V`. -/
 @[simp, grind =] theorem ofChordal_deriv (x : Set.Icc a b → V)
     (hX : ∀ s t : Set.Icc a b, X (s, t) = x t - x s) :
     (ofChordal hab x hX).deriv = fun _ ↦ ContinuousLinearMap.id ℝ V := rfl
+
 /-- The controlled Taylor remainder of `ControlledPath.ofChordal hab x hX` vanishes. -/
 @[simp, grind =] theorem remainder_ofChordal (x : Set.Icc a b → V)
     (hX : ∀ s t : Set.Icc a b, X (s, t) = x t - x s) :
     (ofChordal hab x hX).remainder = 0 := by ext ⟨s, t⟩; simp [hX s t]
+
 /-- Pure-derivative pair $(0, \Psi)$ is $\alpha$-controlled when $X \in \mathcal{C}_2^{2\alpha}$. -/
 theorem isControlledPath_zero_path_of_memTwoParamHolder (hab : a ≤ b)
     (hX2 : MemTwoParamHolder (2 * α) (X : Set.Icc a b × Set.Icc a b → V))
@@ -748,24 +846,28 @@ theorem isControlledPath_zero_path_of_memTwoParamHolder (hab : a ≤ b)
       ((Ψ s).le_opNorm _).trans (mul_le_mul (hΨ_bound s) (hCX s t) (norm_nonneg _) hD_nn)
     _ = ((⟨D * (CX : ℝ), mul_nonneg hD_nn CX.coe_nonneg⟩ : ℝ≥0) : ℝ) *
         dist s t ^ ((2 * α : ℝ≥0) : ℝ) := by change _ = (D * (CX : ℝ)) * _; ring
+
 /-- Bundled pure-derivative controlled path $(0, \Psi) \in \mathscr{D}_X^{2\alpha}([a, b], E)$. -/
 def ofZeroPath (hX2 : MemTwoParamHolder (2 * α) (X : Set.Icc a b × Set.Icc a b → V))
     (Ψ : Set.Icc a b → V →L[ℝ] E)
     (hΨ : MemTwoParamHolder α (fun st : Set.Icc a b × Set.Icc a b ↦ Ψ st.2 - Ψ st.1)) :
     ControlledPath α a b hab X E :=
   ofIsControlledPath 0 Ψ (isControlledPath_zero_path_of_memTwoParamHolder hab hX2 hΨ)
+
 /-- Definitional expansion of `ControlledPath.ofZeroPath`. -/
 theorem ofZeroPath_def (hX2 : MemTwoParamHolder (2 * α) (X : Set.Icc a b × Set.Icc a b → V))
     (Ψ : Set.Icc a b → V →L[ℝ] E)
     (hΨ : MemTwoParamHolder α (fun st : Set.Icc a b × Set.Icc a b ↦ Ψ st.2 - Ψ st.1)) :
     ofZeroPath hab hX2 Ψ hΨ =
       ofIsControlledPath 0 Ψ (isControlledPath_zero_path_of_memTwoParamHolder hab hX2 hΨ) := rfl
+
 /-- The underlying trajectory of `ControlledPath.ofZeroPath` is `0`. -/
 @[simp, grind =] theorem ofZeroPath_path
     (hX2 : MemTwoParamHolder (2 * α) (X : Set.Icc a b × Set.Icc a b → V))
     (Ψ : Set.Icc a b → V →L[ℝ] E)
     (hΨ : MemTwoParamHolder α (fun st : Set.Icc a b × Set.Icc a b ↦ Ψ st.2 - Ψ st.1)) :
     (ofZeroPath hab hX2 Ψ hΨ).path = 0 := rfl
+
 /-- The Gubinelli derivative of `ControlledPath.ofZeroPath` is `Ψ`. -/
 @[simp, grind =] theorem ofZeroPath_deriv
     (hX2 : MemTwoParamHolder (2 * α) (X : Set.Icc a b × Set.Icc a b → V))
@@ -960,14 +1062,17 @@ noncomputable def compContDiffTwo (Y : ControlledPath α a b hab X ℝ) {φ : �
     ControlledPath α a b hab X ℝ :=
   ofIsControlledPath (fun t ↦ φ (Y.path t)) (fun t ↦ _root_.deriv φ (Y.path t) • Y.deriv t)
     (isControlledPath_comp_contDiff_two hab Y hφ)
+
 /-- Definitional expansion of `ControlledPath.compContDiffTwo`. -/
 theorem compContDiffTwo_def (Y : ControlledPath α a b hab X ℝ) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ 2 φ) : compContDiffTwo hab Y hφ =
       ofIsControlledPath (fun t ↦ φ (Y.path t)) (fun t ↦ _root_.deriv φ (Y.path t) • Y.deriv t)
         (isControlledPath_comp_contDiff_two hab Y hφ) := rfl
+
 /-- The underlying trajectory of `compContDiffTwo hab Y hφ` is `φ ∘ Y.path`. -/
 @[simp, grind =] theorem compContDiffTwo_path (Y : ControlledPath α a b hab X ℝ) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ 2 φ) : (compContDiffTwo hab Y hφ).path = fun t ↦ φ (Y.path t) := rfl
+
 /-- The Gubinelli derivative of `compContDiffTwo hab Y hφ` is `t ↦ φ'(Y(t)) • Y'(t)`. -/
 @[simp, grind =] theorem compContDiffTwo_deriv (Y : ControlledPath α a b hab X ℝ) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ 2 φ) :

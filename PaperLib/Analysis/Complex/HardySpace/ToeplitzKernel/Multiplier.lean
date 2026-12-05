@@ -45,7 +45,9 @@ open TauCeti
 namespace Hardy
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
 
 private lemma mul_star_eq_one_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) :

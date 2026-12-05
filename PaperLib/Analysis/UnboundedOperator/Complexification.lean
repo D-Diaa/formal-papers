@@ -149,19 +149,31 @@ section Module
 variable {𝕜 E : Type*} [Ring 𝕜] [AddCommGroup E] [Module 𝕜 E] {A : E →ₗ.[𝕜] E}
 
 instance : Zero (OperatorNormDom A) := ⟨⟨0⟩⟩
+
 instance : Add (OperatorNormDom A) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (OperatorNormDom A) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (OperatorNormDom A) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance : SMul ℕ (OperatorNormDom A) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance : SMul ℤ (OperatorNormDom A) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance : SMul 𝕜 (OperatorNormDom A) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp] theorem coe_zero : (0 : OperatorNormDom A).val = 0 := (rfl)
+
 @[simp] theorem coe_add (u v : OperatorNormDom A) : (u + v).val = u.val + v.val := (rfl)
+
 @[simp] theorem coe_neg (u : OperatorNormDom A) : (-u).val = -u.val := (rfl)
+
 @[simp] theorem coe_sub (u v : OperatorNormDom A) : (u - v).val = u.val - v.val := (rfl)
+
 @[simp] theorem coe_smul (c : 𝕜) (u : OperatorNormDom A) : (c • u).val = c • u.val := (rfl)
+
 @[simp] theorem coe_nsmul (n : ℕ) (u : OperatorNormDom A) : (n • u).val = n • u.val := (rfl)
+
 @[simp] theorem coe_zsmul (n : ℤ) (u : OperatorNormDom A) : (n • u).val = n • u.val := (rfl)
 
 instance : AddCommGroup (OperatorNormDom A) :=

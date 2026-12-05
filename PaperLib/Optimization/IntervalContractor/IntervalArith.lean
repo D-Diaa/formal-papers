@@ -39,18 +39,25 @@ namespace Interval
 /-- Closed real interval `[a, b]` viewed inside `Interval ℝ` from endpoints satisfying `a ≤ b`. -/
 def ofEndpoints (a b : ℝ) (h : a ≤ b) : Interval ℝ :=
   ((⟨⟨a, b⟩, h⟩ : NonemptyInterval ℝ) : Interval ℝ)
+
 theorem ofEndpoints_def (a b : ℝ) (h : a ≤ b) :
     ofEndpoints a b h = ((⟨⟨a, b⟩, h⟩ : NonemptyInterval ℝ) : Interval ℝ) := rfl
+
 @[simp] theorem ofEndpoints_ne_bot (a b : ℝ) (h : a ≤ b) : ofEndpoints a b h ≠ ⊥ :=
   WithBot.coe_ne_bot
+
 @[simp] theorem bot_ne_ofEndpoints (a b : ℝ) (h : a ≤ b) : ⊥ ≠ ofEndpoints a b h :=
   WithBot.bot_ne_coe
+
 @[simp, norm_cast] theorem coe_ofEndpoints (a b : ℝ) (h : a ≤ b) :
     (ofEndpoints a b h : Set ℝ) = Set.Icc a b := rfl
+
 @[simp, grind =] theorem mem_ofEndpoints_iff {a b x : ℝ} {h : a ≤ b} :
     x ∈ ofEndpoints a b h ↔ a ≤ x ∧ x ≤ b := Iff.rfl
+
 @[simp] theorem ofEndpoints_le_ofEndpoints_iff {a₁ b₁ a₂ b₂ : ℝ} {h₁ : a₁ ≤ b₁} {h₂ : a₂ ≤ b₂} :
     ofEndpoints a₁ b₁ h₁ ≤ ofEndpoints a₂ b₂ h₂ ↔ a₂ ≤ a₁ ∧ b₁ ≤ b₂ := WithBot.coe_le_coe
+
 @[simp] theorem ofEndpoints_eq_ofEndpoints_iff {a₁ b₁ a₂ b₂ : ℝ} {h₁ : a₁ ≤ b₁} {h₂ : a₂ ≤ b₂} :
     ofEndpoints a₁ b₁ h₁ = ofEndpoints a₂ b₂ h₂ ↔ a₁ = a₂ ∧ b₁ = b₂ := by
   rw [ofEndpoints_def, ofEndpoints_def, coe_inj, ← NonemptyInterval.toProd_injective.eq_iff,
@@ -58,6 +65,7 @@ theorem ofEndpoints_def (a b : ℝ) (h : a ≤ b) :
 
 /-- Degenerate closed interval `[a, a]` equals `Interval.pure a`. -/
 theorem ofEndpoints_eq_pure (a : ℝ) : ofEndpoints a a le_rfl = Interval.pure a := rfl
+
 /-- `ofEndpoints a b h` equals `Interval.pure c` if and only if both endpoints equal `c`. -/
 theorem ofEndpoints_eq_pure_iff {a b c : ℝ} {h : a ≤ b} :
     ofEndpoints a b h = Interval.pure c ↔ a = c ∧ b = c := ofEndpoints_eq_ofEndpoints_iff
@@ -179,6 +187,7 @@ noncomputable def realMul : Interval ℝ → Interval ℝ → Interval ℝ
       ((min_le_left _ _).trans ((min_le_left _ _).trans
         ((le_max_left _ _).trans (le_max_left _ _))))
   | _, _ => ⊥
+
 theorem realMul_def (s t : NonemptyInterval ℝ) :
     realMul s t =
       ofEndpoints
@@ -186,8 +195,11 @@ theorem realMul_def (s t : NonemptyInterval ℝ) :
         (max (max (s.fst * t.fst) (s.fst * t.snd)) (max (s.snd * t.fst) (s.snd * t.snd)))
         ((min_le_left _ _).trans ((min_le_left _ _).trans
           ((le_max_left _ _).trans (le_max_left _ _)))) := rfl
+
 @[simp] theorem bot_realMul (Y : Interval ℝ) : realMul ⊥ Y = ⊥ := rfl
+
 @[simp] theorem realMul_bot (X : Interval ℝ) : realMul X ⊥ = ⊥ := by cases X <;> rfl
+
 /-- Closed-form 4-corner endpoint formula for `Interval.realMul` on `ofEndpoints`. -/
 theorem realMul_ofEndpoints (a b c d : ℝ) (hab : a ≤ b) (hcd : c ≤ d) :
     realMul (ofEndpoints a b hab) (ofEndpoints c d hcd) =
@@ -195,9 +207,11 @@ theorem realMul_ofEndpoints (a b c d : ℝ) (hab : a ≤ b) (hcd : c ≤ d) :
         (max (max (a * c) (a * d)) (max (b * c) (b * d)))
         ((min_le_left _ _).trans ((min_le_left _ _).trans
           ((le_max_left _ _).trans (le_max_left _ _)))) := rfl
+
 @[simp] theorem realMul_pure (a b : ℝ) :
     realMul (Interval.pure a) (Interval.pure b) = Interval.pure (a * b) := by
   apply ofEndpoints_eq_pure_iff.2; simp
+
 /-- Multiplying `[a, b]` on the left by `Interval.pure c` with `0 ≤ c` yields `[c * a, c * b]`. -/
 theorem realMul_pure_pos_left {c a b : ℝ} (hc : 0 ≤ c) (hab : a ≤ b) :
     realMul (Interval.pure c) (ofEndpoints a b hab) =
@@ -231,6 +245,7 @@ theorem mem_realMul {X Y : Interval ℝ} {x y : ℝ} (hx : x ∈ X) (hy : y ∈ 
     x * y ∈ realMul X Y := by
   cases X with | bot => cases hx | coe _ => cases Y with | bot => cases hy | coe _ =>
     exact mul_mem_corners hx hy
+
 /-- `Interval.realMul` is monotone in both interval arguments. -/
 theorem realMul_mono {X₁ X₂ Y₁ Y₂ : Interval ℝ} (hX : X₁ ≤ X₂) (hY : Y₁ ≤ Y₂) :
     realMul X₁ Y₁ ≤ realMul X₂ Y₂ := by
@@ -261,6 +276,7 @@ noncomputable def realSq : Interval ℝ → Interval ℝ
     else if hb : s.snd ≤ 0 then ofEndpoints (s.snd ^ 2) (s.fst ^ 2)
       (by simpa using pow_le_pow_left₀ (neg_nonneg.2 hb) (neg_le_neg s.fst_le_snd) 2)
     else ofEndpoints 0 (max (s.fst ^ 2) (s.snd ^ 2)) (le_max_of_le_left (sq_nonneg s.fst))
+
 theorem realSq_def (s : NonemptyInterval ℝ) :
     realSq s =
       if ha : 0 ≤ s.fst then
@@ -268,11 +284,14 @@ theorem realSq_def (s : NonemptyInterval ℝ) :
       else if hb : s.snd ≤ 0 then ofEndpoints (s.snd ^ 2) (s.fst ^ 2)
         (by simpa using pow_le_pow_left₀ (neg_nonneg.2 hb) (neg_le_neg s.fst_le_snd) 2)
       else ofEndpoints 0 (max (s.fst ^ 2) (s.snd ^ 2)) (le_max_of_le_left (sq_nonneg s.fst)) := rfl
+
 @[simp] theorem realSq_bot : realSq ⊥ = ⊥ := rfl
+
 /-- Closed-form squaring of `[a, b]` when `0 ≤ a`. -/
 theorem realSq_ofEndpoints_of_nonneg {a b : ℝ} (hab : a ≤ b) (ha : 0 ≤ a) :
     realSq (ofEndpoints a b hab) = ofEndpoints (a ^ 2) (b ^ 2) (pow_le_pow_left₀ ha hab 2) := by
   rw [ofEndpoints_def, realSq_def]; exact dite_eq_left ha
+
 /-- Closed-form squaring of `[a, b]` when `b ≤ 0`. -/
 theorem realSq_ofEndpoints_of_nonpos {a b : ℝ} (hab : a ≤ b) (hb : b ≤ 0) :
     realSq (ofEndpoints a b hab) = ofEndpoints (b ^ 2) (a ^ 2) (by nlinarith) := by
@@ -280,6 +299,7 @@ theorem realSq_ofEndpoints_of_nonpos {a b : ℝ} (hab : a ≤ b) (hb : b ≤ 0) 
   · have hab0 : a = 0 ∧ b = 0 := ⟨le_antisymm (hab.trans hb) ha, le_antisymm hb (ha.trans hab)⟩
     exact ofEndpoints_eq_ofEndpoints_iff.2 ⟨by simp [hab0], by simp [hab0]⟩
   · rfl
+
 /-- Closed-form squaring of `[a, b]` straddling `0` (`a ≤ 0` and `0 ≤ b`). -/
 theorem realSq_ofEndpoints_of_le_zero_of_zero_le {a b : ℝ} (hab : a ≤ b) (ha : a ≤ 0)
     (hb : 0 ≤ b) :
@@ -291,10 +311,12 @@ theorem realSq_ofEndpoints_of_le_zero_of_zero_le {a b : ℝ} (hab : a ≤ b) (ha
   · have hb0 : b = 0 := le_antisymm hb' hb
     exact ofEndpoints_eq_ofEndpoints_iff.2 ⟨by simp [hb0], by simp [hb0, sq_nonneg a]⟩
   · rfl
+
 @[simp] theorem realSq_pure (a : ℝ) : realSq (Interval.pure a) = Interval.pure (a ^ 2) := by
   rcases le_total 0 a with ha | ha
   · exact (realSq_ofEndpoints_of_nonneg le_rfl ha).trans (ofEndpoints_eq_pure_iff.2 ⟨rfl, rfl⟩)
   · exact (realSq_ofEndpoints_of_nonpos le_rfl ha).trans (ofEndpoints_eq_pure_iff.2 ⟨rfl, rfl⟩)
+
 /-- Forward range enclosure for `Interval.realSq`. -/
 theorem mem_realSq {X : Interval ℝ} {x : ℝ} (hx : x ∈ X) : x ^ 2 ∈ realSq X := by
   cases X with | bot => cases hx | coe s =>
@@ -310,6 +332,7 @@ theorem mem_realSq {X : Interval ℝ} {x : ℝ} (hx : x ∈ X) : x ^ 2 ∈ realS
         rcases le_total 0 x with hx0 | hx0
         · exact le_max_of_le_right (pow_le_pow_left₀ hx0 hx.2 2)
         · exact le_max_of_le_left (by nlinarith [hx.1])
+
 /-- `Interval.realSq` is monotone with respect to interval inclusion. -/
 theorem realSq_mono {X₁ X₂ : Interval ℝ} (hX : X₁ ≤ X₂) : realSq X₁ ≤ realSq X₂ := by
   cases X₁ with | bot => exact bot_le | coe s₁ =>
@@ -337,22 +360,28 @@ noncomputable def realCube : Interval ℝ → Interval ℝ
   | some s =>
     ofEndpoints (s.fst ^ 3) (s.snd ^ 3)
       ((Odd.strictMono_pow (by decide : Odd 3)).monotone s.fst_le_snd)
+
 theorem realCube_def (s : NonemptyInterval ℝ) :
     realCube s =
       ofEndpoints (s.fst ^ 3) (s.snd ^ 3)
         ((Odd.strictMono_pow (by decide : Odd 3)).monotone s.fst_le_snd) := rfl
+
 @[simp] theorem realCube_bot : realCube ⊥ = ⊥ := rfl
+
 @[simp] theorem realCube_ofEndpoints (a b : ℝ) (hab : a ≤ b) :
     realCube (ofEndpoints a b hab) =
       ofEndpoints (a ^ 3) (b ^ 3)
         ((Odd.strictMono_pow (by decide : Odd 3)).monotone hab) := rfl
+
 @[simp] theorem realCube_pure (a : ℝ) : realCube (Interval.pure a) = Interval.pure (a ^ 3) :=
   ofEndpoints_eq_pure_iff.2 ⟨rfl, rfl⟩
+
 /-- Forward range enclosure for `Interval.realCube`. -/
 theorem mem_realCube {X : Interval ℝ} {x : ℝ} (hx : x ∈ X) : x ^ 3 ∈ realCube X := by
   cases X with | bot => cases hx | coe _ =>
     exact ⟨(Odd.strictMono_pow (by decide : Odd 3)).monotone hx.1,
       (Odd.strictMono_pow (by decide : Odd 3)).monotone hx.2⟩
+
 /-- `Interval.realCube` is monotone with respect to interval inclusion. -/
 theorem realCube_mono {X₁ X₂ : Interval ℝ} (hX : X₁ ≤ X₂) : realCube X₁ ≤ realCube X₂ :=
   lift_mono₁ realCube_bot
@@ -380,16 +409,22 @@ namespace Optimization
 
 /-- Backward left-operand projection for addition `u₁ + u₂ ∈ T`: `I₁ ⊓ (T - I₂)`. -/
 noncomputable def projAddLeft (T I₁ I₂ : Interval ℝ) : Interval ℝ := I₁ ⊓ (T - I₂)
+
 theorem projAddLeft_def (T I₁ I₂ : Interval ℝ) :
     projAddLeft T I₁ I₂ = I₁ ⊓ (T - I₂) := rfl
+
 @[simp] theorem projAddLeft_bot_left (I₁ I₂ : Interval ℝ) : projAddLeft ⊥ I₁ I₂ = ⊥ := by
   simp [projAddLeft_def]
+
 @[simp] theorem projAddLeft_bot_mid (T I₂ : Interval ℝ) : projAddLeft T ⊥ I₂ = ⊥ := by
   simp [projAddLeft_def]
+
 @[simp] theorem projAddLeft_bot_right (T I₁ : Interval ℝ) : projAddLeft T I₁ ⊥ = ⊥ := by
   simp [projAddLeft_def]
+
 /-- Contractance of `projAddLeft`. -/
 theorem projAddLeft_le (T I₁ I₂ : Interval ℝ) : projAddLeft T I₁ I₂ ≤ I₁ := inf_le_left
+
 /-- Soundness of `projAddLeft`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ + u₂ ∈ T` imply
 `u₁ ∈ projAddLeft T I₁ I₂`. -/
 theorem mem_projAddLeft {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -399,16 +434,22 @@ theorem mem_projAddLeft {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u
 
 /-- Backward right-operand projection for addition `u₁ + u₂ ∈ T`: `I₂ ⊓ (T - I₁)`. -/
 noncomputable def projAddRight (T I₁ I₂ : Interval ℝ) : Interval ℝ := I₂ ⊓ (T - I₁)
+
 theorem projAddRight_def (T I₁ I₂ : Interval ℝ) :
     projAddRight T I₁ I₂ = I₂ ⊓ (T - I₁) := rfl
+
 @[simp] theorem projAddRight_bot_left (I₁ I₂ : Interval ℝ) : projAddRight ⊥ I₁ I₂ = ⊥ := by
   simp [projAddRight_def]
+
 @[simp] theorem projAddRight_bot_mid (T I₂ : Interval ℝ) : projAddRight T ⊥ I₂ = ⊥ := by
   simp [projAddRight_def]
+
 @[simp] theorem projAddRight_bot_right (T I₁ : Interval ℝ) : projAddRight T I₁ ⊥ = ⊥ := by
   simp [projAddRight_def]
+
 /-- Contractance of `projAddRight`. -/
 theorem projAddRight_le (T I₁ I₂ : Interval ℝ) : projAddRight T I₁ I₂ ≤ I₂ := inf_le_left
+
 /-- Soundness of `projAddRight`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ + u₂ ∈ T` imply
 `u₂ ∈ projAddRight T I₁ I₂`. -/
 theorem mem_projAddRight {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -418,11 +459,16 @@ theorem mem_projAddRight {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : 
 
 /-- Backward projection for unary negation `-u ∈ T`: `I ⊓ (-T)`. -/
 noncomputable def projNeg (T I : Interval ℝ) : Interval ℝ := I ⊓ (-T)
+
 theorem projNeg_def (T I : Interval ℝ) : projNeg T I = I ⊓ (-T) := rfl
+
 @[simp] theorem projNeg_bot_left (I : Interval ℝ) : projNeg ⊥ I = ⊥ := by simp [projNeg_def]
+
 @[simp] theorem projNeg_bot_right (T : Interval ℝ) : projNeg T ⊥ = ⊥ := by simp [projNeg_def]
+
 /-- Contractance of `projNeg`. -/
 theorem projNeg_le (T I : Interval ℝ) : projNeg T I ≤ I := inf_le_left
+
 /-- Soundness of `projNeg`: if `u ∈ I` and `-u ∈ T`, then `u ∈ projNeg T I`. -/
 theorem mem_projNeg {T I : Interval ℝ} {u : ℝ} (hu : u ∈ I) (ht : -u ∈ T) : u ∈ projNeg T I := by
   rw [projNeg_def, ← SetLike.mem_coe, Interval.coe_inf]
@@ -430,16 +476,22 @@ theorem mem_projNeg {T I : Interval ℝ} {u : ℝ} (hu : u ∈ I) (ht : -u ∈ T
 
 /-- Backward left-operand projection for subtraction `u₁ - u₂ ∈ T`: `I₁ ⊓ (T + I₂)`. -/
 noncomputable def projSubLeft (T I₁ I₂ : Interval ℝ) : Interval ℝ := I₁ ⊓ (T + I₂)
+
 theorem projSubLeft_def (T I₁ I₂ : Interval ℝ) :
     projSubLeft T I₁ I₂ = I₁ ⊓ (T + I₂) := rfl
+
 @[simp] theorem projSubLeft_bot_left (I₁ I₂ : Interval ℝ) : projSubLeft ⊥ I₁ I₂ = ⊥ := by
   simp [projSubLeft_def]
+
 @[simp] theorem projSubLeft_bot_mid (T I₂ : Interval ℝ) : projSubLeft T ⊥ I₂ = ⊥ := by
   simp [projSubLeft_def]
+
 @[simp] theorem projSubLeft_bot_right (T I₁ : Interval ℝ) : projSubLeft T I₁ ⊥ = ⊥ := by
   simp [projSubLeft_def]
+
 /-- Contractance of `projSubLeft`. -/
 theorem projSubLeft_le (T I₁ I₂ : Interval ℝ) : projSubLeft T I₁ I₂ ≤ I₁ := inf_le_left
+
 /-- Soundness of `projSubLeft`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ - u₂ ∈ T` imply
 `u₁ ∈ projSubLeft T I₁ I₂`. -/
 theorem mem_projSubLeft {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -449,16 +501,22 @@ theorem mem_projSubLeft {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u
 
 /-- Backward right-operand projection for subtraction `u₁ - u₂ ∈ T`: `I₂ ⊓ (I₁ - T)`. -/
 noncomputable def projSubRight (T I₁ I₂ : Interval ℝ) : Interval ℝ := I₂ ⊓ (I₁ - T)
+
 theorem projSubRight_def (T I₁ I₂ : Interval ℝ) :
     projSubRight T I₁ I₂ = I₂ ⊓ (I₁ - T) := rfl
+
 @[simp] theorem projSubRight_bot_left (I₁ I₂ : Interval ℝ) : projSubRight ⊥ I₁ I₂ = ⊥ := by
   simp [projSubRight_def]
+
 @[simp] theorem projSubRight_bot_mid (T I₂ : Interval ℝ) : projSubRight T ⊥ I₂ = ⊥ := by
   simp [projSubRight_def]
+
 @[simp] theorem projSubRight_bot_right (T I₁ : Interval ℝ) : projSubRight T I₁ ⊥ = ⊥ := by
   simp [projSubRight_def]
+
 /-- Contractance of `projSubRight`. -/
 theorem projSubRight_le (T I₁ I₂ : Interval ℝ) : projSubRight T I₁ I₂ ≤ I₂ := inf_le_left
+
 /-- Soundness of `projSubRight`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ - u₂ ∈ T` imply
 `u₂ ∈ projSubRight T I₁ I₂`. -/
 theorem mem_projSubRight {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -480,6 +538,7 @@ noncomputable def projMulRight : Interval ℝ → Interval ℝ → Interval ℝ 
           ((le_max_left _ _).trans (le_max_left _ _))))
     else s₂
   | _, _, _ => ⊥
+
 theorem projMulRight_def (st s₁ s₂ : NonemptyInterval ℝ) :
     projMulRight st s₁ s₂ =
       if 0 < s₁.fst ∨ s₁.snd < 0 then
@@ -490,11 +549,15 @@ theorem projMulRight_def (st s₁ s₂ : NonemptyInterval ℝ) :
           ((min_le_left _ _).trans ((min_le_left _ _).trans
             ((le_max_left _ _).trans (le_max_left _ _))))
       else s₂ := rfl
+
 @[simp] theorem projMulRight_bot_left (I₁ I₂ : Interval ℝ) : projMulRight ⊥ I₁ I₂ = ⊥ := rfl
+
 @[simp] theorem projMulRight_bot_mid (T I₂ : Interval ℝ) : projMulRight T ⊥ I₂ = ⊥ := by
   cases T <;> rfl
+
 @[simp] theorem projMulRight_bot_right (T I₁ : Interval ℝ) : projMulRight T I₁ ⊥ = ⊥ := by
   cases T <;> cases I₁ <;> rfl
+
 /-- Closed-form division projection when `I₁ = Interval.pure c` with `0 < c`. -/
 theorem projMulRight_pure_pos {c t₁ t₂ : ℝ} (hc : 0 < c) (ht : t₁ ≤ t₂) (I₂ : Interval ℝ) :
     projMulRight (Interval.ofEndpoints t₁ t₂ ht) (Interval.pure c) I₂ =
@@ -506,6 +569,7 @@ theorem projMulRight_pure_pos {c t₁ t₂ : ℝ} (hc : 0 < c) (ht : t₁ ≤ t�
     refine congr_arg ((s₂ : Interval ℝ) ⊓ ·) (Interval.ofEndpoints_eq_ofEndpoints_iff.2
       ⟨by simp [NonemptyInterval.pure, min_eq_left hdiv],
        by simp [NonemptyInterval.pure, max_eq_right hdiv]⟩)
+
 /-- Contractance of `projMulRight`. -/
 theorem projMulRight_le (T I₁ I₂ : Interval ℝ) : projMulRight T I₁ I₂ ≤ I₂ := by
   cases T with | bot => exact bot_le | coe st => cases I₁ with
@@ -513,6 +577,7 @@ theorem projMulRight_le (T I₁ I₂ : Interval ℝ) : projMulRight T I₁ I₂ 
     rw [projMulRight_def]; split_ifs
     · exact inf_le_left
     · exact le_rfl
+
 /-- Soundness of `projMulRight`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ * u₂ ∈ T` imply
 `u₂ ∈ projMulRight T I₁ I₂`. -/
 theorem mem_projMulRight {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -543,15 +608,21 @@ theorem mem_projMulRight {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : 
 
 /-- Backward left-operand projection for multiplication `u₁ * u₂ ∈ T`. -/
 noncomputable def projMulLeft (T I₁ I₂ : Interval ℝ) : Interval ℝ := projMulRight T I₂ I₁
+
 theorem projMulLeft_def (T I₁ I₂ : Interval ℝ) : projMulLeft T I₁ I₂ = projMulRight T I₂ I₁ := rfl
+
 @[simp] theorem projMulLeft_bot_left (I₁ I₂ : Interval ℝ) : projMulLeft ⊥ I₁ I₂ = ⊥ := rfl
+
 @[simp] theorem projMulLeft_bot_mid (T I₂ : Interval ℝ) : projMulLeft T ⊥ I₂ = ⊥ := by
   simp [projMulLeft_def]
+
 @[simp] theorem projMulLeft_bot_right (T I₁ : Interval ℝ) : projMulLeft T I₁ ⊥ = ⊥ := by
   simp [projMulLeft_def]
+
 /-- Contractance of `projMulLeft`. -/
 theorem projMulLeft_le (T I₁ I₂ : Interval ℝ) : projMulLeft T I₁ I₂ ≤ I₁ :=
   projMulRight_le T I₂ I₁
+
 /-- Soundness of `projMulLeft`: `u₁ ∈ I₁`, `u₂ ∈ I₂`, and `u₁ * u₂ ∈ T` imply
 `u₁ ∈ projMulLeft T I₁ I₂`. -/
 theorem mem_projMulLeft {T I₁ I₂ : Interval ℝ} {u₁ u₂ : ℝ} (h₁ : u₁ ∈ I₁) (h₂ : u₂ ∈ I₂)
@@ -569,6 +640,7 @@ noncomputable def projSq : Interval ℝ → Interval ℝ → Interval ℝ
         Real.sqrt_le_sqrt (max_le (not_lt.1 hneg) st.fst_le_snd)
       (I ⊓ Interval.ofEndpoints (-Real.sqrt st.snd) (-Real.sqrt (max 0 st.fst)) (neg_le_neg hle)) ⊔
         (I ⊓ Interval.ofEndpoints (Real.sqrt (max 0 st.fst)) (Real.sqrt st.snd) hle)
+
 theorem projSq_def (st : NonemptyInterval ℝ) (I : Interval ℝ) :
     projSq st I =
       if hneg : st.snd < 0 then ⊥
@@ -578,9 +650,12 @@ theorem projSq_def (st : NonemptyInterval ℝ) (I : Interval ℝ) :
         (I ⊓ Interval.ofEndpoints (-Real.sqrt st.snd) (-Real.sqrt (max 0 st.fst))
             (neg_le_neg hle)) ⊔
           (I ⊓ Interval.ofEndpoints (Real.sqrt (max 0 st.fst)) (Real.sqrt st.snd) hle) := rfl
+
 @[simp] theorem projSq_bot_left (I : Interval ℝ) : projSq ⊥ I = ⊥ := rfl
+
 @[simp] theorem projSq_bot_right (T : Interval ℝ) : projSq T ⊥ = ⊥ := by
   cases T with | bot => rfl | coe st => rw [projSq_def]; split_ifs <;> simp
+
 /-- Closed-form dual-sign formula for `projSq` on `[t₁, t₂]` with `0 ≤ t₂`. -/
 theorem projSq_ofEndpoints_of_nonneg {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) (ht₂ : 0 ≤ t₂) (I : Interval ℝ) :
     projSq (Interval.ofEndpoints t₁ t₂ ht) I =
@@ -589,16 +664,19 @@ theorem projSq_ofEndpoints_of_nonneg {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) (ht�
         (I ⊓ Interval.ofEndpoints (Real.sqrt (max 0 t₁)) (Real.sqrt t₂)
           (Real.sqrt_le_sqrt (max_le ht₂ ht))) := by
   rw [Interval.ofEndpoints_def, projSq_def]; exact dite_eq_right (not_lt_of_ge ht₂)
+
 /-- `projSq` prunes to `⊥` whenever the target upper bound `t₂` is negative. -/
 theorem projSq_ofEndpoints_of_neg {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) (ht₂ : t₂ < 0) (I : Interval ℝ) :
     projSq (Interval.ofEndpoints t₁ t₂ ht) I = ⊥ := by
   rw [Interval.ofEndpoints_def, projSq_def]; exact dite_eq_left ht₂
+
 /-- Contractance of `projSq`. -/
 theorem projSq_le (T I : Interval ℝ) : projSq T I ≤ I := by
   cases T with | bot => exact bot_le | coe st =>
     rw [projSq_def]; split_ifs
     · exact bot_le
     · exact sup_le inf_le_left inf_le_left
+
 /-- Soundness of `projSq`: if `u ∈ I` and `u ^ 2 ∈ T`, then `u ∈ projSq T I`. -/
 theorem mem_projSq {T I : Interval ℝ} {u : ℝ} (hu : u ∈ I) (ht : u ^ 2 ∈ T) :
     u ∈ projSq T I := by
@@ -623,20 +701,26 @@ noncomputable def projCube : Interval ℝ → Interval ℝ → Interval ℝ
   | some st, I =>
     I ⊓ Interval.ofEndpoints (Real.signedCbrt st.fst) (Real.signedCbrt st.snd)
       (Real.strictMono_signedCbrt.monotone st.fst_le_snd)
+
 theorem projCube_def (st : NonemptyInterval ℝ) (I : Interval ℝ) :
     projCube st I =
       I ⊓ Interval.ofEndpoints (Real.signedCbrt st.fst) (Real.signedCbrt st.snd)
         (Real.strictMono_signedCbrt.monotone st.fst_le_snd) := rfl
+
 @[simp] theorem projCube_bot_left (I : Interval ℝ) : projCube ⊥ I = ⊥ := rfl
+
 @[simp] theorem projCube_ofEndpoints (t₁ t₂ : ℝ) (ht : t₁ ≤ t₂) (I : Interval ℝ) :
     projCube (Interval.ofEndpoints t₁ t₂ ht) I =
       I ⊓ Interval.ofEndpoints (Real.signedCbrt t₁) (Real.signedCbrt t₂)
         (Real.strictMono_signedCbrt.monotone ht) := rfl
+
 @[simp] theorem projCube_bot_right (T : Interval ℝ) : projCube T ⊥ = ⊥ := by
   cases T with | bot => rfl | coe _ => exact bot_inf_eq _
+
 /-- Contractance of `projCube`. -/
 theorem projCube_le (T I : Interval ℝ) : projCube T I ≤ I := by
   cases T with | bot => exact bot_le | coe _ => exact inf_le_left
+
 /-- Soundness of `projCube`: if `u ∈ I` and `u ^ 3 ∈ T`, then `u ∈ projCube T I`. -/
 theorem mem_projCube {T I : Interval ℝ} {u : ℝ} (hu : u ∈ I) (ht : u ^ 3 ∈ T) :
     u ∈ projCube T I := by
@@ -650,26 +734,32 @@ noncomputable def projLe (ub : ℝ) : Interval ℝ → Interval ℝ
   | ⊥ => ⊥
   | some s =>
     if h : s.fst ≤ ub then Interval.ofEndpoints s.fst (min s.snd ub) (le_min s.fst_le_snd h) else ⊥
+
 theorem projLe_def (ub : ℝ) (s : NonemptyInterval ℝ) :
     projLe ub s =
       if h : s.fst ≤ ub then Interval.ofEndpoints s.fst (min s.snd ub) (le_min s.fst_le_snd h)
       else ⊥ := rfl
+
 @[simp] theorem projLe_bot (ub : ℝ) : projLe ub ⊥ = ⊥ := rfl
+
 /-- Closed-form upper-bound tightening of `[a, b]` when `a ≤ ub`. -/
 theorem projLe_ofEndpoints_of_le {a b ub : ℝ} (hab : a ≤ b) (hub : a ≤ ub) :
     projLe ub (Interval.ofEndpoints a b hab) =
       Interval.ofEndpoints a (min b ub) (le_min hab hub) := by
   rw [Interval.ofEndpoints_def, projLe_def]; exact dite_eq_left hub
+
 /-- `projLe` prunes `[a, b]` to `⊥` when `ub < a`. -/
 theorem projLe_ofEndpoints_of_lt {a b ub : ℝ} (hab : a ≤ b) (hub : ub < a) :
     projLe ub (Interval.ofEndpoints a b hab) = ⊥ := by
   rw [Interval.ofEndpoints_def, projLe_def]; exact dite_eq_right hub.not_ge
+
 /-- Contractance of `projLe`. -/
 theorem projLe_le (ub : ℝ) (I : Interval ℝ) : projLe ub I ≤ I := by
   cases I with | bot => exact bot_le | coe s =>
     rw [projLe_def]; split_ifs
     · exact Interval.ofEndpoints_le_ofEndpoints_iff.2 ⟨le_rfl, min_le_left _ _⟩
     · exact bot_le
+
 /-- Soundness of `projLe`: if `u ∈ I` and `u ≤ ub`, then `u ∈ projLe ub I`. -/
 theorem mem_projLe {ub u : ℝ} {I : Interval ℝ} (hu : u ∈ I) (hle : u ≤ ub) :
     u ∈ projLe ub I := by
@@ -681,22 +771,28 @@ theorem mem_projLe {ub u : ℝ} {I : Interval ℝ} (hu : u ∈ I) (hle : u ≤ u
 /-- Two-sided bound projection intersecting `I` with `[lo, hi]` when `lo ≤ hi`, else `⊥`. -/
 noncomputable def projIcc (lo hi : ℝ) (I : Interval ℝ) : Interval ℝ :=
   if h : lo ≤ hi then I ⊓ Interval.ofEndpoints lo hi h else ⊥
+
 theorem projIcc_def (lo hi : ℝ) (I : Interval ℝ) :
     projIcc lo hi I = if h : lo ≤ hi then I ⊓ Interval.ofEndpoints lo hi h else ⊥ := rfl
+
 @[simp] theorem projIcc_bot (lo hi : ℝ) : projIcc lo hi ⊥ = ⊥ := by
   rw [projIcc_def]; split_ifs <;> simp
+
 /-- Closed-form evaluation of `projIcc` when `lo ≤ hi`. -/
 theorem projIcc_of_le {lo hi : ℝ} (h : lo ≤ hi) (I : Interval ℝ) :
     projIcc lo hi I = I ⊓ Interval.ofEndpoints lo hi h :=
   dite_eq_left h
+
 /-- `projIcc` returns `⊥` when `hi < lo`. -/
 theorem projIcc_of_lt {lo hi : ℝ} (h : hi < lo) (I : Interval ℝ) : projIcc lo hi I = ⊥ :=
   dite_eq_right h.not_ge
+
 /-- Contractance of `projIcc`. -/
 theorem projIcc_le (lo hi : ℝ) (I : Interval ℝ) : projIcc lo hi I ≤ I := by
   rw [projIcc_def]; split_ifs
   · exact inf_le_left
   · exact bot_le
+
 /-- Soundness of `projIcc`: if `u ∈ I` and `lo ≤ u ≤ hi`, then `u ∈ projIcc lo hi I`. -/
 theorem mem_projIcc {lo hi u : ℝ} {I : Interval ℝ} (hu : u ∈ I) (hlo : lo ≤ u) (hhi : u ≤ hi) :
     u ∈ projIcc lo hi I := by

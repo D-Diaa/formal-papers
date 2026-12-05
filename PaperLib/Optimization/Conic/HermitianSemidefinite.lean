@@ -54,26 +54,35 @@ variable {n : Type*}
 /-- `Matrix.HermFrobenius.toSubmodule` is injective. -/
 theorem toSubmodule_injective : Function.Injective (toSubmodule (n := n)) :=
   fun ⟨_⟩ ⟨_⟩ h ↦ congrArg mk h
+
 /-- Zero Hermitian matrix. -/
 noncomputable instance instZero : Zero (HermFrobenius n) := ⟨⟨0⟩⟩
+
 /-- Entrywise addition on `Matrix.HermFrobenius n`. -/
 noncomputable instance instAdd : Add (HermFrobenius n) :=
   ⟨fun X Y ↦ ⟨X.toSubmodule + Y.toSubmodule⟩⟩
+
 /-- Entrywise negation on `Matrix.HermFrobenius n`. -/
 noncomputable instance instNeg : Neg (HermFrobenius n) := ⟨fun X ↦ ⟨-X.toSubmodule⟩⟩
+
 /-- Entrywise subtraction on `Matrix.HermFrobenius n`. -/
 noncomputable instance instSub : Sub (HermFrobenius n) :=
   ⟨fun X Y ↦ ⟨X.toSubmodule - Y.toSubmodule⟩⟩
+
 /-- Natural scalar multiplication on `Matrix.HermFrobenius n`. -/
 noncomputable instance instSMulNat : SMul ℕ (HermFrobenius n) := ⟨fun k X ↦ ⟨k • X.toSubmodule⟩⟩
+
 /-- Integer scalar multiplication on `Matrix.HermFrobenius n`. -/
 noncomputable instance instSMulInt : SMul ℤ (HermFrobenius n) := ⟨fun k X ↦ ⟨k • X.toSubmodule⟩⟩
+
 /-- Real scalar multiplication on `Matrix.HermFrobenius n`. -/
 noncomputable instance instSMulReal : SMul ℝ (HermFrobenius n) := ⟨fun r X ↦ ⟨r • X.toSubmodule⟩⟩
+
 /-- Additive commutative group structure on `Matrix.HermFrobenius n`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (HermFrobenius n) :=
   Function.Injective.addCommGroup toSubmodule toSubmodule_injective
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real module structure on `Matrix.HermFrobenius n`. -/
 noncomputable instance instModuleReal : Module ℝ (HermFrobenius n) :=
   Function.Injective.module ℝ ⟨⟨toSubmodule, rfl⟩, fun _ _ ↦ rfl⟩ toSubmodule_injective
@@ -84,38 +93,51 @@ noncomputable def toMatrix : HermFrobenius n →ₗ[ℝ] Matrix n n ℂ where
   toFun X := (X.toSubmodule : Matrix n n ℂ)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 lemma toMatrix_def (X : HermFrobenius n) : X.toMatrix = (X.toSubmodule : Matrix n n ℂ) := rfl
+
 /-- `Matrix.HermFrobenius.toMatrix` is injective. -/
 theorem toMatrix_injective : Function.Injective (toMatrix (n := n)) :=
   fun _ _ h ↦ toSubmodule_injective (Subtype.ext h)
+
 /-- Two elements of `Matrix.HermFrobenius n` are equal iff their matrix entries agree. -/
 @[ext] theorem ext {X Y : HermFrobenius n} (h : ∀ i j, X.toMatrix i j = Y.toMatrix i j) : X = Y :=
   toMatrix_injective (Matrix.ext h)
+
 @[simp, grind =] lemma toMatrix_inj {X Y : HermFrobenius n} : X.toMatrix = Y.toMatrix ↔ X = Y :=
   toMatrix_injective.eq_iff
+
 @[simp, grind =] lemma toMatrix_eq_zero_iff {X : HermFrobenius n} : X.toMatrix = 0 ↔ X = 0 :=
   map_eq_zero_iff toMatrix toMatrix_injective
+
 /-- When `n` is empty, `Matrix.HermFrobenius n` is a subsingleton. -/
 instance instSubsingleton [IsEmpty n] : Subsingleton (HermFrobenius n) :=
   ⟨fun _ _ ↦ ext fun i ↦ isEmptyElim i⟩
+
 /-- For finite `n`, `Matrix.HermFrobenius n` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensional [Finite n] : FiniteDimensional ℝ (HermFrobenius n) :=
   FiniteDimensional.of_injective toMatrix toMatrix_injective
+
 /-- Every `X : Matrix.HermFrobenius n` has Hermitian underlying matrix. -/
 theorem isHermitian_toMatrix (X : HermFrobenius n) : X.toMatrix.IsHermitian :=
   Matrix.isHermitian_iff_isSelfAdjoint.mpr X.toSubmodule.prop
+
 @[simp, grind =] lemma conjTranspose_toMatrix (X : HermFrobenius n) : X.toMatrixᴴ = X.toMatrix :=
   X.isHermitian_toMatrix
 
 /-- Bundles a Hermitian complex matrix `(A : Matrix n n ℂ)` as an element of `HermFrobenius n`. -/
 def ofIsHermitian (A : Matrix n n ℂ) (hA : A.IsHermitian) : HermFrobenius n :=
   ⟨⟨A, Matrix.isHermitian_iff_isSelfAdjoint.mp hA⟩⟩
+
 lemma ofIsHermitian_def (A : Matrix n n ℂ) (hA : A.IsHermitian) :
     ofIsHermitian A hA = ⟨⟨A, Matrix.isHermitian_iff_isSelfAdjoint.mp hA⟩⟩ := rfl
+
 @[simp, grind =] lemma toMatrix_ofIsHermitian (A : Matrix n n ℂ) (hA : A.IsHermitian) :
     (ofIsHermitian A hA).toMatrix = A := rfl
+
 @[simp, grind =] lemma ofIsHermitian_toMatrix (X : HermFrobenius n) :
     ofIsHermitian X.toMatrix X.isHermitian_toMatrix = X := toMatrix_injective rfl
+
 @[simp] lemma ofIsHermitian_zero : ofIsHermitian (0 : Matrix n n ℂ) Matrix.isHermitian_zero = 0 :=
   rfl
 
@@ -123,15 +145,19 @@ lemma ofIsHermitian_def (A : Matrix n n ℂ) (hA : A.IsHermitian) :
 def outerSelf (v : EuclideanSpace ℂ n) : HermFrobenius n :=
   ofIsHermitian (Matrix.vecMulVec v.ofLp (star v.ofLp)) <| by
     ext i j; simp [Matrix.conjTranspose_apply, Matrix.vecMulVec_apply, mul_comm]
+
 @[simp, grind =] lemma toMatrix_outerSelf (v : EuclideanSpace ℂ n) :
     (outerSelf v).toMatrix = Matrix.vecMulVec v.ofLp (star v.ofLp) := rfl
+
 /-- Every rank-one Hermitian outer product `outerSelf v` is positive semidefinite. -/
 theorem posSemidef_toMatrix_outerSelf [Finite n] (v : EuclideanSpace ℂ n) :
     (outerSelf v).toMatrix.PosSemidef := Matrix.posSemidef_vecMulVec_self_star v.ofLp
+
 @[simp] theorem outerSelf_eq_zero_iff {v : EuclideanSpace ℂ n} : outerSelf v = 0 ↔ v = 0 := by
   refine ⟨fun h ↦ ?_, fun hv ↦ by subst hv; ext i j; simp⟩
   ext i; have hi : (outerSelf v).toMatrix i i = 0 := by rw [h, map_zero]; rfl
   simpa [Matrix.vecMulVec_apply] using hi
+
 /-- When `n` is nonempty, `Matrix.HermFrobenius n` is nontrivial. -/
 instance instNontrivial [Nonempty n] : Nontrivial (HermFrobenius n) := by
   classical
@@ -150,6 +176,7 @@ open scoped Matrix.Norms.Frobenius in
 /-- Normed additive commutative group structure on `Matrix.HermFrobenius n`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (HermFrobenius n) :=
   NormedAddCommGroup.induced (HermFrobenius n) (Matrix n n ℂ) toMatrix toMatrix_injective
+
 open scoped Matrix.Norms.Frobenius in
 /-- Real inner product space structure on `Matrix.HermFrobenius n`. -/
 noncomputable instance instInnerProductSpace : InnerProductSpace ℝ (HermFrobenius n) where
@@ -167,6 +194,7 @@ noncomputable instance instInnerProductSpace : InnerProductSpace ℝ (HermFroben
     have hs : (r : ℝ) • X.toMatrix = (r : ℂ) • X.toMatrix := by ext i j; simp [Complex.real_smul]
     change (inner ℂ ((r : ℝ) • X.toMatrix) Y.toMatrix).re = r * (inner ℂ X.toMatrix Y.toMatrix).re
     rw [hs, Matrix.frobenius_inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul]
+
 /-- Completeness of `Matrix.HermFrobenius n`. -/
 noncomputable instance instCompleteSpace : CompleteSpace (HermFrobenius n) :=
   FiniteDimensional.completeSpace ℝ (HermFrobenius n)
@@ -177,6 +205,7 @@ theorem inner_eq_re_trace_mul (X Y : HermFrobenius n) :
     inner ℝ X Y = ((X.toMatrix * Y.toMatrix).trace).re := by
   change (inner ℂ X.toMatrix Y.toMatrix).re = ((X.toMatrix * Y.toMatrix).trace).re
   rw [Matrix.frobenius_inner_eq_trace_conjTranspose_mul, X.conjTranspose_toMatrix]
+
 open scoped Matrix.Norms.Frobenius in
 /-- Entrywise sum formula for the real Frobenius inner product on `Matrix.HermFrobenius n`. -/
 theorem inner_eq_re_sum (X Y : HermFrobenius n) :
@@ -184,18 +213,22 @@ theorem inner_eq_re_sum (X Y : HermFrobenius n) :
   change (inner ℂ X.toMatrix Y.toMatrix).re = _
   rw [Matrix.frobenius_inner_eq_sum_conj_mul, Complex.re_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Complex.re_sum _ _
+
 /-- Squared Frobenius norm on `Matrix.HermFrobenius n` as `((X.toMatrix * X.toMatrix).trace).re`. -/
 theorem norm_sq_eq_re_trace_sq (X : HermFrobenius n) :
     ‖X‖ ^ 2 = ((X.toMatrix * X.toMatrix).trace).re := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_re_trace_mul]
+
 open scoped Matrix.Norms.Frobenius in
 /-- Squared Frobenius norm on `Matrix.HermFrobenius n` as the sum of entrywise squared moduli. -/
 theorem norm_sq_eq_sum_normSq (X : HermFrobenius n) :
     ‖X‖ ^ 2 = ∑ i, ∑ j, Complex.normSq (X.toMatrix i j) :=
   Matrix.frobenius_norm_sq_eq_sum_normSq X.toMatrix
+
 /-- Continuity of `Matrix.HermFrobenius.toMatrix : HermFrobenius n → Matrix n n ℂ`. -/
 theorem continuous_toMatrix : Continuous (toMatrix (n := n)) :=
   LinearMap.continuous_of_finiteDimensional toMatrix
+
 /-- Real Frobenius inner product with `outerSelf v` equals `(star v.ofLp ⬝ᵥ X *ᵥ v.ofLp).re`. -/
 @[simp] theorem inner_outerSelf_eq (X : HermFrobenius n) (v : EuclideanSpace ℂ n) :
     inner ℝ X (outerSelf v) = (star v.ofLp ⬝ᵥ X.toMatrix.mulVec v.ofLp).re := by
@@ -214,36 +247,49 @@ variable {n : Type*} [Fintype n]
 
 /-- Real trace pairing `((A * B).trace).re` of complex `n × n` matrices. -/
 def hermTraceInner (A B : Matrix n n ℂ) : ℝ := ((A * B).trace).re
+
 lemma hermTraceInner_def (A B : Matrix n n ℂ) : hermTraceInner A B = ((A * B).trace).re := rfl
+
 @[simp, grind =] lemma hermTraceInner_zero_left (B : Matrix n n ℂ) : hermTraceInner 0 B = 0 := by
   simp [hermTraceInner_def]
+
 @[simp, grind =] lemma hermTraceInner_zero_right (A : Matrix n n ℂ) : hermTraceInner A 0 = 0 := by
   simp [hermTraceInner_def]
+
 @[simp, grind =] lemma hermTraceInner_add_left (A₁ A₂ B : Matrix n n ℂ) :
     hermTraceInner (A₁ + A₂) B = hermTraceInner A₁ B + hermTraceInner A₂ B := by
   simp [hermTraceInner_def, Matrix.add_mul]
+
 @[simp, grind =] lemma hermTraceInner_add_right (A B₁ B₂ : Matrix n n ℂ) :
     hermTraceInner A (B₁ + B₂) = hermTraceInner A B₁ + hermTraceInner A B₂ := by
   simp [hermTraceInner_def, Matrix.mul_add]
+
 @[simp, grind =] lemma hermTraceInner_sub_left (A₁ A₂ B : Matrix n n ℂ) :
     hermTraceInner (A₁ - A₂) B = hermTraceInner A₁ B - hermTraceInner A₂ B := by
   simp [hermTraceInner_def, Matrix.sub_mul]
+
 @[simp, grind =] lemma hermTraceInner_sub_right (A B₁ B₂ : Matrix n n ℂ) :
     hermTraceInner A (B₁ - B₂) = hermTraceInner A B₁ - hermTraceInner A B₂ := by
   simp [hermTraceInner_def, Matrix.mul_sub]
+
 @[simp, grind =] lemma hermTraceInner_neg_left (A B : Matrix n n ℂ) :
     hermTraceInner (-A) B = -hermTraceInner A B := by simp [hermTraceInner_def]
+
 @[simp, grind =] lemma hermTraceInner_neg_right (A B : Matrix n n ℂ) :
     hermTraceInner A (-B) = -hermTraceInner A B := by simp [hermTraceInner_def]
+
 @[simp, grind =] lemma hermTraceInner_smul_left (r : ℝ) (A B : Matrix n n ℂ) :
     hermTraceInner (r • A) B = r * hermTraceInner A B := by
   simp [hermTraceInner_def, Matrix.smul_mul]
+
 @[simp, grind =] lemma hermTraceInner_smul_right (r : ℝ) (A B : Matrix n n ℂ) :
     hermTraceInner A (r • B) = r * hermTraceInner A B := by
   simp [hermTraceInner_def, Matrix.mul_smul]
+
 lemma hermTraceInner_sum_left {ι : Type*} (s : Finset ι) (f : ι → Matrix n n ℂ) (B : Matrix n n ℂ) :
     hermTraceInner (∑ i ∈ s, f i) B = ∑ i ∈ s, hermTraceInner (f i) B := by
   simp [hermTraceInner_def, Finset.sum_mul]
+
 lemma hermTraceInner_sum_right {ι : Type*} (s : Finset ι) (A : Matrix n n ℂ)
     (f : ι → Matrix n n ℂ) : hermTraceInner A (∑ i ∈ s, f i) = ∑ i ∈ s, hermTraceInner A (f i) := by
   simp [hermTraceInner_def, Finset.mul_sum]
@@ -251,6 +297,7 @@ lemma hermTraceInner_sum_right {ι : Type*} (s : Finset ι) (A : Matrix n n ℂ)
 /-- Commutativity of `Matrix.hermTraceInner` on complex matrices. -/
 theorem hermTraceInner_comm (A B : Matrix n n ℂ) : hermTraceInner A B = hermTraceInner B A := by
   rw [hermTraceInner_def, hermTraceInner_def, Matrix.trace_mul_comm]
+
 /-- Dot-notation commutativity of `Matrix.hermTraceInner` for Hermitian matrices. -/
 theorem IsHermitian.hermTraceInner_comm {A B : Matrix n n ℂ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) : hermTraceInner A B = hermTraceInner B A := by
@@ -316,34 +363,46 @@ variable {κ α : Type*}
 /-- Block-sum contraction `(blockSum A) p q = ∑ k : κ, A (k, p) (k, q)`. -/
 def blockSum [Fintype κ] (A : Matrix (κ × α) (κ × α) ℂ) : Matrix α α ℂ :=
   fun p q ↦ ∑ k : κ, A (k, p) (k, q)
+
 lemma blockSum_def [Fintype κ] (A : Matrix (κ × α) (κ × α) ℂ) :
     blockSum A = fun p q ↦ ∑ k : κ, A (k, p) (k, q) := rfl
+
 @[simp, grind =] lemma blockSum_apply [Fintype κ] (A : Matrix (κ × α) (κ × α) ℂ) (p q : α) :
     blockSum A p q = ∑ k : κ, A (k, p) (k, q) := rfl
+
 @[simp, grind =] lemma blockSum_zero [Fintype κ] :
     blockSum (0 : Matrix (κ × α) (κ × α) ℂ) = 0 := by ext p q; simp
+
 @[simp, grind =] lemma blockSum_add [Fintype κ] (A B : Matrix (κ × α) (κ × α) ℂ) :
     blockSum (A + B) = blockSum A + blockSum B := by ext p q; simp [Finset.sum_add_distrib]
+
 @[simp, grind =] lemma blockSum_sub [Fintype κ] (A B : Matrix (κ × α) (κ × α) ℂ) :
     blockSum (A - B) = blockSum A - blockSum B := by ext p q; simp [Finset.sum_sub_distrib]
+
 @[simp, grind =] lemma blockSum_smul [Fintype κ] (r : ℝ) (A : Matrix (κ × α) (κ × α) ℂ) :
     blockSum (r • A) = r • blockSum A := by ext p q; simp [Finset.smul_sum]
 
 /-- Uniform Kronecker-style block-diagonal repetition $I_\kappa \otimes B$ on `κ × α`. -/
 def blockDiagConst [DecidableEq κ] (B : Matrix α α ℂ) : Matrix (κ × α) (κ × α) ℂ :=
   fun p q ↦ if p.1 = q.1 then B p.2 q.2 else 0
+
 lemma blockDiagConst_def [DecidableEq κ] (B : Matrix α α ℂ) :
     blockDiagConst (κ := κ) B = fun p q ↦ if p.1 = q.1 then B p.2 q.2 else 0 := rfl
+
 @[simp, grind =] lemma blockDiagConst_apply [DecidableEq κ] (B : Matrix α α ℂ) (p q : κ × α) :
     blockDiagConst (κ := κ) B p q = if p.1 = q.1 then B p.2 q.2 else 0 := rfl
+
 @[simp, grind =] lemma blockDiagConst_zero [DecidableEq κ] :
     blockDiagConst (κ := κ) (0 : Matrix α α ℂ) = 0 := by ext p q; simp
+
 @[simp, grind =] lemma blockDiagConst_add [DecidableEq κ] (B₁ B₂ : Matrix α α ℂ) :
     blockDiagConst (κ := κ) (B₁ + B₂) = blockDiagConst B₁ + blockDiagConst B₂ := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp, grind =] lemma blockDiagConst_sub [DecidableEq κ] (B₁ B₂ : Matrix α α ℂ) :
     blockDiagConst (κ := κ) (B₁ - B₂) = blockDiagConst B₁ - blockDiagConst B₂ := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp, grind =] lemma blockDiagConst_smul [DecidableEq κ] (r : ℝ) (B : Matrix α α ℂ) :
     blockDiagConst (κ := κ) (r • B) = r • blockDiagConst B := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
@@ -444,6 +503,7 @@ noncomputable def blockSumCLM (κ α : Type*) [Fintype κ] [Fintype α] :
     { toFun X := ofIsHermitian (blockSum X.toMatrix) (isHermitian_blockSum X.isHermitian_toMatrix)
       map_add' _ _ := by ext p q; simp
       map_smul' _ _ := by ext p q; simp }
+
 @[simp, grind =] lemma toMatrix_blockSumCLM [Fintype κ] [Fintype α] (X : HermFrobenius (κ × α)) :
     (blockSumCLM κ α X).toMatrix = blockSum X.toMatrix := rfl
 
@@ -455,6 +515,7 @@ noncomputable def blockDiagCLM (κ α : Type*) [Fintype κ] [DecidableEq κ] [Fi
         (isHermitian_blockDiagConst Y.isHermitian_toMatrix)
       map_add' _ _ := by ext ⟨k, p⟩ ⟨l, q⟩; by_cases h : k = l <;> simp [h]
       map_smul' _ _ := by ext ⟨k, p⟩ ⟨l, q⟩; by_cases h : k = l <;> simp [h] }
+
 @[simp, grind =] lemma toMatrix_blockDiagCLM [Fintype κ] [DecidableEq κ] [Fintype α]
     (Y : HermFrobenius α) :
     (blockDiagCLM κ α Y).toMatrix = blockDiagConst (κ := κ) Y.toMatrix := rfl
@@ -494,8 +555,10 @@ noncomputable def hermPsdCone (n : Type*) [Fintype n] : ProperCone ℝ (Matrix.H
     simp only [Set.mem_ofPred_eq] at hX ⊢
     change ((c : ℝ) • X).toMatrix.PosSemidef; rw [map_smul]; exact hX.smul c.2
   isClosed' := isClosed_setOfPred_posSemidef.preimage Matrix.HermFrobenius.continuous_toMatrix
+
 lemma hermPsdCone_def (n : Type*) [Fintype n] :
     (hermPsdCone n : Set (Matrix.HermFrobenius n)) = {X | X.toMatrix.PosSemidef} := rfl
+
 @[simp, grind =] lemma mem_hermPsdCone_iff {n : Type*} [Fintype n] {X : Matrix.HermFrobenius n} :
     X ∈ hermPsdCone n ↔ X.toMatrix.PosSemidef := .rfl
 
@@ -525,12 +588,15 @@ theorem inner_eq_zero_iff_mul_eq_zero_of_mem_hermPsdCone {n : Type*} [Fintype n]
 /-- `ProperCone.hermPsdCone n` is self-dual. -/
 theorem isSelfDual_hermPsdCone (n : Type*) [Fintype n] : (hermPsdCone n).IsSelfDual :=
   isSelfDual_iff.mpr (innerDual_hermPsdCone n)
+
 /-- `ProperCone.hermPsdCone n` is regular (salient and solid). -/
 theorem isRegular_hermPsdCone (n : Type*) [Fintype n] : (hermPsdCone n).IsRegular :=
   (isSelfDual_hermPsdCone n).isRegular
+
 /-- `ProperCone.hermPsdCone n` is salient (pointed). -/
 theorem isSalient_hermPsdCone (n : Type*) [Fintype n] : (hermPsdCone n).IsSalient :=
   (isRegular_hermPsdCone n).isSalient
+
 /-- `ProperCone.hermPsdCone n` is solid (nonempty interior). -/
 theorem isSolid_hermPsdCone (n : Type*) [Fintype n] : (hermPsdCone n).IsSolid :=
   (isRegular_hermPsdCone n).isSolid
@@ -597,9 +663,11 @@ noncomputable def piHermPsdCone {ι : Type*} (N : ι → Type*) [∀ i, Fintype 
     rw [hset]
     exact isClosed_iInter fun i ↦
       (hermPsdCone (N i)).isClosed.preimage (PiLp.continuous_apply 2 _ i)
+
 lemma piHermPsdCone_def {ι : Type*} (N : ι → Type*) [∀ i, Fintype (N i)] :
     (piHermPsdCone N : Set (PiLp 2 fun i ↦ Matrix.HermFrobenius (N i))) =
       {X | ∀ i, (X i).toMatrix.PosSemidef} := rfl
+
 @[simp, grind =] lemma mem_piHermPsdCone_iff {ι : Type*} {N : ι → Type*}
     [∀ i, Fintype (N i)] {X : PiLp 2 fun i ↦ Matrix.HermFrobenius (N i)} :
     X ∈ piHermPsdCone N ↔ ∀ i, (X i).toMatrix.PosSemidef := .rfl
@@ -630,6 +698,7 @@ lemma piHermPsdCone_def {ι : Type*} (N : ι → Type*) [∀ i, Fintype (N i)] :
 /-- `ProperCone.piHermPsdCone N` is self-dual. -/
 theorem isSelfDual_piHermPsdCone {ι : Type*} [Fintype ι] (N : ι → Type*) [∀ i, Fintype (N i)] :
     (piHermPsdCone N).IsSelfDual := isSelfDual_iff.mpr (innerDual_piHermPsdCone N)
+
 /-- `ProperCone.piHermPsdCone N` is regular (salient and solid). -/
 theorem isRegular_piHermPsdCone {ι : Type*} [Finite ι] (N : ι → Type*) [∀ i, Fintype (N i)] :
     (piHermPsdCone N).IsRegular := by
@@ -674,13 +743,17 @@ variable {L N : Type*}
 /-- Predicate asserting that the cost matrix and all constraint matrices of `P` are Hermitian. -/
 def IsHermitian (P : HermitianSDP L N) : Prop :=
   P.cost.IsHermitian ∧ ∀ l : L, (P.constraint l).IsHermitian
+
 lemma isHermitian_def (P : HermitianSDP L N) :
     P.IsHermitian = (P.cost.IsHermitian ∧ ∀ l : L, (P.constraint l).IsHermitian) := rfl
+
 @[simp, grind =] lemma isHermitian_iff {P : HermitianSDP L N} :
     P.IsHermitian ↔ P.cost.IsHermitian ∧ ∀ l : L, (P.constraint l).IsHermitian := .rfl
+
 /-- Bundled Hermitian cost matrix `C ∈ Matrix.HermFrobenius N`. -/
 def costHerm (P : HermitianSDP L N) (hP : P.IsHermitian) : Matrix.HermFrobenius N :=
   Matrix.HermFrobenius.ofIsHermitian P.cost hP.1
+
 /-- Bundled right-hand side vector `b ∈ EuclideanSpace ℝ L`. -/
 def rhsVec (P : HermitianSDP L N) : EuclideanSpace ℝ L := WithLp.toLp 2 P.rhs
 
@@ -691,28 +764,38 @@ variable {L N : Type*} [Fintype N]
 
 /-- Primal objective value $\mathrm{Re}\,\mathrm{tr}(C X)$. -/
 def primalObjective (P : HermitianSDP L N) (X : Matrix N N ℂ) : ℝ := Matrix.hermTraceInner P.cost X
+
 lemma primalObjective_def (P : HermitianSDP L N) (X : Matrix N N ℂ) :
     P.primalObjective X = Matrix.hermTraceInner P.cost X := rfl
+
 /-- Primal feasibility of `X : Matrix N N ℂ` for `P`. -/
 def IsPrimalFeasible (P : HermitianSDP L N) (X : Matrix N N ℂ) : Prop :=
   X.PosSemidef ∧ ∀ l : L, Matrix.hermTraceInner (P.constraint l) X = P.rhs l
+
 lemma isPrimalFeasible_def (P : HermitianSDP L N) (X : Matrix N N ℂ) :
     P.IsPrimalFeasible X =
       (X.PosSemidef ∧ ∀ l : L, Matrix.hermTraceInner (P.constraint l) X = P.rhs l) := rfl
+
 @[simp, grind =] lemma isPrimalFeasible_iff {P : HermitianSDP L N} {X : Matrix N N ℂ} :
     P.IsPrimalFeasible X ↔
       X.PosSemidef ∧ ∀ l : L, Matrix.hermTraceInner (P.constraint l) X = P.rhs l := .rfl
+
 /-- Set of primal objective values over all primal feasible matrices. -/
 def primalObjectiveSet (P : HermitianSDP L N) : Set ℝ :=
   P.primalObjective '' {X : Matrix N N ℂ | P.IsPrimalFeasible X}
+
 /-- Primal optimal value in `EReal`. -/
 noncomputable def primalOptVal (P : HermitianSDP L N) : EReal :=
   sInf ((fun r : ℝ ↦ (r : EReal)) '' P.primalObjectiveSet)
+
 lemma primalOptVal_def (P : HermitianSDP L N) :
     P.primalOptVal = sInf ((fun r : ℝ ↦ (r : EReal)) '' P.primalObjectiveSet) := rfl
+
 /-- Real primal optimal value `sInf P.primalObjectiveSet`. -/
 noncomputable def primalValue (P : HermitianSDP L N) : ℝ := sInf P.primalObjectiveSet
+
 lemma primalValue_def (P : HermitianSDP L N) : P.primalValue = sInf P.primalObjectiveSet := rfl
+
 private lemma inner_costHerm_eq (P : HermitianSDP L N) (hP : P.IsHermitian)
     (X : Matrix.HermFrobenius N) : inner ℝ (P.costHerm hP) X = P.primalObjective X.toMatrix :=
   Matrix.HermFrobenius.inner_eq_re_trace_mul _ _
@@ -724,36 +807,51 @@ variable {L N : Type*} [Fintype L]
 
 /-- Dual objective value $\sum_{\ell \in L} b_\ell y_\ell$. -/
 def dualObjective (P : HermitianSDP L N) (y : L → ℝ) : ℝ := ∑ l : L, P.rhs l * y l
+
 lemma dualObjective_def (P : HermitianSDP L N) (y : L → ℝ) :
     P.dualObjective y = ∑ l : L, P.rhs l * y l := rfl
+
 /-- Dual slack matrix $C - \sum_{\ell \in L} y_\ell A_\ell$. -/
 noncomputable def dualSlack (P : HermitianSDP L N) (y : L → ℝ) : Matrix N N ℂ :=
   P.cost - ∑ l : L, y l • P.constraint l
+
 lemma dualSlack_def (P : HermitianSDP L N) (y : L → ℝ) :
     P.dualSlack y = P.cost - ∑ l : L, y l • P.constraint l := rfl
+
 /-- Dual feasibility of `y : L → ℝ` for `P`. -/
 def IsDualFeasible (P : HermitianSDP L N) (y : L → ℝ) : Prop := (P.dualSlack y).PosSemidef
+
 lemma isDualFeasible_def (P : HermitianSDP L N) (y : L → ℝ) :
     P.IsDualFeasible y = (P.dualSlack y).PosSemidef := rfl
+
 @[simp, grind =] lemma isDualFeasible_iff {P : HermitianSDP L N} {y : L → ℝ} :
     P.IsDualFeasible y ↔ (P.dualSlack y).PosSemidef := .rfl
+
 /-- Strict dual feasibility (dual Slater point) of `y : L → ℝ` for `P`. -/
 def IsStrictlyDualFeasible (P : HermitianSDP L N) (y : L → ℝ) : Prop := (P.dualSlack y).PosDef
+
 lemma isStrictlyDualFeasible_def (P : HermitianSDP L N) (y : L → ℝ) :
     P.IsStrictlyDualFeasible y = (P.dualSlack y).PosDef := rfl
+
 @[simp, grind =] lemma isStrictlyDualFeasible_iff {P : HermitianSDP L N} {y : L → ℝ} :
     P.IsStrictlyDualFeasible y ↔ (P.dualSlack y).PosDef := .rfl
+
 /-- Set of dual objective values over all dual feasible vectors. -/
 def dualObjectiveSet (P : HermitianSDP L N) : Set ℝ :=
   P.dualObjective '' {y : L → ℝ | P.IsDualFeasible y}
+
 /-- Dual optimal value in `EReal`. -/
 noncomputable def dualOptVal (P : HermitianSDP L N) : EReal :=
   sSup ((fun r : ℝ ↦ (r : EReal)) '' P.dualObjectiveSet)
+
 lemma dualOptVal_def (P : HermitianSDP L N) :
     P.dualOptVal = sSup ((fun r : ℝ ↦ (r : EReal)) '' P.dualObjectiveSet) := rfl
+
 /-- Real dual optimal value `sSup P.dualObjectiveSet`. -/
 noncomputable def dualValue (P : HermitianSDP L N) : ℝ := sSup P.dualObjectiveSet
+
 lemma dualValue_def (P : HermitianSDP L N) : P.dualValue = sSup P.dualObjectiveSet := rfl
+
 private lemma inner_rhsVec_eq (P : HermitianSDP L N) (y : EuclideanSpace ℝ L) :
     inner ℝ P.rhsVec y = P.dualObjective y.ofLp := by
   rw [PiLp.inner_apply, dualObjective_def]
@@ -771,6 +869,7 @@ noncomputable def primalMap (P : HermitianSDP L N) :
     { toFun X := WithLp.toLp 2 fun l ↦ Matrix.hermTraceInner (P.constraint l) X.toMatrix
       map_add' _ _ := by ext l; simp [Matrix.hermTraceInner_add_right]
       map_smul' _ _ := by ext l; simp [Matrix.hermTraceInner_smul_right] }
+
 @[simp, grind =] lemma primalMap_apply (P : HermitianSDP L N) (X : Matrix.HermFrobenius N)
     (l : L) : (P.primalMap X).ofLp l = Matrix.hermTraceInner (P.constraint l) X.toMatrix := rfl
 
@@ -784,6 +883,7 @@ noncomputable def dualAdjoint (P : HermitianSDP L N) (hP : P.IsHermitian) :
       map_smul' _ _ := by
         simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_smul,
           Finset.smul_sum] }
+
 @[simp, grind =] lemma toMatrix_dualAdjoint (P : HermitianSDP L N) (hP : P.IsHermitian)
     (y : EuclideanSpace ℝ L) :
     (P.dualAdjoint hP y).toMatrix = ∑ l : L, y.ofLp l • P.constraint l := by
@@ -816,10 +916,12 @@ theorem weak_duality {P : HermitianSDP L N} {X : Matrix N N ℂ} {y : L → ℝ}
     (hX : P.IsPrimalFeasible X) (hy : P.IsDualFeasible y) :
     P.dualObjective y ≤ P.primalObjective X :=
   sub_nonneg.mp <| (primalObjective_sub_dualObjective hX).symm ▸ hy.hermTraceInner_nonneg hX.1
+
 /-- Any dual feasible point lower-bounds `P.primalObjectiveSet`. -/
 theorem bddBelow_primalObjectiveSet {P : HermitianSDP L N} {y : L → ℝ} (hy : P.IsDualFeasible y) :
     BddBelow P.primalObjectiveSet :=
   ⟨P.dualObjective y, by rintro _ ⟨X, hX, rfl⟩; exact weak_duality hX hy⟩
+
 /-- Any primal feasible matrix upper-bounds `P.dualObjectiveSet`. -/
 theorem bddAbove_dualObjectiveSet {P : HermitianSDP L N} {X : Matrix N N ℂ}
     (hX : P.IsPrimalFeasible X) : BddAbove P.dualObjectiveSet :=

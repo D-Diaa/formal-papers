@@ -94,6 +94,7 @@ theorem regDomain_neg (f : E → E) : regDomain (fun x ↦ -f x) = regDomain f :
 theorem regDomain_neg_pi (f : E → E) : regDomain (-f) = regDomain f := regDomain_neg f
 
 private abbrev regSubmanifold (f : E → E) : Opens E := ⟨regDomain f, isOpen_regDomain f⟩
+
 private abbrev regVectorField (f : E → E) (x : regSubmanifold f) : TangentSpace 𝓘(ℝ, E) x := f x.1
 
 private theorem contMDiff_regVectorField (f : E → E) :

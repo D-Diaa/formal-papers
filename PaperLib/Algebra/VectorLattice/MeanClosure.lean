@@ -729,14 +729,19 @@ instance instModuleReal : Module ℝ EventuallyAffineSeq :=
   toFun_injective.module ℝ ⟨⟨toFun, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
 
 @[simp, grind =] lemma zero_toFun (n : ℕ) : (0 : EventuallyAffineSeq).toFun n = 0 := rfl
+
 @[simp, grind =] lemma add_toFun (f g : EventuallyAffineSeq) (n : ℕ) :
     (f + g).toFun n = f.toFun n + g.toFun n := rfl
+
 @[simp, grind =] lemma neg_toFun (f : EventuallyAffineSeq) (n : ℕ) :
     (-f).toFun n = -f.toFun n := rfl
+
 @[simp, grind =] lemma sub_toFun (f g : EventuallyAffineSeq) (n : ℕ) :
     (f - g).toFun n = f.toFun n - g.toFun n := rfl
+
 @[simp, grind =] lemma smul_toFun (c : ℝ) (f : EventuallyAffineSeq) (n : ℕ) :
     (c • f).toFun n = c * f.toFun n := rfl
+
 @[simp, grind =] lemma nsmul_toFun (k : ℕ) (f : EventuallyAffineSeq) (n : ℕ) :
     (k • f).toFun n = (k : ℝ) * f.toFun n := rfl
 
@@ -796,8 +801,10 @@ instance instLattice : Lattice EventuallyAffineSeq :=
 
 @[simp, grind =] lemma sup_toFun (f g : EventuallyAffineSeq) (n : ℕ) :
     (f ⊔ g).toFun n = max (f.toFun n) (g.toFun n) := rfl
+
 @[simp, grind =] lemma inf_toFun (f g : EventuallyAffineSeq) (n : ℕ) :
     (f ⊓ g).toFun n = min (f.toFun n) (g.toFun n) := rfl
+
 lemma le_iff (f g : EventuallyAffineSeq) :
     f ≤ g ↔ ∀ n : ℕ, f.toFun n ≤ g.toFun n := Iff.rfl
 

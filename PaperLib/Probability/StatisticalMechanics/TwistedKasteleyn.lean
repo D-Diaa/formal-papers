@@ -37,10 +37,12 @@ section Definitions
 def gaugeBlockDiag {α : Type*} [DecidableEq α] {N : ℕ}
     (g : α → Matrix (Fin N) (Fin N) ℂ) : Matrix (α × Fin N) (α × Fin N) ℂ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then g p.1 p.2 q.2 else 0
+
 /-- Definitional unfolding of `gaugeBlockDiag`. -/
 theorem gaugeBlockDiag_def {α : Type*} [DecidableEq α] {N : ℕ}
     (g : α → Matrix (Fin N) (Fin N) ℂ) :
     gaugeBlockDiag g = Matrix.of fun p q ↦ if p.1 = q.1 then g p.1 p.2 q.2 else 0 := by rfl
+
 /-- Entrywise evaluation of `gaugeBlockDiag`. -/
 @[simp] theorem gaugeBlockDiag_apply {α : Type*} [DecidableEq α] {N : ℕ}
     (g : α → Matrix (Fin N) (Fin N) ℂ) (a a' : α) (i j : Fin N) :
@@ -94,10 +96,12 @@ private theorem gl_inv_val_det {N : ℕ} (g : GL (Fin N) ℂ) : (g⁻¹).val.det
 def twistedKasteleynBW {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U : ι → ι → Matrix (Fin N) (Fin N) ℂ) : Matrix (ι × Fin N) (ι × Fin N) ℂ :=
   Matrix.of fun p q ↦ K p.1 q.1 * U p.1 q.1 p.2 q.2
+
 /-- Definitional unfolding of `twistedKasteleynBW`. -/
 theorem twistedKasteleynBW_def {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U : ι → ι → Matrix (Fin N) (Fin N) ℂ) :
     twistedKasteleynBW K U = Matrix.of fun p q ↦ K p.1 q.1 * U p.1 q.1 p.2 q.2 := by rfl
+
 /-- Entrywise evaluation of `twistedKasteleynBW`. -/
 @[simp] theorem twistedKasteleynBW_apply {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U : ι → ι → Matrix (Fin N) (Fin N) ℂ) (b w : ι) (i j : Fin N) :
@@ -107,10 +111,12 @@ theorem twistedKasteleynBW_def {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
 def twistedKasteleynWB {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) : Matrix (ι × Fin N) (ι × Fin N) ℂ :=
   Matrix.of fun p q ↦ (-K q.1 p.1) * Uinv p.1 q.1 p.2 q.2
+
 /-- Definitional unfolding of `twistedKasteleynWB`. -/
 theorem twistedKasteleynWB_def {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) :
     twistedKasteleynWB K Uinv = Matrix.of fun p q ↦ (-K q.1 p.1) * Uinv p.1 q.1 p.2 q.2 := by rfl
+
 /-- Entrywise evaluation of `twistedKasteleynWB`. -/
 @[simp] theorem twistedKasteleynWB_apply {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) (w b : ι) (i j : Fin N) :
@@ -125,6 +131,7 @@ def twistedKasteleynFull {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     | Sum.inl b, Sum.inr w => K b w * U b w p.2 q.2
     | Sum.inr w, Sum.inl b => (-K b w) * Uinv w b p.2 q.2
     | Sum.inr _, Sum.inr _ => 0
+
 /-- Definitional unfolding of `twistedKasteleynFull`. -/
 theorem twistedKasteleynFull_def {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) :
@@ -133,18 +140,22 @@ theorem twistedKasteleynFull_def {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
       | Sum.inl b, Sum.inr w => K b w * U b w p.2 q.2
       | Sum.inr w, Sum.inl b => (-K b w) * Uinv w b p.2 q.2
       | Sum.inr _, Sum.inr _ => 0 := by rfl
+
 /-- Black-black entry of `twistedKasteleynFull`. -/
 @[simp] theorem twistedKasteleynFull_apply_inl_inl {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) (b b' : ι) (i j : Fin N) :
     twistedKasteleynFull K U Uinv (Sum.inl b, i) (Sum.inl b', j) = 0 := by rfl
+
 /-- Black-white entry of `twistedKasteleynFull`. -/
 @[simp] theorem twistedKasteleynFull_apply_inl_inr {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) (b w : ι) (i j : Fin N) :
     twistedKasteleynFull K U Uinv (Sum.inl b, i) (Sum.inr w, j) = K b w * U b w i j := by rfl
+
 /-- White-black entry of `twistedKasteleynFull`. -/
 @[simp] theorem twistedKasteleynFull_apply_inr_inl {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) (w b : ι) (i j : Fin N) :
     twistedKasteleynFull K U Uinv (Sum.inr w, i) (Sum.inl b, j) = (-K b w) * Uinv w b i j := by rfl
+
 /-- White-white entry of `twistedKasteleynFull`. -/
 @[simp] theorem twistedKasteleynFull_apply_inr_inr {ι : Type*} {N : ℕ} (K : Matrix ι ι ℂ)
     (U Uinv : ι → ι → Matrix (Fin N) (Fin N) ℂ) (w w' : ι) (i j : Fin N) :
@@ -171,17 +182,21 @@ sending `U b w` to `gB b * U b w * (gW w)⁻¹`. -/
 def gaugeTransformBipartite {ι : Type*} {N : ℕ} (gB gW : ι → GL (Fin N) ℂ)
     (U : ι → ι → GL (Fin N) ℂ) : ι → ι → GL (Fin N) ℂ :=
   fun b w ↦ gB b * U b w * (gW w)⁻¹
+
 /-- Definitional unfolding of `gaugeTransformBipartite`. -/
 theorem gaugeTransformBipartite_def {ι : Type*} {N : ℕ} (gB gW : ι → GL (Fin N) ℂ)
     (U : ι → ι → GL (Fin N) ℂ) :
     gaugeTransformBipartite gB gW U = fun b w ↦ gB b * U b w * (gW w)⁻¹ := by rfl
+
 /-- Entrywise evaluation of `gaugeTransformBipartite`. -/
 @[simp] theorem gaugeTransformBipartite_apply {ι : Type*} {N : ℕ} (gB gW : ι → GL (Fin N) ℂ)
     (U : ι → ι → GL (Fin N) ℂ) (b w : ι) :
     gaugeTransformBipartite gB gW U b w = gB b * U b w * (gW w)⁻¹ := by rfl
+
 /-- Applying the trivial bipartite gauge leaves a connection unchanged. -/
 @[simp] theorem gaugeTransformBipartite_one {ι : Type*} {N : ℕ} (U : ι → ι → GL (Fin N) ℂ) :
     gaugeTransformBipartite (fun _ ↦ 1) (fun _ ↦ 1) U = U := by ext b w; simp
+
 /-- Inverse of a gauge-transformed bipartite connection entry. -/
 theorem gaugeTransformBipartite_inv {ι : Type*} {N : ℕ} (gB gW : ι → GL (Fin N) ℂ)
     (U : ι → ι → GL (Fin N) ℂ) (b w : ι) :
@@ -494,18 +509,21 @@ section Bridges
 noncomputable def bipartiteConnectionOfGraph {ι : Type*} {N : ℕ} (G : SimpleGraph (ι ⊕ ι))
     (U : SimpleGraph.GroupConnection G (GL (Fin N) ℂ)) : ι → ι → GL (Fin N) ℂ :=
   fun b w ↦ by classical exact if h : G.Adj (Sum.inl b) (Sum.inr w) then U.val h else 1
+
 /-- Definitional unfolding of `bipartiteConnectionOfGraph`. -/
 theorem bipartiteConnectionOfGraph_def {ι : Type*} {N : ℕ} (G : SimpleGraph (ι ⊕ ι))
     (U : SimpleGraph.GroupConnection G (GL (Fin N) ℂ)) :
     bipartiteConnectionOfGraph G U =
       fun b w ↦ by classical exact if h : G.Adj (Sum.inl b) (Sum.inr w) then U.val h else 1 := by
   rfl
+
 /-- Evaluation of `bipartiteConnectionOfGraph` along an edge `(inl b) ~ (inr w)`. -/
 @[simp] theorem bipartiteConnectionOfGraph_apply_of_adj {ι : Type*} {N : ℕ}
     (G : SimpleGraph (ι ⊕ ι)) (U : SimpleGraph.GroupConnection G (GL (Fin N) ℂ))
     {b w : ι} (h : G.Adj (Sum.inl b) (Sum.inr w)) :
     bipartiteConnectionOfGraph G U b w = U.val h := by
   rw [bipartiteConnectionOfGraph_def]; exact dite_eq_left h
+
 /-- Evaluation of `bipartiteConnectionOfGraph` on a non-edge yields `1`. -/
 @[simp] theorem bipartiteConnectionOfGraph_apply_of_not_adj {ι : Type*} {N : ℕ}
     (G : SimpleGraph (ι ⊕ ι)) (U : SimpleGraph.GroupConnection G (GL (Fin N) ℂ))

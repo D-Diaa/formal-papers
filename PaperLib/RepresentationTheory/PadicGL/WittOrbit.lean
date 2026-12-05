@@ -59,24 +59,29 @@ private def linEquivToGL {N : ℕ} (Φ : (Fin N → F) ≃ₗ[F] (Fin N → F)) 
       LinearMap.id from LinearMap.ext Φ.apply_symm_apply, LinearMap.toMatrix'_id]
     inv_val := by rw [← LinearMap.toMatrix'_comp, show Φ.symm.toLinearMap.comp Φ.toLinearMap =
       LinearMap.id from LinearMap.ext Φ.symm_apply_apply, LinearMap.toMatrix'_id] }
+
 private lemma linEquivToGL_mulVec {N : ℕ} (Φ : (Fin N → F) ≃ₗ[F] (Fin N → F)) (v : Fin N → F) :
     (linEquivToGL Φ).val.mulVec v = Φ v := by
   change (LinearMap.toMatrix' Φ.toLinearMap).mulVec v = Φ v
   rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']; rfl
+
 private def glToLinEquiv {N : ℕ} (g : GL (Fin N) F) : (Fin N → F) ≃ₗ[F] (Fin N → F) :=
   { toLinearMap := Matrix.toLin' g.val, invFun := Matrix.toLin' g.inv
     left_inv := fun v ↦ by
       change g.inv *ᵥ (g.val *ᵥ v) = v; rw [Matrix.mulVec_mulVec, g.inv_val, Matrix.one_mulVec]
     right_inv := fun v ↦ by
       change g.val *ᵥ (g.inv *ᵥ v) = v; rw [Matrix.mulVec_mulVec, g.val_inv, Matrix.one_mulVec] }
+
 /-- Applying an invertible matrix `g : GL (Fin N) F` preserves submodule dimension. -/
 lemma glToLinEquiv_finrank_map {N : ℕ} (g : GL (Fin N) F) (S : Submodule F (Fin N → F)) :
     finrank F (S.map (Matrix.toLin' g.val)) = finrank F S :=
   LinearEquiv.finrank_map_eq (glToLinEquiv g) S
+
 /-- Composition law for `Submodule.map` along `Matrix.toLin'` on `GL (Fin N) F`. -/
 lemma map_toLin'_mul {N : ℕ} (a b : GL (Fin N) F) (S : Submodule F (Fin N → F)) :
     (S.map (Matrix.toLin' b.val)).map (Matrix.toLin' a.val) = S.map (Matrix.toLin' (a * b).val) :=
   by rw [← Submodule.map_comp, Units.val_mul, Matrix.toLin'_mul]
+
 /-- Every element of `PadicGL.antiDiagSymplectic` preserves `PadicGL.symplecticBilinForm`. -/
 lemma symplecticBilinForm_mulVec_of_mem {n : ℕ} {h : GL (Fin (2 * n)) F}
     (hh : h ∈ antiDiagSymplectic F n) (u v : Fin (2 * n) → F) :
@@ -84,12 +89,14 @@ lemma symplecticBilinForm_mulVec_of_mem {n : ℕ} {h : GL (Fin (2 * n)) F}
   rw [symplecticBilinForm_apply, symplecticBilinForm_apply, Matrix.mulVec_mulVec,
     Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, ← Matrix.mul_assoc,
     (mem_antiDiagSymplectic_iff F).mp hh, Matrix.dotProduct_mulVec]
+
 private lemma map_subtype_comp_eq {N : ℕ} {U W : Submodule F (Fin N → F)} {h : GL (Fin N) F}
     (e : U ≃ₗ[F] W) (hheq : ∀ x : U, h.val.mulVec x.1 = (e x).1) :
     U.map (Matrix.toLin' h.val) = W := by
   ext w; simp only [Submodule.mem_map, Matrix.toLin'_apply]
   exact ⟨fun ⟨x, hx, he⟩ ↦ he ▸ (hheq ⟨x, hx⟩).symm ▸ (e ⟨x, hx⟩).2,
     fun hw ↦ ⟨(e.symm ⟨w, hw⟩).1, (e.symm ⟨w, hw⟩).2, by simpa using hheq (e.symm ⟨w, hw⟩)⟩⟩
+
 private lemma finrank_compl_eq {V W : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
     [AddCommGroup W] [Module F W] [FiniteDimensional F W] {SU CU : Submodule F V}
     {SW CW : Submodule F W} (hCU : IsCompl SU CU) (hCW : IsCompl SW CW)
@@ -99,6 +106,7 @@ private lemma finrank_compl_eq {V W : Type*} [AddCommGroup V] [Module F V] [Fini
   have h2 := Submodule.finrank_sup_add_finrank_inf_eq SW CW
   rw [hCU.sup_eq_top, hCU.inf_eq_bot, finrank_top, finrank_bot, add_zero] at h1
   rw [hCW.sup_eq_top, hCW.inf_eq_bot, finrank_top, finrank_bot, add_zero] at h2; omega
+
 /-- Any two equal-dimensional subspaces of a finite-dimensional vector space are related by a
 linear automorphism of the ambient space. -/
 lemma exists_gl_map_subspace_eq {N : ℕ} (U W : Submodule F (Fin N → F))
@@ -121,6 +129,7 @@ lemma exists_gl_map_subspace_eq {N : ℕ} (U W : Submodule F (Fin N → F))
       fun hw ↦ ⟨(eU.symm ⟨w, hw⟩).1, (eU.symm ⟨w, hw⟩).2, by rw [hΦ_apply]; simp⟩⟩
   refine ⟨linEquivToGL Φ, ?_⟩
   rw [← hΦ]; congr 1; exact LinearMap.ext (linEquivToGL_mulVec Φ)
+
 private lemma exists_linearEquiv_map_vec {U W : Type*} [AddCommGroup U] [Module F U]
     [FiniteDimensional F U] [AddCommGroup W] [Module F W] [FiniteDimensional F W]
     (hdim : finrank F U = finrank F W) {u : U} {w : W} (hu : u ≠ 0) (hw : w ≠ 0) :
@@ -153,10 +162,12 @@ variable (F : Type*) [Field F]
 /-- The standard coordinate subspace $E_d = \mathrm{span}_F\{e_i : i < d\} \subseteq F^N$. -/
 def stdSpan {N : ℕ} (d : ℕ) : Submodule F (Fin N → F) :=
   Submodule.span F {v : Fin N → F | ∃ i : Fin N, i.1 < d ∧ v = Pi.single i 1}
+
 /-- Defining formula for `PadicGL.stdSpan`. -/
 lemma stdSpan_def {N : ℕ} (d : ℕ) :
     stdSpan F (N := N) d =
       Submodule.span F {v : Fin N → F | ∃ i : Fin N, i.1 < d ∧ v = Pi.single i 1} := rfl
+
 /-- A vector $v \in F^N$ lies in `stdSpan F d` iff all coordinates at indices $\ge d$ vanish. -/
 @[simp, grind =] lemma mem_stdSpan_iff {N d : ℕ} {v : Fin N → F} :
     v ∈ stdSpan F (N := N) d ↔ ∀ i : Fin N, d ≤ i.1 → v i = 0 := by
@@ -174,6 +185,7 @@ lemma stdSpan_def {N : ℕ} (d : ℕ) :
         simp [show j ≠ i from fun h ↦ hj (h ▸ (Finset.mem_filter.mp hi).2)]
   rw [hdecomp]; exact Submodule.sum_mem _ fun i hi ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, (Finset.mem_filter.mp hi).2, rfl⟩)
+
 /-- When $d \le N$, the standard subspace `stdSpan F d` has dimension $d$. -/
 @[simp] theorem finrank_stdSpan {N d : ℕ} (hd : d ≤ N) :
     finrank F (stdSpan F (N := N) d) = d := by
@@ -188,14 +200,17 @@ lemma stdSpan_def {N : ℕ} (d : ℕ) :
             by_cases hi : i.1 < d
             · simp [hi]
             · simp [hi, (mem_stdSpan_iff F).mp v.2 i (not_lt.mp hi)] }
+
 /-- Subspace $W \subseteq F^{2n}$ is totally isotropic for `symplecticBilinForm F n`. -/
 def IsTotallyIsotropicAntiDiagSymplectic {n : ℕ} (W : Submodule F (Fin (2 * n) → F)) : Prop :=
   ∀ u ∈ W, ∀ v ∈ W, symplecticBilinForm F n u v = 0
+
 /-- Defining characterization of `PadicGL.IsTotallyIsotropicAntiDiagSymplectic`. -/
 @[simp, grind =] lemma isTotallyIsotropic_antiDiagSymplectic_iff {n : ℕ}
     (W : Submodule F (Fin (2 * n) → F)) :
     IsTotallyIsotropicAntiDiagSymplectic F W ↔
       ∀ u ∈ W, ∀ v ∈ W, symplecticBilinForm F n u v = 0 := Iff.rfl
+
 /-- For $l \le n$, `stdSpan F l` in $F^{2n}$ is totally isotropic for `symplecticBilinForm F n`. -/
 theorem isTotallyIsotropic_antiDiagSymplectic_stdSpan {n l : ℕ} (hl : l ≤ n) :
     IsTotallyIsotropicAntiDiagSymplectic F (stdSpan F (N := 2 * n) l) := by
@@ -207,6 +222,7 @@ theorem isTotallyIsotropic_antiDiagSymplectic_stdSpan {n l : ℕ} (hl : l ≤ n)
       by_cases hi : l ≤ i.1
       · rw [(mem_stdSpan_iff F).mp hu i hi, zero_mul]
       · by_cases hin : i.1 < n <;> simp [hin, show i.1 + j.1 ≠ 2 * n - 1 by omega]), zero_mul]
+
 /-- Witt's extension theorem for `antiDiagSymplectic F n`. -/
 theorem exists_antiDiagSymplectic_extend {n : ℕ} {S : Submodule F (Fin (2 * n) → F)}
     (f : S →ₗ[F] (Fin (2 * n) → F)) (hf : Function.Injective f)
@@ -228,6 +244,7 @@ theorem exists_antiDiagSymplectic_extend {n : ℕ} {S : Submodule F (Fin (2 * n)
   have hrhs : (Pi.single i (1 : F)) ⬝ᵥ (antiDiagJ F n).mulVec (Pi.single j 1) =
       antiDiagJ F n i j := by rw [single_dotProduct, one_mul, Matrix.mulVec_single_one]; rfl
   exact hlhs.symm.trans (hiso.trans hrhs)
+
 /-- Witt transitivity on $l$-dimensional totally isotropic subspaces ($l \le n$). -/
 theorem exists_antiDiagSymplectic_map_stdSpan_eq {n l : ℕ} (hl : l ≤ n)
     {W : Submodule F (Fin (2 * n) → F)} (hdim : finrank F W = l)
@@ -239,6 +256,7 @@ theorem exists_antiDiagSymplectic_map_stdSpan_eq {n l : ℕ} (hl : l ≤ n)
     (W.injective_subtype.comp e.injective) fun x y ↦ (hiso (e x).1 (e x).2 (e y).1 (e y).2).trans
       (isTotallyIsotropic_antiDiagSymplectic_stdSpan F hl x.1 x.2 y.1 y.2).symm
   exact ⟨h, hh, map_subtype_comp_eq e hheq⟩
+
 /-- Witt transitivity for `symplecticMirabolic F n` on Lagrangian subspaces containing $e_1$. -/
 theorem exists_symplecticMirabolic_map_stdSpan_eq {n : ℕ} (hn : 1 ≤ n)
     {W : Submodule F (Fin (2 * n) → F)} (hdim : finrank F W = n)
@@ -271,10 +289,12 @@ def twoBlockParabolicFin (R : Type*) [CommRing R] {N : ℕ} (a : ℕ) (ha : a �
     Subgroup (GL (Fin N) R) :=
   (twoBlockParabolic R a (N - a)).map
     (Equiv.reindexGL (finCongr (Nat.add_sub_of_le ha)) R).toMonoidHom
+
 /-- Defining formula for `PadicGL.twoBlockParabolicFin`. -/
 lemma twoBlockParabolicFin_def (R : Type*) [CommRing R] {N : ℕ} (a : ℕ) (ha : a ≤ N) :
     twoBlockParabolicFin R a ha = (twoBlockParabolic R a (N - a)).map
       (Equiv.reindexGL (finCongr (Nat.add_sub_of_le ha)) R).toMonoidHom := rfl
+
 @[simp, grind =] lemma mem_twoBlockParabolicFin_iff {F : Type*} [Field F] {N a : ℕ} (ha : a ≤ N)
     {g : GL (Fin N) F} :
     g ∈ twoBlockParabolicFin F a ha ↔ ∀ i j : Fin N, a ≤ i.1 → j.1 < a → g.val i j = 0 := by
@@ -287,6 +307,7 @@ lemma twoBlockParabolicFin_def (R : Type*) [CommRing R] {N : ℕ} (a : ℕ) (ha 
     fun hg ↦ ⟨eGL.symm g, fun i j hi hj ↦ by
       simpa [eGL, Equiv.coe_reindexGL, Matrix.submatrix_apply, e] using
         hg (e i) (e j) (by simpa [e] using hi) (by simpa [e] using hj), eGL.apply_symm_apply g⟩⟩
+
 /-- Over a field $F$, $g \in \mathrm{twoBlockParabolicFin}\, F\, a\, ha$ iff $g$ stabilizes
 `stdSpan F a`. -/
 theorem mem_twoBlockParabolicFin_iff_map_stdSpan {F : Type*} [Field F] {N a : ℕ} (ha : a ≤ N)
@@ -306,6 +327,7 @@ theorem mem_twoBlockParabolicFin_iff_map_stdSpan {F : Type*} [Field F] {N a : �
       Pi.single_eq_of_ne (fun h ↦ by subst h; omega) 1
     have h0 := (mem_stdSpan_iff F).mp (heq ▸ Submodule.mem_map_of_mem hej) i hi
     rw [Matrix.toLin'_apply, Matrix.mulVec_single_one] at h0; exact h0
+
 /-- Grassmannian criterion for membership in `twoBlockParabolicFin F a ha * H`. -/
 lemma mem_twoBlockParabolicFin_mul_iff {F : Type*} [Field F] {N a : ℕ} (ha : a ≤ N)
     (H : Subgroup (GL (Fin N) F)) (g : GL (Fin N) F) :
@@ -322,6 +344,7 @@ lemma mem_twoBlockParabolicFin_mul_iff {F : Type*} [Field F] {N a : ℕ} (ha : a
   rw [mem_twoBlockParabolicFin_iff_map_stdSpan, ← map_toLin'_mul, ← heq]
   change ((stdSpan F (N := N) a).map (Matrix.toLin' g⁻¹.val)).map (Matrix.toLin' g.val) = _
   rw [map_toLin'_mul, mul_inv_cancel, Units.val_one, Matrix.toLin'_one, Submodule.map_id]
+
 private lemma isTotallyIsotropic_range_iff {F : Type*} [Field F] {n l : ℕ}
     (B : Matrix (Fin (2 * n)) (Fin l) F) :
     IsTotallyIsotropicAntiDiagSymplectic F (LinearMap.range (Matrix.toLin' B)) ↔
@@ -338,6 +361,7 @@ private lemma isTotallyIsotropic_range_iff {F : Type*} [Field F] {n l : ℕ}
     rw [symplecticBilinForm_apply, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
       ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, ← Matrix.mul_assoc, hB, Matrix.vecMul_zero,
       zero_dotProduct]
+
 private lemma range_firstCols {F : Type*} [Field F] {M N l : ℕ} (hl : l ≤ N)
     (A : Matrix (Fin M) (Fin N) F) :
     LinearMap.range (Matrix.toLin' (Matrix.of fun i (j : Fin l) ↦ A i ⟨j.1, by omega⟩)) =
@@ -362,6 +386,7 @@ private lemma range_firstCols {F : Type*} [Field F] {M N l : ℕ} (hl : l ≤ N)
         · simp [e, hk, Fin.ext_iff, show k.1 ≠ j.1 by omega]
       simp [LinearMap.comp_apply, Pi.basisFun_apply, hej, Matrix.toLin'_apply]
   rw [← hcomp, LinearMap.range_comp, he_range]
+
 private lemma isClosed_quotient_of_isClosed_mul {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (P H : Subgroup G) (hcl : IsClosed ((P : Set G) * (H : Set G))) :
     IsClosed ((Quotient.mk (QuotientGroup.leftRel P)) '' ((H : Set G) * (P : Set G))) := by
@@ -378,34 +403,42 @@ private lemma isClosed_quotient_of_isClosed_mul {G : Type*} [Group G] [Topologic
         simpa [_root_.mul_inv_rev] using congrArg Inv.inv hEq⟩, rfl⟩⟩
   change IsClosed ((Quotient.mk (QuotientGroup.leftRel P)) ⁻¹' _)
   rw [hpre]; exact hcl.preimage continuous_inv
+
 /-- Canonical embedding $F^{2n} \hookrightarrow F^{2n+1}$ extending by zero in the last entry. -/
 def liftOdd (F : Type*) [Field F] (n : ℕ) :
     (Fin (2 * n) → F) →ₗ[F] (Fin (2 * n + 1) → F) where
   toFun v i := if hi : i.1 < 2 * n then v ⟨i.1, hi⟩ else 0
   map_add' _ _ := funext fun i ↦ by dsimp; split_ifs <;> simp
   map_smul' _ _ := funext fun i ↦ by dsimp; split_ifs <;> simp
+
 /-- Defining formula for `PadicGL.liftOdd`. -/
 lemma liftOdd_def (F : Type*) [Field F] (n : ℕ) :
     (liftOdd F n : (Fin (2 * n) → F) → Fin (2 * n + 1) → F) =
       fun v i ↦ if hi : i.1 < 2 * n then v ⟨i.1, hi⟩ else 0 := rfl
+
 @[simp, grind =] lemma liftOdd_apply {F : Type*} [Field F] (n : ℕ) (v : Fin (2 * n) → F)
     (i : Fin (2 * n + 1)) :
     liftOdd F n v i = if hi : i.1 < 2 * n then v ⟨i.1, hi⟩ else 0 := rfl
+
 /-- Canonical projection $F^{2n+1} \twoheadrightarrow F^{2n}$ dropping the last coordinate. -/
 def projOdd (F : Type*) [Field F] (n : ℕ) :
     (Fin (2 * n + 1) → F) →ₗ[F] (Fin (2 * n) → F) where
   toFun v i := v ⟨i.1, by omega⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Defining formula for `PadicGL.projOdd`. -/
 lemma projOdd_def (F : Type*) [Field F] (n : ℕ) :
     (projOdd F n : (Fin (2 * n + 1) → F) → Fin (2 * n) → F) =
       fun v i ↦ v ⟨i.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma projOdd_apply {F : Type*} [Field F] (n : ℕ) (v : Fin (2 * n + 1) → F)
     (i : Fin (2 * n)) :
     projOdd F n v i = v ⟨i.1, by omega⟩ := rfl
+
 @[simp] lemma projOdd_liftOdd {F : Type*} [Field F] (n : ℕ) (v : Fin (2 * n) → F) :
     projOdd F n (liftOdd F n v) = v := funext fun i ↦ by simp [i.2]
+
 lemma liftOdd_projOdd_of_last_zero {F : Type*} [Field F] {n : ℕ}
     {W : Submodule F (Fin (2 * n + 1) → F)} (hW : ∀ v ∈ W, v ⟨2 * n, by omega⟩ = 0) :
     (W.map (projOdd F n)).map (liftOdd F n) = W ∧
@@ -422,12 +455,14 @@ lemma liftOdd_projOdd_of_last_zero {F : Type*} [Field F] {n : ℕ}
     simpa [i.2] using congrFun hxy ⟨i.1, by omega⟩
   have h1 := (Submodule.equivMapOfInjective (liftOdd F n) hinj (W.map (projOdd F n))).finrank_eq
   rw [hmap] at h1; exact ⟨hmap, h1⟩
+
 lemma liftOdd_embedUpperLeft {F : Type*} [Field F] {n : ℕ}
     (h : GL (Fin (2 * n)) F) (v : Fin (2 * n) → F) :
     (embedUpperLeft (2 * n) h).val.mulVec (liftOdd F n v) = liftOdd F n (h.val.mulVec v) := by
   ext i; simp only [Matrix.mulVec, dotProduct, embedUpperLeft_apply, embedBlockDiag_apply,
     liftOdd_apply]; rw [Fin.sum_univ_castSucc]
   by_cases hi : i.1 < 2 * n <;> simp [hi, Fin.is_lt]
+
 lemma stdSpan_map_liftOdd {F : Type*} [Field F] {n l : ℕ} (hl : l ≤ 2 * n) :
     (stdSpan F (N := 2 * n) l).map (liftOdd F n) = stdSpan F (N := 2 * n + 1) l := by
   ext v; simp only [Submodule.mem_map, mem_stdSpan_iff]
@@ -439,6 +474,7 @@ lemma stdSpan_map_liftOdd {F : Type*} [Field F] {n l : ℕ} (hl : l ≤ 2 * n) :
   by_cases hlt : i.1 < 2 * n
   · simp [hlt]
   · simp [hlt, hv i (by omega)]
+
 /-- Closed-equation characterization of $P_{l, 2n+1-l} \cdot \mathrm{Sp}_{2n}(F)$ ($l \le n$). -/
 theorem mem_twoBlockParabolic_mul_antiDiagSymplecticOdd_iff (F : Type*) [Field F]
     {n l : ℕ} (hl : l ≤ n) (g : GL (Fin (2 * n + 1)) F) :
@@ -496,6 +532,7 @@ theorem mem_twoBlockParabolic_mul_antiDiagSymplecticOdd_iff (F : Type*) [Field F
     rw [← hW_lift, ← hmap, ← stdSpan_map_liftOdd (by omega),
       ← Submodule.map_comp, ← Submodule.map_comp]
     congr 1; exact LinearMap.ext fun v ↦ (liftOdd_embedUpperLeft h v).symm
+
 /-- Closedness of $P_{l, 2n+1-l} \cdot \mathrm{Sp}_{2n}(F)$ in $\mathrm{GL}_{2n+1}(F)$ ($l \le n$)
 over any $T_1$ topological field $F$. -/
 theorem isClosed_twoBlockParabolic_mul_antiDiagSymplecticOdd (F : Type*) [Field F]
@@ -522,6 +559,7 @@ theorem isClosed_twoBlockParabolic_mul_antiDiagSymplecticOdd (F : Type*) [Field 
         ((continuous_apply (⟨2 * n, by omega⟩ : Fin (2 * n + 1))).comp hcont_inv)))
     (isClosed_singleton.preimage
       ((hcont_B.matrix_transpose.matrix_mul continuous_const).matrix_mul hcont_B))
+
 /-- Quotient-space closedness of the odd identity orbit in `P_{l,2n+1-l} \ GL_{2n+1}`. -/
 theorem isClosed_quotient_twoBlockParabolic_mul_antiDiagSymplecticOdd (F : Type*) [Field F]
     [TopologicalSpace F] [T1Space F] [IsTopologicalRing F] {n l : ℕ} (hl : l ≤ n) :
@@ -531,6 +569,7 @@ theorem isClosed_quotient_twoBlockParabolic_mul_antiDiagSymplecticOdd (F : Type*
         (twoBlockParabolicFin F l (by omega : l ≤ 2 * n + 1) : Set (GL (Fin (2 * n + 1)) F)))) :=
   isClosed_quotient_of_isClosed_mul _ _
     (isClosed_twoBlockParabolic_mul_antiDiagSymplecticOdd F hl)
+
 /-- Closed-equation characterization of $P_{n,n} \cdot P(\mathrm{Sp}_{2n})$ ($n \ge 1$). -/
 theorem mem_twoBlockParabolic_mul_symplecticMirabolic_iff (F : Type*) [Field F]
     {n : ℕ} (hn : 1 ≤ n) (g : GL (Fin (2 * n)) F) :
@@ -571,6 +610,7 @@ theorem mem_twoBlockParabolic_mul_symplecticMirabolic_iff (F : Type*) [Field F]
          rw [Matrix.mulVec_mulVec, g.inv_val, Matrix.one_mulVec]⟩
     obtain ⟨h, hh, hmap⟩ := exists_symplecticMirabolic_map_stdSpan_eq F hn hW_dim hW_iso he1_W
     exact ⟨h, hh, hmap.symm⟩
+
 /-- Closedness of $P_{n,n} \cdot P(\mathrm{Sp}_{2n})$ in $\mathrm{GL}_{2n}(F)$ ($n \ge 1$) over
 any $T_1$ topological field $F$. -/
 theorem isClosed_twoBlockParabolic_mul_symplecticMirabolic (F : Type*) [Field F]
@@ -596,6 +636,7 @@ theorem isClosed_twoBlockParabolic_mul_symplecticMirabolic (F : Type*) [Field F]
     (isClosed_iInter fun i ↦ isClosed_iInter fun _ ↦ isClosed_singleton.preimage
       ((continuous_apply (⟨0, by omega⟩ : Fin (2 * n))).comp
         ((continuous_apply i).comp hcont_val)))
+
 /-- Quotient-space closedness of the even identity orbit in `P_{n,n} \ GL_{2n}`. -/
 theorem isClosed_quotient_twoBlockParabolic_mul_symplecticMirabolic (F : Type*) [Field F]
     [TopologicalSpace F] [T1Space F] [IsTopologicalRing F] {n : ℕ} (hn : 1 ≤ n) :
@@ -622,21 +663,27 @@ def permUnit (R : Type*) [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N)) : GL (
     rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (σ i)
       (fun k _ hk ↦ by simp [show i ≠ σ.symm k from fun h ↦ hk ((Equiv.symm_apply_eq σ).mp h.symm)])
       (fun h ↦ absurd (Finset.mem_univ _) h)]; simp [Equiv.symm_apply_apply]
+
 /-- Defining matrix formula for `PadicGL.permUnit`. -/
 lemma permUnit_def (R : Type*) [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N)) :
     (permUnit R σ).val = Matrix.of fun i j : Fin N ↦ if i = σ j then 1 else 0 := rfl
+
 @[simp, grind =] lemma permUnit_apply {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N))
     (i j : Fin N) : (permUnit R σ).val i j = if i = σ j then 1 else 0 := rfl
+
 @[simp] lemma permUnit_inv_apply {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N))
     (i j : Fin N) : (permUnit R σ)⁻¹.val i j = if i = σ.symm j then 1 else 0 := rfl
+
 lemma permUnit_mulVec {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N))
     (u : Fin N → R) (i : Fin N) : ((permUnit R σ).val.mulVec u) i = u (σ.symm i) := by
   rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single (σ.symm i) (fun k _ hk ↦ by
     simp [permUnit_apply, show i ≠ σ k from fun h ↦ hk ((Equiv.eq_symm_apply σ).mpr h.symm)])
     (fun h ↦ absurd (Finset.mem_univ _) h)]; simp [permUnit_apply]
+
 lemma permUnit_mulVec_single {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N))
     (j : Fin N) : (permUnit R σ).val.mulVec (Pi.single j 1) = Pi.single (σ j) 1 := by
   ext i; rw [Matrix.mulVec_single_one, Matrix.col_apply]; simp [permUnit_apply, Pi.single_apply]
+
 lemma permUnit_conj_apply {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (Fin N))
     (M : GL (Fin N) R) (i j : Fin N) :
     (permUnit R σ * M * (permUnit R σ)⁻¹).val i j = M.val (σ.symm i) (σ.symm j) := by
@@ -648,6 +695,7 @@ lemma permUnit_conj_apply {R : Type*} [CommRing R] {N : ℕ} (σ : Equiv.Perm (F
     (fun h ↦ absurd (Finset.mem_univ _) h)]
   change (if i = σ (σ.symm i) then 1 else 0) * M.val (σ.symm i) (σ.symm j) *
     (if σ.symm j = σ.symm j then 1 else 0) = _; simp
+
 /-- Involution on `Fin (2 * n)` swapping `k - 1 - j` and `2 * n - 1 - j` for `0 ≤ j < a`. -/
 def grassmannPerm (n k a : ℕ) : Equiv.Perm (Fin (2 * n)) :=
   let f : Fin (2 * n) → Fin (2 * n) := fun i ↦
@@ -661,6 +709,7 @@ def grassmannPerm (n k a : ℕ) : Equiv.Perm (Fin (2 * n)) :=
     fun i ↦ by dsimp only [f]; split_ifs <;> rfl
   have hinv : Function.Involutive f := fun i ↦ by ext; rw [hf_val, hf_val]; split_ifs <;> omega
   { toFun := f, invFun := f, left_inv := hinv, right_inv := hinv }
+
 /-- Defining formula for `PadicGL.grassmannPerm`. -/
 lemma grassmannPerm_def (n k a : ℕ) (i : Fin (2 * n)) :
     (grassmannPerm n k a i).1 = if k ≤ n ∧ 2 * a ≤ k then
@@ -671,33 +720,42 @@ lemma grassmannPerm_def (n k a : ℕ) (i : Fin (2 * n)) :
       else if h2 : 2 * n - a ≤ i.1 then ⟨i.1 - (2 * n - k), by omega⟩ else i
     else i).1 = _
   split_ifs <;> rfl
+
 @[simp] lemma grassmannPerm_symm (n k a : ℕ) :
     (grassmannPerm n k a).symm = grassmannPerm n k a := rfl
+
 @[simp] lemma grassmannPerm_zero (n k : ℕ) : grassmannPerm n k 0 = 1 := by
   ext i; rw [grassmannPerm_def]; simp only [Equiv.Perm.coe_one, id_eq]; split_ifs <;> omega
+
 /-- Witt Grassmannian orbit representative $w_{k,a} \in \mathrm{GL}_{2n}(F)$ ($w_{k,0} = 1$). -/
 def grassmannRep (F : Type*) [Field F] (n k a : ℕ) : GL (Fin (2 * n)) F :=
   permUnit F (grassmannPerm n k a)
+
 /-- Defining matrix formula for `PadicGL.grassmannRep`. -/
 lemma grassmannRep_def (F : Type*) [Field F] (n k a : ℕ) :
     (grassmannRep F n k a).val =
       Matrix.of fun i j : Fin (2 * n) ↦ if i = grassmannPerm n k a j then 1 else 0 := rfl
+
 @[simp] theorem grassmannRep_zero (F : Type*) [Field F] (n k : ℕ) :
     grassmannRep F n k 0 = 1 := by
   apply Units.ext; ext i j; rw [grassmannRep_def, grassmannPerm_zero]
   simp only [Matrix.of_apply, Equiv.Perm.coe_one, id_eq, Units.val_one, Matrix.one_apply]; rfl
+
 @[simp] theorem grassmannRep_inv (F : Type*) [Field F] (n k a : ℕ) :
     (grassmannRep F n k a)⁻¹ = grassmannRep F n k a := by
   apply Units.ext; ext i j
   change (permUnit F (grassmannPerm n k a)).inv i j = (permUnit F (grassmannPerm n k a)).val i j
   simp only [permUnit, Matrix.of_apply, grassmannPerm_symm]; rfl
+
 /-- The standard Witt model subspace $V_{k,a} = w_{k,a}^{-1} E_k \subseteq F^{2n}$. -/
 def grassmannModelSubspace (F : Type*) [Field F] (n k a : ℕ) : Submodule F (Fin (2 * n) → F) :=
   (stdSpan F (N := 2 * n) k).map (Matrix.toLin' (grassmannRep F n k a).inv)
+
 /-- Defining formula for `PadicGL.grassmannModelSubspace`. -/
 lemma grassmannModelSubspace_def (F : Type*) [Field F] (n k a : ℕ) :
     grassmannModelSubspace F n k a =
       (stdSpan F (N := 2 * n) k).map (Matrix.toLin' (grassmannRep F n k a).inv) := rfl
+
 /-- Coordinate characterization of membership in `PadicGL.grassmannModelSubspace`. -/
 lemma mem_grassmannModelSubspace_iff {F : Type*} [Field F] {n k a : ℕ}
     (hk : k ≤ n) (ha : 2 * a ≤ k) (v : Fin (2 * n) → F) :
@@ -717,6 +775,7 @@ lemma mem_grassmannModelSubspace_iff {F : Type*} [Field F] {n k a : ℕ}
   change ((permUnit F (grassmannPerm n k a)).val.mulVec _) i = v i
   rw [permUnit_mulVec, grassmannPerm_symm]
   exact congrArg v ((grassmannPerm n k a).apply_symm_apply i)
+
 /-- Coordinate characterization of the symplectic radical $V_{k,a} \cap V_{k,a}^\perp$. -/
 lemma mem_radical_grassmannModel_iff {F : Type*} [Field F] {n k a : ℕ}
     (hk : k ≤ n) (ha : 2 * a ≤ k) (v : Fin (2 * n) → F) :
@@ -750,6 +809,7 @@ lemma mem_radical_grassmannModel_iff {F : Type*} [Field F] {n k a : ℕ}
         by_cases hj : j.1 < a ∨ k - a ≤ j.1
         · rw [hv j hj, mul_zero]
         · rw [antiDiagJ_apply]; simp [show i.1 + j.1 ≠ 2 * n - 1 by omega]), mul_zero]
+
 private lemma finrank_radical_grassmannModel {F : Type*} [Field F] {n k a : ℕ}
     (hk : k ≤ n) (ha : 2 * a ≤ k) :
     finrank F ↥(grassmannModelSubspace F n k a ⊓
@@ -767,6 +827,7 @@ private lemma finrank_radical_grassmannModel {F : Type*} [Field F] {n k a : ℕ}
             by_cases hi : a ≤ i.1 ∧ i.1 < k - a
             · simp [hi, Nat.add_sub_cancel' hi.1]
             · simp [hi, (mem_radical_grassmannModel_iff hk ha v.1).mp v.2 i (by omega)] }
+
 private lemma finrank_radical_of_map_eq {F : Type*} [Field F] {n k c : ℕ}
     (hk : k ≤ n) (hc : c ≤ k / 2) {h : GL (Fin (2 * n)) F} (hh : h ∈ antiDiagSymplectic F n)
     {W : Submodule F (Fin (2 * n) → F)}
@@ -783,6 +844,7 @@ private lemma finrank_radical_of_map_eq {F : Type*} [Field F] {n k c : ℕ}
     exact ⟨u, ⟨huV, fun y hyV ↦ (symplecticBilinForm_mulVec_of_mem hh y u).symm ▸
       hzO _ (hmap ▸ Submodule.mem_map_of_mem hyV)⟩, rfl⟩
   rw [← hrad, LinearEquiv.finrank_map_eq, finrank_radical_grassmannModel hk (by omega)]
+
 /-- **Witt Grassmannian orbit decomposition**: for $k \le n$, every $g \in \mathrm{GL}_{2n}(F)$
 lies in $P_{k,2n-k} w_{k,a} \mathrm{Sp}_{2n}(F)$ for a unique $a \le k / 2$. -/
 theorem wittGrassmannOrbit_decomp (F : Type*) [Field F] {n k : ℕ} (hk : k ≤ n)
@@ -866,6 +928,7 @@ theorem wittGrassmannOrbit_decomp (F : Type*) [Field F] {n k : ℕ} (hk : k ≤ 
     exact ⟨h, hh, map_subtype_comp_eq eIso.toLinearEquiv hheq⟩
   · obtain ⟨h, hh, hmap⟩ := (hdouble_iff b hb_le).mp hmem_b
     have hdim_eq := finrank_radical_of_map_eq hk hb_le hh hmap; rw [hdim_eq] at hsum_dim; omega
+
 lemma embedUpperLeft_val {R : Type*} [CommRing R] {r : ℕ} (g : GL (Fin r) R)
     (i j : Fin (r + 1)) :
     (embedUpperLeft r g).val i j =
@@ -877,11 +940,13 @@ lemma embedUpperLeft_val {R : Type*} [CommRing R] {r : ℕ} (g : GL (Fin r) R)
   · simp [hi, hj]
   · simp [hi, hj]
   · simp [hi, hj, show i.1 - r = j.1 - r by omega]
+
 /-- Matrix of the unipotent last-column shear $u(x)$. -/
 def unipotentLastColMat (R : Type*) [CommRing R] {m : ℕ} (x : Fin m → R) :
     Matrix (Fin (m + 1)) (Fin (m + 1)) R :=
   Matrix.of fun i j ↦
     if i = j then 1 else if hi : i.1 < m ∧ j.1 = m then x ⟨i.1, hi.1⟩ else 0
+
 private lemma unipotentLastColMat_mul {R : Type*} [CommRing R] {m : ℕ} (x y : Fin m → R) :
     unipotentLastColMat R x * unipotentLastColMat R y = unipotentLastColMat R (x + y) := by
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
@@ -899,6 +964,7 @@ private lemma unipotentLastColMat_mul {R : Type*} [CommRing R] {m : ℕ} (x y : 
     rw [Finset.sum_eq_zero (fun k _ ↦ by
       simp [unipotentLastColMat, Fin.ext_iff, him, show m ≠ k.1 by omega]), zero_add]
     simp [unipotentLastColMat, Fin.ext_iff, him]
+
 /-- Unipotent last-column matrix $u(x) = \begin{pmatrix} I_m & x \\ 0 & 1 \end{pmatrix}$. -/
 def unipotentLastCol (R : Type*) [CommRing R] {m : ℕ} (x : Fin m → R) : GL (Fin (m + 1)) R :=
   { val := unipotentLastColMat R x, inv := unipotentLastColMat R (-x)
@@ -906,22 +972,28 @@ def unipotentLastCol (R : Type*) [CommRing R] {m : ℕ} (x : Fin m → R) : GL (
                   simp [unipotentLastColMat, Matrix.one_apply]
     inv_val := by rw [unipotentLastColMat_mul, neg_add_cancel]; ext i j
                   simp [unipotentLastColMat, Matrix.one_apply] }
+
 /-- Defining matrix formula for `PadicGL.unipotentLastCol`. -/
 lemma unipotentLastCol_def (R : Type*) [CommRing R] {m : ℕ} (x : Fin m → R) :
     (unipotentLastCol R x).val = Matrix.of fun i j : Fin (m + 1) ↦
       if i = j then 1 else if hi : i.1 < m ∧ j.1 = m then x ⟨i.1, hi.1⟩ else 0 := rfl
+
 @[simp, grind =] lemma unipotentLastCol_apply {R : Type*} [CommRing R] {m : ℕ} (x : Fin m → R)
     (i j : Fin (m + 1)) :
     (unipotentLastCol R x).val i j =
       if i = j then 1 else if hi : i.1 < m ∧ j.1 = m then x ⟨i.1, hi.1⟩ else 0 := rfl
+
 @[simp] theorem unipotentLastCol_zero (R : Type*) [CommRing R] {m : ℕ} :
     unipotentLastCol R (0 : Fin m → R) = 1 :=
   Units.ext <| Matrix.ext fun i j ↦ by simp [unipotentLastCol_apply, Matrix.one_apply]
+
 @[simp] theorem unipotentLastCol_mul (R : Type*) [CommRing R] {m : ℕ} (x y : Fin m → R) :
     unipotentLastCol R x * unipotentLastCol R y = unipotentLastCol R (x + y) :=
   Units.ext (unipotentLastColMat_mul x y)
+
 @[simp] theorem unipotentLastCol_inv (R : Type*) [CommRing R] {m : ℕ} (x : Fin m → R) :
     (unipotentLastCol R x)⁻¹ = unipotentLastCol R (-x) := Units.ext rfl
+
 lemma unipotentLastCol_mulVec {R : Type*} [CommRing R] {m : ℕ} (x : Fin m → R)
     (v : Fin (m + 1) → R) (i : Fin (m + 1)) :
     ((unipotentLastCol R x).val.mulVec v) i =
@@ -934,6 +1006,7 @@ lemma unipotentLastCol_mulVec {R : Type*} [CommRing R] {m : ℕ} (x : Fin m → 
   · have him : i.1 = m := by omega
     rw [Finset.sum_eq_zero (fun k _ ↦ by simp [Fin.ext_iff, him, show m ≠ k.1 by omega]), zero_add,
       show i = Fin.last m from Fin.ext him]; simp
+
 lemma embedUpperLeft_mulVec {R : Type*} [CommRing R] {m : ℕ} (h : GL (Fin m) R)
     (v : Fin (m + 1) → R) (i : Fin (m + 1)) :
     ((embedUpperLeft m h).val.mulVec v) i =
@@ -942,6 +1015,7 @@ lemma embedUpperLeft_mulVec {R : Type*} [CommRing R] {m : ℕ} (h : GL (Fin m) R
   by_cases hi : i.1 < m
   · simp [hi, Fin.is_lt, Matrix.mulVec, dotProduct]
   · simp [Fin.is_lt, show i = Fin.last m from Fin.ext (by simp; omega)]
+
 /-- Conjugation law $u(x)\,\mathrm{diag}(h, 1) = \mathrm{diag}(h, 1)\,u(h^{-1} x)$. -/
 theorem unipotentLastCol_mul_embedUpperLeft (R : Type*) [CommRing R] {m : ℕ}
     (x : Fin m → R) (h : GL (Fin m) R) :
@@ -964,27 +1038,32 @@ theorem unipotentLastCol_mul_embedUpperLeft (R : Type*) [CommRing R] {m : ℕ}
         Fin.val_last, lt_self_iff_false]
   exact Units.ext <| Matrix.ext fun i j ↦ by
     simpa [Matrix.mulVec_single_one] using congrFun (hmv (Pi.single j 1)) i
+
 lemma embedUpperLeft_mul_unipotentLastCol {R : Type*} [CommRing R] {m : ℕ}
     (h : GL (Fin m) R) (x : Fin m → R) :
     embedUpperLeft m h * unipotentLastCol R x =
       unipotentLastCol R (h.val.mulVec x) * embedUpperLeft m h := by
   have h1 := unipotentLastCol_mul_embedUpperLeft R (h.val.mulVec x) h
   simpa [Matrix.mulVec_mulVec, h.inv_val] using h1.symm
+
 lemma unipotentLastCol_mem_mirabolicSubgroup {R : Type*} [CommRing R] {m : ℕ} (x : Fin m → R) :
     unipotentLastCol R x ∈ mirabolicSubgroup R (m + 1) := by
   rw [mem_mirabolicSubgroup_iff]; intro _ j
   by_cases hj : j.1 = m <;> simp [Fin.ext_iff, hj, Ne.symm]
+
 lemma unipotentLastCol_mem_twoBlockParabolicFin {F : Type*} [Field F] {m a : ℕ}
     (ha : a ≤ m) (x : Fin m → F) :
     unipotentLastCol F x ∈ twoBlockParabolicFin F a (by omega : a ≤ m + 1) := by
   rw [mem_twoBlockParabolicFin_iff]; intro i j hi hj
   simp [Fin.ext_iff, show i.1 ≠ j.1 by omega, show j.1 ≠ m by omega]
+
 lemma embedUpperLeft_mem_mirabolicSubgroup {R : Type*} [CommRing R] {m : ℕ}
     (h : GL (Fin m) R) : embedUpperLeft m h ∈ mirabolicSubgroup R (m + 1) := by
   rw [mem_mirabolicSubgroup_iff]; intro _ j
   by_cases hj : j.1 < m
   · simp [hj, show j.1 ≠ m by omega]
   · simp [show j.1 = m by omega]
+
 /-- Factorization of $Q_{m+1}(F)$: every $q \in Q_{m+1}(F)$ is $u(x)\,\mathrm{diag}(h, 1)$. -/
 theorem mirabolicSubgroup_factor (F : Type*) [Field F] {m : ℕ} {q : GL (Fin (m + 1)) F}
     (hq : q ∈ mirabolicSubgroup F (m + 1)) :

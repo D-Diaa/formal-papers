@@ -107,25 +107,32 @@ variable {n : ℕ}
 /-- Construct a `CactusInterval n` from natural numbers $p < q < n$. -/
 @[expose] def mkOfLt (p q : ℕ) (hpq : p < q) (hqn : q < n) : CactusInterval n :=
   ⟨⟨p, hpq.trans hqn⟩, ⟨q, hqn⟩, hpq⟩
+
 lemma mkOfLt_def (p q : ℕ) (hpq : p < q) (hqn : q < n) :
     mkOfLt p q hpq hqn = ⟨⟨p, hpq.trans hqn⟩, ⟨q, hqn⟩, hpq⟩ := rfl
+
 @[simp, grind =] lemma mkOfLt_left_val (p q : ℕ) (hpq : p < q) (hqn : q < n) :
     (mkOfLt p q hpq hqn).left.val = p := rfl
+
 @[simp, grind =] lemma mkOfLt_right_val (p q : ℕ) (hpq : p < q) (hqn : q < n) :
     (mkOfLt p q hpq hqn).right.val = q := rfl
 
 /-- The adjacent length-two interval $[i, i + 1]$ for $i + 1 < n$. -/
 @[expose] def adjacent (i : Fin n) (hi : i.val + 1 < n) : CactusInterval n :=
   ⟨i, ⟨i.val + 1, hi⟩, Nat.lt_succ_self i.val⟩
+
 lemma adjacent_def (i : Fin n) (hi : i.val + 1 < n) :
     adjacent i hi = ⟨i, ⟨i.val + 1, hi⟩, Nat.lt_succ_self i.val⟩ := rfl
+
 @[simp, grind =] lemma adjacent_left (i : Fin n) (hi : i.val + 1 < n) :
     (adjacent i hi).left = i := rfl
+
 @[simp, grind =] lemma adjacent_right_val (i : Fin n) (hi : i.val + 1 < n) :
     (adjacent i hi).right.val = i.val + 1 := rfl
 
 lemma isEmpty_of_le_one (hn : n ≤ 1) : IsEmpty (CactusInterval n) :=
   ⟨fun I ↦ by have : I.left.val < I.right.val := I.lt; have := I.right.isLt; omega⟩
+
 lemma nontrivial_of_three_le (hn : 3 ≤ n) : Nontrivial (CactusInterval n) :=
   ⟨mkOfLt 0 1 (by omega) (by omega), mkOfLt 0 2 (by omega) (by omega), fun h ↦ by
     have hr := congr_arg (fun I : CactusInterval n ↦ I.right.val) h; simp at hr⟩
@@ -136,9 +143,12 @@ lemma nontrivial_of_three_le (hn : 3 ≤ n) : Nontrivial (CactusInterval n) :=
   invFun p := ⟨⟨p.2.val, p.2.isLt.trans p.1.isLt⟩, p.1, p.2.isLt⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 lemma sigmaEquiv_def (n : ℕ) (I : CactusInterval n) :
     sigmaEquiv n I = ⟨I.right, ⟨I.left.val, I.lt⟩⟩ := rfl
+
 @[simp, grind =] lemma sigmaEquiv_fst (I : CactusInterval n) : (sigmaEquiv n I).1 = I.right := rfl
+
 @[simp, grind =] lemma sigmaEquiv_snd_val (I : CactusInterval n) :
     (sigmaEquiv n I).2.val = I.left.val := rfl
 
@@ -170,19 +180,26 @@ variable {n : ℕ}
 
 /-- Membership of a strand index $i \in \mathrm{Fin}\;n$ in $I = [p, q]$. -/
 @[expose] def mem (I : CactusInterval n) (i : Fin n) : Prop := I.left ≤ i ∧ i ≤ I.right
+
 /-- `Membership` instance enabling `i ∈ I` notation. -/
 instance instMembership : Membership (Fin n) (CactusInterval n) := ⟨CactusInterval.mem⟩
+
 /-- Decidability of `i ∈ I`. -/
 instance instDecidableMem (i : Fin n) (I : CactusInterval n) : Decidable (i ∈ I) :=
   inferInstanceAs (Decidable (I.left ≤ i ∧ i ≤ I.right))
+
 @[simp, grind =] lemma mem_iff {I : CactusInterval n} {i : Fin n} :
     i ∈ I ↔ I.left ≤ i ∧ i ≤ I.right := Iff.rfl
+
 lemma left_mem (I : CactusInterval n) : I.left ∈ I := ⟨le_rfl, I.lt.le⟩
+
 lemma right_mem (I : CactusInterval n) : I.right ∈ I := ⟨I.lt.le, le_rfl⟩
 
 /-- The finite set $\{p, \dots, q\} \subseteq \mathrm{Fin}\;n$ underlying $I = [p, q]$. -/
 @[expose] def toFinset (I : CactusInterval n) : Finset (Fin n) := Finset.Icc I.left I.right
+
 lemma toFinset_def (I : CactusInterval n) : I.toFinset = Finset.Icc I.left I.right := rfl
+
 @[simp, grind =] lemma mem_toFinset_iff {I : CactusInterval n} {i : Fin n} :
     i ∈ I.toFinset ↔ i ∈ I := Finset.mem_Icc
 
@@ -190,6 +207,7 @@ lemma toFinset_def (I : CactusInterval n) : I.toFinset = Finset.Icc I.left I.rig
 $J.\mathrm{right} \le I.\mathrm{right}$). -/
 @[expose] def IsSubinterval (J I : CactusInterval n) : Prop :=
   I.left ≤ J.left ∧ J.right ≤ I.right
+
 /-- Decidability of `IsSubinterval`. -/
 instance instDecidableIsSubinterval (J I : CactusInterval n) :
     Decidable (J.IsSubinterval I) :=
@@ -205,41 +223,51 @@ instance instPartialOrder : PartialOrder (CactusInterval n) where
       (le_antisymm hIJ.1 hJI.1) (le_antisymm hJI.2 hIJ.2))⟩,
     fun ⟨hJI, hnot⟩ ↦ ⟨hJI, fun h ↦ hnot (h ▸ ⟨le_rfl, le_rfl⟩)⟩⟩
   le_antisymm _ _ h₁ h₂ := CactusInterval.ext (le_antisymm h₂.1 h₁.1) (le_antisymm h₁.2 h₂.2)
+
 /-- Decidability of `≤`. -/
 instance instDecidableLE (J I : CactusInterval n) : Decidable (J ≤ I) :=
   instDecidableIsSubinterval J I
+
 /-- Decidability of `<`. -/
 instance instDecidableLT (J I : CactusInterval n) : Decidable (J < I) :=
   inferInstanceAs (Decidable (J.IsSubinterval I ∧ J ≠ I))
 
 lemma isSubinterval_iff_le {J I : CactusInterval n} : J.IsSubinterval I ↔ J ≤ I := Iff.rfl
+
 @[simp, grind =] lemma le_iff {J I : CactusInterval n} :
     J ≤ I ↔ I.left ≤ J.left ∧ J.right ≤ I.right := Iff.rfl
+
 lemma lt_iff {J I : CactusInterval n} : J < I ↔ I.left ≤ J.left ∧ J.right ≤ I.right ∧ J ≠ I :=
   and_assoc
 
 /-- Strict subinterval containment $J \subsetneq I$. -/
 @[expose] def IsStrictSubinterval (J I : CactusInterval n) : Prop := J < I
+
 /-- Decidability of `IsStrictSubinterval`. -/
 instance instDecidableIsStrictSubinterval (J I : CactusInterval n) :
     Decidable (J.IsStrictSubinterval I) := instDecidableLT J I
+
 @[simp, grind =] lemma isStrictSubinterval_iff_lt {J I : CactusInterval n} :
     J.IsStrictSubinterval I ↔ J < I := Iff.rfl
 
 lemma mem_of_le {J I : CactusInterval n} (h : J ≤ I) {i : Fin n} (hi : i ∈ J) : i ∈ I :=
   ⟨h.1.trans hi.1, hi.2.trans h.2⟩
+
 lemma le_iff_toFinset_subset {J I : CactusInterval n} : J ≤ I ↔ J.toFinset ⊆ I.toFinset :=
   ⟨fun h _ hi ↦ mem_toFinset_iff.mpr (mem_of_le h (mem_toFinset_iff.mp hi)),
     fun h ↦ ⟨(mem_toFinset_iff.mp (h (mem_toFinset_iff.mpr J.left_mem))).1,
       (mem_toFinset_iff.mp (h (mem_toFinset_iff.mpr J.right_mem))).2⟩⟩
+
 lemma lt_iff_toFinset_ssubset {J I : CactusInterval n} : J < I ↔ J.toFinset ⊂ I.toFinset := by
   rw [lt_iff_le_and_ne, Finset.ssubset_iff_subset_ne, le_iff_toFinset_subset]
   exact and_congr_right fun _ ↦ not_congr ⟨fun h ↦ by rw [h], fun h ↦
     le_antisymm (le_iff_toFinset_subset.mpr h.le) (le_iff_toFinset_subset.mpr h.ge)⟩
+
 lemma exists_isStrictSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (J I : CactusInterval n), J.IsStrictSubinterval I :=
   ⟨3, nontrivial_of_three_le (by decide), mkOfLt 0 1 (by decide) (by decide),
     mkOfLt 0 2 (by decide) (by decide), by decide⟩
+
 lemma exists_not_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (J I : CactusInterval n), ¬ J.IsSubinterval I :=
   ⟨3, nontrivial_of_three_le (by decide), mkOfLt 1 2 (by decide) (by decide),
@@ -247,26 +275,35 @@ lemma exists_not_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n
 
 /-- Disjointness of two intervals: either $I$ lies strictly left of $J$ or $J$ left of $I$. -/
 @[expose] def IsDisjoint (I J : CactusInterval n) : Prop := I.right < J.left ∨ J.right < I.left
+
 /-- Decidability of `IsDisjoint`. -/
 instance instDecidableIsDisjoint (I J : CactusInterval n) : Decidable (I.IsDisjoint J) :=
   inferInstanceAs (Decidable (I.right < J.left ∨ J.right < I.left))
+
 @[simp, grind =] lemma isDisjoint_iff {I J : CactusInterval n} :
     I.IsDisjoint J ↔ I.right < J.left ∨ J.right < I.left := Iff.rfl
+
 lemma IsDisjoint.symm {I J : CactusInterval n} (h : I.IsDisjoint J) : J.IsDisjoint I := Or.symm h
+
 lemma isDisjoint_comm {I J : CactusInterval n} : I.IsDisjoint J ↔ J.IsDisjoint I :=
   ⟨IsDisjoint.symm, IsDisjoint.symm⟩
+
 lemma IsDisjoint.irrefl (I : CactusInterval n) : ¬ I.IsDisjoint I := fun h ↦ by
   have : I.left.val < I.right.val := I.lt
   rcases h with (h : I.right.val < I.left.val) | (h : I.right.val < I.left.val) <;> omega
+
 lemma IsDisjoint.ne {I J : CactusInterval n} (h : I.IsDisjoint J) : I ≠ J :=
   fun e ↦ IsDisjoint.irrefl I (e ▸ h)
+
 lemma IsDisjoint.not_le {I J : CactusInterval n} (h : I.IsDisjoint J) : ¬ J ≤ I := fun hle ↦ by
   simp only [le_iff, Fin.le_def] at hle
   have : I.left.val < I.right.val := I.lt; have : J.left.val < J.right.val := J.lt
   rcases h with (h : I.right.val < J.left.val) | (h : J.right.val < I.left.val) <;> omega
+
 lemma IsDisjoint.mono_left {I I' J : CactusInterval n} (h : I.IsDisjoint J) (hle : I' ≤ I) :
     I'.IsDisjoint J :=
   h.elim (fun h1 ↦ Or.inl (lt_of_le_of_lt hle.2 h1)) (fun h2 ↦ Or.inr (lt_of_lt_of_le h2 hle.1))
+
 lemma IsDisjoint.mono_right {I J J' : CactusInterval n} (h : I.IsDisjoint J) (hle : J' ≤ J) :
     I.IsDisjoint J' := (h.symm.mono_left hle).symm
 
@@ -280,13 +317,16 @@ lemma isDisjoint_iff_forall_not_mem {I J : CactusInterval n} :
       le_min (max_le I.lt.le hnd.1) (max_le hnd.2 J.lt.le)
     exact h (max I.left J.left) ⟨⟨le_max_left _ _, hm.trans (min_le_left _ _)⟩,
       ⟨le_max_right _ _, hm.trans (min_le_right _ _)⟩⟩
+
 lemma isDisjoint_iff_disjoint_toFinset {I J : CactusInterval n} :
     I.IsDisjoint J ↔ Disjoint I.toFinset J.toFinset := by
   rw [isDisjoint_iff_forall_not_mem, Finset.disjoint_left]; simp only [mem_toFinset_iff, not_and]
+
 lemma exists_isDisjoint : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (I J : CactusInterval n), I.IsDisjoint J :=
   ⟨4, nontrivial_of_three_le (by decide), mkOfLt 0 1 (by decide) (by decide),
     mkOfLt 2 3 (by decide) (by decide), by decide⟩
+
 lemma exists_not_isDisjoint : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (I J : CactusInterval n), I ≠ J ∧ ¬ I.IsDisjoint J :=
   ⟨3, nontrivial_of_three_le (by decide), mkOfLt 0 1 (by decide) (by decide),
@@ -302,43 +342,57 @@ and fixes $i \notin I$. -/
 @[expose] def reflect (I : CactusInterval n) (i : Fin n) : Fin n :=
   if h : i ∈ I then ⟨I.left.val + I.right.val - i.val, by
     simp only [mem_iff, Fin.le_def] at h; have := I.right.isLt; omega⟩ else i
+
 lemma reflect_def (I : CactusInterval n) (i : Fin n) :
     I.reflect i = if h : i ∈ I then ⟨I.left.val + I.right.val - i.val, by
       simp only [mem_iff, Fin.le_def] at h; have := I.right.isLt; omega⟩ else i := rfl
+
 lemma reflect_val_of_mem {I : CactusInterval n} {i : Fin n} (h : i ∈ I) :
     (I.reflect i).val = I.left.val + I.right.val - i.val := by rw [reflect_def, dite_eq_left h]
+
 lemma reflect_of_not_mem {I : CactusInterval n} {i : Fin n} (h : i ∉ I) :
     I.reflect i = i := dite_eq_right h
+
 @[simp, grind =] lemma reflect_left (I : CactusInterval n) : I.reflect I.left = I.right := by
   apply Fin.ext; rw [reflect_val_of_mem I.left_mem]; omega
+
 @[simp, grind =] lemma reflect_right (I : CactusInterval n) : I.reflect I.right = I.left := by
   apply Fin.ext; rw [reflect_val_of_mem I.right_mem]; have : I.left.val < I.right.val := I.lt; omega
+
 lemma reflect_mem_iff (I : CactusInterval n) (i : Fin n) : I.reflect i ∈ I ↔ i ∈ I := by
   by_cases h : i ∈ I
   · simp only [h, iff_true, mem_iff, Fin.le_def, reflect_val_of_mem h]
     simp only [mem_iff, Fin.le_def] at h; omega
   · simp [reflect_of_not_mem h, h]
+
 @[simp, grind =] lemma reflect_reflect (I : CactusInterval n) (i : Fin n) :
     I.reflect (I.reflect i) = i := by
   by_cases h : i ∈ I
   · apply Fin.ext; rw [reflect_val_of_mem ((reflect_mem_iff I i).mpr h), reflect_val_of_mem h]
     simp only [mem_iff, Fin.le_def] at h; omega
   · rw [reflect_of_not_mem h, reflect_of_not_mem h]
+
 lemma reflect_involutive (I : CactusInterval n) : Function.Involutive I.reflect := I.reflect_reflect
 
 /-- Strand-reversal involution in $\mathrm{Equiv.Perm}\;(\mathrm{Fin}\;n)$ induced by `reflect`. -/
 @[expose] def reversalPerm (I : CactusInterval n) : Equiv.Perm (Fin n) :=
   ⟨I.reflect, I.reflect, I.reflect_reflect, I.reflect_reflect⟩
+
 lemma reversalPerm_def (I : CactusInterval n) :
     I.reversalPerm = ⟨I.reflect, I.reflect, I.reflect_reflect, I.reflect_reflect⟩ := rfl
+
 @[simp, grind =] lemma reversalPerm_apply (I : CactusInterval n) (i : Fin n) :
     I.reversalPerm i = I.reflect i := rfl
+
 @[simp, grind =] lemma reversalPerm_symm (I : CactusInterval n) :
     I.reversalPerm.symm = I.reversalPerm := rfl
+
 @[simp, grind =] lemma reversalPerm_inv (I : CactusInterval n) :
     I.reversalPerm⁻¹ = I.reversalPerm := rfl
+
 @[simp, grind =] lemma reversalPerm_mul_self (I : CactusInterval n) :
     I.reversalPerm * I.reversalPerm = 1 := Equiv.ext I.reflect_reflect
+
 lemma reversalPerm_ne_one (I : CactusInterval n) : I.reversalPerm ≠ 1 := fun h ↦ by
   have h0 : I.reflect I.left = I.left := DFunLike.congr_fun h I.left
   rw [reflect_left] at h0; exact I.lt.ne' h0
@@ -397,47 +451,59 @@ I.\mathrm{left} + I.\mathrm{right} - J.\mathrm{left}]$. -/
   lt := by
     change I.left.val + I.right.val - J.right.val < I.left.val + I.right.val - J.left.val
     simp only [le_iff, Fin.le_def] at h; have : J.left.val < J.right.val := J.lt; omega
+
 @[simp, grind =] lemma conjInterval_left_val (I J : CactusInterval n) (h : J ≤ I) :
     (I.conjInterval J h).left.val = I.left.val + I.right.val - J.right.val := rfl
+
 @[simp, grind =] lemma conjInterval_right_val (I J : CactusInterval n) (h : J ≤ I) :
     (I.conjInterval J h).right.val = I.left.val + I.right.val - J.left.val := rfl
+
 lemma conjInterval_left (I J : CactusInterval n) (h : J ≤ I) :
     (I.conjInterval J h).left = I.reflect J.right :=
   Fin.ext (by rw [conjInterval_left_val, reflect_val_of_mem (mem_of_le h J.right_mem)])
+
 lemma conjInterval_right (I J : CactusInterval n) (h : J ≤ I) :
     (I.conjInterval J h).right = I.reflect J.left :=
   Fin.ext (by rw [conjInterval_right_val, reflect_val_of_mem (mem_of_le h J.left_mem)])
+
 @[simp, grind =] lemma conjInterval_self (I : CactusInterval n) : I.conjInterval I le_rfl = I := by
   have : I.left.val < I.right.val := I.lt
   apply CactusInterval.ext <;> apply Fin.ext <;>
     simp only [conjInterval_left_val, conjInterval_right_val] <;> omega
+
 lemma conjInterval_le {I J : CactusInterval n} (h : J ≤ I) : I.conjInterval J h ≤ I := by
   simp only [le_iff, Fin.le_def] at h ⊢
   simp only [conjInterval_left_val, conjInterval_right_val]; omega
+
 @[simp, grind =] lemma conjInterval_involutive {I J : CactusInterval n} (h : J ≤ I) :
     I.conjInterval (I.conjInterval J h) (I.conjInterval_le h) = J := by
   simp only [le_iff, Fin.le_def] at h
   have : I.left.val < I.right.val := I.lt; have : J.left.val < J.right.val := J.lt
   apply CactusInterval.ext <;> apply Fin.ext <;>
     simp only [conjInterval_left_val, conjInterval_right_val] <;> omega
+
 lemma conjInterval_le_iff {I J K : CactusInterval n} (hJ : J ≤ I) (hK : K ≤ I) :
     I.conjInterval J hJ ≤ I.conjInterval K hK ↔ J ≤ K := by
   simp only [le_iff, Fin.le_def] at hJ hK ⊢
   have : J.left.val < J.right.val := J.lt; have : K.left.val < K.right.val := K.lt
   simp only [conjInterval_left_val, conjInterval_right_val]; omega
+
 lemma conjInterval_lt_iff_lt {I J K : CactusInterval n} (hJ : J ≤ I) (hK : K ≤ I) :
     I.conjInterval J hJ < I.conjInterval K hK ↔ J < K := by
   have heq : I.conjInterval J hJ = I.conjInterval K hK ↔ J = K :=
     ⟨fun e ↦ le_antisymm ((conjInterval_le_iff hJ hK).mp e.le)
       ((conjInterval_le_iff hK hJ).mp e.ge), fun e ↦ by subst e; rfl⟩
   rw [lt_iff_le_and_ne, lt_iff_le_and_ne, conjInterval_le_iff, ne_eq, ne_eq, heq]
+
 lemma conjInterval_strict_preserve {I J : CactusInterval n} (h : J < I) :
     I.conjInterval J h.le < I := by simpa using (conjInterval_lt_iff_lt h.le (le_refl I)).mpr h
+
 lemma conjInterval_isDisjoint_iff {I J K : CactusInterval n} (hJ : J ≤ I) (hK : K ≤ I) :
     (I.conjInterval J hJ).IsDisjoint (I.conjInterval K hK) ↔ J.IsDisjoint K := by
   simp only [le_iff, Fin.le_def] at hJ hK
   have : J.left.val < J.right.val := J.lt; have : K.left.val < K.right.val := K.lt
   simp only [isDisjoint_iff, Fin.lt_def, conjInterval_left_val, conjInterval_right_val]; omega
+
 lemma mem_conjInterval_iff {I J : CactusInterval n} (h : J ≤ I) (x : Fin n) :
     x ∈ I.conjInterval J h ↔ I.reflect x ∈ J := by
   by_cases hx : x ∈ I
@@ -486,27 +552,37 @@ variable {n : ℕ}
 /-- Laminar compatibility of two distinct intervals: disjoint or strictly nested. -/
 @[expose] def IsCompatible (I J : CactusInterval n) : Prop :=
   I ≠ J ∧ (I.IsDisjoint J ∨ J < I ∨ I < J)
+
 /-- Decidability of `IsCompatible`. -/
 instance instDecidableIsCompatible (I J : CactusInterval n) :
     Decidable (I.IsCompatible J) :=
   inferInstanceAs (Decidable (I ≠ J ∧ (I.IsDisjoint J ∨ J < I ∨ I < J)))
+
 @[simp, grind =] lemma isCompatible_iff {I J : CactusInterval n} :
     I.IsCompatible J ↔ I ≠ J ∧ (I.IsDisjoint J ∨ J < I ∨ I < J) := Iff.rfl
+
 lemma IsCompatible.ne {I J : CactusInterval n} (h : I.IsCompatible J) : I ≠ J := h.1
+
 lemma IsCompatible.irrefl (I : CactusInterval n) : ¬ I.IsCompatible I := fun h ↦ h.1 rfl
+
 lemma IsCompatible.of_isDisjoint {I J : CactusInterval n} (h : I.IsDisjoint J) :
     I.IsCompatible J := ⟨h.ne, Or.inl h⟩
+
 lemma IsCompatible.of_lt {I J : CactusInterval n} (h : J < I) : I.IsCompatible J :=
   ⟨h.ne', Or.inr (Or.inl h)⟩
+
 lemma IsCompatible.of_gt {I J : CactusInterval n} (h : I < J) : I.IsCompatible J :=
   ⟨h.ne, Or.inr (Or.inr h)⟩
+
 lemma IsCompatible.symm {I J : CactusInterval n} (h : I.IsCompatible J) : J.IsCompatible I :=
   ⟨h.1.symm, h.2.elim (fun hd ↦ Or.inl hd.symm)
     (fun ho ↦ ho.elim (fun hJI ↦ Or.inr (Or.inr hJI)) (fun hIJ ↦ Or.inr (Or.inl hIJ)))⟩
+
 lemma exists_isCompatible : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (I J : CactusInterval n), I.IsCompatible J :=
   ⟨3, nontrivial_of_three_le (by decide), mkOfLt 0 2 (by decide) (by decide),
     mkOfLt 0 1 (by decide) (by decide), by decide⟩
+
 lemma exists_not_isCompatible : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (I J : CactusInterval n), I ≠ J ∧ ¬ I.IsCompatible J :=
   ⟨3, nontrivial_of_three_le (by decide), mkOfLt 0 1 (by decide) (by decide),
@@ -515,18 +591,25 @@ lemma exists_not_isCompatible : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n)
 /-- Partner map: reflects $J$ inside $I$ when $J \le I$, and leaves $J$ fixed otherwise. -/
 @[expose] def partner (I J : CactusInterval n) : CactusInterval n :=
   if h : J ≤ I then I.conjInterval J h else J
+
 lemma partner_def (I J : CactusInterval n) :
     I.partner J = if h : J ≤ I then I.conjInterval J h else J := rfl
+
 lemma partner_of_le {I J : CactusInterval n} (h : J ≤ I) :
     I.partner J = I.conjInterval J h := dite_eq_left h
+
 lemma partner_of_not_le {I J : CactusInterval n} (h : ¬ J ≤ I) :
     I.partner J = J := dite_eq_right h
+
 lemma partner_of_lt {I J : CactusInterval n} (h : J < I) :
     I.partner J = I.conjInterval J h.le := partner_of_le h.le
+
 lemma partner_of_isDisjoint {I J : CactusInterval n} (h : I.IsDisjoint J) :
     I.partner J = J := partner_of_not_le h.not_le
+
 @[simp, grind =] lemma partner_self (I : CactusInterval n) : I.partner I = I := by
   rw [partner_of_le le_rfl, conjInterval_self]
+
 @[simp, grind =] lemma partner_partner_self (I J : CactusInterval n) :
     I.partner (I.partner J) = J := by
   by_cases h : J ≤ I
@@ -591,11 +674,15 @@ theorem partner_partner_eq {I₁ I₂ : CactusInterval n}
 /-- Defining square relation `SquareRel I J I' J'` encoding $s_I s_{I'} = s_J s_{J'}$. -/
 @[expose] def SquareRel (I J I' J' : CactusInterval n) : Prop :=
   I.IsCompatible J ∧ I' = I.partner J ∧ J' = J.partner I
+
 @[grind =] lemma squareRel_iff {I J I' J' : CactusInterval n} :
     SquareRel I J I' J' ↔ I.IsCompatible J ∧ I' = I.partner J ∧ J' = J.partner I := Iff.rfl
+
 lemma IsCompatible.squareRel_partner {I J : CactusInterval n} (h : I.IsCompatible J) :
     SquareRel I J (I.partner J) (J.partner I) := ⟨h, rfl, rfl⟩
+
 lemma SquareRel.ne {I J I' J' : CactusInterval n} (h : SquareRel I J I' J') : I ≠ J := h.1.ne
+
 lemma SquareRel.symm {I J I' J' : CactusInterval n} (h : SquareRel I J I' J') :
     SquareRel J I J' I' := ⟨h.1.symm, h.2.2, h.2.1⟩
 
@@ -622,6 +709,7 @@ lemma exists_squareRel : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
   let J := mkOfLt (n := 3) 0 1 (by decide) (by decide)
   ⟨3, nontrivial_of_three_le (by decide), I, J, I.partner J, J.partner I,
     (by decide : I.IsCompatible J).squareRel_partner⟩
+
 lemma exists_not_squareRel : ∃ (n : ℕ) (_ : Nontrivial (CactusInterval n))
     (I J I' J' : CactusInterval n), I ≠ J ∧ ¬ SquareRel I J I' J' :=
   let I := mkOfLt (n := 3) 0 1 (by decide) (by decide)
@@ -662,7 +750,9 @@ inductive CactusRel (n : ℕ) : FreeGroup (CactusInterval n) → Prop
 /-- Relation set of `CactusGroup n` in `FreeGroup (CactusInterval n)`. -/
 @[expose] def cactusRelSet (n : ℕ) : Set (FreeGroup (CactusInterval n)) :=
   Set.ofPred (CactusRel n)
+
 lemma cactusRelSet_def (n : ℕ) : cactusRelSet n = Set.ofPred (CactusRel n) := rfl
+
 @[simp, grind =] lemma mem_cactusRelSet_iff (n : ℕ) (w : FreeGroup (CactusInterval n)) :
     w ∈ cactusRelSet n ↔ CactusRel n w := Iff.rfl
 
@@ -674,11 +764,14 @@ namespace CactusGroup
 /-- Group structure on `CactusGroup n` inherited from `PresentedGroup`. -/
 instance instGroup {n : ℕ} : Group (CactusGroup n) :=
   inferInstanceAs (Group (PresentedGroup (cactusRelSet n)))
+
 /-- Canonical generator $s_I \in J_n$ associated to a discrete interval $I = [p, q]$. -/
 @[expose] def gen {n : ℕ} (I : CactusInterval n) : CactusGroup n :=
   PresentedGroup.of (rels := cactusRelSet n) I
+
 lemma gen_def {n : ℕ} (I : CactusInterval n) :
     gen I = PresentedGroup.of (rels := cactusRelSet n) I := rfl
+
 @[ext] lemma hom_ext {n : ℕ} {G : Type*} [Group G] {φ ψ : CactusGroup n →* G}
     (h : ∀ I : CactusInterval n, φ (gen I) = ψ (gen I)) : φ = ψ :=
   PresentedGroup.ext (rels := cactusRelSet n) h
@@ -695,6 +788,7 @@ lemma gen_def {n : ℕ} (I : CactusInterval n) :
     · simp [h_invol I]
     · simp [h_comm I J h]
     · simp [h_conj I J h]
+
 @[simp, grind =] lemma lift_gen {n : ℕ} {G : Type*} [Group G] (f : CactusInterval n → G)
     (h_invol : ∀ I, f I * f I = 1)
     (h_comm : ∀ I J, I.IsDisjoint J → f I * f J = f J * f I)
@@ -704,6 +798,7 @@ lemma gen_def {n : ℕ} (I : CactusInterval n) :
 
 lemma closure_range_gen (n : ℕ) : Subgroup.closure (Set.range (gen (n := n))) = ⊤ :=
   PresentedGroup.closure_range_of (cactusRelSet n)
+
 /-- `CactusGroup n` is finitely generated for every $n \in \mathbb{N}$. -/
 instance instFG (n : ℕ) : Group.FG (CactusGroup n) :=
   Group.isMulFG_iff_finite.mpr ⟨Set.range gen, Set.finite_range _, closure_range_gen n⟩
@@ -711,13 +806,17 @@ instance instFG (n : ℕ) : Group.FG (CactusGroup n) :=
 @[simp, grind =] lemma gen_mul_gen_self {n : ℕ} (I : CactusInterval n) : gen I * gen I = 1 :=
   (map_mul (PresentedGroup.mk (cactusRelSet n)) _ _).symm.trans
     (PresentedGroup.one_of_mem (CactusRel.invol I))
+
 @[simp, grind =] lemma gen_inv {n : ℕ} (I : CactusInterval n) : (gen I)⁻¹ = gen I :=
   inv_eq_of_mul_eq_one_right (gen_mul_gen_self I)
+
 lemma gen_mul_comm_of_isDisjoint {n : ℕ} {I J : CactusInterval n} (h : I.IsDisjoint J) :
     gen I * gen J = gen J * gen I := presentedGroup_mk_mul_eq (CactusRel.comm I J h)
+
 lemma gen_mul_eq_conj_mul_gen {n : ℕ} {I J : CactusInterval n} (h : J ≤ I) :
     gen I * gen J = gen (I.conjInterval J h) * gen I :=
   presentedGroup_mk_mul_eq (CactusRel.conj I J h)
+
 lemma gen_conj_gen {n : ℕ} {I J : CactusInterval n} (h : J ≤ I) :
     gen I * gen J * gen I = gen (I.conjInterval J h) := by
   rw [gen_mul_eq_conj_mul_gen h, mul_assoc, gen_mul_gen_self, mul_one]
@@ -731,6 +830,7 @@ lemma gen_mul_partner_eq {n : ℕ} {I J : CactusInterval n} (h : I.IsCompatible 
       gen_mul_eq_conj_mul_gen (I.conjInterval_le hJI.le), CactusInterval.conjInterval_involutive]
   · rw [CactusInterval.partner_of_not_le (not_le_of_gt hIJ), CactusInterval.partner_of_lt hIJ,
       gen_mul_eq_conj_mul_gen (J.conjInterval_le hIJ.le), CactusInterval.conjInterval_involutive]
+
 lemma gen_mul_eq_of_squareRel {n : ℕ} {I J I' J' : CactusInterval n}
     (h : I.SquareRel J I' J') : gen I * gen I' = gen J * gen J' := by
   rcases h with ⟨hc, rfl, rfl⟩; exact gen_mul_partner_eq hc
@@ -738,8 +838,10 @@ lemma gen_mul_eq_of_squareRel {n : ℕ} {I J I' J' : CactusInterval n}
 /-- Opposite corner $s_I s_{I.\mathrm{partner}\;J} \in J_n$ of the defining square at $1$. -/
 @[expose] def squareCorner {n : ℕ} (I J : CactusInterval n) : CactusGroup n :=
   gen I * gen (I.partner J)
+
 lemma squareCorner_def {n : ℕ} (I J : CactusInterval n) :
     squareCorner I J = gen I * gen (I.partner J) := rfl
+
 lemma squareCorner_comm {n : ℕ} {I J : CactusInterval n} (h : I.IsCompatible J) :
     squareCorner I J = squareCorner J I := gen_mul_partner_eq h
 
@@ -772,6 +874,7 @@ theorem exists_cube_corner {n : ℕ} {I₁ I₂ I₃ : CactusInterval n}
     (fun _ _ h ↦ by
       rw [← CactusInterval.reversalPerm_conj h, mul_assoc,
         CactusInterval.reversalPerm_mul_self, mul_one])
+
 @[simp, grind =] lemma permHom_gen {n : ℕ} (I : CactusInterval n) :
     permHom (gen I) = I.reversalPerm := lift_gen _ _ _ _ I
 
@@ -826,26 +929,33 @@ end CactusGroup
 
 namespace PureCactusGroup
 lemma pureCactusGroup_def (n : ℕ) : PureCactusGroup n = (CactusGroup.permHom (n := n)).ker := rfl
+
 @[simp, grind =] lemma mem_iff {n : ℕ} {x : CactusGroup n} :
     x ∈ PureCactusGroup n ↔ CactusGroup.permHom x = 1 := Iff.rfl
+
 /-- `PureCactusGroup n` is normal in `CactusGroup n`. -/
 instance instNormal (n : ℕ) : (PureCactusGroup n).Normal :=
   (CactusGroup.permHom (n := n)).normal_ker
+
 /-- Canonical isomorphism $J_n / PJ_n \cong S_n$. -/
 @[expose] noncomputable def quotientEquivPerm (n : ℕ) :
     CactusGroup n ⧸ PureCactusGroup n ≃* Equiv.Perm (Fin n) :=
   QuotientGroup.quotientKerEquivOfSurjective CactusGroup.permHom (CactusGroup.permHom_surjective n)
+
 @[simp, grind =] lemma quotientEquivPerm_apply_mk (n : ℕ) (x : CactusGroup n) :
     quotientEquivPerm n (QuotientGroup.mk x) = CactusGroup.permHom x := rfl
+
 /-- The pure cactus group $PJ_n$ has exact index $n!$ inside $J_n$. -/
 theorem index_eq_factorial (n : ℕ) : (PureCactusGroup n).index = Nat.factorial n := by
   rw [pureCactusGroup_def, Subgroup.index_ker,
     MonoidHom.range_eq_top.mpr (CactusGroup.permHom_surjective n),
     Nat.card_congr Subgroup.topEquiv.toEquiv, Nat.card_eq_fintype_card,
     Fintype.card_perm, Fintype.card_fin]
+
 /-- `PureCactusGroup n` has finite index in `CactusGroup n`. -/
 instance instFiniteIndex (n : ℕ) : (PureCactusGroup n).FiniteIndex :=
   ⟨by rw [index_eq_factorial]; exact Nat.factorial_ne_zero n⟩
+
 lemma gen_notMem {n : ℕ} (I : CactusInterval n) : CactusGroup.gen I ∉ PureCactusGroup n := by
   rw [mem_iff, CactusGroup.permHom_gen]; exact I.reversalPerm_ne_one
 end PureCactusGroup
@@ -879,12 +989,15 @@ lemma nontrivial_of_three_le (hn : 3 ≤ n) : Nontrivial (CactusOneIndexedInterv
 /-- Disjointness $[p, q] \cap [m, r] = \emptyset$ of $1$-indexed intervals. -/
 @[expose] def IsDisjoint (I J : CactusOneIndexedInterval n) : Prop :=
   Disjoint (Finset.Icc I.left I.right) (Finset.Icc J.left J.right)
+
 @[simp, grind =] lemma isDisjoint_iff (I J : CactusOneIndexedInterval n) :
     I.IsDisjoint J ↔ Disjoint (Finset.Icc I.left I.right) (Finset.Icc J.left J.right) := Iff.rfl
+
 lemma exists_isDisjoint : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexedInterval n))
     (I J : CactusOneIndexedInterval n), I.IsDisjoint J :=
   ⟨4, nontrivial_of_three_le (by decide), ⟨1, 2, by decide, by decide, by decide⟩,
     ⟨3, 4, by decide, by decide, by decide⟩, by rw [isDisjoint_iff]; decide⟩
+
 lemma exists_not_isDisjoint : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexedInterval n))
     (I J : CactusOneIndexedInterval n), I ≠ J ∧ ¬ I.IsDisjoint J :=
   ⟨3, nontrivial_of_three_le (by decide), ⟨1, 2, by decide, by decide, by decide⟩,
@@ -893,8 +1006,10 @@ lemma exists_not_isDisjoint : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexedInt
 /-- Subinterval containment $[m, r] \subseteq [p, q]$ (`J` inside `I`). -/
 @[expose] def IsSubinterval (J I : CactusOneIndexedInterval n) : Prop :=
   Finset.Icc J.left J.right ⊆ Finset.Icc I.left I.right
+
 @[simp, grind =] lemma isSubinterval_iff (J I : CactusOneIndexedInterval n) :
     J.IsSubinterval I ↔ Finset.Icc J.left J.right ⊆ Finset.Icc I.left I.right := Iff.rfl
+
 lemma isSubinterval_iff_le (J I : CactusOneIndexedInterval n) :
     J.IsSubinterval I ↔ I.left ≤ J.left ∧ J.right ≤ I.right := by
   rw [isSubinterval_iff, Finset.subset_iff]
@@ -902,10 +1017,12 @@ lemma isSubinterval_iff_le (J I : CactusOneIndexedInterval n) :
       (Finset.mem_Icc.mp (h (Finset.mem_Icc.mpr ⟨J.lt.le, le_rfl⟩))).2⟩,
     fun ⟨hl, hr⟩ _ hx ↦ Finset.mem_Icc.mpr
       ⟨hl.trans (Finset.mem_Icc.mp hx).1, (Finset.mem_Icc.mp hx).2.trans hr⟩⟩
+
 lemma exists_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexedInterval n))
     (J I : CactusOneIndexedInterval n), J ≠ I ∧ J.IsSubinterval I :=
   ⟨3, nontrivial_of_three_le (by decide), ⟨1, 2, by decide, by decide, by decide⟩,
     ⟨1, 3, by decide, by decide, by decide⟩, by decide, by rw [isSubinterval_iff]; decide⟩
+
 lemma exists_not_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexedInterval n))
     (J I : CactusOneIndexedInterval n), ¬ J.IsSubinterval I :=
   ⟨3, nontrivial_of_three_le (by decide), ⟨2, 3, by decide, by decide, by decide⟩,
@@ -919,8 +1036,10 @@ lemma exists_not_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexed
   one_le_left := by obtain ⟨_, _⟩ := (isSubinterval_iff_le J I).mp h; have := I.one_le_left; omega
   lt := by obtain ⟨_, _⟩ := (isSubinterval_iff_le J I).mp h; have := J.lt; omega
   right_le := by obtain ⟨_, _⟩ := (isSubinterval_iff_le J I).mp h; have := I.right_le; omega
+
 @[simp, grind =] lemma conjInterval_left (I J : CactusOneIndexedInterval n)
     (h : J.IsSubinterval I) : (I.conjInterval J h).left = I.left + I.right - J.right := rfl
+
 @[simp, grind =] lemma conjInterval_right (I J : CactusOneIndexedInterval n)
     (h : J.IsSubinterval I) : (I.conjInterval J h).right = I.left + I.right - J.left := rfl
 
@@ -933,12 +1052,16 @@ lemma exists_not_isSubinterval : ∃ (n : ℕ) (_ : Nontrivial (CactusOneIndexed
     Nat.add_lt_add_right J.lt 1, by have := J.right.isLt; omega⟩
   left_inv I := by have := I.one_le_left; have := I.lt; ext <;> simp <;> omega
   right_inv J := by apply CactusInterval.ext <;> apply Fin.ext <;> simp
+
 @[simp, grind =] lemma toCactusIntervalEquiv_apply_left (n : ℕ) (I : CactusOneIndexedInterval n) :
     (toCactusIntervalEquiv n I).left.val = I.left - 1 := rfl
+
 @[simp, grind =] lemma toCactusIntervalEquiv_apply_right (n : ℕ) (I : CactusOneIndexedInterval n) :
     (toCactusIntervalEquiv n I).right.val = I.right - 1 := rfl
+
 @[simp, grind =] lemma toCactusIntervalEquiv_symm_apply_left (n : ℕ) (J : CactusInterval n) :
     ((toCactusIntervalEquiv n).symm J).left = J.left.val + 1 := rfl
+
 @[simp, grind =] lemma toCactusIntervalEquiv_symm_apply_right (n : ℕ) (J : CactusInterval n) :
     ((toCactusIntervalEquiv n).symm J).right = J.right.val + 1 := rfl
 
@@ -952,11 +1075,13 @@ lemma isDisjoint_iff_toCactusInterval (n : ℕ) (I J : CactusOneIndexedInterval 
     by_contra hc; push Not at hc; have hm : max I.left J.left ≤ min I.right J.right := by omega
     exact h (a := max I.left J.left) ⟨le_max_left _ _, hm.trans (min_le_left _ _)⟩
       ⟨le_max_right _ _, hm.trans (min_le_right _ _)⟩, fun h x hxI hxJ ↦ by omega⟩
+
 lemma isSubinterval_iff_toCactusInterval (n : ℕ) (J I : CactusOneIndexedInterval n) :
     J.IsSubinterval I ↔ toCactusIntervalEquiv n J ≤ toCactusIntervalEquiv n I := by
   rw [isSubinterval_iff_le, CactusInterval.le_iff]
   simp only [Fin.le_def, toCactusIntervalEquiv_apply_left, toCactusIntervalEquiv_apply_right]
   have := I.one_le_left; have := I.lt; have := J.one_le_left; have := J.lt; omega
+
 lemma toCactusIntervalEquiv_conjInterval (n : ℕ) (I J : CactusOneIndexedInterval n)
     (h : J.IsSubinterval I) :
     toCactusIntervalEquiv n (I.conjInterval J h) =
@@ -982,8 +1107,10 @@ inductive CactusOneIndexedRel (n : ℕ) : FreeGroup (CactusOneIndexedInterval n)
 /-- Relation set of the $1$-indexed presentation of $J_n$. -/
 @[expose] def cactusOneIndexedRelSet (n : ℕ) : Set (FreeGroup (CactusOneIndexedInterval n)) :=
   Set.ofPred (CactusOneIndexedRel n)
+
 lemma cactusOneIndexedRelSet_def (n : ℕ) :
     cactusOneIndexedRelSet n = Set.ofPred (CactusOneIndexedRel n) := rfl
+
 @[simp, grind =] lemma mem_cactusOneIndexedRelSet_iff (n : ℕ)
     (w : FreeGroup (CactusOneIndexedInterval n)) :
     w ∈ cactusOneIndexedRelSet n ↔ CactusOneIndexedRel n w := Iff.rfl
@@ -995,14 +1122,18 @@ namespace CactusOneIndexedGroup
 /-- Group structure on `CactusOneIndexedGroup n`. -/
 instance instGroup {n : ℕ} : Group (CactusOneIndexedGroup n) :=
   inferInstanceAs (Group (PresentedGroup (cactusOneIndexedRelSet n)))
+
 /-- Generator $s_{p,q}$ of `CactusOneIndexedGroup n`. -/
 @[expose] def gen {n : ℕ} (I : CactusOneIndexedInterval n) : CactusOneIndexedGroup n :=
   PresentedGroup.of (rels := cactusOneIndexedRelSet n) I
+
 lemma gen_def {n : ℕ} (I : CactusOneIndexedInterval n) :
     gen I = PresentedGroup.of (rels := cactusOneIndexedRelSet n) I := rfl
+
 @[ext] lemma hom_ext {n : ℕ} {G : Type*} [Group G] {φ ψ : CactusOneIndexedGroup n →* G}
     (h : ∀ I : CactusOneIndexedInterval n, φ (gen I) = ψ (gen I)) : φ = ψ :=
   PresentedGroup.ext (rels := cactusOneIndexedRelSet n) h
+
 /-- Universal homomorphism constructor for `CactusOneIndexedGroup n`. -/
 @[expose] def lift {n : ℕ} {G : Type*} [Group G] (f : CactusOneIndexedInterval n → G)
     (h_invol : ∀ I, f I * f I = 1)
@@ -1014,18 +1145,22 @@ lemma gen_def {n : ℕ} (I : CactusOneIndexedInterval n) :
     · simp [h_invol I]
     · simp [h_comm I J h]
     · simp [h_conj I J h]
+
 @[simp, grind =] lemma lift_gen {n : ℕ} {G : Type*} [Group G] (f : CactusOneIndexedInterval n → G)
     (h_invol : ∀ I, f I * f I = 1)
     (h_comm : ∀ I J, I.IsDisjoint J → f I * f J = f J * f I)
     (h_conj : ∀ I J (h : J.IsSubinterval I), f I * f J = f (I.conjInterval J h) * f I)
     (I : CactusOneIndexedInterval n) :
     lift f h_invol h_comm h_conj (gen I) = f I := PresentedGroup.toGroup.of _
+
 @[simp, grind =] lemma gen_mul_gen_self {n : ℕ} (I : CactusOneIndexedInterval n) :
     gen I * gen I = 1 :=
   (map_mul (PresentedGroup.mk (cactusOneIndexedRelSet n)) _ _).symm.trans
     (PresentedGroup.one_of_mem (CactusOneIndexedRel.invol I))
+
 lemma gen_mul_comm_of_isDisjoint {n : ℕ} {I J : CactusOneIndexedInterval n} (h : I.IsDisjoint J) :
     gen I * gen J = gen J * gen I := presentedGroup_mk_mul_eq (CactusOneIndexedRel.comm I J h)
+
 lemma gen_mul_eq_conj_mul_gen {n : ℕ} {I J : CactusOneIndexedInterval n} (h : J.IsSubinterval I) :
     gen I * gen J = gen (I.conjInterval J h) * gen I :=
   presentedGroup_mk_mul_eq (CactusOneIndexedRel.conj I J h)
@@ -1066,6 +1201,7 @@ end CactusOneIndexedGroup
     cactusOneIndexedToCactus n (CactusOneIndexedGroup.gen I) =
       CactusGroup.gen (CactusOneIndexedInterval.toCactusIntervalEquiv n I) :=
   CactusOneIndexedGroup.lift_gen _ _ _ _ I
+
 @[simp, grind =] lemma cactusToOneIndexed_gen (n : ℕ) (J : CactusInterval n) :
     cactusToOneIndexed n (CactusGroup.gen J) =
       CactusOneIndexedGroup.gen ((CactusOneIndexedInterval.toCactusIntervalEquiv n).symm J) :=
@@ -1090,6 +1226,7 @@ generators by $(p, q) \mapsto (p - 1, q - 1)$. -/
     cactusOneIndexedMulEquiv n (CactusOneIndexedGroup.gen I) =
       CactusGroup.gen (CactusOneIndexedInterval.toCactusIntervalEquiv n I) :=
   cactusOneIndexedToCactus_gen n I
+
 @[simp, grind =] lemma cactusOneIndexedMulEquiv_symm_gen (n : ℕ) (J : CactusInterval n) :
     (cactusOneIndexedMulEquiv n).symm (CactusGroup.gen J) =
       CactusOneIndexedGroup.gen ((CactusOneIndexedInterval.toCactusIntervalEquiv n).symm J) :=
@@ -1114,8 +1251,10 @@ lemma subsingleton_of_le_one {n : ℕ} (hn : n ≤ 1) : Subsingleton (CactusGrou
 
 /-- `CactusGroup 0` is trivial. -/
 instance instSubsingletonZero : Subsingleton (CactusGroup 0) := subsingleton_of_le_one (by decide)
+
 /-- `CactusGroup 1` is trivial. -/
 instance instSubsingletonOne : Subsingleton (CactusGroup 1) := subsingleton_of_le_one (by decide)
+
 /-- For $n \ge 2$, `CactusGroup n` is nontrivial (containing the order-$2$ generator $s_{0,1}$).
 -/
 lemma nontrivial_of_two_le {n : ℕ} (hn : 2 ≤ n) : Nontrivial (CactusGroup n) :=
@@ -1128,6 +1267,7 @@ private lemma zmod_two_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
 @[expose] def twoToZMod : CactusGroup 2 →* Multiplicative (ZMod 2) :=
   lift (fun _ ↦ Multiplicative.ofAdd (1 : ZMod 2))
     (fun _ ↦ by decide) (fun _ _ _ ↦ rfl) (fun _ _ _ ↦ rfl)
+
 @[simp, grind =] lemma twoToZMod_gen (I : CactusInterval 2) :
     twoToZMod (gen I) = Multiplicative.ofAdd (1 : ZMod 2) := lift_gen _ _ _ _ I
 
@@ -1160,9 +1300,11 @@ private lemma zmod_two_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
 
 @[simp, grind =] lemma twoMulEquiv_gen (I : CactusInterval 2) :
     twoMulEquiv (gen I) = Multiplicative.ofAdd (1 : ZMod 2) := twoToZMod_gen I
+
 lemma twoMulEquiv_symm_ofAdd_zero :
     twoMulEquiv.symm (Multiplicative.ofAdd (0 : ZMod 2)) = 1 := by
   change zmodToTwo (Multiplicative.ofAdd (0 : ZMod 2)) = 1; simp [zmodToTwo]
+
 @[simp, grind =] lemma twoMulEquiv_symm_ofAdd_one :
     twoMulEquiv.symm (Multiplicative.ofAdd (1 : ZMod 2)) = gen (default : CactusInterval 2) := by
   change zmodToTwo (Multiplicative.ofAdd (1 : ZMod 2)) = gen default; simp [zmodToTwo]

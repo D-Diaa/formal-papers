@@ -99,6 +99,7 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 /-- The forgetful map from `L.Congruence M` to `Setoid M` is injective. -/
 theorem toSetoid_injective : Function.Injective (toSetoid (L := L) (M := M)) := by
   rintro ⟨_, _⟩ ⟨_, _⟩ ⟨⟩; rfl
+
 /-- Two `L`-congruences have equal underlying setoids if and only if they are equal. -/
 @[simp] theorem toSetoid_inj {c d : L.Congruence M} : c.toSetoid = d.toSetoid ↔ c = d :=
   toSetoid_injective.eq_iff
@@ -107,8 +108,10 @@ theorem toSetoid_injective : Function.Injective (toSetoid (L := L) (M := M)) := 
 instance instFunLike : FunLike (L.Congruence M) M (M → Prop) where
   coe c := c.r
   coe_injective _ _ h := toSetoid_injective (Setoid.ext fun x y ↦ iff_of_eq (congrFun₂ h x y))
+
 /-- The underlying relation `c.r` of an `L`-congruence equals its function coercion `⇑c`. -/
 @[simp] theorem rel_eq_coe (c : L.Congruence M) : c.r = ⇑c := rfl
+
 /-- Relation membership in `c.toSetoid` agrees with `c`. -/
 @[simp] theorem toSetoid_rel (c : L.Congruence M) {x y : M} : c.toSetoid.r x y ↔ c x y := Iff.rfl
 
@@ -118,11 +121,14 @@ instance instFunLike : FunLike (L.Congruence M) M (M → Prop) where
 
 /-- Every `L`-congruence is reflexive. -/
 protected theorem refl (c : L.Congruence M) (x : M) : c x x := c.toSetoid.refl' x
+
 /-- Every `L`-congruence is symmetric. -/
 protected theorem symm (c : L.Congruence M) {x y : M} (h : c x y) : c y x := c.toSetoid.symm' h
+
 /-- Every `L`-congruence is transitive. -/
 protected theorem trans (c : L.Congruence M) {x y z : M} (h₁ : c x y) (h₂ : c y z) : c x z :=
   c.toSetoid.trans' h₁ h₂
+
 /-- Every `L`-congruence is preserved coordinatewise by every function symbol of `L`. -/
 protected theorem fun_equiv (c : L.Congruence M) {n : ℕ} (f : L.Functions n) {x y : Fin n → M}
     (h : ∀ i, c (x i) (y i)) : c (Structure.funMap f x) (Structure.funMap f y) := c.fun_equiv' f h
@@ -134,6 +140,7 @@ theorem realize_term_equiv {α : Type*} (c : L.Congruence M) (t : L.Term α) {v�
 
 /-- Inclusion order on `L`-congruences: `c ≤ d` iff every `c`-related pair is `d`-related. -/
 instance instLE : LE (L.Congruence M) := ⟨fun c d ↦ ∀ ⦃x y : M⦄, c x y → d x y⟩
+
 /-- Definitional characterization of inclusion `c ≤ d` on `L`-congruences. -/
 theorem le_def {c d : L.Congruence M} : c ≤ d ↔ ∀ ⦃x y : M⦄, c x y → d x y := Iff.rfl
 
@@ -145,12 +152,14 @@ instance instPartialOrder : PartialOrder (L.Congruence M) where
 
 /-- Greatest `L`-congruence `⊤`, relating all pairs in `M`. -/
 instance instTop : Top (L.Congruence M) := ⟨⟨⊤, fun {_} _ {_ _} _ ↦ trivial⟩⟩
+
 /-- The top congruence `⊤` relates every pair of elements in `M`. -/
 @[simp] theorem top_rel (x y : M) : (⊤ : L.Congruence M) x y := trivial
 
 /-- Least `L`-congruence `⊥`, given by equality on `M`. -/
 instance instBot : Bot (L.Congruence M) :=
   ⟨⟨⊥, fun {_} f {_ _} h ↦ congrArg (Structure.funMap f) (funext h)⟩⟩
+
 /-- The bottom congruence `⊥` relates two elements if and only if they are equal. -/
 @[simp, grind =] theorem bot_rel {x y : M} : (⊥ : L.Congruence M) x y ↔ x = y := Iff.rfl
 
@@ -161,6 +170,7 @@ instance instInhabited : Inhabited (L.Congruence M) := ⟨⊥⟩
 instance instMin : Min (L.Congruence M) :=
   ⟨fun c d ↦ ⟨c.toSetoid ⊓ d.toSetoid, fun {_} f {_ _} h ↦
     ⟨c.fun_equiv f fun i ↦ (h i).1, d.fun_equiv f fun i ↦ (h i).2⟩⟩⟩
+
 /-- Binary infimum `c ⊓ d` relates two elements iff both `c` and `d` relate them. -/
 @[simp, grind =] theorem inf_rel {c d : L.Congruence M} {x y : M} :
     (c ⊓ d) x y ↔ c x y ∧ d x y := Iff.rfl
@@ -172,6 +182,7 @@ instance instInfSet : InfSet (L.Congruence M) where
         ⟨fun x c _ ↦ c.refl x, fun h c hc ↦ c.symm (h c hc),
          fun h₁ h₂ c hc ↦ c.trans (h₁ c hc) (h₂ c hc)⟩⟩
       fun_equiv' := fun {_} f {_ _} h c hc ↦ c.fun_equiv f fun i ↦ h i c hc }
+
 /-- Arbitrary infimum `sInf S` relates two elements iff every `c ∈ S` relates them. -/
 @[simp, grind =] theorem sInf_rel {S : Set (L.Congruence M)} {x y : M} :
     sInf S x y ↔ ∀ c ∈ S, c x y := Iff.rfl
@@ -184,6 +195,7 @@ instance instCompleteLattice : CompleteLattice (L.Congruence M) where
   le_inf _ _ _ h₁ h₂ _ _ h := ⟨h₁ h, h₂ h⟩
   top := ⊤; le_top _ _ _ _ := trivial
   bot := ⊥; bot_le c x _ h := (bot_rel.mp h) ▸ c.refl x
+
 /-- Indexed infimum `⨅ i, c i` relates two elements iff every `c i` relates them. -/
 @[simp, grind =] theorem iInf_rel {ι : Sort*} {c : ι → L.Congruence M} {x y : M} :
     (⨅ i, c i) x y ↔ ∀ i, c i x y := by simp [iInf]
@@ -218,16 +230,20 @@ theorem bot_ne_top_iff : (⊥ : L.Congruence M) ≠ ⊤ ↔ Nontrivial M := by
 /-- The least `L`-congruence on `M` containing a binary relation `R : M → M → Prop`. -/
 def conGen (R : M → M → Prop) : L.Congruence M :=
   ⟨⟨GenRel L R, ⟨GenRel.refl, GenRel.symm, GenRel.trans⟩⟩, fun {_} f {_ _} h ↦ GenRel.fun_equiv f h⟩
+
 /-- Definitional unfolding of `conGen R` in terms of `GenRel L R`. -/
 theorem conGen_def (R : M → M → Prop) :
     conGen (L := L) R = ⟨⟨GenRel L R, ⟨GenRel.refl, GenRel.symm, GenRel.trans⟩⟩,
       fun {_} f {_ _} h ↦ GenRel.fun_equiv f h⟩ := rfl
+
 /-- Two elements are related by `conGen R` iff they are related by `GenRel L R`. -/
 theorem conGen_rel_iff_genRel {R : M → M → Prop} {x y : M} :
     conGen (L := L) R x y ↔ GenRel L R x y := Iff.rfl
+
 /-- Every pair related by `R` is related by `conGen R`. -/
 theorem le_conGen_of_rel {R : M → M → Prop} {x y : M} (h : R x y) : conGen (L := L) R x y :=
   GenRel.of h
+
 /-- `conGen R ≤ c` if and only if `c` contains every pair related by `R`. -/
 @[simp, grind =] theorem conGen_le_iff {R : M → M → Prop} {c : L.Congruence M} :
     conGen R ≤ c ↔ ∀ x y, R x y → c x y := by
@@ -248,6 +264,7 @@ theorem conGen_eq_sInf (R : M → M → Prop) :
 /-- Monotonicity of `conGen` with respect to pointwise implication of binary relations. -/
 theorem conGen_mono {R₁ R₂ : M → M → Prop} (h : ∀ x y, R₁ x y → R₂ x y) :
     conGen (L := L) R₁ ≤ conGen (L := L) R₂ := conGen_le_iff.mpr fun x y hxy ↦ GenRel.of (h x y hxy)
+
 /-- Generating an `L`-congruence from an existing congruence `c` recovers `c`. -/
 @[simp] theorem conGen_coe (c : L.Congruence M) : conGen (L := L) c = c :=
   le_antisymm (conGen_le_iff.mpr fun _ _ h ↦ h) fun _ _ h ↦ GenRel.of h
@@ -259,15 +276,19 @@ def giConGen : GaloisInsertion (@conGen L M _) (fun c x y ↦ c x y) :=
 
 /-- The principal `L`-congruence on `M` generated by the single pair `(a, b)`. -/
 def principal (a b : M) : L.Congruence M := conGen fun x y ↦ x = a ∧ y = b
+
 /-- Definitional unfolding of `principal a b` via `conGen`. -/
 theorem principal_def (a b : M) : principal (L := L) a b = conGen fun x y ↦ x = a ∧ y = b := rfl
+
 /-- `principal a b ≤ c` if and only if `c a b`. -/
 @[simp, grind =] theorem principal_le_iff {a b : M} {c : L.Congruence M} :
     principal a b ≤ c ↔ c a b := by
   rw [principal_def, conGen_le_iff]
   exact ⟨fun h ↦ h a b ⟨rfl, rfl⟩, by rintro h _ _ ⟨rfl, rfl⟩; exact h⟩
+
 /-- The principal congruence `principal a b` relates `a` and `b`. -/
 theorem self_principal (a b : M) : principal (L := L) a b a b := principal_le_iff.mp le_rfl
+
 /-- The principal congruence generated by a diagonal pair `(a, a)` is `⊥`. -/
 @[simp] theorem principal_self (a : M) : principal (L := L) a a = ⊥ :=
   le_antisymm (principal_le_iff.mpr (bot_rel.mpr rfl)) bot_le
@@ -283,13 +304,16 @@ theorem eq_biSup_principal (c : L.Congruence M) :
 
 /-- The `L`-congruence on `M` generated by a set of ordered pairs `F : Set (M × M)`. -/
 def conGenSet (F : Set (M × M)) : L.Congruence M := conGen fun x y ↦ (x, y) ∈ F
+
 /-- Definitional unfolding of `conGenSet F` via `conGen`. -/
 theorem conGenSet_def (F : Set (M × M)) : conGenSet (L := L) F = conGen fun x y ↦ (x, y) ∈ F := rfl
+
 /-- `conGenSet F ≤ c` if and only if `c` relates every pair in `F`. -/
 @[simp, grind =] theorem conGenSet_le_iff {F : Set (M × M)} {c : L.Congruence M} :
     conGenSet F ≤ c ↔ ∀ p ∈ F, c p.1 p.2 := by
   rw [conGenSet_def, conGen_le_iff]
   exact ⟨fun h p hp ↦ h p.1 p.2 hp, fun h x y hxy ↦ h (x, y) hxy⟩
+
 /-- Every pair `(x, y) ∈ F` is related by `conGenSet F`. -/
 theorem le_conGenSet_of_mem {F : Set (M × M)} {x y : M} (h : (x, y) ∈ F) :
     conGenSet (L := L) F x y := le_conGen_of_rel h
@@ -297,9 +321,11 @@ theorem le_conGenSet_of_mem {F : Set (M × M)} {x y : M} (h : (x, y) ∈ F) :
 /-- Set-based congruence generation is monotone with respect to subset inclusion. -/
 theorem conGenSet_mono {F₁ F₂ : Set (M × M)} (h : F₁ ⊆ F₂) :
     conGenSet (L := L) F₁ ≤ conGenSet (L := L) F₂ := conGen_mono fun _ _ hxy ↦ h hxy
+
 /-- The congruence generated by the empty set of pairs is `⊥`. -/
 @[simp] theorem conGenSet_empty : conGenSet (L := L) (∅ : Set (M × M)) = ⊥ :=
   eq_bot_iff.mpr (conGenSet_le_iff.mpr fun _ hp ↦ False.elim hp)
+
 /-- The congruence generated by the singleton `{(a, b)}` equals `principal a b`. -/
 theorem conGenSet_singleton (a b : M) : conGenSet (L := L) {(a, b)} = principal (L := L) a b :=
   le_antisymm
@@ -393,11 +419,13 @@ instance instIsCompactlyGenerated : IsCompactlyGenerated (L.Congruence M) where
 
 /-- The quotient carrier `M / c` of an `L`-structure `M` modulo an `L`-congruence `c`. -/
 protected def Quotient (c : L.Congruence M) : Type w := _root_.Quotient c.toSetoid
+
 /-- Definitional unfolding of `c.Quotient` as `_root_.Quotient c.toSetoid`. -/
 theorem quotient_def (c : L.Congruence M) : c.Quotient = _root_.Quotient c.toSetoid := rfl
 
 /-- Canonical projection map from `M` onto the quotient carrier `c.Quotient`. -/
 def toQuotient (c : L.Congruence M) (x : M) : c.Quotient := _root_.Quotient.mk c.toSetoid x
+
 /-- Definitional unfolding of `c.toQuotient` as `_root_.Quotient.mk c.toSetoid`. -/
 theorem toQuotient_def (c : L.Congruence M) (x : M) :
     c.toQuotient x = _root_.Quotient.mk c.toSetoid x := rfl
@@ -415,6 +443,7 @@ theorem toQuotient_surjective (c : L.Congruence M) : Function.Surjective c.toQuo
     {p : (Fin n → c.Quotient) → Prop} (q : Fin n → c.Quotient)
     (h : ∀ x : Fin n → M, p (fun i ↦ c.toQuotient (x i))) : p q :=
   _root_.Quotient.induction_on_fintype_pi (S := fun _ : Fin n ↦ c.toSetoid) q h
+
 /-- Two elements have equal images under `c.toQuotient` iff they are `c`-related. -/
 @[simp, grind =] theorem toQuotient_eq_iff {c : L.Congruence M} {x y : M} :
     c.toQuotient x = c.toQuotient y ↔ c x y := _root_.Quotient.eq
@@ -432,12 +461,14 @@ instance instStructureQuotient (c : L.Congruence M) : L.Structure c.Quotient whe
       fun _ _ h ↦ propext
         ⟨fun ⟨b, hab, hrb⟩ ↦ ⟨b, fun i ↦ c.trans (c.symm (h i)) (hab i), hrb⟩,
          fun ⟨b, hab, hrb⟩ ↦ ⟨b, fun i ↦ c.trans (h i) (hab i), hrb⟩⟩
+
 /-- Function interpretations on `c.Quotient` commute with `c.toQuotient`. -/
 @[simp] theorem funMap_toQuotient (c : L.Congruence M) {n : ℕ} (f : L.Functions n)
     (x : Fin n → M) :
     Structure.funMap f (fun i ↦ c.toQuotient (x i)) = c.toQuotient (Structure.funMap f x) :=
   congrFun₂ (_root_.Quotient.finLiftOn_mk (S := fun _ : Fin n ↦ c.toSetoid)
     (β := c.Quotient) x) (fun y ↦ c.toQuotient (Structure.funMap f y)) _
+
 /-- Coinduced relation interpretation on `c.Quotient` evaluated on `c.toQuotient`. -/
 @[simp] theorem relMap_toQuotient (c : L.Congruence M) {n : ℕ} (r : L.Relations n)
     (a : Fin n → M) :
@@ -450,27 +481,33 @@ instance instStructureQuotient (c : L.Congruence M) : L.Structure c.Quotient whe
 def quotMk (c : L.Congruence M) : M →[L] c.Quotient :=
   ⟨c.toQuotient, fun f x ↦ (funMap_toQuotient c f x).symm,
     fun r a hr ↦ (relMap_toQuotient c r a).mpr ⟨a, fun i ↦ c.refl (a i), hr⟩⟩
+
 /-- Definitional unfolding of the canonical quotient homomorphism `c.quotMk`. -/
 theorem quotMk_def (c : L.Congruence M) :
     c.quotMk = ⟨c.toQuotient, fun f x ↦ (funMap_toQuotient c f x).symm,
       fun r a hr ↦ (relMap_toQuotient c r a).mpr ⟨a, fun i ↦ c.refl (a i), hr⟩⟩ := rfl
+
 /-- The underlying function of `c.quotMk` is `c.toQuotient`. -/
 @[simp] theorem coe_quotMk (c : L.Congruence M) : ⇑c.quotMk = c.toQuotient := rfl
 
 /-- The canonical quotient homomorphism `c.quotMk : M →[L] c.Quotient` is surjective. -/
 theorem quotMk_surjective (c : L.Congruence M) : Function.Surjective c.quotMk :=
   c.toQuotient_surjective
+
 /-- Two elements have equal images under `c.quotMk` iff they are `c`-related. -/
 theorem quotMk_eq_iff {c : L.Congruence M} {x y : M} : c.quotMk x = c.quotMk y ↔ c x y :=
   toQuotient_eq_iff
+
 /-- Function interpretations on `c.Quotient` commute with `c.quotMk`. -/
 theorem funMap_quotMk (c : L.Congruence M) {n : ℕ} (f : L.Functions n) (x : Fin n → M) :
     Structure.funMap f (fun i ↦ c.quotMk (x i)) = c.quotMk (Structure.funMap f x) :=
   funMap_toQuotient c f x
+
 /-- Coinduced relation interpretation on `c.Quotient` evaluated on `c.quotMk`. -/
 theorem relMap_quotMk (c : L.Congruence M) {n : ℕ} (r : L.Relations n) (a : Fin n → M) :
     Structure.RelMap r (fun i ↦ c.quotMk (a i)) ↔
       ∃ b : Fin n → M, (∀ i, c (a i) (b i)) ∧ Structure.RelMap r b := relMap_toQuotient c r a
+
 /-- Term realization on `c.Quotient` commutes with `c.quotMk`. -/
 theorem realize_term_quotMk {α : Type*} (c : L.Congruence M) (t : L.Term α) (v : α → M) :
     t.realize (c.quotMk ∘ v) = c.quotMk (t.realize v) := HomClass.realize_term c.quotMk
@@ -500,14 +537,18 @@ def comap (φ : M →[L] N) (d : L.Congruence N) : L.Congruence M where
   fun_equiv' {_} f {_ _} h := by
     change d (φ (Structure.funMap f _)) (φ (Structure.funMap f _))
     rw [φ.map_fun, φ.map_fun]; exact d.fun_equiv f h
+
 /-- The underlying setoid of `comap φ d` is `d.toSetoid.comap φ`. -/
 theorem comap_def (φ : M →[L] N) (d : L.Congruence N) :
     (comap φ d).toSetoid = d.toSetoid.comap φ := rfl
+
 /-- Pullback `comap φ d` relates `x` and `y` iff `d` relates `φ x` and `φ y`. -/
 @[simp, grind =] theorem comap_rel (φ : M →[L] N) (d : L.Congruence N) {x y : M} :
     comap φ d x y ↔ d (φ x) (φ y) := Iff.rfl
+
 /-- Pulling back an `L`-congruence along `Hom.id L M` is the identity. -/
 @[simp] theorem comap_id (c : L.Congruence M) : comap (Hom.id L M) c = c := ext fun _ _ ↦ Iff.rfl
+
 /-- Pulling back along a composition `ψ.comp φ` equals iterated pullback. -/
 theorem comap_comp {P : Type*} [L.Structure P] (ψ : N →[L] P) (φ : M →[L] N)
     (e : L.Congruence P) : comap (ψ.comp φ) e = comap φ (comap ψ e) := ext fun _ _ ↦ Iff.rfl
@@ -515,15 +556,19 @@ theorem comap_comp {P : Type*} [L.Structure P] (ψ : N →[L] P) (φ : M →[L] 
 /-- Pullback `comap φ` is monotone in the target congruence. -/
 theorem comap_mono (φ : M →[L] N) {d₁ d₂ : L.Congruence N} (h : d₁ ≤ d₂) :
     comap φ d₁ ≤ comap φ d₂ := fun _ _ hxy ↦ h hxy
+
 /-- Pulling back the top congruence `⊤` yields `⊤`. -/
 @[simp] theorem comap_top (φ : M →[L] N) : comap φ (⊤ : L.Congruence N) = ⊤ :=
   ext fun _ _ ↦ Iff.rfl
+
 /-- Pullback `comap φ` preserves binary infima. -/
 theorem comap_inf (φ : M →[L] N) (d₁ d₂ : L.Congruence N) :
     comap φ (d₁ ⊓ d₂) = comap φ d₁ ⊓ comap φ d₂ := ext fun _ _ ↦ Iff.rfl
+
 /-- Pullback `comap φ` preserves arbitrary set infima. -/
 theorem comap_sInf (φ : M →[L] N) (S : Set (L.Congruence N)) :
     comap φ (sInf S) = ⨅ d ∈ S, comap φ d := by ext; simp
+
 /-- Pullback `comap φ` preserves arbitrary indexed infima. -/
 theorem comap_iInf {ι : Sort*} (φ : M →[L] N) (d : ι → L.Congruence N) :
     comap φ (⨅ i, d i) = ⨅ i, comap φ (d i) := by ext; simp
@@ -531,8 +576,10 @@ theorem comap_iInf {ι : Sort*} (φ : M →[L] N) (d : ι → L.Congruence N) :
 /-- Kernel congruence of a first-order homomorphism `φ : M →[L] N`, relating `x` and `y` iff
 `φ x = φ y`. -/
 def ker (φ : M →[L] N) : L.Congruence M := comap φ ⊥
+
 /-- Definitional unfolding of `ker φ` as `comap φ ⊥`. -/
 theorem ker_def (φ : M →[L] N) : ker φ = comap φ ⊥ := rfl
+
 /-- The kernel congruence `ker φ` relates `x` and `y` iff `φ x = φ y`. -/
 @[simp, grind =] theorem ker_rel (φ : M →[L] N) {x y : M} : ker φ x y ↔ φ x = φ y := Iff.rfl
 
@@ -545,6 +592,7 @@ theorem ker_eq_bot_iff (φ : M →[L] N) : ker φ = ⊥ ↔ Function.Injective �
 /-- Post-composing with an injective homomorphism leaves the kernel congruence unchanged. -/
 theorem ker_comp_of_injective {P : Type*} [L.Structure P] (ψ : N →[L] P) (φ : M →[L] N)
     (hψ : Function.Injective ψ) : ker (ψ.comp φ) = ker φ := by ext; simp [hψ.eq_iff]
+
 /-- The kernel congruence of the canonical quotient homomorphism `c.quotMk` is `c`. -/
 @[simp, grind =] theorem ker_quotMk (c : L.Congruence M) : ker c.quotMk = c :=
   ext fun _ _ ↦ quotMk_eq_iff
@@ -561,15 +609,19 @@ def lift (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ) : c.Quotien
     obtain ⟨b, hab, hrb⟩ := (relMap_toQuotient c r a).mp hr
     have hφab : φ ∘ a = φ ∘ b := funext fun i ↦ hφ (hab i)
     change Structure.RelMap r (φ ∘ a); rw [hφab]; exact φ.map_rel r b hrb
+
 /-- Definitional unfolding of the underlying function of `c.lift φ hφ`. -/
 theorem lift_def (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ) :
     ⇑(c.lift φ hφ) = fun q ↦ _root_.Quotient.liftOn q φ fun _ _ h ↦ hφ h := rfl
+
 /-- Evaluating `c.lift φ hφ` on `c.toQuotient x` returns `φ x`. -/
 @[simp, grind =] theorem lift_toQuotient (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ)
     (x : M) : c.lift φ hφ (c.toQuotient x) = φ x := rfl
+
 /-- Evaluating `c.lift φ hφ` on `c.quotMk x` returns `φ x`. -/
 theorem lift_quotMk (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ) (x : M) :
     c.lift φ hφ (c.quotMk x) = φ x := rfl
+
 /-- Precomposing `c.lift φ hφ` with `c.quotMk` recovers `φ`. -/
 @[simp] theorem lift_comp_quotMk (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ) :
     (c.lift φ hφ).comp c.quotMk = φ := by ext; rfl
@@ -598,6 +650,7 @@ theorem surjective_lift_iff {c : L.Congruence M} {φ : M →[L] N} (hφ : c ≤ 
     Function.Surjective (c.lift φ hφ) ↔ Function.Surjective φ :=
   ⟨fun h y ↦ let ⟨q, hq⟩ := h y; Congruence.induction_on q (fun x hx ↦ ⟨x, hx⟩) hq,
    fun h y ↦ let ⟨x, hx⟩ := h y; ⟨c.quotMk x, hx⟩⟩
+
 /-- The range of `c.lift φ hφ` equals the range of `φ`. -/
 @[simp] theorem range_lift (c : L.Congruence M) (φ : M →[L] N) (hφ : c ≤ ker φ) :
     (c.lift φ hφ).range = φ.range := by
@@ -619,20 +672,25 @@ theorem liftEquiv_def (c : L.Congruence M) :
     c.liftEquiv N = ⟨fun φ ↦ c.lift φ.1 φ.2,
       fun ψ ↦ ⟨ψ.comp c.quotMk, fun _ _ hxy ↦ by simp [toQuotient_eq_iff.mpr hxy]⟩,
       fun φ ↦ Subtype.ext (c.lift_comp_quotMk φ.1 φ.2), fun ψ ↦ (lift_unique _ rfl).symm⟩ := rfl
+
 /-- Forward map of `c.liftEquiv N` sends `φ` to `c.lift φ.1 φ.2`. -/
 @[simp] theorem liftEquiv_apply (c : L.Congruence M) (φ : {φ : M →[L] N // c ≤ ker φ}) :
     c.liftEquiv N φ = c.lift φ.1 φ.2 := rfl
+
 /-- Inverse map of `c.liftEquiv N` sends `ψ` to `ψ.comp c.quotMk`. -/
 @[simp] theorem liftEquiv_symm_apply (c : L.Congruence M) (ψ : c.Quotient →[L] N) :
     ((c.liftEquiv N).symm ψ : M →[L] N) = ψ.comp c.quotMk := rfl
 
 /-- Canonical injective homomorphism `(ker φ).Quotient →[L] N` descended from `φ : M →[L] N`. -/
 def kerLift (φ : M →[L] N) : (ker φ).Quotient →[L] N := (ker φ).lift φ le_rfl
+
 /-- Definitional unfolding of `kerLift φ` as `(ker φ).lift φ le_rfl`. -/
 theorem kerLift_def (φ : M →[L] N) : kerLift φ = (ker φ).lift φ le_rfl := rfl
+
 /-- Evaluating `kerLift φ` on `(ker φ).toQuotient x` returns `φ x`. -/
 @[simp, grind =] theorem kerLift_toQuotient (φ : M →[L] N) (x : M) :
     kerLift φ ((ker φ).toQuotient x) = φ x := rfl
+
 /-- Evaluating `kerLift φ` on `(ker φ).quotMk x` returns `φ x`. -/
 theorem kerLift_quotMk (φ : M →[L] N) (x : M) : kerLift φ ((ker φ).quotMk x) = φ x := rfl
 
@@ -656,18 +714,22 @@ def kerLiftEmbeddingOfStrong {F : Type*} [FunLike F M N] [StrongHomClass L F M N
       fun ⟨b, hab, hrb⟩ ↦ by
         have hφab : (φ : M → N) ∘ a = (φ : M → N) ∘ b := funext fun i ↦ hab i
         rw [← StrongHomClass.map_rel φ r a, hφab]; exact (StrongHomClass.map_rel φ r b).mpr hrb⟩
+
 /-- The underlying function of `kerLiftEmbeddingOfStrong φ` equals `kerLift (HomClass.toHom φ)`. -/
 theorem kerLiftEmbeddingOfStrong_def {F : Type*} [FunLike F M N] [StrongHomClass L F M N] (φ : F) :
     ⇑(kerLiftEmbeddingOfStrong (L := L) φ) = ⇑(kerLift (HomClass.toHom φ)) := rfl
+
 /-- Evaluating `kerLiftEmbeddingOfStrong φ` on `(ker (HomClass.toHom φ)).toQuotient x` gives
 `φ x`. -/
 @[simp, grind =] theorem kerLiftEmbeddingOfStrong_toQuotient {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (x : M) :
     kerLiftEmbeddingOfStrong (L := L) φ ((ker (HomClass.toHom φ)).toQuotient x) = φ x := rfl
+
 /-- Evaluating `kerLiftEmbeddingOfStrong φ` on `(ker (HomClass.toHom φ)).quotMk x` gives `φ x`. -/
 theorem kerLiftEmbeddingOfStrong_quotMk {F : Type*} [FunLike F M N] [StrongHomClass L F M N]
     (φ : F) (x : M) :
     kerLiftEmbeddingOfStrong (L := L) φ ((ker (HomClass.toHom φ)).quotMk x) = φ x := rfl
+
 /-- The underlying homomorphism of `kerLiftEmbeddingOfStrong φ` is `kerLift (HomClass.toHom φ)`. -/
 @[simp] theorem kerLiftEmbeddingOfStrong_toHom {F : Type*} [FunLike F M N] [StrongHomClass L F M N]
     (φ : F) : (kerLiftEmbeddingOfStrong (L := L) φ).toHom = kerLift (HomClass.toHom φ) := rfl
@@ -675,15 +737,19 @@ theorem kerLiftEmbeddingOfStrong_quotMk {F : Type*} [FunLike F M N] [StrongHomCl
 /-- First Isomorphism Embedding in an algebraic language: `(ker φ).Quotient ↪[L] N`. -/
 def kerLiftEmbedding [L.IsAlgebraic] (φ : M →[L] N) : (ker φ).Quotient ↪[L] N :=
   kerLiftEmbeddingOfStrong φ
+
 /-- Definitional unfolding of `kerLiftEmbedding φ` as `kerLiftEmbeddingOfStrong φ`. -/
 theorem kerLiftEmbedding_def [L.IsAlgebraic] (φ : M →[L] N) :
     kerLiftEmbedding φ = kerLiftEmbeddingOfStrong φ := rfl
+
 /-- Evaluating `kerLiftEmbedding φ` on `(ker φ).toQuotient x` returns `φ x`. -/
 @[simp, grind =] theorem kerLiftEmbedding_toQuotient [L.IsAlgebraic] (φ : M →[L] N) (x : M) :
     kerLiftEmbedding φ ((ker φ).toQuotient x) = φ x := rfl
+
 /-- Evaluating `kerLiftEmbedding φ` on `(ker φ).quotMk x` returns `φ x`. -/
 theorem kerLiftEmbedding_quotMk [L.IsAlgebraic] (φ : M →[L] N) (x : M) :
     kerLiftEmbedding φ ((ker φ).quotMk x) = φ x := rfl
+
 /-- The underlying homomorphism of `kerLiftEmbedding φ` is `kerLift φ`. -/
 @[simp] theorem kerLiftEmbedding_toHom [L.IsAlgebraic] (φ : M →[L] N) :
     (kerLiftEmbedding φ).toHom = kerLift φ := rfl
@@ -698,20 +764,24 @@ noncomputable def quotientKerEquivRangeOfStrong {F : Type*} [FunLike F M N]
     ψ.range fun q ↦ Congruence.induction_on q fun x ↦ ⟨x, rfl⟩
   ⟨_root_.Equiv.ofBijective e ⟨e.injective, fun ⟨_, x, hx⟩ ↦ ⟨(ker ψ).quotMk x, Subtype.ext hx⟩⟩,
     e.map_fun', e.map_rel'⟩
+
 /-- Coercing `quotientKerEquivRangeOfStrong φ q` into `N` agrees with
 `kerLift (HomClass.toHom φ) q`. -/
 theorem quotientKerEquivRangeOfStrong_def {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (q : (ker (HomClass.toHom φ)).Quotient) :
     (quotientKerEquivRangeOfStrong (L := L) φ q : N) = kerLift (HomClass.toHom φ) q := rfl
+
 /-- Evaluating `quotientKerEquivRangeOfStrong φ` on `toQuotient x` coerces to `φ x` in `N`. -/
 @[simp, grind =] theorem coe_quotientKerEquivRangeOfStrong_toQuotient {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (x : M) :
     (quotientKerEquivRangeOfStrong (L := L) φ ((ker (HomClass.toHom φ)).toQuotient x) : N) =
       φ x := rfl
+
 /-- Evaluating `quotientKerEquivRangeOfStrong φ` on `quotMk x` coerces to `φ x` in `N`. -/
 theorem coe_quotientKerEquivRangeOfStrong_quotMk {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (x : M) :
     (quotientKerEquivRangeOfStrong (L := L) φ ((ker (HomClass.toHom φ)).quotMk x) : N) = φ x := rfl
+
 /-- The inverse of `quotientKerEquivRangeOfStrong φ` sends `⟨φ x, _⟩` to the kernel class of `x`. -/
 @[simp] theorem quotientKerEquivRangeOfStrong_symm_apply {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (x : M) :
@@ -725,15 +795,19 @@ theorem coe_quotientKerEquivRangeOfStrong_quotMk {F : Type*} [FunLike F M N]
 `(ker φ).Quotient ≃[L] φ.range`. -/
 noncomputable def quotientKerEquivRange [L.IsAlgebraic] (φ : M →[L] N) :
     (ker φ).Quotient ≃[L] φ.range := quotientKerEquivRangeOfStrong φ
+
 /-- Definitional unfolding of `quotientKerEquivRange φ` as `quotientKerEquivRangeOfStrong φ`. -/
 theorem quotientKerEquivRange_def [L.IsAlgebraic] (φ : M →[L] N) :
     quotientKerEquivRange φ = quotientKerEquivRangeOfStrong φ := rfl
+
 /-- Evaluating `quotientKerEquivRange φ` on `(ker φ).toQuotient x` coerces to `φ x` in `N`. -/
 @[simp, grind =] theorem coe_quotientKerEquivRange_toQuotient [L.IsAlgebraic] (φ : M →[L] N)
     (x : M) : (quotientKerEquivRange φ ((ker φ).toQuotient x) : N) = φ x := rfl
+
 /-- Evaluating `quotientKerEquivRange φ` on `(ker φ).quotMk x` coerces to `φ x` in `N`. -/
 theorem coe_quotientKerEquivRange_quotMk [L.IsAlgebraic] (φ : M →[L] N) (x : M) :
     (quotientKerEquivRange φ ((ker φ).quotMk x) : N) = φ x := rfl
+
 /-- The inverse of `quotientKerEquivRange φ` sends `⟨φ x, _⟩` to `(ker φ).toQuotient x`. -/
 @[simp] theorem quotientKerEquivRange_symm_apply [L.IsAlgebraic] (φ : M →[L] N) (x : M) :
     (quotientKerEquivRange φ).symm ⟨φ x, φ.mem_range_self x⟩ = (ker φ).toQuotient x :=
@@ -748,22 +822,26 @@ noncomputable def quotientKerEquivOfSurjectiveOfStrong {F : Type*} [FunLike F M 
   ⟨_root_.Equiv.ofBijective e
     ⟨e.injective, (surjective_lift_iff (c := ker (HomClass.toHom φ)) le_rfl).mpr hφ⟩,
     e.map_fun', e.map_rel'⟩
+
 /-- Evaluating `quotientKerEquivOfSurjectiveOfStrong φ hφ` agrees with
 `kerLift (HomClass.toHom φ)`. -/
 theorem quotientKerEquivOfSurjectiveOfStrong_def {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (hφ : Function.Surjective φ)
     (q : (ker (HomClass.toHom φ)).Quotient) :
     quotientKerEquivOfSurjectiveOfStrong (L := L) φ hφ q = kerLift (HomClass.toHom φ) q := rfl
+
 /-- Evaluating `quotientKerEquivOfSurjectiveOfStrong φ hφ` on `toQuotient x` returns `φ x`. -/
 @[simp, grind =] theorem quotientKerEquivOfSurjectiveOfStrong_toQuotient {F : Type*}
     [FunLike F M N] [StrongHomClass L F M N] (φ : F) (hφ : Function.Surjective φ) (x : M) :
     quotientKerEquivOfSurjectiveOfStrong (L := L) φ hφ
       ((ker (HomClass.toHom φ)).toQuotient x) = φ x := rfl
+
 /-- Evaluating `quotientKerEquivOfSurjectiveOfStrong φ hφ` on `quotMk x` returns `φ x`. -/
 theorem quotientKerEquivOfSurjectiveOfStrong_quotMk {F : Type*} [FunLike F M N]
     [StrongHomClass L F M N] (φ : F) (hφ : Function.Surjective φ) (x : M) :
     quotientKerEquivOfSurjectiveOfStrong (L := L) φ hφ
       ((ker (HomClass.toHom φ)).quotMk x) = φ x := rfl
+
 /-- The inverse of `quotientKerEquivOfSurjectiveOfStrong φ hφ` sends `φ x` to the kernel class
 of `x`. -/
 @[simp] theorem quotientKerEquivOfSurjectiveOfStrong_symm_apply {F : Type*} [FunLike F M N]
@@ -778,18 +856,22 @@ of `x`. -/
 noncomputable def quotientKerEquivOfSurjective [L.IsAlgebraic] (φ : M →[L] N)
     (hφ : Function.Surjective φ) : (ker φ).Quotient ≃[L] N :=
   quotientKerEquivOfSurjectiveOfStrong φ hφ
+
 /-- Definitional unfolding of `quotientKerEquivOfSurjective φ hφ`. -/
 theorem quotientKerEquivOfSurjective_def [L.IsAlgebraic] (φ : M →[L] N)
     (hφ : Function.Surjective φ) :
     quotientKerEquivOfSurjective φ hφ = quotientKerEquivOfSurjectiveOfStrong φ hφ := rfl
+
 /-- Evaluating `quotientKerEquivOfSurjective φ hφ` on `(ker φ).toQuotient x` returns `φ x`. -/
 @[simp, grind =] theorem quotientKerEquivOfSurjective_toQuotient [L.IsAlgebraic] (φ : M →[L] N)
     (hφ : Function.Surjective φ) (x : M) :
     quotientKerEquivOfSurjective φ hφ ((ker φ).toQuotient x) = φ x := rfl
+
 /-- Evaluating `quotientKerEquivOfSurjective φ hφ` on `(ker φ).quotMk x` returns `φ x`. -/
 theorem quotientKerEquivOfSurjective_quotMk [L.IsAlgebraic] (φ : M →[L] N)
     (hφ : Function.Surjective φ) (x : M) :
     quotientKerEquivOfSurjective φ hφ ((ker φ).quotMk x) = φ x := rfl
+
 /-- The inverse of `quotientKerEquivOfSurjective φ hφ` sends `φ x` to `(ker φ).toQuotient x`. -/
 @[simp] theorem quotientKerEquivOfSurjective_symm_apply [L.IsAlgebraic] (φ : M →[L] N)
     (hφ : Function.Surjective φ) (x : M) :
@@ -805,9 +887,11 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 /-- `c`-saturation `[S]_c = π_c⁻¹(π_c(S))` of a substructure `S : L.Substructure M`. -/
 def saturate (c : L.Congruence M) (S : L.Substructure M) : L.Substructure M :=
   (S.map c.quotMk).comap c.quotMk
+
 /-- Definitional unfolding of `c.saturate S` as `(S.map c.quotMk).comap c.quotMk`. -/
 theorem saturate_def (c : L.Congruence M) (S : L.Substructure M) :
     c.saturate S = (S.map c.quotMk).comap c.quotMk := rfl
+
 /-- An element `x` lies in `c.saturate S` iff some `s ∈ S` satisfies `c s x`. -/
 @[simp, grind =] theorem mem_saturate_iff {c : L.Congruence M} {S : L.Substructure M} {x : M} :
     x ∈ c.saturate S ↔ ∃ s ∈ S, c s x := by simp [saturate_def]
@@ -823,9 +907,11 @@ theorem le_saturate (c : L.Congruence M) (S : L.Substructure M) : S ≤ c.satura
 /-- Restriction of an `L`-congruence `c` on `M` to a substructure `S : L.Substructure M`. -/
 def restrict (c : L.Congruence M) (S : L.Substructure M) : L.Congruence S :=
   c.comap S.subtype.toHom
+
 /-- Definitional unfolding of `c.restrict S` as `c.comap S.subtype.toHom`. -/
 theorem restrict_def (c : L.Congruence M) (S : L.Substructure M) :
     c.restrict S = c.comap S.subtype.toHom := rfl
+
 /-- Restricted congruence `c.restrict S` relates `x, y : S` iff `c x y`. -/
 @[simp, grind =] theorem restrict_rel (c : L.Congruence M) (S : L.Substructure M) {x y : S} :
     c.restrict S x y ↔ c x y := Iff.rfl
@@ -846,6 +932,7 @@ noncomputable def secondIsoRange [L.IsAlgebraic] (c : L.Congruence M) (S : L.Sub
     ((c.quotMk.domRestrict S).codRestrict (S.map c.quotMk) fun s ↦ ⟨s.1, s.2, rfl⟩)
     fun _ _ hxy ↦ Subtype.ext (toQuotient_eq_iff.mpr hxy)).map_fun'
   map_rel' {_} r := isEmptyElim r
+
 /-- Definitional unfolding of `secondIsoRange c S` via the descended quotient homomorphism. -/
 theorem secondIsoRange_def [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substructure M)
     (q : (c.restrict S).Quotient) :
@@ -853,10 +940,12 @@ theorem secondIsoRange_def [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substruct
       (c.restrict S).lift
         ((c.quotMk.domRestrict S).codRestrict (S.map c.quotMk) fun s ↦ ⟨s.1, s.2, rfl⟩)
         (fun _ _ hxy ↦ Subtype.ext (toQuotient_eq_iff.mpr hxy)) q := rfl
+
 /-- Evaluating `secondIsoRange c S` on `(c.restrict S).toQuotient s` gives `c.toQuotient s`. -/
 @[simp] theorem coe_secondIsoRange_toQuotient [L.IsAlgebraic] (c : L.Congruence M)
     (S : L.Substructure M) (s : S) :
     (secondIsoRange c S ((c.restrict S).toQuotient s) : c.Quotient) = c.toQuotient s := rfl
+
 /-- Evaluating `secondIsoRange c S` on `(c.restrict S).quotMk s` gives `c.quotMk s`. -/
 theorem coe_secondIsoRange_quotMk [L.IsAlgebraic] (c : L.Congruence M)
     (S : L.Substructure M) (s : S) :
@@ -872,6 +961,7 @@ noncomputable def secondIso [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substruc
       fun y ↦ ⟨y.1, (c.map_quotMk_saturate S) ▸ y.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
       fun _ _ ↦ rfl, fun _ _ ↦ Iff.rfl⟩
   ((secondIsoRange c (c.saturate S)).symm.comp mapCongr).comp (secondIsoRange c S)
+
 /-- `secondIso c S` sends `(c.restrict S).toQuotient s` to the class of `s` in `c.saturate S`. -/
 @[simp] theorem secondIso_toQuotient [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substructure M)
     (s : S) : secondIso c S ((c.restrict S).toQuotient s) =
@@ -883,6 +973,7 @@ noncomputable def secondIso [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substruc
     (secondIsoRange c (c.saturate S)
       ((c.restrict (c.saturate S)).toQuotient ⟨s.1, c.le_saturate S s.2⟩) : c.Quotient)
   rw [Equiv.apply_symm_apply]; rfl
+
 /-- `secondIso c S` sends `(c.restrict S).quotMk s` to the class of `s` in `c.saturate S`. -/
 theorem secondIso_quotMk [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substructure M) (s : S) :
     secondIso c S ((c.restrict S).quotMk s) =
@@ -892,12 +983,15 @@ theorem secondIso_quotMk [L.IsAlgebraic] (c : L.Congruence M) (S : L.Substructur
 descended quotient map `c.Quotient →[L] d.Quotient`. -/
 def quotCongruence {c d : L.Congruence M} (h : c ≤ d) : L.Congruence c.Quotient :=
   ker (c.lift d.quotMk (h.trans_eq d.ker_quotMk.symm))
+
 /-- Definitional unfolding of `quotCongruence h` as the kernel of the descended quotient map. -/
 theorem quotCongruence_def {c d : L.Congruence M} (h : c ≤ d) :
     quotCongruence h = ker (c.lift d.quotMk (h.trans_eq d.ker_quotMk.symm)) := rfl
+
 /-- `quotCongruence h` relates `c.toQuotient x` and `c.toQuotient y` iff `d x y`. -/
 @[simp, grind =] theorem quotCongruence_toQuotient {c d : L.Congruence M} (h : c ≤ d) (x y : M) :
     quotCongruence h (c.toQuotient x) (c.toQuotient y) ↔ d x y := by simp [quotCongruence_def]
+
 /-- `quotCongruence h` relates `c.quotMk x` and `c.quotMk y` iff `d x y`. -/
 theorem quotCongruence_quotMk {c d : L.Congruence M} (h : c ≤ d) (x y : M) :
     quotCongruence h (c.quotMk x) (c.quotMk y) ↔ d x y := quotCongruence_toQuotient h x y
@@ -928,17 +1022,21 @@ noncomputable def quotientQuotientEquiv {c d : L.Congruence M} (h : c ≤ d) :
       obtain ⟨b', hbb', hrbb'⟩ := (relMap_toQuotient c r b).mp hrq'
       exact ⟨b', fun i ↦ d.trans ((quotCongruence_toQuotient h _ _).mp (hq' i)) (h (hbb' i)),
         hrbb'⟩ }
+
 /-- Definitional unfolding of `quotientQuotientEquiv h` via `kerLift`. -/
 theorem quotientQuotientEquiv_def {c d : L.Congruence M} (h : c ≤ d)
     (q : (quotCongruence h).Quotient) :
     quotientQuotientEquiv h q = kerLift (c.lift d.quotMk (h.trans_eq d.ker_quotMk.symm)) q := rfl
+
 /-- `quotientQuotientEquiv h` sends the double `toQuotient` class of `x` to `d.toQuotient x`. -/
 @[simp, grind =] theorem quotientQuotientEquiv_toQuotient {c d : L.Congruence M} (h : c ≤ d)
     (x : M) :
     quotientQuotientEquiv h ((quotCongruence h).toQuotient (c.toQuotient x)) = d.toQuotient x := rfl
+
 /-- `quotientQuotientEquiv h` sends the double `quotMk` class of `x` to `d.quotMk x`. -/
 theorem quotientQuotientEquiv_quotMk {c d : L.Congruence M} (h : c ≤ d) (x : M) :
     quotientQuotientEquiv h ((quotCongruence h).quotMk (c.quotMk x)) = d.quotMk x := rfl
+
 /-- The inverse of `quotientQuotientEquiv h` sends `d.toQuotient x` to the double class of `x`. -/
 @[simp, grind =] theorem quotientQuotientEquiv_symm_toQuotient {c d : L.Congruence M} (h : c ≤ d)
     (x : M) :
@@ -946,6 +1044,7 @@ theorem quotientQuotientEquiv_quotMk {c d : L.Congruence M} (h : c ≤ d) (x : M
       (quotCongruence h).toQuotient (c.toQuotient x) := by
   apply (quotientQuotientEquiv h).injective
   rw [Equiv.apply_symm_apply, quotientQuotientEquiv_toQuotient]
+
 /-- The inverse of `quotientQuotientEquiv h` sends `d.quotMk x` to the double `quotMk` class of
 `x`. -/
 theorem quotientQuotientEquiv_symm_quotMk {c d : L.Congruence M} (h : c ≤ d) (x : M) :
@@ -974,30 +1073,38 @@ def correspondence (c : L.Congruence M) :
       induction q₂ using Congruence.induction_on with | h y
       exact (quotCongruence_toQuotient d₂.2 x y).mpr
         (h ((quotCongruence_toQuotient d₁.2 x y).mp hq))⟩
+
 /-- Forward map of `correspondence c` sends `d` (with `c ≤ d`) to `quotCongruence d.2`. -/
 @[simp, grind =] theorem correspondence_apply (c : L.Congruence M)
     (d : {d : L.Congruence M // c ≤ d}) : correspondence c d = quotCongruence d.2 := rfl
+
 /-- Inverse map of `correspondence c` pulls `η` back along `c.quotMk`. -/
 @[simp, grind =] theorem correspondence_symm_apply_coe (c : L.Congruence M)
     (η : L.Congruence c.Quotient) :
     ((correspondence c).symm η : L.Congruence M) = η.comap c.quotMk := rfl
+
 /-- The quotient congruence `c / c` on `c.Quotient` is `⊥`. -/
 @[simp] theorem quotCongruence_refl (c : L.Congruence M) : quotCongruence (le_refl c) = ⊥ := by
   ext q₁ q₂; induction q₁ using Congruence.induction_on with | h x
   induction q₂ using Congruence.induction_on with | h y; simp
+
 /-- The quotient congruence `⊤ / c` on `c.Quotient` is `⊤`. -/
 @[simp] theorem quotCongruence_top (c : L.Congruence M) : quotCongruence (le_top : c ≤ ⊤) = ⊤ := by
   ext q₁ q₂; induction q₁ using Congruence.induction_on with | h x
   induction q₂ using Congruence.induction_on with | h y; simp
+
 /-- `correspondence c` sends the least element `⟨c, le_rfl⟩` to `⊥`. -/
 theorem correspondence_bot (c : L.Congruence M) : correspondence c ⟨c, le_rfl⟩ = ⊥ :=
   quotCongruence_refl c
+
 /-- `correspondence c` sends the greatest element `⟨⊤, le_top⟩` to `⊤`. -/
 theorem correspondence_top (c : L.Congruence M) : correspondence c ⟨⊤, le_top⟩ = ⊤ :=
   quotCongruence_top c
+
 /-- The inverse of `correspondence c` sends `⊥` to `⟨c, le_rfl⟩`. -/
 theorem correspondence_symm_bot (c : L.Congruence M) :
     (correspondence c).symm ⊥ = ⟨c, le_rfl⟩ := Subtype.ext c.ker_quotMk
+
 /-- The inverse of `correspondence c` sends `⊤` to `⟨⊤, le_top⟩`. -/
 @[simp] theorem correspondence_symm_top (c : L.Congruence M) :
     (correspondence c).symm ⊤ = ⟨⊤, le_top⟩ := Subtype.ext (comap_top c.quotMk)

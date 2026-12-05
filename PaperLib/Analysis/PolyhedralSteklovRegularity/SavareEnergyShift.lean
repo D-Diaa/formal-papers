@@ -15,22 +15,18 @@ import TauCeti.Analysis.Sobolev.W1p.Localization
 import TauCeti.Analysis.Sobolev.W1p.Translation
 
 /-!
-# Savar\'e's Localized Shift-Energy and Boundary-Strip Estimates
+# Savar\'e's Localized Shift-Energy and Interior Shift Estimates
 
 Localized translation difference-quotient estimates for the variable-coefficient Robin/Steklov
 source operator `varSteklovSourceSol` on bounded Lipschitz domains, following Savar\'e (1998):
 
-* Translation helpers `W1p.translateL` and localized shift-difference operator `localizedShiftDiffL`
+* Translation helper `W1p.translateL` and localized shift-difference operator `localizedShiftDiffL`
   on `W^{1,2}(\Omega)`.
-* Extension-free segment `L^2` value-increment estimate on open subdomains whose shifted segments
-  remain inside `\Omega`.
-* Shared bilinear-form shift energy inequality retaining the negative boundary-strip term
-  `-\alpha_0 \int_{\Sigma_h} \eta \|\nabla u\|^2`.
-* Lipschitz boundary chart inward-cone geometry and the boundary-strip trace estimate
-  `\|\gamma_\Omega(\delta_h u)\|_{L^2(\partial\Omega)}^2 \le A_0 \|h\| (\int_{\Sigma_h} \eta
-  \|\nabla u\|^2 + M \|h\| \|\nabla u\|^2)`.
-* Combined `O(\|h\|)` `L^2` gradient-shift bounds on boundary charts (along `inwardCone e L`) and
-  on interior subdomains (in all directions).
+* Segment `L^2` value-increment estimate on open subdomains whose shifted segments remain inside
+  `\Omega`.
+* Shared bilinear-form shift energy inequality retaining the boundary-strip energy term
+  `\alpha_0 \int_{\Sigma_h} \eta \|\nabla u\|^2` on the left-hand side.
+* `O(\|f\|^2 \|h\|)` all-directions `L^2` gradient-shift bound on interior subdomains.
 
 ## Main declarations
 * `TauCeti.varSteklovFormL_shift_energy_bound`: shared bilinear-form shift energy inequality.

@@ -208,15 +208,19 @@ theorem mapGradedAlgHom_def (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix �
 /-- Top-left block of `mapGradedAlgHom φ M` is `M.P.map φ.gradeZeroAlgHom`. -/
 @[simp, grind =] theorem mapGradedAlgHom_P (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix 𝒜 m n) :
     (mapGradedAlgHom φ M).P = M.P.map (GradedAlgHom.gradeZeroAlgHom φ) := rfl
+
 /-- Top-right block of `mapGradedAlgHom φ M` applies `φ` entrywise to `M.Q`. -/
 @[simp, grind =] theorem mapGradedAlgHom_Q (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix 𝒜 m n) :
     (mapGradedAlgHom φ M).Q = M.Q.map fun x ↦ ⟨φ x, GradedFunLike.map_mem φ x.2⟩ := rfl
+
 /-- Bottom-left block of `mapGradedAlgHom φ M` applies `φ` entrywise to `M.R`. -/
 @[simp, grind =] theorem mapGradedAlgHom_R (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix 𝒜 m n) :
     (mapGradedAlgHom φ M).R = M.R.map fun x ↦ ⟨φ x, GradedFunLike.map_mem φ x.2⟩ := rfl
+
 /-- Bottom-right block of `mapGradedAlgHom φ M` is `M.S.map φ.gradeZeroAlgHom`. -/
 @[simp, grind =] theorem mapGradedAlgHom_S (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix 𝒜 m n) :
     (mapGradedAlgHom φ M).S = M.S.map (GradedAlgHom.gradeZeroAlgHom φ) := rfl
+
 /-- Ambient matrix of `mapGradedAlgHom φ M` is `φ.toAlgHom.toRingHom.mapMatrix M.toMatrix`. -/
 @[simp, grind =] theorem toMatrix_mapGradedAlgHom (φ : 𝒜 →ₐᵍ[R] ℬ) (M : EvenSupermatrix 𝒜 m n) :
     (mapGradedAlgHom φ M).toMatrix = φ.toAlgHom.toRingHom.mapMatrix M.toMatrix :=
@@ -319,20 +323,25 @@ def ofHom {X Y : Type v} [Ring X] [Algebra R X] [Ring Y] [Algebra R Y]
     {𝒳 : ZMod 2 → Submodule R X} {𝒴 : ZMod 2 → Submodule R Y} [GradedAlgebra 𝒳] [GradedAlgebra 𝒴]
     [IsSuperCommutative 𝒳] [IsSuperCommutative 𝒴]
     (f : 𝒳 →ₐᵍ[R] 𝒴) : of R 𝒳 ⟶ of R 𝒴 := ⟨f⟩
+
 /-- Definitional unfolding of `ofHom f`. -/
 theorem ofHom_def {X Y : Type v} [Ring X] [Algebra R X] [Ring Y] [Algebra R Y]
     {𝒳 : ZMod 2 → Submodule R X} {𝒴 : ZMod 2 → Submodule R Y} [GradedAlgebra 𝒳] [GradedAlgebra 𝒴]
     [IsSuperCommutative 𝒳] [IsSuperCommutative 𝒴]
     (f : 𝒳 →ₐᵍ[R] 𝒴) : ofHom f = ⟨f⟩ := rfl
+
 /-- Extensionality for morphisms in `CommSuperAlgCat R` via their underlying `GradedAlgHom`. -/
 @[ext] theorem hom_ext {A B : CommSuperAlgCat.{v} R} {f g : A ⟶ B} (h : f.hom = g.hom) :
     f = g := Hom.ext h
+
 /-- Underlying graded algebra homomorphism of `𝟙 A` is `GradedAlgHom.id R A.grading`. -/
 @[simp, grind =] theorem hom_id (A : CommSuperAlgCat.{v} R) :
     (𝟙 A : A ⟶ A).hom = GradedAlgHom.id R A.grading := rfl
+
 /-- Underlying graded algebra homomorphism of `f ≫ g` is `g.hom.comp f.hom`. -/
 @[simp, grind =] theorem hom_comp {A B C : CommSuperAlgCat.{v} R} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 /-- Underlying graded algebra homomorphism of `ofHom f` is `f`. -/
 @[simp, grind =] theorem hom_ofHom {X Y : Type v} [Ring X] [Algebra R X] [Ring Y] [Algebra R Y]
     {𝒳 : ZMod 2 → Submodule R X} {𝒴 : ZMod 2 → Submodule R Y} [GradedAlgebra 𝒳] [GradedAlgebra 𝒴]
@@ -346,11 +355,13 @@ def isoMk {A B : CommSuperAlgCat.{v} R} (f : A.grading →ₐᵍ[R] B.grading)
     (g : B.grading →ₐᵍ[R] A.grading) (hfg : g.comp f = GradedAlgHom.id R A.grading)
     (hgf : f.comp g = GradedAlgHom.id R B.grading) : A ≅ B :=
   ⟨⟨f⟩, ⟨g⟩, hom_ext hfg, hom_ext hgf⟩
+
 /-- Forward graded algebra homomorphism of `isoMk f g hfg hgf` is `f`. -/
 @[simp, grind =] theorem isoMk_hom_hom {A B : CommSuperAlgCat.{v} R}
     (f : A.grading →ₐᵍ[R] B.grading) (g : B.grading →ₐᵍ[R] A.grading)
     (hfg : g.comp f = GradedAlgHom.id R A.grading)
     (hgf : f.comp g = GradedAlgHom.id R B.grading) : (isoMk f g hfg hgf).hom.hom = f := rfl
+
 /-- Inverse graded algebra homomorphism of `isoMk f g hfg hgf` is `g`. -/
 @[simp, grind =] theorem isoMk_inv_hom {A B : CommSuperAlgCat.{v} R}
     (f : A.grading →ₐᵍ[R] B.grading) (g : B.grading →ₐᵍ[R] A.grading)
@@ -422,9 +433,11 @@ def evenFunctor : CommSuperAlgCat.{v} R ⥤ CommAlgCat.{v} R where
   map f := CommAlgCat.ofHom (PaperLib.GradedAlgHom.gradeZeroAlgHom f.hom)
   map_id _ := by ext1; exact PaperLib.GradedAlgHom.gradeZeroAlgHom_id
   map_comp f g := by ext1; exact PaperLib.GradedAlgHom.gradeZeroAlgHom_comp g.hom f.hom
+
 /-- Object action of `evenFunctor R` sends `A` to `CommAlgCat.of R ↥(A.grading 0)`. -/
 @[grind =] theorem evenFunctor_obj (A : CommSuperAlgCat.{v} R) :
     (evenFunctor.{v} R).obj A = CommAlgCat.of R ↥(A.grading 0) := rfl
+
 /-- Morphism action of `evenFunctor R` restricts `f.hom` to degree `0`. -/
 @[simp, grind =] theorem evenFunctor_map_hom {A B : CommSuperAlgCat.{v} R} (f : A ⟶ B) :
     ((evenFunctor.{v} R).map f).hom = PaperLib.GradedAlgHom.gradeZeroAlgHom f.hom := rfl
@@ -436,9 +449,11 @@ def purelyEvenFunctor : CommAlgCat.{v} R ⥤ CommSuperAlgCat.{v} R where
   map f := ofHom (Superalgebra.purelyEvenGradedAlgHom f.hom)
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
+
 /-- Object action of `purelyEvenFunctor R` equips `C` with its purely even grading. -/
 @[grind =] theorem purelyEvenFunctor_obj (C : CommAlgCat.{v} R) :
     (purelyEvenFunctor.{v} R).obj C = of R (purelyEvenGrading R C) := rfl
+
 /-- Morphism action of `purelyEvenFunctor R` promotes `f.hom` to a purely even graded map. -/
 @[simp, grind =] theorem purelyEvenFunctor_map_hom {C D : CommAlgCat.{v} R} (f : C ⟶ D) :
     ((purelyEvenFunctor.{v} R).map f).hom = Superalgebra.purelyEvenGradedAlgHom f.hom := rfl
@@ -447,9 +462,11 @@ def purelyEvenFunctor : CommAlgCat.{v} R ⥤ CommSuperAlgCat.{v} R where
 @[expose]
 def purelyEvenFunctorFullyFaithful : (purelyEvenFunctor.{v} R).FullyFaithful :=
   ⟨fun g ↦ CommAlgCat.ofHom g.hom.toAlgHom, fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
+
 /-- `purelyEvenFunctor R` is full. -/
 instance instFullPurelyEvenFunctor : (purelyEvenFunctor.{v} R).Full :=
   (purelyEvenFunctorFullyFaithful R).full
+
 /-- `purelyEvenFunctor R` is faithful. -/
 instance instFaithfulPurelyEvenFunctor : (purelyEvenFunctor.{v} R).Faithful :=
   (purelyEvenFunctorFullyFaithful R).faithful
@@ -462,9 +479,11 @@ def bodyFunctor : CommSuperAlgCat.{v} R ⥤ CommAlgCat.{v} R where
   map f := CommAlgCat.ofHom (Superalgebra.bodyQuotientAlgHom f.hom)
   map_id _ := by ext1; exact Superalgebra.bodyQuotientAlgHom_id
   map_comp f g := by ext1; exact Superalgebra.bodyQuotientAlgHom_comp g.hom f.hom
+
 /-- Object action of `bodyFunctor R` sends `A` to `CommAlgCat.of R (A ⧸ bodyIdeal A.grading)`. -/
 @[grind =] theorem bodyFunctor_obj (A : CommSuperAlgCat.{v} R) :
     (bodyFunctor.{v} R).obj A = CommAlgCat.of R (A ⧸ bodyIdeal A.grading) := rfl
+
 /-- Morphism action of `bodyFunctor R` induces the body quotient homomorphism on `f.hom`. -/
 @[simp, grind =] theorem bodyFunctor_map_hom {A B : CommSuperAlgCat.{v} R} (f : A ⟶ B) :
     ((bodyFunctor.{v} R).map f).hom = Superalgebra.bodyQuotientAlgHom f.hom := rfl
@@ -479,10 +498,12 @@ def bodyPurelyEvenHomEquiv (A : CommSuperAlgCat.{v} R) (C : CommAlgCat.{v} R) :
     fun g ↦ CommAlgCat.ofHom (Superalgebra.bodyQuotientAlgHomOfPurelyEven g.hom),
     fun _ ↦ by ext1; exact AlgHom.ext fun q ↦ Quotient.inductionOn' q fun _ ↦ rfl,
     fun _ ↦ by ext; rfl⟩
+
 /-- Forward evaluation of `bodyPurelyEvenHomEquiv A C` on underlying graded homomorphisms. -/
 @[simp, grind =] theorem bodyPurelyEvenHomEquiv_apply_hom (A : CommSuperAlgCat.{v} R)
     (C : CommAlgCat.{v} R) (f : (bodyFunctor R).obj A ⟶ C) :
     (bodyPurelyEvenHomEquiv A C f).hom = Superalgebra.gradedAlgHomOfBodyQuotient f.hom := rfl
+
 /-- Inverse evaluation of `bodyPurelyEvenHomEquiv A C` on underlying algebra homomorphisms. -/
 @[simp, grind =] theorem bodyPurelyEvenHomEquiv_symm_apply_hom (A : CommSuperAlgCat.{v} R)
     (C : CommAlgCat.{v} R) (g : A ⟶ (purelyEvenFunctor R).obj C) :
@@ -496,10 +517,12 @@ def purelyEvenEvenHomEquiv (C : CommAlgCat.{v} R) (A : CommSuperAlgCat.{v} R) :
   ⟨fun g ↦ CommAlgCat.ofHom (Superalgebra.algHomToEvenOfPurelyEven g.hom),
     fun f ↦ ⟨Superalgebra.gradedAlgHomOfEven f.hom⟩,
     fun _ ↦ by ext; rfl, fun _ ↦ by ext1; exact AlgHom.ext fun _ ↦ Subtype.ext rfl⟩
+
 /-- Forward evaluation of `purelyEvenEvenHomEquiv C A` on underlying algebra homomorphisms. -/
 @[simp, grind =] theorem purelyEvenEvenHomEquiv_apply_hom (C : CommAlgCat.{v} R)
     (A : CommSuperAlgCat.{v} R) (g : (purelyEvenFunctor R).obj C ⟶ A) :
     (purelyEvenEvenHomEquiv C A g).hom = Superalgebra.algHomToEvenOfPurelyEven g.hom := rfl
+
 /-- Inverse evaluation of `purelyEvenEvenHomEquiv C A` on underlying graded homomorphisms. -/
 @[simp, grind =] theorem purelyEvenEvenHomEquiv_symm_apply_hom (C : CommAlgCat.{v} R)
     (A : CommSuperAlgCat.{v} R) (f : C ⟶ (evenFunctor R).obj A) :
@@ -515,6 +538,7 @@ def bodyPurelyEvenAdjunction : bodyFunctor.{v} R ⊣ purelyEvenFunctor.{v} R :=
       homEquiv_naturality_left_symm := fun _ _ ↦ by
         ext1; exact AlgHom.ext fun q ↦ Quotient.inductionOn' q fun _ ↦ rfl
       homEquiv_naturality_right := fun _ _ ↦ by ext; rfl }
+
 /-- Hom-set equivalence of `bodyPurelyEvenAdjunction R` agrees with `bodyPurelyEvenHomEquiv`. -/
 @[simp, grind =] theorem bodyPurelyEvenAdjunction_homEquiv_apply (A : CommSuperAlgCat.{v} R)
     (C : CommAlgCat.{v} R) (f : (bodyFunctor R).obj A ⟶ C) :
@@ -528,6 +552,7 @@ def purelyEvenEvenAdjunction : purelyEvenFunctor.{v} R ⊣ evenFunctor.{v} R :=
     { homEquiv := purelyEvenEvenHomEquiv
       homEquiv_naturality_left_symm := fun _ _ ↦ by ext; rfl
       homEquiv_naturality_right := fun _ _ ↦ by ext1; exact AlgHom.ext fun _ ↦ Subtype.ext rfl }
+
 /-- Hom-set equivalence of `purelyEvenEvenAdjunction R` agrees with `purelyEvenEvenHomEquiv`. -/
 @[simp, grind =] theorem purelyEvenEvenAdjunction_homEquiv_apply (C : CommAlgCat.{v} R)
     (A : CommSuperAlgCat.{v} R) (g : (purelyEvenFunctor R).obj C ⟶ A) :
@@ -545,6 +570,7 @@ variable {R : Type u} [CommRing R]
 @[expose]
 noncomputable def tensorObj (A B : CommSuperAlgCat.{v} R) : CommSuperAlgCat.{v} R :=
   of R (Superalgebra.SuperTensorProduct.grading A.grading B.grading)
+
 /-- Definitional unfolding of `tensorObj A B`. -/
 theorem tensorObj_def (A B : CommSuperAlgCat.{v} R) :
     tensorObj A B = of R (Superalgebra.SuperTensorProduct.grading A.grading B.grading) := rfl
@@ -553,10 +579,12 @@ theorem tensorObj_def (A B : CommSuperAlgCat.{v} R) :
 @[expose]
 noncomputable def inl (A B : CommSuperAlgCat.{v} R) : A ⟶ tensorObj A B :=
   ⟨Superalgebra.SuperTensorProduct.inl A.grading B.grading⟩
+
 /-- Right coproduct injection `B ⟶ tensorObj A B` sending `b ↦ 1 \hat{⊗} b`. -/
 @[expose]
 noncomputable def inr (A B : CommSuperAlgCat.{v} R) : B ⟶ tensorObj A B :=
   ⟨Superalgebra.SuperTensorProduct.inr A.grading B.grading⟩
+
 /-- Universal coproduct morphism `tensorObj A B ⟶ T` induced by `f : A ⟶ T` and `g : B ⟶ T`. -/
 @[expose]
 noncomputable def desc {A B T : CommSuperAlgCat.{v} R} (f : A ⟶ T) (g : B ⟶ T) :
@@ -565,16 +593,20 @@ noncomputable def desc {A B T : CommSuperAlgCat.{v} R} (f : A ⟶ T) (g : B ⟶ 
 /-- Underlying graded algebra homomorphism of `inl A B` is `SuperTensorProduct.inl`. -/
 @[simp, grind =] theorem inl_hom (A B : CommSuperAlgCat.{v} R) :
     (inl A B).hom = Superalgebra.SuperTensorProduct.inl A.grading B.grading := rfl
+
 /-- Underlying graded algebra homomorphism of `inr A B` is `SuperTensorProduct.inr`. -/
 @[simp, grind =] theorem inr_hom (A B : CommSuperAlgCat.{v} R) :
     (inr A B).hom = Superalgebra.SuperTensorProduct.inr A.grading B.grading := rfl
+
 /-- Underlying graded algebra homomorphism of `desc f g` is `SuperTensorProduct.lift f.hom g.hom`.
 -/
 @[simp, grind =] theorem desc_hom {A B T : CommSuperAlgCat.{v} R} (f : A ⟶ T) (g : B ⟶ T) :
     (desc f g).hom = Superalgebra.SuperTensorProduct.lift f.hom g.hom := rfl
+
 /-- Left universal triangle `inl A B ≫ desc f g = f`. -/
 @[simp, grind =] theorem inl_desc {A B T : CommSuperAlgCat.{v} R} (f : A ⟶ T) (g : B ⟶ T) :
     inl A B ≫ desc f g = f := hom_ext (Superalgebra.SuperTensorProduct.lift_comp_inl f.hom g.hom)
+
 /-- Right universal triangle `inr A B ≫ desc f g = g`. -/
 @[simp, grind =] theorem inr_desc {A B T : CommSuperAlgCat.{v} R} (f : A ⟶ T) (g : B ⟶ T) :
     inr A B ≫ desc f g = g := hom_ext (Superalgebra.SuperTensorProduct.lift_comp_inr f.hom g.hom)
@@ -588,12 +620,15 @@ theorem tensorObj_hom_ext {A B T : CommSuperAlgCat.{v} R} {h₁ h₂ : tensorObj
 @[expose]
 noncomputable def binaryCofan (A B : CommSuperAlgCat.{v} R) : BinaryCofan A B :=
   BinaryCofan.mk (inl A B) (inr A B)
+
 /-- Apex of `binaryCofan A B` is `tensorObj A B`. -/
 @[simp, grind =] theorem binaryCofan_pt (A B : CommSuperAlgCat.{v} R) :
     (binaryCofan A B).pt = tensorObj A B := rfl
+
 /-- Left injection of `binaryCofan A B` is `inl A B`. -/
 @[simp, grind =] theorem binaryCofan_inl (A B : CommSuperAlgCat.{v} R) :
     (binaryCofan A B).inl = inl A B := rfl
+
 /-- Right injection of `binaryCofan A B` is `inr A B`. -/
 @[simp, grind =] theorem binaryCofan_inr (A B : CommSuperAlgCat.{v} R) :
     (binaryCofan A B).inr = inr A B := rfl
@@ -605,9 +640,11 @@ noncomputable def binaryCofanIsColimit (A B : CommSuperAlgCat.{v} R) :
   BinaryCofan.IsColimit.mk _ (fun f g ↦ desc f g) (fun f g ↦ inl_desc f g)
     (fun f g ↦ inr_desc f g) fun f g _ hm₁ hm₂ ↦
       tensorObj_hom_ext (hm₁.trans (inl_desc f g).symm) (hm₂.trans (inr_desc f g).symm)
+
 /-- Every pair `(A, B)` in `CommSuperAlgCat R` admits a binary coproduct. -/
 instance instHasBinaryCoproduct (A B : CommSuperAlgCat.{v} R) : HasBinaryCoproduct A B :=
   HasColimit.mk ⟨binaryCofan A B, binaryCofanIsColimit A B⟩
+
 /-- `CommSuperAlgCat R` has all binary coproducts. -/
 instance instHasBinaryCoproducts : HasBinaryCoproducts (CommSuperAlgCat.{v} R) :=
   hasBinaryCoproducts_of_hasColimit_pair (CommSuperAlgCat.{v} R)
@@ -628,13 +665,16 @@ noncomputable def tensorRightFunctor (G : CommSuperAlgCat.{v} R) :
 @[expose]
 noncomputable def grassmannEnvelopeFunctor (G : CommSuperAlgCat.{v} R) :
     CommSuperAlgCat.{v} R ⥤ CommAlgCat.{v} R := tensorRightFunctor G ⋙ evenFunctor R
+
 /-- Definitional unfolding of `grassmannEnvelopeFunctor G`. -/
 theorem grassmannEnvelopeFunctor_def (G : CommSuperAlgCat.{v} R) :
     grassmannEnvelopeFunctor G = tensorRightFunctor G ⋙ evenFunctor R := rfl
+
 /-- Object action of `grassmannEnvelopeFunctor G` sends `A` to
 `(evenFunctor R).obj (tensorObj A G)`. -/
 @[grind =] theorem grassmannEnvelopeFunctor_obj (G A : CommSuperAlgCat.{v} R) :
     (grassmannEnvelopeFunctor G).obj A = (evenFunctor R).obj (tensorObj A G) := rfl
+
 /-- Morphism action of `grassmannEnvelopeFunctor G` applies `evenFunctor R` to
 `desc (f ≫ inl B G) (inr B G)`. -/
 @[simp, grind =] theorem grassmannEnvelopeFunctor_map {G A B : CommSuperAlgCat.{v} R}
@@ -652,8 +692,10 @@ variable (R : Type u) [CommRing R]
 (CommSuperAlgCat R ⥤ Type v)` sending `op A` to `Hom(A, -)`. -/
 @[expose]
 def pointsFunctor : (CommSuperAlgCat.{v} R)ᵒᵖ ⥤ (CommSuperAlgCat.{v} R ⥤ Type v) := coyoneda
+
 /-- Definitional unfolding of `pointsFunctor R` as `coyoneda`. -/
 theorem pointsFunctor_def : pointsFunctor.{v} R = coyoneda := rfl
+
 /-- Full faithfulness of the contravariant functor-of-points embedding `pointsFunctor R`. -/
 @[expose]
 def pointsFunctorFullyFaithful : (pointsFunctor.{v} R).FullyFaithful := Coyoneda.fullyFaithful
@@ -668,9 +710,11 @@ variable {R}
 corepresentable. -/
 @[expose]
 def IsAffineSuperscheme (F : CommSuperAlgCat.{v} R ⥤ Type v) : Prop := F.IsCorepresentable
+
 /-- Unfolding equivalence `IsAffineSuperscheme F ↔ F.IsCorepresentable`. -/
 @[simp, grind =] theorem isAffineSuperscheme_iff (F : CommSuperAlgCat.{v} R ⥤ Type v) :
     IsAffineSuperscheme F ↔ F.IsCorepresentable := Iff.rfl
+
 /-- Every corepresentable functor of points `(pointsFunctor R).obj (op A)` is an affine
 `R`-superscheme. -/
 theorem isAffineSuperscheme_pointsFunctor_obj (A : CommSuperAlgCat.{v} R) :
@@ -679,6 +723,7 @@ theorem isAffineSuperscheme_pointsFunctor_obj (A : CommSuperAlgCat.{v} R) :
 
 /-- `pointsFunctor R` is full. -/
 instance instFullPointsFunctor : (pointsFunctor.{v} R).Full := (pointsFunctorFullyFaithful R).full
+
 /-- `pointsFunctor R` is faithful. -/
 instance instFaithfulPointsFunctor : (pointsFunctor.{v} R).Faithful :=
   (pointsFunctorFullyFaithful R).faithful
@@ -688,13 +733,16 @@ instance instFaithfulPointsFunctor : (pointsFunctor.{v} R).Faithful :=
 def homOfPointsNatTrans {A B : CommSuperAlgCat.{v} R}
     (Φ : (pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B)) : B ⟶ A :=
   Φ.app A (𝟙 A)
+
 /-- Definitional unfolding of `homOfPointsNatTrans Φ`. -/
 theorem homOfPointsNatTrans_def {A B : CommSuperAlgCat.{v} R}
     (Φ : (pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B)) :
     homOfPointsNatTrans Φ = Φ.app A (𝟙 A) := rfl
+
 /-- Recovering a morphism from `(pointsFunctor R).map f.op` returns `f`. -/
 @[simp, grind =] theorem homOfPointsNatTrans_map {A B : CommSuperAlgCat.{v} R} (f : B ⟶ A) :
     homOfPointsNatTrans ((pointsFunctor.{v} R).map f.op) = f := Category.comp_id f
+
 /-- Mapping `homOfPointsNatTrans Φ` through `pointsFunctor R` recovers `Φ`. -/
 @[simp, grind =] theorem map_op_homOfPointsNatTrans {A B : CommSuperAlgCat.{v} R}
     (Φ : (pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B)) :
@@ -707,16 +755,20 @@ def pointsNatTransEquiv (A B : CommSuperAlgCat.{v} R) :
     ((pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B)) ≃ (B ⟶ A) :=
   ⟨homOfPointsNatTrans, fun f ↦ (pointsFunctor.{v} R).map f.op,
     map_op_homOfPointsNatTrans, homOfPointsNatTrans_map⟩
+
 /-- Forward evaluation of `pointsNatTransEquiv A B` is `homOfPointsNatTrans`. -/
 @[simp, grind =] theorem pointsNatTransEquiv_apply {A B : CommSuperAlgCat.{v} R}
     (Φ : (pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B)) :
     pointsNatTransEquiv A B Φ = homOfPointsNatTrans Φ := rfl
+
 /-- Inverse evaluation of `pointsNatTransEquiv A B` sends `f` to `(pointsFunctor R).map f.op`. -/
 @[simp, grind =] theorem pointsNatTransEquiv_symm_apply {A B : CommSuperAlgCat.{v} R} (f : B ⟶ A) :
     (pointsNatTransEquiv A B).symm f = (pointsFunctor.{v} R).map f.op := rfl
+
 /-- `homOfPointsNatTrans` sends the identity natural transformation to `𝟙 A`. -/
 @[simp, grind =] theorem homOfPointsNatTrans_id (A : CommSuperAlgCat.{v} R) :
     homOfPointsNatTrans (𝟙 ((pointsFunctor.{v} R).obj (op A))) = 𝟙 A := rfl
+
 /-- `homOfPointsNatTrans` reverses composition of natural transformations. -/
 @[simp, grind =] theorem homOfPointsNatTrans_comp {A B C : CommSuperAlgCat.{v} R}
     (Φ : (pointsFunctor.{v} R).obj (op A) ⟶ (pointsFunctor.{v} R).obj (op B))
@@ -740,9 +792,11 @@ noncomputable def pointsTensorEquiv (A B T : CommSuperAlgCat.{v} R) :
   ⟨fun h ↦ (inl A B ≫ h, inr A B ≫ h), fun fg ↦ desc fg.1 fg.2,
     fun _ ↦ tensorObj_hom_ext (inl_desc _ _) (inr_desc _ _),
     fun fg ↦ Prod.ext (inl_desc fg.1 fg.2) (inr_desc fg.1 fg.2)⟩
+
 /-- Forward evaluation of `pointsTensorEquiv A B T` restricts along `inl A B` and `inr A B`. -/
 @[simp, grind =] theorem pointsTensorEquiv_apply (A B T : CommSuperAlgCat.{v} R)
     (h : tensorObj A B ⟶ T) : pointsTensorEquiv A B T h = (inl A B ≫ h, inr A B ≫ h) := rfl
+
 /-- Inverse evaluation of `pointsTensorEquiv A B T` is `desc fg.1 fg.2`. -/
 @[simp, grind =] theorem pointsTensorEquiv_symm_apply (A B T : CommSuperAlgCat.{v} R)
     (fg : (A ⟶ T) × (B ⟶ T)) : (pointsTensorEquiv A B T).symm fg = desc fg.1 fg.2 := rfl
@@ -752,6 +806,7 @@ noncomputable def pointsTensorEquiv (A B T : CommSuperAlgCat.{v} R) :
 def pointsProdFunctor (A B : CommSuperAlgCat.{v} R) : CommSuperAlgCat.{v} R ⥤ Type v where
   obj T := (A ⟶ T) × (B ⟶ T)
   map u := TypeCat.ofHom fun fg ↦ (fg.1 ≫ u, fg.2 ≫ u)
+
 /-- Natural isomorphism `h^{A \hat{⊗}_R B} ≅ h^A × h^B` of functors `CommSuperAlgCat R ⥤ Type v`. -/
 @[expose]
 noncomputable def pointsTensorNatIso (A B : CommSuperAlgCat.{v} R) :
@@ -855,6 +910,7 @@ def evenUnitsFunctor : CommSuperAlgCat.{v} R ⥤ GrpCat.{v} where
 /-- Object evaluation of `evenUnitsFunctor R` sends `T` to `GrpCat.of (↥(T.grading 0))ˣ`. -/
 @[grind =] theorem evenUnitsFunctor_obj (T : CommSuperAlgCat.{v} R) :
     (evenUnitsFunctor.{v} R).obj T = GrpCat.of (↥(T.grading 0))ˣ := rfl
+
 /-- Morphism action of `evenUnitsFunctor R` maps even units via `f.hom.gradeZeroAlgHom`. -/
 @[simp, grind =] theorem evenUnitsFunctor_map_hom {A B : CommSuperAlgCat.{v} R} (f : A ⟶ B) :
     ((evenUnitsFunctor.{v} R).map f).hom =
@@ -885,6 +941,7 @@ def generalLinearSupergroupFunctor (m n : Type w) [Fintype m] [DecidableEq m]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] (T : CommSuperAlgCat.{max v w} R) :
     (generalLinearSupergroupFunctor.{w, v} R m n).obj T =
       GrpCat.of (Superalgebra.EvenSupermatrix T.grading m n)ˣ := rfl
+
 /-- Morphism action of `generalLinearSupergroupFunctor R m n` maps supermatrix units via
 `EvenSupermatrix.mapGradedAlgHom f.hom`. -/
 @[simp, grind =] theorem generalLinearSupergroupFunctor_map_hom (m n : Type w)

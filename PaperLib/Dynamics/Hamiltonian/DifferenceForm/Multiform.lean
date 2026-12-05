@@ -711,12 +711,19 @@ associated with a triple `(Lqr, Lrp, Lpq)` of plane quad Lagrangians. -/
   | ⟨4, _⟩ => (1, 1, 0) | ⟨5, _⟩ => (0, 1, 1) | ⟨6, _⟩ => (1, 0, 1) | ⟨7, _⟩ => (1, 1, 1)
 
 @[simp] theorem cubeCornerOffset_zero : cubeCornerOffset 0 = (0, 0, 0) := rfl
+
 @[simp] theorem cubeCornerOffset_one : cubeCornerOffset 1 = (1, 0, 0) := rfl
+
 @[simp] theorem cubeCornerOffset_two : cubeCornerOffset 2 = (0, 1, 0) := rfl
+
 @[simp] theorem cubeCornerOffset_three : cubeCornerOffset 3 = (0, 0, 1) := rfl
+
 @[simp] theorem cubeCornerOffset_four : cubeCornerOffset 4 = (1, 1, 0) := rfl
+
 @[simp] theorem cubeCornerOffset_five : cubeCornerOffset 5 = (0, 1, 1) := rfl
+
 @[simp] theorem cubeCornerOffset_six : cubeCornerOffset 6 = (1, 0, 1) := rfl
+
 @[simp] theorem cubeCornerOffset_seven : cubeCornerOffset 7 = (1, 1, 1) := rfl
 
 /-- Extract the 8 corner values of `u : ℤ → ℤ → ℤ → ℝ` on the elementary cube `(l, m, n)`. -/
@@ -731,24 +738,31 @@ associated with a triple `(Lqr, Lrp, Lpq)` of plane quad Lagrangians. -/
 theorem cubeVec3D_zero (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 0 = u l m n := by
   simp only [cubeVec3D_apply, cubeCornerOffset_zero, add_zero]
+
 theorem cubeVec3D_one (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 1 = u (l + 1) m n := by
   simp only [cubeVec3D_apply, cubeCornerOffset_one, add_zero]
+
 theorem cubeVec3D_two (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 2 = u l (m + 1) n := by
   simp only [cubeVec3D_apply, cubeCornerOffset_two, add_zero]
+
 theorem cubeVec3D_three (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 3 = u l m (n + 1) := by
   simp only [cubeVec3D_apply, cubeCornerOffset_three, add_zero]
+
 theorem cubeVec3D_four (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 4 = u (l + 1) (m + 1) n := by
   simp only [cubeVec3D_apply, cubeCornerOffset_four, add_zero]
+
 theorem cubeVec3D_five (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 5 = u l (m + 1) (n + 1) := by
   simp only [cubeVec3D_apply, cubeCornerOffset_five, add_zero]
+
 theorem cubeVec3D_six (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 6 = u (l + 1) m (n + 1) := by
   simp only [cubeVec3D_apply, cubeCornerOffset_six, add_zero]
+
 theorem cubeVec3D_seven (u : ℤ → ℤ → ℤ → ℝ) (l m n : ℤ) :
     cubeVec3D u l m n 7 = u (l + 1) (m + 1) (n + 1) := by
   simp only [cubeVec3D_apply, cubeCornerOffset_seven]

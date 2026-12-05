@@ -58,25 +58,31 @@ theorem unitsMap_surjective_of_ker_le_jacobson {q : C →+* B} (hq : Function.Su
   have := (RingHom.isLocalHom_iff_ker_le_jacobson hq).mpr (Ideal.jacobson_bot (R := C) ▸ hker)
   fun b ↦ let ⟨c, hc⟩ := hq b
     ⟨((isUnit_map_iff q c).mp (hc ▸ b.isUnit)).unit, Units.ext (by simpa using hc)⟩
+
 /-- The subgroup `1 + ker(q) = { u : Cˣ | (u : C) - 1 ∈ RingHom.ker q } ≤ Cˣ`. -/
 def oneAddKerSubgroup (q : C →+* B) : Subgroup Cˣ :=
   (MonoidHom.ker (Units.map q.toMonoidHom)).copy { u : Cˣ | (u : C) - 1 ∈ RingHom.ker q } <| by
     ext u; simp [MonoidHom.mem_ker, Units.ext_iff, RingHom.mem_ker, sub_eq_zero]
+
 /-- Definitional carrier description of `PaperLib.RingHom.oneAddKerSubgroup`. -/
 theorem oneAddKerSubgroup_def (q : C →+* B) :
     (oneAddKerSubgroup q : Set Cˣ) = { u : Cˣ | (u : C) - 1 ∈ RingHom.ker q } := by rfl
+
 /-- A unit `u : Cˣ` lies in `oneAddKerSubgroup q` iff `(u : C) - 1 ∈ RingHom.ker q`. -/
 @[simp, grind =] theorem mem_oneAddKerSubgroup_iff {q : C →+* B} {u : Cˣ} :
     u ∈ oneAddKerSubgroup q ↔ (u : C) - 1 ∈ RingHom.ker q := by rfl
+
 /-- The kernel of `Units.map q.toMonoidHom : Cˣ →* Bˣ` equals `oneAddKerSubgroup q`. -/
 theorem ker_unitsMap_eq_oneAddKerSubgroup (q : C →+* B) :
     MonoidHom.ker (Units.map q.toMonoidHom) = oneAddKerSubgroup q := (Subgroup.copy_eq _ _ _).symm
+
 /-- If `RingHom.ker q ≤ K` and `K ^ N = ⊥`, then `RingHom.ker q ≤ Ideal.jacobson ⊥`. -/
 theorem ker_le_jacobson_of_pow_eq_bot {q : C →+* B} {K : Ideal C} (hker : RingHom.ker q ≤ K)
     {N : ℕ} (hpow : K ^ N = ⊥) : RingHom.ker q ≤ Ideal.jacobson ⊥ :=
   fun _ hx ↦ Ideal.radical_le_jacobson
     (Ideal.mem_radical_iff.mpr ⟨N, Ideal.mem_bot.mpr
       (Ideal.mem_bot.mp (hpow ▸ Ideal.pow_mem_pow (hker hx) N))⟩)
+
 /-- **Divided-power torsion nilpotence bridge**: if `RingHom.ker q ≤ K` for a divided-power ideal
 `(K, hK)` killed by `n ≠ 0`, then `RingHom.ker q ≤ Ideal.jacobson ⊥`. -/
 theorem ker_le_jacobson_of_dividedPowers_nsmul_eq_zero {q : C →+* B} {K : Ideal C}
@@ -98,10 +104,12 @@ noncomputable def logifyMap (hq : β.comp u = (q : C →* B).comp α_C) :
     ((q : C →* B).comp α_C).Logification →* β.Logification :=
   ((((q : C →* B).comp α_C).logifyLiftEquiv (isLogStructure_logify β)).symm
     ⟨β.toLogification.comp u, by rw [← MonoidHom.comp_assoc, logify_comp_toLogification, hq]⟩).1
+
 /-- Evaluating `logifyMap hq` along `(q ∘ α_C).toLogification` recovers `β.toLogification ∘ u`. -/
 @[simp, grind =] theorem logifyMap_toLogification (hq : β.comp u = (q : C →* B).comp α_C)
     (m : M) : logifyMap hq (((q : C →* B).comp α_C).toLogification m) = β.toLogification (u m) :=
   ((q : C →* B).comp α_C).logifyLiftEquiv_symm_toLogification (isLogStructure_logify β) _ m
+
 /-- Evaluating `logifyMap hq` along `(q ∘ α_C).unitsToLogification` recovers
 `β.unitsToLogification`. -/
 @[simp, grind =] theorem logifyMap_unitsToLogification (hq : β.comp u = (q : C →* B).comp α_C)
@@ -114,15 +122,18 @@ noncomputable def logifyMap (hq : β.comp u = (q : C →* B).comp α_C) :
     (by rw [IsLogStructure.map_unitsEquiv_symm]; exact b.isUnit)
     (by rw [logify_unitsToLogification]; exact b.isUnit)
     (by rw [IsLogStructure.map_unitsEquiv_symm, logify_unitsToLogification])
+
 /-- Induced homomorphism `(q ∘ α_C)^a →* N` into a Kato logarithmic target `(B, N, β)`. -/
 noncomputable def strictLogMap (hβ : β.IsLogStructure) (hq : β.comp u = (q : C →* B).comp α_C) :
     ((q : C →* B).comp α_C).Logification →* N :=
   ((((q : C →* B).comp α_C).logifyLiftEquiv hβ).symm ⟨u, hq⟩).1
+
 /-- Evaluating `strictLogMap hβ hq` along `(q ∘ α_C).toLogification` recovers `u m`. -/
 @[simp, grind =] theorem strictLogMap_toLogification (hβ : β.IsLogStructure)
     (hq : β.comp u = (q : C →* B).comp α_C) (m : M) :
     strictLogMap hβ hq (((q : C →* B).comp α_C).toLogification m) = u m :=
   ((q : C →* B).comp α_C).logifyLiftEquiv_symm_toLogification hβ ⟨u, hq⟩ m
+
 /-- Evaluating `strictLogMap hβ hq` along `(q ∘ α_C).unitsToLogification` recovers
 `(hβ.unitsEquiv.symm b : N)`. -/
 @[simp, grind =] theorem strictLogMap_unitsToLogification (hβ : β.IsLogStructure)
@@ -130,17 +141,21 @@ noncomputable def strictLogMap (hβ : β.IsLogStructure) (hq : β.comp u = (q : 
     strictLogMap hβ hq (((q : C →* B).comp α_C).unitsToLogification b) =
       (hβ.unitsEquiv.symm b : N) :=
   ((q : C →* B).comp α_C).logifyLiftEquiv_symm_unitsToLogification hβ ⟨u, hq⟩ b
+
 /-- A morphism `(q, u) : (C, M, α_C) → (B, N, β)` of pre-logarithmic or logarithmic rings is
 *strict* if `β ∘ u = q ∘ α_C` and `logifyMap : (q ∘ α_C)^a →* β^a` is bijective. -/
 @[expose] def IsStrictLogMorphism (α_C : M →* C) (β : N →* B) (q : C →+* B) (u : M →* N) :
     Prop :=
   ∃ hq : β.comp u = (q : C →* B).comp α_C, Function.Bijective (logifyMap hq)
+
 /-- Unfolding characterization of `PaperLib.MonoidHom.IsStrictLogMorphism`. -/
 @[grind =] theorem isStrictLogMorphism_iff : IsStrictLogMorphism α_C β q u ↔
     ∃ hq : β.comp u = (q : C →* B).comp α_C, Function.Bijective (logifyMap hq) := by rfl
+
 /-- Square commutativity `β.comp u = (q : C →* B).comp α_C` of a strict logarithmic morphism. -/
 theorem IsStrictLogMorphism.comp_eq (h : IsStrictLogMorphism α_C β q u) :
     β.comp u = (q : C →* B).comp α_C := h.1
+
 /-- When `(B, N, β)` is a Kato logarithmic ring, `(q, u)` is strict iff `strictLogMap` is
 bijective. -/
 theorem isStrictLogMorphism_iff_bijective_strictLogMap (hβ : β.IsLogStructure) :
@@ -186,8 +201,10 @@ private lemma grothendieck_exists_eq_div_of (x : Algebra.GrothendieckGroup M) :
   exact ⟨a, s, by
     change x = (Localization.monoidOf (⊤ : Submonoid M)) a /
       (Localization.monoidOf (⊤ : Submonoid M)) s; rw [← h, mul_div_cancel_right]⟩
+
 private lemma map_eq_one_of_sub_one_mem_ker {c : C} (h : c - 1 ∈ RingHom.ker q) : q c = 1 := by
   rwa [RingHom.mem_ker, map_sub, map_one, sub_eq_zero] at h
+
 private noncomputable def kerUnitCon (hα : α_C.IsLogStructure) (q : C →+* B) : Con M where
   r m₁ m₂ := ∃ v : Cˣ, (v : C) - 1 ∈ RingHom.ker q ∧ m₂ = (hα.unitsEquiv.symm v : M) * m₁
   iseqv :=
@@ -209,6 +226,7 @@ private noncomputable def kerUnitCon (hα : α_C.IsLogStructure) (q : C →+* B)
       (RingHom.mem_oneAddKerSubgroup_iff.mpr hv₁)
       (RingHom.mem_oneAddKerSubgroup_iff.mpr hv₂), ?_⟩
     rw [map_mul, Units.val_mul]; ac_rfl
+
 private lemma kerUnitQuot_isLogStructure (hα : α_C.IsLogStructure)
     (hq_surj : Function.Surjective q) (hker : RingHom.ker q ≤ Ideal.jacobson ⊥) :
     ((kerUnitCon hα q).lift ((q : C →* B).comp α_C) fun m₁ m₂ ⟨v, hv, hm⟩ ↦ by
@@ -235,6 +253,7 @@ private lemma kerUnitQuot_isLogStructure (hα : α_C.IsLogStructure)
     have hval : (hα.unitsEquiv w : C) * α_C m₁ = α_C m₂ := by
       change α_C (w : M) * α_C m₁ = α_C m₂; rw [← map_mul, hw]
     rw [← map_mul, hval, one_mul, heq]
+
 /-- **Strictness characterization along radical thickenings**: `(q, u)` is strict iff `u` is
 surjective and its fibers are the `(1 + ker q)`-orbits in `M`. -/
 theorem isStrictLogMorphism_iff_surjective_and_eq_iff (hα : α_C.IsLogStructure)
@@ -274,11 +293,13 @@ theorem isStrictLogMorphism_iff_surjective_and_eq_iff (hα : α_C.IsLogStructure
   · intro z₁ z₂ hz; obtain ⟨m₁, rfl⟩ := hθ_surj z₁; obtain ⟨m₂, rfl⟩ := hθ_surj z₂
     rw [hΦ, hΦ, hu_eq] at hz; exact (hθ_eq m₁ m₂).mpr hz
   · intro n; obtain ⟨m, rfl⟩ := hu_surj n; exact ⟨α'.toLogification m, hΦ m⟩
+
 /-- Surjectivity of `u : M →* N` for a strict logarithmic morphism over a radical thickening. -/
 theorem IsStrictLogMorphism.surjective (hα : α_C.IsLogStructure) (hβ : β.IsLogStructure)
     (hq_surj : Function.Surjective q) (hker : RingHom.ker q ≤ Ideal.jacobson ⊥)
     (hstrict : IsStrictLogMorphism α_C β q u) : Function.Surjective u :=
   ((isStrictLogMorphism_iff_surjective_and_eq_iff hα hβ hq_surj hker hstrict.comp_eq).mp hstrict).1
+
 /-- Fiber characterization of `u : M →* N` for a strict logarithmic morphism over a radical
 thickening. -/
 theorem IsStrictLogMorphism.eq_iff_exists_ker_unit (hα : α_C.IsLogStructure)
@@ -288,6 +309,7 @@ theorem IsStrictLogMorphism.eq_iff_exists_ker_unit (hα : α_C.IsLogStructure)
       ∃ v : Cˣ, (v : C) - 1 ∈ RingHom.ker q ∧ m₂ = (hα.unitsEquiv.symm v : M) * m₁ :=
   ((isStrictLogMorphism_iff_surjective_and_eq_iff hα hβ hq_surj hker hstrict.comp_eq).mp hstrict).2
     m₁ m₂
+
 private lemma exists_lift_of_mem_characteristic (hα : α_C.IsLogStructure)
     (hβ : β.IsLogStructure) (hq_surj : Function.Surjective q)
     (hker : RingHom.ker q ≤ Ideal.jacobson ⊥) (hq : β.comp u = (q : C →* B).comp α_C)
@@ -313,6 +335,7 @@ private lemma exists_lift_of_mem_characteristic (hα : α_C.IsLogStructure)
           simpa [IsLogStructure.unitsEquiv_apply] using congrArg Units.val hc)
   exact ⟨hα.unitsEquiv.symm c, by
     rw [map_mul, huw]; exact congrArg Additive.toMul hwAdd⟩
+
 /-- **Automatic exactness of strict logarithmic morphisms** along surjective radical thickenings. -/
 theorem IsStrictLogMorphism.isExactHom (hα : α_C.IsLogStructure) (hβ : β.IsLogStructure)
     (hq_surj : Function.Surjective q) (hker : RingHom.ker q ≤ Ideal.jacobson ⊥)
@@ -331,6 +354,7 @@ theorem IsStrictLogMorphism.isExactHom (hα : α_C.IsLogStructure) (hβ : β.IsL
   apply mul_right_cancel (b := Algebra.GrothendieckGroup.of m₂)
   apply mul_right_cancel (b := Algebra.GrothendieckGroup.of t)
   rw [div_mul_cancel, ← map_mul, ← map_mul, ← map_mul, hv_eq]; ac_rfl
+
 /-- **Characteristic monoid isomorphism**: a strict morphism `(q, u)` of Kato logarithmic rings
 over a surjective radical thickening induces `M̅ ≃+ N̅`. -/
 noncomputable def IsStrictLogMorphism.characteristicEquiv (hα : α_C.IsLogStructure)
@@ -358,6 +382,7 @@ noncomputable def IsStrictLogMorphism.characteristicEquiv (hα : α_C.IsLogStruc
       rw [AddCommMonoid.CharacteristicMonoid.map_toCharacteristic]
       change AddCommMonoid.toCharacteristic (Additive N) (Additive.ofMul (u m)) = _
       rw [hm, ofMul_toMul]⟩⟩
+
 /-- Evaluating `characteristicEquiv` agrees with `CharacteristicMonoid.map u.toAdditive`. -/
 @[simp, grind =] theorem IsStrictLogMorphism.characteristicEquiv_apply (hα : α_C.IsLogStructure)
     (hβ : β.IsLogStructure) (hq_surj : Function.Surjective q)
@@ -365,6 +390,7 @@ noncomputable def IsStrictLogMorphism.characteristicEquiv (hα : α_C.IsLogStruc
     (c : AddCommMonoid.CharacteristicMonoid (Additive M)) :
     hstrict.characteristicEquiv hα hβ hq_surj hker c =
       AddCommMonoid.CharacteristicMonoid.map u.toAdditive c := by rfl
+
 /-- **Integral converse criterion for strictness**: when `M` and `N` are integral, `(q, u)` is
 strict iff `u` is exact and `CharacteristicMonoid.map u.toAdditive` is surjective. -/
 theorem isStrictLogMorphism_iff_isExactHom_and_surjective_characteristic
@@ -442,6 +468,7 @@ structure IsLogDPThickening (hI : DividedPowers I) (hK : DividedPowers K)
   log_comp_base : α_C.comp v₀ = (algebraMap A C).toMonoidHom.comp α₀
   /-- Strictness of `(q, u) : (C, M, α_C) → (B, N, β)`. -/
   isStrict : PaperLib.MonoidHom.IsStrictLogMorphism α_C β q u
+
 /-- Unfolding characterization of `PaperLib.DividedPowers.IsLogDPThickening`. -/
 @[grind =] theorem isLogDPThickening_iff {hI : DividedPowers I} {hK : DividedPowers K}
     {α₀ : M₀ →* A} {α_C : M →* C} {β : N →* B} {q : C →+* B} {v₀ : M₀ →* M} {u : M →* N} :
@@ -455,24 +482,28 @@ structure IsLogDPThickening (hI : DividedPowers I) (hK : DividedPowers K)
         PaperLib.MonoidHom.IsStrictLogMorphism α_C β q u :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7, h.8, h.9, h.10⟩,
    fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ ↦ ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩⟩
+
 /-- Every `IsLogDPThickening` makes `RingHom.ker q` a sub-divided-power ideal of `(K, hK)`. -/
 theorem IsLogDPThickening.isSubDPIdeal_ker {hI : DividedPowers I} {hK : DividedPowers K}
     {α₀ : M₀ →* A} {α_C : M →* C} {β : N →* B} {q : C →+* B} {v₀ : M₀ →* M} {u : M →* N}
     (h : IsLogDPThickening hI hK α₀ α_C β q v₀ u) : hK.IsSubDPIdeal (RingHom.ker q) where
   isSubideal := h.ker_le
   dpow_mem _ hn _ hx := h.dpow_mem_ker (Nat.one_le_iff_ne_zero.mpr hn) hx
+
 /-- Induced divided-power structure on `RingHom.ker q` for any `IsLogDPThickening`. -/
 noncomputable def IsLogDPThickening.kerDividedPowers {hI : DividedPowers I}
     {hK : DividedPowers K} {α₀ : M₀ →* A} {α_C : M →* C} {β : N →* B} {q : C →+* B}
     {v₀ : M₀ →* M} {u : M →* N} (h : IsLogDPThickening hI hK α₀ α_C β q v₀ u) :
     DividedPowers (RingHom.ker q) := by
   classical exact h.isSubDPIdeal_ker.dividedPowers
+
 /-- Automatic exactness `u.IsExactHom` of every logarithmic divided-power thickening. -/
 theorem IsLogDPThickening.isExactHom {hI : DividedPowers I} {hK : DividedPowers K} {α₀ : M₀ →* A}
     {α_C : M →* C} {β : N →* B} {q : C →+* B} {v₀ : M₀ →* M} {u : M →* N}
     (h : IsLogDPThickening hI hK α₀ α_C β q v₀ u) : u.IsExactHom :=
   h.isStrict.isExactHom h.isLogStructure_source h.isLogStructure_target
     h.surjective h.ker_le_jacobson
+
 /-- Characteristic monoid isomorphism `M̅ ≃+ N̅` induced by `IsLogDPThickening`. -/
 noncomputable def IsLogDPThickening.characteristicEquiv {hI : DividedPowers I}
     {hK : DividedPowers K} {α₀ : M₀ →* A} {α_C : M →* C} {β : N →* B} {q : C →+* B}
@@ -517,10 +548,12 @@ variable (A) in
   ⟨DPMorphism.id hK, MonoidHom.id M, RingHom.id_comp _, RingHom.comp_id _,
     (MonoidHom.comp_id _).trans (MonoidHom.id_comp _).symm, MonoidHom.id_comp _,
     MonoidHom.comp_id _⟩
+
 variable (A) in
 /-- The underlying divided-power morphism of `LogDPThickeningHom.id` is `DPMorphism.id`. -/
 @[simp, grind =] theorem id_toDPMorphism (hK : DividedPowers K) (α_C : M →* C) (q : C →+* B)
     (v₀ : M₀ →* M) (u : M →* N) : (id A hK α_C q v₀ u).toDPMorphism = DPMorphism.id hK := rfl
+
 variable (A) in
 /-- The underlying monoid homomorphism of `LogDPThickeningHom.id` is `MonoidHom.id`. -/
 @[simp, grind =] theorem id_monoidHom (hK : DividedPowers K) (α_C : M →* C) (q : C →+* B)
@@ -544,19 +577,23 @@ variable {hK : DividedPowers K} {hK' : DividedPowers K'} {hK'' : DividedPowers K
       DPMorphism.comp_toRingHom, ← MonoidHom.comp_assoc]; rfl
   baseMonoid_comp := by rw [MonoidHom.comp_assoc, f.baseMonoid_comp, g.baseMonoid_comp]
   targetMonoid_comp := by rw [← MonoidHom.comp_assoc, g.targetMonoid_comp, f.targetMonoid_comp]
+
 /-- The underlying divided-power morphism of `g.comp f` is `g.toDPMorphism.comp f.toDPMorphism`. -/
 @[simp, grind =] theorem comp_toDPMorphism
     (g : LogDPThickeningHom A hK' hK'' α_C' α_C'' q' q'' v₀' v₀'' u' u'')
     (f : LogDPThickeningHom A hK hK' α_C α_C' q q' v₀ v₀' u u') :
     (g.comp f).toDPMorphism = g.toDPMorphism.comp f.toDPMorphism := rfl
+
 /-- The underlying monoid homomorphism of `g.comp f` is `g.monoidHom.comp f.monoidHom`. -/
 @[simp, grind =] theorem comp_monoidHom
     (g : LogDPThickeningHom A hK' hK'' α_C' α_C'' q' q'' v₀' v₀'' u' u'')
     (f : LogDPThickeningHom A hK hK' α_C α_C' q q' v₀ v₀' u u') :
     (g.comp f).monoidHom = g.monoidHom.comp f.monoidHom := rfl
+
 /-- Right identity law for composition of `LogDPThickeningHom`. -/
 @[simp] theorem comp_id (f : LogDPThickeningHom A hK hK' α_C α_C' q q' v₀ v₀' u u') :
     f.comp (id A hK α_C q v₀ u) = f := by ext <;> rfl
+
 /-- Left identity law for composition of `LogDPThickeningHom`. -/
 @[simp] theorem id_comp (f : LogDPThickeningHom A hK hK' α_C α_C' q q' v₀ v₀' u u') :
     (id A hK' α_C' q' v₀' u').comp f = f := by ext <;> rfl

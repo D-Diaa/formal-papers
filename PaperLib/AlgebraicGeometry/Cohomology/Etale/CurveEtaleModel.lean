@@ -44,6 +44,7 @@ abbrev TruncatedJetRing (R : Type u) [CommRing R] (m : ℕ) :=
 @[expose] def truncatedJetMk (R : Type u) [CommRing R] (m : ℕ) :
     Polynomial R →+* TruncatedJetRing R m :=
   Ideal.Quotient.mk (Ideal.span ({(Polynomial.X : Polynomial R) ^ m} : Set (Polynomial R)))
+
 private lemma jet_coeff_eq_zero_of_mem {R : Type u} [CommRing R] {m j : ℕ} (hj : j < m)
     {p : Polynomial R}
     (hp : p ∈ Ideal.span ({(Polynomial.X : Polynomial R) ^ m} : Set (Polynomial R))) :
@@ -84,6 +85,7 @@ private lemma jet_coeff_eq_zero_of_mem {R : Type u} [CommRing R] {m j : ℕ} (hj
 @[simp] theorem truncatedJetProj0_mk {R : Type u} [CommRing R] (m : ℕ) (hm : 0 < m)
     (p : Polynomial R) : truncatedJetProj0 m hm (truncatedJetMk R m p) = p.eval 0 := by
   simp [truncatedJetProj0, truncatedJetMk]
+
 private lemma truncatedJetProj0_surjective {R : Type u} [CommRing R] (m : ℕ) (hm : 0 < m) :
     Function.Surjective (truncatedJetProj0 (R := R) m hm) := fun r ↦
   ⟨truncatedJetMk R m (Polynomial.C r), by rw [truncatedJetProj0_mk, Polynomial.eval_C]⟩
@@ -131,6 +133,7 @@ theorem truncatedJetCoeff_map {R S : Type u} [CommRing R] [CommRing S] (φ : R �
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
   change (p.map φ).coeff j = φ (p.coeff j)
   exact Polynomial.coeff_map φ j
+
 /-- Taylor-shift homomorphism `R[ε]/(ε^{n+2}) →+* (R[η]/(η²))[ε]/(ε^{n+1})`. -/
 @[expose] def truncatedJetShift {R : Type u} [CommRing R] (n : ℕ) :
     TruncatedJetRing R (n + 2) →+* TruncatedJetRing (TruncatedJetRing R 2) (n + 1) :=
@@ -356,6 +359,7 @@ theorem iteratedTensorLift_in {Ω A B : Type u} [CommRing Ω] [CommRing A] [Alge
       exact (Algebra.TensorProduct.lift_tmul (iteratedTensorLift fun j : Fin k ↦ f j.castSucc)
         (f (Fin.last k)) (fun _ _ ↦ Commute.all _ _) (iteratedTensorIn j a) (1 : A)).trans
         (by rw [map_one, mul_one, iteratedTensorLift_in])
+
 private lemma etale_tensorMap_left {Ω R S T : Type u} [Field Ω] [CommRing R] [CommRing S]
     [CommRing T] [Algebra Ω R] [Algebra Ω S] [Algebra Ω T] [Algebra R S] [IsScalarTower Ω R S]
     [Algebra.Etale R S] :
@@ -410,6 +414,7 @@ private lemma etale_tensorMap_left {Ω R S T : Type u} [Field Ω] [CommRing R] [
         simp only [fwd, Algebra.TensorProduct.lift_tmul, map_one, mul_one]; rfl }
   have _ : Algebra.Etale (R ⊗[Ω] T) (S ⊗[Ω] T) := Algebra.Etale.of_equiv eL
   exact RingHom.etale_algebraMap.mpr inferInstance
+
 private lemma etale_tensorMap_right {Ω R S T : Type u} [Field Ω] [CommRing R] [CommRing S]
     [CommRing T] [Algebra Ω R] [Algebra Ω S] [Algebra Ω T] [Algebra R S] [IsScalarTower Ω R S]
     [Algebra.Etale R S] :
@@ -683,6 +688,7 @@ theorem ord_sub_eq_one_of_etale {Ω F A : Type u} [Field Ω] [IsAlgClosed Ω] [F
     fun h ↦ hnot2 ((P.mem_filtration_iff_le_ord hsub_ne).mpr h)
   change P.ord (t - algebraMap Ω F a) = 1
   omega
+
 /-- Evaluation of a polynomial at a place has valuation `1` when nonzero on the residue value. -/
 theorem valuation_aeval_eq_one_of_eval_ne_zero {Ω F : Type u} [Field Ω] [IsAlgClosed Ω]
     [Field F] [Algebra Ω F] (hF : IsFunctionField Ω F) (P : Place Ω F) {t : F}
@@ -758,6 +764,7 @@ private lemma smooth_of_dedekindDomain_finiteType {Ω Rt : Type u} [Field Ω] [P
     exact IsRegularLocalRing.of_ringEquiv e
   have hf : Smooth f := Scheme.Hom.smooth_of_isRegularLocalRing_stalk f
   exact RingHom.smooth_algebraMap.mp ((HasRingHomProperty.Spec_iff (P := @Smooth)).mp hf)
+
 /-- Localizing a domain away from a nonzero element preserves its fraction field. -/
 theorem isFractionRing_away {R F : Type u} [CommRing R] [IsDomain R] [Field F] [Algebra R F]
     [IsFractionRing R F] (x : R) (hx : x ≠ 0) :
@@ -801,6 +808,7 @@ theorem isFractionRing_away {R F : Type u} [CommRing R] [IsDomain R] [Field F] [
     have hu1 : IsUnit (algebraMap R A s₁.1) := IsLocalization.map_units A s₁
     have hu2 : IsUnit (algebraMap R A s₂.1) := IsLocalization.map_units A s₂
     exact hu1.mul_right_cancel (hu2.mul_right_cancel (by linear_combination heqA))
+
 private lemma exists_etale_away_of_dedekind {Ω F Rt : Type u} [Field Ω] [IsAlgClosed Ω] [Field F]
     [Algebra Ω F] [CommRing Rt] [IsDedekindDomain Rt] [Algebra Ω Rt] [Algebra.FiniteType Ω Rt]
     [Algebra Rt F] [IsScalarTower Ω Rt F] [IsFractionRing Rt F]

@@ -571,30 +571,37 @@ theorem hessianMat_signFlipTransform {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1
 theorem convexOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     ConvexOn ℝ (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ ConvexOn ℝ D φ := by
   rw [signFlipTransform_def]; exact convexOn_comp_lie_iff (signFlipLIE hε)
+
 theorem strictConvexOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     StrictConvexOn ℝ (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ StrictConvexOn ℝ D φ := by
   rw [signFlipTransform_def]; exact strictConvexOn_comp_lie_iff (signFlipLIE hε)
+
 theorem concaveOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     ConcaveOn ℝ (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ ConcaveOn ℝ D φ := by
   rw [← neg_convexOn_iff, ← neg_convexOn_iff, signFlipTransform_def]
   exact convexOn_comp_lie_iff (signFlipLIE hε) (φ := -φ)
+
 theorem strictConcaveOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     StrictConcaveOn ℝ (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ StrictConcaveOn ℝ D φ := by
   rw [← neg_strictConvexOn_iff, ← neg_strictConvexOn_iff, signFlipTransform_def]
   exact strictConvexOn_comp_lie_iff (signFlipLIE hε) (φ := -φ)
+
 theorem isPosConvexOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsPosConvexOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ IsPosConvexOn D φ := by
   rw [signFlipTransform_def]; exact isPosConvexOn_comp_lie_iff (signFlipLIE hε)
+
 theorem isNegConcaveOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsNegConcaveOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ IsNegConcaveOn D φ := by
   rw [isNegConcaveOn_iff_isPosConvexOn_neg, isNegConcaveOn_iff_isPosConvexOn_neg,
     signFlipTransform_def]
   exact isPosConvexOn_comp_lie_iff (signFlipLIE hε) (φ := -φ)
+
 theorem isPosSemidefHessianOn_signFlipTransform_iff {ε : Fin m → ℝ}
     (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsPosSemidefHessianOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔
       IsPosSemidefHessianOn D φ := by
   rw [signFlipTransform_def]; exact isPosSemidefHessianOn_comp_lie_iff (signFlipLIE hε)
+
 theorem isNegSemidefHessianOn_signFlipTransform_iff {ε : Fin m → ℝ}
     (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsNegSemidefHessianOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔
@@ -602,9 +609,11 @@ theorem isNegSemidefHessianOn_signFlipTransform_iff {ε : Fin m → ℝ}
   rw [isNegSemidefHessianOn_iff_isPosSemidefHessianOn_neg,
     isNegSemidefHessianOn_iff_isPosSemidefHessianOn_neg, signFlipTransform_def]
   exact isPosSemidefHessianOn_comp_lie_iff (signFlipLIE hε) (φ := -φ)
+
 theorem isUnifPosConvexOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsUnifPosConvexOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔ IsUnifPosConvexOn D φ := by
   rw [signFlipTransform_def]; exact isUnifPosConvexOn_comp_lie_iff (signFlipLIE hε)
+
 theorem isUnifNegConcaveOn_signFlipTransform_iff {ε : Fin m → ℝ} (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     IsUnifNegConcaveOn (signFlipCoord ε ⁻¹' D) (signFlipTransform ε φ) ↔
       IsUnifNegConcaveOn D φ := by
@@ -691,38 +700,47 @@ theorem hessianMat_permFunTransform (σ : Equiv.Perm (Fin m))
 theorem convexOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     ConvexOn ℝ (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ ConvexOn ℝ D φ := by
   rw [permFunTransform_def]; exact convexOn_comp_lie_iff (permLIE σ)
+
 theorem strictConvexOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     StrictConvexOn ℝ (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ StrictConvexOn ℝ D φ := by
   rw [permFunTransform_def]; exact strictConvexOn_comp_lie_iff (permLIE σ)
+
 theorem concaveOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     ConcaveOn ℝ (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ ConcaveOn ℝ D φ := by
   rw [← neg_convexOn_iff, ← neg_convexOn_iff, permFunTransform_def]
   exact convexOn_comp_lie_iff (permLIE σ) (φ := -φ)
+
 theorem strictConcaveOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     StrictConcaveOn ℝ (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ StrictConcaveOn ℝ D φ := by
   rw [← neg_strictConvexOn_iff, ← neg_strictConvexOn_iff, permFunTransform_def]
   exact strictConvexOn_comp_lie_iff (permLIE σ) (φ := -φ)
+
 theorem isPosConvexOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsPosConvexOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ IsPosConvexOn D φ := by
   rw [permFunTransform_def]; exact isPosConvexOn_comp_lie_iff (permLIE σ)
+
 theorem isNegConcaveOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsNegConcaveOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ IsNegConcaveOn D φ := by
   rw [isNegConcaveOn_iff_isPosConvexOn_neg, isNegConcaveOn_iff_isPosConvexOn_neg,
     permFunTransform_def]
   exact isPosConvexOn_comp_lie_iff (permLIE σ) (φ := -φ)
+
 theorem isPosSemidefHessianOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsPosSemidefHessianOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔
       IsPosSemidefHessianOn D φ := by
   rw [permFunTransform_def]; exact isPosSemidefHessianOn_comp_lie_iff (permLIE σ)
+
 theorem isNegSemidefHessianOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsNegSemidefHessianOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔
       IsNegSemidefHessianOn D φ := by
   rw [isNegSemidefHessianOn_iff_isPosSemidefHessianOn_neg,
     isNegSemidefHessianOn_iff_isPosSemidefHessianOn_neg, permFunTransform_def]
   exact isPosSemidefHessianOn_comp_lie_iff (permLIE σ) (φ := -φ)
+
 theorem isUnifPosConvexOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsUnifPosConvexOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ IsUnifPosConvexOn D φ := by
   rw [permFunTransform_def]; exact isUnifPosConvexOn_comp_lie_iff (permLIE σ)
+
 theorem isUnifNegConcaveOn_permFunTransform_iff (σ : Equiv.Perm (Fin m)) :
     IsUnifNegConcaveOn (permCoord σ ⁻¹' D) (permFunTransform σ φ) ↔ IsUnifNegConcaveOn D φ := by
   rw [isUnifNegConcaveOn_def, isUnifNegConcaveOn_def, permFunTransform_def]

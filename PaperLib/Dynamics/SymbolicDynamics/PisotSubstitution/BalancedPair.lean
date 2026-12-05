@@ -68,8 +68,10 @@ variable {α : Type*}
 and have the same abelianization (letter-count vector). -/
 def IsBalancedPair [DecidableEq α] (p : List α × List α) : Prop :=
   p.1 ≠ [] ∧ p.2 ≠ [] ∧ ∀ a : α, p.1.count a = p.2.count a
+
 theorem isBalancedPair_def [DecidableEq α] (p : List α × List α) :
     IsBalancedPair p = (p.1 ≠ [] ∧ p.2 ≠ [] ∧ ∀ a : α, p.1.count a = p.2.count a) := rfl
+
 @[simp, grind =] theorem isBalancedPair_iff [DecidableEq α] {p : List α × List α} :
     IsBalancedPair p ↔ p.1 ≠ [] ∧ p.2 ≠ [] ∧ ∀ a : α, p.1.count a = p.2.count a := Iff.rfl
 
@@ -133,11 +135,13 @@ def IsIrreducibleBalancedPair [DecidableEq α] (p : List α × List α) : Prop :
   IsBalancedPair p ∧
     ∀ q₁ q₂ : List α × List α, IsBalancedPair q₁ → IsBalancedPair q₂ →
       (q₁.1 ++ q₂.1, q₁.2 ++ q₂.2) ≠ p
+
 theorem isIrreducibleBalancedPair_def [DecidableEq α] (p : List α × List α) :
     IsIrreducibleBalancedPair p =
       (IsBalancedPair p ∧
         ∀ q₁ q₂ : List α × List α, IsBalancedPair q₁ → IsBalancedPair q₂ →
           (q₁.1 ++ q₂.1, q₁.2 ++ q₂.2) ≠ p) := rfl
+
 @[simp, grind =] theorem isIrreducibleBalancedPair_iff [DecidableEq α] {p : List α × List α} :
     IsIrreducibleBalancedPair p ↔
       IsBalancedPair p ∧
@@ -172,8 +176,10 @@ theorem isIrreducibleBalancedPair_iff_no_proper_prefix [DecidableEq α] {p : Lis
 
 /-- A pair `p : List α × List α` is a *coincidence* if `p = ([a], [a])` for some letter `a : α`. -/
 def IsCoincidence (p : List α × List α) : Prop := ∃ a : α, p = ([a], [a])
+
 theorem isCoincidence_def (p : List α × List α) :
     IsCoincidence p = ∃ a : α, p = ([a], [a]) := rfl
+
 @[simp, grind =] theorem isCoincidence_iff {p : List α × List α} :
     IsCoincidence p ↔ ∃ a : α, p = ([a], [a]) := Iff.rfl
 
@@ -204,8 +210,10 @@ theorem isCoincidence_iff_isBalancedPair_length_one [DecidableEq α] {p : List �
 /-- An irreducible balanced pair that is not a coincidence is a *mismatch*. -/
 def IsMismatch [DecidableEq α] (p : List α × List α) : Prop :=
   IsIrreducibleBalancedPair p ∧ ¬ IsCoincidence p
+
 theorem isMismatch_def [DecidableEq α] (p : List α × List α) :
     IsMismatch p = (IsIrreducibleBalancedPair p ∧ ¬ IsCoincidence p) := rfl
+
 @[simp, grind =] theorem isMismatch_iff [DecidableEq α] {p : List α × List α} :
     IsMismatch p ↔ IsIrreducibleBalancedPair p ∧ ¬ IsCoincidence p := Iff.rfl
 
@@ -231,6 +239,7 @@ def firstBalancedCut (p : List α × List α) : ℕ :=
       (fun k ↦ decide (IsBalancedPair (p.1.take k, p.2.take k))) with
   | some k => k
   | none => p.1.length
+
 theorem firstBalancedCut_def (p : List α × List α) :
     firstBalancedCut p =
       match (List.range' 1 p.1.length).find?
@@ -299,6 +308,7 @@ def decomposeBalancedPairAux : ℕ → List α × List α → List (List α × L
 irreducible balanced pairs (returning `[]` when `¬ IsBalancedPair p`). -/
 def decomposeBalancedPair (p : List α × List α) : List (List α × List α) :=
   decomposeBalancedPairAux p.1.length p
+
 theorem decomposeBalancedPair_def (p : List α × List α) :
     decomposeBalancedPair p = decomposeBalancedPairAux p.1.length p := rfl
 
@@ -457,10 +467,13 @@ variable {α : Type*}
 /-- Componentwise action of a substitution `φ : α → List α` on pairs of words. -/
 def mapPair (φ : α → List α) (p : List α × List α) : List α × List α :=
   (applyWord φ p.1, applyWord φ p.2)
+
 theorem mapPair_def (φ : α → List α) (p : List α × List α) :
     mapPair φ p = (applyWord φ p.1, applyWord φ p.2) := rfl
+
 @[simp, grind =] theorem mapPair_fst (φ : α → List α) (p : List α × List α) :
     (mapPair φ p).1 = applyWord φ p.1 := rfl
+
 @[simp, grind =] theorem mapPair_snd (φ : α → List α) (p : List α × List α) :
     (mapPair φ p).2 = applyWord φ p.2 := rfl
 
@@ -485,6 +498,7 @@ variable [Fintype α] [DecidableEq α]
 `decomposeBalancedPair (mapPair φ p)`. -/
 def balancedLift (φ : α → List α) (p : List α × List α) : List (List α × List α) :=
   decomposeBalancedPair (mapPair φ p)
+
 theorem balancedLift_def (φ : α → List α) (p : List α × List α) :
     balancedLift φ p = decomposeBalancedPair (mapPair φ p) := rfl
 
@@ -572,9 +586,11 @@ theorem applyWord_balancedLift_iterate_decomposeBalancedPair {φ : α → List �
 balanced pair and every factor in `balancedLift φ p` belongs to `Γ`. -/
 def IsBalancedPairClosed (φ : α → List α) (Γ : Finset (List α × List α)) : Prop :=
   (∀ p ∈ Γ, IsIrreducibleBalancedPair p) ∧ ∀ p ∈ Γ, ∀ q ∈ balancedLift φ p, q ∈ Γ
+
 theorem isBalancedPairClosed_def (φ : α → List α) (Γ : Finset (List α × List α)) :
     IsBalancedPairClosed φ Γ =
       ((∀ p ∈ Γ, IsIrreducibleBalancedPair p) ∧ ∀ p ∈ Γ, ∀ q ∈ balancedLift φ p, q ∈ Γ) := rfl
+
 @[simp, grind =] theorem isBalancedPairClosed_iff {φ : α → List α}
     {Γ : Finset (List α × List α)} :
     IsBalancedPairClosed φ Γ ↔
@@ -598,10 +614,12 @@ contains a coincidence. -/
 def SatisfiesCoincidenceCondition (φ : α → List α) (Γ : Finset (List α × List α)) : Prop :=
   IsBalancedPairClosed φ Γ ∧
     ∀ p ∈ Γ, ∃ k : ℕ, ∃ q ∈ (applyWord (balancedLift φ))^[k] [p], IsCoincidence q
+
 theorem satisfiesCoincidenceCondition_def (φ : α → List α) (Γ : Finset (List α × List α)) :
     SatisfiesCoincidenceCondition φ Γ =
       (IsBalancedPairClosed φ Γ ∧
         ∀ p ∈ Γ, ∃ k : ℕ, ∃ q ∈ (applyWord (balancedLift φ))^[k] [p], IsCoincidence q) := rfl
+
 @[simp, grind =] theorem satisfiesCoincidenceCondition_iff {φ : α → List α}
     {Γ : Finset (List α × List α)} :
     SatisfiesCoincidenceCondition φ Γ ↔
@@ -614,8 +632,10 @@ end Lift
 `InfiniteWord.infSlice u 0 x.length = x`. -/
 def IsNonemptyPrefix (x : List α) (u : ℕ → α) : Prop :=
   x ≠ [] ∧ InfiniteWord.infSlice u 0 x.length = x
+
 theorem isNonemptyPrefix_def (x : List α) (u : ℕ → α) :
     IsNonemptyPrefix x u = (x ≠ [] ∧ InfiniteWord.infSlice u 0 x.length = x) := rfl
+
 @[simp, grind =] theorem isNonemptyPrefix_iff {x : List α} {u : ℕ → α} :
     IsNonemptyPrefix x u ↔ x ≠ [] ∧ InfiniteWord.infSlice u 0 x.length = x := Iff.rfl
 
@@ -624,10 +644,12 @@ theorem isNonemptyPrefix_def (x : List α) (u : ℕ → α) :
 def IsConsecutiveOccurrence (u : ℕ → α) (x : List α) (i j : ℕ) : Prop :=
   i < j ∧ InfiniteWord.infSlice u i x.length = x ∧ InfiniteWord.infSlice u j x.length = x ∧
     ∀ k : ℕ, i < k → k < j → InfiniteWord.infSlice u k x.length ≠ x
+
 theorem isConsecutiveOccurrence_def (u : ℕ → α) (x : List α) (i j : ℕ) :
     IsConsecutiveOccurrence u x i j =
       (i < j ∧ InfiniteWord.infSlice u i x.length = x ∧ InfiniteWord.infSlice u j x.length = x ∧
         ∀ k : ℕ, i < k → k < j → InfiniteWord.infSlice u k x.length ≠ x) := rfl
+
 @[simp, grind =] theorem isConsecutiveOccurrence_iff {u : ℕ → α} {x : List α} {i j : ℕ} :
     IsConsecutiveOccurrence u x i j ↔
       i < j ∧ InfiniteWord.infSlice u i x.length = x ∧ InfiniteWord.infSlice u j x.length = x ∧
@@ -651,11 +673,13 @@ when disjoint, and still balanced via `w ++ x = x ++ w'` when `x` self-overlaps)
 def returnBalancedPairs (u : ℕ → α) (x : List α) : Set (List α × List α) :=
   {p | ∃ i j : ℕ, IsConsecutiveOccurrence u x i j ∧
     p = (InfiniteWord.infSlice u i (j - i), InfiniteWord.infSlice u (i + x.length) (j - i))}
+
 theorem returnBalancedPairs_def (u : ℕ → α) (x : List α) :
     returnBalancedPairs u x =
       {p | ∃ i j : ℕ, IsConsecutiveOccurrence u x i j ∧
         p = (InfiniteWord.infSlice u i (j - i), InfiniteWord.infSlice u (i + x.length) (j - i))} :=
   rfl
+
 @[simp, grind =] theorem mem_returnBalancedPairs_iff {u : ℕ → α} {x : List α}
     {p : List α × List α} :
     p ∈ returnBalancedPairs u x ↔
@@ -701,6 +725,7 @@ def TerminatesWithCoincidence [Fintype α] [DecidableEq α] (φ : α → List α
     ∃ Γ : Finset (List α × List α),
       SatisfiesCoincidenceCondition φ Γ ∧
         ∀ p ∈ returnBalancedPairs u x, ∀ q ∈ decomposeBalancedPair p, q ∈ Γ
+
 theorem terminatesWithCoincidence_def [Fintype α] [DecidableEq α] (φ : α → List α) (u : ℕ → α)
     (x : List α) :
     TerminatesWithCoincidence φ u x =
@@ -708,6 +733,7 @@ theorem terminatesWithCoincidence_def [Fintype α] [DecidableEq α] (φ : α →
         ∃ Γ : Finset (List α × List α),
           SatisfiesCoincidenceCondition φ Γ ∧
             ∀ p ∈ returnBalancedPairs u x, ∀ q ∈ decomposeBalancedPair p, q ∈ Γ) := rfl
+
 @[simp, grind =] theorem terminatesWithCoincidence_iff [Fintype α] [DecidableEq α] {φ : α → List α}
     {u : ℕ → α} {x : List α} :
     TerminatesWithCoincidence φ u x ↔
@@ -737,9 +763,11 @@ coincidences `([b], [b])` where `b` occurs in some `φ a`. -/
 def trivialCoincidenceFinset {α : Type*} [Fintype α] [DecidableEq α] (φ : α → List α) :
     Finset (List α × List α) :=
   Finset.univ.biUnion fun a : α ↦ (φ a).toFinset.image fun b ↦ ([b], [b])
+
 theorem trivialCoincidenceFinset_def {α : Type*} [Fintype α] [DecidableEq α] (φ : α → List α) :
     trivialCoincidenceFinset φ =
       Finset.univ.biUnion fun a : α ↦ (φ a).toFinset.image fun b ↦ ([b], [b]) := rfl
+
 @[simp, grind =] theorem mem_trivialCoincidenceFinset_iff {α : Type*} [Fintype α] [DecidableEq α]
     {φ : α → List α} {p : List α × List α} :
     p ∈ trivialCoincidenceFinset φ ↔ ∃ a b : α, b ∈ φ a ∧ p = ([b], [b]) := by
@@ -854,6 +882,7 @@ private lemma fibonacciFixedPoint_no_adj_one (k : ℕ) :
 `{([0], [0]), ([1], [1]), ([0, 1], [1, 0]), ([1, 0], [0, 1])}`. -/
 def fibonacciBalancedPairs : Finset (List (Fin 2) × List (Fin 2)) :=
   {([0], [0]), ([1], [1]), ([0, 1], [1, 0]), ([1, 0], [0, 1])}
+
 theorem fibonacciBalancedPairs_def :
     fibonacciBalancedPairs = {([0], [0]), ([1], [1]), ([0, 1], [1, 0]), ([1, 0], [0, 1])} := rfl
 

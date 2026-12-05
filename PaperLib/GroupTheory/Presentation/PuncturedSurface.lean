@@ -581,9 +581,12 @@ end PuncturedSurfaceGroup
 section NonAbelianWitnesses
 
 private def permHandleA : Fin 1 → Equiv.Perm (Fin 3) := fun _ ↦ Equiv.swap 0 1
+
 private def permHandleB : Fin 1 → Equiv.Perm (Fin 3) := fun _ ↦ Equiv.swap 1 2
+
 private def permBoundarySigma : Fin 1 → Equiv.Perm (Fin 3) :=
   fun _ ↦ Equiv.swap 0 1 * Equiv.swap 1 2 * (Equiv.swap 0 1)⁻¹ * (Equiv.swap 1 2)⁻¹
+
 private def permInteriorTau : Fin 1 → Equiv.Perm (Fin 3) :=
   fun _ ↦ Equiv.swap 0 1 * Equiv.swap 1 2 * (Equiv.swap 0 1)⁻¹ * (Equiv.swap 1 2)⁻¹
 
@@ -858,6 +861,7 @@ def freeBasisIndexEquiv :
     (Equiv.sumCongr (Equiv.refl (Fin g)) finSumFinEquiv)).trans <|
   (Equiv.sumCongr (Equiv.refl (Fin g)) finSumFinEquiv).trans <|
   finSumFinEquiv.trans <| finCongr (by rw [puncturedSurfaceFreeRank_def]; omega)
+
 /-- Definitional unfolding of `PaperLib.PresentedGroup.freeBasisIndexEquiv`. -/
 lemma freeBasisIndexEquiv_def : freeBasisIndexEquiv g n₀ m =
     ((Equiv.sumCongr (Equiv.refl (Fin g))

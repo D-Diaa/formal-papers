@@ -810,11 +810,15 @@ private structure Abelian3 where
   eCoeff : ℝ
 
 private instance instZeroAbelian3 : Zero Abelian3 := ⟨⟨0, 0, 0⟩⟩
+
 private instance instAddAbelian3 : Add Abelian3 :=
   ⟨fun a b ↦ ⟨a.1 + b.1, a.2 + b.2, a.3 + b.3⟩⟩
+
 private instance instNegAbelian3 : Neg Abelian3 := ⟨fun a ↦ ⟨-a.1, -a.2, -a.3⟩⟩
+
 private instance instSubAbelian3 : Sub Abelian3 :=
   ⟨fun a b ↦ ⟨a.1 - b.1, a.2 - b.2, a.3 - b.3⟩⟩
+
 private instance instSMulRealAbelian3 : SMul ℝ Abelian3 :=
   ⟨fun c a ↦ ⟨c * a.1, c * a.2, c * a.3⟩⟩
 

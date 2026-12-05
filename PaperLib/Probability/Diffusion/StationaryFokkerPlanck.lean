@@ -71,9 +71,12 @@ noncomputable def probabilityCurrent (b a p : ℝ → ℝ) (x : ℝ) : ℝ :=
 
 lemma probabilityCurrent_def (b a p : ℝ → ℝ) :
     probabilityCurrent b a p = fun x ↦ b x * p x - (1 / 2 : ℝ) * deriv (fun y ↦ a y * p y) x := rfl
+
 @[simp, grind =] lemma probabilityCurrent_apply (b a p : ℝ → ℝ) (x : ℝ) :
     probabilityCurrent b a p x = b x * p x - (1 / 2 : ℝ) * deriv (fun y ↦ a y * p y) x := rfl
+
 @[simp] lemma probabilityCurrent_zero (b a : ℝ → ℝ) : probabilityCurrent b a 0 = 0 := by ext x; simp
+
 @[simp] lemma probabilityCurrent_zero_zero (p : ℝ → ℝ) : probabilityCurrent 0 0 p = 0 := by
   ext x; simp
 
@@ -122,11 +125,14 @@ lemma fokkerPlanckAdjoint_def (b a p : ℝ → ℝ) :
     fokkerPlanckAdjoint b a p =
       fun x ↦ -deriv (fun y ↦ b y * p y) x + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ a y * p y)) x :=
   rfl
+
 @[simp, grind =] lemma fokkerPlanckAdjoint_apply (b a p : ℝ → ℝ) (x : ℝ) :
     fokkerPlanckAdjoint b a p x =
       -deriv (fun y ↦ b y * p y) x + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ a y * p y)) x := rfl
+
 @[simp] lemma fokkerPlanckAdjoint_zero (b a : ℝ → ℝ) : fokkerPlanckAdjoint b a 0 = 0 := by
   ext x; simp
+
 @[simp] lemma fokkerPlanckAdjoint_zero_zero (p : ℝ → ℝ) : fokkerPlanckAdjoint 0 0 p = 0 := by
   ext x; simp
 
@@ -203,13 +209,17 @@ lemma itoFokkerPlanckAdjoint_def (b σ p : ℝ → ℝ) :
     itoFokkerPlanckAdjoint b σ p =
       fun x ↦ -deriv (fun y ↦ b y * p y) x +
         (1 / 2 : ℝ) * deriv (deriv (fun y ↦ σ y ^ 2 * p y)) x := rfl
+
 lemma itoFokkerPlanckAdjoint_eq_fokkerPlanckAdjoint (b σ p : ℝ → ℝ) :
     itoFokkerPlanckAdjoint b σ p = fokkerPlanckAdjoint b (fun y ↦ σ y ^ 2) p := rfl
+
 @[simp, grind =] lemma itoFokkerPlanckAdjoint_apply (b σ p : ℝ → ℝ) (x : ℝ) :
     itoFokkerPlanckAdjoint b σ p x =
       -deriv (fun y ↦ b y * p y) x + (1 / 2 : ℝ) * deriv (deriv (fun y ↦ σ y ^ 2 * p y)) x := rfl
+
 @[simp] lemma itoFokkerPlanckAdjoint_zero (b σ : ℝ → ℝ) : itoFokkerPlanckAdjoint b σ 0 = 0 :=
   fokkerPlanckAdjoint_zero b (fun y ↦ σ y ^ 2)
+
 @[simp] lemma itoFokkerPlanckAdjoint_zero_zero (p : ℝ → ℝ) : itoFokkerPlanckAdjoint 0 0 p = 0 := by
   ext x; simp
 
@@ -271,9 +281,11 @@ noncomputable def stationarySpeedWeight (b σ : ℝ → ℝ) (x₀ x : ℝ) : �
 lemma stationarySpeedWeight_def (b σ : ℝ → ℝ) (x₀ : ℝ) :
     stationarySpeedWeight b σ x₀ =
       fun x ↦ (σ x ^ 2)⁻¹ * Real.exp (∫ y in x₀..x, 2 * b y / σ y ^ 2) := rfl
+
 @[simp, grind =] lemma stationarySpeedWeight_apply (b σ : ℝ → ℝ) (x₀ x : ℝ) :
     stationarySpeedWeight b σ x₀ x =
       (σ x ^ 2)⁻¹ * Real.exp (∫ y in x₀..x, 2 * b y / σ y ^ 2) := rfl
+
 @[simp] lemma stationarySpeedWeight_neg_vol (b σ : ℝ → ℝ) (x₀ : ℝ) :
     stationarySpeedWeight b (-σ) x₀ = stationarySpeedWeight b σ x₀ := by ext x; simp
 
@@ -286,9 +298,11 @@ noncomputable def stationarySpeedDensity (b σ : ℝ → ℝ) (x₀ x : ℝ) : �
 lemma stationarySpeedDensity_def (b σ : ℝ → ℝ) (x₀ : ℝ) :
     stationarySpeedDensity b σ x₀ =
       fun x ↦ stationarySpeedWeight b σ x₀ x / ∫ z, stationarySpeedWeight b σ x₀ z := rfl
+
 @[simp, grind =] lemma stationarySpeedDensity_apply (b σ : ℝ → ℝ) (x₀ x : ℝ) :
     stationarySpeedDensity b σ x₀ x =
       stationarySpeedWeight b σ x₀ x / ∫ z, stationarySpeedWeight b σ x₀ z := rfl
+
 @[simp] lemma stationarySpeedDensity_neg_vol (b σ : ℝ → ℝ) (x₀ : ℝ) :
     stationarySpeedDensity b (-σ) x₀ = stationarySpeedDensity b σ x₀ := by ext x; simp
 
@@ -314,6 +328,7 @@ lemma multivariateFokkerPlanckAdjoint_def
     multivariateFokkerPlanckAdjoint b A p = fun x ↦
       -∑ i, coordPartial i (fun y ↦ b y i * p y) x +
         (1 / 2 : ℝ) * ∑ i, ∑ j, coordPartial i (coordPartial j (fun y ↦ A y i j * p y)) x := rfl
+
 @[simp, grind =] lemma multivariateFokkerPlanckAdjoint_apply
     (b : (ι → ℝ) → ι → ℝ) (A : (ι → ℝ) → Matrix ι ι ℝ) (p : (ι → ℝ) → ℝ) (x : ι → ℝ) :
     multivariateFokkerPlanckAdjoint b A p x =
@@ -344,10 +359,13 @@ with a scalar potential $\Phi : (\iota \to \mathbb{R}) \to \mathbb{R}$. -/
 noncomputable def gradientDrift (Φ : (ι → ℝ) → ℝ) (x : ι → ℝ) (i : ι) : ℝ := -coordPartial i Φ x
 
 lemma gradientDrift_def (Φ : (ι → ℝ) → ℝ) : gradientDrift Φ = fun x i ↦ -coordPartial i Φ x := rfl
+
 @[simp, grind =] lemma gradientDrift_apply (Φ : (ι → ℝ) → ℝ) (x : ι → ℝ) (i : ι) :
     gradientDrift Φ x i = -coordPartial i Φ x := rfl
+
 @[simp] lemma gradientDrift_const (c : ℝ) : gradientDrift (fun _ : ι → ℝ ↦ c) = 0 := by
   ext x i; simp
+
 @[simp] lemma gradientDrift_zero : gradientDrift (0 : (ι → ℝ) → ℝ) = 0 := gradientDrift_const 0
 
 /-- Constant isotropic diffusion covariance matrix field $A_\sigma(x) = \sigma^2 I_\iota$ on
@@ -356,10 +374,13 @@ def isotropicDiffusionMatrix (σ : ℝ) : (ι → ℝ) → Matrix ι ι ℝ := f
 
 lemma isotropicDiffusionMatrix_def (σ : ℝ) :
     isotropicDiffusionMatrix (ι := ι) σ = fun _ ↦ σ ^ 2 • (1 : Matrix ι ι ℝ) := rfl
+
 @[simp, grind =] lemma isotropicDiffusionMatrix_apply (σ : ℝ) (x : ι → ℝ) :
     isotropicDiffusionMatrix σ x = σ ^ 2 • (1 : Matrix ι ι ℝ) := rfl
+
 @[simp] lemma isotropicDiffusionMatrix_zero : isotropicDiffusionMatrix (ι := ι) 0 = 0 := by
   ext x i j; simp
+
 @[simp] lemma isotropicDiffusionMatrix_neg (σ : ℝ) :
     isotropicDiffusionMatrix (ι := ι) (-σ) = isotropicDiffusionMatrix σ := by ext x i j; simp
 
@@ -376,10 +397,13 @@ noncomputable def gibbsStationaryWeight (Φ : (ι → ℝ) → ℝ) (σ : ℝ) (
 
 lemma gibbsStationaryWeight_def (Φ : (ι → ℝ) → ℝ) (σ : ℝ) :
     gibbsStationaryWeight Φ σ = fun x ↦ Real.exp (-(2 * Φ x / σ ^ 2)) := rfl
+
 @[simp, grind =] lemma gibbsStationaryWeight_apply (Φ : (ι → ℝ) → ℝ) (σ : ℝ) (x : ι → ℝ) :
     gibbsStationaryWeight Φ σ x = Real.exp (-(2 * Φ x / σ ^ 2)) := rfl
+
 @[simp] lemma gibbsStationaryWeight_zero_potential (σ : ℝ) :
     gibbsStationaryWeight (0 : (ι → ℝ) → ℝ) σ = fun _ ↦ 1 := by ext x; simp
+
 @[simp] lemma gibbsStationaryWeight_neg_vol (Φ : (ι → ℝ) → ℝ) (σ : ℝ) :
     gibbsStationaryWeight Φ (-σ) = gibbsStationaryWeight Φ σ := by ext x; simp
 
@@ -399,9 +423,11 @@ noncomputable def gibbsStationaryDensity (Φ : (ι → ℝ) → ℝ) (σ : ℝ) 
 lemma gibbsStationaryDensity_def (Φ : (ι → ℝ) → ℝ) (σ : ℝ) :
     gibbsStationaryDensity Φ σ =
       fun x ↦ gibbsStationaryWeight Φ σ x / ∫ y, gibbsStationaryWeight Φ σ y := rfl
+
 @[simp, grind =] lemma gibbsStationaryDensity_apply (Φ : (ι → ℝ) → ℝ) (σ : ℝ) (x : ι → ℝ) :
     gibbsStationaryDensity Φ σ x =
       gibbsStationaryWeight Φ σ x / ∫ y, gibbsStationaryWeight Φ σ y := rfl
+
 @[simp] lemma gibbsStationaryDensity_neg_vol (Φ : (ι → ℝ) → ℝ) (σ : ℝ) :
     gibbsStationaryDensity Φ (-σ) = gibbsStationaryDensity Φ σ := by ext x; simp
 

@@ -919,6 +919,7 @@ private lemma innerAbsorbZero_apply_zero (v₀ : unitInterval) :
   ext <;> simp [unitSquareToClosedBall]
 
 private def stripLeftSet (δ : ℝ) : Set (unitInterval × unitInterval) := {p | (p.1 : ℝ) ≤ δ}
+
 private def stripRightSet (δ : ℝ) : Set (unitInterval × unitInterval) := {p | δ ≤ (p.1 : ℝ)}
 
 private lemma isClosed_stripLeftSet (δ : ℝ) : IsClosed (stripLeftSet δ) :=

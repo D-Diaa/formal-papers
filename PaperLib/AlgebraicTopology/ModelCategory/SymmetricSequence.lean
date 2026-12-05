@@ -167,6 +167,7 @@ def symmetricSeqLevelwiseFibrations : MorphismProperty (FiniteBijection ⥤ C) :
 /-- Definitional equality for `symmetricSeqLevelwiseFibrations`. -/
 lemma symmetricSeqLevelwiseFibrations_def :
     symmetricSeqLevelwiseFibrations C = (fibrations C).functorCategory FiniteBijection := rfl
+
 variable {C} in
 /-- A morphism of symmetric sequences is a levelwise fibration if and only if each arity component
 is a fibration in `C`. -/
@@ -190,6 +191,7 @@ def symmetricSeqLevelwiseWeakEquivalences : MorphismProperty (FiniteBijection �
 lemma symmetricSeqLevelwiseWeakEquivalences_def :
     symmetricSeqLevelwiseWeakEquivalences C =
       (weakEquivalences C).functorCategory FiniteBijection := rfl
+
 variable {C} in
 /-- A morphism of symmetric sequences is a levelwise weak equivalence if and only if each arity
 component is a weak equivalence in `C`. -/
@@ -244,12 +246,14 @@ lemma mem_symmetricSeqLevelwiseTrivialFibrations_iff {M N : FiniteBijection ⥤ 
       ∀ n : FiniteBijection, Fibration (α.app n) ∧ WeakEquivalence (α.app n) := by
   simp [symmetricSeqLevelwiseTrivialFibrations_def, mem_symmetricSeqLevelwiseFibrations_iff,
     mem_symmetricSeqLevelwiseWeakEquivalences_iff, forall_and]
+
 /-- Characterization of `symmetricSeqLevelwiseTrivialFibrations` via `trivialFibrations C`. -/
 lemma mem_symmetricSeqLevelwiseTrivialFibrations_iff_trivialFibrations
     {M N : FiniteBijection ⥤ C} (α : M ⟶ N) :
     symmetricSeqLevelwiseTrivialFibrations C α ↔
       ∀ n : FiniteBijection, trivialFibrations C (α.app n) := by
   simp [mem_symmetricSeqLevelwiseTrivialFibrations_iff, mem_trivialFibrations_iff]
+
 /-- Characterization of `symmetricSeqProjectiveCofibrations C α` by left lifting against levelwise
 trivial fibrations. -/
 lemma mem_symmetricSeqProjectiveCofibrations_iff {M N : FiniteBijection ⥤ C} (α : M ⟶ N) :
@@ -501,10 +505,12 @@ noncomputable def freeSymmetricSeqAdj (n : FiniteBijection) :
 @[simp, grind =]
 lemma freeSymmetricSeqAdj_unit_app (n : FiniteBijection) (X : C) :
     (freeSymmetricSeqAdj (C := C) n).unit.app X = Sigma.ι (fun (_ : n ⟶ n) ↦ X) (𝟙 n) := rfl
+
 /-- Level-`m` counit component of `freeSymmetricSeqAdj n` on `M : FiniteBijection ⥤ C`. -/
 lemma freeSymmetricSeqAdj_counit_app_app (n : FiniteBijection) (M : FiniteBijection ⥤ C)
     (m : FiniteBijection) :
     ((freeSymmetricSeqAdj n).counit.app M).app m = Sigma.desc fun (σ : n ⟶ m) ↦ M.map σ := rfl
+
 /-- Restriction of the counit of `freeSymmetricSeqAdj n` along the `σ`-summand inclusion. -/
 @[simp, reassoc, grind =]
 lemma ι_freeSymmetricSeqAdj_counit_app_app (n : FiniteBijection) (M : FiniteBijection ⥤ C)
@@ -746,8 +752,10 @@ scoped instance instCategoryWithWeakEquivalencesModuleCatInt :
 
 private lemma cofibrations_moduleCatInt_eq :
     cofibrations (ModuleCat.{0} ℤ) = (MorphismProperty.epimorphisms (ModuleCat.{0} ℤ)).llp := rfl
+
 private lemma fibrations_moduleCatInt_eq :
     fibrations (ModuleCat.{0} ℤ) = MorphismProperty.epimorphisms (ModuleCat.{0} ℤ) := rfl
+
 private lemma weakEquivalences_moduleCatInt_eq : weakEquivalences (ModuleCat.{0} ℤ) = ⊤ := rfl
 
 private lemma hasFactorization_llp_epimorphisms_moduleCatInt :

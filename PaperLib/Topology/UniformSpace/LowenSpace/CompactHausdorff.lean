@@ -90,6 +90,7 @@ private lemma exists_between_unitInterval {a b : unitInterval} (h : a < b) :
     Subtype.mk_lt_mk.mpr (by linarith), Subtype.mk_lt_mk.mpr (by linarith)⟩
 
 private lemma zero_le_unitInterval (a : unitInterval) : 0 ≤ a := a.2.1
+
 private lemma le_one_unitInterval (a : unitInterval) : a ≤ 1 := a.2.2
 
 private lemma symm_lt_iff_lt_symm {a b : unitInterval} :
@@ -117,7 +118,9 @@ private lemma lt_finset_biSup_unitInterval_iff {ι : Type*} {s : Finset ι} {f :
   lt_biSup_unitInterval_iff (s := (s : Set ι))
 
 private noncomputable def half_unitInterval : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+
 private lemma half_unitInterval_pos : 0 < half_unitInterval := Subtype.mk_lt_mk.mpr (by norm_num)
+
 private lemma half_unitInterval_lt_one : half_unitInterval < 1 :=
   Subtype.mk_lt_mk.mpr (by norm_num)
 

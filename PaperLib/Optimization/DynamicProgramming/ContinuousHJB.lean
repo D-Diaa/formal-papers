@@ -60,14 +60,17 @@ private lemma mp_add_Ici (τ : ℝ) :
     MeasurePreserving (fun s : ℝ ↦ s + τ) (volume.restrict (Ici 0)) (volume.restrict (Ici τ)) :=
   (show (fun s : ℝ ↦ s + τ) ⁻¹' Ici τ = Ici 0 by ext s; simp) ▸
     (measurePreserving_add_right volume τ).restrict_preimage (s := Ici τ) measurableSet_Ici
+
 private lemma mp_add_Ioi (τ : ℝ) :
     MeasurePreserving (fun s : ℝ ↦ s + τ) (volume.restrict (Ioi 0)) (volume.restrict (Ioi τ)) :=
   (show (fun s : ℝ ↦ s + τ) ⁻¹' Ioi τ = Ioi 0 by ext s; simp) ▸
     (measurePreserving_add_right volume τ).restrict_preimage (s := Ioi τ) measurableSet_Ioi
+
 private lemma mp_sub_Ici (τ : ℝ) :
     MeasurePreserving (fun s : ℝ ↦ s - τ) (volume.restrict (Ici τ)) (volume.restrict (Ici 0)) :=
   (show (fun s : ℝ ↦ s - τ) ⁻¹' Ici 0 = Ici τ by ext s; simp) ▸
     (measurePreserving_sub_right volume τ).restrict_preimage (s := Ici 0) measurableSet_Ici
+
 private lemma mp_sub_Ioi (τ : ℝ) :
     MeasurePreserving (fun s : ℝ ↦ s - τ) (volume.restrict (Ioi τ)) (volume.restrict (Ioi 0)) :=
   (show (fun s : ℝ ↦ s - τ) ⁻¹' Ioi 0 = Ioi τ by ext s; simp) ▸

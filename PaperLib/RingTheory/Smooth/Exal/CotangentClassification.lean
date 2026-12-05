@@ -139,13 +139,16 @@ noncomputable def shrinkAlgEquiv (F : SquareZeroExtension.{w} A B M) :
 /-- Definitional unfolding of `PaperLib.SquareZeroExtension.shrinkAlgEquiv`. -/
 theorem shrinkAlgEquiv_def (F : SquareZeroExtension.{w} A B M) :
     shrinkAlgEquiv F = Shrink.algEquiv A F.Ring := (rfl)
+
 /-- Evaluation of `(shrink F).π` via `shrinkAlgEquiv F`. -/
 @[simp, grind =] theorem shrink_π_apply (F : SquareZeroExtension.{w} A B M)
     (x : (shrink F).Ring) : (shrink F).π x = F.π (shrinkAlgEquiv F x) := (rfl)
+
 /-- `shrinkAlgEquiv` intertwines `(shrink F).ι` with `F.ι`. -/
 @[grind =] theorem shrinkAlgEquiv_ι (F : SquareZeroExtension.{w} A B M) (m : M) :
     shrinkAlgEquiv F ((shrink F).ι m) = F.ι m :=
   (Shrink.algEquiv A F.Ring).apply_symm_apply (F.ι m)
+
 /-- Evaluation of `(shrink F).ι` via `(shrinkAlgEquiv F).symm`. -/
 @[simp, grind =] theorem shrink_ι_apply (F : SquareZeroExtension.{w} A B M) (m : M) :
     (shrink F).ι m = (shrinkAlgEquiv F).symm (F.ι m) := (rfl)
@@ -163,10 +166,12 @@ noncomputable def shrinkSplittingEquiv (F : SquareZeroExtension.{w} A B M) :
 theorem shrinkSplittingEquiv_def (F : SquareZeroExtension.{w} A B M)
     (s : (shrink F).Splitting) :
     (shrinkSplittingEquiv F s).toAlgHom = (shrinkAlgEquiv F).toAlgHom.comp s.toAlgHom := (rfl)
+
 /-- Pointwise evaluation of `(shrinkSplittingEquiv F s).toAlgHom`. -/
 @[simp, grind =] theorem shrinkSplittingEquiv_apply (F : SquareZeroExtension.{w} A B M)
     (s : (shrink F).Splitting) (b : B) :
     (shrinkSplittingEquiv F s).toAlgHom b = shrinkAlgEquiv F (s.toAlgHom b) := (rfl)
+
 /-- Pointwise evaluation of `((shrinkSplittingEquiv F).symm s).toAlgHom`. -/
 @[simp, grind =] theorem shrinkSplittingEquiv_symm_apply (F : SquareZeroExtension.{w} A B M)
     (s : F.Splitting) (b : B) :
@@ -189,6 +194,7 @@ theorem bijective_of_π_comp_of_comp_ι {F₁ : SquareZeroExtension.{w₁} A B M
 in an arbitrary universe `w`. -/
 noncomputable def generalExtensionClass (F : SquareZeroExtension.{w} A B M) : Exal A B M :=
   (shrink F).extensionClass
+
 /-- Definitional unfolding of `PaperLib.SquareZeroExtension.generalExtensionClass`. -/
 theorem generalExtensionClass_def (F : SquareZeroExtension.{w} A B M) :
     generalExtensionClass F = (shrink F).extensionClass := (rfl)
@@ -376,6 +382,7 @@ noncomputable def pushoutClassLinearMap (E : SquareZeroExtension.{w} A B M₀) :
 /-- Function-level unfolding of `PaperLib.SquareZeroExtension.pushoutClassLinearMap`. -/
 theorem pushoutClassLinearMap_def (E : SquareZeroExtension.{w} A B M₀) :
     ⇑(pushoutClassLinearMap (M := M) E) = fun f ↦ generalExtensionClass (E.pushout f) := (rfl)
+
 /-- Evaluation of `PaperLib.SquareZeroExtension.pushoutClassLinearMap` on `f : M₀ →ₗ[B] M`. -/
 @[simp, grind =] theorem pushoutClassLinearMap_apply (E : SquareZeroExtension.{w} A B M₀)
     (f : M₀ →ₗ[B] M) :
@@ -423,13 +430,16 @@ surjective `A`-algebra presentation `P : _root_.Algebra.Extension.{w} A B` with 
 /-- Definitional unfolding of `(infinitesimalSquareZero P).π`. -/
 theorem infinitesimalSquareZero_π_def (P : _root_.Algebra.Extension.{w} A B) :
     (infinitesimalSquareZero P).π = IsScalarTower.toAlgHom A (P.Ring ⧸ P.ker ^ 2) B := (rfl)
+
 /-- Action of `(infinitesimalSquareZero P).π` on a residue class modulo `P.ker ^ 2`. -/
 @[simp, grind =] theorem infinitesimalSquareZero_π_mk (P : _root_.Algebra.Extension.{w} A B)
     (p : P.Ring) :
     (infinitesimalSquareZero P).π (Ideal.Quotient.mk (P.ker ^ 2) p) = algebraMap P.Ring B p := (rfl)
+
 /-- Definitional unfolding of `(infinitesimalSquareZero P).ι`. -/
 theorem infinitesimalSquareZero_ι_def (P : _root_.Algebra.Extension.{w} A B) (c : P.Cotangent) :
     (infinitesimalSquareZero P).ι c = P.ker.cotangentToQuotientSquare c.val := (rfl)
+
 /-- Action of `(infinitesimalSquareZero P).ι` on `Cotangent.mk x`. -/
 @[simp, grind =] theorem infinitesimalSquareZero_ι_mk (P : _root_.Algebra.Extension.{w} A B)
     (x : P.ker) :
@@ -472,10 +482,12 @@ variable {A : Type u} {B : Type v} {M : Type t} [CommRing A] [CommRing B] [Algeb
 noncomputable def cotangentComplexDual (P : _root_.Algebra.Extension.{w} A B) :
     (P.CotangentSpace →ₗ[B] M) →ₗ[B] (P.Cotangent →ₗ[B] M) :=
   LinearMap.lcomp B M P.cotangentComplex
+
 /-- Definitional unfolding of `PaperLib.Algebra.Extension.cotangentComplexDual`. -/
 theorem cotangentComplexDual_def (P : _root_.Algebra.Extension.{w} A B)
     (β : P.CotangentSpace →ₗ[B] M) :
     cotangentComplexDual P β = β ∘ₗ P.cotangentComplex := (rfl)
+
 /-- Pointwise evaluation of `PaperLib.Algebra.Extension.cotangentComplexDual`. -/
 @[simp, grind =] theorem cotangentComplexDual_apply (P : _root_.Algebra.Extension.{w} A B)
     (β : P.CotangentSpace →ₗ[B] M) (c : P.Cotangent) :
@@ -497,12 +509,14 @@ theorem cotangentSpaceDualEquivDerivation_def (P : _root_.Algebra.Extension.{w} 
     [SMulCommClass A B M] (β : P.CotangentSpace →ₗ[B] M) :
     ⇑(cotangentSpaceDualEquivDerivation P β) =
       fun p ↦ β ((1 : B) ⊗ₜ[P.Ring] KaehlerDifferential.D A P.Ring p) := (rfl)
+
 /-- Pointwise evaluation of `cotangentSpaceDualEquivDerivation P β` on `p : P.Ring`. -/
 @[simp, grind =] theorem cotangentSpaceDualEquivDerivation_apply
     (P : _root_.Algebra.Extension.{w} A B) [Module A M] [Module P.Ring M] [IsScalarTower P.Ring B M]
     [IsScalarTower A P.Ring M] [SMulCommClass A B M] (β : P.CotangentSpace →ₗ[B] M) (p : P.Ring) :
     cotangentSpaceDualEquivDerivation P β p =
       β ((1 : B) ⊗ₜ[P.Ring] KaehlerDifferential.D A P.Ring p) := (rfl)
+
 /-- Evaluation of `(cotangentSpaceDualEquivDerivation P).symm D` on a pure tensor `b ⊗ₜ ω`. -/
 @[simp, grind =] theorem cotangentSpaceDualEquivDerivation_symm_tmul
     (P : _root_.Algebra.Extension.{w} A B) [Module A M] [Module P.Ring M] [IsScalarTower P.Ring B M]
@@ -560,10 +574,12 @@ variable [Module Bᵐᵒᵖ M] [IsCentralScalar B M] [Module A M] [IsScalarTower
 noncomputable def exalClassifyingMap (P : _root_.Algebra.Extension.{w} A B) :
     (P.Cotangent →ₗ[B] M) →ₗ[B] Exal A B M :=
   pushoutClassLinearMap (infinitesimalSquareZero P)
+
 /-- Function-level unfolding of `PaperLib.Algebra.Extension.exalClassifyingMap`. -/
 theorem exalClassifyingMap_def (P : _root_.Algebra.Extension.{w} A B) :
     ⇑(exalClassifyingMap (M := M) P) =
       fun α ↦ generalExtensionClass ((infinitesimalSquareZero P).pushout α) := (rfl)
+
 /-- Evaluation of `PaperLib.Algebra.Extension.exalClassifyingMap` on `α : P.Cotangent →ₗ[B] M`. -/
 @[simp, grind =] theorem exalClassifyingMap_apply (P : _root_.Algebra.Extension.{w} A B)
     (α : P.Cotangent →ₗ[B] M) :
@@ -662,6 +678,7 @@ theorem cokerCotangentComplexDualEquivExal_def (P : _root_.Algebra.Extension.{w}
     (cokerCotangentComplexDualEquivExal (M := M) P).toLinearMap =
       Submodule.liftQ (LinearMap.range (cotangentComplexDual (M := M) P))
         (exalClassifyingMap P) (ker_exalClassifyingMap P).ge := by ext α; rfl
+
 /-- Action of `cokerCotangentComplexDualEquivExal P` on `Submodule.Quotient.mk α`. -/
 @[simp, grind =] theorem cokerCotangentComplexDualEquivExal_mk
     (P : _root_.Algebra.Extension.{w} A B) [_root_.Algebra.FormallySmooth A P.Ring]
@@ -875,19 +892,23 @@ when `Ω[B⁄A]` is projective as a `B`-module. -/
 noncomputable def equivHomH1CotangentOfProjective [Module.Projective B Ω[B⁄A]] :
     Exal A B M ≃ₗ[B] (_root_.Algebra.H1Cotangent A B →ₗ[B] M) :=
   LinearEquiv.ofBijective toHomH1Cotangent bijective_toHomH1Cotangent_of_projective
+
 /-- Underlying linear map of `PaperLib.Exal.equivHomH1CotangentOfProjective`. -/
 theorem equivHomH1CotangentOfProjective_def [Module.Projective B Ω[B⁄A]] :
     (equivHomH1CotangentOfProjective (A := A) (B := B) (M := M)).toLinearMap = toHomH1Cotangent :=
   (rfl)
+
 /-- Forward evaluation of `PaperLib.Exal.equivHomH1CotangentOfProjective` as
 `toHomH1Cotangent`. -/
 @[simp, grind =] theorem equivHomH1CotangentOfProjective_apply [Module.Projective B Ω[B⁄A]]
     (x : Exal A B M) : equivHomH1CotangentOfProjective x = toHomH1Cotangent x := (rfl)
+
 /-- `toHomH1Cotangent` right-inverts `equivHomH1CotangentOfProjective.symm`. -/
 @[simp, grind =] theorem toHomH1Cotangent_equivHomH1CotangentOfProjective_symm
     [Module.Projective B Ω[B⁄A]] (γ : _root_.Algebra.H1Cotangent A B →ₗ[B] M) :
     toHomH1Cotangent (equivHomH1CotangentOfProjective.symm γ) = γ :=
   equivHomH1CotangentOfProjective.apply_symm_apply γ
+
 /-- Equivalence characterization of `equivHomH1CotangentOfProjective.symm γ = x`. -/
 theorem equivHomH1CotangentOfProjective_symm_eq_iff [Module.Projective B Ω[B⁄A]]
     (γ : _root_.Algebra.H1Cotangent A B →ₗ[B] M) (x : Exal A B M) :
@@ -907,15 +928,18 @@ when `B` is formally unramified over `A`. -/
 noncomputable def equivHomH1CotangentOfFormallyUnramified [_root_.Algebra.FormallyUnramified A B] :
     Exal A B M ≃ₗ[B] (_root_.Algebra.H1Cotangent A B →ₗ[B] M) :=
   LinearEquiv.ofBijective toHomH1Cotangent bijective_toHomH1Cotangent_of_formallyUnramified
+
 /-- Underlying linear map of `PaperLib.Exal.equivHomH1CotangentOfFormallyUnramified`. -/
 theorem equivHomH1CotangentOfFormallyUnramified_def [_root_.Algebra.FormallyUnramified A B] :
     (equivHomH1CotangentOfFormallyUnramified (A := A) (B := B) (M := M)).toLinearMap =
       toHomH1Cotangent := (rfl)
+
 /-- Forward evaluation of `PaperLib.Exal.equivHomH1CotangentOfFormallyUnramified` as
 `toHomH1Cotangent`. -/
 @[simp, grind =] theorem equivHomH1CotangentOfFormallyUnramified_apply
     [_root_.Algebra.FormallyUnramified A B] (x : Exal A B M) :
     equivHomH1CotangentOfFormallyUnramified x = toHomH1Cotangent x := (rfl)
+
 /-- `toHomH1Cotangent` right-inverts `equivHomH1CotangentOfFormallyUnramified.symm`. -/
 @[simp, grind =] theorem toHomH1Cotangent_equivHomH1CotangentOfFormallyUnramified_symm
     [_root_.Algebra.FormallyUnramified A B] (γ : _root_.Algebra.H1Cotangent A B →ₗ[B] M) :

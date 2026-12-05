@@ -422,15 +422,23 @@ instance instInv : Inv (GeneralizedHeisenberg p V) :=
   ⟨fun g ↦ ⟨-g.vec, -g.dual, -g.scalar + g.dual g.vec⟩⟩
 
 @[simp] theorem mul_vec (g g' : GeneralizedHeisenberg p V) : (g * g').vec = g.vec + g'.vec := rfl
+
 @[simp] theorem mul_dual (g g' : GeneralizedHeisenberg p V) :
     (g * g').dual = g.dual + g'.dual := rfl
+
 @[simp] theorem mul_scalar (g g' : GeneralizedHeisenberg p V) :
     (g * g').scalar = g.scalar + g'.scalar + g'.dual g.vec := rfl
+
 @[simp] theorem one_vec : (1 : GeneralizedHeisenberg p V).vec = 0 := rfl
+
 @[simp] theorem one_dual : (1 : GeneralizedHeisenberg p V).dual = 0 := rfl
+
 @[simp] theorem one_scalar : (1 : GeneralizedHeisenberg p V).scalar = 0 := rfl
+
 @[simp] theorem inv_vec (g : GeneralizedHeisenberg p V) : g⁻¹.vec = -g.vec := rfl
+
 @[simp] theorem inv_dual (g : GeneralizedHeisenberg p V) : g⁻¹.dual = -g.dual := rfl
+
 @[simp] theorem inv_scalar (g : GeneralizedHeisenberg p V) :
     g⁻¹.scalar = -g.scalar + g.dual g.vec := rfl
 

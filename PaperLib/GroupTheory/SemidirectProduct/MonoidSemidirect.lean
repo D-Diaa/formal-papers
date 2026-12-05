@@ -128,13 +128,17 @@ variable {L : Type*}
 
 /-- Extracting `toSup` after `ofSup` returns the original element of $L$. -/
 @[simp] theorem toSup_ofSup (a : L) : (ofSup a).toSup = a := rfl
+
 /-- Wrapping `toSup` in `ofSup` recovers the original element of `SupMonoid L`. -/
 @[simp] theorem ofSup_toSup (a : SupMonoid L) : ofSup a.toSup = a := rfl
+
 /-- Injectivity characterization for `Semigroup.SupMonoid.ofSup`. -/
 @[grind =] theorem ofSup_inj {a b : L} : ofSup a = ofSup b ↔ a = b :=
   ⟨congrArg toSup, congrArg ofSup⟩
+
 /-- `Semigroup.SupMonoid.toSup` is injective. -/
 theorem toSup_injective : Function.Injective (toSup (L := L)) := fun _ _ ↦ SupMonoid.ext
+
 /-- `Semigroup.SupMonoid.ofSup` is injective. -/
 theorem ofSup_injective : Function.Injective (ofSup (L := L)) := fun _ _ h ↦ ofSup_inj.mp h
 
@@ -145,10 +149,13 @@ def ofSupEquiv : L ≃ SupMonoid L where
   invFun := toSup
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Definitional unfolding of `Semigroup.SupMonoid.ofSupEquiv`. -/
 lemma ofSupEquiv_def : ofSupEquiv (L := L) = ⟨ofSup, toSup, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Forward evaluation of `Semigroup.SupMonoid.ofSupEquiv`. -/
 @[simp, grind =] theorem ofSupEquiv_apply (a : L) : ofSupEquiv a = ofSup a := rfl
+
 /-- Inverse evaluation of `Semigroup.SupMonoid.ofSupEquiv`. -/
 @[simp, grind =] theorem ofSupEquiv_symm_apply (a : SupMonoid L) :
     ofSupEquiv.symm a = a.toSup := rfl
@@ -210,16 +217,22 @@ instance instInhabited : Inhabited (SupMonoid L) := ⟨1⟩
 
 /-- Definitional unfolding of $1$ in `Semigroup.SupMonoid L`. -/
 lemma one_def : (1 : SupMonoid L) = ofSup ⊥ := rfl
+
 /-- Underlying lattice element of $1 \in \mathrm{SupMonoid}(L)$. -/
 @[simp, grind =] theorem toSup_one : (1 : SupMonoid L).toSup = ⊥ := rfl
+
 /-- Wrapping $\bot \in L$ in `ofSup` gives $1 \in \mathrm{SupMonoid}(L)$. -/
 @[simp, grind =] theorem ofSup_bot : ofSup (⊥ : L) = 1 := rfl
+
 /-- Definitional unfolding of multiplication in `Semigroup.SupMonoid L`. -/
 lemma mul_def (a b : SupMonoid L) : a * b = ofSup (a.toSup ⊔ b.toSup) := rfl
+
 /-- Underlying lattice element of a product in `Semigroup.SupMonoid L`. -/
 @[simp, grind =] theorem toSup_mul (a b : SupMonoid L) : (a * b).toSup = a.toSup ⊔ b.toSup := rfl
+
 /-- Product of two `ofSup`-wrapped elements in `Semigroup.SupMonoid L`. -/
 @[simp, grind =] theorem ofSup_mul_ofSup (a b : L) : ofSup a * ofSup b = ofSup (a ⊔ b) := rfl
+
 /-- Rewriting a binary join in $L$ wrapped in `ofSup` as a product in `SupMonoid L`. -/
 theorem ofSup_sup (a b : L) : (ofSup (a ⊔ b) : SupMonoid L) = ofSup a * ofSup b := rfl
 

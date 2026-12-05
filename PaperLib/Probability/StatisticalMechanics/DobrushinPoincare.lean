@@ -48,47 +48,60 @@ variable {I : Type*} {Ξ : I → Type*} [DecidableEq I] [∀ i, Fintype (Ξ i)]
 /-- Single-site conditional mass $Z_i^\mu(z) = \sum_{u \in \Xi_i} \mu(z^{i \leftarrow u})$. -/
 def siteCondMass (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j) : ℝ :=
   ∑ u : Ξ i, μ (Function.update z i u)
+
 lemma siteCondMass_def (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j) :
     siteCondMass μ i z = ∑ u : Ξ i, μ (Function.update z i u) := rfl
+
 /-- If $\mu \ge 0$ pointwise, then every single-site conditional mass is nonnegative. -/
 theorem siteCondMass_nonneg {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 ≤ μ z) (i : I) (z : ∀ j, Ξ j) :
     0 ≤ siteCondMass μ i z := sum_nonneg fun u _ ↦ hμ (Function.update z i u)
+
 /-- If $\mu > 0$ pointwise, then every single-site conditional mass is strictly positive. -/
 theorem siteCondMass_pos {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) (i : I) (z : ∀ j, Ξ j) :
     0 < siteCondMass μ i z := sum_pos (fun u _ ↦ hμ (Function.update z i u)) ⟨z i, mem_univ (z i)⟩
+
 /-- Updating coordinate $i$ of $z$ leaves `siteCondMass μ i z` unchanged. -/
 @[simp, grind =] theorem siteCondMass_update_self (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j)
     (v : Ξ i) : siteCondMass μ i (Function.update z i v) = siteCondMass μ i z := by
   simp [siteCondMass_def]
+
 /-- Configurations agreeing outside coordinate $i$ have equal `siteCondMass` at $i$. -/
 theorem siteCondMass_eq_of_forall_ne (μ : (∀ i, Ξ i) → ℝ) (i : I) {z w : ∀ j, Ξ j}
     (h : ∀ j ≠ i, w j = z j) : siteCondMass μ i w = siteCondMass μ i z :=
   sum_congr rfl fun _ _ ↦ congrArg μ (funext fun j ↦ by
     by_cases hji : j = i <;> [subst hji; skip] <;> [simp; simp [hji, h j hji]])
+
 /-- Single-site conditional law $\mu_i(u \mid z_{-i}) = \mu(z^{i \leftarrow u}) / Z_i^\mu(z)$. -/
 noncomputable def siteCondDist (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j) (u : Ξ i) : ℝ :=
   μ (Function.update z i u) / siteCondMass μ i z
+
 lemma siteCondDist_def (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j) (u : Ξ i) :
     siteCondDist μ i z u = μ (Function.update z i u) / siteCondMass μ i z := rfl
+
 /-- If $\mu \ge 0$ pointwise, then `siteCondDist μ i z` is pointwise nonnegative. -/
 theorem siteCondDist_nonneg {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 ≤ μ z) (i : I) (z : ∀ j, Ξ j)
     (u : Ξ i) : 0 ≤ siteCondDist μ i z u :=
   div_nonneg (hμ _) (siteCondMass_nonneg hμ i z)
+
 /-- If $\mu > 0$ pointwise, then `siteCondDist μ i z` is pointwise strictly positive. -/
 theorem siteCondDist_pos {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) (i : I) (z : ∀ j, Ξ j)
     (u : Ξ i) : 0 < siteCondDist μ i z u := div_pos (hμ _) (siteCondMass_pos hμ i z)
+
 /-- When $\mu > 0$ pointwise, `siteCondDist μ i z` sums to $1$ over $\Xi_i$. -/
 theorem sum_siteCondDist {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) (i : I) (z : ∀ j, Ξ j) :
     ∑ u : Ξ i, siteCondDist μ i z u = 1 := by
   simp only [siteCondDist_def, ← sum_div]; exact div_self (siteCondMass_pos hμ i z).ne'
+
 /-- When $\mu > 0$ pointwise, `siteCondDist μ i z` is a probability distribution on $\Xi_i$. -/
 theorem isProbDist_siteCondDist {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) (i : I) (z : ∀ j, Ξ j) :
     IsProbDist (siteCondDist μ i z) :=
   isProbDist_iff.mpr ⟨siteCondDist_nonneg (fun w ↦ (hμ w).le) i z, sum_siteCondDist hμ i z⟩
+
 /-- Updating coordinate $i$ of $z$ leaves `siteCondDist μ i z` unchanged. -/
 @[simp, grind =] theorem siteCondDist_update_self (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j)
     (v u : Ξ i) : siteCondDist μ i (Function.update z i v) u = siteCondDist μ i z u := by
   simp [siteCondDist_def]
+
 /-- Configurations agreeing outside coordinate $i$ induce the same `siteCondDist` at $i$. -/
 theorem siteCondDist_eq_of_forall_ne (μ : (∀ i, Ξ i) → ℝ) (i : I) {z w : ∀ j, Ξ j}
     (h : ∀ j ≠ i, w j = z j) (u : Ξ i) : siteCondDist μ i w u = siteCondDist μ i z u := by
@@ -105,20 +118,25 @@ variable {I : Type*} {Ξ : I → Type*} [Fintype I] [DecidableEq I]
 `siteCondDist μ i z` while holding all coordinates $j \ne i$ fixed. -/
 noncomputable def heatBathSite (μ : (∀ i, Ξ i) → ℝ) (i : I) : Matrix (∀ j, Ξ j) (∀ j, Ξ j) ℝ :=
   Matrix.of fun z w ↦ if ∀ j ≠ i, w j = z j then μ w / siteCondMass μ i z else 0
+
 lemma heatBathSite_def (μ : (∀ i, Ξ i) → ℝ) (i : I) :
     heatBathSite μ i =
       Matrix.of fun z w ↦ if ∀ j ≠ i, w j = z j then μ w / siteCondMass μ i z else 0 := rfl
+
 @[simp, grind =] lemma heatBathSite_apply (μ : (∀ i, Ξ i) → ℝ) (i : I) (z w : ∀ j, Ξ j) :
     heatBathSite μ i z w = if ∀ j ≠ i, w j = z j then μ w / siteCondMass μ i z else 0 := rfl
+
 /-- Evaluating `heatBathSite μ i` at `Function.update z i u` yields `siteCondDist μ i z u`. -/
 theorem heatBathSite_update (μ : (∀ i, Ξ i) → ℝ) (i : I) (z : ∀ j, Ξ j) (u : Ξ i) :
     heatBathSite μ i z (Function.update z i u) = siteCondDist μ i z u := by
   have hout : ∀ j ≠ i, Function.update z i u j = z j := fun j hj ↦ Function.update_of_ne hj u z
   rw [heatBathSite_apply, siteCondDist_def]; split_ifs; rfl
+
 /-- `heatBathSite μ i z w` vanishes whenever $w$ differs from $z$ at some coordinate $j \ne i$. -/
 theorem heatBathSite_eq_zero_of_ne (μ : (∀ i, Ξ i) → ℝ) (i : I) {z w : ∀ j, Ξ j} {j : I}
     (hji : j ≠ i) (hwz : w j ≠ z j) : heatBathSite μ i z w = 0 := by
   rw [heatBathSite_apply]; split_ifs with hall <;> [exact absurd (hall j hji) hwz; rfl]
+
 /-- Action of `heatBathSite μ i` on $f$ as single-site conditional expectation. -/
 theorem heatBathSite_mulVec (μ : (∀ i, Ξ i) → ℝ) (i : I) (f : (∀ j, Ξ j) → ℝ) (z : ∀ j, Ξ j) :
     (heatBathSite μ i *ᵥ f) z = ∑ u : Ξ i, siteCondDist μ i z u * f (Function.update z i u) := by
@@ -132,6 +150,7 @@ theorem heatBathSite_mulVec (μ : (∀ i, Ξ i) → ℝ) (i : I) (f : (∀ j, Ξ
       funext fun j ↦ by
         by_cases hji : j = i <;> [subst hji; skip] <;> [simp; simp [hji, hall j hji]]⟩)
     simp [heatBathSite_apply, hnot]
+
 /-- When $\mu > 0$ pointwise, `heatBathSite μ i` is a row-stochastic matrix. -/
 theorem isStochasticMatrix_heatBathSite {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) (i : I) :
     IsStochasticMatrix (heatBathSite μ i) := by
@@ -140,6 +159,7 @@ theorem isStochasticMatrix_heatBathSite {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ 
     split_ifs <;> [exact div_nonneg (hμ w).le (siteCondMass_pos hμ i z).le; exact le_rfl]
   · simpa [Matrix.mulVec, dotProduct, sum_siteCondDist hμ i z] using
       heatBathSite_mulVec μ i (fun _ ↦ 1) z
+
 /-- Detailed balance of `heatBathSite μ i` with respect to $\mu$. -/
 theorem isReversibleMeasure_heatBathSite (μ : (∀ i, Ξ i) → ℝ) (i : I) :
     IsReversibleMeasure (heatBathSite μ i) μ := by
@@ -147,6 +167,7 @@ theorem isReversibleMeasure_heatBathSite (μ : (∀ i, Ξ i) → ℝ) (i : I) :
   have hiff : (∀ j ≠ i, w j = z j) ↔ (∀ j ≠ i, z j = w j) := forall₂_congr fun _ _ ↦ eq_comm
   split_ifs with hwz hzw hzw <;> [ (rw [siteCondMass_eq_of_forall_ne μ i hwz]; ring);
     exact absurd (hiff.mp hwz) hzw; exact absurd (hiff.mpr hzw) hwz; ring ]
+
 private lemma heatBathSite_update_left (μ : (∀ i, Ξ i) → ℝ) (i : I) (z w : ∀ j, Ξ j) (u : Ξ i) :
     heatBathSite μ i (Function.update z i u) w = heatBathSite μ i z w := by
   simp only [heatBathSite_apply, siteCondMass_update_self]
@@ -154,6 +175,7 @@ private lemma heatBathSite_update_left (μ : (∀ i, Ξ i) → ℝ) (i : I) (z w
     forall₂_congr fun j hj ↦ by rw [Function.update_of_ne hj]
   split_ifs with h1 h2 h2 <;>
     [rfl; exact absurd (hiff.mp h1) h2; exact absurd (hiff.mpr h2) h1; rfl]
+
 /-- Idempotence of the single-site heat-bath kernel: $(B_i^\mu)^2 = B_i^\mu$. -/
 theorem heatBathSite_mul_self (μ : (∀ i, Ξ i) → ℝ) (i : I) :
     heatBathSite μ i * heatBathSite μ i = heatBathSite μ i := by
@@ -163,6 +185,7 @@ theorem heatBathSite_mul_self (μ : (∀ i, Ξ i) → ℝ) (i : I) :
   · simp [siteCondDist_def, heatBathSite_apply, hmass]
   · rw [show ∑ u : Ξ i, siteCondDist μ i z u = 1 by
       simp only [siteCondDist_def, ← sum_div]; exact div_self hmass, one_mul]
+
 /-- Orthogonal-projection identity in $\ell^2(\mu)$:
 $\langle f, B_i^\mu f \rangle_\mu = \langle B_i^\mu f, B_i^\mu f \rangle_\mu$. -/
 theorem l2Inner_heatBathSite_mulVec_eq_sq (μ : (∀ i, Ξ i) → ℝ) (i : I) (f : (∀ j, Ξ j) → ℝ) :
@@ -172,10 +195,12 @@ theorem l2Inner_heatBathSite_mulVec_eq_sq (μ : (∀ i, Ξ i) → ℝ) (i : I) (
       = l2Inner μ f ((heatBathSite μ i * heatBathSite μ i) *ᵥ f) := by rw [heatBathSite_mul_self]
     _ = l2Inner μ f (heatBathSite μ i *ᵥ (heatBathSite μ i *ᵥ f)) := by rw [← Matrix.mulVec_mulVec]
     _ = _ := (l2Inner_mulVec_eq (isReversibleMeasure_heatBathSite μ i) _ _).symm
+
 /-- Positive semidefiniteness of `heatBathSite μ i` in $\ell^2(\mu)$ when $\mu \ge 0$. -/
 theorem l2Inner_heatBathSite_mulVec_nonneg {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 ≤ μ z) (i : I)
     (f : (∀ j, Ξ j) → ℝ) : 0 ≤ l2Inner μ f (heatBathSite μ i *ᵥ f) := by
   rw [l2Inner_heatBathSite_mulVec_eq_sq]; exact l2Inner_self_nonneg hμ _
+
 /-- Single-site conditional-variance projection identity:
 $\langle f, (I - B_i^\mu) f \rangle_\mu = \langle (I - B_i^\mu) f, (I - B_i^\mu) f \rangle_\mu$. -/
 theorem l2Inner_sub_heatBathSite_mulVec_eq_self (μ : (∀ i, Ξ i) → ℝ) (i : I)
@@ -189,14 +214,18 @@ theorem l2Inner_sub_heatBathSite_mulVec_eq_self (μ : (∀ i, Ξ i) → ℝ) (i 
     simp only [l2Inner_def, Pi.sub_apply, ← sum_sub_distrib, ← sum_add_distrib, mul_sum]
     exact sum_congr rfl fun _ _ ↦ by ring
   rw [h1, h2, ← l2Inner_heatBathSite_mulVec_eq_sq μ i f]; ring
+
 /-- Random-scan heat-bath transition matrix $Q^\mu = |I|^{-1} \sum_{i \in I} B_i^\mu$. -/
 noncomputable def heatBathScan (μ : (∀ i, Ξ i) → ℝ) : Matrix (∀ j, Ξ j) (∀ j, Ξ j) ℝ :=
   (Fintype.card I : ℝ)⁻¹ • ∑ i : I, heatBathSite μ i
+
 lemma heatBathScan_def (μ : (∀ i, Ξ i) → ℝ) :
     heatBathScan μ = (Fintype.card I : ℝ)⁻¹ • ∑ i : I, heatBathSite μ i := rfl
+
 @[simp, grind =] lemma heatBathScan_apply (μ : (∀ i, Ξ i) → ℝ) (z w : ∀ j, Ξ j) :
     heatBathScan μ z w = (Fintype.card I : ℝ)⁻¹ * ∑ i : I, heatBathSite μ i z w := by
   simp [heatBathScan_def, Matrix.sum_apply]
+
 /-- Off-diagonal single-site flip entry of `heatBathScan μ` when $u \ne z_i$. -/
 theorem heatBathScan_apply_update_of_ne (μ : (∀ i, Ξ i) → ℝ) (z : ∀ j, Ξ j) (i : I) {u : Ξ i}
     (hu : u ≠ z i) :
@@ -204,22 +233,26 @@ theorem heatBathScan_apply_update_of_ne (μ : (∀ i, Ξ i) → ℝ) (z : ∀ j,
   rw [heatBathScan_apply, Fintype.sum_eq_single i] <;>
     [rw [heatBathSite_update];
      exact fun k hki ↦ heatBathSite_eq_zero_of_ne μ k hki.symm (by simpa using hu)]
+
 /-- `heatBathScan μ z w` vanishes whenever $w$ differs from $z$ at two distinct coordinates. -/
 theorem heatBathScan_apply_eq_zero_of_ne_of_ne (μ : (∀ i, Ξ i) → ℝ) {z w : ∀ j, Ξ j} {i₁ i₂ : I}
     (h12 : i₁ ≠ i₂) (h1 : w i₁ ≠ z i₁) (h2 : w i₂ ≠ z i₂) : heatBathScan μ z w = 0 := by
   rw [heatBathScan_apply, sum_eq_zero, mul_zero]; intro k _
   rcases eq_or_ne i₁ k with rfl | hk1 <;>
     [exact heatBathSite_eq_zero_of_ne μ i₁ h12.symm h2; exact heatBathSite_eq_zero_of_ne μ k hk1 h1]
+
 /-- `heatBathScan μ z w` vanishes whenever $w$ differs from $z$ at two or more coordinates. -/
 theorem heatBathScan_apply_eq_zero_of_two_le_card_ne (μ : (∀ i, Ξ i) → ℝ) {z w : ∀ j, Ξ j}
     (hcard : 2 ≤ (univ.filter fun j : I ↦ w j ≠ z j).card) : heatBathScan μ z w = 0 := by
   obtain ⟨i₁, i₂, hi₁, hi₂, h12⟩ := one_lt_card_iff.mp (lt_of_lt_of_le Nat.one_lt_two hcard)
   exact heatBathScan_apply_eq_zero_of_ne_of_ne μ h12 (mem_filter.mp hi₁).2 (mem_filter.mp hi₂).2
+
 /-- Action of `heatBathScan μ` on $f$ as the uniform site average of `heatBathSite μ i *ᵥ f`. -/
 theorem heatBathScan_mulVec (μ : (∀ i, Ξ i) → ℝ) (f : (∀ j, Ξ j) → ℝ) (z : ∀ j, Ξ j) :
     (heatBathScan μ *ᵥ f) z = (Fintype.card I : ℝ)⁻¹ * ∑ i : I, (heatBathSite μ i *ᵥ f) z := by
   simp only [Matrix.mulVec, dotProduct, heatBathScan_apply, mul_assoc, ← mul_sum]
   congr 1; simp only [sum_mul]; exact sum_comm
+
 /-- On a nonempty index set $I$, `heatBathScan μ` is row-stochastic whenever $\mu > 0$ pointwise. -/
 theorem isStochasticMatrix_heatBathScan [Nonempty I] {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) :
     IsStochasticMatrix (heatBathScan μ) := by
@@ -229,6 +262,7 @@ theorem isStochasticMatrix_heatBathScan [Nonempty I] {μ : (∀ i, Ξ i) → ℝ
   · simp only [heatBathScan_apply, ← mul_sum]; rw [sum_comm]
     simp only [(isStochasticMatrix_heatBathSite hμ _).row_sum z, sum_const, card_univ,
       nsmul_eq_mul, mul_one]; exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+
 /-- Detailed balance of `heatBathScan μ` with respect to $\mu$. -/
 theorem isReversibleMeasure_heatBathScan (μ : (∀ i, Ξ i) → ℝ) :
     IsReversibleMeasure (heatBathScan μ) μ := by
@@ -238,6 +272,7 @@ theorem isReversibleMeasure_heatBathScan (μ : (∀ i, Ξ i) → ℝ) :
     _ = (Fintype.card I : ℝ)⁻¹ * ∑ i : I, (μ w * heatBathSite μ i w z) :=
           congrArg _ (sum_congr rfl fun i _ ↦ isReversibleMeasure_heatBathSite μ i z w)
     _ = _ := by rw [← mul_sum, ← mul_assoc, mul_comm _ (μ w), mul_assoc]
+
 /-- Positive semidefiniteness of `heatBathScan μ` in $\ell^2(\mu)$ when $\mu \ge 0$. -/
 theorem l2Inner_heatBathScan_mulVec_nonneg {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 ≤ μ z)
     (f : (∀ j, Ξ j) → ℝ) : 0 ≤ l2Inner μ f (heatBathScan μ *ᵥ f) := by
@@ -247,6 +282,7 @@ theorem l2Inner_heatBathScan_mulVec_nonneg {μ : (∀ i, Ξ i) → ℝ} (hμ : �
     exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring]
   exact mul_nonneg (by positivity)
     (sum_nonneg fun i _ ↦ l2Inner_heatBathSite_mulVec_nonneg hμ i f)
+
 /-- Every real eigenvalue of `heatBathScan μ` is nonnegative when $\mu > 0$ pointwise. -/
 theorem nonneg_of_mem_spectrum_heatBathScan {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) {r : ℝ}
     (hr : r ∈ spectrum ℝ (heatBathScan μ)) : 0 ≤ r := by
@@ -271,6 +307,7 @@ theorem nonneg_of_mem_spectrum_heatBathScan {μ : (∀ i, Ξ i) → ℝ} (hμ : 
   have hval : l2Inner μ f (heatBathScan μ *ᵥ f) = hH.eigenvalues j := by
     rw [hQf, l2Inner_comm, l2Inner_smul_left, l2Inner_comm, hnorm, mul_one]
   linarith
+
 /-- On a nontrivial space ($I \ne \emptyset$, $\mu > 0$), $\lambda_*(Q^\mu) = \lambda_2(Q^\mu)$. -/
 theorem secondEigenvalueAbs_heatBathScan [Nonempty I] [Nontrivial (∀ i, Ξ i)]
     {μ : (∀ i, Ξ i) → ℝ} (hμ : ∀ z, 0 < μ z) :
@@ -285,6 +322,7 @@ theorem secondEigenvalueAbs_heatBathScan [Nonempty I] [Nontrivial (∀ i, Ξ i)]
   exact Matrix.secondEigenvalueAbs_eq_secondEigenvalue_of_spectrum_nonneg
     (isStochasticMatrix_heatBathScan hμ) hrev_π hπ_prob hπ_pos
     (fun _ hr ↦ nonneg_of_mem_spectrum_heatBathScan hμ hr)
+
 /-- Conditional-variance sum identity relating single-site projections to `heatBathScan μ`. -/
 theorem sum_l2Inner_sub_heatBathSite_mulVec [Nonempty I] (μ : (∀ i, Ξ i) → ℝ)
     (f : (∀ j, Ξ j) → ℝ) : ∑ i : I, l2Inner μ f (f - heatBathSite μ i *ᵥ f) =
@@ -314,21 +352,25 @@ noncomputable def dobrushinMatrix (μ : (∀ i, Ξ i) → ℝ) : Matrix I I ℝ 
       (fun h ↦ univ.sup' (@univ_nonempty ((∀ k, Ξ k) × Ξ j) _ (@instNonemptyProd _ _ h.1 h.2))
         (fun p ↦ tvDistVec (siteCondDist μ i p.1) (siteCondDist μ i (Function.update p.1 j p.2))))
       (fun _ ↦ 0)
+
 lemma dobrushinMatrix_def (μ : (∀ i, Ξ i) → ℝ) :
     dobrushinMatrix μ = Matrix.of fun i j ↦ if i = j then 0
       else @dite _ (Nonempty (∀ k, Ξ k) ∧ Nonempty (Ξ j)) (Classical.propDecidable _)
         (fun h ↦ univ.sup' (@univ_nonempty ((∀ k, Ξ k) × Ξ j) _ (@instNonemptyProd _ _ h.1 h.2))
           (fun p ↦ tvDistVec (siteCondDist μ i p.1) (siteCondDist μ i (Function.update p.1 j p.2))))
         (fun _ ↦ 0) := rfl
+
 /-- Every diagonal entry of `dobrushinMatrix μ` is zero. -/
 @[simp, grind =] theorem dobrushinMatrix_diag (μ : (∀ i, Ξ i) → ℝ) (i : I) :
     dobrushinMatrix μ i i = 0 := by simp [dobrushinMatrix_def]
+
 /-- Off-diagonal evaluation of `dobrushinMatrix μ` when every fiber $\Xi_k$ is nonempty. -/
 theorem dobrushinMatrix_of_ne [∀ k, Nonempty (Ξ k)] (μ : (∀ i, Ξ i) → ℝ) {i j : I} (hij : i ≠ j) :
     dobrushinMatrix μ i j = univ.sup' univ_nonempty (fun p : (∀ k, Ξ k) × Ξ j ↦
       tvDistVec (siteCondDist μ i p.1) (siteCondDist μ i (Function.update p.1 j p.2))) := by
   rw [dobrushinMatrix_def, Matrix.of_apply]; split_ifs with h1 h2 <;>
     [exact absurd h1 hij; rfl; exact absurd ⟨inferInstance, inferInstance⟩ h2]
+
 /-- Every entry of `dobrushinMatrix μ` is nonnegative. -/
 theorem dobrushinMatrix_nonneg (μ : (∀ i, Ξ i) → ℝ) (i j : I) : 0 ≤ dobrushinMatrix μ i j := by
   rw [dobrushinMatrix_def, Matrix.of_apply]; split_ifs with h1 h2
@@ -339,6 +381,7 @@ theorem dobrushinMatrix_nonneg (μ : (∀ i, Ξ i) → ℝ) (i j : I) : 0 ≤ do
         tvDistVec (siteCondDist μ i p.1) (siteCondDist μ i (Function.update p.1 j p.2)))
         (mem_univ p₀))
   · exact le_rfl
+
 /-- Pointwise single-site conditional total-variation bound for distinct sites $i \ne j$. -/
 theorem tvDistVec_siteCondDist_le_dobrushinMatrix (μ : (∀ i, Ξ i) → ℝ) {i j : I} (hij : i ≠ j)
     (z : ∀ k, Ξ k) (u : Ξ j) :
@@ -358,6 +401,7 @@ theorem tvDistVec_bool_eq_abs_true {p q : Bool → ℝ} (hp : IsProbDist p) (hq 
   have hqsum : q true + q false = 1 := by simpa [Fintype.sum_bool] using hq.sum_eq_one
   rw [tvDistVec_apply, Fintype.sum_bool, show p false - q false = -(p true - q true) by linarith,
     abs_neg]; ring
+
 /-- Boolean single-flip formula for `dobrushinMatrix` when $\mu > 0$ and $i \ne j$. -/
 theorem dobrushinMatrix_bool_eq_sup'_abs_flip {I : Type*} [Fintype I] [DecidableEq I]
     {μ : (I → Bool) → ℝ} (hμ : ∀ z, 0 < μ z) {i j : I} (hij : i ≠ j) :
@@ -389,6 +433,7 @@ variable {I : Type*} [Fintype I]
     Matrix.perronRoot Aᵀ = Matrix.perronRoot A := by
   have hmap : Aᵀ.map Complex.ofReal = (A.map Complex.ofReal)ᵀ := by ext i j; rfl
   rw [Matrix.perronRoot_def, Matrix.perronRoot_def, hmap, Matrix.spectralRadius_transpose]
+
 /-- Row-sum upper bound on the Perron root: if $A \ge 0$ on $I \ne \emptyset$ and every row sum is
 at most $\alpha$, then $\rho(A) \le \alpha$. -/
 theorem perronRoot_le_of_row_sum_le [Nonempty I] {A : Matrix I I ℝ} (hA : ∀ i j, 0 ≤ A i j)
@@ -397,6 +442,7 @@ theorem perronRoot_le_of_row_sum_le [Nonempty I] {A : Matrix I I ℝ} (hA : ∀ 
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   simpa only [pow_one] using (Matrix.perronRoot_lt_of_pow_rowSum_lt hA Nat.one_pos (M := α + ε)
     fun i ↦ by rw [pow_one]; linarith [hrow i]).le
+
 /-- Affine shift-scale identity $\rho(a I + b C) = a + b\,\rho(C)$ for $C \ge 0$, $a, b \ge 0$. -/
 theorem perronRoot_smul_one_add_smul [DecidableEq I] [Nonempty I] {C : Matrix I I ℝ}
     (hC : ∀ i j, 0 ≤ C i j) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -442,6 +488,7 @@ theorem perronRoot_smul_one_add_smul [DecidableEq I] [Nonempty I] {C : Matrix I 
       _ = a + ‖ν‖ := by rw [Complex.norm_real, Real.norm_of_nonneg ha]
       _ ≤ a + b * r := by linarith
   rw [Matrix.perronRoot_def, hradA, ENNReal.toReal_ofReal (by positivity), hr_eq]
+
 /-- Convex shift-scale identity $\rho((1 - c) I + c C) = (1 - c) + c\,\rho(C)$ for $0 \le c \le 1$.
 -/
 theorem perronRoot_one_sub_smul_add_smul [DecidableEq I] [Nonempty I] {C : Matrix I I ℝ}
@@ -503,6 +550,7 @@ section CoordLipschitzBase
 variable {I : Type*} {Ξ : I → Type*} [DecidableEq I]
 private def IsCoordLipschitz (w : I → ℝ) (g : (∀ i, Ξ i) → ℝ) : Prop :=
   ∀ (j : I) (z : ∀ i, Ξ i) (u : Ξ j), |g (Function.update z j u) - g z| ≤ w j
+
 private lemma abs_sub_le_sum_of_isCoordLipschitz [Fintype I] [∀ i, DecidableEq (Ξ i)]
     {w : I → ℝ} {g : (∀ i, Ξ i) → ℝ} (hg : IsCoordLipschitz w g) (x y : ∀ i, Ξ i) :
     |g x - g y| ≤ ∑ j : I, if x j ≠ y j then w j else 0 := by
@@ -574,6 +622,7 @@ private lemma abs_heatBathSite_mulVec_sub_le {μ : (∀ i, Ξ i) → ℝ} (hμ :
         _ ≤ dobrushinMatrix μ i j * w i := mul_le_mul_of_nonneg_right
               (tvDistVec_siteCondDist_le_dobrushinMatrix μ hij z u) (hw i)
     rw [hdecomp]; exact (abs_add_le _ _).trans (add_le_add hsum1 hsum2)
+
 private lemma isCoordLipschitz_heatBathScan_mulVec [Nonempty I] {μ : (∀ i, Ξ i) → ℝ}
     (hμ : ∀ z, 0 < μ z) {w : I → ℝ} (hw : ∀ j, 0 ≤ w j) {g : (∀ i, Ξ i) → ℝ}
     (hg : IsCoordLipschitz w g) :
@@ -602,6 +651,7 @@ private lemma isCoordLipschitz_heatBathScan_mulVec [Nonempty I] {μ : (∀ i, Ξ
         simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
           Matrix.transpose_apply, smul_eq_mul, add_mul, sum_add_distrib, mul_assoc, ← mul_sum,
           ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]; field_simp [hcard]
+
 private lemma isCoordLipschitz_pow_heatBathScan [Nonempty I] {μ : (∀ i, Ξ i) → ℝ}
     (hμ : ∀ z, 0 < μ z) {w : I → ℝ} (hw : ∀ j, 0 ≤ w j) {g : (∀ i, Ξ i) → ℝ}
     (hg : IsCoordLipschitz w g) (k : ℕ) :
@@ -626,6 +676,7 @@ private lemma isCoordLipschitz_pow_heatBathScan [Nonempty I] {μ : (∀ i, Ξ i)
     rw [pow_succ' M k, pow_succ' (heatBathScan μ) k, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     exact ⟨fun j ↦ sum_nonneg fun l _ ↦ mul_nonneg (hM_nn j l) (ih.1 l),
       isCoordLipschitz_heatBathScan_mulVec hμ ih.1 ih.2⟩
+
 private lemma le_of_pow_le_mul_pow {r ρ K : ℝ} (hρ : 0 < ρ)
     (hbound : ∀ k : ℕ, r ^ k ≤ K * ρ ^ k) : r ≤ ρ := by
   by_contra! hlt; set δ : ℝ := r / ρ - 1
@@ -790,6 +841,7 @@ end WuDobrushinPoincare
 
 section Witnesses
 private lemma fin2_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+
 private lemma sum_fin2_bool (F : (Fin 2 → Bool) → ℝ) :
     ∑ z : Fin 2 → Bool, F z = ∑ p : Bool × Bool, F (fun i ↦ if i = 0 then p.1 else p.2) := by
   let e : (Bool × Bool) ≃ (Fin 2 → Bool) :=
@@ -797,6 +849,7 @@ private lemma sum_fin2_bool (F : (Fin 2 → Bool) → ℝ) :
       left_inv := fun ⟨_, _⟩ ↦ by simp
       right_inv := fun z ↦ by ext i; rcases fin2_eq_zero_or_one i with rfl | rfl <;> simp }
   exact (Equiv.sum_comp e F).symm
+
 private lemma le_secondEigenvalue_of_meanZero_eigenvector {S : Type*} [Fintype S] [DecidableEq S]
     [Nontrivial S] {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
     (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x)
@@ -813,34 +866,41 @@ private lemma le_secondEigenvalue_of_meanZero_eigenvector {S : Type*} [Fintype S
 
 /-- Uniform independent Bernoulli product law $\mu \equiv 1 / 4$ on `Fin 2 → Bool`. -/
 noncomputable def uniformBoolPairDist (_ : Fin 2 → Bool) : ℝ := 1 / 4
+
 /-- Coordinate-$0$ Ising spin observable $f_0(z) = \sigma(z_0) \in \{-1, +1\}$ on `Fin 2 → Bool`. -/
 def boolCoordSpinZero (z : Fin 2 → Bool) : ℝ := if z 0 then 1 else -1
+
 /-- `uniformBoolPairDist` is a strictly positive probability distribution on `Fin 2 → Bool`. -/
 theorem isProbDist_uniformBoolPairDist :
     IsProbDist uniformBoolPairDist ∧ ∀ z, 0 < uniformBoolPairDist z :=
   ⟨isProbDist_iff.mpr ⟨fun _ ↦ by norm_num [uniformBoolPairDist], by
     rw [sum_fin2_bool]; norm_num [Fintype.sum_prod_type, Fintype.sum_bool, uniformBoolPairDist]⟩,
     fun _ ↦ by norm_num [uniformBoolPairDist]⟩
+
 private lemma siteCondDist_uniformBoolPairDist (i : Fin 2) (z : Fin 2 → Bool) (u : Bool) :
     siteCondDist uniformBoolPairDist i z u = 1 / 2 := by
   simp only [siteCondDist_def, siteCondMass_def, Fintype.sum_bool, uniformBoolPairDist]; norm_num
+
 private lemma heatBathScan_uniformBoolPairDist_mulVec_spinZero :
     heatBathScan uniformBoolPairDist *ᵥ boolCoordSpinZero = (1 / 2 : ℝ) • boolCoordSpinZero := by
   ext z; rw [heatBathScan_mulVec, Fin.sum_univ_two, heatBathSite_mulVec, heatBathSite_mulVec]
   simp only [Fintype.sum_bool, siteCondDist_uniformBoolPairDist, Fintype.card_fin, Pi.smul_apply,
     smul_eq_mul, boolCoordSpinZero, Function.update_self,
     Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]; cases z 0 <;> norm_num
+
 /-- The Dobrushin interdependence matrix of `uniformBoolPairDist` is identically zero. -/
 theorem dobrushinMatrix_uniformBoolPairDist : dobrushinMatrix uniformBoolPairDist = 0 := by
   ext i j; by_cases hij : i = j <;> [ (subst hij; simp);
     (rw [dobrushinMatrix_bool_eq_sup'_abs_flip isProbDist_uniformBoolPairDist.2 hij];
      simp [siteCondDist_uniformBoolPairDist]) ]
+
 /-- The Perron root of `dobrushinMatrix uniformBoolPairDist` is $0$. -/
 theorem perronRoot_dobrushinMatrix_uniformBoolPairDist :
     Matrix.perronRoot (dobrushinMatrix uniformBoolPairDist) = 0 := by
   rw [dobrushinMatrix_uniformBoolPairDist]
   exact le_antisymm (perronRoot_le_of_row_sum_le (fun _ _ ↦ le_rfl) fun _ ↦ by simp)
     (Matrix.perronRoot_nonneg _)
+
 /-- The random-scan heat-bath kernel of `uniformBoolPairDist` has second eigenvalue $1 / 2$. -/
 theorem secondEigenvalue_heatBathScan_uniformBoolPairDist :
     (heatBathScan uniformBoolPairDist).secondEigenvalue = 1 / 2 := by
@@ -856,6 +916,7 @@ theorem secondEigenvalue_heatBathScan_uniformBoolPairDist :
     (isReversibleMeasure_heatBathScan _) hprob hpos hne hmean
     heatBathScan_uniformBoolPairDist_mulVec_spinZero
   norm_num at hgap; linarith
+
 /-- Sharpness witness 1: `boolCoordSpinZero` has variance $1$ and attains equality in
 `wu_dobrushin_poincare` under `uniformBoolPairDist`. -/
 theorem dobrushin_poincare_uniformBoolPairDist_sharp :
@@ -874,16 +935,20 @@ theorem dobrushin_poincare_uniformBoolPairDist_sharp :
   rw [perronRoot_dobrushinMatrix_uniformBoolPairDist, hvar, sum_l2Inner_sub_heatBathSite_mulVec,
     heatBathScan_uniformBoolPairDist_mulVec_spinZero, Fintype.card_fin, l2Inner_def, sum_fin2_bool]
   norm_num [Fintype.sum_prod_type, Fintype.sum_bool, uniformBoolPairDist, boolCoordSpinZero]
+
 /-- Coupled ferromagnetic two-spin Gibbs law ($3/8$ aligned, $1/8$ anti-aligned). -/
 noncomputable def coupledBoolPairDist (z : Fin 2 → Bool) : ℝ := if z 0 = z 1 then 3 / 8 else 1 / 8
+
 /-- Total magnetization observable $f_{\mathrm{mag}}(z) = \sigma(z_0) + \sigma(z_1)$. -/
 def boolPairMagnetization (z : Fin 2 → Bool) : ℝ := (if z 0 then 1 else -1) + if z 1 then 1 else -1
+
 /-- `coupledBoolPairDist` is a strictly positive probability distribution on `Fin 2 → Bool`. -/
 theorem isProbDist_coupledBoolPairDist :
     IsProbDist coupledBoolPairDist ∧ ∀ z, 0 < coupledBoolPairDist z :=
   ⟨isProbDist_iff.mpr ⟨fun z ↦ by simp only [coupledBoolPairDist]; split_ifs <;> norm_num, by
     rw [sum_fin2_bool]; norm_num [Fintype.sum_prod_type, Fintype.sum_bool, coupledBoolPairDist]⟩,
     fun z ↦ by simp only [coupledBoolPairDist]; split_ifs <;> norm_num⟩
+
 private lemma siteCondMass_coupledBoolPairDist (i : Fin 2) (z : Fin 2 → Bool) :
     siteCondMass coupledBoolPairDist i z = 1 / 2 := by
   rw [siteCondMass_def, Fintype.sum_bool]; rcases fin2_eq_zero_or_one i with rfl | rfl <;>
@@ -891,6 +956,7 @@ private lemma siteCondMass_coupledBoolPairDist (i : Fin 2) (z : Fin 2 → Bool) 
          Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0)]; cases z 1 <;> norm_num);
       (simp only [coupledBoolPairDist, Function.update_self,
          Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]; cases z 0 <;> norm_num) ]
+
 /-- Off-diagonal Dobrushin entries of `coupledBoolPairDist` equal $1 / 2$. -/
 theorem dobrushinMatrix_coupledBoolPairDist_offDiag {i j : Fin 2} (hij : i ≠ j) :
     dobrushinMatrix coupledBoolPairDist i j = 1 / 2 := by
@@ -907,6 +973,7 @@ theorem dobrushinMatrix_coupledBoolPairDist_offDiag {i j : Fin 2} (hij : i ≠ j
            Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]; cases z 0 <;> norm_num);
         exact absurd rfl hij ]
   simp [hterm]
+
 /-- The Dobrushin matrix of `coupledBoolPairDist` has exact Perron root $1 / 2 \in (0, 1)$. -/
 theorem perronRoot_dobrushinMatrix_coupledBoolPairDist :
     Matrix.perronRoot (dobrushinMatrix coupledBoolPairDist) = 1 / 2 := by
@@ -920,6 +987,7 @@ theorem perronRoot_dobrushinMatrix_coupledBoolPairDist :
     (perronRoot_le_of_row_sum_le (dobrushinMatrix_nonneg coupledBoolPairDist) fun i ↦ (hrow i).le)
     (Matrix.le_perronRoot_of_le_rowSum (dobrushinMatrix_nonneg coupledBoolPairDist)
       (by norm_num) fun i ↦ (hrow i).ge)
+
 private lemma heatBathScan_coupledBoolPairDist_mulVec_mag :
     heatBathScan coupledBoolPairDist *ᵥ boolPairMagnetization =
       (3 / 4 : ℝ) • boolPairMagnetization := by
@@ -928,6 +996,7 @@ private lemma heatBathScan_coupledBoolPairDist_mulVec_mag :
     Pi.smul_apply, smul_eq_mul, coupledBoolPairDist, boolPairMagnetization, Function.update_self,
     Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1),
     Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0)]; cases z 0 <;> cases z 1 <;> norm_num
+
 /-- The random-scan heat-bath kernel of `coupledBoolPairDist` has second eigenvalue $3 / 4$. -/
 theorem secondEigenvalue_heatBathScan_coupledBoolPairDist :
     (heatBathScan coupledBoolPairDist).secondEigenvalue = 3 / 4 := by
@@ -943,6 +1012,7 @@ theorem secondEigenvalue_heatBathScan_coupledBoolPairDist :
     (isReversibleMeasure_heatBathScan _) hprob hpos hne hmean
     heatBathScan_coupledBoolPairDist_mulVec_mag
   norm_num at hgap; linarith
+
 /-- Sharpness witness 2: `coupledBoolPairDist` has $0 < \rho(C^\mu) = 1/2 < 1$ and
 `boolPairMagnetization` has variance $3 > 0$ attaining equality in `wu_dobrushin_poincare`. -/
 theorem dobrushin_poincare_coupledBoolPairDist_sharp :

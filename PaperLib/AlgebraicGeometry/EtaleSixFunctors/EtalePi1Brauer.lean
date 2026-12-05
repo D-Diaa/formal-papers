@@ -58,22 +58,28 @@ private theorem hasExt_smallEtale (S : Scheme.{u}) :
 attribute [local instance 10000] hasExt_smallEtale
 local instance (priority := 10000) instLocalFinalSmallEtaleBaseChange {X Y : Scheme.{u}}
     (f : X ⟶ Y) : f.smallEtaleBaseChange.Final := final_of_representablyFlat f.smallEtaleBaseChange
+
 local instance (priority := 10000) instLocalIsRightAdjointSmallEtale {X Y : Scheme.{u}}
     (f : X ⟶ Y) : (f.smallEtalePushforward AddCommGrpCat.{u}).IsRightAdjoint :=
   f.instIsRightAdjointSmallEtalePushforward AddCommGrpCat.{u}
+
 local instance (priority := 10000) instLocalIsRightAdjointSheaf {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (f.smallEtaleBaseChange.sheafPushforwardContinuous AddCommGrpCat.{u}
       Y.smallEtaleTopology X.smallEtaleTopology).IsRightAdjoint :=
   instLocalIsRightAdjointSmallEtale f
+
 local instance (priority := 10000) instLocalAdditiveSmallEtalePullback {X Y : Scheme.{u}}
     (f : X ⟶ Y) : (f.smallEtalePullback AddCommGrpCat.{u}).Additive :=
   f.instAdditiveSmallEtalePullback
+
 local instance (priority := 10000) instLocalPreservesLimitsSmallEtalePullback {X Y : Scheme.{u}}
     (f : X ⟶ Y) : PreservesFiniteLimits (f.smallEtalePullback AddCommGrpCat.{u}) :=
   f.instPreservesFiniteLimitsSmallEtalePullback AddCommGrpCat.{u}
+
 local instance (priority := 10000) instLocalPreservesLimitsSheafPullback {X Y : Scheme.{u}}
     (f : X ⟶ Y) : PreservesFiniteLimits (f.smallEtaleBaseChange.sheafPullback AddCommGrpCat.{u}
       Y.smallEtaleTopology X.smallEtaleTopology) := instLocalPreservesLimitsSmallEtalePullback f
+
 local instance (priority := 10000) instLocalPreservesColimitsSmallEtalePullback {X Y : Scheme.{u}}
     (f : X ⟶ Y) : PreservesFiniteColimits (f.smallEtalePullback AddCommGrpCat.{u}) :=
   f.instPreservesFiniteColimitsSmallEtalePullback
@@ -1076,8 +1082,10 @@ private def abTorsionSubgroupMap {G₁ G₂ : Type*} [AddCommGroup G₁] [AddCom
     exact h₂.symm ▸ (⟨n, hn, by rw [← map_nsmul, hnc, map_zero]⟩ : φ c.1 ∈ abTorsion G₂)⟩
   map_zero' := Subtype.ext (map_zero φ)
   map_add' _ _ := Subtype.ext (map_add φ _ _)
+
 private lemma mem_abNTorsion_iff {G : Type*} [AddCommGroup G] {B : AddSubgroup G} {n : ℕ}
     (hB : B = abNTorsion G n) (c : G) : (n • c = 0) ↔ c ∈ B := hB ▸ Iff.rfl
+
 private lemma mem_abTorsion_of_nsmul_eq_zero {G : Type*} [AddCommGroup G] {B : AddSubgroup G}
     (hB : B = abTorsion G) {n : ℕ} (hn : 0 < n) {c : G} (hc : n • c = 0) : c ∈ B :=
   hB.symm ▸ ⟨n, hn, hc⟩

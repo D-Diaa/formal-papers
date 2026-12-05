@@ -1297,8 +1297,11 @@ end Submodule
 section FinFiveZModTwoWitnesses
 
 private abbrev V₂₅ := Fin 5 → ZMod 2
+
 private def stdVec₂₅ (i : Fin 5) : V₂₅ := Pi.single i 1
+
 private def coordLine₂₅ (i : Fin 5) : Submodule (ZMod 2) V₂₅ := ZMod 2 ∙ stdVec₂₅ i
+
 private def coordPlane₂₅ (i j : Fin 5) : Submodule (ZMod 2) V₂₅ := coordLine₂₅ i ⊔ coordLine₂₅ j
 
 private lemma stdVec₂₅_ne_zero (i : Fin 5) : stdVec₂₅ i ≠ 0 := fun h ↦ by

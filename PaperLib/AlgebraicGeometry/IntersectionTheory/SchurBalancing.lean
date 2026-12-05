@@ -72,6 +72,7 @@ def HasAtMostOnePosEigenvalue (B : LinearMap.BilinForm R M) : Prop :=
 
 lemma hasAtMostOnePosEigenvalue_def (B : LinearMap.BilinForm R M) :
     B.HasAtMostOnePosEigenvalue = ¬ ∃ x y : M, 0 < B x x ∧ 0 < B y y ∧ B x y = 0 := rfl
+
 @[grind =] theorem hasAtMostOnePosEigenvalue_iff {B : LinearMap.BilinForm R M} :
     B.HasAtMostOnePosEigenvalue ↔ ¬ ∃ x y : M, 0 < B x x ∧ 0 < B y y ∧ B x y = 0 := Iff.rfl
 
@@ -262,8 +263,10 @@ lemma schurIntersectionBilin_def (C : ℕ → Submodule ℚ A) (deg : A →ₗ[�
         (fun r α β ↦ by
           rw [Submodule.coe_smul_of_tower, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul]) :=
   rfl
+
 @[simp, grind =] theorem schurIntersectionBilin_apply (C : ℕ → Submodule ℚ A) (deg : A →ₗ[ℚ] ℚ)
     (η : A) (α β : C 1) : schurIntersectionBilin C deg η α β = deg (α.1 * β.1 * η) := rfl
+
 @[simp, grind =] theorem schurIntersectionBilin_zero (C : ℕ → Submodule ℚ A) (deg : A →ₗ[ℚ] ℚ) :
     schurIntersectionBilin C deg 0 = 0 := by ext α β; simp
 
@@ -288,6 +291,7 @@ def HasNumericalSchurPositivity (N : ℕ) (deg : A →ₗ[ℚ] ℚ) (S : Set (�
 
 lemma hasNumericalSchurPositivity_def (N : ℕ) (deg : A →ₗ[ℚ] ℚ) (S : Set (ℤ → A)) :
     HasNumericalSchurPositivity N deg S = (∀ ⦃x : A⦄, IsSchurClassProduct S N x → 0 ≤ deg x) := rfl
+
 @[grind =] theorem hasNumericalSchurPositivity_iff {N : ℕ} {deg : A →ₗ[ℚ] ℚ} {S : Set (ℤ → A)} :
     HasNumericalSchurPositivity N deg S ↔ ∀ ⦃x : A⦄, IsSchurClassProduct S N x → 0 ≤ deg x :=
   Iff.rfl
@@ -318,6 +322,7 @@ lemma hasProductSchurHodgeRiemann_def (N : ℕ) (C : ℕ → Submodule ℚ A) (d
     (S : Set (ℤ → A)) :
     HasProductSchurHodgeRiemann N C deg S = (2 ≤ N → ∀ ⦃η : A⦄, IsSchurClassProduct S (N - 2) η →
       (schurIntersectionBilin C deg η).HasAtMostOnePosEigenvalue) := rfl
+
 @[grind =] theorem hasProductSchurHodgeRiemann_iff {N : ℕ} {C : ℕ → Submodule ℚ A}
     {deg : A →ₗ[ℚ] ℚ} {S : Set (ℤ → A)} :
     HasProductSchurHodgeRiemann N C deg S ↔ (2 ≤ N → ∀ ⦃η : A⦄, IsSchurClassProduct S (N - 2) η →
@@ -533,9 +538,13 @@ log-concavity. -/
 def remZerosSeq : Fin 4 → ℚ := ![1, 0, 0, 1]
 
 lemma remZerosSeq_def : remZerosSeq = (![1, 0, 0, 1] : Fin 4 → ℚ) := rfl
+
 @[simp, grind =] lemma remZerosSeq_zero : remZerosSeq 0 = 1 := rfl
+
 @[simp, grind =] lemma remZerosSeq_one : remZerosSeq 1 = 0 := rfl
+
 @[simp, grind =] lemma remZerosSeq_two : remZerosSeq 2 = 0 := rfl
+
 @[simp, grind =] lemma remZerosSeq_three : remZerosSeq 3 = 1 := rfl
 
 /-- `remZerosSeq` is entrywise nonnegative. -/
@@ -778,6 +787,7 @@ lemma ratProdMinkowskiBilin_def : ratProdMinkowskiBilin =
     LinearMap.mk₂ ℚ (fun x y : ℚ × ℚ ↦ x.1 * y.1 - x.2 * y.2)
       (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring)
       (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring) := rfl
+
 @[simp, grind =] theorem ratProdMinkowskiBilin_apply (x y : ℚ × ℚ) :
     ratProdMinkowskiBilin x y = x.1 * y.1 - x.2 * y.2 := rfl
 
@@ -791,6 +801,7 @@ lemma ratProdEuclideanBilin_def : ratProdEuclideanBilin =
     LinearMap.mk₂ ℚ (fun x y : ℚ × ℚ ↦ x.1 * y.1 + x.2 * y.2)
       (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring)
       (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring) := rfl
+
 @[simp, grind =] theorem ratProdEuclideanBilin_apply (x y : ℚ × ℚ) :
     ratProdEuclideanBilin x y = x.1 * y.1 + x.2 * y.2 := rfl
 
@@ -828,20 +839,24 @@ noncomputable def prodProjLineCodim (k : ℕ) : Submodule ℚ (MvPolynomial (Fin
 
 lemma prodProjLineCodim_def (k : ℕ) :
     prodProjLineCodim k = MvPolynomial.homogeneousSubmodule (Fin 2) ℚ k := rfl
+
 @[simp, grind =] theorem mem_prodProjLineCodim_iff {k : ℕ} {f : MvPolynomial (Fin 2) ℚ} :
     f ∈ prodProjLineCodim k ↔ f.IsHomogeneous k := Iff.rfl
 
 /-- Top-degree bidegree-`(1, 1)` monomial exponent `Finsupp.single 0 1 + Finsupp.single 1 1` on
 `ℙ¹ × ℙ¹`. -/
 noncomputable def prodProjLineTopMonomial : Fin 2 →₀ ℕ := Finsupp.single 0 1 + Finsupp.single 1 1
+
 lemma prodProjLineTopMonomial_def :
     prodProjLineTopMonomial = Finsupp.single 0 1 + Finsupp.single 1 1 := rfl
 
 /-- Top-codimension integral `∫_{ℙ¹ × ℙ¹} f = [X 0 * X 1] f` on `MvPolynomial (Fin 2) ℚ`. -/
 noncomputable def prodProjLineIntegral : MvPolynomial (Fin 2) ℚ →ₗ[ℚ] ℚ :=
   MvPolynomial.lcoeff ℚ prodProjLineTopMonomial
+
 lemma prodProjLineIntegral_def :
     prodProjLineIntegral = MvPolynomial.lcoeff ℚ prodProjLineTopMonomial := rfl
+
 @[simp, grind =] theorem prodProjLineIntegral_apply (f : MvPolynomial (Fin 2) ℚ) :
     prodProjLineIntegral f = f.coeff prodProjLineTopMonomial := rfl
 
@@ -857,6 +872,7 @@ lemma prodProjLineNef_def : prodProjLineNef =
     {c | ∃ a₀ a₁ b₀ b₁ : ℚ, 0 ≤ a₀ ∧ 0 ≤ a₁ ∧ 0 ≤ b₀ ∧ 0 ≤ b₁ ∧
       c = rankTwoChern (a₀ • MvPolynomial.X 0 + a₁ • MvPolynomial.X 1)
         (b₀ • MvPolynomial.X 0 + b₁ • MvPolynomial.X 1)} := rfl
+
 @[grind =] theorem mem_prodProjLineNef_iff {c : ℤ → MvPolynomial (Fin 2) ℚ} :
     c ∈ prodProjLineNef ↔ ∃ a₀ a₁ b₀ b₁ : ℚ, 0 ≤ a₀ ∧ 0 ≤ a₁ ∧ 0 ≤ b₀ ∧ 0 ≤ b₁ ∧
       c = rankTwoChern (a₀ • MvPolynomial.X 0 + a₁ • MvPolynomial.X 1)
@@ -902,16 +918,20 @@ theorem isGradedRatChow_prodProjLine :
 private lemma nonneg_coeffs_one (d : Fin 2 →₀ ℕ) :
     0 ≤ (1 : MvPolynomial (Fin 2) ℚ).coeff d := by
   rw [MvPolynomial.coeff_one]; split_ifs <;> norm_num
+
 private lemma nonneg_coeffs_X (i : Fin 2) (d : Fin 2 →₀ ℕ) :
     0 ≤ (MvPolynomial.X i : MvPolynomial (Fin 2) ℚ).coeff d := by
   rw [MvPolynomial.coeff_X]; split_ifs <;> norm_num
+
 private lemma nonneg_coeffs_add {f g : MvPolynomial (Fin 2) ℚ}
     (hf : ∀ d, 0 ≤ f.coeff d) (hg : ∀ d, 0 ≤ g.coeff d) (d : Fin 2 →₀ ℕ) :
     0 ≤ (f + g).coeff d := by
   rw [← MvPolynomial.lcoeff_apply, map_add]; exact add_nonneg (hf d) (hg d)
+
 private lemma nonneg_coeffs_smul {r : ℚ} (hr : 0 ≤ r) {f : MvPolynomial (Fin 2) ℚ}
     (hf : ∀ d, 0 ≤ f.coeff d) (d : Fin 2 →₀ ℕ) : 0 ≤ (r • f).coeff d := by
   rw [MvPolynomial.coeff_smul, smul_eq_mul]; exact mul_nonneg hr (hf d)
+
 private lemma nonneg_coeffs_mul {f g : MvPolynomial (Fin 2) ℚ}
     (hf : ∀ d, 0 ≤ f.coeff d) (hg : ∀ d, 0 ≤ g.coeff d) (d : Fin 2 →₀ ℕ) : 0 ≤ (f * g).coeff d := by
   classical rw [MvPolynomial.coeff_mul]

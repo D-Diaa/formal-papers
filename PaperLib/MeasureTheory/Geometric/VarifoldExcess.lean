@@ -157,6 +157,7 @@ theorem not_hasGeneralizedMeanCurvatureOn_dirac {k : ℕ} {Ω : Set E} (hk : 1 �
   rw [hfv, (isVarifoldOn_dirac hΩ hx₀ hP₀).2, integral_dirac] at hrhs
   simp only [X, sub_self, smul_zero, inner_zero_right, neg_zero] at hrhs
   linarith [show (0 : ℝ) < k from Nat.cast_pos.mpr (by omega)]
+
 /-- Negative witness: for `1 ≤ k`, `x₀ ∈ Ω` (`IsOpen Ω`), and `P₀ ∈ projectionGrassmannian E k`,
 `Measure.dirac (x₀, P₀)` is not stationary on `Ω`. -/
 theorem not_isStationaryVarifoldOn_dirac {k : ℕ} {Ω : Set E} (hk : 1 ≤ k) (hΩ : IsOpen Ω)
@@ -200,11 +201,13 @@ theorem varifoldHeightExcess_def (k : ℕ) (V : Measure (E × (E →L[ℝ] E)))
 @[simp] theorem varifoldHeightExcess_zero (k : ℕ) (P₀ : E →L[ℝ] E) (x₀ : E) (r : ℝ) :
     varifoldHeightExcess k (0 : Measure (E × (E →L[ℝ] E))) P₀ x₀ r = 0 := by
   simp [varifoldHeightExcess_def]
+
 /-- Nonnegativity of `varifoldTiltExcess` for `0 ≤ r`. -/
 theorem varifoldTiltExcess_nonneg {k : ℕ} (V : Measure (E × (E →L[ℝ] E)))
     (P₀ : E →L[ℝ] E) (x₀ : E) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ varifoldTiltExcess k V P₀ x₀ r :=
   mul_nonneg (inv_nonneg.mpr (pow_nonneg hr k))
     (integral_nonneg fun _ ↦ ContinuousLinearMap.hilbertSchmidtNormSq_nonneg _)
+
 /-- Nonnegativity of `varifoldHeightExcess` for `0 ≤ r`. -/
 theorem varifoldHeightExcess_nonneg {k : ℕ} (V : Measure (E × (E →L[ℝ] E)))
     (P₀ : E →L[ℝ] E) (x₀ : E) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ varifoldHeightExcess k V P₀ x₀ r :=
@@ -238,6 +241,7 @@ theorem IsVarifoldOn.integrableOn_tiltExcess {k : ℕ} {Ω : Set E}
       (ball x₀ r ×ˢ projectionGrassmannian E k) V :=
   integrableOn_ball_prod_of_continuous hV hsub
     (ContinuousLinearMap.continuous_hilbertSchmidtNormSq.comp (continuous_snd.sub continuous_const))
+
 /-- Integrability of the height-excess integrand on `ball x₀ r ×ˢ projectionGrassmannian E k` when
 `closedBall x₀ r ⊆ Ω`. -/
 theorem IsVarifoldOn.integrableOn_heightExcess {k : ℕ} {Ω : Set E}
@@ -247,6 +251,7 @@ theorem IsVarifoldOn.integrableOn_heightExcess {k : ℕ} {Ω : Set E}
       (ball x₀ r ×ˢ projectionGrassmannian E k) V :=
   integrableOn_ball_prod_of_continuous hV hsub
     ((P₀.orthCompl.continuous.comp (continuous_fst.sub continuous_const)).norm.pow 2)
+
 /-- The tilt-excess of `flatPlaneVarifold k W` relative to `W.starProjection` vanishes. -/
 @[simp] theorem varifoldTiltExcess_flatPlaneVarifold (k : ℕ) (W : Submodule ℝ E)
     (x₀ : E) (r : ℝ) : varifoldTiltExcess k (flatPlaneVarifold k W) W.starProjection x₀ r = 0 := by
@@ -258,6 +263,7 @@ theorem IsVarifoldOn.integrableOn_heightExcess {k : ℕ} {Ω : Set E}
   rw [varifoldTiltExcess_def, flatPlaneVarifold_def, ← integral_indicator hm,
     integral_map hgm.aemeasurable (hcont.aestronglyMeasurable.indicator hm)]
   simp [indicator]
+
 /-- For `x₀ ∈ W`, the height-excess of `flatPlaneVarifold k W` relative to `W.starProjection`
 vanishes at every scale `r`. -/
 theorem varifoldHeightExcess_flatPlaneVarifold_of_mem (k : ℕ) (W : Submodule ℝ E)
@@ -330,6 +336,7 @@ theorem IsVarifoldOn.integrableOn_sq_mul_hilbertSchmidtNormSq {k : ℕ} {Ω : Se
       (ContinuousLinearMap.continuous_hilbertSchmidtNormSq.comp
         (continuous_snd.sub continuous_const)))
     fun _ hp ↦ by simp [image_eq_zero_of_notMem_tsupport hp]
+
 /-- Integrability of `(x, P) ↦ ‖Dη(x)‖² ‖P₀^⊥(x - x₀)‖²` on `univ ×ˢ projectionGrassmannian E k`
 for any `C¹` compactly supported cutoff `η` with `tsupport η ⊆ Ω`. -/
 theorem IsVarifoldOn.integrableOn_norm_fderiv_sq_mul_orthCompl_sq {k : ℕ} {Ω : Set E}
@@ -423,20 +430,27 @@ theorem IsStationaryVarifoldOn.integral_sq_mul_hilbertSchmidtNormSq_le {k : ℕ}
   linarith
 
 private def cubicClamp (u : ℝ) : ℝ := max 0 (min 1 u)
+
 private def cubicStep (u : ℝ) : ℝ := (1 - cubicClamp u) ^ 2 * (1 + 2 * cubicClamp u)
+
 private def cubicStepDeriv (u : ℝ) : ℝ := -6 * cubicClamp u * (1 - cubicClamp u)
+
 private lemma cubicStep_of_nonpos {u : ℝ} (hu : u ≤ 0) : cubicStep u = 1 := by
   simp [cubicStep, show cubicClamp u = 0 from max_eq_left ((min_le_right 1 u).trans hu)]
+
 private lemma cubicStep_of_one_le {u : ℝ} (hu : 1 ≤ u) : cubicStep u = 0 := by
   rw [cubicStep, cubicClamp, min_eq_left hu, max_eq_right zero_le_one]; norm_num
+
 private lemma cubicStepDeriv_of_one_le {u : ℝ} (hu : 1 ≤ u) : cubicStepDeriv u = 0 := by
   rw [cubicStepDeriv, cubicClamp, min_eq_left hu, max_eq_right zero_le_one]; norm_num
+
 private lemma abs_cubicStepDeriv_le (u : ℝ) : |cubicStepDeriv u| ≤ 3 / 2 := by
   have hc0 : 0 ≤ cubicClamp u := le_max_left 0 _
   have hc1 : cubicClamp u ≤ 1 := max_le zero_le_one (min_le_left 1 u)
   rw [show cubicStepDeriv u = -(6 * cubicClamp u * (1 - cubicClamp u)) by simp [cubicStepDeriv],
     abs_neg, abs_of_nonneg (by nlinarith)]
   nlinarith [sq_nonneg (cubicClamp u - 1 / 2)]
+
 private lemma hasDerivAt_cubicStep (u : ℝ) : HasDerivAt cubicStep (cubicStepDeriv u) u := by
   let p : ℝ → ℝ := fun t ↦ (1 - t) ^ 2 * (1 + 2 * t)
   have hp (t : ℝ) : HasDerivAt p (-6 * t * (1 - t)) t := by
@@ -481,6 +495,7 @@ private lemma hasDerivAt_cubicStep (u : ℝ) : HasDerivAt cubicStep (cubicStepDe
     · rw [cubicStepDeriv_of_one_le hu1.le]
       exact (hasDerivAt_const u (0 : ℝ)).congr_of_eventuallyEq
         (eventually_of_mem (Ioi_mem_nhds hu1) fun _ ht ↦ cubicStep_of_one_le ht.le)
+
 private lemma contDiff_cubicStep : ContDiff ℝ 1 cubicStep := by
   refine contDiff_one_iff_deriv.mpr ⟨fun u ↦ (hasDerivAt_cubicStep u).differentiableAt, ?_⟩
   have hclamp : Continuous cubicClamp := continuous_const.max (continuous_const.min continuous_id)
@@ -625,10 +640,12 @@ noncomputable def planarHorizontalLine : Submodule ℝ (EuclideanSpace ℝ (Fin 
 theorem finrank_planarHorizontalLine : Module.finrank ℝ planarHorizontalLine = 1 :=
   finrank_span_singleton fun h0 ↦ by
     simpa using congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0
+
 /-- The horizontal line varifold in `ℝ²` is a stationary integral `1`-varifold on `univ`. -/
 theorem isStationaryVarifoldOn_planarHorizontalLine :
     IsStationaryVarifoldOn 1 univ (flatPlaneVarifold 1 planarHorizontalLine) :=
   isStationaryVarifoldOn_flatPlaneVarifold planarHorizontalLine finrank_planarHorizontalLine
+
 /-- Point-mass `1`-varifold at the origin in `ℝ²` is neither rectifiable nor stationary. -/
 theorem planarDirac_not_rectifiable_and_not_stationary :
     ¬ IsRectifiableVarifoldOn 1 (univ : Set (EuclideanSpace ℝ (Fin 2)))
@@ -639,6 +656,7 @@ theorem planarDirac_not_rectifiable_and_not_stationary :
       planarHorizontalProj_mem_projectionGrassmannian,
     not_isStationaryVarifoldOn_dirac le_rfl isOpen_univ (mem_univ 0)
       planarHorizontalProj_mem_projectionGrassmannian⟩
+
 /-- Concrete planar Caccioppoli tilt-to-height excess witness on `EuclideanSpace ℝ (Fin 2)`
 comparing the stationary horizontal line varifold against `planarVerticalProj`. -/
 theorem planarHorizontalLine_caccioppoli_witness :

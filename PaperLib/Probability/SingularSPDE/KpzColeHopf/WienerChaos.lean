@@ -17,8 +17,8 @@ import Mathlib.Probability.Independence.Integration
 
 Constructs the ordered multiple Wiener–Itô integrals $I_n^{\mathrm{ord}} : L^2(\Delta_n) \to
 L^2(\mu)$ on the time-ordered simplex $\Delta_n = \{t_1 < \dots < t_n\} \subset (\mathbb{R} \times
-\mathbb{T}^1)^n$, establishes cross-degree orthogonality, the iterated Walsh integral identity on
-$(0, T]^{n+1}$, and the Cameron–Martin Wick exponential expansion in $L^2(\mu)$.
+\mathbb{T}^1)^n$ as linear isometries, and establishes cross-degree orthogonality, the degree-$0$
+action on constants, and vanishing expectation for positive degrees.
 
 ## Main declarations
 

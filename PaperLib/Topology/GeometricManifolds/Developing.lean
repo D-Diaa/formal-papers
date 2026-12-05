@@ -62,18 +62,22 @@ theorem existsUnique_smul_eventuallyEq_chartAt_overlap (a b : M) {z : M}
   · filter_upwards [((chartAt X a).tendsto_symm ha).eventually hg,
       (chartAt X a).eventually_right_inverse' ha] with y hy hyt
     simpa [hyt] using hy
+
 /-- The local transition cocycle `γ_{a, b} : U_a ∩ U_b → G` of a `(G, X)`-manifold, sending `z` in
 `U_a ∩ U_b` to the unique `g : G` with `chartAt X b =ᶠ[𝓝 z] (g • chartAt X a ·)`. -/
 noncomputable def chartTransition (a b : M)
     (z : ↥((chartAt X a).source ∩ (chartAt X b).source)) : G :=
   (existsUnique_smul_eventuallyEq_chartAt_overlap G X a b z.2.1 z.2.2).choose
+
 /-- Definitional unfolding lemma for `chartTransition`. -/
 theorem chartTransition_def (a b : M) (z : ↥((chartAt X a).source ∩ (chartAt X b).source)) :
     chartTransition G X a b z =
       (existsUnique_smul_eventuallyEq_chartAt_overlap G X a b z.2.1 z.2.2).choose := (rfl)
+
 /-- Pointwise evaluation of `chartTransition G X a b` at `z : M` with explicit overlap proofs. -/
 noncomputable def chartTransitionAt (a b : M) {z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) : G := chartTransition G X a b ⟨z, ha, hb⟩
+
 /-- Evaluating `chartTransition` on a subtype overlap element reduces to `chartTransitionAt`. -/
 @[simp, grind =] theorem chartTransition_mk (a b : M) {z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) :
@@ -85,33 +89,39 @@ variable {G X}
 theorem chartTransition_spec {a b : M} (z : ↥((chartAt X a).source ∩ (chartAt X b).source)) :
     chartAt X b =ᶠ[𝓝 (z : M)] fun w ↦ chartTransition G X a b z • chartAt X a w :=
   (existsUnique_smul_eventuallyEq_chartAt_overlap G X a b z.2.1 z.2.2).choose_spec.1
+
 /-- Near `z ∈ U_a ∩ U_b`, `chartAt X b` agrees with
 `chartTransitionAt G X a b ha hb • chartAt X a`. -/
 theorem chartTransitionAt_spec {a b z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) :
     chartAt X b =ᶠ[𝓝 z] fun w ↦ chartTransitionAt G X a b ha hb • chartAt X a w :=
   chartTransition_spec ⟨z, ha, hb⟩
+
 /-- Germ uniqueness characterization of `chartTransition G X a b z`. -/
 theorem chartTransition_eq_iff {a b : M} {z : ↥((chartAt X a).source ∩ (chartAt X b).source)}
     {g : G} :
     chartTransition G X a b z = g ↔ chartAt X b =ᶠ[𝓝 (z : M)] fun w ↦ g • chartAt X a w :=
   ⟨fun h ↦ h ▸ chartTransition_spec z, fun h ↦
     ((existsUnique_smul_eventuallyEq_chartAt_overlap G X a b z.2.1 z.2.2).choose_spec.2 g h).symm⟩
+
 /-- Germ uniqueness characterization of `chartTransitionAt G X a b ha hb`. -/
 theorem chartTransitionAt_eq_iff {a b z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) {g : G} :
     chartTransitionAt G X a b ha hb = g ↔ chartAt X b =ᶠ[𝓝 z] fun w ↦ g • chartAt X a w :=
   chartTransition_eq_iff (z := ⟨z, ha, hb⟩)
+
 /-- Pointwise coordinate transition identity `φ_b(z) = γ_{a, b}(z) • φ_a(z)` on `U_a ∩ U_b`. -/
 theorem chartAt_eq_chartTransition_smul {a b : M}
     (z : ↥((chartAt X a).source ∩ (chartAt X b).source)) :
     chartAt X b z = chartTransition G X a b z • chartAt X a z := (chartTransition_spec z).eq_of_nhds
+
 /-- Pointwise coordinate transition identity `φ_b(z) = γ_{a, b}(z) • φ_a(z)` using explicit overlap
 membership proofs `ha` and `hb`. -/
 theorem chartAt_eq_chartTransitionAt_smul {a b z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) :
     chartAt X b z = chartTransitionAt G X a b ha hb • chartAt X a z :=
   (chartTransitionAt_spec ha hb).eq_of_nhds
+
 /-- Ambient neighborhood local constancy of `chartTransition` together with local coordinate
 agreement on an open overlap neighborhood. -/
 theorem eventually_chartTransition_eq {a b : M}
@@ -139,6 +149,7 @@ theorem isLocallyConstant_chartTransition (a b : M) : IsLocallyConstant (chartTr
     chartTransitionAt G X a a hz hz = 1 :=
   (chartTransitionAt_eq_iff hz hz).mpr <|
     Eventually.of_forall fun y ↦ (one_smul G (chartAt X a y)).symm
+
 /-- Reflexivity of `chartTransition` (`γ_{a, a}(z) = 1`). -/
 @[simp, grind =] theorem chartTransition_self (a : M)
     (z : ↥((chartAt X a).source ∩ (chartAt X a).source)) :
@@ -153,6 +164,7 @@ theorem chartTransitionAt_mul_chartTransitionAt (a b c : M) {z : M} (ha : z ∈ 
   filter_upwards [chartTransitionAt_spec (G := G) ha hb,
     chartTransitionAt_spec (G := G) hb hc] with w h₁ h₂
   rw [h₂, h₁, mul_smul]
+
 /-- Subtype form of the triple-overlap cocycle identity for `chartTransition`. -/
 theorem chartTransition_mul_chartTransition (a b c : M) {z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) (hc : z ∈ (chartAt X c).source) :
@@ -166,6 +178,7 @@ theorem chartTransitionAt_symm (a b : M) {z : M} (ha : z ∈ (chartAt X a).sourc
     chartTransitionAt G X b a hb ha = (chartTransitionAt G X a b ha hb)⁻¹ :=
   mul_eq_one_iff_eq_inv.mp <| (chartTransitionAt_mul_chartTransitionAt G X a b a ha hb ha).trans
     (chartTransitionAt_self G X a ha)
+
 /-- Symmetry of `chartTransition` (`γ_{b, a}(z) = γ_{a, b}(z)⁻¹` on `U_a ∩ U_b`). -/
 theorem chartTransition_symm (a b : M) {z : M} (ha : z ∈ (chartAt X a).source)
     (hb : z ∈ (chartAt X b).source) :
@@ -190,15 +203,19 @@ variable {α : Type*} {m : ℕ} (x y : α) (b : Fin m → α)
 
 /-- Extended center sequence `(b₀ = x, b₁, …, bₘ, b_{m+1} = y)` for an adapted subdivision. -/
 def subdivCenter (k : Fin (m + 2)) : α := Fin.cases x (fun j ↦ Fin.lastCases y b j) k
+
 /-- Definitional unfolding lemma for `subdivCenter`. -/
 theorem subdivCenter_def (k : Fin (m + 2)) :
     subdivCenter x y b k = Fin.cases x (fun j ↦ Fin.lastCases y b j) k := (rfl)
+
 /-- The initial vertex `subdivCenter x y b 0` equals `x`. -/
 @[simp, grind =] theorem subdivCenter_zero : subdivCenter x y b 0 = x := (rfl)
+
 /-- The terminal vertex `subdivCenter x y b (Fin.last (m + 1))` equals `y`. -/
 @[simp, grind =] theorem subdivCenter_last : subdivCenter x y b (Fin.last (m + 1)) = y := by
   change Fin.cases x (fun j ↦ Fin.lastCases y b j) (Fin.last m).succ = y
   rw [Fin.cases_succ, Fin.lastCases_last]
+
 /-- The interior vertex `subdivCenter x y b i.castSucc.succ` equals `b i`. -/
 @[simp, grind =] theorem subdivCenter_succ_castSucc (i : Fin m) :
     subdivCenter x y b i.castSucc.succ = b i := by
@@ -229,6 +246,7 @@ noncomputable def localChartTransportFunctor (a : M) :
       rw [chartTransitionAt_mul_chartTransitionAt G X a y.as.1 a
         y.as.2 (mem_chart_source X y.as.1) y.as.2, chartTransitionAt_self]
     rw [mul_assoc, ← mul_assoc (chartTransitionAt G X y.as.1 a _ _), hmid, one_mul]
+
 /-- Evaluation of `(localChartTransportFunctor G X a).map q` as an opposite transition product. -/
 theorem localChartTransportFunctor_map (a : M)
     {x y : _root_.FundamentalGroupoid ↥(chartAt X a).source} (q : x ⟶ y) :
@@ -275,11 +293,13 @@ noncomputable def chartTransportFunctor :
     _root_.FundamentalGroupoid M ⥤ CategoryTheory.SingleObj Gᵐᵒᵖ :=
   TauCeti.FundamentalGroupoid.glue (fun x : M ↦ ⟨x, chart_source_mem_nhds X x⟩)
     (localChartTransportFunctor G X) (localChartTransportFunctor_compat G X)
+
 /-- Definitional unfolding lemma for `chartTransportFunctor`. -/
 theorem chartTransportFunctor_def :
     chartTransportFunctor G X M =
       TauCeti.FundamentalGroupoid.glue (fun x : M ↦ ⟨x, chart_source_mem_nhds X x⟩)
         (localChartTransportFunctor G X) (localChartTransportFunctor_compat G X) := (rfl)
+
 /-- Restricting `chartTransportFunctor G X M` to `(chartAt X a).source` recovers
 `localChartTransportFunctor G X a`. -/
 @[simp] theorem map_subtypeVal_comp_chartTransportFunctor (a : M) :
@@ -302,10 +322,12 @@ continued initial chart germ `chartAt X x`. -/
 noncomputable def pathTransport {x y : M} (q : Path.Homotopic.Quotient x y) : G :=
   MulOpposite.unop ((chartTransportFunctor G X M).map
     (q : _root_.FundamentalGroupoid.mk x ⟶ _root_.FundamentalGroupoid.mk y))
+
 /-- Definitional unfolding lemma for `pathTransport`. -/
 theorem pathTransport_def {x y : M} (q : Path.Homotopic.Quotient x y) :
     pathTransport G X q = MulOpposite.unop ((chartTransportFunctor G X M).map
       (q : _root_.FundamentalGroupoid.mk x ⟶ _root_.FundamentalGroupoid.mk y)) := (rfl)
+
 /-- Transport along the constant path class at `x` is the identity `1 : G`. -/
 @[simp] theorem pathTransport_refl (x : M) :
     pathTransport G X (Path.Homotopic.Quotient.refl x) = 1 := by
@@ -314,6 +336,7 @@ theorem pathTransport_def {x y : M} (q : Path.Homotopic.Quotient x y) :
       𝟙 (_root_.FundamentalGroupoid.mk x) := (_root_.FundamentalGroupoid.id_eq_path_refl _).symm
   rw [pathTransport_def, hid, CategoryTheory.Functor.map_id,
     CategoryTheory.SingleObj.id_as_one, MulOpposite.unop_one]
+
 /-- Path transport is multiplicative under path concatenation
 (`τ_{[α] * [β]} = τ_{[α]} * τ_{[β]}`). -/
 @[simp, grind =] theorem pathTransport_trans {x y z : M}
@@ -321,11 +344,13 @@ theorem pathTransport_def {x y : M} (q : Path.Homotopic.Quotient x y) :
     pathTransport G X (q₁.trans q₂) = pathTransport G X q₁ * pathTransport G X q₂ := by
   rw [pathTransport_def, ← _root_.FundamentalGroupoid.comp_eq, CategoryTheory.Functor.map_comp,
     CategoryTheory.SingleObj.comp_as_mul, MulOpposite.unop_mul]; rfl
+
 /-- Path transport of a reversed path class is the group inverse (`τ_{[α⁻¹]} = (τ_{[α]})⁻¹`). -/
 @[simp, grind =] theorem pathTransport_symm {x y : M} (q : Path.Homotopic.Quotient x y) :
     pathTransport G X q.symm = (pathTransport G X q)⁻¹ :=
   mul_eq_one_iff_eq_inv.mp <| by
     rw [← pathTransport_trans, Path.Homotopic.Quotient.symm_trans, pathTransport_refl]
+
 /-- Endpoint casts do not change `pathTransport`. -/
 @[simp] theorem pathTransport_cast {x y x' y' : M} (q : Path.Homotopic.Quotient x y)
     (hx : x' = x) (hy : y' = y) : pathTransport G X (q.cast hx hy) = pathTransport G X q := by
@@ -396,6 +421,7 @@ noncomputable def subdivisionTransport
     chartTransitionAt G X (subdivCenter x y b k.succ) (subdivCenter x y b k.castSucc)
       (mem_subdivCenter_right (X := X) α part b hb k)
       (mem_subdivCenter_left (X := X) α part b hb k)).prod
+
 /-- Definitional unfolding lemma for `subdivisionTransport`. -/
 theorem subdivisionTransport_def
     (hb : ∀ i : Fin m,
@@ -513,12 +539,15 @@ noncomputable def holonomyHom (x₀ : M) : FundamentalGroup M x₀ →* G where
   toFun g := pathTransport G X g⁻¹.toPath
   map_one' := by rw [inv_one, FundamentalGroup.one_def, pathTransport_refl]
   map_mul' g₁ g₂ := by rw [mul_inv_rev, FundamentalGroup.mul_def, pathTransport_trans]
+
 /-- Evaluation of `holonomyHom G X x₀ g` as path transport along `g⁻¹.toPath`. -/
 @[simp, grind =] theorem holonomyHom_apply (x₀ : M) (g : FundamentalGroup M x₀) :
     holonomyHom G X x₀ g = pathTransport G X g⁻¹.toPath := (rfl)
+
 /-- Evaluating `holonomyHom G X x₀` at `g⁻¹` gives path transport along `g.toPath`. -/
 theorem holonomyHom_inv_apply (x₀ : M) (g : FundamentalGroup M x₀) :
     holonomyHom G X x₀ g⁻¹ = pathTransport G X g.toPath := by rw [holonomyHom_apply, inv_inv]
+
 /-- On `FundamentalGroup.fromPath q`, `holonomyHom` equals `(pathTransport G X q)⁻¹`. -/
 @[grind =] theorem holonomyHom_fromPath (x₀ : M) (q : Path.Homotopic.Quotient x₀ x₀) :
     holonomyHom G X x₀ (FundamentalGroup.fromPath q) = (pathTransport G X q)⁻¹ := by
@@ -552,18 +581,22 @@ noncomputable def simplyConnectedCoverHomeomorph (x₀ : M) : UniversalCover x�
     (fun ⟨p, _⟩ ↦ congrArg (UniversalCover.mk p) (Subsingleton.elim _ _))
     fun _ ↦ rfl).toHomeomorphOfContinuousOpen (UniversalCover.continuous_proj x₀)
       (UniversalCover.isOpenMap_proj x₀)
+
 /-- Forward evaluation of `simplyConnectedCoverHomeomorph x₀` is `UniversalCover.proj`. -/
 @[simp, grind =] theorem simplyConnectedCoverHomeomorph_apply (x₀ : M) (e : UniversalCover x₀) :
     simplyConnectedCoverHomeomorph x₀ e = e.proj := (rfl)
+
 /-- Projecting `(simplyConnectedCoverHomeomorph x₀).symm p` back to `M` yields `p`. -/
 @[simp, grind =] theorem proj_simplyConnectedCoverHomeomorph_symm (x₀ p : M) :
     ((simplyConnectedCoverHomeomorph x₀).symm p).proj = p := (rfl)
+
 /-- Over a simply connected space, `(simplyConnectedCoverHomeomorph x₀).symm p` is represented by
 any path `γ : Path x₀ p`. -/
 theorem simplyConnectedCoverHomeomorph_symm_eq_mk (x₀ : M) {p : M} (γ : Path x₀ p) :
     (simplyConnectedCoverHomeomorph x₀).symm p =
       UniversalCover.mk p (Path.Homotopic.Quotient.mk γ) :=
   congrArg (UniversalCover.mk p) (Subsingleton.elim _ _)
+
 /-- The section `(simplyConnectedCoverHomeomorph x₀).symm` sends `x₀` to `basepointLift x₀`. -/
 @[simp] theorem simplyConnectedCoverHomeomorph_symm_self (x₀ : M) :
     (simplyConnectedCoverHomeomorph x₀).symm x₀ =
@@ -653,13 +686,16 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace X M] [HasGroupoid M (smu
 `pathTransport G X [α] • chartAt X p p`. -/
 noncomputable def universalDevelopingMap (x₀ : M) (e : UniversalCover x₀) : X :=
   pathTransport G X e.path • chartAt X e.proj e.proj
+
 /-- Definitional unfolding lemma for `universalDevelopingMap`. -/
 theorem universalDevelopingMap_def (x₀ : M) (e : UniversalCover x₀) :
     universalDevelopingMap G X x₀ e = pathTransport G X e.path • chartAt X e.proj e.proj := (rfl)
+
 /-- Evaluation of `universalDevelopingMap G X x₀` on `UniversalCover.mk p q`. -/
 @[simp, grind =] theorem universalDevelopingMap_mk (x₀ p : M) (q : Path.Homotopic.Quotient x₀ p) :
     universalDevelopingMap G X x₀ (UniversalCover.mk p q) =
       pathTransport G X q • chartAt X p p := (rfl)
+
 /-- At `UniversalCover.basepointLift x₀`, `universalDevelopingMap G X x₀` equals
 `chartAt X x₀ x₀`. -/
 theorem universalDevelopingMap_basepointLift (x₀ : M) :
@@ -696,10 +732,12 @@ theorem isSMulChartedMap_universalDevelopingMap (x₀ : M) :
     IsSMulChartedMap G X (universalDevelopingMap G X x₀) :=
   isSMulChartedMap_model_iff.mpr fun e ↦
     ⟨pathTransport G X e.path, universalDevelopingMap_eventuallyEq_chartAt G X x₀ e⟩
+
 /-- `universalDevelopingMap G X x₀` is continuous. -/
 @[fun_prop] theorem continuous_universalDevelopingMap (x₀ : M) :
     Continuous (universalDevelopingMap G X x₀) :=
   (isSMulChartedMap_universalDevelopingMap G X x₀).continuous
+
 /-- `universalDevelopingMap G X x₀` is a local homeomorphism. -/
 theorem isLocalHomeomorph_universalDevelopingMap (x₀ : M) :
     IsLocalHomeomorph (universalDevelopingMap G X x₀) :=
@@ -730,6 +768,7 @@ theorem existsUnique_universalDevelopingMap (x₀ : M) :
     universalDevelopingMap_eventuallyEq_basepointLift G X x₀⟩,
     fun _ ⟨hD, hgerms⟩ ↦ hD.eq_of_eventuallyEq (isSMulChartedMap_universalDevelopingMap G X x₀)
       (hgerms.trans (universalDevelopingMap_eventuallyEq_basepointLift G X x₀).symm)⟩
+
 /-- Any `(G, X)`-map on `UniversalCover x₀` with germ `chartAt X x₀ ∘ UniversalCover.proj` at
 `basepointLift x₀` equals `universalDevelopingMap G X x₀`. -/
 theorem eq_universalDevelopingMap_of_eventuallyEq (x₀ : M) {D : UniversalCover x₀ → X}
@@ -763,10 +802,12 @@ developing maps on `UniversalCover x₀` as left `G`-translates
 noncomputable def universalDevelopingMapEquiv (x₀ : M) :
     G ≃ {D : UniversalCover x₀ → X // IsSMulChartedMap G X D} :=
   smulDevelopingMapEquiv G X (isSMulChartedMap_universalDevelopingMap G X x₀)
+
 /-- Forward evaluation of `universalDevelopingMapEquiv G X x₀ g` at `e`. -/
 @[simp, grind =]
 theorem universalDevelopingMapEquiv_apply (x₀ : M) (g : G) (e : UniversalCover x₀) :
     (universalDevelopingMapEquiv G X x₀ g).1 e = g • universalDevelopingMap G X x₀ e := (rfl)
+
 /-- The unique element `(universalDevelopingMapEquiv G X x₀).symm D : G` translates
 `universalDevelopingMap G X x₀` onto `D.1`. -/
 @[simp, grind =] theorem universalDevelopingMapEquiv_symm_smul (x₀ : M)
@@ -796,16 +837,19 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace X M] [HasGroupoid M (smu
 simply connected, locally path-connected `(G, X)`-manifold `M` normalized at `x₀ : M`. -/
 noncomputable def simplyConnectedDevelopingMap (x₀ : M) (p : M) : X :=
   universalDevelopingMap G X x₀ ((simplyConnectedCoverHomeomorph x₀).symm p)
+
 /-- Definitional unfolding lemma for `simplyConnectedDevelopingMap`. -/
 theorem simplyConnectedDevelopingMap_def (x₀ p : M) :
     simplyConnectedDevelopingMap G X x₀ p =
       universalDevelopingMap G X x₀ ((simplyConnectedCoverHomeomorph x₀).symm p) := (rfl)
+
 /-- Expressing `simplyConnectedDevelopingMap G X x₀ p` via path transport along `γ : Path x₀ p`. -/
 theorem simplyConnectedDevelopingMap_eq_pathTransport_smul (x₀ : M) {p : M} (γ : Path x₀ p) :
     simplyConnectedDevelopingMap G X x₀ p =
       pathTransport G X (Path.Homotopic.Quotient.mk γ) • chartAt X p p := by
   rw [simplyConnectedDevelopingMap_def, simplyConnectedCoverHomeomorph_symm_eq_mk x₀ γ,
     universalDevelopingMap_mk]
+
 /-- At the basepoint `x₀`, `simplyConnectedDevelopingMap G X x₀` evaluates to `chartAt X x₀ x₀`. -/
 @[simp] theorem simplyConnectedDevelopingMap_self (x₀ : M) :
     simplyConnectedDevelopingMap G X x₀ x₀ = chartAt X x₀ x₀ := by
@@ -817,10 +861,12 @@ theorem isSMulChartedMap_simplyConnectedDevelopingMap (x₀ : M) :
     IsSMulChartedMap G X (simplyConnectedDevelopingMap G X x₀) :=
   (isSMulChartedMap_universalDevelopingMap G X x₀).comp
     (isSMulChartedMap_simplyConnectedCoverHomeomorph_symm G X x₀)
+
 /-- `simplyConnectedDevelopingMap G X x₀` is continuous. -/
 @[fun_prop] theorem continuous_simplyConnectedDevelopingMap (x₀ : M) :
     Continuous (simplyConnectedDevelopingMap G X x₀) :=
   (isSMulChartedMap_simplyConnectedDevelopingMap G X x₀).continuous
+
 /-- `simplyConnectedDevelopingMap G X x₀` is a local homeomorphism. -/
 theorem isLocalHomeomorph_simplyConnectedDevelopingMap (x₀ : M) :
     IsLocalHomeomorph (simplyConnectedDevelopingMap G X x₀) :=
@@ -847,6 +893,7 @@ theorem existsUnique_simplyConnectedDevelopingMap (x₀ : M) :
     fun _ ⟨hD, hgerms⟩ ↦ hD.eq_of_eventuallyEq
       (isSMulChartedMap_simplyConnectedDevelopingMap G X x₀)
       (hgerms.trans (simplyConnectedDevelopingMap_eventuallyEq_chartAt G X x₀).symm)⟩
+
 /-- Any `(G, X)`-map on a simply connected manifold agreeing with `chartAt X x₀` near `x₀` equals
 `simplyConnectedDevelopingMap G X x₀`. -/
 theorem eq_simplyConnectedDevelopingMap_of_eventuallyEq (x₀ : M) {D : M → X}
@@ -861,9 +908,11 @@ on a simply connected, locally path-connected `(G, X)`-manifold `M` via left `G`
 `g ↦ g • simplyConnectedDevelopingMap G X x₀`. -/
 noncomputable def developingMapEquiv (x₀ : M) : G ≃ {D : M → X // IsSMulChartedMap G X D} :=
   smulDevelopingMapEquiv G X (isSMulChartedMap_simplyConnectedDevelopingMap G X x₀)
+
 /-- Forward evaluation of `developingMapEquiv G X x₀ g` at `p`. -/
 @[simp, grind =] theorem developingMapEquiv_apply (x₀ : M) (g : G) (p : M) :
     (developingMapEquiv G X x₀ g).1 p = g • simplyConnectedDevelopingMap G X x₀ p := (rfl)
+
 /-- The unique element `(developingMapEquiv G X x₀).symm D : G` translates
 `simplyConnectedDevelopingMap G X x₀` onto `D.1`. -/
 @[simp, grind =] theorem developingMapEquiv_symm_smul (x₀ : M)

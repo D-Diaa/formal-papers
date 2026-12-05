@@ -197,8 +197,11 @@ instance instAddCommGroup : AddCommGroup (ConeSpan X) where
     rw [negSucc_zsmul, natCast_zsmul]
 
 @[simp, grind =] theorem val_zero : (0 : ConeSpan X).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (u v : ConeSpan X) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg (u : ConeSpan X) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub (u v : ConeSpan X) : (u - v).val = u.val - v.val := rfl
 
 @[grind =]

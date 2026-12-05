@@ -83,6 +83,7 @@ every dimension $N \ge 1$. -/
 def weinsteinGroundState (N : ℕ) (hN : 1 ≤ N) : H₀¹(⊤Ω[N]) :=
   (PaperLib.Analysis.PDE.exists_nehari_minimizer (isEnergySubcritical_massCritical hN)
     zero_lt_one).choose
+
 /-- Definitional equality for `TauCeti.weinsteinGroundState`. -/
 theorem weinsteinGroundState_def (N : ℕ) (hN : 1 ≤ N) :
     weinsteinGroundState N hN =
@@ -103,24 +104,29 @@ private lemma weinsteinGroundState_spec {N : ℕ} (hN : 1 ≤ N) :
 /-- The mass-critical ground state `weinsteinGroundState N hN` is nonzero. -/
 theorem weinsteinGroundState_ne_zero {N : ℕ} (hN : 1 ≤ N) :
     weinsteinGroundState N hN ≠ 0 := (weinsteinGroundState_spec hN).1
+
 /-- The mass-critical ground state `weinsteinGroundState N hN` is a.e. nonnegative. -/
 theorem weinsteinGroundState_ae_nonneg {N : ℕ} (hN : 1 ≤ N) :
     ∀ᵐ x : ℝ^[N], 0 ≤ W1p.value (weinsteinGroundState N hN : H¹(⊤Ω[N])) x :=
   (weinsteinGroundState_spec hN).2.1
+
 /-- The mass-critical ground state belongs to the $\lambda = 1$ Nehari manifold. -/
 theorem weinsteinGroundState_isMassNehariMember {N : ℕ} (hN : 1 ≤ N) :
     IsMassNehariMember ⊤Ω[N] (2 + 4 / (N : ℝ)) 1 0 (weinsteinGroundState N hN) :=
   (weinsteinGroundState_spec hN).2.2.1
+
 /-- The mass-critical ground state solves $-\Delta Q + Q = |Q|^{4/N} Q$ weakly on $\mathbb{R}^N$. -/
 theorem weinsteinGroundState_isAutonomousLimitSol {N : ℕ} (hN : 1 ≤ N) :
     IsAutonomousLimitSol (2 + 4 / (N : ℝ)) 1 (weinsteinGroundState N hN) :=
   (weinsteinGroundState_spec hN).2.2.2.1
+
 /-- The mass-critical ground state minimizes $E_{1,\infty}$ over $\mathcal{N}_{1,\infty}$. -/
 theorem weinsteinGroundState_minimizes_action {N : ℕ} (hN : 1 ≤ N) {v : H₀¹(⊤Ω[N])}
     (hv : IsMassNehariMember ⊤Ω[N] (2 + 4 / (N : ℝ)) 1 0 v) :
     autonomousAction ⊤Ω[N] (2 + 4 / (N : ℝ)) 1 (weinsteinGroundState N hN) ≤
       autonomousAction ⊤Ω[N] (2 + 4 / (N : ℝ)) 1 v :=
   (weinsteinGroundState_spec hN).2.2.2.2 v hv
+
 /-- The $L^2(\mathbb{R}^N)$ norm of `weinsteinGroundState N hN` is strictly positive. -/
 theorem weinsteinGroundState_norm_value_pos {N : ℕ} (hN : 1 ≤ N) :
     0 < ‖W1p.value (weinsteinGroundState N hN : H¹(⊤Ω[N]))‖ :=
@@ -413,7 +419,9 @@ end RealWeinstein
 section ComplexWeinstein
 
 private def regNorm (ε : ℝ) (a b : ℝ) : ℝ := √(a ^ 2 + b ^ 2 + ε ^ 2) - ε
+
 private def regCoeffA (ε : ℝ) (p : ℝ × ℝ) : ℝ := p.1 / √(p.1 ^ 2 + p.2 ^ 2 + ε ^ 2)
+
 private def regCoeffB (ε : ℝ) (p : ℝ × ℝ) : ℝ := regCoeffA ε p.swap
 
 private lemma regNorm_nonneg {ε : ℝ} (hε : 0 < ε) (a b : ℝ) : 0 ≤ regNorm ε a b := by

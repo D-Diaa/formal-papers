@@ -290,15 +290,20 @@ instance : SMul ℂ (PeriodicBoxSobolev L s) :=
     ext k; simp only [Pi.smul_apply, Complex.real_smul, smul_eq_mul]; ring⟩⟩
 
 instance : SMul ℕ (PeriodicBoxSobolev L s) := ⟨fun n u ↦ (n : ℂ) • u⟩
+
 instance : SMul ℤ (PeriodicBoxSobolev L s) := ⟨fun n u ↦ (n : ℂ) • u⟩
 
 @[simp] theorem zero_coeff (k : Fin d → ℤ) : (0 : PeriodicBoxSobolev L s).coeff k = 0 := by rfl
+
 @[simp] theorem add_coeff (u v : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (u + v).coeff k = u.coeff k + v.coeff k := by rfl
+
 @[simp] theorem neg_coeff (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (-u).coeff k = -u.coeff k := by rfl
+
 @[simp] theorem sub_coeff (u v : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (u - v).coeff k = u.coeff k - v.coeff k := by rfl
+
 @[simp] theorem smul_coeff (c : ℂ) (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (c • u).coeff k = c * u.coeff k := by rfl
 
@@ -365,6 +370,7 @@ def toℓ2Equiv : PeriodicBoxSobolev L s ≃ₗ[ℂ] lp (fun _ : Fin d → ℤ �
       mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (normWeight_pos L s k).ne'), one_mul]
 
 @[simp] theorem toℓ2Equiv_apply (u : PeriodicBoxSobolev L s) : toℓ2Equiv u = toℓ2 u := by rfl
+
 @[simp] theorem toℓ2Equiv_symm_apply (x : lp (fun _ : Fin d → ℤ ↦ ℂ) 2) :
     (toℓ2Equiv (L := L) (s := s)).symm x = ofℓ2 x := by rfl
 
@@ -378,6 +384,7 @@ instance : InnerProductSpace ℂ (PeriodicBoxSobolev L s) :=
   InnerProductSpace.induced (toℓ2Equiv : PeriodicBoxSobolev L s ≃ₗ[ℂ] _)
 
 @[simp] theorem norm_toℓ2 (u : PeriodicBoxSobolev L s) : ‖toℓ2 u‖ = ‖u‖ := by rfl
+
 @[simp] theorem inner_toℓ2 (u v : PeriodicBoxSobolev L s) : ⟪toℓ2 u, toℓ2 v⟫_ℂ = ⟪u, v⟫_ℂ := by rfl
 
 /-- Isometric linear equivalence between `PeriodicBoxSobolev L s` and `ℓ²(ℤᵈ, ℂ)`. -/
@@ -385,6 +392,7 @@ def toℓ2ₗᵢ : PeriodicBoxSobolev L s ≃ₗᵢ[ℂ] lp (fun _ : Fin d → �
   { toℓ2Equiv with norm_map' := norm_toℓ2 }
 
 @[simp] theorem toℓ2ₗᵢ_apply (u : PeriodicBoxSobolev L s) : toℓ2ₗᵢ u = toℓ2 u := by rfl
+
 @[simp] theorem toℓ2ₗᵢ_symm_apply (x : lp (fun _ : Fin d → ℤ ↦ ℂ) 2) :
     (toℓ2ₗᵢ (L := L) (s := s)).symm x = ofℓ2 x := by rfl
 

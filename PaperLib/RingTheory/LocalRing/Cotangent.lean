@@ -285,6 +285,7 @@ noncomputable def TangentSpace.pullback (f : R →+* S) [IsLocalHom f]
   map_smul' _ _ := by
     ext; simp only [LinearMap.smul_apply, LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul, map_mul,
       RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+
 /-- Evaluation of the tangent pullback `TangentSpace.pullback f hf θ` on a cotangent vector `v`. -/
 @[simp, grind =] theorem TangentSpace.pullback_apply (f : R →+* S) [IsLocalHom f]
     (hf : Function.Surjective (ResidueField.map f)) (θ : TangentSpace S) (v : CotangentSpace R) :
@@ -578,12 +579,14 @@ to `PowerSeries ℚ`. -/
           (Localization.AtPrime (Ideal.span {(Polynomial.X : Polynomial ℚ)})) p) =
       (p : PowerSeries ℚ) :=
   IsLocalization.lift_eq _ p
+
 /-- The canonical embedding `ratPolyLocToPowerSeries : ℚ[X]_(X) →+* ℚ⟦X⟧` is local. -/
 instance instIsLocalHomRatPolyLocToPowerSeries : IsLocalHom ratPolyLocToPowerSeries :=
   IsLocalization.AtPrime.isLocalHom_lift (Ideal.span {(Polynomial.X : Polynomial ℚ)}) _ <| by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, Polynomial.coeToPowerSeries.ringHom_apply,
       Polynomial.coe_X, PowerSeries.maximalIdeal_eq_span_X]
     exact Ideal.mem_span_singleton_self _
+
 /-- `ratPolyLocToPowerSeries : ℚ[X]_(X) →+* ℚ⟦X⟧` is injective. -/
 theorem ratPolyLocToPowerSeries_injective : Function.Injective ratPolyLocToPowerSeries := by
   let P := Ideal.span {(Polynomial.X : Polynomial ℚ)}
@@ -593,6 +596,7 @@ theorem ratPolyLocToPowerSeries_injective : Function.Injective ratPolyLocToPower
   have hmul := congr_arg ratPolyLocToPowerSeries (IsLocalization.mk'_spec' L p s)
   rw [map_mul, hz, mul_zero, ratPolyLocToPowerSeries_algebraMap, eq_comm,
     Polynomial.coe_eq_zero_iff] at hmul; simp [hmul]
+
 /-- `ratPolyLocToPowerSeries` induces a bijection on residue fields. -/
 theorem bijective_residueFieldMap_ratPolyLocToPowerSeries :
     Function.Bijective (ResidueField.map ratPolyLocToPowerSeries) := by
@@ -605,6 +609,7 @@ theorem bijective_residueFieldMap_ratPolyLocToPowerSeries :
   rw [ResidueField.map_residue, ratPolyLocToPowerSeries_algebraMap, Polynomial.coe_C,
     ← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
   simpa [sub_neg_eq_add] using neg_mem hmem
+
 /-- `ratPolyLocToPowerSeries` induces a bijection on Zariski cotangent spaces. -/
 theorem bijective_cotangentSpaceMap_ratPolyLocToPowerSeries :
     Function.Bijective (CotangentSpace.map ratPolyLocToPowerSeries) := by
@@ -656,6 +661,7 @@ theorem bijective_cotangentSpaceMap_ratPolyLocToPowerSeries :
   change xval ∈ maximalIdeal L ^ 2
   rw [hmaxL, Ideal.span_singleton_pow, Ideal.mem_span_singleton, ← hx_eq]
   exact ⟨IsLocalization.mk' L q s, by rw [← map_pow, IsLocalization.mul_mk'_eq_mk'_of_mul]⟩
+
 /-- `ratPolyLocToPowerSeries : ℚ[X]_(X) →+* ℚ⟦X⟧` is not surjective, proving sharpness of
 module-finiteness in `algebraMap_surjective_iff_residueField_and_cotangentSpace_surjective`. -/
 theorem not_surjective_ratPolyLocToPowerSeries : ¬ Function.Surjective ratPolyLocToPowerSeries := by
@@ -676,6 +682,7 @@ theorem not_surjective_ratPolyLocToPowerSeries : ¬ Function.Surjective ratPolyL
   exact Function.cantor_surjective (fun n ↦ {m | g n m = true}) fun U ↦ by
     classical obtain ⟨n, hn⟩ := hg (fun m ↦ decide (m ∈ U))
     exact ⟨n, Set.ext fun m ↦ by simp [hn]⟩
+
 /-- Packaged sharpness witness for Nakayama local surjectivity on `ℚ[X]_(X) →+* ℚ⟦X⟧`. -/
 theorem exists_nonSurjective_localHom_bijective_residueField_and_cotangentSpace :
     Function.Injective ratPolyLocToPowerSeries ∧
@@ -700,6 +707,7 @@ theorem span_range_eq_top_iff_span_tmul_eq_top (v : Fin n → M) :
     Submodule.map_span, ← Set.range_comp,
     ← Submodule.restrictScalars_span R (ResidueField R) Ideal.Quotient.mk_surjective,
     Submodule.restrictScalars_eq_top_iff]; rfl
+
 private theorem finrank_add_finrank_ker_linearCombination_tmul {v : Fin n → M}
     (hv : Submodule.span R (Set.range v) = ⊤) :
     Module.finrank (ResidueField R) (ResidueField R ⊗[R] M) +
@@ -711,12 +719,14 @@ private theorem finrank_add_finrank_ker_linearCombination_tmul {v : Fin n → M}
     (Fintype.range_linearCombination _ _).trans ((span_range_eq_top_iff_span_tmul_eq_top v).mp hv)
   have hrk := LinearMap.finrank_range_add_finrank_ker f
   rwa [hsurj, finrank_top, Module.finrank_fin_fun] at hrk
+
 /-- When `v : Fin n → M` spans a finite `R`-module `M`,
 `Module.finrank (ResidueField R) (ResidueField R ⊗[R] M) ≤ n`. -/
 theorem finrank_residueField_tensorProduct_le_of_span_eq_top {v : Fin n → M}
     (hv : Submodule.span R (Set.range v) = ⊤) :
     Module.finrank (ResidueField R) (ResidueField R ⊗[R] M) ≤ n :=
   Nat.le.intro (finrank_add_finrank_ker_linearCombination_tmul hv)
+
 /-- For a spanning tuple `v : Fin n → M` of a finite `R`-module `M`,
 `Module.finrank (ResidueField R) (ResidueField R ⊗[R] M) = n` holds iff
 `i ↦ (1 : ResidueField R) ⊗ₜ[R] v i` is `ResidueField R`-linearly independent. -/
@@ -728,6 +738,7 @@ theorem finrank_residueField_tensorProduct_eq_iff_linearIndependent {v : Fin n �
     ← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
   have hrk := finrank_add_finrank_ker_linearCombination_tmul hv
   omega
+
 /-- For a spanning tuple `v : Fin n → M` of a finite `R`-module `M`,
 `Module.finrank (ResidueField R) (ResidueField R ⊗[R] M) = n` holds iff
 `i ↦ (1 : ResidueField R) ⊗ₜ[R] v i` forms a `ResidueField R`-basis of `ResidueField R ⊗[R] M`. -/
@@ -752,6 +763,7 @@ theorem surjective_algebraMap_residueField_dualNumber (k : Type*) [Field k] :
     ResidueField.algebraMap_eq, ← sub_eq_zero, ← map_sub, residue_eq_zero_iff, mem_maximalIdeal,
     mem_nonunits_iff]
   simp [TrivSqZeroExt.isUnit_iff_isUnit_fst, TrivSqZeroExt.algebraMap_eq_inl]
+
 /-- On `DualNumber ℚ`, both `TangentSpace (DualNumber ℚ)` and
 `Derivation ℚ (DualNumber ℚ) (ResidueField (DualNumber ℚ))` are nontrivial. -/
 theorem nontrivial_tangentSpace_and_derivation_dualNumber_rat :
@@ -787,6 +799,7 @@ theorem nontrivial_tangentSpace_and_derivation_dualNumber_rat :
       (congr_arg (fun d : Derivation ℚ (DualNumber ℚ) _ ↦ d (TrivSqZeroExt.inr 1)) h0).trans rfl⟩⟩
   let e := tangentSpaceDerivEquiv (surjective_algebraMap_residueField_dualNumber ℚ)
   exact ⟨e.toEquiv.nontrivial, inferInstance⟩
+
 /-- Nontrivial witnesses on `DualNumber ℚ` separating minimal generating tuples (`![1]`),
 redundant generating tuples (`![1, ε]`), and non-spanning tuples (`![ε]`). -/
 theorem minimal_and_nonMinimal_generator_witnesses_dualNumber_rat :

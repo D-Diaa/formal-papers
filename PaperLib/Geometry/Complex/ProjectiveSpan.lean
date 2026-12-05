@@ -789,9 +789,13 @@ end SpanInvariance
 section Witnesses
 
 private lemma e20 : (![1, 0] : Fin 2 → ℂ) ≠ 0 := fun h ↦ by simpa using congr_fun h 0
+
 private lemma e21 : (![0, 1] : Fin 2 → ℂ) ≠ 0 := fun h ↦ by simpa using congr_fun h 1
+
 private lemma e30 : (![1, 0, 0] : Fin 3 → ℂ) ≠ 0 := fun h ↦ by simpa using congr_fun h 0
+
 private lemma e31 : (![0, 1, 0] : Fin 3 → ℂ) ≠ 0 := fun h ↦ by simpa using congr_fun h 1
+
 private lemma e32 : (![0, 0, 1] : Fin 3 → ℂ) ≠ 0 := fun h ↦ by simpa using congr_fun h 2
 
 private lemma two_le_spanFinrank_of_li {V : Type*} [AddCommGroup V] [Module ℂ V]

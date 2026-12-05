@@ -1172,9 +1172,11 @@ end
 section Witnesses
 
 local instance instFactPrimeThreePHDM : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 /-- Local Borel measurable space on `ℤ_[3]` used for concrete witness theorems. -/
 noncomputable local instance instMeasurableSpacePadicIntThreePHDM : MeasurableSpace ℤ_[3] :=
   borel ℤ_[3]
+
 local instance instBorelSpacePadicIntThreePHDM : BorelSpace ℤ_[3] := ⟨rfl⟩
 
 /-- Concrete $3$-adic coset Haar measure witness: $\mu(1 + 3\mathbb{Z}_3) = 3^{-1}$. -/

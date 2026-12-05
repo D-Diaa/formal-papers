@@ -522,11 +522,14 @@ theorem hlMultiplicity_eq_prod_range {R : Type*} [CommRing R] (n : ℕ) (μ : Yo
 /-- The universal multiplicity polynomial $v_\mu(n; t) \in \mathbb{Z}[t]$. -/
 noncomputable def hlMultiplicityPoly (n : ℕ) (μ : YoungDiagram) : ℤ[X] :=
   hlMultiplicity ℤ[X] n μ Polynomial.X
+
 theorem hlMultiplicityPoly_def (n : ℕ) (μ : YoungDiagram) :
     hlMultiplicityPoly n μ = hlMultiplicity ℤ[X] n μ Polynomial.X := (rfl)
+
 theorem monic_hlMultiplicityPoly (n : ℕ) (μ : YoungDiagram) : (hlMultiplicityPoly n μ).Monic := by
   rw [hlMultiplicityPoly_def, hlMultiplicity_def]
   exact Polynomial.monic_prod_of_monic _ _ fun _ _ ↦ QAnalogue.monic_polyQFactorial ℤ _
+
 theorem hlMultiplicityPoly_ne_zero (n : ℕ) (μ : YoungDiagram) : hlMultiplicityPoly n μ ≠ 0 :=
   (monic_hlMultiplicityPoly n μ).ne_zero
 
@@ -543,9 +546,11 @@ theorem hlMultiplicityPoly_ne_zero (n : ℕ) (μ : YoungDiagram) : hlMultiplicit
 noncomputable def hlSymmetrizer (R : Type*) [CommRing R] (n : ℕ) (μ : YoungDiagram) (t : R) :
     MvPolynomial (Fin n) R :=
   skewSymmetrize ((∏ i : Fin n, X i ^ μ.rowLen i) * hlKernel n t)
+
 theorem hlSymmetrizer_def (R : Type*) [CommRing R] (n : ℕ) (μ : YoungDiagram) (t : R) :
     hlSymmetrizer R n μ t =
       skewSymmetrize ((∏ i : Fin n, X i ^ μ.rowLen i) * hlKernel n t) := (rfl)
+
 @[simp] theorem map_hlSymmetrizer {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (n : ℕ) (μ : YoungDiagram) (t : R) :
     MvPolynomial.map f (hlSymmetrizer R n μ t) = hlSymmetrizer S n μ (f t) := by
@@ -558,6 +563,7 @@ def blockStab {n : ℕ} (α : Fin n → ℕ) : Subgroup (Perm (Fin n)) where
     change α ∘ ⇑(σ * τ) = α; rw [Perm.coe_mul, ← Function.comp_assoc, hσ, hτ]
   one_mem' := rfl
   inv_mem' {σ} hσ := funext fun i ↦ by simpa using (congrFun hσ (σ⁻¹ i)).symm
+
 @[simp] theorem mem_blockStab_iff {n : ℕ} {α : Fin n → ℕ} {σ : Perm (Fin n)} :
     σ ∈ blockStab α ↔ ∀ i, α (σ i) = α i := ⟨fun h i ↦ congrFun h i, fun h ↦ funext h⟩
 
@@ -568,6 +574,7 @@ noncomputable def hlBlockFactor {R : Type*} [CommRing R] {n : ℕ} (α : Fin n �
   (∏ i : Fin n, X i ^ α i) *
     (∏ i : Fin n, ∏ j ∈ (Ioi i).filter (fun j : Fin n ↦ α j ≠ α i), (X i - C t * X j)) *
     (∏ i : Fin n, ∏ j ∈ (Ioi i).filter (fun j : Fin n ↦ α j = α i), (X i - X j))
+
 theorem hlBlockFactor_def {R : Type*} [CommRing R] {n : ℕ} (α : Fin n → ℕ) (t : R) :
     hlBlockFactor α t =
       (∏ i : Fin n, X i ^ α i) *

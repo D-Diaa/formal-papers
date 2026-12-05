@@ -39,11 +39,13 @@ theorem mul_swap_apply_left {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ 
     (hdisj : _root_.Disjoint S₁ S₂) (hv₂ : v₂ ∈ S₂) :
     ((τ₁ * τ₂) * Equiv.swap u₁ v₂) u₁ = τ₂ v₂ := by
   simp [mul_apply, hfix₁ _ (Finset.disjoint_right.mp hdisj (h₂.apply_mem_iff.mpr hv₂))]
+
 /-- Splicing `(τ₁ * τ₂) * swap u₁ v₂` maps `v₂` to `τ₁ u₁`. -/
 theorem mul_swap_apply_right {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ : V}
     (hfix₂ : ∀ x ∉ S₂, τ₂ x = x) (hdisj : _root_.Disjoint S₁ S₂) (hu₁ : u₁ ∈ S₁) :
     ((τ₁ * τ₂) * Equiv.swap u₁ v₂) v₂ = τ₁ u₁ := by
   simp [mul_apply, hfix₂ _ (Finset.disjoint_left.mp hdisj hu₁)]
+
 /-- On `S₁ \ {u₁}`, `(τ₁ * τ₂) * swap u₁ v₂` agrees with `τ₁`. -/
 theorem mul_swap_apply_mem_left {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ x : V}
     (hfix₂ : ∀ x ∉ S₂, τ₂ x = x) (hdisj : _root_.Disjoint S₁ S₂) (hv₂ : v₂ ∈ S₂)
@@ -51,6 +53,7 @@ theorem mul_swap_apply_mem_left {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u
   have hxv : x ≠ v₂ := fun h ↦ Finset.disjoint_left.mp hdisj hx (h ▸ hv₂)
   simp [mul_apply, Equiv.swap_apply_of_ne_of_ne hxu hxv,
     hfix₂ _ (Finset.disjoint_left.mp hdisj hx)]
+
 /-- On `S₂ \ {v₂}`, `(τ₁ * τ₂) * swap u₁ v₂` agrees with `τ₂`. -/
 theorem mul_swap_apply_mem_right {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ x : V}
     (h₂ : τ₂.IsCycleOn (S₂ : Set V)) (hfix₁ : ∀ x ∉ S₁, τ₁ x = x)
@@ -59,6 +62,7 @@ theorem mul_swap_apply_mem_right {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {
   have hxu : x ≠ u₁ := fun h ↦ Finset.disjoint_right.mp hdisj hx (h ▸ hu₁)
   simp [mul_apply, Equiv.swap_apply_of_ne_of_ne hxu hxv,
     hfix₁ _ (Finset.disjoint_right.mp hdisj (h₂.apply_mem_iff.mpr hx))]
+
 /-- Outside `S₁ ∪ S₂`, `(τ₁ * τ₂) * swap u₁ v₂` acts as the identity. -/
 theorem mul_swap_apply_notMem {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ x : V}
     (hfix₁ : ∀ x ∉ S₁, τ₁ x = x) (hfix₂ : ∀ x ∉ S₂, τ₂ x = x)
@@ -68,6 +72,7 @@ theorem mul_swap_apply_notMem {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u�
   have hxu : x ≠ u₁ := fun h ↦ hx.1 (h ▸ hu₁)
   have hxv : x ≠ v₂ := fun h ↦ hx.2 (h ▸ hv₂)
   simp [mul_apply, Equiv.swap_apply_of_ne_of_ne hxu hxv, hfix₂ _ hx.2, hfix₁ _ hx.1]
+
 /-- Support of `(τ₁ * τ₂) * swap u₁ v₂` is contained in `S₁ ∪ S₂`. -/
 theorem mul_swap_support_subset [Fintype V] {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ : V}
     (hsupp₁ : τ₁.support ⊆ S₁) (hsupp₂ : τ₂.support ⊆ S₂) (hu₁ : u₁ ∈ S₁) (hv₂ : v₂ ∈ S₂) :
@@ -88,6 +93,7 @@ private lemma mul_swap_pow_right {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {
     rw [pow_succ', mul_apply, mul_swap_pow_right h₁ hfix₂ hdisj hu₁ hv₂ (k + 1) (by omega)
       (by omega), mul_swap_apply_mem_left hfix₂ hdisj hv₂
       (by simpa using h₁.1.mapsTo.perm_pow (k + 1) hu₁) hne, ← mul_apply, ← pow_succ']
+
 private lemma mul_swap_pow_left {τ₁ τ₂ : Perm V} {S₁ S₂ : Finset V} {u₁ v₂ : V}
     (h₂ : τ₂.IsCycleOn (S₂ : Set V)) (hfix₁ : ∀ x ∉ S₁, τ₁ x = x)
     (hdisj : _root_.Disjoint S₁ S₂) (hu₁ : u₁ ∈ S₁) (hv₂ : v₂ ∈ S₂) :
@@ -171,14 +177,17 @@ variable {V : Type*}
 `S`, fixes vertices outside `S`, and sends every `v ∈ S` to a neighbor in `G`. -/
 def IsCycleFactorOn (G : SimpleGraph V) (S : Finset V) (σ : Equiv.Perm V) : Prop :=
   σ.IsCycleOn (S : Set V) ∧ (∀ v, v ∉ S → σ v = v) ∧ ∀ v ∈ S, G.Adj v (σ v)
+
 /-- Definitional unfolding of `SimpleGraph.IsCycleFactorOn`. -/
 theorem isCycleFactorOn_def (G : SimpleGraph V) (S : Finset V) (σ : Equiv.Perm V) :
     G.IsCycleFactorOn S σ =
       (σ.IsCycleOn (S : Set V) ∧ (∀ v, v ∉ S → σ v = v) ∧ ∀ v ∈ S, G.Adj v (σ v)) := by rfl
+
 /-- Logical equivalence unfolding `SimpleGraph.IsCycleFactorOn`. -/
 theorem isCycleFactorOn_iff {G : SimpleGraph V} {S : Finset V} {σ : Equiv.Perm V} :
     G.IsCycleFactorOn S σ ↔
       σ.IsCycleOn (S : Set V) ∧ (∀ v, v ∉ S → σ v = v) ∧ ∀ v ∈ S, G.Adj v (σ v) := by rfl
+
 /-- Support-inclusion formulation of `SimpleGraph.IsCycleFactorOn` on finite graphs. -/
 theorem isCycleFactorOn_iff_support [Fintype V] [DecidableEq V] (G : SimpleGraph V) (S : Finset V)
     (σ : Equiv.Perm V) :
@@ -187,18 +196,23 @@ theorem isCycleFactorOn_iff_support [Fintype V] [DecidableEq V] (G : SimpleGraph
 
 /-- Undirected *cycle edge* relation `σ a = b ∨ σ b = a`. -/
 def HasCycleEdge (σ : Equiv.Perm V) (a b : V) : Prop := σ a = b ∨ σ b = a
+
 /-- Definitional unfolding of `SimpleGraph.HasCycleEdge`. -/
 theorem hasCycleEdge_def (σ : Equiv.Perm V) (a b : V) :
     HasCycleEdge σ a b = (σ a = b ∨ σ b = a) := by rfl
+
 /-- Logical equivalence unfolding `SimpleGraph.HasCycleEdge`. -/
 @[simp, grind =] theorem hasCycleEdge_iff {σ : Equiv.Perm V} {a b : V} :
     HasCycleEdge σ a b ↔ σ a = b ∨ σ b = a := by rfl
+
 /-- Symmetry of `SimpleGraph.HasCycleEdge`. -/
 @[symm] theorem HasCycleEdge.symm {σ : Equiv.Perm V} {a b : V} (h : HasCycleEdge σ a b) :
     HasCycleEdge σ b a := hasCycleEdge_iff.mpr (Or.symm (hasCycleEdge_iff.mp h))
+
 /-- Equivalence commuting the endpoints of `SimpleGraph.HasCycleEdge`. -/
 theorem hasCycleEdge_symm (σ : Equiv.Perm V) (a b : V) :
     HasCycleEdge σ a b ↔ HasCycleEdge σ b a := ⟨HasCycleEdge.symm, HasCycleEdge.symm⟩
+
 /-- Inverting a permutation preserves `SimpleGraph.HasCycleEdge`. -/
 theorem hasCycleEdge_inv (σ : Equiv.Perm V) (a b : V) :
     HasCycleEdge σ⁻¹ a b ↔ HasCycleEdge σ a b := by
@@ -211,54 +225,67 @@ variable {G : SimpleGraph V} {S : Finset V} {σ : Equiv.Perm V}
 /-- A cycle factor acts as a single cycle on `S`. -/
 theorem IsCycleFactorOn.isCycleOn (h : G.IsCycleFactorOn S σ) : σ.IsCycleOn (S : Set V) :=
   (isCycleFactorOn_iff.mp h).1
+
 /-- A cycle factor on `S` fixes every vertex outside `S`. -/
 theorem IsCycleFactorOn.apply_eq_of_notMem (h : G.IsCycleFactorOn S σ) {v : V} (hv : v ∉ S) :
     σ v = v := (isCycleFactorOn_iff.mp h).2.1 v hv
+
 /-- On a finite vertex type, the support of a cycle factor on `S` lies in `S`. -/
 theorem IsCycleFactorOn.support_subset [Fintype V] [DecidableEq V] (h : G.IsCycleFactorOn S σ) :
     σ.support ⊆ S := fun _ hv ↦ by
   by_contra hnot; exact (Equiv.Perm.mem_support.mp hv) (h.apply_eq_of_notMem hnot)
+
 /-- Every vertex `v ∈ S` is adjacent in `G` to `σ v`. -/
 theorem IsCycleFactorOn.adj (h : G.IsCycleFactorOn S σ) {v : V} (hv : v ∈ S) : G.Adj v (σ v) :=
   (isCycleFactorOn_iff.mp h).2.2 v hv
+
 /-- Membership in `S` is invariant under `σ`. -/
 theorem IsCycleFactorOn.apply_mem_iff (h : G.IsCycleFactorOn S σ) {v : V} : σ v ∈ S ↔ v ∈ S :=
   h.isCycleOn.apply_mem_iff
+
 /-- Membership in `S` is invariant under `σ⁻¹`. -/
 theorem IsCycleFactorOn.symm_apply_mem_iff (h : G.IsCycleFactorOn S σ) {v : V} :
     σ⁻¹ v ∈ S ↔ v ∈ S := by simpa using h.isCycleOn.inv.apply_mem_iff (x := v)
+
 /-- Every vertex `v ∈ S` has `σ v ≠ v`. -/
 theorem IsCycleFactorOn.apply_ne_self (h : G.IsCycleFactorOn S σ) {v : V} (hv : v ∈ S) :
     σ v ≠ v := (G.ne_of_adj (h.adj hv)).symm
+
 /-- Inverting a cycle factor yields a cycle factor on the same set `S`. -/
 theorem IsCycleFactorOn.inv (h : G.IsCycleFactorOn S σ) : G.IsCycleFactorOn S σ⁻¹ := by
   refine isCycleFactorOn_iff.mpr ⟨h.isCycleOn.inv, fun v hv ↦ ?_, fun v hv ↦ ?_⟩
   · rw [Equiv.Perm.inv_eq_iff_eq]; exact (h.apply_eq_of_notMem hv).symm
   · simpa using (h.adj (h.symm_apply_mem_iff.mpr hv)).symm
+
 /-- Any nonempty cycle factor covers at least two vertices. -/
 theorem IsCycleFactorOn.two_le_card (h : G.IsCycleFactorOn S σ) (hne : S.Nonempty) : 2 ≤ S.card :=
   have ⟨v, hv⟩ := hne
   Finset.one_lt_card.mpr ⟨v, hv, σ v, h.apply_mem_iff.mpr hv, (h.apply_ne_self hv).symm⟩
+
 /-- Any cycle edge incident to `a ∈ S` has its other endpoint in `S`. -/
 theorem IsCycleFactorOn.mem_of_hasCycleEdge_left (h : G.IsCycleFactorOn S σ) {a b : V}
     (ha : a ∈ S) (hab : HasCycleEdge σ a b) : b ∈ S := by
   rcases hasCycleEdge_iff.mp hab with rfl | rfl
   exacts [h.apply_mem_iff.mpr ha, h.apply_mem_iff.mp ha]
+
 /-- Every cycle edge of a cycle factor on `S` with `a ∈ S` is an edge of `G`. -/
 theorem IsCycleFactorOn.adj_of_hasCycleEdge (h : G.IsCycleFactorOn S σ) {a b : V} (ha : a ∈ S)
     (hab : HasCycleEdge σ a b) : G.Adj a b := by
   rcases hasCycleEdge_iff.mp hab with rfl | rfl
   exacts [h.adj ha, (h.adj (h.apply_mem_iff.mp ha)).symm]
+
 /-- Any nonempty cycle factor permutation is a single cycle `Equiv.Perm.IsCycle`. -/
 theorem IsCycleFactorOn.isCycle (h : G.IsCycleFactorOn S σ) (hne : S.Nonempty) : σ.IsCycle := by
   refine Equiv.Perm.isCycle_iff_exists_isCycleOn.mpr ⟨(S : Set V),
     Finset.one_lt_card.mp (h.two_le_card hne), h.isCycleOn, fun x hx ↦ ?_⟩
   by_contra hnot; exact hx (h.apply_eq_of_notMem hnot)
+
 /-- A spanning cycle factor yields a single-cycle permutation traversing `G`. -/
 theorem IsCycleFactorOn.exists_isCycle_perm [Fintype V] (h : G.IsCycleFactorOn Finset.univ σ)
     (hcard : 2 ≤ Fintype.card V) : ∃ τ : Equiv.Perm V, τ.IsCycle ∧ ∀ v, G.Adj v (τ v) :=
   ⟨σ, h.isCycle (by rw [Finset.univ_nonempty_iff, ← Fintype.card_pos_iff]; omega),
     fun v ↦ h.adj (Finset.mem_univ v)⟩
+
 /-- A spanning cycle factor on `3 ≤ Fintype.card V` certifies that `G` is Hamiltonian. -/
 theorem IsCycleFactorOn.isHamiltonian [Fintype V] [DecidableEq V]
     (h : G.IsCycleFactorOn Finset.univ σ) (hcard : 3 ≤ Fintype.card V) : G.IsHamiltonian :=
@@ -281,6 +308,7 @@ theorem isCycleFactorOn_formPerm_of_list {l : List V} (hl : l.Nodup)
   · exact List.formPerm_apply_of_notMem (by simpa using hv)
   · rw [List.mem_toFinset] at hv; obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
     rw [List.formPerm_apply_getElem l hl i hi]; exact hadj i hi
+
 /-- Consecutive pairs in `l.zip l.tail` form cycle edges of `l.formPerm`. -/
 theorem hasCycleEdge_formPerm_of_mem_zip {l : List V} (hl : l.Nodup) {a b : V}
     (hmem : (a, b) ∈ l.zip l.tail) : HasCycleEdge l.formPerm a b := by
@@ -292,6 +320,7 @@ theorem hasCycleEdge_formPerm_of_mem_zip {l : List V} (hl : l.Nodup) {a b : V}
     (l[i], l.tail[i]) = (a, b))
   rw [show l.tail[i] = l[i + 1] by simp [List.getElem_tail], hasCycleEdge_iff]
   exact Or.inl (List.formPerm_apply_lt_getElem l hl i hi1)
+
 /-- Consecutive cyclic pairs in `l.zip (l.rotate 1)` form cycle edges of `l.formPerm`. -/
 theorem hasCycleEdge_formPerm_of_mem_zip_rotate {l : List V} (hl : l.Nodup) {a b : V}
     (hmem : (a, b) ∈ l.zip (l.rotate 1)) : HasCycleEdge l.formPerm a b := by
@@ -304,6 +333,7 @@ theorem hasCycleEdge_formPerm_of_mem_zip_rotate {l : List V} (hl : l.Nodup) {a b
   have hrot : (l.rotate 1)[i] = l[(i + 1) % l.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hil)) := by
     simp [List.getElem_rotate]
   rw [hrot, hasCycleEdge_iff]; exact Or.inl (List.formPerm_apply_getElem l hl i hil)
+
 /-- Index characterization of `HasCycleEdge l.formPerm a b` for `a ∈ l`. -/
 theorem hasCycleEdge_formPerm_iff_getElem {l : List V} (hl : l.Nodup) {a b : V} (ha : a ∈ l) :
     HasCycleEdge l.formPerm a b ↔ ∃ (i : ℕ) (hi : i < l.length),
@@ -318,6 +348,7 @@ theorem hasCycleEdge_formPerm_iff_getElem {l : List V} (hl : l.Nodup) {a b : V} 
   · rintro ⟨i, hi, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ <;> rw [hasCycleEdge_iff]
     exacts [Or.inl (List.formPerm_apply_getElem l hl i hi),
       Or.inr (List.formPerm_apply_getElem l hl i hi)]
+
 /-- Membership characterization of `HasCycleEdge l.formPerm a b` via `l.zip (l.rotate 1)`. -/
 theorem hasCycleEdge_formPerm_iff_mem_zip_rotate {l : List V} (hl : l.Nodup) {a b : V}
     (ha : a ∈ l) :
@@ -338,10 +369,12 @@ variable {V : Type*} {G : SimpleGraph V} [DecidableEq V]
 /-- Canonical permutation merging two cycle factors `σ₁` and `σ₂` across `(u₁, v₁, v₂, u₂)`. -/
 def mergePerm (σ₁ σ₂ : Equiv.Perm V) (u₁ v₁ u₂ v₂ : V) : Equiv.Perm V :=
   ((if σ₁ u₁ = v₁ then σ₁ else σ₁⁻¹) * (if σ₂ v₂ = u₂ then σ₂ else σ₂⁻¹)) * Equiv.swap u₁ v₂
+
 /-- Definitional unfolding of `SimpleGraph.mergePerm`. -/
 theorem mergePerm_def (σ₁ σ₂ : Equiv.Perm V) (u₁ v₁ u₂ v₂ : V) :
     mergePerm σ₁ σ₂ u₁ v₁ u₂ v₂ = ((if σ₁ u₁ = v₁ then σ₁ else σ₁⁻¹) *
       (if σ₂ v₂ = u₂ then σ₂ else σ₂⁻¹)) * Equiv.swap u₁ v₂ := by rfl
+
 /-- Pointwise evaluation formula for `SimpleGraph.mergePerm`. -/
 @[simp, grind =] theorem mergePerm_apply (σ₁ σ₂ : Equiv.Perm V) (u₁ v₁ u₂ v₂ x : V) :
     mergePerm σ₁ σ₂ u₁ v₁ u₂ v₂ x = (if σ₁ u₁ = v₁ then σ₁ else σ₁⁻¹)
@@ -353,9 +386,11 @@ private lemma orient_eq (σ : Equiv.Perm V) {u v : V} (h : HasCycleEdge σ u v) 
   · exact hdir
   · rcases hasCycleEdge_iff.mp h with heq | heq
     exacts [(hdir heq).elim, Equiv.Perm.inv_eq_iff_eq.mpr heq.symm]
+
 private lemma orient_factor {S : Finset V} {σ : Equiv.Perm V}
     (h : G.IsCycleFactorOn S σ) (u v : V) :
     G.IsCycleFactorOn S (if σ u = v then σ else σ⁻¹) := by split_ifs; exacts [h, h.inv]
+
 private lemma hasCycleEdge_orient {σ : Equiv.Perm V} {u v a b : V} (h : HasCycleEdge σ a b) :
     HasCycleEdge (if σ u = v then σ else σ⁻¹) a b := by
   split_ifs; exacts [h, (hasCycleEdge_inv σ a b).mpr h]
@@ -368,6 +403,7 @@ theorem mergePerm_apply_left {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V}
   rw [mergePerm_def, Equiv.Perm.mul_swap_apply_left (orient_factor h₂ v₂ u₂).isCycleOn
     (fun _ hx ↦ (orient_factor h₁ u₁ v₁).apply_eq_of_notMem hx) hdisj
     (h₂.mem_of_hasCycleEdge_left hu₂ hedge₂), orient_eq σ₂ hedge₂.symm]
+
 /-- `mergePerm` sends `v₂` across the bridge to `v₁`. -/
 theorem mergePerm_apply_right {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V} (u₁ v₁ u₂ v₂ : V)
     (h₂ : G.IsCycleFactorOn S₂ σ₂) (hdisj : Disjoint S₁ S₂)
@@ -375,12 +411,14 @@ theorem mergePerm_apply_right {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V
     mergePerm σ₁ σ₂ u₁ v₁ u₂ v₂ v₂ = v₁ := by
   rw [mergePerm_def, Equiv.Perm.mul_swap_apply_right
     (fun _ hx ↦ (orient_factor h₂ v₂ u₂).apply_eq_of_notMem hx) hdisj hu₁, orient_eq σ₁ hedge₁]
+
 /-- `mergePerm` contains the first bridge edge `(u₁, u₂)`. -/
 theorem hasCycleEdge_mergePerm_fst {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V} (u₁ v₁ u₂ v₂ : V)
     (h₁ : G.IsCycleFactorOn S₁ σ₁) (h₂ : G.IsCycleFactorOn S₂ σ₂) (hdisj : Disjoint S₁ S₂)
     (hu₂ : u₂ ∈ S₂) (hedge₂ : HasCycleEdge σ₂ u₂ v₂) :
     HasCycleEdge (mergePerm σ₁ σ₂ u₁ v₁ u₂ v₂) u₁ u₂ :=
   hasCycleEdge_iff.mpr (Or.inl (mergePerm_apply_left u₁ v₁ u₂ v₂ h₁ h₂ hdisj hu₂ hedge₂))
+
 /-- `mergePerm` contains the second bridge edge `(v₁, v₂)`. -/
 theorem hasCycleEdge_mergePerm_snd {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V} (u₁ v₁ u₂ v₂ : V)
     (h₂ : G.IsCycleFactorOn S₂ σ₂) (hdisj : Disjoint S₁ S₂)
@@ -403,6 +441,7 @@ theorem hasCycleEdge_mergePerm_of_left {S₁ S₂ : Finset V} {σ₁ σ₂ : Equ
   · exact Or.inr ((Equiv.Perm.mul_swap_apply_mem_left (fun _ hx ↦ hτ₂.apply_eq_of_notMem hx)
       hdisj hv₂ hb (by
         rintro rfl; exact hne (by rw [← htba, orient_eq σ₁ hedge₁, Sym2.eq_swap]))).trans htba)
+
 /-- Every edge of `σ₂` in `S₂` other than `s(u₂, v₂)` is preserved by `mergePerm`. -/
 theorem hasCycleEdge_mergePerm_of_right {S₁ S₂ : Finset V} {σ₁ σ₂ : Equiv.Perm V}
     (u₁ v₁ u₂ v₂ : V) {a b : V} (h₁ : G.IsCycleFactorOn S₁ σ₁) (h₂ : G.IsCycleFactorOn S₂ σ₂)
@@ -484,6 +523,7 @@ def triangularPrismSixGraph : SimpleGraph (Fin 6) where
     a.val + 3 = b.val ∨ b.val + 3 = a.val)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by omega⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Adjacency characterization for `SimpleGraph.triangularPrismSixGraph`. -/
 @[simp] theorem triangularPrismSixGraph_adj (a b : Fin 6) :
     triangularPrismSixGraph.Adj a b ↔ a ≠ b ∧ ((a.val < 3 ∧ b.val < 3) ∨
@@ -545,6 +585,7 @@ def barbellTwoTrianglesGraph : SimpleGraph (Fin 6) where
     (a = 0 ∧ b = 3) ∨ (a = 3 ∧ b = 0))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rcases h.2 with h | h | h | h <;> simp_all⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Adjacency characterization for `SimpleGraph.barbellTwoTrianglesGraph`. -/
 @[simp] theorem barbellTwoTrianglesGraph_adj (a b : Fin 6) :
     barbellTwoTrianglesGraph.Adj a b ↔ a ≠ b ∧ ((a.val < 3 ∧ b.val < 3) ∨

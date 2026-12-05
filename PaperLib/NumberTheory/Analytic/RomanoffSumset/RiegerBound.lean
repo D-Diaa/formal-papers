@@ -455,6 +455,7 @@ private lemma sum_coprime_prod_sq_add_sq_le (K : ℕ) {B : ℕ} (hB : 1 ≤ B) :
 /-! ### 2. Three-Dimensional Selberg Sieve Bound for the Rieger Linear Forms -/
 
 private def riegerA (A B : ℕ) : Fin 3 → ℤ := ![↑B, ↑B, ↑A]
+
 private def riegerB (A B G : ℕ) : Fin 3 → ℤ := ![↑G * ↑A, -(↑G * ↑A), ↑G * ↑B]
 
 private def riegerDisc (A B G : ℕ) : ℕ :=

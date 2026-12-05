@@ -70,20 +70,25 @@ variable {X : Type*}
 `U ∈ 𝒰`. -/
 def IsCoverFamily (𝒰 : Set (Set X)) : Prop :=
   ∀ x : X, ∃ U ∈ 𝒰, x ∈ U
+
 theorem isCoverFamily_def (𝒰 : Set (Set X)) :
     IsCoverFamily 𝒰 ↔ ∀ x : X, ∃ U ∈ 𝒰, x ∈ U := .rfl
+
 @[simp, grind =] theorem isCoverFamily_iff_sUnion_eq_univ {𝒰 : Set (Set X)} :
     IsCoverFamily 𝒰 ↔ ⋃₀ 𝒰 = Set.univ := by
   simp [IsCoverFamily, Set.eq_univ_iff_forall]
+
 /-- Equivalence between `IsCoverFamily 𝒰` and `(Set.univ : Set X) ⊆ ⋃ U : 𝒰, (U : Set X)`. -/
 theorem isCoverFamily_iff_univ_subset_iUnion {𝒰 : Set (Set X)} :
     IsCoverFamily 𝒰 ↔ (Set.univ : Set X) ⊆ ⋃ U : 𝒰, (U : Set X) := by
   simp [IsCoverFamily, Set.subset_def]
+
 /-- Monotonicity of `IsCoverFamily` under enlargement of the cover. -/
 theorem IsCoverFamily.mono {𝒰 𝒱 : Set (Set X)} (h : IsCoverFamily 𝒰) (hsub : 𝒰 ⊆ 𝒱) :
     IsCoverFamily 𝒱 := fun x ↦
   let ⟨U, hU, hx⟩ := h x
   ⟨U, hsub hU, hx⟩
+
 /-- A `Set.range`-indexed cover covers `X` iff every point lies in some `U i`. -/
 theorem isCoverFamily_range {ι : Type*} {U : ι → Set X} :
     IsCoverFamily (Set.range U) ↔ ∀ x : X, ∃ i : ι, x ∈ U i := by
@@ -92,19 +97,24 @@ theorem isCoverFamily_range {ι : Type*} {U : ι → Set X} :
 /-- A cover `𝒰` **refines** a cover `𝒱` if every member `U ∈ 𝒰` is contained in some `V ∈ 𝒱`. -/
 def CoverRefines (𝒰 𝒱 : Set (Set X)) : Prop :=
   ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V
+
 theorem coverRefines_def (𝒰 𝒱 : Set (Set X)) :
     CoverRefines 𝒰 𝒱 ↔ ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V := .rfl
+
 @[simp] theorem coverRefines_refl (𝒰 : Set (Set X)) : CoverRefines 𝒰 𝒰 :=
   fun U hU ↦ ⟨U, hU, Subset.rfl⟩
+
 /-- Transitivity of `CoverRefines`. -/
 theorem CoverRefines.trans {𝒰 𝒱 𝒲 : Set (Set X)} (h₁ : CoverRefines 𝒰 𝒱)
     (h₂ : CoverRefines 𝒱 𝒲) : CoverRefines 𝒰 𝒲 := fun U hU ↦
   let ⟨V, hV, hUV⟩ := h₁ U hU
   let ⟨W, hW, hVW⟩ := h₂ V hV
   ⟨W, hW, hUV.trans hVW⟩
+
 /-- Any subcover `𝒰 ⊆ 𝒱` refines `𝒱`. -/
 theorem CoverRefines.of_subset {𝒰 𝒱 : Set (Set X)} (h : 𝒰 ⊆ 𝒱) : CoverRefines 𝒰 𝒱 :=
   fun U hU ↦ ⟨U, h hU, Subset.rfl⟩
+
 /-- If `𝒰` covers `X` and refines `𝒱`, then `𝒱` also covers `X`. -/
 theorem CoverRefines.isCoverFamily {𝒰 𝒱 : Set (Set X)} (h : CoverRefines 𝒰 𝒱)
     (h𝒰 : IsCoverFamily 𝒰) : IsCoverFamily 𝒱 := fun x ↦
@@ -116,23 +126,28 @@ theorem CoverRefines.isCoverFamily {𝒰 𝒱 : Set (Set X)} (h : CoverRefines �
 at most `m` members of `𝒰` (measured by `Set.encard`). -/
 def HasPointMultiplicityLE (m : ℕ) (𝒰 : Set (Set X)) : Prop :=
   ∀ x : X, {U ∈ 𝒰 | x ∈ U}.encard ≤ m
+
 theorem hasPointMultiplicityLE_def (m : ℕ) (𝒰 : Set (Set X)) :
     HasPointMultiplicityLE m 𝒰 ↔ ∀ x : X, {U ∈ 𝒰 | x ∈ U}.encard ≤ m := .rfl
+
 /-- `HasPointMultiplicityLE m 𝒰` holds iff at every `x : X`, `{U ∈ 𝒰 | x ∈ U}` is finite and has
 natural cardinality `Set.ncard` at most `m`. -/
 theorem hasPointMultiplicityLE_iff_finite_ncard_le {m : ℕ} {𝒰 : Set (Set X)} :
     HasPointMultiplicityLE m 𝒰 ↔
       ∀ x : X, {U ∈ 𝒰 | x ∈ U}.Finite ∧ {U ∈ 𝒰 | x ∈ U}.ncard ≤ m := by
   simp_rw [hasPointMultiplicityLE_def, Set.encard_le_coe_iff_finite_ncard_le]
+
 /-- Monotonicity of `HasPointMultiplicityLE` in the multiplicity bound `m`. -/
 theorem HasPointMultiplicityLE.mono_nat {m₁ m₂ : ℕ} {𝒰 : Set (Set X)}
     (h : HasPointMultiplicityLE m₁ 𝒰) (hm : m₁ ≤ m₂) : HasPointMultiplicityLE m₂ 𝒰 :=
   fun x ↦ (h x).trans (Nat.cast_le.mpr hm)
+
 /-- Passing to a subfamily preserves `HasPointMultiplicityLE`. -/
 theorem HasPointMultiplicityLE.subset {m : ℕ} {𝒰 𝒱 : Set (Set X)}
     (h : HasPointMultiplicityLE m 𝒱) (hsub : 𝒰 ⊆ 𝒱) : HasPointMultiplicityLE m 𝒰 :=
   fun x ↦ (Set.encard_mono (show {U ∈ 𝒰 | x ∈ U} ⊆ {U ∈ 𝒱 | x ∈ U} from
     fun _ hU ↦ ⟨hsub hU.1, hU.2⟩)).trans (h x)
+
 /-- Inserting `∅` into a cover does not change its point multiplicity. -/
 theorem HasPointMultiplicityLE.insert_empty {m : ℕ} {𝒰 : Set (Set X)}
     (h : HasPointMultiplicityLE m 𝒰) : HasPointMultiplicityLE m (insert ∅ 𝒰) := fun x ↦ by
@@ -140,6 +155,7 @@ theorem HasPointMultiplicityLE.insert_empty {m : ℕ} {𝒰 : Set (Set X)}
   rintro U ⟨rfl | hU, hx⟩
   · exact hx.elim
   · exact ⟨hU, hx⟩
+
 /-- Deduplicating an indexed family `U : ι → Set X` to `Set.range U` preserves point multiplicity
 bounds. -/
 theorem hasPointMultiplicityLE_range_of_indexed {ι : Type*} {m : ℕ} {U : ι → Set X}
@@ -161,32 +177,39 @@ variable {X : Type*} [PseudoMetricSpace X]
 unbounded sets. -/
 def IsBoundedCover (D : ℝ) (𝒰 : Set (Set X)) : Prop :=
   ∀ U ∈ 𝒰, ∀ x ∈ U, ∀ y ∈ U, dist x y ≤ D
+
 theorem isBoundedCover_def (D : ℝ) (𝒰 : Set (Set X)) :
     IsBoundedCover D 𝒰 ↔ ∀ U ∈ 𝒰, ∀ x ∈ U, ∀ y ∈ U, dist x y ≤ D := .rfl
+
 /-- Monotonicity of `IsBoundedCover` in the diameter bound `D`. -/
 theorem IsBoundedCover.mono_bound {D₁ D₂ : ℝ} {𝒰 : Set (Set X)} (h : IsBoundedCover D₁ 𝒰)
     (hD : D₁ ≤ D₂) : IsBoundedCover D₂ 𝒰 :=
   fun U hU x hx y hy ↦ (h U hU x hx y hy).trans hD
+
 /-- Passing to a subfamily preserves `IsBoundedCover`. -/
 theorem IsBoundedCover.subset {D : ℝ} {𝒰 𝒱 : Set (Set X)} (h : IsBoundedCover D 𝒱)
     (hsub : 𝒰 ⊆ 𝒱) : IsBoundedCover D 𝒰 :=
   fun U hU ↦ h U (hsub hU)
+
 /-- Inserting `∅` into a cover preserves `IsBoundedCover D`. -/
 theorem IsBoundedCover.insert_empty {D : ℝ} {𝒰 : Set (Set X)} (h : IsBoundedCover D 𝒰) :
     IsBoundedCover D (insert ∅ 𝒰) := by
   rintro U (rfl | hU) x hx
   · exact hx.elim
   · exact h U hU x hx
+
 /-- The union of two `D`-bounded covers is `D`-bounded. -/
 theorem IsBoundedCover.union {D : ℝ} {𝒰 𝒱 : Set (Set X)} (h𝒰 : IsBoundedCover D 𝒰)
     (h𝒱 : IsBoundedCover D 𝒱) : IsBoundedCover D (𝒰 ∪ 𝒱) := by
   rintro U (hU | hU)
   · exact h𝒰 U hU
   · exact h𝒱 U hU
+
 /-- Characterization of `IsBoundedCover D` on a `Set.range`-indexed family. -/
 theorem isBoundedCover_range {ι : Type*} {D : ℝ} {U : ι → Set X} :
     IsBoundedCover D (Set.range U) ↔ ∀ i : ι, ∀ x ∈ U i, ∀ y ∈ U i, dist x y ≤ D := by
   simp [IsBoundedCover]
+
 /-- For `0 ≤ D`, `IsBoundedCover D 𝒰` is equivalent to every `U ∈ 𝒰` being metrically bounded
 with `Metric.diam U ≤ D`. -/
 theorem isBoundedCover_iff_isBounded_and_diam_le {D : ℝ} (hD : 0 ≤ D) {𝒰 : Set (Set X)} :
@@ -194,6 +217,7 @@ theorem isBoundedCover_iff_isBounded_and_diam_le {D : ℝ} (hD : 0 ≤ D) {𝒰 
   ⟨fun h U hU ↦ ⟨Metric.isBounded_iff.mpr ⟨D, h U hU⟩,
       Metric.diam_le_of_forall_dist_le hD (h U hU)⟩,
     fun h U hU _ hx _ hy ↦ (Metric.dist_le_diam_of_mem (h U hU).1 hx hy).trans (h U hU).2⟩
+
 /-- Bridge between `CoarseSpace.IsUniformlyBoundedFamily` on `CoarseSpace.ofPseudoMetricSpace X`
 and `Metric.IsBoundedCover`. -/
 theorem exists_isBoundedCover_iff_isUniformlyBoundedFamily {𝒰 : Set (Set X)} :
@@ -211,9 +235,11 @@ theorem exists_isBoundedCover_iff_isUniformlyBoundedFamily {𝒰 : Set (Set X)} 
 `Metric.closedBall x r` meets at most `m` members of `𝒰` (measured by `Set.encard`). -/
 def HasScaleMultiplicityLE (r : ℝ) (m : ℕ) (𝒰 : Set (Set X)) : Prop :=
   ∀ x : X, {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty}.encard ≤ m
+
 theorem hasScaleMultiplicityLE_def (r : ℝ) (m : ℕ) (𝒰 : Set (Set X)) :
     HasScaleMultiplicityLE r m 𝒰 ↔
       ∀ x : X, {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty}.encard ≤ m := .rfl
+
 /-- `HasScaleMultiplicityLE r m 𝒰` holds iff at every `x : X`, the active set of members meeting
 `Metric.closedBall x r` is finite and has `Set.ncard` at most `m`. -/
 theorem hasScaleMultiplicityLE_iff_finite_ncard_le {r : ℝ} {m : ℕ} {𝒰 : Set (Set X)} :
@@ -221,10 +247,12 @@ theorem hasScaleMultiplicityLE_iff_finite_ncard_le {r : ℝ} {m : ℕ} {𝒰 : S
       ∀ x : X, {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty}.Finite ∧
         {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty}.ncard ≤ m := by
   simp_rw [hasScaleMultiplicityLE_def, Set.encard_le_coe_iff_finite_ncard_le]
+
 /-- Monotonicity of `HasScaleMultiplicityLE` in the multiplicity bound `m`. -/
 theorem HasScaleMultiplicityLE.mono_nat {r : ℝ} {m₁ m₂ : ℕ} {𝒰 : Set (Set X)}
     (h : HasScaleMultiplicityLE r m₁ 𝒰) (hm : m₁ ≤ m₂) : HasScaleMultiplicityLE r m₂ 𝒰 :=
   fun x ↦ (h x).trans (Nat.cast_le.mpr hm)
+
 /-- Antitonicity of `HasScaleMultiplicityLE` in the radius `r`. -/
 theorem HasScaleMultiplicityLE.anti_radius {r₁ r₂ : ℝ} {m : ℕ} {𝒰 : Set (Set X)}
     (h : HasScaleMultiplicityLE r₂ m 𝒰) (hr : r₁ ≤ r₂) : HasScaleMultiplicityLE r₁ m 𝒰 :=
@@ -234,6 +262,7 @@ theorem HasScaleMultiplicityLE.anti_radius {r₁ r₂ : ℝ} {m : ℕ} {𝒰 : S
       fun _ ⟨hU, hne⟩ ↦
         ⟨hU, hne.mono (inter_subset_inter_left _ (Metric.closedBall_subset_closedBall hr))⟩)).trans
     (h x)
+
 /-- Passing to a subfamily preserves `HasScaleMultiplicityLE`. -/
 theorem HasScaleMultiplicityLE.subset {r : ℝ} {m : ℕ} {𝒰 𝒱 : Set (Set X)}
     (h : HasScaleMultiplicityLE r m 𝒱) (hsub : 𝒰 ⊆ 𝒱) : HasScaleMultiplicityLE r m 𝒰 :=
@@ -241,12 +270,14 @@ theorem HasScaleMultiplicityLE.subset {r : ℝ} {m : ℕ} {𝒰 𝒱 : Set (Set 
     (show {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty} ⊆
         {U ∈ 𝒱 | (Metric.closedBall x r ∩ U).Nonempty} from
       fun _ hU ↦ ⟨hsub hU.1, hU.2⟩)).trans (h x)
+
 /-- For `0 ≤ r`, `HasScaleMultiplicityLE r m 𝒰` implies `HasPointMultiplicityLE m 𝒰`. -/
 theorem HasScaleMultiplicityLE.hasPointMultiplicityLE {r : ℝ} {m : ℕ} {𝒰 : Set (Set X)}
     (h : HasScaleMultiplicityLE r m 𝒰) (hr : 0 ≤ r) : HasPointMultiplicityLE m 𝒰 :=
   fun x ↦ (Set.encard_mono
     (show {U ∈ 𝒰 | x ∈ U} ⊆ {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty} from
       fun _ ⟨hU, hx⟩ ↦ ⟨hU, ⟨x, Metric.mem_closedBall_self hr, hx⟩⟩)).trans (h x)
+
 /-- Exact equivalence between `Metric.HasScaleMultiplicityLE r m 𝒰` and
 `CoarseSpace.HasCoarseMultiplicityLE {p | dist p.1 p.2 ≤ r} m Subtype.val`. -/
 theorem hasScaleMultiplicityLE_iff_hasCoarseMultiplicityLE {r : ℝ} {m : ℕ} {𝒰 : Set (Set X)} :
@@ -268,6 +299,7 @@ theorem hasScaleMultiplicityLE_iff_hasCoarseMultiplicityLE {r : ℝ} {m : ℕ} {
   rw [hasScaleMultiplicityLE_def, CoarseSpace.hasCoarseMultiplicityLE_def]
   refine forall_congr' fun x ↦ ?_
   rw [← heq x, Subtype.val_injective.encard_image]
+
 /-- Closed-ball `r`-multiplicity bounds open-ball `r`-multiplicity. -/
 theorem HasScaleMultiplicityLE.encard_inter_ball_le {r : ℝ} {m : ℕ} {𝒰 : Set (Set X)}
     (h : HasScaleMultiplicityLE r m 𝒰) (x : X) :
@@ -277,6 +309,7 @@ theorem HasScaleMultiplicityLE.encard_inter_ball_le {r : ℝ} {m : ℕ} {𝒰 : 
         {U ∈ 𝒰 | (Metric.closedBall x r ∩ U).Nonempty} from
       fun _ ⟨hU, hne⟩ ↦
         ⟨hU, hne.mono (inter_subset_inter_left _ Metric.ball_subset_closedBall)⟩)).trans (h x)
+
 /-- Open-ball `r'`-multiplicity for `r < r'` implies closed-ball `r`-multiplicity. -/
 theorem hasScaleMultiplicityLE_of_forall_encard_inter_ball_le {r r' : ℝ} {m : ℕ}
     {𝒰 : Set (Set X)} (hr : r < r')
@@ -287,6 +320,7 @@ theorem hasScaleMultiplicityLE_of_forall_encard_inter_ball_le {r r' : ℝ} {m : 
         {U ∈ 𝒰 | (Metric.ball x r' ∩ U).Nonempty} from
       fun _ ⟨hU, hne⟩ ↦
         ⟨hU, hne.mono (inter_subset_inter_left _ (Metric.closedBall_subset_ball hr))⟩)).trans (h x)
+
 /-- Deduplicating an indexed family `U : ι → Set X` to `Set.range U` preserves scale multiplicity
 bounds. -/
 theorem hasScaleMultiplicityLE_range_of_indexed {ι : Type*} {r : ℝ} {m : ℕ} {U : ι → Set X}
@@ -302,17 +336,21 @@ theorem hasScaleMultiplicityLE_range_of_indexed {ι : Type*} {r : ℝ} {m : ℕ}
 `B ⊆ X` with pairwise distances at most `r` is contained in some member `U ∈ 𝒰`. -/
 def HasLebesgueNumberGE (r : ℝ) (𝒰 : Set (Set X)) : Prop :=
   ∀ B : Set X, B.Nonempty → (∀ x ∈ B, ∀ y ∈ B, dist x y ≤ r) → ∃ U ∈ 𝒰, B ⊆ U
+
 theorem hasLebesgueNumberGE_def (r : ℝ) (𝒰 : Set (Set X)) :
     HasLebesgueNumberGE r 𝒰 ↔
       ∀ B : Set X, B.Nonempty → (∀ x ∈ B, ∀ y ∈ B, dist x y ≤ r) → ∃ U ∈ 𝒰, B ⊆ U := .rfl
+
 /-- Antitonicity of `HasLebesgueNumberGE` in the Lebesgue number `r`. -/
 theorem HasLebesgueNumberGE.anti_radius {r₁ r₂ : ℝ} {𝒰 : Set (Set X)}
     (h : HasLebesgueNumberGE r₂ 𝒰) (hr : r₁ ≤ r₂) : HasLebesgueNumberGE r₁ 𝒰 :=
   fun B hne hB ↦ h B hne fun x hx y hy ↦ (hB x hx y hy).trans hr
+
 /-- Enlarging a cover preserves `HasLebesgueNumberGE`. -/
 theorem HasLebesgueNumberGE.mono_cover {r : ℝ} {𝒰 𝒱 : Set (Set X)}
     (h : HasLebesgueNumberGE r 𝒰) (hsub : 𝒰 ⊆ 𝒱) : HasLebesgueNumberGE r 𝒱 :=
   fun B hne hB ↦ let ⟨U, hU, hBU⟩ := h B hne hB; ⟨U, hsub hU, hBU⟩
+
 /-- If every closed ball `Metric.closedBall x r` is contained in some member of `𝒰`, then `𝒰` has
 Lebesgue number at least `r`. -/
 theorem hasLebesgueNumberGE_of_forall_closedBall {r : ℝ} {𝒰 : Set (Set X)}
@@ -320,6 +358,7 @@ theorem hasLebesgueNumberGE_of_forall_closedBall {r : ℝ} {𝒰 : Set (Set X)}
   rintro B ⟨x₀, hx₀⟩ hB
   obtain ⟨U, hU, hball⟩ := h x₀
   exact ⟨U, hU, fun y hy ↦ hball (Metric.mem_closedBall.mpr (hB y hy x₀ hx₀))⟩
+
 /-- If `𝒰` has Lebesgue number at least `2 * r` with `0 ≤ r`, then every closed ball
 `Metric.closedBall x r` is contained in some member of `𝒰`. -/
 theorem forall_closedBall_of_hasLebesgueNumberGE {r : ℝ} {𝒰 : Set (Set X)}
@@ -330,6 +369,7 @@ theorem forall_closedBall_of_hasLebesgueNumberGE {r : ℝ} {𝒰 : Set (Set X)}
     _ = dist y x + dist z x := by rw [dist_comm x z]
     _ ≤ r + r := add_le_add (Metric.mem_closedBall.mp hy) (Metric.mem_closedBall.mp hz)
     _ = 2 * r := (two_mul r).symm
+
 /-- A cover with nonnegative Lebesgue number `r ≥ 0` covers `X`. -/
 theorem HasLebesgueNumberGE.isCoverFamily {r : ℝ} {𝒰 : Set (Set X)}
     (h : HasLebesgueNumberGE r 𝒰) (hr : 0 ≤ r) : IsCoverFamily 𝒰 := fun x ↦ by
@@ -340,28 +380,34 @@ theorem HasLebesgueNumberGE.isCoverFamily {r : ℝ} {𝒰 : Set (Set X)}
 `r < dist x y` for all `x ∈ U` and `y ∈ V`. -/
 def IsScaleDisjointFamily (r : ℝ) (𝒰 : Set (Set X)) : Prop :=
   𝒰.Pairwise fun U V ↦ ∀ x ∈ U, ∀ y ∈ V, r < dist x y
+
 theorem isScaleDisjointFamily_def (r : ℝ) (𝒰 : Set (Set X)) :
     IsScaleDisjointFamily r 𝒰 ↔
       𝒰.Pairwise fun U V ↦ ∀ x ∈ U, ∀ y ∈ V, r < dist x y := .rfl
+
 /-- Pointwise characterization of `IsScaleDisjointFamily`. -/
 theorem isScaleDisjointFamily_iff {r : ℝ} {𝒰 : Set (Set X)} :
     IsScaleDisjointFamily r 𝒰 ↔
       ∀ ⦃U V : Set X⦄, U ∈ 𝒰 → V ∈ 𝒰 → U ≠ V → ∀ x ∈ U, ∀ y ∈ V, r < dist x y :=
   ⟨fun h _ _ hU hV hne ↦ h hU hV hne, fun h _ hU _ hV hne ↦ h hU hV hne⟩
+
 /-- Antitonicity of `IsScaleDisjointFamily` in the separation scale `r`. -/
 theorem IsScaleDisjointFamily.anti_radius {r₁ r₂ : ℝ} {𝒰 : Set (Set X)}
     (h : IsScaleDisjointFamily r₂ 𝒰) (hr : r₁ ≤ r₂) : IsScaleDisjointFamily r₁ 𝒰 :=
   fun _ hU _ hV hne x hx y hy ↦ lt_of_le_of_lt hr (h hU hV hne x hx y hy)
+
 /-- Passing to a subfamily preserves `IsScaleDisjointFamily`. -/
 theorem IsScaleDisjointFamily.subset {r : ℝ} {𝒰 𝒱 : Set (Set X)}
     (h : IsScaleDisjointFamily r 𝒱) (hsub : 𝒰 ⊆ 𝒱) : IsScaleDisjointFamily r 𝒰 :=
   h.mono hsub
+
 /-- Under `IsScaleDisjointFamily r 𝒰`, two members containing points at distance `≤ r` coincide. -/
 theorem IsScaleDisjointFamily.eq_of_dist_le {r : ℝ} {𝒰 : Set (Set X)}
     (h : IsScaleDisjointFamily r 𝒰) {U V : Set X} (hU : U ∈ 𝒰) (hV : V ∈ 𝒰)
     {x y : X} (hx : x ∈ U) (hy : y ∈ V) (hxy : dist x y ≤ r) : U = V := by
   by_contra hne
   exact (h hU hV hne x hx y hy).not_ge hxy
+
 /-- Exact equivalence between `Metric.IsScaleDisjointFamily r 𝒰` and
 `CoarseSpace.IsScaleDisjoint {p | dist p.1 p.2 ≤ r} Subtype.val`. -/
 theorem isScaleDisjointFamily_iff_isScaleDisjoint {r : ℝ} {𝒰 : Set (Set X)} :
@@ -375,6 +421,7 @@ theorem isScaleDisjointFamily_iff_isScaleDisjoint {r : ℝ} {𝒰 : Set (Set X)}
   · intro h U V hU hV hne x hx y hy
     exact lt_of_not_ge (h (i := ⟨U, hU⟩) (j := ⟨V, hV⟩) (fun h' ↦ hne (congrArg Subtype.val h'))
       hx hy)
+
 /-- Deduplicating an indexed family `U : ι → Set X` to `Set.range U` preserves `r`-disjointness. -/
 theorem isScaleDisjointFamily_range_of_indexed {ι : Type*} {r : ℝ} {U : ι → Set X}
     (h : Pairwise fun i j ↦ ∀ x ∈ U i, ∀ y ∈ U j, r < dist x y) :
@@ -388,24 +435,29 @@ theorem isScaleDisjointFamily_range_of_indexed {ι : Type*} {r : ℝ} {U : ι �
 def HasMetricColoring (r D : ℝ) (n : ℕ) (𝒰 : Fin (n + 1) → Set (Set X)) : Prop :=
   (∀ i, IsBoundedCover D (𝒰 i)) ∧ (∀ i, IsScaleDisjointFamily r (𝒰 i)) ∧
     IsCoverFamily (⋃ i, 𝒰 i)
+
 theorem hasMetricColoring_def (r D : ℝ) (n : ℕ) (𝒰 : Fin (n + 1) → Set (Set X)) :
     HasMetricColoring r D n 𝒰 ↔
       (∀ i, IsBoundedCover D (𝒰 i)) ∧ (∀ i, IsScaleDisjointFamily r (𝒰 i)) ∧
         IsCoverFamily (⋃ i, 𝒰 i) := .rfl
+
 /-- Antitonicity of `HasMetricColoring` in the separation scale `r`. -/
 theorem HasMetricColoring.anti_radius {r₁ r₂ D : ℝ} {n : ℕ} {𝒰 : Fin (n + 1) → Set (Set X)}
     (h : HasMetricColoring r₂ D n 𝒰) (hr : r₁ ≤ r₂) : HasMetricColoring r₁ D n 𝒰 :=
   ⟨h.1, fun i ↦ (h.2.1 i).anti_radius hr, h.2.2⟩
+
 /-- Monotonicity of `HasMetricColoring` in the diameter bound `D`. -/
 theorem HasMetricColoring.mono_bound {r D₁ D₂ : ℝ} {n : ℕ} {𝒰 : Fin (n + 1) → Set (Set X)}
     (h : HasMetricColoring r D₁ n 𝒰) (hD : D₁ ≤ D₂) : HasMetricColoring r D₂ n 𝒰 :=
   ⟨fun i ↦ (h.1 i).mono_bound hD, h.2.1, h.2.2⟩
+
 /-- The union of all color classes in a metric coloring is uniformly `D`-bounded. -/
 theorem HasMetricColoring.isBoundedCover_iUnion {r D : ℝ} {n : ℕ} {𝒰 : Fin (n + 1) → Set (Set X)}
     (h : HasMetricColoring r D n 𝒰) : IsBoundedCover D (⋃ i, 𝒰 i) := by
   rintro U hU
   rcases mem_iUnion.mp hU with ⟨i, hi⟩
   exact h.1 i U hi
+
 /-- A metric coloring at scale `2 * r` has `r`-multiplicity at most `n + 1` on its union. -/
 theorem HasMetricColoring.hasScaleMultiplicityLE_iUnion {r D : ℝ} {n : ℕ}
     {𝒰 : Fin (n + 1) → Set (Set X)} (h : HasMetricColoring (2 * r) D n 𝒰) :
@@ -429,6 +481,7 @@ theorem HasMetricColoring.hasScaleMultiplicityLE_iUnion {r D : ℝ} {n : ℕ}
     _ ≤ ∑ i : Fin (n + 1), (S i).encard := encard_biUnion_finset_le Finset.univ S
     _ ≤ ∑ _i : Fin (n + 1), (1 : ENat) := Finset.sum_le_sum fun i _ ↦ hS_le i
     _ = ((n + 1 : ℕ) : ENat) := by simp
+
 /-- A metric coloring with `0 ≤ D` induces a `CoarseSpace.HasScaleColoring` on
 `CoarseSpace.ofPseudoMetricSpace X` at scale `{p | dist p.1 p.2 ≤ r}`. -/
 theorem HasMetricColoring.hasScaleColoring {r D : ℝ} {n : ℕ} {𝒰 : Fin (n + 1) → Set (Set X)}
@@ -447,27 +500,35 @@ theorem HasMetricColoring.hasScaleColoring {r D : ℝ} {n : ℕ} {𝒰 : Fin (n 
 from some point of `U`. -/
 def thicken (s : ℝ) (U : Set X) : Set X :=
   {x : X | ∃ u ∈ U, dist x u ≤ s}
+
 theorem thicken_def (s : ℝ) (U : Set X) :
     thicken s U = {x : X | ∃ u ∈ U, dist x u ≤ s} := rfl
+
 @[simp, grind =] theorem mem_thicken {s : ℝ} {U : Set X} {x : X} :
     x ∈ thicken s U ↔ ∃ u ∈ U, dist x u ≤ s := .rfl
+
 @[simp] theorem thicken_empty (s : ℝ) : thicken s (∅ : Set X) = ∅ := by
   ext x; simp
+
 /-- For `0 ≤ s`, every set is contained in its `s`-thickening. -/
 theorem subset_thicken {s : ℝ} (hs : 0 ≤ s) (U : Set X) : U ⊆ thicken s U :=
   fun x hx ↦ ⟨x, hx, by simpa using hs⟩
+
 /-- Monotonicity of `thicken` in the thickening radius `s`. -/
 theorem thicken_mono_radius {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (U : Set X) :
     thicken s₁ U ⊆ thicken s₂ U :=
   fun _ ⟨u, hu, hdu⟩ ↦ ⟨u, hu, hdu.trans hs⟩
+
 /-- Monotonicity of `thicken` in the set `U`. -/
 theorem thicken_mono_set {s : ℝ} {U V : Set X} (h : U ⊆ V) :
     thicken s U ⊆ thicken s V :=
   fun _ ⟨u, hu, hdu⟩ ↦ ⟨u, h hu, hdu⟩
+
 /-- If `u ∈ U`, then `Metric.closedBall u s` is contained in `thicken s U`. -/
 theorem closedBall_subset_thicken {s : ℝ} {U : Set X} {u : X} (hu : u ∈ U) :
     Metric.closedBall u s ⊆ thicken s U :=
   fun _ hx ↦ ⟨u, hu, Metric.mem_closedBall.mp hx⟩
+
 /-- Thickening a `D`-bounded cover by `s` yields a `(D + 2 * s)`-bounded cover. -/
 theorem isBoundedCover_image_thicken {D s : ℝ} {𝒲 : Set (Set X)} (h : IsBoundedCover D 𝒲) :
     IsBoundedCover (D + 2 * s) (thicken s '' 𝒲) := by
@@ -476,12 +537,14 @@ theorem isBoundedCover_image_thicken {D s : ℝ} {𝒲 : Set (Set X)} (h : IsBou
     _ = dist x u + dist u v + dist y v := by rw [dist_comm v y]
     _ ≤ s + D + s := add_le_add (add_le_add hxu (h W hW u hu v hv)) hyv
     _ = D + 2 * s := by ring
+
 /-- Thickening a cover family by `s` produces a cover with Lebesgue number at least `s`. -/
 theorem hasLebesgueNumberGE_image_thicken {s : ℝ} {𝒲 : Set (Set X)} (h : IsCoverFamily 𝒲) :
     HasLebesgueNumberGE s (thicken s '' 𝒲) :=
   hasLebesgueNumberGE_of_forall_closedBall fun x ↦
     let ⟨W, hW, hx⟩ := h x
     ⟨thicken s W, mem_image_of_mem _ hW, closedBall_subset_thicken hx⟩
+
 /-- Thickening a cover of `(r + s)`-multiplicity at most `m` by `s` yields a cover of
 `r`-multiplicity at most `m`. -/
 theorem hasScaleMultiplicityLE_image_thicken {r s : ℝ} {m : ℕ} {𝒲 : Set (Set X)}
@@ -497,6 +560,7 @@ theorem hasScaleMultiplicityLE_image_thicken {r s : ℝ} {m : ℕ} {𝒲 : Set (
       _ ≤ s + r := add_le_add hyw hyB
       _ = r + s := add_comm s r
   exact (Set.encard_mono hsub).trans ((Set.encard_image_le (thicken s) _).trans (h x))
+
 /-- Thickening a cover of `s`-multiplicity at most `m` by `s` yields a cover of point multiplicity
 at most `m`. -/
 theorem hasPointMultiplicityLE_image_thicken {s : ℝ} {m : ℕ} {𝒲 : Set (Set X)}

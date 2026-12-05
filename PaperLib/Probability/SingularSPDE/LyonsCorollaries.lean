@@ -81,6 +81,7 @@ variable {d : ℕ}
 /-- Transpose $M^\top(i, j) = M(j, i)$ of a level-2 tensor on $\mathrm{Fin}\,d$. -/
 def tensorLevelTwoTranspose (M : (Fin 2 → Fin d) → ℝ) : (Fin 2 → Fin d) → ℝ :=
   fun w ↦ M (fun k ↦ if k.1 = 0 then w 1 else w 0)
+
 /-- Definitional unfolding of `tensorLevelTwoTranspose`. -/
 lemma tensorLevelTwoTranspose_def (M : (Fin 2 → Fin d) → ℝ) :
     tensorLevelTwoTranspose M = fun w ↦ M (fun k ↦ if k.1 = 0 then w 1 else w 0) := rfl
@@ -654,6 +655,7 @@ noncomputable def geometricRoughPathLevelOnePath
     exact hunif.continuous (Eventually.of_forall fun n ↦ continuous_pi fun j ↦
       continuous_const.add (((continuous_apply j).comp
         ((hxn n).continuous.comp continuous_subtype_val)).sub continuous_const)).frequently⟩
+
 /-- Definitional unfolding of `geometricRoughPathLevelOnePath`. -/
 lemma geometricRoughPathLevelOnePath_def
     (y₀ : Fin d → ℝ) (X : GeometricPRoughPath d hp a b) (t : Set.Icc a b) (j : Fin d) :
@@ -821,6 +823,7 @@ C([a, b], \mathbb{R}^e)$. -/
 noncomputable def itoLyonsLevelOnePath
     (q : (Fin e → ℝ) × GeometricPRoughPath d hp a b) : C(Set.Icc a b, Fin e → ℝ) :=
   geometricRoughPathLevelOnePath hab q.1 (itoLyonsMap hp hγ a b V hV q)
+
 /-- Definitional unfolding of `itoLyonsLevelOnePath`. -/
 lemma itoLyonsLevelOnePath_def (q : (Fin e → ℝ) × GeometricPRoughPath d hp a b) :
     itoLyonsLevelOnePath hp hγ hab V hV q =

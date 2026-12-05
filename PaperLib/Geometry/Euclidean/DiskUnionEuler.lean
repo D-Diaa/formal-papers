@@ -77,12 +77,16 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The union of closed balls of radius `r` centered at the points of a finite set `ω`. -/
 def diskUnion (r : ℝ) (ω : Finset X) : Set X := ⋃ x ∈ ω, Metric.closedBall x r
+
 /-- Definitional unfolding of `diskUnion`. -/
 theorem diskUnion_def (r : ℝ) (ω : Finset X) :
     diskUnion r ω = ⋃ x ∈ ω, Metric.closedBall x r := by rfl
+
 @[simp, grind =] theorem mem_diskUnion {r : ℝ} {ω : Finset X} {p : X} :
     p ∈ diskUnion r ω ↔ ∃ x ∈ ω, dist p x ≤ r := by simp [diskUnion_def, Metric.mem_closedBall]
+
 @[simp] theorem diskUnion_empty (r : ℝ) : diskUnion r (∅ : Finset X) = ∅ := by simp [diskUnion_def]
+
 @[simp] theorem diskUnion_singleton (r : ℝ) (x : X) :
     diskUnion r ({x} : Finset X) = Metric.closedBall x r := by simp [diskUnion_def]
 
@@ -90,20 +94,25 @@ theorem diskUnion_def (r : ℝ) (ω : Finset X) :
 theorem diskUnion_of_neg {r : ℝ} (hr : r < 0) (ω : Finset X) : diskUnion r ω = ∅ := by
   ext p; simp only [mem_diskUnion, Set.mem_empty_iff_false, iff_false, not_exists, not_and, not_le]
   exact fun _ _ ↦ lt_of_lt_of_le hr dist_nonneg
+
 /-- `diskUnion` is monotone in the radius `r`. -/
 theorem diskUnion_mono_radius {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) (ω : Finset X) :
     diskUnion r₁ ω ⊆ diskUnion r₂ ω := fun _ hp ↦
   let ⟨x, hx, hd⟩ := mem_diskUnion.mp hp; mem_diskUnion.mpr ⟨x, hx, hd.trans hr⟩
+
 /-- `diskUnion` is monotone in the finite set of centers `ω`. -/
 theorem diskUnion_mono_sites {r : ℝ} {ω₁ ω₂ : Finset X} (hω : ω₁ ⊆ ω₂) :
     diskUnion r ω₁ ⊆ diskUnion r ω₂ := fun _ hp ↦
   let ⟨x, hx, hd⟩ := mem_diskUnion.mp hp; mem_diskUnion.mpr ⟨x, hω hx, hd⟩
+
 /-- A finite union of closed balls is closed. -/
 theorem isClosed_diskUnion (r : ℝ) (ω : Finset X) : IsClosed (diskUnion r ω) := by
   rw [diskUnion_def]; exact ω.finite_toSet.isClosed_biUnion fun _ _ ↦ Metric.isClosed_closedBall
+
 /-- In a proper metric space, a finite union of closed balls is compact. -/
 theorem isCompact_diskUnion [ProperSpace X] (r : ℝ) (ω : Finset X) : IsCompact (diskUnion r ω) := by
   rw [diskUnion_def]; exact ω.finite_toSet.isCompact_biUnion fun x _ ↦ isCompact_closedBall x r
+
 /-- A finite union of closed balls is bounded. -/
 theorem isBounded_diskUnion (r : ℝ) (ω : Finset X) : Bornology.IsBounded (diskUnion r ω) := by
   rw [diskUnion_def]
@@ -149,13 +158,17 @@ variable {X : Type*} [TopologicalSpace X]
 /-- The set of connected components of a subset `K` of a topological space `X`. -/
 def connectedComponentSet (K : Set X) : Set (Set X) :=
   {C | ∃ x ∈ K, C = connectedComponentIn K x}
+
 /-- Definitional unfolding of `connectedComponentSet`. -/
 theorem connectedComponentSet_def (K : Set X) :
     connectedComponentSet K = {C | ∃ x ∈ K, C = connectedComponentIn K x} := by rfl
+
 @[simp, grind =] theorem mem_connectedComponentSet {K C : Set X} :
     C ∈ connectedComponentSet K ↔ ∃ x ∈ K, C = connectedComponentIn K x := by rfl
+
 @[simp] theorem connectedComponentSet_empty : connectedComponentSet (∅ : Set X) = ∅ := by
   ext C; simp [connectedComponentSet_def]
+
 /-- If `x ∈ K`, then `connectedComponentIn K x` belongs to `connectedComponentSet K`. -/
 theorem connectedComponentIn_mem_connectedComponentSet {K : Set X} {x : X} (hx : x ∈ K) :
     connectedComponentIn K x ∈ connectedComponentSet K := ⟨x, hx, rfl⟩
@@ -178,10 +191,13 @@ theorem connectedComponentSet_eq_singleton_of_isConnected {K : Set X} (hK : IsCo
 
 /-- The number of connected components of `K` (defined via `Set.ncard`; equals `0` if infinite). -/
 noncomputable def numComponents (K : Set X) : ℕ := (connectedComponentSet K).ncard
+
 /-- Definitional unfolding of `numComponents`. -/
 theorem numComponents_def (K : Set X) :
     numComponents K = (connectedComponentSet K).ncard := by rfl
+
 @[simp] theorem numComponents_empty : numComponents (∅ : Set X) = 0 := by simp [numComponents_def]
+
 /-- A connected set has exactly `1` connected component. -/
 theorem numComponents_eq_one_of_isConnected {K : Set X} (hK : IsConnected K) :
     numComponents K = 1 := by
@@ -191,11 +207,14 @@ variable [Bornology X]
 
 /-- The set of holes of `K`: bounded connected components of the complement `Kᶜ`. -/
 def holeSet (K : Set X) : Set (Set X) := {U ∈ connectedComponentSet Kᶜ | Bornology.IsBounded U}
+
 /-- Definitional unfolding of `holeSet`. -/
 theorem holeSet_def (K : Set X) :
     holeSet K = {U ∈ connectedComponentSet Kᶜ | Bornology.IsBounded U} := by rfl
+
 @[simp, grind =] theorem mem_holeSet {K U : Set X} :
     U ∈ holeSet K ↔ U ∈ connectedComponentSet Kᶜ ∧ Bornology.IsBounded U := by rfl
+
 /-- Every hole of `K` is a connected component of `Kᶜ`. -/
 theorem holeSet_subset_connectedComponentSet (K : Set X) :
     holeSet K ⊆ connectedComponentSet Kᶜ := fun _ hU ↦ hU.1
@@ -208,10 +227,13 @@ theorem holeSet_empty_of_isPreconnected_unbounded {K : Set X}
 
 /-- The number of holes (bounded complementary components) of `K` (via `Set.ncard`). -/
 noncomputable def numHoles (K : Set X) : ℕ := (holeSet K).ncard
+
 /-- Definitional unfolding of `numHoles`. -/
 theorem numHoles_def (K : Set X) : numHoles K = (holeSet K).ncard := by rfl
+
 /-- The topological Euler characteristic `χ_top(K) = N_cc(K) - N_h(K)` in `ℤ`. -/
 noncomputable def topEulerChar (K : Set X) : ℤ := (numComponents K : ℤ) - (numHoles K : ℤ)
+
 /-- Definitional unfolding of `topEulerChar`. -/
 theorem topEulerChar_def (K : Set X) :
     topEulerChar K = (numComponents K : ℤ) - (numHoles K : ℤ) := by rfl
@@ -238,12 +260,15 @@ theorem holeSet_empty [Nontrivial E] : holeSet (∅ : Set E) = ∅ :=
   holeSet_empty_of_isPreconnected_unbounded
     (by rw [Set.compl_empty]; exact isPreconnected_univ)
     (by rw [Set.compl_empty]; exact not_isBounded_univ)
+
 /-- In a nontrivial real normed space, the empty set has `0` holes. -/
 theorem numHoles_empty [Nontrivial E] : numHoles (∅ : Set E) = 0 := by
   rw [numHoles_def, holeSet_empty, Set.ncard_empty]
+
 /-- In a nontrivial real normed space, the empty set has topological Euler characteristic `0`. -/
 theorem topEulerChar_empty [Nontrivial E] : topEulerChar (∅ : Set E) = 0 := by
   simp [topEulerChar_def, numHoles_empty]
+
 /-- For negative radius in a nontrivial real normed space, `diskUnion r ω` has no holes. -/
 theorem holeSet_diskUnion_of_neg [Nontrivial E] {r : ℝ} (hr : r < 0) (ω : Finset E) :
     holeSet (diskUnion r ω) = ∅ := by rw [diskUnion_of_neg hr]; exact holeSet_empty
@@ -303,18 +328,23 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The open ball `B(z, R)` is empty of sites from `ω`, i.e., `∀ x ∈ ω, R ≤ dist z x`. -/
 def IsEmptyCircle (ω : Finset X) (z : X) (R : ℝ) : Prop := ∀ x ∈ ω, R ≤ dist z x
+
 /-- Definitional unfolding of `IsEmptyCircle`. -/
 theorem isEmptyCircle_def (ω : Finset X) (z : X) (R : ℝ) :
     IsEmptyCircle ω z R ↔ ∀ x ∈ ω, R ≤ dist z x := by rfl
+
 /-- Unfolding equivalence for `IsEmptyCircle`. -/
 @[simp, grind =] theorem isEmptyCircle_iff {ω : Finset X} {z : X} {R : ℝ} :
     IsEmptyCircle ω z R ↔ ∀ x ∈ ω, R ≤ dist z x := by rfl
+
 /-- Every open ball is empty of sites from the empty set. -/
 theorem isEmptyCircle_empty (z : X) (R : ℝ) : IsEmptyCircle (∅ : Finset X) z R :=
   fun _ hx ↦ False.elim (Finset.notMem_empty _ hx)
+
 /-- `IsEmptyCircle` is antitone in the site set `ω`. -/
 theorem IsEmptyCircle.anti_sites {ω₁ ω₂ : Finset X} {z : X} {R : ℝ}
     (hω : ω₁ ⊆ ω₂) (h : IsEmptyCircle ω₂ z R) : IsEmptyCircle ω₁ z R := fun x hx ↦ h x (hω hx)
+
 /-- `IsEmptyCircle` is antitone in the radius `R`. -/
 theorem IsEmptyCircle.anti_radius {ω : Finset X} {z : X} {R₁ R₂ : ℝ}
     (hR : R₁ ≤ R₂) (h : IsEmptyCircle ω z R₂) : IsEmptyCircle ω z R₁ :=
@@ -323,15 +353,19 @@ theorem IsEmptyCircle.anti_radius {ω : Finset X} {z : X} {R₁ R₂ : ℝ}
 /-- The finite subset of sites in `ω` lying on the boundary sphere `dist z x = R`. -/
 noncomputable def contactSites (ω : Finset X) (z : X) (R : ℝ) : Finset X := by
   classical exact ω.filter (fun x ↦ dist z x = R)
+
 /-- Definitional membership characterization of `contactSites`. -/
 theorem contactSites_def (ω : Finset X) (z : X) (R : ℝ) :
     ∀ x, x ∈ contactSites ω z R ↔ x ∈ ω ∧ dist z x = R := by
   classical intro x; simp [contactSites]
+
 @[simp, grind =] theorem mem_contactSites {ω : Finset X} {z : X} {R : ℝ} {x : X} :
     x ∈ contactSites ω z R ↔ x ∈ ω ∧ dist z x = R := contactSites_def ω z R x
+
 /-- Every contact site belongs to `ω`. -/
 theorem contactSites_subset (ω : Finset X) (z : X) (R : ℝ) : contactSites ω z R ⊆ ω :=
   fun _ hx ↦ (mem_contactSites.mp hx).1
+
 @[simp] theorem contactSites_empty (z : X) (R : ℝ) : contactSites (∅ : Finset X) z R = ∅ := by
   ext x; simp
 
@@ -396,16 +430,22 @@ section PlanarTriangles
 
 private lemma r2_ext {x y : R2} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
   ext i; fin_cases i <;> assumption
+
 private lemma r2_norm_sq (u : R2) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, Fin.sum_univ_two, pow_two]
+
 private lemma r2_dist_sq (x y : R2) : dist x y ^ 2 = (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 := by
   rw [dist_eq_norm, r2_norm_sq]; simp
+
 private lemma r2_norm_eq_one_iff (u : R2) : ‖u‖ = 1 ↔ u 0 ^ 2 + u 1 ^ 2 = 1 := by
   rw [← sq_eq_sq₀ (norm_nonneg u) (by norm_num : (0 : ℝ) ≤ 1), one_pow, r2_norm_sq]
+
 private noncomputable def unitDir (θ : ℝ) : R2 := WithLp.toLp 2 ![Real.cos θ, Real.sin θ]
+
 private lemma unitDir_norm (θ : ℝ) : ‖unitDir θ‖ = 1 :=
   (r2_norm_eq_one_iff _).mpr (Real.cos_sq_add_sin_sq θ)
+
 private lemma unitDir_add_two_pi (θ : ℝ) : unitDir (θ + 2 * π) = unitDir θ :=
   r2_ext (Real.cos_add_two_pi θ) (Real.sin_add_two_pi θ)
 
@@ -965,6 +1005,7 @@ theorem finite_holeSet_diskUnion (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin
   · by_contra hinf
     rcases Set.Infinite.exists_subset_card_eq hinf (2 * ω.card + 1) with ⟨F, hF_sub, hF_card⟩
     have := card_finset_holes_le hr ω hF_sub; omega
+
 /-- **Hole Count Bound**: `numHoles (diskUnion r ω) ≤ 2 * ω.card` for all `r : ℝ` and `ω ⊂ ℝ²`. -/
 theorem numHoles_diskUnion_le (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2))) :
     numHoles (diskUnion r ω) ≤ 2 * ω.card := by
@@ -974,12 +1015,14 @@ theorem numHoles_diskUnion_le (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2)
   · have hfin := finite_holeSet_diskUnion r ω
     rw [numHoles_def, ← hfin.coe_toFinset, Set.ncard_coe_finset]
     exact card_finset_holes_le hr ω (by rw [hfin.coe_toFinset])
+
 /-- Upper bound: `topEulerChar (diskUnion r ω) ≤ ω.card`. -/
 theorem topEulerChar_diskUnion_le (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2))) :
     topEulerChar (diskUnion r ω) ≤ (ω.card : ℤ) := by
   rw [topEulerChar_def]
   linarith [Int.ofNat_le.mpr (numComponents_diskUnion_le r ω),
     Int.natCast_nonneg (numHoles (diskUnion r ω))]
+
 /-- Lower bound: `-(2 * ω.card) ≤ topEulerChar (diskUnion r ω)`. -/
 theorem neg_two_mul_le_topEulerChar_diskUnion (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2))) :
     -(2 * (ω.card : ℤ)) ≤ topEulerChar (diskUnion r ω) := by
@@ -987,11 +1030,13 @@ theorem neg_two_mul_le_topEulerChar_diskUnion (r : ℝ) (ω : Finset (EuclideanS
   have hh : (numHoles (diskUnion r ω) : ℤ) ≤ 2 * (ω.card : ℤ) := by
     exact_mod_cast numHoles_diskUnion_le r ω
   linarith [Int.natCast_nonneg (numComponents (diskUnion r ω))]
+
 /-- Sharp linear Euler--Poincaré bound: `|topEulerChar (diskUnion r ω)| ≤ 2 * ω.card`. -/
 theorem abs_topEulerChar_diskUnion_le_two_mul (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2))) :
     |topEulerChar (diskUnion r ω)| ≤ 2 * (ω.card : ℤ) :=
   abs_le.mpr ⟨neg_two_mul_le_topEulerChar_diskUnion r ω,
     by linarith [topEulerChar_diskUnion_le r ω, Int.natCast_nonneg ω.card]⟩
+
 /-- Kendall's Euler--Poincaré bound: `|topEulerChar (diskUnion r ω)| ≤ 3 * ω.card`. -/
 theorem abs_topEulerChar_diskUnion_le_three_mul (r : ℝ) (ω : Finset (EuclideanSpace ℝ (Fin 2))) :
     |topEulerChar (diskUnion r ω)| ≤ 3 * (ω.card : ℤ) := by
@@ -1006,10 +1051,12 @@ section Witnesses
 /-- Empty-set component count witness. -/
 theorem numComponents_diskUnion_empty (r : ℝ) :
     numComponents (diskUnion r (∅ : Finset (EuclideanSpace ℝ (Fin 2)))) = 0 := by simp
+
 /-- Empty-set hole count witness. -/
 theorem numHoles_diskUnion_empty (r : ℝ) :
     numHoles (diskUnion r (∅ : Finset (EuclideanSpace ℝ (Fin 2)))) = 0 := by
   rw [diskUnion_empty]; exact numHoles_empty
+
 /-- Empty-set Euler characteristic witness. -/
 theorem topEulerChar_diskUnion_empty (r : ℝ) :
     topEulerChar (diskUnion r (∅ : Finset (EuclideanSpace ℝ (Fin 2)))) = 0 := by
@@ -1069,10 +1116,12 @@ theorem numComponents_diskUnion_singleton {r : ℝ} (hr : 0 ≤ r) (c : Euclidea
   rw [diskUnion_singleton]
   exact numComponents_eq_one_of_isConnected
     ⟨⟨c, Metric.mem_closedBall_self hr⟩, (convex_closedBall c r).isPreconnected⟩
+
 /-- Singleton hole count witness: `diskUnion r {c}` has `0` holes for every `r : ℝ`. -/
 theorem numHoles_diskUnion_singleton (r : ℝ) (c : EuclideanSpace ℝ (Fin 2)) :
     numHoles (diskUnion r ({c} : Finset (EuclideanSpace ℝ (Fin 2)))) = 0 := by
   rw [diskUnion_singleton, numHoles_def, holeSet_closedBall_eq_empty, Set.ncard_empty]
+
 /-- Singleton Euler characteristic witness: for `0 ≤ r`, `topEulerChar (diskUnion r {c}) = 1`. -/
 theorem topEulerChar_diskUnion_singleton {r : ℝ} (hr : 0 ≤ r) (c : EuclideanSpace ℝ (Fin 2)) :
     topEulerChar (diskUnion r ({c} : Finset (EuclideanSpace ℝ (Fin 2)))) = 1 := by
@@ -1092,10 +1141,12 @@ theorem exists_isEmptyCircle_and_not_isEmptyCircle :
 noncomputable def fourDiskRing : Finset (EuclideanSpace ℝ (Fin 2)) := by
   classical exact {WithLp.toLp 2 ![1, 1], WithLp.toLp 2 ![-1, 1],
     WithLp.toLp 2 ![-1, -1], WithLp.toLp 2 ![1, -1]}
+
 /-- Membership characterization of `fourDiskRing`. -/
 theorem mem_fourDiskRing {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ fourDiskRing ↔ x = WithLp.toLp 2 ![1, 1] ∨ x = WithLp.toLp 2 ![-1, 1] ∨
       x = WithLp.toLp 2 ![-1, -1] ∨ x = WithLp.toLp 2 ![1, -1] := by classical simp [fourDiskRing]
+
 /-- The four-disk ring has cardinality `4`. -/
 theorem card_fourDiskRing : fourDiskRing.card = 4 := by
   classical
@@ -1107,6 +1158,7 @@ theorem card_fourDiskRing : fourDiskRing.card = 4 := by
     ne0 1 1 (-1) (-1) (by norm_num), ne1 1 1 1 (-1) (by norm_num),
     ne1 (-1) 1 (-1) (-1) (by norm_num), ne0 (-1) 1 1 (-1) (by norm_num),
     ne0 (-1) (-1) 1 (-1) (by norm_num)]
+
 /-- The origin `(0, 0)` does not lie in the unit-radius disk union of `fourDiskRing`. -/
 theorem zero_not_mem_diskUnion_fourDiskRing :
     (0 : EuclideanSpace ℝ (Fin 2)) ∉ diskUnion 1 fourDiskRing := fun hmem ↦ by

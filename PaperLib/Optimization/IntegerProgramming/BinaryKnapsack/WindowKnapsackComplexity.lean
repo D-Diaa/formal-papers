@@ -52,14 +52,21 @@ open PaperLib.Computability
 open Turing.MultiTapeTM (encBits encBool encUnary encNat encPair encList encOption)
 
 private abbrev WinIn := ((List ℕ × List ℕ) × (ℕ × ℕ)) × (ℕ × ℕ)
+
 private abbrev WinBetaIn := ((List ℕ × List ℕ) × (ℕ × (ℕ × ℕ))) × (ℕ × ℕ)
+
 private abbrev MaskEntry := Option (ℕ × List Bool)
+
 private abbrev MaskCell := MaskEntry × MaskEntry
+
 private abbrev encMaskEntry : MaskEntry ↪ List Bool := encOption (encPair encNat encBits)
+
 private abbrev encMaskCell : MaskCell ↪ List Bool := encPair encMaskEntry encMaskEntry
+
 private abbrev encWinIn : WinIn ↪ List Bool :=
   encPair (encPair (encPair (encList encNat) (encList encNat)) (encPair encNat encNat))
     (encPair encUnary encUnary)
+
 private abbrev encWinBeta : WinBetaIn ↪ List Bool :=
   encPair
     (encPair (encPair (encList encNat) (encList encNat))

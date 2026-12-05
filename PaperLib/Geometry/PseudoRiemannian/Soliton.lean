@@ -71,20 +71,28 @@ namespace TauCeti.Manifold
 section Regimes
 /-- A soliton constant `β₂` in the plus-convention soliton equation is **steady** if `β₂ = 0`. -/
 def IsSteadySoliton (β₂ : ℝ) : Prop := β₂ = 0
+
 /-- Unfolding lemma for `TauCeti.Manifold.IsSteadySoliton`. -/
 theorem isSteadySoliton_def (β₂ : ℝ) : IsSteadySoliton β₂ ↔ β₂ = 0 := Iff.rfl
+
 /-- Simp characterization of `IsSteadySoliton`. -/
 @[simp, grind =] theorem isSteadySoliton_iff (β₂ : ℝ) : IsSteadySoliton β₂ ↔ β₂ = 0 := Iff.rfl
+
 /-- A soliton constant `β₂` in the plus-convention soliton equation is **shrinking** if `β₂ < 0`. -/
 def IsShrinkingSoliton (β₂ : ℝ) : Prop := β₂ < 0
+
 /-- Unfolding lemma for `TauCeti.Manifold.IsShrinkingSoliton`. -/
 theorem isShrinkingSoliton_def (β₂ : ℝ) : IsShrinkingSoliton β₂ ↔ β₂ < 0 := Iff.rfl
+
 /-- Simp characterization of `IsShrinkingSoliton`. -/
 @[simp, grind =] theorem isShrinkingSoliton_iff (β₂ : ℝ) : IsShrinkingSoliton β₂ ↔ β₂ < 0 := Iff.rfl
+
 /-- A soliton constant `β₂` in the plus-convention soliton equation is **expanding** if `0 < β₂`. -/
 def IsExpandingSoliton (β₂ : ℝ) : Prop := 0 < β₂
+
 /-- Unfolding lemma for `TauCeti.Manifold.IsExpandingSoliton`. -/
 theorem isExpandingSoliton_def (β₂ : ℝ) : IsExpandingSoliton β₂ ↔ 0 < β₂ := Iff.rfl
+
 /-- Simp characterization of `IsExpandingSoliton`. -/
 @[simp, grind =] theorem isExpandingSoliton_iff (β₂ : ℝ) : IsExpandingSoliton β₂ ↔ 0 < β₂ := Iff.rfl
 end Regimes
@@ -118,12 +126,15 @@ instance instContMDiffCovariantDerivativeLeviCivita :
 `∇_u (grad_g ψ)(x)`. -/
 def hessianOp (ψ : M → ℝ) (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
   g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x
+
 /-- Unfolding lemma for `hessianOp`. -/
 theorem hessianOp_def (ψ : M → ℝ) (x : M) :
     g.hessianOp ψ x = g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x := rfl
+
 /-- Pointwise evaluation of `hessianOp`. -/
 @[simp, grind =] theorem hessianOp_apply (ψ : M → ℝ) (x : M) (u : TangentSpace I x) :
     g.hessianOp ψ x u = g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x u := rfl
+
 /-- The Hessian operator of a constant function vanishes at every point. -/
 @[simp] theorem hessianOp_const (c : ℝ) (x : M) : g.hessianOp (fun _ : M ↦ c) x = 0 := by
   rw [hessianOp_def, lorentzGrad_const, g.leviCivitaConnection.zero, Pi.zero_apply]
@@ -131,12 +142,15 @@ theorem hessianOp_def (ψ : M → ℝ) (x : M) :
 /-- The **pseudo-Riemannian Hessian bilinear form** `Hess_g ψ(x)(u, v) = g_x(∇_u(grad_g ψ), v)`. -/
 def hessian (ψ : M → ℝ) (x : M) : LinearMap.BilinForm ℝ (TangentSpace I x) :=
   (g x).toBilinForm.compLeft (g.hessianOp ψ x).toLinearMap
+
 /-- Unfolding lemma for `hessian`. -/
 theorem hessian_def (ψ : M → ℝ) (x : M) :
     g.hessian ψ x = (g x).toBilinForm.compLeft (g.hessianOp ψ x).toLinearMap := rfl
+
 /-- Pointwise evaluation of `hessian`. -/
 @[simp, grind =] theorem hessian_apply (ψ : M → ℝ) (x : M) (u v : TangentSpace I x) :
     g.hessian ψ x u v = g x (g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x u) v := rfl
+
 /-- The Hessian bilinear form of a constant function vanishes at every point. -/
 @[simp] theorem hessian_const (c : ℝ) (x : M) : g.hessian (fun _ : M ↦ c) x = 0 := by
   ext u v; simp [g.leviCivitaConnection.zero]
@@ -145,14 +159,17 @@ theorem hessian_def (ψ : M → ℝ) (x : M) :
 `□_g ψ(x) = div_∇(grad_g ψ)(x)`. -/
 def dalembertian (ψ : M → ℝ) (x : M) : ℝ :=
   TauCeti.Manifold.divVec g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x
+
 /-- Unfolding lemma for `dalembertian`. -/
 theorem dalembertian_def (ψ : M → ℝ) (x : M) :
     g.dalembertian ψ x =
       TauCeti.Manifold.divVec g.leviCivitaConnection (TauCeti.Manifold.lorentzGrad g ψ) x := rfl
+
 /-- The d'Alembertian equals the trace of `hessianOp`. -/
 theorem dalembertian_eq_trace_hessianOp (ψ : M → ℝ) (x : M) :
     g.dalembertian ψ x = LinearMap.trace ℝ (TangentSpace I x) (g.hessianOp ψ x).toLinearMap := by
   rw [dalembertian_def, divVec_def, hessianOp_def]
+
 /-- The d'Alembertian of a constant function vanishes at every point. -/
 @[simp] theorem dalembertian_const (c : ℝ) (x : M) : g.dalembertian (fun _ : M ↦ c) x = 0 := by
   rw [dalembertian_def, lorentzGrad_const, divVec_zero]
@@ -280,25 +297,31 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 Ricci tensor via `g` as a continuous linear endomorphism. -/
 def ricciOpCLM (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
   (g.ricciOp g.leviCivitaConnection x).toContinuousLinearMap
+
 /-- Unfolding lemma for `ricciOpCLM`. -/
 theorem ricciOpCLM_def (x : M) :
     g.ricciOpCLM x = (g.ricciOp g.leviCivitaConnection x).toContinuousLinearMap := rfl
+
 /-- Pointwise evaluation of `ricciOpCLM` in terms of `ricciOp`. -/
 @[simp, grind =] theorem ricciOpCLM_apply (x : M) (u : TangentSpace I x) :
     g.ricciOpCLM x u = g.ricciOp g.leviCivitaConnection x u := rfl
+
 /-- Pairing `ricciOpCLM` against `v` under `g` reproduces the Levi-Civita Ricci tensor. -/
 @[grind =] theorem apply_ricciOpCLM_apply (x : M) (u v : TangentSpace I x) :
     g x (g.ricciOpCLM x u) v = g.leviCivitaConnection.ricciTensor x u v := by
   rw [ricciOpCLM_apply, g.apply_ricciOp_apply]
+
 /-- Self-adjointness of `ricciOpCLM` with respect to `g`. -/
 theorem apply_ricciOpCLM_comm (x : M) (u v : TangentSpace I x) :
     g x (g.ricciOpCLM x u) v = g x u (g.ricciOpCLM x v) :=
   g.isLeviCivitaConnection_leviCivitaConnection.apply_ricciOp_comm x u v
+
 /-- The trace of `ricciOpCLM` equals the scalar curvature of `(M, g)`. -/
 theorem trace_ricciOpCLM (x : M) :
     LinearMap.trace ℝ (TangentSpace I x) (g.ricciOpCLM x).toLinearMap =
       g.scalarCurvature g.leviCivitaConnection x := by
   rw [g.scalarCurvature_eq_trace_ricciOp]; rfl
+
 /-- Characterization of `g.ricciOpCLM x u` by pairing against arbitrary tangent vectors. -/
 theorem eq_ricciOpCLM_iff (x : M) (u w : TangentSpace I x) :
     w = g.ricciOpCLM x u ↔ ∀ v, g x w v = g.leviCivitaConnection.ricciTensor x u v := by
@@ -344,6 +367,7 @@ def IsEtaRicciSoliton (X : Π x : M, TangentSpace I x) (η : (x : M) → Tangent
   CMDiff ∞ (T% X) ∧ ∀ (x : M) (u v : TangentSpace I x),
     g.lieDerivMetric g.leviCivitaConnection X x u v + 2 * β₂ * g x u v +
       2 * β₁ * η x u * η x v + 2 * g.leviCivitaConnection.ricciTensor x u v = 0
+
 /-- Unfolding lemma for `IsEtaRicciSoliton`. -/
 theorem isEtaRicciSoliton_def (X : Π x : M, TangentSpace I x) (η : (x : M) → TangentSpace I x → ℝ)
     (β₁ β₂ : ℝ) :
@@ -351,6 +375,7 @@ theorem isEtaRicciSoliton_def (X : Π x : M, TangentSpace I x) (η : (x : M) →
       CMDiff ∞ (T% X) ∧ ∀ (x : M) (u v : TangentSpace I x),
         g.lieDerivMetric g.leviCivitaConnection X x u v + 2 * β₂ * g x u v +
           2 * β₁ * η x u * η x v + 2 * g.leviCivitaConnection.ricciTensor x u v = 0 := Iff.rfl
+
 /-- Simp characterization of `IsEtaRicciSoliton`. -/
 @[simp, grind =] theorem isEtaRicciSoliton_iff (X : Π x : M, TangentSpace I x)
     (η : (x : M) → TangentSpace I x → ℝ) (β₁ β₂ : ℝ) :
@@ -365,6 +390,7 @@ def IsGradientEtaRicciSoliton (ψ : M → ℝ) (η : (x : M) → TangentSpace I 
   ContMDiff I 𝓘(ℝ) ∞ ψ ∧ ∀ (x : M) (u v : TangentSpace I x),
     g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
       β₂ * g x u v + β₁ * η x u * η x v = 0
+
 /-- Unfolding lemma for `IsGradientEtaRicciSoliton`. -/
 theorem isGradientEtaRicciSoliton_def (ψ : M → ℝ) (η : (x : M) → TangentSpace I x → ℝ)
     (β₁ β₂ : ℝ) :
@@ -372,6 +398,7 @@ theorem isGradientEtaRicciSoliton_def (ψ : M → ℝ) (η : (x : M) → Tangent
       ContMDiff I 𝓘(ℝ) ∞ ψ ∧ ∀ (x : M) (u v : TangentSpace I x),
         g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
           β₂ * g x u v + β₁ * η x u * η x v = 0 := Iff.rfl
+
 /-- Simp characterization of `IsGradientEtaRicciSoliton`. -/
 @[simp, grind =] theorem isGradientEtaRicciSoliton_iff (ψ : M → ℝ)
     (η : (x : M) → TangentSpace I x → ℝ) (β₁ β₂ : ℝ) :
@@ -386,12 +413,14 @@ def IsGradientEinsteinSoliton (ψ : M → ℝ) (β₂ : ℝ) : Prop :=
   ContMDiff I 𝓘(ℝ) ∞ ψ ∧ ∀ (x : M) (u v : TangentSpace I x),
     g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
       (β₂ - g.scalarCurvature g.leviCivitaConnection x / 2) * g x u v = 0
+
 /-- Unfolding lemma for `IsGradientEinsteinSoliton`. -/
 theorem isGradientEinsteinSoliton_def (ψ : M → ℝ) (β₂ : ℝ) :
     g.IsGradientEinsteinSoliton ψ β₂ ↔
       ContMDiff I 𝓘(ℝ) ∞ ψ ∧ ∀ (x : M) (u v : TangentSpace I x),
         g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
           (β₂ - g.scalarCurvature g.leviCivitaConnection x / 2) * g x u v = 0 := Iff.rfl
+
 /-- Simp characterization of `IsGradientEinsteinSoliton`. -/
 @[simp, grind =] theorem isGradientEinsteinSoliton_iff (ψ : M → ℝ) (β₂ : ℝ) :
     g.IsGradientEinsteinSoliton ψ β₂ ↔
@@ -405,12 +434,14 @@ def IsGradientMQuasiEinsteinSoliton (ψ : M → ℝ) (m β : ℝ) : Prop :=
   ContMDiff I 𝓘(ℝ) ∞ ψ ∧ m ≠ 0 ∧ ∀ (x : M) (u v : TangentSpace I x),
     g.leviCivitaConnection.ricciTensor x u v + g.hessian ψ x u v =
       (1 / m) * mvfderiv I ψ x u * mvfderiv I ψ x v + β * g x u v
+
 /-- Unfolding lemma for `IsGradientMQuasiEinsteinSoliton`. -/
 theorem isGradientMQuasiEinsteinSoliton_def (ψ : M → ℝ) (m β : ℝ) :
     g.IsGradientMQuasiEinsteinSoliton ψ m β ↔
       ContMDiff I 𝓘(ℝ) ∞ ψ ∧ m ≠ 0 ∧ ∀ (x : M) (u v : TangentSpace I x),
         g.leviCivitaConnection.ricciTensor x u v + g.hessian ψ x u v =
           (1 / m) * mvfderiv I ψ x u * mvfderiv I ψ x v + β * g x u v := Iff.rfl
+
 /-- Simp characterization of `IsGradientMQuasiEinsteinSoliton`. -/
 @[simp, grind =] theorem isGradientMQuasiEinsteinSoliton_iff (ψ : M → ℝ) (m β : ℝ) :
     g.IsGradientMQuasiEinsteinSoliton ψ m β ↔
@@ -425,36 +456,44 @@ variable {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
 theorem IsEtaRicciSoliton.contMDiff {X : Π x : M, TangentSpace I x}
     {η : (x : M) → TangentSpace I x → ℝ} {β₁ β₂ : ℝ}
     (hsol : g.IsEtaRicciSoliton X η β₁ β₂) : CMDiff ∞ (T% X) := hsol.1
+
 /-- Pointwise tensor equation of an `η`-Ricci soliton. -/
 theorem IsEtaRicciSoliton.soliton_eq {X : Π x : M, TangentSpace I x}
     {η : (x : M) → TangentSpace I x → ℝ} {β₁ β₂ : ℝ}
     (hsol : g.IsEtaRicciSoliton X η β₁ β₂) (x : M) (u v : TangentSpace I x) :
     g.lieDerivMetric g.leviCivitaConnection X x u v + 2 * β₂ * g x u v +
       2 * β₁ * η x u * η x v + 2 * g.leviCivitaConnection.ricciTensor x u v = 0 := hsol.2 x u v
+
 /-- Smoothness of the potential function `ψ` of a gradient `η`-Ricci soliton. -/
 theorem IsGradientEtaRicciSoliton.contMDiff {ψ : M → ℝ}
     {η : (x : M) → TangentSpace I x → ℝ} {β₁ β₂ : ℝ}
     (hsol : g.IsGradientEtaRicciSoliton ψ η β₁ β₂) : ContMDiff I 𝓘(ℝ) ∞ ψ := hsol.1
+
 /-- Pointwise tensor equation of a gradient `η`-Ricci soliton. -/
 theorem IsGradientEtaRicciSoliton.soliton_eq {ψ : M → ℝ}
     {η : (x : M) → TangentSpace I x → ℝ} {β₁ β₂ : ℝ}
     (hsol : g.IsGradientEtaRicciSoliton ψ η β₁ β₂) (x : M) (u v : TangentSpace I x) :
     g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
       β₂ * g x u v + β₁ * η x u * η x v = 0 := hsol.2 x u v
+
 /-- Smoothness of the potential function `ψ` of a gradient Einstein soliton. -/
 theorem IsGradientEinsteinSoliton.contMDiff {ψ : M → ℝ} {β₂ : ℝ}
     (hsol : g.IsGradientEinsteinSoliton ψ β₂) : ContMDiff I 𝓘(ℝ) ∞ ψ := hsol.1
+
 /-- Pointwise tensor equation of a gradient Einstein soliton. -/
 theorem IsGradientEinsteinSoliton.soliton_eq {ψ : M → ℝ} {β₂ : ℝ}
     (hsol : g.IsGradientEinsteinSoliton ψ β₂) (x : M) (u v : TangentSpace I x) :
     g.hessian ψ x u v + g.leviCivitaConnection.ricciTensor x u v +
       (β₂ - g.scalarCurvature g.leviCivitaConnection x / 2) * g x u v = 0 := hsol.2 x u v
+
 /-- Smoothness of the potential function `ψ` of a gradient `m`-quasi-Einstein soliton. -/
 theorem IsGradientMQuasiEinsteinSoliton.contMDiff {ψ : M → ℝ} {m β : ℝ}
     (hsol : g.IsGradientMQuasiEinsteinSoliton ψ m β) : ContMDiff I 𝓘(ℝ) ∞ ψ := hsol.1
+
 /-- Nonvanishing of the parameter `m` of a gradient `m`-quasi-Einstein soliton. -/
 theorem IsGradientMQuasiEinsteinSoliton.ne_zero {ψ : M → ℝ} {m β : ℝ}
     (hsol : g.IsGradientMQuasiEinsteinSoliton ψ m β) : m ≠ 0 := hsol.2.1
+
 /-- Pointwise tensor equation of a gradient `m`-quasi-Einstein soliton. -/
 theorem IsGradientMQuasiEinsteinSoliton.soliton_eq {ψ : M → ℝ} {m β : ℝ}
     (hsol : g.IsGradientMQuasiEinsteinSoliton ψ m β) (x : M) (u v : TangentSpace I x) :
@@ -1086,6 +1125,7 @@ def minkowskiBilin4CLM : EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ
     (EuclideanSpace.proj 1).smulRight (EuclideanSpace.proj 1) +
     (EuclideanSpace.proj 2).smulRight (EuclideanSpace.proj 2) +
     (EuclideanSpace.proj 3).smulRight (EuclideanSpace.proj 3)
+
 /-- Unfolding lemma for `minkowskiBilin4CLM`. -/
 theorem minkowskiBilin4CLM_def :
     minkowskiBilin4CLM =
@@ -1093,14 +1133,17 @@ theorem minkowskiBilin4CLM_def :
         (EuclideanSpace.proj 1).smulRight (EuclideanSpace.proj 1) +
         (EuclideanSpace.proj 2).smulRight (EuclideanSpace.proj 2) +
         (EuclideanSpace.proj 3).smulRight (EuclideanSpace.proj 3) := rfl
+
 /-- Coordinate evaluation of `minkowskiBilin4CLM`. -/
 @[simp, grind =] theorem minkowskiBilin4CLM_apply (u v : EuclideanSpace ℝ (Fin 4)) :
     minkowskiBilin4CLM u v = -(u 0 * v 0) + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 := by
   simp only [minkowskiBilin4CLM, add_apply, neg_apply, ContinuousLinearMap.smulRight_apply,
     smul_apply, smul_eq_mul, EuclideanSpace.proj, PiLp.proj_apply]
+
 /-- Symmetry of `minkowskiBilin4CLM.toBilinForm`. -/
 theorem minkowskiBilin4CLM_isSymm : minkowskiBilin4CLM.toBilinForm.IsSymm :=
   ⟨fun u v ↦ by simp only [ContinuousLinearMap.toBilinForm_apply, minkowskiBilin4CLM_apply]; ring⟩
+
 /-- Nondegeneracy of `minkowskiBilin4CLM.toBilinForm`. -/
 theorem minkowskiBilin4CLM_nondegenerate : minkowskiBilin4CLM.toBilinForm.Nondegenerate := by
   let b := EuclideanSpace.basisFun (Fin 4) ℝ
@@ -1118,14 +1161,18 @@ theorem minkowskiBilin4CLM_nondegenerate : minkowskiBilin4CLM.toBilinForm.Nondeg
 `EuclideanSpace ℝ (Fin 4)`. -/
 def minkowskiBilin4 : LinearMap.BilinForm ℝ (EuclideanSpace ℝ (Fin 4)) :=
   minkowskiBilin4CLM.toBilinForm
+
 /-- Unfolding lemma for `minkowskiBilin4`. -/
 theorem minkowskiBilin4_def : minkowskiBilin4 = minkowskiBilin4CLM.toBilinForm := rfl
+
 /-- Coordinate evaluation of `minkowskiBilin4`. -/
 @[simp, grind =] theorem minkowskiBilin4_apply (u v : EuclideanSpace ℝ (Fin 4)) :
     minkowskiBilin4 u v = -(u 0 * v 0) + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 :=
   minkowskiBilin4CLM_apply u v
+
 /-- Symmetry of `minkowskiBilin4`. -/
 theorem minkowskiBilin4_isSymm : minkowskiBilin4.IsSymm := minkowskiBilin4CLM_isSymm
+
 /-- Nondegeneracy of `minkowskiBilin4`. -/
 theorem minkowskiBilin4_nondegenerate : minkowskiBilin4.Nondegenerate :=
   minkowskiBilin4CLM_nondegenerate
@@ -1137,11 +1184,13 @@ def minkowskiMetric4 :
       (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin 4))) (M := EuclideanSpace ℝ (Fin 4)) :=
   constNondegenerateMetric minkowskiBilin4CLM minkowskiBilin4CLM_isSymm
     minkowskiBilin4CLM_nondegenerate
+
 /-- Unfolding lemma for `minkowskiMetric4`. -/
 theorem minkowskiMetric4_def :
     minkowskiMetric4 =
       constNondegenerateMetric minkowskiBilin4CLM minkowskiBilin4CLM_isSymm
         minkowskiBilin4CLM_nondegenerate := rfl
+
 /-- Pointwise evaluation of `minkowskiMetric4`. -/
 @[simp, grind =] theorem minkowskiMetric4_apply (x : EuclideanSpace ℝ (Fin 4))
     (u v : TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) x) :

@@ -214,52 +214,66 @@ abbrev FourthOrderTensor (ι : Type*) := ι → ι → ι → ι → ℝ
 
 /-- Tensor (outer) product `(A ⊗ B)_{ijkl} = A_{ij} B_{kl}` of two matrices. -/
 def outerProd (A B : Matrix ι ι ℝ) : FourthOrderTensor ι := fun i j k l ↦ A i j * B k l
+
 theorem outerProd_def (A B : Matrix ι ι ℝ) :
     outerProd A B = fun i j k l ↦ A i j * B k l := by rfl
+
 @[simp, grind =] theorem outerProd_apply (A B : Matrix ι ι ℝ) (i j k l : ι) :
     outerProd A B i j k l = A i j * B k l := by rfl
 
 /-- Minor index symmetries `C_{jikl} = C_{ijkl}` and `C_{ijlk} = C_{ijkl}`. -/
 def HasMinorSymm (C : FourthOrderTensor ι) : Prop :=
   ∀ i j k l : ι, C j i k l = C i j k l ∧ C i j l k = C i j k l
+
 theorem hasMinorSymm_def (C : FourthOrderTensor ι) :
     HasMinorSymm C = ∀ i j k l : ι, C j i k l = C i j k l ∧ C i j l k = C i j k l := by rfl
+
 @[simp, grind =] theorem hasMinorSymm_iff {C : FourthOrderTensor ι} :
     HasMinorSymm C ↔ ∀ i j k l : ι, C j i k l = C i j k l ∧ C i j l k = C i j k l := Iff.rfl
 
 /-- Major index symmetry `C_{klij} = C_{ijkl}`. -/
 def HasMajorSymm (C : FourthOrderTensor ι) : Prop := ∀ i j k l : ι, C k l i j = C i j k l
+
 theorem hasMajorSymm_def (C : FourthOrderTensor ι) :
     HasMajorSymm C = ∀ i j k l : ι, C k l i j = C i j k l := by rfl
+
 @[simp, grind =] theorem hasMajorSymm_iff {C : FourthOrderTensor ι} :
     HasMajorSymm C ↔ ∀ i j k l : ι, C k l i j = C i j k l := Iff.rfl
 
 theorem hasMinorSymm_add {A B : FourthOrderTensor ι} (hA : HasMinorSymm A) (hB : HasMinorSymm B) :
     HasMinorSymm (A + B) := fun i j k l ↦
   ⟨by simp [(hA i j k l).1, (hB i j k l).1], by simp [(hA i j k l).2, (hB i j k l).2]⟩
+
 theorem hasMinorSymm_sub {A B : FourthOrderTensor ι} (hA : HasMinorSymm A) (hB : HasMinorSymm B) :
     HasMinorSymm (A - B) := fun i j k l ↦
   ⟨by simp [(hA i j k l).1, (hB i j k l).1], by simp [(hA i j k l).2, (hB i j k l).2]⟩
+
 theorem hasMinorSymm_smul (c : ℝ) {A : FourthOrderTensor ι} (hA : HasMinorSymm A) :
     HasMinorSymm (c • A) := fun i j k l ↦ ⟨by simp [(hA i j k l).1], by simp [(hA i j k l).2]⟩
+
 theorem hasMinorSymm_sum {κ : Type*} (s : Finset κ) {F : κ → FourthOrderTensor ι}
     (hF : ∀ r ∈ s, HasMinorSymm (F r)) : HasMinorSymm (∑ r ∈ s, F r) := fun i j k l ↦ by
   refine ⟨?_, ?_⟩ <;>
     · simp only [Finset.sum_apply]; refine Finset.sum_congr rfl fun r hr ↦ ?_
       first | exact (hF r hr i j k l).1 | exact (hF r hr i j k l).2
+
 theorem hasMinorSymm_outerProd {A B : Matrix ι ι ℝ} (hA : A.IsSymm) (hB : B.IsSymm) :
     HasMinorSymm (outerProd A B) := fun i j k l ↦
   ⟨by simp [outerProd_apply, hA.apply i j], by simp [outerProd_apply, hB.apply k l]⟩
 
 theorem hasMajorSymm_add {A B : FourthOrderTensor ι} (hA : HasMajorSymm A) (hB : HasMajorSymm B) :
     HasMajorSymm (A + B) := fun i j k l ↦ by simp [hA i j k l, hB i j k l]
+
 theorem hasMajorSymm_sub {A B : FourthOrderTensor ι} (hA : HasMajorSymm A) (hB : HasMajorSymm B) :
     HasMajorSymm (A - B) := fun i j k l ↦ by simp [hA i j k l, hB i j k l]
+
 theorem hasMajorSymm_smul (c : ℝ) {A : FourthOrderTensor ι} (hA : HasMajorSymm A) :
     HasMajorSymm (c • A) := fun i j k l ↦ by simp [hA i j k l]
+
 theorem hasMajorSymm_sum {κ : Type*} (s : Finset κ) {F : κ → FourthOrderTensor ι}
     (hF : ∀ r ∈ s, HasMajorSymm (F r)) : HasMajorSymm (∑ r ∈ s, F r) := fun i j k l ↦ by
   simp only [Finset.sum_apply]; exact Finset.sum_congr rfl fun r hr ↦ hF r hr i j k l
+
 theorem hasMajorSymm_outerProd_self (A : Matrix ι ι ℝ) : HasMajorSymm (outerProd A A) :=
   fun i j k l ↦ by simp only [outerProd_apply, mul_comm]
 
@@ -272,37 +286,48 @@ variable {ι : Type*} [Fintype ι]
 /-- Double contraction `C : A` of a fourth-order tensor `C` with a matrix `A`. -/
 def applyMatrix (C : FourthOrderTensor ι) (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ ∑ k : ι, ∑ l : ι, C i j k l * A k l
+
 theorem applyMatrix_def (C : FourthOrderTensor ι) (A : Matrix ι ι ℝ) :
     applyMatrix C A = Matrix.of fun i j ↦ ∑ k : ι, ∑ l : ι, C i j k l * A k l := by rfl
+
 @[simp, grind =] theorem applyMatrix_apply (C : FourthOrderTensor ι) (A : Matrix ι ι ℝ) (i j : ι) :
     applyMatrix C A i j = ∑ k : ι, ∑ l : ι, C i j k l * A k l := by rfl
+
 @[simp, grind =] theorem applyMatrix_zero_left (A : Matrix ι ι ℝ) :
     applyMatrix (0 : FourthOrderTensor ι) A = 0 := by ext i j; simp
+
 @[simp, grind =] theorem applyMatrix_zero_right (C : FourthOrderTensor ι) :
     applyMatrix C (0 : Matrix ι ι ℝ) = 0 := by ext i j; simp
+
 theorem applyMatrix_add_left (C₁ C₂ : FourthOrderTensor ι) (A : Matrix ι ι ℝ) :
     applyMatrix (C₁ + C₂) A = applyMatrix C₁ A + applyMatrix C₂ A := by
   ext i j
   simp only [applyMatrix_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib, Matrix.add_apply]
+
 theorem applyMatrix_sub_left (C₁ C₂ : FourthOrderTensor ι) (A : Matrix ι ι ℝ) :
     applyMatrix (C₁ - C₂) A = applyMatrix C₁ A - applyMatrix C₂ A := by
   ext i j
   simp only [applyMatrix_apply, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, Matrix.sub_apply]
+
 theorem applyMatrix_smul_left (c : ℝ) (C : FourthOrderTensor ι) (A : Matrix ι ι ℝ) :
     applyMatrix (c • C) A = c • applyMatrix C A := by
   ext i j
   simp only [applyMatrix_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum,
     Matrix.smul_apply]
+
 theorem applyMatrix_add_right (C : FourthOrderTensor ι) (A B : Matrix ι ι ℝ) :
     applyMatrix C (A + B) = applyMatrix C A + applyMatrix C B := by
   ext i j; simp only [applyMatrix_apply, Matrix.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem applyMatrix_sub_right (C : FourthOrderTensor ι) (A B : Matrix ι ι ℝ) :
     applyMatrix C (A - B) = applyMatrix C A - applyMatrix C B := by
   ext i j; simp only [applyMatrix_apply, Matrix.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
 theorem applyMatrix_smul_right (C : FourthOrderTensor ι) (c : ℝ) (A : Matrix ι ι ℝ) :
     applyMatrix C (c • A) = c • applyMatrix C A := by
   ext i j; simp only [applyMatrix_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
+
 theorem applyMatrix_sum_left {κ : Type*} (s : Finset κ) (F : κ → FourthOrderTensor ι)
     (A : Matrix ι ι ℝ) : applyMatrix (∑ r ∈ s, F r) A = ∑ r ∈ s, applyMatrix (F r) A := by
   classical
@@ -313,30 +338,40 @@ theorem applyMatrix_sum_left {κ : Type*} (s : Finset κ) (F : κ → FourthOrde
 /-- Double-contraction composition `(A : B)_{ijkl} = ∑_{p,q} A_{ijpq} B_{pqkl}`. -/
 def tensorComp (A B : FourthOrderTensor ι) : FourthOrderTensor ι :=
   fun i j k l ↦ ∑ p : ι, ∑ q : ι, A i j p q * B p q k l
+
 theorem tensorComp_def (A B : FourthOrderTensor ι) :
     tensorComp A B = fun i j k l ↦ ∑ p : ι, ∑ q : ι, A i j p q * B p q k l := by rfl
+
 @[simp, grind =] theorem tensorComp_apply (A B : FourthOrderTensor ι) (i j k l : ι) :
     tensorComp A B i j k l = ∑ p : ι, ∑ q : ι, A i j p q * B p q k l := by rfl
+
 @[simp, grind =] theorem tensorComp_zero_left (B : FourthOrderTensor ι) :
     tensorComp (0 : FourthOrderTensor ι) B = 0 := by funext i j k l; simp
+
 @[simp, grind =] theorem tensorComp_zero_right (A : FourthOrderTensor ι) :
     tensorComp A (0 : FourthOrderTensor ι) = 0 := by funext i j k l; simp
+
 theorem tensorComp_add_left (A₁ A₂ B : FourthOrderTensor ι) :
     tensorComp (A₁ + A₂) B = tensorComp A₁ B + tensorComp A₂ B := by
   funext i j k l; simp only [tensorComp_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 theorem tensorComp_sub_left (A₁ A₂ B : FourthOrderTensor ι) :
     tensorComp (A₁ - A₂) B = tensorComp A₁ B - tensorComp A₂ B := by
   funext i j k l; simp only [tensorComp_apply, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
 theorem tensorComp_smul_left (c : ℝ) (A B : FourthOrderTensor ι) :
     tensorComp (c • A) B = c • tensorComp A B := by
   funext i j k l
   simp only [tensorComp_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 theorem tensorComp_add_right (A B₁ B₂ : FourthOrderTensor ι) :
     tensorComp A (B₁ + B₂) = tensorComp A B₁ + tensorComp A B₂ := by
   funext i j k l; simp only [tensorComp_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem tensorComp_sub_right (A B₁ B₂ : FourthOrderTensor ι) :
     tensorComp A (B₁ - B₂) = tensorComp A B₁ - tensorComp A B₂ := by
   funext i j k l; simp only [tensorComp_apply, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
 theorem tensorComp_smul_right (A : FourthOrderTensor ι) (c : ℝ) (B : FourthOrderTensor ι) :
     tensorComp A (c • B) = c • tensorComp A B := by
   funext i j k l; simp only [tensorComp_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -352,38 +387,50 @@ theorem applyMatrix_tensorComp (A B : FourthOrderTensor ι) (M : Matrix ι ι �
 /-- Quadruple contraction `A :: B = ∑_{i,j,k,l} A_{ijkl} B_{ijkl}`. -/
 def quadContract (A B : FourthOrderTensor ι) : ℝ :=
   ∑ i : ι, ∑ j : ι, ∑ k : ι, ∑ l : ι, A i j k l * B i j k l
+
 theorem quadContract_def (A B : FourthOrderTensor ι) :
     quadContract A B = ∑ i : ι, ∑ j : ι, ∑ k : ι, ∑ l : ι, A i j k l * B i j k l := by rfl
+
 theorem quadContract_comm (A B : FourthOrderTensor ι) : quadContract A B = quadContract B A := by
   simp only [quadContract_def]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 theorem quadContract_self_nonneg (A : FourthOrderTensor ι) : 0 ≤ quadContract A A := by
   simp only [quadContract_def]
   exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
     Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+
 @[simp, grind =] theorem quadContract_zero_left (B : FourthOrderTensor ι) :
     quadContract (0 : FourthOrderTensor ι) B = 0 := by simp [quadContract_def]
+
 @[simp, grind =] theorem quadContract_zero_right (A : FourthOrderTensor ι) :
     quadContract A (0 : FourthOrderTensor ι) = 0 := by simp [quadContract_def]
+
 theorem quadContract_add_left (A₁ A₂ B : FourthOrderTensor ι) :
     quadContract (A₁ + A₂) B = quadContract A₁ B + quadContract A₂ B := by
   simp only [quadContract_def, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 theorem quadContract_sub_left (A₁ A₂ B : FourthOrderTensor ι) :
     quadContract (A₁ - A₂) B = quadContract A₁ B - quadContract A₂ B := by
   simp only [quadContract_def, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
 theorem quadContract_smul_left (c : ℝ) (A B : FourthOrderTensor ι) :
     quadContract (c • A) B = c * quadContract A B := by
   simp only [quadContract_def, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 theorem quadContract_add_right (A B₁ B₂ : FourthOrderTensor ι) :
     quadContract A (B₁ + B₂) = quadContract A B₁ + quadContract A B₂ := by
   rw [quadContract_comm, quadContract_add_left, quadContract_comm B₁, quadContract_comm B₂]
+
 theorem quadContract_sub_right (A B₁ B₂ : FourthOrderTensor ι) :
     quadContract A (B₁ - B₂) = quadContract A B₁ - quadContract A B₂ := by
   rw [quadContract_comm, quadContract_sub_left, quadContract_comm B₁, quadContract_comm B₂]
+
 theorem quadContract_smul_right (A : FourthOrderTensor ι) (c : ℝ) (B : FourthOrderTensor ι) :
     quadContract A (c • B) = c * quadContract A B := by
   rw [quadContract_comm, quadContract_smul_left, quadContract_comm]
+
 theorem quadContract_sum_left {κ : Type*} (s : Finset κ) (F : κ → FourthOrderTensor ι)
     (B : FourthOrderTensor ι) :
     quadContract (∑ r ∈ s, F r) B = ∑ r ∈ s, quadContract (F r) B := by
@@ -391,6 +438,7 @@ theorem quadContract_sum_left {κ : Type*} (s : Finset κ) (F : κ → FourthOrd
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, quadContract_add_left, ih, Finset.sum_insert ha]
+
 theorem quadContract_sum_right {κ : Type*} (A : FourthOrderTensor ι) (s : Finset κ)
     (F : κ → FourthOrderTensor ι) :
     quadContract A (∑ r ∈ s, F r) = ∑ r ∈ s, quadContract A (F r) := by
@@ -430,17 +478,24 @@ theorem quadContract_outerProd_outerProd (A B C D : Matrix ι ι ℝ) :
 
 /-- Middle-index trace `tr_{23}[P]_{ij} = ∑_k P_{ikkj}` of a fourth-order tensor `P`. -/
 def trace23 (P : FourthOrderTensor ι) : Matrix ι ι ℝ := Matrix.of fun i j ↦ ∑ k : ι, P i k k j
+
 theorem trace23_def (P : FourthOrderTensor ι) :
     trace23 P = Matrix.of fun i j ↦ ∑ k : ι, P i k k j := by rfl
+
 @[simp, grind =] theorem trace23_apply (P : FourthOrderTensor ι) (i j : ι) :
     trace23 P i j = ∑ k : ι, P i k k j := by rfl
+
 @[simp, grind =] theorem trace23_zero : trace23 (0 : FourthOrderTensor ι) = 0 := by ext i j; simp
+
 theorem trace23_add (P Q : FourthOrderTensor ι) : trace23 (P + Q) = trace23 P + trace23 Q := by
   ext i j; simp only [trace23_apply, Pi.add_apply, Finset.sum_add_distrib, Matrix.add_apply]
+
 theorem trace23_sub (P Q : FourthOrderTensor ι) : trace23 (P - Q) = trace23 P - trace23 Q := by
   ext i j; simp only [trace23_apply, Pi.sub_apply, Finset.sum_sub_distrib, Matrix.sub_apply]
+
 theorem trace23_smul (c : ℝ) (P : FourthOrderTensor ι) : trace23 (c • P) = c • trace23 P := by
   ext i j; simp only [trace23_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, Matrix.smul_apply]
+
 theorem trace23_sum {κ : Type*} (s : Finset κ) (F : κ → FourthOrderTensor ι) :
     trace23 (∑ r ∈ s, F r) = ∑ r ∈ s, trace23 (F r) := by
   classical
@@ -493,16 +548,20 @@ noncomputable def symmIdentity : FourthOrderTensor ι :=
   fun i j k l ↦
     (1 / 2 : ℝ) * ((1 : Matrix ι ι ℝ) i k * (1 : Matrix ι ι ℝ) j l +
       (1 : Matrix ι ι ℝ) i l * (1 : Matrix ι ι ℝ) j k)
+
 theorem symmIdentity_def :
     (symmIdentity : FourthOrderTensor ι) = fun i j k l ↦
       (1 / 2 : ℝ) * ((1 : Matrix ι ι ℝ) i k * (1 : Matrix ι ι ℝ) j l +
         (1 : Matrix ι ι ℝ) i l * (1 : Matrix ι ι ℝ) j k) := by rfl
+
 @[simp, grind =] theorem symmIdentity_apply (i j k l : ι) :
     symmIdentity i j k l =
       (1 / 2 : ℝ) * ((1 : Matrix ι ι ℝ) i k * (1 : Matrix ι ι ℝ) j l +
         (1 : Matrix ι ι ℝ) i l * (1 : Matrix ι ι ℝ) j k) := by rfl
+
 theorem hasMinorSymm_symmIdentity : HasMinorSymm (symmIdentity : FourthOrderTensor ι) := by
   intro i j k l; constructor <;> simp only [symmIdentity_apply] <;> ring
+
 theorem hasMajorSymm_symmIdentity : HasMajorSymm (symmIdentity : FourthOrderTensor ι) := by
   intro i j k l; simp only [symmIdentity_apply, Matrix.one_apply]
   by_cases hik : i = k <;> by_cases hjl : j = l <;> by_cases hil : i = l <;>
@@ -517,19 +576,24 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Walpole spherical fourth-order projector `J = (card ι)⁻¹ • (1 ⊗ 1)`. -/
 noncomputable def sphericalProjector : FourthOrderTensor ι :=
   (Fintype.card ι : ℝ)⁻¹ • outerProd (1 : Matrix ι ι ℝ) (1 : Matrix ι ι ℝ)
+
 theorem sphericalProjector_def :
     (sphericalProjector : FourthOrderTensor ι) =
       (Fintype.card ι : ℝ)⁻¹ • outerProd (1 : Matrix ι ι ℝ) (1 : Matrix ι ι ℝ) := by rfl
+
 @[simp, grind =] theorem sphericalProjector_apply (i j k l : ι) :
     sphericalProjector i j k l =
       (Fintype.card ι : ℝ)⁻¹ * ((1 : Matrix ι ι ℝ) i j * (1 : Matrix ι ι ℝ) k l) := by rfl
 
 /-- Walpole deviatoric fourth-order projector `K = I - J`. -/
 noncomputable def deviatoricProjector : FourthOrderTensor ι := symmIdentity - sphericalProjector
+
 theorem deviatoricProjector_def :
     (deviatoricProjector : FourthOrderTensor ι) = symmIdentity - sphericalProjector := by rfl
+
 @[simp, grind =] theorem deviatoricProjector_apply (i j k l : ι) :
     deviatoricProjector i j k l = symmIdentity i j k l - sphericalProjector i j k l := by rfl
+
 theorem sphericalProjector_add_deviatoricProjector :
     (sphericalProjector : FourthOrderTensor ι) + deviatoricProjector = symmIdentity := by
   rw [deviatoricProjector_def, add_sub_cancel]
@@ -537,12 +601,15 @@ theorem sphericalProjector_add_deviatoricProjector :
 theorem hasMinorSymm_sphericalProjector :
     HasMinorSymm (sphericalProjector : FourthOrderTensor ι) :=
   hasMinorSymm_smul _ (hasMinorSymm_outerProd isSymm_one isSymm_one)
+
 theorem hasMajorSymm_sphericalProjector :
     HasMajorSymm (sphericalProjector : FourthOrderTensor ι) :=
   hasMajorSymm_smul _ (hasMajorSymm_outerProd_self 1)
+
 theorem hasMinorSymm_deviatoricProjector :
     HasMinorSymm (deviatoricProjector : FourthOrderTensor ι) :=
   hasMinorSymm_sub hasMinorSymm_symmIdentity hasMinorSymm_sphericalProjector
+
 theorem hasMajorSymm_deviatoricProjector :
     HasMajorSymm (deviatoricProjector : FourthOrderTensor ι) :=
   hasMajorSymm_sub hasMajorSymm_symmIdentity hasMajorSymm_sphericalProjector
@@ -651,29 +718,37 @@ theorem tensorComp_deviatoricProjector_self [Nonempty ι] :
 
 /-- Dimension `d (d + 1) / 2` of the space of symmetric `d × d` matrices. -/
 def dimSymm (d : ℕ) : ℕ := d * (d + 1) / 2
+
 theorem dimSymm_def (d : ℕ) : dimSymm d = d * (d + 1) / 2 := by rfl
+
 theorem dimSymm_cast_real (d : ℕ) : (dimSymm d : ℝ) = (d : ℝ) * ((d : ℝ) + 1) / 2 := by
   have heven : 2 ∣ d * (d + 1) := (Nat.even_mul_succ_self d).two_dvd
   rw [dimSymm_def, Nat.cast_div heven (by norm_num)]; push_cast; ring
 
 /-- Dimension of the spherical subspace (`1` for `d ≥ 1`, `0` for `d = 0`). -/
 def dimSpherical (d : ℕ) : ℕ := if d = 0 then 0 else 1
+
 theorem dimSpherical_def (d : ℕ) : dimSpherical d = if d = 0 then 0 else 1 := by rfl
+
 @[simp, grind =] theorem dimSpherical_of_ne_zero {d : ℕ} (hd : d ≠ 0) : dimSpherical d = 1 := by
   simp [dimSpherical_def, hd]
 
 /-- Dimension `d (d + 1) / 2 - 1` of the deviatoric symmetric subspace (`0` when `d = 0`). -/
 def dimDeviatoric (d : ℕ) : ℕ := dimSymm d - dimSpherical d
+
 theorem dimDeviatoric_def (d : ℕ) : dimDeviatoric d = dimSymm d - dimSpherical d := by rfl
+
 theorem dimDeviatoric_cast_real {d : ℕ} (hd : 1 ≤ d) :
     (dimDeviatoric d : ℝ) = (d : ℝ) * ((d : ℝ) + 1) / 2 - 1 := by
   have hle : 1 ≤ dimSymm d := by
     rw [dimSymm_def]; exact (Nat.le_div_iff_mul_le (by norm_num)).mpr (by nlinarith)
   rw [dimDeviatoric_def, dimSpherical_of_ne_zero (by omega), Nat.cast_sub hle, dimSymm_cast_real,
     Nat.cast_one]
+
 theorem dimDeviatoric_cast_real_factor {d : ℕ} (hd : 1 ≤ d) :
     (dimDeviatoric d : ℝ) = ((d : ℝ) - 1) * ((d : ℝ) + 2) / 2 := by
   rw [dimDeviatoric_cast_real hd]; ring
+
 theorem dimDeviatoric_pos {d : ℕ} (hd : 2 ≤ d) : 0 < (dimDeviatoric d : ℝ) := by
   rw [dimDeviatoric_cast_real_factor (by omega)]
   have hd' : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
@@ -769,36 +844,44 @@ theorem quadContract_deviatoricProjector_self [Nonempty ι] :
 /-- The isotropic fourth-order tensor `a • J + b • K`. -/
 noncomputable def isotropicTensor (a b : ℝ) : FourthOrderTensor ι :=
   a • sphericalProjector + b • deviatoricProjector
+
 theorem isotropicTensor_def (a b : ℝ) :
     (isotropicTensor a b : FourthOrderTensor ι) =
       a • sphericalProjector + b • deviatoricProjector := by rfl
+
 @[simp, grind =] theorem isotropicTensor_apply (a b : ℝ) (i j k l : ι) :
     isotropicTensor a b i j k l =
       a * sphericalProjector i j k l + b * deviatoricProjector i j k l := by rfl
 
 /-- Predicate stating that a fourth-order tensor belongs to the Walpole isotropic span. -/
 def IsIsotropicTensor (C : FourthOrderTensor ι) : Prop := ∃ a b : ℝ, C = isotropicTensor a b
+
 theorem isIsotropicTensor_def (C : FourthOrderTensor ι) :
     IsIsotropicTensor C = ∃ a b : ℝ, C = isotropicTensor a b := by rfl
+
 @[simp, grind =] theorem isIsotropicTensor_iff {C : FourthOrderTensor ι} :
     IsIsotropicTensor C ↔ ∃ a b : ℝ, C = isotropicTensor a b := Iff.rfl
 
 /-- Isotropic linear elasticity stiffness tensor `L(κ, μ) = d κ • J + 2 μ • K`. -/
 noncomputable def isotropicElasticity (κ μ : ℝ) : FourthOrderTensor ι :=
   isotropicTensor ((Fintype.card ι : ℝ) * κ) (2 * μ)
+
 theorem isotropicElasticity_def (κ μ : ℝ) :
     (isotropicElasticity κ μ : FourthOrderTensor ι) =
       isotropicTensor ((Fintype.card ι : ℝ) * κ) (2 * μ) := by rfl
 
 theorem isIsotropicTensor_isotropicTensor (a b : ℝ) :
     IsIsotropicTensor (isotropicTensor a b : FourthOrderTensor ι) := ⟨a, b, rfl⟩
+
 theorem isIsotropicTensor_isotropicElasticity (κ μ : ℝ) :
     IsIsotropicTensor (isotropicElasticity κ μ : FourthOrderTensor ι) :=
   ⟨(Fintype.card ι : ℝ) * κ, 2 * μ, rfl⟩
+
 theorem hasMinorSymm_isotropicTensor (a b : ℝ) :
     HasMinorSymm (isotropicTensor a b : FourthOrderTensor ι) :=
   hasMinorSymm_add (hasMinorSymm_smul a hasMinorSymm_sphericalProjector)
     (hasMinorSymm_smul b hasMinorSymm_deviatoricProjector)
+
 theorem hasMajorSymm_isotropicTensor (a b : ℝ) :
     HasMajorSymm (isotropicTensor a b : FourthOrderTensor ι) :=
   hasMajorSymm_add (hasMajorSymm_smul a hasMajorSymm_sphericalProjector)
@@ -899,6 +982,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Hydrostatic strain `ε_0 = d⁻¹ tr ε`. -/
 noncomputable def hydrostaticStrain (ε : Matrix ι ι ℝ) : ℝ := (Fintype.card ι : ℝ)⁻¹ * ε.trace
+
 theorem hydrostaticStrain_def (ε : Matrix ι ι ℝ) :
     hydrostaticStrain ε = (Fintype.card ι : ℝ)⁻¹ * ε.trace := by rfl
 
@@ -910,17 +994,20 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Signed parallel component `ε_∥ = ⟪ε, εBar⟫ / ‖εBar‖` of `ε` along `εBar`. -/
 noncomputable def parallelStrain (ε εBar : Matrix ι ι ℝ) : ℝ := ⟪ε, εBar⟫_ℝ / ‖εBar‖
+
 theorem parallelStrain_def (ε εBar : Matrix ι ι ℝ) :
     parallelStrain ε εBar = ⟪ε, εBar⟫_ℝ / ‖εBar‖ := by rfl
 
 /-- Orthogonal component `ε_⊥ = ε - (ε_∥ / ‖εBar‖) • εBar` of `ε` relative to `εBar`. -/
 noncomputable def orthogStrain (ε εBar : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   ε - (parallelStrain ε εBar / ‖εBar‖) • εBar
+
 theorem orthogStrain_def (ε εBar : Matrix ι ι ℝ) :
     orthogStrain ε εBar = ε - (parallelStrain ε εBar / ‖εBar‖) • εBar := by rfl
 
 /-- Frobenius norm `‖ε_⊥‖` of the orthogonal strain component. -/
 noncomputable def orthogStrainNorm (ε εBar : Matrix ι ι ℝ) : ℝ := ‖orthogStrain ε εBar‖
+
 theorem orthogStrainNorm_def (ε εBar : Matrix ι ι ℝ) :
     orthogStrainNorm ε εBar = ‖orthogStrain ε εBar‖ := by rfl
 
@@ -950,6 +1037,7 @@ theorem frobenius_norm_sq_eq_parallel_add_orthog (ε : Matrix ι ι ℝ) {εBar 
 /-- Dimension-generic von Mises equivalent strain `ε_eq = √(((d - 1) / d) * ‖dev ε‖ ^ 2)`. -/
 noncomputable def vonMisesStrain (ε : Matrix ι ι ℝ) : ℝ :=
   Real.sqrt ((((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) * ‖deviatoric ε‖ ^ 2)
+
 theorem vonMisesStrain_def (ε : Matrix ι ι ℝ) :
     vonMisesStrain ε =
       Real.sqrt ((((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) * ‖deviatoric ε‖ ^ 2) := by
@@ -1004,11 +1092,13 @@ def IsProjectorEigenbasis {κ : Type*} [Fintype κ]
     (P : FourthOrderTensor ι) (B : κ → Matrix ι ι ℝ) : Prop :=
   (∀ r, (B r).IsSymm) ∧ (∀ r, B r ≠ 0) ∧ (∀ r s, r ≠ s → ⟪B r, B s⟫_ℝ = 0) ∧
     P = ∑ r : κ, (‖B r‖ ^ 2)⁻¹ • outerProd (B r) (B r)
+
 theorem isProjectorEigenbasis_def {κ : Type*} [Fintype κ]
     (P : FourthOrderTensor ι) (B : κ → Matrix ι ι ℝ) :
     IsProjectorEigenbasis P B =
       ((∀ r, (B r).IsSymm) ∧ (∀ r, B r ≠ 0) ∧ (∀ r s, r ≠ s → ⟪B r, B s⟫_ℝ = 0) ∧
         P = ∑ r : κ, (‖B r‖ ^ 2)⁻¹ • outerProd (B r) (B r)) := by rfl
+
 @[simp, grind =] theorem isProjectorEigenbasis_iff {κ : Type*} [Fintype κ]
     {P : FourthOrderTensor ι} {B : κ → Matrix ι ι ℝ} :
     IsProjectorEigenbasis P B ↔

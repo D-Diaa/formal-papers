@@ -61,9 +61,11 @@ theorem erealCompositeObj_def (f : H → ℝ) (ψ : H → EReal) (x : H) :
 /-- With zero smooth term, `erealCompositeObj 0 ψ x` simplifies to `ψ x`. -/
 @[simp, grind =] theorem erealCompositeObj_zero_left (ψ : H → EReal) (x : H) :
     erealCompositeObj 0 ψ x = ψ x := by simp [erealCompositeObj_def]
+
 /-- With zero regularizer, `erealCompositeObj f 0 x` simplifies to `(f x : EReal)`. -/
 @[simp, grind =] theorem erealCompositeObj_zero_right (f : H → ℝ) (x : H) :
     erealCompositeObj f 0 x = (f x : EReal) := by simp [erealCompositeObj_def]
+
 /-- For a real-valued regularizer `g`, `erealCompositeObj f (fun y ↦ (g y : EReal)) x` is
 `((f x + g x : ℝ) : EReal)`. -/
 @[simp] theorem erealCompositeObj_coe (f g : H → ℝ) (x : H) :
@@ -102,9 +104,11 @@ theorem compositeObj_def (f : H → ℝ) (ψ : H → EReal) (x : H) :
 /-- With zero smooth term, `compositeObj 0 ψ x` simplifies to `(ψ x).toReal`. -/
 @[simp, grind =] theorem compositeObj_zero_left (ψ : H → EReal) (x : H) :
     compositeObj 0 ψ x = (ψ x).toReal := by simp [compositeObj_def]
+
 /-- With zero regularizer, `compositeObj f 0 x` simplifies to `f x`. -/
 @[simp, grind =] theorem compositeObj_zero_right (f : H → ℝ) (x : H) :
     compositeObj f 0 x = f x := by simp [compositeObj_def]
+
 /-- For a real-valued regularizer `g`, `compositeObj f (fun y ↦ (g y : EReal)) x = f x + g x`. -/
 @[simp] theorem compositeObj_coe (f g : H → ℝ) (x : H) :
     compositeObj f (fun y ↦ (g y : EReal)) x = f x + g x := by simp [compositeObj_def]
@@ -239,6 +243,7 @@ def proxGradIter (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (x₀ : H) : �
 /-- Initial iterate `proxGradIter g ψ γ x₀ 0 = x₀`. -/
 @[simp, grind =] theorem proxGradIter_zero (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (x₀ : H) :
     proxGradIter g ψ γ x₀ 0 = x₀ := rfl
+
 /-- Successor step `proxGradIter g ψ γ x₀ (k + 1) = proxGradStep g ψ γ (proxGradIter ... k)`. -/
 @[simp, grind =] theorem proxGradIter_succ (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (x₀ : H) (k : ℕ) :
     proxGradIter g ψ γ x₀ (k + 1) = proxGradStep g ψ γ (proxGradIter g ψ γ x₀ k) := rfl
@@ -287,12 +292,15 @@ namespace IsPolyakLojasiewicz
 /-- The Polyak–Łojasiewicz parameter `μ` is strictly positive. -/
 theorem pos {μ fStar : ℝ} {f : E → ℝ} {g : E → E} (h : IsPolyakLojasiewicz μ fStar f g) : 0 < μ :=
   h.1
+
 /-- Every value `f x` is bounded below by `fStar`. -/
 theorem le_apply {μ fStar : ℝ} {f : E → ℝ} {g : E → E} (h : IsPolyakLojasiewicz μ fStar f g)
     (x : E) : fStar ≤ f x := (h.2 x).1
+
 /-- Suboptimality `f x - fStar` is nonnegative at every point `x : E`. -/
 theorem sub_nonneg {μ fStar : ℝ} {f : E → ℝ} {g : E → E} (h : IsPolyakLojasiewicz μ fStar f g)
     (x : E) : 0 ≤ f x - fStar := _root_.sub_nonneg.2 (h.le_apply x)
+
 /-- Gradient dominance inequality `2 * μ * (f x - fStar) ≤ ‖g x‖ ^ 2`. -/
 theorem two_mul_sub_le_norm_sq {μ fStar : ℝ} {f : E → ℝ} {g : E → E}
     (h : IsPolyakLojasiewicz μ fStar f g) (x : E) : 2 * μ * (f x - fStar) ≤ ‖g x‖ ^ 2 := (h.2 x).2

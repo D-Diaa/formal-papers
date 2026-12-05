@@ -63,6 +63,7 @@ def ratSubgroup (s : Supernatural) : AddSubgroup ℚ where
 /-- Definitional unfolding of the carrier of `TauCeti.Supernatural.ratSubgroup`. -/
 theorem ratSubgroup_def (s : Supernatural) :
     (ratSubgroup s : Set ℚ) = {q : ℚ | ofNat ⟨q.den, q.den_pos⟩ ≤ s} := rfl
+
 /-- Membership characterization for `ℚ(s)`: the reduced denominator divides `s`. -/
 @[simp, grind =] theorem mem_ratSubgroup_iff {s : Supernatural} {q : ℚ} :
     q ∈ ratSubgroup s ↔ ofNat ⟨q.den, q.den_pos⟩ ≤ s := Iff.rfl
@@ -90,6 +91,7 @@ theorem intCast_mem_ratSubgroup (s : Supernatural) (n : ℤ) : (n : ℚ) ∈ rat
 /-- Every natural number cast `(n : ℚ)` lies in `ℚ(s)`. -/
 theorem natCast_mem_ratSubgroup (s : Supernatural) (n : ℕ) : (n : ℚ) ∈ ratSubgroup s := by
   exact_mod_cast intCast_mem_ratSubgroup s n
+
 /-- The rational unit `(1 : ℚ)` lies in `ℚ(s)`. -/
 theorem one_mem_ratSubgroup (s : Supernatural) : (1 : ℚ) ∈ ratSubgroup s := by
   exact_mod_cast intCast_mem_ratSubgroup s 1
@@ -99,6 +101,7 @@ def unitElem (s : Supernatural) : ratSubgroup s := ⟨1, one_mem_ratSubgroup s�
 
 /-- Definitional unfolding of `TauCeti.Supernatural.unitElem`. -/
 theorem unitElem_def (s : Supernatural) : unitElem s = ⟨1, one_mem_ratSubgroup s⟩ := rfl
+
 /-- Coercion of `unitElem s` to `ℚ` equals `1`. -/
 @[simp, grind =] theorem coe_unitElem (s : Supernatural) : (unitElem s : ℚ) = 1 := rfl
 
@@ -108,16 +111,20 @@ theorem unitElem_pos (s : Supernatural) : 0 < unitElem s := by change (0 : ℚ) 
 /-- Every supernatural rational subgroup `ℚ(s)` is nontrivial (`0 ≠ 1_s`). -/
 instance instNontrivialRatSubgroup (s : Supernatural) : Nontrivial (ratSubgroup s) :=
   ⟨⟨0, unitElem s, (unitElem_pos s).ne⟩⟩
+
 /-- `ℚ(s)` inherits the Archimedean property from `ℚ`. -/
 instance instArchimedeanRatSubgroup (s : Supernatural) : Archimedean (ratSubgroup s) :=
   Archimedean.comap (ratSubgroup s).subtype fun _ _ h ↦ h
+
 /-- Every supernatural rational subgroup `ℚ(s)` is a dimension group. -/
 theorem isDimensionGroup_ratSubgroup (s : Supernatural) : Order.IsDimensionGroup (ratSubgroup s) :=
   inferInstance
+
 /-- `unitElem s` is an Archimedean order unit of `ℚ(s)`. -/
 theorem isArchimedeanOrderUnit_unitElem (s : Supernatural) :
     Order.IsArchimedeanOrderUnit (unitElem s) :=
   (Order.archimedean_iff_isArchimedeanOrderUnit (unitElem_pos s)).mp inferInstance
+
 /-- `unitElem s` is an order unit of `ℚ(s)`. -/
 theorem isOrderUnit_unitElem (s : Supernatural) : Order.IsOrderUnit (unitElem s) :=
   (isArchimedeanOrderUnit_unitElem s).isOrderUnit
@@ -131,6 +138,7 @@ noncomputable def canonicalState (s : Supernatural) : Order.DimensionState (unit
 theorem canonicalState_def (s : Supernatural) : canonicalState s =
     ⟨{ toAddMonoidHom := (Rat.castHom ℝ).toAddMonoidHom.comp (ratSubgroup s).subtype
        monotone' := fun _ _ hab ↦ Rat.cast_mono (K := ℝ) hab }, by simp⟩ := rfl
+
 /-- Evaluation of `canonicalState s` on `x : ℚ(s)` is the real cast `((x : ℚ) : ℝ)`. -/
 @[simp, grind =] theorem canonicalState_apply (s : Supernatural) (x : ratSubgroup s) :
     (canonicalState s).1 x = ((x : ℚ) : ℝ) := rfl
@@ -148,6 +156,7 @@ noncomputable instance instUniqueDimensionStateUnitElem (s : Supernatural) :
   refine ⟨fun ⟨t, htu, htf⟩ ↦ ?_, fun hf ↦ ⟨(canonicalState s).1, (canonicalState s).2, hf.symm⟩⟩
   have heq := (instUniqueDimensionStateUnitElem s).uniq ⟨t, htu⟩
   exact htf.symm.trans (congrArg (fun u : Order.DimensionState (unitElem s) ↦ (u.1 : _ → ℝ)) heq)
+
 private lemma ofNat_prime_pow (p : Nat.Primes) (e : ℕ) :
     ofNat ⟨p.1 ^ e, pow_pos p.prop.pos e⟩ = primePower p e := by
   ext q
@@ -284,6 +293,7 @@ theorem orderAddMonoidIso_unitElem_pos {s t : Supernatural}
     (φ : ratSubgroup s ≃+o ratSubgroup t) : 0 < (φ (unitElem s) : ℚ) := by
   have hpos : φ 0 < φ (unitElem s) := φ.toOrderIso.strictMono (unitElem_pos s)
   rwa [map_zero] at hpos
+
 /-- Scaled preimage identity: for any `c : ℕ+` and supernatural `u`, a rational `x : ℚ` satisfies
 `(c : ℚ) * x ∈ ℚ(u)` if and only if `x ∈ ℚ(ofNat c * u)`. -/
 theorem mul_mem_ratSubgroup_iff {c : ℕ+} {u : Supernatural} {x : ℚ} :
@@ -362,10 +372,12 @@ def scaledRatSubgroupOrderIso {s t : Supernatural} {k m : ℕ+} (h : ofNat k * s
 @[simp] theorem coe_scaledRatSubgroupOrderIso_apply {s t : Supernatural} {k m : ℕ+}
     (h : ofNat k * s = ofNat m * t) (x : ratSubgroup s) :
     (scaledRatSubgroupOrderIso h x : ℚ) = ((m : ℕ) : ℚ) / ((k : ℕ) : ℚ) * (x : ℚ) := rfl
+
 /-- Inverse evaluation of `scaledRatSubgroupOrderIso h` scales by `k / m`. -/
 @[simp] theorem coe_scaledRatSubgroupOrderIso_symm_apply {s t : Supernatural} {k m : ℕ+}
     (h : ofNat k * s = ofNat m * t) (y : ratSubgroup t) :
     ((scaledRatSubgroupOrderIso h).symm y : ℚ) = ((k : ℕ) : ℚ) / ((m : ℕ) : ℚ) * (y : ℚ) := rfl
+
 /-- `scaledRatSubgroupOrderIso h` maps `k • 1_s` to `m • 1_t`. -/
 @[simp] theorem scaledRatSubgroupOrderIso_nsmul_unitElem {s t : Supernatural} {k m : ℕ+}
     (h : ofNat k * s = ofNat m * t) :
@@ -428,6 +440,7 @@ theorem nonempty_orderAddMonoidIso_ratSubgroup_iff {s t : Supernatural} :
     rw [← Int.cast_natCast, show ((m : ℕ) : ℤ) = r.num from Int.natAbs_of_nonneg hnum_pos.le]
   rw [mul_one, hm_cast, mul_comm]
   exact (eq_div_iff (Nat.cast_ne_zero.mpr k.ne_zero)).mp r.num_div_den.symm
+
 private lemma isNatural_truncDiff {u v : Supernatural}
     (htop : ∀ p : Nat.Primes, u p < v p → v p ≠ ⊤)
     (hfin : {p : Nat.Primes | u p ≠ v p}.Finite) :
@@ -499,19 +512,24 @@ theorem nonempty_orderAddMonoidIso_ratSubgroup_iff_primes {s t : Supernatural} :
 
 /-- The dyadic supernatural number `2^∞` (associated with the CAR / Fermion UHF algebra). -/
 def dyadicSupernatural : Supernatural := primePower ⟨2, Nat.prime_two⟩ ⊤
+
 /-- Definitional unfolding of `TauCeti.Supernatural.dyadicSupernatural`. -/
 theorem dyadicSupernatural_def : dyadicSupernatural = primePower ⟨2, Nat.prime_two⟩ ⊤ := rfl
+
 /-- The `2`-adic exponent of `dyadicSupernatural` is `⊤`. -/
 @[simp] theorem dyadicSupernatural_apply_two : dyadicSupernatural ⟨2, Nat.prime_two⟩ = ⊤ :=
   primePower_apply_self _ _
 
 /-- The triadic supernatural number `3^∞`. -/
 def triadicSupernatural : Supernatural := primePower ⟨3, Nat.prime_three⟩ ⊤
+
 /-- Definitional unfolding of `TauCeti.Supernatural.triadicSupernatural`. -/
 theorem triadicSupernatural_def : triadicSupernatural = primePower ⟨3, Nat.prime_three⟩ ⊤ := rfl
+
 /-- The `3`-adic exponent of `triadicSupernatural` is `⊤`. -/
 @[simp] theorem triadicSupernatural_apply_three : triadicSupernatural ⟨3, Nat.prime_three⟩ = ⊤ :=
   primePower_apply_self _ _
+
 /-- Separation witness (i): `ℚ(2^∞)` and `ℚ(3^∞)` admit no ordered group isomorphism. -/
 theorem isEmpty_orderAddMonoidIso_dyadic_triadic :
     IsEmpty (ratSubgroup dyadicSupernatural ≃+o ratSubgroup triadicSupernatural) := by
@@ -574,6 +592,7 @@ def intMult (B : BratteliDiagram) (k : ℕ) :
 
 /-- Definitional unfolding of `Order.BratteliDiagram.intMult`. -/
 theorem intMult_def (B : BratteliDiagram) (k : ℕ) : B.intMult k = (B.mult k).map Nat.cast := rfl
+
 /-- Entrywise evaluation of the integer multiplicity matrix `B.intMult k`. -/
 @[simp, grind =] theorem intMult_apply (B : BratteliDiagram) (k : ℕ)
     (i : Fin (B.rank (k + 1))) (j : Fin (B.rank k)) :
@@ -585,8 +604,10 @@ theorem intMult_nonneg (B : BratteliDiagram) (k : ℕ) (i : Fin (B.rank (k + 1))
 
 /-- Integer-cast initial size vector `d_0 ∈ ℤ^{r(0)}`. -/
 def intInitDim (B : BratteliDiagram) (j : Fin (B.rank 0)) : ℤ := (B.initDim j : ℤ)
+
 /-- Definitional unfolding of `Order.BratteliDiagram.intInitDim`. -/
 theorem intInitDim_def (B : BratteliDiagram) : B.intInitDim = fun j ↦ (B.initDim j : ℤ) := rfl
+
 /-- Entrywise evaluation of `B.intInitDim`. -/
 @[simp, grind =] theorem intInitDim_apply (B : BratteliDiagram) (j : Fin (B.rank 0)) :
     B.intInitDim j = (B.initDim j : ℤ) := rfl
@@ -599,20 +620,25 @@ def stageDim (B : BratteliDiagram) : ∀ k : ℕ, Fin (B.rank k) → ℕ
 
 /-- At stage `0`, `B.stageDim 0` equals `B.initDim`. -/
 @[simp] theorem stageDim_zero (B : BratteliDiagram) : B.stageDim 0 = B.initDim := rfl
+
 /-- Inductive step `B.stageDim (k + 1) = (B.mult k).mulVec (B.stageDim k)`. -/
 @[simp] theorem stageDim_succ (B : BratteliDiagram) (k : ℕ) :
     B.stageDim (k + 1) = (B.mult k).mulVec (B.stageDim k) := rfl
 
 /-- Integer-cast propagated stage size vector `d_k ∈ ℤ^{r(k)}`. -/
 def intStageDim (B : BratteliDiagram) (k : ℕ) (i : Fin (B.rank k)) : ℤ := (B.stageDim k i : ℤ)
+
 /-- Definitional unfolding of `Order.BratteliDiagram.intStageDim`. -/
 theorem intStageDim_def (B : BratteliDiagram) (k : ℕ) :
     B.intStageDim k = fun i ↦ (B.stageDim k i : ℤ) := rfl
+
 /-- Entrywise evaluation of `B.intStageDim k`. -/
 @[simp, grind =] theorem intStageDim_apply (B : BratteliDiagram) (k : ℕ) (i : Fin (B.rank k)) :
     B.intStageDim k i = (B.stageDim k i : ℤ) := rfl
+
 /-- At stage `0`, `B.intStageDim 0` equals `B.intInitDim`. -/
 @[simp] theorem intStageDim_zero (B : BratteliDiagram) : B.intStageDim 0 = B.intInitDim := rfl
+
 /-- Inductive step `B.intStageDim (k + 1) = (B.intMult k).mulVec (B.intStageDim k)`. -/
 @[simp] theorem intStageDim_succ (B : BratteliDiagram) (k : ℕ) :
     B.intStageDim (k + 1) = (B.intMult k).mulVec (B.intStageDim k) := by
@@ -637,6 +663,7 @@ def IsUnital (B : BratteliDiagram) : Prop :=
 theorem isUnital_def (B : BratteliDiagram) :
     B.IsUnital = ((∀ j : Fin (B.rank 0), 1 ≤ B.initDim j) ∧
       ∀ (k : ℕ) (i : Fin (B.rank (k + 1))), ∃ j : Fin (B.rank k), 1 ≤ B.mult k i j) := rfl
+
 /-- Characterization of unitality for a Bratteli diagram. -/
 @[grind =] theorem isUnital_iff {B : BratteliDiagram} :
     B.IsUnital ↔ (∀ j : Fin (B.rank 0), 1 ≤ B.initDim j) ∧
@@ -653,6 +680,7 @@ theorem isPrimitive_def (B : BratteliDiagram) :
     B.IsPrimitive = ∀ k : ℕ, ∃ (m : ℕ) (hkm : k < m),
       ∀ (i : Fin (B.rank m)) (j : Fin (B.rank k)),
         1 ≤ simplicialTransMatrix B.rank B.intMult k m hkm.le i j := rfl
+
 /-- Characterization of primitivity for a Bratteli diagram. -/
 @[grind =] theorem isPrimitive_iff {B : BratteliDiagram} :
     B.IsPrimitive ↔ ∀ k : ℕ, ∃ (m : ℕ) (hkm : k < m),
@@ -661,11 +689,14 @@ theorem isPrimitive_def (B : BratteliDiagram) :
 
 /-- Algebraic direct-limit `K_0` group `G_B = lim_k (ℤ^{r(k)}, M_k)` of `B`. -/
 abbrev LimitGroup (B : BratteliDiagram) : Type := SimplicialLimitGroup B.rank B.intMult
+
 /-- Inductive positive cone `G_B^+` of `B` inside `B.LimitGroup`. -/
 noncomputable abbrev limitCone (B : BratteliDiagram) : AddSubmonoid B.LimitGroup :=
   simplicialLimitCone B.rank B.intMult B.intMult_nonneg
+
 /-- Ordered simplicial dimension group `(G_B, G_B^+)` associated with `B`. -/
 abbrev DimensionGroup (B : BratteliDiagram) : Type := WithCone B.limitCone
+
 /-- Canonical monotone stage homomorphism `ι_k : ℤ^{r(k)} →+o B.DimensionGroup`. -/
 noncomputable abbrev stageOrderHom (B : BratteliDiagram) (k : ℕ) :
     (Fin (B.rank k) → ℤ) →+o B.DimensionGroup :=
@@ -727,6 +758,7 @@ noncomputable def dimensionStateEquivWeightSeq (B : BratteliDiagram) :
 @[simp] theorem dimensionStateEquivWeightSeq_apply (B : BratteliDiagram)
     (s : DimensionState B.orderUnit) (k : ℕ) (i : Fin (B.rank k)) :
     (B.dimensionStateEquivWeightSeq s).1 k i = s.1 (B.stageOrderHom k (Pi.single i 1)) := rfl
+
 /-- Inverse evaluation of `B.dimensionStateEquivWeightSeq` on a stage-`k` vector. -/
 @[simp] theorem dimensionStateEquivWeightSeq_symm_apply (B : BratteliDiagram)
     (w : SimplicialWeightSeq B.rank B.intMult B.intInitDim) (k : ℕ) (x : Fin (B.rank k) → ℤ) :
@@ -734,6 +766,7 @@ noncomputable def dimensionStateEquivWeightSeq (B : BratteliDiagram) :
       ∑ i, (x i : ℝ) * w.1 k i :=
   dimensionStateSimplicialEquivWeightSeq_symm_apply B.rank B.intMult B.intMult_nonneg
     B.intInitDim w k x
+
 private lemma transMap_pos_of_pos_of_unital {B : BratteliDiagram} (hB : B.IsUnital)
     {m ℓ : ℕ} (hmℓ : m ≤ ℓ) {z : Fin (B.rank m) → ℤ} (hz : ∀ i, 1 ≤ z i) :
     ∀ i : Fin (B.rank ℓ), 1 ≤ simplicialTransMap B.rank B.intMult m ℓ hmℓ z i := by
@@ -827,6 +860,7 @@ def stationaryAllOnesBratteli : BratteliDiagram where
 /-- `Order.stationaryAllOnesBratteli` is unital. -/
 theorem isUnital_stationaryAllOnesBratteli : stationaryAllOnesBratteli.IsUnital :=
   ⟨fun _ ↦ le_rfl, fun _ _ ↦ ⟨⟨0, Nat.zero_lt_two⟩, le_rfl⟩⟩
+
 /-- `Order.stationaryAllOnesBratteli` is primitive (all transition entries equal `1` at `k + 1`). -/
 theorem isPrimitive_stationaryAllOnesBratteli : stationaryAllOnesBratteli.IsPrimitive := fun k ↦
   ⟨k + 1, Nat.lt_succ_self k, fun _ _ ↦ by rw [simplicialTransMatrix_step]; rfl⟩
@@ -861,6 +895,7 @@ def decoupledDyadicBratteli : BratteliDiagram where
 /-- `Order.decoupledDyadicBratteli` is unital. -/
 theorem isUnital_decoupledDyadicBratteli : decoupledDyadicBratteli.IsUnital :=
   ⟨fun _ ↦ le_rfl, fun _ i ↦ ⟨i, by change 1 ≤ if i.1 = i.1 then 2 else 0; simp⟩⟩
+
 private lemma decoupledDyadic_transMatrix_offDiag {k m : ℕ} (hkm : k ≤ m) :
     simplicialTransMatrix decoupledDyadicBratteli.rank decoupledDyadicBratteli.intMult
       k m hkm ⟨1, Nat.one_lt_two⟩ ⟨0, Nat.zero_lt_two⟩ = 0 := by
@@ -888,6 +923,7 @@ theorem not_isPrimitive_decoupledDyadicBratteli : ¬ decoupledDyadicBratteli.IsP
   intro hP; obtain ⟨m, h0m, hm⟩ := hP 0
   have h10 := hm ⟨1, Nat.one_lt_two⟩ ⟨0, Nat.zero_lt_two⟩
   rw [decoupledDyadic_transMatrix_offDiag h0m.le] at h10; omega
+
 private noncomputable def decoupledCoordWeightSeq (idx : ℕ) (hidx : idx = 0 ∨ idx = 1) :
     SimplicialWeightSeq decoupledDyadicBratteli.rank decoupledDyadicBratteli.intMult
       decoupledDyadicBratteli.intInitDim :=

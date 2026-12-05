@@ -55,23 +55,30 @@ section CubicForms
 
 /-- First three coordinates $(x_0, x_1, x_2)$ of a $6$-tuple $x : \mathrm{Fin}\,6 \to \alpha$. -/
 def firstThree {α : Type*} (x : Fin 6 → α) : Fin 3 → α := fun i ↦ x (Fin.castAdd 3 i)
+
 theorem firstThree_def {α : Type*} (x : Fin 6 → α) :
     firstThree x = fun i ↦ x (Fin.castAdd 3 i) := by rfl
+
 @[simp, grind =] theorem firstThree_apply {α : Type*} (x : Fin 6 → α) (i : Fin 3) :
     firstThree x i = x (Fin.castAdd 3 i) := by rfl
 
 /-- Last three coordinates $(x_3, x_4, x_5)$ of a $6$-tuple $x : \mathrm{Fin}\,6 \to \alpha$. -/
 def lastThree {α : Type*} (x : Fin 6 → α) : Fin 3 → α := fun i ↦ x (i.addNat 3)
+
 theorem lastThree_def {α : Type*} (x : Fin 6 → α) :
     lastThree x = fun i ↦ x (i.addNat 3) := by rfl
+
 @[simp, grind =] theorem lastThree_apply {α : Type*} (x : Fin 6 → α) (i : Fin 3) :
     lastThree x i = x (i.addNat 3) := by rfl
 
 /-- Concatenation $(y_0, y_1, y_2, z_0, z_1, z_2)$ of two $3$-tuples into a $6$-tuple. -/
 def appendThree {α : Type*} (y z : Fin 3 → α) : Fin 6 → α := Fin.append y z
+
 theorem appendThree_def {α : Type*} (y z : Fin 3 → α) : appendThree y z = Fin.append y z := by rfl
+
 @[simp, grind =] theorem appendThree_castAdd {α : Type*} (y z : Fin 3 → α) (i : Fin 3) :
     appendThree y z (Fin.castAdd 3 i) = y i := Fin.append_left y z i
+
 @[simp, grind =] theorem appendThree_addNat {α : Type*} (y z : Fin 3 → α) (i : Fin 3) :
     appendThree y z (i.addNat 3) = z i := by
   rw [appendThree_def]; simpa using Fin.append_right y z i
@@ -93,12 +100,16 @@ theorem appendThree_def {α : Type*} (y z : Fin 3 → α) : appendThree y z = Fi
 
 /-- The diagonal ternary cubic form $F_0(y) = y_0^3 + y_1^3 + y_2^3$. -/
 def sumThreeCubes {R : Type*} [CommRing R] (y : Fin 3 → R) : R := y 0 ^ 3 + y 1 ^ 3 + y 2 ^ 3
+
 theorem sumThreeCubes_def {R : Type*} [CommRing R] (y : Fin 3 → R) :
     sumThreeCubes y = y 0 ^ 3 + y 1 ^ 3 + y 2 ^ 3 := by rfl
+
 theorem sumThreeCubes_eq_sum {R : Type*} [CommRing R] (y : Fin 3 → R) :
     sumThreeCubes y = ∑ i : Fin 3, y i ^ 3 := by rw [sumThreeCubes_def, Fin.sum_univ_three]
+
 @[simp, grind =] theorem sumThreeCubes_zero {R : Type*} [CommRing R] :
     sumThreeCubes (0 : Fin 3 → R) = 0 := by simp [sumThreeCubes_def]
+
 @[simp, grind =] theorem sumThreeCubes_neg {R : Type*} [CommRing R] (y : Fin 3 → R) :
     sumThreeCubes (-y) = -sumThreeCubes y := by simp only [sumThreeCubes_def, Pi.neg_apply]; ring
 
@@ -119,12 +130,16 @@ theorem sumThreeCubes_comp_perm {R : Type*} [CommRing R] (σ : Equiv.Perm (Fin 3
 /-- The six-variable cubic fourfold form $F(x) = F_0(y) - F_0(z)$ for $x = (y, z)$. -/
 def sixCubesForm {R : Type*} [CommRing R] (x : Fin 6 → R) : R :=
   sumThreeCubes (firstThree x) - sumThreeCubes (lastThree x)
+
 theorem sixCubesForm_def {R : Type*} [CommRing R] (x : Fin 6 → R) :
     sixCubesForm x = sumThreeCubes (firstThree x) - sumThreeCubes (lastThree x) := by rfl
+
 @[simp, grind =] theorem sixCubesForm_appendThree {R : Type*} [CommRing R] (y z : Fin 3 → R) :
     sixCubesForm (appendThree y z) = sumThreeCubes y - sumThreeCubes z := by simp [sixCubesForm_def]
+
 @[simp, grind =] theorem sixCubesForm_zero {R : Type*} [CommRing R] :
     sixCubesForm (0 : Fin 6 → R) = 0 := by simp [sixCubesForm_def, sumThreeCubes_def]
+
 @[simp, grind =] theorem sixCubesForm_neg {R : Type*} [CommRing R] (x : Fin 6 → R) :
     sixCubesForm (-x) = -sixCubesForm x := by
   have hf : firstThree (-x) = -firstThree x := by rfl
@@ -153,8 +168,10 @@ section SpecialSubspaces
 $L \subseteq \mathbb{Q}^6$ on which `sixCubesForm` vanishes identically. -/
 def sixCubesSpecialSubspaces : Set (Submodule ℚ (Fin 6 → ℚ)) :=
   {L | Module.finrank ℚ L = 3 ∧ ∀ v ∈ L, sixCubesForm v = 0}
+
 theorem sixCubesSpecialSubspaces_def : sixCubesSpecialSubspaces =
     {L : Submodule ℚ (Fin 6 → ℚ) | Module.finrank ℚ L = 3 ∧ ∀ v ∈ L, sixCubesForm v = 0} := by rfl
+
 @[simp, grind =] theorem mem_sixCubesSpecialSubspaces_iff {L : Submodule ℚ (Fin 6 → ℚ)} :
     L ∈ sixCubesSpecialSubspaces ↔ Module.finrank ℚ L = 3 ∧ ∀ v ∈ L, sixCubesForm v = 0 := by rfl
 
@@ -162,8 +179,10 @@ theorem sixCubesSpecialSubspaces_def : sixCubesSpecialSubspaces =
 $\bigcup_{L \in \Upsilon} L$ of special $3$-planes. -/
 def IsSixCubesSpecial (x : Fin 6 → ℤ) : Prop :=
   (fun i ↦ (x i : ℚ)) ∈ ⋃ L ∈ sixCubesSpecialSubspaces, (L : Set (Fin 6 → ℚ))
+
 theorem isSixCubesSpecial_def (x : Fin 6 → ℤ) : IsSixCubesSpecial x =
     ((fun i ↦ (x i : ℚ)) ∈ ⋃ L ∈ sixCubesSpecialSubspaces, (L : Set (Fin 6 → ℚ))) := by rfl
+
 @[simp, grind =] theorem isSixCubesSpecial_iff {x : Fin 6 → ℤ} :
     IsSixCubesSpecial x ↔ ∃ L ∈ sixCubesSpecialSubspaces, (fun i ↦ (x i : ℚ)) ∈ L := by
   simp [IsSixCubesSpecial]
@@ -180,8 +199,10 @@ theorem IsSixCubesSpecial.sixCubesForm_eq_zero {x : Fin 6 → ℤ} (hx : IsSixCu
 -/
 def signedSixTuple {R : Type*} [Neg R] (x : Fin 6 → R) : Fin 6 → R :=
   appendThree (firstThree x) (fun i ↦ -lastThree x i)
+
 theorem signedSixTuple_def {R : Type*} [Neg R] (x : Fin 6 → R) :
     signedSixTuple x = appendThree (firstThree x) (fun i ↦ -lastThree x i) := by rfl
+
 @[simp, grind =] theorem signedSixTuple_castAdd {R : Type*} [Neg R] (x : Fin 6 → R) (i : Fin 3) :
     signedSixTuple x (Fin.castAdd 3 i) = x (Fin.castAdd 3 i) := by simp [signedSixTuple_def]
 
@@ -793,18 +814,23 @@ section SmoothWeights
 -/
 noncomputable def partialDerivCoord {s : ℕ} (i : Fin s) (f : (Fin s → ℝ) → ℝ)
     (u : Fin s → ℝ) : ℝ := deriv (fun t : ℝ ↦ f (Function.update u i t)) (u i)
+
 theorem partialDerivCoord_def {s : ℕ} (i : Fin s) (f : (Fin s → ℝ) → ℝ) :
     partialDerivCoord i f = fun u ↦ deriv (fun t : ℝ ↦ f (Function.update u i t)) (u i) := by rfl
+
 theorem partialDerivCoord_apply {s : ℕ} (i : Fin s) (f : (Fin s → ℝ) → ℝ) (u : Fin s → ℝ) :
     partialDerivCoord i f u = deriv (fun t : ℝ ↦ f (Function.update u i t)) (u i) := by rfl
 
 /-- $m$-fold iterated coordinate partial derivative $\partial_{u_i}^m f$. -/
 noncomputable def iteratedPartialDeriv {s : ℕ} (i : Fin s) (m : ℕ) (f : (Fin s → ℝ) → ℝ) :
     (Fin s → ℝ) → ℝ := (partialDerivCoord i)^[m] f
+
 theorem iteratedPartialDeriv_def {s : ℕ} (i : Fin s) (m : ℕ) (f : (Fin s → ℝ) → ℝ) :
     iteratedPartialDeriv i m f = (partialDerivCoord i)^[m] f := by rfl
+
 @[simp, grind =] theorem iteratedPartialDeriv_zero {s : ℕ} (i : Fin s) (f : (Fin s → ℝ) → ℝ) :
     iteratedPartialDeriv i 0 f = f := by rfl
+
 theorem iteratedPartialDeriv_succ {s : ℕ} (i : Fin s) (m : ℕ) (f : (Fin s → ℝ) → ℝ) :
     iteratedPartialDeriv i (m + 1) f = partialDerivCoord i (iteratedPartialDeriv i m f) :=
   Function.iterate_succ_apply' (partialDerivCoord i) m f
@@ -814,9 +840,11 @@ $\partial_{u_0}^{\alpha_0} \cdots \partial_{u_{s-1}}^{\alpha_{s-1}} f$. -/
 noncomputable def multiPartialDeriv {s : ℕ} (α : Fin s → ℕ) (f : (Fin s → ℝ) → ℝ) :
     (Fin s → ℝ) → ℝ :=
   (List.ofFn (id : Fin s → Fin s)).foldr (fun i g ↦ iteratedPartialDeriv i (α i) g) f
+
 theorem multiPartialDeriv_def {s : ℕ} (α : Fin s → ℕ) (f : (Fin s → ℝ) → ℝ) :
     multiPartialDeriv α f =
       (List.ofFn (id : Fin s → Fin s)).foldr (fun i g ↦ iteratedPartialDeriv i (α i) g) f := by rfl
+
 @[simp, grind =] theorem multiPartialDeriv_zero {s : ℕ} (f : (Fin s → ℝ) → ℝ) :
     multiPartialDeriv (0 : Fin s → ℕ) f = f := by
   rw [multiPartialDeriv_def]
@@ -828,13 +856,16 @@ theorem multiPartialDeriv_def {s : ℕ} (α : Fin s → ℕ) (f : (Fin s → ℝ
 $\sum_i \alpha_i \le k$. -/
 def multiIndicesLe (s k : ℕ) : Finset (Fin s → ℕ) :=
   (Fintype.piFinset fun _ : Fin s ↦ Finset.range (k + 1)).filter fun α ↦ ∑ i, α i ≤ k
+
 theorem multiIndicesLe_def (s k : ℕ) : multiIndicesLe s k =
     (Fintype.piFinset fun _ : Fin s ↦ Finset.range (k + 1)).filter fun α ↦ ∑ i, α i ≤ k := by rfl
+
 @[simp, grind =] theorem mem_multiIndicesLe_iff {s k : ℕ} {α : Fin s → ℕ} :
     α ∈ multiIndicesLe s k ↔ ∑ i, α i ≤ k := by
   simp only [multiIndicesLe, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
     Nat.lt_succ_iff, and_iff_right_iff_imp]
   exact fun hsum i ↦ (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans hsum
+
 theorem zero_mem_multiIndicesLe (s k : ℕ) : (0 : Fin s → ℕ) ∈ multiIndicesLe s k := by simp
 
 /-- The $C^k$ supremum Sobolev norm
@@ -842,6 +873,7 @@ $\|f\|_{k, \infty} = \max_{|\alpha| \le k} \sup_{u \in \mathbb{R}^s} |\partial^\
 noncomputable def sobolevSupNorm {s : ℕ} (k : ℕ) (f : (Fin s → ℝ) → ℝ) : ℝ :=
   (multiIndicesLe s k).sup' ⟨0, zero_mem_multiIndicesLe s k⟩
     fun α ↦ sSup (Set.range fun u ↦ |multiPartialDeriv α f u|)
+
 theorem sobolevSupNorm_def {s : ℕ} (k : ℕ) (f : (Fin s → ℝ) → ℝ) : sobolevSupNorm k f =
     (multiIndicesLe s k).sup' ⟨0, zero_mem_multiIndicesLe s k⟩
       fun α ↦ sSup (Set.range fun u ↦ |multiPartialDeriv α f u|) := by rfl
@@ -1124,9 +1156,11 @@ theorem norm_iteratedFDeriv_le_sobolevSupNorm {s p k : ℕ} (hpk : p ≤ k)
 annulus $B^{-1} \le \|u\| \le B$. -/
 def IsAnnularSupportBound {s : ℕ} (f : (Fin s → ℝ) → ℝ) (B : ℕ) : Prop :=
   1 ≤ B ∧ ∀ u ∈ tsupport f, (B : ℝ)⁻¹ ≤ ‖u‖ ∧ ‖u‖ ≤ (B : ℝ)
+
 theorem isAnnularSupportBound_def {s : ℕ} (f : (Fin s → ℝ) → ℝ) (B : ℕ) :
     IsAnnularSupportBound f B =
       (1 ≤ B ∧ ∀ u ∈ tsupport f, (B : ℝ)⁻¹ ≤ ‖u‖ ∧ ‖u‖ ≤ (B : ℝ)) := by rfl
+
 @[simp, grind =] theorem isAnnularSupportBound_iff {s : ℕ} {f : (Fin s → ℝ) → ℝ} {B : ℕ} :
     IsAnnularSupportBound f B ↔
       1 ≤ B ∧ ∀ u ∈ tsupport f, (B : ℝ)⁻¹ ≤ ‖u‖ ∧ ‖u‖ ≤ (B : ℝ) := by rfl
@@ -1136,6 +1170,7 @@ $u \in \mathrm{Supp}(f)$, defaulting to $1$ when no such bound exists. -/
 noncomputable def annularSupportBound {s : ℕ} (f : (Fin s → ℝ) → ℝ) : ℕ :=
   @dite ℕ (∃ B : ℕ, IsAnnularSupportBound f B) (Classical.propDecidable _)
     (fun h ↦ @Nat.find (IsAnnularSupportBound f) (Classical.decPred _) h) (fun _ ↦ 1)
+
 theorem annularSupportBound_def {s : ℕ} (f : (Fin s → ℝ) → ℝ) : annularSupportBound f =
     @dite ℕ (∃ B : ℕ, IsAnnularSupportBound f B) (Classical.propDecidable _)
       (fun h ↦ @Nat.find (IsAnnularSupportBound f) (Classical.decPred _) h) (fun _ ↦ 1) := by rfl
@@ -1179,8 +1214,10 @@ theorem isAnnularSupportBound_annularSupportBound {s : ℕ} {f : (Fin s → ℝ)
 support avoids all coordinate hyperplanes $\{u \mid \prod_i u_i = 0\}$. -/
 def IsCleanWeight {s : ℕ} (f : (Fin s → ℝ) → ℝ) : Prop :=
   Disjoint (tsupport f) {u : Fin s → ℝ | ∏ i, u i = 0}
+
 theorem isCleanWeight_def {s : ℕ} (f : (Fin s → ℝ) → ℝ) :
     IsCleanWeight f = Disjoint (tsupport f) {u : Fin s → ℝ | ∏ i, u i = 0} := by rfl
+
 @[simp, grind =] theorem isCleanWeight_iff {s : ℕ} {f : (Fin s → ℝ) → ℝ} :
     IsCleanWeight f ↔ Disjoint (tsupport f) {u : Fin s → ℝ | ∏ i, u i = 0} := by rfl
 
@@ -1199,6 +1236,7 @@ section DensitiesAndConjectures
 (2\varepsilon)^{-1} \int_{|F(x)| \le \varepsilon} w(x)\,dx$ of the six-cubes cubic fourfold. -/
 noncomputable def sixCubesRealDensity (w : (Fin 6 → ℝ) → ℝ) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ)) fun ε ↦ (2 * ε)⁻¹ * ∫ x in {x : Fin 6 → ℝ | |sixCubesForm x| ≤ ε}, w x
+
 theorem sixCubesRealDensity_def (w : (Fin 6 → ℝ) → ℝ) : sixCubesRealDensity w =
     limUnder (𝓝[>] (0 : ℝ))
       fun ε ↦ (2 * ε)⁻¹ * ∫ x in {x : Fin 6 → ℝ | |sixCubesForm x| ≤ ε}, w x := by rfl
@@ -1213,6 +1251,7 @@ noncomputable def sixCubesPadicDensity (p d : ℕ) : ℝ :=
         (sumThreeCubes (firstThree x)) = 0 ∧
       ZMod.castHom (Nat.gcd_dvd_left (p ^ l) d) (ZMod (Nat.gcd (p ^ l) d))
         (sumThreeCubes (lastThree x)) = 0} : ℝ)
+
 theorem sixCubesPadicDensity_def (p d : ℕ) : sixCubesPadicDensity p d =
     limUnder atTop fun l : ℕ ↦ ((p : ℝ) ^ (5 * l))⁻¹ *
       (Nat.card {x : Fin 6 → ZMod (p ^ l) // sixCubesForm x = 0 ∧
@@ -1236,6 +1275,7 @@ theorem sixCubesPadicDensity_eq_limUnder_finset_card (p d : ℕ) [NeZero p] :
 /-- Singular series $\mathfrak{S}(d) = \prod_{p\text{ prime}} \sigma_p(d)$ at level $d$. -/
 noncomputable def sixCubesSingularSeries (d : ℕ) : ℝ :=
   ∏' p : {p : ℕ // p.Prime}, sixCubesPadicDensity p.1 d
+
 theorem sixCubesSingularSeries_def (d : ℕ) :
     sixCubesSingularSeries d = ∏' p : {p : ℕ // p.Prime}, sixCubesPadicDensity p.1 d := by rfl
 
@@ -1244,6 +1284,7 @@ d \mid F_0(y), F_0(z)} w(x / X)$. -/
 noncomputable def sixCubesPointCount (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ) : ℝ :=
   ∑' x : Fin 6 → ℤ, if sixCubesForm x = 0 ∧ (d : ℤ) ∣ sumThreeCubes (firstThree x) ∧
       (d : ℤ) ∣ sumThreeCubes (lastThree x) then w (fun i ↦ (x i : ℝ) / (X : ℝ)) else 0
+
 theorem sixCubesPointCount_def (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ) : sixCubesPointCount w X d =
     ∑' x : Fin 6 → ℤ, if sixCubesForm x = 0 ∧ (d : ℤ) ∣ sumThreeCubes (firstThree x) ∧
         (d : ℤ) ∣ sumThreeCubes (lastThree x) then w (fun i ↦ (x i : ℝ) / (X : ℝ)) else 0 := by rfl
@@ -1255,6 +1296,7 @@ noncomputable def sixCubesSpecialCount (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ)
       (d : ℤ) ∣ sumThreeCubes (lastThree x))
     (@instDecidableAnd _ _ (Classical.propDecidable _) inferInstance)
     (w fun i ↦ (x i : ℝ) / (X : ℝ)) 0
+
 theorem sixCubesSpecialCount_def (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ) : sixCubesSpecialCount w X d =
     ∑' x : Fin 6 → ℤ, @ite ℝ (IsSixCubesSpecial x ∧ (d : ℤ) ∣ sumThreeCubes (firstThree x) ∧
         (d : ℤ) ∣ sumThreeCubes (lastThree x))
@@ -1346,6 +1388,7 @@ $E_w(X; d) = N_w(X; d) - \mathfrak{S}(d) \sigma_{\infty, w} X^3 - N_{w, \mathrm{
 noncomputable def sixCubesHLHError (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ) : ℝ :=
   sixCubesPointCount w X d - sixCubesSingularSeries d * sixCubesRealDensity w * (X : ℝ) ^ 3 -
     sixCubesSpecialCount w X d
+
 theorem sixCubesHLHError_def (w : (Fin 6 → ℝ) → ℝ) (X d : ℕ) : sixCubesHLHError w X d =
     sixCubesPointCount w X d - sixCubesSingularSeries d * sixCubesRealDensity w * (X : ℝ) ^ 3 -
       sixCubesSpecialCount w X d := by rfl
@@ -1358,9 +1401,11 @@ Franke--Manin--Tschinkel, *Invent. Math.* 95 (1989), 421--435; Peyre, *Duke Math
 def SixCubesSoftHLHConjecture (d : ℕ) : Prop :=
   ∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w → IsCleanWeight w →
     Tendsto (fun X : ℕ ↦ ((X : ℝ) ^ 3)⁻¹ * sixCubesHLHError w X d) atTop (𝓝 0)
+
 theorem sixCubesSoftHLHConjecture_def (d : ℕ) : SixCubesSoftHLHConjecture d =
     (∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w → IsCleanWeight w →
       Tendsto (fun X : ℕ ↦ ((X : ℝ) ^ 3)⁻¹ * sixCubesHLHError w X d) atTop (𝓝 0)) := by rfl
+
 @[simp, grind =] theorem sixCubesSoftHLHConjecture_iff {d : ℕ} : SixCubesSoftHLHConjecture d ↔
     ∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w → IsCleanWeight w →
       Tendsto (fun X : ℕ ↦ ((X : ℝ) ^ 3)⁻¹ * sixCubesHLHError w X d) atTop (𝓝 0) := by rfl
@@ -1375,12 +1420,14 @@ def SixCubesQuantitativeHLHConjecture (ξ : ℕ) (δ : ℝ) (k : ℕ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w → IsCleanWeight w →
     ∀ X d : ℕ, 1 ≤ X → 1 ≤ d → (d : ℝ) ≤ (X : ℝ) ^ ((ξ : ℝ) * δ) → |sixCubesHLHError w X d| ≤
       C * sobolevSupNorm k w * (annularSupportBound w : ℝ) ^ k * (X : ℝ) ^ (3 - δ)
+
 theorem sixCubesQuantitativeHLHConjecture_def (ξ : ℕ) (δ : ℝ) (k : ℕ) :
     SixCubesQuantitativeHLHConjecture ξ δ k =
       (∃ C : ℝ, 0 < C ∧ ∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w →
         IsCleanWeight w → ∀ X d : ℕ, 1 ≤ X → 1 ≤ d → (d : ℝ) ≤ (X : ℝ) ^ ((ξ : ℝ) * δ) →
           |sixCubesHLHError w X d| ≤
             C * sobolevSupNorm k w * (annularSupportBound w : ℝ) ^ k * (X : ℝ) ^ (3 - δ)) := by rfl
+
 @[simp, grind =] theorem sixCubesQuantitativeHLHConjecture_iff {ξ : ℕ} {δ : ℝ} {k : ℕ} :
     SixCubesQuantitativeHLHConjecture ξ δ k ↔
       ∃ C : ℝ, 0 < C ∧ ∀ w : (Fin 6 → ℝ) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w →

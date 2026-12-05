@@ -82,22 +82,28 @@ centered at `y` and evaluated at `x`:
 `T_y^g f(x) = ∑_{k < g} (k!)⁻¹ • D^k f(y)(x - y, …, x - y)`. -/
 def frechetTaylorPoly (g : ℕ) (f : E → F) (y x : E) : F :=
   ∑ k ∈ Finset.range g, ((k.factorial : ℝ)⁻¹) • iteratedFDeriv ℝ k f y (fun _ ↦ x - y)
+
 theorem frechetTaylorPoly_def (g : ℕ) (f : E → F) (y x : E) :
     frechetTaylorPoly g f y x =
       ∑ k ∈ Finset.range g, ((k.factorial : ℝ)⁻¹) • iteratedFDeriv ℝ k f y (fun _ ↦ x - y) := rfl
+
 @[simp, grind =] theorem frechetTaylorPoly_zero (f : E → F) (y x : E) :
     frechetTaylorPoly 0 f y x = 0 := by simp [frechetTaylorPoly]
+
 @[simp, grind =] theorem frechetTaylorPoly_one (f : E → F) (y x : E) :
     frechetTaylorPoly 1 f y x = f y := by simp [frechetTaylorPoly]
+
 /-- Separating off the degree-`g` homogeneous Fréchet term in `frechetTaylorPoly (g + 1)`. -/
 theorem frechetTaylorPoly_succ (g : ℕ) (f : E → F) (y x : E) :
     frechetTaylorPoly (g + 1) f y x = frechetTaylorPoly g f y x +
       ((g.factorial : ℝ)⁻¹) • iteratedFDeriv ℝ g f y (fun _ ↦ x - y) := Finset.sum_range_succ _ g
+
 /-- First-order affine Fréchet Taylor polynomial (`g = 2`):
 `T_y^2 f(x) = f y + Df(y)(x - y)`. -/
 theorem frechetTaylorPoly_two (f : E → F) (y x : E) :
     frechetTaylorPoly 2 f y x = f y + fderiv ℝ f y (x - y) := by
   rw [frechetTaylorPoly_succ, frechetTaylorPoly_one]; simp [iteratedFDeriv_one_apply]
+
 /-- Evaluating `frechetTaylorPoly g f y` at the expansion center `y` recovers `f y` when
 `1 ≤ g`. -/
 @[simp] theorem frechetTaylorPoly_self {g : ℕ} (hg : 1 ≤ g) (f : E → F) (y : E) :
@@ -111,12 +117,15 @@ theorem frechetTaylorPoly_two (f : E → F) (y x : E) :
       (iteratedFDeriv ℝ (k + 1) f y).map_coord_zero 0 rfl
     rw [sub_self, hmap, smul_zero]
   rw [hzero, zero_add]; simp
+
 @[simp, grind =] theorem frechetTaylorPoly_zero_fun (g : ℕ) (y x : E) :
     frechetTaylorPoly g (0 : E → F) y x = 0 := by simp [frechetTaylorPoly]
+
 @[simp] theorem frechetTaylorPoly_neg (g : ℕ) (f : E → F) (y x : E) :
     frechetTaylorPoly g (-f) y x = -frechetTaylorPoly g f y x := by
   rw [frechetTaylorPoly_def, frechetTaylorPoly_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [iteratedFDeriv_neg_apply, neg_apply, smul_neg]
+
 /-- For `1 ≤ g`, the Fréchet Taylor polynomial of a constant map `fun _ ↦ c` reproduces `c`. -/
 @[simp] theorem frechetTaylorPoly_const {g : ℕ} (hg : 1 ≤ g) (c : F) (y x : E) :
     frechetTaylorPoly g (fun _ : E ↦ c) y x = c := by
@@ -240,14 +249,19 @@ section MultiIndexCombinatorics
 
 /-- Total degree `|α| = ∑ i, α i` of a coordinate multi-index `α : Fin d → ℕ`. -/
 def multiIndexAbs {d : ℕ} (α : Fin d → ℕ) : ℕ := ∑ i, α i
+
 theorem multiIndexAbs_def {d : ℕ} (α : Fin d → ℕ) : multiIndexAbs α = ∑ i, α i := rfl
+
 @[simp, grind =] theorem multiIndexAbs_zero {d : ℕ} : multiIndexAbs (0 : Fin d → ℕ) = 0 := by
   simp [multiIndexAbs]
+
 @[simp, grind =] theorem multiIndexAbs_add {d : ℕ} (α β : Fin d → ℕ) :
     multiIndexAbs (α + β) = multiIndexAbs α + multiIndexAbs β := by
   simp [multiIndexAbs, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem multiIndexAbs_single {d : ℕ} (i : Fin d) (k : ℕ) :
     multiIndexAbs (Pi.single i k) = k := by simp [multiIndexAbs]
+
 @[simp, grind =] theorem multiIndexAbs_eq_zero_iff {d : ℕ} {α : Fin d → ℕ} :
     multiIndexAbs α = 0 ↔ α = 0 := by
   rw [multiIndexAbs_def, Finset.sum_eq_zero_iff]
@@ -255,50 +269,64 @@ theorem multiIndexAbs_def {d : ℕ} (α : Fin d → ℕ) : multiIndexAbs α = �
 
 /-- Multi-index factorial `α! = ∏ i, (α i)!` of `α : Fin d → ℕ`. -/
 def multiIndexFactorial {d : ℕ} (α : Fin d → ℕ) : ℕ := ∏ i, (α i).factorial
+
 theorem multiIndexFactorial_def {d : ℕ} (α : Fin d → ℕ) :
     multiIndexFactorial α = ∏ i, (α i).factorial := rfl
+
 @[simp, grind =] theorem multiIndexFactorial_zero {d : ℕ} :
     multiIndexFactorial (0 : Fin d → ℕ) = 1 := by simp [multiIndexFactorial]
+
 @[simp, grind =] theorem multiIndexFactorial_single {d : ℕ} (i : Fin d) (k : ℕ) :
     multiIndexFactorial (Pi.single i k) = k.factorial := by
   rw [multiIndexFactorial_def,
     Finset.prod_eq_single i (fun j _ hji ↦ by simp [hji]) (fun hi ↦ absurd (Finset.mem_univ i) hi)]
   simp
+
 /-- Every multi-index factorial `α!` is strictly positive. -/
 theorem multiIndexFactorial_pos {d : ℕ} (α : Fin d → ℕ) : 0 < multiIndexFactorial α :=
   Finset.prod_pos fun i _ ↦ Nat.factorial_pos (α i)
+
 theorem multiIndexFactorial_ne_zero {d : ℕ} (α : Fin d → ℕ) : multiIndexFactorial α ≠ 0 :=
   (multiIndexFactorial_pos α).ne'
 
 /-- Coordinate monomial `v^α = ∏ i, (v i) ^ (α i)` on `EuclideanSpace ℝ (Fin d)`. -/
 def multiIndexPow {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (α : Fin d → ℕ) : ℝ :=
   ∏ i, (v i) ^ (α i)
+
 theorem multiIndexPow_def {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (α : Fin d → ℕ) :
     multiIndexPow v α = ∏ i, (v i) ^ (α i) := rfl
+
 @[simp, grind =] theorem multiIndexPow_zero {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
     multiIndexPow v 0 = 1 := by simp [multiIndexPow]
+
 @[simp, grind =] theorem multiIndexPow_single {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (i : Fin d)
     (k : ℕ) : multiIndexPow v (Pi.single i k) = (v i) ^ k := by
   rw [multiIndexPow_def,
     Finset.prod_eq_single i (fun j _ hji ↦ by simp [hji]) (fun hi ↦ absurd (Finset.mem_univ i) hi)]
   simp
+
 theorem multiIndexPow_single_one {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     multiIndexPow v (Pi.single i 1) = v i := by simp
+
 @[simp, grind =] theorem multiIndexPow_add {d : ℕ} (v : EuclideanSpace ℝ (Fin d))
     (α β : Fin d → ℕ) : multiIndexPow v (α + β) = multiIndexPow v α * multiIndexPow v β := by
   simp [multiIndexPow, pow_add, Finset.prod_mul_distrib]
+
 private def coordList {d : ℕ} (α : Fin d → ℕ) : List (Fin d) :=
   (List.ofFn fun i : Fin d ↦ List.replicate (α i) i).flatten
+
 private lemma length_coordList {d : ℕ} (α : Fin d → ℕ) :
     (coordList α).length = multiIndexAbs α := by
   rw [coordList, List.length_flatten, List.map_ofFn, List.sum_ofFn, multiIndexAbs_def]
   exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 private lemma count_coordList {d : ℕ} (α : Fin d → ℕ) (j : Fin d) :
     (coordList α).count j = α j := by
   rw [coordList, List.count_flatten, List.map_ofFn, List.sum_ofFn, Finset.sum_eq_single j]
   · simp
   · intro i _ hij; simp [List.count_replicate, hij]
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 private lemma card_filter_eq_count_list {d : ℕ} (j : Fin d) :
     ∀ l : List (Fin d), (Finset.univ.filter fun k : Fin l.length ↦ l[k.1] = j).card = l.count j
   | [] => by simp
@@ -327,8 +355,10 @@ theorem card_tupleOfMultiIndex_eq {d : ℕ} (α : Fin d → ℕ) (j : Fin d) :
         (Finset.univ.filter fun k : Fin (coordList α).length ↦ (coordList α)[k.1] = j).card := by
     rintro _ rfl f hf; congr 1; ext k; simp [hf k]
   exact hcast (multiIndexAbs α) (length_coordList α).symm (tupleOfMultiIndex α) fun _ ↦ rfl
+
 private def coordHistogram {d g : ℕ} (σ : Fin g → Fin d) : Fin d → ℕ :=
   fun i ↦ (Finset.univ.filter fun k : Fin g ↦ σ k = i).card
+
 private lemma multiIndexAbs_coordHistogram {d g : ℕ} (σ : Fin g → Fin d) :
     multiIndexAbs (coordHistogram σ) = g := by
   rw [multiIndexAbs_def]
@@ -339,10 +369,12 @@ private lemma multiIndexAbs_coordHistogram {d g : ℕ} (σ : Fin g → Fin d) :
 /-- Finite set of all coordinate multi-indices `α : Fin d → ℕ` of total degree `|α| = g`. -/
 def multiIndicesOfDeg (d g : ℕ) : Finset (Fin d → ℕ) :=
   Finset.univ.image fun σ : Fin g → Fin d ↦ fun i ↦ (Finset.univ.filter fun k ↦ σ k = i).card
+
 theorem multiIndicesOfDeg_def (d g : ℕ) :
     multiIndicesOfDeg d g =
       Finset.univ.image fun σ : Fin g → Fin d ↦ fun i ↦ (Finset.univ.filter fun k ↦ σ k = i).card :=
   rfl
+
 @[simp, grind =] theorem mem_multiIndicesOfDeg_iff {d g : ℕ} {α : Fin d → ℕ} :
     α ∈ multiIndicesOfDeg d g ↔ multiIndexAbs α = g := by
   rw [multiIndicesOfDeg_def, Finset.mem_image]; constructor
@@ -353,6 +385,7 @@ theorem multiIndicesOfDeg_def (d g : ℕ) :
     rw [← card_tupleOfMultiIndex_eq α j]
     refine Finset.card_bij (fun k _ ↦ e k) (fun k hk ↦ by simpa using hk)
       (fun _ _ _ _ h ↦ e.injective h) fun k hk ↦ ⟨e.symm k, by simpa using hk, e.apply_symm_apply k⟩
+
 @[simp] theorem multiIndicesOfDeg_zero (d : ℕ) : multiIndicesOfDeg d 0 = {0} := by ext α; simp
 
 /-- At degree `g = 1`, `multiIndicesOfDeg d 1` is the image of `Fin d` under `i ↦ Pi.single i 1`. -/
@@ -381,12 +414,15 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 vector `EuclideanSpace.single i 1`. -/
 def coordPartialDeriv {d : ℕ} (i : Fin d) (f : EuclideanSpace ℝ (Fin d) → F)
     (z : EuclideanSpace ℝ (Fin d)) : F := fderiv ℝ f z (EuclideanSpace.single i 1)
+
 theorem coordPartialDeriv_def {d : ℕ} (i : Fin d) (f : EuclideanSpace ℝ (Fin d) → F)
     (z : EuclideanSpace ℝ (Fin d)) :
     coordPartialDeriv i f z = fderiv ℝ f z (EuclideanSpace.single i 1) := rfl
+
 @[simp, grind =] theorem coordPartialDeriv_zero {d : ℕ} (i : Fin d)
     (z : EuclideanSpace ℝ (Fin d)) :
     coordPartialDeriv i (0 : EuclideanSpace ℝ (Fin d) → F) z = 0 := by simp [coordPartialDeriv]
+
 @[simp] theorem coordPartialDeriv_const {d : ℕ} (i : Fin d) (c : F)
     (z : EuclideanSpace ℝ (Fin d)) :
     coordPartialDeriv i (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) z = 0 := by simp [coordPartialDeriv]
@@ -396,15 +432,18 @@ theorem coordPartialDeriv_def {d : ℕ} (i : Fin d) (f : EuclideanSpace ℝ (Fin
 def iteratedCoordDeriv {d : ℕ} (α : Fin d → ℕ) (f : EuclideanSpace ℝ (Fin d) → F)
     (z : EuclideanSpace ℝ (Fin d)) : F :=
   iteratedFDeriv ℝ (multiIndexAbs α) f z fun k ↦ EuclideanSpace.single (tupleOfMultiIndex α k) 1
+
 theorem iteratedCoordDeriv_def {d : ℕ} (α : Fin d → ℕ) (f : EuclideanSpace ℝ (Fin d) → F)
     (z : EuclideanSpace ℝ (Fin d)) :
     iteratedCoordDeriv α f z = iteratedFDeriv ℝ (multiIndexAbs α) f z
       fun k ↦ EuclideanSpace.single (tupleOfMultiIndex α k) 1 := rfl
+
 @[simp, grind =] theorem iteratedCoordDeriv_zero {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → F)
     (z : EuclideanSpace ℝ (Fin d)) : iteratedCoordDeriv (0 : Fin d → ℕ) f z = f z := by
   have hcast : ∀ (m : ℕ), m = 0 → ∀ (v : Fin m → EuclideanSpace ℝ (Fin d)),
       iteratedFDeriv ℝ m f z v = f z := by rintro _ rfl v; exact iteratedFDeriv_zero_apply v
   exact hcast (multiIndexAbs (0 : Fin d → ℕ)) multiIndexAbs_zero _
+
 @[simp, grind =] theorem iteratedCoordDeriv_zero_fun {d : ℕ} (α : Fin d → ℕ)
     (z : EuclideanSpace ℝ (Fin d)) :
     iteratedCoordDeriv α (0 : EuclideanSpace ℝ (Fin d) → F) z = 0 := by simp [iteratedCoordDeriv]
@@ -429,6 +468,7 @@ theorem iteratedCoordDeriv_def {d : ℕ} (α : Fin d → ℕ) (f : EuclideanSpac
         fderiv ℝ f z (EuclideanSpace.single i 1) := by
     rintro _ rfl; exact iteratedFDeriv_one_apply _
   rw [iteratedCoordDeriv_def]; simp_rw [hall]; exact hcast _ hdeg
+
 private lemma contDiffAt_iteratedFDeriv_swap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → F} {x : E} : ∀ {n : ℕ}, ContDiffAt ℝ n f x →
       ∀ (v : Fin n → E) (a b : Fin n),
@@ -546,6 +586,7 @@ private lemma contDiffAt_iteratedFDeriv_swap {E : Type*} [NormedAddCommGroup E] 
           change iteratedFDeriv ℝ (n + 2) f x (((v ∘ Equiv.swap 0 a) ∘ Equiv.swap 0 b) ∘
             Equiv.swap 0 a) = _
           rw [hswap0 a, hswap0 b, hswap0 a]
+
 private theorem contDiffAt_iteratedFDeriv_comp_perm {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : E → F} {x : E} {n : ℕ} (hf : ContDiffAt ℝ n f x)
     (v : Fin n → E) (σ : Equiv.Perm (Fin n)) :
@@ -555,6 +596,7 @@ private theorem contDiffAt_iteratedFDeriv_comp_perm {E : Type*} [NormedAddCommGr
   | swap_mul τ a b _ ih =>
     change iteratedFDeriv ℝ n f x ((v ∘ Equiv.swap a b) ∘ τ) = iteratedFDeriv ℝ n f x v
     rw [ih (v ∘ Equiv.swap a b), contDiffAt_iteratedFDeriv_swap hf v a b]
+
 private lemma exists_perm_comp_eq_of_card_eq {d m : ℕ} {a b : Fin m → Fin d}
     (h : ∀ j : Fin d,
       (Finset.univ.filter fun k ↦ a k = j).card = (Finset.univ.filter fun k ↦ b k = j).card) :
@@ -571,6 +613,7 @@ private lemma exists_perm_comp_eq_of_card_eq {d m : ℕ} {a b : Fin m → Fin d}
   change a (Equiv.sigmaFiberEquiv a
     ((Equiv.sigmaCongrRight fun j ↦ (e j).symm) ((Equiv.sigmaFiberEquiv b).symm k))) = b k
   rw [h2]; exact ((Equiv.sigmaFiberEquiv b).symm k).2.2
+
 private lemma card_coordHistogram_eq_multinomial {d g : ℕ} {α : Fin d → ℕ}
     (hα : multiIndexAbs α = g) :
     (Finset.univ.filter fun σ : Fin g → Fin d ↦ coordHistogram σ = α).card =
@@ -642,10 +685,12 @@ private lemma card_coordHistogram_eq_multinomial {d g : ℕ} {α : Fin d → ℕ
       (multiIndexAbs α).factorial := by
     simpa [multiIndexFactorial_def, multiIndexAbs_def] using Nat.multinomial_spec Finset.univ α
   exact Nat.eq_of_mul_eq_mul_left (multiIndexFactorial_pos α) (hmul.trans hspec.symm)
+
 private lemma euclideanSpace_eq_sum_single {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
     v = ∑ i : Fin d, v i • EuclideanSpace.single i (1 : ℝ) := by
   ext j; change v.ofLp j = (WithLp.ofLp (∑ i : Fin d, v i • EuclideanSpace.single i (1 : ℝ))) j
   rw [WithLp.ofLp_sum, Finset.sum_apply]; simp [PiLp.single_apply]
+
 private lemma prod_coord_eq_multiIndexPow {d g : ℕ} (v : EuclideanSpace ℝ (Fin d))
     (σ : Fin g → Fin d) : (∏ k : Fin g, v (σ k)) = multiIndexPow v (coordHistogram σ) := by
   rw [multiIndexPow_def, ← Finset.prod_fiberwise_of_maps_to
@@ -812,6 +857,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def averagedTaylorPoly (μ : Measure E) (B : Set E) (η : E → ℝ) (g : ℕ) (f : E → F)
     (x : E) : F :=
   ∫ y in B, η y • frechetTaylorPoly g f y x ∂μ
+
 theorem averagedTaylorPoly_def (μ : Measure E) (B : Set E) (η : E → ℝ) (g : ℕ) (f : E → F)
     (x : E) :
     averagedTaylorPoly μ B η g f x = ∫ y in B, η y • frechetTaylorPoly g f y x ∂μ := rfl
@@ -820,22 +866,29 @@ theorem averagedTaylorPoly_def (μ : Measure E) (B : Set E) (η : E → ℝ) (g 
 def averagedTaylorRemainder (μ : Measure E) (B : Set E) (η : E → ℝ) (g : ℕ) (f : E → F)
     (x : E) : F :=
   f x - averagedTaylorPoly μ B η g f x
+
 theorem averagedTaylorRemainder_def (μ : Measure E) (B : Set E) (η : E → ℝ) (g : ℕ) (f : E → F)
     (x : E) : averagedTaylorRemainder μ B η g f x = f x - averagedTaylorPoly μ B η g f x := rfl
+
 @[simp, grind =] theorem averagedTaylorPoly_zero (μ : Measure E) (B : Set E) (η : E → ℝ)
     (f : E → F) (x : E) : averagedTaylorPoly μ B η 0 f x = 0 := by simp [averagedTaylorPoly]
+
 @[simp, grind =] theorem averagedTaylorRemainder_zero (μ : Measure E) (B : Set E) (η : E → ℝ)
     (f : E → F) (x : E) : averagedTaylorRemainder μ B η 0 f x = f x := by
   simp [averagedTaylorRemainder]
+
 @[simp, grind =] theorem averagedTaylorPoly_zero_fun (μ : Measure E) (B : Set E) (η : E → ℝ)
     (g : ℕ) (x : E) : averagedTaylorPoly μ B η g (0 : E → F) x = 0 := by simp [averagedTaylorPoly]
+
 @[simp, grind =] theorem averagedTaylorRemainder_zero_fun (μ : Measure E) (B : Set E) (η : E → ℝ)
     (g : ℕ) (x : E) : averagedTaylorRemainder μ B η g (0 : E → F) x = 0 := by
   simp [averagedTaylorRemainder]
+
 /-- Order-one averaged Taylor polynomial `Q^1 f(x) = ∫ y in B, η y • f y ∂μ` (independent of
 `x`). -/
 theorem averagedTaylorPoly_one_eq (μ : Measure E) (B : Set E) (η : E → ℝ) (f : E → F) (x : E) :
     averagedTaylorPoly μ B η 1 f x = ∫ y in B, η y • f y ∂μ := by simp [averagedTaylorPoly]
+
 /-- Exact two-point difference identity via the order-one averaged Taylor remainder:
 `f x - f x₀ = R^1 f(x) - R^1 f(x₀)`. -/
 theorem sub_eq_averagedTaylorRemainder_one_sub (μ : Measure E) (B : Set E) (η : E → ℝ)
@@ -852,6 +905,7 @@ theorem averagedTaylorPoly_const {μ : Measure E} {B : Set E} {η : E → ℝ} {
     (c : F) (x : E) : averagedTaylorPoly μ B η g (fun _ : E ↦ c) x = c := by
   rw [averagedTaylorPoly_def]; simp_rw [frechetTaylorPoly_const hg]
   rw [integral_smul_const, hη_one, one_smul]
+
 /-- **Constant remainder vanishing**: under the hypotheses of `averagedTaylorPoly_const`,
 `R^g(fun _ ↦ c)(x) = 0`. -/
 theorem averagedTaylorRemainder_const {μ : Measure E} {B : Set E} {η : E → ℝ} {g : ℕ}
@@ -864,19 +918,24 @@ section BallMollifier
 private instance isOpenPosMeasure_euclideanSpace {d : ℕ} :
     MeasureTheory.Measure.IsOpenPosMeasure (volume : Measure (EuclideanSpace ℝ (Fin d))) :=
   inferInstance
+
 /-- Canonical smooth normalized ball mollifier on `Metric.ball x₀ ρ` in `EuclideanSpace ℝ (Fin d)`
 built from Mathlib's `ContDiffBump` normalized by `volume`. -/
 def ballMollifier {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) {ρ : ℝ} (hρ : 0 < ρ) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   ({ rIn := ρ / 2, rOut := ρ, rIn_pos := half_pos hρ, rIn_lt_rOut := half_lt_self hρ } :
       ContDiffBump x₀).normed volume
+
 theorem ballMollifier_nonneg {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) {ρ : ℝ} (hρ : 0 < ρ)
     (y : EuclideanSpace ℝ (Fin d)) : 0 ≤ ballMollifier x₀ hρ y := ContDiffBump.nonneg_normed _ _
+
 theorem ballMollifier_contDiff {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) {ρ : ℝ} (hρ : 0 < ρ) :
     ContDiff ℝ ∞ (ballMollifier x₀ hρ) := ContDiffBump.contDiff_normed _
+
 theorem ballMollifier_support {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) {ρ : ℝ} (hρ : 0 < ρ) :
     Function.support (ballMollifier x₀ hρ) = Metric.ball x₀ ρ :=
   ContDiffBump.support_normed_eq _
+
 theorem ballMollifier_setIntegral_eq_one {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d))
     {ρ : ℝ} (hρ : 0 < ρ) : ∫ y in Metric.ball x₀ ρ, ballMollifier x₀ hρ y = 1 := by
   have hcompl : ∀ y : EuclideanSpace ℝ (Fin d),
@@ -916,6 +975,7 @@ private lemma continuousOn_frechetTaylorPoly_center {d g : ℕ} {U : Set (Euclid
       (m := 0) (by simp)).continuousAt.continuousWithinAt.mono hB
   exact ContinuousEval.continuous_eval.comp ((continuousOn_iff_continuous_domRestrict.mp
     hcontD).prodMk (continuous_pi fun _ ↦ continuous_const.sub continuous_subtype_val))
+
 private lemma continuousOn_segmentIntegral_of_continuousOn {d : ℕ} {G : Type*}
     [NormedAddCommGroup G] [NormedSpace ℝ G]
     {U : Set (EuclideanSpace ℝ (Fin d))} {φ : EuclideanSpace ℝ (Fin d) → G}

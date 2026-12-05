@@ -73,23 +73,29 @@ lemma iteratedDivPow_def (P : A →ₗ[R] A) (n : ℕ) (x : A) :
 /-- Degree-$0$ iterated divided power: $P^{[0]}(x) = 1$. -/
 @[simp, grind =]
 lemma iteratedDivPow_zero (P : A →ₗ[R] A) (x : A) : iteratedDivPow P 0 x = 1 := rfl
+
 /-- Recursive step for iterated divided powers: $P^{[n + 1]}(x) = P(x \cdot P^{[n]}(x))$. -/
 @[simp, grind =]
 lemma iteratedDivPow_succ (P : A →ₗ[R] A) (n : ℕ) (x : A) :
     iteratedDivPow P (n + 1) x = P (x * iteratedDivPow P n x) := rfl
+
 /-- Degree-$1$ iterated divided power: $P^{[1]}(x) = P(x)$. -/
 @[grind =]
 lemma iteratedDivPow_one (P : A →ₗ[R] A) (x : A) : iteratedDivPow P 1 x = P x := by
   simp only [iteratedDivPow_succ, iteratedDivPow_zero, mul_one]
+
 /-- Positive-degree iterated divided powers of the zero operator vanish. -/
 lemma iteratedDivPow_zero_op_succ (n : ℕ) (x : A) :
     iteratedDivPow (0 : A →ₗ[R] A) (n + 1) x = 0 := rfl
+
 /-- Iterated divided powers of the zero operator evaluate to $1$ in degree $0$ and $0$ otherwise. -/
 lemma iteratedDivPow_zero_op (n : ℕ) (x : A) :
     iteratedDivPow (0 : A →ₗ[R] A) n x = if n = 0 then 1 else 0 := by cases n <;> rfl
+
 /-- Positive-degree iterated divided powers evaluated at $0 \in A$ vanish. -/
 lemma iteratedDivPow_zero_elem_succ (P : A →ₗ[R] A) (n : ℕ) :
     iteratedDivPow P (n + 1) 0 = 0 := by rw [iteratedDivPow_succ, zero_mul, map_zero]
+
 /-- Iterated divided powers evaluated at $0 \in A$ equal $1$ in degree $0$ and $0$ otherwise. -/
 lemma iteratedDivPow_zero_elem (P : A →ₗ[R] A) (n : ℕ) :
     iteratedDivPow P n 0 = if n = 0 then 1 else 0 := by
@@ -167,16 +173,21 @@ def iteratedDivPow (P : RotaBaxterOperator w A) (n : ℕ) (x : A) : A :=
 
 lemma iteratedDivPow_def (P : RotaBaxterOperator w A) (n : ℕ) (x : A) :
     P.iteratedDivPow n x = RotaBaxter.iteratedDivPow P.toLinearMap n x := rfl
+
 @[simp, grind =]
 lemma iteratedDivPow_zero (P : RotaBaxterOperator w A) (x : A) : P.iteratedDivPow 0 x = 1 := rfl
+
 @[simp, grind =]
 lemma iteratedDivPow_succ (P : RotaBaxterOperator w A) (n : ℕ) (x : A) :
     P.iteratedDivPow (n + 1) x = P (x * P.iteratedDivPow n x) := rfl
+
 @[grind =]
 lemma iteratedDivPow_one (P : RotaBaxterOperator w A) (x : A) : P.iteratedDivPow 1 x = P x :=
   RotaBaxter.iteratedDivPow_one P.toLinearMap x
+
 lemma iteratedDivPow_zero_op_succ (n : ℕ) (x : A) :
     (0 : RotaBaxterOperator w A).iteratedDivPow (n + 1) x = 0 := rfl
+
 lemma iteratedDivPow_zero_elem_succ (P : RotaBaxterOperator w A) (n : ℕ) :
     P.iteratedDivPow (n + 1) 0 = 0 :=
   RotaBaxter.iteratedDivPow_zero_elem_succ P.toLinearMap n
@@ -186,11 +197,13 @@ theorem iteratedDivPow_smul_right [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) (c : R) (n : ℕ) (x : A) :
     P.iteratedDivPow n (c • x) = c ^ n • P.iteratedDivPow n x :=
   RotaBaxter.iteratedDivPow_smul_right P.toLinearMap c n x
+
 /-- Scaling a bundled Rota–Baxter operator $P$ by $c \in R$ scales `iteratedDivPow` by $c^n$. -/
 theorem iteratedDivPow_smul_op [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator w A) (c : R) (n : ℕ) (x : A) :
     (P.smul c).iteratedDivPow n x = c ^ n • P.iteratedDivPow n x :=
   RotaBaxter.iteratedDivPow_smul_op P.toLinearMap c n x
+
 /-- Scalar action of $c \in R$ on a weight-$0$ `RotaBaxterOperator` scales `iteratedDivPow`. -/
 theorem iteratedDivPow_smul_zero_weight [IsScalarTower R A A] [SMulCommClass R A A]
     (P : RotaBaxterOperator (0 : R) A) (c : R) (n : ℕ) (x : A) :
@@ -302,14 +315,17 @@ def spitzerSeries (P : A →ₗ[R] A) (x : A) : PowerSeries A :=
 
 lemma spitzerSeries_def (P : A →ₗ[R] A) (x : A) :
     spitzerSeries P x = PowerSeries.mk fun n ↦ iteratedDivPow P n x := rfl
+
 /-- The $n$-th coefficient of `RotaBaxter.spitzerSeries` is `RotaBaxter.iteratedDivPow`. -/
 @[simp, grind =]
 lemma coeff_spitzerSeries (P : A →ₗ[R] A) (x : A) (n : ℕ) :
     PowerSeries.coeff n (spitzerSeries P x) = iteratedDivPow P n x := PowerSeries.coeff_mk n _
+
 /-- Every Spitzer–Baxter generating series has constant coefficient $1$. -/
 @[simp, grind =]
 lemma constantCoeff_spitzerSeries (P : A →ₗ[R] A) (x : A) :
     PowerSeries.constantCoeff (spitzerSeries P x) = 1 := PowerSeries.constantCoeff_mk
+
 /-- The linear ($X^1$) coefficient of `RotaBaxter.spitzerSeries` at $x$ equals $P(x)$. -/
 lemma coeff_one_spitzerSeries (P : A →ₗ[R] A) (x : A) :
     PowerSeries.coeff 1 (spitzerSeries P x) = P x := by
@@ -320,11 +336,13 @@ lemma coeff_one_spitzerSeries (P : A →ₗ[R] A) (x : A) :
 theorem spitzerSeries_zero_right (P : A →ₗ[R] A) : spitzerSeries P 0 = 1 :=
   PowerSeries.ext fun n ↦ by
     rw [coeff_spitzerSeries, iteratedDivPow_zero_elem, PowerSeries.coeff_one]
+
 /-- For the zero operator $0 : A \to_R A$, the Spitzer–Baxter series equals $1 \in A[\![X]\!]$. -/
 @[simp, grind =]
 theorem spitzerSeries_zero_op (x : A) : spitzerSeries (0 : A →ₗ[R] A) x = 1 :=
   PowerSeries.ext fun n ↦ by
     rw [coeff_spitzerSeries, iteratedDivPow_zero_op, PowerSeries.coeff_one]
+
 /-- The Cauchy product of any two Spitzer–Baxter series has constant coefficient $1$. -/
 theorem constantCoeff_spitzerSeries_mul (P₁ P₂ : A →ₗ[R] A) (x y : A) :
     PowerSeries.constantCoeff (spitzerSeries P₁ x * spitzerSeries P₂ y) = 1 := by
@@ -343,20 +361,25 @@ def spitzerSeries (P : RotaBaxterOperator w A) (x : A) : PowerSeries A :=
 
 lemma spitzerSeries_def (P : RotaBaxterOperator w A) (x : A) :
     P.spitzerSeries x = RotaBaxter.spitzerSeries P.toLinearMap x := rfl
+
 @[simp, grind =]
 lemma coeff_spitzerSeries (P : RotaBaxterOperator w A) (x : A) (n : ℕ) :
     PowerSeries.coeff n (P.spitzerSeries x) = P.iteratedDivPow n x :=
   RotaBaxter.coeff_spitzerSeries P.toLinearMap x n
+
 @[simp, grind =]
 lemma constantCoeff_spitzerSeries (P : RotaBaxterOperator w A) (x : A) :
     PowerSeries.constantCoeff (P.spitzerSeries x) = 1 :=
   RotaBaxter.constantCoeff_spitzerSeries P.toLinearMap x
+
 lemma coeff_one_spitzerSeries (P : RotaBaxterOperator w A) (x : A) :
     PowerSeries.coeff 1 (P.spitzerSeries x) = P x :=
   RotaBaxter.coeff_one_spitzerSeries P.toLinearMap x
+
 @[simp, grind =]
 theorem spitzerSeries_zero_right (P : RotaBaxterOperator w A) : P.spitzerSeries 0 = 1 :=
   RotaBaxter.spitzerSeries_zero_right P.toLinearMap
+
 @[simp, grind =]
 theorem spitzerSeries_zero_op (x : A) : (0 : RotaBaxterOperator w A).spitzerSeries x = 1 :=
   RotaBaxter.spitzerSeries_zero_op x

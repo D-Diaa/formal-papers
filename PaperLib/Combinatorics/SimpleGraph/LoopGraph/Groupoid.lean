@@ -615,7 +615,9 @@ noncomputable instance instGroupPi1 (H : LoopGraph V) (u : V) : Group (Pi1 H u) 
   mul_one := ReducedWalk.mul_id; inv_mul_cancel := ReducedWalk.inv_mul
 
 theorem Pi1.one_eq (H : LoopGraph V) (u : V) : (1 : Pi1 H u) = ReducedWalk.id H u := by rfl
+
 theorem Pi1.mul_eq {H : LoopGraph V} {u : V} (a b : Pi1 H u) : a * b = a.mul b := by rfl
+
 theorem Pi1.inv_eq {H : LoopGraph V} {u : V} (a : Pi1 H u) : a⁻¹ = a.inv := by rfl
 
 @[simp, grind =] theorem Pi1.walk_one (H : LoopGraph V) (u : V) :
@@ -698,8 +700,10 @@ theorem Walk.isCyclicallyReduced_iff_nil_or_two_le {v : V} (p : H.Walk v v) :
   | n + 1 => p.append (p.pow n)
 
 @[simp, grind =] theorem Walk.pow_zero {v : V} (p : H.Walk v v) : p.pow 0 = .nil := rfl
+
 @[simp, grind =] theorem Walk.pow_succ {v : V} (p : H.Walk v v) (n : ℕ) :
     p.pow (n + 1) = p.append (p.pow n) := rfl
+
 @[simp, grind =] theorem Walk.length_pow {v : V} (p : H.Walk v v) (n : ℕ) :
     (p.pow n).length = n * p.length := by
   induction n with | zero => simp | succ n ih => simp [ih, Nat.add_one_mul, Nat.add_comm]
@@ -747,10 +751,13 @@ theorem Walk.IsCyclicallyReduced.isReduced_pow {v : V} {p : H.Walk v v}
 
 @[simp, grind =] theorem Walk.zPow_zero {v : V} (p : H.Walk v v) : p.zPow 0 = .nil := by
   simp [Walk.zPow]
+
 @[simp, grind =] theorem Walk.zPow_natCast {v : V} (p : H.Walk v v) (n : ℕ) :
     p.zPow n = p.pow n := by simp [Walk.zPow]
+
 @[simp, grind =] theorem Walk.zPow_negSucc {v : V} (p : H.Walk v v) (n : ℕ) :
     p.zPow (Int.negSucc n) = p.reverse.pow (n + 1) := by simp [Walk.zPow]
+
 @[simp, grind =] theorem Walk.length_zPow {v : V} (p : H.Walk v v) (z : ℤ) :
     (p.zPow z).length = z.natAbs * p.length := by unfold Walk.zPow; split_ifs <;> simp
 

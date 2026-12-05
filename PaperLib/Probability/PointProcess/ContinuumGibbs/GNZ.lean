@@ -28,21 +28,27 @@ namespace ProbabilityTheory
 section PrivateHelpers
 private def ofTuple {S : Type*} [Bornology S] {m : ℕ} (t : Fin m → S) : PointConfig S :=
   ⟨range t, IsLocallyFiniteSet.of_finite (Set.finite_range t)⟩
+
 private def equivRange {S : Type*} {m : ℕ} {t : Fin m → S} (ht : Function.Injective t) :
     Fin m ≃ range t := Equiv.ofBijective (fun i ↦ ⟨t i, ⟨i, rfl⟩⟩)
   ⟨fun _ _ h ↦ ht (congrArg Subtype.val h), fun ⟨_, i, hi⟩ ↦ ⟨i, Subtype.ext hi⟩⟩
+
 private lemma nullSingletonClass_restrict {S : Type*} [MeasurableSpace S] (ν : Measure S)
     [NullSingletonClass ν] (Λ : Set S) : NullSingletonClass (ν.restrict Λ) :=
   ⟨fun x ↦ le_antisymm ((Measure.restrict_apply_le _ _).trans (measure_singleton x).le) bot_le⟩
+
 private lemma tsum_set_congr {S : Type*} {A B : Set S} (h : A = B) (f : S → ℝ≥0∞) :
     (∑' x : A, f x.1) = ∑' x : B, f x.1 := by subst h; rfl
+
 private lemma tsum_inter_eq_indicator {S : Type*} (A B : Set S) (f : S → ℝ≥0∞) :
     (∑' x : ↑(A ∩ B), f x.1) = ∑' x : A, B.indicator f x.1 := by
   rw [tsum_subtype (A ∩ B) f, tsum_subtype A (B.indicator f)]
   exact tsum_congr fun x ↦ by by_cases hxA : x ∈ A <;> by_cases hxB : x ∈ B <;> simp [hxA, hxB]
+
 private lemma tsum_distinctTuples_zero {S : Type*} (A : Set S) (f : distinctTuples 0 A → ℝ≥0∞) :
     (∑' u : distinctTuples 0 A, f u) = f ⟨Fin.elim0, by simp [distinctTuples_zero]⟩ :=
   tsum_eq_single _ fun _ hu ↦ False.elim (hu (Subtype.ext (funext fun i ↦ Fin.elim0 i)))
+
 private lemma measurable_snoc_pair {α S : Type*} [MeasurableSpace α] [MeasurableSpace S] {m : ℕ}
     {u : α → Fin m → S} {v : α → S} (hu : Measurable u) (hv : Measurable v) :
     Measurable fun a : α ↦ Fin.snoc (α := fun _ ↦ S) (u a) (v a) :=
@@ -50,6 +56,7 @@ private lemma measurable_snoc_pair {α S : Type*} [MeasurableSpace α] [Measurab
     rcases Fin.eq_castSucc_or_eq_last j with ⟨i, rfl⟩ | rfl
     · convert (measurable_pi_apply i).comp hu using 1; ext a; simp
     · convert hv using 1; ext a; simp
+
 private lemma tsum_pts_eq_tsum_disjointed {S : Type*} [MetricSpace S] (x₀ : S) (f : S → ℝ≥0∞)
     (ω : PointConfig S) : (∑' y : ω.pts, f y.1) = ∑' k : ℕ,
       ∑' y : ↑(ω.pts ∩ disjointed (fun k : ℕ ↦ Metric.closedBall x₀ (k : ℝ)) k), f y.1 := by
@@ -62,6 +69,7 @@ private lemma tsum_pts_eq_tsum_disjointed {S : Type*} [MetricSpace S] (x₀ : S)
   rw [tsum_eq_single k fun n hn ↦ indicator_of_notMem
     (fun (h : y ∈ ω.pts ∩ disjointed B n) ↦ (disjoint_disjointed B hn).le_bot ⟨h.2, hyk⟩) _]
   by_cases hyω : y ∈ ω.pts <;> simp [hyω, hyk]
+
 private lemma measurable_tsum_pts_prod (X : Type*) [MeasurableSpace X] {S : Type*} [MetricSpace S]
     [MeasurableSpace S] [BorelSpace S] {g : X × S → ℝ≥0∞} (hg : Measurable g) :
     Measurable fun p : X × PointConfig S ↦ ∑' y : p.2.pts, g (p.1, y.1) := by
@@ -74,12 +82,14 @@ private lemma measurable_tsum_pts_prod (X : Type*) [MeasurableSpace X] {S : Type
   · have : IsEmpty S := not_nonempty_iff.mp hne
     convert (measurable_const : Measurable fun _ : X × PointConfig S ↦ (0 : ℝ≥0∞)) using 1
     ext ⟨_, _⟩; exact tsum_empty
+
 private lemma measurable_tsum_erasePt {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] {F : S × PointConfig S → ℝ≥0∞} (hF : Measurable F) :
     Measurable fun ω : PointConfig S ↦ ∑' x : ω.pts, F (x.1, ω.erasePt x.1) :=
   (measurable_tsum_pts_prod (PointConfig S) (hF.comp
     (measurable_snd.prodMk (measurable_erasePt_pair.comp measurable_swap)))).comp
     (measurable_id.prodMk measurable_id)
+
 private lemma measurable_tsum_window_erasePt {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] {Λ : Set S} (hΛb : IsBounded Λ) (hΛm : MeasurableSet Λ)
     {F : S × PointConfig S → ℝ≥0∞} (hF : Measurable F) :
@@ -87,6 +97,7 @@ private lemma measurable_tsum_window_erasePt {S : Type*} [MetricSpace S] [Proper
   (measurable_tsum_window_prod hΛb hΛm (hF.comp
     (measurable_snd.prodMk (measurable_erasePt_pair.comp measurable_swap)))).comp
     (measurable_id.prodMk measurable_id)
+
 private lemma measurable_tsum_distinctTuples_fin {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) :
     ∀ {k : ℕ} {F : (Fin k → S) × (Fin m → S) × PointConfig S → ℝ≥0∞}, Measurable F →
@@ -123,6 +134,7 @@ private lemma measurable_tsum_distinctTuples_fin {S : Type*} [MetricSpace S] [Pr
     convert (measurable_tsum_pts_prod ((Fin k → S) × PointConfig S)
       (hG_eq ▸ (ih hF').comp hmapG)).comp (measurable_id.prodMk measurable_snd) using 1
     ext ⟨a, ω⟩; exact tsum_distinctTuples_succ_eq ω (fun z η ↦ F (a, z, η))
+
 private lemma measurable_ofTuple {S : Type*} [MetricSpace S] [ProperSpace S] [MeasurableSpace S]
     [BorelSpace S] : ∀ m : ℕ, Measurable (ofTuple : (Fin m → S) → PointConfig S)
   | 0 => by
@@ -136,6 +148,7 @@ private lemma measurable_ofTuple {S : Type*} [MetricSpace S] [ProperSpace S] [Me
     ext u y; have hr : range u = insert (u (Fin.last m)) (range (Fin.init u)) := by
       conv_lhs => rw [← Fin.snoc_init_self u]; exact Fin.range_snoc _ _
     simp [ofTuple, hr]
+
 private lemma measurableSet_distinctTuples {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) {Λ : Set S} (hΛ : MeasurableSet Λ) :
     MeasurableSet (distinctTuples m Λ) := by
@@ -149,6 +162,7 @@ private lemma measurableSet_distinctTuples {S : Type*} [MetricSpace S] [ProperSp
     MeasurableSet.imp (.const (i ≠ j))
       (measurableSet_eq_fun (measurable_pi_apply i) (measurable_pi_apply j)).compl).inter
     (MeasurableSet.iInter fun i ↦ measurable_pi_apply i hΛ)
+
 private lemma lintegral_pi_fin_snoc {X : Type*} [MeasurableSpace X] (μ : Measure X) [SigmaFinite μ]
     (m : ℕ) {h : (Fin (m + 1) → X) → ℝ≥0∞} (hh : Measurable h) :
     ∫⁻ w : Fin (m + 1) → X, h w ∂Measure.pi (fun _ ↦ μ) =
@@ -159,6 +173,7 @@ private lemma lintegral_pi_fin_snoc {X : Type*} [MeasurableSpace X] (μ : Measur
   refine lintegral_congr fun y ↦ lintegral_congr fun x ↦ ?_; congr 1; ext j
   rcases Fin.eq_castSucc_or_eq_last j with ⟨i, rfl⟩ | rfl <;>
     simp [e, MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv]
+
 private lemma pi_zero_eq_dirac {X : Type*} [MeasurableSpace X] (μ : Measure X) :
     Measure.pi (fun _ : Fin 0 ↦ μ) = Measure.dirac Fin.elim0 := by
   simpa [MeasurableEquiv.map_map_symm,
@@ -166,6 +181,7 @@ private lemma pi_zero_eq_dirac {X : Type*} [MeasurableSpace X] (μ : Measure X) 
     Subsingleton.elim ((MeasurableEquiv.ofUniqueOfUnique (Fin 0 → X) Unit).symm ()) Fin.elim0]
     using congrArg (fun M ↦ M.map (MeasurableEquiv.ofUniqueOfUnique (Fin 0 → X) Unit).symm)
       (measurePreserving_pi_empty (fun _ : Fin 0 ↦ μ)).map_eq
+
 private lemma lintegral_pi_mono_measure {X : Type*} [MeasurableSpace X] {μ₁ μ₂ : Measure X}
     [SigmaFinite μ₁] [SigmaFinite μ₂] (hle : μ₁ ≤ μ₂) :
     ∀ (m : ℕ) {g : (Fin m → X) → ℝ≥0∞}, Measurable g →
@@ -176,6 +192,7 @@ private lemma lintegral_pi_mono_measure {X : Type*} [MeasurableSpace X] {μ₁ �
     exact (lintegral_mono fun _ ↦ lintegral_pi_mono_measure hle m
       (hg.comp (measurable_snoc_pair measurable_id measurable_const))).trans
       (lintegral_mono' hle le_rfl)
+
 private lemma measure_ne_top_of_isBounded {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] {ν : Measure S} [IsLocallyFiniteMeasure ν] {Λ : Set S}
     (hΛb : IsBounded Λ) : ν Λ ≠ ⊤ := by
@@ -184,6 +201,7 @@ private lemma measure_ne_top_of_isBounded {S : Type*} [MetricSpace S] [ProperSpa
     exact ((measure_mono hr).trans_lt (isCompact_closedBall x₀ r).measure_lt_top).ne
   · have : IsEmpty S := not_nonempty_iff.mp hne
     rw [eq_empty_of_isEmpty Λ, measure_empty]; exact ENNReal.zero_ne_top
+
 private lemma tsum_one_distinctTuples_of_ncard {S : Type*} [Bornology S] :
     ∀ (m : ℕ) {A : Set S}, A.Finite → A.ncard = m →
       (∑' _ : distinctTuples m A, (1 : ℝ≥0∞)) = (m.factorial : ℝ≥0∞)
@@ -203,6 +221,7 @@ private lemma tsum_one_distinctTuples_of_ncard {S : Type*} [Bornology S] :
         tsum_congr fun _ ↦ (mul_one _).symm,
       ENNReal.tsum_mul_left, ENNReal.tsum_set_one, ← hfin.cast_ncard_eq, hcard,
       ENat.toENNReal_coe, Nat.factorial_succ, Nat.cast_mul, mul_comm]
+
 private lemma range_eq_of_mem_distinctTuples_of_ncard {S : Type*} {m : ℕ} {A : Set S}
     (hfin : A.Finite) (hcard : A.ncard = m) {t : Fin m → S} (ht : t ∈ distinctTuples m A) :
     range t = A := by
@@ -210,11 +229,13 @@ private lemma range_eq_of_mem_distinctTuples_of_ncard {S : Type*} {m : ℕ} {A :
   have hrc : (range t).ncard = m := by
     rw [← image_univ, Set.ncard_image_of_injective univ ht'.1, Set.ncard_univ, Nat.card_fin]
   exact Set.eq_of_subset_of_ncard_le ht'.2 (by rw [hcard, hrc]) hfin
+
 private lemma insertionPairEnergy_ofTuple {S : Type*} [Bornology S] (φ : S → S → ℝ≥0∞) {m : ℕ}
     {t : Fin m → S} (ht : Function.Injective t) (x : S) :
     insertionPairEnergy φ x (ofTuple t) = ∑ i : Fin m, φ x (t i) := by
   rw [insertionPairEnergy_def, show (∑' y : (ofTuple t).pts, φ x y.1) = ∑' y : range t, φ x y.1
     from rfl, ← (equivRange ht).tsum_eq, tsum_fintype]; rfl
+
 private lemma measurable_mayerFun_left {S : Type*} [MeasurableSpace S] {φ : S → S → ℝ≥0∞}
     (β : ℝ≥0) {x : S} (hφx : Measurable (φ x)) : Measurable (mayerFun φ β x) := by
   rw [show mayerFun φ β x = fun y ↦ 1 - expNegENNReal ((β : ℝ≥0∞) * φ x y) from
@@ -237,12 +258,15 @@ variable {ν : Measure S} {φ : S → S → ℝ≥0∞} {z β : ℝ≥0} {P : Me
     IsProbabilityMeasure P ∧ ∀ ⦃F : S × PointConfig S → ℝ≥0∞⦄, Measurable F →
       ∫⁻ ω, (∑' x : ω.pts, F (x.1, ω.erasePt x.1)) ∂P =
         (z : ℝ≥0∞) * ∫⁻ x, ∫⁻ ω, F (x, ω) * insertionBoltzmannFactor φ β x ω ∂P ∂ν := Iff.rfl
+
 theorem SatisfiesGNZ.isProbabilityMeasure (hP : SatisfiesGNZ ν φ z β P) :
     IsProbabilityMeasure P := hP.1
+
 theorem SatisfiesGNZ.lintegral_tsum_eq (hP : SatisfiesGNZ ν φ z β P)
     {F : S × PointConfig S → ℝ≥0∞} (hF : Measurable F) :
     ∫⁻ ω, (∑' x : ω.pts, F (x.1, ω.erasePt x.1)) ∂P =
       (z : ℝ≥0∞) * ∫⁻ x, ∫⁻ ω, F (x, ω) * insertionBoltzmannFactor φ β x ω ∂P ∂ν := hP.2 hF
+
 /-- Window-restricted GNZ identity on any measurable set `Λ`. -/
 theorem SatisfiesGNZ.lintegral_tsum_window_eq (hP : SatisfiesGNZ ν φ z β P) {Λ : Set S}
     (hΛ : MeasurableSet Λ) {F : S × PointConfig S → ℝ≥0∞} (hF : Measurable F) :
@@ -269,6 +293,7 @@ theorem satisfiesGNZ_poissonConfigMeasure_of_zero_beta (ν : Measure S) [IsLocal
     SatisfiesGNZ ν φ z 0 (poissonConfigMeasure z ν) := ⟨inferInstance, fun _ hF ↦ by
   simp_rw [insertionBoltzmannFactor_zero_beta, mul_one]
   exact lintegral_tsum_erasePt_poissonConfigMeasure z ν hF⟩
+
 theorem satisfiesGNZ_poissonConfigMeasure_of_zero_potential (ν : Measure S)
     [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] (z β : ℝ≥0) :
     SatisfiesGNZ ν (fun _ _ ↦ 0) z β (poissonConfigMeasure z ν) := ⟨inferInstance, fun _ hF ↦ by
@@ -326,6 +351,7 @@ theorem lintegral_tsum_gibbsSpecMeasure {φ : S → S → ℝ≥0∞} (hφ : IsS
     rw [ae_iff]; simpa using poissonConfigMeasure_mem_pts z (ν.restrict Λ) x
   refine lintegral_congr_ae (hae.mono fun ω hxω ↦ ?_)
   dsimp only [G]; rw [windowBoltzmannWeight_insertPt hφ β hxΛ hxω γ]; ring
+
 /-- **Concatenated finite-volume GNZ equation** on `Λ` for `gibbsSpecMeasure ν φ z β Λ γ`. -/
 theorem lintegral_tsum_concat_gibbsSpecMeasure {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
     (hφ_meas : Measurable (Function.uncurry φ)) (z β : ℝ≥0) {Λ : Set S} (hΛ : MeasurableSet Λ)
@@ -353,6 +379,7 @@ theorem lintegral_tsum_concat_gibbsSpecMeasure {φ : S → S → ℝ≥0∞} (h�
       by_cases hyx : y = x <;> simp [hyx, hsub hx]
     dsimp only [F']; rw [her]
   · rw [indicator_of_notMem hx, indicator_of_notMem hx]
+
 /-- For measurable `Λ` with `ν Λ ≠ ⊤`, `gibbsSpecMeasure ν φ z β Λ γ` satisfies `SatisfiesGNZ`
 with respect to `(ν.restrict Λ).withDensity (fun x ↦ exp(-β E(x, γ_{Λᶜ})))`. -/
 theorem satisfiesGNZ_gibbsSpecMeasure {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
@@ -377,6 +404,7 @@ theorem satisfiesGNZ_gibbsSpecMeasure {φ : S → S → ℝ≥0∞} (hφ : IsSym
   rw [Pi.mul_apply, ← lintegral_const_mul (d x) hf_x]
   exact lintegral_congr_ae <| (ae_window_eq_self_gibbsSpecMeasure ν φ z β hΛ γ).mono fun ω hω ↦ by
     dsimp only [d]; rw [insertionBoltzmannFactor_concat, hω]; ring
+
 /-- Window-restricted `DLR ⇒ GNZ`: any continuum Gibbs measure satisfies GNZ on every bounded
 measurable window `Λ`. -/
 theorem IsContinuumGibbsMeasure.lintegral_tsum_window_eq {φ : S → S → ℝ≥0∞}
@@ -415,6 +443,7 @@ theorem IsContinuumGibbsMeasure.lintegral_tsum_window_eq {φ : S → S → ℝ�
     (hP.lintegral_eq hΛb hΛm ((hF.comp (measurable_const.prodMk measurable_id)).mul
       ((measurable_insertionBoltzmannFactor hφ_meas β).comp
         (measurable_const.prodMk measurable_id)))).symm
+
 /-- **`DLR ⇒ GNZ`**: every continuum Gibbs measure for a symmetric jointly measurable pair
 potential `φ` on a proper metric Borel space with locally finite atomless `ν` satisfies
 `SatisfiesGNZ`. -/
@@ -444,16 +473,22 @@ variable {S : Type*}
 /-- Internal pair interaction energy `∑_{i < j} φ(t_i, t_j)` of an ordered `m`-tuple `t`. -/
 def tupleInternalEnergy (φ : S → S → ℝ≥0∞) {m : ℕ} (t : Fin m → S) : ℝ≥0∞ :=
   ∑ i : Fin m, ∑ j : Fin m, if i < j then φ (t i) (t j) else 0
+
 theorem tupleInternalEnergy_def (φ : S → S → ℝ≥0∞) {m : ℕ} (t : Fin m → S) :
     tupleInternalEnergy φ t = ∑ i : Fin m, ∑ j : Fin m, if i < j then φ (t i) (t j) else 0 := (rfl)
+
 @[simp, grind =] theorem tupleInternalEnergy_zero (φ : S → S → ℝ≥0∞) (t : Fin 0 → S) :
     tupleInternalEnergy φ t = 0 := by simp [tupleInternalEnergy_def]
+
 @[simp, grind =] theorem tupleInternalEnergy_one (φ : S → S → ℝ≥0∞) (t : Fin 1 → S) :
     tupleInternalEnergy φ t = 0 := by simp [tupleInternalEnergy_def]
+
 theorem tupleInternalEnergy_two (φ : S → S → ℝ≥0∞) (t : Fin 2 → S) :
     tupleInternalEnergy φ t = φ (t 0) (t 1) := by simp [tupleInternalEnergy_def, Fin.sum_univ_two]
+
 @[simp, grind =] theorem tupleInternalEnergy_zero_potential {m : ℕ} (t : Fin m → S) :
     tupleInternalEnergy (fun _ _ : S ↦ (0 : ℝ≥0∞)) t = 0 := by simp [tupleInternalEnergy_def]
+
 /-- Recursion under `Fin.snoc`: `E(t_0, …, t_{m-1}, y) = E(t) + ∑ i, φ(t_i, y)`. -/
 theorem tupleInternalEnergy_snoc (φ : S → S → ℝ≥0∞) {m : ℕ} (t : Fin m → S) (y : S) :
     tupleInternalEnergy φ (Fin.snoc t y) = tupleInternalEnergy φ t + ∑ i : Fin m, φ (t i) y := by
@@ -466,6 +501,7 @@ theorem tupleInternalEnergy_snoc (φ : S → S → ℝ≥0∞) {m : ℕ} (t : Fi
   exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
     simp [Fin.castSucc_lt_castSucc_iff]) (Finset.sum_congr rfl fun i _ ↦ by
     simp [Fin.castSucc_lt_last i])
+
 /-- For symmetric `φ`, `tupleInternalEnergy φ t` equals half the off-diagonal double sum. -/
 theorem tupleInternalEnergy_eq_inv_two_mul {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
     {m : ℕ} (t : Fin m → S) : tupleInternalEnergy φ t =
@@ -481,6 +517,7 @@ theorem tupleInternalEnergy_eq_inv_two_mul {φ : S → S → ℝ≥0∞} (hφ : 
       by_cases h : j < i <;> simp [h, hφ.symm (t i) (t j)]
   rw [hswap, ← tupleInternalEnergy_def, ← two_mul, ← mul_assoc,
     ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+
 theorem measurable_tupleInternalEnergy [MeasurableSpace S] {φ : S → S → ℝ≥0∞}
     (hφ : Measurable (Function.uncurry φ)) (m : ℕ) :
     Measurable fun t : Fin m → S ↦ tupleInternalEnergy φ t := by
@@ -490,6 +527,7 @@ theorem measurable_tupleInternalEnergy [MeasurableSpace S] {φ : S → S → ℝ
   · simp only [hij, ↓reduceIte]; exact hφ.comp (show Measurable fun t : Fin m → S ↦ (t i, t j) from
       (measurable_pi_apply i).prodMk (measurable_pi_apply j))
   · simp only [hij, ↓reduceIte]; exact measurable_const
+
 private lemma internalPairEnergy_ofTuple [Bornology S] {φ : S → S → ℝ≥0∞}
     (hφ : IsSymmetricPairPotential φ) {m : ℕ} {Λ : Set S} {t : Fin m → S}
     (ht : t ∈ distinctTuples m Λ) :
@@ -521,6 +559,7 @@ private lemma internalPairEnergy_ofTuple [Bornology S] {φ : S → S → ℝ≥0
     Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
     by_cases h : i = j <;> simp [D, h]
+
 private lemma boundaryPairEnergy_ofTuple [Bornology S] (φ : S → S → ℝ≥0∞) {m : ℕ} {Λ : Set S}
     {t : Fin m → S} (ht : t ∈ distinctTuples m Λ) {γ : PointConfig S} (hγ : γ.pts ∩ Λ = ∅) :
     boundaryPairEnergy φ Λ (ofTuple t) γ = ∑ i : Fin m, insertionPairEnergy φ (t i) γ := by
@@ -532,6 +571,7 @@ private lemma boundaryPairEnergy_ofTuple [Bornology S] (φ : S → S → ℝ≥0
       ∑' y : ↑(γ.pts ∩ Λᶜ), φ x.1 y.1) = ∑' x : range t, ∑' y : γ.pts, φ x.1 y.1 by rw [hr, hγc],
     ← (equivRange ht'.1).tsum_eq, tsum_fintype]
   exact Finset.sum_congr rfl fun i _ ↦ (insertionPairEnergy_def φ (t i) γ).symm
+
 private lemma windowBoltzmannWeight_ofTuple [Bornology S] {φ : S → S → ℝ≥0∞}
     (hφ : IsSymmetricPairPotential φ) (β : ℝ≥0) {m : ℕ} {Λ : Set S} {t : Fin m → S}
     (ht : t ∈ distinctTuples m Λ) {γ : PointConfig S} (hγ : γ.pts ∩ Λ = ∅) :
@@ -603,6 +643,7 @@ private lemma tsum_distinctTuples_ncard_indicator {Λ : Set S} (hΛb : IsBounded
           Set.ncard_image_of_injective univ ht'.1, Set.ncard_univ, Nat.card_fin]
       · simp [E, her]
     · simp [htl]
+
 private lemma tsum_distinctTuples_ncard_indicator_window {Λ : Set S} (hΛb : IsBounded Λ) (m : ℕ)
     {G : PointConfig S → ℝ≥0∞} (hG_win : ∀ ω, G (ω.window Λ) = G ω) (ω : PointConfig S) :
     (∑' t : distinctTuples m ω.pts,
@@ -630,6 +671,7 @@ private lemma measurable_tupleBoltzmann {φ : S → S → ℝ≥0∞}
       (Finset.measurable_sum _ fun i _ ↦ (measurable_insertionPairEnergy hφ_meas).comp
         (show Measurable fun p : (Fin m → S) × PointConfig S ↦ (p.1 i, p.2) from
           ((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd))))
+
 /-- **`m`-variate GNZ equation**: iterating univariate GNZ via `distinctTuples` peeling. -/
 theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_eq {ν : Measure S} [SigmaFinite ν]
     {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
@@ -712,6 +754,7 @@ theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_eq {ν : Measure S} [SigmaFin
           ∂P ∂Measure.pi (fun _ : Fin m ↦ ν) :=
       (hI_m.comp (measurable_snoc_pair measurable_snd measurable_fst)).lintegral_prod_right'
     rw [lintegral_const_mul _ hy_m, ← mul_assoc, ← pow_succ', lintegral_pi_fin_snoc ν m hI_m]
+
 private lemma measurable_tupleTest {Λ : Set S} (hΛm : MeasurableSet Λ) {E : Set (PointConfig S)}
     (hEm : MeasurableSet E) (m : ℕ) {G : PointConfig S → ℝ≥0∞} (hG : Measurable G) :
     Measurable fun p : (Fin m → S) × PointConfig S ↦
@@ -829,6 +872,7 @@ theorem SatisfiesGNZ.lintegral_eq_windowPoisson_boltzmann (hP : SatisfiesGNZ ν 
   simp_rw [← lintegral_indicator (hncard_m _)]
   rw [← lintegral_tsum fun m ↦ (hGγ_m.indicator (hncard_m m)).aemeasurable]
   exact lintegral_congr fun ω ↦ hpart _ ω
+
 /-- **`GNZ ⇒ DLR`**: every probability measure satisfying GNZ for a symmetric jointly measurable
 pair potential `φ` on a proper metric Borel space with locally finite atomless `ν` is DLR. -/
 theorem SatisfiesGNZ.isContinuumGibbsMeasure (hP : SatisfiesGNZ ν φ z β P) :
@@ -858,6 +902,7 @@ theorem SatisfiesGNZ.isContinuumGibbsMeasure (hP : SatisfiesGNZ ν φ z β P) :
     ENNReal.inv_mul_cancel (windowPartitionFun_ne_zero ν φ z β hΛm (measure_ne_top_of_isBounded hΛb)
       γ) (windowPartitionFun_ne_top ν φ z β Λ γ), one_mul]
   exact lintegral_congr fun _ ↦ mul_comm _ _
+
 /-- **Georgii–Nguyen–Zessin equivalence (`DLR ↔ GNZ`)**. -/
 theorem isContinuumGibbsMeasure_iff_satisfiesGNZ :
     IsContinuumGibbsMeasure ν φ z β P ↔ SatisfiesGNZ ν φ z β P :=
@@ -875,20 +920,24 @@ theorem SatisfiesGNZ.lintegral_tsum_le (hP : SatisfiesGNZ ν φ z β P)
       (z : ℝ≥0∞) * ∫⁻ x, ∫⁻ ω, F (x, ω) ∂P ∂ν := by
   rw [hP.lintegral_tsum_eq hF]; gcongr with x ω
   exact mul_le_of_le_one_right' (insertionBoltzmannFactor_le_one φ β x ω)
+
 theorem SatisfiesGNZ.lintegral_tsum_pts_le (hP : SatisfiesGNZ ν φ z β P) {g : S → ℝ≥0∞}
     (hg : Measurable g) : ∫⁻ ω, (∑' x : ω.pts, g x.1) ∂P ≤ (z : ℝ≥0∞) * ∫⁻ x, g x ∂ν := by
   have : IsProbabilityMeasure P := hP.isProbabilityMeasure
   simpa using hP.lintegral_tsum_le (F := fun p ↦ g p.1) (hg.comp measurable_fst)
+
 theorem SatisfiesGNZ.lintegral_tsum_window_pts_le (hP : SatisfiesGNZ ν φ z β P) {B : Set S}
     (hB : MeasurableSet B) {g : S → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ ω, (∑' x : ↑(ω.pts ∩ B), g x.1) ∂P ≤ (z : ℝ≥0∞) * ∫⁻ x in B, g x ∂ν := by
   simp_rw [fun ω : PointConfig S ↦ tsum_inter_eq_indicator ω.pts B g, ← lintegral_indicator hB]
   exact hP.lintegral_tsum_pts_le (hg.indicator hB)
+
 theorem SatisfiesGNZ.lintegral_one_sub_insertionBoltzmannFactor_le (hP : SatisfiesGNZ ν φ z β P)
     {x : S} (hφx : Measurable (φ x)) :
     ∫⁻ ω, (1 - insertionBoltzmannFactor φ β x ω) ∂P ≤ (z : ℝ≥0∞) * ∫⁻ y, mayerFun φ β x y ∂ν :=
   (lintegral_mono fun ω ↦ one_sub_insertionBoltzmannFactor_le_tsum_mayerFun φ β x ω).trans
     (hP.lintegral_tsum_pts_le (measurable_mayerFun_left β hφx))
+
 /-- Windowed Mayer tail bound on measurable `B`. -/
 theorem SatisfiesGNZ.lintegral_one_sub_insertionBoltzmannFactor_window_le
     (hP : SatisfiesGNZ ν φ z β P) {B : Set S} (hB : MeasurableSet B) {x : S}
@@ -909,6 +958,7 @@ theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_le {ν : Measure S} [SigmaFin
       (z : ℝ≥0∞) ^ m * ∫⁻ t : Fin m → S, ∫⁻ ω, F (t, ω) ∂P ∂Measure.pi (fun _ : Fin m ↦ ν) := by
   rw [hP.lintegral_tsum_distinctTuples_eq hφ hφ_meas m hF]; gcongr
   exact mul_le_of_le_one_right' (expNegENNReal_le_one _)
+
 /-- `m`-point Ruelle factorial correlation bound for `g : (Fin m → S) → ℝ≥0∞`. -/
 theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_pts_le {ν : Measure S} [SigmaFinite ν]
     {φ : S → S → ℝ≥0∞} (hφ : IsSymmetricPairPotential φ)
@@ -919,6 +969,7 @@ theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_pts_le {ν : Measure S} [Sigm
   have : IsProbabilityMeasure P := hP.isProbabilityMeasure
   simpa using hP.lintegral_tsum_distinctTuples_le hφ hφ_meas m (F := fun p ↦ g p.1)
     (hg.comp measurable_fst)
+
 omit [ProperSpace S] [BorelSpace S] in
 private lemma boundaryIntensity_le (ν : Measure S) (φ : S → S → ℝ≥0∞) (β : ℝ≥0) (Λ : Set S)
     (γ : PointConfig S) :
@@ -936,6 +987,7 @@ theorem lintegral_tsum_gibbsSpecMeasure_le {F : S × PointConfig S → ℝ≥0�
       (z : ℝ≥0∞) * ∫⁻ x in Λ, ∫⁻ ω, F (x, ω) ∂gibbsSpecMeasure ν φ z β Λ γ ∂ν := by
   refine ((satisfiesGNZ_gibbsSpecMeasure ν hφ hφ_meas z β hΛ hνΛ γ).lintegral_tsum_le hF).trans ?_
   gcongr; exact boundaryIntensity_le ν φ β Λ γ
+
 theorem lintegral_tsum_distinctTuples_gibbsSpecMeasure_le (m : ℕ) {g : (Fin m → S) → ℝ≥0∞}
     (hg : Measurable g) :
     ∫⁻ ω, (∑' t : distinctTuples m ω.pts, g t.1) ∂gibbsSpecMeasure ν φ z β Λ γ ≤
@@ -949,6 +1001,7 @@ theorem lintegral_tsum_distinctTuples_gibbsSpecMeasure_le (m : ℕ) {g : (Fin m 
       ).lintegral_tsum_distinctTuples_pts_le hφ hφ_meas m hg).trans
     (mul_le_mul' le_rfl (by rw [Measure.restrict_pi_pi]; exact
       lintegral_pi_mono_measure (boundaryIntensity_le ν φ β Λ γ) m hg))
+
 theorem lintegral_tsum_distinctTuples_window_gibbsSpecMeasure_le (m : ℕ) {g : (Fin m → S) → ℝ≥0∞}
     (hg : Measurable g) :
     ∫⁻ ω, (∑' t : distinctTuples m (ω.pts ∩ Λ), g t.1) ∂gibbsSpecMeasure ν φ z β Λ γ ≤
@@ -957,6 +1010,7 @@ theorem lintegral_tsum_distinctTuples_window_gibbsSpecMeasure_le (m : ℕ) {g : 
   rw [lintegral_congr_ae <| (ae_window_eq_self_gibbsSpecMeasure ν φ z β hΛ γ).mono fun ω hω ↦ by
     rw [show ω.pts ∩ Λ = ω.pts by rw [← PointConfig.pts_window, hω]]]
   exact lintegral_tsum_distinctTuples_gibbsSpecMeasure_le ν hφ hφ_meas z β hΛ hνΛ γ m hg
+
 theorem lintegral_one_sub_insertionBoltzmannFactor_window_gibbsSpecMeasure_le
     {B : Set S} (hB : MeasurableSet B) (x : S) :
     ∫⁻ ω, (1 - insertionBoltzmannFactor φ β x (ω.window B)) ∂gibbsSpecMeasure ν φ z β Λ γ ≤
@@ -976,21 +1030,28 @@ variable {S : Type*} [Bornology S]
 distinct particles `(x, y)` of `ω` belong to `A`. -/
 def IsAuthorizedPairConfig (A : Set (S × S)) (ω : PointConfig S) : Prop :=
   ∀ x ∈ ω.pts, ∀ y ∈ ω.pts, x ≠ y → (x, y) ∉ A
+
 /-- The set of pair-authorized configurations for forbidden pair set `A ⊆ S × S`. -/
 def authorizedPairConfigs (A : Set (S × S)) : Set (PointConfig S) :=
   {ω | IsAuthorizedPairConfig A ω}
+
 @[grind =] theorem isAuthorizedPairConfig_iff {A : Set (S × S)} {ω : PointConfig S} :
     IsAuthorizedPairConfig A ω ↔ ∀ x ∈ ω.pts, ∀ y ∈ ω.pts, x ≠ y → (x, y) ∉ A := Iff.rfl
+
 @[simp, grind =] theorem mem_authorizedPairConfigs_iff {A : Set (S × S)} {ω : PointConfig S} :
     ω ∈ authorizedPairConfigs A ↔ IsAuthorizedPairConfig A ω := Iff.rfl
+
 @[simp] theorem isAuthorizedPairConfig_empty (A : Set (S × S)) :
     IsAuthorizedPairConfig A PointConfig.empty := fun _ hx ↦ by simp at hx
+
 @[simp] theorem isAuthorizedPairConfig_singleton (A : Set (S × S)) (x : S) :
     IsAuthorizedPairConfig A (PointConfig.singleton x) := fun _ ha _ hb hne ↦ by
   simp at ha hb; exact False.elim (hne (ha.trans hb.symm))
+
 theorem isAuthorizedPairConfig_antitone {A B : Set (S × S)} (hAB : A ⊆ B) {ω : PointConfig S}
     (hω : IsAuthorizedPairConfig B ω) : IsAuthorizedPairConfig A ω :=
   fun x hx y hy hne hA ↦ hω x hx y hy hne (hAB hA)
+
 theorem IsAuthorizedPairConfig.window {A : Set (S × S)} {ω : PointConfig S}
     (hω : IsAuthorizedPairConfig A ω) (Λ : Set S) : IsAuthorizedPairConfig A (ω.window Λ) :=
   fun x hx y hy hne ↦ by
@@ -1000,24 +1061,33 @@ variable {E : Type*} [Sub E] [Bornology E]
 particles `x, y ∈ ω` satisfy `x - y ∈ A`. -/
 def IsAuthorizedConfig (A : Set E) (ω : PointConfig E) : Prop :=
   ∀ x ∈ ω.pts, ∀ y ∈ ω.pts, x ≠ y → x - y ∉ A
+
 /-- The set of authorized configurations for forbidden difference set `A ⊆ E`. -/
 def authorizedConfigs (A : Set E) : Set (PointConfig E) := {ω | IsAuthorizedConfig A ω}
+
 @[grind =] theorem isAuthorizedConfig_iff {A : Set E} {ω : PointConfig E} :
     IsAuthorizedConfig A ω ↔ ∀ x ∈ ω.pts, ∀ y ∈ ω.pts, x ≠ y → x - y ∉ A := Iff.rfl
+
 @[simp, grind =] theorem mem_authorizedConfigs_iff {A : Set E} {ω : PointConfig E} :
     ω ∈ authorizedConfigs A ↔ IsAuthorizedConfig A ω := Iff.rfl
+
 theorem isAuthorizedConfig_iff_pair {A : Set E} {ω : PointConfig E} :
     IsAuthorizedConfig A ω ↔ IsAuthorizedPairConfig {p : E × E | p.1 - p.2 ∈ A} ω := Iff.rfl
+
 theorem authorizedConfigs_eq_authorizedPairConfigs (A : Set E) :
     authorizedConfigs A = authorizedPairConfigs {p : E × E | p.1 - p.2 ∈ A} := (rfl)
+
 @[simp] theorem isAuthorizedConfig_empty (A : Set E) :
     IsAuthorizedConfig A PointConfig.empty := fun _ hx ↦ by simp at hx
+
 @[simp] theorem isAuthorizedConfig_singleton (A : Set E) (x : E) :
     IsAuthorizedConfig A (PointConfig.singleton x) :=
   isAuthorizedPairConfig_singleton {p : E × E | p.1 - p.2 ∈ A} x
+
 theorem isAuthorizedConfig_antitone {A B : Set E} (hAB : A ⊆ B) {ω : PointConfig E}
     (hω : IsAuthorizedConfig B ω) : IsAuthorizedConfig A ω :=
   fun x hx y hy hne hA ↦ hω x hx y hy hne (hAB hA)
+
 theorem IsAuthorizedConfig.window {A : Set E} {ω : PointConfig E} (hω : IsAuthorizedConfig A ω)
     (Λ : Set E) : IsAuthorizedConfig A (ω.window Λ) :=
   isAuthorizedConfig_iff_pair.mpr ((isAuthorizedConfig_iff_pair.mp hω).window Λ)
@@ -1070,16 +1140,19 @@ theorem SatisfiesGNZ.measure_compl_authorizedPairConfigs_eq_zero (hβ : β ≠ 0
       ((le_tsum (fun u : (ω.erasePt x).pts ↦ A.indicator 1 (x, u.1)) ⟨y, hy_er⟩).trans
         (le_tsum (fun u : ω.pts ↦ F (u.1, ω.erasePt u.1)) ⟨x, hx⟩))
   · rw [indicator_of_notMem hω]; exact bot_le
+
 theorem SatisfiesGNZ.ae_isAuthorizedPairConfig (hβ : β ≠ 0) (hP : SatisfiesGNZ ν φ z β P)
     (hA : MeasurableSet A) (hA_top : ∀ x y, (x, y) ∈ A → φ x y = ⊤) :
     ∀ᵐ ω ∂P, IsAuthorizedPairConfig A ω :=
   ae_iff.mpr (hP.measure_compl_authorizedPairConfigs_eq_zero hβ hA hA_top)
+
 theorem IsContinuumGibbsMeasure.measure_compl_authorizedPairConfigs_eq_zero
     [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] (hφ : IsSymmetricPairPotential φ)
     (hφ_meas : Measurable (Function.uncurry φ)) (hβ : β ≠ 0)
     (hP : IsContinuumGibbsMeasure ν φ z β P) (hA : MeasurableSet A)
     (hA_top : ∀ x y, (x, y) ∈ A → φ x y = ⊤) : P (authorizedPairConfigs A)ᶜ = 0 :=
   (hP.satisfiesGNZ ν hφ hφ_meas).measure_compl_authorizedPairConfigs_eq_zero hβ hA hA_top
+
 theorem gibbsSpecMeasure_compl_authorizedPairConfigs_eq_zero (ν : Measure S)
     [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] (hφ : IsSymmetricPairPotential φ)
     (hφ_meas : Measurable (Function.uncurry φ)) (z : ℝ≥0) (hβ : β ≠ 0) {Λ : Set S}
@@ -1095,20 +1168,24 @@ variable {E : Type*} [Sub E] [MetricSpace E] [ProperSpace E] [MeasurableSpace E]
   {P : Measure (PointConfig E)} {A : Set E}
 theorem measurableSet_authorizedConfigs (hA : MeasurableSet A) :
     MeasurableSet (authorizedConfigs A) := measurableSet_authorizedPairConfigs (measurable_sub hA)
+
 theorem SatisfiesGNZ.measure_compl_authorizedConfigs_eq_zero (hβ : β ≠ 0)
     (hP : SatisfiesGNZ ν φ z β P) (hA : MeasurableSet A) (hA_top : ∀ x y, x - y ∈ A → φ x y = ⊤) :
     P (authorizedConfigs A)ᶜ = 0 :=
   hP.measure_compl_authorizedPairConfigs_eq_zero hβ (measurable_sub hA) hA_top
+
 theorem SatisfiesGNZ.ae_isAuthorizedConfig (hβ : β ≠ 0) (hP : SatisfiesGNZ ν φ z β P)
     (hA : MeasurableSet A) (hA_top : ∀ x y, x - y ∈ A → φ x y = ⊤) :
     ∀ᵐ ω ∂P, IsAuthorizedConfig A ω :=
   ae_iff.mpr (hP.measure_compl_authorizedConfigs_eq_zero hβ hA hA_top)
+
 theorem IsContinuumGibbsMeasure.measure_compl_authorizedConfigs_eq_zero
     [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] (hφ : IsSymmetricPairPotential φ)
     (hφ_meas : Measurable (Function.uncurry φ)) (hβ : β ≠ 0)
     (hP : IsContinuumGibbsMeasure ν φ z β P) (hA : MeasurableSet A)
     (hA_top : ∀ x y, x - y ∈ A → φ x y = ⊤) : P (authorizedConfigs A)ᶜ = 0 :=
   hP.measure_compl_authorizedPairConfigs_eq_zero hφ hφ_meas hβ (measurable_sub hA) hA_top
+
 theorem gibbsSpecMeasure_compl_authorizedConfigs_eq_zero (ν : Measure E)
     [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] (hφ : IsSymmetricPairPotential φ)
     (hφ_meas : Measurable (Function.uncurry φ)) (z : ℝ≥0) (hβ : β ≠ 0) {Λ : Set E}
@@ -1128,6 +1205,7 @@ theorem exists_satisfiesGNZ :
   ⟨ℝ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, volume,
     inferInstance, inferInstance, fun _ _ ↦ 0, 1, 1, poissonConfigMeasure 1 (volume : Measure ℝ),
     one_ne_zero, one_ne_zero, satisfiesGNZ_poissonConfigMeasure_of_zero_potential volume 1 1⟩
+
 theorem exists_not_satisfiesGNZ :
     ∃ (S : Type) (_ : Nontrivial S) (_ : MetricSpace S) (_ : ProperSpace S) (_ : MeasurableSpace S)
       (_ : BorelSpace S) (ν : Measure S) (_ : IsLocallyFiniteMeasure ν) (_ : NullSingletonClass ν)
@@ -1143,6 +1221,7 @@ theorem exists_not_satisfiesGNZ :
     tsum_eq_zero_iff.mpr fun x ↦ False.elim (by simpa using x.2)] at hgnz
   simp [F, insertionBoltzmannFactor_zero_potential, lintegral_indicator_one measurableSet_Icc]
     at hgnz
+
 theorem exists_isAuthorizedPairConfig :
     ∃ (S : Type) (_ : Nontrivial S) (_ : MetricSpace S) (A : Set (S × S)) (ω : PointConfig S),
       A.Nonempty ∧ (∃ x y, x ∈ ω.pts ∧ y ∈ ω.pts ∧ x ≠ y) ∧ IsAuthorizedPairConfig A ω := by
@@ -1152,12 +1231,14 @@ theorem exists_isAuthorizedPairConfig :
   rcases (by simpa [ω] using hx : x = 2 ∨ x = 0) with rfl | rfl <;>
     rcases (by simpa [ω] using hy : y = 2 ∨ y = 0) with rfl | rfl <;>
     first | exact hne rfl | norm_num [Real.dist_eq] at hlt
+
 theorem exists_not_isAuthorizedPairConfig :
     ∃ (S : Type) (_ : Nontrivial S) (_ : MetricSpace S) (A : Set (S × S)) (ω : PointConfig S),
       ¬ IsAuthorizedPairConfig A ω :=
   let ω : PointConfig ℝ := (PointConfig.singleton 0).insertPt (1 / 2)
   ⟨ℝ, inferInstance, inferInstance, {p : ℝ × ℝ | dist p.1 p.2 < 1}, ω, fun h ↦
     h (1 / 2) (by simp [ω]) 0 (by simp [ω]) (by norm_num) (by norm_num [Real.dist_eq])⟩
+
 theorem exists_isAuthorizedConfig :
     ∃ (E : Type) (_ : Nontrivial E) (_ : Sub E) (_ : Bornology E) (A : Set E) (ω : PointConfig E),
       A.Nonempty ∧ (∃ x y, x ∈ ω.pts ∧ y ∈ ω.pts ∧ x ≠ y) ∧ IsAuthorizedConfig A ω := by
@@ -1167,6 +1248,7 @@ theorem exists_isAuthorizedConfig :
   rcases (by simpa [ω] using hx : x = 2 ∨ x = 0) with rfl | rfl <;>
     rcases (by simpa [ω] using hy : y = 2 ∨ y = 0) with rfl | rfl <;>
     first | exact hne rfl | norm_num at hmem
+
 theorem exists_not_isAuthorizedConfig :
     ∃ (E : Type) (_ : Nontrivial E) (_ : Sub E) (_ : Bornology E) (A : Set E) (ω : PointConfig E),
       ¬ IsAuthorizedConfig A ω :=

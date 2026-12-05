@@ -297,11 +297,13 @@ all vertices of part `i` strictly before all vertices of part `j` whenever `σ i
 def IsIntervalLabelling {k : ℕ} (sizes : Fin k → ℕ) (σ : Equiv.Perm (Fin k))
     (φ : (Σ i : Fin k, Fin (sizes i)) ≃ Fin (∑ i : Fin k, sizes i)) : Prop :=
   ∀ i j : Fin k, σ i < σ j → ∀ (a : Fin (sizes i)) (b : Fin (sizes j)), φ ⟨i, a⟩ < φ ⟨j, b⟩
+
 theorem isIntervalLabelling_def {k : ℕ} (sizes : Fin k → ℕ) (σ : Equiv.Perm (Fin k))
     (φ : (Σ i : Fin k, Fin (sizes i)) ≃ Fin (∑ i : Fin k, sizes i)) :
     IsIntervalLabelling sizes σ φ =
       (∀ i j : Fin k, σ i < σ j →
         ∀ (a : Fin (sizes i)) (b : Fin (sizes j)), φ ⟨i, a⟩ < φ ⟨j, b⟩) := rfl
+
 @[simp, grind =]
 theorem isIntervalLabelling_iff {k : ℕ} {sizes : Fin k → ℕ} {σ : Equiv.Perm (Fin k)}
     {φ : (Σ i : Fin k, Fin (sizes i)) ≃ Fin (∑ i : Fin k, sizes i)} :
@@ -421,11 +423,13 @@ def IsBottlegraph {h k : ℕ} (H : SimpleGraph (Fin h)) (sizes : Fin k → ℕ) 
   1 ≤ k ∧ (∀ i : Fin k, 0 < sizes i) ∧
     ∀ σ : Equiv.Perm (Fin k), ∃ t : ℕ, 1 ≤ t ∧
       H.HasPerfectOrderedTiling (orderedCompleteMultipartite (fun i ↦ t * sizes (σ i)))
+
 theorem isBottlegraph_def {h k : ℕ} (H : SimpleGraph (Fin h)) (sizes : Fin k → ℕ) :
     H.IsBottlegraph sizes =
       (1 ≤ k ∧ (∀ i : Fin k, 0 < sizes i) ∧
         ∀ σ : Equiv.Perm (Fin k), ∃ t : ℕ, 1 ≤ t ∧
           H.HasPerfectOrderedTiling (orderedCompleteMultipartite (fun i ↦ t * sizes (σ i)))) := rfl
+
 @[simp, grind =]
 theorem isBottlegraph_iff {h k : ℕ} {H : SimpleGraph (Fin h)} {sizes : Fin k → ℕ} :
     H.IsBottlegraph sizes ↔
@@ -482,11 +486,13 @@ def IsSimpleBottlegraph {h k : ℕ} (H : SimpleGraph (Fin h)) (sizes : Fin k →
   1 ≤ k ∧ (∀ i : Fin k, 0 < sizes i) ∧
     ∀ σ : Equiv.Perm (Fin k),
       H.HasPerfectOrderedTiling (orderedCompleteMultipartite (fun i ↦ sizes (σ i)))
+
 theorem isSimpleBottlegraph_def {h k : ℕ} (H : SimpleGraph (Fin h)) (sizes : Fin k → ℕ) :
     H.IsSimpleBottlegraph sizes =
       (1 ≤ k ∧ (∀ i : Fin k, 0 < sizes i) ∧
         ∀ σ : Equiv.Perm (Fin k),
           H.HasPerfectOrderedTiling (orderedCompleteMultipartite (fun i ↦ sizes (σ i)))) := rfl
+
 @[simp, grind =]
 theorem isSimpleBottlegraph_iff {h k : ℕ} {H : SimpleGraph (Fin h)} {sizes : Fin k → ℕ} :
     H.IsSimpleBottlegraph sizes ↔
@@ -530,6 +536,7 @@ bottlegraphs `B` of `H`. -/
 noncomputable def orderedCriticalChromaticNumber {h : ℕ} (H : SimpleGraph (Fin h)) : ℝ :=
   sInf {c : ℝ | ∃ (k : ℕ) (sizes : Fin k → ℕ), H.IsBottlegraph sizes ∧
     c = (completeMultipartiteGraph (fun i : Fin k ↦ Fin (sizes i))).criticalChromaticNumber}
+
 theorem orderedCriticalChromaticNumber_def {h : ℕ} (H : SimpleGraph (Fin h)) :
     H.orderedCriticalChromaticNumber =
       sInf {c : ℝ | ∃ (k : ℕ) (sizes : Fin k → ℕ), H.IsBottlegraph sizes ∧

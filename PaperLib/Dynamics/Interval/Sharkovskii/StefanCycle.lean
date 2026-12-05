@@ -166,18 +166,22 @@ private lemma stefan_minimalPeriod {f : α → α} {r : ℕ} {z : ℕ → α}
 
 private def stefanLeft {β : Type*} (z : ℕ → β) (m : ℕ) : β :=
   if m = 1 then z 0 else if m = 2 then z 2 else if m % 2 = 1 then z (m - 2) else z m
+
 private def stefanRight {β : Type*} (z : ℕ → β) (m : ℕ) : β :=
   if m = 1 then z 1 else if m = 2 then z 0 else if m % 2 = 1 then z m else z (m - 2)
 
 private lemma stefanLeft_odd {β : Type*} (z : ℕ → β) {k : ℕ} (hk : 1 ≤ k) :
     stefanLeft z (2 * k + 1) = z (2 * k - 1) := by
   unfold stefanLeft; split_ifs <;> first | omega | rfl
+
 private lemma stefanRight_odd {β : Type*} (z : ℕ → β) {k : ℕ} (hk : 1 ≤ k) :
     stefanRight z (2 * k + 1) = z (2 * k + 1) := by
   unfold stefanRight; split_ifs <;> first | omega | rfl
+
 private lemma stefanLeft_even {β : Type*} (z : ℕ → β) {k : ℕ} (hk : 2 ≤ k) :
     stefanLeft z (2 * k) = z (2 * k) := by
   unfold stefanLeft; split_ifs <;> first | omega | rfl
+
 private lemma stefanRight_even {β : Type*} (z : ℕ → β) {k : ℕ} (hk : 2 ≤ k) :
     stefanRight z (2 * k) = z (2 * k - 2) := by
   unfold stefanRight; split_ifs <;> first | omega | rfl
@@ -534,6 +538,7 @@ noncomputable def periodFourSharpnessMap : ℝ → ℝ :=
 
 lemma periodFourSharpnessMap_def : periodFourSharpnessMap =
   fun x : ℝ ↦ if x ≤ 1 then x + 2 else if x < 2 then 5 - 2 * x else 3 - x := rfl
+
 lemma periodFourSharpnessMap_apply (x : ℝ) :
     periodFourSharpnessMap x = if x ≤ 1 then x + 2 else if x < 2 then 5 - 2 * x else 3 - x := rfl
 
@@ -553,10 +558,13 @@ lemma periodFourSharpnessMap_apply (x : ℝ) :
 
 @[simp, grind =] lemma periodFourSharpnessMap_zero : periodFourSharpnessMap 0 = 2 := by
   rw [periodFourSharpnessMap_of_le_one (by norm_num)]; norm_num
+
 @[simp, grind =] lemma periodFourSharpnessMap_one : periodFourSharpnessMap 1 = 3 := by
   rw [periodFourSharpnessMap_of_le_one le_rfl]; norm_num
+
 @[simp, grind =] lemma periodFourSharpnessMap_two : periodFourSharpnessMap 2 = 1 := by
   rw [periodFourSharpnessMap_of_ge_two le_rfl]; norm_num
+
 @[simp, grind =] lemma periodFourSharpnessMap_three : periodFourSharpnessMap 3 = 0 := by
   rw [periodFourSharpnessMap_of_ge_two (by norm_num)]; norm_num
 

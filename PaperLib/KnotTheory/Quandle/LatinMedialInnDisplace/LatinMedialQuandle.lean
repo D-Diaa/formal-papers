@@ -574,6 +574,7 @@ variable {Q : Type*} {e : Q}
 
 /-- Extracting `.val` after `MedialAffineCarrier.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : Q) : (ofVal x : MedialAffineCarrier Q e).val = x := rfl
+
 /-- Wrapping `x.val` via `MedialAffineCarrier.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : MedialAffineCarrier Q e) : ofVal x.val = x := rfl
 
@@ -583,19 +584,26 @@ variable (Q e) in
 
 /-- Evaluation of `MedialAffineCarrier.equiv Q e`. -/
 @[simp] theorem equiv_apply (x : MedialAffineCarrier Q e) : equiv Q e x = x.val := rfl
+
 /-- Evaluation of `(MedialAffineCarrier.equiv Q e).symm`. -/
 @[simp] theorem equiv_symm_apply (x : Q) : (equiv Q e).symm x = ofVal x := rfl
 
 instance instNonempty : Nonempty (MedialAffineCarrier Q e) := ⟨ofVal e⟩
+
 instance instInhabited : Inhabited (MedialAffineCarrier Q e) := ⟨ofVal e⟩
+
 instance instSubsingleton [Subsingleton Q] : Subsingleton (MedialAffineCarrier Q e) :=
   (equiv Q e).injective.subsingleton
+
 instance instNontrivial [Nontrivial Q] : Nontrivial (MedialAffineCarrier Q e) :=
   (equiv Q e).symm.injective.nontrivial
+
 instance instFinite [Finite Q] : Finite (MedialAffineCarrier Q e) :=
   Finite.of_equiv Q (equiv Q e).symm
+
 instance instFintype [Fintype Q] : Fintype (MedialAffineCarrier Q e) :=
   Fintype.ofEquiv Q (equiv Q e).symm
+
 instance instDecidableEq [DecidableEq Q] : DecidableEq (MedialAffineCarrier Q e) :=
   (equiv Q e).decidableEq
 

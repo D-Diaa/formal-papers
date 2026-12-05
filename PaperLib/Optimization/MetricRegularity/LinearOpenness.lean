@@ -47,10 +47,14 @@ variable {X Y : Type*}
 
 /-- Image $F(S) = \bigcup_{x \in S} F(x)$ of `S : Set X` under `F : X → Set Y`. -/
 def image (F : X → Set Y) (S : Set X) : Set Y := ⋃ x ∈ S, F x
+
 lemma image_def (F : X → Set Y) (S : Set X) : image F S = ⋃ x ∈ S, F x := rfl
+
 @[simp, grind =] lemma mem_image_iff {F : X → Set Y} {S : Set X} {y : Y} :
     y ∈ image F S ↔ ∃ x ∈ S, y ∈ F x := by simp only [image_def, Set.mem_iUnion, exists_prop]
+
 @[simp, grind =] lemma image_empty (F : X → Set Y) : image F ∅ = ∅ := by ext y; simp
+
 @[simp, grind =] lemma image_singleton (F : X → Set Y) (x : X) : image F {x} = F x := by ext y; simp
 
 /-- Set-valued image is monotone with respect to subset inclusion. -/
@@ -64,9 +68,12 @@ lemma subset_image_closedBall_self [PseudoMetricSpace X] (F : X → Set Y) {x : 
 
 /-- Pointwise inverse $F^{-1}(y) = \{x \in X \mid y \in F(x)\}$ of `F : X → Set Y`. -/
 def inv (F : X → Set Y) : Y → Set X := fun y ↦ {x | y ∈ F x}
+
 lemma inv_def (F : X → Set Y) : inv F = fun y ↦ {x | y ∈ F x} := rfl
+
 @[simp, grind =] lemma mem_inv_iff {F : X → Set Y} {y : Y} {x : X} : x ∈ inv F y ↔ y ∈ F x :=
   Iff.rfl
+
 @[simp, grind =] lemma inv_inv (F : X → Set Y) : inv (inv F) = F := rfl
 
 /-- Pointwise inverse at `y` coincides with `preimage F {y}`. -/
@@ -79,10 +86,13 @@ lemma mem_image_iff_exists_mem_inv {F : X → Set Y} {S : Set X} {y : Y} :
 
 /-- Codomain restriction $F^V(x) = F(x) \cap V$ of `F : X → Set Y` to `V : Set Y`. -/
 def restrictCodomain (F : X → Set Y) (V : Set Y) : X → Set Y := fun x ↦ F x ∩ V
+
 lemma restrictCodomain_def (F : X → Set Y) (V : Set Y) :
     restrictCodomain F V = fun x ↦ F x ∩ V := rfl
+
 @[simp, grind =] lemma restrictCodomain_apply (F : X → Set Y) (V : Set Y) (x : X) :
     restrictCodomain F V x = F x ∩ V := rfl
+
 lemma mem_restrictCodomain_iff {F : X → Set Y} {V : Set Y} {x : X} {y : Y} :
     y ∈ restrictCodomain F V x ↔ y ∈ F x ∧ y ∈ V := Iff.rfl
 
@@ -108,12 +118,16 @@ lemma graph_restrictCodomain_inter_prod (F : X → Set Y) (U : Set X) (V : Set Y
 lemma inv_restrictCodomain (F : X → Set Y) (V : Set Y) (y : Y) [Decidable (y ∈ V)] :
     inv (restrictCodomain F V) y = if y ∈ V then inv F y else ∅ := by
   ext x; split_ifs with hy <;> simp [hy]
+
 lemma inv_restrictCodomain_of_mem {F : X → Set Y} {V : Set Y} {y : Y} (hy : y ∈ V) :
     inv (restrictCodomain F V) y = inv F y := by ext x; simp [hy]
+
 lemma inv_restrictCodomain_of_notMem {F : X → Set Y} {V : Set Y} {y : Y} (hy : y ∉ V) :
     inv (restrictCodomain F V) y = ∅ := by ext x; simp [hy]
+
 @[simp] lemma restrictCodomain_univ (F : X → Set Y) : restrictCodomain F Set.univ = F := by
   ext x y; simp
+
 @[simp] lemma restrictCodomain_idem (F : X → Set Y) (V : Set Y) :
     restrictCodomain (restrictCodomain F V) V = restrictCodomain F V := by ext x y; simp
 
@@ -149,10 +163,12 @@ def IsGammaLinearlyOpenAtRate (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set
     (r : ℝ) : Prop :=
   0 < r ∧ ∀ x ∈ U, ∀ v ∈ F x, ∀ t : ℝ, ENNReal.ofReal t < γ x →
     closedBall v (r * t) ∩ V ⊆ SetValuedMap.image F (closedBall x t)
+
 lemma isGammaLinearlyOpenAtRate_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y)
     (r : ℝ) : IsGammaLinearlyOpenAtRate γ F U V r =
       (0 < r ∧ ∀ x ∈ U, ∀ v ∈ F x, ∀ t : ℝ, ENNReal.ofReal t < γ x →
         closedBall v (r * t) ∩ V ⊆ SetValuedMap.image F (closedBall x t)) := rfl
+
 @[simp, grind =] lemma isGammaLinearlyOpenAtRate_iff {γ : X → ℝ≥0∞} {F : X → Set Y} {U : Set X}
     {V : Set Y} {r : ℝ} : IsGammaLinearlyOpenAtRate γ F U V r ↔
       0 < r ∧ ∀ x ∈ U, ∀ v ∈ F x, ∀ t : ℝ, ENNReal.ofReal t < γ x →
@@ -197,8 +213,10 @@ end
 `IsGammaLinearlyOpenAtRate γ F U V r`. -/
 def IsGammaLinearlyOpen (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   ∃ r : ℝ, IsGammaLinearlyOpenAtRate γ F U V r
+
 lemma isGammaLinearlyOpen_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsGammaLinearlyOpen γ F U V = ∃ r : ℝ, IsGammaLinearlyOpenAtRate γ F U V r := rfl
+
 @[simp, grind =] lemma isGammaLinearlyOpen_iff {γ : X → ℝ≥0∞} {F : X → Set Y} {U : Set X}
     {V : Set Y} : IsGammaLinearlyOpen γ F U V ↔ ∃ r : ℝ, IsGammaLinearlyOpenAtRate γ F U V r :=
   Iff.rfl
@@ -206,6 +224,7 @@ lemma isGammaLinearlyOpen_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set
 /-- Modulus of $\gamma$-surjection $\mathrm{sur}_\gamma F(U \mid V) \in [0, \infty]$. -/
 noncomputable def surModulus (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : ℝ≥0∞ :=
   sSup {q : ℝ≥0∞ | ∃ r : ℝ, IsGammaLinearlyOpenAtRate γ F U V r ∧ q = ENNReal.ofReal r}
+
 lemma surModulus_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     surModulus γ F U V =
       sSup {q : ℝ≥0∞ | ∃ r : ℝ, IsGammaLinearlyOpenAtRate γ F U V r ∧ q = ENNReal.ofReal r} := rfl
@@ -272,10 +291,12 @@ def IsGammaMetricallyRegularWithConstant (γ : X → ℝ≥0∞) (F : X → Set 
     (V : Set Y) (κ : ℝ) : Prop :=
   0 < κ ∧ ∀ x ∈ U, ∀ y ∈ V, ENNReal.ofReal κ * infEDist y (F x) < γ x →
     infEDist x (SetValuedMap.inv F y) ≤ ENNReal.ofReal κ * infEDist y (F x)
+
 lemma isGammaMetricallyRegularWithConstant_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X)
     (V : Set Y) (κ : ℝ) : IsGammaMetricallyRegularWithConstant γ F U V κ =
       (0 < κ ∧ ∀ x ∈ U, ∀ y ∈ V, ENNReal.ofReal κ * infEDist y (F x) < γ x →
         infEDist x (SetValuedMap.inv F y) ≤ ENNReal.ofReal κ * infEDist y (F x)) := rfl
+
 @[simp, grind =] lemma isGammaMetricallyRegularWithConstant_iff {γ : X → ℝ≥0∞} {F : X → Set Y}
     {U : Set X} {V : Set Y} {κ : ℝ} : IsGammaMetricallyRegularWithConstant γ F U V κ ↔
       0 < κ ∧ ∀ x ∈ U, ∀ y ∈ V, ENNReal.ofReal κ * infEDist y (F x) < γ x →
@@ -314,9 +335,11 @@ end
 /-- `F` is $\gamma$-metrically regular on `(U, V)` if some `κ : ℝ` witnesses regularity. -/
 def IsGammaMetricallyRegular (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   ∃ κ : ℝ, IsGammaMetricallyRegularWithConstant γ F U V κ
+
 lemma isGammaMetricallyRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsGammaMetricallyRegular γ F U V =
       ∃ κ : ℝ, IsGammaMetricallyRegularWithConstant γ F U V κ := rfl
+
 @[simp, grind =] lemma isGammaMetricallyRegular_iff {γ : X → ℝ≥0∞} {F : X → Set Y} {U : Set X}
     {V : Set Y} : IsGammaMetricallyRegular γ F U V ↔
       ∃ κ : ℝ, IsGammaMetricallyRegularWithConstant γ F U V κ := Iff.rfl
@@ -324,6 +347,7 @@ lemma isGammaMetricallyRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U 
 /-- Modulus of $\gamma$-metric regularity $\mathrm{reg}_\gamma F(U \mid V) \in [0, \infty]$. -/
 noncomputable def regModulus (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : ℝ≥0∞ :=
   sInf {q : ℝ≥0∞ | ∃ κ : ℝ, IsGammaMetricallyRegularWithConstant γ F U V κ ∧ q = ENNReal.ofReal κ}
+
 lemma regModulus_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     regModulus γ F U V = sInf {q : ℝ≥0∞ |
       ∃ κ : ℝ, IsGammaMetricallyRegularWithConstant γ F U V κ ∧ q = ENNReal.ofReal κ} := rfl
@@ -357,23 +381,30 @@ section MulWithZeroTopOne
 noncomputable def mulWithZeroTopOne (a b : ℝ≥0∞) : ℝ≥0∞ := by
   classical
   exact if (a = 0 ∧ b = ⊤) ∨ (a = ⊤ ∧ b = 0) then 1 else a * b
+
 lemma mulWithZeroTopOne_def (a b : ℝ≥0∞) : mulWithZeroTopOne a b = by
     classical
     exact if (a = 0 ∧ b = ⊤) ∨ (a = ⊤ ∧ b = 0) then 1 else a * b := rfl
+
 @[simp] lemma mulWithZeroTopOne_zero_top : mulWithZeroTopOne 0 ⊤ = 1 := by
   rw [mulWithZeroTopOne_def]; simp
+
 @[simp] lemma mulWithZeroTopOne_top_zero : mulWithZeroTopOne ⊤ 0 = 1 := by
   rw [mulWithZeroTopOne_def]; simp
+
 @[simp] lemma mulWithZeroTopOne_zero_zero : mulWithZeroTopOne 0 0 = 0 := by
   rw [mulWithZeroTopOne_def]; simp
+
 @[simp] lemma mulWithZeroTopOne_top_top : mulWithZeroTopOne ⊤ ⊤ = ⊤ := by
   rw [mulWithZeroTopOne_def]; simp
 
 lemma mulWithZeroTopOne_eq_mul {a b : ℝ≥0∞} (h1 : ¬ (a = 0 ∧ b = ⊤))
     (h2 : ¬ (a = ⊤ ∧ b = 0)) : mulWithZeroTopOne a b = a * b := by
   rw [mulWithZeroTopOne_def]; simp [h1, h2]
+
 @[simp] lemma mulWithZeroTopOne_one_left (b : ℝ≥0∞) : mulWithZeroTopOne 1 b = b := by
   rw [mulWithZeroTopOne_eq_mul (by simp) (by simp), one_mul]
+
 @[simp] lemma mulWithZeroTopOne_one_right (a : ℝ≥0∞) : mulWithZeroTopOne a 1 = a := by
   rw [mulWithZeroTopOne_eq_mul (by simp) (by simp), mul_one]
 
@@ -509,9 +540,11 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 $\gamma$-linearly open and $\gamma$-metrically regular on `(U, V)`. -/
 def IsGammaRegular (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsGammaLinearlyOpen γ F U V ∧ IsGammaMetricallyRegular γ F U V
+
 lemma isGammaRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsGammaRegular γ F U V = (IsGammaLinearlyOpen γ F U V ∧ IsGammaMetricallyRegular γ F U V) :=
   rfl
+
 @[simp, grind =] lemma isGammaRegular_iff {γ : X → ℝ≥0∞} {F : X → Set Y} {U : Set X} {V : Set Y} :
     IsGammaRegular γ F U V ↔ IsGammaLinearlyOpen γ F U V ∧ IsGammaMetricallyRegular γ F U V :=
   Iff.rfl
@@ -551,7 +584,9 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The Milyutin boundary radius $m_U(x) := \mathrm{infEDist}(x, U^c) \in [0, \infty]$. -/
 noncomputable def milyutinRadius (U : Set X) (x : X) : ℝ≥0∞ := infEDist x Uᶜ
+
 lemma milyutinRadius_def (U : Set X) (x : X) : milyutinRadius U x = infEDist x Uᶜ := rfl
+
 @[simp] lemma milyutinRadius_univ (x : X) : milyutinRadius (univ : Set X) x = ⊤ := by
   simp [milyutinRadius]
 
@@ -596,9 +631,11 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- Milyutin linear openness at rate `r` on `(U, V)`. -/
 def IsMilyutinLinearlyOpenAtRate (F : X → Set Y) (U : Set X) (V : Set Y) (r : ℝ) : Prop :=
   IsGammaLinearlyOpenAtRate (milyutinRadius U) F U V r
+
 lemma isMilyutinLinearlyOpenAtRate_def (F : X → Set Y) (U : Set X) (V : Set Y) (r : ℝ) :
     IsMilyutinLinearlyOpenAtRate F U V r =
       IsGammaLinearlyOpenAtRate (milyutinRadius U) F U V r := rfl
+
 @[simp, grind =] lemma isMilyutinLinearlyOpenAtRate_iff {F : X → Set Y} {U : Set X} {V : Set Y}
     {r : ℝ} : IsMilyutinLinearlyOpenAtRate F U V r ↔
       IsGammaLinearlyOpenAtRate (milyutinRadius U) F U V r := Iff.rfl
@@ -606,16 +643,20 @@ lemma isMilyutinLinearlyOpenAtRate_def (F : X → Set Y) (U : Set X) (V : Set Y)
 /-- Milyutin linear openness on `(U, V)`. -/
 def IsMilyutinLinearlyOpen (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsGammaLinearlyOpen (milyutinRadius U) F U V
+
 lemma isMilyutinLinearlyOpen_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsMilyutinLinearlyOpen F U V = IsGammaLinearlyOpen (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma isMilyutinLinearlyOpen_iff {F : X → Set Y} {U : Set X} {V : Set Y} :
     IsMilyutinLinearlyOpen F U V ↔ IsGammaLinearlyOpen (milyutinRadius U) F U V := Iff.rfl
 
 /-- Milyutin metric regularity on `(U, V)`. -/
 def IsMilyutinMetricallyRegular (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsGammaMetricallyRegular (milyutinRadius U) F U V
+
 lemma isMilyutinMetricallyRegular_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsMilyutinMetricallyRegular F U V = IsGammaMetricallyRegular (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma isMilyutinMetricallyRegular_iff {F : X → Set Y} {U : Set X} {V : Set Y} :
     IsMilyutinMetricallyRegular F U V ↔
       IsGammaMetricallyRegular (milyutinRadius U) F U V := Iff.rfl
@@ -623,24 +664,30 @@ lemma isMilyutinMetricallyRegular_def (F : X → Set Y) (U : Set X) (V : Set Y) 
 /-- Milyutin regularity on `(U, V)`. -/
 def IsMilyutinRegular (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsGammaRegular (milyutinRadius U) F U V
+
 lemma isMilyutinRegular_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsMilyutinRegular F U V = IsGammaRegular (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma isMilyutinRegular_iff {F : X → Set Y} {U : Set X} {V : Set Y} :
     IsMilyutinRegular F U V ↔ IsGammaRegular (milyutinRadius U) F U V := Iff.rfl
 
 /-- Milyutin surjection modulus $\mathrm{sur}_m F(U \mid V)$. -/
 noncomputable def milyutinSurModulus (F : X → Set Y) (U : Set X) (V : Set Y) : ℝ≥0∞ :=
   surModulus (milyutinRadius U) F U V
+
 lemma milyutinSurModulus_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     milyutinSurModulus F U V = surModulus (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma milyutinSurModulus_eq (F : X → Set Y) (U : Set X) (V : Set Y) :
     milyutinSurModulus F U V = surModulus (milyutinRadius U) F U V := rfl
 
 /-- Milyutin metric regularity modulus $\mathrm{reg}_m F(U \mid V)$. -/
 noncomputable def milyutinRegModulus (F : X → Set Y) (U : Set X) (V : Set Y) : ℝ≥0∞ :=
   regModulus (milyutinRadius U) F U V
+
 lemma milyutinRegModulus_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     milyutinRegModulus F U V = regModulus (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma milyutinRegModulus_eq (F : X → Set Y) (U : Set X) (V : Set Y) :
     milyutinRegModulus F U V = regModulus (milyutinRadius U) F U V := rfl
 
@@ -721,9 +768,11 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- Restricted $\gamma$-linear openness at rate `r` on `(U, V)`. -/
 def IsRestrictedGammaLinearlyOpenAtRate (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y)
     (r : ℝ) : Prop := IsGammaLinearlyOpenAtRate γ (restrictCodomain F V) U V r
+
 lemma isRestrictedGammaLinearlyOpenAtRate_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X)
     (V : Set Y) (r : ℝ) : IsRestrictedGammaLinearlyOpenAtRate γ F U V r =
       IsGammaLinearlyOpenAtRate γ (restrictCodomain F V) U V r := rfl
+
 @[simp, grind =] lemma isRestrictedGammaLinearlyOpenAtRate_iff {γ : X → ℝ≥0∞} {F : X → Set Y}
     {U : Set X} {V : Set Y} {r : ℝ} : IsRestrictedGammaLinearlyOpenAtRate γ F U V r ↔
       0 < r ∧ ∀ x ∈ U, ∀ v ∈ F x ∩ V, ∀ t : ℝ, ENNReal.ofReal t < γ x →
@@ -736,9 +785,11 @@ lemma isRestrictedGammaLinearlyOpenAtRate_def (γ : X → ℝ≥0∞) (F : X →
 /-- Restricted $\gamma$-linear openness on `(U, V)`. -/
 def IsRestrictedGammaLinearlyOpen (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     Prop := IsGammaLinearlyOpen γ (restrictCodomain F V) U V
+
 lemma isRestrictedGammaLinearlyOpen_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsRestrictedGammaLinearlyOpen γ F U V =
       IsGammaLinearlyOpen γ (restrictCodomain F V) U V := rfl
+
 @[simp, grind =] lemma isRestrictedGammaLinearlyOpen_iff {γ : X → ℝ≥0∞} {F : X → Set Y}
     {U : Set X} {V : Set Y} : IsRestrictedGammaLinearlyOpen γ F U V ↔
       ∃ r : ℝ, IsRestrictedGammaLinearlyOpenAtRate γ F U V r := Iff.rfl
@@ -746,9 +797,11 @@ lemma isRestrictedGammaLinearlyOpen_def (γ : X → ℝ≥0∞) (F : X → Set Y
 /-- Restricted $\gamma$-metric regularity on `(U, V)`. -/
 def IsRestrictedGammaMetricallyRegular (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     Prop := IsGammaMetricallyRegular γ (restrictCodomain F V) U V
+
 lemma isRestrictedGammaMetricallyRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X)
     (V : Set Y) : IsRestrictedGammaMetricallyRegular γ F U V =
       IsGammaMetricallyRegular γ (restrictCodomain F V) U V := rfl
+
 @[simp, grind =] lemma isRestrictedGammaMetricallyRegular_iff {γ : X → ℝ≥0∞} {F : X → Set Y}
     {U : Set X} {V : Set Y} : IsRestrictedGammaMetricallyRegular γ F U V ↔
       IsGammaMetricallyRegular γ (restrictCodomain F V) U V := Iff.rfl
@@ -756,8 +809,10 @@ lemma isRestrictedGammaMetricallyRegular_def (γ : X → ℝ≥0∞) (F : X → 
 /-- Restricted $\gamma$-regularity on `(U, V)`. -/
 def IsRestrictedGammaRegular (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsGammaRegular γ (restrictCodomain F V) U V
+
 lemma isRestrictedGammaRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsRestrictedGammaRegular γ F U V = IsGammaRegular γ (restrictCodomain F V) U V := rfl
+
 @[simp, grind =] lemma isRestrictedGammaRegular_iff {γ : X → ℝ≥0∞} {F : X → Set Y} {U : Set X}
     {V : Set Y} : IsRestrictedGammaRegular γ F U V ↔
       IsRestrictedGammaLinearlyOpen γ F U V ∧ IsRestrictedGammaMetricallyRegular γ F U V := Iff.rfl
@@ -765,16 +820,20 @@ lemma isRestrictedGammaRegular_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U 
 /-- Restricted $\gamma$-surjection modulus $\mathrm{sur}_\gamma F^V(U \mid V)$. -/
 noncomputable def restrictedSurModulus (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     ℝ≥0∞ := surModulus γ (restrictCodomain F V) U V
+
 lemma restrictedSurModulus_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedSurModulus γ F U V = surModulus γ (restrictCodomain F V) U V := rfl
+
 @[simp, grind =] lemma restrictedSurModulus_eq (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X)
     (V : Set Y) : restrictedSurModulus γ F U V = surModulus γ (restrictCodomain F V) U V := rfl
 
 /-- Restricted $\gamma$-metric regularity modulus $\mathrm{reg}_\gamma F^V(U \mid V)$. -/
 noncomputable def restrictedRegModulus (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     ℝ≥0∞ := regModulus γ (restrictCodomain F V) U V
+
 lemma restrictedRegModulus_def (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedRegModulus γ F U V = regModulus γ (restrictCodomain F V) U V := rfl
+
 @[simp, grind =] lemma restrictedRegModulus_eq (γ : X → ℝ≥0∞) (F : X → Set Y) (U : Set X)
     (V : Set Y) : restrictedRegModulus γ F U V = regModulus γ (restrictCodomain F V) U V := rfl
 
@@ -847,9 +906,11 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- Restricted Milyutin linear openness at rate `r` on `(U, V)`. -/
 def IsRestrictedMilyutinLinearlyOpenAtRate (F : X → Set Y) (U : Set X) (V : Set Y) (r : ℝ) :
     Prop := IsRestrictedGammaLinearlyOpenAtRate (milyutinRadius U) F U V r
+
 lemma isRestrictedMilyutinLinearlyOpenAtRate_def (F : X → Set Y) (U : Set X) (V : Set Y)
     (r : ℝ) : IsRestrictedMilyutinLinearlyOpenAtRate F U V r =
       IsRestrictedGammaLinearlyOpenAtRate (milyutinRadius U) F U V r := rfl
+
 @[simp, grind =] lemma isRestrictedMilyutinLinearlyOpenAtRate_iff {F : X → Set Y} {U : Set X}
     {V : Set Y} {r : ℝ} : IsRestrictedMilyutinLinearlyOpenAtRate F U V r ↔
       IsRestrictedGammaLinearlyOpenAtRate (milyutinRadius U) F U V r := Iff.rfl
@@ -857,8 +918,10 @@ lemma isRestrictedMilyutinLinearlyOpenAtRate_def (F : X → Set Y) (U : Set X) (
 /-- Restricted Milyutin regularity on `(U, V)`. -/
 def IsRestrictedMilyutinRegular (F : X → Set Y) (U : Set X) (V : Set Y) : Prop :=
   IsRestrictedGammaRegular (milyutinRadius U) F U V
+
 lemma isRestrictedMilyutinRegular_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     IsRestrictedMilyutinRegular F U V = IsRestrictedGammaRegular (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma isRestrictedMilyutinRegular_iff {F : X → Set Y} {U : Set X} {V : Set Y} :
     IsRestrictedMilyutinRegular F U V ↔
       IsRestrictedGammaRegular (milyutinRadius U) F U V := Iff.rfl
@@ -866,16 +929,20 @@ lemma isRestrictedMilyutinRegular_def (F : X → Set Y) (U : Set X) (V : Set Y) 
 /-- Restricted Milyutin surjection modulus $\mathrm{sur}_m F^V(U \mid V)$. -/
 noncomputable def restrictedMilyutinSurModulus (F : X → Set Y) (U : Set X) (V : Set Y) :
     ℝ≥0∞ := restrictedSurModulus (milyutinRadius U) F U V
+
 lemma restrictedMilyutinSurModulus_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedMilyutinSurModulus F U V = restrictedSurModulus (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma restrictedMilyutinSurModulus_eq (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedMilyutinSurModulus F U V = restrictedSurModulus (milyutinRadius U) F U V := rfl
 
 /-- Restricted Milyutin metric regularity modulus $\mathrm{reg}_m F^V(U \mid V)$. -/
 noncomputable def restrictedMilyutinRegModulus (F : X → Set Y) (U : Set X) (V : Set Y) :
     ℝ≥0∞ := restrictedRegModulus (milyutinRadius U) F U V
+
 lemma restrictedMilyutinRegModulus_def (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedMilyutinRegModulus F U V = restrictedRegModulus (milyutinRadius U) F U V := rfl
+
 @[simp, grind =] lemma restrictedMilyutinRegModulus_eq (F : X → Set Y) (U : Set X) (V : Set Y) :
     restrictedMilyutinRegModulus F U V = restrictedRegModulus (milyutinRadius U) F U V := rfl
 

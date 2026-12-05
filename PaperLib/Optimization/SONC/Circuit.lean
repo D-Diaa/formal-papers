@@ -803,6 +803,7 @@ theorem subset_soncCone {f : MvPolynomial σ ℝ} (hf : IsNonnegCircuit f) : f �
   AddSubmonoid.subset_closure hf
 
 @[simp] theorem zero_mem_soncCone : (0 : MvPolynomial σ ℝ) ∈ soncCone σ := AddSubmonoid.zero_mem _
+
 theorem soncCone_pointed : (soncCone σ).Pointed := zero_mem_soncCone
 
 theorem soncCone_smul_mem {r : ℝ} (hr : 0 ≤ r) {f : MvPolynomial σ ℝ} (hf : f ∈ soncCone σ) :

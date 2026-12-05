@@ -565,22 +565,28 @@ variable {α : Type u} {γ : Type*}
 
 /-- The 0-based position fiber `{k : ℕ | w k = c}` of a letter `c : α` in `w : ℕ → α`. -/
 def fiberPos₀ (w : ℕ → α) (c : α) : Set ℕ := {k : ℕ | w k = c}
+
 /-- Definitional unfolding of `fiberPos₀`. -/
 lemma fiberPos₀_def (w : ℕ → α) (c : α) : fiberPos₀ w c = {k : ℕ | w k = c} := by rfl
+
 /-- Membership in `fiberPos₀ w c`: `k ∈ fiberPos₀ w c` iff `w k = c`. -/
 @[simp, grind =] lemma mem_fiberPos₀ {w : ℕ → α} {c : α} {k : ℕ} :
     k ∈ fiberPos₀ w c ↔ w k = c := Iff.rfl
 
 /-- The 1-based position fiber `{k : ℕ | 1 ≤ k ∧ w (k - 1) = c}` of `c : α` in `w : ℕ → α`. -/
 def fiberPos₁ (w : ℕ → α) (c : α) : Set ℕ := {k : ℕ | 1 ≤ k ∧ w (k - 1) = c}
+
 /-- Definitional unfolding of `fiberPos₁`. -/
 lemma fiberPos₁_def (w : ℕ → α) (c : α) :
     fiberPos₁ w c = {k : ℕ | 1 ≤ k ∧ w (k - 1) = c} := by rfl
+
 /-- Membership in `fiberPos₁ w c`: `k ∈ fiberPos₁ w c` iff `1 ≤ k` and `w (k - 1) = c`. -/
 @[simp, grind =] lemma mem_fiberPos₁ {w : ℕ → α} {c : α} {k : ℕ} :
     k ∈ fiberPos₁ w c ↔ 1 ≤ k ∧ w (k - 1) = c := Iff.rfl
+
 /-- `0` never belongs to the 1-based position fiber `fiberPos₁ w c`. -/
 lemma zero_notMem_fiberPos₁ (w : ℕ → α) (c : α) : 0 ∉ fiberPos₁ w c := by simp
+
 /-- Shifted membership in `fiberPos₁ w c`: `k + 1 ∈ fiberPos₁ w c` iff `w k = c`. -/
 lemma succ_mem_fiberPos₁ (w : ℕ → α) (c : α) (k : ℕ) :
     k + 1 ∈ fiberPos₁ w c ↔ w k = c := by
@@ -589,20 +595,26 @@ lemma succ_mem_fiberPos₁ (w : ℕ → α) (c : α) (k : ℕ) :
 /-- The 0-based antidiagonal word `[M 0 (n - 1), ..., M (n - 1) 0]` of length `n` along
 `i + j = n - 1` on a 2D array `M : ℕ → ℕ → γ`. -/
 def diagWord₀ (M : ℕ → ℕ → γ) (n : ℕ) : List γ := (range n).map (fun i ↦ M i (n - 1 - i))
+
 /-- Definitional unfolding of `diagWord₀`. -/
 lemma diagWord₀_def (M : ℕ → ℕ → γ) (n : ℕ) :
     diagWord₀ M n = (range n).map (fun i ↦ M i (n - 1 - i)) := by rfl
+
 /-- The 0-based antidiagonal word of length `0` is empty. -/
 @[simp, grind =] lemma diagWord₀_zero (M : ℕ → ℕ → γ) : diagWord₀ M 0 = [] := by rfl
+
 /-- The 0-based antidiagonal word of length `1` is `[M 0 0]`. -/
 @[simp, grind =] lemma diagWord₀_one (M : ℕ → ℕ → γ) : diagWord₀ M 1 = [M 0 0] := by rfl
+
 /-- The 0-based antidiagonal word `diagWord₀ M n` has length `n`. -/
 @[simp, grind =] lemma length_diagWord₀ (M : ℕ → ℕ → γ) (n : ℕ) :
     (diagWord₀ M n).length = n := by simp only [diagWord₀_def, length_map, length_range]
+
 /-- Indexing into `diagWord₀ M n` gives `M i (n - 1 - i)`. -/
 @[simp, grind =] lemma getElem_diagWord₀ (M : ℕ → ℕ → γ) (n i : ℕ)
     (hi : i < (diagWord₀ M n).length) : (diagWord₀ M n)[i] = M i (n - 1 - i) := by
   simp only [diagWord₀_def, getElem_map, getElem_range]
+
 /-- Membership in `diagWord₀ M n`: `z` occurs iff `∃ i < n, M i (n - 1 - i) = z`. -/
 @[simp, grind =] lemma mem_diagWord₀ {M : ℕ → ℕ → γ} {n : ℕ} {z : γ} :
     z ∈ diagWord₀ M n ↔ ∃ i < n, M i (n - 1 - i) = z := by
@@ -611,25 +623,32 @@ lemma diagWord₀_def (M : ℕ → ℕ → γ) (n : ℕ) :
 /-- The 1-based antidiagonal word `[M 0 (n - 2), ..., M (n - 2) 0]` of length `n - 1` along
 `(i + 1) + (j + 1) = n` on a 2D array `M : ℕ → ℕ → γ`. -/
 def diagWord₁ (M : ℕ → ℕ → γ) (n : ℕ) : List γ := (range (n - 1)).map (fun i ↦ M i (n - 2 - i))
+
 /-- Definitional unfolding of `diagWord₁`. -/
 lemma diagWord₁_def (M : ℕ → ℕ → γ) (n : ℕ) :
     diagWord₁ M n = (range (n - 1)).map (fun i ↦ M i (n - 2 - i)) := by rfl
+
 /-- Relating 1-based and 0-based diagonals: `diagWord₁ M n = diagWord₀ M (n - 1)`. -/
 lemma diagWord₁_eq_diagWord₀ (M : ℕ → ℕ → γ) (n : ℕ) :
     diagWord₁ M n = diagWord₀ M (n - 1) := by
   simp only [diagWord₁_def, diagWord₀_def]
   exact List.map_congr_left fun i _ ↦ by rw [show n - 1 - 1 - i = n - 2 - i by omega]
+
 /-- The 1-based antidiagonal word at sum `0` is empty. -/
 @[simp, grind =] lemma diagWord₁_zero (M : ℕ → ℕ → γ) : diagWord₁ M 0 = [] := by rfl
+
 /-- The 1-based antidiagonal word at sum `1` is empty. -/
 @[simp, grind =] lemma diagWord₁_one (M : ℕ → ℕ → γ) : diagWord₁ M 1 = [] := by rfl
+
 /-- The 1-based antidiagonal word `diagWord₁ M n` has length `n - 1`. -/
 @[simp, grind =] lemma length_diagWord₁ (M : ℕ → ℕ → γ) (n : ℕ) :
     (diagWord₁ M n).length = n - 1 := by simp only [diagWord₁_def, length_map, length_range]
+
 /-- Indexing into `diagWord₁ M n` gives `M i (n - 2 - i)`. -/
 @[simp, grind =] lemma getElem_diagWord₁ (M : ℕ → ℕ → γ) (n i : ℕ)
     (hi : i < (diagWord₁ M n).length) : (diagWord₁ M n)[i] = M i (n - 2 - i) := by
   simp only [diagWord₁_def, getElem_map, getElem_range]
+
 /-- Membership in `diagWord₁ M n`: `z` occurs iff `∃ i < n - 1, M i (n - 2 - i) = z`. -/
 @[simp, grind =] lemma mem_diagWord₁ {M : ℕ → ℕ → γ} {n : ℕ} {z : γ} :
     z ∈ diagWord₁ M n ↔ ∃ i < n - 1, M i (n - 2 - i) = z := by

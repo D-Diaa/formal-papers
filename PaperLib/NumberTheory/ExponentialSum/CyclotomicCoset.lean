@@ -956,7 +956,9 @@ end BurattiPasotti
 section Witnesses
 
 local instance instFactPrimeTwoCoset : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 local instance instFactPrimeFiveCoset : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeThirteenCoset : Fact (Nat.Prime 13) := ⟨by decide⟩
 
 private lemma isPrimitiveRoot_zmod_two_of_pow {p : ℕ} [Fact p.Prime] (hp : 0 < p - 1)

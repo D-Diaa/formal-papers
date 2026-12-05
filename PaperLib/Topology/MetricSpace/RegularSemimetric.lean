@@ -81,16 +81,22 @@ theorem isSemimetric_iff {c : X → X → ℝ} :
       (∀ x y, 0 ≤ c x y) ∧ (∀ x y, c x y = 0 ↔ x = y) ∧ ∀ x y, c x y = c y x := by rfl
 
 lemma IsSemimetric.nonneg {c : X → X → ℝ} (hc : IsSemimetric c) (x y : X) : 0 ≤ c x y := hc.1 x y
+
 lemma IsSemimetric.eq_zero_iff {c : X → X → ℝ} (hc : IsSemimetric c) {x y : X} :
     c x y = 0 ↔ x = y := hc.2.1 x y
+
 lemma IsSemimetric.self {c : X → X → ℝ} (hc : IsSemimetric c) (x : X) : c x x = 0 :=
   hc.eq_zero_iff.mpr rfl
+
 lemma IsSemimetric.eq_of_eq_zero {c : X → X → ℝ} (hc : IsSemimetric c) {x y : X}
     (h : c x y = 0) : x = y := hc.eq_zero_iff.mp h
+
 lemma IsSemimetric.comm {c : X → X → ℝ} (hc : IsSemimetric c) (x y : X) : c x y = c y x :=
   hc.2.2 x y
+
 lemma IsSemimetric.pos_of_ne {c : X → X → ℝ} (hc : IsSemimetric c) {x y : X} (hne : x ≠ y) :
     0 < c x y := lt_of_le_of_ne (hc.nonneg x y) fun h ↦ hne (hc.eq_of_eq_zero h.symm)
+
 lemma IsSemimetric.pos_iff {c : X → X → ℝ} (hc : IsSemimetric c) {x y : X} :
     0 < c x y ↔ x ≠ y := ⟨fun h hxy ↦ by subst hxy; exact h.ne' (hc.self x), hc.pos_of_ne⟩
 
@@ -131,8 +137,10 @@ theorem isRegularSemimetric_iff {c : X → X → ℝ} :
 
 lemma IsRegularSemimetric.isSemimetric {c : X → X → ℝ} (hc : IsRegularSemimetric c) :
     IsSemimetric c := hc.1
+
 lemma IsRegularSemimetric.exists_lt {c : X → X → ℝ} (hc : IsRegularSemimetric c) {ε : ℝ}
     (hε : 0 < ε) : ∃ δ > 0, ∀ x y z : X, c x y < δ → c y z < δ → c x z < ε := hc.2 ε hε
+
 lemma IsRegularSemimetric.exists_le {c : X → X → ℝ} (hc : IsRegularSemimetric c) {ε : ℝ}
     (hε : 0 < ε) : ∃ δ > 0, ∀ x y z : X, c x y ≤ δ → c y z ≤ δ → c x z < ε := by
   obtain ⟨δ, hδ, htri⟩ := hc.exists_lt hε
@@ -531,10 +539,13 @@ private noncomputable def regularScaleAux {c : X → X → ℝ} (hc : IsRegularS
 
 private noncomputable def regularScale {c : X → X → ℝ} (hc : IsRegularSemimetric c) (n : ℕ) : ℝ :=
   (regularScaleAux hc n).1
+
 private lemma regularScale_pos {c : X → X → ℝ} (hc : IsRegularSemimetric c) (n : ℕ) :
     0 < regularScale hc n := (regularScaleAux hc n).2
+
 private lemma regularScale_succ_le_half {c : X → X → ℝ} (hc : IsRegularSemimetric c) (n : ℕ) :
     regularScale hc (n + 1) ≤ regularScale hc n / 2 := min_le_right _ _
+
 private lemma regularScale_anti {c : X → X → ℝ} (hc : IsRegularSemimetric c) :
     Antitone (regularScale hc) :=
   antitone_nat_of_succ_le fun n ↦
@@ -833,6 +844,7 @@ def sqSemimetric (x y : ℝ) : ℝ := (x - y) ^ 2
 
 /-- Equational unfolding of `Metric.sqSemimetric`. -/
 theorem sqSemimetric_def (x y : ℝ) : sqSemimetric x y = (x - y) ^ 2 := by rfl
+
 @[simp, grind =] theorem sqSemimetric_apply (x y : ℝ) : sqSemimetric x y = (x - y) ^ 2 := by rfl
 
 /-- `Metric.sqSemimetric` is a semimetric on $\mathbb{R}$. -/
@@ -943,6 +955,7 @@ noncomputable def jumpSemimetric (x y : ℝ) : ℝ :=
 /-- Equational unfolding of `Metric.jumpSemimetric`. -/
 theorem jumpSemimetric_def (x y : ℝ) :
     jumpSemimetric x y = if |x - y| < 1 then |x - y| else 2 + |x - y| := by rfl
+
 @[simp, grind =] theorem jumpSemimetric_apply (x y : ℝ) :
     jumpSemimetric x y = if |x - y| < 1 then |x - y| else 2 + |x - y| := by rfl
 

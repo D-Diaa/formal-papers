@@ -119,34 +119,43 @@ variable {M : ∀ {a b : List Bool}, OrientedTangle a b → OrientedTangle a b �
 
 private theorem qmk_comp {a b c : List Bool} (f : OrientedTangle a b) (g : OrientedTangle b c) :
     qmk (M := M) (f ∘ₜ g) = qmk f ∘q qmk g := rfl
+
 private theorem qmk_tensor {a b c d : List Bool} (f : OrientedTangle a b)
     (g : OrientedTangle c d) : qmk (M := M) (f ⊗ₜ g) = qmk f ⊗q qmk g := rfl
+
 private theorem qcomp_assoc {a b b' c c' d : List Bool}
     (f : TQ M a b) (g : TQ M b' c) (h : TQ M c' d) {hb : b = b'} {hc : c = c'} :
     qseq (qseq f g hb) h hc = qseq f (qseq g h hc) hb := by
   subst hb; subst hc
   induction f using Quotient.ind; induction g using Quotient.ind; induction h using Quotient.ind
   exact qmk_sound (.iso (.comp_assoc _ _ _))
+
 private theorem qid_comp {a b : List Bool} (f : TQ M a b) : qmk (M := M) (.id a) ∘q f = f := by
   induction f using Quotient.ind; exact qmk_sound (.iso (.id_comp _))
+
 private theorem qcomp_id {a b : List Bool} (f : TQ M a b) : f ∘q qmk (M := M) (.id b) = f := by
   induction f using Quotient.ind; exact qmk_sound (.iso (.comp_id _))
+
 private theorem qtensor_id (a b : List Bool) :
     qmk (M := M) (.id a) ⊗q qmk (.id b) = qmk (.id (a ++ b)) :=
   qmk_sound (.iso (.tensor_id a b))
+
 private theorem qinterchange {a₁ a₂ a₃ c₁ c₂ c₃ : List Bool}
     (f₁ : TQ M a₁ a₂) (f₂ : TQ M a₂ a₃) (g₁ : TQ M c₁ c₂) (g₂ : TQ M c₂ c₃) :
     (f₁ ⊗q g₁) ∘q (f₂ ⊗q g₂) = (f₁ ∘q f₂) ⊗q (g₁ ∘q g₂) := by
   induction f₁ using Quotient.ind; induction f₂ using Quotient.ind
   induction g₁ using Quotient.ind; induction g₂ using Quotient.ind
   exact qmk_sound (.iso (.interchange _ _ _ _))
+
 private theorem qslide {a b c d : List Bool} (f : TQ M a b) (g : TQ M c d) :
     (f ⊗q qmk (.id c)) ∘q (qmk (.id b) ⊗q g) = (qmk (.id a) ⊗q g) ∘q (f ⊗q qmk (.id d)) := by
   induction f using Quotient.ind; induction g using Quotient.ind
   exact qmk_sound (.slide_left_right _ _)
+
 private theorem qmk_tangleCast {a a' b b' : List Bool} (ha : a = a') (hb : b = b')
     (f : OrientedTangle a b) : qmk (M := M) (tangleCast ha hb f) = qcast ha hb (qmk f) := by
   subst ha; subst hb; rw [tangleCast_rfl]; rfl
+
 private theorem qtensor_assoc {a b c d e k : List Bool}
     (f : TQ M a b) (g : TQ M c d) (h : TQ M e k) :
     (f ⊗q g) ⊗q h =
@@ -155,54 +164,67 @@ private theorem qtensor_assoc {a b c d e k : List Bool}
   rename_i f g h
   have h0 := qmk_sound (TangleCongr.iso (M := M) (.tensor_assoc f g h))
   rwa [qmk_tangleCast] at h0
+
 private theorem qta1 {x y : Bool} {c d e k : List Bool}
     (f : TQ M [x] [y]) (g : TQ M c d) (h : TQ M e k) : (f ⊗q g) ⊗q h = f ⊗q (g ⊗q h) := by
   simpa [qcast_eq_self] using qtensor_assoc f g h
+
 private theorem qta2 {x₁ x₂ y₁ y₂ : Bool} {c d e k : List Bool}
     (f : TQ M [x₁, x₂] [y₁, y₂]) (g : TQ M c d) (h : TQ M e k) :
     (f ⊗q g) ⊗q h = f ⊗q (g ⊗q h) := by simpa [qcast_eq_self] using qtensor_assoc f g h
+
 private theorem qta3 {x₁ x₂ x₃ y₁ y₂ y₃ : Bool} {c d e k : List Bool}
     (f : TQ M [x₁, x₂, x₃] [y₁, y₂, y₃]) (g : TQ M c d) (h : TQ M e k) :
     (f ⊗q g) ⊗q h = f ⊗q (g ⊗q h) := by simpa [qcast_eq_self] using qtensor_assoc f g h
+
 private theorem qta02 {y₁ y₂ : Bool} {c d e k : List Bool}
     (f : TQ M [] [y₁, y₂]) (g : TQ M c d) (h : TQ M e k) : (f ⊗q g) ⊗q h = f ⊗q (g ⊗q h) := by
   simpa [qcast_eq_self] using qtensor_assoc f g h
+
 private theorem qta20 {x₁ x₂ : Bool} {c d e k : List Bool}
     (f : TQ M [x₁, x₂] []) (g : TQ M c d) (h : TQ M e k) : (f ⊗q g) ⊗q h = f ⊗q (g ⊗q h) := by
   simpa [qcast_eq_self] using qtensor_assoc f g h
+
 private theorem qtensor_nil_left {a b : List Bool} (f : TQ M a b) :
     qmk (M := M) (.id []) ⊗q f = f := by
   induction f using Quotient.ind; exact qmk_sound (.iso (.tensor_nil_left _))
+
 private theorem qtensor_nil_right {a b : List Bool} (f : TQ M a b) :
     f ⊗q qmk (M := M) (.id []) =
       qcast (List.append_nil a).symm (List.append_nil b).symm f := by
   induction f using Quotient.ind; rename_i f
   have h0 := qmk_sound (TangleCongr.iso (M := M) (.tensor_nil_right f))
   rwa [qmk_tangleCast] at h0
+
 private theorem qsnakeL_inv (b : Bool) :
     qmk (M := M) (.id [!b] ⊗ₜ cupPair b) ∘q qmk (capPairInv b ⊗ₜ .id [!b]) = qmk (.id [!b]) := by
   cases b
   · exact qmk_sound (.iso .snakeUpL)
   · exact qmk_sound (.iso .snakeDnR)
+
 private theorem qsnakeR_inv (b : Bool) :
     qmk (M := M) (cupPair b ⊗ₜ .id [b]) ∘q qmk (.id [b] ⊗ₜ capPairInv b) = qmk (.id [b]) := by
   cases b
   · exact qmk_sound (.iso .snakeDnL)
   · exact qmk_sound (.iso .snakeUpR)
+
 private theorem qtensor_qcomp_id_right {a b c : List Bool}
     (f : TQ M a b) (g : TQ M b c) (d : List Bool) :
     (f ∘q g) ⊗q qmk (.id d) = (f ⊗q qmk (.id d)) ∘q (g ⊗q qmk (.id d)) := by
   have hi := qinterchange f g (qmk (M := M) (.id d)) (qmk (.id d))
   rw [qid_comp] at hi; exact hi.symm
+
 private theorem qtensor_qcomp_id_left (a : List Bool) {b c d : List Bool}
     (f : TQ M b c) (g : TQ M c d) :
     qmk (.id a) ⊗q (f ∘q g) = (qmk (.id a) ⊗q f) ∘q (qmk (.id a) ⊗q g) := by
   have hi := qinterchange (qmk (M := M) (.id a)) (qmk (.id a)) f g
   rw [qid_comp] at hi; exact hi.symm
+
 private theorem qtensor_comp_id_right {a b c : List Bool}
     (f : OrientedTangle a b) (g : OrientedTangle b c) (d : List Bool) :
     qmk (M := M) ((f ∘ₜ g) ⊗ₜ .id d) = qmk (f ⊗ₜ .id d) ∘q qmk (g ⊗ₜ .id d) := by
   rw [qmk_tensor, qmk_comp, qtensor_qcomp_id_right]; rfl
+
 private theorem qtensor_comp_id_left (a : List Bool) {b c d : List Bool}
     (f : OrientedTangle b c) (g : OrientedTangle c d) :
     qmk (M := M) (.id a ⊗ₜ (f ∘ₜ g)) = qmk (.id a ⊗ₜ f) ∘q qmk (.id a ⊗ₜ g) := by

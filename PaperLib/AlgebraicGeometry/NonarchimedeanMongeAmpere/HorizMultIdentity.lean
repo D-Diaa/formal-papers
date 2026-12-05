@@ -9,14 +9,18 @@ import Mathlib.RingTheory.TensorProduct.Maps
 import PaperLib.RingTheory.Henselian.CompleteValuation
 
 /-!
-# Horizontal Multiplicity Identity for Projective Curve Models
+# Horizontal Multiplicity Identity Helpers for Projective Curve Models
 
-Establishes:
+Provides supporting lemmas for the horizontal multiplicity identity on projective curve models:
 1. `ker_henselianPolyOriginToValuationSubring`: exact kernel `(X)` for evaluation `A_H →+* K°`.
-2. `finrank_K_quot_pow_eq_of_norm_det_mulLeft`: uniqueness of the Artinian local weights from
-   `CurveLelong.norm_det_mulLeft_artinian`.
-3. `horizontal_multiplicity_identity`: equality between the `Q₁`-component Artinian `K`-dimensions
-   over each top-dimensional special-fiber point `η` and `mult(η) · (M · V_η)`.
+2. Idempotent splitting (`isUnit_or_zero_of_isIdempotentElem_of_isLocalRing`,
+   `finrank_range_mulLeft_sum_idempotent`, `sum_idempotent_eq_of_cross_zero`).
+3. `finrank_bt_eq_field`: comparison of `Bt`-rank and `K`-dimension via base change from `A_H`.
+4. `finrank_eq_length_mul_finrank_residueField`: relation between `F`-dimension, local length,
+   and residue-field degree for a finite `F`-algebra quotient of a local ring.
+5. Chart-1 Gauss-point lemmas (`polynomialChartι_one_gaussPoint`,
+   `specMap_modelChart1PolyHom_comp_polynomialChartι`,
+   `mem_topSpecialFiberPoints_of_eq_gaussPoint`).
 -/
 
 public section

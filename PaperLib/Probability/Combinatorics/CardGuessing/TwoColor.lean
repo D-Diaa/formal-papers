@@ -72,16 +72,22 @@ section TwoColorGame
 
 /-- The two-color card multiplicity profile `![m₁, m₂]` on `Fin 2`. -/
 @[expose] def twoColorMult (m₁ m₂ : ℕ) : Fin 2 → ℕ := ![m₁, m₂]
+
 lemma twoColorMult_def (m₁ m₂ : ℕ) : twoColorMult m₁ m₂ = ![m₁, m₂] := rfl
+
 @[simp, grind =] lemma twoColorMult_zero (m₁ m₂ : ℕ) : twoColorMult m₁ m₂ 0 = m₁ := rfl
+
 @[simp, grind =] lemma twoColorMult_one (m₁ m₂ : ℕ) : twoColorMult m₁ m₂ 1 = m₂ := rfl
+
 @[grind =] lemma sum_twoColorMult (m₁ m₂ : ℕ) :
     ∑ i : Fin 2, twoColorMult m₁ m₂ i = m₁ + m₂ := by
   rw [Fin.sum_univ_two, twoColorMult_zero, twoColorMult_one]
+
 private lemma choose_add_max_eq (m₁ m₂ : ℕ) :
     (m₁ + m₂).choose (max m₁ m₂) = (m₁ + m₂).choose m₁ := by
   rcases le_total m₂ m₁ with h | h; · rw [max_eq_left h]
   · rw [max_eq_right h, ← Nat.choose_symm_add]
+
 private lemma card_multisetDeckWords_fin_two {N : ℕ} (s : Fin 2 → ℕ) (hN : s 0 + s 1 = N) :
     (multisetDeckWords (N := N) s).card = N.choose (s 0) := by
   have hsum : ∑ i : Fin 2, s i = N := (Fin.sum_univ_two s).trans hN
@@ -90,29 +96,37 @@ private lemma card_multisetDeckWords_fin_two {N : ℕ} (s : Fin 2 → ℕ) (hN :
   have hspec := Nat.multinomial_spec Finset.univ s; rw [Fin.prod_univ_two, hsum] at hspec
   have hchoose := Nat.choose_mul_factorial_mul_factorial (Nat.le.intro hN)
   rw [show N - s 0 = s 1 by omega] at hchoose; linarith
+
 /-- Valid two-color deck words with multiplicities `(m₁, m₂)` have size `(m₁ + m₂).choose m₁`. -/
 @[simp, grind =] theorem card_multisetDeckWords_twoColorMult (m₁ m₂ : ℕ) :
     (multisetDeckWords (N := m₁ + m₂) (twoColorMult m₁ m₂)).card = (m₁ + m₂).choose m₁ :=
   card_multisetDeckWords_fin_two (twoColorMult m₁ m₂) rfl
+
 /-- Uniform probability mass function over two-color deck words with multiplicities `(m₁, m₂)`. -/
 @[expose] noncomputable def twoColorDeckPMF (m₁ m₂ : ℕ) : PMF (Fin (m₁ + m₂) → Fin 2) :=
   multisetDeckPMF (twoColorMult m₁ m₂) (sum_twoColorMult m₁ m₂)
+
 lemma twoColorDeckPMF_def (m₁ m₂ : ℕ) :
     twoColorDeckPMF m₁ m₂ = multisetDeckPMF (twoColorMult m₁ m₂) (sum_twoColorMult m₁ m₂) := rfl
+
 private lemma maxRemainingMult_fin_two (s : Fin 2 → ℕ) {m : ℕ} (h : Fin m → Fin 2) :
     maxRemainingMult s h = max (remainingMult s h 0) (remainingMult s h 1) := by
   rw [maxRemainingMult_def, show (Finset.univ : Finset (Fin 2)) = {0, 1} by
     ext i; fin_cases i <;> simp, Finset.sup_insert, Finset.sup_singleton]
+
 /-- Canonical deterministic modal strategy for the two-color deck `(m₁, m₂)`. -/
 @[expose] def twoColorModalStrategy (m₁ m₂ : ℕ) : DetCardStrategy (m₁ + m₂) (Fin 2) := fun _ h ↦
   if remainingMult (twoColorMult m₁ m₂) h 1 ≤ remainingMult (twoColorMult m₁ m₂) h 0 then 0 else 1
+
 lemma twoColorModalStrategy_def (m₁ m₂ : ℕ) : twoColorModalStrategy m₁ m₂ = fun _ h ↦
   if remainingMult (twoColorMult m₁ m₂) h 1 ≤ remainingMult (twoColorMult m₁ m₂) h 0
   then 0 else 1 := rfl
+
 @[simp, grind =] lemma twoColorModalStrategy_apply (m₁ m₂ : ℕ) (k : Fin (m₁ + m₂))
     (h : Fin k.val → Fin 2) : twoColorModalStrategy m₁ m₂ k h =
   if remainingMult (twoColorMult m₁ m₂) h 1 ≤ remainingMult (twoColorMult m₁ m₂) h 0
   then 0 else 1 := rfl
+
 /-- `twoColorModalStrategy m₁ m₂` is a modal strategy for `twoColorMult m₁ m₂`. -/
 theorem isModalMultisetStrategy_twoColorModalStrategy (m₁ m₂ : ℕ) :
     IsModalMultisetStrategy (twoColorMult m₁ m₂) (twoColorModalStrategy m₁ m₂) := by
@@ -120,24 +134,30 @@ theorem isModalMultisetStrategy_twoColorModalStrategy (m₁ m₂ : ℕ) :
   rw [twoColorModalStrategy_apply, maxRemainingMult_fin_two]
   split_ifs with hle; · exact (max_eq_left hle).symm
   · exact (max_eq_right (le_of_not_ge hle)).symm
+
 /-- `twoColorModalStrategy m₁ m₂` is locally optimal for `twoColorDeckPMF m₁ m₂`. -/
 theorem isLocallyOptimalStrategy_twoColorModalStrategy (m₁ m₂ : ℕ) :
     IsLocallyOptimalStrategy (twoColorDeckPMF m₁ m₂) (twoColorModalStrategy m₁ m₂) :=
   twoColorDeckPMF_def m₁ m₂ ▸ (isModalMultisetStrategy_twoColorModalStrategy
     m₁ m₂).isLocallyOptimalStrategy (sum_twoColorMult m₁ m₂)
+
 /-- Distribution (`PMF ℕ`) of the number of correct guesses of `twoColorModalStrategy m₁ m₂`. -/
 @[expose] noncomputable def twoColorCorrectPMF (m₁ m₂ : ℕ) : PMF ℕ :=
   (twoColorDeckPMF m₁ m₂).map (correctCount (twoColorModalStrategy m₁ m₂))
+
 lemma twoColorCorrectPMF_def (m₁ m₂ : ℕ) : twoColorCorrectPMF m₁ m₂ =
   (twoColorDeckPMF m₁ m₂).map (correctCount (twoColorModalStrategy m₁ m₂)) := rfl
+
 /-- Distribution (`PMF ℕ`) of the surplus `correctCount - max m₁ m₂` above `max m₁ m₂`. -/
 @[expose] noncomputable def twoColorSurplusPMF (m₁ m₂ : ℕ) : PMF ℕ :=
   (twoColorCorrectPMF m₁ m₂).map (· - max m₁ m₂)
+
 lemma twoColorSurplusPMF_def (m₁ m₂ : ℕ) :
     twoColorSurplusPMF m₁ m₂ = (twoColorCorrectPMF m₁ m₂).map (· - max m₁ m₂) := rfl
 
 private def tailStrategy {N : ℕ} {α : Type*} (G : DetCardStrategy (N + 1) α) (c : α) :
     DetCardStrategy N α := fun k h ↦ G k.succ (Fin.cons (α := fun _ ↦ α) c h)
+
 private lemma correctCount_cons {N : ℕ} {α : Type*} [DecidableEq α]
     (G : DetCardStrategy (N + 1) α) (c : α) (u : Fin N → α) :
     correctCount G (Fin.cons (α := fun _ ↦ α) c u) =
@@ -150,11 +170,13 @@ private lemma correctCount_cons {N : ℕ} {α : Type*} [DecidableEq α]
         u ⟨r.val, lt_trans r.isLt j.isLt⟩; rfl) i
   rw [correctCount_def, correctCount_def, Finset.card_filter, Finset.card_filter, Fin.sum_univ_succ]
   simp only [Fin.cons_zero, Fin.cons_succ, hpref, tailStrategy]; rfl
+
 private lemma card_filter_cons_eq {m : ℕ} (c i : Fin 2) (h : Fin m → Fin 2) :
     (Finset.univ.filter fun r : Fin (m + 1) ↦ Fin.cons (α := fun _ ↦ Fin 2) c h r = i).card =
       (if c = i then 1 else 0) + (Finset.univ.filter fun r : Fin m ↦ h r = i).card := by
   rw [Finset.card_filter, Fin.sum_univ_succ, Fin.cons_zero]
   simp only [Fin.cons_succ, ← Finset.card_filter]
+
 private lemma isModal_tailStrategy {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (hc : 0 < s c)
     {G : DetCardStrategy (N + 1) (Fin 2)} (hG : IsModalMultisetStrategy s G) :
     IsModalMultisetStrategy (Function.update s c (s c - 1)) (tailStrategy G c) := by
@@ -173,6 +195,7 @@ private lemma isModal_tailStrategy {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (hc
     · simp only [hci, ↓reduceIte, zero_add, Function.update_of_ne (Ne.symm hci)] at hi ⊢; exact hi
   rw [maxRemainingMult_fin_two] at hstep; rw [maxRemainingMult_fin_two]
   simpa [tailStrategy, hrem] using hstep
+
 private lemma modal_apply_zero_spec {N : ℕ} {s : Fin 2 → ℕ}
     {G : DetCardStrategy (N + 1) (Fin 2)} (hG : IsModalMultisetStrategy s G)
     (h : Fin (0 : Fin (N + 1)).val → Fin 2) : s (G 0 h) = max (s 0) (s 1) := by
@@ -183,6 +206,7 @@ private lemma modal_apply_zero_spec {N : ℕ} {s : Fin 2 → ℕ}
   have hmax := (isModalMultisetStrategy_iff.mp hG) 0 h fun i ↦ by
     rw [hempty i, Finset.card_empty]; exact Nat.zero_le _
   rwa [maxRemainingMult_fin_two, hr, hr, hr] at hmax
+
 private lemma mem_multisetDeckWords_cons_iff {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (hc : 0 < s c)
     (u : Fin N → Fin 2) : Fin.cons (α := fun _ ↦ Fin 2) c u ∈ multisetDeckWords (N := N + 1) s ↔
       u ∈ multisetDeckWords (N := N) (Function.update s c (s c - 1)) := by
@@ -190,12 +214,14 @@ private lemma mem_multisetDeckWords_cons_iff {N : ℕ} {s : Fin 2 → ℕ} {c : 
   constructor <;> intro h i <;> have hi := h i <;> rw [card_filter_cons_eq] at * <;>
     (by_cases hci : c = i; · subst hci; simp only [↓reduceIte, Function.update_self] at hi ⊢; omega
      · simp only [hci, ↓reduceIte, zero_add, Function.update_of_ne (Ne.symm hci)] at hi ⊢; exact hi)
+
 private lemma filter_first_empty_of_eq_zero {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (hc : s c = 0) :
     ((multisetDeckWords (N := N + 1) s).filter fun w ↦ w 0 = c) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]; intro w hw; obtain ⟨hword, hw0⟩ := Finset.mem_filter.mp hw
   have hcard := (isMultisetDeckWord_iff.mp (mem_multisetDeckWords_iff.mp hword)) c
   have hpos : 0 < (Finset.univ.filter fun k : Fin (N + 1) ↦ w k = c).card :=
     Finset.card_pos.mpr ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw0⟩⟩; omega
+
 private lemma card_filter_first_prop {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (hc : 0 < s c)
     (G : DetCardStrategy (N + 1) (Fin 2)) (r : ℕ) :
     ((multisetDeckWords (N := N + 1) s).filter fun w ↦ w 0 = c ∧ r ≤ correctCount G w).card =
@@ -215,9 +241,11 @@ private lemma card_filter_first_prop {N : ℕ} {s : Fin 2 → ℕ} {c : Fin 2} (
     exact ⟨Fin.cons (α := fun _ ↦ Fin 2) c u, Finset.mem_coe.mpr (Finset.mem_filter.mpr
       ⟨(mem_multisetDeckWords_cons_iff hc u).mpr hu_word, rfl,
         by rw [correctCount_cons, hf0 (deckPrefix 0 (Fin.cons c u))]; exact hru⟩), rfl⟩
+
 private lemma sum_update_pred {N : ℕ} {s : Fin 2 → ℕ} (hN : s 0 + s 1 = N + 1) {c : Fin 2}
     (hc : 0 < s c) : Function.update s c (s c - 1) 0 + Function.update s c (s c - 1) 1 = N := by
   fin_cases c <;> simp at hc ⊢ <;> omega
+
 private lemma max_le_correctCount_fin_two : ∀ {N : ℕ} {s : Fin 2 → ℕ}, s 0 + s 1 = N →
     ∀ {G : DetCardStrategy N (Fin 2)}, IsModalMultisetStrategy s G →
     ∀ {w : Fin N → Fin 2}, w ∈ multisetDeckWords (N := N) s → max (s 0) (s 1) ≤ correctCount G w
@@ -237,14 +265,17 @@ private lemma max_le_correctCount_fin_two : ∀ {N : ℕ} {s : Fin 2 → ℕ}, s
       generalize G 0 (deckPrefix 0 (Fin.cons (w 0) (Fin.tail w))) = g at hg ⊢
       generalize w 0 = c; fin_cases c <;> fin_cases g <;> simp at hg ⊢ <;> omega
     rw [← hcons, correctCount_cons]; omega
+
 /-- Every modal strategy for `twoColorMult m₁ m₂` makes at least `max m₁ m₂` correct guesses. -/
 theorem max_le_correctCount_of_isModalMultisetStrategy {m₁ m₂ : ℕ}
     {G : DetCardStrategy (m₁ + m₂) (Fin 2)} (hG : IsModalMultisetStrategy (twoColorMult m₁ m₂) G)
     {w : Fin (m₁ + m₂) → Fin 2} (hw : w ∈ multisetDeckWords (N := m₁ + m₂) (twoColorMult m₁ m₂)) :
     max m₁ m₂ ≤ correctCount G w := max_le_correctCount_fin_two rfl hG hw
+
 /-- Every strategy on a two-color deck `(m₁, m₂)` makes at most `m₁ + m₂` correct guesses. -/
 theorem correctCount_le_add_of_twoColor {m₁ m₂ : ℕ} (G : DetCardStrategy (m₁ + m₂) (Fin 2))
     (w : Fin (m₁ + m₂) → Fin 2) : correctCount G w ≤ m₁ + m₂ := correctCount_le G w
+
 private lemma card_filter_correctCount_ge_fin_two :
     ∀ {N : ℕ} {s : Fin 2 → ℕ}, s 0 + s 1 = N → ∀ {G : DetCardStrategy N (Fin 2)},
       IsModalMultisetStrategy s G → ∀ k : ℕ, ((multisetDeckWords (N := N) s).filter
@@ -305,6 +336,7 @@ private lemma card_filter_correctCount_ge_fin_two :
     · have hj1 : G 0 Fin.elim0 = 1 := hj.trans (Fin.eq_zero j ▸ rfl)
       simp only [hj1, one_ne_zero, ↓reduceIte]; rw [add_comm,
         show max (s 0) (s 1) + (k + 1) = (max (s 0) (s 1) + k) + 1 by omega, Nat.choose_succ_succ]
+
 private lemma measureReal_Ici_map_correctCount_of_isModal {N m₁ m₂ : ℕ}
     (hsum : ∑ i : Fin 2, twoColorMult m₁ m₂ i = N)
     {G : DetCardStrategy N (Fin 2)} (hG : IsModalMultisetStrategy (twoColorMult m₁ m₂) G) (r : ℕ) :
@@ -338,6 +370,7 @@ private lemma measureReal_Ici_map_correctCount_of_isModal {N m₁ m₂ : ℕ}
         (fun hword ↦ hnot (Finset.mem_filter.mpr ⟨mem_multisetDeckWords_iff.mpr hword, hwS⟩)),
         ENNReal.toReal_zero]
     · simp [Set.indicator_of_notMem hwS]
+
 private lemma pmf_eq_of_measureReal_Ici {p q : PMF ℕ}
     (h : ∀ r : ℕ, p.toMeasure.real (Set.Ici r) = q.toMeasure.real (Set.Ici r)) : p = q := by
   ext r; have hsing : ∀ μ : PMF ℕ,
@@ -348,6 +381,7 @@ private lemma pmf_eq_of_measureReal_Ici {p q : PMF ℕ}
       measureReal_def, μ.toMeasure_apply_singleton r (measurableSet_singleton r)]
   rw [← ENNReal.ofReal_toReal (p.apply_ne_top r), ← ENNReal.ofReal_toReal (q.apply_ne_top r),
     hsing p, hsing q, h r, h (r + 1)]
+
 /-- Modal strategy law invariance across all modal tie-breaking rules on `twoColorMult m₁ m₂`. -/
 theorem map_correctCount_eq_twoColorCorrectPMF {m₁ m₂ : ℕ} {G : DetCardStrategy (m₁ + m₂) (Fin 2)}
     (hG : IsModalMultisetStrategy (twoColorMult m₁ m₂) G) :
@@ -356,6 +390,7 @@ theorem map_correctCount_eq_twoColorCorrectPMF {m₁ m₂ : ℕ} {G : DetCardStr
     measureReal_Ici_map_correctCount_of_isModal (sum_twoColorMult m₁ m₂) hG r,
     measureReal_Ici_map_correctCount_of_isModal (sum_twoColorMult m₁ m₂)
       (isModalMultisetStrategy_twoColorModalStrategy m₁ m₂) r]
+
 /-- Exchanging the multiplicities `m₁` and `m₂` preserves `twoColorCorrectPMF`. -/
 theorem twoColorCorrectPMF_comm (m₁ m₂ : ℕ) : twoColorCorrectPMF m₁ m₂ = twoColorCorrectPMF m₂ m₁ :=
   pmf_eq_of_measureReal_Ici fun r ↦ by
@@ -364,10 +399,12 @@ theorem twoColorCorrectPMF_comm (m₁ m₂ : ℕ) : twoColorCorrectPMF m₁ m₂
         (isModalMultisetStrategy_twoColorModalStrategy m₁ m₂) r,
       measureReal_Ici_map_correctCount_of_isModal (sum_twoColorMult m₂ m₁)
         (isModalMultisetStrategy_twoColorModalStrategy m₂ m₁) r]; simp only [add_comm, max_comm]
+
 /-- Exchanging the multiplicities `m₁` and `m₂` preserves `twoColorSurplusPMF`. -/
 theorem twoColorSurplusPMF_comm (m₁ m₂ : ℕ) :
     twoColorSurplusPMF m₁ m₂ = twoColorSurplusPMF m₂ m₁ := by
   rw [twoColorSurplusPMF_def, twoColorSurplusPMF_def, twoColorCorrectPMF_comm m₁ m₂, max_comm]
+
 /-- Recovering `twoColorCorrectPMF m₁ m₂` from `twoColorSurplusPMF m₁ m₂` via `max m₁ m₂ + ·`. -/
 theorem twoColorCorrectPMF_eq_map_twoColorSurplusPMF (m₁ m₂ : ℕ) :
     twoColorCorrectPMF m₁ m₂ = (twoColorSurplusPMF m₁ m₂).map (max m₁ m₂ + ·) := by
@@ -380,6 +417,7 @@ theorem twoColorCorrectPMF_eq_map_twoColorSurplusPMF (m₁ m₂ : ℕ) :
         (isModalMultisetStrategy_twoColorModalStrategy m₁ m₂) hw)]; congr 1
   · simp [twoColorDeckPMF_def m₁ m₂ ▸ multisetDeckPMF_apply_eq_zero_of_not_isMultisetDeckWord
       (sum_twoColorMult m₁ m₂) (by simpa [mem_multisetDeckWords_iff] using hw)]
+
 /-- The surplus above `max m₁ m₂` never exceeds `min m₁ m₂`. -/
 theorem twoColorSurplusPMF_apply_eq_zero_of_gt {m₁ m₂ k : ℕ} (hk : min m₁ m₂ < k) :
     twoColorSurplusPMF m₁ m₂ k = 0 := by
@@ -401,6 +439,7 @@ theorem twoColorCorrectPMF_measureReal_Ici (m₁ m₂ k : ℕ) :
     measureReal_Ici_map_correctCount_of_isModal (sum_twoColorMult m₁ m₂)
       (isModalMultisetStrategy_twoColorModalStrategy m₁ m₂) (max m₁ m₂ + k),
     ite_eq_left (Nat.le_add_right _ _)]
+
 /-- Diaconis--Graham--Zagier ballot survival identity for `twoColorSurplusPMF`. -/
 theorem twoColorSurplusPMF_measureReal_Ici (m₁ m₂ k : ℕ) :
     (twoColorSurplusPMF m₁ m₂).toMeasure.real (Set.Ici k) =
@@ -410,6 +449,7 @@ theorem twoColorSurplusPMF_measureReal_Ici (m₁ m₂ k : ℕ) :
     PMF.toMeasure_map_apply (max m₁ m₂ + ·) (twoColorSurplusPMF m₁ m₂) (Set.Ici (max m₁ m₂ + k))
       Measurable.of_discrete MeasurableSet.of_discrete,
     show (max m₁ m₂ + ·) ⁻¹' Set.Ici (max m₁ m₂ + k) = Set.Ici k by ext; simp]
+
 /-- Exact point-mass formula for the surplus distribution `twoColorSurplusPMF m₁ m₂`. -/
 theorem twoColorSurplusPMF_apply_toReal (m₁ m₂ k : ℕ) :
     (twoColorSurplusPMF m₁ m₂ k).toReal = (((m₁ + m₂).choose (max m₁ m₂ + k) : ℝ) -
@@ -422,6 +462,7 @@ theorem twoColorSurplusPMF_apply_toReal (m₁ m₂ k : ℕ) :
     measureReal_sdiff (fun _ hj ↦ by simp only [Set.mem_Ici] at hj ⊢; omega)
       MeasurableSet.of_discrete, twoColorSurplusPMF_measureReal_Ici m₁ m₂ k,
     twoColorSurplusPMF_measureReal_Ici m₁ m₂ (k + 1), add_assoc, sub_div]
+
 /-- When `m₂ ≤ m₁`, the probability of zero surplus above `m₁` equals `1 - m₂ / (m₁ + 1)`. -/
 theorem twoColorSurplusPMF_zero_toReal {m₁ m₂ : ℕ} (hm : m₂ ≤ m₁) :
     (twoColorSurplusPMF m₁ m₂ 0).toReal = 1 - (m₂ : ℝ) / ((m₁ + 1 : ℕ) : ℝ) := by
@@ -434,6 +475,7 @@ theorem twoColorSurplusPMF_zero_toReal {m₁ m₂ : ℕ} (hm : m₂ ≤ m₁) :
       (m₁ + m₂).choose (m₁ + 1) * (m₁ + 1) = (m₁ + m₂).choose m₁ * m₂)
   rw [twoColorSurplusPMF_apply_toReal, max_eq_left hm, add_zero, sub_div, div_self hpos.ne']
   congr 1; rw [div_eq_div_iff hpos.ne' hm1_pos.ne']; linarith
+
 /-- Falling-ratio product representation of the ballot survival probability for `k ≤ min m₁ m₂`. -/
 theorem choose_max_add_div_choose_max {m₁ m₂ k : ℕ} (hk : k ≤ min m₁ m₂) :
     ((m₁ + m₂).choose (max m₁ m₂ + k) : ℝ) / ((m₁ + m₂).choose (max m₁ m₂) : ℝ) =
@@ -455,11 +497,13 @@ theorem choose_max_add_div_choose_max {m₁ m₂ k : ℕ} (hk : k ≤ min m₁ m
                  have hpos_k : (0 : ℝ) < ((max m₁ m₂ + 1 + k : ℕ) : ℝ) := by positivity
                  rw [← add_assoc (max m₁ m₂) k 1, div_mul_div_comm,
                    div_eq_div_iff hden_pos.ne' (mul_ne_zero hden_pos.ne' hpos_k.ne')]; nlinarith
+
 /-- Product representation of `(twoColorSurplusPMF m₁ m₂).toMeasure.real (Set.Ici k)`. -/
 theorem twoColorSurplusPMF_measureReal_Ici_eq_prod {m₁ m₂ k : ℕ} (hk : k ≤ min m₁ m₂) :
     (twoColorSurplusPMF m₁ m₂).toMeasure.real (Set.Ici k) =
       ∏ j ∈ Finset.range k, (((min m₁ m₂ - j : ℕ) : ℝ) / ((max m₁ m₂ + 1 + j : ℕ) : ℝ)) :=
   (twoColorSurplusPMF_measureReal_Ici m₁ m₂ k).trans (choose_max_add_div_choose_max hk)
+
 /-- Survival factor rewrite `1 - (m₁ - m₂ + 1 + 2 * j) / (m₁ + 1 + j)` when `m₂ ≤ m₁`, `j ≤ m₂`. -/
 lemma twoColor_survival_factor_eq {m₁ m₂ j : ℕ} (hm : m₂ ≤ m₁) (hj : j ≤ m₂) :
     (((min m₁ m₂ - j : ℕ) : ℝ) / ((max m₁ m₂ + 1 + j : ℕ) : ℝ)) =
@@ -468,6 +512,7 @@ lemma twoColor_survival_factor_eq {m₁ m₂ j : ℕ} (hm : m₂ ≤ m₁) (hj :
   have hnum : ((m₂ - j : ℕ) : ℝ) + ((m₁ - m₂ + 1 + 2 * j : ℕ) : ℝ) = ((m₁ + 1 + j : ℕ) : ℝ) := by
     exact_mod_cast (by omega : (m₂ - j) + (m₁ - m₂ + 1 + 2 * j) = m₁ + 1 + j)
   congr 1; linarith
+
 private lemma neg_sub_sq_le_log_one_sub {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     -t - t ^ 2 ≤ Real.log (1 - t) := by
   let f : ℝ → ℝ := fun u ↦ Real.log (1 - u) + u + u ^ 2
@@ -486,6 +531,7 @@ private lemma neg_sub_sq_le_log_one_sub {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1
                    exact div_nonneg (mul_nonneg hu0 (by linarith)) (by linarith))
     ⟨le_rfl, by norm_num⟩ ⟨ht0, ht1⟩ ht0
   dsimp [f] at h0; rw [sub_zero, Real.log_one] at h0; linarith
+
 /-- Non-asymptotic log-survival sandwich for `twoColorSurplusPMF`. -/
 theorem log_twoColorSurplusPMF_measureReal_Ici_bounds {m₁ m₂ k : ℕ} (hm : m₂ ≤ m₁) (hk : k ≤ m₂)
     (ht : ((m₁ - m₂ + 1 + 2 * k : ℕ) : ℝ) ≤ ((m₁ + 1 : ℕ) : ℝ) / 2) :
@@ -524,46 +570,63 @@ section LinExp
 /-- Real density `(ρ + 2 * x) * exp (-x * (ρ + x))` on `(0, ∞)` of `LinExp(ρ)` (`ρ ≥ 0`). -/
 @[expose] noncomputable def linExpPDFReal (ρ x : ℝ) : ℝ :=
   if 0 ≤ ρ ∧ 0 < x then (ρ + 2 * x) * Real.exp (-x * (ρ + x)) else 0
+
 lemma linExpPDFReal_def (ρ x : ℝ) : linExpPDFReal ρ x =
   if 0 ≤ ρ ∧ 0 < x then (ρ + 2 * x) * Real.exp (-x * (ρ + x)) else 0 := rfl
+
 @[simp, grind =] lemma linExpPDFReal_of_pos {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 < x) :
     linExpPDFReal ρ x = (ρ + 2 * x) * Real.exp (-x * (ρ + x)) := by simp [linExpPDFReal_def, hρ, hx]
+
 @[simp, grind =] lemma linExpPDFReal_of_nonpos {x : ℝ} (hx : x ≤ 0) (ρ : ℝ) :
     linExpPDFReal ρ x = 0 := by simp [linExpPDFReal_def, not_lt.mpr hx]
+
 @[simp, grind =] lemma linExpPDFReal_of_neg_param {ρ : ℝ} (hρ : ρ < 0) (x : ℝ) :
     linExpPDFReal ρ x = 0 := by simp [linExpPDFReal_def, not_le.mpr hρ]
+
 lemma linExpPDFReal_nonneg (ρ x : ℝ) : 0 ≤ linExpPDFReal ρ x := by
   rw [linExpPDFReal_def]; split_ifs with h <;> [exact mul_nonneg (by linarith [h.1, h.2])
     (Real.exp_nonneg _); exact le_rfl]
+
 /-- `ℝ≥0∞`-valued density of the linear-exponential distribution `LinExp(ρ)`. -/
 @[expose] noncomputable def linExpPDF (ρ x : ℝ) : ℝ≥0∞ := ENNReal.ofReal (linExpPDFReal ρ x)
+
 lemma linExpPDF_def (ρ x : ℝ) : linExpPDF ρ x = ENNReal.ofReal (linExpPDFReal ρ x) := rfl
+
 @[simp, grind =] lemma linExpPDF_of_pos {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 < x) :
     linExpPDF ρ x = ENNReal.ofReal ((ρ + 2 * x) * Real.exp (-x * (ρ + x))) := by
   rw [linExpPDF_def, linExpPDFReal_of_pos hρ hx]
+
 @[simp, grind =] lemma linExpPDF_of_nonpos {x : ℝ} (hx : x ≤ 0) (ρ : ℝ) : linExpPDF ρ x = 0 := by
   rw [linExpPDF_def, linExpPDFReal_of_nonpos hx, ENNReal.ofReal_zero]
+
 @[simp, grind =] lemma linExpPDF_of_neg_param {ρ : ℝ} (hρ : ρ < 0) (x : ℝ) : linExpPDF ρ x = 0 := by
   rw [linExpPDF_def, linExpPDFReal_of_neg_param hρ, ENNReal.ofReal_zero]
+
 /-- Linear-exponential measure `linExpMeasure ρ` on `ℝ`, totalized to `0` for `ρ < 0`. -/
 @[expose] noncomputable def linExpMeasure (ρ : ℝ) : Measure ℝ :=
   if 0 ≤ ρ then volume.withDensity (linExpPDF ρ) else 0
+
 lemma linExpMeasure_def (ρ : ℝ) :
     linExpMeasure ρ = if 0 ≤ ρ then volume.withDensity (linExpPDF ρ) else 0 := rfl
+
 @[simp, grind =] lemma linExpMeasure_of_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) :
     linExpMeasure ρ = volume.withDensity (linExpPDF ρ) := ite_eq_left hρ
+
 @[simp, grind =] lemma linExpMeasure_of_neg {ρ : ℝ} (hρ : ρ < 0) :
     linExpMeasure ρ = 0 := ite_eq_right (not_le.mpr hρ)
+
 private lemma hasDerivAt_neg_exp_linExp (ρ z : ℝ) :
     HasDerivAt (fun w ↦ -Real.exp (-w * (ρ + w))) ((ρ + 2 * z) * Real.exp (-z * (ρ + z))) z := by
   have hd : HasDerivAt (fun w ↦ -w * (ρ + w)) (-(ρ + 2 * z)) z :=
     (((hasDerivAt_id z).neg.mul ((hasDerivAt_id z).const_add ρ))).congr_deriv
       (by simp only [Pi.neg_apply, id_eq]; ring); exact hd.exp.neg.congr_deriv (by ring)
+
 private lemma tendsto_neg_exp_linExp_atTop {ρ : ℝ} (hρ : 0 ≤ ρ) :
     Tendsto (fun w : ℝ ↦ -Real.exp (-w * (ρ + w))) atTop (𝓝 0) := by
   simpa [neg_mul] using (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_atTop_mono' atTop
     ((eventually_ge_atTop (1 : ℝ)).mono fun _ hw ↦ by dsimp only [id_eq]; nlinarith)
     tendsto_id)).neg
+
 private lemma integrable_linExpPDFReal {ρ : ℝ} (hρ : 0 ≤ ρ) : Integrable (linExpPDFReal ρ) := by
   have hcont : Continuous (fun w : ℝ ↦ -Real.exp (-w * (ρ + w))) := by fun_prop
   refine (integrableOn_iff_integrable_of_support_subset fun x hx ↦ ?_).mp
@@ -571,12 +634,14 @@ private lemma integrable_linExpPDFReal {ρ : ℝ} (hρ : 0 ≤ ρ) : Integrable 
       (fun z hz ↦ linExpPDFReal_of_pos hρ hz ▸ hasDerivAt_neg_exp_linExp ρ z)
       (fun z _ ↦ linExpPDFReal_nonneg ρ z) (tendsto_neg_exp_linExp_atTop hρ))
   by_contra hnot; exact hx (linExpPDFReal_of_nonpos (not_lt.mp hnot) ρ)
+
 private lemma integral_linExpPDFReal_Ioi {ρ a : ℝ} (hρ : 0 ≤ ρ) (ha : 0 ≤ a) :
     ∫ z in Ioi a, linExpPDFReal ρ z = Real.exp (-a * (ρ + a)) := by
   have hcont : Continuous (fun w : ℝ ↦ -Real.exp (-w * (ρ + w))) := by fun_prop
   rw [integral_Ioi_of_hasDerivAt_of_nonneg hcont.continuousWithinAt
     (fun z hz ↦ linExpPDFReal_of_pos hρ (ha.trans_lt hz) ▸ hasDerivAt_neg_exp_linExp ρ z)
     (fun z _ ↦ linExpPDFReal_nonneg ρ z) (tendsto_neg_exp_linExp_atTop hρ), zero_sub, neg_neg]
+
 /-- For every `ρ ≥ 0`, `linExpMeasure ρ` is a probability measure on `ℝ`. -/
 theorem isProbabilityMeasure_linExpMeasure {ρ : ℝ} (hρ : 0 ≤ ρ) :
     IsProbabilityMeasure (linExpMeasure ρ) := by
@@ -586,10 +651,12 @@ theorem isProbabilityMeasure_linExpMeasure {ρ : ℝ} (hρ : 0 ≤ ρ) :
     (ae_of_all _ (linExpPDFReal_nonneg ρ)), ← setIntegral_eq_integral_of_forall_compl_eq_zero
       (s := Ioi (0 : ℝ)) (fun z hz ↦ linExpPDFReal_of_nonpos (not_lt.mp hz) ρ),
     integral_linExpPDFReal_Ioi hρ le_rfl]; simp
+
 /-- Every `linExpMeasure ρ` (`ρ : ℝ`) assigns measure zero to singletons. -/
 instance nullSingletonClass_linExpMeasure (ρ : ℝ) : NullSingletonClass (linExpMeasure ρ) := by
   rw [linExpMeasure_def]; split_ifs; · infer_instance
   · exact ⟨fun _ ↦ rfl⟩
+
 /-- Closed-form cumulative distribution function of `linExpMeasure ρ` for `ρ ≥ 0`. -/
 theorem cdf_linExpMeasure_eq {ρ : ℝ} (hρ : 0 ≤ ρ) (x : ℝ) :
     cdf (linExpMeasure ρ) x = if x ≤ 0 then 0 else 1 - Real.exp (-x * (ρ + x)) := by
@@ -605,6 +672,7 @@ theorem cdf_linExpMeasure_eq {ρ : ℝ} (hρ : 0 ≤ ρ) (x : ℝ) :
       ((ae_restrict_mem measurableSet_Iic).mono fun z hz ↦ linExpPDFReal_of_nonpos (hz.trans hx) ρ)
   · rw [← compl_Ioi, measureReal_compl measurableSet_Ioi, probReal_univ,
       hmeas_real measurableSet_Ioi, integral_linExpPDFReal_Ioi hρ (not_le.mp hx).le]
+
 /-- At `ρ = 0`, `linExpMeasure 0` coincides with `TauCeti.Probability.weibullMeasure 2 1`. -/
 theorem linExpMeasure_zero_eq_weibullMeasure :
     linExpMeasure 0 = TauCeti.Probability.weibullMeasure 2 1 := by
@@ -625,6 +693,7 @@ private lemma tendsto_pmf_toProbabilityMeasure {p : ℕ → PMF ℕ} {ν : Measu
   simp_rw [← ProbabilityMeasure.measureReal_eq_coe_coeFn, Measure.coe_toProbabilityMeasure]
   exact (h k).congr fun n ↦ by
     rw [measureReal_def, (p n).toMeasure_apply_singleton k (measurableSet_singleton k)]
+
 /-- **Regime 1 (zero-surplus mass)**: `(twoColorSurplusPMF (m₁ n) (m₂ n) 0).toReal → 1` when
 `m₂ = o(m₁)`. -/
 theorem tendsto_twoColorSurplusPMF_zero_toReal {m₁ m₂ : ℕ → ℕ} (hm : ∀ᶠ n in atTop, m₂ n ≤ m₁ n)
@@ -639,6 +708,7 @@ theorem tendsto_twoColorSurplusPMF_zero_toReal {m₁ m₂ : ℕ → ℕ} (hm : �
   exact (by simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub hdiv1 :
     Tendsto (fun n ↦ (1 : ℝ) - (m₂ n : ℝ) / ((m₁ n + 1 : ℕ) : ℝ)) atTop (𝓝 1)).congr'
     (hm.mono fun _ hmn ↦ (twoColorSurplusPMF_zero_toReal hmn).symm)
+
 /-- **Regime 1 (`ProbabilityMeasure ℕ`)**: weak convergence to `Measure.dirac 0`. -/
 theorem tendsto_twoColorSurplus_dirac_nat {m₁ m₂ : ℕ → ℕ} (hm : ∀ᶠ n in atTop, m₂ n ≤ m₁ n)
     (ho : (fun n ↦ (m₂ n : ℝ)) =o[atTop] (fun n ↦ (m₁ n : ℝ))) :
@@ -660,6 +730,7 @@ theorem tendsto_twoColorSurplus_dirac_nat {m₁ m₂ : ℕ → ℕ} (hm : ∀ᶠ
       (twoColorSurplusPMF (m₁ n) (m₂ n)).toMeasure_apply_singleton 0 (measurableSet_singleton 0),
       (twoColorSurplusPMF (m₁ n) (m₂ n)).toMeasure_apply_singleton k (measurableSet_singleton k)]
       using hle
+
 /-- **Regime 1 (`ProbabilityMeasure ℝ`)**: weak convergence of real cast to `Measure.dirac 0`. -/
 theorem tendsto_twoColorSurplus_dirac_real {m₁ m₂ : ℕ → ℕ} (hm : ∀ᶠ n in atTop, m₂ n ≤ m₁ n)
     (ho : (fun n ↦ (m₂ n : ℝ)) =o[atTop] (fun n ↦ (m₁ n : ℝ))) :
@@ -673,6 +744,7 @@ theorem tendsto_twoColorSurplus_dirac_real {m₁ m₂ : ℕ → ℕ} (hm : ∀�
       (Measure.dirac (0 : ℝ)).toProbabilityMeasure :=
     ProbabilityMeasure.toMeasure_injective (by simp [Measure.map_dirac' Measurable.of_discrete])
   exact hlim ▸ hmap
+
 private lemma tendsto_twoColorSurplus_Ici_geometric {m₁ m₂ : ℕ → ℕ} {ρ : ℝ}
     (hm₁ : Tendsto (fun n ↦ (m₁ n : ℝ)) atTop atTop) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
     (hratio : Tendsto (fun n ↦ (m₂ n : ℝ) / (m₁ n : ℝ)) atTop (𝓝 ρ)) (k : ℕ) :
@@ -701,6 +773,7 @@ private lemma tendsto_twoColorSurplus_Ici_geometric {m₁ m₂ : ℕ → ℕ} {�
   refine Finset.prod_congr rfl fun j hj ↦ ?_
   rw [Nat.cast_sub ((Finset.mem_range.mp hj).le.trans (Nat.cast_le.mp h3))]
   have hm1_ne : (m₁ n : ℝ) ≠ 0 := hm1_pos.ne'; push_cast; field_simp [hm1_ne]; ring
+
 /-- **Regime 2 (pointwise geometric limit)**: `(twoColorSurplusPMF (m₁ n) (m₂ n) k).toReal`
 tends to `(1 - ρ) * ρ ^ k` when `m₁ n → ∞` and `m₂ n / m₁ n → ρ ∈ (0, 1)`. -/
 theorem tendsto_twoColorSurplusPMF_apply_toReal_geometric {m₁ m₂ : ℕ → ℕ} {ρ : ℝ}
@@ -715,6 +788,7 @@ theorem tendsto_twoColorSurplusPMF_apply_toReal_geometric {m₁ m₂ : ℕ → �
                                             hρ0 hρ1 hratio (k + 1))
   exact hsub.congr fun _ ↦ by rw [twoColorSurplusPMF_measureReal_Ici,
     twoColorSurplusPMF_measureReal_Ici, twoColorSurplusPMF_apply_toReal, add_assoc, sub_div]
+
 /-- **Regime 2 (`ProbabilityMeasure ℕ`)**: weak convergence to `geometricMeasure (1 - ρ)`. -/
 theorem tendsto_twoColorSurplus_geometricMeasure {m₁ m₂ : ℕ → ℕ} {ρ : ℝ}
     (hm₁ : Tendsto (fun n ↦ (m₁ n : ℝ)) atTop atTop) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
@@ -727,6 +801,7 @@ theorem tendsto_twoColorSurplus_geometricMeasure {m₁ m₂ : ℕ → ℕ} {ρ :
   rw [geometricMeasure_real_singleton hp k, show (1 - (p : ℝ)) ^ k * (p : ℝ) = (1 - ρ) * ρ ^ k by
     change (1 - (1 - ρ)) ^ k * (1 - ρ) = (1 - ρ) * ρ ^ k; ring]
   exact tendsto_twoColorSurplusPMF_apply_toReal_geometric hm₁ hρ0 hρ1 hratio k
+
 /-- **Regime 2 (`ProbabilityMeasure ℝ`)**: weak convergence of the real cast to
 `geometricMeasure (1 - ρ)`. -/
 theorem tendsto_twoColorSurplus_geometricMeasure_real {m₁ m₂ : ℕ → ℕ} {ρ : ℝ}
@@ -742,6 +817,7 @@ theorem tendsto_twoColorSurplus_geometricMeasure_real {m₁ m₂ : ℕ → ℕ} 
 
 private lemma sum_range_lin (d k : ℕ) : ∑ j ∈ Finset.range k, (d + 1 + 2 * j) = k * (d + k) := by
   induction k with | zero => simp | succ k ih => rw [Finset.sum_range_succ, ih]; ring
+
 private lemma surplus_Ici_exp_bounds {m₁ m₂ k : ℕ} (hm₁ : 0 < m₁) (hm : m₂ ≤ m₁) (hk : k ≤ m₂)
     (ht : ((m₁ - m₂ + 1 + 2 * k : ℕ) : ℝ) ≤ ((m₁ + 1 : ℕ) : ℝ) / 2) :
     Real.exp (-(((k * (m₁ - m₂ + k) : ℕ) : ℝ) / m₁) -
@@ -777,6 +853,7 @@ private lemma surplus_Ici_exp_bounds {m₁ m₂ k : ℕ} (hm₁ : 0 < m₁) (hm 
     have : 0 < (m₁ + m₂).choose (max m₁ m₂) := Nat.choose_pos (by omega); positivity
   rw [← Real.exp_log hpos]
   exact ⟨Real.exp_le_exp.mpr (by linarith), Real.exp_le_exp.mpr (by linarith)⟩
+
 private lemma tendsto_floor_add_one_mul {s : ℕ → ℝ} {x : ℝ} (hx : 0 ≤ x)
     (hs_pos : ∀ᶠ n in atTop, 0 < s n) (hs_zero : Tendsto s atTop (𝓝 0)) :
     Tendsto (fun n ↦ ((⌊x / s n⌋₊ + 1 : ℕ) : ℝ) * s n) atTop (𝓝 x) :=
@@ -785,6 +862,7 @@ private lemma tendsto_floor_add_one_mul {s : ℕ → ℝ} {x : ℝ} (hx : 0 ≤ 
     (hs_pos.mono fun n hsn ↦ ((div_lt_iff₀ hsn).mp
       (by push_cast; exact Nat.lt_floor_add_one (x / s n))).le) (hs_pos.mono fun n hsn ↦ by
         have := (le_div_iff₀ hsn).mp (Nat.floor_le (div_nonneg hx hsn.le)); push_cast; linarith)
+
 private lemma tendsto_rescaled_twoColorSurplus {m₁ m₂ : ℕ → ℕ} {s : ℕ → ℝ} {g : ℝ → ℝ}
     (μlim : ProbabilityMeasure ℝ) [NullSingletonClass (μlim : Measure ℝ)]
     (hcdf : ∀ x : ℝ, cdf (μlim : Measure ℝ) x = if x ≤ 0 then 0 else 1 - Real.exp (-g x))
@@ -851,6 +929,7 @@ private lemma tendsto_rescaled_twoColorSurplus {m₁ m₂ : ℕ → ℕ} {s : �
         ext k; simp only [mem_preimage, mem_Iic, mem_compl_iff, mem_Ici, K, not_le, Nat.lt_succ_iff]
         rw [mul_comm, ← le_div_iff₀ hsn, Nat.le_floor_iff (div_nonneg hx hsn.le)],
       probReal_compl_eq_one_sub MeasurableSet.of_discrete]
+
 /-- **Regime 3 (exponential limit)**: if `m₂ n ≤ m₁ n` eventually, `m₁ n → ∞`,
 `m₁ = o((m₁ - m₂)²)`, and `m₁ - m₂ = o(m₁)`, then pushing forward `twoColorSurplusPMF (m₁ n) (m₂ n)`
 by `k ↦ ((m₁ n - m₂ n) / m₁ n) * k` converges weakly in `ProbabilityMeasure ℝ` to `expMeasure 1`. -/
@@ -897,6 +976,7 @@ theorem tendsto_twoColorSurplus_expMeasure {m₁ m₂ : ℕ → ℕ} (hm : ∀�
       simpa only [add_zero, id_eq] using hKs.add hK_sq
     exact hsum.congr' ((hm₁.eventually (eventually_gt_atTop 0)).mono fun n hm1p ↦ by
       dsimp only [d, s]; push_cast; field_simp [hm1p.ne'])
+
 /-- **Sharpness counterexample for Regime 3**: `m₁ n = n + 1`, `m₂ n = 0` satisfies `m₁ = o(Δ²)`
 without `Δ = o(m₁)` and yields `Measure.dirac 0 ≠ expMeasure 1`. -/
 theorem twoColorSurplus_counterexample_not_expMeasure :
@@ -941,6 +1021,7 @@ theorem twoColorSurplus_counterexample_not_expMeasure :
     funext fun n ↦ ProbabilityMeasure.toMeasure_injective (hmap_dirac n)] at htend
   exact hne_exp (congrArg ProbabilityMeasure.toMeasure
     (tendsto_nhds_unique tendsto_const_nhds htend))
+
 /-- **Regime 4 (linear-exponential limit)**: if `m₂ n ≤ m₁ n` eventually, `m₁ n → ∞`, `0 ≤ ρ`
 (in particular `0 < ρ`), and `(m₁ n - m₂ n) / √(m₁ n) → ρ`, then pushing forward
 `twoColorSurplusPMF (m₁ n) (m₂ n)` by `k ↦ k / √(m₁ n)` converges weakly in `ProbabilityMeasure ℝ`
@@ -973,6 +1054,7 @@ theorem tendsto_twoColorSurplus_linExpMeasure {m₁ m₂ : ℕ → ℕ} {ρ : �
     (fun x hx0 ↦ ((hK_sqrt x hx0).mul (hratio.add (hK_sqrt x hx0))).congr'
       ((hm₁.eventually (eventually_gt_atTop 0)).mono fun n hm1p ↦ by
         rw [← add_div, div_mul_div_comm, Real.mul_self_sqrt hm1p.le]; push_cast; ring))
+
 /-- **Regime 5 (Rayleigh limit via `linExpMeasure 0`)**: weak convergence under `k ↦ k / √(m₁ n)`
 to `linExpMeasure 0` when `m₁ - m₂ = o(√m₁)`. -/
 theorem tendsto_twoColorSurplus_linExpMeasure_zero {m₁ m₂ : ℕ → ℕ}
@@ -982,6 +1064,7 @@ theorem tendsto_twoColorSurplus_linExpMeasure_zero {m₁ m₂ : ℕ → ℕ}
       (fun k : ℕ ↦ (k : ℝ) / √(m₁ n : ℝ)))).toProbabilityMeasure)
       atTop (𝓝 ⟨linExpMeasure 0, isProbabilityMeasure_linExpMeasure le_rfl⟩) :=
   tendsto_twoColorSurplus_linExpMeasure hm hm₁ le_rfl ho.tendsto_div_nhds_zero
+
 /-- **Regime 5 (Rayleigh limit via `TauCeti.Probability.weibullMeasure 2 1`)**: weak convergence
 under `k ↦ k / √(m₁ n)` to `TauCeti.Probability.weibullMeasure 2 1` when `m₁ - m₂ = o(√m₁)`. -/
 theorem tendsto_twoColorSurplus_weibullMeasure {m₁ m₂ : ℕ → ℕ}

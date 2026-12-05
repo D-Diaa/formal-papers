@@ -54,6 +54,7 @@ theorem Group.isPNilpotent_upperPSeries_two (p : ℕ) (G : Type*) [Group G] [Fin
     (QuotientGroup.map (O.subgroupOf U) OU (MonoidHom.id U) (show O.subgroupOf U ≤ _ from hle))
     fun q ↦ ?_
   obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective OU q; exact ⟨QuotientGroup.mk' _ u, rfl⟩
+
 /-- If a finite group $G$ has $p$-length at most $1$ at a prime $p$, $p \nmid [G : O_{p',p}(G)]$. -/
 theorem Subgroup.not_dvd_index_upperPSeries_two_of_isPLengthAtMostOne {p : ℕ} {G : Type*}
     [Group G] [Finite G] (hp : p.Prime) (hG : Group.IsPLengthAtMostOne p G) :
@@ -80,6 +81,7 @@ private theorem isProjectiveCover_piMap {R ι : Type*} [Ring R] [Finite ι] {P W
   rw [← Finset.univ_sum_single g]; exact Submodule.sum_mem _ fun i _ ↦ (Finset.le_sup
     (f := fun j : ι ↦ (LinearMap.ker (f j)).map (LinearMap.single R P j))
     (Finset.mem_univ i)) ⟨g i, congrFun (LinearMap.mem_ker.mp hg) i, rfl⟩
+
 private theorem exists_finset_isSimpleModule_pi_equiv_of_isSemisimpleModule {R M : Type*} [Ring R]
     [AddCommGroup M] [Module R M] [IsArtinian R M] [IsSemisimpleModule R M] :
     ∃ (s : Finset (Submodule R M)) (_ : ∀ W : s, IsSimpleModule R W.1),
@@ -94,6 +96,7 @@ private theorem exists_finset_isSimpleModule_pi_equiv_of_isSemisimpleModule {R M
   obtain ⟨Q, hUQ⟩ := exists_isCompl U
   exact (hW.eq_bot_or_eq_bot hUQ).imp id fun hQ ↦
     top_unique (by rw [← hUQ.sup_eq_top, hQ, sup_bot_eq])
+
 private theorem jacobson_smul_top_eq_bot_of_isSimpleModule {R S : Type*} [Ring R]
     [IsArtinianRing R] [AddCommGroup S] [Module R S] [IsSimpleModule R S] :
     Ring.jacobson R • (⊤ : Submodule R S) = ⊥ := by
@@ -102,6 +105,7 @@ private theorem jacobson_smul_top_eq_bot_of_isSimpleModule {R S : Type*} [Ring R
     TauCeti.isSuperfluous_smul_top_of_isNilpotent IsSemiprimaryRing.isNilpotent
   exact (eq_bot_or_eq_top (Ring.jacobson R • (⊤ : Submodule R S))).resolve_right fun htop ↦
     bot_ne_top (α := Submodule R S) <| hsup.eq_top_of_sup_eq_top (by rw [htop, top_sup_eq])
+
 private theorem exists_ideal_isProjectiveCover_of_isSimpleModule {R V : Type*} [Ring R]
     [IsSemiprimaryRing R] [AddCommGroup V] [Module R V] [IsSimpleModule R V] :
     ∃ (P : Ideal R) (f : ↥P →ₗ[R] V), TauCeti.IsProjectiveCover f := by
@@ -112,6 +116,7 @@ private theorem exists_ideal_isProjectiveCover_of_isSimpleModule {R V : Type*} [
       simpa [p] using (Submodule.eq_bot_iff _).mp hbot (p 1) (LinearMap.mem_range_self p 1)
   obtain ⟨P, hP⟩ := TauCeti.exists_isProjectiveCover_comp_subtype p hp
   exact ⟨P, p ∘ₗ P.subtype, hP⟩
+
 private theorem mapRingHom_smul_tmul {F : Type u} {L : Type*} {G : Type v} [CommRing F]
     [CommRing L] [Algebra F L] [Monoid G] {M : Type w} [AddCommGroup M] [Module F M]
     [Module F[G] M] [IsScalarTower F F[G] M] (x : F[G]) (c : L) (m : M) :
@@ -212,6 +217,7 @@ theorem finrank_projectiveCover_eq_of_normal_isPNilpotent_of_isAlgClosed [IsAlgC
           (Finset.sum_congr rfl fun W _ ↦ hdim_PW W).trans (Finset.mul_sum _ _ _).symm
     _ = Nat.card D * Module.finrank F S := by
           rw [← Module.finrank_pi_fintype F, (eS.restrictScalars F).finrank_eq]
+
 /-- **Projective cover dimension over Schur-split fields**: $\dim_F P = |D| \cdot \dim_F S$. -/
 theorem finrank_projectiveCover_eq_of_normal_isPNilpotent [Algebra.IsSchurSplit F F[G]]
     (N : Subgroup G) [N.Normal] (hN : Group.IsPNilpotent p N) (hndvd : ¬ p ∣ N.index)
@@ -236,6 +242,7 @@ theorem finrank_projectiveCover_eq_of_normal_isPNilpotent [Algebra.IsSchurSplit 
     hbL hDL hSL hfL
   rwa [Module.finrank_tensorProduct, Module.finrank_tensorProduct, Module.finrank_self, one_mul,
     one_mul] at hdimL
+
 /-- **Projective cover dimension formula for $p$-length at most $1$**: $\dim_F P = |D| \dim_F S$. -/
 theorem finrank_projectiveCover_eq_of_isPLengthAtMostOne [Algebra.IsSchurSplit F F[G]]
     (hG : Group.IsPLengthAtMostOne p G) (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -270,15 +277,18 @@ noncomputable def cornerLinearEquivSpanSingleton (hb : b ∈ TauCeti.centralIdem
       (TauCeti.isIdempotentElem_of_mem_centralIdempotents hb)).mp x.2
     rw [IsIdempotentElem.val_compress, mul_assoc, hxb,
       TauCeti.mul_comm_of_mem_centralIdempotents hb x.1, hxb]
+
 @[simp, grind =]
 theorem coe_cornerLinearEquivSpanSingleton_apply (hb : b ∈ TauCeti.centralIdempotents k[G])
     (c : (TauCeti.isIdempotentElem_of_mem_centralIdempotents hb).Corner) :
     (cornerLinearEquivSpanSingleton hb c : k[G]) = c.1 := (rfl)
+
 @[simp, grind =]
 theorem val_cornerLinearEquivSpanSingleton_symm_apply (hb : b ∈ TauCeti.centralIdempotents k[G])
     (x : Ideal.span ({b} : Set k[G])) :
     ((cornerLinearEquivSpanSingleton hb).symm x).1 = b * x.1 * b :=
   (TauCeti.isIdempotentElem_of_mem_centralIdempotents hb).val_compress x.1
+
 /-- For any central idempotent $b \in k[G]$, `b k[G] b` and `Ideal.span {b}` have equal $k$-rank. -/
 theorem finrank_corner_eq_finrank_span_singleton (hb : b ∈ TauCeti.centralIdempotents k[G]) :
     Module.finrank k (TauCeti.isIdempotentElem_of_mem_centralIdempotents hb).Corner =
@@ -300,6 +310,7 @@ private noncomputable def homSpanSingletonEquiv {F : Type u} {G : Type v} [Field
       exact Subtype.ext ((TauCeti.mem_span_singleton_iff_mul_eq_self
         (TauCeti.isIdempotentElem_of_mem_centralIdempotents hb)).mp x.2)
     right_inv := fun m ↦ belongsToBlock_iff.mp hM m }
+
 private theorem finrank_end_eq_one_of_isSchurSplit {F : Type u} {A : Type v} {M : Type w}
     [Field F] [Ring A] [Algebra F A] [AddCommGroup M] [Module F M] [Module A M]
     [IsScalarTower F A M] (hM : Module.IsSchurSplit F A M) :
@@ -311,6 +322,7 @@ private theorem finrank_end_eq_one_of_isSchurSplit {F : Type u} {A : Type v} {M 
   obtain ⟨c, hc⟩ := hM.exists_smul_eq φ; refine ⟨c, LinearMap.ext fun v ↦ ?_⟩
   rw [Algebra.linearMap_apply, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
     one_apply_eq_self, hc v]
+
 private noncomputable def piHomLinearEquiv {F R ι N : Type*} [CommSemiring F] [Semiring R]
     [Fintype ι] [DecidableEq ι] {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     [AddCommMonoid N] [Module F N] [Module R N] [SMulCommClass R F N] :
@@ -335,6 +347,7 @@ private noncomputable def piHomLinearEquiv {F R ι N : Type*} [CommSemiring F] [
     have hs : ((Finset.univ : Finset ι).sum fun i ↦ LinearMap.single R M i (x i)) = x :=
       Finset.univ_sum_single x
     rw [← map_sum, hs]
+
 /-- **Schur-split block dimension decomposition**: $\dim_F(b F[G]) = \sum \dim_F S_i \dim_F P_i$. -/
 theorem finrank_span_singleton_eq_sum_mul_projectiveCover {F : Type u} {G : Type v} {I : Type*}
     [Field F] [Group G] [Finite G] [Algebra.IsSchurSplit F F[G]]
@@ -441,6 +454,7 @@ theorem finrank_span_singleton_eq_sum_mul_projectiveCover {F : Type u} {G : Type
               ∀ W ∈ Finset.univ.filter (fun W : s ↦ idx W = j),
                 Module.finrank F (P (idx W)) = Module.finrank F (P j)),
               Finset.sum_const, smul_eq_mul, hcard_fiber j]
+
 /-- Every defect group $D$ of a block idempotent $b \in F[G]$ satisfies $0 < |D|$. -/
 theorem IsDefectGroup.natCard_pos (p : ℕ) [Fact p.Prime] {F : Type u} {G : Type v} [Field F]
     [CharP F p] [Group G] [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b) {D : Subgroup G}
@@ -471,6 +485,7 @@ theorem finrank_span_singleton_eq_of_isPLengthAtMostOne (hG : Group.IsPLengthAtM
     hb.mem_centralIdempotents S hSnoniso hSexhaustive hf, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [finrank_projectiveCover_eq_of_isPLengthAtMostOne p hG hb hD j.2 (hf j), sq]; ring
+
 /-- **Corner-algebra block dimension formula**: $\dim_F(b F[G] b) = |D| \sum (\dim_F S_i)^2$. -/
 theorem finrank_corner_eq_of_isPLengthAtMostOne (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -480,6 +495,7 @@ theorem finrank_corner_eq_of_isPLengthAtMostOne (hG : Group.IsPLengthAtMostOne p
       Nat.card D * ∑ i : {i : I // BelongsToBlock b (S i)}, Module.finrank F (S i.1) ^ 2 :=
   (finrank_corner_eq_finrank_span_singleton hb.mem_centralIdempotents).trans
     (finrank_span_singleton_eq_of_isPLengthAtMostOne p S hG hb hD hSnoniso hSexhaustive)
+
 /-- **Divided $\mathbb{Q}$-cast block dimension formula** for $p$-length at most $1$. -/
 theorem rat_finrank_span_div_card_eq_sum_sq (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -491,6 +507,7 @@ theorem rat_finrank_span_div_card_eq_sum_sq (hG : Group.IsPLengthAtMostOne p G)
     Nat.cast_mul, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (hD.natCard_pos p hb).ne'),
     Nat.cast_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Nat.cast_pow _ 2
+
 /-- **Divided $\mathbb{R}$-cast block dimension formula** for $p$-length at most $1$. -/
 theorem real_finrank_span_div_card_eq_sum_sq (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -526,6 +543,7 @@ theorem finrank_span_div_card_eq_sum_brauerCharacter_sq {p : ℕ} [Fact p.Prime]
     Nat.cast_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Nat.cast_pow, TauCeti.brauerCharacter_apply_one hπ_surj hπ_ker (S i.1)]
+
 private theorem exists_belongsToBlock_exhaustive {F : Type u} {G : Type v} {I : Type*} [Ring F]
     [Monoid G] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     (S : I → FGModuleCat.{max u v} F[G]) (hSexhaustive : TauCeti.IsExhaustiveSimpleFamily S) :
@@ -536,6 +554,7 @@ private theorem exists_belongsToBlock_exhaustive {F : Type u} {G : Type v} {I : 
     (FGModuleCat.of F[G] (F[G] ⧸ 𝔪)) hsimp
   exact ⟨i, belongsToBlock_iff.mpr fun s ↦
     e.symm.injective (by rw [e.symm.map_smul, belongsToBlock_iff.mp hbQ (e.symm s)])⟩
+
 /-- Every block idempotent $b \in F[G]$ has strictly positive $|\mathrm{IBr}(b)|$. -/
 theorem natCard_belongsToBlock_pos {F : Type u} {G : Type v} {I : Type*} [Field F] [Group G]
     {b : F[G]} (hb : Ring.IsBlockIdempotent b) (S : I → FGModuleCat.{max u v} F[G])
@@ -544,6 +563,7 @@ theorem natCard_belongsToBlock_pos {F : Type u} {G : Type v} {I : Type*} [Field 
     0 < Nat.card {i : I // BelongsToBlock b (S i)} := by
   obtain ⟨i₀, hi₀⟩ := exists_belongsToBlock_exhaustive hb S hSexhaustive
   have : Nonempty {i : I // BelongsToBlock b (S i)} := ⟨⟨i₀, hi₀⟩⟩; exact Nat.card_pos
+
 /-- Explicit denominator positivity guard: $0 < |\mathrm{IBr}(b)| \cdot |D|$. -/
 theorem natCard_belongsToBlock_mul_defectGroup_pos (p : ℕ) [Fact p.Prime] {F : Type u} {G : Type v}
     {I : Type*} [Field F] [CharP F p] [Group G] [Finite G] {b : F[G]}
@@ -552,6 +572,7 @@ theorem natCard_belongsToBlock_mul_defectGroup_pos (p : ℕ) [Fact p.Prime] {F :
     [Finite {i : I // BelongsToBlock b (S i)}] :
     0 < Nat.card {i : I // BelongsToBlock b (S i)} * Nat.card D :=
   Nat.mul_pos (natCard_belongsToBlock_pos hb S hSexhaustive) (hD.natCard_pos p hb)
+
 private theorem sum_finrank_sq_belongsToBlock_pos {F : Type u} {G : Type v} {I : Type*} [Field F]
     [Group G] [Finite G] {b : F[G]} (hb : Ring.IsBlockIdempotent b)
     (S : I → FGModuleCat.{max u v} F[G]) [∀ i, IsSimpleModule F[G] (S i)]
@@ -585,6 +606,7 @@ theorem finrank_span_le_card_belongsToBlock_mul_of_isPLengthAtMostOne
   rw [finrank_span_singleton_eq_of_isPLengthAtMostOne p S hG hb hD hSnoniso hSexhaustive, mul_assoc]
   exact (one_mul _).symm.trans_le
     (Nat.mul_le_mul_right _ (natCard_belongsToBlock_pos hb S hSexhaustive))
+
 /-- **Holm--Willems equality criterion**: equality holds iff $|\mathrm{IBr}(b)| = 1$. -/
 theorem finrank_span_eq_card_belongsToBlock_mul_iff (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -598,6 +620,7 @@ theorem finrank_span_eq_card_belongsToBlock_mul_iff (hG : Group.IsPLengthAtMostO
     (sum_finrank_sq_belongsToBlock_pos hb S hSexhaustive)
   rw [finrank_span_singleton_eq_of_isPLengthAtMostOne p S hG hb hD hSnoniso hSexhaustive,
     mul_assoc, eq_comm, mul_eq_right₀ hM_pos.ne']
+
 /-- **Divided $\mathbb{R}$ form of the Holm--Willems inequality**. -/
 theorem real_finrank_span_div_le_sum_sq_of_isPLengthAtMostOne (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -611,6 +634,7 @@ theorem real_finrank_span_div_le_sum_sq_of_isPLengthAtMostOne (hG : Group.IsPLen
   rw [div_le_iff₀' hden_pos]
   exact_mod_cast finrank_span_le_card_belongsToBlock_mul_of_isPLengthAtMostOne p S hG hb hD
     hSnoniso hSexhaustive
+
 /-- **Divided $\mathbb{R}$ Holm--Willems equality criterion**: iff $|\mathrm{IBr}(b)| = 1$. -/
 theorem real_finrank_span_div_eq_sum_sq_iff (hG : Group.IsPLengthAtMostOne p G)
     (hb : Ring.IsBlockIdempotent b) (hD : IsDefectGroup b D)
@@ -640,6 +664,7 @@ private theorem finrank_fgModuleCat_of_asModule_equiv {F G : Type u} [Field F] [
        rw [RingHom.id_apply, show c • m = algebraMap F F[G] c • m from rfl, eG.map_smul,
          algebraMap_smul]; exact ρ.asModuleEquiv.map_smul c (eG m) } :
     (M : Type u) ≃ₗ[F] V).finrank_eq
+
 /-- Trivial + standard two-element `Sym(3)` family (exhaustive simple in characteristic $2$). -/
 @[expose]
 noncomputable def permFinThreeCharTwoSimpleFamily (k : Type u) [Field k] :
@@ -651,10 +676,12 @@ noncomputable def permFinThreeCharTwoSimpleFamily (k : Type u) [Field k] :
           (TauCeti.standardRepresentation k (Fin 3)).asModule :=
         .of_restrictScalars_finite k k[Equiv.Perm (Fin 3)] _
       FGModuleCat.of k[Equiv.Perm (Fin 3)] (TauCeti.standardRepresentation k (Fin 3)).asModule
+
 @[simp, grind =]
 theorem permFinThreeCharTwoSimpleFamily_false (k : Type u) [Field k] :
     permFinThreeCharTwoSimpleFamily k false = FGModuleCat.of k[Equiv.Perm (Fin 3)]
       (Representation.trivial k (Equiv.Perm (Fin 3)) k).asModule := rfl
+
 @[simp, grind =]
 theorem permFinThreeCharTwoSimpleFamily_true (k : Type u) [Field k] :
     permFinThreeCharTwoSimpleFamily k true =
@@ -663,6 +690,7 @@ theorem permFinThreeCharTwoSimpleFamily_true (k : Type u) [Field k] :
         .of_restrictScalars_finite k k[Equiv.Perm (Fin 3)] _
       FGModuleCat.of k[Equiv.Perm (Fin 3)] (TauCeti.standardRepresentation k (Fin 3)).asModule) :=
   rfl
+
 /-- Every member of `permFinThreeCharTwoSimpleFamily k` is simple when `CharP k 2`. -/
 instance instIsSimpleModulePermFinThreeCharTwoSimpleFamily (k : Type u) [Field k] [CharP k 2]
     (i : Bool) : IsSimpleModule k[Equiv.Perm (Fin 3)] (permFinThreeCharTwoSimpleFamily k i) := by
@@ -673,6 +701,7 @@ instance instIsSimpleModulePermFinThreeCharTwoSimpleFamily (k : Type u) [Field k
       (TauCeti.standardRepresentation k (Fin 3))).mp
         (TauCeti.isIrreducible_standardRepresentation_fin_three
         (CharP.cast_ne_zero_of_ne_of_prime k (by decide : Nat.Prime 3) (by decide : 2 ≠ 3)))
+
 /-- Trivial + sign two-element `Sym(3)` family (exhaustive simple in characteristic $3$). -/
 @[expose]
 noncomputable def permFinThreeCharThreeSimpleFamily (k : Type u) [Field k] :
@@ -681,14 +710,17 @@ noncomputable def permFinThreeCharThreeSimpleFamily (k : Type u) [Field k] :
       (Representation.trivial k (Equiv.Perm (Fin 3)) k).asModule
   | true => FGModuleCat.of k[Equiv.Perm (Fin 3)]
       (Representation.ofLinearCharacter (TauCeti.signLinearCharacter k (Fin 3))).asModule
+
 @[simp, grind =]
 theorem permFinThreeCharThreeSimpleFamily_false (k : Type u) [Field k] :
     permFinThreeCharThreeSimpleFamily k false = FGModuleCat.of k[Equiv.Perm (Fin 3)]
       (Representation.trivial k (Equiv.Perm (Fin 3)) k).asModule := (rfl)
+
 @[simp, grind =]
 theorem permFinThreeCharThreeSimpleFamily_true (k : Type u) [Field k] :
     permFinThreeCharThreeSimpleFamily k true = FGModuleCat.of k[Equiv.Perm (Fin 3)]
       (Representation.ofLinearCharacter (TauCeti.signLinearCharacter k (Fin 3))).asModule := (rfl)
+
 /-- Every member of `permFinThreeCharThreeSimpleFamily k` is simple over any field `k`. -/
 instance instIsSimpleModulePermFinThreeCharThreeSimpleFamily (k : Type u) [Field k] (i : Bool) :
     IsSimpleModule k[Equiv.Perm (Fin 3)] (permFinThreeCharThreeSimpleFamily k i) := by
@@ -697,6 +729,7 @@ instance instIsSimpleModulePermFinThreeCharThreeSimpleFamily (k : Type u) [Field
       (Representation.trivial k (Equiv.Perm (Fin 3)) k)).mp inferInstance
   · exact (Representation.irreducible_iff_isSimpleModule_asModule
       (Representation.ofLinearCharacter (TauCeti.signLinearCharacter k (Fin 3)))).mp inferInstance
+
 private theorem permFinThreeCharTwo_pairwise_and_exhaustive (k : Type u) [Field k] [CharP k 2] :
     (Pairwise fun i j ↦ IsEmpty ((permFinThreeCharTwoSimpleFamily k i : Type u)
       ≃ₗ[k[Equiv.Perm (Fin 3)]] permFinThreeCharTwoSimpleFamily k j)) ∧
@@ -717,6 +750,7 @@ private theorem permFinThreeCharTwo_pairwise_and_exhaustive (k : Type u) [Field 
       exact ⟨false, ⟨he⟩⟩
     · obtain ⟨e⟩ := h; have he := TauCeti.Representation.asModuleLinearEquivOfEquiv e
       exact ⟨true, ⟨he⟩⟩
+
 private theorem permFinThreeCharThree_pairwise_and_exhaustive (k : Type u) [Field k] [CharP k 3] :
     (Pairwise fun i j ↦ IsEmpty ((permFinThreeCharThreeSimpleFamily k i : Type u)
       ≃ₗ[k[Equiv.Perm (Fin 3)]] permFinThreeCharThreeSimpleFamily k j)) ∧
@@ -745,6 +779,7 @@ private theorem permFinThreeCharThree_pairwise_and_exhaustive (k : Type u) [Fiel
       exact ⟨false, ⟨he⟩⟩
     · obtain ⟨e⟩ := h; have he := TauCeti.Representation.asModuleLinearEquivOfEquiv e
       exact ⟨true, ⟨he⟩⟩
+
 private theorem belongsToBlock_sign_of_mem_center_char_three {F : Type*} [Field F] [CharP F 3]
     {z : F[Equiv.Perm (Fin 3)]} (hz : z ∈ Subalgebra.center F F[Equiv.Perm (Fin 3)])
     (haug : MonoidAlgebra.augmentation F (Equiv.Perm (Fin 3)) z = 1) :
@@ -789,6 +824,7 @@ private theorem belongsToBlock_sign_of_mem_center_char_three {F : Type*} [Field 
   rw [belongsToBlock_asModule_iff]; refine LinearMap.ext fun c ↦ ?_
   conv_lhs => rw [show c = c • (1 : F) from (mul_one c).symm]
   rw [one_apply_eq_self, LinearMap.map_smul, hρ1, smul_eq_mul, mul_one]
+
 /-- **`[Nontrivial]` separation witness on $\mathrm{Sym}(3)$ across $p = 2$ and $p = 3$**. -/
 theorem holm_willems_perm_fin_three_char_two_and_three :
     let G := Equiv.Perm (Fin 3); let N : Subgroup G := alternatingGroup (Fin 3)

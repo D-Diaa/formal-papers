@@ -386,18 +386,25 @@ def equiv : α ≃ DiscreteHyper α := ⟨DiscreteHyper.mk, DiscreteHyper.val, f
 
 /-- `DiscreteHyper α` inherits nontriviality from `α`. -/
 instance instNontrivial [Nontrivial α] : Nontrivial (DiscreteHyper α) := equiv.symm.nontrivial
+
 /-- Zero element on `DiscreteHyper α`. -/
 instance instZero [Zero α] : Zero (DiscreteHyper α) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity on `DiscreteHyper α`. -/
 instance instOne [One α] : One (DiscreteHyper α) := ⟨⟨1⟩⟩
+
 /-- Additive negation on `DiscreteHyper α`. -/
 instance instNeg [Neg α] : Neg (DiscreteHyper α) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Multiplicative inverse on `DiscreteHyper α`. -/
 instance instInv [Inv α] : Inv (DiscreteHyper α) := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `DiscreteHyper α`. -/
 instance instDiv [Div α] : Div (DiscreteHyper α) := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
+
 /-- Multiplication on `DiscreteHyper α`. -/
 instance instMul [Mul α] : Mul (DiscreteHyper α) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 /-- Singleton hyperaddition `hadd x y = {⟨x.val + y.val⟩}` induced by `Add α`. -/
 instance instHyperAdd [Add α] : HyperAdd (DiscreteHyper α) := ⟨fun x y ↦ {⟨x.val + y.val⟩}⟩
 
@@ -443,21 +450,26 @@ lemma hadd_def [Add α] (x y : DiscreteHyper α) : HyperAdd.hadd x y = {⟨x.val
 /-- `Semigroup` instance on `DiscreteHyper α`. -/
 instance instSemigroup [Semigroup α] : Semigroup (DiscreteHyper α) where
   mul_assoc a b c := DiscreteHyper.ext (mul_assoc a.val b.val c.val)
+
 /-- `CommSemigroup` instance on `DiscreteHyper α`. -/
 instance instCommSemigroup [CommSemigroup α] : CommSemigroup (DiscreteHyper α) where
   mul_comm a b := DiscreteHyper.ext (mul_comm a.val b.val)
+
 /-- `MulZeroClass` instance on `DiscreteHyper α`. -/
 instance instMulZeroClass [MulZeroClass α] : MulZeroClass (DiscreteHyper α) where
   zero_mul a := DiscreteHyper.ext (zero_mul a.val)
   mul_zero a := DiscreteHyper.ext (mul_zero a.val)
+
 /-- `SemigroupWithZero` instance on `DiscreteHyper α`. -/
 instance instSemigroupWithZero [SemigroupWithZero α] : SemigroupWithZero (DiscreteHyper α) :=
   { instSemigroup, instMulZeroClass with }
+
 /-- `MulZeroOneClass` instance on `DiscreteHyper α`. -/
 instance instMulZeroOneClass [MulZeroOneClass α] : MulZeroOneClass (DiscreteHyper α) where
   one_mul a := DiscreteHyper.ext (one_mul a.val)
   mul_one a := DiscreteHyper.ext (mul_one a.val)
   __ := instMulZeroClass
+
 /-- `Monoid` instance on `DiscreteHyper α`. -/
 instance instMonoid [Monoid α] : Monoid (DiscreteHyper α) where
   one_mul a := DiscreteHyper.ext (one_mul a.val)
@@ -465,15 +477,19 @@ instance instMonoid [Monoid α] : Monoid (DiscreteHyper α) where
   npow n a := ⟨a.val ^ n⟩
   npow_zero a := DiscreteHyper.ext (pow_zero a.val)
   npow_succ n a := DiscreteHyper.ext (pow_succ a.val n)
+
 /-- `CommMonoid` instance on `DiscreteHyper α`. -/
 instance instCommMonoid [CommMonoid α] : CommMonoid (DiscreteHyper α) :=
   { instMonoid, instCommSemigroup with }
+
 /-- `MonoidWithZero` instance on `DiscreteHyper α`. -/
 instance instMonoidWithZero [MonoidWithZero α] : MonoidWithZero (DiscreteHyper α) :=
   { instMonoid, instMulZeroClass with }
+
 /-- `CommMonoidWithZero` instance on `DiscreteHyper α`. -/
 instance instCommMonoidWithZero [CommMonoidWithZero α] : CommMonoidWithZero (DiscreteHyper α) :=
   { instCommMonoid, instMulZeroClass with }
+
 /-- `GroupWithZero` instance on `DiscreteHyper α`. -/
 instance instGroupWithZero [GroupWithZero α] : GroupWithZero (DiscreteHyper α) where
   __ := instMonoidWithZero
@@ -487,6 +503,7 @@ instance instGroupWithZero [GroupWithZero α] : GroupWithZero (DiscreteHyper α)
     exact ⟨⟨x⟩, ⟨y⟩, fun h ↦ hxy (congrArg DiscreteHyper.val h)⟩
   inv_zero := DiscreteHyper.ext inv_zero
   mul_inv_cancel a ha := DiscreteHyper.ext (mul_inv_cancel₀ (fun h ↦ ha (DiscreteHyper.ext h)))
+
 /-- `CommGroupWithZero` instance on `DiscreteHyper α`. -/
 instance instCommGroupWithZero [CommGroupWithZero α] : CommGroupWithZero (DiscreteHyper α) :=
   { instGroupWithZero, instCommMonoidWithZero with }

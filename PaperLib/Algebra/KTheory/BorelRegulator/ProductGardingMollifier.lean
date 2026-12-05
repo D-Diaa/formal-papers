@@ -150,14 +150,17 @@ variable {F₀ : Type} [Field F₀] {N : ℕ}
   (fC : ComplexPlace F₀ → Matrix (Fin N) (Fin N) ℂ → ℝ)
 /-- Evaluation of `convList` on the empty list (`\label{def:br-pgm-moll}`). -/
 @[simp] theorem convList_nil (v : W) : convList μR μC ρ fR fC [] v = v := rfl
+
 /-- Evaluation of `convList` on a real-place cons cell (`\label{def:br-pgm-moll}`). -/
 @[simp] theorem convList_cons_inl (w : RealPlace F₀) (ps : List (ProdPlace F₀)) (v : W) :
     convList μR μC ρ fR fC (Sum.inl w :: ps) v =
       convOp μR (ρReal ρ w) (fR w) (convList μR μC ρ fR fC ps v) := rfl
+
 /-- Evaluation of `convList` on a complex-place cons cell (`\label{def:br-pgm-moll}`). -/
 @[simp] theorem convList_cons_inr (w : ComplexPlace F₀) (ps : List (ProdPlace F₀)) (v : W) :
     convList μR μC ρ fR fC (Sum.inr w :: ps) v =
       convOp μC (ρCpx ρ w) (fC w) (convList μR μC ρ fR fC ps v) := rfl
+
 /-- Expansion of `mollProd` as `convList` over `allPlacesList` (`\label{def:br-pgm-moll}`). -/
 theorem mollProd_eq_convList [NumberField F₀] (r : ℝ) (v : W) :
     mollProd μR μC ρ r v =

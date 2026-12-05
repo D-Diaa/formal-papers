@@ -64,48 +64,62 @@ variable {V : Type u}
 
 /-- The empty partial restriction leaving every variable unset. -/
 def empty : PartialRestriction V := ⟨fun _ ↦ none⟩
+
 theorem empty_def : (empty : PartialRestriction V) = ⟨fun _ ↦ none⟩ := by rfl
+
 @[simp] theorem empty_assign (v : V) : (empty : PartialRestriction V).assign v = none := by rfl
 
 /-- Updates a partial restriction `ρ` by fixing variable `v` to `b`. -/
 def set [DecidableEq V] (ρ : PartialRestriction V) (v : V) (b : Bool) : PartialRestriction V :=
   ⟨fun w ↦ if w = v then some b else ρ.assign w⟩
+
 theorem set_def [DecidableEq V] :
     (set : PartialRestriction V → V → Bool → PartialRestriction V) =
       fun ρ v b ↦ ⟨fun w ↦ if w = v then some b else ρ.assign w⟩ := by rfl
+
 @[simp] theorem set_assign_self [DecidableEq V] (ρ : PartialRestriction V) (v : V) (b : Bool) :
     (ρ.set v b).assign v = some b := by simp [set]
+
 @[simp] theorem set_assign_ne [DecidableEq V] (ρ : PartialRestriction V) {v w : V} (h : w ≠ v)
     (b : Bool) : (ρ.set v b).assign w = ρ.assign w := by simp [set, h]
 
 /-- Single-variable partial restriction fixing `v` to `b` and leaving all others unset. -/
 def single [DecidableEq V] (v : V) (b : Bool) : PartialRestriction V := empty.set v b
+
 theorem single_def [DecidableEq V] :
     (single : V → Bool → PartialRestriction V) = fun v b ↦ empty.set v b := by rfl
+
 @[simp] theorem single_assign_self [DecidableEq V] (v : V) (b : Bool) :
     (single v b).assign v = some b := by simp [single]
+
 @[simp] theorem single_assign_ne [DecidableEq V] {v w : V} (h : w ≠ v) (b : Bool) :
     (single v b).assign w = none := by simp [single, h]
 
 /-- Extends a partial restriction `ρ` by a total assignment `σ` on unset variables. -/
 def extend (ρ : PartialRestriction V) (σ : V → Bool) : V → Bool :=
   fun v ↦ (ρ.assign v).getD (σ v)
+
 theorem extend_def :
     (extend : PartialRestriction V → (V → Bool) → V → Bool) =
       fun ρ σ v ↦ (ρ.assign v).getD (σ v) := by rfl
+
 @[simp] theorem extend_apply (ρ : PartialRestriction V) (σ : V → Bool) (v : V) :
     ρ.extend σ v = (ρ.assign v).getD (σ v) := by rfl
 
 /-- Evaluates a literal `l` partially under restriction `ρ`. -/
 def evalLit (ρ : PartialRestriction V) (l : Literal V) : Option Bool :=
   (ρ.assign l.var).map (fun b ↦ b == l.polarity)
+
 theorem evalLit_def :
     (evalLit : PartialRestriction V → Literal V → Option Bool) =
       fun ρ l ↦ (ρ.assign l.var).map (fun b ↦ b == l.polarity) := by rfl
+
 theorem evalLit_apply (ρ : PartialRestriction V) (l : Literal V) :
     ρ.evalLit l = (ρ.assign l.var).map (fun b ↦ b == l.polarity) := by rfl
+
 @[simp] theorem evalLit_empty (l : Literal V) :
     (empty : PartialRestriction V).evalLit l = none := by simp [evalLit]
+
 @[simp] theorem evalLit_neg (ρ : PartialRestriction V) (l : Literal V) :
     ρ.evalLit l.neg = (ρ.evalLit l).map Bool.not := by
   cases ha : ρ.assign l.var with
@@ -132,39 +146,51 @@ variable {V : Type u}
 `some true`. -/
 def clauseSatisfiedBy (C : Clause V) (ρ : PartialRestriction V) : Prop :=
   ∃ l ∈ C, ρ.evalLit l = some true
+
 theorem clauseSatisfiedBy_def :
     (clauseSatisfiedBy : Clause V → PartialRestriction V → Prop) =
       fun C ρ ↦ ∃ l ∈ C, ρ.evalLit l = some true := by rfl
+
 @[simp] theorem clauseSatisfiedBy_iff (C : Clause V) (ρ : PartialRestriction V) :
     clauseSatisfiedBy C ρ ↔ ∃ l ∈ C, ρ.evalLit l = some true := by rfl
+
 theorem not_clauseSatisfiedBy_empty (ρ : PartialRestriction V) :
     ¬ clauseSatisfiedBy (∅ : Clause V) ρ := by simp
 
 /-- A clause `C` is falsified by `ρ` if every literal in `C` evaluates to `some false`. -/
 def clauseFalsifiedBy (C : Clause V) (ρ : PartialRestriction V) : Prop :=
   ∀ l ∈ C, ρ.evalLit l = some false
+
 theorem clauseFalsifiedBy_def :
     (clauseFalsifiedBy : Clause V → PartialRestriction V → Prop) =
       fun C ρ ↦ ∀ l ∈ C, ρ.evalLit l = some false := by rfl
+
 @[simp] theorem clauseFalsifiedBy_iff (C : Clause V) (ρ : PartialRestriction V) :
     clauseFalsifiedBy C ρ ↔ ∀ l ∈ C, ρ.evalLit l = some false := by rfl
+
 theorem clauseFalsifiedBy_empty (ρ : PartialRestriction V) :
     clauseFalsifiedBy (∅ : Clause V) ρ := by simp
 
 /-- Restricts a clause `C` under `ρ` by deleting all literals falsified by `ρ`. -/
 def restrictClause (C : Clause V) (ρ : PartialRestriction V) : Clause V :=
   C.filter (fun l ↦ ρ.evalLit l ≠ some false)
+
 theorem restrictClause_def :
     (restrictClause : Clause V → PartialRestriction V → Clause V) =
       fun C ρ ↦ C.filter (fun l ↦ ρ.evalLit l ≠ some false) := by rfl
+
 theorem restrictClause_apply (C : Clause V) (ρ : PartialRestriction V) :
     restrictClause C ρ = C.filter (fun l ↦ ρ.evalLit l ≠ some false) := by rfl
+
 @[simp] theorem mem_restrictClause {C : Clause V} {ρ : PartialRestriction V} {l : Literal V} :
     l ∈ restrictClause C ρ ↔ l ∈ C ∧ ρ.evalLit l ≠ some false := by simp [restrictClause]
+
 @[simp] theorem restrictClause_empty (ρ : PartialRestriction V) :
     restrictClause (∅ : Clause V) ρ = ∅ := by simp [restrictClause]
+
 theorem restrictClause_subset (C : Clause V) (ρ : PartialRestriction V) :
     restrictClause C ρ ⊆ C := Finset.filter_subset _ C
+
 theorem card_restrictClause_le (C : Clause V) (ρ : PartialRestriction V) :
     (restrictClause C ρ).card ≤ C.card := Finset.card_le_card (restrictClause_subset C ρ)
 
@@ -173,12 +199,14 @@ noncomputable def restrictFormula [DecidableEq V] (F : CNFFormula V)
     (ρ : PartialRestriction V) : CNFFormula V := by
   classical
   exact (F.filter (fun C ↦ ¬ clauseSatisfiedBy C ρ)).image (fun C ↦ restrictClause C ρ)
+
 theorem restrictFormula_def [DecidableEq V] :
     (restrictFormula : CNFFormula V → PartialRestriction V → CNFFormula V) =
       fun F ρ ↦ by
         classical
         exact (F.filter (fun C ↦ ¬ clauseSatisfiedBy C ρ)).image (fun C ↦ restrictClause C ρ) := by
   rfl
+
 @[simp] theorem mem_restrictFormula [DecidableEq V] {F : CNFFormula V} {ρ : PartialRestriction V}
     {D : Clause V} :
     D ∈ restrictFormula F ρ ↔ ∃ C ∈ F, ¬ clauseSatisfiedBy C ρ ∧ restrictClause C ρ = D := by
@@ -262,6 +290,7 @@ def TreeResolution.leafCount [DecidableEq V] {F : CNFFormula V} {C : Clause V} :
 
 @[simp] theorem TreeResolution.leafCount_axiomClause [DecidableEq V] {F : CNFFormula V}
     {C : Clause V} (hC : C ∈ F) : (TreeResolution.axiomClause hC).leafCount = 1 := by rfl
+
 @[simp] theorem TreeResolution.leafCount_resolve [DecidableEq V] {F : CNFFormula V}
     {C₁ C₂ R : Clause V} {v : V} (hR : IsResolvent C₁ C₂ v R) (left : TreeResolution F C₁)
     (right : TreeResolution F C₂) :
@@ -275,6 +304,7 @@ def TreeResolution.size [DecidableEq V] {F : CNFFormula V} {C : Clause V} :
 
 @[simp] theorem TreeResolution.size_axiomClause [DecidableEq V] {F : CNFFormula V} {C : Clause V}
     (hC : C ∈ F) : (TreeResolution.axiomClause hC).size = 1 := by rfl
+
 @[simp] theorem TreeResolution.size_resolve [DecidableEq V] {F : CNFFormula V}
     {C₁ C₂ R : Clause V} {v : V} (hR : IsResolvent C₁ C₂ v R) (left : TreeResolution F C₁)
     (right : TreeResolution F C₂) :
@@ -382,15 +412,19 @@ private def treeToDerivAux [DecidableEq V] {F : CNFFormula V} :
 /-- Converts a tree-like Resolution derivation into a DAG `Derivation` of the same size. -/
 def TreeResolution.toDerivation [DecidableEq V] {F : CNFFormula V} {C : Clause V}
     (T : TreeResolution F C) : Derivation F := (treeToDerivAux T).1
+
 theorem TreeResolution.mem_toDerivation_steps [DecidableEq V] {F : CNFFormula V} {C : Clause V}
     (T : TreeResolution F C) : C ∈ T.toDerivation.steps :=
   List.mem_of_getLast? (treeToDerivAux T).2.2
+
 @[simp] theorem TreeResolution.toDerivation_steps_length [DecidableEq V] {F : CNFFormula V}
     {C : Clause V} (T : TreeResolution F C) : T.toDerivation.steps.length = T.size :=
   (treeToDerivAux T).2.1
+
 theorem TreeResolution.toDerivation_size [DecidableEq V] {F : CNFFormula V}
     {C : Clause V} (T : TreeResolution F C) : T.toDerivation.size = T.size := by
   rw [Derivation.size_eq_length, T.toDerivation_steps_length]
+
 theorem TreeResolution.toDerivation_size_le [DecidableEq V] {F : CNFFormula V} {C : Clause V}
     (T : TreeResolution F C) : T.toDerivation.size ≤ T.size := (T.toDerivation_size).le
 
@@ -398,8 +432,10 @@ theorem TreeResolution.toDerivation_size_le [DecidableEq V] {F : CNFFormula V} {
 def TreeResolution.toRefutation [DecidableEq V] {F : CNFFormula V}
     (T : TreeResolution F (∅ : Clause V)) : Refutation F :=
   ⟨T.toDerivation, T.mem_toDerivation_steps⟩
+
 theorem TreeResolution.toRefutation_size [DecidableEq V] {F : CNFFormula V}
     (T : TreeResolution F (∅ : Clause V)) : T.toRefutation.size = T.size := T.toDerivation_size
+
 theorem TreeResolution.toRefutation_size_le [DecidableEq V] {F : CNFFormula V}
     (T : TreeResolution F (∅ : Clause V)) : T.toRefutation.size ≤ T.size := T.toDerivation_size_le
 
@@ -702,12 +738,15 @@ section GraphPigeonhole
 /-- Pigeon clause asserting pigeon `i` enters at least one hole in `G i`. -/
 def pigeonClause {m n : ℕ} (G : Fin m → Finset (Fin n)) (i : Fin m) : Clause (Fin m × Fin n) :=
   (G i).image (fun j ↦ (⟨(i, j), true⟩ : Literal (Fin m × Fin n)))
+
 theorem pigeonClause_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (i : Fin m) :
     pigeonClause G i = (G i).image (fun j ↦ (⟨(i, j), true⟩ : Literal (Fin m × Fin n))) := by rfl
+
 @[simp] theorem mem_pigeonClause {m n : ℕ} {G : Fin m → Finset (Fin n)} {i : Fin m}
     {l : Literal (Fin m × Fin n)} :
     l ∈ pigeonClause G i ↔ ∃ j ∈ G i, (⟨(i, j), true⟩ : Literal (Fin m × Fin n)) = l := by
   simp [pigeonClause]
+
 @[simp] theorem card_pigeonClause {m n : ℕ} (G : Fin m → Finset (Fin n)) (i : Fin m) :
     (pigeonClause G i).card = (G i).card :=
   Finset.card_image_of_injective _ fun _ _ h ↦ (Prod.mk.inj (congrArg Literal.var h)).2
@@ -715,8 +754,10 @@ theorem pigeonClause_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (i : Fin m) 
 /-- Hole clause asserting distinct pigeons `i₁, i₂` cannot both occupy hole `j`. -/
 def holeClause {m n : ℕ} (i₁ i₂ : Fin m) (j : Fin n) : Clause (Fin m × Fin n) :=
   {⟨(i₁, j), false⟩, ⟨(i₂, j), false⟩}
+
 theorem holeClause_def {m n : ℕ} (i₁ i₂ : Fin m) (j : Fin n) :
     holeClause i₁ i₂ j = {⟨(i₁, j), false⟩, ⟨(i₂, j), false⟩} := by rfl
+
 @[simp] theorem mem_holeClause {m n : ℕ} {i₁ i₂ : Fin m} {j : Fin n}
     {l : Literal (Fin m × Fin n)} :
     l ∈ holeClause i₁ i₂ j ↔ l = ⟨(i₁, j), false⟩ ∨ l = ⟨(i₂, j), false⟩ := by simp [holeClause]
@@ -728,6 +769,7 @@ def graphPigeonholeCNF {m n : ℕ} (G : Fin m → Finset (Fin n)) : CNFFormula (
       (Finset.univ : Finset (Fin n))).filter
       (fun t ↦ t.1 ≠ t.2.1 ∧ t.2.2 ∈ G t.1 ∧ t.2.2 ∈ G t.2.1)).image
       (fun t ↦ holeClause t.1 t.2.1 t.2.2)
+
 theorem graphPigeonholeCNF_def {m n : ℕ} (G : Fin m → Finset (Fin n)) :
     graphPigeonholeCNF G =
       (Finset.univ.image (pigeonClause G)) ∪
@@ -739,6 +781,7 @@ theorem graphPigeonholeCNF_def {m n : ℕ} (G : Fin m → Finset (Fin n)) :
 /-- Complete pigeonhole principle `PHP_n^{n+1}`. -/
 def completePigeonholeCNF (n : ℕ) : CNFFormula (Fin (n + 1) × Fin n) :=
   graphPigeonholeCNF (fun _ : Fin (n + 1) ↦ (Finset.univ : Finset (Fin n)))
+
 theorem completePigeonholeCNF_def (n : ℕ) :
     completePigeonholeCNF n =
       graphPigeonholeCNF (fun _ : Fin (n + 1) ↦ (Finset.univ : Finset (Fin n))) := by rfl
@@ -746,9 +789,11 @@ theorem completePigeonholeCNF_def (n : ℕ) :
 /-- Unique-neighbor boundary of pigeon subset `I` in bipartite graph `G`. -/
 def uniqueBoundary {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m)) : Finset (Fin n) :=
   (I.biUnion G).filter (fun j ↦ (I.filter (fun i ↦ j ∈ G i)).card = 1)
+
 theorem uniqueBoundary_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m)) :
     uniqueBoundary G I =
       (I.biUnion G).filter (fun j ↦ (I.filter (fun i ↦ j ∈ G i)).card = 1) := by rfl
+
 @[simp] theorem mem_uniqueBoundary {m n : ℕ} {G : Fin m → Finset (Fin n)} {I : Finset (Fin m)}
     {j : Fin n} :
     j ∈ uniqueBoundary G I ↔ j ∈ I.biUnion G ∧ (I.filter (fun i ↦ j ∈ G i)).card = 1 := by
@@ -978,11 +1023,13 @@ def SatisfiesSubset {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin 
     (σ : Fin m × Fin n → Bool) : Prop :=
   (∀ i ∈ I, evalClause (pigeonClause G i) σ = true) ∧
   (∀ i₁ i₂ j, i₁ ≠ i₂ → j ∈ G i₁ → j ∈ G i₂ → evalClause (holeClause i₁ i₂ j) σ = true)
+
 theorem satisfiesSubset_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m)) :
     SatisfiesSubset G I =
       fun σ ↦ (∀ i ∈ I, evalClause (pigeonClause G i) σ = true) ∧
         (∀ i₁ i₂ j, i₁ ≠ i₂ → j ∈ G i₁ → j ∈ G i₂ →
           evalClause (holeClause i₁ i₂ j) σ = true) := by rfl
+
 @[simp] theorem satisfiesSubset_iff {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m))
     (σ : Fin m × Fin n → Bool) :
     SatisfiesSubset G I σ ↔
@@ -994,9 +1041,11 @@ theorem satisfiesSubset_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Fins
 def SubsetImplies {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m))
     (C : Clause (Fin m × Fin n)) : Prop :=
   ∀ σ, SatisfiesSubset G I σ → evalClause C σ = true
+
 theorem subsetImplies_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m))
     (C : Clause (Fin m × Fin n)) :
     SubsetImplies G I C = (∀ σ, SatisfiesSubset G I σ → evalClause C σ = true) := by rfl
+
 @[simp] theorem subsetImplies_iff {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset (Fin m))
     (C : Clause (Fin m × Fin n)) :
     SubsetImplies G I C ↔ ∀ σ, SatisfiesSubset G I σ → evalClause C σ = true := by rfl
@@ -1005,6 +1054,7 @@ theorem subsetImplies_def {m n : ℕ} (G : Fin m → Finset (Fin n)) (I : Finset
 noncomputable def matchingComplexity {m n : ℕ} (G : Fin m → Finset (Fin n))
     (C : Clause (Fin m × Fin n)) : ℕ :=
   sInf { k : ℕ | ∃ I : Finset (Fin m), I.card = k ∧ SubsetImplies G I C }
+
 theorem matchingComplexity_def {m n : ℕ} (G : Fin m → Finset (Fin n)) :
     matchingComplexity G =
       fun C ↦ sInf { k : ℕ | ∃ I : Finset (Fin m), I.card = k ∧ SubsetImplies G I C } := by rfl

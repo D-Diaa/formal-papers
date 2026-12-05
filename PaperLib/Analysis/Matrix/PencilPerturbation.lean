@@ -119,24 +119,31 @@ variable {m : Type*} [Fintype m] [DecidableEq m]
 
 /-- The Euclidean pencil pair norm `√(‖A‖² + ‖B‖²)` of `(A, B)` in the `ℓ²` operator norm. -/
 def pencilPairNorm (A B : Matrix m m ℂ) : ℝ := Real.sqrt (‖A‖ ^ 2 + ‖B‖ ^ 2)
+
 /-- Definitional unfolding of `Matrix.pencilPairNorm`. -/
 lemma pencilPairNorm_def (A B : Matrix m m ℂ) :
     pencilPairNorm A B = Real.sqrt (‖A‖ ^ 2 + ‖B‖ ^ 2) := rfl
+
 /-- Nonnegativity of `Matrix.pencilPairNorm`. -/
 theorem pencilPairNorm_nonneg (A B : Matrix m m ℂ) : 0 ≤ pencilPairNorm A B := Real.sqrt_nonneg _
+
 /-- Symmetry `pencilPairNorm A B = pencilPairNorm B A`. -/
 theorem pencilPairNorm_comm (A B : Matrix m m ℂ) : pencilPairNorm A B = pencilPairNorm B A := by
   simp only [pencilPairNorm, add_comm]
+
 /-- The pair norm of `(0, 0)` vanishes. -/
 @[simp, grind =] theorem pencilPairNorm_zero_zero :
     pencilPairNorm (0 : Matrix m m ℂ) 0 = 0 := by simp [pencilPairNorm]
+
 /-- Negation invariance `pencilPairNorm (-A) (-B) = pencilPairNorm A B`. -/
 @[simp, grind =] theorem pencilPairNorm_neg (A B : Matrix m m ℂ) :
     pencilPairNorm (-A) (-B) = pencilPairNorm A B := by simp [pencilPairNorm]
+
 /-- Upper bound `‖A‖ ≤ pencilPairNorm A B`. -/
 theorem l2_opNorm_le_pencilPairNorm_left (A B : Matrix m m ℂ) : ‖A‖ ≤ pencilPairNorm A B := by
   rw [show ‖A‖ = Real.sqrt (‖A‖ ^ 2) from (Real.sqrt_sq (norm_nonneg A)).symm, pencilPairNorm_def]
   exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (sq_nonneg _))
+
 /-- Upper bound `‖B‖ ≤ pencilPairNorm A B`. -/
 theorem l2_opNorm_le_pencilPairNorm_right (A B : Matrix m m ℂ) : ‖B‖ ≤ pencilPairNorm A B := by
   rw [pencilPairNorm_comm]; exact l2_opNorm_le_pencilPairNorm_left B A
@@ -166,31 +173,38 @@ theorem pencilPairNorm_unitary_pair {A B Q Z : Matrix m m ℂ}
 /-- The Crawford number `γ(A, B) = sup_{‖α‖² + ‖β‖² = 1} σ_min(β • A - α • B)` of `(A, B)`. -/
 def pencilCrawfordNumber (A B : Matrix m m ℂ) : ℝ :=
   sSup { r : ℝ | ∃ α β : ℂ, ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧ r = (β • A - α • B).minSingularValue }
+
 /-- Definitional unfolding of `Matrix.pencilCrawfordNumber`. -/
 lemma pencilCrawfordNumber_def (A B : Matrix m m ℂ) : pencilCrawfordNumber A B =
     sSup { r : ℝ | ∃ α β : ℂ, ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧
       r = (β • A - α • B).minSingularValue } := rfl
+
 private lemma pencilCrawfordSet_nonempty (A B : Matrix m m ℂ) :
     { r : ℝ | ∃ α β : ℂ, ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧
       r = (β • A - α • B).minSingularValue }.Nonempty :=
   ⟨A.minSingularValue, 0, 1, by simp, by simp⟩
+
 private lemma pencilCrawfordSet_bddAbove (A B : Matrix m m ℂ) :
     BddAbove { r : ℝ | ∃ α β : ℂ, ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧
       r = (β • A - α • B).minSingularValue } :=
   ⟨pencilPairNorm A B, fun _ ⟨_, _, hnorm, hr⟩ ↦
     hr ▸ (minSingularValue_le_opNorm _).trans (l2_opNorm_sub_le_pencilPairNorm hnorm)⟩
+
 /-- Nonnegativity of `Matrix.pencilCrawfordNumber`. -/
 theorem pencilCrawfordNumber_nonneg (A B : Matrix m m ℂ) : 0 ≤ pencilCrawfordNumber A B :=
   Real.sSup_nonneg fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ minSingularValue_nonneg _
+
 /-- The Crawford number is bounded above by the Euclidean pencil pair norm. -/
 theorem pencilCrawfordNumber_le_pencilPairNorm (A B : Matrix m m ℂ) :
     pencilCrawfordNumber A B ≤ pencilPairNorm A B :=
   csSup_le (pencilCrawfordSet_nonempty A B) fun _ ⟨_, _, hnorm, hr⟩ ↦
     hr ▸ (minSingularValue_le_opNorm _).trans (l2_opNorm_sub_le_pencilPairNorm hnorm)
+
 /-- Lower bound `A.minSingularValue ≤ pencilCrawfordNumber A B`. -/
 theorem minSingularValue_le_pencilCrawfordNumber_left (A B : Matrix m m ℂ) :
     A.minSingularValue ≤ pencilCrawfordNumber A B :=
   le_csSup (pencilCrawfordSet_bddAbove A B) ⟨0, 1, by simp, by simp⟩
+
 /-- Lower bound `B.minSingularValue ≤ pencilCrawfordNumber A B`. -/
 theorem minSingularValue_le_pencilCrawfordNumber_right (A B : Matrix m m ℂ) :
     B.minSingularValue ≤ pencilCrawfordNumber A B :=
@@ -269,14 +283,17 @@ variable {m : Type*} [Fintype m]
 def pencilSpectralVariation (A B C D : Matrix m m ℂ) : ℝ :=
   sSup { r : ℝ | ∃ γ δ : ℂ, IsGenEigenvalue C D γ δ ∧
     r = sInf { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) } }
+
 /-- Definitional unfolding of `Matrix.pencilSpectralVariation`. -/
 lemma pencilSpectralVariation_def (A B C D : Matrix m m ℂ) : pencilSpectralVariation A B C D =
     sSup { r : ℝ | ∃ γ δ : ℂ, IsGenEigenvalue C D γ δ ∧
       r = sInf { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) } } :=
   rfl
+
 private lemma sInf_chordalDist_nonneg (A B : Matrix m m ℂ) (γ δ : ℂ) :
     0 ≤ sInf { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) } :=
   Real.sInf_nonneg fun _ ⟨_, _, _, hd⟩ ↦ hd ▸ chordalDist_nonneg _ _
+
 private lemma sInf_chordalDist_le_one (A B : Matrix m m ℂ) (γ δ : ℂ) :
     sInf { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) } ≤ 1 := by
   let S : Set ℝ := { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) }
@@ -285,14 +302,17 @@ private lemma sInf_chordalDist_le_one (A B : Matrix m m ℂ) (γ δ : ℂ) :
   · have hbdd : BddBelow S := ⟨0, fun _ ⟨_, _, _, hd⟩ ↦ hd ▸ chordalDist_nonneg _ _⟩
     obtain ⟨α, β, hαβ, rfl⟩ := hd₀
     exact (csInf_le hbdd ⟨α, β, hαβ, rfl⟩).trans (chordalDist_le_one _ _)
+
 /-- Nonnegativity of `Matrix.pencilSpectralVariation`. -/
 theorem pencilSpectralVariation_nonneg (A B C D : Matrix m m ℂ) :
     0 ≤ pencilSpectralVariation A B C D :=
   Real.sSup_nonneg fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ sInf_chordalDist_nonneg A B _ _
+
 /-- Unit upper bound `pencilSpectralVariation A B C D ≤ 1`. -/
 theorem pencilSpectralVariation_le_one (A B C D : Matrix m m ℂ) :
     pencilSpectralVariation A B C D ≤ 1 :=
   Real.sSup_le (fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ sInf_chordalDist_le_one A B _ _) zero_le_one
+
 /-- Self-variation `pencilSpectralVariation A B A B = 0`. -/
 @[simp, grind =] theorem pencilSpectralVariation_self_eq_zero (A B : Matrix m m ℂ) :
     pencilSpectralVariation A B A B = 0 := by
@@ -302,6 +322,7 @@ theorem pencilSpectralVariation_le_one (A B C D : Matrix m m ℂ) :
       d = chordalDist (α, β) (γ, δ) } := ⟨0, fun _ hm ↦ by
         rcases hm with ⟨_, _, _, rfl⟩; exact chordalDist_nonneg _ _⟩
   exact csInf_le hbdd ⟨γ, δ, hγδ, (chordalDist_self _).symm⟩
+
 /-- Each generalized eigenvalue `(γ, δ)` of `(C, D)` has nearest distance to `Λ(A, B)` at most
 `pencilSpectralVariation A B C D`. -/
 theorem sInf_chordalDist_le_pencilSpectralVariation {A B C D : Matrix m m ℂ} {γ δ : ℂ}
@@ -309,6 +330,7 @@ theorem sInf_chordalDist_le_pencilSpectralVariation {A B C D : Matrix m m ℂ} {
     sInf { d : ℝ | ∃ α β : ℂ, IsGenEigenvalue A B α β ∧ d = chordalDist (α, β) (γ, δ) } ≤
       pencilSpectralVariation A B C D :=
   le_csSup ⟨1, fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ sInf_chordalDist_le_one A B _ _⟩ ⟨γ, δ, hγδ, rfl⟩
+
 /-- Bounding `pencilSpectralVariation A B C D` by a uniform nonnegative pointwise approximation
 bound `b`. -/
 theorem pencilSpectralVariation_le_of_forall {A B C D : Matrix m m ℂ} {b : ℝ} (hb : 0 ≤ b)
@@ -504,19 +526,24 @@ variable {m : Type*}
 
 /-- The `m × (m ⊕ m)` block-row matrix `Z = [A, B]` associated with a matrix pencil `(A, B)`. -/
 def pencilRowMatrix (A B : Matrix m m ℂ) : Matrix m (m ⊕ m) ℂ := Matrix.fromCols A B
+
 /-- Definitional unfolding of `Matrix.pencilRowMatrix`. -/
 lemma pencilRowMatrix_def (A B : Matrix m m ℂ) : pencilRowMatrix A B = Matrix.fromCols A B := rfl
+
 /-- Left matrix multiplication distributes over `Matrix.pencilRowMatrix`. -/
 theorem mul_pencilRowMatrix [Fintype m] (S A B : Matrix m m ℂ) :
     S * pencilRowMatrix A B = pencilRowMatrix (S * A) (S * B) := Matrix.mul_fromCols S A B
+
 /-- Difference of two block-row matrices `pencilRowMatrix A B - pencilRowMatrix C D`. -/
 theorem pencilRowMatrix_sub (A B C D : Matrix m m ℂ) :
     pencilRowMatrix A B - pencilRowMatrix C D = pencilRowMatrix (A - C) (B - D) := by
   ext i (j | j) <;> rfl
+
 /-- Gram product `[A, B] * [A, B]ᴴ = A * Aᴴ + B * Bᴴ`. -/
 theorem pencilRowMatrix_mul_conjTranspose [Fintype m] (A B : Matrix m m ℂ) :
     pencilRowMatrix A B * (pencilRowMatrix A B)ᴴ = A * Aᴴ + B * Bᴴ := by
   rw [pencilRowMatrix_def, conjTranspose_fromCols_eq_fromRows_conjTranspose, fromCols_mul_fromRows]
+
 /-- Operator-norm bound `‖pencilRowMatrix A B‖ ≤ pencilPairNorm A B`. -/
 theorem l2_opNorm_pencilRowMatrix_le [Fintype m] [DecidableEq m] (A B : Matrix m m ℂ) :
     ‖pencilRowMatrix A B‖ ≤ pencilPairNorm A B := by
@@ -535,12 +562,15 @@ variable [Fintype m]
 /-- The orthogonal projector `Z⁺ * Z : Matrix (m ⊕ m) (m ⊕ m) ℂ` onto `(ker Z)ᗮ`. -/
 def pencilRangeProj (A B : Matrix m m ℂ) : Matrix (m ⊕ m) (m ⊕ m) ℂ :=
   (pencilRowMatrix A B).pinv * pencilRowMatrix A B
+
 /-- Definitional unfolding of `Matrix.pencilRangeProj`. -/
 lemma pencilRangeProj_def (A B : Matrix m m ℂ) :
     pencilRangeProj A B = (pencilRowMatrix A B).pinv * pencilRowMatrix A B := rfl
+
 /-- `Matrix.pencilRangeProj A B` is Hermitian. -/
 theorem isHermitian_pencilRangeProj (A B : Matrix m m ℂ) : (pencilRangeProj A B).IsHermitian :=
   isHermitian_pinv_mul (pencilRowMatrix A B)
+
 /-- Idempotence `pencilRangeProj A B * pencilRangeProj A B = pencilRangeProj A B`. -/
 theorem pencilRangeProj_mul_self (A B : Matrix m m ℂ) :
     pencilRangeProj A B * pencilRangeProj A B = pencilRangeProj A B := by
@@ -569,6 +599,7 @@ theorem pencilRangeProj_conj_left_unit [DecidableEq m] {S A B : Matrix m m ℂ} 
 /-- The block-row Grassmann subspace distance `‖pencilRangeProj A B - pencilRangeProj C D‖`. -/
 def pencilSubspaceDist [DecidableEq m] (A B C D : Matrix m m ℂ) : ℝ :=
   ‖pencilRangeProj A B - pencilRangeProj C D‖
+
 /-- Definitional unfolding of `Matrix.pencilSubspaceDist`. -/
 lemma pencilSubspaceDist_def [DecidableEq m] (A B C D : Matrix m m ℂ) :
     pencilSubspaceDist A B C D = ‖pencilRangeProj A B - pencilRangeProj C D‖ := rfl
@@ -580,21 +611,26 @@ variable [DecidableEq m]
 /-- Nonnegativity of `Matrix.pencilSubspaceDist`. -/
 theorem pencilSubspaceDist_nonneg (A B C D : Matrix m m ℂ) : 0 ≤ pencilSubspaceDist A B C D :=
   norm_nonneg _
+
 /-- Symmetry `pencilSubspaceDist A B C D = pencilSubspaceDist C D A B`. -/
 theorem pencilSubspaceDist_comm (A B C D : Matrix m m ℂ) :
     pencilSubspaceDist A B C D = pencilSubspaceDist C D A B := norm_sub_rev _ _
+
 /-- Self-distance `pencilSubspaceDist A B A B = 0`. -/
 @[simp, grind =] theorem pencilSubspaceDist_self (A B : Matrix m m ℂ) :
     pencilSubspaceDist A B A B = 0 := by simp [pencilSubspaceDist]
+
 /-- Unit upper bound `pencilSubspaceDist A B C D ≤ 1`. -/
 theorem pencilSubspaceDist_le_one (A B C D : Matrix m m ℂ) : pencilSubspaceDist A B C D ≤ 1 := by
   rw [pencilSubspaceDist_def, ← l2_opNorm_toEuclideanCLM, map_sub,
     toEuclideanCLM_pencilRangeProj, toEuclideanCLM_pencilRangeProj, ← Submodule.projectionGap_def]
   exact Submodule.projectionGap_le_one _ _
+
 /-- Triangle inequality for `Matrix.pencilSubspaceDist`. -/
 theorem pencilSubspaceDist_triangle (A B C D E F : Matrix m m ℂ) :
     pencilSubspaceDist A B E F ≤ pencilSubspaceDist A B C D + pencilSubspaceDist C D E F :=
   norm_sub_le_norm_sub_add_norm_sub _ _ _
+
 /-- Invariance of `Matrix.pencilSubspaceDist` under left invertible scaling of the first pencil. -/
 theorem pencilSubspaceDist_conj_left_unit {S : Matrix m m ℂ} (hS : IsUnit S)
     (A B C D : Matrix m m ℂ) :

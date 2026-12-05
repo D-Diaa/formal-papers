@@ -54,28 +54,34 @@ noncomputable section
 
 private lemma euclidean2_ext {u v : EuclideanSpace ℝ (Fin 2)} (h0 : u 0 = v 0) (h1 : u 1 = v 1) :
     u = v := by ext i; fin_cases i; exacts [h0, h1]
+
 private lemma euclidean2_norm_sq (w : EuclideanSpace ℝ (Fin 2)) : ‖w‖ ^ 2 = w 0 ^ 2 + w 1 ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
 private lemma hasDerivWithinAt_euclidean2 {f : ℝ → EuclideanSpace ℝ (Fin 2)}
     {df : EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {t : ℝ}
     (h0 : HasDerivWithinAt (fun τ ↦ f τ 0) (df 0) s t)
     (h1 : HasDerivWithinAt (fun τ ↦ f τ 1) (df 1) s t) : HasDerivWithinAt f df s t :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.toContinuousLinearMap.hasFDerivAt
     |>.comp_hasDerivWithinAt t (hasDerivWithinAt_pi.2 fun i ↦ by fin_cases i; exacts [h0, h1])
+
 private lemma hasDerivAt_euclidean2 {f : ℝ → EuclideanSpace ℝ (Fin 2)}
     {df : EuclideanSpace ℝ (Fin 2)} {t : ℝ}
     (h0 : HasDerivAt (fun τ ↦ f τ 0) (df 0) t) (h1 : HasDerivAt (fun τ ↦ f τ 1) (df 1) t) :
     HasDerivAt f df t := by
   rw [← hasDerivWithinAt_univ] at h0 h1 ⊢; exact hasDerivWithinAt_euclidean2 h0 h1
+
 private lemma hasDerivWithinAt_coord {f : ℝ → EuclideanSpace ℝ (Fin 2)}
     {df : EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {t : ℝ}
     (hf : HasDerivWithinAt f df s t) (i : Fin 2) : HasDerivWithinAt (fun τ ↦ f τ i) (df i) s t :=
   (hasDerivWithinAt_pi.1 ((PiLp.continuousLinearEquiv 2 ℝ
     (fun _ : Fin 2 ↦ ℝ)).toContinuousLinearMap.hasFDerivAt.comp_hasDerivWithinAt t hf)) i
+
 private lemma hasDerivAt_coord {f : ℝ → EuclideanSpace ℝ (Fin 2)}
     {df : EuclideanSpace ℝ (Fin 2)} {t : ℝ} (hf : HasDerivAt f df t) (i : Fin 2) :
     HasDerivAt (fun τ ↦ f τ i) (df i) t := by
   rw [← hasDerivWithinAt_univ] at hf ⊢; exact hasDerivWithinAt_coord hf i
+
 private lemma continuousOn_euclidean2_iff {α : Type*} [TopologicalSpace α]
     {f : α → EuclideanSpace ℝ (Fin 2)} {s : Set α} :
     ContinuousOn f s ↔ ContinuousOn (fun x ↦ f x 0) s ∧ ContinuousOn (fun x ↦ f x 1) s := by
@@ -86,14 +92,19 @@ private lemma continuousOn_euclidean2_iff {α : Type*} [TopologicalSpace α]
 /-- Planar Levi-Civita squaring map $w \mapsto (w_0^2 - w_1^2, 2 w_0 w_1)$. -/
 def leviCivitaSq (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   !₂[w 0 ^ 2 - w 1 ^ 2, 2 * w 0 * w 1]
+
 lemma leviCivitaSq_def (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq w = !₂[w 0 ^ 2 - w 1 ^ 2, 2 * w 0 * w 1] := by rfl
+
 @[simp, grind =] lemma leviCivitaSq_zero_apply (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq w 0 = w 0 ^ 2 - w 1 ^ 2 := by rfl
+
 @[simp, grind =] lemma leviCivitaSq_one_apply (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq w 1 = 2 * w 0 * w 1 := by rfl
+
 @[simp, grind =] lemma leviCivitaSq_zero : leviCivitaSq 0 = 0 := by
   refine euclidean2_ext ?_ ?_ <;> simp
+
 @[simp, grind =] lemma leviCivitaSq_neg (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq (-w) = leviCivitaSq w := by refine euclidean2_ext ?_ ?_ <;> simp
 
@@ -101,6 +112,7 @@ lemma leviCivitaSq_def (w : EuclideanSpace ℝ (Fin 2)) :
 lemma leviCivitaSq_smul (c : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq (c • w) = (c ^ 2) • leviCivitaSq w := by
   refine euclidean2_ext ?_ ?_ <;> simp <;> ring
+
 /-- Euclidean norm of `leviCivitaSq w` equals `‖w‖ ^ 2`. -/
 @[simp, grind =] theorem norm_leviCivitaSq (w : EuclideanSpace ℝ (Fin 2)) :
     ‖leviCivitaSq w‖ = ‖w‖ ^ 2 := by
@@ -108,9 +120,11 @@ lemma leviCivitaSq_smul (c : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     rw [euclidean2_norm_sq, euclidean2_norm_sq, leviCivitaSq_zero_apply, leviCivitaSq_one_apply]
     ring
   nlinarith [norm_nonneg (leviCivitaSq w), sq_nonneg ‖w‖]
+
 @[simp, grind =] theorem leviCivitaSq_eq_zero_iff (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq w = 0 ↔ w = 0 := by
   rw [← norm_eq_zero, norm_leviCivitaSq, sq_eq_zero_iff, norm_eq_zero]
+
 /-- Double-cover fiber characterization: two vectors have equal Levi-Civita squares iff they agree
 up to sign. -/
 theorem leviCivitaSq_eq_iff (w₁ w₂ : EuclideanSpace ℝ (Fin 2)) :
@@ -127,6 +141,7 @@ theorem leviCivitaSq_eq_iff (w₁ w₂ : EuclideanSpace ℝ (Fin 2)) :
   rcases mul_eq_zero.1 hprod with hm | hp
   · exact Or.inl (sub_eq_zero.1 (norm_eq_zero.1 (sq_eq_zero_iff.1 hm)))
   · exact Or.inr (eq_neg_of_add_eq_zero_left (norm_eq_zero.1 (sq_eq_zero_iff.1 hp)))
+
 /-- Surjectivity of the planar Levi-Civita squaring map onto `EuclideanSpace ℝ (Fin 2)`. -/
 theorem exists_leviCivitaSq_eq (z : EuclideanSpace ℝ (Fin 2)) :
     ∃ w : EuclideanSpace ℝ (Fin 2), leviCivitaSq w = z := by
@@ -151,14 +166,17 @@ theorem exists_leviCivitaSq_eq (z : EuclideanSpace ℝ (Fin 2)) :
         neg_sq, Real.sq_sqrt h_add, Real.sq_sqrt h_sub]; ring
     · simp only [leviCivitaSq_one_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         mul_neg, h_prod, abs_of_neg hz1, neg_neg]
+
 /-- Second-coordinate reflection equivariance (complex conjugation) of `leviCivitaSq`. -/
 theorem leviCivitaSq_reflect_snd (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq !₂[w 0, -w 1] = !₂[leviCivitaSq w 0, -leviCivitaSq w 1] := by
   refine euclidean2_ext ?_ ?_ <;> simp
+
 /-- First-coordinate reflection equivariance of `leviCivitaSq`. -/
 theorem leviCivitaSq_reflect_fst (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq !₂[-w 0, w 1] = !₂[leviCivitaSq w 0, -leviCivitaSq w 1] := by
   refine euclidean2_ext ?_ ?_ <;> simp
+
 /-- Diagonal coordinate-swap anti-equivariance of `leviCivitaSq`. -/
 theorem leviCivitaSq_swap (w : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaSq !₂[w 1, w 0] = !₂[-leviCivitaSq w 0, leviCivitaSq w 1] := by
@@ -168,11 +186,14 @@ theorem leviCivitaSq_swap (w : EuclideanSpace ℝ (Fin 2)) :
 /-- Kinematic Jacobian operator $D(\mathrm{leviCivitaSq})(w)(dw)$. -/
 def leviCivitaDeriv (w dw : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   !₂[2 * (w 0 * dw 0 - w 1 * dw 1), 2 * (w 1 * dw 0 + w 0 * dw 1)]
+
 lemma leviCivitaDeriv_def (w dw : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaDeriv w dw =
       !₂[2 * (w 0 * dw 0 - w 1 * dw 1), 2 * (w 1 * dw 0 + w 0 * dw 1)] := by rfl
+
 @[simp, grind =] lemma leviCivitaDeriv_zero_apply (w dw : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaDeriv w dw 0 = 2 * (w 0 * dw 0 - w 1 * dw 1) := by rfl
+
 @[simp, grind =] lemma leviCivitaDeriv_one_apply (w dw : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaDeriv w dw 1 = 2 * (w 1 * dw 0 + w 0 * dw 1) := by rfl
 
@@ -185,10 +206,13 @@ private lemma leviCivitaDeriv_self (w : EuclideanSpace ℝ (Fin 2)) :
 /-- Transpose (Euclidean adjoint) operator $(D\,\mathrm{leviCivitaSq}(w))^\top(f)$. -/
 def leviCivitaAdj (w f : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   !₂[2 * (w 0 * f 0 + w 1 * f 1), 2 * (-w 1 * f 0 + w 0 * f 1)]
+
 lemma leviCivitaAdj_def (w f : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaAdj w f = !₂[2 * (w 0 * f 0 + w 1 * f 1), 2 * (-w 1 * f 0 + w 0 * f 1)] := by rfl
+
 @[simp, grind =] lemma leviCivitaAdj_zero_apply (w f : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaAdj w f 0 = 2 * (w 0 * f 0 + w 1 * f 1) := by rfl
+
 @[simp, grind =] lemma leviCivitaAdj_one_apply (w f : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaAdj w f 1 = 2 * (-w 1 * f 0 + w 0 * f 1) := by rfl
 
@@ -198,11 +222,13 @@ theorem inner_leviCivitaDeriv_left (w dw f : EuclideanSpace ℝ (Fin 2)) :
   rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [RCLike.inner_apply, conj_trivial, leviCivitaDeriv_zero_apply,
     leviCivitaDeriv_one_apply, leviCivitaAdj_zero_apply, leviCivitaAdj_one_apply]; ring
+
 /-- Squared-norm conformality identity `‖leviCivitaDeriv w dw‖ ^ 2 = 4 * ‖w‖ ^ 2 * ‖dw‖ ^ 2`. -/
 theorem norm_leviCivitaDeriv_sq (w dw : EuclideanSpace ℝ (Fin 2)) :
     ‖leviCivitaDeriv w dw‖ ^ 2 = 4 * ‖w‖ ^ 2 * ‖dw‖ ^ 2 := by
   rw [euclidean2_norm_sq, euclidean2_norm_sq, euclidean2_norm_sq,
     leviCivitaDeriv_zero_apply, leviCivitaDeriv_one_apply]; ring
+
 /-- Conformal norm identity `‖leviCivitaDeriv w dw‖ = 2 * ‖w‖ * ‖dw‖`. -/
 @[simp, grind =] theorem norm_leviCivitaDeriv (w dw : EuclideanSpace ℝ (Fin 2)) :
     ‖leviCivitaDeriv w dw‖ = 2 * ‖w‖ * ‖dw‖ := by
@@ -210,18 +236,21 @@ theorem norm_leviCivitaDeriv_sq (w dw : EuclideanSpace ℝ (Fin 2)) :
     linear_combination norm_leviCivitaDeriv_sq w dw
   have hnn : 0 ≤ 2 * ‖w‖ * ‖dw‖ := by positivity
   nlinarith [norm_nonneg (leviCivitaDeriv w dw)]
+
 /-- Conformal composition identity `(D L(w))^\top (D L(w) dw) = (4 ‖w‖^2) • dw`. -/
 @[simp, grind =] theorem leviCivitaAdj_leviCivitaDeriv (w dw : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaAdj w (leviCivitaDeriv w dw) = (4 * ‖w‖ ^ 2) • dw := by
   refine euclidean2_ext ?_ ?_ <;>
     simp only [leviCivitaAdj_zero_apply, leviCivitaAdj_one_apply, leviCivitaDeriv_zero_apply,
       leviCivitaDeriv_one_apply, PiLp.smul_apply, smul_eq_mul, euclidean2_norm_sq] <;> ring
+
 /-- Conformal composition identity `D L(w) ((D L(w))^\top f) = (4 ‖w‖^2) • f`. -/
 @[simp, grind =] theorem leviCivitaDeriv_leviCivitaAdj (w f : EuclideanSpace ℝ (Fin 2)) :
     leviCivitaDeriv w (leviCivitaAdj w f) = (4 * ‖w‖ ^ 2) • f := by
   refine euclidean2_ext ?_ ?_ <;>
     simp only [leviCivitaDeriv_zero_apply, leviCivitaDeriv_one_apply, leviCivitaAdj_zero_apply,
       leviCivitaAdj_one_apply, PiLp.smul_apply, smul_eq_mul, euclidean2_norm_sq] <;> ring
+
 /-- Chain rule within a set for composition with `leviCivitaSq`. -/
 theorem hasDerivWithinAt_leviCivitaSq_comp {w : ℝ → EuclideanSpace ℝ (Fin 2)}
     {dw : EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {t : ℝ} (hw : HasDerivWithinAt w dw s t) :
@@ -231,11 +260,13 @@ theorem hasDerivWithinAt_leviCivitaSq_comp {w : ℝ → EuclideanSpace ℝ (Fin 
       ((hasDerivWithinAt_coord hw 1).pow 2)).congr_deriv (by simp; ring))
     ((((hasDerivWithinAt_coord hw 0).const_mul 2).mul
       (hasDerivWithinAt_coord hw 1)).congr_deriv (by simp; ring))
+
 /-- Chain rule for composition with `leviCivitaSq`. -/
 theorem hasDerivAt_leviCivitaSq_comp {w : ℝ → EuclideanSpace ℝ (Fin 2)}
     {dw : EuclideanSpace ℝ (Fin 2)} {t : ℝ} (hw : HasDerivAt w dw t) :
     HasDerivAt (fun τ ↦ leviCivitaSq (w τ)) (leviCivitaDeriv (w t) dw) t := by
   rw [← hasDerivWithinAt_univ] at hw ⊢; exact hasDerivWithinAt_leviCivitaSq_comp hw
+
 private lemma hasDerivWithinAt_leviCivitaDeriv {u v : ℝ → EuclideanSpace ℝ (Fin 2)}
     {du dv : EuclideanSpace ℝ (Fin 2)} {s : Set ℝ} {t : ℝ}
     (hu : HasDerivWithinAt u du s t) (hv : HasDerivWithinAt v dv s t) :
@@ -296,14 +327,17 @@ theorem eq_or_eq_neg_of_leviCivitaSq_eq {α : Type*} [TopologicalSpace α] {s : 
 private def HasC2On (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∃ f' f'' : ℝ → ℝ, (∀ t ∈ s, HasDerivAt f (f' t) t) ∧
     (∀ t ∈ s, HasDerivAt f' (f'' t) t) ∧ ContinuousOn f'' s
+
 private lemma HasC2On.continuousOn {s : Set ℝ} {f : ℝ → ℝ} (hf : HasC2On s f) :
     ContinuousOn f s := by
   obtain ⟨_, _, hd, _, _⟩ := hf; exact fun t ht ↦ (hd t ht).continuousAt.continuousWithinAt
+
 private lemma HasC2On.add {s : Set ℝ} {f g : ℝ → ℝ} (hf : HasC2On s f) (hg : HasC2On s g) :
     HasC2On s (fun t ↦ f t + g t) := by
   obtain ⟨f', f'', hf1, hf2, hfc⟩ := hf; obtain ⟨g', g'', hg1, hg2, hgc⟩ := hg
   exact ⟨fun t ↦ f' t + g' t, fun t ↦ f'' t + g'' t,
     fun t ht ↦ (hf1 t ht).add (hg1 t ht), fun t ht ↦ (hf2 t ht).add (hg2 t ht), hfc.add hgc⟩
+
 private lemma HasC2On.mul {s : Set ℝ} {f g : ℝ → ℝ} (hf : HasC2On s f) (hg : HasC2On s g) :
     HasC2On s (fun t ↦ f t * g t) := by
   have hfc0 := hf.continuousOn; have hgc0 := hg.continuousOn
@@ -315,6 +349,7 @@ private lemma HasC2On.mul {s : Set ℝ} {f g : ℝ → ℝ} (hf : HasC2On s f) (
     fun t ht ↦ (hf1 t ht).mul (hg1 t ht),
     fun t ht ↦ ((hf2 t ht).mul (hg1 t ht)).add ((hf1 t ht).mul (hg2 t ht)),
     ((hfc.mul hgc0).add (hfc1.mul hgc1)).add ((hfc1.mul hgc1).add (hfc0.mul hgc))⟩
+
 private lemma HasC2On.sqrt {s : Set ℝ} {f : ℝ → ℝ} (hf : HasC2On s f)
     (hpos : ∀ t ∈ s, 0 < f t) : HasC2On s (fun t ↦ √(f t)) := by
   obtain ⟨f', f'', hf1, hf2, hfc⟩ := hf
@@ -330,6 +365,7 @@ private lemma HasC2On.sqrt {s : Set ℝ} {f : ℝ → ℝ} (hf : HasC2On s f)
     hr1, fun t ht ↦ (hf2 t ht).div ((hr1 t ht).const_mul 2) (hd_ne t ht),
     ((hfc.mul h2r).sub (hfc1.mul (continuousOn_const.mul (hfc1.div h2r hd_ne)))).div (h2r.pow 2)
       fun t ht ↦ pow_ne_zero 2 (hd_ne t ht)⟩
+
 private lemma HasC2On.cos_sin {s : Set ℝ} {θ : ℝ → ℝ} (hθ : HasC2On s θ) :
     HasC2On s (fun t ↦ Real.cos (θ t)) ∧ HasC2On s (fun t ↦ Real.sin (θ t)) := by
   have hθc0 := hθ.continuousOn; obtain ⟨θ', θ'', hθ1, hθ2, hθc⟩ := hθ
@@ -678,7 +714,9 @@ theorem intervalIntegrable_inv_sqrt_of_second_deriv_ge_two_sided
 
 /-- Integral Sundman time-change map $\tau(s) = \int_0^s g(u)\, du$. -/
 def sundmanTime (g : ℝ → ℝ) (s : ℝ) : ℝ := ∫ u in (0 : ℝ)..s, g u
+
 lemma sundmanTime_def (g : ℝ → ℝ) (s : ℝ) : sundmanTime g s = ∫ u in (0 : ℝ)..s, g u := by rfl
+
 @[simp, grind =] lemma sundmanTime_zero (g : ℝ → ℝ) : sundmanTime g 0 = 0 := by
   simp [sundmanTime_def]
 
@@ -695,14 +733,17 @@ private lemma hasDerivWithinAt_sundmanTime_Icc {g : ℝ → ℝ} {S_max : ℝ} (
       rw [uIcc_of_le hx.1] at hu; simp [g_ext, projIcc_of_mem hS ⟨hu.1, hu.2.trans hx.2⟩]
   exact ((show g_ext s = g s by simp [g_ext, projIcc_of_mem hS hs]) ▸
     hF.hasDerivWithinAt).congr heq (heq hs)
+
 private lemma continuousOn_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 ≤ S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) : ContinuousOn (sundmanTime g) (Icc 0 S_max) :=
   fun _ hs ↦ (hasDerivWithinAt_sundmanTime_Icc hS hg_cont hs).continuousWithinAt
+
 private lemma hasDerivAt_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) {s : ℝ} (hs : s ∈ Ioo 0 S_max) :
     HasDerivAt (sundmanTime g) (g s) s :=
   (hasDerivWithinAt_sundmanTime_Icc hS.le hg_cont (Ioo_subset_Icc_self hs)).hasDerivAt
     (Icc_mem_nhds hs.1 hs.2)
+
 /-- Strict monotonicity of `sundmanTime g` on `Set.Icc 0 S_max`. -/
 theorem strictMonoOn_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s) :
@@ -710,16 +751,20 @@ theorem strictMonoOn_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max
   strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc 0 S_max) (continuousOn_sundmanTime hS.le hg_cont)
     (by rw [interior_Icc]; exact fun s hs ↦ (hasDerivAt_sundmanTime hS hg_cont hs).hasDerivWithinAt)
     (by rw [interior_Icc]; exact hg_pos)
+
 /-- Positivity of the total physical time `T_max = sundmanTime g S_max > 0`. -/
 theorem sundmanTime_pos {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s) :
     0 < sundmanTime g S_max := by
   simpa [sundmanTime_zero] using
     strictMonoOn_sundmanTime hS hg_cont hg_pos ⟨le_rfl, hS.le⟩ ⟨hS.le, le_rfl⟩ hS
+
 /-- Inverse time-change map $\sigma : [0, T_{\max}] \to [0, S_{\max}]$ of `sundmanTime g`. -/
 def sundmanInv (g : ℝ → ℝ) (S_max t : ℝ) : ℝ := sInf {s ∈ Icc 0 S_max | t ≤ sundmanTime g s}
+
 lemma sundmanInv_def (g : ℝ → ℝ) (S_max t : ℝ) :
     sundmanInv g S_max t = sInf {s ∈ Icc 0 S_max | t ≤ sundmanTime g s} := by rfl
+
 /-- Left-inverse law `sundmanInv g S_max (sundmanTime g s) = s` for `s ∈ Set.Icc 0 S_max`. -/
 theorem sundmanInv_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s)
@@ -730,10 +775,12 @@ theorem sundmanInv_sundmanTime {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     exact ⟨fun ⟨hu, hle⟩ ↦ ⟨(hmono.le_iff_le hs hu).1 hle, hu.2⟩,
       fun ⟨hsu, huS⟩ ↦ ⟨⟨hs.1.trans hsu, huS⟩, (hmono.le_iff_le hs ⟨hs.1.trans hsu, huS⟩).2 hsu⟩⟩
   rw [sundmanInv_def, hset, csInf_Icc hs.2]
+
 @[simp] theorem sundmanInv_zero {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s) :
     sundmanInv g S_max 0 = 0 := by
   simpa using sundmanInv_sundmanTime hS hg_cont hg_pos (left_mem_Icc.2 hS.le)
+
 /-- Range and right-inverse specification of `sundmanInv g S_max`. -/
 theorem sundmanTime_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s)
@@ -742,6 +789,7 @@ theorem sundmanTime_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
   obtain ⟨s, hs, rfl⟩ := intermediate_value_Icc hS.le (continuousOn_sundmanTime hS.le hg_cont)
     (by simpa [sundmanTime_zero] using ht)
   rw [sundmanInv_sundmanTime hS hg_cont hg_pos hs]; exact ⟨hs, rfl⟩
+
 /-- Strict monotonicity of `sundmanInv g S_max` on `Set.Icc 0 (sundmanTime g S_max)`. -/
 theorem strictMonoOn_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s) :
@@ -751,6 +799,7 @@ theorem strictMonoOn_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
   obtain ⟨hs₁, heq₁⟩ := sundmanTime_sundmanInv hS hg_cont hg_pos ht₁
   obtain ⟨hs₂, heq₂⟩ := sundmanTime_sundmanInv hS hg_cont hg_pos ht₂
   exact (hmono.lt_iff_lt hs₁ hs₂).1 (by rwa [heq₁, heq₂])
+
 private lemma sundmanInv_mem_Ioo {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s)
     {t : ℝ} (ht : t ∈ Ioo 0 (sundmanTime g S_max)) : sundmanInv g S_max t ∈ Ioo 0 S_max := by
@@ -760,6 +809,7 @@ private lemma sundmanInv_mem_Ioo {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max
     simpa [sundmanInv_zero hS hg_cont hg_pos] using hmono (left_mem_Icc.2 hT.le) ht_cc ht.1, ?_⟩
   simpa [sundmanInv_sundmanTime hS hg_cont hg_pos (right_mem_Icc.2 hS.le)] using
     hmono ht_cc (right_mem_Icc.2 hT.le) ht.2
+
 /-- Continuity of `sundmanInv g S_max` on `Set.Icc 0 (sundmanTime g S_max)`. -/
 theorem continuousOn_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s) :
@@ -777,6 +827,7 @@ theorem continuousOn_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (continuousOn_iff_continuous_domRestrict.1 (continuousOn_sundmanTime hS.le hg_cont)) _
   rw [continuousOn_iff_continuous_domRestrict]
   exact continuous_subtype_val.comp hcont_e.homeoOfEquivCompactToT2.symm.continuous
+
 /-- Interior inverse-function derivative of `sundmanInv g S_max`. -/
 theorem hasDerivAt_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hg_cont : ContinuousOn g (Icc 0 S_max)) (hg_pos : ∀ s ∈ Ioo 0 S_max, 0 < g s)
@@ -788,6 +839,7 @@ theorem hasDerivAt_sundmanInv {g : ℝ → ℝ} {S_max : ℝ} (hS : 0 < S_max)
     (hasDerivAt_sundmanTime hS hg_cont hs_oo) (hg_pos _ hs_oo).ne' (by
       filter_upwards [Icc_mem_nhds ht.1 ht.2] with y hy
       exact (sundmanTime_sundmanInv hS hg_cont hg_pos hy).2)
+
 private lemma isLocalMax_comp_iff_of_invOn_Ioo {β : Type*} [Preorder β]
     {φ ψ : ℝ → ℝ} {a b c d : ℝ} (hφ_maps : MapsTo φ (Ioo a b) (Ioo c d))
     (hφ_cont : ContinuousOn φ (Ioo a b)) (hψ_cont : ContinuousOn ψ (Ioo c d))
@@ -799,6 +851,7 @@ private lemma isLocalMax_comp_iff_of_invOn_Ioo {β : Type*} [Preorder β]
   filter_upwards [(hψ_cont.continuousAt (Ioo_mem_nhds hy.1 hy.2)).tendsto.eventually h',
     Ioo_mem_nhds hy.1 hy.2] with y hfy hy_mem
   simpa only [Function.comp_apply, hright y hy_mem] using hfy
+
 /-- Preservation of interior local-maxima `Nat.card` under precomposition with `sundmanTime g`. -/
 theorem natCard_isLocalMax_comp_timeChange {β : Type*} [Preorder β] {g : ℝ → ℝ} {S_max : ℝ}
     (hS : 0 < S_max) (hg_cont : ContinuousOn g (Icc 0 S_max))
@@ -918,6 +971,7 @@ theorem exists_hasDerivAt_leviCivitaSq_lift_circle :
       (((hasDerivAt_const t (2 : ℝ)).mul (hlin t).cos).congr_deriv (by simp [z'']; ring))) ?_
   rw [continuousOn_euclidean2_iff]
   simp only [z'', Matrix.cons_val_zero, Matrix.cons_val_one]; exact ⟨by fun_prop, by fun_prop⟩
+
 /-- Negative sharpness witness for `eq_or_eq_neg_of_leviCivitaSq_eq` when passing through `0`. -/
 theorem exists_leviCivitaSq_eq_not_eq_or_eq_neg_of_zero :
     ∃ w₁ w₂ : ℝ → EuclideanSpace ℝ (Fin 2),
@@ -934,6 +988,7 @@ theorem exists_leviCivitaSq_eq_not_eq_or_eq_neg_of_zero :
   · rw [← continuousOn_univ, continuousOn_euclidean2_iff]
     simp only [w₂, Matrix.cons_val_zero, Matrix.cons_val_one, continuousOn_univ]
     exact ⟨continuous_abs, continuous_const⟩
+
 /-- Positive intended-domain witness for `intervalIntegrable_inv_sqrt_of_second_deriv_ge` on the
 Newtonian collision power law $r_{\mathrm{sq}}(t) = t^{4/3}$. -/
 theorem intervalIntegrable_inv_sqrt_rpow_four_thirds :
@@ -952,6 +1007,7 @@ theorem intervalIntegrable_inv_sqrt_rpow_four_thirds :
     (fun t ht ↦ by
       rw [Real.sqrt_eq_rpow, ← Real.rpow_mul ht.1.le, div_eq_mul_inv,
         show (4 : ℝ) / 3 * (1 / 2) = 2 / 3 by norm_num, ← Real.rpow_neg ht.1.le]; norm_num)
+
 /-- Negative sharpness witness for `intervalIntegrable_inv_sqrt_of_second_deriv_ge` on $t^2$. -/
 theorem not_intervalIntegrable_inv_four_sqrt_sq :
     ¬ IntervalIntegrable (fun t : ℝ ↦ (4 * √(t ^ 2))⁻¹) volume 0 1 := by

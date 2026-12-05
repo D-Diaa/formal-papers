@@ -62,36 +62,45 @@ variable {n 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 `‖F i j‖ ^ 2 ≤ c / |n|` for all `i, j`. -/
 def IsBoundedCoherenceUnitary (F : Matrix n n 𝕜) (c : ℝ) : Prop :=
   Fᴴ * F = 1 ∧ 0 ≤ c ∧ ∀ i j : n, ‖F i j‖ ^ 2 ≤ c / (Fintype.card n : ℝ)
+
 /-- Definitional unfolding of `Matrix.IsBoundedCoherenceUnitary`. -/
 theorem isBoundedCoherenceUnitary_def (F : Matrix n n 𝕜) (c : ℝ) : F.IsBoundedCoherenceUnitary c ↔
     Fᴴ * F = 1 ∧ 0 ≤ c ∧ ∀ i j : n, ‖F i j‖ ^ 2 ≤ c / (Fintype.card n : ℝ) := by rfl
+
 /-- Simplification characterization of `Matrix.IsBoundedCoherenceUnitary`. -/
 @[simp, grind =] theorem isBoundedCoherenceUnitary_iff {F : Matrix n n 𝕜} {c : ℝ} :
     F.IsBoundedCoherenceUnitary c ↔
       Fᴴ * F = 1 ∧ 0 ≤ c ∧ ∀ i j : n, ‖F i j‖ ^ 2 ≤ c / (Fintype.card n : ℝ) := by rfl
+
 /-- Left unitarity `Fᴴ * F = 1` of a bounded-coherence unitary matrix. -/
 theorem IsBoundedCoherenceUnitary.conjTranspose_mul_self {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) : Fᴴ * F = 1 := hF.1
+
 /-- Right unitarity `F * Fᴴ = 1` of a bounded-coherence unitary matrix. -/
 theorem IsBoundedCoherenceUnitary.mul_conjTranspose_self {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) : F * Fᴴ = 1 := mul_eq_one_comm.mp hF.1
+
 /-- Nonnegativity of the coherence parameter `c`. -/
 theorem IsBoundedCoherenceUnitary.nonneg {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) : 0 ≤ c := hF.2.1
+
 /-- Squared entrywise bound `‖F i j‖ ^ 2 ≤ c / |n|`. -/
 theorem IsBoundedCoherenceUnitary.norm_entry_sq_le {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) (i j : n) :
     ‖F i j‖ ^ 2 ≤ c / (Fintype.card n : ℝ) := hF.2.2 i j
+
 /-- Entrywise modulus bound `‖F i j‖ ≤ √(c / |n|)`. -/
 theorem IsBoundedCoherenceUnitary.norm_entry_le {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) (i j : n) :
     ‖F i j‖ ≤ Real.sqrt (c / (Fintype.card n : ℝ)) :=
   Real.le_sqrt_of_sq_le (hF.norm_entry_sq_le i j)
+
 /-- Monotonicity of `Matrix.IsBoundedCoherenceUnitary` in `c ≤ c'`. -/
 theorem IsBoundedCoherenceUnitary.mono {F : Matrix n n 𝕜} {c c' : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) (hc : c ≤ c') : F.IsBoundedCoherenceUnitary c' :=
   ⟨hF.1, hF.2.1.trans hc, fun i j ↦ (hF.2.2 i j).trans
     (div_le_div_of_nonneg_right hc (Nat.cast_nonneg _))⟩
+
 /-- On a nonempty index type `n`, every `c`-bounded-coherence unitary matrix satisfies `1 ≤ c`. -/
 theorem IsBoundedCoherenceUnitary.one_le [Nonempty n] {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) : 1 ≤ c := by
@@ -120,6 +129,7 @@ private lemma sum_exp_ite (p : ℕ) [NeZero p] (m : ℤ) :
       rw [show (p : ℂ) * (2 * ↑Real.pi * Complex.I * (m : ℂ) / (p : ℂ)) =
         (m : ℂ) * (2 * ↑Real.pi * Complex.I) by field_simp [hp], Complex.exp_int_mul_two_pi_mul_I]
     rw [geom_sum_eq hω, hpow, sub_self, zero_div]
+
 private lemma exp_sub_eq_one_iff {p : ℕ} [NeZero p] (a b : Fin p) :
     Complex.exp (2 * Real.pi * Complex.I * (((a : ℤ) - (b : ℤ) : ℤ) : ℂ) / (p : ℂ)) = 1 ↔
       a = b := by
@@ -141,6 +151,7 @@ private lemma exp_sub_eq_one_iff {p : ℕ} [NeZero p] (a b : Fin p) :
   have hθ0 := (Real.cos_eq_one_iff_of_lt_of_lt (abs_lt.mp hθ_lt).1 (abs_lt.mp hθ_lt).2).mp hre
   simp only [θ, div_eq_zero_iff, mul_eq_zero, hp.ne', or_false, hpi.ne', false_or] at hθ0
   exact Int.cast_ne_zero.mpr hd0 hθ0
+
 private lemma sum_sin_eq_zero (p : ℕ) [NeZero p] (m : ℤ) :
     ∑ k : Fin p, Real.sin (2 * Real.pi * (m : ℝ) * (k : ℝ) / (p : ℝ)) = 0 := by
   have him (k : Fin p) : Real.sin (2 * Real.pi * (m : ℝ) * (k : ℝ) / (p : ℝ)) =
@@ -150,6 +161,7 @@ private lemma sum_sin_eq_zero (p : ℕ) [NeZero p] (m : ℤ) :
       simp only [θ]; push_cast; ring, Complex.exp_ofReal_mul_I_im]
   simp_rw [him, ← Complex.im_sum]
   have hsum := sum_exp_ite p m; dsimp only at hsum; rw [hsum]; split_ifs <;> simp
+
 private lemma sum_cos_sub_ite (p : ℕ) [NeZero p] (a b : Fin p) :
     (∑ k : Fin p, Real.cos (2 * Real.pi * ((a : ℝ) - (b : ℝ)) * (k : ℝ) / (p : ℝ))) =
       if a = b then (p : ℝ) else 0 := by
@@ -161,12 +173,15 @@ private lemma sum_cos_sub_ite (p : ℕ) [NeZero p] (a b : Fin p) :
       simp only [θ, m]; push_cast; ring, Complex.exp_ofReal_mul_I_re]
   simp_rw [hre, ← Complex.re_sum]; have hsum := sum_exp_ite p m; dsimp only at hsum
   rw [hsum]; simp only [m, exp_sub_eq_one_iff]; split_ifs <;> simp
+
 /-- `Matrix.dftMatrix p` is complex symmetric (`(dftMatrix p)ᵀ = dftMatrix p`). -/
 theorem isSymm_dftMatrix (p : ℕ) : (dftMatrix p).IsSymm := by
   ext a b; simp only [transpose_apply, dftMatrix_apply]; congr 2; ring
+
 /-- Right unitarity `dftMatrix p * (dftMatrix p)ᴴ = 1` for every nonzero `p`. -/
 theorem mul_conjTranspose_dftMatrix (p : ℕ) [NeZero p] : dftMatrix p * (dftMatrix p)ᴴ = 1 :=
   mul_eq_one_comm.mp (dftMatrix_conjTranspose_mul_self p)
+
 /-- Every entry of `Matrix.dftMatrix p` (`[NeZero p]`) has modulus `(Real.sqrt p)⁻¹`. -/
 theorem norm_dftMatrix_apply (p : ℕ) [NeZero p] (a b : Fin p) :
     ‖dftMatrix p a b‖ = (Real.sqrt p)⁻¹ := by
@@ -176,28 +191,34 @@ theorem norm_dftMatrix_apply (p : ℕ) [NeZero p] (a b : Fin p) :
   set θ : ℝ := -2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ)
   rw [show -2 * ↑Real.pi * Complex.I * (a : ℂ) * (b : ℂ) / (p : ℂ) = (θ : ℂ) * Complex.I by
     simp only [θ]; push_cast; field_simp [hp.ne'], Complex.norm_exp_ofReal_mul_I, mul_one]
+
 /-- `Matrix.dftMatrix p` (`[NeZero p]`) is a `1`-bounded-coherence unitary matrix. -/
 theorem isBoundedCoherenceUnitary_dftMatrix (p : ℕ) [NeZero p] :
     (dftMatrix p).IsBoundedCoherenceUnitary 1 := by
   refine ⟨dftMatrix_conjTranspose_mul_self p, zero_le_one, fun a b ↦ ?_⟩
   rw [norm_dftMatrix_apply p a b, Fintype.card_fin, inv_pow, Real.sq_sqrt (Nat.cast_nonneg p),
     one_div]
+
 /-- The `p × p` real discrete Hartley transform matrix with `(a, b)`-entry
 `p⁻¹/² * (cos (2π a b / p) + sin (2π a b / p))`. -/
 noncomputable def hartleyMatrix (p : ℕ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.of fun a b ↦ (Real.sqrt p)⁻¹ * (Real.cos (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ)) +
     Real.sin (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ)))
+
 /-- Definitional unfolding of `Matrix.hartleyMatrix`. -/
 theorem hartleyMatrix_def (p : ℕ) : hartleyMatrix p = Matrix.of fun (a b : Fin p) ↦
     (Real.sqrt p)⁻¹ * (Real.cos (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ)) +
       Real.sin (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ))) := by rfl
+
 /-- Entrywise evaluation of `Matrix.hartleyMatrix`. -/
 @[simp, grind =] theorem hartleyMatrix_apply (p : ℕ) (a b : Fin p) : hartleyMatrix p a b =
     (Real.sqrt p)⁻¹ * (Real.cos (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ)) +
       Real.sin (2 * Real.pi * (a : ℝ) * (b : ℝ) / (p : ℝ))) := by rfl
+
 /-- `Matrix.hartleyMatrix p` is symmetric (`(hartleyMatrix p)ᵀ = hartleyMatrix p`). -/
 theorem isSymm_hartleyMatrix (p : ℕ) : (hartleyMatrix p).IsSymm := by
   ext a b; simp only [transpose_apply, hartleyMatrix_apply]; congr 2 <;> congr 1 <;> ring
+
 /-- Left orthogonality `(hartleyMatrix p)ᵀ * hartleyMatrix p = 1` for every nonzero `p`. -/
 theorem transpose_mul_hartleyMatrix (p : ℕ) [NeZero p] :
     (hartleyMatrix p)ᵀ * hartleyMatrix p = 1 := by
@@ -217,9 +238,11 @@ theorem transpose_mul_hartleyMatrix (p : ℕ) [NeZero p] :
   simp_rw [hterm, ← Finset.mul_sum, Finset.sum_add_distrib, sum_cos_sub_ite p a b,
     sum_sin_eq_zero p ((a : ℤ) + (b : ℤ)), add_zero]
   split_ifs <;> simp [inv_mul_cancel₀ hp]
+
 /-- Right orthogonality `hartleyMatrix p * (hartleyMatrix p)ᵀ = 1` for every nonzero `p`. -/
 theorem mul_transpose_hartleyMatrix (p : ℕ) [NeZero p] : hartleyMatrix p * (hartleyMatrix p)ᵀ = 1 :=
   mul_eq_one_comm.mp (transpose_mul_hartleyMatrix p)
+
 /-- Uniform squared entry bound `(hartleyMatrix p a b) ^ 2 ≤ 2 / p`. -/
 theorem sq_hartleyMatrix_apply_le (p : ℕ) (a b : Fin p) :
     (hartleyMatrix p a b) ^ 2 ≤ 2 / (p : ℝ) := by
@@ -231,6 +254,7 @@ theorem sq_hartleyMatrix_apply_le (p : ℕ) (a b : Fin p) :
       linear_combination 2 * Real.cos_sq_add_sin_sq θ
     linarith
   exact (mul_le_mul_of_nonneg_left hcs (inv_nonneg.mpr (Nat.cast_nonneg p))).trans_eq (by ring)
+
 /-- `Matrix.hartleyMatrix p` (`[NeZero p]`) is a `2`-bounded-coherence orthogonal matrix. -/
 theorem isBoundedCoherenceUnitary_hartleyMatrix (p : ℕ) [NeZero p] :
     (hartleyMatrix p).IsBoundedCoherenceUnitary 2 := by
@@ -243,14 +267,17 @@ section SRFTEnsemble
 /-- Diagonal `±1` Rademacher sign matrix (`true ↦ 1`, `false ↦ -1`) for `σ : n → Bool`. -/
 def rademacherDiag {n 𝕜 : Type*} [DecidableEq n] [Ring 𝕜] (σ : n → Bool) : Matrix n n 𝕜 :=
   diagonal fun i ↦ if σ i then 1 else -1
+
 /-- Definitional unfolding of `Matrix.rademacherDiag`. -/
 theorem rademacherDiag_def {n 𝕜 : Type*} [DecidableEq n] [Ring 𝕜] (σ : n → Bool) :
     rademacherDiag (𝕜 := 𝕜) σ = diagonal fun i ↦ if σ i then 1 else -1 := by rfl
+
 /-- Entrywise evaluation of `Matrix.rademacherDiag`. -/
 @[simp, grind =] theorem rademacherDiag_apply {n 𝕜 : Type*} [DecidableEq n] [Ring 𝕜]
     (σ : n → Bool) (i j : n) :
     rademacherDiag (𝕜 := 𝕜) σ i j = if i = j then (if σ i then 1 else -1) else 0 := by
   simp [rademacherDiag_def, diagonal_apply]
+
 /-- Over `RCLike 𝕜`, `Matrix.rademacherDiag` equals `diagonal (rademacherSign (σ i))`. -/
 theorem rademacherDiag_eq_diagonal_rademacherSign {n 𝕜 : Type*} [DecidableEq n] [RCLike 𝕜]
     (σ : n → Bool) :
@@ -259,6 +286,7 @@ theorem rademacherDiag_eq_diagonal_rademacherSign {n 𝕜 : Type*} [DecidableEq 
   rcases eq_or_ne i j with rfl | hij
   · cases σ i <;> simp
   · simp [hij]
+
 /-- `Matrix.rademacherDiag σ` is self-adjoint over any `StarRing`. -/
 @[simp, grind =] theorem conjTranspose_rademacherDiag {n 𝕜 : Type*} [DecidableEq n] [Ring 𝕜]
     [StarRing 𝕜] (σ : n → Bool) : (rademacherDiag (𝕜 := 𝕜) σ)ᴴ = rademacherDiag σ := by
@@ -266,12 +294,14 @@ theorem rademacherDiag_eq_diagonal_rademacherSign {n 𝕜 : Type*} [DecidableEq 
   rcases eq_or_ne i j with rfl | hij
   · cases σ i <;> simp
   · simp [hij, hij.symm]
+
 /-- `Matrix.rademacherDiag σ` is an involution: `rademacherDiag σ * rademacherDiag σ = 1`. -/
 @[simp, grind =] theorem mul_self_rademacherDiag {n 𝕜 : Type*} [Fintype n] [DecidableEq n]
     [Ring 𝕜] (σ : n → Bool) :
     rademacherDiag (𝕜 := 𝕜) σ * rademacherDiag σ = 1 := by
   rw [rademacherDiag_def, diagonal_mul_diagonal]
   convert diagonal_one (n := n) (α := 𝕜) with i; cases σ i <;> simp
+
 /-- `Matrix.rademacherDiag σ` is unitary: `(rademacherDiag σ)ᴴ * rademacherDiag σ = 1`. -/
 theorem conjTranspose_mul_rademacherDiag {n 𝕜 : Type*} [Fintype n] [DecidableEq n]
     [Ring 𝕜] [StarRing 𝕜] (σ : n → Bool) :
@@ -282,9 +312,11 @@ variable {n 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n] {s : ℕ}
 /-- Scaled uniform row-subsampling sketch `S : Matrix (Fin s) n 𝕜` with weight `√(|n| / s)`. -/
 noncomputable def uniformRowSketch (idx : Fin s → n) : Matrix (Fin s) n 𝕜 :=
   rowSubsampleSketch (𝕜 := 𝕜) (fun _ ↦ (Fintype.card n : ℝ)⁻¹) idx
+
 /-- Definitional unfolding of `Matrix.uniformRowSketch`. -/
 theorem uniformRowSketch_def (idx : Fin s → n) : uniformRowSketch (𝕜 := 𝕜) idx =
     rowSubsampleSketch (𝕜 := 𝕜) (fun _ ↦ (Fintype.card n : ℝ)⁻¹) idx := by rfl
+
 /-- Entrywise evaluation of `Matrix.uniformRowSketch`. -/
 @[simp, grind =] theorem uniformRowSketch_apply (idx : Fin s → n) (t : Fin s) (i : n) :
     uniformRowSketch (𝕜 := 𝕜) idx t i =
@@ -293,10 +325,12 @@ theorem uniformRowSketch_def (idx : Fin s → n) : uniformRowSketch (𝕜 := �
   · congr 1; rw [← div_eq_mul_inv, Real.sqrt_div (Nat.cast_nonneg s), one_div, inv_div,
       ← Real.sqrt_div (Nat.cast_nonneg _)]
   · rfl
+
 /-- General **subsampled randomized unitary transform (SRFT)** matrix
 `uniformRowSketch ω.1 * F * rademacherDiag ω.2`. -/
 noncomputable def srftFromUnitary (F : Matrix n n 𝕜) (ω : (Fin s → n) × (n → Bool)) :
     Matrix (Fin s) n 𝕜 := uniformRowSketch (𝕜 := 𝕜) ω.1 * F * rademacherDiag (𝕜 := 𝕜) ω.2
+
 /-- Definitional unfolding of `Matrix.srftFromUnitary`. -/
 theorem srftFromUnitary_def (F : Matrix n n 𝕜) (ω : (Fin s → n) × (n → Bool)) :
     srftFromUnitary F ω = uniformRowSketch (𝕜 := 𝕜) ω.1 * F * rademacherDiag (𝕜 := 𝕜) ω.2 := by rfl
@@ -309,28 +343,35 @@ theorem conjTranspose_uniformRowSketch_mul_self {n r 𝕜 : Type*} [RCLike 𝕜]
   rw [uniformRowSketch_def,
     conjTranspose_rowSubsampleSketch_mul_self (fun _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _)) idx V]
   refine Finset.sum_congr rfl fun t _ ↦ by rw [← div_eq_mul_inv, inv_div]
+
 /-- Complex subsampled randomized Fourier transform `Matrix (Fin s) (Fin p) ℂ`. -/
 noncomputable def complexSRFT (p s : ℕ) (ω : (Fin s → Fin p) × (Fin p → Bool)) :
     Matrix (Fin s) (Fin p) ℂ := srftFromUnitary (dftMatrix p) ω
+
 /-- Definitional unfolding of `Matrix.complexSRFT`. -/
 theorem complexSRFT_def (p s : ℕ) (ω : (Fin s → Fin p) × (Fin p → Bool)) :
     complexSRFT p s ω = srftFromUnitary (dftMatrix p) ω := by rfl
+
 /-- Real subsampled randomized discrete Hartley transform `Matrix (Fin s) (Fin p) ℝ`. -/
 noncomputable def realSRFT (p s : ℕ) (ω : (Fin s → Fin p) × (Fin p → Bool)) :
     Matrix (Fin s) (Fin p) ℝ := srftFromUnitary (hartleyMatrix p) ω
+
 /-- Definitional unfolding of `Matrix.realSRFT`. -/
 theorem realSRFT_def (p s : ℕ) (ω : (Fin s → Fin p) × (Fin p → Bool)) :
     realSRFT p s ω = srftFromUnitary (hartleyMatrix p) ω := by rfl
+
 /-- Product probability measure on `(Fin s → n) × (n → Bool)` pairing `s` i.i.d. uniform draws on
 `n` with `ProbabilityTheory.rademacherPiMeasure n`. -/
 noncomputable def srftMeasure (n : Type*) [Fintype n] [MeasurableSpace n] (s : ℕ) :
     Measure ((Fin s → n) × (n → Bool)) :=
   (Measure.pi fun _ : Fin s ↦ Measure.uniformOfFinset (Finset.univ : Finset n)).prod
     (rademacherPiMeasure n)
+
 /-- Definitional unfolding of `Matrix.srftMeasure`. -/
 theorem srftMeasure_def (n : Type*) [Fintype n] [MeasurableSpace n] (s : ℕ) :
     srftMeasure n s = (Measure.pi fun _ : Fin s ↦
       Measure.uniformOfFinset (Finset.univ : Finset n)).prod (rademacherPiMeasure n) := by rfl
+
 /-- `Matrix.srftMeasure n s` is a probability measure on nonempty finite `n`. -/
 instance instIsProbabilityMeasureSrftMeasure (n : Type*) [Fintype n] [Nonempty n]
     [MeasurableSpace n] (s : ℕ) : IsProbabilityMeasure (srftMeasure n s) := by
@@ -358,6 +399,7 @@ private noncomputable def rowFlatCLM [Fintype r] (F : Matrix n n 𝕜) (Q : Matr
       map_add' := fun u v ↦ by ext ⟨j, b⟩; fin_cases b <;> simp [add_mul, Finset.sum_add_distrib]
       map_smul' := fun a u ↦ by
         ext ⟨j, b⟩; fin_cases b <;> simp [mul_sub, Finset.mul_sum, mul_add, mul_assoc] }
+
 private lemma norm_sq_rowFlat [Fintype r] (F : Matrix n n 𝕜) (Q : Matrix n r 𝕜) (i : n)
     (u : EuclideanSpace ℝ n) :
     ‖rowFlatCLM F Q i u‖ ^ 2 = ∑ j : r, ‖∑ ℓ : n, (u ℓ : 𝕜) * F i ℓ * Q ℓ j‖ ^ 2 := by
@@ -375,6 +417,7 @@ private lemma norm_rowFlat_rademacherVec [Fintype r] (F : Matrix n n 𝕜) (Q : 
   rw [Matrix.mul_assoc, Matrix.mul_apply]; refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
   rw [Matrix.mul_apply, rademacherDiag_eq_diagonal_rademacherSign]
   simp [diagonal_apply, rademacherVec_apply, mul_comm, mul_left_comm]
+
 private lemma sum_norm_sq_rowFlat_single_le [Fintype r] [DecidableEq r] {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) {Q : Matrix n r 𝕜} (hQ : Qᴴ * Q = 1) (i : n) :
     ∑ ℓ : n, ‖rowFlatCLM F Q i (EuclideanSpace.single ℓ (1 : ℝ))‖ ^ 2 ≤
@@ -391,6 +434,7 @@ private lemma sum_norm_sq_rowFlat_single_le [Fintype r] [DecidableEq r] {F : Mat
         mul_le_mul_of_nonneg_right (hF.norm_entry_sq_le i ℓ) (leverageScore_nonneg Q ℓ)
     _ = c * (Fintype.card r : ℝ) / (Fintype.card n : ℝ) := by
         rw [← Finset.mul_sum, sum_leverageScore_eq_card hQ]; ring
+
 private lemma opNorm_rowFlat_le [Fintype r] [DecidableEq r] {F : Matrix n n 𝕜} {c : ℝ}
     (hF : F.IsBoundedCoherenceUnitary c) {Q : Matrix n r 𝕜} (hQ : Qᴴ * Q = 1) (i : n) :
     ‖rowFlatCLM F Q i‖ ≤ Real.sqrt (c / (Fintype.card n : ℝ)) := by
@@ -434,6 +478,7 @@ private lemma opNorm_rowFlat_le [Fintype r] [DecidableEq r] {F : Matrix n n 𝕜
     simp only [z, norm_mul, RCLike.norm_ofReal, norm_star, Real.norm_eq_abs, mul_pow]
     exact (mul_le_mul_of_nonneg_left (hF.norm_entry_sq_le i ℓ) (sq_nonneg _)).trans_eq (by ring)
   exact (hproj.trans_le hQ_contr).trans hz_le
+
 /-- **Single-row Rademacher leverage-score tail (non-strict threshold)** (Tropp 2011). -/
 theorem probReal_sqrt_leverageScore_mul_rademacherDiag_ge_le [Nonempty n] [Fintype r]
     [DecidableEq r] {F : Matrix n n 𝕜} {c : ℝ} (hF : F.IsBoundedCoherenceUnitary c) (hc : 0 < c)
@@ -449,6 +494,7 @@ theorem probReal_sqrt_leverageScore_mul_rademacherDiag_ge_le [Nonempty n] [Finty
     (measureReal_norm_rademacherVec_ge_sqrt_add_le (rowFlatCLM F Q i) hL
       (opNorm_rowFlat_le hF hQ i) ht)
   simp only [mem_ofPred_eq, norm_rowFlat_rademacherVec] at hσ ⊢; linarith
+
 /-- **Single-row Rademacher leverage-score tail (strict threshold)** (Tropp 2011). -/
 theorem probReal_sqrt_leverageScore_mul_rademacherDiag_gt_le [Fintype r] [DecidableEq r]
     {F : Matrix n n 𝕜} {c : ℝ} (hF : F.IsBoundedCoherenceUnitary c) {Q : Matrix n r 𝕜}
@@ -462,6 +508,7 @@ theorem probReal_sqrt_leverageScore_mul_rademacherDiag_gt_le [Fintype r] [Decida
     (measureReal_norm_rademacherVec_gt_sqrt_add_le (rowFlatCLM F Q i) (Real.sqrt_nonneg _)
       (opNorm_rowFlat_le hF hQ i) ht)
   simp only [mem_ofPred_eq, norm_rowFlat_rademacherVec] at hσ ⊢; linarith
+
 /-- **Uniform row leverage-score flattening bound** (Tropp 2011): under `rademacherPiMeasure n`,
 all rows of `F * rademacherDiag σ * Q` simultaneously have leverage score at most
 `16 * c * (|r| + log (4 |n| / δ)) / |n|` except with probability at most `δ / 4`. -/
@@ -537,11 +584,13 @@ private lemma exists_orth_range_eq {n 𝕜 : Type*} [RCLike 𝕜] [Fintype n]
       ∑ j : Fin d, (b.repr yY) j • EuclideanSpace.single j 1 by ext j; simp [Pi.single_apply],
       map_sum]
     exact (Finset.sum_congr rfl fun j _ ↦ by rw [map_smul, hcol]).trans hval
+
 private lemma star_dot_vecMulVec {r 𝕜 : Type*} [RCLike 𝕜] [Fintype r] (v x : r → 𝕜) :
     star x ⬝ᵥ vecMulVec (star v) v *ᵥ x = star (v ⬝ᵥ x) * (v ⬝ᵥ x) := by
   simp only [dotProduct, mulVec, vecMulVec_apply, Pi.star_apply, star_sum, star_mul',
     Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma unifRow_bounds {n r 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [Fintype r] [DecidableEq r]
     {V : Matrix n r 𝕜} {M : ℝ}
     (hlev : ∀ i : n, leverageScore V i ≤ M / (Fintype.card n : ℝ)) {s : ℕ} (hs : 0 < s) (i : n) :
@@ -581,6 +630,7 @@ private lemma unifRow_bounds {n r 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [Finty
         mul_le_mul_of_nonneg_left (hcs.trans (mul_le_mul_of_nonneg_right (hlev i)
           (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))) hc_nn
     _ = M / (s : ℝ) * ∑ j : r, ‖x j‖ ^ 2 := by field_simp [hnp, (Nat.cast_pos.mpr hs).ne']
+
 private lemma sum_integral_unifRow_eq_one {n r 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [Nonempty n]
     [MeasurableSpace n] [DiscreteMeasurableSpace n] [Fintype r] [DecidableEq r]
     {V : Matrix n r 𝕜} (hV : Vᴴ * V = 1) {s : ℕ} (hs : 0 < s) :
@@ -756,6 +806,7 @@ theorem probReal_srftFromUnitary_isSubspaceEmbedding {F : Matrix n n 𝕜} {c : 
     have hprob_compl_eq : (srftMeasure n s).real Eᶜ = 1 - (srftMeasure n s).real E := by
       rw [measureReal_compl MeasurableSet.of_discrete, probReal_univ]
     linarith
+
 /-- **Matrix column-space oblivious subspace embedding corollary** for arbitrary
 `U : Matrix n (Fin k) 𝕜` (`1 ≤ k`, no full-rank assumption required). -/
 theorem probReal_srftFromUnitary_isSubspaceEmbedding_range {F : Matrix n n 𝕜} {c : ℝ}
@@ -805,6 +856,7 @@ theorem probReal_realSRFT_isSubspaceEmbedding {Y : Submodule ℝ (EuclideanSpace
       (by norm_num) hk hY hε0 hε1 hδ0 hδ1
       (by simpa only [Fintype.card_fin] using (by linarith : 48 * (2 : ℝ) * ε⁻¹ ^ 2 *
         ((k : ℝ) + Real.log (4 * (p : ℝ) / δ)) * Real.log (8 * (k : ℝ) / δ) ≤ (s : ℝ)))
+
 /-- **Real discrete Hartley SRFT column-space corollary** for any `U : Matrix (Fin p) (Fin k) ℝ`. -/
 theorem probReal_realSRFT_isSubspaceEmbedding_range (hk : 1 ≤ k) (U : Matrix (Fin p) (Fin k) ℝ)
     {ε δ : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -815,6 +867,7 @@ theorem probReal_realSRFT_isSubspaceEmbedding_range (hk : 1 ≤ k) (U : Matrix (
   probReal_realSRFT_isSubspaceEmbedding hk
     (U.toEuclideanLin.finrank_range_le.trans_eq (by simp [finrank_euclideanSpace]))
     hε0 hε1 hδ0 hδ1 hs
+
 /-- **Complex unitary DFT SRFT oblivious subspace embedding theorem** (`c = 1`, constant `48`). -/
 theorem probReal_complexSRFT_isSubspaceEmbedding {Y : Submodule ℂ (EuclideanSpace ℂ (Fin p))}
     (hk : 1 ≤ k) (hY : Module.finrank ℂ Y ≤ k) {ε δ : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
@@ -824,6 +877,7 @@ theorem probReal_complexSRFT_isSubspaceEmbedding {Y : Submodule ℂ (EuclideanSp
   simpa only [complexSRFT_def] using
     probReal_srftFromUnitary_isSubspaceEmbedding (isBoundedCoherenceUnitary_dftMatrix p)
       le_rfl hk hY hε0 hε1 hδ0 hδ1 (by simpa only [Fintype.card_fin, mul_one] using hs)
+
 /-- **Complex unitary DFT SRFT column-space corollary** for any `U : Matrix (Fin p) (Fin k) ℂ`. -/
 theorem probReal_complexSRFT_isSubspaceEmbedding_range (hk : 1 ≤ k) (U : Matrix (Fin p) (Fin k) ℂ)
     {ε δ : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -834,6 +888,7 @@ theorem probReal_complexSRFT_isSubspaceEmbedding_range (hk : 1 ≤ k) (U : Matri
   probReal_complexSRFT_isSubspaceEmbedding hk
     (U.toEuclideanLin.finrank_range_le.trans_eq (by simp [finrank_euclideanSpace]))
     hε0 hε1 hδ0 hδ1 hs
+
 /-- **Polynomial-`δ` sample-complexity corollary for real Hartley SRFTs** (Woodruff 2014): when
 `2 ≤ p`, `0 < γ`, and `p ^ (-γ) ≤ δ < 1` (`0 < δ`), sample size
 `96 * (γ + 3) * ε⁻¹ ^ 2 * (k + log p) * log (8 k / δ) ≤ s` suffices. -/
@@ -845,6 +900,7 @@ theorem probReal_realSRFT_isSubspaceEmbedding_of_poly_delta (hp : 2 ≤ p)
     1 - δ < (srftMeasure (Fin p) s).real {ω | (realSRFT p s ω).IsSubspaceEmbedding Y ε} :=
   probReal_realSRFT_isSubspaceEmbedding hk hY hε0 hε1 hδ0 hδ1
     ((poly_delta_bound hp hk (by norm_num) hδ0 hδ1 hγ hδ_poly).trans hs)
+
 /-- **Polynomial-`δ` sample-complexity corollary for complex DFT SRFTs** (Woodruff 2014): when
 `2 ≤ p`, `0 < γ`, and `p ^ (-γ) ≤ δ < 1` (`0 < δ`), sample size
 `48 * (γ + 3) * ε⁻¹ ^ 2 * (k + log p) * log (8 k / δ) ≤ s` suffices. -/
@@ -878,6 +934,7 @@ theorem hartleyMatrix_two_and_dftMatrix_two_witness :
     simp only [Fin.isValue, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, mul_one]
     rw [show -2 * ↑Real.pi * Complex.I / (2 : ℂ) = -(↑Real.pi * Complex.I) by ring,
       Complex.exp_neg, Complex.exp_pi_mul_I, inv_neg, inv_one, mul_neg_one]
+
 /-- Positive intended-domain non-vacuity witness on `Fin 2` for
 `Matrix.probReal_realSRFT_isSubspaceEmbedding` (`Y = ⊤`, `k = 2`, `ε = 1 / 2`, `δ = 1 / 2`). -/
 theorem exists_realSRFT_isSubspaceEmbedding_witness_fin_two :
@@ -905,6 +962,7 @@ theorem exists_realSRFT_isSubspaceEmbedding_witness_fin_two :
   have hset : {ω | (realSRFT 2 s ω).IsSubspaceEmbedding ⊤ (1 / 2)} = ∅ :=
     eq_empty_iff_forall_notMem.mpr hempty
   rw [hset, measureReal_empty] at hprob'; linarith
+
 /-- **Dimension-deficit sharpness**: if `s < Fintype.card n`, no `s × |n|` matrix `Θ` can be an
 `ε`-subspace embedding for `⊤ : Submodule 𝕜 (EuclideanSpace 𝕜 n)` for any `ε : ℝ`. -/
 theorem not_isSubspaceEmbedding_top_of_lt_card {n 𝕜 : Type*} [RCLike 𝕜] [Fintype n]
@@ -914,6 +972,7 @@ theorem not_isSubspaceEmbedding_top_of_lt_card {n 𝕜 : Type*} [RCLike 𝕜] [F
   have hle := LinearMap.finrank_le_finrank_of_injective fun x y hxy ↦
     hΘ.injOn Submodule.mem_top Submodule.mem_top hxy
   simp only [finrank_euclideanSpace, Fintype.card_fin] at hle; omega
+
 /-- Negative `Fin 2` witness: when `s = 1 < 2`, `realSRFT 2 1 ω` fails to embed `⊤` for every draw
 `ω` and every `ε : ℝ`, so the subspace-embedding event has `srftMeasure (Fin 2) 1` probability `0`.
 -/

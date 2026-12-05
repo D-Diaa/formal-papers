@@ -34,26 +34,35 @@ open Complex Filter MeasureTheory Set Topology
 totalized termination digits `0` cannot match `a i = 0`. -/
 def cylinder (n : ℕ) (a : Fin n → GaussianInt) : Set ℂ :=
   {z ∈ square | ∀ i : Fin n, rem z i.1 ≠ 0 ∧ digit z (i.1 + 1) = a i}
+
 theorem cylinder_def (n : ℕ) (a : Fin n → GaussianInt) :
     cylinder n a = {z ∈ square | ∀ i : Fin n, rem z i.1 ≠ 0 ∧ digit z (i.1 + 1) = a i} := rfl
+
 @[simp, grind =] theorem mem_cylinder_iff {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ} :
     z ∈ cylinder n a ↔
       z ∈ square ∧ ∀ i : Fin n, rem z i.1 ≠ 0 ∧ digit z (i.1 + 1) = a i := Iff.rfl
+
 @[simp, grind =] theorem cylinder_zero (a : Fin 0 → GaussianInt) : cylinder 0 a = square := by
   ext z; simp
+
 theorem cylinder_subset_square (n : ℕ) (a : Fin n → GaussianInt) : cylinder n a ⊆ square :=
   fun _ hz ↦ hz.1
+
 theorem rem_ne_zero_of_mem_cylinder {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hz : z ∈ cylinder n a) (i : Fin n) : rem z i.1 ≠ 0 := (hz.2 i).1
+
 theorem digit_eq_of_mem_cylinder {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hz : z ∈ cylinder n a) (i : Fin n) : digit z (i.1 + 1) = a i := (hz.2 i).2
+
 theorem cylinder_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     cylinder (n + 1) (Fin.snoc a b) =
       {z ∈ cylinder n a | rem z n ≠ 0 ∧ digit z (n + 1) = b} := by
   ext z; simp only [mem_cylinder_iff, mem_ofPred_eq, Fin.forall_fin_succ', Fin.val_castSucc,
     Fin.snoc_castSucc, Fin.val_last, Fin.snoc_last]; tauto
+
 theorem cylinder_snoc_subset {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     cylinder (n + 1) (Fin.snoc a b) ⊆ cylinder n a := by rw [cylinder_snoc]; exact fun _ h ↦ h.1
+
 /-- If any digit in `a` has algebraic norm `< 2`, the cylinder is empty. -/
 theorem cylinder_eq_empty_of_norm_lt_two {n : ℕ} {a : Fin n → GaussianInt}
     (h : ∃ i : Fin n, (a i).norm < 2) : cylinder n a = ∅ :=
@@ -61,13 +70,16 @@ theorem cylinder_eq_empty_of_norm_lt_two {n : ℕ} {a : Fin n → GaussianInt}
   Set.eq_empty_iff_forall_notMem.mpr fun z hz ↦ by
     have h2 := two_le_norm_digit_succ (rem_ne_zero_of_mem_cylinder hz i)
     rw [digit_eq_of_mem_cylinder hz i] at h2; omega
+
 theorem cylinder_snoc_zero_eq_empty {n : ℕ} (a : Fin n → GaussianInt) :
     cylinder (n + 1) (Fin.snoc a 0) = ∅ :=
   cylinder_eq_empty_of_norm_lt_two ⟨Fin.last n, by simp [Zsqrtd.norm_zero]⟩
+
 theorem disjoint_cylinder {n : ℕ} {a a' : Fin n → GaussianInt} (hne : a ≠ a') :
     Disjoint (cylinder n a) (cylinder n a') :=
   Set.disjoint_left.mpr fun _ hza hza' ↦ hne (funext fun i ↦
     (digit_eq_of_mem_cylinder hza i).symm.trans (digit_eq_of_mem_cylinder hza' i))
+
 theorem measurableSet_cylinder (n : ℕ) (a : Fin n → GaussianInt) :
     MeasurableSet (cylinder n a) := by
   rw [show cylinder n a = square ∩ ⋂ i : Fin n,
@@ -75,8 +87,10 @@ theorem measurableSet_cylinder (n : ℕ) (a : Fin n → GaussianInt) :
   exact measurableSet_square.inter (MeasurableSet.iInter fun i ↦
     ((measurableSet_singleton 0).preimage (measurable_rem i.1)).compl.inter
       ((measurableSet_singleton (a i)).preimage (measurable_digit (i.1 + 1))))
+
 theorem mem_cylinder_digit {n : ℕ} {z : ℂ} (hz : z ∈ square) (hrem : ∀ k < n, rem z k ≠ 0) :
     z ∈ cylinder n (fun i : Fin n ↦ digit z (i.1 + 1)) := ⟨hz, fun i ↦ ⟨hrem i.1 i.2, rfl⟩⟩
+
 theorem iUnion_cylinder_eq (n : ℕ) :
     ⋃ a : Fin n → GaussianInt, cylinder n a = {z ∈ square | ∀ k < n, rem z k ≠ 0} := by
   ext z; exact ⟨fun ⟨_, ⟨_, rfl⟩, hz⟩ ↦ ⟨hz.1, fun k hk ↦ (hz.2 ⟨k, hk⟩).1⟩,
@@ -87,29 +101,39 @@ theorem iUnion_cylinder_eq (n : ℕ) :
 /-- The $n$-th range set $\mathfrak{F}_n(\mathbf{a}) = T^n[\mathcal{C}_n(\mathbf{a})]$. -/
 noncomputable def range (n : ℕ) (a : Fin n → GaussianInt) : Set ℂ :=
   (gaussMap^[n]) '' cylinder n a
+
 theorem range_def (n : ℕ) (a : Fin n → GaussianInt) :
     range n a = (gaussMap^[n]) '' cylinder n a := rfl
+
 theorem range_subset_square (n : ℕ) (a : Fin n → GaussianInt) : range n a ⊆ square := by
   rintro _ ⟨z, hz, rfl⟩; cases n with
   | zero => simpa using hz.1
   | succ _ => rw [Function.iterate_succ_apply']; exact gaussMap_mem_square _
+
 @[simp, grind =] theorem range_zero (a : Fin 0 → GaussianInt) : range 0 a = square := by
   simp [range_def]
+
 /-- One-step range transition `{w ∈ square | (w + b)⁻¹ ∈ S \ {0}}`. -/
 def rangeStep (b : GaussianInt) (S : Set ℂ) : Set ℂ := {w ∈ square | (w + (b : ℂ))⁻¹ ∈ S \ {0}}
+
 theorem rangeStep_def (b : GaussianInt) (S : Set ℂ) :
     rangeStep b S = {w ∈ square | (w + (b : ℂ))⁻¹ ∈ S \ {0}} := rfl
+
 @[simp, grind =] theorem mem_rangeStep_iff {b : GaussianInt} {S : Set ℂ} {w : ℂ} :
     w ∈ rangeStep b S ↔ w ∈ square ∧ (w + (b : ℂ))⁻¹ ∈ S \ {0} := Iff.rfl
+
 theorem rangeStep_subset_square (b : GaussianInt) (S : Set ℂ) : rangeStep b S ⊆ square :=
   fun _ hw ↦ hw.1
+
 @[simp, grind =] theorem rangeStep_empty (b : GaussianInt) : rangeStep b ∅ = ∅ := by ext w; simp
+
 theorem rangeStep_eq_empty_of_norm_lt_two {b : GaussianInt} {S : Set ℂ} (hS : S ⊆ square)
     (hb : b.norm < 2) : rangeStep b S = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun w hw ↦ by
     have h2 := two_le_norm_round_inv_of_mem_puncturedSquare ⟨hS hw.2.1, hw.2.2⟩
     rw [sub_mem_square_iff_round_eq.mp (by rw [inv_inv, add_sub_cancel_right]; exact hw.1)] at h2
     omega
+
 /-- One-step recursion for range sets under `Fin.snoc`. -/
 theorem range_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
     range (n + 1) (Fin.snoc a b) = rangeStep b (range n a) := by
@@ -130,8 +154,10 @@ theorem range_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) :
       sub_mem_square_iff_round_eq.mp (by rw [hinv, add_sub_cancel_right]; exact hw)
     exact ⟨z, by rw [cylinder_snoc]; exact ⟨hz, hne, by rw [digit_succ_of_ne_zero hne, hrb]⟩,
       by rw [Function.iterate_succ_apply', ← hrem, gaussMap_of_ne_zero hne, hrb, hinv]; ring⟩
+
 theorem cylinder_nonempty_iff_range_nonempty {n : ℕ} {a : Fin n → GaussianInt} :
     (cylinder n a).Nonempty ↔ (range n a).Nonempty := Set.image_nonempty.symm
+
 theorem measurableSet_range (n : ℕ) (a : Fin n → GaussianInt) : MeasurableSet (range n a) := by
   induction n with
   | zero => rw [range_zero]; exact measurableSet_square
@@ -141,15 +167,21 @@ theorem measurableSet_range (n : ℕ) (a : Fin n → GaussianInt) : MeasurableSe
       (measurable_inv.comp (measurable_id.add_const _)))
 
 private noncomputable def stepFwd (b : GaussianInt) (z : ℂ) : ℂ := z⁻¹ - (b : ℂ)
+
 private noncomputable def stepInv (b : GaussianInt) (w : ℂ) : ℂ := (w + (b : ℂ))⁻¹
+
 private noncomputable def cylFwd : (n : ℕ) → (Fin n → GaussianInt) → ℂ → ℂ
   | 0, _, z => z | n + 1, a, z => stepFwd (a (Fin.last n)) (cylFwd n (Fin.init a) z)
+
 private noncomputable def cylInv : (n : ℕ) → (Fin n → GaussianInt) → ℂ → ℂ
   | 0, _, w => w | n + 1, a, w => cylInv n (Fin.init a) (stepInv (a (Fin.last n)) w)
+
 private lemma cylFwd_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) (z : ℂ) :
     cylFwd (n + 1) (Fin.snoc a b) z = stepFwd b (cylFwd n a z) := by simp [cylFwd]
+
 private lemma cylInv_snoc {n : ℕ} (a : Fin n → GaussianInt) (b : GaussianInt) (w : ℂ) :
     cylInv (n + 1) (Fin.snoc a b) w = cylInv n a (stepInv b w) := by simp [cylInv]
+
 private lemma cylFwd_eq_iterate {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hz : z ∈ cylinder n a) : cylFwd n a z = gaussMap^[n] z := by
   induction n with
@@ -160,6 +192,7 @@ private lemma cylFwd_eq_iterate {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     have hrem := rem_of_mem_square hz.1.1 n; have hdig : digit z (n + 1) = a (Fin.last n) := hz.2.2
     rw [digit_succ_of_ne_zero hz.2.1, hrem] at hdig
     rw [gaussMap_of_ne_zero (hrem ▸ hz.2.1), stepFwd, hdig]
+
 private lemma cylInv_cylFwd_eventually {n : ℕ} {a : Fin n → GaussianInt} {z : ℂ}
     (hz : z ∈ cylinder n a) :
     ContinuousAt (cylFwd n a) z ∧ ∀ᶠ z' in 𝓝 z, cylInv n a (cylFwd n a z') = z' := by
@@ -175,6 +208,7 @@ private lemma cylInv_cylFwd_eventually {n : ℕ} {a : Fin n → GaussianInt} {z 
       exact ((continuousAt_inv₀ hu0).sub continuousAt_const).comp hcont
     · filter_upwards [hev, hcont.eventually (isOpen_ne.mem_nhds hu0)] with z' hz' _
       rw [cylFwd_snoc, cylInv_snoc, stepInv, stepFwd, sub_add_cancel, inv_inv, hz']
+
 private lemma cylFwd_cylInv_eventually {n : ℕ} {a : Fin n → GaussianInt} {w : ℂ}
     (hw : w ∈ range n a) : DifferentiableAt ℂ (cylInv n a) w ∧ cylInv n a w ∈ cylinder n a ∧
       ∀ᶠ w' in 𝓝 w, cylFwd n a (cylInv n a w') = w' := by
@@ -206,6 +240,7 @@ private lemma cylFwd_cylInv_eventually {n : ℕ} {a : Fin n → GaussianInt} {w 
     · filter_upwards [hsi.continuousAt.eventually hev,
         (continuousAt_id.add continuousAt_const).eventually (isOpen_ne.mem_nhds hne)] with w' hw' _
       rw [cylInv_snoc, cylFwd_snoc, hw', stepFwd, stepInv, inv_inv, add_sub_cancel_right]
+
 private lemma image_cylInv_range (n : ℕ) (a : Fin n → GaussianInt) :
     cylInv n a '' range n a = cylinder n a := by
   ext z; refine ⟨fun ⟨_, hw, h⟩ ↦ h ▸ (cylFwd_cylInv_eventually hw).2.1, fun hz ↦
@@ -218,6 +253,7 @@ theorem injOn_iterate_gaussMap_cylinder (n : ℕ) (a : Fin n → GaussianInt) :
   have h1 := (cylInv_cylFwd_eventually hz₁).2.self_of_nhds
   have h2 := (cylInv_cylFwd_eventually hz₂).2.self_of_nhds
   rw [cylFwd_eq_iterate hz₁] at h1; rw [cylFwd_eq_iterate hz₂] at h2; rw [← h1, ← h2, heq]
+
 /-- On any cylinder `cylinder n a`, `gaussMap^[n]` is a bijection onto `range n a`. -/
 theorem bijOn_iterate_gaussMap_cylinder (n : ℕ) (a : Fin n → GaussianInt) :
     Set.BijOn (gaussMap^[n]) (cylinder n a) (range n a) :=
@@ -237,6 +273,7 @@ theorem range_one (b : GaussianInt) :
     range 1 ![b] = {w ∈ square | (w + (b : ℂ))⁻¹ ∈ puncturedSquare} := by
   rw [show (![b] : Fin 1 → GaussianInt) = Fin.snoc Fin.elim0 b by funext i; fin_cases i; rfl,
     range_snoc, range_zero, rangeStep_def, puncturedSquare_def]
+
 /-- Exact characterization of `range 1 ![b]` via exteriors of the four unit disks. -/
 theorem range_one_eq_inter (b : GaussianInt) :
     range 1 ![b] = square ∩ (fun w : ℂ ↦ w + (b : ℂ)) ⁻¹'
@@ -250,6 +287,7 @@ theorem range_one_eq_inter (b : GaussianInt) :
 private lemma toComplex_shift (w : ℂ) (p b : GaussianInt) :
     w - ((p - b : GaussianInt) : ℂ) = w + (b : ℂ) - (p : ℂ) := by
   rw [GaussianInt.toComplex_sub]; ring
+
 private lemma mem_range_one_iff_disks {b : GaussianInt} {w : ℂ} :
     w ∈ range 1 ![b] ↔ w ∈ square ∧
       1 ≤ ‖w - ((⟨-1, 0⟩ - b : GaussianInt) : ℂ)‖ ∧ 1 ≤ ‖w - ((⟨0, 1⟩ - b : GaussianInt) : ℂ)‖ ∧
@@ -258,6 +296,7 @@ private lemma mem_range_one_iff_disks {b : GaussianInt} {w : ℂ} :
   simp only [mem_inter_iff, mem_preimage, mem_closedExterior_iff, mem_openExterior_iff,
     toComplex_shift, GaussianInt.toComplex_def', Int.cast_neg, Int.cast_one, Int.cast_zero,
     zero_mul, add_zero, one_mul, zero_add, neg_mul]; tauto
+
 private lemma norm_le_three_coords {c : GaussianInt} (h : c.norm ≤ 3) :
     (c.re = -1 ∨ c.re = 0 ∨ c.re = 1) ∧ (c.im = -1 ∨ c.im = 0 ∨ c.im = 1) := by
   have hsq : c.re * c.re + c.im * c.im ≤ 3 := by simpa [Zsqrtd.norm_def] using h
@@ -283,11 +322,14 @@ theorem range_one_eq_square_of_eight_le_norm {b : GaussianInt} (hb : 8 ≤ b.nor
 
 /-- A finite prefix `a` is **regular** if `cylinder n a` has nonempty topological interior. -/
 def IsRegularPrefix (n : ℕ) (a : Fin n → GaussianInt) : Prop := (interior (cylinder n a)).Nonempty
+
 theorem isRegularPrefix_def (n : ℕ) (a : Fin n → GaussianInt) :
     IsRegularPrefix n a ↔ (interior (cylinder n a)).Nonempty := Iff.rfl
+
 theorem isRegularPrefix_zero (a : Fin 0 → GaussianInt) : IsRegularPrefix 0 a := by
   rw [isRegularPrefix_def, cylinder_zero, interior_square]
   exact ⟨0, by simp [Complex.mem_reProdIm]; norm_num⟩
+
 /-- A prefix `a` is regular iff `range n a` has nonempty interior. -/
 theorem isRegularPrefix_iff_interior_range_nonempty {n : ℕ} {a : Fin n → GaussianInt} :
     IsRegularPrefix n a ↔ (interior (range n a)).Nonempty := by
@@ -306,43 +348,58 @@ theorem isRegularPrefix_iff_interior_range_nonempty {n : ℕ} {a : Fin n → Gau
     filter_upwards [hcont.eventually
       (hev_w.self_of_nhds.symm ▸ mem_interior_iff_mem_nhds.mp hw), hev_z] with z' hr' hinv'
     have := (cylFwd_cylInv_eventually hr').2.1; rwa [hinv'] at this
+
 theorem isRegularPrefix_of_snoc {n : ℕ} {a : Fin n → GaussianInt} {b : GaussianInt}
     (h : IsRegularPrefix (n + 1) (Fin.snoc a b)) : IsRegularPrefix n a :=
   h.mono (interior_mono (cylinder_snoc_subset a b))
+
 /-- The set $\Omega_R(n)$ of regular prefixes of length $n$. -/
 def regularPrefixes (n : ℕ) : Set (Fin n → GaussianInt) := {a | IsRegularPrefix n a}
+
 theorem regularPrefixes_def (n : ℕ) : regularPrefixes n = {a | IsRegularPrefix n a} := rfl
+
 @[simp, grind =] theorem mem_regularPrefixes_iff {n : ℕ} {a : Fin n → GaussianInt} :
     a ∈ regularPrefixes n ↔ IsRegularPrefix n a := Iff.rfl
+
 /-- The set $R(\mathbf{a}; m)$ of length-$m$ regular extensions of `a`. -/
 def regularExtensions {n : ℕ} (a : Fin n → GaussianInt) (m : ℕ) : Set (Fin m → GaussianInt) :=
   {b | IsRegularPrefix (n + m) (Fin.append a b)}
+
 theorem regularExtensions_def {n : ℕ} (a : Fin n → GaussianInt) (m : ℕ) :
     regularExtensions a m = {b | IsRegularPrefix (n + m) (Fin.append a b)} := rfl
+
 @[simp, grind =] theorem mem_regularExtensions_iff {n m : ℕ} {a : Fin n → GaussianInt}
     {b : Fin m → GaussianInt} :
     b ∈ regularExtensions a m ↔ IsRegularPrefix (n + m) (Fin.append a b) := Iff.rfl
+
 /-- An infinite sequence `a` is **regular** if every positive-length prefix is regular. -/
 def IsRegularSeq (a : ℕ → GaussianInt) : Prop :=
   ∀ n : ℕ, 1 ≤ n → IsRegularPrefix n (fun i : Fin n ↦ a (i.1 + 1))
+
 theorem isRegularSeq_def (a : ℕ → GaussianInt) :
     IsRegularSeq a ↔ ∀ n : ℕ, 1 ≤ n → IsRegularPrefix n (fun i : Fin n ↦ a (i.1 + 1)) := Iff.rfl
+
 theorem isRegularSeq_iff_forall (a : ℕ → GaussianInt) :
     IsRegularSeq a ↔ ∀ n : ℕ, IsRegularPrefix n (fun i : Fin n ↦ a (i.1 + 1)) :=
   ⟨fun h n ↦ match n with | 0 => isRegularPrefix_zero _ | n + 1 => h (n + 1) (Nat.succ_pos n),
     fun h n _ ↦ h n⟩
+
 /-- `z : ℂ` is **regular** if it is not Gaussian rational and its digit sequence is regular. -/
 def IsRegularComplex (z : ℂ) : Prop := ¬ GaussianInt.IsGaussianRational z ∧ IsRegularSeq (digit z)
+
 theorem isRegularComplex_def (z : ℂ) :
     IsRegularComplex z ↔ ¬ GaussianInt.IsGaussianRational z ∧ IsRegularSeq (digit z) := Iff.rfl
 
 /-! ### Finite-state range automaton and quadrant closure (under standard Lean axioms) -/
 
 private inductive Cmp : Type | ge | gt | eq deriving DecidableEq
+
 private instance : Finite Cmp :=
   Finite.of_injective (fun | .ge => (0 : Fin 3) | .gt => 1 | .eq => 2)
     (fun a b h ↦ by cases a <;> cases b <;> simp_all)
+
 private def Cmp.holds : Cmp → ℝ → Prop | .ge, x => 0 ≤ x | .gt, x => 0 < x | .eq, x => x = 0
+
 private lemma Cmp.holds_div_iff (r : Cmp) {a d : ℝ} (hd : 0 < d) : r.holds (a / d) ↔ r.holds a := by
   cases r with
   | ge => exact ⟨fun h ↦ by have := mul_nonneg h hd.le; rwa [div_mul_cancel₀ _ hd.ne'] at this,
@@ -350,43 +407,54 @@ private lemma Cmp.holds_div_iff (r : Cmp) {a d : ℝ} (hd : 0 < d) : r.holds (a 
   | gt => exact ⟨fun h ↦ by have := mul_pos h hd; rwa [div_mul_cancel₀ _ hd.ne'] at this,
       fun h ↦ div_pos h hd⟩
   | eq => simp only [Cmp.holds, div_eq_zero_iff, hd.ne', or_false]
+
 private lemma Cmp.holds_mul_two_iff (r : Cmp) (a : ℝ) : r.holds (2 * a) ↔ r.holds a := by
   simpa [mul_div_cancel_right₀ _ (by norm_num : (2 : ℝ) ≠ 0)] using
     (Cmp.holds_div_iff r (a := 2 * a) (d := 2) (by norm_num)).symm
+
 private lemma Cmp.holds_sq_sub_one_iff (r : Cmp) {y : ℝ} (hy : 0 ≤ y) :
     r.holds (y ^ 2 - 1) ↔ r.holds (y - 1) := by
   cases r <;> (dsimp only [Cmp.holds]; exact ⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩)
 
 private def center : Fin 8 → GaussianInt :=
   ![⟨1, 0⟩, ⟨-1, 0⟩, ⟨0, 1⟩, ⟨0, -1⟩, ⟨1, 1⟩, ⟨1, -1⟩, ⟨-1, 1⟩, ⟨-1, -1⟩]
+
 private def centerIdx? (c : GaussianInt) : Option (Fin 8) :=
   match c.re, c.im with
   | 1, 0 => some 0 | -1, 0 => some 1 | 0, 1 => some 2 | 0, -1 => some 3
   | 1, 1 => some 4 | 1, -1 => some 5 | -1, 1 => some 6 | -1, -1 => some 7
   | _, _ => none
+
 private lemma eq_center_of_centerIdx? {c : GaussianInt} {i : Fin 8} (h : centerIdx? c = some i) :
     c = center i := by unfold centerIdx? at h; split at h <;> cases h <;> exact Zsqrtd.ext ‹_› ‹_›
+
 private lemma four_le_norm_of_centerIdx?_none {c : GaussianInt} (h0 : c ≠ 0)
     (hn : centerIdx? c = none) : 4 ≤ c.norm := by
   by_contra hlt; obtain ⟨hre, him⟩ := norm_le_three_coords (c := c) (by omega)
   rcases hre with hr | hr | hr <;> rcases him with hi | hi | hi <;>
     first | exact h0 (Zsqrtd.ext hr hi) | simp [centerIdx?, hr, hi] at hn
+
 private noncomputable def atomVal (i : Fin 10) (w : ℂ) : ℝ :=
   if h : i.1 < 8 then ‖w - (center ⟨i.1, h⟩ : ℂ)‖ - 1
   else if i.1 = 8 then w.re + 1 / 2 else w.im + 1 / 2
+
 private lemma atomVal_lt {i : Fin 10} (h : i.1 < 8) (w : ℂ) :
     atomVal i w = ‖w - (center ⟨i.1, h⟩ : ℂ)‖ - 1 := by simp [atomVal, h]
+
 private lemma atomVal_eight (w : ℂ) : atomVal 8 w = w.re + 1 / 2 := by simp [atomVal]
+
 private lemma atomVal_nine (w : ℂ) : atomVal 9 w = w.im + 1 / 2 := by simp [atomVal]
 
 private def quadGood (k : Fin 4) (c : GaussianInt) : Prop :=
   match k with
   | 0 => 0 < c.re ∨ 0 < c.im | 1 => c.re < 0 ∨ 0 < c.im
   | 2 => c.re < 0 ∨ c.im < 0 | 3 => 0 < c.re ∨ c.im < 0
+
 private def pickQuad (b : GaussianInt) : Fin 4 :=
   if 2 ≤ b.re then 2 else if b.re ≤ -2 then 0 else if 2 ≤ b.im then 2 else if b.im ≤ -2 then 0
   else if b.re = 1 ∧ b.im = 1 then 2 else if b.re = -1 ∧ b.im = 1 then 3
   else if b.re = -1 ∧ b.im = -1 then 0 else 1
+
 private lemma quadGood_sub_of_abs_le_one {b p : GaussianInt} (hb : 2 ≤ b.norm)
     (hpr : |p.re| ≤ 1) (hpi : |p.im| ≤ 1) (hne : p - b ≠ 0) :
     quadGood (pickQuad b) (p - b) := by
@@ -411,20 +479,25 @@ private lemma quadGood_sub_of_abs_le_one {b p : GaussianInt} (hb : 2 ≤ b.norm)
 
 private def evalAtoms (A : Set (Fin 10 × Cmp)) : Set ℂ :=
   {w ∈ square | ∀ p ∈ A, p.2.holds (atomVal p.1 w)}
+
 private def hasEq (A : Set (Fin 10 × Cmp)) : Prop := ∃ i : Fin 10, (i, .eq) ∈ A
+
 private def IsGood (k : Fin 4) (S : Set ℂ) : Prop :=
   S = ∅ ∨ ∃ A : Set (Fin 10 × Cmp), S = evalAtoms A ∧
     ∀ p ∈ A, ∀ h : p.1.1 < 8, quadGood k (center ⟨p.1.1, h⟩)
 
 private lemma isGood_square (k : Fin 4) : IsGood k square :=
   Or.inr ⟨∅, by ext w; simp [evalAtoms], fun _ h ↦ h.elim⟩
+
 private lemma isGood_of_forall {k : Fin 4} {P : ℂ → Prop} (h : ∀ w ∈ square, P w) :
     IsGood k {w ∈ square | P w} := by
   rw [show {w ∈ square | P w} = square by ext w; exact ⟨fun hw ↦ hw.1, fun hw ↦ ⟨hw, h w hw⟩⟩]
   exact isGood_square k
+
 private lemma isGood_of_not {k : Fin 4} {P : ℂ → Prop} (h : ∀ w ∈ square, ¬ P w) :
     IsGood k {w ∈ square | P w} :=
   Or.inl (Set.eq_empty_iff_forall_notMem.mpr fun w hw ↦ h w hw.1 hw.2)
+
 private lemma isGood_inter {k : Fin 4} {S₁ S₂ : Set ℂ} (h₁ : IsGood k S₁) (h₂ : IsGood k S₂) :
     IsGood k (S₁ ∩ S₂) := by
   rcases h₁ with rfl | ⟨A₁, rfl, g₁⟩; · exact Or.inl (Set.empty_inter _)
@@ -433,6 +506,7 @@ private lemma isGood_inter {k : Fin 4} {S₁ S₂ : Set ℂ} (h₁ : IsGood k S�
   ext w; simp only [evalAtoms, mem_inter_iff, mem_ofPred_eq, mem_union]
   exact ⟨fun ⟨⟨hw, h1⟩, ⟨_, h2⟩⟩ ↦ ⟨hw, fun p hp ↦ hp.elim (h1 p) (h2 p)⟩,
     fun ⟨hw, h⟩ ↦ ⟨⟨hw, fun p hp ↦ h p (Or.inl hp)⟩, ⟨hw, fun p hp ↦ h p (Or.inr hp)⟩⟩⟩
+
 private lemma isGood_iInter {ι : Sort*} {k : Fin 4} {F : ι → Set ℂ}
     (hF : ∀ i, IsGood k (F i)) : IsGood k (square ∩ ⋂ i, F i) := by
   by_cases hemp : ∃ i, F i = ∅
@@ -471,10 +545,12 @@ private lemma isGood_disk {k : Fin 4} {c : GaussianInt} (r : Cmp) (hc : c ≠ 0 
           sub_nonneg.mpr (one_lt_norm_sub_of_four_le_norm h4 hw).le
       | gt => exact isGood_of_forall fun w hw ↦
           sub_pos.mpr (one_lt_norm_sub_of_four_le_norm h4 hw)
+
 private lemma isGood_lineAtom {k : Fin 4} {idx : Fin 10} (hidx : 8 ≤ idx.1) (r : Cmp) :
     IsGood k {w ∈ square | r.holds (atomVal idx w)} :=
   Or.inr ⟨{(idx, r)}, by ext w; simp [evalAtoms], fun p hp hlt ↦ by
     rw [mem_singleton_iff] at hp; subst hp; dsimp at hlt; omega⟩
+
 private lemma isGood_upper {k : Fin 4} {idx : Fin 10} (hidx : 8 ≤ idx.1) {coord : ℂ → ℝ}
     (hc : ∀ w ∈ square, coord w ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2))
     (hat : ∀ w, atomVal idx w = coord w + 1 / 2) (m : ℤ) (r : Cmp) :
@@ -495,6 +571,7 @@ private lemma isGood_upper {k : Fin 4} {idx : Fin 10} (hidx : 8 ≤ idx.1) {coor
   · have hm : (2 : ℝ) ≤ m := by exact_mod_cast (by omega : 2 ≤ m)
     exact isGood_of_not fun w hw hr ↦
       (by cases r <;> (dsimp [Cmp.holds] at hr; linarith [(hc w hw).1]))
+
 private lemma isGood_lower {k : Fin 4} {idx : Fin 10} (hidx : 8 ≤ idx.1) {coord : ℂ → ℝ}
     (hc : ∀ w ∈ square, coord w ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2))
     (hat : ∀ w, atomVal idx w = coord w + 1 / 2) (m : ℤ) (r : Cmp) :
@@ -524,6 +601,7 @@ private lemma unit_cmp_inv_iff {u c : ℂ} (hu : u ≠ 0) (hc : ‖c‖ = 1) (r 
       div_sub_one hu_pos.ne']; ring
   rw [← Cmp.holds_sq_sub_one_iff r (norm_nonneg _), hsq, Cmp.holds_div_iff r hu_pos,
     show 1 - 2 * (c * u).re = 2 * (1 / 2 - (c * u).re) by ring, Cmp.holds_mul_two_iff]
+
 private lemma diag_cmp_inv_iff {u c : ℂ} (hu : u ≠ 0) (hc : ‖c‖ ^ 2 = 2) (r : Cmp) :
     r.holds (‖u⁻¹ - c‖ - 1) ↔ r.holds (‖u - starRingEnd ℂ c‖ - 1) := by
   have hu_pos : 0 < ‖u‖ ^ 2 := pow_pos (norm_pos_iff.mpr hu) 2
@@ -539,17 +617,21 @@ private lemma diag_cmp_inv_iff {u c : ℂ} (hu : u ≠ 0) (hc : ‖c‖ ^ 2 = 2)
     Cmp.holds_sq_sub_one_iff r (norm_nonneg _)]
 
 private def conjG (c : GaussianInt) : GaussianInt := ⟨c.re, -c.im⟩
+
 private lemma toComplex_conjG (c : GaussianInt) :
     ((conjG c : GaussianInt) : ℂ) = starRingEnd ℂ (c : ℂ) :=
   Complex.ext (by rw [Complex.conj_re, ← GaussianInt.intCast_re, ← GaussianInt.intCast_re]; rfl)
     (by rw [Complex.conj_im, ← GaussianInt.intCast_im, ← GaussianInt.intCast_im]; simp [conjG])
+
 private lemma add_ne_zero_of_two_le_norm {w : ℂ} (hw : w ∈ square) {b : GaussianInt}
     (hb : 2 ≤ b.norm) : w + (b : ℂ) ≠ 0 := fun h0 ↦ by
   have h2 : (1 : ℝ) < ‖(b : ℂ)‖ := by
     have : (2 : ℝ) ≤ ‖(b : ℂ)‖ ^ 2 := by rw [norm_toComplex_sq_eq_norm]; exact_mod_cast hb
     nlinarith [norm_nonneg (b : ℂ)]
   rw [eq_neg_of_add_eq_zero_right h0, norm_neg] at h2; linarith [norm_lt_one_of_mem_square hw]
+
 private lemma diag_center_norm_eq_two : ∀ j : Fin 8, 4 ≤ j.1 → (center j).norm = 2 := by decide
+
 private lemma diag_conjG_abs_le_one :
     ∀ j : Fin 8, 4 ≤ j.1 → |(conjG (center j)).re| ≤ 1 ∧ |(conjG (center j)).im| ≤ 1 := by decide
 
@@ -658,16 +740,19 @@ theorem finite_range_set_all :
   ((Set.finite_singleton (∅ : Set ℂ)).union (Set.finite_range evalAtoms)).subset
     fun _ ⟨n, a, h⟩ ↦ let ⟨_, hg⟩ := exists_isGood_range n a
       hg.elim (fun h0 ↦ Or.inl (h.trans h0)) fun ⟨A, hA, _⟩ ↦ Or.inr ⟨A, (h.trans hA).symm⟩
+
 /-- The set of all nonempty reachable Hurwitz range sets is finite. -/
 theorem finite_range_set :
     {S : Set ℂ | ∃ n : ℕ, ∃ a : Fin n → GaussianInt, S = range n a ∧ S.Nonempty}.Finite :=
   finite_range_set_all.subset fun _ ⟨n, a, h, _⟩ ↦ ⟨n, a, h⟩
+
 /-- The set of positive Lebesgue measures of positive-length Hurwitz range sets is finite. -/
 theorem finite_pos_volume_range :
     {v : ENNReal | ∃ n : ℕ, ∃ a : Fin n → GaussianInt, 1 ≤ n ∧
       v = MeasureTheory.volume (range n a) ∧ v ≠ 0}.Finite :=
   (finite_range_set_all.image MeasureTheory.volume).subset fun _ ⟨n, a, _, hv, _⟩ ↦
     ⟨range n a, ⟨n, a, rfl⟩, hv.symm⟩
+
 /-- Nonemptiness of positive-length range volumes, witnessed by `range 1 ![⟨3, 0⟩] = square`. -/
 theorem nonempty_pos_volume_range :
     {v : ENNReal | ∃ n : ℕ, ∃ a : Fin n → GaussianInt, 1 ≤ n ∧
@@ -679,15 +764,20 @@ theorem nonempty_pos_volume_range :
 
 /-- The open negative quadrant `(-1/2, 0) × (-1/2, 0)` inside `interior square`. -/
 def openNegQuadrant : Set ℂ := {z ∈ interior square | z.re < 0 ∧ z.im < 0}
+
 theorem openNegQuadrant_def :
     openNegQuadrant = {z ∈ interior square | z.re < 0 ∧ z.im < 0} := rfl
+
 @[simp, grind =] theorem mem_openNegQuadrant_iff {z : ℂ} :
     z ∈ openNegQuadrant ↔ z ∈ interior square ∧ z.re < 0 ∧ z.im < 0 := Iff.rfl
+
 theorem isOpen_openNegQuadrant : IsOpen openNegQuadrant :=
   isOpen_interior.inter ((isOpen_lt Complex.continuous_re continuous_const).inter
     (isOpen_lt Complex.continuous_im continuous_const))
+
 theorem openNegQuadrant_nonempty : openNegQuadrant.Nonempty :=
   ⟨⟨-1 / 4, -1 / 4⟩, by rw [mem_openNegQuadrant_iff, interior_square, mem_reProdIm]; norm_num⟩
+
 /-- The open negative quadrant has Lebesgue measure `1 / 4`. -/
 theorem volume_openNegQuadrant : MeasureTheory.volume openNegQuadrant = 1 / 4 := by
   have heq : openNegQuadrant =
@@ -702,8 +792,10 @@ theorem volume_openNegQuadrant : MeasureTheory.volume openNegQuadrant = 1 / 4 :=
   rw [Measure.prod_prod, Real.volume_Ioo, show (0 : ℝ) - (-1 / 2) = 1 / 2 by norm_num,
     ← ENNReal.ofReal_mul (by norm_num), show (1 / 2 : ℝ) * (1 / 2) = 1 / 4 by norm_num, one_div,
     ENNReal.ofReal_inv_of_pos (by norm_num), show ENNReal.ofReal 4 = 4 by norm_num, one_div]
+
 private lemma one_lt_norm_of_normSq {z : ℂ} (h : 1 < Complex.normSq z) : 1 < ‖z‖ := by
   rw [Complex.normSq_eq_norm_sq] at h; nlinarith [norm_nonneg z]
+
 /-- Exact formula for `range 1 ![⟨-1, -1⟩]`. -/
 theorem range_one_neg_one_sub_I :
     range 1 ![⟨-1, -1⟩] = {w ∈ square | 1 < ‖w - 1‖ ∧ 1 ≤ ‖w - Complex.I‖} := by
@@ -713,6 +805,7 @@ theorem range_one_neg_one_sub_I :
   exact ⟨fun ⟨hw, hI, _, _, h1⟩ ↦ ⟨hw, h1, hI⟩, fun ⟨hw, h1, hI⟩ ↦
     ⟨hw, hI, (one_lt_norm_sub_of_four_le_norm (by decide) hw).le,
       one_lt_norm_sub_of_four_le_norm (by decide) hw, h1⟩⟩
+
 /-- Exact formula for `interior (range 1 ![⟨-1, -1⟩])`. -/
 theorem interior_range_one_neg_one_sub_I :
     interior (range 1 ![⟨-1, -1⟩]) =
@@ -723,6 +816,7 @@ theorem interior_range_one_neg_one_sub_I :
     show interior (closedExterior Complex.I) = openExterior Complex.I by
       rw [closedExterior_def, openExterior_def, interior_compl, closure_ball _ one_ne_zero]]
   ext w; simp only [mem_inter_iff, mem_openExterior_iff, mem_ofPred_eq]
+
 theorem openNegQuadrant_subset_interior_range_neg_one_sub_I :
     openNegQuadrant ⊆ interior (range 1 ![⟨-1, -1⟩]) := fun w hw ↦ by
   rw [interior_range_one_neg_one_sub_I]
@@ -750,6 +844,7 @@ private lemma one_lt_norm_sub_of_quadGood_zero {w : ℂ}
     rcases hre with hr | hr | hr <;> rcases him with hi | hi | hi <;>
       (simp only [hr, hi] at hc ⊢;
         first | omega | (push_cast; nlinarith [hsq.1.1, hsq.1.2, hsq.2.1, hsq.2.2]))
+
 private lemma pow_I_mul_mem_interior_square (n : ℕ) {w : ℂ} (hw : w ∈ interior square) :
     Complex.I ^ n * w ∈ interior square := by
   induction n with
@@ -757,6 +852,7 @@ private lemma pow_I_mul_mem_interior_square (n : ℕ) {w : ℂ} (hw : w ∈ inte
   | succ n ih =>
     rw [pow_succ', mul_assoc]; rw [interior_square, mem_reProdIm, Set.mem_Ioo, Set.mem_Ioo] at ih ⊢
     simp only [I_mul_re, I_mul_im]; exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
 private lemma one_lt_norm_sub_of_quadGood (k : Fin 4) {w : ℂ}
     (hw : w ∈ interior (range 1 ![⟨-1, -1⟩])) {c : GaussianInt} (hc : quadGood k c) :
     1 < ‖Complex.I ^ (k : ℕ) * w - (c : ℂ)‖ := by
@@ -784,15 +880,18 @@ private lemma volume_re_eq (a : ℝ) : MeasureTheory.volume {w : ℂ | w.re = a}
       ((measurableSet_singleton a).prod MeasurableSet.univ).nullMeasurableSet]
   change (volume.prod volume) ({a} ×ˢ Set.univ) = 0
   rw [Measure.prod_prod, Real.volume_singleton, zero_mul]
+
 private lemma volume_im_eq (a : ℝ) : MeasureTheory.volume {w : ℂ | w.im = a} = 0 := by
   rw [show {w : ℂ | w.im = a} = measurableEquivRealProd ⁻¹' (Set.univ ×ˢ {a}) by ext w; simp,
     volume_preserving_equiv_real_prod.measure_preimage
       (MeasurableSet.univ.prod (measurableSet_singleton a)).nullMeasurableSet]
   change (volume.prod volume) (Set.univ ×ˢ {a}) = 0
   rw [Measure.prod_prod, Real.volume_singleton, mul_zero]
+
 private lemma interior_eq_empty_of_volume_eq_zero {s : Set ℂ} (hs : MeasureTheory.volume s = 0) :
     interior s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun z hz ↦
   (isOpen_interior.measure_pos volume ⟨z, hz⟩).ne' (measure_mono_null interior_subset hs)
+
 private lemma volume_eq_zero_of_sphere_or_line {s : Set ℂ}
     (h : (∃ c : ℂ, s ⊆ Metric.sphere c 1) ∨ s ⊆ {w : ℂ | w.re = -1 / 2} ∨
       s ⊆ {w : ℂ | w.im = -1 / 2}) : MeasureTheory.volume s = 0 := by
@@ -817,6 +916,7 @@ private lemma subset_sphere_or_line_of_hasEq {A : Set (Fin 10 × Cmp)} (heq : ha
       exact Or.inr (Or.inr fun w hw ↦ by
         have h := hw.2 (9, .eq) hi; rw [atomVal_nine] at h; dsimp [Cmp.holds] at h
         change w.im = -1 / 2; linarith)
+
 private lemma rotated_quad_subset_interior_evalAtoms {k : Fin 4} {A : Set (Fin 10 × Cmp)}
     (hg : ∀ p ∈ A, ∀ h : p.1.1 < 8, quadGood k (center ⟨p.1.1, h⟩)) (hneq : ¬ hasEq A) :
     (fun z : ℂ ↦ Complex.I ^ (k : ℕ) * z) '' interior (range 1 ![⟨-1, -1⟩]) ⊆
@@ -852,6 +952,7 @@ theorem exists_pow_I_mul_interior_range_subset {n : ℕ} {a : Fin n → Gaussian
   rw [interior_eq_empty_of_volume_eq_zero
     (volume_eq_zero_of_sphere_or_line (subset_sphere_or_line_of_hasEq heq))] at hne
   exact hne.ne_empty rfl
+
 theorem exists_pow_I_mul_interior_range_subset_range {n : ℕ} {a : Fin n → GaussianInt}
     (ha : IsRegularPrefix n a) :
     ∃ k : Fin 4, (fun z : ℂ ↦ Complex.I ^ (k : ℕ) * z) '' interior (range 1 ![⟨-1, -1⟩]) ⊆
@@ -934,10 +1035,12 @@ theorem exists_sphere_or_line_of_not_isRegularPrefix {n : ℕ} {a : Fin n → Ga
   obtain ⟨w, hw⟩ := openNegQuadrant_nonempty
   exact ⟨I ^ (k : ℕ) * w, rotated_quad_subset_interior_evalAtoms hgA heq
     ⟨w, openNegQuadrant_subset_interior_range_neg_one_sub_I hw, rfl⟩⟩
+
 /-- Every irregular prefix has a range set of Lebesgue measure zero. -/
 theorem volume_range_eq_zero_of_not_isRegularPrefix {n : ℕ} {a : Fin n → GaussianInt}
     (ha : ¬ IsRegularPrefix n a) : MeasureTheory.volume (range n a) = 0 :=
   volume_eq_zero_of_sphere_or_line (exists_sphere_or_line_of_not_isRegularPrefix ha)
+
 /-- Every irregular prefix has a cylinder of Lebesgue measure zero. -/
 theorem volume_cylinder_eq_zero_of_not_isRegularPrefix {n : ℕ} {a : Fin n → GaussianInt}
     (ha : ¬ IsRegularPrefix n a) : MeasureTheory.volume (cylinder n a) = 0 := by
@@ -945,6 +1048,7 @@ theorem volume_cylinder_eq_zero_of_not_isRegularPrefix {n : ℕ} {a : Fin n → 
   exact addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume
     (fun w hw ↦ ((cylFwd_cylInv_eventually hw).1.restrictScalars ℝ).differentiableWithinAt)
     (volume_range_eq_zero_of_not_isRegularPrefix ha)
+
 /-- The set of irregular complex numbers inside `square` has Lebesgue measure zero. -/
 theorem volume_not_isRegularComplex_eq_zero :
     MeasureTheory.volume {z ∈ square | ¬ IsRegularComplex z} = 0 := by
@@ -973,6 +1077,7 @@ private lemma range_one_one_add_I :
   exact ⟨fun ⟨hw, _, h1, hI, _⟩ ↦ ⟨hw, h1, hI⟩, fun ⟨hw, h1, hI⟩ ↦
     ⟨hw, (one_lt_norm_sub_of_four_le_norm (by decide) hw).le, h1, hI,
       one_lt_norm_sub_of_four_le_norm (by decide) hw⟩⟩
+
 private lemma range_one_neg_one_add_I :
     range 1 ![⟨-1, 1⟩] = {w ∈ square | 1 ≤ ‖w - 1‖ ∧ 1 ≤ ‖w + Complex.I‖} := by
   ext w; rw [mem_range_one_iff_disks, mem_ofPred_eq,
@@ -982,6 +1087,7 @@ private lemma range_one_neg_one_add_I :
   exact ⟨fun ⟨hw, hI, h1, _, _⟩ ↦ ⟨hw, h1, hI⟩, fun ⟨hw, h1, hI⟩ ↦
     ⟨hw, hI, h1, one_lt_norm_sub_of_four_le_norm (by decide) hw,
       one_lt_norm_sub_of_four_le_norm (by decide) hw⟩⟩
+
 private lemma isRegularPrefix_of_open_two_ext {b : GaussianInt} {c₁ c₂ z₀ : ℂ}
     (hsub : interior square ∩ openExterior c₁ ∩ openExterior c₂ ⊆ range 1 ![b])
     (hz₀ : z₀ ∈ interior square) (h1 : 1 < normSq (z₀ - c₁))
@@ -990,9 +1096,11 @@ private lemma isRegularPrefix_of_open_two_ext {b : GaussianInt} {c₁ c₂ z₀ 
     ((isOpen_interior.inter (isOpen_openExterior c₁)).inter (isOpen_openExterior c₂))
     ⟨⟨hz₀, mem_openExterior_iff.mpr (one_lt_norm_of_normSq h1)⟩,
       mem_openExterior_iff.mpr (one_lt_norm_of_normSq h2)⟩⟩
+
 theorem isRegularPrefix_one_neg_one_sub_I : IsRegularPrefix 1 ![⟨-1, -1⟩] :=
   isRegularPrefix_iff_interior_range_nonempty.mpr
     (openNegQuadrant_nonempty.mono openNegQuadrant_subset_interior_range_neg_one_sub_I)
+
 theorem isRegularPrefix_one_one_add_I : IsRegularPrefix 1 ![⟨1, 1⟩] :=
   isRegularPrefix_of_open_two_ext (c₁ := -1) (c₂ := -I) (z₀ := ⟨1 / 4, 1 / 4⟩)
     (fun w ⟨⟨hs, h1⟩, h2⟩ ↦ by
@@ -1000,6 +1108,7 @@ theorem isRegularPrefix_one_one_add_I : IsRegularPrefix 1 ![⟨1, 1⟩] :=
       exact ⟨interior_subset hs, h1.le, h2⟩)
     (by rw [interior_square, mem_reProdIm]; norm_num)
     (by norm_num [normSq_apply]) (by norm_num [normSq_apply])
+
 theorem isRegularPrefix_one_neg_one_add_I : IsRegularPrefix 1 ![⟨-1, 1⟩] :=
   isRegularPrefix_of_open_two_ext (c₁ := 1) (c₂ := -I) (z₀ := ⟨-1 / 4, 1 / 4⟩)
     (fun w ⟨⟨hs, h1⟩, h2⟩ ↦ by

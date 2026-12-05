@@ -59,25 +59,34 @@ variable {X : Type v} (υ : TopologicalSpace X)
 /-- Additive commutative monoid structure on `WithLinTop υ`. -/
 instance instAddCommMonoid [AddCommMonoid X] : AddCommMonoid (WithLinTop υ) :=
   inferInstanceAs (AddCommMonoid X)
+
 /-- Additive commutative group structure on `WithLinTop υ`. -/
 instance instAddCommGroup [AddCommGroup X] : AddCommGroup (WithLinTop υ) :=
   inferInstanceAs (AddCommGroup X)
+
 /-- Scalar action on `WithLinTop υ`. -/
 instance instSMul {𝕝 : Type*} [SMul 𝕝 X] : SMul 𝕝 (WithLinTop υ) := inferInstanceAs (SMul 𝕝 X)
+
 /-- Module structure on `WithLinTop υ`. -/
 instance instModule {𝕝 : Type*} [Semiring 𝕝] [AddCommMonoid X] [Module 𝕝 X] :
     Module 𝕝 (WithLinTop υ) := inferInstanceAs (Module 𝕝 X)
+
 instance instIsScalarTower {𝕝₁ 𝕝₂ : Type*} [SMul 𝕝₁ 𝕝₂] [SMul 𝕝₁ X] [SMul 𝕝₂ X]
     [IsScalarTower 𝕝₁ 𝕝₂ X] : IsScalarTower 𝕝₁ 𝕝₂ (WithLinTop υ) :=
   inferInstanceAs (IsScalarTower 𝕝₁ 𝕝₂ X)
+
 instance instNontrivial [Nontrivial X] : Nontrivial (WithLinTop υ) := inferInstanceAs (Nontrivial X)
+
 /-- Topology `υ` installed on `WithLinTop υ`. -/
 instance instTopologicalSpace : TopologicalSpace (WithLinTop υ) := υ
+
 /-- Canonical additive-group uniformity on `WithLinTop υ`, with topology definitionally `υ`. -/
 instance instUniformSpace [AddCommGroup X] [h : IsTopologicalAddGroup (WithLinTop υ)] :
     UniformSpace (WithLinTop υ) := @IsTopologicalAddGroup.rightUniformSpace (WithLinTop υ) _ υ h
+
 instance instIsUniformAddGroup [AddCommGroup X] [h : IsTopologicalAddGroup (WithLinTop υ)] :
     IsUniformAddGroup (WithLinTop υ) := @isUniformAddGroup_of_addCommGroup (WithLinTop υ) _ υ h
+
 theorem toTopologicalSpace_uniformSpace [AddCommGroup X] [IsTopologicalAddGroup (WithLinTop υ)] :
     (inferInstance : UniformSpace (WithLinTop υ)).toTopologicalSpace =
       (inferInstance : TopologicalSpace (WithLinTop υ)) := rfl
@@ -88,9 +97,12 @@ variable (𝕜 : Type*) [Semiring 𝕜] {X : Type v} [AddCommMonoid X] [Module �
   (υ : TopologicalSpace X)
 /-- Canonical `𝕜`-linear equivalence identifying `X` with `WithLinTop υ`. -/
 @[expose] def toWithLinTop : X ≃ₗ[𝕜] WithLinTop υ := LinearEquiv.refl 𝕜 X
+
 theorem toWithLinTop_def : toWithLinTop 𝕜 υ = LinearEquiv.refl 𝕜 X := rfl
+
 @[simp, grind =] theorem toWithLinTop_symm_apply (x : X) :
     (toWithLinTop 𝕜 υ).symm (toWithLinTop 𝕜 υ x) = x := rfl
+
 @[simp, grind =] theorem toWithLinTop_apply_symm (x : WithLinTop υ) :
     toWithLinTop 𝕜 υ ((toWithLinTop 𝕜 υ).symm x) = x := rfl
 end ToWithLinTop
@@ -118,17 +130,22 @@ namespace IsHausdorffLCS
 instance instContinuousSMulWithLinTop {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X]
     [Module 𝕜 X] (υ : TopologicalSpace X) [h : IsHausdorffLCS 𝕜 υ] :
     ContinuousSMul 𝕜 (WithLinTop υ) := h.toContinuousSMul
+
 instance instPolynormableSpaceWithLinTop {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X]
     [Module 𝕜 X] (υ : TopologicalSpace X) [h : IsHausdorffLCS 𝕜 υ] :
     PolynormableSpace 𝕜 (WithLinTop υ) := h.toPolynormableSpace
+
 instance instIsTopologicalAddGroupReal {X : Type v} [AddCommGroup X] [Module ℝ X]
     (υ : TopologicalSpace X) [h : IsHausdorffLCS ℝ υ] :
     IsTopologicalAddGroup (WithLinTop υ) := h.toIsTopologicalAddGroup
+
 instance instT2SpaceReal {X : Type v} [AddCommGroup X] [Module ℝ X] (υ : TopologicalSpace X)
     [h : IsHausdorffLCS ℝ υ] : T2Space (WithLinTop υ) := h.toT2Space
+
 instance instLocallyConvexSpaceReal {X : Type v} [AddCommGroup X] [Module ℝ X]
     (υ : TopologicalSpace X) [IsHausdorffLCS ℝ υ] : LocallyConvexSpace ℝ (WithLinTop υ) :=
   (PolynormableSpace.withSeminorms ℝ (WithLinTop υ)).toLocallyConvexSpace
+
 theorem toReal {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Module 𝕜 X] [Module ℝ X]
     [IsScalarTower ℝ 𝕜 X] {υ : TopologicalSpace X} (h : IsHausdorffLCS 𝕜 υ) :
     IsHausdorffLCS ℝ υ := by
@@ -138,6 +155,7 @@ theorem toReal {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Modu
     (PolynormableSpace.withSeminorms 𝕜 (WithLinTop υ)).toLocallyConvexSpace
   exact ⟨hadd, hsmulR, LocallyConvexSpace.toPolynormableSpace (𝕜 := ℝ) (E := WithLinTop υ),
     h.toT2Space⟩
+
 theorem of_locallyConvexSpace {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Module 𝕜 X]
     [Module ℝ X] [IsScalarTower ℝ 𝕜 X] {υ : TopologicalSpace X}
     (hadd : @IsTopologicalAddGroup X υ _) (hsmul : @ContinuousSMul 𝕜 X _ _ υ)
@@ -168,10 +186,12 @@ section SeminormSystems
 def IsSeminormSystem (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Module 𝕜 X]
     (υ : TopologicalSpace X) (Γ : Set (Seminorm 𝕜 X)) : Prop :=
   Γ.Nonempty ∧ DirectedOn (· ≤ ·) Γ ∧ @WithSeminorms 𝕜 X Γ _ _ _ (fun p : Γ ↦ p.1) υ
+
 theorem isSeminormSystem_def (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Module 𝕜 X]
     (υ : TopologicalSpace X) (Γ : Set (Seminorm 𝕜 X)) : IsSeminormSystem 𝕜 υ Γ =
       (Γ.Nonempty ∧ DirectedOn (· ≤ ·) Γ ∧ @WithSeminorms 𝕜 X Γ _ _ _ (fun p : Γ ↦ p.1) υ) := by
   rfl
+
 @[simp, grind =] theorem isSeminormSystem_iff {𝕜 : Type u} [RCLike 𝕜] {X : Type v}
     [AddCommGroup X] [Module 𝕜 X] {υ : TopologicalSpace X} {Γ : Set (Seminorm 𝕜 X)} :
     IsSeminormSystem 𝕜 υ Γ ↔
@@ -190,11 +210,15 @@ namespace IsSeminormSystem
 variable {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddCommGroup X] [Module 𝕜 X]
   {υ : TopologicalSpace X} {Γ : Set (Seminorm 𝕜 X)}
 theorem nonempty (hΓ : IsSeminormSystem 𝕜 υ Γ) : Γ.Nonempty := hΓ.1
+
 theorem directedOn (hΓ : IsSeminormSystem 𝕜 υ Γ) : DirectedOn (· ≤ ·) Γ := hΓ.2.1
+
 theorem withSeminorms (hΓ : IsSeminormSystem 𝕜 υ Γ) :
     WithSeminorms (fun p : Γ ↦ p.1.comp (toWithLinTop 𝕜 υ).symm.toLinearMap) := hΓ.2.2
+
 theorem continuous_of_mem (hΓ : IsSeminormSystem 𝕜 υ Γ) {p : Seminorm 𝕜 X} (hp : p ∈ Γ) :
     @Continuous X ℝ υ _ p := hΓ.withSeminorms.continuous_seminorm ⟨p, hp⟩
+
 theorem continuous_seminorm_iff (hΓ : IsSeminormSystem 𝕜 υ Γ) {q : Seminorm 𝕜 X} :
     @Continuous X ℝ υ _ q ↔ ∃ p ∈ Γ, ∃ C : ℝ≥0, q ≤ C • p := by
   have hws := hΓ.withSeminorms; have _ := hws.isTopologicalAddGroup
@@ -205,6 +229,7 @@ theorem continuous_seminorm_iff (hΓ : IsSeminormSystem 𝕜 υ Γ) {q : Seminor
   obtain ⟨s, C, _, hle⟩ := Seminorm.bound_of_continuous hws q' hq
   obtain ⟨p, hp, hsp⟩ := exists_mem_ge_finset_sup hΓ.nonempty hΓ.directedOn s
   exact ⟨p, hp, C, fun x ↦ (hle x).trans (mul_le_mul_of_nonneg_left (hsp x) C.coe_nonneg)⟩
+
 theorem isHausdorffLCS_of_iInter_eq_singleton_zero (hΓ : IsSeminormSystem 𝕜 υ Γ)
     (hsep : (⋂ p ∈ Γ, {x : X | p x = 0}) = {0}) : IsHausdorffLCS 𝕜 υ := by
   have hws := hΓ.withSeminorms; have hadd := hws.isTopologicalAddGroup
@@ -221,10 +246,12 @@ def IsNormingSeminormSystem (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAd
     [NormedSpace 𝕜 X] (υ : TopologicalSpace X) (Γ : Set (Seminorm 𝕜 X)) : Prop :=
   IsSeminormSystem 𝕜 υ Γ ∧ (∀ p ∈ Γ, ∀ x : X, p x ≤ ‖x‖) ∧
     ∀ x : X, sSup ((fun p : Seminorm 𝕜 X ↦ p x) '' Γ) = ‖x‖
+
 theorem isNormingSeminormSystem_def (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] (υ : TopologicalSpace X) (Γ : Set (Seminorm 𝕜 X)) :
     IsNormingSeminormSystem 𝕜 υ Γ = (IsSeminormSystem 𝕜 υ Γ ∧ (∀ p ∈ Γ, ∀ x : X, p x ≤ ‖x‖) ∧
       ∀ x : X, sSup ((fun p : Seminorm 𝕜 X ↦ p x) '' Γ) = ‖x‖) := by rfl
+
 @[simp, grind =] theorem isNormingSeminormSystem_iff {𝕜 : Type u} [RCLike 𝕜] {X : Type v}
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {υ : TopologicalSpace X} {Γ : Set (Seminorm 𝕜 X)} :
     IsNormingSeminormSystem 𝕜 υ Γ ↔ IsSeminormSystem 𝕜 υ Γ ∧ (∀ p ∈ Γ, ∀ x : X, p x ≤ ‖x‖) ∧
@@ -234,26 +261,32 @@ namespace IsNormingSeminormSystem
 variable {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   {υ : TopologicalSpace X} {Γ : Set (Seminorm 𝕜 X)}
 theorem isSeminormSystem (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) : IsSeminormSystem 𝕜 υ Γ := hΓ.1
+
 theorem le_norm_of_mem (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) {p : Seminorm 𝕜 X} (hp : p ∈ Γ)
     (x : X) : p x ≤ ‖x‖ := hΓ.2.1 p hp x
+
 theorem bddAbove_image_apply (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) (x : X) :
     BddAbove ((fun p : Seminorm 𝕜 X ↦ p x) '' Γ) :=
   ⟨‖x‖, by rintro _ ⟨p, hp, rfl⟩; exact hΓ.le_norm_of_mem hp x⟩
+
 theorem exists_lt_of_lt_norm (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) {x : X} {r : ℝ}
     (hr : r < ‖x‖) : ∃ p ∈ Γ, r < p x := by
   rw [← hΓ.2.2 x] at hr
   obtain ⟨_, ⟨p, hp, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup (hΓ.isSeminormSystem.nonempty.image _) hr
   exact ⟨p, hp, hlt⟩
+
 theorem norm_le (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) :
     (UniformSpace.toTopologicalSpace : TopologicalSpace X) ≤ υ :=
   (@continuous_id_iff_le X UniformSpace.toTopologicalSpace υ).mp <|
     hΓ.isSeminormSystem.withSeminorms.continuous_normedSpace_dom X
       (toWithLinTop 𝕜 υ).toLinearMap fun p ↦ ⟨1, fun x ↦ by simpa using hΓ.le_norm_of_mem p.2 x⟩
+
 theorem isHausdorffLCS (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) : IsHausdorffLCS 𝕜 υ := by
   refine hΓ.isSeminormSystem.isHausdorffLCS_of_iInter_eq_singleton_zero (Subset.antisymm
     (fun x hx ↦ by_contra fun hx0 ↦ ?_) fun x hx ↦ by simp [mem_singleton_iff.mp hx])
   obtain ⟨p, hp, hpos⟩ := hΓ.exists_lt_of_lt_norm (norm_pos_iff.mpr hx0)
   exact hpos.ne' (by simpa using mem_iInter₂.mp hx p hp)
+
 theorem isClosed_closedBall (hΓ : IsNormingSeminormSystem 𝕜 υ Γ) (r : ℝ) :
     @IsClosed X υ (Metric.closedBall (0 : X) r) := by
   change IsClosed ((toWithLinTop 𝕜 υ).symm ⁻¹' Metric.closedBall (0 : X) r)
@@ -410,21 +443,29 @@ variable {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [Norm
   [CompleteSpace X] (S : SaksSpace 𝕜 X)
 /-- The underlying vector space `X` equipped with the coarse topology `S.coarseTopology`. -/
 abbrev Coarse : Type v := WithLinTop S.coarseTopology
+
 instance instIsTopologicalAddGroupCoarse : IsTopologicalAddGroup S.Coarse :=
   S.isHausdorffLCS_coarse.toIsTopologicalAddGroup
+
 instance instT2SpaceCoarse : T2Space S.Coarse := S.isHausdorffLCS_coarse.toT2Space
+
 instance instContinuousSMulRealCoarse [Module ℝ X] [IsScalarTower ℝ 𝕜 X] :
     ContinuousSMul ℝ S.Coarse := S.isHausdorffLCS_coarse.toReal.toContinuousSMul
+
 instance instLocallyConvexSpaceRealCoarse [Module ℝ X] [IsScalarTower ℝ 𝕜 X] :
     LocallyConvexSpace ℝ S.Coarse :=
   (PolynormableSpace.withSeminorms 𝕜 S.Coarse).toLocallyConvexSpace
+
 /-- The canonical maximal norming seminorm system on `S`. -/
 def canonicalSeminorms : Set (Seminorm 𝕜 X) :=
   {p : Seminorm 𝕜 X | @Continuous X ℝ S.coarseTopology _ p ∧ ∀ x : X, p x ≤ ‖x‖}
+
 theorem canonicalSeminorms_def : S.canonicalSeminorms =
     {p : Seminorm 𝕜 X | @Continuous X ℝ S.coarseTopology _ p ∧ ∀ x : X, p x ≤ ‖x‖} := by rfl
+
 @[simp, grind =] theorem mem_canonicalSeminorms_iff {p : Seminorm 𝕜 X} :
     p ∈ S.canonicalSeminorms ↔ @Continuous X ℝ S.coarseTopology _ p ∧ ∀ x : X, p x ≤ ‖x‖ := by rfl
+
 theorem isNormingSeminormSystem_canonicalSeminorms :
     IsNormingSeminormSystem 𝕜 S.coarseTopology S.canonicalSeminorms := by
   have hsys := isSeminormSystem_canonicalSet (𝕜 := 𝕜) S.norm_le_coarse
@@ -435,6 +476,7 @@ theorem isNormingSeminormSystem_canonicalSeminorms :
   exact csSup_le_csSup ⟨‖x‖, by rintro _ ⟨p, hp, rfl⟩; exact hp.2 x⟩
     (hΓ.isSeminormSystem.nonempty.image _)
     (image_mono fun p hp ↦ ⟨hΓ.isSeminormSystem.continuous_of_mem hp, hΓ.le_norm_of_mem hp⟩)
+
 theorem isClosed_closedBall_coarse (r : ℝ) :
     @IsClosed X S.coarseTopology (Metric.closedBall (0 : X) r) :=
   S.isNormingSeminormSystem_canonicalSeminorms.isClosed_closedBall r
@@ -448,8 +490,10 @@ section MixedTopology
 /-- Wiweger's dyadic neighborhood set `⋃ N, ∑ k < N, (U k ∩ closedBall 0 (2^k))`. -/
 def wiwegerSet {X : Type v} [SeminormedAddCommGroup X] (U : ℕ → Set X) : Set X :=
   ⋃ N : ℕ, ∑ k ∈ Finset.range N, (U k ∩ Metric.closedBall (0 : X) ((2 : ℝ) ^ k))
+
 theorem wiwegerSet_def {X : Type v} [SeminormedAddCommGroup X] (U : ℕ → Set X) : wiwegerSet U =
     ⋃ N : ℕ, ∑ k ∈ Finset.range N, (U k ∩ Metric.closedBall (0 : X) ((2 : ℝ) ^ k)) := by rfl
+
 @[simp, grind =] theorem mem_wiwegerSet_iff {X : Type v} [SeminormedAddCommGroup X]
     {U : ℕ → Set X} {x : X} : x ∈ wiwegerSet U ↔
       ∃ N : ℕ, x ∈ ∑ k ∈ Finset.range N, (U k ∩ Metric.closedBall (0 : X) ((2 : ℝ) ^ k)) :=
@@ -461,10 +505,12 @@ def mixedSeminorms (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAddCommGrou
     (τ : TopologicalSpace X) : Set (Seminorm 𝕜 X) :=
   {q : Seminorm 𝕜 X |
     ∀ ε : ℝ, 0 < ε → ∃ p : Seminorm 𝕜 X, @Continuous X ℝ τ _ p ∧ ∀ x : X, q x ≤ p x + ε * ‖x‖}
+
 theorem mixedSeminorms_def (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] (τ : TopologicalSpace X) : mixedSeminorms 𝕜 τ = {q : Seminorm 𝕜 X |
       ∀ ε : ℝ, 0 < ε → ∃ p : Seminorm 𝕜 X, @Continuous X ℝ τ _ p ∧ ∀ x : X, q x ≤ p x + ε * ‖x‖} :=
   by rfl
+
 @[simp, grind =] theorem mem_mixedSeminorms_iff {𝕜 : Type u} [RCLike 𝕜] {X : Type v}
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {τ : TopologicalSpace X} {q : Seminorm 𝕜 X} :
     q ∈ mixedSeminorms 𝕜 τ ↔ ∀ ε : ℝ, 0 < ε →
@@ -479,6 +525,7 @@ private def topOfSeminormSet {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [AddComm
 @[instance_reducible]
 def mixedTopology (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (τ : TopologicalSpace X) : TopologicalSpace X := topOfSeminormSet (mixedSeminorms 𝕜 τ)
+
 theorem mixedTopology_def (𝕜 : Type u) [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] (τ : TopologicalSpace X) : mixedTopology 𝕜 τ =
       (SeminormFamily.moduleFilterBasis (𝕜 := 𝕜)
@@ -495,10 +542,12 @@ private lemma withSeminorms_mixed (τ : TopologicalSpace X) :
 instance instIsTopologicalAddGroupMixed (τ : TopologicalSpace X) :
     IsTopologicalAddGroup (WithLinTop (mixedTopology 𝕜 τ)) :=
   (withSeminorms_mixed (𝕜 := 𝕜) τ).isTopologicalAddGroup
+
 /-- Continuous `𝕜`-scalar action on `WithLinTop (mixedTopology 𝕜 τ)`. -/
 instance instContinuousSMulMixed (τ : TopologicalSpace X) :
     ContinuousSMul 𝕜 (WithLinTop (mixedTopology 𝕜 τ)) :=
   (withSeminorms_mixed (𝕜 := 𝕜) τ).continuousSMul
+
 /-- Polynormability on `WithLinTop (mixedTopology 𝕜 τ)`. -/
 instance instPolynormableSpaceMixed (τ : TopologicalSpace X) :
     PolynormableSpace 𝕜 (WithLinTop (mixedTopology 𝕜 τ)) :=
@@ -734,16 +783,21 @@ variable {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [Norm
 /-- Wiweger's mixed topology `γ[‖·‖, S.coarseTopology]` on a Saks space `S`. -/
 @[expose, instance_reducible]
 def mixedTopology : TopologicalSpace X := LocallyConvex.mixedTopology 𝕜 S.coarseTopology
+
 theorem mixedTopology_def : S.mixedTopology = LocallyConvex.mixedTopology 𝕜 S.coarseTopology := by
   rfl
+
 /-- The underlying vector space `X` equipped with Wiweger's mixed topology `S.mixedTopology`. -/
 abbrev Mixed : Type v := WithLinTop S.mixedTopology
+
 /-- Topological additive group structure on `S.Mixed`. -/
 instance instIsTopologicalAddGroupSaksMixed : IsTopologicalAddGroup S.Mixed :=
   instIsTopologicalAddGroupMixed S.coarseTopology
+
 /-- Continuous `𝕜`-scalar action on `S.Mixed`. -/
 instance instContinuousSMulSaksMixed : ContinuousSMul 𝕜 S.Mixed :=
   instContinuousSMulMixed S.coarseTopology
+
 /-- Polynormability over `𝕜` on `S.Mixed`. -/
 instance instPolynormableSpaceSaksMixed : PolynormableSpace 𝕜 S.Mixed :=
   instPolynormableSpaceMixed S.coarseTopology
@@ -780,11 +834,14 @@ instance isHausdorffLCS_mixed : IsHausdorffLCS 𝕜 S.mixedTopology :=
   ⟨S.instIsTopologicalAddGroupSaksMixed, S.instContinuousSMulSaksMixed,
     S.instPolynormableSpaceSaksMixed,
     t2Space_antitone S.mixed_le_coarse S.isHausdorffLCS_coarse.toT2Space⟩
+
 /-- Hausdorff separation on `S.Mixed`. -/
 instance instT2SpaceSaksMixed : T2Space S.Mixed := S.isHausdorffLCS_mixed.toT2Space
+
 /-- Real scalar continuity on `S.Mixed` when `X` has a compatible `ℝ`-module structure. -/
 instance instContinuousSMulRealSaksMixed [Module ℝ X] [IsScalarTower ℝ 𝕜 X] :
     ContinuousSMul ℝ S.Mixed := S.isHausdorffLCS_mixed.toReal.toContinuousSMul
+
 /-- Real local convexity on `S.Mixed` when `X` has a compatible `ℝ`-module structure. -/
 instance instLocallyConvexSpaceRealSaksMixed [Module ℝ X] [IsScalarTower ℝ 𝕜 X] :
     LocallyConvexSpace ℝ S.Mixed :=
@@ -1075,8 +1132,10 @@ theorem tendsto_mixedTopology_iff {u : ℕ → X} {x : X} :
 /-- The canonical norming seminorm system of `S.mixedTopology`. -/
 def mixedCanonicalSeminorms : Set (Seminorm 𝕜 X) :=
   {q : Seminorm 𝕜 X | @Continuous X ℝ S.mixedTopology _ q ∧ ∀ x : X, q x ≤ ‖x‖}
+
 theorem mixedCanonicalSeminorms_def : S.mixedCanonicalSeminorms =
     {q : Seminorm 𝕜 X | @Continuous X ℝ S.mixedTopology _ q ∧ ∀ x : X, q x ≤ ‖x‖} := by rfl
+
 @[simp, grind =] theorem mem_mixedCanonicalSeminorms_iff {q : Seminorm 𝕜 X} :
     q ∈ S.mixedCanonicalSeminorms ↔
       @Continuous X ℝ S.mixedTopology _ q ∧ ∀ x : X, q x ≤ ‖x‖ := by rfl
@@ -1099,6 +1158,7 @@ theorem isNormingSeminormSystem_mixedCanonicalSeminorms :
 def toMixedSaks : SaksSpace 𝕜 X :=
   ⟨S.mixedTopology, S.isHausdorffLCS_mixed, S.norm_le_mixed,
     ⟨S.mixedCanonicalSeminorms, S.isNormingSeminormSystem_mixedCanonicalSeminorms⟩⟩
+
 @[simp] theorem toMixedSaks_coarseTopology : S.toMixedSaks.coarseTopology = S.mixedTopology := by
   rfl
 
@@ -1108,8 +1168,10 @@ def toMixedSaks : SaksSpace 𝕜 X :=
 def toMixedCLM : X →L[𝕜] S.Mixed :=
   ⟨(toWithLinTop 𝕜 S.mixedTopology).toLinearMap,
     (@continuous_id_iff_le X UniformSpace.toTopologicalSpace S.mixedTopology).mpr S.norm_le_mixed⟩
+
 theorem toMixedCLM_def :
     (S.toMixedCLM : X →ₗ[𝕜] S.Mixed) = (toWithLinTop 𝕜 S.mixedTopology).toLinearMap := by rfl
+
 @[simp, grind =] theorem toMixedCLM_apply (x : X) :
     S.toMixedCLM x = toWithLinTop 𝕜 S.mixedTopology x := by rfl
 
@@ -1117,8 +1179,10 @@ theorem toMixedCLM_def :
 def toCoarseCLM : X →L[𝕜] S.Coarse :=
   ⟨(toWithLinTop 𝕜 S.coarseTopology).toLinearMap,
     (@continuous_id_iff_le X UniformSpace.toTopologicalSpace S.coarseTopology).mpr S.norm_le_coarse⟩
+
 theorem toCoarseCLM_def :
     (S.toCoarseCLM : X →ₗ[𝕜] S.Coarse) = (toWithLinTop 𝕜 S.coarseTopology).toLinearMap := by rfl
+
 @[simp, grind =] theorem toCoarseCLM_apply (x : X) :
     S.toCoarseCLM x = toWithLinTop 𝕜 S.coarseTopology x := by rfl
 
@@ -1127,25 +1191,31 @@ def mixedToCoarseCLM : S.Mixed →L[𝕜] S.Coarse :=
   ⟨(toWithLinTop 𝕜 S.coarseTopology).toLinearMap.comp
       (toWithLinTop 𝕜 S.mixedTopology).symm.toLinearMap,
     (@continuous_id_iff_le X S.mixedTopology S.coarseTopology).mpr S.mixed_le_coarse⟩
+
 theorem mixedToCoarseCLM_def : (S.mixedToCoarseCLM : S.Mixed →ₗ[𝕜] S.Coarse) =
     (toWithLinTop 𝕜 S.coarseTopology).toLinearMap.comp
       (toWithLinTop 𝕜 S.mixedTopology).symm.toLinearMap := by rfl
+
 @[simp, grind =] theorem mixedToCoarseCLM_apply (x : S.Mixed) : S.mixedToCoarseCLM x =
     toWithLinTop 𝕜 S.coarseTopology ((toWithLinTop 𝕜 S.mixedTopology).symm x) := by rfl
 
 /-- Pullback embedding `StrongDual 𝕜 S.Mixed →L[𝕜] StrongDual 𝕜 X` along `S.toMixedCLM`. -/
 def mixedDualToNormDual : StrongDual 𝕜 S.Mixed →L[𝕜] StrongDual 𝕜 X :=
   ContinuousLinearMap.precomp 𝕜 S.toMixedCLM
+
 theorem mixedDualToNormDual_def :
     S.mixedDualToNormDual = ContinuousLinearMap.precomp 𝕜 S.toMixedCLM := by rfl
+
 @[simp, grind =] theorem mixedDualToNormDual_apply (φ : StrongDual 𝕜 S.Mixed) (x : X) :
     S.mixedDualToNormDual φ x = φ (toWithLinTop 𝕜 S.mixedTopology x) := by rfl
 
 /-- Pullback embedding `StrongDual 𝕜 S.Coarse →L[𝕜] StrongDual 𝕜 X` along `S.toCoarseCLM`. -/
 def coarseDualToNormDual : StrongDual 𝕜 S.Coarse →L[𝕜] StrongDual 𝕜 X :=
   ContinuousLinearMap.precomp 𝕜 S.toCoarseCLM
+
 theorem coarseDualToNormDual_def :
     S.coarseDualToNormDual = ContinuousLinearMap.precomp 𝕜 S.toCoarseCLM := by rfl
+
 @[simp, grind =] theorem coarseDualToNormDual_apply (ψ : StrongDual 𝕜 S.Coarse) (x : X) :
     S.coarseDualToNormDual ψ x = ψ (toWithLinTop 𝕜 S.coarseTopology x) := by rfl
 
@@ -1271,12 +1341,16 @@ section LpBenchmark
 
 private def lpCoordLinear (n : ℕ) : lp (fun _ : ℕ ↦ ℝ) ∞ →ₗ[ℝ] ℝ :=
   { toFun := fun f ↦ (f : ℕ → ℝ) n, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] private lemma lpCoordLinear_apply (n : ℕ) (f : lp (fun _ : ℕ ↦ ℝ) ∞) :
     lpCoordLinear n f = (f : ℕ → ℝ) n := rfl
+
 private def lpCoordSeminorm (n : ℕ) : Seminorm ℝ (lp (fun _ : ℕ ↦ ℝ) ∞) :=
   (normSeminorm ℝ ℝ).comp (lpCoordLinear n)
+
 private def lpFinsetSeminorms : Set (Seminorm ℝ (lp (fun _ : ℕ ↦ ℝ) ∞)) :=
   Set.range fun s : Finset ℕ ↦ s.sup lpCoordSeminorm
+
 @[instance_reducible]
 private def lpPointwiseTop : TopologicalSpace (lp (fun _ : ℕ ↦ ℝ) ∞) :=
   (SeminormFamily.moduleFilterBasis (𝕜 := ℝ)

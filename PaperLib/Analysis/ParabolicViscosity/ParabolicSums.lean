@@ -85,14 +85,19 @@ theorem spaceTimeTime_def (z : EuclideanSpace ℝ (Option β)) :
 
 @[simp, grind =] theorem spaceTimePack_apply_none (x : EuclideanSpace ℝ β) (t : ℝ) :
     spaceTimePack x t none = t := (rfl)
+
 @[simp, grind =] theorem spaceTimePack_apply_some (x : EuclideanSpace ℝ β) (t : ℝ) (j : β) :
     spaceTimePack x t (some j) = x j := (rfl)
+
 @[simp, grind =] theorem spaceTimeSpatial_apply (z : EuclideanSpace ℝ (Option β)) (j : β) :
     spaceTimeSpatial z j = z (some j) := (rfl)
+
 @[simp, grind =] theorem spaceTimeSpatial_spaceTimePack (x : EuclideanSpace ℝ β) (t : ℝ) :
     spaceTimeSpatial (spaceTimePack x t) = x := by ext j; rfl
+
 @[simp, grind =] theorem spaceTimeTime_spaceTimePack (x : EuclideanSpace ℝ β) (t : ℝ) :
     spaceTimeTime (spaceTimePack x t) = t := (rfl)
+
 @[simp, grind =] theorem spaceTimePack_spatial_time (z : EuclideanSpace ℝ (Option β)) :
     spaceTimePack (spaceTimeSpatial z) (spaceTimeTime z) = z := by
   ext o; cases o <;> rfl
@@ -100,31 +105,40 @@ theorem spaceTimeTime_def (z : EuclideanSpace ℝ (Option β)) :
 @[simp] theorem spaceTimePack_zero :
     spaceTimePack (0 : EuclideanSpace ℝ β) (0 : ℝ) = 0 := by
   ext o; cases o <;> rfl
+
 @[simp] theorem spaceTimePack_add (x y : EuclideanSpace ℝ β) (t s : ℝ) :
     spaceTimePack (x + y) (t + s) = spaceTimePack x t + spaceTimePack y s := by
   ext o; cases o <;> rfl
+
 @[simp] theorem spaceTimePack_sub (x y : EuclideanSpace ℝ β) (t s : ℝ) :
     spaceTimePack (x - y) (t - s) = spaceTimePack x t - spaceTimePack y s := by
   ext o; cases o <;> rfl
+
 @[simp] theorem spaceTimePack_smul (c : ℝ) (x : EuclideanSpace ℝ β) (t : ℝ) :
     spaceTimePack (c • x) (c * t) = c • spaceTimePack x t := by
   ext o; cases o <;> rfl
 
 @[simp] theorem spaceTimeSpatial_zero :
     spaceTimeSpatial (0 : EuclideanSpace ℝ (Option β)) = 0 := by ext j; rfl
+
 @[simp] theorem spaceTimeSpatial_add (z w : EuclideanSpace ℝ (Option β)) :
     spaceTimeSpatial (z + w) = spaceTimeSpatial z + spaceTimeSpatial w := by ext j; rfl
+
 @[simp] theorem spaceTimeSpatial_sub (z w : EuclideanSpace ℝ (Option β)) :
     spaceTimeSpatial (z - w) = spaceTimeSpatial z - spaceTimeSpatial w := by ext j; rfl
+
 @[simp] theorem spaceTimeSpatial_smul (c : ℝ) (z : EuclideanSpace ℝ (Option β)) :
     spaceTimeSpatial (c • z) = c • spaceTimeSpatial z := by ext j; rfl
 
 @[simp] theorem spaceTimeTime_zero :
     spaceTimeTime (0 : EuclideanSpace ℝ (Option β)) = 0 := (rfl)
+
 @[simp] theorem spaceTimeTime_add (z w : EuclideanSpace ℝ (Option β)) :
     spaceTimeTime (z + w) = spaceTimeTime z + spaceTimeTime w := (rfl)
+
 @[simp] theorem spaceTimeTime_sub (z w : EuclideanSpace ℝ (Option β)) :
     spaceTimeTime (z - w) = spaceTimeTime z - spaceTimeTime w := (rfl)
+
 @[simp] theorem spaceTimeTime_smul (c : ℝ) (z : EuclideanSpace ℝ (Option β)) :
     spaceTimeTime (c • z) = c * spaceTimeTime z := (rfl)
 

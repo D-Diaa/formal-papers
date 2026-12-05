@@ -77,21 +77,27 @@ section BasicOperations
 
 /-- A single-part positive composition `[a]` of size `a`. -/
 def singleton (a : ℕ+) : PosComposition := ⟨[a], List.cons_ne_nil a []⟩
+
 lemma singleton_def (a : ℕ+) : singleton a = ⟨[a], List.cons_ne_nil a []⟩ := rfl
+
 @[simp, grind =] theorem blocks_singleton (a : ℕ+) : (singleton a).blocks = [a] := rfl
 
 /-- The unique positive composition `[1]` of size `1`. -/
 def one : PosComposition := singleton 1
+
 lemma one_def : one = singleton 1 := rfl
+
 @[simp, grind =] theorem blocks_one : one.blocks = [1] := rfl
 
 /-- Default inhabitant `one = [1]` of `PosComposition`. -/
 instance instInhabited : Inhabited PosComposition := ⟨one⟩
+
 /-- `PosComposition` has at least two distinct elements (`[1]` and `[2]`). -/
 instance instNontrivial : Nontrivial PosComposition := ⟨⟨one, singleton 2, fun h ↦ by cases h⟩⟩
 
 /-- The size `|u|` of a positive composition `u`, equal to the sum of its parts. -/
 def size (u : PosComposition) : ℕ := (u.blocks.map PNat.val).sum
+
 lemma size_def (u : PosComposition) : u.size = (u.blocks.map PNat.val).sum := rfl
 
 theorem size_pos (u : PosComposition) : 0 < u.size := by
@@ -100,7 +106,9 @@ theorem size_pos (u : PosComposition) : 0 < u.size := by
 
 /-- The length (number of parts) of a positive composition `u`. -/
 def length (u : PosComposition) : ℕ := u.blocks.length
+
 lemma length_def (u : PosComposition) : u.length = u.blocks.length := rfl
+
 theorem length_pos (u : PosComposition) : 0 < u.length := List.length_pos_iff.mpr u.nonempty
 
 theorem length_le_size (u : PosComposition) : u.length ≤ u.size := by
@@ -110,14 +118,19 @@ theorem length_le_size (u : PosComposition) : u.length ≤ u.size := by
 
 /-- The `i`-th part of a positive composition `u`. -/
 def part (u : PosComposition) (i : Fin u.length) : ℕ+ := u.blocks[i]
+
 lemma part_def (u : PosComposition) (i : Fin u.length) : u.part i = u.blocks[i] := rfl
+
 @[simp] theorem part_mem_blocks (u : PosComposition) (i : Fin u.length) :
     u.part i ∈ u.blocks := List.getElem_mem i.isLt
+
 @[simp] theorem part_le_size (u : PosComposition) (i : Fin u.length) :
     (u.part i : ℕ) ≤ u.size :=
   size_def u ▸ List.le_sum_of_mem (List.mem_map_of_mem (u.part_mem_blocks i))
+
 @[simp] theorem sum_part (u : PosComposition) : ∑ i : Fin u.length, (u.part i : ℕ) = u.size := by
   rw [size_def, ← List.ofFn_getElem (xs := u.blocks), List.map_ofFn, Fin.sum_ofFn]; rfl
+
 @[simp] theorem ofFn_part (u : PosComposition) : List.ofFn u.part = u.blocks :=
   List.ofFn_getElem (xs := u.blocks)
 
@@ -127,110 +140,158 @@ theorem ext_part {u v : PosComposition} (hlen : u.length = v.length)
 
 /-- The first part of a positive composition `u`. -/
 def first (u : PosComposition) : ℕ+ := u.blocks.head u.nonempty
+
 lemma first_def (u : PosComposition) : u.first = u.blocks.head u.nonempty := rfl
+
 theorem first_eq_part_zero (u : PosComposition) : u.first = u.part ⟨0, u.length_pos⟩ :=
   List.head_eq_getElem u.nonempty
 
 /-- The last part of a positive composition `u`. -/
 def last (u : PosComposition) : ℕ+ := u.blocks.getLast u.nonempty
+
 lemma last_def (u : PosComposition) : u.last = u.blocks.getLast u.nonempty := rfl
+
 theorem last_eq_part (u : PosComposition) :
     u.last = u.part ⟨u.length - 1, Nat.sub_lt u.length_pos Nat.zero_lt_one⟩ :=
   List.getLast_eq_getElem u.nonempty
 
 @[simp, grind =] theorem size_singleton (a : ℕ+) : (singleton a).size = a := by simp [size]
+
 @[simp, grind =] theorem length_singleton (a : ℕ+) : (singleton a).length = 1 := rfl
+
 @[simp, grind =] theorem first_singleton (a : ℕ+) : (singleton a).first = a := rfl
+
 @[simp, grind =] theorem last_singleton (a : ℕ+) : (singleton a).last = a := rfl
+
 theorem part_singleton (a : ℕ+) (i : Fin (singleton a).length) : (singleton a).part i = a := by
   have hi : i = ⟨0, Nat.zero_lt_one⟩ := Fin.ext (by simpa using i.isLt); rw [hi]; rfl
 
 @[simp, grind =] theorem size_one : one.size = 1 := rfl
+
 @[simp, grind =] theorem length_one : one.length = 1 := rfl
+
 @[simp, grind =] theorem first_one : one.first = 1 := rfl
+
 @[simp, grind =] theorem last_one : one.last = 1 := rfl
+
 theorem part_one (i : Fin one.length) : one.part i = 1 := part_singleton 1 i
 
 /-- Concatenation of two positive compositions. -/
 def append (u v : PosComposition) : PosComposition :=
   ⟨u.blocks ++ v.blocks, List.append_ne_nil_of_left_ne_nil u.nonempty v.blocks⟩
+
 lemma append_def (u v : PosComposition) :
     u.append v = ⟨u.blocks ++ v.blocks, List.append_ne_nil_of_left_ne_nil u.nonempty v.blocks⟩ :=
   rfl
+
 @[simp, grind =] theorem blocks_append (u v : PosComposition) :
     (u.append v).blocks = u.blocks ++ v.blocks := rfl
+
 @[simp, grind =] theorem size_append (u v : PosComposition) :
     (u.append v).size = u.size + v.size := by simp [size]
+
 @[simp, grind =] theorem length_append (u v : PosComposition) :
     (u.append v).length = u.length + v.length := List.length_append
+
 @[simp, grind =] theorem first_append (u v : PosComposition) :
     (u.append v).first = u.first := List.head_append_of_ne_nil u.nonempty
+
 @[simp, grind =] theorem last_append (u v : PosComposition) :
     (u.append v).last = v.last := List.getLast_append_of_ne_nil _ v.nonempty
+
 theorem append_assoc (u v w : PosComposition) :
     (u.append v).append w = u.append (v.append w) :=
   PosComposition.ext (List.append_assoc u.blocks v.blocks w.blocks)
 
 /-- Prepend a part of size `1` to `u`. -/
 def consOne (u : PosComposition) : PosComposition := ⟨1 :: u.blocks, List.cons_ne_nil 1 u.blocks⟩
+
 lemma consOne_def (u : PosComposition) :
     u.consOne = ⟨1 :: u.blocks, List.cons_ne_nil 1 u.blocks⟩ := rfl
+
 @[simp, grind =] theorem blocks_consOne (u : PosComposition) :
     u.consOne.blocks = 1 :: u.blocks := rfl
+
 @[simp, grind =] theorem size_consOne (u : PosComposition) :
     u.consOne.size = u.size + 1 := by simp [size, Nat.add_comm]
+
 @[simp, grind =] theorem length_consOne (u : PosComposition) :
     u.consOne.length = u.length + 1 := rfl
+
 @[simp, grind =] theorem first_consOne (u : PosComposition) : u.consOne.first = 1 := rfl
+
 @[simp, grind =] theorem last_consOne (u : PosComposition) :
     u.consOne.last = u.last := List.getLast_cons u.nonempty
+
 theorem consOne_eq_append (u : PosComposition) : u.consOne = one.append u := rfl
 
 /-- Append a part of size `1` at the end of `u`. -/
 def snocOne (u : PosComposition) : PosComposition :=
   ⟨u.blocks ++ [1], List.append_ne_nil_of_right_ne_nil u.blocks (List.cons_ne_nil 1 [])⟩
+
 lemma snocOne_def (u : PosComposition) :
     u.snocOne = ⟨u.blocks ++ [1],
       List.append_ne_nil_of_right_ne_nil u.blocks (List.cons_ne_nil 1 [])⟩ := rfl
+
 @[simp, grind =] theorem blocks_snocOne (u : PosComposition) :
     u.snocOne.blocks = u.blocks ++ [1] := rfl
+
 @[simp, grind =] theorem size_snocOne (u : PosComposition) :
     u.snocOne.size = u.size + 1 := by simp [size]
+
 @[simp, grind =] theorem length_snocOne (u : PosComposition) :
     u.snocOne.length = u.length + 1 := by simp [length]
+
 @[simp, grind =] theorem first_snocOne (u : PosComposition) :
     u.snocOne.first = u.first := List.head_append_of_ne_nil u.nonempty
+
 theorem snocOne_eq_append (u : PosComposition) : u.snocOne = u.append one := rfl
+
 @[simp, grind =] theorem last_snocOne (u : PosComposition) : u.snocOne.last = 1 := by
   rw [snocOne_eq_append, last_append, last_one]
 
 /-- Reverse the order of parts of `u`. -/
 def reverse (u : PosComposition) : PosComposition :=
   ⟨u.blocks.reverse, List.reverse_ne_nil_iff.mpr u.nonempty⟩
+
 lemma reverse_def (u : PosComposition) :
     u.reverse = ⟨u.blocks.reverse, List.reverse_ne_nil_iff.mpr u.nonempty⟩ := rfl
+
 @[simp, grind =] theorem blocks_reverse (u : PosComposition) :
     u.reverse.blocks = u.blocks.reverse := rfl
+
 @[simp, grind =] theorem size_reverse (u : PosComposition) : u.reverse.size = u.size := by
   rw [size_def, blocks_reverse, List.map_reverse, List.sum_reverse, size_def]
+
 @[simp, grind =] theorem length_reverse (u : PosComposition) :
     u.reverse.length = u.length := List.length_reverse
+
 @[simp, grind =] theorem reverse_reverse (u : PosComposition) :
     u.reverse.reverse = u := PosComposition.ext (List.reverse_reverse u.blocks)
+
 theorem reverse_involutive : Function.Involutive reverse := reverse_reverse
+
 theorem reverse_injective : Function.Injective reverse := reverse_involutive.injective
+
 @[simp, grind =] theorem reverse_inj {u v : PosComposition} :
     u.reverse = v.reverse ↔ u = v := reverse_injective.eq_iff
+
 @[simp, grind =] theorem first_reverse (u : PosComposition) :
     u.reverse.first = u.last := by simp [first, last, List.head_reverse]
+
 @[simp, grind =] theorem last_reverse (u : PosComposition) :
     u.reverse.last = u.first := by simp [first, last, List.getLast_reverse]
+
 @[simp, grind =] theorem reverse_singleton (a : ℕ+) : (singleton a).reverse = singleton a := rfl
+
 @[simp, grind =] theorem reverse_one : one.reverse = one := rfl
+
 @[simp, grind =] theorem reverse_append (u v : PosComposition) :
     (u.append v).reverse = v.reverse.append u.reverse := PosComposition.ext List.reverse_append
+
 @[simp, grind =] theorem reverse_consOne (u : PosComposition) :
     u.consOne.reverse = u.reverse.snocOne := PosComposition.ext List.reverse_cons
+
 @[simp, grind =] theorem reverse_snocOne (u : PosComposition) :
     u.snocOne.reverse = u.reverse.consOne := PosComposition.ext (by simp)
 
@@ -243,21 +304,32 @@ theorem part_reverse (u : PosComposition) (i : Fin u.reverse.length) :
 /-- The all-ones composition `[1, ..., 1]` of size `n : ℕ+`. -/
 def ones (n : ℕ+) : PosComposition :=
   ⟨List.replicate n 1, fun h ↦ by have hc := congrArg List.length h; simp at hc⟩
+
 lemma ones_def (n : ℕ+) :
     ones n = ⟨List.replicate n 1, fun h ↦ by have hc := congrArg List.length h; simp at hc⟩ := rfl
+
 @[simp, grind =] theorem blocks_ones (n : ℕ+) : (ones n).blocks = List.replicate n 1 := rfl
+
 @[simp, grind =] theorem size_ones (n : ℕ+) : (ones n).size = n := by simp [size]
+
 @[simp, grind =] theorem length_ones (n : ℕ+) : (ones n).length = n := List.length_replicate
+
 theorem part_ones (n : ℕ+) (i : Fin (ones n).length) : (ones n).part i = 1 := by simp [part]
+
 @[simp, grind =] theorem first_ones (n : ℕ+) :
     (ones n).first = 1 := by rw [first_eq_part_zero, part_ones]
+
 @[simp, grind =] theorem last_ones (n : ℕ+) :
     (ones n).last = 1 := by rw [last_eq_part, part_ones]
+
 @[simp, grind =] theorem reverse_ones (n : ℕ+) :
     (ones n).reverse = ones n := PosComposition.ext List.reverse_replicate
+
 @[simp, grind =] theorem ones_one : ones 1 = one := rfl
+
 theorem ones_injective : Function.Injective ones := by
   intro m n h; exact PNat.coe_inj.mp (by simpa using congrArg size h)
+
 @[simp, grind =] theorem ones_inj {m n : ℕ+} : ones m = ones n ↔ m = n := ones_injective.eq_iff
 
 theorem eq_ones_iff {u : PosComposition} :
@@ -299,10 +371,13 @@ lemma toComposition_def (u : PosComposition) :
     u.toComposition =
       ⟨u.blocks.map PNat.val, fun hi ↦ by rcases List.mem_map.mp hi with ⟨a, _, rfl⟩; exact a.pos,
         rfl⟩ := rfl
+
 @[simp, grind =] theorem blocks_toComposition (u : PosComposition) :
     u.toComposition.blocks = u.blocks.map PNat.val := rfl
+
 theorem length_toComposition (u : PosComposition) : u.toComposition.length = u.length :=
   List.length_map PNat.val
+
 @[simp, grind =] theorem blocksFun_toComposition (u : PosComposition)
     (i : Fin u.toComposition.length) :
     u.toComposition.blocksFun i = u.part (i.cast (length_toComposition u)) := by
@@ -333,17 +408,23 @@ lemma ofComposition_def {n : ℕ} (hn : 0 < n) (c : Composition n) :
       ⟨c.blocks.pmap (fun k hk ↦ Nat.toPNat k hk) fun _ hi ↦ c.blocks_pos hi, by
         rw [← List.length_pos_iff, List.length_pmap, List.length_pos_iff]
         exact mt c.blocks_eq_nil.mp hn.ne'⟩ := rfl
+
 theorem blocks_ofComposition {n : ℕ} (hn : 0 < n) (c : Composition n) :
     (ofComposition hn c).blocks =
       c.blocks.pmap (fun k hk ↦ Nat.toPNat k hk) fun _ hi ↦ c.blocks_pos hi := rfl
+
 @[simp, grind =] theorem map_val_blocks_ofComposition {n : ℕ} (hn : 0 < n) (c : Composition n) :
     (ofComposition hn c).blocks.map PNat.val = c.blocks := pmap_val_eq c.blocks _
+
 @[simp, grind =] theorem size_ofComposition {n : ℕ} (hn : 0 < n) (c : Composition n) :
     (ofComposition hn c).size = n := by rw [size_def, map_val_blocks_ofComposition, c.blocks_sum]
+
 theorem length_ofComposition {n : ℕ} (hn : 0 < n) (c : Composition n) :
     (ofComposition hn c).length = c.length := List.length_pmap
+
 @[simp, grind =] theorem ofComposition_toComposition (u : PosComposition) :
     ofComposition u.size_pos u.toComposition = u := PosComposition.ext (pmap_mk_val u.blocks _)
+
 theorem toComposition_ofComposition {n : ℕ} (hn : 0 < n) (c : Composition n) :
     (ofComposition hn c).toComposition = c.cast (size_ofComposition hn c).symm :=
   Composition.ext (by simp)
@@ -360,6 +441,7 @@ def equivSigmaComposition : PosComposition ≃ Σ n : ℕ+, Composition n where
 
 @[simp, grind =] theorem equivSigmaComposition_apply (u : PosComposition) :
     equivSigmaComposition u = ⟨Nat.toPNat u.size u.size_pos, u.toComposition⟩ := rfl
+
 @[simp, grind =] theorem equivSigmaComposition_symm_apply (x : Σ n : ℕ+, Composition n) :
     equivSigmaComposition.symm x = ofComposition x.1.pos x.2 := rfl
 
@@ -373,6 +455,7 @@ def ofSizeEquiv (n : ℕ) (hn : 0 < n) : { u : PosComposition // u.size = n } �
 @[simp, grind =] theorem ofSizeEquiv_apply (n : ℕ) (hn : 0 < n)
     (u : { u : PosComposition // u.size = n }) :
     ofSizeEquiv n hn u = u.1.toComposition.cast u.2 := rfl
+
 @[simp, grind =] theorem ofSizeEquiv_symm_apply (n : ℕ) (hn : 0 < n) (c : Composition n) :
     (ofSizeEquiv n hn).symm c = ⟨ofComposition hn c, size_ofComposition hn c⟩ := rfl
 
@@ -486,12 +569,14 @@ instance instPartialOrder : PartialOrder PosComposition where
 
 lemma le_def (u v : PosComposition) :
     (u ≤ v) = Order.DominatedSubword (· ≤ ·) u.blocks v.blocks := rfl
+
 theorem le_iff {u v : PosComposition} :
     u ≤ v ↔ Order.DominatedSubword (· ≤ ·) u.blocks v.blocks := Iff.rfl
 
 /-- Computable decidability of `≤` on `PosComposition`. -/
 instance instDecidableLE : DecidableLE PosComposition :=
   fun u v ↦ decidableDominatedSubword (· ≤ ·) u.blocks v.blocks
+
 /-- Computable decidability of `<` on `PosComposition`. -/
 instance instDecidableLT : DecidableLT PosComposition :=
   fun u v ↦ decidable_of_iff (u ≤ v ∧ ¬ v ≤ u) lt_iff_le_not_ge.symm
@@ -674,6 +759,7 @@ theorem toLayeredPerm_fiber_injective (n : ℕ) :
 
 @[simp, grind =] theorem reverse_le_reverse_iff {u v : PosComposition} :
     u.reverse ≤ v.reverse ↔ u ≤ v := Order.dominatedSubword_reverse_iff
+
 @[simp, grind =] theorem reverse_lt_reverse_iff {u v : PosComposition} :
     u.reverse < v.reverse ↔ u < v := by simp only [lt_iff_le_not_ge, reverse_le_reverse_iff]
 
@@ -716,11 +802,14 @@ def applyInsertion (v : PosComposition) : OneInsertion v → PosComposition
 
 @[simp, grind =] theorem blocks_applyInsertion_incPart (v : PosComposition) (i : Fin v.length) :
     (v.applyInsertion (.incPart i)).blocks = v.blocks.set i (v.part i + 1) := rfl
+
 @[simp, grind =] theorem blocks_applyInsertion_insertOne (v : PosComposition)
     (gap : Fin (v.length + 1)) :
     (v.applyInsertion (.insertOne gap)).blocks = v.blocks.insertIdx gap 1 := rfl
+
 @[simp, grind =] theorem length_applyInsertion_incPart (v : PosComposition) (i : Fin v.length) :
     (v.applyInsertion (.incPart i)).length = v.length := List.length_set
+
 @[simp, grind =] theorem length_applyInsertion_insertOne (v : PosComposition)
     (gap : Fin (v.length + 1)) :
     (v.applyInsertion (.insertOne gap)).length = v.length + 1 :=
@@ -864,11 +953,14 @@ lemma subcomp_def (v : PosComposition) (X : Finset (Fin v.length)) (hX : X.Nonem
         intro h; have hc := congrArg List.length h
         rw [List.length_map, Finset.length_sort, List.length_nil, Finset.card_eq_zero] at hc
         exact hX.ne_empty hc⟩ := rfl
+
 @[simp, grind =] theorem blocks_subcomp (v : PosComposition) (X : Finset (Fin v.length))
     (hX : X.Nonempty) : (v.subcomp X hX).blocks = (Finset.sort X (· ≤ ·)).map v.part := rfl
+
 @[simp, grind =] theorem length_subcomp (v : PosComposition) (X : Finset (Fin v.length))
     (hX : X.Nonempty) : (v.subcomp X hX).length = X.card := by
   rw [length, blocks_subcomp, List.length_map, Finset.length_sort]
+
 @[simp, grind =] theorem size_subcomp (v : PosComposition) (X : Finset (Fin v.length))
     (hX : X.Nonempty) : (v.subcomp X hX).size = ∑ i ∈ X, (v.part i : ℕ) := by
   rw [size_def, blocks_subcomp, List.map_map, ← Multiset.sum_coe, ← Multiset.map_coe, X.sort_eq]

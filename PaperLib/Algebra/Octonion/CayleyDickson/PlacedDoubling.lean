@@ -204,44 +204,70 @@ section Additive
 variable {R A : Type*} {p : Placement} {γ : A}
 
 instance [Zero A] : Zero (DoublePlaced p A γ) := ⟨⟨0, 0⟩⟩
+
 instance [Zero A] : Inhabited (DoublePlaced p A γ) := ⟨0⟩
+
 instance [Zero A] [One A] : One (DoublePlaced p A γ) := ⟨⟨1, 0⟩⟩
+
 instance [Add A] : Add (DoublePlaced p A γ) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 instance [Neg A] : Neg (DoublePlaced p A γ) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 instance [Sub A] : Sub (DoublePlaced p A γ) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 instance [SMul R A] : SMul R (DoublePlaced p A γ) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
+
 instance [Zero A] [NatCast A] : NatCast (DoublePlaced p A γ) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 instance [Zero A] [IntCast A] : IntCast (DoublePlaced p A γ) := ⟨fun z ↦ ⟨z, 0⟩⟩
+
 instance [Star A] [Neg A] : Star (DoublePlaced p A γ) := ⟨fun x ↦ ⟨star x.fst, -x.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst [Zero A] : (0 : DoublePlaced p A γ).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd [Zero A] : (0 : DoublePlaced p A γ).snd = 0 := rfl
+
 @[simp, grind =] theorem one_fst [Zero A] [One A] : (1 : DoublePlaced p A γ).fst = 1 := rfl
+
 @[simp, grind =] theorem one_snd [Zero A] [One A] : (1 : DoublePlaced p A γ).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst [Add A] (x y : DoublePlaced p A γ) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd [Add A] (x y : DoublePlaced p A γ) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst [Neg A] (x : DoublePlaced p A γ) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd [Neg A] (x : DoublePlaced p A γ) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem sub_fst [Sub A] (x y : DoublePlaced p A γ) :
     (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem sub_snd [Sub A] (x y : DoublePlaced p A γ) :
     (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem smul_fst [SMul R A] (r : R) (x : DoublePlaced p A γ) :
     (r • x).fst = r • x.fst := rfl
+
 @[simp, grind =] theorem smul_snd [SMul R A] (r : R) (x : DoublePlaced p A γ) :
     (r • x).snd = r • x.snd := rfl
+
 @[simp, grind =] theorem natCast_fst [Zero A] [NatCast A] (n : ℕ) :
     (n : DoublePlaced p A γ).fst = n := rfl
+
 @[simp, grind =] theorem natCast_snd [Zero A] [NatCast A] (n : ℕ) :
     (n : DoublePlaced p A γ).snd = 0 := rfl
+
 @[simp, grind =] theorem intCast_fst [Zero A] [IntCast A] (z : ℤ) :
     (z : DoublePlaced p A γ).fst = z := rfl
+
 @[simp, grind =] theorem intCast_snd [Zero A] [IntCast A] (z : ℤ) :
     (z : DoublePlaced p A γ).snd = 0 := rfl
+
 @[simp, grind =] theorem star_fst [Star A] [Neg A] (x : DoublePlaced p A γ) :
     (star x).fst = star x.fst := rfl
+
 @[simp, grind =] theorem star_snd [Star A] [Neg A] (x : DoublePlaced p A γ) :
     (star x).snd = -x.snd := rfl
 
@@ -401,6 +427,7 @@ section InlSimp
 variable {R A : Type*} {p : Placement} {γ : A} [NonAssocRing A] [StarAddMonoid A] [IsStarOne A]
 
 @[simp, grind =] theorem inl_fst (a : A) : (inl p A γ a).fst = a := rfl
+
 @[simp, grind =] theorem inl_snd (a : A) : (inl p A γ a).snd = 0 := rfl
 
 /-- Injectivity of `inl`. -/
@@ -426,15 +453,21 @@ variable {R A : Type*} {p : Placement} {γ : A}
   ⟨0, a⟩
 
 @[simp, grind =] theorem inr_fst [Zero A] (a : A) : (inr p A γ a).fst = 0 := rfl
+
 @[simp, grind =] theorem inr_snd [Zero A] (a : A) : (inr p A γ a).snd = a := rfl
+
 @[simp, grind =] theorem inr_zero [Zero A] : inr p A γ (0 : A) = 0 := rfl
+
 @[simp, grind =] theorem inr_add [AddZeroClass A] (a b : A) :
     inr p A γ (a + b) = inr p A γ a + inr p A γ b := by
   ext <;> simp
+
 @[simp, grind =] theorem inr_neg [AddGroup A] (a : A) : inr p A γ (-a) = -inr p A γ a := by
   ext <;> simp
+
 @[simp, grind =] theorem inr_smul [Zero A] [SMulZeroClass R A] (r : R) (a : A) :
     inr p A γ (r • a) = r • inr p A γ a := by ext <;> simp
+
 @[simp, grind =] theorem star_inr [AddGroup A] [StarAddMonoid A] (a : A) :
     star (inr p A γ a) = -inr p A γ a := by ext <;> simp
 
@@ -449,6 +482,7 @@ theorem inr_injective [Zero A] : Function.Injective (inr p A γ) := fun _ _ h �
     DoublePlaced p A γ := ⟨0, 1⟩
 
 @[simp, grind =] theorem doublingUnit_fst [Zero A] [One A] : (doublingUnit p A γ).fst = 0 := rfl
+
 @[simp, grind =] theorem doublingUnit_snd [Zero A] [One A] : (doublingUnit p A γ).snd = 1 := rfl
 
 end InrDoubling

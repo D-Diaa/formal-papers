@@ -46,18 +46,23 @@ section Helpers
 variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
 private abbrev mem_lt_l (L : Set (Set P)) (a b : P) : a ∈ lineThrough L a b :=
   mem_lineThrough_left L a b
+
 private abbrev mem_lt_r (L : Set (Set P)) (a b : P) : b ∈ lineThrough L a b :=
   mem_lineThrough_right L a b
+
 private lemma ne_perpFoot (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L) {x : P}
     (hx : x ∉ l) : x ≠ hN.perpFoot hl x := fun h ↦ hx (h ▸ hN.perpFoot_mem hl x)
+
 private lemma mem_lt_mid (hL : IsIncidenceGeometry L) {a b c : P} (h : MetricBetween L d a b c) :
     b ∈ lineThrough L a c :=
   (areCollinear_iff_mem_lineThrough hL (metricBetween_iff.mp h).2.2.1 b).mp
     (metricBetween_iff.mp h).2.2.2.1.perm₂₃
+
 private lemma ang_supp (hG : IsProtractorGeometry L d ang) {b a c p : P}
     (h : MetricBetween L d b a c) (hp : p ∉ lineThrough L b c) :
     ang b a p + ang p a c = Real.pi :=
   (hasProtractorAdditionLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.2).2 a b c p h hp
+
 private lemma perp_of_ang (hL : IsIncidenceGeometry L) {a b c : P} (hab : a ≠ b)
     (hc : c ∉ lineThrough L a b) (hang : ang c a b = Real.pi / 2) :
     ArePerpendicular L ang (lineThrough L c a) (lineThrough L a b) :=
@@ -65,33 +70,41 @@ private lemma perp_of_ang (hL : IsIncidenceGeometry L) {a b c : P} (hab : a ≠ 
   arePerpendicular_iff.mpr ⟨lineThrough_mem hL hca, lineThrough_mem hL hab,
     fun heq ↦ hc (heq ▸ mem_lt_l L c a), a, ⟨mem_lt_r L c a, mem_lt_l L a b⟩,
     c, ⟨mem_lt_l L c a, hca⟩, b, ⟨mem_lt_r L a b, hab.symm⟩, hang⟩
+
 private lemma perpFoot_of_perp (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {x f : P} (hxf : x ≠ f) (hfl : f ∈ l) (hperp : ArePerpendicular L ang (lineThrough L x f) l) :
     hN.perpFoot hl x = f :=
   (hN.perpFoot_unique hl (isPerpFoot_iff.mpr ⟨hl, hfl, Or.inr ⟨hxf, hperp⟩⟩)).symm
+
 private lemma perpFoot_of_ang (hN : IsNeutralGeometry L d ang) {a b c : P} (hab : a ≠ b)
     (hc : c ∉ lineThrough L a b) (hang : ang c a b = Real.pi / 2) :
     hN.perpFoot (lineThrough_mem hN.1.1.1.isIncidenceGeometry hab) c = a :=
   perpFoot_of_perp hN _ (fun h ↦ hc (h ▸ mem_lt_l L a b)) (mem_lt_l L a b)
     (perp_of_ang hN.1.1.1.isIncidenceGeometry hab hc hang)
+
 private lemma perpFoot_congr (hN : IsNeutralGeometry L d ang) {l₁ l₂ : Set P}
     (hl₁ : l₁ ∈ L) (hl₂ : l₂ ∈ L) (heq : l₁ = l₂) (x : P) :
     hN.perpFoot hl₁ x = hN.perpFoot hl₂ x := by subst heq; rfl
+
 private lemma notMem_of_inter (hL : IsIncidenceGeometry L) {l₁ l₂ : Set P} (hl₁ : l₁ ∈ L)
     (hl₂ : l₂ ∈ L) (hne : l₁ ≠ l₂) {x y : P} (hx : x ∈ l₁ ∩ l₂) (hy₁ : y ∈ l₁) (hxy : x ≠ y) :
     y ∉ l₂ := fun hy₂ ↦ hxy (subsingleton_inter_of_mem_ne hL hl₁ hl₂ hne hx ⟨hy₁, hy₂⟩)
+
 private lemma line_ne_of_inter (hL : IsIncidenceGeometry L) {l₁ l₂ m : Set P} (hl₁ : l₁ ∈ L)
     (hm : m ∈ L) (hne : l₁ ≠ m) {x y : P} (hxy : x ≠ y) (hx : x ∈ l₁ ∩ m) (hy₂ : y ∈ l₂)
     (hym : y ∈ m) : l₁ ≠ l₂ :=
   fun heq ↦ notMem_of_inter hL hl₁ hm hne hx (heq ▸ hy₂) hxy hym
+
 private lemma not_col_of_notMem (hL : IsIncidenceGeometry L) {a b c : P} (hab : a ≠ b)
     (hc : c ∉ lineThrough L a b) : ¬ AreCollinear L a b c :=
   fun hcol ↦ hc ((areCollinear_iff_mem_lineThrough hL hab c).mp hcol)
+
 private lemma perp_eq_of_mem (hG : IsProtractorGeometry L d ang) {l m₁ m₂ : Set P} (hl : l ∈ L)
     {p : P} (hp : p ∈ l) (hp₁ : p ∈ m₁) (hp₂ : p ∈ m₂) (h₁ : ArePerpendicular L ang m₁ l)
     (h₂ : ArePerpendicular L ang m₂ l) : m₁ = m₂ :=
   (hG.existsUnique_arePerpendicular_mem hl hp).unique ⟨hp₁, h₁.symm hG.ang_comm⟩
     ⟨hp₂, h₂.symm hG.ang_comm⟩
+
 private lemma sameSide_of_btw (hP : IsPaschGeometry L d) {l : Set P} (hl : l ∈ L) {p m q : P}
     (hss : SameSide L d l p q) (hbtw : MetricBetween L d p m q) : SameSide L d l p m := by
   have hd := hP.isMetricGeometry.isDistanceFunction
@@ -101,6 +114,7 @@ private lemma sameSide_of_btw (hP : IsPaschGeometry L d) {l : Set P} (hl : l ∈
   · exact Or.inl ⟨hp₁, (isHalfPlanePairFor_iff.mp hh).2.2.1 p hp₁ q hq₁ hpq (Or.inr (Or.inr hbtw))⟩
   · exact Or.inr
       ⟨hp₂, (isHalfPlanePairFor_iff.mp hh).2.2.2.1 p hp₂ q hq₂ hpq (Or.inr (Or.inr hbtw))⟩
+
 private lemma ruler_reflect {l : Set P} (hl : l ∈ L) {φ : l → ℝ} (hφ : IsRulerFor d l φ)
     {x f y : P} (hx : x ∈ l) (hf : f ∈ l) (hy : y ∈ l) (hbtw : MetricBetween L d x f y)
     (hdist : d x f = d f y) : φ ⟨y, hy⟩ = 2 * φ ⟨f, hf⟩ - φ ⟨x, hx⟩ := by
@@ -109,6 +123,7 @@ private lemma ruler_reflect {l : Set P} (hl : l ∈ L) {φ : l → ℝ} (hφ : I
   rcases (metricBetween_iff_ruler hl hx hf hy hφ).mp hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [abs_of_neg (sub_neg.mpr h1), abs_of_neg (sub_neg.mpr h2)] at habs; linarith
   · rw [abs_of_pos (sub_pos.mpr h1), abs_of_pos (sub_pos.mpr h2)] at habs; linarith
+
 private lemma mem_ray_of_line (hM : IsMetricGeometry L d) {p q a : P} (hpq : p ≠ q)
     (ha : a ∈ lineThrough L p q)
     (hnot : ∀ q', MetricBetween L d q p q' → a ∉ metricRay L d p q') : a ∈ metricRay L d p q := by
@@ -125,22 +140,28 @@ section PerpBisector
 variable {P : Type*}
 /-- The *perpendicular bisector* of $a, b \in P$: $\{p \in P \mid d(p, a) = d(p, b)\}$. -/
 @[expose] def perpBisector (d : P → P → ℝ) (a b : P) : Set P := {p | d p a = d p b}
+
 /-- Definitional unfolding of `BirkhoffGeometry.perpBisector`. -/
 lemma perpBisector_def (d : P → P → ℝ) (a b : P) : perpBisector d a b = {p | d p a = d p b} := rfl
+
 @[simp, grind =] lemma mem_perpBisector_iff {d : P → P → ℝ} {a b p : P} :
     p ∈ perpBisector d a b ↔ d p a = d p b := Iff.rfl
+
 /-- Symmetry of `BirkhoffGeometry.perpBisector` in its endpoints. -/
 theorem perpBisector_comm (d : P → P → ℝ) (a b : P) :
     perpBisector d a b = perpBisector d b a := Set.ext fun _ ↦ eq_comm
+
 /-- Pullback of `BirkhoffGeometry.perpBisector` along a bijection. -/
 theorem perpBisector_comap {P₁ P₂ : Type*} (e : P₁ ≃ P₂) (d₂ : P₂ → P₂ → ℝ) (a b : P₁) :
     perpBisector (comapDist e d₂) a b = e ⁻¹' perpBisector d₂ (e a) (e b) :=
   Set.ext fun _ ↦ by simp only [mem_perpBisector_iff, Set.mem_preimage, comapDist_apply]
+
 /-- The metric midpoint of $[a, b]$ lies on `perpBisector d a b`. -/
 theorem IsMetricGeometry.midpoint_mem_perpBisector {L : Set (Set P)} {d : P → P → ℝ}
     (hM : IsMetricGeometry L d) (a b : P) : hM.midpoint a b ∈ perpBisector d a b := by
   rw [mem_perpBisector_iff, hM.isDistanceFunction.comm _ a, hM.dist_midpoint_left,
     hM.dist_midpoint_right]
+
 /-- In any neutral geometry, for $a \neq b$, `perpBisector d a b` equals any line through
 `midpoint a b` perpendicular to $\overleftrightarrow{ab}$. -/
 theorem IsNeutralGeometry.perpBisector_eq_of_arePerpendicular {L : Set (Set P)} {d : P → P → ℝ}
@@ -189,6 +210,7 @@ theorem IsNeutralGeometry.perpBisector_eq_of_arePerpendicular {L : Set (Set P)} 
       exact mem_perpBisector_iff.mpr (areCongruentTriangles_iff.mp
         (hN.areCongruentTriangles_of_sas (fun h ↦ hnc_ma h.perm₂₃) (fun h ↦ hnc_mb h.perm₂₃)
           rfl (ha_rt.trans hb_rt.symm) hma_mb)).2.2.2.1
+
 private lemma perpBisector_mem_and_perp {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
     (hN : IsNeutralGeometry L d ang) {a b : P} (hab : a ≠ b) :
     perpBisector d a b ∈ L ∧ ArePerpendicular L ang (perpBisector d a b) (lineThrough L a b) := by
@@ -198,10 +220,12 @@ private lemma perpBisector_mem_and_perp {L : Set (Set P)} {d : P → P → ℝ} 
     (mem_lt_mid hM.isIncidenceGeometry (hM.metricBetween_midpoint hab))
   rw [hN.perpBisector_eq_of_arePerpendicular hab hm (hperp.symm hG.ang_comm)]
   exact ⟨hperp.mem_right, hperp.symm hG.ang_comm⟩
+
 /-- In any neutral geometry, `perpBisector d a b ∈ L` for $a \neq b$. -/
 theorem IsNeutralGeometry.perpBisector_mem {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → P → ℝ}
     (hN : IsNeutralGeometry L d ang) {a b : P} (hab : a ≠ b) : perpBisector d a b ∈ L :=
   (perpBisector_mem_and_perp hN hab).1
+
 /-- In any neutral geometry, `perpBisector d a b` is perpendicular to $\overleftrightarrow{ab}$. -/
 theorem IsNeutralGeometry.arePerpendicular_perpBisector {L : Set (Set P)} {d : P → P → ℝ}
     {ang : P → P → P → ℝ} (hN : IsNeutralGeometry L d ang) {a b : P} (hab : a ≠ b) :
@@ -228,13 +252,16 @@ theorem IsMetricGeometry.existsUnique_reflectPoint (hM : IsMetricGeometry L d) {
   exact ⟨x', ⟨hbtw, hdist⟩, fun y ⟨hbtw_y, hdist_y⟩ ↦ congrArg Subtype.val (hφ.injective
     ((ruler_reflect hl hφ hx hf ((areCollinear_iff_mem_lineThrough hL hxf y).mp
       (metricBetween_iff.mp hbtw_y).2.2.2.1) hbtw_y hdist_y).trans hφx'.symm))⟩
+
 private noncomputable def reflectLineFun (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (x : P) : P := by
   classical
   exact if hx : x ∈ l then x else (hN.1.1.1.existsUnique_reflectPoint (ne_perpFoot hN hl hx)).choose
+
 private lemma reflectLineFun_of_mem (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {x : P} (hx : x ∈ l) : reflectLineFun hN hl x = x := by
   classical exact dite_eq_left hx
+
 private lemma reflectLineFun_spec (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {x : P} (hx : x ∉ l) :
     MetricBetween L d x (hN.perpFoot hl x) (reflectLineFun hN hl x) ∧
@@ -243,6 +270,7 @@ private lemma reflectLineFun_spec (hN : IsNeutralGeometry L d ang) {l : Set P} (
   have heq : reflectLineFun hN hl x =
       (hN.1.1.1.existsUnique_reflectPoint (ne_perpFoot hN hl hx)).choose := dite_eq_right hx
   exact heq ▸ (hN.1.1.1.existsUnique_reflectPoint (ne_perpFoot hN hl hx)).choose_spec.1
+
 private lemma reflectLineFun_notMem (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {x : P} (hx : x ∉ l) : reflectLineFun hN hl x ∉ l := by
   obtain ⟨hxf, hfx', _, hcol, _⟩ := metricBetween_iff.mp (reflectLineFun_spec hN hl hx).1
@@ -250,6 +278,7 @@ private lemma reflectLineFun_notMem (hN : IsNeutralGeometry L d ang) {l : Set P}
   exact notMem_of_inter hN.1.1.1.isIncidenceGeometry hperp.mem_left hl hperp.ne
     ⟨mem_lt_r L x _, hN.perpFoot_mem hl x⟩
     ((areCollinear_iff_mem_lineThrough hN.1.1.1.isIncidenceGeometry hxf _).mp hcol) hfx'
+
 private lemma perpFoot_reflectLineFun (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     (x : P) : hN.perpFoot hl (reflectLineFun hN hl x) = hN.perpFoot hl x := by
   by_cases hx : x ∈ l
@@ -261,6 +290,7 @@ private lemma perpFoot_reflectLineFun (hN : IsNeutralGeometry L d ang) {l : Set 
         (lineThrough_eq_of_metricBetween hL hbtw).1]
     exact perpFoot_of_perp hN hl (metricBetween_iff.mp hbtw).2.1.symm (hN.perpFoot_mem hl x)
       (hline_eq ▸ hN.arePerpendicular_lineThrough_perpFoot hl hx)
+
 private lemma reflectLineFun_involutive (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L) :
     Function.Involutive (reflectLineFun hN hl) := fun x ↦ by
   by_cases hx : x ∈ l
@@ -271,6 +301,7 @@ private lemma reflectLineFun_involutive (hN : IsNeutralGeometry L d ang) {l : Se
     rw [perpFoot_reflectLineFun hN hl x] at hbtw2 hdist2
     exact (hN.1.1.1.existsUnique_reflectPoint (metricBetween_iff.mp hbtw).2.1.symm).unique
       ⟨hbtw2, hdist2⟩ ⟨hbtw.symm hd, by rw [hd.comm, hdist.symm, hd.comm]⟩
+
 /-- The synthetic *line reflection* across $l \in L$ in a neutral geometry $(L, d, \mathrm{ang})$:
 it fixes $x \in l$ and reflects $x \notin l$ across its orthogonal foot on $l$. -/
 noncomputable def IsNeutralGeometry.reflectLine (hN : IsNeutralGeometry L d ang) {l : Set P}
@@ -279,43 +310,54 @@ noncomputable def IsNeutralGeometry.reflectLine (hN : IsNeutralGeometry L d ang)
   invFun := reflectLineFun hN hl
   left_inv := reflectLineFun_involutive hN hl
   right_inv := reflectLineFun_involutive hN hl
+
 @[simp] theorem IsNeutralGeometry.reflectLine_symm (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) : (hN.reflectLine hl).symm = hN.reflectLine hl := Equiv.ext fun _ ↦ rfl
+
 /-- Reflection across $l$ is an involution. -/
 theorem IsNeutralGeometry.reflectLine_involutive (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) : Function.Involutive (hN.reflectLine hl) := reflectLineFun_involutive hN hl
+
 @[simp] theorem IsNeutralGeometry.reflectLine_apply_apply (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) (x : P) : hN.reflectLine hl (hN.reflectLine hl x) = x :=
   reflectLineFun_involutive hN hl x
+
 @[simp] theorem IsNeutralGeometry.reflectLine_of_mem (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {x : P} (hx : x ∈ l) : hN.reflectLine hl x = x := reflectLineFun_of_mem hN hl hx
+
 /-- Characteristic betweenness and equidistance of `reflectLine` for $x \notin l$. -/
 theorem IsNeutralGeometry.reflectLine_spec (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {x : P} (hx : x ∉ l) :
     MetricBetween L d x (hN.perpFoot hl x) (hN.reflectLine hl x) ∧
       d x (hN.perpFoot hl x) = d (hN.perpFoot hl x) (hN.reflectLine hl x) :=
   reflectLineFun_spec hN hl hx
+
 /-- Reflection across $l$ maps points outside $l$ outside $l$. -/
 theorem IsNeutralGeometry.reflectLine_notMem (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {x : P} (hx : x ∉ l) : hN.reflectLine hl x ∉ l := reflectLineFun_notMem hN hl hx
+
 @[simp] theorem IsNeutralGeometry.perpFoot_reflectLine (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (x : P) : hN.perpFoot hl (hN.reflectLine hl x) = hN.perpFoot hl x :=
   perpFoot_reflectLineFun hN hl x
+
 /-- Reflection across $l$ sends every $x \notin l$ to the opposite side of $l$. -/
 theorem IsNeutralGeometry.reflectLine_oppositeSide (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {x : P} (hx : x ∉ l) : OppositeSide L d l x (hN.reflectLine hl x) :=
   oppositeSide_iff.mpr ⟨hx, hN.reflectLine_notMem hl hx,
     ⟨hN.perpFoot hl x, mem_openMetricSegment_iff.mpr (hN.reflectLine_spec hl hx).1,
       hN.perpFoot_mem hl x⟩⟩
+
 /-- Uniqueness characterization of `hN.reflectLine hl x` for $x \notin l$. -/
 theorem IsNeutralGeometry.reflectLine_eq_of_metricBetween (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {x f y : P} (hx : x ∉ l) (hf : f = hN.perpFoot hl x)
     (hbtw : MetricBetween L d x f y) (hdist : d x f = d f y) : hN.reflectLine hl x = y := by
   subst hf; exact (hN.1.1.1.existsUnique_reflectPoint (ne_perpFoot hN hl hx)).unique
     (hN.reflectLine_spec hl hx) ⟨hbtw, hdist⟩
+
 private lemma reflectLine_congr (hN : IsNeutralGeometry L d ang) {l₁ l₂ : Set P}
     (hl₁ : l₁ ∈ L) (hl₂ : l₂ ∈ L) (heq : l₁ = l₂) (x : P) :
     hN.reflectLine hl₁ x = hN.reflectLine hl₂ x := by subst heq; rfl
+
 /-- For $x \notin l$, the mirror line $l$ is `perpBisector d x (hN.reflectLine hl x)`. -/
 theorem IsNeutralGeometry.perpBisector_self_reflectLine (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {x : P} (hx : x ∉ l) :
@@ -326,6 +368,7 @@ theorem IsNeutralGeometry.perpBisector_self_reflectLine (hN : IsNeutralGeometry 
   exact hN.perpBisector_eq_of_arePerpendicular (metricBetween_iff.mp hbtw).2.2.1
     (hmid ▸ hN.perpFoot_mem hl x) ((lineThrough_eq_of_metricBetween hM.isIncidenceGeometry
       hbtw).1.symm ▸ (hN.arePerpendicular_lineThrough_perpFoot hl hx).symm hN.1.ang_comm)
+
 private lemma dist_reflectLine_mem (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     (x : P) {p : P} (hp : p ∈ l) : d (hN.reflectLine hl x) p = d x p := by
   have hd := hN.1.1.1.isDistanceFunction
@@ -334,6 +377,7 @@ private lemma dist_reflectLine_mem (hN : IsNeutralGeometry L d ang) {l : Set P} 
   · have hmem : p ∈ perpBisector d x (hN.reflectLine hl x) :=
       (hN.perpBisector_self_reflectLine hl hx).symm ▸ hp
     rw [hd.comm _ p, ← mem_perpBisector_iff.mp hmem, hd.comm]
+
 private lemma ang_perpFoot_eq_of_sameSide (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {u v : P} (hu : u ∉ l) (hv : v ∉ l) (hfne : hN.perpFoot hl u ≠ hN.perpFoot hl v)
     (hss : SameSide L d l u v) :
@@ -356,6 +400,7 @@ private lemma ang_perpFoot_eq_of_sameSide (hN : IsNeutralGeometry L d ang) {l : 
   have hrt := (hG.ang_comm fu fv v).trans (hG.ang_eq_pi_div_two_of_arePerpendicular hpv
     ⟨mem_lt_r L v fv, hfv⟩ ⟨mem_lt_l L v fv, ne_perpFoot hN hl hv⟩ ⟨hfu, hfne⟩)
   linarith
+
 /-- **Isometry Property of Line Reflections**: in any neutral geometry, reflection across any line
 $l \in L$ preserves all pairwise distances. -/
 theorem IsNeutralGeometry.dist_reflectLine (hN : IsNeutralGeometry L d ang) {l : Set P}
@@ -447,6 +492,7 @@ theorem IsNeutralGeometry.dist_reflectLine (hN : IsNeutralGeometry L d ang) {l :
     exact (areCongruentTriangles_iff.mp (hN.areCongruentTriangles_of_sas hnc_xy hnc_rxy
       (by rw [hd.comm fy x, hd.comm fy (r x), dist_reflectLine_mem hN hl x hfy]) hang_eq
       ((hN.reflectLine_spec hl hy).2.symm ▸ hd.comm fy y))).2.2.2.1.symm
+
 /-- Reflection across $l$ preserves and reflects `BirkhoffGeometry.MetricBetween`. -/
 theorem IsNeutralGeometry.metricBetween_reflectLine_iff (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {a b c : P} :
@@ -464,6 +510,7 @@ theorem IsNeutralGeometry.metricBetween_reflectLine_iff (hN : IsNeutralGeometry 
         (fun h1 ↦ hxy ((hN.reflectLine hl).injective h1)) |>.resolve_left
         (fun h2 ↦ hyz ((hN.reflectLine hl).injective h2))
   exact ⟨fun h ↦ by simpa only [hN.reflectLine_apply_apply hl] using haux h, haux⟩
+
 /-- Reflection across $l$ preserves and reflects `BirkhoffGeometry.AreCollinear`. -/
 theorem IsNeutralGeometry.areCollinear_reflectLine_iff (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {a b c : P} :
@@ -481,6 +528,7 @@ theorem IsNeutralGeometry.areCollinear_reflectLine_iff (hN : IsNeutralGeometry L
       · exact (metricBetween_iff.mp ((hN.metricBetween_reflectLine_iff hl).mpr h)).2.2.2.1.perm₁₂
       · exact (metricBetween_iff.mp ((hN.metricBetween_reflectLine_iff hl).mpr h)).2.2.2.1.perm₂₃
   exact ⟨fun h ↦ by simpa only [hN.reflectLine_apply_apply hl] using haux h, haux⟩
+
 /-- Reflection across $l$ commutes with `lineThrough` for distinct points. -/
 theorem IsNeutralGeometry.reflectLine_image_lineThrough (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {x y : P} (hxy : x ≠ y) :
@@ -495,6 +543,7 @@ theorem IsNeutralGeometry.reflectLine_image_lineThrough (hN : IsNeutralGeometry 
   rintro ⟨q, hq, rfl⟩
   exact (hN.areCollinear_reflectLine_iff hl).mpr
     ((areCollinear_iff_mem_lineThrough hL hxy q).mpr hq)
+
 /-- Reflection across $l$ maps every line $m \in L$ to a line in $L$. -/
 theorem IsNeutralGeometry.reflectLine_image_line (hN : IsNeutralGeometry L d ang) {l m : Set P}
     (hl : l ∈ L) (hm : m ∈ L) : hN.reflectLine hl '' m ∈ L := by
@@ -503,18 +552,22 @@ theorem IsNeutralGeometry.reflectLine_image_line (hN : IsNeutralGeometry L d ang
   have hne : a ≠ b := fun h ↦ hab (Set.mem_singleton_iff.mpr h.symm)
   rw [eq_lineThrough_of_mem hL hne hm ha hb, ← hN.reflectLine_image_lineThrough hl hne]
   exact lineThrough_mem hL (fun h ↦ hne ((hN.reflectLine hl).injective h))
+
 @[simp] theorem IsNeutralGeometry.reflectLine_image_self (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) : hN.reflectLine hl '' l = l :=
   Set.ext fun x ↦ ⟨fun ⟨_, hy, hxy⟩ ↦ hxy ▸ (hN.reflectLine_of_mem hl hy).symm ▸ hy,
     fun hx ↦ ⟨x, hx, hN.reflectLine_of_mem hl hx⟩⟩
+
 @[simp] theorem IsNeutralGeometry.reflectLine_mem_iff (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {x : P} : hN.reflectLine hl x ∈ l ↔ x ∈ l :=
   ⟨fun h ↦ by_contra fun hx ↦ hN.reflectLine_notMem hl hx h,
     fun hx ↦ (hN.reflectLine_of_mem hl hx).symm ▸ hx⟩
+
 @[simp] theorem IsNeutralGeometry.reflectLine_eq_self_iff (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {x : P} : hN.reflectLine hl x = x ↔ x ∈ l :=
   ⟨fun h ↦ by_contra fun hx ↦ (metricBetween_iff.mp (hN.reflectLine_spec hl hx).1).2.2.1 h.symm,
     hN.reflectLine_of_mem hl⟩
+
 /-- Reflection across $l$ preserves and reflects `BirkhoffGeometry.SameSide`. -/
 theorem IsNeutralGeometry.sameSide_reflectLine_iff (hN : IsNeutralGeometry L d ang) {l m : Set P}
     (hl : l ∈ L) {p q : P} :
@@ -532,6 +585,7 @@ theorem IsNeutralGeometry.sameSide_reflectLine_iff (hN : IsNeutralGeometry L d a
   · rw [Set.eq_empty_iff_forall_notMem] at hdisj ⊢; rintro _ ⟨hx_seg, ⟨y, hy_m, rfl⟩⟩
     exact hdisj y ⟨mem_openMetricSegment_iff.mpr
       ((hN.metricBetween_reflectLine_iff hl).mp (mem_openMetricSegment_iff.mp hx_seg)), hy_m⟩
+
 /-- Reflection across $l$ preserves all non-collinear angles. -/
 theorem IsNeutralGeometry.ang_reflectLine (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {a b c : P} (hnc : ¬ AreCollinear L a b c) :
@@ -540,6 +594,7 @@ theorem IsNeutralGeometry.ang_reflectLine (hN : IsNeutralGeometry L d ang) {l : 
     (fun h ↦ hnc ((hN.areCollinear_reflectLine_iff hl).mp h))
     (hN.dist_reflectLine hl a b).symm (hN.dist_reflectLine hl b c).symm
     (hN.dist_reflectLine hl a c).symm)).2.2.2.2.2.2.1.symm
+
 /-- Reflection across $l$ preserves and reflects `BirkhoffGeometry.ArePerpendicular`. -/
 theorem IsNeutralGeometry.arePerpendicular_reflectLine_iff (hN : IsNeutralGeometry L d ang)
     {l m₁ m₂ : Set P} (hl : l ∈ L) :
@@ -616,6 +671,7 @@ theorem IsNeutralGeometry.lambert_folding_along_base (hN : IsNeutralGeometry L d
     isSaccheriQuad_iff.mpr ⟨hrc_ne_c, hss_r, hang_rc, hang_c, hN.dist_reflectLine hl c d_pt⟩
   refine ⟨hS, hN.dist_reflectLine hl c d_pt, hang_d, ?_⟩
   rw [hN.summit_ang_eq_of_isSaccheriQuad hS, hG.ang_comm, hG.ang_comm (r d_pt) d_pt c, hang_d]
+
 /-- **Lambert Doubling along the Side**: reflecting $a$ and $d_{\mathrm{pt}}$ of a Lambert
 quadrilateral $(a, b, c, d_{\mathrm{pt}})$ across $\overleftrightarrow{bc}$ produces a Saccheri
 quadrilateral $(a, r(a), r(d_{\mathrm{pt}}), d_{\mathrm{pt}})$ with equal legs and summit angles
@@ -635,6 +691,7 @@ theorem IsNeutralGeometry.lambert_doubling_along_side (hN : IsNeutralGeometry L 
   simp only [hr_eq] at hS hdist hang1 hang2
   exact ⟨hS.swap hd, hdist.symm, hang1.trans (hG.ang_comm a d_pt c),
     hang2.trans (hG.ang_comm a d_pt c)⟩
+
 /-- **Saccheri Midline Splitting**: the midline joining the base and summit midpoints of a Saccheri
 quadrilateral $(a, b, c, d_{\mathrm{pt}})$ splits it into two Lambert quadrilaterals interchanged
 by reflection across the midline, with fourth angles equal to the Saccheri summit angles. -/
@@ -738,6 +795,7 @@ private lemma birectangular_setup (hN : IsNeutralGeometry L d ang) {c b d_pt e :
     hN.areDisjointParallel_of_arePerpendicular
       (line_ne_of_inter hL hl_pb hl_bd hperp_pb.ne hfd ⟨hf_pb, hf_bd⟩
         (mem_lt_r L e d_pt) (mem_lt_r L b d_pt)).symm hperp_ed hperp_pb⟩
+
 /-- **Birectangular Perpendicular-Bisector Intersection**: given $(c, b, d_{\mathrm{pt}}, e)$ with
 $b \neq d_{\mathrm{pt}}$, $c, e$ on the same side of $\overleftrightarrow{bd_{\mathrm{pt}}}$, and
 right angles at $b$ and $d_{\mathrm{pt}}$, `perpBisector d b d_pt` meets $\overleftrightarrow{ce}$
@@ -768,6 +826,7 @@ theorem IsNeutralGeometry.existsUnique_birectangular_perpBisector_inter
     subsingleton_inter_of_mem_ne hL hl_pb (lineThrough_mem hL (metricBetween_iff.mp hg_btw).2.2.1)
       (fun heq ↦ hc_not_pb (heq ▸ mem_lt_l L c e)) hg' ⟨hg_pb, hg_ce⟩
   exact ⟨⟨g, ⟨hg_pb, hg_ce⟩, huniq⟩, fun g' hg' ↦ huniq g' hg' ▸ hg_btw⟩
+
 private lemma birectangular_supp (hN : IsNeutralGeometry L d ang) {c b d_pt e g : P}
     (hbd : b ≠ d_pt) (hss : SameSide L d (lineThrough L b d_pt) c e)
     (hb : ang c b d_pt = Real.pi / 2) (hd_ang : ang e d_pt b = Real.pi / 2)
@@ -781,6 +840,7 @@ private lemma birectangular_supp (hN : IsNeutralGeometry L d ang) {c b d_pt e g 
         ((hN.existsUnique_birectangular_perpBisector_inter hbd hss hb hd_ang).1.unique
           ⟨hM.midpoint_mem_perpBisector b d_pt, hf_ce⟩ hg) ▸
           mem_lt_mid hM.isIncidenceGeometry (hM.metricBetween_midpoint hbd)⟩
+
 private lemma sameSide_base_summit_of_birectangular (hN : IsNeutralGeometry L d ang)
     {c b d_pt e : P} (hss : SameSide L d (lineThrough L b d_pt) c e) (hce : c ≠ e) (hcb : c ≠ b)
     (hed : e ≠ d_pt) (hpar : AreDisjointParallel L (lineThrough L c b) (lineThrough L e d_pt)) :
@@ -817,6 +877,7 @@ private lemma sameSide_base_summit_of_birectangular (hN : IsNeutralGeometry L d 
       ⟨mem_openMetricSegment_iff.mpr h2, hx_bd⟩
   · exact Set.eq_empty_iff_forall_notMem.mp (sameSide_iff_openMetricSegment.mp hss_xc_ed).2.2 e
       ⟨mem_openMetricSegment_iff.mpr h3, mem_lt_l L e d_pt⟩
+
 private lemma birectangular_perpBisector_lt_imp (hN : IsNeutralGeometry L d ang) {c b d_pt e g : P}
     (hbd : b ≠ d_pt) (hss : SameSide L d (lineThrough L b d_pt) c e)
     (hb : ang c b d_pt = Real.pi / 2) (hd_ang : ang e d_pt b = Real.pi / 2)
@@ -888,6 +949,7 @@ private lemma birectangular_perpBisector_lt_imp (hN : IsNeutralGeometry L d ang)
   have hang_c' : ang f g c' = ang c g f := by
     have := hN.ang_reflectLine hl_pb hnc_cgf; rw [hrg, hrf] at this; rw [hG.ang_comm, this]
   linarith [birectangular_supp hN hbd hss hb hd_ang hg]
+
 private lemma birectangular_perpBisector_eq_imp (hN : IsNeutralGeometry L d ang) {c b d_pt e g : P}
     (hbd : b ≠ d_pt) (hss : SameSide L d (lineThrough L b d_pt) c e)
     (hb : ang c b d_pt = Real.pi / 2) (hd_ang : ang e d_pt b = Real.pi / 2)
@@ -907,6 +969,7 @@ private lemma birectangular_perpBisector_eq_imp (hN : IsNeutralGeometry L d ang)
     (hN.midline_arePerpendicular_summit_of_isSaccheriQuad hS) ⟨mem_lt_r L f m_sum, hm_ce⟩
     ⟨mem_lt_l L f m_sum, hN.midpoints_ne_of_isSaccheriQuad hS⟩
     ⟨mem_lt_l L c e, (metricBetween_iff.mp hm_btw).1⟩
+
 private lemma birectangular_perpBisector_gt_imp (hN : IsNeutralGeometry L d ang) {c b d_pt e g : P}
     (hbd : b ≠ d_pt) (hss : SameSide L d (lineThrough L b d_pt) c e)
     (hb : ang c b d_pt = Real.pi / 2) (hd_ang : ang e d_pt b = Real.pi / 2)
@@ -920,6 +983,7 @@ private lemma birectangular_perpBisector_gt_imp (hN : IsNeutralGeometry L d ang)
   rw [hM.midpoint_comm d_pt b] at hlt_e
   have hsupp := birectangular_supp hN hbd hss hb hd_ang hg
   rw [hN.1.ang_comm (hM.midpoint b d_pt) g e] at hsupp; linarith
+
 /-- **Birectangular Perpendicular-Bisector Test (Strict Inequality)**: $d(c, b) < d(d_{\mathrm{pt}},
 e)$ iff $\mathrm{ang}(c, g, f) < \pi / 2$. -/
 theorem IsNeutralGeometry.birectangular_perpBisector_lt_iff (hN : IsNeutralGeometry L d ang)
@@ -931,6 +995,7 @@ theorem IsNeutralGeometry.birectangular_perpBisector_lt_iff (hN : IsNeutralGeome
     (lt_trichotomy (d c b) (d d_pt e)).elim id fun h ↦ h.elim
       (fun heq ↦ by linarith [birectangular_perpBisector_eq_imp hN hbd hss hb hd_ang hg heq])
       (fun hgt ↦ by linarith [birectangular_perpBisector_gt_imp hN hbd hss hb hd_ang hg hgt])⟩
+
 /-- **Birectangular Perpendicular-Bisector Test (Equality)**: $d(c, b) = d(d_{\mathrm{pt}}, e)$
 iff $\mathrm{ang}(c, g, f) = \pi / 2$. -/
 theorem IsNeutralGeometry.birectangular_perpBisector_eq_iff (hN : IsNeutralGeometry L d ang)
@@ -943,6 +1008,7 @@ theorem IsNeutralGeometry.birectangular_perpBisector_eq_iff (hN : IsNeutralGeome
       (fun hlt ↦ by linarith [birectangular_perpBisector_lt_imp hN hbd hss hb hd_ang hg hlt])
       fun h ↦ h.elim id fun hgt ↦
         by linarith [birectangular_perpBisector_gt_imp hN hbd hss hb hd_ang hg hgt]⟩
+
 /-- **Birectangular Perpendicular-Bisector Test (Reverse Strict Inequality)**:
 $d(d_{\mathrm{pt}}, e) < d(c, b)$ iff $\pi / 2 < \mathrm{ang}(c, g, f)$. -/
 theorem IsNeutralGeometry.birectangular_perpBisector_gt_iff (hN : IsNeutralGeometry L d ang)
@@ -963,9 +1029,11 @@ variable {P : Type*} {L : Set (Set P)} {d : P → P → ℝ} {ang : P → P → 
 $\sup \{\mathrm{ang}(a, p, f) \mid a \in l \setminus \{f\}\}$. -/
 @[expose] noncomputable def angleOfParallelism (ang : P → P → P → ℝ) (l : Set P) (p f : P) : ℝ :=
   sSup {θ : ℝ | ∃ a ∈ l, a ≠ f ∧ θ = ang a p f}
+
 /-- Definitional unfolding of `BirkhoffGeometry.angleOfParallelism`. -/
 lemma angleOfParallelism_def (ang : P → P → P → ℝ) (l : Set P) (p f : P) :
     angleOfParallelism ang l p f = sSup {θ : ℝ | ∃ a ∈ l, a ≠ f ∧ θ = ang a p f} := rfl
+
 /-- Pullback of `BirkhoffGeometry.angleOfParallelism` along a bijection. -/
 theorem angleOfParallelism_comap {P₁ P₂ : Type*} (e : P₁ ≃ P₂) (ang₂ : P₂ → P₂ → P₂ → ℝ)
     (l : Set P₁) (p f : P₁) :
@@ -975,6 +1043,7 @@ theorem angleOfParallelism_comap {P₁ P₂ : Type*} (e : P₁ ≃ P₂) (ang₂
   simp only [Set.mem_ofPred_eq, comapAngle_apply]
   exact ⟨fun ⟨a, ha, haf, hθ⟩ ↦ ⟨e a, ⟨a, ha, rfl⟩, fun h ↦ haf (e.injective h), hθ⟩,
     fun ⟨_, ⟨a, ha, rfl⟩, haf, hθ⟩ ↦ ⟨a, ha, fun h ↦ haf (congrArg e h), hθ⟩⟩
+
 private lemma ang_lt_pi_div_two_of_mem_line (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {p a : P} (hp : p ∉ l) (ha : a ∈ l) (haf : a ≠ hN.perpFoot hl p) :
     0 < ang a p (hN.perpFoot hl p) ∧ ang a p (hN.perpFoot hl p) < Real.pi / 2 := by
@@ -987,6 +1056,7 @@ private lemma ang_lt_pi_div_two_of_mem_line (hN : IsNeutralGeometry L d ang) {l 
     ⟨mem_lt_l L p f, ne_perpFoot hN hl hp⟩ ⟨ha, haf⟩
   refine ⟨hG.ang_pos_of_not_areCollinear (fun h ↦ hnc h.perm₁₂), ?_⟩
   have hsum := hN.ang_add_ang_lt_pi hnc; rw [hG.ang_comm a f p] at hsum; linarith
+
 /-- In any neutral geometry, for $l \in L$ and $p \notin l$, the synthetic angle of parallelism is
 strictly positive. -/
 theorem IsNeutralGeometry.angleOfParallelism_pos (hN : IsNeutralGeometry L d ang) {l : Set P}
@@ -996,6 +1066,7 @@ theorem IsNeutralGeometry.angleOfParallelism_pos (hN : IsNeutralGeometry L d ang
   exact (ang_lt_pi_div_two_of_mem_line hN hl hp ha haf).1.trans_le (le_csSup
     ⟨Real.pi / 2, fun _ ⟨b, hb, hbf, hθ⟩ ↦
       hθ ▸ (ang_lt_pi_div_two_of_mem_line hN hl hp hb hbf).2.le⟩ ⟨a, ha, haf, rfl⟩)
+
 /-- In any neutral geometry, for $l \in L$ and $p \notin l$, the synthetic angle of parallelism is
 at most $\pi / 2$. -/
 theorem IsNeutralGeometry.angleOfParallelism_le_pi_div_two (hN : IsNeutralGeometry L d ang)
@@ -1004,6 +1075,7 @@ theorem IsNeutralGeometry.angleOfParallelism_le_pi_div_two (hN : IsNeutralGeomet
   set f := hN.perpFoot hl p; obtain ⟨a, ha, haf⟩ := exists_mem_line_sdiff hN.1.1.1 hl f
   exact csSup_le ⟨ang a p f, a, ha, haf, rfl⟩
     fun _ ⟨b, hb, hbf, hθ⟩ ↦ hθ ▸ (ang_lt_pi_div_two_of_mem_line hN hl hp hb hbf).2.le
+
 private lemma angleOfParallelism_lt_pi_div_two_of_not_playfair (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {p : P} (hp : p ∉ l) (hnot_playfair : ¬ SatisfiesPlayfair L) :
     angleOfParallelism ang l p (hN.perpFoot hl p) < Real.pi / 2 := by
@@ -1082,6 +1154,7 @@ private lemma angleOfParallelism_lt_pi_div_two_of_not_playfair (hN : IsNeutralGe
   have hsup_le : angleOfParallelism ang l p f ≤ ang q p f :=
     csSup_le ⟨ang a₀ p f, a₀, ha₀, ha₀f, rfl⟩ fun _ ⟨a, ha, haf, hθ⟩ ↦ hθ ▸ hbound a ha haf
   exact hsup_le.trans_lt hq_lt
+
 /-- **Characterization of Playfair's Postulate via the Angle of Parallelism**: in any neutral
 geometry, for $l \in L$ and $p \notin l$, `angleOfParallelism ang l p (hN.perpFoot hl p) = π / 2`
 if and only if Playfair's parallel postulate holds. -/
@@ -1209,10 +1282,12 @@ local notation "H₂" => TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))
 theorem mem_perpBisector_euclideanPlane_witness :
     ((0 : ℝ), (1 : ℝ)) ∈ perpBisector euclideanPlaneDist (-1, 0) (1, 0) := by
   rw [mem_perpBisector_iff, euclideanPlaneDist_apply, euclideanPlaneDist_apply]; congr 1; norm_num
+
 /-- Negative witness for `BirkhoffGeometry.perpBisector` on the Euclidean plane. -/
 theorem notMem_perpBisector_euclideanPlane_witness :
     ((1 : ℝ), (0 : ℝ)) ∉ perpBisector euclideanPlaneDist (-1, 0) (1, 0) := by
   rw [mem_perpBisector_iff, euclideanPlaneDist_apply, euclideanPlaneDist_apply]; norm_num
+
 /-- Concrete evaluation witness for `reflectLine` on the Euclidean plane. -/
 theorem reflectLine_euclideanPlane_witness :
     isNeutralGeometry_euclideanPlane.reflectLine xAxis_mem_euclideanPlaneLines (0, 1) = (0, -1) ∧
@@ -1227,6 +1302,7 @@ theorem reflectLine_euclideanPlane_witness :
   exact isNeutralGeometry_euclideanPlane.reflectLine_eq_of_metricBetween
     xAxis_mem_euclideanPlaneLines (by norm_num [Set.mem_ofPred_eq]) hfoot.symm hbtw
     (by rw [euclideanPlaneDist_apply, euclideanPlaneDist_apply]; congr 1; norm_num)
+
 /-- Concrete Euclidean witness for `BirkhoffGeometry.angleOfParallelism`. -/
 theorem angleOfParallelism_euclideanPlane_witness :
     angleOfParallelism euclideanPlaneAngle {p : ℝ × ℝ | p.2 = 0} (0, 1)
@@ -1235,6 +1311,7 @@ theorem angleOfParallelism_euclideanPlane_witness :
   (isNeutralGeometry_euclideanPlane.angleOfParallelism_eq_pi_div_two_iff
     xAxis_mem_euclideanPlaneLines (by norm_num [Set.mem_ofPred_eq])).mpr
     satisfiesPlayfair_euclideanPlane
+
 /-- Concrete hyperbolic witness for `BirkhoffGeometry.angleOfParallelism` on $\mathcal{H}^2$. -/
 theorem angleOfParallelism_hyperboloidPlane_witness :
     ∃ (l : Set H₂) (hl : l ∈ hyperboloidPlaneLines) (p : H₂), p ∉ l ∧

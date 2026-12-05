@@ -819,6 +819,7 @@ end AffineDirectionSet
 section Witnesses
 
 private abbrev GF4 := GaloisField 2 2
+
 private abbrev V2 := Fin 2 → GF4
 
 private noncomputable def stdEmbed : (Fin 2 → ZMod 2) →ₗ[ZMod 2] V2 where

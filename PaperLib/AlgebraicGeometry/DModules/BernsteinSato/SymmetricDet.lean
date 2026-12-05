@@ -59,9 +59,11 @@ section CholeskyGammaFunctional
 /-! ### Lower-triangular Cholesky coordinates and the algebraic Cholesky–Gamma functional -/
 
 private abbrev StrictLowerIdx (n : ℕ) := {p : Fin n × Fin n // p.2 < p.1}
+
 private abbrev LowerIdx (n : ℕ) := {p : Fin n × Fin n // p.2 ≤ p.1}
 
 private abbrev CholeskyMon (n : ℕ) := (Fin n → ℤ) × (StrictLowerIdx n → ℕ)
+
 private abbrev CholeskyAlg (K : Type*) [Field K] (n : ℕ) :=
   AddMonoidAlgebra (RatFunc K) (CholeskyMon n)
 

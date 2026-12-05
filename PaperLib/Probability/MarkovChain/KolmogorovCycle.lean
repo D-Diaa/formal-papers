@@ -175,8 +175,10 @@ theorem walkWeight_def (κ : Kernel S S) : ∀ γ : List S, κ.walkWeight γ =
 
 /-- The forward transition weight of the empty list is `1`. -/
 @[simp, grind =] theorem walkWeight_nil (κ : Kernel S S) : κ.walkWeight [] = 1 := rfl
+
 /-- The forward transition weight of a singleton walk `[x]` is `1`. -/
 @[simp, grind =] theorem walkWeight_singleton (κ : Kernel S S) (x : S) : κ.walkWeight [x] = 1 := rfl
+
 /-- Recursive step of `ProbabilityTheory.Kernel.walkWeight` on `x :: y :: rest`. -/
 @[simp, grind =] theorem walkWeight_cons_cons (κ : Kernel S S) (x y : S) (rest : List S) :
     κ.walkWeight (x :: y :: rest) = κ x {y} * κ.walkWeight (y :: rest) := rfl

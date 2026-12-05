@@ -195,8 +195,10 @@ private theorem fderiv_ux_split {α : Type*} [NormedAddCommGroup α] [NormedSpac
     map_add, map_smul, hA, hJ]; simp
 
 private abbrev p1F4 : F4 →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × (Fin 2 → ℝ))
+
 private abbrev p2F4 : F4 →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ (Fin 2 → ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × (Fin 2 → ℝ)))
+
 private abbrev p3F4 : F4 →L[ℝ] Fin 2 → ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ (Fin 2 → ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × (Fin 2 → ℝ)))
 
@@ -372,17 +374,23 @@ private def rot2DCLM (α : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
         Real.sin α * y 0 + Real.cos α * y 1]
       map_add' := fun a b ↦ by ext i; fin_cases i <;> simp <;> ring
       map_smul' := fun r a ↦ by ext i; fin_cases i <;> simp <;> ring }
+
 private theorem rot2DCLM_apply_zero (α : ℝ) (y : Fin 2 → ℝ) :
     rot2DCLM α y 0 = Real.cos α * y 0 - Real.sin α * y 1 := rfl
+
 private theorem rot2DCLM_apply_one (α : ℝ) (y : Fin 2 → ℝ) :
     rot2DCLM α y 1 = Real.sin α * y 0 + Real.cos α * y 1 := rfl
+
 private def rot90 (y : Fin 2 → ℝ) : Fin 2 → ℝ := ![-y 1, y 0]
+
 private theorem rot2DCLM_add (α β : ℝ) (y : Fin 2 → ℝ) :
     rot2DCLM α (rot2DCLM β y) = rot2DCLM (α + β) y := by
   ext i; fin_cases i <;>
     simp [rot2DCLM_apply_zero, rot2DCLM_apply_one, Real.cos_add, Real.sin_add] <;> ring
+
 private theorem rot2DCLM_zero (y : Fin 2 → ℝ) : rot2DCLM 0 y = y := by
   ext i; fin_cases i <;> simp [rot2DCLM_apply_zero, rot2DCLM_apply_one]
+
 private theorem rot2DCLM_norm_lt {α r : ℝ} {y : Fin 2 → ℝ}
     (hy : y ∈ Metric.ball (0 : Fin 2 → ℝ) r) :
     rot2DCLM α y ∈ Metric.ball (0 : Fin 2 → ℝ) (2 * r) := by
@@ -398,13 +406,16 @@ private theorem rot2DCLM_norm_lt {α r : ℝ} {y : Fin 2 → ℝ}
   · simp only [Fin.mk_one, rot2DCLM_apply_one, Real.norm_eq_abs]
     have := abs_add_le (Real.sin α * y 0) (Real.cos α * y 1); rw [abs_mul, abs_mul] at this
     nlinarith [Real.abs_cos_le_one α, Real.abs_sin_le_one α, abs_nonneg (y 0), abs_nonneg (y 1)]
+
 private theorem euclideanBilin2D_rot2DCLM (α : ℝ) (a b : Fin 2 → ℝ) :
     euclideanBilin2D (rot2DCLM α a) (rot2DCLM α b) = euclideanBilin2D a b := by
   simp only [euclideanBilin2D_apply, rot2DCLM_apply_zero, rot2DCLM_apply_one]
   linear_combination (a 0 * b 0 + a 1 * b 1) * Real.cos_sq_add_sin_sq α
+
 private theorem rot90_rot2DCLM (α : ℝ) (y : Fin 2 → ℝ) :
     rot90 (rot2DCLM α y) = rot2DCLM α (rot90 y) := by
   ext i; fin_cases i <;> simp [rot90, rot2DCLM_apply_zero, rot2DCLM_apply_one] <;> ring
+
 private theorem hasDerivAt_rot2DCLM (y : Fin 2 → ℝ) (α : ℝ) :
     HasDerivAt (fun t : ℝ ↦ rot2DCLM t y) (rot90 (rot2DCLM α y)) α := by
   rw [hasDerivAt_pi]; intro i; fin_cases i
@@ -416,6 +427,7 @@ private theorem hasDerivAt_rot2DCLM (y : Fin 2 → ℝ) (α : ℝ) :
       ((Real.hasDerivAt_cos α).mul_const (y 1)) using 1
     · ext t; exact rot2DCLM_apply_one t y
     · simp [rot90, rot2DCLM_apply_zero]; ring
+
 private theorem contDiffOn_rot2DCLM {s : Set ℝ} {θ : ℝ → ℝ} (hθ : ContDiffOn ℝ ∞ θ s) :
     ContDiffOn ℝ ∞ (fun p : ℝ × (Fin 2 → ℝ) ↦ rot2DCLM (θ p.1) p.2) (s ×ˢ Set.univ) := by
   have hθ1 : ContDiffOn ℝ ∞ (fun p : ℝ × (Fin 2 → ℝ) ↦ θ p.1) (s ×ˢ Set.univ) :=

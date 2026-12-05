@@ -50,12 +50,16 @@ theorem blockSlice_apply (v : EuclideanSpace ℝ (n × q)) (j : q) (i : n) :
 
 @[simp, grind =] theorem blockSlice_zero (j : q) :
     blockSlice (0 : EuclideanSpace ℝ (n × q)) j = 0 := by ext i; rfl
+
 @[simp, grind =] theorem blockSlice_neg (v : EuclideanSpace ℝ (n × q)) (j : q) :
     blockSlice (-v) j = -blockSlice v j := by ext i; rfl
+
 @[simp, grind =] theorem blockSlice_add (u v : EuclideanSpace ℝ (n × q)) (j : q) :
     blockSlice (u + v) j = blockSlice u j + blockSlice v j := by ext i; rfl
+
 @[simp, grind =] theorem blockSlice_sub (u v : EuclideanSpace ℝ (n × q)) (j : q) :
     blockSlice (u - v) j = blockSlice u j - blockSlice v j := by ext i; rfl
+
 @[simp, grind =] theorem blockSlice_smul (c : ℝ) (v : EuclideanSpace ℝ (n × q)) (j : q) :
     blockSlice (c • v) j = c • blockSlice v j := by ext i; rfl
 
@@ -74,8 +78,10 @@ theorem blockVec_def (f : q → EuclideanSpace ℝ n) :
 
 @[simp, grind =] theorem blockVec_apply (f : q → EuclideanSpace ℝ n) (i : n) (j : q) :
     blockVec f (i, j) = f j i := rfl
+
 @[simp, grind =] theorem blockSlice_blockVec (f : q → EuclideanSpace ℝ n) (j : q) :
     blockSlice (blockVec f) j = f j := by ext i; rfl
+
 @[simp, grind =] theorem blockVec_blockSlice (v : EuclideanSpace ℝ (n × q)) :
     blockVec (blockSlice v) = v := by ext ⟨i, j⟩; rfl
 

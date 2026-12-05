@@ -58,6 +58,7 @@ namespace PaperLib.AlgebraicGeometry.Arithmetic.Arakelov
   deg : ℕ
   /-- Underlying polynomial $F_Z(U^{(0)}, \dots, U^{(d)})$ in $(d + 1)(n + 1)$ variables. -/
   poly : MvPolynomial (Fin (d + 1) × Fin (n + 1)) K
+
 /-- Universal Plücker minor polynomial $\det(U^{(i)}_{s_j})$ at a `(d + 1)`-subset `s`. -/
 @[expose] noncomputable def pluckerPoly (K : Type*) [CommRing K] (n d : ℕ) (s : powersetCard (Fin (n
     + 1)) (d + 1)) : MvPolynomial (Fin (d + 1) × Fin (n + 1)) K := plucker (fun i k ↦ X (i, k)) s
@@ -65,36 +66,46 @@ namespace ChowForm
 /-- Scalar multiplication $c \cdot F$ on Chow forms, preserving cycle degree. -/
 @[expose] noncomputable def smul {K : Type*} [CommSemiring K] {n d : ℕ} (c : K)
     (F : ChowForm K n d) : ChowForm K n d := ⟨F.deg, C c * F.poly⟩
+
 /-- Sum of projective cycles $Z_1 + Z_2$ realized by multiplying Chow forms. -/
 @[expose] noncomputable def cycleAdd {K : Type*} [CommSemiring K] {n d : ℕ}
     (F₁ F₂ : ChowForm K n d) : ChowForm K n d := ⟨F₁.deg + F₂.deg, F₁.poly * F₂.poly⟩
+
 /-- Base-change of a Chow form along a ring homomorphism `φ : K →+* L`. -/
 @[expose] noncomputable def map {K L : Type*} [CommSemiring K] [CommSemiring L] {n d : ℕ}
     (φ : K →+* L) (F : ChowForm K n d) : ChowForm L n d := ⟨F.deg, MvPolynomial.map φ F.poly⟩
+
 /-- Evaluation of a Chow form at a `(d + 1)`-tuple of hyperplane covectors. -/
 @[expose] noncomputable def eval {K : Type*} [CommSemiring K] {n d : ℕ} (F : ChowForm K n d)
     (u : Fin (d + 1) → Fin (n + 1) → K) : K := MvPolynomial.eval (Function.uncurry u) F.poly
+
 /-- Chow form of a projective point $P = [x_0 : \dots : x_n] \in \mathbb{P}^n_K$ ($d = 0$). -/
 @[expose] noncomputable def ofPoint {K : Type*} [CommSemiring K] {n : ℕ}
     (x : Fin (n + 1) → K) : ChowForm K n 0 := ⟨1, ∑ k, C (x k) * X (0, k)⟩
+
 /-- Chow form of the projective `d`-plane spanned by `v : Fin (d + 1) → Fin (n + 1) → K`. -/
 @[expose] noncomputable def ofLinearSubspace {K : Type*} [CommRing K] {n d : ℕ}
     (v : Fin (d + 1) → Fin (n + 1) → K) : ChowForm K n d :=
   ⟨1, (Matrix.of (fun i k ↦ X (i, k)) * (Matrix.of (fun j k ↦ C (v j k))).transpose).det⟩
+
 /-- Chow form of the coordinate `d`-plane $\mathbb{P}^d \subset \mathbb{P}^n_K$ ($d \le n$). -/
 @[expose] noncomputable def coordSubspace (K : Type*) [CommRing K] (n d : ℕ) (hd : d ≤ n) :
     ChowForm K n d :=
   ofLinearSubspace fun i k ↦ if Fin.castLE (Nat.succ_le_succ hd) i = k then (1 : K) else 0
+
 /-- Multihomogeneity: `F.poly` is multihomogeneous of multidegree `(F.deg, ..., F.deg)`. -/
 @[expose] def IsMultihomogeneous {K : Type*} [CommSemiring K] {n d : ℕ} (F : ChowForm K n d) :
     Prop := MvPolynomial.IsMultiHomogeneous (fun _ : Fin (d + 1) ↦ F.deg) F.poly
+
 /-- Plücker factorization: `F.poly` pulls back a degree-`F.deg` homogeneous Plücker form. -/
 @[expose] def IsPluckerForm {K : Type*} [CommRing K] {n d : ℕ} (F : ChowForm K n d) : Prop :=
   ∃ G : MvPolynomial (powersetCard (Fin (n + 1)) (d + 1)) K,
     IsHomogeneous G F.deg ∧ F.poly = aeval (pluckerPoly K n d) G
+
 /-- Nondegenerate projective Chow form predicate: nonzero and Plücker-factoring. -/
 @[expose] def IsProjectiveChowForm {K : Type*} [CommRing K] {n d : ℕ} (F : ChowForm K n d) :
     Prop := F.poly ≠ 0 ∧ F.IsPluckerForm
+
 /-- Cauchy–Binet Plücker expansion and evaluation identities for linear subspaces and points. -/
 theorem ofLinearSubspace_basic {K : Type*} [CommRing K] {n d : ℕ} (hd : d ≤ n) (v u : Fin (d + 1) →
     Fin (n + 1) → K) (x : Fin (n + 1) → K) : (ofLinearSubspace v).poly = (∑ s : powersetCard (Fin (n
@@ -109,11 +120,13 @@ theorem ofLinearSubspace_basic {K : Type*} [CommRing K] {n d : ℕ} (hd : d ≤ 
              exact Finset.sum_congr rfl fun s _ ↦ by rw [plucker_map C v s, mul_comm, pluckerPoly],
     hev v, ChowForm.ext rfl (by simp [ofLinearSubspace, ofPoint, Matrix.mul_apply, mul_comm]),
     by rw [coordSubspace, hev]; congr 1; ext i j; simp [Matrix.mul_apply]⟩
+
 private lemma eval_ofLinearSubspace_indicator {K : Type*} [CommRing K] {n d : ℕ} (v : Fin (d + 1) →
     Fin (n + 1) → K) (s : powersetCard (Fin (n + 1)) (d + 1)) : (ofLinearSubspace v).eval (fun i k ↦
     if k = powersetCard.ofFinEmbEquiv.symm s i then (1 : K) else 0) = plucker v s := by
   rw [ofLinearSubspace, eval, RingHom.map_det, plucker_apply, ← Matrix.det_transpose]
   congr 1; ext i j; simp [Matrix.mul_apply, Function.uncurry]
+
 /-- Every Plücker Chow form is multihomogeneous of multidegree `(F.deg, ..., F.deg)` and homogeneous
 of total degree `(d + 1) * F.deg`. -/
 theorem isMultihomogeneous_of_isPluckerForm {K : Type*} [CommRing K] {n d : ℕ} {F : ChowForm K n d}
@@ -138,6 +151,7 @@ theorem isMultihomogeneous_of_isPluckerForm {K : Type*} [CommRing K] {n d : ℕ}
     exact (hd ▸ MvPolynomial.IsMultiHomogeneous.prod β.support _ (fun s ↦ β s • fun _ ↦ 1)
       fun s _ ↦ (hpl s).pow (β s)).C_mul (G.coeff β)
   exact ⟨hmh, by simpa [Finset.sum_const, smul_eq_mul] using hmh.isHomogeneous⟩
+
 /-- Projective Chow form criteria over a domain for linear subspaces, points, and $\mathbb{P}^d$. -/
 theorem isProjectiveChowForm_linear_iff {K : Type*} [CommRing K] [IsDomain K] {n d : ℕ} (hd : d ≤ n)
     (v : Fin (d + 1) → Fin (n + 1) → K) (x : Fin (n + 1) → K) :
@@ -171,6 +185,7 @@ section NonArchimedean
 variable {K : Type*} [Field K] [NumberField K] {n d : ℕ}
 private noncomputable def supAbv {σ R : Type*} [CommRing R] (v : AbsoluteValue R ℝ) (P :
     MvPolynomial σ R) : ℝ := ((P.support.sup fun α ↦ (⟨v (P.coeff α), v.nonneg _⟩ : ℝ≥0) : ℝ≥0) : ℝ)
+
 private lemma supAbv_spec {σ R : Type*} [CommRing R] (v : AbsoluteValue R ℝ)
     (P : MvPolynomial σ R) : 0 ≤ supAbv v P ∧ (∀ α, v (P.coeff α) ≤ supAbv v P) ∧
     ∀ M, 0 ≤ M → (supAbv v P ≤ M ↔ ∀ α, v (P.coeff α) ≤ M) := by
@@ -181,18 +196,23 @@ private lemma supAbv_spec {σ R : Type*} [CommRing R] (v : AbsoluteValue R ℝ)
   exact ⟨NNReal.coe_nonneg _, hle, fun M hM ↦ ⟨fun h α ↦ (hle α).trans h, fun h ↦ by
     rw [supAbv]; exact_mod_cast (Finset.sup_le fun α _ ↦ Subtype.mk_le_mk.mpr (h α) :
       _ ≤ (⟨M, hM⟩ : ℝ≥0))⟩⟩
+
 /-- Non-archimedean Gauss (coefficient supremum) norm $\|F\|_v = \max_\alpha |c_\alpha|_v$. -/
 @[expose] noncomputable def finitePlaceNorm (v : FinitePlace K) (F : ChowForm K n d) : ℝ :=
   ((F.poly.support.sup (fun α ↦ (⟨v (F.poly.coeff α), v.1.nonneg _⟩ : ℝ≥0)) : ℝ≥0) : ℝ)
+
 /-- Integrality over $\mathcal{O}_K$: every coefficient of `F.poly` lies in $\mathcal{O}_K$. -/
 @[expose] def IsIntegral (F : ChowForm K n d) : Prop :=
   ∀ α, F.poly.coeff α ∈ range (algebraMap (𝓞 K) K)
+
 /-- Unit-content predicate: `F.finitePlaceNorm v = 1` at every finite place `v` of `K`. -/
 @[expose] def IsUnitContent (F : ChowForm K n d) : Prop :=
   ∀ v : FinitePlace K, F.finitePlaceNorm v = 1
+
 /-- Content ideal of an integral Chow form in $\mathcal{O}_K$. -/
 @[expose] noncomputable def contentIdeal (F : ChowForm K n d) (hF : F.IsIntegral) : Ideal (𝓞 K) :=
   Ideal.span ((F.poly.support : Set ((Fin (d + 1) × Fin (n + 1)) →₀ ℕ)).image fun α ↦ (hF α).choose)
+
 private lemma fpn_eq_coeff_and_iSup (v : FinitePlace K) {F : ChowForm K n d} (hF : F.poly ≠ 0) :
     (∃ α ∈ F.poly.support, F.finitePlaceNorm v = v (F.poly.coeff α)) ∧
     F.finitePlaceNorm v = ⨆ α : F.poly.support, v (F.poly.coeff α.1) := by
@@ -202,6 +222,7 @@ private lemma fpn_eq_coeff_and_iSup (v : FinitePlace K) {F : ChowForm K n d} (hF
   have _ : Nonempty F.poly.support := ⟨⟨α, hα⟩⟩
   exact ⟨⟨α, hα, heq⟩, le_antisymm (heq ▸ le_ciSup (f := fun β : F.poly.support ↦ v (F.poly.coeff
     β.1)) (finite_range _).bddAbove ⟨α, hα⟩) (ciSup_le fun β ↦ (supAbv_spec v.1 F.poly).2.1 β.1)⟩
+
 /-- Fundamental properties of `finitePlaceNorm`: nonnegativity, coefficient bound, supremum
 characterization, strict positivity, scaling covariance, and finite multiplicative support. -/
 theorem finitePlaceNorm_basic (v : FinitePlace K) (c : K) (F : ChowForm K n d) (α : (Fin (d + 1) ×
@@ -225,11 +246,13 @@ theorem finitePlaceNorm_basic (v : FinitePlace K) (c : K) (F : ChowForm K n d) (
       FinitePlace.hasFiniteMulSupport_iSup (y := fun β : F.poly.support ↦ F.poly.coeff β.1)
         fun h0 ↦ let ⟨β, hβ⟩ := support_nonempty.mpr hF
           mem_support_iff.mp hβ (congrFun h0 ⟨β, hβ⟩)⟩
+
 private noncomputable def comapAbv {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S)
     (v : AbsoluteValue S ℝ) : AbsoluteValue R ℝ :=
   ⟨⟨fun x ↦ v (e x), fun _ _ ↦ by rw [map_mul, map_mul]⟩, fun _ ↦ v.nonneg _,
     fun _ ↦ v.eq_zero.trans (map_eq_zero_iff e e.injective),
     fun _ _ ↦ by dsimp; rw [map_add]; exact v.add_le _ _⟩
+
 private noncomputable def mvGaussAbv {R : Type*} [CommRing R] (v : AbsoluteValue R ℝ)
     (hna : IsNonarchimedean v) : ∀ N : ℕ, { w : AbsoluteValue (MvPolynomial (Fin N) R) ℝ //
       IsNonarchimedean w ∧ ∀ P, w P = supAbv v P }
@@ -258,6 +281,7 @@ private noncomputable def mvGaussAbv {R : Type*} [CommRing R] (v : AbsoluteValue
          change v (P.coeff α) ≤ (e P).gaussNorm ih.1 1
          exact (hc ▸ ih.2.2 ((e P).coeff (α 0)) ▸ (supAbv_spec v _).2.1 α.tail).trans
            (by simpa using Polynomial.le_gaussNorm ih.1 (e P) zero_le_one (α 0)))⟩
+
 /-- **Multivariate Gauss's Lemma**: `(F₁.cycleAdd F₂).finitePlaceNorm v = F₁.finitePlaceNorm v *
 F₂.finitePlaceNorm v` at every finite place `v`. -/
 theorem finitePlaceNorm_cycleAdd (v : FinitePlace K) (F₁ F₂ : ChowForm K n d) :
@@ -273,6 +297,7 @@ theorem finitePlaceNorm_cycleAdd (v : FinitePlace K) (F₁ F₂ : ChowForm K n d
             coeff_rename_mapDomain e e.injective F.poly (β.mapDomain e.symm)) ▸
           (supAbv_spec v.1 F.poly).2.1 _)
   rw [heq, heq, heq, cycleAdd, map_mul, map_mul]
+
 /-- Local-to-global integrality criterion: `F` is integral iff `F.finitePlaceNorm v ≤ 1`. -/
 theorem isIntegral_iff_forall_finitePlaceNorm_le_one (F : ChowForm K n d) :
     F.IsIntegral ↔ ∀ v : FinitePlace K, F.finitePlaceNorm v ≤ 1 :=
@@ -281,6 +306,7 @@ theorem isIntegral_iff_forall_finitePlaceNorm_le_one (F : ChowForm K n d) :
     fun hv α ↦ HeightOneSpectrum.mem_integers_of_valuation_le_one K _ fun p ↦
       (FinitePlace.mk_apply_le_one_iff p (F.poly.coeff α)).mp
         ((finitePlaceNorm_basic (FinitePlace.mk p) 1 F α le_rfl).2.1.trans (hv (FinitePlace.mk p)))⟩
+
 private lemma finprod_finitePlaceNorm_eq_inv_absNorm {F : ChowForm K n d} (hF : F.IsIntegral)
     (hne : F.poly ≠ 0) :
     (∏ᶠ v : FinitePlace K, F.finitePlaceNorm v) = ((F.contentIdeal hF).absNorm : ℝ)⁻¹ := by
@@ -295,6 +321,7 @@ private lemma finprod_finitePlaceNorm_eq_inv_absNorm {F : ChowForm K n d} (hF : 
     fun v ↦ by rw [(fpn_eq_coeff_and_iSup v hne).2]; congr 1; ext α
                rw [RingOfIntegers.coe_eq_algebraMap, (hF α.1).choose_spec]] at hprod
   exact eq_inv_of_mul_eq_one_right hprod
+
 /-- Exact finite-place Gauss norm of `ofLinearSubspace v`: equals `⨆ s, w (plucker v s)`. -/
 theorem finitePlaceNorm_ofLinearSubspace (w : FinitePlace K) (v : Fin (d + 1) → Fin (n + 1) → K) :
     (ofLinearSubspace v).finitePlaceNorm w =
@@ -331,6 +358,7 @@ theorem finitePlaceNorm_ofLinearSubspace (w : FinitePlace K) (v : Fin (d + 1) �
         rwa [Finset.prod_eq_one (fun p _ ↦ by
           change max (w (if p.2 = powersetCard.ofFinEmbEquiv.symm s p.1 then (1 : K) else 0)) 1 ^ _
             = 1; split_ifs <;> simp), mul_one] at hev)
+
 /-- **Existence of Primitive Integral Models over $\mathcal{O}_K$**: every nonzero Chow form `F`
 admits a nonzero integral scaling `G = F.smul c` preserving `IsPluckerForm`, maximizing $\prod_v
 \|G\|_v \le 1$, and having unit content $\|G\|_v = 1$ whenever $\mathcal{O}_K$ is a PID. -/
@@ -402,9 +430,13 @@ end ChowForm
 /-! ### Section 3: Stiefel Norm and Archimedean Spherical Mahler–Stiefel Integrals -/
 section Archimedean
 private abbrev Eℂ (n : ℕ) := EuclideanSpace ℂ (Fin (n + 1))
+
 private noncomputable abbrev Sℂ (n : ℕ) := sphere (0 : Eℂ n) 1
+
 private noncomputable abbrev μS (n : ℕ) := uniformSphereMeasure (Eℂ n)
+
 private noncomputable abbrev ιM := exteriorPower.ιMulti ℂ
+
 private lemma mp_int {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α}
     {ν : Measure β} {f : α → β} {g : β → ℝ} (hf : MeasurePreserving f μ ν) (hg : Integrable g ν) :
     Integrable (fun x ↦ g (f x)) μ ∧ ∫ x, g (f x) ∂μ = ∫ y, g y ∂ν :=
@@ -412,16 +444,20 @@ private lemma mp_int {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {
   ⟨show Integrable (g ∘ f) μ from
       (integrable_map_measure hm hf.measurable.aemeasurable).mp (hf.map_eq.symm ▸ hg),
     by rw [← hf.map_eq, integral_map hf.measurable.aemeasurable hm]⟩
+
 private lemma mp_pi_sphere {n d : ℕ} (f : Fin (d + 1) → Eℂ n ≃ₗᵢ[ℝ] Eℂ n) :
     MeasurePreserving (fun (u : Fin (d + 1) → Sℂ n) i ↦ (⟨f i (u i).1, by simp⟩ : Sℂ n))
       (Measure.pi fun _ ↦ μS n) (Measure.pi fun _ ↦ μS n) :=
   measurePreserving_pi _ _ fun i ↦ ⟨(by fun_prop), LinearIsometryEquiv.map_uniformSphereMeasure _⟩
+
 private lemma int_const_prob {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsProbabilityMeasure μ] (c : ℝ) : ∫ _ : α, c ∂μ = c := by simp [integral_const]
+
 private lemma prod_null_of_ae_slice {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} [SFinite μ] [SFinite ν] {S : Set (α × β)}
     (hS : MeasurableSet S) (h : ∀ᵐ b ∂ν, μ ((fun a ↦ (a, b)) ⁻¹' S) = 0) : (μ.prod ν) S = 0 := by
   rwa [Measure.prod_apply_symm hS, lintegral_eq_zero_iff (measurable_measure_prodMk_right hS)]
+
 private lemma tonelli_prod_integrable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ :
     Measure α} {ν : Measure β} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {g : α × β → ℝ} {h
     B : β → ℝ} (hgm : Measurable g) (hgn : ∀ q, 0 ≤ g q) (hB : Integrable B ν) (hslice : ∀ᵐ b ∂ν,
@@ -438,6 +474,7 @@ private lemma tonelli_prod_integrable {α β : Type*} [MeasurableSpace α] [Meas
         (eNorm_eq_ofReal_abs _).symm⟩
   exact ⟨hgi, hgi.swap.integral_prod_left.congr (hslice.mono fun _ h ↦ h.2),
     (integral_prod_symm g hgi).trans (integral_congr_ae (hslice.mono fun _ h ↦ h.2))⟩
+
 private lemma starProj_eq_of_mem_sub {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] {K : Submodule 𝕜 E} [K.HasOrthogonalProjection] {x y : E}
     (hy : y ∈ K) (horth : x - y ∈ Kᗮ) : K.starProjection x = y := by
@@ -445,9 +482,11 @@ private lemma starProj_eq_of_mem_sub {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCo
     horth ▸ K.starProjection_add_starProjection_orthogonal (x - y)).trans (zero_add _).symm)
   have h1 := congrArg K.starProjection (sub_add_cancel x y)
   rw [map_add, hz, zero_add, starProjection_eq_self_iff.mpr hy] at h1; exact h1.symm
+
 /-- Canonical Stiefel / Hermitian exterior norm on $\bigwedge^{d+1}\mathbb{C}^{n+1}$. -/
 @[expose] noncomputable def stiefelNorm (n d : ℕ)
     (ω : ⋀[ℂ]^(d + 1) (EuclideanSpace ℂ (Fin (n + 1)))) : ℝ := ‖ω‖
+
 /-- Fundamental properties of `stiefelNorm`: nonnegativity, faithfulness, homogeneity, Gram
 determinant identity, Hadamard inequality, unitary invariance, and Plücker Parseval identity. -/
 theorem stiefelNorm_basic (n d : ℕ) (ω : ⋀[ℂ]^(d + 1) (EuclideanSpace ℂ (Fin (n + 1)))) (c : ℂ) (v :
@@ -466,6 +505,7 @@ theorem stiefelNorm_basic (n d : ℕ) (ω : ⋀[ℂ]^(d + 1) (EuclideanSpace ℂ
       change ‖ιM (d + 1) fun j ↦ WithLp.toLp 2 (v j)‖ =
         √((Matrix.gram ℂ (fun j ↦ WithLp.toLp 2 (v j))).det.re)
       rw [← exteriorPower.norm_ιMulti_sq_complex, sqrt_sq (norm_nonneg _)]⟩
+
 private lemma integrableOn_beta_log (m k : ℕ) :
     IntegrableOn (fun t : ℝ ↦ t ^ m * (1 - t) ^ k * log t) (Ioo 0 1) volume := by
   refine ((intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp
@@ -476,6 +516,7 @@ private lemma integrableOn_beta_log (m k : ℕ) :
   exact mul_le_of_le_one_left (abs_nonneg _) (by
     nlinarith [pow_le_one₀ ht.1.le ht.2.le (n := m),
       pow_le_one₀ (sub_nonneg.mpr ht.2.le) (by linarith [ht.1]) (n := k)])
+
 private lemma integral_pow_one_sub_log : ∀ (k m : ℕ), ∫ t in Ioo (0 : ℝ) 1, t ^ m * (1 - t) ^ k *
     log t = beta ((m + 1 : ℕ) : ℝ) ((k + 1 : ℕ) : ℝ) * (harmonicReal m - harmonicReal (m + k + 1))
   | 0, m => by
@@ -512,6 +553,7 @@ private lemma integral_pow_one_sub_log : ∀ (k m : ℕ), ∫ t in Ioo (0 : ℝ)
       show m + (k + 1) + 1 = (m + k + 1) + 1 by omega, harmonicReal_succ (m + k + 1),
       show ((m + k + 1 + 1 : ℕ) : ℝ) = a + b by simp only [a, b]; push_cast; ring]
     field_simp [show a ≠ 0 by positivity, show a + b ≠ 0 by positivity]; ring
+
 private lemma complexSphere_proj_log_stats {n m : ℕ} (E : Submodule ℂ (Eℂ n)) (hE : finrank ℂ E = m)
     (hm : 1 ≤ m) : (∀ᵐ u : Sℂ n ∂μS n, E.starProjection u.1 ≠ 0) ∧ Integrable (fun u : Sℂ n ↦ log
     ‖E.starProjection u.1‖) (μS n) ∧ ∫ u : Sℂ n, log ‖E.starProjection u.1‖ ∂μS n = -((1 / 2 : ℝ) *
@@ -586,6 +628,7 @@ private lemma complexSphere_proj_log_stats {n m : ℕ} (E : Submodule ℂ (Eℂ 
         measurableSet_Ioo fun _ _ ↦ by simp [a, b, rpow_natCast],
       integral_pow_one_sub_log q p, show p + q + 1 = n by omega]
     field_simp [(beta_pos ha hb).ne']; ring
+
 private lemma complexSphere_coord_log_stats (n : ℕ) (k : Fin (n + 1)) :
     (∀ᵐ u : Sℂ n ∂μS n, u.1 k ≠ 0) ∧ Integrable (fun u : Sℂ n ↦ log ‖u.1 k‖) (μS n) ∧
       ∫ u : Sℂ n, log ‖u.1 k‖ ∂μS n = -((1 / 2 : ℝ) * harmonicReal n) := by
@@ -597,11 +640,14 @@ private lemma complexSphere_coord_log_stats (n : ℕ) (k : Fin (n + 1)) :
     (finrank_span_singleton fun h ↦ by rw [h, norm_zero] at hek; norm_num at hek) le_rfl
   exact ⟨hae.mono fun u hu h0 ↦ hu (norm_eq_zero.mp (by rw [hp, h0, norm_zero])),
     by simpa [hp] using hint, by simpa [hp, harmonicReal_zero] using hval⟩
+
 /-! #### Part 3C: Lex-Leading Mahler Bound, Torus Averaging, and Spherical Mahler Integral -/
+
 private noncomputable def lexMaxFin : ∀ {N : ℕ}, Finset (Fin N →₀ ℕ) → (Fin N →₀ ℕ)
   | 0, _ => 0
   | _ + 1, s => let k := s.sup fun α ↦ α 0
     Finsupp.cons k (lexMaxFin ((s.filter fun α ↦ α 0 = k).image Finsupp.tail))
+
 private lemma lexMaxFin_spec : ∀ {N : ℕ} (P : MvPolynomial (Fin N) ℂ), P ≠ 0 →
     lexMaxFin P.support ∈ P.support ∧ log ‖P.coeff (lexMaxFin P.support)‖ ≤ P.logMahlerMeasure
   | 0, P, hP => by
@@ -637,9 +683,11 @@ private lemma lexMaxFin_spec : ∀ {N : ℕ} (P : MvPolynomial (Fin N) ℂ), P �
              (Polynomial.le_natDegree_of_ne_zero (hqk ▸ hθ')), hqk]
          rw [Polynomial.logMahlerMeasure_eq_log_MahlerMeasure]
          exact log_le_log (norm_pos_iff.mpr hθ') (hql ▸ Polynomial.leadingCoeff_le_mahlerMeasure q)⟩
+
 private noncomputable def lexMaxSupport {n d : ℕ}
     (s : Finset ((Fin (d + 1) × Fin (n + 1)) →₀ ℕ)) : (Fin (d + 1) × Fin (n + 1)) →₀ ℕ :=
   (lexMaxFin (s.image (Finsupp.mapDomain finProdFinEquiv))).mapDomain finProdFinEquiv.symm
+
 private lemma lexMaxSupport_spec {n d : ℕ} (P : MvPolynomial (Fin (d + 1) × Fin (n + 1)) ℂ)
     (hP : P ≠ 0) : lexMaxSupport P.support ∈ P.support ∧
       log ‖P.coeff (lexMaxSupport P.support)‖ ≤ P.logMahlerMeasure := by
@@ -657,25 +705,32 @@ private lemma lexMaxSupport_spec {n d : ℕ} (P : MvPolynomial (Fin (d + 1) × F
     ((map_ne_zero_iff _ (rename_injective _ e.injective)).mpr hP)
   exact ⟨mem_support_iff.mpr (hc ▸ mem_support_iff.mp hmem),
     by rw [← logMahlerMeasure_renameEquiv e P, ← hc]; exact hle⟩
+
 /-- Product probability measure $\sigma_n^{\otimes(d+1)}$ on $(S^{2n+1})^{d+1}$. -/
 @[expose] noncomputable def chowSphereMeasure (n d : ℕ) :
     Measure (Fin (d + 1) → Metric.sphere (0 : EuclideanSpace ℂ (Fin (n + 1))) 1) :=
   Measure.pi fun _ ↦ uniformSphereMeasure (EuclideanSpace ℂ (Fin (n + 1)))
+
 private instance instIsProbabilityMeasure_chowSphereMeasure (n d : ℕ) :
     IsProbabilityMeasure (chowSphereMeasure n d) := by unfold chowSphereMeasure; infer_instance
+
 /-- Evaluation of a complex Chow form on $(S^{2n+1})^{d+1}$. -/
 @[expose] noncomputable def ChowForm.chowSphereEval {n d : ℕ} (F : ChowForm ℂ n d) (u : Fin (d + 1)
     → Metric.sphere (0 : EuclideanSpace ℂ (Fin (n + 1))) 1) : ℂ := F.eval fun i k ↦ (u i).1 k
+
 /-- Archimedean spherical Mahler integral $\int_{(S^{2n+1})^{d+1}} \log|F(u)|\,d\sigma_n$. -/
 @[expose] noncomputable def ChowForm.sphericalMahlerLog {n d : ℕ} (F : ChowForm ℂ n d) : ℝ :=
   ∫ u, log ‖F.chowSphereEval u‖ ∂chowSphereMeasure n d
+
 /-- Local archimedean Fubini–Study height $m_{\mathrm{sph}}(F) + D\frac{d+1}{2}H_n$. -/
 @[expose] noncomputable def ChowForm.localArchFubiniStudyHeight {n d : ℕ} (F : ChowForm ℂ n d) :
     ℝ := F.sphericalMahlerLog + (F.deg : ℝ) * (((d + 1 : ℕ) : ℝ) / 2) * harmonicReal n
+
 private lemma fourier_mul_neg (t : AddCircle (1 : ℝ)) :
     (fourier 1 t : ℂ) * (fourier 1 (-t) : ℂ) = 1 := by
   rw [fourier_apply, fourier_apply, one_zsmul, one_zsmul, ← Circle.coe_mul, ← toCircle_add,
     add_neg_cancel, toCircle_zero, Circle.coe_one]
+
 private noncomputable def rowRot {n d : ℕ} (θ : UnitAddTorus (Fin (d + 1) × Fin (n + 1)))
     (i : Fin (d + 1)) : Eℂ n ≃ₗᵢ[ℝ] Eℂ n :=
   ⟨⟨⟨⟨fun z ↦ WithLp.toLp 2 fun k ↦ (fourier 1 (θ (i, k)) : ℂ) * z k,
@@ -687,6 +742,7 @@ private noncomputable def rowRot {n d : ℕ} (θ : UnitAddTorus (Fin (d + 1) × 
                rw [← mul_assoc, fourier_mul_neg, one_mul]⟩,
     fun _ ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
       simp [EuclideanSpace.norm_sq_eq, fourier_apply]⟩
+
 private lemma torus_averaging_chowSphere {n d : ℕ} (F : ChowForm ℂ n d) (hF : F.poly ≠ 0) : (∀ᵐ u
     ∂chowSphereMeasure n d, F.chowSphereEval u ≠ 0) ∧ Integrable (fun u ↦ log ‖F.chowSphereEval u‖)
     (chowSphereMeasure n d) ∧ log ‖F.poly.coeff (lexMaxSupport F.poly.support)‖ + (∑ p : Fin (d + 1)
@@ -864,6 +920,7 @@ private lemma norm_ιMulti_cons_eq {m k : ℕ} (w : EuclideanSpace ℂ (Fin m))
     simp only [Fin.val_zero, pow_zero, one_mul, hr0 0, ↓reduceIte, Fin.succAbove_zero]; congr 2
   change G.det.re = ‖wP‖ ^ 2 * (Matrix.gram ℂ v).det.re
   rw [hd, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+
 private lemma starProjection_inf_orthogonal {n : ℕ} {S W : Submodule ℂ (Eℂ n)} (hSW : S ≤ W)
     (x : Eℂ n) : Sᗮ.starProjection (W.starProjection x) = (W ⊓ Sᗮ).starProjection x := by
   have hy := eq_sub_of_add_eq' (S.starProjection_add_starProjection_orthogonal (W.starProjection x))
@@ -874,6 +931,7 @@ private lemma starProjection_inf_orthogonal {n : ℕ} {S W : Submodule ℂ (Eℂ
       (x - W.starProjection x) + S.starProjection (W.starProjection x) by abel, inner_add_right,
     inner_right_of_mem_orthogonal hz.1 (sub_starProjection_mem_orthogonal x),
     inner_left_of_mem_orthogonal (starProjection_apply_mem S _) hz.2, add_zero]
+
 private lemma linearIndependent_of_ιMulti_ne_zero {m k : ℕ} {u : Fin k → EuclideanSpace ℂ (Fin m)}
     (hu : ιM k u ≠ 0) : LinearIndependent ℂ u :=
   ((plucker_ne_zero_iff (fun i j ↦ u i j)).mp fun h0 ↦ norm_ne_zero_iff.mpr hu <| by
@@ -881,6 +939,7 @@ private lemma linearIndependent_of_ιMulti_ne_zero {m k : ℕ} {u : Fin k → Eu
     change ‖ιM k u‖ ^ 2 = RCLike.re (Matrix.gram ℂ fun i ↦ WithLp.toLp 2 fun j ↦ u i j).det at h
     rw [← sum_norm_plucker_sq_eq_re_det_gram (fun i j ↦ u i j)] at h; simpa [h0] using h).map'
     (EuclideanSpace.equiv (Fin m) ℂ).symm.toLinearMap (LinearEquiv.ker _)
+
 private lemma integral_log_norm_ιMulti_proj {n d : ℕ} (W : Submodule ℂ (Eℂ n)) (hW : finrank ℂ W = d
     + 1) : ∀ k : ℕ, k ≤ d + 1 → Integrable (fun u : Fin k → Sℂ n ↦ log ‖ιM k (fun i ↦
     W.starProjection (u i).1)‖) (Measure.pi fun _ : Fin k ↦ μS n) ∧ (∀ᵐ u ∂(Measure.pi fun _ : Fin k
@@ -975,11 +1034,13 @@ private lemma integral_log_norm_ιMulti_proj {n d : ℕ} (W : Submodule ℂ (E�
         simp only [f, e.apply_symm_apply])).symm.trans hpull.2).trans hpeq
     rw [integral_add (integrable_const _) ih_neg, int_const_prob, integral_neg, ih_v] at hneq
     rw [Finset.sum_range_succ, mul_add]; dsimp only [Ck] at hneq; linarith
+
 private noncomputable def conjEquiv (n : ℕ) : Eℂ n ≃ₗᵢ[ℝ] Eℂ n :=
   ⟨⟨⟨⟨fun z ↦ WithLp.toLp 2 fun r ↦ conj (z r), fun _ _ ↦ by ext r; simp⟩,
     fun _ _ ↦ by ext r; simp [Complex.real_smul]⟩,
     fun z ↦ WithLp.toLp 2 fun r ↦ conj (z r), fun _ ↦ by ext r; simp, fun _ ↦ by ext r; simp⟩,
     fun z ↦ (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by simp [EuclideanSpace.norm_sq_eq]⟩
+
 /-- Exact archimedean height of $L = \mathrm{span}(v) \subset \mathbb{P}^n_{\mathbb{C}}$:
 $h_{\mathrm{FS},\infty}(L) = \log \|v_0 \wedge \cdots \wedge v_d\| + \beta_{\mathrm{BGS}}(d)$. -/
 theorem localArchFubiniStudyHeight_ofLinearSubspace {n d : ℕ} (v : Fin (d + 1) → Fin (n + 1) → ℂ)
@@ -1047,10 +1108,12 @@ section Adelic
 @[expose] noncomputable def fubiniStudyChowHeight {K : Type*} [Field K] [NumberField K] {n d : ℕ} (F
     : ChowForm K n d) : ℝ := ((finrank ℚ K : ℝ)⁻¹) * ((∑ w : InfinitePlace K, (w.mult : ℝ) * (F.map
     w.embedding).localArchFubiniStudyHeight) + ∑ᶠ v : FinitePlace K, log (F.finitePlaceNorm v))
+
 private lemma log_finprod_eq_finsum {ι : Type*} {f : ι → ℝ} (hf : Function.HasFiniteMulSupport f)
     (hp : ∀ i, 0 < f i) : log (∏ᶠ i, f i) = ∑ᶠ i, log (f i) := by
   rw [finprod_eq_prod _ hf, finsum_eq_sum_of_support_subset _ (fun _ hi ↦ hf.mem_toFinset.mpr
     fun h1 ↦ hi (by simp [h1])), log_prod fun i _ ↦ (hp i).ne']
+
 private lemma log_product_formula {K : Type*} [Field K] [NumberField K] {c : K} (hc : c ≠ 0) :
     (∑ w : InfinitePlace K, (w.mult : ℝ) * log ‖w.embedding c‖) +
       ∑ᶠ v : FinitePlace K, log (v c) = 0 := by
@@ -1059,6 +1122,7 @@ private lemma log_product_formula {K : Type*} [Field K] [NumberField K] {c : K} 
       (by rw [finprod_eq_prod _ hfs]; exact (Finset.prod_pos fun v _ ↦ v.1.pos hc).ne'),
     log_prod fun w _ ↦ (pow_pos (w.1.pos hc) _).ne', log_finprod_eq_finsum hfs (fun v ↦ v.1.pos hc),
     log_one] at hpf; simpa [log_pow, InfinitePlace.norm_embedding_eq] using hpf
+
 private lemma map_emb_ne_zero {K : Type*} [Field K] {n d : ℕ} (w : InfinitePlace K)
     {F : ChowForm K n d} (hF : F.poly ≠ 0) : (F.map w.embedding).poly ≠ 0 :=
   fun h0 ↦ hF <| map_injective _ w.embedding.injective (by simpa [map] using h0)
@@ -1067,6 +1131,7 @@ private lemma hasFinSupp_log_fpn {F : ChowForm K n d} (hF : F.poly ≠ 0) :
     Function.HasFiniteSupport (fun v : FinitePlace K ↦ log (F.finitePlaceNorm v)) :=
   ((finitePlaceNorm_basic (Classical.arbitrary _) 1 F 0 le_rfl).2.2.2.2.2 hF).subset
     fun _ hv h1 ↦ hv (by simp [h1])
+
 /-- **Product-Formula Scale Invariance**: `h_FS(c • F) = h_FS(F)` for `c ≠ 0`, `F.poly ≠ 0`. -/
 theorem fubiniStudyChowHeight_smul {c : K} (hc : c ≠ 0) {F : ChowForm K n d} (hF : F.poly ≠ 0) :
     (F.smul c).fubiniStudyChowHeight = F.fubiniStudyChowHeight := by
@@ -1086,6 +1151,7 @@ theorem fubiniStudyChowHeight_smul {c : K} (hc : c ≠ 0) {F : ChowForm K n d} (
       have hvc : 0 < v c := v.1.pos hc; rw [(finitePlaceNorm_basic v c F 0 le_rfl).2.2.2.2.1,
         log_mul hvc.ne' ((finitePlaceNorm_basic v 1 F 0 le_rfl).2.2.2.1 hF).ne']
   rw [ha, hf]; linarith [log_product_formula hc]
+
 /-- **Non-Negativity of Adelic Fubini–Study Height**: `0 ≤ h_FS(F)` for nonzero multihomogeneous. -/
 theorem fubiniStudyChowHeight_nonneg {F : ChowForm K n d} (hF : F.poly ≠ 0)
     (hmh : F.IsMultihomogeneous) : 0 ≤ F.fubiniStudyChowHeight := by
@@ -1120,12 +1186,14 @@ theorem fubiniStudyChowHeight_nonneg {F : ChowForm K n d} (hF : F.poly ≠ 0)
     exact Finset.sum_le_sum fun v _ ↦ log_le_log (v.1.pos hc)
       (finitePlaceNorm_basic v 1 F α le_rfl).2.1
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (by linarith [log_product_formula hc])
+
 /-- Purely archimedean height formula for unit-content primitive integral models. -/
 theorem fubiniStudyChowHeight_of_isUnitContent {F : ChowForm K n d} (hU : F.IsUnitContent) :
     F.fubiniStudyChowHeight = ((finrank ℚ K : ℝ)⁻¹) *
       ∑ w : InfinitePlace K, (w.mult : ℝ) * (F.map w.embedding).localArchFubiniStudyHeight := by
   have h1 : ∀ v : FinitePlace K, F.finitePlaceNorm v = 1 := hU
   rw [fubiniStudyChowHeight]; simp_rw [h1, log_one]; rw [finsum_zero, add_zero]
+
 /-- **Additivity on Cycle Sums**: `h_FS(F₁ + F₂) = h_FS(F₁) + h_FS(F₂)` for nonzero forms. -/
 theorem fubiniStudyChowHeight_cycleAdd {F₁ F₂ : ChowForm K n d} (h₁ : F₁.poly ≠ 0) (h₂ : F₂.poly ≠
     0) : (F₁.cycleAdd F₂).fubiniStudyChowHeight = F₁.fubiniStudyChowHeight +
@@ -1147,6 +1215,7 @@ theorem fubiniStudyChowHeight_cycleAdd {F₁ F₂ : ChowForm K n d} (h₁ : F₁
       ((finitePlaceNorm_basic v 1 F₁ 0 le_rfl).2.2.2.1 h₁).ne'
       ((finitePlaceNorm_basic v 1 F₂ 0 le_rfl).2.2.2.1 h₂).ne']
   rw [ha, hf]; ring
+
 private lemma log_arakelovMulHeight_eq {ι : Type*} [Fintype ι] {y : ι → K} (hy : y ≠ 0) :
     arakelovLogHeight y = (∑ w : InfinitePlace K, (w.mult : ℝ) * log √(∑ i, ‖w.embedding (y i)‖ ^
     2)) + ∑ᶠ v : FinitePlace K, log (⨆ i, v (y i)) := by
@@ -1165,6 +1234,7 @@ private lemma log_arakelovMulHeight_eq {ι : Type*} [Fintype ι] {y : ι → K} 
       (by rw [finprod_eq_prod _ hfs]; exact (Finset.prod_pos fun v _ ↦ hf v).ne'),
     log_prod fun w _ ↦ (rpow_pos_of_pos (hi w) _).ne', log_finprod_eq_finsum hfs hf]
   congr 1; exact Finset.sum_congr rfl fun w _ ↦ by rw [log_rpow (hi w), log_sqrt (hi w).le]; ring
+
 /-- **Exact Linear-Subspace Height and BGS Lower Bound (BGS 1994, Prop. 3.2.2)**: `h_FS(span(v)) =
 h_Arakelov(span(v)) + bgsSelfIntersection d` and `bgsSelfIntersection d ≤ h_FS`. -/
 theorem fubiniStudyChowHeight_ofLinearSubspace {v : Fin (d + 1) → Fin (n + 1) → K} (hv :
@@ -1195,6 +1265,7 @@ theorem fubiniStudyChowHeight_ofLinearSubspace {v : Fin (d + 1) → Fin (n + 1) 
       log_arakelovMulHeight_eq ((plucker_ne_zero_iff v).mpr hv)]
     simp_rw [finitePlaceNorm_ofLinearSubspace]; field_simp [hD]; ring
   exact ⟨heq, by linarith [subspaceLogHeight_nonneg (span K (range v))]⟩
+
 /-- **Exact Point Height**: `h_FS([x]) = log (TauCeti.height2 x)` for any nonzero `x`. -/
 theorem fubiniStudyChowHeight_ofPoint {x : Fin (n + 1) → K} (hx : x ≠ 0) :
     (ofPoint x).fubiniStudyChowHeight = log (height2 x) := by
@@ -1205,6 +1276,7 @@ theorem fubiniStudyChowHeight_ofPoint {x : Fin (n + 1) → K} (hx : x ≠ 0) :
     (fubiniStudyChowHeight_ofLinearSubspace hli).1, bgsSelfIntersection_zero, add_zero,
     show range (fun _ : Fin 1 ↦ x) = {x} from range_const, subspaceLogHeight_eq_log_subspaceHeight,
     subspaceHeight_span_singleton hx]
+
 /-- **Exact Coordinate Subspace Height (BGS 1994, §4.1)**: `h_FS(ℙ^d) = bgsSelfIntersection d`. -/
 theorem fubiniStudyChowHeight_coordSubspace (hd : d ≤ n) :
     (coordSubspace K n d hd).fubiniStudyChowHeight = bgsSelfIntersection d := by
@@ -1240,6 +1312,7 @@ private lemma height_ofPoint_rat2 (x : Fin 2 → ℤ) (q : Fin 2 → ℚ) (r : �
       (fun _ ↦ ((↑) : ℤ → ℚ) ∘ x) _).2.1.mpr hne,
     by rw [fubiniStudyChowHeight_ofPoint hne, height2_intCast_eq_sqrt_of_gcd_eq_one hg, hs,
       sqrt_sq hr]⟩
+
 /-- Closed `0`-binder point realizations in $\mathbb{P}^1_{\mathbb{Q}}$. -/
 theorem chowFormHeight_point_realizations : (ofPoint ![(1 : ℚ), 0]).IsProjectiveChowForm ∧ (ofPoint
     ![(1 : ℚ), 0]).fubiniStudyChowHeight = 0 ∧ (ofPoint ![(3 : ℚ), 4]).IsProjectiveChowForm ∧
@@ -1259,6 +1332,7 @@ theorem chowFormHeight_point_realizations : (ofPoint ![(1 : ℚ), 0]).IsProjecti
       ← map_mul]; norm_num); exact ⟨h10.1, by simpa using h10.2, h34.1, h34.2,
     by rw [h68, fubiniStudyChowHeight_smul (by norm_num) h34.1.1, h34.2],
     by rw [fubiniStudyChowHeight_cycleAdd h34.1.1 h512.1.1, h34.2, h512.2]⟩
+
 /-- Closed `0`-binder linear-subspace realizations in $\mathbb{P}^2$ and $\mathbb{P}^3$. -/
 theorem chowFormHeight_linearSubspace_realizations :
     (coordSubspace ℚ 2 1 (by omega)).IsProjectiveChowForm ∧
@@ -1299,6 +1373,7 @@ theorem chowFormHeight_linearSubspace_realizations :
       show ∑ i : Fin 3, ((![(0 : ℤ), 4, -3] i : ℝ) ^ 2) = 5 ^ 2 by
         simp [Fin.sum_univ_three]; norm_num, sqrt_sq (by norm_num), bgsSelfIntersection_one]
   exact ⟨hLv, hLh, by rw [fubiniStudyChowHeight_cycleAdd hP1.1 hLv.1, h1, hLh]; ring⟩
+
 /-- Closed `0`-binder sharpness and drop-one counterexamples over `ℚ`. -/
 theorem chowFormHeight_drop_one_sharpness : (ofPoint ![(1 : ℚ), 0]).fubiniStudyChowHeight = 0 ∧
     (coordSubspace ℚ 2 1 (by omega)).fubiniStudyChowHeight = bgsSelfIntersection 1 ∧

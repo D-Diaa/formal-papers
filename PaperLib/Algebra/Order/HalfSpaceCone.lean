@@ -135,14 +135,17 @@ theorem halfSpaceCone_def {n : ℕ} (v : Fin n → ℝ) :
 /-- Membership characterization of `Order.halfSpaceCone`. -/
 @[simp, grind =] theorem mem_halfSpaceCone_iff {n : ℕ} {v : Fin n → ℝ} {x : Fin n → ℤ} :
     x ∈ halfSpaceCone v ↔ x = 0 ∨ 0 < halfSpaceEval v x := Iff.rfl
+
 /-- Every real half-space cone `Order.halfSpaceCone v` is pointed. -/
 theorem isPointed_halfSpaceCone {n : ℕ} (v : Fin n → ℝ) : (halfSpaceCone v).IsPointed := by
   intro x hx hnx; rcases hx with rfl | hx'; · rfl
   rcases hnx with h0 | hnx'; · exact neg_eq_zero.mp h0
   rw [map_neg] at hnx'; linarith
+
 /-- Registered `Fact` instance for `Order.isPointed_halfSpaceCone`. -/
 instance instFactIsPointedHalfSpaceCone {n : ℕ} (v : Fin n → ℝ) :
     Fact (halfSpaceCone v).IsPointed := ⟨isPointed_halfSpaceCone v⟩
+
 /-- Every real half-space cone induces an unperforated partial order on `Fin n → ℤ`. -/
 theorem isUnperforated_withCone_halfSpaceCone {n : ℕ} (v : Fin n → ℝ) :
     IsUnperforated (WithCone (halfSpaceCone v)) := by
@@ -153,6 +156,7 @@ theorem isUnperforated_withCone_halfSpaceCone {n : ℕ} (v : Fin n → ℝ) :
       (by simpa [nsmul_eq_mul] using congrFun h0 i : (m : ℤ) * x i = 0)).resolve_left (by omega))
   · rw [map_nsmul, nsmul_eq_mul] at hpos
     have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hm); exact Or.inr (by nlinarith)
+
 private lemma exists_ne_zero_halfSpaceEval_pos {n : ℕ} {v : Fin n → ℝ} (hv : v ≠ 0) :
     ∃ u : Fin n → ℤ, u ≠ 0 ∧ 0 < halfSpaceEval v u := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hv
@@ -161,6 +165,7 @@ private lemma exists_ne_zero_halfSpaceEval_pos {n : ℕ} {v : Fin n → ℝ} (hv
   · rw [halfSpaceEval_single]; simpa using hpos
   · rw [halfSpaceEval_single, Int.cast_neg, Int.cast_one, neg_one_mul, neg_pos]
     exact lt_of_le_of_ne (not_lt.mp hpos) hi₀
+
 /-- When `v ≠ 0`, `WithCone (halfSpaceCone v)` is directed. -/
 theorem isDirectedOrder_withCone_halfSpaceCone {n : ℕ} {v : Fin n → ℝ} (hv : v ≠ 0) :
     IsDirectedOrder (WithCone (halfSpaceCone v)) := by
@@ -171,6 +176,7 @@ theorem isDirectedOrder_withCone_halfSpaceCone {n : ℕ} {v : Fin n → ℝ} (hv
   have hprod := (div_lt_iff₀ he_pos).mp hm; have hx_le := neg_abs_le (halfSpaceEval v x)
   exact ⟨x + m • e, Or.inr (by rw [map_add, map_nsmul, nsmul_eq_mul]; linarith),
     m • e, Or.inr (by rw [map_nsmul, nsmul_eq_mul]; exact mul_pos hm_pos he_pos), by abel⟩
+
 /-- Every `u : Fin n → ℤ` with `0 < halfSpaceEval v u` is an order unit in
 `WithCone (halfSpaceCone v)`. -/
 theorem isOrderUnit_halfSpaceCone {n : ℕ} {v : Fin n → ℝ} {u : Fin n → ℤ}
@@ -181,11 +187,13 @@ theorem isOrderUnit_halfSpaceCone {n : ℕ} {v : Fin n → ℝ} {u : Fin n → �
   have h2 := (neg_le_abs _).trans_lt ((div_lt_iff₀ hu).mp hm)
   exact ⟨m, Or.inr (by rw [map_sub, map_nsmul, nsmul_eq_mul]; linarith),
     Or.inr (by rw [map_add, map_nsmul, nsmul_eq_mul]; linarith)⟩
+
 private lemma ne_zero_of_denseRange_halfSpaceEval {n : ℕ} {v : Fin n → ℝ}
     (hdense : DenseRange (halfSpaceEval v)) : v ≠ 0 := by
   rintro rfl; obtain ⟨_, ⟨⟨hpos, _⟩, ⟨_, hx⟩⟩⟩ :=
     hdense.inter_open_nonempty (Set.Ioo (0 : ℝ) 2) isOpen_Ioo ⟨1, by norm_num, by norm_num⟩
   simp at hx; linarith
+
 /-- Whenever `halfSpaceEval v` has dense range in `ℝ`, `WithCone (halfSpaceCone v)` satisfies Riesz
 interpolation. -/
 theorem hasRieszInterpolation_withCone_halfSpaceCone {n : ℕ} {v : Fin n → ℝ}
@@ -212,6 +220,7 @@ theorem hasRieszInterpolation_withCone_halfSpaceCone {n : ℕ} {v : Fin n → �
   have hz1 := (le_max_left _ _).trans_lt hr1; have hz2 := (le_max_right _ _).trans_lt hr1
   have hy1 := hr2.trans_le (min_le_left _ _); have hy2 := hr2.trans_le (min_le_right _ _)
   refine ⟨z, Or.inr ?_, Or.inr ?_, Or.inr ?_, Or.inr ?_⟩ <;> (rw [map_sub]; linarith)
+
 /-- Whenever `halfSpaceEval v` has dense range in `ℝ`, `WithCone (halfSpaceCone v)` is a dimension
 group. -/
 theorem isDimensionGroup_withCone_halfSpaceCone {n : ℕ} {v : Fin n → ℝ}
@@ -219,6 +228,7 @@ theorem isDimensionGroup_withCone_halfSpaceCone {n : ℕ} {v : Fin n → ℝ}
   isDimensionGroup_iff.mpr ⟨inferInstance,
     isDirectedOrder_withCone_halfSpaceCone (ne_zero_of_denseRange_halfSpaceEval hdense),
     hasRieszInterpolation_withCone_halfSpaceCone hdense, isUnperforated_withCone_halfSpaceCone v⟩
+
 /-- Canonical normalized state `x ↦ ⟨x, v⟩ / ⟨u, v⟩` on `WithCone (halfSpaceCone v)`. -/
 noncomputable def halfSpaceState {n : ℕ} (v : Fin n → ℝ) {u : Fin n → ℤ}
     (hu : 0 < halfSpaceEval v u) : DimensionState (WithCone.toCone (halfSpaceCone v) u) :=
@@ -228,11 +238,13 @@ noncomputable def halfSpaceState {n : ℕ} (v : Fin n → ℝ) {u : Fin n → �
        · simp [sub_eq_zero.mp h0]
        · rw [map_sub, sub_pos] at hpos; exact div_le_div_of_nonneg_right hpos.le hu.le⟩,
    div_self hu.ne'⟩
+
 /-- Evaluation formula for `Order.halfSpaceState`. -/
 @[simp] theorem halfSpaceState_apply {n : ℕ} (v : Fin n → ℝ) {u : Fin n → ℤ}
     (hu : 0 < halfSpaceEval v u) (x : WithCone (halfSpaceCone v)) :
     (halfSpaceState v hu).1 x =
       halfSpaceEval v (WithCone.ofCone (halfSpaceCone v) x) / halfSpaceEval v u := rfl
+
 private lemma state_apply_toCone_le_of_eval {n : ℕ} {v : Fin n → ℝ} {u : Fin n → ℤ}
     (hu : 0 < halfSpaceEval v u) (s : DimensionState (WithCone.toCone (halfSpaceCone v) u))
     (y : Fin n → ℤ) :
@@ -251,6 +263,7 @@ private lemma state_apply_toCone_le_of_eval {n : ℕ} {v : Fin n → ℝ} {u : F
     q.num • s.1 (WithCone.toCone _ u) - q.den • s.1 (WithCone.toCone _ y) at hmap
   rw [hmap, s.apply_unit, zsmul_eq_mul, mul_one, nsmul_eq_mul] at hs_nn
   rw [q.cast_def, div_lt_iff₀ hden_pos] at hq_high; linarith
+
 /-- For every `v : Fin n → ℝ` and `u : Fin n → ℤ` with `0 < halfSpaceEval v u`,
 `halfSpaceState v hu` is the unique normalized state on `WithCone (halfSpaceCone v)`. -/
 @[instance_reducible]
@@ -267,6 +280,7 @@ noncomputable def uniqueDimensionStateHalfSpaceCone {n : ℕ} (v : Fin n → ℝ
         -s.1 (WithCone.toCone (halfSpaceCone v) y) :=
       map_neg (s.1.toAddMonoidHom.comp (WithCone.toCone (halfSpaceCone v)).toAddMonoidHom) y
     rw [hm, map_neg, neg_div] at hneg; linarith
+
 /-- For every `v : Fin n → ℝ` and `u : Fin n → ℤ` with `0 < halfSpaceEval v u`, `Order.stateSpace`
 on `WithCone (halfSpaceCone v)` is the singleton `{⇑(halfSpaceState v hu).1}`. -/
 theorem stateSpace_halfSpaceCone_eq_singleton {n : ℕ} (v : Fin n → ℝ) {u : Fin n → ℤ}
@@ -276,6 +290,7 @@ theorem stateSpace_halfSpaceCone_eq_singleton {n : ℕ} (v : Fin n → ℝ) {u :
   exact ⟨fun ⟨s, hsu, hsf⟩ ↦ hsf ▸ congrArg (fun t : DimensionState _ ↦ (t.1 : _ → ℝ))
     ((uniqueDimensionStateHalfSpaceCone v hu).uniq ⟨s, hsu⟩),
     fun hf ↦ ⟨(halfSpaceState v hu).1, (halfSpaceState v hu).2, hf.symm⟩⟩
+
 private lemma halfSpaceEval_intPiAddEquiv {n : ℕ} (A : Matrix.GeneralLinearGroup (Fin n) ℤ)
     (v : Fin n → ℝ) (x : Fin n → ℤ) :
     halfSpaceEval v (A.intPiAddEquiv x) =
@@ -284,6 +299,7 @@ private lemma halfSpaceEval_intPiAddEquiv {n : ℕ} (A : Matrix.GeneralLinearGro
     dotProduct, Int.cast_sum, Int.cast_mul, Finset.sum_mul, Finset.mul_sum,
     Matrix.transpose_apply, Matrix.map_apply]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma halfSpaceCone_eq_iff_exists_pos_smul {n : ℕ} {v₁ w : Fin n → ℝ} (hv₁ : v₁ ≠ 0) :
     halfSpaceCone w = halfSpaceCone v₁ ↔ ∃ c : ℝ, 0 < c ∧ w = c • v₁ := by
   refine ⟨fun heq ↦ ?_, fun ⟨c, hc, hcw⟩ ↦ ?_⟩
@@ -315,6 +331,7 @@ private lemma halfSpaceCone_eq_iff_exists_pos_smul {n : ℕ} {v₁ w : Fin n →
     simp only [mem_halfSpaceCone_iff, halfSpaceEval_apply, Pi.smul_apply, smul_eq_mul]
     rw [show (∑ i : Fin n, (x i : ℝ) * (c * v₁ i)) = c * ∑ i, (x i : ℝ) * v₁ i from by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring, mul_pos_iff_of_pos_left hc]
+
 /-- Sharp `GL_n(ℤ)` criterion (`v₁ ≠ 0`): `A ∈ GL (Fin n) ℤ` maps `C⁺(v₁)` onto `C⁺(v₂)` iff
 `Aᵀ v₂ = c • v₁` for some `c > 0`. -/
 theorem maps_halfSpaceCone_intPiAddEquiv_iff {n : ℕ} {v₁ v₂ : Fin n → ℝ} (hv₁ : v₁ ≠ 0)
@@ -324,6 +341,7 @@ theorem maps_halfSpaceCone_intPiAddEquiv_iff {n : ℕ} {v₁ v₂ : Fin n → �
   rw [← halfSpaceCone_eq_iff_exists_pos_smul hv₁, AddSubmonoid.ext_iff]
   exact forall_congr' fun x ↦ by simp only [mem_halfSpaceCone_iff, halfSpaceEval_intPiAddEquiv,
     map_eq_zero_iff A.intPiAddEquiv A.intPiAddEquiv.injective]
+
 /-- Full `GL_n(ℤ)` order-isomorphism classification of real half-space cones (`v₁ ≠ 0`). -/
 theorem nonempty_orderAddMonoidIso_halfSpaceCone_iff {n : ℕ} {v₁ v₂ : Fin n → ℝ} (hv₁ : v₁ ≠ 0) :
     Nonempty (WithCone (halfSpaceCone v₁) ≃+o WithCone (halfSpaceCone v₂)) ↔
@@ -340,6 +358,7 @@ theorem nonempty_orderAddMonoidIso_halfSpaceCone_iff {n : ℕ} {v₁ v₂ : Fin 
     rw [← WithCone.nonneg_iff_mem, ← map_zero e, map_le_map_iff e, WithCone.nonneg_iff_mem,
       WithCone.ofCone_toCone]
   exact ⟨A, c, hc, hEq⟩
+
 /-- For irrational `θ : ℝ`, the planar pairing `(x₀, x₁) ↦ x₀ + x₁ θ` has dense range in `ℝ`. -/
 theorem denseRange_halfSpaceEval_one_irrational {θ : ℝ} (hθ : Irrational θ) :
     DenseRange (halfSpaceEval ![1, θ]) := by
@@ -355,8 +374,10 @@ theorem denseRange_halfSpaceEval_one_irrational {θ : ℝ} (hθ : Irrational θ)
   exact hθ ⟨(m : ℚ) / (k : ℚ), by
     rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_intCast, ← hm, eq_one_div_of_mul_eq_one_right hk]
     ring⟩
+
 private lemma vec_one_ne_zero (θ : ℝ) : (![1, θ] : Fin 2 → ℝ) ≠ 0 :=
   fun h ↦ by have h0 := congrFun h 0; norm_num at h0
+
 private lemma planar_inv_transpose_rel {θ θ' r : ℝ} (hr : 0 < r)
     (A : Matrix.GeneralLinearGroup (Fin 2) ℤ)
     (hEq : (A.1.transpose.map Int.cast).mulVec ![1, θ'] = r • ![1, θ]) :
@@ -384,12 +405,15 @@ private lemma planar_inv_transpose_rel {θ θ' r : ℝ} (hr : 0 < r)
     have hprod : r * ((B 0 1 : ℝ) * θ + (B 0 0 : ℝ)) = 1 := by linarith
     nlinarith
   exact ⟨hdet, h0, h1, hpos⟩
+
 private def planarGLMatrix (a b c d ε : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then ε * a else -ε * b) else (if j = 0 then -ε * c else ε * d)
+
 private def planarGLInvMatrix (a b c d : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then d else b) else (if j = 0 then c else a)
+
 private lemma planarGLMatrix_mul_inv {a b c d ε : ℤ} (hε : ε * (a * d - b * c) = 1) :
     planarGLMatrix a b c d ε * planarGLInvMatrix a b c d = 1 ∧
       planarGLInvMatrix a b c d * planarGLMatrix a b c d ε = 1 := by
@@ -405,6 +429,7 @@ private lemma planarGLMatrix_mul_inv {a b c d ε : ℤ} (hε : ε * (a * d - b *
   · ring
   · ring
   · linear_combination hε
+
 /-- Planar `GL₂(ℤ)` fractional linear criterion for `(ℤ², ≤_{C⁺(1, θ)}) ≃+o (ℤ², ≤_{C⁺(1, θ')})`. -/
 theorem nonempty_orderAddMonoidIso_planar_iff_gl2 (θ θ' : ℝ) :
     Nonempty (WithCone (halfSpaceCone ![1, θ]) ≃+o WithCone (halfSpaceCone ![1, θ'])) ↔
@@ -442,6 +467,7 @@ theorem nonempty_orderAddMonoidIso_planar_iff_gl2 (θ θ' : ℝ) :
         one_ne_zero, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.smul_apply,
         smul_eq_mul, mul_one, Int.cast_mul, Int.cast_neg]
       linear_combination (d : ℝ) * (ε : ℝ) * h1 - θ * h2 + θ * hε_real
+
 private lemma lin_irrational_ne_zero {θ : ℝ} (hθ : Irrational θ) {c d : ℤ}
     (hcd : c ≠ 0 ∨ d ≠ 0) : (c : ℝ) * θ + (d : ℝ) ≠ 0 := fun h0 ↦ by
   rcases eq_or_ne c 0 with rfl | hc0
@@ -450,6 +476,7 @@ private lemma lin_irrational_ne_zero {θ : ℝ} (hθ : Irrational θ) {c d : ℤ
     exact hθ ⟨(-d : ℚ) / (c : ℚ), by
       rw [Rat.cast_div, Rat.cast_neg, Rat.cast_intCast, Rat.cast_intCast]
       field_simp [hc_r]; linarith⟩
+
 /-- Unoriented `PGL₂(ℤ)` fractional linear classification for irrational `θ`. -/
 theorem nonempty_orderAddMonoidIso_planar_iff_pgl2 {θ : ℝ} (hθ : Irrational θ) (θ' : ℝ) :
     Nonempty (WithCone (halfSpaceCone ![1, θ]) ≃+o WithCone (halfSpaceCone ![1, θ'])) ↔
@@ -466,6 +493,7 @@ theorem nonempty_orderAddMonoidIso_planar_iff_pgl2 {θ : ℝ} (hθ : Irrational 
     rw [hθ']; push_cast; rw [show -(a : ℝ) * θ + -b = -((a : ℝ) * θ + b) by ring,
       show -(c : ℝ) * θ + -d = -((c : ℝ) * θ + d) by ring, neg_div_neg_eq]
   · exact ⟨a, b, c, d, hdet, hpos, hθ'⟩
+
 /-- Determinant-`-1` order isomorphism `(ℤ², ≤_{C⁺(1, √3)}) ≃+o (ℤ², ≤_{C⁺(1, 2 - √3)})`. -/
 noncomputable def sqrtThreeOrderAddMonoidIso :
     WithCone (halfSpaceCone ![1, Real.sqrt 3]) ≃+o
@@ -486,11 +514,13 @@ noncomputable def sqrtThreeOrderAddMonoidIso :
           Matrix.cons_val_one]; push_cast; ring
       dsimp only [AddEquiv.coe_mk, Equiv.coe_fn_mk]
       rw [mem_halfSpaceCone_iff, mem_halfSpaceCone_iff, hzero, heval]
+
 /-- Explicit action of `Order.sqrtThreeOrderAddMonoidIso` on coordinates in `Fin 2 → ℤ`. -/
 @[simp] theorem ofCone_sqrtThreeOrderAddMonoidIso_toCone (x : Fin 2 → ℤ) :
     WithCone.ofCone (halfSpaceCone ![1, 2 - Real.sqrt 3])
       (sqrtThreeOrderAddMonoidIso (WithCone.toCone (halfSpaceCone ![1, Real.sqrt 3]) x)) =
       ![x 0 + 2 * x 1, -x 1] := rfl
+
 /-- Necessity of determinant `-1` at `θ = √3, θ' = 2 - √3`: no `SL₂(ℤ)` transformation maps `√3`
 to `2 - √3`. -/
 theorem not_exists_sl2_sqrt_three_eq_two_sub_sqrt_three :
@@ -517,6 +547,7 @@ theorem not_exists_sl2_sqrt_three_eq_two_sub_sqrt_three :
     rcases (by omega : d % 3 = 0 ∨ d % 3 = 1 ∨ d % 3 = 2) with h | h | h <;>
       [left; right; right] <;> (rw [Int.mul_emod, h]; decide)
   omega
+
 /-- Predicate expressing that `θ : ℝ` satisfies a nontrivial quadratic equation over `ℤ`. -/
 def IsQuadraticReal (θ : ℝ) : Prop :=
   ∃ A B C : ℤ, (A ≠ 0 ∨ B ≠ 0 ∨ C ≠ 0) ∧ (A : ℝ) * θ ^ 2 + (B : ℝ) * θ + (C : ℝ) = 0
@@ -531,10 +562,12 @@ theorem isQuadraticReal_def (θ : ℝ) :
     IsQuadraticReal θ ↔
       ∃ A B C : ℤ, (A ≠ 0 ∨ B ≠ 0 ∨ C ≠ 0) ∧ (A : ℝ) * θ ^ 2 + (B : ℝ) * θ + (C : ℝ) = 0 :=
   Iff.rfl
+
 /-- Positive non-vacuity witness: `√3` satisfies `IsQuadraticReal`. -/
 theorem isQuadraticReal_sqrt_three : IsQuadraticReal (Real.sqrt 3) :=
   ⟨1, 0, -3, Or.inl one_ne_zero, by
     push_cast; have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3); linarith⟩
+
 /-- Negative witness: `2^(1/3)` satisfies no nontrivial quadratic equation over `ℤ`. -/
 theorem not_isQuadraticReal_cbrt_two : ¬ IsQuadraticReal ((2 : ℝ) ^ ((1 : ℝ) / 3)) := by
   rintro ⟨A, B, C, hne, hpoly⟩; set α : ℝ := (2 : ℝ) ^ ((1 : ℝ) / 3)
@@ -559,12 +592,14 @@ theorem not_isQuadraticReal_cbrt_two : ¬ IsQuadraticReal ((2 : ℝ) ^ ((1 : ℝ
   rw [map_add, map_mul, map_mul, show Polynomial.aeval α (Polynomial.X ^ 3 - 2 : Polynomial ℚ) = 0
     by simp [map_ofNat, hα3], show Polynomial.aeval α p = 0 by simpa [p] using hpoly, map_one] at h1
   norm_num at h1
+
 /-- `2^(1/3)` is irrational. -/
 theorem irrational_cbrt_two : Irrational ((2 : ℝ) ^ ((1 : ℝ) / 3)) := by
   rintro ⟨q, hq⟩; apply not_isQuadraticReal_cbrt_two
   refine ⟨0, q.den, -q.num, Or.inr (Or.inl (Int.natCast_ne_zero.mpr q.den_ne_zero)), ?_⟩
   rw [← hq, q.cast_def]; push_cast
   have hden : (q.den : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr q.den_ne_zero; field_simp [hden]; ring
+
 /-- Planar automorphism rigidity: when `¬ IsQuadraticReal θ`, the only order automorphism of
 `WithCone (halfSpaceCone ![1, θ])` is `OrderAddMonoidIso.refl`. -/
 @[instance_reducible]
@@ -605,6 +640,7 @@ def uniqueOrderAddMonoidIsoPlanarOfNotIsQuadraticReal {θ : ℝ} (hθ : ¬ IsQua
         A.intPiAddEquiv (WithCone.ofCone (halfSpaceCone ![1, θ]) x) := by
       rw [Matrix.GeneralLinearGroup.intPiAddEquiv_ofIntPiAddEquiv]; simp [e₀]
     rw [hx, hA1]; simp
+
 /-- When `¬ IsQuadraticReal θ`, any `A ∈ GL (Fin 2) ℤ` preserving or reversing `C⁺(1, θ)` equals
 `1` or `-1`. -/
 theorem planar_preserve_or_reverse_eq_one_or_neg_one {θ : ℝ} (hθ : ¬ IsQuadraticReal θ)

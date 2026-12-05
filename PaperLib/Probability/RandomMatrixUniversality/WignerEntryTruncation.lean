@@ -24,62 +24,77 @@ variable {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) (x : Fin N × Fin N → �
 /-- Real coordinates of a complex `N × N` matrix (`re` on/above diag, `im` below). -/
 def wignerRealCoord (p : Fin N × Fin N) : ℝ :=
   if p.1 = p.2 then (A p.1 p.1).re else if p.1 < p.2 then (A p.1 p.2).re else (A p.2 p.1).im
+
 /-- Definitional expansion of `ProbabilityTheory.wignerRealCoord`. -/
 theorem wignerRealCoord_def (p : Fin N × Fin N) : wignerRealCoord A p =
     if p.1 = p.2 then (A p.1 p.1).re else if p.1 < p.2 then (A p.1 p.2).re
     else (A p.2 p.1).im := (rfl)
+
 /-- On the diagonal, `wignerRealCoord A (i, i)` is `(A i i).re`. -/
 @[simp] theorem wignerRealCoord_diag (i : Fin N) :
     wignerRealCoord A (i, i) = (A i i).re := by simp [wignerRealCoord_def]
+
 /-- Strictly above the diagonal, `wignerRealCoord A (i, j)` is `(A i j).re`. -/
 @[simp] theorem wignerRealCoord_of_lt {i j : Fin N} (h : i < j) :
     wignerRealCoord A (i, j) = (A i j).re := by simp [wignerRealCoord_def, h.ne, h]
+
 /-- Strictly below the diagonal, `wignerRealCoord A (i, j)` is `(A j i).im`. -/
 @[simp] theorem wignerRealCoord_of_gt {i j : Fin N} (h : j < i) :
     wignerRealCoord A (i, j) = (A j i).im := by simp [wignerRealCoord_def, h.ne', h.not_gt]
+
 /-- Additivity of `ProbabilityTheory.wignerRealCoord`. -/
 @[simp] theorem wignerRealCoord_add (p : Fin N × Fin N) :
     wignerRealCoord (A + B) p = wignerRealCoord A p + wignerRealCoord B p := by
   simp only [wignerRealCoord_def]; split_ifs <;> simp
+
 /-- Subtractivity of `ProbabilityTheory.wignerRealCoord`. -/
 @[simp] theorem wignerRealCoord_sub (p : Fin N × Fin N) :
     wignerRealCoord (A - B) p = wignerRealCoord A p - wignerRealCoord B p := by
   simp only [wignerRealCoord_def]; split_ifs <;> simp
+
 /-- Real scalar homogeneity of `ProbabilityTheory.wignerRealCoord`. -/
 theorem wignerRealCoord_real_smul (c : ℝ) (p : Fin N × Fin N) :
     wignerRealCoord ((c : ℂ) • A) p = c * wignerRealCoord A p := by
   simp only [wignerRealCoord_def]; split_ifs <;> simp
+
 /-- Reconstruct a complex Hermitian `N × N` matrix from its `N²` real coordinates. -/
 def hermitianOfRealCoord : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i j ↦ if i = j then (x (i, i) : ℂ)
     else if i < j then (x (i, j) : ℂ) + Complex.I * (x (j, i) : ℂ)
     else (x (j, i) : ℂ) - Complex.I * (x (i, j) : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.hermitianOfRealCoord`. -/
 theorem hermitianOfRealCoord_def (i j : Fin N) : hermitianOfRealCoord x i j =
     if i = j then (x (i, i) : ℂ)
     else if i < j then (x (i, j) : ℂ) + Complex.I * (x (j, i) : ℂ)
     else (x (j, i) : ℂ) - Complex.I * (x (i, j) : ℂ) := (rfl)
+
 /-- Diagonal entry of `ProbabilityTheory.hermitianOfRealCoord`. -/
 @[simp] theorem hermitianOfRealCoord_diag (i : Fin N) :
     hermitianOfRealCoord x i i = (x (i, i) : ℂ) := by simp [hermitianOfRealCoord_def]
+
 /-- Strictly upper-triangular entry of `ProbabilityTheory.hermitianOfRealCoord`. -/
 @[simp] theorem hermitianOfRealCoord_of_lt {i j : Fin N} (h : i < j) :
     hermitianOfRealCoord x i j = (x (i, j) : ℂ) + Complex.I * (x (j, i) : ℂ) := by
   simp [hermitianOfRealCoord_def, h.ne, h]
+
 /-- Strictly lower-triangular entry of `ProbabilityTheory.hermitianOfRealCoord`. -/
 @[simp] theorem hermitianOfRealCoord_of_gt {i j : Fin N} (h : j < i) :
     hermitianOfRealCoord x i j = (x (j, i) : ℂ) - Complex.I * (x (i, j) : ℂ) := by
   simp [hermitianOfRealCoord_def, h.ne', h.not_gt]
+
 /-- Every matrix reconstructed by `ProbabilityTheory.hermitianOfRealCoord` is Hermitian. -/
 theorem isHermitian_hermitianOfRealCoord : (hermitianOfRealCoord x).IsHermitian := by
   ext i j; rw [Matrix.conjTranspose_apply]; rcases lt_trichotomy i j with h | rfl | h
   · rw [hermitianOfRealCoord_of_gt x h, hermitianOfRealCoord_of_lt x h]; simp [sub_eq_add_neg]
   · simp
   · rw [hermitianOfRealCoord_of_lt x h, hermitianOfRealCoord_of_gt x h]; simp [sub_eq_add_neg]
+
 /-- `wignerRealCoord` is a left inverse to `hermitianOfRealCoord`. -/
 @[simp] theorem wignerRealCoord_hermitianOfRealCoord (p : Fin N × Fin N) :
     wignerRealCoord (hermitianOfRealCoord x) p = x p := by
   rcases p with ⟨i, j⟩; rcases lt_trichotomy i j with h | rfl | h <;> simp [*]
+
 /-- `hermitianOfRealCoord` recovers every Hermitian matrix from its real coordinates. -/
 theorem hermitianOfRealCoord_wignerRealCoord {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian) :
     hermitianOfRealCoord (wignerRealCoord A) = A := by
@@ -94,6 +109,7 @@ theorem hermitianOfRealCoord_wignerRealCoord {A : Matrix (Fin N) (Fin N) ℂ} (h
       simpa [Matrix.conjTranspose_apply] using (congr_fun (congr_fun hA i) j).symm
     rw [hermitianOfRealCoord_of_gt _ hji, wignerRealCoord_of_lt _ hji,
       wignerRealCoord_of_gt _ hji, hconj]; apply Complex.ext <;> simp
+
 /-- Exact coordinate formula for the GUE (`β = 2`). -/
 theorem wignerRealCoord_gaussianEnsemble_two (N : ℕ) (g : Fin N × Fin N → ℝ) (p : Fin N × Fin N) :
     wignerRealCoord (gaussianEnsemble 2 N g) p =
@@ -115,6 +131,7 @@ theorem wignerRealCoord_gaussianEnsemble_two (N : ℕ) (g : Fin N × Fin N → �
       gaussianEnsemble_apply_of_lt_of_ne_one g h2 hji, hsplit, ← hsqrt]
     simp only [Complex.add_im, Complex.mul_im, ofReal_re, ofReal_im, I_re, I_im, zero_mul, one_mul,
       zero_add]
+
 /-- Each real coordinate of a Hermitian matrix is bounded by the corresponding entry norm. -/
 theorem abs_wignerRealCoord_le_norm_of_isHermitian {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) (p : Fin N × Fin N) : |wignerRealCoord A p| ≤ ‖A p.1 p.2‖ := by
@@ -125,6 +142,7 @@ theorem abs_wignerRealCoord_le_norm_of_isHermitian {A : Matrix (Fin N) (Fin N) �
       have h := congr_fun (congr_fun hA i) j
       rw [Matrix.conjTranspose_apply] at h; rw [← h, norm_star]
     rw [wignerRealCoord_of_gt _ hji, ← hnorm]; exact Complex.abs_im_le_norm (A j i)
+
 /-- Entrywise norm bound for `hermitianOfRealCoord` in terms of its real coordinates. -/
 theorem norm_hermitianOfRealCoord_le (i j : Fin N) :
     ‖hermitianOfRealCoord x i j‖ ≤ if i = j then |x (i, i)| else |x (i, j)| + |x (j, i)| := by
@@ -145,6 +163,7 @@ theorem measurable_wignerRealCoord_apply {H : Ω → Matrix (Fin N) (Fin N) ℂ}
   · simp_rw [wignerRealCoord_of_lt _ hij]; exact Complex.measurable_re.comp (hmeas i j)
   · simp_rw [wignerRealCoord_diag]; exact Complex.measurable_re.comp (hmeas i i)
   · simp_rw [wignerRealCoord_of_gt _ hji]; exact Complex.measurable_im.comp (hmeas j i)
+
 /-- Measurability of all coordinates implies entrywise measurability of `hermitianOfRealCoord`. -/
 theorem measurable_hermitianOfRealCoord_apply {X : Fin N × Fin N → Ω → ℝ}
     (hmeas : ∀ p : Fin N × Fin N, Measurable (X p)) (i j : Fin N) :
@@ -153,19 +172,24 @@ theorem measurable_hermitianOfRealCoord_apply {X : Fin N × Fin N → Ω → ℝ
   · simp_rw [hermitianOfRealCoord_of_lt _ hij]; fun_prop
   · simp_rw [hermitianOfRealCoord_diag]; fun_prop
   · simp_rw [hermitianOfRealCoord_of_gt _ hji]; fun_prop
+
 /-- Measurability of all coordinates implies measurability of `hermitianOfRealCoord`. -/
 theorem measurable_hermitianOfRealCoord {X : Fin N × Fin N → Ω → ℝ}
     (hmeas : ∀ p : Fin N × Fin N, Measurable (X p)) :
     Measurable fun ω ↦ hermitianOfRealCoord (fun p ↦ X p ω) :=
   Matrix.measurable_iff.mpr fun i j ↦ measurable_hermitianOfRealCoord_apply hmeas i j
+
 /-! ### Mutual independence and second-moment identities for real coordinates -/
+
 private def coordPairBlock (u : {ij : Fin N × Fin N // ij.1 ≤ ij.2}) : Finset (Fin N × Fin N) :=
   if u.1.1 = u.1.2 then {u.1} else {u.1, (u.1.2, u.1.1)}
+
 private lemma mem_coordPairBlock_iff (u : {ij : Fin N × Fin N // ij.1 ≤ ij.2})
     (p : Fin N × Fin N) : p ∈ coordPairBlock u ↔ p = u.1 ∨ p = (u.1.2, u.1.1) := by
   unfold coordPairBlock; split_ifs with h
   · simp [show (u.1.2, u.1.1) = u.1 from Prod.ext h.symm h]
   · simp
+
 private lemma pairwise_disjoint_coordPairBlock :
     Pairwise (Disjoint on (coordPairBlock (N := N))) := by
   rintro ⟨⟨i, j⟩, hij⟩ ⟨⟨a, b⟩, hab⟩ hne
@@ -177,6 +201,7 @@ private lemma pairwise_disjoint_coordPairBlock :
   · have : i = j := le_antisymm hij (by rw [h1, h2]; exact hab); subst this; exact Prod.ext h2 h1
   · have : i = j := le_antisymm hij (by rw [h1, h2]; exact hab); subst this; exact Prod.ext h1 h2
   · exact Prod.ext h2 h1
+
 private lemma biUnion_coordPairBlock_eq_univ :
     (Finset.univ : Finset {ij : Fin N × Fin N // ij.1 ≤ ij.2}).biUnion coordPairBlock =
       Finset.univ := by
@@ -237,6 +262,7 @@ theorem iIndepFun_wignerRealCoord [IsProbabilityMeasure P] (hW : IsStandardWigne
     change P ((fun ω ↦ (H ω i j).re) ⁻¹' s (i, j) ∩ (fun ω ↦ (H ω i j).im) ⁻¹' s (j, i)) = _
     rw [((isComplexHermitianEnsemble_def H P).mp hsym i j hlt).1.measure_inter_preimage_eq_mul
       _ _ (hs (i, j)) (hs (j, i))]; simp [X, hlt]
+
 /-- Every real coordinate of a standard Wigner matrix has mean zero. -/
 theorem integral_wignerRealCoord_eq_zero [IsProbabilityMeasure P]
     (hW : IsStandardWignerMatrix H P c₂) (p : Fin N × Fin N) :
@@ -250,6 +276,7 @@ theorem integral_wignerRealCoord_eq_zero [IsProbabilityMeasure P]
     simpa [hmean i i] using Complex.reCLM.integral_comp_comm ((hlp i i).integrable one_le_two)
   · simp_rw [wignerRealCoord_of_gt _ hji]
     simpa [hmean j i] using Complex.imCLM.integral_comp_comm ((hlp j i).integrable one_le_two)
+
 /-- Off-diagonal real coordinates of a complex Hermitian Wigner matrix have variance `(2N)⁻¹`. -/
 theorem integral_sq_wignerRealCoord_offDiag (hW : IsStandardWignerMatrix H P c₂)
     (hsym : IsComplexHermitianEnsemble H P) {p : Fin N × Fin N} (hp : p.1 ≠ p.2) :
@@ -271,6 +298,7 @@ theorem integral_sq_wignerRealCoord_offDiag (hW : IsStandardWignerMatrix H P c�
   rcases p with ⟨i, j⟩; rcases lt_or_gt_of_ne hp with hij | hji
   · simp_rw [wignerRealCoord_of_lt _ hij]; exact (hre_im i j hij).1
   · simp_rw [wignerRealCoord_of_gt _ hji]; exact (hre_im j i hji).2
+
 /-- Every diagonal real coordinate of a standard Wigner matrix has second moment `≤ c₂ / N`. -/
 theorem integral_sq_wignerRealCoord_diag_le (hW : IsStandardWignerMatrix H P c₂) (i : Fin N) :
     ∫ ω, (wignerRealCoord (H ω) (i, i)) ^ 2 ∂P ≤ c₂ / (N : ℝ) := by
@@ -291,36 +319,47 @@ def truncCoord (p : Fin N × Fin N) (ω : Ω) : ℝ :=
     then wignerRealCoord (H ω') p else 0
   let c := fun ω' ↦ raw ω' - ∫ ω'', raw ω'' ∂P
   if p.1 = p.2 then c ω else (Real.sqrt (2 * (N : ℝ) * ∫ ω', c ω' ^ 2 ∂P))⁻¹ * c ω
+
 /-- Definitional expansion of `ProbabilityTheory.truncCoord`. -/
 theorem truncCoord_def (p : Fin N × Fin N) (ω : Ω) : truncCoord H P τ p ω =
     let raw := fun ω' ↦ if |wignerRealCoord (H ω') p| ≤ (N : ℝ) ^ (-(1 / 2 : ℝ) + τ)
       then wignerRealCoord (H ω') p else 0
     let c := fun ω' ↦ raw ω' - ∫ ω'', raw ω'' ∂P
     if p.1 = p.2 then c ω else (Real.sqrt (2 * (N : ℝ) * ∫ ω', c ω' ^ 2 ∂P))⁻¹ * c ω := (rfl)
+
 /-- Truncated, recentered, and variance-normalized Hermitian Wigner matrix at `N^(-1/2 + τ)`. -/
 def truncWignerMatrix (ω : Ω) : Matrix (Fin N) (Fin N) ℂ :=
   hermitianOfRealCoord (fun p ↦ truncCoord H P τ p ω)
+
 /-- Definitional expansion of `ProbabilityTheory.truncWignerMatrix`. -/
 theorem truncWignerMatrix_def (ω : Ω) :
     truncWignerMatrix H P τ ω = hermitianOfRealCoord (fun p ↦ truncCoord H P τ p ω) := (rfl)
+
 /-- `ProbabilityTheory.truncWignerMatrix` is pointwise Hermitian. -/
 theorem isHermitian_truncWignerMatrix (ω : Ω) : (truncWignerMatrix H P τ ω).IsHermitian :=
   isHermitian_hermitianOfRealCoord _
+
 /-- Real coordinates of `truncWignerMatrix` recover `truncCoord`. -/
 @[simp] theorem wignerRealCoord_truncWignerMatrix (ω : Ω) (p : Fin N × Fin N) :
     wignerRealCoord (truncWignerMatrix H P τ ω) p = truncCoord H P τ p ω :=
   wignerRealCoord_hermitianOfRealCoord _ p
+
 private def rawTrunc (p : Fin N × Fin N) (ω : Ω) : ℝ :=
   if |wignerRealCoord (H ω) p| ≤ (N : ℝ) ^ (-(1 / 2 : ℝ) + τ) then wignerRealCoord (H ω) p else 0
+
 private def rawTruncMean (p : Fin N × Fin N) : ℝ := ∫ ω, rawTrunc H τ p ω ∂P
+
 private def rawTruncVar (p : Fin N × Fin N) : ℝ :=
   ∫ ω, (rawTrunc H τ p ω - rawTruncMean H P τ p) ^ 2 ∂P
+
 private def truncScale (p : Fin N × Fin N) : ℝ :=
   if p.1 = p.2 then 1 else (Real.sqrt (2 * (N : ℝ) * rawTruncVar H P τ p))⁻¹
+
 private lemma truncCoord_eq_scale_mul (p : Fin N × Fin N) (ω : Ω) :
     truncCoord H P τ p ω = truncScale H P τ p * (rawTrunc H τ p ω - rawTruncMean H P τ p) := by
   rw [truncCoord_def]; dsimp only [truncScale, rawTrunc, rawTruncMean, rawTruncVar]
   split_ifs <;> simp
+
 omit [MeasurableSpace Ω] in
 private lemma abs_rawTrunc_le (p : Fin N × Fin N) (ω : Ω) :
     |rawTrunc H τ p ω| ≤ (N : ℝ) ^ (-(1 / 2 : ℝ) + τ) := by
@@ -328,9 +367,11 @@ private lemma abs_rawTrunc_le (p : Fin N × Fin N) (ω : Ω) :
   exacts [hle, by simpa using Real.rpow_nonneg (Nat.cast_nonneg N) _]
 end TruncCore
 private def truncCoordMap (L m s x : ℝ) : ℝ := s * ((if |x| ≤ L then x else 0) - m)
+
 private lemma measurable_truncCoordMap (L m s : ℝ) : Measurable (truncCoordMap L m s) :=
   measurable_const.mul ((Measurable.ite (measurableSet_le continuous_abs.measurable
     measurable_const) measurable_id measurable_const).sub measurable_const)
+
 private lemma integral_sub_mean_sq {P : Measure Ω} [IsProbabilityMeasure P] {f : Ω → ℝ}
     (hf : Integrable f P) (hf2 : Integrable (fun ω ↦ f ω ^ 2) P) :
     ∫ ω, (f ω - ∫ ω', f ω' ∂P) ^ 2 ∂P = ∫ ω, f ω ^ 2 ∂P - (∫ ω, f ω ∂P) ^ 2 := by
@@ -349,14 +390,17 @@ theorem measurable_truncCoord (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H 
     (rawTruncMean H P τ p) (truncScale H P τ p)) ∘ (fun ω ↦ wignerRealCoord (H ω) p) from
     funext fun ω ↦ truncCoord_eq_scale_mul H P τ p ω]
   exact (measurable_truncCoordMap _ _ _).comp (measurable_wignerRealCoord_apply hmeas p)
+
 /-- Each entry of `truncWignerMatrix` is measurable whenever `H` is entrywise measurable. -/
 theorem measurable_truncWignerMatrix_apply (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j)
     (P : Measure Ω) (τ : ℝ) (i j : Fin N) : Measurable fun ω ↦ truncWignerMatrix H P τ ω i j :=
   measurable_hermitianOfRealCoord_apply (fun p ↦ measurable_truncCoord hmeas P τ p) i j
+
 /-- `truncWignerMatrix` is matrix-valued measurable whenever `H` is entrywise measurable. -/
 theorem measurable_truncWignerMatrix (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j)
     (P : Measure Ω) (τ : ℝ) : Measurable (truncWignerMatrix H P τ) :=
   measurable_hermitianOfRealCoord (fun p ↦ measurable_truncCoord hmeas P τ p)
+
 /-- The `N²` real coordinates of `truncWignerMatrix` are mutually independent. -/
 theorem iIndepFun_wignerRealCoord_truncWignerMatrix {P : Measure Ω} [IsProbabilityMeasure P]
     {c₂ : ℝ} (hW : IsStandardWignerMatrix H P c₂) (hsym : IsComplexHermitianEnsemble H P) (τ : ℝ) :
@@ -366,6 +410,7 @@ theorem iIndepFun_wignerRealCoord_truncWignerMatrix {P : Measure Ω} [IsProbabil
          ((N : ℝ) ^ (-(1 / 2 : ℝ) + τ)) (rawTruncMean H P τ p) (truncScale H P τ p))
        (fun p ↦ measurable_truncCoordMap _ _ _)).congr fun p ↦ .of_forall fun ω ↦
          (truncCoord_eq_scale_mul H P τ p ω).symm
+
 private lemma integrable_rawTrunc {P : Measure Ω} [IsProbabilityMeasure P]
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) (τ : ℝ) (p : Fin N × Fin N) :
     Integrable (rawTrunc H τ p) P :=
@@ -374,6 +419,7 @@ private lemma integrable_rawTrunc {P : Measure Ω} [IsProbabilityMeasure P]
       (measurable_wignerRealCoord_apply hmeas p) measurable_const).aestronglyMeasurable
     ((N : ℝ) ^ (-(1 / 2 : ℝ) + τ))
     (.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact abs_rawTrunc_le H τ p ω)
+
 /-- Every real coordinate of `truncWignerMatrix` has exact mean zero. -/
 theorem integral_wignerRealCoord_truncWignerMatrix {P : Measure Ω} [IsProbabilityMeasure P]
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) (τ : ℝ) (p : Fin N × Fin N) :
@@ -381,6 +427,7 @@ theorem integral_wignerRealCoord_truncWignerMatrix {P : Measure Ω} [IsProbabili
   simp_rw [wignerRealCoord_truncWignerMatrix, truncCoord_eq_scale_mul]
   rw [integral_const_mul, integral_sub (integrable_rawTrunc (P := P) hmeas τ p)
     (integrable_const _), integral_const, probReal_univ (μ := P), one_smul]; simp [rawTruncMean]
+
 /-- Every diagonal real coordinate of `truncWignerMatrix` has variance at most `c₂ / N`. -/
 theorem integral_sq_diag_truncWignerMatrix_le {P : Measure Ω} [IsProbabilityMeasure P] {c₂ : ℝ}
     (hW : IsStandardWignerMatrix H P c₂) (τ : ℝ) (i : Fin N) :
@@ -428,19 +475,23 @@ private lemma add_pow_le_two_pow_mul_add {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
       (by gcongr; linarith [pow_nonneg ha q])
   · exact ((pow_le_pow_left₀ (by linarith) (by linarith) q).trans_eq (mul_pow 2 a q)).trans
       (by gcongr; linarith [pow_nonneg hb q])
+
 private lemma inv_sqrt_mul_rpow_eq {N : ℕ} (hN : 1 ≤ N) (τ : ℝ) :
     (Real.sqrt N)⁻¹ * (N : ℝ) ^ τ = (N : ℝ) ^ (-(1 / 2 : ℝ) + τ) := by
   have h : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   rw [Real.sqrt_eq_rpow, ← Real.rpow_neg h.le, ← Real.rpow_add h]
+
 private lemma sqrt_mul_rpow_neg_half_add {N : ℕ} (hN : 1 ≤ N) (τ : ℝ) :
     Real.sqrt N * (N : ℝ) ^ (-(1 / 2 : ℝ) + τ) = (N : ℝ) ^ τ := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_add (Nat.cast_pos.mpr hN)]; ring_nf
+
 private lemma exists_nat_rpow_ge {C α : ℝ} (hC : 0 ≤ C) (hα : 0 < α) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → C ≤ (N : ℝ) ^ α := by
   obtain ⟨k, hk⟩ := exists_nat_gt (C ^ α⁻¹); refine ⟨max 1 k, le_max_left _ _, fun N hN ↦ ?_⟩
   have h := Real.rpow_le_rpow (Real.rpow_nonneg hC _)
     (hk.le.trans (Nat.cast_le.mpr ((le_max_right 1 k).trans hN))) hα.le
   rwa [← Real.rpow_mul hC, inv_mul_cancel₀ hα.ne', Real.rpow_one] at h
+
 open scoped Matrix.Norms.L2Operator in
 private lemma l2_opNorm_le_card_mul_of_forall_norm_le {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
     {M : ℝ} (hM : 0 ≤ M) (hA : ∀ i j : Fin N, ‖A i j‖ ≤ M) : ‖A‖ ≤ (N : ℝ) * M := by
@@ -485,6 +536,7 @@ private lemma coord_memLp_and_moment_le (hW : ∀ N, 1 ≤ N → IsStandardWigne
     simpa only [Real.norm_eq_abs] using hmem.integrable_norm_pow (by omega)
   exact ⟨hmem, hint_q, (integral_mono hint_q (hm.1.integrable_norm_pow (by omega)) fun ω ↦
     pow_le_pow_left₀ (abs_nonneg _) (by simpa only [Real.norm_eq_abs] using hle ω) q).trans hm.2⟩
+
 private lemma truncCoord_moment_le_of_scale [∀ N, IsProbabilityMeasure (P N)]
     (hW : ∀ N, 1 ≤ N → IsStandardWignerMatrix (H N) (P N) c₂)
     (hmom : HasUniformMoments H P μ) {τ : ℝ} {N : ℕ} (hN : 1 ≤ N) (p : Fin N × Fin N)
@@ -623,6 +675,7 @@ private lemma rawTrunc_tail_bounds {τ : ℝ} {N : ℕ} (hN : 1 ≤ N) (p : Fin 
       2 * (∫ ω, (Z ω ^ 2 - rawZ ω ^ 2) ∂(P N) + (Real.sqrt N * μ₀) ^ 2) by
     rw [integral_sub hZ2 hr2, hZ2m, mul_assoc, hNv]; ring]
   exact ⟨by positivity, by linarith⟩
+
 private lemma rawTrunc_good_bounds {τ : ℝ} (hτ : 0 < τ) {N : ℕ} (hN : 1 ≤ N)
     (hT : max (2 * μ 3) (8 * (μ 3 + (μ 3) ^ 2)) ≤ (N : ℝ) ^ τ) (p : Fin N × Fin N) :
     |rawTruncMean (H N) (P N) τ p| ≤ (N : ℝ) ^ (-(1 / 2 : ℝ) + τ) / 2 ∧
@@ -676,6 +729,7 @@ private lemma rawTrunc_good_bounds {τ : ℝ} (hτ : 0 < τ) {N : ℕ} (hN : 1 �
   by_cases hp : p.1 = p.2
   · rw [show s = 1 by simp [s, truncScale, hp]]; norm_num
   · exact (hoff hp).2.2.2.1
+
 /-- For all sufficiently large `N ≥ N₀`, `truncWignerMatrix` satisfies `IsNormalizedTruncWigner`
 along with explicit uniform `L^q` moment bounds on both its real coordinates and complex entries. -/
 theorem exists_isNormalizedTruncWigner {τ : ℝ} (hτ : 0 < τ) :
@@ -750,6 +804,7 @@ theorem exists_isNormalizedTruncWigner {τ : ℝ} (hτ : 0 < τ) :
       ((mul_le_mul_of_nonneg_left (add_le_add (hcm (i, j)).2 (hcm (j, i)).2)
         (by positivity)).trans_eq (by
         rw [show (16 / 3 : ℝ) ^ q = 2 ^ q * (8 / 3 : ℝ) ^ q by rw [← mul_pow]; norm_num]; ring))
+
 /-- Uniform coordinate moment bounds for `truncWignerMatrix` for all `q ≥ 1`. -/
 theorem truncWignerMatrix_uniform_coord_moments {τ : ℝ} (hτ : 0 < τ) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ q : ℕ, 1 ≤ q → ∃ M : ℝ, 0 < M ∧ ∀ N : ℕ, N₀ ≤ N → ∀ p : Fin N × Fin N,
@@ -759,6 +814,7 @@ theorem truncWignerMatrix_uniform_coord_moments {τ : ℝ} (hτ : 0 < τ) :
     have := ((hasUniformMoments_def H P μ).mp hmom 1 le_rfl).1
     have := ((hasUniformMoments_def H P μ).mp hmom q hq).1; positivity,
     fun N hN p ↦ hcm q hq N hN p⟩⟩
+
 /-- Uniform complex-entry moment bounds for `truncWignerMatrix` for all `q ≥ 1`. -/
 theorem truncWignerMatrix_uniform_entry_moments {τ : ℝ} (hτ : 0 < τ) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∀ q : ℕ, 1 ≤ q → ∃ M : ℝ, 0 < M ∧ ∀ N : ℕ, N₀ ≤ N → ∀ i j : Fin N,
@@ -768,7 +824,9 @@ theorem truncWignerMatrix_uniform_entry_moments {τ : ℝ} (hτ : 0 < τ) :
     have := ((hasUniformMoments_def H P μ).mp hmom 1 le_rfl).1
     have := ((hasUniformMoments_def H P μ).mp hmom q hq).1; positivity,
     fun N hN i j ↦ hem q hq N hN i j⟩⟩
+
 /-! ### High-probability operator-norm closeness and Weyl eigenvalue sandwich -/
+
 private lemma coord_diff_le_on_good {τ D : ℝ} (hτ : 0 < τ) {q N : ℕ} (hq3 : 3 ≤ q)
     (hq_exp : D + τ + 3 ≤ ((q - 2 : ℕ) : ℝ) * τ) (hN2 : 2 ≤ N)
     (hT3 : max (2 * μ 3) (8 * (μ 3 + (μ 3) ^ 2)) ≤ (N : ℝ) ^ τ)
@@ -831,6 +889,7 @@ private lemma coord_diff_le_on_good {τ D : ℝ} (hτ : 0 < τ) {q N : ℕ} (hq3
         (by rw [mul_assoc, ← Real.rpow_add hNpos]; congr 2; ring)
   exact ((abs_add_le _ _).trans (add_le_add htermA htermB)).trans
     (by linarith [show (0 : ℝ) ≤ (μ q + (μ q) ^ 2) * (N : ℝ) ^ (-(D + 3)) by positivity])
+
 open scoped Matrix.Norms.L2Operator in
 /-- High-probability `ℓ²` operator-norm closeness between `H` and `truncWignerMatrix`. -/
 theorem truncWignerMatrix_l2_opNorm_sub_tail {τ : ℝ} (hτ : 0 < τ) {D : ℝ} (hD : 0 < D) :
@@ -899,6 +958,7 @@ theorem truncWignerMatrix_l2_opNorm_sub_tail {τ : ℝ} (hτ : 0 < τ) {D : ℝ}
             (N : ℝ) ^ (3 : ℝ) * (N : ℝ) ^ (-(D + 3)) by
           rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]; ring,
           ← Real.rpow_add hNpos]; congr 1; ring
+
 /-- High-probability Weyl closeness of ordered eigenvalues between `H` and `truncWignerMatrix`. -/
 theorem truncWignerMatrix_eigenvalues₀_sub_tail {τ : ℝ} (hτ : 0 < τ) {D : ℝ} (hD : 0 < D) :
     ∃ N₁ : ℕ, ∃ hN₁1 : 1 ≤ N₁, ∀ N : ℕ, (hN : N₁ ≤ N) →
@@ -947,27 +1007,33 @@ variable {Ω : Type*} {N : ℕ} (A : Ω → Matrix (Fin N) (Fin N) ℂ)
 /-- Continuous trigonometric interpolation between `A` and an independent GUE matrix. -/
 def interpWignerGue (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) : Matrix (Fin N) (Fin N) ℂ :=
   ((Real.cos θ : ℝ) : ℂ) • A p.1 + ((Real.sin θ : ℝ) : ℂ) • gaussianEnsemble 2 N p.2
+
 /-- Definitional expansion of `ProbabilityTheory.interpWignerGue`. -/
 theorem interpWignerGue_def (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) : interpWignerGue A θ p =
     ((Real.cos θ : ℝ) : ℂ) • A p.1 + ((Real.sin θ : ℝ) : ℂ) • gaussianEnsemble 2 N p.2 := (rfl)
+
 /-- At `θ = 0`, `interpWignerGue A 0` recovers `A`. -/
 @[simp] theorem interpWignerGue_zero (p : Ω × (Fin N × Fin N → ℝ)) :
     interpWignerGue A 0 p = A p.1 := by simp [interpWignerGue_def]
+
 /-- At `θ = π / 2`, `interpWignerGue A (π / 2)` recovers `gaussianEnsemble 2 N`. -/
 @[simp] theorem interpWignerGue_pi_div_two (p : Ω × (Fin N × Fin N → ℝ)) :
     interpWignerGue A (Real.pi / 2) p = gaussianEnsemble 2 N p.2 := by simp [interpWignerGue_def]
+
 /-- `interpWignerGue` is pointwise Hermitian whenever `A` is pointwise Hermitian. -/
 theorem isHermitian_interpWignerGue {A : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hA : ∀ ω, (A ω).IsHermitian) (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) :
     (interpWignerGue A θ p).IsHermitian :=
   ((hA p.1).smul (Complex.conj_ofReal _)).add
     ((isHermitian_gaussianEnsemble 2 N p.2).smul (Complex.conj_ofReal _))
+
 /-- Real-coordinate expansion of `interpWignerGue`. -/
 theorem wignerRealCoord_interpWignerGue (θ : ℝ) (p : Ω × (Fin N × Fin N → ℝ)) (q : Fin N × Fin N) :
     wignerRealCoord (interpWignerGue A θ p) q = Real.cos θ * wignerRealCoord (A p.1) q +
       Real.sin θ * ((if q.1 = q.2 then (Real.sqrt N)⁻¹ else (Real.sqrt (2 * (N : ℝ)))⁻¹) * p.2 q) :=
   by rw [interpWignerGue_def, wignerRealCoord_add, wignerRealCoord_real_smul,
     wignerRealCoord_real_smul, wignerRealCoord_gaussianEnsemble_two]
+
 private lemma measurable_gaussianEnsemble_two_apply (N : ℕ) (i j : Fin N) :
     Measurable fun g : Fin N × Fin N → ℝ ↦ gaussianEnsemble 2 N g i j := by
   have h2 : (2 : ℕ) ≠ 1 := by decide
@@ -983,6 +1049,7 @@ theorem measurable_interpWignerGue_apply (hmeas : ∀ i j : Fin N, Measurable fu
   simp_rw [interpWignerGue_def, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   exact (measurable_const.mul ((hmeas i j).comp measurable_fst)).add
     (measurable_const.mul ((measurable_gaussianEnsemble_two_apply N i j).comp measurable_snd))
+
 /-- Matrix-valued measurability of `interpWignerGue`. -/
 theorem measurable_interpWignerGue (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ A ω i j) (θ : ℝ) :
     Measurable (interpWignerGue A θ) :=
@@ -1018,6 +1085,7 @@ theorem iIndepFun_wignerRealCoord_interpWignerGue
   exact (hpair.comp (fun q (u : ℝ × ℝ) ↦ Real.cos θ * u.1 + Real.sin θ * (σ q * u.2))
     fun q ↦ by fun_prop).congr fun q ↦ .of_forall fun p ↦
       (wignerRealCoord_interpWignerGue A θ p q).symm
+
 /-- Every real coordinate of `interpWignerGue A θ` has exact mean zero. -/
 theorem integral_wignerRealCoord_interpWignerGue
     (hA_int : ∀ q : Fin N × Fin N, Integrable (fun ω ↦ wignerRealCoord (A ω) q) P)
@@ -1038,6 +1106,7 @@ theorem integral_wignerRealCoord_interpWignerGue
     integral_fun_fst (fun ω ↦ wignerRealCoord (A ω) q),
     integral_fun_snd (fun g : Fin N × Fin N → ℝ ↦ g q),
     hA_mean q, (hasLaw_eval_gaussianMatrixMeasure N q).integral_eq, integral_id_gaussianReal]; simp
+
 private lemma integral_sq_coord_interpWignerGue_eq {q : Fin N × Fin N}
     (hA_lp : MemLp (fun ω ↦ wignerRealCoord (A ω) q) 2 P)
     (hA_mean : ∫ ω, wignerRealCoord (A ω) q ∂P = 0) (θ : ℝ) :
@@ -1073,6 +1142,7 @@ private lemma integral_sq_coord_interpWignerGue_eq {q : Fin N × Fin N}
     (hasLaw_eval_gaussianMatrixMeasure N q).integral_eq, integral_id_gaussianReal, hG_sq]
   rw [show σ ^ 2 = if q.1 = q.2 then (N : ℝ)⁻¹ else (2 * (N : ℝ))⁻¹ by
     dsimp only [σ]; split_ifs <;> rw [inv_pow, Real.sq_sqrt (by positivity)]]; ring
+
 /-- Every off-diagonal real coordinate of `interpWignerGue A θ` has exact variance `(2 N)⁻¹`. -/
 theorem integral_sq_offDiag_interpWignerGue {q : Fin N × Fin N} (hq : q.1 ≠ q.2)
     (hA_lp : MemLp (fun ω ↦ wignerRealCoord (A ω) q) 2 P)
@@ -1082,6 +1152,7 @@ theorem integral_sq_offDiag_interpWignerGue {q : Fin N × Fin N} (hq : q.1 ≠ q
       (2 * (N : ℝ))⁻¹ := by
   rw [integral_sq_coord_interpWignerGue_eq hA_lp hA_mean θ, hA_var, ite_eq_right hq, ← add_mul,
     Real.cos_sq_add_sin_sq, one_mul]
+
 /-- Every diagonal real coordinate of `interpWignerGue A θ` has variance at most `max c₂ 1 / N`. -/
 theorem integral_sq_diag_interpWignerGue_le {c₂ : ℝ} (i : Fin N)
     (hA_lp : MemLp (fun ω ↦ wignerRealCoord (A ω) (i, i)) 2 P)
@@ -1095,6 +1166,7 @@ theorem integral_sq_diag_interpWignerGue_le {c₂ : ℝ} (i : Fin N)
     (mul_le_mul_of_nonneg_left (show (N : ℝ)⁻¹ ≤ max c₂ 1 / (N : ℝ) by
       rw [← one_div]; exact div_le_div_of_nonneg_right (le_max_right c₂ 1) (Nat.cast_nonneg N))
       (sq_nonneg _))).trans_eq (by rw [← add_mul, Real.cos_sq_add_sin_sq, one_mul])
+
 /-- Explicit `θ`-uniform `L^k` moment bound for rescaled real coordinates of `interpWignerGue`. -/
 theorem integral_abs_sqrt_mul_coord_pow_interpWignerGue_le (hN : 1 ≤ N)
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ A ω i j) {k : ℕ} (q : Fin N × Fin N) {M : ℝ}
@@ -1188,13 +1260,16 @@ theorem interpWignerGue_uniform_coord_moments {Ω : ℕ → Type*} [∀ N, Measu
           rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
           exact mul_le_mul_of_nonneg_left (hnN.abs_coord_le ω q) (Real.sqrt_nonneg _)) k))
     (hcm k hk N hN q) θ
+
 /-! ### Sub-Gaussian MGF and exponential `ℓ²` operator-norm tails -/
+
 private lemma hasSubgaussianMGF_mono {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : Ω → ℝ} {c₁ c₂ : ℝ≥0} (h : HasSubgaussianMGF X c₁ μ) (hle : c₁ ≤ c₂) :
     HasSubgaussianMGF X c₂ μ where
   integrable_exp_mul := h.integrable_exp_mul
   mgf_le t := (h.mgf_le t).trans (Real.exp_le_exp.mpr (by
     have : (c₁ : ℝ) ≤ (c₂ : ℝ) := hle; nlinarith [sq_nonneg t]))
+
 private lemma hasSubgaussianMGF_id_gaussianReal_zero_one :
     HasSubgaussianMGF (id : ℝ → ℝ) 1 (gaussianReal 0 1) where
   integrable_exp_mul t := by simpa using integrable_exp_mul_gaussianReal (μ := 0) (v := 1) t
@@ -1228,6 +1303,7 @@ private lemma l2_opNorm_map_ofReal_le {N : ℕ} (R : Matrix (Fin N) (Fin N) ℝ)
   exact add_le_add ((pow_le_pow_left₀ (norm_nonneg _) (R.l2_opNorm_mulVec x) 2).trans_eq
     (mul_pow _ _ _)) ((pow_le_pow_left₀ (norm_nonneg _) (R.l2_opNorm_mulVec y) 2).trans_eq
     (mul_pow _ _ _))
+
 private lemma l2_opNorm_hermitian_le_three_real {N : ℕ} {M : Matrix (Fin N) (Fin N) ℂ}
     (hM : M.IsHermitian) :
     ‖M‖ ≤ ‖(Matrix.of fun i j ↦ if i ≤ j then wignerRealCoord M (i, j) else 0)‖ +
@@ -1305,6 +1381,7 @@ theorem measureReal_hermitian_l2_opNorm_gt_le {M : Ω → Matrix (Fin N) (Fin N)
     linarith [hnot.1.1, hnot.1.2, hnot.2]
   exact (((measureReal_mono hsub_ev).trans (measureReal_union_le _ _)).trans
     (add_le_add (measureReal_union_le _ _) le_rfl)).trans (by linarith)
+
 /-- Sub-Gaussian MGF for every real coordinate of `interpWignerGue A θ`. -/
 theorem hasSubgaussianMGF_wignerRealCoord_interpWignerGue (hN : 1 ≤ N)
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} {τ : ℝ} (hτ : 0 < τ)
@@ -1363,6 +1440,7 @@ theorem hasSubgaussianMGF_wignerRealCoord_interpWignerGue (hN : 1 ≤ N)
       (measurable_const.mul (measurable_const.mul (measurable_pi_apply q))))).congr
     (.of_forall fun p ↦ (wignerRealCoord_interpWignerGue A θ p q).symm)) ?_
   change (4 * L ^ 2 + L ^ 2 : ℝ) ≤ ((5 / 2 : ℝ) * L) ^ 2; nlinarith [sq_nonneg L]
+
 /-- Exponential `ℓ²` operator-norm tail `32 exp (-N)` for `interpWignerGue` above `300 N^τ`. -/
 theorem measureReal_interpWignerGue_l2_opNorm_gt_le (hN : 1 ≤ N)
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} {τ : ℝ} (hτ : 0 < τ) (hH : ∀ ω, (A ω).IsHermitian)
@@ -1388,6 +1466,7 @@ theorem measureReal_interpWignerGue_l2_opNorm_gt_le (hN : 1 ≤ N)
       {p : Ω × (Fin N × Fin N → ℝ) | 240 * (N : ℝ) ^ τ < ‖interpWignerGue A θ p‖} := fun p hp ↦ by
     have := Real.rpow_nonneg (Nat.cast_nonneg N) τ; simp only [mem_ofPred_eq] at hp ⊢; linarith
   exact ((measureReal_mono hsub).trans htail).trans (by linarith [Real.exp_pos (-(N : ℝ))])
+
 /-- Exponential `ℓ²` operator-norm tail for `interpWignerGue` on `IsNormalizedTruncWigner`. -/
 theorem IsNormalizedTruncWigner.measureReal_interpWignerGue_l2_opNorm_gt_le (hN : 1 ≤ N)
     {A : Ω → Matrix (Fin N) (Fin N) ℂ} {c₂ τ : ℝ} (hτ : 0 < τ)

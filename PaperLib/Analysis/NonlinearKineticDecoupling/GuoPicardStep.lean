@@ -9,14 +9,14 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoPicardGamma
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoPdeSol
 
 /-!
-# Picard Single-Step Map, Contraction in $H^N$, and Tame Subinterval Estimates
+# Picard Single-Step Map and State Closure
 
 1. Duhamel forcing for `guoS`, velocity-moment to `HasPhaseNuNorm`, Sobolev $L^\infty$ bounds,
    time-shift identity for `guoDuhamel`, and pointwise linearity/bilinearity for `guoLinearK` and
    `guoGammaWith`.
-2. `IsPicardState` closure under `picardStep`.
-3. Contraction of `picardStep` in weighted $H^N$ on $[0, \Delta t]$ and tame $H^m$ ($m \ge N+1$)
-   subinterval step estimates.
+2. The `IsPicardState` predicate, weighted $\nu^{-1}$ forcing estimates
+   (`picardForcing_wPhaseNuInv_props`), and `IsPicardState` closure under `picardStep`
+   (`isPicardState_picardStep`).
 -/
 
 @[expose] public section

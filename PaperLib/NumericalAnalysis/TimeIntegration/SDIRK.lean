@@ -233,16 +233,22 @@ lemma norsettSdirk3Tableau_def : norsettSdirk3Tableau =
 
 @[simp, grind =] lemma norsettSdirk3Tableau_matrix_zero_zero :
     norsettSdirk3Tableau.matrix 0 0 = norsettSdirk3Gamma := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_matrix_zero_one :
     norsettSdirk3Tableau.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_matrix_one_zero :
     norsettSdirk3Tableau.matrix 1 0 = 1 - 2 * norsettSdirk3Gamma := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_matrix_one_one :
     norsettSdirk3Tableau.matrix 1 1 = norsettSdirk3Gamma := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_weights_apply (i : Fin 2) :
     norsettSdirk3Tableau.weights i = 1 / 2 := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_nodes_zero :
     norsettSdirk3Tableau.nodes 0 = norsettSdirk3Gamma := rfl
+
 @[simp, grind =] lemma norsettSdirk3Tableau_nodes_one :
     norsettSdirk3Tableau.nodes 1 = 1 - norsettSdirk3Gamma := rfl
 
@@ -538,32 +544,46 @@ lemma crouzeixSdirk4Tableau_def : crouzeixSdirk4Tableau =
 
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_zero_zero :
     crouzeixSdirk4Tableau.matrix 0 0 = crouzeixSdirk4Diag := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_zero_one :
     crouzeixSdirk4Tableau.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_zero_two :
     crouzeixSdirk4Tableau.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_one_zero :
     crouzeixSdirk4Tableau.matrix 1 0 = -crouzeixSdirk4Alpha / 2 := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_one_one :
     crouzeixSdirk4Tableau.matrix 1 1 = crouzeixSdirk4Diag := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_one_two :
     crouzeixSdirk4Tableau.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_two_zero :
     crouzeixSdirk4Tableau.matrix 2 0 = 1 + crouzeixSdirk4Alpha := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_two_one :
     crouzeixSdirk4Tableau.matrix 2 1 = -(1 + 2 * crouzeixSdirk4Alpha) := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_matrix_two_two :
     crouzeixSdirk4Tableau.matrix 2 2 = crouzeixSdirk4Diag := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_weights_zero :
     crouzeixSdirk4Tableau.weights 0 = 1 / (6 * crouzeixSdirk4Alpha ^ 2) := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_weights_one :
     crouzeixSdirk4Tableau.weights 1 = 1 - 1 / (3 * crouzeixSdirk4Alpha ^ 2) := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_weights_two :
     crouzeixSdirk4Tableau.weights 2 = 1 / (6 * crouzeixSdirk4Alpha ^ 2) := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_nodes_zero :
     crouzeixSdirk4Tableau.nodes 0 = crouzeixSdirk4Diag := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_nodes_one :
     crouzeixSdirk4Tableau.nodes 1 = 1 / 2 := rfl
+
 @[simp, grind =] lemma crouzeixSdirk4Tableau_nodes_two :
     crouzeixSdirk4Tableau.nodes 2 = (1 - crouzeixSdirk4Alpha) / 2 := rfl
 

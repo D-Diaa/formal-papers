@@ -79,7 +79,9 @@ instance instLinearOrder : LinearOrder Sign :=
 instance instNeg : Neg Sign := ⟨neg⟩
 
 @[simp, grind =] theorem neg_minus : -(Sign.minus) = Sign.plus := rfl
+
 @[simp, grind =] theorem neg_plus : -(Sign.plus) = Sign.minus := rfl
+
 @[simp, grind =] theorem neg_neg (c : Sign) : -(-c) = c := by cases c <;> rfl
 
 end Sign

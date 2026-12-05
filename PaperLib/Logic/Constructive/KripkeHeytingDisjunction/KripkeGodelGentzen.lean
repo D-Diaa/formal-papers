@@ -78,6 +78,7 @@ private lemma flag_mem_of_forall_comparable {W : Type w} [PartialOrder W] (α : 
     · exact α.maxChain.1 ha' hb' hab
   have heq := α.maxChain.2 hchain (Set.subset_insert x _)
   change x ∈ (α : Set W); rw [heq]; exact Set.mem_insert x _
+
 private lemma exists_flag_mem {W : Type w} [PartialOrder W] (w : W) : ∃ α : Flag W, w ∈ α := by
   obtain ⟨α, hsub⟩ :=
     ((Set.subsingleton_singleton (a := w)).isChain (r := (· ≤ ·))).exists_subset_flag
@@ -94,78 +95,100 @@ namespace IntuitionisticKripkeFrame
 variable {P : Type u} {W : Type w} [PartialOrder W]
 /-- Underlying persistent Kripke valuation `P → UpperSet W`. -/
 @[expose] def toKripkeValuation (F : IntuitionisticKripkeFrame P W) : P → UpperSet W := F.val
+
 /-- Evaluation of `toKripkeValuation` on a variable `p`. -/
 @[simp, grind =] lemma toKripkeValuation_apply (F : IntuitionisticKripkeFrame P W) (p : P) :
     F.toKripkeValuation p = F.val p := rfl
+
 /-- Intuitionistic Kripke forcing `F.Forces w φ`, bridged directly to `IntFormula.Forces F.val`. -/
 @[expose] def Forces (F : IntuitionisticKripkeFrame P W) (w : W) (φ : IntFormula P) : Prop :=
   IntFormula.Forces F.val w φ
+
 /-- Definitional unfolding of `IntuitionisticKripkeFrame.Forces`. -/
 lemma forces_def (F : IntuitionisticKripkeFrame P W) (w : W) (φ : IntFormula P) :
     F.Forces w φ = IntFormula.Forces F.val w φ := rfl
+
 /-- Atomic forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_var (F : IntuitionisticKripkeFrame P W) (w : W) (p : P) :
     F.Forces w (.var p) ↔ w ∈ F.val p := Iff.rfl
+
 /-- Falsum forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_bot (F : IntuitionisticKripkeFrame P W) (w : W) :
     F.Forces w .bot ↔ False := Iff.rfl
+
 /-- Conjunction forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_and (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ ψ : IntFormula P) : F.Forces w (φ.and ψ) ↔ F.Forces w φ ∧ F.Forces w ψ := Iff.rfl
+
 /-- Disjunction forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_or (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ ψ : IntFormula P) : F.Forces w (φ.or ψ) ↔ F.Forces w φ ∨ F.Forces w ψ := Iff.rfl
+
 /-- Implication forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_imp (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ ψ : IntFormula P) :
     F.Forces w (φ.imp ψ) ↔ ∀ ⦃u : W⦄, w ≤ u → F.Forces u φ → F.Forces u ψ := Iff.rfl
+
 /-- Verum forcing clause in an intuitionistic Kripke frame. -/
 @[simp] theorem forces_top (F : IntuitionisticKripkeFrame P W) (w : W) :
     F.Forces w .top := IntFormula.forces_top F.val w
+
 /-- Negation forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_neg (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ : IntFormula P) : F.Forces w φ.neg ↔ ∀ ⦃u : W⦄, w ≤ u → ¬ F.Forces u φ :=
   IntFormula.forces_neg F.val w φ
+
 /-- Bi-implication forcing clause in an intuitionistic Kripke frame. -/
 @[simp, grind =] theorem forces_biimp (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ ψ : IntFormula P) :
     F.Forces w (φ.biimp ψ) ↔ ∀ ⦃u : W⦄, w ≤ u → (F.Forces u φ ↔ F.Forces u ψ) :=
   IntFormula.forces_biimp F.val w φ ψ
+
 /-- Persistence (monotonicity) of Kripke forcing along `≤`. -/
 theorem Forces.mono {F : IntuitionisticKripkeFrame P W} {w u : W} {φ : IntFormula P}
     (hwu : w ≤ u) (h : F.Forces w φ) : F.Forces u φ := IntFormula.Forces.mono hwu h
+
 /-- Global validity of `φ` across all worlds of an intuitionistic Kripke frame `F`. -/
 @[expose] def ValidOn (F : IntuitionisticKripkeFrame P W) (φ : IntFormula P) : Prop :=
   ∀ w : W, F.Forces w φ
+
 /-- Characterization of `IntuitionisticKripkeFrame.ValidOn` via universal world forcing. -/
 @[simp, grind =] theorem validOn_iff (F : IntuitionisticKripkeFrame P W) (φ : IntFormula P) :
     F.ValidOn φ ↔ ∀ w : W, F.Forces w φ := Iff.rfl
+
 /-- Bridge between `IntuitionisticKripkeFrame.ValidOn` and `IntFormula.ValidInKripke`. -/
 theorem validOn_iff_validInKripke (F : IntuitionisticKripkeFrame P W) (φ : IntFormula P) :
     F.ValidOn φ ↔ IntFormula.ValidInKripke F.val φ := Iff.rfl
+
 /-- Local Kripke semantic entailment `Entails Γ φ` across all partially ordered Kripke frames. -/
 @[expose] def Entails (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
   ∀ (W : Type u) [PartialOrder W] (F : IntuitionisticKripkeFrame P W) (w : W),
     (∀ ψ ∈ Γ, F.Forces w ψ) → F.Forces w φ
+
 /-- Characterization of `IntuitionisticKripkeFrame.Entails`. -/
 @[simp, grind =] theorem entails_iff (Γ : Set (IntFormula P)) (φ : IntFormula P) :
     Entails Γ φ ↔
       ∀ (W : Type u) [PartialOrder W] (F : IntuitionisticKripkeFrame P W) (w : W),
         (∀ ψ ∈ Γ, F.Forces w ψ) → F.Forces w φ := Iff.rfl
+
 /-- Truth upper set `{w | F.Forces w φ}` of a formula `φ` in `F`. -/
 @[expose] def forcingUpperSet (F : IntuitionisticKripkeFrame P W) (φ : IntFormula P) :
     UpperSet W := IntFormula.forcingUpperSet F.val φ
+
 /-- Membership in `F.forcingUpperSet φ` is equivalent to forcing `φ`. -/
 @[simp, grind =] theorem mem_forcingUpperSet_iff (F : IntuitionisticKripkeFrame P W) (w : W)
     (φ : IntFormula P) : w ∈ F.forcingUpperSet φ ↔ F.Forces w φ := Iff.rfl
+
 /-- Heyting upset duality: `φ` is valid on `F` iff its evaluation in `(UpperSet W)ᵒᵈ` is `⊤`. -/
 theorem validOn_iff_eval_eq_top (F : IntuitionisticKripkeFrame P W) (φ : IntFormula P) :
     F.ValidOn φ ↔ φ.eval (fun p ↦ OrderDual.toDual (F.val p)) = ⊤ :=
   IntFormula.validInKripke_iff_eval_eq_top F.val φ
+
 /-- Canonical prime-filter spectrum Kripke frame associated to a theory `Γ`. -/
 @[expose] def canonicalSpectrum (Γ : Set (IntFormula P)) :
     IntuitionisticKripkeFrame P (HeytingSpectrum (IntLindenbaum Γ)) where
   val := IntLindenbaum.spectrumValuation Γ
+
 /-- Prime-filter truth lemma for `canonicalSpectrum Γ`. -/
 @[simp, grind =] theorem canonicalSpectrum_forces_iff (Γ : Set (IntFormula P))
     (F : HeytingSpectrum (IntLindenbaum Γ)) (φ : IntFormula P) :
@@ -196,19 +219,24 @@ automatically upward persistent and defines a `BethKripkeFrame P W`. -/
   mono := PaperLib.Order.IsBethValuation.isKripkeValuation_of_downwardLinear
     (fun _ _ _ hac hbc ↦ hforest hac hbc) hbeth
   bethClosed := hbeth
+
 /-- Underlying valuation of a `BethKripkeFrame` satisfies `PaperLib.Order.IsBethValuation`. -/
 theorem isBethValuation (F : BethKripkeFrame P W) : PaperLib.Order.IsBethValuation F.val :=
   F.bethClosed
+
 /-- Underlying valuation of a `BethKripkeFrame` satisfies `PaperLib.Order.IsKripkeValuation`. -/
 theorem isKripkeValuation (F : BethKripkeFrame P W) : PaperLib.Order.IsKripkeValuation F.val :=
   F.mono
+
 /-- Persistent intuitionistic Kripke frame with the same atomic valuation as `F`. -/
 @[expose] def toIntuitionisticKripkeFrame (F : BethKripkeFrame P W) :
     IntuitionisticKripkeFrame P W where
   val p := ⟨{w | p ∈ F.val w}, fun _ _ hwu hp ↦ F.mono hwu p hp⟩
+
 /-- Atomic valuation membership in `F.toIntuitionisticKripkeFrame`. -/
 @[simp, grind =] lemma mem_toIntuitionisticKripkeFrame_val (F : BethKripkeFrame P W) (p : P)
     (w : W) : w ∈ F.toIntuitionisticKripkeFrame.val p ↔ p ∈ F.val w := Iff.rfl
+
 /-- Constructive Beth forcing relation `F.Forces w φ` with bar closure on atomic, falsum, and
 disjunctive clauses. -/
 @[expose] def Forces (F : BethKripkeFrame P W) : W → IntFormula P → Prop
@@ -217,29 +245,37 @@ disjunctive clauses. -/
   | w, .and φ ψ => F.Forces w φ ∧ F.Forces w ψ
   | w, .or φ ψ => PaperLib.Order.bethClosure (fun u ↦ F.Forces u φ ∨ F.Forces u ψ) w
   | w, .imp φ ψ => ∀ ⦃u : W⦄, w ≤ u → F.Forces u φ → F.Forces u ψ
+
 /-- Atomic Beth forcing coincides with atomic valuation membership by bar closure. -/
 @[simp, grind =] theorem forces_var (F : BethKripkeFrame P W) (w : W) (p : P) :
     F.Forces w (.var p) ↔ p ∈ F.val w :=
   ⟨F.bethClosed w p, fun h ↦ PaperLib.Order.self_imp_bethClosure h⟩
+
 /-- Falsum is never Beth-forced at any world. -/
 @[simp, grind =] theorem forces_bot (F : BethKripkeFrame P W) (w : W) : F.Forces w .bot ↔ False :=
   ⟨fun h ↦ by obtain ⟨α, hwα⟩ := exists_flag_mem w; exact h α hwα, False.elim⟩
+
 /-- Conjunction clause for Beth forcing. -/
 @[simp, grind =] theorem forces_and (F : BethKripkeFrame P W) (w : W) (φ ψ : IntFormula P) :
     F.Forces w (φ.and ψ) ↔ F.Forces w φ ∧ F.Forces w ψ := Iff.rfl
+
 /-- Disjunction clause for Beth forcing via maximal-chain bars. -/
 @[simp, grind =] theorem forces_or (F : BethKripkeFrame P W) (w : W) (φ ψ : IntFormula P) :
     F.Forces w (φ.or ψ) ↔
       ∀ α : Flag W, w ∈ α → ∃ w' ∈ α, F.Forces w' φ ∨ F.Forces w' ψ := Iff.rfl
+
 /-- Implication clause for Beth forcing. -/
 @[simp, grind =] theorem forces_imp (F : BethKripkeFrame P W) (w : W) (φ ψ : IntFormula P) :
     F.Forces w (φ.imp ψ) ↔ ∀ ⦃u : W⦄, w ≤ u → F.Forces u φ → F.Forces u ψ := Iff.rfl
+
 /-- Verum is Beth-forced at every world. -/
 @[simp] theorem forces_top (F : BethKripkeFrame P W) (w : W) : F.Forces w .top := fun _ _ h ↦ h
+
 /-- Negation clause for Beth forcing. -/
 @[simp, grind =] theorem forces_neg (F : BethKripkeFrame P W) (w : W) (φ : IntFormula P) :
     F.Forces w φ.neg ↔ ∀ ⦃u : W⦄, w ≤ u → ¬ F.Forces u φ := by
   simp only [IntFormula.neg_def, forces_imp, forces_bot, imp_false]
+
 /-- Monotonicity (upward persistence) of Beth forcing for every formula `φ`. -/
 theorem Forces.mono {F : BethKripkeFrame P W} {φ : IntFormula P} {w u : W} (hwu : w ≤ u)
     (h : F.Forces w φ) : F.Forces u φ := by
@@ -250,6 +286,7 @@ theorem Forces.mono {F : BethKripkeFrame P W} {φ : IntFormula P} {w u : W} (hwu
   | or _ _ ih₁ ih₂ =>
     exact PaperLib.Order.bethClosure.mono (fun _ _ hab hx ↦ hx.imp (ih₁ hab) (ih₂ hab)) hwu h
   | imp _ _ _ _ => exact fun _ huv hvφ ↦ h (hwu.trans huv) hvφ
+
 /-- Beth covering (bar-closure) lemma: every formula `φ` is bar-closed in `F`. -/
 theorem Forces.bethClosed {F : BethKripkeFrame P W} {φ : IntFormula P} {w : W}
     (h : PaperLib.Order.bethClosure (fun u ↦ F.Forces u φ) w) : F.Forces w φ := by
@@ -271,8 +308,10 @@ theorem Forces.bethClosed {F : BethKripkeFrame P W} {φ : IntFormula P} {w : W}
       PaperLib.Order.bethClosure.mono (fun _ _ hab hz ↦ hz.mono hab) hwu h α huα
     exact (α.le_or_le hzα huα).elim (fun hzu ↦ ⟨u, huα, hzimp hzu huφ⟩)
       (fun huz ↦ ⟨z, hzα, hzimp le_rfl (huφ.mono huz)⟩)
+
 /-- Global validity of `φ` across all worlds of a Beth frame `F`. -/
 @[expose] def ValidOn (F : BethKripkeFrame P W) (φ : IntFormula P) : Prop := ∀ w : W, F.Forces w φ
+
 /-- Characterization of `BethKripkeFrame.ValidOn`. -/
 @[simp, grind =] theorem validOn_iff (F : BethKripkeFrame P W) (φ : IntFormula P) :
     F.ValidOn φ ↔ ∀ w : W, F.Forces w φ := Iff.rfl
@@ -280,10 +319,12 @@ end BethKripkeFrame
 /-- Standalone wrapper `bethForces F w φ` for constructive Beth forcing. -/
 @[expose] def bethForces {P : Type u} {W : Type w} [PartialOrder W] (F : BethKripkeFrame P W)
     (w : W) (φ : IntFormula P) : Prop := F.Forces w φ
+
 /-- Equivalence between `bethForces` and `BethKripkeFrame.Forces`. -/
 @[simp, grind =] theorem bethForces_iff {P : Type u} {W : Type w} [PartialOrder W]
     (F : BethKripkeFrame P W) (w : W) (φ : IntFormula P) :
     bethForces F w φ ↔ F.Forces w φ := Iff.rfl
+
 /-- Strong local soundness of intuitionistic provability in arbitrary `BethKripkeFrame`s. -/
 theorem intProvable_bethForces {P : Type u} {W : Type w} [PartialOrder W]
     {Γ : Set (IntFormula P)} {φ : IntFormula P} (h : IntProvable Γ φ)
@@ -309,10 +350,12 @@ theorem intProvable_bethForces {P : Type u} {W : Type w} [PartialOrder W]
     · exact ⟨w', hw'α, hw'.elim (fun hφ ↦ hφχ ((huv.trans hvz).trans hzw') hφ)
         (fun hψ ↦ hψχ (hvz.trans hzw') hψ)⟩
   | axEFQ _ => exact fun u _ hbot ↦ False.elim ((BethKripkeFrame.forces_bot F u).mp hbot)
+
 /-- Global soundness of empty-context intuitionistic provability in `BethKripkeFrame`s. -/
 theorem intProvable_bethValidOn {P : Type u} {W : Type w} [PartialOrder W] {φ : IntFormula P}
     (h : IntProvable (∅ : Set (IntFormula P)) φ) (F : BethKripkeFrame P W) : F.ValidOn φ :=
   fun w ↦ intProvable_bethForces h F w fun _ hmem ↦ False.elim hmem
+
 /-- On any upward-linear poset (`Order.IsUpwardLinear W`, including all linear orders), Beth
 forcing and Kripke forcing coincide pointwise for all formulas. -/
 theorem bethForces_iff_kripkeForces_of_upwardLinear {P : Type u} {W : Type w} [PartialOrder W]
@@ -346,6 +389,7 @@ theorem bethForces_iff_kripkeForces_of_upwardLinear {P : Type u} {W : Type w} [P
     exact (α.le_or_le hw'α hwα).elim
       (fun hw'w ↦ hkw'.imp (fun ha ↦ ha.mono hw'w) (fun hb ↦ hb.mono hw'w))
       (fun hww' ↦ hkw'.imp (hconst w w' a hww').mpr (hconst w w' b hww').mpr)
+
 /-- The stuttering tree `StutterTree W` of a partial order `W`: nonempty nondecreasing finite
 paths ordered by list prefix `<+:`. -/
 @[ext]
@@ -365,21 +409,28 @@ instance instPartialOrder : PartialOrder (StutterTree W) where
   le_refl _ := List.prefix_rfl
   le_trans _ _ _ h₁ h₂ := h₁.trans h₂
   le_antisymm _ _ h₁ h₂ := StutterTree.ext (h₁.eq_of_length (h₁.length_le.antisymm h₂.length_le))
+
 /-- Order comparison on `StutterTree W` coincides with list prefix. -/
 @[simp, grind =] lemma le_iff {s t : StutterTree W} : s ≤ t ↔ s.path <+: t.path := Iff.rfl
+
 /-- `StutterTree W` is always a forest poset (`Order.IsForestPoset`). -/
 theorem isForestPoset : Order.IsForestPoset (StutterTree W) := fun _ _ _ ⟨_, h₁⟩ ⟨_, h₂⟩ ↦
   (List.append_eq_append_iff.mp (h₁.trans h₂.symm)).imp
     (fun ⟨c, h, _⟩ ↦ ⟨c, h.symm⟩) (fun ⟨c, h, _⟩ ↦ ⟨c, h.symm⟩)
+
 /-- Last world visited by a stuttering path `t : StutterTree W`. -/
 @[expose] def last (t : StutterTree W) : W := t.path.getLast t.ne_nil
+
 /-- Definitional unfolding of `StutterTree.last`. -/
 lemma last_def (t : StutterTree W) : t.last = t.path.getLast t.ne_nil := rfl
+
 /-- Singleton stuttering path `[w]`. -/
 @[expose] def singleton (w : W) : StutterTree W :=
   ⟨[w], List.cons_ne_nil _ _, List.isChain_singleton _⟩
+
 /-- Last world of `StutterTree.singleton w` is `w`. -/
 @[simp, grind =] lemma last_singleton (w : W) : (singleton w).last = w := rfl
+
 /-- The last-world map `StutterTree.last` is monotone. -/
 theorem last_mono {s t : StutterTree W} (hst : s ≤ t) : s.last ≤ t.last := by
   obtain ⟨r, hr⟩ := hst
@@ -393,6 +444,7 @@ theorem last_mono {s t : StutterTree W} (hst : s ≤ t) : s.last ≤ t.last := b
         simp [hr]
       rw [last, this, List.getLast_append_of_ne_nil _ hne]; exact List.getLast_mem hne
     exact (List.pairwise_append.mp hpw).2.2 s.last (List.getLast_mem s.ne_nil) t.last hlast
+
 /-- Append a successor world `u` (`t.last ≤ u`) to a stuttering path `t`. -/
 @[expose] def snoc (t : StutterTree W) {u : W} (hu : t.last ≤ u) : StutterTree W where
   path := t.path ++ [u]
@@ -408,30 +460,38 @@ theorem last_mono {s t : StutterTree W} (hst : s ≤ t) : s.last ≤ t.last := b
     · simpa [last, List.getLast_eq_getElem] using List.pairwise_iff_getElem.mp hpw i
         (t.path.length - 1) hi (Nat.sub_lt hlen Nat.zero_lt_one) hlt
     · simp [last, List.getLast_eq_getElem, heq]
+
 /-- Path underlying `t.snoc hu`. -/
 @[simp, grind =] lemma path_snoc (t : StutterTree W) {u : W} (hu : t.last ≤ u) :
     (t.snoc hu).path = t.path ++ [u] := rfl
+
 /-- `t ≤ t.snoc hu`. -/
 theorem le_snoc (t : StutterTree W) {u : W} (hu : t.last ≤ u) : t ≤ t.snoc hu :=
   List.prefix_append t.path [u]
+
 /-- The last world of `t.snoc hu` is `u`. -/
 @[simp, grind =] lemma last_snoc (t : StutterTree W) {u : W} (hu : t.last ≤ u) :
     (t.snoc hu).last = u := by simp [last, snoc]
+
 private def stutter (t : StutterTree W) : ℕ → StutterTree W
   | 0 => t
   | k + 1 => (stutter t k).snoc (le_refl _)
+
 private lemma stutter_last (t : StutterTree W) : ∀ k, (stutter t k).last = t.last
   | 0 => rfl
   | k + 1 => by simpa [stutter] using stutter_last t k
+
 private lemma stutter_length (t : StutterTree W) : ∀ k, (stutter t k).path.length =
     t.path.length + k
   | 0 => by simp [stutter]
   | k + 1 => by simp [stutter, snoc, stutter_length t k]; omega
+
 private lemma stutter_mono (t : StutterTree W) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     stutter t k₁ ≤ stutter t k₂ := by
   induction hk with
   | refl => exact le_rfl
   | @step m _ ih => exact ih.trans (le_snoc (stutter t m) le_rfl)
+
 /-- Every stuttering node `t` lies on a maximal chain `α : Flag (StutterTree W)` whose nodes all
 project below `t.last`. -/
 theorem exists_flag_last_le (t : StutterTree W) :
@@ -456,6 +516,7 @@ end StutterTree
     obtain ⟨α, htα, hle⟩ := StutterTree.exists_flag_last_le t
     obtain ⟨s, hsα, hps⟩ := hbar α htα
     exact (F.val p).upper (hle s hsα) hps
+
 /-- Stuttering-tree Kripke–Beth forcing equivalence: Beth forcing at `t` in `F.toBethTreeFrame`
 coincides with Kripke forcing at `t.last` in `F`. -/
 theorem bethForces_iff_kripkeForces_on_trees {P : Type u} {W : Type w} [PartialOrder W]
@@ -479,6 +540,7 @@ theorem bethForces_iff_kripkeForces_on_trees {P : Type u} {W : Type w} [PartialO
         (ihb (t.snoc htu)).mp (h (t.le_snoc htu) ((iha (t.snoc htu)).mpr h1))
       rwa [StutterTree.last_snoc] at h2
     · exact (ihb s).mpr (h (StutterTree.last_mono hts) ((iha s).mp hsa))
+
 /-- Full soundness and completeness of `IPC` with respect to Beth models over forest posets. -/
 theorem ipc_bethTree_sound_and_complete {P : Type u} {φ : IntFormula P} :
     IntProvable (∅ : Set (IntFormula P)) φ ↔
@@ -490,6 +552,7 @@ theorem ipc_bethTree_sound_and_complete {P : Type u} {φ : IntFormula P} :
   let F : IntuitionisticKripkeFrame P W := ⟨V⟩
   exact (bethForces_iff_kripkeForces_on_trees F (StutterTree.singleton w) φ).mp
     (h (StutterTree W) StutterTree.isForestPoset F.toBethTreeFrame (StutterTree.singleton w))
+
 /-- `Order.ForkPoset` (`3`-element branching tree) is a forest poset. -/
 theorem forkPoset_isForestPoset : Order.IsForestPoset Order.ForkPoset := by
   intro x x' y hxy hx'y
@@ -505,6 +568,7 @@ theorem forkPoset_isForestPoset : Order.IsForestPoset Order.ForkPoset := by
     · exact Or.inl (Order.ForkPoset.root_le x')
     · exact (Order.ForkPoset.le_right_iff.mp hx'y).elim
         (fun h ↦ Or.inr (h ▸ Order.ForkPoset.root_le _)) (fun h ↦ Or.inl (h ▸ le_rfl))
+
 /-- Branching `3`-world Beth frame on `Order.ForkPoset` where `()` holds solely at `left`. -/
 @[expose] def forkBethFrame : BethKripkeFrame Unit Order.ForkPoset :=
   BethKripkeFrame.ofForest forkPoset_isForestPoset
@@ -530,6 +594,7 @@ theorem forkPoset_isForestPoset : Order.IsForestPoset Order.ForkPoset := by
         subst hw'eq
         exact (α.le_or_le hw'α (hcα (Or.inr rfl))).elim
           Order.ForkPoset.not_left_le_right Order.ForkPoset.not_right_le_left)
+
 /-- Branching Beth-vs-Kripke separation witness on `Order.ForkPoset` (`3` worlds):
 at `root`, Beth forcing validates `p ∨ ¬p` while neither `p` nor `¬p` is forced at `root`,
 and Kripke forcing refutes `p ∨ ¬p` at `root`. -/
@@ -582,6 +647,7 @@ theorem ipc_primeFilter_canonical_completeness {P : Type u} {Γ : Set (IntFormul
     {φ : IntFormula P} : IntProvable Γ φ ↔ IntuitionisticKripkeFrame.Entails Γ φ :=
   ⟨fun h _ _ _ _ hΓ ↦ h.forces_of_forall_forces hΓ,
     fun h ↦ IntProvable.iff_forall_partialOrder_forces.mpr fun W _ V w hΓ ↦ h W ⟨V⟩ w hΓ⟩
+
 /-- Finite Kripke poset soundness and completeness (the finite model property of `IPC`). -/
 theorem ipc_kripke_sound_and_finiteModelComplete {P : Type u} {φ : IntFormula P} :
     IntProvable (∅ : Set (IntFormula P)) φ ↔
@@ -589,6 +655,7 @@ theorem ipc_kripke_sound_and_finiteModelComplete {P : Type u} {φ : IntFormula P
         F.ValidOn φ := by
   rw [IntProvable.iff_forall_finite_poset_kripkeValidOn_univ.{u, v}]
   exact ⟨fun h W _ _ F w ↦ h W F.val w, fun h W _ _ V w ↦ h W ⟨V⟩ w⟩
+
 /-- Four-way `List.TFAE` linking intuitionistic provability, finite Kripke frame validity, finite
 Heyting algebra validity, and forest-poset Beth frame validity. -/
 theorem ipc_kripke_heyting_fmp_tfae {P : Type u} (φ : IntFormula P) :
@@ -606,9 +673,11 @@ section ComputableG4ip
 private abbrev G4ListLT {P : Type u} (x y : List (IntFormula P) × IntFormula P) : Prop :=
   IntFormula.G4OptionLT ((x.1 : Multiset (IntFormula P)), some x.2)
     ((y.1 : Multiset (IntFormula P)), some y.2)
+
 private theorem g4ListLT_wf {P : Type u} : WellFounded (G4ListLT (P := P)) :=
   InvImage.wf (fun x : List (IntFormula P) × IntFormula P ↦
     ((x.1 : Multiset (IntFormula P)), some x.2)) IntFormula.g4OptionLT_wf
+
 private lemma g4ip_iff_replace_left {P : Type u} {Γ Δ : Multiset (IntFormula P)}
     {φ C : IntFormula P} (h1 : IntProvable (IntFormula.multisetTheory Δ) φ)
     (h2 : ∀ θ ∈ Γ, θ ≠ φ → θ ∈ Δ) :
@@ -639,9 +708,11 @@ private def findLeftRedexAux (l : List (IntFormula P)) :
     | .imp (.or A B) D, h => some (.impOr A B D h)
     | .var _, _ | .imp (.imp _ _) _, _ =>
       findLeftRedexAux l rest (fun x hx ↦ hsub x (List.mem_cons_of_mem _ hx))
+
 private def findLeftRedexList (l : List (IntFormula P)) :
     Option (IntFormula.LeftRedex (l : Multiset (IntFormula P))) :=
   findLeftRedexAux l l (fun _ h ↦ h)
+
 private lemma findLeftRedexAux_eq_none_imp {l rem : List (IntFormula P)}
     {hsub : ∀ x ∈ rem, x ∈ l} (hnone : findLeftRedexAux l rem hsub = none) :
     ∀ φ ∈ rem, (∃ p : P, φ = .var p) ∨
@@ -670,6 +741,7 @@ private lemma findLeftRedexAux_eq_none_imp {l rem : List (IntFormula P)}
         | bot | and _ _ | or _ _ => simp [findLeftRedexAux] at hnone
         | imp _ _ => exact ih (by simpa [findLeftRedexAux] using hnone) φ hrest
         | var _ => simp only [findLeftRedexAux] at hnone; split_ifs at hnone; exact ih hnone φ hrest
+
 private lemma isG4Irreducible_of_findLeftRedexList_eq_none {l : List (IntFormula P)}
     (hnone : findLeftRedexList l = none) :
     IntFormula.IsG4Irreducible (l : Multiset (IntFormula P)) := by
@@ -683,6 +755,7 @@ private lemma isG4Irreducible_of_findLeftRedexList_eq_none {l : List (IntFormula
     · cases h
     · cases h; exact hnp (Multiset.mem_coe.mp hp)
     · cases h
+
 private def anyImpLImp (l : List (IntFormula P)) (C : IntFormula P)
     (rec : ∀ y, G4ListLT y (l, C) → Bool) :
     (rem : List (IntFormula P)) → (∀ x ∈ rem, x ∈ l) → Bool
@@ -701,6 +774,7 @@ private def anyImpLImp (l : List (IntFormula P)) (C : IntFormula P)
           IntFormula.g4OptionLT_impLImp_right (some C) h)) || tailRes
     | .var _, _ | .bot, _ | .and _ _, _ | .or _ _, _
     | .imp .bot _, _ | .imp (.var _) _, _ | .imp (.and _ _) _, _ | .imp (.or _ _) _, _ => tailRes
+
 private lemma anyImpLImp_eq_true_iff (l : List (IntFormula P)) (C : IntFormula P)
     (rec : ∀ y, G4ListLT y (l, C) → Bool)
     (hrec : ∀ y hy, rec y hy = true ↔ IntFormula.G4ip (y.1 : Multiset (IntFormula P)) y.2)
@@ -735,18 +809,22 @@ private lemma anyImpLImp_eq_true_iff (l : List (IntFormula P)) (C : IntFormula P
       simp only [anyImpLImp, ih]
       exact exists_congr fun _ ↦ exists_congr fun _ ↦ exists_congr fun _ ↦
         and_congr_left' (by simp)
+
 private lemma g4LT_erase {l : List (IntFormula P)} {φ C : IntFormula P}
     (h : IntFormula.G4OptionLT ((l : Multiset (IntFormula P)).erase φ, some C) (↑l, some C)) :
     G4ListLT (l.erase φ, C) (l, C) := by
   simpa only [G4ListLT, Multiset.coe_erase] using h
+
 private lemma g4LT_cons1 {l : List (IntFormula P)} {A φ C : IntFormula P}
     (h : IntFormula.G4OptionLT (A ::ₘ (l : Multiset (IntFormula P)).erase φ, some C)
       (↑l, some C)) : G4ListLT (A :: l.erase φ, C) (l, C) := by
   simpa only [G4ListLT, ← Multiset.cons_coe, Multiset.coe_erase] using h
+
 private lemma g4LT_cons2 {l : List (IntFormula P)} {A B φ C : IntFormula P}
     (h : IntFormula.G4OptionLT (A ::ₘ B ::ₘ (l : Multiset (IntFormula P)).erase φ, some C)
       (↑l, some C)) : G4ListLT (A :: B :: l.erase φ, C) (l, C) := by
   simpa only [G4ListLT, ← Multiset.cons_coe, Multiset.coe_erase] using h
+
 private def g4ipDecideListAux :
     (x : List (IntFormula P) × IntFormula P) → (∀ y, G4ListLT y x → Bool) → Bool
   | (l, C), rec =>
@@ -783,13 +861,16 @@ private def g4ipDecideListAux :
         rec (l, C₁) (IntFormula.g4OptionLT_or_left (l : Multiset (IntFormula P)) C₁ C₂) ||
         rec (l, C₂) (IntFormula.g4OptionLT_or_right (l : Multiset (IntFormula P)) C₁ C₂) ||
         anyImpLImp l (C₁.or C₂) rec l (fun _ h ↦ h)
+
 private def g4ipDecideList (l : List (IntFormula P)) (C : IntFormula P) : Bool :=
   g4ListLT_wf.fix (fun x rec ↦ g4ipDecideListAux x rec) (l, C)
+
 private lemma g4ip_of_impLImp_mem {Γ : Multiset (IntFormula P)} {X Y D C : IntFormula P}
     (hmem : ((X.imp Y).imp D) ∈ Γ)
     (h1 : IntFormula.G4ip (X ::ₘ (Y.imp D) ::ₘ Γ.erase ((X.imp Y).imp D)) Y)
     (h2 : IntFormula.G4ip (D ::ₘ Γ.erase ((X.imp Y).imp D)) C) : IntFormula.G4ip Γ C := by
   rw [← Multiset.cons_erase hmem]; exact .impLImp h1 h2
+
 private lemma g4ip_irreducible_cases {Γ : Multiset (IntFormula P)} {C : IntFormula P}
     (hirr : IntFormula.IsG4Irreducible Γ) (h : IntFormula.G4ip Γ C)
     (hC : (∃ q, C = .var q) ∨ C = .bot ∨ (∃ A B : IntFormula P, C = A.or B)) :
@@ -815,9 +896,11 @@ private lemma g4ip_irreducible_cases {Γ : Multiset (IntFormula P)} {C : IntForm
     exact Or.inr (Or.inr ⟨X, Y, D, Multiset.mem_cons_self _ _,
       by simpa [Multiset.erase_cons_head] using h1,
       by simpa [Multiset.erase_cons_head] using h2⟩)
+
 private lemma g4ipDecideList_eq (l : List (IntFormula P)) (C : IntFormula P) :
     g4ipDecideList l C = g4ipDecideListAux (l, C) (fun y _ ↦ g4ipDecideList y.1 y.2) :=
   WellFounded.fix_eq g4ListLT_wf (fun y rec ↦ g4ipDecideListAux y rec) (l, C)
+
 private lemma g4ipDecideList_eq_true_iff (l : List (IntFormula P)) (C : IntFormula P) :
     g4ipDecideList l C = true ↔ IntFormula.G4ip (l : Multiset (IntFormula P)) C := by
   suffices h : ∀ x : List (IntFormula P) × IntFormula P,
@@ -939,32 +1022,39 @@ private lemma g4ipDecideList_eq_true_iff (l : List (IntFormula P)) (C : IntFormu
         · cases hc
         · cases heq; exact Or.inl hor
         · exact Or.inr ⟨X, Y, D, Multiset.mem_coe.mp hmem, h1, h2⟩
+
 private lemma g4ipDecideList_perm {l₁ l₂ : List (IntFormula P)} (hperm : l₁.Perm l₂)
     (C : IntFormula P) : g4ipDecideList l₁ C = g4ipDecideList l₂ C := by
   have heq : (l₁ : Multiset (IntFormula P)) = (l₂ : Multiset (IntFormula P)) :=
     Multiset.coe_eq_coe.mpr hperm
   exact Bool.eq_iff_iff.mpr (by rw [g4ipDecideList_eq_true_iff, g4ipDecideList_eq_true_iff, heq])
+
 /-- Genuinely computable (`noncomputable`-free) Dyckhoff `G4ip` decision procedure on multiset
 contexts `Γ` and succedents `C`. -/
 def g4ipDecide (Γ : Multiset (IntFormula P)) (C : IntFormula P) : Bool :=
   Quot.liftOn Γ (fun l ↦ g4ipDecideList l C) (fun _ _ h ↦ g4ipDecideList_perm h C)
+
 /-- Soundness and completeness of `g4ipDecide` with respect to `IntFormula.G4ip`. -/
 theorem g4ipDecide_eq_true_iff (Γ : Multiset (IntFormula P)) (C : IntFormula P) :
     g4ipDecide Γ C = true ↔ IntFormula.G4ip Γ C := by
   induction Γ using Quot.inductionOn with
   | h l => exact g4ipDecideList_eq_true_iff l C
+
 /-- Genuinely computable boolean decision procedure `ipcDecide` for finite-context `IPC`. -/
 def ipcDecide (Γ : Finset (IntFormula P)) (φ : IntFormula P) : Bool := g4ipDecide Γ.val φ
+
 /-- Soundness and completeness of `ipcDecide` with respect to `IntProvable`. -/
 theorem ipcDecide_eq_true_iff (Γ : Finset (IntFormula P)) (φ : IntFormula P) :
     ipcDecide Γ φ = true ↔ IntProvable (Γ : Set (IntFormula P)) φ := by
   rw [ipcDecide, g4ipDecide_eq_true_iff, IntFormula.g4ip_iff_intProvable]
   have hset : IntFormula.multisetTheory Γ.val = (Γ : Set (IntFormula P)) := by ext; rfl
   rw [hset]
+
 /-- Computable decidability of intuitionistic provability from any finite context `Γ`. -/
 def ipcDecidableProvability (Γ : Finset (IntFormula P)) (φ : IntFormula P) :
     Decidable (IntProvable (Γ : Set (IntFormula P)) φ) :=
   decidable_of_iff (ipcDecide Γ φ = true) (ipcDecide_eq_true_iff Γ φ)
+
 /-- Boolean agreement of `ipcDecidableProvability` with `ipcDecide`. -/
 @[simp, grind =] theorem decide_ipcDecidableProvability (Γ : Finset (IntFormula P))
     (φ : IntFormula P) :
@@ -976,11 +1066,13 @@ def ipcDecidableProvability (Γ : Finset (IntFormula P)) (φ : IntFormula P) :
     let _inst := ipcDecidableProvability Γ φ; simp [hnp]
   · have hp : IntProvable (Γ : Set (IntFormula P)) φ := (ipcDecide_eq_true_iff Γ φ).mp h
     let _inst := ipcDecidableProvability Γ φ; simp [hp]
+
 /-- Computable decidability of empty-context intuitionistic provability `∅ ⊢_IPC φ`. -/
 def ipcDecidableEmptyProvability (φ : IntFormula P) :
     Decidable (IntProvable (∅ : Set (IntFormula P)) φ) :=
   decidable_of_iff (ipcDecide ∅ φ = true) (by
     simpa only [Finset.coe_empty] using ipcDecide_eq_true_iff (∅ : Finset (IntFormula P)) φ)
+
 /-- Boolean agreement of `ipcDecidableEmptyProvability` with `ipcDecide ∅`. -/
 @[simp, grind =] theorem decide_ipcDecidableEmptyProvability (φ : IntFormula P) :
     @decide (IntProvable (∅ : Set (IntFormula P)) φ) (ipcDecidableEmptyProvability φ) =
@@ -1022,33 +1114,42 @@ variable {M : Type u} {P : Type v} {Q : Type w}
   | .and φ ψ => 𝓜.andOp (𝓜.eval v φ) (𝓜.eval v ψ)
   | .or φ ψ => 𝓜.orOp (𝓜.eval v φ) (𝓜.eval v ψ)
   | .imp φ ψ => 𝓜.impOp (𝓜.eval v φ) (𝓜.eval v ψ)
+
 /-- Variable evaluation clause in a logical matrix. -/
 @[simp, grind =] lemma eval_var (𝓜 : LogicalMatrix M) (v : P → M) (p : P) :
     𝓜.eval v (.var p) = v p := rfl
+
 /-- Falsum evaluation clause in a logical matrix. -/
 @[simp, grind =] lemma eval_bot (𝓜 : LogicalMatrix M) (v : P → M) :
     𝓜.eval v .bot = 𝓜.botVal := rfl
+
 /-- Conjunction evaluation clause in a logical matrix. -/
 @[simp, grind =] lemma eval_and (𝓜 : LogicalMatrix M) (v : P → M) (φ ψ : IntFormula P) :
     𝓜.eval v (φ.and ψ) = 𝓜.andOp (𝓜.eval v φ) (𝓜.eval v ψ) := rfl
+
 /-- Disjunction evaluation clause in a logical matrix. -/
 @[simp, grind =] lemma eval_or (𝓜 : LogicalMatrix M) (v : P → M) (φ ψ : IntFormula P) :
     𝓜.eval v (φ.or ψ) = 𝓜.orOp (𝓜.eval v φ) (𝓜.eval v ψ) := rfl
+
 /-- Implication evaluation clause in a logical matrix. -/
 @[simp, grind =] lemma eval_imp (𝓜 : LogicalMatrix M) (v : P → M) (φ ψ : IntFormula P) :
     𝓜.eval v (φ.imp ψ) = 𝓜.impOp (𝓜.eval v φ) (𝓜.eval v ψ) := rfl
+
 /-- Substitution law for evaluation in any logical matrix `𝓜`. -/
 theorem eval_bind (𝓜 : LogicalMatrix M) (v : Q → M) (σ : P → IntFormula Q) (φ : IntFormula P) :
     𝓜.eval v (φ.bind σ) = 𝓜.eval (fun p ↦ 𝓜.eval v (σ p)) φ := by
   induction φ with
   | var _ | bot => rfl
   | and _ _ ih₁ ih₂ | or _ _ ih₁ ih₂ | imp _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Matrix validity: `φ` evaluates to a designated element under every valuation `v : P → M`. -/
 @[expose] def Valid (𝓜 : LogicalMatrix M) (φ : IntFormula P) : Prop :=
   ∀ v : P → M, 𝓜.eval v φ ∈ 𝓜.designated
+
 /-- Characterization of `LogicalMatrix.Valid`. -/
 @[simp, grind =] theorem valid_iff (𝓜 : LogicalMatrix M) (φ : IntFormula P) :
     𝓜.Valid φ ↔ ∀ v : P → M, 𝓜.eval v φ ∈ 𝓜.designated := Iff.rfl
+
 /-- Canonical logical matrix associated to a Heyting algebra `H`, with designated set `{⊤}`. -/
 @[expose] def ofHeytingAlgebra (H : Type u) [HeytingAlgebra H] : LogicalMatrix H where
   designated := ({⊤} : Set H)
@@ -1056,6 +1157,7 @@ theorem eval_bind (𝓜 : LogicalMatrix M) (v : Q → M) (σ : P → IntFormula 
   andOp := (· ⊓ ·)
   orOp := (· ⊔ ·)
   impOp := (· ⇨ ·)
+
 /-- Evaluation in `LogicalMatrix.ofHeytingAlgebra H` coincides with `IntFormula.eval`. -/
 @[simp, grind =] theorem eval_ofHeytingAlgebra {H : Type u} [HeytingAlgebra H] (v : P → H)
     (φ : IntFormula P) : (ofHeytingAlgebra H).eval v φ = φ.eval v := by
@@ -1064,9 +1166,11 @@ theorem eval_bind (𝓜 : LogicalMatrix M) (v : Q → M) (σ : P → IntFormula 
   | and _ _ ih₁ ih₂ => rw [eval_and, IntFormula.eval_and, ih₁, ih₂]; rfl
   | or _ _ ih₁ ih₂ => rw [eval_or, IntFormula.eval_or, ih₁, ih₂]; rfl
   | imp _ _ ih₁ ih₂ => rw [eval_imp, IntFormula.eval_imp, ih₁, ih₂]; rfl
+
 /-- Designated truth set of `LogicalMatrix.ofHeytingAlgebra H`. -/
 @[simp, grind =] theorem designated_ofHeytingAlgebra {H : Type u} [HeytingAlgebra H] :
     (ofHeytingAlgebra H).designated = {⊤} := rfl
+
 /-- Validity in `LogicalMatrix.ofHeytingAlgebra H` coincides with `∀ v, φ.eval v = ⊤`. -/
 theorem valid_ofHeytingAlgebra_iff {H : Type u} [HeytingAlgebra H]
     (φ : IntFormula P) : (ofHeytingAlgebra H).Valid φ ↔ ∀ v : P → H, φ.eval v = ⊤ := by
@@ -1076,10 +1180,12 @@ end LogicalMatrix
 @[expose] def godelDugundjiLayer : ℕ → ℕ → IntFormula ℕ
   | 0, _ => .bot
   | i + 1, k => ((IntFormula.var i).biimp (.var k)).or (godelDugundjiLayer i k)
+
 /-- Gödel–Dugundji formula `⋁_{0 ≤ i < j ≤ n} (p_i ↔ p_j)` on `n + 1` variables. -/
 @[expose] def godelDugundjiFormula : ℕ → IntFormula ℕ
   | 0 => .bot
   | n + 1 => (godelDugundjiLayer (n + 1) (n + 1)).or (godelDugundjiFormula n)
+
 private lemma intProvable_layer_bind_eq {i m j : ℕ} (him : i < m) (hij : i ≠ j) :
     IntProvable (∅ : Set (IntFormula ℕ))
       ((godelDugundjiLayer m j).bind (fun k ↦ if k = j then .var i else .var k)) := by
@@ -1093,6 +1199,7 @@ private lemma intProvable_layer_bind_eq {i m j : ℕ} (him : i < m) (hij : i ≠
       simp only [IntFormula.biimp_def, IntFormula.bind_and, IntFormula.bind_imp,
         IntFormula.bind_var, hij, ↓reduceIte]
       exact IntProvable.and_intro (IntProvable.imp_refl _) (IntProvable.imp_refl _)
+
 /-- Under the substitution identifying `p_j` with `p_i` (`i < j ≤ n`), `godelDugundjiFormula n`
 is intuitionistically provable. -/
 theorem intProvable_godelDugundjiFormula_bind_eq {i j n : ℕ} (hij : i < j) (hjn : j ≤ n) :
@@ -1105,6 +1212,7 @@ theorem intProvable_godelDugundjiFormula_bind_eq {i j n : ℕ} (hij : i < j) (hj
     rcases Nat.le_iff_lt_or_eq.mp hjn with hlt | rfl
     · exact .mp (.axD2 _ _) (ih (Nat.le_of_lt_succ hlt))
     · exact .mp (.axD1 _ _) (intProvable_layer_bind_eq hij (Nat.ne_of_lt hij))
+
 /-- Dugundji's pigeonhole validity lemma: any IPC-sound logical matrix on a finite carrier `M` of
 cardinality `≤ n` validates `godelDugundjiFormula n`. -/
 theorem godelDugundjiFormula_valid_of_card_le {M : Type u} [Fintype M] (𝓜 : LogicalMatrix M)
@@ -1126,8 +1234,10 @@ theorem godelDugundjiFormula_valid_of_card_le {M : Type u} [Fintype M] (𝓜 : L
     · subst hk; exact hvij
     · rfl
   rwa [hfn] at hdes
+
 private def chainValuation (n : ℕ) : ℕ → UpperSet (Fin (n + 1)) :=
   fun k ↦ ⟨{w : Fin (n + 1) | k ≤ w.1}, fun _ _ hle hk ↦ Nat.le_trans hk hle⟩
+
 private lemma not_forces_layer_chain (n m j : ℕ) (hmj : m ≤ j) (hjn : j ≤ n) :
     ¬ IntFormula.Forces (chainValuation n) ⟨0, Nat.zero_lt_succ n⟩ (godelDugundjiLayer m j) := by
   induction m with
@@ -1140,6 +1250,7 @@ private lemma not_forces_layer_chain (n m j : ℕ) (hmj : m ≤ j) (hjn : j ≤ 
         ((IntFormula.forces_biimp (chainValuation n) _ _ _).mp hbi h0u).mp (Nat.le_refl m)
       omega
     · exact ih (Nat.le_of_succ_le hmj) hrest
+
 private lemma not_forces_godelDugundji_chain (n k : ℕ) (hkn : k ≤ n) :
     ¬ IntFormula.Forces (chainValuation n) ⟨0, Nat.zero_lt_succ n⟩ (godelDugundjiFormula k) := by
   induction k with
@@ -1148,6 +1259,7 @@ private lemma not_forces_godelDugundji_chain (n k : ℕ) (hkn : k ≤ n) :
     rintro (hlayer | hrest)
     · exact not_forces_layer_chain n (k + 1) (k + 1) le_rfl hkn hlayer
     · exact ih (Nat.le_of_succ_le hkn) hrest
+
 /-- Every Gödel–Dugundji formula `godelDugundjiFormula n` is unprovable in `IPC`, refuted on the
 linear Kripke chain `Fin (n + 1)`. -/
 theorem not_intProvable_godelDugundjiFormula (n : ℕ) :
@@ -1155,6 +1267,7 @@ theorem not_intProvable_godelDugundjiFormula (n : ℕ) :
   not_forces_godelDugundji_chain n n le_rfl
     (hprov.forces_of_forall_forces (W := Fin (n + 1)) (V := chainValuation n)
       (w₀ := ⟨0, Nat.zero_lt_succ n⟩) fun _ h ↦ False.elim h)
+
 /-- **Gödel–Dugundji theorem (arbitrary finite logical matrices)**: no finite carrier `M` equipped
 with any designated subset and arbitrary operations for `⊥, ∧, ∨, →` characterizes `IPC`. -/
 theorem godelDugundji_noFiniteCharacteristicMatrix {M : Type u} [Finite M]
@@ -1163,6 +1276,7 @@ theorem godelDugundji_noFiniteCharacteristicMatrix {M : Type u} [Finite M]
   have : Fintype M := Fintype.ofFinite M; intro hchar
   exact not_intProvable_godelDugundjiFormula (Fintype.card M)
     ((hchar _).mpr (godelDugundjiFormula_valid_of_card_le 𝓜 (fun φ h ↦ (hchar φ).mp h) le_rfl))
+
 /-- **Gödel's theorem (finite Heyting algebras)**: for every finite Heyting algebra `H`, there is
 a formula valid in `H` that is not intuitionistically provable; hence no finite Heyting algebra
 characterizes `IPC`. -/
@@ -1188,11 +1302,13 @@ theorem ipc_harropGluing_disjunctionProperty {P : Type u} {Γ : Set (IntFormula 
     (hΓ : ∀ θ ∈ Γ, θ.IsHarrop) {φ ψ : IntFormula P} :
     IntProvable Γ (φ.or ψ) ↔ IntProvable Γ φ ∨ IntProvable Γ ψ :=
   IntProvable.or_iff_of_forall_isHarrop hΓ
+
 /-- Pure Disjunction Property of `IPC`. -/
 theorem ipc_disjunctionProperty {P : Type u} {φ ψ : IntFormula P} :
     IntProvable (∅ : Set (IntFormula P)) (φ.or ψ) ↔
       IntProvable (∅ : Set (IntFormula P)) φ ∨ IntProvable (∅ : Set (IntFormula P)) ψ :=
   IntProvable.empty_or_iff
+
 /-- Non-Harrop counterexample to the relative Disjunction Property in `IPC`. -/
 theorem ipc_nonHarrop_disjunction_counterexample {P : Type u} (p : P) :
     IntProvable {((IntFormula.var p).or (IntFormula.var p).neg)}
@@ -1200,6 +1316,7 @@ theorem ipc_nonHarrop_disjunction_counterexample {P : Type u} (p : P) :
       ¬ IntProvable {((IntFormula.var p).or (IntFormula.var p).neg)} (.var p) ∧
       ¬ IntProvable {((IntFormula.var p).or (IntFormula.var p).neg)} (IntFormula.var p).neg :=
   (IntProvable.non_harrop_disjunction_counterexample p).2
+
 /-- Failure of the Disjunction Property in classical propositional logic `CPC`. -/
 theorem cpc_disjunction_counterexample {P : Type u} (p : P) :
     ClassicIntProvable (∅ : Set (IntFormula P)) ((IntFormula.var p).or (IntFormula.var p).neg) ∧
@@ -1215,14 +1332,17 @@ theorem godelGentzen_negativeTranslation_conservativity {P : Type u} {Γ : Set (
       (ClassicIntProvable Γ φ ↔ IntProvable Γ φ.goedelGentzen) :=
   ⟨ClassicIntProvable.iff_intProvable_goedelGentzen,
     ClassicIntProvable.iff_intProvable_goedelGentzen_of_context⟩
+
 /-- Glivenko's double-negation theorem: `Γ ⊢_CPC φ ↔ Γ ⊢_IPC ¬¬φ`. -/
 theorem glivenko_doubleNegation_theorem {P : Type u} {Γ : Set (IntFormula P)}
     {φ : IntFormula P} : ClassicIntProvable Γ φ ↔ IntProvable Γ φ.neg.neg :=
   ClassicIntProvable.iff_intProvable_neg_neg
+
 /-- Double-negation stability of the Gödel–Gentzen translation in `IPC`. -/
 theorem goedelGentzen_doubleNegation_stable {P : Type u} (Γ : Set (IntFormula P))
     (φ : IntFormula P) : IntProvable Γ (φ.goedelGentzen.neg.neg.imp φ.goedelGentzen) :=
   IntProvable.double_neg_goedelGentzen_imp Γ φ
+
 /-- Concrete separation witness between `IPC` and `CPC` via Gödel–Gentzen and Glivenko. -/
 theorem goedelGentzen_glivenko_separation_witness {P : Type u} [Nonempty P] :
     ∃ φ : IntFormula P, ¬ IntProvable (∅ : Set (IntFormula P)) φ ∧
@@ -1236,12 +1356,14 @@ theorem goedelGentzen_glivenko_separation_witness {P : Type u} [Nonempty P] :
 @[expose] def boolKripkeFrame : IntuitionisticKripkeFrame Unit Bool where
   val _ := ⟨{b : Bool | b = true}, fun a b hle hb ↦ by
     cases a <;> cases b <;> first | exact rfl | exact hb | exact absurd hle (by decide)⟩
+
 /-- Non-vacuity and refutation witness for `IntuitionisticKripkeFrame`: `boolKripkeFrame` forces
 `p` at `true` and refutes `p ∨ ¬p` at `false`. -/
 theorem boolKripkeFrame_refutes_em :
     boolKripkeFrame.Forces true (.var ()) ∧
       ¬ boolKripkeFrame.Forces false ((IntFormula.var ()).or (IntFormula.var ()).neg) :=
   ⟨rfl, fun h ↦ h.elim Bool.false_ne_true (fun hnp ↦ hnp (by decide : false ≤ true) rfl)⟩
+
 /-- Concrete Gödel–Dugundji separation witness at `n = 2` on `Bool` vs. `Fin 3`. -/
 theorem godelDugundjiFormula_two_bool_valid_and_refuted :
     (∀ v : ℕ → Bool, (godelDugundjiFormula 2).eval v = ⊤) ∧
@@ -1252,12 +1374,14 @@ theorem godelDugundjiFormula_two_bool_valid_and_refuted :
     (fun φ h ↦ (LogicalMatrix.valid_ofHeytingAlgebra_iff φ).mpr
       (fun v ↦ h.eval_eq_top (IntFormula.modelsTheory_empty v)))
     (by decide : Fintype.card Bool ≤ 2)
+
 /-- Concrete computable decision witness certifying `∅ ⊢_IPC p₀ → p₀`. -/
 theorem ipcDecide_id_witness :
     ipcDecide (∅ : Finset (IntFormula ℕ)) ((IntFormula.var 0).imp (.var 0)) = true ∧
       IntProvable (∅ : Set (IntFormula ℕ)) ((IntFormula.var 0).imp (.var 0)) := by
   have hprov := IntProvable.imp_refl (Γ := (∅ : Set (IntFormula ℕ))) (.var 0)
   exact ⟨(ipcDecide_eq_true_iff (∅ : Finset (IntFormula ℕ)) _).mpr (by simpa using hprov), hprov⟩
+
 /-- Concrete computable decision witness certifying `∅ ⊬_IPC p₀ ∨ ¬p₀`. -/
 theorem ipcDecide_not_em_witness :
     ipcDecide (∅ : Finset (IntFormula ℕ)) ((IntFormula.var 0).or (IntFormula.var 0).neg) = false ∧

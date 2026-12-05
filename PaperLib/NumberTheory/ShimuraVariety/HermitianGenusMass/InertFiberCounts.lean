@@ -39,11 +39,11 @@ open scoped Matrix Pointwise AdicLatticeGluing GenusInvariance AdicHermitianGenu
   InertLatticeProjection
 
 namespace PaperLib.NumberTheory.ShimuraVariety.HermitianGenusMass.InertFiberCounts
-/-! ### 1. Exact Even- and Odd-Valuation Inert DVR Fiber Cardinalities -/
+/-! ### 1. Inert DVR Valuation Stratum Cardinalities -/
 
 section InertFiberCardinalities
 
-/-- Valuation stratum of `inertDVRFiber` at projection index `π₁^s`. -/
+/-- Valuation stratum of `inertDVRFiber` at projection ideal `Ideal.span {π₁ ^ (k - r)}`. -/
 @[expose]
 def inertStratumSet {K₀ K₁ R₁ V₁ : Type*} [Field K₀] [Field K₁] [Algebra K₀ K₁]
     {σ : K₁ ≃ₐ[K₀] K₁} [CommRing R₁] [Algebra R₁ K₁]
@@ -367,7 +367,7 @@ private theorem mem_inertStratumSet_of_decomp {V₁ : Type*} [AddCommGroup V₁]
     exact Λ.add_mem hx'_Λ hv₀_mem_Λ
 
 omit [IsDomain R₀] [IsDiscreteValuationRing R₀] [IsFractionRing R₀ K₀] in
-/-- Exact cardinality `1` of the `s = 0` inert valuation stratum at even norm exponent. -/
+/-- Exact cardinality `1` of the base (`r = m`) inert valuation stratum at even norm exponent. -/
 theorem natCard_inertStratum_even_base {V₁ : Type*} [AddCommGroup V₁] [Module K₁ V₁]
     [FiniteDimensional K₁ V₁] [Module R₁ V₁] [IsScalarTower R₁ K₁ V₁]
     (hσ_compat : ∀ r : R₁, σ (algebraMap R₁ K₁ r) = algebraMap R₁ K₁ (σR₁ r))
@@ -866,7 +866,7 @@ private theorem inertStratum_mkLat_props {V₁ : Type*} [AddCommGroup V₁] [Mod
   exact ⟨hvalB_K, hvalB_symm, hw_props, hmk_eq_iff⟩
 
 omit [IsDomain R₀] [IsDiscreteValuationRing R₀] [IsFractionRing R₀ K₀] in
-/-- Exact cardinality of positive-depth (`s ≥ 1`) inert valuation strata. -/
+/-- Exact cardinality of positive-depth (`s + 1 ≤ m + ε`) inert valuation strata. -/
 theorem natCard_inertStratum_pos {V₁ : Type*} [AddCommGroup V₁] [Module K₁ V₁]
     [FiniteDimensional K₁ V₁] [Module R₁ V₁] [IsScalarTower R₁ K₁ V₁]
     (hσR_inv : Function.Involutive σR₁)

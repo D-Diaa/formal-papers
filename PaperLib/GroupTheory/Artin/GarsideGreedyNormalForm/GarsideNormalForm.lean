@@ -69,11 +69,13 @@ theorem GarsideMonoid.toIsGarsideMonoid (G : GarsideMonoid M) :
   (Monoid.isGarsideMonoid_iff M).mpr
     ⟨G.isGaussian, G.delta, G.isBalanced_delta, G.finite_leftDivisors_delta,
       G.closure_leftDivisors_delta⟩
+
 /-- Every Garside monoid admits a `GarsideMonoid M` witness. -/
 theorem nonempty_of_isGarsideMonoid (hM : Monoid.IsGarsideMonoid M) :
     Nonempty (GarsideMonoid M) := by
   rcases (Monoid.isGarsideMonoid_iff M).mp hM with ⟨hG, Δ, hbal, hfin, hgen⟩
   exact ⟨⟨Δ, hG, hbal, hfin, hgen⟩⟩
+
 /-- In a Garside monoid, `G.delta ≠ 1` if and only if `M` is nontrivial. -/
 theorem delta_ne_one_iff_nontrivial (G : GarsideMonoid M) : G.delta ≠ 1 ↔ Nontrivial M := by
   have hunit := G.isGaussian.isAtomic.hasNoNontrivialUnit
@@ -87,49 +89,62 @@ theorem delta_ne_one_iff_nontrivial (G : GarsideMonoid M) : G.delta ≠ 1 ↔ No
   have hx : x ∈ (⊥ : Submonoid M) := hcl ▸ Submonoid.mem_top x
   have hy : y ∈ (⊥ : Submonoid M) := hcl ▸ Submonoid.mem_top y
   rw [Submonoid.mem_bot] at hx hy; exact hxy (hx.trans hy.symm)
+
 /-- A Gaussian monoid has no nontrivial units. -/
 theorem hasNoNontrivialUnit (G : GarsideMonoid M) : Monoid.HasNoNontrivialUnit M :=
   G.isGaussian.isAtomic.hasNoNontrivialUnit
+
 private theorem GarsideMonoid.leftCancel (G : GarsideMonoid M) : IsLeftCancelMul M :=
   G.isGaussian.isCancelMul.toIsLeftCancelMul
+
 private theorem GarsideMonoid.rightCancel (G : GarsideMonoid M) : IsRightCancelMul M :=
   G.isGaussian.isCancelMul.toIsRightCancelMul
+
 private theorem GarsideMonoid.cancelMul (G : GarsideMonoid M) : IsCancelMul M :=
   G.isGaussian.isCancelMul
+
 /-- Left divisibility by `leftGcd x y` characterizes common left divisors. -/
 theorem leftDvd_leftGcd_iff (G : GarsideMonoid M) (z x y : M) :
     Monoid.LeftDvd z (Monoid.leftGcd x y) ↔ Monoid.LeftDvd z x ∧ Monoid.LeftDvd z y :=
   let h := (G.isGaussian.hasLeftGcd x y).isLeftGcd_leftGcd
   ⟨fun hz ↦ ⟨Monoid.leftDvd_trans hz h.1, Monoid.leftDvd_trans hz h.2.1⟩,
     fun hz ↦ h.2.2 z hz.1 hz.2⟩
+
 /-- `leftGcd x y` left-divides `x`. -/
 theorem leftDvd_leftGcd_left (G : GarsideMonoid M) (x y : M) :
     Monoid.LeftDvd (Monoid.leftGcd x y) x := (G.isGaussian.hasLeftGcd x y).isLeftGcd_leftGcd.1
+
 /-- `leftGcd x y` left-divides `y`. -/
 theorem leftDvd_leftGcd_right (G : GarsideMonoid M) (x y : M) :
     Monoid.LeftDvd (Monoid.leftGcd x y) y := (G.isGaussian.hasLeftGcd x y).isLeftGcd_leftGcd.2.1
+
 /-- `leftGcd` is commutative in a Garside monoid. -/
 theorem leftGcd_comm (G : GarsideMonoid M) (x y : M) :
     Monoid.leftGcd x y = Monoid.leftGcd y x := by
   have _ := G.leftCancel
   exact ((G.isGaussian.hasLeftGcd x y).isLeftGcd_leftGcd.symm.leftGcd_eq
     (hasNoNontrivialUnit G)).symm
+
 /-- `leftGcd x x = x`. -/
 theorem leftGcd_self (G : GarsideMonoid M) (x : M) : Monoid.leftGcd x x = x := by
   have _ := G.leftCancel; exact (Monoid.isLeftGcd_self x).leftGcd_eq (hasNoNontrivialUnit G)
+
 /-- `leftGcd 1 x = 1`. -/
 theorem leftGcd_one_left (G : GarsideMonoid M) (x : M) : Monoid.leftGcd 1 x = 1 := by
   have _ := G.leftCancel
   exact (Monoid.one_leftDvd x).isLeftGcd.leftGcd_eq (hasNoNontrivialUnit G)
+
 /-- `leftGcd x 1 = 1`. -/
 theorem leftGcd_one_right (G : GarsideMonoid M) (x : M) : Monoid.leftGcd x 1 = 1 := by
   rw [leftGcd_comm G x 1, leftGcd_one_left G x]
+
 /-- `leftGcd x y = x ↔ LeftDvd x y`. -/
 theorem leftGcd_eq_left_iff (G : GarsideMonoid M) {x y : M} :
     Monoid.leftGcd x y = x ↔ Monoid.LeftDvd x y := by
   have _ := G.leftCancel
   exact ⟨fun h ↦ h ▸ leftDvd_leftGcd_right G x y,
     fun h ↦ h.isLeftGcd.leftGcd_eq (hasNoNontrivialUnit G)⟩
+
 /-- Left multiplication distributes over `leftGcd`. -/
 theorem leftGcd_mul_left (G : GarsideMonoid M) (z x y : M) :
     Monoid.leftGcd (z * x) (z * y) = z * Monoid.leftGcd x y := by
@@ -142,24 +157,29 @@ theorem leftGcd_mul_left (G : GarsideMonoid M) (z x y : M) :
     (((leftDvd_leftGcd_iff G d x y).mpr ⟨hdx, hdy⟩).mul_left z) ?_)
   rw [← hd, leftDvd_leftGcd_iff G]
   exact ⟨(leftDvd_leftGcd_left G x y).mul_left z, (leftDvd_leftGcd_right G x y).mul_left z⟩
+
 /-- `rightLcm x y` characterizes common right multiples under left divisibility. -/
 theorem rightLcm_leftDvd_iff (G : GarsideMonoid M) (x y z : M) :
     Monoid.LeftDvd (Monoid.rightLcm x y) z ↔ Monoid.LeftDvd x z ∧ Monoid.LeftDvd y z :=
   let h := (G.isGaussian.hasRightLcm x y).isRightLcm_rightLcm
   ⟨fun hz ↦ ⟨Monoid.leftDvd_trans h.1 hz, Monoid.leftDvd_trans h.2.1 hz⟩,
     fun hz ↦ h.2.2 z hz.1 hz.2⟩
+
 /-- `x` left-divides `rightLcm x y`. -/
 theorem leftDvd_rightLcm_left (G : GarsideMonoid M) (x y : M) :
     Monoid.LeftDvd x (Monoid.rightLcm x y) := (G.isGaussian.hasRightLcm x y).isRightLcm_rightLcm.1
+
 /-- `y` left-divides `rightLcm x y`. -/
 theorem leftDvd_rightLcm_right (G : GarsideMonoid M) (x y : M) :
     Monoid.LeftDvd y (Monoid.rightLcm x y) := (G.isGaussian.hasRightLcm x y).isRightLcm_rightLcm.2.1
+
 /-- `rightLcm` is commutative in a Garside monoid. -/
 theorem rightLcm_comm (G : GarsideMonoid M) (x y : M) :
     Monoid.rightLcm x y = Monoid.rightLcm y x := by
   have _ := G.leftCancel
   exact ((G.isGaussian.hasRightLcm x y).isRightLcm_rightLcm.symm.rightLcm_eq
     (hasNoNontrivialUnit G)).symm
+
 /-- Left multiplication distributes over `rightLcm`. -/
 theorem rightLcm_mul_left (G : GarsideMonoid M) (z x y : M) :
     Monoid.rightLcm (z * x) (z * y) = z * Monoid.rightLcm x y := by
@@ -172,18 +192,21 @@ theorem rightLcm_mul_left (G : GarsideMonoid M) (z x y : M) :
     (((rightLcm_leftDvd_iff G x y m).mpr ⟨hxm, hym⟩).mul_left z))
   rw [← hm, rightLcm_leftDvd_iff G]
   exact ⟨(leftDvd_rightLcm_left G x y).mul_left z, (leftDvd_rightLcm_right G x y).mul_left z⟩
+
 /-- `rightGcd x y` characterizes common right divisors. -/
 theorem rightDvd_rightGcd_iff (G : GarsideMonoid M) (x y z : M) :
     Monoid.RightDvd (Monoid.rightGcd x y) z ↔ Monoid.RightDvd x z ∧ Monoid.RightDvd y z :=
   let h := (G.isGaussian.hasRightGcd x y).isRightGcd_rightGcd
   ⟨fun hz ↦ ⟨Monoid.rightDvd_trans h.1 hz, Monoid.rightDvd_trans h.2.1 hz⟩,
     fun hz ↦ h.2.2 z hz.1 hz.2⟩
+
 /-- `leftLcm x y` characterizes common left multiples. -/
 theorem leftLcm_rightDvd_iff (G : GarsideMonoid M) (z x y : M) :
     Monoid.RightDvd z (Monoid.leftLcm x y) ↔ Monoid.RightDvd z x ∧ Monoid.RightDvd z y :=
   let h := (G.isGaussian.hasLeftLcm x y).isLeftLcm_leftLcm
   ⟨fun hz ↦ ⟨Monoid.rightDvd_trans hz h.1, Monoid.rightDvd_trans hz h.2.1⟩,
     fun hz ↦ h.2.2 z hz.1 hz.2⟩
+
 /-- Right multiplication distributes over `rightGcd`. -/
 theorem rightGcd_mul_right (G : GarsideMonoid M) (x y z : M) :
     Monoid.rightGcd (x * z) (y * z) = Monoid.rightGcd x y * z := by
@@ -197,40 +220,48 @@ theorem rightGcd_mul_right (G : GarsideMonoid M) (x y z : M) :
   rw [← hd, rightDvd_rightGcd_iff G]
   have hg := (G.isGaussian.hasRightGcd x y).isRightGcd_rightGcd
   exact ⟨hg.1.mul_right z, hg.2.1.mul_right z⟩
+
 /-- `1` is a simple element in `G`. -/
 theorem one_mem_leftDivisors_delta (G : GarsideMonoid M) :
     (1 : M) ∈ Monoid.leftDivisors G.delta :=
       (Monoid.mem_leftDivisors_iff).mpr (Monoid.one_leftDvd _)
+
 /-- `G.delta` is a simple element in `G`. -/
 theorem delta_mem_leftDivisors_delta (G : GarsideMonoid M) :
     G.delta ∈ Monoid.leftDivisors G.delta :=
       (Monoid.mem_leftDivisors_iff).mpr (Monoid.leftDvd_refl _)
+
 /-- Membership in `leftDivisors G.delta` equals right divisibility of `G.delta`. -/
 theorem mem_leftDivisors_delta_iff_rightDvd (G : GarsideMonoid M) {s : M} :
     s ∈ Monoid.leftDivisors G.delta ↔ Monoid.RightDvd G.delta s := by
   rw [Monoid.mem_leftDivisors_iff]; exact G.isBalanced_delta.leftDvd_iff_rightDvd s
+
 /-- Left factors of simple elements are simple. -/
 theorem left_mem_leftDivisors_of_mul_mem (G : GarsideMonoid M) {a b : M}
     (hab : a * b ∈ Monoid.leftDivisors G.delta) : a ∈ Monoid.leftDivisors G.delta :=
   (Monoid.mem_leftDivisors_iff).mpr
     (Monoid.leftDvd_trans (Monoid.leftDvd_mul_right a b) ((Monoid.mem_leftDivisors_iff).mp hab))
+
 /-- Right factors of simple elements are simple. -/
 theorem right_mem_leftDivisors_of_mul_mem (G : GarsideMonoid M) {a b : M}
     (hab : a * b ∈ Monoid.leftDivisors G.delta) : b ∈ Monoid.leftDivisors G.delta :=
   (mem_leftDivisors_delta_iff_rightDvd G).mpr (Monoid.rightDvd_trans
     ((mem_leftDivisors_delta_iff_rightDvd G).mp hab) (Monoid.rightDvd_mul_left a b))
+
 /-- `[1, G.delta]` is closed under `leftGcd`. -/
 theorem leftGcd_mem_leftDivisors_left (G : GarsideMonoid M) {a : M}
     (ha : a ∈ Monoid.leftDivisors G.delta) (b : M) :
     Monoid.leftGcd a b ∈ Monoid.leftDivisors G.delta :=
   (Monoid.mem_leftDivisors_iff).mpr
     (Monoid.leftDvd_trans (leftDvd_leftGcd_left G a b) ((Monoid.mem_leftDivisors_iff).mp ha))
+
 /-- `[1, G.delta]` is closed under `rightLcm`. -/
 theorem rightLcm_mem_leftDivisors (G : GarsideMonoid M) {a b : M}
     (ha : a ∈ Monoid.leftDivisors G.delta) (hb : b ∈ Monoid.leftDivisors G.delta) :
     Monoid.rightLcm a b ∈ Monoid.leftDivisors G.delta :=
   (Monoid.mem_leftDivisors_iff).mpr ((rightLcm_leftDvd_iff G a b G.delta).mpr
     ⟨(Monoid.mem_leftDivisors_iff).mp ha, (Monoid.mem_leftDivisors_iff).mp hb⟩)
+
 /-- `[1, G.delta]` is closed under `rightGcd`. -/
 theorem rightGcd_mem_leftDivisors_left (G : GarsideMonoid M) {a : M}
     (ha : a ∈ Monoid.leftDivisors G.delta) (b : M) :
@@ -238,12 +269,14 @@ theorem rightGcd_mem_leftDivisors_left (G : GarsideMonoid M) {a : M}
   (mem_leftDivisors_delta_iff_rightDvd G).mpr (Monoid.rightDvd_trans
     ((mem_leftDivisors_delta_iff_rightDvd G).mp ha)
     (G.isGaussian.hasRightGcd a b).isRightGcd_rightGcd.1)
+
 /-- `[1, G.delta]` is closed under `leftLcm`. -/
 theorem leftLcm_mem_leftDivisors (G : GarsideMonoid M) {a b : M}
     (ha : a ∈ Monoid.leftDivisors G.delta) (hb : b ∈ Monoid.leftDivisors G.delta) :
     Monoid.leftLcm a b ∈ Monoid.leftDivisors G.delta :=
   (mem_leftDivisors_delta_iff_rightDvd G).mpr ((leftLcm_rightDvd_iff G G.delta a b).mpr
     ⟨(mem_leftDivisors_delta_iff_rightDvd G).mp ha, (mem_leftDivisors_delta_iff_rightDvd G).mp hb⟩)
+
 /-- Lattice associativity of `leftGcd`. -/
 theorem leftGcd_assoc (G : GarsideMonoid M) (x y z : M) :
     Monoid.leftGcd (Monoid.leftGcd x y) z = Monoid.leftGcd x (Monoid.leftGcd y z) := by
@@ -255,15 +288,18 @@ theorem leftGcd_assoc (G : GarsideMonoid M) (x y z : M) :
   · exact ⟨⟨leftDvd_leftGcd_left G x _,
       Monoid.leftDvd_trans (leftDvd_leftGcd_right G x _) (leftDvd_leftGcd_left G y z)⟩,
       Monoid.leftDvd_trans (leftDvd_leftGcd_right G x _) (leftDvd_leftGcd_right G y z)⟩
+
 /-- Lattice absorption `leftGcd x (rightLcm x y) = x`. -/
 theorem leftGcd_rightLcm_self (G : GarsideMonoid M) (x y : M) :
     Monoid.leftGcd x (Monoid.rightLcm x y) = x :=
   (leftGcd_eq_left_iff G).mpr (leftDvd_rightLcm_left G x y)
+
 /-- Lattice absorption `rightLcm x (leftGcd x y) = x`. -/
 theorem rightLcm_leftGcd_self (G : GarsideMonoid M) (x y : M) :
     Monoid.rightLcm x (Monoid.leftGcd x y) = x := by
   have _ := G.leftCancel
   exact (leftDvd_leftGcd_left G x y).isRightLcm.symm.rightLcm_eq (hasNoNontrivialUnit G)
+
 /-- Lattice associativity of `rightLcm`. -/
 theorem rightLcm_assoc (G : GarsideMonoid M) (x y z : M) :
     Monoid.rightLcm (Monoid.rightLcm x y) z = Monoid.rightLcm x (Monoid.rightLcm y z) := by
@@ -276,72 +312,89 @@ theorem rightLcm_assoc (G : GarsideMonoid M) (x y z : M) :
   · exact ⟨Monoid.leftDvd_trans (leftDvd_rightLcm_left G x y) (leftDvd_rightLcm_left G _ z),
       ⟨Monoid.leftDvd_trans (leftDvd_rightLcm_right G x y) (leftDvd_rightLcm_left G _ z),
        leftDvd_rightLcm_right G _ z⟩⟩
+
 /-- The right complement `∂_R(s)` on `[1, Δ]` (`s * rightComplement G s = G.delta`). -/
 noncomputable def rightComplement (G : GarsideMonoid M) (s : M) : M := by
   classical exact if h : Monoid.LeftDvd s G.delta then h.choose else 1
+
 /-- Definitional equation for `rightComplement`. -/
 theorem rightComplement_def (G : GarsideMonoid M) (s : M) :
     rightComplement G s = @dite M (Monoid.LeftDvd s G.delta) (Classical.propDecidable _)
       (fun h ↦ h.choose) (fun _ ↦ 1) := by simp only [rightComplement]
+
 /-- Right complement equation `s * rightComplement G s = G.delta` on `[1, Δ]`. -/
 @[simp, grind =] theorem mul_rightComplement (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : s * rightComplement G s = G.delta := by
   have h := (Monoid.mem_leftDivisors_iff).mp hs
   simp only [rightComplement, h, ↓reduceDIte]; exact h.choose_spec.symm
+
 /-- Uniqueness of `rightComplement` from `s * t = G.delta`. -/
 theorem rightComplement_eq_of_mul_eq (G : GarsideMonoid M) {s t : M}
     (h : s * t = G.delta) : rightComplement G s = t := by
   have _ := G.leftCancel
   exact mul_left_cancel
     ((mul_rightComplement G ((Monoid.mem_leftDivisors_iff).mpr ⟨t, h.symm⟩)).trans h.symm)
+
 /-- The right complement of a simple element is simple. -/
 theorem rightComplement_mem_leftDivisors (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : rightComplement G s ∈ Monoid.leftDivisors G.delta :=
   right_mem_leftDivisors_of_mul_mem G (a := s) (by
     rw [mul_rightComplement G hs]; exact delta_mem_leftDivisors_delta G)
+
 /-- `rightComplement G 1 = G.delta`. -/
 @[simp] theorem rightComplement_one (G : GarsideMonoid M) : rightComplement G 1 = G.delta :=
   rightComplement_eq_of_mul_eq G (one_mul G.delta)
+
 /-- `rightComplement G G.delta = 1`. -/
 @[simp] theorem rightComplement_delta (G : GarsideMonoid M) : rightComplement G G.delta = 1 :=
   rightComplement_eq_of_mul_eq G (mul_one G.delta)
+
 /-- The left complement `∂_L(s)` on `[1, Δ]` (`leftComplement G s * s = G.delta`). -/
 noncomputable def leftComplement (G : GarsideMonoid M) (s : M) : M := by
   classical exact if h : Monoid.RightDvd G.delta s then h.choose else 1
+
 /-- Definitional equation for `leftComplement`. -/
 theorem leftComplement_def (G : GarsideMonoid M) (s : M) :
     leftComplement G s = @dite M (Monoid.RightDvd G.delta s) (Classical.propDecidable _)
       (fun h ↦ h.choose) (fun _ ↦ 1) := by simp only [leftComplement]
+
 /-- Left complement equation `leftComplement G s * s = G.delta` on `[1, Δ]`. -/
 @[simp, grind =] theorem leftComplement_mul (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : leftComplement G s * s = G.delta := by
   have h := (mem_leftDivisors_delta_iff_rightDvd G).mp hs
   simp only [leftComplement, h, ↓reduceDIte]; exact h.choose_spec.symm
+
 /-- Uniqueness of `leftComplement` from `t * s = G.delta`. -/
 theorem leftComplement_eq_of_mul_eq (G : GarsideMonoid M) {s t : M}
     (h : t * s = G.delta) : leftComplement G s = t := by
   have _ := G.rightCancel
   exact mul_right_cancel
     ((leftComplement_mul G ((mem_leftDivisors_delta_iff_rightDvd G).mpr ⟨t, h.symm⟩)).trans h.symm)
+
 /-- The left complement of a simple element is simple. -/
 theorem leftComplement_mem_leftDivisors (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : leftComplement G s ∈ Monoid.leftDivisors G.delta :=
   left_mem_leftDivisors_of_mul_mem G (b := s) (by
     rw [leftComplement_mul G hs]; exact delta_mem_leftDivisors_delta G)
+
 /-- `leftComplement G 1 = G.delta`. -/
 @[simp] theorem leftComplement_one (G : GarsideMonoid M) : leftComplement G 1 = G.delta :=
   leftComplement_eq_of_mul_eq G (mul_one G.delta)
+
 /-- `leftComplement G G.delta = 1`. -/
 @[simp] theorem leftComplement_delta (G : GarsideMonoid M) : leftComplement G G.delta = 1 :=
   leftComplement_eq_of_mul_eq G (one_mul G.delta)
+
 /-- `leftComplement` and `rightComplement` are mutual inverses on `[1, Δ]`. -/
 @[simp] theorem leftComplement_rightComplement (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : leftComplement G (rightComplement G s) = s :=
   leftComplement_eq_of_mul_eq G (mul_rightComplement G hs)
+
 /-- `rightComplement` and `leftComplement` are mutual inverses on `[1, Δ]`. -/
 @[simp] theorem rightComplement_leftComplement (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) : rightComplement G (leftComplement G s) = s :=
   rightComplement_eq_of_mul_eq G (leftComplement_mul G hs)
+
 /-- Right complement reverses left divisibility into right divisibility on `[1, Δ]`. -/
 theorem leftDvd_iff_rightDvd_rightComplement (G : GarsideMonoid M) {a b : M}
     (ha : a ∈ Monoid.leftDivisors G.delta) (hb : b ∈ Monoid.leftDivisors G.delta) :
@@ -351,6 +404,7 @@ theorem leftDvd_iff_rightDvd_rightComplement (G : GarsideMonoid M) {a b : M}
     fun ⟨c, hc⟩ ↦ ⟨c, mul_right_cancel (b := rightComplement G b) ?_⟩⟩
   · rw [mul_rightComplement G ha, ← mul_assoc, ← hc, mul_rightComplement G hb]
   · rw [mul_rightComplement G hb, mul_assoc, ← hc, mul_rightComplement G ha]
+
 /-- `rightComplement (leftGcd a b) = leftLcm (rightComplement a) (rightComplement b)` on `[1, Δ]`.
 -/
 theorem rightComplement_leftGcd (G : GarsideMonoid M) {a b : M}
@@ -373,6 +427,7 @@ theorem rightComplement_leftGcd (G : GarsideMonoid M) {a b : M}
     (hm.2.2 _ ((leftDvd_iff_rightDvd_rightComplement G hd ha).mp (leftDvd_leftGcd_left G a b))
       ((leftDvd_iff_rightDvd_rightComplement G hd hb).mp (leftDvd_leftGcd_right G a b)))
     (by rw [← hrm]; exact (leftDvd_iff_rightDvd_rightComplement G hz_mem hd).mp hzd)
+
 private theorem exists_mul_delta (G : GarsideMonoid M) (x : M) :
     ∃ y : M, G.delta * x = y * G.delta := by
   let S : Submonoid M :=
@@ -389,6 +444,7 @@ private theorem exists_mul_delta (G : GarsideMonoid M) (x : M) :
               rw [mul_assoc, leftComplement_mul G hs]⟩
   rw [← Submonoid.closure_le] at hsub
   exact hsub (G.closure_leftDivisors_delta.symm ▸ Submonoid.mem_top x)
+
 private theorem exists_delta_mul (G : GarsideMonoid M) (x : M) :
     ∃ z : M, x * G.delta = G.delta * z := by
   let S : Submonoid M :=
@@ -405,10 +461,12 @@ private theorem exists_delta_mul (G : GarsideMonoid M) (x : M) :
             rw [← mul_assoc, mul_rightComplement G hs]⟩
   rw [← Submonoid.closure_le] at hsub
   exact hsub (G.closure_leftDivisors_delta.symm ▸ Submonoid.mem_top x)
+
 /-- The canonical embedding `M ↪* Semigroup.EnvelopingGroup M` is injective. -/
 theorem envelopingGroup_ofMonoidHom_injective (G : GarsideMonoid M) :
     Function.Injective (Semigroup.EnvelopingGroup.ofMonoidHom (M := M)) := by
   have _ := G.cancelMul; exact Monoid.envelopingGroup_ofMonoidHom_injective G.isGaussian.hasLeftLcm
+
 /-- The Garside conjugation automorphism `τ : M ≃* M` (`Δ * x = τ x * Δ`) via conjugation by
 `ι(Δ)` in `Semigroup.EnvelopingGroup M`. -/
 noncomputable def garsideConjEquiv (G : GarsideMonoid M) : M ≃* M where
@@ -434,13 +492,16 @@ noncomputable def garsideConjEquiv (G : GarsideMonoid M) : M ≃* M where
     have hy := congrArg Semigroup.EnvelopingGroup.ofMonoidHom (exists_mul_delta G y).choose_spec
     simp only [map_mul] at hxy hx hy ⊢
     exact mul_right_cancel (by rw [← hxy, ← mul_assoc, hx, mul_assoc, hy, ← mul_assoc])
+
 /-- Fundamental conjugation identity `G.delta * x = garsideConjEquiv G x * G.delta`. -/
 @[grind =] theorem delta_mul_eq_garsideConjEquiv_mul_delta (G : GarsideMonoid M) (x : M) :
     G.delta * x = garsideConjEquiv G x * G.delta := (exists_mul_delta G x).choose_spec
+
 /-- Inverse conjugation identity `x * G.delta = G.delta * (garsideConjEquiv G).symm x`. -/
 @[grind =] theorem mul_delta_eq_delta_mul_garsideConjEquiv_symm (G : GarsideMonoid M)
     (x : M) : x * G.delta = G.delta * (garsideConjEquiv G).symm x := by
   rw [delta_mul_eq_garsideConjEquiv_mul_delta, MulEquiv.apply_symm_apply]
+
 /-- Conjugation by `ι(G.delta)` in `Semigroup.EnvelopingGroup M` restricts to `garsideConjEquiv G`.
 -/
 theorem ofMonoidHom_garsideConjEquiv (G : GarsideMonoid M) (x : M) :
@@ -450,21 +511,25 @@ theorem ofMonoidHom_garsideConjEquiv (G : GarsideMonoid M) (x : M) :
   have h := congrArg Semigroup.EnvelopingGroup.ofMonoidHom
     (delta_mul_eq_garsideConjEquiv_mul_delta G x)
   simp only [map_mul] at h; exact eq_mul_inv_of_mul_eq h.symm
+
 /-- `garsideConjEquiv G` fixes `G.delta`. -/
 @[simp] theorem garsideConjEquiv_delta (G : GarsideMonoid M) :
     garsideConjEquiv G G.delta = G.delta := by
   have _ := G.rightCancel
   exact mul_right_cancel (b := G.delta) (delta_mul_eq_garsideConjEquiv_mul_delta G G.delta).symm
+
 /-- `garsideConjEquiv G` preserves left divisibility. -/
 theorem garsideConjEquiv_leftDvd_iff (G : GarsideMonoid M) (x y : M) :
     Monoid.LeftDvd (garsideConjEquiv G x) (garsideConjEquiv G y) ↔ Monoid.LeftDvd x y :=
   ⟨fun h ↦ by simpa using (garsideConjEquiv G).symm.toMonoidHom.map_leftDvd h,
     fun h ↦ (garsideConjEquiv G).toMonoidHom.map_leftDvd h⟩
+
 /-- `garsideConjEquiv G` preserves `[1, G.delta]`. -/
 theorem garsideConjEquiv_mem_leftDivisors_iff (G : GarsideMonoid M) (s : M) :
     garsideConjEquiv G s ∈ Monoid.leftDivisors G.delta ↔ s ∈ Monoid.leftDivisors G.delta := by
   rw [Monoid.mem_leftDivisors_iff, Monoid.mem_leftDivisors_iff]
   nth_rw 1 [← garsideConjEquiv_delta G]; exact garsideConjEquiv_leftDvd_iff G s G.delta
+
 /-- `garsideConjEquiv G` commutes with `leftGcd`. -/
 theorem garsideConjEquiv_leftGcd (G : GarsideMonoid M) (x y : M) :
     garsideConjEquiv G (Monoid.leftGcd x y) =
@@ -483,6 +548,7 @@ theorem garsideConjEquiv_leftGcd (G : GarsideMonoid M) (x y : M) :
         (leftDvd_leftGcd_right G (garsideConjEquiv G x) (garsideConjEquiv G y))
     simpa using (garsideConjEquiv G).toMonoidHom.map_leftDvd
       ((leftDvd_leftGcd_iff G _ x y).mpr ⟨h₁, h₂⟩)
+
 /-- Double right complement equals `(garsideConjEquiv G).symm`. -/
 theorem rightComplement_rightComplement (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) :
@@ -494,6 +560,7 @@ theorem rightComplement_rightComplement (G : GarsideMonoid M) {s : M}
     _ = s * G.delta := by
           rw [mul_assoc, mul_rightComplement G (rightComplement_mem_leftDivisors G hs)]
     _ = G.delta * (garsideConjEquiv G).symm s := mul_delta_eq_delta_mul_garsideConjEquiv_symm G s
+
 /-- Double left complement equals `garsideConjEquiv G`. -/
 theorem leftComplement_leftComplement (G : GarsideMonoid M) {s : M}
     (hs : s ∈ Monoid.leftDivisors G.delta) :
@@ -505,17 +572,22 @@ theorem leftComplement_leftComplement (G : GarsideMonoid M) {s : M}
     _ = G.delta * s := by
           rw [← mul_assoc, leftComplement_mul G (leftComplement_mem_leftDivisors G hs)]
     _ = garsideConjEquiv G s * G.delta := delta_mul_eq_garsideConjEquiv_mul_delta G s
+
 /-- Integer powers of `garsideConjEquiv G`. -/
 noncomputable def garsideConjPow (G : GarsideMonoid M) (p : ℤ) : M ≃* M :=
   (garsideConjEquiv G : MulAut M) ^ p
+
 theorem garsideConjPow_def (G : GarsideMonoid M) (p : ℤ) :
     garsideConjPow G p = (garsideConjEquiv G : MulAut M) ^ p := by rfl
+
 /-- Conjugation automorphism by `ι(G.delta)` in `Semigroup.EnvelopingGroup M`. -/
 noncomputable def garsideGroupConjAut (G : GarsideMonoid M) :
     MulAut (Semigroup.EnvelopingGroup M) :=
   MulAut.conj (Semigroup.EnvelopingGroup.ofMonoidHom G.delta)
+
 theorem garsideGroupConjAut_def (G : GarsideMonoid M) : garsideGroupConjAut G =
     MulAut.conj (Semigroup.EnvelopingGroup.ofMonoidHom G.delta) := by rfl
+
 /-- Action of `garsideConjPow G p` agrees with `(garsideGroupConjAut G) ^ p` under `ι`. -/
 theorem ofMonoidHom_garsideConjPow (G : GarsideMonoid M) (p : ℤ) (x : M) :
     Semigroup.EnvelopingGroup.ofMonoidHom (garsideConjPow G p x) =
@@ -538,6 +610,7 @@ theorem ofMonoidHom_garsideConjPow (G : GarsideMonoid M) (p : ℤ) (x : M) :
     change Semigroup.EnvelopingGroup.ofMonoidHom
       (((garsideConjEquiv G : MulAut M) ^ (-n : ℤ)) ((garsideConjEquiv G).symm y)) = _
     rw [ih, hinv]
+
 /-- Sliding `x` past `Δ^p` in `Semigroup.EnvelopingGroup M`:
 `ι(Δ)^p * ι(x) = ι(τ^p x) * ι(Δ)^p`. -/
 theorem delta_zpow_mul_ofMonoidHom (G : GarsideMonoid M) (p : ℤ) (x : M) :
@@ -551,12 +624,14 @@ theorem delta_zpow_mul_ofMonoidHom (G : GarsideMonoid M) (p : ℤ) (x : M) :
         ((Semigroup.EnvelopingGroup.ofMonoidHom G.delta) ^ p)⁻¹ := by
     rw [garsideGroupConjAut, ← map_zpow, MulAut.conj_apply]
   rw [ofMonoidHom_garsideConjPow G p x, hc, inv_mul_cancel_right]
+
 /-- `garsideConjPow G p` fixes `G.delta`. -/
 @[simp] theorem garsideConjPow_delta (G : GarsideMonoid M) (p : ℤ) :
     garsideConjPow G p G.delta = G.delta := by
   apply envelopingGroup_ofMonoidHom_injective G
   rw [ofMonoidHom_garsideConjPow, garsideGroupConjAut, ← map_zpow, MulAut.conj_apply,
     ← zpow_add_one, add_comm p 1, zpow_one_add, mul_inv_cancel_right]
+
 /-- `garsideConjPow G p` preserves `[1, G.delta]`. -/
 theorem garsideConjPow_mem_leftDivisors_iff (G : GarsideMonoid M) (p : ℤ) (s : M) :
     garsideConjPow G p s ∈ Monoid.leftDivisors G.delta ↔ s ∈ Monoid.leftDivisors G.delta := by
@@ -577,26 +652,33 @@ variable {M : Type u} [Monoid M]
 
 /-- The left greedy head `leftGcd x G.delta` of `x ∈ M`. -/
 noncomputable def leftGreedyHead (G : GarsideMonoid M) (x : M) : M := Monoid.leftGcd x G.delta
+
 /-- Definitional equation for `leftGreedyHead`. -/
 theorem leftGreedyHead_def (G : GarsideMonoid M) (x : M) :
     leftGreedyHead G x = Monoid.leftGcd x G.delta := by simp only [leftGreedyHead]
+
 /-- `leftGreedyHead G x` is simple (`∈ leftDivisors G.delta`). -/
 theorem leftGreedyHead_mem_leftDivisors (G : GarsideMonoid M) (x : M) :
     leftGreedyHead G x ∈ Monoid.leftDivisors G.delta :=
   (Monoid.mem_leftDivisors_iff).mpr (leftDvd_leftGcd_right G x G.delta)
+
 /-- `leftGreedyHead G x` left-divides `x`. -/
 theorem leftGreedyHead_leftDvd (G : GarsideMonoid M) (x : M) :
     Monoid.LeftDvd (leftGreedyHead G x) x := leftDvd_leftGcd_left G x G.delta
+
 /-- `leftGreedyHead G 1 = 1`. -/
 @[simp] theorem leftGreedyHead_one (G : GarsideMonoid M) : leftGreedyHead G 1 = 1 :=
   leftGcd_one_left G G.delta
+
 /-- `leftGreedyHead G G.delta = G.delta`. -/
 @[simp] theorem leftGreedyHead_delta (G : GarsideMonoid M) :
     leftGreedyHead G G.delta = G.delta := leftGcd_self G G.delta
+
 /-- `leftGreedyHead G s = s ↔ s ∈ leftDivisors G.delta`. -/
 theorem leftGreedyHead_eq_self_iff (G : GarsideMonoid M) {s : M} :
     leftGreedyHead G s = s ↔ s ∈ Monoid.leftDivisors G.delta := by
   rw [leftGreedyHead_def, leftGcd_eq_left_iff G, Monoid.mem_leftDivisors_iff]
+
 /-- `leftGreedyHead G x = G.delta ↔ LeftDvd G.delta x`. -/
 theorem leftGreedyHead_eq_delta_iff (G : GarsideMonoid M) {x : M} :
     leftGreedyHead G x = G.delta ↔ Monoid.LeftDvd G.delta x := by
@@ -678,8 +760,10 @@ def IsLeftGreedyChain (G : GarsideMonoid M) : List M → Prop
         IsLeftGreedyChain G (s₂ :: rest)
 
 @[simp] theorem isLeftGreedyChain_nil (G : GarsideMonoid M) : IsLeftGreedyChain G [] := trivial
+
 @[simp] theorem isLeftGreedyChain_singleton (G : GarsideMonoid M) (s : M) :
     IsLeftGreedyChain G [s] ↔ IsProperSimple G s := Iff.rfl
+
 @[simp] theorem isLeftGreedyChain_cons_cons (G : GarsideMonoid M) (s₁ s₂ : M) (rest : List M) :
     IsLeftGreedyChain G (s₁ :: s₂ :: rest) ↔
       IsProperSimple G s₁ ∧ Monoid.leftGcd (rightComplement G s₁) s₂ = 1 ∧
@@ -1184,8 +1268,10 @@ def IsRightGreedyChain (G : GarsideMonoid M) : List M → Prop
         IsRightGreedyChain G (s₂ :: rest)
 
 @[simp] theorem isRightGreedyChain_nil (G : GarsideMonoid M) : IsRightGreedyChain G [] := by trivial
+
 @[simp] theorem isRightGreedyChain_singleton (G : GarsideMonoid M) (s : M) :
     IsRightGreedyChain G [s] ↔ IsProperSimple G s := by rfl
+
 @[simp] theorem isRightGreedyChain_cons_cons (G : GarsideMonoid M) (s₁ s₂ : M) (rest : List M) :
     IsRightGreedyChain G (s₁ :: s₂ :: rest) ↔ IsProperSimple G s₁ ∧
       Monoid.rightGcd s₁ (leftComplement G s₂) = 1 ∧ IsRightGreedyChain G (s₂ :: rest) := by rfl
@@ -1274,19 +1360,23 @@ theorem rightGreedyTail_prod_of_isRightGreedyChain (G : GarsideMonoid M) {s : M}
 /-- A right-greedy normal form `(p, l)` of an element `x ∈ M` (`x = l.prod * Δ^p`). -/
 def IsRightGreedyMonoidNormalForm (G : GarsideMonoid M) (p : ℕ) (l : List M) (x : M) :
     Prop := IsRightGreedyChain G l ∧ x = l.prod * G.delta ^ p
+
 @[simp] theorem isRightGreedyMonoidNormalForm_iff (G : GarsideMonoid M) (p : ℕ) (l : List M)
     (x : M) : IsRightGreedyMonoidNormalForm G p l x ↔
       IsRightGreedyChain G l ∧ x = l.prod * G.delta ^ p := by rfl
+
 /-- A right-greedy normal form `(p, l)` of an element `g ∈ G(M)` (`g = ι(l.prod) * ι(Δ)^p`). -/
 def IsRightGreedyNormalForm (G : GarsideMonoid M) (p : ℤ) (l : List M)
     (g : Semigroup.EnvelopingGroup M) : Prop :=
   IsRightGreedyChain G l ∧
     g = Semigroup.EnvelopingGroup.ofMonoidHom l.prod *
       (Semigroup.EnvelopingGroup.ofMonoidHom G.delta) ^ p
+
 @[simp] theorem isRightGreedyNormalForm_iff (G : GarsideMonoid M) (p : ℤ) (l : List M)
     (g : Semigroup.EnvelopingGroup M) : IsRightGreedyNormalForm G p l g ↔
       IsRightGreedyChain G l ∧ g = Semigroup.EnvelopingGroup.ofMonoidHom l.prod *
         (Semigroup.EnvelopingGroup.ofMonoidHom G.delta) ^ p := by rfl
+
 /-- Existence of right-greedy normal form in the monoid `M`. -/
 theorem exists_rightGreedyMonoidNormalForm (G : GarsideMonoid M) (x : M) :
     ∃ (p : ℕ) (l : List M), IsRightGreedyMonoidNormalForm G p l x := by
@@ -1295,6 +1385,7 @@ theorem exists_rightGreedyMonoidNormalForm (G : GarsideMonoid M) (x : M) :
     (isRightGreedyChain_iff_op G _).mpr (by simpa [List.reverse_reverse, List.map_map]), ?_⟩
   apply MulOpposite.op_injective; rw [MulOpposite.op_mul, MulOpposite.op_pow,
     ← prod_map_op_reverse, List.reverse_reverse, List.map_map]; simpa [GarsideMonoid.op] using hx
+
 /-- Existence and uniqueness of canonical right-greedy normal form in `M` when `[Nontrivial M]`. -/
 theorem garside_uniqueRightGreedyNormalForm_monoid (G : GarsideMonoid M) [Nontrivial M]
     (x : M) : ∃! pl : ℕ × List M, IsRightGreedyMonoidNormalForm G pl.1 pl.2 x := by
@@ -1317,6 +1408,7 @@ theorem garside_uniqueRightGreedyNormalForm_monoid (G : GarsideMonoid M) [Nontri
   rcases garside_uniqueLeftGreedyNormalForm_monoid G.op (MulOpposite.op x) with ⟨pl, hpl, huniq⟩
   exact ⟨e.symm pl, (hiff (e.symm pl)).mpr (by simpa using hpl),
     fun ab hab ↦ e.eq_symm_apply.mpr (huniq (e ab) ((hiff ab).mp hab))⟩
+
 private noncomputable def envelopingGroupOpEquiv :
     Semigroup.EnvelopingGroup Mᵐᵒᵖ ≃* (Semigroup.EnvelopingGroup M)ᵐᵒᵖ where
   toFun := Semigroup.EnvelopingGroup.lift

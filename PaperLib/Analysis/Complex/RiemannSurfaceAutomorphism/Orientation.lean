@@ -295,18 +295,24 @@ private theorem exists_isolatingCaps {E : Type*} [NormedAddCommGroup E] {M : Typ
 
 private abbrev capCenter (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] {B : Set M} (b : B) : E := chartAt E (b : M) b
+
 private abbrev ballM (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] {B : Set M} (b : B) (s : ℝ) : Set M :=
   (chartAt E (b : M)).symm '' ball (capCenter E b) s
+
 private abbrev cballM (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] {B : Set M} (b : B) (s : ℝ) : Set M :=
   (chartAt E (b : M)).symm '' closedBall (capCenter E b) s
+
 private abbrev capC (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] (B : Set M) (δ : ℝ) : Set M := ⋃ b : B, cballM E b (δ / 2)
+
 private abbrev capV (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] (B : Set M) (δ : ℝ) : Set M := ⋃ b : B, ballM E b (2 * δ)
+
 private abbrev capU₃ (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] (B : Set M) (δ : ℝ) : Set M := ⋃ b : B, ballM E b (δ / 3)
+
 private abbrev capUIn (E : Type*) [NormedAddCommGroup E] {M : Type u} [TopologicalSpace M]
     [ChartedSpace E M] {B : Set M} (b : B) (δ : ℝ) : Set M := ballM E b δ \ {(b : M)}
 

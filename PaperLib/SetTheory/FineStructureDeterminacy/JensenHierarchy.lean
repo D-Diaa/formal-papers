@@ -73,40 +73,49 @@ $J_\lambda = \bigcup_{\beta < \lambda} J_\beta$ at limit ordinals $\lambda$. -/
 noncomputable def jensen (o : Ordinal.{u}) : ZFSet.{u} :=
   Ordinal.limitRecOn o ∅ (fun _ Jα ↦ rudClosure (insert Jα Jα))
     (fun a _ IH ↦ ⋃ b : Set.Iio a, IH b.1 b.2)
+
 /-- Definitional formula for `ZFSet.jensen`. -/
 theorem jensen_def (o : Ordinal.{u}) :
     jensen o =
       Ordinal.limitRecOn o ∅ (fun _ Jα ↦ rudClosure (insert Jα Jα))
         (fun a _ IH ↦ ⋃ b : Set.Iio a, IH b.1 b.2) := rfl
+
 /-- Stage `0` of Jensen's hierarchy is empty: $J_0 = \emptyset$. -/
 @[simp] theorem jensen_zero : jensen (0 : Ordinal.{u}) = ∅ :=
   Ordinal.limitRecOn_zero _ _ _
+
 /-- Successor stage of Jensen's hierarchy:
 $J_{o + 1} = \mathrm{rud}(J_o \cup \{J_o\})$. -/
 @[simp] theorem jensen_add_one (o : Ordinal.{u}) :
     jensen (o + 1) = rudClosure (insert (jensen o) (jensen o)) :=
   Ordinal.limitRecOn_add_one o _ _ _
+
 /-- Limit stage of Jensen's hierarchy: $J_o = \bigcup_{b < o} J_b$ for any limit ordinal `o`. -/
 theorem jensen_of_isSuccLimit {o : Ordinal.{u}} (ho : IsSuccLimit o) :
     jensen o = ⋃ b : Set.Iio o, jensen b.1 :=
   Ordinal.limitRecOn_limit o _ _ _ ho
+
 /-- *Jensen's constructible universe* `jensenClass` ($J = \bigcup_{o \in \mathrm{On}} J_o$),
 viewed as a `ZFClass.{u}`. -/
 noncomputable def jensenClass : ZFClass.{u} :=
   ⋃ o : Ordinal.{u}, (jensen o : ZFClass.{u})
+
 /-- Definitional formula for `ZFSet.jensenClass`. -/
 theorem jensenClass_def :
     jensenClass.{u} = ⋃ o : Ordinal.{u}, (jensen o : ZFClass.{u}) := rfl
+
 /-- Membership in `ZFSet.jensenClass` holds iff the set belongs to `jensen o` for some ordinal
 `o`. -/
 @[simp, grind =] theorem mem_jensenClass_iff {x : ZFSet.{u}} :
     x ∈ jensenClass.{u} ↔ ∃ o : Ordinal.{u}, x ∈ jensen o := Set.mem_iUnion
+
 /-- Every stage `jensen α` of Jensen's hierarchy is transitive. -/
 theorem isTransitive_jensen (α : Ordinal.{u}) : (jensen α).IsTransitive := by
   induction α using Ordinal.limitRecOn with
   | zero => simp
   | add_one _ ih => rw [jensen_add_one]; exact ih.isTransitive_rudClosure_insert
   | limit _ hγ ih => rw [jensen_of_isSuccLimit hγ]; exact IsTransitive.iUnion fun b ↦ ih b.1 b.2
+
 /-- Strict stage membership: if `α < β`, then `jensen α ∈ jensen β`. -/
 @[gcongr] theorem jensen_mem_of_lt {α β : Ordinal.{u}} (h : α < β) : jensen α ∈ jensen β := by
   induction β using Ordinal.limitRecOn with
@@ -120,11 +129,13 @@ theorem isTransitive_jensen (α : Ordinal.{u}) : (jensen α).IsTransitive := by
     rw [jensen_of_isSuccLimit hγ]
     exact mem_iUnion.mpr ⟨⟨α + 1, hγ.succ_lt h⟩,
       ih (α + 1) (hγ.succ_lt h) (lt_add_of_pos_right α zero_lt_one)⟩
+
 /-- Stage monotonicity: if `α ≤ β`, then `jensen α ⊆ jensen β`. -/
 @[gcongr] theorem jensen_subset_of_le {α β : Ordinal.{u}} (h : α ≤ β) : jensen α ⊆ jensen β := by
   rcases eq_or_lt_of_le h with rfl | hlt
   · exact subset_rfl
   · exact (isTransitive_jensen β).subset_of_mem (jensen_mem_of_lt hlt)
+
 /-- Every nonzero stage `jensen α` (`0 < α`) is rudimentarily closed (`IsRudClosedSet`). -/
 theorem isRudClosedSet_jensen_of_pos {α : Ordinal.{u}} (hα : 0 < α) :
     (jensen α).IsRudClosedSet := by
@@ -145,33 +156,42 @@ theorem isRudClosedSet_jensen_of_pos {α : Ordinal.{u}} (hα : 0 < α) :
       jensen_subset_of_le ((Finset.le_sup (Finset.mem_univ i)).trans (le_max_right _ _)) (hbs i)
     rw [jensen_of_isSuccLimit hγ]
     exact mem_iUnion.mpr ⟨⟨β, hβ_lt⟩, isRudClosedSet_iff.mp (ih β hβ_lt hβ_pos) c xs hxs_β⟩
+
 /-- Strict subset inclusion: if `α < β`, then `jensen α ⊂ jensen β`. -/
 theorem jensen_ssubset_of_lt {α β : Ordinal.{u}} (h : α < β) : jensen α ⊂ jensen β :=
   ssubset_iff_subset_ne.mpr ⟨jensen_subset_of_le h.le, fun heq ↦ by
     have hm := jensen_mem_of_lt h; rw [heq] at hm; exact mem_irrefl _ hm⟩
+
 /-- Strict monotonicity of `ZFSet.jensen` with respect to subset inclusion. -/
 theorem jensen_strictMono : StrictMono jensen.{u} := fun _ _ h ↦ jensen_ssubset_of_lt h
+
 /-- Injectivity of `ZFSet.jensen`. -/
 theorem jensen_injective : Function.Injective jensen.{u} := jensen_strictMono.injective
+
 /-- Equality of Jensen stages reduces to equality of their ordinal indices. -/
 @[simp] theorem jensen_inj {α β : Ordinal.{u}} : jensen α = jensen β ↔ α = β :=
   jensen_injective.eq_iff
+
 /-- `jensen α ⊆ jensen β` holds if and only if `α ≤ β`. -/
 @[simp] theorem jensen_subset_jensen_iff {α β : Ordinal.{u}} :
     jensen α ⊆ jensen β ↔ α ≤ β := jensen_strictMono.le_iff_le
+
 /-- `jensen α ∈ jensen β` holds if and only if `α < β`. -/
 @[simp] theorem jensen_mem_jensen_iff {α β : Ordinal.{u}} :
     jensen α ∈ jensen β ↔ α < β := by
   refine ⟨fun h ↦ lt_of_not_ge fun hba ↦ ?_, jensen_mem_of_lt⟩
   exact mem_irrefl (jensen α) (jensen_subset_of_le hba h)
+
 /-- Every stage `jensen α` is an element of `jensenClass`. -/
 theorem jensen_mem_jensenClass (α : Ordinal.{u}) : jensen α ∈ jensenClass.{u} :=
   mem_jensenClass_iff.mpr ⟨α + 1, jensen_mem_of_lt (lt_add_of_pos_right α zero_lt_one)⟩
+
 /-- `ZFSet.jensen` is a continuous cumulative filtration of `ZFSet.jensenClass`. -/
 theorem isCumulativeFiltration_jensen :
     ZFClass.IsCumulativeFiltration jensen.{u} jensenClass.{u} :=
   ZFClass.isCumulativeFiltration_iff.mpr ⟨jensen_strictMono.monotone,
     fun _ ho ↦ jensen_of_isSuccLimit ho, jensenClass_def.symm⟩
+
 /-- Stage `1` of Jensen's hierarchy equals `vonNeumann Ordinal.omega0` ($J_1 = V_\omega$). -/
 @[simp] theorem jensen_one : jensen (1 : Ordinal.{u}) = vonNeumann Ordinal.omega0 := by
   rw [show (1 : Ordinal.{u}) = 0 + 1 from (zero_add 1).symm, jensen_add_one, jensen_zero]
@@ -181,11 +201,13 @@ theorem isCumulativeFiltration_jensen :
     · exact (notMem_empty z hz').elim
   exact subset_antisymm (rudClosure_subset isRudClosedSet_vonNeumann_omega0 hsub)
     (rudClosure_empty ▸ rudClosure_mono (empty_subset _))
+
 /-- Stage `1` of Jensen's hierarchy also coincides with `constructible Ordinal.omega0`
 ($J_1 = L_\omega$). -/
 theorem jensen_one_eq_constructible_omega0 :
     jensen (1 : Ordinal.{u}) = constructible Ordinal.omega0 := by
   rw [jensen_one, constructible_omega0]
+
 private lemma rank_le_and_toZFSet_subset_jensen (α : Ordinal.{u}) :
     (jensen α).rank ≤ Ordinal.omega0 * α ∧
       (Ordinal.omega0 * α).toZFSet ⊆ jensen α := by
@@ -244,19 +266,23 @@ private lemma rank_le_and_toZFSet_subset_jensen (α : Ordinal.{u}) :
         ((isNormal_mul_right Ordinal.omega0_pos).lt_iff_exists_lt hγ).mp hξ
       rw [jensen_of_isSuccLimit hγ]
       exact mem_iUnion.mpr ⟨⟨β, hβγ⟩, (ih β hβγ).2 (Ordinal.toZFSet_mem_toZFSet_iff.mpr hξβ)⟩
+
 /-- For every ordinal `α`, `(Ordinal.omega0 * α).toZFSet` is a subset of `jensen α`. -/
 theorem toZFSet_mul_omega0_subset_jensen (α : Ordinal.{u}) :
     (Ordinal.omega0 * α).toZFSet ⊆ jensen α :=
   (rank_le_and_toZFSet_subset_jensen α).2
+
 /-- The foundation rank of `jensen α` is `Ordinal.omega0 * α` ($\mathrm{rk}(J_\alpha) = \omega \cdot
 \alpha$). -/
 @[simp] theorem rank_jensen (α : Ordinal.{u}) : (jensen α).rank = Ordinal.omega0 * α :=
   le_antisymm (rank_le_and_toZFSet_subset_jensen α).1
     (by simpa using rank_mono (toZFSet_mul_omega0_subset_jensen α))
+
 /-- Every stage `jensen α` lies inside `vonNeumann (Ordinal.omega0 * α)`. -/
 theorem jensen_subset_vonNeumann (α : Ordinal.{u}) :
     jensen α ⊆ vonNeumann (Ordinal.omega0 * α) :=
   subset_vonNeumann.mpr (rank_jensen α).le
+
 /-- Separating von Neumann ordinals inside `jensen α` recovers `(Ordinal.omega0 * α).toZFSet`:
 $J_\alpha \cap \mathrm{On} = \omega \cdot \alpha$. -/
 @[simp] theorem sep_isOrdinal_jensen (α : Ordinal.{u}) :
@@ -266,25 +292,30 @@ $J_\alpha \cap \mathrm{On} = \omega \cdot \alpha$. -/
     (isOrdinal_toZFSet _).mem hz⟩⟩
   rw [← hord.toZFSet_rank_eq]
   exact Ordinal.toZFSet_mem_toZFSet_iff.mpr (rank_jensen α ▸ rank_lt_of_mem hz)
+
 /-- A von Neumann ordinal `ξ.toZFSet` belongs to `jensen α` iff `ξ < Ordinal.omega0 * α`. -/
 @[simp] theorem toZFSet_mem_jensen_iff {ξ α : Ordinal.{u}} :
     ξ.toZFSet ∈ jensen α ↔ ξ < Ordinal.omega0 * α :=
   ⟨fun h ↦ by simpa [rank_jensen] using rank_lt_of_mem h,
     fun h ↦ toZFSet_mul_omega0_subset_jensen α (Ordinal.toZFSet_mem_toZFSet_iff.mpr h)⟩
+
 /-- Every von Neumann ordinal `α.toZFSet` belongs to `jensenClass` ($\mathrm{On} \subseteq J$). -/
 theorem toZFSet_mem_jensenClass (α : Ordinal.{u}) : α.toZFSet ∈ jensenClass.{u} := by
   refine mem_jensenClass_iff.mpr ⟨α + 1, toZFSet_mem_jensen_iff.mpr ?_⟩
   calc α ≤ Ordinal.omega0 * α := (isNormal_mul_right Ordinal.omega0_pos).strictMono.id_le α
     _ < Ordinal.omega0 * (α + 1) :=
       (isNormal_mul_right Ordinal.omega0_pos).strictMono (lt_add_of_pos_right α zero_lt_one)
+
 /-- `ZFSet.omega` belongs to `jensen 2` ($\omega \in J_2$). -/
 theorem omega_mem_jensen_two : (omega : ZFSet.{u}) ∈ jensen (2 : Ordinal.{u}) := by
   rw [omega_eq_toZFSet_omega0, toZFSet_mem_jensen_iff,
     show (2 : Ordinal.{u}) = 1 + 1 from one_add_one_eq_two.symm, mul_add, mul_one]
   exact lt_add_of_pos_right _ Ordinal.omega0_pos
+
 /-- `ZFSet.omega` belongs to `jensenClass` ($\omega \in J$). -/
 theorem omega_mem_jensenClass : (omega : ZFSet.{u}) ∈ jensenClass.{u} :=
   mem_jensenClass_iff.mpr ⟨2, omega_mem_jensen_two⟩
+
 /-- **Stage Cardinality of Jensen's Hierarchy**: for every ordinal `α > 0`,
 `(jensen α).card = max ℵ₀ α.card`. -/
 theorem card_jensen_of_pos {α : Ordinal.{u}} (hα : 0 < α) :
@@ -339,11 +370,13 @@ theorem card_jensen_of_pos {α : Ordinal.{u}} (hα : 0 < α) :
     rw [Ordinal.card_toZFSet, Ordinal.card_mul, Ordinal.card_omega0,
       Cardinal.mul_eq_max_of_aleph0_le_left le_rfl (mt Ordinal.card_eq_zero.mp hα.ne')] at hsub
     exact hsub
+
 /-- For every infinite ordinal `α ≥ ω`, `(jensen α).card = α.card`. -/
 theorem card_jensen_of_omega0_le {α : Ordinal.{u}} (hα : Ordinal.omega0 ≤ α) :
     (jensen α).card = α.card := by
   rw [card_jensen_of_pos (Ordinal.omega0_pos.trans_le hα),
     max_eq_right (Ordinal.aleph0_le_card.mpr hα)]
+
 /-- Strict separation of $J_2$ from $V_{\omega + \omega}$:
 `jensen 2 ⊂ vonNeumann (Ordinal.omega0 + Ordinal.omega0)`. -/
 theorem jensen_two_ssubset_vonNeumann_omega0_add_omega0 :
@@ -361,6 +394,7 @@ theorem jensen_two_ssubset_vonNeumann_omega0_add_omega0 :
       rw [vonNeumann_add_one, card_powerset, card_vonNeumann, preBeth_omega]
     exact hpow ▸ card_mono hsub
   exact (Cardinal.cantor ℵ₀).not_ge (hlt.trans_eq (heq ▸ hcard_j2))
+
 /-- **Montague–Lévy Reflection in $J$ (Limit Form)**: for any finite list `Φ` of bounded
 $\mathcal{L}_{\in}$-formulas and `β : Ordinal.{u}`, there exists a limit ordinal `α > β` such that
 `jensen α` reflects `Φ` in `jensenClass`. -/
@@ -369,19 +403,23 @@ theorem exists_isSuccLimit_gt_reflectsFormulas_jensen
     ∃ α > β, Order.IsSuccLimit α ∧
       ZFClass.ReflectsFormulas Φ (isCumulativeFiltration_jensen.coe_subset α) :=
   isCumulativeFiltration_jensen.exists_isSuccLimit_gt_reflectsFormulas Φ β
+
 /-- **Club Montague–Lévy Reflection in $J$**: `Φ`-reflecting stages along `jensen` form a club in
 `Ordinal.{u}`. -/
 theorem isClub_reflectsFormulas_jensen
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) : IsClub {α : Ordinal.{u} |
       ZFClass.ReflectsFormulas Φ (isCumulativeFiltration_jensen.coe_subset α)} :=
   isCumulativeFiltration_jensen.isClub_reflectsFormulas Φ
+
 /-- Jensen's universe `jensenClass` is a transitive class. -/
 theorem isTransitiveClass_jensenClass : ZFClass.IsTransitiveClass jensenClass.{u} :=
   ZFClass.isTransitiveClass_of_filtration isTransitive_jensen jensenClass_def.symm
+
 /-- Jensen's universe `jensenClass` is almost universal. -/
 theorem isAlmostUniversal_jensenClass : ZFClass.IsAlmostUniversal jensenClass.{u} :=
   ZFClass.isAlmostUniversal_of_filtration isCumulativeFiltration_jensen.monotone
     isCumulativeFiltration_jensen.iUnion_eq jensen_mem_jensenClass
+
 /-- Jensen's universe `jensenClass` is rudimentarily closed as a class. -/
 theorem isRudimentaryClosed_jensenClass : ZFClass.IsRudimentaryClosed jensenClass.{u} := by
   have hboth : ∀ {x y : ZFSet.{u}}, x ∈ jensenClass.{u} → y ∈ jensenClass.{u} →
@@ -404,6 +442,7 @@ theorem isRudimentaryClosed_jensenClass : ZFClass.IsRudimentaryClosed jensenClas
     exact mem_jensenClass_iff.mpr ⟨α, (isRudClosedSet_jensen_of_pos hα).sdiff_mem hxα hyα⟩
   · intro x y hx hy; obtain ⟨α, hα, hxα, hyα⟩ := hboth hx hy
     exact mem_jensenClass_iff.mpr ⟨α, (isRudClosedSet_jensen_of_pos hα).prod_mem hxα hyα⟩
+
 /-- **Relativized Comprehension in $J$**: `jensenClass` satisfies Comprehension. -/
 theorem satisfiesComprehension_jensenClass : ZFClass.SatisfiesComprehension jensenClass.{u} := by
   refine ZFClass.satisfiesComprehension_iff.mpr fun x hx φ ↦ ?_
@@ -431,24 +470,30 @@ theorem satisfiesComprehension_jensenClass : ZFClass.SatisfiesComprehension jens
         ![⟨z, hzγ⟩] = ![⟨z, hzJ⟩] := funext (Fin.forall_fin_one.mpr rfl)
     simp only [y_φ, mem_sep, hzγ, hzJ, exists_true_left, true_and, hφ_γ ![⟨z, hzγ⟩], hincl]
   exact mem_jensenClass_iff.mpr ⟨γ + 1, heq ▸ hinter⟩
+
 /-- **Relativized Power Set in $J$**: `jensenClass` satisfies `ZFClass.SatisfiesPowerset`. -/
 theorem satisfiesPowerset_jensenClass : ZFClass.SatisfiesPowerset jensenClass.{u} :=
   isAlmostUniversal_jensenClass.satisfiesPowerset isTransitiveClass_jensenClass
     satisfiesComprehension_jensenClass
+
 /-- **Relativized Replacement in $J$**: `jensenClass` satisfies `ZFClass.SatisfiesReplacement`. -/
 theorem satisfiesReplacement_jensenClass : ZFClass.SatisfiesReplacement jensenClass.{u} :=
   isAlmostUniversal_jensenClass.satisfiesReplacement satisfiesComprehension_jensenClass
+
 /-- **Jensen's Theorem ($\mathrm{ZF}$-Model Form)**: `jensenClass` satisfies `ZFClass.IsZFModel`. -/
 theorem isZFModel_jensenClass : ZFClass.IsZFModel jensenClass.{u} :=
   ZFClass.isZFModel_of_isAlmostUniversal isTransitiveClass_jensenClass
     isRudimentaryClosed_jensenClass isAlmostUniversal_jensenClass
     satisfiesComprehension_jensenClass
+
 /-- **Jensen's Inner-Model Theorem**: `jensenClass` ($J$) is an inner model of $\mathrm{ZF}$. -/
 theorem isInnerModel_jensenClass : ZFClass.IsInnerModel jensenClass.{u} :=
   ⟨isZFModel_jensenClass, isAlmostUniversal_jensenClass, toZFSet_mem_jensenClass⟩
+
 /-- Jensen's constructible universe `jensenClass` is a proper class (not set-sized in `V`). -/
 theorem jensenClass_notCMem_univ : jensenClass.{u} ᶜ∉ (.univ : ZFClass.{u}) :=
   isInnerModel_jensenClass.notCMem_univ
+
 /-- No individual Jensen stage `(jensen o : ZFClass.{u})` is an inner model of $\mathrm{ZF}$. -/
 @[simp] theorem not_isInnerModel_jensen (o : Ordinal.{u}) :
     ¬ ZFClass.IsInnerModel (jensen o : ZFClass.{u}) :=
@@ -481,6 +526,7 @@ inductive IsLevySigmaStep {α : Type u'} (P : ∀ {n : ℕ}, Language.set.Bounde
   /-- Closure under unbounded existential quantification `ψ.ex`. -/
   | ex {n : ℕ} {ψ : Language.set.BoundedFormula α (n + 1)} :
       IsLevySigmaStep P ψ → IsLevySigmaStep P ψ.ex
+
 /-- Positive universal bounded-quantifier closure step generating $\Pi_{k+1}$ from $\Sigma_k$. -/
 inductive IsLevyPiStep {α : Type u'} (P : ∀ {n : ℕ}, Language.set.BoundedFormula α n → Prop) :
     ∀ {n : ℕ}, Language.set.BoundedFormula α n → Prop
@@ -501,6 +547,7 @@ inductive IsLevyPiStep {α : Type u'} (P : ∀ {n : ℕ}, Language.set.BoundedFo
   /-- Closure under unbounded universal quantification `ψ.all`. -/
   | all {n : ℕ} {ψ : Language.set.BoundedFormula α (n + 1)} :
       IsLevyPiStep P ψ → IsLevyPiStep P ψ.all
+
 /-- Monotonicity of `IsLevySigmaStep` in the base formula predicate `P`. -/
 theorem IsLevySigmaStep.mono {α : Type u'}
     {P Q : ∀ {n : ℕ}, Language.set.BoundedFormula α n → Prop}
@@ -514,6 +561,7 @@ theorem IsLevySigmaStep.mono {α : Type u'}
   | bdAll b _ ih => exact .bdAll b ih
   | bdEx b _ ih => exact .bdEx b ih
   | ex _ ih => exact .ex ih
+
 /-- Monotonicity of `IsLevyPiStep` in the base formula predicate `P`. -/
 theorem IsLevyPiStep.mono {α : Type u'}
     {P Q : ∀ {n : ℕ}, Language.set.BoundedFormula α n → Prop}
@@ -534,6 +582,7 @@ def IsLevySigma {α : Type u'} (k : ℕ) {n : ℕ} (φ : Language.set.BoundedFor
   match k with
   | 0 => φ.IsDelta0
   | m + 1 => IsLevySigmaStep (fun ψ ↦ IsLevyPi m ψ) φ
+
 /-- Recursive Lévy $\Pi_k$ syntactic class on `Language.set.BoundedFormula α n`. -/
 def IsLevyPi {α : Type u'} (k : ℕ) {n : ℕ} (φ : Language.set.BoundedFormula α n) : Prop :=
   match k with
@@ -543,15 +592,19 @@ end
 /-- At level `0`, `IsLevySigma 0` coincides with `IsDelta0`. -/
 @[simp, grind =] theorem isLevySigma_zero_iff {α : Type u'} {n : ℕ}
     {φ : Language.set.BoundedFormula α n} : φ.IsLevySigma 0 ↔ φ.IsDelta0 := Iff.rfl
+
 /-- At level `0`, `IsLevyPi 0` coincides with `IsDelta0`. -/
 @[simp, grind =] theorem isLevyPi_zero_iff {α : Type u'} {n : ℕ}
     {φ : Language.set.BoundedFormula α n} : φ.IsLevyPi 0 ↔ φ.IsDelta0 := Iff.rfl
+
 /-- Recursive unfolding of `IsLevySigma (k + 1)`. -/
 theorem isLevySigma_succ_iff {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedFormula α n} :
     φ.IsLevySigma (k + 1) ↔ IsLevySigmaStep (fun ψ ↦ ψ.IsLevyPi k) φ := Iff.rfl
+
 /-- Recursive unfolding of `IsLevyPi (k + 1)`. -/
 theorem isLevyPi_succ_iff {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedFormula α n} :
     φ.IsLevyPi (k + 1) ↔ IsLevyPiStep (fun ψ ↦ ψ.IsLevySigma k) φ := Iff.rfl
+
 /-- At level `1`, `IsLevySigma 1` coincides with `IsSigma1`. -/
 @[simp] theorem isLevySigma_one_iff {α : Type u'} {n : ℕ} {φ : Language.set.BoundedFormula α n} :
     φ.IsLevySigma 1 ↔ φ.IsSigma1 := by
@@ -571,6 +624,7 @@ theorem isLevyPi_succ_iff {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedF
     | bdAll b _ ih => exact .bdAll b ih
     | bdEx b _ ih => exact .bdEx b ih
     | ex _ ih => exact .ex ih
+
 /-- At level `1`, `IsLevyPi 1` coincides with `IsPi1`. -/
 @[simp] theorem isLevyPi_one_iff {α : Type u'} {n : ℕ} {φ : Language.set.BoundedFormula α n} :
     φ.IsLevyPi 1 ↔ φ.IsPi1 := by
@@ -590,54 +644,67 @@ theorem isLevyPi_succ_iff {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedF
     | bdAll b _ ih => exact .bdAll b ih
     | bdEx b _ ih => exact .bdEx b ih
     | all _ ih => exact .all ih
+
 /-- Every `IsLevyPi k` formula is `IsLevySigma (k + 1)`. -/
 theorem IsLevyPi.isLevySigma_succ {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedFormula α n}
     (h : φ.IsLevyPi k) : φ.IsLevySigma (k + 1) := .of_base h
+
 /-- Every `IsLevySigma k` formula is `IsLevyPi (k + 1)`. -/
 theorem IsLevySigma.isLevyPi_succ {α : Type u'} {k n : ℕ} {φ : Language.set.BoundedFormula α n}
     (h : φ.IsLevySigma k) : φ.IsLevyPi (k + 1) := .of_base h
+
 /-- Closure of `IsLevySigma k` under conjunction `⊓` for every `k : ℕ`. -/
 theorem IsLevySigma.inf {α : Type u'} {k n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula α n}
     (h₁ : φ₁.IsLevySigma k) (h₂ : φ₂.IsLevySigma k) : (φ₁ ⊓ φ₂).IsLevySigma k := by
   cases k; exacts [IsDelta0.inf h₁ h₂, IsLevySigmaStep.inf h₁ h₂]
+
 /-- Closure of `IsLevySigma k` under disjunction `⊔` for every `k : ℕ`. -/
 theorem IsLevySigma.sup {α : Type u'} {k n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula α n}
     (h₁ : φ₁.IsLevySigma k) (h₂ : φ₂.IsLevySigma k) : (φ₁ ⊔ φ₂).IsLevySigma k := by
   cases k; exacts [IsDelta0.sup h₁ h₂, IsLevySigmaStep.sup h₁ h₂]
+
 /-- Closure of `IsLevySigma k` under bounded universal quantification `bdAll` for every `k : ℕ`. -/
 theorem IsLevySigma.bdAll {α : Type u'} {k n : ℕ} (b : Language.set.Term (α ⊕ Fin n))
     {ψ : Language.set.BoundedFormula α (n + 1)} (hψ : ψ.IsLevySigma k) :
     (BoundedFormula.bdAll b ψ).IsLevySigma k := by
   cases k; exacts [IsDelta0.bdAll b hψ, IsLevySigmaStep.bdAll b hψ]
+
 /-- Closure of `IsLevySigma k` under bounded existential quantification `bdEx` for every `k : ℕ`. -/
 theorem IsLevySigma.bdEx {α : Type u'} {k n : ℕ} (b : Language.set.Term (α ⊕ Fin n))
     {ψ : Language.set.BoundedFormula α (n + 1)} (hψ : ψ.IsLevySigma k) :
     (BoundedFormula.bdEx b ψ).IsLevySigma k := by
   cases k; exacts [IsDelta0.bdEx b hψ, IsLevySigmaStep.bdEx b hψ]
+
 /-- Closure of `IsLevySigma (k + 1)` under unbounded existential quantification `ex`. -/
 theorem IsLevySigma.ex {α : Type u'} {k n : ℕ} {ψ : Language.set.BoundedFormula α (n + 1)}
     (hψ : ψ.IsLevySigma (k + 1)) : ψ.ex.IsLevySigma (k + 1) := IsLevySigmaStep.ex hψ
+
 /-- Closure of `IsLevyPi k` under conjunction `⊓` for every `k : ℕ`. -/
 theorem IsLevyPi.inf {α : Type u'} {k n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula α n}
     (h₁ : φ₁.IsLevyPi k) (h₂ : φ₂.IsLevyPi k) : (φ₁ ⊓ φ₂).IsLevyPi k := by
   cases k; exacts [IsDelta0.inf h₁ h₂, IsLevyPiStep.inf h₁ h₂]
+
 /-- Closure of `IsLevyPi k` under disjunction `⊔` for every `k : ℕ`. -/
 theorem IsLevyPi.sup {α : Type u'} {k n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula α n}
     (h₁ : φ₁.IsLevyPi k) (h₂ : φ₂.IsLevyPi k) : (φ₁ ⊔ φ₂).IsLevyPi k := by
   cases k; exacts [IsDelta0.sup h₁ h₂, IsLevyPiStep.sup h₁ h₂]
+
 /-- Closure of `IsLevyPi k` under bounded universal quantification `bdAll` for every `k : ℕ`. -/
 theorem IsLevyPi.bdAll {α : Type u'} {k n : ℕ} (b : Language.set.Term (α ⊕ Fin n))
     {ψ : Language.set.BoundedFormula α (n + 1)} (hψ : ψ.IsLevyPi k) :
     (BoundedFormula.bdAll b ψ).IsLevyPi k := by
   cases k; exacts [IsDelta0.bdAll b hψ, IsLevyPiStep.bdAll b hψ]
+
 /-- Closure of `IsLevyPi k` under bounded existential quantification `bdEx` for every `k : ℕ`. -/
 theorem IsLevyPi.bdEx {α : Type u'} {k n : ℕ} (b : Language.set.Term (α ⊕ Fin n))
     {ψ : Language.set.BoundedFormula α (n + 1)} (hψ : ψ.IsLevyPi k) :
     (BoundedFormula.bdEx b ψ).IsLevyPi k := by
   cases k; exacts [IsDelta0.bdEx b hψ, IsLevyPiStep.bdEx b hψ]
+
 /-- Closure of `IsLevyPi (k + 1)` under unbounded universal quantification `all`. -/
 theorem IsLevyPi.all {α : Type u'} {k n : ℕ} {ψ : Language.set.BoundedFormula α (n + 1)}
     (hψ : ψ.IsLevyPi (k + 1)) : ψ.all.IsLevyPi (k + 1) := IsLevyPiStep.all hψ
+
 private lemma isLevySigma_and_pi_succ {α : Type u'} :
     ∀ k : ℕ, (∀ {n : ℕ} {φ : Language.set.BoundedFormula α n},
         φ.IsLevySigma k → φ.IsLevySigma (k + 1)) ∧
@@ -647,22 +714,26 @@ private lemma isLevySigma_and_pi_succ {α : Type u'} :
   | k + 1 =>
     let ⟨ihS, ihP⟩ := isLevySigma_and_pi_succ k
     ⟨fun h ↦ IsLevySigmaStep.mono ihP h, fun h ↦ IsLevyPiStep.mono ihS h⟩
+
 /-- Monotonicity of `IsLevySigma`: if `m ≤ n`, every $\Sigma_m$ formula is $\Sigma_n$. -/
 theorem IsLevySigma.mono {α : Type u'} {m n k : ℕ} (hmn : m ≤ n)
     {φ : Language.set.BoundedFormula α k} (hφ : φ.IsLevySigma m) : φ.IsLevySigma n := by
   induction hmn with
   | refl => exact hφ
   | @step l _ ih => exact (isLevySigma_and_pi_succ l).1 ih
+
 /-- Monotonicity of `IsLevyPi`: if `m ≤ n`, every $\Pi_m$ formula is $\Pi_n$. -/
 theorem IsLevyPi.mono {α : Type u'} {m n k : ℕ} (hmn : m ≤ n)
     {φ : Language.set.BoundedFormula α k} (hφ : φ.IsLevyPi m) : φ.IsLevyPi n := by
   induction hmn with
   | refl => exact hφ
   | @step l _ ih => exact (isLevySigma_and_pi_succ l).2 ih
+
 /-- Every `IsDelta0` formula belongs to `IsLevySigma k` for every `k : ℕ`. -/
 theorem IsDelta0.isLevySigma {α : Type u'} {n : ℕ} {φ : Language.set.BoundedFormula α n}
     (hφ : φ.IsDelta0) (k : ℕ) : φ.IsLevySigma k :=
   IsLevySigma.mono (Nat.zero_le k) hφ
+
 /-- Every `IsDelta0` formula belongs to `IsLevyPi k` for every `k : ℕ`. -/
 theorem IsDelta0.isLevyPi {α : Type u'} {n : ℕ} {φ : Language.set.BoundedFormula α n}
     (hφ : φ.IsDelta0) (k : ℕ) : φ.IsLevyPi k :=
@@ -680,78 +751,96 @@ def IsBoldfaceSigmaDef (n : ℕ) (M A : ZFSet.{u}) : Prop :=
   A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
     (φ : Language.set.BoundedFormula Empty (k + 1)),
     φ.IsLevySigma n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps)
+
 /-- Definitional unfolding of `ZFSet.IsBoldfaceSigmaDef`. -/
 theorem isBoldfaceSigmaDef_def (n : ℕ) (M A : ZFSet.{u}) :
     IsBoldfaceSigmaDef n M A = (A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
       (φ : Language.set.BoundedFormula Empty (k + 1)),
       φ.IsLevySigma n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps)) :=
   rfl
+
 /-- Characterization of `ZFSet.IsBoldfaceSigmaDef`. -/
 @[simp, grind =] theorem isBoldfaceSigmaDef_iff {n : ℕ} {M A : ZFSet.{u}} :
     IsBoldfaceSigmaDef n M A ↔ A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
       (φ : Language.set.BoundedFormula Empty (k + 1)),
       φ.IsLevySigma n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps) :=
   Iff.rfl
+
 /-- A subset `A ⊆ M` is *boldface $\boldsymbol{\Pi}_n(M)$-definable* (`IsBoldfacePiDef n M A`)
 if it is defined over `(M, ∈)` by a Lévy $\Pi_n$ formula `φ` with parameters in `M`. -/
 def IsBoldfacePiDef (n : ℕ) (M A : ZFSet.{u}) : Prop :=
   A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
     (φ : Language.set.BoundedFormula Empty (k + 1)),
     φ.IsLevyPi n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps)
+
 /-- Definitional unfolding of `ZFSet.IsBoldfacePiDef`. -/
 theorem isBoldfacePiDef_def (n : ℕ) (M A : ZFSet.{u}) :
     IsBoldfacePiDef n M A = (A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
       (φ : Language.set.BoundedFormula Empty (k + 1)),
       φ.IsLevyPi n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps)) := rfl
+
 /-- Characterization of `ZFSet.IsBoldfacePiDef`. -/
 @[simp, grind =] theorem isBoldfacePiDef_iff {n : ℕ} {M A : ZFSet.{u}} :
     IsBoldfacePiDef n M A ↔ A ⊆ M ∧ ∃ (k : ℕ) (ps : Fin k → (M : ZFClass.{u}))
       (φ : Language.set.BoundedFormula Empty (k + 1)),
       φ.IsLevyPi n ∧ ∀ x : (M : ZFClass.{u}), x.1 ∈ A ↔ φ.Realize Empty.elim (Fin.cons x ps) :=
   Iff.rfl
+
 /-- A subset `A ⊆ M` is *boldface $\boldsymbol{\Delta}_n(M)$-definable* (`IsBoldfaceDeltaDef n M A`)
 if it is both $\boldsymbol{\Sigma}_n(M)$-definable and $\boldsymbol{\Pi}_n(M)$-definable. -/
 def IsBoldfaceDeltaDef (n : ℕ) (M A : ZFSet.{u}) : Prop :=
   IsBoldfaceSigmaDef n M A ∧ IsBoldfacePiDef n M A
+
 /-- Definitional unfolding of `ZFSet.IsBoldfaceDeltaDef`. -/
 theorem isBoldfaceDeltaDef_def (n : ℕ) (M A : ZFSet.{u}) :
     IsBoldfaceDeltaDef n M A = (IsBoldfaceSigmaDef n M A ∧ IsBoldfacePiDef n M A) := rfl
+
 /-- Characterization of `ZFSet.IsBoldfaceDeltaDef`. -/
 @[simp, grind =] theorem isBoldfaceDeltaDef_iff {n : ℕ} {M A : ZFSet.{u}} :
     IsBoldfaceDeltaDef n M A ↔ IsBoldfaceSigmaDef n M A ∧ IsBoldfacePiDef n M A := Iff.rfl
+
 /-- Monotonicity of `IsBoldfaceSigmaDef` in the hierarchy level `n`. -/
 theorem IsBoldfaceSigmaDef.mono {m n : ℕ} (hmn : m ≤ n) {M A : ZFSet.{u}}
     (hA : IsBoldfaceSigmaDef m M A) : IsBoldfaceSigmaDef n M A :=
   let ⟨hsub, k, ps, φ, hφ, hrel⟩ := hA; ⟨hsub, k, ps, φ, hφ.mono hmn, hrel⟩
+
 /-- Monotonicity of `IsBoldfacePiDef` in the hierarchy level `n`. -/
 theorem IsBoldfacePiDef.mono {m n : ℕ} (hmn : m ≤ n) {M A : ZFSet.{u}}
     (hA : IsBoldfacePiDef m M A) : IsBoldfacePiDef n M A :=
   let ⟨hsub, k, ps, φ, hφ, hrel⟩ := hA; ⟨hsub, k, ps, φ, hφ.mono hmn, hrel⟩
+
 /-- Monotonicity of `IsBoldfaceDeltaDef` in the hierarchy level `n`. -/
 theorem IsBoldfaceDeltaDef.mono {m n : ℕ} (hmn : m ≤ n) {M A : ZFSet.{u}}
     (hA : IsBoldfaceDeltaDef m M A) : IsBoldfaceDeltaDef n M A :=
   ⟨hA.1.mono hmn, hA.2.mono hmn⟩
+
 /-- The empty set is $\boldsymbol{\Sigma}_n(M)$-definable over every set `M` and level `n`. -/
 theorem isBoldfaceSigmaDef_empty (n : ℕ) (M : ZFSet.{u}) : IsBoldfaceSigmaDef n M ∅ :=
   ⟨empty_subset M, 0, finZeroElim, ⊥, BoundedFormula.isDelta0_bot.isLevySigma n, fun _ ↦ by simp⟩
+
 /-- **Jensen's $\Sigma_n$-projectum** $\rho_n(M)$ of a ZFC set `M`, defined as the least ordinal in
 `{M.rank} ∪ {ρ ≤ M.rank | ∃ A ⊆ ρ.toZFSet, IsBoldfaceSigmaDef n M A ∧ A ∉ M}`. -/
 noncomputable def sigmaProjectum (n : ℕ) (M : ZFSet.{u}) : Ordinal.{u} :=
   sInf ({M.rank} ∪ {ρ : Ordinal.{u} |
     ρ ≤ M.rank ∧ ∃ A : ZFSet.{u}, A ⊆ ρ.toZFSet ∧ IsBoldfaceSigmaDef n M A ∧ A ∉ M})
+
 /-- Definitional formula for `ZFSet.sigmaProjectum`. -/
 theorem sigmaProjectum_def (n : ℕ) (M : ZFSet.{u}) :
     sigmaProjectum n M =
       sInf ({M.rank} ∪ {ρ : Ordinal.{u} |
         ρ ≤ M.rank ∧ ∃ A : ZFSet.{u}, A ⊆ ρ.toZFSet ∧ IsBoldfaceSigmaDef n M A ∧ A ∉ M}) := rfl
+
 private noncomputable def projectumCandidates (n : ℕ) (M : ZFSet.{u}) : Set Ordinal.{u} :=
   {M.rank} ∪ {ρ : Ordinal.{u} |
     ρ ≤ M.rank ∧ ∃ A : ZFSet.{u}, A ⊆ ρ.toZFSet ∧ IsBoldfaceSigmaDef n M A ∧ A ∉ M}
+
 private lemma rank_mem_projectumCandidates (n : ℕ) (M : ZFSet.{u}) :
     M.rank ∈ projectumCandidates n M := Set.mem_union_left _ rfl
+
 /-- The $\Sigma_n$-projectum never exceeds the foundation rank: `sigmaProjectum n M ≤ M.rank`. -/
 theorem sigmaProjectum_le_rank (n : ℕ) (M : ZFSet.{u}) : sigmaProjectum n M ≤ M.rank :=
   csInf_le (OrderBot.bddBelow _) (rank_mem_projectumCandidates n M)
+
 /-- Upper-bound witness rule for `sigmaProjectum`: if `ρ ≤ M.rank` admits a
 $\boldsymbol{\Sigma}_n(M)$-definable subset `A ⊆ ρ.toZFSet` with `A ∉ M`, then
 `sigmaProjectum n M ≤ ρ`. -/
@@ -759,6 +848,7 @@ theorem sigmaProjectum_le_of_witness {n : ℕ} {M A : ZFSet.{u}} {ρ : Ordinal.{
     (hρ : ρ ≤ M.rank) (hAρ : A ⊆ ρ.toZFSet) (hdef : IsBoldfaceSigmaDef n M A) (hnotMem : A ∉ M) :
     sigmaProjectum n M ≤ ρ :=
   csInf_le (OrderBot.bddBelow _) (Set.mem_union_right _ ⟨hρ, A, hAρ, hdef, hnotMem⟩)
+
 /-- **Antitonicity of $\Sigma_n$-Projecta**: whenever `m ≤ n`,
 `sigmaProjectum n M ≤ sigmaProjectum m M`. -/
 theorem sigmaProjectum_anti {m n : ℕ} (hmn : m ≤ n) (M : ZFSet.{u}) :
@@ -767,6 +857,7 @@ theorem sigmaProjectum_anti {m n : ℕ} (hmn : m ≤ n) (M : ZFSet.{u}) :
   rcases hρ with rfl | ⟨hρ_le, A, hAρ, hdef, hnot⟩
   · exact sigmaProjectum_le_rank n M
   · exact sigmaProjectum_le_of_witness hρ_le hAρ (hdef.mono hmn) hnot
+
 /-- **Projectum Full-Rank Criterion**: for any ZFC set `M`, `sigmaProjectum n M = M.rank` holds iff
 every $\boldsymbol{\Sigma}_n(M)$-definable subset `A ⊆ γ.toZFSet` (`γ < M.rank`) belongs to `M`. -/
 theorem sigmaProjectum_eq_rank_iff {n : ℕ} {M : ZFSet.{u}} :
@@ -778,6 +869,7 @@ theorem sigmaProjectum_eq_rank_iff {n : ℕ} {M : ZFSet.{u}} :
   · rcases csInf_mem ⟨M.rank, rank_mem_projectumCandidates n M⟩ with heq | ⟨hle, A, hAρ, hdef, hnot⟩
     · exact heq.ge
     · exact (lt_or_eq_of_le hle).elim (fun hlt ↦ (hnot (hall _ hlt A hAρ hdef)).elim) Eq.ge
+
 /-- **Ordinal Amenability Criterion on Transitive Sets**: for a transitive set `M` with
 `M.sep IsOrdinal = M.rank.toZFSet`, `sigmaProjectum n M = M.rank` holds iff for every `γ < M.rank`
 and every `A ⊆ γ.toZFSet` definable over `(M, ∈)` by a $\Sigma_n$ formula with parameters in `M`,
@@ -795,6 +887,7 @@ theorem sigmaProjectum_eq_rank_iff_of_isTransitive {n : ℕ} {M : ZFSet.{u}}
   have hγM : γ.toZFSet ∈ M :=
     (mem_sep.mp (hOrd.symm ▸ Ordinal.toZFSet_mem_toZFSet_iff.mpr hγ)).1
   exact ⟨fun h hdef ↦ h ⟨hAγ.trans (hM.subset_of_mem hγM), hdef⟩, fun h ⟨_, hdef⟩ ↦ h hdef⟩
+
 /-- **$\Sigma_0$-Amenability of Jensen Stages**: for every ordinal `α`,
 `sigmaProjectum 0 (jensen α) = Ordinal.omega0 * α`. -/
 @[simp] theorem sigmaProjectum_zero_jensen (α : Ordinal.{u}) :
@@ -835,16 +928,19 @@ theorem sigmaProjectum_eq_rank_iff_of_isTransitive {n : ℕ} {M : ZFSet.{u}}
     rw [hA_eq]
     exact (isRudClosedSet_jensen_of_pos hα_pos).sep_mem_of_isDelta0 hγ_mem
       (fun i ↦ (ps i).2) hφ_d0
+
 /-- **Full Projectum Stability on $V_\omega$**: `sigmaProjectum n (vonNeumann ω) = ω`. -/
 @[simp] theorem sigmaProjectum_vonNeumann_omega0 (n : ℕ) :
     sigmaProjectum n (vonNeumann (Ordinal.omega0 : Ordinal.{u})) = Ordinal.omega0 := by
   refine (sigmaProjectum_eq_rank_iff.mpr fun γ hγ A hAγ _ ↦ mem_vonNeumann.mpr ?_).trans
     (rank_vonNeumann Ordinal.omega0)
   rw [rank_vonNeumann] at hγ; exact (rank_mono hAγ).trans_lt (by simpa using hγ)
+
 /-- **Full Projectum Stability at $J_1 = V_\omega$**: `sigmaProjectum n (jensen 1) = ω`. -/
 theorem sigmaProjectum_jensen_one (n : ℕ) :
     sigmaProjectum n (jensen (1 : Ordinal.{u})) = Ordinal.omega0 := by
   rw [jensen_one, sigmaProjectum_vonNeumann_omega0]
+
 /-- **Strict Projectum Collapse on $\omega + 1$**:
 `sigmaProjectum 0 ((Ordinal.omega0 + 1).toZFSet) ≤ 2`. -/
 theorem sigmaProjectum_zero_omega0_add_one_le_two :
@@ -868,6 +964,7 @@ theorem sigmaProjectum_zero_omega0_add_one_le_two :
   exact sigmaProjectum_le_of_witness h2_le_rk
     (fun _ hz ↦ mem_singleton.mp hz ▸ Ordinal.toZFSet_mem_toZFSet_iff.mpr one_lt_two)
     hA_def hA_notMem
+
 /-- Strict projectum collapse inequality:
 `sigmaProjectum 0 ((Ordinal.omega0 + 1).toZFSet) < ((Ordinal.omega0 + 1).toZFSet).rank`. -/
 theorem sigmaProjectum_zero_omega0_add_one_lt_rank :
@@ -876,6 +973,7 @@ theorem sigmaProjectum_zero_omega0_add_one_lt_rank :
   rw [Ordinal.rank_toZFSet]
   exact sigmaProjectum_zero_omega0_add_one_le_two.trans_lt
     ((Ordinal.natCast_lt_omega0 2).trans_le le_self_add)
+
 /-- Non-vacuity witness: there exists a nonempty $\boldsymbol{\Sigma}_0(J_1)$-definable subset of
 `jensen 1` (`{∅}`). -/
 theorem exists_nonempty_isBoldfaceSigmaDef :
@@ -886,6 +984,7 @@ theorem exists_nonempty_isBoldfaceSigmaDef :
     (Term.var (Sum.inr 0)).bdEqual (Term.var (Sum.inr 1)), BoundedFormula.IsDelta0.equal _ _,
     fun x ↦ ?_⟩
   simp [Subtype.ext_iff]
+
 /-- Non-tautology witness: on `jensen 2`, `ZFSet.omega.powerset` is not
 $\boldsymbol{\Sigma}_n(J_2)$-definable for any `n : ℕ`. -/
 theorem exists_not_isBoldfaceSigmaDef (n : ℕ) :

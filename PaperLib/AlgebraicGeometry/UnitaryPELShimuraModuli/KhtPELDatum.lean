@@ -402,54 +402,76 @@ variable {A : Type*}
 
 /-- Zero element `(0, 0)` in `AlgSwapProd A`. -/
 instance instZero [Zero A] : Zero (AlgSwapProd A) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative unit `(1, 1)` in `AlgSwapProd A`. -/
 instance instOne [One A] : One (AlgSwapProd A) := ⟨⟨1, 1⟩⟩
+
 /-- Componentwise addition on `AlgSwapProd A`. -/
 instance instAdd [Add A] : Add (AlgSwapProd A) := ⟨fun x y ↦ ⟨x.1 + y.1, x.2 + y.2⟩⟩
+
 /-- Componentwise multiplication on `AlgSwapProd A`. -/
 instance instMul [Mul A] : Mul (AlgSwapProd A) := ⟨fun x y ↦ ⟨x.1 * y.1, x.2 * y.2⟩⟩
+
 /-- Componentwise negation on `AlgSwapProd A`. -/
 instance instNeg [Neg A] : Neg (AlgSwapProd A) := ⟨fun x ↦ ⟨-x.1, -x.2⟩⟩
+
 /-- Componentwise subtraction on `AlgSwapProd A`. -/
 instance instSub [Sub A] : Sub (AlgSwapProd A) := ⟨fun x y ↦ ⟨x.1 - y.1, x.2 - y.2⟩⟩
+
 /-- Componentwise scalar action on `AlgSwapProd A`. -/
 instance instSMul {K : Type*} [SMul K A] : SMul K (AlgSwapProd A) :=
   ⟨fun c x ↦ ⟨c • x.1, c • x.2⟩⟩
+
 /-- Coordinate-swapping involution `(x, op y) ↦ (y, op x)` on `AlgSwapProd A`. -/
 instance instStar : Star (AlgSwapProd A) := ⟨fun x ↦ ⟨x.2.unop, MulOpposite.op x.1⟩⟩
 
 /-- First coordinate of `0 : AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_zero [Zero A] : (0 : AlgSwapProd A).fst = 0 := rfl
+
 /-- Second coordinate of `0 : AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_zero [Zero A] : (0 : AlgSwapProd A).snd = 0 := rfl
+
 /-- First coordinate of `1 : AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_one [One A] : (1 : AlgSwapProd A).fst = 1 := rfl
+
 /-- Second coordinate of `1 : AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_one [One A] : (1 : AlgSwapProd A).snd = 1 := rfl
+
 /-- First coordinate of addition in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_add [Add A] (x y : AlgSwapProd A) : (x + y).fst = x.fst + y.fst := rfl
+
 /-- Second coordinate of addition in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_add [Add A] (x y : AlgSwapProd A) : (x + y).snd = x.snd + y.snd := rfl
+
 /-- First coordinate of multiplication in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_mul [Mul A] (x y : AlgSwapProd A) : (x * y).fst = x.fst * y.fst := rfl
+
 /-- Second coordinate of multiplication in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_mul [Mul A] (x y : AlgSwapProd A) : (x * y).snd = x.snd * y.snd := rfl
+
 /-- First coordinate of negation in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_neg [Neg A] (x : AlgSwapProd A) : (-x).fst = -x.fst := rfl
+
 /-- Second coordinate of negation in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_neg [Neg A] (x : AlgSwapProd A) : (-x).snd = -x.snd := rfl
+
 /-- First coordinate of subtraction in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_sub [Sub A] (x y : AlgSwapProd A) : (x - y).fst = x.fst - y.fst := rfl
+
 /-- Second coordinate of subtraction in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_sub [Sub A] (x y : AlgSwapProd A) : (x - y).snd = x.snd - y.snd := rfl
+
 /-- First coordinate of scalar multiplication in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_smul {K : Type*} [SMul K A] (c : K) (x : AlgSwapProd A) :
     (c • x).fst = c • x.fst := rfl
+
 /-- Second coordinate of scalar multiplication in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_smul {K : Type*} [SMul K A] (c : K) (x : AlgSwapProd A) :
     (c • x).snd = c • x.snd := rfl
+
 /-- First coordinate of `star` in `AlgSwapProd A`. -/
 @[simp, grind =] theorem fst_star (x : AlgSwapProd A) : (star x).fst = x.snd.unop := rfl
+
 /-- Second coordinate of `star` in `AlgSwapProd A`. -/
 @[simp, grind =] theorem snd_star (x : AlgSwapProd A) :
     (star x).snd = MulOpposite.op x.fst := rfl
@@ -1106,6 +1128,7 @@ private noncomputable def cyc4Basis : Module.Basis (Fin 2) ℚ F4 := by
   intro k; fin_cases k <;> [exact_mod_cast (by simpa [hg1] using hg' : (g 0 : F4) = 0); exact hg1]
 
 private lemma cyc4Basis_zero : cyc4Basis 0 = 1 := by simp [cyc4Basis]
+
 private lemma cyc4Basis_one : cyc4Basis 1 = cyc4Zeta := by simp [cyc4Basis]
 
 private lemma cyc4_conj_zeta (instCM : IsCMField F4) : complexConj F4 cyc4Zeta = -cyc4Zeta := by

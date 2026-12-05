@@ -65,27 +65,37 @@ def AreNonProportional (u v : Fin 2 → R) : Prop := u 0 * v 1 - u 1 * v 0 ≠ 0
 
 theorem areNonProportional_def (u v : Fin 2 → R) :
     AreNonProportional u v = (u 0 * v 1 - u 1 * v 0 ≠ 0) := rfl
+
 @[simp, grind =] theorem areNonProportional_iff {u v : Fin 2 → R} :
     AreNonProportional u v ↔ u 0 * v 1 - u 1 * v 0 ≠ 0 := Iff.rfl
+
 theorem AreNonProportional.symm {u v : Fin 2 → R} (h : AreNonProportional u v) :
     AreNonProportional v u := fun h0 ↦ h (by linear_combination -h0)
+
 theorem areNonProportional_comm {u v : Fin 2 → R} :
     AreNonProportional u v ↔ AreNonProportional v u := ⟨.symm, .symm⟩
+
 theorem not_areNonProportional_self (u : Fin 2 → R) : ¬ AreNonProportional u u := by
   simp [mul_comm]
+
 theorem AreNonProportional.ne {u v : Fin 2 → R} (h : AreNonProportional u v) : u ≠ v := by
   rintro rfl; exact not_areNonProportional_self u h
+
 theorem AreNonProportional.left_ne_zero {u v : Fin 2 → R} (h : AreNonProportional u v) :
     u ≠ 0 := by rintro rfl; simp at h
+
 theorem AreNonProportional.right_ne_zero {u v : Fin 2 → R} (h : AreNonProportional u v) :
     v ≠ 0 := h.symm.left_ne_zero
+
 theorem AreNonProportional.smul_left [IsDomain R] {u v : Fin 2 → R} {c : R} (hc : c ≠ 0)
     (h : AreNonProportional u v) : AreNonProportional (c • u) v := by
   rw [areNonProportional_iff] at h ⊢
   exact (show (c • u) 0 * v 1 - (c • u) 1 * v 0 = c * (u 0 * v 1 - u 1 * v 0) by
     simp [Pi.smul_apply, smul_eq_mul]; ring) ▸ mul_ne_zero hc h
+
 theorem AreNonProportional.smul_right [IsDomain R] {u v : Fin 2 → R} {c : R} (hc : c ≠ 0)
     (h : AreNonProportional u v) : AreNonProportional u (c • v) := (h.symm.smul_left hc).symm
+
 theorem AreNonProportional.det_ne_zero {u v : Fin 2 → R} (h : AreNonProportional u v) :
     Matrix.det (Matrix.of ![u, v]) ≠ 0 := by rw [Matrix.det_fin_two]; exact h
 
@@ -140,17 +150,23 @@ noncomputable def dualBinaryForm (v : Fin 2 → R) : MvPolynomial (Fin 2) R :=
 
 theorem dualBinaryForm_def (v : Fin 2 → R) :
     dualBinaryForm v = C (v 1) * X 0 - C (v 0) * X 1 := rfl
+
 theorem dualBinaryForm_eq_linearForm (v : Fin 2 → R) :
     dualBinaryForm v = linearForm ![v 1, -v 0] := by
   rw [dualBinaryForm_def, linearForm_def, Fin.sum_univ_two]; simp [sub_eq_add_neg]
+
 @[simp, grind =] theorem dualBinaryForm_zero : dualBinaryForm (0 : Fin 2 → R) = 0 := by
   simp [dualBinaryForm_def]
+
 @[simp, grind =] theorem dualBinaryForm_smul (c : R) (v : Fin 2 → R) :
     dualBinaryForm (c • v) = C c * dualBinaryForm v := by simp [dualBinaryForm_def]; ring
+
 @[simp, grind =] theorem eval_dualBinaryForm (v x : Fin 2 → R) :
     eval x (dualBinaryForm v) = v 1 * x 0 - v 0 * x 1 := by simp [dualBinaryForm_def]
+
 theorem eval_dualBinaryForm_self (v : Fin 2 → R) : eval v (dualBinaryForm v) = 0 := by
   simp [mul_comm]
+
 theorem isHomogeneous_dualBinaryForm (v : Fin 2 → R) : (dualBinaryForm v).IsHomogeneous 1 :=
   (isHomogeneous_C_mul_X (v 1) 0).sub (isHomogeneous_C_mul_X (v 0) 1)
 

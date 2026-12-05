@@ -64,51 +64,70 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Reinterpret a point of `TauCeti.hyperboloid E` in
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 @[expose] def ofHyperboloid : hyperboloid E ≃ HyperboloidSpace E := Equiv.refl _
+
 /-- Reinterpret a point of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` in
   `TauCeti.hyperboloid E`. -/
 @[expose] def toHyperboloid : HyperboloidSpace E ≃ hyperboloid E := Equiv.refl _
+
 lemma ofHyperboloid_def : (ofHyperboloid : hyperboloid E ≃ HyperboloidSpace E) = Equiv.refl _ := rfl
+
 lemma toHyperboloid_def : (toHyperboloid : HyperboloidSpace E ≃ hyperboloid E) = Equiv.refl _ := rfl
+
 @[simp, grind =] lemma toHyperboloid_ofHyperboloid (p : hyperboloid E) :
     toHyperboloid (ofHyperboloid p) = p := rfl
+
 @[simp, grind =] lemma ofHyperboloid_toHyperboloid (p : HyperboloidSpace E) :
     ofHyperboloid (toHyperboloid p) = p := rfl
+
 @[simp] lemma toHyperboloid_symm : (toHyperboloid (E := E)).symm = ofHyperboloid := rfl
+
 @[simp] lemma ofHyperboloid_symm : (ofHyperboloid (E := E)).symm = toHyperboloid := rfl
+
 @[grind =] lemma val_toHyperboloid_ofHyperboloid (p : hyperboloid E) :
     (toHyperboloid (ofHyperboloid p) : ℝ × E) = (p : ℝ × E) := rfl
+
 @[ext] theorem ext {p q : HyperboloidSpace E}
     (h : (p.toHyperboloid : ℝ × E) = (q.toHyperboloid : ℝ × E)) : p = q :=
   toHyperboloid.injective (Subtype.ext h)
+
 private lemma origin_mem_hyperboloid : ((1 : ℝ), (0 : E)) ∈ hyperboloid E := by
   rw [mem_hyperboloid, minkowskiNormSq_def]; simp
+
 /-- The canonical timelike basepoint `(1, 0)` of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace
   E`. -/
 def origin : HyperboloidSpace E := ofHyperboloid ⟨(1, 0), origin_mem_hyperboloid⟩
+
 @[simp, grind =] lemma val_origin :
     ((origin : HyperboloidSpace E).toHyperboloid : ℝ × E) = (1, 0) := by
   simp [origin]
+
 @[grind =] lemma fst_origin :
     ((origin : HyperboloidSpace E).toHyperboloid : ℝ × E).1 = 1 := by rw [val_origin]
+
 @[grind =] lemma snd_origin :
     ((origin : HyperboloidSpace E).toHyperboloid : ℝ × E).2 = 0 := by rw [val_origin]
+
 /-- The time coordinate of every point of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` is
   strictly positive. -/
 theorem time_pos (p : HyperboloidSpace E) : 0 < (p.toHyperboloid : ℝ × E).1 :=
   Hyperboloid.time_pos p.toHyperboloid
+
 /-- The hyperboloid relation `t² = 1 + ‖x‖²` on `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`.
 -/
 theorem time_sq (p : HyperboloidSpace E) :
     (p.toHyperboloid : ℝ × E).1 ^ 2 = 1 + ‖(p.toHyperboloid : ℝ × E).2‖ ^ 2 :=
   Hyperboloid.time_sq p.toHyperboloid
+
 /-- Every point of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` has unit Minkowski square
   norm. -/
 @[simp, grind =] theorem minkowskiNormSq_eq_one (p : HyperboloidSpace E) :
     minkowskiNormSq (p.toHyperboloid : ℝ × E) = 1 := (mem_hyperboloid.mp p.toHyperboloid.2).2
+
 /-- Every point of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` lies in the open future light
   cone. -/
 theorem mem_futureCone (p : HyperboloidSpace E) : (p.toHyperboloid : ℝ × E) ∈ futureCone E :=
   hyperboloid_subset_futureCone p.toHyperboloid.2
+
 /-- The ambient sum of any two points on the hyperboloid lies in the open future light cone. -/
 theorem add_mem_futureCone (p q : HyperboloidSpace E) :
     (p.toHyperboloid : ℝ × E) + (q.toHyperboloid : ℝ × E) ∈ futureCone E := by
@@ -116,6 +135,7 @@ theorem add_mem_futureCone (p q : HyperboloidSpace E) :
   linarith [TauCeti.mem_futureCone.mp p.mem_futureCone,
     TauCeti.mem_futureCone.mp q.mem_futureCone,
     norm_add_le (p.toHyperboloid : ℝ × E).2 (q.toHyperboloid : ℝ × E).2]
+
 /-- Whenever `E` is nontrivial, `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` contains at
   least two points. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (HyperboloidSpace E) := by
@@ -130,10 +150,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 noncomputable instance instDist : Dist (HyperboloidSpace E) where
   dist p q := Hyperboloid.hyperboloidDist p.toHyperboloid q.toHyperboloid
+
 @[grind =] theorem dist_eq (p q : HyperboloidSpace E) :
     dist p q = Hyperboloid.hyperboloidDist p.toHyperboloid q.toHyperboloid := rfl
+
 @[simp, grind =] theorem dist_ofHyperboloid (p q : hyperboloid E) :
     dist (ofHyperboloid p) (ofHyperboloid q) = Hyperboloid.hyperboloidDist p q := rfl
+
 /-- The Lorentzian hyperboloid `MetricSpace` structure on
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 noncomputable instance instMetricSpace : MetricSpace (HyperboloidSpace E) where
@@ -144,31 +167,38 @@ noncomputable instance instMetricSpace : MetricSpace (HyperboloidSpace E) where
     Hyperboloid.hyperboloidDist_triangle p.toHyperboloid r.toHyperboloid q.toHyperboloid
   eq_of_dist_eq_zero {p q} h :=
     toHyperboloid.injective ((Hyperboloid.hyperboloidDist_eq_zero_iff _ _).mp h)
+
 /-- On `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`, the position vector has Lorentz square
   `-1`. -/
 @[grind =] theorem lorentzForm_self_eq_neg_one (p : HyperboloidSpace E) :
     lorentzForm (p.toHyperboloid : ℝ × E) p.toHyperboloid = -1 :=
   Hyperboloid.lorentzForm_self_eq_neg_one p.toHyperboloid
+
 /-- Hyperbolic cosine of the distance on `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 @[simp, grind =] theorem cosh_dist (p q : HyperboloidSpace E) :
     Real.cosh (dist p q) = -lorentzForm (p.toHyperboloid : ℝ × E) q.toHyperboloid :=
   Hyperboloid.cosh_hyperboloidDist p.toHyperboloid q.toHyperboloid
+
 /-- Squared hyperbolic sine of the distance on `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 theorem sinh_sq_dist (p q : HyperboloidSpace E) :
     Real.sinh (dist p q) ^ 2 = lorentzForm (p.toHyperboloid : ℝ × E) q.toHyperboloid ^ 2 - 1 :=
   Hyperboloid.sinh_sq_hyperboloidDist p.toHyperboloid q.toHyperboloid
+
 /-- Hyperbolic cosine of the distance from `origin` to `p` equals the time coordinate of `p`. -/
 @[grind =] theorem cosh_dist_origin_left (p : HyperboloidSpace E) :
     Real.cosh (dist origin p) = (p.toHyperboloid : ℝ × E).1 := by
   rw [cosh_dist, val_origin, lorentzForm_apply]; simp
+
 /-- Hyperbolic cosine of the distance from `p` to `origin` equals the time coordinate of `p`. -/
 @[grind =] theorem cosh_dist_origin_right (p : HyperboloidSpace E) :
     Real.cosh (dist p origin) = (p.toHyperboloid : ℝ × E).1 := by
   rw [dist_comm, cosh_dist_origin_left]
+
 /-- Distance from `origin` to `p` is `arcosh` of the time coordinate of `p`. -/
 theorem dist_origin_left (p : HyperboloidSpace E) :
     dist origin p = Real.arcosh (p.toHyperboloid : ℝ × E).1 := by
   rw [← cosh_dist_origin_left, Real.arcosh_cosh dist_nonneg]
+
 /-- The self-map of `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` induced by a continuous
   linear map preserving
 `TauCeti.minkowskiNormSq` and `TauCeti.futureCone E`. -/
@@ -176,19 +206,23 @@ theorem dist_origin_left (p : HyperboloidSpace E) :
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hL : MapsTo L (futureCone E) (futureCone E)) (p : HyperboloidSpace E) : HyperboloidSpace E :=
   ofHyperboloid (hyperboloidMap hq hL p.toHyperboloid)
+
 lemma lorentzIsometry_def {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hL : MapsTo L (futureCone E) (futureCone E)) (p : HyperboloidSpace E) :
     lorentzIsometry hq hL p = ofHyperboloid (hyperboloidMap hq hL p.toHyperboloid) := rfl
+
 @[simp, grind =] lemma toHyperboloid_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hL : MapsTo L (futureCone E) (futureCone E)) (p : HyperboloidSpace E) :
     (lorentzIsometry hq hL p).toHyperboloid = hyperboloidMap hq hL p.toHyperboloid := rfl
+
 @[grind =] lemma val_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hL : MapsTo L (futureCone E) (futureCone E)) (p : HyperboloidSpace E) :
     ((lorentzIsometry hq hL p).toHyperboloid : ℝ × E) = L p.toHyperboloid := by
   rw [toHyperboloid_lorentzIsometry, coe_hyperboloidMap_apply]
+
 /-- `PaperLib.Geometry.Hyperbolic.HyperboloidSpace.lorentzIsometry` preserves hyperbolic distance.
 -/
 @[simp, grind =] theorem dist_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
@@ -196,12 +230,14 @@ lemma lorentzIsometry_def {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hL : MapsTo L (futureCone E) (futureCone E)) (p q : HyperboloidSpace E) :
     dist (lorentzIsometry hq hL p) (lorentzIsometry hq hL q) = dist p q :=
   Hyperboloid.hyperboloidDist_hyperboloidMap hq hL p.toHyperboloid q.toHyperboloid
+
 /-- Every orthochronous Lorentz linear map induces an isometry of
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 theorem isometry_lorentzIsometry {L : (ℝ × E) →L[ℝ] ℝ × E}
     (hq : ∀ v, minkowskiNormSq (L v) = minkowskiNormSq v)
     (hL : MapsTo L (futureCone E) (futureCone E)) : Isometry (lorentzIsometry hq hL) :=
   Isometry.of_dist_eq (dist_lorentzIsometry hq hL)
+
 private theorem geodesicLine_mem_hyperboloid (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) (t : ℝ) :
     Real.cosh t • (p.toHyperboloid : ℝ × E) + Real.sinh t • (v : ℝ × E) ∈ hyperboloid E := by
@@ -225,6 +261,7 @@ private theorem geodesicLine_mem_hyperboloid (p : HyperboloidSpace E)
   have habs := (sq_lt_sq.mp hlt).trans_eq (abs_of_pos (mul_pos (Real.cosh_pos t) p.time_pos))
   simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
   linarith [neg_abs_le (Real.sinh t * (v : ℝ × E).1)]
+
 /-- The unit-speed **hyperboloid geodesic line** `t ↦ cosh t • p + sinh t • v` through
 `p : HyperboloidSpace E` in the unit tangent direction `v ∈ tangent p.toHyperboloid`. -/
 noncomputable def geodesicLine (p : HyperboloidSpace E)
@@ -232,14 +269,17 @@ noncomputable def geodesicLine (p : HyperboloidSpace E)
     HyperboloidSpace E :=
   ofHyperboloid ⟨Real.cosh t • (p.toHyperboloid : ℝ × E) + Real.sinh t • (v : ℝ × E),
     geodesicLine_mem_hyperboloid p v hv t⟩
+
 @[simp, grind =] theorem val_geodesicLine (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) (t : ℝ) :
     ((geodesicLine p v hv t).toHyperboloid : ℝ × E) =
       Real.cosh t • (p.toHyperboloid : ℝ × E) + Real.sinh t • (v : ℝ × E) := by simp [geodesicLine]
+
 /-- Evaluation of `geodesicLine p v hv` at `0` recovers the basepoint `p`. -/
 @[simp, grind =] theorem geodesicLine_zero (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) :
     geodesicLine p v hv 0 = p := by apply ext; simp
+
 /-- Lorentz pairing between two points along a unit-speed geodesic line equals `-cosh(s - t)`. -/
 theorem lorentzForm_geodesicLine (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) (s t : ℝ) :
@@ -250,27 +290,32 @@ theorem lorentzForm_geodesicLine (p : HyperboloidSpace E)
   rw [val_geodesicLine, val_geodesicLine, Real.cosh_sub]
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
     lorentzForm_self_eq_neg_one, hpv, hvp, hv]; ring
+
 /-- Distance between two points along `geodesicLine p v hv` equals `|s - t|`. -/
 @[simp, grind =] theorem dist_geodesicLine (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) (s t : ℝ) :
     dist (geodesicLine p v hv s) (geodesicLine p v hv t) = |s - t| := by
   rw [dist_eq, Hyperboloid.hyperboloidDist_def, lorentzForm_geodesicLine, neg_neg,
     ← Real.cosh_abs, Real.arcosh_cosh (abs_nonneg _)]
+
 /-- Every `geodesicLine p v hv` is a unit-speed isometric line in
   `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E`. -/
 theorem isIsometricLine_geodesicLine (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) :
     Metric.IsIsometricLine (geodesicLine p v hv) :=
   Metric.isIsometricLine_iff.mpr (dist_geodesicLine p v hv)
+
 /-- Every `geodesicLine p v hv` restricts on `[0, ∞)` to an isometric ray. -/
 theorem isIsometricRay_geodesicLine (p : HyperboloidSpace E)
     (v : Hyperboloid.tangent p.toHyperboloid) (hv : lorentzForm (v : ℝ × E) v = 1) :
     Metric.IsIsometricRay (geodesicLine p v hv) :=
   (isIsometricLine_geodesicLine p v hv).isIsometricRay
+
 private lemma one_add_cosh_eq_two_mul_cosh_half_sq (x : ℝ) :
     1 + Real.cosh x = 2 * Real.cosh (x / 2) ^ 2 := by
   have h1 := Real.cosh_two_mul (x / 2); rw [mul_div_cancel₀ _ two_ne_zero] at h1
   linarith [Real.cosh_sq_sub_sinh_sq (x / 2)]
+
 /-- The Minkowski square norm of the chord sum `p + q` is `(2 * cosh (dist p q / 2)) ^ 2`. -/
 theorem minkowskiNormSq_add (p q : HyperboloidSpace E) :
     minkowskiNormSq ((p.toHyperboloid : ℝ × E) + (q.toHyperboloid : ℝ × E)) =
@@ -279,22 +324,27 @@ theorem minkowskiNormSq_add (p q : HyperboloidSpace E) :
   simp only [map_add, add_apply, lorentzForm_self_eq_neg_one] at hself
   linarith [lorentzForm_comm (q.toHyperboloid : ℝ × E) p.toHyperboloid, cosh_dist p q,
     one_add_cosh_eq_two_mul_cosh_half_sq (dist p q)]
+
 /-- Square root of the Minkowski square norm of `p + q`. -/
 @[simp, grind =] theorem sqrt_minkowskiNormSq_add (p q : HyperboloidSpace E) :
     Real.sqrt (minkowskiNormSq ((p.toHyperboloid : ℝ × E) + (q.toHyperboloid : ℝ × E))) =
       2 * Real.cosh (dist p q / 2) := by rw [minkowskiNormSq_add, Real.sqrt_sq (by positivity)]
+
 /-- The intrinsic **hyperbolic midpoint** of `p, q : HyperboloidSpace E`, defined by radially
 normalizing `(p : ℝ × E) + q` onto the upper unit hyperboloid. -/
 noncomputable def midpoint (p q : HyperboloidSpace E) : HyperboloidSpace E :=
   ofHyperboloid ⟨hyperboloidNormalize ((p.toHyperboloid : ℝ × E) + (q.toHyperboloid : ℝ × E)),
     hyperboloidNormalize_mem (add_mem_futureCone p q)⟩
+
 @[simp, grind =] theorem val_midpoint (p q : HyperboloidSpace E) :
     ((midpoint p q).toHyperboloid : ℝ × E) =
       hyperboloidNormalize ((p.toHyperboloid : ℝ × E) + (q.toHyperboloid : ℝ × E)) := by
   simp [midpoint]
+
 /-- Symmetry of the intrinsic hyperbolic midpoint. -/
 theorem midpoint_comm (p q : HyperboloidSpace E) : midpoint p q = midpoint q p := by
   apply ext; simp [add_comm]
+
 /-- Hyperbolic cosine of the distance from `p` to `midpoint p q` equals `cosh (dist p q / 2)`. -/
 theorem cosh_dist_midpoint_left (p q : HyperboloidSpace E) :
     Real.cosh (dist p (midpoint p q)) = Real.cosh (dist p q / 2) := by
@@ -302,15 +352,18 @@ theorem cosh_dist_midpoint_left (p q : HyperboloidSpace E) :
   simp only [map_add, map_smul, smul_eq_mul, lorentzForm_self_eq_neg_one]
   field_simp [(by positivity : (2 * Real.cosh (dist p q / 2)) ≠ 0)]
   linarith [cosh_dist p q, one_add_cosh_eq_two_mul_cosh_half_sq (dist p q)]
+
 /-- The distance from `p` to `midpoint p q` is half the distance from `p` to `q`. -/
 @[simp, grind =] theorem dist_midpoint_left (p q : HyperboloidSpace E) :
     dist p (midpoint p q) = dist p q / 2 := by
   rw [dist_eq, Hyperboloid.hyperboloidDist_def, ← cosh_dist, cosh_dist_midpoint_left,
     Real.arcosh_cosh (by positivity)]
+
 /-- The distance from `midpoint p q` to `q` is half the distance from `p` to `q`. -/
 @[simp, grind =] theorem dist_midpoint_right (p q : HyperboloidSpace E) :
     dist (midpoint p q) q = dist p q / 2 := by
   rw [midpoint_comm, dist_comm, dist_midpoint_left, dist_comm]
+
 /-- Idempotence of the intrinsic hyperbolic midpoint. -/
 @[simp, grind =] theorem midpoint_self (p : HyperboloidSpace E) : midpoint p p = p := by
   apply eq_of_dist_eq_zero; rw [dist_comm, dist_midpoint_left, dist_self, zero_div]
@@ -328,25 +381,39 @@ section Basic
 variable {E : Type*} [SeminormedAddCommGroup E]
 /-- Reinterpret a point of `Metric.ball (0 : E) 1` in `PaperLib.Geometry.Hyperbolic.KleinBall E`. -/
 @[expose] def ofBall : Metric.ball (0 : E) 1 ≃ KleinBall E := Equiv.refl _
+
 /-- Reinterpret a point of `PaperLib.Geometry.Hyperbolic.KleinBall E` in `Metric.ball (0 : E) 1`. -/
 @[expose] def toBall : KleinBall E ≃ Metric.ball (0 : E) 1 := Equiv.refl _
+
 lemma ofBall_def : (ofBall : Metric.ball (0 : E) 1 ≃ KleinBall E) = Equiv.refl _ := rfl
+
 lemma toBall_def : (toBall : KleinBall E ≃ Metric.ball (0 : E) 1) = Equiv.refl _ := rfl
+
 @[simp, grind =] lemma toBall_ofBall (u : Metric.ball (0 : E) 1) : toBall (ofBall u) = u := rfl
+
 @[simp, grind =] lemma ofBall_toBall (u : KleinBall E) : ofBall (toBall u) = u := rfl
+
 @[simp] lemma toBall_symm : (KleinBall.toBall (E := E)).symm = KleinBall.ofBall := rfl
+
 @[simp] lemma ofBall_symm : (KleinBall.ofBall (E := E)).symm = KleinBall.toBall := rfl
+
 @[grind =] lemma val_toBall_ofBall (u : Metric.ball (0 : E) 1) :
     (toBall (ofBall u)).1 = u.1 := rfl
+
 @[ext] theorem ext {u v : KleinBall E} (h : u.toBall.1 = v.toBall.1) : u = v :=
   toBall.injective (Subtype.ext h)
+
 /-- The canonical Euclidean center `0` of `PaperLib.Geometry.Hyperbolic.KleinBall E`. -/
 @[expose] def origin : KleinBall E := ofBall ⟨0, by simp⟩
+
 lemma origin_def : (origin : KleinBall E) = ofBall ⟨0, by simp⟩ := rfl
+
 @[simp, grind =] lemma val_origin : (origin : KleinBall E).toBall.1 = 0 := rfl
+
 /-- Every point of `PaperLib.Geometry.Hyperbolic.KleinBall E` has Euclidean norm strictly less
   than `1`. -/
 theorem norm_lt_one (u : KleinBall E) : ‖u.toBall.1‖ < 1 := mem_ball_zero_iff.mp u.toBall.2
+
 /-- On `PaperLib.Geometry.Hyperbolic.KleinBall E`, the projective defect `1 - ‖u‖²` is strictly
   positive. -/
 theorem one_sub_norm_sq_pos (u : KleinBall E) : 0 < 1 - ‖u.toBall.1‖ ^ 2 := by
@@ -373,19 +440,24 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 noncomputable instance instDist : Dist (KleinBall E) where
   dist u v := Real.arcosh ((1 - ⟪u.toBall.1, v.toBall.1⟫_ℝ) /
     Real.sqrt ((1 - ‖u.toBall.1‖ ^ 2) * (1 - ‖v.toBall.1‖ ^ 2)))
+
 /-- Explicit Cayley–Klein distance formula on `PaperLib.Geometry.Hyperbolic.KleinBall E`. -/
 @[grind =] theorem dist_eq (u v : KleinBall E) :
     dist u v = Real.arcosh ((1 - ⟪u.toBall.1, v.toBall.1⟫_ℝ) /
       Real.sqrt ((1 - ‖u.toBall.1‖ ^ 2) * (1 - ‖v.toBall.1‖ ^ 2))) := rfl
+
 private theorem radialLine_mem_ball {e : E} (he : ‖e‖ = 1) (s : ℝ) :
     Real.tanh s • e ∈ Metric.ball (0 : E) 1 := by
   rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, he, mul_one]; exact Real.abs_tanh_lt_one s
+
 /-- The **radial diameter line** `s ↦ tanh s • e` in `PaperLib.Geometry.Hyperbolic.KleinBall E`
   for `‖e‖ = 1`. -/
 noncomputable def radialLine {e : E} (he : ‖e‖ = 1) (s : ℝ) : KleinBall E :=
   ofBall ⟨Real.tanh s • e, radialLine_mem_ball he s⟩
+
 @[simp, grind =] theorem val_radialLine {e : E} (he : ‖e‖ = 1) (s : ℝ) :
     (radialLine he s).toBall.1 = Real.tanh s • e := by simp [radialLine]
+
 @[simp, grind =] theorem radialLine_zero {e : E} (he : ‖e‖ = 1) : radialLine he 0 = origin := by
   apply ext; simp
 end DistAndRadial
@@ -399,6 +471,7 @@ private lemma gnomonic_mem_ball (p : HyperboloidSpace E) :
   rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos p.time_pos,
     inv_mul_lt_iff₀ p.time_pos, mul_one]
   exact TauCeti.mem_futureCone.mp p.mem_futureCone
+
 private lemma kleinLift_mem_hyperboloid (w : KleinBall E) :
     ((Real.sqrt (1 - ‖w.toBall.1‖ ^ 2))⁻¹,
       (Real.sqrt (1 - ‖w.toBall.1‖ ^ 2))⁻¹ • w.toBall.1) ∈ hyperboloid E := by
@@ -408,6 +481,7 @@ private lemma kleinLift_mem_hyperboloid (w : KleinBall E) :
   refine ⟨inv_pos.mpr hs, ?_⟩
   simp only [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hs]
   rw [mul_pow, inv_pow, Real.sq_sqrt hw.le]; field_simp [hw.ne']
+
 private lemma kleinLift_gnomonic (p : HyperboloidSpace E) :
     HyperboloidSpace.ofHyperboloid
       ⟨_, kleinLift_mem_hyperboloid (KleinBall.ofBall ⟨_, gnomonic_mem_ball p⟩)⟩ = p := by
@@ -420,11 +494,13 @@ private lemma kleinLift_gnomonic (p : HyperboloidSpace E) :
       (1 - ‖((p.toHyperboloid : ℝ × E).1)⁻¹ • (p.toHyperboloid : ℝ × E).2‖ ^ 2) =
       ((p.toHyperboloid : ℝ × E).1)⁻¹ := by rw [h1, Real.sqrt_inv, Real.sqrt_sq ht.le]
   exact HyperboloidSpace.ext (Prod.ext (by simp [hsqrt]) (by simp [hsqrt, smul_smul, ht.ne']))
+
 private lemma gnomonic_kleinLift (w : KleinBall E) :
     KleinBall.ofBall
       ⟨_, gnomonic_mem_ball (HyperboloidSpace.ofHyperboloid ⟨_, kleinLift_mem_hyperboloid w⟩)⟩ =
       w := by
   apply KleinBall.ext; simp [smul_smul, (Real.sqrt_pos.mpr w.one_sub_norm_sq_pos).ne']
+
 private lemma neg_lorentzForm_kleinLift (u v : KleinBall E) :
     -lorentzForm
       ((Real.sqrt (1 - ‖u.toBall.1‖ ^ 2))⁻¹, (Real.sqrt (1 - ‖u.toBall.1‖ ^ 2))⁻¹ • u.toBall.1)
@@ -434,6 +510,7 @@ private lemma neg_lorentzForm_kleinLift (u v : KleinBall E) :
   have hu := u.one_sub_norm_sq_pos; have hv := v.one_sub_norm_sq_pos
   rw [lorentzForm_apply, real_inner_smul_left, real_inner_smul_right, Real.sqrt_mul hu.le]
   field_simp [(Real.sqrt_pos.mpr hu).ne', (Real.sqrt_pos.mpr hv).ne']; ring
+
 private lemma dist_kleinLift (u v : KleinBall E) :
     dist (HyperboloidSpace.ofHyperboloid ⟨_, kleinLift_mem_hyperboloid u⟩)
       (HyperboloidSpace.ofHyperboloid ⟨_, kleinLift_mem_hyperboloid v⟩) = dist u v := by
@@ -466,24 +543,29 @@ noncomputable def hyperboloidToKlein : HyperboloidSpace E ≃ᵢ KleinBall E whe
     have hd := dist_kleinLift (KleinBall.ofBall ⟨_, gnomonic_mem_ball p⟩)
       (KleinBall.ofBall ⟨_, gnomonic_mem_ball q⟩)
     rw [kleinLift_gnomonic p, kleinLift_gnomonic q] at hd; exact hd.symm
+
 @[simp, grind =] theorem val_hyperboloidToKlein (p : HyperboloidSpace E) :
     (hyperboloidToKlein p).toBall.1 =
       ((p.toHyperboloid : ℝ × E).1)⁻¹ • (p.toHyperboloid : ℝ × E).2 := by simp [hyperboloidToKlein]
+
 @[simp, grind =] theorem val_hyperboloidToKlein_symm (w : KleinBall E) :
     ((hyperboloidToKlein.symm w).toHyperboloid : ℝ × E) =
       ((Real.sqrt (1 - ‖w.toBall.1‖ ^ 2))⁻¹,
         (Real.sqrt (1 - ‖w.toBall.1‖ ^ 2))⁻¹ • w.toBall.1) := by
   change ((HyperboloidSpace.ofHyperboloid ⟨_, kleinLift_mem_hyperboloid w⟩).toHyperboloid :
     ℝ × E) = _; rfl
+
 @[simp, grind =] theorem hyperboloidToKlein_origin :
     hyperboloidToKlein (HyperboloidSpace.origin : HyperboloidSpace E) = KleinBall.origin := by
   apply KleinBall.ext; simp
+
 /-- Hyperbolic cosine of the Cayley–Klein distance on `PaperLib.Geometry.Hyperbolic.KleinBall E`. -/
 @[simp, grind =] theorem KleinBall.cosh_dist (u v : KleinBall E) :
     Real.cosh (dist u v) = (1 - ⟪u.toBall.1, v.toBall.1⟫_ℝ) /
       Real.sqrt ((1 - ‖u.toBall.1‖ ^ 2) * (1 - ‖v.toBall.1‖ ^ 2)) := by
   rw [← hyperboloidToKlein.symm.isometry.dist_eq u v, HyperboloidSpace.cosh_dist,
     val_hyperboloidToKlein_symm, val_hyperboloidToKlein_symm, neg_lorentzForm_kleinLift]
+
 private lemma hyperboloidToKlein_origin_geodesicLine {e : E} (he : ‖e‖ = 1) :
     ∃ (v : Hyperboloid.tangent (HyperboloidSpace.origin : HyperboloidSpace E).toHyperboloid)
       (hv : lorentzForm (v : ℝ × E) v = 1),
@@ -498,17 +580,20 @@ private lemma hyperboloidToKlein_origin_geodesicLine {e : E} (he : ‖e‖ = 1) 
   rw [val_hyperboloidToKlein, HyperboloidSpace.val_geodesicLine, HyperboloidSpace.val_origin,
     KleinBall.val_radialLine]
   simp [Real.tanh_eq_sinh_div_cosh, div_eq_inv_mul, smul_smul]
+
 /-- Distance along `KleinBall.radialLine he` equals `|s - t|`. -/
 @[simp, grind =] theorem KleinBall.dist_radialLine {e : E} (he : ‖e‖ = 1) (s t : ℝ) :
     dist (KleinBall.radialLine he s) (KleinBall.radialLine he t) = |s - t| := by
   obtain ⟨v, hv, hline⟩ := hyperboloidToKlein_origin_geodesicLine he
   rw [← hline s, ← hline t, hyperboloidToKlein.isometry.dist_eq,
     HyperboloidSpace.dist_geodesicLine]
+
 /-- Every radial diameter chord `s ↦ tanh s • e` (`‖e‖ = 1`) is an isometric line in
 `PaperLib.Geometry.Hyperbolic.KleinBall E`. -/
 theorem KleinBall.isIsometricLine_radialLine {e : E} (he : ‖e‖ = 1) :
     Metric.IsIsometricLine (KleinBall.radialLine he) :=
   Metric.isIsometricLine_iff.mpr (KleinBall.dist_radialLine he)
+
 private lemma stereographic_mem_ball (p : HyperboloidSpace E) :
     (1 + (p.toHyperboloid : ℝ × E).1)⁻¹ • (p.toHyperboloid : ℝ × E).2 ∈ Metric.ball (0 : E) 1 := by
   have h1t : 0 < 1 + (p.toHyperboloid : ℝ × E).1 := by linarith [p.time_pos]
@@ -517,6 +602,7 @@ private lemma stereographic_mem_ball (p : HyperboloidSpace E) :
   rw [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos h1t,
     inv_mul_lt_iff₀ h1t, mul_one]
   exact (sq_lt_sq₀ (norm_nonneg _) h1t.le).mp hsq
+
 private lemma poincareLift_mem_hyperboloid (u : Metric.PoincareBall E) :
     ((1 + ‖u.toBall.1‖ ^ 2) / (1 - ‖u.toBall.1‖ ^ 2),
       (2 / (1 - ‖u.toBall.1‖ ^ 2)) • u.toBall.1) ∈ hyperboloid E := by
@@ -526,6 +612,7 @@ private lemma poincareLift_mem_hyperboloid (u : Metric.PoincareBall E) :
   refine ⟨div_pos (by positivity) hu, ?_⟩
   simp only [norm_smul, Real.norm_eq_abs]
   rw [abs_div, abs_of_pos (zero_lt_two' ℝ), abs_of_pos hu, mul_pow]; field_simp [hu.ne']; ring
+
 /-- The **hyperboloid stereographic projection** `Π_P : HyperboloidSpace E ≃ Metric.PoincareBall E`
 sending `(t, x)` to `(1 + t)⁻¹ • x`, with inverse
 `u ↦ ((1 + ‖u‖²) / (1 - ‖u‖²), (2 / (1 - ‖u‖²)) • u)`. -/
@@ -561,21 +648,26 @@ noncomputable def hyperboloidToPoincare : HyperboloidSpace E ≃ Metric.Poincare
     have hsum : 1 + (1 + ‖u.toBall.1‖ ^ 2) / (1 - ‖u.toBall.1‖ ^ 2) =
         2 / (1 - ‖u.toBall.1‖ ^ 2) := by field_simp [hu.ne']; ring
     rw [hsum, inv_mul_cancel₀ (by positivity), one_smul]
+
 @[simp, grind =] theorem val_hyperboloidToPoincare (p : HyperboloidSpace E) :
     (hyperboloidToPoincare p).1 =
       (1 + (p.toHyperboloid : ℝ × E).1)⁻¹ • (p.toHyperboloid : ℝ × E).2 := by
   simp [hyperboloidToPoincare]
+
 @[simp, grind =] theorem val_hyperboloidToPoincare_symm (u : Metric.PoincareBall E) :
     ((hyperboloidToPoincare.symm u).toHyperboloid : ℝ × E) =
       ((1 + ‖u.toBall.1‖ ^ 2) / (1 - ‖u.toBall.1‖ ^ 2),
         (2 / (1 - ‖u.toBall.1‖ ^ 2)) • u.toBall.1) := by simp [hyperboloidToPoincare]
+
 /-- The **Poincaré-to-Klein radial equivalence** `Φ_PK : Metric.PoincareBall E ≃ KleinBall E`,
 defined as `hyperboloidToPoincare.symm.trans hyperboloidToKlein`. -/
 @[expose] noncomputable def poincareToKlein : Metric.PoincareBall E ≃ KleinBall E :=
   hyperboloidToPoincare.symm.trans hyperboloidToKlein.toEquiv
+
 lemma poincareToKlein_def :
     (poincareToKlein : Metric.PoincareBall E ≃ KleinBall E) =
       hyperboloidToPoincare.symm.trans hyperboloidToKlein.toEquiv := rfl
+
 /-- Explicit radial formula `Φ_PK(u) = (2 / (1 + ‖u‖²)) • u` for `TauCeti.poincareToKlein`. -/
 @[simp, grind =] theorem poincareToKlein_apply_eq (u : Metric.PoincareBall E) :
     (poincareToKlein u).toBall.1 = (2 / (1 + ‖u.toBall.1‖ ^ 2)) • u.toBall.1 := by
@@ -584,6 +676,7 @@ lemma poincareToKlein_def :
   change (hyperboloidToKlein (hyperboloidToPoincare.symm u)).toBall.1 = _
   rw [val_hyperboloidToKlein, val_hyperboloidToPoincare_symm, smul_smul]
   congr 1; field_simp [hu.ne', (by positivity : (1 + ‖u.toBall.1‖ ^ 2) ≠ 0)]
+
 /-- Explicit inverse formula `Φ_PK⁻¹(w) = (1 + √(1 - ‖w‖²))⁻¹ • w` for `TauCeti.poincareToKlein`. -/
 @[simp, grind =] theorem poincareToKlein_symm_apply_eq (w : KleinBall E) :
     (poincareToKlein.symm w).1 =
@@ -592,6 +685,7 @@ lemma poincareToKlein_def :
   change (hyperboloidToPoincare (hyperboloidToKlein.symm w)).1 = _
   rw [val_hyperboloidToPoincare, val_hyperboloidToKlein_symm, smul_smul]
   congr 1; field_simp [hs.ne', (by positivity : 1 + Real.sqrt (1 - ‖w.toBall.1‖ ^ 2) ≠ 0)]; ring
+
 private lemma dist_hyperboloidToPoincare_symm (u v : Metric.PoincareBall E) :
     dist (hyperboloidToPoincare.symm u) (hyperboloidToPoincare.symm v) = 2 * dist u v := by
   have hu : 0 < 1 - ‖u.toBall.1‖ ^ 2 := by
@@ -614,17 +708,20 @@ private lemma dist_hyperboloidToPoincare_symm (u v : Metric.PoincareBall E) :
     linarith [Real.cosh_two_mul (dist u v), Real.cosh_sq_sub_sinh_sq (dist u v)]
   rw [HyperboloidSpace.dist_eq, Hyperboloid.hyperboloidDist_def, hpair, ← hsinh, ← hcosh2,
     Real.arcosh_cosh (by positivity)]
+
 /-- Stereographic curvature-normalization identity
 `dist p q = 2 * dist (hyperboloidToPoincare p) (hyperboloidToPoincare q)`. -/
 theorem dist_hyperboloidToPoincare (p q : HyperboloidSpace E) :
     dist p q = 2 * dist (hyperboloidToPoincare p) (hyperboloidToPoincare q) := by
   simpa using dist_hyperboloidToPoincare_symm (hyperboloidToPoincare p) (hyperboloidToPoincare q)
+
 /-- Distance-doubling law `dist (poincareToKlein u) (poincareToKlein v) = 2 * dist u v`. -/
 @[simp, grind =] theorem dist_poincareToKlein (u v : Metric.PoincareBall E) :
     dist (poincareToKlein u) (poincareToKlein v) = 2 * dist u v := by
   change dist (hyperboloidToKlein (hyperboloidToPoincare.symm u))
     (hyperboloidToKlein (hyperboloidToPoincare.symm v)) = 2 * dist u v
   rw [hyperboloidToKlein.isometry.dist_eq, dist_hyperboloidToPoincare_symm]
+
 /-- `hyperboloidToPoincare` is a `(1 / 2, 0)`-rough similarity to `Metric.PoincareBall E`. -/
 theorem isRoughSimilarity_hyperboloidToPoincare :
     Metric.IsRoughSimilarity (hyperboloidToPoincare (E := E)) (1 / 2) 0 := by
@@ -632,6 +729,7 @@ theorem isRoughSimilarity_hyperboloidToPoincare :
   have h0 : dist (hyperboloidToPoincare p) (hyperboloidToPoincare q) - 1 / 2 * dist p q = 0 := by
     linarith [dist_hyperboloidToPoincare p q]
   rw [h0, abs_zero]
+
 variable (E) in
 /-- For every real inner product space `E`, `PaperLib.Geometry.Hyperbolic.HyperboloidSpace E` is
   `(log 8)`-hyperbolic. -/
@@ -706,20 +804,24 @@ private theorem geodesicProj_mem_hyperboloid {u : ℝ × E} (hu : IsSpacelikeUni
   simp only [Prod.smul_fst, smul_eq_mul]
   exact mul_pos (inv_pos.mpr hs_pos)
     (by rw [hw0]; linarith [le_abs_self (⟪(p : ℝ × E).2, u.2⟫_ℝ * u.1)])
+
 /-- The **orthogonal Lorentzian projection** `π_u(p) = (p - ⟪p, u⟫_L u) / √(1 + ⟪p, u⟫_L²)` of
 `p : hyperboloid E` onto `hyperboloidGeodesic u` for a unit spacelike normal `u`. -/
 noncomputable def geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u) (p : hyperboloid E) :
     hyperboloid E :=
   ⟨(Real.sqrt (1 + lorentzForm (p : ℝ × E) u ^ 2))⁻¹ •
       ((p : ℝ × E) - lorentzForm (p : ℝ × E) u • u), geodesicProj_mem_hyperboloid hu p⟩
+
 @[simp, grind =] theorem coe_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) :
     (geodesicProj hu p : ℝ × E) = (Real.sqrt (1 + lorentzForm (p : ℝ × E) u ^ 2))⁻¹ •
       ((p : ℝ × E) - lorentzForm (p : ℝ × E) u • u) := by simp [geodesicProj]
+
 /-- The orthogonal projection `geodesicProj hu p` lies on `hyperboloidGeodesic u`. -/
 theorem geodesicProj_mem_hyperboloidGeodesic {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) : geodesicProj hu p ∈ hyperboloidGeodesic u := by
   rw [mem_hyperboloidGeodesic, coe_geodesicProj]; simp [isSpacelikeUnit_iff.mp hu]
+
 /-- Lorentz pairing between `p` and its orthogonal foot `geodesicProj hu p`. -/
 theorem lorentzForm_self_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u) (p : hyperboloid E) :
     lorentzForm (p : ℝ × E) (geodesicProj hu p) =
@@ -727,12 +829,14 @@ theorem lorentzForm_self_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u) (p
   rw [coe_geodesicProj]; simp only [map_sub, map_smul, smul_eq_mul, lorentzForm_self_eq_neg_one]
   field_simp [(Real.sqrt_pos.mpr (by positivity : 0 < 1 + lorentzForm (p : ℝ × E) u ^ 2)).ne']
   linarith [Real.sq_sqrt (by positivity : 0 ≤ 1 + lorentzForm (p : ℝ × E) u ^ 2)]
+
 /-- Hyperbolic cosine of the distance from `p` to `geodesicProj hu p`. -/
 @[grind =] theorem cosh_hyperboloidDist_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) :
     Real.cosh (hyperboloidDist p (geodesicProj hu p)) =
       Real.sqrt (1 + lorentzForm (p : ℝ × E) u ^ 2) := by
   rw [cosh_hyperboloidDist, lorentzForm_self_geodesicProj, neg_neg]
+
 /-- Exact distance formula `hyperboloidDist p (geodesicProj hu p) = arsinh |lorentzForm p u|`. -/
 @[simp, grind =] theorem hyperboloidDist_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) :
@@ -741,11 +845,13 @@ theorem lorentzForm_self_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u) (p
       Real.cosh (Real.arsinh |lorentzForm (p : ℝ × E) u|) := by rw [Real.cosh_arsinh, sq_abs]
   rw [hyperboloidDist_def, lorentzForm_self_geodesicProj, neg_neg, hcosh,
     Real.arcosh_cosh (Real.arsinh_nonneg_iff.mpr (abs_nonneg _))]
+
 /-- Exact sine formula `sinh (hyperboloidDist p (geodesicProj hu p)) = |lorentzForm p u|`. -/
 @[grind =] theorem sinh_hyperboloidDist_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) :
     Real.sinh (hyperboloidDist p (geodesicProj hu p)) = |lorentzForm (p : ℝ × E) u| := by
   rw [hyperboloidDist_geodesicProj, Real.sinh_arsinh]
+
 private lemma neg_lorentzForm_eq_mul_geodesicProj {u : ℝ × E} (hu : IsSpacelikeUnit u)
     (p : hyperboloid E) {q : hyperboloid E} (hq : q ∈ hyperboloidGeodesic u) :
     -lorentzForm (p : ℝ × E) q =
@@ -760,6 +866,7 @@ private lemma neg_lorentzForm_eq_mul_geodesicProj {u : ℝ × E} (hu : IsSpaceli
   have huq : lorentzForm u q = 0 := by rw [lorentzForm_comm, mem_hyperboloidGeodesic.mp hq]
   conv_lhs => rw [hp_decomp]
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, huq, mul_zero, add_zero]; ring
+
 /-- **Perpendicular foot minimization**: `geodesicProj hu p` minimizes hyperbolic distance from `p`
 to `hyperboloidGeodesic u`. -/
 theorem hyperboloidDist_geodesicProj_le {u : ℝ × E} (hu : IsSpacelikeUnit u) (p : hyperboloid E)
@@ -775,6 +882,7 @@ theorem hyperboloidDist_geodesicProj_le {u : ℝ × E} (hu : IsSpacelikeUnit u) 
   exact (Real.arcosh_le_arcosh
     (by linarith [one_le_neg_lorentzForm p (geodesicProj hu p)])
     (by linarith [one_le_neg_lorentzForm p q])).mpr hle
+
 /-- **Unique closest-point characterization**: for `q ∈ hyperboloidGeodesic u`,
 `hyperboloidDist p q = hyperboloidDist p (geodesicProj hu p) ↔ q = geodesicProj hu p`. -/
 theorem hyperboloidDist_eq_hyperboloidDist_geodesicProj_iff {u : ℝ × E} (hu : IsSpacelikeUnit u)
@@ -787,55 +895,71 @@ theorem hyperboloidDist_eq_hyperboloidDist_geodesicProj_iff {u : ℝ × E} (hu :
   have hs_pos : 0 < Real.sqrt (1 + lorentzForm (p : ℝ × E) u ^ 2) :=
     Real.sqrt_pos.mpr (by positivity)
   exact ((lorentzForm_eq_neg_one_iff (geodesicProj hu p) q).mp (by nlinarith)).symm
+
 /-- Two ambient vectors `u, v : ℝ × E` are **intersecting polar normals** if both are unit spacelike
 and `|lorentzForm u v| < 1`. -/
 @[expose] def AreIntersectingPolar (u v : ℝ × E) : Prop :=
   IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| < 1
+
 lemma areIntersectingPolar_def (u v : ℝ × E) :
     AreIntersectingPolar u v =
       (IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| < 1) := rfl
+
 @[grind =] theorem areIntersectingPolar_iff {u v : ℝ × E} :
     AreIntersectingPolar u v ↔ IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| < 1 :=
   Iff.rfl
+
 /-- Two ambient vectors `u, v : ℝ × E` are **asymptotic polar normals** if both are unit spacelike
 and `|lorentzForm u v| = 1`. -/
 @[expose] def AreAsymptoticPolar (u v : ℝ × E) : Prop :=
   IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| = 1
+
 lemma areAsymptoticPolar_def (u v : ℝ × E) :
     AreAsymptoticPolar u v =
       (IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| = 1) := rfl
+
 @[grind =] theorem areAsymptoticPolar_iff {u v : ℝ × E} :
     AreAsymptoticPolar u v ↔ IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ |lorentzForm u v| = 1 :=
   Iff.rfl
+
 /-- Two ambient vectors `u, v : ℝ × E` are **ultraparallel polar normals** if both are unit
 spacelike and `1 < |lorentzForm u v|`. -/
 @[expose] def AreUltraparallelPolar (u v : ℝ × E) : Prop :=
   IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ 1 < |lorentzForm u v|
+
 lemma areUltraparallelPolar_def (u v : ℝ × E) :
     AreUltraparallelPolar u v =
       (IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ 1 < |lorentzForm u v|) := rfl
+
 @[grind =] theorem areUltraparallelPolar_iff {u v : ℝ × E} :
     AreUltraparallelPolar u v ↔ IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ 1 < |lorentzForm u v| :=
   Iff.rfl
+
 /-- Intersecting polar normals are symmetric. -/
 theorem AreIntersectingPolar.symm {u v : ℝ × E} (h : AreIntersectingPolar u v) :
     AreIntersectingPolar v u := ⟨h.2.1, h.1, by rw [lorentzForm_comm]; exact h.2.2⟩
+
 /-- Asymptotic polar normals are symmetric. -/
 theorem AreAsymptoticPolar.symm {u v : ℝ × E} (h : AreAsymptoticPolar u v) :
     AreAsymptoticPolar v u := ⟨h.2.1, h.1, by rw [lorentzForm_comm]; exact h.2.2⟩
+
 /-- Ultraparallel polar normals are symmetric. -/
 theorem AreUltraparallelPolar.symm {u v : ℝ × E} (h : AreUltraparallelPolar u v) :
     AreUltraparallelPolar v u := ⟨h.2.1, h.1, by rw [lorentzForm_comm]; exact h.2.2⟩
+
 /-- Intersecting and asymptotic polar relations are mutually exclusive. -/
 theorem not_areAsymptoticPolar_of_areIntersectingPolar {u v : ℝ × E}
     (h : AreIntersectingPolar u v) : ¬ AreAsymptoticPolar u v := fun ha ↦ h.2.2.ne ha.2.2
+
 /-- Intersecting and ultraparallel polar relations are mutually exclusive. -/
 theorem not_areUltraparallelPolar_of_areIntersectingPolar {u v : ℝ × E}
     (h : AreIntersectingPolar u v) : ¬ AreUltraparallelPolar u v :=
   fun hu ↦ not_lt.mpr hu.2.2.le h.2.2
+
 /-- Asymptotic and ultraparallel polar relations are mutually exclusive. -/
 theorem not_areUltraparallelPolar_of_areAsymptoticPolar {u v : ℝ × E}
     (h : AreAsymptoticPolar u v) : ¬ AreUltraparallelPolar u v := fun hu ↦ hu.2.2.ne' h.2.2
+
 /-- **De Sitter polarity trichotomy**: any two unit spacelike normals `u, v : ℝ × E` are either
 intersecting, asymptotic, or ultraparallel polar normals. -/
 theorem polar_trichotomy {u v : ℝ × E} (hu : IsSpacelikeUnit u) (hv : IsSpacelikeUnit v) :
@@ -844,6 +968,7 @@ theorem polar_trichotomy {u v : ℝ × E} (hu : IsSpacelikeUnit u) (hv : IsSpace
   · exact Or.inl ⟨hu, hv, hlt⟩
   · exact Or.inr (Or.inl ⟨hu, hv, heq⟩)
   · exact Or.inr (Or.inr ⟨hu, hv, hgt⟩)
+
 /-- **Ultraparallel disjointness**: if `u` and `v` are ultraparallel polar normals, then their
 totally geodesic hypersurfaces `hyperboloidGeodesic u` and `hyperboloidGeodesic v` are disjoint. -/
 theorem disjoint_hyperboloidGeodesic_of_areUltraparallelPolar {u v : ℝ × E}
@@ -858,6 +983,7 @@ section PlanarWitnesses
 private lemma lorentzForm_plane (x y : ℝ × EuclideanSpace ℝ (Fin 2)) :
     lorentzForm x y = x.2 0 * y.2 0 + x.2 1 * y.2 1 - x.1 * y.1 := by
   rw [lorentzForm_apply, PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 /-- Explicit planar witness in `ℝ × EuclideanSpace ℝ (Fin 2)` for `AreIntersectingPolar` by two
 distinct unit spacelike normals: `u = (0, (1, 0))` and `v = (0, (0, 1))`. -/
 theorem exists_areIntersectingPolar :
@@ -867,6 +993,7 @@ theorem exists_areIntersectingPolar :
   · rw [areIntersectingPolar_iff, isSpacelikeUnit_iff, isSpacelikeUnit_iff]
     simp only [lorentzForm_plane, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]; norm_num
+
 /-- Explicit planar witness in `ℝ × EuclideanSpace ℝ (Fin 2)` for `AreAsymptoticPolar` by two
 distinct unit spacelike normals: `u = (0, (1, 0))` and `v = (1, (1, 1))`. -/
 theorem exists_areAsymptoticPolar :
@@ -876,6 +1003,7 @@ theorem exists_areAsymptoticPolar :
   · rw [areAsymptoticPolar_iff, isSpacelikeUnit_iff, isSpacelikeUnit_iff]
     simp only [lorentzForm_plane, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]; norm_num
+
 /-- Explicit planar witness in `ℝ × EuclideanSpace ℝ (Fin 2)` for `AreUltraparallelPolar` by two
 distinct unit spacelike normals: `u = (0, (1, 0))` and `v = (4/3, (5/3, 0))`. -/
 theorem exists_areUltraparallelPolar :
@@ -885,18 +1013,21 @@ theorem exists_areUltraparallelPolar :
   · rw [areUltraparallelPolar_iff, isSpacelikeUnit_iff, isSpacelikeUnit_iff]
     simp only [lorentzForm_plane, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]; norm_num
+
 /-- Explicit planar negative witness for `AreIntersectingPolar` among distinct unit normals. -/
 theorem exists_not_areIntersectingPolar :
     ∃ u v : ℝ × EuclideanSpace ℝ (Fin 2),
       u ≠ v ∧ IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ ¬ AreIntersectingPolar u v :=
   let ⟨u, v, hne, hasy⟩ := exists_areAsymptoticPolar
   ⟨u, v, hne, hasy.1, hasy.2.1, fun h ↦ not_areAsymptoticPolar_of_areIntersectingPolar h hasy⟩
+
 /-- Explicit planar negative witness for `AreAsymptoticPolar` among distinct unit normals. -/
 theorem exists_not_areAsymptoticPolar :
     ∃ u v : ℝ × EuclideanSpace ℝ (Fin 2),
       u ≠ v ∧ IsSpacelikeUnit u ∧ IsSpacelikeUnit v ∧ ¬ AreAsymptoticPolar u v :=
   let ⟨u, v, hne, hint⟩ := exists_areIntersectingPolar
   ⟨u, v, hne, hint.1, hint.2.1, not_areAsymptoticPolar_of_areIntersectingPolar hint⟩
+
 /-- Explicit planar negative witness for `AreUltraparallelPolar` among distinct unit normals. -/
 theorem exists_not_areUltraparallelPolar :
     ∃ u v : ℝ × EuclideanSpace ℝ (Fin 2),

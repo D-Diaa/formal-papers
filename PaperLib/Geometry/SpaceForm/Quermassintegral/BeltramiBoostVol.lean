@@ -1018,6 +1018,7 @@ private lemma existsUnique_boostFlowPred {n : ℕ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact huniq r₁ r₀ hr₁ hr₀ hlt
   · exact huniq r₀ r₁ hr₀ hr₁ hgt
+
 /-- Deformed radial height function `ρ(t, x)` along the 1-parameter boost `dirBoost u t`
 (totalized to `0` if `x = 0` or no root exists). -/
 @[irreducible] private def boostFlowHeight {n : ℕ}
@@ -1025,6 +1026,7 @@ private lemma existsUnique_boostFlowPred {n : ℕ}
     (t : ℝ) (x : EuclideanAmbient n) : ℝ := by
   classical
   exact if h : ∃ r : ℝ, boostFlowPred ρ₀ u t x r = 0 then Classical.choose h else 0
+
 private lemma boostFlowHeight_spec {n : ℕ}
     {ρ₀ : Metric.sphere (0 : EuclideanAmbient n) 1 → ℝ} (hρ₀ : IsSmoothDeSitterGraph ρ₀)
     {u : EuclideanAmbient n} (hu : ‖u‖ = 1) (t : ℝ) {x : EuclideanAmbient n} (hx : x ≠ 0) :
@@ -1034,6 +1036,7 @@ private lemma boostFlowHeight_spec {n : ℕ}
   have hex : ∃ r : ℝ, boostFlowPred ρ₀ u t x r = 0 := ⟨r₀, hr₀⟩
   rw [boostFlowHeight, dite_eq_left hex]
   exact Classical.choose_spec hex
+
 private lemma boostFlowHeight_eq_of_pred_zero {n : ℕ}
     {ρ₀ : Metric.sphere (0 : EuclideanAmbient n) 1 → ℝ} (hρ₀ : IsSmoothDeSitterGraph ρ₀)
     {u : EuclideanAmbient n} (hu : ‖u‖ = 1) (t : ℝ) {x : EuclideanAmbient n} (hx : x ≠ 0)

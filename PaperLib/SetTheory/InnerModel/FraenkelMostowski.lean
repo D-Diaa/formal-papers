@@ -124,6 +124,7 @@ def IsProperNormalIdeal (G : Subgroup (Equiv.Perm U)) (I : Set (Set U)) : Prop :
 
 theorem isProperNormalIdeal_def (G : Subgroup (Equiv.Perm U)) (I : Set (Set U)) :
     IsProperNormalIdeal G I = (IsNormalIdeal G I ∧ Set.univ ∉ I) := by rfl
+
 @[grind =] theorem isProperNormalIdeal_iff {G : Subgroup (Equiv.Perm U)} {I : Set (Set U)} :
     IsProperNormalIdeal G I ↔ IsNormalIdeal G I ∧ Set.univ ∉ I := Iff.rfl
 
@@ -170,6 +171,7 @@ def atomsSubset (E : Set U) : ZFASet.{u} U :=
 
 theorem atomsSubset_def (E : Set U) :
     atomsSubset E = sep (atomsSet U) fun a ↦ ∃ u ∈ E, a = atom u := by rfl
+
 @[simp] theorem isSet_atomsSubset (E : Set U) : (atomsSubset E).IsSet := isSet_sep _ _
 
 @[grind =] theorem mem_atomsSubset_iff {E : Set U} {a : ZFASet.{u} U} :
@@ -271,6 +273,7 @@ def IsSymmetric (G : Subgroup (Equiv.Perm U)) (I : Set (Set U)) (x : ZFASet.{u} 
 
 theorem isSymmetric_def (G : Subgroup (Equiv.Perm U)) (I : Set (Set U)) (x : ZFASet.{u} U) :
     IsSymmetric G I x = (∃ E ∈ I, IsSupportedBy G E x) := by rfl
+
 @[grind =] theorem isSymmetric_iff {G : Subgroup (Equiv.Perm U)} {I : Set (Set U)}
     {x : ZFASet.{u} U} : IsSymmetric G I x ↔ ∃ E ∈ I, IsSupportedBy G E x := Iff.rfl
 
@@ -280,8 +283,10 @@ def supportedSlice (G : Subgroup (Equiv.Perm U)) (E : Set U) (X : ZFASet.{u} U) 
 
 theorem supportedSlice_def (G : Subgroup (Equiv.Perm U)) (E : Set U) (X : ZFASet.{u} U) :
     supportedSlice G E X = sep X (IsSupportedBy G E) := by rfl
+
 @[simp] theorem isSet_supportedSlice (G : Subgroup (Equiv.Perm U)) (E : Set U)
     (X : ZFASet.{u} U) : (supportedSlice G E X).IsSet := isSet_sep _ _
+
 @[simp, grind =] theorem mem_supportedSlice_iff {G : Subgroup (Equiv.Perm U)} {E : Set U}
     {X x : ZFASet.{u} U} :
     x ∈ supportedSlice G E X ↔ x ∈ X ∧ IsSupportedBy G E x := mem_sep_iff
@@ -661,6 +666,7 @@ def powersetIn (M : Set (ZFASet.{u} U)) (x : ZFASet.{u} U) : ZFASet.{u} U :=
 
 theorem powersetIn_def (M : Set (ZFASet.{u} U)) (x : ZFASet.{u} U) :
     powersetIn M x = sep (powerset x) (· ∈ M) := by rfl
+
 @[simp] theorem isSet_powersetIn (M : Set (ZFASet.{u} U)) (x : ZFASet.{u} U) :
     (powersetIn M x).IsSet := isSet_sep _ _
 
@@ -941,7 +947,9 @@ noncomputable def ofNat (n : ℕ) : ZFASet.{u} U :=
 theorem ofNat_def (n : ℕ) : ofNat (U := U) n = ofPure (n : Ordinal.{u}).toZFSet := by rfl
 
 @[simp] theorem isSet_ofNat (n : ℕ) : (ofNat (U := U) n).IsSet := isSet_ofPure _
+
 @[simp] theorem isPure_ofNat (n : ℕ) : (ofNat (U := U) n).IsPure := isPure_ofPure _
+
 @[simp, grind =] theorem smul_ofNat (π : Equiv.Perm U) (n : ℕ) :
     π • ofNat (U := U) n = ofNat n := smul_ofPure π _
 
@@ -972,6 +980,7 @@ def IsZFAFinite (B : ZFASet.{u} U) : Prop :=
 
 theorem isZFAFinite_def (B : ZFASet.{u} U) :
     IsZFAFinite B = (B.IsSet ∧ ∃ n : ℕ, ∃ f : ZFASet.{u} U, IsZFABijection (ofNat n) B f) := by rfl
+
 @[grind =] theorem isZFAFinite_iff {B : ZFASet.{u} U} :
     IsZFAFinite B ↔ B.IsSet ∧ ∃ n : ℕ, ∃ f : ZFASet.{u} U, IsZFABijection (ofNat n) B f :=
   Iff.rfl
@@ -986,6 +995,7 @@ def IsZFAFiniteIn (M : Set (ZFASet.{u} U)) (B : ZFASet.{u} U) : Prop :=
 theorem isZFAFiniteIn_def (M : Set (ZFASet.{u} U)) (B : ZFASet.{u} U) :
     IsZFAFiniteIn M B =
       (B ∈ M ∧ B.IsSet ∧ ∃ n : ℕ, ∃ f ∈ M, IsZFABijection (ofNat n) B f) := by rfl
+
 @[grind =] theorem isZFAFiniteIn_iff {M : Set (ZFASet.{u} U)} {B : ZFASet.{u} U} :
     IsZFAFiniteIn M B ↔ B ∈ M ∧ B.IsSet ∧ ∃ n : ℕ, ∃ f ∈ M, IsZFABijection (ofNat n) B f := Iff.rfl
 

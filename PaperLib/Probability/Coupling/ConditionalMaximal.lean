@@ -92,6 +92,7 @@ with `κBar : Kernel (X₁ × X₂) (Y₁ × Y₂)` and rearranging coordinates 
 def condCouplingMeasure (μCheck : Measure (X₁ × X₂)) (κBar : Kernel (X₁ × X₂) (Y₁ × Y₂)) :
     Measure ((X₁ × Y₁) × (X₂ × Y₂)) :=
   (μCheck ⊗ₘ κBar).map (Equiv.prodProdProdComm X₁ X₂ Y₁ Y₂)
+
 theorem condCouplingMeasure_def (μCheck : Measure (X₁ × X₂)) (κBar : Kernel (X₁ × X₂) (Y₁ × Y₂)) :
     condCouplingMeasure μCheck κBar =
       (μCheck ⊗ₘ κBar).map (Equiv.prodProdProdComm X₁ X₂ Y₁ Y₂) := by rfl
@@ -107,6 +108,7 @@ theorem condCouplingMeasure_apply (μCheck : Measure (X₁ × X₂)) [SFinite μ
 
 @[simp, grind =] theorem condCouplingMeasure_zero_left (κBar : Kernel (X₁ × X₂) (Y₁ × Y₂)) :
     condCouplingMeasure (0 : Measure (X₁ × X₂)) κBar = 0 := by simp [condCouplingMeasure]
+
 @[simp, grind =] theorem condCouplingMeasure_zero_right (μCheck : Measure (X₁ × X₂)) :
     condCouplingMeasure μCheck (0 : Kernel (X₁ × X₂) (Y₁ × Y₂)) = 0 := by simp [condCouplingMeasure]
 
@@ -333,6 +335,7 @@ def condPairwiseCouplingMeasure (μCheck : Measure ((X₁ × X₂) × (X₃ × X
     Measure (((X₁ × Y₁) × (X₂ × Y₂)) × ((X₃ × Y₃) × (X₄ × Y₄))) :=
   (condCouplingMeasure μCheck κBar).map
     (Prod.map (Equiv.prodProdProdComm X₁ X₂ Y₁ Y₂) (Equiv.prodProdProdComm X₃ X₄ Y₃ Y₄))
+
 theorem condPairwiseCouplingMeasure_def (μCheck : Measure ((X₁ × X₂) × (X₃ × X₄)))
     (κBar : Kernel ((X₁ × X₂) × (X₃ × X₄)) ((Y₁ × Y₂) × (Y₃ × Y₄))) :
     condPairwiseCouplingMeasure μCheck κBar =
@@ -354,6 +357,7 @@ theorem condPairwiseCouplingMeasure_eq_map_compProd (μCheck : Measure ((X₁ ×
     (κBar : Kernel ((X₁ × X₂) × (X₃ × X₄)) ((Y₁ × Y₂) × (Y₃ × Y₄))) :
     condPairwiseCouplingMeasure (0 : Measure ((X₁ × X₂) × (X₃ × X₄))) κBar = 0 := by
   simp [condPairwiseCouplingMeasure]
+
 @[simp, grind =] theorem condPairwiseCouplingMeasure_zero_right
     (μCheck : Measure ((X₁ × X₂) × (X₃ × X₄))) :
     condPairwiseCouplingMeasure μCheck
@@ -509,12 +513,14 @@ def unitReflectionPartner (z ξ : E) (u : ℝ) : E := by
   exact if z = 0 then ξ
     else if u ≤ Real.exp (-inner ℝ ξ z - ‖z‖ ^ 2 / 2) then ξ + z
     else mirrorMap LinearIsometry.id z ξ
+
 theorem unitReflectionPartner_def (z ξ : E) (u : ℝ) [Decidable (z = 0)] :
     unitReflectionPartner z ξ u =
       if z = 0 then ξ
       else if u ≤ Real.exp (-inner ℝ ξ z - ‖z‖ ^ 2 / 2) then ξ + z
       else mirrorMap LinearIsometry.id z ξ := by
   unfold unitReflectionPartner; congr 1
+
 @[simp, grind =] theorem unitReflectionPartner_zero (ξ : E) (u : ℝ) :
     unitReflectionPartner (0 : E) ξ u = ξ := by classical simp [unitReflectionPartner_def]
 
@@ -556,12 +562,14 @@ def reflectionCouplingPair (m₁ m₂ : E) (A : E ≃L[ℝ] E) (ξ : E) (u : ℝ
   classical
   exact (m₁ + A ξ, if m₁ = m₂ then m₁ + A ξ
     else m₂ + A (unitReflectionPartner (A.symm (m₁ - m₂)) ξ u))
+
 theorem reflectionCouplingPair_def (m₁ m₂ : E) (A : E ≃L[ℝ] E) (ξ : E) (u : ℝ)
     [Decidable (m₁ = m₂)] :
     reflectionCouplingPair m₁ m₂ A ξ u =
       (m₁ + A ξ, if m₁ = m₂ then m₁ + A ξ
         else m₂ + A (unitReflectionPartner (A.symm (m₁ - m₂)) ξ u)) := by
   unfold reflectionCouplingPair; congr 2
+
 @[simp, grind =] theorem reflectionCouplingPair_self (m : E) (A : E ≃L[ℝ] E) (ξ : E) (u : ℝ) :
     reflectionCouplingPair m m A ξ u = (m + A ξ, m + A ξ) := by
   classical simp [reflectionCouplingPair_def]
@@ -652,6 +660,7 @@ private lemma volume_restrict_Icc_not_le {r : ℝ} (hr : 0 ≤ r) :
 (volume.restrict (Set.Icc 0 1))` on `EuclideanSpace ℝ ι × ℝ`. -/
 def reflectionAuxMeasure (ι : Type*) [Fintype ι] : Measure (EuclideanSpace ℝ ι × ℝ) :=
   (stdGaussian (EuclideanSpace ℝ ι)).prod (volume.restrict (Icc (0 : ℝ) 1))
+
 theorem reflectionAuxMeasure_def (ι : Type*) [Fintype ι] :
     reflectionAuxMeasure ι =
       (stdGaussian (EuclideanSpace ℝ ι)).prod (volume.restrict (Icc (0 : ℝ) 1)) := by rfl
@@ -669,15 +678,19 @@ instance instIsProbabilityMeasureReflectionAuxMeasure :
 
 private def stdGaussianDensityReal (x : EuclideanSpace ℝ ι) : ℝ :=
   (2 * Real.pi) ^ (-(Fintype.card ι : ℝ) / 2) * Real.exp (-‖x‖ ^ 2 / 2)
+
 private lemma stdGaussianDensityReal_nonneg (x : EuclideanSpace ℝ ι) :
     0 ≤ stdGaussianDensityReal x := by dsimp [stdGaussianDensityReal]; positivity
+
 private lemma measurable_stdGaussianDensityReal :
     Measurable (stdGaussianDensityReal (ι := ι)) := by unfold stdGaussianDensityReal; fun_prop
+
 private lemma stdGaussianDensityReal_mul_exp (ξ z : EuclideanSpace ℝ ι) :
     stdGaussianDensityReal ξ * Real.exp (-inner ℝ ξ z - ‖z‖ ^ 2 / 2) =
       stdGaussianDensityReal (ξ + z) := by
   dsimp [stdGaussianDensityReal]
   rw [mul_assoc, ← Real.exp_add]; congr 2; rw [norm_add_sq_real]; ring
+
 private lemma stdGaussianDensityReal_mirrorMap (z y : EuclideanSpace ℝ ι) :
     stdGaussianDensityReal (mirrorMap LinearIsometry.id z y) = stdGaussianDensityReal y := by
   simp only [stdGaussianDensityReal, norm_mirrorMap]
@@ -799,6 +812,7 @@ def reflectionMaximalMeasure (m₁ m₂ : EuclideanSpace ℝ ι)
     (A : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι) :
     Measure (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :=
   (reflectionAuxMeasure ι).map (fun p ↦ reflectionCouplingPair m₁ m₂ A p.1 p.2)
+
 theorem reflectionMaximalMeasure_def (m₁ m₂ : EuclideanSpace ℝ ι)
     (A : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι) :
     reflectionMaximalMeasure m₁ m₂ A =
@@ -818,6 +832,7 @@ def reflectionMaximalKernel (A : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace 
   toFun m := reflectionMaximalMeasure m.1 m.2 A
   measurable' := measurable_map_param (reflectionAuxMeasure ι)
     (measurable_reflectionCouplingPair_uncurry A)
+
 @[simp, grind =] theorem reflectionMaximalKernel_apply
     (A : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι)
     (m : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
@@ -1099,11 +1114,13 @@ def syncPairwiseReflectionMap {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     (m₁F m₂F : E) (AF : E ≃L[ℝ] E) (m₁C m₂C : E) (AC : E ≃L[ℝ] E) (p : E × ℝ) :
     (E × E) × (E × E) :=
   (reflectionCouplingPair m₁F m₂F AF p.1 p.2, reflectionCouplingPair m₁C m₂C AC p.1 p.2)
+
 theorem syncPairwiseReflectionMap_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (m₁F m₂F : E) (AF : E ≃L[ℝ] E) (m₁C m₂C : E) (AC : E ≃L[ℝ] E) (p : E × ℝ) :
     syncPairwiseReflectionMap m₁F m₂F AF m₁C m₂C AC p =
       (reflectionCouplingPair m₁F m₂F AF p.1 p.2, reflectionCouplingPair m₁C m₂C AC p.1 p.2) := by
   rfl
+
 @[simp, grind =] theorem syncPairwiseReflectionMap_apply
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (m₁F m₂F : E) (AF : E ≃L[ℝ] E) (m₁C m₂C : E) (AC : E ≃L[ℝ] E) (ξ : E) (u : ℝ) :
@@ -1138,6 +1155,7 @@ def syncPairwiseReflectionMeasure (m₁F m₂F : EuclideanSpace ℝ ι)
     Measure ((EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) ×
       (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) :=
   (reflectionAuxMeasure ι).map (syncPairwiseReflectionMap m₁F m₂F AF m₁C m₂C AC)
+
 theorem syncPairwiseReflectionMeasure_def (m₁F m₂F : EuclideanSpace ℝ ι)
     (AF : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι) (m₁C m₂C : EuclideanSpace ℝ ι)
     (AC : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι) :
@@ -1161,6 +1179,7 @@ def syncPairwiseReflectionKernel (AF AC : EuclideanSpace ℝ ι ≃L[ℝ] Euclid
   toFun z := syncPairwiseReflectionMeasure z.1.1 z.1.2 AF z.2.1 z.2.2 AC
   measurable' := measurable_map_param (reflectionAuxMeasure ι)
     (measurable_syncPairwiseReflectionMap_uncurry AF AC)
+
 @[simp, grind =] theorem syncPairwiseReflectionKernel_apply
     (AF AC : EuclideanSpace ℝ ι ≃L[ℝ] EuclideanSpace ℝ ι)
     (z : (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) × (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) :

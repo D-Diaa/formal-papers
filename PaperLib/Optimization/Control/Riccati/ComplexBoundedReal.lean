@@ -21,8 +21,6 @@ index types `d`, and proves sharpness at unit gain ($\gamma = 1$) on `Fin 1`.
 
 * `Matrix.exists_discreteBoundedReal_kyp_complex`: complex discrete-time bounded real KYP lemma
   for Schur-stable realizations with strict unit-circle gain $\gamma < 1$.
-* `Matrix.kypBlock_kronecker`: unified `[RCLike 𝕜]` Kronecker lifting of strict discrete-time
-  bounded real KYP block LMI solutions by `⊗ₖ (1 : Matrix d d 𝕜)`.
 * `Matrix.discreteBoundedReal_kyp_kronecker`: dimension-independent Kronecker lifting of real
   strict discrete-time bounded real KYP solutions by `⊗ₖ (1 : Matrix d d ℝ)`.
 * `Matrix.discreteBoundedReal_kyp_complex_kronecker`: dimension-independent Kronecker lifting of

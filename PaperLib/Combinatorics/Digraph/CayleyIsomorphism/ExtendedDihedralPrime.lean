@@ -33,10 +33,13 @@ open scoped Nat Pointwise
 
 private lemma zmod4_par_symm (x y : ZMod 4) (h : (x = 0 ∨ x = 2) ↔ ¬(y = 0 ∨ y = 2)) :
     (y = 0 ∨ y = 2) ↔ ¬(x = 0 ∨ x = 2) := by revert x y; decide
+
 private lemma zmod4_odd_iff_of_not_par (x y : ZMod 4) (h : ¬((x = 0 ∨ x = 2) ↔ ¬(y = 0 ∨ y = 2))) :
     (x = 1 ∨ x = 3) ↔ (y = 1 ∨ y = 3) := by revert x y; decide
+
 private lemma zmod4_sub_even_of_not_par (x y : ZMod 4) (h : ¬((x = 0 ∨ x = 2) ↔ ¬(y = 0 ∨ y = 2))) :
     y - x = 0 ∨ y - x = 2 := by revert x y; decide
+
 private lemma zmod4_sub_eq_two_of_ne_of_not_par (x y : ZMod 4) (hne : x ≠ y)
     (h : ¬((x = 0 ∨ x = 2) ↔ ¬(y = 0 ∨ y = 2))) : x - y = 2 := by revert x y; decide
 

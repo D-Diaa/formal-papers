@@ -126,6 +126,7 @@ theorem isBellmanViscositySol_iff {lam c : ℝ} {H Θ V : ℝ → ℝ} :
 namespace IsBellmanViscositySubsol
 variable {lam c : ℝ} {H Θ V : ℝ → ℝ}
 theorem continuous (h : IsBellmanViscositySubsol lam c H Θ V) : Continuous V := h.1
+
 theorem le_at (h : IsBellmanViscositySubsol lam c H Θ V) {s₀ : ℝ} {φ : ℝ → ℝ}
     (hφ : DifferentiableAt ℝ φ s₀) (hmax : IsLocalMax (fun s ↦ V s - φ s) s₀) :
     lam * V s₀ + c * deriv φ s₀ - H (deriv φ s₀) ≤ Θ s₀ := h.2 s₀ φ hφ hmax
@@ -134,6 +135,7 @@ end IsBellmanViscositySubsol
 namespace IsBellmanViscositySupersol
 variable {lam c : ℝ} {H Θ V : ℝ → ℝ}
 theorem continuous (h : IsBellmanViscositySupersol lam c H Θ V) : Continuous V := h.1
+
 theorem ge_at (h : IsBellmanViscositySupersol lam c H Θ V) {s₀ : ℝ} {φ : ℝ → ℝ}
     (hφ : DifferentiableAt ℝ φ s₀) (hmin : IsLocalMin (fun s ↦ V s - φ s) s₀) :
     Θ s₀ ≤ lam * V s₀ + c * deriv φ s₀ - H (deriv φ s₀) := h.2 s₀ φ hφ hmin
@@ -143,8 +145,10 @@ namespace IsBellmanViscositySol
 variable {lam c : ℝ} {H Θ V : ℝ → ℝ}
 theorem subsol (h : IsBellmanViscositySol lam c H Θ V) :
     IsBellmanViscositySubsol lam c H Θ V := h.1
+
 theorem supersol (h : IsBellmanViscositySol lam c H Θ V) :
     IsBellmanViscositySupersol lam c H Θ V := h.2
+
 theorem continuous (h : IsBellmanViscositySol lam c H Θ V) : Continuous V := h.1.1
 end IsBellmanViscositySol
 

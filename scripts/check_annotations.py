@@ -28,6 +28,7 @@ Gates:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 import dataclasses
 import os
 from pathlib import Path
@@ -206,11 +207,21 @@ def check_annotations(
     repo_root: Path,
     annotations_dir: Path,
     *,
+    files: Sequence[Path] | None = None,
     mathlib_bib_path: Path | None = None,
     require_authorities: bool = False,
 ) -> tuple[list[GateError], dict[str, int]]:
   """Runs all 3 deterministic gates (`SCHEMA`, `LEAN_DECL`, `AUTHORITY`) on `annotations_dir`."""
-  col = discovery.collect([str(annotations_dir)], root=str(annotations_dir))
+  if files is not None:
+    targets = [str(Path(f)) for f in files]
+    if not targets:
+      col = discovery.Collection()
+    else:
+      col = discovery.collect(targets, root=str(annotations_dir))
+      if all(Path(t).name == discovery.DEFAULTS for t in targets):
+        col.problems = [p for p in col.problems if p.code != "NO_ANNOTATIONS"]
+  else:
+    col = discovery.collect([str(annotations_dir)], root=str(annotations_dir))
   errors = [GateError("SCHEMA", p.path, f"{p.code}: {p.message}") for p in col.problems]
 
   def err(gate: str, loc: str, msg: str) -> None:
@@ -363,16 +374,29 @@ def check_annotations(
   return errors, stats
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
   ap = argparse.ArgumentParser(description=__doc__)
+  ap.add_argument(
+      "files",
+      nargs="*",
+      help="Optional annotation file(s) to check instead of scanning --annotations-dir.",
+  )
   ap.add_argument("--repo-root", default=str(SCRIPT_DIR.parent))
   ap.add_argument("--annotations-dir", default="annotations")
   ap.add_argument("--require-authorities", action="store_true")
-  args = ap.parse_args()
+  args = ap.parse_args(argv)
 
   repo_root = Path(args.repo_root).resolve()
+  explicit_files: list[Path] | None = None
+  if args.files:
+    explicit_files = []
+    for raw in args.files:
+      p = Path(raw)
+      explicit_files.append(p.absolute() if p.is_absolute() else (repo_root / p).absolute())
   errors, stats = check_annotations(
-      repo_root, (repo_root / args.annotations_dir).resolve(),
+      repo_root,
+      (repo_root / args.annotations_dir).resolve(),
+      files=explicit_files,
       require_authorities=args.require_authorities,
   )
   for e in errors:

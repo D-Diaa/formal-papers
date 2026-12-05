@@ -448,54 +448,74 @@ section Ops
 variable (p : ℕ) (S : Type*)
 /-- Zero element of $F_* S$. -/
 instance instZero [Zero S] : Zero (FrobeniusTwist p S) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of $F_* S$. -/
 instance instOne [One S] : One (FrobeniusTwist p S) := ⟨⟨1⟩⟩
+
 /-- Addition on $F_* S$. -/
 instance instAdd [Add S] : Add (FrobeniusTwist p S) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Multiplication on $F_* S$. -/
 instance instMul [Mul S] : Mul (FrobeniusTwist p S) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 /-- Negation on $F_* S$. -/
 instance instNeg [Neg S] : Neg (FrobeniusTwist p S) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on $F_* S$. -/
 instance instSub [Sub S] : Sub (FrobeniusTwist p S) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Natural-number scalar multiplication on $F_* S$. -/
 instance instSMulNat [SMul ℕ S] : SMul ℕ (FrobeniusTwist p S) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Integer scalar multiplication on $F_* S$. -/
 instance instSMulInt [SMul ℤ S] : SMul ℤ (FrobeniusTwist p S) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Natural-number exponentiation on $F_* S$. -/
 instance instPowNat [Pow S ℕ] : Pow (FrobeniusTwist p S) ℕ := ⟨fun x n ↦ ⟨x.val ^ n⟩⟩
+
 /-- Natural-number coercion into $F_* S$. -/
 instance instNatCast [NatCast S] : NatCast (FrobeniusTwist p S) := ⟨fun n ↦ ⟨n⟩⟩
+
 /-- Integer coercion into $F_* S$. -/
 instance instIntCast [IntCast S] : IntCast (FrobeniusTwist p S) := ⟨fun n ↦ ⟨n⟩⟩
 
 variable {p S}
 /-- Underlying value of `0 : FrobeniusTwist p S`. -/
 @[simp, grind =] theorem zero_val [Zero S] : (0 : FrobeniusTwist p S).val = 0 := rfl
+
 /-- Underlying value of `1 : FrobeniusTwist p S`. -/
 @[simp, grind =] theorem one_val [One S] : (1 : FrobeniusTwist p S).val = 1 := rfl
+
 /-- Underlying value of a sum in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem add_val [Add S] (x y : FrobeniusTwist p S) :
     (x + y).val = x.val + y.val := rfl
+
 /-- Underlying value of a product in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem mul_val [Mul S] (x y : FrobeniusTwist p S) :
     (x * y).val = x.val * y.val := rfl
+
 /-- Underlying value of a negation in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem neg_val [Neg S] (x : FrobeniusTwist p S) : (-x).val = -x.val := rfl
+
 /-- Underlying value of a difference in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem sub_val [Sub S] (x y : FrobeniusTwist p S) :
     (x - y).val = x.val - y.val := rfl
+
 /-- Underlying value of natural-number scalar multiplication in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem nsmul_val [SMul ℕ S] (n : ℕ) (x : FrobeniusTwist p S) :
     (n • x).val = n • x.val := rfl
+
 /-- Underlying value of integer scalar multiplication in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem zsmul_val [SMul ℤ S] (n : ℤ) (x : FrobeniusTwist p S) :
     (n • x).val = n • x.val := rfl
+
 /-- Underlying value of a natural-number power in `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem pow_val [Pow S ℕ] (x : FrobeniusTwist p S) (n : ℕ) :
     (x ^ n).val = x.val ^ n := rfl
+
 /-- Underlying value of a natural-number cast into `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem natCast_val [NatCast S] (n : ℕ) : (n : FrobeniusTwist p S).val = n := rfl
+
 /-- Underlying value of an integer cast into `FrobeniusTwist p S`. -/
 @[simp, grind =] theorem intCast_val [IntCast S] (n : ℤ) : (n : FrobeniusTwist p S).val = n := rfl
 end Ops

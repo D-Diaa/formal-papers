@@ -50,7 +50,9 @@ open Bornology Filter MeasureTheory Metric Module Set TopologicalSpace
 open scoped Distributions ENNReal Gradient InnerProductSpace NNReal Pointwise Topology
 namespace TauCeti
 private abbrev Vec3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev SplitR3 := WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2))
+
 private abbrev Ball3 (x₀ : Vec3) (r : ℝ) : Opens Vec3 := ⟨ball x₀ r, isOpen_ball⟩
 
 /-! ### Section 1: Product Rule $W^{1,2}(\Omega) \times W^{1,2}(\Omega) \to W^{1,1}(\Omega)$ -/
@@ -63,6 +65,7 @@ private lemma lintegral_enorm_smul_le {α F : Type*} [MeasurableSpace α] [Norme
     hg.eNorm).trans_eq ?_
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hf,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hg]; simp
+
 private lemma memLp_one_smul_of_memLp_two {α F : Type*} [MeasurableSpace α] [NormedAddCommGroup F]
     [NormedSpace ℝ F] {μ : Measure α} {f : α → ℝ} {g : α → F}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) : MemLp (fun x ↦ f x • g x) 1 μ := by
@@ -71,6 +74,7 @@ private lemma memLp_one_smul_of_memLp_two {α F : Type*} [MeasurableSpace α] [N
   rw [memLp_iff, eLpNorm_one_eq_lintegral_eNorm hsm]
   exact (lintegral_enorm_smul_le hf.aestronglyMeasurable hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top hf.eLpNorm_lt_top hg.eLpNorm_lt_top)
+
 private lemma tendsto_eLpNorm_sub_of_tendsto_lp {α F : Type*} [MeasurableSpace α]
     [NormedAddCommGroup F] {μ : Measure α} {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ → Lp F p μ}
     {L₀ : Lp F p μ} (hL : Tendsto L atTop (𝓝 L₀)) (f : ℕ → α → F) (f₀ : α → F)
@@ -188,6 +192,7 @@ def W1p.mulW11 (u v : W1p mu Omega 2) : W1p mu Omega 1 :=
   W1p.mk (hv.toLp _) (hg.toLp _) <|
     ((W1p.hasWeakFDerivOn_mul_of_w12 u v).congr_ae hv.coeFn_toLp.symm).congr_ae_deriv
       (hg.coeFn_toLp.mono fun _ hx ↦ congrArg (innerSL ℝ) hx.symm)
+
 /-- Defining characterization of `TauCeti.W1p.mulW11` via its value and weak gradient components. -/
 lemma W1p.mulW11_def (u v : W1p mu Omega 2) :
     W1p.value (W1p.mulW11 u v) =ᵐ[mu.restrict Omega] (fun x ↦ W1p.value u x * W1p.value v x) ∧
@@ -195,26 +200,31 @@ lemma W1p.mulW11_def (u v : W1p mu Omega 2) :
         fun x ↦ W1p.value u x • W1p.gradient v x + W1p.value v x • W1p.gradient u x :=
   ⟨by dsimp only [W1p.mulW11]; rw [W1p.value_mk]; exact MemLp.coeFn_toLp _,
     by dsimp only [W1p.mulW11]; rw [W1p.gradient_mk]; exact MemLp.coeFn_toLp _⟩
+
 /-- The value of `TauCeti.W1p.mulW11 u v` agrees almost everywhere with `u * v`. -/
 theorem W1p.value_mulW11_ae (u v : W1p mu Omega 2) :
     W1p.value (W1p.mulW11 u v) =ᵐ[mu.restrict Omega] fun x ↦ W1p.value u x * W1p.value v x :=
   (W1p.mulW11_def u v).1
+
 /-- The weak gradient of `TauCeti.W1p.mulW11 u v` agrees a.e. with `u • ∇v + v • ∇u`. -/
 theorem W1p.gradient_mulW11_ae (u v : W1p mu Omega 2) :
     W1p.gradient (W1p.mulW11 u v) =ᵐ[mu.restrict Omega]
       fun x ↦ W1p.value u x • W1p.gradient v x + W1p.value v x • W1p.gradient u x :=
   (W1p.mulW11_def u v).2
+
 private lemma eq_zero_of_value_ae_zero {p : ℝ≥0∞} [Fact (1 ≤ p)] {w : W1p mu Omega p}
     (hw : W1p.value w =ᵐ[mu.restrict Omega] 0) : w = 0 :=
   W1p.ext_value <| Lp.ext <| by
     rw [show W1p.value (0 : W1p mu Omega p) = 0 by rw [← W1p.valueL_apply, map_zero]]
     exact hw.trans (Lp.coeFn_zero ℝ p (mu.restrict Omega)).symm
+
 @[simp, grind =] theorem W1p.mulW11_zero_left (v : W1p mu Omega 2) : W1p.mulW11 0 v = 0 := by
   have h0 : W1p.value (0 : W1p mu Omega 2) = 0 := by rw [← W1p.valueL_apply, map_zero]
   refine eq_zero_of_value_ae_zero ?_
   filter_upwards [W1p.value_mulW11_ae (0 : W1p mu Omega 2) v,
     h0 ▸ Lp.coeFn_zero ℝ 2 (mu.restrict Omega)] with x hmul hz
   simp only [hmul, hz, Pi.zero_apply, zero_mul]
+
 @[simp, grind =] theorem W1p.mulW11_zero_right (u : W1p mu Omega 2) : W1p.mulW11 u 0 = 0 := by
   have h0 : W1p.value (0 : W1p mu Omega 2) = 0 := by rw [← W1p.valueL_apply, map_zero]
   refine eq_zero_of_value_ae_zero ?_
@@ -227,20 +237,26 @@ end ProductRule
 private lemma finrank_splitR3 : finrank ℝ SplitR3 = 3 := by
   rw [(WithLp.linearEquiv 2 ℝ (ℝ × EuclideanSpace ℝ (Fin 2))).finrank_eq,
     Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin]
+
 private lemma inv_three_halves_add_inv_finrank_splitR3 :
     (3 / 2 : ℝ≥0∞)⁻¹ + (finrank ℝ SplitR3 : ℝ≥0∞)⁻¹ = (1 : ℝ≥0∞)⁻¹ := by
   rw [finrank_splitR3, ENNReal.inv_div (Or.inl (by norm_num)) (Or.inl (by norm_num))]
   simpa [ENNReal.coe_inv, ENNReal.coe_div] using
     congrArg ((↑) : ℝ≥0 → ℝ≥0∞) (by norm_num : (2 / 3 : ℝ≥0) + 3⁻¹ = 1⁻¹)
+
 private lemma three_halves_ne_top : (3 / 2 : ℝ≥0∞) ≠ ∞ :=
   ENNReal.div_ne_top (by norm_num) (by norm_num)
+
 private lemma three_halves_ne_zero : (3 / 2 : ℝ≥0∞) ≠ 0 := by simp [ENNReal.div_eq_zero_iff]
+
 private lemma three_halves_toReal : (3 / 2 : ℝ≥0∞).toReal = 3 / 2 := by simp [ENNReal.toReal_div]
+
 private def unitBallW11L32Const : ℝ≥0 :=
   (W1p.exists_eLpNorm_value_le_of_isLipschitzDomainWith (Ω := ⟨ball (0 : SplitR3) 1, isOpen_ball⟩)
     (p := 1) (pstar := 3 / 2) (q := 3 / 2) three_halves_ne_top
     inv_three_halves_add_inv_finrank_splitR3
     (isLipschitzDomainWith_ball (0 : SplitR3) zero_lt_one zero_lt_one) isBounded_ball le_rfl).choose
+
 private lemma unitBallW11L32Const_spec (u : W1p volume ⟨ball (0 : SplitR3) 1, isOpen_ball⟩ 1) :
     eLpNorm (W1p.value u) (3 / 2) (volume.restrict (ball (0 : SplitR3) 1)) ≤
       unitBallW11L32Const * ‖u‖ₑ :=
@@ -252,6 +268,7 @@ private lemma unitBallW11L32Const_spec (u : W1p volume ⟨ball (0 : SplitR3) 1, 
 
 /-- Universal positive constant for the 3D ball $W^{1,1} \to L^{3/2}$ Poincaré--Sobolev bound. -/
 def ballW11L32Const : ℝ := 17 * (unitBallW11L32Const : ℝ) + 1
+
 /-- Defining formula for `TauCeti.ballW11L32Const`. -/
 lemma ballW11L32Const_def : ballW11L32Const =
     17 * ((W1p.exists_eLpNorm_value_le_of_isLipschitzDomainWith
@@ -265,6 +282,7 @@ lemma ballW11L32Const_def : ballW11L32Const =
             congrArg ((↑) : ℝ≥0 → ℝ≥0∞) (by norm_num : (2 / 3 : ℝ≥0) + 3⁻¹ = 1⁻¹))
       (isLipschitzDomainWith_ball (0 : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2)))
         zero_lt_one zero_lt_one) isBounded_ball le_rfl).choose : ℝ) + 1 := (rfl)
+
 /-- Positivity of `TauCeti.ballW11L32Const`. -/
 theorem ballW11L32Const_pos : 0 < ballW11L32Const := by rw [ballW11L32Const_def]; positivity
 
@@ -313,6 +331,7 @@ private lemma unitBall_w11_l32 (v : W1p volume (Ball3 0 1) 1) :
       three_halves_toReal]; simp only [Real.norm_eq_abs, inv_div]]
   refine hreal.trans (mul_le_mul_of_nonneg_left ?_ unitBallW11L32Const.coe_nonneg)
   rw [← hval_norm, ← hgrad_norm]; exact W1p.norm_le_norm_value_add_norm_gradient v
+
 private lemma unitBall_w11_poincare_l32 (v : W1p volume (Ball3 0 1) 1) :
     MemLp (W1p.value v) (3 / 2) (volume.restrict (ball (0 : Vec3) 1)) ∧ (∫ z in ball (0 : Vec3) 1,
         |W1p.value v z - ⨍ y in ball (0 : Vec3) 1, W1p.value v y| ^ (3 / 2 : ℝ)) ^ (2 / 3 : ℝ) ≤
@@ -339,6 +358,7 @@ private lemma unitBall_w11_poincare_l32 (v : W1p volume (Ball3 0 1) 1) :
   have hstep := hv₀_est.trans
     (mul_le_mul_of_nonneg_left (add_le_add_left hpoinc _) unitBallW11L32Const.coe_nonneg)
   change _ ≤ (17 * (unitBallW11L32Const : ℝ) + 1) * _; nlinarith [hstep, hg_nn]
+
 private lemma ball_w11_poincare_l32 {x₀ : Vec3} {r : ℝ} (hr : 0 < r)
     (u : W1p volume (Ball3 x₀ r) 1) :
     MemLp (W1p.value u) (3 / 2) (volume.restrict (ball x₀ r)) ∧ (∫ x in ball x₀ r,
@@ -424,6 +444,7 @@ private lemma ball_w11_poincare_l32 {x₀ : Vec3} {r : ℝ} (hr : 0 < r)
 theorem W1p.memLp_value_three_halves_ball {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
     (u : W1p volume ⟨ball x₀ r, isOpen_ball⟩ 1) :
     MemLp (W1p.value u) (3 / 2) (volume.restrict (ball x₀ r)) := (ball_w11_poincare_l32 hr u).1
+
 /-- **Scale-invariant 3D ball $W^{1,1} \to L^{3/2}$ Poincaré--Sobolev inequality (norm form).** -/
 theorem W1p.setIntegral_ball_sub_setAverage_rpow_three_halves_two_thirds_le
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -431,6 +452,7 @@ theorem W1p.setIntegral_ball_sub_setAverage_rpow_three_halves_two_thirds_le
     (∫ x in ball x₀ r, |W1p.value u x - ⨍ y in ball x₀ r, W1p.value u y| ^ (3 / 2 : ℝ)) ^
         (2 / 3 : ℝ) ≤ ballW11L32Const * ∫ x in ball x₀ r, ‖W1p.gradient u x‖ :=
   (ball_w11_poincare_l32 hr u).2
+
 /-- **Scale-invariant 3D ball $W^{1,1} \to L^{3/2}$ Poincaré--Sobolev inequality (power form).** -/
 theorem W1p.setIntegral_ball_abs_sub_setAverage_rpow_three_halves_le
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -445,6 +467,7 @@ theorem W1p.setIntegral_ball_abs_sub_setAverage_rpow_three_halves_le
     (by positivity : (0 : ℝ) ≤ 3 / 2)
   rwa [← Real.rpow_mul hI_nn, show (2 / 3 : ℝ) * (3 / 2) = 1 by norm_num, Real.rpow_one,
     Real.mul_rpow ballW11L32Const_pos.le (integral_nonneg fun _ ↦ norm_nonneg _)] at hpow
+
 private lemma integrable_abs_value_mul_norm_gradient {x₀ : Vec3} {r : ℝ}
     (u v : W1p volume (Ball3 x₀ r) 2) :
     Integrable (fun x ↦ |W1p.value u x| * ‖W1p.gradient v x‖) (volume.restrict (ball x₀ r)) := by
@@ -483,6 +506,7 @@ theorem W1p.setIntegral_ball_mul_sub_setAverage_rpow_three_halves_le
     mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow (integral_nonneg fun _ ↦ norm_nonneg _) hgrad_le (by positivity))
       (Real.rpow_nonneg ballW11L32Const_pos.le _)
+
 /-- **Cauchy--Schwarz $L^2$-gradient product oscillation estimate on 3D balls.** -/
 theorem W1p.setIntegral_ball_mul_sub_setAverage_rpow_three_halves_le_l2
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -516,17 +540,22 @@ theorem W1p.setIntegral_ball_mul_sub_setAverage_rpow_three_halves_le_l2
 /-! ### Section 3: Scale-Invariant 3D Ball $H^1 \to L^6$ and $L^3$ Poincaré--Sobolev -/
 /-- Universal positive constant for the 3D ball $H^1 \to L^6$ and $L^3$ Poincaré--Sobolev bounds. -/
 def ballH1PoincareL6Const : ℝ := 257 * IncompressibleNavierStokes.ballH1L6Const
+
 /-- Defining formula for `TauCeti.ballH1PoincareL6Const`. -/
 lemma ballH1PoincareL6Const_def :
     ballH1PoincareL6Const = 257 * IncompressibleNavierStokes.ballH1L6Const := (rfl)
+
 /-- Positivity of `TauCeti.ballH1PoincareL6Const`. -/
 theorem ballH1PoincareL6Const_pos : 0 < ballH1PoincareL6Const := by
   rw [ballH1PoincareL6Const_def]
   exact mul_pos (by norm_num) IncompressibleNavierStokes.ballH1L6Const_pos
+
 private lemma one_le_ballH1L6Const : (1 : ℝ) ≤ IncompressibleNavierStokes.ballH1L6Const := by
   rw [IncompressibleNavierStokes.ballH1L6Const_def, ← sub_nonneg]; ring_nf; positivity
+
 private lemma one_le_ballH1PoincareL6Const : (1 : ℝ) ≤ ballH1PoincareL6Const := by
   rw [ballH1PoincareL6Const_def]; linarith [one_le_ballH1L6Const]
+
 private lemma setAverage_apply_eq {x₀ : Vec3} {r : ℝ} {w : Vec3 → Vec3}
     (hw : IntegrableOn w (ball x₀ r) volume) (i : Fin 3) :
     (⨍ y in ball x₀ r, w y) i = ⨍ y in ball x₀ r, w y i := by
@@ -534,11 +563,13 @@ private lemma setAverage_apply_eq {x₀ : Vec3} {r : ℝ} {w : Vec3 → Vec3}
   change ((volume.real (ball x₀ r))⁻¹ • ∫ y in ball x₀ r, w y) i =
     (volume.real (ball x₀ r))⁻¹ • ∫ y in ball x₀ r, w y i
   rw [PiLp.smul_apply]; congr 1; exact ((EuclideanSpace.proj i).integral_comp_comm hw).symm
+
 private lemma memLp_vec_of_w1p_coords {x₀ : Vec3} {r : ℝ} {w : Vec3 → Vec3}
     (u : Fin 3 → W1p volume (Ball3 x₀ r) 2)
     (hw : ∀ i : Fin 3, W1p.value (u i) =ᵐ[volume.restrict (ball x₀ r)] fun x ↦ w x i) :
     MemLp w 2 (volume.restrict (ball x₀ r)) :=
   memLp_piLp_iff.2 fun i ↦ (Lp.memLp (W1p.value (u i))).ae_eq (hw i)
+
 private lemma setIntegral_sub_setAverage_norm_sq_le {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {s : Set α} [IsFiniteMeasure (μ.restrict s)] {w : α → Vec3}
     (hw2 : MemLp w 2 (μ.restrict s)) :
@@ -566,6 +597,7 @@ private lemma setIntegral_sub_setAverage_norm_sq_le {α : Type*} [MeasurableSpac
           mul_inv_cancel₀ h0, one_smul], real_inner_smul_right, real_inner_self_eq_norm_sq]
   rw [hint_sub, hint_inner]
   linarith [mul_nonneg (measureReal_nonneg (μ := μ) (s := s)) (sq_nonneg ‖m‖)]
+
 private lemma integral_norm_rpow_le_holder {α E' : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E'] {μ : Measure α} {w : α → E'} (s α₁ α₂ : ℝ) {p q r₁ r₂ : ℝ}
     (hpq : p.HolderConjugate q) (hs : α₁ + α₂ ≠ 0) (hs_eq : α₁ + α₂ = s)
@@ -597,6 +629,7 @@ private lemma integral_norm_rpow_le_holder {α E' : Type*} [MeasurableSpace α]
   exact integral_mul_le_Lp_mul_Lq_of_nonneg hpq
     (Eventually.of_forall fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _)
     (Eventually.of_forall fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) hf_mem hg_mem
+
 private lemma scalar_to_vec_w1p {x₀ : Vec3} {r : ℝ} (u : W1p volume (Ball3 x₀ r) 2) :
     let w : Vec3 → Vec3 := fun x ↦ WithLp.toLp 2 fun i : Fin 3 ↦ if i = 0 then W1p.value u x else 0
     let G : Vec3 → Fin 3 → Fin 3 → ℝ := fun x i j ↦ if i = 0 then W1p.gradient u x j else 0
@@ -624,6 +657,7 @@ private lemma scalar_to_vec_w1p {x₀ : Vec3} {r : ℝ} (u : W1p volume (Ball3 x
   · rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
     simp [setAverage_apply_eq hw1 0, setAverage_apply_eq hw1 1, setAverage_apply_eq hw1 2,
       Real.sqrt_sq_eq_abs]
+
 private lemma value_sub_const_coords_ae {x₀ : Vec3} {r : ℝ}
     [IsFiniteMeasure (volume.restrict (ball x₀ r))] {w : Vec3 → Vec3}
     (u : Fin 3 → W1p volume (Ball3 x₀ r) 2)
@@ -694,6 +728,7 @@ theorem W1p.setIntegral_ball_sub_setAverage_pow_six_rpow_one_third_le_coords
     integral_nonneg fun _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   refine hsob.trans ?_; rw [ballH1PoincareL6Const_def]
   nlinarith [IncompressibleNavierStokes.ballH1L6Const_pos, hr_cancel, hG_nn]
+
 /-- **Scale-invariant 3D ball $H^1 \to L^6$ Poincaré--Sobolev inequality (scalar).** -/
 theorem W1p.setIntegral_ball_abs_sub_setAverage_pow_six_rpow_one_third_le
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -702,6 +737,7 @@ theorem W1p.setIntegral_ball_abs_sub_setAverage_pow_six_rpow_one_third_le
       ballH1PoincareL6Const * ∫ x in ball x₀ r, ‖W1p.gradient u x‖ ^ 2 := by
   obtain ⟨hw, hG, _, hgrad, havg⟩ := scalar_to_vec_w1p u; simpa only [havg, hgrad] using
     W1p.setIntegral_ball_sub_setAverage_pow_six_rpow_one_third_le_coords hr _ hw hG
+
 /-- **Scale-invariant 3D ball $L^3$ Poincaré--Sobolev interpolation (vector-valued).** -/
 theorem W1p.setIntegral_ball_sub_setAverage_pow_three_le_coords
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -740,6 +776,7 @@ theorem W1p.setIntegral_ball_sub_setAverage_pow_three_le_coords
     simpa only [show (1 / 3 : ℝ) * (3 / 4) = 1 / 4 by norm_num] using hpow
   exact hhold.trans ((mul_le_mul_of_nonneg_left h6_rpow
     (Real.rpow_nonneg (integral_nonneg fun _ ↦ sq_nonneg _) _)).trans_eq (by ring))
+
 /-- **Scale-invariant 3D ball $L^3$ Poincaré--Sobolev interpolation (scalar).** -/
 theorem W1p.setIntegral_ball_abs_sub_setAverage_pow_three_le
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r : ℝ} (hr : 0 < r)
@@ -834,6 +871,7 @@ theorem W1p.setIntegral_ball_norm_rpow_le_gagliardoNirenberg_coords
       refine hhold.trans ((mul_le_mul_of_nonneg_left hI6_pow
         (Real.rpow_nonneg hI2_nn _)).trans_eq ?_)
       rw [← Real.rpow_mul hI2_nn, ← hexp1]; ring
+
 /-- **Three-dimensional ball Gagliardo--Nirenberg interpolation (`2 ≤ q ≤ 6`, scalar).** -/
 theorem W1p.setIntegral_ball_abs_rpow_le_gagliardoNirenberg
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r q : ℝ} (hr : 0 < r) (hq : q ∈ Icc (2 : ℝ) 6)
@@ -845,6 +883,7 @@ theorem W1p.setIntegral_ball_abs_rpow_le_gagliardoNirenberg
           r⁻¹ * (∫ x in ball x₀ r, (W1p.value u x) ^ 2) ^ (1 / 2 : ℝ)) ^ (q * a) := by
   obtain ⟨hw, hG, hnorm, hgrad, _⟩ := scalar_to_vec_w1p u; simpa only [hnorm, sq_abs, hgrad] using
     W1p.setIntegral_ball_norm_rpow_le_gagliardoNirenberg_coords hr hq _ hw hG
+
 /-- **Lin's multi-scale $L^3$ ball slice inequality (vector-valued).** -/
 theorem W1p.setIntegral_ball_norm_pow_three_le_of_le_coords
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r ρ : ℝ} (hr : 0 < r) (hrρ : r ≤ ρ)
@@ -929,6 +968,7 @@ theorem W1p.setIntegral_ball_norm_pow_three_le_of_le_coords
     mul_nonneg (pow_nonneg (div_nonneg hr.le hρ.le) 3)
       (integral_nonneg fun _ ↦ pow_nonneg (norm_nonneg _) 3)
   nlinarith [hsplit, havg_bound, hosc_bound, hC_ge1, hterm1_nn]
+
 /-- **Lin's multi-scale $L^3$ ball slice inequality (scalar).** -/
 theorem W1p.setIntegral_ball_abs_pow_three_le_of_le
     {x₀ : EuclideanSpace ℝ (Fin 3)} {r ρ : ℝ} (hr : 0 < r) (hrρ : r ≤ ρ)
@@ -997,6 +1037,7 @@ theorem W1p.exists_ball_w11_pos_oscillation_and_gradient :
     exact mul_pos
       (ENNReal.toReal_pos (measure_ball_pos volume 0 zero_lt_one).ne' measure_ball_lt_top.ne)
       (norm_pos_iff.2 hdual_ne)
+
 /-- **Negative sharpness witness: mean subtraction is necessary.** On $B_1(0) \subset \mathbb{R}^3$,
 the constant function $u \equiv 1$ has vanishing weak gradient and positive $L^{3/2}$ norm. -/
 theorem W1p.not_exists_ball_w11_l32_without_mean :

@@ -256,21 +256,31 @@ lemma PrimSplit.ofSqEq_def {α β : P.Ω (2 * ρ.1.1)}
 /-- Swap the orientation $(\alpha, \beta) \mapsto (\beta, \alpha)$ of a primitive splitting,
 interchanging elementary and complete generators. -/
 def PrimSplit.swap (s : P.PrimSplit ρ) : P.PrimSplit ρ := ⟨s.β, s.α, s.is_primSplit.symm⟩
+
 lemma PrimSplit.swap_def (s : P.PrimSplit ρ) : s.swap = ⟨s.β, s.α, s.is_primSplit.symm⟩ := rfl
+
 @[simp, grind =] lemma PrimSplit.swap_α (s : P.PrimSplit ρ) : s.swap.α = s.β := rfl
+
 @[simp, grind =] lemma PrimSplit.swap_β (s : P.PrimSplit ρ) : s.swap.β = s.α := rfl
+
 @[simp, grind =] lemma PrimSplit.swap_swap (s : P.PrimSplit ρ) : s.swap.swap = s := rfl
+
 lemma PrimSplit.ne (s : P.PrimSplit ρ) : s.α ≠ s.β := s.is_primSplit.1
+
 lemma PrimSplit.isPurePrim_α (s : P.PrimSplit ρ) : P.IsPurePrim ρ ⟨2 * ρ.1.1, s.α⟩ :=
   s.is_primSplit.2.1
+
 lemma PrimSplit.isPurePrim_β (s : P.PrimSplit ρ) : P.IsPurePrim ρ ⟨2 * ρ.1.1, s.β⟩ :=
   s.is_primSplit.2.2.1
+
 lemma PrimSplit.sq_eq (s : P.PrimSplit ρ) :
     P.ofBasis ρ.1 ^ 2 = P.ofBasis ⟨2 * ρ.1.1, s.α⟩ + P.ofBasis ⟨2 * ρ.1.1, s.β⟩ :=
   s.is_primSplit.2.2.2
+
 lemma PrimSplit.adj_α (s : P.PrimSplit ρ) :
     P.adj (P.ofBasis ρ.1) (P.ofBasis ⟨2 * ρ.1.1, s.α⟩) = P.ofBasis ρ.1 :=
   s.is_primSplit.adj_left
+
 lemma PrimSplit.adj_β (s : P.PrimSplit ρ) :
     P.adj (P.ofBasis ρ.1) (P.ofBasis ⟨2 * ρ.1.1, s.β⟩) = P.ofBasis ρ.1 :=
   s.is_primSplit.adj_right
@@ -640,55 +650,74 @@ theorem eq_compGen_of_isPurePrim (s : P.PrimSplit ρ) {k : ℕ} {ω : Σ n, P.Ω
 
 @[simp, grind =] lemma elemBasis_swap (s : P.PrimSplit ρ) (k : ℕ) :
     elemBasis s.swap k = compBasis s k := rfl
+
 @[simp, grind =] lemma compBasis_swap (s : P.PrimSplit ρ) (k : ℕ) :
     compBasis s.swap k = elemBasis s k := by
   rw [compBasis_def, PrimSplit.swap_swap]
+
 @[simp, grind =] lemma elemGen_swap (s : P.PrimSplit ρ) (k : ℕ) :
     elemGen s.swap k = compGen s k := rfl
+
 @[simp, grind =] lemma compGen_swap (s : P.PrimSplit ρ) (k : ℕ) :
     compGen s.swap k = elemGen s k := by
   rw [compGen_def, compBasis_swap, elemGen_def]
+
 @[simp, grind =] lemma sigma_elemBasis_zero (s : P.PrimSplit ρ) :
     (⟨0 * ρ.1.1, elemBasis s 0⟩ : Σ n, P.Ω n) = ⟨0, P.unit⟩ :=
   P.sigma_eq_unit_of_zero (Nat.zero_mul ρ.1.1) (elemBasis s 0)
+
 @[simp, grind =] lemma sigma_compBasis_zero (s : P.PrimSplit ρ) :
     (⟨0 * ρ.1.1, compBasis s 0⟩ : Σ n, P.Ω n) = ⟨0, P.unit⟩ := sigma_elemBasis_zero s.swap
+
 lemma elemBasis_zero (s : P.PrimSplit ρ) :
     elemBasis s 0 = P.castΩ (Nat.zero_mul ρ.1.1).symm P.unit :=
   (eq_elemBasis_of_isPurePrim s
     (by rw [P.sigma_castΩ_eq ⟨0, P.unit⟩ (Nat.zero_mul ρ.1.1)]; exact P.isPurePrim_unit ρ)
     (by rw [P.sigma_castΩ_eq ⟨0, P.unit⟩ (Nat.zero_mul ρ.1.1), ofBasis_unit]
         exact P.adj_ofBasis_unit (by dsimp; have := ρ.2.1; omega))).symm
+
 lemma compBasis_zero (s : P.PrimSplit ρ) :
     compBasis s 0 = P.castΩ (Nat.zero_mul ρ.1.1).symm P.unit :=
   elemBasis_zero s.swap
+
 @[simp, grind =] lemma sigma_elemBasis_one (s : P.PrimSplit ρ) :
     (⟨1 * ρ.1.1, elemBasis s 1⟩ : Σ n, P.Ω n) = ρ.1 :=
   eq_self_of_isPurePrim_of_deg_eq (isPurePrim_elemBasis s 1) (Nat.one_mul ρ.1.1)
+
 @[simp, grind =] lemma sigma_compBasis_one (s : P.PrimSplit ρ) :
     (⟨1 * ρ.1.1, compBasis s 1⟩ : Σ n, P.Ω n) = ρ.1 := sigma_elemBasis_one s.swap
+
 lemma elemBasis_one (s : P.PrimSplit ρ) :
     elemBasis s 1 = P.castΩ (Nat.one_mul ρ.1.1).symm ρ.1.2 :=
   (eq_elemBasis_of_isPurePrim s
     (by rw [P.sigma_castΩ_eq ρ.1 (Nat.one_mul ρ.1.1)]; exact P.isPurePrim_self ρ)
     (by rw [P.sigma_castΩ_eq ρ.1 (Nat.one_mul ρ.1.1)]
         exact P.adj_ofBasis_eq_zero_of_lt (by dsimp; have := ρ.2.1; omega))).symm
+
 lemma compBasis_one (s : P.PrimSplit ρ) :
     compBasis s 1 = P.castΩ (Nat.one_mul ρ.1.1).symm ρ.1.2 :=
   elemBasis_one s.swap
+
 @[simp, grind =] lemma elemBasis_two (s : P.PrimSplit ρ) : elemBasis s 2 = s.α :=
   (exists_genChain s).choose_spec.1
+
 @[simp, grind =] lemma compBasis_two (s : P.PrimSplit ρ) : compBasis s 2 = s.β :=
   elemBasis_two s.swap
+
 @[simp, grind =] lemma elemGen_zero (s : P.PrimSplit ρ) : elemGen s 0 = 1 := by
   rw [elemGen_def, sigma_elemBasis_zero, ofBasis_unit]
+
 @[simp, grind =] lemma compGen_zero (s : P.PrimSplit ρ) : compGen s 0 = 1 := elemGen_zero s.swap
+
 @[simp, grind =] lemma elemGen_one (s : P.PrimSplit ρ) : elemGen s 1 = P.ofBasis ρ.1 := by
   rw [elemGen_def, sigma_elemBasis_one]
+
 @[simp, grind =] lemma compGen_one (s : P.PrimSplit ρ) : compGen s 1 = P.ofBasis ρ.1 :=
   elemGen_one s.swap
+
 lemma elemGen_two (s : P.PrimSplit ρ) : elemGen s 2 = P.ofBasis ⟨2 * ρ.1.1, s.α⟩ := by
   rw [elemGen_def, elemBasis_two]
+
 lemma compGen_two (s : P.PrimSplit ρ) : compGen s 2 = P.ofBasis ⟨2 * ρ.1.1, s.β⟩ := by
   rw [compGen_def, compBasis_two]
 

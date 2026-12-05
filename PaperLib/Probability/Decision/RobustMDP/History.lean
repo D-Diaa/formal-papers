@@ -48,29 +48,38 @@ variable {S A : Type*}
 finite state-action history `(Fin t → S × A) × S` at each stage `t : ℕ`. -/
 def IsHistPolicy [Fintype A] (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ) : Prop :=
   ∀ t h, IsProbDist (π t h)
+
 @[simp, grind =] lemma isHistPolicy_iff [Fintype A]
     {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ} :
     IsHistPolicy π ↔ ∀ t h, IsProbDist (π t h) := Iff.rfl
+
 /-- The set `Π_H` of all history-dependent randomized policies on `S` and finite `A`. -/
 def histPolicySet (S A : Type*) [Fintype A] :
     Set (∀ t : ℕ, (Fin t → S × A) × S → A → ℝ) := {π | IsHistPolicy π}
+
 lemma histPolicySet_def (S A : Type*) [Fintype A] :
     histPolicySet S A = {π | IsHistPolicy π} := rfl
+
 @[simp, grind =] lemma mem_histPolicySet_iff [Fintype A]
     {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ} :
     π ∈ histPolicySet S A ↔ IsHistPolicy π := Iff.rfl
+
 lemma IsHistPolicy.nonneg [Fintype A] {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
     (hπ : IsHistPolicy π) (t : ℕ) (h : (Fin t → S × A) × S) (a : A) : 0 ≤ π t h a :=
   (hπ t h).nonneg a
+
 lemma IsHistPolicy.sum_eq_one [Fintype A] {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
     (hπ : IsHistPolicy π) (t : ℕ) (h : (Fin t → S × A) × S) : ∑ a, π t h a = 1 :=
   (hπ t h).sum_eq_one
+
 lemma IsHistPolicy.le_one [Fintype A] {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
     (hπ : IsHistPolicy π) (t : ℕ) (h : (Fin t → S × A) × S) (a : A) : π t h a ≤ 1 :=
   (hπ t h).le_one a
+
 lemma IsHistPolicy.mem_Icc [Fintype A] {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
     (hπ : IsHistPolicy π) (t : ℕ) (h : (Fin t → S × A) × S) (a : A) :
     π t h a ∈ Set.Icc 0 1 := (hπ t h).mem_Icc a
+
 lemma IsHistPolicy.nonempty_action [Fintype A] {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
     (hπ : IsHistPolicy π) [Nonempty S] : Nonempty A :=
   let ⟨s⟩ := ‹Nonempty S›; (hπ 0 (Fin.elim0, s)).nonempty
@@ -79,31 +88,39 @@ lemma IsHistPolicy.nonempty_action [Fintype A] {π : ∀ t : ℕ, (Fin t → S �
 policies depending only on the current state `h.2`. -/
 def stationaryHistPolicy (π : S → A → ℝ) :
     ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ := fun _ h ↦ π h.2
+
 lemma stationaryHistPolicy_def (π : S → A → ℝ) :
     stationaryHistPolicy π = fun _ h ↦ π h.2 := rfl
+
 @[simp, grind =] lemma stationaryHistPolicy_apply (π : S → A → ℝ) (t : ℕ)
     (h : (Fin t → S × A) × S) (a : A) : stationaryHistPolicy π t h a = π h.2 a := rfl
+
 /-- Every stationary policy embeds into a valid history-dependent policy. -/
 theorem isHistPolicy_stationaryHistPolicy [Fintype A] {π : S → A → ℝ}
     (hπ : IsStationaryPolicy π) : IsHistPolicy (stationaryHistPolicy π) := fun _ h ↦ hπ h.2
+
 lemma isHistPolicy_stationaryHistPolicy_iff [Fintype A] {π : S → A → ℝ} :
     IsHistPolicy (stationaryHistPolicy π) ↔ IsStationaryPolicy π :=
   ⟨fun h s ↦ h 0 (Fin.elim0, s), isHistPolicy_stationaryHistPolicy⟩
+
 /-- The canonical embedding `stationaryHistPolicy` is injective. -/
 theorem stationaryHistPolicy_injective :
     Function.Injective (stationaryHistPolicy : (S → A → ℝ) → _) := by
   intro π₁ π₂ h; ext s a
   exact congr_fun (congr_fun (congr_fun h 0) (Fin.elim0, s)) a
+
 /-- On nonempty finite `A`, `histPolicySet S A` is nonempty. -/
 theorem nonempty_histPolicySet (S A : Type*) [Fintype A] [Nonempty A] :
     (histPolicySet S A).Nonempty :=
   ⟨stationaryHistPolicy uniformStationaryPolicy,
     isHistPolicy_stationaryHistPolicy (isStationaryPolicy_uniformStationaryPolicy S A)⟩
+
 /-- Positive witness on `Fin 2`: there exists a history-dependent policy on `Fin 2`. -/
 theorem exists_isHistPolicy_fin_two :
     ∃ π : ∀ t : ℕ, (Fin t → Fin 2 × Fin 2) × Fin 2 → Fin 2 → ℝ, IsHistPolicy π :=
   ⟨stationaryHistPolicy uniformStationaryPolicy,
     isHistPolicy_stationaryHistPolicy (isStationaryPolicy_uniformStationaryPolicy (Fin 2) (Fin 2))⟩
+
 /-- Negative witness on `Fin 2`: the zero map is not a history-dependent policy. -/
 theorem exists_not_isHistPolicy_fin_two :
     ∃ π : ∀ t : ℕ, (Fin t → Fin 2 × Fin 2) × Fin 2 → Fin 2 → ℝ, ¬ IsHistPolicy π :=
@@ -113,51 +130,66 @@ theorem exists_not_isHistPolicy_fin_two :
 at every stage `t : ℕ` and past state-action prefix `hbar : Fin t → S × A`. -/
 def IsHistAdversary (Ps : Set (S → A → S → ℝ))
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) : Prop := ∀ t hbar, P t hbar ∈ Ps
+
 @[simp, grind =] lemma isHistAdversary_iff {Ps : Set (S → A → S → ℝ)}
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ} :
     IsHistAdversary Ps P ↔ ∀ t hbar, P t hbar ∈ Ps := Iff.rfl
+
 lemma IsHistAdversary.subset {Ps Qs : Set (S → A → S → ℝ)}
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ}
     (hP : IsHistAdversary Ps P) (hsub : Ps ⊆ Qs) : IsHistAdversary Qs P :=
   fun t hbar ↦ hsub (hP t hbar)
+
 /-- The set `P_H` of all `Ps`-constrained history-dependent transition adversaries. -/
 def histAdversarySet (Ps : Set (S → A → S → ℝ)) :
     Set (∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) := {P | IsHistAdversary Ps P}
+
 lemma histAdversarySet_def (Ps : Set (S → A → S → ℝ)) :
     histAdversarySet Ps = {P | IsHistAdversary Ps P} := rfl
+
 @[simp, grind =] lemma mem_histAdversarySet_iff {Ps : Set (S → A → S → ℝ)}
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ} :
     P ∈ histAdversarySet Ps ↔ IsHistAdversary Ps P := Iff.rfl
+
 lemma histAdversarySet_mono {Ps Qs : Set (S → A → S → ℝ)} (hsub : Ps ⊆ Qs) :
     histAdversarySet Ps ⊆ histAdversarySet Qs := fun _ hP ↦ hP.subset hsub
+
 /-- Canonical embedding of a stationary transition kernel `P` as a constant adversary. -/
 def stationaryHistAdversary (P : S → A → S → ℝ) :
     ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ := fun _ _ ↦ P
+
 lemma stationaryHistAdversary_def (P : S → A → S → ℝ) :
     stationaryHistAdversary P = fun _ _ ↦ P := rfl
+
 @[simp, grind =] lemma stationaryHistAdversary_apply (P : S → A → S → ℝ) (t : ℕ)
     (hbar : Fin t → S × A) (s : S) (a : A) (s' : S) :
     stationaryHistAdversary P t hbar s a s' = P s a s' := rfl
+
 /-- Every stationary kernel in `Ps` embeds into a `Ps`-constrained history adversary. -/
 theorem isHistAdversary_stationaryHistAdversary {Ps : Set (S → A → S → ℝ)} {P : S → A → S → ℝ}
     (hP : P ∈ Ps) : IsHistAdversary Ps (stationaryHistAdversary P) := fun _ _ ↦ hP
+
 lemma isHistAdversary_stationaryHistAdversary_iff {Ps : Set (S → A → S → ℝ)}
     {P : S → A → S → ℝ} : IsHistAdversary Ps (stationaryHistAdversary P) ↔ P ∈ Ps :=
   ⟨fun h ↦ h 0 Fin.elim0, isHistAdversary_stationaryHistAdversary⟩
+
 /-- The canonical embedding `stationaryHistAdversary` is injective. -/
 theorem stationaryHistAdversary_injective :
     Function.Injective (stationaryHistAdversary : (S → A → S → ℝ) → _) := by
   intro P₁ P₂ h; exact congr_fun (congr_fun h 0) Fin.elim0
+
 /-- Whenever `Ps` is nonempty, `histAdversarySet Ps` is nonempty. -/
 theorem nonempty_histAdversarySet {Ps : Set (S → A → S → ℝ)} (hPs : Ps.Nonempty) :
     (histAdversarySet Ps).Nonempty :=
   let ⟨P, hP⟩ := hPs; ⟨stationaryHistAdversary P, isHistAdversary_stationaryHistAdversary hP⟩
+
 /-- Positive witness on `Fin 2`: `mdpKernelSet (Fin 2) (Fin 2)` admits a history adversary. -/
 theorem exists_isHistAdversary_fin_two :
     ∃ P : ∀ t : ℕ, (Fin t → Fin 2 × Fin 2) → Fin 2 → Fin 2 → Fin 2 → ℝ,
       IsHistAdversary (mdpKernelSet (Fin 2) (Fin 2)) P :=
   let ⟨P, hP⟩ := nonempty_mdpKernelSet (Fin 2) (Fin 2)
   ⟨stationaryHistAdversary P, isHistAdversary_stationaryHistAdversary hP⟩
+
 /-- Negative witness on `Fin 2`: the zero map is not an MDP-constrained history adversary. -/
 theorem exists_not_isHistAdversary_fin_two :
     ∃ P : ∀ t : ℕ, (Fin t → Fin 2 × Fin 2) → Fin 2 → Fin 2 → Fin 2 → ℝ,
@@ -181,21 +213,26 @@ noncomputable def rmdpTrajLaw (π : ∀ t : ℕ, (Fin t → S × A) × S → A �
       rmdpTrajLaw π P s t (Fin.init h.1, (h.1 (Fin.last t)).1) *
         π t (Fin.init h.1, (h.1 (Fin.last t)).1) (h.1 (Fin.last t)).2 *
         P t (Fin.init h.1) (h.1 (Fin.last t)).1 (h.1 (Fin.last t)).2 h.2
+
 lemma rmdpTrajLaw_zero_def (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (h : (Fin 0 → S × A) × S) :
     rmdpTrajLaw π P s 0 h = by classical exact if h.2 = s then 1 else 0 := rfl
+
 @[simp, grind =] lemma rmdpTrajLaw_zero [DecidableEq S]
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (h : (Fin 0 → S × A) × S) :
     rmdpTrajLaw π P s 0 h = if h.2 = s then 1 else 0 := by
   by_cases heq : h.2 = s <;> simp [rmdpTrajLaw_zero_def, heq]
+
 lemma rmdpTrajLaw_zero_self (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (hbar : Fin 0 → S × A) :
     rmdpTrajLaw π P s 0 (hbar, s) = 1 := by rw [rmdpTrajLaw_zero_def]; classical simp
+
 lemma rmdpTrajLaw_zero_of_ne (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) {s s' : S} (hne : s' ≠ s)
     (hbar : Fin 0 → S × A) : rmdpTrajLaw π P s 0 (hbar, s') = 0 := by
   rw [rmdpTrajLaw_zero_def]; classical simp [hne]
+
 @[simp, grind =] lemma rmdpTrajLaw_succ (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ)
     (h : (Fin (t + 1) → S × A) × S) :
@@ -210,14 +247,17 @@ noncomputable def rmdpTrajStepLaw (π : ∀ t : ℕ, (Fin t → S × A) × S →
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ)
     (h : (Fin t → S × A) × S) (a : A) (s' : S) : ℝ :=
   rmdpTrajLaw π P s t h * π t h a * P t h.1 h.2 a s'
+
 lemma rmdpTrajStepLaw_def (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ)
     (h : (Fin t → S × A) × S) (a : A) (s' : S) :
     rmdpTrajStepLaw π P s t h a s' = rmdpTrajLaw π P s t h * π t h a * P t h.1 h.2 a s' := rfl
+
 @[simp, grind =] lemma rmdpTrajStepLaw_apply (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ)
     (h : (Fin t → S × A) × S) (a : A) (s' : S) :
     rmdpTrajStepLaw π P s t h a s' = rmdpTrajLaw π P s t h * π t h a * P t h.1 h.2 a s' := rfl
+
 lemma rmdpTrajLaw_snoc (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ)
     (h : (Fin t → S × A) × S) (a : A) (s' : S) :
@@ -231,11 +271,13 @@ private def histSuccEquiv (S A : Type*) (t : ℕ) :
   invFun x := (Fin.snoc x.1.1 (x.1.2, x.2.1), x.2.2)
   left_inv h := Prod.ext (Fin.snoc_init_self h.1) rfl
   right_inv x := by rcases x with ⟨⟨hbar, s⟩, a, s'⟩; simp [Fin.init_snoc, Fin.snoc_last]
+
 private lemma sum_histSucc [Fintype S] [Fintype A] (t : ℕ) (F : (Fin (t + 1) → S × A) × S → ℝ) :
     ∑ h : (Fin (t + 1) → S × A) × S, F h =
       ∑ h : (Fin t → S × A) × S, ∑ a : A, ∑ s' : S, F (Fin.snoc h.1 (h.2, a), s') := by
   rw [← Equiv.sum_comp (histSuccEquiv S A t).symm, Fintype.sum_prod_type]
   exact sum_congr rfl fun h _ ↦ by rw [Fintype.sum_prod_type]; rfl
+
 private lemma abs_sum_probDist_mul_le {X : Type*} [Fintype X] {p f : X → ℝ}
     (hp : IsProbDist p) {C : ℝ} (hf : ∀ x, |f x| ≤ C) : |∑ x, p x * f x| ≤ C := by
   calc |∑ x, p x * f x| ≤ ∑ x, |p x * f x| := abs_sum_le_sum_abs _ _
@@ -253,6 +295,7 @@ lemma rmdpTrajLaw_nonneg [Fintype S] [Fintype A]
   | succ t ih =>
     rw [rmdpTrajLaw_succ]
     exact mul_nonneg (mul_nonneg (ih _) (hπ.nonneg t _ _)) ((hP t _).nonneg _ _ _)
+
 lemma rmdpTrajStepLaw_nonneg [Fintype S] [Fintype A]
     {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ} (hπ : IsHistPolicy π)
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ}
@@ -261,6 +304,7 @@ lemma rmdpTrajStepLaw_nonneg [Fintype S] [Fintype A]
   rw [rmdpTrajStepLaw_apply]
   exact mul_nonneg (mul_nonneg (rmdpTrajLaw_nonneg hπ hP s t h) (hπ.nonneg t h a))
     ((hP t h.1).nonneg h.2 a s')
+
 lemma sum_rmdpTrajStepLaw_eq [Fintype S] [Fintype A]
     {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ} (hπ : IsHistPolicy π)
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ}
@@ -331,12 +375,14 @@ noncomputable def rmdpStageExp [Fintype S] [Fintype A]
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ) : ℝ :=
   ∑ h, ∑ a, ∑ s', rmdpTrajStepLaw π P s t h a s' * g h a s'
+
 lemma rmdpStageExp_def [Fintype S] [Fintype A]
     (g : ∀ {t : ℕ}, (Fin t → S × A) × S → A → S → ℝ)
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ) :
     rmdpStageExp g π P s t =
       ∑ h, ∑ a, ∑ s', rmdpTrajStepLaw π P s t h a s' * g h a s' := rfl
+
 @[simp, grind =] lemma rmdpStageExp_apply [Fintype S] [Fintype A]
     (g : ∀ {t : ℕ}, (Fin t → S × A) × S → A → S → ℝ)
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
@@ -385,11 +431,13 @@ noncomputable def rmdpHistValue [Fintype S] [Fintype A] (r : S → A → S → �
   classical
   exact if h : IsHistPolicy π ∧ (∀ t hbar, IsMDPTransitionKernel (P t hbar)) ∧ 0 ≤ γ ∧ γ < 1
   then ∑' t : ℕ, γ ^ t * rmdpStageExp (fun h a s' ↦ r h.2 a s') π P s t else 0
+
 lemma rmdpHistValue_of_not [Fintype S] [Fintype A] (r : S → A → S → ℝ) (γ : ℝ)
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ)
     (h : ¬ (IsHistPolicy π ∧ (∀ t hbar, IsMDPTransitionKernel (P t hbar)) ∧ 0 ≤ γ ∧ γ < 1)) :
     rmdpHistValue r γ π P = 0 := funext fun _ ↦ dite_eq_right h
+
 /-- Within the valid regime, `rmdpHistValue` equals the discounted series of stage
 expectations. -/
 theorem rmdpHistValue_eq_tsum [Fintype S] [Fintype A] (r : S → A → S → ℝ) {γ : ℝ}
@@ -399,6 +447,7 @@ theorem rmdpHistValue_eq_tsum [Fintype S] [Fintype A] (r : S → A → S → ℝ
     rmdpHistValue r γ π P s =
       ∑' t : ℕ, γ ^ t * rmdpStageExp (fun h a s' ↦ r h.2 a s') π P s t :=
   dite_eq_left ⟨hπ, hP, hγ₀, hγ₁⟩
+
 /-- Finite-horizon partial sums converge to `rmdpHistValue r γ π P s`. -/
 theorem tendsto_sum_range_rmdpHistValue [Fintype S] [Fintype A] (r : S → A → S → ℝ) {γ : ℝ}
     (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ}
@@ -485,6 +534,7 @@ private lemma sum_rmdpTrajLaw_zero_mul (π : ∀ t : ℕ, (Fin t → S × A) × 
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (w : S → ℝ) :
     ∑ h : (Fin 0 → S × A) × S, rmdpTrajLaw π P s 0 h * w h.2 = w s := by
   classical rw [Fintype.sum_prod_type]; simp [rmdpTrajLaw_zero]
+
 private lemma rmdpStageExp_eq_sum_trajLaw (g : ∀ {t : ℕ}, (Fin t → S × A) × S → A → S → ℝ)
     (π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ)
     (P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ) (s : S) (t : ℕ) :
@@ -492,6 +542,7 @@ private lemma rmdpStageExp_eq_sum_trajLaw (g : ∀ {t : ℕ}, (Fin t → S × A)
       ∑ h, rmdpTrajLaw π P s t h * ∑ a, π t h a * ∑ s', P t h.1 h.2 a s' * g h a s' := by
   rw [rmdpStageExp_apply]; refine sum_congr rfl fun h _ ↦ ?_
   simp_rw [rmdpTrajStepLaw_apply, mul_assoc, ← Finset.mul_sum]
+
 private lemma rmdpStageExp_bellman_sub_eq (r : S → A → S → ℝ) (γ : ℝ) (w : S → ℝ)
     {π : ∀ t : ℕ, (Fin t → S × A) × S → A → ℝ} (hπ : IsHistPolicy π)
     {P : ∀ t : ℕ, (Fin t → S × A) → S → A → S → ℝ}

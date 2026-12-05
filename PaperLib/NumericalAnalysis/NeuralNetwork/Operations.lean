@@ -120,17 +120,23 @@ lemma affineANN_def {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → 
 
 @[simp, grind =] lemma inDim_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → ℝ) :
     (affineANN W B).inDim = n := rfl
+
 @[simp, grind =] lemma outDim_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → ℝ) :
     (affineANN W B).outDim = m := rfl
+
 @[simp, grind =] lemma length_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → ℝ) :
     (affineANN W B).length = 1 := rfl
+
 @[simp, grind =] lemma dims_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → ℝ) :
     (affineANN W B).dims = [n, m] := rfl
+
 @[simp, grind =] lemma paramCount_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ)
     (B : Fin m → ℝ) : (affineANN W B).paramCount = m * (n + 1) := rfl
+
 @[simp, grind =] lemma hasPosDims_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ)
     (B : Fin m → ℝ) : (affineANN W B).HasPosDims ↔ 0 < n ∧ 0 < m :=
   hasPosDims_single ⟨W, B⟩
+
 @[simp, grind =] lemma realize_affineANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (B : Fin m → ℝ)
     (a : ℝ → ℝ) (x : Fin n → ℝ) : (affineANN W B).realize a x = W.mulVec x + B := rfl
 
@@ -142,11 +148,16 @@ lemma vectorANN_def {n : ℕ} (B : Fin n → ℝ) :
     vectorANN B = affineANN (1 : Matrix (Fin n) (Fin n) ℝ) B := rfl
 
 @[simp, grind =] lemma inDim_vectorANN {n : ℕ} (B : Fin n → ℝ) : (vectorANN B).inDim = n := rfl
+
 @[simp, grind =] lemma outDim_vectorANN {n : ℕ} (B : Fin n → ℝ) : (vectorANN B).outDim = n := rfl
+
 @[simp, grind =] lemma length_vectorANN {n : ℕ} (B : Fin n → ℝ) : (vectorANN B).length = 1 := rfl
+
 @[simp, grind =] lemma dims_vectorANN {n : ℕ} (B : Fin n → ℝ) : (vectorANN B).dims = [n, n] := rfl
+
 @[simp, grind =] lemma paramCount_vectorANN {n : ℕ} (B : Fin n → ℝ) :
     (vectorANN B).paramCount = n * (n + 1) := rfl
+
 @[simp, grind =] lemma hasPosDims_vectorANN {n : ℕ} (B : Fin n → ℝ) :
     (vectorANN B).HasPosDims ↔ 0 < n := by simp [vectorANN]
 
@@ -218,14 +229,19 @@ lemma matrixANN_def {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
 
 @[simp, grind =] lemma inDim_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).inDim = n := rfl
+
 @[simp, grind =] lemma outDim_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).outDim = m := rfl
+
 @[simp, grind =] lemma length_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).length = 1 := rfl
+
 @[simp, grind =] lemma dims_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).dims = [n, m] := rfl
+
 @[simp, grind =] lemma paramCount_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).paramCount = m * (n + 1) := rfl
+
 @[simp, grind =] lemma hasPosDims_matrixANN {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) :
     (matrixANN W).HasPosDims ↔ 0 < n ∧ 0 < m := hasPosDims_affineANN W 0
 
@@ -267,7 +283,9 @@ lemma scalarMul_def (r : ℝ) (Φ : ANN) :
   rfl
 
 @[simp, grind =] lemma inDim_scalarMul (r : ℝ) (Φ : ANN) : (scalarMul r Φ).inDim = Φ.inDim := rfl
+
 @[simp, grind =] lemma outDim_scalarMul (r : ℝ) (Φ : ANN) : (scalarMul r Φ).outDim = Φ.outDim := rfl
+
 @[simp, grind =] lemma length_scalarMul (r : ℝ) (Φ : ANN) : (scalarMul r Φ).length = Φ.length := by
   rw [scalarMul_def, length_comp, length_matrixANN]; omega
 
@@ -279,8 +297,10 @@ lemma scalarMul_def (r : ℝ) (Φ : ANN) :
 
 @[simp, grind =] lemma dimAt_scalarMul (r : ℝ) (Φ : ANN) (k : ℕ) :
     (scalarMul r Φ).dimAt k = Φ.dimAt k := dimAt_eq_of_dims_eq (dims_scalarMul r Φ) k
+
 @[simp, grind =] lemma paramCount_scalarMul (r : ℝ) (Φ : ANN) :
     (scalarMul r Φ).paramCount = Φ.paramCount := paramCount_eq_of_dims_eq (dims_scalarMul r Φ)
+
 @[simp, grind =] lemma hasPosDims_scalarMul (r : ℝ) (Φ : ANN) :
     (scalarMul r Φ).HasPosDims ↔ Φ.HasPosDims := by
   rw [hasPosDims_def, dims_scalarMul, ← hasPosDims_def]
@@ -310,9 +330,13 @@ section ReLU
 def relu (x : ℝ) : ℝ := max x 0
 
 lemma relu_def (x : ℝ) : relu x = max x 0 := rfl
+
 @[simp, grind =] lemma relu_zero : relu 0 = 0 := max_self 0
+
 lemma relu_nonneg (x : ℝ) : 0 ≤ relu x := le_max_right x 0
+
 lemma relu_eq_self_of_nonneg {x : ℝ} (hx : 0 ≤ x) : relu x = x := max_eq_left hx
+
 lemma relu_eq_zero_of_nonpos {x : ℝ} (hx : x ≤ 0) : relu x = 0 := max_eq_right hx
 
 /-- Fundamental identity `relu x - relu (-x) = x` decomposing every real number into its
@@ -360,10 +384,15 @@ def idRelu₁ : ANN :=
   ANN.mk 1 1 (ANNChain.cons idRelu₁Layer₁ (ANNChain.single idRelu₁Layer₂))
 
 @[simp, grind =] lemma inDim_idRelu₁ : idRelu₁.inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_idRelu₁ : idRelu₁.outDim = 1 := rfl
+
 @[simp, grind =] lemma length_idRelu₁ : idRelu₁.length = 2 := rfl
+
 @[simp, grind =] lemma dims_idRelu₁ : idRelu₁.dims = [1, 2, 1] := rfl
+
 @[simp, grind =] lemma dimAt_idRelu₁_one : idRelu₁.dimAt 1 = 2 := rfl
+
 @[simp, grind =] lemma paramCount_idRelu₁ : idRelu₁.paramCount = 7 := rfl
 
 /-- Realization of `ANN.idRelu₁` under `relu` is the identity map on `Fin 1 → ℝ`. -/
@@ -390,7 +419,9 @@ lemma idRelu_def (d : ℕ) :
       (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) := rfl
 
 @[simp, grind =] lemma inDim_idRelu (d : ℕ) : (idRelu d).inDim = d := Nat.mul_one d
+
 @[simp, grind =] lemma outDim_idRelu (d : ℕ) : (idRelu d).outDim = d := Nat.mul_one d
+
 @[simp, grind =] lemma length_idRelu (d : ℕ) : (idRelu d).length = 2 :=
   length_parallelizeConstInOut (by decide : 1 ≤ 2) 1 1 _ _ _ _
 
@@ -470,8 +501,11 @@ and `k + 1` composes `idRelu d` with `idReluIter d k`). -/
 def idReluIter (d k : ℕ) : ANN := ANN.mk d d (idReluIterChain d k)
 
 @[simp, grind =] lemma inDim_idReluIter (d k : ℕ) : (idReluIter d k).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_idReluIter (d k : ℕ) : (idReluIter d k).outDim = d := rfl
+
 lemma idReluIter_zero (d : ℕ) : idReluIter d 0 = matrixANN (1 : Matrix (Fin d) (Fin d) ℝ) := rfl
+
 lemma idReluIter_succ (d k : ℕ) :
     idReluIter d (k + 1) =
       ANN.mk d d
@@ -623,9 +657,13 @@ def sumANN (m n : ℕ) : ANN :=
   matrixANN (sumMatrix m n)
 
 lemma sumANN_def (m n : ℕ) : sumANN m n = matrixANN (sumMatrix m n) := rfl
+
 @[simp, grind =] lemma inDim_sumANN (m n : ℕ) : (sumANN m n).inDim = n * m := rfl
+
 @[simp, grind =] lemma outDim_sumANN (m n : ℕ) : (sumANN m n).outDim = m := rfl
+
 @[simp, grind =] lemma length_sumANN (m n : ℕ) : (sumANN m n).length = 1 := rfl
+
 @[simp, grind =] lemma dims_sumANN (m n : ℕ) : (sumANN m n).dims = [n * m, m] := rfl
 
 /-- Realization of `ANN.sumANN m n`: sums the `n` blocks of its input vector. -/
@@ -658,9 +696,13 @@ def extensionANN (m n : ℕ) : ANN :=
   matrixANN (extensionMatrix m n)
 
 lemma extensionANN_def (m n : ℕ) : extensionANN m n = matrixANN (extensionMatrix m n) := rfl
+
 @[simp, grind =] lemma inDim_extensionANN (m n : ℕ) : (extensionANN m n).inDim = m := rfl
+
 @[simp, grind =] lemma outDim_extensionANN (m n : ℕ) : (extensionANN m n).outDim = n * m := rfl
+
 @[simp, grind =] lemma length_extensionANN (m n : ℕ) : (extensionANN m n).length = 1 := rfl
+
 @[simp, grind =] lemma dims_extensionANN (m n : ℕ) : (extensionANN m n).dims = [m, n * m] := rfl
 
 /-- Realization of `ANN.extensionANN m n`: replicates its input `n` times. -/
@@ -710,6 +752,7 @@ lemma sumSameLength_def :
 
 @[simp, grind =] lemma inDim_sumSameLength :
     (sumSameLength L m d Φ hL hin hout).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_sumSameLength :
     (sumSameLength L m d Φ hL hin hout).outDim = m := rfl
 
@@ -839,8 +882,10 @@ def linearCombSameLength (c : Fin n → ℝ) : ANN :=
 
 @[simp, grind =] lemma inDim_linearCombSameLength (c : Fin n → ℝ) :
     (linearCombSameLength L m d Φ hL hin hout c).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_linearCombSameLength (c : Fin n → ℝ) :
     (linearCombSameLength L m d Φ hL hin hout c).outDim = m := rfl
+
 @[simp, grind =] lemma length_linearCombSameLength (hpos : 1 ≤ L) (c : Fin n → ℝ) :
     (linearCombSameLength L m d Φ hL hin hout c).length = L :=
   length_sumSameLength L m d _ _ _ _ hpos
@@ -887,6 +932,7 @@ def linearCombRelu : ANN :=
 
 @[simp, grind =] lemma inDim_linearCombRelu :
     (linearCombRelu m d c Φ hin hout).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_linearCombRelu :
     (linearCombRelu m d c Φ hin hout).outDim = m := rfl
 

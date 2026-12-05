@@ -97,6 +97,7 @@ variable {R} {T T' : ℕ} {f g : ℕ → R}
 
 @[simp] theorem not_isQuasiPolynomialOfPeriod_zero (f : ℕ → R) :
     ¬ IsQuasiPolynomialOfPeriod R 0 f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
+
 @[simp] theorem not_eventuallyIsQuasiPolynomialOfPeriod_zero (f : ℕ → R) :
     ¬ EventuallyIsQuasiPolynomialOfPeriod R 0 f := fun ⟨h, _⟩ ↦ lt_irrefl 0 h
 
@@ -104,6 +105,7 @@ theorem isQuasiPolynomialOfPeriod_one_iff :
     IsQuasiPolynomialOfPeriod R 1 f ↔ ∃ P : R[X], ∀ n : ℕ, f n = P.eval (n : R) :=
   ⟨fun ⟨_, P, hP⟩ ↦ ⟨P ⟨0, zero_lt_one⟩, fun n ↦ by simpa [Nat.mod_one] using hP n⟩,
    fun ⟨P, hP⟩ ↦ ⟨zero_lt_one, fun _ ↦ P, hP⟩⟩
+
 theorem eventuallyIsQuasiPolynomialOfPeriod_one_iff :
     EventuallyIsQuasiPolynomialOfPeriod R 1 f ↔
       ∃ (N : ℕ) (P : R[X]), ∀ n : ℕ, N ≤ n → f n = P.eval (n : R) :=
@@ -111,14 +113,19 @@ theorem eventuallyIsQuasiPolynomialOfPeriod_one_iff :
    fun ⟨N, P, hP⟩ ↦ ⟨zero_lt_one, N, fun _ ↦ P, hP⟩⟩
 
 theorem IsQuasiPolynomialOfPeriod.pos (hf : IsQuasiPolynomialOfPeriod R T f) : 0 < T := hf.1
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.pos
     (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) : 0 < T := hf.1
+
 theorem IsQuasiPolynomialOfPeriod.isQuasiPolynomial
     (hf : IsQuasiPolynomialOfPeriod R T f) : IsQuasiPolynomial R f := ⟨T, hf⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.eventuallyIsQuasiPolynomial
     (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) : EventuallyIsQuasiPolynomial R f := ⟨T, hf⟩
+
 theorem IsQuasiPolynomialOfPeriod.eventually (hf : IsQuasiPolynomialOfPeriod R T f) :
     EventuallyIsQuasiPolynomialOfPeriod R T f := let ⟨hT, P, hP⟩ := hf; ⟨hT, 0, P, fun n _ ↦ hP n⟩
+
 theorem IsQuasiPolynomial.eventually (hf : IsQuasiPolynomial R f) :
     EventuallyIsQuasiPolynomial R f := let ⟨T, hT⟩ := hf; ⟨T, hT.eventually⟩
 
@@ -127,6 +134,7 @@ theorem IsQuasiPolynomialOfPeriod.of_dvd (hf : IsQuasiPolynomialOfPeriod R T f)
   let ⟨hT, P, hP⟩ := hf
   ⟨hT', fun r ↦ P ⟨r.val % T, Nat.mod_lt _ hT⟩, fun n ↦ by
     simpa [Nat.mod_mod_of_dvd n hdvd] using hP n⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.of_dvd
     (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) (hdvd : T ∣ T') (hT' : 0 < T') :
     EventuallyIsQuasiPolynomialOfPeriod R T' f :=
@@ -149,6 +157,7 @@ theorem EventuallyIsQuasiPolynomialOfPeriod.congr_eventually
     (hfg : ∀ n : ℕ, M ≤ n → f n = g n) : EventuallyIsQuasiPolynomialOfPeriod R T g :=
   let ⟨hT, N, P, hP⟩ := hf
   ⟨hT, max N M, P, fun n hn ↦ by rw [← hfg n (le_of_max_le_right hn), hP n (le_of_max_le_left hn)]⟩
+
 theorem EventuallyIsQuasiPolynomial.congr_eventually (hf : EventuallyIsQuasiPolynomial R f)
     {M : ℕ} (hfg : ∀ n : ℕ, M ≤ n → f n = g n) : EventuallyIsQuasiPolynomial R g :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.congr_eventually hfg⟩
@@ -156,16 +165,19 @@ theorem EventuallyIsQuasiPolynomial.congr_eventually (hf : EventuallyIsQuasiPoly
 theorem IsQuasiPolynomialOfPeriod.add (hf : IsQuasiPolynomialOfPeriod R T f)
     (hg : IsQuasiPolynomialOfPeriod R T g) : IsQuasiPolynomialOfPeriod R T (fun n ↦ f n + g n) :=
   let ⟨hT, P, hP⟩ := hf; let ⟨_, Q, hQ⟩ := hg; ⟨hT, fun r ↦ P r + Q r, fun n ↦ by simp [hP n, hQ n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.add (hf : EventuallyIsQuasiPolynomialOfPeriod R T f)
     (hg : EventuallyIsQuasiPolynomialOfPeriod R T g) :
     EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ f n + g n) :=
   let ⟨hT, N₁, P, hP⟩ := hf; let ⟨_, N₂, Q, hQ⟩ := hg
   ⟨hT, max N₁ N₂, fun r ↦ P r + Q r, fun n hn ↦ by
     simp [hP n (le_of_max_le_left hn), hQ n (le_of_max_le_right hn)]⟩
+
 theorem IsQuasiPolynomial.add (hf : IsQuasiPolynomial R f) (hg : IsQuasiPolynomial R g) :
     IsQuasiPolynomial R (fun n ↦ f n + g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
   ⟨T₁ * T₂, (h₁.of_dvd (dvd_mul_right _ _) hp).add (h₂.of_dvd (dvd_mul_left _ _) hp)⟩
+
 theorem EventuallyIsQuasiPolynomial.add (hf : EventuallyIsQuasiPolynomial R f)
     (hg : EventuallyIsQuasiPolynomial R g) : EventuallyIsQuasiPolynomial R (fun n ↦ f n + g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
@@ -180,30 +192,37 @@ theorem IsQuasiPolynomialOfPeriod.map {S : Type*} [Semiring S] (φ : R →+* S)
     (hf : IsQuasiPolynomialOfPeriod R T f) : IsQuasiPolynomialOfPeriod S T (fun n ↦ φ (f n)) :=
   let ⟨hT, P, hP⟩ := hf
   ⟨hT, fun r ↦ (P r).map φ, fun n ↦ by dsimp only; rw [hP n, map_eval_natCast]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.map {S : Type*} [Semiring S] (φ : R →+* S)
     (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) :
     EventuallyIsQuasiPolynomialOfPeriod S T (fun n ↦ φ (f n)) :=
   let ⟨hT, N, P, hP⟩ := hf
   ⟨hT, N, fun r ↦ (P r).map φ, fun n hn ↦ by dsimp only; rw [hP n hn, map_eval_natCast]⟩
+
 theorem IsQuasiPolynomial.map {S : Type*} [Semiring S] (φ : R →+* S)
     (hf : IsQuasiPolynomial R f) : IsQuasiPolynomial S (fun n ↦ φ (f n)) :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.map φ⟩
+
 theorem EventuallyIsQuasiPolynomial.map {S : Type*} [Semiring S] (φ : R →+* S)
     (hf : EventuallyIsQuasiPolynomial R f) : EventuallyIsQuasiPolynomial S (fun n ↦ φ (f n)) :=
   let ⟨T, hT⟩ := hf; ⟨T, hT.map φ⟩
 
 theorem minEventualQuasiPeriod_eq_zero_of_not (hf : ¬ EventuallyIsQuasiPolynomial R f) :
     minEventualQuasiPeriod R f = 0 := by classical simp [minEventualQuasiPeriod, hf]
+
 theorem minEventualQuasiPeriod_spec (hf : EventuallyIsQuasiPolynomial R f) :
     EventuallyIsQuasiPolynomialOfPeriod R (minEventualQuasiPeriod R f) f := by
   classical simpa [minEventualQuasiPeriod, hf] using Nat.find_spec hf
+
 theorem minEventualQuasiPeriod_le_of_period (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) :
     minEventualQuasiPeriod R f ≤ T := by
   classical
   have h : EventuallyIsQuasiPolynomial R f := ⟨T, hf⟩
   simpa [minEventualQuasiPeriod, h] using Nat.find_min' h hf
+
 theorem minEventualQuasiPeriod_pos (hf : EventuallyIsQuasiPolynomial R f) :
     0 < minEventualQuasiPeriod R f := (minEventualQuasiPeriod_spec hf).pos
+
 theorem minEventualQuasiPeriod_pos_iff :
     0 < minEventualQuasiPeriod R f ↔ EventuallyIsQuasiPolynomial R f :=
   ⟨fun hp ↦ by by_contra hn; exact hp.ne' (minEventualQuasiPeriod_eq_zero_of_not hn),
@@ -211,6 +230,7 @@ theorem minEventualQuasiPeriod_pos_iff :
 
 theorem eventuallyStableFrom_eq_zero_of_not (hf : ¬ EventuallyIsQuasiPolynomialOfPeriod R T f) :
     eventuallyStableFrom R T f = 0 := by classical simp [eventuallyStableFrom, hf]
+
 theorem eventuallyStableFrom_spec (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) :
     ∃ hT : 0 < T, ∃ P : Fin T → R[X], ∀ n : ℕ, eventuallyStableFrom R T f ≤ n →
       f n = (P ⟨n % T, Nat.mod_lt n hT⟩).eval (n : R) := by
@@ -218,6 +238,7 @@ theorem eventuallyStableFrom_spec (hf : EventuallyIsQuasiPolynomialOfPeriod R T 
   simpa [eventuallyStableFrom, hf] using Nat.find_spec
     (let ⟨hT, N, P, hP⟩ := hf; ⟨N, hT, P, hP⟩ : ∃ N, ∃ hT : 0 < T, ∃ P : Fin T → R[X],
       ∀ n : ℕ, N ≤ n → f n = (P ⟨n % T, Nat.mod_lt n hT⟩).eval (n : R))
+
 theorem eventuallyStableFrom_le {N : ℕ} (hT : 0 < T) (P : Fin T → R[X])
     (hP : ∀ n : ℕ, N ≤ n → f n = (P ⟨n % T, Nat.mod_lt n hT⟩).eval (n : R)) :
     eventuallyStableFrom R T f ≤ N := by
@@ -226,6 +247,7 @@ theorem eventuallyStableFrom_le {N : ℕ} (hT : 0 < T) (P : Fin T → R[X])
   simpa [eventuallyStableFrom, hf] using Nat.find_min'
     (⟨N, hT, P, hP⟩ : ∃ N', ∃ hT' : 0 < T, ∃ Q : Fin T → R[X],
       ∀ n : ℕ, N' ≤ n → f n = (Q ⟨n % T, Nat.mod_lt n hT'⟩).eval (n : R)) ⟨hT, P, hP⟩
+
 theorem eventuallyStableFrom_eq_zero_of_isQuasiPolynomialOfPeriod
     (hf : IsQuasiPolynomialOfPeriod R T f) : eventuallyStableFrom R T f = 0 :=
   let ⟨hT, P, hP⟩ := hf; Nat.eq_zero_of_le_zero (eventuallyStableFrom_le hT P fun n _ ↦ hP n)
@@ -237,29 +259,36 @@ variable {R : Type*} [CommSemiring R] {T : ℕ} {f g : ℕ → R}
 theorem IsQuasiPolynomialOfPeriod.mul (hf : IsQuasiPolynomialOfPeriod R T f)
     (hg : IsQuasiPolynomialOfPeriod R T g) : IsQuasiPolynomialOfPeriod R T (fun n ↦ f n * g n) :=
   let ⟨hT, P, hP⟩ := hf; let ⟨_, Q, hQ⟩ := hg; ⟨hT, fun r ↦ P r * Q r, fun n ↦ by simp [hP n, hQ n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.mul (hf : EventuallyIsQuasiPolynomialOfPeriod R T f)
     (hg : EventuallyIsQuasiPolynomialOfPeriod R T g) :
     EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ f n * g n) :=
   let ⟨hT, N₁, P, hP⟩ := hf; let ⟨_, N₂, Q, hQ⟩ := hg
   ⟨hT, max N₁ N₂, fun r ↦ P r * Q r, fun n hn ↦ by
     simp [hP n (le_of_max_le_left hn), hQ n (le_of_max_le_right hn)]⟩
+
 theorem IsQuasiPolynomialOfPeriod.smul (c : R) (hf : IsQuasiPolynomialOfPeriod R T f) :
     IsQuasiPolynomialOfPeriod R T (fun n ↦ c * f n) :=
   ((isQuasiPolynomialOfPeriod_const c).of_dvd (one_dvd T) hf.pos).mul hf
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.smul (c : R)
     (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) :
     EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ c * f n) :=
   ((isQuasiPolynomialOfPeriod_const c).eventually.of_dvd (one_dvd T) hf.pos).mul hf
+
 theorem IsQuasiPolynomial.mul (hf : IsQuasiPolynomial R f) (hg : IsQuasiPolynomial R g) :
     IsQuasiPolynomial R (fun n ↦ f n * g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
   ⟨T₁ * T₂, (h₁.of_dvd (dvd_mul_right _ _) hp).mul (h₂.of_dvd (dvd_mul_left _ _) hp)⟩
+
 theorem EventuallyIsQuasiPolynomial.mul (hf : EventuallyIsQuasiPolynomial R f)
     (hg : EventuallyIsQuasiPolynomial R g) : EventuallyIsQuasiPolynomial R (fun n ↦ f n * g n) :=
   let ⟨T₁, h₁⟩ := hf; let ⟨T₂, h₂⟩ := hg; have hp := Nat.mul_pos h₁.pos h₂.pos
   ⟨T₁ * T₂, (h₁.of_dvd (dvd_mul_right _ _) hp).mul (h₂.of_dvd (dvd_mul_left _ _) hp)⟩
+
 theorem IsQuasiPolynomial.smul (c : R) (hf : IsQuasiPolynomial R f) :
     IsQuasiPolynomial R (fun n ↦ c * f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.smul c⟩
+
 theorem EventuallyIsQuasiPolynomial.smul (c : R) (hf : EventuallyIsQuasiPolynomial R f) :
     EventuallyIsQuasiPolynomial R (fun n ↦ c * f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.smul c⟩
 
@@ -269,14 +298,17 @@ theorem IsQuasiPolynomialOfPeriod.shift (hf : IsQuasiPolynomialOfPeriod R T f) (
   ⟨hT, fun r ↦ (P ⟨(r.val + k) % T, Nat.mod_lt _ hT⟩).comp (X + C (k : R)), fun n ↦ by
     dsimp only; rw [eval_comp, eval_add, eval_X, eval_C, ← Nat.cast_add, hP (n + k)]
     congr 2; exact Fin.ext (by simp [Nat.add_mod])⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.shift (hf : EventuallyIsQuasiPolynomialOfPeriod R T f)
     (k : ℕ) : EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ f (n + k)) :=
   let ⟨hT, N, P, hP⟩ := hf
   ⟨hT, N, fun r ↦ (P ⟨(r.val + k) % T, Nat.mod_lt _ hT⟩).comp (X + C (k : R)), fun n hn ↦ by
     dsimp only; rw [eval_comp, eval_add, eval_X, eval_C, ← Nat.cast_add, hP (n + k) (by omega)]
     congr 2; exact Fin.ext (by simp [Nat.add_mod])⟩
+
 theorem IsQuasiPolynomial.shift (hf : IsQuasiPolynomial R f) (k : ℕ) :
     IsQuasiPolynomial R (fun n ↦ f (n + k)) := let ⟨T, hT⟩ := hf; ⟨T, hT.shift k⟩
+
 theorem EventuallyIsQuasiPolynomial.shift (hf : EventuallyIsQuasiPolynomial R f) (k : ℕ) :
     EventuallyIsQuasiPolynomial R (fun n ↦ f (n + k)) := let ⟨T, hT⟩ := hf; ⟨T, hT.shift k⟩
 end QuasiPolynomialAlg
@@ -287,22 +319,29 @@ variable {R : Type*} [Ring R] {T : ℕ} {f g : ℕ → R}
 theorem IsQuasiPolynomialOfPeriod.neg (hf : IsQuasiPolynomialOfPeriod R T f) :
     IsQuasiPolynomialOfPeriod R T (fun n ↦ -f n) :=
   let ⟨hT, P, hP⟩ := hf; ⟨hT, fun r ↦ -P r, fun n ↦ by simp [hP n]⟩
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.neg (hf : EventuallyIsQuasiPolynomialOfPeriod R T f) :
     EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ -f n) :=
   let ⟨hT, N, P, hP⟩ := hf; ⟨hT, N, fun r ↦ -P r, fun n hn ↦ by simp [hP n hn]⟩
+
 theorem IsQuasiPolynomialOfPeriod.sub (hf : IsQuasiPolynomialOfPeriod R T f)
     (hg : IsQuasiPolynomialOfPeriod R T g) : IsQuasiPolynomialOfPeriod R T (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem EventuallyIsQuasiPolynomialOfPeriod.sub (hf : EventuallyIsQuasiPolynomialOfPeriod R T f)
     (hg : EventuallyIsQuasiPolynomialOfPeriod R T g) :
     EventuallyIsQuasiPolynomialOfPeriod R T (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem IsQuasiPolynomial.neg (hf : IsQuasiPolynomial R f) :
     IsQuasiPolynomial R (fun n ↦ -f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.neg⟩
+
 theorem EventuallyIsQuasiPolynomial.neg (hf : EventuallyIsQuasiPolynomial R f) :
     EventuallyIsQuasiPolynomial R (fun n ↦ -f n) := let ⟨T, hT⟩ := hf; ⟨T, hT.neg⟩
+
 theorem IsQuasiPolynomial.sub (hf : IsQuasiPolynomial R f) (hg : IsQuasiPolynomial R g) :
     IsQuasiPolynomial R (fun n ↦ f n - g n) := by simpa [sub_eq_add_neg] using hf.add hg.neg
+
 theorem EventuallyIsQuasiPolynomial.sub (hf : EventuallyIsQuasiPolynomial R f)
     (hg : EventuallyIsQuasiPolynomial R g) : EventuallyIsQuasiPolynomial R (fun n ↦ f n - g n) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
@@ -512,14 +551,19 @@ theorem isRational_iff_exists_ne_zero {F : PowerSeries R} :
 
 theorem isRational_polynomial [Nontrivial R] (P : R[X]) : (P : PowerSeries R).IsRational :=
   ⟨P, 1, by simp, by simp⟩
+
 theorem isRational_zero [Nontrivial R] : (0 : PowerSeries R).IsRational := by
   simpa using isRational_polynomial (R := R) 0
+
 theorem isRational_one [Nontrivial R] : (1 : PowerSeries R).IsRational := by
   simpa using isRational_polynomial (R := R) 1
+
 theorem isRational_C [Nontrivial R] (c : R) : (PowerSeries.C c).IsRational := by
   simpa using isRational_polynomial (R := R) (Polynomial.C c)
+
 theorem isRational_X [Nontrivial R] : (PowerSeries.X : PowerSeries R).IsRational := by
   simpa using isRational_polynomial (R := R) Polynomial.X
+
 theorem IsRational.smul {F : PowerSeries R} (c : R) (hF : F.IsRational) : (c • F).IsRational :=
   let ⟨P, Q, hQ, hQF⟩ := hF
   ⟨c • P, Q, hQ, by
@@ -549,6 +593,7 @@ variable {R : Type*} [CommRing R]
 
 theorem IsRational.neg {F : PowerSeries R} (hF : F.IsRational) : (-F).IsRational :=
   let ⟨P, Q, hQ, hQF⟩ := hF; ⟨-P, Q, hQ, by rw [mul_neg, hQF, Polynomial.coe_neg]⟩
+
 theorem IsRational.sub [NoZeroDivisors R] {F G : PowerSeries R}
     (hF : F.IsRational) (hG : G.IsRational) : (F - G).IsRational := by
   simpa [sub_eq_add_neg] using hF.add hG.neg

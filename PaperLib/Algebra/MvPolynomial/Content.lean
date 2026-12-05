@@ -93,11 +93,14 @@ theorem contentIdeal_eq_span_range (p : MvPolynomial σ R) :
 
 @[simp, grind =] theorem contentIdeal_C (a : R) :
     (C a : MvPolynomial σ R).contentIdeal = Ideal.span {a} := by rw [C_apply, contentIdeal_monomial]
+
 @[simp, grind =] theorem contentIdeal_one : (1 : MvPolynomial σ R).contentIdeal = ⊤ := by
   rw [← C_1, contentIdeal_C, Ideal.span_singleton_one]
+
 @[simp, grind =] theorem contentIdeal_X_pow (i : σ) (n : ℕ) :
     (X i ^ n : MvPolynomial σ R).contentIdeal = ⊤ := by
   rw [X_pow_eq_monomial, contentIdeal_monomial, Ideal.span_singleton_one]
+
 @[simp, grind =] theorem contentIdeal_X (i : σ) : (X i : MvPolynomial σ R).contentIdeal = ⊤ := by
   simpa only [pow_one] using contentIdeal_X_pow (R := R) i 1
 
@@ -156,6 +159,7 @@ theorem contentIdeal_smul (a : R) (p : MvPolynomial σ R) :
 
 @[simp, grind =] theorem contentIdeal_X_mul (i : σ) (p : MvPolynomial σ R) :
     (X i * p).contentIdeal = p.contentIdeal := by simp [contentIdeal_def]
+
 @[simp, grind =] theorem contentIdeal_mul_X (p : MvPolynomial σ R) (i : σ) :
     (p * X i).contentIdeal = p.contentIdeal := by simp [contentIdeal_def]
 
@@ -275,6 +279,7 @@ theorem isPrimitive_of_dvd {p q : MvPolynomial σ R} (hp : p.IsPrimitive) (hq : 
 nonzero. -/
 theorem IsPrimitive.ne_zero [Nontrivial R] {p : MvPolynomial σ R} (hp : p.IsPrimitive) :
     p ≠ 0 := by rintro rfl; exact (hp 0 (dvd_zero (C 0))).ne_zero rfl
+
 @[simp] theorem not_isPrimitive_zero [Nontrivial R] : ¬ (0 : MvPolynomial σ R).IsPrimitive :=
   fun h ↦ h.ne_zero rfl
 
@@ -290,9 +295,11 @@ theorem IsPrimitive.ne_zero [Nontrivial R] {p : MvPolynomial σ R} (hp : p.IsPri
 
 @[simp, grind =] theorem isPrimitive_C_iff {r : R} :
     (C r : MvPolynomial σ R).IsPrimitive ↔ IsUnit r := by rw [C_apply, isPrimitive_monomial_iff]
+
 @[simp] theorem isPrimitive_X_pow (i : σ) (n : ℕ) :
     (X i ^ n : MvPolynomial σ R).IsPrimitive := by
   rw [X_pow_eq_monomial, isPrimitive_monomial_iff]; exact isUnit_one
+
 @[simp] theorem isPrimitive_X (i : σ) : (X i : MvPolynomial σ R).IsPrimitive := by
   simpa only [pow_one] using isPrimitive_X_pow (R := R) i 1
 
@@ -373,16 +380,21 @@ theorem normalize_content (p : MvPolynomial σ R) : normalize p.content = p.cont
   Finset.normalize_gcd
 
 @[simp, grind =] theorem content_zero : (0 : MvPolynomial σ R).content = 0 := by simp [content_def]
+
 @[simp, grind =] theorem content_monomial (m : σ →₀ ℕ) (a : R) :
     (monomial m a : MvPolynomial σ R).content = normalize a := by
   classical by_cases ha : a = 0 <;> simp [content_def, support_monomial, ha, coeff_monomial]
+
 @[simp, grind =] theorem content_C (a : R) : (C a : MvPolynomial σ R).content = normalize a := by
   rw [C_apply, content_monomial]
+
 @[simp, grind =] theorem content_one : (1 : MvPolynomial σ R).content = 1 := by
   rw [← C_1, content_C, normalize_one]
+
 @[simp, grind =] theorem content_X_pow (i : σ) (n : ℕ) :
     (X i ^ n : MvPolynomial σ R).content = 1 := by
   rw [X_pow_eq_monomial, content_monomial, normalize_one]
+
 @[simp, grind =] theorem content_X (i : σ) : (X i : MvPolynomial σ R).content = 1 := by
   simpa only [pow_one] using content_X_pow (R := R) i 1
 

@@ -58,10 +58,12 @@ def toOptionEquiv (α : Type*) : WithBot α ≃ Option α where
   invFun := fun x ↦ x.elim (⊥ : WithBot α) ((↑) : α → WithBot α)
   left_inv x := by cases x using WithBot.recBotCoe <;> rfl
   right_inv x := by cases x <;> rfl
+
 /-- Canonical measurable structure on `WithBot α` transported from `Option α`. -/
 scoped instance instMeasurableSpace {α : Type*} [MeasurableSpace α] :
     MeasurableSpace (WithBot α) :=
   MeasurableSpace.comap (toOptionEquiv α) inferInstance
+
 /-- Canonical measurable equivalence `WithBot α ≃ᵐ Option α`. -/
 def measurableEquivOption (α : Type*) [MeasurableSpace α] : WithBot α ≃ᵐ Option α where
   toEquiv := toOptionEquiv α
@@ -74,14 +76,17 @@ variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 /-- Coercion `α → WithBot α` is a measurable embedding. -/
 theorem measurableEmbedding_coe : MeasurableEmbedding ((↑) : α → WithBot α) :=
   (measurableEquivOption α).symm.measurableEmbedding.comp Option.measurableEmbedding_some
+
 /-- Coercion `α → WithBot α` is measurable. -/
 @[scoped fun_prop] theorem measurable_coe : Measurable ((↑) : α → WithBot α) :=
   measurableEmbedding_coe.measurable
+
 /-- The bottom singleton `{⊥}` is measurable in `WithBot α`. -/
 theorem measurableSet_bot : MeasurableSet ({⊥} : Set (WithBot α)) := by
   have hpre : ({⊥} : Set (WithBot α)) = (measurableEquivOption α) ⁻¹' {none} := by
     ext x; cases x using WithBot.recBotCoe <;> simp [measurableEquivOption, toOptionEquiv]
   rw [hpre]; exact (measurableEquivOption α).measurable Option.measurableSet_none
+
 /-- Eliminating `WithBot α` via `WithBot.recBotCoe` is measurable whenever the finite branch is. -/
 @[scoped fun_prop] theorem measurable_recBotCoe {y : β} {f : α → β} (hf : Measurable f) :
     Measurable (WithBot.recBotCoe (C := fun _ ↦ β) y f) := by
@@ -89,6 +94,7 @@ theorem measurableSet_bot : MeasurableSet ({⊥} : Set (WithBot α)) := by
       (fun x : Option α ↦ x.elim y f) ∘ measurableEquivOption α := by
     ext x; cases x using WithBot.recBotCoe <;> rfl
   rw [hcomp]; exact (Option.measurable_elim y hf).comp (measurableEquivOption α).measurable
+
 /-- Measurability of a function out of `WithBot α` reduces to its restriction on `α`. -/
 @[scoped simp] theorem measurable_iff {f : WithBot α → β} :
     Measurable f ↔ Measurable (fun x : α ↦ f (x : WithBot α)) :=
@@ -96,6 +102,7 @@ theorem measurableSet_bot : MeasurableSet ({⊥} : Set (WithBot α)) := by
     have heq : f = WithBot.recBotCoe (C := fun _ ↦ β) (f ⊥) (fun x : α ↦ f (x : WithBot α)) := by
       ext x; cases x using WithBot.recBotCoe <;> rfl
     rw [heq]; exact measurable_recBotCoe hf⟩
+
 /-- Singletons in `WithBot α` are measurable whenever singletons in `α` are. -/
 scoped instance instMeasurableSingletonClass [MeasurableSingletonClass α] :
     MeasurableSingletonClass (WithBot α) where
@@ -136,14 +143,19 @@ section ShiftsAndPositions
 /-- Subtree shift $(\theta_v \omega)(u) = \omega(v \mathbin{++} u)$ on BRW configurations. -/
 def brwShift (v : List ℕ) (ω : List ℕ → ℕ → WithBot ℝ) : List ℕ → ℕ → WithBot ℝ :=
   fun u ↦ ω (v ++ u)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwShift`. -/
 theorem brwShift_def (v : List ℕ) (ω : List ℕ → ℕ → WithBot ℝ) :
     brwShift v ω = fun u ↦ ω (v ++ u) := by rfl
+
 @[simp, grind =] theorem brwShift_apply (v : List ℕ) (ω : List ℕ → ℕ → WithBot ℝ) (u : List ℕ) :
     brwShift v ω u = ω (v ++ u) := by rfl
+
 @[simp, grind =] theorem brwShift_nil (ω : List ℕ → ℕ → WithBot ℝ) : brwShift [] ω = ω := by rfl
+
 @[simp, grind =] theorem brwShift_append (v w : List ℕ) (ω : List ℕ → ℕ → WithBot ℝ) :
     brwShift (v ++ w) ω = brwShift w (brwShift v ω) := by ext u i; simp [List.append_assoc]
+
 @[fun_prop] theorem measurable_brwShift (v : List ℕ) : Measurable (brwShift v) :=
   measurable_pi_iff.mpr fun u ↦ measurable_pi_apply (v ++ u)
 
@@ -152,11 +164,15 @@ $-\infty + x = -\infty$. -/
 def brwPos (ω : List ℕ → ℕ → WithBot ℝ) : List ℕ → WithBot ℝ
   | [] => 0
   | i :: u => ω [] i + brwPos (brwShift [i] ω) u
+
 @[simp, grind =] theorem brwPos_nil (ω : List ℕ → ℕ → WithBot ℝ) : brwPos ω [] = 0 := by rfl
+
 @[simp, grind =] theorem brwPos_cons (ω : List ℕ → ℕ → WithBot ℝ) (i : ℕ) (u : List ℕ) :
     brwPos ω (i :: u) = ω [] i + brwPos (brwShift [i] ω) u := by rfl
+
 @[grind =] theorem brwPos_singleton (ω : List ℕ → ℕ → WithBot ℝ) (i : ℕ) :
     brwPos ω [i] = ω [] i := by simp
+
 @[simp, grind =] theorem brwPos_append (ω : List ℕ → ℕ → WithBot ℝ) (v u : List ℕ) :
     brwPos ω (v ++ u) = brwPos ω v + brwPos (brwShift v ω) u := by
   induction v generalizing ω with
@@ -164,9 +180,11 @@ def brwPos (ω : List ℕ → ℕ → WithBot ℝ) : List ℕ → WithBot ℝ
   | cons i w ih =>
     simp only [List.cons_append, brwPos_cons, add_assoc]
     rw [ih (brwShift [i] ω), ← brwShift_append, List.singleton_append]
+
 @[grind =] theorem brwPos_concat (ω : List ℕ → ℕ → WithBot ℝ) (u : List ℕ) (i : ℕ) :
     brwPos ω (u ++ [i]) = brwPos ω u + ω u i := by
   rw [brwPos_append, brwPos_singleton, brwShift_apply, List.append_nil]
+
 @[fun_prop] theorem measurable_brwPos (u : List ℕ) : Measurable (fun ω ↦ brwPos ω u) := by
   induction u with
   | nil => simp [measurable_const]
@@ -183,8 +201,10 @@ def brwPosSeq (ω : List ℕ → ℕ → WithBot ℝ) : ∀ {n : ℕ}, (Fin n �
   | _ + 1, u => WithBot.recBotCoe (C := fun _ ↦ Option (Fin _ → ℝ)) none
       (fun x₀ ↦ (brwPosSeq (brwShift [u 0] ω) (Fin.tail u)).map
         (fun y ↦ Fin.cons x₀ (fun j ↦ x₀ + y j))) (ω [] (u 0))
+
 @[simp, grind =] theorem brwPosSeq_zero (ω : List ℕ → ℕ → WithBot ℝ) (u : Fin 0 → ℕ) :
     brwPosSeq ω u = some Fin.elim0 := by rfl
+
 theorem brwPosSeq_succ (ω : List ℕ → ℕ → WithBot ℝ) {n : ℕ} (u : Fin (n + 1) → ℕ) :
     brwPosSeq ω u = WithBot.recBotCoe (C := fun _ ↦ Option (Fin (n + 1) → ℝ)) none
       (fun x₀ ↦ (brwPosSeq (brwShift [u 0] ω) (Fin.tail u)).map
@@ -513,18 +533,22 @@ generation $n$. -/
 def brwMax (ω : List ℕ → ℕ → WithBot ℝ) (n : ℕ) : EReal :=
   ⨆ u : Fin n → ℕ, WithBot.recBotCoe (C := fun _ ↦ EReal) ⊥ ((↑) : ℝ → EReal)
     (brwPos ω (List.ofFn u))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwMax`. -/
 theorem brwMax_def (ω : List ℕ → ℕ → WithBot ℝ) (n : ℕ) :
     brwMax ω n = ⨆ u : Fin n → ℕ,
       WithBot.recBotCoe (C := fun _ ↦ EReal) ⊥ ((↑) : ℝ → EReal) (brwPos ω (List.ofFn u)) := by rfl
+
 @[simp, grind =] theorem brwMax_zero (ω : List ℕ → ℕ → WithBot ℝ) : brwMax ω 0 = 0 := by
   rw [brwMax_def, iSup_unique (α := EReal) (ι := Fin 0 → ℕ)]
   simp only [List.ofFn_zero, brwPos_nil, ← WithBot.coe_zero, WithBot.recBotCoe_coe, EReal.coe_zero]
+
 /-- $M_n(\omega) = -\infty$ iff no particle is alive at generation $n$. -/
 theorem brwMax_eq_bot_iff (ω : List ℕ → ℕ → WithBot ℝ) (n : ℕ) :
     brwMax ω n = ⊥ ↔ brwCountMeasure ω n Set.univ = 0 := by
   rw [brwMax_def, iSup_eq_bot, brwCountMeasure_apply ω n MeasurableSet.univ, tsum_eq_zero_iff]
   exact forall_congr' fun u ↦ by cases brwPos ω (List.ofFn u) using WithBot.recBotCoe <;> simp
+
 /-- If at least one generation-$n$ particle lies in $[a, \infty)$, then $a \le M_n(\omega)$. -/
 theorem le_brwMax_of_measure_Ici_ne_zero {ω : List ℕ → ℕ → WithBot ℝ} {n : ℕ} {a : ℝ}
     (h : brwCountMeasure ω n (Set.Ici a) ≠ 0) : (a : EReal) ≤ brwMax ω n := by
@@ -535,6 +559,7 @@ theorem le_brwMax_of_measure_Ici_ne_zero {ω : List ℕ → ℕ → WithBot ℝ}
   | coe x =>
     have hax : a ≤ x := by by_contra hlt; simp [hpos, hlt] at hu
     exact (EReal.coe_le_coe_iff.mpr hax).trans (le_iSup_of_le u (by simp [hpos]))
+
 /-- Strict inequality $a < M_n(\omega)$ implies positive counting mass on $(a, \infty)$. -/
 theorem measure_Ioi_ne_zero_of_lt_brwMax {ω : List ℕ → ℕ → WithBot ℝ} {n : ℕ} {a : ℝ}
     (h : (a : EReal) < brwMax ω n) : brwCountMeasure ω n (Set.Ioi a) ≠ 0 := by
@@ -545,6 +570,7 @@ theorem measure_Ioi_ne_zero_of_lt_brwMax {ω : List ℕ → ℕ → WithBot ℝ}
     simp only [hpos, WithBot.recBotCoe_coe, EReal.coe_lt_coe_iff] at hu
     rw [brwCountMeasure_apply ω n measurableSet_Ioi, ne_eq, tsum_eq_zero_iff]
     push Not; exact ⟨u, by simp [hpos, hu]⟩
+
 @[fun_prop] theorem measurable_brwMax (n : ℕ) :
     Measurable (fun ω : List ℕ → ℕ → WithBot ℝ ↦ brwMax ω n) :=
   Measurable.iSup fun u ↦ (WithBot.measurable_recBotCoe continuous_coe_real_ereal.measurable).comp
@@ -559,22 +585,27 @@ section ProductAndGWBridge
 /-- Homogeneous product BRW measure $\bigotimes_{u \in \mathrm{List}\;\mathbb{N}} \mu$. -/
 def brwMeasure (μ : Measure (ℕ → WithBot ℝ)) : Measure (List ℕ → ℕ → WithBot ℝ) :=
   Measure.infinitePi (fun _ : List ℕ ↦ μ)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwMeasure`. -/
 theorem brwMeasure_def (μ : Measure (ℕ → WithBot ℝ)) :
     brwMeasure μ = Measure.infinitePi (fun _ : List ℕ ↦ μ) := by rfl
+
 instance instIsProbabilityMeasureBrwMeasure (μ : Measure (ℕ → WithBot ℝ))
     [IsProbabilityMeasure μ] : IsProbabilityMeasure (brwMeasure μ) := by
   rw [brwMeasure_def]; infer_instance
+
 /-- Coordinate evaluation $\omega \mapsto \omega(u)$ preserves
 `PaperLib.ProbabilityTheory.brwMeasure`. -/
 theorem measurePreserving_eval_brwMeasure (μ : Measure (ℕ → WithBot ℝ)) [IsProbabilityMeasure μ]
     (u : List ℕ) : MeasurePreserving (fun ω : List ℕ → ℕ → WithBot ℝ ↦ ω u) (brwMeasure μ) μ :=
   measurePreserving_eval_infinitePi (fun _ : List ℕ ↦ μ) u
+
 /-- Coordinate evaluations under `PaperLib.ProbabilityTheory.brwMeasure` are mutually
 independent. -/
 theorem iIndepFun_eval_brwMeasure (μ : Measure (ℕ → WithBot ℝ)) [IsProbabilityMeasure μ] :
     iIndepFun (fun u (ω : List ℕ → ℕ → WithBot ℝ) ↦ ω u) (brwMeasure μ) :=
   iIndepFun_infinitePi (P := fun _ : List ℕ ↦ μ) (X := fun _ z ↦ z) (fun _ ↦ measurable_id)
+
 /-- Subtree shift invariance of `PaperLib.ProbabilityTheory.brwMeasure`. -/
 theorem measurePreserving_brwShift (μ : Measure (ℕ → WithBot ℝ)) [IsProbabilityMeasure μ]
     (v : List ℕ) : MeasurePreserving (brwShift v) (brwMeasure μ) (brwMeasure μ) where
@@ -583,6 +614,7 @@ theorem measurePreserving_brwShift (μ : Measure (ℕ → WithBot ℝ)) [IsProba
     rw [show brwShift v = fun ω u ↦ ω (v ++ u) from rfl, brwMeasure_def]
     exact Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : List ℕ ↦ μ)
       (f := fun u ↦ v ++ u) (fun _ _ h ↦ List.append_cancel_left h)
+
 @[simp, grind =] theorem brwMeasure_map_brwShift (μ : Measure (ℕ → WithBot ℝ))
     [IsProbabilityMeasure μ] (v : List ℕ) : (brwMeasure μ).map (brwShift v) = brwMeasure μ :=
   (measurePreserving_brwShift μ v).map_eq
@@ -873,13 +905,16 @@ section IntensityAndLaplace
 /-- Offspring intensity measure $\Lambda_\mu(A) = \int \mathrm{brwOffspringMeasure}\;z\;A\,
 \mathrm{d}\mu(z)$ on $\mathbb{R}$. -/
 def brwIntensity (μ : Measure (ℕ → WithBot ℝ)) : Measure ℝ := μ.bind brwOffspringMeasure
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwIntensity`. -/
 theorem brwIntensity_def (μ : Measure (ℕ → WithBot ℝ)) :
     brwIntensity μ = μ.bind brwOffspringMeasure := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.brwIntensity` on measurable sets. -/
 theorem brwIntensity_apply (μ : Measure (ℕ → WithBot ℝ)) {A : Set ℝ} (hA : MeasurableSet A) :
     brwIntensity μ A = ∫⁻ z, brwOffspringMeasure z A ∂μ :=
   Measure.bind_apply hA measurable_brwOffspringMeasure.aemeasurable
+
 /-- Lebesgue integration against `PaperLib.ProbabilityTheory.brwIntensity`. -/
 theorem lintegral_brwIntensity (μ : Measure (ℕ → WithBot ℝ)) {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂(brwIntensity μ) = ∫⁻ z, ∫⁻ x, f x ∂(brwOffspringMeasure z) ∂μ :=
@@ -949,17 +984,21 @@ theorem offspringMean_brwOffspringCountLaw_eq (μ : Measure (ℕ → WithBot ℝ
 \mathrm{d}\Lambda_\mu(x) \in [0, \infty]$. -/
 def brwLaplace (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (Real.exp (θ * x)) ∂(brwIntensity μ)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwLaplace`. -/
 theorem brwLaplace_def (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
     brwLaplace μ θ = ∫⁻ x, ENNReal.ofReal (Real.exp (θ * x)) ∂(brwIntensity μ) := by rfl
+
 /-- Expectation form of `PaperLib.ProbabilityTheory.brwLaplace` directly against $\mu$. -/
 theorem brwLaplace_eq_lintegral (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
     brwLaplace μ θ = ∫⁻ z, ∑' k : ℕ, WithBot.recBotCoe (C := fun _ ↦ ℝ≥0∞) 0
         (fun x ↦ ENNReal.ofReal (Real.exp (θ * x))) (z k) ∂μ := by
   rw [brwLaplace_def, lintegral_brwIntensity μ ((measurable_const_mul θ).exp.ennreal_ofReal)]
   exact lintegral_congr fun z ↦ lintegral_brwOffspringMeasure z _
+
 @[simp, grind =] theorem brwLaplace_zero (μ : Measure (ℕ → WithBot ℝ)) :
     brwLaplace μ 0 = brwIntensity μ Set.univ := by simp [brwLaplace_def]
+
 /-- `PaperLib.ProbabilityTheory.brwLaplace` $\mu\;\theta > 0$ iff $\Lambda_\mu \ne 0$. -/
 theorem brwLaplace_pos_iff (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
     0 < brwLaplace μ θ ↔ brwIntensity μ ≠ 0 := by
@@ -974,12 +1013,15 @@ theorem brwLaplace_pos_iff (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
 +\infty]$ (`EReal`). -/
 def brwLogLaplace (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) : EReal :=
   ENNReal.log (brwLaplace μ θ)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.brwLogLaplace`. -/
 theorem brwLogLaplace_def (μ : Measure (ℕ → WithBot ℝ)) (θ : ℝ) :
     brwLogLaplace μ θ = ENNReal.log (brwLaplace μ θ) := by rfl
+
 @[simp, grind =] theorem brwLogLaplace_zero (μ : Measure (ℕ → WithBot ℝ)) :
     brwLogLaplace μ 0 = ENNReal.log (brwIntensity μ Set.univ) := by
   rw [brwLogLaplace_def, brwLaplace_zero]
+
 /-- Real coercion form of `PaperLib.ProbabilityTheory.brwLogLaplace` when
 $0 < \Lambda_\mu^{\mathrm{Lap}}(\theta) < \infty$. -/
 theorem brwLogLaplace_eq_coe {μ : Measure (ℕ → WithBot ℝ)} {θ : ℝ}

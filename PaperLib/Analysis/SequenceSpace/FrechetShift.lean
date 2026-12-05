@@ -103,6 +103,7 @@ noncomputable def IsFrechetSpace.continuousLinearEquivOfBijective [IsFrechetSpac
 @[simp, grind =] theorem IsFrechetSpace.continuousLinearEquivOfBijective_apply
     [IsFrechetSpace 𝕜 E] [IsFrechetSpace 𝕜 F] (T : E →L[𝕜] F) (hT : Function.Bijective T) (x : E) :
     IsFrechetSpace.continuousLinearEquivOfBijective T hT x = T x := (rfl)
+
 @[simp, grind =] theorem IsFrechetSpace.continuousLinearEquivOfBijective_toContinuousLinearMap
     [IsFrechetSpace 𝕜 E] [IsFrechetSpace 𝕜 F] (T : E →L[𝕜] F) (hT : Function.Bijective T) :
     (IsFrechetSpace.continuousLinearEquivOfBijective T hT : E →L[𝕜] F) = T := by
@@ -834,23 +835,31 @@ variable {𝕜 J E : Type*} {v : J → 𝕜}
 
 /-- Zero element of `DiagRescale 𝕜 J E v`, lifted from `E`. -/
 instance instZero [Zero E] : Zero (DiagRescale 𝕜 J E v) := ⟨⟨0⟩⟩
+
 /-- Addition on `DiagRescale 𝕜 J E v`, lifted from `E`. -/
 instance instAdd [Add E] : Add (DiagRescale 𝕜 J E v) := ⟨fun x y ↦ ⟨x.toTarget + y.toTarget⟩⟩
+
 /-- Negation on `DiagRescale 𝕜 J E v`, lifted from `E`. -/
 instance instNeg [Neg E] : Neg (DiagRescale 𝕜 J E v) := ⟨fun x ↦ ⟨-x.toTarget⟩⟩
+
 /-- Subtraction on `DiagRescale 𝕜 J E v`, lifted from `E`. -/
 instance instSub [Sub E] : Sub (DiagRescale 𝕜 J E v) := ⟨fun x y ↦ ⟨x.toTarget - y.toTarget⟩⟩
+
 /-- Scalar multiplication on `DiagRescale 𝕜 J E v`, lifted from `E`. -/
 instance instSMul {R : Type*} [SMul R E] : SMul R (DiagRescale 𝕜 J E v) :=
   ⟨fun c x ↦ ⟨c • x.toTarget⟩⟩
 
 @[simp, grind =] theorem toTarget_zero [Zero E] : (0 : DiagRescale 𝕜 J E v).toTarget = 0 := (rfl)
+
 @[simp, grind =] theorem toTarget_add [Add E] (x y : DiagRescale 𝕜 J E v) :
     (x + y).toTarget = x.toTarget + y.toTarget := (rfl)
+
 @[simp, grind =] theorem toTarget_neg [Neg E] (x : DiagRescale 𝕜 J E v) :
     (-x).toTarget = -x.toTarget := (rfl)
+
 @[simp, grind =] theorem toTarget_sub [Sub E] (x y : DiagRescale 𝕜 J E v) :
     (x - y).toTarget = x.toTarget - y.toTarget := (rfl)
+
 @[simp, grind =] theorem toTarget_smul {R : Type*} [SMul R E] (c : R) (x : DiagRescale 𝕜 J E v) :
     (c • x).toTarget = c • x.toTarget := (rfl)
 
@@ -858,10 +867,12 @@ instance instSMul {R : Type*} [SMul R E] : SMul R (DiagRescale 𝕜 J E v) :=
 instance instAddCommGroup [AddCommGroup E] : AddCommGroup (DiagRescale 𝕜 J E v) :=
   Function.Injective.addCommGroup DiagRescale.toTarget (fun _ _ h ↦ DiagRescale.ext h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `𝕜`-module structure on `DiagRescale 𝕜 J E v`, transferred from `E`. -/
 instance instModule [Semiring 𝕜] [AddCommGroup E] [Module 𝕜 E] : Module 𝕜 (DiagRescale 𝕜 J E v) :=
   Function.Injective.module 𝕜 ⟨⟨DiagRescale.toTarget, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ h ↦ DiagRescale.ext h) (fun _ _ ↦ rfl)
+
 /-- Uniform structure on `DiagRescale 𝕜 J E v`, pulled back along `toTarget`. -/
 instance instUniformSpace [UniformSpace E] : UniformSpace (DiagRescale 𝕜 J E v) :=
   UniformSpace.comap DiagRescale.toTarget inferInstance
@@ -869,6 +880,7 @@ instance instUniformSpace [UniformSpace E] : UniformSpace (DiagRescale 𝕜 J E 
 /-- `DiagRescale.toTarget` is uniformly inducing onto `E`. -/
 theorem isUniformInducing_toTarget [UniformSpace E] :
     IsUniformInducing (DiagRescale.toTarget : DiagRescale 𝕜 J E v → E) := ⟨rfl⟩
+
 /-- `DiagRescale.toTarget` is a uniform embedding into `E`. -/
 theorem isUniformEmbedding_toTarget [UniformSpace E] :
     IsUniformEmbedding (DiagRescale.toTarget : DiagRescale 𝕜 J E v → E) :=
@@ -878,9 +890,11 @@ theorem isUniformEmbedding_toTarget [UniformSpace E] :
 instance instIsUniformAddGroup [AddCommGroup E] [UniformSpace E] [IsUniformAddGroup E] :
     IsUniformAddGroup (DiagRescale 𝕜 J E v) :=
   IsUniformAddGroup.comap (⟨⟨DiagRescale.toTarget, rfl⟩, fun _ _ ↦ rfl⟩ : DiagRescale 𝕜 J E v →+ E)
+
 /-- `DiagRescale 𝕜 J E v` inherits the Hausdorff property (`T2Space`) from `E`. -/
 instance instT2Space [UniformSpace E] [T2Space E] : T2Space (DiagRescale 𝕜 J E v) :=
   isUniformEmbedding_toTarget.isEmbedding.t2Space
+
 /-- `DiagRescale 𝕜 J E v` inherits completeness (`CompleteSpace`) from `E`. -/
 instance instCompleteSpace [UniformSpace E] [CompleteSpace E] :
     CompleteSpace (DiagRescale 𝕜 J E v) := by
@@ -888,6 +902,7 @@ instance instCompleteSpace [UniformSpace E] [CompleteSpace E] :
     show Set.range (DiagRescale.toTarget : DiagRescale 𝕜 J E v → E) = Set.univ from
       Set.eq_univ_of_forall fun y ↦ ⟨⟨y⟩, rfl⟩]
   exact isComplete_univ
+
 /-- `DiagRescale 𝕜 J E v` inherits nontriviality (`Nontrivial`) from `E`. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (DiagRescale 𝕜 J E v) :=
   let ⟨x, y, hxy⟩ := exists_pair_ne E; ⟨⟨x⟩, ⟨y⟩, fun h ↦ hxy (congrArg DiagRescale.toTarget h)⟩
@@ -909,6 +924,7 @@ def diagRescaleEquiv (v : J → 𝕜) : DiagRescale 𝕜 J E v ≃L[𝕜] E wher
 
 @[simp, grind =] theorem diagRescaleEquiv_apply (v : J → 𝕜) (y : DiagRescale 𝕜 J E v) :
     diagRescaleEquiv v y = y.toTarget := (rfl)
+
 @[simp, grind =] theorem diagRescaleEquiv_symm_apply (v : J → 𝕜) (x : E) :
     (diagRescaleEquiv (J := J) v).symm x = ⟨x⟩ := (rfl)
 

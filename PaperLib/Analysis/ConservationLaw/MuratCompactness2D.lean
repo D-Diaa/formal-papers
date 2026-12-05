@@ -67,8 +67,11 @@ open scoped BesselPotentialSpace BoundedContinuousFunction ComplexConjugate Cont
 open TauCeti TemperedDistribution TopologicalSpace
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : E2 := EuclideanSpace.single 0 1
+
 private abbrev e1 : E2 := EuclideanSpace.single 1 1
+
 private abbrev p4 : ℝ≥0 := 4
 
 local instance : Fact ((1 : ℝ≥0∞) ≤ ((4 : ℝ≥0) : ℝ≥0∞)) := ⟨by norm_num⟩

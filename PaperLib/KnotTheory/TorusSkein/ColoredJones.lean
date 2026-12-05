@@ -68,6 +68,7 @@ normalization `pair emptyLink 1 = 1` and boundary-pushing balance
 def KnotSkeinPairing (M_K : Type*) [AddCommGroup M_K] [Module R M_K]
     [Module (TorusSkein R q)ᵐᵒᵖ M_K] : Type _ :=
   { x : M_K × (M_K →ₗ[R] Polynomial R →ₗ[R] R) // IsKnotSkeinPairing R q x.1 x.2 }
+
 /-- Definitional subtype expansion of `KnotSkeinPairing R q M_K`. -/
 theorem knotSkeinPairing_def (M_K : Type*) [AddCommGroup M_K] [Module R M_K]
     [Module (TorusSkein R q)ᵐᵒᵖ M_K] :
@@ -96,10 +97,12 @@ def emptyLink (K : KnotSkeinPairing R q M_K) : M_K := K.1.1
 
 /-- Underlying `R`-bilinear pairing $\langle -, - \rangle_K : M_K \to R[y] \to R$. -/
 def pair (K : KnotSkeinPairing R q M_K) : M_K →ₗ[R] Polynomial R →ₗ[R] R := K.1.2
+
 @[simp, grind =] theorem mk_emptyLink (e : M_K) (B : M_K →ₗ[R] Polynomial R →ₗ[R] R)
     (h1 : B e 1 = 1)
     (hb : ∀ a : TorusSkein R q, B (MulOpposite.op a • e) 1 = B e (MulOpposite.op a • 1)) :
     (mk e B h1 hb).emptyLink = e := rfl
+
 @[simp, grind =] theorem mk_pair (e : M_K) (B : M_K →ₗ[R] Polynomial R →ₗ[R] R)
     (h1 : B e 1 = 1)
     (hb : ∀ a : TorusSkein R q, B (MulOpposite.op a • e) 1 = B e (MulOpposite.op a • 1)) :
@@ -126,6 +129,7 @@ theorem pair_balance (K : KnotSkeinPairing R q M_K) (a : TorusSkein R q) :
 \langle \varnothing_K, S_{n-1}(y) \rangle_K \in R$ (`n : ℤ`). -/
 noncomputable def coloredJones (K : KnotSkeinPairing R q M_K) (n : ℤ) : R :=
   K.pair K.emptyLink (Polynomial.Chebyshev.S R (n - 1))
+
 /-- Definitional formula for the Kirby–Melvin colored Jones invariant `coloredJones`. -/
 theorem coloredJones_def (K : KnotSkeinPairing R q M_K) (n : ℤ) :
     K.coloredJones n = K.pair K.emptyLink (Polynomial.Chebyshev.S R (n - 1)) := rfl
@@ -170,8 +174,10 @@ noncomputable def rescale (K : KnotSkeinPairing R q M_K) (u : Rˣ) : KnotSkeinPa
         LinearMap.smul_apply, LinearMap.smul_apply, ← smul_comm (u : R) (MulOpposite.op a),
         map_smul K.pair (u : R), map_smul K.pair (u : R), LinearMap.smul_apply,
         LinearMap.smul_apply, K.pair_balance a])
+
 @[simp, grind =] theorem rescale_emptyLink (K : KnotSkeinPairing R q M_K) (u : Rˣ) :
     (K.rescale u).emptyLink = u • K.emptyLink := rfl
+
 @[simp, grind =] theorem rescale_pair (K : KnotSkeinPairing R q M_K) (u : Rˣ) :
     (K.rescale u).pair = u⁻¹ • K.pair := rfl
 
@@ -200,6 +206,7 @@ noncomputable def unknotPairMap : LaurentSkeinModule R →ₗ[R] Polynomial R �
     (fun c m p ↦ by rw [map_smul, AlgHom.map_smul_of_tower, smul_eq_mul, smul_eq_mul, mul_assoc])
     (fun m p₁ p₂ ↦ by rw [map_add, mul_add])
     (fun c m p ↦ by rw [AlgHom.map_smul_of_tower, smul_eq_mul, smul_eq_mul, mul_left_comm])
+
 @[simp, grind =] theorem unknotPairMap_apply (m : LaurentSkeinModule R) (p : Polynomial R) :
     unknotPairMap R q m p =
       Polynomial.aeval (-(((q ^ 2 : Rˣ) : R) + ((q ^ (-2 : ℤ) : Rˣ) : R))) (laurentRetract R m) *
@@ -213,7 +220,9 @@ noncomputable def unknotPairing : KnotSkeinPairing R q (LaurentSkeinModule R) :=
     (fun a ↦ by
       rw [unknotPairMap_apply, unknotPairMap_apply, laurentRetract_deltaY, map_one, one_mul,
         mul_one, op_smul_polynomial_def, solidTorusAct_def, laurentEmbed_one])
+
 @[simp, grind =] theorem unknotPairing_emptyLink : (unknotPairing R q).emptyLink = deltaY R := rfl
+
 @[simp, grind =] theorem unknotPairing_pair : (unknotPairing R q).pair = unknotPairMap R q := rfl
 
 /-- Colored Jones invariant of the $0$-framed unknot:
@@ -317,10 +326,12 @@ integer framing offset `w : ℤ`. -/
 noncomputable def laurentFramingScale (w : ℤ) :
     LaurentSkeinModule R →ₗ[R] LaurentSkeinModule R :=
   Finsupp.linearCombination R fun k : ℤ ↦ ((-q) ^ (w * (k ^ 2 - 1)) : Rˣ) • basisY R k
+
 /-- Definitional formula for the diagonal framing scaling map `laurentFramingScale`. -/
 theorem laurentFramingScale_def (w : ℤ) :
     laurentFramingScale R q w =
       Finsupp.linearCombination R fun k : ℤ ↦ ((-q) ^ (w * (k ^ 2 - 1)) : Rˣ) • basisY R k := rfl
+
 @[simp, grind =] theorem laurentFramingScale_basisY (w k : ℤ) :
     laurentFramingScale R q w (basisY R k) = ((-q) ^ (w * (k ^ 2 - 1)) : Rˣ) • basisY R k := by
   rw [laurentFramingScale_def, basisY_def, Finsupp.linearCombination_single, one_smul, ← basisY_def]
@@ -329,6 +340,7 @@ theorem laurentFramingScale_def (w : ℤ) :
 `laurentFramingScale R q w` via `laurentEmbed R q` and `laurentRetract R`. -/
 noncomputable def framingTwist (w : ℤ) : Polynomial R →ₗ[R] Polynomial R :=
   laurentRetract R ∘ₗ laurentFramingScale R q w ∘ₗ laurentEmbed R q
+
 /-- Definitional factorization of the framing twist operator `framingTwist`. -/
 theorem framingTwist_def (w : ℤ) :
     framingTwist R q w = laurentRetract R ∘ₗ laurentFramingScale R q w ∘ₗ laurentEmbed R q := rfl
@@ -367,9 +379,11 @@ theorem framingTwist_comp (w₁ w₂ : ℤ) :
 $u \mapsto (r, s)_T$. -/
 noncomputable def curveEvalAlgHom (r s : ℤ) : Polynomial R →ₐ[R] TorusSkein R q :=
   Polynomial.aeval (TorusSkein.curve R q r s)
+
 /-- Definitional formula identifying `curveEvalAlgHom` with `Polynomial.aeval`. -/
 theorem curveEvalAlgHom_def (r s : ℤ) :
     curveEvalAlgHom R q r s = Polynomial.aeval (TorusSkein.curve R q r s) := rfl
+
 @[simp, grind =] theorem curveEvalAlgHom_X (r s : ℤ) :
     curveEvalAlgHom R q r s X = TorusSkein.curve R q r s := by simp [curveEvalAlgHom]
 
@@ -377,6 +391,7 @@ theorem curveEvalAlgHom_def (r s : ℤ) :
 $f \mapsto 1 \cdot \mathrm{ev}_{(r,s)_T}(f)$. -/
 noncomputable def algCablingOp (r s : ℤ) : Polynomial R →ₗ[R] Polynomial R :=
   laurentRetract R ∘ₗ (laurentRightAct R q).flip (deltaY R) ∘ₗ (curveEvalAlgHom R q r s).toLinearMap
+
 /-- Evaluation formula for the algebraic cabling operator `algCablingOp`. -/
 theorem algCablingOp_def (r s : ℤ) (f : Polynomial R) :
     algCablingOp R q r s f = MulOpposite.op (curveEvalAlgHom R q r s f) • (1 : Polynomial R) := by
@@ -386,6 +401,7 @@ theorem algCablingOp_def (r s : ℤ) (f : Polynomial R) :
 $f \mapsto 1 \cdot \mathrm{ev}_{(r,s)_T}(\tau_{q, r s}(f))$. -/
 noncomputable def topCablingOp (r s : ℤ) : Polynomial R →ₗ[R] Polynomial R :=
   algCablingOp R q r s ∘ₗ framingTwist R q (r * s)
+
 /-- Evaluation formula for the topological cabling operator `topCablingOp`. -/
 theorem topCablingOp_def (r s : ℤ) (f : Polynomial R) :
     topCablingOp R q r s f =
@@ -452,9 +468,11 @@ private theorem laurentRightAct_aeval_chebyshev_S (r s : ℤ) (n : ℕ) :
 appearing in Morton's cabling formula (`n : ℕ`). -/
 def cablingIndexSet (n : ℕ) : Finset ℤ :=
   (Finset.range n).image fun i : ℕ ↦ 2 * (i : ℤ) - ((n : ℤ) - 1)
+
 /-- Definitional image formula for the Morton cabling index set `cablingIndexSet`. -/
 theorem cablingIndexSet_def (n : ℕ) :
     cablingIndexSet n = (Finset.range n).image fun i : ℕ ↦ 2 * (i : ℤ) - ((n : ℤ) - 1) := rfl
+
 @[simp, grind =]
 theorem sum_cablingIndexSet {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℤ → M) :
     ∑ k ∈ cablingIndexSet n, f k = ∑ i ∈ Finset.range n, f (2 * (i : ℤ) - ((n : ℤ) - 1)) := by
@@ -514,6 +532,7 @@ $J_n(K^{\mathrm{top}}_{r,s}; q) =
 noncomputable def cabledColoredJones {M_K : Type*} [AddCommGroup M_K] [Module R M_K]
     [Module (TorusSkein R q)ᵐᵒᵖ M_K] (K : KnotSkeinPairing R q M_K) (r s : ℤ) (n : ℕ) : R :=
   K.pair K.emptyLink (topCablingOp R q r s (Polynomial.Chebyshev.S R ((n : ℤ) - 1)))
+
 /-- Definitional formula for the topological cabled colored Jones invariant. -/
 theorem cabledColoredJones_def {M_K : Type*} [AddCommGroup M_K] [Module R M_K]
     [Module (TorusSkein R q)ᵐᵒᵖ M_K] (K : KnotSkeinPairing R q M_K) (r s : ℤ) (n : ℕ) :

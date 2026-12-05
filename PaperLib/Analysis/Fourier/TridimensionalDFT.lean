@@ -174,17 +174,20 @@ noncomputable def tensor3DIndexEquiv : Fin (N₁ * N₂ * N₃) ≃ ZMod N₁ ×
   finProdFinEquiv.symm.trans ((Equiv.prodCongr finProdFinEquiv.symm (Equiv.refl (Fin N₃))).trans
     ((Equiv.prodAssoc (Fin N₁) (Fin N₂) (Fin N₃)).trans (Equiv.prodCongr (ZMod.finEquiv N₁).toEquiv
       (Equiv.prodCongr (ZMod.finEquiv N₂).toEquiv (ZMod.finEquiv N₃).toEquiv))))
+
 /-- Function-level definitional formula for `ZMod.tensor3DIndexEquiv`. -/
 theorem tensor3DIndexEquiv_def :
     (tensor3DIndexEquiv N₁ N₂ N₃ : Fin (N₁ * N₂ * N₃) → ZMod N₁ × ZMod N₂ × ZMod N₃) =
       fun k ↦ (((k.divNat.divNat : ℕ) : ZMod N₁), ((k.divNat.modNat : ℕ) : ZMod N₂),
         ((k.modNat : ℕ) : ZMod N₃)) := by ext k <;> simp [tensor3DIndexEquiv, ZMod.finEquiv_apply]
+
 /-- Pointwise inverse evaluation formula for `ZMod.tensor3DIndexEquiv`. -/
 @[simp, grind =]
 theorem tensor3DIndexEquiv_symm_apply (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     (tensor3DIndexEquiv N₁ N₂ N₃).symm q =
       finProdFinEquiv (finProdFinEquiv ((ZMod.finEquiv N₁).symm q.1,
         (ZMod.finEquiv N₂).symm q.2.1), (ZMod.finEquiv N₃).symm q.2.2) := by rfl
+
 /-- Natural-number index formula for `(ZMod.tensor3DIndexEquiv N₁ N₂ N₃).symm`. -/
 theorem tensor3DIndexEquiv_symm_apply_val (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     ((tensor3DIndexEquiv N₁ N₂ N₃).symm q : ℕ) = q.2.2.val + N₃ * (q.2.1.val + N₂ * q.1.val) := by
@@ -199,29 +202,35 @@ noncomputable def tensor3DEquiv (E : Type*) [AddCommGroup E] [Module ℂ E] :
   map_add' _ _ := rfl; map_smul' _ _ := rfl
   left_inv x := by ext k; dsimp only; rw [Equiv.symm_apply_apply]
   right_inv X := by ext q; dsimp only; rw [Equiv.apply_symm_apply]
+
 /-- Function-level definitional formula for `ZMod.tensor3DEquiv`. -/
 theorem tensor3DEquiv_def (E : Type*) [AddCommGroup E] [Module ℂ E] (x : Fin (N₁ * N₂ * N₃) → E) :
     tensor3DEquiv N₁ N₂ N₃ E x = fun q ↦ x ((tensor3DIndexEquiv N₁ N₂ N₃).symm q) := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.tensor3DEquiv`. -/
 @[simp, grind =]
 theorem tensor3DEquiv_apply (E : Type*) [AddCommGroup E] [Module ℂ E]
     (x : Fin (N₁ * N₂ * N₃) → E) (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     tensor3DEquiv N₁ N₂ N₃ E x q = x ((tensor3DIndexEquiv N₁ N₂ N₃).symm q) := by rfl
+
 /-- Function-level definitional formula for `(ZMod.tensor3DEquiv).symm`. -/
 theorem tensor3DEquiv_symm_def (E : Type*) [AddCommGroup E] [Module ℂ E]
     (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     (tensor3DEquiv N₁ N₂ N₃ E).symm X = fun k ↦ X (tensor3DIndexEquiv N₁ N₂ N₃ k) := by rfl
+
 /-- Pointwise inverse evaluation formula for `(ZMod.tensor3DEquiv).symm`. -/
 @[simp, grind =]
 theorem tensor3DEquiv_symm_apply (E : Type*) [AddCommGroup E] [Module ℂ E]
     (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) (k : Fin (N₁ * N₂ * N₃)) :
     (tensor3DEquiv N₁ N₂ N₃ E).symm X k = X (tensor3DIndexEquiv N₁ N₂ N₃ k) := by rfl
+
 /-- $\ell^2$ energy preservation for `ZMod.tensor3DEquiv`. -/
 theorem sum_norm_sq_tensor3DEquiv {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (x : Fin (N₁ * N₂ * N₃) → E) :
     ∑ q : ZMod N₁ × ZMod N₂ × ZMod N₃, ‖tensor3DEquiv N₁ N₂ N₃ E x q‖ ^ 2 =
       ∑ k : Fin (N₁ * N₂ * N₃), ‖x k‖ ^ 2 :=
   Fintype.sum_equiv (tensor3DIndexEquiv N₁ N₂ N₃).symm _ _ fun _ ↦ rfl
+
 /-- $\ell^2$ energy preservation for `(ZMod.tensor3DEquiv).symm`. -/
 theorem sum_norm_sq_tensor3DEquiv_symm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
@@ -312,33 +321,40 @@ noncomputable def dft3D :
       ext p; simp_rw [aux_invDFT3D_eq_dft_symm_dft2D_symm Y p.1 p.2]
       exact congrFun (dft.apply_symm_apply _) k₃
     rw [hinner]; exact congrFun (dft2D.apply_symm_apply _) (k₁, k₂)
+
 /-- Function-level definitional formula for `ZMod.dft3D`. -/
 theorem dft3D_def (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     dft3D X = fun q ↦ ∑ p : ZMod N₁ × ZMod N₂ × ZMod N₃, (stdAddChar (-(p.1 * q.1)) *
       stdAddChar (-(p.2.1 * q.2.1)) * stdAddChar (-(p.2.2 * q.2.2))) • X p := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.dft3D`. -/
 @[simp, grind =]
 theorem dft3D_apply (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     dft3D X q = ∑ p : ZMod N₁ × ZMod N₂ × ZMod N₃, (stdAddChar (-(p.1 * q.1)) *
       stdAddChar (-(p.2.1 * q.2.1)) * stdAddChar (-(p.2.2 * q.2.2))) • X p := by rfl
+
 /-- Function-level definitional formula for `ZMod.dft3D.symm`. -/
 theorem dft3D_symm_def (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     dft3D.symm Y = fun p ↦ ((N₁ * N₂ * N₃ : ℕ) : ℂ)⁻¹ • ∑ q : ZMod N₁ × ZMod N₂ × ZMod N₃,
       (stdAddChar (p.1 * q.1) * stdAddChar (p.2.1 * q.2.1) *
         stdAddChar (p.2.2 * q.2.2)) • Y q := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.dft3D.symm`. -/
 @[simp, grind =]
 theorem dft3D_symm_apply (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) (p : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     dft3D.symm Y p = ((N₁ * N₂ * N₃ : ℕ) : ℂ)⁻¹ • ∑ q : ZMod N₁ × ZMod N₂ × ZMod N₃,
       (stdAddChar (p.1 * q.1) * stdAddChar (p.2.1 * q.2.1) *
         stdAddChar (p.2.2 * q.2.2)) • Y q := by rfl
+
 /-- Separable factorization of `ZMod.dft3D` into `ZMod.dft2D` and `ZMod.dft`. -/
 theorem dft3D_eq_dft2D_dft (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E)
     (k₁ : ZMod N₁) (k₂ : ZMod N₂) (k₃ : ZMod N₃) : dft3D X (k₁, k₂, k₃) =
       dft2D (fun p : ZMod N₁ × ZMod N₂ ↦ 𝓕 (fun n₃ ↦ X (p.1, p.2, n₃)) k₃) (k₁, k₂) :=
   aux_dft3D_eq_dft2D_dft X k₁ k₂ k₃
+
 /-- The 3D DFT of the zero array vanishes identically. -/
 theorem dft3D_zero : dft3D (0 : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) = 0 := dft3D.map_zero
+
 /-- Evaluation of `ZMod.dft3D` at the zero frequency sums all array entries. -/
 theorem dft3D_apply_zero (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     dft3D X 0 = ∑ p : ZMod N₁ × ZMod N₂ × ZMod N₃, X p := by simp [dft3D_apply]
@@ -352,10 +368,12 @@ theorem dft3D_real_neg (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → ℝ) (q : ZM
   rw [smul_eq_mul, smul_eq_mul, star_mul', star_mul', star_mul', star_stdAddChar_aux,
     star_stdAddChar_aux, star_stdAddChar_aux, Complex.star_def, Complex.conj_ofReal]
   simp [mul_neg, neg_neg]
+
 /-- Conjugate symmetry of `ZMod.dft3D` for integer-valued 3D arrays. -/
 theorem dft3D_intCast_neg (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → ℤ) (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     dft3D (fun p ↦ (X p : ℂ)) (-q) = star (dft3D (fun p ↦ (X p : ℂ)) q) := by
   simpa only [Complex.ofReal_intCast] using dft3D_real_neg (fun p ↦ (X p : ℝ)) q
+
 /-- Exact 3D Parseval–Plancherel identity for `ZMod.dft3D` on any complex inner product space. -/
 theorem sum_norm_dft3D_sq_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
@@ -397,38 +415,46 @@ private lemma sqrt_mul_three_ne_zero : (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : �
 noncomputable def unitaryDFT3D :
     (ZMod N₁ × ZMod N₂ × ZMod N₃ → E) →ₗ[ℂ] (ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :=
   (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ)⁻¹ • dft3D.toLinearMap
+
 /-- Function-level definitional formula for `ZMod.unitaryDFT3D`. -/
 theorem unitaryDFT3D_def (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     unitaryDFT3D X = (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ)⁻¹ • dft3D X := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.unitaryDFT3D`. -/
 @[simp, grind =]
 theorem unitaryDFT3D_apply (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) (q : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     unitaryDFT3D X q = (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ)⁻¹ • dft3D X q := by rfl
+
 /-- The unitary inverse 3D DFT on `E`, given by
 $(N_1 N_2 N_3)^{1/2} \mathcal{F}_{\mathrm{3D}}^{-1}$. -/
 noncomputable def unitaryIDFT3D :
     (ZMod N₁ × ZMod N₂ × ZMod N₃ → E) →ₗ[ℂ] (ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :=
   (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ) • dft3D.symm.toLinearMap
+
 /-- Function-level definitional formula for `ZMod.unitaryIDFT3D`. -/
 theorem unitaryIDFT3D_def (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     unitaryIDFT3D Y = (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ) • dft3D.symm Y := by rfl
+
 /-- Pointwise evaluation formula for `ZMod.unitaryIDFT3D`. -/
 @[simp, grind =]
 theorem unitaryIDFT3D_apply (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ →
     E) (p : ZMod N₁ × ZMod N₂ × ZMod N₃) :
     unitaryIDFT3D Y p = (Real.sqrt (N₁ * N₂ * N₃ : ℝ) : ℂ) • dft3D.symm Y p := by rfl
+
 /-- `ZMod.unitaryIDFT3D` is a left inverse of `ZMod.unitaryDFT3D`. -/
 @[simp]
 theorem unitaryIDFT3D_unitaryDFT3D (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     unitaryIDFT3D (unitaryDFT3D X) = X := by
   rw [unitaryIDFT3D_def, unitaryDFT3D_def, dft3D.symm.map_smul, smul_smul,
     mul_inv_cancel₀ sqrt_mul_three_ne_zero, one_smul, dft3D.symm_apply_apply]
+
 /-- `ZMod.unitaryIDFT3D` is a right inverse of `ZMod.unitaryDFT3D`. -/
 @[simp]
 theorem unitaryDFT3D_unitaryIDFT3D (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     unitaryDFT3D (unitaryIDFT3D Y) = Y := by
   rw [unitaryDFT3D_def, unitaryIDFT3D_def, dft3D.map_smul, smul_smul,
     inv_mul_cancel₀ sqrt_mul_three_ne_zero, one_smul, dft3D.apply_symm_apply]
+
 /-- Exact Parseval $\ell^2$ energy preservation for `ZMod.unitaryDFT3D`. -/
 theorem sum_norm_unitaryDFT3D_sq_eq (X : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     ∑ q : ZMod N₁ × ZMod N₂ × ZMod N₃, ‖unitaryDFT3D X q‖ ^ 2 =
@@ -439,6 +465,7 @@ theorem sum_norm_unitaryDFT3D_sq_eq (X : ZMod N₁ × ZMod N₂ × ZMod N₃ →
     rw [unitaryDFT3D_apply, norm_smul, mul_pow, norm_inv, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (Real.sqrt_nonneg _), inv_pow, Real.sq_sqrt hnonneg],
     ← Finset.mul_sum, sum_norm_dft3D_sq_eq, inv_mul_cancel_left₀ hne]
+
 /-- Exact Parseval $\ell^2$ energy preservation for `ZMod.unitaryIDFT3D`. -/
 theorem sum_norm_unitaryIDFT3D_sq_eq (Y : ZMod N₁ × ZMod N₂ × ZMod N₃ → E) :
     ∑ p : ZMod N₁ × ZMod N₂ × ZMod N₃, ‖unitaryIDFT3D Y p‖ ^ 2 =

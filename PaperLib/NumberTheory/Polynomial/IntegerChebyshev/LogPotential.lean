@@ -144,6 +144,7 @@ noncomputable def posLogNorm (u : ℝ) : ℝ≥0∞ := ENNReal.ofReal (max 0 (Re
 theorem posLogNorm_def (u : ℝ) : posLogNorm u = ENNReal.ofReal (max 0 (Real.log u)) := by rfl
 
 @[simp, grind =] theorem posLogNorm_zero : posLogNorm 0 = 0 := by simp [posLogNorm]
+
 @[simp, grind =] theorem posLogNorm_one : posLogNorm 1 = 0 := by simp [posLogNorm]
 
 /-- Nonnegative negative part $\log^- u \in [0, \infty]$ of the logarithm, taking $+\infty$ for
@@ -155,6 +156,7 @@ theorem negLogNorm_def (u : ℝ) :
     negLogNorm u = if u ≤ 0 then ⊤ else ENNReal.ofReal (max 0 (-Real.log u)) := by rfl
 
 @[simp, grind =] theorem negLogNorm_zero : negLogNorm 0 = ⊤ := by simp [negLogNorm]
+
 @[simp, grind =] theorem negLogNorm_one : negLogNorm 1 = 0 := by simp [negLogNorm]
 
 private lemma posLogNorm_eq_ofReal_log (u : ℝ) : posLogNorm u = ENNReal.ofReal (Real.log u) := by

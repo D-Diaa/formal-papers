@@ -44,42 +44,53 @@ variable {A : Type*} [Fintype A]
 noncomputable def natPow (M : Matrix A A ℕ) : ℕ → Matrix A A ℕ
   | 0 => by classical exact 1
   | n + 1 => natPow M n * M
+
 /-- Zeroth power `M.natPow 0` equals the identity matrix. -/
 @[simp] theorem natPow_zero (M : Matrix A A ℕ) : M.natPow 0 = by classical exact 1 := rfl
+
 /-- Successor recurrence `M.natPow (n + 1) = M.natPow n * M`. -/
 @[simp] theorem natPow_succ (M : Matrix A A ℕ) (n : ℕ) : M.natPow (n + 1) = M.natPow n * M := rfl
+
 /-- When `[DecidableEq A]` is available, `Matrix.natPow M n` coincides with `M ^ n`. -/
 @[simp] theorem natPow_eq_pow [DecidableEq A] (M : Matrix A A ℕ) (n : ℕ) : M.natPow n = M ^ n := by
   induction n with
   | zero => ext i j; simp [natPow, Matrix.one_apply]
   | succ n ih => rw [natPow_succ, ih, pow_succ]
+
 /-- Left-multiplication recurrence `M.natPow (n + 1) = M * M.natPow n`. -/
 theorem natPow_succ' (M : Matrix A A ℕ) (n : ℕ) : M.natPow (n + 1) = M * M.natPow n := by
   classical rw [natPow_eq_pow, natPow_eq_pow, pow_succ']
 
 /-- A square `ℕ`-matrix `M` is **irreducible** if `∀ a b, ∃ k ≥ 1, 0 < (M.natPow k) a b`. -/
 def IsIrreducibleNat (M : Matrix A A ℕ) : Prop := ∀ a b : A, ∃ k ≥ 1, 0 < (M.natPow k) a b
+
 /-- Definitional expansion of `Matrix.IsIrreducibleNat`. -/
 theorem isIrreducibleNat_def (M : Matrix A A ℕ) :
     M.IsIrreducibleNat = ∀ a b : A, ∃ k ≥ 1, 0 < (M.natPow k) a b := rfl
+
 /-- Characterization of `Matrix.IsIrreducibleNat` via positive entries of `M.natPow k`. -/
 @[simp, grind =] theorem isIrreducibleNat_iff {M : Matrix A A ℕ} :
     M.IsIrreducibleNat ↔ ∀ a b : A, ∃ k ≥ 1, 0 < (M.natPow k) a b := Iff.rfl
+
 /-- Characterization of `Matrix.IsIrreducibleNat` in terms of `M ^ k` under `[DecidableEq A]`. -/
 theorem isIrreducibleNat_iff_pow [DecidableEq A] {M : Matrix A A ℕ} :
     M.IsIrreducibleNat ↔ ∀ a b : A, ∃ k ≥ 1, 0 < (M ^ k) a b := by simp [IsIrreducibleNat]
 
 /-- A square `ℕ`-matrix `M` is **primitive** if `∃ K ≥ 1, ∀ a b, 0 < (M.natPow K) a b`. -/
 def IsPrimitiveNat (M : Matrix A A ℕ) : Prop := ∃ K ≥ 1, ∀ a b : A, 0 < (M.natPow K) a b
+
 /-- Definitional expansion of `Matrix.IsPrimitiveNat`. -/
 theorem isPrimitiveNat_def (M : Matrix A A ℕ) :
     M.IsPrimitiveNat = ∃ K ≥ 1, ∀ a b : A, 0 < (M.natPow K) a b := rfl
+
 /-- Characterization of `Matrix.IsPrimitiveNat` via a uniformly positive power `M.natPow K`. -/
 @[simp, grind =] theorem isPrimitiveNat_iff {M : Matrix A A ℕ} :
     M.IsPrimitiveNat ↔ ∃ K ≥ 1, ∀ a b : A, 0 < (M.natPow K) a b := Iff.rfl
+
 /-- Characterization of `Matrix.IsPrimitiveNat` in terms of `M ^ K` under `[DecidableEq A]`. -/
 theorem isPrimitiveNat_iff_pow [DecidableEq A] {M : Matrix A A ℕ} :
     M.IsPrimitiveNat ↔ ∃ K ≥ 1, ∀ a b : A, 0 < (M ^ K) a b := by simp [IsPrimitiveNat]
+
 /-- Every primitive `ℕ`-matrix is irreducible. -/
 theorem IsPrimitiveNat.isIrreducibleNat {M : Matrix A A ℕ} (hM : M.IsPrimitiveNat) :
     M.IsIrreducibleNat := fun a b ↦ let ⟨K, hK, hpos⟩ := hM; ⟨K, hK, hpos a b⟩
@@ -200,9 +211,11 @@ variable {A : Type*}
 /-- The set `W_{n+1}(M)` of **locally `M`-admissible words** of length `n + 1`. -/
 def admissibleWords (M : Matrix A A ℕ) (n : ℕ) : Set (Fin (n + 1) → A) :=
   {w | ∀ k : Fin n, M (w k.castSucc) (w k.succ) = 1}
+
 /-- Definitional expansion of `admissibleWords`. -/
 theorem admissibleWords_def (M : Matrix A A ℕ) (n : ℕ) :
     admissibleWords M n = {w | ∀ k : Fin n, M (w k.castSucc) (w k.succ) = 1} := rfl
+
 /-- Membership characterization for `admissibleWords M n`. -/
 @[simp, grind =] theorem mem_admissibleWords_iff {M : Matrix A A ℕ} {n : ℕ} {w : Fin (n + 1) → A} :
     w ∈ admissibleWords M n ↔ ∀ k : Fin n, M (w k.castSucc) (w k.succ) = 1 := Iff.rfl
@@ -210,10 +223,12 @@ theorem admissibleWords_def (M : Matrix A A ℕ) (n : ℕ) :
 /-- The set `W_{n+1}(M; a, b)` of locally `M`-admissible words from `a` to `b`. -/
 def admissibleWordsBetween (M : Matrix A A ℕ) (n : ℕ) (a b : A) : Set (Fin (n + 1) → A) :=
   {w | w ∈ admissibleWords M n ∧ w 0 = a ∧ w (Fin.last n) = b}
+
 /-- Definitional expansion of `admissibleWordsBetween`. -/
 theorem admissibleWordsBetween_def (M : Matrix A A ℕ) (n : ℕ) (a b : A) :
     admissibleWordsBetween M n a b =
       {w | w ∈ admissibleWords M n ∧ w 0 = a ∧ w (Fin.last n) = b} := rfl
+
 /-- Membership characterization for `admissibleWordsBetween M n a b`. -/
 @[simp, grind =] theorem mem_admissibleWordsBetween_iff {M : Matrix A A ℕ} {n : ℕ} {a b : A}
     {w : Fin (n + 1) → A} :
@@ -223,10 +238,12 @@ theorem admissibleWordsBetween_def (M : Matrix A A ℕ) (n : ℕ) (a b : A) :
 /-- The set `C_p(M)` of **closed `M`-walks** of length `p` (`0 < p`). -/
 def closedWalks (M : Matrix A A ℕ) {p : ℕ} (hp : 0 < p) : Set (Fin p → A) :=
   {w | ∀ k : Fin p, M (w k) (w ⟨(k.1 + 1) % p, Nat.mod_lt _ hp⟩) = 1}
+
 /-- Definitional expansion of `closedWalks`. -/
 theorem closedWalks_def (M : Matrix A A ℕ) {p : ℕ} (hp : 0 < p) :
     closedWalks M hp =
       {w | ∀ k : Fin p, M (w k) (w ⟨(k.1 + 1) % p, Nat.mod_lt _ hp⟩) = 1} := rfl
+
 /-- Membership characterization for `closedWalks M hp`. -/
 @[simp, grind =] theorem mem_closedWalks_iff {M : Matrix A A ℕ} {p : ℕ} {hp : 0 < p}
     {w : Fin p → A} :
@@ -261,6 +278,7 @@ private def admissibleWordsStepEquiv (M : Matrix A A ℕ) (n : ℕ) (a b : A) :
       rw [Fin.snoc_castSucc, hun]
     refine Sigma.ext hc ?_; subst hc; refine heq_of_eq (Prod.ext ?_ rfl)
     ext i; simp
+
 private def closedWalksEquivDiagWords (M : Matrix A A ℕ) {p : ℕ} (hp : 0 < p) :
     closedWalks M hp ≃ Σ a : A, admissibleWordsBetween M p a a where
   toFun w :=
@@ -318,6 +336,7 @@ theorem natCard_admissibleWordsBetween {M : Matrix A A ℕ} (hM : M.IsZeroOne) (
     rcases hM c b with h0 | h1
     · have : IsEmpty (PLift (M c b = 1)) := ⟨fun ⟨h⟩ ↦ by omega⟩; simp [h0]
     · have : Unique (PLift (M c b = 1)) := ⟨⟨PLift.up h1⟩, fun _ ↦ rfl⟩; simp [h1]
+
 /-- `[DecidableEq A]` specialization of `natCard_admissibleWordsBetween` in terms of `M ^ n`. -/
 theorem natCard_admissibleWordsBetween_pow [DecidableEq A] {M : Matrix A A ℕ} (hM : M.IsZeroOne)
     (n : ℕ) (a b : A) : Nat.card (admissibleWordsBetween M n a b) = (M ^ n) a b := by
@@ -335,10 +354,12 @@ theorem natCard_admissibleWords {M : Matrix A A ℕ} (hM : M.IsZeroOne) (n : ℕ
   rw [Nat.card_congr e, Nat.card_sigma, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by
     simpa using natCard_admissibleWordsBetween hM n a b
+
 /-- `[DecidableEq A]` specialization of `natCard_admissibleWords` in terms of `M ^ n`. -/
 theorem natCard_admissibleWords_pow [DecidableEq A] {M : Matrix A A ℕ} (hM : M.IsZeroOne)
     (n : ℕ) : Nat.card (admissibleWords M n) = ∑ a : A, ∑ b : A, (M ^ n) a b := by
   rw [natCard_admissibleWords hM]; simp
+
 /-- `(M.natPow n) a b > 0` if and only if `admissibleWordsBetween M n a b` is nonempty. -/
 theorem natPow_pos_iff_admissibleWordsBetween_nonempty {M : Matrix A A ℕ} (hM : M.IsZeroOne)
     (n : ℕ) (a b : A) : 0 < (M.natPow n) a b ↔ (admissibleWordsBetween M n a b).Nonempty := by
@@ -385,18 +406,22 @@ theorem image_prefix_twoSidedMarkovShift_subset_admissibleWords (M : Matrix A A 
 -/
 def twoToOneMarkovProj (M : Matrix A A ℕ) (x : twoSidedMarkovShift M) : oneSidedMarkovShift M :=
   ⟨fun n ↦ x.1 (n : ℤ), fun n ↦ by simpa using x.2 (n : ℤ)⟩
+
 /-- Definitional expansion of `twoToOneMarkovProj`. -/
 theorem twoToOneMarkovProj_def (M : Matrix A A ℕ) (x : twoSidedMarkovShift M) :
     (twoToOneMarkovProj M x).1 = fun n : ℕ ↦ x.1 (n : ℤ) := rfl
+
 /-- Pointwise evaluation of `twoToOneMarkovProj M x` at coordinate `n : ℕ`. -/
 @[simp, grind =] theorem coe_twoToOneMarkovProj_apply (M : Matrix A A ℕ)
     (x : twoSidedMarkovShift M) (n : ℕ) : (twoToOneMarkovProj M x).1 n = x.1 (n : ℤ) := rfl
+
 /-- `twoToOneMarkovProj M` is continuous. -/
 @[fun_prop] theorem continuous_twoToOneMarkovProj (M : Matrix A A ℕ) :
     Continuous (twoToOneMarkovProj M) :=
   Continuous.subtype_mk (continuous_pi fun n : ℕ ↦
     (continuous_apply (n : ℤ)).comp (continuous_subtype_val (p := (· ∈ twoSidedMarkovShift M))))
     (fun x n ↦ by simpa using x.2 (n : ℤ))
+
 /-- `twoToOneMarkovProj M` intertwines the unit shifts. -/
 theorem twoToOneMarkovProj_restrictShift_one (M : Matrix A A ℕ) :
     Function.Semiconj (twoToOneMarkovProj M) ((twoSidedMarkovShift M).restrictShift 1)
@@ -438,15 +463,19 @@ end LanguageAgreement
 section SinkCounterexample
 /-- The `2 × 2` **sink-state `{0, 1}`-matrix** on `Bool` (`false ↦ true`, `true` is a sink). -/
 def sinkMarkovMatrix : Matrix Bool Bool ℕ := Matrix.of fun a b ↦ if !a && b then 1 else 0
+
 /-- Definitional expansion of `sinkMarkovMatrix`. -/
 theorem sinkMarkovMatrix_def :
     sinkMarkovMatrix = Matrix.of fun a b ↦ if !a && b then 1 else 0 := rfl
+
 /-- Entrywise evaluation of `sinkMarkovMatrix`. -/
 @[simp, grind =] theorem sinkMarkovMatrix_apply (a b : Bool) :
     sinkMarkovMatrix a b = if !a && b then 1 else 0 := rfl
+
 /-- `sinkMarkovMatrix` is a `{0, 1}`-matrix. -/
 theorem isZeroOne_sinkMarkovMatrix : sinkMarkovMatrix.IsZeroOne :=
   fun a b ↦ by cases a <;> cases b <;> simp
+
 /-- Because `true` has no outgoing transition, `oneSidedMarkovShift sinkMarkovMatrix = ⊥`. -/
 @[simp] theorem oneSidedMarkovShift_sinkMarkovMatrix_eq_bot :
     oneSidedMarkovShift sinkMarkovMatrix = ⊥ := by
@@ -481,6 +510,7 @@ def intPeriodicOfWalk {p : ℕ} (hp : 0 < p) (w : Fin p → A) (z : ℤ) : A :=
   w ⟨(z % (p : ℤ)).toNat, by
     have hpz : (0 : ℤ) < (p : ℤ) := Int.natCast_pos.mpr hp
     have h0 := Int.emod_nonneg z hpz.ne'; have hlt := Int.emod_lt_of_pos z hpz; omega⟩
+
 /-- Pointwise evaluation of `intPeriodicOfWalk hp w` at `z : ℤ`. -/
 @[simp, grind =] theorem intPeriodicOfWalk_apply {p : ℕ} (hp : 0 < p) (w : Fin p → A) (z : ℤ) :
     intPeriodicOfWalk hp w z = w ⟨(z % (p : ℤ)).toNat, by
@@ -539,6 +569,7 @@ def oneSidedPeriodicPtsEquivClosedWalks (M : Matrix A A ℕ) {p : ℕ} (hp : 0 <
     {p : ℕ} (hp : 0 < p)
     (x : {x : oneSidedMarkovShift M // ((oneSidedMarkovShift M).restrictShift 1)^[p] x = x})
     (k : Fin p) : (oneSidedPeriodicPtsEquivClosedWalks M hp x : Fin p → A) k = x.1.1 k.1 := rfl
+
 /-- Inverse coordinate evaluation of `oneSidedPeriodicPtsEquivClosedWalks`. -/
 @[simp, grind =] theorem coe_oneSidedPeriodicPtsEquivClosedWalks_symm_apply (M : Matrix A A ℕ)
     {p : ℕ} (hp : 0 < p) (w : closedWalks M hp) (n : ℕ) :
@@ -594,6 +625,7 @@ def twoSidedPeriodicPtsEquivClosedWalks (M : Matrix A A ℕ) {p : ℕ} (hp : 0 <
     (x : {x : twoSidedMarkovShift M // ((twoSidedMarkovShift M).restrictShift 1)^[p] x = x})
     (k : Fin p) :
     (twoSidedPeriodicPtsEquivClosedWalks M hp x : Fin p → A) k = x.1.1 (k.1 : ℤ) := rfl
+
 /-- Inverse coordinate evaluation of `twoSidedPeriodicPtsEquivClosedWalks`. -/
 @[simp, grind =] theorem coe_twoSidedPeriodicPtsEquivClosedWalks_symm_apply (M : Matrix A A ℕ)
     {p : ℕ} (hp : 0 < p) (w : closedWalks M hp) (z : ℤ) :
@@ -617,18 +649,21 @@ theorem natCard_periodicPts_oneSidedMarkovShift {M : Matrix A A ℕ} (hM : M.IsZ
     Nat.card {x : oneSidedMarkovShift M // ((oneSidedMarkovShift M).restrictShift 1)^[p] x = x} =
       Matrix.trace (M.natPow p) := by
   rw [Nat.card_congr (oneSidedPeriodicPtsEquivClosedWalks M hp), natCard_closedWalks hM hp]
+
 /-- `[DecidableEq A]` specialization of `natCard_periodicPts_oneSidedMarkovShift` via `M ^ p`. -/
 theorem natCard_periodicPts_oneSidedMarkovShift_pow [DecidableEq A] {M : Matrix A A ℕ}
     (hM : M.IsZeroOne) {p : ℕ} (hp : 0 < p) :
     Nat.card {x : oneSidedMarkovShift M // ((oneSidedMarkovShift M).restrictShift 1)^[p] x = x} =
       Matrix.trace (M ^ p) := by
   rw [natCard_periodicPts_oneSidedMarkovShift hM hp, Matrix.natPow_eq_pow]
+
 /-- **Periodic-point matrix trace formula** for `twoSidedMarkovShift M` (`0 < p`). -/
 theorem natCard_periodicPts_twoSidedMarkovShift {M : Matrix A A ℕ} (hM : M.IsZeroOne) {p : ℕ}
     (hp : 0 < p) :
     Nat.card {x : twoSidedMarkovShift M // ((twoSidedMarkovShift M).restrictShift 1)^[p] x = x} =
       Matrix.trace (M.natPow p) := by
   rw [Nat.card_congr (twoSidedPeriodicPtsEquivClosedWalks M hp), natCard_closedWalks hM hp]
+
 /-- `[DecidableEq A]` specialization of `natCard_periodicPts_twoSidedMarkovShift` via `M ^ p`. -/
 theorem natCard_periodicPts_twoSidedMarkovShift_pow [DecidableEq A] {M : Matrix A A ℕ}
     (hM : M.IsZeroOne) {p : ℕ} (hp : 0 < p) :
@@ -646,6 +681,7 @@ private def spliceSeq {s : ℤ} {r : ℕ} (u : ℤ → A) (w : Fin (r + 1) → A
   if m < s then u m
   else if hle : m ≤ s + (r : ℤ) then w ⟨(m - s).toNat, by omega⟩
   else v (m - (s + (r : ℤ)))
+
 private theorem spliceSeq_step {M : Matrix A A ℕ} {s b : ℤ} {r : ℕ} (hr : 1 ≤ r)
     {u v : ℤ → A} (hu : ∀ m : ℤ, b ≤ m → m < s → M (u m) (u (m + 1)) = 1)
     (hv : ∀ m : ℤ, 0 ≤ m → M (v m) (v (m + 1)) = 1)
@@ -687,6 +723,7 @@ private theorem spliceSeq_left {s : ℤ} {r : ℕ} {u v : ℤ → A} {w : Fin (r
     have hle : m ≤ m + (r : ℤ) := by omega
     simp only [lt_irrefl, ↓reduceIte, hle, ↓reduceDIte]
     exact (congrArg w (Fin.ext (by simp))).trans hw0
+
 private theorem spliceSeq_right {s : ℤ} {r : ℕ} {u v : ℤ → A} {w : Fin (r + 1) → A}
     (hwr : w (Fin.last r) = v 0) {d : ℤ} (hd : 0 ≤ d) :
     spliceSeq (s := s) u w v (s + (r : ℤ) + d) = v d := by
@@ -744,6 +781,7 @@ private theorem oneSidedTimeZeroCylinder_isOpen (M : Matrix A A ℕ) (a : A) :
   change IsOpen ((fun x : oneSidedMarkovShift M ↦ x.1 0) ⁻¹' ({a} : Set A))
   exact (isOpen_discrete ({a} : Set A)).preimage
     ((continuous_apply (0 : ℕ)).comp continuous_subtype_val)
+
 private theorem oneSidedTimeZeroCylinder_nonempty {M : Matrix A A ℕ}
     (hrow : ∀ a : A, ∃ b : A, M a b = 1) (a : A) :
     ({x : oneSidedMarkovShift M | x.1 0 = a}).Nonempty := by
@@ -907,15 +945,19 @@ end FiniteAlphabetMixing
 section BoolSeparationWitnesses
 /-- The `2 × 2` **golden-mean transition matrix** on `Bool` forbidding `true → true`. -/
 def goldenMeanMarkovMatrix : Matrix Bool Bool ℕ := Matrix.of fun a b ↦ if a && b then 0 else 1
+
 /-- Definitional expansion of `goldenMeanMarkovMatrix`. -/
 theorem goldenMeanMarkovMatrix_def :
     goldenMeanMarkovMatrix = Matrix.of fun a b ↦ if a && b then 0 else 1 := rfl
+
 /-- Entrywise evaluation of `goldenMeanMarkovMatrix`. -/
 @[simp, grind =] theorem goldenMeanMarkovMatrix_apply (a b : Bool) :
     goldenMeanMarkovMatrix a b = if a && b then 0 else 1 := rfl
+
 /-- `goldenMeanMarkovMatrix` is a `{0, 1}`-matrix. -/
 theorem isZeroOne_goldenMeanMarkovMatrix : goldenMeanMarkovMatrix.IsZeroOne :=
   fun a b ↦ by cases a <;> cases b <;> simp
+
 /-- `goldenMeanMarkovMatrix` is primitive (`M^2` has strictly positive entries `[2, 1; 1, 1]`). -/
 theorem isPrimitiveNat_goldenMeanMarkovMatrix : goldenMeanMarkovMatrix.IsPrimitiveNat := by
   rw [Matrix.isPrimitiveNat_iff_pow]
@@ -938,15 +980,19 @@ theorem isTopologicallyMixing_goldenMeanMarkovShifts :
 
 /-- The `2 × 2` **swap transition matrix** `[[0, 1], [1, 0]]` on `Bool`, flipping `false ↔ true`. -/
 def swapMarkovMatrix : Matrix Bool Bool ℕ := Matrix.of fun a b ↦ if bne a b then 1 else 0
+
 /-- Definitional expansion of `swapMarkovMatrix`. -/
 theorem swapMarkovMatrix_def :
     swapMarkovMatrix = Matrix.of fun a b ↦ if bne a b then 1 else 0 := rfl
+
 /-- Entrywise evaluation of `swapMarkovMatrix`. -/
 @[simp, grind =] theorem swapMarkovMatrix_apply (a b : Bool) :
     swapMarkovMatrix a b = if bne a b then 1 else 0 := rfl
+
 /-- `swapMarkovMatrix` is a `{0, 1}`-matrix. -/
 theorem isZeroOne_swapMarkovMatrix : swapMarkovMatrix.IsZeroOne :=
   fun a b ↦ by cases a <;> cases b <;> simp
+
 /-- `swapMarkovMatrix` is irreducible (`k = 2` connects equal states, `k = 1` swaps states). -/
 theorem isIrreducibleNat_swapMarkovMatrix : swapMarkovMatrix.IsIrreducibleNat := by
   rw [Matrix.isIrreducibleNat_iff_pow]; intro a b; cases a <;> cases b

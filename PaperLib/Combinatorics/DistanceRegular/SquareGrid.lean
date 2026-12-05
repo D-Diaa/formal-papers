@@ -223,14 +223,17 @@ section Spreads
 /-- The canonical row clique spread of `squareGridGraph α`. -/
 def squareGridRowSpread (α : Type*) [Fintype α] [DecidableEq α] : Finset (Finset (α × α)) :=
   Finset.univ.image squareGridRowClique
+
 /-- Definitional unfolding of `SimpleGraph.squareGridRowSpread`. -/
 theorem squareGridRowSpread_def (α : Type*) [Fintype α] [DecidableEq α] :
     squareGridRowSpread α = Finset.univ.image squareGridRowClique := rfl
+
 /-- Membership in `SimpleGraph.squareGridRowSpread α`. -/
 @[simp, grind =]
 theorem mem_squareGridRowSpread_iff {α : Type*} [Fintype α] [DecidableEq α]
     {C : Finset (α × α)} : C ∈ squareGridRowSpread α ↔ ∃ a : α, squareGridRowClique a = C := by
   rw [squareGridRowSpread_def, Finset.mem_image]; simp
+
 /-- Cardinality of `SimpleGraph.squareGridRowSpread α`. -/
 @[simp, grind =]
 theorem card_squareGridRowSpread (α : Type*) [Fintype α] [DecidableEq α] :
@@ -242,14 +245,17 @@ theorem card_squareGridRowSpread (α : Type*) [Fintype α] [DecidableEq α] :
 /-- The canonical column clique spread of `squareGridGraph α`. -/
 def squareGridColSpread (α : Type*) [Fintype α] [DecidableEq α] : Finset (Finset (α × α)) :=
   Finset.univ.image squareGridColClique
+
 /-- Definitional unfolding of `SimpleGraph.squareGridColSpread`. -/
 theorem squareGridColSpread_def (α : Type*) [Fintype α] [DecidableEq α] :
     squareGridColSpread α = Finset.univ.image squareGridColClique := rfl
+
 /-- Membership in `SimpleGraph.squareGridColSpread α`. -/
 @[simp, grind =]
 theorem mem_squareGridColSpread_iff {α : Type*} [Fintype α] [DecidableEq α]
     {C : Finset (α × α)} : C ∈ squareGridColSpread α ↔ ∃ b : α, squareGridColClique b = C := by
   rw [squareGridColSpread_def, Finset.mem_image]; simp
+
 /-- Cardinality of `SimpleGraph.squareGridColSpread α`. -/
 @[simp, grind =]
 theorem card_squareGridColSpread (α : Type*) [Fintype α] [DecidableEq α] :

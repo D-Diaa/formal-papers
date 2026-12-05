@@ -134,13 +134,18 @@ variable {ℓ : ℕ}
 
 lemma cyclicAdd_def (i : Fin ℓ) (s : ℕ) :
     cyclicAdd i s = ⟨(i.val + s) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩ := rfl
+
 @[simp] lemma cyclicAdd_val (i : Fin ℓ) (s : ℕ) : (cyclicAdd i s).val = (i.val + s) % ℓ := rfl
+
 @[simp] lemma cyclicAdd_zero (i : Fin ℓ) : cyclicAdd i 0 = i := by
   ext; simp [Nat.mod_eq_of_lt i.isLt]
+
 @[simp] lemma cyclicAdd_mod (i : Fin ℓ) (s : ℕ) : cyclicAdd i (s % ℓ) = cyclicAdd i s := by
   ext; simp
+
 @[simp] lemma cyclicAdd_add_length (i : Fin ℓ) (s : ℕ) : cyclicAdd i (s + ℓ) = cyclicAdd i s := by
   ext; simp [← add_assoc]
+
 lemma cyclicAdd_add (i : Fin ℓ) (s₁ s₂ : ℕ) :
     cyclicAdd (cyclicAdd i s₁) s₂ = cyclicAdd i (s₁ + s₂) := by ext; simp [add_assoc]
 
@@ -175,6 +180,7 @@ lemma cyclicAdd_add (i : Fin ℓ) (s₁ s₂ : ℕ) :
     simpa [Nat.ModEq, Nat.mod_eq_of_lt i.isLt] using hmod
 
 @[simp] lemma cyclicAddEquiv_apply (s : ℕ) (i : Fin ℓ) : cyclicAddEquiv s i = cyclicAdd i s := rfl
+
 @[simp] lemma cyclicAddEquiv_symm_val (s : ℕ) (i : Fin ℓ) :
     ((cyclicAddEquiv s).symm i).val = (i.val + ℓ - s % ℓ) % ℓ := rfl
 
@@ -187,26 +193,31 @@ variable {ℓ : ℕ}
 /-- First power sum `p₁(a) = ∑ i, a i` of a finite sequence `a : Fin ℓ → R`. -/
 @[expose] def powerSumOne {R : Type*} [AddCommMonoid R] (a : Fin ℓ → R) : R :=
   ∑ i : Fin ℓ, a i
+
 lemma powerSumOne_def {R : Type*} [AddCommMonoid R] (a : Fin ℓ → R) :
     powerSumOne a = ∑ i : Fin ℓ, a i := rfl
 
 /-- Periodic autocorrelation function `PAF(a, s) = ∑ i, a i * a ((i + s) mod ℓ)` of `a`. -/
 @[expose] def paf {R : Type*} [Semiring R] (a : Fin ℓ → R) (s : ℕ) : R :=
   ∑ i : Fin ℓ, a i * a ⟨(i.val + s) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
 lemma paf_def {R : Type*} [Semiring R] (a : Fin ℓ → R) (s : ℕ) :
     paf a s = ∑ i : Fin ℓ, a i * a ⟨(i.val + s) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩ := rfl
+
 lemma paf_eq_sum_cyclicAdd {R : Type*} [Semiring R] (a : Fin ℓ → R) (s : ℕ) :
     paf a s = ∑ i : Fin ℓ, a i * a (cyclicAdd i s) := rfl
 
 /-- Second power sum `p₂(a) = ∑ i, a i ^ 2` of a finite sequence `a : Fin ℓ → R`. -/
 @[expose] def powerSumTwo {R : Type*} [Semiring R] (a : Fin ℓ → R) : R :=
   ∑ i : Fin ℓ, a i ^ 2
+
 lemma powerSumTwo_def {R : Type*} [Semiring R] (a : Fin ℓ → R) :
     powerSumTwo a = ∑ i : Fin ℓ, a i ^ 2 := rfl
 
 /-- Second elementary symmetric sum `e₂(a) = ∑_{i < j} a i * a j` of `a : Fin ℓ → R`. -/
 @[expose] def elemSymmTwo {R : Type*} [Semiring R] (a : Fin ℓ → R) : R :=
   ∑ p ∈ (Finset.univ : Finset (Fin ℓ × Fin ℓ)).filter (fun p ↦ p.1 < p.2), a p.1 * a p.2
+
 lemma elemSymmTwo_def {R : Type*} [Semiring R] (a : Fin ℓ → R) :
     elemSymmTwo a =
       ∑ p ∈ (Finset.univ : Finset (Fin ℓ × Fin ℓ)).filter (fun p ↦ p.1 < p.2),
@@ -221,10 +232,13 @@ variable {ℓ : ℕ}
 @[simp] theorem paf_zero {R : Type*} [Semiring R] (a : Fin ℓ → R) :
     paf a 0 = powerSumTwo a := by
   simp only [paf_eq_sum_cyclicAdd, cyclicAdd_zero, powerSumTwo_def, sq]
+
 @[simp] theorem paf_mod {R : Type*} [Semiring R] (a : Fin ℓ → R) (s : ℕ) :
     paf a (s % ℓ) = paf a s := by simp only [paf_eq_sum_cyclicAdd, cyclicAdd_mod]
+
 @[simp] theorem paf_add_length {R : Type*} [Semiring R] (a : Fin ℓ → R) (s : ℕ) :
     paf a (s + ℓ) = paf a s := by simp only [paf_eq_sum_cyclicAdd, cyclicAdd_add_length]
+
 theorem paf_eq_of_modeq {R : Type*} [Semiring R] (a : Fin ℓ → R) {s₁ s₂ : ℕ}
     (h : s₁ ≡ s₂ [MOD ℓ]) : paf a s₁ = paf a s₂ := by rw [← paf_mod a s₁, ← paf_mod a s₂, h]
 
@@ -299,8 +313,10 @@ theorem elemSymmTwo_eq_div {K : Type*} [Field K] [CharZero K] (a : Fin ℓ → K
 
 theorem powerSumOne_fin_three {R : Type*} [AddCommMonoid R] (a : Fin 3 → R) :
     powerSumOne a = a 0 + a 1 + a 2 := by rw [powerSumOne_def, Fin.sum_univ_three]
+
 theorem powerSumTwo_fin_three {R : Type*} [Semiring R] (a : Fin 3 → R) :
     powerSumTwo a = a 0 ^ 2 + a 1 ^ 2 + a 2 ^ 2 := by rw [powerSumTwo_def, Fin.sum_univ_three]
+
 theorem elemSymmTwo_fin_three {R : Type*} [Semiring R] (a : Fin 3 → R) :
     elemSymmTwo a = a 0 * a 1 + a 0 * a 2 + a 1 * a 2 := by
   have huniv : ((Finset.univ : Finset (Fin 3 × Fin 3)).filter fun p ↦ p.1 < p.2) =
@@ -310,10 +326,13 @@ theorem elemSymmTwo_fin_three {R : Type*} [Semiring R] (a : Fin 3 → R) :
 
 theorem map_paf {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (a : Fin ℓ → R) (s : ℕ) :
     f (paf a s) = paf (fun i ↦ f (a i)) s := by simp [paf_def]
+
 theorem map_powerSumOne {M N : Type*} [AddCommMonoid M] [AddCommMonoid N] (f : M →+ N)
     (a : Fin ℓ → M) : f (powerSumOne a) = powerSumOne (fun i ↦ f (a i)) := by simp [powerSumOne_def]
+
 theorem map_powerSumTwo {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (a : Fin ℓ → R) :
     f (powerSumTwo a) = powerSumTwo (fun i ↦ f (a i)) := by simp [powerSumTwo_def]
+
 theorem map_elemSymmTwo {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (a : Fin ℓ → R) :
     f (elemSymmTwo a) = elemSymmTwo (fun i ↦ f (a i)) := by simp [elemSymmTwo_def]
 
@@ -326,8 +345,10 @@ variable {ℓ : ℕ}
 /-- Forward cyclic shift `σ^k` (`k : ℕ`) on `Fin ℓ → R`: entry `i` comes from `(i - k) mod ℓ`. -/
 @[expose] def shift {R : Type*} (k : ℕ) (a : Fin ℓ → R) : Fin ℓ → R :=
   fun i ↦ a ⟨(i.val + ℓ - k % ℓ) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
 lemma shift_def {R : Type*} (k : ℕ) (a : Fin ℓ → R) : shift k a = fun i ↦
     a ⟨(i.val + ℓ - k % ℓ) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩ := rfl
+
 lemma shift_apply {R : Type*} (k : ℕ) (a : Fin ℓ → R) (i : Fin ℓ) : shift k a i =
     a ⟨(i.val + ℓ - k % ℓ) % ℓ, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩ := rfl
 
@@ -336,16 +357,20 @@ lemma shift_apply {R : Type*} (k : ℕ) (a : Fin ℓ → R) (i : Fin ℓ) : shif
   fun i ↦ a ⟨((i.val : ℤ) - k).emod ℓ |>.toNat,
     (Int.toNat_lt (Int.emod_nonneg _ (by have := i.isLt; omega))).mpr
       (Int.emod_lt_of_pos _ (by have := i.isLt; omega))⟩
+
 lemma shiftInt_def {R : Type*} (k : ℤ) (a : Fin ℓ → R) : shiftInt k a = fun i ↦
     a ⟨((i.val : ℤ) - k).emod ℓ |>.toNat, (Int.toNat_lt (Int.emod_nonneg _
       (by have := i.isLt; omega))).mpr (Int.emod_lt_of_pos _ (by have := i.isLt; omega))⟩ := rfl
+
 lemma shiftInt_apply {R : Type*} (k : ℤ) (a : Fin ℓ → R) (i : Fin ℓ) : shiftInt k a i =
     a ⟨((i.val : ℤ) - k).emod ℓ |>.toNat, (Int.toNat_lt (Int.emod_nonneg _
       (by have := i.isLt; omega))).mpr (Int.emod_lt_of_pos _ (by have := i.isLt; omega))⟩ := rfl
 
 /-- Reversal `ρ` on `Fin ℓ → R`, sending index `i` to `Fin.rev i` (`ℓ - 1 - i`). -/
 @[expose] def reverse {R : Type*} (a : Fin ℓ → R) : Fin ℓ → R := fun i ↦ a (Fin.rev i)
+
 lemma reverse_def {R : Type*} (a : Fin ℓ → R) : reverse a = fun i ↦ a (Fin.rev i) := rfl
+
 lemma reverse_apply {R : Type*} (a : Fin ℓ → R) (i : Fin ℓ) : reverse a i = a (Fin.rev i) := rfl
 
 private lemma toNat_emod_eq_of_zmod_eq (hℓ : 0 < ℓ) (z : ℤ) {m : ℕ} (hm : m < ℓ)
@@ -363,16 +388,19 @@ private def shiftIntIdx (k : ℤ) (i : Fin ℓ) : Fin ℓ :=
   ⟨((i.val : ℤ) - k).emod ℓ |>.toNat,
     (Int.toNat_lt (Int.emod_nonneg _ (by have := i.isLt; omega))).mpr
       (Int.emod_lt_of_pos _ (by have := i.isLt; omega))⟩
+
 private lemma zmod_shiftIntIdx (k : ℤ) (i : Fin ℓ) :
     ((shiftIntIdx k i).val : ZMod ℓ) = (i.val : ZMod ℓ) - (k : ZMod ℓ) := by
   have hi := i.isLt
   rw [← Int.cast_natCast, show (((shiftIntIdx k i).val : ℕ) : ℤ) = ((i.val : ℤ) - k) % (ℓ : ℤ) from
     Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega)), ZMod.intCast_mod]
   push_cast; rfl
+
 private lemma shiftIntIdx_zero (i : Fin ℓ) : shiftIntIdx 0 i = i := by
   ext
   exact toNat_emod_eq_of_zmod_eq (Nat.zero_lt_of_lt i.isLt) ((i.val : ℤ) - 0) i.isLt
     (by push_cast; ring)
+
 private lemma shiftIntIdx_add (k₁ k₂ : ℤ) (i : Fin ℓ) :
     shiftIntIdx k₂ (shiftIntIdx k₁ i) = shiftIntIdx (k₁ + k₂) i := by
   ext; refine toNat_emod_eq_of_zmod_eq (Nat.zero_lt_of_lt i.isLt) _
@@ -380,6 +408,7 @@ private lemma shiftIntIdx_add (k₁ k₂ : ℤ) (i : Fin ℓ) :
 
 @[simp] theorem shiftInt_zero {R : Type*} (a : Fin ℓ → R) : shiftInt 0 a = a := by
   funext i; exact congrArg a (shiftIntIdx_zero i)
+
 @[simp] theorem shiftInt_natCast {R : Type*} (k : ℕ) (a : Fin ℓ → R) :
     shiftInt (k : ℤ) a = shift k a := by
   funext i; rw [shiftInt_apply, shift_apply]; congr 1; ext
@@ -387,18 +416,24 @@ private lemma shiftIntIdx_add (k₁ k₂ : ℤ) (i : Fin ℓ) :
   have hk : k % ℓ ≤ i.val + ℓ := le_trans (le_of_lt (Nat.mod_lt k hℓ)) (Nat.le_add_left _ _)
   refine toNat_emod_eq_of_zmod_eq hℓ _ (Nat.mod_lt _ hℓ) ?_
   rw [ZMod.natCast_mod, Nat.cast_sub hk]; push_cast [ZMod.natCast_mod, ZMod.natCast_self]; ring
+
 @[simp] theorem shiftInt_add {R : Type*} (k₁ k₂ : ℤ) (a : Fin ℓ → R) :
     shiftInt (k₁ + k₂) a = shiftInt k₁ (shiftInt k₂ a) := by
   funext i; exact congrArg a (shiftIntIdx_add k₁ k₂ i).symm
+
 @[simp] theorem shiftInt_neg_cancel {R : Type*} (k : ℤ) (a : Fin ℓ → R) :
     shiftInt (-k) (shiftInt k a) = a := by rw [← shiftInt_add, neg_add_cancel, shiftInt_zero]
+
 @[simp] theorem shiftInt_cancel_neg {R : Type*} (k : ℤ) (a : Fin ℓ → R) :
     shiftInt k (shiftInt (-k) a) = a := by rw [← shiftInt_add, add_neg_cancel, shiftInt_zero]
+
 @[simp] theorem shift_zero {R : Type*} (a : Fin ℓ → R) : shift 0 a = a := by
   rw [← shiftInt_natCast, Nat.cast_zero, shiftInt_zero]
+
 @[simp] theorem shift_add {R : Type*} (k₁ k₂ : ℕ) (a : Fin ℓ → R) :
     shift (k₁ + k₂) a = shift k₁ (shift k₂ a) := by
   rw [← shiftInt_natCast, Nat.cast_add, shiftInt_add, shiftInt_natCast, shiftInt_natCast]
+
 @[simp] theorem reverse_reverse {R : Type*} (a : Fin ℓ → R) : reverse (reverse a) = a := by
   funext i; simp [reverse_apply]
 
@@ -468,14 +503,19 @@ private lemma cyclicAdd_shiftIntIdx (k : ℤ) (i : Fin ℓ) (s : ℕ) :
 @[simp] theorem powerSumOne_shiftInt {R : Type*} [AddCommMonoid R] (k : ℤ) (a : Fin ℓ → R) :
     powerSumOne (shiftInt k a) = powerSumOne a :=
   (shiftIntIdxEquiv k).symm.sum_comp a
+
 @[simp] theorem powerSumOne_shift {R : Type*} [AddCommMonoid R] (k : ℕ) (a : Fin ℓ → R) :
     powerSumOne (shift k a) = powerSumOne a := by rw [← shiftInt_natCast, powerSumOne_shiftInt]
+
 @[simp] theorem powerSumOne_reverse {R : Type*} [AddCommMonoid R] (a : Fin ℓ → R) :
     powerSumOne (reverse a) = powerSumOne a := Equiv.sum_comp Fin.revPerm a
+
 @[simp] theorem powerSumTwo_shiftInt {R : Type*} [Semiring R] (k : ℤ) (a : Fin ℓ → R) :
     powerSumTwo (shiftInt k a) = powerSumTwo a := by rw [← paf_zero, paf_shiftInt, paf_zero]
+
 @[simp] theorem powerSumTwo_shift {R : Type*} [Semiring R] (k : ℕ) (a : Fin ℓ → R) :
     powerSumTwo (shift k a) = powerSumTwo a := by rw [← paf_zero, paf_shift, paf_zero]
+
 @[simp] theorem powerSumTwo_reverse {R : Type*} [Semiring R] (a : Fin ℓ → R) :
     powerSumTwo (reverse a) = powerSumTwo a :=
   Equiv.sum_comp Fin.revPerm (fun i ↦ a i ^ 2)
@@ -520,20 +560,25 @@ variable {ℓ : ℕ}
 
 /-- A sequence `a : Fin ℓ → ℤ` is a sign (`{-1, +1}`) sequence if every entry equals `1` or `-1`. -/
 def IsSignSeq (a : Fin ℓ → ℤ) : Prop := ∀ i : Fin ℓ, a i = 1 ∨ a i = -1
+
 lemma isSignSeq_def (a : Fin ℓ → ℤ) :
     IsSignSeq a = ∀ i : Fin ℓ, a i = 1 ∨ a i = -1 := by
   unfold IsSignSeq; rfl
+
 lemma isSignSeq_iff {a : Fin ℓ → ℤ} : IsSignSeq a ↔ ∀ i : Fin ℓ, a i = 1 ∨ a i = -1 := Iff.rfl
 
 theorem IsSignSeq.sq_eq_one {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (i : Fin ℓ) : a i ^ 2 = 1 := by
   rcases ha i with h | h <;> simp [h]
+
 theorem IsSignSeq.mul_self_eq_one {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (i : Fin ℓ) :
     a i * a i = 1 := by simpa [sq] using ha.sq_eq_one i
+
 theorem IsSignSeq.odd_apply {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (i : Fin ℓ) : Odd (a i) := by
   rcases ha i with h | h <;> [exact h ▸ odd_one; exact h ▸ odd_one.neg]
 
 theorem IsSignSeq.powerSumTwo_eq {a : Fin ℓ → ℤ} (ha : IsSignSeq a) : powerSumTwo a = ℓ := by
   simp [powerSumTwo_def, ha.sq_eq_one]
+
 theorem IsSignSeq.paf_zero_eq {a : Fin ℓ → ℤ} (ha : IsSignSeq a) : paf a 0 = ℓ := by
   rw [paf_zero, ha.powerSumTwo_eq]
 
@@ -549,12 +594,16 @@ theorem IsSignSeq.odd_powerSumOne {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (hℓ
 
 theorem IsSignSeq.neg {a : Fin ℓ → ℤ} (ha : IsSignSeq a) : IsSignSeq (-a) := fun i ↦ by
   rcases ha i with h | h <;> [exact Or.inr (by simp [h]); exact Or.inl (by simp [h])]
+
 theorem IsSignSeq.shift {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (k : ℕ) :
     IsSignSeq (PeriodicSeq.shift k a) := fun _ ↦ ha _
+
 theorem IsSignSeq.shiftInt {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (k : ℤ) :
     IsSignSeq (PeriodicSeq.shiftInt k a) := fun _ ↦ ha _
+
 theorem IsSignSeq.reverse {a : Fin ℓ → ℤ} (ha : IsSignSeq a) :
     IsSignSeq (PeriodicSeq.reverse a) := fun i ↦ ha (Fin.rev i)
+
 theorem IsSignSeq.reverse_iter {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (n : ℕ) :
     IsSignSeq ((PeriodicSeq.reverse^[n]) a) := by
   induction n with
@@ -563,13 +612,17 @@ theorem IsSignSeq.reverse_iter {a : Fin ℓ → ℤ} (ha : IsSignSeq a) (n : ℕ
 
 /-- Sum-one normalization `a ↦ powerSumOne a • a` of an integer sequence. -/
 @[expose] def normalizeSumOne (a : Fin ℓ → ℤ) : Fin ℓ → ℤ := fun i ↦ powerSumOne a * a i
+
 lemma normalizeSumOne_def (a : Fin ℓ → ℤ) :
     normalizeSumOne a = fun i ↦ powerSumOne a * a i := rfl
+
 @[simp, grind =] lemma normalizeSumOne_apply (a : Fin ℓ → ℤ) (i : Fin ℓ) :
     normalizeSumOne a i = powerSumOne a * a i := rfl
+
 theorem powerSumOne_normalizeSumOne (a : Fin ℓ → ℤ) :
     powerSumOne (normalizeSumOne a) = powerSumOne a ^ 2 := by
   simp only [powerSumOne_def, normalizeSumOne_apply, ← Finset.mul_sum, sq]
+
 theorem paf_normalizeSumOne (a : Fin ℓ → ℤ) (s : ℕ) :
     paf (normalizeSumOne a) s = powerSumOne a ^ 2 * paf a s := by
   simp only [paf_eq_sum_cyclicAdd, normalizeSumOne_apply, Finset.mul_sum]
@@ -577,7 +630,9 @@ theorem paf_normalizeSumOne (a : Fin ℓ → ℤ) (s : ℕ) :
 
 /-- Canonical `1`-based residue-class embedding `Fin ℓ → ZMod ℓ` sending `i` to `i + 1`. -/
 @[expose] def oneBasedZMod (i : Fin ℓ) : ZMod ℓ := (i.val + 1 : ZMod ℓ)
+
 lemma oneBasedZMod_def (i : Fin ℓ) : oneBasedZMod i = (i.val + 1 : ZMod ℓ) := rfl
+
 theorem oneBasedZMod_cyclicAdd (i : Fin ℓ) (s : ℕ) :
     oneBasedZMod (cyclicAdd i s) = oneBasedZMod i + (s : ZMod ℓ) := by
   simp only [oneBasedZMod_def, cyclicAdd_val, ZMod.natCast_mod, Nat.cast_add]; ring
@@ -591,20 +646,24 @@ theorem oneBasedZMod_cyclicAdd (i : Fin ℓ) (s : ℕ) :
 
 @[simp] lemma oneBasedZModEquiv_apply (ℓ : ℕ) [NeZero ℓ] (i : Fin ℓ) :
     oneBasedZModEquiv ℓ i = oneBasedZMod i := rfl
+
 @[simp] lemma oneBasedZMod_symm_oneBasedZModEquiv (ℓ : ℕ) [NeZero ℓ] (x : ZMod ℓ) :
     oneBasedZMod ((oneBasedZModEquiv ℓ).symm x) = x := (oneBasedZModEquiv ℓ).apply_symm_apply x
+
 @[simp] lemma oneBasedZModEquiv_symm_val (ℓ : ℕ) [NeZero ℓ] (x : ZMod ℓ) :
     ((oneBasedZModEquiv ℓ).symm x).val = (x - 1).val := rfl
 
 /-- Positive `1`-based support `{i + 1 ∈ ZMod ℓ | a i = 1}` of `a : Fin ℓ → ℤ`. -/
 @[expose] def supportPos (a : Fin ℓ → ℤ) : Finset (ZMod ℓ) :=
   (Finset.univ.filter fun i : Fin ℓ ↦ a i = 1).image oneBasedZMod
+
 lemma supportPos_def (a : Fin ℓ → ℤ) :
     supportPos a = (Finset.univ.filter fun i : Fin ℓ ↦ a i = 1).image oneBasedZMod := rfl
 
 /-- Negative `1`-based support `{i + 1 ∈ ZMod ℓ | a i = -1}` of `a : Fin ℓ → ℤ`. -/
 @[expose] def supportNeg (a : Fin ℓ → ℤ) : Finset (ZMod ℓ) :=
   (Finset.univ.filter fun i : Fin ℓ ↦ a i = -1).image oneBasedZMod
+
 lemma supportNeg_def (a : Fin ℓ → ℤ) :
     supportNeg a = (Finset.univ.filter fun i : Fin ℓ ↦ a i = -1).image oneBasedZMod := rfl
 
@@ -612,6 +671,7 @@ lemma supportNeg_def (a : Fin ℓ → ℤ) :
     oneBasedZMod i ∈ supportPos a ↔ a i = 1 := by
   simp only [supportPos_def, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨fun ⟨j, hj, hji⟩ ↦ (oneBasedZModEquiv ℓ).injective hji ▸ hj, fun hi ↦ ⟨i, hi, rfl⟩⟩
+
 @[simp] theorem mem_supportNeg_oneBasedZMod_iff [NeZero ℓ] {a : Fin ℓ → ℤ} {i : Fin ℓ} :
     oneBasedZMod i ∈ supportNeg a ↔ a i = -1 := by
   simp only [supportNeg_def, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -621,6 +681,7 @@ theorem mem_supportPos_iff [NeZero ℓ] {a : Fin ℓ → ℤ} {x : ZMod ℓ} :
     x ∈ supportPos a ↔ a ((oneBasedZModEquiv ℓ).symm x) = 1 := by
   conv_lhs => rw [← oneBasedZMod_symm_oneBasedZModEquiv ℓ x]
   exact mem_supportPos_oneBasedZMod_iff
+
 theorem mem_supportNeg_iff [NeZero ℓ] {a : Fin ℓ → ℤ} {x : ZMod ℓ} :
     x ∈ supportNeg a ↔ a ((oneBasedZModEquiv ℓ).symm x) = -1 := by
   conv_lhs => rw [← oneBasedZMod_symm_oneBasedZModEquiv ℓ x]
@@ -629,16 +690,20 @@ theorem mem_supportNeg_iff [NeZero ℓ] {a : Fin ℓ → ℤ} {x : ZMod ℓ} :
 /-- A unit `t ∈ (ZMod ℓ)ˣ` is a sequence multiplier of `a` if it is a multiplier of
 `supportPos a`. -/
 def IsSeqMultiplier (a : Fin ℓ → ℤ) (t : (ZMod ℓ)ˣ) : Prop := (supportPos a).IsZModMultiplier t
+
 lemma isSeqMultiplier_def (a : Fin ℓ → ℤ) (t : (ZMod ℓ)ˣ) :
     IsSeqMultiplier a t = (supportPos a).IsZModMultiplier t := by
   unfold IsSeqMultiplier; rfl
+
 lemma isSeqMultiplier_iff {a : Fin ℓ → ℤ} {t : (ZMod ℓ)ˣ} :
     IsSeqMultiplier a t ↔ (supportPos a).IsZModMultiplier t := Iff.rfl
 
 theorem IsSeqMultiplier.one (a : Fin ℓ → ℤ) : IsSeqMultiplier a 1 := Finset.IsZModMultiplier.one _
+
 theorem IsSeqMultiplier.mul {a : Fin ℓ → ℤ} {t₁ t₂ : (ZMod ℓ)ˣ}
     (h₁ : IsSeqMultiplier a t₁) (h₂ : IsSeqMultiplier a t₂) : IsSeqMultiplier a (t₁ * t₂) :=
   Finset.IsZModMultiplier.mul h₁ h₂
+
 theorem IsSeqMultiplier.inv {a : Fin ℓ → ℤ} {t : (ZMod ℓ)ˣ}
     (h : IsSeqMultiplier a t) : IsSeqMultiplier a t⁻¹ := Finset.IsZModMultiplier.inv h
 
@@ -676,12 +741,15 @@ theorem isZModMultiplier_orbitUnion (H : Subgroup (ZMod ℓ)ˣ) (reps : Finset (
 take sign `+1` when `posSign = true` and `-1` when `posSign = false`. -/
 @[expose] def seqOfZModSupport (S : Finset (ZMod ℓ)) (posSign : Bool) : Fin ℓ → ℤ :=
   fun i ↦ if oneBasedZMod i ∈ S then (if posSign then 1 else -1) else (if posSign then -1 else 1)
+
 lemma seqOfZModSupport_def (S : Finset (ZMod ℓ)) (posSign : Bool) :
     seqOfZModSupport S posSign = fun i ↦
       if oneBasedZMod i ∈ S then (if posSign then 1 else -1) else (if posSign then -1 else 1) := rfl
+
 @[simp] lemma seqOfZModSupport_true_apply (S : Finset (ZMod ℓ)) (i : Fin ℓ) :
     seqOfZModSupport S true i = if oneBasedZMod i ∈ S then 1 else -1 := by
   simp [seqOfZModSupport_def]
+
 @[simp] lemma seqOfZModSupport_false_apply (S : Finset (ZMod ℓ)) (i : Fin ℓ) :
     seqOfZModSupport S false i = if oneBasedZMod i ∈ S then -1 else 1 := by
   simp [seqOfZModSupport_def]
@@ -689,12 +757,16 @@ lemma seqOfZModSupport_def (S : Finset (ZMod ℓ)) (posSign : Bool) :
 theorem isSignSeq_seqOfZModSupport (S : Finset (ZMod ℓ)) (posSign : Bool) :
     IsSignSeq (seqOfZModSupport S posSign) := fun i ↦ by
   cases posSign <;> by_cases h : oneBasedZMod i ∈ S <;> simp [h]
+
 @[simp] theorem supportPos_seqOfZModSupport_true [NeZero ℓ] (S : Finset (ZMod ℓ)) :
     supportPos (seqOfZModSupport S true) = S := by ext x; simp [mem_supportPos_iff]
+
 @[simp] theorem supportNeg_seqOfZModSupport_true [NeZero ℓ] (S : Finset (ZMod ℓ)) :
     supportNeg (seqOfZModSupport S true) = Sᶜ := by ext x; simp [mem_supportNeg_iff]
+
 @[simp] theorem supportNeg_seqOfZModSupport_false [NeZero ℓ] (S : Finset (ZMod ℓ)) :
     supportNeg (seqOfZModSupport S false) = S := by ext x; simp [mem_supportNeg_iff]
+
 @[simp] theorem supportPos_seqOfZModSupport_false [NeZero ℓ] (S : Finset (ZMod ℓ)) :
     supportPos (seqOfZModSupport S false) = Sᶜ := by ext x; simp [mem_supportPos_iff]
 
@@ -827,11 +899,14 @@ theorem IsLegendrePair.powerSumOne_sq_left {a b : Fin ℓ → ℤ} (h : IsLegend
   have := sq_pos_of_ne_zero (by omega : powerSumOne a ≠ 0)
   have := sq_pos_of_ne_zero (by omega : powerSumOne b ≠ 0)
   omega
+
 theorem IsLegendrePair.powerSumOne_sq_right {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) :
     powerSumOne b ^ 2 = 1 := by linarith [h.powerSumOne_sq_add_sq, h.powerSumOne_sq_left]
+
 theorem IsLegendrePair.powerSumOne_eq_one_or_neg_one_left {a b : Fin ℓ → ℤ}
     (h : IsLegendrePair a b) : powerSumOne a = 1 ∨ powerSumOne a = -1 :=
   sq_eq_one_iff.mp h.powerSumOne_sq_left
+
 theorem IsLegendrePair.powerSumOne_eq_one_or_neg_one_right {a b : Fin ℓ → ℤ}
     (h : IsLegendrePair a b) : powerSumOne b = 1 ∨ powerSumOne b = -1 :=
   sq_eq_one_iff.mp h.powerSumOne_sq_right
@@ -847,30 +922,39 @@ theorem isLegendrePair_iff_abs_sum_eq_one {a b : Fin ℓ → ℤ} :
 theorem IsLegendrePair.symm {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) : IsLegendrePair b a :=
   ⟨h.odd_length, h.sign_right, h.sign_left, fun s hs₁ hs₂ ↦
     add_comm (paf b s) (paf a s) ▸ h.paf_add_eq s hs₁ hs₂⟩
+
 theorem IsLegendrePair.neg_left {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) :
     IsLegendrePair (-a) b :=
   ⟨h.odd_length, h.sign_left.neg, h.sign_right, fun s hs₁ hs₂ ↦ by
     rw [paf_neg]; exact h.paf_add_eq s hs₁ hs₂⟩
+
 theorem IsLegendrePair.neg_right {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) :
     IsLegendrePair a (-b) := h.symm.neg_left.symm
+
 theorem IsLegendrePair.shift_left {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) (k : ℕ) :
     IsLegendrePair (shift k a) b :=
   ⟨h.odd_length, h.sign_left.shift k, h.sign_right, fun s hs₁ hs₂ ↦ by
     rw [paf_shift]; exact h.paf_add_eq s hs₁ hs₂⟩
+
 theorem IsLegendrePair.shift_right {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) (k : ℕ) :
     IsLegendrePair a (shift k b) := (h.symm.shift_left k).symm
+
 theorem IsLegendrePair.shiftInt_left {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) (k : ℤ) :
     IsLegendrePair (shiftInt k a) b :=
   ⟨h.odd_length, h.sign_left.shiftInt k, h.sign_right, fun s hs₁ hs₂ ↦ by
     rw [paf_shiftInt]; exact h.paf_add_eq s hs₁ hs₂⟩
+
 theorem IsLegendrePair.shiftInt_right {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) (k : ℤ) :
     IsLegendrePair a (shiftInt k b) := (h.symm.shiftInt_left k).symm
+
 theorem IsLegendrePair.reverse_left {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) :
     IsLegendrePair (reverse a) b :=
   ⟨h.odd_length, h.sign_left.reverse, h.sign_right, fun s hs₁ hs₂ ↦ by
     rw [paf_reverse]; exact h.paf_add_eq s hs₁ hs₂⟩
+
 theorem IsLegendrePair.reverse_right {a b : Fin ℓ → ℤ} (h : IsLegendrePair a b) :
     IsLegendrePair a (reverse b) := h.symm.reverse_left.symm
+
 theorem IsLegendrePair.reverse_iter_shift_right {a b : Fin ℓ → ℤ}
     (h : IsLegendrePair a b) (i j : ℕ) : IsLegendrePair a ((reverse^[i]) (shift j b)) := by
   induction i with
@@ -895,6 +979,7 @@ theorem IsLegendrePair.normalizeSumOne {a b : Fin ℓ → ℤ} (h : IsLegendrePa
 theorem IsLegendrePair.powerSumOne_normalizeSumOne_left {a b : Fin ℓ → ℤ}
     (h : IsLegendrePair a b) : powerSumOne (PeriodicSeq.normalizeSumOne a) = 1 := by
   rw [powerSumOne_normalizeSumOne, h.powerSumOne_sq_left]
+
 theorem IsLegendrePair.powerSumOne_normalizeSumOne_right {a b : Fin ℓ → ℤ}
     (h : IsLegendrePair a b) : powerSumOne (PeriodicSeq.normalizeSumOne b) = 1 := by
   rw [powerSumOne_normalizeSumOne, h.powerSumOne_sq_right]

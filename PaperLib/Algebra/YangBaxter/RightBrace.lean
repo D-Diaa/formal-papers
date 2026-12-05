@@ -103,6 +103,7 @@ def IsTrivial : Prop := ∀ a b : A, a * b = a + b
 
 variable (A) in
 theorem isTrivial_def : IsTrivial A = (∀ a b : A, a * b = a + b) := rfl
+
 @[simp, grind =] theorem isTrivial_iff : IsTrivial A ↔ ∀ a b : A, a * b = a + b := Iff.rfl
 
 end RightBrace
@@ -128,7 +129,9 @@ def equiv : TrivialRightBrace G ≃ G := ⟨toAdd, ofAdd, fun _ ↦ rfl, fun _ �
 
 variable (G) in
 theorem equiv_def : equiv G = ⟨toAdd, ofAdd, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : TrivialRightBrace G) : equiv G x = x.toAdd := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (g : G) : (equiv G).symm g = ofAdd g := rfl
 
 /-- Additive commutative group structure on `TrivialRightBrace` $G$ inherited from $G$. -/
@@ -143,29 +146,40 @@ instance instGroup [AddCommGroup G] : Group (TrivialRightBrace G) where
   inv_mul_cancel x := ext (neg_add_cancel x.toAdd)
 
 @[simp, grind =] theorem toAdd_zero [AddCommGroup G] : (0 : TrivialRightBrace G).toAdd = 0 := rfl
+
 @[grind =] theorem toAdd_one [AddCommGroup G] : (1 : TrivialRightBrace G).toAdd = 0 := rfl
+
 @[simp, grind =] theorem toAdd_add [AddCommGroup G] (x y : TrivialRightBrace G) :
     (x + y).toAdd = x.toAdd + y.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_neg [AddCommGroup G] (x : TrivialRightBrace G) :
     (-x).toAdd = -x.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_sub [AddCommGroup G] (x y : TrivialRightBrace G) :
     (x - y).toAdd = x.toAdd - y.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_mul [AddCommGroup G] (x y : TrivialRightBrace G) :
     (x * y).toAdd = x.toAdd + y.toAdd := rfl
+
 @[simp, grind =] theorem toAdd_inv [AddCommGroup G] (x : TrivialRightBrace G) :
     x⁻¹.toAdd = -x.toAdd := rfl
+
 /-- Any additive commutative group $G$ becomes a trivial right brace under $a \cdot b = a + b$. -/
 instance instRightBrace [AddCommGroup G] : RightBrace (TrivialRightBrace G) where
   add_mul_add_self x y z := ext (by
     rw [toAdd_add, toAdd_mul, toAdd_add, toAdd_add, toAdd_mul, toAdd_mul]; abel)
+
 /-- `TrivialRightBrace` $G$ satisfies `RightBrace.IsTrivial`. -/
 theorem isTrivial [AddCommGroup G] : RightBrace.IsTrivial (TrivialRightBrace G) :=
   fun x y ↦ ext (by rw [toAdd_mul, toAdd_add])
+
 /-- `TrivialRightBrace` $G$ is nontrivial whenever $G$ is nontrivial. -/
 instance instNontrivial [Nontrivial G] : Nontrivial (TrivialRightBrace G) :=
   (equiv G).symm.injective.nontrivial
+
 /-- `Fintype` instance for `TrivialRightBrace` $G$ induced by `TrivialRightBrace.equiv` $G$. -/
 instance instFintype [Fintype G] : Fintype (TrivialRightBrace G) := Fintype.ofEquiv G (equiv G).symm
+
 /-- `Finite` instance for `TrivialRightBrace` $G$ induced by `TrivialRightBrace.equiv` $G$. -/
 instance instFinite [Finite G] : Finite (TrivialRightBrace G) := Finite.of_equiv G (equiv G).symm
 end TrivialRightBrace
@@ -185,6 +199,7 @@ variable {A : Type*} [RightBrace A]
 def lambdaOpFun (a b : A) : A := b * a - a
 
 theorem lambdaOpFun_def (a : A) : lambdaOpFun a = fun b ↦ b * a - a := rfl
+
 @[grind =] theorem lambdaOpFun_apply (a b : A) : lambdaOpFun a b = b * a - a := rfl
 
 /-- In any right brace $A$, $a \cdot b = \lambda^{\mathrm{op}}_b(a) + b$. -/
@@ -198,9 +213,11 @@ theorem mul_eq_lambdaOpFun_add (a b : A) : a * b = lambdaOpFun b a + b :=
 
 @[simp, grind =] theorem lambdaOpFun_zero_left (b : A) : lambdaOpFun 0 b = b := by
   rw [lambdaOpFun_apply, mul_zero, sub_zero]
+
 /-- In any right brace $A$, $\lambda^{\mathrm{op}}_1(b) = b$. -/
 @[grind =] theorem lambdaOpFun_one (b : A) : lambdaOpFun 1 b = b := by
   rw [one_eq_zero, lambdaOpFun_zero_left]
+
 @[simp, grind =] theorem lambdaOpFun_zero_right (a : A) : lambdaOpFun a 0 = 0 := by
   rw [lambdaOpFun_apply, zero_mul, sub_self]
 
@@ -229,8 +246,10 @@ theorem lambdaOpAddEquiv_def (a : A) :
         fun b ↦ by rw [← lambdaOpFun_mul_apply, mul_inv_cancel, lambdaOpFun_one],
         fun b ↦ by rw [← lambdaOpFun_mul_apply, inv_mul_cancel, lambdaOpFun_one]⟩,
         lambdaOpFun_add a⟩ := rfl
+
 @[simp, grind =] theorem lambdaOpAddEquiv_apply (a b : A) :
     lambdaOpAddEquiv a b = lambdaOpFun a b := rfl
+
 @[simp, grind =] theorem lambdaOpAddEquiv_symm_apply (a b : A) :
     (lambdaOpAddEquiv a).symm b = lambdaOpFun a⁻¹ b := rfl
 
@@ -243,35 +262,48 @@ def lambdaOp : Aᵐᵒᵖ →* Multiplicative (AddAut A) where
 
 theorem lambdaOp_def (x : Aᵐᵒᵖ) :
     lambdaOp x = Multiplicative.ofAdd (lambdaOpAddEquiv x.unop) := rfl
+
 @[grind =] theorem toAdd_lambdaOp (x : Aᵐᵒᵖ) : (lambdaOp x).toAdd = lambdaOpAddEquiv x.unop := rfl
+
 @[grind =] theorem lambdaOp_apply (x : Aᵐᵒᵖ) (b : A) : lambdaOp x b = b * x.unop - x.unop := rfl
+
 @[simp, grind =] theorem lambdaOp_op_apply (a b : A) :
     lambdaOp (MulOpposite.op a) b = b * a - a := rfl
+
 @[grind =] theorem lambdaOp_mul_apply (x y : Aᵐᵒᵖ) (b : A) :
     lambdaOp (x * y) b = lambdaOp x (lambdaOp y b) := lambdaOpFun_mul_apply y.unop x.unop b
+
 @[grind =] theorem lambdaOp_one_apply (b : A) : lambdaOp (1 : Aᵐᵒᵖ) b = b :=
   lambdaOpFun_one b
+
 @[grind =] theorem lambdaOp_zero_apply (b : A) :
     lambdaOp (MulOpposite.op (0 : A)) b = b := lambdaOpFun_zero_left b
+
 @[grind =] theorem lambdaOp_inv_self_apply (x : Aᵐᵒᵖ) (b : A) :
     lambdaOp x⁻¹ (lambdaOp x b) = b := by
   rw [← lambdaOp_mul_apply, inv_mul_cancel, lambdaOp_one_apply]
+
 @[grind =] theorem apply_lambdaOp_inv_self (x : Aᵐᵒᵖ) (b : A) :
     lambdaOp x (lambdaOp x⁻¹ b) = b := by
   rw [← lambdaOp_mul_apply, mul_inv_cancel, lambdaOp_one_apply]
+
 /-- In any right brace $A$, $a \cdot b = \lambda^{\mathrm{op}}_{\mathrm{op}(b)}(a) + b$. -/
 theorem mul_eq_lambdaOp_add (a b : A) : a * b = lambdaOp (MulOpposite.op b) a + b :=
   mul_eq_lambdaOpFun_add a b
+
 /-- In any right brace $A$, $a + b = \lambda^{\mathrm{op}}_{\mathrm{op}(b^{-1})}(a) \cdot b$. -/
 theorem add_eq_lambdaOp_inv_mul (a b : A) : a + b = lambdaOp (MulOpposite.op b⁻¹) a * b := by
   rw [mul_eq_lambdaOp_add, MulOpposite.op_inv, apply_lambdaOp_inv_self]
+
 /-- In any right brace $A$, $a^{-1} = -\lambda^{\mathrm{op}}_{\mathrm{op}(a^{-1})}(a)$. -/
 theorem inv_eq_neg_lambdaOp_inv (a : A) : a⁻¹ = -lambdaOp (MulOpposite.op a⁻¹) a := by
   apply eq_neg_of_add_eq_zero_right; rw [← mul_eq_lambdaOp_add, mul_inv_cancel, one_eq_zero]
+
 /-- In any right brace $A$, $\lambda^{\mathrm{op}}_{\mathrm{op}(a)}(a^{-1}) = -a$. -/
 @[grind =] theorem lambdaOp_apply_inv_self (a : A) :
     lambdaOp (MulOpposite.op a) a⁻¹ = -a := by
   rw [lambdaOp_op_apply, inv_mul_cancel, one_eq_zero, zero_sub]
+
 /-- In a trivial right brace $A$, $\lambda^{\mathrm{op}}_x(b) = b$. -/
 theorem IsTrivial.lambdaOp_apply (h : IsTrivial A) (x : Aᵐᵒᵖ) (b : A) : lambdaOp x b = b := by
   rw [RightBrace.lambdaOp_apply, h b x.unop, add_sub_cancel_right]
@@ -301,43 +333,57 @@ variable {A B C D : Type*} [RightBrace A] [RightBrace B] [RightBrace C] [RightBr
 instance instFunLike : FunLike (RightBraceHom A B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- `AddMonoidHomClass` instance for `RightBraceHom`. -/
 instance instAddMonoidHomClass : AddMonoidHomClass (RightBraceHom A B) A B where
   map_add f := f.map_add'; map_zero f := f.map_zero'
+
 /-- `MonoidHomClass` instance for `RightBraceHom`. -/
 instance instMonoidHomClass : MonoidHomClass (RightBraceHom A B) A B where
   map_mul f := f.map_mul'; map_one f := f.map_one'
+
 @[simp, grind =] theorem toAddMonoidHom_apply (f : RightBraceHom A B) (x : A) :
     f.toAddMonoidHom x = f x := rfl
+
 @[simp, grind =] theorem toMonoidHom_apply (f : RightBraceHom A B) (x : A) :
     f.toMonoidHom x = f x := rfl
+
 /-- Every right brace homomorphism $f : A \to B$ intertwines `RightBrace.lambdaOp`. -/
 @[grind =] theorem map_lambdaOp (f : RightBraceHom A B) (a b : A) :
     f (RightBrace.lambdaOp (MulOpposite.op a) b) =
       RightBrace.lambdaOp (MulOpposite.op (f a)) (f b) := by
   rw [RightBrace.lambdaOp_op_apply, RightBrace.lambdaOp_op_apply, map_sub, map_mul]
+
 variable (A) in
 /-- The identity homomorphism of a right brace $A$. -/
 def id : RightBraceHom A A := ⟨AddMonoidHom.id A, rfl, fun _ _ ↦ rfl⟩
+
 variable (A) in
 theorem id_def : RightBraceHom.id A = ⟨AddMonoidHom.id A, rfl, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem id_apply (a : A) : RightBraceHom.id A a = a := rfl
+
 /-- Composition of right brace homomorphisms $g : B \to C$ and $f : A \to B$. -/
 def comp (g : RightBraceHom B C) (f : RightBraceHom A B) : RightBraceHom A C where
   toFun a := g (f a); map_zero' := by rw [map_zero, map_zero]
   map_add' a b := by rw [map_add, map_add]
   map_one' := by rw [map_one, map_one]
   map_mul' a b := by rw [map_mul, map_mul]
+
 theorem comp_def (g : RightBraceHom B C) (f : RightBraceHom A B) :
     g.comp f = ⟨g.toAddMonoidHom.comp f.toAddMonoidHom,
       by change g (f 1) = 1; rw [map_one, map_one],
       fun a b ↦ by change g (f (a * b)) = g (f a) * g (f b); rw [map_mul, map_mul]⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (g : RightBraceHom B C) (f : RightBraceHom A B) (a : A) :
     (g.comp f) a = g (f a) := rfl
+
 @[simp, grind =] theorem comp_id (f : RightBraceHom A B) :
     f.comp (RightBraceHom.id A) = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : RightBraceHom A B) :
     (RightBraceHom.id B).comp f = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Composition of right brace homomorphisms is associative. -/
 theorem comp_assoc (h : RightBraceHom C D) (g : RightBraceHom B C) (f : RightBraceHom A B) :
     h.comp (g.comp f) = (h.comp g).comp f := DFunLike.ext _ _ fun _ ↦ rfl
@@ -355,58 +401,81 @@ variable {A B C : Type*} [RightBrace A] [RightBrace B] [RightBrace C]
 instance instEquivLike : EquivLike (RightBraceEquiv A B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact AddEquiv.ext (congr_fun h₁)
+
 /-- `AddEquivClass` instance for `RightBraceEquiv`. -/
 instance instAddEquivClass : AddEquivClass (RightBraceEquiv A B) A B where map_add e := e.map_add'
+
 /-- `MulEquivClass` instance for `RightBraceEquiv`. -/
 instance instMulEquivClass : MulEquivClass (RightBraceEquiv A B) A B where map_mul e := e.map_mul'
+
 @[ext] theorem ext {e₁ e₂ : RightBraceEquiv A B} (h : ∀ a : A, e₁ a = e₂ a) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem toAddEquiv_apply (e : RightBraceEquiv A B) (a : A) :
     e.toAddEquiv a = e a := rfl
+
 @[simp, grind =] theorem toMulEquiv_apply (e : RightBraceEquiv A B) (a : A) :
     e.toMulEquiv a = e a := rfl
+
 /-- Underlying `RightBraceHom` of a right brace isomorphism. -/
 def toRightBraceHom (e : RightBraceEquiv A B) : RightBraceHom A B where
   toFun := e; map_zero' := map_zero e; map_add' := map_add e
   map_one' := map_one e; map_mul' := map_mul e
+
 theorem toRightBraceHom_def (e : RightBraceEquiv A B) :
     e.toRightBraceHom = ⟨e.toAddMonoidHom, map_one e, map_mul e⟩ := rfl
+
 @[simp, grind =] theorem toRightBraceHom_apply (e : RightBraceEquiv A B) (a : A) :
     e.toRightBraceHom a = e a := rfl
+
 /-- Every right brace isomorphism intertwines `RightBrace.lambdaOp`. -/
 @[grind =] theorem map_lambdaOp (e : RightBraceEquiv A B) (a b : A) :
     e (RightBrace.lambdaOp (MulOpposite.op a) b) =
       RightBrace.lambdaOp (MulOpposite.op (e a)) (e b) :=
   e.toRightBraceHom.map_lambdaOp a b
+
 variable (A) in
 /-- Identity right brace isomorphism on $A$. -/
 def refl : RightBraceEquiv A A := ⟨AddEquiv.refl A, fun _ _ ↦ rfl⟩
+
 variable (A) in
 theorem refl_def : RightBraceEquiv.refl A = ⟨AddEquiv.refl A, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (a : A) : RightBraceEquiv.refl A a = a := rfl
+
 /-- Inverse of a right brace isomorphism $e : A \simeq B$. -/
 def symm (e : RightBraceEquiv A B) : RightBraceEquiv B A :=
   ⟨e.toAddEquiv.symm, e.toMulEquiv.symm.map_mul'⟩
+
 theorem symm_def (e : RightBraceEquiv A B) :
     e.symm = ⟨e.toAddEquiv.symm, e.toMulEquiv.symm.map_mul'⟩ := rfl
+
 @[simp, grind =] theorem toAddEquiv_symm_apply (e : RightBraceEquiv A B) (b : B) :
     e.toAddEquiv.symm b = e.symm b := rfl
+
 @[grind =] theorem toMulEquiv_symm_apply (e : RightBraceEquiv A B) (b : B) :
     e.toMulEquiv.symm b = e.symm b := rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : RightBraceEquiv A B) (b : B) :
     e (e.symm b) = b := e.toAddEquiv.apply_symm_apply b
+
 @[simp, grind =] theorem symm_apply_apply (e : RightBraceEquiv A B) (a : A) :
     e.symm (e a) = a := e.toAddEquiv.symm_apply_apply a
+
 @[simp, grind =] theorem symm_symm (e : RightBraceEquiv A B) :
     e.symm.symm = e := ext fun _ ↦ rfl
+
 /-- Composition of right brace isomorphisms $e_1 : A \simeq B$ and $e_2 : B \simeq C$. -/
 def trans (e₁ : RightBraceEquiv A B) (e₂ : RightBraceEquiv B C) : RightBraceEquiv A C :=
   ⟨e₁.toAddEquiv.trans e₂.toAddEquiv, (e₁.toMulEquiv.trans e₂.toMulEquiv).map_mul'⟩
+
 theorem trans_def (e₁ : RightBraceEquiv A B) (e₂ : RightBraceEquiv B C) :
     e₁.trans e₂ = ⟨e₁.toAddEquiv.trans e₂.toAddEquiv,
       (e₁.toMulEquiv.trans e₂.toMulEquiv).map_mul'⟩ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : RightBraceEquiv A B) (e₂ : RightBraceEquiv B C)
     (a : A) : (e₁.trans e₂) a = e₂ (e₁ a) := rfl
+
 @[simp, grind =] theorem trans_symm_apply (e₁ : RightBraceEquiv A B) (e₂ : RightBraceEquiv B C)
     (c : C) : (e₁.trans e₂).symm c = e₁.symm (e₂.symm c) := rfl
 end RightBraceEquiv
@@ -441,6 +510,7 @@ def LeftBrace.toRightBraceMulOpposite {A : Type*} (h : LeftBrace A) : YangBaxter
   toAddCommGroup := @MulOpposite.instAddCommGroup A h.toAddCommGroup
   toGroup := @MulOpposite.instGroup A h.toGroup
   add_mul_add_self a b c := MulOpposite.unop_injective (h.mul_add_add_self c.unop a.unop b.unop)
+
 /-- The multiplicative opposite $A^{\mathrm{op}}$ of a right brace $A$ carries a canonical left
 brace structure. -/
 @[instance_reducible]
@@ -449,6 +519,7 @@ def YangBaxter.RightBrace.toLeftBraceMulOpposite {A : Type*} (h : YangBaxter.Rig
   toAddCommGroup := @MulOpposite.instAddCommGroup A h.toAddCommGroup
   toGroup := @MulOpposite.instGroup A h.toGroup
   mul_add_add_self a b c := MulOpposite.unop_injective (h.add_mul_add_self b.unop c.unop a.unop)
+
 /-- Pull back a `Group` structure from $A^{\mathrm{op}}$ to $A$ with reversed multiplication. -/
 @[instance_reducible]
 def MulOpposite.groupPullback {A : Type*} (G : Group Aᵐᵒᵖ) : Group A where
@@ -465,6 +536,7 @@ def MulOpposite.groupPullback {A : Type*} (G : Group Aᵐᵒᵖ) : Group A where
   inv_mul_cancel a := by
     change (MulOpposite.op a * MulOpposite.op (MulOpposite.op a)⁻¹.unop).unop = (1 : Aᵐᵒᵖ).unop
     rw [MulOpposite.op_unop, mul_inv_cancel]
+
 /-- Canonical bijection between left brace structures on $A$ and right brace structures on
 $A^{\mathrm{op}}$. -/
 def LeftBrace.equivRightBraceMulOpposite (A : Type*) :
@@ -476,8 +548,10 @@ def LeftBrace.equivRightBraceMulOpposite (A : Type*) :
       mul_add_add_self := fun a b c ↦ congrArg MulOpposite.unop
         (R.add_mul_add_self (MulOpposite.op b) (MulOpposite.op c) (MulOpposite.op a)) }
   left_inv _ := LeftBrace.ext rfl rfl; right_inv _ := YangBaxter.RightBrace.ext rfl rfl
+
 @[simp, grind =] theorem LeftBrace.equivRightBraceMulOpposite_apply {A : Type*} (L : LeftBrace A) :
     LeftBrace.equivRightBraceMulOpposite A L = LeftBrace.toRightBraceMulOpposite L := rfl
+
 /-- Fixed-group opposite characterization: for $(A, +)$ and $(A, \cdot)$,
 the left brace law on $A$ holds iff the right brace law holds on $A^{\mathrm{op}}$. -/
 theorem LeftBrace.mul_add_add_self_iff_mulOpposite (A : Type*) [AddCommGroup A] [Group A] :
@@ -486,6 +560,7 @@ theorem LeftBrace.mul_add_add_self_iff_mulOpposite (A : Type*) [AddCommGroup A] 
   ⟨fun h a b c ↦ MulOpposite.unop_injective (h c.unop a.unop b.unop),
     fun h a b c ↦ congrArg MulOpposite.unop
       (h (MulOpposite.op b) (MulOpposite.op c) (MulOpposite.op a))⟩
+
 /-- Canonical bijection between right brace structures on $A$ and left brace structures on
 $A^{\mathrm{op}}$. -/
 def YangBaxter.RightBrace.equivLeftBraceMulOpposite (A : Type*) :
@@ -497,6 +572,7 @@ def YangBaxter.RightBrace.equivLeftBraceMulOpposite (A : Type*) :
       add_mul_add_self := fun a b c ↦ congrArg MulOpposite.unop
         (L.mul_add_add_self (MulOpposite.op c) (MulOpposite.op a) (MulOpposite.op b)) }
   left_inv _ := YangBaxter.RightBrace.ext rfl rfl; right_inv _ := LeftBrace.ext rfl rfl
+
 @[simp, grind =] theorem YangBaxter.RightBrace.equivLeftBraceMulOpposite_apply {A : Type*}
     (R : YangBaxter.RightBrace A) :
     YangBaxter.RightBrace.equivLeftBraceMulOpposite A R =
@@ -514,23 +590,27 @@ namespace TwoSidedBrace
 /-- Every two-sided brace inherits a canonical `YangBaxter.RightBrace` structure. -/
 instance (priority := 100) toRightBrace {A : Type*} [h : TwoSidedBrace A] : RightBrace A where
   toAddCommGroup := h.toAddCommGroup; toGroup := h.toGroup; add_mul_add_self := h.add_mul_add_self
+
 /-- Any left brace whose multiplicative group is commutative is a two-sided brace. -/
 @[instance_reducible]
 def ofLeftBraceOfCommGroup {A : Type*} [LeftBrace A] [IsMulCommutative A] : TwoSidedBrace A where
   add_mul_add_self a b c := by
     rw [mul_comm' (a + b) c, mul_comm' a c, mul_comm' b c]; exact LeftBrace.mul_add_add_self c a b
+
 /-- Any left brace satisfying `∀ a b : A, a * b = b * a` is a two-sided brace. -/
 @[instance_reducible]
 def ofLeftBraceOfMulComm {A : Type*} [LeftBrace A] (hcomm : ∀ a b : A, a * b = b * a) :
     TwoSidedBrace A where
   add_mul_add_self a b c := by
     rw [hcomm (a + b) c, hcomm a c, hcomm b c]; exact LeftBrace.mul_add_add_self c a b
+
 /-- Any right brace whose multiplicative group is commutative is a two-sided brace. -/
 @[instance_reducible]
 def ofRightBraceOfCommGroup {A : Type*} [RightBrace A] [IsMulCommutative A] : TwoSidedBrace A where
   mul_add_add_self a b c := by
     rw [mul_comm' a (b + c), mul_comm' a b, mul_comm' a c]; exact RightBrace.add_mul_add_self b c a
   add_mul_add_self := RightBrace.add_mul_add_self
+
 /-- Any right brace satisfying `∀ a b : A, a * b = b * a` is a two-sided brace. -/
 @[instance_reducible]
 def ofRightBraceOfMulComm {A : Type*} [RightBrace A] (hcomm : ∀ a b : A, a * b = b * a) :
@@ -565,6 +645,7 @@ variable {A : Type*} [LeftBrace A]
 def ringMul (a b : A) : A := a * b - a - b
 
 theorem ringMul_def (a b : A) : ringMul a b = a * b - a - b := rfl
+
 @[simp, grind =] theorem ringMul_apply (a b : A) : ringMul a b = a * b - a - b := rfl
 
 /-- In any left brace $A$, $a \cdot b = a + b + a * b$. -/
@@ -658,6 +739,7 @@ noncomputable def ofCircle (ring : B → B → B)
     mul_add_add_self := fun a b c ↦ by
       change a + (b + c) + ring a (b + c) + a = (a + b + ring a b) + (a + c + ring a c)
       rw [hadd]; abel }
+
 /-- Characterization of left braces via ring multiplication. -/
 theorem isLeftBrace_circle_iff (ring : B → B → B) :
     IsLeftBraceCircle ring ↔
@@ -684,14 +766,19 @@ namespace YangBaxter.RightBrace
 variable {A : Type*} [RightBrace A]
 /-- The **ring multiplication** $a * b := a \cdot b - a - b$ associated to a right brace $A$. -/
 def ringMul (a b : A) : A := a * b - a - b
+
 theorem ringMul_def (a b : A) : ringMul a b = a * b - a - b := rfl
+
 @[simp, grind =] theorem ringMul_apply (a b : A) : ringMul a b = a * b - a - b := rfl
+
 /-- In any right brace $A$, $a \cdot b = a + b + a * b$. -/
 theorem mul_eq_add_add_ringMul (a b : A) : a * b = a + b + ringMul a b := by
   rw [ringMul_apply]; abel
+
 /-- In any right brace $A$, $(a + b) * c = a * c + b * c$. -/
 theorem ringMul_add_left (a b c : A) : ringMul (a + b) c = ringMul a c + ringMul b c := by
   rw [ringMul_apply, add_mul, ringMul_apply, ringMul_apply]; abel
+
 /-- Circle-associativity identity $a * (b + c + b * c) = a * b + a * c + (a * b) * c$ for
 `RightBrace.ringMul`. -/
 theorem ringMul_circle_right (a b c : A) :
@@ -700,6 +787,7 @@ theorem ringMul_circle_right (a b c : A) :
   have h2 : (a * b) * c = a * (b * c) := mul_assoc a b c
   have h3 : (a * b) * c = (a + b + ringMul a b) * c := by rw [mul_eq_add_add_ringMul a b]
   rw [h1, ringMul_apply, ← h2, h3, add_mul, add_mul]; simp only [ringMul_apply]; abel
+
 /-- For every $a$ in a right brace $A$, the map $x \mapsto x * a + x$ is bijective. -/
 theorem bijective_ringMul_add (a : A) : Function.Bijective (fun x : A ↦ ringMul x a + x) := by
   have hfun : (fun x : A ↦ ringMul x a + x) = fun x ↦ lambdaOpFun a x := by
@@ -712,16 +800,19 @@ def IsRightBraceCircle (ring : B → B → B) : Prop :=
   ∃ inst : RightBrace B,
     inst.toAddCommGroup = ‹AddCommGroup B› ∧
       ∀ a b : B, @HMul.hMul B B B (@instHMul B inst.toMul) a b = a + b + ring a b
+
 theorem isRightBraceCircle_def (ring : B → B → B) :
     IsRightBraceCircle ring =
       (∃ inst : RightBrace B,
         inst.toAddCommGroup = ‹AddCommGroup B› ∧
           ∀ a b : B, @HMul.hMul B B B (@instHMul B inst.toMul) a b = a + b + ring a b) := rfl
+
 @[simp, grind =] theorem isRightBraceCircle_iff (ring : B → B → B) :
     IsRightBraceCircle ring ↔
       ∃ inst : RightBrace B,
         inst.toAddCommGroup = ‹AddCommGroup B› ∧
           ∀ a b : B, @HMul.hMul B B B (@instHMul B inst.toMul) a b = a + b + ring a b := Iff.rfl
+
 /-- Construct a `YangBaxter.RightBrace` structure on $(B, +)$ with circle multiplication
 $a \circ b = a + b + \mathrm{ring}(a, b)$ from the three ring-multiplication axioms. -/
 @[instance_reducible]
@@ -757,6 +848,7 @@ noncomputable def ofCircle (ring : B → B → B)
     add_mul_add_self := fun a b c ↦ by
       change (a + b) + c + ring (a + b) c + c = (a + c + ring a c) + (b + c + ring b c)
       rw [hadd]; abel }
+
 /-- Characterization of right braces via ring multiplication. -/
 theorem isRightBrace_circle_iff (ring : B → B → B) :
     IsRightBraceCircle ring ↔
@@ -805,25 +897,36 @@ structure Dihedral6LeftBrace where
 namespace Dihedral6LeftBrace
 @[ext] theorem ext {x y : Dihedral6LeftBrace} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) :
     x = y := by cases x; cases y; cases h1; cases h2; rfl
+
 /-- Equivalence between `Dihedral6LeftBrace` and `ZMod 3 × ZMod 2`. -/
 def equiv : Dihedral6LeftBrace ≃ ZMod 3 × ZMod 2 :=
   ⟨fun x ↦ (x.fst, x.snd), fun p ↦ mk p.1 p.2, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem equiv_def :
     equiv = ⟨fun x ↦ (x.fst, x.snd), fun p ↦ mk p.1 p.2, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : Dihedral6LeftBrace) : equiv x = (x.fst, x.snd) := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (p : ZMod 3 × ZMod 2) :
     equiv.symm p = mk p.1 p.2 := rfl
+
 /-- `Fintype` instance for `Dihedral6LeftBrace` induced by `Dihedral6LeftBrace.equiv`. -/
 instance instFintype : Fintype Dihedral6LeftBrace := Fintype.ofEquiv (ZMod 3 × ZMod 2) equiv.symm
+
 /-- `Nontrivial` instance for `Dihedral6LeftBrace`. -/
 instance instNontrivial : Nontrivial Dihedral6LeftBrace := ⟨⟨mk 0 0, mk 0 1, by decide⟩⟩
+
 /-- Sign action of `ZMod 2` on `ZMod 3` used in `Dihedral6LeftBrace`. -/
 def signAct (ε : ZMod 2) (b : ZMod 3) : ZMod 3 := if ε = 0 then b else -b
+
 private theorem signAct_add (ε : ZMod 2) (b c : ZMod 3) :
     signAct ε (b + c) = signAct ε b + signAct ε c := by revert ε b c; decide
+
 private theorem signAct_comp (ε δ : ZMod 2) (c : ZMod 3) :
     signAct ε (signAct δ c) = signAct (ε + δ) c := by revert ε δ c; decide
+
 private theorem signAct_zero_arg (ε : ZMod 2) : signAct ε 0 = 0 := by revert ε; decide
+
 /-- Componentwise additive commutative group structure on `Dihedral6LeftBrace`. -/
 instance instAddCommGroup : AddCommGroup Dihedral6LeftBrace where
   zero := mk 0 0; add x y := mk (x.fst + y.fst) (x.snd + y.snd); neg x := mk (-x.fst) (-x.snd)
@@ -840,6 +943,7 @@ instance instAddCommGroup : AddCommGroup Dihedral6LeftBrace where
   zsmul_succ' n x := ext (SubNegMonoid.zsmul_succ' n x.fst) (SubNegMonoid.zsmul_succ' n x.snd)
   zsmul_neg' n x := ext (SubNegMonoid.zsmul_neg' n x.fst) (SubNegMonoid.zsmul_neg' n x.snd)
   add_comm x y := ext (add_comm x.fst y.fst) (add_comm x.snd y.snd)
+
 /-- Multiplicative dihedral group structure of order $6$ on `Dihedral6LeftBrace`. -/
 instance instGroup : Group Dihedral6LeftBrace where
   one := mk 0 0; mul x y := mk (x.fst + signAct x.snd y.fst) (x.snd + y.snd)
@@ -855,6 +959,7 @@ instance instGroup : Group Dihedral6LeftBrace where
     change -signAct x.snd x.fst + signAct (-x.snd) x.fst = 0
     have h2 : ∀ ε : ZMod 2, -ε = ε := by decide
     rw [h2 x.snd, neg_add_cancel]) (neg_add_cancel x.snd)
+
 /-- `Dihedral6LeftBrace` is a genuine left brace of order $6$. -/
 instance instLeftBrace : LeftBrace Dihedral6LeftBrace where
   mul_add_add_self x y z := ext (by
@@ -862,21 +967,33 @@ instance instLeftBrace : LeftBrace Dihedral6LeftBrace where
       (x.fst + signAct x.snd y.fst) + (x.fst + signAct x.snd z.fst)
     rw [signAct_add]; abel) (by
     change (x.snd + (y.snd + z.snd)) + x.snd = (x.snd + y.snd) + (x.snd + z.snd); abel)
+
 @[simp, grind =] theorem fst_zero : (0 : Dihedral6LeftBrace).fst = 0 := rfl
+
 @[simp, grind =] theorem snd_zero : (0 : Dihedral6LeftBrace).snd = 0 := rfl
+
 @[simp, grind =] theorem fst_add (x y : Dihedral6LeftBrace) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem snd_add (x y : Dihedral6LeftBrace) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem fst_neg (x : Dihedral6LeftBrace) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem snd_neg (x : Dihedral6LeftBrace) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem fst_sub (x y : Dihedral6LeftBrace) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem snd_sub (x y : Dihedral6LeftBrace) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem fst_mul (x y : Dihedral6LeftBrace) :
     (x * y).fst = x.fst + (if x.snd = 0 then y.fst else -y.fst) := rfl
+
 @[simp, grind =] theorem snd_mul (x y : Dihedral6LeftBrace) : (x * y).snd = x.snd + y.snd := rfl
+
 /-- `Dihedral6LeftBrace` fails the right brace distributivity law. -/
 theorem not_rightBrace_law :
     ¬ ∀ a b c : Dihedral6LeftBrace, (a + b) * c + c = a * c + b * c := by
   intro h; have h0 := congrArg fst (h (mk 0 1) (mk 0 1) (mk 1 0)); revert h0; decide
+
 /-- No `TwoSidedBrace` structure on `Dihedral6LeftBrace` extends `instLeftBrace`. -/
 theorem not_twoSidedBrace_of_leftBrace :
     ∀ inst : TwoSidedBrace Dihedral6LeftBrace, inst.toLeftBrace ≠ instLeftBrace := by
@@ -888,12 +1005,14 @@ theorem not_twoSidedBrace_of_leftBrace :
       @HMul.hMul Dihedral6LeftBrace Dihedral6LeftBrace Dihedral6LeftBrace
         (@instHMul Dihedral6LeftBrace inst.toMul) x y = x * y := fun x y ↦ by rw [heq]
   simpa only [h1, h2] using inst.add_mul_add_self a b c
+
 /-- The swapped first-argument additivity formula for `LeftBrace.ringMul` fails on
 `Dihedral6LeftBrace`. -/
 theorem not_ringMul_add_left :
     ¬ ∀ a b c : Dihedral6LeftBrace,
       LeftBrace.ringMul (a + b) c = LeftBrace.ringMul a c + LeftBrace.ringMul b c := by
   intro h; have h0 := congrArg fst (h (mk 0 1) (mk 0 1) (mk 1 0)); revert h0; decide
+
 /-- The swapped right-brace circle-associativity formula for `LeftBrace.ringMul` fails on
 `Dihedral6LeftBrace`. -/
 theorem not_ringMul_circle_right :
@@ -902,6 +1021,7 @@ theorem not_ringMul_circle_right :
         LeftBrace.ringMul a b + LeftBrace.ringMul a c +
           LeftBrace.ringMul (LeftBrace.ringMul a b) c := by
   intro h; have h0 := congrArg fst (h (mk 0 1) (mk 0 1) (mk 1 0)); revert h0; decide
+
 /-- `LeftBrace.ringMul` on `Dihedral6LeftBrace` fails `RightBrace.IsRightBraceCircle`. -/
 theorem not_isRightBraceCircle_ringMul :
     ¬ RightBrace.IsRightBraceCircle (LeftBrace.ringMul (A := Dihedral6LeftBrace)) := by

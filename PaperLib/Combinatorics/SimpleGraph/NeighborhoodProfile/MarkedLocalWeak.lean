@@ -81,10 +81,13 @@ namespace MarkedRootedGraph
 
 /-- The mark at the distinguished root vertex of a `MarkedRootedGraph`. -/
 @[expose] def rootMark {M : Type*} (H : MarkedRootedGraph M) : M := H.mark H.root
+
 theorem rootMark_def {M : Type*} (H : MarkedRootedGraph M) : H.rootMark = H.mark H.root := rfl
+
 /-- `Prop`-valued local finiteness of `H.graph`. -/
 theorem isLocallyFinite {M : Type*} (H : MarkedRootedGraph M) : H.graph.IsLocallyFinite :=
   @IsLocallyFinite.of_locallyFinite H.V H.graph H.locallyFinite
+
 /-- Countability of the vertex set of a `MarkedRootedGraph`. -/
 theorem countable {M : Type*} (H : MarkedRootedGraph M) : Countable H.V :=
   H.connected.countable_of_isLocallyFinite H.isLocallyFinite
@@ -115,24 +118,30 @@ instance instFunLike (H₁ H₂ : MarkedRootedGraph M) :
 
 @[ext] theorem ext {H₁ H₂ : MarkedRootedGraph M} {e₁ e₂ : MarkedRootedIso H₁ H₂}
     (h : ∀ v, e₁ v = e₂ v) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toIso {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) (v : H₁.V) :
     e.toIso v = e v := rfl
+
 @[simp, grind =] theorem map_root {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) :
     e H₁.root = H₂.root := e.map_root'
+
 @[simp, grind =] theorem map_mark {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂)
     (v : H₁.V) : H₂.mark (e v) = H₁.mark v := e.map_mark' v
+
 @[simp] theorem map_adj_iff {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂)
     (u v : H₁.V) : H₂.graph.Adj (e u) (e v) ↔ H₁.graph.Adj u v := e.toIso.map_adj_iff
 
 /-- Forget marks to obtain the underlying `PointedIso`. -/
 @[expose] def toPointedIso {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) :
     PointedIso H₁.graph H₁.root H₂.graph H₂.root := ⟨e.toIso, e.map_root'⟩
+
 @[simp, grind =] theorem toPointedIso_apply {H₁ H₂ : MarkedRootedGraph M}
     (e : MarkedRootedIso H₁ H₂) (v : H₁.V) : e.toPointedIso v = e v := rfl
 
 /-- The identity marked rooted isomorphism on `H : MarkedRootedGraph M`. -/
 @[expose] def refl (H : MarkedRootedGraph M) : MarkedRootedIso H H where
   toIso := (Iso.refl : H.graph ≃g H.graph); map_root' := rfl; map_mark' _ := rfl
+
 @[simp, grind =] theorem refl_apply (H : MarkedRootedGraph M) (v : H.V) : refl H v = v := rfl
 
 /-- The inverse of a marked rooted isomorphism. -/
@@ -142,10 +151,13 @@ instance instFunLike (H₁ H₂ : MarkedRootedGraph M) :
   map_root' := e.toIso.symm_apply_eq.mpr e.map_root'.symm
   map_mark' w := by
     have h := e.map_mark' (e.toIso.symm w); rw [e.toIso.apply_symm_apply] at h; exact h.symm
+
 @[simp, grind =] theorem symm_apply_apply {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂)
     (v : H₁.V) : e.symm (e v) = v := e.toIso.symm_apply_apply v
+
 @[simp, grind =] theorem apply_symm_apply {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂)
     (w : H₂.V) : e (e.symm w) = w := e.toIso.apply_symm_apply w
+
 @[simp] theorem symm_symm {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) :
     e.symm.symm = e := ext fun _ ↦ rfl
 
@@ -155,10 +167,13 @@ instance instFunLike (H₁ H₂ : MarkedRootedGraph M) :
   toIso := e₁.toIso.trans e₂.toIso
   map_root' := by change e₂.toIso (e₁.toIso H₁.root) = H₃.root; rw [e₁.map_root', e₂.map_root']
   map_mark' v := by change H₃.mark (e₂ (e₁ v)) = H₁.mark v; rw [e₂.map_mark, e₁.map_mark]
+
 @[simp, grind =] theorem trans_apply {H₁ H₂ H₃ : MarkedRootedGraph M} (e₁ : MarkedRootedIso H₁ H₂)
     (e₂ : MarkedRootedIso H₂ H₃) (v : H₁.V) : (e₁.trans e₂) v = e₂ (e₁ v) := rfl
+
 @[simp] theorem refl_trans {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) :
     (refl H₁).trans e = e := ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) :
     e.trans (refl H₂) = e := ext fun _ ↦ rfl
 
@@ -171,26 +186,35 @@ variable {M : Type*}
 
 /-- Two `MarkedRootedGraph`s are isomorphic when `MarkedRootedIso H₁ H₂` is nonempty. -/
 @[expose] def IsIso (H₁ H₂ : MarkedRootedGraph M) : Prop := Nonempty (MarkedRootedIso H₁ H₂)
+
 theorem isIso_def (H₁ H₂ : MarkedRootedGraph M) :
     H₁.IsIso H₂ = Nonempty (MarkedRootedIso H₁ H₂) := rfl
+
 theorem isIso_iff {H₁ H₂ : MarkedRootedGraph M} :
     H₁.IsIso H₂ ↔ Nonempty (MarkedRootedIso H₁ H₂) := Iff.rfl
+
 /-- Lift an explicit marked rooted isomorphism to `MarkedRootedGraph.IsIso`. -/
 theorem IsIso.of_iso {H₁ H₂ : MarkedRootedGraph M} (e : MarkedRootedIso H₁ H₂) : H₁.IsIso H₂ := ⟨e⟩
+
 /-- Reflexivity of `MarkedRootedGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (H : MarkedRootedGraph M) : H.IsIso H := ⟨MarkedRootedIso.refl H⟩
+
 /-- Symmetry of `MarkedRootedGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {H₁ H₂ : MarkedRootedGraph M} (h : H₁.IsIso H₂) : H₂.IsIso H₁ :=
   h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `MarkedRootedGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {H₁ H₂ H₃ : MarkedRootedGraph M} (h₁ : H₁.IsIso H₂)
     (h₂ : H₂.IsIso H₃) : H₁.IsIso H₃ := h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
+
 /-- `MarkedRootedGraph.IsIso` is an equivalence relation on `MarkedRootedGraph M`. -/
 theorem IsIso.equivalence : Equivalence (IsIso (M := M)) :=
   ⟨IsIso.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Marked rooted isomorphism implies `IsPointedIso` of the underlying rooted graphs. -/
 theorem IsIso.toPointedIso {H₁ H₂ : MarkedRootedGraph M} (h : H₁.IsIso H₂) :
     IsPointedIso H₁.graph H₁.root H₂.graph H₂.root := h.elim fun e ↦ ⟨e.toPointedIso⟩
+
 /-- Isomorphic marked rooted graphs have equal root marks. -/
 theorem IsIso.rootMark_eq {H₁ H₂ : MarkedRootedGraph M} (h : H₁.IsIso H₂) :
     H₁.rootMark = H₂.rootMark := by
@@ -198,7 +222,9 @@ theorem IsIso.rootMark_eq {H₁ H₂ : MarkedRootedGraph M} (h : H₁.IsIso H₂
 
 /-- Setoid of `MarkedRootedGraph M` under root-and-mark-preserving isomorphism. -/
 @[expose] def isoSetoid : Setoid (MarkedRootedGraph M) := ⟨IsIso, IsIso.equivalence⟩
+
 theorem isoSetoid_def : isoSetoid (M := M) = ⟨IsIso, IsIso.equivalence⟩ := rfl
+
 @[simp, grind =] theorem isoSetoid_r_iff {H₁ H₂ : MarkedRootedGraph M} :
     isoSetoid.r H₁ H₂ ↔ H₁.IsIso H₂ := Iff.rfl
 
@@ -217,19 +243,25 @@ variable {M : Type*}
 /-- Quotient map sending a `MarkedRootedGraph M` to its isomorphism class. -/
 @[expose] def mk (H : MarkedRootedGraph M) : MarkedRootedGraphClass M :=
   Quotient.mk MarkedRootedGraph.isoSetoid H
+
 theorem mk_def (H : MarkedRootedGraph M) : mk H = Quotient.mk MarkedRootedGraph.isoSetoid H := rfl
+
 theorem mk_eq_iff {H₁ H₂ : MarkedRootedGraph M} : mk H₁ = mk H₂ ↔ H₁.IsIso H₂ :=
   Quotient.eq (r := MarkedRootedGraph.isoSetoid)
+
 /-- Induction principle for `MarkedRootedGraphClass`. -/
 theorem ind {p : MarkedRootedGraphClass M → Prop} (h : ∀ H : MarkedRootedGraph M, p (mk H))
     (q : MarkedRootedGraphClass M) : p q := Quotient.ind h q
+
 /-- Lift an isomorphism-invariant function from `MarkedRootedGraph M` to
 `MarkedRootedGraphClass M`. -/
 @[expose] def lift {α : Sort*} (f : MarkedRootedGraph M → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) : MarkedRootedGraphClass M → α := Quotient.lift f hf
+
 @[simp, grind =] theorem lift_mk {α : Sort*} (f : MarkedRootedGraph M → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) (H : MarkedRootedGraph M) :
     lift f hf (mk H) = f H := rfl
+
 /-- Every isomorphism class has a representative `MarkedRootedGraph M`. -/
 theorem exists_rep (q : MarkedRootedGraphClass M) : ∃ H : MarkedRootedGraph M, mk H = q :=
   Quotient.exists_rep q
@@ -237,8 +269,10 @@ theorem exists_rep (q : MarkedRootedGraphClass M) : ∃ H : MarkedRootedGraph M,
 /-- Extract the mark at the root vertex of a `MarkedRootedGraphClass M`. -/
 @[expose] def rootMark : MarkedRootedGraphClass M → M :=
   lift MarkedRootedGraph.rootMark fun _ _ h ↦ h.rootMark_eq
+
 theorem rootMark_def (q : MarkedRootedGraphClass M) :
     q.rootMark = lift MarkedRootedGraph.rootMark (fun _ _ h ↦ h.rootMark_eq) q := rfl
+
 @[simp, grind =] theorem rootMark_mk (H : MarkedRootedGraph M) :
     (mk H).rootMark = H.rootMark := rfl
 
@@ -380,12 +414,16 @@ variable {M : Type*}
 /-- The closed radius-`r` ball around `H.root` in `H.graph`. -/
 abbrev closedBallSet (H : MarkedRootedGraph M) (r : ℕ) : Set H.V :=
   H.graph.closedBallSet H.root r
+
 theorem closedBallSet_def (H : MarkedRootedGraph M) (r : ℕ) :
     H.closedBallSet r = {v | H.graph.edist H.root v ≤ r} := rfl
+
 theorem mem_closedBallSet {H : MarkedRootedGraph M} {r : ℕ} {v : H.V} :
     v ∈ H.closedBallSet r ↔ H.graph.edist H.root v ≤ r := Iff.rfl
+
 theorem root_mem_closedBallSet (H : MarkedRootedGraph M) (r : ℕ) :
     H.root ∈ H.closedBallSet r := by simp [closedBallSet]
+
 /-- Finiteness of `H.closedBallSet r`, guaranteed by `H.locallyFinite`. -/
 theorem finite_closedBallSet (H : MarkedRootedGraph M) (r : ℕ) : (H.closedBallSet r).Finite :=
   H.isLocallyFinite.finite_closedBallSet H.root r
@@ -396,11 +434,13 @@ roots admit a root-and-mark-preserving graph isomorphism. -/
   ∃ φ : (H₁.graph.induce (H₁.closedBallSet r)) ≃g (H₂.graph.induce (H₂.closedBallSet r)),
     φ ⟨H₁.root, H₁.root_mem_closedBallSet r⟩ = ⟨H₂.root, H₂.root_mem_closedBallSet r⟩ ∧
     ∀ v : H₁.closedBallSet r, H₂.mark (φ v).1 = H₁.mark v.1
+
 theorem ballIso_def (r : ℕ) (H₁ H₂ : MarkedRootedGraph M) :
     H₁.BallIso r H₂ =
       ∃ φ : (H₁.graph.induce (H₁.closedBallSet r)) ≃g (H₂.graph.induce (H₂.closedBallSet r)),
         φ ⟨H₁.root, H₁.root_mem_closedBallSet r⟩ = ⟨H₂.root, H₂.root_mem_closedBallSet r⟩ ∧
         ∀ v : H₁.closedBallSet r, H₂.mark (φ v).1 = H₁.mark v.1 := rfl
+
 theorem ballIso_iff {r : ℕ} {H₁ H₂ : MarkedRootedGraph M} :
     H₁.BallIso r H₂ ↔
       ∃ φ : PointedIso (H₁.graph.closedBallGraph H₁.root r) (H₁.graph.closedBallRoot H₁.root r)
@@ -412,17 +452,20 @@ theorem ballIso_iff {r : ℕ} {H₁ H₂ : MarkedRootedGraph M} :
 @[refl] theorem BallIso.refl (r : ℕ) (H : MarkedRootedGraph M) : H.BallIso r H :=
   ⟨(Iso.refl : (H.graph.induce (H.closedBallSet r)) ≃g (H.graph.induce (H.closedBallSet r))),
     rfl, fun _ ↦ rfl⟩
+
 /-- Symmetry of `MarkedRootedGraph.BallIso`. -/
 @[symm] theorem BallIso.symm {r : ℕ} {H₁ H₂ : MarkedRootedGraph M} (h : H₁.BallIso r H₂) :
     H₂.BallIso r H₁ := by
   obtain ⟨φ, hmark⟩ := ballIso_iff.mp h; refine ballIso_iff.mpr ⟨φ.symm, fun w ↦ ?_⟩
   have hm := hmark (φ.symm w); rw [φ.apply_symm_apply] at hm; exact hm.symm
+
 /-- Transitivity of `MarkedRootedGraph.BallIso`. -/
 @[trans] theorem BallIso.trans {r : ℕ} {H₁ H₂ H₃ : MarkedRootedGraph M}
     (h₁ : H₁.BallIso r H₂) (h₂ : H₂.BallIso r H₃) : H₁.BallIso r H₃ := by
   obtain ⟨φ₁, hm₁⟩ := ballIso_iff.mp h₁; obtain ⟨φ₂, hm₂⟩ := ballIso_iff.mp h₂
   refine ballIso_iff.mpr ⟨φ₁.trans φ₂, fun v ↦ ?_⟩
   change H₃.mark (φ₂ (φ₁ v)).1 = H₁.mark v.1; rw [hm₂, hm₁]
+
 /-- Agreement of closed `r`-balls implies agreement of closed `k`-balls for all `k ≤ r`. -/
 theorem BallIso.of_le {k r : ℕ} {H₁ H₂ : MarkedRootedGraph M} (h : H₁.BallIso r H₂) (hkr : k ≤ r) :
     H₁.BallIso k H₂ := by
@@ -430,6 +473,7 @@ theorem BallIso.of_le {k r : ℕ} {H₁ H₂ : MarkedRootedGraph M} (h : H₁.Ba
   let ψ := (nestedClosedBallPointedIso H₁.graph H₁.root hkr).symm.trans
     ((φ.restrictClosedBall k).trans (nestedClosedBallPointedIso H₂.graph H₂.root hkr))
   exact ballIso_iff.mpr ⟨ψ, fun v ↦ hmark ⟨v.1, closedBallSet_mono H₁.graph H₁.root hkr v.2⟩⟩
+
 /-- Global marked rooted isomorphism implies `BallIso` at every radius `r`. -/
 theorem IsIso.ballIso {H₁ H₂ : MarkedRootedGraph M} (h : H₁.IsIso H₂) (r : ℕ) :
     H₁.BallIso r H₂ := by
@@ -448,28 +492,34 @@ variable {M : Type*}
   Quotient.lift₂ (MarkedRootedGraph.BallIso r) fun _ _ _ _ h₁ h₂ ↦
     propext ⟨fun h ↦ (h₁.symm.ballIso r).trans (h.trans (h₂.ballIso r)),
       fun h ↦ (h₁.ballIso r).trans (h.trans (h₂.symm.ballIso r))⟩
+
 theorem ballIso_def (r : ℕ) (q₁ q₂ : MarkedRootedGraphClass M) :
     q₁.BallIso r q₂ =
       Quotient.lift₂ (MarkedRootedGraph.BallIso r)
         (fun _ _ _ _ h₁ h₂ ↦
           propext ⟨fun h ↦ (h₁.symm.ballIso r).trans (h.trans (h₂.ballIso r)),
             fun h ↦ (h₁.ballIso r).trans (h.trans (h₂.symm.ballIso r))⟩) q₁ q₂ := rfl
+
 @[simp, grind =] theorem ballIso_mk (r : ℕ) (H₁ H₂ : MarkedRootedGraph M) :
     (mk H₁).BallIso r (mk H₂) ↔ H₁.BallIso r H₂ := Iff.rfl
+
 /-- Reflexivity of `MarkedRootedGraphClass.BallIso`. -/
 @[refl] theorem BallIso.refl (r : ℕ) (q : MarkedRootedGraphClass M) : q.BallIso r q :=
   ind (p := fun x ↦ x.BallIso r x) (MarkedRootedGraph.BallIso.refl r) q
+
 /-- Symmetry of `MarkedRootedGraphClass.BallIso`. -/
 @[symm] theorem BallIso.symm {r : ℕ} {q₁ q₂ : MarkedRootedGraphClass M} (h : q₁.BallIso r q₂) :
     q₂.BallIso r q₁ := by
   obtain ⟨H₁, rfl⟩ := exists_rep q₁; obtain ⟨H₂, rfl⟩ := exists_rep q₂
   exact ((ballIso_mk r H₁ H₂).mp h).symm
+
 /-- Transitivity of `MarkedRootedGraphClass.BallIso`. -/
 @[trans] theorem BallIso.trans {r : ℕ} {q₁ q₂ q₃ : MarkedRootedGraphClass M}
     (h₁ : q₁.BallIso r q₂) (h₂ : q₂.BallIso r q₃) : q₁.BallIso r q₃ := by
   obtain ⟨H₁, rfl⟩ := exists_rep q₁; obtain ⟨H₂, rfl⟩ := exists_rep q₂
   obtain ⟨H₃, rfl⟩ := exists_rep q₃
   exact ((ballIso_mk r H₁ H₂).mp h₁).trans ((ballIso_mk r H₂ H₃).mp h₂)
+
 /-- Monotonicity of `MarkedRootedGraphClass.BallIso` in the radius. -/
 theorem BallIso.of_le {k r : ℕ} {q₁ q₂ : MarkedRootedGraphClass M} (h : q₁.BallIso r q₂)
     (hkr : k ≤ r) : q₁.BallIso k q₂ := by
@@ -583,11 +633,13 @@ theorem ballApproxIso_def (r : ℕ) (H₁ H₂ : MarkedRootedGraph M) :
 /-- Reflexivity of `ballApproxIso`. -/
 @[refl] theorem ballApproxIso_refl (r : ℕ) (H : MarkedRootedGraph M) : H.ballApproxIso r H :=
   ⟨PointedIso.refl _ _, fun _ ↦ by simp only [PointedIso.refl_apply, _root_.dist_self]; positivity⟩
+
 /-- Symmetry of `ballApproxIso`. -/
 @[symm] theorem ballApproxIso_symm {r : ℕ} {H₁ H₂ : MarkedRootedGraph M}
     (h : H₁.ballApproxIso r H₂) : H₂.ballApproxIso r H₁ := by
   obtain ⟨φ, hdist⟩ := h; refine ⟨φ.symm, fun w ↦ ?_⟩
   rw [_root_.dist_comm]; have hd := hdist (φ.symm w); rw [φ.apply_symm_apply] at hd; exact hd
+
 /-- Monotonicity of `ballApproxIso` under shrinking the radius `k ≤ r`. -/
 theorem ballApproxIso_of_le {k r : ℕ} {H₁ H₂ : MarkedRootedGraph M}
     (h : H₁.ballApproxIso r H₂) (hkr : k ≤ r) : H₁.ballApproxIso k H₂ := by
@@ -596,6 +648,7 @@ theorem ballApproxIso_of_le {k r : ℕ} {H₁ H₂ : MarkedRootedGraph M}
     ((φ.restrictClosedBall k).trans (nestedClosedBallPointedIso H₂.graph H₂.root hkr))
   exact ⟨ψ, fun v ↦ (hdist ⟨v.1, closedBallSet_mono H₁.graph H₁.root hkr v.2⟩).trans
     (pow_le_pow_of_le_one (by norm_num) (by norm_num) hkr)⟩
+
 /-- Triangle step for `ballApproxIso`: approximate isomorphism at radius `r + 1` composes to
 approximate isomorphism at radius `r`. -/
 theorem ballApproxIso_triangle_succ {r : ℕ} {H₁ H₂ H₃ : MarkedRootedGraph M}
@@ -979,8 +1032,10 @@ theorem localWeakDist_le_one (H₁ H₂ : MarkedRootedGraph M) : localWeakDist H
 
 @[simp] theorem localWeakDist_self (H : MarkedRootedGraph M) : localWeakDist H H = 0 := by
   simp [localWeakDist]
+
 theorem localWeakDist_comm (H₁ H₂ : MarkedRootedGraph M) :
     localWeakDist H₁ H₂ = localWeakDist H₂ H₁ := by simp only [localWeakDist, ballDist_comm]
+
 theorem localWeakDist_triangle (H₁ H₂ H₃ : MarkedRootedGraph M) :
     localWeakDist H₁ H₃ ≤ localWeakDist H₁ H₂ + localWeakDist H₂ H₃ := by
   calc localWeakDist H₁ H₃

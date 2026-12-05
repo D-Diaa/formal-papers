@@ -298,10 +298,13 @@ noncomputable def polyCoeff {K : Type*} [CommRing K] (D : OrderOnePolyDiffOp K) 
 
 @[simp] theorem polyCoeff_zero {K : Type*} [CommRing K] (D : OrderOnePolyDiffOp K) :
     D.polyCoeff 0 = D.b := rfl
+
 @[simp] theorem polyCoeff_one {K : Type*} [CommRing K] (D : OrderOnePolyDiffOp K) :
     D.polyCoeff 1 = -D.a := rfl
+
 @[simp] theorem polyCoeff_add_two {K : Type*} [CommRing K] (D : OrderOnePolyDiffOp K) (n : ℕ) :
     D.polyCoeff (n + 2) = 0 := rfl
+
 theorem polyCoeff_one_ne_zero {K : Type*} [CommRing K] (D : OrderOnePolyDiffOp K) :
     D.polyCoeff 1 ≠ 0 := by simp [D.ha]
 

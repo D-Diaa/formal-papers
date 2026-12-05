@@ -67,19 +67,23 @@ theorem trace_algEquiv (ψ : Matrix ι ι E ≃ₐ[E] Matrix ι ι E) (M : Matri
     (ψ M).trace = M.trace := by
   rw [Matrix.trace_eq_neg_charpoly_nextCoeff, Matrix.trace_eq_neg_charpoly_nextCoeff,
     Matrix.charpoly_algEquiv]
+
 /-- Every `E`-algebra automorphism of `Matrix ι ι E` over a field `E` preserves `det`. -/
 theorem det_algEquiv (ψ : Matrix ι ι E ≃ₐ[E] Matrix ι ι E) (M : Matrix ι ι E) :
     (ψ M).det = M.det := by
   rw [Matrix.det_eq_sign_charpoly_coeff, Matrix.det_eq_sign_charpoly_coeff,
     Matrix.charpoly_algEquiv]
+
 /-- Any two `E`-algebra isomorphisms `B ≃ₐ[E] Matrix ι ι E` induce the same `charpoly`. -/
 theorem charpoly_algEquiv_eq {B : Type*} [Ring B] [Algebra E B] (Φ₁ Φ₂ : B ≃ₐ[E] Matrix ι ι E)
     (z : B) : (Φ₁ z).charpoly = (Φ₂ z).charpoly := by
   simpa using Matrix.charpoly_algEquiv (Φ₂.symm.trans Φ₁) (Φ₂ z)
+
 /-- Any two `E`-algebra isomorphisms `B ≃ₐ[E] Matrix ι ι E` induce the same `trace`. -/
 theorem trace_algEquiv_eq {B : Type*} [Ring B] [Algebra E B] (Φ₁ Φ₂ : B ≃ₐ[E] Matrix ι ι E)
     (z : B) : (Φ₁ z).trace = (Φ₂ z).trace := by
   simpa using Matrix.trace_algEquiv (Φ₂.symm.trans Φ₁) (Φ₂ z)
+
 /-- Any two `E`-algebra isomorphisms `B ≃ₐ[E] Matrix ι ι E` induce the same `det`. -/
 theorem det_algEquiv_eq {B : Type*} [Ring B] [Algebra E B] (Φ₁ Φ₂ : B ≃ₐ[E] Matrix ι ι E)
     (z : B) : (Φ₁ z).det = (Φ₂ z).det := by
@@ -95,25 +99,30 @@ section KroneckerInvariance
     ((1 : Matrix m m R) ⊗ₖ M).charpoly = M.charpoly ^ Fintype.card m := by
   rw [Matrix.one_kronecker, Matrix.charpoly_reindex, Matrix.charpoly_blockDiagonal,
     Finset.prod_const, Finset.card_univ]
+
 /-- The characteristic polynomial of `M ⊗ₖ (1 : Matrix m m R)` is `M.charpoly ^ Fintype.card m`. -/
 @[simp] theorem charpoly_kronecker_one {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] [CommRing R] (M : Matrix n n R) :
     (M ⊗ₖ (1 : Matrix m m R)).charpoly = M.charpoly ^ Fintype.card m := by
   rw [Matrix.kronecker_one, Matrix.charpoly_blockDiagonal, Finset.prod_const, Finset.card_univ]
+
 /-- The trace of `(1 : Matrix m m R) ⊗ₖ M` is `Fintype.card m • M.trace`. -/
 @[simp] theorem trace_one_kronecker {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [Semiring R] (M : Matrix n n R) : ((1 : Matrix m m R) ⊗ₖ M).trace = Fintype.card m • M.trace :=
   by rw [Matrix.trace_kronecker, Matrix.trace_one, nsmul_eq_mul]
+
 /-- The trace of `M ⊗ₖ (1 : Matrix m m R)` is `Fintype.card m • M.trace`. -/
 @[simp] theorem trace_kronecker_one {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [CommSemiring R] (M : Matrix n n R) :
     (M ⊗ₖ (1 : Matrix m m R)).trace = Fintype.card m • M.trace := by
   rw [Matrix.trace_kronecker, Matrix.trace_one, mul_comm, nsmul_eq_mul]
+
 /-- The determinant of `(1 : Matrix m m R) ⊗ₖ M` is `M.det ^ Fintype.card m`. -/
 @[simp] theorem det_one_kronecker {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] [CommRing R] (M : Matrix n n R) :
     ((1 : Matrix m m R) ⊗ₖ M).det = M.det ^ Fintype.card m := by
   rw [Matrix.det_kronecker, Matrix.det_one, one_pow, one_mul]
+
 /-- The determinant of `M ⊗ₖ (1 : Matrix m m R)` is `M.det ^ Fintype.card m`. -/
 @[simp] theorem det_kronecker_one {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] [CommRing R] (M : Matrix n n R) :
@@ -420,6 +429,7 @@ theorem reducedTrace_mul_comm (a b : A) :
     [IsSimpleRing B] [FiniteDimensional K B] (f : A ≃ₐ[K] B) (a : A) :
     reducedTrace K B (f a) = reducedTrace K A a := by
   rw [reducedTrace_def, reducedTrace_def, deg_eq_of_algEquiv f, reducedCharpoly_algEquiv]
+
 /-- Every `K`-algebra isomorphism `f : A ≃ₐ[K] B` preserves `reducedNorm`. -/
 @[simp] theorem reducedNorm_algEquiv {B : Type*} [Ring B] [Algebra K B] [Algebra.IsCentral K B]
     [IsSimpleRing B] [FiniteDimensional K B] (f : A ≃ₐ[K] B) (a : A) :
@@ -442,6 +452,7 @@ theorem reducedTrace_mul_comm (a b : A) :
 @[simp] theorem reducedTrace_conj (u : Aˣ) (a : A) :
     reducedTrace K A ((u : A) * a * (↑u⁻¹ : A)) = reducedTrace K A a := by
   rw [reducedTrace_mul_comm, ← mul_assoc, u.inv_mul, one_mul]
+
 /-- Conjugation by a unit `u : Aˣ` preserves `reducedNorm`. -/
 @[simp] theorem reducedNorm_conj (u : Aˣ) (a : A) :
     reducedNorm K A ((u : A) * a * (↑u⁻¹ : A)) = reducedNorm K A a := by
@@ -471,6 +482,7 @@ theorem reducedTrace_mul_comm (a b : A) :
     reducedTrace K Aᵐᵒᵖ (MulOpposite.op a) = reducedTrace K A a := by
   rw [reducedTrace_def, reducedTrace_def,
     deg_eq_of_finrank_eq (MulOpposite.opLinearEquiv K (M := A)).symm.finrank_eq, reducedCharpoly_op]
+
 /-- Passing to the opposite algebra `Aᵐᵒᵖ` preserves `reducedNorm`. -/
 @[simp] theorem reducedNorm_op (a : A) :
     reducedNorm K Aᵐᵒᵖ (MulOpposite.op a) = reducedNorm K A a := by
@@ -494,6 +506,7 @@ theorem reducedTrace_mul_comm (a b : A) :
     reducedTrace F (F ⊗[K] A) ((1 : F) ⊗ₜ[K] a) = algebraMap K F (reducedTrace K A a) := by
   rw [reducedTrace_def, reducedTrace_def, deg_baseChange, reducedCharpoly_includeRight,
     Polynomial.coeff_map, map_neg]
+
 /-- **Base change compatibility of `reducedNorm`.** -/
 @[simp] theorem reducedNorm_includeRight (F : Type*) [Field F] [Algebra K F] (a : A) :
     reducedNorm F (F ⊗[K] A) ((1 : F) ⊗ₜ[K] a) = algebraMap K F (reducedNorm K A a) := by
@@ -512,6 +525,7 @@ theorem reducedTrace_mul_comm (a b : A) :
   have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩⟩
   rw [reducedTrace_def, deg_matrix, deg_self, mul_one, reducedCharpoly_matrix,
     Matrix.trace_eq_neg_charpoly_coeff, Fintype.card_fin]
+
 /-- On `Matrix (Fin n) (Fin n) K` (`n ≥ 1`), `reducedNorm` recovers `Matrix.det`. -/
 @[simp] theorem reducedNorm_matrix {n : ℕ} [NeZero n] (M : Matrix (Fin n) (Fin n) K) :
     reducedNorm K (Matrix (Fin n) (Fin n) K) M = M.det := by
@@ -551,6 +565,7 @@ theorem reducedTrace_mul_comm (a b : A) :
   rw [reducedTrace_def, deg_eq_of_finrank_eq_sq (n := 2)
       (by rw [_root_.QuaternionAlgebra.finrank_eq_four]; norm_num),
     reducedCharpoly_quaternionAlgebra, QuaternionAlgebra.coeff_reducedCharpoly_one, neg_neg]
+
 /-- On central simple `ℍ[K,c₁,c₂,c₃]`, `reducedNorm` equals `QuaternionAlgebra.normForm`. -/
 @[simp] theorem reducedNorm_quaternionAlgebra {c₁ c₂ c₃ : K} [Algebra.IsCentral K ℍ[K,c₁,c₂,c₃]]
     [IsSimpleRing ℍ[K,c₁,c₂,c₃]] (x : ℍ[K,c₁,c₂,c₃]) :
@@ -790,11 +805,13 @@ theorem reducedCharpoly_algHom_maximalSubfield {L : Type*} [Field L] [Algebra K 
     [FiniteDimensional K L] (ι : L →ₐ[K] A) (hdeg : Module.finrank K L = deg K A) (x : L) :
     reducedCharpoly K (ι x) = (LinearMap.mulLeft K x).charpoly := by
   rw [reducedCharpoly_algHom_subfield K ι x, hdeg, Nat.div_self (deg_pos K A), pow_one]
+
 /-- **Maximal subfield specialization of `reducedTrace`** (`Module.finrank K L = deg K A`). -/
 theorem reducedTrace_algHom_maximalSubfield {L : Type*} [Field L] [Algebra K L] (ι : L →ₐ[K] A)
     (hdeg : Module.finrank K L = deg K A) (x : L) :
     reducedTrace K A (ι x) = _root_.Algebra.trace K L x := by
   rw [reducedTrace_algHom_subfield, hdeg, Nat.div_self (deg_pos K A), one_smul]
+
 /-- **Maximal subfield specialization of `reducedNorm`** (`Module.finrank K L = deg K A`). -/
 theorem reducedNorm_algHom_maximalSubfield {L : Type*} [Field L] [Algebra K L] (ι : L →ₐ[K] A)
     (hdeg : Module.finrank K L = deg K A) (x : L) :

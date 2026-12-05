@@ -72,43 +72,60 @@ instance instFunLike : FunLike (SigmaAddMeasure B) B ℝ where
   coe_injective | ⟨_, _⟩, ⟨_, _⟩, h => by congr 1; exact DFunLike.coe_injective h
 
 @[simp] theorem toFun_eq_coe (μ : SigmaAddMeasure B) : μ.toFun = μ := rfl
+
 @[simp] theorem coe_toAddMeasure (μ : SigmaAddMeasure B) : (μ.toAddMeasure : B → ℝ) = μ := rfl
+
 @[ext] theorem ext {μ ν : SigmaAddMeasure B} (h : ∀ a, μ a = ν a) : μ = ν := DFunLike.ext μ ν h
+
 theorem map_bot (μ : SigmaAddMeasure B) : μ ⊥ = 0 := μ.toAddMeasure.map_bot
+
 theorem nonneg (μ : SigmaAddMeasure B) (a : B) : 0 ≤ μ a := μ.toAddMeasure.nonneg a
+
 theorem map_sup_disjoint (μ : SigmaAddMeasure B) {a b : B} (h : Disjoint a b) :
     μ (a ⊔ b) = μ a + μ b := μ.toAddMeasure.map_sup_disjoint h
+
 theorem mono (μ : SigmaAddMeasure B) {a b : B} (hab : a ≤ b) : μ a ≤ μ b :=
   μ.toAddMeasure.mono hab
+
 theorem map_sdiff_of_le (μ : SigmaAddMeasure B) {a b : B} (hab : a ≤ b) :
     μ (b \ a) = μ b - μ a := μ.toAddMeasure.map_sdiff_of_le hab
+
 theorem map_compl (μ : SigmaAddMeasure B) (a : B) : μ aᶜ = μ ⊤ - μ a := by
   have h := μ.map_sdiff_of_le (le_top : a ≤ ⊤); rwa [top_sdiff] at h
+
 theorem map_finset_sup_disjoint {ι : Type*} (μ : SigmaAddMeasure B) (s : Finset ι)
     (f : ι → B) (hd : (s : Set ι).PairwiseDisjoint f) : μ (s.sup f) = ∑ i ∈ s, μ (f i) :=
   μ.toAddMeasure.map_finset_sup_disjoint s f hd
+
 theorem hasSum_of_pairwise_disjoint (μ : SigmaAddMeasure B) {f : ℕ → B}
     (hd : Pairwise (Disjoint on f)) {s : B} (hs : IsLUB (Set.range f) s) :
     HasSum (fun n ↦ μ (f n)) (μ s) := μ.hasSum_of_pairwise_disjoint' f hd s hs
+
 theorem summable_of_pairwise_disjoint (μ : SigmaAddMeasure B) {f : ℕ → B}
     (hd : Pairwise (Disjoint on f)) {s : B} (hs : IsLUB (Set.range f) s) :
     Summable (fun n ↦ μ (f n)) := (μ.hasSum_of_pairwise_disjoint hd hs).summable
+
 theorem tsum_of_pairwise_disjoint (μ : SigmaAddMeasure B) {f : ℕ → B}
     (hd : Pairwise (Disjoint on f)) {s : B} (hs : IsLUB (Set.range f) s) :
     ∑' n, μ (f n) = μ s := (μ.hasSum_of_pairwise_disjoint hd hs).tsum_eq
 
 /-- Strict positivity predicate on a `SigmaAddMeasure`: only `⊥` receives measure `0`. -/
 @[expose] def IsStrictlyPositive (μ : SigmaAddMeasure B) : Prop := ∀ ⦃a : B⦄, μ a = 0 → a = ⊥
+
 theorem isStrictlyPositive_def (μ : SigmaAddMeasure B) :
     μ.IsStrictlyPositive = (∀ ⦃a : B⦄, μ a = 0 → a = ⊥) := rfl
+
 @[simp] theorem isStrictlyPositive_iff (μ : SigmaAddMeasure B) :
     μ.IsStrictlyPositive ↔ ∀ ⦃a : B⦄, μ a = 0 → a = ⊥ := Iff.rfl
+
 theorem IsStrictlyPositive.map_eq_zero_iff {μ : SigmaAddMeasure B} (hμ : μ.IsStrictlyPositive)
     {a : B} : μ a = 0 ↔ a = ⊥ := ⟨fun h ↦ hμ h, fun h ↦ h ▸ μ.map_bot⟩
+
 theorem IsStrictlyPositive.map_pos_iff {μ : SigmaAddMeasure B} (hμ : μ.IsStrictlyPositive)
     {a : B} : 0 < μ a ↔ a ≠ ⊥ := by
   rw [lt_iff_le_and_ne, ne_comm]; simp only [μ.nonneg a, true_and]
   exact not_congr hμ.map_eq_zero_iff
+
 theorem IsStrictlyPositive.strictMono {μ : SigmaAddMeasure B} (hμ : μ.IsStrictlyPositive) :
     StrictMono μ := fun a b hab ↦ by
   have hpos : 0 < μ (b \ a) := hμ.map_pos_iff.mpr (mt sdiff_eq_bot_iff.mp hab.not_ge)

@@ -133,44 +133,73 @@ namespace PentagonN5
 instance instBoundedOrder : BoundedOrder PentagonN5 where
   bot := bot; bot_le x := by cases x <;> rfl
   top := top; le_top x := by cases x <;> rfl
+
 /-- Computable decidability of `≤` on `PentagonN5`. -/
 instance instDecidableLE : DecidableRel (· ≤ · : PentagonN5 → PentagonN5 → Prop) :=
   fun x y ↦ decEq (x ⊔ y) y
+
 /-- Computable decidability of `<` on `PentagonN5`. -/
 instance instDecidableLT : DecidableRel (· < · : PentagonN5 → PentagonN5 → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (x ≤ y ∧ ¬ y ≤ x))
+
 /-- Explicit five-element `Fintype` structure on `PentagonN5`. -/
 instance instFintype : Fintype PentagonN5 where
   elems := {bot, a, b, c, top}; complete x := by cases x <;> decide
+
 /-- `PentagonN5` has cardinality `5`. -/
 @[simp, grind =] theorem card : Fintype.card PentagonN5 = 5 := rfl
+
 @[simp, grind =] lemma bot_eq : (⊥ : PentagonN5) = bot := rfl
+
 @[simp, grind =] lemma top_eq : (⊤ : PentagonN5) = top := rfl
+
 @[simp, grind =] lemma bot_sup (x : PentagonN5) : bot ⊔ x = x := by cases x <;> rfl
+
 @[simp, grind =] lemma sup_bot (x : PentagonN5) : x ⊔ bot = x := by cases x <;> rfl
+
 @[simp, grind =] lemma top_sup (x : PentagonN5) : top ⊔ x = top := by cases x <;> rfl
+
 @[simp, grind =] lemma sup_top (x : PentagonN5) : x ⊔ top = top := by cases x <;> rfl
+
 @[simp, grind =] lemma bot_inf (x : PentagonN5) : bot ⊓ x = bot := by cases x <;> rfl
+
 @[simp, grind =] lemma inf_bot (x : PentagonN5) : x ⊓ bot = bot := by cases x <;> rfl
+
 @[simp, grind =] lemma top_inf (x : PentagonN5) : top ⊓ x = x := by cases x <;> rfl
+
 @[simp, grind =] lemma inf_top (x : PentagonN5) : x ⊓ top = x := by cases x <;> rfl
+
 @[simp, grind =] lemma a_sup_b : (a : PentagonN5) ⊔ b = b := rfl
+
 @[simp, grind =] lemma b_sup_a : (b : PentagonN5) ⊔ a = b := rfl
+
 @[simp, grind =] lemma a_inf_b : (a : PentagonN5) ⊓ b = a := rfl
+
 @[simp, grind =] lemma b_inf_a : (b : PentagonN5) ⊓ a = a := rfl
+
 @[simp, grind =] lemma a_sup_c : (a : PentagonN5) ⊔ c = top := rfl
+
 @[simp, grind =] lemma c_sup_a : (c : PentagonN5) ⊔ a = top := rfl
+
 @[simp, grind =] lemma b_sup_c : (b : PentagonN5) ⊔ c = top := rfl
+
 @[simp, grind =] lemma c_sup_b : (c : PentagonN5) ⊔ b = top := rfl
+
 @[simp, grind =] lemma a_inf_c : (a : PentagonN5) ⊓ c = bot := rfl
+
 @[simp, grind =] lemma c_inf_a : (c : PentagonN5) ⊓ a = bot := rfl
+
 @[simp, grind =] lemma b_inf_c : (b : PentagonN5) ⊓ c = bot := rfl
+
 @[simp, grind =] lemma c_inf_b : (c : PentagonN5) ⊓ b = bot := rfl
+
 /-- Strict order `a < b` on the two-element side chain of `PentagonN5`. -/
 theorem a_lt_b : (a : PentagonN5) < b := by decide
+
 /-- The five-element pentagon lattice `PentagonN5` is not modular. -/
 theorem not_isModularLattice : ¬ IsModularLattice PentagonN5 :=
   not_isModularLattice_iff.mpr ⟨b, c, a, a_lt_b, by decide⟩
+
 /-- The five-element pentagon lattice `PentagonN5` is not distributive. -/
 theorem not_isDistribLattice : ¬ IsDistribLattice PentagonN5 :=
   fun h ↦ not_isModularLattice h.toIsModularLattice
@@ -195,19 +224,29 @@ def orderIsoModularMFinThree : PaperLib.DiamondM3 ≃o ModularM (Fin 3) where
       first | rfl | exact absurd h (Nat.not_lt_of_ge (Nat.le_add_left 3 n))
   map_rel_iff' {x y} := by
     cases x <;> cases y <;> dsimp only [Equiv.coe_fn_mk] <;> rw [ModularM.le_def] <;> decide
+
 @[simp, grind =] lemma orderIsoModularMFinThree_bot : orderIsoModularMFinThree .bot = .bot := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_a : orderIsoModularMFinThree .a = .atom 0 := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_b : orderIsoModularMFinThree .b = .atom 1 := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_c : orderIsoModularMFinThree .c = .atom 2 := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_top : orderIsoModularMFinThree .top = .top := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_symm_bot :
     orderIsoModularMFinThree.symm .bot = .bot := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_symm_atom_zero :
     orderIsoModularMFinThree.symm (.atom 0) = .a := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_symm_atom_one :
     orderIsoModularMFinThree.symm (.atom 1) = .b := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_symm_atom_two :
     orderIsoModularMFinThree.symm (.atom 2) = .c := rfl
+
 @[simp, grind =] lemma orderIsoModularMFinThree_symm_top :
     orderIsoModularMFinThree.symm .top = .top := rfl
 end DiamondM3
@@ -219,30 +258,41 @@ section DedekindPentagon
 variable {L : Type*} [Lattice L]
 /-- Lower chain element `a = (d ⊓ e) ⊔ f` in Dedekind's pentagon construction. -/
 def pentagonLower (d e f : L) : L := (d ⊓ e) ⊔ f
+
 lemma pentagonLower_def (d e f : L) : pentagonLower d e f = (d ⊓ e) ⊔ f := rfl
+
 /-- Upper chain element `b = d ⊓ (e ⊔ f)` in Dedekind's pentagon construction. -/
 def pentagonUpper (d e f : L) : L := d ⊓ (e ⊔ f)
+
 lemma pentagonUpper_def (d e f : L) : pentagonUpper d e f = d ⊓ (e ⊔ f) := rfl
+
 /-- Bottom element `p = pentagonLower d e f ⊓ e` in Dedekind's pentagon construction. -/
 def pentagonBot (d e f : L) : L := pentagonLower d e f ⊓ e
+
 lemma pentagonBot_def (d e f : L) : pentagonBot d e f = pentagonLower d e f ⊓ e := rfl
+
 /-- Top element `q = pentagonLower d e f ⊔ e` in Dedekind's pentagon construction. -/
 def pentagonTop (d e f : L) : L := pentagonLower d e f ⊔ e
+
 lemma pentagonTop_def (d e f : L) : pentagonTop d e f = pentagonLower d e f ⊔ e := rfl
+
 /-- When `f ≤ d`, Dedekind's pentagon bottom element satisfies `pentagonBot d e f = d ⊓ e`. -/
 theorem pentagonBot_eq_inf {d e f : L} (hfd : f ≤ d) : pentagonBot d e f = d ⊓ e :=
   le_antisymm (le_inf (inf_le_left.trans (sup_le inf_le_left hfd)) inf_le_right)
     (le_inf le_sup_left inf_le_right)
+
 /-- In any lattice, Dedekind's pentagon top element satisfies `pentagonTop d e f = e ⊔ f`. -/
 theorem pentagonTop_eq_sup (d e f : L) : pentagonTop d e f = e ⊔ f :=
   le_antisymm (sup_le (sup_le (inf_le_right.trans le_sup_left) le_sup_right) le_sup_left)
     (sup_le le_sup_right (le_sup_right.trans le_sup_left))
+
 /-- When `f ≤ d`, `pentagonUpper d e f` and `e` meet to `pentagonBot d e f`. -/
 theorem pentagonUpper_inf_eq {d e f : L} (hfd : f ≤ d) :
     pentagonUpper d e f ⊓ e = pentagonBot d e f := by
   rw [pentagonUpper_def, pentagonBot_eq_inf hfd]
   exact le_antisymm (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
     (le_inf (le_inf inf_le_left (inf_le_right.trans le_sup_left)) inf_le_right)
+
 /-- When `f ≤ d`, `pentagonUpper d e f` and `e` join to `pentagonTop d e f`. -/
 theorem pentagonUpper_sup_eq {d e f : L} (hfd : f ≤ d) :
     pentagonUpper d e f ⊔ e = pentagonTop d e f := by
@@ -253,12 +303,15 @@ theorem pentagonUpper_sup_eq {d e f : L} (hfd : f ≤ d) :
 private lemma not_pentagonLower_le_side {d e f : L} (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f)) :
     ¬ pentagonLower d e f ≤ e := fun hle ↦
   hlt.not_ge ((inf_le_inf_left d (sup_le le_rfl (le_sup_right.trans hle))).trans le_sup_left)
+
 private lemma not_side_le_pentagonUpper {d e f : L} (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f)) :
     ¬ e ≤ pentagonUpper d e f := fun hle ↦
   hlt.not_ge (inf_le_right.trans (sup_le_sup_right (le_inf (hle.trans inf_le_left) le_rfl) f))
+
 private def pentagonToL (d e f : L) : PentagonN5 → L
   | .bot => pentagonBot d e f | .a => pentagonLower d e f | .b => pentagonUpper d e f
   | .c => e | .top => pentagonTop d e f
+
 private lemma pentagonToL_le_iff {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f))
     (x y : PentagonN5) : pentagonToL d e f x ≤ pentagonToL d e f y ↔ x ≤ y := by
   have hpa : pentagonBot d e f ≤ pentagonLower d e f := inf_le_left
@@ -286,10 +339,12 @@ private lemma pentagonToL_le_iff {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) �
     iff_of_false (fun h ↦ heb (heq.trans h)) (by decide),
     iff_of_false (fun h ↦ hae ((hab.trans hbq).trans h)) (by decide),
     iff_of_true le_rfl (by decide)]
+
 private lemma pentagonToL_injective {d e f : L} (hfd : f ≤ d)
     (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f)) : Function.Injective (pentagonToL d e f) :=
   fun x y hxy ↦ le_antisymm ((pentagonToL_le_iff hfd hlt x y).mp hxy.le)
     ((pentagonToL_le_iff hfd hlt y x).mp hxy.ge)
+
 private lemma pentagonToL_sup {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f))
     (x y : PentagonN5) :
     pentagonToL d e f (x ⊔ y) = pentagonToL d e f x ⊔ pentagonToL d e f y := by
@@ -302,6 +357,7 @@ private lemma pentagonToL_sup {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f
       all_goals try exact absurd (by decide) hyx
       exacts [rfl, (pentagonUpper_sup_eq hfd).symm, sup_comm _ _,
         (pentagonUpper_sup_eq hfd).symm.trans (sup_comm _ _)]
+
 private lemma pentagonToL_inf {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f))
     (x y : PentagonN5) :
     pentagonToL d e f (x ⊓ y) = pentagonToL d e f x ⊓ pentagonToL d e f y := by
@@ -314,6 +370,7 @@ private lemma pentagonToL_inf {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f
       all_goals try exact absurd (by decide) hyx
       exacts [rfl, (pentagonUpper_inf_eq hfd).symm, inf_comm _ _,
         (pentagonUpper_inf_eq hfd).symm.trans (inf_comm _ _)]
+
 /-- Pairwise distinctness (`List.Nodup`) of Dedekind's five pentagon elements when `f ≤ d` and
 `(d ⊓ e) ⊔ f < d ⊓ (e ⊔ f)`. -/
 theorem nodup_pentagonElements {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f)) :
@@ -321,6 +378,7 @@ theorem nodup_pentagonElements {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ 
   change (List.map (pentagonToL d e f) [.bot, .a, .b, .c, .top]).Nodup
   exact (by decide : ([.bot, .a, .b, .c, .top] : List PentagonN5).Nodup).map
     (pentagonToL_injective hfd hlt)
+
 private lemma range_pentagonToL (d e f : L) :
     Set.range (pentagonToL d e f) =
       {pentagonBot d e f, pentagonLower d e f, pentagonUpper d e f, e, pentagonTop d e f} := by
@@ -340,6 +398,7 @@ def pentagonSublattice : Sublattice L where
   infClosed' := by
     rw [← range_pentagonToL]; rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
     exact ⟨x ⊓ y, pentagonToL_inf hfd hlt x y⟩
+
 @[simp, norm_cast] lemma coe_pentagonSublattice :
     (pentagonSublattice d e f hfd hlt : Set L) =
       {pentagonBot d e f, pentagonLower d e f, pentagonUpper d e f, e, pentagonTop d e f} := rfl
@@ -350,14 +409,19 @@ variable {d e f : L} (hfd : f ≤ d) (hlt : (d ⊓ e) ⊔ f < d ⊓ (e ⊔ f))
     x ∈ pentagonSublattice d e f hfd hlt ↔
       x = pentagonBot d e f ∨ x = pentagonLower d e f ∨ x = pentagonUpper d e f ∨
         x = e ∨ x = pentagonTop d e f := Iff.rfl
+
 lemma pentagonBot_mem_pentagonSublattice : pentagonBot d e f ∈ pentagonSublattice d e f hfd hlt :=
   Or.inl rfl
+
 lemma pentagonLower_mem_pentagonSublattice :
     pentagonLower d e f ∈ pentagonSublattice d e f hfd hlt := Or.inr (Or.inl rfl)
+
 lemma pentagonUpper_mem_pentagonSublattice :
     pentagonUpper d e f ∈ pentagonSublattice d e f hfd hlt := Or.inr (Or.inr (Or.inl rfl))
+
 lemma side_mem_pentagonSublattice : e ∈ pentagonSublattice d e f hfd hlt :=
   Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+
 lemma pentagonTop_mem_pentagonSublattice : pentagonTop d e f ∈ pentagonSublattice d e f hfd hlt :=
   Or.inr (Or.inr (Or.inr (Or.inr rfl)))
 end PentagonMemAPI
@@ -394,34 +458,43 @@ noncomputable def pentagonSublatticeOrderIso : pentagonSublattice d e f hfd hlt 
 @[simp, grind =] lemma pentagonSublatticeOrderIso_symm_bot :
     (pentagonSublatticeOrderIso d e f hfd hlt).symm .bot =
       ⟨pentagonBot d e f, pentagonBot_mem_pentagonSublattice hfd hlt⟩ := rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_symm_a :
     (pentagonSublatticeOrderIso d e f hfd hlt).symm .a =
       ⟨pentagonLower d e f, pentagonLower_mem_pentagonSublattice hfd hlt⟩ := rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_symm_b :
     (pentagonSublatticeOrderIso d e f hfd hlt).symm .b =
       ⟨pentagonUpper d e f, pentagonUpper_mem_pentagonSublattice hfd hlt⟩ := rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_symm_c :
     (pentagonSublatticeOrderIso d e f hfd hlt).symm .c =
       ⟨e, side_mem_pentagonSublattice hfd hlt⟩ := rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_symm_top :
     (pentagonSublatticeOrderIso d e f hfd hlt).symm .top =
       ⟨pentagonTop d e f, pentagonTop_mem_pentagonSublattice hfd hlt⟩ := rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_bot :
     pentagonSublatticeOrderIso d e f hfd hlt
       ⟨pentagonBot d e f, pentagonBot_mem_pentagonSublattice hfd hlt⟩ = .bot :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_a :
     pentagonSublatticeOrderIso d e f hfd hlt
       ⟨pentagonLower d e f, pentagonLower_mem_pentagonSublattice hfd hlt⟩ = .a :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_b :
     pentagonSublatticeOrderIso d e f hfd hlt
       ⟨pentagonUpper d e f, pentagonUpper_mem_pentagonSublattice hfd hlt⟩ = .b :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_c :
     pentagonSublatticeOrderIso d e f hfd hlt
       ⟨e, side_mem_pentagonSublattice hfd hlt⟩ = .c :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma pentagonSublatticeOrderIso_top :
     pentagonSublatticeOrderIso d e f hfd hlt
       ⟨pentagonTop d e f, pentagonTop_mem_pentagonSublattice hfd hlt⟩ = .top :=
@@ -453,26 +526,36 @@ variable {L : Type*} [Lattice L]
 
 /-- Lower symmetric median element `p = (d ⊓ e) ⊔ (e ⊓ f) ⊔ (f ⊓ d)`. -/
 def birkhoffBot (d e f : L) : L := (d ⊓ e) ⊔ (e ⊓ f) ⊔ (f ⊓ d)
+
 lemma birkhoffBot_def (d e f : L) : birkhoffBot d e f = (d ⊓ e) ⊔ (e ⊓ f) ⊔ (f ⊓ d) := rfl
+
 /-- Upper symmetric median element `q = (d ⊔ e) ⊓ (e ⊔ f) ⊓ (f ⊔ d)`. -/
 def birkhoffTop (d e f : L) : L := (d ⊔ e) ⊓ (e ⊔ f) ⊓ (f ⊔ d)
+
 lemma birkhoffTop_def (d e f : L) : birkhoffTop d e f = (d ⊔ e) ⊓ (e ⊔ f) ⊓ (f ⊔ d) := rfl
+
 /-- First interior atom `u = (d ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f`. -/
 def birkhoffAtom₁ (d e f : L) : L := (d ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f
+
 lemma birkhoffAtom₁_def (d e f : L) :
     birkhoffAtom₁ d e f = (d ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f := rfl
+
 /-- Second interior atom `v = (e ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f`. -/
 def birkhoffAtom₂ (d e f : L) : L := (e ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f
+
 lemma birkhoffAtom₂_def (d e f : L) :
     birkhoffAtom₂ d e f = (e ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f := rfl
+
 /-- Third interior atom `w = (f ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f`. -/
 def birkhoffAtom₃ (d e f : L) : L := (f ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f
+
 lemma birkhoffAtom₃_def (d e f : L) :
     birkhoffAtom₃ d e f = (f ⊓ birkhoffTop d e f) ⊔ birkhoffBot d e f := rfl
 
 /-- Cyclic permutation invariance of `birkhoffBot`. -/
 theorem birkhoffBot_rotate (d e f : L) : birkhoffBot e f d = birkhoffBot d e f := by
   rw [birkhoffBot_def, birkhoffBot_def, sup_comm ((e ⊓ f) ⊔ (f ⊓ d)) (d ⊓ e), ← sup_assoc]
+
 /-- Cyclic permutation invariance of `birkhoffTop`. -/
 theorem birkhoffTop_rotate (d e f : L) : birkhoffTop e f d = birkhoffTop d e f := by
   rw [birkhoffTop_def, birkhoffTop_def, inf_comm ((e ⊔ f) ⊓ (f ⊔ d)) (d ⊔ e), ← inf_assoc]
@@ -480,9 +563,11 @@ theorem birkhoffTop_rotate (d e f : L) : birkhoffTop e f d = birkhoffTop d e f :
 /-- Cyclic rotation `(d, e, f) ↦ (e, f, d)` sends `birkhoffAtom₁` to `birkhoffAtom₂`. -/
 theorem birkhoffAtom₁_rotate (d e f : L) : birkhoffAtom₁ e f d = birkhoffAtom₂ d e f := by
   rw [birkhoffAtom₁_def, birkhoffAtom₂_def, birkhoffTop_rotate, birkhoffBot_rotate]
+
 /-- Cyclic rotation `(d, e, f) ↦ (e, f, d)` sends `birkhoffAtom₂` to `birkhoffAtom₃`. -/
 theorem birkhoffAtom₂_rotate (d e f : L) : birkhoffAtom₂ e f d = birkhoffAtom₃ d e f := by
   rw [birkhoffAtom₂_def, birkhoffAtom₃_def, birkhoffTop_rotate, birkhoffBot_rotate]
+
 /-- Cyclic rotation `(d, e, f) ↦ (e, f, d)` sends `birkhoffAtom₃` to `birkhoffAtom₁`. -/
 theorem birkhoffAtom₃_rotate (d e f : L) : birkhoffAtom₃ e f d = birkhoffAtom₁ d e f := by
   rw [birkhoffAtom₃_def, birkhoffAtom₁_def, birkhoffTop_rotate, birkhoffBot_rotate]
@@ -501,18 +586,23 @@ theorem birkhoffBot_le_birkhoffTop (d e f : L) : birkhoffBot d e f ≤ birkhoffT
 /-- `birkhoffBot d e f ≤ birkhoffAtom₁ d e f` in any lattice. -/
 theorem birkhoffBot_le_birkhoffAtom₁ (d e f : L) : birkhoffBot d e f ≤ birkhoffAtom₁ d e f :=
   le_sup_right
+
 /-- `birkhoffBot d e f ≤ birkhoffAtom₂ d e f` in any lattice. -/
 theorem birkhoffBot_le_birkhoffAtom₂ (d e f : L) : birkhoffBot d e f ≤ birkhoffAtom₂ d e f :=
   le_sup_right
+
 /-- `birkhoffBot d e f ≤ birkhoffAtom₃ d e f` in any lattice. -/
 theorem birkhoffBot_le_birkhoffAtom₃ (d e f : L) : birkhoffBot d e f ≤ birkhoffAtom₃ d e f :=
   le_sup_right
+
 /-- `birkhoffAtom₁ d e f ≤ birkhoffTop d e f` in any lattice. -/
 theorem birkhoffAtom₁_le_birkhoffTop (d e f : L) : birkhoffAtom₁ d e f ≤ birkhoffTop d e f :=
   sup_le inf_le_right (birkhoffBot_le_birkhoffTop d e f)
+
 /-- `birkhoffAtom₂ d e f ≤ birkhoffTop d e f` in any lattice. -/
 theorem birkhoffAtom₂_le_birkhoffTop (d e f : L) : birkhoffAtom₂ d e f ≤ birkhoffTop d e f :=
   sup_le inf_le_right (birkhoffBot_le_birkhoffTop d e f)
+
 /-- `birkhoffAtom₃ d e f ≤ birkhoffTop d e f` in any lattice. -/
 theorem birkhoffAtom₃_le_birkhoffTop (d e f : L) : birkhoffAtom₃ d e f ≤ birkhoffTop d e f :=
   sup_le inf_le_right (birkhoffBot_le_birkhoffTop d e f)
@@ -523,9 +613,11 @@ theorem sup_birkhoffBot_left (d e f : L) : d ⊔ birkhoffBot d e f = d ⊔ (e �
     (sup_le le_sup_left (sup_le (sup_le (inf_le_left.trans le_sup_left) le_sup_right)
       (inf_le_right.trans le_sup_left)))
     (sup_le_sup_left (le_sup_right.trans le_sup_left) d)
+
 /-- Middle join-absorption identity `e ⊔ birkhoffBot d e f = e ⊔ (f ⊓ d)`. -/
 theorem sup_birkhoffBot_mid (d e f : L) : e ⊔ birkhoffBot d e f = e ⊔ (f ⊓ d) := by
   rw [← birkhoffBot_rotate, sup_birkhoffBot_left]
+
 /-- Right join-absorption identity `f ⊔ birkhoffBot d e f = f ⊔ (d ⊓ e)`. -/
 theorem sup_birkhoffBot_right (d e f : L) : f ⊔ birkhoffBot d e f = f ⊔ (d ⊓ e) := by
   rw [← birkhoffBot_rotate, ← birkhoffBot_rotate, sup_birkhoffBot_left]
@@ -535,9 +627,11 @@ theorem inf_birkhoffTop_left (d e f : L) : d ⊓ birkhoffTop d e f = d ⊓ (e �
   le_antisymm (inf_le_inf_left d (inf_le_left.trans inf_le_right))
     (le_inf inf_le_left (le_inf (le_inf (inf_le_left.trans le_sup_left) inf_le_right)
       (inf_le_left.trans le_sup_right)))
+
 /-- Middle meet-absorption identity `e ⊓ birkhoffTop d e f = e ⊓ (f ⊔ d)`. -/
 theorem inf_birkhoffTop_mid (d e f : L) : e ⊓ birkhoffTop d e f = e ⊓ (f ⊔ d) := by
   rw [← birkhoffTop_rotate, inf_birkhoffTop_left]
+
 /-- Right meet-absorption identity `f ⊓ birkhoffTop d e f = f ⊓ (d ⊔ e)`. -/
 theorem inf_birkhoffTop_right (d e f : L) : f ⊓ birkhoffTop d e f = f ⊓ (d ⊔ e) := by
   rw [← birkhoffTop_rotate, ← birkhoffTop_rotate, inf_birkhoffTop_left]
@@ -599,6 +693,7 @@ theorem birkhoffAtom₂_inf_birkhoffAtom₃ (d e f : L) :
     birkhoffAtom₂ d e f ⊓ birkhoffAtom₃ d e f = birkhoffBot d e f := by
   rw [← birkhoffAtom₁_rotate, ← birkhoffAtom₂_rotate, birkhoffAtom₁_inf_birkhoffAtom₂,
     birkhoffBot_rotate]
+
 /-- In a modular lattice, `birkhoffAtom₃ d e f ⊓ birkhoffAtom₁ d e f = birkhoffBot d e f`. -/
 theorem birkhoffAtom₃_inf_birkhoffAtom₁ (d e f : L) :
     birkhoffAtom₃ d e f ⊓ birkhoffAtom₁ d e f = birkhoffBot d e f := by
@@ -625,6 +720,7 @@ theorem birkhoffAtom₂_sup_birkhoffAtom₃ (d e f : L) :
     birkhoffAtom₂ d e f ⊔ birkhoffAtom₃ d e f = birkhoffTop d e f := by
   rw [← birkhoffAtom₁_rotate, ← birkhoffAtom₂_rotate, birkhoffAtom₁_sup_birkhoffAtom₂,
     birkhoffTop_rotate]
+
 /-- In a modular lattice, `birkhoffAtom₃ d e f ⊔ birkhoffAtom₁ d e f = birkhoffTop d e f`. -/
 theorem birkhoffAtom₃_sup_birkhoffAtom₁ (d e f : L) :
     birkhoffAtom₃ d e f ⊔ birkhoffAtom₁ d e f = birkhoffTop d e f := by
@@ -638,12 +734,14 @@ theorem inf_birkhoffBot_left (d e f : L) :
     rw [birkhoffBot_def, sup_right_comm, sup_comm _ (e ⊓ f), inf_comm f d]
   rw [h, ← inf_sup_assoc_of_le (e ⊓ f) (sup_le inf_le_left inf_le_left)]
   exact sup_eq_right.mpr ((inf_le_inf_left d inf_le_left).trans le_sup_left)
+
 /-- In a modular lattice, `(d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)` implies
 `birkhoffBot d e f < birkhoffTop d e f`. -/
 theorem birkhoffBot_lt_birkhoffTop {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)) :
     birkhoffBot d e f < birkhoffTop d e f := by
   refine lt_of_le_of_ne (birkhoffBot_le_birkhoffTop d e f) fun heq ↦ hlt.ne ?_
   rw [← inf_birkhoffBot_left, heq, inf_birkhoffTop_left]
+
 private lemma not_birkhoffAtom₁_le_birkhoffBot {d e f : L}
     (hpq : birkhoffBot d e f < birkhoffTop d e f) :
     ¬ birkhoffAtom₁ d e f ≤ birkhoffBot d e f := by
@@ -657,6 +755,7 @@ private lemma not_birkhoffAtom₁_le_birkhoffBot {d e f : L}
     rw [← birkhoffAtom₂_inf_birkhoffAtom₃ d e f, hvq,
       inf_of_le_right (birkhoffAtom₃_le_birkhoffTop d e f)]
   exact hpq.ne' (by rw [← birkhoffAtom₃_sup_birkhoffAtom₁ d e f, hwp, hup, sup_idem])
+
 private lemma diamondToL_atom_inf_of_ne (d e f : L) {i j : Fin 3} (hij : i ≠ j) :
     diamondToL d e f (.atom i) ⊓ diamondToL d e f (.atom j) = birkhoffBot d e f := by
   rcases i with ⟨_ | _ | _ | n, hi⟩
@@ -673,6 +772,7 @@ private lemma diamondToL_atom_inf_of_ne (d e f : L) {i j : Fin 3} (hij : i ≠ j
       (inf_comm _ _).trans (birkhoffAtom₂_inf_birkhoffAtom₃ d e f), absurd (Fin.ext rfl) hij,
       absurd hj (Nat.not_lt_of_ge (Nat.le_add_left 3 m))]
   · exact absurd hi (Nat.not_lt_of_ge (Nat.le_add_left 3 n))
+
 private lemma diamondToL_atom_sup_of_ne (d e f : L) {i j : Fin 3} (hij : i ≠ j) :
     diamondToL d e f (.atom i) ⊔ diamondToL d e f (.atom j) = birkhoffTop d e f := by
   rcases i with ⟨_ | _ | _ | n, hi⟩
@@ -689,6 +789,7 @@ private lemma diamondToL_atom_sup_of_ne (d e f : L) {i j : Fin 3} (hij : i ≠ j
       (sup_comm _ _).trans (birkhoffAtom₂_sup_birkhoffAtom₃ d e f), absurd (Fin.ext rfl) hij,
       absurd hj (Nat.not_lt_of_ge (Nat.le_add_left 3 m))]
   · exact absurd hi (Nat.not_lt_of_ge (Nat.le_add_left 3 n))
+
 private lemma birkhoffBot_lt_diamondToL_atom {d e f : L}
     (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)) (i : Fin 3) :
     birkhoffBot d e f < diamondToL d e f (.atom i) := by
@@ -704,6 +805,7 @@ private lemma birkhoffBot_lt_diamondToL_atom {d e f : L}
     exact not_birkhoffAtom₁_le_birkhoffBot
       (by rwa [birkhoffBot_rotate, birkhoffBot_rotate, birkhoffTop_rotate, birkhoffTop_rotate])
   · exact absurd hi (Nat.not_lt_of_ge (Nat.le_add_left 3 n))
+
 private lemma diamondToL_atom_lt_birkhoffTop {d e f : L}
     (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)) (i : Fin 3) :
     diamondToL d e f (.atom i) < birkhoffTop d e f := by
@@ -712,6 +814,7 @@ private lemma diamondToL_atom_lt_birkhoffTop {d e f : L}
   exact (birkhoffBot_lt_diamondToL_atom hlt j).not_ge <|
     (le_inf ((diamondToL_atom_le_birkhoffTop d e f j).trans hge) le_rfl).trans
       (diamondToL_atom_inf_of_ne d e f hij).le
+
 private lemma diamondToL_le_iff {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f))
     (x y : ModularM (Fin 3)) : diamondToL d e f x ≤ diamondToL d e f y ↔ x ≤ y := by
   rw [ModularM.le_def]
@@ -729,10 +832,12 @@ private lemma diamondToL_le_iff {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d �
   · exact iff_of_false (birkhoffBot_lt_birkhoffTop hlt).not_ge (by simp)
   · exact iff_of_false (diamondToL_atom_lt_birkhoffTop hlt j).not_ge (by simp)
   · exact iff_of_true le_rfl (Or.inr (Or.inl rfl))
+
 private lemma diamondToL_injective {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)) :
     Function.Injective (diamondToL d e f) :=
   fun x y hxy ↦ le_antisymm ((diamondToL_le_iff hlt x y).mp hxy.le)
     ((diamondToL_le_iff hlt y x).mp hxy.ge)
+
 /-- Pairwise distinctness (`List.Nodup`) of Birkhoff's five diamond elements in a modular lattice
 when `(d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)`. -/
 theorem nodup_birkhoffElements {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f)) :
@@ -756,6 +861,7 @@ private lemma diamondToL_sup {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ 
       all_goals try exact absurd (ModularM.le_def.mpr (Or.inr (Or.inl rfl))) hyx
       have hij : i ≠ j := fun h ↦ hxy (h ▸ le_rfl)
       rw [ModularM.atom_sup_atom_of_ne hij]; exact (diamondToL_atom_sup_of_ne d e f hij).symm
+
 private lemma diamondToL_inf {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f))
     (x y : ModularM (Fin 3)) :
     diamondToL d e f (x ⊓ y) = diamondToL d e f x ⊓ diamondToL d e f y := by
@@ -796,14 +902,19 @@ variable {d e f : L} (hlt : (d ⊓ e) ⊔ (d ⊓ f) < d ⊓ (e ⊔ f))
     x ∈ diamondSublattice d e f hlt ↔
       x = birkhoffBot d e f ∨ x = birkhoffAtom₁ d e f ∨ x = birkhoffAtom₂ d e f ∨
         x = birkhoffAtom₃ d e f ∨ x = birkhoffTop d e f := Iff.rfl
+
 lemma birkhoffBot_mem_diamondSublattice : birkhoffBot d e f ∈ diamondSublattice d e f hlt :=
   Or.inl rfl
+
 lemma birkhoffAtom₁_mem_diamondSublattice : birkhoffAtom₁ d e f ∈ diamondSublattice d e f hlt :=
   Or.inr (Or.inl rfl)
+
 lemma birkhoffAtom₂_mem_diamondSublattice : birkhoffAtom₂ d e f ∈ diamondSublattice d e f hlt :=
   Or.inr (Or.inr (Or.inl rfl))
+
 lemma birkhoffAtom₃_mem_diamondSublattice : birkhoffAtom₃ d e f ∈ diamondSublattice d e f hlt :=
   Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+
 lemma birkhoffTop_mem_diamondSublattice : birkhoffTop d e f ∈ diamondSublattice d e f hlt :=
   Or.inr (Or.inr (Or.inr (Or.inr rfl)))
 end DiamondMemAPI
@@ -841,34 +952,43 @@ noncomputable def diamondSublatticeOrderIso : diamondSublattice d e f hlt ≃o M
 @[simp, grind =] lemma diamondSublatticeOrderIso_symm_bot :
     (diamondSublatticeOrderIso d e f hlt).symm .bot =
       ⟨birkhoffBot d e f, birkhoffBot_mem_diamondSublattice hlt⟩ := rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_symm_atom_zero :
     (diamondSublatticeOrderIso d e f hlt).symm (.atom 0) =
       ⟨birkhoffAtom₁ d e f, birkhoffAtom₁_mem_diamondSublattice hlt⟩ := rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_symm_atom_one :
     (diamondSublatticeOrderIso d e f hlt).symm (.atom 1) =
       ⟨birkhoffAtom₂ d e f, birkhoffAtom₂_mem_diamondSublattice hlt⟩ := rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_symm_atom_two :
     (diamondSublatticeOrderIso d e f hlt).symm (.atom 2) =
       ⟨birkhoffAtom₃ d e f, birkhoffAtom₃_mem_diamondSublattice hlt⟩ := rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_symm_top :
     (diamondSublatticeOrderIso d e f hlt).symm .top =
       ⟨birkhoffTop d e f, birkhoffTop_mem_diamondSublattice hlt⟩ := rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_bot :
     diamondSublatticeOrderIso d e f hlt
       ⟨birkhoffBot d e f, birkhoffBot_mem_diamondSublattice hlt⟩ = .bot :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_atom_zero :
     diamondSublatticeOrderIso d e f hlt
       ⟨birkhoffAtom₁ d e f, birkhoffAtom₁_mem_diamondSublattice hlt⟩ = .atom 0 :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_atom_one :
     diamondSublatticeOrderIso d e f hlt
       ⟨birkhoffAtom₂ d e f, birkhoffAtom₂_mem_diamondSublattice hlt⟩ = .atom 1 :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_atom_two :
     diamondSublatticeOrderIso d e f hlt
       ⟨birkhoffAtom₃ d e f, birkhoffAtom₃_mem_diamondSublattice hlt⟩ = .atom 2 :=
   orderIso_apply_of_symm rfl
+
 @[simp, grind =] lemma diamondSublatticeOrderIso_top :
     diamondSublatticeOrderIso d e f hlt
       ⟨birkhoffTop d e f, birkhoffTop_mem_diamondSublattice hlt⟩ = .top :=

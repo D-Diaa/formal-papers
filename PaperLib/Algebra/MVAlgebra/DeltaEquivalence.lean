@@ -246,10 +246,15 @@ def ofOne {g : G} (hg : g ≤ 0) : Delta G :=
     LexLatticeProd.le_iff.mpr (Or.inr ⟨rfl, hg⟩)⟩⟩
 
 @[simp, grind =] theorem ofZero_val {g : G} (hg : 0 ≤ g) : (ofZero hg).val.val = ⟨0, g⟩ := rfl
+
 @[simp, grind =] theorem ofOne_val {g : G} (hg : g ≤ 0) : (ofOne hg).val.val = ⟨1, g⟩ := rfl
+
 @[simp, grind =] theorem ofZero_fst {g : G} (hg : 0 ≤ g) : (ofZero hg).fst = 0 := rfl
+
 @[simp, grind =] theorem ofZero_snd {g : G} (hg : 0 ≤ g) : (ofZero hg).snd = g := rfl
+
 @[simp, grind =] theorem ofOne_fst {g : G} (hg : g ≤ 0) : (ofOne hg).fst = 1 := rfl
+
 @[simp, grind =] theorem ofOne_snd {g : G} (hg : g ≤ 0) : (ofOne hg).snd = g := rfl
 
 @[simp] theorem ofZero_zero : ofZero (le_rfl : (0 : G) ≤ 0) = mvZero := ext_coords rfl rfl
@@ -846,11 +851,17 @@ noncomputable instance instIsOrderedAddMonoid : IsOrderedAddMonoid (deltaInvCarr
   { add_le_add_left := fun _ _ h c ↦ add_le_add_left h c }
 
 @[simp, grind =] theorem val_zero : (0 : deltaInvCarrier P hP).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : deltaInvCarrier P hP) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : deltaInvCarrier P hP) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : deltaInvCarrier P hP) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_sup (x y : deltaInvCarrier P hP) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+
 @[simp, grind =] theorem val_inf (x y : deltaInvCarrier P hP) : (x ⊓ y).val = x.val ⊓ y.val := rfl
+
 @[simp, grind =] theorem le_iff {x y : deltaInvCarrier P hP} : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
 
 end deltaInvCarrier

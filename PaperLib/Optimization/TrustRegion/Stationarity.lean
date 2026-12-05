@@ -254,6 +254,7 @@ theorem lowerSemicontinuousWithinAt_norm_projectedGradient {Ω : Set H} (hconv :
     LowerSemicontinuousWithinAt (fun x ↦ ‖projectedGradient Ω (g x) x‖) Ω xStar :=
   fun _ hc ↦ eventually_lt_norm_projectedGradient hconv hxStar self_mem_nhdsWithin
     (tendsto_id.mono_left nhdsWithin_le_nhds) hg hc
+
 /-- `x ↦ ‖projectedGradient Ω (g x) x‖` is lower semicontinuous on convex `Ω`. -/
 theorem lowerSemicontinuousOn_norm_projectedGradient {Ω : Set H} (hconv : Convex ℝ Ω)
     {g : H → H} (hg : ContinuousOn g Ω) :
@@ -274,6 +275,7 @@ theorem projectedGradient_eq_zero_of_tendsto_zero {ι : Type*} {l : Filter ι} [
   exact norm_projectedGradient_le_of_eventually_le hconv hxStar hx_mem hx hg
     (((Metric.tendsto_nhds.mp hpg) ε hε).mono fun k hk ↦ by
       rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at hk; exact hk.le)
+
 /-- Normal-cone stationarity at a limit point where `‖projectedGradient Ω (g k) (x k)‖ → 0`. -/
 theorem neg_mem_normalCone_of_tendsto_projectedGradient_zero {ι : Type*} {l : Filter ι} [l.NeBot]
     {Ω : Set H} (hconv : Convex ℝ Ω) {x g : ι → H} {xStar gStar : H}
@@ -283,6 +285,7 @@ theorem neg_mem_normalCone_of_tendsto_projectedGradient_zero {ι : Type*} {l : F
     -gStar ∈ normalCone Ω xStar :=
   (projectedGradient_eq_zero_iff hconv hxStar gStar).mp
     (projectedGradient_eq_zero_of_tendsto_zero hconv hxStar hx_mem hx hg hpg)
+
 /-- Fixed-point stationarity at a limit point of a closed convex set where projected gradients
 vanish. -/
 theorem metricProj_sub_eq_of_tendsto_projectedGradient_zero {ι : Type*} {l : Filter ι} [l.NeBot]
@@ -293,6 +296,7 @@ theorem metricProj_sub_eq_of_tendsto_projectedGradient_zero {ι : Type*} {l : Fi
   have hxStar : xStar ∈ Ω := hclosed.mem_of_tendsto hx hx_mem
   exact ((criticality_tfae hclosed hconv hxStar gStar).out 1 4).mpr
     (projectedGradient_eq_zero_of_tendsto_zero hconv hxStar hx_mem hx hg hpg)
+
 /-- Combined limit-point stationarity for a closed convex set `Ω`. -/
 theorem projectedGradient_eq_zero_of_tendsto_zero_of_isClosed {ι : Type*} {l : Filter ι} [l.NeBot]
     {Ω : Set H} (hclosed : IsClosed Ω) (hconv : Convex ℝ Ω) {x g : ι → H} {xStar gStar : H}
@@ -315,29 +319,36 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 lies in the relative (intrinsic) interior of `normalCone Ω xStar`. -/
 def IsNonDegenerateCriticalPoint (Ω : Set H) (g xStar : H) : Prop :=
   xStar ∈ Ω ∧ -g ∈ intrinsicInterior ℝ (normalCone Ω xStar)
+
 /-- Definitional unfolding of `Optimization.IsNonDegenerateCriticalPoint`. -/
 theorem isNonDegenerateCriticalPoint_def (Ω : Set H) (g xStar : H) :
     IsNonDegenerateCriticalPoint Ω g xStar =
       (xStar ∈ Ω ∧ -g ∈ intrinsicInterior ℝ (normalCone Ω xStar)) := rfl
+
 /-- Simplification characterization of `Optimization.IsNonDegenerateCriticalPoint`. -/
 @[simp, grind =] theorem isNonDegenerateCriticalPoint_iff {Ω : Set H} {g xStar : H} :
     IsNonDegenerateCriticalPoint Ω g xStar ↔
       xStar ∈ Ω ∧ -g ∈ intrinsicInterior ℝ (normalCone Ω xStar) := Iff.rfl
+
 /-- A non-degenerate critical point lies in `Ω`. -/
 theorem IsNonDegenerateCriticalPoint.mem {Ω : Set H} {g xStar : H}
     (h : IsNonDegenerateCriticalPoint Ω g xStar) : xStar ∈ Ω := h.1
+
 /-- A non-degenerate critical point satisfies `-g ∈ normalCone Ω xStar`. -/
 theorem IsNonDegenerateCriticalPoint.neg_mem_normalCone {Ω : Set H} {g xStar : H}
     (h : IsNonDegenerateCriticalPoint Ω g xStar) : -g ∈ normalCone Ω xStar :=
   intrinsicInterior_subset h.2
+
 /-- First-order variational inequality at a non-degenerate critical point. -/
 theorem IsNonDegenerateCriticalPoint.inner_nonneg {Ω : Set H} {g xStar : H}
     (h : IsNonDegenerateCriticalPoint Ω g xStar) {y : H} (hy : y ∈ Ω) : 0 ≤ ⟪g, y - xStar⟫_ℝ := by
   have hle := h.neg_mem_normalCone.2 y hy; rwa [inner_neg_left, neg_nonpos] at hle
+
 /-- Topological interior membership `-g ∈ interior (normalCone Ω xStar)` implies non-degeneracy. -/
 theorem isNonDegenerateCriticalPoint_of_neg_mem_interior {Ω : Set H} {g xStar : H}
     (hx : xStar ∈ Ω) (hg : -g ∈ interior (normalCone Ω xStar)) :
     IsNonDegenerateCriticalPoint Ω g xStar := ⟨hx, interior_subset_intrinsicInterior hg⟩
+
 /-- At an interior point `xStar ∈ interior Ω`, non-degenerate criticality holds iff `g = 0`. -/
 theorem isNonDegenerateCriticalPoint_iff_eq_zero_of_mem_interior {Ω : Set H} {g xStar : H}
     (hx : xStar ∈ interior Ω) : IsNonDegenerateCriticalPoint Ω g xStar ↔ g = 0 := by
@@ -349,9 +360,11 @@ theorem isNonDegenerateCriticalPoint_iff_eq_zero_of_mem_interior {Ω : Set H} {g
 `N_Ω(x)ᗮ = {v | ∀ w ∈ normalCone Ω x, ⟪w, v⟫_ℝ = 0}`. -/
 noncomputable def normalConeOrthogonal (Ω : Set H) (x : H) : Submodule ℝ H :=
   (Submodule.span ℝ (normalCone Ω x))ᗮ
+
 /-- Definitional unfolding of `Optimization.normalConeOrthogonal`. -/
 theorem normalConeOrthogonal_def (Ω : Set H) (x : H) :
     normalConeOrthogonal Ω x = (Submodule.span ℝ (normalCone Ω x))ᗮ := rfl
+
 /-- Membership characterization for `Optimization.normalConeOrthogonal`. -/
 @[simp, grind =] theorem mem_normalConeOrthogonal_iff {Ω : Set H} {x v : H} :
     v ∈ normalConeOrthogonal Ω x ↔ ∀ w ∈ normalCone Ω x, ⟪w, v⟫_ℝ = 0 := by
@@ -362,9 +375,11 @@ theorem normalConeOrthogonal_def (Ω : Set H) (x : H) :
   | zero => simp
   | add w₁ w₂ _ _ ih₁ ih₂ => rw [inner_add_left, ih₁, ih₂, add_zero]
   | smul c w _ ih => rw [real_inner_smul_left, ih, mul_zero]
+
 /-- Outside `Ω`, `normalCone Ω x = ∅`, so `normalConeOrthogonal Ω x = ⊤`. -/
 theorem normalConeOrthogonal_of_notMem {Ω : Set H} {x : H} (hx : x ∉ Ω) :
     normalConeOrthogonal Ω x = ⊤ := by ext v; simp [normalCone_of_notMem hx]
+
 /-- At an interior point `x ∈ interior Ω`, `normalConeOrthogonal Ω x = ⊤`. -/
 theorem normalConeOrthogonal_eq_top_of_mem_interior {Ω : Set H} {x : H} (hx : x ∈ interior Ω) :
     normalConeOrthogonal Ω x = ⊤ := by
@@ -418,6 +433,7 @@ theorem inner_eq_zero_of_mem_bouligandTangentCone {Ω : Set H} {g xStar d : H}
     (hd : d ∈ bouligandTangentCone Ω xStar) (hg : ⟪g, d⟫_ℝ ≤ 0) : ⟪g, d⟫_ℝ = 0 := by
   have hle := bouligandTangentCone_subset_polarCone_normalCone hnd.1 hd (-g) hnd.neg_mem_normalCone
   rw [real_inner_comm, inner_neg_left, neg_nonpos] at hle; exact le_antisymm hg hle
+
 /-- **Key geometric lemma of non-degeneracy** (Bouligand tangent cone form): if `xStar` is a
 non-degenerate critical point for `(Ω, g)`, `d ∈ bouligandTangentCone Ω xStar`, and `⟪g, d⟫_ℝ ≤ 0`,
 then `d ∈ normalConeOrthogonal Ω xStar`. -/
@@ -427,6 +443,7 @@ theorem mem_normalConeOrthogonal_of_mem_bouligandTangentCone {Ω : Set H} {g xSt
     d ∈ normalConeOrthogonal Ω xStar :=
   mem_normalConeOrthogonal_of_mem_polarCone hnd
     (bouligandTangentCone_subset_polarCone_normalCone hnd.1 hd) hg
+
 /-- Any feasible displacement `y - xStar` (`y ∈ Ω`) with `⟪g, y - xStar⟫_ℝ ≤ 0` at a non-degenerate
 critical point lies in `normalConeOrthogonal Ω xStar`. -/
 theorem sub_mem_normalConeOrthogonal_of_inner_le_zero {Ω : Set H} {g xStar y : H}
@@ -444,11 +461,13 @@ theorem IsNonDegenerateCriticalPoint.projectedGradient_eq_zero {Ω : Set H} (hco
     {g xStar : H} (h : IsNonDegenerateCriticalPoint Ω g xStar) :
     projectedGradient Ω g xStar = 0 :=
   (projectedGradient_eq_zero_iff hconv h.1 g).mpr h.neg_mem_normalCone
+
 /-- At a non-degenerate critical point of closed convex `Ω`, `metricProj Ω (xStar - g) = xStar`. -/
 theorem IsNonDegenerateCriticalPoint.metricProj_sub_eq {Ω : Set H} (hclosed : IsClosed Ω)
     (hconv : Convex ℝ Ω) {g xStar : H} (h : IsNonDegenerateCriticalPoint Ω g xStar) :
     metricProj Ω (xStar - g) = xStar :=
   ((criticality_tfae hclosed hconv h.1 g).out 1 3).mpr h.neg_mem_normalCone
+
 /-- For convex `Ω` and `x ∈ Ω` in a Hilbert space, `normalConeOrthogonal Ω x` is contained in
 `bouligandTangentCone Ω x`. -/
 theorem normalConeOrthogonal_subset_bouligandTangentCone {Ω : Set H} (hconv : Convex ℝ Ω)
@@ -504,14 +523,17 @@ variable {H : Type*} [NormedAddCommGroup H]
 `‖y - xStar‖ ≤ r`. -/
 def SatisfiesSecondOrderGrowthOn (Ω : Set H) (L : H → ℝ) (xStar : H) : Prop :=
   ∃ r > 0, ∃ c > 0, ∀ y ∈ Ω, ‖y - xStar‖ ≤ r → L xStar + c * ‖y - xStar‖ ^ 2 ≤ L y
+
 /-- Definitional unfolding of `Optimization.SatisfiesSecondOrderGrowthOn`. -/
 theorem satisfiesSecondOrderGrowthOn_def (Ω : Set H) (L : H → ℝ) (xStar : H) :
     SatisfiesSecondOrderGrowthOn Ω L xStar =
       (∃ r > 0, ∃ c > 0, ∀ y ∈ Ω, ‖y - xStar‖ ≤ r → L xStar + c * ‖y - xStar‖ ^ 2 ≤ L y) := rfl
+
 /-- Simplification characterization of `Optimization.SatisfiesSecondOrderGrowthOn`. -/
 @[simp, grind =] theorem satisfiesSecondOrderGrowthOn_iff {Ω : Set H} {L : H → ℝ} {xStar : H} :
     SatisfiesSecondOrderGrowthOn Ω L xStar ↔
       ∃ r > 0, ∃ c > 0, ∀ y ∈ Ω, ‖y - xStar‖ ≤ r → L xStar + c * ‖y - xStar‖ ^ 2 ≤ L y := Iff.rfl
+
 /-- Second-order growth implies `xStar` is a strict local minimizer of `L` on `Ω`. -/
 theorem SatisfiesSecondOrderGrowthOn.exists_strict_local_min {Ω : Set H} {L : H → ℝ} {xStar : H}
     (h : SatisfiesSecondOrderGrowthOn Ω L xStar) :
@@ -829,9 +851,11 @@ section Witnesses
 /-- The symmetric closed box `[-1, 1]²` in `EuclideanSpace ℝ (Fin 2)`. -/
 def symUnitBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   productSet (fun _ : Fin 2 ↦ Set.Icc (-1 : ℝ) 1)
+
 /-- Definitional unfolding of `Optimization.symUnitBox`. -/
 theorem symUnitBox_def :
     symUnitBox = productSet (fun _ : Fin 2 ↦ Set.Icc (-1 : ℝ) 1) := rfl
+
 /-- Membership characterization for `Optimization.symUnitBox`. -/
 @[simp, grind =] theorem mem_symUnitBox_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ symUnitBox ↔ ∀ i : Fin 2, -1 ≤ x i ∧ x i ≤ 1 := Iff.rfl

@@ -300,6 +300,7 @@ private lemma norm_bilatLaplace_trapW_band_le_high {a b c d L' : ℝ} (ha0 : 0 �
   field_simp [hL'_pos.ne', hm_pos.ne']; ring
 
 private noncomputable def vTail : ℝ := ∫ t : ℝ, (1 + ‖t‖ ^ 2) ^ (-(3 / 2 : ℝ) / 2)
+
 private lemma vTail_nonneg : 0 ≤ vTail := MeasureTheory.integral_nonneg fun _ ↦ by positivity
 
 /-- Unconditional bound on the vertical contour integral along `Re(s) = -1/2` weighted by

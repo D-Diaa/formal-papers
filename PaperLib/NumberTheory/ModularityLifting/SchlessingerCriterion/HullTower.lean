@@ -119,9 +119,11 @@ noncomputable def mvPowerSeriesCNLAlg (d : ℕ) : CNLAlg O k :=
       (MvPowerSeries (Fin d) O) := isAdicComplete_mvPowerSeries_maximalIdeal d
   ⟨MvPowerSeries (Fin d) O, mvPowAug O k d,
     mvPowAug_surjective (IsResidueAlgebra.surjective (O := O) (k := k)) d⟩
+
 /-- Underlying carrier of `mvPowerSeriesCNLAlg O k d` is `MvPowerSeries (Fin d) O`. -/
 @[simp, grind =] theorem mvPowerSeriesCNLAlg_carrier (d : ℕ) :
     (mvPowerSeriesCNLAlg O k d).carrier = MvPowerSeries (Fin d) O := rfl
+
 /-- Augmentation of `mvPowerSeriesCNLAlg O k d` is `mvPowAug O k d`. -/
 @[simp, grind =] theorem mvPowerSeriesCNLAlg_aug (d : ℕ) :
     (mvPowerSeriesCNLAlg O k d).aug = mvPowAug O k d := rfl
@@ -130,17 +132,20 @@ noncomputable def mvPowerSeriesCNLAlg (d : ℕ) : CNLAlg O k :=
 noncomputable def mvPowerSeriesQuotCNLAlg (d : ℕ) (J : Ideal (MvPowerSeries (Fin d) O))
     (hJ : J ≤ IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O)) : CNLAlg O k :=
   (mvPowerSeriesCNLAlg O k d).quotient J hJ
+
 /-- Underlying carrier of `mvPowerSeriesQuotCNLAlg O k d J hJ`. -/
 @[grind =] theorem mvPowerSeriesQuotCNLAlg_carrier (d : ℕ)
     (J : Ideal (MvPowerSeries (Fin d) O))
     (hJ : J ≤ IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O)) :
     (mvPowerSeriesQuotCNLAlg O k d J hJ).carrier = (MvPowerSeries (Fin d) O ⧸ J) := rfl
+
 /-- Augmentation of `mvPowerSeriesQuotCNLAlg O k d J hJ` on `Ideal.Quotient.mk J f`. -/
 @[simp, grind =] theorem mvPowerSeriesQuotCNLAlg_aug_mk (d : ℕ)
     (J : Ideal (MvPowerSeries (Fin d) O))
     (hJ : J ≤ IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O)) (f : MvPowerSeries (Fin d) O) :
     (mvPowerSeriesQuotCNLAlg O k d J hJ).aug
       (Ideal.Quotient.mk J f : MvPowerSeries (Fin d) O ⧸ J) = mvPowAug O k d f := rfl
+
 /-- Canonical projection `mvPowerSeriesCNLAlg O k d → mvPowerSeriesQuotCNLAlg O k d J hJ`. -/
 noncomputable def mvPowerSeriesQuotCNLHom (d : ℕ) (J : Ideal (MvPowerSeries (Fin d) O))
     (hJ : J ≤ IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O)) :
@@ -239,11 +244,13 @@ noncomputable def mvPowerSeriesQuotReducedCotangentEquiv (d : ℕ)
 @[scoped simp] theorem finrank_reducedCotangent_mvPowerSeriesCNLAlg (d : ℕ) :
     Module.finrank k (ReducedCotangent O (mvPowerSeriesCNLAlg O k d)) = d :=
   (mvPowerSeriesReducedCotangentEquiv O k d).finrank_eq.trans (Module.finrank_fin_fun k)
+
 /-- The tangent space of `proRepFunctor (mvPowerSeriesCNLAlg O k d)` has `k`-dimension `d`. -/
 @[scoped simp] theorem finrank_tangentSpace_mvPowerSeriesCNLAlg (d : ℕ) :
     Module.finrank k (TangentSpace (proRepFunctor (mvPowerSeriesCNLAlg O k d))) = d :=
   (finrank_tangentSpace_proRepFunctor (mvPowerSeriesCNLAlg O k d)).trans
     (finrank_reducedCotangent_mvPowerSeriesCNLAlg O k d)
+
 /-- Whenever `J ≤ firstOrderMvIdeal O d`, `ReducedCotangent O (S ⧸ J)` has `k`-dimension `d`. -/
 theorem finrank_reducedCotangent_mvPowerSeriesQuotCNLAlg (d : ℕ)
     (J : Ideal (MvPowerSeries (Fin d) O)) (hJ : J ≤ firstOrderMvIdeal O d)
@@ -251,6 +258,7 @@ theorem finrank_reducedCotangent_mvPowerSeriesQuotCNLAlg (d : ℕ)
       hJ.trans (firstOrderMvIdeal_le_maximalIdeal O d)) :
     Module.finrank k (ReducedCotangent O (mvPowerSeriesQuotCNLAlg O k d J hJ_max)) = d :=
   (mvPowerSeriesQuotReducedCotangentEquiv O k d J hJ).finrank_eq.trans (Module.finrank_fin_fun k)
+
 /-- Whenever `J ≤ firstOrderMvIdeal O d`, `TangentSpace (proRepFunctor (S ⧸ J))` has `k`-dimension
 `d`. -/
 theorem finrank_tangentSpace_mvPowerSeriesQuotCNLAlg (d : ℕ)
@@ -316,15 +324,19 @@ variable {D : ArtinLocalAlg O k ⥤ Type w} {d : ℕ} {I : Ideal (MvPowerSeries 
 /-- Lower filtration bound `𝔪_S * I ≤ K`. -/
 theorem mul_le (h : IsLiftableStepIdeal D d I hI_le hI_pow ξ K) :
     IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O) * I ≤ K := h.1
+
 /-- Upper inclusion `K ≤ I`. -/
 theorem le (h : IsLiftableStepIdeal D d I hI_le hI_pow ξ K) : K ≤ I := h.2.1
+
 /-- Maximal-ideal containment `K ≤ 𝔪_S`. -/
 theorem le_maximalIdeal (h : IsLiftableStepIdeal D d I hI_le hI_pow ξ K) :
     K ≤ IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) O) := h.le.trans hI_le
+
 /-- The base ideal `I` itself belongs to `ℱ(I, ξ)` via `ξ` and the identity morphism. -/
 theorem self : IsLiftableStepIdeal D d I hI_le hI_pow ξ I :=
   ⟨Ideal.mul_le_right, le_rfl, ξ,
     (congrArg (fun f ↦ D.map f ξ) mvPowQuotArtinHom_refl).trans (Functor.map_id_apply D _ ξ)⟩
+
 /-- Pushforward closure of `ℱ(I, ξ)`: if `K ∈ ℱ(I, ξ)` and `K ≤ K' ≤ I`, then `K' ∈ ℱ(I, ξ)`. -/
 theorem mono_of_le (hK : IsLiftableStepIdeal D d I hI_le hI_pow ξ K)
     (hKK' : K ≤ K') (hK'I : K' ≤ I) : IsLiftableStepIdeal D d I hI_le hI_pow ξ K' := by
@@ -620,36 +632,44 @@ noncomputable def hullTowerStageStep (q : ℕ) (st : HullTowerStage D q) :
 /-- Recursive sequence of tower stages `hullTowerStage D q` for all `q : ℕ`. -/
 noncomputable def hullTowerStage : ∀ q : ℕ, HullTowerStage D q :=
   Nat.rec (hullTowerStageZero D) (hullTowerStageStep D)
+
 /-- The `q`-th ideal `J_q` in Schlessinger's minimal-ideal hull tower for `D`. -/
 noncomputable def hullTowerIdeal (q : ℕ) :
     Ideal (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O) :=
   (hullTowerStage D q).ideal
+
 /-- Base ideal `hullTowerIdeal D 0 = firstOrderMvIdeal O (finrank k (TangentSpace D))`. -/
 @[simp, grind =] theorem hullTowerIdeal_zero :
     hullTowerIdeal D 0 = firstOrderMvIdeal O (Module.finrank k (TangentSpace D)) := rfl
+
 /-- Every `hullTowerIdeal D q` is contained in `firstOrderMvIdeal O d₁`. -/
 theorem hullTowerIdeal_le_firstOrder (q : ℕ) :
     hullTowerIdeal D q ≤ firstOrderMvIdeal O (Module.finrank k (TangentSpace D)) :=
   (hullTowerStage D q).le_firstOrder
+
 /-- Every `hullTowerIdeal D q` is contained in the maximal ideal of `MvPowerSeries (Fin d₁) O`. -/
 theorem hullTowerIdeal_le_maximalIdeal (q : ℕ) :
     hullTowerIdeal D q ≤
       IsLocalRing.maximalIdeal (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O) :=
   (hullTowerIdeal_le_firstOrder D q).trans (firstOrderMvIdeal_le_maximalIdeal O _)
+
 /-- Adic power bound `𝔪_S ^ (q + 2) ≤ hullTowerIdeal D q` at every stage `q`. -/
 theorem maximalIdeal_pow_le_hullTowerIdeal (q : ℕ) :
     IsLocalRing.maximalIdeal
       (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O) ^ (q + 2) ≤
       hullTowerIdeal D q :=
   (hullTowerStage D q).pow_le
+
 /-- The `q`-th Artinian quotient `S ⧸ J_q ∈ ArtinLocalAlg O k` in Schlessinger's tower. -/
 noncomputable def hullTowerArtin (q : ℕ) : ArtinLocalAlg O k :=
   mvPowQuotArtin O k IsResidueAlgebra.surjective (Module.finrank k (TangentSpace D))
     (hullTowerIdeal D q) (hullTowerIdeal_le_maximalIdeal D q)
     ⟨q + 2, maximalIdeal_pow_le_hullTowerIdeal D q⟩
+
 /-- The `q`-th compatible deformation class `ξ_q ∈ D(hullTowerArtin D q)`. -/
 noncomputable def hullTowerDeform (q : ℕ) : D.obj (hullTowerArtin D q) :=
   (hullTowerStage D q).deform
+
 /-- Minimality characterization: `hullTowerIdeal D (q + 1)` is the least liftable ideal in
 `ℱ(hullTowerIdeal D q, hullTowerDeform D q)`. -/
 theorem hullTowerIdeal_succ_isLeast (q : ℕ) :
@@ -660,23 +680,28 @@ theorem hullTowerIdeal_succ_isLeast (q : ℕ) :
   (exists_least_liftableStepIdeal D (Module.finrank k (TangentSpace D)) (hullTowerStage D q).ideal
     ((hullTowerStage D q).le_firstOrder.trans (firstOrderMvIdeal_le_maximalIdeal O _))
     ⟨q + 2, (hullTowerStage D q).pow_le⟩ (hullTowerStage D q).deform).choose_spec
+
 /-- Step inclusion `hullTowerIdeal D (q + 1) ≤ hullTowerIdeal D q`. -/
 theorem hullTowerIdeal_succ_le (q : ℕ) : hullTowerIdeal D (q + 1) ≤ hullTowerIdeal D q :=
   (hullTowerIdeal_succ_isLeast D q).1.2.1
+
 /-- Filtration bound `𝔪_S * hullTowerIdeal D q ≤ hullTowerIdeal D (q + 1)`. -/
 theorem maximalIdeal_mul_hullTowerIdeal_le (q : ℕ) :
     IsLocalRing.maximalIdeal (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O) *
       hullTowerIdeal D q ≤ hullTowerIdeal D (q + 1) :=
   (hullTowerIdeal_succ_isLeast D q).1.1
+
 /-- Antitonicity of `q ↦ hullTowerIdeal D q`. -/
 theorem hullTowerIdeal_antitone : Antitone (hullTowerIdeal D) :=
   antitone_nat_of_succ_le (hullTowerIdeal_succ_le D)
+
 /-- Universal first-order tangent property of `hullTowerDeform D 0` over `S ⧸ J_0`. -/
 theorem hullTowerDeform_zero_universal (v : TangentSpace D) :
     ∃! δ : hullTowerArtin D 0 ⟶ dualNumbers O k, D.map δ (hullTowerDeform D 0) = v.val :=
   (exists_firstOrder_mvQuot_universal_deform
     (IsResidueAlgebra.surjective (O := O) (k := k)) D
     (rfl : Module.finrank k (TangentSpace D) = Module.finrank k (TangentSpace D))).choose_spec v
+
 /-- Step compatibility `D(S ⧸ J_{q+1} → S ⧸ J_q)(ξ_{q+1}) = ξ_q`. -/
 @[scoped simp, grind =] theorem hullTowerDeform_succ (q : ℕ) :
     D.map (mvPowQuotArtinHom (hullTowerIdeal_succ_le D q)) (hullTowerDeform D (q + 1)) =
@@ -684,6 +709,7 @@ theorem hullTowerDeform_zero_universal (v : TangentSpace D) :
   (exists_least_liftableStepIdeal D (Module.finrank k (TangentSpace D)) (hullTowerStage D q).ideal
     ((hullTowerStage D q).le_firstOrder.trans (firstOrderMvIdeal_le_maximalIdeal O _))
     ⟨q + 2, (hullTowerStage D q).pow_le⟩ (hullTowerStage D q).deform).choose_spec.1.2.2.choose_spec
+
 /-- Multi-step transition compatibility `D(S ⧸ J_{q₂} → S ⧸ J_{q₁})(ξ_{q₂}) = ξ_{q₁}` for
 `q₁ ≤ q₂`. -/
 theorem hullTowerDeform_map_of_le {q₁ q₂ : ℕ} (hq : q₁ ≤ q₂) :
@@ -721,15 +747,19 @@ variable {O k : Type u} [CommRing O] [IsNoetherianRing O] [IsLocalRing O] [Field
 noncomputable def schlessingerHullIdeal :
     Ideal (MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O) :=
   ⨅ q : ℕ, hullTowerIdeal D q
+
 /-- Definitional formula `schlessingerHullIdeal D = ⨅ q, hullTowerIdeal D q`. -/
 theorem schlessingerHullIdeal_def : schlessingerHullIdeal D = ⨅ q : ℕ, hullTowerIdeal D q := rfl
+
 /-- Containment `schlessingerHullIdeal D ≤ hullTowerIdeal D q` for every stage `q`. -/
 theorem schlessingerHullIdeal_le_hullTowerIdeal (q : ℕ) :
     schlessingerHullIdeal D ≤ hullTowerIdeal D q := iInf_le (hullTowerIdeal D) q
+
 /-- Containment `schlessingerHullIdeal D ≤ firstOrderMvIdeal O (finrank k (TangentSpace D))`. -/
 theorem schlessingerHullIdeal_le_firstOrder :
     schlessingerHullIdeal D ≤ firstOrderMvIdeal O (Module.finrank k (TangentSpace D)) :=
   (schlessingerHullIdeal_le_hullTowerIdeal D 0).trans (hullTowerIdeal_zero D).le
+
 /-- Containment `schlessingerHullIdeal D ≤ maximalIdeal S`. -/
 theorem schlessingerHullIdeal_le_maximalIdeal :
     schlessingerHullIdeal D ≤
@@ -757,12 +787,14 @@ theorem exists_hullTowerIdeal_le_sup_pow (m : ℕ) :
 noncomputable def schlessingerHullCNLAlg : CNLAlg O k :=
   mvPowerSeriesQuotCNLAlg O k (Module.finrank k (TangentSpace D))
     (schlessingerHullIdeal D) (schlessingerHullIdeal_le_maximalIdeal D)
+
 /-- `finrank k (ReducedCotangent O (schlessingerHullCNLAlg D)) = finrank k (TangentSpace D)`. -/
 @[scoped simp] theorem finrank_reducedCotangent_schlessingerHullCNLAlg :
     Module.finrank k (ReducedCotangent O (schlessingerHullCNLAlg D)) =
       Module.finrank k (TangentSpace D) :=
   finrank_reducedCotangent_mvPowerSeriesQuotCNLAlg O k (Module.finrank k (TangentSpace D))
     (schlessingerHullIdeal D) (schlessingerHullIdeal_le_firstOrder D)
+
 /-- `finrank k (TangentSpace (proRepFunctor (schlessingerHullCNLAlg D))) = finrank k t_D`. -/
 @[scoped simp] theorem finrank_tangentSpace_schlessingerHullCNLAlg :
     Module.finrank k (TangentSpace (proRepFunctor (schlessingerHullCNLAlg D))) =
@@ -775,6 +807,7 @@ noncomputable def schlessingerHullPullHom {A : ArtinLocalAlg O k}
     (φ : (proRepFunctor (schlessingerHullCNLAlg D)).obj A) :
     MvPowerSeries (Fin (Module.finrank k (TangentSpace D))) O →ₐ[O] A.obj.left :=
   φ.1.comp (Ideal.Quotient.mkₐ O (schlessingerHullIdeal D))
+
 /-- Augmentation compatibility `A.augmentation.comp (schlessingerHullPullHom D φ) = mvPowAug`. -/
 theorem schlessingerHullPullHom_aug {A : ArtinLocalAlg O k}
     (φ : (proRepFunctor (schlessingerHullCNLAlg D)).obj A) :
@@ -1142,16 +1175,19 @@ scoped instance instIsFormallySmoothNatTransSchlessingerHullNatTrans :
     fun p hp ⟨⟨φ, x'⟩, hcompat⟩ ↦ by
       obtain ⟨φ', h₁, h₂⟩ := exists_full_lift_along_smallExtension D p hp φ x' hcompat
       exact ⟨φ', Subtype.ext (Prod.ext h₁ h₂)⟩
+
 /-- `schlessingerHullNatTrans D` is formally smooth on small extensions. -/
 scoped instance instIsSmallExtSmoothNatTransSchlessingerHullNatTrans :
     IsSmallExtSmoothNatTrans (schlessingerHullNatTrans D) where
   surjective_relPullbackMap_of_isSmallExtension p hp := fun ⟨⟨φ, x'⟩, hcompat⟩ ↦ by
     obtain ⟨φ', h₁, h₂⟩ := exists_full_lift_along_smallExtension D p hp φ x' hcompat.symm
     exact ⟨φ', Subtype.ext (Prod.ext h₁ h₂)⟩
+
 /-- `schlessingerHullNatTrans D` is a miniversal hull (`IsMiniversalHull`). -/
 scoped instance instIsMiniversalHullSchlessingerHullNatTrans :
     IsMiniversalHull (schlessingerHullNatTrans D) where
   bijective_differential := bijective_schlessingerDifferential_schlessingerHullNatTrans D
+
 /-- `schlessingerHullNatTrans D` is a hull morphism (`IsHullMorphism`). -/
 scoped instance instIsHullMorphismSchlessingerHullNatTrans :
     IsHullMorphism (schlessingerHullNatTrans D) where
@@ -1184,6 +1220,7 @@ theorem exists_schlessinger_miniversal_hull (D : ArtinLocalAlg O k ⥤ Type u)
   ⟨schlessingerHullIdeal D, schlessingerHullIdeal_le_firstOrder D, schlessingerHullNatTrans D,
     instIsMiniversalHullSchlessingerHullNatTrans D, instIsHullMorphismSchlessingerHullNatTrans D,
     finrank_reducedCotangent_schlessingerHullCNLAlg D⟩
+
 /-- Natural isomorphism `proRepFunctor (schlessingerHullCNLAlg D) ≅ D` under `(H0)`–`(H4)`. -/
 noncomputable def schlessingerHullNatIso (D : ArtinLocalAlg O k ⥤ Type u)
     [HasSchlessingerH1 D] [HasSchlessingerH3 D] [h4 : HasSchlessingerH4 D] :
@@ -1191,6 +1228,7 @@ noncomputable def schlessingerHullNatIso (D : ArtinLocalAlg O k ⥤ Type u)
   let _ : IsIso (schlessingerHullNatTrans D) :=
     (isIso_schlessingerHullNatTrans_iff_hasSchlessingerH4 D).mpr h4
   asIso (schlessingerHullNatTrans D)
+
 /-- **Full Schlessinger Pro-Representability Existence**: under `(H0)`–`(H4)`, `D` is
 pro-represented by `mvPowerSeriesQuotCNLAlg O k d₁ J ...` of reduced cotangent dimension `d₁`. -/
 theorem exists_schlessinger_proRepresentable_of_h4 (D : ArtinLocalAlg O k ⥤ Type u)
@@ -1222,6 +1260,7 @@ theorem hullTower_witness_baseCNLAlg (O k : Type u) [CommRing O] [IsNoetherianRi
         (finrank_reducedCotangent_baseCNLAlg O k)),
     ⟨(proYonedaIsoEquiv (schlessingerHullCNLAlg (proRepFunctor (baseCNLAlg O k)))
       (baseCNLAlg O k)).symm (schlessingerHullNatIso (proRepFunctor (baseCNLAlg O k)))⟩⟩
+
 /-- General one-dimensional unobstructed witness (`d₁ = 1`) on `maxIdealDefFunctor O k`. -/
 theorem hullTower_witness_maxIdealDefFunctor (O k : Type u) [CommRing O] [IsNoetherianRing O]
     [IsLocalRing O] [IsAdicComplete (IsLocalRing.maximalIdeal O) O] [Field k] [Algebra O k]
@@ -1233,6 +1272,7 @@ theorem hullTower_witness_maxIdealDefFunctor (O k : Type u) [CommRing O] [IsNoet
       ((maxIdealTangentLinearEquiv O k).finrank_eq.trans (Module.finrank_self k)), inferInstance,
     (isIso_schlessingerHullNatTrans_iff_hasSchlessingerH4 (maxIdealDefFunctor O k)).mpr
       inferInstance⟩
+
 /-- Mixed-characteristic `p`-adic witness over `O = ℤ_[p]` and `k = ZMod p` (`d₁ = 1`). -/
 theorem hullTower_witness_padicInt_maxIdeal (p : ℕ) [Fact p.Prime] :
     Module.finrank (ZMod p)
@@ -1242,6 +1282,7 @@ theorem hullTower_witness_padicInt_maxIdeal (p : ℕ) [Fact p.Prime] :
         maxIdealDefFunctor ℤ_[p] (ZMod p)) :=
   ⟨(hullTower_witness_maxIdealDefFunctor ℤ_[p] (ZMod p)).1, inferInstance,
     ⟨schlessingerHullNatIso (maxIdealDefFunctor ℤ_[p] (ZMod p))⟩⟩
+
 /-- **Sharpness of `(H4)` for Schlessinger hulls**: over any field `k`, `unitOrbitDefFunctor k`
 satisfies `(H0)`–`(H3)`, so `schlessingerHullNatTrans` constructs a miniversal hull and hull
 morphism of cotangent dimension `1` that is *not* a natural isomorphism. -/

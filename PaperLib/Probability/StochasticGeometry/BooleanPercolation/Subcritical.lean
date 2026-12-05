@@ -54,14 +54,18 @@ namespace ProbabilityTheory
 
 /-- Volume `v_d` of the closed Euclidean unit ball in `EuclideanSpace ℝ (Fin d)`. -/
 def unitBallVolume (d : ℕ) : ℝ := (volume (closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal
+
 theorem unitBallVolume_def (d : ℕ) :
     unitBallVolume d = (volume (closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)).toReal := (rfl)
+
 @[simp] theorem volume_closedBall_zero_one_eq_ofReal (d : ℕ) :
     volume (closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) = ENNReal.ofReal (unitBallVolume d) := by
   rw [unitBallVolume_def, ENNReal.ofReal_toReal measure_closedBall_lt_top.ne]
+
 theorem unitBallVolume_pos (d : ℕ) : 0 < unitBallVolume d :=
   ENNReal.toReal_pos ((isOpen_ball.measure_pos volume (nonempty_ball.mpr zero_lt_one)).trans_le
     (measure_mono ball_subset_closedBall)).ne' measure_closedBall_lt_top.ne
+
 theorem unitBallVolume_nonneg (d : ℕ) : 0 ≤ unitBallVolume d := (unitBallVolume_pos d).le
 
 /-- Volume of any closed ball `closedBall x r` (`0 ≤ r`) in `EuclideanSpace ℝ (Fin d)`. -/
@@ -93,16 +97,21 @@ variable {S : Type*} [PseudoMetricSpace S]
 points `x, y ∈ ω.pts` are adjacent iff `dist x.1 y.1 ≤ r`. -/
 def gilbertConfigGraph (r : ℝ) (ω : PointConfig S) : SimpleGraph ω.pts :=
   SimpleGraph.geometricGraph (Subtype.val : ω.pts → S) r
+
 theorem gilbertConfigGraph_def (r : ℝ) (ω : PointConfig S) :
     gilbertConfigGraph r ω = SimpleGraph.geometricGraph (Subtype.val : ω.pts → S) r := (rfl)
+
 @[simp, grind =] theorem gilbertConfigGraph_adj_iff (r : ℝ) (ω : PointConfig S) (x y : ω.pts) :
     (gilbertConfigGraph r ω).Adj x y ↔ x ≠ y ∧ dist x.1 y.1 ≤ r :=
   SimpleGraph.geometricGraph_adj Subtype.val r x y
+
 theorem gilbertConfigGraph_mono (ω : PointConfig S) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     gilbertConfigGraph r₁ ω ≤ gilbertConfigGraph r₂ ω := SimpleGraph.geometricGraph_mono _ hr
+
 theorem gilbertConfigGraph_reachable_mono_radius {ω : PointConfig S} {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂)
     {x y : ω.pts} (h : (gilbertConfigGraph r₁ ω).Reachable x y) :
     (gilbertConfigGraph r₂ ω).Reachable x y := h.mono (gilbertConfigGraph_mono ω hr)
+
 theorem gilbertConfigGraph_reachable_mono_pts {r : ℝ} {ω₁ ω₂ : PointConfig S}
     (hsub : ω₁.pts ⊆ ω₂.pts) {x y : S} (hx : x ∈ ω₁.pts) (hy : y ∈ ω₁.pts)
     (h : (gilbertConfigGraph r ω₁).Reachable ⟨x, hx⟩ ⟨y, hy⟩) :
@@ -119,19 +128,23 @@ theorem gilbertConfigGraph_reachable_mono_pts {r : ℝ} {ω₁ ω₂ : PointConf
 def HasGilbertChainLen (r : ℝ) (n : ℕ) (A B : Set S) (ω : PointConfig S) : Prop :=
   ∃ t ∈ distinctTuples (n + 1) ω.pts,
     t 0 ∈ A ∧ t (Fin.last n) ∈ B ∧ ∀ i : Fin n, dist (t i.castSucc) (t i.succ) ≤ r
+
 @[grind =] theorem hasGilbertChainLen_iff {r : ℝ} {n : ℕ} {A B : Set S} {ω : PointConfig S} :
     HasGilbertChainLen r n A B ω ↔ ∃ t ∈ distinctTuples (n + 1) ω.pts,
       t 0 ∈ A ∧ t (Fin.last n) ∈ B ∧ ∀ i : Fin n, dist (t i.castSucc) (t i.succ) ≤ r := Iff.rfl
+
 @[simp, grind =] theorem hasGilbertChainLen_zero_iff {r : ℝ} {A B : Set S} {ω : PointConfig S} :
     HasGilbertChainLen r 0 A B ω ↔ ∃ x ∈ ω.pts, x ∈ A ∧ x ∈ B :=
   ⟨fun ⟨t, ht, hA, hB, _⟩ ↦ ⟨t 0, (mem_distinctTuples_iff.mp ht).2 ⟨0, rfl⟩, hA, hB⟩,
    fun ⟨x, hx, hA, hB⟩ ↦ ⟨fun _ ↦ x, mem_distinctTuples_iff.mpr ⟨fun _ _ _ ↦ Fin.ext (by omega),
      fun _ ⟨_, hy⟩ ↦ hy ▸ hx⟩, hA, hB, fun i ↦ Fin.elim0 i⟩⟩
+
 theorem HasGilbertChainLen.mono {r₁ r₂ : ℝ} {n : ℕ} {A₁ A₂ B₁ B₂ : Set S} {ω₁ ω₂ : PointConfig S}
     (hr : r₁ ≤ r₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) (hω : ω₁.pts ⊆ ω₂.pts)
     (h : HasGilbertChainLen r₁ n A₁ B₁ ω₁) : HasGilbertChainLen r₂ n A₂ B₂ ω₂ :=
   let ⟨t, ht, htA, htB, hstep⟩ := h
   ⟨t, distinctTuples_mono (n + 1) hω ht, hA htA, hB htB, fun i ↦ (hstep i).trans hr⟩
+
 theorem HasGilbertChainLen.truncate {r : ℝ} {m n : ℕ} {A B : Set S} {ω : PointConfig S}
     (hmn : m ≤ n) (h : HasGilbertChainLen r n A B ω) : HasGilbertChainLen r m A univ ω := by
   rcases h with ⟨t, ht, htA, _, hstep⟩; obtain ⟨hinj, hrange⟩ := mem_distinctTuples_iff.mp ht
@@ -155,8 +168,10 @@ theorem dist_le_mul_of_chain {n : ℕ} {r : ℝ} {t : Fin (n + 1) → S}
 /-- Existence of a simple Gilbert path of arbitrary finite length in `ω.pts` from `A` to `B`. -/
 def HasGilbertPath (r : ℝ) (A B : Set S) (ω : PointConfig S) : Prop :=
   ∃ n : ℕ, HasGilbertChainLen r n A B ω
+
 @[grind =] theorem hasGilbertPath_iff {r : ℝ} {A B : Set S} {ω : PointConfig S} :
     HasGilbertPath r A B ω ↔ ∃ n : ℕ, HasGilbertChainLen r n A B ω := Iff.rfl
+
 theorem HasGilbertPath.mono {r₁ r₂ : ℝ} {A₁ A₂ B₁ B₂ : Set S} {ω₁ ω₂ : PointConfig S}
     (hr : r₁ ≤ r₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) (hω : ω₁.pts ⊆ ω₂.pts)
     (h : HasGilbertPath r₁ A₁ B₁ ω₁) : HasGilbertPath r₂ A₂ B₂ ω₂ :=
@@ -210,14 +225,18 @@ theorem HasGilbertPath.symm {r : ℝ} {A B : Set S} {ω : PointConfig S}
 def gilbertClusterFrom (x : S) (r : ℝ) (ω : PointConfig S) : Set S :=
   {y | ∃ hy : y ∈ (ω.insertPt x).pts,
     (gilbertConfigGraph r (ω.insertPt x)).Reachable ⟨x, by simp⟩ ⟨y, hy⟩}
+
 theorem gilbertClusterFrom_def (x : S) (r : ℝ) (ω : PointConfig S) :
     gilbertClusterFrom x r ω = {y | ∃ hy : y ∈ (ω.insertPt x).pts,
       (gilbertConfigGraph r (ω.insertPt x)).Reachable ⟨x, by simp⟩ ⟨y, hy⟩} := (rfl)
+
 @[simp, grind =] theorem mem_gilbertClusterFrom_iff {x y : S} {r : ℝ} {ω : PointConfig S} :
     y ∈ gilbertClusterFrom x r ω ↔ ∃ hy : y ∈ (ω.insertPt x).pts,
       (gilbertConfigGraph r (ω.insertPt x)).Reachable ⟨x, by simp⟩ ⟨y, hy⟩ := Iff.rfl
+
 theorem mem_gilbertClusterFrom_self (x : S) (r : ℝ) (ω : PointConfig S) :
     x ∈ gilbertClusterFrom x r ω := ⟨by simp, SimpleGraph.Reachable.refl _⟩
+
 theorem gilbertClusterFrom_subset_insertPt (x : S) (r : ℝ) (ω : PointConfig S) :
     gilbertClusterFrom x r ω ⊆ (ω.insertPt x).pts := fun _ ⟨hy, _⟩ ↦ hy
 
@@ -291,14 +310,18 @@ theorem mem_gilbertClusterFrom_iff_hasGilbertPath_of_ne {x y : S} (hxy : y ≠ x
 /-- The event that the Gilbert cluster of `x` in `ω.insertPt x` at radius `r` is infinite. -/
 def gilbertClusterInfEvent (x : S) (r : ℝ) : Set (PointConfig S) :=
   {ω | (gilbertClusterFrom x r ω).Infinite}
+
 @[simp, grind =] theorem mem_gilbertClusterInfEvent_iff {x : S} {r : ℝ} {ω : PointConfig S} :
     ω ∈ gilbertClusterInfEvent x r ↔ (gilbertClusterFrom x r ω).Infinite := Iff.rfl
+
 @[grind =] theorem gilbertClusterInfEvent_insertPt_self {x : S} {r : ℝ} {ω : PointConfig S} :
     ω.insertPt x ∈ gilbertClusterInfEvent x r ↔ ω ∈ gilbertClusterInfEvent x r := by
   simp [gilbertClusterInfEvent]
+
 theorem gilbertClusterInfEvent_mono_pts {x : S} {r : ℝ} {ω₁ ω₂ : PointConfig S}
     (hsub : ω₁.pts ⊆ ω₂.pts) (h : ω₁ ∈ gilbertClusterInfEvent x r) :
     ω₂ ∈ gilbertClusterInfEvent x r := h.mono (gilbertClusterFrom_mono_pts x r hsub)
+
 theorem gilbertClusterInfEvent_mono_radius (x : S) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     gilbertClusterInfEvent x r₁ ⊆ gilbertClusterInfEvent x r₂ :=
   fun _ h ↦ h.mono (gilbertClusterFrom_mono_radius x _ hr)
@@ -599,8 +622,10 @@ end ProperBorelTheory
 /-- The Gilbert cluster of the origin `0 ∈ EuclideanSpace ℝ (Fin d)`. -/
 def gilbertOriginCluster (d : ℕ) (r : ℝ) (ω : PointConfig (EuclideanSpace ℝ (Fin d))) :
     Set (EuclideanSpace ℝ (Fin d)) := gilbertClusterFrom 0 r ω
+
 theorem gilbertOriginCluster_def (d : ℕ) (r : ℝ) (ω : PointConfig (EuclideanSpace ℝ (Fin d))) :
     gilbertOriginCluster d r ω = gilbertClusterFrom 0 r ω := (rfl)
+
 @[simp, grind =] theorem mem_gilbertOriginCluster_iff {d : ℕ} {r : ℝ}
     {ω : PointConfig (EuclideanSpace ℝ (Fin d))} {y : EuclideanSpace ℝ (Fin d)} :
     y ∈ gilbertOriginCluster d r ω ↔ y ∈ gilbertClusterFrom 0 r ω := Iff.rfl
@@ -608,22 +633,28 @@ theorem gilbertOriginCluster_def (d : ℕ) (r : ℝ) (ω : PointConfig (Euclidea
 /-- The origin percolation event in `EuclideanSpace ℝ (Fin d)` at connection radius `r`. -/
 def gilbertOriginInfEvent (d : ℕ) (r : ℝ) : Set (PointConfig (EuclideanSpace ℝ (Fin d))) :=
   gilbertClusterInfEvent 0 r
+
 theorem gilbertOriginInfEvent_def (d : ℕ) (r : ℝ) :
     gilbertOriginInfEvent d r = gilbertClusterInfEvent 0 r := (rfl)
+
 @[simp, grind =] theorem mem_gilbertOriginInfEvent_iff {d : ℕ} {r : ℝ}
     {ω : PointConfig (EuclideanSpace ℝ (Fin d))} :
     ω ∈ gilbertOriginInfEvent d r ↔ (gilbertOriginCluster d r ω).Infinite := Iff.rfl
+
 theorem mem_gilbertOriginInfEvent_iff_forall_hasGilbertPath {d : ℕ} {r : ℝ}
     {ω : PointConfig (EuclideanSpace ℝ (Fin d))} :
     ω ∈ gilbertOriginInfEvent d r ↔
       ∀ k : ℕ, HasGilbertPath r (closedBall 0 r) (closedBall 0 k)ᶜ ω :=
   mem_gilbertClusterInfEvent_iff_forall_hasGilbertPath
+
 theorem measurableSet_gilbertOriginInfEvent (d : ℕ) (r : ℝ) :
     MeasurableSet (gilbertOriginInfEvent d r) := measurableSet_gilbertClusterInfEvent 0 r
+
 theorem gilbertOriginInfEvent_mono_pts {d : ℕ} {r : ℝ}
     {ω₁ ω₂ : PointConfig (EuclideanSpace ℝ (Fin d))} (hsub : ω₁.pts ⊆ ω₂.pts)
     (h : ω₁ ∈ gilbertOriginInfEvent d r) : ω₂ ∈ gilbertOriginInfEvent d r :=
   gilbertClusterInfEvent_mono_pts hsub h
+
 theorem gilbertOriginInfEvent_mono_radius (d : ℕ) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     gilbertOriginInfEvent d r₁ ⊆ gilbertOriginInfEvent d r₂ :=
   gilbertClusterInfEvent_mono_radius 0 hr
@@ -650,6 +681,7 @@ def PointConfig.translate {E : Type*} [NormedAddCommGroup E] (v : E) (ω : Point
     obtain ⟨R, hR⟩ := hΛb.subset_closedBall v; rw [← image_inter_preimage]
     exact (ω.finite_inter (isBounded_closedBall (x := (0 : E)) (r := R).subset
       fun x hx ↦ by simpa [mem_closedBall, dist_eq_norm] using hR hx)).image _⟩
+
 @[simp, grind =] theorem PointConfig.pts_translate {E : Type*} [NormedAddCommGroup E] (v : E)
     (ω : PointConfig E) : (ω.translate v).pts = (· + v) '' ω.pts := (rfl)
 
@@ -663,6 +695,7 @@ def PointConfig.scale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     rw [mem_closedBall, dist_zero_right]
     exact (le_inv_mul_iff₀ (abs_pos.mpr hc)).mpr (by
       simpa [mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs] using hR hx)⟩
+
 @[simp, grind =] theorem PointConfig.pts_scale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {c : ℝ} (hc : c ≠ 0) (ω : PointConfig E) : (PointConfig.scale hc ω).pts = (c • ·) '' ω.pts :=
   (rfl)
@@ -700,6 +733,7 @@ theorem measurable_translate (v : E) :
     Measurable (PointConfig.translate v : PointConfig E → PointConfig E) :=
   measurable_of_image_pts (add_left_injective v) (measurable_add_const v)
     (PointConfig.pts_translate _)
+
 theorem measurable_scale {c : ℝ} (hc : c ≠ 0) :
     Measurable (PointConfig.scale hc : PointConfig E → PointConfig E) :=
   measurable_of_image_pts (smul_right_injective E hc) (measurable_const_smul c)
@@ -788,13 +822,17 @@ theorem map_scale_poissonConfigMeasure {d : ℕ} (z : ℝ≥0) {r : ℝ} (hr : 0
 intensity `z : ℝ≥0` and connection radius `r : ℝ` in `EuclideanSpace ℝ (Fin d)`. -/
 def gilbertPercolationProb (d : ℕ) (z : ℝ≥0) (r : ℝ) : ℝ≥0∞ :=
   poissonConfigMeasure z (volume : Measure (EuclideanSpace ℝ (Fin d))) (gilbertOriginInfEvent d r)
+
 theorem gilbertPercolationProb_def (d : ℕ) (z : ℝ≥0) (r : ℝ) :
     gilbertPercolationProb d z r = poissonConfigMeasure z
       (volume : Measure (EuclideanSpace ℝ (Fin d))) (gilbertOriginInfEvent d r) := (rfl)
+
 theorem gilbertPercolationProb_le_one (d : ℕ) (z : ℝ≥0) (r : ℝ) :
     gilbertPercolationProb d z r ≤ 1 := prob_le_one
+
 @[simp, grind =] theorem gilbertPercolationProb_zero_dim (z : ℝ≥0) (r : ℝ) :
     gilbertPercolationProb 0 z r = 0 := by rw [gilbertPercolationProb_def]; simp
+
 @[simp, grind =] theorem gilbertPercolationProb_zero_left (d : ℕ) (r : ℝ) :
     gilbertPercolationProb d 0 r = 0 := by
   rw [gilbertPercolationProb_def, poissonConfigMeasure_zero_left,
@@ -802,6 +840,7 @@ theorem gilbertPercolationProb_le_one (d : ℕ) (z : ℝ≥0) (r : ℝ) :
   refine indicator_of_notMem (mem_gilbertOriginInfEvent_iff.not.mpr (Set.not_infinite.mpr ?_)) _
   exact (finite_singleton (0 : EuclideanSpace ℝ (Fin d))).subset fun _ hy ↦ by
     simpa using gilbertClusterFrom_subset_insertPt 0 r PointConfig.empty hy
+
 theorem gilbertPercolationProb_eq_zero_of_nonpos (d : ℕ) (z : ℝ≥0) {r : ℝ} (hr : r ≤ 0) :
     gilbertPercolationProb d z r = 0 := by
   rw [gilbertPercolationProb_def, gilbertOriginInfEvent_eq_empty_of_nonpos d hr, measure_empty]
@@ -844,6 +883,7 @@ theorem gilbertPercolationProb_mono_intensity (d : ℕ) {z₁ z₂ : ℝ≥0} (h
   · have : NeZero d := ⟨hd.ne'⟩
     exact poissonConfigMeasure_mono_intensity hz (measurableSet_gilbertOriginInfEvent d r)
       fun _ _ hsub h ↦ gilbertOriginInfEvent_mono_pts hsub h
+
 theorem gilbertPercolationProb_mono_radius (d : ℕ) (z : ℝ≥0) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     gilbertPercolationProb d z r₁ ≤ gilbertPercolationProb d z r₂ :=
   measure_mono (gilbertOriginInfEvent_mono_radius d hr)
@@ -852,8 +892,10 @@ theorem gilbertPercolationProb_mono_radius (d : ℕ) (z : ℝ≥0) {r₁ r₂ : 
 `EuclideanSpace ℝ (Fin d)`. -/
 def unitConnectionThreshold (d : ℕ) : ℝ≥0∞ :=
   sSup {t : ℝ≥0∞ | ∃ z : ℝ≥0, (z : ℝ≥0∞) = t ∧ gilbertPercolationProb d z 1 = 0}
+
 theorem unitConnectionThreshold_def (d : ℕ) : unitConnectionThreshold d =
     sSup {t : ℝ≥0∞ | ∃ z : ℝ≥0, (z : ℝ≥0∞) = t ∧ gilbertPercolationProb d z 1 = 0} := (rfl)
+
 @[simp] theorem unitConnectionThreshold_zero_dim : unitConnectionThreshold 0 = ⊤ := by
   rw [unitConnectionThreshold_def, sSup_eq_top]; intro b hb
   exact ⟨b + 1, ⟨(b + 1).toNNReal, ENNReal.coe_toNNReal (ENNReal.add_ne_top.mpr ⟨hb.ne, by simp⟩),

@@ -74,14 +74,18 @@ attribute [instance] instDecidableEq
 
 /-- Construct a finite elliptic branching order from $m \ge 2$. -/
 def ofFinite (m : ℕ) (hm : 2 ≤ m) : BranchOrder := ⟨(m : WithTop ℕ), WithTop.coe_le_coe.mpr hm⟩
+
 lemma ofFinite_def (m : ℕ) (hm : 2 ≤ m) :
     ofFinite m hm = ⟨(m : WithTop ℕ), WithTop.coe_le_coe.mpr hm⟩ := (rfl)
+
 @[simp, grind =] lemma val_ofFinite (m : ℕ) (hm : 2 ≤ m) :
     (ofFinite m hm).val = (m : WithTop ℕ) := by rw [ofFinite_def, mk_val]
 
 /-- The parabolic cusp branching order $\infty$. -/
 def cusp : BranchOrder := ⟨⊤, le_top⟩
+
 lemma cusp_def : cusp = ⟨⊤, le_top⟩ := (rfl)
+
 @[simp, grind =] lemma val_cusp : cusp.val = ⊤ := by rw [cusp_def, mk_val]
 
 /-- Default `Inhabited` instance on `BranchOrder`, given by `cusp`. -/
@@ -95,14 +99,17 @@ instance instNontrivial : Nontrivial BranchOrder := by
 
 /-- Predicate asserting that a branching order is finite ($m \in \mathbb{N}_{\ge 2}$). -/
 def isFinite (b : BranchOrder) : Prop := b.val ≠ ⊤
+
 @[simp, grind =] lemma isFinite_iff (b : BranchOrder) : b.isFinite ↔ b.val ≠ ⊤ := Iff.rfl
 
 /-- Predicate asserting that a branching order represents a cusp ($m = \infty$). -/
 def isCusp (b : BranchOrder) : Prop := b.val = ⊤
+
 @[simp, grind =] lemma isCusp_iff (b : BranchOrder) : b.isCusp ↔ b.val = ⊤ := Iff.rfl
 
 /-- Reciprocal branching order $1/m \in \mathbb{Q}$, taking value $0$ at $\infty$. -/
 def invRat (b : BranchOrder) : ℚ := 1 / ((b.val.untopD 0 : ℕ) : ℚ)
+
 lemma invRat_def (b : BranchOrder) : b.invRat = 1 / ((b.val.untopD 0 : ℕ) : ℚ) := (rfl)
 
 @[simp, grind =] lemma invRat_cusp : cusp.invRat = 0 := by
@@ -134,9 +141,12 @@ lemma invRat_le_half (b : BranchOrder) : b.invRat ≤ 1 / 2 := by
 
 /-- Ramification defect $1 - 1/m \in \mathbb{Q}$, equal to $1$ at a cusp. -/
 def ramificationDefect (b : BranchOrder) : ℚ := 1 - b.invRat
+
 lemma ramificationDefect_def (b : BranchOrder) : b.ramificationDefect = 1 - b.invRat := (rfl)
+
 @[simp, grind =] lemma ramificationDefect_cusp : cusp.ramificationDefect = 1 := by
   simp [ramificationDefect_def]
+
 @[simp, grind =] lemma ramificationDefect_ofFinite (m : ℕ) (hm : 2 ≤ m) :
     (ofFinite m hm).ramificationDefect = 1 - 1 / (m : ℚ) := by simp [ramificationDefect_def]
 
@@ -146,12 +156,16 @@ theorem ramificationDefect_ofFinite_eq_fuchsian {m : ℕ} (hm : 2 ≤ m) :
 
 theorem half_le_ramificationDefect (b : BranchOrder) : (1 : ℚ) / 2 ≤ b.ramificationDefect := by
   rw [ramificationDefect_def]; linarith [b.invRat_le_half]
+
 theorem ramificationDefect_pos (b : BranchOrder) : 0 < b.ramificationDefect := by
   linarith [b.half_le_ramificationDefect]
+
 theorem ramificationDefect_le_one (b : BranchOrder) : b.ramificationDefect ≤ 1 := by
   rw [ramificationDefect_def]; linarith [b.invRat_nonneg]
+
 theorem ramificationDefect_eq_one_iff (b : BranchOrder) : b.ramificationDefect = 1 ↔ b.isCusp := by
   rw [ramificationDefect_def, sub_eq_self, invRat_eq_zero_iff]
+
 theorem ramificationDefect_lt_one_iff (b : BranchOrder) :
     b.ramificationDefect < 1 ↔ b.isFinite := by
   rw [lt_iff_le_and_ne, and_iff_right b.ramificationDefect_le_one, ne_eq,
@@ -177,28 +191,37 @@ theorem ramificationDefect_mono {b₁ b₂ : BranchOrder} (h : b₁.val ≤ b₂
 
 /-- Conformal weight $1 - 1/m^2 \in \mathbb{Q}$, equal to $1$ at a cusp. -/
 def conformalWeight (b : BranchOrder) : ℚ := 1 - b.invRat ^ 2
+
 lemma conformalWeight_def (b : BranchOrder) : b.conformalWeight = 1 - b.invRat ^ 2 := (rfl)
+
 @[simp, grind =] lemma conformalWeight_cusp : cusp.conformalWeight = 1 := by
   simp [conformalWeight_def]
+
 @[simp, grind =] lemma conformalWeight_ofFinite (m : ℕ) (hm : 2 ≤ m) :
     (ofFinite m hm).conformalWeight = 1 - 1 / (m : ℚ) ^ 2 := by
   simp [conformalWeight_def]
 
 theorem three_quarters_le_conformalWeight (b : BranchOrder) : (3 : ℚ) / 4 ≤ b.conformalWeight := by
   rw [conformalWeight_def]; have h0 := b.invRat_nonneg; have h1 := b.invRat_le_half; nlinarith
+
 theorem conformalWeight_pos (b : BranchOrder) : 0 < b.conformalWeight := by
   linarith [b.three_quarters_le_conformalWeight]
+
 theorem conformalWeight_le_one (b : BranchOrder) : b.conformalWeight ≤ 1 := by
   rw [conformalWeight_def]; linarith [sq_nonneg b.invRat]
+
 theorem conformalWeight_eq_one_iff (b : BranchOrder) : b.conformalWeight = 1 ↔ b.isCusp := by
   rw [conformalWeight_def, sub_eq_self, sq_eq_zero_iff, invRat_eq_zero_iff]
+
 theorem conformalWeight_lt_one_iff (b : BranchOrder) : b.conformalWeight < 1 ↔ b.isFinite := by
   rw [lt_iff_le_and_ne, and_iff_right b.conformalWeight_le_one, ne_eq, conformalWeight_eq_one_iff,
     isCusp_iff, isFinite_iff]
+
 theorem ramificationDefect_le_conformalWeight (b : BranchOrder) :
     b.ramificationDefect ≤ b.conformalWeight := by
   rw [ramificationDefect_def, conformalWeight_def]
   have h0 := b.invRat_nonneg; have h1 := b.invRat_le_half; nlinarith
+
 theorem conformalWeight_mono {b₁ b₂ : BranchOrder} (h : b₁.val ≤ b₂.val) :
     b₁.conformalWeight ≤ b₂.conformalWeight := by
   rw [conformalWeight_def, conformalWeight_def]
@@ -229,8 +252,10 @@ namespace RiemannSurfaceSignature
 
 @[simp] lemma mk_genus (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (RiemannSurfaceSignature.mk g periods p).genus = g := (rfl)
+
 @[simp] lemma mk_branchPeriods (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (RiemannSurfaceSignature.mk g periods p).branchPeriods = periods := (rfl)
+
 @[simp] lemma mk_numCusps (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (RiemannSurfaceSignature.mk g periods p).numCusps = p := (rfl)
 
@@ -272,12 +297,16 @@ attribute [instance] instDecidableIsOrdered
 /-- Canonical constructor sorting raw elliptic periods non-decreasingly via insertion sort. -/
 def ofRaw (g : ℕ) (periods : List ℕ) (p : ℕ) : RiemannSurfaceSignature :=
   ⟨g, periods.insertionSort (· ≤ ·), p⟩
+
 lemma ofRaw_def (g : ℕ) (periods : List ℕ) (p : ℕ) :
     ofRaw g periods p = ⟨g, periods.insertionSort (· ≤ ·), p⟩ := (rfl)
+
 @[simp, grind =] lemma genus_ofRaw (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (ofRaw g periods p).genus = g := by simp [ofRaw_def]
+
 @[simp, grind =] lemma branchPeriods_ofRaw (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (ofRaw g periods p).branchPeriods = periods.insertionSort (· ≤ ·) := by simp [ofRaw_def]
+
 @[simp, grind =] lemma numCusps_ofRaw (g : ℕ) (periods : List ℕ) (p : ℕ) :
     (ofRaw g periods p).numCusps = p := by simp [ofRaw_def]
 
@@ -288,13 +317,16 @@ theorem isOrdered_ofRaw {g p : ℕ} {periods : List ℕ} (h : ∀ m ∈ periods,
 
 /-- Number of elliptic branch points $r$. -/
 def numElliptic (σ : RiemannSurfaceSignature) : ℕ := σ.branchPeriods.length
+
 lemma numElliptic_def (σ : RiemannSurfaceSignature) :
     σ.numElliptic = σ.branchPeriods.length := (rfl)
 
 /-- Total number of marked points $r + p$ (elliptic branch points plus cusps). -/
 def numMarked (σ : RiemannSurfaceSignature) : ℕ := σ.branchPeriods.length + σ.numCusps
+
 lemma numMarked_def (σ : RiemannSurfaceSignature) :
     σ.numMarked = σ.branchPeriods.length + σ.numCusps := (rfl)
+
 theorem numMarked_eq_numElliptic_add (σ : RiemannSurfaceSignature) :
     σ.numMarked = σ.numElliptic + σ.numCusps := by rw [numMarked_def, numElliptic_def]
 
@@ -302,9 +334,11 @@ theorem numMarked_eq_numElliptic_add (σ : RiemannSurfaceSignature) :
 def branchOrderList (σ : RiemannSurfaceSignature) (h : ∀ m ∈ σ.branchPeriods, 2 ≤ m) :
     List BranchOrder :=
   σ.branchPeriods.attach.map (fun x ↦ BranchOrder.ofFinite x.1 (h x.1 x.2))
+
 lemma branchOrderList_def (σ : RiemannSurfaceSignature) (h : ∀ m ∈ σ.branchPeriods, 2 ≤ m) :
     σ.branchOrderList h =
       σ.branchPeriods.attach.map (fun x ↦ BranchOrder.ofFinite x.1 (h x.1 x.2)) := (rfl)
+
 @[simp, grind =] lemma length_branchOrderList (σ : RiemannSurfaceSignature)
     (h : ∀ m ∈ σ.branchPeriods, 2 ≤ m) : (σ.branchOrderList h).length = σ.branchPeriods.length := by
   simp [branchOrderList_def]
@@ -331,10 +365,13 @@ theorem sum_ramificationDefect_branchOrderList (σ : RiemannSurfaceSignature)
 /-- Underlying cocompact `FuchsianSignature` obtained by forgetting the cusps. -/
 def toFuchsianSignature (σ : RiemannSurfaceSignature) : FuchsianSignature :=
   ⟨σ.genus, σ.branchPeriods⟩
+
 lemma toFuchsianSignature_def (σ : RiemannSurfaceSignature) :
     σ.toFuchsianSignature = ⟨σ.genus, σ.branchPeriods⟩ := (rfl)
+
 @[simp, grind =] lemma orbitGenus_toFuchsianSignature (σ : RiemannSurfaceSignature) :
     σ.toFuchsianSignature.orbitGenus = σ.genus := by simp [toFuchsianSignature_def]
+
 @[simp, grind =] lemma branchPeriods_toFuchsianSignature (σ : RiemannSurfaceSignature) :
     σ.toFuchsianSignature.branchPeriods = σ.branchPeriods := by simp [toFuchsianSignature_def]
 
@@ -346,8 +383,10 @@ instance instIsOrderedToFuchsianSignature (σ : RiemannSurfaceSignature) [h : σ
 /-- Lift a cocompact `FuchsianSignature` together with $p$ cusps to `RiemannSurfaceSignature`. -/
 def ofFuchsianSignature (s : FuchsianSignature) (p : ℕ) : RiemannSurfaceSignature :=
   ⟨s.orbitGenus, s.branchPeriods, p⟩
+
 lemma ofFuchsianSignature_def (s : FuchsianSignature) (p : ℕ) :
     ofFuchsianSignature s p = ⟨s.orbitGenus, s.branchPeriods, p⟩ := (rfl)
+
 @[simp, grind =] lemma toFuchsianSignature_ofFuchsianSignature (s : FuchsianSignature) (p : ℕ) :
     (ofFuchsianSignature s p).toFuchsianSignature = s := by
   ext <;> simp [ofFuchsianSignature_def]
@@ -356,6 +395,7 @@ lemma ofFuchsianSignature_def (s : FuchsianSignature) (p : ℕ) :
 def eulerMeasure (σ : RiemannSurfaceSignature) : ℚ :=
   2 * (σ.genus : ℚ) - 2 + (σ.numCusps : ℚ) +
     (σ.branchPeriods.map FuchsianSignature.ramificationDefect).sum
+
 lemma eulerMeasure_def (σ : RiemannSurfaceSignature) :
     σ.eulerMeasure = 2 * (σ.genus : ℚ) - 2 + (σ.numCusps : ℚ) +
       (σ.branchPeriods.map FuchsianSignature.ramificationDefect).sum := (rfl)
@@ -368,15 +408,19 @@ lemma eulerMeasure_def (σ : RiemannSurfaceSignature) :
 
 /-- Orbifold Euler characteristic $\chi_{\mathrm{orb}}(\sigma) = -\mu(\sigma)$. -/
 def orbifoldEulerChar (σ : RiemannSurfaceSignature) : ℚ := -σ.eulerMeasure
+
 lemma orbifoldEulerChar_def (σ : RiemannSurfaceSignature) :
     σ.orbifoldEulerChar = -σ.eulerMeasure := (rfl)
+
 theorem eulerMeasure_eq_neg_orbifoldEulerChar (σ : RiemannSurfaceSignature) :
     σ.eulerMeasure = -σ.orbifoldEulerChar := by rw [orbifoldEulerChar_def, neg_neg]
 
 /-- Hyperbolicity predicate $\mu(\sigma) > 0$ for an orbifold Riemann surface signature. -/
 def IsHyperbolic (σ : RiemannSurfaceSignature) : Prop := 0 < σ.eulerMeasure
+
 @[simp, grind =] lemma isHyperbolic_iff (σ : RiemannSurfaceSignature) :
     σ.IsHyperbolic ↔ 0 < σ.eulerMeasure := Iff.rfl
+
 theorem isHyperbolic_iff_orbifoldEulerChar_lt_zero (σ : RiemannSurfaceSignature) :
     σ.IsHyperbolic ↔ σ.orbifoldEulerChar < 0 := by
   rw [isHyperbolic_iff, eulerMeasure_eq_neg_orbifoldEulerChar, Left.neg_pos_iff]
@@ -411,10 +455,13 @@ theorem isHyperbolic_of_toFuchsianSignature {σ : RiemannSurfaceSignature}
 `σ.branchPeriods` and returning `σ.numCusps` at $m = \infty$. -/
 def stratumCount (σ : RiemannSurfaceSignature) (m : WithTop ℕ) : ℕ :=
   if m = ⊤ then σ.numCusps else σ.branchPeriods.count (m.untopD 0)
+
 lemma stratumCount_def (σ : RiemannSurfaceSignature) (m : WithTop ℕ) :
     σ.stratumCount m = if m = ⊤ then σ.numCusps else σ.branchPeriods.count (m.untopD 0) := (rfl)
+
 @[simp, grind =] lemma stratumCount_top (σ : RiemannSurfaceSignature) :
     σ.stratumCount ⊤ = σ.numCusps := by simp [stratumCount_def]
+
 @[simp, grind =] lemma stratumCount_coe (σ : RiemannSurfaceSignature) (k : ℕ) :
     σ.stratumCount (k : WithTop ℕ) = σ.branchPeriods.count k := by
   rw [stratumCount_def, ite_eq_right_iff.mpr fun h ↦ absurd h (WithTop.natCast_ne_top k)]; rfl
@@ -471,18 +518,23 @@ variable {H : Type*} {σ : RiemannSurfaceSignature}
 
 @[simp] lemma mk_a (a b : Fin σ.genus → H) (c : Fin σ.branchPeriods.length → H)
     (p : Fin σ.numCusps → H) : (mk a b c p).a = a := (rfl)
+
 @[simp] lemma mk_b (a b : Fin σ.genus → H) (c : Fin σ.branchPeriods.length → H)
     (p : Fin σ.numCusps → H) : (mk a b c p).b = b := (rfl)
+
 @[simp] lemma mk_c (a b : Fin σ.genus → H) (c : Fin σ.branchPeriods.length → H)
     (p : Fin σ.numCusps → H) : (mk a b c p).c = c := (rfl)
+
 @[simp] lemma mk_p (a b : Fin σ.genus → H) (c : Fin σ.branchPeriods.length → H)
     (p : Fin σ.numCusps → H) : (mk a b c p).p = p := (rfl)
 
 /-- Set of all handle, elliptic, and cusp generators occurring in `v`. -/
 def generatorSet (v : OrbifoldGeneratingVector H σ) : Set H :=
   Set.range v.a ∪ Set.range v.b ∪ Set.range v.c ∪ Set.range v.p
+
 lemma generatorSet_def (v : OrbifoldGeneratingVector H σ) :
     v.generatorSet = Set.range v.a ∪ Set.range v.b ∪ Set.range v.c ∪ Set.range v.p := (rfl)
+
 @[simp, grind =] lemma mem_generatorSet_iff (v : OrbifoldGeneratingVector H σ) (x : H) :
     x ∈ v.generatorSet ↔
       (∃ i, v.a i = x) ∨ (∃ i, v.b i = x) ∨ (∃ j, v.c j = x) ∨ (∃ k, v.p k = x) := by
@@ -499,21 +551,25 @@ variable {G G' G'' : Type*} [Group G] [Group G'] [Group G''] {σ : RiemannSurfac
 /-- Ordered product $\prod_{i=1}^g [a_i, b_i]$ of the hyperbolic handle commutators. -/
 def hyperbolicProd (v : OrbifoldGeneratingVector G σ) : G :=
   (List.ofFn (fun i : Fin σ.genus ↦ ⁅v.a i, v.b i⁆)).prod
+
 lemma hyperbolicProd_def (v : OrbifoldGeneratingVector G σ) :
     v.hyperbolicProd = (List.ofFn (fun i : Fin σ.genus ↦ ⁅v.a i, v.b i⁆)).prod := (rfl)
 
 /-- Ordered product $\prod_{j=1}^r c_j$ of the elliptic branch generators. -/
 def branchProd (v : OrbifoldGeneratingVector G σ) : G := (List.ofFn v.c).prod
+
 lemma branchProd_def (v : OrbifoldGeneratingVector G σ) :
     v.branchProd = (List.ofFn v.c).prod := (rfl)
 
 /-- Ordered product $\prod_{k=1}^n p_k$ of the parabolic cusp generators. -/
 def cuspProd (v : OrbifoldGeneratingVector G σ) : G := (List.ofFn v.p).prod
+
 lemma cuspProd_def (v : OrbifoldGeneratingVector G σ) : v.cuspProd = (List.ofFn v.p).prod := (rfl)
 
 /-- Long surface relation product $P_{\mathrm{hyp}}(v) P_{\mathrm{br}}(v) P_{\mathrm{cusp}}(v)$. -/
 def longProd (v : OrbifoldGeneratingVector G σ) : G :=
   v.hyperbolicProd * v.branchProd * v.cuspProd
+
 lemma longProd_def (v : OrbifoldGeneratingVector G σ) :
     v.longProd = v.hyperbolicProd * v.branchProd * v.cuspProd := (rfl)
 
@@ -521,6 +577,7 @@ lemma longProd_def (v : OrbifoldGeneratingVector G σ) :
 $P_{\mathrm{long}}(v) = 1$. -/
 def SatisfiesRel (v : OrbifoldGeneratingVector G σ) : Prop :=
   (∀ j : Fin σ.branchPeriods.length, (v.c j) ^ (σ.branchPeriods.get j) = 1) ∧ v.longProd = 1
+
 @[simp, grind =] theorem satisfiesRel_iff (v : OrbifoldGeneratingVector G σ) :
     v.SatisfiesRel ↔
       (∀ j : Fin σ.branchPeriods.length, (v.c j) ^ (σ.branchPeriods.get j) = 1) ∧
@@ -529,18 +586,21 @@ def SatisfiesRel (v : OrbifoldGeneratingVector G σ) : Prop :=
 /-- Exact elliptic branch-order preservation $\mathrm{ord}(c_j) = m_j$ for every $j$. -/
 def PreservesBranchOrders (v : OrbifoldGeneratingVector G σ) : Prop :=
   ∀ j : Fin σ.branchPeriods.length, orderOf (v.c j) = σ.branchPeriods.get j
+
 @[simp, grind =] theorem preservesBranchOrders_iff (v : OrbifoldGeneratingVector G σ) :
     v.PreservesBranchOrders ↔
       ∀ j : Fin σ.branchPeriods.length, orderOf (v.c j) = σ.branchPeriods.get j := Iff.rfl
 
 /-- Group generation predicate: `Subgroup.closure v.generatorSet = ⊤`. -/
 def GeneratesGroup (v : OrbifoldGeneratingVector G σ) : Prop := Subgroup.closure v.generatorSet = ⊤
+
 @[simp, grind =] lemma generatesGroup_iff (v : OrbifoldGeneratingVector G σ) :
     v.GeneratesGroup ↔ Subgroup.closure v.generatorSet = ⊤ := Iff.rfl
 
 /-- Predicate stating that `v` is an orbifold generating vector for $G$ of signature $\sigma$. -/
 def IsGeneratingVector (v : OrbifoldGeneratingVector G σ) : Prop :=
   v.PreservesBranchOrders ∧ v.longProd = 1 ∧ v.GeneratesGroup
+
 @[simp, grind =] theorem isGeneratingVector_iff (v : OrbifoldGeneratingVector G σ) :
     v.IsGeneratingVector ↔ v.PreservesBranchOrders ∧ v.longProd = 1 ∧ v.GeneratesGroup := Iff.rfl
 
@@ -551,19 +611,26 @@ theorem IsGeneratingVector.satisfiesRel {v : OrbifoldGeneratingVector G σ}
 /-- Componentwise pushforward $f_*(v)$ along a group homomorphism $f : G \to^* G'$. -/
 def map (f : G →* G') (v : OrbifoldGeneratingVector G σ) : OrbifoldGeneratingVector G' σ :=
   ⟨fun i ↦ f (v.a i), fun i ↦ f (v.b i), fun j ↦ f (v.c j), fun k ↦ f (v.p k)⟩
+
 lemma map_def (f : G →* G') (v : OrbifoldGeneratingVector G σ) :
     v.map f = ⟨fun i ↦ f (v.a i), fun i ↦ f (v.b i), fun j ↦ f (v.c j), fun k ↦ f (v.p k)⟩ :=
   (rfl)
+
 @[simp, grind =] lemma map_a (f : G →* G') (v : OrbifoldGeneratingVector G σ) (i : Fin σ.genus) :
     (v.map f).a i = f (v.a i) := by simp [map_def]
+
 @[simp, grind =] lemma map_b (f : G →* G') (v : OrbifoldGeneratingVector G σ) (i : Fin σ.genus) :
     (v.map f).b i = f (v.b i) := by simp [map_def]
+
 @[simp, grind =] lemma map_c (f : G →* G') (v : OrbifoldGeneratingVector G σ)
     (j : Fin σ.branchPeriods.length) : (v.map f).c j = f (v.c j) := by simp [map_def]
+
 @[simp, grind =] lemma map_p (f : G →* G') (v : OrbifoldGeneratingVector G σ) (k : Fin σ.numCusps) :
     (v.map f).p k = f (v.p k) := by simp [map_def]
+
 @[simp] theorem map_id (v : OrbifoldGeneratingVector G σ) : v.map (MonoidHom.id G) = v := by
   ext <;> simp
+
 theorem map_comp (g : G' →* G'') (f : G →* G') (v : OrbifoldGeneratingVector G σ) :
     v.map (g.comp f) = (v.map f).map g := by ext <;> simp
 
@@ -610,6 +677,7 @@ def mapEquiv (e : G ≃* G') : OrbifoldGeneratingVector G σ ≃ OrbifoldGenerat
 
 @[simp, grind =] lemma mapEquiv_apply (e : G ≃* G') (v : OrbifoldGeneratingVector G σ) :
     mapEquiv e v = v.map e.toMonoidHom := (rfl)
+
 @[simp, grind =] lemma mapEquiv_symm_apply (e : G ≃* G') (v : OrbifoldGeneratingVector G' σ) :
     (mapEquiv e).symm v = v.map e.symm.toMonoidHom := (rfl)
 
@@ -650,6 +718,7 @@ namespace OrbifoldGeneratingVector
 /-- Evaluation map `σ.Gen → H` assigning handle, elliptic, and cusp generators from `v`. -/
 def evalGen {H : Type*} {σ : RiemannSurfaceSignature} (v : OrbifoldGeneratingVector H σ) :
     σ.Gen → H := Sum.elim v.a (Sum.elim v.b (Sum.elim v.c v.p))
+
 lemma evalGen_def {H : Type*} {σ : RiemannSurfaceSignature} (v : OrbifoldGeneratingVector H σ) :
     v.evalGen = Sum.elim v.a (Sum.elim v.b (Sum.elim v.c v.p)) := (rfl)
 
@@ -675,14 +744,17 @@ lemma freeVector_def (σ : RiemannSurfaceSignature) :
 def relatorSet (σ : RiemannSurfaceSignature) : Set (FreeGroup σ.Gen) :=
   {σ.freeVector.longProd} ∪
     Set.range (fun j : Fin σ.branchPeriods.length ↦ (σ.freeVector.c j) ^ (σ.branchPeriods.get j))
+
 lemma relatorSet_def (σ : RiemannSurfaceSignature) :
     σ.relatorSet = {σ.freeVector.longProd} ∪
       Set.range (fun j : Fin σ.branchPeriods.length ↦
         (σ.freeVector.c j) ^ (σ.branchPeriods.get j)) := (rfl)
+
 @[simp, grind =] lemma mem_relatorSet_iff (σ : RiemannSurfaceSignature) (r : FreeGroup σ.Gen) :
     r ∈ σ.relatorSet ↔ r = σ.freeVector.longProd ∨
       ∃ j : Fin σ.branchPeriods.length, (σ.freeVector.c j) ^ (σ.branchPeriods.get j) = r := by
   simp [relatorSet_def]
+
 theorem finite_relatorSet (σ : RiemannSurfaceSignature) : σ.relatorSet.Finite :=
   (Set.finite_singleton _).union (Set.finite_range _)
 
@@ -702,18 +774,23 @@ instance instIsFinitelyPresented (σ : RiemannSurfaceSignature) :
 def canonicalVector (σ : RiemannSurfaceSignature) :
     OrbifoldGeneratingVector (OrbifoldSurfaceGroup σ) σ :=
   σ.freeVector.map (PresentedGroup.mk σ.relatorSet)
+
 lemma canonicalVector_def (σ : RiemannSurfaceSignature) :
     canonicalVector σ = σ.freeVector.map (PresentedGroup.mk σ.relatorSet) := (rfl)
+
 @[grind =] lemma canonicalVector_a (σ : RiemannSurfaceSignature) (i : Fin σ.genus) :
     (canonicalVector σ).a i = PresentedGroup.of (Sum.inl i) := by
   simp [canonicalVector_def, RiemannSurfaceSignature.freeVector_def]; rfl
+
 @[grind =] lemma canonicalVector_b (σ : RiemannSurfaceSignature) (i : Fin σ.genus) :
     (canonicalVector σ).b i = PresentedGroup.of (Sum.inr (Sum.inl i)) := by
   simp [canonicalVector_def, RiemannSurfaceSignature.freeVector_def]; rfl
+
 @[grind =] lemma canonicalVector_c (σ : RiemannSurfaceSignature)
     (j : Fin σ.branchPeriods.length) :
     (canonicalVector σ).c j = PresentedGroup.of (Sum.inr (Sum.inr (Sum.inl j))) := by
   simp [canonicalVector_def, RiemannSurfaceSignature.freeVector_def]; rfl
+
 @[grind =] lemma canonicalVector_p (σ : RiemannSurfaceSignature) (k : Fin σ.numCusps) :
     (canonicalVector σ).p k = PresentedGroup.of (Sum.inr (Sum.inr (Sum.inr k))) := by
   simp [canonicalVector_def, RiemannSurfaceSignature.freeVector_def]; rfl
@@ -730,6 +807,7 @@ theorem satisfiesRel_canonicalVector (σ : RiemannSurfaceSignature) :
 @[simp, grind =] theorem canonicalVector_c_pow (σ : RiemannSurfaceSignature)
     (j : Fin σ.branchPeriods.length) : ((canonicalVector σ).c j) ^ σ.branchPeriods[j.val] = 1 :=
   (satisfiesRel_canonicalVector σ).1 j
+
 @[simp, grind =] theorem canonicalVector_longProd (σ : RiemannSurfaceSignature) :
     (canonicalVector σ).longProd = 1 := (satisfiesRel_canonicalVector σ).2
 
@@ -759,6 +837,7 @@ vector `v : OrbifoldGeneratingVector G σ`. -/
 def lift {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : OrbifoldGeneratingVector G σ) (hv : v.SatisfiesRel) : OrbifoldSurfaceGroup σ →* G :=
   PresentedGroup.toGroup (freeGroupLift_relatorSet_eq_one hv)
+
 lemma lift_def {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : OrbifoldGeneratingVector G σ) (hv : v.SatisfiesRel) :
     lift v hv = PresentedGroup.toGroup (freeGroupLift_relatorSet_eq_one hv) := (rfl)
@@ -768,16 +847,19 @@ lemma lift_def {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     lift v hv ((canonicalVector σ).a i) = v.a i := by
   rw [lift_def, canonicalVector_a, PresentedGroup.toGroup.of]
   simp [OrbifoldGeneratingVector.evalGen_def]
+
 @[simp, grind =] theorem lift_canonicalVector_b {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : OrbifoldGeneratingVector G σ) (hv : v.SatisfiesRel) (i : Fin σ.genus) :
     lift v hv ((canonicalVector σ).b i) = v.b i := by
   rw [lift_def, canonicalVector_b, PresentedGroup.toGroup.of]
   simp [OrbifoldGeneratingVector.evalGen_def]
+
 @[simp, grind =] theorem lift_canonicalVector_c {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : OrbifoldGeneratingVector G σ) (hv : v.SatisfiesRel) (j : Fin σ.branchPeriods.length) :
     lift v hv ((canonicalVector σ).c j) = v.c j := by
   rw [lift_def, canonicalVector_c, PresentedGroup.toGroup.of]
   simp [OrbifoldGeneratingVector.evalGen_def]
+
 @[simp, grind =] theorem lift_canonicalVector_p {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : OrbifoldGeneratingVector G σ) (hv : v.SatisfiesRel) (k : Fin σ.numCusps) :
     lift v hv ((canonicalVector σ).p k) = v.p k := by
@@ -811,6 +893,7 @@ def homEquiv (G : Type*) [Group G] (σ : RiemannSurfaceSignature) :
 @[simp, grind =] lemma homEquiv_apply_coe {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (f : OrbifoldSurfaceGroup σ →* G) :
     ((homEquiv G σ f) : OrbifoldGeneratingVector G σ) = (canonicalVector σ).map f := (rfl)
+
 @[simp, grind =] lemma homEquiv_symm_apply {G : Type*} [Group G] {σ : RiemannSurfaceSignature}
     (v : { v : OrbifoldGeneratingVector G σ // v.SatisfiesRel }) :
     (homEquiv G σ).symm v = lift v.1 v.2 := (rfl)
@@ -999,26 +1082,31 @@ def equivPuncturedSurface {σ : RiemannSurfaceSignature} (h : σ.branchPeriods =
     equivPuncturedSurface h ((canonicalVector σ).a i) =
       PaperLib.PresentedGroup.PuncturedSurfaceGroup.aGen σ.genus σ.numCusps 0 i := by
   simp [equivPuncturedSurface]
+
 @[simp, grind =] lemma equivPuncturedSurface_b {σ : RiemannSurfaceSignature}
     (h : σ.branchPeriods = []) (i : Fin σ.genus) :
     equivPuncturedSurface h ((canonicalVector σ).b i) =
       PaperLib.PresentedGroup.PuncturedSurfaceGroup.bGen σ.genus σ.numCusps 0 i := by
   simp [equivPuncturedSurface]
+
 @[simp, grind =] lemma equivPuncturedSurface_p {σ : RiemannSurfaceSignature}
     (h : σ.branchPeriods = []) (k : Fin σ.numCusps) :
     equivPuncturedSurface h ((canonicalVector σ).p k) =
       PaperLib.PresentedGroup.PuncturedSurfaceGroup.sigmaGen σ.genus σ.numCusps 0 k := by
   simp [equivPuncturedSurface]
+
 @[simp, grind =] lemma equivPuncturedSurface_symm_aGen {σ : RiemannSurfaceSignature}
     (h : σ.branchPeriods = []) (i : Fin σ.genus) :
     (equivPuncturedSurface h).symm
       (PaperLib.PresentedGroup.PuncturedSurfaceGroup.aGen σ.genus σ.numCusps 0 i) =
         (canonicalVector σ).a i := by simp [equivPuncturedSurface]
+
 @[simp, grind =] lemma equivPuncturedSurface_symm_bGen {σ : RiemannSurfaceSignature}
     (h : σ.branchPeriods = []) (i : Fin σ.genus) :
     (equivPuncturedSurface h).symm
       (PaperLib.PresentedGroup.PuncturedSurfaceGroup.bGen σ.genus σ.numCusps 0 i) =
         (canonicalVector σ).b i := by simp [equivPuncturedSurface]
+
 @[simp, grind =] lemma equivPuncturedSurface_symm_sigmaGen {σ : RiemannSurfaceSignature}
     (h : σ.branchPeriods = []) (k : Fin σ.numCusps) :
     (equivPuncturedSurface h).symm
@@ -1122,6 +1210,7 @@ namespace RiemannSurfaceSignature
 
 /-- The Hurwitz orbifold signature $(0; [2, 3, 7]; 0)$. -/
 def hurwitz : RiemannSurfaceSignature := ⟨0, [2, 3, 7], 0⟩
+
 lemma hurwitz_def : hurwitz = ⟨0, [2, 3, 7], 0⟩ := (rfl)
 
 /-- Ordering proof for the Hurwitz signature. -/
@@ -1139,6 +1228,7 @@ theorem isHyperbolic_hurwitz : hurwitz.IsHyperbolic := by
 
 /-- Hyperbolic orbifold signature $(2; [2, 3]; 1)$ with one cusp. -/
 def genusTwoTwoThreeOne : RiemannSurfaceSignature := ⟨2, [2, 3], 1⟩
+
 lemma genusTwoTwoThreeOne_def : genusTwoTwoThreeOne = ⟨2, [2, 3], 1⟩ := (rfl)
 
 /-- Ordering proof for `(2; [2, 3]; 1)`. -/
@@ -1155,6 +1245,7 @@ theorem isHyperbolic_genusTwoTwoThreeOne : genusTwoTwoThreeOne.IsHyperbolic := b
 
 /-- The teardrop orbifold signature $(0; [3]; 0)$, which is not hyperbolic. -/
 def teardropThree : RiemannSurfaceSignature := ⟨0, [3], 0⟩
+
 lemma teardropThree_def : teardropThree = ⟨0, [3], 0⟩ := (rfl)
 
 /-- Ordering proof for the teardrop signature `(0; [3]; 0)`. -/

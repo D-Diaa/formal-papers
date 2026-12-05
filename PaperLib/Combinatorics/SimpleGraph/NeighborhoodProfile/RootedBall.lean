@@ -87,10 +87,13 @@ instance instFunLike (H₁ H₂ : RootedGraph) :
 
 @[ext] theorem ext {H₁ H₂ : RootedGraph} {e₁ e₂ : RootedIso H₁ H₂} (h : ∀ x, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toIso {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) (x : H₁.base.V) :
     e.toIso x = e x := rfl
+
 @[simp, grind =] theorem map_root {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) :
     e H₁.root = H₂.root := e.map_root'
+
 @[simp] theorem map_adj_iff {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) (x y : H₁.base.V) :
     H₂.base.graph.Adj (e x) (e y) ↔ H₁.base.graph.Adj x y := e.toIso.map_adj_iff
 
@@ -108,10 +111,13 @@ instance instFunLike (H₁ H₂ : RootedGraph) :
 
 @[simp, grind =] theorem symm_apply_apply {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂)
     (x : H₁.base.V) : e.symm (e x) = x := e.toIso.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂)
     (y : H₂.base.V) : e (e.symm y) = y := e.toIso.apply_symm_apply y
+
 @[grind =] theorem symm_map_root {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) :
     e.symm H₂.root = H₁.root := e.symm.map_root
+
 @[simp] theorem symm_symm {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) :
     e.symm.symm = e := ext fun _ ↦ rfl
 
@@ -125,8 +131,10 @@ instance instFunLike (H₁ H₂ : RootedGraph) :
 
 @[simp, grind =] theorem trans_apply {H₁ H₂ H₃ : RootedGraph} (e₁ : RootedIso H₁ H₂)
     (e₂ : RootedIso H₂ H₃) (x : H₁.base.V) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp] theorem refl_trans {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) :
     (refl H₁).trans e = e := ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) :
     e.trans (refl H₂) = e := ext fun _ ↦ rfl
 
@@ -139,24 +147,32 @@ isomorphism `RootedIso H₁ H₂`. -/
 @[expose] def IsIso (H₁ H₂ : RootedGraph) : Prop := Nonempty (RootedIso H₁ H₂)
 
 theorem isIso_def (H₁ H₂ : RootedGraph) : H₁.IsIso H₂ = Nonempty (RootedIso H₁ H₂) := rfl
+
 @[simp, grind =] theorem isIso_iff {H₁ H₂ : RootedGraph} :
     H₁.IsIso H₂ ↔ Nonempty (RootedIso H₁ H₂) := Iff.rfl
+
 /-- Lift an explicit rooted graph isomorphism to `RootedGraph.IsIso`. -/
 theorem IsIso.of_iso {H₁ H₂ : RootedGraph} (e : RootedIso H₁ H₂) : H₁.IsIso H₂ := ⟨e⟩
+
 /-- Reflexivity of `PaperLib.SimpleGraph.RootedGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (H : RootedGraph) : H.IsIso H := ⟨RootedIso.refl H⟩
+
 /-- Symmetry of `PaperLib.SimpleGraph.RootedGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {H₁ H₂ : RootedGraph} (h : H₁.IsIso H₂) : H₂.IsIso H₁ :=
   h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `PaperLib.SimpleGraph.RootedGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {H₁ H₂ H₃ : RootedGraph} (h₁ : H₁.IsIso H₂) (h₂ : H₂.IsIso H₃) :
     H₁.IsIso H₃ := h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
+
 /-- `PaperLib.SimpleGraph.RootedGraph.IsIso` is an equivalence relation on `RootedGraph`. -/
 theorem IsIso.equivalence : Equivalence IsIso :=
   ⟨IsIso.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Rooted isomorphism implies isomorphism of the underlying finite graphs. -/
 theorem IsIso.base_isIso {H₁ H₂ : RootedGraph} (h : H₁.IsIso H₂) : H₁.base.IsIso H₂.base :=
   h.elim fun e ↦ FiniteGraph.IsIso.of_iso e.toIso
+
 /-- Isomorphic rooted finite graphs have equal vertex counts. -/
 theorem IsIso.card_eq {H₁ H₂ : RootedGraph} (h : H₁.IsIso H₂) : H₁.base.card = H₂.base.card :=
   h.base_isIso.card_eq
@@ -165,6 +181,7 @@ theorem IsIso.card_eq {H₁ H₂ : RootedGraph} (h : H₁.IsIso H₂) : H₁.bas
 @[expose] def isoSetoid : Setoid RootedGraph := ⟨IsIso, IsIso.equivalence⟩
 
 theorem isoSetoid_def : isoSetoid = ⟨IsIso, IsIso.equivalence⟩ := rfl
+
 @[simp, grind =] theorem isoSetoid_r_iff {H₁ H₂ : RootedGraph} :
     isoSetoid.r H₁ H₂ ↔ H₁.IsIso H₂ := Iff.rfl
 
@@ -214,18 +231,23 @@ namespace RootedGraphClass
 @[expose] def mk (H : RootedGraph) : RootedGraphClass := Quotient.mk RootedGraph.isoSetoid H
 
 theorem mk_def (H : RootedGraph) : mk H = Quotient.mk RootedGraph.isoSetoid H := rfl
+
 theorem mk_eq_iff {H₁ H₂ : RootedGraph} : mk H₁ = mk H₂ ↔ H₁.IsIso H₂ :=
   Quotient.eq (r := RootedGraph.isoSetoid)
+
 /-- Induction principle for `PaperLib.SimpleGraph.RootedGraphClass`. -/
 theorem ind {p : RootedGraphClass → Prop} (h : ∀ H : RootedGraph, p (mk H))
     (q : RootedGraphClass) : p q := Quotient.ind h q
+
 /-- Lift a rooted-isomorphism-invariant function from `RootedGraph` to `RootedGraphClass`. -/
 @[expose] def lift {α : Sort*} (f : RootedGraph → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) :
     RootedGraphClass → α := Quotient.lift f hf
+
 @[simp, grind =] theorem lift_mk {α : Sort*} (f : RootedGraph → α)
     (hf : ∀ H₁ H₂, H₁.IsIso H₂ → f H₁ = f H₂) (H : RootedGraph) :
     lift f hf (mk H) = f H := rfl
+
 /-- Every rooted isomorphism class has a representative `RootedGraph`. -/
 theorem exists_rep (q : RootedGraphClass) : ∃ H : RootedGraph, mk H = q := Quotient.exists_rep q
 
@@ -249,11 +271,14 @@ theorem rootedBall_def (G : FiniteGraph) (r : ℕ) (x : G.V) :
       ⟨⟨(G.graph.closedBallFinset x r : Set G.V),
         G.graph.induce (G.graph.closedBallFinset x r : Set G.V)⟩,
         ⟨x, G.graph.self_mem_closedBallFinset x r⟩⟩ := rfl
+
 @[simp↓] theorem rootedBall_root (G : FiniteGraph) (r : ℕ) (x : G.V) :
     ((G.rootedBall r x).root : G.V) = x := rfl
+
 @[simp↓, grind =] theorem rootedBall_adj (G : FiniteGraph) (r : ℕ) (x : G.V)
     (u v : (G.rootedBall r x).base.V) :
     (G.rootedBall r x).base.graph.Adj u v ↔ G.graph.Adj u.1 v.1 := Iff.rfl
+
 theorem rootedBall_card_eq (G : FiniteGraph) (r : ℕ) (x : G.V) :
     (G.rootedBall r x).base.card = (G.graph.closedBallFinset x r).card := by
   rw [FiniteGraph.card_def]
@@ -266,6 +291,7 @@ theorem rootedBall_card_eq (G : FiniteGraph) (r : ℕ) (x : G.V) :
 
 theorem rootedBallClass_def (G : FiniteGraph) (r : ℕ) (x : G.V) :
     G.rootedBallClass r x = RootedGraphClass.mk (G.rootedBall r x) := rfl
+
 theorem rootedBallClass_eq_iff {G₁ G₂ : FiniteGraph} {r₁ r₂ : ℕ} {x₁ : G₁.V} {x₂ : G₂.V} :
     G₁.rootedBallClass r₁ x₁ = G₂.rootedBallClass r₂ x₂ ↔
       (G₁.rootedBall r₁ x₁).IsIso (G₂.rootedBall r₂ x₂) := RootedGraphClass.mk_eq_iff
@@ -285,9 +311,11 @@ closed `r`-balls around `x` and `e x`. -/
 @[simp↓, grind =] theorem rootedBallIsoOfIso_apply {G₁ G₂ : FiniteGraph} (e : G₁.graph ≃g G₂.graph)
     (r : ℕ) (x : G₁.V) (v : (G₁.rootedBall r x).base.V) :
     ((rootedBallIsoOfIso e r x v) : G₂.V) = e v.1 := rfl
+
 @[simp↓, grind =] theorem rootedBallIsoOfIso_symm_apply {G₁ G₂ : FiniteGraph}
     (e : G₁.graph ≃g G₂.graph) (r : ℕ) (x : G₁.V) (w : (G₂.rootedBall r (e x)).base.V) :
     (((rootedBallIsoOfIso e r x).symm w) : G₁.V) = e.symm w.1 := rfl
+
 /-- Graph isomorphisms preserve rooted `r`-ball isomorphism classes. -/
 theorem rootedBallClass_eq_of_iso {G₁ G₂ : FiniteGraph} (e : G₁.graph ≃g G₂.graph)
     (r : ℕ) (x : G₁.V) : G₁.rootedBallClass r x = G₂.rootedBallClass r (e x) :=
@@ -306,6 +334,7 @@ between the closed `r`-balls around `x` and `f x`. -/
     (f : G₁.graph ↪g G₂.graph) (hclosed : ∀ u v, G₂.graph.Adj (f u) v → ∃ w, f w = v)
     (r : ℕ) (x : G₁.V) (v : (G₁.rootedBall r x).base.V) :
     ((rootedBallIsoOfAdjClosed f hclosed r x v) : G₂.V) = f v.1 := rfl
+
 /-- Adjacency-closed graph embeddings preserve rooted `r`-ball isomorphism classes. -/
 theorem rootedBallClass_eq_of_adj_closed {G₁ G₂ : FiniteGraph} (f : G₁.graph ↪g G₂.graph)
     (hclosed : ∀ u v, G₂.graph.Adj (f u) v → ∃ w, f w = v) (r : ℕ) (x : G₁.V) :
@@ -389,9 +418,11 @@ graphs. -/
 
 theorem rootedBallFamily_def (ℱ : Set FiniteGraph) (r : ℕ) :
     rootedBallFamily ℱ r = {H | ∃ G ∈ ℱ, ∃ x : G.V, G.rootedBallClass r x = H} := rfl
+
 @[grind =] theorem mem_rootedBallFamily_iff {ℱ : Set FiniteGraph} {r : ℕ}
     {H : RootedGraphClass} :
     H ∈ rootedBallFamily ℱ r ↔ ∃ G ∈ ℱ, ∃ x : G.V, G.rootedBallClass r x = H := Iff.rfl
+
 /-- `PaperLib.SimpleGraph.rootedBallFamily` is monotone in the graph family. -/
 theorem rootedBallFamily_mono {ℱ₁ ℱ₂ : Set FiniteGraph} (h : ℱ₁ ⊆ ℱ₂) (r : ℕ) :
     rootedBallFamily ℱ₁ r ⊆ rootedBallFamily ℱ₂ r := fun _ ⟨G, hG, x, hx⟩ ↦ ⟨G, h hG, x, hx⟩

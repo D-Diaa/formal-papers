@@ -406,19 +406,23 @@ private lemma norm_residue_prod_pow_adicOfIrreducible {F : Type*} [Field F]
 private noncomputable def polyEvalWeight {F : Type*} [Field F] (S : Finset F[X])
     (e' : F[X] → ℕ) (χ : MulChar F ℂ) (h : F[X]) : ℂ :=
   χ (∏ P ∈ S, resultantFactor P h ^ e' P)
+
 private lemma polyEvalWeight_one {F : Type*} [Field F] (S : Finset F[X]) (e' : F[X] → ℕ)
     (χ : MulChar F ℂ) : polyEvalWeight S e' χ 1 = 1 := by
   simp [polyEvalWeight, resultantFactor_one]
+
 private lemma polyEvalWeight_mul_of_monic {F : Type*} [Field F] (S : Finset F[X])
     (e' : F[X] → ℕ) (χ : MulChar F ℂ) {h₁ h₂ : F[X]} (hm₁ : h₁.Monic) (hm₂ : h₂.Monic) :
     polyEvalWeight S e' χ (h₁ * h₂) = polyEvalWeight S e' χ h₁ * polyEvalWeight S e' χ h₂ := by
   simp only [polyEvalWeight, resultantFactor_mul_of_monic _ hm₁ hm₂, mul_pow,
     Finset.prod_mul_distrib, map_mul]
+
 private lemma polyEvalWeight_X_sub_C {F : Type*} [Field F] {S : Finset F[X]}
     (hS_mon : ∀ P ∈ S, P.Monic) (e' : F[X] → ℕ) (χ : MulChar F ℂ) (c : F) :
     polyEvalWeight S e' χ (X - C c) = χ ((∏ P ∈ S, P ^ e' P).eval c) := by
   rw [polyEvalWeight, eval_prod]; congr 1
   exact Finset.prod_congr rfl fun P hP ↦ by rw [eval_pow, resultantFactor_X_sub_C (hS_mon P hP)]
+
 private lemma polyEvalWeight_eq_zero_of_mem {F : Type*} [Field F] {S : Finset F[X]}
     (hS_mon : ∀ P ∈ S, P.Monic) (hS_irr : ∀ P ∈ S, Irreducible P) {e' : F[X] → ℕ}
     (he'_pos : ∀ P ∈ S, 1 ≤ e' P) (χ : MulChar F ℂ) {q : F[X]} (hq : q ∈ S) :
@@ -426,6 +430,7 @@ private lemma polyEvalWeight_eq_zero_of_mem {F : Type*} [Field F] {S : Finset F[
   rw [polyEvalWeight, Finset.prod_eq_zero hq, χ.map_zero]
   rw [resultantFactor_self_of_irreducible (hS_mon q hq) (hS_irr q hq),
     zero_pow (by have := he'_pos q hq; omega)]
+
 private lemma prod_resultantFactor_ne_zero_of_notMem {F : Type*} [Field F] {S : Finset F[X]}
     (hS_mon : ∀ P ∈ S, P.Monic) (hS_irr : ∀ P ∈ S, Irreducible P) (e' : F[X] → ℕ)
     {q : F[X]} (hqm : q.Monic) (hqi : Irreducible q) (hqnot : q ∉ S) :
@@ -437,6 +442,7 @@ private lemma prod_resultantFactor_ne_zero_of_notMem {F : Type*} [Field F] {S : 
     AdjoinRoot.mk_eq_zero]
   exact fun hdvd ↦ hqnot (eq_of_monic_of_associated hqm (hS_mon P hP)
     (hqi.associated_of_dvd (hS_irr P hP) hdvd) ▸ hP)
+
 private lemma coeff_one_monicLSeries_polyEvalWeight {F : Type*} [Field F] [Fintype F]
     {S : Finset F[X]} (hS_mon : ∀ P ∈ S, P.Monic) (e' : F[X] → ℕ) (χ : MulChar F ℂ) :
     PowerSeries.coeff 1 (ExponentialSum.monicLSeries (polyEvalWeight S e' χ)) =
@@ -444,6 +450,7 @@ private lemma coeff_one_monicLSeries_polyEvalWeight {F : Type*} [Field F] [Finty
   rw [ExponentialSum.coeff_monicLSeries, ExponentialSum.monicPolys_one,
     Finset.sum_image fun _ _ _ _ h ↦ by simpa using congrArg (fun g : F[X] ↦ g.coeff 0) h]
   exact Finset.sum_congr rfl fun c _ ↦ polyEvalWeight_X_sub_C hS_mon e' χ c
+
 private noncomputable def lowPoly {F : Type*} [Field F] (d : ℕ) (c : Fin d → F) : F[X] :=
   ∑ i : Fin d, C (c i) * X ^ (i : ℕ)
 
@@ -600,6 +607,7 @@ private noncomputable def polyEvalLPoly {F : Type*} [Field F] [Fintype F]
     (S : Finset F[X]) (e' : F[X] → ℕ) (χ : MulChar F ℂ) (degBound : ℕ) : ℂ[X] :=
   ∑ i ∈ range (degBound + 1),
     monomial i (PowerSeries.coeff i (ExponentialSum.monicLSeries (polyEvalWeight S e' χ)))
+
 private lemma coeff_polyEvalLPoly {F : Type*} [Field F] [Fintype F]
     (S : Finset F[X]) (e' : F[X] → ℕ) (χ : MulChar F ℂ) (degBound k : ℕ) :
     (polyEvalLPoly S e' χ degBound).coeff k =
@@ -607,15 +615,18 @@ private lemma coeff_polyEvalLPoly {F : Type*} [Field F] [Fintype F]
         PowerSeries.coeff k (ExponentialSum.monicLSeries (polyEvalWeight S e' χ)) else 0 := by
   simp only [polyEvalLPoly, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range,
     Nat.lt_succ_iff]
+
 private lemma coeff_zero_polyEvalLPoly {F : Type*} [Field F] [Fintype F]
     (S : Finset F[X]) (e' : F[X] → ℕ) (χ : MulChar F ℂ) (degBound : ℕ) :
     (polyEvalLPoly S e' χ degBound).coeff 0 = 1 := by
   rw [coeff_polyEvalLPoly, ite_eq_left (Nat.zero_le _), ExponentialSum.coeff_zero_monicLSeries,
     polyEvalWeight_one]
+
 private lemma natDegree_polyEvalLPoly_le {F : Type*} [Field F] [Fintype F]
     (S : Finset F[X]) (e' : F[X] → ℕ) (χ : MulChar F ℂ) (degBound : ℕ) :
     (polyEvalLPoly S e' χ degBound).natDegree ≤ degBound :=
   natDegree_le_iff_coeff_eq_zero.mpr fun _ hk ↦ by rw [coeff_polyEvalLPoly]; simp [not_le.mpr hk]
+
 private lemma coe_polyEvalLPoly_eq {F : Type*} [Field F] [Fintype F]
     {S : Finset F[X]} (hS_mon : ∀ P ∈ S, P.Monic) (hS_irr : ∀ P ∈ S, Irreducible P)
     {e' : F[X] → ℕ} (he'_pos : ∀ P ∈ S, 1 ≤ e' P) {χ : MulChar F ℂ}
@@ -639,6 +650,7 @@ section WeilBoundProof
 private noncomputable def polyBadPlacesFinset {F : Type*} [Field F] {S : Finset F[X]}
     (hS_irr : ∀ P ∈ S, Irreducible P) : Finset (Place F (RatFunc F)) :=
   insert (Place.infty F) (S.attach.image fun P ↦ Place.adicOfIrreducible (hS_irr P.1 P.2))
+
 private lemma adicOfIrreducible_mem_polyBadPlacesFinset_iff {F : Type*} [Field F]
     {S : Finset F[X]} (hS_mon : ∀ P ∈ S, P.Monic) (hS_irr : ∀ P ∈ S, Irreducible P)
     {q : F[X]} (hqm : q.Monic) (hqi : Irreducible q) :
@@ -649,9 +661,11 @@ private lemma adicOfIrreducible_mem_polyBadPlacesFinset_iff {F : Type*} [Field F
   · exact absurd hinf (Place.adicOfIrreducible_ne_infty hqi)
   · exact eq_of_monic_of_associated (hS_mon P hP) hqm
       ((Place.adicOfIrreducible_eq_adicOfIrreducible_iff (hS_irr P hP) hqi).mp heq) ▸ hP
+
 private noncomputable def ratFuncPlaceToPoly {F : Type*} [Field F] (P : Place F (RatFunc F)) :
     F[X] :=
   match (Place.ratFuncEquivMonicIrreducible F).symm P with | none => 0 | some q => q.1
+
 private lemma exists_monic_irreducible_of_notMem_bad {F : Type*} [Field F] {S : Finset F[X]}
     (hS_irr : ∀ P ∈ S, Irreducible P) {P : Place F (RatFunc F)}
     (hP : P ∉ polyBadPlacesFinset hS_irr) :

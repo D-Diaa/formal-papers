@@ -36,27 +36,38 @@ namespace CamassaHolm
 
 /-- The whole-line Green's kernel `g(x) = exp (-|x|) / 2` for `(1 - ∂ₓ²)⁻¹` on `ℝ`. -/
 def helmholtzGreen (x : ℝ) : ℝ := Real.exp (-|x|) / 2
+
 theorem helmholtzGreen_def (x : ℝ) : helmholtzGreen x = Real.exp (-|x|) / 2 := by rfl
+
 @[simp] theorem helmholtzGreen_zero : helmholtzGreen 0 = 1 / 2 := by simp [helmholtzGreen_def]
+
 @[simp] theorem helmholtzGreen_neg (x : ℝ) : helmholtzGreen (-x) = helmholtzGreen x := by
   simp [helmholtzGreen_def]
+
 theorem helmholtzGreen_pos (x : ℝ) : 0 < helmholtzGreen x := by
   rw [helmholtzGreen_def]; positivity
+
 theorem helmholtzGreen_nonneg (x : ℝ) : 0 ≤ helmholtzGreen x := (helmholtzGreen_pos x).le
+
 theorem helmholtzGreen_le_half (x : ℝ) : helmholtzGreen x ≤ 1 / 2 := by
   rw [helmholtzGreen_def]; linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr (abs_nonneg x))]
+
 theorem continuous_helmholtzGreen : Continuous helmholtzGreen := by
   rw [funext helmholtzGreen_def]; fun_prop
+
 theorem integrable_helmholtzGreen : Integrable helmholtzGreen volume :=
   ((TauCeti.integrable_exp_neg_mul_abs one_pos).div_const 2).congr
     (.of_forall fun x ↦ by simp [helmholtzGreen_def])
+
 theorem integral_helmholtzGreen : ∫ x : ℝ, helmholtzGreen x = 1 := by
   have heq : (∫ x : ℝ, helmholtzGreen x) = (∫ x : ℝ, Real.exp (-(1 * |x|))) / 2 := by
     rw [← integral_div]; exact integral_congr_ae (.of_forall fun x ↦ by simp [helmholtzGreen_def])
   rw [heq, TauCeti.integral_exp_neg_mul_abs one_pos]; norm_num
+
 theorem integral_abs_helmholtzGreen : ∫ x : ℝ, |helmholtzGreen x| = 1 := by
   rw [integral_congr_ae (.of_forall fun x ↦ abs_of_nonneg (helmholtzGreen_nonneg x)),
     integral_helmholtzGreen]
+
 theorem helmholtzGreen_sub_eq_lineHelmholtzKernel (x y : ℝ) :
     helmholtzGreen (x - y) = FractionalEvolution.lineHelmholtzKernel 1 x y := by
   rw [helmholtzGreen_def, FractionalEvolution.lineHelmholtzKernel_def, Real.sqrt_one,
@@ -64,24 +75,31 @@ theorem helmholtzGreen_sub_eq_lineHelmholtzKernel (x y : ℝ) :
 
 /-- Spatial derivative kernel `∂ₓg(x) = -sgn(x) * exp (-|x|) / 2` of `helmholtzGreen`. -/
 def helmholtzDerivKernel (x : ℝ) : ℝ := -(Real.sign x) * Real.exp (-|x|) / 2
+
 theorem helmholtzDerivKernel_def (x : ℝ) :
     helmholtzDerivKernel x = -(Real.sign x) * Real.exp (-|x|) / 2 := by rfl
+
 @[simp] theorem helmholtzDerivKernel_zero : helmholtzDerivKernel 0 = 0 := by
   simp [helmholtzDerivKernel_def]
+
 @[simp] theorem helmholtzDerivKernel_neg (x : ℝ) :
     helmholtzDerivKernel (-x) = -helmholtzDerivKernel x := by
   rw [helmholtzDerivKernel_def, helmholtzDerivKernel_def, Real.sign_neg, abs_neg]; ring
+
 theorem helmholtzDerivKernel_of_pos {x : ℝ} (hx : 0 < x) :
     helmholtzDerivKernel x = -Real.exp (-x) / 2 := by
   rw [helmholtzDerivKernel_def, Real.sign_of_pos hx, abs_of_pos hx]; ring
+
 theorem helmholtzDerivKernel_of_neg {x : ℝ} (hx : x < 0) :
     helmholtzDerivKernel x = Real.exp x / 2 := by
   rw [helmholtzDerivKernel_def, Real.sign_of_neg hx, abs_of_neg hx]; simp only [neg_neg]; ring
+
 theorem abs_helmholtzDerivKernel_eq_helmholtzGreen {x : ℝ} (hx : x ≠ 0) :
     |helmholtzDerivKernel x| = helmholtzGreen x := by
   rw [helmholtzDerivKernel_def, helmholtzGreen_def]
   rcases Real.sign_apply_eq_of_ne_zero x hx with hs | hs <;>
     · rw [hs, abs_div, abs_mul]; simp [abs_of_pos (Real.exp_pos _)]
+
 theorem abs_helmholtzDerivKernel_le_helmholtzGreen (x : ℝ) :
     |helmholtzDerivKernel x| ≤ helmholtzGreen x := by
   rcases eq_or_ne x 0 with rfl | hx; · simp
@@ -90,29 +108,37 @@ theorem abs_helmholtzDerivKernel_le_helmholtzGreen (x : ℝ) :
 private lemma measurable_real_sign : Measurable Real.sign := by
   unfold Real.sign; exact Measurable.ite measurableSet_Iio measurable_const
     (Measurable.ite measurableSet_Ioi measurable_const measurable_const)
+
 private lemma measurable_helmholtzDerivKernel : Measurable helmholtzDerivKernel := by
   rw [funext helmholtzDerivKernel_def]
   exact (measurable_real_sign.neg.mul
     (Real.continuous_exp.comp continuous_abs.neg).measurable).div_const 2
+
 private lemma ae_ne_zero_real : ∀ᵐ x : ℝ ∂volume, x ≠ 0 := by rw [ae_iff]; simp
+
 theorem integrable_helmholtzDerivKernel : Integrable helmholtzDerivKernel volume :=
   integrable_helmholtzGreen.mono' measurable_helmholtzDerivKernel.aestronglyMeasurable
     (.of_forall fun x ↦ by
       rw [Real.norm_eq_abs]; exact abs_helmholtzDerivKernel_le_helmholtzGreen x)
+
 theorem integral_helmholtzDerivKernel : ∫ x : ℝ, helmholtzDerivKernel x = 0 := by
   have hodd : ∫ x : ℝ, helmholtzDerivKernel (-x) = -(∫ x : ℝ, helmholtzDerivKernel x) := by
     simp_rw [helmholtzDerivKernel_neg, integral_neg]
   rw [integral_neg_eq_self helmholtzDerivKernel volume] at hodd; linarith
+
 theorem integral_abs_helmholtzDerivKernel : ∫ x : ℝ, |helmholtzDerivKernel x| = 1 := by
   rw [integral_congr_ae (ae_ne_zero_real.mono fun _ hx ↦
     abs_helmholtzDerivKernel_eq_helmholtzGreen hx), integral_helmholtzGreen]
 
 /-- The 1D Helmholtz resolvent operator `Λ⁻² f(x) = ∫ y, helmholtzGreen (x - y) * f y`. -/
 def helmholtzInv (f : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y : ℝ, helmholtzGreen (x - y) * f y
+
 theorem helmholtzInv_def (f : ℝ → ℝ) (x : ℝ) :
     helmholtzInv f x = ∫ y : ℝ, helmholtzGreen (x - y) * f y := by rfl
+
 @[simp] theorem helmholtzInv_zero (x : ℝ) : helmholtzInv (fun _ ↦ 0) x = 0 := by
   simp [helmholtzInv_def]
+
 theorem helmholtzInv_eq_lineHelmholtzResolvent (f : ℝ → ℝ) (x : ℝ) :
     helmholtzInv f x = FractionalEvolution.lineHelmholtzResolvent 1 f x := by
   rw [helmholtzInv_def, FractionalEvolution.lineHelmholtzResolvent_def]
@@ -121,8 +147,10 @@ theorem helmholtzInv_eq_lineHelmholtzResolvent (f : ℝ → ℝ) (x : ℝ) :
 
 /-- Differentiated 1D Helmholtz resolvent `∂ₓΛ⁻² f(x)` via `helmholtzDerivKernel`. -/
 def helmholtzDerivInv (f : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y : ℝ, helmholtzDerivKernel (x - y) * f y
+
 theorem helmholtzDerivInv_def (f : ℝ → ℝ) (x : ℝ) :
     helmholtzDerivInv f x = ∫ y : ℝ, helmholtzDerivKernel (x - y) * f y := by rfl
+
 @[simp] theorem helmholtzDerivInv_zero (x : ℝ) : helmholtzDerivInv (fun _ ↦ 0) x = 0 := by
   simp [helmholtzDerivInv_def]
 
@@ -134,6 +162,7 @@ private lemma integrable_kernel_mul_l1 {K f : ℝ → ℝ} (hKm : AEStronglyMeas
     hf.aestronglyMeasurable) (.of_forall fun y ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right ((hKb _).trans (helmholtzGreen_le_half _)) (abs_nonneg _)
+
 private lemma integrable_kernel_mul_bdd {K f : ℝ → ℝ} (hKm : AEStronglyMeasurable K volume)
     (hKb : ∀ z, |K z| ≤ helmholtzGreen z) {M : ℝ} (hfm : AEStronglyMeasurable f volume)
     (hfb : ∀ y, |f y| ≤ M) (x : ℝ) : Integrable (fun y : ℝ ↦ K (x - y) * f y) volume := by
@@ -143,9 +172,11 @@ private lemma integrable_kernel_mul_bdd {K f : ℝ → ℝ} (hKm : AEStronglyMea
     (.of_forall fun y ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul]
   exact mul_le_mul (hKb _) (hfb y) (abs_nonneg _) (helmholtzGreen_nonneg _)
+
 private lemma kernel_conv_smul (K : ℝ → ℝ) (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     (∫ y : ℝ, K (x - y) * (c * f y)) = c * ∫ y : ℝ, K (x - y) * f y := by
   rw [← integral_const_mul]; exact integral_congr_ae (.of_forall fun y ↦ by ring)
+
 private lemma kernel_conv_comp_sub (K f : ℝ → ℝ) (a x : ℝ) :
     (∫ y : ℝ, K (x - y) * f (y - a)) = ∫ y : ℝ, K (x - a - y) * f y := by
   rw [← integral_sub_right_eq_self (fun z : ℝ ↦ K (x - a - z) * f z) a]
@@ -155,14 +186,17 @@ private lemma kernel_conv_comp_sub (K f : ℝ → ℝ) (a x : ℝ) :
 theorem helmholtzInv_smul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     helmholtzInv (fun y ↦ c * f y) x = c * helmholtzInv f x := by
   rw [helmholtzInv_def, helmholtzInv_def]; exact kernel_conv_smul helmholtzGreen c f x
+
 theorem helmholtzInv_neg (f : ℝ → ℝ) (x : ℝ) :
     helmholtzInv (fun y ↦ -f y) x = -helmholtzInv f x := by simpa using helmholtzInv_smul (-1) f x
+
 theorem helmholtzInv_comp_neg (f : ℝ → ℝ) (x : ℝ) :
     helmholtzInv (fun y ↦ f (-y)) x = helmholtzInv f (-x) := by
   rw [helmholtzInv_def,
     ← integral_neg_eq_self (fun y : ℝ ↦ helmholtzGreen (x - y) * f (-y)) volume, helmholtzInv_def]
   exact integral_congr_ae (.of_forall fun y ↦ by
     dsimp only; rw [neg_neg, show x - -y = -((-x) - y) by ring, helmholtzGreen_neg])
+
 theorem helmholtzInv_comp_sub (f : ℝ → ℝ) (a x : ℝ) :
     helmholtzInv (fun y ↦ f (y - a)) x = helmholtzInv f (x - a) := by
   rw [helmholtzInv_def, helmholtzInv_def]; exact kernel_conv_comp_sub helmholtzGreen f a x
@@ -171,9 +205,11 @@ theorem helmholtzDerivInv_smul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     helmholtzDerivInv (fun y ↦ c * f y) x = c * helmholtzDerivInv f x := by
   rw [helmholtzDerivInv_def, helmholtzDerivInv_def]
   exact kernel_conv_smul helmholtzDerivKernel c f x
+
 theorem helmholtzDerivInv_neg (f : ℝ → ℝ) (x : ℝ) :
     helmholtzDerivInv (fun y ↦ -f y) x = -helmholtzDerivInv f x := by
   simpa using helmholtzDerivInv_smul (-1) f x
+
 theorem helmholtzDerivInv_comp_neg (f : ℝ → ℝ) (x : ℝ) :
     helmholtzDerivInv (fun y ↦ f (-y)) x = -helmholtzDerivInv f (-x) := by
   rw [helmholtzDerivInv_def,
@@ -182,6 +218,7 @@ theorem helmholtzDerivInv_comp_neg (f : ℝ → ℝ) (x : ℝ) :
   exact integral_congr_ae (.of_forall fun y ↦ by
     dsimp only
     rw [neg_neg, show x - -y = -((-x) - y) by ring, helmholtzDerivKernel_neg, neg_mul])
+
 theorem helmholtzDerivInv_comp_sub (f : ℝ → ℝ) (a x : ℝ) :
     helmholtzDerivInv (fun y ↦ f (y - a)) x = helmholtzDerivInv f (x - a) := by
   rw [helmholtzDerivInv_def, helmholtzDerivInv_def]
@@ -191,15 +228,18 @@ theorem integrable_helmholtzGreen_mul {f : ℝ → ℝ} (hf : Integrable f volum
     Integrable (fun y : ℝ ↦ helmholtzGreen (x - y) * f y) volume :=
   integrable_kernel_mul_l1 continuous_helmholtzGreen.aestronglyMeasurable
     (fun z ↦ (abs_of_nonneg (helmholtzGreen_nonneg z)).le) hf x
+
 theorem integrable_helmholtzDerivKernel_mul {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     Integrable (fun y : ℝ ↦ helmholtzDerivKernel (x - y) * f y) volume :=
   integrable_kernel_mul_l1 measurable_helmholtzDerivKernel.aestronglyMeasurable
     abs_helmholtzDerivKernel_le_helmholtzGreen hf x
+
 theorem integrable_helmholtzGreen_mul_of_bdd {M : ℝ} {f : ℝ → ℝ}
     (hf_meas : AEStronglyMeasurable f volume) (hf_bdd : ∀ y, |f y| ≤ M) (x : ℝ) :
     Integrable (fun y : ℝ ↦ helmholtzGreen (x - y) * f y) volume :=
   integrable_kernel_mul_bdd continuous_helmholtzGreen.aestronglyMeasurable
     (fun z ↦ (abs_of_nonneg (helmholtzGreen_nonneg z)).le) hf_meas hf_bdd x
+
 theorem integrable_helmholtzDerivKernel_mul_of_bdd {M : ℝ} {f : ℝ → ℝ}
     (hf_meas : AEStronglyMeasurable f volume) (hf_bdd : ∀ y, |f y| ≤ M) (x : ℝ) :
     Integrable (fun y : ℝ ↦ helmholtzDerivKernel (x - y) * f y) volume :=
@@ -212,21 +252,25 @@ private lemma kernel_conv_add {K f g : ℝ → ℝ} (x : ℝ)
     (∫ y : ℝ, K (x - y) * (f y + g y)) =
       (∫ y : ℝ, K (x - y) * f y) + ∫ y : ℝ, K (x - y) * g y := by
   rw [← integral_add hf hg]; exact integral_congr_ae (.of_forall fun y ↦ mul_add _ _ _)
+
 theorem helmholtzInv_add {f g : ℝ → ℝ} (hf : Integrable f volume) (hg : Integrable g volume)
     (x : ℝ) : helmholtzInv (fun y ↦ f y + g y) x = helmholtzInv f x + helmholtzInv g x := by
   rw [helmholtzInv_def, helmholtzInv_def, helmholtzInv_def]
   exact kernel_conv_add x (integrable_helmholtzGreen_mul hf x)
     (integrable_helmholtzGreen_mul hg x)
+
 theorem helmholtzInv_sub {f g : ℝ → ℝ} (hf : Integrable f volume) (hg : Integrable g volume)
     (x : ℝ) : helmholtzInv (fun y ↦ f y - g y) x = helmholtzInv f x - helmholtzInv g x := by
   simpa only [sub_eq_add_neg, helmholtzInv_neg] using
     helmholtzInv_add (g := fun y ↦ -g y) hf hg.neg x
+
 theorem helmholtzDerivInv_add {f g : ℝ → ℝ} (hf : Integrable f volume) (hg : Integrable g volume)
     (x : ℝ) :
     helmholtzDerivInv (fun y ↦ f y + g y) x = helmholtzDerivInv f x + helmholtzDerivInv g x := by
   rw [helmholtzDerivInv_def, helmholtzDerivInv_def, helmholtzDerivInv_def]
   exact kernel_conv_add x (integrable_helmholtzDerivKernel_mul hf x)
     (integrable_helmholtzDerivKernel_mul hg x)
+
 theorem helmholtzDerivInv_sub {f g : ℝ → ℝ} (hf : Integrable f volume) (hg : Integrable g volume)
     (x : ℝ) :
     helmholtzDerivInv (fun y ↦ f y - g y) x = helmholtzDerivInv f x - helmholtzDerivInv g x := by
@@ -240,6 +284,7 @@ theorem integrableOn_exp_mul_Iic {f : ℝ → ℝ} (hf : Integrable f volume) (x
     (ae_restrict_of_forall_mem measurableSet_Iic fun y hy ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos y), Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hy) (abs_nonneg _)
+
 theorem integrableOn_exp_neg_mul_Ici {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     IntegrableOn (fun y : ℝ ↦ Real.exp (-y) * f y) (Ici x) volume := by
   refine (hf.norm.const_mul (Real.exp (-x))).integrableOn.mono'
@@ -248,6 +293,7 @@ theorem integrableOn_exp_neg_mul_Ici {f : ℝ → ℝ} (hf : Integrable f volume
     (ae_restrict_of_forall_mem measurableSet_Ici fun y (hy : x ≤ y) ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos (-y)), Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (neg_le_neg hy)) (abs_nonneg _)
+
 theorem integrableOn_exp_neg_mul_Ioi {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     IntegrableOn (fun y : ℝ ↦ Real.exp (-y) * f y) (Ioi x) volume :=
   (integrableOn_exp_neg_mul_Ici hf x).mono_set Ioi_subset_Ici_self
@@ -266,10 +312,12 @@ theorem helmholtzInv_eq_split {f : ℝ → ℝ} (hf : Integrable f volume) (x : 
   · exact setIntegral_congr_fun measurableSet_Ioi fun y (hy : x < y) ↦ by
       rw [helmholtzGreen_def, abs_of_neg (sub_neg.mpr hy),
         show - -(x - y) = x + -y by ring, Real.exp_add]; ring
+
 theorem helmholtzInv_eq_split_Ici {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     helmholtzInv f x = Real.exp (-x) / 2 * (∫ y in Iic x, Real.exp y * f y) +
       Real.exp x / 2 * (∫ y in Ici x, Real.exp (-y) * f y) := by
   rw [helmholtzInv_eq_split hf x, integral_Ici_eq_integral_Ioi]
+
 theorem helmholtzDerivInv_eq_split {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     helmholtzDerivInv f x = -(Real.exp (-x) / 2) * (∫ y in Iic x, Real.exp y * f y) +
       Real.exp x / 2 * (∫ y in Ioi x, Real.exp (-y) * f y) := by
@@ -285,6 +333,7 @@ theorem helmholtzDerivInv_eq_split {f : ℝ → ℝ} (hf : Integrable f volume) 
     exact setIntegral_congr_fun measurableSet_Ioi fun y (hy : x < y) ↦ by
       rw [helmholtzDerivKernel_of_neg (sub_neg.mpr hy), show x - y = x + -y by ring,
         Real.exp_add]; ring
+
 theorem helmholtzDerivInv_eq_split_Ici {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     helmholtzDerivInv f x = -(Real.exp (-x) / 2) * (∫ y in Iic x, Real.exp y * f y) +
       Real.exp x / 2 * (∫ y in Ici x, Real.exp (-y) * f y) := by
@@ -298,10 +347,12 @@ private lemma abs_kernel_conv_le {K f : ℝ → ℝ} (hKm : AEStronglyMeasurable
     (integrable_kernel_mul_l1 hKm hKb hf x).abs (integrable_helmholtzGreen_mul hf.abs x)
     fun y ↦ ?_)
   dsimp only; rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hKb _) (abs_nonneg _)
+
 theorem abs_helmholtzInv_le_helmholtzInv_abs {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     |helmholtzInv f x| ≤ helmholtzInv (fun y ↦ |f y|) x := by
   rw [helmholtzInv_def]; exact abs_kernel_conv_le continuous_helmholtzGreen.aestronglyMeasurable
     (fun z ↦ (abs_of_nonneg (helmholtzGreen_nonneg z)).le) hf x
+
 theorem abs_helmholtzDerivInv_le_helmholtzInv_abs {f : ℝ → ℝ} (hf : Integrable f volume) (x : ℝ) :
     |helmholtzDerivInv f x| ≤ helmholtzInv (fun y ↦ |f y|) x := by
   rw [helmholtzDerivInv_def]; exact abs_kernel_conv_le
@@ -316,16 +367,19 @@ theorem abs_helmholtzInv_le_half_integral_abs {f : ℝ → ℝ} (hf : Integrable
   exact integral_mono (integrable_helmholtzGreen_mul hf.abs x) (hf.abs.div_const 2) fun y ↦ by
     dsimp only; linarith [mul_le_mul_of_nonneg_right (helmholtzGreen_le_half (x - y))
       (abs_nonneg (f y))]
+
 theorem abs_helmholtzDerivInv_le_half_integral_abs {f : ℝ → ℝ} (hf : Integrable f volume)
     (x : ℝ) : |helmholtzDerivInv f x| ≤ (∫ y : ℝ, |f y|) / 2 := by
   refine (abs_helmholtzDerivInv_le_helmholtzInv_abs hf x).trans
     ((le_abs_self _).trans ((abs_helmholtzInv_le_half_integral_abs hf.abs x).trans_eq ?_))
   congr 1; exact integral_congr_ae (.of_forall fun y ↦ abs_abs (f y))
+
 theorem abs_helmholtzInv_le_of_bdd {M : ℝ} {f : ℝ → ℝ} (hf : ∀ y, |f y| ≤ M) (x : ℝ) :
     |helmholtzInv f x| ≤ M := by
   rw [helmholtzInv_eq_lineHelmholtzResolvent]
   simpa only [inv_one, one_mul] using
     FractionalEvolution.abs_lineHelmholtzResolvent_le one_pos hf x
+
 theorem abs_helmholtzDerivInv_le_of_bdd {M : ℝ} {f : ℝ → ℝ} (hf : ∀ y, |f y| ≤ M) (x : ℝ) :
     |helmholtzDerivInv f x| ≤ M := by
   rw [helmholtzDerivInv_def, ← Real.norm_eq_abs]
@@ -352,6 +406,7 @@ private lemma integrable_prod_helmholtzGreen_mul {f : ℝ → ℝ} (hf : Integra
     dsimp only; rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (helmholtzGreen_nonneg _)])
   dsimp only; rw [eq_comm, heq, integral_mul_const, integral_sub_right_eq_self helmholtzGreen y,
     integral_helmholtzGreen, one_mul]
+
 private lemma integrable_prod_helmholtzDerivKernel_mul {f : ℝ → ℝ} (hf : Integrable f volume) :
     Integrable (fun p : ℝ × ℝ ↦ helmholtzDerivKernel (p.1 - p.2) * f p.2)
       (volume.prod volume) := by
@@ -366,23 +421,28 @@ private lemma integrable_prod_helmholtzDerivKernel_mul {f : ℝ → ℝ} (hf : I
 theorem integrable_helmholtzInv {f : ℝ → ℝ} (hf : Integrable f volume) :
     Integrable (helmholtzInv f) volume :=
   (integrable_prod_helmholtzGreen_mul hf).integral_prod_left
+
 theorem integral_helmholtzInv {f : ℝ → ℝ} (hf : Integrable f volume) :
     ∫ x : ℝ, helmholtzInv f x = ∫ y : ℝ, f y := by
   simp_rw [helmholtzInv_def]; rw [integral_integral_swap (integrable_prod_helmholtzGreen_mul hf)]
   exact integral_congr_ae (.of_forall fun y ↦ by
     dsimp only; rw [integral_mul_const, integral_sub_right_eq_self helmholtzGreen y,
       integral_helmholtzGreen, one_mul])
+
 theorem integral_abs_helmholtzInv_le {f : ℝ → ℝ} (hf : Integrable f volume) :
     ∫ x : ℝ, |helmholtzInv f x| ≤ ∫ y : ℝ, |f y| :=
   (integral_mono (integrable_helmholtzInv hf).abs (integrable_helmholtzInv hf.abs)
     (abs_helmholtzInv_le_helmholtzInv_abs hf)).trans_eq (integral_helmholtzInv hf.abs)
+
 theorem integrable_helmholtzDerivInv {f : ℝ → ℝ} (hf : Integrable f volume) :
     Integrable (helmholtzDerivInv f) volume :=
   (integrable_prod_helmholtzDerivKernel_mul hf).integral_prod_left
+
 theorem integral_abs_helmholtzDerivInv_le {f : ℝ → ℝ} (hf : Integrable f volume) :
     ∫ x : ℝ, |helmholtzDerivInv f x| ≤ ∫ y : ℝ, |f y| :=
   (integral_mono (integrable_helmholtzDerivInv hf).abs (integrable_helmholtzInv hf.abs)
     (abs_helmholtzDerivInv_le_helmholtzInv_abs hf)).trans_eq (integral_helmholtzInv hf.abs)
+
 theorem integral_helmholtzDerivInv_eq_zero {f : ℝ → ℝ} (hf : Integrable f volume) :
     ∫ x : ℝ, helmholtzDerivInv f x = 0 := by
   simp_rw [helmholtzDerivInv_def]
@@ -397,12 +457,14 @@ private lemma kernel_conv_eq (k f : ℝ → ℝ) :
   funext fun x ↦ by
     rw [convolution_def]; simpa only [ContinuousLinearMap.mul_apply', sub_sub_cancel] using
       (integral_sub_left_eq_self (fun y : ℝ ↦ k (x - y) * f y) volume x).symm
+
 private lemma lintegral_enorm_helmholtzGreen : ∫⁻ x : ℝ, ‖helmholtzGreen x‖ₑ = 1 := by
   have h := ofReal_integral_eq_lintegral_ofReal integrable_helmholtzGreen
     (.of_forall helmholtzGreen_nonneg)
   rw [integral_helmholtzGreen, ENNReal.ofReal_one] at h
   exact (lintegral_congr fun x ↦ by
     rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (helmholtzGreen_nonneg x)]).trans h.symm
+
 private lemma eLpNorm_conv_le_one {k f : ℝ → ℝ} (hk_meas : AEStronglyMeasurable k volume)
     (hk_one : ∫⁻ x : ℝ, ‖k x‖ₑ = 1) {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hf : AEStronglyMeasurable f volume) :
@@ -415,6 +477,7 @@ theorem aestronglyMeasurable_helmholtzInv {f : ℝ → ℝ} (hf : AEStronglyMeas
     AEStronglyMeasurable (helmholtzInv f) volume := by
   rw [funext (helmholtzInv_def f), kernel_conv_eq]
   exact continuous_helmholtzGreen.aestronglyMeasurable.convolution _ hf
+
 theorem aestronglyMeasurable_helmholtzDerivInv {f : ℝ → ℝ} (hf : AEStronglyMeasurable f volume) :
     AEStronglyMeasurable (helmholtzDerivInv f) volume := by
   rw [funext (helmholtzDerivInv_def f), kernel_conv_eq]
@@ -428,9 +491,11 @@ theorem eLpNorm_helmholtzInv_le {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℝ → ℝ
   rw [funext (helmholtzInv_def f), kernel_conv_eq]
   exact eLpNorm_conv_le_one continuous_helmholtzGreen.aestronglyMeasurable
     lintegral_enorm_helmholtzGreen hp hf
+
 theorem memLp_helmholtzInv {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℝ → ℝ} (hf : MemLp f p volume) :
     MemLp (helmholtzInv f) p volume :=
   (eLpNorm_helmholtzInv_le hp hf.aestronglyMeasurable).trans_lt hf
+
 theorem eLpNorm_helmholtzDerivInv_le {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℝ → ℝ}
     (hf : AEStronglyMeasurable f volume) :
     eLpNorm (helmholtzDerivInv f) p volume ≤ eLpNorm f p volume := by
@@ -441,6 +506,7 @@ theorem eLpNorm_helmholtzDerivInv_le {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℝ �
         abs_of_nonneg (helmholtzGreen_nonneg x)])).trans lintegral_enorm_helmholtzGreen
   rw [funext (helmholtzDerivInv_def f), kernel_conv_eq]
   exact eLpNorm_conv_le_one measurable_helmholtzDerivKernel.aestronglyMeasurable hk_one hp hf
+
 theorem memLp_helmholtzDerivInv {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℝ → ℝ} (hf : MemLp f p volume) :
     MemLp (helmholtzDerivInv f) p volume :=
   (eLpNorm_helmholtzDerivInv_le hp hf.aestronglyMeasurable).trans_lt hf
@@ -461,10 +527,12 @@ private lemma integral_sq_le_of_eLpNorm_two_le {g f : ℝ → ℝ} (hg : MemLp g
       rw [Real.eNorm_eq_ofReal_abs, ENNReal.rpow_two, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   rw [← ENNReal.ofReal_le_ofReal_iff (integral_nonneg fun _ ↦ sq_nonneg _), hsq hg, hsq hf]
   exact pow_le_pow_left' hle 2
+
 theorem integral_sq_helmholtzInv_le {f : ℝ → ℝ} (hf : MemLp f 2 volume) :
     ∫ x : ℝ, (helmholtzInv f x) ^ 2 ≤ ∫ x : ℝ, (f x) ^ 2 :=
   integral_sq_le_of_eLpNorm_two_le (memLp_helmholtzInv one_le_two hf) hf
     (eLpNorm_helmholtzInv_le one_le_two hf.aestronglyMeasurable)
+
 theorem integral_sq_helmholtzDerivInv_le {f : ℝ → ℝ} (hf : MemLp f 2 volume) :
     ∫ x : ℝ, (helmholtzDerivInv f x) ^ 2 ≤ ∫ x : ℝ, (f x) ^ 2 :=
   integral_sq_le_of_eLpNorm_two_le (memLp_helmholtzDerivInv one_le_two hf) hf
@@ -488,16 +556,19 @@ theorem tendsto_helmholtzInv_atTop {f : ℝ → ℝ} (hf : Integrable f volume) 
       funext fun x ↦ helmholtzGreen_def (x - y)]
     simpa using (Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp htop)).div_const 2
   simpa using hlim.mul_const (f y)
+
 theorem tendsto_helmholtzInv_atBot {f : ℝ → ℝ} (hf : Integrable f volume) :
     Tendsto (helmholtzInv f) atBot (𝓝 0) := by
   rw [show helmholtzInv f = fun x : ℝ ↦ helmholtzInv (fun y ↦ f (-y)) (-x) from
     funext fun x ↦ by rw [helmholtzInv_comp_neg, neg_neg]]
   exact (tendsto_helmholtzInv_atTop hf.comp_neg).comp tendsto_neg_atBot_atTop
+
 theorem tendsto_helmholtzDerivInv_atTop {f : ℝ → ℝ} (hf : Integrable f volume) :
     Tendsto (helmholtzDerivInv f) atTop (𝓝 0) :=
   squeeze_zero_norm (fun x ↦ by
       rw [Real.norm_eq_abs]; exact abs_helmholtzDerivInv_le_helmholtzInv_abs hf x)
     (tendsto_helmholtzInv_atTop hf.abs)
+
 theorem tendsto_helmholtzDerivInv_atBot {f : ℝ → ℝ} (hf : Integrable f volume) :
     Tendsto (helmholtzDerivInv f) atBot (𝓝 0) :=
   squeeze_zero_norm (fun x ↦ by
@@ -547,6 +618,7 @@ theorem hasDerivAt_helmholtzInv {f : ℝ → ℝ} (hcont : Continuous f) (hf : I
   have hd := hasDerivAt_split_combo hcont hf 1 x
   simp only [one_mul, sub_self, zero_div, zero_mul, add_zero] at hd
   simpa only [← helmholtzInv_eq_split hf, ← helmholtzDerivInv_eq_split hf] using hd
+
 theorem hasDerivAt_helmholtzDerivInv {f : ℝ → ℝ} (hcont : Continuous f) (hf : Integrable f volume)
     (x : ℝ) : HasDerivAt (helmholtzDerivInv f) (helmholtzInv f x - f x) x := by
   have hd := hasDerivAt_split_combo hcont hf (-1) x
@@ -555,18 +627,22 @@ theorem hasDerivAt_helmholtzDerivInv {f : ℝ → ℝ} (hcont : Continuous f) (h
         Real.exp t / 2 * (∫ y in Ioi t, Real.exp (-y) * f y) := funext fun t ↦ by
     rw [helmholtzDerivInv_eq_split hf t]; ring
   rw [← hfn] at hd; exact hd.congr_deriv (by rw [helmholtzInv_eq_split hf x]; ring)
+
 theorem deriv_helmholtzInv {f : ℝ → ℝ} (hcont : Continuous f) (hf : Integrable f volume) (x : ℝ) :
     deriv (helmholtzInv f) x = helmholtzDerivInv f x :=
   (hasDerivAt_helmholtzInv hcont hf x).deriv
+
 theorem deriv_helmholtzDerivInv {f : ℝ → ℝ} (hcont : Continuous f) (hf : Integrable f volume)
     (x : ℝ) : deriv (helmholtzDerivInv f) x = helmholtzInv f x - f x :=
   (hasDerivAt_helmholtzDerivInv hcont hf x).deriv
+
 theorem contDiff_one_helmholtzInv {f : ℝ → ℝ} (hcont : Continuous f) (hf : Integrable f volume) :
     ContDiff ℝ 1 (helmholtzInv f) := by
   rw [contDiff_one_iff_deriv, funext (deriv_helmholtzInv hcont hf)]
   exact ⟨fun x ↦ (hasDerivAt_helmholtzInv hcont hf x).differentiableAt,
     (show Differentiable ℝ (helmholtzDerivInv f) from
       fun x ↦ (hasDerivAt_helmholtzDerivInv hcont hf x).differentiableAt).continuous⟩
+
 theorem contDiff_one_helmholtzDerivInv {f : ℝ → ℝ} (hcont : Continuous f)
     (hf : Integrable f volume) : ContDiff ℝ 1 (helmholtzDerivInv f) := by
   rw [contDiff_one_iff_deriv, funext (deriv_helmholtzDerivInv hcont hf)]
@@ -578,6 +654,7 @@ theorem contDiff_one_helmholtzDerivInv {f : ℝ → ℝ} (hcont : Continuous f)
 theorem helmholtzInv_nonneg {f : ℝ → ℝ} (hnn : ∀ y, 0 ≤ f y) (x : ℝ) : 0 ≤ helmholtzInv f x := by
   rw [helmholtzInv_def]
   exact integral_nonneg fun y ↦ mul_nonneg (helmholtzGreen_nonneg _) (hnn y)
+
 theorem helmholtzInv_eq_zero_iff {f : ℝ → ℝ} (hcont : Continuous f) (hf : Integrable f volume)
     (hnn : ∀ y, 0 ≤ f y) (x : ℝ) : helmholtzInv f x = 0 ↔ ∀ y, f y = 0 := by
   refine ⟨fun hzero y ↦ ?_, fun hall ↦ by rw [funext hall, helmholtzInv_zero]⟩
@@ -646,6 +723,7 @@ theorem helmholtzInv_exp_neg_mul_abs {k : ℝ} (hk : 1 < k) (x : ℝ) :
   have hk2 : k ^ 2 - 1 ≠ 0 := by nlinarith
   field_simp [(by linarith : k - 1 ≠ 0), (by linarith : k + 1 ≠ 0), hk2]
   linear_combination -2 * (k ^ 2 - 1) * Ek * hex
+
 theorem helmholtzDerivInv_exp_neg_mul_abs {k : ℝ} (hk : 1 < k) (x : ℝ) :
     helmholtzDerivInv (fun y ↦ Real.exp (-k * |y|)) x =
       k * (-(Real.sign x) * Real.exp (-|x|) + Real.sign x * Real.exp (-k * |x|)) /

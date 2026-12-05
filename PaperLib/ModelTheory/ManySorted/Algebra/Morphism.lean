@@ -55,6 +55,7 @@ protected def id (sig : MSASignature.{u}) : MSASignatureHom sig sig where
 
 @[simp] lemma id_onSort (sig : MSASignature.{u}) :
     (MSASignatureHom.id sig).onSort = _root_.id := rfl
+
 @[simp] lemma id_onOp (sig : MSASignature.{u}) {w : List sig.Sorts} {s : sig.Sorts}
     (f : sig.op w s) :
     (MSASignatureHom.id sig).onOp f =
@@ -72,6 +73,7 @@ def comp {sig₁ sig₂ sig₃ : MSASignature.{u}}
 @[simp] lemma comp_onSort {sig₁ sig₂ sig₃ : MSASignature.{u}}
     (ψ : MSASignatureHom sig₂ sig₃) (φ : MSASignatureHom sig₁ sig₂) :
     (ψ.comp φ).onSort = ψ.onSort ∘ φ.onSort := rfl
+
 @[simp] lemma comp_onOp {sig₁ sig₂ sig₃ : MSASignature.{u}}
     (ψ : MSASignatureHom sig₂ sig₃) (φ : MSASignatureHom sig₁ sig₂)
     {w : List sig₁.Sorts} {s : sig₁.Sorts} (f : sig₁.op w s) :
@@ -174,15 +176,18 @@ def addConstants {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁
 
 @[simp] lemma addConstants_onSort {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (X : sig₁.Sorts → Type u) : (φ.addConstants X).onSort = φ.onSort := rfl
+
 @[simp] lemma addConstants_onOp_inl {sig₁ sig₂ : MSASignature.{u}}
     (φ : MSASignatureHom sig₁ sig₂) (X : sig₁.Sorts → Type u) {s : sig₁.Sorts}
     (f : sig₁.op [] s) :
     (φ.addConstants X).onOp (w := []) (Sum.inl f : (sig₁.addConstants X).op [] s) =
       Sum.inl (φ.onOp f) := rfl
+
 @[simp] lemma addConstants_onOp_inr {sig₁ sig₂ : MSASignature.{u}}
     (φ : MSASignatureHom sig₁ sig₂) (X : sig₁.Sorts → Type u) {s : sig₁.Sorts} (x : X s) :
     (φ.addConstants X).onOp (w := []) (Sum.inr x : (sig₁.addConstants X).op [] s) =
       Sum.inr (.mk x) := rfl
+
 @[simp] lemma addConstants_onOp_injOp {sig₁ sig₂ : MSASignature.{u}}
     (φ : MSASignatureHom sig₁ sig₂) (X : sig₁.Sorts → Type u) {w : List sig₁.Sorts}
     {s : sig₁.Sorts} (f : sig₁.op w s) :
@@ -194,6 +199,7 @@ mutual
       ∀ {s : sig₁.Sorts}, GroundTerm sig₁ s → GroundTerm sig₂ (φ.onSort s)
     | _, .var e => PEmpty.elim e
     | _, .app f args => .app (φ.onOp f) (mapGroundTermList φ args)
+
   /-- Translates an `ArgList` of ground terms along `φ : MSASignatureHom sig₁ sig₂`. -/
   def mapGroundTermList {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂) :
       ∀ {w : List sig₁.Sorts},
@@ -222,8 +228,10 @@ def mapEqAtom {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ si
 
 @[simp] lemma mapEqAtom_sort {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (a : EqAtom sig₁) : (φ.mapEqAtom a).sort = φ.onSort a.sort := rfl
+
 @[simp] lemma mapEqAtom_lhs {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (a : EqAtom sig₁) : (φ.mapEqAtom a).lhs = φ.mapGroundTerm a.lhs := rfl
+
 @[simp] lemma mapEqAtom_rhs {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (a : EqAtom sig₁) : (φ.mapEqAtom a).rhs = φ.mapGroundTerm a.rhs := rfl
 
@@ -238,14 +246,18 @@ def mapCondEq {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ si
 
 @[simp] lemma mapCondEq_vars {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (c : CondEq sig₁) : (φ.mapCondEq c).vars = PushVar φ.onSort c.vars := rfl
+
 @[simp] lemma mapCondEq_premises {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (c : CondEq sig₁) :
     (φ.mapCondEq c).premises = c.premises.map (φ.addConstants c.vars).mapEqAtom := rfl
+
 @[simp] lemma mapCondEq_sort {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (c : CondEq sig₁) : (φ.mapCondEq c).sort = φ.onSort c.sort := rfl
+
 @[simp] lemma mapCondEq_lhs {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (c : CondEq sig₁) :
     (φ.mapCondEq c).lhs = (φ.addConstants c.vars).mapGroundTerm c.lhs := rfl
+
 @[simp] lemma mapCondEq_rhs {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (c : CondEq sig₁) :
     (φ.mapCondEq c).rhs = (φ.addConstants c.vars).mapGroundTerm c.rhs := rfl
@@ -265,25 +277,33 @@ def mapSentence : ∀ {sig₁ sig₂ : MSASignature.{u}}, MSASignatureHom sig₁
 
 @[simp] lemma mapSentence_top {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂) :
     φ.mapSentence .top = .top := rfl
+
 @[simp] lemma mapSentence_bot {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂) :
     φ.mapSentence .bot = .bot := rfl
+
 @[simp] lemma mapSentence_eq {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (a : EqAtom sig₁) : φ.mapSentence (.eq a) = .eq (φ.mapEqAtom a) := rfl
+
 @[simp] lemma mapSentence_conj {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (ρ₁ ρ₂ : MSSentence sig₁) :
     φ.mapSentence (.conj ρ₁ ρ₂) = .conj (φ.mapSentence ρ₁) (φ.mapSentence ρ₂) := rfl
+
 @[simp] lemma mapSentence_disj {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (ρ₁ ρ₂ : MSSentence sig₁) :
     φ.mapSentence (.disj ρ₁ ρ₂) = .disj (φ.mapSentence ρ₁) (φ.mapSentence ρ₂) := rfl
+
 @[simp] lemma mapSentence_imp {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (ρ₁ ρ₂ : MSSentence sig₁) :
     φ.mapSentence (.imp ρ₁ ρ₂) = .imp (φ.mapSentence ρ₁) (φ.mapSentence ρ₂) := rfl
+
 @[simp] lemma mapSentence_neg {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (ρ : MSSentence sig₁) : φ.mapSentence (.neg ρ) = .neg (φ.mapSentence ρ) := rfl
+
 @[simp] lemma mapSentence_all {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (X : sig₁.Sorts → Type u) (ρ : MSSentence (sig₁.addConstants X)) :
     φ.mapSentence (.all X ρ) =
       .all (PushVar φ.onSort X) ((φ.addConstants X).mapSentence ρ) := rfl
+
 @[simp] lemma mapSentence_ex {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom sig₁ sig₂)
     (X : sig₁.Sorts → Type u) (ρ : MSSentence (sig₁.addConstants X)) :
     φ.mapSentence (.ex X ρ) =
@@ -312,6 +332,7 @@ def MSAlgebra.reduct {sig₁ sig₂ : MSASignature.{u}} (φ : MSASignatureHom si
 @[simp] lemma MSAlgebra.reduct_carrier {sig₁ sig₂ : MSASignature.{u}}
     (φ : MSASignatureHom sig₁ sig₂) (A' : MSAlgebra.{u, v} sig₂) (s : sig₁.Sorts) :
     (A'.reduct φ).carrier s = A'.carrier (φ.onSort s) := rfl
+
 @[simp] lemma MSAlgebra.reduct_op {sig₁ sig₂ : MSASignature.{u}}
     (φ : MSASignatureHom sig₁ sig₂) (A' : MSAlgebra.{u, v} sig₂)
     {w : List sig₁.Sorts} {s : sig₁.Sorts} (f : sig₁.op w s)
@@ -495,9 +516,12 @@ inductive NatListOp : List NatListSort → NatListSort → Type where
     | _, _, .cons, .cons n (.cons xs .nil) => xs ++ [n]
 
 @[simp] lemma natListAlg_zero : natListAlg.op NatListOp.zero .nil = (0 : ℕ) := rfl
+
 @[simp] lemma natListAlg_succ (n : ℕ) :
     natListAlg.op NatListOp.succ (.cons n .nil) = n + 1 := rfl
+
 @[simp] lemma natListAlg_nil : natListAlg.op NatListOp.nil .nil = ([] : List ℕ) := rfl
+
 @[simp] lemma natListAlg_cons (n : ℕ) (xs : List ℕ) :
     natListAlg.op NatListOp.cons (.cons n (.cons xs .nil)) = n :: xs := rfl
 

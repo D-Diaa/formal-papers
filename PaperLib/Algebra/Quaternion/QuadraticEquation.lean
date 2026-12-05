@@ -73,29 +73,38 @@ variable {K : Type*} [Field K] {α β : K}
 
 /-- Imaginary part shift `quadShiftB b := b.im` for monic quadratic reduction. -/
 def quadShiftB (b : ℍ[K,α,β]) : ℍ[K,α,β] := b.im
+
 /-- Definitional expansion of `QuaternionAlgebra.quadShiftB`. -/
 theorem quadShiftB_def (b : ℍ[K,α,β]) : quadShiftB b = b.im := by rfl
+
 /-- Real coordinate of `quadShiftB b` vanishes identically. -/
 @[simp, grind =] theorem re_quadShiftB (b : ℍ[K,α,β]) : (quadShiftB b).re = 0 := by rfl
+
 /-- First imaginary coordinate of `quadShiftB b`. -/
 @[simp, grind =] theorem imI_quadShiftB (b : ℍ[K,α,β]) : (quadShiftB b).imI = b.imI := by rfl
+
 /-- Second imaginary coordinate of `quadShiftB b`. -/
 @[simp, grind =] theorem imJ_quadShiftB (b : ℍ[K,α,β]) : (quadShiftB b).imJ = b.imJ := by rfl
+
 /-- Third imaginary coordinate of `quadShiftB b`. -/
 @[simp, grind =] theorem imK_quadShiftB (b : ℍ[K,α,β]) : (quadShiftB b).imK = b.imK := by rfl
 
 /-- Constant-term shift `quadShiftC b c := c - (b.re / 2) • (b - (b.re / 2 : ℍ[K,α,β]))`. -/
 def quadShiftC (b c : ℍ[K,α,β]) : ℍ[K,α,β] :=
   c - (b.re / 2 : K) • (b - ((b.re / 2 : K) : ℍ[K,α,β]))
+
 /-- Definitional expansion of `QuaternionAlgebra.quadShiftC`. -/
 theorem quadShiftC_def (b c : ℍ[K,α,β]) :
     quadShiftC b c = c - (b.re / 2 : K) • (b - ((b.re / 2 : K) : ℍ[K,α,β])) := by rfl
+
 /-- First imaginary coordinate of `quadShiftC b c`. -/
 @[simp, grind =] theorem imI_quadShiftC (b c : ℍ[K,α,β]) :
     (quadShiftC b c).imI = c.imI - b.re / 2 * b.imI := by rw [quadShiftC_def]; simp
+
 /-- Second imaginary coordinate of `quadShiftC b c`. -/
 @[simp, grind =] theorem imJ_quadShiftC (b c : ℍ[K,α,β]) :
     (quadShiftC b c).imJ = c.imJ - b.re / 2 * b.imJ := by rw [quadShiftC_def]; simp
+
 /-- Third imaginary coordinate of `quadShiftC b c`. -/
 @[simp, grind =] theorem imK_quadShiftC (b c : ℍ[K,α,β]) :
     (quadShiftC b c).imK = c.imK - b.re / 2 * b.imK := by rw [quadShiftC_def]; simp
@@ -103,16 +112,21 @@ theorem quadShiftC_def (b c : ℍ[K,α,β]) :
 /-- First Huang–So invariant `2 * (quadShiftC b c).re + normForm α 0 β b.im`. -/
 def quadParamA (b c : ℍ[K,α,β]) : K :=
   2 * (quadShiftC b c).re + normForm α 0 β (quadShiftB b)
+
 /-- Second Huang–So invariant `normForm α 0 β (quadShiftC b c)`. -/
 def quadParamB (b c : ℍ[K,α,β]) : K := normForm α 0 β (quadShiftC b c)
+
 /-- Third Huang–So invariant `-2 * (quadShiftB b * quadShiftC b c).re`. -/
 def quadParamC (b c : ℍ[K,α,β]) : K := -2 * (quadShiftB b * quadShiftC b c).re
+
 /-- Definitional expansion of `QuaternionAlgebra.quadParamA`. -/
 theorem quadParamA_def (b c : ℍ[K,α,β]) :
     quadParamA b c = 2 * (quadShiftC b c).re + normForm α 0 β (quadShiftB b) := by rfl
+
 /-- Definitional expansion of `QuaternionAlgebra.quadParamB`. -/
 theorem quadParamB_def (b c : ℍ[K,α,β]) :
     quadParamB b c = normForm α 0 β (quadShiftC b c) := by rfl
+
 /-- Definitional expansion of `QuaternionAlgebra.quadParamC`. -/
 theorem quadParamC_def (b c : ℍ[K,α,β]) :
     quadParamC b c = -2 * (quadShiftB b * quadShiftC b c).re := by rfl
@@ -829,25 +843,30 @@ namespace Quaternion
 @[simp] theorem normInv_neg_one_eq_inv (q : ℍ[ℝ]) :
     QuaternionAlgebra.normInv (-1) (-1) q = q⁻¹ := by
   rw [QuaternionAlgebra.normInv_def, Quaternion.inv_def, normSq_eq_normForm]
+
 /-- Characterization of `QuaternionAlgebra.quadParamA` on `ℍ[ℝ]` via `Quaternion.normSq`. -/
 theorem quadParamA_eq_normSq (b c : ℍ[ℝ]) :
     QuaternionAlgebra.quadParamA b c = 2 * (QuaternionAlgebra.quadShiftC b c).re + normSq b.im := by
   rw [QuaternionAlgebra.quadParamA_def, QuaternionAlgebra.quadShiftB_def, normSq_eq_normForm]; rfl
+
 /-- Characterization of `QuaternionAlgebra.quadParamB` on `ℍ[ℝ]` via `Quaternion.normSq`. -/
 theorem quadParamB_eq_normSq (b c : ℍ[ℝ]) :
     QuaternionAlgebra.quadParamB b c = normSq (QuaternionAlgebra.quadShiftC b c) := by
   rw [QuaternionAlgebra.quadParamB_def, normSq_eq_normForm]
+
 /-- Case 1 (`b.im = 0`, `c.im = 0`, `b.re ^ 2 < 4 * c.re`) characterization in `ℍ[ℝ]`. -/
 theorem sq_add_mul_add_eq_zero_iff_case1 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : c.im = 0)
     (hdisc : b.re ^ 2 < 4 * c.re) (x : ℍ[ℝ]) :
     x ^ 2 + b * x + c = 0 ↔ x.re = -(b.re / 2) ∧ normSq x.im = c.re - b.re ^ 2 / 4 := by
   rw [normSq_eq_normForm]
   exact QuaternionAlgebra.sq_add_mul_add_eq_zero_iff_case1 (α := -1) (β := -1) hb hc hdisc x
+
 /-- Case 1 infinitude in `ℍ[ℝ]`. -/
 theorem infinite_sols_of_case1 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : c.im = 0)
     (hdisc : b.re ^ 2 < 4 * c.re) : Set.Infinite {x : ℍ[ℝ] | x ^ 2 + b * x + c = 0} :=
   QuaternionAlgebra.infinite_sols_of_case1 (α := -1) (β := -1)
     neg_one_lt_zero neg_one_lt_zero hb hc hdisc
+
 /-- Case 2 (`b.im = 0`, `c.im = 0`, `4 * c.re ≤ b.re ^ 2`) characterization in `ℍ[ℝ]`. -/
 theorem sq_add_mul_add_eq_zero_iff_case2 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : c.im = 0)
     (hdisc : 4 * c.re ≤ b.re ^ 2) (x : ℍ[ℝ]) :
@@ -856,6 +875,7 @@ theorem sq_add_mul_add_eq_zero_iff_case2 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : 
       x = (((-b.re - Real.sqrt (b.re ^ 2 - 4 * c.re)) / 2 : ℝ) : ℍ[ℝ]) :=
   QuaternionAlgebra.sq_add_mul_add_eq_zero_iff_case2 (α := -1) (β := -1)
     neg_one_lt_zero neg_one_lt_zero hb hc hdisc x
+
 /-- Case 3 (`b.im = 0`, `c.im ≠ 0`) characterization in `ℍ[ℝ]`. -/
 theorem sq_add_mul_add_eq_zero_iff_case3 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : c.im ≠ 0)
     (x : ℍ[ℝ]) :
@@ -865,6 +885,7 @@ theorem sq_add_mul_add_eq_zero_iff_case3 {b c : ℍ[ℝ]} (hb : b.im = 0) (hc : 
       x = (((-b.re / 2 - r : ℝ) : ℍ[ℝ]) + (2 * r)⁻¹ • c.im) :=
   QuaternionAlgebra.sq_add_mul_add_eq_zero_iff_case3 (α := -1) (β := -1)
     neg_one_lt_zero neg_one_lt_zero hb hc x
+
 /-- Case 4 (`b.im ≠ 0`) algebraic characterization in `ℍ[ℝ]` using `(·)⁻¹`. -/
 theorem sq_add_mul_add_eq_zero_iff_case4 {b : ℍ[ℝ]} (hb : b.im ≠ 0) (c x : ℍ[ℝ]) :
     x ^ 2 + b * x + c = 0 ↔
@@ -877,6 +898,7 @@ theorem sq_add_mul_add_eq_zero_iff_case4 {b : ℍ[ℝ]} (hb : b.im ≠ 0) (c x :
     neg_one_lt_zero neg_one_lt_zero hb c x
   exact h.trans (exists_congr fun W ↦ exists_congr fun Y ↦
     and_congr_right fun _ ↦ and_congr_right fun _ ↦ by rw [normInv_neg_one_eq_inv]; rfl)
+
 /-- Case 4 (`b.im ≠ 0`) explicit coordinate classification in `ℍ[ℝ]` with positive denominator
 `W ^ 2 + normSq b.im > 0`. -/
 theorem sq_add_mul_add_eq_zero_iff_case4_coords {b : ℍ[ℝ]} (hb : b.im ≠ 0) (c x : ℍ[ℝ]) :
@@ -901,16 +923,19 @@ theorem sq_add_mul_add_eq_zero_iff_case4_coords {b : ℍ[ℝ]} (hb : b.im ≠ 0)
   refine h.trans (exists_congr fun W ↦ exists_congr fun Y ↦
     and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_)
   dsimp only; rw [hm W]; simp only [neg_mul, one_mul, ← sub_eq_add_neg]
+
 /-- Every monic quadratic equation `x ^ 2 + b * x + c = 0` in `ℍ[ℝ]` has a solution. -/
 theorem exists_sq_add_mul_add_eq_zero (b c : ℍ[ℝ]) : ∃ x : ℍ[ℝ], x ^ 2 + b * x + c = 0 :=
   QuaternionAlgebra.exists_sq_add_mul_add_eq_zero (α := -1) (β := -1)
     neg_one_lt_zero neg_one_lt_zero b c
+
 /-- Characterization of when `x ^ 2 + b * x + c = 0` in `ℍ[ℝ]` has infinitely many solutions. -/
 theorem infinite_sq_add_mul_add_eq_zero_iff (b c : ℍ[ℝ]) :
     Set.Infinite {x : ℍ[ℝ] | x ^ 2 + b * x + c = 0} ↔
       b.im = 0 ∧ c.im = 0 ∧ b.re ^ 2 < 4 * c.re :=
   QuaternionAlgebra.infinite_sq_add_mul_add_eq_zero_iff (α := -1) (β := -1)
     neg_one_lt_zero neg_one_lt_zero b c
+
 /-- Characterization of when `x ^ 2 + b * x + c = 0` in `ℍ[ℝ]` has a unique solution. -/
 theorem existsUnique_sq_add_mul_add_eq_zero_iff (b c : ℍ[ℝ]) :
     (∃! x : ℍ[ℝ], x ^ 2 + b * x + c = 0) ↔

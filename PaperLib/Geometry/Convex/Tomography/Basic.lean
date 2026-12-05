@@ -83,17 +83,24 @@ variable {E : Type*} [TopologicalSpace E]
 closure of its interior. -/
 public def IsBody (K : Set E) : Prop :=
   IsCompact K ∧ (interior K).Nonempty ∧ closure (interior K) = K
+
 public theorem isBody_iff {K : Set E} :
     IsBody K ↔ IsCompact K ∧ (interior K).Nonempty ∧ closure (interior K) = K := Iff.rfl
+
 public theorem IsBody.isCompact {K : Set E} (hK : IsBody K) : IsCompact K := hK.1
+
 public theorem IsBody.nonempty_interior {K : Set E} (hK : IsBody K) :
     (interior K).Nonempty := hK.2.1
+
 public theorem IsBody.closure_interior_eq {K : Set E} (hK : IsBody K) :
     closure (interior K) = K := hK.2.2
+
 public theorem IsBody.isClosed {K : Set E} (hK : IsBody K) : IsClosed K :=
   hK.2.2 ▸ isClosed_closure
+
 public theorem IsBody.nonempty {K : Set E} (hK : IsBody K) : K.Nonempty :=
   hK.2.1.mono interior_subset
+
 public theorem IsBody.image_homeomorph {F : Type*} [TopologicalSpace F] {K : Set E} (hK : IsBody K)
     (e : E ≃ₜ F) : IsBody (e '' K) :=
   ⟨hK.1.image e.continuous, by rw [← e.image_interior]; exact hK.2.1.image e,
@@ -170,6 +177,7 @@ variable {E : Type*} [AddCommGroup E]
 $(x \mapsto 2 c - x) '' K = K$. -/
 public def IsCentrallySymmetric (K : Set E) : Prop :=
   ∃ c : E, (fun x : E ↦ 2 • c - x) '' K = K
+
 public theorem isCentrallySymmetric_iff {K : Set E} :
     IsCentrallySymmetric K ↔ ∃ c : E, (fun x : E ↦ 2 • c - x) '' K = K := Iff.rfl
 
@@ -263,14 +271,17 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 public theorem isRotation_iff {φ : E ≃ₗᵢ[ℝ] E} :
     IsRotation φ ↔ LinearMap.det φ.toLinearMap = 1 := by
   rw [IsRotation, LinearMap.det_toMatrix]
+
 public theorem isRotation_refl : IsRotation (_root_.LinearIsometryEquiv.refl ℝ E) :=
   isRotation_iff.mpr LinearMap.det_id
+
 public theorem IsRotation.symm {φ : E ≃ₗᵢ[ℝ] E} (hφ : IsRotation φ) : IsRotation φ.symm := by
   rw [isRotation_iff] at hφ ⊢
   have h : LinearMap.det φ.symm.toLinearMap * LinearMap.det φ.toLinearMap = 1 := by
     rw [← LinearMap.det_comp, show φ.symm.toLinearMap.comp φ.toLinearMap = LinearMap.id by
       ext x; simp, LinearMap.det_id]
   simpa [hφ] using h
+
 public theorem IsRotation.trans {φ ψ : E ≃ₗᵢ[ℝ] E} (hφ : IsRotation φ) (hψ : IsRotation ψ) :
     IsRotation (φ.trans ψ) := by
   rw [isRotation_iff] at hφ hψ ⊢
@@ -297,6 +308,7 @@ public theorem not_isRotation_reflection {E : Type*} [NormedAddCommGroup E] [Inn
     ¬ IsRotation (Submodule.reflection (ℝ ∙ v)ᗮ) := by
   rw [isRotation_iff, Submodule.det_reflection, Submodule.orthogonal_orthogonal,
     finrank_span_singleton hv, pow_one]; norm_num
+
 /-- Concrete negative witness on `EuclideanSpace ℝ (Fin 3)`: reflection across `(ℝ ∙ e₀)ᗮ`. -/
 public theorem not_isRotation_reflection_finThree :
     ¬ IsRotation (Submodule.reflection (ℝ ∙ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)))ᗮ) :=
@@ -314,17 +326,23 @@ section IsSubspaceRotation
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 public theorem isSubspaceRotation_iff {ξ : E} {φ : E ≃ₗᵢ[ℝ] E} :
     IsSubspaceRotation ξ φ ↔ IsRotation φ ∧ φ ξ = ξ := Iff.rfl
+
 public theorem IsSubspaceRotation.isRotation {ξ : E} {φ : E ≃ₗᵢ[ℝ] E}
     (hφ : IsSubspaceRotation ξ φ) : IsRotation φ := hφ.1
+
 public theorem IsSubspaceRotation.map_axis {ξ : E} {φ : E ≃ₗᵢ[ℝ] E}
     (hφ : IsSubspaceRotation ξ φ) : φ ξ = ξ := hφ.2
+
 public theorem isSubspaceRotation_refl (ξ : E) :
     IsSubspaceRotation ξ (_root_.LinearIsometryEquiv.refl ℝ E) := ⟨isRotation_refl, rfl⟩
+
 public theorem IsSubspaceRotation.symm {ξ : E} {φ : E ≃ₗᵢ[ℝ] E} (hφ : IsSubspaceRotation ξ φ) :
     IsSubspaceRotation ξ φ.symm := ⟨hφ.1.symm, (φ.symm_apply_eq).mpr hφ.2.symm⟩
+
 public theorem IsSubspaceRotation.trans {ξ : E} {φ ψ : E ≃ₗᵢ[ℝ] E}
     (hφ : IsSubspaceRotation ξ φ) (hψ : IsSubspaceRotation ξ ψ) :
     IsSubspaceRotation ξ (φ.trans ψ) := ⟨hφ.1.trans hψ.1, by simp [hφ.2, hψ.2]⟩
+
 public theorem isSubspaceRotation_neg_iff {ξ : E} {φ : E ≃ₗᵢ[ℝ] E} :
     IsSubspaceRotation (-ξ) φ ↔ IsSubspaceRotation ξ φ := by
   simp [isSubspaceRotation_iff, map_neg]
@@ -382,14 +400,19 @@ public def planarHalfTurn3D : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] Euclidea
   norm_map' x := by
     change ‖(WithLp.toLp 2 ![-(x 0), -(x 1), x 2] : EuclideanSpace ℝ (Fin 3))‖ = ‖x‖
     simp [EuclideanSpace.norm_eq, Fin.sum_univ_three]
+
 @[simp, grind =] public theorem planarHalfTurn3D_apply_zero (x : EuclideanSpace ℝ (Fin 3)) :
     planarHalfTurn3D x 0 = -(x 0) := (rfl)
+
 @[simp, grind =] public theorem planarHalfTurn3D_apply_one (x : EuclideanSpace ℝ (Fin 3)) :
     planarHalfTurn3D x 1 = -(x 1) := (rfl)
+
 @[simp, grind =] public theorem planarHalfTurn3D_apply_two (x : EuclideanSpace ℝ (Fin 3)) :
     planarHalfTurn3D x 2 = x 2 := (rfl)
+
 @[simp, grind =] public theorem planarHalfTurn3D_symm : planarHalfTurn3D.symm = planarHalfTurn3D :=
   (rfl)
+
 @[simp, grind =] public theorem planarHalfTurn3D_planarHalfTurn3D (x : EuclideanSpace ℝ (Fin 3)) :
     planarHalfTurn3D (planarHalfTurn3D x) = x := by ext i; fin_cases i <;> simp
 
@@ -430,15 +453,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The central hyperplane section $K \cap \xi^\perp$ of a subset $K \subseteq E$. -/
 public noncomputable def hyperplaneSection (ξ : E) (K : Set E) : Set E := K ∩ (ℝ ∙ ξ)ᗮ
+
 public theorem hyperplaneSection_def (ξ : E) (K : Set E) :
     hyperplaneSection ξ K = K ∩ (ℝ ∙ ξ)ᗮ := (rfl)
+
 public theorem mem_hyperplaneSection_iff {ξ : E} {K : Set E} {x : E} :
     x ∈ hyperplaneSection ξ K ↔ x ∈ K ∧ x ∈ (ℝ ∙ ξ)ᗮ := Iff.rfl
+
 @[simp, grind =] public theorem hyperplaneSection_neg (ξ : E) (K : Set E) :
     hyperplaneSection (-ξ) K = hyperplaneSection ξ K := by
   ext x; simp [mem_hyperplaneSection_iff, Submodule.mem_orthogonal_singleton_iff_inner_right]
+
 public theorem hyperplaneSection_mono (ξ : E) {K L : Set E} (hKL : K ⊆ L) :
     hyperplaneSection ξ K ⊆ hyperplaneSection ξ L := inter_subset_inter_left _ hKL
+
 /-- Any linear isometry fixing `ξ` commutes with `PaperLib.Convex.hyperplaneSection ξ`. -/
 public theorem image_hyperplaneSection_of_map_eq {ξ : E} {φ : E ≃ₗᵢ[ℝ] E} (hξ : φ ξ = ξ)
     (K : Set E) : φ '' hyperplaneSection ξ K = hyperplaneSection ξ (φ '' K) := by
@@ -450,19 +478,25 @@ public theorem image_hyperplaneSection_of_map_eq {ξ : E} {φ : E ≃ₗᵢ[ℝ]
 /-- The orthogonal projection $K \mid \xi^\perp = P_{\xi^\perp}(K)$ of $K \subseteq E$. -/
 public noncomputable def hyperplaneProj (ξ : E) (K : Set E) : Set E :=
   (ℝ ∙ ξ)ᗮ.starProjection '' K
+
 public theorem hyperplaneProj_def (ξ : E) (K : Set E) :
     hyperplaneProj ξ K = (ℝ ∙ ξ)ᗮ.starProjection '' K := (rfl)
+
 public theorem mem_hyperplaneProj_iff {ξ : E} {K : Set E} {y : E} :
     y ∈ hyperplaneProj ξ K ↔ ∃ x ∈ K, (ℝ ∙ ξ)ᗮ.starProjection x = y := Iff.rfl
+
 public theorem hyperplaneProj_subset_orthogonal (ξ : E) (K : Set E) :
     hyperplaneProj ξ K ⊆ (ℝ ∙ ξ)ᗮ := fun _ ⟨x, _, hx⟩ ↦
   hx ▸ Submodule.starProjection_apply_mem _ x
+
 @[simp, grind =] public theorem hyperplaneProj_neg (ξ : E) (K : Set E) :
     hyperplaneProj (-ξ) K = hyperplaneProj ξ K := by
   ext y; simp only [mem_hyperplaneProj_iff]
   exact exists_congr fun x ↦ and_congr_right fun _ ↦ by rw [starProjection_orthogonal_neg]
+
 public theorem hyperplaneProj_mono (ξ : E) {K L : Set E} (hKL : K ⊆ L) :
     hyperplaneProj ξ K ⊆ hyperplaneProj ξ L := image_mono hKL
+
 /-- Any linear isometry fixing `ξ` commutes with `PaperLib.Convex.hyperplaneProj ξ`. -/
 public theorem image_hyperplaneProj_of_map_eq {ξ : E} {φ : E ≃ₗᵢ[ℝ] E} (hξ : φ ξ = ξ)
     (K : Set E) : φ '' hyperplaneProj ξ K = hyperplaneProj ξ (φ '' K) := by
@@ -474,8 +508,10 @@ public theorem image_hyperplaneProj_of_map_eq {ξ : E} {φ : E ≃ₗᵢ[ℝ] E}
 /-- The subspace one-sided polar $S^{\circ, \xi^\perp} = S^\circ \cap \xi^\perp$. -/
 public noncomputable def subspacePolar (ξ : E) (S : Set E) : Set E :=
   _root_.InnerProductSpace.oneSidedPolar S ∩ (ℝ ∙ ξ)ᗮ
+
 public theorem subspacePolar_def (ξ : E) (S : Set E) :
     subspacePolar ξ S = _root_.InnerProductSpace.oneSidedPolar S ∩ (ℝ ∙ ξ)ᗮ := (rfl)
+
 public theorem mem_subspacePolar_iff {ξ : E} {S : Set E} {y : E} :
     y ∈ subspacePolar ξ S ↔ (∀ x ∈ S, inner ℝ x y ≤ 1) ∧ y ∈ (ℝ ∙ ξ)ᗮ := by
   rw [subspacePolar_def, mem_inter_iff, _root_.InnerProductSpace.mem_oneSidedPolar, SetLike.mem_coe]
@@ -673,14 +709,18 @@ public theorem polarBody_map_continuousLinearEquiv [CompleteSpace E] (T : E ≃L
 /-- Orthogonal projection $K \mid \xi^\perp$ bundled as a `ConvexBody E`. -/
 public noncomputable def hyperplaneProj (ξ : E) (K : _root_.ConvexBody E) : _root_.ConvexBody E :=
   K.map (ℝ ∙ ξ)ᗮ.starProjection
+
 public theorem hyperplaneProj_def (ξ : E) (K : _root_.ConvexBody E) :
     hyperplaneProj ξ K = K.map (ℝ ∙ ξ)ᗮ.starProjection := (rfl)
+
 @[simp, grind =] public theorem coe_hyperplaneProj (ξ : E) (K : _root_.ConvexBody E) :
     (hyperplaneProj ξ K : Set E) = Convex.hyperplaneProj ξ (K : Set E) := by
   rw [hyperplaneProj_def, _root_.ConvexBody.coe_map, Convex.hyperplaneProj_def]
+
 public theorem mem_hyperplaneProj_iff {ξ : E} {K : _root_.ConvexBody E} {y : E} :
     y ∈ hyperplaneProj ξ K ↔ ∃ x ∈ K, (ℝ ∙ ξ)ᗮ.starProjection x = y := by
   rw [hyperplaneProj_def, _root_.ConvexBody.mem_map]
+
 @[simp, grind =] public theorem hyperplaneProj_neg (ξ : E) (K : _root_.ConvexBody E) :
     hyperplaneProj (-ξ) K = hyperplaneProj ξ K := by
   apply _root_.ConvexBody.ext
@@ -881,6 +921,7 @@ public def HasContinualRubikProperty (K L : Set (EuclideanSpace ℝ (Fin 3))) : 
         LinearIsometryEquiv.IsSubspaceRotation ξ φ ∧
           φ '' hyperplaneProj ξ K = hyperplaneProj ξ L) →
     K = L ∨ K = Neg.neg '' L
+
 public theorem hasContinualRubikProperty_iff {K L : Set (EuclideanSpace ℝ (Fin 3))} :
     HasContinualRubikProperty K L ↔ ((interior K).Nonempty → (interior L).Nonempty →
       (∀ ξ ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
@@ -944,6 +985,7 @@ public def HasContinualRubikProperty (K L : _root_.ConvexBody (EuclideanSpace �
             Convex.hyperplaneProj ξ (L : Set (EuclideanSpace ℝ (Fin 3)))) →
     (K : Set (EuclideanSpace ℝ (Fin 3))) = (L : Set (EuclideanSpace ℝ (Fin 3))) ∨
       (K : Set (EuclideanSpace ℝ (Fin 3))) = Neg.neg '' (L : Set (EuclideanSpace ℝ (Fin 3)))
+
 public theorem hasContinualRubikProperty_iff
     {K L : _root_.ConvexBody (EuclideanSpace ℝ (Fin 3))} :
     HasContinualRubikProperty K L ↔

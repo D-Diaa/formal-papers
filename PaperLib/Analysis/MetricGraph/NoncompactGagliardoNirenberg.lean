@@ -49,6 +49,7 @@ variable {V BEdge Ray : Type*} [Fintype BEdge] [Fintype Ray] {G : MetricGraph V 
 /-- Operator-norm contraction bound `‖toL2‖ ≤ 1` on `G.NoncompactGraphH1`. -/
 theorem norm_toL2_opNorm_le_one : ‖toL2 (G := G)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by simpa using norm_toL2_le u
+
 /-- Operator-norm contraction bound `‖toDerivL2‖ ≤ 1` on `G.NoncompactGraphH1`. -/
 theorem norm_toDerivL2_opNorm_le_one : ‖toDerivL2 (G := G)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by simpa using norm_toDerivL2_le u
@@ -60,6 +61,7 @@ private lemma norm_sq_l2_eq_single [Fintype BEdge] [Fintype Ray] (f : G.Noncompa
   classical
   rw [PiLp.norm_sq_eq_of_L2, Fintype.sum_eq_single x₀]; intro x hx
   rw [h0 x hx, norm_zero, zero_pow two_ne_zero]
+
 private lemma trace_single_edge_eq_zero [DecidableEq (BEdge ⊕ Ray)] (e : BEdge)
     (w : TauCeti.W1p0 (volume : Measure ℝ) ⟨Ioo 0 (G.edgeLen e), isOpen_Ioo⟩ 2) {v : V}
     (h : G.IncidHalfEdge v) : G.noncompactHalfEdgeTraceL h
@@ -73,6 +75,7 @@ private lemma trace_single_edge_eq_zero [DecidableEq (BEdge ⊕ Ray)] (e : BEdge
       rw [noncompactHalfEdgeTraceL_inEdge]; rcases eq_or_ne e' e with rfl | hne
       exacts [by simpa using congrArg Prod.snd h0, by simp [hne]]
   | ray _ _ => rw [noncompactHalfEdgeTraceL_ray]; simp [TauCeti.W1p.halfLineEval_zero]
+
 /-- Extend `w ∈ W^{1,2}_0(0, G.edgeLen e)` by `0` outside bounded edge `e`. -/
 noncomputable def ofEdgeW1p0 (e : BEdge)
     (w : TauCeti.W1p0 (volume : Measure ℝ) ⟨Ioo 0 (G.edgeLen e), isOpen_Ioo⟩ 2) :
@@ -81,10 +84,12 @@ noncomputable def ofEdgeW1p0 (e : BEdge)
   exact ⟨PiLp.single 2 (.inl e) (w : G.NoncompactEdgeH1 (.inl e)),
     mem_noncompactH1Submodule_iff.mpr fun _ h₁ h₂ ↦
       (trace_single_edge_eq_zero e w h₁).trans (trace_single_edge_eq_zero e w h₂).symm⟩
+
 @[simp, grind =] lemma ofEdgeW1p0_apply_edge_ne {e e' : BEdge} (hne : e' ≠ e)
     (w : TauCeti.W1p0 (volume : Measure ℝ) ⟨Ioo 0 (G.edgeLen e), isOpen_Ioo⟩ 2) :
     (ofEdgeW1p0 (G := G) e w).1 (.inl e') = 0 := by
   simp [ofEdgeW1p0, show (Sum.inl e' : BEdge ⊕ Ray) ≠ .inl e from hne ∘ Sum.inl.inj]
+
 /-- Continuous representative of `ofEdgeW1p0 e w` vanishes on every bounded edge `e' ≠ e`. -/
 @[simp, grind =] theorem edgeRep_ofEdgeW1p0_ne {e e' : BEdge} (hne : e' ≠ e)
     (w : TauCeti.W1p0 (volume : Measure ℝ) ⟨Ioo 0 (G.edgeLen e), isOpen_Ioo⟩ 2) (x : ℝ) :
@@ -95,10 +100,13 @@ variable (e : BEdge) (w : TauCeti.W1p0 (volume : Measure ℝ) ⟨Ioo 0 (G.edgeLe
 lemma ofEdgeW1p0_def [DecidableEq BEdge] [DecidableEq Ray] :
     (ofEdgeW1p0 (G := G) e w).1 = PiLp.single 2 (.inl e) (w : G.NoncompactEdgeH1 (.inl e)) := by
   apply PiLp.ext; intro x; by_cases hx : x = .inl e <;> [subst hx; skip] <;> simp [ofEdgeW1p0, *]
+
 @[simp, grind =] lemma ofEdgeW1p0_apply_edge_same :
     (ofEdgeW1p0 (G := G) e w).1 (.inl e) = (w : G.NoncompactEdgeH1 (.inl e)) := by simp [ofEdgeW1p0]
+
 @[simp, grind =] lemma ofEdgeW1p0_apply_ray (r : Ray) :
     (ofEdgeW1p0 (G := G) e w).1 (.inr r) = 0 := by simp [ofEdgeW1p0]
+
 /-- `ofEdgeW1p0 e w` vanishes at every vertex of `G`. -/
 @[simp, grind =] theorem vertexVal_ofEdgeW1p0 (v : V) :
     vertexVal (ofEdgeW1p0 (G := G) e w) v = 0 := by
@@ -107,15 +115,18 @@ lemma ofEdgeW1p0_def [DecidableEq BEdge] [DecidableEq Ray] :
   · obtain ⟨h⟩ := hne; rw [vertexVal_eq_noncompactHalfEdgeTraceL _ h, ofEdgeW1p0_def]
     exact trace_single_edge_eq_zero e w h
   · exact vertexVal_eq_zero_of_isEmpty _ hne
+
 /-- Continuous representative of `ofEdgeW1p0 e w` on edge `e`. -/
 @[simp, grind =] theorem edgeRep_ofEdgeW1p0_same (x : ℝ) :
     edgeRep (ofEdgeW1p0 (G := G) e w) e x = TauCeti.W1p.intervalRepresentativeL (G.edgeLen_pos e)
       (w : G.NoncompactEdgeH1 (.inl e)) (projIcc 0 (G.edgeLen e) (G.edgeLen_nonneg e) x) := by
   rw [edgeRep_def, edgeRepMap_apply, ofEdgeW1p0_apply_edge_same]
+
 /-- Continuous ray representative of `ofEdgeW1p0 e w` vanishes on every ray `r`. -/
 @[simp, grind =] theorem rayRep_ofEdgeW1p0 (r : Ray) (x : ℝ) :
     rayRep (ofEdgeW1p0 (G := G) e w) r x = 0 := by
   rw [rayRep_def, ofEdgeW1p0_apply_ray, TauCeti.W1p.halfLineEval_zero]
+
 /-- Squared $L^2$ norm of `ofEdgeW1p0 e w` equals `‖TauCeti.W1p.value w‖ ^ 2`. -/
 theorem norm_sq_toL2_ofEdgeW1p0 [Fintype BEdge] [Fintype Ray] :
     ‖toL2 (ofEdgeW1p0 (G := G) e w)‖ ^ 2 =
@@ -125,6 +136,7 @@ theorem norm_sq_toL2_ofEdgeW1p0 [Fintype BEdge] [Fintype Ray] :
   exacts [by rw [toL2_apply_edge, ofEdgeW1p0_apply_edge_ne (hne ∘ congrArg Sum.inl),
     ← TauCeti.W1p.valueL_apply, map_zero],
     by rw [toL2_apply_ray, ofEdgeW1p0_apply_ray, ← TauCeti.W1p.valueL_apply, map_zero]]
+
 /-- Squared derivative $L^2$ norm of `ofEdgeW1p0 e w` equals `‖TauCeti.W1p.gradient w‖ ^ 2`. -/
 theorem norm_sq_toDerivL2_ofEdgeW1p0 [Fintype BEdge] [Fintype Ray] :
     ‖toDerivL2 (ofEdgeW1p0 (G := G) e w)‖ ^ 2 =
@@ -145,6 +157,7 @@ private lemma trace_single_ray_eq_zero [DecidableEq (BEdge ⊕ Ray)] (r : Ray)
   | ray r' _ =>
       rw [noncompactHalfEdgeTraceL_ray]; rcases eq_or_ne r' r with rfl | hne
       exacts [by simpa using hw0, by simp [hne, TauCeti.W1p.halfLineEval_zero]]
+
 /-- Extend `w ∈ H^1(0, ∞)` with `halfLineEval w 0 = 0` along ray `r` by `0` elsewhere. -/
 noncomputable def ofRayW1p0 (r : Ray)
     (w : TauCeti.W1p (volume : Measure ℝ) TauCeti.W1p.halfLineOpens 2)
@@ -152,11 +165,13 @@ noncomputable def ofRayW1p0 (r : Ray)
   classical
   exact ⟨PiLp.single 2 (.inr r) w, mem_noncompactH1Submodule_iff.mpr fun _ h₁ h₂ ↦
     (trace_single_ray_eq_zero r w hw0 h₁).trans (trace_single_ray_eq_zero r w hw0 h₂).symm⟩
+
 @[simp, grind =] lemma ofRayW1p0_apply_ray_ne {r r' : Ray} (hne : r' ≠ r)
     (w : TauCeti.W1p (volume : Measure ℝ) TauCeti.W1p.halfLineOpens 2)
     (hw0 : TauCeti.W1p.halfLineEval w 0 = 0) :
     (ofRayW1p0 (G := G) r w hw0).1 (.inr r') = 0 := by
   simp [ofRayW1p0, show (Sum.inr r' : BEdge ⊕ Ray) ≠ .inr r from hne ∘ Sum.inr.inj]
+
 /-- Continuous ray representative of `ofRayW1p0 r w hw0` vanishes on every ray `r' ≠ r`. -/
 @[simp, grind =] theorem rayRep_ofRayW1p0_ne {r r' : Ray} (hne : r' ≠ r)
     (w : TauCeti.W1p (volume : Measure ℝ) TauCeti.W1p.halfLineOpens 2)
@@ -169,10 +184,13 @@ variable (r : Ray) (w : TauCeti.W1p (volume : Measure ℝ) TauCeti.W1p.halfLineO
 lemma ofRayW1p0_def [DecidableEq BEdge] [DecidableEq Ray] :
     (ofRayW1p0 (G := G) r w hw0).1 = PiLp.single 2 (.inr r) w := by
   apply PiLp.ext; intro x; by_cases hx : x = .inr r <;> [subst hx; skip] <;> simp [ofRayW1p0, *]
+
 @[simp, grind =] lemma ofRayW1p0_apply_edge (e : BEdge) :
     (ofRayW1p0 (G := G) r w hw0).1 (.inl e) = 0 := by simp [ofRayW1p0]
+
 @[simp, grind =] lemma ofRayW1p0_apply_ray_same :
     (ofRayW1p0 (G := G) r w hw0).1 (.inr r) = w := by simp [ofRayW1p0]
+
 /-- `ofRayW1p0 r w hw0` vanishes at every vertex of `G`. -/
 @[simp, grind =] theorem vertexVal_ofRayW1p0 (v : V) :
     vertexVal (ofRayW1p0 (G := G) r w hw0) v = 0 := by
@@ -181,14 +199,17 @@ lemma ofRayW1p0_def [DecidableEq BEdge] [DecidableEq Ray] :
   · obtain ⟨h⟩ := hne; rw [vertexVal_eq_noncompactHalfEdgeTraceL _ h, ofRayW1p0_def]
     exact trace_single_ray_eq_zero r w hw0 h
   · exact vertexVal_eq_zero_of_isEmpty _ hne
+
 /-- Continuous bounded-edge representative of `ofRayW1p0 r w hw0` vanishes on every edge `e`. -/
 @[simp, grind =] theorem edgeRep_ofRayW1p0 (e : BEdge) (x : ℝ) :
     edgeRep (ofRayW1p0 (G := G) r w hw0) e x = 0 := by
   rw [edgeRep_def, edgeRepMap_apply, ofRayW1p0_apply_edge, map_zero]; rfl
+
 /-- Continuous ray representative of `ofRayW1p0 r w hw0` on ray `r` equals `halfLineEval w`. -/
 @[simp, grind =] theorem rayRep_ofRayW1p0_same (x : ℝ) :
     rayRep (ofRayW1p0 (G := G) r w hw0) r x = TauCeti.W1p.halfLineEval w x := by
   rw [rayRep_def, ofRayW1p0_apply_ray_same]
+
 /-- Squared $L^2$ norm of `ofRayW1p0 r w hw0` equals `‖TauCeti.W1p.value w‖ ^ 2`. -/
 theorem norm_sq_toL2_ofRayW1p0 [Fintype BEdge] [Fintype Ray] :
     ‖toL2 (ofRayW1p0 (G := G) r w hw0)‖ ^ 2 = ‖TauCeti.W1p.value w‖ ^ 2 := by
@@ -197,6 +218,7 @@ theorem norm_sq_toL2_ofRayW1p0 [Fintype BEdge] [Fintype Ray] :
   exacts [by rw [toL2_apply_edge, ofRayW1p0_apply_edge, ← TauCeti.W1p.valueL_apply, map_zero],
     by rw [toL2_apply_ray, ofRayW1p0_apply_ray_ne (hne ∘ congrArg Sum.inr),
       ← TauCeti.W1p.valueL_apply, map_zero]]
+
 /-- Squared derivative $L^2$ norm of `ofRayW1p0 r w hw0` equals `‖TauCeti.W1p.gradient w‖ ^ 2`. -/
 theorem norm_sq_toDerivL2_ofRayW1p0 [Fintype BEdge] [Fintype Ray] :
     ‖toDerivL2 (ofRayW1p0 (G := G) r w hw0)‖ ^ 2 = ‖TauCeti.W1p.gradient w‖ ^ 2 := by
@@ -216,6 +238,7 @@ private lemma halfLineEval_zero_of_mem_w1p0
       rw [TauCeti.W1p.halfLineEval_eq_of_continuousOn_ae_eq _ φ.contDiff.continuous.continuousOn
         (TauCeti.W1p.value_ofTestFunctionₗ_ae φ) le_rfl]
       exact image_eq_zero_of_notMem_tsupport fun h0 ↦ lt_irrefl (0 : ℝ) (φ.tsupport_subset h0)) w.2
+
 /-- `G.NoncompactGraphH1` is infinite-dimensional whenever `BEdge ⊕ Ray` is nonempty. -/
 theorem not_finiteDimensional [Nonempty (BEdge ⊕ Ray)] :
     ¬ FiniteDimensional ℝ G.NoncompactGraphH1 := by
@@ -248,14 +271,17 @@ theorem abs_edgeRep_sub_le (u : G.NoncompactGraphH1) (e : BEdge) {x y : ℝ}
   rw [← edgeRep_toCoreFormDomain u e x, ← edgeRep_toCoreFormDomain u e y,
     ← toDerivL2_toCoreFormDomain u e]
   exact FormDomain.abs_edgeRep_sub_le (toCoreFormDomain u) e hx hy
+
 /-- Morrey $1/2$-Hölder bound along ray `r`. -/
 theorem abs_rayRep_sub_le (u : G.NoncompactGraphH1) (r : Ray) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     |rayRep u r x - rayRep u r y| ≤ Real.sqrt |x - y| * ‖toDerivL2 u (.inr r)‖ := by
   rw [rayRep_def, rayRep_def, toDerivL2_apply_ray]
   exact TauCeti.W1p.abs_halfLineEval_sub_le (u.1 (.inr r)) hy hx
+
 /-- Decay at infinity along ray `r`: `rayRep u r x → 0` as `x → ∞`. -/
 theorem tendsto_rayRep_atTop (u : G.NoncompactGraphH1) (r : Ray) :
     Tendsto (rayRep u r) atTop (𝓝 0) := TauCeti.W1p.tendsto_halfLineEval_atTop (u.1 (.inr r))
+
 /-- Global continuity of `toPointFun u : G.Point → ℝ` on finite walk-preconnected graphs. -/
 theorem continuous_toPointFun [Fact G.IsPreconnected] [Finite BEdge] [Finite Ray]
     (u : G.NoncompactGraphH1) : Continuous (toPointFun u) := by
@@ -297,11 +323,13 @@ theorem continuous_toPointFun [Fact G.IsPreconnected] [Finite BEdge] [Finite Ray
         rcases h with ⟨e, _⟩ | ⟨e, _⟩ | ⟨r, _⟩; exacts [⟨.inl e⟩, ⟨.inl e⟩, ⟨.inr r⟩]
       all_goals first | exact (hne ⟨.inl e⟩).elim | exact (hne ⟨.inr r⟩).elim
     rw [hzero]; exact continuous_const
+
 /-- For `p ≥ 0` and bounded edge `e`, `|edgeRep u e ·| ^ p` is integrable on `(0, G.edgeLen e)`. -/
 theorem integrableOn_edgeRep_abs_rpow (u : G.NoncompactGraphH1) (e : BEdge) {p : ℝ} (hp : 0 ≤ p) :
     IntegrableOn (fun x ↦ |edgeRep u e x| ^ p) (Ioo 0 (G.edgeLen e)) volume :=
   (((continuousOn_edgeRep u e).abs.rpow_const fun _ _ ↦ Or.inr hp).integrableOn_compact
     isCompact_Icc).mono_set Ioo_subset_Icc_self
+
 /-- For `p ≥ 2` and ray `r`, `|rayRep u r ·| ^ p` is integrable on `(0, ∞)`. -/
 theorem integrableOn_rayRep_abs_rpow (u : G.NoncompactGraphH1) (r : Ray) {p : ℝ} (hp : 2 ≤ p) :
     IntegrableOn (fun x ↦ |rayRep u r x| ^ p) (Ioi 0) volume := by
@@ -330,6 +358,7 @@ variable {V BEdge Ray : Type*}
 private def walkSteps {G : MetricGraph V BEdge Ray} : ∀ {u v : V}, G.Walk u v → ℕ
   | _, _, .nil _ => 0
   | _, _, .consFwd _ _ _ p | _, _, .consBwd _ _ _ p => walkSteps p + 1
+
 private lemma abs_edgeRep_sq_sub_le {G : MetricGraph V BEdge Ray} (u : G.NoncompactGraphH1)
     (e : BEdge) {s t : ℝ} (hs : s ∈ Icc 0 (G.edgeLen e)) (ht : t ∈ Icc 0 (G.edgeLen e)) :
     |(edgeRep u e t) ^ 2 - (edgeRep u e s) ^ 2| ≤
@@ -375,6 +404,7 @@ private lemma abs_edgeRep_sq_sub_le {G : MetricGraph V BEdge Ray} (u : G.Noncomp
         (Eventually.of_forall (Ioo_subset_Ioo (le_min hs.1 ht.1) (max_le hs.2 ht.2))))
   rw [hdiff, abs_mul, abs_of_nonneg zero_le_two, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hni.trans hcs) zero_le_two
+
 private lemma ray_add_finset_sum_le [Fintype BEdge] [Fintype Ray] {G : MetricGraph V BEdge Ray}
     (u : G.NoncompactGraphH1) (r₀ : Ray) (S : Finset BEdge) :
     2 * ‖toL2 u (.inr r₀)‖ * ‖toDerivL2 u (.inr r₀)‖ +
@@ -396,6 +426,7 @@ private lemma ray_add_finset_sum_le [Fintype BEdge] [Fintype Ray] {G : MetricGra
         mul_le_mul_of_nonneg_left (Real.sum_mul_le_sqrt_mul_sqrt Finset.univ _ _) zero_le_two
     _ = 2 * ‖toL2 u‖ * ‖toDerivL2 u‖ := by rw [← PiLp.norm_sq_eq_of_L2, ← PiLp.norm_sq_eq_of_L2,
         Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _), mul_assoc]
+
 /-- Sharp global Agmon inequality along any ray `r` on a finite metric multigraph. -/
 theorem rayRep_sq_le [Fintype BEdge] [Fintype Ray] {G : MetricGraph V BEdge Ray}
     (u : G.NoncompactGraphH1) (r : Ray) {x : ℝ} (hx : 0 ≤ x) :
@@ -404,6 +435,7 @@ theorem rayRep_sq_le [Fintype BEdge] [Fintype Ray] {G : MetricGraph V BEdge Ray}
   refine (?_ : _ ≤ 2 * ‖toL2 u (.inr r)‖ * ‖toDerivL2 u (.inr r)‖).trans h2
   rw [rayRep_def, toL2_apply_ray, toDerivL2_apply_ray]
   exact TauCeti.W1p.halfLineEval_sq_le (u.1 (.inr r)) hx
+
 private lemma exists_agmon_edge_finset {G : MetricGraph V BEdge Ray} [Fact G.IsConnected]
     [Nonempty Ray] (u : G.NoncompactGraphH1) :
     ∃ (r₀ : Ray) (d : V → ℕ), ∀ v : V, ∃ F : Finset BEdge,
@@ -459,12 +491,14 @@ private lemma exists_agmon_edge_finset {G : MetricGraph V BEdge Ray} [Fact G.IsC
       rw [edgeRep_at_zero, edgeRep_at_edgeLen, hs, ht] at h0
       exact hstep_z z e hdz (by rw [hs, ht, hdw]; exact max_eq_right (a := d z) (b := k) hdz.le)
         (by rw [hs, ht]; exact (min_le_left _ _).trans_lt hdz) ((le_abs_self _).trans h0)
+
 /-- Sharp global Agmon inequality at vertices of connected finite graphs with at least one ray. -/
 theorem vertexVal_sq_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fintype BEdge]
     [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) (v : V) :
     (vertexVal u v) ^ 2 ≤ 2 * ‖toL2 u‖ * ‖toDerivL2 u‖ := by
   obtain ⟨r₀, _, hF⟩ := exists_agmon_edge_finset u; obtain ⟨F, _, hF_est⟩ := hF v
   exact hF_est.trans (ray_add_finset_sum_le u r₀ F)
+
 /-- Sharp global Agmon inequality on bounded edges of connected finite graphs with a ray. -/
 theorem edgeRep_sq_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fintype BEdge]
     [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) (e : BEdge) {x : ℝ}
@@ -486,6 +520,7 @@ theorem edgeRep_sq_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fintyp
       (min_eq_left hle)
   · exact hfrom (G.tgt e) (G.edgeLen e) (right_mem_Icc.mpr (G.edgeLen_nonneg e))
       (edgeRep_at_edgeLen u e) (min_eq_right hlt.le)
+
 /-- Sharp global Agmon inequality everywhere on `G.Point`. -/
 theorem toPointFun_sq_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fintype BEdge]
     [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) (x : G.Point) :
@@ -495,12 +530,14 @@ theorem toPointFun_sq_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fin
   · rw [← G.edgeMap_coe_Ioo e t, toPointFun_edgeMap u e (Ioo_subset_Icc_self t.2)]
     exact edgeRep_sq_le u e (Ioo_subset_Icc_self t.2)
   · rw [← G.rayMap_coe_Ioi r t, toPointFun_rayMap u r t.2.le]; exact rayRep_sq_le u r t.2.le
+
 /-- Sharp uniform $L^\infty$ Sobolev bound `|toPointFun u x| ≤ ‖u‖` everywhere on `G.Point`. -/
 theorem abs_toPointFun_le_norm {G : MetricGraph V BEdge Ray} [Fact G.IsConnected] [Fintype BEdge]
     [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) (x : G.Point) :
     |toPointFun u x| ≤ ‖u‖ := by
   refine le_of_sq_le_sq ?_ (norm_nonneg u)
   rw [sq_abs, norm_sq_eq_add]; linarith [toPointFun_sq_le u x, sq_nonneg (‖toL2 u‖ - ‖toDerivL2 u‖)]
+
 /-- Full-graph Gagliardo--Nirenberg $L^p$ inequality ($p \ge 2$) with constant $2^{(p-2)/2}$. -/
 theorem sum_integral_abs_rpow_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected]
     [Fintype BEdge] [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) {p : ℝ} (hp : 2 ≤ p) :
@@ -548,6 +585,7 @@ theorem sum_integral_abs_rpow_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnect
               ‖toDerivL2 u‖ ^ (p / 2 - 1) by ring,
           ← Real.rpow_add_of_nonneg (norm_nonneg _) (by linarith) zero_le_two,
           show p / 2 - 1 + 2 = p / 2 + 1 by ring]
+
 /-- Bounded-core Gagliardo--Nirenberg $L^p$ inequality ($p \ge 2$) with constant $2^{(p-2)/2}$. -/
 theorem sum_integral_edgeRep_abs_rpow_le {G : MetricGraph V BEdge Ray} [Fact G.IsConnected]
     [Fintype BEdge] [Fintype Ray] [Nonempty Ray] (u : G.NoncompactGraphH1) {p : ℝ} (hp : 2 ≤ p) :
@@ -606,6 +644,7 @@ theorem tendstoUniformlyOn_edgeRep_of_tendsto_toWeakSpace
   have habs := abs_sub (-(edgeRep (u n - u₀) e x - edgeRep (u n - u₀) e y))
     (edgeRep (u n) e y - edgeRep u₀ e y)
   rw [_root_.abs_neg] at habs; linarith [hn y hy]
+
 /-- Weak convergence implies uniform convergence of `rayRep` on `[0, a]`. -/
 theorem tendstoUniformlyOn_rayRep_of_tendsto_toWeakSpace
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n)) atTop
@@ -618,6 +657,7 @@ theorem tendstoUniformlyOn_rayRep_of_tendsto_toWeakSpace
   exact TauCeti.W1p.tendstoUniformlyOn_halfLineEval_of_tendsto_toWeakSpace
     (TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.mpr fun f ↦
       TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.mp hu (f.comp projR)) a
+
 /-- Weak convergence in `G.NoncompactGraphH1` implies pointwise convergence of `toPointFun`. -/
 theorem tendsto_toPointFun_of_tendsto_toWeakSpace
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n)) atTop
@@ -638,6 +678,7 @@ private lemma tendsto_sum_univ {f : BEdge → ℕ → ℝ} {g : BEdge → ℝ}
   classical
   refine Finset.univ.induction_on (by simp) fun e s he ih ↦ ?_
   simpa only [Finset.sum_insert he] using (h e).add ih
+
 /-- Weak convergence implies strong $L^r$ (`r ≥ 1`) convergence on the bounded core. -/
 theorem tendsto_sum_core_abs_sub_rpow_of_tendsto_toWeakSpace
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n)) atTop
@@ -669,6 +710,7 @@ theorem tendsto_sum_core_abs_sub_rpow_of_tendsto_toWeakSpace
             max_eq_left hlen.le]; field_simp
   rw [Real.dist_eq, sub_zero,
     abs_of_nonneg (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) r)]; linarith
+
 /-- Weak convergence passes to the limit in the bounded-core power nonlinearity pairing. -/
 theorem tendsto_sum_core_rpow_mul_of_tendsto_toWeakSpace
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n)) atTop
@@ -728,18 +770,21 @@ private lemma norm_map_sq_le_liminf_of_tendsto_toWeakSpace {u : ℕ → G.Noncom
     hlhs.isBoundedUnder_ge hbdd.isCoboundedUnder_ge
   have hsq := norm_sub_sq_real (T (u n)) (T u₀)
   rw [real_inner_comm] at hsq; linarith [sq_nonneg ‖T (u n) - T u₀‖]
+
 /-- Weak lower semicontinuity of `‖toDerivL2 ·‖ ^ 2` on `G.NoncompactGraphH1`. -/
 theorem norm_toDerivL2_sq_le_liminf_of_tendsto_toWeakSpace {u : ℕ → G.NoncompactGraphH1}
     {u₀ : G.NoncompactGraphH1} (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n))
       atTop (𝓝 (toWeakSpace ℝ G.NoncompactGraphH1 u₀))) :
     ‖toDerivL2 u₀‖ ^ 2 ≤ Filter.liminf (fun n ↦ ‖toDerivL2 (u n)‖ ^ 2) atTop :=
   norm_map_sq_le_liminf_of_tendsto_toWeakSpace hu toDerivL2
+
 /-- Weak lower semicontinuity of `‖toL2 ·‖ ^ 2` on `G.NoncompactGraphH1`. -/
 theorem norm_toL2_sq_le_liminf_of_tendsto_toWeakSpace {u : ℕ → G.NoncompactGraphH1}
     {u₀ : G.NoncompactGraphH1} (hu : Tendsto (fun n ↦ toWeakSpace ℝ G.NoncompactGraphH1 (u n))
       atTop (𝓝 (toWeakSpace ℝ G.NoncompactGraphH1 u₀))) :
     ‖toL2 u₀‖ ^ 2 ≤ Filter.liminf (fun n ↦ ‖toL2 (u n)‖ ^ 2) atTop :=
   norm_map_sq_le_liminf_of_tendsto_toWeakSpace hu toL2
+
 /-- Every norm-bounded sequence in `G.NoncompactGraphH1` admits a weakly convergent subsequence. -/
 theorem exists_subseq_tendsto_toWeakSpace {u : ℕ → G.NoncompactGraphH1} {R : ℝ}
     (hu : ∀ n, ‖u n‖ ≤ R) : ∃ (φ : ℕ → ℕ) (u₀ : G.NoncompactGraphH1), StrictMono φ ∧
@@ -758,9 +803,11 @@ end NoncompactGraphH1
 /-- `starRayGraph Ray` is connected for any ray index type `Ray`. -/
 theorem isConnected_starRayGraph (Ray : Type*) : (starRayGraph Ray).IsConnected :=
   ⟨⟨()⟩, isPreconnected_starRayGraph Ray⟩
+
 /-- `Fact` instance witnessing connectedness of `starRayGraph Ray`. -/
 instance instFactIsConnectedStarRayGraph (Ray : Type*) :
     Fact (starRayGraph Ray).IsConnected := ⟨isConnected_starRayGraph Ray⟩
+
 /-- Sharpness witness on `starRayGraph PUnit.{1}` attaining equality in the global Agmon bounds. -/
 theorem exists_starRayGraph_agmon_sharp_witness : let G := starRayGraph PUnit.{1}
     ∃ u : G.NoncompactGraphH1, u ≠ 0 ∧ ‖u‖ = 1 ∧ NoncompactGraphH1.toPointFun u (.vertex ()) = 1 ∧

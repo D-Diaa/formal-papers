@@ -397,12 +397,18 @@ instance instMultiring (S : Submonoid A) : Multiring (MarshallQuotient S) :=
 section MultiringDiamondChecks
 example (S : Submonoid A) :
     (instMultiring S).toAddCanonicalHypergroup = instAddCanonicalHypergroup S := rfl
+
 example (S : Submonoid A) :
     (instMultiring S).toCommMonoidWithZero = instCommMonoidWithZero S := rfl
+
 example (S : Submonoid A) : (instMultiring S).toZero = instZero S := rfl
+
 example (S : Submonoid A) : (instMultiring S).toOne = instOne S := rfl
+
 example (S : Submonoid A) : (instMultiring S).toMul = instMul S := rfl
+
 example (S : Submonoid A) : (instMultiring S).toNeg = instNeg S := rfl
+
 example (S : Submonoid A) : (instMultiring S).toHyperAdd = instHyperAdd S := rfl
 end MultiringDiamondChecks
 
@@ -634,15 +640,19 @@ section UnitSubgroupDiamondChecks
 example (N : Subgroup Rˣ) :
     (instCommKrasnerHyperringOfUnitSubgroup N).toAddCanonicalHypergroup =
       (instMultiring N.toDiscreteHyperSubmonoid).toAddCanonicalHypergroup := rfl
+
 example (N : Subgroup Rˣ) :
     (instCommKrasnerHyperringOfUnitSubgroup N).toCommMonoidWithZero =
       (instMultiring N.toDiscreteHyperSubmonoid).toCommMonoidWithZero := rfl
+
 example (N : Subgroup Rˣ) :
     CommKrasnerHyperring.toMultiring (MarshallQuotient N.toDiscreteHyperSubmonoid) =
       instMultiring N.toDiscreteHyperSubmonoid := rfl
+
 example (N : Subgroup Rˣ) :
     (inferInstance : AddCanonicalHypergroup (MarshallQuotient N.toDiscreteHyperSubmonoid)) =
       (instMultiring N.toDiscreteHyperSubmonoid).toAddCanonicalHypergroup := rfl
+
 example (N : Subgroup Rˣ) :
     (inferInstance : CommMonoidWithZero (MarshallQuotient N.toDiscreteHyperSubmonoid)) =
       (instMultiring N.toDiscreteHyperSubmonoid).toCommMonoidWithZero := rfl

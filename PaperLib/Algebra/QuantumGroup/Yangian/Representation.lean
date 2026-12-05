@@ -63,6 +63,7 @@ def weightSpace (μ : ι → ℕ → ℂ) : Submodule ℂ V where
 
 theorem weightSpace_def (μ : ι → ℕ → ℂ) :
     (weightSpace A d V μ : Set V) = {v : V | ∀ i r, hGen A d i r • v = μ i r • v} := by rfl
+
 @[simp] theorem mem_weightSpace_iff {μ : ι → ℕ → ℂ} {v : V} :
     v ∈ weightSpace A d V μ ↔ ∀ i r, hGen A d i r • v = μ i r • v := by rfl
 
@@ -75,6 +76,7 @@ def vacuumSubspace : Submodule ℂ V where
 
 theorem vacuumSubspace_def :
     (vacuumSubspace A d V : Set V) = {v : V | ∀ i r, xPos A d i r • v = 0} := by rfl
+
 @[simp] theorem mem_vacuumSubspace_iff {v : V} :
     v ∈ vacuumSubspace A d V ↔ ∀ i r, xPos A d i r • v = 0 := by rfl
 end Subspaces
@@ -167,8 +169,10 @@ instance instModuleComplexEvalMatSl2Space (a : ℂ) : Module ℂ (EvalMatSl2Spac
   add_smul _ _ _ := EvalMatSl2Space.ext (add_smul _ _ _)
 
 @[simp] theorem evalMatSl2Space_zero_vec (a : ℂ) : (0 : EvalMatSl2Space a).vec = 0 := by rfl
+
 @[simp] theorem evalMatSl2Space_add_vec {a : ℂ} (u v : EvalMatSl2Space a) :
     (u + v).vec = u.vec + v.vec := by rfl
+
 @[simp] theorem evalMatSl2Space_complex_smul_vec {a : ℂ} (c : ℂ) (u : EvalMatSl2Space a) :
     (c • u).vec = c • u.vec := by rfl
 
@@ -914,6 +918,7 @@ noncomputable def sl2CyclicSubmodule (v : V) : Submodule ℂ V where
 theorem sl2CyclicSubmodule_def (v : V) :
     (sl2CyclicSubmodule A d i hAii hdi v : Set V) =
       {w : V | ∃ y : YangianSl2, embedSl2 A d i hAii hdi y • v = w} := by rfl
+
 @[simp] theorem mem_sl2CyclicSubmodule_iff {v w : V} :
     w ∈ sl2CyclicSubmodule A d i hAii hdi v ↔
       ∃ y : YangianSl2, embedSl2 A d i hAii hdi y • v = w := by rfl
@@ -1092,13 +1097,16 @@ theorem vermaLeftIdeal_def (μ : ι → ℕ → ℂ) :
 /-- Additive group structure on `VermaModule A d μ`. -/
 instance instAddCommGroupVermaModule (μ : ι → ℕ → ℂ) : AddCommGroup (VermaModule A d μ) :=
   inferInstanceAs (AddCommGroup (Yangian A d ⧸ vermaLeftIdeal A d μ))
+
 /-- `Yangian A d`-module structure on `VermaModule A d μ`. -/
 instance instModuleYangianVermaModule (μ : ι → ℕ → ℂ) :
     Module (Yangian A d) (VermaModule A d μ) :=
   inferInstanceAs (Module (Yangian A d) (Yangian A d ⧸ vermaLeftIdeal A d μ))
+
 /-- Complex vector space structure on `VermaModule A d μ`. -/
 instance instModuleComplexVermaModule (μ : ι → ℕ → ℂ) : Module ℂ (VermaModule A d μ) :=
   inferInstanceAs (Module ℂ (Yangian A d ⧸ vermaLeftIdeal A d μ))
+
 /-- Scalar-tower compatibility between `ℂ` and `Yangian A d` on `VermaModule A d μ`. -/
 instance instIsScalarTowerVermaModule (μ : ι → ℕ → ℂ) :
     IsScalarTower ℂ (Yangian A d) (VermaModule A d μ) :=
@@ -1194,13 +1202,16 @@ theorem maxProperSubmodule_def (μ : ι → ℕ → ℂ) :
 instance instAddCommGroupIrreducibleQuot (μ : ι → ℕ → ℂ) :
     AddCommGroup (IrreducibleQuot A d μ) :=
   inferInstanceAs (AddCommGroup (VermaModule A d μ ⧸ maxProperSubmodule A d μ))
+
 /-- `Yangian A d`-module structure on `IrreducibleQuot A d μ`. -/
 instance instModuleYangianIrreducibleQuot (μ : ι → ℕ → ℂ) :
     Module (Yangian A d) (IrreducibleQuot A d μ) :=
   inferInstanceAs (Module (Yangian A d) (VermaModule A d μ ⧸ maxProperSubmodule A d μ))
+
 /-- Complex vector space structure on `IrreducibleQuot A d μ`. -/
 instance instModuleComplexIrreducibleQuot (μ : ι → ℕ → ℂ) : Module ℂ (IrreducibleQuot A d μ) :=
   inferInstanceAs (Module ℂ (VermaModule A d μ ⧸ maxProperSubmodule A d μ))
+
 /-- Scalar-tower compatibility between `ℂ` and `Yangian A d` on `IrreducibleQuot A d μ`. -/
 instance instIsScalarTowerIrreducibleQuot (μ : ι → ℕ → ℂ) :
     IsScalarTower ℂ (Yangian A d) (IrreducibleQuot A d μ) :=

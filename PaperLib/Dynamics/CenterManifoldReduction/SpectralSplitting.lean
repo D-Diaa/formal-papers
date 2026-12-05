@@ -246,19 +246,24 @@ variable {A Pc Ps Pu : X →L[ℝ] X} {Kc Kh γ α : ℝ}
 /-- Under an exponential trichotomy, the hyperbolic decay rate `α` is strictly positive. -/
 theorem rate_pos (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) : 0 < α :=
   lt_of_le_of_lt h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Under an exponential trichotomy, `Pu = 1 - Pc - Ps`. -/
 theorem proj_unstable_eq (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) :
     Pu = 1 - Pc - Ps := by rw [← h.2.2.2.2.2.2.2.2.2.1]; abel
+
 /-- Every vector decomposes as `Pc v + Ps v + Pu v = v`. -/
 theorem proj_add_apply (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) (v : X) :
     Pc v + Ps v + Pu v = v := by
   simpa only [add_apply, one_apply_eq_self] using congrArg (· v) h.2.2.2.2.2.2.2.2.2.1
+
 /-- The combined hyperbolic projection `Ps + Pu` equals `1 - Pc`. -/
 theorem hyperbolic_eq_one_sub_center (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) :
     Ps + Pu = 1 - Pc := by rw [← h.2.2.2.2.2.2.2.2.2.1]; abel
+
 /-- The combined hyperbolic projection `Ps + Pu` is idempotent. -/
 theorem isIdempotentElem_hyperbolic (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) :
     IsIdempotentElem (Ps + Pu) := h.hyperbolic_eq_one_sub_center ▸ h.1.one_sub
+
 /-- The combined hyperbolic projection `Ps + Pu` commutes with `A`. -/
 theorem commute_hyperbolic (h : HasExponentialTrichotomy A Pc Ps Pu Kc Kh γ α) :
     Commute A (Ps + Pu) := h.2.2.2.2.2.2.2.2.2.2.2.1.add_right h.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -517,18 +522,22 @@ variable [TopologicalSpace Ec] [AddCommMonoid Ec] [Module ℝ Ec]
 lemma coupledVectorField_def (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) :
     coupledVectorField Ac Ah fc fh = fun z ↦ (Ac z.1 + fc z, Ah z.2 + fh z) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledVectorField`. -/
 @[simp, grind =] lemma coupledVectorField_apply (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) (z : Ec × Eh) :
     coupledVectorField Ac Ah fc fh z = (Ac z.1 + fc z, Ah z.2 + fh z) := rfl
+
 /-- First (center) component of `Dynamics.coupledVectorField`. -/
 lemma coupledVectorField_fst (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) (z : Ec × Eh) :
     (coupledVectorField Ac Ah fc fh z).1 = Ac z.1 + fc z := rfl
+
 /-- Second (hyperbolic) component of `Dynamics.coupledVectorField`. -/
 lemma coupledVectorField_snd (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) (z : Ec × Eh) :
     (coupledVectorField Ac Ah fc fh z).2 = Ah z.2 + fh z := rfl
+
 /-- The origin is an equilibrium of `Dynamics.coupledVectorField` whenever `fc 0 = 0` and
 `fh 0 = 0`. -/
 lemma coupledVectorField_zero_of_apply_zero (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
@@ -575,12 +584,15 @@ def centerGraph (φ : Ec → Eh) : Set (Ec × Eh) := {z : Ec × Eh | z.2 = φ z.
 
 /-- Definitional expansion of `Dynamics.centerGraph`. -/
 lemma centerGraph_def (φ : Ec → Eh) : centerGraph φ = {z : Ec × Eh | z.2 = φ z.1} := rfl
+
 /-- Membership criterion for `Dynamics.centerGraph`. -/
 @[simp, grind =] lemma mem_centerGraph_iff {φ : Ec → Eh} {z : Ec × Eh} :
     z ∈ centerGraph φ ↔ z.2 = φ z.1 := Iff.rfl
+
 /-- Pair membership criterion for `Dynamics.centerGraph`. -/
 lemma mk_mem_centerGraph_iff {φ : Ec → Eh} {x : Ec} {y : Eh} :
     (x, y) ∈ centerGraph φ ↔ y = φ x := Iff.rfl
+
 /-- Every graph point `(x, φ x)` belongs to `Dynamics.centerGraph φ`. -/
 lemma mk_mem_centerGraph (φ : Ec → Eh) (x : Ec) : (x, φ x) ∈ centerGraph φ := rfl
 
@@ -595,15 +607,19 @@ def localCenterGraph (φ : Ec → Eh) (U : Set Ec) : Set (Ec × Eh) :=
 /-- Definitional expansion of `Dynamics.localCenterGraph`. -/
 lemma localCenterGraph_def (φ : Ec → Eh) (U : Set Ec) :
     localCenterGraph φ U = {z : Ec × Eh | z.1 ∈ U ∧ z.2 = φ z.1} := rfl
+
 /-- Membership criterion for `Dynamics.localCenterGraph`. -/
 @[simp, grind =] lemma mem_localCenterGraph_iff {φ : Ec → Eh} {U : Set Ec} {z : Ec × Eh} :
     z ∈ localCenterGraph φ U ↔ z.1 ∈ U ∧ z.2 = φ z.1 := Iff.rfl
+
 /-- The local center graph over `Set.univ` coincides with `Dynamics.centerGraph`. -/
 @[simp] lemma localCenterGraph_univ (φ : Ec → Eh) : localCenterGraph φ univ = centerGraph φ :=
   Set.ext fun _ ↦ by simp
+
 /-- Every local center graph `localCenterGraph φ U` is contained in `centerGraph φ`. -/
 theorem localCenterGraph_subset_centerGraph (φ : Ec → Eh) (U : Set Ec) :
     localCenterGraph φ U ⊆ centerGraph φ := fun _ hz ↦ hz.2
+
 /-- Image parameterization of `localCenterGraph φ U` by `x ↦ (x, φ x)` over `U`. -/
 theorem localCenterGraph_eq_image (φ : Ec → Eh) (U : Set Ec) :
     localCenterGraph φ U = (fun x ↦ (x, φ x)) '' U := by ext ⟨x, y⟩; simp [eq_comm]
@@ -628,9 +644,11 @@ lemma centerGraphHomeomorph_def {φ : Ec → Eh} (hφ : Continuous φ) : centerG
       right_inv := fun z ↦ Subtype.ext (Prod.ext rfl z.2.symm)
       continuous_toFun := (continuous_id.prodMk hφ).subtype_mk fun _ ↦ rfl
       continuous_invFun := continuous_fst.comp continuous_subtype_val } := rfl
+
 /-- Underlying pair evaluation of `Dynamics.centerGraphHomeomorph`. -/
 @[simp, grind =] lemma coe_centerGraphHomeomorph_apply {φ : Ec → Eh} (hφ : Continuous φ) (x : Ec) :
     (centerGraphHomeomorph hφ x : Ec × Eh) = (x, φ x) := rfl
+
 /-- Inverse evaluation of `Dynamics.centerGraphHomeomorph`. -/
 @[simp, grind =] lemma centerGraphHomeomorph_symm_apply {φ : Ec → Eh} (hφ : Continuous φ)
     (z : centerGraph φ) : (centerGraphHomeomorph hφ).symm z = z.1.1 := rfl
@@ -654,22 +672,27 @@ lemma centerStraighteningHomeomorph_def [AddGroup Eh] [IsTopologicalAddGroup Eh]
       continuous_toFun := continuous_fst.prodMk (continuous_snd.sub (hφ.comp continuous_fst))
       continuous_invFun := continuous_fst.prodMk (continuous_snd.add (hφ.comp continuous_fst)) } :=
   rfl
+
 /-- Pointwise evaluation of `Dynamics.centerStraighteningHomeomorph`. -/
 @[simp, grind =] lemma centerStraighteningHomeomorph_apply [AddGroup Eh] [IsTopologicalAddGroup Eh]
     {φ : Ec → Eh} (hφ : Continuous φ) (z : Ec × Eh) :
     centerStraighteningHomeomorph hφ z = (z.1, z.2 - φ z.1) := rfl
+
 /-- Inverse evaluation of `Dynamics.centerStraighteningHomeomorph`. -/
 @[simp, grind =] lemma centerStraighteningHomeomorph_symm_apply [AddGroup Eh]
     [IsTopologicalAddGroup Eh] {φ : Ec → Eh} (hφ : Continuous φ) (w : Ec × Eh) :
     (centerStraighteningHomeomorph hφ).symm w = (w.1, w.2 + φ w.1) := rfl
+
 /-- Membership in `centerGraph φ` holds iff the straightened vertical coordinate vanishes. -/
 theorem centerStraighteningHomeomorph_snd_eq_zero_iff [AddGroup Eh]
     [IsTopologicalAddGroup Eh] {φ : Ec → Eh} (hφ : Continuous φ) {z : Ec × Eh} :
     (centerStraighteningHomeomorph hφ z).2 = 0 ↔ z ∈ centerGraph φ := by simp [sub_eq_zero]
+
 /-- At the zero map `φ = 0`, `centerStraighteningHomeomorph` is the identity homeomorphism. -/
 @[simp] theorem centerStraighteningHomeomorph_zero [AddGroup Eh] [IsTopologicalAddGroup Eh] :
     centerStraighteningHomeomorph (continuous_const : Continuous (fun _ : Ec ↦ (0 : Eh))) =
       Homeomorph.refl (Ec × Eh) := by ext ⟨x, y⟩ <;> simp
+
 /-- Straightening along `φ₁ + φ₂` factors as straightening along `φ₁` followed by `φ₂`. -/
 theorem centerStraighteningHomeomorph_add [AddCommGroup Eh] [IsTopologicalAddGroup Eh]
     {φ₁ φ₂ : Ec → Eh} (hφ₁ : Continuous φ₁) (hφ₂ : Continuous φ₂) :
@@ -690,12 +713,15 @@ variable [TopologicalSpace Ec] [AddCommMonoid Ec] [Module ℝ Ec]
 /-- Definitional expansion of `Dynamics.reducedVectorField`. -/
 lemma reducedVectorField_def (Ac : Ec →L[ℝ] Ec) (fc : Ec × Eh → Ec) (φ : Ec → Eh) :
     reducedVectorField Ac fc φ = fun x ↦ Ac x + fc (x, φ x) := rfl
+
 /-- Pointwise evaluation of `Dynamics.reducedVectorField`. -/
 @[simp, grind =] lemma reducedVectorField_apply (Ac : Ec →L[ℝ] Ec) (fc : Ec × Eh → Ec)
     (φ : Ec → Eh) (x : Ec) : reducedVectorField Ac fc φ x = Ac x + fc (x, φ x) := rfl
+
 /-- With zero center nonlinearity `fc = 0`, `Dynamics.reducedVectorField` reduces to `Ac`. -/
 @[simp] lemma reducedVectorField_zero (Ac : Ec →L[ℝ] Ec) (φ : Ec → Eh) :
     reducedVectorField Ac (0 : Ec × Eh → Ec) φ = Ac := by ext x; simp
+
 /-- The origin is an equilibrium of `Dynamics.reducedVectorField` when `φ 0 = 0` and `fc 0 = 0`. -/
 lemma reducedVectorField_zero_of_apply_zero [Zero Eh] (Ac : Ec →L[ℝ] Ec) {fc : Ec × Eh → Ec}
     {φ : Ec → Eh} (hφ : φ 0 = 0) (hfc : fc 0 = 0) : reducedVectorField Ac fc φ 0 = 0 := by
@@ -719,16 +745,19 @@ lemma invarianceDefect_def (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) (φ : Ec → Eh) (φ' : Ec →L[ℝ] Eh) :
     invarianceDefect Ac Ah fc fh φ φ' =
       fun x ↦ φ' (Ac x + fc (x, φ x)) - Ah (φ x) - fh (x, φ x) := rfl
+
 /-- Pointwise evaluation of `Dynamics.invarianceDefect`. -/
 @[simp, grind =] lemma invarianceDefect_apply (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     (fc : Ec × Eh → Ec) (fh : Ec × Eh → Eh) (φ : Ec → Eh) (φ' : Ec →L[ℝ] Eh) (x : Ec) :
     invarianceDefect Ac Ah fc fh φ φ' x =
       φ' (Ac x + fc (x, φ x)) - Ah (φ x) - fh (x, φ x) := rfl
+
 /-- With zero nonlinearities and the flat graph `φ = 0`, `φ' = 0`, the invariance defect
 vanishes identically. -/
 @[simp] lemma invarianceDefect_zero_nonlinear_zero_graph (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh) :
     invarianceDefect Ac Ah (0 : Ec × Eh → Ec) (0 : Ec × Eh → Eh) (0 : Ec → Eh) (0 : Ec →L[ℝ] Eh) =
       0 := by ext x; simp
+
 /-- The invariance defect vanishes at the origin whenever `φ 0 = 0`, `fc 0 = 0`, and `fh 0 = 0`. -/
 lemma invarianceDefect_zero_at_origin (Ac : Ec →L[ℝ] Ec) (Ah : Eh →L[ℝ] Eh)
     {fc : Ec × Eh → Ec} {fh : Ec × Eh → Eh} {φ : Ec → Eh} (φ' : Ec →L[ℝ] Eh)

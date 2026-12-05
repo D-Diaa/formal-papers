@@ -98,11 +98,14 @@ $d_{m+1}(t) = t_{m+1} d_m(t)$. -/
   | m + 1 => t (m + 1) * bkDescProd t m
 
 @[simp, grind =] lemma bkDescProd_zero (t : ℕ → M) : bkDescProd t 0 = 1 := rfl
+
 @[simp, grind =] lemma bkDescProd_succ (t : ℕ → M) (m : ℕ) :
     bkDescProd t (m + 1) = t (m + 1) * bkDescProd t m := rfl
+
 lemma bkDescProd_def (t : ℕ → M) (m : ℕ) :
     bkDescProd t m = match m with | 0 => 1 | r + 1 => t (r + 1) * bkDescProd t r := by
   cases m <;> rfl
+
 lemma bkDescProd_one (t : ℕ → M) : bkDescProd t 1 = t 1 := mul_one (t 1)
 
 /-- Berenstein--Kirillov promotion word $\partial_k(t) = t_{k-1} t_{k-2} \cdots t_1 = d_{k-1}(t)$,
@@ -111,10 +114,14 @@ $\partial_{m+2} = t_{m+1} \partial_{m+1}$. -/
 @[expose] def bkPromWord (t : ℕ → M) (k : ℕ) : M := bkDescProd t (k - 1)
 
 lemma bkPromWord_def (t : ℕ → M) (k : ℕ) : bkPromWord t k = bkDescProd t (k - 1) := rfl
+
 @[simp, grind =] lemma bkPromWord_zero (t : ℕ → M) : bkPromWord t 0 = 1 := rfl
+
 @[simp, grind =] lemma bkPromWord_one (t : ℕ → M) : bkPromWord t 1 = 1 := rfl
+
 @[simp, grind =] lemma bkPromWord_succ_succ (t : ℕ → M) (m : ℕ) :
     bkPromWord t (m + 2) = t (m + 1) * bkPromWord t (m + 1) := rfl
+
 lemma bkPromWord_two (t : ℕ → M) : bkPromWord t 2 = t 1 := mul_one (t 1)
 
 /-- Ascending product $a_m(t) = t_1 t_2 \cdots t_m$ in a monoid, with $a_0(t) = 1$ and
@@ -124,11 +131,14 @@ $a_{m+1}(t) = a_m(t) t_{m+1}$. -/
   | m + 1 => bkAscProd t m * t (m + 1)
 
 @[simp, grind =] lemma bkAscProd_zero (t : ℕ → M) : bkAscProd t 0 = 1 := rfl
+
 @[simp, grind =] lemma bkAscProd_succ (t : ℕ → M) (m : ℕ) :
     bkAscProd t (m + 1) = bkAscProd t m * t (m + 1) := rfl
+
 lemma bkAscProd_def (t : ℕ → M) (m : ℕ) :
     bkAscProd t m = match m with | 0 => 1 | r + 1 => bkAscProd t r * t (r + 1) := by
   cases m <;> rfl
+
 lemma bkAscProd_one (t : ℕ → M) : bkAscProd t 1 = t 1 := one_mul (t 1)
 
 /-- Berenstein--Kirillov evacuation word $q_m(t) = t_1 (t_2 t_1) \cdots (t_m \cdots t_1) =
@@ -139,12 +149,16 @@ $q_{m+1}(t) = q_m(t) d_{m+1}(t)$. -/
   | m + 1 => bkEvacWord t m * bkDescProd t (m + 1)
 
 @[simp, grind =] lemma bkEvacWord_zero (t : ℕ → M) : bkEvacWord t 0 = 1 := rfl
+
 @[simp, grind =] lemma bkEvacWord_succ (t : ℕ → M) (m : ℕ) :
     bkEvacWord t (m + 1) = bkEvacWord t m * bkDescProd t (m + 1) := rfl
+
 lemma bkEvacWord_def (t : ℕ → M) (m : ℕ) :
     bkEvacWord t m = match m with | 0 => 1 | r + 1 => bkEvacWord t r * bkDescProd t (r + 1) := by
   cases m <;> rfl
+
 lemma bkEvacWord_one (t : ℕ → M) : bkEvacWord t 1 = t 1 := by simp
+
 lemma bkEvacWord_succ_eq_mul_bkPromWord (t : ℕ → M) (m : ℕ) :
     bkEvacWord t (m + 1) = bkEvacWord t m * bkPromWord t (m + 2) := rfl
 
@@ -166,8 +180,10 @@ associated to a $1$-indexed interval $[j, k]$. -/
 lemma bkIntervalWord_def (t : ℕ → M) (j k : ℕ) :
     bkIntervalWord t j k = bkEvacWord t (k - 1) * bkEvacWord t (k - j) * bkEvacWord t (k - 1) :=
   rfl
+
 @[simp, grind =] lemma bkIntervalWord_zero_right (t : ℕ → M) (j : ℕ) :
     bkIntervalWord t j 0 = 1 := by simp [bkIntervalWord_def]
+
 lemma bkIntervalWord_one_two (t : ℕ → M) (ht : t 1 * t 1 = 1) :
     bkIntervalWord t 1 2 = t 1 := by simp [bkIntervalWord_def, ht]
 
@@ -270,14 +286,18 @@ section ExtendFinSeq
 
 lemma extendFinAdjSeq_def {M : Type*} [One M] {n : ℕ} (f : Fin (n - 1) → M) (i : ℕ) :
     extendFinAdjSeq f i = if h : 1 ≤ i ∧ i < n then f ⟨i - 1, by omega⟩ else 1 := rfl
+
 lemma extendFinAdjSeq_of_bounds {M : Type*} [One M] {n : ℕ} (f : Fin (n - 1) → M) {i : ℕ}
     (h1 : 1 ≤ i) (hn : i < n) : extendFinAdjSeq f i = f ⟨i - 1, by omega⟩ :=
   dite_eq_left ⟨h1, hn⟩
+
 @[simp, grind =] lemma extendFinAdjSeq_succ_val {M : Type*} [One M] {n : ℕ}
     (f : Fin (n - 1) → M) (i : Fin (n - 1)) : extendFinAdjSeq f (i.val + 1) = f i :=
   extendFinAdjSeq_of_bounds f (by omega) (by have := i.isLt; omega)
+
 @[simp, grind =] lemma extendFinAdjSeq_zero {M : Type*} [One M] {n : ℕ} (f : Fin (n - 1) → M) :
     extendFinAdjSeq f 0 = 1 := dite_eq_right (by omega)
+
 lemma extendFinAdjSeq_of_le {M : Type*} [One M] {n : ℕ} (f : Fin (n - 1) → M) {i : ℕ}
     (hi : n ≤ i) : extendFinAdjSeq f i = 1 := dite_eq_right (by omega)
 
@@ -772,6 +792,7 @@ inductive AdjRel (n : ℕ) : FreeGroup (Fin (n - 1)) → Prop
 @[expose] def adjRelSet (n : ℕ) : Set (FreeGroup (Fin (n - 1))) := Set.ofPred (AdjRel n)
 
 lemma adjRelSet_def (n : ℕ) : adjRelSet n = Set.ofPred (AdjRel n) := rfl
+
 @[simp, grind =] lemma mem_adjRelSet_iff (n : ℕ) (w : FreeGroup (Fin (n - 1))) :
     w ∈ adjRelSet n ↔ AdjRel n w := Iff.rfl
 
@@ -792,9 +813,11 @@ $t_{i+1}$) of `CactusGroup.AdjGroup n`. -/
 
 lemma gen_def {n : ℕ} (i : Fin (n - 1)) :
     gen i = PresentedGroup.of (rels := adjRelSet n) i := rfl
+
 @[ext] lemma hom_ext {n : ℕ} {G : Type*} [Group G] {φ ψ : AdjGroup n →* G}
     (h : ∀ i : Fin (n - 1), φ (gen i) = ψ (gen i)) : φ = ψ :=
   PresentedGroup.ext (rels := adjRelSet n) h
+
 lemma closure_range_gen (n : ℕ) : Subgroup.closure (Set.range (gen (n := n))) = ⊤ :=
   PresentedGroup.closure_range_of (adjRelSet n)
 
@@ -807,11 +830,15 @@ instance instFG (n : ℕ) : Group.FG (AdjGroup n) :=
 @[expose] def t (n : ℕ) (i : ℕ) : AdjGroup n := extendFinAdjSeq (gen (n := n)) i
 
 lemma t_def (n : ℕ) (i : ℕ) : t n i = extendFinAdjSeq (gen (n := n)) i := rfl
+
 lemma t_of_bounds {n i : ℕ} (h1 : 1 ≤ i) (hn : i < n) : t n i = gen ⟨i - 1, by omega⟩ :=
   extendFinAdjSeq_of_bounds gen h1 hn
+
 @[simp, grind =] lemma t_succ_val {n : ℕ} (i : Fin (n - 1)) : t n (i.val + 1) = gen i :=
   extendFinAdjSeq_succ_val gen i
+
 @[simp, grind =] lemma t_zero (n : ℕ) : t n 0 = 1 := extendFinAdjSeq_zero gen
+
 lemma t_of_le {n i : ℕ} (hi : n ≤ i) : t n i = 1 := extendFinAdjSeq_of_le gen hi
 
 /-- Universal property of `CactusGroup.AdjGroup n` on `Fin (n - 1) → G`. -/
@@ -896,8 +923,10 @@ lemma liftSeq_t {n : ℕ} {G : Type*} [Group G] (s : ℕ → G)
 @[simp, grind =] lemma gen_sq {n : ℕ} (i : Fin (n - 1)) : gen i ^ 2 = 1 :=
   (map_pow (PresentedGroup.mk (adjRelSet n)) _ 2).symm.trans
     (PresentedGroup.one_of_mem (AdjRel.invol i))
+
 @[simp, grind =] lemma gen_mul_self {n : ℕ} (i : Fin (n - 1)) : gen i * gen i = 1 := by
   rw [← sq, gen_sq]
+
 @[simp, grind =] lemma gen_inv {n : ℕ} (i : Fin (n - 1)) : (gen i)⁻¹ = gen i :=
   inv_eq_of_mul_eq_one_right (gen_mul_self i)
 
@@ -908,6 +937,7 @@ lemma liftSeq_t {n : ℕ} {G : Type*} [Group G] (s : ℕ → G)
   · exact mul_one 1
 
 @[simp, grind =] lemma t_sq (n i : ℕ) : t n i ^ 2 = 1 := by rw [sq, t_mul_self]
+
 @[simp, grind =] lemma t_inv (n i : ℕ) : (t n i)⁻¹ = t n i :=
   inv_eq_of_mul_eq_one_right (t_mul_self n i)
 
@@ -1001,12 +1031,16 @@ and $1$ otherwise (so $\sigma_0 = \sigma_1 = 1$). -/
 
 lemma prefixGen_def (n r : ℕ) :
     prefixGen n r = if h : 2 ≤ r ∧ r ≤ n then gen ⟨1, r, by omega, by omega, h.2⟩ else 1 := rfl
+
 lemma prefixGen_of_bounds {n r : ℕ} (hr2 : 2 ≤ r) (hrn : r ≤ n) :
     prefixGen n r = gen ⟨1, r, by omega, by omega, hrn⟩ := dite_eq_left ⟨hr2, hrn⟩
+
 lemma prefixGen_of_le_one (n : ℕ) {r : ℕ} (hr : r ≤ 1) : prefixGen n r = 1 :=
   dite_eq_right (by omega)
+
 @[simp, grind =] lemma prefixGen_zero (n : ℕ) : prefixGen n 0 = 1 :=
   prefixGen_of_le_one n (by omega)
+
 @[simp, grind =] lemma prefixGen_one (n : ℕ) : prefixGen n 1 = 1 := prefixGen_of_le_one n le_rfl
 
 @[simp, grind =] lemma prefixGen_mul_self (n r : ℕ) : prefixGen n r * prefixGen n r = 1 := by
@@ -1027,6 +1061,7 @@ $\tilde{s}_{1,1} = 1$). -/
 lemma adjSwitch_def (n i : ℕ) :
     adjSwitch n i = prefixGen n i * prefixGen n (i + 1) * prefixGen n i * prefixGen n (i - 1) :=
   rfl
+
 lemma adjSwitch_one {n : ℕ} (hn : 2 ≤ n) : adjSwitch n 1 = gen ⟨1, 2, by omega, by omega, hn⟩ := by
   simp [adjSwitch_def, prefixGen_of_bounds (by omega) hn]
 

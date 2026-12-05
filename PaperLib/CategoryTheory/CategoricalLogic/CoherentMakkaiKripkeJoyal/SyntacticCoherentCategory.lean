@@ -60,15 +60,19 @@ variable {L : FirstOrder.Language.{u, v}} {T : CoherentTheory L}
 
 lemma term_subst_var' {α : Type*} (t : L.Term α) : t.subst Term.var = t := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 lemma term_relabel_eq_subst' {α β : Type*} (ρ : α → β) (t : L.Term α) :
     t.relabel ρ = t.subst (Term.var ∘ ρ) := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 lemma term_subst_subst' {α β γ : Type*} (σ : α → L.Term β) (τ : β → L.Term γ)
     (t : L.Term α) : (t.subst σ).subst τ = t.subst (fun i ↦ (σ i).subst τ) := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 lemma term_subst_relabel' {α β γ : Type*} (ρ : α → β) (σ : β → L.Term γ)
     (t : L.Term α) : (t.relabel ρ).subst σ = t.subst (σ ∘ ρ) := by
   rw [term_relabel_eq_subst', term_subst_subst']; rfl
+
 lemma term_relabel_subst' {α β γ : Type*} (σ : α → L.Term β) (ρ : β → γ)
     (t : L.Term α) : (t.subst σ).relabel ρ = t.subst (fun i ↦ (σ i).relabel ρ) := by
   rw [term_relabel_eq_subst', term_subst_subst']; congr 1; funext i
@@ -76,10 +80,13 @@ lemma term_relabel_subst' {α β γ : Type*} (σ : α → L.Term β) (ρ : β �
 
 @[simp] theorem relabel_top {m n : ℕ} (ρ : Fin m → Fin n) :
     (CoherentFormula.top : CoherentFormula L m).relabel ρ = .top := rfl
+
 @[simp] theorem relabel_bot {m n : ℕ} (ρ : Fin m → Fin n) :
     (CoherentFormula.bot : CoherentFormula L m).relabel ρ = .bot := rfl
+
 @[simp] theorem relabel_and {m n : ℕ} (ρ : Fin m → Fin n) (φ ψ : CoherentFormula L m) :
     (CoherentFormula.and φ ψ).relabel ρ = .and (φ.relabel ρ) (ψ.relabel ρ) := rfl
+
 @[simp] theorem relabel_or {m n : ℕ} (ρ : Fin m → Fin n) (φ ψ : CoherentFormula L m) :
     (CoherentFormula.or φ ψ).relabel ρ = .or (φ.relabel ρ) (ψ.relabel ρ) := rfl
 

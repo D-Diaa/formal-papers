@@ -117,6 +117,7 @@ theorem partialDeriv2D_neg (i j : ℕ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ)
   simpa only [neg_one_mul] using partialDeriv2D_const_mul i j (-1) f p
 
 private def pderivX (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun x ↦ f (x, p.2)) p.1
+
 private def pderivY (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun y ↦ f (p.1, y)) p.2
 
 private lemma iteratedDeriv_snd_eq_iterate_pderivY (j : ℕ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :

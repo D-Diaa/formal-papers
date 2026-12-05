@@ -58,6 +58,7 @@ private noncomputable def mkPlane (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![a, b]
 
 private lemma mkPlane_apply_zero (a b : ℝ) : mkPlane a b 0 = a := rfl
+
 private lemma mkPlane_apply_one (a b : ℝ) : mkPlane a b 1 = b := rfl
 
 private lemma norm_sq_plane (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by

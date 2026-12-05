@@ -105,20 +105,26 @@ def IsRightIdeal.toAddSubgroup (I : Subgroup A) [IsRightIdeal I] : AddSubgroup A
 /-- Definitional equality for `RightBrace.IsRightIdeal.toAddSubgroup`. -/
 theorem IsRightIdeal.toAddSubgroup_def (I : Subgroup A) [IsRightIdeal I] :
     (IsRightIdeal.toAddSubgroup I : Set A) = I := rfl
+
 @[simp, grind =] theorem mem_toAddSubgroup_iff (I : Subgroup A) [IsRightIdeal I] {x : A} :
     x ∈ IsRightIdeal.toAddSubgroup I ↔ x ∈ I := Iff.rfl
+
 @[simp, grind =] theorem coe_toAddSubgroup (I : Subgroup A) [IsRightIdeal I] :
     (IsRightIdeal.toAddSubgroup I : Set A) = (I : Set A) := rfl
+
 /-- Every right ideal $I$ contains $0$. -/
 theorem IsRightIdeal.zero_mem (I : Subgroup A) [IsRightIdeal I] : (0 : A) ∈ I :=
   (IsRightIdeal.toAddSubgroup I).zero_mem
+
 /-- Every right ideal $I$ is closed under addition. -/
 theorem IsRightIdeal.add_mem {I : Subgroup A} [IsRightIdeal I] {x y : A}
     (hx : x ∈ I) (hy : y ∈ I) : x + y ∈ I :=
   (IsRightIdeal.toAddSubgroup I).add_mem hx hy
+
 /-- Every right ideal $I$ is closed under negation. -/
 theorem IsRightIdeal.neg_mem {I : Subgroup A} [IsRightIdeal I] {x : A} (hx : x ∈ I) : -x ∈ I :=
   (IsRightIdeal.toAddSubgroup I).neg_mem hx
+
 /-- Every right ideal $I$ is closed under subtraction. -/
 theorem IsRightIdeal.sub_mem {I : Subgroup A} [IsRightIdeal I] {x y : A}
     (hx : x ∈ I) (hy : y ∈ I) : x - y ∈ I :=
@@ -138,21 +144,26 @@ def toSubgroupOfLambdaOpInvariant (J : AddSubgroup A)
 theorem toSubgroupOfLambdaOpInvariant_def (J : AddSubgroup A)
     (hJ : ∀ a : A, ∀ x ∈ J, lambdaOp (MulOpposite.op a) x ∈ J) :
     (toSubgroupOfLambdaOpInvariant J hJ : Set A) = J := rfl
+
 @[simp, grind =] theorem mem_toSubgroupOfLambdaOpInvariant_iff (J : AddSubgroup A)
     (hJ : ∀ a : A, ∀ x ∈ J, lambdaOp (MulOpposite.op a) x ∈ J) {x : A} :
     x ∈ toSubgroupOfLambdaOpInvariant J hJ ↔ x ∈ J := Iff.rfl
+
 @[simp, grind =] theorem coe_toSubgroupOfLambdaOpInvariant (J : AddSubgroup A)
     (hJ : ∀ a : A, ∀ x ∈ J, lambdaOp (MulOpposite.op a) x ∈ J) :
     (toSubgroupOfLambdaOpInvariant J hJ : Set A) = (J : Set A) := rfl
+
 /-- For any $\lambda^{\mathrm{op}}$-invariant additive subgroup $J$,
 `RightBrace.toSubgroupOfLambdaOpInvariant` $J$ $hJ$ is a right ideal of $A$. -/
 instance instIsRightIdealToSubgroupOfLambdaOpInvariant (J : AddSubgroup A)
     (hJ : ∀ a : A, ∀ x ∈ J, lambdaOp (MulOpposite.op a) x ∈ J) :
     IsRightIdeal (toSubgroupOfLambdaOpInvariant J hJ) where
   lambdaOp_mem a {_} hx := hJ a _ hx
+
 @[simp, grind =] theorem toAddSubgroup_toSubgroupOfLambdaOpInvariant (J : AddSubgroup A)
     (hJ : ∀ a : A, ∀ x ∈ J, lambdaOp (MulOpposite.op a) x ∈ J) :
     IsRightIdeal.toAddSubgroup (toSubgroupOfLambdaOpInvariant J hJ) = J := by ext x; rfl
+
 @[simp, grind =] theorem toSubgroupOfLambdaOpInvariant_toAddSubgroup (I : Subgroup A)
     [IsRightIdeal I] (hJ : ∀ a : A, ∀ x ∈ IsRightIdeal.toAddSubgroup I,
       lambdaOp (MulOpposite.op a) x ∈ IsRightIdeal.toAddSubgroup I) :
@@ -646,20 +657,26 @@ theorem mem_socle_iff_ringMul_add {c : A} :
 
 /-- Cycle set permutation $\sigma_a = (\lambda^{\mathrm{op}}_a)^{-1}$ of a right brace $A$. -/
 def sigmaPerm (a : A) : Equiv.Perm A := (lambdaOpAddEquiv a).symm.toEquiv
+
 /-- Definitional equality for `RightBrace.sigmaPerm`. -/
 theorem sigmaPerm_def (a : A) : sigmaPerm a = (lambdaOpAddEquiv a).symm.toEquiv := by rfl
+
 @[simp, grind =] theorem sigmaPerm_apply (a b : A) :
     sigmaPerm a b = lambdaOp (MulOpposite.op a⁻¹) b := by rfl
+
 @[simp, grind =] theorem sigmaPerm_symm_apply (a b : A) :
     (sigmaPerm a).symm b = lambdaOp (MulOpposite.op a) b := by rfl
+
 /-- In any right brace $A$, $\sigma_a(b) \cdot a = b + a$ for all $a, b \in A$. -/
 theorem sigmaPerm_mul (a b : A) : sigmaPerm a b * a = b + a := by
   rw [sigmaPerm_apply, mul_eq_lambdaOp_add, apply_lambdaOp_op_inv_self]
+
 /-- In any right brace $A$, $a^{-1} \cdot (\sigma_a(b))^{-1} = b^{-1} \cdot (\sigma_b(a))^{-1}$.
 -/
 theorem inv_mul_sigmaPerm_inv (a b : A) :
     a⁻¹ * (sigmaPerm a b)⁻¹ = b⁻¹ * (sigmaPerm b a)⁻¹ := by
   rw [← mul_inv_rev, ← mul_inv_rev, sigmaPerm_mul, sigmaPerm_mul, add_comm]
+
 /-- Rump's cycle identity for `RightBrace.sigmaPerm`. -/
 theorem cycle_eq_sigmaPerm (a b c : A) :
     sigmaPerm (sigmaPerm a b) (sigmaPerm a c) = sigmaPerm (sigmaPerm b a) (sigmaPerm b c) := by

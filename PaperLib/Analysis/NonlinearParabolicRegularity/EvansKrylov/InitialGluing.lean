@@ -40,10 +40,13 @@ open Filter Function Set Topology
 open scoped ContDiff Matrix.Norms.Elementwise RealInnerProductSpace
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet5 (n : ℕ) := Euc n × ℝ × ℝ × Euc n × Mat n
 
 private lemma natCast_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by simp
+
 private lemma natCast_ne_infty (k : ℕ) : (k : WithTop ℕ∞) ≠ ∞ := by simp
 
 /-- All iterated real Fréchet derivatives of the constant zero map `E → F` between real normed
@@ -204,6 +207,7 @@ variable {n : ℕ}
 
 private def timeDeriv {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (f : Euc n × ℝ → G) (z : Euc n × ℝ) : G := fderiv ℝ f z (0, 1)
+
 private def spaceDeriv {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (v : Euc n) (f : Euc n × ℝ → G) (z : Euc n × ℝ) : G := fderiv ℝ f z (v, 0)
 
@@ -211,6 +215,7 @@ private lemma contDiffAt_timeDeriv {G : Type*} [NormedAddCommGroup G] [NormedSpa
     {f : Euc n × ℝ → G} {z : Euc n × ℝ} (hf : ContDiffAt ℝ ∞ f z) :
     ContDiffAt ℝ ∞ (timeDeriv f) z :=
   (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiffAt_const
+
 private lemma contDiffAt_spaceDeriv {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (v : Euc n) {f : Euc n × ℝ → G} {z : Euc n × ℝ} (hf : ContDiffAt ℝ ∞ f z) :
     ContDiffAt ℝ ∞ (spaceDeriv v f) z :=
@@ -225,6 +230,7 @@ private lemma contDiffAt_timeDeriv_iterate_nat {G : Type*} [NormedAddCommGroup G
     exact ((contDiffAt_timeDeriv_iterate_nat r (m + 1)
       (hφ.of_le (by norm_cast; omega))).fderiv_right (m := m) (by norm_cast)).clm_apply
       contDiffAt_const
+
 private lemma contDiffAt_timeDeriv_iterate {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : Euc n × ℝ → G} {z : Euc n × ℝ} (hf : ContDiffAt ℝ ∞ f z) :
     ∀ j : ℕ, ContDiffAt ℝ ∞ (timeDeriv^[j] f) z

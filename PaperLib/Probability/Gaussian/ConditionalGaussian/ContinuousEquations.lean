@@ -174,8 +174,10 @@ private lemma monotoneOn_of_hasDerivWithinAt_nonneg {s : Set ℝ} (hs : Convex �
       exact hg' t ht
 
 private def clampIcc (a b s : ℝ) : ℝ := max a (min s b)
+
 private lemma clampIcc_mem {a b : ℝ} (hab : a ≤ b) (s : ℝ) : clampIcc a b s ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
+
 private lemma clampIcc_eq {a b s : ℝ} (hs : s ∈ Icc a b) : clampIcc a b s = s := by
   simp only [clampIcc, min_eq_left hs.2, max_eq_right hs.1]
 

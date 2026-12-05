@@ -61,21 +61,25 @@ private lemma star_dotProduct_map_ofReal_mulVec_of_isSymm {A : Matrix n n ℝ} (
         Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, u, v, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
     rw [him, hsym, sub_self, Complex.ofReal_im]
+
 private lemma complex_quadForm_ne_zero_iff_re {A : Matrix n n ℝ} (hA : A.IsSymm) (z : n → ℂ) :
     star z ⬝ᵥ (A.map Complex.ofReal *ᵥ z) ≠ 0 ↔
       RCLike.re (star z ⬝ᵥ (A.map Complex.ofReal *ᵥ z)) ≠ 0 := by
   rw [star_dotProduct_map_ofReal_mulVec_of_isSymm hA z, RCLike.re_to_complex, Complex.ofReal_re,
     ne_eq, Complex.ofReal_eq_zero]
+
 private lemma continuous_re_complex_quadForm (A : Matrix n n ℝ) : Continuous fun x :
     EuclideanSpace ℂ n ↦ RCLike.re (star x.ofLp ⬝ᵥ (A.map Complex.ofReal *ᵥ x.ofLp)) :=
   (show Continuous fun v : n → ℂ ↦ RCLike.re (star v ⬝ᵥ (A.map Complex.ofReal *ᵥ v)) by
     fun_prop).comp (PiLp.continuous_ofLp 2 fun _ : n ↦ ℂ)
+
 private lemma re_complex_quadForm_smul (A : Matrix n n ℝ) (c : ℝ) (x : n → ℂ) :
     RCLike.re (star ((c : ℂ) • x) ⬝ᵥ (A.map Complex.ofReal *ᵥ ((c : ℂ) • x))) =
       c ^ 2 * RCLike.re (star x ⬝ᵥ (A.map Complex.ofReal *ᵥ x)) := by
   rw [mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul, Complex.star_def,
     Complex.conj_ofReal, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← Complex.ofReal_mul, ← sq]
   simp only [RCLike.re_to_complex, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]; ring
+
 private lemma exists_mem_sphere_smul {x : n → ℂ} (hx : x ≠ 0) :
     ∃ u ∈ Metric.sphere (0 : EuclideanSpace ℂ n) 1, ∃ r : ℝ, 0 < r ∧ x = (r : ℂ) • u.ofLp := by
   let y : EuclideanSpace ℂ n := WithLp.toLp 2 x
@@ -85,6 +89,7 @@ private lemma exists_mem_sphere_smul {x : n → ℂ} (hx : x ≠ 0) :
     rw [Metric.mem_sphere, dist_zero_right, norm_smul, norm_inv, Complex.norm_real, norm_norm,
       inv_mul_cancel₀ hy_pos.ne']
   exact ⟨u, hu, ‖y‖, hy_pos, (smul_inv_smul₀ (Complex.ofReal_ne_zero.mpr hy_pos.ne') x).symm⟩
+
 private lemma dotProduct_complexify_of_isSymm {A B : Matrix n n ℝ} (hA : A.IsSymm) (hB : B.IsSymm)
     (x : n → ℂ) : star x ⬝ᵥ ((A.map Complex.ofReal + Complex.I • B.map Complex.ofReal) *ᵥ x) =
       (((star x ⬝ᵥ (A.map Complex.ofReal *ᵥ x)).re : ℝ) : ℂ) +
@@ -92,19 +97,23 @@ private lemma dotProduct_complexify_of_isSymm {A B : Matrix n n ℝ} (hA : A.IsS
   rw [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul,
     star_dotProduct_map_ofReal_mulVec_of_isSymm hA x,
     star_dotProduct_map_ofReal_mulVec_of_isSymm hB x, Complex.ofReal_re, Complex.ofReal_re]
+
 /-- The unit-sphere Crawford number of `A, B : Matrix n n ℝ` (equal to `0` when `n` is empty). -/
 def crawfordNumber (A B : Matrix n n ℝ) : ℝ := sInf ((fun x : EuclideanSpace ℂ n ↦
   Real.sqrt ((RCLike.re (star x.ofLp ⬝ᵥ (A.map Complex.ofReal *ᵥ x.ofLp))) ^ 2 +
     (RCLike.re (star x.ofLp ⬝ᵥ (B.map Complex.ofReal *ᵥ x.ofLp))) ^ 2)) '' Metric.sphere 0 1)
+
 /-- Definitional expansion of `Matrix.crawfordNumber`. -/
 theorem crawfordNumber_def (A B : Matrix n n ℝ) : crawfordNumber A B = sInf ((fun x :
     EuclideanSpace ℂ n ↦ Real.sqrt ((RCLike.re (star x.ofLp ⬝ᵥ (A.map Complex.ofReal *ᵥ x.ofLp))) ^
       2 + (RCLike.re (star x.ofLp ⬝ᵥ (B.map Complex.ofReal *ᵥ x.ofLp))) ^ 2)) ''
         Metric.sphere 0 1) := by rfl
+
 @[simp] theorem crawfordNumber_of_isEmpty [IsEmpty n] (A B : Matrix n n ℝ) :
     crawfordNumber A B = 0 := by
   rw [crawfordNumber_def, show Metric.sphere (0 : EuclideanSpace ℂ n) 1 = ∅ by
     ext x; simp [Subsingleton.elim x 0]]; simp
+
 /-- The Crawford number of any pair of real matrices is nonnegative. -/
 theorem crawfordNumber_nonneg (A B : Matrix n n ℝ) : 0 ≤ crawfordNumber A B := by
   by_cases hn : Nonempty n
@@ -112,22 +121,28 @@ theorem crawfordNumber_nonneg (A B : Matrix n n ℝ) : 0 ≤ crawfordNumber A B 
     obtain ⟨i₀⟩ := hn; refine le_csInf ⟨_, EuclideanSpace.single i₀ (1 : ℂ), by simp, rfl⟩ ?_
     rintro _ ⟨_, _, rfl⟩; exact Real.sqrt_nonneg _
   · have : IsEmpty n := not_nonempty_iff.mp hn; simp
+
 /-- The Crawford number is symmetric in its two matrix arguments. -/
 theorem crawfordNumber_comm (A B : Matrix n n ℝ) : crawfordNumber A B = crawfordNumber B A := by
   simp only [crawfordNumber_def, add_comm]
+
 /-- `(A, B)` is a definite symmetric pair if `A, B` are symmetric with no common complex zero. -/
 def IsDefinitePair (A B : Matrix n n ℝ) : Prop := A.IsSymm ∧ B.IsSymm ∧ ∀ x : n → ℂ, x ≠ 0 →
   star x ⬝ᵥ (A.map Complex.ofReal *ᵥ x) ≠ 0 ∨ star x ⬝ᵥ (B.map Complex.ofReal *ᵥ x) ≠ 0
+
 /-- Definitional expansion of `Matrix.IsDefinitePair`. -/
 theorem isDefinitePair_def (A B : Matrix n n ℝ) : A.IsDefinitePair B = (A.IsSymm ∧ B.IsSymm ∧
     ∀ x : n → ℂ, x ≠ 0 → star x ⬝ᵥ (A.map Complex.ofReal *ᵥ x) ≠ 0 ∨
       star x ⬝ᵥ (B.map Complex.ofReal *ᵥ x) ≠ 0) := by rfl
+
 @[simp, grind =] theorem isDefinitePair_iff {A B : Matrix n n ℝ} : A.IsDefinitePair B ↔
     A.IsSymm ∧ B.IsSymm ∧ ∀ x : n → ℂ, x ≠ 0 → star x ⬝ᵥ (A.map Complex.ofReal *ᵥ x) ≠ 0 ∨
       star x ⬝ᵥ (B.map Complex.ofReal *ᵥ x) ≠ 0 := by rfl
+
 /-- Symmetry of `Matrix.IsDefinitePair`. -/
 theorem IsDefinitePair.symm {A B : Matrix n n ℝ} (h : A.IsDefinitePair B) : B.IsDefinitePair A :=
   ⟨h.2.1, h.1, fun x hx ↦ (h.2.2 x hx).symm⟩
+
 /-- **Crawford positivity characterization** on `[Nonempty n]`. -/
 theorem isDefinitePair_iff_crawfordNumber_pos [Nonempty n] {A B : Matrix n n ℝ} :
     A.IsDefinitePair B ↔ A.IsSymm ∧ B.IsSymm ∧ 0 < crawfordNumber A B := by
@@ -160,6 +175,7 @@ theorem isDefinitePair_iff_crawfordNumber_pos [Nonempty n] {A B : Matrix n n ℝ
     rw [complex_quadForm_ne_zero_iff_re hA, complex_quadForm_ne_zero_iff_re hB,
       re_complex_quadForm_smul, re_complex_quadForm_smul]
     exact h_or.imp (mul_ne_zero (pow_ne_zero 2 hr_pos.ne')) (mul_ne_zero (pow_ne_zero 2 hr_pos.ne'))
+
 /-- **Scaling sharpness**: the unnormalized nonzero infimum vanishes identically. -/
 theorem iInf_ne_zero_jointQuadNorm_eq_zero [Nonempty n] (A B : Matrix n n ℝ) :
     (⨅ x : {x : n → ℂ // x ≠ 0}, Real.sqrt (((star x.1 ⬝ᵥ (A.map Complex.ofReal *ᵥ x.1)).re) ^ 2 +
@@ -315,12 +331,15 @@ variable {n : Type*} [Fintype n]
 /-- The Sylvester inertia triple `(posInertia, negInertia, nullity)` of a real symmetric matrix. -/
 def IsSymm.inertiaTriple {A : Matrix n n ℝ} (hA : A.IsSymm) : ℕ × ℕ × ℕ :=
   (hA.isHermitian.posInertia, hA.isHermitian.negInertia, A.nullity)
+
 /-- Definitional expansion of `Matrix.IsSymm.inertiaTriple`. -/
 theorem IsSymm.inertiaTriple_def {A : Matrix n n ℝ} (hA : A.IsSymm) :
     hA.inertiaTriple = (hA.isHermitian.posInertia, hA.isHermitian.negInertia, A.nullity) := by rfl
+
 /-- `Matrix.IsSymm.inertiaTriple` depends only on the matrix, not on the symmetry proof. -/
 theorem IsSymm.inertiaTriple_congr_eq {A B : Matrix n n ℝ} (h : A = B)
     (hA : A.IsSymm) (hB : B.IsSymm) : hA.inertiaTriple = hB.inertiaTriple := by subst h; rfl
+
 /-- The three components of `hA.inertiaTriple` sum to `Fintype.card n`. -/
 theorem IsSymm.inertiaTriple_sum {A : Matrix n n ℝ} (hA : A.IsSymm) :
     hA.inertiaTriple.1 + hA.inertiaTriple.2.1 + hA.inertiaTriple.2.2 = Fintype.card n :=
@@ -342,6 +361,7 @@ theorem IsSymm.inertiaTriple_transpose_mul_mul {A U : Matrix n n ℝ} (hU : IsUn
   have hsum2 := hA.isHermitian.posInertia_add_negInertia_add_nullity
   rw [IsSymm.inertiaTriple_def, IsSymm.inertiaTriple_def]
   exact Prod.ext (by omega) (Prod.ext hneg hnull)
+
 /-- Evaluation of `Matrix.IsSymm.inertiaTriple` on `Matrix.diagonal d`. -/
 @[simp, grind =] theorem inertiaTriple_diagonal (d : n → ℝ) : (isSymm_diagonal d).inertiaTriple =
     (#{i : n | 0 < d i}, #{i : n | d i < 0}, #{i : n | d i = 0}) :=
@@ -416,6 +436,7 @@ theorem forall_ker_dotProduct_ne_zero_iff_complex {A B : Matrix n n ℝ} (hB : B
         congrArg Complex.ofReal hi
     have hBz := hkerC z hz_ne hAz; rw [star_dotProduct_map_ofReal_mulVec_of_isSymm hB z] at hBz
     exact fun hBx0 ↦ hBz (by simp [z, hBx0])
+
 /-- **Semidefinite kernel-definiteness criterion** for `A.PosSemidef` and `B.IsSymm`. -/
 theorem PosSemidef.isDefinitePair_of_ker {A B : Matrix n n ℝ} (hA : A.PosSemidef) (hB : B.IsSymm)
     (hker : ∀ x : n → ℝ, x ≠ 0 → A *ᵥ x = 0 → x ⬝ᵥ (B *ᵥ x) ≠ 0) : A.IsDefinitePair B := by
@@ -444,6 +465,7 @@ theorem PosSemidef.isDefinitePair_of_ker {A B : Matrix n n ℝ} (hA : A.PosSemid
       (by simpa [mulVec, dotProduct, u, Complex.re_sum] using congrFun hAu i)
       (by simpa [mulVec, dotProduct, v, Complex.im_sum] using congrFun hAv i)
   · exact Or.inl hAz_quad
+
 /-- If `A.PosDef` and `B.IsSymm`, then `(A, B)` is automatically a definite symmetric pair. -/
 theorem PosDef.isDefinitePair_right {A B : Matrix n n ℝ} (hA : A.PosDef) (hB : B.IsSymm) :
     A.IsDefinitePair B := hA.posSemidef.isDefinitePair_of_ker hB fun _ hx hAx ↦
@@ -462,6 +484,7 @@ private lemma inertia_counts_of_congruence_diagonal {M U : Matrix n n ℝ} {d : 
   rw [inertiaTriple_diagonal, IsSymm.inertiaTriple_def] at htrip
   exact ⟨congrArg Prod.fst htrip, congrArg (Prod.fst ∘ Prod.snd) htrip,
     congrArg (Prod.snd ∘ Prod.snd) htrip⟩
+
 /-- **Sylvester generalized eigenvalue multiplicity theorem** for `A.PosSemidef` and `B.IsSymm`. -/
 theorem PosSemidef.exists_congruence_diagonal_multiplicity {A B : Matrix n n ℝ}
     (hA : A.PosSemidef) (hB : B.IsSymm)
@@ -495,6 +518,7 @@ theorem PosSemidef.exists_congruence_diagonal_multiplicity {A B : Matrix n n ℝ
   · rw [← hB_null]; refine congrArg Finset.card (Finset.filter_congr fun i _ ↦ ?_)
     exact ⟨And.left, fun hβ0 ↦
       ⟨hβ0, lt_of_le_of_ne (hα_nn i) (Ne.symm ((hne i).resolve_right (not_not.mpr hβ0)))⟩⟩
+
 /-- **Exact generalized eigenvalue multiplicities for `A.PosDef`** under `(U, α, β)`. -/
 theorem PosDef.congruence_diagonal_multiplicity {A B U : Matrix n n ℝ} {α β : n → ℝ}
     (hA : A.PosDef) (hB : B.IsSymm) (hU : IsUnit U.det) (hUA : Uᵀ * A * U = Matrix.diagonal α)
@@ -514,6 +538,7 @@ theorem PosDef.congruence_diagonal_multiplicity {A B U : Matrix n n ℝ} {α β 
     by_contra hge; push Not at hge; linarith [div_nonneg (hα_pos i).le hge]
   · rw [← hB_null]
     exact congrArg Finset.card (Finset.filter_congr fun i _ ↦ ⟨And.left, fun hβ0 ↦ ⟨hβ0, hα_pos i⟩⟩)
+
 /-- Existential congruence diagonalization and exact counts when `A.PosDef` and `B.IsSymm`. -/
 theorem PosDef.exists_congruence_diagonal_multiplicity {A B : Matrix n n ℝ}
     (hA : A.PosDef) (hB : B.IsSymm) : ∃ (U : Matrix n n ℝ) (α β : n → ℝ),
@@ -524,6 +549,7 @@ theorem PosDef.exists_congruence_diagonal_multiplicity {A B : Matrix n n ℝ}
   obtain ⟨U, α, β, hU, hUA, hUB, -⟩ := (hA.isDefinitePair_right hB).exists_congruence_diagonal
   obtain ⟨hα, h1, h2, h3⟩ := hA.congruence_diagonal_multiplicity hB hU hUA hUB
   exact ⟨U, α, β, hU, hUA, hUB, hα, h1, h2, h3⟩
+
 /-- **Exact generalized eigenvalue multiplicities in the positive-on-kernel semidefinite case**. -/
 theorem PosSemidef.congruence_diagonal_multiplicity_of_ker_pos {A B U : Matrix n n ℝ}
     {α β : n → ℝ} (hA : A.PosSemidef) (hB : B.IsSymm)
@@ -562,6 +588,7 @@ theorem PosSemidef.congruence_diagonal_multiplicity_of_ker_pos {A B U : Matrix n
     · have hα_ne : α i ≠ 0 := fun h0 ↦ (hβ_neg.trans (hβ_pos_of_α0 i h0)).false
       linarith [div_neg_of_pos_of_neg (lt_of_le_of_ne (hα_nn i) (Ne.symm hα_ne)) hβ_neg]
     · exact hβ_pos
+
 /-- Existential congruence diagonalization and exact counts when `0 < x ⬝ᵥ B *ᵥ x` on `ker A \ {0}`.
 -/
 theorem PosSemidef.exists_congruence_diagonal_multiplicity_of_ker_pos {A B : Matrix n n ℝ}
@@ -584,29 +611,36 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Ascending sorted generalized eigenvalues of `(K, M)`. -/
 def generalizedEigenvaluesInc (K M : Matrix n n ℝ) (hK : K.IsHermitian) :
     Fin (Fintype.card n) → ℝ := (isHermitian_pencilNormalized hK M 1).eigenvaluesInc
+
 /-- Definitional expansion of `Matrix.generalizedEigenvaluesInc`. -/
 theorem generalizedEigenvaluesInc_def (K M : Matrix n n ℝ) (hK : K.IsHermitian) :
     generalizedEigenvaluesInc K M hK = (isHermitian_pencilNormalized hK M 1).eigenvaluesInc := by
   rfl
+
 /-- Descending sorted generalized eigenvalues of `(K, M)`. -/
 def generalizedEigenvalues (K M : Matrix n n ℝ) (hK : K.IsHermitian) : Fin (Fintype.card n) → ℝ :=
   (isHermitian_pencilNormalized hK M 1).eigenvalues₀
+
 /-- Definitional expansion of `Matrix.generalizedEigenvalues`. -/
 theorem generalizedEigenvalues_def (K M : Matrix n n ℝ) (hK : K.IsHermitian) :
     generalizedEigenvalues K M hK = (isHermitian_pencilNormalized hK M 1).eigenvalues₀ := by rfl
+
 /-- `Matrix.generalizedEigenvaluesInc K M hK` is monotone (nondecreasing). -/
 theorem generalizedEigenvaluesInc_mono (K M : Matrix n n ℝ) (hK : K.IsHermitian) :
     Monotone (generalizedEigenvaluesInc K M hK) :=
   (isHermitian_pencilNormalized hK M 1).eigenvaluesInc_mono
+
 /-- `Matrix.generalizedEigenvalues K M hK` is antitone (nonincreasing). -/
 theorem generalizedEigenvalues_antitone (K M : Matrix n n ℝ) (hK : K.IsHermitian) :
     Antitone (generalizedEigenvalues K M hK) :=
   (isHermitian_pencilNormalized hK M 1).eigenvalues₀_antitone
+
 @[simp, grind =] theorem generalizedEigenvaluesInc_rev_eq (K M : Matrix n n ℝ) (hK : K.IsHermitian)
     (k : Fin (Fintype.card n)) : generalizedEigenvaluesInc K M hK k.rev =
       generalizedEigenvalues K M hK k := by
   rw [generalizedEigenvaluesInc_def, generalizedEigenvalues_def,
     IsHermitian.eigenvaluesInc_rev_eq_eigenvalues₀]
+
 /-- **Congruence invariance of `generalizedEigenvaluesInc`** under `Cᵀ * K * C`, `Cᵀ * M * C`. -/
 theorem generalizedEigenvaluesInc_transpose_mul_mul_of_isUnit_det {K M C : Matrix n n ℝ}
     (hK : K.IsHermitian) (hM : M.PosDef) (hC : IsUnit C.det) :
@@ -620,6 +654,7 @@ theorem generalizedEigenvaluesInc_transpose_mul_mul_of_isUnit_det {K M C : Matri
   rw [generalizedEigenvaluesInc_def, generalizedEigenvaluesInc_def,
     IsHermitian.eigenvaluesInc_congr hnorm_eq _ (isHermitian_pencilNormalized hK M (1 * C))]
   exact eigenvaluesInc_pencilNormalized_mul_of_isUnit_det hK hM hinj hC
+
 /-- **Congruence invariance of `generalizedEigenvalues`** under `Cᵀ * K * C`, `Cᵀ * M * C`. -/
 theorem generalizedEigenvalues_transpose_mul_mul_of_isUnit_det {K M C : Matrix n n ℝ}
     (hK : K.IsHermitian) (hM : M.PosDef) (hC : IsUnit C.det) :
@@ -627,6 +662,7 @@ theorem generalizedEigenvalues_transpose_mul_mul_of_isUnit_det {K M C : Matrix n
       generalizedEigenvalues K M hK := by
   ext k; rw [← generalizedEigenvaluesInc_rev_eq, ← generalizedEigenvaluesInc_rev_eq,
     generalizedEigenvaluesInc_transpose_mul_mul_of_isUnit_det hK hM hC]
+
 private lemma eigenvalues₀_pencilNormalized_eq_sqrt_mul_inv {K N : Matrix n n ℝ}
     (hK : K.PosSemidef) (hN : N.PosDef) (hSNS : (CFC.sqrt K * N⁻¹ * CFC.sqrt K).IsHermitian) :
     (isHermitian_pencilNormalized hK.isHermitian N 1).eigenvalues₀ = hSNS.eigenvalues₀ := by
@@ -646,6 +682,7 @@ private lemma eigenvalues₀_pencilNormalized_eq_sqrt_mul_inv {K N : Matrix n n 
   exact List.ofFn_injective <| by
     rw [← (isHermitian_pencilNormalized hK.isHermitian N 1).sort_roots_charpoly_eq_eigenvalues₀,
       ← hSNS.sort_roots_charpoly_eq_eigenvalues₀, hchar]
+
 /-- **Denominator Loewner antitonicity (`generalizedEigenvalues`)**. -/
 theorem generalizedEigenvalues_le_of_posSemidef_sub {K M M_hat : Matrix n n ℝ}
     (hK : K.PosSemidef) (hM : M.PosDef) (hdiff : (M_hat - M).PosSemidef) :
@@ -676,6 +713,7 @@ theorem generalizedEigenvalues_le_of_posSemidef_sub {K M M_hat : Matrix n n ℝ}
         dotProduct, Matrix.mul_assoc, sub_mulVec]]
     exact hconj_psd.dotProduct_mulVec_nonneg x.ofLp
   rw [map_sub, LinearMap.sub_apply, inner_sub_left] at hnn; simp only [RCLike.re_to_real]; linarith
+
 /-- **Denominator Loewner antitonicity (`generalizedEigenvaluesInc`)**. -/
 theorem generalizedEigenvaluesInc_le_of_posSemidef_sub {K M M_hat : Matrix n n ℝ}
     (hK : K.PosSemidef) (hM : M.PosDef) (hdiff : (M_hat - M).PosSemidef) :
@@ -690,10 +728,12 @@ section PiKroneckerLoewner
 theorem piKronecker_transpose_of_commMonoid {ι R : Type*} {α : ι → Type*} [Fintype ι]
     [CommMonoid R] (M : ∀ r, Matrix (α r) (α r) R) :
     (piKronecker M)ᵀ = piKronecker fun r ↦ (M r)ᵀ := by ext σ τ; simp [piKronecker_apply]
+
 /-- Multi-factor Kronecker product of symmetric matrices is symmetric. -/
 theorem IsSymm.piKronecker_of_commMonoid {ι R : Type*} {α : ι → Type*} [Fintype ι] [CommMonoid R]
     {M : ∀ r, Matrix (α r) (α r) R} (hM : ∀ r, (M r).IsSymm) : (Matrix.piKronecker M).IsSymm := by
   rw [IsSymm, piKronecker_transpose_of_commMonoid]; congr 1; funext r; exact (hM r).eq
+
 /-- **Multi-factor Kronecker Loewner dominance**. -/
 theorem PosSemidef.piKronecker_sub_piKronecker {ι 𝕜 : Type*} {α : ι → Type*} [Fintype ι]
     [RCLike 𝕜] [∀ r, Finite (α r)] {M M_hat : ∀ r, Matrix (α r) (α r) 𝕜}
@@ -721,6 +761,7 @@ theorem PosSemidef.piKronecker_sub_piKronecker {ι 𝕜 : Type*} {α : ι → Ty
       ext p q; simp only [Matrix.sub_apply, Matrix.add_apply, kroneckerMap_apply]; ring]
     exact (hA_diff.kronecker (hM_hat r₀)).add
       ((PosSemidef.piKronecker fun j ↦ hM j.1).kronecker (hdiff r₀))
+
 /-- **Multi-factor Kronecker `PosDef` and Loewner dominance**. -/
 theorem PosDef.piKronecker_and_sub_posSemidef {ι 𝕜 : Type*} {α : ι → Type*} [Fintype ι]
     [RCLike 𝕜] [∀ r, Finite (α r)] {M M_hat : ∀ r, Matrix (α r) (α r) 𝕜}
@@ -730,6 +771,7 @@ theorem PosDef.piKronecker_and_sub_posSemidef {ι 𝕜 : Type*} {α : ι → Typ
   ⟨PosDef.piKronecker hM,
     PosDef.piKronecker fun r ↦ by simpa only [add_sub_cancel] using (hM r).add_posSemidef (hdiff r),
     (PosSemidef.piKronecker_sub_piKronecker (fun r ↦ (hM r).posSemidef) hdiff).2⟩
+
 /-- `Fin d`-indexed real specialization of `Matrix.PosDef.piKronecker_and_sub_posSemidef`. -/
 theorem piKronecker_posDef_and_sub_posSemidef_fin {d : ℕ} {ι : Fin d → Type*}
     [∀ r, Finite (ι r)] {M M_hat : ∀ r : Fin d, Matrix (ι r) (ι r) ℝ}
@@ -737,6 +779,7 @@ theorem piKronecker_posDef_and_sub_posSemidef_fin {d : ℕ} {ι : Fin d → Type
     (Matrix.piKronecker M).PosDef ∧ (Matrix.piKronecker M_hat).PosDef ∧
       (Matrix.piKronecker M_hat - Matrix.piKronecker M).PosSemidef :=
   PosDef.piKronecker_and_sub_posSemidef hM hdiff
+
 /-- **Generalized eigenvalue monotonicity for multi-factor Kronecker mass matrices**. -/
 theorem generalizedEigenvaluesInc_piKronecker_le {ι : Type*} {α : ι → Type*}
     [Fintype ι] [DecidableEq ι] [∀ r, Fintype (α r)] [∀ r, DecidableEq (α r)]
@@ -754,11 +797,14 @@ section PositiveLinearSystem
 /-- `(A, b)` is a positive linear system if `0 ≤ A i j`, `0 < A i i`, and `0 < b i`. -/
 def IsPositiveSystem {n : Type*} (A : Matrix n n ℝ) (b : n → ℝ) : Prop :=
   (∀ i j, 0 ≤ A i j) ∧ (∀ i, 0 < A i i) ∧ (∀ i, 0 < b i)
+
 /-- Definitional expansion of `Matrix.IsPositiveSystem`. -/
 theorem isPositiveSystem_def {n : Type*} (A : Matrix n n ℝ) (b : n → ℝ) :
     A.IsPositiveSystem b = ((∀ i j, 0 ≤ A i j) ∧ (∀ i, 0 < A i i) ∧ (∀ i, 0 < b i)) := by rfl
+
 @[simp, grind =] theorem isPositiveSystem_iff {n : Type*} {A : Matrix n n ℝ} {b : n → ℝ} :
     A.IsPositiveSystem b ↔ (∀ i j, 0 ≤ A i j) ∧ (∀ i, 0 < A i i) ∧ (∀ i, 0 < b i) := by rfl
+
 /-- **Kaykobad–Voet positive linear system theorem**. -/
 theorem isUnit_and_inv_mulVec_bounds_of_isPositiveSystem {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} {b : n → ℝ} (hpos : A.IsPositiveSystem b)
@@ -831,12 +877,15 @@ section Witnesses
 private lemma card_filter_fin_two_zero {P : Fin 2 → Prop} [DecidablePred P] (h0 : P 0)
     (h1 : ¬ P 1) : #{i : Fin 2 | P i} = 1 := by
   rw [show Finset.filter P Finset.univ = {0} by ext i; fin_cases i <;> simp [h0, h1]]; rfl
+
 private lemma card_filter_fin_two_one {P : Fin 2 → Prop} [DecidablePred P] (h0 : ¬ P 0)
     (h1 : P 1) : #{i : Fin 2 | P i} = 1 := by
   rw [show Finset.filter P Finset.univ = {1} by ext i; fin_cases i <;> simp [h0, h1]]; rfl
+
 private lemma card_filter_fin_two_none {P : Fin 2 → Prop} [DecidablePred P] (h0 : ¬ P 0)
     (h1 : ¬ P 1) : #{i : Fin 2 | P i} = 0 := by
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]; intro i _; fin_cases i <;> assumption
+
 /-- **Non-vacuity witness on `Fin 2`**: singular PSD `diagonal ![0, 1]` & `diagonal ![1, -1]`. -/
 theorem definitePair_psd_indefinite_fin_two_witness :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![0, 1]
@@ -869,6 +918,7 @@ theorem definitePair_psd_indefinite_fin_two_witness :
     card_filter_fin_two_one (by norm_num [α, β]) (by norm_num [α, β]),
     card_filter_fin_two_zero (by norm_num [α, β]) (by norm_num [α, β]),
     card_filter_fin_two_none (by norm_num [α, β]) (by norm_num [α, β])⟩
+
 /-- **Sharpness counterexample on `Fin 2`** without `IsDefinitePair` or diagonalization. -/
 theorem real_definite_not_isDefinitePair_fin_two_witness :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![1, 0]]
@@ -933,6 +983,7 @@ theorem real_definite_not_isDefinitePair_fin_two_witness :
   have h00 := congrFun (congrFun hD_sq 0) 0; rw [hD_diag, diagonal_mul_diagonal] at h00
   simp only [diagonal_apply_eq, Matrix.neg_apply, Matrix.one_apply_eq] at h00
   nlinarith [sq_nonneg ((β 0)⁻¹ * α 0)]
+
 /-- **Positive linear system witnesses on `Fin 2`** (`b = ![2, 2]` vs `b' = ![1, 3]`). -/
 theorem isPositiveSystem_fin_two_witnesses :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, 1], ![1, 2]]

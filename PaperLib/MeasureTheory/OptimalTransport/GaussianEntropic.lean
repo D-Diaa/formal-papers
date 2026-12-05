@@ -80,10 +80,13 @@ theorem gaussianEntropicCov_def (ε : ℝ) (A B : Matrix ι ι ℝ) : gaussianEn
 
 @[simp, grind =] theorem toBlocks₁₁_gaussianEntropicCov (ε : ℝ) (A B : Matrix ι ι ℝ) :
     (gaussianEntropicCov ε A B).toBlocks₁₁ = A := by rfl
+
 @[simp, grind =] theorem toBlocks₁₂_gaussianEntropicCov (ε : ℝ) (A B : Matrix ι ι ℝ) :
     (gaussianEntropicCov ε A B).toBlocks₁₂ = gaussianEntropicCrossCov ε A B := by rfl
+
 @[simp, grind =] theorem toBlocks₂₁_gaussianEntropicCov (ε : ℝ) (A B : Matrix ι ι ℝ) :
     (gaussianEntropicCov ε A B).toBlocks₂₁ = (gaussianEntropicCrossCov ε A B)ᵀ := by rfl
+
 @[simp, grind =] theorem toBlocks₂₂_gaussianEntropicCov (ε : ℝ) (A B : Matrix ι ι ℝ) :
     (gaussianEntropicCov ε A B).toBlocks₂₂ = B := by rfl
 
@@ -99,6 +102,7 @@ theorem gaussianEntropicBures_def (ε : ℝ) (A B : Matrix ι ι ℝ) :
 
 private lemma mul_inv_posDef {M : Matrix ι ι ℝ} (hM : M.PosDef) : M * M⁻¹ = 1 :=
   Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.mpr hM.det_pos.ne')
+
 private lemma inv_mul_posDef {M : Matrix ι ι ℝ} (hM : M.PosDef) : M⁻¹ * M = 1 :=
   Matrix.nonsing_inv_mul M (isUnit_iff_ne_zero.mpr hM.det_pos.ne')
 

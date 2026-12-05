@@ -983,6 +983,7 @@ theorem inducedUnstableIso_natural_localTransport {D₁ : ToralLocalBracket f₁
       (isOpenEmbedding_plaqueMap_of_br x hmap_max) u0x k)
     r1x_iso r1y_iso r2x_iso r2y_iso I1y Gxy hol1_iso set1_iso hol2_iso set2_iso InclY PsiY
     hfac_i1 hfac_gx hB hC
+
 /-- `inducedUnstableIso` commutes with the global flat trivialization `globalTriv` up to a single
 basepoint isomorphism at `0`. -/
 theorem inducedUnstableIso_natural_globalTriv {D₁ : ToralLocalBracket f₁ fLift₁ A₁}

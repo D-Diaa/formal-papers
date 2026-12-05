@@ -104,6 +104,7 @@ vertical strip `a ≤ Re s ≤ b`. -/
 @[expose] def IsVerticalStripDerivBoundedOn (f : ℂ → ℂ) (a b : ℝ) : Prop :=
   ∀ n : ℕ, ∃ C : ℝ, 0 ≤ C ∧
     ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖iteratedDeriv n f s‖ ≤ C
+
 @[simp]
 theorem isVerticalStripPolyGrowthOn_const (c : ℂ) (a b : ℝ) :
     IsVerticalStripPolyGrowthOn (fun _ ↦ c) a b :=

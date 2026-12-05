@@ -602,46 +602,59 @@ scoped instance instMonoidalCategoryStruct (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMo
 
 @[scoped simp] theorem tensorUnit_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] :
     (𝟙_ (Grothendieck F)).base = 𝟙_ C := rfl
+
 @[scoped simp] theorem tensorUnit_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] :
     (𝟙_ (Grothendieck F)).fiber = (Functor.LaxMonoidal.ε F).toFunctor.obj ⟨⟨()⟩⟩ := rfl
+
 @[scoped simp] theorem tensorObj_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (X Y : Grothendieck F) :
     (X ⊗ Y).base = X.base ⊗ Y.base := rfl
+
 @[scoped simp] theorem tensorObj_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (X Y : Grothendieck F) :
     (X ⊗ Y).fiber = (μFunctor F X.base Y.base).obj (X.fiber, Y.fiber) := rfl
+
 @[scoped simp] theorem tensorHom_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : Grothendieck F} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).base = f.base ⊗ₘ g.base := rfl
+
 @[scoped simp] theorem tensorHom_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     {X₁ Y₁ X₂ Y₂ : Grothendieck F} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).fiber =
       eqToHom (μ_natural_obj F f.base g.base X₁.fiber X₂.fiber) ≫
         (μFunctor F Y₁.base Y₂.base).map (f.fiber ×ₘ g.fiber) := rfl
+
 @[scoped simp] theorem whiskerLeft_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) {Y₁ Y₂ : Grothendieck F} (g : Y₁ ⟶ Y₂) :
     (X ◁ g).base = X.base ◁ g.base := rfl
+
 @[scoped simp] theorem whiskerLeft_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) {Y₁ Y₂ : Grothendieck F} (g : Y₁ ⟶ Y₂) :
     (X ◁ g).fiber =
       eqToHom (μ_natural_right_obj F X.base g.base X.fiber Y₁.fiber) ≫
         (μFunctor F X.base Y₂.base).map (𝟙 X.fiber ×ₘ g.fiber) := rfl
+
 @[scoped simp] theorem whiskerRight_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     {X₁ X₂ : Grothendieck F} (f : X₁ ⟶ X₂) (Y : Grothendieck F) :
     (f ▷ Y).base = f.base ▷ Y.base := rfl
+
 @[scoped simp] theorem whiskerRight_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     {X₁ X₂ : Grothendieck F} (f : X₁ ⟶ X₂) (Y : Grothendieck F) :
     (f ▷ Y).fiber =
       eqToHom (μ_natural_left_obj F f.base Y.base X₁.fiber Y.fiber) ≫
         (μFunctor F X₂.base Y.base).map (f.fiber ×ₘ 𝟙 Y.fiber) := rfl
+
 @[scoped simp] theorem associator_hom_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X Y Z : Grothendieck F) : (α_ X Y Z).hom.base = (α_ X.base Y.base Z.base).hom := rfl
+
 @[scoped simp] theorem associator_hom_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X Y Z : Grothendieck F) :
     (α_ X Y Z).hom.fiber =
       eqToHom (associativity_obj F X.base Y.base Z.base X.fiber Y.fiber Z.fiber) := rfl
+
 @[scoped simp] theorem associator_inv_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X Y Z : Grothendieck F) : (α_ X Y Z).inv.base = (α_ X.base Y.base Z.base).inv := rfl
+
 theorem associator_eq {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X Y Z : Grothendieck F) : α_ X Y Z = associatorIso X Y Z := rfl
 
@@ -666,10 +679,13 @@ lemma associator_inv_obj {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] (X Y Z : G
 
 @[scoped simp] theorem leftUnitor_hom_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) : (λ_ X).hom.base = (λ_ X.base).hom := rfl
+
 @[scoped simp] theorem leftUnitor_hom_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) : (λ_ X).hom.fiber = eqToHom (left_unitality_obj F X.base X.fiber) := rfl
+
 @[scoped simp] theorem rightUnitor_hom_base {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) : (ρ_ X).hom.base = (ρ_ X.base).hom := rfl
+
 @[scoped simp] theorem rightUnitor_hom_fiber {F : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal]
     (X : Grothendieck F) : (ρ_ X).hom.fiber = eqToHom (right_unitality_obj F X.base X.fiber) := rfl
 
@@ -1021,13 +1037,16 @@ theorem map_obj_tensorObj {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.La
 omit [MonoidalCategory.{v₁} C] in
 @[local simp] private lemma gmap_obj_base {F F' : C ⥤ Cat.{v₂, u₂}} (α : F ⟶ F')
     (X : Grothendieck F) : ((Grothendieck.map α).obj X).base = X.base := rfl
+
 omit [MonoidalCategory.{v₁} C] in
 @[local simp] private lemma gmap_obj_fiber {F F' : C ⥤ Cat.{v₂, u₂}} (α : F ⟶ F')
     (X : Grothendieck F) :
     ((Grothendieck.map α).obj X).fiber = (α.app X.base).toFunctor.obj X.fiber := rfl
+
 omit [MonoidalCategory.{v₁} C] in
 @[local simp] private lemma gmap_map_base {F F' : C ⥤ Cat.{v₂, u₂}} (α : F ⟶ F')
     {X Y : Grothendieck F} (f : X ⟶ Y) : ((Grothendieck.map α).map f).base = f.base := rfl
+
 omit [MonoidalCategory.{v₁} C] in
 @[local simp] private lemma gmap_map_fiber {F F' : C ⥤ Cat.{v₂, u₂}} (α : F ⟶ F')
     {X Y : Grothendieck F} (f : X ⟶ Y) :
@@ -1051,6 +1070,7 @@ def mapεIso {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
 
 @[simp] lemma mapεIso_hom_base {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
     (α : F ⟶ F') [NatTrans.IsMonoidal α] : (mapεIso α).hom.base = 𝟙 (𝟙_ C) := rfl
+
 @[simp] lemma mapεIso_hom_fiber {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
     (α : F ⟶ F') [NatTrans.IsMonoidal α] :
     (mapεIso α).hom.fiber = eqToHom (mapεIso_hom_fiber_eq α) := rfl
@@ -1073,6 +1093,7 @@ def mapμIso {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
 @[simp] lemma mapμIso_hom_base {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
     (α : F ⟶ F') [NatTrans.IsMonoidal α] (X Y : Grothendieck F) :
     (mapμIso α X Y).hom.base = 𝟙 (X.base ⊗ Y.base) := rfl
+
 @[simp] lemma mapμIso_hom_fiber {F F' : C ⥤ Cat.{v₂, u₂}} [F.LaxMonoidal] [F'.LaxMonoidal]
     (α : F ⟶ F') [NatTrans.IsMonoidal α] (X Y : Grothendieck F) :
     (mapμIso α X Y).hom.fiber = eqToHom (mapμIso_hom_fiber_eq α X Y) := rfl
@@ -1195,13 +1216,16 @@ variable {D : Type u₃} [Category.{v₃} D] [MonoidalCategory.{v₃} D]
 omit [MonoidalCategory.{v₁} C] [MonoidalCategory.{v₃} D] in
 @[local simp] private lemma gpre_obj_base (F : C ⥤ Cat.{v₂, u₂}) (G : D ⥤ C)
     (X : Grothendieck (G ⋙ F)) : ((Grothendieck.pre F G).obj X).base = G.obj X.base := rfl
+
 omit [MonoidalCategory.{v₁} C] [MonoidalCategory.{v₃} D] in
 @[local simp] private lemma gpre_obj_fiber (F : C ⥤ Cat.{v₂, u₂}) (G : D ⥤ C)
     (X : Grothendieck (G ⋙ F)) : ((Grothendieck.pre F G).obj X).fiber = X.fiber := rfl
+
 omit [MonoidalCategory.{v₁} C] [MonoidalCategory.{v₃} D] in
 @[local simp] private lemma gpre_map_base (F : C ⥤ Cat.{v₂, u₂}) (G : D ⥤ C)
     {X Y : Grothendieck (G ⋙ F)} (f : X ⟶ Y) :
     ((Grothendieck.pre F G).map f).base = G.map f.base := rfl
+
 omit [MonoidalCategory.{v₁} C] [MonoidalCategory.{v₃} D] in
 @[local simp] private lemma gpre_map_fiber (F : C ⥤ Cat.{v₂, u₂}) (G : D ⥤ C)
     {X Y : Grothendieck (G ⋙ F)} (f : X ⟶ Y) :
@@ -1226,6 +1250,7 @@ def preε (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoi
 
 @[simp] lemma preε_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoidal] :
     (preε F G).base = Functor.LaxMonoidal.ε G := rfl
+
 @[simp] lemma preε_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoidal] :
     (preε F G).fiber = eqToHom (preε_fiber_eq F G) := rfl
 
@@ -1245,6 +1270,7 @@ def preμ (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoi
 @[simp] lemma preμ_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoidal]
     (X Y : Grothendieck (G ⋙ F)) :
     (preμ F G X Y).base = Functor.LaxMonoidal.μ G X.base Y.base := rfl
+
 @[simp] lemma preμ_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal] (G : D ⥤ C) [G.LaxMonoidal]
     (X Y : Grothendieck (G ⋙ F)) : (preμ F G X Y).fiber = eqToHom (preμ_fiber_eq F G X Y) := rfl
 
@@ -1292,13 +1318,16 @@ scoped instance instLaxMonoidalPre (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
 @[scoped simp] theorem pre_laxMonoidal_ε_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (G : D ⥤ C) [G.LaxMonoidal] :
     (Functor.LaxMonoidal.ε (Grothendieck.pre F G)).base = Functor.LaxMonoidal.ε G := rfl
+
 @[scoped simp] theorem pre_laxMonoidal_ε_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (G : D ⥤ C) [G.LaxMonoidal] :
     (Functor.LaxMonoidal.ε (Grothendieck.pre F G)).fiber = 𝟙 _ := rfl
+
 @[scoped simp] theorem pre_laxMonoidal_μ_base (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (G : D ⥤ C) [G.LaxMonoidal] (X Y : Grothendieck (G ⋙ F)) :
     (Functor.LaxMonoidal.μ (Grothendieck.pre F G) X Y).base =
       Functor.LaxMonoidal.μ G X.base Y.base := rfl
+
 @[scoped simp] theorem pre_laxMonoidal_μ_fiber (F : C ⥤ Cat.{v₂, u₂}) [F.LaxMonoidal]
     (G : D ⥤ C) [G.LaxMonoidal] (X Y : Grothendieck (G ⋙ F)) :
     (Functor.LaxMonoidal.μ (Grothendieck.pre F G) X Y).fiber = 𝟙 _ := rfl

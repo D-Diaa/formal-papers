@@ -643,12 +643,16 @@ noncomputable instance instSMul : SMul ℂ (BlochTypeSpace n μ) where
 
 @[simp] theorem zero_apply (z : EuclideanSpace ℂ (Fin n)) : (0 : BlochTypeSpace n μ) z = 0 :=
   congrFun HolomorphicFunctionsOn.extend_zero z
+
 @[simp] theorem add_apply (f g : BlochTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (f + g) z = f z + g z := congrFun (HolomorphicFunctionsOn.extend_add _ _) z
+
 @[simp] theorem neg_apply (f : BlochTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (-f) z = -f z := congrFun (HolomorphicFunctionsOn.extend_neg _) z
+
 @[simp] theorem sub_apply (f g : BlochTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (f - g) z = f z - g z := congrFun (HolomorphicFunctionsOn.extend_sub _ _) z
+
 @[simp] theorem smul_apply (c : ℂ) (f : BlochTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (c • f) z = c * f z := congrFun (HolomorphicFunctionsOn.extend_smul c _) z
 
@@ -1044,12 +1048,16 @@ noncomputable instance instSMul : SMul ℂ (ZygmundTypeSpace n μ) where
 
 @[simp] theorem zero_apply (z : EuclideanSpace ℂ (Fin n)) : (0 : ZygmundTypeSpace n μ) z = 0 :=
   congrFun HolomorphicFunctionsOn.extend_zero z
+
 @[simp] theorem add_apply (f g : ZygmundTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (f + g) z = f z + g z := congrFun (HolomorphicFunctionsOn.extend_add _ _) z
+
 @[simp] theorem neg_apply (f : ZygmundTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (-f) z = -f z := congrFun (HolomorphicFunctionsOn.extend_neg _) z
+
 @[simp] theorem sub_apply (f g : ZygmundTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (f - g) z = f z - g z := congrFun (HolomorphicFunctionsOn.extend_sub _ _) z
+
 @[simp] theorem smul_apply (c : ℂ) (f : ZygmundTypeSpace n μ) (z : EuclideanSpace ℂ (Fin n)) :
     (c • f) z = c * f z := congrFun (HolomorphicFunctionsOn.extend_smul c _) z
 

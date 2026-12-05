@@ -86,23 +86,28 @@ variable {α : Type*} [Preorder α]
 
 private lemma isGLB_pair_left {x y m : α} (hm : IsGLB {x, y} m) : m ≤ x :=
   hm.1 (Set.mem_insert x {y})
+
 private lemma isGLB_pair_right {x y m : α} (hm : IsGLB {x, y} m) : m ≤ y :=
   hm.1 (Set.mem_insert_of_mem x rfl)
+
 private lemma le_of_isGLB_pair {w x y m : α} (hm : IsGLB {x, y} m) (hwx : w ≤ x) (hwy : w ≤ y) :
     w ≤ m :=
   hm.2 fun _ hz ↦ hz.elim (fun h ↦ h ▸ hwx) (fun h ↦ Set.mem_singleton_iff.mp h ▸ hwy)
+
 private lemma isGLB_pair_iff_le {x y m : α} :
     IsGLB {x, y} m ↔ m ≤ x ∧ m ≤ y ∧ ∀ ⦃w : α⦄, w ≤ x → w ≤ y → w ≤ m :=
   ⟨fun hm ↦ ⟨isGLB_pair_left hm, isGLB_pair_right hm, fun _ ↦ le_of_isGLB_pair hm⟩,
    fun ⟨hmx, hmy, hglb⟩ ↦
      ⟨fun _ hz ↦ hz.elim (fun h ↦ h ▸ hmx) (fun h ↦ Set.mem_singleton_iff.mp h ▸ hmy),
       fun _ hw ↦ hglb (hw (Set.mem_insert x {y})) (hw (Set.mem_insert_of_mem x rfl))⟩⟩
+
 private lemma isGLB_insert_of_isGLB {x m₀ m : α} {s : Set α} (hs : IsGLB s m₀)
     (hm : IsGLB {x, m₀} m) : IsGLB (insert x s) m :=
   ⟨fun _ hy ↦ hy.elim (fun h ↦ h ▸ isGLB_pair_left hm)
      (fun h ↦ (isGLB_pair_right hm).trans (hs.1 h)),
    fun _ hw ↦ le_of_isGLB_pair hm (hw (Set.mem_insert x s))
      (hs.2 fun _ hy ↦ hw (Set.mem_insert_of_mem x hy))⟩
+
 private lemma isGLB_pair_of_isGLB_insert {x m₀ m : α} {s : Set α} (hs : IsGLB s m₀)
     (hm : IsGLB (insert x s) m) : IsGLB {x, m₀} m :=
   isGLB_pair_iff_le.mpr
@@ -470,20 +475,25 @@ instance instTopHomClass : TopHomClass (SupTopHom A B) A B :=
 /-- `SupTopHom` satisfies `SupTopHomClass`. -/
 instance instSupTopHomClass : SupTopHomClass (SupTopHom A B) A B :=
   { toSupHomClass := inferInstance, toTopHomClass := inferInstance }
+
 @[simp, grind =] lemma toFun_eq_coe (f : SupTopHom A B) : f.toFun = f := rfl
+
 @[simp, grind =] lemma coe_toSupHom (f : SupTopHom A B) : ⇑f.toSupHom = f := rfl
+
 @[simp, grind =] lemma coe_toTopHom (f : SupTopHom A B) : ⇑f.toTopHom = f := rfl
 
 variable (A) in
 /-- Identity `SupTopHom` on `A`. -/
 @[expose]
 protected def id : SupTopHom A A := ⟨SupHom.id A, rfl⟩
+
 @[simp, grind =] lemma id_apply (a : A) : SupTopHom.id A a = a := rfl
 
 /-- Composition of `SupTopHom` morphisms. -/
 @[expose]
 def comp (g : SupTopHom B C) (f : SupTopHom A B) : SupTopHom A C :=
   { toSupHom := g.toSupHom.comp f.toSupHom, map_top' := by simp }
+
 @[simp, grind =] lemma comp_apply (g : SupTopHom B C) (f : SupTopHom A B) (a : A) :
     g.comp f a = g (f a) := rfl
 end SupTopHom
@@ -521,10 +531,15 @@ instance instTopHomClass : TopHomClass (NearlatticeHom A B) A B :=
 /-- `NearlatticeHom` satisfies `SupTopHomClass`. -/
 instance instSupTopHomClass : SupTopHomClass (NearlatticeHom A B) A B :=
   { toSupHomClass := inferInstance, toTopHomClass := inferInstance }
+
 @[simp, grind =] lemma toFun_eq_coe (f : NearlatticeHom A B) : f.toFun = f := rfl
+
 @[simp, grind =] lemma coe_toSupTopHom (f : NearlatticeHom A B) : ⇑f.toSupTopHom = f := rfl
+
 @[simp, grind =] lemma coe_toSupHom (f : NearlatticeHom A B) : ⇑f.toSupHom = f := rfl
+
 @[simp, grind =] lemma coe_toTopHom (f : NearlatticeHom A B) : ⇑f.toTopHom = f := rfl
+
 @[simp, grind =] lemma coe_mk (f : SupTopHom A B) (hf) : ⇑(mk f hf) = f := rfl
 
 /-- Every nearlattice homomorphism preserves existing binary greatest lower bounds. -/
@@ -552,7 +567,9 @@ variable (A) in
 @[expose]
 protected def id : NearlatticeHom A A :=
   { toSupTopHom := SupTopHom.id A, map_isGLB' := fun {_ _ _} hm ↦ hm }
+
 @[simp, grind =] lemma id_apply (a : A) : NearlatticeHom.id A a = a := rfl
+
 @[simp] lemma coe_id : ⇑(NearlatticeHom.id A) = _root_.id := rfl
 
 /-- Composition of nearlattice homomorphisms. -/
@@ -560,12 +577,17 @@ protected def id : NearlatticeHom A A :=
 def comp (g : NearlatticeHom B C) (f : NearlatticeHom A B) : NearlatticeHom A C :=
   { toSupTopHom := g.toSupTopHom.comp f.toSupTopHom
     map_isGLB' := fun {_ _ _} hm ↦ g.map_isGLB (f.map_isGLB hm) }
+
 @[simp, grind =] lemma comp_apply (g : NearlatticeHom B C) (f : NearlatticeHom A B) (a : A) :
     g.comp f a = g (f a) := rfl
+
 @[simp] lemma coe_comp (g : NearlatticeHom B C) (f : NearlatticeHom A B) : ⇑(g.comp f) = g ∘ f :=
   rfl
+
 @[simp] lemma comp_id (f : NearlatticeHom A B) : f.comp (NearlatticeHom.id A) = f := by ext; rfl
+
 @[simp] lemma id_comp (f : NearlatticeHom A B) : (NearlatticeHom.id B).comp f = f := by ext; rfl
+
 @[simp] lemma comp_assoc (h : NearlatticeHom C D) (g : NearlatticeHom B C)
     (f : NearlatticeHom A B) : (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
 end Basic
@@ -616,27 +638,34 @@ instance instEquivLike : EquivLike (NearlatticeEquiv A B) A B where
 /-- `OrderIsoClass` instance for `NearlatticeEquiv`. -/
 instance instOrderIsoClass : OrderIsoClass (NearlatticeEquiv A B) A B :=
   { map_le_map_iff := fun e ↦ e.toRelIso.map_rel_iff }
+
 /-- `SupTopHomClass` instance for `NearlatticeEquiv`. -/
 instance instSupTopHomClass : SupTopHomClass (NearlatticeEquiv A B) A B where
   toSupHomClass := inferInstance
   toTopHomClass := inferInstance
+
 @[simp, grind =] lemma coe_toOrderIso (e : NearlatticeEquiv A B) : ⇑e.toRelIso = e := rfl
 
 variable (A) in
 /-- Identity nearlattice isomorphism on `A`. -/
 @[expose]
 def refl : NearlatticeEquiv A A := { toEquiv := Equiv.refl A, map_rel_iff' := Iff.rfl }
+
 @[simp, grind =] lemma refl_apply (a : A) : refl A a = a := rfl
 
 /-- Inverse of a `NearlatticeEquiv`. -/
 @[expose]
 def symm (e : NearlatticeEquiv A B) : NearlatticeEquiv B A :=
   { toEquiv := e.toRelIso.symm.toEquiv, map_rel_iff' := e.toRelIso.symm.map_rel_iff' }
+
 @[simp, grind =] lemma symm_apply_apply (e : NearlatticeEquiv A B) (a : A) : e.symm (e a) = a :=
   e.toRelIso.symm_apply_apply a
+
 @[simp, grind =] lemma apply_symm_apply (e : NearlatticeEquiv A B) (b : B) : e (e.symm b) = b :=
   e.toRelIso.apply_symm_apply b
+
 @[simp] lemma symm_symm (e : NearlatticeEquiv A B) : e.symm.symm = e := rfl
+
 @[simp] lemma refl_symm : (refl A).symm = refl A := rfl
 
 /-- Transitivity (composition) of `NearlatticeEquiv` isomorphisms. -/
@@ -644,8 +673,10 @@ def symm (e : NearlatticeEquiv A B) : NearlatticeEquiv B A :=
 def trans (e₁ : NearlatticeEquiv A B) (e₂ : NearlatticeEquiv B C) : NearlatticeEquiv A C :=
   { toEquiv := e₁.toRelIso.toEquiv.trans e₂.toRelIso.toEquiv
     map_rel_iff' := (e₁.toRelIso.trans e₂.toRelIso).map_rel_iff' }
+
 @[simp, grind =] lemma trans_apply (e₁ : NearlatticeEquiv A B) (e₂ : NearlatticeEquiv B C)
     (a : A) : (e₁.trans e₂) a = e₂ (e₁ a) := rfl
+
 @[simp, grind =] lemma trans_symm_apply (e₁ : NearlatticeEquiv A B) (e₂ : NearlatticeEquiv B C)
     (c : C) : (e₁.trans e₂).symm c = e₁.symm (e₂.symm c) := rfl
 
@@ -669,8 +700,10 @@ theorem isGLB_image_iff (e : NearlatticeEquiv A B) {S : Set A} {m : A} :
 def toNearlatticeHom (e : NearlatticeEquiv A B) : NearlatticeHom A B :=
   { toFun := e, map_sup' := map_sup e, map_top' := map_top e
     map_isGLB' := fun {_ _ _} hm ↦ e.map_isGLB_iff.mpr hm }
+
 @[simp, grind =] lemma toNearlatticeHom_apply (e : NearlatticeEquiv A B) (a : A) :
     e.toNearlatticeHom a = e a := rfl
+
 @[simp] lemma coe_toNearlatticeHom (e : NearlatticeEquiv A B) : ⇑e.toNearlatticeHom = e := rfl
 
 /-- Any bijective `NearlatticeHom` upgrades to a `NearlatticeEquiv`. -/
@@ -678,14 +711,18 @@ def toNearlatticeHom (e : NearlatticeEquiv A B) : NearlatticeHom A B :=
 noncomputable def ofBijective (f : NearlatticeHom A B) (hf : Function.Bijective f) :
     NearlatticeEquiv A B :=
   { toEquiv := Equiv.ofBijective f hf, map_rel_iff' := f.le_iff_le_of_injective hf.1 }
+
 @[simp, grind =] lemma ofBijective_apply (f : NearlatticeHom A B) (hf : Function.Bijective f)
     (a : A) : ofBijective f hf a = f a := rfl
+
 @[simp, grind =] lemma ofBijective_symm_apply_apply (f : NearlatticeHom A B)
     (hf : Function.Bijective f) (a : A) : (ofBijective f hf).symm (f a) = a :=
   (ofBijective f hf).symm_apply_apply a
+
 @[simp, grind =] lemma apply_ofBijective_symm_apply (f : NearlatticeHom A B)
     (hf : Function.Bijective f) (b : B) : f ((ofBijective f hf).symm b) = b :=
   (ofBijective f hf).apply_symm_apply b
+
 @[simp] lemma toNearlatticeHom_ofBijective (f : NearlatticeHom A B) (hf : Function.Bijective f) :
     (ofBijective f hf).toNearlatticeHom = f := by ext; rfl
 end NearlatticeEquiv
@@ -719,7 +756,9 @@ instance instPartialOrder : PartialOrder (NearlatticeSubalgebra A) :=
   PartialOrder.ofSetLike (NearlatticeSubalgebra A)
 
 @[simp] lemma mem_carrier {K : NearlatticeSubalgebra A} {x : A} : x ∈ K.carrier ↔ x ∈ K := Iff.rfl
+
 @[simp] lemma mem_mk (s : Set A) (ht hs hm) {x : A} : x ∈ mk s ht hs hm ↔ x ∈ s := Iff.rfl
+
 @[simp, norm_cast] lemma coe_mk (s : Set A) (ht hs hm) : (mk s ht hs hm : Set A) = s := rfl
 
 /-- Every nearlattice subalgebra contains $\top$. -/
@@ -755,7 +794,9 @@ instance instOrderTopCoe (K : NearlatticeSubalgebra A) : OrderTop K where
 
 @[simp, norm_cast, grind =] theorem coe_sup {K : NearlatticeSubalgebra A} (x y : K) :
     ((x ⊔ y : K) : A) = (x : A) ⊔ (y : A) := rfl
+
 @[simp, norm_cast] theorem coe_top (K : NearlatticeSubalgebra A) : ((⊤ : K) : A) = (⊤ : A) := rfl
+
 @[simp] lemma mk_sup_mk {K : NearlatticeSubalgebra A} (a b : A) (ha : a ∈ K) (hb : b ∈ K) :
     (⟨a, ha⟩ ⊔ ⟨b, hb⟩ : K) = ⟨a ⊔ b, K.sup_mem ha hb⟩ := rfl
 
@@ -825,6 +866,7 @@ def subtypeHom [IsNearlattice A] (K : NearlatticeSubalgebra A) : NearlatticeHom 
 
 @[simp, grind =] lemma subtypeHom_apply [IsNearlattice A] (K : NearlatticeSubalgebra A) (x : K) :
     K.subtypeHom x = (x : A) := rfl
+
 @[simp, norm_cast] lemma coe_subtypeHom [IsNearlattice A] (K : NearlatticeSubalgebra A) :
     ⇑K.subtypeHom = (Subtype.val : K → A) := rfl
 
@@ -842,6 +884,7 @@ def comap (f : NearlatticeHom A B) (L : NearlatticeSubalgebra B) : NearlatticeSu
 
 @[simp] lemma mem_comap {f : NearlatticeHom A B} {L : NearlatticeSubalgebra B} {a : A} :
     a ∈ L.comap f ↔ f a ∈ L := Iff.rfl
+
 @[simp, norm_cast] lemma coe_comap (f : NearlatticeHom A B) (L : NearlatticeSubalgebra B) :
     (L.comap f : Set A) = f ⁻¹' L := rfl
 
@@ -884,16 +927,23 @@ instance instInhabited : Inhabited (NearlatticeSubalgebra A) := ⟨⊥⟩
 
 @[simp, norm_cast, grind =] lemma coe_set_top :
     ((⊤ : NearlatticeSubalgebra A) : Set A) = Set.univ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_set_bot :
     ((⊥ : NearlatticeSubalgebra A) : Set A) = {⊤} := rfl
+
 @[simp, norm_cast, grind =] lemma coe_set_inf (K L : NearlatticeSubalgebra A) :
     ((K ⊓ L : NearlatticeSubalgebra A) : Set A) = (K : Set A) ∩ L := rfl
+
 @[simp, norm_cast, grind =] lemma coe_set_sInf (S : Set (NearlatticeSubalgebra A)) :
     ((sInf S : NearlatticeSubalgebra A) : Set A) = ⋂ K ∈ S, (K : Set A) := rfl
+
 @[simp] lemma mem_top (x : A) : x ∈ (⊤ : NearlatticeSubalgebra A) := Set.mem_univ x
+
 @[simp, grind =] lemma mem_bot {x : A} : x ∈ (⊥ : NearlatticeSubalgebra A) ↔ x = ⊤ := Iff.rfl
+
 @[simp, grind =] lemma mem_inf {K L : NearlatticeSubalgebra A} {x : A} :
     x ∈ K ⊓ L ↔ x ∈ K ∧ x ∈ L := Iff.rfl
+
 @[simp, grind =] lemma mem_sInf {S : Set (NearlatticeSubalgebra A)} {x : A} :
     x ∈ sInf S ↔ ∀ K ∈ S, x ∈ K := mem_biInter_coe
 

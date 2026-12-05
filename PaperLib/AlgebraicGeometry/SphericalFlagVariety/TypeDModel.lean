@@ -47,14 +47,18 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- Index reversal `a ↦ 2l - 1 - a` on `Fin (2 * l)`. -/
 @[expose] def revD (l : ℕ) (a : Fin (2 * l)) : Fin (2 * l) := ⟨2 * l - 1 - a.1, by omega⟩
+
 /-- Underlying natural number value of `revD l a`. -/
 @[simp] theorem revD_val (l : ℕ) (a : Fin (2 * l)) : (revD l a).1 = 2 * l - 1 - a.1 := rfl
+
 /-- `revD l` is an involution on `Fin (2 * l)`. -/
 @[simp] theorem revD_revD (l : ℕ) (a : Fin (2 * l)) : revD l (revD l a) = a :=
   Fin.ext (by simp only [revD_val]; omega)
+
 /-- `revD l` is injective on `Fin (2 * l)`. -/
 theorem revD_injective (l : ℕ) : Function.Injective (revD l) := fun _ _ h ↦ by
   simpa only [revD_revD] using congrArg (revD l) h
+
 /-- Symmetry of equality under the involution `revD l`. -/
 theorem revD_eq_iff (l : ℕ) (a b : Fin (2 * l)) : revD l a = b ↔ a = revD l b :=
   ⟨fun h ↦ by rw [← h, revD_revD], fun h ↦ by rw [h, revD_revD]⟩
@@ -62,9 +66,11 @@ theorem revD_eq_iff (l : ℕ) (a b : Fin (2 * l)) : revD l a = b ↔ a = revD l 
 /-- Symmetric anti-diagonal form `Ω_D` over any ring `R` with `(Ω_D)_{r, 2l-1-r} = 1`. -/
 @[expose] def omegaD (l : ℕ) (R : Type*) [Ring R] : Matrix (Fin (2 * l)) (Fin (2 * l)) R :=
   Matrix.of fun r s ↦ if r = revD l s then 1 else 0
+
 /-- Entry evaluation of the anti-diagonal form `omegaD l R` over any ring `R`. -/
 theorem omegaD_apply (l : ℕ) (R : Type*) [Ring R] (r s : Fin (2 * l)) :
     omegaD l R r s = if r = revD l s then 1 else 0 := rfl
+
 /-- The anti-diagonal form `omegaD l R` is symmetric over any ring `R`. -/
 theorem omegaD_transpose (l : ℕ) (R : Type*) [Ring R] : (omegaD l R)ᵀ = omegaD l R := by
   ext r s; rw [Matrix.transpose_apply, omegaD_apply, omegaD_apply]
@@ -668,6 +674,7 @@ noncomputable def wBasisD (l : ℕ) (hl : 4 ≤ l) :
 private theorem exists_int_subD {x y : ℚ} (hx : ∃ a : ℤ, (a : ℚ) = x)
     (hy : ∃ b : ℤ, (b : ℚ) = y) : ∃ z : ℤ, (z : ℚ) = x - y := by
   rcases hx with ⟨a, rfl⟩; rcases hy with ⟨b, rfl⟩; exact ⟨a - b, by push_cast; rfl⟩
+
 private theorem exists_int_iteD {p : Prop} [Decidable p] {x y : ℚ}
     (hx : ∃ a : ℤ, (a : ℚ) = x) (hy : ∃ b : ℤ, (b : ℚ) = y) :
     ∃ z : ℤ, (z : ℚ) = if p then x else y := by by_cases h : p <;> simp [h, hx, hy]
@@ -699,6 +706,7 @@ abbrev toMatD {l : ℕ} {hl : (DynkinType.D l).Valid} {K : Type u} [Field K]
 `classicalDatumD l hl` has dimension `2 * l`. -/
 @[simp] theorem classicalDatumD_dim (l : ℕ) (hl : (DynkinType.D l).Valid) :
     (classicalDatumD l hl).dim = 2 * l := rfl
+
 /-- For valid `l` (`(DynkinType.D l).Valid`, i.e. `4 ≤ l`), the weight table of
 `classicalDatumD l hl` is `wtD l`. -/
 @[simp] theorem classicalDatumD_weight (l : ℕ) (hl : (DynkinType.D l).Valid) :

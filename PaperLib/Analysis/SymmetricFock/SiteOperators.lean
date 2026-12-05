@@ -68,20 +68,25 @@ def siteBasisVec (n : ℕ) (i : Fin n) : EuclideanSpace ℂ (Fin n) :=
 
 theorem siteBasisVec_def (n : ℕ) (i : Fin n) :
     siteBasisVec n i = EuclideanSpace.single i (1 : ℂ) := rfl
+
 @[simp] theorem siteBasisVec_ofLp (n : ℕ) (i j : Fin n) :
     (siteBasisVec n i).ofLp j = if j = i then 1 else 0 := by
   simp [siteBasisVec_def, PiLp.single_apply]
+
 @[simp] theorem norm_siteBasisVec (n : ℕ) (i : Fin n) : ‖siteBasisVec n i‖ = 1 := by
   rw [siteBasisVec_def]
   exact (EuclideanSpace.orthonormal_single (𝕜 := ℂ) (ι := Fin n)).norm_eq_one i
+
 theorem inner_siteBasisVec (n : ℕ) (i j : Fin n) :
     ⟪siteBasisVec n i, siteBasisVec n j⟫_ℂ = if i = j then 1 else 0 := by
   rw [siteBasisVec_def, siteBasisVec_def]
   exact (orthonormal_iff_ite.mp
     (EuclideanSpace.orthonormal_single (𝕜 := ℂ) (ι := Fin n))) i j
+
 @[simp] theorem inner_siteBasisVec_left (n : ℕ) (i : Fin n) (v : EuclideanSpace ℂ (Fin n)) :
     ⟪siteBasisVec n i, v⟫_ℂ = v.ofLp i := by
   rw [siteBasisVec_def, EuclideanSpace.inner_single_left, map_one, one_mul]
+
 @[simp] theorem inner_siteBasisVec_right (n : ℕ) (i : Fin n) (v : EuclideanSpace ℂ (Fin n)) :
     ⟪v, siteBasisVec n i⟫_ℂ = starRingEnd ℂ (v.ofLp i) := by
   rw [siteBasisVec_def, EuclideanSpace.inner_single_right, one_mul]
@@ -93,8 +98,10 @@ def siteAnnihilOp (n : ℕ) (i : Fin n) :
 
 theorem siteAnnihilOp_def (n : ℕ) (i : Fin n) :
     siteAnnihilOp n i = annihilOp (siteBasisVec n i) := rfl
+
 @[simp] theorem siteAnnihilOp_domain (n : ℕ) (i : Fin n) :
     (siteAnnihilOp n i).domain = (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain := rfl
+
 @[simp] theorem siteAnnihilOp_apply (n : ℕ) (i : Fin n)
     (Ψ : (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain) :
     siteAnnihilOp n i Ψ = annihilOp (siteBasisVec n i) Ψ := rfl
@@ -107,8 +114,10 @@ def siteCreateOp (n : ℕ) (i : Fin n) :
 
 theorem siteCreateOp_def (n : ℕ) (i : Fin n) :
     siteCreateOp n i = createOp (siteBasisVec n i) := rfl
+
 @[simp] theorem siteCreateOp_domain (n : ℕ) (i : Fin n) :
     (siteCreateOp n i).domain = (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain := rfl
+
 @[simp] theorem siteCreateOp_apply (n : ℕ) (i : Fin n)
     (Ψ : (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain) :
     siteCreateOp n i Ψ = createOp (siteBasisVec n i) Ψ := rfl
@@ -121,8 +130,10 @@ def sitePositionOp (n : ℕ) (i : Fin n) :
 
 theorem sitePositionOp_def (n : ℕ) (i : Fin n) :
     sitePositionOp n i = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • fieldOp (siteBasisVec n i) := rfl
+
 @[simp] theorem sitePositionOp_domain (n : ℕ) (i : Fin n) :
     (sitePositionOp n i).domain = (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain := rfl
+
 @[simp] theorem sitePositionOp_apply (n : ℕ) (i : Fin n)
     (Ψ : (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain) :
     sitePositionOp n i Ψ =
@@ -137,8 +148,10 @@ def siteMomentumOp (n : ℕ) (i : Fin n) :
 theorem siteMomentumOp_def (n : ℕ) (i : Fin n) :
     siteMomentumOp n i =
       (Complex.I * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)) • antiFieldOp (siteBasisVec n i) := rfl
+
 @[simp] theorem siteMomentumOp_domain (n : ℕ) (i : Fin n) :
     (siteMomentumOp n i).domain = (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain := rfl
+
 @[simp] theorem siteMomentumOp_apply (n : ℕ) (i : Fin n)
     (Ψ : (numberOpSqrt (H := EuclideanSpace ℂ (Fin n))).domain) :
     siteMomentumOp n i Ψ =
@@ -763,27 +776,35 @@ def siteOccProj (n : ℕ) (i : Fin n) (k : ℕ) :
 theorem siteOccProj_def (n : ℕ) (i : Fin n) (k : ℕ) : siteOccProj n i k =
     fockDiagOp n (fun m ↦ if m i = k then (1 : ℂ) else 0) 1 (fun m ↦ by split_ifs <;> simp) :=
   rfl
+
 @[simp] theorem siteOccProj_apply_basis (n : ℕ) (i : Fin n) (k : ℕ) (m : Fin n → ℕ) :
     siteOccProj n i k (fockOccupationBasis n m) =
       if m i = k then fockOccupationBasis n m else 0 := by
   rw [siteOccProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_siteOccProj (n : ℕ) (i : Fin n) (k : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (siteOccProj n i k Ψ) m =
       if m i = k then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ m i = k) _ Ψ m
+
 theorem siteOccProj_comp_self (n : ℕ) (i : Fin n) (k : ℕ) :
     siteOccProj n i k ∘L siteOccProj n i k = siteOccProj n i k :=
   indicatorDiag_comp_self n (fun m ↦ m i = k) _
+
 @[simp] theorem siteOccProj_adjoint (n : ℕ) (i : Fin n) (k : ℕ) :
     (siteOccProj n i k).adjoint = siteOccProj n i k :=
   indicatorDiag_adjoint n (fun m ↦ m i = k) _
+
 theorem siteOccProj_nonneg (n : ℕ) (i : Fin n) (k : ℕ) : 0 ≤ siteOccProj n i k :=
   indicatorDiag_nonneg n (fun m ↦ m i = k) _
+
 theorem siteOccProj_le_one (n : ℕ) (i : Fin n) (k : ℕ) : siteOccProj n i k ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ m i = k) _
+
 theorem norm_siteOccProj_le (n : ℕ) (i : Fin n) (k : ℕ) : ‖siteOccProj n i k‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ m i = k) _
+
 theorem norm_sq_siteOccProj_apply (n : ℕ) (i : Fin n) (k : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖siteOccProj n i k Ψ‖ ^ 2 = (⟪Ψ, siteOccProj n i k Ψ⟫_ℂ).re :=
@@ -797,27 +818,35 @@ def siteOccGeProj (n : ℕ) (i : Fin n) (N : ℕ) :
 theorem siteOccGeProj_def (n : ℕ) (i : Fin n) (N : ℕ) : siteOccGeProj n i N =
     fockDiagOp n (fun m ↦ if N ≤ m i then (1 : ℂ) else 0) 1 (fun m ↦ by split_ifs <;> simp) :=
   rfl
+
 @[simp] theorem siteOccGeProj_apply_basis (n : ℕ) (i : Fin n) (N : ℕ) (m : Fin n → ℕ) :
     siteOccGeProj n i N (fockOccupationBasis n m) =
       if N ≤ m i then fockOccupationBasis n m else 0 := by
   rw [siteOccGeProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_siteOccGeProj (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (siteOccGeProj n i N Ψ) m =
       if N ≤ m i then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ N ≤ m i) _ Ψ m
+
 theorem siteOccGeProj_comp_self (n : ℕ) (i : Fin n) (N : ℕ) :
     siteOccGeProj n i N ∘L siteOccGeProj n i N = siteOccGeProj n i N :=
   indicatorDiag_comp_self n (fun m ↦ N ≤ m i) _
+
 @[simp] theorem siteOccGeProj_adjoint (n : ℕ) (i : Fin n) (N : ℕ) :
     (siteOccGeProj n i N).adjoint = siteOccGeProj n i N :=
   indicatorDiag_adjoint n (fun m ↦ N ≤ m i) _
+
 theorem siteOccGeProj_nonneg (n : ℕ) (i : Fin n) (N : ℕ) : 0 ≤ siteOccGeProj n i N :=
   indicatorDiag_nonneg n (fun m ↦ N ≤ m i) _
+
 theorem siteOccGeProj_le_one (n : ℕ) (i : Fin n) (N : ℕ) : siteOccGeProj n i N ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ N ≤ m i) _
+
 theorem norm_siteOccGeProj_le (n : ℕ) (i : Fin n) (N : ℕ) : ‖siteOccGeProj n i N‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ N ≤ m i) _
+
 theorem norm_sq_siteOccGeProj_apply (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖siteOccGeProj n i N Ψ‖ ^ 2 = (⟪Ψ, siteOccGeProj n i N Ψ⟫_ℂ).re :=
@@ -831,27 +860,35 @@ def siteOccGtProj (n : ℕ) (i : Fin n) (N : ℕ) :
 theorem siteOccGtProj_def (n : ℕ) (i : Fin n) (N : ℕ) : siteOccGtProj n i N =
     fockDiagOp n (fun m ↦ if N < m i then (1 : ℂ) else 0) 1 (fun m ↦ by split_ifs <;> simp) :=
   rfl
+
 @[simp] theorem siteOccGtProj_apply_basis (n : ℕ) (i : Fin n) (N : ℕ) (m : Fin n → ℕ) :
     siteOccGtProj n i N (fockOccupationBasis n m) =
       if N < m i then fockOccupationBasis n m else 0 := by
   rw [siteOccGtProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_siteOccGtProj (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (siteOccGtProj n i N Ψ) m =
       if N < m i then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ N < m i) _ Ψ m
+
 theorem siteOccGtProj_comp_self (n : ℕ) (i : Fin n) (N : ℕ) :
     siteOccGtProj n i N ∘L siteOccGtProj n i N = siteOccGtProj n i N :=
   indicatorDiag_comp_self n (fun m ↦ N < m i) _
+
 @[simp] theorem siteOccGtProj_adjoint (n : ℕ) (i : Fin n) (N : ℕ) :
     (siteOccGtProj n i N).adjoint = siteOccGtProj n i N :=
   indicatorDiag_adjoint n (fun m ↦ N < m i) _
+
 theorem siteOccGtProj_nonneg (n : ℕ) (i : Fin n) (N : ℕ) : 0 ≤ siteOccGtProj n i N :=
   indicatorDiag_nonneg n (fun m ↦ N < m i) _
+
 theorem siteOccGtProj_le_one (n : ℕ) (i : Fin n) (N : ℕ) : siteOccGtProj n i N ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ N < m i) _
+
 theorem norm_siteOccGtProj_le (n : ℕ) (i : Fin n) (N : ℕ) : ‖siteOccGtProj n i N‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ N < m i) _
+
 theorem norm_sq_siteOccGtProj_apply (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖siteOccGtProj n i N Ψ‖ ^ 2 = (⟪Ψ, siteOccGtProj n i N Ψ⟫_ℂ).re :=
@@ -865,27 +902,35 @@ def siteOccLtProj (n : ℕ) (i : Fin n) (N : ℕ) :
 theorem siteOccLtProj_def (n : ℕ) (i : Fin n) (N : ℕ) : siteOccLtProj n i N =
     fockDiagOp n (fun m ↦ if m i < N then (1 : ℂ) else 0) 1 (fun m ↦ by split_ifs <;> simp) :=
   rfl
+
 @[simp] theorem siteOccLtProj_apply_basis (n : ℕ) (i : Fin n) (N : ℕ) (m : Fin n → ℕ) :
     siteOccLtProj n i N (fockOccupationBasis n m) =
       if m i < N then fockOccupationBasis n m else 0 := by
   rw [siteOccLtProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_siteOccLtProj (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (siteOccLtProj n i N Ψ) m =
       if m i < N then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ m i < N) _ Ψ m
+
 theorem siteOccLtProj_comp_self (n : ℕ) (i : Fin n) (N : ℕ) :
     siteOccLtProj n i N ∘L siteOccLtProj n i N = siteOccLtProj n i N :=
   indicatorDiag_comp_self n (fun m ↦ m i < N) _
+
 @[simp] theorem siteOccLtProj_adjoint (n : ℕ) (i : Fin n) (N : ℕ) :
     (siteOccLtProj n i N).adjoint = siteOccLtProj n i N :=
   indicatorDiag_adjoint n (fun m ↦ m i < N) _
+
 theorem siteOccLtProj_nonneg (n : ℕ) (i : Fin n) (N : ℕ) : 0 ≤ siteOccLtProj n i N :=
   indicatorDiag_nonneg n (fun m ↦ m i < N) _
+
 theorem siteOccLtProj_le_one (n : ℕ) (i : Fin n) (N : ℕ) : siteOccLtProj n i N ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ m i < N) _
+
 theorem norm_siteOccLtProj_le (n : ℕ) (i : Fin n) (N : ℕ) : ‖siteOccLtProj n i N‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ m i < N) _
+
 theorem norm_sq_siteOccLtProj_apply (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖siteOccLtProj n i N Ψ‖ ^ 2 = (⟪Ψ, siteOccLtProj n i N Ψ⟫_ℂ).re :=
@@ -899,27 +944,35 @@ def siteOccLeProj (n : ℕ) (i : Fin n) (N : ℕ) :
 theorem siteOccLeProj_def (n : ℕ) (i : Fin n) (N : ℕ) : siteOccLeProj n i N =
     fockDiagOp n (fun m ↦ if m i ≤ N then (1 : ℂ) else 0) 1 (fun m ↦ by split_ifs <;> simp) :=
   rfl
+
 @[simp] theorem siteOccLeProj_apply_basis (n : ℕ) (i : Fin n) (N : ℕ) (m : Fin n → ℕ) :
     siteOccLeProj n i N (fockOccupationBasis n m) =
       if m i ≤ N then fockOccupationBasis n m else 0 := by
   rw [siteOccLeProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_siteOccLeProj (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (siteOccLeProj n i N Ψ) m =
       if m i ≤ N then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ m i ≤ N) _ Ψ m
+
 theorem siteOccLeProj_comp_self (n : ℕ) (i : Fin n) (N : ℕ) :
     siteOccLeProj n i N ∘L siteOccLeProj n i N = siteOccLeProj n i N :=
   indicatorDiag_comp_self n (fun m ↦ m i ≤ N) _
+
 @[simp] theorem siteOccLeProj_adjoint (n : ℕ) (i : Fin n) (N : ℕ) :
     (siteOccLeProj n i N).adjoint = siteOccLeProj n i N :=
   indicatorDiag_adjoint n (fun m ↦ m i ≤ N) _
+
 theorem siteOccLeProj_nonneg (n : ℕ) (i : Fin n) (N : ℕ) : 0 ≤ siteOccLeProj n i N :=
   indicatorDiag_nonneg n (fun m ↦ m i ≤ N) _
+
 theorem siteOccLeProj_le_one (n : ℕ) (i : Fin n) (N : ℕ) : siteOccLeProj n i N ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ m i ≤ N) _
+
 theorem norm_siteOccLeProj_le (n : ℕ) (i : Fin n) (N : ℕ) : ‖siteOccLeProj n i N‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ m i ≤ N) _
+
 theorem norm_sq_siteOccLeProj_apply (n : ℕ) (i : Fin n) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖siteOccLeProj n i N Ψ‖ ^ 2 = (⟪Ψ, siteOccLeProj n i N Ψ⟫_ℂ).re :=
@@ -935,27 +988,35 @@ def subsetOccGeProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
 theorem subsetOccGeProj_def (n : ℕ) (X : Finset (Fin n)) (N : ℕ) : subsetOccGeProj n X N =
     fockDiagOp n (fun m ↦ if ∀ i ∈ X, N ≤ m i then (1 : ℂ) else 0) 1
       (fun m ↦ by split_ifs <;> simp) := rfl
+
 @[simp] theorem subsetOccGeProj_apply_basis (n : ℕ) (X : Finset (Fin n)) (N : ℕ) (m : Fin n → ℕ) :
     subsetOccGeProj n X N (fockOccupationBasis n m) =
       if ∀ i ∈ X, N ≤ m i then fockOccupationBasis n m else 0 := by
   rw [subsetOccGeProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_subsetOccGeProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (subsetOccGeProj n X N Ψ) m =
       if ∀ i ∈ X, N ≤ m i then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ ∀ i ∈ X, N ≤ m i) _ Ψ m
+
 theorem subsetOccGeProj_comp_self (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccGeProj n X N ∘L subsetOccGeProj n X N = subsetOccGeProj n X N :=
   indicatorDiag_comp_self n (fun m ↦ ∀ i ∈ X, N ≤ m i) _
+
 @[simp] theorem subsetOccGeProj_adjoint (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     (subsetOccGeProj n X N).adjoint = subsetOccGeProj n X N :=
   indicatorDiag_adjoint n (fun m ↦ ∀ i ∈ X, N ≤ m i) _
+
 theorem subsetOccGeProj_nonneg (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     0 ≤ subsetOccGeProj n X N := indicatorDiag_nonneg n (fun m ↦ ∀ i ∈ X, N ≤ m i) _
+
 theorem subsetOccGeProj_le_one (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccGeProj n X N ≤ 1 := indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, N ≤ m i) _
+
 theorem norm_subsetOccGeProj_le (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     ‖subsetOccGeProj n X N‖ ≤ 1 := norm_indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, N ≤ m i) _
+
 theorem norm_sq_subsetOccGeProj_apply (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖subsetOccGeProj n X N Ψ‖ ^ 2 = (⟪Ψ, subsetOccGeProj n X N Ψ⟫_ℂ).re :=
@@ -971,27 +1032,35 @@ def subsetOccLtProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
 theorem subsetOccLtProj_def (n : ℕ) (X : Finset (Fin n)) (N : ℕ) : subsetOccLtProj n X N =
     fockDiagOp n (fun m ↦ if ∀ i ∈ X, m i < N then (1 : ℂ) else 0) 1
       (fun m ↦ by split_ifs <;> simp) := rfl
+
 @[simp] theorem subsetOccLtProj_apply_basis (n : ℕ) (X : Finset (Fin n)) (N : ℕ) (m : Fin n → ℕ) :
     subsetOccLtProj n X N (fockOccupationBasis n m) =
       if ∀ i ∈ X, m i < N then fockOccupationBasis n m else 0 := by
   rw [subsetOccLtProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_subsetOccLtProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (subsetOccLtProj n X N Ψ) m =
       if ∀ i ∈ X, m i < N then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ ∀ i ∈ X, m i < N) _ Ψ m
+
 theorem subsetOccLtProj_comp_self (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccLtProj n X N ∘L subsetOccLtProj n X N = subsetOccLtProj n X N :=
   indicatorDiag_comp_self n (fun m ↦ ∀ i ∈ X, m i < N) _
+
 @[simp] theorem subsetOccLtProj_adjoint (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     (subsetOccLtProj n X N).adjoint = subsetOccLtProj n X N :=
   indicatorDiag_adjoint n (fun m ↦ ∀ i ∈ X, m i < N) _
+
 theorem subsetOccLtProj_nonneg (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     0 ≤ subsetOccLtProj n X N := indicatorDiag_nonneg n (fun m ↦ ∀ i ∈ X, m i < N) _
+
 theorem subsetOccLtProj_le_one (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccLtProj n X N ≤ 1 := indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, m i < N) _
+
 theorem norm_subsetOccLtProj_le (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     ‖subsetOccLtProj n X N‖ ≤ 1 := norm_indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, m i < N) _
+
 theorem norm_sq_subsetOccLtProj_apply (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖subsetOccLtProj n X N Ψ‖ ^ 2 = (⟪Ψ, subsetOccLtProj n X N Ψ⟫_ℂ).re :=
@@ -1007,27 +1076,35 @@ def subsetOccLeProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
 theorem subsetOccLeProj_def (n : ℕ) (X : Finset (Fin n)) (N : ℕ) : subsetOccLeProj n X N =
     fockDiagOp n (fun m ↦ if ∀ i ∈ X, m i ≤ N then (1 : ℂ) else 0) 1
       (fun m ↦ by split_ifs <;> simp) := rfl
+
 @[simp] theorem subsetOccLeProj_apply_basis (n : ℕ) (X : Finset (Fin n)) (N : ℕ) (m : Fin n → ℕ) :
     subsetOccLeProj n X N (fockOccupationBasis n m) =
       if ∀ i ∈ X, m i ≤ N then fockOccupationBasis n m else 0 := by
   rw [subsetOccLeProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_subsetOccLeProj (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (subsetOccLeProj n X N Ψ) m =
       if ∀ i ∈ X, m i ≤ N then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ ∀ i ∈ X, m i ≤ N) _ Ψ m
+
 theorem subsetOccLeProj_comp_self (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccLeProj n X N ∘L subsetOccLeProj n X N = subsetOccLeProj n X N :=
   indicatorDiag_comp_self n (fun m ↦ ∀ i ∈ X, m i ≤ N) _
+
 @[simp] theorem subsetOccLeProj_adjoint (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     (subsetOccLeProj n X N).adjoint = subsetOccLeProj n X N :=
   indicatorDiag_adjoint n (fun m ↦ ∀ i ∈ X, m i ≤ N) _
+
 theorem subsetOccLeProj_nonneg (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     0 ≤ subsetOccLeProj n X N := indicatorDiag_nonneg n (fun m ↦ ∀ i ∈ X, m i ≤ N) _
+
 theorem subsetOccLeProj_le_one (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     subsetOccLeProj n X N ≤ 1 := indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, m i ≤ N) _
+
 theorem norm_subsetOccLeProj_le (n : ℕ) (X : Finset (Fin n)) (N : ℕ) :
     ‖subsetOccLeProj n X N‖ ≤ 1 := norm_indicatorDiag_le_one n (fun m ↦ ∀ i ∈ X, m i ≤ N) _
+
 theorem norm_sq_subsetOccLeProj_apply (n : ℕ) (X : Finset (Fin n)) (N : ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖subsetOccLeProj n X N Ψ‖ ^ 2 = (⟪Ψ, subsetOccLeProj n X N Ψ⟫_ℂ).re :=
@@ -1042,27 +1119,35 @@ def multiSiteCutoffProj (n : ℕ) (N : Fin n → ℕ) :
 theorem multiSiteCutoffProj_def (n : ℕ) (N : Fin n → ℕ) : multiSiteCutoffProj n N =
     fockDiagOp n (fun m ↦ if ∀ i, m i ≤ N i then (1 : ℂ) else 0) 1
       (fun m ↦ by split_ifs <;> simp) := rfl
+
 @[simp] theorem multiSiteCutoffProj_apply_basis (n : ℕ) (N : Fin n → ℕ) (m : Fin n → ℕ) :
     multiSiteCutoffProj n N (fockOccupationBasis n m) =
       if ∀ i, m i ≤ N i then fockOccupationBasis n m else 0 := by
   rw [multiSiteCutoffProj_def, fockDiagOp_apply_basis]; split_ifs <;> simp
+
 @[simp] theorem bargmannIsometry_multiSiteCutoffProj (n : ℕ) (N : Fin n → ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) (m : Fin n → ℕ) :
     bargmannIsometry n (multiSiteCutoffProj n N Ψ) m =
       if ∀ i, m i ≤ N i then bargmannIsometry n Ψ m else 0 :=
   bargmannIsometry_indicatorDiag n (fun m ↦ ∀ i, m i ≤ N i) _ Ψ m
+
 theorem multiSiteCutoffProj_comp_self (n : ℕ) (N : Fin n → ℕ) :
     multiSiteCutoffProj n N ∘L multiSiteCutoffProj n N = multiSiteCutoffProj n N :=
   indicatorDiag_comp_self n (fun m ↦ ∀ i, m i ≤ N i) _
+
 @[simp] theorem multiSiteCutoffProj_adjoint (n : ℕ) (N : Fin n → ℕ) :
     (multiSiteCutoffProj n N).adjoint = multiSiteCutoffProj n N :=
   indicatorDiag_adjoint n (fun m ↦ ∀ i, m i ≤ N i) _
+
 theorem multiSiteCutoffProj_nonneg (n : ℕ) (N : Fin n → ℕ) : 0 ≤ multiSiteCutoffProj n N :=
   indicatorDiag_nonneg n (fun m ↦ ∀ i, m i ≤ N i) _
+
 theorem multiSiteCutoffProj_le_one (n : ℕ) (N : Fin n → ℕ) : multiSiteCutoffProj n N ≤ 1 :=
   indicatorDiag_le_one n (fun m ↦ ∀ i, m i ≤ N i) _
+
 theorem norm_multiSiteCutoffProj_le (n : ℕ) (N : Fin n → ℕ) : ‖multiSiteCutoffProj n N‖ ≤ 1 :=
   norm_indicatorDiag_le_one n (fun m ↦ ∀ i, m i ≤ N i) _
+
 theorem norm_sq_multiSiteCutoffProj_apply (n : ℕ) (N : Fin n → ℕ)
     (Ψ : SymFock (EuclideanSpace ℂ (Fin n))) :
     ‖multiSiteCutoffProj n N Ψ‖ ^ 2 = (⟪Ψ, multiSiteCutoffProj n N Ψ⟫_ℂ).re :=

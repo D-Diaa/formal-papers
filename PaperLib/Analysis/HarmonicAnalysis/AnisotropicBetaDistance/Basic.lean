@@ -83,50 +83,68 @@ variable {n : ℕ}
 /-- A weight vector $\beta : \mathrm{Fin}\, n \to \mathbb{R}$ is a $\beta$-weight if
 $\beta_k \ge 1/2$ for every coordinate $k$. -/
 def IsBetaWeight (β : Fin n → ℝ) : Prop := ∀ k : Fin n, (1 / 2 : ℝ) ≤ β k
+
 theorem isBetaWeight_def (β : Fin n → ℝ) : IsBetaWeight β = ∀ k, (1 / 2 : ℝ) ≤ β k := by rfl
+
 @[grind =] theorem isBetaWeight_iff {β : Fin n → ℝ} :
     IsBetaWeight β ↔ ∀ k : Fin n, (1 / 2 : ℝ) ≤ β k := Iff.rfl
+
 theorem IsBetaWeight.one_half_le {β : Fin n → ℝ} (hβ : IsBetaWeight β) (k : Fin n) :
     (1 / 2 : ℝ) ≤ β k := hβ k
+
 theorem IsBetaWeight.pos {β : Fin n → ℝ} (hβ : IsBetaWeight β) (k : Fin n) :
     0 < β k := lt_of_lt_of_le (by norm_num) (hβ k)
+
 theorem IsBetaWeight.ne_zero {β : Fin n → ℝ} (hβ : IsBetaWeight β) (k : Fin n) :
     β k ≠ 0 := (hβ.pos k).ne'
 
 /-- The isotropic Euclidean weight $\beta_k = 1/2$ on $\mathrm{Fin}\, n$. -/
 noncomputable def isotropicBetaWeight (n : ℕ) : Fin n → ℝ := fun _ ↦ 1 / 2
+
 theorem isotropicBetaWeight_def (n : ℕ) : isotropicBetaWeight n = fun _ ↦ (1 / 2 : ℝ) := by rfl
+
 @[simp, grind =] theorem isotropicBetaWeight_apply (n : ℕ) (k : Fin n) :
     isotropicBetaWeight n k = 1 / 2 := by rfl
+
 theorem isBetaWeight_isotropic (n : ℕ) : IsBetaWeight (isotropicBetaWeight n) := fun _ ↦ le_rfl
 
 /-- The total weight sum $|\beta| = \sum_k \beta_k$. -/
 noncomputable def betaWeightSum (β : Fin n → ℝ) : ℝ := ∑ k : Fin n, β k
+
 theorem betaWeightSum_def (β : Fin n → ℝ) : betaWeightSum β = ∑ k : Fin n, β k := by rfl
+
 theorem half_natCast_le_betaWeightSum {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     (n : ℝ) / 2 ≤ betaWeightSum β :=
   calc (n : ℝ) / 2 = ∑ _k : Fin n, (1 / 2 : ℝ) := by simp [div_eq_mul_inv]
     _ ≤ ∑ k : Fin n, β k := Finset.sum_le_sum fun k _ ↦ hβ k
+
 theorem betaWeightSum_nonneg {β : Fin n → ℝ} (hβ : IsBetaWeight β) : 0 ≤ betaWeightSum β :=
   le_trans (by positivity) (half_natCast_le_betaWeightSum hβ)
+
 theorem betaWeightSum_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     0 < betaWeightSum β :=
   lt_of_lt_of_le (half_pos (Nat.cast_pos.mpr (NeZero.pos n))) (half_natCast_le_betaWeightSum hβ)
+
 @[simp] theorem betaWeightSum_isotropic (n : ℕ) :
     betaWeightSum (isotropicBetaWeight n) = (n : ℝ) / 2 := by
   simp [betaWeightSum_def, div_eq_mul_inv]
 
 /-- The average coordinate weight $|\beta| / n$. -/
 noncomputable def betaWeightAvg (β : Fin n → ℝ) : ℝ := betaWeightSum β / (n : ℝ)
+
 theorem betaWeightAvg_def (β : Fin n → ℝ) : betaWeightAvg β = betaWeightSum β / (n : ℝ) := by rfl
+
 theorem betaWeightAvg_nonneg {β : Fin n → ℝ} (hβ : IsBetaWeight β) : 0 ≤ betaWeightAvg β :=
   div_nonneg (betaWeightSum_nonneg hβ) (Nat.cast_nonneg n)
+
 theorem one_half_le_betaWeightAvg [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     (1 / 2 : ℝ) ≤ betaWeightAvg β := by
   rw [betaWeightAvg_def, le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos n))]
   linarith [half_natCast_le_betaWeightSum hβ]
+
 theorem betaWeightAvg_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     0 < betaWeightAvg β := lt_of_lt_of_le (by norm_num) (one_half_le_betaWeightAvg hβ)
+
 @[simp] theorem betaWeightAvg_isotropic [NeZero n] :
     betaWeightAvg (isotropicBetaWeight n) = 1 / 2 := by
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
@@ -134,16 +152,21 @@ theorem betaWeightAvg_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β
 
 /-- The anisotropic scaling factor $2 |\beta| / n$. -/
 noncomputable def betaScaleFactor (β : Fin n → ℝ) : ℝ := 2 * betaWeightSum β / (n : ℝ)
+
 theorem betaScaleFactor_def (β : Fin n → ℝ) :
     betaScaleFactor β = 2 * betaWeightSum β / (n : ℝ) := by rfl
+
 theorem betaScaleFactor_eq_two_mul_betaWeightAvg (β : Fin n → ℝ) :
     betaScaleFactor β = 2 * betaWeightAvg β := by
   rw [betaScaleFactor_def, betaWeightAvg_def, mul_div_assoc]
+
 theorem one_le_betaScaleFactor [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     1 ≤ betaScaleFactor β := by
   rw [betaScaleFactor_eq_two_mul_betaWeightAvg]; linarith [one_half_le_betaWeightAvg hβ]
+
 theorem betaScaleFactor_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     0 < betaScaleFactor β := lt_of_lt_of_le zero_lt_one (one_le_betaScaleFactor hβ)
+
 @[simp] theorem betaScaleFactor_isotropic [NeZero n] :
     betaScaleFactor (isotropicBetaWeight n) = 1 := by
   rw [betaScaleFactor_eq_two_mul_betaWeightAvg, betaWeightAvg_isotropic]; norm_num
@@ -152,16 +175,22 @@ theorem betaScaleFactor_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight 
 -/
 noncomputable def betaWeightMin [NeZero n] (β : Fin n → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty β
+
 theorem betaWeightMin_def [NeZero n] (β : Fin n → ℝ) :
     betaWeightMin β = Finset.univ.inf' Finset.univ_nonempty β := by rfl
+
 theorem betaWeightMin_le [NeZero n] (β : Fin n → ℝ) (k : Fin n) : betaWeightMin β ≤ β k :=
   Finset.inf'_le β (Finset.mem_univ k)
+
 theorem le_betaWeightMin_iff [NeZero n] {β : Fin n → ℝ} {c : ℝ} :
     c ≤ betaWeightMin β ↔ ∀ k : Fin n, c ≤ β k := by simp [betaWeightMin_def, Finset.le_inf'_iff]
+
 theorem one_half_le_betaWeightMin [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     (1 / 2 : ℝ) ≤ betaWeightMin β := le_betaWeightMin_iff.mpr hβ
+
 theorem betaWeightMin_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     0 < betaWeightMin β := lt_of_lt_of_le (by norm_num) (one_half_le_betaWeightMin hβ)
+
 @[simp] theorem betaWeightMin_isotropic [NeZero n] :
     betaWeightMin (isotropicBetaWeight n) = 1 / 2 :=
   le_antisymm (betaWeightMin_le (isotropicBetaWeight n) 0)
@@ -178,15 +207,20 @@ variable {n : ℕ}
 `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def betaCoordSum (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ k : Fin n, |x k| ^ (1 / β k)
+
 theorem betaCoordSum_def (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaCoordSum β x = ∑ k : Fin n, |x k| ^ (1 / β k) := by rfl
+
 theorem betaCoordSum_nonneg (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     0 ≤ betaCoordSum β x := Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _
+
 @[simp] theorem betaCoordSum_zero {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     betaCoordSum β (0 : EuclideanSpace ℝ (Fin n)) = 0 :=
   Finset.sum_eq_zero fun k _ ↦ by simp [Real.zero_rpow (inv_ne_zero (hβ.ne_zero k))]
+
 @[simp] theorem betaCoordSum_neg (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaCoordSum β (-x) = betaCoordSum β x := by simp [betaCoordSum_def]
+
 theorem single_le_betaCoordSum (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
     |x k| ^ (1 / β k) ≤ betaCoordSum β x :=
   Finset.single_le_sum (f := fun j : Fin n ↦ |x j| ^ (1 / β j))
@@ -234,21 +268,27 @@ theorem betaCoordSum_isotropic (x : EuclideanSpace ℝ (Fin n)) :
 on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def betaNorm (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (betaCoordSum β x) ^ (betaWeightSum β / (n : ℝ))
+
 theorem betaNorm_def (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaNorm β x = (betaCoordSum β x) ^ (betaWeightSum β / (n : ℝ)) := by rfl
+
 theorem betaNorm_nonneg (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ betaNorm β x :=
   Real.rpow_nonneg (betaCoordSum_nonneg β x) _
+
 @[simp] theorem betaNorm_zero [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     betaNorm β (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
   rw [betaNorm_def, betaCoordSum_zero hβ, ← betaWeightAvg_def,
     Real.zero_rpow (betaWeightAvg_pos hβ).ne']
+
 @[simp] theorem betaNorm_neg (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaNorm β (-x) = betaNorm β x := by rw [betaNorm_def, betaCoordSum_neg, ← betaNorm_def]
+
 theorem betaNorm_eq_zero_iff [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {x : EuclideanSpace ℝ (Fin n)} : betaNorm β x = 0 ↔ x = 0 := by
   rw [betaNorm_def, ← betaWeightAvg_def,
     Real.rpow_eq_zero (betaCoordSum_nonneg β x) (betaWeightAvg_pos hβ).ne',
     betaCoordSum_eq_zero_iff hβ]
+
 theorem betaNorm_pos_of_ne_zero [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) : 0 < betaNorm β x :=
   lt_of_le_of_ne (betaNorm_nonneg β x) (Ne.symm (mt (betaNorm_eq_zero_iff hβ).mp hx))
@@ -275,9 +315,11 @@ theorem abs_coord_le_betaNorm_rpow [NeZero n] {β : Fin n → ℝ} (hβ : IsBeta
   rw [show betaNorm β = fun x ↦ (betaCoordSum β x) ^ (betaWeightSum β / (n : ℝ)) from
     funext (betaNorm_def β)]
   exact (continuous_betaCoordSum hβ).rpow_const fun _ ↦ Or.inr (betaWeightAvg_nonneg hβ)
+
 /-- Borel measurability of `betaNorm β` on `EuclideanSpace ℝ (Fin n)` for every $\beta$-weight. -/
 @[fun_prop] theorem measurable_betaNorm {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     Measurable (betaNorm β) := (continuous_betaNorm hβ).measurable
+
 /-- In positive dimension $n \ge 1$, the isotropic $\beta$-norm coincides with `‖x‖`. -/
 theorem betaNorm_isotropic [NeZero n] (x : EuclideanSpace ℝ (Fin n)) :
     betaNorm (isotropicBetaWeight n) x = ‖x‖ := by
@@ -288,39 +330,52 @@ theorem betaNorm_isotropic [NeZero n] (x : EuclideanSpace ℝ (Fin n)) :
 /-- The non-isotropic $\beta$-distance $|x - y|_\beta$ on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def betaDist (β : Fin n → ℝ) (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   betaNorm β (x - y)
+
 theorem betaDist_def (β : Fin n → ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     betaDist β x y = betaNorm β (x - y) := by rfl
+
 theorem betaDist_nonneg (β : Fin n → ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     0 ≤ betaDist β x y := betaNorm_nonneg β (x - y)
+
 @[simp] theorem betaDist_self [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) : betaDist β x x = 0 := by
   rw [betaDist_def, sub_self, betaNorm_zero hβ]
+
 theorem betaDist_comm (β : Fin n → ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     betaDist β x y = betaDist β y x := by
   rw [betaDist_def, betaDist_def, ← neg_sub y x, betaNorm_neg]
+
 theorem betaDist_eq_zero_iff [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {x y : EuclideanSpace ℝ (Fin n)} : betaDist β x y = 0 ↔ x = y := by
   rw [betaDist_def, betaNorm_eq_zero_iff hβ, sub_eq_zero]
+
 theorem betaDist_pos_of_ne [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {x y : EuclideanSpace ℝ (Fin n)} (hxy : x ≠ y) : 0 < betaDist β x y :=
   betaNorm_pos_of_ne_zero hβ (sub_ne_zero.mpr hxy)
+
 @[simp, grind =] theorem betaDist_zero_right (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaDist β x 0 = betaNorm β x := by rw [betaDist_def, sub_zero]
+
 @[simp, grind =] theorem betaDist_zero_left (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaDist β 0 x = betaNorm β x := by rw [betaDist_comm, betaDist_zero_right]
+
 @[simp, grind =] theorem betaDist_sub_eq (β : Fin n → ℝ) (x y z : EuclideanSpace ℝ (Fin n)) :
     betaDist β (x - z) (y - z) = betaDist β x y := by
   rw [betaDist_def, sub_sub_sub_cancel_right, ← betaDist_def]
+
 @[simp, grind =] theorem betaDist_add_right (β : Fin n → ℝ) (x y z : EuclideanSpace ℝ (Fin n)) :
     betaDist β (x + z) (y + z) = betaDist β x y := by
   rw [betaDist_def, add_sub_add_right_eq_sub, ← betaDist_def]
+
 @[simp, grind =] theorem betaDist_add_left (β : Fin n → ℝ) (z x y : EuclideanSpace ℝ (Fin n)) :
     betaDist β (z + x) (z + y) = betaDist β x y := by
   rw [betaDist_def, add_sub_add_left_eq_sub, ← betaDist_def]
+
 /-- Joint continuity of `betaDist β` on `EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)`. -/
 @[fun_prop] theorem continuous_betaDist {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     Continuous (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
       betaDist β p.1 p.2) := (continuous_betaNorm hβ).comp continuous_sub
+
 /-- In positive dimension $n \ge 1$, the isotropic $\beta$-distance coincides with `dist`. -/
 theorem betaDist_isotropic [NeZero n] (x y : EuclideanSpace ℝ (Fin n)) :
     betaDist (isotropicBetaWeight n) x y = dist x y := by
@@ -338,19 +393,25 @@ built on `PaperLib.NormedSpace.anisotropicDilate`. -/
 noncomputable def betaDilation (β : Fin n → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (PaperLib.NormedSpace.anisotropicDilate β t x.ofLp)
+
 theorem betaDilation_def (β : Fin n → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaDilation β t x =
       WithLp.toLp 2 (PaperLib.NormedSpace.anisotropicDilate β t x.ofLp) := by rfl
+
 @[simp, grind =] theorem betaDilation_apply (β : Fin n → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) : betaDilation β t x k = t ^ β k * x k := by
   rw [betaDilation_def]
   exact PaperLib.NormedSpace.anisotropicDilate_apply β t x.ofLp k
+
 @[simp] theorem betaDilation_one (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaDilation β 1 x = x := by ext k; simp
+
 @[simp] theorem betaDilation_zero_right (β : Fin n → ℝ) (t : ℝ) :
     betaDilation β t (0 : EuclideanSpace ℝ (Fin n)) = 0 := by ext k; simp
+
 theorem betaDilation_sub (β : Fin n → ℝ) (t : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     betaDilation β t (x - y) = betaDilation β t x - betaDilation β t y := by ext k; simp [mul_sub]
+
 theorem betaDilation_mul (β : Fin n → ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (x : EuclideanSpace ℝ (Fin n)) :
     betaDilation β (s * t) x = betaDilation β s (betaDilation β t x) := by
@@ -368,6 +429,7 @@ theorem betaNorm_betaDilation {β : Fin n → ℝ} (hβ : IsBetaWeight β) {t : 
     rw [betaDilation_apply, abs_mul, abs_of_nonneg htk, Real.mul_rpow htk (abs_nonneg _),
       ← Real.rpow_mul ht, mul_one_div_cancel (hβ.ne_zero k), Real.rpow_one]
   rw [betaNorm_def, hcoord, Real.mul_rpow ht (betaCoordSum_nonneg β x), ← betaNorm_def]
+
 theorem betaDist_betaDilation {β : Fin n → ℝ} (hβ : IsBetaWeight β) {t : ℝ} (ht : 0 ≤ t)
     (x y : EuclideanSpace ℝ (Fin n)) :
     betaDist β (betaDilation β t x) (betaDilation β t y) =
@@ -381,31 +443,39 @@ noncomputable def betaUnitDilation (β : Fin n → ℝ) (r : ℝ) (x : Euclidean
   WithLp.toLp 2
     (PaperLib.NormedSpace.anisotropicDilate
       (fun k ↦ (n : ℝ) * β k / betaWeightSum β) r x.ofLp)
+
 theorem betaUnitDilation_def (β : Fin n → ℝ) (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaUnitDilation β r x =
       WithLp.toLp 2
         (PaperLib.NormedSpace.anisotropicDilate
           (fun k ↦ (n : ℝ) * β k / betaWeightSum β) r x.ofLp) := by rfl
+
 @[simp, grind =] theorem betaUnitDilation_apply (β : Fin n → ℝ) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
     betaUnitDilation β r x k = r ^ ((n : ℝ) * β k / betaWeightSum β) * x k := by
   rw [betaUnitDilation_def]
   exact PaperLib.NormedSpace.anisotropicDilate_apply _ r x.ofLp k
+
 @[simp] theorem betaUnitDilation_one (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     betaUnitDilation β 1 x = x := by ext k; simp
+
 @[simp] theorem betaUnitDilation_zero_right (β : Fin n → ℝ) (r : ℝ) :
     betaUnitDilation β r (0 : EuclideanSpace ℝ (Fin n)) = 0 := by ext k; simp
+
 theorem betaUnitDilation_sub (β : Fin n → ℝ) (r : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     betaUnitDilation β r (x - y) = betaUnitDilation β r x - betaUnitDilation β r y := by
   ext k; simp [mul_sub]
+
 theorem betaUnitDilation_mul (β : Fin n → ℝ) {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s)
     (x : EuclideanSpace ℝ (Fin n)) :
     betaUnitDilation β (r * s) x = betaUnitDilation β r (betaUnitDilation β s x) := by
   ext k; simp [Real.mul_rpow hr hs, mul_assoc]
+
 theorem betaUnitDilation_inv_cancel_left (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r)
     (x : EuclideanSpace ℝ (Fin n)) : betaUnitDilation β r⁻¹ (betaUnitDilation β r x) = x := by
   rw [← betaUnitDilation_mul β (inv_pos.mpr hr).le hr.le, inv_mul_cancel₀ hr.ne',
     betaUnitDilation_one]
+
 theorem betaUnitDilation_inv_cancel (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r)
     (x : EuclideanSpace ℝ (Fin n)) : betaUnitDilation β r (betaUnitDilation β r⁻¹ x) = x := by
   rw [← betaUnitDilation_mul β hr.le (inv_pos.mpr hr).le, mul_inv_cancel₀ hr.ne',
@@ -430,6 +500,7 @@ theorem betaNorm_betaUnitDilation [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaW
     ← Real.rpow_mul hr,
     show (n : ℝ) / betaWeightSum β * (betaWeightSum β / (n : ℝ)) = 1 by
       field_simp [hsum.ne', hn.ne'], Real.rpow_one, ← betaNorm_def]
+
 theorem betaDist_betaUnitDilation [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {r : ℝ} (hr : 0 ≤ r) (x y : EuclideanSpace ℝ (Fin n)) :
     betaDist β (betaUnitDilation β r x) (betaUnitDilation β r y) = r * betaDist β x y := by
@@ -441,16 +512,19 @@ noncomputable def betaUnitDilationCLE (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r
     EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
   PaperLib.NormedSpace.anisotropicDilatePiLpCLE 2
     (fun k ↦ (n : ℝ) * β k / betaWeightSum β) hr
+
 theorem betaUnitDilationCLE_def (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r) :
     betaUnitDilationCLE β hr =
       PaperLib.NormedSpace.anisotropicDilatePiLpCLE 2
         (fun k ↦ (n : ℝ) * β k / betaWeightSum β) hr := by rfl
+
 @[simp, grind =] theorem betaUnitDilationCLE_apply (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r)
     (x : EuclideanSpace ℝ (Fin n)) : betaUnitDilationCLE β hr x = betaUnitDilation β r x := by
   ext k
   rw [betaUnitDilationCLE_def, PaperLib.NormedSpace.anisotropicDilatePiLpCLE_apply,
     betaUnitDilation_apply]
   rfl
+
 @[simp, grind =] theorem betaUnitDilationCLE_symm_apply (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r)
     (x : EuclideanSpace ℝ (Fin n)) :
     (betaUnitDilationCLE β hr).symm x = betaUnitDilation β r⁻¹ x := by
@@ -458,9 +532,11 @@ theorem betaUnitDilationCLE_def (β : Fin n → ℝ) {r : ℝ} (hr : 0 < r) :
   rw [betaUnitDilationCLE_def, PaperLib.NormedSpace.anisotropicDilatePiLpCLE_symm_apply,
     betaUnitDilation_apply]
   rfl
+
 @[simp] theorem betaUnitDilationCLE_one (β : Fin n → ℝ) :
     betaUnitDilationCLE β one_pos = ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin n)) := by
   ext x k; simp
+
 theorem betaUnitDilationCLE_trans (β : Fin n → ℝ) {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
     (betaUnitDilationCLE β hs).trans (betaUnitDilationCLE β hr) =
       betaUnitDilationCLE β (mul_pos hr hs) := by
@@ -478,15 +554,18 @@ variable {n : ℕ}
 -/
 noncomputable def betaTriangleConst [NeZero n] (β : Fin n → ℝ) : ℝ :=
   (2 : ℝ) ^ ((1 + 1 / betaWeightMin β) * (betaWeightSum β / (n : ℝ)))
+
 theorem betaTriangleConst_def [NeZero n] (β : Fin n → ℝ) :
     betaTriangleConst β =
       (2 : ℝ) ^ ((1 + 1 / betaWeightMin β) * (betaWeightSum β / (n : ℝ))) := by rfl
+
 theorem one_le_betaTriangleConst [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     1 ≤ betaTriangleConst β := by
   rw [betaTriangleConst_def]
   have hmin : 0 < betaWeightMin β := betaWeightMin_pos hβ
   have havg : 0 ≤ betaWeightSum β / (n : ℝ) := betaWeightAvg_nonneg hβ
   exact Real.one_le_rpow one_le_two (by positivity)
+
 theorem betaTriangleConst_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     0 < betaTriangleConst β := lt_of_lt_of_le zero_lt_one (one_le_betaTriangleConst hβ)
 
@@ -494,9 +573,11 @@ theorem betaTriangleConst_pos [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeigh
 $|\beta|/n \le 1$ and refuted in general. -/
 noncomputable def betaTriangleConstUnswapped [NeZero n] (β : Fin n → ℝ) : ℝ :=
   (2 : ℝ) ^ ((1 + 1 / betaWeightMin β) ^ (betaWeightSum β / (n : ℝ)))
+
 theorem betaTriangleConstUnswapped_def [NeZero n] (β : Fin n → ℝ) :
     betaTriangleConstUnswapped β =
       (2 : ℝ) ^ ((1 + 1 / betaWeightMin β) ^ (betaWeightSum β / (n : ℝ))) := by rfl
+
 theorem one_le_betaTriangleConstUnswapped [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β) :
     1 ≤ betaTriangleConstUnswapped β := by
   rw [betaTriangleConstUnswapped_def]
@@ -690,9 +771,11 @@ $k \mapsto \mathrm{sign}(u_k) |u_k|^{2 \beta_k} \rho^{2 \beta_k}$ on `EuclideanS
 noncomputable def betaSignedSphericalMap (β : Fin n → ℝ) (ρ : ℝ)
     (u : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k : Fin n ↦ Real.sign (u k) * |u k| ^ (2 * β k) * ρ ^ (2 * β k))
+
 theorem betaSignedSphericalMap_def (β : Fin n → ℝ) (ρ : ℝ) (u : EuclideanSpace ℝ (Fin n)) :
     betaSignedSphericalMap β ρ u =
       WithLp.toLp 2 (fun k : Fin n ↦ Real.sign (u k) * |u k| ^ (2 * β k) * ρ ^ (2 * β k)) := by rfl
+
 @[simp, grind =] theorem betaSignedSphericalMap_apply (β : Fin n → ℝ) (ρ : ℝ)
     (u : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
     betaSignedSphericalMap β ρ u k = Real.sign (u k) * |u k| ^ (2 * β k) * ρ ^ (2 * β k) := by rfl
@@ -702,9 +785,11 @@ $k \mapsto |u_k|^{2 \beta_k} \rho^{2 \beta_k}$ on `EuclideanSpace ℝ (Fin n)`. 
 noncomputable def betaSphericalMap (β : Fin n → ℝ) (ρ : ℝ)
     (u : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k : Fin n ↦ |u k| ^ (2 * β k) * ρ ^ (2 * β k))
+
 theorem betaSphericalMap_def (β : Fin n → ℝ) (ρ : ℝ) (u : EuclideanSpace ℝ (Fin n)) :
     betaSphericalMap β ρ u =
       WithLp.toLp 2 (fun k : Fin n ↦ |u k| ^ (2 * β k) * ρ ^ (2 * β k)) := by rfl
+
 @[simp, grind =] theorem betaSphericalMap_apply (β : Fin n → ℝ) (ρ : ℝ)
     (u : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
     betaSphericalMap β ρ u k = |u k| ^ (2 * β k) * ρ ^ (2 * β k) := by rfl
@@ -762,16 +847,20 @@ variable {n : ℕ}
 `MeasureTheory.QuasiMetric.qball`. -/
 noncomputable def betaBall (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := MeasureTheory.QuasiMetric.qball (betaDist β) x r
+
 theorem betaBall_def (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaBall β x r = MeasureTheory.QuasiMetric.qball (betaDist β) x r := by rfl
+
 @[simp, grind =] theorem mem_betaBall_iff {β : Fin n → ℝ} {x y : EuclideanSpace ℝ (Fin n)}
     {r : ℝ} : y ∈ betaBall β x r ↔ betaDist β x y < r := Iff.rfl
 
 /-- The closed $\beta$-ball $\overline{B}_\beta(x, r) = \{y : |x - y|_\beta \le r\}$. -/
 noncomputable def betaClosedBall (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {y | betaDist β x y ≤ r}
+
 theorem betaClosedBall_def (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaClosedBall β x r = {y | betaDist β x y ≤ r} := by rfl
+
 @[simp, grind =] theorem mem_betaClosedBall_iff {β : Fin n → ℝ} {x y : EuclideanSpace ℝ (Fin n)}
     {r : ℝ} : y ∈ betaClosedBall β x r ↔ betaDist β x y ≤ r := Iff.rfl
 
@@ -781,35 +870,45 @@ theorem isOpen_betaBall {β : Fin n → ℝ} (hβ : IsBetaWeight β)
   rw [betaBall_def, MeasureTheory.QuasiMetric.qball_def]
   exact isOpen_lt ((continuous_betaNorm hβ).comp (continuous_const.sub continuous_id))
     continuous_const
+
 /-- Every closed $\beta$-ball is closed in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed_betaClosedBall {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) : IsClosed (betaClosedBall β x r) := by
   rw [betaClosedBall_def]
   exact isClosed_le ((continuous_betaNorm hβ).comp (continuous_const.sub continuous_id))
     continuous_const
+
 theorem measurableSet_betaBall {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) : MeasurableSet (betaBall β x r) :=
   (isOpen_betaBall hβ x r).measurableSet
+
 theorem measurableSet_betaClosedBall {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) : MeasurableSet (betaClosedBall β x r) :=
   (isClosed_betaClosedBall hβ x r).measurableSet
+
 theorem betaBall_mono (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     betaBall β x r₁ ⊆ betaBall β x r₂ := MeasureTheory.QuasiMetric.qball_mono hr
+
 theorem betaClosedBall_mono (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) {r₁ r₂ : ℝ}
     (hr : r₁ ≤ r₂) : betaClosedBall β x r₁ ⊆ betaClosedBall β x r₂ :=
   fun _ hy ↦ le_trans (mem_betaClosedBall_iff.mp hy) hr
+
 theorem betaBall_subset_betaClosedBall (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaBall β x r ⊆ betaClosedBall β x r :=
   fun _ hy ↦ mem_betaClosedBall_iff.mpr (le_of_lt (mem_betaBall_iff.mp hy))
+
 theorem self_mem_betaBall [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) : x ∈ betaBall β x r := by
   simpa [betaDist_self hβ] using hr
+
 theorem self_mem_betaClosedBall [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     (x : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 ≤ r) : x ∈ betaClosedBall β x r := by
   simpa [betaDist_self hβ] using hr
+
 theorem betaBall_isotropic [NeZero n] (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaBall (isotropicBetaWeight n) x r = Metric.ball x r := by
   ext y; rw [mem_betaBall_iff, betaDist_isotropic, Metric.mem_ball, dist_comm]
+
 theorem betaClosedBall_isotropic [NeZero n] (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaClosedBall (isotropicBetaWeight n) x r = Metric.closedBall x r := by
   ext y; rw [mem_betaClosedBall_iff, betaDist_isotropic, Metric.mem_closedBall, dist_comm]
@@ -820,6 +919,7 @@ theorem betaBall_eq_image_add (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin 
   rw [betaBall_def, betaBall_def]
   have h := MeasureTheory.QuasiMetric.qball_addLeft (betaDist_add_left β) x 0 r
   rwa [add_zero] at h
+
 theorem betaClosedBall_eq_image_add (β : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     betaClosedBall β x r = (x + ·) '' betaClosedBall β 0 r := by
   ext y; simp only [mem_betaClosedBall_iff, mem_image]
@@ -827,6 +927,7 @@ theorem betaClosedBall_eq_image_add (β : Fin n → ℝ) (x : EuclideanSpace ℝ
     add_sub_cancel x y⟩, ?_⟩
   rintro ⟨z, hz, rfl⟩; rw [betaDist_zero_left] at hz
   rwa [betaDist_def, sub_add_cancel_left, betaNorm_neg]
+
 /-- Dilation covariance of origin-centered open $\beta$-balls for $r > 0$. -/
 theorem betaBall_zero_eq_image_betaUnitDilation [NeZero n] {β : Fin n → ℝ} (hβ : IsBetaWeight β)
     {r : ℝ} (hr : 0 < r) : betaBall β 0 r = betaUnitDilation β r '' betaBall β 0 1 := by
@@ -836,6 +937,7 @@ theorem betaBall_zero_eq_image_betaUnitDilation [NeZero n] {β : Fin n → ℝ} 
     simpa [inv_mul_cancel₀ hr.ne'] using mul_lt_mul_of_pos_left hy (inv_pos.mpr hr)
   · rintro ⟨z, hz, rfl⟩
     rw [betaNorm_betaUnitDilation hβ hr.le]; simpa using mul_lt_mul_of_pos_left hz hr
+
 /-- Dilation covariance of origin-centered closed $\beta$-balls for $r > 0$. -/
 theorem betaClosedBall_zero_eq_image_betaUnitDilation [NeZero n] {β : Fin n → ℝ}
     (hβ : IsBetaWeight β) {r : ℝ} (hr : 0 < r) :

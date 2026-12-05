@@ -589,7 +589,7 @@ theorem kvNegWeight_injective (K : Type*) [Field K] [CharZero K] (m s : ℕ) :
   have hj := congr_fun heq (Fin.rev j)
   simp only [kvNegWeight, Fin.rev_rev, sub_left_inj, neg_inj] at hj
   exact Nat.cast_injective hj
-/-- Injectivity of `kvShiftedWeight K m`, establishing `1 : 1` uniqueness of `σ ↦ L(σ)`. -/
+/-- Injectivity of the shifted weight-tuple map `kvShiftedWeight K m` on `BipartiteSig r s`. -/
 theorem kvShiftedWeight_injective (K : Type*) [Field K] [CharZero K] (m r s : ℕ) :
     Function.Injective (kvShiftedWeight K m (r := r) (s := s)) := fun _ _ heq ↦
   bipartiteSig_ext
@@ -756,8 +756,8 @@ theorem isHolomorphicSeries_kv_iff (K : Type*) [Field K] [CharZero K] [LinearOrd
     have hcast : ((r + s : ℕ) : K) ≤
         ((σ.posPart (Fin.rev 0) + σ.negPart (Fin.rev 0) + m : ℕ) : K) := Nat.cast_le.mpr hineq
     simpa only [Nat.cast_add] using hcast
-/-- Kashiwara–Vergne holomorphic discrete series theorem: when `r + s ≤ m`, EVERY dominant pair
-`σ` automatically satisfies both `IsKashiwaraSig m σ` and `IsHolomorphicSeries` on `U(r, s)`. -/
+/-- In the stable range `r + s ≤ m`, every dominant pair `σ` satisfies `IsKashiwaraSig m σ` and
+the weight-gap inequality `IsHolomorphicSeries (kvShiftedWeight K m σ)`. -/
 theorem isHolomorphicSeries_of_stable (K : Type*) [Field K] [CharZero K] [LinearOrder K]
     [IsStrictOrderedRing K] {m r s : ℕ} [NeZero r] [NeZero s] (hm : r + s ≤ m)
     {σ : BipartiteSig r s} (hpos : IsDominantNat σ.posPart) (hneg : IsDominantNat σ.negPart) :
@@ -859,8 +859,8 @@ theorem critical_vacuum_rho_match (K : Type*) [Field K] [CharZero K] (r s : ℕ)
     simp only [hermitianRhoNeg, unitaryRhoShift, Pi.zero_apply, Int.cast_zero, zero_add,
       weylRho_rev, Nat.cast_add, idx] at hidx ⊢
     linear_combination (hj + hidx - 2 * hrev_cast) / 2
-/-- Capelli–Harish-Chandra infinitesimal-character matching: for every admissible signature `σ`,
-the quadratic Casimir invariant of `L(σ)` on `U(r, s)` equals that of `σ` on `U(m)`. -/
+/-- Algebraic Casimir formula matching: for every admissible signature `σ`, the quadratic Casimir
+expressions `casimirHermitian K m σ` and `casimirUnitary K m r s σ` are equal. -/
 theorem casimirHermitian_eq_unitary (K : Type*) [Field K] [CharZero K] (m : ℕ) {r s : ℕ}
     {σ : BipartiteSig r s} (hσ : IsKashiwaraSig m σ) :
     casimirHermitian K m σ = casimirUnitary K m r s σ := by
@@ -946,7 +946,7 @@ theorem centralCharLift_kvShifted (K : Type*) [Field K] [CharZero K] (m : ℕ) {
   rw [hpos, hneg, hrev_b]
   ring
 
-/-! ### Section 4: Archimedean Gaussian test vector and holomorphic tube theta kernel -/
+/-! ### Section 4: Hermitian tube domain, Gaussian decay, and bideterminant terms -/
 
 /-- Hermitian imaginary part `(τ - τᴴ) / (2 i)` on the matrix upper half-space. -/
 noncomputable def tubeImagPart {r : ℕ} (τ : Matrix (Fin r) (Fin r) ℂ) : Matrix (Fin r) (Fin r) ℂ :=
@@ -1008,7 +1008,7 @@ theorem isSiegelDisk_zero (r s : ℕ) : IsSiegelDisk (0 : Matrix (Fin r) (Fin s)
 /-- Guarded Cayley transform `i (1 + Z)(1 - Z)⁻¹` with explicit `IsUnit (1 - Z).det` guard. -/
 noncomputable def cayleyTube {r : ℕ} (Z : Matrix (Fin r) (Fin r) ℂ) (hdet : IsUnit (1 - Z).det) :
     Matrix (Fin r) (Fin r) ℂ := Complex.I • ((1 + Z) * (Matrix.nonsingInvUnit (1 - Z) hdet).inv)
-/-- At `Z = 0`, `cayleyTube` evaluates to `i • 1` and lies in `IsHermitianTube`. -/
+/-- The Cayley transform `cayleyTube` maps the origin `Z = 0` into `IsHermitianTube`. -/
 theorem isHermitianTube_cayley_zero (r : ℕ) :
     IsHermitianTube (cayleyTube (0 : Matrix (Fin r) (Fin r) ℂ) (by simp)) := by
   have hcay : cayleyTube (0 : Matrix (Fin r) (Fin r) ℂ) (by simp) =
@@ -1145,7 +1145,8 @@ def stepExp {n : ℕ} (a : Fin n → ℕ) (ha : IsDominantNat a) (p : Fin n) : �
   rw [stepExp]
   split_ifs
   rfl
-/-- Pluriharmonic highest-weight bideterminant polynomial on `M_{r, m}(ℂ) × M_{s, m}(ℂ)`. -/
+/-- Bideterminant product of powers of `principalMinor` and `tailMinor` on
+`M_{r, m}(ℂ) × M_{s, m}(ℂ)` indexed by `σ : BipartiteSig r s`. -/
 noncomputable def bidetHighestPoly (m : ℕ) {r s : ℕ} (σ : BipartiteSig r s)
     (hσ : IsKashiwaraSig m σ) (X : Matrix (Fin r) (Fin m) ℂ) (Y : Matrix (Fin s) (Fin m) ℂ) : ℂ :=
   (∏ p : Fin r,
@@ -1222,7 +1223,8 @@ noncomputable def guardedDetInv {r : ℕ} (M : Matrix (Fin r) (Fin r) ℂ) (hdet
 @[scoped simp]
 theorem mul_guardedDetInv {r : ℕ} (M : Matrix (Fin r) (Fin r) ℂ) (hdet : IsUnit M.det) :
     M.det * guardedDetInv M hdet = 1 := IsUnit.mul_val_inv (IsUnit.mk0 M.det hdet.ne_zero)
-/-- Metaplectic automorphy factor `(det(c τ + d)⁻¹ * ζ)^m` representing `det(c τ + d)^{-m/2}`. -/
+/-- Algebraic expression `(det(c τ + d)⁻¹ * ζ)^m` for a parameter `ζ : ℂ`; when
+`ζ ^ 2 = (c * τ + d).det`, its square equals `det(c τ + d)^{-m}`. -/
 noncomputable def metaplecticFactor (m : ℕ) {r : ℕ} (c d τ : Matrix (Fin r) (Fin r) ℂ) (ζ : ℂ)
     (hdet : IsUnit (c * τ + d).det) : ℂ := (guardedDetInv (c * τ + d) hdet * ζ) ^ m
 /-- Squaring `metaplecticFactor` when `ζ ^ 2 = det(c τ + d)` yields `det(c τ + d)^{-m}`. -/
@@ -1236,7 +1238,8 @@ theorem metaplecticFactor_sq (m : ℕ) {r : ℕ} (c d τ : Matrix (Fin r) (Fin r
           ring
       _ = guardedDetInv (c * τ + d) hdet := by rw [mul_guardedDetInv, mul_one]
   rw [metaplecticFactor, ← pow_mul, mul_comm m 2, pow_mul, hmul]
-/-- Holomorphic Hermitian theta-series term pairing `bidetHighestPoly` with `gaussianWeight`. -/
+/-- Product `bidetHighestPoly m σ hσ X Y * gaussianWeight τ X`, with Gaussian factor in `X`
+only (no Gaussian factor in `Y`). -/
 noncomputable def hermitianThetaTerm (m : ℕ) {r s : ℕ} (σ : BipartiteSig r s)
     (hσ : IsKashiwaraSig m σ) (τ : Matrix (Fin r) (Fin r) ℂ) (X : Matrix (Fin r) (Fin m) ℂ)
     (Y : Matrix (Fin s) (Fin m) ℂ) : ℂ := bidetHighestPoly m σ hσ X Y * gaussianWeight τ X

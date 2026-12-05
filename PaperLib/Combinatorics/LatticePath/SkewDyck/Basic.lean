@@ -157,12 +157,15 @@ private theorem sizeList_eq : ∀ l : List MarkedOrderedTree,
   | c :: cs => by rw [MarkedOrderedTree.sizeList, List.map_cons, List.sum_cons, sizeList_eq cs]
 
 @[simp, grind =] theorem MarkedOrderedTree.size_leaf : MarkedOrderedTree.leaf.size = 1 := rfl
+
 @[simp, grind =] theorem MarkedOrderedTree.size_node (t : NonLeafMarkedTree) :
     (MarkedOrderedTree.node t).size = t.size := rfl
+
 @[simp, grind =] theorem NonLeafMarkedTree.size_unmarked (head : MarkedOrderedTree)
     (tail : List MarkedOrderedTree) : (NonLeafMarkedTree.unmarked head tail).size =
       1 + head.size + (tail.map MarkedOrderedTree.size).sum := by
   rw [NonLeafMarkedTree.size, sizeList_eq]
+
 @[simp, grind =] theorem NonLeafMarkedTree.size_marked (left : List MarkedOrderedTree)
     (right : NonLeafMarkedTree) : (NonLeafMarkedTree.marked left right).size =
       1 + (left.map MarkedOrderedTree.size).sum + right.size := by
@@ -178,6 +181,7 @@ private theorem size_pos_and_two_le :
 
 /-- Every marked ordered tree has at least one vertex. -/
 theorem MarkedOrderedTree.size_pos (T : MarkedOrderedTree) : 0 < T.size := size_pos_and_two_le.1 T
+
 /-- Every non-leaf marked ordered tree has at least two vertices. -/
 theorem NonLeafMarkedTree.two_le_size (t : NonLeafMarkedTree) : 2 ≤ t.size :=
   size_pos_and_two_le.2 t
@@ -206,12 +210,15 @@ private theorem heightList_eq : ∀ l : List MarkedOrderedTree,
     simp only [MarkedOrderedTree.heightList, List.map_cons, List.foldr_cons]; rw [heightList_eq cs]
 
 @[simp, grind =] theorem MarkedOrderedTree.height_leaf : MarkedOrderedTree.leaf.height = 1 := rfl
+
 @[simp, grind =] theorem MarkedOrderedTree.height_node (t : NonLeafMarkedTree) :
     (MarkedOrderedTree.node t).height = t.height := rfl
+
 @[simp, grind =] theorem NonLeafMarkedTree.height_unmarked (head : MarkedOrderedTree)
     (tail : List MarkedOrderedTree) : (NonLeafMarkedTree.unmarked head tail).height =
       1 + max head.height ((tail.map MarkedOrderedTree.height).foldr max 0) := by
   rw [NonLeafMarkedTree.height, heightList_eq]
+
 @[simp, grind =] theorem NonLeafMarkedTree.height_marked (left : List MarkedOrderedTree)
     (right : NonLeafMarkedTree) : (NonLeafMarkedTree.marked left right).height =
       1 + max ((left.map MarkedOrderedTree.height).foldr max 0) right.height := by
@@ -228,6 +235,7 @@ private theorem height_pos_and_two_le :
 /-- Every marked ordered tree has height at least `1`. -/
 theorem MarkedOrderedTree.height_pos (T : MarkedOrderedTree) : 1 ≤ T.height :=
   height_pos_and_two_le.1 T
+
 /-- Every non-leaf marked ordered tree has height at least `2`. -/
 theorem NonLeafMarkedTree.two_le_height (t : NonLeafMarkedTree) : 2 ≤ t.height :=
   height_pos_and_two_le.2 t
@@ -254,6 +262,7 @@ private theorem height_le_size_both :
 /-- The height of a marked ordered tree never exceeds its vertex count. -/
 theorem MarkedOrderedTree.height_le_size (T : MarkedOrderedTree) : T.height ≤ T.size :=
   height_le_size_both.1 T
+
 /-- The height of a non-leaf marked ordered tree never exceeds its vertex count. -/
 theorem NonLeafMarkedTree.height_le_size (t : NonLeafMarkedTree) : t.height ≤ t.size :=
   height_le_size_both.2 t
@@ -289,21 +298,28 @@ private theorem levelCountList_eq (l : List MarkedOrderedTree) (k : ℕ) :
 
 @[simp, grind =] theorem NonLeafMarkedTree.levelCount_zero (t : NonLeafMarkedTree) :
     t.levelCount 0 = 0 := by cases t <;> rfl
+
 @[simp, grind =] theorem NonLeafMarkedTree.levelCount_one (t : NonLeafMarkedTree) :
     t.levelCount 1 = 1 := by cases t <;> rfl
+
 @[simp, grind =] theorem MarkedOrderedTree.levelCount_zero (T : MarkedOrderedTree) :
     T.levelCount 0 = 0 := by cases T with | leaf => rfl | node t => exact t.levelCount_zero
+
 @[simp, grind =] theorem MarkedOrderedTree.levelCount_one (T : MarkedOrderedTree) :
     T.levelCount 1 = 1 := by cases T with | leaf => rfl | node t => exact t.levelCount_one
+
 @[simp, grind =] theorem MarkedOrderedTree.levelCount_leaf_add_two (k : ℕ) :
     MarkedOrderedTree.leaf.levelCount (k + 2) = 0 := rfl
+
 @[simp, grind =] theorem MarkedOrderedTree.levelCount_node (t : NonLeafMarkedTree) (k : ℕ) :
     (MarkedOrderedTree.node t).levelCount k = t.levelCount k := rfl
+
 @[simp, grind =] theorem NonLeafMarkedTree.levelCount_unmarked_add_two
     (head : MarkedOrderedTree) (tail : List MarkedOrderedTree) (k : ℕ) :
     (NonLeafMarkedTree.unmarked head tail).levelCount (k + 2) =
       head.levelCount (k + 1) + (tail.map (fun c ↦ c.levelCount (k + 1))).sum := by
   rw [NonLeafMarkedTree.levelCount, levelCountList_eq]
+
 @[simp, grind =] theorem NonLeafMarkedTree.levelCount_marked_add_two
     (left : List MarkedOrderedTree) (right : NonLeafMarkedTree) (k : ℕ) :
     (NonLeafMarkedTree.marked left right).levelCount (k + 2) =
@@ -490,15 +506,19 @@ theorem MarkedOrderedTree.sum_levelCount_eq_size (T : MarkedOrderedTree) :
 
 /-- Number of vertices on the deepest level `T.height` of a marked ordered tree. -/
 @[expose] def MarkedOrderedTree.deepestNodes (T : MarkedOrderedTree) : ℕ := T.levelCount T.height
+
 /-- Unfolding lemma expressing `T.deepestNodes` as `T.levelCount T.height`. -/
 @[grind =] theorem MarkedOrderedTree.deepestNodes_def (T : MarkedOrderedTree) :
     T.deepestNodes = T.levelCount T.height := rfl
+
 /-- The single-leaf tree has `1` deepest node. -/
 @[simp, grind =] theorem MarkedOrderedTree.deepestNodes_leaf :
     MarkedOrderedTree.leaf.deepestNodes = 1 := rfl
+
 /-- Every marked ordered tree has at least one deepest-level vertex. -/
 theorem MarkedOrderedTree.deepestNodes_pos (T : MarkedOrderedTree) : 0 < T.deepestNodes :=
   T.levelCount_pos_of_pos_of_le_height T.height_pos le_rfl
+
 /-- The number of deepest-level vertices never exceeds the total vertex count. -/
 theorem MarkedOrderedTree.deepestNodes_le_size (T : MarkedOrderedTree) :
     T.deepestNodes ≤ T.size := by
@@ -566,20 +586,25 @@ theorem isDecPeakAt_def (l : List DecoratedDyckStep) (i : ℕ) :
 
 /-- Semilength (number of up steps) of a decorated Dyck path. -/
 @[expose] def DecoratedDyckPath.semilength (p : DecoratedDyckPath) : ℕ := p.toList.count .up
+
 /-- Vertex height of a decorated Dyck path after `k` steps. -/
 @[expose] def DecoratedDyckPath.heightAt (p : DecoratedDyckPath) (k : ℕ) : ℕ :=
   (p.toList.take k).count .up -
     ((p.toList.take k).count .downBlack + (p.toList.take k).count .downRed)
+
 /-- Maximum vertex height attained by a decorated Dyck path. -/
 @[expose] def DecoratedDyckPath.maxHeight (p : DecoratedDyckPath) : ℕ :=
   ((List.range (p.toList.length + 1)).map p.heightAt).foldr max 0
+
 /-- Predicate asserting that index `i` is a peak (`up` followed by a down step) of `p`. -/
 @[expose] def DecoratedDyckPath.IsPeak (p : DecoratedDyckPath) (i : ℕ) : Prop :=
   isDecPeakAt p.toList i = true
+
 /-- Decidable peak predicate on `DecoratedDyckPath`. -/
 instance instDecidableIsPeakDecoratedDyckPath (p : DecoratedDyckPath) (i : ℕ) :
     Decidable (p.IsPeak i) :=
   inferInstanceAs (Decidable (isDecPeakAt p.toList i = true))
+
 /-- Number of peaks of a decorated Dyck path at height `h`. -/
 @[expose] def DecoratedDyckPath.peakCountAt (p : DecoratedDyckPath) (h : ℕ) : ℕ :=
   ((List.range p.toList.length).filter
@@ -595,20 +620,25 @@ word. -/
 
 /-- Semilength (number of up steps) of a skew Dyck path. -/
 @[expose] def SkewDyckPath.semilength (p : SkewDyckPath) : ℕ := p.toList.count .up
+
 /-- Vertex height of a skew Dyck path after `k` steps. -/
 @[expose] def SkewDyckPath.heightAt (p : SkewDyckPath) (k : ℕ) : ℕ :=
   (p.toList.take k).count .up -
     ((p.toList.take k).count .downRight + (p.toList.take k).count .downLeft)
+
 /-- Maximum vertex height attained by a skew Dyck path. -/
 @[expose] def SkewDyckPath.maxHeight (p : SkewDyckPath) : ℕ :=
   ((List.range (p.toList.length + 1)).map p.heightAt).foldr max 0
+
 /-- Predicate asserting that index `i` is a peak (`up` followed by a down step) of `p`. -/
 @[expose] def SkewDyckPath.IsPeak (p : SkewDyckPath) (i : ℕ) : Prop :=
   isSkewPeakAt p.toList i = true
+
 /-- Decidable peak predicate on `SkewDyckPath`. -/
 instance instDecidableIsPeakSkewDyckPath (p : SkewDyckPath) (i : ℕ) :
     Decidable (p.IsPeak i) :=
   inferInstanceAs (Decidable (isSkewPeakAt p.toList i = true))
+
 /-- Number of peaks of a skew Dyck path at height `h`. -/
 @[expose] def SkewDyckPath.peakCountAt (p : SkewDyckPath) (h : ℕ) : ℕ :=
   ((List.range p.toList.length).filter
@@ -630,6 +660,7 @@ instance instDecidableIsPeakSkewDyckPath (p : SkewDyckPath) (i : ℕ) :
 
 private theorem toSkew_injective : Function.Injective DecoratedDyckStep.toSkew := by
   intro a b h; cases a <;> cases b <;> cases h <;> rfl
+
 private theorem toDecorated_injective : Function.Injective SkewDyckStep.toDecorated := by
   intro a b h; cases a <;> cases b <;> cases h <;> rfl
 
@@ -638,6 +669,7 @@ private theorem map_toDecorated_toSkew : ∀ l : List DecoratedDyckStep,
   | [] => rfl
   | s :: l => by
     cases s <;> simp [DecoratedDyckStep.toSkew, SkewDyckStep.toDecorated, map_toDecorated_toSkew l]
+
 private theorem map_toSkew_toDecorated : ∀ l : List SkewDyckStep,
     (l.map SkewDyckStep.toDecorated).map DecoratedDyckStep.toSkew = l
   | [] => rfl
@@ -647,9 +679,11 @@ private theorem map_toSkew_toDecorated : ∀ l : List SkewDyckStep,
 private theorem count_map_toSkew_up (l : List DecoratedDyckStep) :
     (l.map DecoratedDyckStep.toSkew).count .up = l.count .up :=
   List.count_map_of_injective l _ toSkew_injective .up
+
 private theorem count_map_toSkew_downRight (l : List DecoratedDyckStep) :
     (l.map DecoratedDyckStep.toSkew).count .downRight = l.count .downBlack :=
   List.count_map_of_injective l _ toSkew_injective .downBlack
+
 private theorem count_map_toSkew_downLeft (l : List DecoratedDyckStep) :
     (l.map DecoratedDyckStep.toSkew).count .downLeft = l.count .downRed :=
   List.count_map_of_injective l _ toSkew_injective .downRed

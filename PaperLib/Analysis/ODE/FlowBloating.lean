@@ -61,8 +61,10 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Pullback seminorm `x ↦ ‖A x‖` on `E` induced by `A : E →L[ℝ] F`. -/
 def pullbackNorm (A : E →L[ℝ] F) (x : E) : ℝ := ‖A x‖
+
 /-- Pullback pseudometric distance `(x, y) ↦ ‖A (x - y)‖` induced by `A : E →L[ℝ] F`. -/
 def pullbackDist (A : E →L[ℝ] F) (x y : E) : ℝ := ‖A (x - y)‖
+
 /-- Closed ball `{x | pullbackDist A x₀ x ≤ r}` in the pullback seminorm induced by `A`. -/
 def pullbackClosedBall (A : E →L[ℝ] F) (x₀ : E) (r : ℝ) : Set E := {x | pullbackDist A x₀ x ≤ r}
 
@@ -416,6 +418,7 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Image set `{‖A (h • f (t₀ + s) x)‖ | (x, s) ∈ B ×ˢ [0, h]}`. -/
 def scaledFieldNormSet (A : E →L[ℝ] F) (f : ℝ → E → E) (t₀ h : ℝ) (B : Set E) : Set ℝ :=
   (fun p : E × ℝ ↦ ‖A (h • f (t₀ + p.2) p.1)‖) '' (B ×ˢ Icc 0 h)
+
 /-- Supremum `sSup (scaledFieldNormSet A f t₀ h B)` over `B ×ˢ [0, h]`. -/
 noncomputable def maxScaledFieldNorm (A : E →L[ℝ] F) (f : ℝ → E → E) (t₀ h : ℝ) (B : Set E) : ℝ :=
   sSup (scaledFieldNormSet A f t₀ h B)

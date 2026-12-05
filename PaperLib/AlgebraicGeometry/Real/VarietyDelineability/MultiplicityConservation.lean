@@ -35,7 +35,9 @@ open AlgebraicGeometry Filter Function Metric Polynomial Set Topology TauCeti.Po
 namespace PaperLib.AlgebraicGeometry
 
 private abbrev MP2 := MvPolynomial (Fin 2) ℂ
+
 private noncomputable abbrev X₂ (i : Fin 2) : MP2 := MvPolynomial.X i
+
 private noncomputable abbrev C₂ (a : ℂ) : MP2 := MvPolynomial.C a
 
 /-! ### 1. Shear Invariance of Complex Intersection Multiplicity -/

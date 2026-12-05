@@ -125,10 +125,12 @@ variable {α α' β β' γ γ' δ δ' τ : Ordinal.{u}} {χ χ' κ κ' : Cardina
 def PolarizedPartitionArrow (α β γ δ : Ordinal.{u}) (χ : Cardinal.{u}) : Prop :=
   ∀ c : α.ToType → β.ToType → χ.ord.ToType, ∃ (i : χ.ord.ToType) (A : Set α.ToType)
     (B : Set β.ToType), typeLT A = γ ∧ typeLT B = δ ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i
+
 theorem polarizedPartitionArrow_def (α β γ δ : Ordinal.{u}) (χ : Cardinal.{u}) :
     PolarizedPartitionArrow α β γ δ χ = (∀ c : α.ToType → β.ToType → χ.ord.ToType,
       ∃ (i : χ.ord.ToType) (A : Set α.ToType) (B : Set β.ToType),
         typeLT A = γ ∧ typeLT B = δ ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i) := rfl
+
 @[simp, grind =] theorem polarizedPartitionArrow_iff : PolarizedPartitionArrow α β γ δ χ ↔
     ∀ c : α.ToType → β.ToType → χ.ord.ToType, ∃ (i : χ.ord.ToType) (A : Set α.ToType)
       (B : Set β.ToType), typeLT A = γ ∧ typeLT B = δ ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i := Iff.rfl
@@ -137,9 +139,11 @@ theorem polarizedPartitionArrow_def (α β γ δ : Ordinal.{u}) (χ : Cardinal.{
 $\binom{\alpha}{\beta} \longrightarrow \binom{\gamma}{\delta}^{1,1}_{<\kappa}$. -/
 def PolarizedPartitionArrowLt (α β γ δ : Ordinal.{u}) (κ : Cardinal.{u}) : Prop :=
   ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedPartitionArrow α β γ δ χ
+
 theorem polarizedPartitionArrowLt_def (α β γ δ : Ordinal.{u}) (κ : Cardinal.{u}) :
     PolarizedPartitionArrowLt α β γ δ κ =
       (∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedPartitionArrow α β γ δ χ) := rfl
+
 @[grind =] theorem polarizedPartitionArrowLt_iff : PolarizedPartitionArrowLt α β γ δ κ ↔
     ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedPartitionArrow α β γ δ χ := Iff.rfl
 
@@ -148,10 +152,12 @@ def PolarizedFilterArrow (α : Ordinal.{u}) {X : Type u} (F : Filter X) (τ : Or
     (χ : Cardinal.{u}) : Prop :=
   ∀ c : α.ToType → X → χ.ord.ToType, ∃ (i : χ.ord.ToType) (A : Set α.ToType) (B : Set X),
     typeLT A = τ ∧ B ∈ F ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i
+
 theorem polarizedFilterArrow_def (α : Ordinal.{u}) {X : Type u} (F : Filter X) (τ : Ordinal.{u})
     (χ : Cardinal.{u}) : PolarizedFilterArrow α F τ χ = (∀ c : α.ToType → X → χ.ord.ToType,
       ∃ (i : χ.ord.ToType) (A : Set α.ToType) (B : Set X),
         typeLT A = τ ∧ B ∈ F ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i) := rfl
+
 @[simp, grind =] theorem polarizedFilterArrow_iff {X : Type u} {F : Filter X} :
     PolarizedFilterArrow α F τ χ ↔ ∀ c : α.ToType → X → χ.ord.ToType,
       ∃ (i : χ.ord.ToType) (A : Set α.ToType) (B : Set X),
@@ -161,9 +167,11 @@ theorem polarizedFilterArrow_def (α : Ordinal.{u}) {X : Type u} (F : Filter X) 
 def PolarizedFilterArrowLt (α : Ordinal.{u}) {X : Type u} (F : Filter X) (τ : Ordinal.{u})
     (κ : Cardinal.{u}) : Prop :=
   ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedFilterArrow α F τ χ
+
 theorem polarizedFilterArrowLt_def (α : Ordinal.{u}) {X : Type u} (F : Filter X)
     (τ : Ordinal.{u}) (κ : Cardinal.{u}) : PolarizedFilterArrowLt α F τ κ =
       (∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedFilterArrow α F τ χ) := rfl
+
 @[grind =] theorem polarizedFilterArrowLt_iff {X : Type u} {F : Filter X} :
     PolarizedFilterArrowLt α F τ κ ↔
       ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedFilterArrow α F τ χ := Iff.rfl
@@ -190,10 +198,12 @@ theorem PolarizedPartitionArrow.symm (h : PolarizedPartitionArrow α β γ δ χ
     PolarizedPartitionArrow β α δ γ χ := fun c ↦
   let ⟨i, A, B, hA, hB, hc⟩ := h fun a b ↦ c b a
   ⟨i, B, A, hB, hA, fun b hb a ha ↦ hc a ha b hb⟩
+
 /-- Transpose symmetry equivalence for `Ordinal.PolarizedPartitionArrow`. -/
 theorem polarizedPartitionArrow_comm :
     PolarizedPartitionArrow α β γ δ χ ↔ PolarizedPartitionArrow β α δ γ χ :=
   ⟨PolarizedPartitionArrow.symm, PolarizedPartitionArrow.symm⟩
+
 /-- Transpose symmetry for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.symm (h : PolarizedPartitionArrowLt α β γ δ κ) :
     PolarizedPartitionArrowLt β α δ γ κ := fun _ h₀ hlt ↦ (h h₀ hlt).symm
@@ -277,14 +287,17 @@ theorem PolarizedPartitionArrow.mono_left (h : PolarizedPartitionArrow α β γ 
   obtain ⟨i, A, B, hA, hB, hc⟩ := h fun a b ↦ c (e a) b
   refine ⟨i, e '' A, B, (typeLT_image_orderEmbedding e A).trans hA, hB, ?_⟩
   rintro _ ⟨a, ha, rfl⟩ b hb; exact hc a ha b hb
+
 /-- Right source monotonicity for `Ordinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.mono_right (h : PolarizedPartitionArrow α β γ δ χ) (hβ : β ≤ β') :
     PolarizedPartitionArrow α β' γ δ χ := (h.symm.mono_left hβ).symm
+
 /-- Left target antitonicity for `Ordinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.anti_target_left (h : PolarizedPartitionArrow α β γ δ χ)
     (hγ : γ' ≤ γ) : PolarizedPartitionArrow α β γ' δ χ := by
   rw [polarizedPartitionArrow_iff_le]
   exact fun c ↦ let ⟨i, A, B, hA, hB, hc⟩ := h c; ⟨i, A, B, hγ.trans_eq hA.symm, hB.ge, hc⟩
+
 /-- Right target antitonicity for `Ordinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.anti_target_right (h : PolarizedPartitionArrow α β γ δ χ)
     (hδ : δ' ≤ δ) : PolarizedPartitionArrow α β γ δ' χ := (h.symm.anti_target_left hδ).symm
@@ -310,17 +323,21 @@ theorem PolarizedPartitionArrow.anti_colors_of_pos (h : PolarizedPartitionArrow 
 /-- Left source monotonicity for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.mono_left (h : PolarizedPartitionArrowLt α β γ δ κ)
     (hα : α ≤ α') : PolarizedPartitionArrowLt α' β γ δ κ := fun _ h₀ hlt ↦ (h h₀ hlt).mono_left hα
+
 /-- Right source monotonicity for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.mono_right (h : PolarizedPartitionArrowLt α β γ δ κ)
     (hβ : β ≤ β') : PolarizedPartitionArrowLt α β' γ δ κ := fun _ h₀ hlt ↦ (h h₀ hlt).mono_right hβ
+
 /-- Left target antitonicity for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.anti_target_left (h : PolarizedPartitionArrowLt α β γ δ κ)
     (hγ : γ' ≤ γ) : PolarizedPartitionArrowLt α β γ' δ κ :=
   fun _ h₀ hlt ↦ (h h₀ hlt).anti_target_left hγ
+
 /-- Right target antitonicity for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.anti_target_right (h : PolarizedPartitionArrowLt α β γ δ κ)
     (hδ : δ' ≤ δ) : PolarizedPartitionArrowLt α β γ δ' κ :=
   fun _ h₀ hlt ↦ (h h₀ hlt).anti_target_right hδ
+
 /-- Color-bound antitonicity for `Ordinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.anti_colors (h : PolarizedPartitionArrowLt α β γ δ κ)
     (hle : κ' ≤ κ) : PolarizedPartitionArrowLt α β γ δ κ' := fun _ h₀ hlt ↦ h h₀ (hlt.trans_le hle)
@@ -332,6 +349,7 @@ theorem PolarizedFilterArrow.mono_left {X : Type u} {F : Filter X}
   let ⟨i, A, B, hA, hB, hc⟩ := h fun a b ↦ c (e a) b
   ⟨i, e '' A, B, (typeLT_image_orderEmbedding e A).trans hA, hB,
     by rintro _ ⟨a, ha, rfl⟩ b hb; exact hc a ha b hb⟩
+
 /-- Filter antitonicity (`G ≤ F` means `F ⊆ G` on sets) for `Ordinal.PolarizedFilterArrow`. -/
 theorem PolarizedFilterArrow.anti_filter {X : Type u} {F G : Filter X}
     (h : PolarizedFilterArrow α F τ χ) (hGF : G ≤ F) : PolarizedFilterArrow α G τ χ :=
@@ -345,6 +363,7 @@ theorem polarizedPartitionArrow_zero_left (hδ : δ ≤ β) (hχ : 0 < χ) :
   obtain ⟨B, -, hB⟩ := exists_subset_typeLT_eq_of_le (H := (Set.univ : Set β.ToType)) (β := δ)
     (by rw [typeLT_univ, type_toType]; exact hδ)
   exact fun _ ↦ ⟨i₀, ∅, B, by simp, hB, fun _ ha ↦ False.elim ha⟩
+
 /-- Degenerate right base case `δ = 0`. -/
 theorem polarizedPartitionArrow_zero_right (hγ : γ ≤ α) (hχ : 0 < χ) :
     PolarizedPartitionArrow α β γ 0 χ := (polarizedPartitionArrow_zero_left hγ hχ).symm
@@ -360,6 +379,7 @@ theorem polarizedPartitionArrow_one_left_ord (hκ : κ.IsRegular) (hα : 0 < α)
   rw [Cardinal.mk_ord_toType] at hi
   refine ⟨i, {a₀}, c a₀ ⁻¹' {i}, type_eq_one_of_unique _, typeLT_eq_ord_iff_mk_eq.mpr hi, ?_⟩
   rintro a ha b hb; rw [Set.mem_singleton_iff.mp ha]; exact Set.mem_singleton_iff.mp hb
+
 /-- Bounded-color singleton-row base case on a regular initial ordinal `κ.ord`. -/
 theorem polarizedPartitionArrowLt_one_left_ord (hκ : κ.IsRegular) (hα : 0 < α) :
     PolarizedPartitionArrowLt α κ.ord 1 κ.ord κ :=
@@ -416,10 +436,12 @@ theorem not_polarizedPartitionArrow_of_lt_left (hχ : 0 < χ) (hαγ : α < γ) 
   obtain ⟨i₀⟩ := Cardinal.nonempty_ord_toType hχ.ne'
   intro h; obtain ⟨_, A, _, hA, -, -⟩ := h fun _ _ ↦ i₀
   exact hαγ.not_ge (hA ▸ typeLT_le_of_subset_toType A)
+
 /-- Successor order-type obstruction: for `0 < χ`, `¬ PolarizedPartitionArrow α β (α + 1) δ χ`. -/
 theorem not_polarizedPartitionArrow_add_one_left (hχ : 0 < χ) :
     ¬ PolarizedPartitionArrow α β (α + 1) δ χ :=
   not_polarizedPartitionArrow_of_lt_left hχ (lt_add_one α)
+
 /-- Right order-type obstruction: if `0 < χ` and `β < δ`, then
 `¬ PolarizedPartitionArrow α β γ δ χ`. -/
 theorem not_polarizedPartitionArrow_of_lt_right (hχ : 0 < χ) (hβδ : β < δ) :
@@ -455,8 +477,10 @@ variable {μ μ' ν ν' lam κ θ : Cardinal.{u}} {γ γ' δ δ' τ : Ordinal.{u
 \binom{\gamma}{\delta}^{1,1}_\chi$ (`Ordinal.PolarizedPartitionArrow μ.ord ν.ord γ δ χ`). -/
 def PolarizedPartitionArrow (μ ν : Cardinal.{u}) (γ δ : Ordinal.{u}) (χ : Cardinal.{u}) : Prop :=
   Ordinal.PolarizedPartitionArrow μ.ord ν.ord γ δ χ
+
 theorem polarizedPartitionArrow_def (μ ν : Cardinal.{u}) (γ δ : Ordinal.{u}) (χ : Cardinal.{u}) :
     PolarizedPartitionArrow μ ν γ δ χ = Ordinal.PolarizedPartitionArrow μ.ord ν.ord γ δ χ := rfl
+
 @[simp, grind =] theorem polarizedPartitionArrow_iff : PolarizedPartitionArrow μ ν γ δ χ ↔
     ∀ c : μ.ord.ToType → ν.ord.ToType → χ.ord.ToType, ∃ (i : χ.ord.ToType) (A : Set μ.ord.ToType)
       (B : Set ν.ord.ToType), typeLT A = γ ∧ typeLT B = δ ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i := Iff.rfl
@@ -465,8 +489,10 @@ theorem polarizedPartitionArrow_def (μ ν : Cardinal.{u}) (γ δ : Ordinal.{u})
 $\binom{\mu}{\nu} \longrightarrow \binom{\gamma}{\delta}^{1,1}_{<\kappa}$. -/
 def PolarizedPartitionArrowLt (μ ν : Cardinal.{u}) (γ δ : Ordinal.{u}) (κ : Cardinal.{u}) : Prop :=
   Ordinal.PolarizedPartitionArrowLt μ.ord ν.ord γ δ κ
+
 theorem polarizedPartitionArrowLt_def (μ ν : Cardinal.{u}) (γ δ : Ordinal.{u}) (κ : Cardinal.{u}) :
     PolarizedPartitionArrowLt μ ν γ δ κ = Ordinal.PolarizedPartitionArrowLt μ.ord ν.ord γ δ κ := rfl
+
 @[grind =] theorem polarizedPartitionArrowLt_iff : PolarizedPartitionArrowLt μ ν γ δ κ ↔
     ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < κ → PolarizedPartitionArrow μ ν γ δ χ := Iff.rfl
 
@@ -475,10 +501,12 @@ def PolarizedStationaryArrow (lam κ : Cardinal.{u}) (τ : Ordinal.{u}) (χ : Ca
   ∀ c : lam.ord.ToType → κ.ord.ToType → χ.ord.ToType, ∃ (i : χ.ord.ToType)
     (A : Set lam.ord.ToType) (B : Set κ.ord.ToType),
     typeLT A = τ ∧ IsStationary B ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i
+
 theorem polarizedStationaryArrow_def (lam κ : Cardinal.{u}) (τ : Ordinal.{u}) (χ : Cardinal.{u}) :
     PolarizedStationaryArrow lam κ τ χ = (∀ c : lam.ord.ToType → κ.ord.ToType → χ.ord.ToType,
       ∃ (i : χ.ord.ToType) (A : Set lam.ord.ToType) (B : Set κ.ord.ToType),
         typeLT A = τ ∧ IsStationary B ∧ ∀ a ∈ A, ∀ b ∈ B, c a b = i) := rfl
+
 @[simp, grind =] theorem polarizedStationaryArrow_iff : PolarizedStationaryArrow lam κ τ χ ↔
     ∀ c : lam.ord.ToType → κ.ord.ToType → χ.ord.ToType, ∃ (i : χ.ord.ToType)
       (A : Set lam.ord.ToType) (B : Set κ.ord.ToType),
@@ -487,43 +515,53 @@ theorem polarizedStationaryArrow_def (lam κ : Cardinal.{u}) (τ : Ordinal.{u}) 
 /-- Bounded-color stationary-target polarized partition relation on `(lam, κ)`. -/
 def PolarizedStationaryArrowLt (lam κ : Cardinal.{u}) (τ : Ordinal.{u}) (θ : Cardinal.{u}) : Prop :=
   ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < θ → PolarizedStationaryArrow lam κ τ χ
+
 theorem polarizedStationaryArrowLt_def (lam κ : Cardinal.{u}) (τ : Ordinal.{u})
     (θ : Cardinal.{u}) : PolarizedStationaryArrowLt lam κ τ θ =
       (∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < θ → PolarizedStationaryArrow lam κ τ χ) := rfl
+
 @[grind =] theorem polarizedStationaryArrowLt_iff : PolarizedStationaryArrowLt lam κ τ θ ↔
     ∀ ⦃χ : Cardinal.{u}⦄, 0 < χ → χ < θ → PolarizedStationaryArrow lam κ τ χ := Iff.rfl
 
 /-- Transpose symmetry for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.symm (h : PolarizedPartitionArrow μ ν γ δ χ) :
     PolarizedPartitionArrow ν μ δ γ χ := Ordinal.PolarizedPartitionArrow.symm h
+
 /-- Left source monotonicity for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.mono_left (h : PolarizedPartitionArrow μ ν γ δ χ) (hμ : μ ≤ μ') :
     PolarizedPartitionArrow μ' ν γ δ χ :=
   Ordinal.PolarizedPartitionArrow.mono_left h (ord_le_ord.mpr hμ)
+
 /-- Right source monotonicity for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.mono_right (h : PolarizedPartitionArrow μ ν γ δ χ) (hν : ν ≤ ν') :
     PolarizedPartitionArrow μ ν' γ δ χ :=
   Ordinal.PolarizedPartitionArrow.mono_right h (ord_le_ord.mpr hν)
+
 /-- Left target antitonicity for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.anti_target_left (h : PolarizedPartitionArrow μ ν γ δ χ)
     (hγ : γ' ≤ γ) : PolarizedPartitionArrow μ ν γ' δ χ :=
   Ordinal.PolarizedPartitionArrow.anti_target_left h hγ
+
 /-- Right target antitonicity for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.anti_target_right (h : PolarizedPartitionArrow μ ν γ δ χ)
     (hδ : δ' ≤ δ) : PolarizedPartitionArrow μ ν γ δ' χ :=
   Ordinal.PolarizedPartitionArrow.anti_target_right h hδ
+
 /-- Color-count antitonicity for `Cardinal.PolarizedPartitionArrow`. -/
 theorem PolarizedPartitionArrow.anti_colors (h : PolarizedPartitionArrow μ ν γ δ χ) (hχ' : 0 < χ')
     (hle : χ' ≤ χ) : PolarizedPartitionArrow μ ν γ δ χ' :=
   Ordinal.PolarizedPartitionArrow.anti_colors h hχ' hle
+
 /-- Left source monotonicity for `Cardinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.mono_left (h : PolarizedPartitionArrowLt μ ν γ δ κ)
     (hμ : μ ≤ μ') : PolarizedPartitionArrowLt μ' ν γ δ κ :=
   Ordinal.PolarizedPartitionArrowLt.mono_left h (ord_le_ord.mpr hμ)
+
 /-- Left target antitonicity for `Cardinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.anti_target_left (h : PolarizedPartitionArrowLt μ ν γ δ κ)
     (hγ : γ' ≤ γ) : PolarizedPartitionArrowLt μ ν γ' δ κ :=
   Ordinal.PolarizedPartitionArrowLt.anti_target_left h hγ
+
 /-- Color-bound antitonicity for `Cardinal.PolarizedPartitionArrowLt`. -/
 theorem PolarizedPartitionArrowLt.anti_colors (h : PolarizedPartitionArrowLt μ ν γ δ κ)
     (hle : κ' ≤ κ) : PolarizedPartitionArrowLt μ ν γ δ κ' :=
@@ -544,8 +582,10 @@ variable {X : Type u} {Y : Type v} {κ κ' : Cardinal.{u}} {f g : X → Y}
 /-- Two functions `f g : X → Y` are *`κ`-almost disjoint* if `#{x : X | f x = g x} < κ`. -/
 def AreAlmostDisjoint {X : Type u} {Y : Type v} (κ : Cardinal.{u}) (f g : X → Y) : Prop :=
   #{x : X | f x = g x} < κ
+
 theorem areAlmostDisjoint_def (κ : Cardinal.{u}) (f g : X → Y) :
     AreAlmostDisjoint κ f g = (#{x : X | f x = g x} < κ) := rfl
+
 @[simp, grind =] theorem areAlmostDisjoint_iff :
     AreAlmostDisjoint κ f g ↔ #{x : X | f x = g x} < κ := Iff.rfl
 
@@ -553,21 +593,26 @@ theorem areAlmostDisjoint_def (κ : Cardinal.{u}) (f g : X → Y) :
 theorem AreAlmostDisjoint.symm (h : AreAlmostDisjoint κ f g) : AreAlmostDisjoint κ g f := by
   have heq : {x : X | g x = f x} = {x : X | f x = g x} := by ext x; exact eq_comm
   rwa [areAlmostDisjoint_iff, heq]
+
 /-- Symmetry equivalence for `Function.AreAlmostDisjoint`. -/
 theorem areAlmostDisjoint_comm : AreAlmostDisjoint κ f g ↔ AreAlmostDisjoint κ g f :=
   ⟨AreAlmostDisjoint.symm, AreAlmostDisjoint.symm⟩
+
 /-- Monotonicity of `Function.AreAlmostDisjoint` in the cardinal threshold `κ`. -/
 theorem AreAlmostDisjoint.mono_card (h : AreAlmostDisjoint κ f g) (hle : κ ≤ κ') :
     AreAlmostDisjoint κ' f g := h.trans_le hle
+
 /-- At `ℵ₁`, `AreAlmostDisjoint ℵ₁ f g` is equivalent to `#{x : X | f x = g x} ≤ ℵ₀`. -/
 theorem areAlmostDisjoint_aleph_one_iff :
     AreAlmostDisjoint ℵ₁ f g ↔ #{x : X | f x = g x} ≤ ℵ₀ := by
   rw [areAlmostDisjoint_iff, ← Cardinal.succ_aleph0, Order.lt_succ_iff]
+
 /-- Positive witness on `ℕ → ℕ`: `id` and `Nat.succ` are `1`-almost disjoint. -/
 theorem areAlmostDisjoint_id_succ_nat : AreAlmostDisjoint 1 (id : ℕ → ℕ) Nat.succ := by
   rw [areAlmostDisjoint_iff]
   have hemp : {n : ℕ | (id : ℕ → ℕ) n = Nat.succ n} = ∅ := by ext n; simp
   rw [hemp]; simp
+
 /-- Negative witness on `ℕ → ℕ`: `id` is not `ℵ₀`-almost disjoint from itself. -/
 theorem not_areAlmostDisjoint_self_nat : ¬ AreAlmostDisjoint ℵ₀ (id : ℕ → ℕ) id := by
   rw [areAlmostDisjoint_iff]

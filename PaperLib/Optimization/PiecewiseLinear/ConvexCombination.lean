@@ -54,47 +54,58 @@ section CellInterpolant
 `(t - a) / 0 = 0` so `cellInterpolant g a a t = g a`. -/
 noncomputable def cellInterpolant (g : ℝ → ℝ) (a b t : ℝ) : ℝ :=
   AffineMap.lineMap (g a) (g b) ((t - a) / (b - a))
+
 /-- Definitional unfolding lemma for `cellInterpolant`. -/
 theorem cellInterpolant_def (g : ℝ → ℝ) (a b t : ℝ) :
     cellInterpolant g a b t = AffineMap.lineMap (g a) (g b) ((t - a) / (b - a)) := rfl
+
 /-- Convex-combination expansion of `cellInterpolant g a b t`. -/
 theorem cellInterpolant_eq_convex (g : ℝ → ℝ) (a b t : ℝ) :
     cellInterpolant g a b t = (1 - (t - a) / (b - a)) * g a + ((t - a) / (b - a)) * g b :=
   AffineMap.lineMap_apply_ring (g a) (g b) ((t - a) / (b - a))
+
 /-- Evaluating `cellInterpolant g a b` at the left endpoint `a` returns `g a`. -/
 @[simp, grind =]
 theorem cellInterpolant_left (g : ℝ → ℝ) (a b : ℝ) : cellInterpolant g a b a = g a := by
   rw [cellInterpolant_def, sub_self, zero_div, AffineMap.lineMap_apply_zero]
+
 /-- Evaluating `cellInterpolant g a b` at the right endpoint `b` returns `g b` when `a ≠ b`. -/
 theorem cellInterpolant_right_of_ne (g : ℝ → ℝ) {a b : ℝ} (hab : a ≠ b) :
     cellInterpolant g a b b = g b := by
   rw [cellInterpolant_def, div_self (sub_ne_zero.mpr hab.symm), AffineMap.lineMap_apply_one]
+
 /-- Evaluating `cellInterpolant g a b` at the right endpoint `b` returns `g b` when `a < b`. -/
 @[simp, grind =]
 theorem cellInterpolant_right (g : ℝ → ℝ) {a b : ℝ} (hab : a < b) :
     cellInterpolant g a b b = g b := cellInterpolant_right_of_ne g hab.ne
+
 /-- On a degenerate interval `[a, a]`, `cellInterpolant g a a` is constantly `g a`. -/
 @[simp, grind =]
 theorem cellInterpolant_self (g : ℝ → ℝ) (a t : ℝ) : cellInterpolant g a a t = g a := by
   rw [cellInterpolant_def, sub_self, div_zero, AffineMap.lineMap_apply_zero]
+
 /-- `cellInterpolant` preserves constant functions identically. -/
 @[simp]
 theorem cellInterpolant_const (c a b t : ℝ) : cellInterpolant (fun _ ↦ c) a b t = c := by
   rw [cellInterpolant_def, AffineMap.lineMap_same_apply]
+
 /-- Congruence of `cellInterpolant` in endpoint function values `g a` and `g b`. -/
 theorem cellInterpolant_congr {g₁ g₂ : ℝ → ℝ} {a b : ℝ}
     (ha : g₁ a = g₂ a) (hb : g₁ b = g₂ b) (t : ℝ) :
     cellInterpolant g₁ a b t = cellInterpolant g₂ a b t := by
   simp only [cellInterpolant_def, ha, hb]
+
 /-- Convex-combination formula along `AffineMap.lineMap a b θ` when `a < b`. -/
 theorem cellInterpolant_lineMap (g : ℝ → ℝ) {a b : ℝ} (hab : a < b) (θ : ℝ) :
     cellInterpolant g a b (AffineMap.lineMap a b θ) = (1 - θ) * g a + θ * g b := by
   rw [cellInterpolant_eq_convex, AffineMap.lineMap_apply_ring', add_sub_cancel_right,
     mul_div_cancel_right₀ _ (sub_ne_zero.mpr hab.ne')]
+
 /-- Convex-combination formula at `(1 - θ) * a + θ * b` when `a < b`. -/
 theorem cellInterpolant_convexCombo (g : ℝ → ℝ) {a b : ℝ} (hab : a < b) (θ : ℝ) :
     cellInterpolant g a b ((1 - θ) * a + θ * b) = (1 - θ) * g a + θ * g b := by
   simpa only [AffineMap.lineMap_apply_ring] using cellInterpolant_lineMap g hab θ
+
 /-- General affine-combination formula: whenever `lam₀ + lam₁ = 1` and `t = lam₀ * a + lam₁ * b`,
 `cellInterpolant g a b t = lam₀ * g a + lam₁ * g b` (including when `a = b`). -/
 theorem cellInterpolant_of_affineCombo (g : ℝ → ℝ) {a b lam₀ lam₁ t : ℝ}
@@ -111,12 +122,14 @@ theorem cellInterpolant_of_affineCombo (g : ℝ → ℝ) {a b lam₀ lam₁ t : 
           _ = lam₁ * (b - a) := by ring
       rw [hnum, mul_div_cancel_right₀ _ (sub_ne_zero.mpr hab.symm)]
     rw [cellInterpolant_eq_convex, hratio, show lam₀ = 1 - lam₁ by linarith]
+
 /-- `cellInterpolant g a b` is globally continuous on `ℝ`. -/
 theorem continuous_cellInterpolant (g : ℝ → ℝ) (a b : ℝ) : Continuous (cellInterpolant g a b) := by
   have hfun : cellInterpolant g a b =
       fun t ↦ (1 - (t - a) / (b - a)) * g a + ((t - a) / (b - a)) * g b :=
     funext (cellInterpolant_eq_convex g a b)
   rw [hfun]; fun_prop
+
 /-- For any `t ∈ Set.Icc a b`, `cellInterpolant g a b t` lies in
 `[min (g a) (g b), max (g a) (g b)]`. -/
 theorem cellInterpolant_mem_Icc_min_max (g : ℝ → ℝ) {a b t : ℝ} (ht : t ∈ Set.Icc a b) :
@@ -130,6 +143,7 @@ theorem cellInterpolant_mem_Icc_min_max (g : ℝ → ℝ) {a b t : ℝ} (ht : t 
     rw [cellInterpolant_eq_convex]
     exact ⟨by nlinarith [min_le_left (g a) (g b), min_le_right (g a) (g b)],
       by nlinarith [le_max_left (g a) (g b), le_max_right (g a) (g b)]⟩
+
 /-- Bridge to `IntervalSubdivision.piecewiseLinear`: on any closed cell `[P.pts k.castSucc,
 P.pts k.succ]`, `P.piecewiseLinear g t` agrees with `cellInterpolant`. -/
 theorem piecewiseLinear_eq_cellInterpolant {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ → ℝ)
@@ -146,23 +160,29 @@ section EnvelopeErrors
 /-- Uniform cell underestimator error `sup_{t ∈ [a, b]} (g t - cellInterpolant g a b t)`. -/
 noncomputable def underestimatorErr (g : ℝ → ℝ) (a b : ℝ) : ℝ :=
   sSup ((fun t ↦ g t - cellInterpolant g a b t) '' Set.Icc a b)
+
 /-- Uniform cell overestimator error `sup_{t ∈ [a, b]} (cellInterpolant g a b t - g t)`. -/
 noncomputable def overestimatorErr (g : ℝ → ℝ) (a b : ℝ) : ℝ :=
   sSup ((fun t ↦ cellInterpolant g a b t - g t) '' Set.Icc a b)
+
 /-- Definitional unfolding lemma for `underestimatorErr`. -/
 theorem underestimatorErr_def (g : ℝ → ℝ) (a b : ℝ) :
     underestimatorErr g a b = sSup ((fun t ↦ g t - cellInterpolant g a b t) '' Set.Icc a b) := rfl
+
 /-- Definitional unfolding lemma for `overestimatorErr`. -/
 theorem overestimatorErr_def (g : ℝ → ℝ) (a b : ℝ) :
     overestimatorErr g a b = sSup ((fun t ↦ cellInterpolant g a b t - g t) '' Set.Icc a b) := rfl
+
 /-- On a degenerate interval `[a, a]`, `underestimatorErr g a a` vanishes. -/
 @[simp, grind =]
 theorem underestimatorErr_self (g : ℝ → ℝ) (a : ℝ) : underestimatorErr g a a = 0 := by
   simp [underestimatorErr_def]
+
 /-- On a degenerate interval `[a, a]`, `overestimatorErr g a a` vanishes. -/
 @[simp, grind =]
 theorem overestimatorErr_self (g : ℝ → ℝ) (a : ℝ) : overestimatorErr g a a = 0 := by
   simp [overestimatorErr_def]
+
 private lemma sSup_const_zero_image {f : ℝ → ℝ} {a b : ℝ} (hf : ∀ t, f t = 0) :
     sSup (f '' Set.Icc a b) = 0 := by
   rcases le_or_gt a b with hab | hba
@@ -171,14 +191,17 @@ private lemma sSup_const_zero_image {f : ℝ → ℝ} {a b : ℝ} (hf : ∀ t, f
       exact ⟨fun ⟨_, _, hy⟩ ↦ hy.symm, fun hy ↦ ⟨a, ⟨le_rfl, hab⟩, hy.symm⟩⟩
     rw [himg, csSup_singleton]
   · rw [Set.Icc_eq_empty_of_lt hba, Set.image_empty, Real.sSup_empty]
+
 /-- Constant functions incur zero underestimator error on any interval `[a, b]`. -/
 @[simp]
 theorem underestimatorErr_const (c a b : ℝ) : underestimatorErr (fun _ ↦ c) a b = 0 :=
   sSup_const_zero_image fun t ↦ by rw [cellInterpolant_const, sub_self]
+
 /-- Constant functions incur zero overestimator error on any interval `[a, b]`. -/
 @[simp]
 theorem overestimatorErr_const (c a b : ℝ) : overestimatorErr (fun _ ↦ c) a b = 0 :=
   sSup_const_zero_image fun t ↦ by rw [cellInterpolant_const, sub_self]
+
 private lemma sSup_err_congr {g₁ g₂ : ℝ → ℝ} {a b : ℝ} (h : Set.EqOn g₁ g₂ (Set.Icc a b))
     (s : ℝ) : sSup ((fun t ↦ s * (g₁ t - cellInterpolant g₁ a b t)) '' Set.Icc a b) =
       sSup ((fun t ↦ s * (g₂ t - cellInterpolant g₂ a b t)) '' Set.Icc a b) := by
@@ -186,44 +209,53 @@ private lemma sSup_err_congr {g₁ g₂ : ℝ → ℝ} {a b : ℝ} (h : Set.EqOn
   · congr 1; exact Set.image_congr fun t ht ↦ by
       rw [h ht, cellInterpolant_congr (h ⟨le_rfl, hab⟩) (h ⟨hab, le_rfl⟩) t]
   · simp [Set.Icc_eq_empty_of_lt hba]
+
 /-- Congruence of `underestimatorErr` under functions agreeing on `Set.Icc a b`. -/
 theorem underestimatorErr_congr {g₁ g₂ : ℝ → ℝ} {a b : ℝ} (h : Set.EqOn g₁ g₂ (Set.Icc a b)) :
     underestimatorErr g₁ a b = underestimatorErr g₂ a b := by
   simpa only [underestimatorErr_def, one_mul] using sSup_err_congr h 1
+
 /-- Congruence of `overestimatorErr` under functions agreeing on `Set.Icc a b`. -/
 theorem overestimatorErr_congr {g₁ g₂ : ℝ → ℝ} {a b : ℝ} (h : Set.EqOn g₁ g₂ (Set.Icc a b)) :
     overestimatorErr g₁ a b = overestimatorErr g₂ a b := by
   simpa only [overestimatorErr_def, neg_one_mul, neg_sub] using sSup_err_congr h (-1)
+
 private lemma bddAbove_sub_cellInterpolant {g : ℝ → ℝ} {a b : ℝ}
     (hg : ContinuousOn g (Set.Icc a b)) :
     BddAbove ((fun t ↦ g t - cellInterpolant g a b t) '' Set.Icc a b) :=
   isCompact_Icc.bddAbove_image (hg.sub (continuous_cellInterpolant g a b).continuousOn)
+
 private lemma bddAbove_cellInterpolant_sub {g : ℝ → ℝ} {a b : ℝ}
     (hg : ContinuousOn g (Set.Icc a b)) :
     BddAbove ((fun t ↦ cellInterpolant g a b t - g t) '' Set.Icc a b) :=
   isCompact_Icc.bddAbove_image ((continuous_cellInterpolant g a b).continuousOn.sub hg)
+
 /-- For `a ≤ b` and continuous `g` on `[a, b]`, `underestimatorErr g a b` is nonnegative. -/
 theorem underestimatorErr_nonneg {g : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hg : ContinuousOn g (Set.Icc a b)) : 0 ≤ underestimatorErr g a b :=
   le_csSup (bddAbove_sub_cellInterpolant hg)
     ⟨a, ⟨le_rfl, hab⟩, by dsimp only; rw [cellInterpolant_left, sub_self]⟩
+
 /-- For `a ≤ b` and continuous `g` on `[a, b]`, `overestimatorErr g a b` is nonnegative. -/
 theorem overestimatorErr_nonneg {g : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hg : ContinuousOn g (Set.Icc a b)) : 0 ≤ overestimatorErr g a b :=
   le_csSup (bddAbove_cellInterpolant_sub hg)
     ⟨a, ⟨le_rfl, hab⟩, by dsimp only; rw [cellInterpolant_left, sub_self]⟩
+
 /-- Pointwise underestimator bound: `g t - cellInterpolant g a b t ≤ underestimatorErr g a b` for
 every `t ∈ Set.Icc a b` when `g` is continuous on `[a, b]`. -/
 theorem sub_cellInterpolant_le_underestimatorErr {g : ℝ → ℝ} {a b t : ℝ}
     (hg : ContinuousOn g (Set.Icc a b)) (ht : t ∈ Set.Icc a b) :
     g t - cellInterpolant g a b t ≤ underestimatorErr g a b :=
   le_csSup (bddAbove_sub_cellInterpolant hg) (Set.mem_image_of_mem _ ht)
+
 /-- Pointwise overestimator bound: `cellInterpolant g a b t - g t ≤ overestimatorErr g a b` for
 every `t ∈ Set.Icc a b` when `g` is continuous on `[a, b]`. -/
 theorem cellInterpolant_sub_le_overestimatorErr {g : ℝ → ℝ} {a b t : ℝ}
     (hg : ContinuousOn g (Set.Icc a b)) (ht : t ∈ Set.Icc a b) :
     cellInterpolant g a b t - g t ≤ overestimatorErr g a b :=
   le_csSup (bddAbove_cellInterpolant_sub hg) (Set.mem_image_of_mem _ ht)
+
 /-- Characterization of `underestimatorErr g a b ≤ c` for `a ≤ b` and `g` continuous on `[a, b]`.
 -/
 theorem underestimatorErr_le_iff {g : ℝ → ℝ} {a b c : ℝ}
@@ -232,6 +264,7 @@ theorem underestimatorErr_le_iff {g : ℝ → ℝ} {a b c : ℝ}
   ⟨fun h t ht ↦ (sub_cellInterpolant_le_underestimatorErr hg ht).trans h, fun h ↦
     csSup_le ⟨g a - cellInterpolant g a b a, a, ⟨le_rfl, hab⟩, rfl⟩
       (by rintro _ ⟨t, ht, rfl⟩; exact h t ht)⟩
+
 /-- Characterization of `overestimatorErr g a b ≤ c` for `a ≤ b` and `g` continuous on `[a, b]`.
 -/
 theorem overestimatorErr_le_iff {g : ℝ → ℝ} {a b c : ℝ}
@@ -240,6 +273,7 @@ theorem overestimatorErr_le_iff {g : ℝ → ℝ} {a b c : ℝ}
   ⟨fun h t ht ↦ (cellInterpolant_sub_le_overestimatorErr hg ht).trans h, fun h ↦
     csSup_le ⟨cellInterpolant g a b a - g a, a, ⟨le_rfl, hab⟩, rfl⟩
       (by rintro _ ⟨t, ht, rfl⟩; exact h t ht)⟩
+
 /-- Compactness attainment: when `a ≤ b` and `g` is continuous on `[a, b]`, `underestimatorErr`
 is attained at some `t ∈ Set.Icc a b`. -/
 theorem exists_mem_Icc_eq_underestimatorErr {g : ℝ → ℝ} {a b : ℝ}
@@ -248,6 +282,7 @@ theorem exists_mem_Icc_eq_underestimatorErr {g : ℝ → ℝ} {a b : ℝ}
   obtain ⟨t, ht, hsup, _⟩ := isCompact_Icc.exists_sSup_image_eq_and_ge ⟨a, le_rfl, hab⟩
     (hg.sub (continuous_cellInterpolant g a b).continuousOn)
   exact ⟨t, ht, hsup.symm⟩
+
 /-- Compactness attainment: when `a ≤ b` and `g` is continuous on `[a, b]`, `overestimatorErr`
 is attained at some `t ∈ Set.Icc a b`. -/
 theorem exists_mem_Icc_eq_overestimatorErr {g : ℝ → ℝ} {a b : ℝ}
@@ -256,6 +291,7 @@ theorem exists_mem_Icc_eq_overestimatorErr {g : ℝ → ℝ} {a b : ℝ}
   obtain ⟨t, ht, hsup, _⟩ := isCompact_Icc.exists_sSup_image_eq_and_ge ⟨a, le_rfl, hab⟩
     ((continuous_cellInterpolant g a b).continuousOn.sub hg)
   exact ⟨t, ht, hsup.symm⟩
+
 /-- Pointwise oscillation bound on `[a, b]`: if `|g s - g u| ≤ δ` for all `s, u ∈ Set.Icc a b`,
 then `|g t - cellInterpolant g a b t| ≤ δ` for every `t ∈ Set.Icc a b`. -/
 theorem abs_sub_cellInterpolant_le_of_oscillation {g : ℝ → ℝ} {a b δ t : ℝ}
@@ -278,6 +314,7 @@ theorem abs_sub_cellInterpolant_le_of_oscillation {g : ℝ → ℝ} {a b δ t : 
           rw [abs_mul, abs_mul, abs_of_nonneg h1θ0, abs_of_nonneg hθ0])
       _ ≤ (1 - θ) * δ + θ * δ := by nlinarith [hosc t ht a ha, hosc t ht b hb]
       _ = δ := by ring
+
 /-- Oscillation bound on `underestimatorErr`: if `0 ≤ δ` and `|g s - g u| ≤ δ` for all
 `s, u ∈ Set.Icc a b`, then `underestimatorErr g a b ≤ δ`. -/
 theorem underestimatorErr_le_of_oscillation {g : ℝ → ℝ} {a b δ : ℝ} (hδ : 0 ≤ δ)
@@ -288,6 +325,7 @@ theorem underestimatorErr_le_of_oscillation {g : ℝ → ℝ} {a b δ : ℝ} (h�
       (by rintro _ ⟨t, ht, rfl⟩
           exact (le_abs_self _).trans (abs_sub_cellInterpolant_le_of_oscillation hosc ht))
   · rw [Set.Icc_eq_empty_of_lt hba, Set.image_empty, Real.sSup_empty]; exact hδ
+
 /-- Oscillation bound on `overestimatorErr`: if `0 ≤ δ` and `|g s - g u| ≤ δ` for all
 `s, u ∈ Set.Icc a b`, then `overestimatorErr g a b ≤ δ`. -/
 theorem overestimatorErr_le_of_oscillation {g : ℝ → ℝ} {a b δ : ℝ} (hδ : 0 ≤ δ)
@@ -323,6 +361,7 @@ def SatisfiesPwlEnvelopeMILP {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ 
   (d_pw = ∑ j : Fin (P.n + 1), lam j * g (P.pts j) + e) ∧
   (- ∑ k : Fin P.n, overestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k ≤ e) ∧
   (e ≤ ∑ k : Fin P.n, underestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k)
+
 /-- Definitional unfolding lemma for `SatisfiesPwlEnvelopeMILP`. -/
 theorem satisfiesPwlEnvelopeMILP_def {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ → ℝ)
     (z : Fin P.n → ℝ) (lam : Fin (P.n + 1) → ℝ) (t d_pw e : ℝ) :
@@ -335,6 +374,7 @@ theorem satisfiesPwlEnvelopeMILP_def {a b : ℝ} (P : IntervalSubdivision a b) (
       (d_pw = ∑ j : Fin (P.n + 1), lam j * g (P.pts j) + e) ∧
       (- ∑ k : Fin P.n, overestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k ≤ e) ∧
       (e ≤ ∑ k : Fin P.n, underestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k)) := rfl
+
 @[simp, grind =]
 theorem satisfiesPwlEnvelopeMILP_iff {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ → ℝ)
     (z : Fin P.n → ℝ) (lam : Fin (P.n + 1) → ℝ) (t d_pw e : ℝ) :
@@ -348,6 +388,7 @@ theorem satisfiesPwlEnvelopeMILP_iff {a b : ℝ} (P : IntervalSubdivision a b) (
       (- ∑ k : Fin P.n, overestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k ≤ e) ∧
       (e ≤ ∑ k : Fin P.n, underestimatorErr g (P.pts k.castSucc) (P.pts k.succ) * z k) :=
   Iff.rfl
+
 /-- Equivalence between the unified dependent-`if` SOS2 adjacency inequalities and the explicit
 three-case endpoint/interior inequalities (`j = 0`, `0 < j < P.n`, and `j = Fin.last P.n`). -/
 theorem satisfiesPwlEnvelopeMILP_adjacency_iff {a b : ℝ} (P : IntervalSubdivision a b)
@@ -374,6 +415,7 @@ theorem satisfiesPwlEnvelopeMILP_adjacency_iff {a b : ℝ} (P : IntervalSubdivis
         simpa only [Fin.val_last, P.hn, ↓reduceDIte, lt_self_iff_false, add_zero] using hlast
     · have hj0 : j = 0 := Fin.ext (by rw [Fin.val_zero]; omega)
       subst hj0; simpa only [Fin.val_zero, lt_self_iff_false, ↓reduceDIte, P.hn, zero_add] using h0
+
 /-- Three-case characterization of `SatisfiesPwlEnvelopeMILP`, splitting the adjacency constraint
 into `j = 0`, `0 < j < P.n`, and `j = Fin.last P.n`. -/
 theorem satisfiesPwlEnvelopeMILP_iff_threeCase {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ → ℝ)
@@ -435,12 +477,14 @@ private lemma adjacency_rhs_eq_ite {n : ℕ} {z : Fin n → ℝ} {k₀ : Fin n}
     · exfalso; apply h2; rw [hjc, Fin.val_castSucc]; exact k₀.isLt
     · rfl
   rw [hleft, hright]
+
 private lemma sum_mul_eq_single_of_eq_zero {ι : Type*} [Fintype ι] {z : ι → ℝ} (w : ι → ℝ)
     {k₀ : ι} (hk₀ : z k₀ = 1) (hz0 : ∀ k : ι, k ≠ k₀ → z k = 0) : ∑ k : ι, w k * z k = w k₀ := by
   classical
   calc ∑ k : ι, w k * z k = w k₀ * z k₀ := Finset.sum_eq_single k₀
         (fun k _ hne ↦ by rw [hz0 k hne, mul_zero]) (fun h ↦ absurd (Finset.mem_univ k₀) h)
     _ = w k₀ := by rw [hk₀, mul_one]
+
 private lemma sum_lam_mul_eq_add_of_support {n : ℕ} {lam : Fin (n + 1) → ℝ} (f : Fin (n + 1) → ℝ)
     {k₀ : Fin n} (hzero : ∀ j : Fin (n + 1), j ≠ k₀.castSucc → j ≠ k₀.succ → lam j = 0) :
     ∑ j : Fin (n + 1), lam j * f j =
@@ -493,6 +537,7 @@ theorem existsUnique_activeCell_of_satisfiesPwlEnvelopeMILP
     exact (cellInterpolant_of_affineCombo g hlamPairSum htPair).symm
   exact ⟨k₀, ⟨hk₀, hz0, hlamPairSum, hlamZero, htIcc, hinterp⟩,
     fun k₁ ⟨hk₁, hz1⟩ ↦ hk₀uniq k₁ ⟨hk₁, hz1.1⟩⟩
+
 /-- Any input `t` encoded by `SatisfiesPwlEnvelopeMILP P g z lam t d_pw e` lies in `Set.Icc a b`.
 -/
 theorem SatisfiesPwlEnvelopeMILP.mem_Icc
@@ -502,6 +547,7 @@ theorem SatisfiesPwlEnvelopeMILP.mem_Icc
   obtain ⟨k₀, ⟨_, _, _, _, htIcc, _⟩, _⟩ := existsUnique_activeCell_of_satisfiesPwlEnvelopeMILP h
   exact ⟨(P.pts_mem_Icc k₀.castSucc).1.trans htIcc.1,
     htIcc.2.trans (P.pts_mem_Icc k₀.succ).2⟩
+
 /-- Given the active cell `k₀` (`z k₀ = 1`) of a feasible MILP tuple, `d_pw` equals the cell
 affine interpolant shifted by `e`, and `e` lies between `-overestimatorErr` and
 `underestimatorErr` on cell `k₀`. -/
@@ -519,6 +565,7 @@ theorem SatisfiesPwlEnvelopeMILP.d_pw_eq_and_err_bounds_of_active
   subst hk_eq; rcases h with ⟨_, _, _, _, _, _, hdpw, hlo, hhi⟩
   rw [sum_mul_eq_single_of_eq_zero _ hk₁ hz1] at hlo hhi
   exact ⟨hsum, htIcc, by rw [hdpw, hinterp], hlo, hhi⟩
+
 /-- Pointwise envelope error bound: when `g` is continuous on `[a, b]` and
 `SatisfiesPwlEnvelopeMILP P g z lam t d_pw e` holds with active cell `k₀` (`z k₀ = 1`),
 `|g t - d_pw| ≤ underestimatorErr g (P.pts k₀.castSucc) (P.pts k₀.succ) +
@@ -536,6 +583,7 @@ theorem abs_sub_le_of_satisfiesPwlEnvelopeMILP
   have hu := sub_cellInterpolant_le_underestimatorErr hgcell htIcc
   have ho := cellInterpolant_sub_le_overestimatorErr hgcell htIcc
   rw [hdpw, abs_le]; exact ⟨by linarith, by linarith⟩
+
 /-- Unique-cell version of `abs_sub_le_of_satisfiesPwlEnvelopeMILP`. -/
 theorem existsUnique_activeCell_abs_sub_le_of_satisfiesPwlEnvelopeMILP
     {a b : ℝ} {P : IntervalSubdivision a b} {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Icc a b))
@@ -547,6 +595,7 @@ theorem existsUnique_activeCell_abs_sub_le_of_satisfiesPwlEnvelopeMILP
   obtain ⟨k₀, ⟨hk₀, hz0, _⟩, _⟩ := existsUnique_activeCell_of_satisfiesPwlEnvelopeMILP h
   refine ⟨k₀, ⟨hk₀, abs_sub_le_of_satisfiesPwlEnvelopeMILP hg h hk₀⟩, fun k₁ ⟨hk₁, _⟩ ↦ ?_⟩
   by_contra hne; have := hz0 k₁ hne; linarith
+
 private lemma satisfiesPwlEnvelopeMILP_of_cellCombo
     {a b : ℝ} (P : IntervalSubdivision a b) (g : ℝ → ℝ) (k : Fin P.n)
     {θ e : ℝ} (hθ : θ ∈ Set.Icc 0 1)
@@ -703,17 +752,21 @@ variable {N : ℕ} {Aux : Type*} (a b : Fin N → ℝ) (D : Fin N → ℝ → �
 subject to coupled constraints `C` on `(t, fun i ↦ D i (t i), aux)`. -/
 def IsMinlpFeasible (t : Fin N → ℝ) (aux : Aux) : Prop :=
   (∀ i : Fin N, t i ∈ Set.Icc (a i) (b i)) ∧ (t, (fun i ↦ D i (t i)), aux) ∈ C
+
 /-- Definitional unfolding lemma for `IsMinlpFeasible`. -/
 theorem isMinlpFeasible_def (t : Fin N → ℝ) (aux : Aux) : IsMinlpFeasible a b D C t aux =
     ((∀ i : Fin N, t i ∈ Set.Icc (a i) (b i)) ∧ (t, (fun i ↦ D i (t i)), aux) ∈ C) := rfl
+
 @[simp, grind =]
 theorem isMinlpFeasible_iff (t : Fin N → ℝ) (aux : Aux) : IsMinlpFeasible a b D C t aux ↔
     (∀ i : Fin N, t i ∈ Set.Icc (a i) (b i)) ∧ (t, (fun i ↦ D i (t i)), aux) ∈ C := Iff.rfl
+
 /-- Set of achievable exact MINLP objective values `pwlLinearObj c_t c_d` over `IsMinlpFeasible`.
 -/
 def minlpObjSet (c_t c_d : Fin N → ℝ) : Set ℝ :=
   {v : ℝ | ∃ (t : Fin N → ℝ) (aux : Aux),
     IsMinlpFeasible a b D C t aux ∧ v = pwlLinearObj c_t c_d t (fun i ↦ D i (t i))}
+
 /-- Definitional unfolding lemma for `minlpObjSet`. -/
 theorem minlpObjSet_def (c_t c_d : Fin N → ℝ) :
     minlpObjSet a b D C c_t c_d = {v : ℝ | ∃ (t : Fin N → ℝ) (aux : Aux),
@@ -731,18 +784,21 @@ def IsMilpPwlRelaxFeasible (t d_pw : Fin N → ℝ) (aux : Aux)
     (e : Fin N → ℝ) : Prop :=
   (∀ i : Fin N, SatisfiesPwlEnvelopeMILP (P i) (D i) (z i) (lam i) (t i) (d_pw i) (e i)) ∧
     (t, d_pw, aux) ∈ C
+
 /-- Definitional unfolding lemma for `IsMilpPwlRelaxFeasible`. -/
 theorem isMilpPwlRelaxFeasible_def (t d_pw : Fin N → ℝ) (aux : Aux)
     (z : ∀ i : Fin N, Fin (P i).n → ℝ) (lam : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e : Fin N → ℝ) :
     IsMilpPwlRelaxFeasible P D C t d_pw aux z lam e = ((∀ i : Fin N,
       SatisfiesPwlEnvelopeMILP (P i) (D i) (z i) (lam i) (t i) (d_pw i) (e i)) ∧
       (t, d_pw, aux) ∈ C) := rfl
+
 @[simp, grind =]
 theorem isMilpPwlRelaxFeasible_iff (t d_pw : Fin N → ℝ) (aux : Aux)
     (z : ∀ i : Fin N, Fin (P i).n → ℝ) (lam : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e : Fin N → ℝ) :
     IsMilpPwlRelaxFeasible P D C t d_pw aux z lam e ↔ ((∀ i : Fin N,
       SatisfiesPwlEnvelopeMILP (P i) (D i) (z i) (lam i) (t i) (d_pw i) (e i)) ∧
       (t, d_pw, aux) ∈ C) := Iff.rfl
+
 /-- Global optimality of `(tStar, dStar, auxStar, zStar, lamStar, eStar)` for the piecewise-linear
 MILP relaxation with linear objective `pwlLinearObj c_t c_d`. -/
 def IsOptimalMilpPwlRelax (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N → ℝ) (auxStar : Aux)
@@ -753,6 +809,7 @@ def IsOptimalMilpPwlRelax (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N → ℝ
       (lam' : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e' : Fin N → ℝ),
       IsMilpPwlRelaxFeasible P D C t' d' aux' z' lam' e' →
         pwlLinearObj c_t c_d tStar dStar ≤ pwlLinearObj c_t c_d t' d'
+
 /-- Definitional unfolding lemma for `IsOptimalMilpPwlRelax`. -/
 theorem isOptimalMilpPwlRelax_def (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N → ℝ) (auxStar : Aux)
     (zStar : ∀ i : Fin N, Fin (P i).n → ℝ) (lamStar : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ)
@@ -763,6 +820,7 @@ theorem isOptimalMilpPwlRelax_def (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N
           (lam' : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e' : Fin N → ℝ),
           IsMilpPwlRelaxFeasible P D C t' d' aux' z' lam' e' →
             pwlLinearObj c_t c_d tStar dStar ≤ pwlLinearObj c_t c_d t' d') := rfl
+
 @[simp, grind =]
 theorem isOptimalMilpPwlRelax_iff (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N → ℝ) (auxStar : Aux)
     (zStar : ∀ i : Fin N, Fin (P i).n → ℝ) (lamStar : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ)
@@ -773,12 +831,14 @@ theorem isOptimalMilpPwlRelax_iff (c_t c_d : Fin N → ℝ) (tStar dStar : Fin N
           (lam' : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e' : Fin N → ℝ),
           IsMilpPwlRelaxFeasible P D C t' d' aux' z' lam' e' →
             pwlLinearObj c_t c_d tStar dStar ≤ pwlLinearObj c_t c_d t' d' := Iff.rfl
+
 /-- Set of achievable MILP relaxation objective values `pwlLinearObj c_t c_d` over
 `IsMilpPwlRelaxFeasible`. -/
 def milpPwlObjSet (c_t c_d : Fin N → ℝ) : Set ℝ :=
   {v : ℝ | ∃ (t d_pw : Fin N → ℝ) (aux : Aux) (z : ∀ i : Fin N, Fin (P i).n → ℝ)
     (lam : ∀ i : Fin N, Fin ((P i).n + 1) → ℝ) (e : Fin N → ℝ),
     IsMilpPwlRelaxFeasible P D C t d_pw aux z lam e ∧ v = pwlLinearObj c_t c_d t d_pw}
+
 /-- Definitional unfolding lemma for `milpPwlObjSet`. -/
 theorem milpPwlObjSet_def (c_t c_d : Fin N → ℝ) : milpPwlObjSet P D C c_t c_d =
     {v : ℝ | ∃ (t d_pw : Fin N → ℝ) (aux : Aux) (z : ∀ i : Fin N, Fin (P i).n → ℝ)
@@ -831,6 +891,7 @@ theorem exists_isMilpPwlRelaxFeasible_of_isMinlpFeasible
     fun i ↦ exists_satisfiesPwlEnvelopeMILP_exact (P i) (hD i) (hfeas.1 i)
   choose z h1 using hcoord; choose lam h2 using h1; choose e h3 using h2
   exact ⟨fun i ↦ D i (t i), z, lam, e, ⟨h3, hfeas.2⟩, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Every achievable MINLP objective value is also an achievable MILP relaxation objective value.
 -/
 theorem minlpObjSet_subset_milpPwlObjSet
@@ -841,6 +902,7 @@ theorem minlpObjSet_subset_milpPwlObjSet
   obtain ⟨d_pw, z, lam, e, hmilp, _, hobj⟩ :=
     exists_isMilpPwlRelaxFeasible_of_isMinlpFeasible (P := P) hD hfeas
   exact ⟨t, d_pw, aux, z, lam, e, hmilp, (hobj c_t c_d).symm⟩
+
 /-- Pointwise relaxation lower bound: any optimal solution `(tStar, dStar, ...)` of the MILP
 relaxation (`IsOptimalMilpPwlRelax`) lower-bounds the objective of every MINLP-feasible
 `(t, aux)`. -/
@@ -855,6 +917,7 @@ theorem milpPwlRelax_obj_le_minlp_obj
   obtain ⟨d_pw, z, lam, e, hmilp, _, hobj⟩ :=
     exists_isMilpPwlRelaxFeasible_of_isMinlpFeasible (P := P) hD hfeas
   exact (hOpt.2 t d_pw aux z lam e hmilp).trans_eq (hobj c_t c_d)
+
 /-- Infimal relaxation lower bound against any feasible MINLP point: when `milpPwlObjSet` is
 bounded below, `sInf (milpPwlObjSet P D C c_t c_d)` lower-bounds every MINLP-feasible objective.
 -/
@@ -864,6 +927,7 @@ theorem sInf_milpPwlObjSet_le_minlp_obj
     {t : Fin N → ℝ} {aux : Aux} (hfeas : IsMinlpFeasible a b D C t aux) :
     sInf (milpPwlObjSet P D C c_t c_d) ≤ pwlLinearObj c_t c_d t (fun i ↦ D i (t i)) :=
   csInf_le hBdd (minlpObjSet_subset_milpPwlObjSet (P := P) hD C c_t c_d ⟨t, aux, hfeas, rfl⟩)
+
 /-- Optimal-value relaxation soundness: whenever the MINLP feasible set is nonempty and the MILP
 relaxation objective set is bounded below, `sInf (milpPwlObjSet P D C c_t c_d) ≤
 sInf (minlpObjSet a b D C c_t c_d)`. -/
@@ -873,6 +937,7 @@ theorem sInf_milpPwlObjSet_le_sInf_minlpObjSet
     (hBdd : BddBelow (milpPwlObjSet P D C c_t c_d)) :
     sInf (milpPwlObjSet P D C c_t c_d) ≤ sInf (minlpObjSet a b D C c_t c_d) :=
   csInf_le_csInf hBdd hNe (minlpObjSet_subset_milpPwlObjSet (P := P) hD C c_t c_d)
+
 /-- Objective discrepancy bound for any MILP-feasible tuple `(t, d_pw, aux, z, lam, e)` with
 active cells `k i` (`z i (k i) = 1`). -/
 theorem abs_pwlLinearObj_sub_le_of_isMilpPwlRelaxFeasible
@@ -1029,8 +1094,10 @@ private lemma uniform_two_eq_mk :
 
 private lemma sum_z10_eq_one : ∑ k : Fin 2, (![1, 0] : Fin 2 → ℝ) k = 1 := by
   rw [Fin.sum_univ_two]; norm_num
+
 private lemma isBinary_z10 : ∀ k : Fin 2, IsBinary ((![1, 0] : Fin 2 → ℝ) k) := fun k ↦ by
   fin_cases k <;> simp [isBinary_iff]
+
 private lemma sum_mul_z10 (f : Fin 2 → ℝ) :
     ∑ k : Fin 2, f k * (![1, 0] : Fin 2 → ℝ) k = f 0 := by rw [Fin.sum_univ_two]; norm_num
 

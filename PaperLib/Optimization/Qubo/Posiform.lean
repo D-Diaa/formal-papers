@@ -72,7 +72,9 @@ def pair {u v : V} [DecidableEq V] (h : u ≠ v) : QuadIndex V :=
   ⟨{u, v}, by simp [Finset.card_pair h]⟩
 
 @[simp, grind =] lemma val_empty : (QuadIndex.empty : QuadIndex V).1 = ∅ := rfl
+
 @[simp, grind =] lemma val_single (v : V) : (QuadIndex.single v).1 = {v} := rfl
+
 @[simp, grind =] lemma val_pair {u v : V} [DecidableEq V] (h : u ≠ v) :
     (QuadIndex.pair h).1 = {u, v} := rfl
 
@@ -119,6 +121,7 @@ variable {V : Type*}
 at `x : V → ℝ`. -/
 def evalQuadForm [Fintype V] (c : QuadIndex V → ℝ) (x : V → ℝ) : ℝ :=
   ∑ S : QuadIndex V, c S * ∏ v ∈ S.1, x v
+
 lemma evalQuadForm_def [Fintype V] (c : QuadIndex V → ℝ) (x : V → ℝ) :
     evalQuadForm c x = ∑ S : QuadIndex V, c S * ∏ v ∈ S.1, x v := rfl
 
@@ -265,9 +268,11 @@ theorem evalQuadForm_eq_on_binary_iff [Fintype V] (c₁ c₂ : QuadIndex V → �
 def IsQuadMinSol [Fintype V] (c : QuadIndex V → ℝ) (x : V → ℝ) : Prop :=
   PaperLib.UnitCommitment.IsBinaryVec x ∧
     ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' → evalQuadForm c x ≤ evalQuadForm c x'
+
 lemma isQuadMinSol_def [Fintype V] (c : QuadIndex V → ℝ) (x : V → ℝ) :
     IsQuadMinSol c x = (PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' → evalQuadForm c x ≤ evalQuadForm c x') := rfl
+
 @[simp, grind =] lemma isQuadMinSol_iff [Fintype V] (c : QuadIndex V → ℝ) (x : V → ℝ) :
     IsQuadMinSol c x ↔ PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' → evalQuadForm c x ≤ evalQuadForm c x' := Iff.rfl
@@ -295,8 +300,10 @@ theorem exists_isQuadMinSol [Fintype V] (c : QuadIndex V → ℝ) : ∃ x, IsQua
 placing `c {u, v} / 2` in entries `(u, v)` and `(v, u)` for distinct `u ≠ v`. -/
 noncomputable def quadToMatrix [DecidableEq V] (c : QuadIndex V → ℝ) : Matrix V V ℝ :=
   Matrix.of fun u v ↦ if h : u = v then 0 else c (QuadIndex.pair h) / 2
+
 lemma quadToMatrix_def [DecidableEq V] (c : QuadIndex V → ℝ) :
     quadToMatrix c = Matrix.of fun u v ↦ if h : u = v then 0 else c (QuadIndex.pair h) / 2 := rfl
+
 @[simp, grind =] lemma quadToMatrix_apply [DecidableEq V] (c : QuadIndex V → ℝ) (u v : V) :
     quadToMatrix c u v = if h : u = v then 0 else c (QuadIndex.pair h) / 2 := rfl
 
@@ -398,9 +405,11 @@ if it extends to some global binary minimizer of `evalQuadForm c`. -/
 def IsPartiallyOptimal [Fintype V] (c : QuadIndex V → ℝ) (S : Finset V)
     (z : S → Bool) : Prop :=
   ∃ x, IsQuadMinSol c x ∧ ∀ v : S, x v.1 = if z v then 1 else 0
+
 lemma isPartiallyOptimal_def [Fintype V] (c : QuadIndex V → ℝ) (S : Finset V) (z : S → Bool) :
     IsPartiallyOptimal c S z =
       (∃ x, IsQuadMinSol c x ∧ ∀ v : S, x v.1 = if z v then 1 else 0) := rfl
+
 @[simp, grind =] lemma isPartiallyOptimal_iff [Fintype V]
     (c : QuadIndex V → ℝ) (S : Finset V) (z : S → Bool) :
     IsPartiallyOptimal c S z ↔
@@ -439,8 +448,10 @@ def pair [DecidableEq V] {u v : V} (h : u ≠ v) (a b : Bool) : PosiformTerm V :
     · rfl⟩
 
 @[simp, grind =] lemma val_empty : (PosiformTerm.empty : PosiformTerm V).1 = ∅ := rfl
+
 @[simp, grind =] lemma val_single (v : V) (b : Bool) :
     (PosiformTerm.single v b).1 = {(v, b)} := rfl
+
 @[simp, grind =] lemma val_pair [DecidableEq V] {u v : V} (h : u ≠ v) (a b : Bool) :
     (PosiformTerm.pair h a b).1 = {(u, a), (v, b)} := rfl
 
@@ -489,9 +500,12 @@ end PosiformTerm
 
 /-- Evaluate a literal `(v, true) ↦ x v` and `(v, false) ↦ 1 - x v`. -/
 def evalLiteral (x : V → ℝ) (p : V × Bool) : ℝ := if p.2 then x p.1 else 1 - x p.1
+
 lemma evalLiteral_def (x : V → ℝ) (p : V × Bool) :
     evalLiteral x p = if p.2 then x p.1 else 1 - x p.1 := rfl
+
 @[simp, grind =] lemma evalLiteral_true (x : V → ℝ) (v : V) : evalLiteral x (v, true) = x v := rfl
+
 @[simp, grind =] lemma evalLiteral_false (x : V → ℝ) (v : V) :
     evalLiteral x (v, false) = 1 - x v := rfl
 
@@ -513,6 +527,7 @@ private lemma evalLiteral_eq_zero_of_ne {x : V → ℝ} {v : V} {a b : Bool}
 noncomputable def evalPosiform [Fintype V] (β : PosiformTerm V → ℝ) (x : V → ℝ) : ℝ :=
   let _ := Classical.decEq V
   ∑ y : PosiformTerm V, β y * ∏ p ∈ y.1, evalLiteral x p
+
 lemma evalPosiform_def [Fintype V] [DecidableEq V] (β : PosiformTerm V → ℝ) (x : V → ℝ) :
     evalPosiform β x = ∑ y : PosiformTerm V, β y * ∏ p ∈ y.1, evalLiteral x p := by
   unfold evalPosiform
@@ -685,8 +700,10 @@ theorem evalPosiform_eq_split_pair [Fintype V] [DecidableEq V]
 `y ≠ ∅`). -/
 def IsPosiformNonneg (β : PosiformTerm V → ℝ) : Prop :=
   ∀ y : PosiformTerm V, y ≠ PosiformTerm.empty → 0 ≤ β y
+
 lemma isPosiformNonneg_def (β : PosiformTerm V → ℝ) :
     IsPosiformNonneg β = (∀ y : PosiformTerm V, y ≠ PosiformTerm.empty → 0 ≤ β y) := rfl
+
 @[simp, grind =] lemma isPosiformNonneg_iff (β : PosiformTerm V → ℝ) :
     IsPosiformNonneg β ↔
       ∀ y : PosiformTerm V, y ≠ PosiformTerm.empty → 0 ≤ β y := Iff.rfl
@@ -700,10 +717,12 @@ nonnegative non-constant coefficients and `evalPosiform β x = evalQuadForm c x`
 def IsPosiformRep [Fintype V] (c : QuadIndex V → ℝ) (β : PosiformTerm V → ℝ) : Prop :=
   IsPosiformNonneg β ∧
     ∀ x : V → ℝ, PaperLib.UnitCommitment.IsBinaryVec x → evalPosiform β x = evalQuadForm c x
+
 lemma isPosiformRep_def [Fintype V] (c : QuadIndex V → ℝ) (β : PosiformTerm V → ℝ) :
     IsPosiformRep c β = (IsPosiformNonneg β ∧
       ∀ x : V → ℝ, PaperLib.UnitCommitment.IsBinaryVec x →
         evalPosiform β x = evalQuadForm c x) := rfl
+
 @[simp, grind =] lemma isPosiformRep_iff [Fintype V] (c : QuadIndex V → ℝ)
     (β : PosiformTerm V → ℝ) :
     IsPosiformRep c β ↔ IsPosiformNonneg β ∧
@@ -726,6 +745,7 @@ noncomputable def termQuadCoeff (y : PosiformTerm V) (S : QuadIndex V) : ℝ :=
   let pos := (y.1.filter fun p ↦ p.2 = true).image Prod.fst
   let supp := y.1.image Prod.fst
   if pos ⊆ S.1 ∧ S.1 ⊆ supp then (-1 : ℝ) ^ (S.1.card - pos.card) else 0
+
 lemma termQuadCoeff_def [DecidableEq V] (y : PosiformTerm V) (S : QuadIndex V) :
     termQuadCoeff y S =
       if (y.1.filter fun p ↦ p.2 = true).image Prod.fst ⊆ S.1 ∧
@@ -841,6 +861,7 @@ unique multilinear quadratic coefficient vector `posiformToQuad β : QuadIndex V
 noncomputable def posiformToQuad [Fintype V] (β : PosiformTerm V → ℝ) : QuadIndex V → ℝ :=
   let _ := Classical.decEq V
   fun S ↦ ∑ y : PosiformTerm V, β y * termQuadCoeff y S
+
 lemma posiformToQuad_apply [Fintype V] [DecidableEq V]
     (β : PosiformTerm V → ℝ) (S : QuadIndex V) :
     posiformToQuad β S = ∑ y : PosiformTerm V, β y * termQuadCoeff y S := by
@@ -961,9 +982,11 @@ falsified by `z`. -/
 def IsAutarky (β : PosiformTerm V → ℝ) (S : Finset V) (z : S → Bool) : Prop :=
   ∀ y : PosiformTerm V, β y = 0 ∨ (∀ p ∈ y.1, p.1 ∉ S) ∨
     ∃ p ∈ y.1, ∃ hp : p.1 ∈ S, z ⟨p.1, hp⟩ ≠ p.2
+
 lemma isAutarky_def (β : PosiformTerm V → ℝ) (S : Finset V) (z : S → Bool) :
     IsAutarky β S z = (∀ y : PosiformTerm V, β y = 0 ∨ (∀ p ∈ y.1, p.1 ∉ S) ∨
       ∃ p ∈ y.1, ∃ hp : p.1 ∈ S, z ⟨p.1, hp⟩ ≠ p.2) := rfl
+
 @[simp, grind =] lemma isAutarky_iff (β : PosiformTerm V → ℝ) (S : Finset V) (z : S → Bool) :
     IsAutarky β S z ↔ ∀ y : PosiformTerm V, β y = 0 ∨ (∀ p ∈ y.1, p.1 ∉ S) ∨
       ∃ p ∈ y.1, ∃ hp : p.1 ∈ S, z ⟨p.1, hp⟩ ≠ p.2 := Iff.rfl
@@ -975,12 +998,15 @@ theorem isAutarky_empty (β : PosiformTerm V → ℝ) (z : (∅ : Finset V) → 
 /-- Override a real vector `x : V → ℝ` on `S` with the `{0, 1}` values of `z : S → Bool`. -/
 def extendAssign [DecidableEq V] (S : Finset V) (z : S → Bool) (x : V → ℝ) : V → ℝ :=
   fun v ↦ if hv : v ∈ S then (if z ⟨v, hv⟩ then 1 else 0) else x v
+
 lemma extendAssign_def [DecidableEq V] (S : Finset V) (z : S → Bool) (x : V → ℝ) :
     extendAssign S z x =
       fun v ↦ if hv : v ∈ S then (if z ⟨v, hv⟩ then 1 else 0) else x v := rfl
+
 @[simp] lemma extendAssign_of_mem [DecidableEq V] {S : Finset V} (z : S → Bool)
     (x : V → ℝ) {v : V} (hv : v ∈ S) :
     extendAssign S z x v = if z ⟨v, hv⟩ then 1 else 0 := by simp [extendAssign, hv]
+
 @[simp] lemma extendAssign_of_notMem [DecidableEq V] {S : Finset V} (z : S → Bool)
     (x : V → ℝ) {v : V} (hv : v ∉ S) :
     extendAssign S z x v = x v := by simp [extendAssign, hv]
@@ -1042,14 +1068,17 @@ def unionAssign [DecidableEq V] {S₁ S₂ : Finset V}
     (z₁ : S₁ → Bool) (z₂ : S₂ → Bool) : ↥(S₁ ∪ S₂) → Bool :=
   fun v ↦ if hv : v.1 ∈ S₁ then z₁ ⟨v.1, hv⟩
     else z₂ ⟨v.1, (Finset.mem_union.mp v.2).resolve_left hv⟩
+
 lemma unionAssign_def [DecidableEq V] {S₁ S₂ : Finset V}
     (z₁ : S₁ → Bool) (z₂ : S₂ → Bool) :
     unionAssign z₁ z₂ = fun v ↦ if hv : v.1 ∈ S₁ then z₁ ⟨v.1, hv⟩
       else z₂ ⟨v.1, (Finset.mem_union.mp v.2).resolve_left hv⟩ := rfl
+
 @[simp] lemma unionAssign_of_mem_left [DecidableEq V] {S₁ S₂ : Finset V}
     (z₁ : S₁ → Bool) (z₂ : S₂ → Bool) {v : V} (hv : v ∈ S₁) :
     unionAssign z₁ z₂ ⟨v, Finset.mem_union_left S₂ hv⟩ = z₁ ⟨v, hv⟩ := by
   simp [unionAssign, hv]
+
 @[simp] lemma unionAssign_of_notMem_left [DecidableEq V] {S₁ S₂ : Finset V}
     (z₁ : S₁ → Bool) (z₂ : S₂ → Bool) {v : V} (hv₁ : v ∉ S₁) (hv₂ : v ∈ S₂) :
     unionAssign z₁ z₂ ⟨v, Finset.mem_union_right S₁ hv₂⟩ = z₂ ⟨v, hv₂⟩ := by
@@ -1085,6 +1114,7 @@ noncomputable def maxAutarkyDomain [Fintype V] (β : PosiformTerm V → ℝ) : F
     ∃ S : Finset V, ∃ z : S → Bool, IsAutarky β S z ∧ v ∈ S
   Finset.univ.filter fun v : V ↦
     ∃ S : Finset V, ∃ z : S → Bool, IsAutarky β S z ∧ v ∈ S
+
 @[simp, grind =] theorem mem_maxAutarkyDomain_iff [Fintype V]
     (β : PosiformTerm V → ℝ) (v : V) :
     v ∈ maxAutarkyDomain β ↔
@@ -1135,6 +1165,7 @@ noncomputable def allPosiformAutarkyDomain [Fintype V] (c : QuadIndex V → ℝ)
   let _ := Classical.decPred fun v : V ↦
     ∃ β, IsPosiformRep c β ∧ v ∈ maxAutarkyDomain β
   Finset.univ.filter fun v : V ↦ ∃ β, IsPosiformRep c β ∧ v ∈ maxAutarkyDomain β
+
 @[simp, grind =] theorem mem_allPosiformAutarkyDomain_iff [Fintype V]
     (c : QuadIndex V → ℝ) (v : V) :
     v ∈ allPosiformAutarkyDomain c ↔
@@ -1150,6 +1181,7 @@ theorem maxAutarkyDomain_subset_allPosiformAutarkyDomain [Fintype V]
 /-- The roof-dual bound `r(c) = sup {β_∅ | β ∈ P_2(c)}` of a QUBO instance `c`. -/
 noncomputable def roofDualBound [Fintype V] (c : QuadIndex V → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ β, IsPosiformRep c β ∧ β PosiformTerm.empty = r}
+
 lemma roofDualBound_def [Fintype V] (c : QuadIndex V → ℝ) :
     roofDualBound c =
       sSup {r : ℝ | ∃ β, IsPosiformRep c β ∧ β PosiformTerm.empty = r} := rfl
@@ -1173,8 +1205,10 @@ theorem roofDualBound_le_of_isBinaryVec [Fintype V] (c : QuadIndex V → ℝ)
 `roofDualBound c`. -/
 def IsRoofDualOptimal [Fintype V] (c : QuadIndex V → ℝ) (β : PosiformTerm V → ℝ) : Prop :=
   IsPosiformRep c β ∧ β PosiformTerm.empty = roofDualBound c
+
 lemma isRoofDualOptimal_def [Fintype V] (c : QuadIndex V → ℝ) (β : PosiformTerm V → ℝ) :
     IsRoofDualOptimal c β = (IsPosiformRep c β ∧ β PosiformTerm.empty = roofDualBound c) := rfl
+
 @[simp, grind =] lemma isRoofDualOptimal_iff [Fintype V]
     (c : QuadIndex V → ℝ) (β : PosiformTerm V → ℝ) :
     IsRoofDualOptimal c β ↔

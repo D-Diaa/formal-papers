@@ -11,12 +11,27 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Uniform-in-`N` Weighted Discrete Heat Kernel Bounds and Narrow-Wedge Volterra Envelopes
+# Uniform-in-`N` Weighted Discrete Heat Kernel Bounds and Narrow-Wedge Volterra Helpers
 
-Uniform-in-`N` exponentially weighted `ℓ¹` and `ℓ²` bounds for the diffusively rescaled discrete
-heat kernel `p_{N^2 r}`, discrete narrow-wedge initial layer convergence and `L²` Volterra
-Gronwall envelope `Q_N(s) ≤ M_Q s^{-1/2}` (using `sq_add_three_le`), `init_trace` estimate, and
-continuum Gaussian second-moment envelope lifting via Volterra Gronwall.
+Uniform-in-`N` exponentially weighted pointwise, `ℓ¹`, and `ℓ²` bounds for the diffusively rescaled
+discrete heat kernel `p_{N^2 r}`, together with narrow-wedge `L²` Volterra helper estimates for
+the upgraded microscopic heat equation.
+
+## Main results
+
+* `rescaled_discreteHeatKernel_mul_exp_abs_le`: uniform-in-`N` pointwise exponentially weighted
+  bound for `N * p_{N^2 r}(w)`.
+* `tsum_discreteHeatKernel_mul_exp_abs_rescaled_le` and
+  `tsum_discreteHeatKernel_mul_neg_exp_abs_rescaled_le`: uniform-in-`N` `ℓ¹` bounds with positive
+  and negative exponential weights.
+* `tsum_discreteHeatKernel_sq_mul_exp_abs_rescaled_le` and
+  `tsum_discreteHeatKernel_sq_mul_neg_exp_abs_rescaled_le`: uniform-in-`N` `ℓ²` bounds with
+  positive and negative exponential weights.
+* `narrowWedge_Q_props`: helper properties for the narrow-wedge `L²` Volterra setup under
+  `IsUpgradedMicroscopicHeat`.
+* `narrowWedge_noise_sum_le`: narrow-wedge `L²` noise-sum bound under `IsUpgradedMicroscopicHeat`.
+* `microscopicCovErrorPairing_neg_test`: negation invariance of `microscopicCovErrorPairing` in
+  the test function.
 -/
 
 @[expose] public section

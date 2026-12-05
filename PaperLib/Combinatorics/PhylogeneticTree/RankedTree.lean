@@ -55,8 +55,10 @@ namespace UnaryBinaryTree
 
 /-- `IsChild u v` means `v` is an immediate child of `u` in `t`, i.e., `v.parent? = some u`. -/
 def IsChild {t : UnaryBinaryTree} (u v : t.Node) : Prop := v.parent? = some u
+
 theorem isChild_def {t : UnaryBinaryTree} (u v : t.Node) :
     IsChild u v ↔ v.parent? = some u := Iff.rfl
+
 /-- Decidability of `UnaryBinaryTree.IsChild`. -/
 instance instDecidableIsChild {t : UnaryBinaryTree} (u v : t.Node) : Decidable (IsChild u v) :=
   inferInstanceAs (Decidable (v.parent? = some u))
@@ -205,6 +207,7 @@ def leafEquivFin (t : UnaryBinaryTree) : LeafNode t ≃ Fin t.numLeaves where
 
 @[simp, grind =] theorem leafEquivFin_apply_val (t : UnaryBinaryTree) (ℓ : LeafNode t) :
     (leafEquivFin t ℓ).1 = (allLeaves t).idxOf ℓ := rfl
+
 @[simp, grind =] theorem leafEquivFin_symm_apply (t : UnaryBinaryTree) (i : Fin t.numLeaves) :
     (leafEquivFin t).symm i = (allLeaves t)[i.1]'(by rw [length_allLeaves t]; exact i.2) := rfl
 
@@ -813,6 +816,7 @@ theorem nodeAtSlice_def (π : Ranking t) (ℓ : UnaryBinaryTree.LeafNode π.slic
     (hs1 : 1 ≤ s) (hsn : s ≤ t.numLeaves) :
     π.nodeAtSlice ℓ s hs1 hsn = ⟨ℓ.1.1.take (s - 1),
       UnaryBinaryTree.validPath_of_prefix (List.take_prefix (s - 1) ℓ.1.1) ℓ.1.2⟩ := rfl
+
 @[simp, grind =] theorem nodeAtSlice_val (π : Ranking t)
     (ℓ : UnaryBinaryTree.LeafNode π.slicedTree) (s : ℕ) (hs1 : 1 ≤ s) (hsn : s ≤ t.numLeaves) :
     (π.nodeAtSlice ℓ s hs1 hsn).1 = ℓ.1.1.take (s - 1) := rfl
@@ -897,6 +901,7 @@ def leafEquivFin (π : Ranking t) : UnaryBinaryTree.LeafNode π.slicedTree ≃ F
 @[simp, grind =] theorem leafEquivFin_apply_val (π : Ranking t)
     (ℓ : UnaryBinaryTree.LeafNode π.slicedTree) :
     (π.leafEquivFin ℓ).1 = (UnaryBinaryTree.allLeaves π.slicedTree).idxOf ℓ := rfl
+
 @[simp, grind =] theorem leafEquivFin_symm_apply (π : Ranking t) (i : Fin t.numLeaves) :
     π.leafEquivFin.symm i = (UnaryBinaryTree.allLeaves π.slicedTree)[i.1]'(by
       rw [UnaryBinaryTree.length_allLeaves, π.numLeaves_slicedTree]; exact i.2) := rfl
@@ -910,14 +915,17 @@ def nodeAtSliceByFin (π : Ranking t) (i : Fin t.numLeaves) (s : ℕ) (hs1 : 1 �
 theorem nodeAtSliceByFin_def (π : Ranking t) (i : Fin t.numLeaves) (s : ℕ) (hs1 : 1 ≤ s)
     (hsn : s ≤ t.numLeaves) :
     π.nodeAtSliceByFin i s hs1 hsn = π.nodeAtSlice (π.leafEquivFin.symm i) s hs1 hsn := rfl
+
 @[simp, grind =] theorem timeSlice_nodeAtSliceByFin (π : Ranking t) (i : Fin t.numLeaves)
     {s : ℕ} (hs1 : 1 ≤ s) (hsn : s ≤ t.numLeaves) :
     (π.nodeAtSliceByFin i s hs1 hsn).1.length + 1 = s :=
   π.timeSlice_nodeAtSlice (π.leafEquivFin.symm i) hs1 hsn
+
 @[simp, grind =] theorem nodeAtSliceByFin_one (π : Ranking t) (i : Fin t.numLeaves)
     (hs1 : 1 ≤ 1) (hsn : 1 ≤ t.numLeaves) :
     π.nodeAtSliceByFin i 1 hs1 hsn = UnaryBinaryTree.Node.root π.slicedTree :=
   π.nodeAtSlice_one (π.leafEquivFin.symm i) hs1 hsn
+
 @[simp, grind =] theorem nodeAtSliceByFin_numLeaves (π : Ranking t) (i : Fin t.numLeaves)
     (hs1 : 1 ≤ t.numLeaves) (hsn : t.numLeaves ≤ t.numLeaves) :
     π.nodeAtSliceByFin i t.numLeaves hs1 hsn = (π.leafEquivFin.symm i).1 :=
@@ -939,6 +947,7 @@ def sliceIncompFinset (π : Ranking t) (v : π.slicedTree.Node) : Finset π.slic
 
 theorem sliceIncompFinset_def (π : Ranking t) (v : π.slicedTree.Node) :
     π.sliceIncompFinset v = π.sliceFinset (v.1.length + 1) \ {v} := rfl
+
 @[simp, grind =] theorem mem_sliceIncompFinset_iff (π : Ranking t) {v w : π.slicedTree.Node} :
     w ∈ π.sliceIncompFinset v ↔ w.1.length = v.1.length ∧ w ≠ v := by simp [sliceIncompFinset_def]
 

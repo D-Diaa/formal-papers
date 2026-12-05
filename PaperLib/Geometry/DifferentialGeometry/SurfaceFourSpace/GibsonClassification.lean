@@ -252,8 +252,11 @@ private def mat2 (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     | 0, 0 => a | 0, 1 => b | 1, 0 => c | 1, 1 => d
 
 @[simp] private lemma mat2_00 (a b c d : ℝ) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] private lemma mat2_01 (a b c d : ℝ) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] private lemma mat2_10 (a b c d : ℝ) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] private lemma mat2_11 (a b c d : ℝ) : mat2 a b c d 1 1 = d := rfl
 
 private lemma mat2_det (a b c d : ℝ) : (mat2 a b c d).det = a * d - b * c := by

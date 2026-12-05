@@ -72,6 +72,7 @@ private lemma card_powersetCard_superset {k : ℕ} (T : Finset (Fin n)) :
           (disjoint_compl_right.mono_right (Finset.mem_powersetCard.mp hU₂).1)]
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hTk, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     exact fun S hS hTS ↦ hTk ((Finset.card_le_card hTS).trans_eq (Finset.mem_powersetCard.mp hS).2)
+
 private lemma inv_choose_sum_sub_prod {k : ℕ} (hk : k ≤ n) (a b : Fin n → ℝ) :
     (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
         (∏ i ∈ S, (a i - b i)) * (∏ i ∈ Sᶜ, b i) =
@@ -141,14 +142,19 @@ private lemma inv_choose_sum_sub_prod {k : ℕ} (hk : k ≤ n) (a b : Fin n → 
       (Nat.choose k l : ℝ) * (Nat.choose n l : ℝ)⁻¹ := by field_simp [hnk, hnl]; linarith
   linear_combination (∑ T ∈ Finset.univ.powersetCard l, (∏ i ∈ T, a i) * (∏ i ∈ Tᶜ, b i)) *
     (-1 : ℝ) ^ (k - l) * hrat
+
 /-- The $k$-th normalized elementary symmetric curvature $\binom{n}{k}^{-1}\sigma_k(\kappa)$. -/
 def normElemSymm (k : ℕ) (κ : Fin n → ℝ) : ℝ := elemSymmCurv k κ / (Nat.choose n k : ℝ)
+
 theorem normElemSymm_def (k : ℕ) (κ : Fin n → ℝ) :
     normElemSymm k κ = elemSymmCurv k κ / (Nat.choose n k : ℝ) := by rfl
+
 @[simp, grind =] theorem normElemSymm_zero (κ : Fin n → ℝ) : normElemSymm 0 κ = 1 := by
   simp [normElemSymm]
+
 @[simp, grind =] theorem normElemSymm_one (κ : Fin n → ℝ) :
     normElemSymm 1 κ = (∑ i : Fin n, κ i) / (n : ℝ) := by simp [normElemSymm]
+
 @[simp, grind =] theorem normElemSymm_self (κ : Fin n → ℝ) :
     normElemSymm n κ = ∏ i : Fin n, κ i := by
   rw [normElemSymm_def, Nat.choose_self, Nat.cast_one, div_one, elemSymmCurv_def,
@@ -156,6 +162,7 @@ theorem normElemSymm_def (k : ℕ) (κ : Fin n → ℝ) :
       ext S; simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_singleton]
       exact ⟨fun h ↦ Finset.eq_univ_of_card S (by simpa using h), fun h ↦ by simp [h]⟩,
     Finset.sum_singleton]
+
 /-- On constant principal curvatures $\kappa \equiv c$ and $k \le n$, $E_k(c, \dots, c) = c^k$. -/
 theorem normElemSymm_const {k : ℕ} (hk : k ≤ n) (c : ℝ) :
     normElemSymm k (fun _ : Fin n ↦ c) = c ^ k := by
@@ -163,12 +170,14 @@ theorem normElemSymm_const {k : ℕ} (hk : k ≤ n) (c : ℝ) :
       rw [Finset.prod_const, (Finset.mem_powersetCard.mp hs).2],
     Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.choose_pos hk).ne')]
+
 /-- Nonnegativity of `normElemSymm k κ` for pointwise nonnegative principal curvatures. -/
 theorem normElemSymm_nonneg (k : ℕ) {κ : Fin n → ℝ} (hκ : ∀ i, 0 ≤ κ i) :
     0 ≤ normElemSymm k κ := by
   rw [normElemSymm_def, elemSymmCurv_def]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ Finset.prod_nonneg fun i _ ↦ hκ i)
     (Nat.cast_nonneg _)
+
 /-- Strict positivity of `normElemSymm k κ` for $k \le n$ and strictly positive curvatures. -/
 theorem normElemSymm_pos {k : ℕ} (hk : k ≤ n) {κ : Fin n → ℝ} (hκ : ∀ i, 0 < κ i) :
     0 < normElemSymm k κ := by
@@ -180,6 +189,7 @@ theorem normElemSymm_pos {k : ℕ} (hk : k ≤ n) {κ : Fin n → ℝ} (hκ : �
       (fun _ _ ↦ Finset.prod_nonneg fun i _ ↦ (hκ i).le)
       (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ S, hSc⟩)))
     (Nat.cast_pos.mpr (Nat.choose_pos hk))
+
 /-- Exact binomial shift expansion $E_k(\kappa - \mathbf{1}) = \sum_{l=0}^k (-1)^{k-l}\binom{k}{l}
 E_l(\kappa)$ for $k \le n$. -/
 theorem normElemSymm_shift {k : ℕ} (hk : k ≤ n) (κ : Fin n → ℝ) :
@@ -187,6 +197,7 @@ theorem normElemSymm_shift {k : ℕ} (hk : k ≤ n) (κ : Fin n → ℝ) :
       ∑ l ∈ Finset.range (k + 1), (-1 : ℝ) ^ (k - l) * (Nat.choose k l : ℝ) * normElemSymm l κ := by
   simpa only [Finset.prod_const_one, mul_one, normElemSymm_def, elemSymmCurv_def, div_eq_inv_mul]
     using inv_choose_sum_sub_prod hk κ (fun _ ↦ 1)
+
 /-- Exact variance identity $E_1(\kappa)^2 - E_2(\kappa) = \frac{1}{2n^2(n-1)}\sum_{i,j}
 (\kappa_i - \kappa_j)^2$ for $n \ge 2$. -/
 theorem normElemSymm_one_sq_sub_two (hn : 2 ≤ n) (κ : Fin n → ℝ) :
@@ -206,6 +217,7 @@ theorem normElemSymm_one_sq_sub_two (hn : 2 ≤ n) (κ : Fin n → ℝ) :
   rw [normElemSymm_one, normElemSymm_def, hch2, hvar,
     show elemSymmCurv 2 κ = ((∑ i : Fin n, κ i) ^ 2 - ∑ i : Fin n, κ i ^ 2) / 2 by linarith]
   field_simp [hn_pos.ne', hn1_pos.ne']; ring
+
 /-- Quadratic Newton–Maclaurin inequality $E_2(\kappa) \le E_1(\kappa)^2$ for $n \ge 2$. -/
 theorem normElemSymm_two_le_sq_one (hn : 2 ≤ n) (κ : Fin n → ℝ) :
     normElemSymm 2 κ ≤ normElemSymm 1 κ ^ 2 := by
@@ -215,6 +227,7 @@ theorem normElemSymm_two_le_sq_one (hn : 2 ≤ n) (κ : Fin n → ℝ) :
     rw [normElemSymm_one_sq_sub_two hn κ]
     exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
       (by positivity)]
+
 /-- Equality characterization $E_2(\kappa) = E_1(\kappa)^2 \iff \forall i\,j, \kappa_i = \kappa_j$
 for $n \ge 2$. -/
 theorem normElemSymm_two_eq_sq_one_iff (hn : 2 ≤ n) (κ : Fin n → ℝ) :
@@ -233,6 +246,7 @@ theorem normElemSymm_two_eq_sq_one_iff (hn : 2 ≤ n) (κ : Fin n → ℝ) :
       Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by simp [hall i j]
     linarith [show normElemSymm 1 κ ^ 2 - normElemSymm 2 κ = 0 by
       rw [normElemSymm_one_sq_sub_two hn κ, hsum0, zero_div]]
+
 private lemma normElemSymm_pos_of_le_of_pos {r t : ℕ} (hrt : r ≤ t) (htn : t ≤ n)
     {κ : Fin n → ℝ} (hκ : ∀ i, 0 ≤ κ i) (ht_pos : 0 < normElemSymm t κ) :
     0 < normElemSymm r κ := by
@@ -248,6 +262,7 @@ private lemma normElemSymm_pos_of_le_of_pos {r t : ℕ} (hrt : r ≤ t) (htn : t
         (fun _ _ ↦ Finset.prod_nonneg fun i _ ↦ hκ i)
         (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ S, hSc⟩)))
     (Nat.cast_pos.mpr (Nat.choose_pos (hrt.trans htn)))
+
 /-- **Maclaurin's inequality** for normalized elementary symmetric curvatures: for
 $1 \le s \le t \le n$ and $\kappa_i \ge 0$, $E_t(\kappa)^{1/t} \le E_s(\kappa)^{1/s}$. -/
 theorem maclaurin_normElemSymm {s t : ℕ} (hs : 1 ≤ s) (hst : s ≤ t) (htn : t ≤ n)
@@ -304,6 +319,7 @@ theorem maclaurin_normElemSymm {s t : ℕ} (hs : 1 ≤ s) (hst : s ≤ t) (htn :
     intro m; induction m with
     | zero => intro _; simp
     | succ m ihm => intro hm; exact (hstep (s + m) (by omega) (by omega)).trans (ihm (by omega))
+
 /-- Adjacent-degree Maclaurin inequality $E_k(\kappa)^{(k - 1)/k} \le E_{k-1}(\kappa)$. -/
 theorem normElemSymm_pow_le_pred {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n)
     {κ : Fin n → ℝ} (hκ : ∀ i, 0 ≤ κ i) :
@@ -317,6 +333,7 @@ theorem normElemSymm_pow_le_pred {k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n)
       ← Real.rpow_mul (normElemSymm_nonneg (k - 1) hκ), one_div_mul_cancel hkm1_pos.ne',
       Real.rpow_one, show ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 by rw [Nat.cast_sub hk1, Nat.cast_one],
       one_div_mul_eq_div] at hpow
+
 /-- Equality characterization in Maclaurin's inequality against $E_1$: for $2 \le k \le n$ and
 $\kappa_i \ge 0$, $E_k(\kappa)^{1/k} = E_1(\kappa)$ iff all principal curvatures coincide. -/
 theorem maclaurin_normElemSymm_one_eq_iff {k : ℕ} (hk2 : 2 ≤ k) (hkn : k ≤ n)
@@ -346,30 +363,41 @@ section GeneralizedCurvDensity
 variable {n : ℕ}
 /-- Compactified sine-like principal curvature coordinate $t / \sqrt{1 + t^2}$ on $[0, \infty]$. -/
 def curvSin (t : ℝ≥0∞) : ℝ := if t = ⊤ then 1 else t.toReal / Real.sqrt (1 + t.toReal ^ 2)
+
 /-- Compactified cosine-like coordinate $1 / \sqrt{1 + t^2}$ on $[0, \infty]$. -/
 def curvCos (t : ℝ≥0∞) : ℝ := if t = ⊤ then 0 else 1 / Real.sqrt (1 + t.toReal ^ 2)
+
 theorem curvSin_def (t : ℝ≥0∞) :
     curvSin t = if t = ⊤ then 1 else t.toReal / Real.sqrt (1 + t.toReal ^ 2) := by rfl
+
 theorem curvCos_def (t : ℝ≥0∞) :
     curvCos t = if t = ⊤ then 0 else 1 / Real.sqrt (1 + t.toReal ^ 2) := by rfl
+
 @[simp, grind =] theorem curvSin_top : curvSin ⊤ = 1 := by simp [curvSin]
+
 @[simp, grind =] theorem curvCos_top : curvCos ⊤ = 0 := by simp [curvCos]
+
 @[simp, grind =] theorem curvSin_coe (x : NNReal) :
     curvSin (x : ℝ≥0∞) = (x : ℝ) / Real.sqrt (1 + (x : ℝ) ^ 2) := by simp [curvSin]
+
 @[simp, grind =] theorem curvCos_coe (x : NNReal) :
     curvCos (x : ℝ≥0∞) = 1 / Real.sqrt (1 + (x : ℝ) ^ 2) := by simp [curvCos]
+
 /-- Nonnegativity of `curvSin` on $[0, \infty]$. -/
 theorem curvSin_nonneg (t : ℝ≥0∞) : 0 ≤ curvSin t := by
   rw [curvSin_def]; split_ifs
   exacts [zero_le_one, div_nonneg ENNReal.toReal_nonneg (Real.sqrt_nonneg _)]
+
 /-- Nonnegativity of `curvCos` on $[0, \infty]$. -/
 theorem curvCos_nonneg (t : ℝ≥0∞) : 0 ≤ curvCos t := by
   rw [curvCos_def]; split_ifs; exacts [le_rfl, div_nonneg zero_le_one (Real.sqrt_nonneg _)]
+
 /-- Positivity characterization: `curvCos t > 0` iff $t \neq \infty$. -/
 theorem curvCos_pos_iff (t : ℝ≥0∞) : 0 < curvCos t ↔ t ≠ ⊤ := by
   rw [curvCos_def]; split_ifs with h
   · simp [h]
   · exact ⟨fun _ ↦ h, fun _ ↦ div_pos zero_lt_one (Real.sqrt_pos.mpr (by positivity))⟩
+
 /-- For $t \ge 1$ in $[0, \infty]$, `curvSin t - curvCos t` is nonnegative. -/
 theorem curvSin_sub_curvCos_nonneg_of_one_le {t : ℝ≥0∞} (ht : 1 ≤ t) :
     0 ≤ curvSin t - curvCos t := by
@@ -378,28 +406,35 @@ theorem curvSin_sub_curvCos_nonneg_of_one_le {t : ℝ≥0∞} (ht : 1 ≤ t) :
   · rw [← sub_div]
     have h1 : (1 : ℝ) ≤ t.toReal := by simpa using ENNReal.toReal_mono h ht
     exact div_nonneg (by linarith) (Real.sqrt_nonneg _)
+
 /-- Pythagorean identity $\sin^2\theta(t) + \cos^2\theta(t) = 1$ on $[0, \infty]$. -/
 theorem curvSin_sq_add_curvCos_sq (t : ℝ≥0∞) : curvSin t ^ 2 + curvCos t ^ 2 = 1 := by
   rw [curvSin_def, curvCos_def]; split_ifs
   · norm_num
   · have hpos : (0 : ℝ) < 1 + t.toReal ^ 2 := by positivity
     rw [div_pow, div_pow, Real.sq_sqrt hpos.le, one_pow, ← add_div, add_comm, div_self hpos.ne']
+
 /-- Measurability of `curvSin` on $\mathbb{R}_{\ge 0}^\infty$. -/
 theorem measurable_curvSin : Measurable curvSin :=
   Measurable.ite (measurableSet_singleton ⊤) measurable_const
     (ENNReal.measurable_toReal.div (Real.continuous_sqrt.measurable.comp
       (measurable_const.add (ENNReal.measurable_toReal.pow_const 2))))
+
 /-- Measurability of `curvCos` on $\mathbb{R}_{\ge 0}^\infty$. -/
 theorem measurable_curvCos : Measurable curvCos :=
   Measurable.ite (measurableSet_singleton ⊤) measurable_const
     (measurable_const.div (Real.continuous_sqrt.measurable.comp
       (measurable_const.add (ENNReal.measurable_toReal.pow_const 2))))
+
 /-- The Kohlmann Jacobian factor $g(\kappa) = \prod_{i=1}^n \cos\theta(\kappa_i)$. -/
 def curvJacobian (κ : Fin n → ℝ≥0∞) : ℝ := ∏ i : Fin n, curvCos (κ i)
+
 theorem curvJacobian_def (κ : Fin n → ℝ≥0∞) : curvJacobian κ = ∏ i : Fin n, curvCos (κ i) := by rfl
+
 /-- Nonnegativity of `curvJacobian` on $[0, \infty]^n$. -/
 theorem curvJacobian_nonneg (κ : Fin n → ℝ≥0∞) : 0 ≤ curvJacobian κ :=
   Finset.prod_nonneg fun i _ ↦ curvCos_nonneg (κ i)
+
 /-- Positivity characterization: `curvJacobian κ > 0` iff every principal curvature is finite. -/
 theorem curvJacobian_pos_iff (κ : Fin n → ℝ≥0∞) :
     0 < curvJacobian κ ↔ ∀ i : Fin n, κ i ≠ ⊤ := by
@@ -408,36 +443,46 @@ theorem curvJacobian_pos_iff (κ : Fin n → ℝ≥0∞) :
     fun hfin ↦ Finset.prod_pos fun i _ ↦ (curvCos_pos_iff (κ i)).mpr (hfin i)⟩
   exact absurd (Finset.prod_eq_zero (f := fun j ↦ curvCos (κ j)) (Finset.mem_univ i)
     (by rw [hi, curvCos_top])) hpos.ne'
+
 /-- If at least one generalized principal curvature equals $\infty$, then `curvJacobian κ = 0`. -/
 theorem curvJacobian_eq_zero_of_exists_top {κ : Fin n → ℝ≥0∞} (h : ∃ i : Fin n, κ i = ⊤) :
     curvJacobian κ = 0 := by
   obtain ⟨i, hi⟩ := h; exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [hi, curvCos_top])
+
 /-- Measurability of `curvJacobian` on $(\mathbb{R}_{\ge 0}^\infty)^n$. -/
 theorem measurable_curvJacobian : Measurable (curvJacobian (n := n)) :=
   Finset.measurable_prod Finset.univ fun i _ ↦ measurable_curvCos.comp (measurable_pi_apply i)
+
 /-- Generalized $k$-th curvature density $g(\kappa) E_k(\kappa)$ on $[0, \infty]^n$. -/
 def curvDensity (k : ℕ) (κ : Fin n → ℝ≥0∞) : ℝ :=
   (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
     (∏ i ∈ S, curvSin (κ i)) * (∏ i ∈ Sᶜ, curvCos (κ i))
+
 /-- Generalized $k$-th shifted curvature density $g(\kappa) \tilde{E}_k(\kappa)$. -/
 def shiftedCurvDensity (k : ℕ) (κ : Fin n → ℝ≥0∞) : ℝ :=
   (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
     (∏ i ∈ S, (curvSin (κ i) - curvCos (κ i))) * (∏ i ∈ Sᶜ, curvCos (κ i))
+
 theorem curvDensity_def (k : ℕ) (κ : Fin n → ℝ≥0∞) : curvDensity k κ = (Nat.choose n k : ℝ)⁻¹ *
     ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
       (∏ i ∈ S, curvSin (κ i)) * (∏ i ∈ Sᶜ, curvCos (κ i)) := by rfl
+
 theorem shiftedCurvDensity_def (k : ℕ) (κ : Fin n → ℝ≥0∞) : shiftedCurvDensity k κ =
     (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
       (∏ i ∈ S, (curvSin (κ i) - curvCos (κ i))) * (∏ i ∈ Sᶜ, curvCos (κ i)) := by rfl
+
 @[simp, grind =] theorem curvDensity_zero (κ : Fin n → ℝ≥0∞) :
     curvDensity 0 κ = curvJacobian κ := by simp [curvDensity, curvJacobian]
+
 @[simp, grind =] theorem shiftedCurvDensity_zero (κ : Fin n → ℝ≥0∞) :
     shiftedCurvDensity 0 κ = curvJacobian κ := by simp [shiftedCurvDensity, curvJacobian]
+
 /-- Nonnegativity of `curvDensity k κ` on $[0, \infty]^n$. -/
 theorem curvDensity_nonneg (k : ℕ) (κ : Fin n → ℝ≥0∞) : 0 ≤ curvDensity k κ :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
     (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (Finset.prod_nonneg fun i _ ↦ curvSin_nonneg (κ i))
       (Finset.prod_nonneg fun i _ ↦ curvCos_nonneg (κ i)))
+
 /-- Nonnegativity of `shiftedCurvDensity k κ` whenever $\kappa_i \ge 1$ for all $i$. -/
 theorem shiftedCurvDensity_nonneg_of_one_le (k : ℕ) {κ : Fin n → ℝ≥0∞} (hκ : ∀ i, 1 ≤ κ i) :
     0 ≤ shiftedCurvDensity k κ :=
@@ -445,6 +490,7 @@ theorem shiftedCurvDensity_nonneg_of_one_le (k : ℕ) {κ : Fin n → ℝ≥0∞
     (Finset.sum_nonneg fun _ _ ↦ mul_nonneg
       (Finset.prod_nonneg fun i _ ↦ curvSin_sub_curvCos_nonneg_of_one_le (hκ i))
       (Finset.prod_nonneg fun i _ ↦ curvCos_nonneg (κ i)))
+
 private lemma curvDensity_factor_aux (k : ℕ) (κ : Fin n → ℝ≥0∞) (f g : Fin n → ℝ)
     (hfg : ∀ i, f i = g i * curvCos (κ i)) :
     (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
@@ -457,12 +503,14 @@ private lemma curvDensity_factor_aux (k : ℕ) (κ : Fin n → ℝ≥0∞) (f g 
         rw [← Finset.prod_mul_distrib]; exact Finset.prod_congr rfl fun i _ ↦ hfg i,
       mul_assoc, Finset.prod_mul_prod_compl S (fun i ↦ curvCos (κ i)), ← curvJacobian_def, mul_comm]
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]; ring
+
 /-- On finite principal curvatures, `curvDensity k κ` factors as $g(\kappa) E_k(\kappa)$. -/
 theorem curvDensity_of_ne_top (k : ℕ) {κ : Fin n → ℝ≥0∞} (hκ : ∀ i, κ i ≠ ⊤) :
     curvDensity k κ = curvJacobian κ * normElemSymm k (fun i ↦ (κ i).toReal) :=
   curvDensity_factor_aux k κ (fun i ↦ curvSin (κ i)) (fun i ↦ (κ i).toReal) fun i ↦ by
     rw [curvSin_def, curvCos_def, ite_eq_right_iff.mpr fun h ↦ absurd h (hκ i),
       ite_eq_right_iff.mpr fun h ↦ absurd h (hκ i)]; ring
+
 /-- On finite principal curvatures, `shiftedCurvDensity k κ` factors as
 $g(\kappa) E_k(\kappa - \mathbf{1})$. -/
 theorem shiftedCurvDensity_of_ne_top (k : ℕ) {κ : Fin n → ℝ≥0∞} (hκ : ∀ i, κ i ≠ ⊤) :
@@ -471,12 +519,14 @@ theorem shiftedCurvDensity_of_ne_top (k : ℕ) {κ : Fin n → ℝ≥0∞} (hκ 
     (fun i ↦ (κ i).toReal - 1) fun i ↦ by
       rw [curvSin_def, curvCos_def, ite_eq_right_iff.mpr fun h ↦ absurd h (hκ i),
         ite_eq_right_iff.mpr fun h ↦ absurd h (hκ i)]; ring
+
 private lemma prod_compl_curvCos_eq_zero_of_not_subset (κ : Fin n → ℝ≥0∞) {S : Finset (Fin n)}
     (hnot : ¬ Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤) ⊆ S) :
     ∏ i ∈ Sᶜ, curvCos (κ i) = 0 := by
   obtain ⟨i, hiT, hiS⟩ := Finset.not_subset.mp hnot
   exact Finset.prod_eq_zero (Finset.mem_compl.mpr hiS)
     (by rw [(Finset.mem_filter.mp hiT).2, curvCos_top])
+
 private lemma curvDensity_topCard_lt_aux {k : ℕ} {κ : Fin n → ℝ≥0∞} (f : Fin n → ℝ)
     (hk : k < (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card) :
     (Nat.choose n k : ℝ)⁻¹ * ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
@@ -485,6 +535,7 @@ private lemma curvDensity_topCard_lt_aux {k : ℕ} {κ : Fin n → ℝ≥0∞} (
   have hnot : ¬ Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤) ⊆ S := fun hsub ↦ by
     have := (Finset.card_le_card hsub).trans_eq (Finset.mem_powersetCard.mp hS).2; omega
   rw [prod_compl_curvCos_eq_zero_of_not_subset κ hnot, mul_zero]
+
 private lemma curvDensity_topCard_eq_aux (κ : Fin n → ℝ≥0∞) (f : Fin n → ℝ)
     (hf : ∀ i, κ i = ⊤ → f i = 1) :
     (Nat.choose n (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card : ℝ)⁻¹ *
@@ -502,22 +553,26 @@ private lemma curvDensity_topCard_eq_aux (κ : Fin n → ℝ≥0∞) (f : Fin n 
       hST (Finset.eq_of_subset_of_card_le hsub (Finset.mem_powersetCard.mp hS).2.le).symm
     rw [prod_compl_curvCos_eq_zero_of_not_subset κ hnot, mul_zero]
   · intro hnot; exact absurd (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ T, rfl⟩) hnot
+
 /-- Kohlmann singular-stratum vanishing for `curvDensity` when $k < \#\{i : \kappa_i = \infty\}$. -/
 theorem curvDensity_eq_zero_of_lt_topCard {k : ℕ} {κ : Fin n → ℝ≥0∞}
     (hk : k < (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card) : curvDensity k κ = 0 :=
   curvDensity_topCard_lt_aux (fun i ↦ curvSin (κ i)) hk
+
 /-- Kohlmann singular-stratum vanishing for `shiftedCurvDensity` when
 $k < \#\{i : \kappa_i = \infty\}$. -/
 theorem shiftedCurvDensity_eq_zero_of_lt_topCard {k : ℕ} {κ : Fin n → ℝ≥0∞}
     (hk : k < (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card) :
     shiftedCurvDensity k κ = 0 :=
   curvDensity_topCard_lt_aux (fun i ↦ curvSin (κ i) - curvCos (κ i)) hk
+
 /-- Kohlmann singular-stratum evaluation for `curvDensity` at $r = \#\{i : \kappa_i = \infty\}$. -/
 theorem curvDensity_eq_of_eq_topCard (κ : Fin n → ℝ≥0∞) :
     curvDensity (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card κ =
       (Nat.choose n (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card : ℝ)⁻¹ *
         ∏ i ∈ Finset.univ.filter (fun i : Fin n ↦ κ i ≠ ⊤), curvCos (κ i) :=
   curvDensity_topCard_eq_aux κ (fun i ↦ curvSin (κ i)) fun _ hi ↦ by rw [hi, curvSin_top]
+
 /-- Kohlmann singular-stratum evaluation for `shiftedCurvDensity` at
 $r = \#\{i : \kappa_i = \infty\}$. -/
 theorem shiftedCurvDensity_eq_of_eq_topCard (κ : Fin n → ℝ≥0∞) :
@@ -526,6 +581,7 @@ theorem shiftedCurvDensity_eq_of_eq_topCard (κ : Fin n → ℝ≥0∞) :
         ∏ i ∈ Finset.univ.filter (fun i : Fin n ↦ κ i ≠ ⊤), curvCos (κ i) :=
   curvDensity_topCard_eq_aux κ (fun i ↦ curvSin (κ i) - curvCos (κ i))
     fun _ hi ↦ by rw [hi, curvSin_top, curvCos_top, sub_zero]
+
 /-- Strict positivity of `shiftedCurvDensity` at $r = \#\{i : \kappa_i = \infty\}$. -/
 theorem shiftedCurvDensity_pos_of_eq_topCard (κ : Fin n → ℝ≥0∞) :
     0 < shiftedCurvDensity (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤)).card κ := by
@@ -534,11 +590,13 @@ theorem shiftedCurvDensity_pos_of_eq_topCard (κ : Fin n → ℝ≥0∞) :
     simpa using Finset.card_le_univ (Finset.univ.filter (fun i : Fin n ↦ κ i = ⊤))
   exact mul_pos (inv_pos.mpr (Nat.cast_pos.mpr (Nat.choose_pos hcard)))
     (Finset.prod_pos fun i hi ↦ (curvCos_pos_iff (κ i)).mpr (Finset.mem_filter.mp hi).2)
+
 /-- Exact global binomial shift identity on all of $[0, \infty]^n$ for $k \le n$. -/
 theorem shiftedCurvDensity_eq_sum {k : ℕ} (hk : k ≤ n) (κ : Fin n → ℝ≥0∞) :
     shiftedCurvDensity k κ =
       ∑ l ∈ Finset.range (k + 1), (-1 : ℝ) ^ (k - l) * (Nat.choose k l : ℝ) * curvDensity l κ :=
   inv_choose_sum_sub_prod hk (fun i ↦ curvSin (κ i)) (fun i ↦ curvCos (κ i))
+
 /-- Exact shifted Minkowski integrand identity on $[0, \infty]^n$ for $1 \le r \le n$. -/
 theorem shiftedMinkowski_integrand_eq_sum {r : ℕ} (hr1 : 1 ≤ r) (hrn : r ≤ n)
     (C S : ℝ) (κ : Fin n → ℝ≥0∞) :
@@ -583,17 +641,20 @@ theorem shiftedMinkowski_integrand_eq_sum {r : ℕ} (hr1 : 1 ≤ r) (hrn : r ≤
       C * shiftedCurvDensity (r - 1) κ - S * (shiftedCurvDensity (r - 1) κ + shiftedCurvDensity r κ)
       by ring, h2, h1, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Measurability of `curvDensity k` on $(\mathbb{R}_{\ge 0}^\infty)^n$. -/
 theorem measurable_curvDensity (k : ℕ) : Measurable (curvDensity (n := n) k) :=
   measurable_const.mul (Finset.measurable_sum _ fun S _ ↦
     (Finset.measurable_prod S fun i _ ↦ measurable_curvSin.comp (measurable_pi_apply i)).mul
       (Finset.measurable_prod Sᶜ fun i _ ↦ measurable_curvCos.comp (measurable_pi_apply i)))
+
 /-- Measurability of `shiftedCurvDensity k` on $(\mathbb{R}_{\ge 0}^\infty)^n$. -/
 theorem measurable_shiftedCurvDensity (k : ℕ) : Measurable (shiftedCurvDensity (n := n) k) :=
   measurable_const.mul (Finset.measurable_sum _ fun S _ ↦
     (Finset.measurable_prod S fun i _ ↦
         (measurable_curvSin.sub measurable_curvCos).comp (measurable_pi_apply i)).mul
       (Finset.measurable_prod Sᶜ fun i _ ↦ measurable_curvCos.comp (measurable_pi_apply i)))
+
 /-- Concrete `[Nontrivial]` singular-stratum witness on `Fin 2 → ℝ≥0∞` at $\kappa = (\infty, 1)$. -/
 private theorem exists_curvDensity_singular_witness :
     ∃ κ : Fin 2 → ℝ≥0∞,
@@ -605,6 +666,7 @@ private theorem exists_curvDensity_singular_witness :
   have h0 : curvJacobian κ = 0 := curvJacobian_eq_zero_of_exists_top ⟨0, rfl⟩
   exact ⟨κ, h0, by simpa using h0,
     by simpa only [hcard] using shiftedCurvDensity_pos_of_eq_topCard κ⟩
+
 /-- Concrete `[Nontrivial]` finite-curvature witness on `Fin 2 → ℝ≥0∞` at $\kappa = (2, 2)$. -/
 private theorem exists_curvDensity_finite_witness :
     ∃ κ : Fin 2 → ℝ≥0∞, 0 < curvJacobian κ ∧ 0 < shiftedCurvDensity 2 κ := by
@@ -623,13 +685,17 @@ section ModifiedQuermass
 /-- Alternating binomial transform $\tilde{W}_k = \sum_{i=0}^k (-1)^{k-i} \binom{k}{i} W_i$. -/
 def modifiedQuermass (W : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ (k - i) * (Nat.choose k i : ℝ) * W i
+
 theorem modifiedQuermass_def (W : ℕ → ℝ) (k : ℕ) :
     modifiedQuermass W k =
       ∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ (k - i) * (Nat.choose k i : ℝ) * W i := by rfl
+
 @[simp, grind =] theorem modifiedQuermass_zero (W : ℕ → ℝ) : modifiedQuermass W 0 = W 0 := by
   simp [modifiedQuermass]
+
 @[simp, grind =] theorem modifiedQuermass_one (W : ℕ → ℝ) : modifiedQuermass W 1 = W 1 - W 0 := by
   rw [modifiedQuermass_def, Finset.sum_range_succ, Finset.sum_range_one]; norm_num; ring
+
 /-- Exact combinatorial identity expressing the alternating binomial transform of hyperbolic
 quermassintegral variational terms in terms of `modifiedQuermass W k` and
 `modifiedQuermass W (k + 1)`. -/
@@ -711,6 +777,7 @@ theorem modifiedQuermass_linear_comb (n k : ℕ) (W : ℕ → ℝ) :
           ((n : ℝ) - (k : ℝ)) * ((Nat.choose k (j - 1) : ℝ) + (Nat.choose k j : ℝ)) -
             ((n : ℝ) - 2 * (k : ℝ)) * (Nat.choose k j : ℝ) := by linarith
       linear_combination (-1 : ℝ) ^ (k + 1 - j) * W j * hcoeff
+
 /-- Top-degree ($k = n$) specialization of `modifiedQuermass_linear_comb` with volume $\omega$. -/
 theorem modifiedQuermass_top_comb {n : ℕ} (hn : 1 ≤ n) (ω : ℝ) (W : ℕ → ℝ) :
     (-1 : ℝ) ^ n * ((n : ℝ) * W 1) + (ω + (n : ℝ) * W (n - 1)) +
@@ -742,23 +809,28 @@ section ShiftedGaussSpeed
 variable {n : ℕ}
 /-- The shifted Gauss curvature speed $\Psi(s) = (\prod_{i=1}^n s_i)^{\alpha / n}$. -/
 def shiftedGaussSpeed (α : ℝ) (s : Fin n → ℝ) : ℝ := (∏ i : Fin n, s i) ^ (α / (n : ℝ))
+
 theorem shiftedGaussSpeed_def (α : ℝ) (s : Fin n → ℝ) :
     shiftedGaussSpeed α s = (∏ i : Fin n, s i) ^ (α / (n : ℝ)) := by rfl
+
 /-- Strict positivity of `shiftedGaussSpeed α s` when all shifted curvatures are positive. -/
 theorem shiftedGaussSpeed_pos (α : ℝ) {s : Fin n → ℝ} (hs : ∀ i, 0 < s i) :
     0 < shiftedGaussSpeed α s := Real.rpow_pos_of_pos (Finset.prod_pos fun i _ ↦ hs i) _
+
 /-- On constant positive shifted curvatures $s \equiv c > 0$ ($n \neq 0$),
 $\Psi(c,\dots,c) = c^\alpha$. -/
 theorem shiftedGaussSpeed_const (hn : n ≠ 0) (α : ℝ) {c : ℝ} (hc : 0 < c) :
     shiftedGaussSpeed α (fun _ : Fin n ↦ c) = c ^ α := by
   rw [shiftedGaussSpeed_def, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ← Real.rpow_natCast c n, ← Real.rpow_mul hc.le, mul_div_cancel₀ α (Nat.cast_ne_zero.mpr hn)]
+
 /-- Power-inversion identity $\Psi(s)^{1/\alpha} = (\prod_i s_i)^{1/n}$ for $\alpha > 0$ and
 $s_i \ge 0$. -/
 theorem shiftedGaussSpeed_rpow_inv {α : ℝ} (hα : 0 < α) {s : Fin n → ℝ} (hs : ∀ i, 0 ≤ s i) :
     shiftedGaussSpeed α s ^ (1 / α) = (∏ i : Fin n, s i) ^ (1 / (n : ℝ)) := by
   rw [shiftedGaussSpeed_def, ← Real.rpow_mul (Finset.prod_nonneg fun i _ ↦ hs i)]
   congr 1; field_simp [hα.ne']
+
 /-- AM–GM comparison $\Psi(s)^{1/\alpha} \le E_1(s)$ for $n \neq 0$, $\alpha > 0$, $s_i \ge 0$. -/
 theorem shiftedGaussSpeed_rpow_le_normElemSymm_one (hn : n ≠ 0) {α : ℝ} (hα : 0 < α)
     {s : Fin n → ℝ} (hs : ∀ i, 0 ≤ s i) :
@@ -766,6 +838,7 @@ theorem shiftedGaussSpeed_rpow_le_normElemSymm_one (hn : n ≠ 0) {α : ℝ} (h�
   rw [shiftedGaussSpeed_rpow_inv hα hs, ← normElemSymm_self s]
   simpa only [Nat.cast_one, div_one, Real.rpow_one] using
     maclaurin_normElemSymm (s := 1) (t := n) le_rfl (Nat.one_le_iff_ne_zero.mpr hn) le_rfl hs
+
 /-- Euler homogeneity identity $\sum_k (\frac{\alpha}{n}\Psi s_k^{-1}) s_k = \alpha\Psi$. -/
 theorem shiftedGaussSpeed_euler_sum (hn : n ≠ 0) (α Ψ : ℝ) {s : Fin n → ℝ} (hs : ∀ k, s k ≠ 0) :
     ∑ k : Fin n, ((α / (n : ℝ)) * Ψ * (s k)⁻¹) * s k = α * Ψ := by
@@ -773,10 +846,12 @@ theorem shiftedGaussSpeed_euler_sum (hn : n ≠ 0) (α Ψ : ℝ) {s : Fin n → 
     fun k ↦ by rw [mul_assoc, inv_mul_cancel₀ (hs k), mul_one]]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [Nat.cast_ne_zero.mpr hn]
+
 /-- Trace identity $\sum_k \frac{\alpha}{n}\Psi s_k^{-1} = \frac{\alpha}{n}\Psi\sum_k s_k^{-1}$. -/
 theorem shiftedGaussSpeed_trace_sum (α Ψ : ℝ) (s : Fin n → ℝ) :
     ∑ k : Fin n, ((α / (n : ℝ)) * Ψ * (s k)⁻¹) = (α / (n : ℝ)) * Ψ * ∑ k : Fin n, (s k)⁻¹ := by
   rw [Finset.mul_sum]
+
 /-- Quadratic contraction identity $\sum_k (\frac{\alpha}{n}\Psi s_k^{-1}) s_k^2
 = \alpha \Psi E_1(s)$. -/
 theorem shiftedGaussSpeed_quad_sum (α Ψ : ℝ) {s : Fin n → ℝ} (hs : ∀ k, s k ≠ 0) :
@@ -785,6 +860,7 @@ theorem shiftedGaussSpeed_quad_sum (α Ψ : ℝ) {s : Fin n → ℝ} (hs : ∀ k
       ((α / (n : ℝ)) * Ψ * (s k)⁻¹) * s k ^ 2 = ((α / (n : ℝ)) * Ψ) * s k from fun k ↦ by
     rw [sq, ← mul_assoc, mul_assoc ((α / (n : ℝ)) * Ψ), inv_mul_cancel₀ (hs k), mul_one]]
   rw [← Finset.mul_sum, normElemSymm_one]; ring
+
 /-- Inverse-concavity gradient nonpositivity in slice-indexed form for $\alpha \ge 0$ and
 $b_k \ge 0$. -/
 theorem shiftedGauss_grad_nonpos {α : ℝ} (hα : 0 ≤ α) {b : Fin n → ℝ} (hb : ∀ k, 0 ≤ b k)
@@ -800,6 +876,7 @@ theorem shiftedGauss_grad_nonpos {α : ℝ} (hα : 0 ≤ α) {b : Fin n → ℝ}
   linarith [mul_le_mul_of_nonneg_left hdom (hb i₀), sq (b i₀),
     mul_nonneg (mul_nonneg (div_nonneg hα (Nat.cast_nonneg n)) (hb i₀))
       (sq_nonneg (∑ k : Fin n, b k * dS i₀ k k))]
+
 /-- Inverse-concavity Codazzi gradient nonpositivity under Codazzi symmetry
 $dS_{k,i_0,i_0} = dS_{i_0,k,i_0}$ for all $k$. -/
 theorem shiftedGauss_codazzi_grad_nonpos {α : ℝ} (hα : 0 ≤ α) {b : Fin n → ℝ}
@@ -824,30 +901,37 @@ end ShiftedGaussSpeed
 section PowerMonotoneOscillation
 /-- Explicit far-regime constant $C_1(p, m) = (m^p (1 - 2^{-p}))^{-1}$. -/
 def powerMonotoneFarConst (p m : ℝ) : ℝ := (m ^ p * (1 - (1 / 2 : ℝ) ^ p))⁻¹
+
 theorem powerMonotoneFarConst_def (p m : ℝ) :
     powerMonotoneFarConst p m = (m ^ p * (1 - (1 / 2 : ℝ) ^ p))⁻¹ := by rfl
+
 /-- Strict positivity of `powerMonotoneFarConst p m` for $p > 0$ and $m > 0$. -/
 theorem powerMonotoneFarConst_pos {p m : ℝ} (hp : 0 < p) (hm : 0 < m) :
     0 < powerMonotoneFarConst p m := by
   rw [powerMonotoneFarConst_def]
   have hhalf : (1 / 2 : ℝ) ^ p < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) hp
   exact inv_pos.mpr (mul_pos (Real.rpow_pos_of_pos hm p) (by linarith))
+
 /-- Explicit near-regime constant $C_2(p, m, M) = (p \min((m/2)^{p-1}, (2M)^{p-1}))^{-1}$. -/
 def powerMonotoneNearConst (p m M : ℝ) : ℝ := (p * min ((m / 2) ^ (p - 1)) ((2 * M) ^ (p - 1)))⁻¹
+
 theorem powerMonotoneNearConst_def (p m M : ℝ) :
     powerMonotoneNearConst p m M = (p * min ((m / 2) ^ (p - 1)) ((2 * M) ^ (p - 1)))⁻¹ := by rfl
+
 /-- Strict positivity of `powerMonotoneNearConst p m M` for $p > 0$, $m > 0$, and $M > 0$. -/
 theorem powerMonotoneNearConst_pos {p m M : ℝ} (hp : 0 < p) (hm : 0 < m) (hM : 0 < M) :
     0 < powerMonotoneNearConst p m M := by
   rw [powerMonotoneNearConst_def]
   exact inv_pos.mpr (mul_pos hp (lt_min (Real.rpow_pos_of_pos (by linarith) _)
     (Real.rpow_pos_of_pos (by linarith) _)))
+
 private lemma rpow_sub_mul_sub_nonneg {p a x : ℝ} (hp : 0 < p) (ha : 0 ≤ a) (hx : 0 ≤ x) :
     0 ≤ (x ^ p - a ^ p) * (x - a) :=
   (le_total a x).elim
     (fun h ↦ mul_nonneg (sub_nonneg.mpr (Real.rpow_le_rpow ha h hp.le)) (sub_nonneg.mpr h))
     (fun h ↦ mul_nonneg_of_nonpos_of_nonpos
       (sub_nonpos.mpr (Real.rpow_le_rpow hx h hp.le)) (sub_nonpos.mpr h))
+
 /-- Pointwise power-monotonicity oscillation bounds: for $p > 0$, $0 < m \le a \le M$, and
 $x \ge 0$, the dissipation $(x^p - a^p)(x - a)$ controls $|x - a|$ in the far regime
 ($x \le a/2$ or $x \ge 2a$) and controls $(x - a)^2$ in the near regime ($a/2 \le x \le 2a$). -/
@@ -906,6 +990,7 @@ theorem abs_sub_le_power_monotone {p m a M x : ℝ} (hp : 0 < p) (hm : 0 < m)
       rw [show (x ^ p - a ^ p) * (x - a) = (a ^ p - x ^ p) * (a - x) by ring]; nlinarith
     · simp
     · have h := hslope (by linarith : m / 2 ≤ a) hgt (by linarith : x ≤ 2 * M); nlinarith
+
 private lemma sq_integral_le_measure_mul_integral_sq {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsFiniteMeasure μ] {g : X → ℝ}
     (hg : Integrable g μ) (hg2 : Integrable (fun x ↦ g x ^ 2) μ) :
@@ -924,6 +1009,7 @@ private lemma sq_integral_le_measure_mul_integral_sq {X : Type*} [MeasurableSpac
         (∫ x, g x ^ 2 ∂μ) - (∫ x, g x ∂μ) ^ 2 / μ.real Set.univ by
         dsimp only [c]; field_simp [hμ_pos.ne']; ring] at hnonneg
     exact ((div_le_iff₀ hμ_pos).mp (by linarith)).trans_eq (mul_comm _ _)
+
 /-- Integral power-monotonicity $L^1$ oscillation bound on any finite measure space $(X, \mu)$
 with $\mu(X) \le V$: $\int_X |f - a|\,d\mu \le C_1 D + \sqrt{V C_2 D}$. -/
 theorem integral_abs_sub_le_power_dissipation {X : Type*} [MeasurableSpace X]

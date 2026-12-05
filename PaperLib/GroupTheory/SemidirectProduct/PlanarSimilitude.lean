@@ -98,18 +98,22 @@ $u_2$. -/
 /-- Rotation by $u \in \mathbb{S}^1$ fixes the origin $0 \in \mathbb{R}^2$. -/
 @[simp] lemma circleAct_zero (u : Circle) : circleAct u 0 = 0 := by
   rw [circleAct_def, map_zero, mul_zero, map_zero]
+
 /-- Rotation by $u \in \mathbb{S}^1$ distributes over vector addition on $\mathbb{R}^2$. -/
 @[simp] lemma circleAct_add (u : Circle) (x y : EuclideanSpace ℝ (Fin 2)) :
     circleAct u (x + y) = circleAct u x + circleAct u y := by
   rw [circleAct_def, map_add, mul_add, map_add, circleAct_def, circleAct_def]
+
 /-- Rotation by $u \in \mathbb{S}^1$ commutes with negation on $\mathbb{R}^2$. -/
 @[simp] lemma circleAct_neg (u : Circle) (x : EuclideanSpace ℝ (Fin 2)) :
     circleAct u (-x) = -circleAct u x := by
   rw [circleAct_def, map_neg, mul_neg, map_neg, circleAct_def]
+
 /-- Rotation by $u \in \mathbb{S}^1$ commutes with subtraction on $\mathbb{R}^2$. -/
 @[simp] lemma circleAct_sub (u : Circle) (x y : EuclideanSpace ℝ (Fin 2)) :
     circleAct u (x - y) = circleAct u x - circleAct u y := by
   rw [circleAct_def, map_sub, mul_sub, map_sub, circleAct_def, circleAct_def]
+
 /-- Rotation by $u \in \mathbb{S}^1$ commutes with real scalar multiplication on $\mathbb{R}^2$. -/
 @[simp] lemma circleAct_smul (u : Circle) (r : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     circleAct u (r • x) = r • circleAct u x := by
@@ -178,10 +182,13 @@ noncomputable instance instOne : One SimilitudeGeom2D := ⟨⟨1, 1, 0⟩⟩
 
 /-- Definitional unfolding of `1 : SimilitudeGeom2D`. -/
 lemma one_def : (1 : SimilitudeGeom2D) = ⟨1, 1, 0⟩ := rfl
+
 /-- Scale component of `1 : SimilitudeGeom2D`. -/
 @[simp, grind =] lemma one_scale : (1 : SimilitudeGeom2D).scale = 1 := rfl
+
 /-- Rotation component of `1 : SimilitudeGeom2D`. -/
 @[simp, grind =] lemma one_rot : (1 : SimilitudeGeom2D).rot = 1 := rfl
+
 /-- Translation component of `1 : SimilitudeGeom2D`. -/
 @[simp, grind =] lemma one_trans : (1 : SimilitudeGeom2D).trans = 0 := rfl
 
@@ -195,12 +202,15 @@ noncomputable instance instMul : Mul SimilitudeGeom2D :=
 lemma mul_def (g₁ g₂ : SimilitudeGeom2D) :
     g₁ * g₂ = ⟨g₁.scale * g₂.scale, g₁.rot * g₂.rot,
       g₁.scale.1 • circleAct g₁.rot g₂.trans + g₁.trans⟩ := rfl
+
 /-- Scale component of a product in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma mul_scale (g₁ g₂ : SimilitudeGeom2D) :
     (g₁ * g₂).scale = g₁.scale * g₂.scale := rfl
+
 /-- Rotation component of a product in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma mul_rot (g₁ g₂ : SimilitudeGeom2D) :
     (g₁ * g₂).rot = g₁.rot * g₂.rot := rfl
+
 /-- Translation component of a product in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma mul_trans (g₁ g₂ : SimilitudeGeom2D) :
     (g₁ * g₂).trans = g₁.scale.1 • circleAct g₁.rot g₂.trans + g₁.trans := rfl
@@ -213,10 +223,13 @@ noncomputable instance instInv : Inv SimilitudeGeom2D :=
 /-- Definitional unfolding of inversion on `SimilitudeGeom2D`. -/
 lemma inv_def (g : SimilitudeGeom2D) :
     g⁻¹ = ⟨g.scale⁻¹, g.rot⁻¹, -(g.scale.1⁻¹ • circleAct g.rot⁻¹ g.trans)⟩ := rfl
+
 /-- Scale component of the inverse in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma inv_scale (g : SimilitudeGeom2D) : g⁻¹.scale = g.scale⁻¹ := rfl
+
 /-- Rotation component of the inverse in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma inv_rot (g : SimilitudeGeom2D) : g⁻¹.rot = g.rot⁻¹ := rfl
+
 /-- Translation component of the inverse in `SimilitudeGeom2D`. -/
 @[simp, grind =] lemma inv_trans (g : SimilitudeGeom2D) :
     g⁻¹.trans = -(g.scale.1⁻¹ • circleAct g.rot⁻¹ g.trans) := rfl
@@ -270,8 +283,10 @@ instance instOne : One Similitude2D := ⟨⟨1, 0⟩⟩
 
 /-- Definitional unfolding of `1 : Similitude2D`. -/
 lemma one_def : (1 : Similitude2D) = ⟨1, 0⟩ := rfl
+
 /-- Scale component of `1 : Similitude2D`. -/
 @[simp, grind =] lemma one_scale : (1 : Similitude2D).scale = 1 := rfl
+
 /-- Shift component of `1 : Similitude2D`. -/
 @[simp, grind =] lemma one_shift : (1 : Similitude2D).shift = 0 := rfl
 
@@ -284,9 +299,11 @@ noncomputable instance instMul : Mul Similitude2D :=
 /-- Definitional unfolding of multiplication on `Similitude2D`. -/
 lemma mul_def (g₁ g₂ : Similitude2D) :
     g₁ * g₂ = ⟨g₁.scale * g₂.scale, g₂.shift / star (g₁.scale : ℂ) + g₁.shift⟩ := rfl
+
 /-- Scale component of a product in `Similitude2D`. -/
 @[simp, grind =] lemma mul_scale (g₁ g₂ : Similitude2D) :
     (g₁ * g₂).scale = g₁.scale * g₂.scale := rfl
+
 /-- Shift component of a product in `Similitude2D`. -/
 @[simp, grind =] lemma mul_shift (g₁ g₂ : Similitude2D) :
     (g₁ * g₂).shift = g₂.shift / star (g₁.scale : ℂ) + g₁.shift := rfl
@@ -299,8 +316,10 @@ instance instInv : Inv Similitude2D :=
 /-- Definitional unfolding of inversion on `Similitude2D`. -/
 lemma inv_def (g : Similitude2D) :
     g⁻¹ = ⟨g.scale⁻¹, -star (g.scale : ℂ) * g.shift⟩ := rfl
+
 /-- Scale component of the inverse in `Similitude2D`. -/
 @[simp, grind =] lemma inv_scale (g : Similitude2D) : g⁻¹.scale = g.scale⁻¹ := rfl
+
 /-- Shift component of the inverse in `Similitude2D`. -/
 @[simp, grind =] lemma inv_shift (g : Similitude2D) :
     g⁻¹.shift = -star (g.scale : ℂ) * g.shift := rfl
@@ -385,6 +404,7 @@ noncomputable def similitudeGeomEquiv : SimilitudeGeom2D ≃* Similitude2D where
         (mul_ne_zero (inv_ne_zero (Complex.ofReal_ne_zero.mpr g.scale.2.ne'))
           (Circle.coe_ne_zero g.rot)),
         planarComplexEquiv g.trans⟩ := by rfl
+
 /-- Inverse evaluation of `similitudeGeomEquiv`. -/
 @[simp, grind =] lemma similitudeGeomEquiv_symm_apply (g : Similitude2D) :
     similitudeGeomEquiv.symm g =
@@ -463,9 +483,11 @@ lemma similitudeEquivSemidirectProduct_def :
           ext
           · simp [SemidirectProduct.mul_left, ofAdd_add, add_comm]
           · rfl } := by rfl
+
 /-- Forward evaluation of `similitudeEquivSemidirectProduct`. -/
 @[simp, grind =] lemma similitudeEquivSemidirectProduct_apply (g : Similitude2D) :
     similitudeEquivSemidirectProduct g = ⟨Multiplicative.ofAdd g.shift, g.scale⟩ := by rfl
+
 /-- Inverse evaluation of `similitudeEquivSemidirectProduct`. -/
 @[simp, grind =] lemma similitudeEquivSemidirectProduct_symm_apply
     (p : Multiplicative ℂ ⋊[similitudeShiftAut] ℂˣ) :
@@ -495,9 +517,11 @@ lemma similitudeEquivAffineSemidirect_def :
           ext
           · simp [mul_comm]
           · simp [Units.smul_def, div_eq_inv_mul, add_comm] } := by rfl
+
 /-- Forward evaluation of `similitudeEquivAffineSemidirect`. -/
 @[simp, grind =] lemma similitudeEquivAffineSemidirect_apply (g : Similitude2D) :
     similitudeEquivAffineSemidirect g = ⟨(star g.scale)⁻¹, g.shift⟩ := by rfl
+
 /-- Inverse evaluation of `similitudeEquivAffineSemidirect`. -/
 @[simp, grind =] lemma similitudeEquivAffineSemidirect_symm_apply
     (p : AffineSemidirectGroup ℂˣ ℂ) :
@@ -529,9 +553,11 @@ noncomputable def similitudeLeftAct (g₀ : Similitude2D) (z : ℂ × ℂ) : ℂ
 lemma similitudeLeftAct_def (g₀ : Similitude2D) (z : ℂ × ℂ) :
     similitudeLeftAct g₀ z =
       ((g₀.scale : ℂ) * z.1, z.2 / star (g₀.scale : ℂ) + g₀.shift) := by rfl
+
 /-- First coordinate of `similitudeLeftAct`. -/
 @[simp, grind =] lemma similitudeLeftAct_fst (g₀ : Similitude2D) (z : ℂ × ℂ) :
     (similitudeLeftAct g₀ z).1 = (g₀.scale : ℂ) * z.1 := by rfl
+
 /-- Second coordinate of `similitudeLeftAct`. -/
 @[simp, grind =] lemma similitudeLeftAct_snd (g₀ : Similitude2D) (z : ℂ × ℂ) :
     (similitudeLeftAct g₀ z).2 = z.2 / star (g₀.scale : ℂ) + g₀.shift := by rfl

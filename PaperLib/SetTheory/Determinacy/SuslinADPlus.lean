@@ -1077,6 +1077,7 @@ open Ordinal Descriptive
 /-- Canonical embedding `α.ToType → Set.Iio α` via `Ordinal.typein`. -/
 noncomputable def ordToIio (α : Ordinal.{u}) (a : α.ToType) : Set.Iio α :=
   ⟨Ordinal.typein (α := α.ToType) (· < ·) a, Ordinal.typein_lt_self a⟩
+
 lemma ordToIio_def (α : Ordinal.{u}) (a : α.ToType) :
     ordToIio α a = ⟨Ordinal.typein (α := α.ToType) (· < ·) a, Ordinal.typein_lt_self a⟩ := by
   rw [ordToIio]
@@ -1084,6 +1085,7 @@ lemma ordToIio_def (α : Ordinal.{u}) (a : α.ToType) :
 /-- Canonical `ZFSet.{u}` encoding of a finite list of natural numbers `List ℕ`. -/
 noncomputable def listNatToZFSet (w : List ℕ) : ZFSet.{u} :=
   pair (w.length : Ordinal.{u}).toZFSet (baireRealToZFSet.{u} fun n ↦ w.getD n 0)
+
 lemma listNatToZFSet_def (w : List ℕ) : listNatToZFSet.{u} w =
     pair (w.length : Ordinal.{u}).toZFSet (baireRealToZFSet.{u} fun n ↦ w.getD n 0) := by
   rw [listNatToZFSet]
@@ -1097,13 +1099,16 @@ noncomputable def ordInfinityBorelCodeToZFSet : Descriptive.OrdInfinityBorelCode
         (pair α.toZFSet
           (iUnion fun a : α.ToType ↦
             {pair (ordToIio α a).1.toZFSet (ordInfinityBorelCodeToZFSet (f (ordToIio α a)))}))
+
 lemma ordInfinityBorelCodeToZFSet_basic (w : List ℕ) :
     ordInfinityBorelCodeToZFSet.{u} (.basic w) =
       pair (0 : Ordinal.{u}).toZFSet (listNatToZFSet.{u} w) := by rw [ordInfinityBorelCodeToZFSet]
+
 lemma ordInfinityBorelCodeToZFSet_compl (c : Descriptive.OrdInfinityBorelCode.{u}) :
     ordInfinityBorelCodeToZFSet.{u} (.compl c) =
       pair (1 : Ordinal.{u}).toZFSet (ordInfinityBorelCodeToZFSet.{u} c) := by
   rw [ordInfinityBorelCodeToZFSet]
+
 lemma ordInfinityBorelCodeToZFSet_iUnion (α : Ordinal.{u})
     (f : Set.Iio α → Descriptive.OrdInfinityBorelCode.{u}) :
     ordInfinityBorelCodeToZFSet.{u} (.iUnion α f) = pair (2 : Ordinal.{u}).toZFSet (pair α.toZFSet
@@ -1114,8 +1119,10 @@ lemma ordInfinityBorelCodeToZFSet_iUnion (α : Ordinal.{u})
 /-- Canonical `ZFSet.{u}` encoding of a countable `ZFSet`-valued sequence `ℕ → ZFSet.{u}`. -/
 noncomputable def natIndexedSeqToZFSet (g : ℕ → ZFSet.{u}) : ZFSet.{u} :=
   iUnion fun n : ℕ ↦ {pair (n : Ordinal.{u}).toZFSet (g n)}
+
 lemma natIndexedSeqToZFSet_def (g : ℕ → ZFSet.{u}) : natIndexedSeqToZFSet.{u} g =
     iUnion fun n : ℕ ↦ {pair (n : Ordinal.{u}).toZFSet (g n)} := by rw [natIndexedSeqToZFSet]
+
 @[simp, grind =] lemma mem_natIndexedSeqToZFSet_iff {g : ℕ → ZFSet.{u}} {z : ZFSet.{u}} :
     z ∈ natIndexedSeqToZFSet.{u} g ↔ ∃ n : ℕ, z = pair (n : Ordinal.{u}).toZFSet (g n) := by
   simp [natIndexedSeqToZFSet_def]
@@ -1124,6 +1131,7 @@ lemma natIndexedSeqToZFSet_def (g : ℕ → ZFSet.{u}) : natIndexedSeqToZFSet.{u
 noncomputable def listOrdToZFSet (α : Ordinal.{u}) (l : List (Set.Iio α)) : ZFSet.{u} :=
   pair (l.length : Ordinal.{u}).toZFSet
     (iUnion fun i : Fin l.length ↦ {pair (i.1 : Ordinal.{u}).toZFSet (l[i].1.toZFSet)})
+
 lemma listOrdToZFSet_def (α : Ordinal.{u}) (l : List (Set.Iio α)) :
     listOrdToZFSet.{u} α l = pair (l.length : Ordinal.{u}).toZFSet
       (iUnion fun i : Fin l.length ↦ {pair (i.1 : Ordinal.{u}).toZFSet (l[i].1.toZFSet)}) := by
@@ -1135,6 +1143,7 @@ noncomputable def ordinalContinuousMapToZFSet (α : Ordinal.{u})
   pair α.toZFSet (iUnion fun x : ℕ → α.ToType ↦
     {pair (natIndexedSeqToZFSet.{u} fun n ↦ (ordToIio α (x n)).1.toZFSet)
       (baireRealToZFSet.{u} (π (fun n ↦ ordToIio α (x n))))})
+
 lemma ordinalContinuousMapToZFSet_def (α : Ordinal.{u}) (π : (ℕ → Set.Iio α) → (ℕ → ℕ)) :
     ordinalContinuousMapToZFSet.{u} α π = pair α.toZFSet (iUnion fun x : ℕ → α.ToType ↦
       {pair (natIndexedSeqToZFSet.{u} fun n ↦ (ordToIio α (x n)).1.toZFSet)
@@ -1147,6 +1156,7 @@ noncomputable def ordinalStrategyOneToZFSet (α : Ordinal.{u})
   pair α.toZFSet (iUnion fun s : {l : List α.ToType // Even l.length} ↦
     {pair (listOrdToZFSet α (s.1.map (ordToIio α)))
       (σ ⟨s.1.map (ordToIio α), by simpa using s.2⟩).1.toZFSet})
+
 lemma ordinalStrategyOneToZFSet_def (α : Ordinal.{u})
     (σ : Descriptive.PlayerOneStrategy (Set.Iio α)) :
     ordinalStrategyOneToZFSet.{u} α σ = pair α.toZFSet
@@ -1161,6 +1171,7 @@ noncomputable def ordinalStrategyTwoToZFSet (α : Ordinal.{u})
   pair α.toZFSet (iUnion fun s : {l : List α.ToType // Odd l.length} ↦
     {pair (listOrdToZFSet α (s.1.map (ordToIio α)))
       (τ ⟨s.1.map (ordToIio α), by simpa using s.2⟩).1.toZFSet})
+
 lemma ordinalStrategyTwoToZFSet_def (α : Ordinal.{u})
     (τ : Descriptive.PlayerTwoStrategy (Set.Iio α)) :
     ordinalStrategyTwoToZFSet.{u} α τ = pair α.toZFSet
@@ -1322,10 +1333,13 @@ def SatisfiesADPlus (M : ZFClass.{u}) : Prop :=
 
 theorem SatisfiesADPlus.toSatisfiesDependentChoices {M : ZFClass.{u}}
     (h : SatisfiesADPlus M) : SatisfiesDependentChoices M := h.1
+
 theorem SatisfiesADPlus.toSatisfiesRealDeterminacy {M : ZFClass.{u}}
     (h : SatisfiesADPlus M) : SatisfiesRealDeterminacy M := h.2.1
+
 theorem SatisfiesADPlus.toSatisfiesInfinityBorel {M : ZFClass.{u}}
     (h : SatisfiesADPlus M) : SatisfiesInfinityBorel M := h.2.2.1
+
 theorem SatisfiesADPlus.toSatisfiesOrdinalDeterminacy {M : ZFClass.{u}}
     (h : SatisfiesADPlus M) : SatisfiesOrdinalDeterminacy M := h.2.2.2
 

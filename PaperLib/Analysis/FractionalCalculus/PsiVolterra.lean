@@ -56,6 +56,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 @[expose]
 noncomputable def psiRiemannLiouvilleIntegral (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) : E :=
   ∫ t in Ioo a x, (((ψ x - ψ t) ^ (α - 1) / Real.Gamma α) * deriv ψ t) • f t
+
 /-- Definitional unfolding of `FractionalCalculus.psiRiemannLiouvilleIntegral`. -/
 lemma psiRiemannLiouvilleIntegral_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleIntegral α a ψ f x =
@@ -65,6 +66,7 @@ lemma psiRiemannLiouvilleIntegral_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ �
 @[expose]
 def PsiRiemannLiouvilleIntegrable (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) : Prop :=
   IntegrableOn (fun t ↦ (((ψ x - ψ t) ^ (α - 1) / Real.Gamma α) * deriv ψ t) • f t) (Ioo a x)
+
 theorem psiRiemannLiouvilleIntegrable_iff {α a : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E} {x : ℝ} :
     PsiRiemannLiouvilleIntegrable α a ψ f x ↔
       IntegrableOn (fun t ↦ (((ψ x - ψ t) ^ (α - 1) / Real.Gamma α) * deriv ψ t) • f t)
@@ -75,6 +77,7 @@ theorem psiRiemannLiouvilleIntegrable_iff {α a : ℝ} {ψ : ℝ → ℝ} {f : �
 @[expose]
 noncomputable def psiRiemannLiouvilleDeriv (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) : E :=
   (deriv ψ x)⁻¹ • deriv (psiRiemannLiouvilleIntegral (1 - α) a ψ f) x
+
 /-- Definitional unfolding of `FractionalCalculus.psiRiemannLiouvilleDeriv`. -/
 lemma psiRiemannLiouvilleDeriv_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleDeriv α a ψ f x =
@@ -85,6 +88,7 @@ lemma psiRiemannLiouvilleDeriv_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → 
 @[expose]
 noncomputable def psiCaputoDeriv (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) : E :=
   psiRiemannLiouvilleIntegral (1 - α) a ψ (fun t ↦ (deriv ψ t)⁻¹ • deriv f t) x
+
 /-- Definitional unfolding of `FractionalCalculus.psiCaputoDeriv`. -/
 lemma psiCaputoDeriv_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiCaputoDeriv α a ψ f x =
@@ -93,103 +97,128 @@ lemma psiCaputoDeriv_def (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : �
 theorem psiRiemannLiouvilleIntegrable_of_le {α a x : ℝ} (h : x ≤ a) (ψ : ℝ → ℝ) (f : ℝ → E) :
     PsiRiemannLiouvilleIntegrable α a ψ f x := by
   rw [psiRiemannLiouvilleIntegrable_iff, Ioo_eq_empty_of_le h]; exact integrableOn_empty
+
 theorem psiRiemannLiouvilleIntegrable_same (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     PsiRiemannLiouvilleIntegrable α a ψ f a := psiRiemannLiouvilleIntegrable_of_le le_rfl ψ f
+
 theorem psiRiemannLiouvilleIntegrable_zero (α a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     PsiRiemannLiouvilleIntegrable α a ψ (0 : ℝ → E) x := by simp [PsiRiemannLiouvilleIntegrable]
+
 theorem PsiRiemannLiouvilleIntegrable.neg {α a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) :
     PsiRiemannLiouvilleIntegrable α a ψ (-f) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf ⊢; simp_rw [Pi.neg_apply, smul_neg]
   exact Integrable.neg hf
+
 theorem PsiRiemannLiouvilleIntegrable.smul {α a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E} (c : ℝ)
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) :
     PsiRiemannLiouvilleIntegrable α a ψ (c • f) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf ⊢; simp_rw [Pi.smul_apply, smul_comm _ c]
   exact Integrable.smul c hf
+
 theorem PsiRiemannLiouvilleIntegrable.add {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) (hg : PsiRiemannLiouvilleIntegrable α a ψ g x) :
     PsiRiemannLiouvilleIntegrable α a ψ (f + g) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf hg ⊢; simp_rw [Pi.add_apply, smul_add]
   exact Integrable.add hf hg
+
 theorem PsiRiemannLiouvilleIntegrable.sub {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) (hg : PsiRiemannLiouvilleIntegrable α a ψ g x) :
     PsiRiemannLiouvilleIntegrable α a ψ (f - g) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf hg ⊢; simp_rw [Pi.sub_apply, smul_sub]
   exact Integrable.sub hf hg
+
 theorem PsiRiemannLiouvilleIntegrable.congr {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (h : EqOn f g (Ioo a x)) (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) :
     PsiRiemannLiouvilleIntegrable α a ψ g x :=
   (psiRiemannLiouvilleIntegrable_iff.mp hf).congr_fun (fun _ ht ↦ by dsimp; rw [h ht])
     measurableSet_Ioo
+
 @[grind =] theorem psiRiemannLiouvilleIntegrable_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     PsiRiemannLiouvilleIntegrable α a id f x ↔ RiemannLiouvilleIntegrable α a f x := by
   simp [PsiRiemannLiouvilleIntegrable, riemannLiouvilleIntegrable_iff]
+
 theorem psiRiemannLiouvilleIntegral_congr {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (h : EqOn f g (Ioo a x)) :
     psiRiemannLiouvilleIntegral α a ψ f x = psiRiemannLiouvilleIntegral α a ψ g x :=
   setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by rw [h ht]
+
 @[grind =] theorem psiRiemannLiouvilleIntegral_of_le {α a x : ℝ} (h : x ≤ a) (ψ : ℝ → ℝ)
     (f : ℝ → E) : psiRiemannLiouvilleIntegral α a ψ f x = 0 := by
   rw [psiRiemannLiouvilleIntegral_def, Ioo_eq_empty_of_le h, setIntegral_empty]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_same (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiRiemannLiouvilleIntegral α a ψ f a = 0 := psiRiemannLiouvilleIntegral_of_le le_rfl ψ f
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_zero (α a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     psiRiemannLiouvilleIntegral α a ψ (0 : ℝ → E) x = 0 := by simp [psiRiemannLiouvilleIntegral_def]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_neg (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E)
     (x : ℝ) : psiRiemannLiouvilleIntegral α a ψ (-f) x = -psiRiemannLiouvilleIntegral α a ψ f x :=
   by simp [psiRiemannLiouvilleIntegral_def, integral_neg]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_const_smul (α a c : ℝ) (ψ : ℝ → ℝ)
     (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleIntegral α a ψ (c • f) x = c • psiRiemannLiouvilleIntegral α a ψ f x := by
   rw [psiRiemannLiouvilleIntegral_def, psiRiemannLiouvilleIntegral_def, ← integral_smul]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ smul_comm _ c _
+
 theorem psiRiemannLiouvilleIntegral_add {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) (hg : PsiRiemannLiouvilleIntegrable α a ψ g x) :
     psiRiemannLiouvilleIntegral α a ψ (f + g) x =
       psiRiemannLiouvilleIntegral α a ψ f x + psiRiemannLiouvilleIntegral α a ψ g x := by
   simp only [psiRiemannLiouvilleIntegral_def, Pi.add_apply, smul_add]; exact integral_add hf hg
+
 theorem psiRiemannLiouvilleIntegral_sub {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) (hg : PsiRiemannLiouvilleIntegrable α a ψ g x) :
     psiRiemannLiouvilleIntegral α a ψ (f - g) x =
       psiRiemannLiouvilleIntegral α a ψ f x - psiRiemannLiouvilleIntegral α a ψ g x := by
   simp only [psiRiemannLiouvilleIntegral_def, Pi.sub_apply, smul_sub]; exact integral_sub hf hg
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleIntegral α a id f x = riemannLiouvilleIntegral α a f x := by
   simp [psiRiemannLiouvilleIntegral_def, riemannLiouvilleIntegral_def]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_one (a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E)
     (x : ℝ) : psiRiemannLiouvilleIntegral 1 a ψ f x = ∫ t in Ioo a x, deriv ψ t • f t := by
   simp [psiRiemannLiouvilleIntegral_def]
+
 @[grind =] theorem psiRiemannLiouvilleDeriv_of_lt {α a x : ℝ} (h : x < a) (ψ : ℝ → ℝ)
     (f : ℝ → E) : psiRiemannLiouvilleDeriv α a ψ f x = 0 := by
   have hev := eventuallyEq_of_mem (Iio_mem_nhds h) fun _ hy ↦
     psiRiemannLiouvilleIntegral_of_le (α := 1 - α) (mem_Iio.mp hy).le ψ f
   rw [psiRiemannLiouvilleDeriv_def, hev.deriv_eq, deriv_const, smul_zero]
+
 @[simp, grind =] theorem psiRiemannLiouvilleDeriv_zero (α a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     psiRiemannLiouvilleDeriv α a ψ (0 : ℝ → E) x = 0 := by
   rw [psiRiemannLiouvilleDeriv_def, show psiRiemannLiouvilleIntegral (1 - α) a ψ (0 : ℝ → E) = 0
     from funext (psiRiemannLiouvilleIntegral_zero (1 - α) a ψ), Pi.zero_def, deriv_const, smul_zero]
+
 @[simp, grind =] theorem psiRiemannLiouvilleDeriv_neg (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleDeriv α a ψ (-f) x = -psiRiemannLiouvilleDeriv α a ψ f x := by
   rw [psiRiemannLiouvilleDeriv_def, psiRiemannLiouvilleDeriv_def,
     show psiRiemannLiouvilleIntegral (1 - α) a ψ (-f) = -psiRiemannLiouvilleIntegral (1 - α) a ψ f
       from funext (psiRiemannLiouvilleIntegral_neg (1 - α) a ψ f), deriv.neg, smul_neg]
+
 @[simp, grind =] theorem psiRiemannLiouvilleDeriv_const_smul (α a c : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E)
     (x : ℝ) : psiRiemannLiouvilleDeriv α a ψ (c • f) x = c • psiRiemannLiouvilleDeriv α a ψ f x :=
   by rw [psiRiemannLiouvilleDeriv_def, psiRiemannLiouvilleDeriv_def, show
     psiRiemannLiouvilleIntegral (1 - α) a ψ (c • f) = c • psiRiemannLiouvilleIntegral (1 - α) a ψ f
       from funext (psiRiemannLiouvilleIntegral_const_smul (1 - α) a c ψ f),
     deriv_const_smul_field, smul_comm]
+
 theorem psiRiemannLiouvilleDeriv_congr {α a b x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hx : x ∈ Ioo a b) (h : EqOn f g (Ioo a b)) :
     psiRiemannLiouvilleDeriv α a ψ f x = psiRiemannLiouvilleDeriv α a ψ g x := by
   have hev := eventuallyEq_of_mem (Ioo_mem_nhds hx.1 hx.2) fun _ hy ↦
     psiRiemannLiouvilleIntegral_congr (α := 1 - α) (ψ := ψ) (h.mono (Ioo_subset_Ioo_right hy.2.le))
   rw [psiRiemannLiouvilleDeriv_def, psiRiemannLiouvilleDeriv_def, hev.deriv_eq]
+
 @[simp, grind =] theorem psiRiemannLiouvilleDeriv_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleDeriv α a id f x = riemannLiouvilleDeriv α a f x := by
   rw [psiRiemannLiouvilleDeriv_def, riemannLiouvilleDeriv_def, deriv_id, inv_one, one_smul]
   congr 1; ext y; exact psiRiemannLiouvilleIntegral_id (1 - α) a f y
+
 /-- Kernel integral form of `psiCaputoDeriv` when $\psi'$ does not vanish on $(a, x)$. -/
 theorem psiCaputoDeriv_eq_integral {α a x : ℝ} {ψ : ℝ → ℝ}
     (hψ : ∀ t ∈ Ioo a x, deriv ψ t ≠ 0) (f : ℝ → E) :
@@ -198,30 +227,38 @@ theorem psiCaputoDeriv_eq_integral {α a x : ℝ} {ψ : ℝ → ℝ}
   rw [psiCaputoDeriv_def, psiRiemannLiouvilleIntegral_def]
   exact setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by
     rw [show (1 - α) - 1 = -α by ring, smul_smul, mul_assoc, mul_inv_cancel₀ (hψ t ht), mul_one]
+
 theorem psiCaputoDeriv_congr {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E} (h : EqOn f g (Ioo a x)) :
     psiCaputoDeriv α a ψ f x = psiCaputoDeriv α a ψ g x :=
   psiRiemannLiouvilleIntegral_congr fun t ht ↦ by
     rw [(eventuallyEq_of_mem (Ioo_mem_nhds ht.1 ht.2) h).deriv_eq]
+
 @[grind =] theorem psiCaputoDeriv_of_le {α a x : ℝ} (h : x ≤ a) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiCaputoDeriv α a ψ f x = 0 := psiRiemannLiouvilleIntegral_of_le h ψ _
+
 @[simp, grind =] theorem psiCaputoDeriv_same (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiCaputoDeriv α a ψ f a = 0 := psiCaputoDeriv_of_le le_rfl ψ f
+
 @[simp] theorem psiCaputoDeriv_const (α a : ℝ) (ψ : ℝ → ℝ) (c : E) (x : ℝ) :
     psiCaputoDeriv α a ψ (fun _ ↦ c) x = 0 := by
   rw [psiCaputoDeriv_def, show (fun t ↦ (deriv ψ t)⁻¹ • deriv (fun _ : ℝ ↦ c) t) = 0 from
     funext fun t ↦ by simp [deriv_const], psiRiemannLiouvilleIntegral_zero]
+
 @[simp, grind =] theorem psiCaputoDeriv_zero (α a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     psiCaputoDeriv α a ψ (0 : ℝ → E) x = 0 := psiCaputoDeriv_const α a ψ 0 x
+
 @[simp, grind =] theorem psiCaputoDeriv_neg (α a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiCaputoDeriv α a ψ (-f) x = -psiCaputoDeriv α a ψ f x := by
   rw [psiCaputoDeriv_def, psiCaputoDeriv_def, show (fun t ↦ (deriv ψ t)⁻¹ • deriv (-f) t) =
     -(fun t ↦ (deriv ψ t)⁻¹ • deriv f t) from funext fun t ↦ by
       rw [Pi.neg_apply, deriv.neg, smul_neg], psiRiemannLiouvilleIntegral_neg]
+
 @[simp, grind =] theorem psiCaputoDeriv_const_smul (α a c : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) (x : ℝ) :
     psiCaputoDeriv α a ψ (c • f) x = c • psiCaputoDeriv α a ψ f x := by
   rw [psiCaputoDeriv_def, psiCaputoDeriv_def, show (fun t ↦ (deriv ψ t)⁻¹ • deriv (c • f) t) =
     c • (fun t ↦ (deriv ψ t)⁻¹ • deriv f t) from funext fun t ↦ by
       rw [Pi.smul_apply, deriv_const_smul_field, smul_comm], psiRiemannLiouvilleIntegral_const_smul]
+
 theorem psiCaputoDeriv_add {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf_diff : ∀ t ∈ Ioo a x, DifferentiableAt ℝ f t)
     (hg_diff : ∀ t ∈ Ioo a x, DifferentiableAt ℝ g t)
@@ -232,6 +269,7 @@ theorem psiCaputoDeriv_add {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     ← psiRiemannLiouvilleIntegral_add hf_int hg_int]
   exact psiRiemannLiouvilleIntegral_congr fun t ht ↦ by
     rw [Pi.add_apply, deriv_add (hf_diff t ht) (hg_diff t ht), smul_add]
+
 theorem psiCaputoDeriv_sub {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf_diff : ∀ t ∈ Ioo a x, DifferentiableAt ℝ f t)
     (hg_diff : ∀ t ∈ Ioo a x, DifferentiableAt ℝ g t)
@@ -242,6 +280,7 @@ theorem psiCaputoDeriv_sub {α a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     ← psiRiemannLiouvilleIntegral_sub hf_int hg_int]
   exact psiRiemannLiouvilleIntegral_congr fun t ht ↦ by
     rw [Pi.sub_apply, deriv_sub (hf_diff t ht) (hg_diff t ht), smul_sub]
+
 @[simp, grind =] theorem psiCaputoDeriv_id (α a : ℝ) (f : ℝ → E) (x : ℝ) :
     psiCaputoDeriv α a id f x = caputoDeriv α a f x := by
   rw [psiCaputoDeriv_def, caputoDeriv_def, psiRiemannLiouvilleIntegral_id]; simp
@@ -261,31 +300,41 @@ def IsFractionalScale (ψ : ℝ → ℝ) (a b : ℝ) : Prop :=
 theorem isFractionalScale_iff {ψ : ℝ → ℝ} {a b : ℝ} :
     IsFractionalScale ψ a b ↔ (∀ t ∈ Icc a b, DifferentiableAt ℝ ψ t) ∧
       ContinuousOn (deriv ψ) (Icc a b) ∧ (∀ t ∈ Icc a b, 0 < deriv ψ t) := Iff.rfl
+
 theorem IsFractionalScale.differentiableAt {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) {t : ℝ} (ht : t ∈ Icc a b) : DifferentiableAt ℝ ψ t := hψ.1 t ht
+
 theorem IsFractionalScale.continuousOn_deriv {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) : ContinuousOn (deriv ψ) (Icc a b) := hψ.2.1
+
 theorem IsFractionalScale.deriv_pos {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) (t : ℝ) (ht : t ∈ Icc a b) : 0 < deriv ψ t := hψ.2.2 t ht
+
 theorem IsFractionalScale.deriv_ne_zero {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) {t : ℝ} (ht : t ∈ Icc a b) : deriv ψ t ≠ 0 :=
   (hψ.deriv_pos t ht).ne'
+
 theorem IsFractionalScale.continuousOn {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) : ContinuousOn ψ (Icc a b) :=
   fun _ ht ↦ (hψ.differentiableAt ht).continuousAt.continuousWithinAt
+
 theorem IsFractionalScale.mono {ψ : ℝ → ℝ} {a b c d : ℝ}
     (hψ : IsFractionalScale ψ a b) (hsub : Icc c d ⊆ Icc a b) : IsFractionalScale ψ c d :=
   ⟨fun _ ht ↦ hψ.differentiableAt (hsub ht), hψ.continuousOn_deriv.mono hsub,
     fun t ht ↦ hψ.deriv_pos t (hsub ht)⟩
+
 theorem IsFractionalScale.strictMonoOn {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) : StrictMonoOn ψ (Icc a b) :=
   strictMonoOn_of_deriv_pos (convex_Icc a b) hψ.continuousOn
     fun t ht ↦ hψ.deriv_pos t (interior_subset ht)
+
 theorem IsFractionalScale.injOn {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) : InjOn ψ (Icc a b) := hψ.strictMonoOn.injOn
+
 theorem IsFractionalScale.image_Ioo {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) (hab : a ≤ b) : ψ '' Ioo a b = Ioo (ψ a) (ψ b) :=
   hψ.continuousOn.image_Ioo_of_strictMonoOn hab hψ.strictMonoOn
+
 theorem IsFractionalScale.image_Icc {ψ : ℝ → ℝ} {a b : ℝ}
     (hψ : IsFractionalScale ψ a b) (hab : a ≤ b) : ψ '' Icc a b = Icc (ψ a) (ψ b) :=
   hψ.continuousOn.image_Icc_of_monotoneOn hab hψ.strictMonoOn.monotoneOn
@@ -295,6 +344,7 @@ theorem isFractionalScale_id (a b : ℝ) : IsFractionalScale id a b := by
   have hder : deriv (id : ℝ → ℝ) = fun _ ↦ 1 := funext fun t ↦ deriv_id t
   exact ⟨fun _ _ ↦ differentiableAt_id, by rw [hder]; exact continuousOn_const,
     fun _ _ ↦ by rw [hder]; exact zero_lt_one⟩
+
 /-- Any affine map $t \mapsto c t + d$ ($c > 0$) is an admissible scale on $[a, b]$. -/
 theorem isFractionalScale_affine {c : ℝ} (hc : 0 < c) (d a b : ℝ) :
     IsFractionalScale (fun t ↦ c * t + d) a b := by
@@ -304,10 +354,12 @@ theorem isFractionalScale_affine {c : ℝ} (hc : 0 < c) (d a b : ℝ) :
   have hder : deriv (fun t : ℝ ↦ c * t + d) = fun _ ↦ c := funext fun t ↦ (hd t).deriv
   exact ⟨fun t _ ↦ (hd t).differentiableAt,
     by rw [hder]; exact continuousOn_const, fun _ _ ↦ by rw [hder]; exact hc⟩
+
 /-- The exponential map `Real.exp` is an admissible scale on every interval $[a, b]$. -/
 theorem isFractionalScale_exp (a b : ℝ) : IsFractionalScale Real.exp a b :=
   ⟨fun _ _ ↦ Real.differentiableAt_exp, Real.continuous_exp.continuousOn.congr fun _ _ ↦ by simp,
     fun t _ ↦ by rw [Real.deriv_exp]; exact Real.exp_pos t⟩
+
 /-- The shifted square-root scale $t \mapsto \sqrt{t + c}$ is admissible on $[a, b]$ whenever
 $0 < a + c$. -/
 theorem isFractionalScale_sqrt_add {a b c : ℝ} (hac : 0 < a + c) :
@@ -331,19 +383,25 @@ theorem isFractionalScale_sqrt_shift (b : ℝ) :
 /-- Inverse scale function $\psi^{-1}$ on $[a, b]$, defined as `Function.invFunOn ψ (Icc a b)`. -/
 @[expose]
 noncomputable def scaleInv (ψ : ℝ → ℝ) (a b : ℝ) : ℝ → ℝ := Function.invFunOn ψ (Icc a b)
+
 /-- Definitional unfolding of `FractionalCalculus.scaleInv`. -/
 lemma scaleInv_def (ψ : ℝ → ℝ) (a b : ℝ) : scaleInv ψ a b = Function.invFunOn ψ (Icc a b) := rfl
+
 theorem scaleInv_mem {ψ : ℝ → ℝ} {a b u : ℝ} (hu : u ∈ ψ '' Icc a b) :
     scaleInv ψ a b u ∈ Icc a b := Function.invFunOn_mem hu
+
 theorem IsFractionalScale.scaleInv_mem_Icc {ψ : ℝ → ℝ} {a b u : ℝ}
     (hψ : IsFractionalScale ψ a b) (hab : a ≤ b) (hu : u ∈ Icc (ψ a) (ψ b)) :
     scaleInv ψ a b u ∈ Icc a b := by rw [← hψ.image_Icc hab] at hu; exact scaleInv_mem hu
+
 theorem comp_scaleInv {ψ : ℝ → ℝ} {a b u : ℝ}
     (hψ : IsFractionalScale ψ a b) (hab : a ≤ b) (hu : u ∈ Icc (ψ a) (ψ b)) :
     ψ (scaleInv ψ a b u) = u := by rw [← hψ.image_Icc hab] at hu; exact Function.invFunOn_eq hu
+
 theorem scaleInv_comp {ψ : ℝ → ℝ} {a b t : ℝ}
     (hψ : IsFractionalScale ψ a b) (ht : t ∈ Icc a b) : scaleInv ψ a b (ψ t) = t :=
   hψ.injOn (Function.invFunOn_apply_mem ht) ht (Function.invFunOn_apply_eq ht)
+
 theorem IsFractionalScale.scaleInv_mem_Ioo {ψ : ℝ → ℝ} {a b u : ℝ}
     (hψ : IsFractionalScale ψ a b) (hab : a ≤ b) (hu : u ∈ Ioo (ψ a) (ψ b)) :
     scaleInv ψ a b u ∈ Ioo a b := by
@@ -351,6 +409,7 @@ theorem IsFractionalScale.scaleInv_mem_Ioo {ψ : ℝ → ℝ} {a b u : ℝ}
   have hψeq := comp_scaleInv hψ hab (Ioo_subset_Icc_self hu)
   exact ⟨lt_of_le_of_ne hmem.1 fun heq ↦ hu.1.ne (by rw [← heq] at hψeq; exact hψeq),
     lt_of_le_of_ne hmem.2 fun heq ↦ hu.2.ne (by rw [heq] at hψeq; exact hψeq.symm)⟩
+
 theorem scaleInv_id {a b u : ℝ} (hu : u ∈ Icc a b) : scaleInv id a b u = u :=
   scaleInv_comp (isFractionalScale_id a b) hu
 
@@ -886,6 +945,7 @@ section Witnesses
 theorem not_isFractionalScale_neg_id {a b : ℝ} (hab : a ≤ b) :
     ¬ IsFractionalScale (fun t ↦ -t) a b := fun h ↦
   by have hpos := h.deriv_pos a (left_mem_Icc.mpr hab); rw [deriv_neg''] at hpos; linarith
+
 /-- Concrete $\psi$-Caputo evaluation witness for $\psi = \exp$ anchored at $a = 0$. -/
 theorem psiCaputoDeriv_exp_sub_one_sq {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
     psiCaputoDeriv α 0 Real.exp (fun t ↦ (Real.exp t - 1) ^ 2) x =
@@ -895,6 +955,7 @@ theorem psiCaputoDeriv_exp_sub_one_sq {α x : ℝ} (hα : α < 1) (hx : 0 < x) :
   rw [hfun, psiCaputoDeriv_sub_rpow hα (by norm_num) hx (isFractionalScale_exp 0 x),
     Real.exp_zero, show (2 : ℝ) + 1 = 3 by norm_num, show Real.Gamma (3 : ℝ) = 2 by
       rw [show (3 : ℝ) = (2 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]; norm_num]
+
 /-- Positive non-vacuity witness for `PsiRiemannLiouvilleIntegrable` on `[Nontrivial E]`. -/
 theorem exists_psiRiemannLiouvilleIntegrable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Nontrivial E] {α a x : ℝ} {ψ : ℝ → ℝ} (hα : 0 < α) (hψ : IsFractionalScale ψ a x) :

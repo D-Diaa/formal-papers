@@ -71,8 +71,10 @@ def stdBasis (x y : α) : IncidenceAlgebra K α where
 
 theorem stdBasis_def (x y : α) :
     ⇑(stdBasis (K := K) x y) = fun a b ↦ if a = x ∧ b = y ∧ x ≤ y then 1 else 0 := rfl
+
 @[simp, grind =] theorem stdBasis_apply (x y a b : α) :
     (stdBasis x y : IncidenceAlgebra K α) a b = if a = x ∧ b = y ∧ x ≤ y then 1 else 0 := rfl
+
 @[simp] theorem stdBasis_eq_zero_of_not_le {x y : α} (hxy : ¬ x ≤ y) :
     (stdBasis x y : IncidenceAlgebra K α) = 0 := by ext a b; simp [hxy]
 end StdBasisDef
@@ -120,6 +122,7 @@ def equivFunLe [DecidableLE α] [Semiring K] :
 
 @[simp, grind =] theorem equivFunLe_apply [DecidableLE α] [Semiring K] (f : IncidenceAlgebra K α)
     (p : {p : α × α // p.1 ≤ p.2}) : equivFunLe K α f p = f p.1.1 p.1.2 := rfl
+
 @[simp, grind =] theorem equivFunLe_symm_apply [DecidableLE α] [Semiring K]
     (g : {p : α × α // p.1 ≤ p.2} → K) (a b : α) :
     (equivFunLe K α).symm g a b = if h : a ≤ b then g ⟨(a, b), h⟩ else 0 := rfl
@@ -232,8 +235,10 @@ def toMatrixAlgHom : IncidenceAlgebra K α →ₐ[K] Matrix α α K where
 
 theorem toMatrixAlgHom_def :
     ⇑(toMatrixAlgHom (K := K) (α := α)) = fun f ↦ Matrix.of fun a b ↦ f a b := rfl
+
 @[simp, grind =] theorem toMatrixAlgHom_apply (f : IncidenceAlgebra K α) (a b : α) :
     toMatrixAlgHom f a b = f a b := rfl
+
 theorem toMatrixAlgHom_injective : Function.Injective (toMatrixAlgHom (K := K) (α := α)) :=
   fun _ _ hfg ↦ by ext a b _; exact congr_fun (congr_fun hfg a) b
 
@@ -264,23 +269,31 @@ def IsDiag [Zero K] [LE α] (f : IncidenceAlgebra K α) : Prop := ∀ a b : α, 
 
 theorem isDiag_iff [Zero K] [LE α] {f : IncidenceAlgebra K α} :
     IsDiag f ↔ ∀ a b : α, a ≠ b → f a b = 0 := Iff.rfl
+
 theorem isDiag_zero [Zero K] [LE α] : IsDiag (0 : IncidenceAlgebra K α) := fun _ _ _ ↦ rfl
+
 theorem isDiag_one [Zero K] [One K] [Preorder α] [DecidableEq α] :
     IsDiag (1 : IncidenceAlgebra K α) := fun _ _ hab ↦ by simp [one_apply, hab]
+
 theorem isDiag_iff_toMatrix_isDiag [PartialOrder α] [Fintype α] [LocallyFiniteOrder α]
     [DecidableEq α] [CommSemiring K] {f : IncidenceAlgebra K α} :
     IsDiag f ↔ (toMatrixAlgHom f).IsDiag := ⟨fun h _ _ hij ↦ h _ _ hij, fun h _ _ hij ↦ h hij⟩
+
 theorem isDiag_stdBasis_diag [Zero K] [One K] [Preorder α] [DecidableEq α] [DecidableLE α]
     (x : α) : IsDiag (stdBasis x x : IncidenceAlgebra K α) := fun _ _ hab ↦ by
   rw [stdBasis_self_apply, ite_eq_right]; rintro ⟨rfl, rfl⟩; exact hab rfl
+
 theorem IsDiag.add [AddZeroClass K] [LE α] {f g : IncidenceAlgebra K α}
     (hf : IsDiag f) (hg : IsDiag g) : IsDiag (f + g) := fun a b hab ↦ by
   rw [add_apply, hf a b hab, hg a b hab, add_zero]
+
 theorem IsDiag.neg [AddGroup K] [LE α] {f : IncidenceAlgebra K α} (hf : IsDiag f) :
     IsDiag (-f) := fun a b hab ↦ by rw [neg_apply, hf a b hab, neg_zero]
+
 theorem IsDiag.sub [AddGroup K] [LE α] {f g : IncidenceAlgebra K α}
     (hf : IsDiag f) (hg : IsDiag g) : IsDiag (f - g) := fun a b hab ↦ by
   rw [sub_apply, hf a b hab, hg a b hab, sub_zero]
+
 theorem IsDiag.smul {M : Type*} [Zero K] [SMulZeroClass M K] [LE α] (c : M)
     {f : IncidenceAlgebra K α} (hf : IsDiag f) : IsDiag (c • f) := fun a b hab ↦ by
   rw [constSMul_apply, hf a b hab, smul_zero]
@@ -314,6 +327,7 @@ theorem IsDiag.mul [Preorder α] [LocallyFiniteOrder α] [NonUnitalNonAssocSemir
 /-- The diagonal support `{x : α | f x x ≠ 0}` of `f : IncidenceAlgebra K α`. -/
 def diagSupp [LE α] [Fintype α] [Zero K] [DecidableEq K] (f : IncidenceAlgebra K α) : Finset α :=
   Finset.univ.filter fun x ↦ f x x ≠ 0
+
 @[simp, grind =] theorem mem_diagSupp [LE α] [Fintype α] [Zero K] [DecidableEq K]
     {f : IncidenceAlgebra K α} {x : α} : x ∈ diagSupp f ↔ f x x ≠ 0 := by simp [diagSupp]
 
@@ -329,24 +343,32 @@ def diagPart [Zero K] (f : IncidenceAlgebra K α) : IncidenceAlgebra K α where
 
 theorem diagPart_def [Zero K] (f : IncidenceAlgebra K α) :
     ⇑(diagPart f) = fun a b ↦ if a = b then f a a else 0 := rfl
+
 @[simp, grind =] theorem diagPart_apply [Zero K] (f : IncidenceAlgebra K α) (a b : α) :
     diagPart f a b = if a = b then f a a else 0 := rfl
+
 theorem diagPart_self [Zero K] (f : IncidenceAlgebra K α) (a : α) :
     diagPart f a a = f a a := by simp [diagPart_apply]
+
 theorem isDiag_diagPart [Zero K] (f : IncidenceAlgebra K α) : IsDiag (diagPart f) :=
   fun _ _ hab ↦ by simp [diagPart_apply, hab]
+
 theorem diagPart_eq_self_iff [Zero K] {f : IncidenceAlgebra K α} : diagPart f = f ↔ IsDiag f :=
   ⟨fun h ↦ h ▸ isDiag_diagPart f, fun hf ↦ by
     ext a b _; rw [diagPart_apply]; split_ifs with h
     · subst h; rfl
     · exact (hf a b h).symm⟩
+
 @[simp] theorem diagPart_zero [Zero K] : diagPart (0 : IncidenceAlgebra K α) = 0 := by
   ext a b _; simp
+
 @[simp] theorem diagPart_one [Zero K] [One K] : diagPart (1 : IncidenceAlgebra K α) = 1 :=
   diagPart_eq_self_iff.mpr isDiag_one
+
 @[simp] theorem diagPart_add [AddZeroClass K] (f g : IncidenceAlgebra K α) :
     diagPart (f + g) = diagPart f + diagPart g := by
   ext a b _; by_cases h : a = b <;> simp [add_apply, h]
+
 theorem diagPart_eq_sum [Fintype α] [DecidableLE α] [Semiring K] (f : IncidenceAlgebra K α) :
     diagPart f = ∑ x : α, f x x • stdBasis x x := by
   conv_lhs => rw [eq_sum_stdBasis (diagPart f)]
@@ -406,12 +428,16 @@ def diagInclAlgHom : (α → K) →ₐ[K] IncidenceAlgebra K α where
 
 @[simp, grind =] theorem diagInclAlgHom_apply (d : α → K) (a b : α) :
     diagInclAlgHom d a b = if a = b then d a else 0 := rfl
+
 @[simp] theorem diagAlgHom_diagInclAlgHom (d : α → K) :
     diagAlgHom (diagInclAlgHom (K := K) (α := α) d) = d := by ext a; simp
+
 theorem diagInclAlgHom_diagAlgHom (f : IncidenceAlgebra K α) :
     diagInclAlgHom (diagAlgHom f) = diagPart f := by ext a b _; simp
+
 theorem diagAlgHom_surjective : Function.Surjective (diagAlgHom (K := K) (α := α)) :=
   Function.RightInverse.surjective diagAlgHom_diagInclAlgHom
+
 theorem diagInclAlgHom_injective : Function.Injective (diagInclAlgHom (K := K) (α := α)) :=
   Function.LeftInverse.injective diagAlgHom_diagInclAlgHom
 
@@ -443,6 +469,7 @@ def diagSubalgebraEquiv : diagSubalgebra K α ≃ₐ[K] (α → K) where
 
 @[simp, grind =] theorem diagSubalgebraEquiv_apply (f : diagSubalgebra K α) (a : α) :
     diagSubalgebraEquiv K α f a = f.1 a a := rfl
+
 @[simp, grind =] theorem diagSubalgebraEquiv_symm_apply (d : α → K) (a b : α) :
     ((diagSubalgebraEquiv K α).symm d).1 a b = if a = b then d a else 0 := rfl
 
@@ -458,14 +485,19 @@ def diagIdem [Zero K] [One K] (s : Finset α) : IncidenceAlgebra K α where
 
 theorem diagIdem_def [Zero K] [One K] (s : Finset α) :
     ⇑(diagIdem (K := K) s) = fun a b ↦ if a = b ∧ a ∈ s then 1 else 0 := rfl
+
 @[simp, grind =] theorem diagIdem_apply [Zero K] [One K] (s : Finset α) (a b : α) :
     (diagIdem s : IncidenceAlgebra K α) a b = if a = b ∧ a ∈ s then 1 else 0 := rfl
+
 theorem isDiag_diagIdem [Zero K] [One K] (s : Finset α) :
     IsDiag (diagIdem s : IncidenceAlgebra K α) := fun _ _ hab ↦ by simp [hab]
+
 @[simp] theorem diagIdem_empty [Zero K] [One K] :
     (diagIdem (∅ : Finset α) : IncidenceAlgebra K α) = 0 := by ext a b _; simp
+
 @[simp] theorem diagIdem_univ [Fintype α] [Zero K] [One K] :
     (diagIdem (Finset.univ : Finset α) : IncidenceAlgebra K α) = 1 := by ext a b _; simp [one_apply]
+
 @[simp] theorem diagIdem_singleton [Zero K] [One K] [DecidableLE α] (x : α) :
     (diagIdem ({x} : Finset α) : IncidenceAlgebra K α) = stdBasis x x := by
   ext a b _; obtain rfl | hax := eq_or_ne a x
@@ -489,17 +521,21 @@ variable [LocallyFiniteOrder α]
 theorem diagIdem_mul_apply [Semiring K] (s : Finset α) (f : IncidenceAlgebra K α)
     (a b : α) : ((diagIdem s : IncidenceAlgebra K α) * f) a b = if a ∈ s then f a b else 0 := by
   rw [(isDiag_diagIdem s).mul_apply_left f a b, diagIdem_apply]; by_cases h : a ∈ s <;> simp [h]
+
 theorem mul_diagIdem_apply [Semiring K] (f : IncidenceAlgebra K α) (s : Finset α)
     (a b : α) : (f * (diagIdem s : IncidenceAlgebra K α)) a b = if b ∈ s then f a b else 0 := by
   rw [(isDiag_diagIdem s).mul_apply_right f a b, diagIdem_apply]; by_cases h : b ∈ s <;> simp [h]
+
 @[simp] theorem diagIdem_mul_diagIdem [Semiring K] (s t : Finset α) :
     (diagIdem s : IncidenceAlgebra K α) * diagIdem t = diagIdem (s ∩ t) := by
   ext a b _; rw [diagIdem_mul_apply, diagIdem_apply, diagIdem_apply]
   obtain rfl | hab := eq_or_ne a b
   · by_cases hs : a ∈ s <;> by_cases ht : a ∈ t <;> simp [hs, ht]
   · simp [hab]
+
 theorem isIdempotentElem_diagIdem [Semiring K] (s : Finset α) :
     IsIdempotentElem (diagIdem s : IncidenceAlgebra K α) := by simp [IsIdempotentElem]
+
 theorem diagIdem_mul_eq_zero_of_disjoint [Semiring K] {s t : Finset α} (h : Disjoint s t) :
     (diagIdem s : IncidenceAlgebra K α) * diagIdem t = 0 := by
   rw [diagIdem_mul_diagIdem, Finset.disjoint_iff_inter_eq_empty.mp h, diagIdem_empty]
@@ -571,6 +607,7 @@ def cornerAlgEquivIncidenceAlgebra [CommSemiring K] (s : Finset α) :
 @[simp, grind =] theorem cornerAlgEquivIncidenceAlgebra_apply [CommSemiring K] (s : Finset α)
     (f : (isIdempotentElem_diagIdem (K := K) s).Corner) (x y : {x : α // x ∈ s}) :
     cornerAlgEquivIncidenceAlgebra s f x y = f.1 x.1 y.1 := rfl
+
 @[simp, grind =] theorem cornerAlgEquivIncidenceAlgebra_symm_apply [CommSemiring K] (s : Finset α)
     (g : IncidenceAlgebra K {x : α // x ∈ s}) (a b : α) :
     ((cornerAlgEquivIncidenceAlgebra s).symm g).1 a b =
@@ -775,6 +812,7 @@ def quotientStrictIdealAlgEquiv : (IncidenceAlgebra K α ⧸ strictIdeal K α) �
 
 @[simp, grind =] theorem quotientStrictIdealAlgEquiv_mk (f : IncidenceAlgebra K α) :
     quotientStrictIdealAlgEquiv K α (Ideal.Quotient.mk (strictIdeal K α) f) = fun a ↦ f a a := rfl
+
 @[simp, grind =] theorem quotientStrictIdealAlgEquiv_symm_apply (d : α → K) :
     (quotientStrictIdealAlgEquiv K α).symm d =
       Ideal.Quotient.mk (strictIdeal K α) (diagInclAlgHom d) := rfl
@@ -897,6 +935,7 @@ noncomputable def orthoIdemDiagUnit {ι : Type*} [Fintype ι] {e : ι → Incide
 @[simp, grind =] theorem coe_orthoIdemDiagUnit {ι : Type*} [Fintype ι]
     {e : ι → IncidenceAlgebra K α} (he : OrthogonalIdempotents e) :
     (orthoIdemDiagUnit he : IncidenceAlgebra K α) = orthoIdemDiagConjElem e := rfl
+
 theorem inv_mul_mul_orthoIdemDiagUnit {ι : Type*} [Fintype ι]
     {e : ι → IncidenceAlgebra K α} (he : OrthogonalIdempotents e) (i : ι) :
     (↑(orthoIdemDiagUnit he)⁻¹ : IncidenceAlgebra K α) * e i *
@@ -933,6 +972,7 @@ theorem exists_unit_conj_isDiag_of_pairwise_orthogonal {ι : Type*} [Finite ι]
 /-- Explicit conjugating element `(1 - e)(1 - diagPart e) + e · diagPart e` for an idempotent. -/
 def idemDiagConjElem (e : IncidenceAlgebra K α) : IncidenceAlgebra K α :=
   (1 - e) * (1 - diagPart e) + e * diagPart e
+
 theorem idemDiagConjElem_eq_ortho (e : IncidenceAlgebra K α) :
     idemDiagConjElem e = orthoIdemDiagConjElem (fun _ : Unit ↦ e) := by
   simp [idemDiagConjElem, orthoIdemDiagConjElem]
@@ -945,6 +985,7 @@ noncomputable def idemDiagUnit {e : IncidenceAlgebra K α} (he : IsIdempotentEle
 @[simp, grind =] theorem coe_idemDiagUnit {e : IncidenceAlgebra K α} (he : IsIdempotentElem e) :
     (idemDiagUnit he : IncidenceAlgebra K α) = idemDiagConjElem e := by
   rw [idemDiagUnit, coe_orthoIdemDiagUnit, idemDiagConjElem_eq_ortho]
+
 theorem inv_mul_mul_idemDiagUnit {e : IncidenceAlgebra K α} (he : IsIdempotentElem e) :
     (↑(idemDiagUnit he)⁻¹ : IncidenceAlgebra K α) * e * (idemDiagUnit he : IncidenceAlgebra K α) =
       diagPart e :=
@@ -1000,21 +1041,28 @@ def mapOrderIso (σ : α ≃o β) : IncidenceAlgebra K α ≃ₐ[K] IncidenceAlg
 
 @[simp, grind =] theorem mapOrderIso_apply (σ : α ≃o β) (f : IncidenceAlgebra K α) (a b : β) :
     mapOrderIso σ f a b = f (σ.symm a) (σ.symm b) := rfl
+
 @[simp, grind =] theorem mapOrderIso_symm_apply (σ : α ≃o β) (g : IncidenceAlgebra K β)
     (a b : α) : (mapOrderIso σ).symm g a b = g (σ a) (σ b) := rfl
+
 @[simp] theorem mapOrderIso_refl : mapOrderIso (K := K) (OrderIso.refl α) = AlgEquiv.refl := by
   ext f a b; rfl
+
 @[simp] theorem mapOrderIso_symm (σ : α ≃o β) :
     (mapOrderIso (K := K) σ).symm = mapOrderIso σ.symm := by ext g a b; rfl
+
 theorem mapOrderIso_trans (σ : α ≃o β) (τ : β ≃o γ) :
     mapOrderIso (K := K) (σ.trans τ) = (mapOrderIso σ).trans (mapOrderIso τ) := by ext f a b; rfl
+
 @[simp] theorem mapOrderIso_stdBasis [DecidableLE α] [DecidableLE β] (σ : α ≃o β) (x y : α) :
     mapOrderIso σ (stdBasis x y : IncidenceAlgebra K α) = stdBasis (σ x) (σ y) := by
   ext a b _; simp only [mapOrderIso_apply, stdBasis_apply]
   exact if_congr (by simp [σ.symm_apply_eq, σ.le_iff_le]) rfl rfl
+
 @[simp] theorem mapOrderIso_diagPart (σ : α ≃o β) (f : IncidenceAlgebra K α) :
     mapOrderIso σ (diagPart f) = diagPart (mapOrderIso σ f) := by
   ext a b _; exact if_congr σ.symm.injective.eq_iff rfl rfl
+
 @[simp] theorem mapOrderIso_diagIdem (σ : α ≃o β) (s : Finset α) :
     mapOrderIso σ (diagIdem s : IncidenceAlgebra K α) = diagIdem (s.map σ.toEquiv.toEmbedding) := by
   ext a b _; simp only [mapOrderIso_apply, diagIdem_apply, Finset.mem_map, RelIso.coe_fn_toEquiv,

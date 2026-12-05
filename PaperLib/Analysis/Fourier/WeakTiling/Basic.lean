@@ -48,6 +48,7 @@ private lemma sum_indicator_mul_eq {G α : Type*} [Fintype G] [Semiring α]
     Finset.sum_eq_zero fun a ha ↦ by
       rw [Set.indicator_of_notMem (Finset.mem_filter.mp ha).2, zero_mul]
   rw [h1, h2, add_zero]
+
 private lemma indicator_nonneg_real {G : Type*} (S : Set G) (x : G) :
     0 ≤ Set.indicator S (1 : G → ℝ) x := by by_cases hx : x ∈ S <;> simp [hx]
 /-! ### Real Discrete Convolution and DFT Identities -/
@@ -57,32 +58,42 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
 /-- Discrete convolution $(f * g)(x) = \sum_{y \in G} f(x - y)\,g(y)$ on a finite abelian
 group $G$. -/
 def realConv (f g : G → ℝ) (x : G) : ℝ := ∑ y : G, f (x - y) * g y
+
 theorem realConv_def (f g : G → ℝ) : realConv f g = fun x : G ↦ ∑ y : G, f (x - y) * g y := by rfl
+
 @[simp, grind =] theorem realConv_apply (f g : G → ℝ) (x : G) :
     realConv f g x = ∑ y : G, f (x - y) * g y := by rfl
+
 @[simp] theorem realConv_zero_left (g : G → ℝ) : realConv 0 g = 0 := by ext x; simp
+
 @[simp] theorem realConv_zero_right (f : G → ℝ) : realConv f 0 = 0 := by ext x; simp
+
 /-- Left additivity of `AddChar.realConv`. -/
 theorem realConv_add_left (f₁ f₂ g : G → ℝ) :
     realConv (f₁ + f₂) g = realConv f₁ g + realConv f₂ g := by
   ext x; simp [Finset.sum_add_distrib, add_mul]
+
 /-- Right additivity of `AddChar.realConv`. -/
 theorem realConv_add_right (f g₁ g₂ : G → ℝ) :
     realConv f (g₁ + g₂) = realConv f g₁ + realConv f g₂ := by
   ext x; simp [Finset.sum_add_distrib, mul_add]
+
 /-- Left scalar homogeneity of `AddChar.realConv`. -/
 theorem realConv_smul_left (c : ℝ) (f g : G → ℝ) :
     realConv (c • f) g = c • realConv f g := by ext x; simp [Finset.mul_sum, mul_assoc]
+
 /-- Right scalar homogeneity of `AddChar.realConv`. -/
 theorem realConv_smul_right (c : ℝ) (f g : G → ℝ) :
     realConv f (c • g) = c • realConv f g := by
   ext x; simp only [realConv_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Commutativity of `AddChar.realConv`. -/
 theorem realConv_comm (f g : G → ℝ) : realConv f g = realConv g f := by
   ext x; rw [realConv_apply, realConv_apply]
   exact Fintype.sum_equiv (Equiv.subLeft x) _ _ fun y ↦ by
     rw [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
+
 /-- Associativity of `AddChar.realConv`. -/
 theorem realConv_assoc (f g h : G → ℝ) :
     realConv (realConv f g) h = realConv f (realConv g h) := by
@@ -90,6 +101,7 @@ theorem realConv_assoc (f g h : G → ℝ) :
   conv_rhs => rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun z _ ↦ Fintype.sum_equiv (Equiv.addRight z) _ _ fun y ↦ by
     dsimp only [Equiv.coe_addRight]; rw [add_sub_cancel_right, add_comm y z, ← sub_sub, mul_assoc]
+
 /-- Total-mass multiplicativity of `AddChar.realConv`. -/
 theorem sum_realConv (f g : G → ℝ) :
     ∑ x : G, realConv f g x = (∑ x : G, f x) * (∑ y : G, g y) := by
@@ -99,9 +111,11 @@ theorem sum_realConv (f g : G → ℝ) :
         rw [← Finset.sum_mul]
         exact congrArg (· * g y) (Fintype.sum_equiv (Equiv.subRight y) _ _ fun _ ↦ rfl)
     _ = (∑ x : G, f x) * ∑ y : G, g y := (Finset.mul_sum _ _ _).symm
+
 /-- Convolution of nonnegative real functions is nonnegative. -/
 theorem realConv_nonneg {f g : G → ℝ} (hf : ∀ x, 0 ≤ f x) (hg : ∀ x, 0 ≤ g x) (x : G) :
     0 ≤ realConv f g x := Finset.sum_nonneg fun y _ ↦ mul_nonneg (hf (x - y)) (hg y)
+
 /-- Convolution with `Set.indicator (A : Set G) 1` on the left sums translates over `A`. -/
 theorem realConv_indicator_left (A : Finset G) (h : G → ℝ) (x : G) :
     realConv (Set.indicator (A : Set G) 1) h x = ∑ a ∈ A, h (x - a) := by
@@ -109,18 +123,22 @@ theorem realConv_indicator_left (A : Finset G) (h : G → ℝ) (x : G) :
     (fun a ↦ Set.indicator (A : Set G) 1 a * h (x - a))
     fun y ↦ by rw [Equiv.subLeft_apply, sub_sub_cancel]]
   exact sum_indicator_mul_eq A (fun a ↦ h (x - a))
+
 /-- Convolution with $\delta_0 = \mathbf{1}_{\{0\}}$ on the left is the identity. -/
 theorem realConv_delta_left (f : G → ℝ) : realConv (Set.indicator ({0} : Set G) 1) f = f := by
   ext x; have hcoe : (({0} : Finset G) : Set G) = ({0} : Set G) := by simp
   rw [← hcoe, realConv_indicator_left, Finset.sum_singleton, sub_zero]
+
 /-- Convolution with $\delta_0 = \mathbf{1}_{\{0\}}$ on the right is the identity. -/
 theorem realConv_delta_right (f : G → ℝ) : realConv f (Set.indicator ({0} : Set G) 1) = f := by
   rw [realConv_comm, realConv_delta_left]
+
 /-- Convolution with a constant function on the right scales the total mass. -/
 theorem realConv_const_right (f : G → ℝ) (c : ℝ) :
     realConv f (fun _ ↦ c) = fun _ ↦ (∑ x : G, f x) * c := by
   ext x; rw [realConv_apply, ← Finset.sum_mul]
   exact congrArg (· * c) (Fintype.sum_equiv (Equiv.subLeft x) _ _ fun _ ↦ rfl)
+
 /-- Pointwise convolution theorem for `AddChar.realDft`. -/
 theorem realDft_realConv_apply (f g : G → ℝ) (γ : AddChar G ℂ) :
     realDft (realConv f g) γ = realDft f γ * realDft g γ := by
@@ -130,18 +148,22 @@ theorem realDft_realConv_apply (f g : G → ℝ) (γ : AddChar G ℂ) :
   refine Finset.sum_congr rfl fun y _ ↦ Fintype.sum_equiv (Equiv.subRight y) _ _ fun x ↦ by
     have hx : γ x = γ (x - y) * γ y := by rw [← map_add_eq_mul, sub_add_cancel]
     rw [Equiv.subRight_apply, hx]; ring
+
 @[simp] theorem realDft_realConv (f g : G → ℝ) :
     realDft (realConv f g) = realDft f * realDft g := funext (realDft_realConv_apply f g)
+
 /-- Fourier transform of the autocorrelation $f * f_-$. -/
 theorem realDft_realConv_reflect_apply (f : G → ℝ) (γ : AddChar G ℂ) :
     realDft (realConv f (fun x ↦ f (-x))) γ = ((‖realDft f γ‖ ^ 2 : ℝ) : ℂ) := by
   rw [realDft_realConv_apply, realDft_comp_neg, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+
 /-- Injectivity of `AddChar.realDft` on real-valued functions $G \to \mathbb{R}$. -/
 theorem realDft_injective : Function.Injective (realDft (G := G)) := by
   intro f g hfg
   have hdft : dft (fun x ↦ (f x : ℂ)) = dft (fun x ↦ (g x : ℂ)) := by
     ext γ; rw [dft_ofReal_eq_realDft_neg, dft_ofReal_eq_realDft_neg, hfg]
   ext x; exact Complex.ofReal_injective (congrFun (dft_injective hdft) x)
+
 /-- Pointwise evaluation of `AddChar.realDft` on a finset indicator. -/
 theorem realDft_indicator_apply (A : Finset G) (γ : AddChar G ℂ) :
     realDft (Set.indicator (A : Set G) 1) γ = ∑ a ∈ A, γ a := by
@@ -150,22 +172,27 @@ theorem realDft_indicator_apply (A : Finset G) (γ : AddChar G ℂ) :
     by_cases hx : x ∈ (A : Set G) <;> simp [hx]
   rw [realDft_apply, Finset.sum_congr rfl fun x _ ↦ hco x]
   exact sum_indicator_mul_eq A (fun a ↦ γ a)
+
 /-- Evaluation of `AddChar.realDft` of a finset indicator at `0 : AddChar G ℂ`. -/
 theorem realDft_indicator_zero (A : Finset G) :
     realDft (Set.indicator (A : Set G) 1) 0 = (A.card : ℂ) := by rw [realDft_indicator_apply]; simp
+
 /-- The Fourier transform of $\delta_0 = \mathbf{1}_{\{0\}}$ is identically $1$. -/
 theorem realDft_delta_zero : realDft (Set.indicator ({0} : Set G) 1) = 1 := by
   ext γ; have hcoe : (({0} : Finset G) : Set G) = ({0} : Set G) := by simp
   rw [← hcoe, realDft_indicator_apply, Finset.sum_singleton, map_zero_eq_one, Pi.one_apply]
+
 /-- The Fourier transform of $1$ is $|G|\,\delta_0$ on $\widehat{G}$. -/
 theorem realDft_const_one (γ : AddChar G ℂ) :
     realDft (1 : G → ℝ) γ = if γ = 0 then (Fintype.card G : ℂ) else 0 := by
   rw [realDft_apply]; simp_rw [Pi.one_apply, Complex.ofReal_one, mul_one]; exact sum_eq_ite γ
+
 private lemma realConv_eq_one_of_realDft_mul (f g : G → ℝ)
     (hmul : ∀ γ : AddChar G ℂ,
       realDft f γ * realDft g γ = if γ = 0 then (Fintype.card G : ℂ) else 0) :
     realConv f g = 1 := by
   apply realDft_injective; ext γ; rw [realDft_realConv_apply, hmul, realDft_const_one]
+
 /-- A real-valued function whose `AddChar.realDft` is purely real everywhere is even. -/
 theorem even_of_im_realDft_eq_zero {f : G → ℝ}
     (him : ∀ γ : AddChar G ℂ, (realDft f γ).im = 0) (x : G) : f (-x) = f x := by
@@ -173,6 +200,7 @@ theorem even_of_im_realDft_eq_zero {f : G → ℝ}
     ext γ; rw [realDft_comp_neg]
     exact Complex.ext (Complex.conj_re _) (by rw [Complex.conj_im, him γ, neg_zero])
   exact congrFun (realDft_injective hft) x
+
 /-- Double-dual Fourier inversion for an even real-valued function $f(-x) = f(x)$. -/
 theorem realDft_realDftRe_of_even {f : G → ℝ} (heven : ∀ x : G, f (-x) = f x) (x : G) :
     realDft (realDftRe f) (doubleDualEquiv x) = (Fintype.card G : ℂ) * (f x : ℂ) := by
@@ -183,6 +211,7 @@ theorem realDft_realDftRe_of_even {f : G → ℝ} (heven : ∀ x : G, f (-x) = f
       rw [coe_doubleDualEquiv, doubleDualEmb_apply, ← realDft_eq_ofReal_realDftRe_of_even heven γ,
         map_neg_eq_inv, inv_apply_eq_conj, Complex.conj_conj]
   rw [hsum, sum_conj_mul_realDft, heven x]
+
 /-- If two even functions $f, h \colon G \to \mathbb{R}$ satisfy $f(0) = h(0) = 1$ and
 $\mathrm{supp}(f) \cap \mathrm{supp}(h) = \{0\}$, then
 $\widehat{f} * \widehat{h} = |G|\,1_{\widehat{G}}$. -/
@@ -254,14 +283,18 @@ variable {G : Type*} [AddCommGroup G]
 /-- Two finite subsets $A, B \subseteq G$ form a *translational tiling* ($A \oplus B = G$) if
 every $g \in G$ has a unique representation $g = a + b$ with $a \in A$, $b \in B$. -/
 def IsAddTiling (A B : Finset G) : Prop := ∀ g : G, ∃! p : A × B, (p.1 : G) + (p.2 : G) = g
+
 theorem isAddTiling_def (A B : Finset G) :
     A.IsAddTiling B = ∀ g : G, ∃! p : A × B, (p.1 : G) + (p.2 : G) = g := by rfl
+
 @[simp, grind =] theorem isAddTiling_iff (A B : Finset G) :
     A.IsAddTiling B ↔ ∀ g : G, ∃! p : A × B, (p.1 : G) + (p.2 : G) = g := by rfl
+
 /-- Equivalence between `Finset.IsAddTiling` and Mathlib's `AddSubgroup.IsComplement`. -/
 theorem isAddTiling_iff_isAddComplement (A B : Finset G) :
     A.IsAddTiling B ↔ AddSubgroup.IsComplement (A : Set G) (B : Set G) := by
   rw [isAddTiling_iff, AddSubgroup.isComplement_iff_existsUnique]; rfl
+
 /-- Symmetry of `Finset.IsAddTiling`: $A \oplus B = G \iff B \oplus A = G$. -/
 theorem isAddTiling_comm (A B : Finset G) : A.IsAddTiling B ↔ B.IsAddTiling A := by
   have hsymm {X Y : Finset G} (h : X.IsAddTiling Y) : Y.IsAddTiling X := fun g ↦ by
@@ -270,12 +303,15 @@ theorem isAddTiling_comm (A B : Finset G) : A.IsAddTiling B ↔ B.IsAddTiling A 
     rcases Prod.ext_iff.mp (huniq (a', b') (by simpa [add_comm] using hba')) with ⟨ha, hb⟩
     exact Prod.ext hb ha
   exact ⟨hsymm, hsymm⟩
+
 /-- The left factor of a translational tiling is nonempty. -/
 theorem IsAddTiling.nonempty_left {A B : Finset G} (h : A.IsAddTiling B) : A.Nonempty := by
   obtain ⟨⟨a, _⟩, -, -⟩ := h 0; exact ⟨a.1, a.2⟩
+
 /-- The right factor of a translational tiling is nonempty. -/
 theorem IsAddTiling.nonempty_right {A B : Finset G} (h : A.IsAddTiling B) : B.Nonempty :=
   ((isAddTiling_comm A B).mp h).nonempty_left
+
 private lemma isAddTiling_image_add_right_of [DecidableEq G] {A B : Finset G} (t : G)
     (h : A.IsAddTiling B) : (A.image (· + t)).IsAddTiling B := fun g ↦ by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hab, huniq⟩ := h (g - t)
@@ -288,6 +324,7 @@ private lemma isAddTiling_image_add_right_of [DecidableEq G] {A B : Finset G} (t
   rcases Prod.ext_iff.mp (huniq (⟨a', ha'⟩, ⟨b', hb'⟩) hsum') with ⟨h1, h2⟩
   have ha'_eq : a' = a := Subtype.ext_iff.mp h1
   exact Prod.ext (Subtype.ext (by simp [ha'_eq])) (Subtype.ext (Subtype.ext_iff.mp h2))
+
 /-- Right translation invariance of `Finset.IsAddTiling` on the left factor. -/
 theorem isAddTiling_image_add_right [DecidableEq G] (A B : Finset G) (t : G) :
     (A.image (· + t)).IsAddTiling B ↔ A.IsAddTiling B := by
@@ -303,6 +340,7 @@ theorem IsAddTiling.card_mul_card {A B : Finset G} (h : A.IsAddTiling B) :
   have hc := (isAddTiling_iff_isAddComplement A B |>.mp h).card_mul_card
   rwa [Nat.card_coe_set_eq, Set.ncard_coe_finset, Nat.card_coe_set_eq,
     Set.ncard_coe_finset, Nat.card_eq_fintype_card] at hc
+
 /-- Functional characterization of translational tiling: $A \oplus B = G \iff 1_A * 1_B = 1_G$. -/
 theorem isAddTiling_iff_realConv_indicator (A B : Finset G) : A.IsAddTiling B ↔
     AddChar.realConv (Set.indicator (A : Set G) 1) (Set.indicator (B : Set G) 1) = 1 := by
@@ -328,6 +366,7 @@ theorem isAddTiling_iff_realConv_indicator (A B : Finset G) : A.IsAddTiling B �
     have hga' : g - a' ∈ B := by rw [← eq_sub_of_add_eq' (show a' + b' = g from hab')]; exact hb'
     obtain rfl : a' = a := Finset.mem_singleton.mp (ha_eq ▸ Finset.mem_filter.mpr ⟨ha', hga'⟩)
     exact Prod.ext rfl (Subtype.ext (eq_sub_of_add_eq' hab'))
+
 /-- Fourier-analytic characterization of translational tiling. -/
 theorem isAddTiling_iff_realDft_indicator_mul_eq (A B : Finset G) : A.IsAddTiling B ↔
     ∀ γ : AddChar G ℂ, AddChar.realDft (Set.indicator (A : Set G) 1) γ *
@@ -339,15 +378,20 @@ end FintypeTiling
 
 /-- A finite subset $A \subseteq G$ *tiles* $G$ (`A.IsAddTile`) if $A \oplus B = G$ for some $B$. -/
 def IsAddTile (A : Finset G) : Prop := ∃ B : Finset G, A.IsAddTiling B
+
 theorem isAddTile_def (A : Finset G) : A.IsAddTile = ∃ B : Finset G, A.IsAddTiling B := by rfl
+
 @[simp, grind =] theorem isAddTile_iff (A : Finset G) :
     A.IsAddTile ↔ ∃ B : Finset G, A.IsAddTiling B := by rfl
+
 /-- The empty subset cannot tile $G$. -/
 theorem not_isAddTile_empty : ¬ (∅ : Finset G).IsAddTile := by
   rintro ⟨B, hB⟩; exact hB.nonempty_left.ne_empty rfl
+
 /-- Every additive tile is nonempty. -/
 theorem IsAddTile.nonempty {A : Finset G} (h : A.IsAddTile) : A.Nonempty := by
   obtain ⟨B, hB⟩ := h; exact hB.nonempty_left
+
 /-- Every singleton $\{a\}$ tiles a finite additive abelian group $G$. -/
 theorem isAddTile_singleton [Finite G] (a : G) : ({a} : Finset G).IsAddTile := by
   cases nonempty_fintype G
@@ -355,18 +399,22 @@ theorem isAddTile_singleton [Finite G] (a : G) : ({a} : Finset G).IsAddTile := b
     add_sub_cancel a g, fun ⟨⟨a', ha'⟩, ⟨b', _⟩⟩ hab' ↦ ?_⟩⟩
   obtain rfl := Finset.mem_singleton.mp ha'
   exact Prod.ext rfl (Subtype.ext (eq_sub_of_add_eq' hab'))
+
 /-- The whole group `Finset.univ` tiles any finite additive abelian group $G$. -/
 theorem isAddTile_univ [Fintype G] : (Finset.univ : Finset G).IsAddTile := by
   refine ⟨{0}, fun g ↦ ⟨(⟨g, Finset.mem_univ g⟩, ⟨0, Finset.mem_singleton_self 0⟩), add_zero g,
     fun ⟨⟨a', _⟩, ⟨b', hb'⟩⟩ hab' ↦ ?_⟩⟩
   obtain rfl := Finset.mem_singleton.mp hb'; exact Prod.ext (Subtype.ext (by simpa using hab')) rfl
+
 /-- The cardinality of an additive tile divides $|G|$. -/
 theorem IsAddTile.card_dvd [Fintype G] {A : Finset G} (h : A.IsAddTile) :
     A.card ∣ Fintype.card G := by obtain ⟨B, hB⟩ := h; exact ⟨B.card, hB.card_mul_card.symm⟩
+
 /-- Right translation preserves `Finset.IsAddTile`. -/
 theorem isAddTile_image_add_right [DecidableEq G] (A : Finset G) (t : G) :
     (A.image (· + t)).IsAddTile ↔ A.IsAddTile := by
   simp only [isAddTile_iff, isAddTiling_image_add_right]
+
 private lemma isAddTile_image_addEquiv_of {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     [DecidableEq Y] (f : X ≃+ Y) {S : Finset X} (hS : S.IsAddTile) : (S.image f).IsAddTile := by
   classical
@@ -382,6 +430,7 @@ private lemma isAddTile_image_addEquiv_of {X Y : Type*} [AddCommGroup X] [AddCom
   rcases Prod.ext_iff.mp (huniq (⟨a', ha'⟩, ⟨b', hb'⟩) hsum') with ⟨h1, h2⟩
   exact Prod.ext (Subtype.ext (congrArg f (Subtype.ext_iff.mp h1)))
     (Subtype.ext (congrArg f (Subtype.ext_iff.mp h2)))
+
 /-- Transporting a finite subset along an additive group isomorphism preserves
 `Finset.IsAddTile`. -/
 theorem isAddTile_image_addEquiv {H : Type*} [AddCommGroup H] [DecidableEq H]
@@ -401,21 +450,28 @@ variable {G : Type*} [AddCommGroup G]
 if $|S| = |A|$ and distinct characters in $S$ are pairwise orthogonal in $L^2(A)$. -/
 def IsCharSpectrum (A : Finset G) (S : Finset (AddChar G ℂ)) : Prop :=
   S.card = A.card ∧ ∀ γ₁ ∈ S, ∀ γ₂ ∈ S, γ₁ ≠ γ₂ → ∑ a ∈ A, γ₁ a * star (γ₂ a) = 0
+
 theorem isCharSpectrum_def (A : Finset G) (S : Finset (AddChar G ℂ)) : A.IsCharSpectrum S =
     (S.card = A.card ∧ ∀ γ₁ ∈ S, ∀ γ₂ ∈ S, γ₁ ≠ γ₂ → ∑ a ∈ A, γ₁ a * star (γ₂ a) = 0) := by rfl
+
 @[simp, grind =] theorem isCharSpectrum_iff (A : Finset G) (S : Finset (AddChar G ℂ)) :
     A.IsCharSpectrum S ↔
       S.card = A.card ∧ ∀ γ₁ ∈ S, ∀ γ₂ ∈ S, γ₁ ≠ γ₂ → ∑ a ∈ A, γ₁ a * star (γ₂ a) = 0 := by rfl
+
 /-- A finite subset $A \subseteq G$ is *spectral* if it admits a finite character spectrum. -/
 def IsSpectral (A : Finset G) : Prop := ∃ S : Finset (AddChar G ℂ), A.IsCharSpectrum S
+
 theorem isSpectral_def (A : Finset G) :
     A.IsSpectral = ∃ S : Finset (AddChar G ℂ), A.IsCharSpectrum S := by rfl
+
 @[simp, grind =] theorem isSpectral_iff (A : Finset G) :
     A.IsSpectral ↔ ∃ S : Finset (AddChar G ℂ), A.IsCharSpectrum S := by rfl
+
 /-- Every singleton $\{a\} \subseteq G$ is spectral with spectrum $\{0\}$. -/
 theorem isSpectral_singleton (a : G) : ({a} : Finset G).IsSpectral := by
   refine ⟨{0}, by simp, fun γ₁ h₁ γ₂ h₂ hne ↦ ?_⟩
   rw [Finset.mem_singleton] at h₁ h₂; exact absurd (h₁.trans h₂.symm) hne
+
 private lemma isCharSpectrum_image_add_right_of [DecidableEq G] {A : Finset G}
     {S : Finset (AddChar G ℂ)} (t : G) (h : A.IsCharSpectrum S) :
     (A.image (· + t)).IsCharSpectrum S := by
@@ -428,6 +484,7 @@ private lemma isCharSpectrum_image_add_right_of [DecidableEq G] {A : Finset G}
       rw [AddChar.map_add_eq_mul, AddChar.map_add_eq_mul, RCLike.star_def, map_mul,
         ← RCLike.star_def]; ring
   rw [hsum, h.2 γ₁ h₁ γ₂ h₂ hne, mul_zero]
+
 /-- Right translation preserves character spectra. -/
 theorem isCharSpectrum_image_add_right [DecidableEq G] (A : Finset G)
     (S : Finset (AddChar G ℂ)) (t : G) :
@@ -435,10 +492,12 @@ theorem isCharSpectrum_image_add_right [DecidableEq G] (A : Finset G)
   refine ⟨fun h ↦ ?_, isCharSpectrum_image_add_right_of t⟩
   rw [← show (A.image (· + t)).image (· + (-t)) = A by rw [Finset.image_image]; simp]
   exact isCharSpectrum_image_add_right_of (-t) h
+
 /-- Right translation preserves `Finset.IsSpectral`. -/
 theorem isSpectral_image_add_right [DecidableEq G] (A : Finset G) (t : G) :
     (A.image (· + t)).IsSpectral ↔ A.IsSpectral := by
   simp only [isSpectral_iff, isCharSpectrum_image_add_right]
+
 private lemma isSpectral_image_addEquiv_of {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     [DecidableEq Y] (f : X ≃+ Y) {B : Finset X} (hB : B.IsSpectral) : (B.image f).IsSpectral := by
   obtain ⟨S, hScard, hSorth⟩ := hB
@@ -449,6 +508,7 @@ private lemma isSpectral_image_addEquiv_of {X Y : Type*} [AddCommGroup X] [AddCo
   rcases Finset.mem_map.mp h₁ with ⟨γ₁, hγ₁, rfl⟩; rcases Finset.mem_map.mp h₂ with ⟨γ₂, hγ₂, rfl⟩
   rw [Finset.sum_image (fun x _ y _ h ↦ f.injective h)]
   simpa [φ] using hSorth γ₁ hγ₁ γ₂ hγ₂ (fun heq ↦ hne (by rw [heq]))
+
 /-- Transporting a finite subset along an additive group isomorphism preserves
 `Finset.IsSpectral`. -/
 theorem isSpectral_image_addEquiv {H : Type*} [AddCommGroup H] [DecidableEq H]
@@ -456,6 +516,7 @@ theorem isSpectral_image_addEquiv {H : Type*} [AddCommGroup H] [DecidableEq H]
   classical
   exact ⟨fun h ↦ by simpa [Finset.image_image] using isSpectral_image_addEquiv_of e.symm h,
     isSpectral_image_addEquiv_of e⟩
+
 /-- The restrictions of a character spectrum $S$ of $A$ form a linearly independent spanning
 family of $A \to \mathbb{C}$. -/
 theorem IsCharSpectrum.linearIndependent_and_span [Finite G] {A : Finset G}
@@ -495,6 +556,7 @@ theorem IsCharSpectrum.linearIndependent_and_span [Finite G] {A : Finset G}
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Fintype.card_coe, hS.1]
     simpa [coe_basisOfLinearIndependentOfCardEqFinrank] using
       (basisOfLinearIndependentOfCardEqFinrank hlin hcard).span_eq
+
 /-- Every nonzero difference $\gamma_1 - \gamma_2$ of distinct spectrum characters vanishes in
 `AddChar.realDft (Set.indicator (A : Set G) 1)`. -/
 theorem IsCharSpectrum.realDft_indicator_sub_eq_zero [Fintype G] {A : Finset G}
@@ -518,10 +580,12 @@ if $h \ge 0$, $h(0) = 1$, $1_A * h = 1_G$, and $\widehat{h}(\gamma) \in [0, \inf
 def IsWeakPdTiling (A : Finset G) (h : G → ℝ) : Prop :=
   (∀ x, 0 ≤ h x) ∧ h 0 = 1 ∧ AddChar.realConv (Set.indicator (A : Set G) 1) h = 1 ∧
     ∀ γ : AddChar G ℂ, (AddChar.realDft h γ).im = 0 ∧ 0 ≤ (AddChar.realDft h γ).re
+
 theorem isWeakPdTiling_def (A : Finset G) (h : G → ℝ) :
     A.IsWeakPdTiling h = ((∀ x, 0 ≤ h x) ∧ h 0 = 1 ∧
       AddChar.realConv (Set.indicator (A : Set G) 1) h = 1 ∧
       ∀ γ : AddChar G ℂ, (AddChar.realDft h γ).im = 0 ∧ 0 ≤ (AddChar.realDft h γ).re) := by rfl
+
 @[simp, grind =] theorem isWeakPdTiling_iff (A : Finset G) (h : G → ℝ) :
     A.IsWeakPdTiling h ↔ (∀ x, 0 ≤ h x) ∧ h 0 = 1 ∧
       AddChar.realConv (Set.indicator (A : Set G) 1) h = 1 ∧
@@ -529,31 +593,39 @@ theorem isWeakPdTiling_def (A : Finset G) (h : G → ℝ) :
 
 /-- A finite subset $A \subseteq G$ is a *weak pd-tile* if `A.IsWeakPdTiling h` for some `h`. -/
 def IsWeakPdTile (A : Finset G) : Prop := ∃ h : G → ℝ, A.IsWeakPdTiling h
+
 theorem isWeakPdTile_def (A : Finset G) : A.IsWeakPdTile = ∃ h : G → ℝ, A.IsWeakPdTiling h := by rfl
+
 @[simp, grind =] theorem isWeakPdTile_iff (A : Finset G) :
     A.IsWeakPdTile ↔ ∃ h : G → ℝ, A.IsWeakPdTiling h := by rfl
 
 /-- Nonnegativity of a weak pd-tiling witness. -/
 theorem IsWeakPdTiling.nonneg {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) (x : G) :
     0 ≤ h x := hA.1 x
+
 /-- Value at $0$ of a weak pd-tiling witness. -/
 theorem IsWeakPdTiling.apply_zero {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) :
     h 0 = 1 := hA.2.1
+
 /-- Convolution identity $1_A * h = 1_G$ of a weak pd-tiling witness. -/
 theorem IsWeakPdTiling.realConv_eq {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) :
     AddChar.realConv (Set.indicator (A : Set G) 1) h = 1 := hA.2.2.1
+
 /-- Real-spectrum condition $\mathrm{Im}\,\widehat{h}(\gamma) = 0$. -/
 theorem IsWeakPdTiling.im_realDft_eq_zero {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h)
     (γ : AddChar G ℂ) : (AddChar.realDft h γ).im = 0 := (hA.2.2.2 γ).1
+
 /-- Spectral nonnegativity $\mathrm{Re}\,\widehat{h}(\gamma) \ge 0$. -/
 theorem IsWeakPdTiling.re_realDft_nonneg {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h)
     (γ : AddChar G ℂ) : 0 ≤ (AddChar.realDft h γ).re := (hA.2.2.2 γ).2
+
 /-- Every weak pd-tile is nonempty. -/
 theorem IsWeakPdTiling.nonempty {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) :
     A.Nonempty := by
   by_contra hne; rw [Finset.not_nonempty_iff_eq_empty] at hne; subst hne
   have h0 := congrFun hA.realConv_eq 0
   rw [AddChar.realConv_indicator_left, Finset.sum_empty, Pi.one_apply] at h0; exact zero_ne_one h0
+
 /-- Support separation for a weak pd-tiling: $(A - A) \cap \mathrm{supp}(h) = \{0\}$. -/
 theorem IsWeakPdTiling.support_sub_inter_support {A : Finset G} {h : G → ℝ}
     (hA : A.IsWeakPdTiling h) : ((A : Set G) - (A : Set G)) ∩ Function.support h = {0} := by
@@ -571,15 +643,18 @@ theorem IsWeakPdTiling.support_sub_inter_support {A : Finset G} {h : G → ℝ}
     exact add_le_add_right (Finset.single_le_sum (fun b _ ↦ hA.nonneg (a - b))
       (Finset.mem_erase.mpr ⟨fun e ↦ hne (sub_eq_zero.mpr e.symm), ha'⟩)) _
   rw [hconv, hA.apply_zero] at hge; linarith
+
 /-- Every weak pd-tiling function $h$ is automatically even: $h(-x) = h(x)$. -/
 theorem IsWeakPdTiling.even {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) (x : G) :
     h (-x) = h x := AddChar.even_of_im_realDft_eq_zero hA.im_realDft_eq_zero x
+
 /-- Spectral product identity for a weak pd-tiling. -/
 theorem IsWeakPdTiling.realDft_mul_eq {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h)
     (γ : AddChar G ℂ) : AddChar.realDft (Set.indicator (A : Set G) 1) γ * AddChar.realDft h γ =
       if γ = 0 then (Fintype.card G : ℂ) else 0 := by
   have hft := congrArg (fun f ↦ AddChar.realDft f γ) hA.realConv_eq
   rwa [AddChar.realDft_realConv_apply, AddChar.realDft_const_one] at hft
+
 /-- Mass conservation identity for a weak pd-tiling: $|A| \sum_{x \in G} h(x) = |G|$. -/
 theorem IsWeakPdTiling.card_mul_sum_eq_card {A : Finset G} {h : G → ℝ} (hA : A.IsWeakPdTiling h) :
     (A.card : ℝ) * ∑ x : G, h x = (Fintype.card G : ℝ) := by
@@ -589,6 +664,7 @@ theorem IsWeakPdTiling.card_mul_sum_eq_card {A : Finset G} {h : G → ℝ} (hA :
       ∑ x : G, Set.indicator (A : Set G) 1 x * (1 : ℝ) by simp,
       sum_indicator_mul_eq A (fun _ ↦ (1 : ℝ)), Finset.sum_const, nsmul_eq_mul, mul_one]
   rw [hind] at hsum; simpa using hsum
+
 /-- Right translation preserves `Finset.IsWeakPdTiling`. -/
 theorem isWeakPdTiling_image_add_right [DecidableEq G] (A : Finset G) (h : G → ℝ) (t : G) :
     (A.image (· + t)).IsWeakPdTiling h ↔ A.IsWeakPdTiling h := by
@@ -603,15 +679,18 @@ theorem isWeakPdTiling_image_add_right [DecidableEq G] (A : Finset G) (h : G →
   exact ⟨fun heq ↦ funext fun x ↦ by
     have hx := congrFun heq (x + t); rwa [hconv, add_sub_cancel_right, Pi.one_apply] at hx,
     fun heq ↦ funext fun x ↦ by rw [hconv, heq, Pi.one_apply, Pi.one_apply]⟩
+
 /-- Right translation preserves `Finset.IsWeakPdTile`. -/
 theorem isWeakPdTile_image_add_right [DecidableEq G] (A : Finset G) (t : G) :
     (A.image (· + t)).IsWeakPdTile ↔ A.IsWeakPdTile := by
   simp only [isWeakPdTile_iff, isWeakPdTiling_image_add_right]
+
 private lemma autocorr_nonneg (B : Finset G) (x : G) :
     0 ≤ ((B.card : ℝ)⁻¹ • AddChar.realConv (Set.indicator (B : Set G) 1)
       (fun y ↦ Set.indicator (B : Set G) 1 (-y))) x :=
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (AddChar.realConv_nonneg (indicator_nonneg_real _)
     (fun y ↦ indicator_nonneg_real _ (-y)) x)
+
 private lemma autocorr_zero {B : Finset G} (hB : B.Nonempty) :
     ((B.card : ℝ)⁻¹ • AddChar.realConv (Set.indicator (B : Set G) 1)
       (fun y ↦ Set.indicator (B : Set G) 1 (-y))) 0 = 1 := by
@@ -620,12 +699,14 @@ private lemma autocorr_zero {B : Finset G} (hB : B.Nonempty) :
     (Finset.sum_congr rfl fun b (hb : b ∈ (B : Set G)) ↦ by
       rw [zero_sub, neg_neg, Set.indicator_of_mem hb, Pi.one_apply]).trans (by simp)
   rw [hsum, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hB.card_ne_zero)]
+
 private lemma realDft_autocorr (B : Finset G) (γ : AddChar G ℂ) :
     AddChar.realDft ((B.card : ℝ)⁻¹ • AddChar.realConv (Set.indicator (B : Set G) 1)
       (fun y ↦ Set.indicator (B : Set G) 1 (-y))) γ =
       (((B.card : ℝ)⁻¹ * ‖AddChar.realDft (Set.indicator (B : Set G) 1) γ‖ ^ 2 : ℝ) : ℂ) := by
   rw [AddChar.realDft_smul, Pi.smul_apply, smul_eq_mul, AddChar.realDft_realConv_reflect_apply]
   push_cast; rfl
+
 private lemma realConv_autocorr_mul_eq_one (S : Finset G) (hS : S.Nonempty) (g : G → ℝ)
     (hmul : ∀ γ : AddChar G ℂ,
       AddChar.realDft (Set.indicator (S : Set G) 1) γ * AddChar.realDft g γ =
@@ -644,6 +725,7 @@ private lemma realConv_autocorr_mul_eq_one (S : Finset G) (hS : S.Nonempty) (g :
     rw [mul_assoc, mul_assoc, hγm, AddChar.realDft_indicator_zero, Complex.conj_natCast,
       ← mul_assoc, inv_mul_cancel₀ hSne, one_mul]
   · simp only [hγ, ↓reduceIte] at hγm ⊢; rw [mul_assoc, mul_assoc, hγm, mul_zero, mul_zero]
+
 /-- A translational tiling $A \oplus B = G$ induces a weak pd-tiling of $G$ by $A$ via
 $h = \frac{1}{|B|} 1_B * 1_{-B}$. -/
 theorem IsAddTiling.isWeakPdTiling {A B : Finset G} (hAB : A.IsAddTiling B) :
@@ -658,9 +740,11 @@ theorem IsAddTiling.isWeakPdTiling {A B : Finset G} (hAB : A.IsAddTiling B) :
   refine ⟨autocorr_nonneg B, autocorr_zero hAB.nonempty_right, hconv, fun γ ↦ ?_⟩
   rw [realDft_autocorr, Complex.ofReal_im, Complex.ofReal_re]
   exact ⟨rfl, mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (sq_nonneg _)⟩
+
 /-- Every additive tile is a weak pd-tile. -/
 theorem IsAddTile.isWeakPdTile {A : Finset G} (h : A.IsAddTile) : A.IsWeakPdTile := by
   obtain ⟨B, hB⟩ := h; exact ⟨_, hB.isWeakPdTiling⟩
+
 /-- A nonempty spectral set $A \subseteq G$ with character spectrum $S$ weakly pd-tiles $G$ via
 $h(x) = \frac{1}{|A|^2} \bigl\|\sum_{\gamma \in S} \gamma(x)\bigr\|^2$. -/
 theorem IsCharSpectrum.isWeakPdTiling {A : Finset G} {S : Finset (AddChar G ℂ)}
@@ -708,6 +792,7 @@ theorem IsCharSpectrum.isWeakPdTiling {A : Finset G} {S : Finset (AddChar G ℂ)
   rw [hdft χ, Complex.ofReal_im, Complex.ofReal_re]
   exact ⟨rfl, mul_nonneg (mul_nonneg (inv_nonneg.mpr (sq_nonneg _)) (Nat.cast_nonneg _))
     (AddChar.realConv_nonneg (indicator_nonneg_real _) (indicator_nonneg_real _) χ)⟩
+
 /-- Every nonempty spectral set weakly pd-tiles $G$. -/
 theorem IsSpectral.isWeakPdTile {A : Finset G} (hspec : A.IsSpectral) (hA : A.Nonempty) :
     A.IsWeakPdTile := by obtain ⟨S, hS⟩ := hspec; exact ⟨_, hS.isWeakPdTiling hA⟩
@@ -725,24 +810,30 @@ def IsFunctionalPdTiling (f h : G → ℝ) : Prop :=
   (∀ x, 0 ≤ f x) ∧ (∀ x, 0 ≤ h x) ∧ f 0 = 1 ∧ h 0 = 1 ∧ realConv f h = 1 ∧
     (∀ γ : AddChar G ℂ, (realDft f γ).im = 0 ∧ 0 ≤ (realDft f γ).re) ∧
     (∀ γ : AddChar G ℂ, (realDft h γ).im = 0 ∧ 0 ≤ (realDft h γ).re)
+
 theorem isFunctionalPdTiling_def (f h : G → ℝ) :
     IsFunctionalPdTiling f h = ((∀ x, 0 ≤ f x) ∧ (∀ x, 0 ≤ h x) ∧ f 0 = 1 ∧ h 0 = 1 ∧
       realConv f h = 1 ∧ (∀ γ : AddChar G ℂ, (realDft f γ).im = 0 ∧ 0 ≤ (realDft f γ).re) ∧
       (∀ γ : AddChar G ℂ, (realDft h γ).im = 0 ∧ 0 ≤ (realDft h γ).re)) := by rfl
+
 @[simp, grind =] theorem isFunctionalPdTiling_iff (f h : G → ℝ) :
     IsFunctionalPdTiling f h ↔ (∀ x, 0 ≤ f x) ∧ (∀ x, 0 ≤ h x) ∧ f 0 = 1 ∧ h 0 = 1 ∧
       realConv f h = 1 ∧ (∀ γ : AddChar G ℂ, (realDft f γ).im = 0 ∧ 0 ≤ (realDft f γ).re) ∧
       (∀ γ : AddChar G ℂ, (realDft h γ).im = 0 ∧ 0 ≤ (realDft h γ).re) := by rfl
+
 /-- Symmetry of `AddChar.IsFunctionalPdTiling`. -/
 theorem isFunctionalPdTiling_comm (f h : G → ℝ) :
     IsFunctionalPdTiling f h ↔ IsFunctionalPdTiling h f := by
   simp only [isFunctionalPdTiling_iff, realConv_comm f h]; tauto
+
 /-- The left component of a functional pd-tiling is even. -/
 theorem IsFunctionalPdTiling.even_left {f h : G → ℝ} (hfh : IsFunctionalPdTiling f h) (x : G) :
     f (-x) = f x := even_of_im_realDft_eq_zero (fun γ ↦ (hfh.2.2.2.2.2.1 γ).1) x
+
 /-- The right component of a functional pd-tiling is even. -/
 theorem IsFunctionalPdTiling.even_right {f h : G → ℝ} (hfh : IsFunctionalPdTiling f h) (x : G) :
     h (-x) = h x := even_of_im_realDft_eq_zero (fun γ ↦ (hfh.2.2.2.2.2.2 γ).1) x
+
 /-- Support separation for a functional pd-tiling:
 $\mathrm{supp}(f) \cap \mathrm{supp}(h) = \{0\}$. -/
 theorem IsFunctionalPdTiling.support_inter {f h : G → ℝ} (hfh : IsFunctionalPdTiling f h) :
@@ -760,6 +851,7 @@ theorem IsFunctionalPdTiling.support_inter {f h : G → ℝ} (hfh : IsFunctional
   have hpos : 0 < f x * h x :=
     mul_pos (lt_of_le_of_ne (hfh.1 x) (Ne.symm hfx)) (lt_of_le_of_ne (hfh.2.1 x) (Ne.symm hhx))
   rw [h0, hfh.2.2.1, hfh.2.2.2.1, mul_one] at hge; linarith
+
 /-- Fourier-side convolution identity for a functional pd-tiling. -/
 theorem IsFunctionalPdTiling.realConv_realDftRe_eq_const {f h : G → ℝ}
     (hfh : IsFunctionalPdTiling f h) :
@@ -794,14 +886,18 @@ section PdFlat
 properly. -/
 def IsPdFlat (G : Type*) [AddCommGroup G] [Fintype G] : Prop :=
   ∀ A : Finset G, A.IsWeakPdTile → A.IsAddTile
+
 theorem isPdFlat_def (G : Type*) [AddCommGroup G] [Fintype G] :
     IsPdFlat G = ∀ A : Finset G, A.IsWeakPdTile → A.IsAddTile := by rfl
+
 @[simp, grind =] theorem isPdFlat_iff (G : Type*) [AddCommGroup G] [Fintype G] :
     IsPdFlat G ↔ ∀ A : Finset G, A.IsWeakPdTile → A.IsAddTile := by rfl
+
 /-- On any pd-flat group, every nonempty spectral set tiles the group. -/
 theorem IsPdFlat.isAddTile_of_isSpectral {G : Type*} [AddCommGroup G] [Fintype G]
     (hflat : IsPdFlat G) {A : Finset G} (hspec : A.IsSpectral) (hA : A.Nonempty) :
     A.IsAddTile := hflat A (hspec.isWeakPdTile hA)
+
 /-- Transfer of pd-flatness along an additive group isomorphism. -/
 theorem isPdFlat_of_addEquiv {G H : Type*} [AddCommGroup G] [Fintype G] [AddCommGroup H]
     [Fintype H] (e : G ≃+ H) (hG : IsPdFlat G) : IsPdFlat H := by
@@ -820,6 +916,7 @@ theorem isPdFlat_of_addEquiv {G H : Type*} [AddCommGroup G] [Fintype G] [AddComm
       exact ⟨hh.im_realDft_eq_zero ψ, hh.re_realDft_nonneg ψ⟩
   obtain ⟨C, hC⟩ := hG A ⟨_, hAw⟩; rw [show B = A.image e by simp [A, Finset.image_image]]
   exact (Finset.isAddTile_image_addEquiv e A).mpr ⟨C, hC⟩
+
 /-- If $G \times H$ is pd-flat, then the left factor $G$ is pd-flat. -/
 theorem isPdFlat_left_of_prod {G H : Type*} [AddCommGroup G] [Fintype G] [AddCommGroup H]
     [Fintype H] (hGH : IsPdFlat (G × H)) : IsPdFlat G := by
@@ -874,6 +971,7 @@ private lemma apply_eq_zero_of_isWeakPdTiling {G : Type*} [AddCommGroup G] [Fint
   by_contra hnz
   have hmem : x ∈ ((A : Set G) - (A : Set G)) ∩ Function.support h := ⟨hx, hnz⟩
   rw [hA.support_sub_inter_support, Set.mem_singleton_iff] at hmem; exact hx0 hmem
+
 private lemma zmodFour_pair_existsUnique (a₀ b₀ : ZMod 4)
     (ha₀ : a₀ ∈ ({0, 2} : Finset (ZMod 4))) (hb₀ : b₀ ∈ ({0, 1} : Finset (ZMod 4))) :
     ∃! p : ({0, 2} : Finset (ZMod 4)) × ({0, 1} : Finset (ZMod 4)),
@@ -894,9 +992,11 @@ theorem isAddTiling_zmodFour_pair : ({0, 2} : Finset (ZMod 4)).IsAddTiling {0, 1
   · exact zmodFour_pair_existsUnique 0 1 (by simp) (by simp)
   · exact zmodFour_pair_existsUnique 2 0 (by simp) (by simp)
   · exact zmodFour_pair_existsUnique 2 1 (by simp) (by simp)
+
 /-- Positive nontrivial witness: $\{0, 2\}$ is an additive tile in $\mathbb{Z}/4\mathbb{Z}$. -/
 theorem isAddTile_zmodFour_pair : ({0, 2} : Finset (ZMod 4)).IsAddTile :=
   ⟨{0, 1}, isAddTiling_zmodFour_pair⟩
+
 /-- Positive nontrivial witness: $\{0, 2\}$ weakly pd-tiles $\mathbb{Z}/4\mathbb{Z}$ via
 `AddChar.zmodFourDualWitness`. -/
 theorem isWeakPdTiling_zmodFour_pair :
@@ -920,9 +1020,11 @@ theorem isWeakPdTiling_zmodFour_pair :
   · exact ⟨AddChar.im_realDft_eq_zero_of_even AddChar.zmodFourDualWitness_even γ, by
       rw [← AddChar.realDftRe_apply]
       exact AddChar.isDualDelsarteWitness_zmodFourDualWitness.realDftRe_nonneg γ⟩
+
 /-- Positive nontrivial witness: $\{0, 2\}$ is a weak pd-tile in $\mathbb{Z}/4\mathbb{Z}$. -/
 theorem isWeakPdTile_zmodFour_pair : ({0, 2} : Finset (ZMod 4)).IsWeakPdTile :=
   ⟨AddChar.zmodFourDualWitness, isWeakPdTiling_zmodFour_pair⟩
+
 /-- Negative nontrivial witness: $\{0, 1, 2\}$ does not weakly pd-tile $\mathbb{Z}/4\mathbb{Z}$. -/
 theorem not_isWeakPdTile_zmodFour_zeroOneTwo :
     ¬ ({0, 1, 2} : Finset (ZMod 4)).IsWeakPdTile := by
@@ -936,9 +1038,11 @@ theorem not_isWeakPdTile_zmodFour_zeroOneTwo :
       (Set.mem_sub.mpr ⟨2, by simp, 0, by simp, by decide⟩),
     apply_eq_zero_of_isWeakPdTiling hh (by decide)
       (Set.mem_sub.mpr ⟨1, by simp, 0, by simp, by decide⟩)] at hconv; linarith
+
 /-- Negative nontrivial witness: $\{0, 1, 2\}$ does not tile $\mathbb{Z}/4\mathbb{Z}$. -/
 theorem not_isAddTile_zmodFour_zeroOneTwo : ¬ ({0, 1, 2} : Finset (ZMod 4)).IsAddTile :=
   fun h ↦ not_isWeakPdTile_zmodFour_zeroOneTwo h.isWeakPdTile
+
 /-- Negative nontrivial witness: $\{0, 1\}$ does not weakly pd-tile $\mathbb{Z}/3\mathbb{Z}$. -/
 theorem not_isWeakPdTile_zmodThree_zeroOne : ¬ ({0, 1} : Finset (ZMod 3)).IsWeakPdTile := by
   rintro ⟨h, hh⟩; have hconv := congrFun hh.realConv_eq 2
@@ -961,6 +1065,7 @@ theorem isPdFlat_zmodTwo : IsPdFlat (ZMod 2) := by
   interval_cases hcard : A.card
   · obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hcard; rw [ha]; exact Finset.isAddTile_singleton a
   · rw [Finset.eq_univ_of_card A (by simpa [ZMod.card] using hcard)]; exact Finset.isAddTile_univ
+
 /-- Positive witness: $\mathbb{Z}/3\mathbb{Z}$ is pd-flat. -/
 theorem isPdFlat_zmodThree : IsPdFlat (ZMod 3) := by
   intro A ⟨h, hA⟩

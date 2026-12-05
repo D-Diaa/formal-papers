@@ -830,12 +830,14 @@ end EntropicWarmStart
 section Witnesses
 
 private abbrev fin2State : Fin 2 → Type := fun _ ↦ Fin 2
+
 private abbrev fin2Action : (t : Fin 1) → fin2State t.castSucc → Type := fun _ _ ↦ Fin 2
 
 private def fin2SwitchKernel : (t : Fin 1) → fin2State t.castSucc → Fin 2 → Fin 2 → ℝ :=
   fun _ _ a y ↦ if y = a then 1 else 0
 
 private def fin2Dirac0 : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
+
 private def fin2InitFlow : DiscreteFlow fin2State := fun _ ↦ fin2Dirac0
 
 private noncomputable def fin2CongestionBR : DiscreteFlow fin2State → DiscreteFlow fin2State :=

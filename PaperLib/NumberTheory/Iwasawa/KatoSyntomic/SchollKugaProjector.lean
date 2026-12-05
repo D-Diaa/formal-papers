@@ -57,18 +57,23 @@ structure FiberInversionGroup (N : ℕ) where
   translation : ZMod N × ZMod N
   /-- Fiberwise sign component in $\mathbb{Z}^\times = \{\pm 1\}$. -/
   inversion : ℤˣ
+
 theorem FiberInversionGroup.ext {N : ℕ} {g h : FiberInversionGroup N}
     (ht : g.translation = h.translation) (hi : g.inversion = h.inversion) : g = h :=
   match g, h, ht, hi with | ⟨_, _⟩, ⟨_, _⟩, rfl, rfl => rfl
+
 /-- Canonical bijection between `FiberInversionGroup N` and `(ZMod N × ZMod N) × ℤˣ`. -/
 def fiberInversionEquiv (N : ℕ) : FiberInversionGroup N ≃ (ZMod N × ZMod N) × ℤˣ :=
   ⟨fun g => (g.translation, g.inversion), fun p => ⟨p.1, p.2⟩, fun ⟨_, _⟩ => rfl, fun ⟨_, _⟩ => rfl⟩
+
 /-- Decidable equality on `FiberInversionGroup N`. -/
 scoped instance instDecidableEqFiberInversionGroup (N : ℕ) :
     DecidableEq (FiberInversionGroup N) := Equiv.decidableEq (fiberInversionEquiv N)
+
 /-- Finite-type instance on `FiberInversionGroup N` for `N ≠ 0`. -/
 scoped instance instFintypeFiberInversionGroup (N : ℕ) [NeZero N] :
     Fintype (FiberInversionGroup N) := Fintype.ofEquiv _ (fiberInversionEquiv N).symm
+
 /-- Scoped semidirect-product group structure on `FiberInversionGroup N`. -/
 scoped instance instGroupFiberInversionGroup (N : ℕ) : Group (FiberInversionGroup N) where
   one := ⟨0, 1⟩
@@ -90,29 +95,39 @@ scoped instance instGroupFiberInversionGroup (N : ℕ) : Group (FiberInversionGr
     (mul_one g.inversion)
   inv_mul_cancel g := FiberInversionGroup.ext
     (neg_add_cancel (((g.inversion⁻¹ : ℤˣ) : ℤ) • g.translation)) (inv_mul_cancel g.inversion)
+
 @[scoped simp] lemma FiberInversionGroup.one_translation (N : ℕ) :
     (1 : FiberInversionGroup N).translation = 0 := rfl
+
 @[scoped simp] lemma FiberInversionGroup.one_inversion (N : ℕ) :
     (1 : FiberInversionGroup N).inversion = 1 := rfl
+
 @[scoped simp] lemma FiberInversionGroup.mul_translation {N : ℕ} (g h : FiberInversionGroup N) :
     (g * h).translation = g.translation + (g.inversion : ℤ) • h.translation := rfl
+
 @[scoped simp] lemma FiberInversionGroup.mul_inversion {N : ℕ} (g h : FiberInversionGroup N) :
     (g * h).inversion = g.inversion * h.inversion := rfl
+
 /-- Exact cardinality $|(\mathbb{Z}/N\mathbb{Z})^2 \rtimes \{\pm 1\}| = 2 N^2$ for $N \neq 0$. -/
 theorem card_fiberInversionGroup (N : ℕ) [NeZero N] :
     Fintype.card (FiberInversionGroup N) = 2 * N ^ 2 := by
   rw [Fintype.card_congr (fiberInversionEquiv N), Fintype.card_prod, Fintype.card_prod,
     ZMod.card, Fintype.card_units_int]
   ring
+
 /-- Sign character projecting `FiberInversionGroup N` onto $\mathbb{Z}^\times = \{\pm 1\}$. -/
 def fiberSign (N : ℕ) : FiberInversionGroup N →* ℤˣ :=
   ⟨⟨fun g => g.inversion, rfl⟩, fun _ _ => rfl⟩
+
 @[scoped simp] lemma fiberSign_apply {N : ℕ} (g : FiberInversionGroup N) :
     fiberSign N g = g.inversion := rfl
+
 /-- Pure $N$-torsion translation $(a, b)$ in `FiberInversionGroup N`. -/
 def ofTranslation (N : ℕ) (a b : ZMod N) : FiberInversionGroup N := ⟨(a, b), 1⟩
+
 /-- Pure fiberwise negation $[-1]_E = ((0, 0), -1)$ in `FiberInversionGroup N`. -/
 def fiberNegation (N : ℕ) : FiberInversionGroup N := ⟨0, -1⟩
+
 lemma ofTranslation_mul (N : ℕ) (a₁ b₁ a₂ b₂ : ZMod N) :
     ofTranslation N a₁ b₁ * ofTranslation N a₂ b₂ = ofTranslation N (a₁ + a₂) (b₁ + b₂) :=
   FiberInversionGroup.ext (by
@@ -120,14 +135,18 @@ lemma ofTranslation_mul (N : ℕ) (a₁ b₁ a₂ b₂ : ZMod N) :
       rw [one_smul]
       rfl)
     (one_mul 1)
+
 @[scoped simp] lemma fiberSign_ofTranslation (N : ℕ) (a b : ZMod N) :
     fiberSign N (ofTranslation N a b) = 1 := rfl
+
 @[scoped simp] lemma fiberSign_fiberNegation (N : ℕ) : fiberSign N (fiberNegation N) = -1 := rfl
+
 lemma fiberNegation_mul_self (N : ℕ) : fiberNegation N * fiberNegation N = 1 :=
   FiberInversionGroup.ext (by
       change (0 : ZMod N × ZMod N) + ((-1 : ℤˣ) : ℤ) • (0 : ZMod N × ZMod N) = 0
       rw [smul_zero, add_zero])
     (show (-1 : ℤˣ) * (-1 : ℤˣ) = 1 by decide)
+
 /-- Conjugating $t_{(a, b)}$ by $[-1]_E$ negates both torsion coordinates: $(-a, -b)$. -/
 theorem fiberNegation_conj_ofTranslation (N : ℕ) (a b : ZMod N) :
     fiberNegation N * ofTranslation N a b * fiberNegation N = ofTranslation N (-a) (-b) :=
@@ -139,6 +158,7 @@ theorem fiberNegation_conj_ofTranslation (N : ℕ) (a b : ZMod N) :
       rw [neg_one_smul]
       rfl)
     (show ((-1 : ℤˣ) * 1) * (-1 : ℤˣ) = 1 by decide)
+
 /-- For every level $N \ge 3$, `FiberInversionGroup N` is non-abelian. -/
 theorem exists_mul_ne_comm_fiberInversionGroup {N : ℕ} (hN : 2 < N) :
     ∃ g h : FiberInversionGroup N, g * h ≠ h * g := by
@@ -162,19 +182,24 @@ structure SchollKugaGroup (m N : ℕ) where
   fibers : Fin m → FiberInversionGroup N
   /-- Coordinate permutation in $\mathfrak{S}_m = \mathrm{Perm}(\mathrm{Fin}\, m)$. -/
   perm : Equiv.Perm (Fin m)
+
 theorem SchollKugaGroup.ext {m N : ℕ} {g h : SchollKugaGroup m N}
     (hf : g.fibers = h.fibers) (hp : g.perm = h.perm) : g = h :=
   match g, h, hf, hp with | ⟨_, _⟩, ⟨_, _⟩, rfl, rfl => rfl
+
 /-- Bijection between `SchollKugaGroup m N` and `(Fin m → FiberInversionGroup N) × Perm (Fin m)`. -/
 def schollKugaEquiv (m N : ℕ) :
     SchollKugaGroup m N ≃ (Fin m → FiberInversionGroup N) × Equiv.Perm (Fin m) :=
   ⟨fun g => (g.fibers, g.perm), fun p => ⟨p.1, p.2⟩, fun ⟨_, _⟩ => rfl, fun ⟨_, _⟩ => rfl⟩
+
 /-- Decidable equality on `SchollKugaGroup m N`. -/
 scoped instance instDecidableEqSchollKugaGroup (m N : ℕ) :
     DecidableEq (SchollKugaGroup m N) := Equiv.decidableEq (schollKugaEquiv m N)
+
 /-- Finite-type instance on `SchollKugaGroup m N` for `N ≠ 0`. -/
 scoped instance instFintypeSchollKugaGroup (m N : ℕ) [NeZero N] : Fintype (SchollKugaGroup m N) :=
   Fintype.ofEquiv _ (schollKugaEquiv m N).symm
+
 /-- Scoped wreath-product `Group` structure on `SchollKugaGroup m N`. -/
 scoped instance instGroupSchollKugaGroup (m N : ℕ) : Group (SchollKugaGroup m N) where
   one := ⟨fun _ => 1, 1⟩
@@ -187,29 +212,38 @@ scoped instance instGroupSchollKugaGroup (m N : ℕ) : Group (SchollKugaGroup m 
   mul_one g := SchollKugaGroup.ext (funext (fun i => mul_one (g.fibers i))) (mul_one g.perm)
   inv_mul_cancel g := SchollKugaGroup.ext
     (funext (fun i => inv_mul_cancel (g.fibers (g.perm i)))) (inv_mul_cancel g.perm)
+
 @[scoped simp] lemma SchollKugaGroup.one_fibers (m N : ℕ) :
     (1 : SchollKugaGroup m N).fibers = fun _ => 1 := rfl
+
 @[scoped simp] lemma SchollKugaGroup.one_perm (m N : ℕ) :
     (1 : SchollKugaGroup m N).perm = 1 := rfl
+
 @[scoped simp] lemma SchollKugaGroup.mul_fibers {m N : ℕ} (g h : SchollKugaGroup m N) (i : Fin m) :
     (g * h).fibers i = g.fibers i * h.fibers (g.perm.symm i) := rfl
+
 @[scoped simp] lemma SchollKugaGroup.mul_perm {m N : ℕ} (g h : SchollKugaGroup m N) :
     (g * h).perm = g.perm * h.perm := rfl
+
 /-- Exact cardinality $|\Gamma_m(N)| = (2 N^2)^m \cdot m!$ for $N \neq 0$. -/
 theorem card_schollKugaGroup (m N : ℕ) [NeZero N] :
     Fintype.card (SchollKugaGroup m N) = (2 * N ^ 2) ^ m * m.factorial := by
   rw [Fintype.card_congr (schollKugaEquiv m N), Fintype.card_prod, Fintype.card_fun,
     Fintype.card_perm, Fintype.card_fin, card_fiberInversionGroup]
+
 /-- Normal subgroup embedding `(Fin m → FiberInversionGroup N) →* SchollKugaGroup m N`. -/
 def ofFibers (m N : ℕ) : (Fin m → FiberInversionGroup N) →* SchollKugaGroup m N :=
   ⟨⟨fun f => ⟨f, 1⟩, rfl⟩, fun _ _ => SchollKugaGroup.ext rfl (one_mul 1).symm⟩
+
 /-- Splitting homomorphism `Equiv.Perm (Fin m) →* SchollKugaGroup m N`. -/
 def ofPerm (m N : ℕ) : Equiv.Perm (Fin m) →* SchollKugaGroup m N :=
   ⟨⟨fun σ => ⟨fun _ => 1, σ⟩, rfl⟩,
     fun _ _ => SchollKugaGroup.ext (funext (fun _ => (one_mul 1).symm)) rfl⟩
+
 /-- Single-slot fiberwise negation applying $[-1]_E$ in slot $i_0$ and $1$ elsewhere. -/
 def singleFiberNegation (m N : ℕ) (i₀ : Fin m) : SchollKugaGroup m N :=
   ⟨fun i => if i = i₀ then fiberNegation N else 1, 1⟩
+
 lemma singleFiberNegation_mul_self (m N : ℕ) (i₀ : Fin m) :
     singleFiberNegation m N i₀ * singleFiberNegation m N i₀ = 1 := by
   refine SchollKugaGroup.ext (funext (fun i => ?_)) (one_mul 1)
@@ -217,6 +251,7 @@ lemma singleFiberNegation_mul_self (m N : ℕ) (i₀ : Fin m) :
   by_cases hi : i = i₀
   · rw [ite_eq_left hi, fiberNegation_mul_self]
   · rw [ite_eq_right hi, one_mul]
+
 /-- Scholl's alternating character $\varepsilon : \Gamma_m(N) \to \mathbb{Z}^\times$ (§1.2). -/
 def schollCharacter (m N : ℕ) : SchollKugaGroup m N →* ℤˣ where
   toFun g := (∏ i : Fin m, fiberSign N (g.fibers i)) * Equiv.Perm.sign g.perm
@@ -231,11 +266,14 @@ def schollCharacter (m N : ℕ) : SchollKugaGroup m N →* ℤˣ where
         Equiv.prod_comp g.perm.symm (fun i => fiberSign N (h.fibers i))]
     rw [hprod, map_mul]
     exact mul_mul_mul_comm _ _ _ _
+
 @[scoped simp] lemma schollCharacter_apply {m N : ℕ} (g : SchollKugaGroup m N) :
     schollCharacter m N g = (∏ i : Fin m, fiberSign N (g.fibers i)) * Equiv.Perm.sign g.perm := rfl
+
 lemma schollCharacter_ofPerm (m N : ℕ) (σ : Equiv.Perm (Fin m)) :
     schollCharacter m N (ofPerm m N σ) = Equiv.Perm.sign σ := by
   simp [ofPerm, schollCharacter, FiberInversionGroup.one_inversion]
+
 lemma schollCharacter_singleFiberNegation (m N : ℕ) (i₀ : Fin m) :
     schollCharacter m N (singleFiberNegation m N i₀) = -1 := by
   change (∏ i : Fin m, fiberSign N (if i = i₀ then fiberNegation N else 1)) *
@@ -247,12 +285,15 @@ lemma schollCharacter_singleFiberNegation (m N : ℕ) (i₀ : Fin m) :
     · rw [ite_eq_left hi, ite_eq_left hi, fiberSign_fiberNegation]
     · rw [ite_eq_right hi, ite_eq_right hi, map_one])
   rw [hfun, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ i₀)]
+
 /-- Naive permutation-only sign character $(f, \sigma) \mapsto \mathrm{sign}(\sigma)$. -/
 def permOnlyCharacter (m N : ℕ) : SchollKugaGroup m N →* ℤˣ :=
   ⟨⟨fun g => Equiv.Perm.sign g.perm, map_one Equiv.Perm.sign⟩,
     fun g h => map_mul Equiv.Perm.sign g.perm h.perm⟩
+
 @[scoped simp] lemma permOnlyCharacter_apply {m N : ℕ} (g : SchollKugaGroup m N) :
     permOnlyCharacter m N g = Equiv.Perm.sign g.perm := rfl
+
 /-- For $m \ge 1$, `permOnlyCharacter m N` is strictly distinct from `schollCharacter m N`. -/
 theorem permOnlyCharacter_ne_schollCharacter {m N : ℕ} (hm : 1 ≤ m) :
     permOnlyCharacter m N ≠ schollCharacter m N := by
@@ -262,11 +303,14 @@ theorem permOnlyCharacter_ne_schollCharacter {m N : ℕ} (hm : 1 ≤ m) :
   rw [permOnlyCharacter_apply, schollCharacter_singleFiberNegation,
     show (singleFiberNegation m N i₀).perm = 1 from rfl, map_one] at hval
   exact absurd hval (by decide)
+
 /-- Coerces a $\mathbb{Z}^\times$-valued character into an $R^\times$-valued character. -/
 def intUnitCharToRing (R : Type*) [CommRing R] {G : Type*} [Group G] (χ : G →* ℤˣ) :
     G →* Rˣ := (Units.map (Int.castRingHom R : ℤ →* R)).comp χ
+
 @[scoped simp] lemma intUnitCharToRing_val (R : Type*) [CommRing R] {G : Type*} [Group G]
     (χ : G →* ℤˣ) (g : G) : ((intUnitCharToRing R χ g : Rˣ) : R) = ((χ g : ℤˣ) : ℤ) := rfl
+
 lemma intUnitCharToRing_inv_val (R : Type*) [CommRing R] {G : Type*} [Group G]
     (χ : G →* ℤˣ) (g : G) : (((intUnitCharToRing R χ g)⁻¹ : Rˣ) : R) = (((χ g)⁻¹ : ℤˣ) : ℤ) := by
   change (((Units.map (Int.castRingHom R : ℤ →* R) (χ g))⁻¹ : Rˣ) : R) = _
@@ -282,20 +326,25 @@ variable (M : Type*) [AddCommGroup M] [Module R M] [DistribMulAction G M] [SMulC
 /-- $R$-linear endomorphism of $M$ induced by left action of $g \in G$. -/
 def groupElemLinearMap (g : G) : M →ₗ[R] M :=
   { toFun := fun x => g • x, map_add' := smul_add g, map_smul' := fun r x => smul_comm g r x }
+
 /-- Averaging projector $\Pi_\chi(x) = u^{-1} \sum_{g \in G} \chi(g)^{-1} (g \cdot x)$. -/
 def charProjector [Fintype G] (u : Rˣ) (χ : G →* Rˣ) : M →ₗ[R] M :=
   ((u⁻¹ : Rˣ) : R) • ∑ g : G, (((χ g)⁻¹ : Rˣ) : R) • groupElemLinearMap G M g
+
 @[scoped simp] lemma charProjector_apply [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (x : M) :
     charProjector G M u χ x = ((u⁻¹ : Rˣ) : R) • ∑ g : G, (((χ g)⁻¹ : Rˣ) : R) • (g • x) := by
   simp [charProjector, groupElemLinearMap, LinearMap.sum_apply]
+
 /-- The $\chi$-isotypic submodule $M^\chi \subseteq M$ defined by $g \cdot x = \chi(g) x$. -/
 def isotypicSubmodule (χ : G →* Rˣ) : Submodule R M where
   carrier := {x : M | ∀ g : G, g • x = ((χ g : Rˣ) : R) • x}
   zero_mem' g := by rw [smul_zero, smul_zero]
   add_mem' {x y} hx hy g := by rw [smul_add, hx g, hy g, smul_add]
   smul_mem' r {x} hx g := by rw [smul_comm g r x, hx g, smul_comm r ((χ g : Rˣ) : R) x]
+
 @[scoped simp] lemma mem_isotypicSubmodule_iff {χ : G →* Rˣ} {x : M} :
     x ∈ isotypicSubmodule G M χ ↔ ∀ g : G, g • x = ((χ g : Rˣ) : R) • x := Iff.rfl
+
 /-- Every group element $h \in G$ scales $\Pi_\chi(x)$ by $\chi(h)$. -/
 theorem smul_charProjector [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (h : G) (x : M) :
     h • charProjector G M u χ x = ((χ h : Rˣ) : R) • charProjector G M u χ x := by
@@ -314,6 +363,7 @@ theorem smul_charProjector [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (h : G) (x : 
             rw [smul_smul]
             congr 1
             rw [map_mul, map_inv, mul_inv_rev, inv_inv, Units.val_mul, mul_comm])
+
 /-- Applying $\Pi_\chi$ to $h \cdot x$ scales by $\chi(h)$. -/
 theorem charProjector_smul [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (h : G) (x : M) :
     charProjector G M u χ (h • x) = ((χ h : Rˣ) : R) • charProjector G M u χ x := by
@@ -332,13 +382,16 @@ theorem charProjector_smul [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (h : G) (x : 
             rw [smul_smul]
             congr 1
             rw [map_mul, map_inv, mul_inv_rev, inv_inv, Units.val_mul])
+
 /-- Because $R^\times$ is abelian, `charProjector G M u χ` is $G$-equivariant. -/
 theorem charProjector_equivariant [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (h : G) (x : M) :
     charProjector G M u χ (h • x) = h • charProjector G M u χ x := by
   rw [charProjector_smul, smul_charProjector]
+
 /-- Every image element `charProjector G M u χ x` lies in `isotypicSubmodule G M χ`. -/
 theorem charProjector_mem_isotypicSubmodule [Fintype G] (u : Rˣ) (χ : G →* Rˣ) (x : M) :
     charProjector G M u χ x ∈ isotypicSubmodule G M χ := fun g => smul_charProjector G M u χ g x
+
 /-- When $(u : R) = |G|$, `charProjector G M u χ` fixes `isotypicSubmodule G M χ` pointwise. -/
 theorem charProjector_eq_self_of_mem [Fintype G] (u : Rˣ)
     (hu : (u : R) = (Fintype.card G : R)) (χ : G →* Rˣ)
@@ -350,12 +403,14 @@ theorem charProjector_eq_self_of_mem [Fintype G] (u : Rˣ)
     rw [Finset.sum_congr rfl (fun g _ => hterm g), Finset.sum_const, Finset.card_univ]
     exact (Nat.cast_smul_eq_nsmul R (Fintype.card G) x).symm
   rw [hsum, ← hu, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
+
 /-- Exact idempotency $\Pi_\chi \circ \Pi_\chi = \Pi_\chi$ when $(u : R) = |G|$. -/
 theorem charProjector_comp_self [Fintype G] (u : Rˣ)
     (hu : (u : R) = (Fintype.card G : R)) (χ : G →* Rˣ) :
     charProjector G M u χ ∘ₗ charProjector G M u χ = charProjector G M u χ :=
   LinearMap.ext (fun x => charProjector_eq_self_of_mem G M u hu χ
     (charProjector_mem_isotypicSubmodule G M u χ x))
+
 /-- Exact identification $\mathrm{range}(\Pi_\chi) = M^\chi$ when $(u : R) = |G|$. -/
 theorem range_charProjector [Fintype G] (u : Rˣ)
     (hu : (u : R) = (Fintype.card G : R)) (χ : G →* Rˣ) :
@@ -363,6 +418,7 @@ theorem range_charProjector [Fintype G] (u : Rˣ)
   refine le_antisymm ?_ (fun x hx => ⟨x, charProjector_eq_self_of_mem G M u hu χ hx⟩)
   rintro y ⟨x, rfl⟩
   exact charProjector_mem_isotypicSubmodule G M u χ x
+
 /-- Direct-sum complementation $M = M^\chi \oplus \ker(\Pi_\chi)$. -/
 theorem isCompl_isotypicSubmodule_ker [Fintype G] (u : Rˣ)
     (hu : (u : R) = (Fintype.card G : R)) (χ : G →* Rˣ) :
@@ -385,6 +441,7 @@ theorem isCompl_isotypicSubmodule_ker [Fintype G] (u : Rˣ)
     have hidem := LinearMap.congr_fun (charProjector_comp_self G M u hu χ) x
     rw [LinearMap.comp_apply] at hidem
     rw [map_sub, hidem, sub_self]
+
 /-- Dedekind sum $\sum_{g \in G} \chi_1(g)^{-1} \chi_2(g) = 0$ for $\chi_1 \neq \chi_2$. -/
 theorem sum_inv_mul_char_eq_zero [Fintype G] [IsDomain R] {χ₁ χ₂ : G →* Rˣ} (hne : χ₁ ≠ χ₂) :
     (∑ g : G, ((((χ₁ g)⁻¹ * χ₂ g : Rˣ)) : R)) = 0 := by
@@ -408,6 +465,7 @@ theorem sum_inv_mul_char_eq_zero [Fintype G] [IsDomain R] {χ₁ χ₂ : G →* 
     rw [sub_mul, one_mul, hshift, sub_self]
   exact (mul_eq_zero.mp hzero).resolve_left
     (fun hsub => hh (inv_mul_eq_one.mp (Units.ext (sub_eq_zero.mp hsub))))
+
 /-- Orthogonality $\Pi_{\chi_1} \circ \Pi_{\chi_2} = 0$ for $\chi_1 \neq \chi_2$ over a domain. -/
 theorem charProjector_comp_eq_zero_of_ne [Fintype G] [IsDomain R] (u : Rˣ)
     {χ₁ χ₂ : G →* Rˣ} (hne : χ₁ ≠ χ₂) : charProjector G M u χ₁ ∘ₗ charProjector G M u χ₂ = 0 := by
@@ -421,13 +479,16 @@ theorem charProjector_comp_eq_zero_of_ne [Fintype G] [IsDomain R] (u : Rˣ)
     rw [Finset.sum_smul]
     exact Finset.sum_congr rfl (fun g _ => by rw [hy g, smul_smul, Units.val_mul])
   rw [hsum, sum_inv_mul_char_eq_zero G hne, zero_smul, smul_zero]
+
 /-- Predicate expressing $G$-equivariance of an $R$-linear endomorphism $T : N_0 \to N_0$. -/
 def IsGroupEquivariant {N₀ : Type*} [AddCommGroup N₀] [Module R N₀] [DistribMulAction G N₀]
     (T : N₀ →ₗ[R] N₀) : Prop := ∀ (g : G) (x : N₀), T (g • x) = g • T x
+
 /-- Every character projector `charProjector G M u χ` is $G$-equivariant. -/
 theorem isGroupEquivariant_charProjector [Fintype G] (u : Rˣ) (χ : G →* Rˣ) :
     IsGroupEquivariant G (charProjector G M u χ) :=
   fun g x => charProjector_equivariant G M u χ g x
+
 /-- Every $G$-equivariant Hecke operator $T : M \to M$ commutes with `charProjector G M u χ`. -/
 theorem commute_charProjector_of_equivariant [Fintype G] (u : Rˣ) (χ : G →* Rˣ)
     {T : M →ₗ[R] M} (hT : IsGroupEquivariant G T) :
@@ -437,6 +498,7 @@ theorem commute_charProjector_of_equivariant [Fintype G] (u : Rˣ) (χ : G →* 
   rw [charProjector_apply, charProjector_apply, map_smul, map_sum]
   congr 1
   exact Finset.sum_congr rfl (fun g _ => by rw [map_smul, hT g x])
+
 /-- Every $G$-equivariant operator $T : M \to M$ preserves `isotypicSubmodule G M χ`. -/
 theorem mem_isotypicSubmodule_map_of_equivariant (χ : G →* Rˣ)
     {T : M →ₗ[R] M} (hT : IsGroupEquivariant G T) {x : M} (hx : x ∈ isotypicSubmodule G M χ) :
@@ -451,6 +513,7 @@ inductive FiberCohomologyBasis : Type
   | deg1Left : FiberCohomologyBasis
   | deg1Right : FiberCohomologyBasis
   | deg2 : FiberCohomologyBasis
+
 /-- Canonical bijection between `FiberCohomologyBasis` and `Fin 4`. -/
 def fiberCohomologyBasisEquivFin4 : FiberCohomologyBasis ≃ Fin 4 where
   toFun | .deg0 => 0 | .deg1Left => 1 | .deg1Right => 2 | .deg2 => 3
@@ -458,30 +521,38 @@ def fiberCohomologyBasisEquivFin4 : FiberCohomologyBasis ≃ Fin 4 where
   left_inv | .deg0 => rfl | .deg1Left => rfl | .deg1Right => rfl | .deg2 => rfl
   right_inv
     | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl | ⟨_ + 4, _⟩ => by omega
+
 /-- Decidable equality on `FiberCohomologyBasis`. -/
 scoped instance instDecidableEqFiberCohomologyBasis : DecidableEq FiberCohomologyBasis :=
   Equiv.decidableEq fiberCohomologyBasisEquivFin4
+
 /-- Finite-type structure on `FiberCohomologyBasis`. -/
 scoped instance instFintypeFiberCohomologyBasis : Fintype FiberCohomologyBasis :=
   Fintype.ofEquiv (Fin 4) fiberCohomologyBasisEquivFin4.symm
+
 theorem card_fiberCohomologyBasis : Fintype.card FiberCohomologyBasis = 4 := by
   rw [Fintype.card_congr fiberCohomologyBasisEquivFin4, Fintype.card_fin]
+
 /-- Cohomological degree $d \in \{0, 1, 2\}$ of a single-fiber basis element. -/
 def cohomDegree : FiberCohomologyBasis → ℕ
   | .deg0 => 0 | .deg1Left => 1 | .deg1Right => 1 | .deg2 => 2
+
 /-- Ordered subset of slots in `Fin m` carrying odd cohomological degree. -/
 def oddSlotFinset {m : ℕ} (d : Fin m → ℕ) : Finset (Fin m) :=
   Finset.univ.filter (fun i => d i % 2 = 1)
+
 lemma card_oddSlotFinset_comp_inv {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ) :
     (oddSlotFinset (fun j => d (σ.symm j))).card = (oddSlotFinset d).card :=
   (congrArg Finset.card (Finset.ext (fun _ => by simp [oddSlotFinset]))).trans
     (Finset.card_map σ.toEmbedding)
+
 private lemma orderIsoOfFin_val_congr {α : Type*} [LinearOrder α] {s₁ s₂ : Finset α}
     (hs : s₁ = s₂) {n₁ n₂ : ℕ} (h₁ : s₁.card = n₁) (h₂ : s₂.card = n₂)
     (x₁ : Fin n₁) (x₂ : Fin n₂) (hx : (x₁ : ℕ) = (x₂ : ℕ)) :
     ((s₁.orderIsoOfFin h₁) x₁).1 = ((s₂.orderIsoOfFin h₂) x₂).1 := by
   subst hs h₁ h₂
   rw [Fin.ext hx]
+
 /-- Order-normalized permutation induced by $\sigma \in \mathfrak{S}_m$ on `oddSlotFinset d`. -/
 def oddSlotPerm {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ) :
     Equiv.Perm (Fin (oddSlotFinset d).card) := let e1 := (oddSlotFinset d).orderIsoOfFin rfl
@@ -492,6 +563,7 @@ def oddSlotPerm {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ) :
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp y.2).2⟩⟩,
       fun x => Subtype.ext (σ.symm_apply_apply x.1), fun y => Subtype.ext (σ.apply_symm_apply y.1)⟩
   (e1.toEquiv.trans mid).trans e2.toEquiv.symm
+
 lemma oddSlotPerm_val {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ)
     (k : Fin (oddSlotFinset d).card) : (((oddSlotFinset (fun j => d (σ.symm j))).orderIsoOfFin
       (card_oddSlotFinset_comp_inv σ d)) (oddSlotPerm σ d k)).1 =
@@ -500,9 +572,11 @@ lemma oddSlotPerm_val {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ)
       (((oddSlotFinset (fun j => d (σ.symm j))).orderIsoOfFin _).symm _)).1 = _
   rw [OrderIso.apply_symm_apply]
   rfl
+
 /-- Graded Koszul sign $\kappa(\sigma, d) \in \mathbb{Z}^\times$ on degree tuple $d$. -/
 def koszulSign {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ) : ℤˣ :=
   Equiv.Perm.sign (oddSlotPerm σ d)
+
 lemma koszulSign_one {m : ℕ} (d : Fin m → ℕ) : koszulSign (1 : Equiv.Perm (Fin m)) d = 1 := by
   have h1 : oddSlotPerm (1 : Equiv.Perm (Fin m)) d = 1 := Equiv.ext (fun k =>
     ((oddSlotFinset (fun j => d ((1 : Equiv.Perm (Fin m)).symm j))).orderIsoOfFin
@@ -510,6 +584,7 @@ lemma koszulSign_one {m : ℕ} (d : Fin m → ℕ) : koszulSign (1 : Equiv.Perm 
       (Subtype.ext ((oddSlotPerm_val 1 d k).trans
         (orderIsoOfFin_val_congr rfl rfl (card_oddSlotFinset_comp_inv 1 d) k k rfl))))
   rw [koszulSign, h1, map_one]
+
 /-- Cocycle identity for the graded Koszul sign under composition in $\mathfrak{S}_m$. -/
 theorem koszulSign_mul {m : ℕ} (σ₁ σ₂ : Equiv.Perm (Fin m)) (d : Fin m → ℕ) :
     koszulSign (σ₁ * σ₂) d = koszulSign σ₁ (fun j => d (σ₂.symm j)) * koszulSign σ₂ d := by
@@ -536,6 +611,7 @@ theorem koszulSign_mul {m : ℕ} (σ₁ σ₂ : Equiv.Perm (Fin m)) (d : Fin m �
     rfl
   rw [koszulSign, hmul, map_mul, Equiv.Perm.sign_permCongr]
   rfl
+
 /-- On pure odd-degree tensors, `koszulSign σ d` coincides with `Equiv.Perm.sign σ`. -/
 theorem koszulSign_of_all_odd {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ)
     (hd : ∀ i : Fin m, d i % 2 = 1) : koszulSign σ d = Equiv.Perm.sign σ := by
@@ -559,6 +635,7 @@ theorem koszulSign_of_all_odd {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m →
     rw [show (e.permCongr σ) k = rhs from rfl, hrhs_val,
       show rhs = ((oddSlotFinset d).orderIsoOfFin rfl).symm z from rfl, OrderIso.apply_symm_apply]
   rw [koszulSign, hconj, Equiv.Perm.sign_permCongr]
+
 /-- On purely even-degree Künneth tensors (every slot in $H^0$ or $H^2$), `koszulSign σ d = 1`. -/
 theorem koszulSign_of_all_even {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m → ℕ)
     (hd : ∀ i : Fin m, d i % 2 = 0) : koszulSign σ d = 1 := by
@@ -570,13 +647,16 @@ theorem koszulSign_of_all_even {m : ℕ} (σ : Equiv.Perm (Fin m)) (d : Fin m �
     decide
   have h1 : oddSlotPerm σ d = 1 := Equiv.ext (fun k => Fin.elim0 (Fin.cast hempty k))
   rw [koszulSign, h1, map_one]
+
 /-- The $m$-fold Künneth graded cohomology module $\bigotimes_{i=1}^m H^*(E)$ over $R$. -/
 structure KugaCohomologySpace (m : ℕ) (R : Type*) where
   /-- Coordinate function on $m$-fold Künneth basis indices. -/
   coeff : (Fin m → FiberCohomologyBasis) → R
+
 theorem KugaCohomologySpace.ext {m : ℕ} {R : Type*} {v w : KugaCohomologySpace m R}
     (h : ∀ idx, v.coeff idx = w.coeff idx) : v = w :=
   match v, w, funext h with | ⟨_⟩, ⟨_⟩, rfl => rfl
+
 /-- Pointwise additive group structure on `KugaCohomologySpace m R`. -/
 scoped instance instAddCommGroupKugaCohomologySpace (m : ℕ) (R : Type*) [CommRing R] :
     AddCommGroup (KugaCohomologySpace m R) where
@@ -597,6 +677,7 @@ scoped instance instAddCommGroupKugaCohomologySpace (m : ℕ) (R : Type*) [CommR
   zsmul_zero' v := KugaCohomologySpace.ext (fun idx => zero_smul ℤ (v.coeff idx))
   zsmul_succ' n v := KugaCohomologySpace.ext (fun idx => SubNegMonoid.zsmul_succ' n (v.coeff idx))
   zsmul_neg' n v := KugaCohomologySpace.ext (fun idx => SubNegMonoid.zsmul_neg' n (v.coeff idx))
+
 /-- Pointwise $R$-module structure on `KugaCohomologySpace m R`. -/
 scoped instance instModuleKugaCohomologySpace (m : ℕ) (R : Type*) [CommRing R] :
     Module R (KugaCohomologySpace m R) where
@@ -607,32 +688,40 @@ scoped instance instModuleKugaCohomologySpace (m : ℕ) (R : Type*) [CommRing R]
   smul_add r v w := KugaCohomologySpace.ext (fun idx => mul_add r (v.coeff idx) (w.coeff idx))
   add_smul r s v := KugaCohomologySpace.ext (fun idx => add_mul r s (v.coeff idx))
   zero_smul v := KugaCohomologySpace.ext (fun idx => zero_mul (v.coeff idx))
+
 @[scoped simp] lemma KugaCohomologySpace.zero_coeff {m : ℕ} {R : Type*} [CommRing R]
     (idx : Fin m → FiberCohomologyBasis) : (0 : KugaCohomologySpace m R).coeff idx = 0 := rfl
+
 @[scoped simp] lemma KugaCohomologySpace.add_coeff {m : ℕ} {R : Type*} [CommRing R]
     (v w : KugaCohomologySpace m R) (idx : Fin m → FiberCohomologyBasis) :
     (v + w).coeff idx = v.coeff idx + w.coeff idx := rfl
+
 @[scoped simp] lemma KugaCohomologySpace.sub_coeff {m : ℕ} {R : Type*} [CommRing R]
     (v w : KugaCohomologySpace m R) (idx : Fin m → FiberCohomologyBasis) :
     (v - w).coeff idx = v.coeff idx - w.coeff idx := rfl
+
 @[scoped simp] lemma KugaCohomologySpace.smul_coeff {m : ℕ} {R : Type*} [CommRing R]
     (r : R) (v : KugaCohomologySpace m R) (idx : Fin m → FiberCohomologyBasis) :
     (r • v).coeff idx = r * v.coeff idx := rfl
+
 lemma KugaCohomologySpace.sum_coeff {ι : Type*} {m : ℕ} {R : Type*} [CommRing R]
     (s : Finset ι) (f : ι → KugaCohomologySpace m R) (idx : Fin m → FiberCohomologyBasis) :
     (∑ x ∈ s, f x).coeff idx = ∑ x ∈ s, (f x).coeff idx :=
   map_sum ({ toFun := fun w => w.coeff idx, map_zero' := rfl, map_add' := fun _ _ => rfl } :
     KugaCohomologySpace m R →+ R) f s
+
 /-- Total graded sign acquired when $g \in \Gamma_m(N)$ acts on the pure basis tensor `idx`. -/
 def kugaActionSign {m N : ℕ} (g : SchollKugaGroup m N)
     (idx : Fin m → FiberCohomologyBasis) : ℤˣ :=
   (∏ i : Fin m, (fiberSign N (g.fibers i)) ^ cohomDegree (idx (g.perm.symm i))) *
     koszulSign g.perm (fun i => cohomDegree (idx i))
+
 lemma kugaActionSign_one {m N : ℕ} (idx : Fin m → FiberCohomologyBasis) :
     kugaActionSign (1 : SchollKugaGroup m N) idx = 1 := by
   unfold kugaActionSign
   rw [SchollKugaGroup.one_perm, koszulSign_one, mul_one]
   exact Finset.prod_eq_one (fun i _ => by rw [SchollKugaGroup.one_fibers, map_one, one_pow])
+
 lemma kugaActionSign_mul {m N : ℕ} (g₁ g₂ : SchollKugaGroup m N)
     (idx : Fin m → FiberCohomologyBasis) : kugaActionSign (g₁ * g₂) idx =
       kugaActionSign g₁ (fun j => idx (g₂.perm.symm j)) * kugaActionSign g₂ idx := by
@@ -649,6 +738,7 @@ lemma kugaActionSign_mul {m N : ℕ} (g₁ g₂ : SchollKugaGroup m N)
         (fun j => (fiberSign N (g₂.fibers j)) ^ cohomDegree (idx (g₂.perm.symm j)))]
   rw [hfib, SchollKugaGroup.mul_perm, koszulSign_mul]
   exact mul_mul_mul_comm _ _ _ _
+
 /-- Graded $\Gamma_m(N)$-action on `KugaCohomologySpace m R` with fiber and Koszul signs. -/
 scoped instance instDistribMulActionKugaCohomologySpace (m N : ℕ) (R : Type*) [CommRing R] :
     DistribMulAction (SchollKugaGroup m N) (KugaCohomologySpace m R) where
@@ -667,6 +757,7 @@ scoped instance instDistribMulActionKugaCohomologySpace (m N : ℕ) (R : Type*) 
     rw [kugaActionSign_mul, hsub, Units.val_mul, Int.cast_mul, mul_assoc])
   smul_zero _ := KugaCohomologySpace.ext (fun _ => mul_zero _)
   smul_add _ v w := KugaCohomologySpace.ext (fun _ => mul_add _ (v.coeff _) (w.coeff _))
+
 scoped instance instSMulCommClassKugaCohomologySpace (m N : ℕ) (R : Type*) [CommRing R] :
     SMulCommClass (SchollKugaGroup m N) R (KugaCohomologySpace m R) where
   smul_comm g r v := KugaCohomologySpace.ext (fun out => by
@@ -675,14 +766,17 @@ scoped instance instSMulCommClassKugaCohomologySpace (m N : ℕ) (R : Type*) [Co
       r * ((((kugaActionSign g (fun i => out (g.perm i)) : ℤˣ) : ℤ) : R) *
         v.coeff (fun i => out (g.perm i)))
     ring)
+
 @[scoped simp] lemma KugaCohomologySpace.group_smul_coeff {m N : ℕ} {R : Type*} [CommRing R]
     (g : SchollKugaGroup m N) (v : KugaCohomologySpace m R) (out : Fin m → FiberCohomologyBasis) :
     (g • v).coeff out = (((kugaActionSign g (fun i => out (g.perm i)) : ℤˣ) : ℤ) : R) *
         v.coeff (fun i => out (g.perm i)) := rfl
+
 /-- Standard pure-tensor basis element $e_{\mathrm{idx}} \in H^*(E)^{\otimes m}$. -/
 def kugaBasisVector (m : ℕ) (R : Type*) [CommRing R]
     (idx : Fin m → FiberCohomologyBasis) : KugaCohomologySpace m R :=
   ⟨fun out => if out = idx then 1 else 0⟩
+
 /-- Explicit action of $g \in \Gamma_m(N)$ on a pure Künneth basis tensor $e_{\mathrm{idx}}$. -/
 theorem smul_kugaBasisVector {m N : ℕ} {R : Type*} [CommRing R]
     (g : SchollKugaGroup m N) (idx : Fin m → FiberCohomologyBasis) :
@@ -704,18 +798,23 @@ theorem smul_kugaBasisVector {m N : ℕ} {R : Type*} [CommRing R]
   · have hin : (fun i => out (g.perm i)) = idx := heq_iff.mpr hout
     rw [ite_eq_left hin, ite_eq_left hout, hin]
   · rw [ite_eq_right (fun h => hout (heq_iff.mp h)), ite_eq_right hout, mul_zero, mul_zero]
+
 /-- Predicate selecting Künneth basis indices lying purely in $(H^1(E))^{\otimes m}$. -/
 def IsPureH1Index {m : ℕ} (idx : Fin m → FiberCohomologyBasis) : Prop :=
   ∀ i : Fin m, cohomDegree (idx i) = 1
+
 /-- Decidability of `IsPureH1Index idx`. -/
 scoped instance instDecidableIsPureH1Index {m : ℕ} (idx : Fin m → FiberCohomologyBasis) :
     Decidable (IsPureH1Index idx) := Fintype.decidableForallFintype
+
 /-- Producer 1 for `IsPureH1Index`: the constant $e_0^{\otimes m}$ index in $(H^1)^{\otimes m}$. -/
 theorem isPureH1Index_const_deg1Left (m : ℕ) :
     IsPureH1Index (fun _ : Fin m => FiberCohomologyBasis.deg1Left) := fun _ => rfl
+
 /-- Producer 2 for `IsPureH1Index`: the constant $e_1^{\otimes m}$ index in $(H^1)^{\otimes m}$. -/
 theorem isPureH1Index_const_deg1Right (m : ℕ) :
     IsPureH1Index (fun _ : Fin m => FiberCohomologyBasis.deg1Right) := fun _ => rfl
+
 lemma isPureH1Index_comp_perm_iff {m : ℕ} (idx : Fin m → FiberCohomologyBasis)
     (σ : Equiv.Perm (Fin m)) : IsPureH1Index (fun i => idx (σ i)) ↔ IsPureH1Index idx :=
   ⟨fun h i => by
@@ -723,12 +822,14 @@ lemma isPureH1Index_comp_perm_iff {m : ℕ} (idx : Fin m → FiberCohomologyBasi
     change cohomDegree (idx (σ (σ.symm i))) = 1 at hi
     rw [σ.apply_symm_apply] at hi
     exact hi, fun h i => h (σ i)⟩
+
 /-- Middle-degree Künneth submodule $(H^1(E))^{\otimes m} \subseteq H^*(E)^{\otimes m}$. -/
 def pureH1Submodule (m : ℕ) (R : Type*) [CommRing R] : Submodule R (KugaCohomologySpace m R) where
   carrier := {v | ∀ idx, ¬ IsPureH1Index idx → v.coeff idx = 0}
   zero_mem' _ _ := rfl
   add_mem' {v w} hv hw idx h := by rw [KugaCohomologySpace.add_coeff, hv idx h, hw idx h, add_zero]
   smul_mem' r {v} hv idx h := by rw [KugaCohomologySpace.smul_coeff, hv idx h, mul_zero]
+
 /-- Boundary Künneth submodule spanned by tensors having at least one $H^0$ or $H^2$ factor. -/
 def boundaryKunnethSubmodule (m : ℕ) (R : Type*) [CommRing R] :
     Submodule R (KugaCohomologySpace m R) where
@@ -736,6 +837,7 @@ def boundaryKunnethSubmodule (m : ℕ) (R : Type*) [CommRing R] :
   zero_mem' _ _ := rfl
   add_mem' {v w} hv hw idx h := by rw [KugaCohomologySpace.add_coeff, hv idx h, hw idx h, add_zero]
   smul_mem' r {v} hv idx h := by rw [KugaCohomologySpace.smul_coeff, hv idx h, mul_zero]
+
 /-- Direct-sum decomposition $H^*(E)^{\otimes m} = (H^1)^{\otimes m} \oplus \text{boundary}$. -/
 theorem isCompl_pureH1_boundaryKunneth (m : ℕ) (R : Type*) [CommRing R] :
     IsCompl (pureH1Submodule m R) (boundaryKunnethSubmodule m R) := by
@@ -758,20 +860,24 @@ theorem isCompl_pureH1_boundaryKunneth (m : ℕ) (R : Type*) [CommRing R] :
     by_cases h : IsPureH1Index idx
     · rw [ite_eq_left h, ite_eq_left h, add_zero]
     · rw [ite_eq_right h, ite_eq_right h, zero_add]
+
 /-- Scholl's motivic idempotent projector $\Pi_\varepsilon$ on an $R[\Gamma_m(N)]$-module. -/
 def schollProjector (m N : ℕ) [NeZero N] {R : Type*} [CommRing R]
     (M : Type*) [AddCommGroup M] [Module R M]
     [DistribMulAction (SchollKugaGroup m N) M] [SMulCommClass (SchollKugaGroup m N) R M]
     (u : Rˣ) : M →ₗ[R] M :=
   charProjector (SchollKugaGroup m N) M u (intUnitCharToRing R (schollCharacter m N))
+
 /-- The $\varepsilon$-isotypic submodule $M^\varepsilon$ for `schollCharacter m N`. -/
 def schollIsotypicSubmodule (m N : ℕ) (R : Type*) [CommRing R]
     (M : Type*) [AddCommGroup M] [Module R M]
     [DistribMulAction (SchollKugaGroup m N) M] [SMulCommClass (SchollKugaGroup m N) R M] :
     Submodule R M :=
   isotypicSubmodule (SchollKugaGroup m N) M (intUnitCharToRing R (schollCharacter m N))
+
 private lemma neg_one_pow_cohomDegree_of_ne_one :
     ∀ {b : FiberCohomologyBasis}, cohomDegree b ≠ 1 → (-1 : ℤˣ) ^ cohomDegree b = 1 := by decide
+
 private lemma singleFiberNegation_smul_coeff_of_ne_one {m N : ℕ} {R : Type*} [CommRing R]
     (w : KugaCohomologySpace m R) {out : Fin m → FiberCohomologyBasis}
     {i₀ : Fin m} (hi₀ : cohomDegree (out i₀) ≠ 1) :
@@ -790,6 +896,7 @@ private lemma singleFiberNegation_smul_coeff_of_ne_one {m N : ℕ} {R : Type*} [
       exact neg_one_pow_cohomDegree_of_ne_one hi₀
     · rw [ite_eq_right hi, map_one, one_pow]
   rw [hsign, Units.val_one, Int.cast_one, one_mul]
+
 /-- Every non-pure-$H^1$ Künneth coordinate of `schollProjector` vanishes identically over $R$. -/
 theorem schollProjector_coeff_eq_zero_of_not_pureH1 (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) (v : KugaCohomologySpace m R)
@@ -838,6 +945,7 @@ theorem schollProjector_coeff_eq_zero_of_not_pureH1 (m N : ℕ) [NeZero N]
       map_mul (schollCharacter m N), schollCharacter_singleFiberNegation,
       hinv_neg, Units.val_neg, Int.cast_neg, neg_mul, add_neg_cancel]
   rw [hsplit, hbij, ← Finset.sum_add_distrib, Finset.sum_eq_zero (fun g _ => hcancel g), mul_zero]
+
 /-- **Scholl (1990), Prop. 1.3.1**: `schollProjector` kills `boundaryKunnethSubmodule m R`. -/
 theorem schollProjector_eq_zero_of_mem_boundary (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) {v : KugaCohomologySpace m R}
@@ -855,6 +963,7 @@ theorem schollProjector_eq_zero_of_mem_boundary (m N : ℕ) [NeZero N]
           hv _ ((isPureH1Index_comp_perm_iff out g.perm).mpr hout), mul_zero, mul_zero])
     rw [hsum0, mul_zero]
   · exact schollProjector_coeff_eq_zero_of_not_pureH1 m N u v hout
+
 /-- On pure $H^1$ indices, `kugaActionSign g idx` equals `schollCharacter m N g`. -/
 theorem kugaActionSign_eq_schollCharacter_of_pureH1 {m N : ℕ} (g : SchollKugaGroup m N)
     {idx : Fin m → FiberCohomologyBasis} (hidx : IsPureH1Index idx) :
@@ -865,6 +974,7 @@ theorem kugaActionSign_eq_schollCharacter_of_pureH1 {m N : ℕ} (g : SchollKugaG
       ∏ i : Fin m, fiberSign N (g.fibers i) :=
     Finset.prod_congr rfl (fun i _ => by rw [hidx (g.perm.symm i), pow_one])
   rw [hfib, koszulSign_of_all_odd g.perm _ (fun i => by rw [hidx i])]
+
 /-- **Koszul--Scholl Sign Cancellation**: pure-$H^1$ coordinates average unsigned permutations. -/
 theorem schollProjector_coeff_of_pureH1 (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) (v : KugaCohomologySpace m R)
@@ -880,6 +990,7 @@ theorem schollProjector_coeff_of_pureH1 (m N : ℕ) [NeZero N]
       ((isPureH1Index_comp_perm_iff out g.perm).mpr hout),
     intUnitCharToRing_inv_val, ← mul_assoc, ← Int.cast_mul, ← Units.val_mul, inv_mul_cancel,
     Units.val_one, Int.cast_one, one_mul]
+
 /-- Symmetric submodule $\mathrm{Sym}^m(H^1)$ of $\mathfrak{S}_m$-invariant pure-$H^1$ tensors. -/
 def symmH1Submodule (m : ℕ) (R : Type*) [CommRing R] : Submodule R (KugaCohomologySpace m R) where
   carrier := {v | (∀ idx, ¬ IsPureH1Index idx → v.coeff idx = 0) ∧
@@ -892,6 +1003,7 @@ def symmH1Submodule (m : ℕ) (R : Type*) [CommRing R] : Submodule R (KugaCohomo
   smul_mem' r {v} hv := ⟨fun idx h => by
       rw [KugaCohomologySpace.smul_coeff, hv.1 idx h, mul_zero], fun idx σ h => by
       rw [KugaCohomologySpace.smul_coeff, KugaCohomologySpace.smul_coeff, hv.2 idx σ h]⟩
+
 /-- **Scholl (1990), Prop. 1.3.1**: `schollIsotypicSubmodule` equals `symmH1Submodule m R`. -/
 theorem schollIsotypicSubmodule_eq_symmH1Submodule (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) (hu : (u : R) = (Fintype.card (SchollKugaGroup m N) : R)) :
@@ -922,6 +1034,7 @@ theorem schollIsotypicSubmodule_eq_symmH1Submodule (m N : ℕ) [NeZero N]
         ((isPureH1Index_comp_perm_iff out g.perm).mpr hout), hv.2 out g.perm hout]
     · rw [hv.1 _ (fun h => hout ((isPureH1Index_comp_perm_iff out g.perm).mp h)),
         hv.1 out hout, mul_zero, mul_zero]
+
 /-- **Scholl (1990), Prop. 1.3.1**: `range (schollProjector ...)` equals `symmH1Submodule m R`. -/
 theorem range_schollProjector_eq_symmH1Submodule (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) (hu : (u : R) = (Fintype.card (SchollKugaGroup m N) : R)) :
@@ -929,9 +1042,11 @@ theorem range_schollProjector_eq_symmH1Submodule (m N : ℕ) [NeZero N]
   unfold schollProjector
   rw [range_charProjector (SchollKugaGroup m N) (KugaCohomologySpace m R) u hu]
   exact schollIsotypicSubmodule_eq_symmH1Submodule m N u hu
+
 /-- Number of `deg1Right` ($e_1 \in H^1(E)$) entries in an $m$-fold Künneth basis index. -/
 def rightDeg1Count {m : ℕ} (idx : Fin m → FiberCohomologyBasis) : ℕ :=
   (Finset.univ.filter (fun i : Fin m => idx i = .deg1Right)).card
+
 lemma rightDeg1Count_lt_succ {m : ℕ} (idx : Fin m → FiberCohomologyBasis) :
     rightDeg1Count idx < m + 1 := by
   unfold rightDeg1Count
@@ -939,14 +1054,17 @@ lemma rightDeg1Count_lt_succ {m : ℕ} (idx : Fin m → FiberCohomologyBasis) :
     Finset.univ)
   rw [Finset.card_univ, Fintype.card_fin] at hle
   exact Nat.lt_succ_of_le hle
+
 lemma rightDeg1Count_comp_perm {m : ℕ} (idx : Fin m → FiberCohomologyBasis)
     (σ : Equiv.Perm (Fin m)) : rightDeg1Count (fun i => idx (σ i)) = rightDeg1Count idx := by
   unfold rightDeg1Count
   exact (congrArg Finset.card (Finset.ext (fun _ => by simp))).trans
     (Finset.card_map σ.symm.toEmbedding)
+
 /-- Canonical pure-$H^1$ representative index with $k$ initial `deg1Right` entries. -/
 def canonicalH1Index (m : ℕ) (k : Fin (m + 1)) : Fin m → FiberCohomologyBasis :=
   fun i => if (i : ℕ) < (k : ℕ) then .deg1Right else .deg1Left
+
 /-- Producer 3 for `IsPureH1Index`: every `canonicalH1Index m k` lies in $(H^1)^{\otimes m}$. -/
 theorem isPureH1Index_canonicalH1Index (m : ℕ) (k : Fin (m + 1)) :
     IsPureH1Index (canonicalH1Index m k) := fun i => by
@@ -954,6 +1072,7 @@ theorem isPureH1Index_canonicalH1Index (m : ℕ) (k : Fin (m + 1)) :
   by_cases hi : (i : ℕ) < (k : ℕ)
   · exact (congrArg cohomDegree (ite_eq_left hi)).trans rfl
   · exact (congrArg cohomDegree (ite_eq_right hi)).trans rfl
+
 lemma rightDeg1Count_canonicalH1Index (m : ℕ) (k : Fin (m + 1)) :
     rightDeg1Count (canonicalH1Index m k) = (k : ℕ) := by
   unfold rightDeg1Count canonicalH1Index
@@ -971,6 +1090,7 @@ lemma rightDeg1Count_canonicalH1Index (m : ℕ) (k : Fin (m + 1)) :
     · rw [ite_eq_right hlt] at hi
       exact absurd hi (by decide)
   rw [hfilt, Finset.card_map, Finset.card_attach, Finset.card_range]
+
 private lemma exists_perm_finset_eq {m : ℕ} (A B : Finset (Fin m)) (hc : A.card = B.card) :
     ∃ σ : Equiv.Perm (Fin m), ∀ i : Fin m, σ i ∈ B ↔ i ∈ A := by
   have hc_sub : Fintype.card {i : Fin m // i ∈ A} = Fintype.card {j : Fin m // j ∈ B} := by
@@ -987,8 +1107,10 @@ private lemma exists_perm_finset_eq {m : ℕ} (A B : Finset (Fin m)) (hc : A.car
   · have hσ : σ i = (e2 ⟨i, hi⟩).1 := by simp [σ, Equiv.sumCompl_apply_inr, hi]
     rw [hσ]
     exact ⟨fun hB => False.elim ((e2 ⟨i, hi⟩).2 hB), fun hA => False.elim (hi hA)⟩
+
 private lemma pureH1_eq_left_or_right :
     ∀ {b : FiberCohomologyBasis}, cohomDegree b = 1 → b = .deg1Left ∨ b = .deg1Right := by decide
+
 /-- Pure-$H^1$ indices with equal `rightDeg1Count` lie in the same $\mathfrak{S}_m$-orbit. -/
 theorem exists_perm_of_rightDeg1Count_eq {m : ℕ} {idx₁ idx₂ : Fin m → FiberCohomologyBasis}
     (h₁ : IsPureH1Index idx₁) (h₂ : IsPureH1Index idx₂)
@@ -1004,6 +1126,7 @@ theorem exists_perm_of_rightDeg1Count_eq {m : ℕ} {idx₁ idx₂ : Fin m → Fi
     · rw [hl₁, hl₂]
     · exact absurd (hl₁ ▸ hmem.mp hr₂ : FiberCohomologyBasis.deg1Left = .deg1Right) (by decide)
   · rw [hr₁, hmem.mpr hr₁]
+
 /-- Canonical $R$-linear isomorphism between `symmH1Submodule m R` and `Fin (m + 1) → R`. -/
 def symmH1EquivFin (m : ℕ) (R : Type*) [CommRing R] :
     symmH1Submodule m R ≃ₗ[R] (Fin (m + 1) → R) where
@@ -1038,14 +1161,17 @@ def symmH1EquivFin (m : ℕ) (R : Type*) [CommRing R] :
         c ⟨rightDeg1Count (canonicalH1Index m k), rightDeg1Count_lt_succ _⟩ else 0) = c k
     rw [ite_eq_left (isPureH1Index_canonicalH1Index m k)]
     exact congrArg c (Fin.ext (rightDeg1Count_canonicalH1Index m k)))
+
 /-- Explicit free $R$-basis of `symmH1Submodule m R` indexed by `Fin (m + 1)`. -/
 noncomputable def symmH1Basis (m : ℕ) (R : Type*) [CommRing R] :
     Module.Basis (Fin (m + 1)) R (symmH1Submodule m R) :=
   Module.Basis.ofEquivFun (symmH1EquivFin m R)
+
 /-- Exact rank $\mathrm{rank}_R(\mathrm{Sym}^m(H^1(E))) = m + 1$ over `StrongRankCondition R`. -/
 theorem rank_symmH1Submodule (m : ℕ) (R : Type*) [CommRing R] [StrongRankCondition R] :
     Module.rank R (symmH1Submodule m R) = ((m + 1 : ℕ) : Cardinal) := by
   rw [(symmH1EquivFin m R).rank_eq, rank_fin_fun]
+
 /-- **Scholl (1990), Prop. 1.3.1**: `range (schollProjector ...)` has exact rank $m + 1$. -/
 theorem rank_range_schollProjector (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] [StrongRankCondition R] (u : Rˣ)
@@ -1054,9 +1180,11 @@ theorem rank_range_schollProjector (m N : ℕ) [NeZero N]
       ((m + 1 : ℕ) : Cardinal) := by
   rw [range_schollProjector_eq_symmH1Submodule m N u hu]
   exact rank_symmH1Submodule m R
+
 /-- Single-fiber eigenvalue assignment $(c_0, \alpha, \beta, c_2)$ on $H^*(E)$. -/
 def fiberEigenScalar {R : Type*} (c₀ α β c₂ : R) : FiberCohomologyBasis → R
   | .deg0 => c₀ | .deg1Left => α | .deg1Right => β | .deg2 => c₂
+
 /-- $m$-fold diagonal Frobenius/Hecke endomorphism on `KugaCohomologySpace m R`. -/
 def diagonalFiberEndo (m : ℕ) (R : Type*) [CommRing R] (c₀ α β c₂ : R) :
     KugaCohomologySpace m R →ₗ[R] KugaCohomologySpace m R where
@@ -1066,6 +1194,7 @@ def diagonalFiberEndo (m : ℕ) (R : Type*) [CommRing R] (c₀ α β c₂ : R) :
     change (∏ i : Fin m, fiberEigenScalar c₀ α β c₂ (out i)) * (r * v.coeff out) =
       r * ((∏ i : Fin m, fiberEigenScalar c₀ α β c₂ (out i)) * v.coeff out)
     ring)
+
 /-- Every $m$-fold diagonal Frobenius/Hecke endomorphism is $\Gamma_m(N)$-equivariant. -/
 theorem isGroupEquivariant_diagonalFiberEndo (m N : ℕ) (R : Type*) [CommRing R] (c₀ α β c₂ : R) :
     IsGroupEquivariant (SchollKugaGroup m N) (diagonalFiberEndo m R c₀ α β c₂) :=
@@ -1078,6 +1207,7 @@ theorem isGroupEquivariant_diagonalFiberEndo (m N : ℕ) (R : Type*) [CommRing R
           v.coeff (fun i => out (g.perm i)))
     rw [Equiv.prod_comp g.perm (fun i => fiberEigenScalar c₀ α β c₂ (out i))]
     ring)
+
 /-- Every $m$-fold diagonal Frobenius/Hecke endomorphism commutes with `schollProjector`. -/
 theorem commute_diagonalFiberEndo_schollProjector (m N : ℕ) [NeZero N]
     {R : Type*} [CommRing R] (u : Rˣ) (c₀ α β c₂ : R) :
@@ -1086,6 +1216,7 @@ theorem commute_diagonalFiberEndo_schollProjector (m N : ℕ) [NeZero N]
   commute_charProjector_of_equivariant (SchollKugaGroup m N) (KugaCohomologySpace m R) u
     (intUnitCharToRing R (schollCharacter m N))
     (isGroupEquivariant_diagonalFiberEndo m N R c₀ α β c₂)
+
 /-- Eigenvalue law: `diagonalFiberEndo` scales `symmH1Basis m R j` by $\alpha^{m - j} \beta^j$. -/
 theorem diagonalFiberEndo_symmH1Basis (m : ℕ) (R : Type*) [CommRing R]
     (c₀ α β c₂ : R) (j : Fin (m + 1)) : diagonalFiberEndo m R c₀ α β c₂ (symmH1Basis m R j).1 =
@@ -1136,12 +1267,15 @@ theorem diagonalFiberEndo_symmH1Basis (m : ℕ) (R : Type*) [CommRing R]
 /-! ### 5. Concrete non-abelian weight-$4$ and weight-$5$ producers & sharpness theorems -/
 /-- Invertible rational cardinality unit $u = 648 \in \mathbb{Q}^\times$ for $(k, N) = (4, 3)$. -/
 def unitCardWeight4Level3 : ℚˣ := Units.mk0 648 (by norm_num)
+
 /-- Concrete weight-$4$ ($m = 2$), level-$3$ Scholl projector over $\mathbb{Q}$. -/
 def weight4Level3Projector : KugaCohomologySpace 2 ℚ →ₗ[ℚ] KugaCohomologySpace 2 ℚ :=
   schollProjector 2 3 (KugaCohomologySpace 2 ℚ) unitCardWeight4Level3
+
 /-- Concrete non-scalar Hecke-type diagonal endomorphism for weight $k = 4$ over $\mathbb{Q}$. -/
 def weight4HeckeEndo : KugaCohomologySpace 2 ℚ →ₗ[ℚ] KugaCohomologySpace 2 ℚ :=
   diagonalFiberEndo 2 ℚ 1 2 3 6
+
 /-- **Concrete Producer 1 (Weight $k = 4$, Level $N = 3$ over $\mathbb{Q}$)**: non-abelian group of
 order $648$ isolating $3$-dimensional $\mathrm{Sym}^2(\mathbb{Q}^2)$ and commuting with Hecke. -/
 theorem weight4Level3_scholl_isolation : Fintype.card (SchollKugaGroup 2 3) = 648 ∧
@@ -1162,14 +1296,18 @@ theorem weight4Level3_scholl_isolation : Fintype.card (SchollKugaGroup 2 3) = 64
   · unfold weight4Level3Projector
     rw [rank_range_schollProjector 2 3 unitCardWeight4Level3 hu]
     norm_cast
+
 /-- Invertible rational cardinality unit $u = 3072 \in \mathbb{Q}^\times$ for $(k, N) = (5, 2)$. -/
 def unitCardWeight5Level2 : ℚˣ := Units.mk0 3072 (by norm_num)
+
 /-- Concrete weight-$5$ ($m = 3$), level-$2$ Scholl projector over $\mathbb{Q}$. -/
 def weight5Level2Projector : KugaCohomologySpace 3 ℚ →ₗ[ℚ] KugaCohomologySpace 3 ℚ :=
   schollProjector 3 2 (KugaCohomologySpace 3 ℚ) unitCardWeight5Level2
+
 /-- Concrete non-scalar Hecke-type diagonal endomorphism for weight $k = 5$ over $\mathbb{Q}$. -/
 def weight5HeckeEndo : KugaCohomologySpace 3 ℚ →ₗ[ℚ] KugaCohomologySpace 3 ℚ :=
   diagonalFiberEndo 3 ℚ 1 3 5 15
+
 /-- **Concrete Producer 2 (Weight $k = 5$, Level $N = 2$ over $\mathbb{Q}$)**: non-abelian
 $\mathfrak{S}_3$ wreath group of order $3072$ isolating $4$-dimensional $\mathrm{Sym}^3$. -/
 theorem weight5Level2_scholl_isolation : Fintype.card (SchollKugaGroup 3 2) = 3072 ∧
@@ -1192,6 +1330,7 @@ theorem weight5Level2_scholl_isolation : Fintype.card (SchollKugaGroup 3 2) = 30
   · unfold weight5Level2Projector
     rw [rank_range_schollProjector 3 2 unitCardWeight5Level2 hu]
     norm_cast
+
 /-- **Sharpness 1 (Characteristic-$p$ Invertibility Criterion)**: for $m \ge 1$, $N \neq 0$, and
 prime $p$, $|\Gamma_m(N)|$ is a unit in $\mathbb{Z}/p\mathbb{Z}$ iff $p \nmid 2 N m!$. -/
 theorem isUnit_card_schollKugaGroup_zmod_iff {p m N : ℕ} [Fact p.Prime] [NeZero N] (hm : 1 ≤ m) :
@@ -1213,6 +1352,7 @@ theorem isUnit_card_schollKugaGroup_zmod_iff {p m N : ℕ} [Fact p.Prime] [NeZer
       · have hbase : p ∣ 2 * N ^ 2 := dvd_mul_of_dvd_right (dvd_pow hN (by decide : 2 ≠ 0)) 2
         exact dvd_mul_of_dvd_left (dvd_pow hbase hm0) m.factorial
     · exact dvd_mul_of_dvd_right hfac ((2 * N ^ 2) ^ m)
+
 /-- Prime obstruction: $|\Gamma_m(N)|$ is non-unit mod $p$ if $p = 2$, $p \mid N$, or $p \le m$. -/
 theorem not_isUnit_card_schollKugaGroup_zmod_of_dvd {p m N : ℕ} [Fact p.Prime] [NeZero N]
     (hm : 1 ≤ m) (hdvd : p = 2 ∨ p ∣ N ∨ p ≤ m) :
@@ -1223,22 +1363,27 @@ theorem not_isUnit_card_schollKugaGroup_zmod_of_dvd {p m N : ℕ} [Fact p.Prime]
   · exact dvd_mul_of_dvd_left (dvd_mul_right 2 N) m.factorial
   · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hN 2) m.factorial
   · exact dvd_mul_of_dvd_right (hp.dvd_factorial.mpr hle) (2 * N)
+
 /-- Odd-prime obstruction for $(k, N) = (5, 2)$ at $p = 3$: $3072 = 0$ in `ZMod 3`. -/
 theorem not_isUnit_card_weight5Level2_zmod_three :
     ¬ IsUnit ((Fintype.card (SchollKugaGroup 3 2) : ℕ) : ZMod 3) :=
   @not_isUnit_card_schollKugaGroup_zmod_of_dvd 3 3 2 ⟨by decide⟩ _ (by decide)
     (Or.inr (Or.inr (by decide)))
+
 /-- Naive projector associated to `permOnlyCharacter m N` (omitting fiberwise $[-1]_E$ signs). -/
 def naivePermProjector (m N : ℕ) [NeZero N] {R : Type*} [CommRing R] (u : Rˣ) :
     KugaCohomologySpace m R →ₗ[R] KugaCohomologySpace m R :=
   charProjector (SchollKugaGroup m N) (KugaCohomologySpace m R) u
     (intUnitCharToRing R (permOnlyCharacter m N))
+
 /-- Alternating boundary class $e_{\mathrm{deg0}} \otimes e_{\mathrm{deg2}} -
 e_{\mathrm{deg2}} \otimes e_{\mathrm{deg0}}$ in $(H^0 \otimes H^2) \oplus (H^2 \otimes H^0)$. -/
 def alternatingBoundaryClassWeight4 (R : Type*) [CommRing R] : KugaCohomologySpace 2 R :=
   kugaBasisVector 2 R ![.deg0, .deg2] - kugaBasisVector 2 R ![.deg2, .deg0]
+
 private lemma perm_fin_two_eq_one_or_swap :
     ∀ σ : Equiv.Perm (Fin 2), σ = 1 ∨ σ = Equiv.swap 0 1 := by decide
+
 /-- **Sharpness 2**: `alternatingBoundaryClassWeight4 R` vanishes under `schollProjector` yet is
 fixed unchanged by `naivePermProjector`. -/
 theorem naivePermProjector_fixes_boundary_weight4 (N : ℕ) [NeZero N]

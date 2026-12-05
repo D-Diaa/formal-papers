@@ -45,10 +45,13 @@ variable {ι V : Type*} [AddCommGroup V] [Module ℝ V]
 
 private lemma isCentral_of_simple {A : ι → (V →ₗ[ℝ] ℝ) × ℝ} (h : IsSimpleCentral A) :
     IsCentral A := ((isSimpleCentral_iff A).mp h).1
+
 private lemma isNonzero_of_simple {A : ι → (V →ₗ[ℝ] ℝ) × ℝ} (h : IsSimpleCentral A) (i : ι) :
     (A i).1 ≠ 0 := (isNonzero_iff A).mp ((isSimpleCentral_iff A).mp h).2.1 i
+
 private lemma ker_inj_of_simple {A : ι → (V →ₗ[ℝ] ℝ) × ℝ} (h : IsSimpleCentral A) :
     Function.Injective (fun i ↦ LinearMap.ker (A i).1) := ((isSimpleCentral_iff A).mp h).2.2
+
 private lemma iInf_ker_eq_bot {A : ι → (V →ₗ[ℝ] ℝ) × ℝ} (h : IsEssential A) :
     (⨅ i, LinearMap.ker (A i).1) = ⊥ := (isEssential_iff A).mp h
 
@@ -229,9 +232,11 @@ private lemma faceDim_faceAt_two_of_update_zero [Finite ι] [DecidableEq ι]
 
 private def chamberDir (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType) (i : ι) : V →ₗ[ℝ] ℝ :=
   if σ i = 1 then (A i).1 else -(A i).1
+
 private lemma ker_chamberDir (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType) (i : ι) :
     LinearMap.ker (chamberDir A σ i) = LinearMap.ker (A i).1 := by
   dsimp only [chamberDir]; split_ifs <;> [rfl; (ext v; simp [LinearMap.mem_ker])]
+
 private lemma chamberDir_eq_zero_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (σ : ι → SignType) (i : ι)
     (v : V) : chamberDir A σ i v = 0 ↔ (A i).1 v = 0 := by
   dsimp only [chamberDir]; split_ifs <;> simp
@@ -288,11 +293,13 @@ in `ℝ³`: `signOfFace A W.1` is obtained from `signOfFace A C.1` by setting on
 def IsAdjWall (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (C : FaceOfDim A 3)
     (W : FaceOfDim A 2) : Prop := by
   classical exact ∃ i : ι, signOfFace A W.1 = Function.update (signOfFace A C.1) i 0
+
 theorem isAdjWall_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (C : FaceOfDim A 3)
     (W : FaceOfDim A 2) [DecidableEq ι] :
     IsAdjWall A C W ↔ ∃ i : ι, signOfFace A W.1 = Function.update (signOfFace A C.1) i 0 := by
   classical dsimp only [IsAdjWall]; refine exists_congr fun i ↦ ?_
   simp only [funext_iff, Function.update_apply]; exact forall_congr' fun j ↦ by split_ifs <;> rfl
+
 @[simp, grind =]
 theorem isAdjWall_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (C : FaceOfDim A 3)
     (W : FaceOfDim A 2) :
@@ -363,6 +370,7 @@ arrangement `A` in `ℝ³`. -/
 noncomputable def adjWallCount [Finite ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ)
     (C : FaceOfDim A 3) : ℕ := by
   classical exact (Finset.univ.filter fun W : FaceOfDim A 2 ↦ IsAdjWall A C W).card
+
 theorem adjWallCount_def [Finite ι] (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (C : FaceOfDim A 3)
     [DecidablePred fun W : FaceOfDim A 2 ↦ IsAdjWall A C W] :
     adjWallCount A C = (Finset.univ.filter fun W : FaceOfDim A 2 ↦ IsAdjWall A C W).card := by
@@ -685,9 +693,11 @@ theorem adjWallCount_eq_three_iff_exists_linearEquiv [Finite ι]
 every hyperplane non-vanishing on `R` takes the same sign on `C` as on `R`. -/
 def IsExtremalRay (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (R : FaceOfDim A 1) (C : FaceOfDim A 3) : Prop :=
   ∀ j : ι, signOfFace A R.1 j ≠ 0 → signOfFace A C.1 j = signOfFace A R.1 j
+
 theorem isExtremalRay_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (R : FaceOfDim A 1) (C : FaceOfDim A 3) :
     IsExtremalRay A R C ↔
       ∀ j : ι, signOfFace A R.1 j ≠ 0 → signOfFace A C.1 j = signOfFace A R.1 j := Iff.rfl
+
 @[simp, grind =]
 theorem isExtremalRay_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (R : FaceOfDim A 1) (C : FaceOfDim A 3) :
     IsExtremalRay A R C ↔

@@ -158,9 +158,13 @@ instance : Module ℝ (HermSpace 𝕜 N) where
   zero_smul _ := ext (zero_smul _ _)
 
 @[simp] theorem val_zero : (0 : HermSpace 𝕜 N).val = 0 := rfl
+
 @[simp] theorem val_add (A B : HermSpace 𝕜 N) : (A + B).val = A.val + B.val := rfl
+
 @[simp] theorem val_sub (A B : HermSpace 𝕜 N) : (A - B).val = A.val - B.val := rfl
+
 @[simp] theorem val_neg (A : HermSpace 𝕜 N) : (-A).val = -A.val := rfl
+
 @[simp] theorem val_smul (r : ℝ) (A : HermSpace 𝕜 N) : (r • A).val = r • A.val := rfl
 
 theorem val_sum {ι : Type*} (s : Finset ι) (f : ι → HermSpace 𝕜 N) :

@@ -1066,7 +1066,9 @@ private def fourZeroCliffordMul : FourZeroClifford → FourZeroClifford → Four
   | .gen, .gen => .one
 
 private instance : Zero FourZeroClifford := ⟨.zero⟩
+
 private instance : Mul FourZeroClifford := ⟨fourZeroCliffordMul⟩
+
 private instance : Star FourZeroClifford := ⟨id⟩
 
 private instance : InverseSemigroup FourZeroClifford where

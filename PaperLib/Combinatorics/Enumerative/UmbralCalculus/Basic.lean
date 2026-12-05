@@ -73,18 +73,24 @@ def umbralPair (f : K⟦X⟧) (p : K[X]) : K :=
 theorem umbralPair_def (f : K⟦X⟧) (p : K[X]) :
     umbralPair f p = momentFunctional (fun n ↦ (n ! : K) * coeff n f) p := by
   rfl
+
 theorem umbralPair_X_pow_right (f : K⟦X⟧) (n : ℕ) :
     umbralPair f (_root_.Polynomial.X ^ n : K[X]) = (n ! : K) * coeff n f :=
   _root_.PaperLib.Polynomial.momentFunctional_X_pow _ n
+
 @[simp, grind =] theorem umbralPair_zero_right (f : K⟦X⟧) : umbralPair f 0 = 0 :=
   (_root_.PaperLib.Polynomial.momentFunctional _).map_zero
+
 @[simp, grind =] theorem umbralPair_add_right (f : K⟦X⟧) (p q : K[X]) :
     umbralPair f (p + q) = umbralPair f p + umbralPair f q :=
   (_root_.PaperLib.Polynomial.momentFunctional _).map_add p q
+
 @[simp, grind =] theorem umbralPair_smul_right (c : K) (f : K⟦X⟧) (p : K[X]) :
     umbralPair f (c • p) = c * umbralPair f p := by simp [umbralPair_def, smul_eq_mul]
+
 @[simp, grind =] theorem umbralPair_zero_left (p : K[X]) : umbralPair (0 : K⟦X⟧) p = 0 := by
   simp [umbralPair_def, _root_.PaperLib.Polynomial.momentFunctional_apply]
+
 @[simp, grind =] theorem umbralPair_add_left (f g : K⟦X⟧) (p : K[X]) :
     umbralPair (f + g) p = umbralPair f p + umbralPair g p := by
   simp only [umbralPair_def, _root_.PaperLib.Polynomial.momentFunctional_apply, map_add, mul_add,
@@ -172,11 +178,14 @@ variable {K : Type*} [CommRing K]
 
 @[simp, grind =] theorem umbralPair_neg_left (f : K⟦X⟧) (p : K[X]) :
     umbralPair (-f) p = -umbralPair f p := DFunLike.congr_fun (umbralPairBilin.map_neg f) p
+
 @[simp, grind =] theorem umbralPair_neg_right (f : K⟦X⟧) (p : K[X]) :
     umbralPair f (-p) = -umbralPair f p := (umbralPairBilin f).map_neg p
+
 @[simp, grind =] theorem umbralPair_sub_left (f g : K⟦X⟧) (p : K[X]) :
     umbralPair (f - g) p = umbralPair f p - umbralPair g p :=
   DFunLike.congr_fun (umbralPairBilin.map_sub f g) p
+
 @[simp, grind =] theorem umbralPair_sub_right (f : K⟦X⟧) (p q : K[X]) :
     umbralPair f (p - q) = umbralPair f p - umbralPair f q := (umbralPairBilin f).map_sub p q
 
@@ -237,6 +246,7 @@ def umbralDualEquiv : K⟦X⟧ ≃ₗ[K] Module.Dual K K[X] where
 
 @[simp, grind =] theorem umbralDualEquiv_apply (f : K⟦X⟧) (p : K[X]) :
     umbralDualEquiv f p = umbralPair f p := by rfl
+
 @[simp, grind =] theorem umbralDualEquiv_symm_apply (L : Module.Dual K K[X]) (n : ℕ) :
     coeff n (umbralDualEquiv.symm L) =
       algebraMap ℚ K (1 / n !) * L (_root_.Polynomial.X ^ n) := by
@@ -309,10 +319,13 @@ theorem umbralAct_eq_sum_of_le (f : K⟦X⟧) (p : K[X]) {N : ℕ} (hN : p.natDe
 
 @[simp, grind =] theorem umbralAct_zero_left (p : K[X]) : umbralAct (0 : K⟦X⟧) p = 0 := by
   simp [umbralAct_def]
+
 @[simp, grind =] theorem umbralAct_zero_right (f : K⟦X⟧) : umbralAct f (0 : K[X]) = 0 := by
   simp [umbralAct_def]
+
 @[simp, grind =] theorem umbralAct_one (p : K[X]) : umbralAct (1 : K⟦X⟧) p = p := by
   rw [umbralAct_def, Finset.sum_eq_single 0] <;> simp +contextual
+
 @[simp, grind =] theorem umbralAct_C (c : K) (p : K[X]) : umbralAct (C c) p = c • p := by
   rw [umbralAct_def, Finset.sum_eq_single 0] <;> simp +contextual [coeff_C]
 
@@ -590,11 +603,14 @@ variable {K : Type*} [CommRing K]
 
 @[simp, grind =] theorem umbralAct_neg_left (f : K⟦X⟧) (p : K[X]) :
     umbralAct (-f) p = -umbralAct f p := DFunLike.congr_fun (umbralOp.map_neg f) p
+
 @[simp, grind =] theorem umbralAct_neg_right (f : K⟦X⟧) (p : K[X]) :
     umbralAct f (-p) = -umbralAct f p := (umbralOp f).map_neg p
+
 @[simp, grind =] theorem umbralAct_sub_left (f g : K⟦X⟧) (p : K[X]) :
     umbralAct (f - g) p = umbralAct f p - umbralAct g p :=
   DFunLike.congr_fun (umbralOp.map_sub f g) p
+
 @[simp, grind =] theorem umbralAct_sub_right (f : K⟦X⟧) (p q : K[X]) :
     umbralAct f (p - q) = umbralAct f p - umbralAct f q := (umbralOp f).map_sub p q
 
@@ -677,12 +693,15 @@ theorem antideriv_def (p : K[X]) :
     simp [coeff_monomial, hnk]
 
 @[simp, grind =] theorem antideriv_zero : antideriv (0 : K[X]) = 0 := by simp [antideriv_def]
+
 @[simp, grind =] theorem antideriv_add (p q : K[X]) :
     antideriv (p + q) = antideriv p + antideriv q := by
   ext k; cases k <;> simp [mul_add]
+
 @[simp, grind =] theorem antideriv_smul (c : K) (p : K[X]) :
     antideriv (c • p) = c • antideriv p := by
   ext k; cases k <;> simp [mul_left_comm]
+
 @[simp, grind =] theorem antideriv_monomial (n : ℕ) (c : K) :
     antideriv (monomial n c) = monomial (n + 1) (algebraMap ℚ K (1 / (n + 1 : ℕ)) * c) := by
   ext k
@@ -691,8 +710,10 @@ theorem antideriv_def (p : K[X]) :
   | succ k =>
     simp only [coeff_antideriv_succ, coeff_monomial, Finsupp.single_apply, Nat.succ.injEq]
     split_ifs with h <;> [subst h; skip] <;> simp
+
 @[simp, grind =] theorem antideriv_C (c : K) : antideriv (C c) = C c * X := by
   ext k; rcases k with _ | _ | k <;> simp
+
 @[simp, grind =] theorem antideriv_X_pow (n : ℕ) :
     antideriv (X ^ n : K[X]) = algebraMap ℚ K (1 / (n + 1 : ℕ)) • (X ^ (n + 1) : K[X]) := by
   ext k
@@ -708,6 +729,7 @@ def antiderivLinearMap : K[X] →ₗ[K] K[X] where
   toFun := antideriv
   map_add' := antideriv_add
   map_smul' := antideriv_smul
+
 @[simp, grind =] theorem antiderivLinearMap_apply (p : K[X]) :
     antiderivLinearMap p = antideriv p := by rfl
 
@@ -715,6 +737,7 @@ def antiderivLinearMap : K[X] →ₗ[K] K[X] where
 @[simp, grind =] theorem derivative_antideriv (p : K[X]) : (antideriv p).derivative = p := by
   ext k
   rw [coeff_derivative, coeff_antideriv_succ, mul_right_comm, algebraMap_inv_add_one_mul, one_mul]
+
 /-- Constant-term normalization of `PaperLib.Polynomial.antideriv`:
 `(antideriv p).eval 0 = 0`. -/
 @[simp, grind =] theorem eval_zero_antideriv (p : K[X]) : (antideriv p).eval 0 = 0 := by
@@ -748,8 +771,10 @@ variable {K : Type*} [CommRing K] [Algebra ℚ K]
 
 /-- The formal exponential difference quotient `(e^{yX} - 1)/X = ∑_{k ≥ 0} y^{k+1}/(k+1)! X^k`. -/
 def expSubOneDivX (y : K) : K⟦X⟧ := mk fun k ↦ algebraMap ℚ K (1 / (k + 1)!) * y ^ (k + 1)
+
 theorem expSubOneDivX_def (y : K) :
     expSubOneDivX y = mk fun k ↦ algebraMap ℚ K (1 / (k + 1)!) * y ^ (k + 1) := by rfl
+
 @[simp, grind =] theorem coeff_expSubOneDivX (y : K) (k : ℕ) :
     coeff k (expSubOneDivX y) = algebraMap ℚ K (1 / (k + 1)!) * y ^ (k + 1) := coeff_mk k _
 

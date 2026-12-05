@@ -48,16 +48,21 @@ private lemma iterate_finRotate_eq_pow {n : ℕ} (k : ℕ) (i : Fin n) :
     (finRotate n)^[k] i = (finRotate n ^ k) i := by
   induction k with | zero => rfl | succ k ih =>
     rw [Function.iterate_succ_apply', pow_succ', Equiv.Perm.mul_apply, ih]
+
 private lemma val_iterate_finRotate {n : ℕ} (k : ℕ) (i : Fin n) :
     (((finRotate n)^[k] i) : ℕ) = (i.val + k) % n := by
   rw [iterate_finRotate_eq_pow, Fin.coe_finRotate_pow]
+
 private lemma val_iterate_finRotate_of_lt {n k : ℕ} {i : Fin n} (h : i.val + k < n) :
     (((finRotate n)^[k] i) : ℕ) = i.val + k := by rw [val_iterate_finRotate, Nat.mod_eq_of_lt h]
+
 private lemma val_iterate_finRotate_of_ge {n k : ℕ} {i : Fin n} (h1 : n ≤ i.val + k) (h2 : k < n) :
     (((finRotate n)^[k] i) : ℕ) = i.val + k - n := by
   rw [val_iterate_finRotate, Nat.mod_eq_sub_mod h1, Nat.mod_eq_of_lt (by have := i.isLt; omega)]
+
 private lemma iterate_finRotate_self {n : ℕ} (i : Fin n) : (finRotate n)^[n] i = i := by
   ext; rw [val_iterate_finRotate, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+
 private lemma iterate_finRotate_neg_iterate {n : ℕ} (k : ℕ) (i : Fin n) :
     (finRotate n)^[k] (-((finRotate n)^[k] i)) = -i := by
   induction k with | zero => rfl | succ k ih =>
@@ -70,11 +75,13 @@ private lemma sum_neg_one_pow_of_even {R : Type*} [Ring R] {n : ℕ} (hn : Even 
       Fin.sum_univ_castSucc]
     simp only [Fin.val_castSucc, Fin.val_last, ih, (show Even (m + m) from ⟨m, rfl⟩).neg_one_pow,
       (show Odd (m + m + 1) from ⟨m, by omega⟩).neg_one_pow]; abel
+
 private lemma sum_neg_one_pow_of_odd {R : Type*} [Ring R] {n : ℕ} (hn : Odd n) :
     ∑ j : Fin n, (-1 : R) ^ j.val = 1 := by
   obtain ⟨m, rfl⟩ := hn; rw [Fin.sum_univ_castSucc]; simp only [Fin.val_castSucc, Fin.val_last]
   rw [sum_neg_one_pow_of_even (R := R) ⟨m, by omega⟩,
     (show Even (2 * m) from ⟨m, by omega⟩).neg_one_pow, zero_add]
+
 private lemma neg_one_pow_sub_of_odd {R : Type*} [Ring R] {n k : ℕ} (hn : Odd n) (hk : k ≤ n) :
     (-1 : R) ^ (n - k) = -(-1 : R) ^ k := by
   have h1 : (-1 : R) ^ (n - k) * (-1 : R) ^ k = -1 := by
@@ -83,6 +90,7 @@ private lemma neg_one_pow_sub_of_odd {R : Type*} [Ring R] {n k : ℕ} (hn : Odd 
         rw [← pow_add, (show Even (k + k) from ⟨k, rfl⟩).neg_one_pow, mul_one]
     _ = ((-1 : R) ^ (n - k) * (-1 : R) ^ k) * (-1 : R) ^ k := (mul_assoc _ _ _).symm
     _ = -(-1 : R) ^ k := by rw [h1, neg_one_mul]
+
 private lemma neg_one_pow_val_finRotate_of_even {R : Type*} [Ring R] {n : ℕ}
     (hn : Even n) (i : Fin n) : (-1 : R) ^ (finRotate n i).val = -(-1 : R) ^ i.val := by
   have : NeZero n := i.neZero; rw [finRotate_apply]; exact TauCeti.neg_one_pow_val_add_one hn i
@@ -149,10 +157,12 @@ and `[Invertible (2 : R)]`, the unique outscribed inverse of `Polygon.midpointPo
 noncomputable def outscribedPolygon (poly : Polygon P n) : Polygon P n :=
   ⟨fun i ↦ Finset.univ.affineCombination R
     (fun j : Fin n ↦ poly ((finRotate n)^[j.val] i)) (fun j ↦ (-1 : R) ^ j.val)⟩
+
 variable (R) in
 theorem outscribedPolygon_def (poly : Polygon P n) :
     poly.outscribedPolygon R = ⟨fun i ↦ Finset.univ.affineCombination R
       (fun j : Fin n ↦ poly ((finRotate n)^[j.val] i)) (fun j ↦ (-1 : R) ^ j.val)⟩ := by rfl
+
 @[simp, grind =] theorem outscribedPolygon_apply (poly : Polygon P n) (i : Fin n) :
     poly.outscribedPolygon R i = Finset.univ.affineCombination R
       (fun j : Fin n ↦ poly ((finRotate n)^[j.val] i)) (fun j ↦ (-1 : R) ^ j.val) := by rfl
@@ -161,15 +171,18 @@ theorem outscribedPolygon_apply_vsub (hn : Odd n) (poly : Polygon P n) (p₀ : P
     poly.outscribedPolygon R i -ᵥ p₀ =
       ∑ j : Fin n, (-1 : R) ^ j.val • (poly ((finRotate n)^[j.val] i) -ᵥ p₀) :=
   (Finset.sum_smul_vsub_const_eq_affineCombination_vsub _ _ _ _ (sum_neg_one_pow_of_odd hn)).symm
+
 theorem outscribedPolygon_apply_vec (hn : Odd n) (poly : Polygon V n) (i : Fin n) :
     poly.outscribedPolygon R i =
       ∑ j : Fin n, (-1 : R) ^ j.val • poly ((finRotate n)^[j.val] i) :=
   Finset.affineCombination_eq_linear_combination _ _ _ (sum_neg_one_pow_of_odd hn)
+
 @[simp, grind =] theorem outscribedPolygon_rotate (poly : Polygon P n) :
     poly.rotate.outscribedPolygon R = (poly.outscribedPolygon R).rotate := by
   ext i; simp only [outscribedPolygon_apply, rotate_apply]
   refine Finset.affineCombination_congr _ (fun _ _ ↦ rfl) (fun j _ ↦ ?_)
   rw [← Function.iterate_succ_apply' (finRotate n) j.val i, Function.iterate_succ_apply]
+
 theorem outscribedPolygon_map [AddCommGroup V'] [Module R V'] [AddTorsor V' P']
     (hn : Odd n) (f : P →ᵃ[R] P') (poly : Polygon P n) :
     (poly.map f).outscribedPolygon R = (poly.outscribedPolygon R).map f := by
@@ -236,8 +249,10 @@ noncomputable def midpointPolygonEquiv (hn : Odd n) : Polygon P n ≃ Polygon P 
   toFun := midpointPolygon R; invFun := outscribedPolygon R
   left_inv := outscribedPolygon_midpointPolygon hn
   right_inv := midpointPolygon_outscribedPolygon hn
+
 @[simp, grind =] theorem midpointPolygonEquiv_apply (hn : Odd n) (poly : Polygon P n) :
     midpointPolygonEquiv R P hn poly = poly.midpointPolygon R := by rfl
+
 @[simp, grind =] theorem midpointPolygonEquiv_symm_apply (hn : Odd n) (poly : Polygon P n) :
     (midpointPolygonEquiv R P hn).symm poly = poly.outscribedPolygon R := by rfl
 end OutscribedAffine
@@ -250,6 +265,7 @@ theorem dist_outscribedPolygon_finRotate_two (hn : Odd n) (poly : Polygon P n) (
       2 * poly.edgeLength i := by
   rw [dist_eq_norm_vsub V, poly.outscribedPolygon_finRotate_two_vsub hn i, norm_smul,
     Real.norm_eq_abs, abs_of_nonneg (by positivity), edgeLength_eq_norm_edgeVec]
+
 /-- For odd `n`, the sum of two-step diagonal lengths of `poly.outscribedPolygon ℝ` equals
 `2 * poly.perimeter`. -/
 theorem sum_dist_outscribedPolygon_finRotate_two (hn : Odd n) (poly : Polygon P n) :
@@ -270,6 +286,7 @@ $\sum_{0 \le i < j < n} (-1)^{i+j} \omega(p_i -_{\mathrm{v}} p_0, p_j -_{\mathrm
 def alternatingShoelaceAt (ω : V →ₗ[R] V →ₗ[R] M) (p₀ : P) (poly : Polygon P n) : M :=
   ∑ i : Fin n, ∑ j : Fin n,
     if i < j then (-1 : R) ^ (i.val + j.val) • ω (poly i -ᵥ p₀) (poly j -ᵥ p₀) else 0
+
 theorem alternatingShoelaceAt_def (ω : V →ₗ[R] V →ₗ[R] M) (p₀ : P) (poly : Polygon P n) :
     poly.alternatingShoelaceAt ω p₀ = ∑ i : Fin n, ∑ j : Fin n,
       if i < j then (-1 : R) ^ (i.val + j.val) • ω (poly i -ᵥ p₀) (poly j -ᵥ p₀) else 0 := by rfl
@@ -312,8 +329,10 @@ theorem alternatingShoelaceAt_eq_alternatingShoelaceAt (hn : Odd n)
 /-- Basepoint-free alternating multi-area shoelace sum of `poly : Polygon P n`. -/
 noncomputable def alternatingShoelace (ω : V →ₗ[R] V →ₗ[R] M) (poly : Polygon P n) : M :=
   poly.alternatingShoelaceAt ω (Classical.arbitrary P)
+
 theorem alternatingShoelace_def (ω : V →ₗ[R] V →ₗ[R] M) (poly : Polygon P n) :
     poly.alternatingShoelace ω = poly.alternatingShoelaceAt ω (Classical.arbitrary P) := by rfl
+
 theorem alternatingShoelace_eq_alternatingShoelaceAt (hn : Odd n) {ω : V →ₗ[R] V →ₗ[R] M}
     (hω : ∀ v, ω v v = 0) (p₀ : P) (poly : Polygon P n) :
     poly.alternatingShoelace ω = poly.alternatingShoelaceAt ω p₀ :=
@@ -521,8 +540,10 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fact (finrank ℝ E =
 /-- Planar alternating multi-area `poly.alternatingShoelace o.areaForm` of `poly : Polygon P n`. -/
 noncomputable def alternatingArea (o : Orientation ℝ E (Fin 2)) (poly : Polygon P n) : ℝ :=
   poly.alternatingShoelace o.areaForm
+
 theorem alternatingArea_def (o : Orientation ℝ E (Fin 2)) (poly : Polygon P n) :
     poly.alternatingArea o = poly.alternatingShoelace o.areaForm := by rfl
+
 theorem alternatingArea_three (o : Orientation ℝ E (Fin 2)) (poly : Polygon P 3) :
     poly.alternatingArea o = -2 * poly.signedArea o := by
   rw [alternatingArea_def, poly.alternatingShoelace_three o.areaForm_apply_self, signedArea_def]
@@ -535,6 +556,7 @@ theorem signedArea_outscribedPolygon (hn : Odd n) (o : Orientation ℝ E (Fin 2)
     (poly.outscribedPolygon ℝ).signedArea o = -2 * poly.alternatingArea o := by
   rw [signedArea_def, poly.shoelace_outscribedPolygon hn o.areaForm_apply_self,
     alternatingArea_def, smul_eq_mul]; ring
+
 /-- For triangles (`n = 3`), the outscribed polygon has four times the signed area of `poly`. -/
 theorem signedArea_outscribedPolygon_three (o : Orientation ℝ E (Fin 2)) (poly : Polygon P 3) :
     (poly.outscribedPolygon ℝ).signedArea o = 4 * poly.signedArea o := by
@@ -551,9 +573,11 @@ variable {R V V' P P' : Type*} {n : ℕ} [AddCommGroup V] [AddTorsor V P]
 `n = 0`); basepoint-independent for even `n` and the exact obstruction to midpoint inversion. -/
 def alternatingVertexSum (poly : Polygon P n) : V :=
   if h : 0 < n then ∑ i : Fin n, (-1 : ℤ) ^ i.val • (poly i -ᵥ poly ⟨0, h⟩) else 0
+
 theorem alternatingVertexSum_def (poly : Polygon P n) :
     poly.alternatingVertexSum =
       if h : 0 < n then ∑ i : Fin n, (-1 : ℤ) ^ i.val • (poly i -ᵥ poly ⟨0, h⟩) else 0 := by rfl
+
 @[simp, grind =] theorem alternatingVertexSum_zero (poly : Polygon P 0) :
     poly.alternatingVertexSum = 0 := by simp [alternatingVertexSum]
 
@@ -567,16 +591,19 @@ theorem alternatingVertexSum_eq_sum_vsub (hn : Even n) (p₀ : P) (poly : Polygo
       ← Finset.sum_smul, sum_neg_one_pow_of_even (R := ℤ) hn, zero_smul, sub_zero]
   · obtain rfl : n = 0 := by omega
     simp
+
 /-- On a vector space `V` with even `n`, `Polygon.alternatingVertexSum` is the plain alternating
 vertex sum $\sum_{i=0}^{n-1} (-1)^i p_i$. -/
 theorem alternatingVertexSum_eq_sum (hn : Even n) (poly : Polygon V n) :
     poly.alternatingVertexSum = ∑ i : Fin n, (-1 : ℤ) ^ i.val • poly i := by
   simpa using poly.alternatingVertexSum_eq_sum_vsub hn (0 : V)
+
 @[simp, grind =] theorem alternatingVertexSum_map_vadd (v : V) (poly : Polygon P n) :
     (poly.map (fun x ↦ v +ᵥ x)).alternatingVertexSum = poly.alternatingVertexSum := by
   rw [alternatingVertexSum_def, alternatingVertexSum_def]; split_ifs with h0
   · exact Finset.sum_congr rfl fun _ _ ↦ by simp [vadd_vsub_vadd_cancel_left]
   · rfl
+
 @[simp, grind =] theorem alternatingVertexSum_map_affineMap [Ring R] [Module R V]
     [AddCommGroup V'] [Module R V'] [AddTorsor V' P'] (f : P →ᵃ[R] P') (poly : Polygon P n) :
     (poly.map f).alternatingVertexSum = f.linear poly.alternatingVertexSum := by
@@ -594,6 +621,7 @@ theorem alternatingVertexSum_rotate (hn : Even n) (poly : Polygon P n) :
     ← Equiv.sum_comp (finRotate n) (fun j ↦ -((-1 : ℤ) ^ j.val • (poly j -ᵥ p₀)))]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [rotate_apply, neg_one_pow_val_finRotate_of_even hn i, neg_smul, neg_neg]
+
 theorem alternatingVertexSum_four (poly : Polygon P 4) :
     poly.alternatingVertexSum = (poly 2 -ᵥ poly 1) - (poly 3 -ᵥ poly 0) := by
   rw [poly.alternatingVertexSum_eq_sum_vsub ⟨2, rfl⟩ (poly 0), Fin.sum_univ_four]
@@ -602,6 +630,7 @@ theorem alternatingVertexSum_four (poly : Polygon P 4) :
     show (-1 : ℤ) ^ (3 : Fin 4).val = -1 by decide,
     one_zsmul, neg_one_zsmul, vsub_self, zero_add]
   rw [← vsub_sub_vsub_cancel_right (poly 2) (poly 1) (poly 0)]; abel
+
 theorem alternatingVertexSum_four_eq_zero_iff (poly : Polygon P 4) :
     poly.alternatingVertexSum = 0 ↔ poly 1 -ᵥ poly 0 = poly 2 -ᵥ poly 3 := by
   rw [alternatingVertexSum_four, sub_eq_zero,
@@ -619,13 +648,16 @@ variable (R) in
 def outscribedPolygonFrom (poly : Polygon P n) (s₀ : P) : Polygon P n :=
   ⟨fun k ↦ ((-1 : ℤ) ^ (k.val + 1) •
     ((2 : R) • ∑ j ∈ Finset.Iio k, (-1 : ℤ) ^ j.val • (poly j -ᵥ s₀))) +ᵥ s₀⟩
+
 variable (R) in
 theorem outscribedPolygonFrom_def (poly : Polygon P n) (s₀ : P) :
     poly.outscribedPolygonFrom R s₀ = ⟨fun k ↦ ((-1 : ℤ) ^ (k.val + 1) •
       ((2 : R) • ∑ j ∈ Finset.Iio k, (-1 : ℤ) ^ j.val • (poly j -ᵥ s₀))) +ᵥ s₀⟩ := by rfl
+
 @[simp, grind =] theorem outscribedPolygonFrom_apply (poly : Polygon P n) (s₀ : P) (k : Fin n) :
     poly.outscribedPolygonFrom R s₀ k = ((-1 : ℤ) ^ (k.val + 1) •
       ((2 : R) • ∑ j ∈ Finset.Iio k, (-1 : ℤ) ^ j.val • (poly j -ᵥ s₀))) +ᵥ s₀ := by rfl
+
 @[grind =] theorem outscribedPolygonFrom_zero [NeZero n] (poly : Polygon P n) (s₀ : P) :
     poly.outscribedPolygonFrom R s₀ 0 = s₀ := by
   have hIio : Finset.Iio (0 : Fin n) = ∅ :=
@@ -749,9 +781,11 @@ def outscribedFiberEquiv (hn : Even n) [NeZero n] {poly : Polygon P n}
     ((poly.existsUnique_midpointPolygon_eq_and_apply_zero (R := R) hn hsum (S.1 0)).unique
       ⟨poly.midpointPolygon_outscribedPolygonFrom hn hsum (S.1 0),
         poly.outscribedPolygonFrom_zero (S.1 0)⟩ ⟨S.2, rfl⟩)
+
 @[simp, grind =] theorem outscribedFiberEquiv_apply (hn : Even n) [NeZero n]
     {poly : Polygon P n} (hsum : poly.alternatingVertexSum = 0) (s₀ : P) :
     (poly.outscribedFiberEquiv R hn hsum s₀).1 = poly.outscribedPolygonFrom R s₀ := by rfl
+
 @[simp, grind =] theorem outscribedFiberEquiv_symm_apply (hn : Even n) [NeZero n]
     {poly : Polygon P n} (hsum : poly.alternatingVertexSum = 0)
     (S : {S : Polygon P n // S.midpointPolygon R = poly}) :
@@ -810,14 +844,18 @@ open scoped EuclideanGeometry
 /-- Counterclockwise unit right triangle $((0, 0), (1, 0), (0, 1))$. -/
 noncomputable def rightTrianglePolygon : Polygon (EuclideanSpace ℝ (Fin 2)) 3 :=
   ⟨![!₂[0, 0], !₂[1, 0], !₂[0, 1]]⟩
+
 theorem rightTrianglePolygon_def :
     rightTrianglePolygon = ⟨![!₂[0, 0], !₂[1, 0], !₂[0, 1]]⟩ := by rfl
+
 @[simp, grind =] theorem signedArea_rightTrianglePolygon :
     rightTrianglePolygon.signedArea stdPlaneOrientation = 2⁻¹ := by
   rw [signedArea_three, rightTrianglePolygon_def]; simp
+
 @[simp, grind =] theorem alternatingArea_rightTrianglePolygon :
     rightTrianglePolygon.alternatingArea stdPlaneOrientation = -1 := by
   rw [alternatingArea_three, signedArea_rightTrianglePolygon]; norm_num
+
 @[simp, grind =] theorem signedArea_outscribedPolygon_rightTrianglePolygon :
     (rightTrianglePolygon.outscribedPolygon ℝ).signedArea stdPlaneOrientation = 2 := by
   rw [signedArea_outscribedPolygon_three, signedArea_rightTrianglePolygon]; norm_num
@@ -825,28 +863,35 @@ theorem rightTrianglePolygon_def :
 @[simp, grind =] theorem alternatingVertexSum_unitSquarePolygon :
     unitSquarePolygon.alternatingVertexSum = 0 := by
   rw [alternatingVertexSum_four]; ext k; fin_cases k <;> simp
+
 /-- First explicit outscribed quadrilateral of `unitSquarePolygon`, anchored at `(0, -1)`. -/
 noncomputable def unitSquareOutscribed₁ : Polygon (EuclideanSpace ℝ (Fin 2)) 4 :=
   unitSquarePolygon.outscribedPolygonFrom ℝ !₂[0, -1]
+
 /-- Second explicit outscribed quadrilateral of `unitSquarePolygon`, anchored at `(1, -1)`. -/
 noncomputable def unitSquareOutscribed₂ : Polygon (EuclideanSpace ℝ (Fin 2)) 4 :=
   unitSquarePolygon.outscribedPolygonFrom ℝ !₂[1, -1]
+
 theorem unitSquareOutscribed₁_def :
     unitSquareOutscribed₁ = unitSquarePolygon.outscribedPolygonFrom ℝ !₂[0, -1] := by rfl
+
 theorem unitSquareOutscribed₂_def :
     unitSquareOutscribed₂ = unitSquarePolygon.outscribedPolygonFrom ℝ !₂[1, -1] := by rfl
+
 /-- The first outscribed quadrilateral `unitSquareOutscribed₁` has midpoint polygon
 `unitSquarePolygon`. -/
 theorem midpointPolygon_unitSquareOutscribed₁ :
     unitSquareOutscribed₁.midpointPolygon ℝ = unitSquarePolygon :=
   unitSquarePolygon.midpointPolygon_outscribedPolygonFrom ⟨2, rfl⟩
     alternatingVertexSum_unitSquarePolygon !₂[0, -1]
+
 /-- The second outscribed quadrilateral `unitSquareOutscribed₂` has midpoint polygon
 `unitSquarePolygon`. -/
 theorem midpointPolygon_unitSquareOutscribed₂ :
     unitSquareOutscribed₂.midpointPolygon ℝ = unitSquarePolygon :=
   unitSquarePolygon.midpointPolygon_outscribedPolygonFrom ⟨2, rfl⟩
     alternatingVertexSum_unitSquarePolygon !₂[1, -1]
+
 /-- The two outscribed quadrilaterals `unitSquareOutscribed₁` and `unitSquareOutscribed₂` are
 distinct, demonstrating non-uniqueness in even dimension. -/
 theorem unitSquareOutscribed₁_ne_unitSquareOutscribed₂ :
@@ -854,6 +899,7 @@ theorem unitSquareOutscribed₁_ne_unitSquareOutscribed₂ :
   intro h; have h0 := congrArg (fun q : Polygon (EuclideanSpace ℝ (Fin 2)) 4 ↦ q 0 0) h
   rw [unitSquareOutscribed₁_def, unitSquareOutscribed₂_def, outscribedPolygonFrom_zero,
     outscribedPolygonFrom_zero] at h0; simp at h0
+
 /-- The two distinct outscribed quadrilaterals `unitSquareOutscribed₁` and `unitSquareOutscribed₂`
 have the same signed area. -/
 theorem signedArea_unitSquareOutscribed₁_eq_unitSquareOutscribed₂ :
@@ -865,14 +911,17 @@ theorem signedArea_unitSquareOutscribed₁_eq_unitSquareOutscribed₂ :
 /-- Counterclockwise non-parallelogram right trapezoid $((0, 0), (2, 0), (1, 1), (0, 1))$. -/
 noncomputable def unitTrapezoidPolygon : Polygon (EuclideanSpace ℝ (Fin 2)) 4 :=
   ⟨![!₂[0, 0], !₂[2, 0], !₂[1, 1], !₂[0, 1]]⟩
+
 theorem unitTrapezoidPolygon_def :
     unitTrapezoidPolygon = ⟨![!₂[0, 0], !₂[2, 0], !₂[1, 1], !₂[0, 1]]⟩ := by rfl
+
 /-- The alternating vertex sum of `unitTrapezoidPolygon` is nonzero. -/
 theorem alternatingVertexSum_unitTrapezoidPolygon_ne_zero :
     unitTrapezoidPolygon.alternatingVertexSum ≠ 0 := by
   intro h; have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
   rw [alternatingVertexSum_four, unitTrapezoidPolygon_def] at h0
   simp only [vsub_eq_sub, PiLp.sub_apply, PiLp.zero_apply] at h0; norm_num at h0
+
 /-- Non-existence witness: `unitTrapezoidPolygon` is not the midpoint polygon of any
 quadrilateral. -/
 theorem not_exists_midpointPolygon_eq_unitTrapezoidPolygon :

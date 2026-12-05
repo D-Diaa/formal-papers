@@ -493,6 +493,7 @@ end MoritaGammaCongruence
 section Witnesses
 
 local instance instMoritaCongruenceFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instMoritaCongruenceFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private lemma moritaSeq_five_two : moritaSeq 5 2 = 1 := moritaSeq_two

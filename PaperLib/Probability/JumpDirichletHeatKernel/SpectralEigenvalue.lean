@@ -778,8 +778,10 @@ variable {D : Set (EuclideanSpace ℝ (Fin d))} {eig T c : ℝ} {φ : EuclideanS
 
 /-- Positivity of the decay rate $\lambda > 0$ under `SatisfiesIntrinsicUltracontractivity`. -/
 lemma eig_pos (hiu : SatisfiesIntrinsicUltracontractivity pD D eig T c φ) : 0 < eig := hiu.1
+
 /-- Positivity of the time threshold $T > 0$ under `SatisfiesIntrinsicUltracontractivity`. -/
 lemma threshold_pos (hiu : SatisfiesIntrinsicUltracontractivity pD D eig T c φ) : 0 < T := hiu.2.1
+
 /-- Lower bound $1 \le c$ on the comparison constant. -/
 lemma one_le_const (hiu : SatisfiesIntrinsicUltracontractivity pD D eig T c φ) : 1 ≤ c := hiu.2.2.1
 

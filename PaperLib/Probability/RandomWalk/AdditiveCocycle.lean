@@ -698,8 +698,10 @@ def prefixProd [Monoid G] (ω : ℕ → G) : ℕ → G
   | l + 1 => ω l * prefixProd ω l
 
 @[simp, grind =] theorem prefixProd_zero [Monoid G] (ω : ℕ → G) : prefixProd ω 0 = 1 := rfl
+
 @[simp, grind =] theorem prefixProd_succ [Monoid G] (ω : ℕ → G) (l : ℕ) :
     prefixProd ω (l + 1) = ω l * prefixProd ω l := rfl
+
 /-- Single-step evaluation `prefixProd ω 1 = ω 0`. -/
 theorem prefixProd_one [Monoid G] (ω : ℕ → G) : prefixProd ω 1 = ω 0 := mul_one (ω 0)
 
@@ -710,6 +712,7 @@ def walkTrajectory [SMul G X] (ω : ℕ → G) (x₀ : X) : ℕ → X
 
 @[simp, grind =] theorem walkTrajectory_zero [SMul G X] (ω : ℕ → G) (x₀ : X) :
     walkTrajectory ω x₀ 0 = x₀ := rfl
+
 @[simp, grind =] theorem walkTrajectory_succ [SMul G X] (ω : ℕ → G) (x₀ : X) (l : ℕ) :
     walkTrajectory ω x₀ (l + 1) = ω l • walkTrajectory ω x₀ l := rfl
 

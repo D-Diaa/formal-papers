@@ -338,6 +338,7 @@ section TorusThreeBase
 /-- Positivity fact `0 < 2 * π` for the first circle factor of $T^3$. -/
 local instance instFactTwoPiPosTorusThreeBase : Fact (0 < 2 * Real.pi) :=
   ⟨Real.two_pi_pos⟩
+
 /-- Positivity fact `0 < 1` for the remaining circle factors of $T^3$. -/
 local instance instFactOnePosTorusThreeBase : Fact (0 < (1 : ℝ)) := ⟨one_pos⟩
 
@@ -584,6 +585,7 @@ section TorusThreeIrrational
 
 /-- Positivity fact `0 < 1` for the standard unit $3$-torus $(\mathbb{R}/\mathbb{Z})^3$. -/
 local instance instFactOnePosTorusThreeIrrational : Fact (0 < (1 : ℝ)) := ⟨one_pos⟩
+
 private abbrev T3Std := AddCircle (1 : ℝ) × AddCircle (1 : ℝ) × AddCircle (1 : ℝ)
 
 /-- The closed nowhere-vanishing $1$-form $\mathrm{pr}_1^*(dt_1)$ on $(\mathbb{R}/\mathbb{Z})^3$. -/

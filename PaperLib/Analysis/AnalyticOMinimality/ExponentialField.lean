@@ -40,7 +40,9 @@ namespace Real
 open FirstOrder Language Structure
 
 private noncomputable abbrev L_anStar := realExpansion anStarFamily
+
 private noncomputable abbrev L_expLog := realExpansion anStarExpLogFamily
+
 private noncomputable abbrev T_expLog := realExpansionTheory anStarExpLogFamily
 
 /-! ### 1. Language Inclusion, Reduct Bridge, and `expM` / `logM` -/
@@ -423,33 +425,42 @@ lemma embedding_map_logM {M : Type w} {N : Type w'}
 
 private noncomputable def elVar {n : ℕ} (i : Fin n) : L_expLog.Term (Empty ⊕ Fin n) :=
   Term.var (Sum.inr i)
+
 private noncomputable def elConst {n : ℕ} (r : ℝ) : L_expLog.Term (Empty ⊕ Fin n) :=
   Term.func (RealExpansionFunc.constSym r : L_expLog.Functions 0) Fin.elim0
+
 private noncomputable def elAdd {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.Term (Empty ⊕ Fin n) :=
   Term.func (RealExpansionFunc.addSym : L_expLog.Functions 2) ![s, t]
+
 private noncomputable def elMul {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.Term (Empty ⊕ Fin n) :=
   Term.func (RealExpansionFunc.mulSym : L_expLog.Functions 2) ![s, t]
+
 private noncomputable def elExp {n : ℕ} (s : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.Term (Empty ⊕ Fin n) :=
   Term.func (RealExpansionFunc.familySym expUnaryFun anStarExpLogFamily_exp_mem :
     L_expLog.Functions 1) ![s]
+
 private noncomputable def elLog {n : ℕ} (s : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.Term (Empty ⊕ Fin n) :=
   Term.func (RealExpansionFunc.familySym logUnaryFun anStarExpLogFamily_log_mem :
     L_expLog.Functions 1) ![s]
+
 private noncomputable def elLe {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.BoundedFormula Empty n :=
   Relations.boundedFormula (RealExpansionRel.leSym : L_expLog.Relations 2) ![s, t]
+
 private noncomputable def elLt {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) :
     L_expLog.BoundedFormula Empty n :=
   elLe s t ⊓ ∼(s.bdEqual t)
 
 private lemma isQF_elEq {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) : (s.bdEqual t).IsQF :=
   (BoundedFormula.IsAtomic.equal s t).isQF
+
 private lemma isQF_elLe {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) : (elLe s t).IsQF :=
   BoundedFormula.IsAtomic.isQF (.rel (L := L_expLog) _ _)
+
 private lemma isQF_elLt {n : ℕ} (s t : L_expLog.Term (Empty ⊕ Fin n)) : (elLt s t).IsQF :=
   (isQF_elLe s t).inf (isQF_elEq s t).not
 

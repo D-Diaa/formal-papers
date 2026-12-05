@@ -63,28 +63,39 @@ variable {sig : RelSignature.{u}} {C : Type v} {α : Type w₁} {β : Type w₂}
 
 /-- Negation `¬ φ`. -/
 def not (φ : BoundedFormula sig C α β n m) : BoundedFormula sig C α β n m := φ.imp .falsum
+
 /-- Definitional unfolding of `MSO.BoundedFormula.not`. -/
 theorem not_def (φ : BoundedFormula sig C α β n m) : φ.not = φ.imp .falsum := rfl
+
 /-- Logical truth `⊤`. -/
 def topForm : BoundedFormula sig C α β n m := BoundedFormula.falsum.imp .falsum
+
 /-- Definitional unfolding of `MSO.BoundedFormula.topForm`. -/
 theorem topForm_def :
     (topForm : BoundedFormula sig C α β n m) = BoundedFormula.falsum.imp .falsum := rfl
+
 /-- Conjunction `φ ∧ ψ`. -/
 def and (φ ψ : BoundedFormula sig C α β n m) : BoundedFormula sig C α β n m := (φ.imp ψ.not).not
+
 /-- Definitional unfolding of `MSO.BoundedFormula.and`. -/
 theorem and_def (φ ψ : BoundedFormula sig C α β n m) : φ.and ψ = (φ.imp ψ.not).not := rfl
+
 /-- Disjunction `φ ∨ ψ`. -/
 def or (φ ψ : BoundedFormula sig C α β n m) : BoundedFormula sig C α β n m := φ.not.imp ψ
+
 /-- Definitional unfolding of `MSO.BoundedFormula.or`. -/
 theorem or_def (φ ψ : BoundedFormula sig C α β n m) : φ.or ψ = φ.not.imp ψ := rfl
+
 /-- First-order existential quantification `∃ x, φ(x)`. -/
 def ex (φ : BoundedFormula sig C α β (n + 1) m) : BoundedFormula sig C α β n m := φ.not.all.not
+
 /-- Definitional unfolding of `MSO.BoundedFormula.ex`. -/
 theorem ex_def (φ : BoundedFormula sig C α β (n + 1) m) : φ.ex = φ.not.all.not := rfl
+
 /-- Monadic second-order existential quantification `∃ X, φ(X)`. -/
 def exSet (φ : BoundedFormula sig C α β n (m + 1)) : BoundedFormula sig C α β n m :=
   φ.not.allSet.not
+
 /-- Definitional unfolding of `MSO.BoundedFormula.exSet`. -/
 theorem exSet_def (φ : BoundedFormula sig C α β n (m + 1)) : φ.exSet = φ.not.allSet.not := rfl
 end BoundedFormula
@@ -93,13 +104,16 @@ end BoundedFormula
 def evalSet {D : Type*} {β : Type w₂} {m : ℕ} (V : β → Set D) (Xs : Fin m → Set D) :
     β ⊕ Fin m → Set D
   | .inl b => V b | .inr j => Xs j
+
 /-- Definitional unfolding of `MSO.evalSet`. -/
 theorem evalSet_def {D : Type*} {β : Type w₂} {m : ℕ} (V : β → Set D) (Xs : Fin m → Set D)
     (X : β ⊕ Fin m) : evalSet V Xs X = match X with | .inl b => V b | .inr j => Xs j := by
   cases X <;> rfl
+
 /-- Evaluation of `MSO.evalSet` on free set variables. -/
 @[simp] theorem evalSet_inl {D : Type*} {β : Type w₂} {m : ℕ} (V : β → Set D)
     (Xs : Fin m → Set D) (b : β) : evalSet V Xs (.inl b) = V b := rfl
+
 /-- Evaluation of `MSO.evalSet` on bound set variables. -/
 @[simp] theorem evalSet_inr {D : Type*} {β : Type w₂} {m : ℕ} (V : β → Set D)
     (Xs : Fin m → Set D) (j : Fin m) : evalSet V Xs (.inr j) = Xs j := rfl
@@ -128,50 +142,63 @@ variable {n m : ℕ} (I : RelInstance sig C N) (v : α → I.domain) (xs : Fin n
 /-- Characterization of `MSO.BoundedFormula.Realize` on `falsum`. -/
 @[simp] theorem realize_falsum :
     (BoundedFormula.falsum : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔ False := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `equal`. -/
 @[simp] theorem realize_equal (t₁ t₂ : C ⊕ (α ⊕ Fin n)) :
     (BoundedFormula.equal t₁ t₂ : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔
       SO.evalTermCarrier I v xs t₁ = SO.evalTermCarrier I v xs t₂ := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `rel`. -/
 @[simp] theorem realize_rel (P : sig.Pred) (ts : Fin (sig.arity P) → C ⊕ (α ⊕ Fin n)) :
     (BoundedFormula.rel P ts : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔
       ⟨P, fun i ↦ SO.evalTermSum I v xs (ts i)⟩ ∈ I.facts := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `top`. -/
 @[simp] theorem realize_top (t : C ⊕ (α ⊕ Fin n)) :
     (BoundedFormula.top t : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔
       SO.evalTermSum I v xs t ∈ I.domain := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `memSet`. -/
 @[simp] theorem realize_memSet (X : β ⊕ Fin m) (t : C ⊕ (α ⊕ Fin n)) :
     (BoundedFormula.memSet X t : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔
       ∃ d : I.domain, d.1 = SO.evalTermSum I v xs t ∧ d ∈ evalSet V Xs X := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `imp`. -/
 @[simp] theorem realize_imp (φ ψ : BoundedFormula sig C α β n m) :
     (φ.imp ψ).Realize I v xs V Xs ↔ (φ.Realize I v xs V Xs → ψ.Realize I v xs V Xs) := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `all`. -/
 @[simp] theorem realize_all (φ : BoundedFormula sig C α β (n + 1) m) :
     φ.all.Realize I v xs V Xs ↔ ∀ x : I.domain, φ.Realize I v (Fin.snoc xs x) V Xs := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `allSet`. -/
 @[simp] theorem realize_allSet (φ : BoundedFormula sig C α β n (m + 1)) :
     φ.allSet.Realize I v xs V Xs ↔
       ∀ S : Set I.domain, φ.Realize I v xs V (Fin.snoc Xs S) := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `not`. -/
 @[simp] theorem realize_not (φ : BoundedFormula sig C α β n m) :
     φ.not.Realize I v xs V Xs ↔ ¬ φ.Realize I v xs V Xs := Iff.rfl
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `topForm`. -/
 @[simp] theorem realize_topForm : (topForm : BoundedFormula sig C α β n m).Realize I v xs V Xs ↔
     True := by rw [topForm_def, realize_imp, realize_falsum]; simp
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `and`. -/
 @[simp] theorem realize_and (φ ψ : BoundedFormula sig C α β n m) : (φ.and ψ).Realize I v xs V Xs ↔
     φ.Realize I v xs V Xs ∧ ψ.Realize I v xs V Xs := by
   rw [and_def, realize_not, realize_imp, realize_not]; tauto
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `or`. -/
 @[simp] theorem realize_or (φ ψ : BoundedFormula sig C α β n m) : (φ.or ψ).Realize I v xs V Xs ↔
     φ.Realize I v xs V Xs ∨ ψ.Realize I v xs V Xs := by
   rw [or_def, realize_imp, realize_not]; tauto
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `ex`. -/
 @[simp] theorem realize_ex (φ : BoundedFormula sig C α β (n + 1) m) : φ.ex.Realize I v xs V Xs ↔
     ∃ x : I.domain, φ.Realize I v (Fin.snoc xs x) V Xs := by
   rw [ex_def, realize_not, realize_all]; exact not_forall_not
+
 /-- Characterization of `MSO.BoundedFormula.Realize` on `exSet`. -/
 @[simp] theorem realize_exSet (φ : BoundedFormula sig C α β n (m + 1)) :
     φ.exSet.Realize I v xs V Xs ↔ ∃ S : Set I.domain, φ.Realize I v xs V (Fin.snoc Xs S) := by
@@ -202,10 +229,12 @@ namespace Sentence
 def Models {sig : RelSignature.{u}} {C : Type v} {N : Type w}
     (Φ : Sentence sig C) (I : RelInstance sig C N) : Prop :=
   Φ.Realize I Empty.elim Fin.elim0 (fun b ↦ Empty.elim b) Fin.elim0
+
 /-- Definitional unfolding of `MSO.Sentence.Models`. -/
 theorem models_def {sig : RelSignature.{u}} {C : Type v} {N : Type w}
     (Φ : Sentence sig C) (I : RelInstance sig C N) :
     Φ.Models I = Φ.Realize I Empty.elim Fin.elim0 (fun b ↦ Empty.elim b) Fin.elim0 := rfl
+
 /-- Characterization of `MSO.Sentence.Models`. -/
 @[simp, grind =] theorem models_iff {sig : RelSignature.{u}} {C : Type v} {N : Type w}
     (Φ : Sentence sig C) (I : RelInstance sig C N) :
@@ -376,6 +405,7 @@ def BoundedFormula.toSO {sig : RelSignature.{u}} {C : Type v} {α : Type w₁} {
 def Sentence.toSO {sig : RelSignature.{u}} {C : Type v} (Φ : Sentence sig C) :
     SO.Sentence sig C :=
   BoundedFormula.toSO Φ
+
 /-- Definitional unfolding of `MSO.Sentence.toSO`. -/
 theorem Sentence.toSO_def {sig : RelSignature.{u}} {C : Type v} (Φ : Sentence sig C) :
     Φ.toSO = BoundedFormula.toSO Φ := rfl
@@ -521,6 +551,7 @@ def BoundedFormula.toMSO {sig : RelSignature.{u}} {C : Type v} {α : Type w₁} 
 def Sentence.toMSO {sig : RelSignature.{u}} {C : Type v}
     (Φ : (relLanguageWithConst sig C).Sentence) : RelModelTheory.MSO.Sentence sig C :=
   BoundedFormula.toMSO Φ
+
 /-- Definitional unfolding of `FirstOrder.Language.Sentence.toMSO`. -/
 theorem Sentence.toMSO_def {sig : RelSignature.{u}} {C : Type v}
     (Φ : (relLanguageWithConst sig C).Sentence) : Φ.toMSO = BoundedFormula.toMSO Φ := rfl
@@ -647,6 +678,7 @@ def toMSO {sig : RelSignature.{u}} {C : Type v} (q : MDDLQuery sig C) : MSO.Sent
   MSO.BoundedFormula.allSets
     ((q.rules.map MDDLRule.toMSOFormula).foldr MSO.BoundedFormula.and
       MSO.BoundedFormula.topForm).not
+
 /-- Definitional unfolding of `MDDLQuery.toMSO`. -/
 theorem toMSO_def {sig : RelSignature.{u}} {C : Type v} (q : MDDLQuery sig C) :
     q.toMSO = MSO.BoundedFormula.allSets
@@ -813,9 +845,11 @@ variable {sig₁ : RelSignature.{u₁}} {C₁ : Type v₁} {sig₂ : RelSignatur
 /-- `A` is MSO-interpretable in `B` if some MSO interpretation realizes `A` inside `B`. -/
 def IsMSOInterpretableIn (A : RelInstance sig₂ C₂ N₂) (B : RelInstance sig₁ C₁ N₁) : Prop :=
   ∃ ℐ : MSOInterpretation sig₁ C₁ sig₂ C₂, ℐ.RealizesMap B A
+
 /-- Definitional unfolding of `IsMSOInterpretableIn`. -/
 theorem isMSOInterpretableIn_def (A : RelInstance sig₂ C₂ N₂) (B : RelInstance sig₁ C₁ N₁) :
     IsMSOInterpretableIn A B = ∃ ℐ : MSOInterpretation sig₁ C₁ sig₂ C₂, ℐ.RealizesMap B A := rfl
+
 /-- Characterization of `IsMSOInterpretableIn`. -/
 @[simp, grind =] theorem isMSOInterpretableIn_iff {A : RelInstance sig₂ C₂ N₂}
     {B : RelInstance sig₁ C₁ N₁} :
@@ -1081,6 +1115,7 @@ noncomputable def translate {sig₁ : RelSignature.{u₁}} {C₁ : Type v₁}
     {sig₂ : RelSignature.{u₂}} {C₂ : Type v₂} (ℐ : MSOInterpretation sig₁ C₁ sig₂ C₂)
     (Φ : MSO.Sentence sig₂ C₂) : MSO.Sentence sig₁ C₁ :=
   ℐ.translateBounded Φ
+
 /-- Definitional unfolding of `MSOInterpretation.translate`. -/
 theorem translate_def {sig₁ : RelSignature.{u₁}} {C₁ : Type v₁} {sig₂ : RelSignature.{u₂}}
     {C₂ : Type v₂} (ℐ : MSOInterpretation sig₁ C₁ sig₂ C₂) (Φ : MSO.Sentence sig₂ C₂) :

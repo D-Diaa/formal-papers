@@ -55,11 +55,14 @@ def IsModule (D : Digraph V) (M : Set V) : Prop :=
 theorem isModule_def (D : Digraph V) (M : Set V) :
     D.IsModule M = (∀ ⦃x : V⦄, x ∉ M → ∀ ⦃u v : V⦄, u ∈ M → v ∈ M →
       (D.Adj x u ↔ D.Adj x v) ∧ (D.Adj u x ↔ D.Adj v x)) := by rfl
+
 @[grind =] theorem isModule_iff :
     D.IsModule M ↔ ∀ ⦃x : V⦄, x ∉ M → ∀ ⦃u v : V⦄, u ∈ M → v ∈ M →
       (D.Adj x u ↔ D.Adj x v) ∧ (D.Adj u x ↔ D.Adj v x) := by rfl
+
 theorem IsModule.adj_iff_right (hM : D.IsModule M) {x u v : V} (hx : x ∉ M) (hu : u ∈ M)
     (hv : v ∈ M) : D.Adj x u ↔ D.Adj x v := (hM hx hu hv).1
+
 theorem IsModule.adj_iff_left (hM : D.IsModule M) {x u v : V} (hx : x ∉ M) (hu : u ∈ M)
     (hv : v ∈ M) : D.Adj u x ↔ D.Adj v x := (hM hx hu hv).2
 
@@ -83,34 +86,44 @@ theorem isModule_iff_forall_or_forall_not :
 
 theorem isModule_of_subsingleton (hM : M.Subsingleton) : D.IsModule M :=
   fun _ _ _ _ hu hv ↦ by rw [hM hu hv]; exact ⟨Iff.rfl, Iff.rfl⟩
+
 theorem IsTrivialModule.isModule (hM : SimpleGraph.IsTrivialModule M) : D.IsModule M :=
   hM.elim (fun h ↦ h ▸ fun x hx ↦ (hx (Set.mem_univ x)).elim) isModule_of_subsingleton
 
 @[simp] theorem isModule_empty (D : Digraph V) : D.IsModule ∅ :=
   IsTrivialModule.isModule SimpleGraph.isTrivialModule_empty
+
 @[simp] theorem isModule_univ (D : Digraph V) : D.IsModule Set.univ :=
   IsTrivialModule.isModule SimpleGraph.isTrivialModule_univ
+
 @[simp] theorem isModule_singleton (D : Digraph V) (v : V) : D.IsModule {v} :=
   IsTrivialModule.isModule (SimpleGraph.isTrivialModule_singleton v)
+
 @[simp] theorem isModule_bot (M : Set V) : (⊥ : Digraph V).IsModule M :=
   fun _ _ _ _ _ _ ↦ ⟨Iff.rfl, Iff.rfl⟩
+
 @[simp] theorem isModule_top (M : Set V) : (⊤ : Digraph V).IsModule M :=
   fun _ _ _ _ _ _ ↦ ⟨Iff.rfl, Iff.rfl⟩
+
 @[simp] theorem isModule_reverse_iff : D.reverse.IsModule M ↔ D.IsModule M :=
   ⟨fun h _ hx _ _ hu hv ↦ (h hx hu hv).symm, fun h _ hx _ _ hu hv ↦ (h hx hu hv).symm⟩
+
 @[simp] theorem isModule_loopless_iff : D.loopless.IsModule M ↔ D.IsModule M := by
   refine ⟨fun h x hx u v hu hv ↦ ?_, fun h x hx u v hu hv ↦ ?_⟩ <;>
   · have hxu : x ≠ u := fun heq ↦ hx (heq ▸ hu); have hxv : x ≠ v := fun heq ↦ hx (heq ▸ hv)
     simpa [loopless_adj, hxu, hxv, hxu.symm, hxv.symm] using h hx hu hv
+
 @[simp] theorem isModule_compl_iff : Dᶜ.IsModule M ↔ D.IsModule M := by
   simp only [isModule_iff, compl_adj, not_iff_not]
 
 theorem IsModule.sup (h₁ : D₁.IsModule M) (h₂ : D₂.IsModule M) : (D₁ ⊔ D₂).IsModule M :=
   fun _ hx _ _ hu hv ↦ ⟨or_congr (h₁.adj_iff_right hx hu hv) (h₂.adj_iff_right hx hu hv),
     or_congr (h₁.adj_iff_left hx hu hv) (h₂.adj_iff_left hx hu hv)⟩
+
 theorem IsModule.inf (h₁ : D₁.IsModule M) (h₂ : D₂.IsModule M) : (D₁ ⊓ D₂).IsModule M :=
   fun _ hx _ _ hu hv ↦ ⟨and_congr (h₁.adj_iff_right hx hu hv) (h₂.adj_iff_right hx hu hv),
     and_congr (h₁.adj_iff_left hx hu hv) (h₂.adj_iff_left hx hu hv)⟩
+
 theorem IsModule.sdiff (h₁ : D₁.IsModule M) (h₂ : D₂.IsModule M) : (D₁ \ D₂).IsModule M :=
   h₁.inf (isModule_compl_iff.mpr h₂)
 
@@ -226,6 +239,7 @@ def IsPrimeDigraph (D : Digraph V) : Prop :=
 
 theorem isPrimeDigraph_def (D : Digraph V) :
     D.IsPrimeDigraph = (∀ ⦃M : Set V⦄, D.IsModule M → SimpleGraph.IsTrivialModule M) := by rfl
+
 @[grind =] theorem isPrimeDigraph_iff :
     D.IsPrimeDigraph ↔ ∀ ⦃M : Set V⦄, D.IsModule M → SimpleGraph.IsTrivialModule M := by rfl
 
@@ -251,8 +265,10 @@ theorem isPrimeDigraph_of_natCard_le_two [Finite V] (hV : Nat.card V ≤ 2) : D.
 
 @[simp] theorem isPrimeDigraph_reverse_iff : D.reverse.IsPrimeDigraph ↔ D.IsPrimeDigraph := by
   simp only [isPrimeDigraph_iff, isModule_reverse_iff]
+
 @[simp] theorem isPrimeDigraph_loopless_iff : D.loopless.IsPrimeDigraph ↔ D.IsPrimeDigraph := by
   simp only [isPrimeDigraph_iff, isModule_loopless_iff]
+
 @[simp] theorem isPrimeDigraph_compl_iff : Dᶜ.IsPrimeDigraph ↔ D.IsPrimeDigraph := by
   simp only [isPrimeDigraph_iff, isModule_compl_iff]
 
@@ -281,10 +297,13 @@ def ModulesOverlap (M N : Set V) : Prop := (M ∩ N).Nonempty ∧ ¬ M ⊆ N ∧
 
 theorem modulesOverlap_def (M N : Set V) :
     ModulesOverlap M N = ((M ∩ N).Nonempty ∧ ¬ M ⊆ N ∧ ¬ N ⊆ M) := by rfl
+
 @[grind =] theorem modulesOverlap_iff :
     ModulesOverlap M N ↔ (M ∩ N).Nonempty ∧ ¬ M ⊆ N ∧ ¬ N ⊆ M := by rfl
+
 theorem ModulesOverlap.symm (h : ModulesOverlap M N) : ModulesOverlap N M :=
   ⟨Set.inter_comm M N ▸ h.1, h.2.2, h.2.1⟩
+
 theorem modulesOverlap_comm : ModulesOverlap M N ↔ ModulesOverlap N M :=
   ⟨ModulesOverlap.symm, ModulesOverlap.symm⟩
 
@@ -296,10 +315,13 @@ theorem not_modulesOverlap_iff : ¬ ModulesOverlap M N ↔ Disjoint M N ∨ M �
 theorem ModulesOverlap.nontrivial_left (h : ModulesOverlap M N) : M.Nontrivial := by
   obtain ⟨x, hxM, hxN⟩ := h.1; obtain ⟨y, hyM, hyN⟩ := Set.not_subset.mp h.2.1
   exact ⟨x, hxM, y, hyM, fun hxy ↦ hyN (hxy ▸ hxN)⟩
+
 theorem ModulesOverlap.nontrivial_right (h : ModulesOverlap M N) : N.Nontrivial :=
   h.symm.nontrivial_left
+
 theorem ModulesOverlap.ne_univ_left (h : ModulesOverlap M N) : M ≠ Set.univ :=
   fun huniv ↦ h.2.2 (huniv ▸ Set.subset_univ N)
+
 theorem ModulesOverlap.ne_univ_right (h : ModulesOverlap M N) : N ≠ Set.univ :=
   h.symm.ne_univ_left
 
@@ -317,11 +339,15 @@ def IsStrongModule (D : Digraph V) (M : Set V) : Prop :=
 theorem isStrongModule_def (D : Digraph V) (M : Set V) :
     D.IsStrongModule M =
       (M.Nonempty ∧ D.IsModule M ∧ ∀ ⦃N : Set V⦄, D.IsModule N → ¬ ModulesOverlap M N) := by rfl
+
 @[grind =] theorem isStrongModule_iff :
     D.IsStrongModule M ↔
       M.Nonempty ∧ D.IsModule M ∧ ∀ ⦃N : Set V⦄, D.IsModule N → ¬ ModulesOverlap M N := by rfl
+
 theorem IsStrongModule.nonempty (h : D.IsStrongModule M) : M.Nonempty := h.1
+
 theorem IsStrongModule.isModule (h : D.IsStrongModule M) : D.IsModule M := h.2.1
+
 theorem IsStrongModule.not_modulesOverlap (h : D.IsStrongModule M) (hN : D.IsModule N) :
     ¬ ModulesOverlap M N := h.2.2 hN
 
@@ -340,12 +366,16 @@ theorem IsStrongModule.subset_or_subset_of_nonempty_inter (hM : D.IsStrongModule
 @[simp] theorem isStrongModule_singleton (D : Digraph V) (v : V) : D.IsStrongModule {v} :=
   ⟨Set.singleton_nonempty v, D.isModule_singleton v,
     fun _ _ hov ↦ Set.subsingleton_singleton.not_nontrivial hov.nontrivial_left⟩
+
 @[simp] theorem isStrongModule_univ [Nonempty V] (D : Digraph V) : D.IsStrongModule Set.univ :=
   ⟨Set.univ_nonempty, D.isModule_univ, fun _ _ hov ↦ hov.ne_univ_left rfl⟩
+
 @[simp] theorem isStrongModule_reverse_iff : D.reverse.IsStrongModule M ↔ D.IsStrongModule M := by
   simp only [isStrongModule_iff, isModule_reverse_iff]
+
 @[simp] theorem isStrongModule_loopless_iff : D.loopless.IsStrongModule M ↔ D.IsStrongModule M := by
   simp only [isStrongModule_iff, isModule_loopless_iff]
+
 @[simp] theorem isStrongModule_compl_iff : Dᶜ.IsStrongModule M ↔ D.IsStrongModule M := by
   simp only [isStrongModule_iff, isModule_compl_iff]
 
@@ -398,10 +428,14 @@ def IsWeakModule (D : Digraph V) (M : Set V) : Prop :=
 
 theorem isWeakModule_def (D : Digraph V) (M : Set V) :
     D.IsWeakModule M = (M.Nonempty ∧ D.IsModule M ∧ ¬ D.IsStrongModule M) := by rfl
+
 @[grind =] theorem isWeakModule_iff :
     D.IsWeakModule M ↔ M.Nonempty ∧ D.IsModule M ∧ ¬ D.IsStrongModule M := by rfl
+
 theorem IsWeakModule.nonempty (h : D.IsWeakModule M) : M.Nonempty := h.1
+
 theorem IsWeakModule.isModule (h : D.IsWeakModule M) : D.IsModule M := h.2.1
+
 theorem IsWeakModule.not_isStrongModule (h : D.IsWeakModule M) : ¬ D.IsStrongModule M := h.2.2
 
 /-- A subset `M` is a weak module of `D` iff `M` is a module of `D` overlapping some module. -/
@@ -413,13 +447,16 @@ theorem isWeakModule_iff_exists_overlap :
 
 theorem IsWeakModule.nontrivial (h : D.IsWeakModule M) : M.Nontrivial :=
   let ⟨_, _, _, hov⟩ := isWeakModule_iff_exists_overlap.mp h; hov.nontrivial_left
+
 theorem IsWeakModule.ne_univ (h : D.IsWeakModule M) : M ≠ Set.univ :=
   let ⟨_, _, _, hov⟩ := isWeakModule_iff_exists_overlap.mp h; hov.ne_univ_left
 
 @[simp] theorem isWeakModule_reverse_iff : D.reverse.IsWeakModule M ↔ D.IsWeakModule M := by
   simp only [isWeakModule_iff, isModule_reverse_iff, isStrongModule_reverse_iff]
+
 @[simp] theorem isWeakModule_loopless_iff : D.loopless.IsWeakModule M ↔ D.IsWeakModule M := by
   simp only [isWeakModule_iff, isModule_loopless_iff, isStrongModule_loopless_iff]
+
 @[simp] theorem isWeakModule_compl_iff : Dᶜ.IsWeakModule M ↔ D.IsWeakModule M := by
   simp only [isWeakModule_iff, isModule_compl_iff, isStrongModule_compl_iff]
 
@@ -445,18 +482,23 @@ theorem isModularPartition_def (D : Digraph V) (P : I → Set V) :
     D.IsModularPartition P = ((∀ i, (P i).Nonempty) ∧
       Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧ (⋃ i, P i) = Set.univ ∧
       ∀ i, D.IsModule (P i)) := by rfl
+
 @[grind =] theorem isModularPartition_iff :
     D.IsModularPartition P ↔ (∀ i, (P i).Nonempty) ∧
       Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧ (⋃ i, P i) = Set.univ ∧
       ∀ i, D.IsModule (P i) := by rfl
 
 theorem IsModularPartition.nonempty (hP : D.IsModularPartition P) (i : I) : (P i).Nonempty := hP.1 i
+
 theorem IsModularPartition.pairwise_disjoint (hP : D.IsModularPartition P) :
     Pairwise (fun i j ↦ Disjoint (P i) (P j)) := hP.2.1
+
 theorem IsModularPartition.disjoint (hP : D.IsModularPartition P) {i j : I} (hij : i ≠ j) :
     Disjoint (P i) (P j) := hP.2.1 hij
+
 theorem IsModularPartition.iUnion_eq_univ (hP : D.IsModularPartition P) :
     (⋃ i, P i) = Set.univ := hP.2.2.1
+
 theorem IsModularPartition.isModule (hP : D.IsModularPartition P) (i : I) : D.IsModule (P i) :=
   hP.2.2.2 i
 
@@ -476,9 +518,11 @@ theorem IsModularPartition.ne_of_mem_of_ne (hP : D.IsModularPartition P) {i j : 
 @[simp] theorem isModularPartition_reverse_iff :
     D.reverse.IsModularPartition P ↔ D.IsModularPartition P := by
   simp only [isModularPartition_iff, isModule_reverse_iff]
+
 @[simp] theorem isModularPartition_loopless_iff :
     D.loopless.IsModularPartition P ↔ D.IsModularPartition P := by
   simp only [isModularPartition_iff, isModule_loopless_iff]
+
 @[simp] theorem isModularPartition_compl_iff :
     Dᶜ.IsModularPartition P ↔ D.IsModularPartition P := by
   simp only [isModularPartition_iff, isModule_compl_iff]
@@ -490,8 +534,10 @@ def modularQuotient (D : Digraph V) (P : I → Set V) : Digraph I where
 
 theorem modularQuotient_def (D : Digraph V) (P : I → Set V) :
     (D.modularQuotient P).Adj = fun i j ↦ i ≠ j ∧ ∃ u ∈ P i, ∃ v ∈ P j, D.Adj u v := by rfl
+
 @[simp, grind =] theorem modularQuotient_adj {i j : I} :
     (D.modularQuotient P).Adj i j ↔ i ≠ j ∧ ∃ u ∈ P i, ∃ v ∈ P j, D.Adj u v := by rfl
+
 @[simp] theorem isLoopless_modularQuotient (D : Digraph V) (P : I → Set V) :
     (D.modularQuotient P).IsLoopless := fun _ h ↦ h.1 rfl
 

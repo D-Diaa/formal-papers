@@ -50,6 +50,7 @@ variable {V : Type u} (Q : V → V → Type v) (t : V)
 abbrev StarHom : Option V → Option V → Type v
   | some x, some y => Q x y | some _, none => PUnit.{v + 1}
   | none, some y => { _u : PUnit.{v + 1} // y = t } | none, none => PEmpty
+
 /-- Finite arrow instances for `StarHom Q t`. -/
 instance instFintypeStarHom [DecidableEq V] [∀ x y, Fintype (Q x y)] :
     ∀ x y, Fintype (StarHom Q t x y) := fun x y ↦ by
@@ -58,12 +59,16 @@ namespace StarHom
 variable {Q} {t}
 /-- Lift an original arrow `e : Q x y` into `StarHom Q t`. -/
 @[expose] def orig {x y : V} (e : Q x y) : StarHom Q t (some x) (some y) := e
+
 /-- Candidate star attachment arrow from `some i` to `none`. -/
 @[expose] def star (t i : V) : StarHom Q t (some i) none := PUnit.unit
+
 /-- Sink-adjacent arrow from `none` to `some t`. -/
 @[expose] def sink (t : V) : StarHom Q t none (some t) := ⟨PUnit.unit, rfl⟩
+
 /-- Every arrow from `some i` to `none` equals `StarHom.star t i`. -/
 theorem eq_star (i : V) (e : StarHom Q t (some i) none) : e = star t i := rfl
+
 /-- Every arrow from `none` to `some t` equals `StarHom.sink t`. -/
 theorem eq_sink (e : StarHom Q t none (some t)) : e = sink t := Subtype.ext rfl
 end StarHom
@@ -81,8 +86,10 @@ section
 variable (uArc : Assignment Q K) (S' : Finset V) (uStar : V → K) (uSink : K)
 @[simp, grind =] theorem starArcCap_orig {x y : V} (e : Q x y) :
     starArcCap uArc S' uStar uSink (StarHom.orig (t := t) e) = uArc e := by rfl
+
 @[simp, grind =] theorem starArcCap_star (i : V) : starArcCap uArc S' uStar uSink
     (StarHom.star (Q := Q) t i) = if i ∈ S' then uStar i else 0 := by rfl
+
 @[simp, grind =] theorem starArcCap_sink :
     starArcCap uArc S' uStar uSink (StarHom.sink (Q := Q) t) = uSink := by rfl
 end
@@ -96,9 +103,12 @@ theorem starArcCap_nonneg [Preorder K] {uArc : Assignment Q K} (huArc : 0 ≤ uA
 end
 /-- Vertex capacities on `Option V`: `c v` on `some v` and unit capacity `1` on `none`. -/
 def starVertCap [One K] (c : V → K) : Option V → K | some v => c v | none => 1
+
 @[simp, grind =] theorem starVertCap_some [One K] (c : V → K) (v : V) :
     starVertCap c (some v) = c v := by rfl
+
 @[simp, grind =] theorem starVertCap_none [One K] (c : V → K) : starVertCap c none = 1 := by rfl
+
 /-- Nonnegativity of `starVertCap` on nonterminal vertices of `Option V`. -/
 theorem starVertCap_nonneg [Zero K] [One K] [Preorder K] [ZeroLEOneClass K] {c : V → K} {s t : V}
     (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) :
@@ -113,23 +123,27 @@ private lemma arrowSum_star_univ_none [AddCommMonoid K] {t : V} (f : Assignment 
     arrowSum f univ ({none} : Finset (Option V)) = ∑ i : V, f (StarHom.star t i) := by
   simp only [arrowSum_def, sum_singleton, Fintype.sum_option, Fintype.sum_empty, zero_add]
   exact sum_congr rfl fun i _ ↦ Fintype.sum_eq_single _ fun _ h ↦ (h (StarHom.eq_star i _)).elim
+
 private lemma excessAt_star_none [AddCommGroup K] {t : V} (f : Assignment (StarHom Q t) K) :
     excessAt f none = (∑ i : V, f (StarHom.star t i)) - f (StarHom.sink t) := by
   rw [excessAt_eq_arrowSum_sub, arrowSum_star_univ_none]
   simp only [arrowSum_def, sum_singleton, Fintype.sum_option, Fintype.sum_empty, zero_add]
   rw [Fintype.sum_eq_single t (fun _ h ↦ sum_eq_zero fun e _ ↦ (h e.2).elim),
     Fintype.sum_eq_single (StarHom.sink t) fun _ h ↦ (h (StarHom.eq_sink _)).elim]
+
 private lemma arrowSum_star_univ_some [AddCommMonoid K] {t : V} (f : Assignment (StarHom Q t) K)
     (v : V) : arrowSum f univ ({some v} : Finset (Option V)) = (if v = t then f (StarHom.sink t)
       else 0) + arrowSum (Q := Q) (fun _ _ e ↦ f (StarHom.orig (t := t) e)) univ {v} := by
   simp only [arrowSum_def, sum_singleton, Fintype.sum_option]; congr 1; split_ifs with h
   · subst h; exact Fintype.sum_eq_single _ fun _ he ↦ (he (StarHom.eq_sink _)).elim
   · exact sum_eq_zero fun e _ ↦ (h e.2).elim
+
 private lemma arrowSum_star_some_univ [AddCommMonoid K] {t : V} (f : Assignment (StarHom Q t) K)
     (v : V) : arrowSum f ({some v} : Finset (Option V)) univ = f (StarHom.star t v) +
       arrowSum (Q := Q) (fun _ _ e ↦ f (StarHom.orig (t := t) e)) {v} univ := by
   simp only [arrowSum_def, sum_singleton, Fintype.sum_option]
   rw [Fintype.sum_eq_single (StarHom.star t v) fun _ h ↦ (h (StarHom.eq_star v _)).elim]; rfl
+
 private lemma excessAt_star_some [AddCommGroup K] {t : V} (f : Assignment (StarHom Q t) K)
     (v : V) : excessAt f (some v) = excessAt (Q := Q) (fun _ _ e ↦ f (StarHom.orig (t := t) e)) v +
       (if v = t then f (StarHom.sink t) else 0) - f (StarHom.star t v) := by
@@ -143,9 +157,11 @@ variable {V : Type u} {Q : V → V → Type v} {K : Type w} [Fintype V] [∀ x y
 def IsMaxMixedFlow [PartialOrder K] (uArc : Assignment Q K) (c : V → K) (s t : V)
     (f : Flow uArc s t) : Prop :=
   f.RespectsVertexCapacity c ∧ ∀ g : Flow uArc s t, g.RespectsVertexCapacity c → g.val ≤ f.val
+
 lemma isMaxMixedFlow_def [PartialOrder K] (uArc : Assignment Q K) (c : V → K) (s t : V)
     (f : Flow uArc s t) : IsMaxMixedFlow uArc c s t f = (f.RespectsVertexCapacity c ∧
       ∀ g : Flow uArc s t, g.RespectsVertexCapacity c → g.val ≤ f.val) := by rfl
+
 @[simp, grind =] theorem isMaxMixedFlow_iff [PartialOrder K] {uArc : Assignment Q K} {c : V → K}
     {s t : V} {f : Flow uArc s t} : IsMaxMixedFlow uArc c s t f ↔ f.RespectsVertexCapacity c ∧
       ∀ g : Flow uArc s t, g.RespectsVertexCapacity c → g.val ≤ f.val := Iff.rfl
@@ -154,11 +170,13 @@ variable [DecidableEq V] [LinearOrder K]
 noncomputable def mixedCutVal (uArc : Assignment Q K) (c : V → K) (s t : V) : K :=
   TerminalCut.minimumValue (A := {(s, true)}) (B := {(t, false)}) (fun S : Finset (V × Bool) ↦
     arrowSum (SplitHom.assignment uArc (mixedSplitCapacity uArc c s t)) S Sᶜ) (by simp)
+
 lemma mixedCutVal_def (uArc : Assignment Q K) (c : V → K) (s t : V) :
     mixedCutVal uArc c s t = TerminalCut.minimumValue (A := {(s, true)}) (B := {(t, false)})
       (fun S : Finset (V × Bool) ↦
         arrowSum (SplitHom.assignment uArc (mixedSplitCapacity uArc c s t)) S Sᶜ)
       (by simp) := by rfl
+
 /-- Any admissible split cut upper-bounds `mixedCutVal`. -/
 theorem mixedCutVal_le_arrowSum {uArc : Assignment Q K} {c : V → K} {s t : V}
     {S : Finset (V × Bool)} (hs : (s, true) ∈ S) (ht : (t, false) ∉ S) :
@@ -174,6 +192,7 @@ theorem val_le_mixedCutVal {uArc : Assignment Q K} {c : V → K} {s t : V} (hst 
   have hA := TerminalCut.isAdmissible_singleton.1 hS.admissible; dsimp only [mixedCutVal]
   rw [((TerminalCut.isMinimum_iff_value_eq _ _).1 hS).2.symm, ← Flow.val_mixedSplitEquiv hst
     ⟨f, hf⟩]; exact (Flow.mixedSplitEquiv hst ⟨f, hf⟩).val_le_arrowSum hA.1 hA.2
+
 /-- Existence of a maximum mixed flow attaining `mixedCutVal uArc c s t`. -/
 theorem exists_isMaxMixedFlow (uArc : Assignment Q K) (hcap : 0 ≤ uArc) (c : V → K) {s t : V}
     (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) (hst : s ≠ t) :
@@ -193,12 +212,14 @@ theorem exists_isMaxMixedFlow (uArc : Assignment Q K) (hcap : 0 ≤ uArc) (c : V
       (mixedSplitCapacity uArc c s t)) S Sᶜ) (by simp) (TerminalCut.isAdmissible_singleton.2
         ⟨hs, ht⟩)
     rwa [← hv, ← (Flow.mixedSplitEquiv hst).apply_symm_apply g, Flow.val_mixedSplitEquiv] at hle
+
 /-- A maximum mixed flow attains `mixedCutVal uArc c s t`. -/
 theorem IsMaxMixedFlow.val_eq_mixedCutVal {uArc : Assignment Q K} (hcap : 0 ≤ uArc)
     {c : V → K} {s t : V} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) (hst : s ≠ t) {f : Flow uArc s t}
     (hf : IsMaxMixedFlow uArc c s t f) : f.val = mixedCutVal uArc c s t := by
   obtain ⟨g, hg, hval⟩ := exists_isMaxMixedFlow uArc hcap c hc hst
   exact le_antisymm (val_le_mixedCutVal hst hf.1) (hval ▸ hf.2 g hg.1)
+
 /-- Canonical (smallest) minimum cut on the split network for `(s, true)` and `(t, false)`. -/
 noncomputable def canonicalSplitMinCut (cap : Assignment Q K) (hcap : 0 ≤ cap) (c : V → K)
     {s t : V} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) (_hst : s ≠ t) : Finset (V × Bool) :=
@@ -208,18 +229,21 @@ noncomputable def canonicalSplitMinCut (cap : Assignment Q K) (hcap : 0 ≤ cap)
         ?_⟩; by_cases hv : v = s ∨ v = t
       · rw [mixedSplitCapacity_of_eq_or_eq hv]; exact arrowSum_nonneg hcap _ _
       · rw [not_or] at hv; rw [mixedSplitCapacity_of_ne hv.1 hv.2]; exact hc v hv.1 hv.2)) (by simp)
+
 private lemma mixedSplitEquiv_isMax_of_isMaxMixed {cap : Assignment Q K} {c : V → K} {s t : V}
     (hst : s ≠ t) {f : Flow cap s t} (hf : IsMaxMixedFlow cap c s t f) :
     (Flow.mixedSplitEquiv hst ⟨f, hf.1⟩).IsMaximum := by
   rw [Flow.isMaximum_iff]; intro g; conv_lhs => rw [← (Flow.mixedSplitEquiv hst).apply_symm_apply g]
   rw [Flow.val_mixedSplitEquiv, Flow.val_mixedSplitEquiv]
   exact hf.2 _ ((Flow.mixedSplitEquiv hst).symm g).2
+
 private lemma mem_canonicalSplitMinCut_of_isMax {cap : Assignment Q K} (hcap : 0 ≤ cap)
     {c : V → K} {s t : V} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) (hst : s ≠ t)
     {g : Flow (SplitHom.assignment cap (mixedSplitCapacity cap c s t)) (s, true) (t, false)}
     (hg : g.IsMaximum) {x : V × Bool} : x ∈ canonicalSplitMinCut cap hcap c hc hst ↔
       PositiveReachable (residualCapacity 0 (SplitHom.assignment cap (mixedSplitCapacity cap c s t))
         g.toFun) (s, true) x := Flow.IsMaximum.mem_smallest_iff (by simp) hg _
+
 /-- Membership in `canonicalSplitMinCut` is positive reachability from `(s, true)`. -/
 theorem mem_canonicalSplitMinCut_iff {cap : Assignment Q K} (hcap : 0 ≤ cap) {c : V → K} {s t : V}
     (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) (hst : s ≠ t) {f : Flow cap s t}
@@ -228,6 +252,7 @@ theorem mem_canonicalSplitMinCut_iff {cap : Assignment Q K} (hcap : 0 ≤ cap) {
       (SplitHom.assignment cap (mixedSplitCapacity cap c s t))
       (Flow.mixedSplitEquiv hst ⟨f, (isMaxMixedFlow_iff.1 hf).1⟩).toFun) (s, true) x :=
   mem_canonicalSplitMinCut_of_isMax hcap hc hst (mixedSplitEquiv_isMax_of_isMaxMixed hst hf)
+
 /-- Set of `f₀`-unsaturated internal vertices outside `C₀` entering `C₁` after star insertion. -/
 noncomputable def unsaturatedCutEntries [One K] [ZeroLEOneClass K] {s t : V}
     (uArc : Assignment Q K) (hcap : 0 ≤ uArc) (c : V → K) (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v)
@@ -240,6 +265,7 @@ noncomputable def unsaturatedCutEntries [One K] [ZeroLEOneClass K] {s t : V}
   @Finset.filter V (fun v ↦ v ≠ s ∧ v ≠ t ∧ ¬((v, false) ∈ C₀ ∧ (v, true) ∉ C₀) ∧
     arrowSum f₀.toFun univ {v} < c v ∧ (some v, false) ∈ C₁ ∧ (some v, true) ∉ C₁)
     (Classical.decPred _) Finset.univ
+
 @[simp, grind =] theorem mem_unsaturatedCutEntries_iff [One K] [ZeroLEOneClass K] {s t : V}
     {uArc : Assignment Q K} {hcap : 0 ≤ uArc} {c : V → K} {hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v}
     {hst : s ≠ t} {S : Finset V} {uStar : V → K} {huStar : ∀ i ∈ S, 0 ≤ uStar i} {uSink : K}
@@ -292,23 +318,28 @@ def liftBaseFlow [PartialOrder K] {s t : V} {uArc : Assignment Q K} {S' : Finset
       simpa [StarHom.orig, hvt] using f₀.conserve v (mt (congrArg some) hs) hvt
   excessAt_sink_nonneg := by
     rw [excessAt_star_some]; simpa [StarHom.orig] using f₀.excessAt_sink_nonneg
+
 @[simp, grind =] theorem val_liftBaseFlow [PartialOrder K] {s t : V} {uArc : Assignment Q K}
     {S' : Finset V} {uStar : V → K} (huStar : ∀ i ∈ S', 0 ≤ uStar i) {uSink : K}
     (huSink : 0 ≤ uSink) (f₀ : Flow uArc s t) : (liftBaseFlow huStar huSink f₀).val = f₀.val := by
   rw [BoundedFlow.val_def, BoundedFlow.val_def, excessAt_star_some]
   simp [liftBaseFlow, StarHom.orig]
+
 @[simp, grind =] theorem liftBaseFlow_orig [PartialOrder K] {s t : V} {uArc : Assignment Q K}
     {S' : Finset V} {uStar : V → K} (huStar : ∀ i ∈ S', 0 ≤ uStar i) {uSink : K}
     (huSink : 0 ≤ uSink) (f₀ : Flow uArc s t) {x y : V} (e : Q x y) :
     (liftBaseFlow huStar huSink f₀).toFun (StarHom.orig (t := t) e) = f₀.toFun e := by rfl
+
 @[simp, grind =] theorem liftBaseFlow_star [PartialOrder K] {s t : V} {uArc : Assignment Q K}
     {S' : Finset V} {uStar : V → K} (huStar : ∀ i ∈ S', 0 ≤ uStar i) {uSink : K}
     (huSink : 0 ≤ uSink) (f₀ : Flow uArc s t) (i : V) :
     (liftBaseFlow huStar huSink f₀).toFun (StarHom.star (Q := Q) t i) = 0 := by rfl
+
 @[simp, grind =] theorem liftBaseFlow_sink [PartialOrder K] {s t : V} {uArc : Assignment Q K}
     {S' : Finset V} {uStar : V → K} (huStar : ∀ i ∈ S', 0 ≤ uStar i) {uSink : K}
     (huSink : 0 ≤ uSink) (f₀ : Flow uArc s t) :
     (liftBaseFlow huStar huSink f₀).toFun (StarHom.sink (Q := Q) t) = 0 := by rfl
+
 /-- Lifting a vertex-capacity-respecting base flow respects `starVertCap c`. -/
 theorem respectsVertexCapacity_liftBaseFlow [PartialOrder K] [One K] [ZeroLEOneClass K]
     {s t : V} {uArc : Assignment Q K} {c : V → K} {S' : Finset V} {uStar : V → K}
@@ -319,6 +350,7 @@ theorem respectsVertexCapacity_liftBaseFlow [PartialOrder K] [One K] [ZeroLEOneC
   · rw [arrowSum_star_univ_none, starVertCap_none]; simp [liftBaseFlow]
   · rw [arrowSum_star_univ_some, starVertCap_some]
     simpa [liftBaseFlow, StarHom.orig] using hf₀.le (mt (congrArg some) hs) (mt (congrArg some) ht)
+
 /-- Lift a star-inserted flow from `S₁` to any superset `S₂ ⊇ S₁`. -/
 def liftStarSubFlow [PartialOrder K] {s t : V} {uArc : Assignment Q K} {S₁ S₂ : Finset V}
     (hSub : S₁ ⊆ S₂) {uStar : V → K} (huStar : ∀ i ∈ S₂, 0 ≤ uStar i) {uSink : K}
@@ -333,6 +365,7 @@ def liftStarSubFlow [PartialOrder K] {s t : V} {uArc : Assignment Q K} {S₁ S�
       by_cases h1 : x ∈ S₁ <;> by_cases h2 : x ∈ S₂ <;> simp only [h1, h2, ↓reduceIte]
       exacts [le_rfl, absurd (hSub h1) h2, huStar x h2, le_rfl]
     · exact le_rfl⟩
+
 @[simp, grind =] theorem val_liftStarSubFlow [PartialOrder K] {s t : V} {uArc : Assignment Q K}
     {S₁ S₂ : Finset V} (hSub : S₁ ⊆ S₂) {uStar : V → K} (huStar : ∀ i ∈ S₂, 0 ≤ uStar i)
     {uSink : K} (f : Flow (starArcCap (t := t) uArc S₁ uStar uSink) (some s) (some t)) :
@@ -380,6 +413,7 @@ theorem unitStar_mono {s t : V} (hst : s ≠ t) {uArc : Assignment Q K} (hcap : 
     (fun i hi ↦ huStar i (hSub hi)) huSink) _ (starVertCap_nonneg hc) (mt Option.some.inj hst)
   rw [← hv, ← val_liftStarSubFlow hSub huStar f₁]; exact val_le_mixedCutVal (mt Option.some.inj hst)
     (Flow.respectsVertexCapacity_iff.2 fun v hs ht ↦ hf₁.1.le hs ht)
+
 /-- Base mixed cut value is at most any sub-star mixed cut value. -/
 theorem mixedCutVal_le_unitStar {s t : V} (hst : s ≠ t) {uArc : Assignment Q K} (hcap : 0 ≤ uArc)
     {c : V → K} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) {S' : Finset V} {uStar : V → K}
@@ -388,6 +422,7 @@ theorem mixedCutVal_le_unitStar {s t : V} (hst : s ≠ t) {uArc : Assignment Q K
   obtain ⟨f₀, hf₀, hv⟩ := exists_isMaxMixedFlow uArc hcap c hc hst
   rw [← hv, ← val_liftBaseFlow huStar huSink f₀]; exact val_le_mixedCutVal (mt Option.some.inj hst)
     (respectsVertexCapacity_liftBaseFlow huStar huSink hf₀.1)
+
 /-- Consequence for `mixedCutVal`: `F(S') ≤ F₀ + 1`. -/
 theorem unitStar_mixedCutVal_le_add_one {s t : V} (hst : s ≠ t) {uArc : Assignment Q K}
     (hcap : 0 ≤ uArc) {c : V → K} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v) {S' : Finset V}
@@ -498,6 +533,7 @@ private lemma exists_head_arrow {α : Type*} {R : α → α → Type*} {a b : α
     rcases ih with ⟨h, hu⟩ | ⟨c, e, u', hu⟩
     · subst h hu; exact .inr ⟨z, e₀, .nil z, rfl⟩
     · exact .inr ⟨c, e, u'.cons e₀, by rw [hu]; simp [Quiver.Path.comp_cons]⟩
+
 private lemma split_at_first_none {R : (Option V × Bool) → (Option V × Bool) → Type*}
     {a b : Option V × Bool} (ha : a.1 ≠ none) (w : ArrowWalk R a b)
     (hw : ∃ x ∈ w.vertices, x.1 = none) : ∃ (i₀ : V) (b₁ b₂ : Bool)
@@ -521,12 +557,15 @@ private lemma split_at_first_none {R : (Option V × Bool) → (Option V × Bool)
         exact ⟨i₀, b₁, b₂, w₀, e₀, .nil _, hy, rfl⟩
 variable [Fintype V] [DecidableEq V] [∀ x y, Fintype (Q x y)]
 private abbrev RStar (Q : V → V → Type v) (t : V) := ResidualHom (SplitHom (StarHom Q t))
+
 private abbrev baseSplitCap (uArc : Assignment Q ℤ) (c : V → ℤ) (s t : V) :
     Assignment (SplitHom Q) ℤ := SplitHom.assignment uArc (mixedSplitCapacity uArc c s t)
+
 private abbrev starSplitCap {t : V} (uArc : Assignment Q ℤ) (c : V → ℤ) (s : V) (S : Finset V)
     (uStar : V → ℤ) (uSink : ℤ) : Assignment (SplitHom (StarHom Q t)) ℤ :=
   SplitHom.assignment (starArcCap (t := t) uArc S uStar uSink)
     (mixedSplitCapacity (starArcCap (t := t) uArc S uStar uSink) (starVertCap c) (some s) (some t))
+
 private abbrev g₀LiftFlow {s t : V} (hst : s ≠ t) {uArc : Assignment Q ℤ} {c : V → ℤ}
     {S : Finset V} {uStar : V → ℤ} (huStar : ∀ i ∈ S, 0 ≤ uStar i) {uSink : ℤ}
     (huSink : 0 ≤ uSink) {f₀ : Flow uArc s t} (hf₀ : f₀.RespectsVertexCapacity c) :
@@ -539,18 +578,22 @@ variable {s t : V} (hst : s ≠ t) {uArc : Assignment Q ℤ} {c : V → ℤ} {S 
   {f₀ : Flow uArc s t} (hf₀ : f₀.RespectsVertexCapacity c)
 private abbrev baseRes : Assignment (ResidualHom (SplitHom Q)) ℤ :=
   residualCapacity 0 (baseSplitCap uArc c s t) (Flow.mixedSplitEquiv hst ⟨f₀, hf₀⟩).toFun
+
 private abbrev starRes : Assignment (RStar Q t) ℤ :=
   residualCapacity 0 (starSplitCap (t := t) uArc c s S uStar uSink)
     (g₀LiftFlow hst huStar huSink hf₀).toFun
+
 private lemma g₀Lift_original {a b : Option V} (e : StarHom Q t a b) :
     (g₀LiftFlow hst huStar huSink hf₀).toFun (SplitHom.original e) =
       (liftBaseFlow huStar huSink f₀).toFun e := by
   dsimp [g₀LiftFlow]; rw [← SplitHom.originalAssignment_apply
     (g := (Flow.mixedSplitEquiv _ _).toFun), Flow.originalAssignment_mixedSplitEquiv_apply]
+
 private lemma g₀Lift_splitNone :
     (g₀LiftFlow hst huStar huSink hf₀).toFun (SplitHom.split none) = 0 := by
   dsimp [g₀LiftFlow]; rw [Flow.mixedSplitEquiv_apply_split (hst := mt Option.some.inj hst) _
     (by simp), arrowSum_star_univ_none]; simp [liftBaseFlow]
+
 private lemma g₀Lift_splitSome (u : V) : (g₀LiftFlow hst huStar huSink hf₀).toFun
     (SplitHom.split (some u)) = (Flow.mixedSplitEquiv hst ⟨f₀, hf₀⟩).toFun (SplitHom.split u) := by
   dsimp [g₀LiftFlow]; by_cases hut : u = t
@@ -560,6 +603,7 @@ private lemma g₀Lift_splitSome (u : V) : (g₀LiftFlow hst huStar huSink hf₀
   · rw [Flow.mixedSplitEquiv_apply_split (hst := mt Option.some.inj hst) _ (mt Option.some.inj hut),
       Flow.mixedSplitEquiv_apply_split (hst := hst) _ hut, arrowSum_star_univ_some]
     simp [liftBaseFlow, StarHom.orig, hut]
+
 private lemma base_step_to_lift (hcap : 0 ≤ uArc) {u v : V × Bool}
     (a : ResidualHom (SplitHom Q) u v) (ha : 0 < baseRes hst hf₀ a) :
     ∃ a' : RStar Q t (some u.1, u.2) (some v.1, v.2), 0 < starRes hst huStar huSink hf₀ a' := by
@@ -593,6 +637,7 @@ private lemma base_step_to_lift (hcap : 0 ≤ uArc) {u v : V × Bool}
     simpa [liftBaseFlow, StarHom.orig, ← SplitHom.originalAssignment_apply] using ha
   · obtain hvu : v = u := e.2; subst hvu; refine ⟨.inr (SplitHom.split _), ?_⟩
     rw [SplitHom.eq_split e] at ha; simpa [starRes, baseRes, g₀Lift_splitSome] using ha
+
 private lemma lift_step_to_base {u v : V × Bool} (hu : u ≠ (t, false)) (hv : v ≠ (s, true))
     (a : RStar Q t (some u.1, u.2) (some v.1, v.2)) (ha : 0 < starRes hst huStar huSink hf₀ a) :
     ∃ a₀ : ResidualHom (SplitHom Q) u v, 0 < baseRes hst hf₀ a₀ := by
@@ -613,12 +658,14 @@ private lemma lift_step_to_base {u v : V × Bool} (hu : u ≠ (t, false)) (hv : 
     simpa [starArcCap, liftBaseFlow, ← SplitHom.originalAssignment_apply] using ha
   · obtain hvu : v = u := Option.some.inj e.2; subst hvu; refine ⟨.inr (SplitHom.split _), ?_⟩
     rw [SplitHom.eq_split e] at ha; simpa [starRes, baseRes, g₀Lift_splitSome] using ha
+
 private lemma positiveReachable_lift_of_base (hcap : 0 ≤ uArc) {x : V × Bool}
     (hx : PositiveReachable (baseRes hst hf₀) (s, true) x) :
     PositiveReachable (starRes hst huStar huSink hf₀) (some s, true) (some x.1, x.2) :=
   hx.mem_of_mem (C := {y | PositiveReachable (starRes hst huStar huSink hf₀) (some s, true)
     (some y.1, y.2)}) (.refl _ _) fun _ _ a hu ha ↦
     have ⟨a', ha'⟩ := base_step_to_lift hst huStar huSink hf₀ hcap a ha; hu.tail a' ha'
+
 private lemma positiveReachable_base_of_walk {z : Option V × Bool}
     (q : ArrowWalk (RStar Q t) (some s, true) z) (hq : q.IsPath)
     (hqn : ∀ x ∈ q.vertices, x.1 ≠ none) (hqt : ∀ a ∈ q.arrows, a.1 ≠ (some t, false))
@@ -643,6 +690,7 @@ private lemma positiveReachable_base_of_walk {z : Option V × Bool}
             (by obtain ⟨rfl, rfl⟩ := Prod.mk.inj h; rfl))
           hvs e (hqpos _ (.inr rfl))
         exact hPrev.tail a₀ ha₀
+
 private lemma mem_baseC₀_of_lift_step (hcap : 0 ≤ uArc) (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v)
     {f₀ : Flow uArc s t} (hf₀ : IsMaxMixedFlow uArc c s t f₀) {u v : V × Bool}
     (huC₀ : u ∈ canonicalSplitMinCut uArc hcap c hc hst) (a : RStar Q t (some u.1, u.2)
@@ -656,6 +704,7 @@ private lemma mem_baseC₀_of_lift_step (hcap : 0 ≤ uArc) (hc : ∀ v, v ≠ s
     obtain ⟨a₀, ha₀⟩ := lift_step_to_base hst huStar huSink hf₀.1 hut hvs a ha
     exact (mem_canonicalSplitMinCut_iff hcap hc hst hf₀).2
       (((mem_canonicalSplitMinCut_iff hcap hc hst hf₀).1 huC₀).tail a₀ ha₀)
+
 private lemma starRes_star_reach_sink (huSink1 : 1 ≤ uSink) {u' : V}
     (h : 0 < starRes hst huStar huSink hf₀ (.inl (SplitHom.original (StarHom.star t u')))) :
     PositiveReachable (starRes hst huStar huSink hf₀) (some u', true) (some t, false) :=
@@ -941,6 +990,7 @@ private lemma isPath_swap_notMem_arrows {α : Type*} {R : α → α → Type*} {
   · cases he2; exact (List.nodup_cons.1 hp.2.1).1 (@Quiver.Path.start_mem_vertices _ ⟨R⟩ _ _ p₂)
   · refine (List.nodup_cons.1 hp.2.1).1 ?_; rw [ArrowWalk.vertices_eq_cons_map_target_arrows p₂]
     exact List.mem_cons_of_mem _ (List.mem_map_of_mem (f := fun a ↦ a.2.1) he3)
+
 private lemma positiveReachable_symm_of_walk {α : Type*} {R : α → α → Type*} {K' : Type*}
     [Zero K'] [LT K'] {c : Assignment (ResidualHom R) K'} {u v : α}
     (r : ArrowWalk (ResidualHom R) u v) (hr : ∀ a ∈ r.arrows, 0 < c a.2.2.swap) :
@@ -968,6 +1018,7 @@ theorem unitStar_cut_entry_sourceSide {s t : V} (hst : s ≠ t) {uArc : Assignme
   · cases hnone
   · obtain ⟨⟨u, b⟩, huC₀, heq⟩ := mem_image.1 himg; cases heq
     exact ⟨huC₀, by_contra fun hnt ↦ hvOut ⟨huC₀, hnt⟩⟩
+
 /-- When `F₁ = F₀`, no internal vertex enters `C₁` from outside `C₀`. -/
 theorem unitStar_unsaturatedCutEntries_eq_empty_of_eq {s t : V} (hst : s ≠ t)
     {uArc : Assignment Q ℤ} (hcap : 0 ≤ uArc) {c : V → ℤ} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v)
@@ -982,6 +1033,7 @@ theorem unitStar_unsaturatedCutEntries_eq_empty_of_eq {s t : V} (hst : s ≠ t)
   have h1' : (v, false) ∈ canonicalSplitMinCut uArc hcap c hc hst := by
     cases Option.some.inj hu; cases hb; exact h1
   exact hv.2.2.1 ⟨h1', fun h2 ↦ hv.2.2.2.2.2 (mem_image.2 ⟨(v, true), h2, rfl⟩)⟩
+
 /-- Repaired cut-entry theorem: at most one `f₀`-unsaturated vertex outside `C₀` enters `C₁`. -/
 theorem unitStar_unsaturatedCutEntries_card_le_one {s t : V} (hst : s ≠ t)
     {uArc : Assignment Q ℤ} (hcap : 0 ≤ uArc) {c : V → ℤ} (hc : ∀ v, v ≠ s → v ≠ t → 0 ≤ c v)
@@ -1062,15 +1114,21 @@ end CutEntry
 section Witness
 private def ex6Edge (x y : Fin 6) : Bool := (x == 0 && (y == 1 || y == 2 || y == 3)) ||
   ((x == 1 || x == 2 || x == 3) && y == 4) || (x == 4 && y == 5)
+
 private abbrev Ex6Hom (x y : Fin 6) : Type := {_u : Unit // ex6Edge x y = true}
+
 private lemma card_ex6 (x y : Fin 6) :
     Fintype.card (Ex6Hom x y) = if ex6Edge x y = true then 1 else 0 := by
   by_cases h : ex6Edge x y = true <;> simp [Ex6Hom, h]
+
 private def ex6Cap : Assignment Ex6Hom ℤ := fun x y _ ↦ if x = 0 ∨ y = 5 then 2 else 1
+
 private def ex6Vert : Fin 6 → ℤ := ![0, 1, 1, 1, 2, 0]
+
 private def ex6F0Fun (x y : Fin 6) (_ : Ex6Hom x y) : ℤ :=
   if (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ ((x = 1 ∨ x = 2) ∧ y = 4) then 1
   else if x = 4 ∧ y = 5 then 2 else 0
+
 private def ex6F0 : Flow ex6Cap (0 : Fin 6) 5 where
   toFun := ex6F0Fun
   mem_Icc := ⟨fun x y _ ↦ by dsimp [ex6F0Fun]; revert x y; decide,
@@ -1079,10 +1137,12 @@ private def ex6F0 : Flow ex6Cap (0 : Fin 6) 5 where
     (simp only [excessAt_def, ex6F0Fun, sum_const, card_univ, card_ex6, nsmul_eq_mul]; decide)
   excessAt_sink_nonneg := by
     rw [excessAt_def]; simp only [ex6F0Fun, sum_const, card_univ, card_ex6, nsmul_eq_mul]; decide
+
 private def ex6F1Fun : Assignment (StarHom Ex6Hom (5 : Fin 6)) ℤ
   | some x, some y, _ => if (x = 0 ∧ (y = 1 ∨ y = 2 ∨ y = 3)) ∨ ((x = 2 ∨ x = 3) ∧ y = 4) then 1
       else if x = 4 ∧ y = 5 then 2 else 0
   | some 1, none, _ => 1 | some _, none, _ => 0 | none, some _, _ => 1 | none, none, e => e.elim
+
 private def ex6F1 : Flow (starArcCap (t := (5 : Fin 6)) ex6Cap {1, 2} (fun _ ↦ 1) 1)
     (some 0) (some 5) where
   toFun := ex6F1Fun
@@ -1101,12 +1161,14 @@ private def ex6F1 : Flow (starArcCap (t := (5 : Fin 6)) ex6Cap {1, 2} (fun _ ↦
   excessAt_sink_nonneg := by
     rw [excessAt_star_some, excessAt_def]; simp only [ex6F1Fun, sum_const, card_univ, card_ex6,
       nsmul_eq_mul]; decide
+
 private lemma ex6_split_orig {V₀ : Type*} {Q₀ : V₀ → V₀ → Type*} [Fintype V₀] [DecidableEq V₀]
     [∀ x y, Fintype (Q₀ x y)] {cap : Assignment Q₀ ℤ} {c : V₀ → ℤ} {s t : V₀} (hst : s ≠ t)
     {f : Flow cap s t} (hf : f.RespectsVertexCapacity c) {x y : V₀} (e : Q₀ x y) :
     (Flow.mixedSplitEquiv hst ⟨f, hf⟩).toFun (SplitHom.original e) = f.toFun e := by
   rw [← SplitHom.originalAssignment_apply (g := (Flow.mixedSplitEquiv hst ⟨f, hf⟩).toFun),
     Flow.originalAssignment_mixedSplitEquiv_apply]
+
 /-- Sharpness witness on a 6-vertex integer network (`0 = α, 1 = i₁, 2 = i₂, 3 = i₃, 4 = z,
 5 = ω`): `F₀ = 2`, `F₁ = 3`, both already-saturated source-side vertices `1` and `2` enter `C₁`
 simultaneously, while `unsaturatedCutEntries = {3}` has cardinality `1`. -/

@@ -59,13 +59,17 @@ section Generators
 /-- The anisotropic KP-II differential triple `(∂_x g, ∂_{xx} g, ∂_y g)` of `g : E₂ → ℝ`. -/
 def kpTriple (g : E₂ → ℝ) (z : E₂) : F₃ := (EuclideanSpace.equiv (Fin 3) ℝ).symm
   ![fderiv ℝ g z e₀, fderiv ℝ (fun w ↦ fderiv ℝ g w e₀) z e₀, fderiv ℝ g z e₁]
+
 /-- Definitional unfolding lemma for `kpTriple`. -/
 theorem kpTriple_def (g : E₂ → ℝ) (z : E₂) : kpTriple g z = (EuclideanSpace.equiv (Fin 3) ℝ).symm
     ![fderiv ℝ g z e₀, fderiv ℝ (fun w ↦ fderiv ℝ g w e₀) z e₀, fderiv ℝ g z e₁] := by rfl
+
 @[simp] theorem kpTriple_apply_zero (g : E₂ → ℝ) (z : E₂) :
     kpTriple g z 0 = fderiv ℝ g z e₀ := by simp [kpTriple_def]
+
 @[simp] theorem kpTriple_apply_one (g : E₂ → ℝ) (z : E₂) :
     kpTriple g z 1 = fderiv ℝ (fun w ↦ fderiv ℝ g w e₀) z e₀ := by simp [kpTriple_def]
+
 @[simp] theorem kpTriple_apply_two (g : E₂ → ℝ) (z : E₂) :
     kpTriple g z 2 = fderiv ℝ g z e₁ := by simp [kpTriple_def]
 
@@ -121,65 +125,96 @@ section Algebraic
 private abbrev projCLM (i : Fin 3) :
     Lp F₃ 2 (volume : Measure E₂) →L[ℝ] Lp ℝ 2 (volume : Measure E₂) :=
   (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) i).compLpL 2 (volume : Measure E₂)
+
 private theorem projCLM_coeFn (i : Fin 3) (f : Lp F₃ 2 (volume : Measure E₂)) :
     (projCLM i f : E₂ → ℝ) =ᵐ[volume] fun z ↦ f z i :=
   (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) i).coeFn_compLp f
 
 /-- First component `u ∈ L²(ℝ²)` of `u : PlanarKPEnergy`. -/
 def val (u : PlanarKPEnergy) : Lp ℝ 2 (volume : Measure E₂) := projCLM 0 u.toLp
+
 /-- Second component `∂_x u ∈ L²(ℝ²)` of `u : PlanarKPEnergy`. -/
 def dx (u : PlanarKPEnergy) : Lp ℝ 2 (volume : Measure E₂) := projCLM 1 u.toLp
+
 /-- Third component `∂_x⁻¹ ∂_y u ∈ L²(ℝ²)` of `u : PlanarKPEnergy`. -/
 def antiderivDy (u : PlanarKPEnergy) : Lp ℝ 2 (volume : Measure E₂) := projCLM 2 u.toLp
 
 /-- Definitional unfolding lemma for `PlanarKPEnergy.val`. -/
 theorem val_def (u : PlanarKPEnergy) :
     val u = (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) 0).compLp u.toLp := by rfl
+
 /-- Definitional unfolding lemma for `PlanarKPEnergy.dx`. -/
 theorem dx_def (u : PlanarKPEnergy) :
     dx u = (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) 1).compLp u.toLp := by rfl
+
 /-- Definitional unfolding lemma for `PlanarKPEnergy.antiderivDy`. -/
 theorem antiderivDy_def (u : PlanarKPEnergy) :
     antiderivDy u = (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) 2).compLp u.toLp := by rfl
 
 instance : CoeFun PlanarKPEnergy (fun _ ↦ E₂ → ℝ) where coe u := u.val
+
 @[simp] theorem coe_apply (u : PlanarKPEnergy) (z : E₂) : u z = u.val z := by rfl
 
 /-- The inclusion `PlanarKPEnergy.toLp` into `Lp F₃ 2 volume` is injective. -/
 theorem toLp_injective : Function.Injective PlanarKPEnergy.toLp := fun _ _ h ↦ PlanarKPEnergy.ext h
 
 instance : Zero PlanarKPEnergy := ⟨⟨0, kpGeneratorSubmodule.zero_mem⟩⟩
+
 instance : Add PlanarKPEnergy := ⟨fun u v ↦ ⟨u.toLp + v.toLp, kpGeneratorSubmodule.add_mem u.2 v.2⟩⟩
+
 instance : Neg PlanarKPEnergy := ⟨fun u ↦ ⟨-u.toLp, kpGeneratorSubmodule.neg_mem u.2⟩⟩
+
 instance : Sub PlanarKPEnergy := ⟨fun u v ↦ ⟨u.toLp - v.toLp, kpGeneratorSubmodule.sub_mem u.2 v.2⟩⟩
+
 instance : SMul ℝ PlanarKPEnergy := ⟨fun c u ↦ ⟨c • u.toLp, kpGeneratorSubmodule.smul_mem c u.2⟩⟩
+
 instance : SMul ℕ PlanarKPEnergy :=
   ⟨fun n u ↦ ⟨n • u.toLp, kpGeneratorSubmodule.toAddSubmonoid.nsmul_mem u.2 n⟩⟩
+
 instance : SMul ℤ PlanarKPEnergy :=
   ⟨fun n u ↦ ⟨n • u.toLp, kpGeneratorSubmodule.toAddSubgroup.zsmul_mem u.2 n⟩⟩
 
 @[simp] theorem toLp_zero : (0 : PlanarKPEnergy).toLp = 0 := by rfl
+
 @[simp] theorem toLp_add (u v : PlanarKPEnergy) : (u + v).toLp = u.toLp + v.toLp := by rfl
+
 @[simp] theorem toLp_neg (u : PlanarKPEnergy) : (-u).toLp = -u.toLp := by rfl
+
 @[simp] theorem toLp_sub (u v : PlanarKPEnergy) : (u - v).toLp = u.toLp - v.toLp := by rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : PlanarKPEnergy) : (c • u).toLp = c • u.toLp := by rfl
+
 @[simp] theorem val_zero : (0 : PlanarKPEnergy).val = 0 := map_zero (projCLM 0)
+
 @[simp] theorem val_add (u v : PlanarKPEnergy) : (u + v).val = u.val + v.val := map_add _ _ _
+
 @[simp] theorem val_neg (u : PlanarKPEnergy) : (-u).val = -u.val := map_neg (projCLM 0) _
+
 @[simp] theorem val_sub (u v : PlanarKPEnergy) : (u - v).val = u.val - v.val := map_sub _ _ _
+
 @[simp] theorem val_smul (c : ℝ) (u : PlanarKPEnergy) : (c • u).val = c • u.val := map_smul _ c _
+
 @[simp] theorem dx_zero : (0 : PlanarKPEnergy).dx = 0 := map_zero (projCLM 1)
+
 @[simp] theorem dx_add (u v : PlanarKPEnergy) : (u + v).dx = u.dx + v.dx := map_add (projCLM 1) _ _
+
 @[simp] theorem dx_neg (u : PlanarKPEnergy) : (-u).dx = -u.dx := map_neg (projCLM 1) _
+
 @[simp] theorem dx_sub (u v : PlanarKPEnergy) : (u - v).dx = u.dx - v.dx := map_sub (projCLM 1) _ _
+
 @[simp] theorem dx_smul (c : ℝ) (u : PlanarKPEnergy) : (c • u).dx = c • u.dx := map_smul _ c _
+
 @[simp] theorem antiderivDy_zero : (0 : PlanarKPEnergy).antiderivDy = 0 := map_zero (projCLM 2)
+
 @[simp] theorem antiderivDy_add (u v : PlanarKPEnergy) :
     (u + v).antiderivDy = u.antiderivDy + v.antiderivDy := map_add (projCLM 2) _ _
+
 @[simp] theorem antiderivDy_neg (u : PlanarKPEnergy) :
     (-u).antiderivDy = -u.antiderivDy := map_neg (projCLM 2) _
+
 @[simp] theorem antiderivDy_sub (u v : PlanarKPEnergy) :
     (u - v).antiderivDy = u.antiderivDy - v.antiderivDy := map_sub (projCLM 2) _ _
+
 @[simp] theorem antiderivDy_smul (c : ℝ) (u : PlanarKPEnergy) :
     (c • u).antiderivDy = c • u.antiderivDy := map_smul (projCLM 2) c _
 
@@ -215,6 +250,7 @@ instance instInnerProductSpace : InnerProductSpace ℝ PlanarKPEnergy :=
   fast_instance% InnerProductSpace.ofCore innerCore.toCore
 
 @[simp] theorem inner_toLp (u v : PlanarKPEnergy) : ⟪u.toLp, v.toLp⟫_ℝ = ⟪u, v⟫_ℝ := by rfl
+
 @[simp] theorem norm_toLp (u : PlanarKPEnergy) : ‖u.toLp‖ = ‖u‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
     ← real_inner_self_eq_norm_sq, inner_toLp]
@@ -258,15 +294,20 @@ theorem norm_antiderivDy_le (u : PlanarKPEnergy) : ‖u.antiderivDy‖ ≤ ‖u�
 /-- Continuous linear map extracting `u.val`. -/
 def valCLM : PlanarKPEnergy →L[ℝ] Lp ℝ 2 (volume : Measure E₂) := LinearMap.mkContinuous
   { toFun := val, map_add' := val_add, map_smul' := val_smul } 1 (by simpa using norm_val_le)
+
 @[simp] theorem valCLM_apply (u : PlanarKPEnergy) : valCLM u = u.val := by rfl
+
 /-- Continuous linear map extracting `u.dx`. -/
 def dxCLM : PlanarKPEnergy →L[ℝ] Lp ℝ 2 (volume : Measure E₂) := LinearMap.mkContinuous
   { toFun := dx, map_add' := dx_add, map_smul' := dx_smul } 1 (by simpa using norm_dx_le)
+
 @[simp] theorem dxCLM_apply (u : PlanarKPEnergy) : dxCLM u = u.dx := by rfl
+
 /-- Continuous linear map extracting `u.antiderivDy`. -/
 def antiderivDyCLM : PlanarKPEnergy →L[ℝ] Lp ℝ 2 (volume : Measure E₂) := LinearMap.mkContinuous
   { toFun := antiderivDy, map_add' := antiderivDy_add, map_smul' := antiderivDy_smul } 1
   (by simpa using norm_antiderivDy_le)
+
 @[simp] theorem antiderivDyCLM_apply (u : PlanarKPEnergy) :
     antiderivDyCLM u = u.antiderivDy := by rfl
 
@@ -275,8 +316,10 @@ def toClosedSubmoduleEquiv : PlanarKPEnergy ≃ₗᵢ[ℝ] kpGeneratorSubmodule 
   toFun u := ⟨u.toLp, u.mem_kpGeneratorSubmodule⟩; invFun u := ⟨u.1, u.2⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
   norm_map' u := norm_toLp u
+
 @[simp] theorem toClosedSubmoduleEquiv_apply (u : PlanarKPEnergy) :
     (toClosedSubmoduleEquiv u : Lp F₃ 2 (volume : Measure E₂)) = u.toLp := by rfl
+
 @[simp] theorem toClosedSubmoduleEquiv_symm_apply (u : kpGeneratorSubmodule) :
     (toClosedSubmoduleEquiv.symm u).toLp = u.1 := by rfl
 
@@ -573,13 +616,18 @@ def ofSchwartzCLM : 𝓢(E₂, ℝ) →L[ℝ] PlanarKPEnergy :=
 def ofSchwartz (g : 𝓢(E₂, ℝ)) : PlanarKPEnergy := ofSchwartzCLM g
 
 @[simp] theorem ofSchwartzCLM_apply (g : 𝓢(E₂, ℝ)) : ofSchwartzCLM g = ofSchwartz g := by rfl
+
 @[simp] theorem ofSchwartz_zero : ofSchwartz (0 : 𝓢(E₂, ℝ)) = 0 := map_zero ofSchwartzCLM
+
 @[simp] theorem ofSchwartz_add (g₁ g₂ : 𝓢(E₂, ℝ)) :
     ofSchwartz (g₁ + g₂) = ofSchwartz g₁ + ofSchwartz g₂ := map_add ofSchwartzCLM g₁ g₂
+
 @[simp] theorem ofSchwartz_neg (g : 𝓢(E₂, ℝ)) :
     ofSchwartz (-g) = -ofSchwartz g := map_neg ofSchwartzCLM g
+
 @[simp] theorem ofSchwartz_sub (g₁ g₂ : 𝓢(E₂, ℝ)) :
     ofSchwartz (g₁ - g₂) = ofSchwartz g₁ - ofSchwartz g₂ := map_sub ofSchwartzCLM g₁ g₂
+
 @[simp] theorem ofSchwartz_smul (c : ℝ) (g : 𝓢(E₂, ℝ)) :
     ofSchwartz (c • g) = c • ofSchwartz g := map_smul ofSchwartzCLM c g
 
@@ -592,9 +640,11 @@ private theorem ofSchwartz_projCLM (g : 𝓢(E₂, ℝ)) (i : Fin 3) (f : 𝓢(E
 
 @[simp] theorem ofSchwartz_val (g : 𝓢(E₂, ℝ)) : (ofSchwartz g).val = (∂_{e₀} g).toLp 2 volume :=
   ofSchwartz_projCLM g 0 (∂_{e₀} g) (fun _ ↦ rfl)
+
 @[simp] theorem ofSchwartz_dx (g : 𝓢(E₂, ℝ)) :
     (ofSchwartz g).dx = (∂_{e₀} (∂_{e₀} g)).toLp 2 volume :=
   ofSchwartz_projCLM g 1 (∂_{e₀} (∂_{e₀} g)) (fun _ ↦ rfl)
+
 @[simp] theorem ofSchwartz_antiderivDy (g : 𝓢(E₂, ℝ)) :
     (ofSchwartz g).antiderivDy = (∂_{e₁} g).toLp 2 volume :=
   ofSchwartz_projCLM g 2 (∂_{e₁} g) (fun _ ↦ rfl)
@@ -632,6 +682,7 @@ end EmbeddingsAndDensity
 section Translation
 
 private abbrev subMp (z : E₂) := measurePreserving_sub_right (volume : Measure E₂) z
+
 private abbrev subCmp (z : E₂) : Lp F₃ 2 (volume : Measure E₂) → Lp F₃ 2 (volume : Measure E₂) :=
   Lp.compMeasurePreserving (fun w ↦ w - z) (subMp z)
 
@@ -720,10 +771,12 @@ theorem norm_translate (z : E₂) (u : PlanarKPEnergy) :
 /-- Spatial translation preserves the `PlanarKPEnergy` inner product. -/
 theorem inner_translate_translate (z : E₂) (u v : PlanarKPEnergy) :
     ⟪translate z u, translate z v⟫_ℝ = ⟪u, v⟫_ℝ := (translate z).inner_map_map u v
+
 @[simp] theorem translate_zero (u : PlanarKPEnergy) : translate 0 u = u := by
   refine toLp_injective ?_; rw [Lp.ext_iff]
   filter_upwards [Lp.coeFn_compMeasurePreserving u.toLp (subMp 0)] with w hw
   rw [translate_toLp]; change subCmp 0 u.toLp w = u.toLp w; simpa using hw
+
 @[simp] theorem translate_symm (z : E₂) : (translate z).symm = translate (-z) :=
   LinearIsometryEquiv.ext fun _ ↦ toLp_injective rfl
 
@@ -790,6 +843,7 @@ theorem weightedInner_symm (W : E₂ → ℝ) (u v : PlanarKPEnergy) :
 
 @[simp] theorem weightedInner_zero_right (W : E₂ → ℝ) (u : PlanarKPEnergy) :
     weightedInner W u 0 = 0 := by rw [weightedInner_symm, weightedInner_zero_left]
+
 @[simp] theorem weightedNormSq_zero (W : E₂ → ℝ) :
     weightedNormSq W 0 = 0 := weightedInner_zero_left W 0
 
@@ -1074,9 +1128,11 @@ instance instNontrivial : Nontrivial PlanarKPEnergy :=
 
 private def planarToProd : E₂ ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans MeasurableEquiv.finTwoArrow
+
 private theorem volume_preserving_planarToProd :
     MeasurePreserving planarToProd (volume : Measure E₂) (volume : Measure (ℝ × ℝ)) :=
   (volume_preserving_finTwoArrow ℝ).comp (PiLp.volume_preserving_ofLp (Fin 2))
+
 private theorem planarToProd_symm_apply (x y : ℝ) :
     planarToProd.symm (x, y) = WithLp.toLp 2 ![x, y] := by ext i; fin_cases i <;> rfl
 

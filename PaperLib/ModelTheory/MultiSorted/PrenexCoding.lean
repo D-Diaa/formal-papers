@@ -460,6 +460,7 @@ private lemma transFormCode_spec {L' : MSLanguage.{0, 0, 0} S} [EffectiveMSLangu
     exact congrArg (Nat.pair 4) (congrArg (Nat.pair (Encodable.encode s)) (ih (d + 1) g' hg'))
 
 private def shiftVar (d i : ℕ) : ℕ := if i < d then i else i + 1
+
 private def shiftFormCode (p : ℕ × ℕ) : ℕ := transFormCode shiftVar id id p
 
 private lemma primrec_shiftFormCode : Primrec shiftFormCode :=

@@ -122,11 +122,14 @@ namespace ILVeltmanFrame
 variable {W : Type*}
 /-- Primary accessibility relation $w \sqsubset u$ of an `ILVeltmanFrame`. -/
 @[expose] def rel (F : ILVeltmanFrame W) (w u : W) : Prop := u ∈ F.relSet w
+
 /-- World-indexed interpretability preorder $u \preceq_w v$ of an `ILVeltmanFrame`. -/
 @[expose] def srel (F : ILVeltmanFrame W) (w u v : W) : Prop := v ∈ F.srelSet w u
+
 /-- The primary relation `rel` of an `ILVeltmanFrame` is transitive. -/
 theorem rel_trans (F : ILVeltmanFrame W) {w u v : W} (h₁ : F.rel w u) (h₂ : F.rel u v) :
     F.rel w v := F.srel_mem_right (F.rel_trans_srel h₁ h₂)
+
 /-- The primary relation `rel` of an `ILVeltmanFrame` is irreflexive. -/
 theorem rel_irrefl (F : ILVeltmanFrame W) (w : W) : ¬ F.rel w w :=
   F.wf_inv.induction (C := fun x ↦ ¬ F.rel x x) w fun x ih hxx ↦ ih x hxx hxx
@@ -158,33 +161,44 @@ lemma satisfies_def (M : ValuedILVeltmanFrame W P) (w : W) (φ : Interpretabilit
 section SatisfiesSimp
 variable (M : ValuedILVeltmanFrame W P) (w : W)
 @[simp, grind =] lemma satisfies_var (p : P) : M.Satisfies w (.var p) ↔ w ∈ M.val p := Iff.rfl
+
 @[simp, grind =] lemma satisfies_bot : M.Satisfies w .bot ↔ False := Iff.rfl
+
 @[simp, grind =] lemma satisfies_imp (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.imp ψ) ↔ (M.Satisfies w φ → M.Satisfies w ψ) := Iff.rfl
+
 @[simp, grind =] lemma satisfies_rhd (φ ψ : InterpretabilityFormula P) : M.Satisfies w (φ.rhd ψ) ↔
     ∀ v, M.rel w v → M.Satisfies v φ → ∃ z, M.srel w v z ∧ M.Satisfies z ψ := Iff.rfl
+
 @[simp, grind =] lemma satisfies_neg (φ : InterpretabilityFormula P) :
     M.Satisfies w φ.neg ↔ ¬ M.Satisfies w φ := Iff.rfl
+
 @[simp, grind =] lemma satisfies_top : M.Satisfies w .top ↔ True := by
   simp [InterpretabilityFormula.top_def]
+
 @[simp, grind =] lemma satisfies_or (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.or ψ) ↔ M.Satisfies w φ ∨ M.Satisfies w ψ := by
   rw [InterpretabilityFormula.or_def, satisfies_imp, satisfies_neg]; tauto
+
 @[simp, grind =] lemma satisfies_and (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.and ψ) ↔ M.Satisfies w φ ∧ M.Satisfies w ψ := by
   rw [InterpretabilityFormula.and_def, satisfies_neg, satisfies_imp, satisfies_neg]; tauto
+
 @[simp, grind =] lemma satisfies_iff (φ ψ : InterpretabilityFormula P) :
     M.Satisfies w (φ.iff ψ) ↔ (M.Satisfies w φ ↔ M.Satisfies w ψ) := by
   rw [InterpretabilityFormula.iff_def, satisfies_and, satisfies_imp, satisfies_imp]; tauto
+
 @[simp, grind =] lemma satisfies_box (φ : InterpretabilityFormula P) :
     M.Satisfies w φ.box ↔ ∀ v, M.rel w v → M.Satisfies v φ := by
   rw [InterpretabilityFormula.box_def, satisfies_rhd]
   exact ⟨fun h v hwv ↦ by by_contra hnv; exact (h v hwv hnv).choose_spec.2,
     fun h v hwv hnv ↦ False.elim (hnv (h v hwv))⟩
+
 @[simp, grind =] lemma satisfies_diamond (φ : InterpretabilityFormula P) :
     M.Satisfies w φ.diamond ↔ ∃ v, M.rel w v ∧ M.Satisfies v φ := by
   rw [InterpretabilityFormula.diamond_def, satisfies_neg, satisfies_box]
   simp only [satisfies_neg, not_forall, Classical.not_not, exists_prop]
+
 @[simp, grind =] lemma satisfies_boxIter (n : ℕ) (φ : InterpretabilityFormula P) :
     M.Satisfies w (InterpretabilityFormula.boxIter n φ) ↔
       ∀ v, KripkeFrame.relIter M.rel n w v → M.Satisfies v φ := by
@@ -194,12 +208,15 @@ variable (M : ValuedILVeltmanFrame W P) (w : W)
     simp only [InterpretabilityFormula.boxIter_succ, satisfies_box, ih,
       KripkeFrame.relIter_succ, forall_exists_index, and_imp]
     exact ⟨fun h v u hwu huv ↦ h u hwu v huv, fun h u hwu v huv ↦ h v u hwu huv⟩
+
 @[simp, grind =] lemma satisfies_boxdot (φ : InterpretabilityFormula P) :
     M.Satisfies w φ.boxdot ↔ M.Satisfies w φ ∧ ∀ v, M.rel w v → M.Satisfies v φ := by
   rw [InterpretabilityFormula.boxdot_def, satisfies_and, satisfies_box]
+
 @[simp, grind =] lemma satisfies_conjList (l : List (InterpretabilityFormula P)) :
     M.Satisfies w (InterpretabilityFormula.conjList l) ↔ ∀ φ ∈ l, M.Satisfies w φ := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 @[simp, grind =] lemma satisfies_disjList (l : List (InterpretabilityFormula P)) :
     M.Satisfies w (InterpretabilityFormula.disjList l) ↔ ∃ φ ∈ l, M.Satisfies w φ := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
@@ -215,8 +232,10 @@ end SatisfiesSimp
 /-- Validity $M \models \varphi$: `φ` holds at every world of `M`. -/
 @[expose] def Valid (M : ValuedILVeltmanFrame W P) (φ : InterpretabilityFormula P) : Prop :=
   ∀ w : W, M.Satisfies w φ
+
 lemma valid_def (M : ValuedILVeltmanFrame W P) (φ : InterpretabilityFormula P) :
     M.Valid φ = ∀ w : W, M.Satisfies w φ := rfl
+
 lemma valid_iff {M : ValuedILVeltmanFrame W P} {φ : InterpretabilityFormula P} :
     M.Valid φ ↔ ∀ w : W, M.Satisfies w φ := Iff.rfl
 
@@ -234,6 +253,7 @@ end ValuedILVeltmanFrame
   wf_inv := F.wf_inv; srel_mem_left := F.srel_mem_left
   srel_mem_right := F.srel_mem_right; srel_refl := F.srel_refl
   srel_trans := F.srel_trans; rel_trans_srel := F.rel_trans_srel
+
 lemma toILVeltmanFrame_def {W : Type*} (F : VeltmanFrame W) :
     toILVeltmanFrame F = ⟨fun w ↦ {u | F.rel w u}, fun w u ↦ {v | F.srel w u v},
       F.wf_inv, F.srel_mem_left, F.srel_mem_right, F.srel_refl, F.srel_trans,
@@ -243,6 +263,7 @@ lemma toILVeltmanFrame_def {W : Type*} (F : VeltmanFrame W) :
 @[expose] def toValuedILVeltmanFrame {W P : Type*} (M : ValuedVeltmanFrame W P) :
     ValuedILVeltmanFrame W P where
   toILVeltmanFrame := toILVeltmanFrame M.toVeltmanFrame; nonempty := M.nonempty; val := M.val
+
 lemma toValuedILVeltmanFrame_def {W P : Type*} (M : ValuedVeltmanFrame W P) :
     toValuedILVeltmanFrame M =
       { toILVeltmanFrame := toILVeltmanFrame M.toVeltmanFrame,
@@ -303,8 +324,10 @@ variable {P : Type*}
 private lemma il_taut {φ : InterpretabilityFormula P}
     (h : ∀ vVar vRhd, propEval vVar vRhd φ = true) : IsTautology φ :=
   (isTautology_iff_forall_propEval φ).mpr h
+
 private lemma il_ax_taut {Γ : Set (InterpretabilityFormula P)} {φ : InterpretabilityFormula P}
     (h : ∀ vVar vRhd, propEval vVar vRhd φ = true) : DerivesIL Γ φ := .ax 0 (.taut (il_taut h))
+
 private lemma il_box_taut {Γ : Set (InterpretabilityFormula P)} {φ : InterpretabilityFormula P}
     (h : ∀ vVar vRhd, propEval vVar vRhd φ = true) : DerivesIL Γ φ.box := .ax 1 (.taut (il_taut h))
 
@@ -572,16 +595,20 @@ private lemma derivesIL_iff_exists_conjList {Γ : Set (InterpretabilityFormula P
 
 /-- $\mathbf{IL}$-consistency: `Γ` does not derive `bot` in `DerivesIL`. -/
 @[expose] def IsConsistentIL (Γ : Set (InterpretabilityFormula P)) : Prop := ¬ DerivesIL Γ .bot
+
 lemma isConsistentIL_def (Γ : Set (InterpretabilityFormula P)) :
     IsConsistentIL Γ = ¬ DerivesIL Γ .bot := rfl
+
 @[simp, grind =] lemma isConsistentIL_iff {Γ : Set (InterpretabilityFormula P)} :
     IsConsistentIL Γ ↔ ¬ DerivesIL Γ .bot := Iff.rfl
 
 /-- Maximal $\mathbf{IL}$-consistency. -/
 @[expose] def IsMaximalConsistentIL (M : Set (InterpretabilityFormula P)) : Prop :=
   IsConsistentIL M ∧ ∀ φ : InterpretabilityFormula P, IsConsistentIL (insert φ M) → φ ∈ M
+
 lemma isMaximalConsistentIL_def (M : Set (InterpretabilityFormula P)) : IsMaximalConsistentIL M =
     (IsConsistentIL M ∧ ∀ φ : InterpretabilityFormula P, IsConsistentIL (insert φ M) → φ ∈ M) := rfl
+
 @[grind =] lemma isMaximalConsistentIL_iff {M : Set (InterpretabilityFormula P)} :
     IsMaximalConsistentIL M ↔
       IsConsistentIL M ∧ ∀ φ : InterpretabilityFormula P, IsConsistentIL (insert φ M) → φ ∈ M :=
@@ -605,9 +632,11 @@ theorem exists_isMaximalConsistentIL_superset {Γ : Set (InterpretabilityFormula
 private lemma IsMaximalConsistentIL.mem_of_derivesIL {M : Set (InterpretabilityFormula P)}
     (hM : IsMaximalConsistentIL M) {φ : InterpretabilityFormula P} (h : DerivesIL M φ) : φ ∈ M :=
   hM.2 φ fun hbot ↦ hM.1 (.mp ((derivesIL_imp_iff M φ .bot).mpr hbot) h)
+
 private lemma IsMaximalConsistentIL.theorem_mem {M : Set (InterpretabilityFormula P)}
     (hM : IsMaximalConsistentIL M) {φ : InterpretabilityFormula P} (h : DerivesIL ∅ φ) : φ ∈ M :=
   hM.mem_of_derivesIL (h.mono (Set.empty_subset M))
+
 private lemma IsMaximalConsistentIL.isMaximalConsistentCL {M : Set (InterpretabilityFormula P)}
     (hM : IsMaximalConsistentIL M) : IsMaximalConsistentCL M := by
   have hthms : {ψ : InterpretabilityFormula P | DerivesIL ∅ ψ} ⊆ M := fun _ h ↦ hM.theorem_mem h
@@ -621,6 +650,7 @@ private lemma propEval_conjList_il (vV : P → Bool)
     (l : List (InterpretabilityFormula P)) :
     propEval vV vR (conjList l) = l.all (propEval vV vR) := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 private lemma propEval_disjList_il (vV : P → Bool)
     (vR : InterpretabilityFormula P → InterpretabilityFormula P → Bool)
     (l : List (InterpretabilityFormula P)) :
@@ -752,6 +782,7 @@ private lemma derivesIL_iff_trans {Γ : Set (InterpretabilityFormula P)}
     {φ ψ χ : InterpretabilityFormula P}
     (h₁ : DerivesIL Γ (φ.iff ψ)) (h₂ : DerivesIL Γ (ψ.iff χ)) : DerivesIL Γ (φ.iff χ) :=
   .mp (.mp (il_ax_taut fun _ _ ↦ by simp [propEval_imp, propEval_iff]; grind) h₁) h₂
+
 private lemma derivesIL_imp_congr {Γ : Set (InterpretabilityFormula P)}
     {α₁ α₂ β₁ β₂ : InterpretabilityFormula P}
     (hα : DerivesIL Γ (α₁.iff α₂)) (hβ : DerivesIL Γ (β₁.iff β₂)) :
@@ -800,24 +831,31 @@ variable {M : Set (Set (InterpretabilityFormula P))} {T : Type*}
 
 private def stepRelIL (w u : {w // w ∈ M}) : Prop :=
   (∀ ψ : InterpretabilityFormula P, ψ.box ∈ w.1 → ψ ∈ u.1 ∧ ψ.box ∈ u.1) ∧ rk u < rk w
+
 private def tagOkIL (a w : {w // w ∈ M}) : Option T → Prop
   | none => True | some c => stepRelIL rk a w ∧ critRel a.1 w.1 (form c)
+
 private lemma tagOkIL_step (hM : ∀ w : {w // w ∈ M}, IsMaximalConsistentIL w.1)
     {a x u : {w // w ∈ M}} {c : T} (hx : tagOkIL form rk a x (some c)) (hxu : stepRelIL rk x u) :
     tagOkIL form rk a u (some c) :=
   ⟨⟨fun ψ hψ ↦ hxu.1 ψ (hx.1.1 ψ hψ).2, Nat.lt_trans hxu.2 hx.1.2⟩,
     critRel_stepRel_trans_il (hM a) (hM x) hx.2 hxu.1⟩
+
 private abbrev TaggedWorldIL :=
   { p : {w // w ∈ M} × ({w // w ∈ M} → Option T) // ∀ a, tagOkIL form rk a p.1 (p.2 a) }
+
 private lemma taggedWorldIL_self_none (x : TaggedWorldIL form rk) : x.1.2 x.1.1 = none := by
   have hok := x.2 x.1.1
   cases h : x.1.2 x.1.1 with
   | none => rfl | some _ => rw [h] at hok; exact absurd hok.1.2 (Nat.lt_irrefl _)
+
 private def taggedRelIL (x y : TaggedWorldIL form rk) : Prop :=
   stepRelIL rk x.1.1 y.1.1 ∧ ∀ a c, x.1.2 a = some c → y.1.2 a = some c
+
 private def taggedSrelIL (x y z : TaggedWorldIL form rk) : Prop :=
   taggedRelIL form rk x y ∧ taggedRelIL form rk x z ∧ ∀ c, y.1.2 x.1.1 = some c →
     z.1.2 x.1.1 = some c
+
 private def taggedILVeltmanModel (w₀ : {w // w ∈ M}) :
     ValuedILVeltmanFrame (TaggedWorldIL form rk) P where
   relSet x := {y | taggedRelIL form rk x y}
@@ -1119,24 +1157,32 @@ theorem complete_IL_finite_veltman {P : Type u} {φ : InterpretabilityFormula P}
 /-- Montagna's axiom schema $\mathrm{M}(\alpha, \beta, \gamma)$. -/
 @[expose] def montagnaFormula (α β γ : InterpretabilityFormula P) : InterpretabilityFormula P :=
   (α.rhd β).imp (((γ.box).and α).rhd ((γ.box).and β))
+
 lemma montagnaFormula_def (α β γ : InterpretabilityFormula P) :
     montagnaFormula α β γ = (α.rhd β).imp (((γ.box).and α).rhd ((γ.box).and β)) := rfl
 
 /-- Montagna's propositional schema on variables `p₀, p₁, p₂`. -/
 @[expose] def montagnaSchema (p₀ p₁ p₂ : P) : InterpretabilityFormula P :=
   montagnaFormula (.var p₀) (.var p₁) (.var p₂)
+
 lemma montagnaSchema_def (p₀ p₁ p₂ : P) :
     montagnaSchema p₀ p₁ p₂ = ((var p₀).rhd (.var p₁)).imp
       ((((var p₂).box).and (.var p₀)).rhd (((var p₂).box).and (.var p₁))) := rfl
 
 private def montagnaRel (w u : Fin 4) : Prop := (w.1 = 0 ∧ u.1 ≠ 0) ∨ (w.1 = 2 ∧ u.1 = 3)
+
 private def montagnaSrel (w u v : Fin 4) : Prop :=
   montagnaRel w u ∧ montagnaRel w v ∧
     (u = v ∨ montagnaRel u v ∨ (w.1 = 0 ∧ u.1 = 1 ∧ (v.1 = 2 ∨ v.1 = 3)))
+
 private lemma mRel_01 : montagnaRel 0 1 := by simp [montagnaRel]
+
 private lemma mRel_23 : montagnaRel 2 3 := by simp [montagnaRel]
+
 private lemma mSrel_012 : montagnaSrel 0 1 2 := by simp [montagnaSrel, montagnaRel]
+
 private lemma mRel_1 {u : Fin 4} : ¬ montagnaRel 1 u := by simp [montagnaRel]
+
 private lemma mRel_3 {u : Fin 4} : ¬ montagnaRel 3 u := by simp [montagnaRel]
 
 private def montagnaILFrame : ILVeltmanFrame (Fin 4) where

@@ -144,11 +144,14 @@ theorem tensorPowerTmul_def {n : ℕ} (v : V) (t : TensorPower K L V n) :
 @[simp] theorem tensorPowerSuccEquiv_tmul {n : ℕ} (v : V) (t : TensorPower K L V n) :
     tensorPowerSuccEquiv K L V n (tensorPowerTmul v t) = v ⊗ₜ[K] t := by
   simp [tensorPowerTmul_def]
+
 @[simp] theorem tensorPowerSuccEquiv_symm_tmul {n : ℕ} (v : V) (t : TensorPower K L V n) :
     (tensorPowerSuccEquiv K L V n).symm (v ⊗ₜ[K] t) = tensorPowerTmul v t :=
   (tensorPowerTmul_def v t).symm
+
 @[simp] theorem lie_tensorPower_zero (x : L) (t : TensorPower K L V 0) : ⁅x, t⁆ = 0 :=
   IsTrivial.trivial x t
+
 @[simp] theorem lie_tensorPowerTmul (x : L) {n : ℕ} (v : V) (t : TensorPower K L V n) :
     ⁅x, tensorPowerTmul v t⁆ = tensorPowerTmul ⁅x, v⁆ t + tensorPowerTmul v ⁅x, t⁆ := by
   rw [tensorPowerTmul_def, tensorPowerTmul_def, tensorPowerTmul_def]
@@ -156,6 +159,7 @@ theorem tensorPowerTmul_def {n : ℕ} (v : V) (t : TensorPower K L V n) :
   rw [map_add, LieModuleEquiv.apply_symm_apply, LieModuleEquiv.apply_symm_apply,
     ← LieModuleEquiv.coe_coe, LieModuleHom.map_lie, LieModuleEquiv.coe_coe,
     LieModuleEquiv.apply_symm_apply, TensorProduct.LieModule.lie_tmul_right]
+
 /-- Finite generation passes to all tensor powers `LieModule.TensorPower K L V n`. -/
 instance instModuleFiniteTensorPower [Module.Finite K V] (n : ℕ) :
     Module.Finite K (TensorPower K L V n) := by
@@ -164,6 +168,7 @@ instance instModuleFiniteTensorPower [Module.Finite K V] (n : ℕ) :
   | succ n ih =>
     let _ := ih
     exact Module.Finite.equiv (tensorPowerSuccEquiv K L V n).toLinearEquiv.symm
+
 /-- `TensorPower K L V 0` is always finitely generated over `K`. -/
 instance instModuleFiniteTensorPowerZero : Module.Finite K (TensorPower K L V 0) :=
   Module.Finite.equiv (tensorPowerZeroLinearEquiv K L V).symm
@@ -174,6 +179,7 @@ variable {K : Type u} {L : Type v} {V : Type w} [Field K] [LieRing L] [LieAlgebr
 /-- `TensorPower K L V 0` has rank `1` over a field `K`. -/
 @[simp] theorem finrank_tensorPower_zero : Module.finrank K (TensorPower K L V 0) = 1 := by
   rw [(tensorPowerZeroLinearEquiv K L V).finrank_eq, Module.finrank_self]
+
 /-- The dimension of `TensorPower K L V n` over a field `K` is `(finrank K V) ^ n`. -/
 @[simp] theorem finrank_tensorPower [FiniteDimensional K V] (n : ℕ) :
     Module.finrank K (TensorPower K L V n) = Module.finrank K V ^ n := by
@@ -235,29 +241,38 @@ private theorem linearWeights_of_isTrivial {L' M : Type*} [LieRing L'] [LieAlgeb
 /-- Private type synonym isolating a restricted `H`-action so `TensorProduct` carries a unique
 `LieModule K H` instance. -/
 private def RestrictLie (_H : LieSubalgebra K L) (M : Type*) : Type _ := M
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M] :
     AddCommGroup (RestrictLie H M) := inferInstanceAs (AddCommGroup M)
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M] [Module K M] :
     Module K (RestrictLie H M) := inferInstanceAs (Module K M)
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M]
     [LieRingModule L M] : LieRingModule H (RestrictLie H M) := inferInstanceAs (LieRingModule H M)
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M] [Module K M]
     [LieRingModule L M] [LieModule K L M] : LieModule K H (RestrictLie H M) :=
   inferInstanceAs (LieModule K H M)
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M] [Module K M]
     [FiniteDimensional K M] : FiniteDimensional K (RestrictLie H M) :=
   inferInstanceAs (FiniteDimensional K M)
+
 private noncomputable def restrictLieEquiv (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M]
     [Module K M] [LieRingModule L M] : RestrictLie H M ≃ₗ⁅K,H⁆ M :=
   { LinearEquiv.refl K M with map_lie' := fun {_ _} ↦ rfl }
+
 private instance (H : LieSubalgebra K L) (M : Type*) [AddCommGroup M] [Module K M]
     [LieRingModule L M] [LieModule K L M] [IsTriangularizable K H M] :
     IsTriangularizable K H (RestrictLie H M) :=
   isTriangularizable_of_lieModuleEquiv (restrictLieEquiv H M)
+
 private instance (H : LieSubalgebra K L) [LieRing.IsNilpotent H] (M : Type*) [AddCommGroup M]
     [Module K M] [LieRingModule L M] [LieModule K L M] [LinearWeights K H M] :
     LinearWeights K H (RestrictLie H M) :=
   linearWeights_of_lieModuleEquiv (restrictLieEquiv H M)
+
 private noncomputable def tensorPowerSuccEquivSubalgebra (H : LieSubalgebra K L) (n : ℕ) :
     TensorPower K L V (n + 1) ≃ₗ⁅K,H⁆ RestrictLie H V ⊗[K] RestrictLie H (TensorPower K L V n) :=
   let e := (tensorPowerSuccEquiv K L V n).toLinearEquiv.trans

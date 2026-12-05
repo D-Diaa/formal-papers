@@ -643,6 +643,7 @@ private lemma bruinierOnoIntFn_smul_gamma0 {D : ℕ} (hD : 0 < D) (T : UpperTriM
 /-! #### Right Coset Permutation on $\Gamma_0(6) \backslash \mathrm{SL}_2(\mathbb{Z})$ -/
 
 private def boCuspMat3 : SL(2, ℤ) := ⟨!![1, 0; 3, 1], by decide⟩
+
 private def boCuspMat2 : SL(2, ℤ) := ⟨!![1, 0; 2, 1], by decide⟩
 
 private lemma boCuspMat3_eq : boCuspMat3 = cuspMat3 :=

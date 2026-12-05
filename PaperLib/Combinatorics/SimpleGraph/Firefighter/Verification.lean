@@ -66,25 +66,33 @@ open Turing.MultiTapeTM.ComputableInPolyTime (id' const fst snd range anyWithInp
 
 private noncomputable def encFinGraph : SimpleGraph.FinGraph ↪ List Bool :=
   ⟨SimpleGraph.encodeFinGraph, SimpleGraph.encodeFinGraph_injective⟩
+
 private noncomputable def encFirefighter : FirefighterInstance ↪ List Bool :=
   ⟨encodeFirefighter, encodeFirefighter_injective⟩
+
 private noncomputable def encDistFirefighter : DistFirefighterInstance ↪ List Bool :=
   ⟨encodeDistFirefighter, encodeDistFirefighter_injective⟩
+
 private noncomputable def encWeightedDistFirefighter :
     WeightedDistFirefighterInstance ↪ List Bool :=
   ⟨encodeWeightedDistFirefighter, encodeWeightedDistFirefighter_injective⟩
+
 private noncomputable def encStepMove (b : ℕ) : StepMoveInstance b ↪ List Bool :=
   ⟨encodeStepMove b, encodeStepMove_injective b⟩
 
 private local instance instHasCslibEncodingFinGraph :
     HasCslibEncoding SimpleGraph.encodeFinGraph encFinGraph := .of_eq fun _ ↦ rfl
+
 private local instance instHasCslibEncodingFirefighter :
     HasCslibEncoding encodeFirefighter encFirefighter := .of_eq fun _ ↦ rfl
+
 private local instance instHasCslibEncodingDistFirefighter :
     HasCslibEncoding encodeDistFirefighter encDistFirefighter := .of_eq fun _ ↦ rfl
+
 private local instance instHasCslibEncodingWeightedDistFirefighter :
     HasCslibEncoding encodeWeightedDistFirefighter encWeightedDistFirefighter :=
   .of_eq fun _ ↦ rfl
+
 private local instance instHasCslibEncodingStepMove (b : ℕ) :
     HasCslibEncoding (encodeStepMove b) (encStepMove b) := .of_eq fun _ ↦ rfl
 
@@ -400,6 +408,7 @@ private lemma encodeStepMove_eq_split (b : ℕ) (I : StepMoveInstance b) :
 private lemma mt_sm_n (b : ℕ) :
     MT (fun I : StepMoveInstance b ↦ I.graph.fst) (encStepMove b) encUnary :=
   tok_eq_mt _ _ (encodeStepMove_eq_tokens b) 0
+
 private lemma mt_sm_prev (b : ℕ) (i : Fin b) :
     MT (fun I : StepMoveInstance b ↦ (I.prevPos i).val) (encStepMove b) encUnary :=
   tok_eq_mt _ _ (encodeStepMove_eq_tokens b) (2 + i.val)
@@ -411,6 +420,7 @@ private lemma mt_sm_prev (b : ℕ) (i : Fin b) :
         List.length_finRange]; omega),
       List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; omega)]
     simp
+
 private lemma mt_sm_next (b : ℕ) (i : Fin b) :
     MT (fun I : StepMoveInstance b ↦ (I.nextPos i).val) (encStepMove b) encUnary :=
   tok_eq_mt _ _ (encodeStepMove_eq_tokens b) (2 + b + i.val)
@@ -424,6 +434,7 @@ private lemma mt_sm_next (b : ℕ) (i : Fin b) :
     congr 2; ext
     simp only [Fin.val_cast, List.length_append, List.length_cons, List.length_nil, List.length_map,
       List.length_finRange]; omega
+
 private lemma mt_sm_pr (b : ℕ) :
     MT (fun I : StepMoveInstance b ↦ I.pathRestricted) (encStepMove b) encBool := by
   have hraw := raw_bits_mt (encStepMove b); have hn := mt_sm_n b

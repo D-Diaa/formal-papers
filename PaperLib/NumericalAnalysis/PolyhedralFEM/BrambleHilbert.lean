@@ -436,11 +436,12 @@ private lemma cellL2Proj_h1_trace_of_poly_bounds {d : ℕ} [NeZero d]
   exact ⟨hh1_bound.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hB_nn), htr.trans htr1⟩
 
 /-- **Integer-order polyhedral Bramble--Hilbert error bound** (`1 ≤ r ≤ m + 1`):
-for every conforming polyhedral mesh `M`, cell `K` containing `Metric.ball xK (ρ * M.cellDiam K)`
-(`ρ > 0`), face `e ∈ M.cellFaces K`, and `u ∈ C^r(ℝ^d)`, the cellwise `L^2(K)` polynomial
-projection `Q_{m,K} u = M.cellL2Proj m K u` satisfies the `L^2(K)` and `H^1(K)` seminorm error
-estimate at rate `h_K^{2r}` and the face `L^2(e)` trace error estimate at rate `h_K^{2r - 1}`,
-with a constant `C_int > 0` depending only on `(d, ρ, m, r)`. -/
+for a conforming polyhedral mesh `M` and `ρ > 0`, there exists a constant `C_int > 0`
+(uniform over cells `K`, ball centers `xK`, faces `e`, and functions `u`) such that for every
+cell `K` containing `Metric.ball xK (ρ * M.cellDiam K)`, face `e ∈ M.cellFaces K`, and
+`u ∈ C^r(ℝ^d)`, the cellwise `L^2(K)` polynomial projection `Q_{m,K} u = M.cellL2Proj m K u`
+satisfies the `L^2(K)` and `H^1(K)` seminorm error estimate at rate `h_K^{2r}` and the face
+`L^2(e)` trace error estimate at rate `h_K^{2r - 1}`. -/
 theorem exists_cellL2Proj_integer_bound {d : ℕ} [NeZero d]
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (M : PolyhedralMesh d Ω)
     {ρ : ℝ} (hρ : 0 < ρ) (m r : ℕ) (hr_lo : 1 ≤ r) (hr_hi : r ≤ m + 1) :
@@ -1230,12 +1231,13 @@ private lemma exists_fderiv_ballAvgTaylorPoly_pos_frac_l2_le
     _ = (3 * C') * hK ^ (2 * ((r₀ : ℝ) + σ)) *
           sobolevSeminormSq ((r₀ : ℝ) + σ) (M.cell K) u := by rw [hpow_eq]
 
-/-- **Three-dimensional fractional-order polyhedral Bramble--Hilbert approximation**: for `d = 3`,
-`ρ > 0`, `m ∈ ℕ`, and `1 / 2 < t ≤ m + 1` with `r₀ = ⌊t⌋₊` and `σ = t - r₀ ∈ [0, 1)`, there exists
-`C_real > 0` depending only on `(ρ, m, t)` such that for every conforming polyhedral mesh `M`, cell
-`K` containing `Metric.ball xK (ρ * M.cellDiam K)`, face `e ∈ M.cellFaces K`, and
-`u ∈ C^{r₀ + 1}(ℝ^3)`, the cellwise `L^2(K)` projection `Q_{m,K} u` satisfies the combined cell and
-face error estimate at rate `h_K^{2t}` in terms of `sobolevSeminormSq t (M.cell K) u`. -/
+/-- **Three-dimensional fractional-order polyhedral Bramble--Hilbert approximation**: for a
+conforming polyhedral mesh `M` in `d = 3`, `ρ > 0`, `m ∈ ℕ`, and `1 / 2 < t ≤ m + 1` with
+`r₀ = ⌊t⌋₊`, there exists a constant `C_real > 0` (uniform over cells `K`, ball centers `xK`,
+faces `e`, and functions `u`) such that for every cell `K` containing
+`Metric.ball xK (ρ * M.cellDiam K)`, face `e ∈ M.cellFaces K`, and `u ∈ C^{r₀ + 1}(ℝ^3)`, the
+cellwise `L^2(K)` projection `Q_{m,K} u` satisfies the combined cell and face error estimate at
+rate `h_K^{2t}` in terms of `sobolevSeminormSq t (M.cell K) u`. -/
 theorem exists_cellL2Proj_fractional_bound
     {Ω : Set (EuclideanSpace ℝ (Fin 3))} (M : PolyhedralMesh 3 Ω)
     {ρ : ℝ} (hρ : 0 < ρ) (m : ℕ) {t : ℝ} (ht0 : 1 / 2 < t) (ht1 : t ≤ (m : ℝ) + 1) :

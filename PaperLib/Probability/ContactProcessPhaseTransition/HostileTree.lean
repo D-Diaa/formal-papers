@@ -63,6 +63,7 @@ theorem streamPartialSum_eq_sum (n : ℕ) (w : ℕ → ℝ) :
   | succ n ih => simp [ih, Finset.sum_range_succ]
 
 private def stNN (k : ℕ) (w : ℕ → ℝ) : ℝ≥0 := Real.toNNReal (w k)
+
 private theorem meas_stNN (k : ℕ) : Measurable (stNN k) := (measurable_pi_apply k).real_toNNReal
 
 private theorem iIndep_stNN : iIndepFun stNN poissonStreamMeasure := by
@@ -99,6 +100,7 @@ private theorem ae_pos_psm : ∀ᵐ w ∂poissonStreamMeasure, ∀ k : ℕ, 0 < 
   rw [poissonStreamMeasure_def, Measure.infinitePi_map_eval]; exact ae_pos_expMeasure 1
 
 private def stShift (t : ℝ≥0) (w : ℕ → ℝ) (n : ℕ) : ℝ := (renewalRestart stNN t n w : ℝ)
+
 private def stTrunc (t : ℝ≥0) (w : ℕ → ℝ) (n : ℕ) : ℝ :=
   if n < renewalCountNat stNN t w then max (w n) 0 else (t : ℝ) + 1
 
@@ -603,16 +605,21 @@ variable {V W : Type*}
 
 /-- Additive weighted observable $\sum_{x \in \xi} w(x)$ on finite configurations `Finset W`. -/
 def contactAdditiveWeight (w : W → ℝ) (ξ : Finset W) : ℝ := ∑ x ∈ ξ, w x
+
 /-- Definitional expansion of `contactAdditiveWeight`. -/
 theorem contactAdditiveWeight_def (w : W → ℝ) (ξ : Finset W) :
     contactAdditiveWeight w ξ = ∑ x ∈ ξ, w x := rfl
+
 @[simp, grind =] theorem contactAdditiveWeight_empty (w : W → ℝ) :
     contactAdditiveWeight w ∅ = 0 := by simp [contactAdditiveWeight]
+
 @[simp, grind =] theorem contactAdditiveWeight_singleton (w : W → ℝ) (x : W) :
     contactAdditiveWeight w {x} = w x := by simp [contactAdditiveWeight]
+
 /-- Nonnegativity of `contactAdditiveWeight` for nonnegative weights. -/
 theorem contactAdditiveWeight_nonneg {w : W → ℝ} (hw : ∀ x, 0 ≤ w x) (ξ : Finset W) :
     0 ≤ contactAdditiveWeight w ξ := Finset.sum_nonneg fun x _ ↦ hw x
+
 /-- Inclusion monotonicity of `contactAdditiveWeight` for nonnegative weights. -/
 theorem contactAdditiveWeight_mono {w : W → ℝ} (hw : ∀ x, 0 ≤ w x) :
     Monotone (contactAdditiveWeight w) := fun _ _ h ↦
@@ -689,14 +696,18 @@ theorem contactGenerator_contactAdditiveWeight_le [Fintype W] (H : SimpleGraph W
 /-- Distance-weighted additive observable $\sum_{x \in \xi} \theta^{d_G(f(x), y)}$. -/
 def weightedDistObs (G : SimpleGraph V) (y : V) (θ : ℝ) (f : W → V) (ξ : Finset W) : ℝ :=
   contactAdditiveWeight (fun x ↦ θ ^ G.dist (f x) y) ξ
+
 /-- Definitional expansion of `weightedDistObs`. -/
 theorem weightedDistObs_def (G : SimpleGraph V) (y : V) (θ : ℝ) (f : W → V) (ξ : Finset W) :
     weightedDistObs G y θ f ξ = contactAdditiveWeight (fun x ↦ θ ^ G.dist (f x) y) ξ := rfl
+
 @[simp, grind =] theorem weightedDistObs_empty (G : SimpleGraph V) (y : V) (θ : ℝ) (f : W → V) :
     weightedDistObs G y θ f ∅ = 0 := contactAdditiveWeight_empty _
+
 @[simp, grind =] theorem weightedDistObs_singleton (G : SimpleGraph V) (y : V) (θ : ℝ) (f : W → V)
     (x : W) : weightedDistObs G y θ f {x} = θ ^ G.dist (f x) y :=
   contactAdditiveWeight_singleton _ x
+
 /-- Nonnegativity of `weightedDistObs` for `0 ≤ θ`. -/
 theorem weightedDistObs_nonneg (G : SimpleGraph V) (y : V) {θ : ℝ} (hθ : 0 ≤ θ) (f : W → V)
     (ξ : Finset W) : 0 ≤ weightedDistObs G y θ f ξ :=
@@ -704,13 +715,16 @@ theorem weightedDistObs_nonneg (G : SimpleGraph V) (y : V) {θ : ℝ} (hθ : 0 �
 
 /-- Graph distance from `x` to a target set `S ⊆ V`, defined as `(⨅ s ∈ S, G.edist x s).toNat`. -/
 def graphDistToSet (G : SimpleGraph V) (S : Set V) (x : V) : ℕ := (⨅ s ∈ S, G.edist x s).toNat
+
 /-- Definitional expansion of `graphDistToSet`. -/
 theorem graphDistToSet_def (G : SimpleGraph V) (S : Set V) (x : V) :
     graphDistToSet G S x = (⨅ s ∈ S, G.edist x s).toNat := rfl
+
 @[simp] theorem graphDistToSet_of_mem (G : SimpleGraph V) {S : Set V} {x : V} (hx : x ∈ S) :
     graphDistToSet G S x = 0 := by
   rw [graphDistToSet_def, le_zero_iff.mp ((biInf_le (fun s ↦ G.edist x s) hx).trans (by simp)),
     ENat.toNat_zero]
+
 @[simp] theorem graphDistToSet_singleton (G : SimpleGraph V) (y x : V) :
     graphDistToSet G {y} x = G.dist x y := by simp [graphDistToSet_def, SimpleGraph.dist]
 
@@ -720,20 +734,24 @@ exponential shell functional for trees. -/
 def normTreeShellWeightObs (G : SimpleGraph V) (S : Set V) (θ : ℝ) (f : W → V)
     (ξ : Finset W) : ℝ := by
   classical exact ∑ x ∈ ξ, if f x ∈ S then 0 else θ ^ (graphDistToSet G S (f x) - 1)
+
 /-- Definitional expansion of `normTreeShellWeightObs` under decidable membership in `S`. -/
 theorem normTreeShellWeightObs_def (G : SimpleGraph V) (S : Set V) [DecidablePred (· ∈ S)]
     (θ : ℝ) (f : W → V) (ξ : Finset W) :
     normTreeShellWeightObs G S θ f ξ =
       ∑ x ∈ ξ, if f x ∈ S then 0 else θ ^ (graphDistToSet G S (f x) - 1) := by
   classical exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl
+
 /-- `normTreeShellWeightObs` is an instance of `contactAdditiveWeight`. -/
 theorem normTreeShellWeightObs_eq_contactAdditiveWeight (G : SimpleGraph V) (S : Set V)
     [DecidablePred (· ∈ S)] (θ : ℝ) (f : W → V) (ξ : Finset W) :
     normTreeShellWeightObs G S θ f ξ =
       contactAdditiveWeight (fun x ↦ if f x ∈ S then 0 else θ ^ (graphDistToSet G S (f x) - 1))
         ξ := normTreeShellWeightObs_def G S θ f ξ
+
 @[simp, grind =] theorem normTreeShellWeightObs_empty (G : SimpleGraph V) (S : Set V) (θ : ℝ)
     (f : W → V) : normTreeShellWeightObs G S θ f ∅ = 0 := by classical simp [normTreeShellWeightObs]
+
 /-- Nonnegativity of `normTreeShellWeightObs` for `0 ≤ θ`. -/
 theorem normTreeShellWeightObs_nonneg (G : SimpleGraph V) (S : Set V) {θ : ℝ} (hθ : 0 ≤ θ)
     (f : W → V) (ξ : Finset W) : 0 ≤ normTreeShellWeightObs G S θ f ξ := by
@@ -750,13 +768,16 @@ section HostileTree
 \frac{2\lambda}{1 + \sqrt{1 - 4\delta}}$ solving
 $\lambda \theta^{-1} + (\delta / \lambda)\theta = 1$. -/
 def hostileDecayFactor (lam δ : ℝ) : ℝ := 2 * lam / (1 + Real.sqrt (1 - 4 * δ))
+
 /-- Definitional expansion of `hostileDecayFactor`. -/
 theorem hostileDecayFactor_def (lam δ : ℝ) :
     hostileDecayFactor lam δ = 2 * lam / (1 + Real.sqrt (1 - 4 * δ)) := rfl
+
 /-- Positivity of `hostileDecayFactor lam δ` for `0 < lam`. -/
 theorem hostileDecayFactor_pos {lam : ℝ} (hlam : 0 < lam) (δ : ℝ) :
     0 < hostileDecayFactor lam δ :=
   div_pos (by linarith) (by linarith [Real.sqrt_nonneg (1 - 4 * δ)])
+
 /-- Upper bound `hostileDecayFactor lam δ ≤ 2 * lam` for `0 < lam`. -/
 theorem hostileDecayFactor_le_two_mul {lam : ℝ} (hlam : 0 < lam) (δ : ℝ) :
     hostileDecayFactor lam δ ≤ 2 * lam :=
@@ -822,10 +843,12 @@ nonnegative time `t ≥ 0`. -/
 def hittingEvent {V : Type*} (G : SimpleGraph V) (lam : ℝ) (x y : V) :
     Set (ContactGraphicalSample V) :=
   {ω | ∃ t : ℝ, 0 ≤ t ∧ y ∈ (canonicalHarrisEnv lam ω).infectedSet G lam {x} t}
+
 /-- Definitional expansion of `hittingEvent`. -/
 theorem hittingEvent_def {V : Type*} (G : SimpleGraph V) (lam : ℝ) (x y : V) :
     hittingEvent G lam x y =
       {ω | ∃ t : ℝ, 0 ≤ t ∧ y ∈ (canonicalHarrisEnv lam ω).infectedSet G lam {x} t} := rfl
+
 @[simp, grind =] theorem mem_hittingEvent_iff {V : Type*} {G : SimpleGraph V} {lam : ℝ} {x y : V}
     {ω : ContactGraphicalSample V} :
     ω ∈ hittingEvent G lam x y ↔
@@ -1226,20 +1249,25 @@ def sinkAvoidingGraph {V : Type*} (G : SimpleGraph V) (S : Set V) : SimpleGraph 
   Adj u v := G.Adj u v ∧ u ∉ S ∧ v ∉ S
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h ↦ G.loopless.irrefl _ h.1⟩
+
 /-- Definitional expansion of `sinkAvoidingGraph`. -/
 theorem sinkAvoidingGraph_def {V : Type*} (G : SimpleGraph V) (S : Set V) :
     sinkAvoidingGraph G S =
       ⟨fun u v ↦ G.Adj u v ∧ u ∉ S ∧ v ∉ S,
         ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩, ⟨fun _ h ↦ G.loopless.irrefl _ h.1⟩⟩ := rfl
+
 @[simp, grind =] theorem sinkAvoidingGraph_adj {V : Type*} (G : SimpleGraph V) (S : Set V)
     {u v : V} : (sinkAvoidingGraph G S).Adj u v ↔ G.Adj u v ∧ u ∉ S ∧ v ∉ S := Iff.rfl
+
 /-- Deleting edges incident to `S` yields a subgraph of `G`. -/
 theorem sinkAvoidingGraph_le {V : Type*} (G : SimpleGraph V) (S : Set V) :
     sinkAvoidingGraph G S ≤ G := fun _ _ h ↦ h.1
+
 /-- `sinkAvoidingGraph G` is antitone in the sink set `S`. -/
 theorem sinkAvoidingGraph_anti {V : Type*} (G : SimpleGraph V) {S T : Set V} (hST : S ⊆ T) :
     sinkAvoidingGraph G T ≤ sinkAvoidingGraph G S :=
   fun _ _ h ↦ ⟨h.1, fun hu ↦ h.2.1 (hST hu), fun hv ↦ h.2.2 (hST hv)⟩
+
 @[simp] theorem sinkAvoidingGraph_empty {V : Type*} (G : SimpleGraph V) :
     sinkAvoidingGraph G ∅ = G := by ext u v; simp
 

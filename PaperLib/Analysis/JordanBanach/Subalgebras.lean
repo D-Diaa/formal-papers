@@ -118,10 +118,14 @@ instance instLinearMapClass : LinearMapClass (A →ⱼ[R] B) R A B where
 theorem ext {f g : A →ⱼ[R] B} (h : ∀ a : A, f a = g a) : f = g := DFunLike.ext f g h
 
 @[simp] theorem toFun_eq_coe (f : A →ⱼ[R] B) : f.toFun = f := rfl
+
 @[simp] theorem coe_mk {f : A →+* B} (h) : ((⟨f, h⟩ : A →ⱼ[R] B) : A → B) = f := rfl
+
 @[simp, norm_cast] theorem toRingHom_mk {f : A →+* B} (h) :
     ((⟨f, h⟩ : A →ⱼ[R] B) : A →+* B) = f := rfl
+
 @[simp] theorem toRingHom_eq_coe (f : A →ⱼ[R] B) : f.toRingHom = f := rfl
+
 @[simp, norm_cast] theorem coe_toRingHom (f : A →ⱼ[R] B) : ⇑(f : A →+* B) = f := rfl
 
 /-- Reinterpret a unital Jordan algebra homomorphism as an `R`-linear map. -/
@@ -129,6 +133,7 @@ def toLinearMap (f : A →ⱼ[R] B) : A →ₗ[R] B where
   toFun := f; map_add' := map_add f; map_smul' := map_smul f
 
 @[simp] theorem toLinearMap_apply (f : A →ⱼ[R] B) (a : A) : f.toLinearMap a = f a := rfl
+
 @[simp] theorem coe_toLinearMap (f : A →ⱼ[R] B) : ⇑f.toLinearMap = f := rfl
 
 variable (R A) in
@@ -136,6 +141,7 @@ variable (R A) in
 protected def id : A →ⱼ[R] A := { RingHom.id A with map_smul' := fun _ _ ↦ rfl }
 
 @[simp, norm_cast] theorem coe_id : ⇑(JordanAlgHom.id R A) = _root_.id := rfl
+
 /-- Evaluation of the identity homomorphism `JordanAlgHom.id R A`. -/
 theorem id_apply (a : A) : JordanAlgHom.id R A a = a := rfl
 
@@ -147,10 +153,14 @@ def comp (g : B →ⱼ[R] C) (f : A →ⱼ[R] B) : A →ⱼ[R] C :=
       rw [map_smul, map_smul] }
 
 @[simp] theorem coe_comp (g : B →ⱼ[R] C) (f : A →ⱼ[R] B) : ⇑(g.comp f) = g ∘ f := rfl
+
 /-- Evaluation of a composite homomorphism `g.comp f`. -/
 theorem comp_apply (g : B →ⱼ[R] C) (f : A →ⱼ[R] B) (a : A) : g.comp f a = g (f a) := rfl
+
 @[simp] theorem comp_id (f : A →ⱼ[R] B) : f.comp (JordanAlgHom.id R A) = f := rfl
+
 @[simp] theorem id_comp (f : A →ⱼ[R] B) : (JordanAlgHom.id R B).comp f = f := rfl
+
 /-- Associativity of composition for unital Jordan algebra homomorphisms. -/
 theorem comp_assoc (h : C →ⱼ[R] D) (g : B →ⱼ[R] C) (f : A →ⱼ[R] B) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -470,35 +480,46 @@ theorem val_injective : Function.Injective (val : SingleGenSubalgebra 𝕜 a →
 /-- Zero element of `SingleGenSubalgebra 𝕜 a`. -/
 instance instZero : Zero (SingleGenSubalgebra 𝕜 a) :=
   ⟨⟨0, (ClosedJordanSubalgebra.singleGen 𝕜 a).zero_mem⟩⟩
+
 /-- Multiplicative identity of `SingleGenSubalgebra 𝕜 a`. -/
 instance instOne : One (SingleGenSubalgebra 𝕜 a) :=
   ⟨⟨1, (ClosedJordanSubalgebra.singleGen 𝕜 a).one_mem⟩⟩
+
 /-- Addition on `SingleGenSubalgebra 𝕜 a`. -/
 instance instAdd : Add (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun x y ↦ ⟨x.val + y.val, add_mem x.mem y.mem⟩⟩
+
 /-- Negation on `SingleGenSubalgebra 𝕜 a`. -/
 instance instNeg : Neg (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun x ↦ ⟨-x.val, neg_mem x.mem⟩⟩
+
 /-- Subtraction on `SingleGenSubalgebra 𝕜 a`. -/
 instance instSub : Sub (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun x y ↦ ⟨x.val - y.val, sub_mem x.mem y.mem⟩⟩
+
 /-- Associative commutative multiplication on `SingleGenSubalgebra 𝕜 a`. -/
 instance instMul : Mul (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun x y ↦ ⟨x.val * y.val, mul_mem x.mem y.mem⟩⟩
+
 /-- Scalar action of `𝕜` on `SingleGenSubalgebra 𝕜 a`. -/
 instance instSMul : SMul 𝕜 (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun c x ↦ ⟨c • x.val, SMulMemClass.smul_mem c x.mem⟩⟩
+
 /-- Natural number cast into `SingleGenSubalgebra 𝕜 a`. -/
 instance instNatCast : NatCast (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun n ↦ ⟨(n : A), ClosedJordanSubalgebra.natCast_mem _ n⟩⟩
+
 /-- Integer cast into `SingleGenSubalgebra 𝕜 a`. -/
 instance instIntCast : IntCast (SingleGenSubalgebra 𝕜 a) :=
   ⟨fun z ↦ ⟨((z : ClosedJordanSubalgebra.singleGen 𝕜 a) : A),
     (z : ClosedJordanSubalgebra.singleGen 𝕜 a).2⟩⟩
+
 /-- Norm on `SingleGenSubalgebra 𝕜 a` inherited from `A`. -/
 instance instNorm : Norm (SingleGenSubalgebra 𝕜 a) := ⟨fun x ↦ ‖x.val‖⟩
+
 /-- Distance on `SingleGenSubalgebra 𝕜 a` inherited from `A`. -/
 instance instDist : Dist (SingleGenSubalgebra 𝕜 a) := ⟨fun x y ↦ dist x.val y.val⟩
+
 /-- Extended distance on `SingleGenSubalgebra 𝕜 a` inherited from `A`. -/
 instance instEDist : EDist (SingleGenSubalgebra 𝕜 a) := ⟨fun x y ↦ edist x.val y.val⟩
 
@@ -566,15 +587,24 @@ instance instNormedAlgebra : NormedAlgebra 𝕜 (SingleGenSubalgebra 𝕜 a) whe
   norm_smul_le c x := norm_smul_le c x.val
 
 @[simp] theorem val_zero : (0 : SingleGenSubalgebra 𝕜 a).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : SingleGenSubalgebra 𝕜 a).val = 1 := rfl
+
 @[simp] theorem val_add (x y : SingleGenSubalgebra 𝕜 a) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : SingleGenSubalgebra 𝕜 a) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : SingleGenSubalgebra 𝕜 a) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_mul (x y : SingleGenSubalgebra 𝕜 a) : (x * y).val = x.val * y.val := rfl
+
 @[simp] theorem val_smul (c : 𝕜) (x : SingleGenSubalgebra 𝕜 a) : (c • x).val = c • x.val := rfl
+
 @[simp] theorem val_natCast (n : ℕ) : (n : SingleGenSubalgebra 𝕜 a).val = n := rfl
+
 @[simp] theorem val_intCast (z : ℤ) : (z : SingleGenSubalgebra 𝕜 a).val = z := by
   change ((z : ClosedJordanSubalgebra.singleGen 𝕜 a) : A) = z; simp
+
 @[simp] theorem val_algebraMap (c : 𝕜) :
     (algebraMap 𝕜 (SingleGenSubalgebra 𝕜 a) c).val = c • (1 : A) := rfl
 
@@ -589,6 +619,7 @@ instance instNormedAlgebra : NormedAlgebra 𝕜 (SingleGenSubalgebra 𝕜 a) whe
 variable (𝕜 a) in
 /-- The canonical generator `a` viewed inside `SingleGenSubalgebra 𝕜 a`. -/
 def gen : SingleGenSubalgebra 𝕜 a := ⟨a, ClosedJordanSubalgebra.mem_singleGen_self 𝕜 a⟩
+
 @[simp] theorem val_gen : (gen 𝕜 a).val = a := rfl
 
 variable (𝕜 a) in
@@ -603,7 +634,9 @@ def valHom : SingleGenSubalgebra 𝕜 a →ⱼ[𝕜] A where
 
 /-- Definitional formula for `SingleGenSubalgebra.valHom`. -/
 theorem valHom_def : (valHom 𝕜 a : SingleGenSubalgebra 𝕜 a → A) = val := rfl
+
 @[simp, grind =] theorem valHom_apply (x : SingleGenSubalgebra 𝕜 a) : valHom 𝕜 a x = x.val := rfl
+
 /-- The canonical inclusion `SingleGenSubalgebra.valHom 𝕜 a` is an isometry. -/
 theorem isometry_valHom : Isometry (valHom 𝕜 a) := Isometry.of_dist_eq fun _ _ ↦ rfl
 

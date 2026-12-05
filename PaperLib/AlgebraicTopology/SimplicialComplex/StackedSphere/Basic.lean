@@ -91,9 +91,11 @@ theorem isStackingSeq_iff {d m : ℕ} {σ : Fin m → Finset ι} :
 /-- Positive length accessor for a stacking sequence. -/
 theorem IsStackingSeq.pos {d m : ℕ} {σ : Fin m → Finset ι} (hσ : IsStackingSeq d σ) :
     0 < m := hσ.1
+
 /-- Facet cardinality accessor for a stacking sequence. -/
 theorem IsStackingSeq.card_eq {d m : ℕ} {σ : Fin m → Finset ι} (hσ : IsStackingSeq d σ)
     (i : Fin m) : (σ i).card = d + 1 := hσ.2.1 i
+
 /-- Attachment face accessor for step `j` (`0 < j.1`) of a stacking sequence. -/
 theorem IsStackingSeq.exists_attachment {d m : ℕ} {σ : Fin m → Finset ι}
     (hσ : IsStackingSeq d σ) {j : Fin m} (hj : 0 < j.1) :
@@ -104,14 +106,17 @@ theorem IsStackingSeq.exists_attachment {d m : ℕ} {σ : Fin m → Finset ι}
 sequence `σ` of dimension `d`. -/
 def IsStackedBall (B : PreAbstractSimplicialComplex ι) (d : ℕ) : Prop :=
   ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ
+
 /-- Definitional characterization of `PreAbstractSimplicialComplex.IsStackedBall`. -/
 theorem isStackedBall_def (B : PreAbstractSimplicialComplex ι) (d : ℕ) :
     B.IsStackedBall d ↔
       ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ := by rfl
+
 /-- Characterization of `B.IsStackedBall d`. -/
 @[simp, grind =] theorem isStackedBall_iff {B : PreAbstractSimplicialComplex ι} {d : ℕ} :
     B.IsStackedBall d ↔
       ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ := by rfl
+
 /-- A `d`-dimensional stacking sequence generates a stacked `d`-ball. -/
 theorem IsStackingSeq.isStackedBall {d m : ℕ} {σ : Fin m → Finset ι} (hσ : IsStackingSeq d σ) :
     (ofFacets σ).IsStackedBall d := ⟨m, σ, hσ, rfl⟩
@@ -121,20 +126,24 @@ for some stacked `(d + 1)`-ball `B`. -/
 def IsStackedSphere (S : PreAbstractSimplicialComplex ι) (d : ℕ) : Prop :=
   ∃ B : PreAbstractSimplicialComplex ι,
     B.IsStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1)
+
 /-- Definitional characterization of `PreAbstractSimplicialComplex.IsStackedSphere`. -/
 theorem isStackedSphere_def (S : PreAbstractSimplicialComplex ι) (d : ℕ) :
     S.IsStackedSphere d ↔
       ∃ B : PreAbstractSimplicialComplex ι,
         B.IsStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1) := by rfl
+
 /-- Characterization of `S.IsStackedSphere d`. -/
 @[simp, grind =] theorem isStackedSphere_iff {S : PreAbstractSimplicialComplex ι} {d : ℕ} :
     S.IsStackedSphere d ↔
       ∃ B : PreAbstractSimplicialComplex ι,
         B.IsStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1) := by rfl
+
 /-- The `(d + 1)`-boundary of a stacked `(d + 1)`-ball is a stacked `d`-sphere. -/
 theorem IsStackedBall.isStackedSphere {B : PreAbstractSimplicialComplex ι} {d : ℕ}
     (hB : B.IsStackedBall (d + 1)) :
     (B.pseudomanifoldBoundary (d + 1)).IsStackedSphere d := ⟨B, hB, rfl⟩
+
 /-- The `(d + 1)`-boundary of `ofFacets σ` for a `(d + 1)`-stacking sequence is a stacked
 `d`-sphere. -/
 theorem IsStackingSeq.isStackedSphere {d m : ℕ} {σ : Fin m → Finset ι}
@@ -157,11 +166,13 @@ theorem seqDualGraph_def (d : ℕ) {m : ℕ} (σ : Fin m → Finset ι) :
           ((σ i : Set ι) ∩ (σ j : Set ι)).ncard = d
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, Set.inter_comm _ _ ▸ h.2.1, Set.inter_comm _ _ ▸ h.2.2⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by rfl
+
 /-- Adjacency characterization for `seqDualGraph d σ`. -/
 @[simp, grind =] theorem seqDualGraph_adj {d m : ℕ} {σ : Fin m → Finset ι} {i j : Fin m} :
     (seqDualGraph d σ).Adj i j ↔
       i ≠ j ∧ ((σ i : Set ι) ∩ (σ j : Set ι)).Nonempty ∧
         ((σ i : Set ι) ∩ (σ j : Set ι)).ncard = d := by rfl
+
 /-- Under `[DecidableEq ι]`, adjacency in `seqDualGraph d σ` via `Finset` intersection. -/
 theorem seqDualGraph_adj_finset [DecidableEq ι] {d m : ℕ} {σ : Fin m → Finset ι} {i j : Fin m} :
     (seqDualGraph d σ).Adj i j ↔ i ≠ j ∧ (σ i ∩ σ j).Nonempty ∧ (σ i ∩ σ j).card = d := by
@@ -174,6 +185,7 @@ def facetDualGraph (K : PreAbstractSimplicialComplex ι) (d : ℕ) : SimpleGraph
     ((α.1 : Set ι) ∩ (β.1 : Set ι)).ncard = d
   symm.symm _ _ h := ⟨h.1.symm, Set.inter_comm _ _ ▸ h.2.1, Set.inter_comm _ _ ▸ h.2.2⟩
   loopless.irrefl _ h := h.1 rfl
+
 /-- Definitional formula for `PreAbstractSimplicialComplex.facetDualGraph`. -/
 theorem facetDualGraph_def (K : PreAbstractSimplicialComplex ι) (d : ℕ) :
     K.facetDualGraph d =
@@ -181,12 +193,14 @@ theorem facetDualGraph_def (K : PreAbstractSimplicialComplex ι) (d : ℕ) :
           ((α.1 : Set ι) ∩ (β.1 : Set ι)).ncard = d
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, Set.inter_comm _ _ ▸ h.2.1, Set.inter_comm _ _ ▸ h.2.2⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by rfl
+
 /-- Adjacency characterization for `K.facetDualGraph d`. -/
 @[simp, grind =] theorem facetDualGraph_adj {K : PreAbstractSimplicialComplex ι} {d : ℕ}
     {α β : K.facets} :
     (K.facetDualGraph d).Adj α β ↔
       α ≠ β ∧ ((α.1 : Set ι) ∩ (β.1 : Set ι)).Nonempty ∧
         ((α.1 : Set ι) ∩ (β.1 : Set ι)).ncard = d := by rfl
+
 /-- Under `[DecidableEq ι]`, adjacency in `K.facetDualGraph d` via `Finset` intersection. -/
 theorem facetDualGraph_adj_finset [DecidableEq ι] {K : PreAbstractSimplicialComplex ι} {d : ℕ}
     {α β : K.facets} :
@@ -201,18 +215,21 @@ def IsLinearStackingSeq (d : ℕ) {m : ℕ} (σ : Fin m → Finset ι) : Prop :=
   IsStackingSeq d σ ∧ ∀ (i : ℕ) (hi : i + 1 < m),
     ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).Nonempty ∧
       ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).ncard = d
+
 /-- Definitional characterization of `PreAbstractSimplicialComplex.IsLinearStackingSeq`. -/
 theorem isLinearStackingSeq_def (d : ℕ) {m : ℕ} (σ : Fin m → Finset ι) :
     IsLinearStackingSeq d σ ↔
       IsStackingSeq d σ ∧ ∀ (i : ℕ) (hi : i + 1 < m),
         ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).Nonempty ∧
           ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).ncard = d := by rfl
+
 /-- Characterization of `IsLinearStackingSeq d σ`. -/
 @[simp, grind =] theorem isLinearStackingSeq_iff {d m : ℕ} {σ : Fin m → Finset ι} :
     IsLinearStackingSeq d σ ↔
       IsStackingSeq d σ ∧ ∀ (i : ℕ) (hi : i + 1 < m),
         ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).Nonempty ∧
           ((σ ⟨i, Nat.lt_of_succ_lt hi⟩ : Set ι) ∩ (σ ⟨i + 1, hi⟩ : Set ι)).ncard = d := by rfl
+
 /-- Under `[DecidableEq ι]`, `IsLinearStackingSeq d σ` via `Finset` intersections. -/
 theorem isLinearStackingSeq_iff_finset [DecidableEq ι] {d m : ℕ} {σ : Fin m → Finset ι} :
     IsLinearStackingSeq d σ ↔
@@ -222,6 +239,7 @@ theorem isLinearStackingSeq_iff_finset [DecidableEq ι] {d m : ℕ} {σ : Fin m 
   rw [isLinearStackingSeq_iff]
   refine and_congr_right' (forall₂_congr fun _ _ ↦ ?_)
   rw [← Finset.coe_inter, Finset.coe_nonempty, Set.ncard_coe_finset]
+
 /-- Every linear stacking sequence is a stacking sequence. -/
 theorem IsLinearStackingSeq.isStackingSeq {d m : ℕ} {σ : Fin m → Finset ι}
     (hσ : IsLinearStackingSeq d σ) : IsStackingSeq d σ := hσ.1
@@ -232,16 +250,19 @@ theorem IsLinearStackingSeq.isStackingSeq {d m : ℕ} {σ : Fin m → Finset ι}
 def IsLinearStackedBall (B : PreAbstractSimplicialComplex ι) (d : ℕ) : Prop :=
   ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ ∧
     Nonempty (seqDualGraph d σ ≃g SimpleGraph.pathGraph m)
+
 /-- Definitional characterization of `PreAbstractSimplicialComplex.IsLinearStackedBall`. -/
 theorem isLinearStackedBall_def (B : PreAbstractSimplicialComplex ι) (d : ℕ) :
     B.IsLinearStackedBall d ↔
       ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ ∧
         Nonempty (seqDualGraph d σ ≃g SimpleGraph.pathGraph m) := by rfl
+
 /-- Characterization of `B.IsLinearStackedBall d`. -/
 @[simp, grind =] theorem isLinearStackedBall_iff {B : PreAbstractSimplicialComplex ι} {d : ℕ} :
     B.IsLinearStackedBall d ↔
       ∃ (m : ℕ) (σ : Fin m → Finset ι), IsStackingSeq d σ ∧ B = ofFacets σ ∧
         Nonempty (seqDualGraph d σ ≃g SimpleGraph.pathGraph m) := by rfl
+
 /-- Every linear stacked `d`-ball is a stacked `d`-ball. -/
 theorem IsLinearStackedBall.isStackedBall {B : PreAbstractSimplicialComplex ι} {d : ℕ}
     (hB : B.IsLinearStackedBall d) : B.IsStackedBall d :=
@@ -252,20 +273,24 @@ theorem IsLinearStackedBall.isStackedBall {B : PreAbstractSimplicialComplex ι} 
 def IsLinearStackedSphere (S : PreAbstractSimplicialComplex ι) (d : ℕ) : Prop :=
   ∃ B : PreAbstractSimplicialComplex ι,
     B.IsLinearStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1)
+
 /-- Definitional characterization of `PreAbstractSimplicialComplex.IsLinearStackedSphere`. -/
 theorem isLinearStackedSphere_def (S : PreAbstractSimplicialComplex ι) (d : ℕ) :
     S.IsLinearStackedSphere d ↔
       ∃ B : PreAbstractSimplicialComplex ι,
         B.IsLinearStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1) := by rfl
+
 /-- Characterization of `S.IsLinearStackedSphere d`. -/
 @[simp, grind =] theorem isLinearStackedSphere_iff {S : PreAbstractSimplicialComplex ι} {d : ℕ} :
     S.IsLinearStackedSphere d ↔
       ∃ B : PreAbstractSimplicialComplex ι,
         B.IsLinearStackedBall (d + 1) ∧ S = B.pseudomanifoldBoundary (d + 1) := by rfl
+
 /-- The `(d + 1)`-boundary of a linear stacked `(d + 1)`-ball is a linear stacked `d`-sphere. -/
 theorem IsLinearStackedBall.isLinearStackedSphere {B : PreAbstractSimplicialComplex ι} {d : ℕ}
     (hB : B.IsLinearStackedBall (d + 1)) :
     (B.pseudomanifoldBoundary (d + 1)).IsLinearStackedSphere d := ⟨B, hB, rfl⟩
+
 /-- Every linear stacked `d`-sphere is a stacked `d`-sphere. -/
 theorem IsLinearStackedSphere.isStackedSphere {S : PreAbstractSimplicialComplex ι} {d : ℕ}
     (hS : S.IsLinearStackedSphere d) : S.IsStackedSphere d :=

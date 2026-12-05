@@ -80,8 +80,11 @@ theorem zmodTwoEquivBool_def : zmodTwoEquivBool =
       right_inv := fun b ↦ by cases b <;> rfl } := by rfl
 
 @[simp] theorem zmodTwoEquivBool_zero : zmodTwoEquivBool 0 = false := by rfl
+
 @[simp] theorem zmodTwoEquivBool_one : zmodTwoEquivBool 1 = true := by rfl
+
 @[simp] theorem zmodTwoEquivBool_symm_false : zmodTwoEquivBool.symm false = 0 := by rfl
+
 @[simp] theorem zmodTwoEquivBool_symm_true : zmodTwoEquivBool.symm true = 1 := by rfl
 
 @[simp] theorem zmodTwoEquivBool_add (x y : ZMod 2) :

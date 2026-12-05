@@ -340,6 +340,7 @@ zero). -/
     (hρ_ses : IsConformalSesquilinear ρ) :
     bkvDiff hbr_ses hbr_skew hρ_ses 0 = 0 := by
   simp only [bkvDiff, show ¬ (1 ≤ 0) by omega, ↓reduceDIte]
+
 private lemma rename_inrAMMap {τ₁ τ₂ : Type*} (e : τ₁ ≃ τ₂) (z : MvPolynomial τ₁ R ⊗[R] M) :
     TensorProduct.map (MvPolynomial.rename e).toLinearMap LinearMap.id (inrAMMap R A M τ₁ z) =
       inrAMMap R A M τ₂ (TensorProduct.map (MvPolynomial.rename e).toLinearMap LinearMap.id z) := by

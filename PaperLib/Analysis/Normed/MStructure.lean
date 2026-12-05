@@ -101,8 +101,10 @@ namespace IsLProjection
 
 /-- Underlying idempotence of an $L$-projection. -/
 protected theorem isIdempotentElem {P : M} (hP : IsLProjection X P) : IsIdempotentElem P := hP.1
+
 /-- Underlying `P * P = P` identity of an $L$-projection. -/
 protected theorem mul_self {P : M} (hP : IsLProjection X P) : P * P = P := hP.1
+
 /-- Defining $\ell^1$ norm decomposition of an $L$-projection. -/
 protected theorem norm_eq {P : M} (hP : IsLProjection X P) (x : X) :
     ‖x‖ = ‖P • x‖ + ‖(1 - P) • x‖ := hP.2 x
@@ -129,8 +131,10 @@ namespace IsMProjection
 
 /-- Underlying idempotence of an $M$-projection. -/
 protected theorem isIdempotentElem {P : M} (hP : IsMProjection X P) : IsIdempotentElem P := hP.1
+
 /-- Underlying `P * P = P` identity of an $M$-projection. -/
 protected theorem mul_self {P : M} (hP : IsMProjection X P) : P * P = P := hP.1
+
 /-- Defining $\ell^\infty$ norm decomposition of an $M$-projection. -/
 protected theorem norm_eq {P : M} (hP : IsMProjection X P) (x : X) :
     ‖x‖ = max ‖P • x‖ ‖(1 - P) • x‖ := hP.2 x

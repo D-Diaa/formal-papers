@@ -43,31 +43,38 @@ variable {V : Type*} [Fintype V]
 `D.Adj (σ j) (σ i)`. -/
 def IsTopologicalOrdering (D : Digraph V) (σ : Fin (Fintype.card V) ≃ V) : Prop :=
   ∀ ⦃i j : Fin (Fintype.card V)⦄, i < j → ¬ D.Adj (σ j) (σ i)
+
 /-- Definitional equality for `Digraph.IsTopologicalOrdering`. -/
 lemma isTopologicalOrdering_def (D : Digraph V) (σ : Fin (Fintype.card V) ≃ V) :
     D.IsTopologicalOrdering σ =
       ∀ ⦃i j : Fin (Fintype.card V)⦄, i < j → ¬ D.Adj (σ j) (σ i) := rfl
+
 /-- Backward-edge exclusion characterization of `Digraph.IsTopologicalOrdering`. -/
 @[simp, grind =] theorem isTopologicalOrdering_iff {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} :
     D.IsTopologicalOrdering σ ↔
       ∀ ⦃i j : Fin (Fintype.card V)⦄, i < j → ¬ D.Adj (σ j) (σ i) := .rfl
+
 /-- Every bijection on `V` is a topological ordering of `⊥`. -/
 theorem isTopologicalOrdering_bot (σ : Fin (Fintype.card V) ≃ V) :
     (⊥ : Digraph V).IsTopologicalOrdering σ := fun _ _ _ hadj ↦ hadj
+
 /-- Topological orderings are downward closed under spanning subdigraph inclusion. -/
 theorem IsTopologicalOrdering.anti {D₁ D₂ : Digraph V} {σ : Fin (Fintype.card V) ≃ V}
     (hle : D₁ ≤ D₂) (hσ : D₂.IsTopologicalOrdering σ) : D₁.IsTopologicalOrdering σ :=
   fun _ _ hij hadj ↦ hσ hij (hle hadj)
+
 /-- `σ` is a topological ordering of `D` iff every arc weakly increases `σ.symm`. -/
 theorem isTopologicalOrdering_iff_adj_imp_le {D : Digraph V} {σ : Fin (Fintype.card V) ≃ V} :
     D.IsTopologicalOrdering σ ↔ ∀ ⦃u v : V⦄, D.Adj u v → σ.symm u ≤ σ.symm v :=
   ⟨fun hσ u v huv ↦ by by_contra! hlt; exact hσ hlt (by simpa using huv),
     fun h _ _ hij hadj ↦ not_le_of_gt hij (by simpa using h hadj)⟩
+
 /-- Along a topological ordering `σ`, every arc `(u, v)` satisfies `σ.symm u ≤ σ.symm v`. -/
 theorem IsTopologicalOrdering.symm_le_of_adj {D : Digraph V} {σ : Fin (Fintype.card V) ≃ V}
     (hσ : D.IsTopologicalOrdering σ) {u v : V} (huv : D.Adj u v) : σ.symm u ≤ σ.symm v :=
   isTopologicalOrdering_iff_adj_imp_le.mp hσ huv
+
 /-- Along a topological ordering `σ`, reachability weakly increases `σ.symm`. -/
 theorem IsTopologicalOrdering.symm_le_of_reflTransGen {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} (hσ : D.IsTopologicalOrdering σ) {u v : V}
@@ -75,6 +82,7 @@ theorem IsTopologicalOrdering.symm_le_of_reflTransGen {D : Digraph V}
   induction huv with
   | refl => exact le_rfl
   | tail _ hxy ih => exact ih.trans (hσ.symm_le_of_adj hxy)
+
 /-- On a loopless finite digraph `D`, `σ` is a topological ordering iff every arc strictly
 increases `σ.symm`. -/
 theorem IsLoopless.isTopologicalOrdering_iff_adj_imp_lt {D : Digraph V} (hD : D.IsLoopless)
@@ -83,12 +91,14 @@ theorem IsLoopless.isTopologicalOrdering_iff_adj_imp_lt {D : Digraph V} (hD : D.
   rw [isTopologicalOrdering_iff_adj_imp_le]
   exact forall₂_congr fun u v ↦ imp_congr_right fun huv ↦
     ⟨fun hle ↦ lt_of_le_of_ne hle (σ.symm.injective.ne (hD.ne_of_adj huv)), le_of_lt⟩
+
 /-- On an acyclic finite digraph `D`, `σ` is a topological ordering iff every arc strictly
 increases `σ.symm`. -/
 theorem IsAcyclic.isTopologicalOrdering_iff_adj_imp_lt {D : Digraph V} (hD : D.IsAcyclic)
     {σ : Fin (Fintype.card V) ≃ V} :
     D.IsTopologicalOrdering σ ↔ ∀ ⦃u v : V⦄, D.Adj u v → σ.symm u < σ.symm v :=
   hD.isLoopless.isTopologicalOrdering_iff_adj_imp_lt
+
 /-- A finite digraph `D` is acyclic iff `D` is loopless and admits a topological ordering. -/
 theorem isAcyclic_iff_isLoopless_and_exists_isTopologicalOrdering {D : Digraph V} :
     D.IsAcyclic ↔
@@ -97,14 +107,17 @@ theorem isAcyclic_iff_isLoopless_and_exists_isTopologicalOrdering {D : Digraph V
   refine ⟨fun ⟨τ, hτ⟩ ↦ ⟨fun v hv ↦ lt_irrefl _ (hτ hv), τ.symm, ?_⟩,
     fun ⟨hloop, σ, hσ⟩ ↦ ⟨σ.symm, hloop.isTopologicalOrdering_iff_adj_imp_lt.mp hσ⟩⟩
   rw [isTopologicalOrdering_iff_adj_imp_le]; intro _ _ huv; simpa using le_of_lt (hτ huv)
+
 /-- On a loopless finite digraph `D`, `D` is acyclic iff `D` admits a topological ordering. -/
 theorem IsLoopless.isAcyclic_iff_exists_isTopologicalOrdering {D : Digraph V} (hD : D.IsLoopless) :
     D.IsAcyclic ↔ ∃ σ : Fin (Fintype.card V) ≃ V, D.IsTopologicalOrdering σ := by
   rw [isAcyclic_iff_isLoopless_and_exists_isTopologicalOrdering, and_iff_right hD]
+
 /-- Every finite acyclic digraph admits at least one topological ordering. -/
 theorem IsAcyclic.exists_isTopologicalOrdering {D : Digraph V} (hD : D.IsAcyclic) :
     ∃ σ : Fin (Fintype.card V) ≃ V, D.IsTopologicalOrdering σ :=
   (isAcyclic_iff_isLoopless_and_exists_isTopologicalOrdering.mp hD).2
+
 /-- Every strict prefix `{σ i | i < k}` of a topological ordering `σ` is ancestral in `D`. -/
 theorem IsTopologicalOrdering.isAncestral_prefix {D : Digraph V} {σ : Fin (Fintype.card V) ≃ V}
     (hσ : D.IsTopologicalOrdering σ) (k : Fin (Fintype.card V)) :
@@ -112,6 +125,7 @@ theorem IsTopologicalOrdering.isAncestral_prefix {D : Digraph V} {σ : Fin (Fint
   rw [isAncestral_iff]; rintro u _ huv ⟨i, hik, rfl⟩
   exact ⟨σ.symm u, lt_of_le_of_lt (by simpa using hσ.symm_le_of_adj huv) hik,
     σ.apply_symm_apply u⟩
+
 /-- On a loopless digraph `D`, every parent of `σ k` lies in `{σ i | i < k}`. -/
 theorem IsTopologicalOrdering.inNeighborSet_subset_prefix {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} (hD : D.IsLoopless) (hσ : D.IsTopologicalOrdering σ)
@@ -120,6 +134,7 @@ theorem IsTopologicalOrdering.inNeighborSet_subset_prefix {D : Digraph V}
   ⟨σ.symm u, by
     simpa using (hD.isTopologicalOrdering_iff_adj_imp_lt.mp hσ) (mem_inNeighborSet_iff.mp hu),
     σ.apply_symm_apply u⟩
+
 /-- Along any topological ordering `σ` of `D`, `{σ i | i < k} ⊆ D.nonDescendants (σ k)`. -/
 theorem IsTopologicalOrdering.prefix_subset_nonDescendants {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} (hσ : D.IsTopologicalOrdering σ)
@@ -150,55 +165,66 @@ distribution `K v u` on `α v` to every `v : V` and `u : ∀ w : D.inNeighborSet
 def IsCondProbTableFamily [∀ v, Fintype (α v)] (D : Digraph V)
     (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) : Prop :=
   ∀ (v : V) (u : ∀ w : D.inNeighborSet v, α w.1), IsProbDist (K v u)
+
 /-- Definitional equality for `IsCondProbTableFamily`. -/
 lemma isCondProbTableFamily_def [∀ v, Fintype (α v)] (D : Digraph V)
     (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) :
     IsCondProbTableFamily D K =
       ∀ (v : V) (u : ∀ w : D.inNeighborSet v, α w.1), IsProbDist (K v u) := rfl
+
 /-- Row-wise probability-distribution characterization of `IsCondProbTableFamily D K`. -/
 @[simp, grind =] lemma isCondProbTableFamily_iff [∀ v, Fintype (α v)] {D : Digraph V}
     {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ} :
     IsCondProbTableFamily D K ↔
       ∀ (v : V) (u : ∀ w : D.inNeighborSet v, α w.1), IsProbDist (K v u) := Iff.rfl
+
 /-- Every entry `K v u a` of a conditional probability table family `K` is nonnegative. -/
 lemma IsCondProbTableFamily.nonneg [∀ v, Fintype (α v)] {D : Digraph V}
     {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     (hK : IsCondProbTableFamily D K) (v : V) (u : ∀ w : D.inNeighborSet v, α w.1) (a : α v) :
     0 ≤ K v u a := (hK v u).nonneg a
+
 /-- Each row `K v u` of a conditional probability table family `K` sums to `1` over `α v`. -/
 lemma IsCondProbTableFamily.sum_eq_one [∀ v, Fintype (α v)] {D : Digraph V}
     {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     (hK : IsCondProbTableFamily D K) (v : V) (u : ∀ w : D.inNeighborSet v, α w.1) :
     ∑ a : α v, K v u a = 1 := (hK v u).sum_eq_one
+
 /-- The *Bayesian joint distribution* `∏ v : V, K v (fun w ↦ x w.1) (x v)` over `D`. -/
 def bayesianJointDist [Fintype V] (D : Digraph V)
     (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) (x : ∀ v, α v) : ℝ :=
   ∏ v : V, K v (fun w ↦ x w.1) (x v)
+
 /-- Definitional equality for `bayesianJointDist`. -/
 lemma bayesianJointDist_def [Fintype V] (D : Digraph V)
     (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) :
     bayesianJointDist D K = fun x ↦ ∏ v : V, K v (fun w ↦ x w.1) (x v) := rfl
+
 /-- Pointwise evaluation of `bayesianJointDist D K` at a configuration `x`. -/
 @[simp, grind =] lemma bayesianJointDist_apply [Fintype V] (D : Digraph V)
     (K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ) (x : ∀ v, α v) :
     bayesianJointDist D K x = ∏ v : V, K v (fun w ↦ x w.1) (x v) := rfl
+
 /-- The Bayesian joint distribution of a CPT family `K` is pointwise nonnegative. -/
 theorem bayesianJointDist_nonneg [Fintype V] [∀ v, Fintype (α v)] {D : Digraph V}
     {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     (hK : IsCondProbTableFamily D K) (x : ∀ v, α v) :
     0 ≤ bayesianJointDist D K x := Finset.prod_nonneg fun v _ ↦ hK.nonneg v _ (x v)
+
 /-- `p : (∀ v, α v) → ℝ` *admits a Bayesian network factorization* over `D` if
 `p = bayesianJointDist D K` for some CPT family `K` on `D`. -/
 def HasBayesianFactorization [Fintype V] [∀ v, Fintype (α v)] (D : Digraph V)
     (p : (∀ v, α v) → ℝ) : Prop :=
   ∃ K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ,
     IsCondProbTableFamily D K ∧ p = bayesianJointDist D K
+
 /-- Definitional equality for `HasBayesianFactorization`. -/
 lemma hasBayesianFactorization_def [Fintype V] [∀ v, Fintype (α v)] (D : Digraph V)
     (p : (∀ v, α v) → ℝ) :
     HasBayesianFactorization D p =
       (∃ K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ,
         IsCondProbTableFamily D K ∧ p = bayesianJointDist D K) := rfl
+
 /-- CPT-family characterization of `HasBayesianFactorization D p`. -/
 @[simp, grind =] lemma hasBayesianFactorization_iff [Fintype V] [∀ v, Fintype (α v)]
     {D : Digraph V}
@@ -206,6 +232,7 @@ lemma hasBayesianFactorization_def [Fintype V] [∀ v, Fintype (α v)] (D : Digr
     HasBayesianFactorization D p ↔
       ∃ K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ,
         IsCondProbTableFamily D K ∧ p = bayesianJointDist D K := Iff.rfl
+
 /-- Every function admitting a Bayesian network factorization is pointwise nonnegative. -/
 lemma HasBayesianFactorization.nonneg [Fintype V] [∀ v, Fintype (α v)] {D : Digraph V}
     {p : (∀ v, α v) → ℝ} (h : HasBayesianFactorization D p) (x : ∀ v, α v) :
@@ -219,61 +246,73 @@ pairwise disjoint `A, B, C ⊆ V` d-separated in `D`. -/
 def IsDirectedGlobalMarkov (D : Digraph V) (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ ⦃A B C : Set V⦄,
     Disjoint A B → Disjoint A C → Disjoint B C → D.DSeparated A B C → I A B C
+
 /-- Definitional equality for `IsDirectedGlobalMarkov`. -/
 lemma isDirectedGlobalMarkov_def (D : Digraph V) (I : Set V → Set V → Set V → Prop) :
     IsDirectedGlobalMarkov D I =
       (∀ ⦃A B C : Set V⦄,
         Disjoint A B → Disjoint A C → Disjoint B C → D.DSeparated A B C → I A B C) := rfl
+
 /-- d-separation characterization of `IsDirectedGlobalMarkov D I`. -/
 @[simp, grind =] lemma isDirectedGlobalMarkov_iff {D : Digraph V}
     {I : Set V → Set V → Set V → Prop} :
     IsDirectedGlobalMarkov D I ↔
       ∀ ⦃A B C : Set V⦄,
         Disjoint A B → Disjoint A C → Disjoint B C → D.DSeparated A B C → I A B C := Iff.rfl
+
 /-- `D.DSeparated` tautologically satisfies `IsDirectedGlobalMarkov D`. -/
 theorem isDirectedGlobalMarkov_dSeparated (D : Digraph V) :
     IsDirectedGlobalMarkov D D.DSeparated := fun _ _ _ _ _ _ h ↦ h
+
 /-- `I` satisfies the *directed local Markov property* over `D` if every `{v}` is conditionally
 independent of `D.nonDescendants v \ D.inNeighborSet v` given `D.inNeighborSet v`. -/
 def IsDirectedLocalMarkov (D : Digraph V) (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ v : V, I {v} (D.nonDescendants v \ D.inNeighborSet v) (D.inNeighborSet v)
+
 /-- Definitional equality for `IsDirectedLocalMarkov`. -/
 lemma isDirectedLocalMarkov_def (D : Digraph V) (I : Set V → Set V → Set V → Prop) :
     IsDirectedLocalMarkov D I =
       ∀ v : V, I {v} (D.nonDescendants v \ D.inNeighborSet v) (D.inNeighborSet v) := rfl
+
 /-- Non-descendant characterization of `IsDirectedLocalMarkov D I`. -/
 @[simp, grind =] lemma isDirectedLocalMarkov_iff {D : Digraph V}
     {I : Set V → Set V → Set V → Prop} :
     IsDirectedLocalMarkov D I ↔
       ∀ v : V, I {v} (D.nonDescendants v \ D.inNeighborSet v) (D.inNeighborSet v) := Iff.rfl
+
 /-- `I` satisfies the *ordered Markov property* along `σ` over `D` if every `{σ k}` is
 conditionally independent of `{σ i | i < k} \ D.inNeighborSet (σ k)` given its parents. -/
 def IsOrderedMarkov [Fintype V] (D : Digraph V) (σ : Fin (Fintype.card V) ≃ V)
     (I : Set V → Set V → Set V → Prop) : Prop :=
   ∀ k : Fin (Fintype.card V),
     I {σ k} ({σ i | i < k} \ D.inNeighborSet (σ k)) (D.inNeighborSet (σ k))
+
 /-- Definitional equality for `IsOrderedMarkov`. -/
 lemma isOrderedMarkov_def [Fintype V] (D : Digraph V) (σ : Fin (Fintype.card V) ≃ V)
     (I : Set V → Set V → Set V → Prop) :
     IsOrderedMarkov D σ I =
       ∀ k : Fin (Fintype.card V),
         I {σ k} ({σ i | i < k} \ D.inNeighborSet (σ k)) (D.inNeighborSet (σ k)) := rfl
+
 /-- Prefix characterization of `IsOrderedMarkov D σ I`. -/
 @[simp, grind =] lemma isOrderedMarkov_iff [Fintype V] {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} {I : Set V → Set V → Set V → Prop} :
     IsOrderedMarkov D σ I ↔
       ∀ k : Fin (Fintype.card V),
         I {σ k} ({σ i | i < k} \ D.inNeighborSet (σ k)) (D.inNeighborSet (σ k)) := Iff.rfl
+
 private lemma disjoint_sdiff_of_dSeparated {D : Digraph V} {A B C : Set V}
     (h : D.DSeparated A B C) : Disjoint (A \ C) (B \ C) := by
   rw [Set.disjoint_left]; rintro x ⟨hxA, hxC⟩ ⟨hxB, -⟩
   exact Digraph.dSeparated_iff.mp h hxA hxB .nil
     ⟨⟨hxC, hxC, fun _ hk ↦ by simp at hk⟩, SimpleGraph.Walk.IsPath.nil⟩
+
 private lemma dSeparated_sdiff_iff (D : Digraph V) (A B C : Set V) :
     D.DSeparated (A \ C) (B \ C) C ↔ D.DSeparated A B C :=
   ⟨fun h _ ha _ hb p hp ↦ h ⟨ha, hp.isActiveWalk.start_notMem⟩
     ⟨hb, hp.isActiveWalk.end_notMem⟩ p hp,
     fun h ↦ (h.mono_left Set.sdiff_subset).mono_right Set.sdiff_subset⟩
+
 /-- Non-disjoint `blockCondIndep` characterization of `IsDirectedGlobalMarkov`. -/
 theorem isDirectedGlobalMarkov_blockCondIndep_iff_forall_dSeparated
     {Ω : Type*} [MeasurableSpace Ω] {α : V → Type*} [∀ v, MeasurableSpace (α v)]
@@ -286,6 +325,7 @@ theorem isDirectedGlobalMarkov_blockCondIndep_iff_forall_dSeparated
     Set.disjoint_sdiff_left Set.disjoint_sdiff_left ((dSeparated_sdiff_iff D A B C).mpr hsep)
   exact (blockCondIndep_sdiff_right_iff hX A B C).mp
     ((blockCondIndep_sdiff_left_iff hX A (B \ C) C).mp hdisj)
+
 /-- Non-disjoint `configCondIndep` characterization of `IsDirectedGlobalMarkov`. -/
 theorem isDirectedGlobalMarkov_configCondIndep_iff_forall_dSeparated
     {α : V → Type*} [Fintype (∀ v, α v)] {p : (∀ v, α v) → ℝ}
@@ -302,6 +342,7 @@ theorem isDirectedGlobalMarkov_configCondIndep_iff_forall_dSeparated
   rw [hcfg]
   exact isDirectedGlobalMarkov_blockCondIndep_iff_forall_dSeparated
     (μ := configMeasure hp) (fun _ _ _ ↦ trivial) D
+
 /-- On an acyclic digraph `D`, `IsDirectedGlobalMarkov D I` implies `IsDirectedLocalMarkov D I`. -/
 theorem IsDirectedGlobalMarkov.isDirectedLocalMarkov {D : Digraph V}
     {I : Set V → Set V → Set V → Prop} (hD : D.IsAcyclic) (hGM : IsDirectedGlobalMarkov D I) :
@@ -310,6 +351,7 @@ theorem IsDirectedGlobalMarkov.isDirectedLocalMarkov {D : Digraph V}
     (Set.disjoint_singleton_left.mpr fun hm ↦
       hD.isLoopless.not_adj_self v (Digraph.mem_inNeighborSet_iff.mp hm))
     Set.disjoint_sdiff_left (hD.dSeparated_singleton_nonDescendants v)
+
 /-- For any semi-graphoid `I` and topological ordering `σ` of `D`, `IsDirectedLocalMarkov D I`
 implies `IsOrderedMarkov D σ I`. -/
 theorem IsDirectedLocalMarkov.isOrderedMarkov [Fintype V] {D : Digraph V}
@@ -328,12 +370,14 @@ private def restrictCPT {V : Type*} {α : V → Type*} {D : Digraph V} {U : Set 
   fun v u ↦ K v.1 (fun w ↦ u ⟨⟨w.1, hU (Digraph.mem_inNeighborSet_iff.mp w.2) v.2⟩,
     Digraph.mem_inNeighborSet_iff.mpr (Digraph.induce_adj.mpr
       (Digraph.mem_inNeighborSet_iff.mp w.2))⟩)
+
 private lemma isCondProbTableFamily_restrictCPT {V : Type*} {α : V → Type*}
     [∀ v, Fintype (α v)] {D : Digraph V} {U : Set V} (hU : D.IsAncestral U)
     {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     (hK : IsCondProbTableFamily D K) :
     IsCondProbTableFamily (α := fun z : U ↦ α z.1) (D.induce U) (restrictCPT hU K) :=
   fun v _ ↦ hK v.1 _
+
 private lemma cylinderMarginal_comp_equiv
     {V W : Type*} [Fintype V] [Fintype W] {α : V → Type*} {β : W → Type*}
     [∀ v, Fintype (α v)] [∀ w, Fintype (β w)]
@@ -351,6 +395,7 @@ private lemma cylinderMarginal_comp_equiv
   rw [← ePi.symm.sum_comp]
   exact Finset.sum_congr rfl fun y _ ↦
     ite_congr (propext (hcond y)) (fun hy ↦ hpq y hy) (fun _ ↦ rfl)
+
 private lemma cylinderMarginal_sink_elim
     {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
     {D : Digraph V} (hD : D.IsAcyclic)
@@ -427,6 +472,7 @@ private lemma cylinderMarginal_sink_elim
     simp_rw [hif_true, ← Finset.sum_mul, hK.sum_eq_one s _, one_mul]
   · rw [ite_eq_right hz]
     exact Finset.sum_eq_zero fun a _ ↦ ite_eq_right (mt (hcond_eq a).mp hz)
+
 private lemma cylinderMarginal_induce_isAncestral_aux (m : ℕ) :
     ∀ {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
       {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
@@ -492,6 +538,7 @@ private lemma cylinderMarginal_induce_isAncestral_aux (m : ℕ) :
     exact cylinderMarginal_comp_equiv ePiU
       (fun _ ↦ ⟨fun h v hv ↦ h (eU.symm v) hv, fun h v hv ↦ h (eU v) hv⟩)
       fun _ _ ↦ Fintype.prod_equiv eU _ _ fun _ ↦ rfl
+
 private lemma cylinderMarginal_induce_of_isAncestral
     {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
     {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
@@ -502,6 +549,7 @@ private lemma cylinderMarginal_induce_of_isAncestral
         (bayesianJointDist (α := fun z : U ↦ α z.1) (D.induce U) (restrictCPT hU K))
         (Subtype.val ⁻¹' T) (fun v ↦ x v.1) :=
   cylinderMarginal_induce_isAncestral_aux (Fintype.card V - Fintype.card U) hU hD hK hTU rfl x
+
 /-- **Ancestral marginalization formula**: for any finite acyclic digraph `D`, CPT family `K` on
 `D`, and ancestral subset `U ⊆ V`, the cylinder marginal of `bayesianJointDist D K` on `U` equals
 `∏ v : U, K v.1 (fun w ↦ x w.1) (x v.1)`. -/
@@ -515,6 +563,7 @@ theorem cylinderMarginal_bayesianJointDist_of_isAncestral
   have hpre : (Subtype.val ⁻¹' U : Set U) = Set.univ := by ext v; simp
   rw [cylinderMarginal_induce_of_isAncestral hD hK hU Set.Subset.rfl x, hpre,
     cylinderMarginal_univ]; rfl
+
 /-- `Finset` specialization of `cylinderMarginal_bayesianJointDist_of_isAncestral`. -/
 theorem cylinderMarginal_bayesianJointDist_finset_of_isAncestral
     {V : Type*} [Fintype V] {α : V → Type*} [∀ v, Fintype (α v)]
@@ -525,6 +574,7 @@ theorem cylinderMarginal_bayesianJointDist_finset_of_isAncestral
       ∏ v ∈ U, K v (fun w ↦ x w.1) (x v) := by
   rw [cylinderMarginal_bayesianJointDist_of_isAncestral hD hK hU x]
   exact Finset.prod_coe_sort U fun v ↦ K v (fun w ↦ x w.1) (x v)
+
 /-- **Chain-rule normalization**: on any finite acyclic digraph `D` over nonempty coordinate spaces
 `α v`, `bayesianJointDist D K` is a valid probability distribution on `∀ v, α v`. -/
 theorem isProbDist_bayesianJointDist
@@ -537,6 +587,7 @@ theorem isProbDist_bayesianJointDist
     have h0 := cylinderMarginal_bayesianJointDist_finset_of_isAncestral (U := ∅) hD hK
       (by simp) (fun v ↦ (inferInstance : Nonempty (α v)).some)
     rwa [Finset.coe_empty, cylinderMarginal_empty, Finset.prod_empty] at h0⟩
+
 /-- Any function admitting a Bayesian network factorization over a finite acyclic digraph `D` on
 nonempty coordinate spaces is a valid probability distribution. -/
 theorem HasBayesianFactorization.isProbDist
@@ -545,6 +596,7 @@ theorem HasBayesianFactorization.isProbDist
     (hD : D.IsAcyclic) (hfac : HasBayesianFactorization D p) :
     IsProbDist p := by
   rcases hfac with ⟨K, hK, rfl⟩; exact isProbDist_bayesianJointDist hD hK
+
 /-- **Moralization of Bayesian joint distributions**: for any finite digraph `D` and CPT family
 `K` on `D`, `bayesianJointDist D K` admits a nonnegative clique factorization over `D.moralGraph`.
 -/
@@ -563,6 +615,7 @@ theorem hasNonnegCliqueFactorization_moralGraph_bayesianJointDist
   have hpa : (fun w : D.inNeighborSet v ↦ x w.1) = fun w : D.inNeighborSet v ↦ y w.1 :=
     funext fun w ↦ hxy w.1 (by simp [w.2])
   rw [hpa, hxv]
+
 /-- Every function admitting a Bayesian network factorization over `D` admits a nonnegative clique
 factorization over `D.moralGraph`. -/
 theorem HasBayesianFactorization.hasNonnegCliqueFactorization_moralGraph
@@ -571,6 +624,7 @@ theorem HasBayesianFactorization.hasNonnegCliqueFactorization_moralGraph
     HasNonnegCliqueFactorization D.moralGraph p := by
   rcases hfac with ⟨K, hK, rfl⟩
   exact hasNonnegCliqueFactorization_moralGraph_bayesianJointDist D hK
+
 /-- **Moral undirected Markov property**: every discrete probability distribution admitting a
 Bayesian network factorization over `D` satisfies `IsGlobalMarkov D.moralGraph`. -/
 theorem HasBayesianFactorization.isGlobalMarkov_moralGraph
@@ -585,10 +639,12 @@ section LauritzenVermaPearl
 private noncomputable def extendParentConfig {V : Type*} {α : V → Type*} (x₀ : ∀ v, α v)
     (S : Set V) (u : ∀ w : S, α w.1) (w : V) : α w := by
   classical exact if hw : w ∈ S then u ⟨w, hw⟩ else x₀ w
+
 private lemma extendParentConfig_of_mem {V : Type*} {α : V → Type*} (x₀ : ∀ v, α v)
     {S : Set V} (u : ∀ w : S, α w.1) {w : V} (hw : w ∈ S) :
     extendParentConfig x₀ S u w = u ⟨w, hw⟩ := by
   classical dsimp only [extendParentConfig]; exact dite_eq_left hw
+
 private noncomputable def empiricalCondProbTable {V : Type*} [Fintype V] {α : V → Type*}
     [∀ v, Fintype (α v)] [Fintype (∀ v, α v)] {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
     (D : Digraph V) (v : V) (u : ∀ w : D.inNeighborSet v, α w.1) (a : α v) : ℝ := by
@@ -597,6 +653,7 @@ private noncomputable def empiricalCondProbTable {V : Type*} [Fintype V] {α : V
   exact if cylinderMarginal p (D.inNeighborSet v) uExt = 0 then (1 : ℝ) / Fintype.card (α v)
   else cylinderMarginal p (insert v (D.inNeighborSet v)) (Function.update uExt v a) /
     cylinderMarginal p (D.inNeighborSet v) uExt
+
 private lemma isCondProbTableFamily_empirical {V : Type*} [Fintype V] {α : V → Type*}
     [∀ v, Fintype (α v)] [Fintype (∀ v, α v)] {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
     {D : Digraph V} (hD : D.IsLoopless) :
@@ -636,6 +693,7 @@ private lemma isCondProbTableFamily_empirical {V : Type*} [Fintype V] {α : V �
       refine Finset.sum_eq_zero fun a _ ↦ ite_eq_right (fun hall ↦ hy fun w hwpa ↦ ?_)
       have hw := hall w (Set.mem_insert_of_mem v hwpa)
       rwa [Function.update_of_ne (hD.ne_of_adj (Digraph.mem_inNeighborSet_iff.mp hwpa))] at hw
+
 private lemma empiricalCondProbTable_mul_marginal {V : Type*} [Fintype V] {α : V → Type*}
     [∀ v, Fintype (α v)] [Fintype (∀ v, α v)] {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
     {D : Digraph V} (hD : D.IsLoopless) (v : V) (x : ∀ w, α w)
@@ -689,6 +747,7 @@ theorem HasBayesianFactorization.isDirectedGlobalMarkov {D : Digraph V} {p : (�
     cylinderMarginal_induce_of_isAncestral hD hK hU_anc (Set.union_subset hA_U hC_U) x,
     cylinderMarginal_induce_of_isAncestral hD hK hU_anc (Set.union_subset hB_U hC_U) x]
   exact hmarg_U (fun v : U ↦ x v.1)
+
 /-- **Ordered Markov implies Bayesian factorization** without strict positivity. -/
 theorem IsOrderedMarkov.hasBayesianFactorization {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
@@ -771,6 +830,7 @@ theorem IsOrderedMarkov.hasBayesianFactorization {D : Digraph V}
       Finset.univ := by ext i; simp
   rw [hSn, cylinderMarginal_univ, hFn] at htop; rw [htop]
   exact Equiv.prod_comp σ fun w ↦ K w (fun z ↦ x z.1) (x w)
+
 /-- **Unconditional Lauritzen–Verma–Pearl equivalence (`List.TFAE` form)** on any finite acyclic
 digraph `D`, topological ordering `σ` of `D`, and probability distribution `p` on `∀ v, α v`. -/
 theorem tfae_lauritzen_verma_pearl {D : Digraph V} {σ : Fin (Fintype.card V) ≃ V}
@@ -783,6 +843,7 @@ theorem tfae_lauritzen_verma_pearl {D : Digraph V} {σ : Fin (Fintype.card V) �
   tfae_have 3 → 4 := IsDirectedLocalMarkov.isOrderedMarkov hσ (isSemiGraphoid_configCondIndep hp)
   tfae_have 4 → 1 := IsOrderedMarkov.hasBayesianFactorization hp hD hσ
   tfae_finish
+
 /-- **Lauritzen–Verma–Pearl equivalence (Bayesian factorization and directed global Markov)**.
 -/
 theorem hasBayesianFactorization_iff_isDirectedGlobalMarkov {D : Digraph V}
@@ -792,6 +853,7 @@ theorem hasBayesianFactorization_iff_isDirectedGlobalMarkov {D : Digraph V}
     let ⟨_, hσ⟩ := hD.exists_isTopologicalOrdering
     ((hGM.isDirectedLocalMarkov hD).isOrderedMarkov hσ
       (isSemiGraphoid_configCondIndep hp)).hasBayesianFactorization hp hD hσ⟩
+
 /-- **Lauritzen–Verma–Pearl equivalence (Bayesian factorization and directed local Markov)**. -/
 theorem hasBayesianFactorization_iff_isDirectedLocalMarkov {D : Digraph V}
     {p : (∀ v, α v) → ℝ} (hp : IsProbDist p) (hD : D.IsAcyclic) :
@@ -800,6 +862,7 @@ theorem hasBayesianFactorization_iff_isDirectedLocalMarkov {D : Digraph V}
     let ⟨_, hσ⟩ := hD.exists_isTopologicalOrdering
     (hLM.isOrderedMarkov hσ (isSemiGraphoid_configCondIndep hp)).hasBayesianFactorization
       hp hD hσ⟩
+
 /-- **Lauritzen–Verma–Pearl equivalence (Bayesian factorization and ordered Markov)**. -/
 theorem hasBayesianFactorization_iff_isOrderedMarkov {D : Digraph V}
     {σ : Fin (Fintype.card V) ≃ V} {p : (∀ v, α v) → ℝ} (hp : IsProbDist p)
@@ -822,6 +885,7 @@ theorem isDirectedGlobalMarkov_iff_isDirectedLocalMarkov {V : Type*} [Finite V] 
   obtain ⟨σ, hσ⟩ := hD.exists_isTopologicalOrdering
   exact ((hLM.isOrderedMarkov hσ (isSemiGraphoid_configCondIndep hp)).hasBayesianFactorization
     hp hD hσ).isDirectedGlobalMarkov hp hD
+
 /-- **Lauritzen–Verma–Pearl equivalence (directed local and ordered Markov)**. -/
 theorem isDirectedLocalMarkov_iff_isOrderedMarkov {V : Type*} [Fintype V] {α : V → Type*}
     [∀ v, Finite (α v)] [Fintype (∀ v, α v)] {D : Digraph V} {σ : Fin (Fintype.card V) ≃ V}
@@ -844,6 +908,7 @@ noncomputable def colliderXorCPT :
   | 1, _, _ => 1 / 2
   | 2, u, a =>
     if a = xor (u ⟨0, ⟨.inl rfl, rfl⟩⟩) (u ⟨1, ⟨.inr rfl, rfl⟩⟩) then 1 else 0
+
 /-- `colliderXorCPT` is a valid CPT family on `Digraph.colliderDigraph`. -/
 theorem isCondProbTableFamily_colliderXorCPT :
     IsCondProbTableFamily (α := fun _ ↦ Bool) Digraph.colliderDigraph colliderXorCPT := by
@@ -853,6 +918,7 @@ theorem isCondProbTableFamily_colliderXorCPT :
   · dsimp only [colliderXorCPT]; refine ⟨fun _ ↦ by split_ifs <;> norm_num, ?_⟩
     rw [Fintype.sum_bool]
     cases u ⟨0, ⟨.inl rfl, rfl⟩⟩ <;> cases u ⟨1, ⟨.inr rfl, rfl⟩⟩ <;> simp
+
 /-- `bayesianJointDist Digraph.colliderDigraph colliderXorCPT` equals `noisyXorTripleDist 1`. -/
 theorem bayesianJointDist_colliderXorCPT_eq_noisyXorTripleDist :
     bayesianJointDist (α := fun _ ↦ Bool) Digraph.colliderDigraph colliderXorCPT =
@@ -863,12 +929,14 @@ theorem bayesianJointDist_colliderXorCPT_eq_noisyXorTripleDist :
       if x 2 = xor (x 0) (x 1) then 1 else 0 := rfl
   rw [h2]; dsimp only [colliderXorCPT]
   cases x 0 <;> cases x 1 <;> cases x 2 <;> simp <;> norm_num
+
 /-- Bernstein's XOR law `noisyXorTripleDist 1` admits a Bayesian network factorization over
 `Digraph.colliderDigraph` (`0 → 2 ← 1`). -/
 theorem hasBayesianFactorization_colliderDigraph_bernsteinXor :
     HasBayesianFactorization Digraph.colliderDigraph (noisyXorTripleDist 1) :=
   ⟨colliderXorCPT, isCondProbTableFamily_colliderXorCPT,
     bayesianJointDist_colliderXorCPT_eq_noisyXorTripleDist.symm⟩
+
 /-- Bernstein's XOR law `noisyXorTripleDist 1` satisfies `IsDirectedGlobalMarkov` over
 `Digraph.colliderDigraph`. -/
 theorem isDirectedGlobalMarkov_colliderDigraph_bernsteinXor :
@@ -876,12 +944,14 @@ theorem isDirectedGlobalMarkov_colliderDigraph_bernsteinXor :
       (configCondIndep (isProbDist_noisyXorTripleDist (ε := 1) (by norm_num))) :=
   hasBayesianFactorization_colliderDigraph_bernsteinXor.isDirectedGlobalMarkov
     (isProbDist_noisyXorTripleDist (ε := 1) (by norm_num)) Digraph.isAcyclic_colliderDigraph
+
 /-- Under Bernstein's XOR law on `0 → 2 ← 1`, `{0}` and `{1}` are marginally independent. -/
 theorem configCondIndep_colliderDigraph_bernsteinXor_empty :
     configCondIndep (isProbDist_noisyXorTripleDist (ε := 1) (by norm_num))
       ({0} : Set (Fin 3)) {1} ∅ :=
   isDirectedGlobalMarkov_colliderDigraph_bernsteinXor (by simp) (by simp) (by simp)
     Digraph.dSeparated_colliderDigraph_empty
+
 /-- **Collider activation (explaining away)**: conditioning on `{2}` in `0 → 2 ← 1` destroys
 independence between `{0}` and `{1}` under Bernstein's XOR law. -/
 theorem not_configCondIndep_colliderDigraph_bernsteinXor_singleton :
@@ -893,6 +963,7 @@ theorem not_configCondIndep_colliderDigraph_bernsteinXor_singleton :
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union,
     Set.mem_singleton_iff, noisyXorTripleDist_apply, boolParitySign_apply,
     finThreeBoolEquiv_apply]; norm_num
+
 /-- On `Digraph.colliderDigraph`, `diagTripleDist` violates `{0} ⊥ {1} | ∅`. -/
 theorem not_configCondIndep_colliderDigraph_diagTripleDist_empty :
     ¬ configCondIndep isProbDist_diagTripleDist ({0} : Set (Fin 3)) {1} ∅ := by
@@ -901,6 +972,7 @@ theorem not_configCondIndep_colliderDigraph_diagTripleDist_empty :
   simp only [cylinderMarginal_fin_three_set, Fintype.sum_bool, Set.mem_union,
     Set.mem_singleton_iff, Set.mem_empty_iff_false, diagTripleDist_apply,
     finThreeBoolEquiv_apply]; norm_num
+
 /-- Comprehensive non-vacuity and separation witnesses on `Fin 3` and `Fin 3 → Bool`. -/
 theorem exists_nontrivial_bayesianNetwork_witnesses :
     ∃ (D : Digraph (Fin 3)) (σ : Fin (Fintype.card (Fin 3)) ≃ Fin 3),

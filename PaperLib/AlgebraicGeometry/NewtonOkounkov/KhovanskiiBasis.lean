@@ -44,31 +44,37 @@ variable {k A Γ : Type*} [Field k] [CommRing A] [Algebra k A]
 `v.semigroup`. -/
 def IsKhovanskiiBasis (v : AlgebraValuation k A Γ) (B : Set A) : Prop :=
   AddSubmonoid.closure {γ : Γ | ∃ b ∈ B, b ≠ 0 ∧ v b = (γ : WithTop Γ)} = v.semigroup
+
 /-- Definitional unfolding of `v.IsKhovanskiiBasis B`. -/
 theorem isKhovanskiiBasis_def (v : AlgebraValuation k A Γ) (B : Set A) : v.IsKhovanskiiBasis B ↔
     AddSubmonoid.closure {γ : Γ | ∃ b ∈ B, b ≠ 0 ∧ v b = (γ : WithTop Γ)} = v.semigroup := by rfl
+
 /-- Characterization of `v.IsKhovanskiiBasis B` via additive closure of nonzero values in `B`. -/
 @[grind =] theorem isKhovanskiiBasis_iff (v : AlgebraValuation k A Γ) {B : Set A} :
     v.IsKhovanskiiBasis B ↔
       AddSubmonoid.closure {γ : Γ | ∃ b ∈ B, b ≠ 0 ∧ v b = (γ : WithTop Γ)} = v.semigroup :=
   v.isKhovanskiiBasis_def B
+
 /-- The whole algebra `Set.univ` is always a Khovanskii basis of `(A, v)`. -/
 @[simp] theorem isKhovanskiiBasis_univ (v : AlgebraValuation k A Γ) :
     v.IsKhovanskiiBasis Set.univ := (v.isKhovanskiiBasis_iff).mpr <| le_antisymm
   (AddSubmonoid.closure_le.mpr fun _ ⟨b, _, _, hvb⟩ ↦ v.mem_semigroup_iff.mpr ⟨b, hvb⟩)
   fun _ hγ ↦ let ⟨f, hf⟩ := v.mem_semigroup_iff.mp hγ
     AddSubmonoid.subset_closure ⟨f, trivial, v.map_ne_top_iff.mp (hf ▸ WithTop.coe_ne_top), hf⟩
+
 /-- Removing `0` from `B` does not change whether `B` is a Khovanskii basis of `(A, v)`. -/
 @[simp] theorem isKhovanskiiBasis_sdiff_singleton_zero (v : AlgebraValuation k A Γ)
     {B : Set A} : v.IsKhovanskiiBasis (B \ {0}) ↔ v.IsKhovanskiiBasis B := by
   simp only [v.isKhovanskiiBasis_iff, Set.mem_sdiff, Set.mem_singleton_iff, and_assoc]
   congr! 4; tauto
+
 /-- Enlarging a Khovanskii basis inside `A` preserves the Khovanskii basis property. -/
 theorem IsKhovanskiiBasis.mono {v : AlgebraValuation k A Γ} {B B' : Set A}
     (hBB' : B ⊆ B') (hB : v.IsKhovanskiiBasis B) : v.IsKhovanskiiBasis B' := by
   rw [v.isKhovanskiiBasis_iff] at hB ⊢; exact le_antisymm
     (AddSubmonoid.closure_le.mpr fun _ ⟨b, _, _, hvb⟩ ↦ v.mem_semigroup_iff.mpr ⟨b, hvb⟩)
     (hB ▸ AddSubmonoid.closure_mono fun _ ⟨b, hb, hb0, hvb⟩ ↦ ⟨b, hBB' hb, hb0, hvb⟩)
+
 /-- `γ` lies in the additive closure of `{v b | b ∈ B \ {0}}` iff `γ = v p` for some
 `p ∈ Submonoid.closure (B \ {0})`. -/
 theorem mem_closure_val_iff_exists_mem_closure (v : AlgebraValuation k A Γ) {B : Set A} {γ : Γ} :
@@ -96,6 +102,7 @@ theorem mem_closure_val_iff_exists_mem_closure (v : AlgebraValuation k A Γ) {B 
       have heq : δ = γ₁ + γ₂ :=
         WithTop.coe_eq_coe.mp (by rw [WithTop.coe_add, ← hγ₁, ← hγ₂, ← v.map_mul, hv12])
       exact heq ▸ add_mem (ih₁ γ₁ hγ₁) (ih₂ γ₂ hγ₂)
+
 /-- Multiplicative-monoid characterization: `v.IsKhovanskiiBasis B` holds iff every nonzero `f : A`
 has the same valuation as some product in `Submonoid.closure (B \ {0})`. -/
 theorem isKhovanskiiBasis_iff_forall_exists_mem_closure (v : AlgebraValuation k A Γ) {B : Set A} :
@@ -109,6 +116,7 @@ theorem isKhovanskiiBasis_iff_forall_exists_mem_closure (v : AlgebraValuation k 
   · obtain ⟨f, hf⟩ := v.mem_semigroup_iff.mp hγ
     obtain ⟨p, hp, hvp⟩ := h f (v.map_ne_top_iff.mp (hf ▸ WithTop.coe_ne_top))
     exact v.mem_closure_val_iff_exists_mem_closure.mpr ⟨p, hp, hvp.trans hf⟩
+
 /-- Leaf-hitting characterization: `v.IsKhovanskiiBasis B` holds iff for every `γ ∈ v.semigroup`,
 some `p ∈ Submonoid.closure (B \ {0})` has nonzero residue in `v.leaf γ`. -/
 theorem isKhovanskiiBasis_iff_leafMk_ne_zero (v : AlgebraValuation k A Γ) {B : Set A} :
@@ -124,6 +132,7 @@ theorem isKhovanskiiBasis_iff_leafMk_ne_zero (v : AlgebraValuation k A Γ) {B : 
     exact v.mem_closure_val_iff_exists_mem_closure.mpr ⟨p, hp, by
       simpa [v.toLinearValuation_apply] using
         v.toLinearValuation.leafMk_ne_zero_iff (x := ⟨p, hp_filt⟩).mp hne⟩
+
 /-- Under `v.HasOneDimLeaves`, `v.IsKhovanskiiBasis B` holds iff for every `γ ∈ v.semigroup`, some
 product in `Submonoid.closure (B \ {0})` spans `v.leaf γ`. -/
 theorem isKhovanskiiBasis_iff_leaf_span_of_hasOneDimLeaves (v : AlgebraValuation k A Γ)
@@ -140,20 +149,24 @@ theorem isKhovanskiiBasis_iff_leaf_span_of_hasOneDimLeaves (v : AlgebraValuation
       v.toLinearValuation.leafMk_ne_zero_iff.mpr (by rwa [v.toLinearValuation_apply])
     obtain ⟨c, hcw⟩ := hspan wf
     exact ⟨p, hp, hp_filt, fun h0 ↦ hwf_ne (by rw [hcw, h0, smul_zero])⟩
+
 /-- `B : Set A` is a subalgebra Khovanskii basis of `S : Subalgebra k A` for `v` if `B ⊆ S` and
 `Subtype.val ⁻¹' B` is a Khovanskii basis of `(S, v.restrictSubalgebra S)`. -/
 def IsSubalgebraKhovanskiiBasis (v : AlgebraValuation k A Γ) (B : Set A)
     (S : Subalgebra k A) : Prop :=
   B ⊆ S ∧ (v.restrictSubalgebra S).IsKhovanskiiBasis (Subtype.val ⁻¹' B)
+
 /-- Definitional unfolding of `v.IsSubalgebraKhovanskiiBasis B S`. -/
 theorem isSubalgebraKhovanskiiBasis_def (v : AlgebraValuation k A Γ) (B : Set A)
     (S : Subalgebra k A) : v.IsSubalgebraKhovanskiiBasis B S ↔
       B ⊆ S ∧ (v.restrictSubalgebra S).IsKhovanskiiBasis (Subtype.val ⁻¹' B) := by rfl
+
 /-- Characterization of `v.IsSubalgebraKhovanskiiBasis B S` via `B ⊆ S` and restriction to `S`. -/
 @[grind =] theorem isSubalgebraKhovanskiiBasis_iff (v : AlgebraValuation k A Γ) {B : Set A}
     {S : Subalgebra k A} : v.IsSubalgebraKhovanskiiBasis B S ↔
       B ⊆ S ∧ (v.restrictSubalgebra S).IsKhovanskiiBasis (Subtype.val ⁻¹' B) :=
   v.isSubalgebraKhovanskiiBasis_def B S
+
 /-- Explicit additive-closure characterization of `v.IsSubalgebraKhovanskiiBasis B S` inside `Γ`. -/
 theorem isSubalgebraKhovanskiiBasis_iff_closure_eq (v : AlgebraValuation k A Γ) {B : Set A}
     {S : Subalgebra k A} : v.IsSubalgebraKhovanskiiBasis B S ↔
@@ -165,6 +178,7 @@ theorem isSubalgebraKhovanskiiBasis_iff_closure_eq (v : AlgebraValuation k A Γ)
       {γ : Γ | ∃ b ∈ B, b ≠ 0 ∧ v b = (γ : WithTop Γ)} from
     Set.ext fun _ ↦ ⟨fun ⟨b, hbB, hb0, hvb⟩ ↦ ⟨b.1, hbB, fun h0 ↦ hb0 (Subtype.ext h0), hvb⟩,
       fun ⟨b, hbB, hb0, hvb⟩ ↦ ⟨⟨b, hBS hbB⟩, hbB, fun h0 ↦ hb0 (congrArg Subtype.val h0), hvb⟩⟩]
+
 /-- A subalgebra Khovanskii basis of `⊤` is equivalent to a Khovanskii basis of `(A, v)`. -/
 @[simp, grind =] theorem isSubalgebraKhovanskiiBasis_top_iff (v : AlgebraValuation k A Γ)
     {B : Set A} : v.IsSubalgebraKhovanskiiBasis B ⊤ ↔ v.IsKhovanskiiBasis B := by
@@ -172,6 +186,7 @@ theorem isSubalgebraKhovanskiiBasis_iff_closure_eq (v : AlgebraValuation k A Γ)
     and_iff_right (show B ⊆ (⊤ : Subalgebra k A) from fun _ _ ↦ Algebra.mem_top),
     show (v.restrictSubalgebra ⊤).semigroup = v.semigroup by
       ext γ; simp [AlgebraValuation.mem_semigroup_iff]]
+
 /-- `B₀ : Set S` is a Khovanskii basis of `(S, v.restrictSubalgebra S)` iff `Subtype.val '' B₀` is
 a subalgebra Khovanskii basis of `S` for `v`. -/
 theorem isSubalgebraKhovanskiiBasis_image_val_iff (v : AlgebraValuation k A Γ)
@@ -179,6 +194,7 @@ theorem isSubalgebraKhovanskiiBasis_image_val_iff (v : AlgebraValuation k A Γ)
       (v.restrictSubalgebra S).IsKhovanskiiBasis B₀ := by
   rw [v.isSubalgebraKhovanskiiBasis_iff, Set.preimage_image_eq B₀ Subtype.val_injective]
   exact and_iff_right (by rintro _ ⟨b, _, rfl⟩; exact b.2)
+
 /-- **Well-founded Khovanskii subduction.** Under `v.HasOneDimLeaves` and `WellFoundedGT` on
 `v.semigroup`, any Khovanskii basis `B` spans `A` via
 `{p ∈ Submonoid.closure (B \ {0}) | v f ≤ v p}`. -/
@@ -215,6 +231,7 @@ theorem mem_span_closure_of_isKhovanskiiBasis (v : AlgebraValuation k A Γ)
         Submodule.span_mono fun _ hp ↦ ⟨hp.1, (hvg ▸ hc.le).trans hp.2⟩
       rw [← add_sub_cancel (c • p₀) g]; exact add_mem (Submodule.smul_mem M c hp₀_span)
         (hmono (ih ⟨δ, hδ_mem⟩ hlt (g - c • p₀) hδ))
+
 /-- Under `v.HasOneDimLeaves` and `WellFoundedGT v.semigroup`, any Khovanskii basis `B` of `(A, v)`
 generates `A` as a `k`-algebra (`Algebra.adjoin k B = ⊤`). -/
 theorem adjoin_eq_top_of_isKhovanskiiBasis (v : AlgebraValuation k A Γ)
@@ -226,6 +243,7 @@ theorem adjoin_eq_top_of_isKhovanskiiBasis (v : AlgebraValuation k A Γ)
   have hspan : Submodule.span k {p : A | p ∈ Submonoid.closure (B \ {0}) ∧ v f ≤ v p} ≤
       (Algebra.adjoin k B).toSubmodule := Submodule.span_le.mpr fun _ hp ↦ hcl hp.1
   exact hspan (v.mem_span_closure_of_isKhovanskiiBasis hv hB hwf f)
+
 /-- Subalgebra Khovanskii subduction: under `(v.restrictSubalgebra S).HasOneDimLeaves` and
 `WellFoundedGT`, any subalgebra Khovanskii basis `B` of `S` satisfies `Algebra.adjoin k B = S`. -/
 theorem adjoin_eq_of_isSubalgebraKhovanskiiBasis (v : AlgebraValuation k A Γ)
@@ -239,6 +257,7 @@ theorem adjoin_eq_of_isSubalgebraKhovanskiiBasis (v : AlgebraValuation k A Γ)
     ⟨⟨f, hf⟩, htop ▸ Algebra.mem_top, rfl⟩
   rw [S.val.map_adjoin] at hmap
   exact Algebra.adjoin_mono (Set.image_preimage_subset Subtype.val B) hmap
+
 /-- The degree-augmented valuation semigroup `Γ_v(A) = {(γ, n) | ∃ f ∈ 𝒜 n, v f = γ}` of an
 `ℕ`-graded `k`-algebra `A = ⨁ n, 𝒜 n`. -/
 def gradedAlgebraSemigroup (v : AlgebraValuation k A Γ) (𝒜 : ℕ → Submodule k A)
@@ -247,15 +266,18 @@ def gradedAlgebraSemigroup (v : AlgebraValuation k A Γ) (𝒜 : ℕ → Submodu
   zero_mem' := ⟨1, SetLike.one_mem_graded 𝒜, v.map_one⟩
   add_mem' := fun ⟨f₁, hf₁, hvf₁⟩ ⟨f₂, hf₂, hvf₂⟩ ↦ ⟨f₁ * f₂, SetLike.mul_mem_graded hf₁ hf₂,
     by rw [v.map_mul, hvf₁, hvf₂]; exact WithTop.coe_add _ _⟩
+
 /-- Definitional unfolding of the carrier of `v.gradedAlgebraSemigroup 𝒜`. -/
 theorem gradedAlgebraSemigroup_def (v : AlgebraValuation k A Γ) (𝒜 : ℕ → Submodule k A)
     [GradedAlgebra 𝒜] : (v.gradedAlgebraSemigroup 𝒜 : Set (Γ × ℕ)) =
       {q : Γ × ℕ | ∃ f ∈ 𝒜 q.2, v f = (q.1 : WithTop Γ)} := by rfl
+
 /-- Membership criterion for the degree-augmented valuation semigroup
 `v.gradedAlgebraSemigroup 𝒜`. -/
 @[simp, grind =] theorem mem_gradedAlgebraSemigroup_iff (v : AlgebraValuation k A Γ)
     (𝒜 : ℕ → Submodule k A) [GradedAlgebra 𝒜] {q : Γ × ℕ} :
     q ∈ v.gradedAlgebraSemigroup 𝒜 ↔ ∃ f ∈ 𝒜 q.2, v f = (q.1 : WithTop Γ) := by rfl
+
 /-- **Graded Khovanskii subduction.** On a locally finite `ℕ`-graded `k`-algebra `A = ⨁ n, 𝒜 n`
 under `v.HasOneDimLeaves`, any `B` whose homogeneous degree-valuation pairs generate
 `v.gradedAlgebraSemigroup 𝒜` satisfies `Algebra.adjoin k B = ⊤`. -/
@@ -297,6 +319,7 @@ theorem adjoin_eq_top_of_closure_eq_gradedAlgebraSemigroup (v : AlgebraValuation
     obtain ⟨γ, hγ⟩ := vn.exists_coe_eq_of_ne_zero hf0; exact hind ⟨γ, ⟨f, hγ⟩⟩ f hγ
   exact eq_top_iff.mpr fun f _ ↦ DirectSum.Decomposition.inductionOn 𝒜 (zero_mem _)
     (fun m ↦ hdeg _ m) (fun _ _ hx hy ↦ add_mem hx hy) f
+
 /-- **Finite generation of `Γ_v(A)` vs. finite homogeneous generating sets.** On any `ℕ`-graded
 `k`-algebra `A = ⨁ n, 𝒜 n`, `(v.gradedAlgebraSemigroup 𝒜).FG` holds iff some finite homogeneous
 subset `B : Finset A` of nonzero elements generates `v.gradedAlgebraSemigroup 𝒜`. -/
@@ -333,6 +356,7 @@ theorem fg_gradedAlgebraSemigroup_iff (v : AlgebraValuation k A Γ)
     have hch : v.toLinearValuation b = (valOf ⟨b, hbB⟩ : WithTop Γ) :=
       (v.toLinearValuation.exists_coe_eq_of_ne_zero (hBhom b hbB).choose_spec.2).choose_spec
     rw [v.toLinearValuation_apply] at hch; exact WithTop.coe_eq_coe.mp (hch.symm.trans hvb)
+
 /-- Under `v.HasOneDimLeaves` and `∀ n, FiniteDimensional k (𝒜 n)`,
 `(v.gradedAlgebraSemigroup 𝒜).FG` implies `Algebra.FiniteType k A`. -/
 theorem finiteType_of_fg_gradedAlgebraSemigroup (v : AlgebraValuation k A Γ)
@@ -351,22 +375,29 @@ local instance instIsPrimeSpanXRat : (Ideal.span {(X : Polynomial ℚ)}).IsPrime
 
 /-- The localization `ℚ[X]_{(X)}` of `Polynomial ℚ` at the prime ideal `(X)`. -/
 abbrev LocalX : Type := Localization.AtPrime (Ideal.span {(X : Polynomial ℚ)})
+
 private lemma coeff_zero_ne_zero_of_mem_primeCompl
     (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) : s.1.coeff 0 ≠ 0 := by
   have hs := s.2; rw [Ideal.mem_primeCompl_iff, Ideal.mem_span_singleton, X_dvd_iff] at hs; exact hs
+
 private lemma natTrailingDegree_eq_zero_of_mem_primeCompl
     (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) : s.1.natTrailingDegree = 0 :=
   natTrailingDegree_eq_zero.mpr (.inr (coeff_zero_ne_zero_of_mem_primeCompl s))
+
 private lemma ne_zero_of_mem_primeCompl
     (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) : s.1 ≠ 0 :=
   fun h ↦ coeff_zero_ne_zero_of_mem_primeCompl s (by simp [h])
+
 /-- The `X`-adic order of `p : Polynomial ℚ`, sending `0` to `⊤` and `p ≠ 0` to
 `(p.natTrailingDegree : ℤ)`. -/
 noncomputable def ordX (p : Polynomial ℚ) : WithTop ℤ := p.support.inf fun n ↦ ((n : ℤ) : WithTop ℤ)
+
 /-- Definitional unfolding of the `X`-adic order `ordX p`. -/
 theorem ordX_def (p : Polynomial ℚ) : ordX p = p.support.inf fun n ↦ ((n : ℤ) : WithTop ℤ) := by rfl
+
 /-- The `X`-adic order of `0` is `⊤`. -/
 @[simp, grind =] theorem ordX_zero : ordX 0 = ⊤ := by simp [ordX_def]
+
 /-- For `p ≠ 0`, `ordX p` equals the integer cast of `p.natTrailingDegree`. -/
 @[simp, grind =] theorem ordX_of_ne_zero {p : Polynomial ℚ} (hp : p ≠ 0) :
     ordX p = ((p.natTrailingDegree : ℤ) : WithTop ℤ) := by
@@ -375,23 +406,28 @@ theorem ordX_def (p : Polynomial ℚ) : ordX p = p.support.inf fun n ↦ ((n : �
       (natTrailingDegree_mem_support_of_ne_zero hp))
     (Finset.le_inf fun _ hn ↦ WithTop.coe_le_coe.mpr (Nat.cast_le.mpr
       (natTrailingDegree_le_of_ne_zero (mem_support_iff.mp hn))))
+
 /-- The `X`-adic order of `1` is `0`. -/
 theorem ordX_one : ordX 1 = 0 := by
   rw [ordX_of_ne_zero one_ne_zero, natTrailingDegree_one, Nat.cast_zero, WithTop.coe_zero]
+
 /-- The `X`-adic order `ordX p` equals `⊤` iff `p = 0`. -/
 @[simp, grind =] theorem ordX_eq_top_iff {p : Polynomial ℚ} : ordX p = ⊤ ↔ p = 0 :=
   ⟨fun h ↦ by_contradiction fun hp ↦ WithTop.coe_ne_top ((ordX_of_ne_zero hp).symm.trans h),
     fun hp ↦ hp ▸ ordX_zero⟩
+
 /-- The `X`-adic order `ordX` is additive on products of polynomials in `ℚ[X]`. -/
 theorem ordX_mul (p q : Polynomial ℚ) : ordX (p * q) = ordX p + ordX q := by
   by_cases hp : p = 0; · simp [hp]
   by_cases hq : q = 0; · simp [hq]
   rw [ordX_of_ne_zero (mul_ne_zero hp hq), ordX_of_ne_zero hp, ordX_of_ne_zero hq,
     natTrailingDegree_mul hp hq, Nat.cast_add, WithTop.coe_add]
+
 private lemma ordX_eq_zero_of_mem_primeCompl (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) :
     ordX s.1 = 0 := by
   rw [ordX_of_ne_zero (ne_zero_of_mem_primeCompl s),
     natTrailingDegree_eq_zero_of_mem_primeCompl s, Nat.cast_zero, WithTop.coe_zero]
+
 /-- Fractions equivalent in `ℚ[X]_{(X)}` have equal numerator `X`-adic orders. -/
 theorem ordX_congr {a c : Polynomial ℚ} {b d : (Ideal.span {(X : Polynomial ℚ)}).primeCompl}
     (h : Localization.r (Ideal.span {(X : Polynomial ℚ)}).primeCompl (a, b) (c, d)) :
@@ -401,6 +437,7 @@ theorem ordX_congr {a c : Polynomial ℚ} {b d : (Ideal.span {(X : Polynomial �
   rwa [ordX_mul, ordX_mul, ordX_mul, ordX_mul, ordX_eq_zero_of_mem_primeCompl u,
     ordX_eq_zero_of_mem_primeCompl b, ordX_eq_zero_of_mem_primeCompl d, zero_add, zero_add,
     zero_add] at hval
+
 /-- The `X`-adic valuation `ord_X : ℚ[X]_{(X)} → ℤ ∪ {⊤}` sending `0` to `⊤` and `p / s` (`p ≠ 0`,
 `s(0) ≠ 0`) to `(p.natTrailingDegree : ℤ)`. -/
 noncomputable def localXValuation : AlgebraValuation ℚ LocalX ℤ where
@@ -429,24 +466,29 @@ noncomputable def localXValuation : AlgebraValuation ℚ LocalX ℤ where
   map_mul' x y := Localization.induction_on₂ x y fun ⟨p, s⟩ ⟨q, t⟩ ↦ by
     rw [Localization.mk_mul, Localization.liftOn_mk, Localization.liftOn_mk,
       Localization.liftOn_mk, ordX_mul]
+
 /-- Definitional unfolding of `localXValuation z` via `Localization.liftOn`. -/
 theorem localXValuation_def (z : LocalX) : localXValuation z =
     Localization.liftOn z (fun p _ ↦ ordX p) (fun {_ _ _ _} h ↦ ordX_congr h) := by rfl
+
 /-- Evaluating `localXValuation` on a fraction `Localization.mk p s` yields `ordX p`. -/
 @[simp, grind =] theorem localXValuation_mk (p : Polynomial ℚ)
     (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) :
     localXValuation (Localization.mk p s) = ordX p := by rfl
+
 /-- On a fraction `Localization.mk p s` with `p ≠ 0`, `localXValuation` equals
 `p.natTrailingDegree`. -/
 theorem localXValuation_mk_of_ne_zero {p : Polynomial ℚ} (hp : p ≠ 0)
     (s : (Ideal.span {(X : Polynomial ℚ)}).primeCompl) :
     localXValuation (Localization.mk p s) = ((p.natTrailingDegree : ℤ) : WithTop ℤ) := by
   rw [localXValuation_mk, ordX_of_ne_zero hp]
+
 /-- The `X`-adic valuation of the image of `X` in `ℚ[X]_{(X)}` equals `1`. -/
 @[simp, grind =] theorem localXValuation_algebraMap_X :
     localXValuation (algebraMap (Polynomial ℚ) LocalX X) = (1 : WithTop ℤ) := by
   rw [← Localization.mk_one_eq_algebraMap, localXValuation_mk_of_ne_zero X_ne_zero,
     natTrailingDegree_X, Nat.cast_one, WithTop.coe_one]
+
 /-- `localXValuation` on `ℚ[X]_{(X)}` has leaves of dimension at most one over `ℚ`. -/
 theorem hasOneDimLeaves_localXValuation : localXValuation.HasOneDimLeaves := by
   intro γ u w hu; let v := localXValuation.toLinearValuation; by_cases hγ0 : γ < 0
@@ -503,6 +545,7 @@ theorem hasOneDimLeaves_localXValuation : localXValuation.HasOneDimLeaves := by
         exact ⟨c, sub_eq_zero.mp (hlin ▸ hgoal)⟩
     obtain ⟨cu, hcu⟩ := hd u; obtain ⟨cw, hcw⟩ := hd w
     exact ⟨cw * cu⁻¹, by rw [hcw, hcu, mul_smul, inv_smul_smul₀ (fun h0 ↦ hu (by simp [hcu, h0]))]⟩
+
 /-- The valuation semigroup of `localXValuation` on `ℚ[X]_{(X)}` is `{z : ℤ | 0 ≤ z} = ⟨1⟩_+`. -/
 theorem semigroup_localXValuation_eq_closure_one :
     localXValuation.semigroup = AddSubmonoid.closure ({(1 : ℤ)} : Set ℤ) := by
@@ -521,6 +564,7 @@ theorem semigroup_localXValuation_eq_closure_one :
     | add _ _ _ _ ih₁ ih₂ =>
       obtain ⟨x₁, hx₁⟩ := ih₁; obtain ⟨x₂, hx₂⟩ := ih₂
       exact ⟨x₁ * x₂, by rw [localXValuation.map_mul, hx₁, hx₂, WithTop.coe_add]⟩
+
 /-- `{X}` is a Khovanskii basis of `(ℚ[X]_{(X)}, localXValuation)`. -/
 theorem isKhovanskiiBasis_singleton_X_localXValuation :
     localXValuation.IsKhovanskiiBasis ({algebraMap (Polynomial ℚ) LocalX X} : Set LocalX) := by
@@ -533,9 +577,11 @@ theorem isKhovanskiiBasis_singleton_X_localXValuation :
   · rintro _ rfl; exact ⟨algebraMap (Polynomial ℚ) LocalX X, rfl,
       localXValuation.map_ne_top_iff.mp (localXValuation_algebraMap_X ▸ WithTop.one_ne_top),
       localXValuation_algebraMap_X⟩
+
 private lemma one_add_X_mem_primeCompl :
     (1 + X : Polynomial ℚ) ∈ (Ideal.span {(X : Polynomial ℚ)}).primeCompl := by
   rw [Ideal.mem_primeCompl_iff, Ideal.mem_span_singleton, X_dvd_iff]; simp
+
 /-- **Necessity of well-founded ascent.** Although `localXValuation` has leaves of dimension at
 most one over `ℚ` and `{X}` is a Khovanskii basis of `ℚ[X]_{(X)}`, `{X}` fails to generate
 `ℚ[X]_{(X)}` as a `ℚ`-algebra (`(1 + X)⁻¹ ∉ ℚ[X]`). -/
@@ -585,12 +631,14 @@ theorem isKhovanskiiBasis_range_X_lexFlagValuation (d : ℕ) :
       | succ _ ihn => rw [succ_nsmul, succ_nsmul, lexExponent_add, ihn]
   rw [hlex_sum]; refine sum_mem fun i _ ↦ nsmul_mem (AddSubmonoid.subset_closure ?_) (α i)
   exact ⟨X i, ⟨i, rfl⟩, X_ne_zero i, lexFlagValuation_X k d i⟩
+
 /-- Positive `[Nontrivial]` witness for `IsSubalgebraKhovanskiiBasis` on `⊤`. -/
 theorem isSubalgebraKhovanskiiBasis_range_X_top_lexFlagValuation (d : ℕ) :
     (lexFlagValuation k d).IsSubalgebraKhovanskiiBasis
       (Set.range (X : Fin d → MvPolynomial (Fin d) k)) ⊤ :=
   ((lexFlagValuation k d).isSubalgebraKhovanskiiBasis_top_iff).mpr
     (isKhovanskiiBasis_range_X_lexFlagValuation k d)
+
 /-- Negative `[Nontrivial]` witness: for `1 ≤ d`, `∅` is not a Khovanskii basis for
 `lexFlagValuation k d`. -/
 theorem not_isKhovanskiiBasis_empty_lexFlagValuation {d : ℕ} (hd : 1 ≤ d) :
@@ -602,6 +650,7 @@ theorem not_isKhovanskiiBasis_empty_lexFlagValuation {d : ℕ} (hd : 1 ≤ d) :
         lexFlagValuation k d b = (γ : WithTop (Lex (Fin d →₀ ℤ)))} = ⊥ by simp,
     AddSubmonoid.mem_bot] at hmem
   simpa [ofLex_lexExponent_apply] using congrArg (fun z : Lex (Fin d →₀ ℤ) ↦ ofLex z i₀) hmem
+
 /-- Negative `[Nontrivial]` witness: `{X 0}` is not a Khovanskii basis for
 `lexFlagValuation k 2`. -/
 theorem not_isKhovanskiiBasis_singleton_X_zero_lexFlagValuation :
@@ -618,6 +667,7 @@ theorem not_isKhovanskiiBasis_singleton_X_zero_lexFlagValuation :
     | zero => rfl
     | add _ _ _ _ ih₁ ih₂ => simp [ih₁, ih₂]
   simpa [ofLex_lexExponent_apply] using hvanish _ hmem
+
 /-- Negative `[Nontrivial]` witness: `{X 0}` is not a subalgebra Khovanskii basis of `⊤` for
 `lexFlagValuation k 2`. -/
 theorem not_isSubalgebraKhovanskiiBasis_singleton_X_zero_top_lexFlagValuation :

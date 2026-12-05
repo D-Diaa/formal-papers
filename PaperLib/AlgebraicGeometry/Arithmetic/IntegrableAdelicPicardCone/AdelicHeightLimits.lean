@@ -37,6 +37,7 @@ private lemma update_prefix_step {m : ℕ} {M : Fin m → Type u} (g g' : ∀ i 
   · have hne : i.val ≠ k.val := fun h ↦ hi (Fin.ext h)
     have hiff : i.val < k.val + 1 ↔ i.val < k.val := by omega
     simp [Function.update, hi, hiff]
+
 private lemma tendsto_finset_sum_nat {ι : Type*} (s : Finset ι) {f : ι → ℕ → ℝ} {a : ι → ℝ}
     (hf : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 (a i))) :
     Tendsto (fun n ↦ ∑ i ∈ s, f i n) atTop (𝓝 (∑ i ∈ s, a i)) := by
@@ -53,9 +54,11 @@ variable {m : ℕ} {M : Fin m → Type u} [∀ i, PseudoMetricSpace (M i)]
 noncomputable def adelicInterLimit (S : ∀ i : Fin m, Set (M i)) (I : (∀ i, M i) → ℝ)
     (g : ∀ i, M i) : ℝ :=
   limUnder (Filter.pi fun i ↦ 𝓝[S i] (g i)) I
+
 /-- Definitional unfolding of `adelicInterLimit`. -/
 theorem adelicInterLimit_def (S : ∀ i : Fin m, Set (M i)) (I : (∀ i, M i) → ℝ) (g : ∀ i, M i) :
     adelicInterLimit S I g = limUnder (Filter.pi fun i ↦ 𝓝[S i] (g i)) I := by rfl
+
 private lemma sum_deg_mul_dist_lt {deg d : Fin m → ℝ} {ε : ℝ}
     (hε : 0 < ε) (hd0 : ∀ i, 0 ≤ d i)
     (hd : ∀ i, d i ≤ ε / ((∑ j : Fin m, (|deg j| + 1)) + 1)) :
@@ -95,6 +98,7 @@ theorem abs_sub_le_sum_mul_dist_of_update_bound
     (fun j ↦ by dsimp [h]; split_ifs <;> [exact hg' j; exact hg j]) (hg' k)
   rw [← update_prefix_step g g' k, show h k.val k = g k by simp [h], dist_comm] at hstep
   exact hstep
+
 /-- **Cauchy Convergence** along approximating sequences in `∏ i, S i` under the update bound. -/
 theorem cauchySeq_of_update_bound {gs : ∀ i, ℕ → M i} {g : ∀ i, M i}
     (hS : ∀ i k, gs i k ∈ S i) (htend : ∀ i, Tendsto (gs i) atTop (𝓝 (g i))) :
@@ -115,6 +119,7 @@ theorem cauchySeq_of_update_bound {gs : ∀ i, ℕ → M i} {g : ∀ i, M i}
     _ = dist (gs i k) (g i) + dist (gs i l) (g i) := by rw [dist_comm (g i)]
     _ ≤ ε / (2 * C) + ε / (2 * C) := add_le_add hk'.le hl'.le
     _ = ε / C := by field_simp [hC_pos.ne']; ring
+
 private lemma tendsto_pi_nhdsWithin_adelicInterLimit {g : ∀ i, M i}
     (hg : ∀ i, g i ∈ closure (S i)) :
     Tendsto I (Filter.pi fun i ↦ 𝓝[S i] (g i)) (𝓝 (adelicInterLimit S I g)) := by
@@ -155,6 +160,7 @@ private lemma tendsto_pi_nhdsWithin_adelicInterLimit {g : ∀ i, M i}
       _ < ε / 2 + ε / 2 := add_lt_add hbx hk₀_L
       _ = ε := add_halves ε
   rw [adelicInterLimit_def]; exact tendsto_nhds_limUnder ⟨L, hF⟩
+
 /-- **Unique Continuous Extension Limit Theorem**: every approximating sequence `gs i k ∈ S i`
 converging to `g i ∈ closure (S i)` satisfies `I (gs · k) → adelicInterLimit S I g`. -/
 theorem tendsto_adelicInterLimit {gs : ∀ i, ℕ → M i} {g : ∀ i, M i}
@@ -164,6 +170,7 @@ theorem tendsto_adelicInterLimit {gs : ∀ i, ℕ → M i} {g : ∀ i, M i}
   exact (tendsto_pi_nhdsWithin_adelicInterLimit hI hg).comp (Filter.tendsto_pi.mpr fun i ↦
     tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (htend i)
       (Filter.Eventually.of_forall (hS i)))
+
 /-- On tuples already in `∏ i, S i`, `adelicInterLimit S I g` recovers `I g`. -/
 theorem adelicInterLimit_eq_of_mem {g : ∀ i, M i} (hg : ∀ i, g i ∈ S i) :
     adelicInterLimit S I g = I g :=
@@ -171,6 +178,7 @@ theorem adelicInterLimit_eq_of_mem {g : ∀ i, M i} (hg : ∀ i, g i ∈ S i) :
     (tendsto_adelicInterLimit hI (gs := fun i _ ↦ g i) (fun i _ ↦ hg i)
       (fun _ ↦ tendsto_const_nhds))
     tendsto_const_nhds
+
 /-- **Lipschitz Stability of `adelicInterLimit`** on `∏ i, closure (S i)`. -/
 theorem abs_adelicInterLimit_sub_le {g g' : ∀ i, M i}
     (hg : ∀ i, g i ∈ closure (S i)) (hg' : ∀ i, g' i ∈ closure (S i)) :
@@ -224,6 +232,7 @@ theorem adelicMetricInterLimit_tendsto
         (fun i ↦ {x : AdelicMetricSpace w Y (g₀ i) |
           IsModelAdelicMetric (g₀ i) (M_mod i) x.metric}) I g)) :=
   tendsto_adelicInterLimit hI hmod htend
+
 /-- **Lipschitz Stability of Semipositive Adelic Intersection Numbers** on `AdelicMetricSpace`. -/
 theorem abs_adelicMetricInterLimit_sub_le
     {I : (∀ i : Fin m, AdelicMetricSpace w Y (g₀ i)) → ℝ} {deg : Fin m → ℝ}
@@ -256,18 +265,22 @@ def dspAltSum (I : (Fin m → G) → ℝ) (p q : Fin m → G) : ℝ :=
   ∑ ε : Fin m → Bool,
     (-1 : ℝ) ^ (Finset.univ.filter fun i ↦ ε i = true).card *
       I (fun i ↦ if ε i then q i else p i)
+
 /-- Definitional unfolding of `dspAltSum`. -/
 theorem dspAltSum_def (I : (Fin m → G) → ℝ) (p q : Fin m → G) :
     dspAltSum I p q =
       ∑ ε : Fin m → Bool,
         (-1 : ℝ) ^ (Finset.univ.filter fun i ↦ ε i = true).card *
           I (fun i ↦ if ε i then q i else p i) := by rfl
+
 private lemma update_bool_inv_false {ε : Fin m → Bool} {k : Fin m} (hk : ε k = false) :
     Function.update (Function.update ε k true) k false = ε := by
   funext i; by_cases hi : i = k <;> [ (subst hi; simp [hk]); simp [Function.update, hi] ]
+
 private lemma update_bool_inv_true {ε : Fin m → Bool} {k : Fin m} (hk : ε k = true) :
     Function.update (Function.update ε k false) k true = ε := by
   funext i; by_cases hi : i = k <;> [ (subst hi; simp [hk]); simp [Function.update, hi] ]
+
 private lemma bool_partition (k : Fin m) :
     Disjoint (Finset.univ.filter fun ε : Fin m → Bool ↦ ε k = false)
       (Finset.univ.filter fun ε : Fin m → Bool ↦ ε k = true) ∧
@@ -276,6 +289,7 @@ private lemma bool_partition (k : Fin m) :
   refine ⟨Finset.disjoint_filter.mpr fun _ _ h0 h1 ↦ by simp [h0] at h1, ?_⟩
   ext ε; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
   cases ε k <;> simp
+
 private lemma dspAltSum_eq_sum_filter_false (I : (Fin m → G) → ℝ) (p q : Fin m → G) (k : Fin m) :
     dspAltSum I p q =
       ∑ ε ∈ Finset.univ.filter (fun ε : Fin m → Bool ↦ ε k = false),
@@ -320,30 +334,37 @@ section AddCommGroupDSP
 variable [AddCommGroup G]
 /-- An element `x : G` is **DSP-decomposable** relative to `P` if `x = p - q` with `p, q ∈ P`. -/
 def IsDSPDecomposable (P : Set G) (x : G) : Prop := ∃ p ∈ P, ∃ q ∈ P, x = p - q
+
 /-- Definitional unfolding of `IsDSPDecomposable`. -/
 theorem isDSPDecomposable_def (P : Set G) (x : G) :
     IsDSPDecomposable P x = (∃ p ∈ P, ∃ q ∈ P, x = p - q) := by rfl
+
 /-- Equivalence characterization of `IsDSPDecomposable`. -/
 theorem isDSPDecomposable_iff (P : Set G) (x : G) :
     IsDSPDecomposable P x ↔ ∃ p ∈ P, ∃ q ∈ P, x = p - q := by rfl
+
 /-- Every element of `P` is DSP-decomposable when `0 ∈ P`. -/
 theorem isDSPDecomposable_of_mem {P : Set G} (hP0 : (0 : G) ∈ P) {x : G} (hx : x ∈ P) :
     IsDSPDecomposable P x := ⟨x, hx, 0, hP0, (sub_zero x).symm⟩
+
 /-- DSP-decomposable elements are closed under addition when `P` is additively closed. -/
 theorem isDSPDecomposable_add {P : Set G} (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b ∈ P)
     {x y : G} (hx : IsDSPDecomposable P x) (hy : IsDSPDecomposable P y) :
     IsDSPDecomposable P (x + y) := by
   obtain ⟨p₁, hp₁, q₁, hq₁, rfl⟩ := hx; obtain ⟨p₂, hp₂, q₂, hq₂, rfl⟩ := hy
   exact ⟨p₁ + p₂, hPadd _ hp₁ _ hp₂, q₁ + q₂, hPadd _ hq₁ _ hq₂, by abel⟩
+
 /-- DSP-decomposable elements are closed under negation. -/
 theorem isDSPDecomposable_neg {P : Set G} {x : G} (hx : IsDSPDecomposable P x) :
     IsDSPDecomposable P (-x) := by
   obtain ⟨p, hp, q, hq, rfl⟩ := hx; exact ⟨q, hq, p, hp, by abel⟩
+
 /-- DSP-decomposable elements are closed under subtraction when `P` is additively closed. -/
 theorem isDSPDecomposable_sub {P : Set G} (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b ∈ P)
     {x y : G} (hx : IsDSPDecomposable P x) (hy : IsDSPDecomposable P y) :
     IsDSPDecomposable P (x - y) := by
   rw [sub_eq_add_neg]; exact isDSPDecomposable_add hPadd hx (isDSPDecomposable_neg hy)
+
 /-- Canonical multilinear extension of `I` from `P^m` to DSP-decomposable `m`-tuples (returning `0`
 outside DSP tuples). -/
 noncomputable def dspMultilinearExt (P : Set G) (I : (Fin m → G) → ℝ) (x : Fin m → G) : ℝ := by
@@ -360,6 +381,7 @@ include hI_add
 private lemma map_update_zero_of_multiadditive (hP0 : (0 : G) ∈ P)
     {g : Fin m → G} (hg : ∀ j, g j ∈ P) (i : Fin m) : I (Function.update g i 0) = 0 := by
   have h := hI_add g i 0 0 hg hP0 hP0; rw [add_zero] at h; linarith
+
 private lemma dspAltSum_replace_slot {p q : Fin m → G} (hp : ∀ i, p i ∈ P) (hq : ∀ i, q i ∈ P)
     (k : Fin m) {a b : G} (ha : a ∈ P) (hb : b ∈ P) (heq : p k + b = a + q k) :
     dspAltSum I p q = dspAltSum I (Function.update p k a) (Function.update q k b) := by
@@ -377,6 +399,7 @@ private lemma dspAltSum_replace_slot {p q : Fin m → G} (hp : ∀ i, p i ∈ P)
   have hsum2 := hI_add gε k a (q k) hgε ha (hq k)
   rw [show I (Function.update gε k (p k)) - I (Function.update gε k (q k)) =
     I (Function.update gε k a) - I (Function.update gε k b) by linarith]
+
 /-- **Well-Definedness of `dspAltSum`**: if `p i + q' i = p' i + q i` for all `i : Fin m` with
 `p, q, p', q'` in `P`, then `dspAltSum I p q = dspAltSum I p' q'`. -/
 theorem dspAltSum_wellDefined {p q p' q' : Fin m → G}
@@ -405,6 +428,7 @@ theorem dspAltSum_wellDefined {p q p' q' : Fin m → G}
   rw [← show hp_s m = p' by funext i; simp [hp_s, i.isLt],
     ← show hq_s m = q' by funext i; simp [hq_s, i.isLt]]
   exact (hinv m le_rfl).symm
+
 /-- Evaluation of `dspMultilinearExt` via any DSP decomposition `x i = p i - q i`. -/
 theorem dspMultilinearExt_eq_dspAltSum {x p q : Fin m → G}
     (hp : ∀ i, p i ∈ P) (hq : ∀ i, q i ∈ P) (hx : ∀ i, x i = p i - q i) :
@@ -414,6 +438,7 @@ theorem dspMultilinearExt_eq_dspAltSum {x p q : Fin m → G}
   refine dspAltSum_wellDefined hI_add (fun i ↦ (hdsp i).choose_spec.1)
     (fun i ↦ (hdsp i).choose_spec.2.choose_spec.1) hp hq fun i ↦
     sub_eq_sub_iff_add_eq_add.mp ((hdsp i).choose_spec.2.choose_spec.2.symm.trans (hx i))
+
 /-- On tuples in `P^m`, `dspMultilinearExt P I x` coincides with `I x`. -/
 theorem dspMultilinearExt_eq_of_mem (hP0 : (0 : G) ∈ P) {x : Fin m → G} (hx : ∀ i, x i ∈ P) :
     dspMultilinearExt P I x = I x := by
@@ -430,6 +455,7 @@ theorem dspMultilinearExt_eq_of_mem (hP0 : (0 : G) ∈ P) {x : Fin m → G} (hx 
       funext i; by_cases hi : i = k <;> [ (subst hi; simp [hk]); simp [gε, Function.update, hi] ],
       map_update_zero_of_multiadditive hI_add hP0 hgε k, mul_zero]
   · intro h; exact absurd (Finset.mem_univ _) h
+
 /-- Slotwise additivity of `dspMultilinearExt` on DSP tuples. -/
 theorem dspMultilinearExt_update_add (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b ∈ P)
     {x : Fin m → G} (hx : ∀ j, IsDSPDecomposable P (x j)) (k : Fin m)
@@ -462,6 +488,7 @@ theorem dspMultilinearExt_update_add (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b �
     funext i; by_cases hi : i = k <;> [ (subst hi; simp); simp [gε, Function.update, hi] ]
   simp only [Function.update_self, hup]
   rw [hI_add gε k pa pb hgε hpa hpb, hI_add gε k qa qb hgε hqa hqb]; ring
+
 /-- Slotwise negation of `dspMultilinearExt` on DSP tuples. -/
 theorem dspMultilinearExt_update_neg {x : Fin m → G} (hx : ∀ j, IsDSPDecomposable P (x j))
     (k : Fin m) :
@@ -483,6 +510,7 @@ theorem dspMultilinearExt_update_neg {x : Fin m → G} (hx : ∀ j, IsDSPDecompo
         Function.update p k (q k) i) k w = Function.update gε k w := fun _ ↦ by
     funext i; by_cases hi : i = k <;> [ (subst hi; simp); simp [gε, Function.update, hi] ]
   simp only [Function.update_self, hup]; ring
+
 /-- Slotwise subtraction of `dspMultilinearExt` on DSP tuples. -/
 theorem dspMultilinearExt_update_sub (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b ∈ P)
     {x : Fin m → G} (hx : ∀ j, IsDSPDecomposable P (x j)) (k : Fin m)
@@ -496,6 +524,7 @@ theorem dspMultilinearExt_update_sub (hPadd : ∀ a ∈ P, ∀ b ∈ P, a + b �
   have hneg := dspMultilinearExt_update_neg hI_add hx' k
   simp only [Function.update_idem, Function.update_self] at hneg
   rw [hneg, sub_eq_add_neg]
+
 /-- Permutation symmetry of `dspMultilinearExt` on DSP tuples. -/
 theorem dspMultilinearExt_comp_perm (σ : Equiv.Perm (Fin m))
     (hperm : ∀ g : Fin m → G, (∀ j, g j ∈ P) → I (g ∘ σ) = I g)
@@ -592,6 +621,7 @@ variable {Ω : Type v} {w : PosPlaceWeights Ω} {Y : Ω → Type u}
 private lemma localSupNorm_comp_le {Z : Type u} [TopologicalSpace Z] [CompactSpace Z]
     (g : C(Z, ℝ)) (f : C(Z, Z)) : localSupNorm (g.comp f) ≤ localSupNorm g :=
   localSupNorm_le (localSupNorm_nonneg g) fun x ↦ abs_le_localSupNorm g (f x)
+
 /-- Tate's renormalization operator on weighted `ℓ¹` adelic potentials:
 `φ ↦ (1 / q) • (φ ∘ f + ψ₀)`. -/
 noncomputable def tatePotentialOp (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
@@ -606,11 +636,13 @@ noncomputable def tatePotentialOp (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     have hle := (localSupNorm_add_le ((φ.toFun v).comp (f v)) (ψ₀.toFun v)).trans
       (add_le_add (localSupNorm_comp_le (φ.toFun v) (f v)) le_rfl)
     linarith [mul_le_mul_of_nonneg_left hle (mul_nonneg (w.weight_nonneg v) hq_nonneg)]
+
 /-- Placewise evaluation formula for `tatePotentialOp`. -/
 @[simp, grind =] theorem tatePotentialOp_toFun (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     (ψ₀ φ : AdelicPotential w Y) (v : Ω) :
     (tatePotentialOp f q ψ₀ φ).toFun v = ((q : ℝ)⁻¹) • ((φ.toFun v).comp (f v) + ψ₀.toFun v) := by
   rfl
+
 private lemma dist_tatePotentialOp_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     (ψ₀ φ₁ φ₂ : AdelicPotential w Y) :
     dist (tatePotentialOp f q ψ₀ φ₁) (tatePotentialOp f q ψ₀ φ₂) ≤ (q : ℝ)⁻¹ * dist φ₁ φ₂ := by
@@ -628,22 +660,26 @@ private lemma dist_tatePotentialOp_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
 variable {g₀ : ∀ v : Ω, PosContinuousWeight (Y v)}
 local instance instNonemptyAdelicMetricSpace : Nonempty (AdelicMetricSpace w Y g₀) :=
   ⟨AdelicMetricSpace.refMetric⟩
+
 /-- Tate's renormalization operator on `AdelicMetricSpace w Y g₀`. -/
 noncomputable def tateMetricOp (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ) (ψ₀ : AdelicPotential w Y)
     (g : AdelicMetricSpace w Y g₀) : AdelicMetricSpace w Y g₀ :=
   (adelicMetricSpaceEquiv w Y g₀).symm (tatePotentialOp f q ψ₀ (adelicMetricSpaceEquiv w Y g₀ g))
+
 /-- Definitional unfolding of `tateMetricOp`. -/
 theorem tateMetricOp_def (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ) (ψ₀ : AdelicPotential w Y)
     (g : AdelicMetricSpace w Y g₀) :
     tateMetricOp f q ψ₀ g =
       (adelicMetricSpaceEquiv w Y g₀).symm
         (tatePotentialOp f q ψ₀ (adelicMetricSpaceEquiv w Y g₀ g)) := by rfl
+
 /-- Relative potential of `tateMetricOp f q ψ₀ g` from the reference metric `g₀`. -/
 @[simp, grind =] theorem tateMetricOp_relPotential (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     (ψ₀ : AdelicPotential w Y) (g : AdelicMetricSpace w Y g₀) :
     AdelicMetricSpace.refMetric.relPotential (tateMetricOp f q ψ₀ g) =
       tatePotentialOp f q ψ₀ (AdelicMetricSpace.refMetric.relPotential g) := by
   simp [tateMetricOp_def]
+
 /-- Pointwise metric evaluation formula for `tateMetricOp f q ψ₀ g`. -/
 theorem tateMetricOp_metric_toFun (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     (ψ₀ : AdelicPotential w Y) (g : AdelicMetricSpace w Y g₀) (v : Ω) (x : Y v) :
@@ -655,6 +691,7 @@ theorem tateMetricOp_metric_toFun (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     PosContinuousWeight.twist_toFun, tatePotentialOp_toFun, ContinuousMap.smul_apply,
     ContinuousMap.add_apply, ContinuousMap.comp_apply, smul_eq_mul,
     AdelicMetricSpace.relPotential_toFun]
+
 /-- Contraction bound `dist (T g₁) (T g₂) ≤ q⁻¹ * dist g₁ g₂` for `tateMetricOp`. -/
 theorem dist_tateMetricOp_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ) (ψ₀ : AdelicPotential w Y)
     (g₁ g₂ : AdelicMetricSpace w Y g₀) :
@@ -663,28 +700,33 @@ theorem dist_tateMetricOp_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ) (ψ₀ : Ad
   simpa only [(adelicMetricSpaceEquiv w Y g₀).isometry.dist_eq] using
     dist_tatePotentialOp_le f q ψ₀ (adelicMetricSpaceEquiv w Y g₀ g₁)
       (adelicMetricSpaceEquiv w Y g₀ g₂)
+
 /-- For degree `q ≥ 2`, `tateMetricOp f q ψ₀` is a `q⁻¹`-contraction on `AdelicMetricSpace`. -/
 theorem contractingWith_tateMetricOp (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) :
     ContractingWith ⟨(q : ℝ)⁻¹, by positivity⟩ (tateMetricOp (g₀ := g₀) f q ψ₀) :=
   ⟨inv_lt_one_of_one_lt₀ (by exact_mod_cast (by omega : 1 < q)),
     LipschitzWith.of_dist_le_mul fun g₁ g₂ ↦ dist_tateMetricOp_le f q ψ₀ g₁ g₂⟩
+
 /-- **Canonical Dynamical Adelic Metric** of `(f, q, ψ₀)` via Banach's fixed-point theorem. -/
 noncomputable def tateCanonicalMetric (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) : AdelicMetricSpace w Y g₀ :=
   (contractingWith_tateMetricOp (g₀ := g₀) f hq ψ₀).fixedPoint (tateMetricOp f q ψ₀)
+
 /-- Fixed-point equation for `tateCanonicalMetric`. -/
 theorem tateCanonicalMetric_fixed (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) :
     tateMetricOp f q ψ₀ (tateCanonicalMetric (g₀ := g₀) f hq ψ₀) =
       tateCanonicalMetric (g₀ := g₀) f hq ψ₀ :=
   (contractingWith_tateMetricOp (g₀ := g₀) f hq ψ₀).fixedPoint_isFixedPt
+
 /-- Uniqueness of the fixed point `tateCanonicalMetric`. -/
 theorem tateCanonicalMetric_unique (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) {g : AdelicMetricSpace w Y g₀}
     (hg : tateMetricOp f q ψ₀ g = g) :
     g = tateCanonicalMetric (g₀ := g₀) f hq ψ₀ :=
   (contractingWith_tateMetricOp (g₀ := g₀) f hq ψ₀).fixedPoint_unique hg
+
 /-- Exact polarized invariance equation satisfied pointwise by `tateCanonicalMetric`. -/
 theorem tateCanonicalMetric_metric_pow_eq (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) (v : Ω) (x : Y v) :
@@ -703,6 +745,7 @@ theorem tateCanonicalMetric_metric_pow_eq (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ
     rw [logRatio_apply]; field_simp [hq0]; ring
   rw [hexp, Real.exp_add, Real.exp_neg,
     Real.exp_log (div_pos ((g₀ v).pos (f v x)) ((gcan.metric v).pos (f v x))), inv_div, mul_assoc]
+
 /-- One-step geometric contraction estimate for iterates of `tateMetricOp`. -/
 theorem dist_tateMetricOp_iterate_succ_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ)
     (ψ₀ : AdelicPotential w Y) (g : AdelicMetricSpace w Y g₀) (k : ℕ) :
@@ -715,6 +758,7 @@ theorem dist_tateMetricOp_iterate_succ_le (f : ∀ v : Ω, C(Y v, Y v)) (q : ℕ
       (Function.iterate_succ_apply' _ k g)]
     exact (dist_tateMetricOp_le f q ψ₀ _ _).trans
       ((mul_le_mul_of_nonneg_left ih (by positivity)).trans_eq (by rw [pow_succ']; ring))
+
 /-- Quantitative geometric convergence rate of `tateMetricOp` iterates to `tateCanonicalMetric`. -/
 theorem dist_tateMetricOp_iterate_canonical_le (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) (g : AdelicMetricSpace w Y g₀) (k : ℕ) :
@@ -724,12 +768,14 @@ theorem dist_tateMetricOp_iterate_canonical_le (f : ∀ v : Ω, C(Y v, Y v)) {q 
     g k).trans_eq ?_
   change dist g (tateMetricOp f q ψ₀ g) * ((q : ℝ)⁻¹) ^ k / (1 - (q : ℝ)⁻¹) = _
   rw [dist_comm g]; ring
+
 /-- Convergence of `tateMetricOp` iterates to `tateCanonicalMetric` from any starting metric. -/
 theorem tendsto_tateMetricOp_iterate (f : ∀ v : Ω, C(Y v, Y v)) {q : ℕ} (hq : 2 ≤ q)
     (ψ₀ : AdelicPotential w Y) (g : AdelicMetricSpace w Y g₀) :
     Tendsto (fun k ↦ (tateMetricOp f q ψ₀)^[k] g) atTop
       (𝓝 (tateCanonicalMetric (g₀ := g₀) f hq ψ₀)) :=
   (contractingWith_tateMetricOp (g₀ := g₀) f hq ψ₀).tendsto_iterate_fixedPoint g
+
 /-- **Zhang Semipositivity of `tateCanonicalMetric`**: if `tateMetricOp` preserves Zhang
 semipositivity and a semipositive starting metric exists, the canonical metric is semipositive. -/
 theorem isSemipositive_tateCanonicalMetric {M : ∀ v : Ω, Set (PosContinuousWeight (Y v))}
@@ -749,12 +795,15 @@ section CanonicalDynamicalHeight
 variable {α : Type u}
 /-- A point `x` is **preperiodic** for `f : α → α` if two distinct forward iterates coincide. -/
 def IsPreperiodic (f : α → α) (x : α) : Prop := ∃ m n : ℕ, m < n ∧ f^[m] x = f^[n] x
+
 /-- Definitional unfolding of `IsPreperiodic`. -/
 theorem isPreperiodic_def (f : α → α) (x : α) :
     IsPreperiodic f x = (∃ m n : ℕ, m < n ∧ f^[m] x = f^[n] x) := by rfl
+
 /-- Equivalence characterization of `IsPreperiodic`. -/
 theorem isPreperiodic_iff (f : α → α) (x : α) :
     IsPreperiodic f x ↔ ∃ m n : ℕ, m < n ∧ f^[m] x = f^[n] x := by rfl
+
 /-- A point is preperiodic if and only if its forward orbit is finite. -/
 theorem isPreperiodic_iff_finite_orbit (f : α → α) (x : α) :
     IsPreperiodic f x ↔ (Set.range fun k : ℕ ↦ f^[k] x).Finite := by
@@ -783,6 +832,7 @@ theorem isPreperiodic_iff_finite_orbit (f : α → α) (x : α) :
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · exact ⟨a, b, hlt, hab⟩
     · exact ⟨b, a, hgt, hab.symm⟩
+
 /-- Preperiodicity is invariant under applying `f`. -/
 theorem isPreperiodic_map (f : α → α) (x : α) : IsPreperiodic f (f x) ↔ IsPreperiodic f x := by
   constructor
@@ -791,15 +841,18 @@ theorem isPreperiodic_map (f : α → α) (x : α) : IsPreperiodic f (f x) ↔ I
   · rintro ⟨m, n, hmn, heq⟩
     exact ⟨m, n, hmn, by
       simpa only [← Function.iterate_succ_apply', Function.iterate_succ_apply] using congrArg f heq⟩
+
 /-- Preperiodicity is invariant under arbitrary iterates `f^[k]`. -/
 theorem isPreperiodic_iterate (f : α → α) (k : ℕ) (x : α) :
     IsPreperiodic f (f^[k] x) ↔ IsPreperiodic f x := by
   induction k with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply', isPreperiodic_map, ih]
+
 /-- Call–Silverman–Tate **canonical dynamical height** `lim_{k → ∞} q^{-k} h(f^[k] x)`. -/
 noncomputable def canonicalHeight (f : α → α) (q : ℝ) (h : α → ℝ) (x : α) : ℝ :=
   limUnder atTop (fun k : ℕ ↦ (q ^ k)⁻¹ * h (f^[k] x))
+
 /-- Definitional unfolding of `canonicalHeight`. -/
 theorem canonicalHeight_def (f : α → α) (q : ℝ) (h : α → ℝ) (x : α) :
     canonicalHeight f q h x = limUnder atTop (fun k : ℕ ↦ (q ^ k)⁻¹ * h (f^[k] x)) := by rfl
@@ -815,6 +868,7 @@ theorem tate_telescoping_step_le (x : α) (k : ℕ) :
     rw [Function.iterate_succ_apply', inv_pow, pow_succ]; field_simp [hq_pos.ne']
   rw [hdiff, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (q⁻¹) ^ (k + 1)), mul_comm]
   exact mul_le_mul_of_nonneg_right (hbound (f^[k] x)) (by positivity)
+
 /-- Convergence of Tate's normalized sequence `k ↦ q^{-k} h(f^[k] x)` to `canonicalHeight`. -/
 theorem tendsto_canonicalHeight (x : α) :
     Tendsto (fun k : ℕ ↦ (q ^ k)⁻¹ * h (f^[k] x)) atTop (𝓝 (canonicalHeight f q h x)) := by
@@ -823,6 +877,7 @@ theorem tendsto_canonicalHeight (x : α) :
       rw [Real.dist_eq, abs_sub_comm]
       exact (tate_telescoping_step_le hq hbound x k).trans_eq (by rw [pow_succ']; ring)
   rw [canonicalHeight_def]; exact tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete hcauchy)
+
 /-- Quantitative tail bound `|q^{-n} h(f^[n] x) - ĥ_f(x)| ≤ C * (q⁻¹)^n / (q - 1)`. -/
 theorem abs_iterate_sub_canonicalHeight_le (x : α) (n : ℕ) :
     |(q ^ n)⁻¹ * h (f^[n] x) - canonicalHeight f q h x| ≤ C * (q⁻¹) ^ n / (q - 1) := by
@@ -835,11 +890,13 @@ theorem abs_iterate_sub_canonicalHeight_le (x : α) (n : ℕ) :
     (tendsto_canonicalHeight hq hbound x) n
   rw [Real.dist_eq] at hdist; refine hdist.trans_eq ?_
   rw [show 1 - q⁻¹ = (q - 1) / q by field_simp [hq_pos.ne']]; field_simp [hq_pos.ne', hq1.ne']
+
 /-- Uniform discrepancy bound `|canonicalHeight f q h x - h x| ≤ C / (q - 1)`. -/
 theorem abs_canonicalHeight_sub_le (x : α) :
     |canonicalHeight f q h x - h x| ≤ C / (q - 1) := by
   simpa only [pow_zero, inv_one, one_mul, Function.iterate_zero_apply, mul_one,
     abs_sub_comm] using abs_iterate_sub_canonicalHeight_le hq hbound x 0
+
 /-- Functional equation `canonicalHeight f q h (f x) = q * canonicalHeight f q h x`. -/
 theorem canonicalHeight_map (x : α) :
     canonicalHeight f q h (f x) = q * canonicalHeight f q h x := by
@@ -850,6 +907,7 @@ theorem canonicalHeight_map (x : α) :
       fun k : ℕ ↦ (q ^ k)⁻¹ * h (f^[k] (f x)) by
     funext k; rw [Function.iterate_succ_apply, pow_succ]; field_simp [hq_pos.ne']] at h2
   exact tendsto_nhds_unique (tendsto_canonicalHeight hq hbound (f x)) h2
+
 /-- Iterated functional equation `canonicalHeight f q h (f^[k] x) = q^k * canonicalHeight f q h x`.
 -/
 theorem canonicalHeight_iterate (k : ℕ) (x : α) :
@@ -858,12 +916,14 @@ theorem canonicalHeight_iterate (k : ℕ) (x : α) :
   | zero => simp
   | succ k ih =>
     rw [Function.iterate_succ_apply', canonicalHeight_map hq hbound, ih, pow_succ', mul_assoc]
+
 /-- Nonnegativity of `canonicalHeight` when the base height `h` is nonnegative. -/
 theorem canonicalHeight_nonneg (hnonneg : ∀ y, 0 ≤ h y) (x : α) :
     0 ≤ canonicalHeight f q h x := by
   have : 0 < q := by linarith
   exact ge_of_tendsto (tendsto_canonicalHeight hq hbound x)
     (Filter.Eventually.of_forall fun k ↦ mul_nonneg (by positivity) (hnonneg _))
+
 /-- Every preperiodic point has vanishing canonical height (unconditionally, without Northcott). -/
 theorem canonicalHeight_eq_zero_of_isPreperiodic {x : α} (hx : IsPreperiodic f x) :
     canonicalHeight f q h x = 0 := by
@@ -872,6 +932,7 @@ theorem canonicalHeight_eq_zero_of_isPreperiodic {x : α} (hx : IsPreperiodic f 
   rw [canonicalHeight_iterate hq hbound m x, canonicalHeight_iterate hq hbound n x] at h1
   exact (mul_eq_zero.mp (by linarith : (q ^ n - q ^ m) * canonicalHeight f q h x = 0)).resolve_left
     (sub_ne_zero.mpr (pow_lt_pow_right₀ hq hmn).ne')
+
 /-- **Preperiodic Characterization under Northcott Finiteness**: when every sublevel set
 `{y | h y ≤ B}` is finite, `IsPreperiodic f x ↔ canonicalHeight f q h x = 0`. -/
 theorem isPreperiodic_iff_canonicalHeight_eq_zero
@@ -921,17 +982,20 @@ variable {Ω : Type v} {w : PosPlaceWeights Ω} {Y : Ω → Type u}
 noncomputable def adelicHeight (pt : α → ∀ v : Ω, Y v) (h₀ : α → ℝ)
     (g : AdelicMetricSpace w Y g₀) (x : α) : ℝ :=
   h₀ x + ∑' v : Ω, w.weight v * logRatio (g₀ v) (g.metric v) (pt x v)
+
 /-- Definitional unfolding of `adelicHeight`. -/
 theorem adelicHeight_def (pt : α → ∀ v : Ω, Y v) (h₀ : α → ℝ)
     (g : AdelicMetricSpace w Y g₀) (x : α) :
     adelicHeight pt h₀ g x =
       h₀ x + ∑' v : Ω, w.weight v * logRatio (g₀ v) (g.metric v) (pt x v) := by rfl
+
 private lemma summable_adelicHeight_term (pt : α → ∀ v : Ω, Y v)
     (g : AdelicMetricSpace w Y g₀) (x : α) :
     Summable fun v : Ω ↦ w.weight v * logRatio (g₀ v) (g.metric v) (pt x v) :=
   Summable.of_norm_bounded g.summable_dist fun v ↦ by
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (w.weight_nonneg v), localMetricDist_def]
     exact mul_le_mul_of_nonneg_left (abs_le_localSupNorm _ (pt x v)) (w.weight_nonneg v)
+
 /-- **Uniform Metric Stability of Adelic Heights**: changing `g₁` to `g₂` shifts `adelicHeight` by
 at most `dist g₁ g₂`, uniformly in `x`. -/
 theorem abs_adelicHeight_sub_le (pt : α → ∀ v : Ω, Y v) (h₀ : α → ℝ)
@@ -967,6 +1031,7 @@ theorem abs_adelicHeight_sub_le (pt : α → ∀ v : Ω, Y v) (h₀ : α → ℝ
     _ ≤ ∑' v : Ω, w.weight v * localMetricDist (g₁.metric v) (g₂.metric v) :=
         Summable.tsum_le_tsum hnorm_le hsum_norm hsum_dist
     _ = dist g₁ g₂ := by rw [AdelicMetricSpace.dist_eq, adelicMetricDist_def]
+
 /-- Convergence of adelic metrics in `AdelicMetricSpace` implies convergence of adelic heights. -/
 theorem tendsto_adelicHeight_of_tendsto (pt : α → ∀ v : Ω, Y v) (h₀ : α → ℝ)
     {gs : ℕ → AdelicMetricSpace w Y g₀} {g : AdelicMetricSpace w Y g₀}
@@ -974,6 +1039,7 @@ theorem tendsto_adelicHeight_of_tendsto (pt : α → ∀ v : Ω, Y v) (h₀ : α
     Tendsto (fun k ↦ adelicHeight pt h₀ (gs k) x) atTop (𝓝 (adelicHeight pt h₀ g x)) := by
   rw [Metric.tendsto_atTop] at htend ⊢; intro ε hε; obtain ⟨N, hN⟩ := htend ε hε
   exact ⟨N, fun k hk ↦ (abs_adelicHeight_sub_le pt h₀ (gs k) g x).trans_lt (hN k hk)⟩
+
 /-- **Adelic-to-Dynamical Height Bridge**: under equivariant specialization `pt (f x) v =
 f_v (pt x v)` and polarization `h₀ (f x) - q * h₀ x = ∑' v, w_v * ψ₀_v (pt x v)`, the adelic
 height of `tateCanonicalMetric` coincides with `canonicalHeight f q (adelicHeight pt h₀ g)`. -/
@@ -1060,6 +1126,7 @@ theorem int_sq_canonicalHeight_eq_zero_iff :
     have h2 : n ≤ 1 := by exact_mod_cast hpair.2
     omega
   · rintro (rfl | rfl | rfl) <;> norm_num
+
 /-- **Negative Sharpness Witness**: without Northcott finiteness, `f n = n + 1` on `ℤ` with
 `h ≡ 0` and `q = 2` satisfies `0 ≤ h`, `|h (f n) - 2 * h n| ≤ 0`, and `canonicalHeight f 2 h 0 = 0`,
 yet `0` is not preperiodic. -/

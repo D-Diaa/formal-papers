@@ -238,14 +238,19 @@ variable {𝕜 : Type*} [NormedField 𝕜]
 
 private abbrev baileyW2 (a ρ₁ ρ₂ q : 𝕜) (n : ℕ) : 𝕜 :=
   qPochhammer ρ₁ q n * qPochhammer ρ₂ q n * (a * q / (ρ₁ * ρ₂)) ^ n
+
 private abbrev baileyV2 (a ρ₁ ρ₂ q : 𝕜) (n : ℕ) : 𝕜 :=
   baileyW2 a ρ₁ ρ₂ q n / (qPochhammer (a * q / ρ₁) q n * qPochhammer (a * q / ρ₂) q n)
+
 private abbrev baileyW1 (a ρ₁ q : 𝕜) (n : ℕ) : 𝕜 :=
   (-1 : 𝕜) ^ n * q ^ (n * (n - 1) / 2) * qPochhammer ρ₁ q n * (a * q / ρ₁) ^ n
+
 private abbrev baileyV1 (a ρ₁ q : 𝕜) (n : ℕ) : 𝕜 :=
   baileyW1 a ρ₁ q n / qPochhammer (a * q / ρ₁) q n
+
 private noncomputable abbrev invPochBound (a q : 𝕜) : ℝ :=
   (1 + ‖a‖) * Real.exp (‖a‖ / (1 - ‖q‖)) / ‖qPochhammerInf a q‖
+
 private lemma invPochBound_nonneg (a q : 𝕜) : 0 ≤ invPochBound a q := by positivity
 
 private lemma two_param_weight_bound (a ρ₁ ρ₂ : 𝕜) {q : 𝕜} (hq : ‖q‖ < 1) (r k : ℕ) :
@@ -833,10 +838,12 @@ private lemma tsum_doubled_alpha_diag {l : ℕ} {a : Fin l → 𝕜} {q : 𝕜}
 private def finTwoEquiv : ℕ × ℕ ≃ (Fin 2 → ℕ) where
   toFun p := ![p.1, p.2]; invFun v := (v 0, v 1)
   left_inv _ := rfl; right_inv v := by ext i; fin_cases i <;> rfl
+
 private lemma forall_fin2 {P : Fin 2 → Prop} (h0 : P 0) (h1 : P 1) : ∀ i : Fin 2, P i := by
   intro i; fin_cases i
   · exact h0
   · exact h1
+
 private lemma summable_finTwo_of {α : (Fin 2 → ℕ) → 𝕜} (f : Fin 2 → ℕ → ℝ)
     (hα : Summable fun p : ℕ × ℕ ↦ ‖α ![p.1, p.2]‖ * (f 0 p.1 * f 1 p.2)) :
     Summable fun r : Fin 2 → ℕ ↦ ‖α r‖ * ∏ i : Fin 2, f i (r i) :=

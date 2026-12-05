@@ -240,21 +240,26 @@ section BrowderDemiclosed
 private lemma fin_left_lt {k : ℕ} (i : Fin (2 ^ k)) : i.1 < 2 ^ (k + 1) := by
   have := i.2; have : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
   omega
+
 private lemma fin_right_lt {k : ℕ} (i : Fin (2 ^ k)) : 2 ^ k + i.1 < 2 ^ (k + 1) := by
   have := i.2; have : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
   omega
+
 private lemma fin_sub_lt {k : ℕ} (i : Fin (2 ^ (k + 1))) (h : ¬ i.1 < 2 ^ k) :
     i.1 - 2 ^ k < 2 ^ k := by
   have := i.2; have : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
   omega
+
 private noncomputable def dyadicMidpointAvg {E : Type*} [AddCommGroup E] [Module ℝ E] :
     ∀ k : ℕ, (Fin (2 ^ k) → E) → E
   | 0, f => f 0
   | k + 1, f => (2 : ℝ)⁻¹ • (dyadicMidpointAvg k (fun i ↦ f ⟨i.1, fin_left_lt i⟩) +
       dyadicMidpointAvg k (fun i ↦ f ⟨2 ^ k + i.1, fin_right_lt i⟩))
+
 private lemma norm_inv_smul_le_one {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     {r : ℝ} (hr : 0 < r) {v : F} (hv : ‖v‖ ≤ r) : ‖r⁻¹ • v‖ ≤ 1 := by
   rwa [norm_smul_of_nonneg (inv_nonneg.mpr hr.le), inv_mul_le_iff₀ hr, mul_one]
+
 private lemma norm_add_three_le {F : Type*} [SeminormedAddCommGroup F] (a b c : F) :
     ‖a + b + c‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ :=
   (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
@@ -324,6 +329,7 @@ private lemma exists_eta_midpoint_residual_lt {K : Set E} (hKconv : Convex ℝ K
         _ ≤ ‖a - T a‖ + ‖T b - T a‖ + ‖b - T b‖ :=
           (norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
     nlinarith
+
 private lemma exists_eta_dyadicMidpointAvg_residual_lt {K : Set E} (hKconv : Convex ℝ K) {D : ℝ}
     (hD : 0 < D) (hKdiam : ∀ ⦃a⦄, a ∈ K → ∀ ⦃b⦄, b ∈ K → ‖a - b‖ ≤ D) {T : E → E}
     (hT : IsNonexpansiveOn K T) : ∀ (k : ℕ) {ε : ℝ}, 0 < ε →
@@ -338,6 +344,7 @@ private lemma exists_eta_dyadicMidpointAvg_residual_lt {K : Set E} (hKconv : Con
     have hL := hrec (fun i ↦ f ⟨i.1, fin_left_lt i⟩) (fun _ ↦ hfK _) (fun _ ↦ hfT _)
     have hR := hrec (fun i ↦ f ⟨2 ^ k + i.1, fin_right_lt i⟩) (fun _ ↦ hfK _) (fun _ ↦ hfT _)
     exact hmid hL.1 hR.1 hL.2 hR.2
+
 private lemma tendsto_weak_null_midpoint_subseq {F : Type*} [SeminormedAddCommGroup F]
     [NormedSpace ℝ F] {v : ℕ → F}
     (hv : Tendsto (fun n ↦ toWeakSpace ℝ F (v n)) atTop (𝓝 (toWeakSpace ℝ F 0)))
@@ -350,6 +357,7 @@ private lemma tendsto_weak_null_midpoint_subseq {F : Type*} [SeminormedAddCommGr
   have hsc := (((hv f).comp h0.tendsto_atTop).add ((hv f).comp h1.tendsto_atTop)).const_mul 2⁻¹
   simpa only [Function.comp_def, map_smul, map_add, map_zero, smul_eq_mul, add_zero,
     mul_zero] using hsc
+
 private lemma exists_kakutani_midpoint_subseq :
     ∃ θ : ℝ, 0 < θ ∧ θ < 1 ∧ ∀ ⦃v : ℕ → E⦄,
       Tendsto (fun n ↦ toWeakSpace ℝ E (v n)) atTop (𝓝 (toWeakSpace ℝ E 0)) →
@@ -934,6 +942,7 @@ theorem existsUnique_fixedPoint_tendsto_toWeakSpace_half_smul_id (x₀ : ℝ) :
       fun n ↦ by rw [hiter (n + 1), hiter n, sub_mul]
   exact ⟨by norm_num [T], existsUnique_fixedPoint_tendsto_toWeakSpace_of_differentiableAt_norm
     differentiableAt_norm_real hT_lip ⟨0, by simp [T, Function.IsFixedPt]⟩ hreg⟩
+
 private lemma neg_id_iterate_one (n : ℕ) : (-(id : ℝ → ℝ))^[n] (1 : ℝ) = (-1 : ℝ) ^ n := by
   induction n with
   | zero => simp | succ n ih => rw [Function.iterate_succ_apply', ih]; simp [pow_succ']

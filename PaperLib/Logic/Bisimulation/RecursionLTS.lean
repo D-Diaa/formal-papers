@@ -403,12 +403,16 @@ lemma stepDerivs_def (e : RecExpr A) :
   cases e <;> rfl
 
 @[simp, grind =] theorem stepDerivs_nil : (RecExpr.nil : RecExpr A).stepDerivs = [] := rfl
+
 @[simp, grind =] theorem stepDerivs_var (k : Nat) :
     (RecExpr.var k : RecExpr A).stepDerivs = [] := rfl
+
 @[simp, grind =] theorem stepDerivs_pre (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).stepDerivs = [(a, e)] := rfl
+
 @[simp, grind =] theorem stepDerivs_sum (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).stepDerivs = e₁.stepDerivs ++ e₂.stepDerivs := rfl
+
 @[simp, grind =] theorem stepDerivs_mu (e : RecExpr A) :
     (RecExpr.mu e).stepDerivs = e.stepDerivs.map (fun p ↦ (p.1, p.2.subst0 (.mu e))) := rfl
 
@@ -495,12 +499,16 @@ lemma reachBound_def (e : RecExpr A) :
   cases e <;> rfl
 
 @[simp, grind =] theorem reachBound_nil : (RecExpr.nil : RecExpr A).reachBound = [.nil] := rfl
+
 @[simp, grind =] theorem reachBound_var (k : Nat) :
     (RecExpr.var k : RecExpr A).reachBound = [.var k] := rfl
+
 @[simp, grind =] theorem reachBound_pre (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).reachBound = .pre a e :: e.reachBound := rfl
+
 @[simp, grind =] theorem reachBound_sum (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).reachBound = .sum e₁ e₂ :: (e₁.reachBound ++ e₂.reachBound) := rfl
+
 @[simp, grind =] theorem reachBound_mu (e : RecExpr A) :
     (RecExpr.mu e).reachBound = .mu e :: e.reachBound.map (fun x ↦ x.subst0 (.mu e)) := rfl
 

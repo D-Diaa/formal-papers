@@ -56,8 +56,10 @@ def vilenkinUpperTail (m : ℕ → ℕ) (n A : ℕ) : ℕ := n - n % vilenkinMod
 
 theorem vilenkinUpperTail_def (m : ℕ → ℕ) (n A : ℕ) :
     vilenkinUpperTail m n A = n - n % vilenkinModulus m A := rfl
+
 @[simp, grind =] theorem vilenkinUpperTail_zero_left (m : ℕ → ℕ) (A : ℕ) :
     vilenkinUpperTail m 0 A = 0 := by simp [vilenkinUpperTail_def]
+
 @[simp, grind =] theorem vilenkinUpperTail_zero_right (m : ℕ → ℕ) (n : ℕ) :
     vilenkinUpperTail m n 0 = n := by
   rw [vilenkinUpperTail_def, vilenkinModulus_zero, Nat.mod_one, Nat.sub_zero]

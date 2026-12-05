@@ -99,6 +99,7 @@ instance instIsScalarTowerResidueFieldCotangentSpaceOfAlgebra (S R : Type*) [Com
   smul_assoc s x ω := by
     rw [← IsScalarTower.algebraMap_smul R s x, ← IsScalarTower.algebraMap_smul R s (x • ω),
       smul_assoc]
+
 /-- Every $K$-algebra augmentation $\varepsilon : R \to_K K$ from a commutative semiring $R$ onto a
 field $K$ is surjective. -/
 theorem surjective_pointedAugmentation {K R : Type*} [Field K] [CommSemiring R] [Algebra K R]
@@ -110,29 +111,35 @@ variable {K R : Type*} [Field K] [CommRing R] [IsLocalRing R] [Algebra K R]
 $\varepsilon : R \to_K K$, $\ker(\varepsilon) = \mathfrak{m}_R$. -/
 theorem ker_pointedAugmentation (ε : R →ₐ[K] K) : RingHom.ker ε.toRingHom = maximalIdeal R :=
   ker_eq_maximalIdeal ε.toRingHom (surjective_pointedAugmentation ε)
+
 /-- Characterization of membership in `maximalIdeal R` via vanishing of a pointed
 augmentation $\varepsilon : R \to_K K$. -/
 @[simp, grind =] theorem pointedAugmentation_eq_zero_iff (ε : R →ₐ[K] K) {r : R} :
     ε r = 0 ↔ r ∈ maximalIdeal R := by
   rw [← RingHom.mem_ker]; exact SetLike.ext_iff.mp (ker_pointedAugmentation ε) r
+
 /-- For a commutative local $K$-algebra $R$ over a field $K$ with augmentation
 $\varepsilon : R \to_K K$, $r - \varepsilon(r) \cdot 1_R$ lies in `maximalIdeal R` for all $r$. -/
 theorem sub_algebraMap_pointedAugmentation_mem_maximalIdeal (ε : R →ₐ[K] K) (r : R) :
     r - algebraMap K R (ε r) ∈ maximalIdeal R := by
   rw [← pointedAugmentation_eq_zero_iff ε, map_sub, ε.commutes, Algebra.algebraMap_self,
     RingHom.id_apply, sub_self]
+
 /-- Canonical $K$-algebra isomorphism `ResidueField R ≃ₐ[K] K` induced by $\varepsilon$. -/
 noncomputable def pointedResidueFieldAlgEquiv (ε : R →ₐ[K] K) : ResidueField R ≃ₐ[K] K :=
   (Ideal.quotientEquivAlgOfEq K (ker_pointedAugmentation ε).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (surjective_pointedAugmentation ε))
+
 /-- Definitional formula for `pointedResidueFieldAlgEquiv`. -/
 theorem pointedResidueFieldAlgEquiv_def (ε : R →ₐ[K] K) : pointedResidueFieldAlgEquiv ε =
     (Ideal.quotientEquivAlgOfEq K (ker_pointedAugmentation ε).symm).trans
       (Ideal.quotientKerAlgEquivOfSurjective (surjective_pointedAugmentation ε)) := rfl
+
 /-- Applying `pointedResidueFieldAlgEquiv ε` to `residue R r` yields `ε r`. -/
 @[simp, grind =] theorem pointedResidueFieldAlgEquiv_residue (ε : R →ₐ[K] K) (r : R) :
     pointedResidueFieldAlgEquiv ε (residue R r) = ε r :=
   Ideal.quotientKerAlgEquivOfSurjective_mk (surjective_pointedAugmentation ε) r
+
 /-- The inverse of `pointedResidueFieldAlgEquiv ε` agrees with `algebraMap K (ResidueField R)`. -/
 @[simp, grind =] theorem pointedResidueFieldAlgEquiv_symm_apply (ε : R →ₐ[K] K) (c : K) :
     (pointedResidueFieldAlgEquiv ε).symm c = algebraMap K (ResidueField R) c := by
@@ -140,6 +147,7 @@ theorem pointedResidueFieldAlgEquiv_def (ε : R →ₐ[K] K) : pointedResidueFie
   rw [AlgEquiv.apply_symm_apply, IsScalarTower.algebraMap_apply K R (ResidueField R),
     ResidueField.algebraMap_eq, pointedResidueFieldAlgEquiv_residue, ε.commutes,
     Algebra.algebraMap_self, RingHom.id_apply]
+
 /-- On a commutative local $K$-algebra $R$ over a field $K$ with augmentation $\varepsilon$, the
 $K$-dimension of `CotangentSpace R` equals its dimension over `ResidueField R`. -/
 theorem finrank_cotangentSpace_eq_of_pointedAugmentation (ε : R →ₐ[K] K) :
@@ -150,6 +158,7 @@ theorem finrank_cotangentSpace_eq_of_pointedAugmentation (ε : R →ₐ[K] K) :
       change c • ω = (pointedResidueFieldAlgEquiv ε).symm c • ω
       rw [pointedResidueFieldAlgEquiv_symm_apply, IsScalarTower.algebraMap_smul]
   rw [Module.finrank, Module.finrank, ← Cardinal.toNat_lift, h, Cardinal.toNat_lift]
+
 /-- First-order classifying $K$-algebra homomorphism $R \to_K K[\varepsilon]$ sending
 $r \mapsto \varepsilon(r) + \ell(\overline{r - \varepsilon(r)})\varepsilon$. -/
 noncomputable def pointedDualNumberHom (ε : R →ₐ[K] K) (ℓ : CotangentSpace R →ₗ[K] K) :
@@ -197,29 +206,35 @@ noncomputable def pointedDualNumberHom (ε : R →ₐ[K] K) (ℓ : CotangentSpac
     simp only [TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,
       TrivSqZeroExt.snd_inr, zero_add]
     rw [((maximalIdeal R).toCotangent_eq_zero _).mpr (by simp), map_zero]
+
 /-- Definitional formula for `pointedDualNumberHom`. -/
 theorem pointedDualNumberHom_def (ε : R →ₐ[K] K) (ℓ : CotangentSpace R →ₗ[K] K) (r : R) :
     pointedDualNumberHom ε ℓ r = TrivSqZeroExt.inl (ε r) + TrivSqZeroExt.inr (ℓ
       ((maximalIdeal R).toCotangent ⟨r - algebraMap K R (ε r),
         sub_algebraMap_pointedAugmentation_mem_maximalIdeal ε r⟩)) := rfl
+
 /-- The constant component of `pointedDualNumberHom ε ℓ r` is `ε r`. -/
 @[simp, grind =] theorem fst_pointedDualNumberHom (ε : R →ₐ[K] K) (ℓ : CotangentSpace R →ₗ[K] K)
     (r : R) : (pointedDualNumberHom ε ℓ r).fst = ε r := by simp [pointedDualNumberHom_def]
+
 /-- The dual-number $\varepsilon$-component of `pointedDualNumberHom ε ℓ r`. -/
 @[simp, grind =] theorem snd_pointedDualNumberHom (ε : R →ₐ[K] K) (ℓ : CotangentSpace R →ₗ[K] K)
     (r : R) : (pointedDualNumberHom ε ℓ r).snd = ℓ ((maximalIdeal R).toCotangent
       ⟨r - algebraMap K R (ε r), sub_algebraMap_pointedAugmentation_mem_maximalIdeal ε r⟩) := by
   simp [pointedDualNumberHom_def]
+
 /-- Evaluation of `pointedDualNumberHom ε ℓ` on an element of `maximalIdeal R`. -/
 @[simp, grind =] theorem pointedDualNumberHom_apply_of_mem_maximalIdeal (ε : R →ₐ[K] K)
     (ℓ : CotangentSpace R →ₗ[K] K) {m : R} (hm : m ∈ maximalIdeal R) :
     pointedDualNumberHom ε ℓ m = TrivSqZeroExt.inr (ℓ ((maximalIdeal R).toCotangent ⟨m, hm⟩)) := by
   have hm0 : ε m = 0 := (pointedAugmentation_eq_zero_iff ε).mpr hm; ext <;> simp [hm0]
+
 /-- Composing `pointedDualNumberHom ε ℓ` with the constant-term projection recovers `ε`. -/
 @[simp, grind =] theorem fstHom_comp_pointedDualNumberHom (ε : R →ₐ[K] K)
     (ℓ : CotangentSpace R →ₗ[K] K) :
     (TrivSqZeroExt.fstHom K K K).comp (pointedDualNumberHom ε ℓ) = ε :=
   AlgHom.ext (fst_pointedDualNumberHom ε ℓ)
+
 /-- On a commutative local $K$-algebra $R$ over a field $K$ with augmentation $\varepsilon$,
 `maximalIdeal R = ⊥` holds if and only if $\varepsilon$ is bijective. -/
 theorem maximalIdeal_eq_bot_iff_bijective_pointedAugmentation (ε : R →ₐ[K] K) :
@@ -240,11 +255,13 @@ theorem finite_cotangentSpace_of_pointedAugmentation (ε : R →ₐ[K] K) :
     AlgHom.finite_cotangent_ker ε (surjective_pointedAugmentation ε)
   Module.Finite.equiv
     ((Ideal.Cotangent.equivOfEq _ _ (ker_pointedAugmentation ε)).restrictScalars K)
+
 /-- Under a Kuranishi tangent identification $\kappa$ on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$, $H_1$ is finite-dimensional over $K$. -/
 theorem finite_of_kuranishiEquiv (ε : R →ₐ[K] K)
     (κ : Module.Dual K (CotangentSpace R) ≃ₗ[K] H1) : Module.Finite K H1 :=
   have := finite_cotangentSpace_of_pointedAugmentation ε; Module.Finite.equiv κ
+
 /-- Under a Kuranishi tangent identification $\kappa$ on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$, `Module.finrank K (CotangentSpace R)` equals `Module.finrank K H1`. -/
 theorem finrank_cotangentSpace_eq_finrank_of_kuranishiEquiv (ε : R →ₐ[K] K)
@@ -252,6 +269,7 @@ theorem finrank_cotangentSpace_eq_finrank_of_kuranishiEquiv (ε : R →ₐ[K] K)
     Module.finrank K (CotangentSpace R) = Module.finrank K H1 := by
   have := finite_cotangentSpace_of_pointedAugmentation ε
   rw [← Subspace.dual_finrank_eq, κ.finrank_eq]
+
 /-- Four-way Nakayama Kuranishi rigidity equivalences on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$ equipped with a tangent identification $\kappa$. -/
 theorem tfae_subsingleton_of_kuranishiEquiv (ε : R →ₐ[K] K)
@@ -275,16 +293,19 @@ theorem tfae_subsingleton_of_kuranishiEquiv (ε : R →ₐ[K] K)
       TrivSqZeroExt.snd_zero] at h₁ h₂
     exact h₁.trans h₂.symm⟩
   tfae_finish
+
 /-- Under a Kuranishi tangent identification $\kappa$ on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$, $H_1$ is a subsingleton if and only if `maximalIdeal R = ⊥`. -/
 theorem subsingleton_iff_maximalIdeal_eq_bot_of_kuranishiEquiv (ε : R →ₐ[K] K)
     (κ : Module.Dual K (CotangentSpace R) ≃ₗ[K] H1) : Subsingleton H1 ↔ maximalIdeal R = ⊥ :=
   (tfae_subsingleton_of_kuranishiEquiv ε κ).out 1 2
+
 /-- Under a Kuranishi tangent identification $\kappa$ on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$, $H_1$ is a subsingleton if and only if $\varepsilon$ is bijective. -/
 theorem subsingleton_iff_bijective_of_kuranishiEquiv (ε : R →ₐ[K] K)
     (κ : Module.Dual K (CotangentSpace R) ≃ₗ[K] H1) : Subsingleton H1 ↔ Function.Bijective ε :=
   (tfae_subsingleton_of_kuranishiEquiv ε κ).out 1 3
+
 /-- Under a Kuranishi tangent identification $\kappa$ on a Noetherian pointed local $K$-algebra
 $(R, \varepsilon)$, $H_1$ is a subsingleton if and only if every augmented $K$-algebra map
 $R \to_K K[\varepsilon]$ vanishes on `maximalIdeal R`. -/
@@ -293,6 +314,7 @@ theorem subsingleton_iff_forall_dualNumberHom_eq_zero_of_kuranishiEquiv (ε : R 
       ∀ φ : R →ₐ[K] DualNumber K,
         (TrivSqZeroExt.fstHom K K K).comp φ = ε → ∀ m ∈ maximalIdeal R, φ m = 0 :=
   (tfae_subsingleton_of_kuranishiEquiv ε κ).out 1 4
+
 /-- On a Noetherian pointed local $K$-algebra $(R, \varepsilon)$, `maximalIdeal R = ⊥` holds if
 and only if every augmented $K$-algebra map $R \to_K K[\varepsilon]$ vanishes on
 `maximalIdeal R`. -/
@@ -300,6 +322,7 @@ theorem maximalIdeal_eq_bot_iff_forall_dualNumberHom_eq_zero (ε : R →ₐ[K] K
     maximalIdeal R = ⊥ ↔ ∀ φ : R →ₐ[K] DualNumber K,
       (TrivSqZeroExt.fstHom K K K).comp φ = ε → ∀ m ∈ maximalIdeal R, φ m = 0 :=
   (tfae_subsingleton_of_kuranishiEquiv ε (LinearEquiv.refl K _)).out 2 4
+
 /-- On a Noetherian pointed local $K$-algebra $(R, \varepsilon)$, $\varepsilon$ is bijective if
 and only if every augmented $K$-algebra map $R \to_K K[\varepsilon]$ vanishes on
 `maximalIdeal R`. -/
@@ -321,12 +344,14 @@ theorem ringKrullDim_eq_zero_iff_subsingleton_of_kuranishiEquiv {K R H1 : Type*}
       finrank_cotangentSpace_eq_finrank_of_kuranishiEquiv ε κ]
   rw [hdim, ← Module.finrank_zero_iff (R := K) (M := H1)]
   exact ⟨fun h ↦ by exact_mod_cast h, fun h ↦ by rw [h]; rfl⟩
+
 /-- Over any field $K$, the Artinian thick point `DualNumber K` has Krull dimension $0$. -/
 theorem ringKrullDim_dualNumber (K : Type*) [Field K] : ringKrullDim (DualNumber K) = 0 := by
   rw [← ringKrullDimZero_iff_ringKrullDim_eq_zero]
   refine (((Ring.krullDimLE_zero_and_isLocalRing_tfae (DualNumber K)).out 3 1 rfl rfl).mp ?_).1
   exact fun x ↦
     ⟨IsNilpotent.not_isUnit, fun hnu ↦ (TrivSqZeroExt.isUnit_or_isNilpotent x).resolve_left hnu⟩
+
 /-- Over any field $K$, the Zariski cotangent space of `DualNumber K` has $K$-dimension $1$. -/
 theorem finrank_cotangentSpace_dualNumber (K : Type*) [Field K] :
     Module.finrank K (CotangentSpace (DualNumber K)) = 1 := by
@@ -337,6 +362,7 @@ theorem finrank_cotangentSpace_dualNumber (K : Type*) [Field K] :
   have hne : Module.finrank (ResidueField (DualNumber K)) (CotangentSpace (DualNumber K)) ≠ 0 := by
     rw [Ne, finrank_cotangentSpace_eq_zero_iff]; exact DualNumber.not_isField
   exact (Nat.le_one_iff_eq_zero_or_eq_one.mp hle).resolve_left hne
+
 /-- Over any field $K$, `CotangentSpace (DualNumber K)` is nontrivial, separating zero Krull
 dimension from cotangent vanishing on non-regular local $K$-algebras. -/
 theorem nontrivial_cotangentSpace_dualNumber (K : Type*) [Field K] :
@@ -373,30 +399,38 @@ private theorem tmul_sub_productLeftAlgHom (ε₁ : R₁ →ₐ[K] K) (ε₂ : R
   rw [Algebra.TensorProduct.lift_tmul, map_mul, hc₁, hc₂, TensorProduct.sub_tmul,
     TensorProduct.tmul_sub, show r₁ ⊗ₜ[K] r₂ = (r₁ ⊗ₜ[K] (1 : R₂)) * ((1 : R₁) ⊗ₜ[K] r₂) by simp]
   ring
+
 /-- Left slice retraction $\mathrm{id}_{R_1} \otimes \varepsilon_2$ on $R_1 \otimes_K R_2$. -/
 def pointedTensorFst (ε₂ : R₂ →ₐ[K] K) : R₁ ⊗[K] R₂ →ₐ[K] R₁ :=
   Algebra.TensorProduct.productLeftAlgHom (AlgHom.id K R₁) ((Algebra.ofId K R₁).comp ε₂)
+
 /-- Definitional formula for `pointedTensorFst`. -/
 theorem pointedTensorFst_def (ε₂ : R₂ →ₐ[K] K) : pointedTensorFst (R₁ := R₁) ε₂ =
     Algebra.TensorProduct.productLeftAlgHom (AlgHom.id K R₁) ((Algebra.ofId K R₁).comp ε₂) := rfl
+
 /-- Evaluation of `pointedTensorFst ε₂` on pure tensors. -/
 @[simp, grind =] theorem pointedTensorFst_tmul (ε₂ : R₂ →ₐ[K] K) (r₁ : R₁) (r₂ : R₂) :
     pointedTensorFst ε₂ (r₁ ⊗ₜ[K] r₂) = r₁ * algebraMap K R₁ (ε₂ r₂) := rfl
+
 /-- Right slice retraction $\varepsilon_1 \otimes \mathrm{id}_{R_2}$ on $R_1 \otimes_K R_2$. -/
 def pointedTensorSnd (ε₁ : R₁ →ₐ[K] K) : R₁ ⊗[K] R₂ →ₐ[K] R₂ :=
   Algebra.TensorProduct.productLeftAlgHom ((Algebra.ofId K R₂).comp ε₁) (AlgHom.id K R₂)
+
 /-- Definitional formula for `pointedTensorSnd`. -/
 theorem pointedTensorSnd_def (ε₁ : R₁ →ₐ[K] K) : pointedTensorSnd (R₂ := R₂) ε₁ =
     Algebra.TensorProduct.productLeftAlgHom ((Algebra.ofId K R₂).comp ε₁) (AlgHom.id K R₂) := rfl
+
 /-- Evaluation of `pointedTensorSnd ε₁` on pure tensors. -/
 @[simp, grind =] theorem pointedTensorSnd_tmul (ε₁ : R₁ →ₐ[K] K) (r₁ : R₁) (r₂ : R₂) :
     pointedTensorSnd ε₁ (r₁ ⊗ₜ[K] r₂) = algebraMap K R₂ (ε₁ r₁) * r₂ := rfl
+
 /-- Whenever $R_1 \otimes_K R_2$ is local, its maximal ideal equals
 $\ker(\varepsilon_1 \otimes \varepsilon_2)$. -/
 theorem maximalIdeal_tensorProduct_eq_ker [IsLocalRing (R₁ ⊗[K] R₂)]
     (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →ₐ[K] K) : IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂) =
       RingHom.ker (Algebra.TensorProduct.productLeftAlgHom ε₁ ε₂).toRingHom :=
   (IsLocalRing.ker_pointedAugmentation (Algebra.TensorProduct.productLeftAlgHom ε₁ ε₂)).symm
+
 /-- When $R_1$ and $R_1 \otimes_K R_2$ are local, `pointedTensorFst ε₂` maps
 `IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂)` into `IsLocalRing.maximalIdeal R₁`. -/
 theorem maximalIdeal_le_comap_pointedTensorFst [IsLocalRing R₁] [IsLocalRing (R₁ ⊗[K] R₂)]
@@ -406,6 +440,7 @@ theorem maximalIdeal_le_comap_pointedTensorFst [IsLocalRing R₁] [IsLocalRing (
     ext <;> simp
   rw [Ideal.mem_comap, ← IsLocalRing.pointedAugmentation_eq_zero_iff ε₁, ← AlgHom.comp_apply,
     hc, IsLocalRing.pointedAugmentation_eq_zero_iff]; exact hz
+
 /-- When $R_2$ and $R_1 \otimes_K R_2$ are local, `pointedTensorSnd ε₁` maps
 `IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂)` into `IsLocalRing.maximalIdeal R₂`. -/
 theorem maximalIdeal_le_comap_pointedTensorSnd [IsLocalRing R₂] [IsLocalRing (R₁ ⊗[K] R₂)]
@@ -469,6 +504,7 @@ private theorem isNilpotent_sub_productLeftAlgHom (ε₁ : R₁ →ₐ[K] K) (ε
   · have heq : x + y - algebraMap K (R₁ ⊗[K] R₂) (ε₁₂ (x + y)) =
         (x - algebraMap K _ (ε₁₂ x)) + (y - algebraMap K _ (ε₁₂ y)) := by simp only [map_add]; ring
     exact heq ▸ (Commute.all _ _).isNilpotent_add hx hy
+
 /-- Tensor product of pointed local $K$-algebras with nilpotent maximal ideals is local. -/
 theorem isLocalRing_tensorProduct (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →ₐ[K] K)
     (hnil₁ : ∀ x ∈ IsLocalRing.maximalIdeal R₁, IsNilpotent x)
@@ -494,6 +530,7 @@ theorem isLocalRing_tensorProduct (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →�
     have hsum : ε₁₂ (a + b) = 0 := by rw [map_add, ha, hb, add_zero]
     rw [hab, map_one] at hsum; exact hsum
   · exact Or.inl (hunits a ha)
+
 /-- Tensor product of pointed local $K$-algebras with nilpotent maximal ideals has Krull
 dimension $0$. -/
 theorem ringKrullDim_tensorProduct_eq_zero (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →ₐ[K] K)
@@ -505,6 +542,7 @@ theorem ringKrullDim_tensorProduct_eq_zero (ε₁ : R₁ →ₐ[K] K) (ε₂ : R
     maximalIdeal_tensorProduct_eq_ker ε₁ ε₂]
   intro z hz; have hz0 : Algebra.TensorProduct.productLeftAlgHom ε₁ ε₂ z = 0 := hz
   simpa [hz0] using isNilpotent_sub_productLeftAlgHom ε₁ ε₂ hnil₁ hnil₂ z
+
 /-- When $R_1 \otimes_K R_2$ is local, left inclusion $R_1 \to_K R_1 \otimes_K R_2$ maps
 `IsLocalRing.maximalIdeal R₁` into `IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂)`. -/
 theorem maximalIdeal_le_comap_includeLeft [IsLocalRing (R₁ ⊗[K] R₂)]
@@ -513,6 +551,7 @@ theorem maximalIdeal_le_comap_includeLeft [IsLocalRing (R₁ ⊗[K] R₂)]
         (Algebra.TensorProduct.includeLeft (R := K) (S := K) (A := R₁) (B := R₂)) := fun r₁ hr₁ ↦ by
   rw [Ideal.mem_comap, maximalIdeal_tensorProduct_eq_ker ε₁ ε₂, ker_productLeftAlgHom_eq_sup]
   exact Submodule.mem_sup_left (Ideal.mem_map_of_mem _ hr₁)
+
 /-- When $R_1 \otimes_K R_2$ is local, right inclusion $R_2 \to_K R_1 \otimes_K R_2$ maps
 `IsLocalRing.maximalIdeal R₂` into `IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂)`. -/
 theorem maximalIdeal_le_comap_includeRight [IsLocalRing (R₁ ⊗[K] R₂)]
@@ -521,6 +560,7 @@ theorem maximalIdeal_le_comap_includeRight [IsLocalRing (R₁ ⊗[K] R₂)]
         (Algebra.TensorProduct.includeRight (R := K) (A := R₁) (B := R₂)) := fun r₂ hr₂ ↦ by
   rw [Ideal.mem_comap, maximalIdeal_tensorProduct_eq_ker ε₁ ε₂, ker_productLeftAlgHom_eq_sup]
   exact Submodule.mem_sup_right (Ideal.mem_map_of_mem _ hr₂)
+
 /-- Canonical $K$-linear cotangent decomposition of a local tensor product $R_1 \otimes_K R_2$ of
 pointed local $K$-algebras. -/
 noncomputable def pointedTensorCotangentLinearEquiv [IsLocalRing (R₁ ⊗[K] R₂)]
@@ -596,6 +636,7 @@ noncomputable def pointedTensorCotangentLinearEquiv [IsLocalRing (R₁ ⊗[K] R�
     (Algebra.TensorProduct.productLeftAlgHom ε₁ ε₂)).mpr x.2
   have hmem := hsq x.1; rw [hx0, map_zero, add_zero] at hmem
   exact ((Ideal.toCotangent_eq (I := IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂))).mpr hmem).symm
+
 /-- Definitional formula for the underlying linear map of `pointedTensorCotangentLinearEquiv`. -/
 theorem pointedTensorCotangentLinearEquiv_def [IsLocalRing (R₁ ⊗[K] R₂)]
     (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →ₐ[K] K) : (pointedTensorCotangentLinearEquiv ε₁ ε₂).toLinearMap =
@@ -603,6 +644,7 @@ theorem pointedTensorCotangentLinearEquiv_def [IsLocalRing (R₁ ⊗[K] R₂)]
         (maximalIdeal_le_comap_pointedTensorFst ε₁ ε₂))
         (Ideal.mapCotangent _ _ (pointedTensorSnd ε₁)
           (maximalIdeal_le_comap_pointedTensorSnd ε₁ ε₂)) := rfl
+
 /-- Evaluation of `pointedTensorCotangentLinearEquiv` on cotangent classes. -/
 @[simp, grind =] theorem pointedTensorCotangentLinearEquiv_toCotangent [IsLocalRing (R₁ ⊗[K] R₂)]
     (ε₁ : R₁ →ₐ[K] K) (ε₂ : R₂ →ₐ[K] K) (x : IsLocalRing.maximalIdeal (R₁ ⊗[K] R₂)) :
@@ -611,6 +653,7 @@ theorem pointedTensorCotangentLinearEquiv_def [IsLocalRing (R₁ ⊗[K] R₂)]
           ⟨pointedTensorFst ε₂ x.1, maximalIdeal_le_comap_pointedTensorFst ε₁ ε₂ x.2⟩,
         (IsLocalRing.maximalIdeal R₂).toCotangent
           ⟨pointedTensorSnd ε₁ x.1, maximalIdeal_le_comap_pointedTensorSnd ε₁ ε₂ x.2⟩) := rfl
+
 /-- Evaluation of `(pointedTensorCotangentLinearEquiv ε₁ ε₂).symm` on pairs of cotangent classes.
 -/
 @[simp, grind =] theorem pointedTensorCotangentLinearEquiv_symm_toCotangent
@@ -634,6 +677,7 @@ instance instIsLocalRingTensorProductDualNumber (K : Type*) [Field K] :
   have hnil := (ringKrullDim_eq_zero_iff_forall_mem_maximalIdeal_isNilpotent _).mp
     (IsLocalRing.ringKrullDim_dualNumber K)
   isLocalRing_tensorProduct (TrivSqZeroExt.fstHom K K K) (TrivSqZeroExt.fstHom K K K) hnil hnil
+
 /-- Over any field $K$, `DualNumber K ⊗[K] DualNumber K` is a zero-dimensional commutative local
 ring whose Zariski cotangent space has $K$-dimension $2$. -/
 theorem finrank_cotangentSpace_tensorProduct_dualNumber (K : Type*) [Field K] :
@@ -664,6 +708,7 @@ theorem surjective_iff_injective_of_exact {R B C D E : Type*} [Ring R]
   · obtain ⟨c, hc⟩ := (hhe (d₁ - d₂)).mp (by rw [map_sub, hd, sub_self])
     obtain ⟨b, rfl⟩ := hg c; exact sub_eq_zero.mp (hc.symm.trans (hgh.apply_apply_eq_zero b))
   · exact (hgh c).mp (he (by rw [hhe.apply_apply_eq_zero c, map_zero]))
+
 /-- Non-degenerate unobstructed and obstructed four-term exact module sequences over `ℤ`. -/
 theorem exact_surjective_and_nonSurjective_int_witnesses :
     (Function.Exact (LinearMap.fst ℤ ℤ ℤ) (0 : ℤ →ₗ[ℤ] ℤ) ∧
@@ -695,12 +740,14 @@ theorem smul_add_mem_eigenspace_one {σ : W →ₗ[R] W} (hσ : σ.comp σ = Lin
     (w : W) : s • (w + σ w) ∈ eigenspace σ 1 := by
   have hσw : σ (σ w) = w := LinearMap.congr_fun hσ w
   rw [mem_eigenspace_iff, one_smul, map_smul, map_add, hσw, add_comm]
+
 /-- For an $R$-linear involution $\sigma : W \to_R W$ ($\sigma \circ \sigma = \mathrm{id}_W$) and
 scalar $s \in R$, $s \cdot (w - \sigma(w))$ lies in `Module.End.eigenspace σ (-1)`. -/
 theorem smul_sub_mem_eigenspace_neg_one {σ : W →ₗ[R] W} (hσ : σ.comp σ = LinearMap.id) (s : R)
     (w : W) : s • (w - σ w) ∈ eigenspace σ (-1) := by
   have hσw : σ (σ w) = w := LinearMap.congr_fun hσ w
   rw [mem_eigenspace_iff, neg_one_smul, map_smul, map_sub, hσw, ← smul_neg, neg_sub]
+
 /-- Canonical $R$-linear decomposition of $W$ into the $+1$- and $-1$-eigenspaces of an $R$-linear
 involution $\sigma$ whenever $u_2 \in R^\times$ satisfies $(u_2 : R) = 2$. -/
 def involutionEigenspaceLinearEquiv (σ : W →ₗ[R] W) (hσ : σ.comp σ = LinearMap.id)
@@ -727,22 +774,26 @@ def involutionEigenspaceLinearEquiv (σ : W →ₗ[R] W) (hσ : σ.comp σ = Lin
         Units.inv_mul, one_smul]
     · rw [show (w₁ + w₂) - (w₁ - w₂) = (u₂ : R) • w₂ by rw [hu₂, two_smul]; abel, smul_smul,
         Units.inv_mul, one_smul]
+
 /-- Definitional formula for `involutionEigenspaceLinearEquiv`. -/
 theorem involutionEigenspaceLinearEquiv_def (σ : W →ₗ[R] W) (hσ : σ.comp σ = LinearMap.id)
     (u₂ : Rˣ) (hu₂ : (u₂ : R) = 2) : ⇑(involutionEigenspaceLinearEquiv σ hσ u₂ hu₂) = fun w ↦
       (⟨(↑u₂⁻¹ : R) • (w + σ w), smul_add_mem_eigenspace_one hσ _ w⟩,
         ⟨(↑u₂⁻¹ : R) • (w - σ w), smul_sub_mem_eigenspace_neg_one hσ _ w⟩) := rfl
+
 /-- Evaluation formula for `involutionEigenspaceLinearEquiv`. -/
 @[simp, grind =] theorem involutionEigenspaceLinearEquiv_apply (σ : W →ₗ[R] W)
     {hσ : σ.comp σ = LinearMap.id} (u₂ : Rˣ) {hu₂ : (u₂ : R) = 2} (w : W) :
     involutionEigenspaceLinearEquiv σ hσ u₂ hu₂ w =
       (⟨(↑u₂⁻¹ : R) • (w + σ w), smul_add_mem_eigenspace_one hσ _ w⟩,
         ⟨(↑u₂⁻¹ : R) • (w - σ w), smul_sub_mem_eigenspace_neg_one hσ _ w⟩) := rfl
+
 /-- Inverse evaluation formula for `involutionEigenspaceLinearEquiv`. -/
 @[simp, grind =] theorem involutionEigenspaceLinearEquiv_symm_apply (σ : W →ₗ[R] W)
     {hσ : σ.comp σ = LinearMap.id} (u₂ : Rˣ) {hu₂ : (u₂ : R) = 2}
     (p : eigenspace σ 1 × eigenspace σ (-1)) :
     (involutionEigenspaceLinearEquiv σ hσ u₂ hu₂).symm p = p.1.1 + p.2.1 := rfl
+
 /-- When `2` is invertible in $R$, the $+1$-eigenspace component of
 `Module.End.involutionEigenspaceLinearEquiv` agrees with `Module.End.eigenProjOfInvolutive` at
 eigenvalue `1`. -/
@@ -758,6 +809,7 @@ theorem fst_involutionEigenspaceLinearEquiv_eq_eigenProjOfInvolutive [Invertible
     _ = (↑u₂⁻¹ * (u₂ : R)) * ⅟(2 : R) := by rw [← mul_assoc, hu₂]
     _ = ⅟(2 : R) := by rw [Units.inv_mul, one_mul]
   rw [involutionEigenspaceLinearEquiv_apply, coe_eigenProjOfInvolutive_apply, one_smul, ← hinv]
+
 /-- When `2` is invertible in $R$, the $-1$-eigenspace component of
 `Module.End.involutionEigenspaceLinearEquiv` agrees with `Module.End.eigenProjOfInvolutive` at
 eigenvalue `-1`. -/
@@ -774,6 +826,7 @@ theorem snd_involutionEigenspaceLinearEquiv_eq_eigenProjOfInvolutive [Invertible
     _ = ⅟(2 : R) := by rw [Units.inv_mul, one_mul]
   rw [involutionEigenspaceLinearEquiv_apply, coe_eigenProjOfInvolutive_apply, neg_one_smul,
     ← sub_eq_add_neg, ← hinv]
+
 /-- Over `ℚ`, both `eigenspace σ 1` and `eigenspace σ (-1)` of the coordinate-swap involution
 `LinearEquiv.prodComm ℚ ℚ ℚ` on `ℚ × ℚ` are nontrivial. -/
 theorem nontrivial_eigenspace_one_and_neg_one_prodComm_rat :
@@ -791,6 +844,7 @@ namespace DomMulAct
 /-- Finite typeclass transport onto `Mᵈᵐᵃ` along `DomMulAct.mk`. -/
 scoped instance instFintype {M : Type*} [Fintype M] : Fintype Mᵈᵐᵃ :=
   Fintype.ofEquiv M DomMulAct.mk
+
 /-- `DomMulAct` preserves finite cardinality. -/
 @[simp] theorem card_eq (M : Type*) [Fintype M] :
     Fintype.card Mᵈᵐᵃ = Fintype.card M := Fintype.card_congr DomMulAct.mk.symm
@@ -809,10 +863,12 @@ def fixedSubmodule (R G W : Type*) [Semiring R] [Monoid G] [AddCommMonoid W] [Mo
   zero_mem' g := smul_zero g
   add_mem' {x y} hx hy g := by rw [smul_add, hx g, hy g]
   smul_mem' r x hx g := by rw [smul_comm g r x, hx g]
+
 /-- The underlying set of `fixedSubmodule R G W` is `MulAction.fixedPoints G W`. -/
 @[simp, grind =] theorem coe_fixedSubmodule (R G W : Type*) [Semiring R] [Monoid G]
     [AddCommMonoid W] [Module R W] [DistribMulAction G W] [SMulCommClass G R W] :
     (fixedSubmodule R G W : Set W) = MulAction.fixedPoints G W := rfl
+
 /-- Membership characterization of `fixedSubmodule R G W`. -/
 @[grind =] theorem mem_fixedSubmodule_iff {R G W : Type*} [Semiring R] [Monoid G]
     [AddCommMonoid W] [Module R W] [DistribMulAction G W] [SMulCommClass G R W] {w : W} :
@@ -828,48 +884,58 @@ def reynoldsProj (u : Rˣ) : W →ₗ[R] W where
   map_smul' c x := by
     simp only [RingHom.id_apply]; rw [smul_comm c (↑u⁻¹ : R), Finset.smul_sum (r := c)]
     exact congrArg ((↑u⁻¹ : R) • ·) (Fintype.sum_congr _ _ fun g ↦ smul_comm g c x)
+
 /-- Definitional formula for `reynoldsProj`. -/
 theorem reynoldsProj_def (u : Rˣ) :
     ⇑(reynoldsProj G W u) = fun w : W ↦ (↑u⁻¹ : R) • ∑ g : G, g • w := rfl
+
 /-- Evaluation formula for `reynoldsProj`. -/
 @[simp, grind =] theorem reynoldsProj_apply (u : Rˣ) (w : W) :
     reynoldsProj G W u w = (↑u⁻¹ : R) • ∑ g : G, g • w := rfl
+
 /-- Left $G$-invariance $h \cdot \pi_G(w) = \pi_G(w)$ of `DistribMulAction.reynoldsProj`. -/
 theorem smul_reynoldsProj_apply (u : Rˣ) (h : G) (w : W) :
     h • reynoldsProj G W u w = reynoldsProj G W u w := by
   rw [reynoldsProj_apply, smul_comm h (↑u⁻¹ : R), Finset.smul_sum]; congr 1; simp_rw [smul_smul]
   exact Fintype.sum_equiv (Equiv.mulLeft h) (fun g ↦ (h * g) • w) (fun g ↦ g • w) fun g ↦ rfl
+
 /-- Right $G$-invariance $\pi_G(h \cdot w) = \pi_G(w)$ of `DistribMulAction.reynoldsProj`. -/
 theorem reynoldsProj_smul (u : Rˣ) (h : G) (w : W) :
     reynoldsProj G W u (h • w) = reynoldsProj G W u w := by
   rw [reynoldsProj_apply]; congr 1; simp_rw [smul_smul]
   exact Fintype.sum_equiv (Equiv.mulRight h) (fun g ↦ (g * h) • w) (fun g ↦ g • w) fun g ↦ rfl
+
 /-- For every unit $u \in R^\times$ and $w \in W$, `reynoldsProj G W u w` lies in
 `fixedSubmodule R G W`. -/
 theorem reynoldsProj_mem_fixedSubmodule (u : Rˣ) (w : W) :
     reynoldsProj G W u w ∈ fixedSubmodule R G W := fun h ↦ smul_reynoldsProj_apply G W u h w
+
 /-- When $(u : R) = |G|$, `reynoldsProj G W u` restricts to the identity on
 `fixedSubmodule R G W`. -/
 theorem reynoldsProj_apply_of_mem_fixedSubmodule (u : Rˣ) (hu : (u : R) = Fintype.card G)
     {w : W} (hw : w ∈ fixedSubmodule R G W) : reynoldsProj G W u w = w := by
   rw [reynoldsProj_apply, Fintype.sum_congr _ _ hw, Finset.sum_const, Finset.card_univ,
     ← Nat.cast_smul_eq_nsmul R, ← hu, smul_smul, Units.inv_mul, one_smul]
+
 /-- When $(u : R) = |G|$, `reynoldsProj G W u` is an idempotent $R$-linear projection. -/
 theorem reynoldsProj_idem (u : Rˣ) (hu : (u : R) = Fintype.card G) :
     (reynoldsProj G W u).comp (reynoldsProj G W u) = reynoldsProj G W u :=
   LinearMap.ext fun w ↦
     reynoldsProj_apply_of_mem_fixedSubmodule G W u hu (reynoldsProj_mem_fixedSubmodule G W u w)
+
 /-- When $(u : R) = |G|$, the image of `reynoldsProj G W u` equals `fixedSubmodule R G W`. -/
 theorem range_reynoldsProj_eq_fixedSubmodule (u : Rˣ) (hu : (u : R) = Fintype.card G) :
     LinearMap.range (reynoldsProj G W u) = fixedSubmodule R G W := by
   refine le_antisymm ?_ fun w hw ↦ ⟨w, reynoldsProj_apply_of_mem_fixedSubmodule G W u hu hw⟩
   rintro y ⟨w, rfl⟩; exact reynoldsProj_mem_fixedSubmodule G W u w
+
 /-- When $(u : R) = |G|$, $w - \pi_G(w)$ lies in `LinearMap.ker (reynoldsProj G W u)`. -/
 theorem sub_reynoldsProj_mem_ker (u : Rˣ) (hu : (u : R) = Fintype.card G) (w : W) :
     w - reynoldsProj G W u w ∈ LinearMap.ker (reynoldsProj G W u) := by
   have hidem : reynoldsProj G W u (reynoldsProj G W u w) = reynoldsProj G W u w :=
     LinearMap.congr_fun (reynoldsProj_idem G W u hu) w
   rw [LinearMap.mem_ker, map_sub, hidem, sub_self]
+
 /-- Canonical $R$-linear Reynolds direct-sum decomposition $W \simeq_R W^G \times \ker(\pi_G)$
 whenever $u \in R^\times$ satisfies $(u : R) = |G|$. -/
 def reynoldsSplittingLinearEquiv (u : Rˣ) (hu : (u : R) = Fintype.card G) :
@@ -888,21 +954,25 @@ def reynoldsSplittingLinearEquiv (u : Rˣ) (hu : (u : R) = Fintype.card G) :
         LinearMap.mem_ker.mp hk, add_zero]
     ext; · exact hproj
     · dsimp only; rw [hproj, add_sub_cancel_left]
+
 /-- Definitional formula for `reynoldsSplittingLinearEquiv`. -/
 theorem reynoldsSplittingLinearEquiv_def (u : Rˣ) (hu : (u : R) = Fintype.card G) :
     ⇑(reynoldsSplittingLinearEquiv G W u hu) = fun w ↦
       (⟨reynoldsProj G W u w, reynoldsProj_mem_fixedSubmodule G W u w⟩,
         ⟨w - reynoldsProj G W u w, sub_reynoldsProj_mem_ker G W u hu w⟩) := rfl
+
 /-- Evaluation formula for `reynoldsSplittingLinearEquiv`. -/
 @[simp, grind =] theorem reynoldsSplittingLinearEquiv_apply (u : Rˣ) {hu : (u : R) = Fintype.card G}
     (w : W) : reynoldsSplittingLinearEquiv G W u hu w =
       (⟨reynoldsProj G W u w, reynoldsProj_mem_fixedSubmodule G W u w⟩,
         ⟨w - reynoldsProj G W u w, sub_reynoldsProj_mem_ker G W u hu w⟩) := rfl
+
 /-- Inverse evaluation formula for `reynoldsSplittingLinearEquiv`. -/
 @[simp, grind =] theorem reynoldsSplittingLinearEquiv_symm_apply (u : Rˣ)
     {hu : (u : R) = Fintype.card G}
     (p : fixedSubmodule R G W × LinearMap.ker (reynoldsProj G W u)) :
     (reynoldsSplittingLinearEquiv G W u hu).symm p = p.1.1 + p.2.1 := rfl
+
 /-- Equivariant rigidity criterion: when $(u : R) = |G|$, `fixedSubmodule R G W` is a subsingleton
 if and only if `reynoldsProj G W u = 0`. -/
 theorem subsingleton_fixedSubmodule_iff_reynoldsProj_eq_zero (u : Rˣ)
@@ -922,6 +992,7 @@ theorem subsingleton_fixedSubmodule_units_int_rat :
   have hu : ((Units.mk0 (2 : ℚ) two_ne_zero : ℚˣ) : ℚ) = Fintype.card ℤˣ := by
     rw [Units.val_mk0, Fintype.card_units_int, Nat.cast_two]
   exact ⟨hsub, (subsingleton_fixedSubmodule_iff_reynoldsProj_eq_zero ℤˣ ℚ _ hu).mp hsub⟩
+
 /-- Negative `[Nontrivial]` non-rigid witness given by the coordinate-swap action of `(ℤˣ)ᵈᵐᵃ` on
 `ℤˣ → ℚ`. -/
 theorem not_subsingleton_fixedSubmodule_domMulAct_units_int_rat :

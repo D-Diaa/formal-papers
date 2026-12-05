@@ -1140,10 +1140,12 @@ noncomputable def ripsRelatorSet (α : Type*) [Fintype α] [DecidableEq α]
 $\Gamma = \langle \alpha, b_0, b_1 \mid W_{\mathrm{Rips}}(\alpha, R, \lambda) \rangle$. -/
 abbrev RipsGroup (α : Type*) [Fintype α] [DecidableEq α]
     (R : List (FreeGroup α)) (lam : ℝ) : Type _ := PresentedGroup (ripsRelatorSet α R lam)
+
 /-- The canonical $2$-generated subgroup $N = \langle \bar{b}_0, \bar{b}_1 \rangle \le \Gamma$. -/
 noncomputable def ripsKernel (α : Type*) [Fintype α] [DecidableEq α]
     (R : List (FreeGroup α)) (lam : ℝ) : Subgroup (RipsGroup α R lam) :=
   Subgroup.closure {PresentedGroup.of (Sum.inr 0), PresentedGroup.of (Sum.inr 1)}
+
 /-- Every auxiliary generator `Sum.inr d` lies in `ripsKernel α R lam`. -/
 theorem of_inr_mem_ripsKernel {α : Type*} [Fintype α] [DecidableEq α]
     (R : List (FreeGroup α)) (lam : ℝ) (d : Fin 2) :
@@ -1151,8 +1153,10 @@ theorem of_inr_mem_ripsKernel {α : Type*} [Fintype α] [DecidableEq α]
   match d with
   | ⟨0, _⟩ => exact Subgroup.subset_closure (Set.mem_insert _ _)
   | ⟨1, _⟩ => exact Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
+
 private lemma mk_append_eq_mul' {β : Type*} (l₁ l₂ : List (β × Bool)) :
     FreeGroup.mk (l₁ ++ l₂) = FreeGroup.mk l₁ * FreeGroup.mk l₂ := rfl
+
 private lemma ripsRunList_mk_mem_ripsKernel {α : Type*} [Fintype α] [DecidableEq α]
     (R : List (FreeGroup α)) (lam : ℝ) (s k : ℕ) :
     PresentedGroup.mk (ripsRelatorSet α R lam) (FreeGroup.mk (ripsRunList α s k)) ∈
@@ -1170,6 +1174,7 @@ private lemma ripsRunList_mk_mem_ripsKernel {α : Type*} [Fintype α] [Decidable
     | succ t iht =>
       rw [List.replicate_succ, List.map_cons, List.prod_cons]
       exact (ripsKernel α R lam).mul_mem (of_inr_mem_ripsKernel R lam 1) iht
+
 private lemma conj_inr_mem_ripsKernel {α : Type*} [Fintype α] [DecidableEq α]
     (R : List (FreeGroup α)) (lam : ℝ) (x : α ⊕ Fin 2) (eps : Bool) (d : Fin 2) :
     (cond eps (PresentedGroup.of x) (PresentedGroup.of x)⁻¹) *

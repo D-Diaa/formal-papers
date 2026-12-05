@@ -49,44 +49,66 @@ section SchroderConstants
 
 /-- The permutation `1432` of size `4` (`0 ↦ 0, 1 ↦ 3, 2 ↦ 2, 3 ↦ 1`). -/
 def perm1432 : PatternPerm := ofList [1, 4, 3, 2] (by decide) (by decide) (by decide)
+
 /-- The permutation `1423` of size `4` (`0 ↦ 0, 1 ↦ 3, 2 ↦ 1, 3 ↦ 2`). -/
 def perm1423 : PatternPerm := ofList [1, 4, 2, 3] (by decide) (by decide) (by decide)
+
 /-- The permutation `2341` of size `4` (`0 ↦ 1, 1 ↦ 2, 2 ↦ 3, 3 ↦ 0`). -/
 def perm2341 : PatternPerm := ofList [2, 3, 4, 1] (by decide) (by decide) (by decide)
+
 /-- The permutation `3241` of size `4` (`0 ↦ 2, 1 ↦ 1, 2 ↦ 3, 3 ↦ 0`). -/
 def perm3241 : PatternPerm := ofList [3, 2, 4, 1] (by decide) (by decide) (by decide)
+
 /-- The permutation `4123` of size `4` (`0 ↦ 3, 1 ↦ 0, 2 ↦ 1, 3 ↦ 2`). -/
 def perm4123 : PatternPerm := ofList [4, 1, 2, 3] (by decide) (by decide) (by decide)
+
 /-- The permutation `4213` of size `4` (`0 ↦ 3, 1 ↦ 1, 2 ↦ 0, 3 ↦ 2`). -/
 def perm4213 : PatternPerm := ofList [4, 2, 1, 3] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm1432 : perm1432.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm1423 : perm1423.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm2341 : perm2341.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm3241 : perm3241.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4123 : perm4123.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4213 : perm4213.size = 4 := rfl
 
 theorem val_perm_perm1432 (i : Fin 4) :
     (perm1432.perm i).val = ([0, 3, 2, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm1423 (i : Fin 4) :
     (perm1423.perm i).val = ([0, 3, 1, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm2341 (i : Fin 4) :
     (perm2341.perm i).val = ([1, 2, 3, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm3241 (i : Fin 4) :
     (perm3241.perm i).val = ([2, 1, 3, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm4123 (i : Fin 4) :
     (perm4123.perm i).val = ([3, 0, 1, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm4213 (i : Fin 4) :
     (perm4213.perm i).val = ([3, 1, 0, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem reverse_perm1432 : perm1432.reverse = perm2341 := by decide
+
 @[simp, grind =] theorem reverse_perm1423 : perm1423.reverse = perm3241 := by decide
+
 @[simp, grind =] theorem reverse_perm2341 : perm2341.reverse = perm1432 := by decide
+
 @[simp, grind =] theorem reverse_perm3241 : perm3241.reverse = perm1423 := by decide
+
 @[simp, grind =] theorem inv_perm2341 : perm2341.inv = perm4123 := by decide
+
 @[simp, grind =] theorem inv_perm3241 : perm3241.inv = perm4213 := by decide
+
 @[simp, grind =] theorem inv_perm4123 : perm4123.inv = perm2341 := by decide
+
 @[simp, grind =] theorem inv_perm4213 : perm4213.inv = perm3241 := by decide
 
 end SchroderConstants
@@ -142,46 +164,57 @@ theorem perm1432_le_iff (π : PatternPerm) :
     perm1432 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm i < π.perm l ∧ π.perm l < π.perm k ∧ π.perm k < π.perm j :=
   le_iff_quad size_perm1432 0 3 2 1 rfl rfl rfl rfl
+
 theorem avoids_perm1432_iff (π : PatternPerm) :
     π.Avoids perm1432 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm i < π.perm l ∧ π.perm l < π.perm k ∧ π.perm k < π.perm j) :=
   (avoids_iff.trans (perm1432_le_iff π).not).trans not_exists_quad
+
 theorem perm1423_le_iff (π : PatternPerm) :
     perm1423 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm i < π.perm k ∧ π.perm k < π.perm l ∧ π.perm l < π.perm j :=
   le_iff_quad size_perm1423 0 2 3 1 rfl rfl rfl rfl
+
 theorem avoids_perm1423_iff (π : PatternPerm) :
     π.Avoids perm1423 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm i < π.perm k ∧ π.perm k < π.perm l ∧ π.perm l < π.perm j) :=
   (avoids_iff.trans (perm1423_le_iff π).not).trans not_exists_quad
+
 theorem perm2341_le_iff (π : PatternPerm) :
     perm2341 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm l < π.perm i ∧ π.perm i < π.perm j ∧ π.perm j < π.perm k :=
   le_iff_quad size_perm2341 3 0 1 2 rfl rfl rfl rfl
+
 theorem avoids_perm2341_iff (π : PatternPerm) :
     π.Avoids perm2341 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm l < π.perm i ∧ π.perm i < π.perm j ∧ π.perm j < π.perm k) :=
   (avoids_iff.trans (perm2341_le_iff π).not).trans not_exists_quad
+
 theorem perm3241_le_iff (π : PatternPerm) :
     perm3241 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm l < π.perm j ∧ π.perm j < π.perm i ∧ π.perm i < π.perm k :=
   le_iff_quad size_perm3241 3 1 0 2 rfl rfl rfl rfl
+
 theorem avoids_perm3241_iff (π : PatternPerm) :
     π.Avoids perm3241 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm l < π.perm j ∧ π.perm j < π.perm i ∧ π.perm i < π.perm k) :=
   (avoids_iff.trans (perm3241_le_iff π).not).trans not_exists_quad
+
 theorem perm4123_le_iff (π : PatternPerm) :
     perm4123 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm j < π.perm k ∧ π.perm k < π.perm l ∧ π.perm l < π.perm i :=
   le_iff_quad size_perm4123 1 2 3 0 rfl rfl rfl rfl
+
 theorem avoids_perm4123_iff (π : PatternPerm) :
     π.Avoids perm4123 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm j < π.perm k ∧ π.perm k < π.perm l ∧ π.perm l < π.perm i) :=
   (avoids_iff.trans (perm4123_le_iff π).not).trans not_exists_quad
+
 theorem perm4213_le_iff (π : PatternPerm) :
     perm4213 ≤ π ↔ ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
       π.perm k < π.perm j ∧ π.perm j < π.perm l ∧ π.perm l < π.perm i :=
   le_iff_quad size_perm4213 2 1 3 0 rfl rfl rfl rfl
+
 theorem avoids_perm4213_iff (π : PatternPerm) :
     π.Avoids perm4213 ↔ ∀ i j k l : Fin π.size, i < j → j < k → k < l →
       ¬ (π.perm k < π.perm j ∧ π.perm j < π.perm l ∧ π.perm l < π.perm i) :=
@@ -260,65 +293,80 @@ theorem containsPattern_perm1432_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm1432 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω i < ω l ∧ ω l < ω k ∧ ω k < ω j :=
   containsPattern_lift_exists fun hn ↦ perm1432_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm1432_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm1432 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω i < ω l ∧ ω l < ω k ∧ ω k < ω j) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm1432_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm1423_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm1423 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω i < ω k ∧ ω k < ω l ∧ ω l < ω j :=
   containsPattern_lift_exists fun hn ↦ perm1423_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm1423_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm1423 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω i < ω k ∧ ω k < ω l ∧ ω l < ω j) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm1423_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm2341_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm2341 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω l < ω i ∧ ω i < ω j ∧ ω j < ω k :=
   containsPattern_lift_exists fun hn ↦ perm2341_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm2341_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm2341 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω l < ω i ∧ ω i < ω j ∧ ω j < ω k) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm2341_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm3241_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm3241 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω l < ω j ∧ ω j < ω i ∧ ω i < ω k :=
   containsPattern_lift_exists fun hn ↦ perm3241_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm3241_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm3241 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω l < ω j ∧ ω j < ω i ∧ ω i < ω k) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm3241_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm4123_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm4123 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω j < ω k ∧ ω k < ω l ∧ ω l < ω i :=
   containsPattern_lift_exists fun hn ↦ perm4123_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm4123_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm4123 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω j < ω k ∧ ω k < ω l ∧ ω l < ω i) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm4123_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm4213_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm4213 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω k < ω j ∧ ω j < ω l ∧ ω l < ω i :=
   containsPattern_lift_exists fun hn ↦ perm4213_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm4213_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern perm4213 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω k < ω j ∧ ω j < ω l ∧ ω l < ω i) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm4213_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm1432_or_perm1423_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm1432 ∨ ω.ContainsPattern perm1423 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧
         ω i < ω k ∧ ω i < ω l ∧ ω k < ω j ∧ ω l < ω j :=
   containsPattern_or_lift_exists fun hn ↦ perm1432_le_or_perm1423_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm1432_and_perm1423_iff {n : ℕ} (ω : Perm (Fin n)) :
     (ω.AvoidsPattern perm1432 ∧ ω.AvoidsPattern perm1423) ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l →
         ¬ (ω i < ω k ∧ ω i < ω l ∧ ω k < ω j ∧ ω l < ω j) := by
   rw [avoidsPattern_iff, avoidsPattern_iff, ← not_or, containsPattern_perm1432_or_perm1423_iff]
   exact not_exists_quad
+
 theorem containsPattern_perm4123_or_perm4213_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern perm4123 ∨ ω.ContainsPattern perm4213 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω j < ω l ∧ ω k < ω l ∧ ω l < ω i :=
   containsPattern_or_lift_exists fun hn ↦ perm4123_le_or_perm4213_le_iff (ofPerm hn ω)
+
 theorem avoidsPattern_perm4123_and_perm4213_iff {n : ℕ} (ω : Perm (Fin n)) :
     (ω.AvoidsPattern perm4123 ∧ ω.AvoidsPattern perm4213) ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω j < ω l ∧ ω k < ω l ∧ ω l < ω i) := by
@@ -406,6 +454,7 @@ def avoids1432And1423Equiv2341And3241 (n : ℕ) :
 @[simp, grind =] theorem coe_avoids1432And1423Equiv2341And3241 (n : ℕ)
     (w : {w : Perm (Fin n) // w.AvoidsPattern perm1432 ∧ w.AvoidsPattern perm1423}) :
     ((avoids1432And1423Equiv2341And3241 n w : Perm (Fin n))) = w.1 * Fin.revPerm := rfl
+
 @[simp, grind =] theorem coe_avoids1432And1423Equiv2341And3241_symm (n : ℕ)
     (w : {w : Perm (Fin n) // w.AvoidsPattern perm2341 ∧ w.AvoidsPattern perm3241}) :
     (((avoids1432And1423Equiv2341And3241 n).symm w : Perm (Fin n))) = w.1 * Fin.revPerm := rfl
@@ -425,6 +474,7 @@ def avoids2341And3241Equiv4123And4213 (n : ℕ) :
 @[simp, grind =] theorem coe_avoids2341And3241Equiv4123And4213 (n : ℕ)
     (w : {w : Perm (Fin n) // w.AvoidsPattern perm2341 ∧ w.AvoidsPattern perm3241}) :
     ((avoids2341And3241Equiv4123And4213 n w : Perm (Fin n))) = w.1⁻¹ := rfl
+
 @[simp, grind =] theorem coe_avoids2341And3241Equiv4123And4213_symm (n : ℕ)
     (w : {w : Perm (Fin n) // w.AvoidsPattern perm4123 ∧ w.AvoidsPattern perm4213}) :
     (((avoids2341And3241Equiv4123And4213 n).symm w : Perm (Fin n))) = w.1⁻¹ := rfl
@@ -460,6 +510,7 @@ def schroderTreeCount : ℕ → ℕ → ℕ
   | d + 1, m => 2 * schroderTreeCount d (m + 1) + ∑ j ∈ Finset.Icc 1 m, schroderTreeCount d j
 
 @[simp, grind =] theorem schroderTreeCount_zero (m : ℕ) : schroderTreeCount 0 m = 1 := rfl
+
 theorem schroderTreeCount_succ (d m : ℕ) :
     schroderTreeCount (d + 1) m =
       2 * schroderTreeCount d (m + 1) + ∑ j ∈ Finset.Icc 1 m, schroderTreeCount d j := rfl
@@ -558,18 +609,23 @@ theorem schroderTreeCount_zero_right (d : ℕ) : schroderTreeCount d 0 = Nat.lar
 
 theorem largeSchroder_three : Nat.largeSchroder 3 = 22 := by
   rw [largeSchroder_succ_range]; simp [Finset.sum_range_succ]
+
 theorem largeSchroder_four : Nat.largeSchroder 4 = 90 := by
   rw [largeSchroder_succ_range]; simp [Finset.sum_range_succ, largeSchroder_three]
+
 theorem largeSchroder_five : Nat.largeSchroder 5 = 394 := by
   rw [largeSchroder_succ_range]
   simp [Finset.sum_range_succ, largeSchroder_three, largeSchroder_four]
+
 theorem largeSchroder_six : Nat.largeSchroder 6 = 1806 := by
   rw [largeSchroder_succ_range]
   simp [Finset.sum_range_succ, largeSchroder_three, largeSchroder_four, largeSchroder_five]
+
 theorem largeSchroder_seven : Nat.largeSchroder 7 = 8558 := by
   rw [largeSchroder_succ_range]
   simp [Finset.sum_range_succ, largeSchroder_three, largeSchroder_four, largeSchroder_five,
     largeSchroder_six]
+
 theorem largeSchroder_eight : Nat.largeSchroder 8 = 41586 := by
   rw [largeSchroder_succ_range]
   simp [Finset.sum_range_succ, largeSchroder_three, largeSchroder_four, largeSchroder_five,
@@ -594,10 +650,13 @@ def insertMax {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1)) : Perm (Fin (n + 1)
 
 @[simp, grind =] theorem insertMax_apply_self {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1)) :
     insertMax w j j = Fin.last n := by simp [insertMax]
+
 @[simp, grind =] theorem insertMax_apply_succAbove {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1))
     (i : Fin n) : insertMax w j (j.succAbove i) = (w i).castSucc := by simp [insertMax]
+
 @[simp, grind =] theorem insertMax_symm_last {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1)) :
     (insertMax w j).symm (Fin.last n) = j := by simp [insertMax]
+
 @[simp, grind =] theorem insertMax_symm_castSucc {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1))
     (v : Fin n) : (insertMax w j).symm v.castSucc = j.succAbove (w.symm v) := by simp [insertMax]
 
@@ -623,11 +682,13 @@ def deleteMax {n : ℕ} (u : Perm (Fin (n + 1))) : Perm (Fin n) :=
 
 @[simp, grind =] theorem castSucc_deleteMax {n : ℕ} (u : Perm (Fin (n + 1))) (i : Fin n) :
     (deleteMax u i).castSucc = u ((u.symm (Fin.last n)).succAbove i) := by simp [deleteMax]
+
 @[simp, grind =] theorem deleteMax_insertMax {n : ℕ} (w : Perm (Fin n)) (j : Fin (n + 1)) :
     deleteMax (insertMax w j) = w := by
   ext i; have h := castSucc_deleteMax (insertMax w j) i
   rw [insertMax_symm_last, insertMax_apply_succAbove] at h
   exact congrArg Fin.val (Fin.castSucc_injective _ h)
+
 @[simp, grind =] theorem insertMax_deleteMax {n : ℕ} (u : Perm (Fin (n + 1))) :
     insertMax (deleteMax u) (u.symm (Fin.last n)) = u := by
   ext x; refine Fin.succAboveCases (u.symm (Fin.last n)) ?_ (fun i ↦ ?_) x
@@ -649,21 +710,27 @@ def activeSiteCount {n : ℕ} (w : Perm (Fin (n + 1))) : ℕ := n + 2 - last123O
 
 theorem activeSiteCount_def {n : ℕ} (w : Perm (Fin (n + 1))) :
     activeSiteCount w = n + 2 - last123Or213Start w := rfl
+
 theorem last123Or213Start_le_iff {n : ℕ} (w : Perm (Fin (n + 1))) (k : ℕ) :
     last123Or213Start w ≤ k ↔
       ∀ a b c : Fin (n + 1), a < b → b < c → w a < w c → w b < w c → a.val + 1 ≤ k := by
   simp only [last123Or213Start, Finset.sup_le_iff, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨fun h a b c hab hbc hac hbc' ↦ h a ⟨b, c, hab, hbc, hac, hbc'⟩,
     fun h a ⟨b, c, hab, hbc, hac, hbc'⟩ ↦ h a b c hab hbc hac hbc'⟩
+
 theorem last123Or213Start_le {n : ℕ} (w : Perm (Fin (n + 1))) : last123Or213Start w ≤ n := by
   rw [last123Or213Start_le_iff]; intro a b c hab hbc _ _
   have hab' : a.val < b.val := hab; have hbc' : b.val < c.val := hbc; omega
+
 theorem two_le_activeSiteCount {n : ℕ} (w : Perm (Fin (n + 1))) : 2 ≤ activeSiteCount w := by
   have := last123Or213Start_le w; rw [activeSiteCount_def]; omega
+
 theorem activeSiteCount_le {n : ℕ} (w : Perm (Fin (n + 1))) : activeSiteCount w ≤ n + 2 :=
   Nat.sub_le _ _
+
 @[simp] theorem last123Or213Start_fin1 (w : Perm (Fin 1)) : last123Or213Start w = 0 :=
   Nat.eq_zero_of_le_zero (last123Or213Start_le w)
+
 @[simp] theorem activeSiteCount_fin1 (w : Perm (Fin 1)) : activeSiteCount w = 2 := by
   rw [activeSiteCount_def, last123Or213Start_fin1]
 
@@ -896,18 +963,22 @@ section SchroderWitnesses
 
 /-- The canonical patterns `1432` and `1423` are distinct. -/
 theorem perm1432_ne_perm1423 : perm1432 ≠ perm1423 := by decide
+
 /-- `perm1432.perm` contains `1432` and avoids `1423`. -/
 theorem perm1432_witness_fin4 :
     (perm1432.perm : Perm (Fin 4)).ContainsPattern perm1432 ∧
       (perm1432.perm : Perm (Fin 4)).AvoidsPattern perm1423 := by decide
+
 /-- `perm1423.perm` contains `1423` and avoids `1432`. -/
 theorem perm1423_witness_fin4 :
     (perm1423.perm : Perm (Fin 4)).ContainsPattern perm1423 ∧
       (perm1423.perm : Perm (Fin 4)).AvoidsPattern perm1432 := by decide
+
 /-- `perm4123.perm` contains `4123` and avoids `4213`. -/
 theorem perm4123_witness_fin4 :
     (perm4123.perm : Perm (Fin 4)).ContainsPattern perm4123 ∧
       (perm4123.perm : Perm (Fin 4)).AvoidsPattern perm4213 := by decide
+
 /-- The identity permutation on `Fin 4` avoids all six Schröder patterns. -/
 theorem one_avoidsPattern_schroder_fin4 :
     (1 : Perm (Fin 4)).AvoidsPattern perm1432 ∧ (1 : Perm (Fin 4)).AvoidsPattern perm1423 ∧

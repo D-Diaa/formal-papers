@@ -86,29 +86,37 @@ section GridGeometry
 
 /-- A point on the $d$-dimensional finite Cartesian grid $\{0, \dots, n - 1\}^d$. -/
 abbrev GridPoint (d n : ℕ) : Type := Fin d → Fin n
+
 /-- A grid point `i : GridPoint d n` is interior if `0 < (i k).val` and `(i k).val + 1 < n` for
 all `k : Fin d`. -/
 @[expose] def IsGridInterior {d n : ℕ} (i : GridPoint d n) : Prop :=
   ∀ k : Fin d, 0 < (i k).val ∧ (i k).val + 1 < n
+
 /-- Characterization of `PaperLib.NumericalAnalysis.IsGridInterior`. -/
 theorem isGridInterior_iff {d n : ℕ} {i : GridPoint d n} :
     IsGridInterior i ↔ ∀ k : Fin d, 0 < (i k).val ∧ (i k).val + 1 < n := Iff.rfl
+
 /-- Decidability of `IsGridInterior`. -/
 instance instDecidablePredIsGridInterior {d n : ℕ} :
     DecidablePred (IsGridInterior (d := d) (n := n)) :=
   fun _ ↦ decidable_of_iff _ isGridInterior_iff.symm
+
 /-- A grid point `i : GridPoint d n` lies on the discrete boundary if it is not interior. -/
 @[expose] def IsGridBoundary {d n : ℕ} (i : GridPoint d n) : Prop := ¬ IsGridInterior i
+
 /-- Characterization of `PaperLib.NumericalAnalysis.IsGridBoundary`. -/
 theorem isGridBoundary_iff {d n : ℕ} {i : GridPoint d n} :
     IsGridBoundary i ↔ ¬ IsGridInterior i := Iff.rfl
+
 /-- Coordinatewise characterization of `IsGridBoundary`: some coordinate hits `0` or `n - 1`. -/
 theorem isGridBoundary_iff_exists {d n : ℕ} {i : GridPoint d n} :
     IsGridBoundary i ↔ ∃ k : Fin d, (i k).val = 0 ∨ (i k).val + 1 = n := by
   rw [isGridBoundary_iff, isGridInterior_iff]; push Not
   exact exists_congr fun k ↦ by have hk := (i k).isLt; omega
+
 /-- Subtype of interior grid points in `GridPoint d n`. -/
 abbrev GridInterior (d n : ℕ) : Type := {i : GridPoint d n // IsGridInterior i}
+
 /-- Coordinate-shift bijection between `GridInterior d n` and `Fin d → Fin (n - 2)` for `2 ≤ n`. -/
 def gridInteriorEquiv (d n : ℕ) (hn : 2 ≤ n) : GridInterior d n ≃ (Fin d → Fin (n - 2)) where
   toFun i k := ⟨(i.1 k).val - 1, by have h := i.2 k; omega⟩
@@ -117,36 +125,45 @@ def gridInteriorEquiv (d n : ℕ) (hn : 2 ≤ n) : GridInterior d n ≃ (Fin d �
       fun k ↦ by dsimp only; have h := (j k).isLt; exact ⟨by omega, by omega⟩⟩
   left_inv i := by ext k; have h := (i.2 k).1; simp only; omega
   right_inv j := by ext k; simp only [Nat.add_sub_cancel]
+
 /-- Coordinate formula for the forward map of `gridInteriorEquiv`. -/
 @[simp] theorem gridInteriorEquiv_apply {d n : ℕ} (hn : 2 ≤ n) (i : GridInterior d n)
     (k : Fin d) : (gridInteriorEquiv d n hn i k).val = (i.1 k).val - 1 := by rfl
+
 /-- Coordinate formula for the inverse map of `gridInteriorEquiv`. -/
 @[simp] theorem gridInteriorEquiv_symm_apply {d n : ℕ} (hn : 2 ≤ n) (j : Fin d → Fin (n - 2))
     (k : Fin d) : (((gridInteriorEquiv d n hn).symm j).1 k).val = (j k).val + 1 := by rfl
+
 /-- Total number of points on `GridPoint d n` is `n ^ d`. -/
 theorem card_gridPoint (d n : ℕ) : Fintype.card (GridPoint d n) = n ^ d := by
   simp only [Fintype.card_fun, Fintype.card_fin]
+
 /-- Exact cardinality of `GridInterior d n` when `2 ≤ n`: `(n - 2) ^ d`. -/
 theorem card_gridInterior (d n : ℕ) (hn : 2 ≤ n) :
     Fintype.card (GridInterior d n) = (n - 2) ^ d := by
   simp only [Fintype.card_congr (gridInteriorEquiv d n hn), Fintype.card_fun, Fintype.card_fin]
+
 /-- When `d = 0`, `GridInterior 0 n` has cardinality `1` for every `n : ℕ`. -/
 theorem card_gridInterior_zero_dim (n : ℕ) : Fintype.card (GridInterior 0 n) = 1 := by
   have hunique : Unique (GridInterior 0 n) :=
     { default := ⟨Fin.elim0, fun k ↦ Fin.elim0 k⟩
       uniq := fun _ ↦ Subtype.ext (funext fun k ↦ Fin.elim0 k) }
   exact Fintype.card_unique
+
 /-- Exact interior cardinality for site-centered grids `2 * m - 1` (`2 ≤ m`): `(2 * m - 3) ^ d`. -/
 theorem card_gridInterior_siteCentered (d m : ℕ) (hm : 2 ≤ m) :
     Fintype.card (GridInterior d (2 * m - 1)) = (2 * m - 3) ^ d := by
   rw [card_gridInterior d (2 * m - 1) (by omega), show 2 * m - 1 - 2 = 2 * m - 3 by omega]
+
 /-- Exact interior cardinality for bond-centered grids `2 * m` (`1 ≤ m`): `(2 * m - 2) ^ d`. -/
 theorem card_gridInterior_bondCentered (d m : ℕ) (hm : 1 ≤ m) :
     Fintype.card (GridInterior d (2 * m)) = (2 * m - 2) ^ d :=
   card_gridInterior d (2 * m) (by omega)
+
 /-- For `1 ≤ d` and `n ≤ 2`, the interior `GridInterior d n` is empty. -/
 theorem isEmpty_gridInterior_of_le_two {d n : ℕ} (hd : 1 ≤ d) (hn : n ≤ 2) :
     IsEmpty (GridInterior d n) := ⟨fun i ↦ by have h := i.2 ⟨0, hd⟩; omega⟩
+
 /-- For `3 ≤ n` (and any `d : ℕ`), `GridInterior d n` is nonempty. -/
 theorem nonempty_gridInterior_of_three_le {d n : ℕ} (hn : 3 ≤ n) :
     Nonempty (GridInterior d n) :=
@@ -159,53 +176,65 @@ section GridLaplacianOp
 /-- Forward neighbor of an interior grid point `i` along coordinate `k` (`(i k).val + 1`). -/
 def gridStepUp {d n : ℕ} (i : GridPoint d n) (hi : IsGridInterior i) (k : Fin d) :
     GridPoint d n := Function.update i k ⟨(i k).val + 1, (hi k).2⟩
+
 /-- Evaluation of `gridStepUp` at the stepped coordinate `k`. -/
 @[simp, grind =] theorem gridStepUp_apply_self {d n : ℕ} (i : GridPoint d n)
     (hi : IsGridInterior i) (k : Fin d) : gridStepUp i hi k k = ⟨(i k).val + 1, (hi k).2⟩ := by
   simp [gridStepUp]
+
 /-- Evaluation of `gridStepUp` at a coordinate `r ≠ k`. -/
 @[simp, grind =] theorem gridStepUp_apply_ne {d n : ℕ} (i : GridPoint d n)
     (hi : IsGridInterior i) {k r : Fin d} (hr : r ≠ k) : gridStepUp i hi k r = i r := by
   simp [gridStepUp, hr]
+
 /-- Integer value of `gridStepUp i hi k k`. -/
 theorem gridStepUp_val_self {d n : ℕ} (i : GridPoint d n) (hi : IsGridInterior i) (k : Fin d) :
     (gridStepUp i hi k k).val = (i k).val + 1 := by simp
+
 /-- Backward neighbor of an interior grid point `i` along coordinate `k` (`(i k).val - 1`). -/
 def gridStepDown {d n : ℕ} (i : GridPoint d n) (hi : IsGridInterior i) (k : Fin d) :
     GridPoint d n :=
   Function.update i k ⟨(i k).val - 1, lt_trans (Nat.sub_lt (hi k).1 Nat.one_pos) (i k).isLt⟩
+
 /-- Evaluation of `gridStepDown` at the stepped coordinate `k`. -/
 @[simp, grind =] theorem gridStepDown_apply_self {d n : ℕ} (i : GridPoint d n)
     (hi : IsGridInterior i) (k : Fin d) : gridStepDown i hi k k =
       ⟨(i k).val - 1, lt_trans (Nat.sub_lt (hi k).1 Nat.one_pos) (i k).isLt⟩ := by
   simp [gridStepDown]
+
 /-- Evaluation of `gridStepDown` at a coordinate `r ≠ k`. -/
 @[simp, grind =] theorem gridStepDown_apply_ne {d n : ℕ} (i : GridPoint d n)
     (hi : IsGridInterior i) {k r : Fin d} (hr : r ≠ k) : gridStepDown i hi k r = i r := by
   simp [gridStepDown, hr]
+
 /-- Integer value of `gridStepDown i hi k k`. -/
 theorem gridStepDown_val_self {d n : ℕ} (i : GridPoint d n) (hi : IsGridInterior i) (k : Fin d) :
     (gridStepDown i hi k k).val = (i k).val - 1 := by simp
+
 /-- Discrete $d$-dimensional Laplacian on `GridPoint d n`: sums centered second differences over
 `k : Fin d` on interior points and vanishes on boundary points. -/
 def gridLaplacian {d n : ℕ} (u : GridPoint d n → ℝ) (i : GridPoint d n) : ℝ :=
   if hi : IsGridInterior i then
     ∑ k : Fin d, (u (gridStepUp i hi k) - 2 * u i + u (gridStepDown i hi k)) else 0
+
 /-- Evaluation of `gridLaplacian` at an interior point. -/
 theorem gridLaplacian_of_isGridInterior {d n : ℕ} (u : GridPoint d n → ℝ) {i : GridPoint d n}
     (hi : IsGridInterior i) :
     gridLaplacian u i = ∑ k : Fin d, (u (gridStepUp i hi k) - 2 * u i + u (gridStepDown i hi k)) :=
   by rw [gridLaplacian, dite_eq_left_of_eq_true (eq_true hi)]
+
 /-- `gridLaplacian` vanishes on boundary points. -/
 @[simp, grind =] theorem gridLaplacian_of_isGridBoundary {d n : ℕ} (u : GridPoint d n → ℝ)
     {i : GridPoint d n} (hi : IsGridBoundary i) : gridLaplacian u i = 0 := by
   rw [gridLaplacian, dite_eq_right_of_eq_false (eq_false hi)]
+
 /-- `gridLaplacian` vanishes on the zero function. -/
 @[simp] theorem gridLaplacian_zero {d n : ℕ} (i : GridPoint d n) :
     gridLaplacian (0 : GridPoint d n → ℝ) i = 0 := by
   by_cases hi : IsGridInterior i
   · simp [gridLaplacian_of_isGridInterior _ hi]
   · simp [gridLaplacian_of_isGridBoundary _ hi]
+
 /-- Additivity of `gridLaplacian`. -/
 theorem gridLaplacian_add {d n : ℕ} (u v : GridPoint d n → ℝ) (i : GridPoint d n) :
     gridLaplacian (u + v) i = gridLaplacian u i + gridLaplacian v i := by
@@ -213,6 +242,7 @@ theorem gridLaplacian_add {d n : ℕ} (u v : GridPoint d n → ℝ) (i : GridPoi
   · simp only [gridLaplacian_of_isGridInterior _ hi, Pi.add_apply, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   · simp [gridLaplacian_of_isGridBoundary _ hi]
+
 /-- Scalar homogeneity of `gridLaplacian`. -/
 theorem gridLaplacian_smul {d n : ℕ} (c : ℝ) (u : GridPoint d n → ℝ) (i : GridPoint d n) :
     gridLaplacian (c • u) i = c * gridLaplacian u i := by
@@ -220,17 +250,20 @@ theorem gridLaplacian_smul {d n : ℕ} (c : ℝ) (u : GridPoint d n → ℝ) (i 
   · simp only [gridLaplacian_of_isGridInterior _ hi, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   · simp [gridLaplacian_of_isGridBoundary _ hi]
+
 /-- `gridLaplacian` annihilates constant functions at every grid point. -/
 theorem gridLaplacian_const {d n : ℕ} (c : ℝ) (i : GridPoint d n) :
     gridLaplacian (fun _ ↦ c) i = 0 := by
   by_cases hi : IsGridInterior i
   · rw [gridLaplacian_of_isGridInterior _ hi]; exact Finset.sum_eq_zero fun _ _ ↦ by ring
   · simp [gridLaplacian_of_isGridBoundary _ hi]
+
 /-- Explicit 1D (`d = 1`) three-point stencil formula for `gridLaplacian`. -/
 theorem gridLaplacian_one_eq {n : ℕ} (u : GridPoint 1 n → ℝ) {i : GridPoint 1 n}
     (hi : IsGridInterior i) :
     gridLaplacian u i = u (gridStepUp i hi 0) - 2 * u i + u (gridStepDown i hi 0) := by
   rw [gridLaplacian_of_isGridInterior _ hi, Fin.sum_univ_one]
+
 /-- Explicit 2D (`d = 2`) five-point stencil formula for `gridLaplacian`. -/
 theorem gridLaplacian_two_eq {n : ℕ} (u : GridPoint 2 n → ℝ) {i : GridPoint 2 n}
     (hi : IsGridInterior i) :
@@ -246,23 +279,29 @@ section DirichletMatrix
 def gridAdj {d n : ℕ} (a b : GridInterior d n) : Prop :=
   ∃ k : Fin d, ((a.1 k).val + 1 = (b.1 k).val ∨ (b.1 k).val + 1 = (a.1 k).val) ∧
     ∀ r : Fin d, r ≠ k → a.1 r = b.1 r
+
 /-- Characterization of `PaperLib.NumericalAnalysis.gridAdj`. -/
 theorem gridAdj_iff {d n : ℕ} {a b : GridInterior d n} :
     gridAdj a b ↔ ∃ k : Fin d,
       ((a.1 k).val + 1 = (b.1 k).val ∨ (b.1 k).val + 1 = (a.1 k).val) ∧
         ∀ r : Fin d, r ≠ k → a.1 r = b.1 r := Iff.rfl
+
 /-- Decidability of `gridAdj`. -/
 instance instDecidableRelGridAdj {d n : ℕ} : DecidableRel (gridAdj (d := d) (n := n)) :=
   fun _ _ ↦ decidable_of_iff _ gridAdj_iff.symm
+
 /-- Symmetry of `gridAdj`. -/
 theorem gridAdj.symm {d n : ℕ} {a b : GridInterior d n} (hab : gridAdj a b) : gridAdj b a :=
   let ⟨k, hstep, hother⟩ := hab; ⟨k, hstep.symm, fun r hr ↦ (hother r hr).symm⟩
+
 /-- Symmetry equivalence for `gridAdj`. -/
 theorem gridAdj_symm_iff {d n : ℕ} {a b : GridInterior d n} : gridAdj a b ↔ gridAdj b a :=
   ⟨gridAdj.symm, gridAdj.symm⟩
+
 /-- Adjacent interior points are distinct. -/
 theorem gridAdj.ne {d n : ℕ} {a b : GridInterior d n} (hab : gridAdj a b) : a ≠ b := by
   intro heq; subst heq; obtain ⟨k, hstep, _⟩ := hab; omega
+
 /-- Characterization of interior adjacency in terms of `gridStepUp` and `gridStepDown`. -/
 theorem gridAdj_iff_exists_gridStep {d n : ℕ} (a b : GridInterior d n) :
     gridAdj a b ↔ ∃ k : Fin d, b.1 = gridStepUp a.1 a.2 k ∨ b.1 = gridStepDown a.1 a.2 k := by
@@ -284,21 +323,26 @@ theorem gridAdj_iff_exists_gridStep {d n : ℕ} (a b : GridInterior d n) :
       · have h := congrArg (fun f ↦ (f k).val) hb
         have ha := (a.2 k).1; simp only [gridStepDown_val_self] at h; omega
       · have h := congrFun hb r; simp [hr] at h; exact h.symm
+
 /-- Interior Dirichlet Laplacian matrix on `GridInterior d n`: `-2 * d` on diagonal, `1` on
 `gridAdj a b`, and `0` elsewhere. -/
 def gridInteriorLaplacianMatrix (d n : ℕ) : Matrix (GridInterior d n) (GridInterior d n) ℝ :=
   Matrix.of fun a b ↦ if a = b then -2 * (d : ℝ) else if gridAdj a b then 1 else 0
+
 /-- Entrywise formula for `PaperLib.NumericalAnalysis.gridInteriorLaplacianMatrix`. -/
 @[simp, grind =] theorem gridInteriorLaplacianMatrix_apply (d n : ℕ) (a b : GridInterior d n) :
     gridInteriorLaplacianMatrix d n a b =
       if a = b then -2 * (d : ℝ) else if gridAdj a b then 1 else 0 := by rfl
+
 /-- Zero-Dirichlet boundary extension of `v : GridInterior d n → ℝ` to `GridPoint d n → ℝ`. -/
 def extendDirichletZero {d n : ℕ} (v : GridInterior d n → ℝ) (i : GridPoint d n) : ℝ :=
   if hi : IsGridInterior i then v ⟨i, hi⟩ else 0
+
 /-- Evaluation of `extendDirichletZero` on an interior point. -/
 @[simp, grind =] theorem extendDirichletZero_of_isGridInterior {d n : ℕ} (v : GridInterior d n → ℝ)
     {i : GridPoint d n} (hi : IsGridInterior i) : extendDirichletZero v i = v ⟨i, hi⟩ := by
   rw [extendDirichletZero, dite_eq_left_of_eq_true (eq_true hi)]
+
 /-- Evaluation of `extendDirichletZero` on a boundary point. -/
 @[simp, grind =] theorem extendDirichletZero_of_isGridBoundary {d n : ℕ} (v : GridInterior d n → ℝ)
     {i : GridPoint d n} (hi : IsGridBoundary i) : extendDirichletZero v i = 0 := by
@@ -699,20 +743,25 @@ section TrigBoundaryMask
 `Fin d → ℝ`, vanishing on the boundary of `[0, 1]^d` and strictly positive on `(0, 1)^d`. -/
 noncomputable def trigBoundaryMask {d : ℕ} (x : Fin d → ℝ) : ℝ :=
   ∏ k : Fin d, Real.sin (Real.pi * x k)
+
 /-- Evaluation formula for `PaperLib.NumericalAnalysis.trigBoundaryMask`. -/
 theorem trigBoundaryMask_apply {d : ℕ} (x : Fin d → ℝ) :
     trigBoundaryMask x = ∏ k : Fin d, Real.sin (Real.pi * x k) := by rfl
+
 /-- When `d = 0`, the empty product gives `trigBoundaryMask x = 1`. -/
 @[simp] theorem trigBoundaryMask_zero_dim (x : Fin 0 → ℝ) : trigBoundaryMask x = 1 := by
   simp [trigBoundaryMask_apply]
+
 /-- `trigBoundaryMask` is `ContDiff ℝ ⊤` (real-analytic, hence `C^∞`) on `Fin d → ℝ`. -/
 @[fun_prop] theorem contDiff_trigBoundaryMask {d : ℕ} : ContDiff ℝ ⊤ (trigBoundaryMask (d := d)) :=
   contDiff_prod fun _ _ ↦ by fun_prop
+
 /-- Nonnegativity of `trigBoundaryMask x` on `[0, 1]^d`. -/
 theorem trigBoundaryMask_nonneg_of_mem_Icc {d : ℕ} {x : Fin d → ℝ}
     (hx : ∀ k : Fin d, x k ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ trigBoundaryMask x :=
   Finset.prod_nonneg fun k _ ↦ Real.sin_nonneg_of_nonneg_of_le_pi
     (mul_nonneg Real.pi_pos.le (hx k).1) (by nlinarith [(hx k).2, Real.pi_pos])
+
 /-- Exact zero-locus characterization of `trigBoundaryMask` on `[0, 1]^d`. -/
 theorem trigBoundaryMask_eq_zero_iff_of_mem_Icc {d : ℕ} {x : Fin d → ℝ}
     (hx : ∀ k : Fin d, x k ∈ Set.Icc (0 : ℝ) 1) :
@@ -730,11 +779,13 @@ theorem trigBoundaryMask_eq_zero_iff_of_mem_Icc {d : ℕ} {x : Fin d → ℝ}
   · rintro (hk0 | hk1)
     · rw [hk0, mul_zero, Real.sin_zero]
     · rw [hk1, mul_one, Real.sin_pi]
+
 /-- Positivity of `trigBoundaryMask` on `(0, 1)^d`. -/
 theorem trigBoundaryMask_pos_of_mem_Ioo {d : ℕ} {x : Fin d → ℝ}
     (hx : ∀ k : Fin d, x k ∈ Set.Ioo (0 : ℝ) 1) : 0 < trigBoundaryMask x :=
   Finset.prod_pos fun k _ ↦ Real.sin_pos_of_pos_of_lt_pi
     (mul_pos Real.pi_pos (hx k).1) (by nlinarith [(hx k).2, Real.pi_pos])
+
 /-- Exact positivity characterization of `trigBoundaryMask` on `[0, 1]^d`. -/
 theorem trigBoundaryMask_pos_iff_of_mem_Icc {d : ℕ} {x : Fin d → ℝ}
     (hx : ∀ k : Fin d, x k ∈ Set.Icc (0 : ℝ) 1) :
@@ -746,28 +797,36 @@ theorem trigBoundaryMask_pos_iff_of_mem_Icc {d : ℕ} {x : Fin d → ℝ}
     push Not at hnot
     exact ⟨lt_of_le_of_ne (hx k).1 (Ne.symm hnot.1), lt_of_le_of_ne (hx k).2 hnot.2⟩
   · exact trigBoundaryMask_pos_of_mem_Ioo
+
 /-- Integer degeneration: if `1 ≤ d` and every coordinate of `x` is an integer, then
 `trigBoundaryMask x = 0`. -/
 theorem trigBoundaryMask_eq_zero_of_forall_int {d : ℕ} (hd : 1 ≤ d) {x : Fin d → ℝ}
     (hx : ∀ k : Fin d, ∃ m : ℤ, x k = (m : ℝ)) : trigBoundaryMask x = 0 := by
   let k₀ : Fin d := ⟨0, hd⟩; obtain ⟨m, hm⟩ := hx k₀; rw [trigBoundaryMask_apply]
   refine Finset.prod_eq_zero (Finset.mem_univ k₀) ?_; rw [hm, mul_comm, Real.sin_int_mul_pi]
+
 /-- Sharpness of `1 ≤ d` for integer degeneration: when `d = 0`, `trigBoundaryMask x = 1 ≠ 0`. -/
 theorem trigBoundaryMask_zero_dim_ne_zero (x : Fin 0 → ℝ) : trigBoundaryMask x ≠ 0 := by simp
+
 /-- Normalized coordinate `(i.val : ℝ) / ((n : ℝ) - 1)` in `[0, 1]` for `2 ≤ n`. -/
 noncomputable def normalizeIndex {n : ℕ} (i : Fin n) : ℝ := (i.val : ℝ) / ((n : ℝ) - 1)
+
 /-- Coordinate formula `normalizeIndex i = (i.val : ℝ) / ((n : ℝ) - 1)`. -/
 theorem normalizeIndex_eq {n : ℕ} (i : Fin n) :
     normalizeIndex i = (i.val : ℝ) / ((n : ℝ) - 1) := by rfl
+
 /-- Normalized grid coordinate map `GridPoint d n → (Fin d → ℝ)`. -/
 noncomputable def normalizeVec {d n : ℕ} (i : GridPoint d n) : Fin d → ℝ :=
   fun k ↦ normalizeIndex (i k)
+
 /-- Coordinate evaluation of `PaperLib.NumericalAnalysis.normalizeVec`. -/
 @[simp, grind =] theorem normalizeVec_apply {d n : ℕ} (i : GridPoint d n) (k : Fin d) :
     normalizeVec i k = normalizeIndex (i k) := by rfl
+
 private lemma sub_one_pos_of_two_le {n : ℕ} (hn : 2 ≤ n) : (0 : ℝ) < (n : ℝ) - 1 := by
   have h2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   linarith
+
 /-- For `2 ≤ n`, every normalized coordinate `normalizeIndex i` lies in `[0, 1]`. -/
 theorem normalizeIndex_mem_Icc {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     normalizeIndex i ∈ Set.Icc (0 : ℝ) 1 := by
@@ -776,17 +835,21 @@ theorem normalizeIndex_mem_Icc {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     have hi' : (i.val : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_pred_of_lt i.isLt
     rwa [Nat.cast_sub (by omega), Nat.cast_one] at hi'
   exact ⟨div_nonneg (Nat.cast_nonneg i.val) hden.le, (div_le_one hden).mpr hi_le⟩
+
 /-- For `2 ≤ n`, `normalizeIndex` is strictly monotone on `Fin n`. -/
 theorem strictMono_normalizeIndex {n : ℕ} (hn : 2 ≤ n) :
     StrictMono (normalizeIndex (n := n)) := fun _ _ hij ↦
   div_lt_div_of_pos_right (by exact_mod_cast hij) (sub_one_pos_of_two_le hn)
+
 /-- For `2 ≤ n`, `normalizeIndex` is injective. -/
 theorem normalizeIndex_injective {n : ℕ} (hn : 2 ≤ n) :
     Function.Injective (normalizeIndex (n := n)) := (strictMono_normalizeIndex hn).injective
+
 /-- For `2 ≤ n`, `normalizeVec` is injective on `GridPoint d n`. -/
 theorem normalizeVec_injective {d n : ℕ} (hn : 2 ≤ n) :
     Function.Injective (normalizeVec (d := d) (n := n)) := fun _ _ hEq ↦
   funext fun k ↦ Fin.ext (congrArg Fin.val (normalizeIndex_injective hn (congrFun hEq k)))
+
 /-- For `2 ≤ n`, `normalizeIndex i ∈ (0, 1)` if and only if `0 < i.val ∧ i.val + 1 < n`. -/
 theorem normalizeIndex_mem_Ioo_iff {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     normalizeIndex i ∈ Set.Ioo (0 : ℝ) 1 ↔ 0 < i.val ∧ i.val + 1 < n := by
@@ -804,10 +867,12 @@ theorem normalizeIndex_mem_Ioo_iff {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
       have hi1 : (i.val : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : i.val < n - 1)
       rwa [Nat.cast_sub h1, Nat.cast_one] at hi1
     exact ⟨div_pos (by exact_mod_cast hpos) hden, (div_lt_one hden).mpr hi_lt⟩
+
 /-- Positivity of `trigBoundaryMask (normalizeVec i.1)` at every interior grid point for `2 ≤ n`. -/
 theorem trigBoundaryMask_normalizeVec_pos {d n : ℕ} (hn : 2 ≤ n) (i : GridInterior d n) :
     0 < trigBoundaryMask (normalizeVec i.1) :=
   trigBoundaryMask_pos_of_mem_Ioo fun k ↦ (normalizeIndex_mem_Ioo_iff hn (i.1 k)).mpr (i.2 k)
+
 /-- Universal smooth interior representability: for `3 ≤ n`, every interior grid
 function `g : GridInterior d n → ℝ` can be realized on all interior points as
 `trigBoundaryMask (normalizeVec i.1) * f (normalizeVec i.1)` for a `ContDiff ℝ ⊤` function `f`
@@ -844,6 +909,7 @@ theorem exists_contDiff_mul_trigBoundaryMask_eq {d n : ℕ} (hn : 3 ≤ n)
         Finset.sum_eq_single i (fun j _ hji ↦ by simp [hlag_ne j hji])
           (fun hi ↦ (hi (Finset.mem_univ i)).elim), hlag_self, mul_one]
     rw [hsum, mul_div_cancel₀ _ (trigBoundaryMask_normalizeVec_pos hn2 i).ne']
+
 /-- Universal interior representability: for `3 ≤ n`, every interior grid function
 `g : GridInterior d n → ℝ` is realized as
 `trigBoundaryMask (normalizeVec i.1) * f (normalizeVec i.1)`. -/
@@ -861,15 +927,18 @@ section Witnesses
 -- Non-vacuity witness: on a `4 × 4` 2D grid, `GridInterior 2 4` has cardinality `4`.
 example : Fintype.card (GridInterior 2 4) = 4 := by
   rw [card_gridInterior 2 4 (by norm_num)]; norm_num
+
 -- Non-vacuity witness: for `d = 1, n = 3`, `GridInterior 1 3` has cardinality `1` and
 -- `-(gridInteriorLaplacianMatrix 1 3)` is strictly positive definite.
 example :
     Fintype.card (GridInterior 1 3) = 1 ∧ (-gridInteriorLaplacianMatrix 1 3).PosDef :=
   ⟨by rw [card_gridInterior 1 3 (by norm_num)]; norm_num,
     posDef_neg_gridInteriorLaplacianMatrix le_rfl 3⟩
+
 -- Non-vacuity witness: at `(1 / 2, 1 / 2) : Fin 2 → ℝ`, `trigBoundaryMask` equals `1 > 0`.
 example : trigBoundaryMask (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) = 1 := by
   simp only [trigBoundaryMask_apply, Fin.prod_univ_two, mul_one_div, Real.sin_pi_div_two, mul_one]
+
 -- Boundary-vanishing witness: at `![0, 1 / 2] : Fin 2 → ℝ`, `trigBoundaryMask` equals `0`.
 example : trigBoundaryMask ![0, (1 / 2 : ℝ)] = 0 := by
   simp [trigBoundaryMask_apply, Fin.prod_univ_two]

@@ -40,6 +40,7 @@ private def dualSub (H : MultiHypergraph V E) (T : SimpleGraph (H.verts ⊕ H.ed
     SimpleGraph (H.dual.verts ⊕ H.dual.edges) :=
   { Adj := fun u w ↦ T.Adj (Equiv.sumComm H.edges H.verts u) (Equiv.sumComm H.edges H.verts w)
     symm := ⟨fun _ _ h ↦ h.symm⟩, loopless := ⟨fun _ h ↦ T.loopless.irrefl _ h⟩ }
+
 private lemma dualSub_tree_iff (H : MultiHypergraph V E) (T : SimpleGraph (H.verts ⊕ H.edges)) :
     H.dual.IsSpanningTreeOfLevi (dualSub H T) ↔ H.IsSpanningTreeOfLevi T := by
   let iso : T ≃g dualSub H T :=
@@ -47,6 +48,7 @@ private lemma dualSub_tree_iff (H : MultiHypergraph V E) (T : SimpleGraph (H.ver
   rw [isSpanningTreeOfLevi_iff, isSpanningTreeOfLevi_iff, ← iso.isTree_iff]
   exact and_congr_left' ⟨fun h u w r ↦ H.leviGraphDualIso.map_rel_iff.mp (h (by
     cases u <;> cases w <;> exact r)), fun h u w r ↦ H.leviGraphDualIso.symm.map_rel_iff.mp (h r)⟩
+
 private lemma sum_pow_two_inj : ∀ {n : ℕ} {S₁ S₂ : Finset (Fin n)},
     ∑ i ∈ S₁, (2 : ℤ) ^ (i : ℕ) = ∑ i ∈ S₂, (2 : ℤ) ^ (i : ℕ) → S₁ = S₂
   | 0, _, _, _ => Subsingleton.elim _ _
@@ -67,27 +69,35 @@ private lemma sum_pow_two_inj : ∀ {n : ℕ} {S₁ S₂ : Finset (Fin n)},
 section FlowHelpers
 variable {W : Type*} {T : SimpleGraph W}
 private noncomputable def tPath (hT : T.IsTree) (a b : W) := (hT.existsUnique_path a b).choose
+
 private lemma tPath_path (hT : T.IsTree) (a b : W) : (tPath hT a b).IsPath :=
   (hT.existsUnique_path a b).choose_spec.1
+
 private lemma eq_tPath (hT : T.IsTree) {a b : W} {p : T.Walk a b} (hp : p.IsPath) :
     p = tPath hT a b := (hT.existsUnique_path a b).choose_spec.2 p hp
+
 private def inSide (hT : T.IsTree) (u v z : W) : Prop := v ∉ (tPath hT z u).support
+
 private lemma not_inSide_iff (hT : T.IsTree) {u v : W} (h : T.Adj u v) (z : W) :
     ¬ inSide hT u v z ↔ inSide hT v u z :=
   ⟨hT.isAcyclic.ne_mem_support_of_support_of_adj_of_isPath (tPath_path hT z u)
     (tPath_path hT z v) h ∘ Classical.not_not.mp, Classical.not_not.mpr ∘
     hT.isAcyclic.mem_support_of_ne_mem_support_of_adj_of_isPath (tPath_path hT z u)
       (tPath_path hT z v) h⟩
+
 private def SubsetSumInj (H : MultiHypergraph V E) (c : V → E → ℤ) : Prop := ∀ P₁ P₂ :
   Finset (H.verts × H.edges), ∑ p ∈ P₁, c p.1.1 p.2.1 = ∑ p ∈ P₂, c p.1.1 p.2.1 → P₁ = P₂
+
 private def IsCostCoherent (H : MultiHypergraph V E) (c : V → E → ℤ)
     (T : SimpleGraph (H.verts ⊕ H.edges)) : Prop := H.IsSpanningTreeOfLevi T ∧ ∃ (u : H.verts → ℤ)
   (v : H.edges → ℤ), (∀ x y, T.Adj (Sum.inl x) (Sum.inr y) → u x + v y = c x.1 y.1) ∧
   (∀ x y, H.leviGraph.Adj (Sum.inl x) (Sum.inr y) → ¬ T.Adj (Sum.inl x) (Sum.inr y) →
     u x + v y < c x.1 y.1)
+
 private def IsFlagFlow (H : MultiHypergraph V E) (f : E → ℕ) (w : H.verts → H.edges → ℕ) : Prop :=
   (∀ x y, ¬ H.leviGraph.Adj (Sum.inl x) (Sum.inr y) → w x y = 0) ∧
     (∀ x, ∑ y, w x y = #H.edges) ∧ (∀ y, ∑ x, w x y = #H.edges * f y.1 + 1)
+
 private lemma sum_adj_not_inSide {H : MultiHypergraph V E} {T : SimpleGraph (H.verts ⊕ H.edges)}
     (hT : T.IsTree) (w₀ : H.verts ⊕ H.edges) [DecidableEq H.verts] [DecidableEq H.edges]
     [∀ v, DecidablePred (inSide hT w₀ v)] [DecidablePred (T.Adj w₀)] :
@@ -111,6 +121,7 @@ private lemma sum_adj_not_inSide {H : MultiHypergraph V E} {T : SimpleGraph (H.v
       subst h; rw [inSide, ← eq_tPath hT Walk.IsPath.nil, Walk.support_nil, List.mem_singleton]
         at hn; exact hn hadj.symm.ne }
     ⟨hne, ((hns hne hadj).mp hn).symm⟩, fun ⟨hne, heq⟩ ↦ (hns hne hadj).mpr heq.symm⟩
+
 private lemma card_adj_inr_eq {H : MultiHypergraph V E} {T : SimpleGraph (H.verts ⊕ H.edges)}
     (hT_le : T ≤ H.leviGraph) (hT : T.IsTree) (hV : H.verts.Nonempty) (y₀ : H.edges)
     [∀ x : H.verts, Decidable (T.Adj (Sum.inl x) (Sum.inr y₀))] :
@@ -128,6 +139,7 @@ private lemma card_adj_inr_eq {H : MultiHypergraph V E} {T : SimpleGraph (H.vert
     change (T.neighborSet (Sum.inr y₀)).ncard = #N
     rw [hN_eq, Set.ncard_image_of_injective _ Sum.inl_injective, Set.ncard_coe_finset]]
   dsimp only [N] at *; omega
+
 private lemma tree_flagFlow {H : MultiHypergraph V E} {T : SimpleGraph (H.verts ⊕ H.edges)}
     (hT_le : T ≤ H.leviGraph) (hT : T.IsTree) (hV : H.verts.Nonempty) :
     ∃ w : H.verts → H.edges → ℕ, IsFlagFlow H (H.trimmedEdgeDeg T) w ∧
@@ -170,22 +182,28 @@ section WalkDelta
 variable {H : MultiHypergraph V E} [DecidableEq V] [DecidableEq E]
 private def dirCost (c : V → E → ℤ) : (H.verts ⊕ H.edges) → (H.verts ⊕ H.edges) → ℤ
   | Sum.inl x, Sum.inr y => c x.1 y.1 | Sum.inr y, Sum.inl x => - c x.1 y.1 | _, _ => 0
+
 private def sDelta : (H.verts ⊕ H.edges) → (H.verts ⊕ H.edges) → H.verts → H.edges → ℤ
   | Sum.inl x', Sum.inr y', x, y => if x' = x ∧ y' = y then 1 else 0
   | Sum.inr y', Sum.inl x', x, y => if x' = x ∧ y' = y then -1 else 0 | _, _, _, _ => 0
+
 private lemma sDelta_eq_zero {u d : H.verts ⊕ H.edges} (x : H.verts) (y : H.edges)
     (hne : s(Sum.inl x, Sum.inr y) ≠ s(u, d)) : sDelta u d x y = 0 := by
   cases u <;> cases d <;> simp only [sDelta, ite_eq_right_iff] <;>
     [(rintro ⟨rfl, rfl⟩; exact False.elim (hne rfl));
      (rintro ⟨rfl, rfl⟩; exact False.elim (hne Sym2.eq_swap))]
+
 private def wDelta {a b : H.verts ⊕ H.edges} : H.leviGraph.Walk a b → H.verts → H.edges → ℤ
   | .nil, _, _ => 0 | @Walk.cons _ _ u d _ _ r, x, y => sDelta u d x y + wDelta r x y
+
 private def wCost (c : V → E → ℤ) {a b : H.verts ⊕ H.edges} (p : H.leviGraph.Walk a b) : ℤ :=
   ∑ x, ∑ y, wDelta p x y * c x.1 y.1
+
 private lemma wCost_cons (c : V → E → ℤ) {a d b : H.verts ⊕ H.edges} (h : H.leviGraph.Adj a d)
     (r : H.leviGraph.Walk d b) : wCost c (.cons h r) = dirCost c a d + wCost c r := by
   simp only [wCost, wDelta, add_mul, sum_add_distrib]; congr 1
   cases a <;> cases d <;> simp [sDelta, dirCost, ite_and]
+
 private lemma wCost_append (c : V → E → ℤ) {a b d : H.verts ⊕ H.edges}
     (w₁ : H.leviGraph.Walk a b) (w₂ : H.leviGraph.Walk b d) :
     wCost c (w₁.append w₂) = wCost c w₁ + wCost c w₂ := by
@@ -193,12 +211,14 @@ private lemma wCost_append (c : V → E → ℤ) {a b d : H.verts ⊕ H.edges}
       wDelta (q₁.append q₂) x y = wDelta q₁ x y + wDelta q₂ x y := by
     induction q₁ with | nil => simp [wDelta] | cons _ _ ih => simp [wDelta, ih, add_assoc]
   simp [wCost, app, add_mul, sum_add_distrib]
+
 private lemma wCost_rev (c : V → E → ℤ) {a b : H.verts ⊕ H.edges} (p : H.leviGraph.Walk a b) :
     wCost c p.reverse = - wCost c p := by
   induction p with | nil => simp [wCost, wDelta] | @cons u d _ _ _ ih =>
     rw [Walk.reverse_cons, wCost_append, ih, wCost_cons, show wCost (H := H) c
       (Walk.nil : H.leviGraph.Walk u u) = 0 by simp [wCost, wDelta], wCost_cons]
     cases u <;> cases d <;> simp [dirCost]
+
 private lemma wDelta_props {a b : H.verts ⊕ H.edges} (p : H.leviGraph.Walk a b) :
     (∀ x, ∑ y, wDelta p x y = (if a = Sum.inl x then 1 else 0) -
       (if b = Sum.inl x then 1 else 0)) ∧ (∀ y, ∑ x, wDelta p x y =
@@ -219,6 +239,7 @@ private lemma wDelta_props {a b : H.verts ⊕ H.edges} (p : H.leviGraph.Walk a b
       fun y ↦ by simp only [wDelta, sum_add_distrib, hs2 y, ih.2.1 y]; ring, fun x y hne ↦ ?_⟩
     rw [Walk.edges_cons, List.mem_cons, not_or] at hne
     simp [wDelta, sDelta_eq_zero x y hne.1, ih.2.2 x y hne.2]
+
 private lemma wDelta_trail {c : V → E → ℤ} (hc : SubsetSumInj H c) {a b : H.verts ⊕ H.edges}
     (p : H.leviGraph.Walk a b) (hp : p.IsTrail) :
     (∀ x y, -1 ≤ wDelta p x y ∧ wDelta p x y ≤ 1) ∧ (¬ p.Nil → wCost c p ≠ 0) := by
@@ -432,6 +453,7 @@ private lemma card_hypertrees_empty {A B : Type*} {G : MultiHypergraph A B}
   rw [show G.hypertrees = {0} from Subset.antisymm (fun f hf ↦ mem_singleton.mpr
     (hz f (mem_hypertrees_iff.mp hf))) (singleton_subset_iff.mpr
       (mem_hypertrees_iff.mpr (hz _ hf₀ ▸ hf₀)))]; rfl
+
 private lemma card_coherent_eq {A B : Type*} (G : MultiHypergraph A B) (c' : A → B → ℤ)
     (hV : G.verts.Nonempty) (hE : G.edges.Nonempty) (hc' : SubsetSumInj G c') :
     Nat.card {T // IsCostCoherent G c' T} = #G.hypertrees := by
@@ -497,9 +519,11 @@ theorem card_hypertrees_dual (H : MultiHypergraph V E) : #H.dual.hypertrees = #H
 def nestedTwoThree : MultiHypergraph (Fin 3) (Fin 2) :=
   ⟨univ, univ, fun e ↦ if e = 0 then {0, 1} else {0, 1, 2},
     fun _ _ ↦ subset_univ _, fun _ h ↦ False.elim (h (mem_univ _))⟩
+
 /-- Definitional unfolding of `MultiHypergraph.nestedTwoThree`. -/
 theorem nestedTwoThree_def : nestedTwoThree = ⟨univ, univ, fun e ↦ if e = 0 then {0, 1} else
     {0, 1, 2}, fun _ _ ↦ subset_univ _, fun _ h ↦ False.elim (h (mem_univ _))⟩ := by rfl
+
 /-- Both `nestedTwoThree` and `nestedTwoThree.dual` have `2` spanning hypertrees. -/
 theorem card_hypertrees_nestedTwoThree :
     #nestedTwoThree.dual.hypertrees = 2 ∧ #nestedTwoThree.hypertrees = 2 := by
@@ -533,11 +557,13 @@ abbrev coordSimplex {ι : Type*} [DecidableEq ι] (I : Finset ι) : Set (ι → 
 noncomputable def minkowskiSumSimplices {ι A : Type*} [DecidableEq ι] (S : Finset A)
     (I : A → Finset ι) (y : A → ℕ) : Set (ι → ℝ) :=
   ∑ a ∈ S, (y a : ℝ) • PaperLib.Nestohedron.coordSimplex (I a)
+
 /-- Definitional characterization of `LatticePolytope.minkowskiSumSimplices`. -/
 theorem minkowskiSumSimplices_def {ι A : Type*} [DecidableEq ι] (S : Finset A)
     (I : A → Finset ι) (y : A → ℕ) :
     minkowskiSumSimplices S I y =
       ∑ a ∈ S, (y a : ℝ) • PaperLib.Nestohedron.coordSimplex (I a) := by rfl
+
 @[simp] theorem minkowskiSumSimplices_empty {ι A : Type*} [DecidableEq ι] (I : A → Finset ι)
     (y : A → ℕ) : minkowskiSumSimplices (∅ : Finset A) I y = {0} := by
   rw [minkowskiSumSimplices_def, sum_empty]; rfl
@@ -550,6 +576,7 @@ private noncomputable def draconianGen {ι A : Type*} (k : ℕ) (S : Finset A)
       ⟨fun g a ↦ @dite _ (a ∈ S) (Classical.dec _) (fun ha ↦ g ⟨a, ha⟩) fun _ ↦ 0,
       fun _ _ h ↦ funext fun ⟨a, ha⟩ ↦ by
         have heq := congrFun h a; dsimp only at heq; split_ifs at heq; exact heq⟩)
+
 private lemma mem_draconianGen {ι A : Type*} [DecidableEq ι] {k : ℕ} {S : Finset A}
     {I : A → Finset ι} {α : A → ℕ} : α ∈ draconianGen k S I ↔
       (∀ a ∉ S, α a = 0) ∧ ∀ E ⊆ S, E.Nonempty → (∑ a ∈ E, α a) + k ≤ #(E.biUnion I) := by
@@ -566,19 +593,23 @@ private lemma mem_draconianGen {ι A : Type*} [DecidableEq ι] {k : ℕ} {S : Fi
 /-- Trimmed dragon-marriage degree family supported on $S$. -/
 noncomputable def trimmedDraconianFamily {ι A : Type*} (S : Finset A) (I : A → Finset ι) :
     Finset (A → ℕ) := draconianGen 1 S I
+
 /-- Membership characterization of `LatticePolytope.trimmedDraconianFamily`. -/
 @[simp, grind =] theorem mem_trimmedDraconianFamily_iff {ι A : Type*} [DecidableEq ι]
     {S : Finset A} {I : A → Finset ι} {α : A → ℕ} : α ∈ trimmedDraconianFamily S I ↔
       (∀ a ∉ S, α a = 0) ∧ ∀ E ⊆ S, E.Nonempty → (∑ a ∈ E, α a) + 1 ≤ #(E.biUnion I) :=
   mem_draconianGen
+
 /-- Postnikov dragon-marriage degree family supported on $S$. -/
 noncomputable def draconianFamily {ι A : Type*} (S : Finset A) (J : A → Finset ι) :
     Finset (A → ℕ) := draconianGen 0 S J
+
 /-- Membership characterization of `LatticePolytope.draconianFamily`. -/
 @[simp, grind =] theorem mem_draconianFamily_iff {ι A : Type*} [DecidableEq ι]
     {S : Finset A} {J : A → Finset ι} {α : A → ℕ} : α ∈ draconianFamily S J ↔
       (∀ a ∉ S, α a = 0) ∧ ∀ E ⊆ S, E.Nonempty → ∑ a ∈ E, α a ≤ #(E.biUnion J) := by
   rw [draconianFamily]; simpa using mem_draconianGen (k := 0) (S := S) (I := J) (α := α)
+
 /-- Erasing a common root coordinate $i_0 \in \bigcap_{a \in S} I_a$ identifies
 `trimmedDraconianFamily` with `draconianFamily`. -/
 theorem trimmedDraconianFamily_eq_draconianFamily_erase {ι A : Type*} [DecidableEq ι]
@@ -605,6 +636,7 @@ private lemma mem_finset_sum_set {M α : Type*} [AddCommMonoid M] (S : Finset α
           Function.update_of_ne (fun h : a = a₀ ↦ ha₀ (h ▸ ha)) u g, hsum, huv]
     · exact ⟨f a₀, hf a₀ (mem_insert_self _ _), ∑ a ∈ F, f a, (ih _).mpr
         ⟨f, fun a ha ↦ hf a (mem_insert_of_mem ha), rfl⟩, (sum_insert ha₀).symm.trans hs⟩
+
 private lemma nat_smul_sum {E : Type*} [AddCommGroup E] [Module ℝ E] {P : Set E}
     (hconv : Convex ℝ P) (hne : P.Nonempty) (n : ℕ) : (n : ℝ) • P = ∑ _k : Fin n, P := by
   induction n with
@@ -613,9 +645,11 @@ private lemma nat_smul_sum {E : Type*} [AddCommGroup E] [Module ℝ E] {P : Set 
         let ⟨p, hp⟩ := hne; ⟨p, hp, h.symm⟩⟩
   | succ n ih => rw [Fin.sum_univ_castSucc, ← ih, Nat.cast_succ,
       hconv.add_smul (Nat.cast_nonneg n) zero_le_one, one_smul]
+
 private def augH {ι U : Type*} [Fintype ι] [Fintype U] (J : U → Finset ι) :
     MultiHypergraph ι (Unit ⊕ U) := ⟨univ, univ, fun | Sum.inl () => univ | Sum.inr u => J u,
   fun _ _ ↦ subset_univ _, fun _ h ↦ False.elim (h (mem_univ _))⟩
+
 private lemma mem_dual_aug {ι U : Type*} [Fintype ι] [DecidableEq ι] [Fintype U]
     (J : U → Finset ι) (d : ι → ℕ) : d ∈ (augH J).dual.hypertrees ↔ ∑ i : ι, d i =
       Fintype.card U ∧ ∀ K : Finset ι, ∑ i ∈ K, d i ≤ #(univ.filter fun u : U ↦
@@ -638,6 +672,7 @@ private lemma mem_dual_aug {ι U : Type*} [Fintype ι] [DecidableEq ι] [Fintype
     · have := hpoly K (subset_univ _) hKne; rw [hun hKne] at this; omega
     · rw [not_nonempty_iff_eq_empty.mp hKne, sum_empty]; exact Nat.zero_le _
   · have := hle K; rw [hun hKne]; omega
+
 private lemma ehrCount_sum_simplex {ι U : Type*} [Fintype ι] [DecidableEq ι] [Fintype U]
     (J : U → Finset ι) :
     ehrCount (∑ u : U, PaperLib.Nestohedron.coordSimplex (J u)) 1 = #(augH J).dual.hypertrees := by

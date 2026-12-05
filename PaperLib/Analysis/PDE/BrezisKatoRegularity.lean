@@ -337,7 +337,9 @@ end WeakSolution
 section BrezisKatoBootstrap
 
 private def truncDeriv (β L t : ℝ) : ℝ := (min |t| L) ^ (β - 1)
+
 private def truncPsi (β L t : ℝ) : ℝ := ∫ r in (0 : ℝ)..t, truncDeriv β L r
+
 private def truncPhi (β L t : ℝ) : ℝ := ∫ r in (0 : ℝ)..t, (truncDeriv β L r) ^ 2
 
 private lemma continuous_truncDeriv {β L : ℝ} (hβ : 1 ≤ β) : Continuous (truncDeriv β L) := by

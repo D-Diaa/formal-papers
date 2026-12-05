@@ -54,6 +54,7 @@ private lemma monotoneOn_update_Iic {u : ℕ → ℝ} {m j : ℕ} {s : ℝ} (hu 
         exact (hu hx ((Nat.sub_le y 1).trans hy) (Nat.le_sub_one_of_lt hlt)).trans
           (hleft (Nat.zero_lt_of_lt hlt))
       · simp only [Function.update_of_ne hxj, Function.update_of_ne hyj]; exact hu hx hy hxy
+
 private lemma monotoneOn_erase_idx_Iic {v : ℕ → ℝ} {m' j : ℕ} (hv : MonotoneOn v (Iic (m' + 1))) :
     MonotoneOn (fun i ↦ if i < j then v i else v (i + 1)) (Iic m') := by
   intro x hx y hy hxy
@@ -63,6 +64,7 @@ private lemma monotoneOn_erase_idx_Iic {v : ℕ → ℝ} {m' j : ℕ} (hv : Mono
   · exact hv (mem_Iic.mpr (by omega)) (mem_Iic.mpr (by omega)) (by omega)
   · omega
   · exact hv (mem_Iic.mpr (by omega)) (mem_Iic.mpr (by omega)) (by omega)
+
 private lemma sum_edist_rpow_erase_dup {M : Type*} [PseudoEMetricSpace M] (g : ℕ → M) {m' j : ℕ}
     (hj : j < m' + 1) {p : ℝ} (hp : 0 < p) (hdup : g j = g (j + 1)) :
     (∑ i ∈ Finset.range (m' + 1), edist (g (i + 1)) (g i) ^ p) =
@@ -91,6 +93,7 @@ private lemma sum_edist_rpow_erase_dup {M : Type*} [PseudoEMetricSpace M] (g : �
       congrArg Fin.val (Fin.succAbove_of_le_castSucc j₀ i (Fin.le_def.mpr (not_lt.mp hi)))
     rw [hsa, show g' i = g (i + 1) by simp [g', hi],
       show g' (i + 1) = g (i + 1 + 1) by simp [g', show ¬ (i : ℕ) + 1 < j by omega]]
+
 private lemma exists_subinterval_of_notMem_range_pts (P : IntervalSubdivision a b) {u : ℕ → ℝ}
     {m j : ℕ} (hu : MonotoneOn u (Iic m)) (hmem : ∀ i ≤ m, u i ∈ Icc a b)
     (hpts : ∀ i < j, u i ∈ range P.pts) (hj : j ≤ m) (huj : u j ∉ range P.pts) :
@@ -103,6 +106,7 @@ private lemma exists_subinterval_of_notMem_range_pts (P : IntervalSubdivision a 
   have hlt : P.pts idx < P.pts r.succ :=
     (hle.trans hr.2).lt_of_ne fun heq ↦ huj ⟨r.succ, (le_antisymm hr.2 (heq ▸ hle)).symm⟩
   exact hidx ▸ P.monotone (Fin.le_castSucc_iff.mpr (P.monotone.reflect_lt hlt))
+
 private lemma piecewiseLinear_eq_combo_of_mem_Icc (P : IntervalSubdivision a b) (γ : ℝ → E)
     {r : Fin P.n} {A B t : ℝ} (hA : A ∈ Icc (P.pts r.castSucc) (P.pts r.succ))
     (hB : B ∈ Icc (P.pts r.castSucc) (P.pts r.succ)) (ht : t ∈ Icc A B) :
@@ -128,6 +132,7 @@ private lemma piecewiseLinear_eq_combo_of_mem_Icc (P : IntervalSubdivision a b) 
     rw [haff]; congr 2
     have hBA_ne : B - A ≠ 0 := hBA.ne'
     dsimp only [c]; field_simp; ring
+
 private lemma dist_combo_rpow_le {vA vB z : E} {c p : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) (hp : 1 ≤ p) :
     dist ((1 - c) • vA + c • vB) z ^ p ≤ (1 - c) * dist vA z ^ p + c * dist vB z ^ p := by
   have hc0 : 0 ≤ c := hc.1
@@ -143,6 +148,7 @@ private lemma dist_combo_rpow_le {vA vB z : E} {c p : ℝ} (hc : c ∈ Icc (0 : 
   exact (Real.rpow_le_rpow dist_nonneg hdist (zero_le_one.trans hp)).trans
     ((convexOn_rpow hp).2 (mem_Ici.mpr dist_nonneg) (mem_Ici.mpr dist_nonneg) hc1 hc0
       (sub_add_cancel 1 c))
+
 private lemma sum_edist_rpow_le_combo_update (g : ℕ → E) (m j : ℕ) (vA vB : E) {c p : ℝ}
     (hc : c ∈ Icc (0 : ℝ) 1) (hp : 1 ≤ p) (hgj : g j = (1 - c) • vA + c • vB) :
     (∑ i ∈ Finset.range m, edist (g (i + 1)) (g i) ^ p) ≤
@@ -181,6 +187,7 @@ private lemma sum_edist_rpow_le_combo_update (g : ℕ → E) (m j : ℕ) (vA vB 
     _ = ENNReal.ofReal (1 - c) * (∑ i ∈ Finset.range m, edist (gA (i + 1)) (gA i) ^ p) +
           ENNReal.ofReal c * (∑ i ∈ Finset.range m, edist (gB (i + 1)) (gB i) ^ p) := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+
 private lemma update_mem_Icc_of_mem_subinterval (P : IntervalSubdivision a b) {m : ℕ} (j : ℕ)
     {u : ℕ → ℝ} {r : Fin P.n} {s : ℝ} (hmem : ∀ i ≤ m, u i ∈ Icc a b)
     (hs : s ∈ Icc (P.pts r.castSucc) (P.pts r.succ)) :
@@ -189,12 +196,14 @@ private lemma update_mem_Icc_of_mem_subinterval (P : IntervalSubdivision a b) {m
   · subst hij; simp only [Function.update_self]
     exact ⟨(P.pts_mem_Icc r.castSucc).1.trans hs.1, hs.2.trans (P.pts_mem_Icc r.succ).2⟩
   · simp [hij, hmem i hi]
+
 private lemma forall_lt_succ_update_mem_range_pts (P : IntervalSubdivision a b) {j : ℕ} {u : ℕ → ℝ}
     {s : ℝ} (hpts : ∀ i < j, u i ∈ range P.pts) (hs : s ∈ range P.pts) :
     ∀ i < j + 1, Function.update u j s i ∈ range P.pts := fun i hi ↦ by
   rcases lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hlt | rfl
   · simpa [hlt.ne] using hpts i hlt
   · simpa using hs
+
 private lemma right_endpoint_mem_Icc (P : IntervalSubdivision a b) {m j : ℕ} {u : ℕ → ℝ}
     {r : Fin P.n} (hu : MonotoneOn u (Iic m)) (hj : j ≤ m)
     (hr : u j ∈ Icc (P.pts r.castSucc) (P.pts r.succ)) :
@@ -204,6 +213,7 @@ private lemma right_endpoint_mem_Icc (P : IntervalSubdivision a b) {m j : ℕ} {
   · exact ⟨le_min (hr.1.trans (hu hj (Nat.succ_le_of_lt hjm) (Nat.le_succ j)))
       (P.pts_castSucc_le_succ r), min_le_right _ _⟩
   · exact ⟨P.pts_castSucc_le_succ r, le_rfl⟩
+
 private lemma sum_edist_rpow_piecewiseLinear_update_right_le (P : IntervalSubdivision a b)
     (γ : ℝ → E) {p : ℝ} (hp : 1 ≤ p) {k m j : ℕ} {u : ℕ → ℝ} {r : Fin P.n}
     (ih : ∀ (m' j' : ℕ) (u' : ℕ → ℝ), j' + k = m' + 1 → MonotoneOn u' (Iic m') →
@@ -249,6 +259,7 @@ private lemma sum_edist_rpow_piecewiseLinear_update_right_le (P : IntervalSubdiv
     refine ih m' j u'' (by omega) (monotoneOn_erase_idx_Iic hB_mono) (fun i hi ↦ ?_)
       (fun i hi ↦ by dsimp only [u'']; simp [hi, hi.ne, hpts i hi])
     dsimp only [u'']; split_ifs <;> [exact hB_mem i (by omega); exact hB_mem (i + 1) (by omega)]
+
 private lemma sum_edist_rpow_piecewiseLinear_le_aux (P : IntervalSubdivision a b) (γ : ℝ → E)
     {p : ℝ} (hp : 1 ≤ p) :
     ∀ (k m j : ℕ) (u : ℕ → ℝ), j + k = m + 1 → MonotoneOn u (Iic m) →
@@ -310,6 +321,7 @@ private lemma sum_edist_rpow_piecewiseLinear_le_aux (P : IntervalSubdivision a b
         _ = ePVariationOn p γ (Icc a b) := by
             rw [← add_mul, ← ENNReal.ofReal_add (sub_nonneg.mpr hc.2) hc.1, sub_add_cancel,
               ENNReal.ofReal_one, one_mul]
+
 /-- **Exact $p$-variation contraction (`1 ≤ p`).** For every finite subdivision `P` of `[a, b]` and
 every curve `γ : ℝ → E`, `ePVariationOn p (P.piecewiseLinear γ) (Set.Icc a b)` does not exceed
 `ePVariationOn p γ (Set.Icc a b)`. -/
@@ -319,6 +331,7 @@ theorem ePVariationOn_piecewiseLinear_Icc_le (P : IntervalSubdivision a b) (γ :
   ePVariationOn_le_iff.mpr fun m u hu hmem ↦
     sum_edist_rpow_piecewiseLinear_le_aux P γ hp (m + 1) m 0 u (zero_add (m + 1)) hu hmem
       fun i hi ↦ (Nat.not_lt_zero i hi).elim
+
 /-- Because `P.piecewiseLinear γ` is constant on `(-∞, a]` and `[b, ∞)`, its global extended
 $p$-variation on `Set.univ` equals its extended $p$-variation on `Set.Icc a b`. -/
 @[simp]
@@ -335,6 +348,7 @@ theorem ePVariationOn_piecewiseLinear_univ (P : IntervalSubdivision a b) (γ : �
     Subtype.coe_le_coe.mpr (monotone_projIcc P.hab hxy)
   conv_lhs => rw [← hcomp]
   rw [ePVariationOn.comp_eq_of_monotoneOn (P.piecewiseLinear γ) φ hmono, himg]
+
 /-- Global $p$-variation contraction on `Set.univ` (`1 ≤ p`): `ePVariationOn` of `P.piecewiseLinear`
 on all of `ℝ` is bounded by `ePVariationOn p γ (Set.Icc a b)`. -/
 theorem ePVariationOn_piecewiseLinear_univ_le (P : IntervalSubdivision a b) (γ : ℝ → E) {p : ℝ}
@@ -342,6 +356,7 @@ theorem ePVariationOn_piecewiseLinear_univ_le (P : IntervalSubdivision a b) (γ 
     ePVariationOn p (P.piecewiseLinear γ) univ ≤ ePVariationOn p γ (Icc a b) := by
   rw [ePVariationOn_piecewiseLinear_univ]
   exact ePVariationOn_piecewiseLinear_Icc_le P γ hp
+
 /-- Piecewise linear interpolation preserves `HasFinitePVariationOn` on `[a, b]` for `1 ≤ p`. -/
 theorem HasFinitePVariationOn.piecewiseLinear {γ : ℝ → E} {p : ℝ}
     (hγ : HasFinitePVariationOn p γ (Icc a b)) (hp : 1 ≤ p) (P : IntervalSubdivision a b) :
@@ -349,6 +364,7 @@ theorem HasFinitePVariationOn.piecewiseLinear {γ : ℝ → E} {p : ℝ}
   hasFinitePVariationOn_iff.mpr <|
     ne_top_of_le_ne_top (hasFinitePVariationOn_iff.mp hγ)
       (ePVariationOn_piecewiseLinear_Icc_le P γ hp)
+
 /-- Real $p$-variation seminorm contraction (`1 ≤ p`, `HasFinitePVariationOn p γ (Set.Icc a b)`). -/
 theorem pVariationSeminorm_piecewiseLinear_Icc_le (P : IntervalSubdivision a b) {γ : ℝ → E} {p : ℝ}
     (hp : 1 ≤ p) (hγ : HasFinitePVariationOn p γ (Icc a b)) :
@@ -359,6 +375,7 @@ theorem pVariationSeminorm_piecewiseLinear_Icc_le (P : IntervalSubdivision a b) 
     (ENNReal.toReal_mono (hasFinitePVariationOn_iff.mp hγ)
       (ePVariationOn_piecewiseLinear_Icc_le P γ hp))
     (one_div_nonneg.mpr hp0.le)
+
 private lemma dist_piecewiseLinear_le_of_mem_Icc (P : IntervalSubdivision a b) (γ : ℝ → E)
     (i : Fin P.n) {t : ℝ} (ht : t ∈ Icc (P.pts i.castSucc) (P.pts i.succ)) :
     dist (P.piecewiseLinear γ t) (γ t) ≤
@@ -369,6 +386,7 @@ private lemma dist_piecewiseLinear_le_of_mem_Icc (P : IntervalSubdivision a b) (
       (Metric.mem_closedBall.mpr (le_max_left _ _))
       (Metric.mem_closedBall.mpr (le_max_right _ _))
       (P.subintervalRatio_mem_Icc i ht))
+
 private lemma exists_mesh_lt_dist_piecewiseLinear_lt {γ : ℝ → E} (hγ : ContinuousOn γ (Icc a b))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ P : IntervalSubdivision a b, P.mesh < δ →
@@ -386,6 +404,7 @@ private lemma exists_mesh_lt_dist_piecewiseLinear_lt {γ : ℝ → E} (hγ : Con
     rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hi.2)]
     exact (sub_le_sub_left hi.1 _).trans_lt ((P.sub_le_mesh i).trans_lt hP)
   exact (dist_piecewiseLinear_le_of_mem_Icc P γ i hi).trans_lt (max_lt h1 h2)
+
 /-- **Uniform convergence of piecewise linear interpolants.** If `γ` is continuous on `[a, b]` and
 the meshes `(P k).mesh` converge to `0` along `l`, then `(P k).piecewiseLinear γ` converges
 uniformly to `γ` on `Set.Icc a b`. -/
@@ -401,6 +420,7 @@ theorem tendstoUniformlyOn_piecewiseLinear {ι : Type*} {l : Filter ι}
     simpa only [Metric.mem_ball, Real.dist_0_eq_abs, abs_of_nonneg (P k).mesh_nonneg] using hk
   rw [dist_comm]
   exact hP (P k) hlt t ht
+
 /-- Quantitative Wiener–Young interpolation bound (`1 ≤ p ≤ q`): if `dist (P.piecewiseLinear γ t)
 (γ t) ≤ ε` across `Set.Icc a b`, then `‖P.piecewiseLinear γ - γ‖_{q-var, [a, b]}` is bounded by
 `(2 * ε) ^ (1 - p / q) * (2 * ‖γ‖_{p-var, [a, b]}) ^ (p / q)`. -/
@@ -436,6 +456,7 @@ theorem pVariationSeminorm_piecewiseLinear_sub_le (P : IntervalSubdivision a b) 
     (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow (pVariationSeminorm_nonneg p _ _) hΔ_p (div_nonneg hp_pos.le hq_pos.le))
       (Real.rpow_nonneg (mul_nonneg zero_le_two hε) _))
+
 /-- **Wiener–Young $q$-variation convergence (`1 ≤ p < q`).** If `γ : ℝ → E` is continuous and of
 finite $p$-variation on `[a, b]` and `(P k).mesh → 0` along `l`, then
 `pVariationSeminorm q ((P k).piecewiseLinear γ - γ) (Set.Icc a b) → 0`. -/
@@ -477,20 +498,26 @@ end ContractionAndConvergence
 
 /-- The indicator step function `1_{[1/2, ∞)} : ℝ → ℝ` jumping from `0` to `1` at `t = 1 / 2`. -/
 noncomputable def halfStep : ℝ → ℝ := Set.indicator (Ici (1 / 2 : ℝ)) 1
+
 /-- Explicit unfolding of `halfStep`. -/
 theorem halfStep_def : halfStep = Set.indicator (Ici (1 / 2 : ℝ)) 1 := by rfl
+
 /-- For `t < 1 / 2`, `halfStep t` vanishes. -/
 @[grind =] theorem halfStep_of_lt {t : ℝ} (ht : t < 1 / 2) : halfStep t = 0 :=
   indicator_of_notMem (not_le.mpr ht) 1
+
 /-- For `1 / 2 ≤ t`, `halfStep t` equals `1`. -/
 @[grind =] theorem halfStep_of_le {t : ℝ} (ht : (1 / 2 : ℝ) ≤ t) : halfStep t = 1 :=
   indicator_of_mem ht 1
+
 /-- For `t < 2⁻¹`, `halfStep t` vanishes. -/
 @[simp, grind =] theorem halfStep_of_lt_inv {t : ℝ} (ht : t < 2⁻¹) : halfStep t = 0 :=
   halfStep_of_lt (by simpa only [one_div] using ht)
+
 /-- For `2⁻¹ ≤ t`, `halfStep t` equals `1`. -/
 @[simp, grind =] theorem halfStep_of_inv_le {t : ℝ} (ht : (2 : ℝ)⁻¹ ≤ t) : halfStep t = 1 :=
   halfStep_of_le (by simpa only [one_div] using ht)
+
 /-- For every `0 < p`, the extended $p$-variation of `halfStep` on `[0, 1]` equals `1`. -/
 @[simp]
 theorem ePVariationOn_halfStep_Icc {p : ℝ} (hp : 0 < p) :
@@ -533,15 +560,18 @@ theorem ePVariationOn_halfStep_Icc {p : ℝ} (hp : 0 < p) :
       (right_mem_Icc.mpr zero_le_one) (left_mem_Icc.mpr zero_le_one)
     simpa [halfStep_of_lt (show (0 : ℝ) < 1 / 2 by norm_num),
       halfStep_of_le (show (1 / 2 : ℝ) ≤ 1 by norm_num)] using hlow
+
 /-- `halfStep` has finite $p$-variation on `[0, 1]` for every `0 < p`. -/
 theorem hasFinitePVariationOn_halfStep_Icc {p : ℝ} (hp : 0 < p) :
     HasFinitePVariationOn p halfStep (Icc 0 1) := by
   simp [ePVariationOn_halfStep_Icc hp]
+
 /-- For every `0 < p`, the real $p$-variation seminorm of `halfStep` on `[0, 1]` equals `1`. -/
 @[simp]
 theorem pVariationSeminorm_halfStep_Icc {p : ℝ} (hp : 0 < p) :
     pVariationSeminorm p halfStep (Icc 0 1) = 1 := by
   rw [pVariationSeminorm_def, ePVariationOn_halfStep_Icc hp, ENNReal.toReal_one, Real.one_rpow]
+
 /-- **Discontinuous step-function obstruction.** For every finite subdivision `P` of `[0, 1]` and
 every `1 ≤ q`, `1 / 2 ≤ pVariationSeminorm q (P.piecewiseLinear halfStep - halfStep)
 (Set.Icc 0 1)`. -/
@@ -579,6 +609,7 @@ theorem half_le_pVariationSeminorm_piecewiseLinear_halfStep_sub (P : IntervalSub
     rw [hΔa, Real.dist_0_eq_abs, hΔm]
   rw [← hdist]
   exact hΔ_var.dist_le_pVariationSeminorm hq0 hm_mem ha_mem
+
 /-- Along the uniform subdivisions of `[0, 1]` (whose meshes converge to `0`), the $q$-variation
 error of `halfStep` (`1 ≤ q`) does not converge to `0`. -/
 theorem not_tendsto_pVariationSeminorm_piecewiseLinear_halfStep_sub {q : ℝ} (hq : 1 ≤ q) :

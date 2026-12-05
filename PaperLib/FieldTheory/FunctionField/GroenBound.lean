@@ -920,6 +920,7 @@ end FirstIterateAndBaseCases
 section Counterexample
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactNotDvdFiveEight : Fact (¬ 5 ∣ 8) := ⟨by decide⟩
 
 /-- Explicit degree-`8` polynomial `4 X ^ 8 + 4 X ^ 7 + X ^ 6 + 4 X ^ 3 + 2 X ^ 2 + 3 X` over

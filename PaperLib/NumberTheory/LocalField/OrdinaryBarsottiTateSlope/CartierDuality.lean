@@ -121,19 +121,24 @@ theorem cartierDualMap_zeroHom (G H : FiniteGroupScheme R) :
 private noncomputable def biproductInl (G H : FiniteGroupScheme R)
     : G ⟶ prodFiniteGroupScheme G H :=
   prodLift (𝟙 G) (zeroHom G H)
+
 private noncomputable def biproductInr (G H : FiniteGroupScheme R)
     : H ⟶ prodFiniteGroupScheme G H :=
   prodLift (zeroHom H G) (𝟙 H)
+
 private noncomputable def biproductDesc {G H W : FiniteGroupScheme R} (f : G ⟶ W) (g : H ⟶ W) :
     prodFiniteGroupScheme G H ⟶ W := addHom (prodFst G H ≫ f) (prodSnd G H ≫ g)
+
 private lemma biproductInl_desc {G H W : FiniteGroupScheme R} (f : G ⟶ W) (g : H ⟶ W) :
     biproductInl G H ≫ biproductDesc f g = f := by
   rw [biproductDesc, comp_addHom, ← Category.assoc, ← Category.assoc, biproductInl,
     prodLift_fst, prodLift_snd, Category.id_comp, zeroHom_comp, addHom_zeroHom]
+
 private lemma biproductInr_desc {G H W : FiniteGroupScheme R} (f : G ⟶ W) (g : H ⟶ W) :
     biproductInr G H ≫ biproductDesc f g = g := by
   rw [biproductDesc, comp_addHom, ← Category.assoc, ← Category.assoc, biproductInr,
     prodLift_fst, prodLift_snd, zeroHom_comp, Category.id_comp, zeroHom_addHom]
+
 private lemma biproduct_id_eq (G H : FiniteGroupScheme R) :
     addHom (prodFst G H ≫ biproductInl G H) (prodSnd G H ≫ biproductInr G H) =
       𝟙 (prodFiniteGroupScheme G H) := by
@@ -142,6 +147,7 @@ private lemma biproduct_id_eq (G H : FiniteGroupScheme R) :
       prodLift_fst, prodLift_fst, Category.comp_id, comp_zeroHom, addHom_zeroHom, Category.id_comp]
   · rw [addHom_comp, Category.assoc, Category.assoc, biproductInl, biproductInr,
       prodLift_snd, prodLift_snd, comp_zeroHom, Category.comp_id, zeroHom_addHom, Category.id_comp]
+
 private lemma biproduct_hom_ext {G H W : FiniteGroupScheme R}
     {u v : prodFiniteGroupScheme G H ⟶ W}
     (hl : biproductInl G H ≫ u = biproductInl G H ≫ v)
@@ -151,6 +157,7 @@ private lemma biproduct_hom_ext {G H W : FiniteGroupScheme R}
     fun w ↦ by rw [← Category.assoc, ← Category.assoc, ← addHom_comp, biproduct_id_eq,
       Category.id_comp]
   rw [heq u, heq v, hl, hr]
+
 private lemma prodLift_comp_biproductDesc {W G H K : FiniteGroupScheme R}
     (u : W ⟶ G) (v : W ⟶ H) (f : G ⟶ K) (g : H ⟶ K) :
     prodLift u v ≫ biproductDesc f g = addHom (u ≫ f) (v ≫ g) := by

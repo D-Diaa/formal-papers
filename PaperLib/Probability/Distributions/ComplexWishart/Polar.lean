@@ -42,17 +42,23 @@ $(z_{11}/\sigma_{11}, z_{22}/\sigma_{22}, \lVert z_{12} \rVert / \sqrt{\sigma_{1
 \arg z_{12}) \in \mathbb{R}^4$ relative to diagonal scales $\sigma_{11}, \sigma_{22}$. -/
 noncomputable def normalizedPolarCoords2 (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) : ℝ × ℝ × ℝ × ℝ :=
   (x.1.1 / σ₁₁, x.1.2 / σ₂₂, ‖x.2‖ / √(σ₁₁ * σ₂₂), Complex.arg x.2)
+
 lemma normalizedPolarCoords2_def (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     normalizedPolarCoords2 σ₁₁ σ₂₂ x =
       (x.1.1 / σ₁₁, x.1.2 / σ₂₂, ‖x.2‖ / √(σ₁₁ * σ₂₂), Complex.arg x.2) := rfl
+
 @[simp, grind =] lemma normalizedPolarCoords2_fst (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (normalizedPolarCoords2 σ₁₁ σ₂₂ x).1 = x.1.1 / σ₁₁ := rfl
+
 @[simp, grind =] lemma normalizedPolarCoords2_snd_fst (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (normalizedPolarCoords2 σ₁₁ σ₂₂ x).2.1 = x.1.2 / σ₂₂ := rfl
+
 @[simp, grind =] lemma normalizedPolarCoords2_snd_snd_fst (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (normalizedPolarCoords2 σ₁₁ σ₂₂ x).2.2.1 = ‖x.2‖ / √(σ₁₁ * σ₂₂) := rfl
+
 @[simp, grind =] lemma normalizedPolarCoords2_snd_snd_snd (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (normalizedPolarCoords2 σ₁₁ σ₂₂ x).2.2.2 = Complex.arg x.2 := rfl
+
 /-- Measurability of `normalizedPolarCoords2 σ₁₁ σ₂₂`. -/
 @[fun_prop] theorem measurable_normalizedPolarCoords2 (σ₁₁ σ₂₂ : ℝ) :
     Measurable (normalizedPolarCoords2 σ₁₁ σ₂₂) :=
@@ -66,20 +72,27 @@ $(L z_{11}/\sigma_{11}, L z_{22}/\sigma_{22},
 L \lVert z_{12} \rVert / \sqrt{\sigma_{11}\sigma_{22}}, \arg z_{12}) \in \mathbb{R}^4$. -/
 noncomputable def lookScaledPolarCoords2 (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) : ℝ × ℝ × ℝ × ℝ :=
   (L * x.1.1 / σ₁₁, L * x.1.2 / σ₂₂, L * ‖x.2‖ / √(σ₁₁ * σ₂₂), Complex.arg x.2)
+
 lemma lookScaledPolarCoords2_def (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     lookScaledPolarCoords2 L σ₁₁ σ₂₂ x =
       (L * x.1.1 / σ₁₁, L * x.1.2 / σ₂₂, L * ‖x.2‖ / √(σ₁₁ * σ₂₂), Complex.arg x.2) := rfl
+
 @[simp, grind =] lemma lookScaledPolarCoords2_fst (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (lookScaledPolarCoords2 L σ₁₁ σ₂₂ x).1 = L * x.1.1 / σ₁₁ := rfl
+
 @[simp, grind =] lemma lookScaledPolarCoords2_snd_fst (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (lookScaledPolarCoords2 L σ₁₁ σ₂₂ x).2.1 = L * x.1.2 / σ₂₂ := rfl
+
 @[simp, grind =] lemma lookScaledPolarCoords2_snd_snd_fst (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (lookScaledPolarCoords2 L σ₁₁ σ₂₂ x).2.2.1 = L * ‖x.2‖ / √(σ₁₁ * σ₂₂) := rfl
+
 @[simp, grind =] lemma lookScaledPolarCoords2_snd_snd_snd (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     (lookScaledPolarCoords2 L σ₁₁ σ₂₂ x).2.2.2 = Complex.arg x.2 := rfl
+
 @[simp] lemma lookScaledPolarCoords2_one (σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) × ℂ) :
     lookScaledPolarCoords2 1 σ₁₁ σ₂₂ x = normalizedPolarCoords2 σ₁₁ σ₂₂ x := by
   simp [lookScaledPolarCoords2_def, normalizedPolarCoords2_def]
+
 /-- Measurability of `lookScaledPolarCoords2 L σ₁₁ σ₂₂`. -/
 @[fun_prop] theorem measurable_lookScaledPolarCoords2 (L σ₁₁ σ₂₂ : ℝ) :
     Measurable (lookScaledPolarCoords2 L σ₁₁ σ₂₂) :=
@@ -87,6 +100,7 @@ lemma lookScaledPolarCoords2_def (L σ₁₁ σ₂₂ : ℝ) (x : (ℝ × ℝ) �
     ((measurable_const.mul (measurable_snd.comp measurable_fst)).div_const σ₂₂).prodMk <|
       ((measurable_const.mul (continuous_norm.comp continuous_snd).measurable).div_const
         √(σ₁₁ * σ₂₂)).prodMk (Complex.measurable_arg.comp measurable_snd)
+
 /-- Expressing `lookScaledPolarCoords2` as `normalizedPolarCoords2` with rescaled variances
 $\sigma_{11}/L, \sigma_{22}/L$ when $L > 0$ and $\sigma_{11}, \sigma_{22} \ge 0$. -/
 theorem lookScaledPolarCoords2_eq_normalizedPolarCoords2_div {L σ₁₁ σ₂₂ : ℝ} (hL : 0 < L)
@@ -108,16 +122,21 @@ theorem lookScaledPolarCoords2_eq_normalizedPolarCoords2_div {L σ₁₁ σ₂�
 $0 < B_1$, $0 < B_2$, $0 < \eta$, $\eta^2 < B_1 B_2$, and $\Delta \in (-\pi, \pi)$. -/
 def IsComplexPolarCone2 (p : ℝ × ℝ × ℝ × ℝ) : Prop :=
   0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2.1 ∧ p.2.2.1 ^ 2 < p.1 * p.2.1 ∧ p.2.2.2 ∈ Ioo (-π) π
+
 lemma isComplexPolarCone2_def (p : ℝ × ℝ × ℝ × ℝ) :
     IsComplexPolarCone2 p ↔
       0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2.1 ∧ p.2.2.1 ^ 2 < p.1 * p.2.1 ∧ p.2.2.2 ∈ Ioo (-π) π :=
   Iff.rfl
+
 /-- The open polar cone set `{p : ℝ × ℝ × ℝ × ℝ | IsComplexPolarCone2 p}`. -/
 def complexPolarCone2 : Set (ℝ × ℝ × ℝ × ℝ) := {p | IsComplexPolarCone2 p}
+
 lemma complexPolarCone2_def :
     complexPolarCone2 = {p : ℝ × ℝ × ℝ × ℝ | IsComplexPolarCone2 p} := rfl
+
 @[simp, grind =] lemma mem_complexPolarCone2_iff (p : ℝ × ℝ × ℝ × ℝ) :
     p ∈ complexPolarCone2 ↔ IsComplexPolarCone2 p := Iff.rfl
+
 /-- The polar positive-definite cone `complexPolarCone2` is open in $\mathbb{R}^4$. -/
 theorem isOpen_complexPolarCone2 : IsOpen complexPolarCone2 := by
   have hc1 : Continuous (fun p : ℝ × ℝ × ℝ × ℝ ↦ p.1) := continuous_fst
@@ -129,9 +148,11 @@ theorem isOpen_complexPolarCone2 : IsOpen complexPolarCone2 := by
   exact (isOpen_lt continuous_const hc1).inter <| (isOpen_lt continuous_const hc2).inter <|
     (isOpen_lt continuous_const hc3).inter <| (isOpen_lt (hc3.pow 2) (hc1.mul hc2)).inter <|
       isOpen_Ioo.preimage hc4
+
 /-- The polar positive-definite cone `complexPolarCone2` is measurable. -/
 theorem measurableSet_complexPolarCone2 : MeasurableSet complexPolarCone2 :=
   isOpen_complexPolarCone2.measurableSet
+
 /-- Positive radial/intensity scaling invariance of `IsComplexPolarCone2`. -/
 theorem isComplexPolarCone2_scale_iff {c : ℝ} (hc : 0 < c) (p : ℝ × ℝ × ℝ × ℝ) :
     IsComplexPolarCone2 (c * p.1, c * p.2.1, c * p.2.2.1, p.2.2.2) ↔ IsComplexPolarCone2 p := by
@@ -151,6 +172,7 @@ noncomputable def complexWishart2PolarPDFReal (L : ℝ) (ρc : ℂ) (p : ℝ × 
       (π * (1 - ‖ρc‖ ^ 2) ^ L * Gamma L * Gamma (L - 1)) *
       exp (-(q.1 + q.2.1 - 2 * q.2.2.1 * ‖ρc‖ * cos (q.2.2.2 - Complex.arg ρc)) /
         (1 - ‖ρc‖ ^ 2))) p
+
 lemma complexWishart2PolarPDFReal_def (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) :
     complexWishart2PolarPDFReal L ρc p =
       Set.indicator {q : ℝ × ℝ × ℝ × ℝ | 1 < L ∧ ‖ρc‖ < 1 ∧ IsComplexPolarCone2 q}
@@ -158,6 +180,7 @@ lemma complexWishart2PolarPDFReal_def (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × �
           (π * (1 - ‖ρc‖ ^ 2) ^ L * Gamma L * Gamma (L - 1)) *
           exp (-(q.1 + q.2.1 - 2 * q.2.2.1 * ‖ρc‖ * cos (q.2.2.2 - Complex.arg ρc)) /
             (1 - ‖ρc‖ ^ 2))) p := rfl
+
 /-- Evaluation of `complexWishart2PolarPDFReal` on its active support. -/
 theorem complexWishart2PolarPDFReal_of_mem {L : ℝ} (hL : 1 < L) {ρc : ℂ} (hρ : ‖ρc‖ < 1)
     {p : ℝ × ℝ × ℝ × ℝ} (hp : IsComplexPolarCone2 p) :
@@ -167,14 +190,17 @@ theorem complexWishart2PolarPDFReal_of_mem {L : ℝ} (hL : 1 < L) {ρc : ℂ} (h
         exp (-(p.1 + p.2.1 - 2 * p.2.2.1 * ‖ρc‖ * cos (p.2.2.2 - Complex.arg ρc)) /
           (1 - ‖ρc‖ ^ 2)) := by
   rw [complexWishart2PolarPDFReal_def]; apply Set.indicator_of_mem; exact ⟨hL, hρ, hp⟩
+
 /-- Vanishing of `complexWishart2PolarPDFReal` outside its active support. -/
 theorem complexWishart2PolarPDFReal_of_not_mem {L : ℝ} {ρc : ℂ} {p : ℝ × ℝ × ℝ × ℝ}
     (h : ¬ (1 < L ∧ ‖ρc‖ < 1 ∧ IsComplexPolarCone2 p)) :
     complexWishart2PolarPDFReal L ρc p = 0 := by
   rw [complexWishart2PolarPDFReal_def]; exact Set.indicator_of_notMem h _
+
 @[simp, grind =] lemma complexWishart2PolarPDFReal_zero (L : ℝ) (ρc : ℂ) :
     complexWishart2PolarPDFReal L ρc (0, 0, 0, 0) = 0 :=
   complexWishart2PolarPDFReal_of_not_mem fun h ↦ lt_irrefl (0 : ℝ) h.2.2.1
+
 /-- Strict positivity of `complexWishart2PolarPDFReal` on its active support. -/
 theorem complexWishart2PolarPDFReal_pos {L : ℝ} (hL : 1 < L) {ρc : ℂ} (hρ : ‖ρc‖ < 1)
     {p : ℝ × ℝ × ℝ × ℝ} (hp : IsComplexPolarCone2 p) :
@@ -185,12 +211,14 @@ theorem complexWishart2PolarPDFReal_pos {L : ℝ} (hL : 1 < L) {ρc : ℂ} (hρ 
   have h1r : 0 < 1 - ‖ρc‖ ^ 2 := by nlinarith [norm_nonneg ρc]
   have hGL := Gamma_pos_of_pos (by linarith : 0 < L)
   have hGL1 := Gamma_pos_of_pos (by linarith : 0 < L - 1); positivity
+
 /-- Everywhere nonnegativity of `complexWishart2PolarPDFReal`. -/
 theorem complexWishart2PolarPDFReal_nonneg (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) :
     0 ≤ complexWishart2PolarPDFReal L ρc p := by
   by_cases h : 1 < L ∧ ‖ρc‖ < 1 ∧ IsComplexPolarCone2 p
   · exact (complexWishart2PolarPDFReal_pos h.1 h.2.1 h.2.2).le
   · rw [complexWishart2PolarPDFReal_of_not_mem h]
+
 /-- Measurability of `complexWishart2PolarPDFReal L ρc`. -/
 @[fun_prop] theorem measurable_complexWishart2PolarPDFReal (L : ℝ) (ρc : ℂ) :
     Measurable (complexWishart2PolarPDFReal L ρc) := by
@@ -210,9 +238,11 @@ theorem complexWishart2PolarPDFReal_nonneg (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ
 $L^3 f(L B_1, L B_2, L \eta, \Delta; L, \rho_c)$ of `normalizedPolarCoords2`. -/
 noncomputable def scaledComplexWishart2PolarPDFReal (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   L ^ 3 * complexWishart2PolarPDFReal L ρc (L * p.1, L * p.2.1, L * p.2.2.1, p.2.2.2)
+
 lemma scaledComplexWishart2PolarPDFReal_def (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) :
     scaledComplexWishart2PolarPDFReal L ρc p =
       L ^ 3 * complexWishart2PolarPDFReal L ρc (L * p.1, L * p.2.1, L * p.2.2.1, p.2.2.2) := rfl
+
 /-- Explicit closed-form evaluation of `scaledComplexWishart2PolarPDFReal` on its active
 support, with prefactor $L^{2L}$ and exponential scaling factor $L$. -/
 theorem scaledComplexWishart2PolarPDFReal_of_mem {L : ℝ} (hL : 1 < L) {ρc : ℂ} (hρ : ‖ρc‖ < 1)
@@ -246,6 +276,7 @@ theorem scaledComplexWishart2PolarPDFReal_of_mem {L : ℝ} (hL : 1 < L) {ρc : �
           exp (-L * (p.1 + p.2.1 - 2 * p.2.2.1 * ‖ρc‖ * cos (p.2.2.2 - Complex.arg ρc)) /
             (1 - ‖ρc‖ ^ 2)) := by ring
     _ = _ := by rw [hpowL]
+
 /-- Vanishing of `scaledComplexWishart2PolarPDFReal` outside its active support. -/
 theorem scaledComplexWishart2PolarPDFReal_of_not_mem {L : ℝ} {ρc : ℂ} {p : ℝ × ℝ × ℝ × ℝ}
     (h : ¬ (1 < L ∧ ‖ρc‖ < 1 ∧ IsComplexPolarCone2 p)) :
@@ -253,14 +284,17 @@ theorem scaledComplexWishart2PolarPDFReal_of_not_mem {L : ℝ} {ρc : ℂ} {p : 
   rw [scaledComplexWishart2PolarPDFReal_def, complexWishart2PolarPDFReal_of_not_mem
     fun ⟨hL, hρ, hpL⟩ ↦ h ⟨hL, hρ, (isComplexPolarCone2_scale_iff (by linarith) p).mp hpL⟩,
     mul_zero]
+
 @[simp, grind =] lemma scaledComplexWishart2PolarPDFReal_zero (L : ℝ) (ρc : ℂ) :
     scaledComplexWishart2PolarPDFReal L ρc (0, 0, 0, 0) = 0 :=
   scaledComplexWishart2PolarPDFReal_of_not_mem fun h ↦ lt_irrefl (0 : ℝ) h.2.2.1
+
 /-- Agreement of `scaledComplexWishart2PolarPDFReal` and `complexWishart2PolarPDFReal` at
 $L = 1$. -/
 @[simp] theorem scaledComplexWishart2PolarPDFReal_one (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) :
     scaledComplexWishart2PolarPDFReal 1 ρc p = complexWishart2PolarPDFReal 1 ρc p := by
   simp [scaledComplexWishart2PolarPDFReal_def]
+
 /-- Strict positivity of `scaledComplexWishart2PolarPDFReal` on its active support. -/
 theorem scaledComplexWishart2PolarPDFReal_pos {L : ℝ} (hL : 1 < L) {ρc : ℂ} (hρ : ‖ρc‖ < 1)
     {p : ℝ × ℝ × ℝ × ℝ} (hp : IsComplexPolarCone2 p) :
@@ -269,12 +303,14 @@ theorem scaledComplexWishart2PolarPDFReal_pos {L : ℝ} (hL : 1 < L) {ρc : ℂ}
   rw [scaledComplexWishart2PolarPDFReal_def]
   exact mul_pos (pow_pos hLpos 3)
     (complexWishart2PolarPDFReal_pos hL hρ ((isComplexPolarCone2_scale_iff hLpos p).mpr hp))
+
 /-- Everywhere nonnegativity of `scaledComplexWishart2PolarPDFReal`. -/
 theorem scaledComplexWishart2PolarPDFReal_nonneg (L : ℝ) (ρc : ℂ) (p : ℝ × ℝ × ℝ × ℝ) :
     0 ≤ scaledComplexWishart2PolarPDFReal L ρc p := by
   by_cases h : 1 < L ∧ ‖ρc‖ < 1 ∧ IsComplexPolarCone2 p
   · exact (scaledComplexWishart2PolarPDFReal_pos h.1 h.2.1 h.2.2).le
   · rw [scaledComplexWishart2PolarPDFReal_of_not_mem h]
+
 /-- Measurability of `scaledComplexWishart2PolarPDFReal L ρc`. -/
 @[fun_prop] theorem measurable_scaledComplexWishart2PolarPDFReal (L : ℝ) (ρc : ℂ) :
     Measurable (scaledComplexWishart2PolarPDFReal L ρc) :=

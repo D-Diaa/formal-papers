@@ -1214,17 +1214,23 @@ section Witnesses
 
 private def triCast : triangleMap.D ≃ Fin 6 :=
   ⟨fun x ↦ x, fun x ↦ x, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private abbrev triRot : Perm (Fin 6) := Equiv.swap 0 5 * Equiv.swap 1 2 * Equiv.swap 3 4
+
 private abbrev triEdgeRev : Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5
+
 private abbrev triFacePerm : Perm (Fin 6) := triRot⁻¹ * triEdgeRev
 
 private theorem triCast_rot (d : triangleMap.D) :
     triCast (triangleMap.rot d) = triRot (triCast d) := rfl
+
 private theorem triCast_edgeRev (d : triangleMap.D) :
     triCast (triangleMap.edgeRev d) = triEdgeRev (triCast d) := rfl
+
 private theorem triCast_facePerm (d : triangleMap.D) :
     triCast (triangleMap.facePerm d) = triFacePerm (triCast d) := by
   rw [triangleMap.facePerm_eq_rot_inv_mul_edgeRev]; rfl
+
 private theorem triCast_facePerm_pow (n : ℕ) (d : triangleMap.D) :
     triCast ((triangleMap.facePerm ^ n) d) = (triFacePerm ^ n) (triCast d) := by
   induction n with

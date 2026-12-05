@@ -739,6 +739,7 @@ end IntRatWitnesses
 section PruferTwoWitnesses
 
 private abbrev QModZ : Type := ℚ ⧸ LinearMap.range (Algebra.linearMap ℤ ℚ)
+
 private abbrev PruferTwo : Type := Ideal.primaryComponent QModZ (Ideal.span {(2 : ℤ)})
 
 private lemma two_pow_smul_mk_div_pow (n : ℕ) :

@@ -47,17 +47,20 @@ variable {W₀ W₁ : Type*} [NormedAddCommGroup W₀] [InnerProductSpace ℝ W�
 @[expose] def primalLiftError (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed) {c_P : ℝ}
     (hp : HasPoincareBound d c_P) (π₀ : W₀ →L[ℝ] W₀) : ℝ :=
   ‖(ContinuousLinearMap.id ℝ W₀ - π₀).comp ((graphFstL d).comp (poincareLiftL hcl hp))‖
+
 theorem primalLiftError_def (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed) {c_P : ℝ}
     (hp : HasPoincareBound d c_P) (π₀ : W₀ →L[ℝ] W₀) :
     primalLiftError d hcl hp π₀ =
       ‖(ContinuousLinearMap.id ℝ W₀ - π₀).comp
         ((graphFstL d).comp (poincareLiftL hcl hp))‖ := rfl
+
 /-- Dual lift approximation error `η_{h,dual} = ‖(I - π₁) ∘ R_k*‖`. -/
 @[expose] def dualLiftError (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed)
     (hdense : Dense (d.domain : Set W₀))
     {c_P : ℝ} (hp : HasPoincareBound d c_P) (π₁ : W₁ →L[ℝ] W₁) : ℝ :=
   ‖(ContinuousLinearMap.id ℝ W₁ - π₁).comp ((graphFstL d.adjoint).comp
     (poincareLiftL (LinearPMap.adjoint_isClosed hdense) (hp.adjoint hcl hdense)))‖
+
 theorem dualLiftError_def (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed)
     (hdense : Dense (d.domain : Set W₀)) {c_P : ℝ} (hp : HasPoincareBound d c_P)
     (π₁ : W₁ →L[ℝ] W₁) :
@@ -65,21 +68,25 @@ theorem dualLiftError_def (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed)
       ‖(ContinuousLinearMap.id ℝ W₁ - π₁).comp ((graphFstL d.adjoint).comp
         (poincareLiftL (LinearPMap.adjoint_isClosed hdense)
           (hp.adjoint hcl hdense)))‖ := rfl
+
 /-- Coexact consistency constant `η_h = max(η_{h,primal}, η_{h,dual})`. -/
 @[expose] def coexactConsistencyConst (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed)
     (hdense : Dense (d.domain : Set W₀)) {c_P : ℝ} (hp : HasPoincareBound d c_P)
     (π₀ : W₀ →L[ℝ] W₀) (π₁ : W₁ →L[ℝ] W₁) : ℝ :=
   max (primalLiftError d hcl hp π₀) (dualLiftError d hcl hdense hp π₁)
+
 theorem coexactConsistencyConst_def (d : W₀ →ₗ.[ℝ] W₁) (hcl : d.IsClosed)
     (hdense : Dense (d.domain : Set W₀)) {c_P : ℝ} (hp : HasPoincareBound d c_P)
     (π₀ : W₀ →L[ℝ] W₀) (π₁ : W₁ →L[ℝ] W₁) :
     coexactConsistencyConst d hcl hdense hp π₀ π₁ =
       max (primalLiftError d hcl hp π₀) (dualLiftError d hcl hdense hp π₁) := rfl
+
 /-- Nonnegativity of `coexactConsistencyConst`. -/
 theorem coexactConsistencyConst_nonneg {d : W₀ →ₗ.[ℝ] W₁} {π₀ : W₀ →L[ℝ] W₀}
     {π₁ : W₁ →L[ℝ] W₁} {c_P : ℝ} (hcl : d.IsClosed) (hdense : Dense (d.domain : Set W₀))
     (hp : HasPoincareBound d c_P) : 0 ≤ coexactConsistencyConst d hcl hdense hp π₀ π₁ :=
   le_trans (norm_nonneg _) (le_max_left _ _)
+
 /-- Pointwise bound for the primal Poincaré lift approximation error. -/
 theorem norm_sub_apply_poincareLiftL_le {d : W₀ →ₗ.[ℝ] W₁} {π₀ : W₀ →L[ℝ] W₀} {c_P : ℝ}
     (hcl : d.IsClosed) (hp : HasPoincareBound d c_P) (y : PaperLib.LinearPMap.range d) :
@@ -88,6 +95,7 @@ theorem norm_sub_apply_poincareLiftL_le {d : W₀ →ₗ.[ℝ] W₁} {π₀ : W�
       primalLiftError d hcl hp π₀ * ‖y.1‖ :=
   ((ContinuousLinearMap.id ℝ W₀ - π₀).comp
     ((graphFstL d).comp (poincareLiftL hcl hp))).le_opNorm y
+
 /-- Pointwise bound for the dual Poincaré lift approximation error. -/
 theorem norm_sub_apply_adjoint_poincareLiftL_le {d : W₀ →ₗ.[ℝ] W₁} {π₁ : W₁ →L[ℝ] W₁} {c_P : ℝ}
     (hcl : d.IsClosed) (hdense : Dense (d.domain : Set W₀)) (hp : HasPoincareBound d c_P)
@@ -100,6 +108,7 @@ theorem norm_sub_apply_adjoint_poincareLiftL_le {d : W₀ →ₗ.[ℝ] W₁} {π
   ((ContinuousLinearMap.id ℝ W₁ - π₁).comp ((graphFstL d.adjoint).comp
     (poincareLiftL (LinearPMap.adjoint_isClosed hdense)
       (hp.adjoint hcl hdense)))).le_opNorm z
+
 /-- **Coexact consistency**: every discrete coexact element `v_h ∈ 𝔅_h*` is approximated by its
 continuous coexact projection `v = P_{𝔅*} v_h = R_k (d v_h)` within `η_h ‖d v_h‖`. -/
 theorem coexact_consistency {d : W₀ →ₗ.[ℝ] W₁} {V₀ : Submodule ℝ W₀} {V₁ : Submodule ℝ W₁}
@@ -175,13 +184,16 @@ variable {W₀ W₁ W₂ : Type*} [NormedAddCommGroup W₀] [InnerProductSpace �
 @[expose] def harmonicGap (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂) (hd₁ : d₁.IsClosed)
     (π₁ : W₁ →L[ℝ] W₁) : ℝ :=
   ‖(ContinuousLinearMap.id ℝ W₁ - π₁).comp (projHarmonicL d₀ d₁ hd₁)‖
+
 theorem harmonicGap_def (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂) (hd₁ : d₁.IsClosed)
     (π₁ : W₁ →L[ℝ] W₁) :
     harmonicGap d₀ d₁ hd₁ π₁ =
       ‖(ContinuousLinearMap.id ℝ W₁ - π₁).comp (projHarmonicL d₀ d₁ hd₁)‖ := rfl
+
 /-- Nonnegativity of `harmonicGap`. -/
 theorem harmonicGap_nonneg (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂) (hd₁ : d₁.IsClosed)
     (π₁ : W₁ →L[ℝ] W₁) : 0 ≤ harmonicGap d₀ d₁ hd₁ π₁ := norm_nonneg _
+
 /-- Pointwise bound `‖r - π₁ r‖ ≤ μ_h ‖r‖` for every harmonic form `r ∈ ℌ`. -/
 theorem norm_sub_apply_le_harmonicGap {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂} {π₁ : W₁ →L[ℝ] W₁}
     (hd₁ : d₁.IsClosed) {r : W₁} (hr : r ∈ harmonicSubmodule d₀ d₁) :
@@ -192,6 +204,7 @@ theorem norm_sub_apply_le_harmonicGap {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W�
   have hle := ((ContinuousLinearMap.id ℝ W₁ - π₁).comp (projHarmonicL d₀ d₁ hd₁)).le_opNorm r
   simpa only [ContinuousLinearMap.comp_apply, hr_fix, sub_apply, ContinuousLinearMap.id_apply]
     using hle
+
 /-- Unit-ball supremum characterization of `harmonicGap`. -/
 theorem harmonicGap_eq_sSup {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.[ℝ] W₂} {π₁ : W₁ →L[ℝ] W₁}
     (hd₁ : d₁.IsClosed) :
@@ -227,6 +240,7 @@ theorem harmonicGap_eq_sSup {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.
     exact hmem.trans ((mul_comm _ _).le.trans (mul_le_mul_of_nonneg_left
       (norm_projSubspaceL_le (harmonicSubmodule d₀ d₁)
         (isClosed_harmonicSubmodule hd₁) x) hS_nonneg))
+
 /-- Restriction `P_{ℌ_h}|_ℌ : ℌ →L[ℝ] ℌ_h` of the discrete harmonic projection. -/
 @[expose] def harmonicProjRestrictL (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂) (V₀ : Submodule ℝ W₀)
     (V₁ : Submodule ℝ W₁) (hd₁ : d₁.IsClosed) (hV₁ : IsClosed (V₁ : Set W₁)) :
@@ -234,12 +248,14 @@ theorem harmonicGap_eq_sSup {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.
   ((projDiscreteHarmonicL d₀ d₁ V₀ V₁ hd₁ hV₁).comp (harmonicSubmodule d₀ d₁).subtypeL).codRestrict
     (discreteHarmonicSubmodule d₀ d₁ V₀ V₁) fun r ↦
       projDiscreteHarmonicL_mem d₀ d₁ V₀ V₁ hd₁ hV₁ r.1
+
 /-- Underlying vector of `harmonicProjRestrictL ... r`. -/
 @[simp] theorem coe_harmonicProjRestrictL (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) (hd₁ : d₁.IsClosed) (hV₁ : IsClosed (V₁ : Set W₁))
     (r : harmonicSubmodule d₀ d₁) :
     (harmonicProjRestrictL d₀ d₁ V₀ V₁ hd₁ hV₁ r : W₁) =
       projDiscreteHarmonicL d₀ d₁ V₀ V₁ hd₁ hV₁ r.1 := rfl
+
 /-- Restriction `P_ℌ|_{ℌ_h} : ℌ_h →L[ℝ] ℌ` of the continuous harmonic projection. -/
 @[expose] def discreteHarmonicProjRestrictL (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀)
@@ -247,6 +263,7 @@ theorem harmonicGap_eq_sSup {d₀ : W₀ →ₗ.[ℝ] W₁} {d₁ : W₁ →ₗ.
     discreteHarmonicSubmodule d₀ d₁ V₀ V₁ →L[ℝ] harmonicSubmodule d₀ d₁ :=
   ((projHarmonicL d₀ d₁ hd₁).comp (discreteHarmonicSubmodule d₀ d₁ V₀ V₁).subtypeL).codRestrict
     (harmonicSubmodule d₀ d₁) fun q ↦ projHarmonicL_mem d₀ d₁ hd₁ q.1
+
 /-- Underlying vector of `discreteHarmonicProjRestrictL ... q`. -/
 @[simp] theorem coe_discreteHarmonicProjRestrictL (d₀ : W₀ →ₗ.[ℝ] W₁) (d₁ : W₁ →ₗ.[ℝ] W₂)
     (V₀ : Submodule ℝ W₀) (V₁ : Submodule ℝ W₁) (hd₁ : d₁.IsClosed)
@@ -284,6 +301,7 @@ theorem projDiscreteHarmonicL_eq_projDiscreteCocycleL_of_mem_harmonic
     (Submodule.orthogonal_le inf_le_left (sub_projSubspaceL_mem_orthogonal
       (discreteCocycleSubmodule d₁ V₁)
       (isClosed_discreteCocycleSubmodule hpair.isClosed_snd hsub.snd.isClosed_dom) r))
+
 /-- For every continuous harmonic form `r ∈ ℌ`, `‖r - P_{ℌ_h} r‖ ≤ ‖r - π₁ r‖ ≤ μ_h ‖r‖`. -/
 theorem norm_sub_projDiscreteHarmonicL_le (hpair : IsCochainPair d₀ d₁)
     (hsub : IsDiscreteSubcomplex d₀ d₁ V₀ V₁ V₂)
@@ -294,6 +312,7 @@ theorem norm_sub_projDiscreteHarmonicL_le (hpair : IsCochainPair d₀ d₁)
   rw [projDiscreteHarmonicL_eq_projDiscreteCocycleL_of_mem_harmonic hpair hsub hr]
   exact ⟨norm_sub_projSubspaceL_le _ _ r (hπ.snd.map_ker_mem hsub.snd hr.1),
     norm_sub_apply_le_harmonicGap hpair.isClosed_snd hr⟩
+
 /-- For any discrete harmonic form `q_h ∈ ℌ_h`, `q_h - P_ℌ q_h = P_𝔅 q_h`. -/
 theorem sub_projHarmonicL_eq_projExactL_of_mem_discreteHarmonic (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁)) {q_h : W₁}
@@ -304,6 +323,7 @@ theorem sub_projHarmonicL_eq_projExactL_of_mem_discreteHarmonic (hpair : IsCocha
       (isClosed_cocycleSubmodule hpair.isClosed_snd) hq.1.1
   have hsplit := projCocycleL_eq_projExactL_add_projHarmonicL hpair h₀_cl q_h
   rw [hcoc] at hsplit; rw [sub_eq_iff_eq_add]; exact hsplit
+
 /-- For every discrete harmonic form `q_h ∈ ℌ_h`, `‖q_h - P_ℌ q_h‖ = ‖P_𝔅 q_h‖ ≤ μ_h ‖q_h‖`. -/
 theorem norm_projExactL_le_harmonicGap_of_mem_discreteHarmonic (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
@@ -334,6 +354,7 @@ theorem norm_projExactL_le_harmonicGap_of_mem_discreteHarmonic (hpair : IsCochai
     (projHarmonicL_mem d₀ d₁ hpair.isClosed_snd q_h)).trans
     (mul_le_mul_of_nonneg_left (norm_projSubspaceL_le (harmonicSubmodule d₀ d₁)
       (isClosed_harmonicSubmodule hpair.isClosed_snd) q_h) (harmonicGap_nonneg _ _ _ _))
+
 private lemma norm_projDiscreteHarmonicL_le_of_mem_range (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
     (hsub : IsDiscreteSubcomplex d₀ d₁ V₀ V₁ V₂)
@@ -367,6 +388,7 @@ private lemma norm_projDiscreteHarmonicL_le_of_mem_range (hpair : IsCochainPair 
     _ ≤ ‖pB - b‖ * (harmonicGap d₀ d₁ hpair.isClosed_snd π₁ * ‖q_h‖) := by
         gcongr; rw [hgap.1]; exact hgap.2
     _ = harmonicGap d₀ d₁ hpair.isClosed_snd π₁ * ‖pB - b‖ * ‖q_h‖ := by ring
+
 /-- Nonconformity control of `projDiscreteHarmonicL` on `u ∈ ℌᗮ` in terms of `P_𝔅 u` and `μ_h`. -/
 theorem norm_projDiscreteHarmonicL_nonconformity_le (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
@@ -402,6 +424,7 @@ theorem norm_projDiscreteHarmonicL_nonconformity_le (hpair : IsCochainPair d₀ 
   have hμ0 : 0 ≤ μ := harmonicGap_nonneg _ _ _ _
   exact ⟨⟨hmain.1, h12, h23⟩,
     ⟨hmain.2, mul_le_mul_of_nonneg_left h12 hμ0, mul_le_mul_of_nonneg_left h23 hμ0⟩⟩
+
 /-- The Hilbert-space adjoint of `P_{ℌ_h}|_ℌ` is `P_ℌ|_{ℌ_h}`. -/
 theorem harmonicProjRestrictL_adjoint (hd₁ : d₁.IsClosed) (hV₁ : IsClosed (V₁ : Set W₁)) :
     have : CompleteSpace (harmonicSubmodule d₀ d₁) := completeSpace_harmonicSubmodule hd₁
@@ -423,6 +446,7 @@ theorem harmonicProjRestrictL_adjoint (hd₁ : d₁.IsClosed) (hV₁ : IsClosed 
       (sub_projSubspaceL_mem_orthogonal (harmonicSubmodule d₀ d₁)
         (isClosed_harmonicSubmodule hd₁) q_h.1)
   rw [inner_sub_right] at h1; rw [inner_sub_left] at h2; linarith
+
 /-- `P_ℌ|_{ℌ_h} : ℌ_h → ℌ` is injective whenever a bounded cochain projection step exists for
 `d₀` and `range(d₀)` is closed. -/
 theorem discreteHarmonicProjRestrictL_injective (hpair : IsCochainPair d₀ d₁)
@@ -440,6 +464,7 @@ theorem discreteHarmonicProjRestrictL_injective (hpair : IsCochainPair d₀ d₁
   have hq_B : q.1 ∈ discreteExactSubmodule d₀ V₀ := by
     have h1 := hπ₀.map_range_mem hstep₀ hq_rng; rwa [hπ₀.fix_cod q.2.1.2] at h1
   exact inner_self_eq_zero.mp (Submodule.inner_left_of_mem_orthogonal hq_B q.2.2)
+
 /-- When `μ_h < 1`, `P_{ℌ_h}|_ℌ : ℌ ≃L[ℝ] ℌ_h` is a linear homeomorphism. -/
 @[expose] def harmonicProjRestrictEquiv (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
@@ -502,6 +527,7 @@ theorem discreteHarmonicProjRestrictL_injective (hpair : IsCochainPair d₀ d₁
     exact (injective_iff_map_eq_zero _).mp
       (discreteHarmonicProjRestrictL_injective hpair h₀_cl hsub.fst hπ.fst) q hadj0
   ContinuousLinearEquiv.ofBijective T hinj hsurj
+
 /-- When `μ_h < 1`, `P_ℌ|_{ℌ_h} : ℌ_h ≃L[ℝ] ℌ` is a linear homeomorphism. -/
 @[expose] def discreteHarmonicProjRestrictEquiv (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
@@ -526,6 +552,7 @@ theorem discreteHarmonicProjRestrictL_injective (hpair : IsCochainPair d₀ d₁
     (fun r ↦ ext_inner_right ℝ fun r' ↦ by
       rw [he_adj, ContinuousLinearMap.adjoint_inner_left, ContinuousLinearMap.adjoint_inner_left]
       exact congrArg (fun x ↦ ⟪r, x⟫_ℝ) (e.symm_apply_apply r'))
+
 /-- When `μ_h < 1`, discrete and continuous harmonic spaces have equal `finrank`. -/
 theorem finrank_discreteHarmonicSubmodule_eq (hpair : IsCochainPair d₀ d₁)
     (h₀_cl : IsClosed (PaperLib.LinearPMap.range d₀ : Set W₁))
@@ -591,6 +618,7 @@ theorem discrete_hodgeLaplacianSol_harmonic_eq [CompleteSpace W₀] [CompleteSpa
           (discreteDiff hpair.isClosed_snd hsub.snd))
         (isClosed_harmonicSubmodule (isClosed_discreteDiff _ _)) f_V)
   rw [h1, h2, add_zero]
+
 /-- **Mixed Hodge–Laplacian harmonic error estimate**: quantitative bound on `‖p - p_h‖` in terms
 of `π₁`, `μ_h`, and best-approximation errors in `V₁`. -/
 theorem mixed_hodgeLaplacian_harmonic_error [CompleteSpace W₀] [CompleteSpace W₂]
@@ -656,6 +684,7 @@ theorem mixed_hodgeLaplacian_harmonic_error [CompleteSpace W₀] [CompleteSpace 
     have hc2 := cea_quasi_optimality hπ.fst.fix_cod (graphApplyL d₀ x.fst)
     have hμ0 : 0 ≤ μ := harmonicGap_nonneg _ _ _ _; nlinarith
   exact ⟨hp_eq, hph_eq, hdσ_eq, herr1, herr2⟩
+
 /-- Specialization of the mixed Hodge–Laplacian harmonic error bound when `f ∈ ℌᗮ`. -/
 theorem mixed_hodgeLaplacian_harmonic_error_of_mem_orthogonal [CompleteSpace W₀] [CompleteSpace W₂]
     {c₀ c₁ : ℝ} (hpair : IsCochainPair d₀ d₁) (hp₀ : HasPoincareBound d₀ c₀)
@@ -691,16 +720,20 @@ end MixedHodgeError
 section Witnesses
 private lemma isClosed_coordProjDiffWitness (i : Fin 2) : (coordProjDiffWitness i).IsClosed :=
   isClosed_toClosedLinearPMap _
+
 private lemma coordProjDiffWitness_eval (i : Fin 2) (x : (coordProjDiffWitness i).domain)
     (j : Fin 2) :
     (coordProjDiffWitness i x) j = if j = i then (x : EuclideanSpace ℝ (Fin 2)) i else 0 := by
   change (((x : EuclideanSpace ℝ (Fin 2)) i) • EuclideanSpace.single i (1 : ℝ)) j = _
   simp [PiLp.single_apply, eq_comm]
+
 private def coordProjL (i : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.proj (𝕜 := ℝ) i).smulRight (EuclideanSpace.single i (1 : ℝ))
+
 private lemma coordProjL_apply (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) (j : Fin 2) :
     coordProjL i x j = if j = i then x i else 0 := by
   change ((x i) • EuclideanSpace.single i (1 : ℝ)) j = _; simp [PiLp.single_apply, eq_comm]
+
 private lemma mem_span_single_iff (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ Submodule.span ℝ ({EuclideanSpace.single i (1 : ℝ)} : Set (EuclideanSpace ℝ (Fin 2))) ↔
       ∀ j : Fin 2, j ≠ i → x j = 0 := by
@@ -708,16 +741,19 @@ private lemma mem_span_single_iff (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
   refine ⟨fun ⟨c, hc⟩ j hj ↦ hc ▸ by simp [hj.symm], fun h ↦ ⟨x i, ?_⟩⟩
   ext j; by_cases hji : j = i; · subst hji; simp
   · simp [hji, h j hji]
+
 private lemma coordProjL_range_le (i : Fin 2) :
     (coordProjL i).range ≤
       Submodule.span ℝ ({EuclideanSpace.single i (1 : ℝ)} : Set (EuclideanSpace ℝ (Fin 2))) := by
   rintro _ ⟨x, rfl⟩; change coordProjL i x ∈ _
   exact (mem_span_single_iff i _).mpr fun j hj ↦ by rw [coordProjL_apply]; simp [hj]
+
 private lemma coordProjL_fix (i : Fin 2) {v : EuclideanSpace ℝ (Fin 2)}
     (hv : v ∈ Submodule.span ℝ ({EuclideanSpace.single i (1 : ℝ)} :
       Set (EuclideanSpace ℝ (Fin 2)))) : coordProjL i v = v := by
   ext j; rw [coordProjL_apply]; by_cases hj : j = i; · subst hj; simp
   · simp [hj, (mem_span_single_iff i v).mp hv j hj]
+
 private lemma nontrivial_span_single (i : Fin 2) :
     Nontrivial (Submodule.span ℝ
       ({EuclideanSpace.single i (1 : ℝ)} : Set (EuclideanSpace ℝ (Fin 2)))) :=
@@ -725,6 +761,7 @@ private lemma nontrivial_span_single (i : Fin 2) :
     have h0 := congrArg (fun z : Submodule.span ℝ
       ({EuclideanSpace.single i (1 : ℝ)} : Set (EuclideanSpace ℝ (Fin 2))) ↦
       (z : EuclideanSpace ℝ (Fin 2)) i) h; simp at h0⟩⟩
+
 private lemma zeroHarmonic_mem_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ (harmonicSubmodule (toClosedLinearPMap (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ]
       EuclideanSpace ℝ (Fin 2))))
@@ -736,6 +773,7 @@ private lemma zeroHarmonic_mem_iff (x : EuclideanSpace ℝ (Fin 2)) :
         0 from rfl, inner_zero_left]⟩⟩
   have h1 := LinearPMap.coe_mem_ker_iff (x := ⟨x, trivial⟩) |>.mp hx.1
   simpa [coordProjDiffWitness_eval] using congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1) h1
+
 private lemma finrank_zeroHarmonic :
     Module.finrank ℝ ((harmonicSubmodule (toClosedLinearPMap (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ]
       EuclideanSpace ℝ (Fin 2))))
@@ -750,6 +788,7 @@ private lemma finrank_zeroHarmonic :
         have hx1 := (zeroHarmonic_mem_iff x.1).mp x.2; ext j; fin_cases j <;> simp [hx1]
       right_inv := fun _ ↦ by simp }
   rw [e.finrank_eq, Module.finrank_self]
+
 /-- Zero harmonic-gap witness (`μ_h = 0`, `finrank ℌ_h = 1`) on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem harmonicSubcomplexZeroGapWitness :
     ∃ (V₀ V₁ V₂ : Submodule ℝ (EuclideanSpace ℝ (Fin 2)))
@@ -806,6 +845,7 @@ theorem harmonicSubcomplexZeroGapWitness :
     have h0 := congrArg (fun z : V₁ ↦ (z : EuclideanSpace ℝ (Fin 2)) 0) h; simp at h0⟩⟩
   exact ⟨V₀, V₁, V₂, π₀, π₁, π₂, hsub, hπ, hgap, by rw [hHh]; exact finrank_zeroHarmonic,
     nontrivial_span_single 0, hnt1, nontrivial_span_single 1⟩
+
 /-- Sharp unit harmonic-gap witness (`μ_h = 1`, `finrank ℌ = 1`, `finrank ℌ_h = 0`) on
 `EuclideanSpace ℝ (Fin 2)`, showing the strict threshold `μ_h < 1` cannot be relaxed. -/
 theorem harmonicSubcomplexUnitGapWitness :
@@ -872,6 +912,7 @@ theorem harmonicSubcomplexUnitGapWitness :
     ext j; fin_cases j <;> simp [hx0, hx1]
   exact ⟨V₀, V₁, V₁, π₀, π₁, π₁, hsub, hπ, hgap, finrank_zeroHarmonic,
     by rw [hHh_bot, finrank_bot], nontrivial_span_single 1⟩
+
 /-- Negative subcomplex witness: `(ℝ e₀, ℝ e₁)` fails `d(V₀) ⊆ V₁` for `coordProjDiffWitness 0`. -/
 theorem nonSubcomplexStepWitness :
     ¬ IsDiscreteSubcomplexStep (coordProjDiffWitness 0)
@@ -881,6 +922,7 @@ theorem nonSubcomplexStepWitness :
     have h0 := (mem_span_single_iff 1 _).mp
       (hstep.apply_mem (Submodule.subset_span (Set.mem_singleton _)) trivial) 0 (by decide)
     rw [coordProjDiffWitness_eval] at h0; simp at h0
+
 /-- Negative cochain-projection witness: projections onto `ℝ e₀` that fail to commute with `id`. -/
 theorem nonCochainProjStepWitness :
     ∃ (V : Submodule ℝ (EuclideanSpace ℝ (Fin 2)))
@@ -916,6 +958,7 @@ theorem nonCochainProjStepWitness :
       (EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) 1) •
         EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) 0 at heq
   rw [coordProjL_apply] at heq; simp at heq
+
 /-- Nontrivial coexact consistency witness on `EuclideanSpace ℝ (Fin 2)` with `v_h ≠ 0`,
 `0 < ‖P_{𝔅*} v_h - v_h‖`, and `1 ≤ coexactConsistencyConst`. -/
 theorem coexactConsistencyWitness :

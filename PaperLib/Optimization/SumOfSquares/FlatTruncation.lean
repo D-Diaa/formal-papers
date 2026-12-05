@@ -62,8 +62,10 @@ theorem polyHalfDegree_def (p : MvPolynomial σ ℝ) :
 
 @[simp] theorem polyHalfDegree_zero : polyHalfDegree (0 : MvPolynomial σ ℝ) = 0 := by
   simp [polyHalfDegree_def]
+
 @[simp] theorem polyHalfDegree_one : polyHalfDegree (1 : MvPolynomial σ ℝ) = 0 := by
   simp [polyHalfDegree_def]
+
 @[simp] theorem polyHalfDegree_C (r : ℝ) : polyHalfDegree (C r : MvPolynomial σ ℝ) = 0 := by
   simp [polyHalfDegree_def]
 
@@ -93,8 +95,10 @@ theorem localizingMatrix_def (d : ℕ) (g : MvPolynomial σ ℝ) (L : MvPolynomi
 
 @[simp] theorem localizingMatrix_one (d : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     localizingMatrix d 1 L = momentMatrix d L := by ext α β; simp
+
 @[simp] theorem localizingMatrix_zero_poly (d : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     localizingMatrix d 0 L = 0 := by ext α β; simp
+
 @[simp] theorem localizingMatrix_zero_map (d : ℕ) (g : MvPolynomial σ ℝ) :
     localizingMatrix d g (0 : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) = 0 := by ext α β; simp
 

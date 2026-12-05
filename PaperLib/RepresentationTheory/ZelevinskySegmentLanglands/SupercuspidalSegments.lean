@@ -140,8 +140,10 @@ lemma sameLine_def (ρ₁ ρ₂ : α) : SameLine ρ₁ ρ₂ = ∃ m : ℤ, ρ�
 theorem sameLine_iff {ρ₁ ρ₂ : α} : SameLine ρ₁ ρ₂ ↔ ∃ m : ℤ, ρ₂ = shift m ρ₁ := Iff.rfl
 
 theorem SameLine.refl (ρ : α) : SameLine ρ ρ := ⟨0, by simp⟩
+
 theorem SameLine.symm {ρ₁ ρ₂ : α} (h : SameLine ρ₁ ρ₂) : SameLine ρ₂ ρ₁ := by
   obtain ⟨m, rfl⟩ := h; exact ⟨-m, by simp⟩
+
 theorem SameLine.trans {ρ₁ ρ₂ ρ₃ : α} (h₁ : SameLine ρ₁ ρ₂) (h₂ : SameLine ρ₂ ρ₃) :
     SameLine ρ₁ ρ₃ := by
   obtain ⟨m, rfl⟩ := h₁; obtain ⟨n, rfl⟩ := h₂; exact ⟨n + m, by simp [shift_add]⟩
@@ -594,7 +596,9 @@ instance instDecidableEqSegment [DecidableEq α] : DecidableEq (Segment α) := f
 
 /-- Singleton segment $[\rho] = \{\rho\}$ of length $1$. -/
 @[expose] def singleton (ρ : α) : Segment α := ⟨ρ, 1, Nat.one_pos⟩
+
 @[simp, grind =] lemma singleton_base (ρ : α) : (singleton ρ).base = ρ := rfl
+
 @[simp, grind =] lemma singleton_len (ρ : α) : (singleton ρ).len = 1 := rfl
 
 /-- Beginning element $b(\Delta) = \rho$. -/
@@ -603,8 +607,10 @@ instance instDecidableEqSegment [DecidableEq α] : DecidableEq (Segment α) := f
 /-- Right truncation $\Delta_{< k - m} = [\rho, \nu^{k-1-m}\rho]$ for $m < \ell(\Delta)$. -/
 @[expose] def dropRight (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) : Segment α :=
   ⟨Δ.base, Δ.len - m, Nat.sub_pos_of_lt hm⟩
+
 @[simp, grind =] lemma dropRight_base (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) :
     (Δ.dropRight m hm).base = Δ.base := rfl
+
 @[simp, grind =] lemma dropRight_len (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) :
     (Δ.dropRight m hm).len = Δ.len - m := rfl
 
@@ -617,7 +623,9 @@ variable {α : Type u} [CuspidalShift α]
 
 /-- Total degree $\deg(\Delta) = \deg(\rho) \cdot \ell(\Delta)$. -/
 @[expose] def totalDeg (Δ : Segment α) : ℕ := (CuspidalShift.deg Δ.base : ℕ) * Δ.len
+
 lemma totalDeg_def (Δ : Segment α) : Δ.totalDeg = (CuspidalShift.deg Δ.base : ℕ) * Δ.len := rfl
+
 theorem totalDeg_pos (Δ : Segment α) : 0 < Δ.totalDeg :=
   Nat.mul_pos (CuspidalShift.deg Δ.base).pos Δ.len_pos
 
@@ -629,7 +637,9 @@ instance instMembershipSegment : Membership α (Segment α) := ⟨fun Δ ρ ↦ 
 
 @[simp, grind =] theorem mem_iff {ρ : α} {Δ : Segment α} :
     ρ ∈ Δ ↔ ∃ j : ℕ, j < Δ.len ∧ ρ = CuspidalShift.shift (j : ℤ) Δ.base := Iff.rfl
+
 theorem base_mem (Δ : Segment α) : Δ.base ∈ Δ := ⟨0, Δ.len_pos, by simp⟩
+
 theorem endElem_mem (Δ : Segment α) : Δ.endElem ∈ Δ :=
   ⟨Δ.len - 1, Nat.sub_lt Δ.len_pos Nat.one_pos, rfl⟩
 
@@ -662,6 +672,7 @@ lemma support_def (Δ : Segment α) :
 
 @[simp, grind =] theorem mem_support_iff {ρ : α} {Δ : Segment α} : ρ ∈ Δ.support ↔ ρ ∈ Δ := by
   simp [support, eq_comm]
+
 @[simp, grind =] theorem card_support (Δ : Segment α) : Δ.support.card = Δ.len := by simp [support]
 
 theorem nodup_support (Δ : Segment α) : Δ.support.Nodup := by
@@ -681,16 +692,20 @@ theorem sum_deg_support (Δ : Segment α) :
 /-- Contiguous subsegment $[\nu^i b(\Delta), \nu^{i+l-1} b(\Delta)]$ of $\Delta$. -/
 @[expose] def subsegment (Δ : Segment α) (i l : ℕ) (hl : 0 < l) : Segment α :=
   ⟨CuspidalShift.shift (i : ℤ) Δ.base, l, hl⟩
+
 @[simp, grind =] lemma subsegment_base (Δ : Segment α) (i l : ℕ) (hl : 0 < l) :
     (Δ.subsegment i l hl).base = CuspidalShift.shift (i : ℤ) Δ.base := rfl
+
 @[simp, grind =] lemma subsegment_len (Δ : Segment α) (i l : ℕ) (hl : 0 < l) :
     (Δ.subsegment i l hl).len = l := rfl
 
 /-- Left truncation $\Delta_{\ge m} = [\nu^m \rho, \nu^{k-1}\rho]$ for $m < \ell(\Delta)$. -/
 @[expose] def dropLeft (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) : Segment α :=
   Δ.subsegment m (Δ.len - m) (Nat.sub_pos_of_lt hm)
+
 @[simp, grind =] lemma dropLeft_base (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) :
     (Δ.dropLeft m hm).base = CuspidalShift.shift (m : ℤ) Δ.base := rfl
+
 @[simp, grind =] lemma dropLeft_len (Δ : Segment α) (m : ℕ) (hm : m < Δ.len) :
     (Δ.dropLeft m hm).len = Δ.len - m := rfl
 
@@ -805,22 +820,31 @@ theorem Precedes.lineCoord_lt {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ�
 
 /-- Two segments are **linked** if one precedes the other. -/
 @[expose] def Linked (Δ₁ Δ₂ : Segment α) : Prop := Precedes Δ₁ Δ₂ ∨ Precedes Δ₂ Δ₁
+
 lemma linked_def (Δ₁ Δ₂ : Segment α) :
     Linked Δ₁ Δ₂ = (Precedes Δ₁ Δ₂ ∨ Precedes Δ₂ Δ₁) := rfl
+
 @[simp, grind =] theorem linked_iff {Δ₁ Δ₂ : Segment α} :
     Linked Δ₁ Δ₂ ↔ Precedes Δ₁ Δ₂ ∨ Precedes Δ₂ Δ₁ := Iff.rfl
+
 theorem Linked.irrefl (Δ : Segment α) : ¬ Linked Δ Δ := by rintro (h | h) <;> exact h.irrefl
+
 theorem Linked.symm {Δ₁ Δ₂ : Segment α} (h : Linked Δ₁ Δ₂) : Linked Δ₂ Δ₁ := Or.symm h
 
 /-- Unique positive shift gap $m$ witnessing `Precedes Δ₁ Δ₂`. -/
 noncomputable def shiftGap {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) : ℕ := h.choose
+
 theorem shiftGap_pos {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) : 0 < shiftGap h := h.choose_spec.1
+
 theorem shiftGap_le {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) : shiftGap h ≤ Δ₁.len :=
   h.choose_spec.2.1
+
 theorem len_lt_shiftGap_add {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) :
     Δ₁.len < shiftGap h + Δ₂.len := h.choose_spec.2.2.1
+
 theorem base_eq_shift_shiftGap {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) :
     Δ₂.base = CuspidalShift.shift (shiftGap h : ℤ) Δ₁.base := h.choose_spec.2.2.2
+
 theorem shiftGap_eq_of_base {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) {m : ℕ}
     (hm : Δ₂.base = CuspidalShift.shift (m : ℤ) Δ₁.base) : shiftGap h = m :=
   Int.ofNat.inj (CuspidalShift.shift_left_injective _ ((base_eq_shift_shiftGap h).symm.trans hm))
@@ -828,8 +852,10 @@ theorem shiftGap_eq_of_base {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂
 /-- Union $\Delta_1 \cup \Delta_2$ of two segments with $\Delta_1 \prec \Delta_2$. -/
 noncomputable def precUnion (Δ₁ Δ₂ : Segment α) (h : Precedes Δ₁ Δ₂) : Segment α :=
   ⟨Δ₁.base, shiftGap h + Δ₂.len, by have := shiftGap_pos h; omega⟩
+
 @[simp, grind =] theorem precUnion_base {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) :
     (precUnion Δ₁ Δ₂ h).base = Δ₁.base := by unfold precUnion; rfl
+
 @[simp, grind =] theorem precUnion_len {Δ₁ Δ₂ : Segment α} (h : Precedes Δ₁ Δ₂) :
     (precUnion Δ₁ Δ₂ h).len = shiftGap h + Δ₂.len := by unfold precUnion; rfl
 
@@ -1016,9 +1042,12 @@ variable {α : Type u}
 /-- Squared-length potential $\Phi(\mathfrak{a}) = \sum_{\Delta \in \mathfrak{a}} \ell(\Delta)^2$.
 -/
 @[expose] def sqLenPotential (a : SegmentMultiset α) : ℕ := (a.map fun Δ ↦ Δ.len ^ 2).sum
+
 @[simp, grind =] lemma sqLenPotential_zero : sqLenPotential (0 : SegmentMultiset α) = 0 := rfl
+
 @[simp, grind =] lemma sqLenPotential_cons (Δ : Segment α) (a : SegmentMultiset α) :
     sqLenPotential (Δ ::ₘ a) = Δ.len ^ 2 + sqLenPotential a := by simp [sqLenPotential]
+
 @[simp, grind =] lemma sqLenPotential_add (a b : SegmentMultiset α) :
     sqLenPotential (a + b) = sqLenPotential a + sqLenPotential b := by simp [sqLenPotential]
 
@@ -1033,15 +1062,19 @@ variable {α : Type u} [CuspidalShift α]
 @[expose] def cuspidalSupport (a : SegmentMultiset α) : Multiset α := (a.map Segment.support).sum
 
 @[simp, grind =] lemma totalDeg_zero : totalDeg (0 : SegmentMultiset α) = 0 := rfl
+
 @[simp, grind =] lemma totalDeg_cons (Δ : Segment α) (a : SegmentMultiset α) :
     totalDeg (Δ ::ₘ a) = Δ.totalDeg + totalDeg a := by simp [totalDeg]
+
 @[simp, grind =] lemma totalDeg_add (a b : SegmentMultiset α) :
     totalDeg (a + b) = totalDeg a + totalDeg b := by simp [totalDeg]
 
 @[simp, grind =] lemma cuspidalSupport_zero :
     cuspidalSupport (0 : SegmentMultiset α) = 0 := rfl
+
 @[simp, grind =] lemma cuspidalSupport_cons (Δ : Segment α) (a : SegmentMultiset α) :
     cuspidalSupport (Δ ::ₘ a) = Δ.support + cuspidalSupport a := by simp [cuspidalSupport]
+
 @[simp, grind =] lemma cuspidalSupport_add (a b : SegmentMultiset α) :
     cuspidalSupport (a + b) = cuspidalSupport a + cuspidalSupport b := by simp [cuspidalSupport]
 
@@ -1150,8 +1183,10 @@ theorem ElemOp.sqLenPotential_lt {a b : SegmentMultiset α} (h : ElemOp a b) :
 @[expose] def ZelLT (b a : SegmentMultiset α) : Prop := ZelLE b a ∧ b ≠ a
 
 theorem ZelLE.refl (a : SegmentMultiset α) : ZelLE a a := Relation.ReflTransGen.refl
+
 theorem ZelLE.trans {c b a : SegmentMultiset α} (hcb : ZelLE c b) (hba : ZelLE b a) :
     ZelLE c a := Relation.ReflTransGen.trans hba hcb
+
 theorem ZelLE.of_elemOp {a b : SegmentMultiset α} (h : ElemOp a b) : ZelLE b a :=
   Relation.ReflTransGen.single h
 

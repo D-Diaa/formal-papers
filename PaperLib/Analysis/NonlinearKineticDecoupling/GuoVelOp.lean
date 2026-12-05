@@ -8,12 +8,19 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoVelDecay
 
 /-!
-# Weighted Collision-Operator Absorption and `Γ_{θ_R}` `L²` Bounds
+# Weighted Collision-Operator Absorption Bounds
 
-1. Tail and `K₁` bounds for `velTruncWeight K * guoKSplit`, and `ε`-absorption for
-   `guoKSplit`, `guoLinearK`, and `velOnlyMultiDeriv q (√M)` commutator terms.
-2. Uniform-in-`K` `L²` and `ν⁻¹ L²` bounds for `velTruncWeight K * guoGammaPhaseShiftOp`
-   and `velTruncWeight K * ∂^{α,β}(Γ_{θ_R}(h, h))` via torus Sobolev embedding.
+Tail and `K₁` bounds for `velTruncWeight K * guoKSplit`, together with `ε`-absorption estimates
+for `guoKSplit`, `guoLinearK`, and `velOnlyMultiDeriv q (√M)` commutator terms.
+
+## Main results
+
+- `MeasureTheory.velTruncWeight_guoK2GainSplit_tail_le`
+- `MeasureTheory.velTruncWeight_guoK2StarSplit_tail_le`
+- `MeasureTheory.velTruncWeight_guoK1Split_le`
+- `MeasureTheory.exists_velTruncWeight_guoKSplit_absorb`
+- `MeasureTheory.exists_velTruncWeight_guoLinearK_absorb`
+- `MeasureTheory.exists_velTruncWeight_guoKSplit_sqrtM_deriv_absorb`
 -/
 
 @[expose] public section

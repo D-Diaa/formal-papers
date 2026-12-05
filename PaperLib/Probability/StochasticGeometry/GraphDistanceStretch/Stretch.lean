@@ -441,10 +441,15 @@ private lemma measureReal_badBridge_le {n : ℕ} {r : ℝ} (hn : 100 ≤ n) (hr 
     rw [hemp, measureReal_empty]; positivity
 
 private def sliceB (n : ℕ) (r d : ℝ) : ℝ := 4 * dmppDelta n r d
+
 private def sliceW (n : ℕ) (r d : ℝ) : ℝ := Real.sqrt (r * dmppDelta n r d) / 2
+
 private def sliceLstep (n : ℕ) (r d : ℝ) : ℕ := ⌊r / sliceB n r d⌋₊ - 2
+
 private def sliceH (n : ℕ) (r d : ℝ) : ℕ := sliceLstep n r d / 2
+
 private def sliceTmax (n : ℕ) (r d : ℝ) : ℕ := ⌊(d - r / 4) / sliceB n r d⌋₊ - 1
+
 private def sliceS0 (r d : ℝ) : ℕ := ⌈d / r⌉₊
 
 private def sliceBox (x y : Plane) (n : ℕ) (r : ℝ) (t : ℕ) : Set Plane :=

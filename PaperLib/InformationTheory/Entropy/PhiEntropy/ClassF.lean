@@ -124,18 +124,23 @@ theorem phiEntropyClassF_iff (Φ : ℝ → ℝ) : PhiEntropyClassF Φ ↔
 /-- Continuity on $[0, \infty)$ of any generator in `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.continuousOn {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ContinuousOn Φ (Set.Ici 0) := hΦ.1
+
 /-- Convexity on $[0, \infty)$ of any generator in `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.convexOn {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ConvexOn ℝ (Set.Ici 0) Φ := hΦ.2.1
+
 /-- Smoothness ($C^\infty$) on $(0, \infty)$ of any generator in `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.contDiffOn {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ContDiffOn ℝ ⊤ Φ (Set.Ioi 0) := hΦ.2.2.1
+
 /-- Non-affinity on $[0, \infty)$ of any generator in `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.not_affine {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ¬ ∃ a b : ℝ, ∀ x ∈ Set.Ici (0 : ℝ), Φ x = a * x + b := hΦ.2.2.2.1
+
 /-- Strict positivity of the second derivative on $(0, \infty)$ for `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.deriv2_pos {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ∀ s ∈ Set.Ioi (0 : ℝ), 0 < deriv (deriv Φ) s := hΦ.2.2.2.2.1
+
 /-- Concavity of $s \mapsto (\Phi''(s))^{-1}$ on $(0, \infty)$ for `PhiEntropyClassF`. -/
 theorem PhiEntropyClassF.concaveOn_inv_deriv2 {Φ : ℝ → ℝ} (hΦ : PhiEntropyClassF Φ) :
     ConcaveOn ℝ (Set.Ioi 0) (fun s ↦ (deriv (deriv Φ) s)⁻¹) := hΦ.2.2.2.2.2

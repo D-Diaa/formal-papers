@@ -343,7 +343,9 @@ private lemma fin3_cases {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2)
   · omega
 
 private lemma fin3_0_add_1 : (0 : Fin 3) + 1 = 1 := rfl
+
 private lemma fin3_1_add_1 : (1 : Fin 3) + 1 = 2 := rfl
+
 private lemma fin3_2_add_1 : (2 : Fin 3) + 1 = 0 := rfl
 
 lemma seg_inTriInt_of_distinct_edges {N : ℕ} (T : GridTri N) {k₁ k₂ : Fin 3}

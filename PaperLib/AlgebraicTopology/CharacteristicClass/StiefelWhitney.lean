@@ -275,6 +275,7 @@ section GradedSemiringWhitneyProduct
 variable {A : ℕ → Type u} [∀ i, AddCommMonoid (A i)]
 private lemma eq_rec_zero_graded {a b : ℕ} (h : a = b) : (h ▸ (0 : A a) : A b) = 0 := by
   subst h; rfl
+
 private lemma of_apply_eq_rec_graded {a b : ℕ} (h : a = b) (x : A a) :
     DirectSum.of A a x b = h ▸ x := by subst h; exact DirectSum.of_eq_same a x
 
@@ -283,6 +284,7 @@ private lemma gMul_one_left_graded (n : ℕ) (x : A n) :
     Nat.zero_add n ▸ GradedMonoid.GMul.mul (GradedMonoid.GOne.one : A 0) x = x := by
   have h := GradedMonoid.GMonoid.one_mul (GradedMonoid.mk n x)
   exact eq_of_heq ((eqRec_heq (Nat.zero_add n) _).trans (Sigma.mk.inj h).2)
+
 private lemma gMul_one_right_graded (n : ℕ) (x : A n) :
     GradedMonoid.GMul.mul x (GradedMonoid.GOne.one : A 0) = x := by
   have h := GradedMonoid.GMonoid.mul_one (GradedMonoid.mk n x)
@@ -323,6 +325,7 @@ theorem swWhitneySum_two {n₁ n₂ : ℕ} {w₁ w₂ : ∀ i : ℕ, A i}
     swWhitneyTerm_of_le _ _ 2 2 le_rfl]
   dsimp only [Nat.sub_zero, Nat.reduceSub]
   rw [hw₁.w_zero, hw₂.w_zero, h2, gMul_one_right_graded 2 (w₁ 2)]; ac_rfl
+
 private lemma swWhitneyTerm_eq_zero_of_exceed {n₁ n₂ m i : ℕ} {w₁ w₂ : ∀ k : ℕ, A k}
     [hw₁ : IsStiefelWhitneySeq n₁ w₁] [hw₂ : IsStiefelWhitneySeq n₂ w₂] (him : i ≤ m)
     (hex : n₁ < i ∨ n₂ < m - i) : swWhitneyTerm w₁ w₂ m i = 0 := by
@@ -570,6 +573,7 @@ theorem wuBinom_self_right {j k : ℕ} (hkj : k ≤ j) :
   rcases k with _ | k
   · simp [wuBinom_def]
   · rw [wuBinom_of_pos j (k + 1) (Nat.succ_pos k)]; congr 2; omega
+
 private lemma not_exists_pow_two_of_between {m r : ℕ} (hlo : 2 ^ r < m) (hhi : m < 2 ^ (r + 1)) :
     ¬ ∃ s : ℕ, m = 2 ^ s := by
   rintro ⟨s, rfl⟩
@@ -795,6 +799,7 @@ theorem satisfiesWuThreeSW_monomialSeq_iff {R : Type*} [Semiring R] (P : R[X]) :
     SatisfiesWuThreeSW (monomialSeq R P) ↔ P.coeff 3 = P.coeff 1 * P.coeff 2 := by
   rw [satisfiesWuThreeSW_iff, monomialSeq_apply, monomialSeq_apply, monomialSeq_apply,
     gMul_monomialLinearEquiv, (monomialLinearEquiv R 3).injective.eq_iff]
+
 private lemma coeff_prod_one_add_C_mul_X {R : Type*} [CommSemiring R] {ι : Type*}
     (s : Finset ι) (α : ι → R) :
     (∏ i ∈ s, (1 + C (α i) * X)).coeff 0 = 1 ∧
@@ -921,10 +926,12 @@ theorem wuSummand_monomialLinearEquiv_of_le (c : ℕ → ZMod 2) (j k t : ℕ) (
       monomialLinearEquiv (ZMod 2) (j + k) (wuBinom j k t * (c (k - t) * c (j + t))) := by
   rw [wuSummand_of_le _ _ _ _ ht, gMul_monomialLinearEquiv, eq_rec_monomialLinearEquiv,
     ← LinearEquiv.map_smul, smul_eq_mul]
+
 private lemma quatLineCoeff_wu_sum_fin :
     ∀ jf kf : Fin 5, 1 ≤ jf.1 → kf.1 ≤ jf.1 →
       (Nat.choose jf.1 kf.1 : ZMod 2) * quatLineCoeff jf.1 = ∑ t ∈ Finset.range (kf.1 + 1),
         wuBinom jf.1 kf.1 t * (quatLineCoeff (kf.1 - t) * quatLineCoeff (jf.1 + t)) := by decide
+
 private lemma quatLineCoeff_wu_sum {j k : ℕ} (hj : 1 ≤ j) (hkj : k ≤ j) :
     (Nat.choose j k : ZMod 2) * quatLineCoeff j = ∑ t ∈ Finset.range (k + 1),
         wuBinom j k t * (quatLineCoeff (k - t) * quatLineCoeff (j + t)) := by

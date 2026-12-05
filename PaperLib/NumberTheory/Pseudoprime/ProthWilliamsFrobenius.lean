@@ -359,9 +359,11 @@ theorem isQuadraticFrobeniusProbablePrime_iff {P Q : ℤ} {N : ℕ} :
 /-- `0` is not a quadratic Frobenius probable prime for any parameters `(P, Q)`. -/
 theorem not_isQuadraticFrobeniusProbablePrime_zero (P Q : ℤ) :
     ¬ IsQuadraticFrobeniusProbablePrime P Q 0 := fun h ↦ absurd h.1 (by decide)
+
 /-- `1` is not a quadratic Frobenius probable prime for any parameters `(P, Q)`. -/
 theorem not_isQuadraticFrobeniusProbablePrime_one (P Q : ℤ) :
     ¬ IsQuadraticFrobeniusProbablePrime P Q 1 := fun h ↦ absurd h.1 (by decide)
+
 /-- `2` is not a quadratic Frobenius probable prime for any parameters `(P, Q)`. -/
 theorem not_isQuadraticFrobeniusProbablePrime_two (P Q : ℤ) :
     ¬ IsQuadraticFrobeniusProbablePrime P Q 2 := fun h ↦ absurd h.2.1 (by decide)
@@ -700,9 +702,13 @@ theorem one_mem_strongQuadFrobeniusLiarSet (N : ℕ) (D : ℤ) :
   simp
 
 private abbrev QF := quadFrobeniusRing
+
 private abbrev L1 := lucasNormOneSubgroup
+
 private abbrev QFC := quadFrobeniusConjHom
+
 private abbrev SLL := strongLucasLiarSet
+
 private abbrev SQFL := strongQuadFrobeniusLiarSet
 
 

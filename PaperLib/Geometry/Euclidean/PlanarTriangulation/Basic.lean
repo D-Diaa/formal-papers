@@ -57,14 +57,20 @@ namespace PaperLib.EuclideanGeometry
 open scoped Real InnerProductSpace
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private lemma r2_ext {x y : R2} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
   ext i; fin_cases i <;> assumption
+
 private lemma r2_inner (u v : R2) : inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma r2_norm_sq (u : R2) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, r2_inner]; ring
+
 private def mkR2 (x y : ℝ) : R2 := WithLp.toLp 2 ![x, y]
+
 @[simp] private lemma mkR2_zero (x y : ℝ) : mkR2 x y 0 = x := rfl
+
 @[simp] private lemma mkR2_one (x y : ℝ) : mkR2 x y 1 = y := rfl
 
 /-! ### Section 1: Counterclockwise `π/2` Rotation -/
@@ -84,9 +90,12 @@ def rot90 : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)
       (by rw [r2_norm_sq, r2_norm_sq]; simp [w]; ring)
 
 @[simp] theorem rot90_apply_zero (v : EuclideanSpace ℝ (Fin 2)) : rot90 v 0 = -v 1 := by rfl
+
 @[simp] theorem rot90_apply_one (v : EuclideanSpace ℝ (Fin 2)) : rot90 v 1 = v 0 := by rfl
+
 @[simp] theorem rot90_rot90 (v : EuclideanSpace ℝ (Fin 2)) : rot90 (rot90 v) = -v := by
   apply r2_ext <;> simp
+
 @[simp] theorem rot90_symm_eq_neg (v : EuclideanSpace ℝ (Fin 2)) : rot90.symm v = -rot90 v := by
   apply r2_ext
   · change v 1 = -(-v 1); ring
@@ -143,8 +152,10 @@ private lemma det_ne_zero_of_affineIndependent {t : Finset R2}
 
 private noncomputable def bary0 (p q r x : R2) : ℝ :=
   inner ℝ (rot90 (r - q)) (x - q) / inner ℝ (rot90 (q - p)) (r - p)
+
 private noncomputable def bary1 (p q r x : R2) : ℝ :=
   inner ℝ (rot90 (p - r)) (x - r) / inner ℝ (rot90 (q - p)) (r - p)
+
 private noncomputable def bary2 (p q r x : R2) : ℝ :=
   inner ℝ (rot90 (q - p)) (x - p) / inner ℝ (rot90 (q - p)) (r - p)
 
@@ -1087,9 +1098,11 @@ private lemma exists_faceAffineMap (T : PlanarTriangulation) (u : T.vertices →
 private noncomputable def faceAffineMap (T : PlanarTriangulation) (u : T.vertices → ℝ)
     {t : Finset R2} (ht : t ∈ T.faces) : R2 →ᵃ[ℝ] ℝ :=
   (T.exists_faceAffineMap u ht).choose
+
 private lemma continuous_faceAffineMap (T : PlanarTriangulation) (u : T.vertices → ℝ)
     {t : Finset R2} (ht : t ∈ T.faces) : Continuous (T.faceAffineMap u ht) :=
   (T.exists_faceAffineMap u ht).choose_spec.1
+
 private lemma faceAffineMap_vertex (T : PlanarTriangulation) (u : T.vertices → ℝ)
     {t : Finset R2} (ht : t ∈ T.faces) {v : R2} (hv : v ∈ t) :
     T.faceAffineMap u ht v = u ⟨v, (T.mem_vertices_iff v).mpr ⟨t, ht, hv⟩⟩ :=

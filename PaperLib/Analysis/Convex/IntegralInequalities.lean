@@ -857,6 +857,7 @@ noncomputable def euclideanCoordDiffSq (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 /-- Evaluation formula for `euclideanCoordDiffSq`. -/
 @[simp, grind =] theorem euclideanCoordDiffSq_apply (x : EuclideanSpace ℝ (Fin 2)) :
     euclideanCoordDiffSq x = (x 0 - x 1) ^ 2 := by rfl
+
 /-- `euclideanCoordDiffSq` vanishes at the origin. -/
 @[grind =] theorem euclideanCoordDiffSq_zero :
     euclideanCoordDiffSq 0 = 0 := by simp [euclideanCoordDiffSq]

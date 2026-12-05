@@ -55,7 +55,9 @@ private noncomputable def truncBCF (M : ℝ) : ℝ →ᵇ ℝ :=
       exact (max_le_max_left 0 (min_le_right x M)).trans (max_le (abs_nonneg M) (le_abs_self M))
 
 @[simp] private lemma truncBCF_apply (M x : ℝ) : truncBCF M x = max 0 (min x M) := rfl
+
 private lemma truncBCF_nonneg (M x : ℝ) : 0 ≤ truncBCF M x := le_max_left 0 _
+
 private lemma truncBCF_le_of_nonneg {M x : ℝ} (hx : 0 ≤ x) : truncBCF M x ≤ x :=
   max_le hx (min_le_left x M)
 

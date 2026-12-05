@@ -46,15 +46,19 @@ alternating finite difference of shifted rectified powers $\sigma_p(t - j)$. -/
 def cardinalBSpline (p : ℕ) (t : ℝ) : ℝ :=
   (Nat.factorial p : ℝ)⁻¹ * ∑ j ∈ Finset.range (p + 2),
     (-1 : ℝ) ^ j * (Nat.choose (p + 1) j : ℝ) * reluPow p (t - j)
+
 theorem cardinalBSpline_def (p : ℕ) (t : ℝ) :
     cardinalBSpline p t = (Nat.factorial p : ℝ)⁻¹ * ∑ j ∈ Finset.range (p + 2),
       (-1 : ℝ) ^ j * (Nat.choose (p + 1) j : ℝ) * reluPow p (t - j) := by rfl
+
 @[simp, grind =] theorem cardinalBSpline_apply (p : ℕ) (t : ℝ) :
     cardinalBSpline p t = (Nat.factorial p : ℝ)⁻¹ * ∑ j ∈ Finset.range (p + 2),
       (-1 : ℝ) ^ j * (Nat.choose (p + 1) j : ℝ) * reluPow p (t - j) := cardinalBSpline_def p t
+
 private lemma fwdDiff_iter_natCast (k : ℕ) (g : ℝ → ℝ) : (fwdDiff (1 : ℝ))^[k] g 0 =
     ∑ j ∈ Finset.range (k + 1), (-1 : ℝ) ^ (k - j) * (Nat.choose k j : ℝ) * g j := by
   simpa [nsmul_eq_mul, zsmul_eq_mul] using fwdDiff_iter_eq_sum_shift (1 : ℝ) g k 0
+
 private lemma sum_alt_choose_eq_fwdDiff (q : ℕ) (g : ℝ → ℝ) :
     ∑ j ∈ Finset.range (q + 1), (-1 : ℝ) ^ j * (Nat.choose q j : ℝ) * g j =
       (-1 : ℝ) ^ q * (fwdDiff (1 : ℝ))^[q] g 0 := by
@@ -62,6 +66,7 @@ private lemma sum_alt_choose_eq_fwdDiff (q : ℕ) (g : ℝ → ℝ) :
   have : j ≤ q := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rw [show (-1 : ℝ) ^ j = (-1 : ℝ) ^ q * (-1 : ℝ) ^ (q - j) by
     rw [← pow_add, show q + (q - j) = 2 * (q - j) + j by omega, pow_add, pow_mul]; simp]; ring
+
 private lemma sum_alternating_choose_mul_sub_pow {q r : ℕ} (hrq : r < q) (t : ℝ) :
     ∑ j ∈ Finset.range (q + 1),
       (-1 : ℝ) ^ j * (Nat.choose q j : ℝ) * (t - (j : ℝ)) ^ r = 0 := by
@@ -71,6 +76,7 @@ private lemma sum_alternating_choose_mul_sub_pow {q r : ℕ} (hrq : r < q) (t : 
   simpa only [show ∀ j : ℕ, P.eval (j : ℝ) = (t - (j : ℝ)) ^ r from fun j ↦ by simp [P],
     congrFun (Polynomial.fwdDiff_iter_eq_zero_of_degree_lt hdeg) 0, Pi.zero_apply, mul_zero] using
     sum_alt_choose_eq_fwdDiff q P.eval
+
 private lemma sum_alternating_choose_mul_sub_pow_self (q : ℕ) (t : ℝ) :
     ∑ j ∈ Finset.range (q + 1),
       (-1 : ℝ) ^ j * (Nat.choose q j : ℝ) * (t - (j : ℝ)) ^ q = (Nat.factorial q : ℝ) := by
@@ -85,16 +91,19 @@ private lemma sum_alternating_choose_mul_sub_pow_self (q : ℕ) (t : ℝ) :
   simp_rw [hev, mul_left_comm _ ((-1 : ℝ) ^ q), ← Finset.mul_sum,
     sum_alt_choose_eq_fwdDiff q P.eval, hfd, ← mul_assoc, ← sq, ← pow_mul, mul_comm q 2, pow_mul]
   simp
+
 private lemma sum_range_alternating_choose_succ (p m : ℕ) (hm : m ≤ p) :
     ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ j * (Nat.choose (p + 1) j : ℝ) =
       (-1 : ℝ) ^ m * (Nat.choose p m : ℝ) := by
   induction m with | zero => simp | succ m ih =>
     rw [Finset.sum_range_succ, ih (by omega), Nat.choose_succ_succ', Nat.cast_add, pow_succ]; ring
+
 /-- `cardinalBSpline p` belongs to `ContDiff ℝ m` whenever `m + 1 ≤ p`. -/
 theorem contDiff_cardinalBSpline {m p : ℕ} (hmp : m + 1 ≤ p) :
     ContDiff ℝ m (cardinalBSpline p) := by
   rw [funext (cardinalBSpline_def p)]; exact contDiff_const.mul (ContDiff.sum fun _ _ ↦
     contDiff_const.mul ((contDiff_reluPow hmp).comp (contDiff_id.sub contDiff_const)))
+
 private lemma iteratedDeriv_reluPow {r p : ℕ} (hrp : r + 1 ≤ p) (t : ℝ) :
     iteratedDeriv r (reluPow p) t = (p.descFactorial r : ℝ) * reluPow (p - r) t := by
   induction r generalizing p t with | zero => simp | succ r ih =>
@@ -103,6 +112,7 @@ private lemma iteratedDeriv_reluPow {r p : ℕ} (hrp : r + 1 ≤ p) (t : ℝ) :
     rw [iteratedDeriv_succ', deriv_reluPow (by omega), iteratedDeriv_const_mul_field, ih (by omega),
       ← mul_assoc, show (p : ℝ) * ((p - 1).descFactorial r : ℝ) = (p.descFactorial (r + 1) : ℝ)
         from by exact_mod_cast hdesc.symm, show p - 1 - r = p - (r + 1) by omega]
+
 private lemma iteratedDeriv_cardinalBSpline_eq {p r : ℕ} (hrp : r + 1 ≤ p) (t : ℝ) :
     iteratedDeriv r (cardinalBSpline p) t = (Nat.factorial (p - r) : ℝ)⁻¹ *
       ∑ j ∈ Finset.range (p + 2), (-1 : ℝ) ^ j * (Nat.choose (p + 1) j : ℝ) *
@@ -125,12 +135,14 @@ private lemma iteratedDeriv_cardinalBSpline_eq {p r : ℕ} (hrp : r + 1 ≤ p) (
         (∑ j ∈ Finset.range (p + 2), tm j) x from
       funext fun x ↦ by rw [cardinalBSpline_def, Finset.sum_apply],
     iteratedDeriv_const_mul_field, hsum, ← mul_assoc, mul_right_comm, hfact]
+
 /-- For `r + 1 ≤ p`, the `r`-th derivative of `cardinalBSpline p` vanishes on `(-∞, 0]`. -/
 theorem iteratedDeriv_cardinalBSpline_eq_zero_of_nonpos {p r : ℕ} (hrp : r + 1 ≤ p)
     {t : ℝ} (ht : t ≤ 0) : iteratedDeriv r (cardinalBSpline p) t = 0 := by
   rw [iteratedDeriv_cardinalBSpline_eq hrp t, Finset.sum_eq_zero (fun j _ ↦ by
     rw [reluPow_of_nonpos (by omega : 1 ≤ p - r)
       (by linarith [show (0 : ℝ) ≤ j by exact_mod_cast Nat.zero_le j]), mul_zero]), mul_zero]
+
 /-- For `r + 1 ≤ p`, the `r`-th derivative of `cardinalBSpline p` vanishes on `[p + 1, ∞)`. -/
 theorem iteratedDeriv_cardinalBSpline_eq_zero_of_ge {p r : ℕ} (hrp : r + 1 ≤ p)
     {t : ℝ} (ht : (p + 1 : ℝ) ≤ t) : iteratedDeriv r (cardinalBSpline p) t = 0 := by
@@ -138,16 +150,19 @@ theorem iteratedDeriv_cardinalBSpline_eq_zero_of_ge {p r : ℕ} (hrp : r + 1 ≤
     have : (j : ℝ) ≤ p + 1 := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     rw [reluPow_of_nonneg (p - r) (by linarith)]),
     sum_alternating_choose_mul_sub_pow (by omega) t, mul_zero]
+
 /-- `cardinalBSpline p` vanishes on `(-∞, 0]` for `1 ≤ p`. -/
 theorem cardinalBSpline_eq_zero_of_nonpos {p : ℕ} (hp : 1 ≤ p) {t : ℝ} (ht : t ≤ 0) :
     cardinalBSpline p t = 0 :=
   (congrFun (iteratedDeriv_zero (f := cardinalBSpline p)) t).symm.trans
     (iteratedDeriv_cardinalBSpline_eq_zero_of_nonpos hp ht)
+
 /-- `cardinalBSpline p` vanishes on `[p + 1, ∞)` for `1 ≤ p`. -/
 theorem cardinalBSpline_eq_zero_of_ge {p : ℕ} (_hp : 1 ≤ p) {t : ℝ} (ht : (p + 1 : ℝ) ≤ t) :
     cardinalBSpline p t = 0 :=
   (congrFun (iteratedDeriv_zero (f := cardinalBSpline p)) t).symm.trans
     (iteratedDeriv_cardinalBSpline_eq_zero_of_ge ‹1 ≤ p› ht)
+
 /-- Partition of unity for shifted cardinal $B$-splines on `[0, 1]`. -/
 theorem sum_cardinalBSpline_eq_one {p N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ N) {x : ℝ}
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
@@ -193,6 +208,7 @@ theorem sum_cardinalBSpline_eq_one {p N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ N) {x 
       ext m; simp only [Finset.mem_filter, Finset.mem_range]; omega,
     sum_alternating_choose_mul_sub_pow_self p (t + p),
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p))]
+
 /-- Uniform bound on all derivatives of `cardinalBSpline p` of order `r ≤ m` when `m + 1 ≤ p`. -/
 theorem abs_iteratedDeriv_cardinalBSpline_le {m p r : ℕ} (hmp : m + 1 ≤ p) (hrm : r ≤ m)
     (t : ℝ) : |iteratedDeriv r (cardinalBSpline p) t| ≤ ((2 * (p + 1)) ^ (p + 1) : ℝ) := by
@@ -217,6 +233,7 @@ theorem abs_iteratedDeriv_cardinalBSpline_le {m p r : ℕ} (hmp : m + 1 ≤ p) (
       (pow_le_pow_right₀ (by linarith) (by omega : p - r ≤ p + 1))) (Nat.cast_nonneg _)
   exact (mul_le_mul (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.factorial_pos (p - r))) hsum
     (abs_nonneg _) zero_le_one).trans_eq (by rw [one_mul, ← mul_pow])
+
 /-- At most `p + 2` integer translates `k : Fin (N + p)` can have `t - k + p ∈ [0, p + 1]`. -/
 theorem card_active_bspline_indices_le (p N : ℕ) (t : ℝ) :
     Set.ncard {k : Fin (N + p) | t - (k : ℝ) + p ∈ Set.Icc 0 ((p : ℝ) + 1)} ≤ p + 2 := by
@@ -242,13 +259,17 @@ section ForwardDiffArith
 /-- Coefficients expressing `u` on `[0, ∞)` as an affine combination of `reluPow p (u + j)`. -/
 def fdLinearCoeff (p : ℕ) (j : Fin p) : ℝ :=
   (Nat.factorial p : ℝ)⁻¹ * (-1 : ℝ) ^ (p - 1 - j.val) * (Nat.choose (p - 1) j.val : ℝ)
+
 theorem fdLinearCoeff_def (p : ℕ) (j : Fin p) : fdLinearCoeff p j =
     (Nat.factorial p : ℝ)⁻¹ * (-1 : ℝ) ^ (p - 1 - j.val) * (Nat.choose (p - 1) j.val : ℝ) := by
   rfl
+
 /-- Constant term paired with `fdLinearCoeff` so `fdLinearConst p + ∑ j, c_j σ_p(u + j) = u`. -/
 def fdLinearConst (p : ℕ) : ℝ := -∑ j : Fin p, fdLinearCoeff p j * (j.val : ℝ) ^ p
+
 theorem fdLinearConst_def (p : ℕ) :
     fdLinearConst p = -∑ j : Fin p, fdLinearCoeff p j * (j.val : ℝ) ^ p := by rfl
+
 /-- Coefficients expressing `u^2` on `[0, ∞)` as an affine combination of `reluPow p (u + j)`. -/
 def fdQuadCoeff (p : ℕ) (j : Fin p) : ℝ :=
   (2 / (Nat.factorial p : ℝ)) *
@@ -256,6 +277,7 @@ def fdQuadCoeff (p : ℕ) (j : Fin p) : ℝ :=
     (2 * (p : ℝ) * (∑ i ∈ Finset.range (p - 1),
       (-1 : ℝ) ^ (p - 2 - i) * (Nat.choose (p - 2) i : ℝ) * (i : ℝ) ^ (p - 1)) /
       (Nat.factorial p : ℝ)) * fdLinearCoeff p j
+
 theorem fdQuadCoeff_def (p : ℕ) (j : Fin p) :
     fdQuadCoeff p j = (2 / (Nat.factorial p : ℝ)) *
         (if j.val ≤ p - 2 then (-1 : ℝ) ^ (p - 2 - j.val) * (Nat.choose (p - 2) j.val : ℝ)
@@ -263,10 +285,13 @@ theorem fdQuadCoeff_def (p : ℕ) (j : Fin p) :
       (2 * (p : ℝ) * (∑ i ∈ Finset.range (p - 1),
         (-1 : ℝ) ^ (p - 2 - i) * (Nat.choose (p - 2) i : ℝ) * (i : ℝ) ^ (p - 1)) /
         (Nat.factorial p : ℝ)) * fdLinearCoeff p j := by rfl
+
 /-- Constant term paired with `fdQuadCoeff` so `fdQuadConst p + ∑ j, c_j σ_p(u + j) = u^2`. -/
 def fdQuadConst (p : ℕ) : ℝ := -∑ j : Fin p, fdQuadCoeff p j * (j.val : ℝ) ^ p
+
 theorem fdQuadConst_def (p : ℕ) :
     fdQuadConst p = -∑ j : Fin p, fdQuadCoeff p j * (j.val : ℝ) ^ p := by rfl
+
 private lemma sum_fin_shift_pow (k p : ℕ) (hk : k < p) (u : ℝ) :
     ∑ j : Fin p, (if j.val ≤ k then (-1 : ℝ) ^ (k - j.val) * (Nat.choose k j.val : ℝ) else 0) *
       (u + (j.val : ℝ)) ^ p = ∑ r ∈ Finset.range (p + 1),
@@ -279,11 +304,13 @@ private lemma sum_fin_shift_pow (k p : ℕ) (hk : k < p) (u : ℝ) :
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [fwdDiff_iter_natCast, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum_fwdDiff_tail_eq_zero {p s : ℕ} (hs : s ≤ p) (x : ℝ) :
     ∑ k ∈ Finset.range (p - s), (Nat.choose p (s + 1 + k) : ℝ) *
       ((fwdDiff (1 : ℝ))^[p - s] (fun y : ℝ ↦ y ^ (p - (s + 1 + k))) 0) * x ^ (s + 1 + k) = 0 :=
   Finset.sum_eq_zero fun k hk ↦ by rw [fwdDiff_iter_pow_eq_zero_of_lt
     (by have := Finset.mem_range.mp hk; omega : p - (s + 1 + k) < p - s)]; simp
+
 /-- Exact `reluPow p` linear identity representation on `[0, ∞)` for `1 ≤ p`. -/
 theorem reluPow_fdLinear_eq {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : 0 ≤ u) :
     fdLinearConst p + ∑ j : Fin p, fdLinearCoeff p j * reluPow p (u + j) = u := by
@@ -307,6 +334,7 @@ theorem reluPow_fdLinear_eq {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : 0 ≤ u) :
   have h0 := hS 0; simp only [zero_add] at h0; rw [hS u, h0, hpoly u, hpoly 0]
   simp only [mul_zero, add_zero]
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p)]; ring
+
 /-- Exact `reluPow p` quadratic identity representation on `[0, ∞)` for `2 ≤ p`. -/
 theorem reluPow_fdQuad_eq {p : ℕ} (hp : 2 ≤ p) {u : ℝ} (hu : 0 ≤ u) :
     fdQuadConst p + ∑ j : Fin p, fdQuadCoeff p j * reluPow p (u + j) = u ^ 2 := by
@@ -348,11 +376,14 @@ theorem reluPow_fdQuad_eq {p : ℕ} (hp : 2 ≤ p) {u : ℝ} (hu : 0 ≤ u) :
         ∑ j : Fin p, fdQuadCoeff p j * (0 + (j.val : ℝ)) ^ p by simp [sub_eq_add_neg, add_comm],
     hQ u, hQ 0, hS2 u, hS2 0, hlin]
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero p)]; ring
+
 /-- Coefficients for 1-hidden-layer exact `reluPow p` multiplication on `[-R, R]^2`. -/
 def fdMulCoeff (p : ℕ) (R : ℝ) (j : Fin p) : ℝ :=
   (1 / 4 : ℝ) * fdQuadCoeff p j - R * fdLinearCoeff p j
+
 theorem fdMulCoeff_def (p : ℕ) (R : ℝ) (j : Fin p) :
     fdMulCoeff p R j = (1 / 4 : ℝ) * fdQuadCoeff p j - R * fdLinearCoeff p j := by rfl
+
 /-- Exact 1-hidden-layer `reluPow p` multiplication identity on `[-R, R]^2` for `2 ≤ p`. -/
 theorem mul_eq_fd_reluPow {p : ℕ} (hp : 2 ≤ p) {u v R : ℝ} (hu : |u| ≤ R) (hv : |v| ≤ R) :
     ∑ j : Fin p, fdMulCoeff p R j * reluPow p (u + v + 2 * R + j) -
@@ -386,27 +417,34 @@ namespace SparseLayerMask
 def entryMask {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (q : Fin (d_out * (d_in + 1))) : Bool :=
   let p := finProdFinEquiv.symm q; Fin.lastCases (L.biasMask p.1) (L.weightMask p.1) p.2
+
 /-- Finset of active flattened parameter positions of `L`. -/
 def activeFinset {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out) :
     Finset (Fin (d_out * (d_in + 1))) := Finset.univ.filter fun q ↦ L.entryMask q = true
+
 /-- Number of active scalar parameters in `L`. -/
 def activeCount {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out) : ℕ := L.activeFinset.card
+
 /-- Map each flattened layer index `q` to its active slot in `Fin L.activeCount`, or `none`. -/
 def slot {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (q : Fin (d_out * (d_in + 1))) : Option (Fin L.activeCount) :=
   if h : q ∈ L.activeFinset then some ((L.activeFinset.orderIsoOfFin rfl).symm ⟨q, h⟩) else none
+
 /-- Compatibility of an `AffineLayer` with a `SparseLayerMask`: masked entries vanish. -/
 def Matches {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (A : AffineLayer d_in d_out) : Prop :=
   (∀ i j, L.weightMask i j = false → A.weight i j = 0) ∧
     (∀ i, L.biasMask i = false → A.bias i = 0)
+
 theorem matches_def {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (A : AffineLayer d_in d_out) : L.Matches A ↔
       (∀ i j, L.weightMask i j = false → A.weight i j = 0) ∧
         (∀ i, L.biasMask i = false → A.bias i = 0) := by rfl
+
 private def layerParams {d_in d_out : ℕ} (A : AffineLayer d_in d_out)
     (q : Fin (d_out * (d_in + 1))) : ℝ :=
   let p := finProdFinEquiv.symm q; Fin.lastCases (A.bias p.1) (A.weight p.1) p.2
+
 theorem exists_params_of_matches {d_in d_out : ℕ} {L : SparseLayerMask d_in d_out}
     {A : AffineLayer d_in d_out} (hL : L.Matches A) :
     ∃ θ : Fin L.activeCount → ℝ, AffineLayer.ofParams (fun q ↦ (L.slot q).elim 0 θ) = A := by
@@ -423,6 +461,7 @@ theorem exists_params_of_matches {d_in d_out : ℕ} {L : SparseLayerMask d_in d_
       | last => simp only [Fin.lastCases_last] at hf ⊢; exact (hL.2 i hf).symm
       | cast j => simp only [Fin.lastCases_castSucc] at hf ⊢; exact (hL.1 i j hf).symm]
   ext i j <;> simp [layerParams, AffineLayer.weight_ofParams, AffineLayer.bias_ofParams]
+
 theorem activeCount_le {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (sup : Fin d_out → Finset (Fin d_in)) (hsup : ∀ i j, L.weightMask i j = true → j ∈ sup i) :
     L.activeCount ≤ ∑ i : Fin d_out, ((sup i).card + 1) := by
@@ -440,6 +479,7 @@ theorem activeCount_le {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
   | last => rw [← hqeq]; exact Finset.mem_insert_self _ _
   | cast j => simp only [Fin.lastCases_castSucc] at hq'
               exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨j, hsup i j hq', hqeq⟩)
+
 theorem le_activeCount_of_allBias {d_in d_out : ℕ} (L : SparseLayerMask d_in d_out)
     (hbias : ∀ i, L.biasMask i = true) : d_out ≤ L.activeCount := by
   let f : Fin d_out → Fin (d_out * (d_in + 1)) := fun i ↦ finProdFinEquiv (i, Fin.last d_in)
@@ -469,17 +509,22 @@ namespace SparseChainMask
 def zeroChain : {d_in d_out : ℕ} → SparseChainMask d_in d_out → ANNChain d_in d_out
   | _, _, single _ => ANNChain.single ⟨0, 0⟩
   | _, _, cons _ tail => ANNChain.cons ⟨0, 0⟩ tail.zeroChain
+
 /-- Zero-parameter template `ANN` having the exact layer dimensions of `M`. -/
 @[expose] def zeroANN {d_in d_out : ℕ} (M : SparseChainMask d_in d_out) : ANN :=
   ⟨d_in, d_out, M.zeroChain⟩
+
 @[simp] theorem zeroANN_inDim {d_in d_out : ℕ} (M : SparseChainMask d_in d_out) :
     M.zeroANN.inDim = d_in := by rfl
+
 @[simp] theorem zeroANN_outDim {d_in d_out : ℕ} (M : SparseChainMask d_in d_out) :
     M.zeroANN.outDim = d_out := by rfl
+
 /-- Total number of active parameters across all layers of `M`. -/
 def activeCount : {d_in d_out : ℕ} → SparseChainMask d_in d_out → ℕ
   | _, _, single L => L.activeCount
   | _, _, cons head tail => head.activeCount + tail.activeCount
+
 /-- Map each flattened parameter index of `M.zeroChain` to an active slot or `none`. -/
 def slot : {d_in d_out : ℕ} → (M : SparseChainMask d_in d_out) →
     Fin M.zeroChain.paramCount → Option (Fin M.activeCount)
@@ -487,6 +532,7 @@ def slot : {d_in d_out : ℕ} → (M : SparseChainMask d_in d_out) →
   | _, _, cons head tail, q => Fin.addCases
       (fun p ↦ (head.slot p).map (Fin.castAdd tail.activeCount))
       (fun q' ↦ (tail.slot q').map (Fin.natAdd head.activeCount)) q
+
 /-- Compatibility predicate: `c` vanishes wherever `M` is `false`. -/
 inductive Matches : {d_in d_out : ℕ} → SparseChainMask d_in d_out → ANNChain d_in d_out → Prop
   /-- Single layer compatibility. -/
@@ -496,8 +542,10 @@ inductive Matches : {d_in d_out : ℕ} → SparseChainMask d_in d_out → ANNCha
   | cons {d_in k d_out : ℕ} {head : SparseLayerMask d_in k} {tail : SparseChainMask k d_out}
       {A : AffineLayer d_in k} {c : ANNChain k d_out} :
       head.Matches A → Matches tail c → Matches (cons head tail) (ANNChain.cons A c)
+
 private lemma option_elim_map {α β : Type*} (o : Option α) (f : α → β) (g : β → ℝ) :
     (o.map f).elim 0 g = o.elim 0 (fun r ↦ g (f r)) := by cases o <;> rfl
+
 private lemma slot_cons_left {d_in k d_out : ℕ} (head : SparseLayerMask d_in k)
     (tail : SparseChainMask k d_out) (θ_h : Fin head.activeCount → ℝ)
     (θ_t : Fin tail.activeCount → ℝ) (p : Fin (k * (d_in + 1))) :
@@ -513,6 +561,7 @@ private lemma slot_cons_left {d_in k d_out : ℕ} (head : SparseLayerMask d_in k
   cases head.slot p with
   | none => rfl
   | some r => dsimp only [Option.map, Option.elim]; exact Fin.addCases_left r
+
 private lemma slot_cons_right {d_in k d_out : ℕ} (head : SparseLayerMask d_in k)
     (tail : SparseChainMask k d_out) (θ_h : Fin head.activeCount → ℝ)
     (θ_t : Fin tail.activeCount → ℝ) (q' : Fin tail.zeroChain.paramCount) :
@@ -528,6 +577,7 @@ private lemma slot_cons_right {d_in k d_out : ℕ} (head : SparseLayerMask d_in 
   cases tail.slot q' with
   | none => rfl
   | some r => dsimp only [Option.map, Option.elim]; exact Fin.addCases_right r
+
 /-- Every `ANNChain` matching `M` is parameterized by `M.slot` on `Fin M.activeCount → ℝ`. -/
 theorem exists_params_of_matches : {d_in d_out : ℕ} → {M : SparseChainMask d_in d_out} →
     {c : ANNChain d_in d_out} → M.Matches c →
@@ -541,6 +591,7 @@ theorem exists_params_of_matches : {d_in d_out : ℕ} → {M : SparseChainMask d
     exact congrArg₂ ANNChain.cons
       ((congrArg AffineLayer.ofParams (funext (slot_cons_left head tail θ_h θ_t))).trans hθ_h)
       ((congrArg tail.zeroChain.ofParams (funext (slot_cons_right head tail θ_h θ_t))).trans hθ_t)
+
 /-- Any realization of an `ANNChain d 1` matching `M` belongs to `maskedReluPowEuclidClass`. -/
 theorem mem_maskedReluPowEuclidClass_of_matches {p d : ℕ} (M : SparseChainMask d 1)
     {c : ANNChain d 1} (hc : M.Matches c) {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -548,6 +599,7 @@ theorem mem_maskedReluPowEuclidClass_of_matches {p d : ℕ} (M : SparseChainMask
     f ∈ maskedReluPowEuclidClass p d M.activeCount M.zeroANN rfl rfl M.slot := by
   obtain ⟨θ, hθ⟩ := exists_params_of_matches hc; refine ⟨θ, funext fun x ↦ ?_⟩; rw [hf]
   exact congrArg (fun ch : ANNChain d 1 ↦ ch.realize (reluPow p) x.ofLp 0) hθ.symm
+
 /-- Predicate that every neuron across all layers of `M` has an active bias
 (`biasMask = true`). -/
 inductive HasAllBiases : {d_in d_out : ℕ} → SparseChainMask d_in d_out → Prop
@@ -557,6 +609,7 @@ inductive HasAllBiases : {d_in d_out : ℕ} → SparseChainMask d_in d_out → P
   /-- Cons chain all-bias condition. -/
   | cons {d_in k d_out : ℕ} {head : SparseLayerMask d_in k} {tail : SparseChainMask k d_out} :
       (∀ i, head.biasMask i = true) → HasAllBiases tail → HasAllBiases (cons head tail)
+
 theorem length_le_activeCount_of_hasPosDims : {d_in d_out : ℕ} →
     (M : SparseChainMask d_in d_out) → M.zeroANN.HasPosDims → M.HasAllBiases →
     M.zeroANN.length ≤ M.activeCount
@@ -568,6 +621,7 @@ theorem length_le_activeCount_of_hasPosDims : {d_in d_out : ℕ} →
     have h1 := (ANN.inDim_pos_of_hasPosDims hpt).trans_le (head.le_activeCount_of_allBias hhead)
     have h2 := length_le_activeCount_of_hasPosDims tail hpt htail
     change tail.zeroANN.length + 1 ≤ head.activeCount + tail.activeCount; omega
+
 theorem dimAt_le_activeCount_of_hasAllBiases : {d_in d_out : ℕ} →
     (M : SparseChainMask d_in d_out) → M.HasAllBiases →
     ∀ l, 1 ≤ l → l ≤ M.zeroANN.length → M.zeroANN.dimAt l ≤ M.activeCount
@@ -590,14 +644,17 @@ section SparseBuilders
 private def mkLayerMask {α β : Type*} [DecidableEq α] {nα nβ : ℕ}
     (eα : α ≃ Fin nα) (eβ : β ≃ Fin nβ) (sup : β → Finset α) : SparseLayerMask nα nβ where
   weightMask i j := decide (eα.symm j ∈ sup (eβ.symm i)); biasMask _ := true
+
 private def mkAffineLayer {α β : Type*} {nα nβ : ℕ} (eα : α ≃ Fin nα)
     (eβ : β ≃ Fin nβ) (wb : β → (α → ℝ) × ℝ) : AffineLayer nα nβ where
   weight i j := (wb (eβ.symm i)).1 (eα.symm j); bias i := (wb (eβ.symm i)).2
+
 private lemma mkLayerMask_matches_mkAffineLayer {α β : Type*}
     [DecidableEq α] {nα nβ : ℕ} (eα : α ≃ Fin nα) (eβ : β ≃ Fin nβ) (sup : β → Finset α)
     (wb : β → (α → ℝ) × ℝ) (hz : ∀ y x, x ∉ sup y → (wb y).1 x = 0) :
     (mkLayerMask eα eβ sup).Matches (mkAffineLayer eα eβ wb) :=
   ⟨fun _ _ h ↦ hz _ _ (by simpa [mkLayerMask] using h), fun _ h ↦ by simp [mkLayerMask] at h⟩
+
 private lemma activeCount_mkLayerMask_le_mul {α β : Type*} [Fintype β]
     [DecidableEq α] {nα nβ : ℕ} (eα : α ≃ Fin nα) (eβ : β ≃ Fin nβ) (sup : β → Finset α)
     (K : ℕ) (hK : ∀ y : β, (sup y).card + 1 ≤ K) :
@@ -608,6 +665,7 @@ private lemma activeCount_mkLayerMask_le_mul {α β : Type*} [Fintype β]
   simp_rw [Finset.card_image_of_injective _ eα.injective, Equiv.sum_comp eβ.symm
     (fun y : β ↦ (sup y).card + 1)]
   exact (Finset.sum_le_sum fun y _ ↦ hK y).trans_eq (by simp [Finset.sum_const, smul_eq_mul])
+
 private lemma eval_mkAffineLayer {α β : Type*} [Fintype α] {nα nβ : ℕ}
     (eα : α ≃ Fin nα) (eβ : β ≃ Fin nβ) (wb : β → (α → ℝ) × ℝ) (v : α → ℝ) (i : Fin nβ) :
     (mkAffineLayer eα eβ wb).eval (fun j ↦ v (eα.symm j)) i =
@@ -629,22 +687,28 @@ scoped instance instFintypeMultiIndexLt (d m : ℕ) : Fintype {η : Fin d → �
       fun _ ↦ by ext i; rfl, fun _ ↦ by ext i; rfl⟩
 
 private abbrev MonomCode (d m : ℕ) := {η : Fin d → Fin m // ∑ i, (η i).val < m}
+
 private instance instFintypeMonomCode (d m : ℕ) : Fintype (MonomCode d m) := Subtype.fintype _
+
 private instance instDecidableEqFunFin (k q : ℕ) : DecidableEq (Fin k → Fin q) :=
   @Fintype.decidablePiFintype (Fin k) (fun _ ↦ Fin q) _ _
+
 private instance instDecidableEqMonomCode (d m : ℕ) : DecidableEq (MonomCode d m) :=
   fun a b ↦ by
     have := instDecidableEqFunFin d m
     exact decidable_of_iff (a.1 = b.1) Subtype.ext_iff.symm
+
 private def multiIndexFinEquiv (d m : ℕ) : {η : Fin d → ℕ // ∑ i, η i < m} ≃ MonomCode d m :=
   ⟨fun η ↦ ⟨fun i ↦ ⟨η.1 i, Nat.lt_of_le_of_lt (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
     (Finset.mem_univ i)) η.2⟩, η.2⟩, fun η ↦ ⟨fun i ↦ (η.1 i).val, η.2⟩,
     fun _ ↦ by ext i; rfl, fun _ ↦ by ext i; rfl⟩
+
 private def peelMonom {d m : ℕ} (η : MonomCode d m) : Option (Fin d × MonomCode d m) :=
   ((List.finRange d).find? fun i ↦ decide (0 < (η.1 i).val)).map fun i₀ ↦
     let η' := Function.update η.1 i₀ ⟨(η.1 i₀).val - 1, by omega⟩
     (i₀, ⟨η', (Finset.sum_le_sum fun i _ ↦ by
       rcases eq_or_ne i i₀ with rfl | hi <;> simp [η', *]).trans_lt η.2⟩)
+
 private lemma peelMonom_of_sum_pos {d m : ℕ} {η : MonomCode d m} (hpos : 0 < ∑ i, (η.1 i).val) :
     ∃ i₀ η', peelMonom η = some (i₀, η') ∧ ∑ i, (η'.1 i).val + 1 = ∑ i, (η.1 i).val ∧
       ∀ u : Fin d → ℝ, ∏ i, u i ^ (η.1 i).val = (∏ i, u i ^ (η'.1 i).val) * u i₀ := by
@@ -676,15 +740,19 @@ private lemma peelMonom_of_sum_pos {d m : ℕ} {η : MonomCode d m} (hpos : 0 < 
         Finset.prod_congr rfl fun i hi ↦ congrArg (fun x : Fin m ↦ u i ^ x.val) (hne_upd i hi),
         mul_right_comm]; congr 1
       simp only [η', Function.update_self, Fin.val_mk, ← pow_succ, Nat.sub_add_cancel hi₀]
+
 private def injW {α γ : Type*} [Fintype γ] [DecidableEq α] (f : γ → α) (c : γ → ℝ) (x : α) :
     ℝ :=
   (Finset.univ.filter fun q : γ ↦ f q = x).sum fun q ↦ c q
+
 private lemma injW_zero {α γ : Type*} [DecidableEq α] {f : γ → α} {c : γ → ℝ}
     {x : α} [Fintype γ] (hmem : ∀ q, f q ≠ x) : injW f c x = 0 := by
   rw [injW, Finset.filter_eq_empty_iff.mpr fun q _ ↦ hmem q, Finset.sum_empty]
+
 private lemma injW_zero_not_mem {α γ : Type*} [Fintype γ] [DecidableEq α] {f : γ → α}
     {c : γ → ℝ} {x : α} (hx : x ∉ Finset.univ.image f) : injW f c x = 0 :=
   injW_zero fun q hq ↦ hx (Finset.mem_image.mpr ⟨q, Finset.mem_univ _, hq⟩)
+
 private lemma sum_injW {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq α]
     (f : γ → α) (hf : Function.Injective f) (c : γ → ℝ) (v : α → ℝ) :
     ∑ x : α, injW f c x * v x = ∑ q : γ, c q * v (f q) := by
@@ -695,10 +763,14 @@ private lemma sum_injW {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq α
     ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       hf.eq_iff]
   rw [injW, hfilt, Finset.sum_singleton]
+
 private def splineDepth (d m : ℕ) : ℕ := max d (m - 1)
+
 private abbrev Node1Idx (p d N : ℕ) := (Fin d × Fin (N + p) × Fin (p + 2)) ⊕ (Fin d × Fin p)
+
 private abbrev MidNodeIdx (p d m N t : ℕ) := ((Fin (min t d) → Fin (N + p)) × Fin 2 × Fin p) ⊕
   (Fin d × Fin (N + p) × Fin p) ⊕ (Fin d × Fin p) ⊕ (MonomCode d m × Fin 2 × Fin p)
+
 private instance instDecidableEqMidNodeIdx (p d m N t : ℕ) : DecidableEq (MidNodeIdx p d m N t)
   | Sum.inl a, Sum.inl b => decidable_of_iff (a.1 = b.1 ∧ a.2 = b.2) (by simp [Prod.ext_iff])
   | Sum.inr (Sum.inl a), Sum.inr (Sum.inl b) => decidable_of_iff (a = b) (by simp)
@@ -712,29 +784,44 @@ private instance instDecidableEqMidNodeIdx (p d m N t : ℕ) : DecidableEq (MidN
   | Sum.inr (Sum.inr _), Sum.inr (Sum.inl _) => isFalse (by simp)
   | Sum.inr (Sum.inr (Sum.inl _)), Sum.inr (Sum.inr (Sum.inr _)) => isFalse (by simp)
   | Sum.inr (Sum.inr (Sum.inr _)), Sum.inr (Sum.inr (Sum.inl _)) => isFalse (by simp)
+
 private abbrev FinalProdIdx (p d N : ℕ) := (Fin d → Fin (N + p)) × Fin 2 × Fin p
+
 private def eNode0 (d : ℕ) : Fin d ≃ Fin d := Equiv.refl _
+
 private def eNode1 (p d N : ℕ) := Fintype.equivFin (Node1Idx p d N)
+
 private def eMid (p d m N t : ℕ) := Fintype.equivFin (MidNodeIdx p d m N t)
+
 private def eFinal (p d N : ℕ) := Fintype.equivFin (FinalProdIdx p d N)
+
 private def eOut : Fin 1 ≃ Fin 1 := Equiv.refl _
+
 private abbrev fBsAtom (p d N : ℕ) (i : Fin d) (k : Fin (N + p)) :
     Fin (p + 2) → Node1Idx p d N := fun j ↦ Sum.inl (i, k, j)
+
 private abbrev fCoordAtom (p d N : ℕ) (i : Fin d) (j : Fin p) : Node1Idx p d N := Sum.inr (i, j)
+
 private abbrev fBsProd (p d m N t : ℕ) (k : Fin (min t d) → Fin (N + p)) :
     Fin 2 × Fin p → MidNodeIdx p d m N t := fun q ↦ Sum.inl (k, q)
+
 private abbrev fBsPass (p d m N t : ℕ) (i : Fin d) (ki : Fin (N + p)) :
     Fin p → MidNodeIdx p d m N t := fun j ↦ Sum.inr (Sum.inl (i, ki, j))
+
 private abbrev fCoordMid (p d m N t : ℕ) (i : Fin d) :
     Fin p → MidNodeIdx p d m N t := fun j ↦ Sum.inr (Sum.inr (Sum.inl (i, j)))
+
 private abbrev fMonomMid (p d m N t : ℕ) (η : MonomCode d m) :
     Fin 2 × Fin p → MidNodeIdx p d m N t := fun q ↦ Sum.inr (Sum.inr (Sum.inr (η, q)))
+
 private def sup01 (p d N : ℕ) : Node1Idx p d N → Finset (Fin d)
   | Sum.inl (i, _, _) => {i} | Sum.inr (i, _) => {i}
+
 private def sup0Mid (p d m N : ℕ) : MidNodeIdx p d m N 0 → Finset (Node1Idx p d N)
   | Sum.inl _ => ∅ | Sum.inr (Sum.inl (i, ki, _)) => Finset.univ.image (fBsAtom p d N i ki)
   | Sum.inr (Sum.inr (Sum.inl (i, _))) => Finset.univ.image (fCoordAtom p d N i)
   | Sum.inr (Sum.inr (Sum.inr _)) => ∅
+
 private def supStep (p d m N t : ℕ) : MidNodeIdx p d m N (t + 1) → Finset (MidNodeIdx p d m N t)
   | Sum.inl (k, _, _) => Finset.univ.image (fBsProd p d m N t fun i ↦ k (Fin.castLE (by omega) i))
       ∪ if htd : t + 1 ≤ d then Finset.univ.image (fBsPass p d m N t ⟨t, htd⟩ (k ⟨t, by omega⟩))
@@ -749,17 +836,21 @@ private def supStep (p d m N t : ℕ) : MidNodeIdx p d m N (t + 1) → Finset (M
         Finset.univ.image (fMonomMid p d m N t η') ∪ Finset.univ.image (fCoordMid p d m N t i₀)
       | none => ∅
     else ∅
+
 private def supFinal (p d m N L₀ : ℕ) : FinalProdIdx p d N → Finset (MidNodeIdx p d m N L₀)
   | (k, _, _) =>
     Finset.univ.image (fBsProd p d m N L₀ fun i ↦ k (Fin.castLE (min_le_right L₀ d) i)) ∪
       Finset.univ.image (fun q : MonomCode d m × Fin 2 × Fin p ↦ Sum.inr (Sum.inr (Sum.inr q)))
+
 private def supOut (p d N : ℕ) : Fin 1 → Finset (FinalProdIdx p d N) | _ => Finset.univ
+
 private def midMaskChain (p d m N : ℕ) :
     (t rem : ℕ) → SparseChainMask (Fintype.card (MidNodeIdx p d m N t)) 1
   | t, 0 => .cons (mkLayerMask (eMid p d m N t) (eFinal p d N) (supFinal p d m N t))
       (.single (mkLayerMask (eFinal p d N) eOut (supOut p d N)))
   | t, rem + 1 => .cons (mkLayerMask (eMid p d m N t) (eMid p d m N (t + 1)) (supStep p d m N t))
       (midMaskChain p d m N (t + 1) rem)
+
 private def bsplineTaylorMask (p d m N : ℕ) : SparseChainMask d 1 :=
   .cons (mkLayerMask (eNode0 d) (eNode1 p d N) (sup01 p d N)) (.cons
     (mkLayerMask (eNode1 p d N) (eMid p d m N 0) (sup0Mid p d m N))
@@ -768,24 +859,31 @@ private def bsplineTaylorMask (p d m N : ℕ) : SparseChainMask d 1 :=
 /-- Fixed sparse template `ANN` depending only on `(p, d, m, N)` for realizing multivariate
 cardinal $B$-spline + Taylor sums. -/
 def bsplineTaylorTemplate (p d m N : ℕ) : ANN := (bsplineTaylorMask p d m N).zeroANN
+
 /-- Active parameter count of `bsplineTaylorTemplate p d m N`. -/
 def bsplineTaylorActiveCount (p d m N : ℕ) : ℕ := (bsplineTaylorMask p d m N).activeCount
+
 /-- Parameter slot assignment of `bsplineTaylorTemplate p d m N`. -/
 def bsplineTaylorSlot (p d m N : ℕ) :
     Fin (bsplineTaylorTemplate p d m N).chain.paramCount →
       Option (Fin (bsplineTaylorActiveCount p d m N)) := (bsplineTaylorMask p d m N).slot
+
 theorem bsplineTaylorTemplate_inDim (p d m N : ℕ) :
     (bsplineTaylorTemplate p d m N).inDim = d := by rfl
+
 theorem bsplineTaylorTemplate_outDim (p d m N : ℕ) :
     (bsplineTaylorTemplate p d m N).outDim = 1 := by rfl
+
 private lemma midMaskChain_length (p d m N t rem : ℕ) :
     (midMaskChain p d m N t rem).zeroANN.length = rem + 2 := by
   induction rem generalizing t with | zero => rfl | succ rem ih => exact congrArg (· + 1) (ih _)
+
 theorem bsplineTaylorTemplate_length_le (p d m N : ℕ) :
     (bsplineTaylorTemplate p d m N).length ≤ d + m + 4 := by
   have h := midMaskChain_length p d m N 0 (splineDepth d m)
   change (midMaskChain p d m N 0 (splineDepth d m)).zeroANN.length + 1 + 1 ≤ _
   dsimp only [splineDepth] at h ⊢; omega
+
 private lemma midMaskChain_hasPosDims {p d m N : ℕ} (hp : 1 ≤ p) (hd : 1 ≤ d) (t rem : ℕ) :
     (midMaskChain p d m N t rem).zeroANN.HasPosDims := by
   have hmid s : 0 < Fintype.card (MidNodeIdx p d m N s) :=
@@ -798,6 +896,7 @@ private lemma midMaskChain_hasPosDims {p d m N : ℕ} (hp : 1 ≤ p) (hd : 1 ≤
   | succ rem ih =>
     rw [midMaskChain, SparseChainMask.zeroANN, ANN.hasPosDims_mk]
     dsimp [SparseChainMask.zeroChain]; rw [ANNChain.hasPosDims_cons]; exact ⟨hmid t, ih _⟩
+
 theorem bsplineTaylorTemplate_hasPosDims {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (_hm : 1 ≤ m)
     (_hN : 1 ≤ N) : (bsplineTaylorTemplate p d m N).HasPosDims := by
   unfold bsplineTaylorTemplate bsplineTaylorMask
@@ -805,18 +904,22 @@ theorem bsplineTaylorTemplate_hasPosDims {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 
   rw [ANNChain.hasPosDims_cons, ANNChain.hasPosDims_cons]
   exact ⟨hd, @Fintype.card_pos _ _ ⟨Sum.inr (⟨0, hd⟩, ⟨0, by omega⟩)⟩,
     midMaskChain_hasPosDims (by omega) hd 0 (splineDepth d m)⟩
+
 private lemma midMaskChain_hasAllBiases (p d m N : ℕ) :
     ∀ t rem, (midMaskChain p d m N t rem).HasAllBiases
   | _, 0 => .cons (fun _ ↦ rfl) (.single fun _ ↦ rfl)
   | t, rem + 1 => .cons (fun _ ↦ rfl) (midMaskChain_hasAllBiases p d m N (t + 1) rem)
+
 private lemma bsplineTaylorMask_hasAllBiases (p d m N : ℕ) :
     (bsplineTaylorMask p d m N).HasAllBiases :=
   .cons (fun _ ↦ rfl) (.cons (fun _ ↦ rfl) (midMaskChain_hasAllBiases _ _ _ _ _ _))
+
 theorem bsplineTaylorTemplate_length_le_activeCount {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d)
     (hm : 1 ≤ m) (hN : 1 ≤ N) :
     (bsplineTaylorTemplate p d m N).length ≤ bsplineTaylorActiveCount p d m N :=
   SparseChainMask.length_le_activeCount_of_hasPosDims (bsplineTaylorMask p d m N)
     (bsplineTaylorTemplate_hasPosDims hp hd hm hN) (bsplineTaylorMask_hasAllBiases p d m N)
+
 theorem two_le_bsplineTaylorActiveCount {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d)
     (hm : 1 ≤ m) (hN : 1 ≤ N) : 2 ≤ bsplineTaylorActiveCount p d m N := by
   have hlen : 4 ≤ (bsplineTaylorTemplate p d m N).length := by
@@ -824,6 +927,7 @@ theorem two_le_bsplineTaylorActiveCount {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 �
     rw [midMaskChain_length]; omega
   exact (by omega : 2 ≤ 4).trans
     (hlen.trans (bsplineTaylorTemplate_length_le_activeCount hp hd hm hN))
+
 theorem bsplineTaylorTemplate_dimAt_le_activeCount {p d m N : ℕ} (hp : 2 ≤ p) (_hd : 1 ≤ d)
     (_hm : 1 ≤ m) (_hN : 1 ≤ N) (l : ℕ) :
     (bsplineTaylorTemplate p d m N).dimAt l ≤ bsplineTaylorActiveCount p d m N := by
@@ -845,15 +949,19 @@ theorem bsplineTaylorTemplate_dimAt_le_activeCount {p d m N : ℕ} (hp : 2 ≤ p
 def bsplineTaylorParamConst (d m p : ℕ) : ℕ :=
   let M := (p + 1) ^ d * (2 * p) + d * (p + 1) * (p + 2) + d * p + m ^ d * (2 * p) + 1
   (d + m + 4) * M * (3 * p + 5 + 2 * p * m ^ d)
+
 theorem one_le_bsplineTaylorParamConst (d m p : ℕ) : 1 ≤ bsplineTaylorParamConst d m p := by
   unfold bsplineTaylorParamConst; dsimp only
   exact Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
+
 private lemma card_monomCode_le (d m : ℕ) : Fintype.card (MonomCode d m) ≤ m ^ d :=
   (Fintype.card_subtype_le _).trans_eq (by simp)
+
 private lemma pow_add_le_mul_pow {p d k N : ℕ} (hN : 1 ≤ N) (hkd : k ≤ d) :
     (N + p) ^ k ≤ (p + 1) ^ d * N ^ d :=
   ((Nat.pow_le_pow_right (by omega) hkd).trans (Nat.pow_le_pow_left (by nlinarith) d)).trans_eq
     (Nat.mul_pow _ _ _)
+
 theorem bsplineTaylorActiveCount_le {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (hm : 1 ≤ m)
     (hN : 1 ≤ N) :
     bsplineTaylorActiveCount p d m N ≤ bsplineTaylorParamConst d m p * N ^ d := by
@@ -947,25 +1055,32 @@ theorem bsplineTaylorActiveCount_le {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hdepth))
 
 private def signFin2 (s : Fin 2) : ℝ := if s = 0 then 1 else -1
+
 private def readMul {α : Type*} (p : ℕ) (R : ℝ) (g : Fin 2 × Fin p → α) (v : α → ℝ) : ℝ :=
   (∑ j : Fin p, fdMulCoeff p R j * v (g (0, j))) - ∑ j : Fin p, fdMulCoeff p R j * v (g (1, j))
+
 private def readPass {α : Type*} (p : ℕ) (R : ℝ) (g : Fin p → α) (v : α → ℝ) : ℝ :=
   (fdLinearConst p - R) + ∑ j : Fin p, fdLinearCoeff p j * v (g j)
+
 private def mulPairWB {α : Type*} (l₁ l₂ : (α → ℝ) × ℝ) (shift : ℝ) (s : Fin 2) (j : ℕ) :
     (α → ℝ) × ℝ :=
   (fun x ↦ l₁.1 x + signFin2 s * l₂.1 x, l₁.2 + signFin2 s * l₂.2 + shift + (j : ℝ))
+
 private abbrev actWB {α : Type*} [Fintype α] (p : ℕ) (wb : (α → ℝ) × ℝ) (v : α → ℝ) : ℝ :=
   reluPow p ((∑ x, wb.1 x * v x) + wb.2)
+
 private lemma mulPairWB_eval {α : Type*} [Fintype α] (l₁ l₂ : (α → ℝ) × ℝ) (shift : ℝ)
     (s : Fin 2) (j : ℕ) (v : α → ℝ) : (∑ x : α, (mulPairWB l₁ l₂ shift s j).1 x * v x) +
       (mulPairWB l₁ l₂ shift s j).2 = ((∑ x : α, l₁.1 x * v x) + l₁.2) +
         signFin2 s * ((∑ x : α, l₂.1 x * v x) + l₂.2) + shift + (j : ℝ) := by
   dsimp only [mulPairWB]
   simp_rw [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]; ring
+
 private lemma mulPairWB_zero {α : Type*} {l₁ l₂ : (α → ℝ) × ℝ} {shift : ℝ} {s : Fin 2}
     {j : ℕ} {x : α} (h₁ : l₁.1 x = 0) (h₂ : l₂.1 x = 0) :
     (mulPairWB l₁ l₂ shift s j).1 x = 0 := by
   dsimp only [mulPairWB]; rw [h₁, h₂, mul_zero, add_zero]
+
 private lemma mulPair_eval_read {α β : Type*} [Fintype α] {p : ℕ} (hp : 2 ≤ p) {u w R : ℝ}
     (hu : |u| ≤ R) (hw : |w| ≤ R) (val : α → ℝ) (g : Fin 2 × Fin p → β) (wb : β → (α → ℝ) × ℝ)
     (hf : ∀ s j, (∑ x, (wb (g (s, j))).1 x * val x) + (wb (g (s, j))).2 =
@@ -975,64 +1090,83 @@ private lemma mulPair_eval_read {α β : Type*} [Fintype α] {p : ℕ} (hp : 2 �
   simp_rw [fun j ↦ by simpa [signFin2] using congrArg (reluPow p) (hf 0 j),
     fun j ↦ by simpa [signFin2, sub_eq_add_neg] using congrArg (reluPow p) (hf 1 j)]
   exact mul_eq_fd_reluPow hp hu hw
+
 private lemma pass_read {α β : Type*} [Fintype α] {p : ℕ} (hp : 1 ≤ p) {u R : ℝ}
     (hu : |u| ≤ R) (val : α → ℝ) (g : Fin p → β) (wb : β → (α → ℝ) × ℝ)
     (hf : ∀ j, (∑ x, (wb (g j)).1 x * val x) + (wb (g j)).2 = u + R + (j.val : ℝ)) :
     readPass p R g (fun y ↦ actWB p (wb y) val) = u := by
   dsimp only [readPass, actWB]; simp_rw [hf]
   linarith [reluPow_fdLinear_eq hp (by linarith [(abs_le.mp hu).1] : 0 ≤ u + R)]
+
 private lemma readMul_zero {α β : Type*} [Fintype α] {p : ℕ} (hp : 1 ≤ p) {R : ℝ}
     (g : Fin 2 × Fin p → β) (wb : β → (α → ℝ) × ℝ) (v : α → ℝ)
     (hz : ∀ s j, wb (g (s, j)) = (0, 0)) : readMul p R g (fun y ↦ actWB p (wb y) v) = 0 := by
   simp [readMul, actWB, hz, reluPow_of_nonpos hp le_rfl]
+
 private lemma multidimAct_mkAffineLayer {α β : Type*} [Fintype α] {nα nβ : ℕ}
     (eα : α ≃ Fin nα) (eβ : β ≃ Fin nβ) (p : ℕ) (wb : β → (α → ℝ) × ℝ) (v : α → ℝ) :
     multidimAct (reluPow p) ((mkAffineLayer eα eβ wb).eval fun j ↦ v (eα.symm j)) =
       fun i ↦ actWB p (wb (eβ.symm i)) v := by ext i; rw [multidimAct_apply, eval_mkAffineLayer]
+
 private def mulC (p : ℕ) (R : ℝ) : Fin 2 × Fin p → ℝ := fun q ↦ signFin2 q.1 * fdMulCoeff p R q.2
+
 private lemma sum_injW_mul {α : Type*} [Fintype α] [DecidableEq α] {p : ℕ}
     (f : Fin 2 × Fin p → α) (hf : Function.Injective f) (R : ℝ) (v : α → ℝ) :
     ∑ x : α, injW f (mulC p R) x * v x = readMul p R f v := by
   rw [sum_injW f hf]; simp only [mulC, mul_assoc, readMul, Fintype.sum_prod_type, Fin.sum_univ_two]
   simp [signFin2, sub_eq_add_neg]
+
 private lemma sum_injW_pass {α : Type*} [Fintype α] [DecidableEq α] {p : ℕ}
     (f : Fin p → α) (hf : Function.Injective f) (R : ℝ) (v : α → ℝ) :
     (∑ x : α, injW f (fdLinearCoeff p) x * v x) + (fdLinearConst p - R) = readPass p R f v := by
   rw [sum_injW f hf, readPass, add_comm]
+
 private def splineB (p : ℕ) : ℝ := ((2 * (p + 1)) ^ (p + 1) : ℝ)
+
 private def splineR (p d : ℕ) : ℝ := (splineB p) ^ d
+
 private lemma one_le_splineB (p : ℕ) : 1 ≤ splineB p := by
   unfold splineB; norm_cast; exact Nat.one_le_pow _ _ (by omega)
+
 private lemma one_le_splineR (p d : ℕ) : 1 ≤ splineR p d := one_le_pow₀ (one_le_splineB p)
+
 private lemma abs_unit_le_splineR (p d : ℕ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     |x| ≤ splineR p d := (abs_of_nonneg hx0 ▸ hx1).trans (one_le_splineR p d)
+
 private lemma abs_cardinalBSpline_le_splineB {p : ℕ} (hp : 1 ≤ p) (y : ℝ) :
     |cardinalBSpline p y| ≤ splineB p := by
   simpa only [iteratedDeriv_zero, splineB] using
     abs_iteratedDeriv_cardinalBSpline_le (m := 0) (p := p) (r := 0) hp le_rfl y
+
 private lemma abs_cardinalBSpline_le_splineR {p d : ℕ} (hp : 1 ≤ p) (hd : 1 ≤ d) (y : ℝ) :
     |cardinalBSpline p y| ≤ splineR p d :=
   (abs_cardinalBSpline_le_splineB hp y).trans (le_self_pow₀ (one_le_splineB p) (by omega))
+
 private def bsProdVal (p d N : ℕ) (t_vec : Fin d → ℝ) (s : ℕ)
     (k : Fin (min s d) → Fin (N + p)) : ℝ := ∏ i : Fin (min s d),
   cardinalBSpline p ((N : ℝ) * t_vec (Fin.castLE (min_le_right s d) i) - ((k i).val : ℝ) + p)
+
 private lemma abs_bsProdVal_le {p d N s : ℕ} (hp : 1 ≤ p) (t_vec : Fin d → ℝ)
     (k : Fin (min s d) → Fin (N + p)) : |bsProdVal p d N t_vec s k| ≤ splineR p d := by
   rw [bsProdVal, Finset.abs_prod]
   exact ((Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun i _ ↦
     abs_cardinalBSpline_le_splineB hp _).trans_eq (by simp)).trans
       (pow_le_pow_right₀ (one_le_splineB p) (min_le_right s d))
+
 private lemma abs_monom_le_one {d m : ℕ} (t_vec : Fin d → ℝ) (ht0 : ∀ i, 0 ≤ t_vec i)
     (ht1 : ∀ i, t_vec i ≤ 1) (η : MonomCode d m) : |∏ i : Fin d, t_vec i ^ (η.1 i).val| ≤ 1 :=
   (abs_of_nonneg (Finset.prod_nonneg fun i _ ↦ pow_nonneg (ht0 i) _)).trans_le
     (Finset.prod_le_one₀ (fun i _ ↦ pow_nonneg (ht0 i) _) fun i _ ↦ pow_le_one₀ (ht0 i) (ht1 i))
+
 private def wb01 (p d N : ℕ) (a b : Fin d → ℝ) : Node1Idx p d N → (Fin d → ℝ) × ℝ
   | Sum.inl (i, ki, j) => (fun i' ↦ if i' = i then (N : ℝ) / (b i - a i) else 0,
       -(N : ℝ) * a i / (b i - a i) - (ki.val : ℝ) + p - (j.val : ℝ))
   | Sum.inr (i, j) =>
     (fun i' ↦ if i' = i then 1 / (b i - a i) else 0, -a i / (b i - a i) + (j.val : ℝ))
+
 private def bsWeight (p : ℕ) (j : Fin (p + 2)) : ℝ :=
   (Nat.factorial p : ℝ)⁻¹ * (-1 : ℝ) ^ j.val * (Nat.choose (p + 1) j.val : ℝ)
+
 private def spec0Mid (p d m N : ℕ) : MidNodeIdx p d m N 0 → (Node1Idx p d N → ℝ) × ℝ
   | Sum.inl (_, s, j) => mulPairWB (0, 1) (0, 1) (2 * splineR p d) s j.val
   | Sum.inr (Sum.inl (i, ki, j)) =>
@@ -1041,6 +1175,7 @@ private def spec0Mid (p d m N : ℕ) : MidNodeIdx p d m N 0 → (Node1Idx p d N 
     (injW (fCoordAtom p d N i) (fdLinearCoeff p), fdLinearConst p + splineR p d + (j.val : ℝ))
   | Sum.inr (Sum.inr (Sum.inr (η, s, j))) =>
     if ∑ i, (η.1 i).val = 0 then mulPairWB (0, 1) (0, 1) (2 * splineR p d) s j.val else (0, 0)
+
 private def specStep (p d m N t : ℕ) : MidNodeIdx p d m N (t + 1) → (MidNodeIdx p d m N t → ℝ) × ℝ
   | Sum.inl (k, s, j) => mulPairWB
       (injW (fBsProd p d m N t fun i ↦ k (Fin.castLE (by omega) i)) (mulC p (splineR p d)), 0)
@@ -1060,12 +1195,14 @@ private def specStep (p d m N t : ℕ) : MidNodeIdx p d m N (t + 1) → (MidNode
         (2 * splineR p d) s j.val
       | none => (0, 0)
     else (0, 0)
+
 private def specFinal (p d m N L₀ : ℕ) (R_fin : ℝ)
     (c_kη : (Fin d → Fin (N + p)) → MonomCode d m → ℝ) :
     FinalProdIdx p d N → (MidNodeIdx p d m N L₀ → ℝ) × ℝ
   | (k, s, j) => mulPairWB (injW (fBsProd p d m N L₀ fun i ↦ k (Fin.castLE (min_le_right L₀ d) i))
       (mulC p (splineR p d)), 0) (fun x ↦ ∑ η : MonomCode d m, c_kη k η *
       injW (fMonomMid p d m N L₀ η) (mulC p (splineR p d)) x, 0) (2 * R_fin) s j.val
+
 private def midRealizeChain (p d m N : ℕ) (R_fin : ℝ)
     (c_kη : (Fin d → Fin (N + p)) → MonomCode d m → ℝ) :
     (t rem : ℕ) → ANNChain (Fintype.card (MidNodeIdx p d m N t)) 1
@@ -1074,11 +1211,13 @@ private def midRealizeChain (p d m N : ℕ) (R_fin : ℝ)
         (fun _ ↦ (fun (_, s, j) ↦ signFin2 s * fdMulCoeff p R_fin j, 0))))
   | t, rem + 1 => .cons (mkAffineLayer (eMid p d m N t) (eMid p d m N (t + 1)) (specStep p d m N t))
       (midRealizeChain p d m N R_fin c_kη (t + 1) rem)
+
 private def bsplineTaylorRealizeChain (p d m N : ℕ) (a b : Fin d → ℝ) (R_fin : ℝ)
     (c_kη : (Fin d → Fin (N + p)) → MonomCode d m → ℝ) : ANNChain d 1 :=
   .cons (mkAffineLayer (eNode0 d) (eNode1 p d N) (wb01 p d N a b)) (.cons
     (mkAffineLayer (eNode1 p d N) (eMid p d m N 0) (spec0Mid p d m N))
     (midRealizeChain p d m N R_fin c_kη 0 (splineDepth d m)))
+
 private lemma layer0Mid_matches (p d m N : ℕ) :
     (mkLayerMask (eNode1 p d N) (eMid p d m N 0) (sup0Mid p d m N)).Matches
       (mkAffineLayer (eNode1 p d N) (eMid p d m N 0) (spec0Mid p d m N)) := by
@@ -1086,6 +1225,7 @@ private lemma layer0Mid_matches (p d m N : ℕ) :
   rcases y with ⟨_, _, _⟩ | ⟨i, ki, _⟩ | ⟨i, _⟩ | ⟨η, _, _⟩ <;> first
     | exact mulPairWB_zero rfl rfl | exact injW_zero_not_mem hx
     | (dsimp only [spec0Mid]; split_ifs <;> first | exact mulPairWB_zero rfl rfl | rfl)
+
 private lemma layerStep_matches (p d m N t : ℕ) :
     (mkLayerMask (eMid p d m N t) (eMid p d m N (t + 1)) (supStep p d m N t)).Matches
       (mkAffineLayer (eMid p d m N t) (eMid p d m N (t + 1)) (specStep p d m N t)) := by
@@ -1103,6 +1243,7 @@ private lemma layerStep_matches (p d m N t : ℕ) :
         rw [hp1] at hx; dsimp only at hx ⊢; rw [Finset.mem_union, not_or] at hx
         exact mulPairWB_zero (injW_zero_not_mem hx.1) (injW_zero_not_mem hx.2)
     · rfl
+
 private lemma midMaskChain_matches (p d m N : ℕ) (R_fin : ℝ)
     (c_kη : (Fin d → Fin (N + p)) → MonomCode d m → ℝ) :
     ∀ t rem, (midMaskChain p d m N t rem).Matches (midRealizeChain p d m N R_fin c_kη t rem)
@@ -1114,6 +1255,7 @@ private lemma midMaskChain_matches (p d m N : ℕ) (R_fin : ℝ)
     (.single (mkLayerMask_matches_mkAffineLayer _ _ _ _ fun _ x hx ↦ absurd (Finset.mem_univ x) hx))
   | t, rem + 1 => .cons (layerStep_matches p d m N t)
       (midMaskChain_matches p d m N R_fin c_kη _ rem)
+
 private structure MidStateOk (p d m N : ℕ) (t_vec : Fin d → ℝ) (t : ℕ)
     (v : MidNodeIdx p d m N t → ℝ) : Prop where
   bsProd : ∀ k, readMul p (splineR p d) (fBsProd p d m N t k) v = bsProdVal p d N t_vec t k
@@ -1122,6 +1264,7 @@ private structure MidStateOk (p d m N : ℕ) (t_vec : Fin d → ℝ) (t : ℕ)
   coordPass : ∀ i, readPass p (splineR p d) (fCoordMid p d m N t i) v = t_vec i
   monom : ∀ η : MonomCode d m, readMul p (splineR p d) (fMonomMid p d m N t η) v =
     if ∑ i, (η.1 i).val ≤ t then ∏ i, t_vec i ^ (η.1 i).val else 0
+
 private lemma layer0Mid_ok {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (t_vec : Fin d → ℝ)
     (ht0 : ∀ i, 0 ≤ t_vec i) (ht1 : ∀ i, t_vec i ≤ 1) (v₁ : Node1Idx p d N → ℝ)
     (hv_bs : ∀ i ki j, v₁ (Sum.inl (i, ki, j)) =
@@ -1156,6 +1299,7 @@ private lemma layer0Mid_ok {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (t_vec 
     · rw [ite_eq_right_iff.mpr fun hc ↦ absurd (Nat.eq_zero_of_le_zero hc) h0]
       exact readMul_zero h1p _ _ v₁ fun s j ↦ by
         dsimp only [spec0Mid, fMonomMid]; rw [ite_eq_right_iff.mpr (fun h ↦ absurd h h0)]
+
 private lemma midStateOk_step {p d m N t : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (t_vec : Fin d → ℝ)
     (ht0 : ∀ i, 0 ≤ t_vec i) (ht1 : ∀ i, t_vec i ≤ 1) {v : MidNodeIdx p d m N t → ℝ}
     (hv : MidStateOk p d m N t_vec t v) :
@@ -1208,6 +1352,7 @@ private lemma midStateOk_step {p d m N t : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (t
         exact readMul_zero h1p _ _ v fun s j ↦ by
           dsimp only [specStep, fMonomMid]; rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hle),
             ite_eq_right_iff.mpr (fun h ↦ absurd h heq)]
+
 private lemma midRealizeChain_eval {p d m N : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) (R_fin : ℝ)
     (c_kη : (Fin d → Fin (N + p)) → MonomCode d m → ℝ) (t_vec : Fin d → ℝ)
     (ht0 : ∀ i, 0 ≤ t_vec i) (ht1 : ∀ i, t_vec i ≤ 1) (hR_fin : splineR p d ≤ R_fin)

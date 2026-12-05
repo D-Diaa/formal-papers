@@ -169,6 +169,7 @@ end BasisAndMatrixBridge
 section TakahashiAdder
 
 private abbrev takA (k j : ℕ) (hj : j < k) : Fin (2 * k) := ⟨j, by omega⟩
+
 private abbrev takB (k j : ℕ) (hj : j < k) : Fin (2 * k) := ⟨k + j, by omega⟩
 
 private def takCXAB (k start : ℕ) : (m : ℕ) → m ≤ k → List (ElementaryGate (2 * k))
@@ -300,6 +301,7 @@ private lemma littleEndianVal_eq_testBit (k : ℕ) (f : Fin k → Bool) (i : Fin
     bigEndianVal_testBit k x ⟨k - 1 - i.1, by omega⟩
 
 private def takCarry (a b j : ℕ) : Bool := decide (2 ^ j ≤ a % 2 ^ j + b % 2 ^ j)
+
 private lemma takCarry_zero (a b : ℕ) : takCarry a b 0 = false := by simp [takCarry, Nat.mod_one]
 
 private lemma takCarry_succ (a b m : ℕ) :

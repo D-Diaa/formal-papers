@@ -769,15 +769,19 @@ variable {g : ℕ} {e : ℤ}
 
 /-- First handle generator `a_i` of `CircleBundleGroup g e`. -/
 def a (i : Fin g) : CircleBundleGroup g e := PresentedGroup.of (.a i)
+
 /-- Second handle generator `b_i` of `CircleBundleGroup g e`. -/
 def b (i : Fin g) : CircleBundleGroup g e := PresentedGroup.of (.b i)
+
 /-- Central fiber generator `h` of `CircleBundleGroup g e`. -/
 def h : CircleBundleGroup g e := PresentedGroup.of .h
 
 /-- Definitional unfolding of `CircleBundleGroup.a`. -/
 theorem a_def (i : Fin g) : (a i : CircleBundleGroup g e) = PresentedGroup.of (.a i) := by rfl
+
 /-- Definitional unfolding of `CircleBundleGroup.b`. -/
 theorem b_def (i : Fin g) : (b i : CircleBundleGroup g e) = PresentedGroup.of (.b i) := by rfl
+
 /-- Definitional unfolding of `CircleBundleGroup.h`. -/
 theorem h_def : (h : CircleBundleGroup g e) = PresentedGroup.of .h := by rfl
 

@@ -139,36 +139,46 @@ variable {V W : Type*}
 simple graph `G`. -/
 noncomputable def albertsonIrregularity [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
   G.edgeDegreeSum (fun x y ↦ |(x : ℝ) - (y : ℝ)|) (fun _ _ ↦ abs_sub_comm _ _)
+
 theorem albertsonIrregularity_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.albertsonIrregularity =
       G.edgeDegreeSum (fun x y ↦ |(x : ℝ) - (y : ℝ)|) (fun _ _ ↦ abs_sub_comm _ _) := rfl
+
 theorem albertsonIrregularity_eq_sum_edgeFinset [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     G.albertsonIrregularity =
       ∑ e ∈ G.edgeFinset, Sym2.lift
         ⟨fun u v ↦ |(G.degree u : ℝ) - (G.degree v : ℝ)|, fun _ _ ↦ abs_sub_comm _ _⟩ e := by
   rw [albertsonIrregularity_def, edgeDegreeSum_def, edgeWeightSum_def]
+
 theorem albertsonIrregularity_congr_decidable [Fintype V] (G : SimpleGraph V)
     (inst₁ inst₂ : DecidableRel G.Adj) :
     @albertsonIrregularity V _ G inst₁ = @albertsonIrregularity V _ G inst₂ := by
   obtain rfl : inst₁ = inst₂ := Subsingleton.elim _ _; rfl
+
 theorem albertsonIrregularity_nonneg [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     0 ≤ G.albertsonIrregularity := G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ abs_nonneg _
+
 @[simp, grind =] theorem albertsonIrregularity_bot [Fintype V] :
     (⊥ : SimpleGraph V).albertsonIrregularity = 0 := edgeDegreeSum_bot _ _
+
 theorem IsRegularOfDegree.albertsonIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {d : ℕ} (h : G.IsRegularOfDegree d) :
     G.albertsonIrregularity = 0 := by
   rw [albertsonIrregularity_def, h.edgeDegreeSum_eq, sub_self, abs_zero, mul_zero]
+
 theorem IsRegular.albertsonIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (h : G.IsRegular) : G.albertsonIrregularity = 0 :=
   let ⟨_, hd⟩ := (G.isRegular_iff).mp h; hd.albertsonIrregularity_eq_zero
+
 @[simp] theorem albertsonIrregularity_top [Fintype V] [DecidableEq V] :
     (⊤ : SimpleGraph V).albertsonIrregularity = 0 :=
   IsRegularOfDegree.top.albertsonIrregularity_eq_zero
+
 theorem albertsonIrregularity_eq_zero_of_subsingleton [Fintype V] [Subsingleton V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : G.albertsonIrregularity = 0 :=
   G.edgeDegreeSum_eq_zero_of_subsingleton _ _
+
 theorem Iso.albertsonIrregularity_eq [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
     G.albertsonIrregularity = H.albertsonIrregularity := e.edgeDegreeSum_eq _ _
@@ -198,34 +208,44 @@ variable {V W : Type*}
 simple graph `G`. -/
 def sigmaIrregularity [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
   G.edgeDegreeSum (fun x y ↦ ((x : ℝ) - (y : ℝ)) ^ 2) (fun _ _ ↦ by ring)
+
 theorem sigmaIrregularity_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.sigmaIrregularity =
       G.edgeDegreeSum (fun x y ↦ ((x : ℝ) - (y : ℝ)) ^ 2) (fun _ _ ↦ by ring) := rfl
+
 theorem sigmaIrregularity_eq_sum_edgeFinset [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.sigmaIrregularity =
       ∑ e ∈ G.edgeFinset, Sym2.lift
         ⟨fun u v ↦ ((G.degree u : ℝ) - (G.degree v : ℝ)) ^ 2, fun _ _ ↦ by ring⟩ e := by
   rw [sigmaIrregularity_def, edgeDegreeSum_def, edgeWeightSum_def]
+
 theorem sigmaIrregularity_congr_decidable [Fintype V] (G : SimpleGraph V)
     (inst₁ inst₂ : DecidableRel G.Adj) :
     @sigmaIrregularity V _ G inst₁ = @sigmaIrregularity V _ G inst₂ := by
   obtain rfl : inst₁ = inst₂ := Subsingleton.elim _ _; rfl
+
 theorem sigmaIrregularity_nonneg [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     0 ≤ G.sigmaIrregularity := G.edgeDegreeSum_nonneg _ fun _ _ _ ↦ sq_nonneg _
+
 @[simp, grind =] theorem sigmaIrregularity_bot [Fintype V] :
     (⊥ : SimpleGraph V).sigmaIrregularity = 0 := edgeDegreeSum_bot _ _
+
 theorem IsRegularOfDegree.sigmaIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {d : ℕ} (h : G.IsRegularOfDegree d) : G.sigmaIrregularity = 0 := by
   rw [sigmaIrregularity_def, h.edgeDegreeSum_eq, sub_self, sq, mul_zero, mul_zero]
+
 theorem IsRegular.sigmaIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (h : G.IsRegular) : G.sigmaIrregularity = 0 :=
   let ⟨_, hd⟩ := (G.isRegular_iff).mp h; hd.sigmaIrregularity_eq_zero
+
 @[simp] theorem sigmaIrregularity_top [Fintype V] [DecidableEq V] :
     (⊤ : SimpleGraph V).sigmaIrregularity = 0 :=
   IsRegularOfDegree.top.sigmaIrregularity_eq_zero
+
 theorem sigmaIrregularity_eq_zero_of_subsingleton [Fintype V] [Subsingleton V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : G.sigmaIrregularity = 0 :=
   G.edgeDegreeSum_eq_zero_of_subsingleton _ _
+
 theorem Iso.sigmaIrregularity_eq [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
     G.sigmaIrregularity = H.sigmaIrregularity := e.edgeDegreeSum_eq _ _
@@ -284,37 +304,47 @@ variable {V W : Type*}
 of a finite simple graph `G` (defaulting to `0` when `V` is empty via division by `0`). -/
 noncomputable def degreeVariance [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
   (∑ u : V, ((G.degree u : ℝ) - G.averageDegree) ^ 2) / (Fintype.card V : ℝ)
+
 theorem degreeVariance_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.degreeVariance =
       (∑ u : V, ((G.degree u : ℝ) - G.averageDegree) ^ 2) / (Fintype.card V : ℝ) := rfl
+
 theorem degreeVariance_congr_decidable [Fintype V] (G : SimpleGraph V)
     (inst₁ inst₂ : DecidableRel G.Adj) :
     @degreeVariance V _ G inst₁ = @degreeVariance V _ G inst₂ := by
   obtain rfl : inst₁ = inst₂ := Subsingleton.elim _ _; rfl
+
 theorem card_mul_degreeVariance [Fintype V] [Nonempty V] (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     (Fintype.card V : ℝ) * G.degreeVariance =
       ∑ u : V, ((G.degree u : ℝ) - G.averageDegree) ^ 2 := by
   rw [degreeVariance_def, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+
 theorem degreeVariance_nonneg [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     0 ≤ G.degreeVariance := by
   rw [degreeVariance_def]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
+
 theorem IsRegularOfDegree.degreeVariance_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {d : ℕ} (h : G.IsRegularOfDegree d) : G.degreeVariance = 0 := by
   cases isEmpty_or_nonempty V
   · simp [degreeVariance_def]
   · rw [degreeVariance_def, h.averageDegree_eq]; simp [h.degree_eq]
+
 theorem IsRegular.degreeVariance_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (h : G.IsRegular) : G.degreeVariance = 0 :=
   let ⟨_, hd⟩ := (G.isRegular_iff).mp h; hd.degreeVariance_eq_zero
+
 @[simp, grind =] theorem degreeVariance_bot [Fintype V] :
     (⊥ : SimpleGraph V).degreeVariance = 0 := IsRegularOfDegree.bot.degreeVariance_eq_zero
+
 @[simp] theorem degreeVariance_top [Fintype V] [DecidableEq V] :
     (⊤ : SimpleGraph V).degreeVariance = 0 := IsRegularOfDegree.top.degreeVariance_eq_zero
+
 theorem degreeVariance_eq_zero_of_subsingleton [Fintype V] [Subsingleton V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : G.degreeVariance = 0 :=
   (isRegularOfDegree_zero_of_subsingleton G).degreeVariance_eq_zero
+
 theorem Iso.degreeVariance_eq [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
     G.degreeVariance = H.degreeVariance := by
@@ -395,15 +425,18 @@ noncomputable def sigmaTotalIrregularity [Fintype V] (G : SimpleGraph V)
   let _ := Classical.decEq V
   (⊤ : SimpleGraph V).edgeWeightSum
     (fun u v ↦ ((G.degree u : ℝ) - (G.degree v : ℝ)) ^ 2) (fun _ _ ↦ by ring)
+
 theorem sigmaTotalIrregularity_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.sigmaTotalIrregularity =
       let _ := Classical.decEq V
       (⊤ : SimpleGraph V).edgeWeightSum
         (fun u v ↦ ((G.degree u : ℝ) - (G.degree v : ℝ)) ^ 2) (fun _ _ ↦ by ring) := rfl
+
 theorem sigmaTotalIrregularity_congr_decidable [Fintype V] (G : SimpleGraph V)
     (inst₁ inst₂ : DecidableRel G.Adj) :
     @sigmaTotalIrregularity V _ G inst₁ = @sigmaTotalIrregularity V _ G inst₂ := by
   obtain rfl : inst₁ = inst₂ := Subsingleton.elim _ _; rfl
+
 theorem sigmaTotalIrregularity_eq_sum_top_edgeFinset [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.sigmaTotalIrregularity =
@@ -474,26 +507,32 @@ theorem sigmaTotalIrregularity_nonneg [Fintype V] (G : SimpleGraph V) [Decidable
     0 ≤ G.sigmaTotalIrregularity := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance]
   exact mul_nonneg (sq_nonneg _) G.degreeVariance_nonneg
+
 @[simp, grind =] theorem sigmaTotalIrregularity_bot [Fintype V] :
     (⊥ : SimpleGraph V).sigmaTotalIrregularity = 0 := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance, degreeVariance_bot, mul_zero]
+
 @[simp] theorem sigmaTotalIrregularity_top [Fintype V] [DecidableEq V] :
     (⊤ : SimpleGraph V).sigmaTotalIrregularity = 0 := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance, degreeVariance_top, mul_zero]
+
 theorem sigmaTotalIrregularity_eq_zero_of_subsingleton [Fintype V] [Subsingleton V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : G.sigmaTotalIrregularity = 0 := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance,
     G.degreeVariance_eq_zero_of_subsingleton, mul_zero]
+
 theorem Iso.sigmaTotalIrregularity_eq [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
     G.sigmaTotalIrregularity = H.sigmaTotalIrregularity := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance,
     sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance,
     e.degreeVariance_eq, Fintype.card_congr e.toEquiv]
+
 theorem IsRegularOfDegree.sigmaTotalIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {d : ℕ} (h : G.IsRegularOfDegree d) :
     G.sigmaTotalIrregularity = 0 := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance, h.degreeVariance_eq_zero, mul_zero]
+
 theorem IsRegular.sigmaTotalIrregularity_eq_zero [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (h : G.IsRegular) : G.sigmaTotalIrregularity = 0 := by
   rw [sigmaTotalIrregularity_eq_card_sq_mul_degreeVariance, h.degreeVariance_eq_zero, mul_zero]
@@ -705,6 +744,7 @@ private lemma sum_degree_fn_pathGraph {n : ℕ} (hn : 3 ≤ n) (g : ℕ → ℝ)
 theorem albertsonIrregularity_pathGraph_of_three_le {n : ℕ} (hn : 3 ≤ n) :
     (pathGraph n).albertsonIrregularity = 2 := by
   rw [albertsonIrregularity_def, edgeDegreeSum_pathGraph_of_three_le hn _ (by norm_num)]; norm_num
+
 theorem albertsonIrregularity_pathGraph_of_le_two {n : ℕ} (hn : n ≤ 2) :
     (pathGraph n).albertsonIrregularity = 0 :=
   (isRegular_pathGraph_of_le_two hn).albertsonIrregularity_eq_zero
@@ -713,6 +753,7 @@ theorem albertsonIrregularity_pathGraph_of_le_two {n : ℕ} (hn : n ≤ 2) :
 theorem sigmaIrregularity_pathGraph_of_three_le {n : ℕ} (hn : 3 ≤ n) :
     (pathGraph n).sigmaIrregularity = 2 := by
   rw [sigmaIrregularity_def, edgeDegreeSum_pathGraph_of_three_le hn _ (by norm_num)]; norm_num
+
 theorem sigmaIrregularity_pathGraph_of_le_two {n : ℕ} (hn : n ≤ 2) :
     (pathGraph n).sigmaIrregularity = 0 :=
   (isRegular_pathGraph_of_le_two hn).sigmaIrregularity_eq_zero
@@ -733,6 +774,7 @@ theorem sigmaTotalIrregularity_pathGraph_of_three_le {n : ℕ} (hn : 3 ≤ n) :
     ((d : ℝ) - (1 : ℕ)) ^ 2 + ((d : ℝ) - (1 : ℕ)) ^ 2 + ((n : ℝ) - 2) * ((d : ℝ) - (2 : ℕ)) ^ 2]
     at hpairs
   norm_num at hpairs; linarith
+
 theorem sigmaTotalIrregularity_pathGraph_of_le_two {n : ℕ} (hn : n ≤ 2) :
     (pathGraph n).sigmaTotalIrregularity = 0 :=
   (isRegular_pathGraph_of_le_two hn).sigmaTotalIrregularity_eq_zero
@@ -846,8 +888,10 @@ section Witnesses
 
 theorem albertsonIrregularity_pathGraph_four : (pathGraph 4).albertsonIrregularity = 2 :=
   albertsonIrregularity_pathGraph_of_three_le (by decide)
+
 theorem sigmaIrregularity_pathGraph_four : (pathGraph 4).sigmaIrregularity = 2 :=
   sigmaIrregularity_pathGraph_of_three_le (by decide)
+
 theorem sigmaTotalIrregularity_pathGraph_four : (pathGraph 4).sigmaTotalIrregularity = 4 := by
   rw [sigmaTotalIrregularity_pathGraph_of_three_le (by decide)]; norm_num
 
@@ -864,19 +908,23 @@ theorem albertsonIrregularity_compl_starGraph_fin_four :
     (starGraph (0 : Fin 4))ᶜ.albertsonIrregularity = 0 := by
   rw [albertsonIrregularity_eq_zero_iff]
   intro u v huv; fin_cases u <;> fin_cases v <;> revert huv <;> decide
+
 theorem sigmaIrregularity_compl_starGraph_fin_four :
     (starGraph (0 : Fin 4))ᶜ.sigmaIrregularity = 0 := by
   rw [sigmaIrregularity_eq_zero_iff]
   intro u v huv; fin_cases u <;> fin_cases v <;> revert huv <;> decide
+
 theorem sigmaTotalIrregularity_compl_starGraph_fin_four :
     (starGraph (0 : Fin 4))ᶜ.sigmaTotalIrregularity = 12 := by
   obtain ⟨d0, d1, d2, d3⟩ := compl_starGraph_fin_four_degrees
   have hpairs := (starGraph (0 : Fin 4))ᶜ.two_mul_sigmaTotalIrregularity_eq_sum_pairs
   simp only [Fin.sum_univ_four, d0, d1, d2, d3] at hpairs
   norm_num at hpairs; linarith
+
 theorem not_isRegular_compl_starGraph_fin_four : ¬(starGraph (0 : Fin 4))ᶜ.IsRegular := by
   rw [← sigmaTotalIrregularity_eq_zero_iff_isRegular,
     sigmaTotalIrregularity_compl_starGraph_fin_four]; norm_num
+
 theorem not_connected_compl_starGraph_fin_four : ¬(starGraph (0 : Fin 4))ᶜ.Connected := fun h ↦
   not_isRegular_compl_starGraph_fin_four
     ((h.sigmaIrregularity_eq_zero_iff_isRegular).mp sigmaIrregularity_compl_starGraph_fin_four)

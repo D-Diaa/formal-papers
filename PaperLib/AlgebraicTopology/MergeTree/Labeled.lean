@@ -92,6 +92,7 @@ noncomputable def fw {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℕ → Matrix
   | k + 1 => fwStep k (fw A k)
 
 @[simp, grind =] lemma fw_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : fw A 0 = A := by rfl
+
 @[simp, grind =] lemma fw_succ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) :
     fw A (k + 1) = fwStep k (fw A k) := by rfl
 

@@ -1036,8 +1036,10 @@ instance instAddCommGroup : AddCommGroup (BlockGMAAdjoint ρ₁ ρ₂ M) where
   add_comm _ _ := BlockGMAAdjoint.ext (add_comm _ _)
 
 @[simp, grind =] theorem toMatrix_zero : (0 : BlockGMAAdjoint ρ₁ ρ₂ M).toMatrix = 0 := rfl
+
 @[simp, grind =] theorem toMatrix_add (x y : BlockGMAAdjoint ρ₁ ρ₂ M) :
     (x + y).toMatrix = x.toMatrix + y.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_sub (x y : BlockGMAAdjoint ρ₁ ρ₂ M) :
     (x - y).toMatrix = x.toMatrix - y.toMatrix := rfl
 end AddGroup

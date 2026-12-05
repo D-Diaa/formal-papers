@@ -13,33 +13,26 @@ This module develops the general stochastic-cycle framework for Vlasov transport
 three-dimensional horizontally-periodic half-space `𝕋² × (0, ∞)` with diffuse-reflection boundary
 conditions:
 
-- non-autonomous backward boundary-hit maps `cycleXbAt`, `cycleVbAt`, their autonomous
-  reference-time-`0` specializations `cycleXb`, `cycleVb`, and recursive stochastic cycle sequences
+- backward boundary-hit maps `cycleXb`, `cycleVb`, and recursive stochastic cycle sequences
   `cyclePos`, `cycleTime`, `cycleExitVel`, `cycleExitTime`;
 - outgoing boundary flux `outgoingFlux`, `dynamicalOutgoingFlux`, diffuse reflection
-  `SatisfiesDiffusiveReflection`, and mild characteristic solutions
-  `IsStationaryVlasovSolOnDomain`, `IsDynamicalVlasovSolOnDomain` (along with the global-domain
-  predicates `IsStationaryVlasovSol`, `IsDynamicalVlasovSol`);
+  `SatisfiesDiffusiveReflection`, and mild characteristic solutions `IsStationaryVlasovSol`,
+  `IsDynamicalVlasovSol`;
 - iterated stochastic cycle integrals `cycleKernelIter` and their exact multi-bounce expansions
-  (`stationary_stochasticCycle_expansion_onDomain`, `dynamical_stochasticCycle_expansion_onDomain`,
-  `stationary_stochasticCycle_expansion`, and `dynamical_stochasticCycle_expansion`);
+  (`stationary_stochasticCycle_expansion` and `dynamical_stochasticCycle_expansion`);
 - radial speed-conservation invariance and non-isothermal cycle-measure sandwich estimates;
 - magnetic phase-separated velocity sets `magGoodVelSet`, `magBadVelSet`, the iterated residual
   measure `residualMeasureIter`, and the exponential weight `expWeight`.
 
 ## Main declarations
 
-- `KineticTransport.cycleXbAt`, `KineticTransport.cycleVbAt`,
-  `KineticTransport.cycleXb`, `KineticTransport.cycleVb`,
+- `KineticTransport.cycleXb`, `KineticTransport.cycleVb`,
   `KineticTransport.cyclePos`, `KineticTransport.cycleTime`,
   `KineticTransport.cycleExitVel`, `KineticTransport.cycleExitTime`
 - `KineticTransport.outgoingFlux`, `KineticTransport.dynamicalOutgoingFlux`,
   `KineticTransport.SatisfiesDiffusiveReflection`,
-  `KineticTransport.IsStationaryVlasovSolOnDomain`, `KineticTransport.IsDynamicalVlasovSolOnDomain`,
   `KineticTransport.IsStationaryVlasovSol`, `KineticTransport.IsDynamicalVlasovSol`
 - `KineticTransport.cycleKernelIter`, `KineticTransport.CycleKernelIntegrable`,
-  `KineticTransport.stationary_stochasticCycle_expansion_onDomain`,
-  `KineticTransport.dynamical_stochasticCycle_expansion_onDomain`,
   `KineticTransport.stationary_stochasticCycle_expansion`,
   `KineticTransport.dynamical_stochasticCycle_expansion`
 - `KineticTransport.wallMaxwellian_cycleVb_eq`,

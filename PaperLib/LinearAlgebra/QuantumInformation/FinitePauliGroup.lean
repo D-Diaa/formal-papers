@@ -208,8 +208,11 @@ noncomputable def pauliBitMat (x z : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
   | true, true => pauliYMat
 
 @[simp] lemma pauliBitMat_false_false : pauliBitMat false false = 1 := rfl
+
 @[simp] lemma pauliBitMat_true_false : pauliBitMat true false = pauliXMatC := rfl
+
 @[simp] lemma pauliBitMat_false_true : pauliBitMat false true = pauliZMatC := rfl
+
 @[simp] lemma pauliBitMat_true_true : pauliBitMat true true = pauliYMat := rfl
 
 /-- Every unphased Pauli matrix `pauliBitMat x z` is Hermitian. -/
@@ -719,13 +722,19 @@ lemma finTwoProdEquiv_def : finTwoProdEquiv = finProdFinEquiv (m := 2) (n := 2) 
   rfl
 
 @[simp] lemma finTwoProdEquiv_symm_zero : finTwoProdEquiv.symm 0 = (0, 0) := rfl
+
 @[simp] lemma finTwoProdEquiv_symm_one : finTwoProdEquiv.symm 1 = (0, 1) := rfl
+
 @[simp] lemma finTwoProdEquiv_symm_two : finTwoProdEquiv.symm 2 = (1, 0) := rfl
+
 @[simp] lemma finTwoProdEquiv_symm_three : finTwoProdEquiv.symm 3 = (1, 1) := rfl
 
 @[simp] lemma finTwoProdEquiv_apply_zero_zero : finTwoProdEquiv (0, 0) = 0 := rfl
+
 @[simp] lemma finTwoProdEquiv_apply_zero_one : finTwoProdEquiv (0, 1) = 1 := rfl
+
 @[simp] lemma finTwoProdEquiv_apply_one_zero : finTwoProdEquiv (1, 0) = 2 := rfl
+
 @[simp] lemma finTwoProdEquiv_apply_one_one : finTwoProdEquiv (1, 1) = 3 := rfl
 
 /-- A `PaperLib.Matrix.kroneckerReindex` product of matrices with squared determinant $1$ lies in

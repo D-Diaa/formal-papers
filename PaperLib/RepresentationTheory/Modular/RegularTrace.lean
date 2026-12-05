@@ -47,6 +47,7 @@ noncomputable def submoduleRelativeTrace (W : Submodule R M) (H K : Subgroup G) 
       (W.comap (fixedPointsSubmodule R M H).subtype).map
         ((fixedPointsSubmodule R M K).subtype ∘ₗ subgroupRelativeTraceMap R M K H))
     else ⊥
+
 /-- Under `[Fintype (K ⧸ H.subgroupOf K)]`, $W_H^K$ equals $\mathrm{Tr}_H^K(W \cap M^H)$. -/
 theorem submoduleRelativeTrace_eq_map (W : Submodule R M) (H K : Subgroup G)
     [Fintype (K ⧸ H.subgroupOf K)] :
@@ -56,6 +57,7 @@ theorem submoduleRelativeTrace_eq_map (W : Submodule R M) (H K : Subgroup G)
   dsimp [submoduleRelativeTrace]; split_ifs with h
   · congr 3; exact Subsingleton.elim _ _
   · exact (h (Finite.of_fintype _)).elim
+
 /-- Membership in $W_H^K$ when $K / (H \cap K)$ is finite. -/
 @[simp, grind =] lemma mem_submoduleRelativeTrace_iff {W : Submodule R M} {H K : Subgroup G}
     [Fintype (K ⧸ H.subgroupOf K)] {m : M} :
@@ -63,6 +65,7 @@ theorem submoduleRelativeTrace_eq_map (W : Submodule R M) (H K : Subgroup G)
       ∃ w : fixedPointsSubmodule R M H, (w : M) ∈ W ∧
         (subgroupRelativeTraceMap R M K H w : M) = m := by
   rw [submoduleRelativeTrace_eq_map, Submodule.mem_map]; rfl
+
 /-- Every submodule relative trace $W_H^K$ is contained in $M^K$. -/
 theorem submoduleRelativeTrace_le_fixedPointsSubmodule (W : Submodule R M) (H K : Subgroup G) :
     submoduleRelativeTrace W H K ≤ fixedPointsSubmodule R M K := by
@@ -72,6 +75,7 @@ theorem submoduleRelativeTrace_le_fixedPointsSubmodule (W : Submodule R M) (H K 
     intro m hm; rcases mem_submoduleRelativeTrace_iff.mp hm with ⟨w, _, rfl⟩
     exact (subgroupRelativeTraceMap R M K H w).2
   · dsimp [submoduleRelativeTrace]; rw [dite_eq_right_iff.mpr fun h ↦ (hfin h).elim]; exact bot_le
+
 /-- Transitivity of relative trace: for $L \le H \le K \le G$ and $m \in M^L$,
 $\mathrm{Tr}_H^K(\mathrm{Tr}_L^H(m)) = \mathrm{Tr}_L^K(m)$. -/
 theorem subgroupRelativeTraceMap_trans {L H K : Subgroup G} (hLH : L ≤ H) (hHK : H ≤ K)
@@ -131,6 +135,7 @@ theorem subgroupRelativeTraceMap_trans {L H K : Subgroup G} (hLH : L ≤ H) (hHK
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   have hmk : (QuotientGroup.mk (k p) : K ⧸ L.subgroupOf K) = Equiv.ofBijective f hbij p := rfl
   exact smul_eq_quotientOut_smul_of_mk_eq m hmk
+
 /-- Iterated submodule relative trace along $L \le H \le K$ collapses to $(W_L^H)_H^K = W_L^K$. -/
 theorem submoduleRelativeTrace_submoduleRelativeTrace (W : Submodule R M) {L H K : Subgroup G}
     (hLH : L ≤ H) (hHK : H ≤ K) [Finite K] :
@@ -146,6 +151,7 @@ theorem submoduleRelativeTrace_submoduleRelativeTrace (W : Submodule R M) {L H K
   · rintro ⟨w, hwW, rfl⟩
     exact ⟨subgroupRelativeTraceMap R M H L w, mem_submoduleRelativeTrace_iff.mpr ⟨w, hwW, rfl⟩,
       congrArg Subtype.val (subgroupRelativeTraceMap_trans hLH hHK w)⟩
+
 /-- On $K$-fixed elements $m \in M^K$ for $H \le K$, $\mathrm{Tr}_H^K(m) = [K : H] \cdot m$. -/
 theorem subgroupRelativeTraceMap_of_mem_fixedPoints {H K : Subgroup G} (hHK : H ≤ K)
     [Fintype (K ⧸ H.subgroupOf K)] (m : fixedPointsSubmodule R M K) :
@@ -156,6 +162,7 @@ theorem subgroupRelativeTraceMap_of_mem_fixedPoints {H K : Subgroup G} (hHK : H 
     mem_fixedPointsSubmodule_iff.mp m.2 (Quotient.out q)
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul R]
   rw [Subgroup.relIndex, Subgroup.index, Nat.card_eq_fintype_card]
+
 /-- In characteristic $p$, $W_H^K = \bot$ whenever $W \le M^K$ and $p \mid [K : H]$. -/
 theorem submoduleRelativeTrace_eq_bot_of_le_fixedPoints_of_dvd_relIndex (p : ℕ) [CharP R p]
     {W : Submodule R M} {H K : Subgroup G} (hHK : H ≤ K)
@@ -170,6 +177,7 @@ theorem submoduleRelativeTrace_eq_bot_of_le_fixedPoints_of_dvd_relIndex (p : ℕ
     rw [hw_eq, subgroupRelativeTraceMap_of_mem_fixedPoints hHK ⟨(w : M), hwK⟩,
       (CharP.cast_eq_zero_iff R p (H.relIndex K)).mpr hdvd, zero_smul, Submodule.mem_bot]
   · dsimp [submoduleRelativeTrace]; rw [dite_eq_right_iff.mpr fun h ↦ (hfin h).elim]
+
 /-- Action on $Q$-fixed elements depends only on the left coset in $G / Q$. -/
 lemma smul_eq_quotientOut_smul_of_quotientGroup_mk_eq {Q : Subgroup G}
     (m : fixedPointsSubmodule R M Q) {g : G} {x : G ⧸ Q}
@@ -177,6 +185,7 @@ lemma smul_eq_quotientOut_smul_of_quotientGroup_mk_eq {Q : Subgroup G}
     g • (m : M) = (Quotient.out x : G) • (m : M) :=
   PaperLib.MulAction.smul_eq_of_inv_mul_mem_of_mem_fixedPoints
     (QuotientGroup.eq.mp (hx.trans (QuotientGroup.out_eq' x).symm)) m.2
+
 /-- Formula for $\mathrm{Tr}_Q^\top(m)$ as a sum over left cosets in $G / Q$. -/
 lemma subgroupRelativeTraceMap_top_coe_eq_sum_quotient (Q : Subgroup G)
     [Fintype ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)] [Fintype (G ⧸ Q)]
@@ -190,6 +199,7 @@ lemma subgroupRelativeTraceMap_top_coe_eq_sum_quotient (Q : Subgroup G)
   have hmk : (QuotientGroup.mk ((Quotient.out q : (⊤ : Subgroup G)) : G) : G ⧸ Q) = eTop q := by
     nth_rw 2 [← QuotientGroup.out_eq' q]; rfl
   exact smul_eq_quotientOut_smul_of_quotientGroup_mk_eq m hmk
+
 /-- Mackey inclusion: for a finite group $G$, subgroups $Q, H \le G$, and $G$-invariant submodule
 $W \le M$, $W_Q^G \le \sum_{t \in G} W_{t Q t^{-1} \cap H}^H$. -/
 theorem submoduleRelativeTrace_le_iSup_conj_inf [Finite G] {W : Submodule R M}
@@ -286,6 +296,7 @@ scoped[MonoidAlgebra.Conj] attribute [instance] instSMulCommClassConj
 @[simp, grind =] theorem conj_smul_single (g x : G) (a : k) :
     g • single x a = single (g * x * g⁻¹) a := by
   change mapDomainAlgHom k k (MulAut.conj g).toMonoidHom (single x a) = _; simp
+
 @[simp, grind =] theorem coeff_conj_smul (g : G) (z : MonoidAlgebra k G) (y : G) :
     (g • z).coeff y = z.coeff (g⁻¹ * y * g) := by
   induction z using MonoidAlgebra.induction_on with
@@ -299,6 +310,7 @@ scoped[MonoidAlgebra.Conj] attribute [instance] instSMulCommClassConj
   | add x y ihx ihy => simp [ihx, ihy]
   | smul r x ih =>
     rw [smul_comm g r x, coeff_smul, coeff_smul, Finsupp.smul_apply, Finsupp.smul_apply, ih]
+
 /-- Conjugation action $g \cdot z$ in $k[G]$ equals $g z g^{-1}$ (`single g 1 * z * single g⁻¹ 1`).
 -/
 theorem conj_smul_eq_mul_single_inv (g : G) (z : MonoidAlgebra k G) :
@@ -307,13 +319,17 @@ theorem conj_smul_eq_mul_single_inv (g : G) (z : MonoidAlgebra k G) :
   | of x => simp [of_apply, single_mul_single]
   | add x y ihx ihy => rw [smul_add, ihx, ihy, mul_add, add_mul]
   | smul r x ih => rw [smul_comm g r x, ih, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
+
 /-- An element $g \in G$ is $p$-regular if $p = 0$ or $g$ has finite order not divisible by $p$. -/
 def IsPRegularElem (p : ℕ) (g : G) : Prop := p = 0 ∨ (IsOfFinOrder g ∧ ¬ p ∣ orderOf g)
+
 @[simp, grind =] lemma isPRegularElem_iff (p : ℕ) (g : G) :
     IsPRegularElem p g ↔ p = 0 ∨ (IsOfFinOrder g ∧ ¬ p ∣ orderOf g) := Iff.rfl
+
 theorem isPRegularElem_of_prime_iff {p : ℕ} (hp : p.Prime) (g : G) :
     IsPRegularElem p g ↔ IsOfFinOrder g ∧ ¬ p ∣ orderOf g :=
   ⟨fun h ↦ h.resolve_left hp.ne_zero, Or.inr⟩
+
 /-- Group conjugation preserves $p$-regular elements. -/
 theorem IsPRegularElem.conj {p : ℕ} {x : G} (hx : IsPRegularElem p x) (g : G) :
     IsPRegularElem p (g * x * g⁻¹) := by
@@ -322,12 +338,14 @@ theorem IsPRegularElem.conj {p : ℕ} {x : G} (hx : IsPRegularElem p x) (g : G) 
   · refine Or.inr ⟨(MulAut.conj g).toMonoidHom.isOfFinOrder hfin, ?_⟩
     have hord : orderOf (g * x * g⁻¹) = orderOf x := (MulAut.conj g).orderOf_eq x
     rwa [hord]
+
 /-- Group homomorphisms preserve $p$-regular elements. -/
 theorem IsPRegularElem.map {Q : Type*} [Group Q] {p : ℕ} {x : G} (hx : IsPRegularElem p x)
     (f : G →* Q) : IsPRegularElem p (f x) := by
   rcases hx with rfl | ⟨hfin, hndvd⟩
   · exact Or.inl rfl
   · exact Or.inr ⟨f.isOfFinOrder hfin, fun hdvd ↦ hndvd (dvd_trans hdvd (orderOf_map_dvd f x))⟩
+
 variable (k) in
 /-- Subgroup $k$-submodule $k[H] = \{z \in k[G] \mid \mathrm{supp}(z) \subseteq H\}$. -/
 noncomputable def subgroupSubmodule (H : Subgroup G) : Submodule k (MonoidAlgebra k G) where
@@ -337,8 +355,10 @@ noncomputable def subgroupSubmodule (H : Subgroup G) : Submodule k (MonoidAlgebr
     exact (Finset.mem_union.mp (Finsupp.support_add hg)).elim (hx g) (hy g)
   zero_mem' g hg := by simp at hg
   smul_mem' _ {_} hx g hg := hx g (Finsupp.support_smul hg)
+
 @[simp, grind =] lemma mem_subgroupSubmodule_iff {H : Subgroup G} {z : MonoidAlgebra k G} :
     z ∈ subgroupSubmodule k H ↔ ∀ g ∈ z.coeff.support, g ∈ H := Iff.rfl
+
 variable (k G) in
 /-- $p$-regular $k$-submodule $k[G]_{p'}$ spanned by $p$-regular elements of $G$. -/
 noncomputable def pRegularSubmodule (p : ℕ) : Submodule k (MonoidAlgebra k G) where
@@ -348,22 +368,27 @@ noncomputable def pRegularSubmodule (p : ℕ) : Submodule k (MonoidAlgebra k G) 
     exact (Finset.mem_union.mp (Finsupp.support_add hg)).elim (hx g) (hy g)
   zero_mem' g hg := by simp at hg
   smul_mem' _ {_} hx g hg := hx g (Finsupp.support_smul hg)
+
 @[simp, grind =] lemma mem_pRegularSubmodule_iff {p : ℕ} {z : MonoidAlgebra k G} :
     z ∈ pRegularSubmodule k G p ↔ ∀ g ∈ z.coeff.support, IsPRegularElem p g := Iff.rfl
+
 variable (k) in
 /-- Subgroup $p$-regular $k$-submodule $k[H]_{p'} = k[H] \cap k[G]_{p'}$. -/
 noncomputable def subgroupPRegularSubmodule (p : ℕ) (H : Subgroup G) :
     Submodule k (MonoidAlgebra k G) :=
   subgroupSubmodule k H ⊓ pRegularSubmodule k G p
+
 @[simp, grind =] lemma mem_subgroupPRegularSubmodule_iff {p : ℕ} {H : Subgroup G}
     {z : MonoidAlgebra k G} :
     z ∈ subgroupPRegularSubmodule k p H ↔
       (∀ g ∈ z.coeff.support, g ∈ H) ∧ (∀ g ∈ z.coeff.support, IsPRegularElem p g) := Iff.rfl
+
 /-- Group conjugation preserves the $p$-regular submodule $k[G]_{p'}$. -/
 theorem smul_mem_pRegularSubmodule {p : ℕ} (g : G) {z : MonoidAlgebra k G}
     (hz : z ∈ pRegularSubmodule k G p) : g • z ∈ pRegularSubmodule k G p := by
   intro y hy; rw [Finsupp.mem_support_iff, coeff_conj_smul, ← Finsupp.mem_support_iff] at hy
   simpa [mul_assoc] using (hz (g⁻¹ * y * g) hy).conj g
+
 /-- Every element of $k[C_G(Q)]_{p'}$ is fixed under conjugation by $Q$. -/
 theorem le_fixedPointsSubmodule_centralizer (p : ℕ) (Q : Subgroup G) :
     subgroupPRegularSubmodule k p (Subgroup.centralizer (Q : Set G)) ≤
@@ -375,6 +400,7 @@ theorem le_fixedPointsSubmodule_centralizer (p : ℕ) (Q : Subgroup G) :
     Subgroup.mem_centralizer_iff.mp (hz.1 y hy) (u : G) u.2
   have hconj : (u : G) * y * (u : G)⁻¹ = y := by rw [hcomm]; group
   rw [hconj]
+
 private lemma ofCoeff_filter_mem_fixedPointsSubmodule_of_le {R₀ H : Subgroup G} (hRH : R₀ ≤ H)
     (w : fixedPointsSubmodule k (MonoidAlgebra k G) R₀) [DecidablePred (· ∈ H)] :
     ofCoeff (Finsupp.filter (· ∈ H) w.1.coeff) ∈ fixedPointsSubmodule k (MonoidAlgebra k G) R₀ := by
@@ -387,6 +413,7 @@ private lemma ofCoeff_filter_mem_fixedPointsSubmodule_of_le {R₀ H : Subgroup G
   have hw : w.1.coeff ((u : G)⁻¹ * y * (u : G)) = w.1.coeff y := by
     rw [← coeff_conj_smul, mem_fixedPointsSubmodule_iff.mp w.2 u]
   simp only [hiff, hw]
+
 private lemma mul_single_mul_eq_zero_of_notMem {H : Subgroup G} {d : MonoidAlgebra k G}
     (hd0 : ∀ g : G, g ∉ H → d * single g 1 * d = 0)
     {u : MonoidAlgebra k G} (hu : ∀ g ∈ u.coeff.support, g ∉ H) : d * u * d = 0 := by
@@ -394,6 +421,7 @@ private lemma mul_single_mul_eq_zero_of_notMem {H : Subgroup G} {d : MonoidAlgeb
   refine Finset.sum_eq_zero fun g hg ↦ ?_
   rw [show single g (u.coeff g) = u.coeff g • single g (1 : k) by simp,
     Algebra.mul_smul_comm, Algebra.smul_mul_assoc, hd0 g (hu g hg), smul_zero]
+
 /-- Fong–Reynolds complement annihilation: for $R_0 \le H \le G$ and idempotent
 $d \in (k[G])^H \cap k[H]$ satisfying $d g d = 0$ for all $g \notin H$, every
 $z \in (k[G]_{p'})_{R_0}^H$ satisfies $z d \in (k[H]_{p'})_{R_0}^H\,d$. -/
@@ -464,6 +492,7 @@ private lemma eq_of_commute_isPRegular_mul_pPower_eq {H : Type*} [Group H] {p : 
   have h2 := TauCeti.eq_pFreePart hp (Commute.one_right s₂) (mul_one s₂)
     ((isPRegularElem_of_prime_iff hp s₂).mp hs₂).2 (show orderOf (1 : H) = p ^ 0 by simp)
   exact h1.trans h2.symm
+
 /-- For prime $p$, finite $G$, and normal $p$-subgroup $Q \trianglelefteq G$, the quotient map
 $\pi : G \to G / Q$ restricts to a bijection between the $p$-regular elements of $C_G(Q)$ and the
 $p$-regular elements of $Q C_G(Q) / Q$. -/
@@ -504,10 +533,12 @@ noncomputable def centralizerPRegularEquivQuotient {p : ℕ} (hp : p.Prime) [Fin
       exact eq_of_commute_isPRegular_mul_pPower_eq hp
         ((TauCeti.commute_pFreePart_pPart p z).map (QuotientGroup.mk' Q))
         (hx_reg.map (QuotientGroup.mk' Q)) hu_pow y.2.2 hmul⟩
+
 @[simp, grind =] lemma centralizerPRegularEquivQuotient_apply_coe {p : ℕ} (hp : p.Prime) [Finite G]
     (Q : Subgroup G) [Q.Normal] (hQ : IsPGroup p Q)
     (x : {x : G // x ∈ Subgroup.centralizer (Q : Set G) ∧ IsPRegularElem p x}) :
     (centralizerPRegularEquivQuotient hp Q hQ x : G ⧸ Q) = QuotientGroup.mk' Q x.1 := rfl
+
 /-- Basis elements `single x a` for $p$-regular $x \in H$ lie in $k[H]_{p'}$. -/
 lemma single_mem_subgroupPRegularSubmodule {p : ℕ} {H : Subgroup G} {x : G}
     (hxH : x ∈ H) (hx_reg : IsPRegularElem p x) (a : k) :
@@ -518,6 +549,7 @@ lemma single_mem_subgroupPRegularSubmodule {p : ℕ} {H : Subgroup G} {x : G}
     exact (Finset.mem_singleton.mp (Finsupp.support_single_subset hg)) ▸ hxH
   · rw [coeff_single] at hg
     exact (Finset.mem_singleton.mp (Finsupp.support_single_subset hg)) ▸ hx_reg
+
 /-- Quotient projection carries $k[C_G(Q)]_{p'}$ into $k[Q C_G(Q)/Q]_{p'}$. -/
 lemma mapDomain_mem_subgroupPRegularSubmodule_quotient (p : ℕ) (Q : Subgroup G) [Q.Normal]
     {z : MonoidAlgebra k G}
@@ -534,6 +566,7 @@ lemma mapDomain_mem_subgroupPRegularSubmodule_quotient (p : ℕ) (Q : Subgroup G
     (Subgroup.mem_map_of_mem (QuotientGroup.mk' Q)
       ((le_sup_right : Subgroup.centralizer (Q : Set G) ≤ Q ⊔ _) (hz.1 g hg)))
     ((hz.2 g hg).map (QuotientGroup.mk' Q)) (z.coeff g)
+
 private lemma coeff_mapDomain_of_mem_centralizerPRegular {p : ℕ} (hp : p.Prime) [Finite G]
     (Q : Subgroup G) [Q.Normal] (hQ : IsPGroup p Q) {z : MonoidAlgebra k G}
     (hz : z ∈ subgroupPRegularSubmodule k p (Subgroup.centralizer (Q : Set G)))
@@ -554,6 +587,7 @@ private lemma coeff_mapDomain_of_mem_centralizerPRegular {p : ℕ} (hp : p.Prime
       (Subtype.ext h : centralizerPRegularEquivQuotient hp Q hQ ⟨g, hz.1 g hg, hz.2 g hg⟩ =
         centralizerPRegularEquivQuotient hp Q hQ x)), fun h ↦ h ▸ rfl⟩
   simp only [hiff]
+
 /-- Quotient projection $k[G] \to k[G/Q]$ is injective on $k[C_G(Q)]_{p'}$. -/
 theorem injOn_mapDomain_subgroupPRegularSubmodule_centralizer {p : ℕ} (hp : p.Prime)
     [Finite G]
@@ -567,6 +601,7 @@ theorem injOn_mapDomain_subgroupPRegularSubmodule_centralizer {p : ℕ} (hp : p.
     exact congrArg (fun u : MonoidAlgebra k (G ⧸ Q) ↦ u.coeff (QuotientGroup.mk' Q g)) h_eq
   · rw [Finsupp.notMem_support_iff.mp fun hs ↦ hg ⟨hz₁.1 g hs, hz₁.2 g hs⟩,
       Finsupp.notMem_support_iff.mp fun hs ↦ hg ⟨hz₂.1 g hs, hz₂.2 g hs⟩]
+
 variable (k) in
 /-- Canonical $k$-linear isomorphism $k[C_G(Q)]_{p'} \simeq_k k[Q C_G(Q)/Q]_{p'}$ induced by
 $\mu : k[G] \to k[G / Q]$ for a normal $p$-subgroup $Q \trianglelefteq G$. -/
@@ -602,11 +637,13 @@ noncomputable def centralizerPRegularQuotientLinearEquiv {p : ℕ} (hp : p.Prime
       have he : QuotientGroup.mk' Q (e.symm ⟨y.1, w.2.1 y.1 y.2, w.2.2 y.1 y.2⟩).1 = y.1 := by
         rw [← centralizerPRegularEquivQuotient_apply_coe hp Q hQ, e.apply_symm_apply]
       rw [he]⟩
+
 @[simp, grind =] lemma centralizerPRegularQuotientLinearEquiv_apply_coe {p : ℕ} (hp : p.Prime)
     [Finite G] (Q : Subgroup G) [Q.Normal] (hQ : IsPGroup p Q)
     (z : subgroupPRegularSubmodule k p (Subgroup.centralizer (Q : Set G))) :
     (centralizerPRegularQuotientLinearEquiv k hp Q hQ z : MonoidAlgebra k (G ⧸ Q)) =
       mapDomain (QuotientGroup.mk' Q) z.1 := rfl
+
 private lemma mapDomain_conj_smul_quotient (Q : Subgroup G) [Q.Normal] (g : G)
     (z : MonoidAlgebra k G) :
     mapDomain (QuotientGroup.mk' Q) (g • z) =
@@ -619,6 +656,7 @@ private lemma mapDomain_conj_smul_quotient (Q : Subgroup G) [Q.Normal] (g : G)
     ((mapDomainAlgHom k k (MulAut.conj (QuotientGroup.mk' Q g)).toMonoidHom).comp
       (mapDomainAlgHom k k (QuotientGroup.mk' Q))) z
   rw [← mapDomainAlgHom_comp, ← mapDomainAlgHom_comp, hcomp]
+
 private lemma mapDomain_subgroupRelativeTraceMap_top [Finite G] (Q : Subgroup G) [Q.Normal]
     [Fintype ((⊤ : Subgroup G) ⧸ Q.subgroupOf ⊤)]
     [Fintype ((⊤ : Subgroup (G ⧸ Q)) ⧸ (⊥ : Subgroup (G ⧸ Q)).subgroupOf ⊤)]
@@ -645,6 +683,7 @@ private lemma mapDomain_subgroupRelativeTraceMap_top [Finite G] (Q : Subgroup G)
     QuotientGroup.out_eq' (eBot u)
   have h_out2 : (Quotient.out u : G ⧸ Q) = eBot u := by nth_rw 2 [← QuotientGroup.out_eq' u]; rfl
   rw [h_out1, h_out2]
+
 variable (k) in
 /-- Under $\mu : k[G] \to k[G / Q]$ for a normal $p$-subgroup $Q \trianglelefteq G$, the relative
 trace image $(k[C_G(Q)]_{p'})_Q^G$ maps onto $(k[Q C_G(Q) / Q]_{p'})_{\bot}^{G / Q}$. -/
@@ -678,6 +717,7 @@ theorem map_submoduleRelativeTrace_centralizerPRegularSubmodule
       mem_submoduleRelativeTrace_iff.mpr ⟨⟨w.1, hw_fix⟩, w.2, rfl⟩, ?_⟩
     change mapDomain (QuotientGroup.mk' Q) _ = _
     rw [mapDomain_subgroupRelativeTraceMap_top Q ⟨w.1, hw_fix⟩]; congr 2; exact Subtype.ext hw_map
+
 /-- Positive $\mathfrak{S}_3$ witness over $\mathbb{F}_2$ at $p = 2, Q = \bot$:
 $((\mathbb{F}_2[C_{\mathfrak{S}_3}(\bot)])_{2'})_\bot^{\mathfrak{S}_3} \neq \bot$. -/
 theorem submoduleRelativeTrace_centralizer_perm_fin_three_ne_bot :
@@ -725,6 +765,7 @@ theorem submoduleRelativeTrace_centralizer_perm_fin_three_ne_bot :
     simp_rw [coeff_conj_smul, w0, coeff_single, Finsupp.single_apply]; decide
   intro hbot; rw [hbot, Submodule.mem_bot] at hz_mem
   rw [hz_mem, coeff_zero, Finsupp.zero_apply] at hz_coeff; exact zero_ne_one hz_coeff
+
 /-- Vanishing $\mathfrak{S}_3$ witness over $\mathbb{F}_2$ at $p = 2$:
 $((\mathbb{F}_2[\mathfrak{S}_3])^{\mathfrak{S}_3})_\bot^{\mathfrak{S}_3} = \bot$. -/
 theorem submoduleRelativeTrace_fixedPoints_perm_fin_three_eq_bot :

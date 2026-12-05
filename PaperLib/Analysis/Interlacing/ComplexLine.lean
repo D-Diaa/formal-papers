@@ -44,12 +44,16 @@ section ComplexLineAndCoords
 
 /-- The real affine line `β + ℝ · γ` in the complex plane `ℂ`. -/
 def complexLine (β γ : ℂ) : Set ℂ := {z : ℂ | ∃ t : ℝ, z = β + (t : ℂ) * γ}
+
 lemma complexLine_def (β γ : ℂ) :
     complexLine β γ = {z : ℂ | ∃ t : ℝ, z = β + (t : ℂ) * γ} := rfl
+
 @[simp, grind =] lemma mem_complexLine_iff {β γ z : ℂ} :
     z ∈ complexLine β γ ↔ ∃ t : ℝ, z = β + (t : ℂ) * γ := Iff.rfl
+
 /-- The basepoint `β` belongs to `complexLine β γ`. -/
 lemma self_mem_complexLine (β γ : ℂ) : β ∈ complexLine β γ := ⟨0, by simp⟩
+
 /-- Every point of the form `β + t * γ` (`t : ℝ`) belongs to `complexLine β γ`. -/
 lemma add_real_mul_mem_complexLine (β γ : ℂ) (t : ℝ) :
     β + (t : ℂ) * γ ∈ complexLine β γ := ⟨t, rfl⟩
@@ -64,20 +68,24 @@ theorem mem_complexLine_iff_im_div_eq_zero {β γ z : ℂ} (hγ : γ ≠ 0) :
   · have hdiv : (z - β) / γ = (((z - β) / γ).re : ℂ) := by apply Complex.ext <;> simp [him]
     have hsub : z - β = (((z - β) / γ).re : ℂ) * γ := by rw [← hdiv, div_mul_cancel₀ _ hγ]
     linear_combination hsub
+
 /-- Membership on the vertical critical line `-1/2 + ℝ · i` is equivalent to `z.re = -1 / 2`. -/
 theorem mem_complexLine_neg_half_I_iff {z : ℂ} :
     z ∈ complexLine (-1 / 2) Complex.I ↔ z.re = -1 / 2 := by
   rw [mem_complexLine_iff]
   exact ⟨fun ⟨t, ht⟩ ↦ by subst ht; simp, fun hre ↦ ⟨z.im, by apply Complex.ext <;> simp [hre]⟩⟩
+
 @[simp] lemma complexLine_neg_dir (β γ : ℂ) :
     complexLine β (-γ) = complexLine β γ := by
   ext z; simp only [mem_complexLine_iff]
   exact ⟨fun ⟨t, ht⟩ ↦ ⟨-t, by simpa using ht⟩, fun ⟨t, ht⟩ ↦ ⟨-t, by simpa using ht⟩⟩
+
 @[simp] lemma complexLine_shift (β γ : ℂ) (r : ℝ) :
     complexLine (β + (r : ℂ) * γ) γ = complexLine β γ := by
   ext z; simp only [mem_complexLine_iff]
   exact ⟨fun ⟨t, ht⟩ ↦ ⟨r + t, by push_cast; linear_combination ht⟩,
     fun ⟨t, ht⟩ ↦ ⟨t - r, by push_cast; linear_combination ht⟩⟩
+
 /-- Scaling the direction vector by a nonzero real scalar leaves `complexLine β γ` unchanged. -/
 lemma complexLine_smul_dir (β γ : ℂ) {c : ℝ} (hc : c ≠ 0) :
     complexLine β ((c : ℂ) * γ) = complexLine β γ := by
@@ -85,69 +93,88 @@ lemma complexLine_smul_dir (β γ : ℂ) {c : ℝ} (hc : c ≠ 0) :
   refine ⟨fun ⟨t, ht⟩ ↦ ⟨t * c, by push_cast; linear_combination ht⟩, fun ⟨t, ht⟩ ↦ ⟨t / c, ?_⟩⟩
   have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc
   rw [ht, Complex.ofReal_div, ← mul_assoc, div_mul_cancel₀ _ hc']
+
 lemma mem_complexLine_zero_one_iff {z : ℂ} :
     z ∈ complexLine 0 1 ↔ z.im = 0 := by
   simpa using mem_complexLine_iff_im_div_eq_zero (β := 0) (γ := 1) (z := z) one_ne_zero
 
 /-- The real affine coordinate `Re((z - β) / γ)` of `z : ℂ` along `β + ℝ · γ`. -/
 noncomputable def lineCoord (β γ z : ℂ) : ℝ := ((z - β) / γ).re
+
 lemma lineCoord_def (β γ z : ℂ) : lineCoord β γ z = ((z - β) / γ).re := rfl
+
 @[simp] lemma lineCoord_self (β γ : ℂ) : lineCoord β γ β = 0 := by simp [lineCoord]
+
 /-- For `γ ≠ 0`, `lineCoord β γ` recovers the real parameter `t` of `β + t * γ`. -/
 @[simp, grind =] lemma lineCoord_add_real_mul {β γ : ℂ} (hγ : γ ≠ 0) (t : ℝ) :
     lineCoord β γ (β + (t : ℂ) * γ) = t := by
   rw [lineCoord, add_sub_cancel_left, mul_div_cancel_right₀ _ hγ, Complex.ofReal_re]
+
 /-- Every point `z ∈ complexLine β γ` equals `β + lineCoord β γ z * γ`. -/
 theorem eq_add_lineCoord_mul_of_mem_complexLine {β γ z : ℂ} (hz : z ∈ complexLine β γ) :
     z = β + (lineCoord β γ z : ℂ) * γ := by
   rcases hz with ⟨t, rfl⟩; by_cases hγ : γ = 0 <;> simp [hγ]
+
 @[simp] lemma lineCoord_neg_dir (β γ z : ℂ) :
     lineCoord β (-γ) z = -lineCoord β γ z := by simp [lineCoord, div_neg]
+
 /-- Shifting the basepoint by `r * γ` (`γ ≠ 0`) subtracts `r` from `lineCoord`. -/
 lemma lineCoord_shift {β γ : ℂ} (hγ : γ ≠ 0) (r : ℝ) (z : ℂ) :
     lineCoord (β + (r : ℂ) * γ) γ z = lineCoord β γ z - r := by
   have hdiv : (z - (β + (r : ℂ) * γ)) / γ = (z - β) / γ - (r : ℂ) := by
     rw [sub_add_eq_sub_sub, sub_div, mul_div_cancel_right₀ _ hγ]
   rw [lineCoord, lineCoord, hdiv, Complex.sub_re, Complex.ofReal_re]
+
 /-- Scaling the direction `γ` by `c : ℝ` scales `lineCoord` by `c⁻¹`. -/
 lemma lineCoord_smul_dir (β γ : ℂ) (c : ℝ) (z : ℂ) :
     lineCoord β ((c : ℂ) * γ) z = c⁻¹ * lineCoord β γ z := by
   have hdiv : (z - β) / ((c : ℂ) * γ) = ((c⁻¹ : ℝ) : ℂ) * ((z - β) / γ) := by
     rw [Complex.ofReal_inv, div_mul_eq_div_div_swap, div_eq_inv_mul]
   rw [lineCoord, lineCoord, hdiv, Complex.re_ofReal_mul]
+
 @[simp] lemma lineCoord_zero_one (z : ℂ) : lineCoord 0 1 z = z.re := by simp [lineCoord]
 
 /-- The real line coordinates of the complex roots of `f` (counted with multiplicity) sorted in
 nondecreasing order. -/
 noncomputable def sortedLineCoords (β γ : ℂ) (f : ℂ[X]) : List ℝ :=
   (f.roots.map (lineCoord β γ)).sort (· ≤ ·)
+
 lemma sortedLineCoords_def (β γ : ℂ) (f : ℂ[X]) :
     f.sortedLineCoords β γ = (f.roots.map (lineCoord β γ)).sort (· ≤ ·) := rfl
+
 @[simp] lemma sortedLineCoords_zero (β γ : ℂ) : (0 : ℂ[X]).sortedLineCoords β γ = [] := by
   simp [sortedLineCoords]
+
 @[simp] lemma sortedLineCoords_C (β γ c : ℂ) : (C c).sortedLineCoords β γ = [] := by
   simp [sortedLineCoords]
+
 @[simp] lemma sortedLineCoords_C_mul {c : ℂ} (hc : c ≠ 0) (β γ : ℂ) (f : ℂ[X]) :
     (C c * f).sortedLineCoords β γ = f.sortedLineCoords β γ := by
   simp [sortedLineCoords, roots_C_mul f hc]
+
 @[simp, grind =] lemma length_sortedLineCoords (β γ : ℂ) (f : ℂ[X]) :
     (f.sortedLineCoords β γ).length = f.roots.card := by simp [sortedLineCoords]
+
 /-- Every nonzero complex polynomial `f` has `sortedLineCoords` of length `f.natDegree`. -/
 theorem length_sortedLineCoords_eq_natDegree {β γ : ℂ} {f : ℂ[X]} (hf : f ≠ 0) :
     (f.sortedLineCoords β γ).length = f.natDegree := by
   rw [length_sortedLineCoords]
   exact ((degree_eq_iff_natDegree_eq hf).mp ((IsAlgClosed.splits f).degree_eq_card_roots hf)).symm
+
 /-- Coercing `sortedLineCoords` back to `Multiset ℝ` recovers `f.roots.map (lineCoord β γ)`. -/
 lemma coe_sortedLineCoords (β γ : ℂ) (f : ℂ[X]) :
     ((f.sortedLineCoords β γ : List ℝ) : Multiset ℝ) = f.roots.map (lineCoord β γ) :=
   Multiset.sort_eq _ (· ≤ ·)
+
 @[simp, grind =] lemma mem_sortedLineCoords {β γ : ℂ} {f : ℂ[X]} {t : ℝ} :
     t ∈ f.sortedLineCoords β γ ↔ t ∈ f.roots.map (lineCoord β γ) :=
   Multiset.mem_sort _
+
 /-- The list `sortedLineCoords` is pairwise nondecreasing (`· ≤ ·`). -/
 lemma pairwise_le_sortedLineCoords (β γ : ℂ) (f : ℂ[X]) :
     (f.sortedLineCoords β γ).Pairwise (· ≤ ·) :=
   Multiset.pairwise_sort _ (· ≤ ·)
+
 /-- Indexing `sortedLineCoords` is monotone. -/
 lemma sortedLineCoords_monotone {β γ : ℂ} {f : ℂ[X]} {i j : ℕ}
     (hi : i < (f.sortedLineCoords β γ).length) (hj : j < (f.sortedLineCoords β γ).length)
@@ -159,12 +186,14 @@ lemma sortedLineCoords_monotone {β γ : ℂ} {f : ℂ[X]} {i j : ℕ}
 private lemma eq_of_perm_of_pairwise_le {l₁ l₂ : List ℝ} (hp : l₁.Perm l₂)
     (h₁ : l₁.Pairwise (· ≤ ·)) (h₂ : l₂.Pairwise (· ≤ ·)) : l₁ = l₂ :=
   hp.eq_of_pairwise (fun _ _ _ _ ↦ le_antisymm) h₁ h₂
+
 private lemma sort_le_map_of_monotone (M : Multiset ℝ) {φ : ℝ → ℝ} (hφ : Monotone φ) :
     (M.map φ).sort (· ≤ ·) = (M.sort (· ≤ ·)).map φ :=
   eq_of_perm_of_pairwise_le
     (by rw [← Multiset.coe_eq_coe, Multiset.sort_eq, ← Multiset.map_coe, Multiset.sort_eq])
     (Multiset.pairwise_sort _ (· ≤ ·))
     ((Multiset.pairwise_sort M (· ≤ ·)).map φ fun _ _ h ↦ hφ h)
+
 private lemma sort_ge_eq_reverse_sort_le (M : Multiset ℝ) :
     M.sort (· ≥ ·) = (M.sort (· ≤ ·)).reverse := by
   have hp : (M.sort (· ≥ ·)).Perm (M.sort (· ≤ ·)).reverse := by
@@ -172,6 +201,7 @@ private lemma sort_ge_eq_reverse_sort_le (M : Multiset ℝ) :
   refine hp.eq_of_pairwise (fun _ _ _ _ h1 h2 ↦ le_antisymm h2 h1)
     (Multiset.pairwise_sort M (· ≥ ·)) ?_
   exact List.pairwise_reverse.mpr ((Multiset.pairwise_sort M (· ≤ ·)).imp fun h ↦ h)
+
 private lemma sort_le_map_neg (M : Multiset ℝ) :
     (M.map (- ·)).sort (· ≤ ·) = (M.sort (· ≤ ·)).reverse.map (- ·) :=
   eq_of_perm_of_pairwise_le
@@ -180,9 +210,11 @@ private lemma sort_le_map_neg (M : Multiset ℝ) :
     (Multiset.pairwise_sort _ (· ≤ ·))
     ((List.pairwise_reverse.mpr ((Multiset.pairwise_sort M (· ≤ ·)).imp fun h ↦ h)).map (- ·)
       fun _ _ h ↦ neg_le_neg h)
+
 private lemma getElem_reverse_of_eq (l : List ℝ) {n i k : ℕ} (hl : l.length = n)
     (hk : n - 1 - i = k) (hi : i < l.reverse.length) (hk' : k < l.length) :
     l.reverse[i] = l[k] := by simp [List.getElem_reverse, hl, hk]
+
 private lemma roots_eq_map_of_strictMono_isRoot {β γ : ℂ} {f : ℂ[X]} {d : ℕ} {u : Fin d → ℝ}
     (hγ : γ ≠ 0) (hf : f ≠ 0) (hd : f.natDegree = d) (hu : StrictMono u)
     (hroot : ∀ i : Fin d, f.IsRoot (β + (u i : ℂ) * γ)) :
@@ -236,6 +268,7 @@ def IsLineInterlacedBy (β γ : ℂ) (f g : ℂ[X]) : Prop :=
     (∀ z ∈ g.roots, z ∈ complexLine β γ) ∧
     ∀ (i : ℕ) (hi : i + 1 < t.length) (hgi : i < s.length),
       t[i] ≤ s[i] ∧ s[i] ≤ t[i + 1]
+
 lemma isLineInterlacedBy_def (β γ : ℂ) (f g : ℂ[X]) :
     IsLineInterlacedBy β γ f g =
       (γ ≠ 0 ∧ f ≠ 0 ∧ g ≠ 0 ∧ f.natDegree = g.natDegree + 1 ∧
@@ -245,6 +278,7 @@ lemma isLineInterlacedBy_def (β γ : ℂ) (f g : ℂ[X]) :
           (hgi : i < (g.sortedLineCoords β γ).length),
           (f.sortedLineCoords β γ)[i] ≤ (g.sortedLineCoords β γ)[i] ∧
             (g.sortedLineCoords β γ)[i] ≤ (f.sortedLineCoords β γ)[i + 1]) := rfl
+
 @[simp, grind =] lemma isLineInterlacedBy_iff (β γ : ℂ) (f g : ℂ[X]) :
     IsLineInterlacedBy β γ f g ↔
       γ ≠ 0 ∧ f ≠ 0 ∧ g ≠ 0 ∧ f.natDegree = g.natDegree + 1 ∧
@@ -271,6 +305,7 @@ theorem isLineInterlacedBy_of_strictMono {β γ : ℂ} {f g : ℂ[X]}
   refine ⟨hγ, hf, hg, hdeg, hf_line, hg_line, fun i hi hgi ↦ ?_⟩
   have hi_deg : i < g.natDegree := by simpa [hs_eq] using hgi
   simpa [ht_eq, hs_eq] using hinter i hi_deg
+
 /-- Reversing the direction vector `γ ↦ -γ` preserves `IsLineInterlacedBy`. -/
 theorem isLineInterlacedBy_neg_dir {β γ : ℂ} {f g : ℂ[X]} :
     IsLineInterlacedBy β (-γ) f g ↔ IsLineInterlacedBy β γ f g := by
@@ -300,6 +335,7 @@ theorem isLineInterlacedBy_neg_dir {β γ : ℂ} {f g : ℂ[X]} :
     getElem_reverse_of_eq _ htf (k := k) (by omega)
       (by rw [List.length_reverse]; omega) (by omega)]
   exact ⟨neg_le_neg h2, neg_le_neg h1⟩
+
 /-- Criterion for `IsLineInterlacedBy` from strictly decreasing root-coordinate parameterizations
 `t : Fin (g.natDegree + 1) → ℝ` and `s : Fin g.natDegree → ℝ`. -/
 theorem isLineInterlacedBy_of_strictAnti {β γ : ℂ} {f g : ℂ[X]}
@@ -317,6 +353,7 @@ theorem isLineInterlacedBy_of_strictAnti {β γ : ℂ} {f g : ℂ[X]}
     (fun i ↦ by simpa using hf_root i) (fun j ↦ by simpa using hg_root j) fun i hi ↦ ?_
   obtain ⟨h1, h2⟩ := hinter i hi
   exact ⟨neg_le_neg h2, neg_le_neg h1⟩
+
 /-- Shifting the basepoint along the line `β ↦ β + r * γ` (`r : ℝ`) preserves
 `IsLineInterlacedBy`. -/
 theorem isLineInterlacedBy_shift {β γ : ℂ} {r : ℝ} {f g : ℂ[X]} :
@@ -340,6 +377,7 @@ theorem isLineInterlacedBy_shift {β γ : ℂ} {r : ℝ} {f g : ℂ[X]} :
   obtain ⟨h1, h2⟩ := hinter i hi hgi
   simp only [hcoords f, hcoords g, List.getElem_map]
   exact ⟨sub_le_sub_right h1 r₀, sub_le_sub_right h2 r₀⟩
+
 private lemma isLineInterlacedBy_smul_dir_of_pos {β γ : ℂ} {c : ℝ} (hc : 0 < c) {f g : ℂ[X]} :
     IsLineInterlacedBy β ((c : ℂ) * γ) f g ↔ IsLineInterlacedBy β γ f g := by
   suffices aux : ∀ {δ : ℂ} {a : ℝ}, 0 < a →
@@ -364,6 +402,7 @@ private lemma isLineInterlacedBy_smul_dir_of_pos {β γ : ℂ} {c : ℝ} (hc : 0
   obtain ⟨h1, h2⟩ := hinter i hi hgi
   simp only [hcoords f, hcoords g, List.getElem_map]
   exact ⟨mul_le_mul_of_nonneg_left h1 ha_inv, mul_le_mul_of_nonneg_left h2 ha_inv⟩
+
 /-- Scaling the direction vector `γ` by any nonzero real scalar `c` preserves
 `IsLineInterlacedBy`. -/
 theorem isLineInterlacedBy_smul_dir {β γ : ℂ} {c : ℝ} (hc : c ≠ 0) {f g : ℂ[X]} :
@@ -373,6 +412,7 @@ theorem isLineInterlacedBy_smul_dir {β γ : ℂ} {c : ℝ} (hc : c ≠ 0) {f g 
     rw [hrew, isLineInterlacedBy_smul_dir_of_pos (neg_pos.mpr hc_neg), isLineInterlacedBy_neg_dir]
   · exact (hc rfl).elim
   · exact isLineInterlacedBy_smul_dir_of_pos hc_pos
+
 /-- Scaling `f` and `g` by nonzero complex constants preserves `IsLineInterlacedBy`. -/
 theorem isLineInterlacedBy_C_mul_iff {β γ c₁ c₂ : ℂ} (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0)
     (f g : ℂ[X]) :
@@ -388,14 +428,17 @@ and `f (d + 1)` is interlaced along `complexLine β γ` by `f d`. -/
 def IsLineInterlacingSeq (β γ : ℂ) (f : ℕ → ℂ[X]) : Prop :=
   (∀ d, 1 ≤ d → (f d).natDegree = d ∧ ∀ z ∈ (f d).roots, z ∈ complexLine β γ) ∧
     ∀ d, 1 ≤ d → IsLineInterlacedBy β γ (f (d + 1)) (f d)
+
 lemma isLineInterlacingSeq_def (β γ : ℂ) (f : ℕ → ℂ[X]) :
     IsLineInterlacingSeq β γ f =
       ((∀ d, 1 ≤ d → (f d).natDegree = d ∧ ∀ z ∈ (f d).roots, z ∈ complexLine β γ) ∧
         ∀ d, 1 ≤ d → IsLineInterlacedBy β γ (f (d + 1)) (f d)) := rfl
+
 @[simp, grind =] lemma isLineInterlacingSeq_iff (β γ : ℂ) (f : ℕ → ℂ[X]) :
     IsLineInterlacingSeq β γ f ↔
       (∀ d, 1 ≤ d → (f d).natDegree = d ∧ ∀ z ∈ (f d).roots, z ∈ complexLine β γ) ∧
         ∀ d, 1 ≤ d → IsLineInterlacedBy β γ (f (d + 1)) (f d) := Iff.rfl
+
 /-- Constructs `IsLineInterlacingSeq` from `(f 1).natDegree = 1` and consecutive pairwise line
 interlacing `IsLineInterlacedBy β γ (f (d + 1)) (f d)` for all `d ≥ 1`. -/
 lemma isLineInterlacingSeq_of_succ {β γ : ℂ} {f : ℕ → ℂ[X]}
@@ -406,14 +449,17 @@ lemma isLineInterlacingSeq_of_succ {β γ : ℂ} {f : ℕ → ℂ[X]}
   induction d, hd using Nat.le_induction with
   | base => exact hf1
   | succ k hk ih => rw [(hinter k hk).2.2.2.1, ih]
+
 /-- Reversing the direction vector `γ ↦ -γ` preserves `IsLineInterlacingSeq`. -/
 theorem isLineInterlacingSeq_neg_dir {β γ : ℂ} {f : ℕ → ℂ[X]} :
     IsLineInterlacingSeq β (-γ) f ↔ IsLineInterlacingSeq β γ f := by
   simp only [isLineInterlacingSeq_iff, complexLine_neg_dir, isLineInterlacedBy_neg_dir]
+
 /-- Shifting the basepoint along the line `β ↦ β + r * γ` preserves `IsLineInterlacingSeq`. -/
 theorem isLineInterlacingSeq_shift {β γ : ℂ} {r : ℝ} {f : ℕ → ℂ[X]} :
     IsLineInterlacingSeq (β + (r : ℂ) * γ) γ f ↔ IsLineInterlacingSeq β γ f := by
   simp only [isLineInterlacingSeq_iff, complexLine_shift, isLineInterlacedBy_shift]
+
 /-- Scaling `γ` by any nonzero real scalar preserves `IsLineInterlacingSeq`. -/
 theorem isLineInterlacingSeq_smul_dir {β γ : ℂ} {c : ℝ} (hc : c ≠ 0) {f : ℕ → ℂ[X]} :
     IsLineInterlacingSeq β ((c : ℂ) * γ) f ↔ IsLineInterlacingSeq β γ f := by
@@ -433,6 +479,7 @@ private lemma sortedRootsDesc_eq_reverse_sortedLineCoords_zero_one {p : ℝ[X]}
   have hcoord : (p.map Complex.ofRealHom).roots.map (lineCoord 0 1) = p.roots := by
     rw [hroots, Multiset.map_map]; simp
   rw [sortedRootsDesc_def, sortedLineCoords_def, hcoord, sort_ge_eq_reverse_sort_le]
+
 private lemma splits_of_roots_map_mem_complexLine_zero_one {p : ℝ[X]}
     (hmem : ∀ z ∈ (p.map Complex.ofRealHom).roots, z ∈ complexLine 0 1) :
     p.Splits := by
@@ -453,6 +500,7 @@ private lemma splits_of_roots_map_mem_complexLine_zero_one {p : ℝ[X]}
   have hcard := (IsAlgClosed.splits (p.map Complex.ofRealHom)).natDegree_eq_card_roots
   rw [natDegree_map Complex.ofRealHom, hsub, Multiset.card_map] at hcard
   exact hcard.symm
+
 /-- Along the real axis `complexLine 0 1 = ℝ`, complex-line interlacing of mapped splitting real
 polynomials `p` and `q` with `p.natDegree = q.natDegree + 1` is equivalent to
 `q.HasInterlacingRoots p`. -/
@@ -508,6 +556,7 @@ theorem isLineInterlacedBy_zero_one_map_iff_hasInterlacingRoots {p q : ℝ[X]}
     rw [getElem_reverse_of_eq _ hs_len (k := k) (by omega) hi_s hgk,
       getElem_reverse_of_eq _ ht_len (k := k + 1) (by omega) hi_t hk] at hle2
     exact ⟨hle1, hle2⟩
+
 /-- For real polynomials `p, q` with positive leading coefficients and
 `p.natDegree = q.natDegree + 1`, complex-line interlacing along `complexLine 0 1` of their
 complexifications is equivalent to `q.BrandenInterlaces p` (including real-rootedness of both `p`
@@ -531,6 +580,7 @@ theorem isLineInterlacedBy_zero_one_map_iff_brandenInterlaces {p q : ℝ[X]}
     · exact (hp0 rfl).elim
     · exact (isLineInterlacedBy_zero_one_map_iff_hasInterlacingRoots
         hp0 hq0 hp_rr.splits hq_rr.splits hdeg).mpr hqp
+
 private lemma comp_C_add_C_mul_X_inv {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X]) :
     (f.comp (C β + C γ * X)).comp (C (-β / γ) + C γ⁻¹ * X) = f := by
   rw [comp_assoc]
@@ -539,20 +589,25 @@ private lemma comp_C_add_C_mul_X_inv {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X])
     rw [mul_add, ← C_mul, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hγ, C_1, one_mul,
       mul_div_cancel₀ (-β) hγ, ← add_assoc, ← C_add, add_neg_cancel, C_0, zero_add]
   rw [hlin, comp_X]
+
 private lemma comp_C_add_C_mul_X_eq_zero_iff {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X]) :
     f.comp (C β + C γ * X) = 0 ↔ f = 0 :=
   ⟨fun h ↦ by rw [← comp_C_add_C_mul_X_inv hγ f, h, zero_comp], fun h ↦ by simp [h]⟩
+
 private lemma natDegree_comp_C_add_C_mul_X {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X]) :
     (f.comp (C β + C γ * X)).natDegree = f.natDegree := by
   rw [natDegree_comp, add_comm (C β), natDegree_add_C, natDegree_C_mul_X _ hγ, mul_one]
+
 private lemma roots_comp_C_add_C_mul_X {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X]) :
     (f.comp (C β + C γ * X)).roots = f.roots.map fun z ↦ (z - β) / γ := by
   rw [add_comm (C β), roots_comp_C_mul_X_add_C f γ β hγ.isUnit]
   apply Multiset.map_congr rfl; intro z _; simp [div_eq_inv_mul]
+
 private lemma sortedLineCoords_zero_one_comp {β γ : ℂ} (hγ : γ ≠ 0) (f : ℂ[X]) :
     (f.comp (C β + C γ * X)).sortedLineCoords 0 1 = f.sortedLineCoords β γ := by
   rw [sortedLineCoords_def, sortedLineCoords_def, roots_comp_C_add_C_mul_X hγ, Multiset.map_map]
   congr 1; apply Multiset.map_congr rfl; intro z _; simp [lineCoord]
+
 /-- Pulling `f` and `g` back along `z ↦ β + γ * z` (`γ ≠ 0`) identifies complex-line interlacing
 along `complexLine β γ` with real-axis interlacing along `complexLine 0 1`. -/
 theorem isLineInterlacedBy_comp_iff {β γ : ℂ} (hγ : γ ≠ 0) (f g : ℂ[X]) :
@@ -569,6 +624,7 @@ theorem isLineInterlacedBy_comp_iff {β γ : ℂ} (hγ : γ ≠ 0) (f g : ℂ[X]
   simp only [isLineInterlacedBy_iff, hf0, hg0, natDegree_comp_C_add_C_mul_X hγ,
     sortedLineCoords_zero_one_comp hγ, hmem_iff]
   exact ⟨fun ⟨_, hf, hg, h⟩ ↦ ⟨hγ, hf, hg, h⟩, fun ⟨_, hf, hg, h⟩ ↦ ⟨one_ne_zero, hf, hg, h⟩⟩
+
 /-- General affine pullback bridge to `HasInterlacingRoots`: if `p, q : ℝ[X]` are nonzero splitting
 polynomials with `p.natDegree = q.natDegree + 1` and `f.comp (C β + C γ * X) = C c₁ * p` and
 `g.comp (C β + C γ * X) = C c₂ * q` over `ℂ` (`γ ≠ 0`, `c₁ ≠ 0`, `c₂ ≠ 0`), then
@@ -581,6 +637,7 @@ theorem isLineInterlacedBy_iff_hasInterlacingRoots_of_comp_eq {β γ c₁ c₂ :
     IsLineInterlacedBy β γ f g ↔ q.HasInterlacingRoots p := by
   rw [← isLineInterlacedBy_comp_iff hγ, hf_comp, hg_comp, isLineInterlacedBy_C_mul_iff hc₁ hc₂,
     isLineInterlacedBy_zero_one_map_iff_hasInterlacingRoots hp0 hq0 hps hqs hdeg]
+
 /-- General affine pullback bridge to `BrandenInterlaces`: if `p, q : ℝ[X]` have positive leading
 coefficients and `p.natDegree = q.natDegree + 1`, and `f, g : ℂ[X]` pull back along
 `C β + C γ * X` (`γ ≠ 0`) to nonzero scalar multiples of `p` and `q`, then
@@ -604,26 +661,32 @@ private lemma natDegree_criticalLine_quad :
   have hd : ((X + C (1 / 2 : ℂ)) ^ 2 : ℂ[X]).natDegree = 2 := by
     rw [(monic_X_add_C (1 / 2 : ℂ)).natDegree_pow, natDegree_X_add_C]
   rw [natDegree_add_eq_left_of_natDegree_lt (by rw [hd, natDegree_C]; omega), hd]
+
 private lemma ne_zero_criticalLine_quad :
     (((X + C (1 / 2 : ℂ)) ^ 2 + C (1 / 4 : ℂ)) : ℂ[X]) ≠ 0 := by
   intro h0; have := natDegree_criticalLine_quad; rw [h0, natDegree_zero] at this; omega
+
 private lemma isRoot_criticalLine_quad {u : ℝ} (hu : u = -1 / 2 ∨ u = 1 / 2) :
     (((X + C (1 / 2 : ℂ)) ^ 2 + C (1 / 4 : ℂ)) : ℂ[X]).IsRoot
       (-1 / 2 + (u : ℂ) * Complex.I) := by
   rw [IsRoot.def, eval_add, eval_pow, eval_add, eval_X, eval_C, eval_C]
   rcases hu with rfl | rfl <;> (push_cast; ring_nf; rw [Complex.I_sq]; ring)
+
 private noncomputable def criticalLinePair {n : ℕ} (i : Fin n) : ℝ :=
   if i.val = 0 then -1 / 2 else 1 / 2
+
 private lemma strictMono_criticalLinePair {n : ℕ} (hn : n = 2) :
     StrictMono (criticalLinePair (n := n)) := fun i j hij ↦ by
   have hi : i.val = 0 := by omega
   have hj : j.val ≠ 0 := by omega
   simp only [criticalLinePair, hi, hj, ↓reduceIte]; norm_num
+
 private lemma isRoot_criticalLinePair {n : ℕ} (i : Fin n) :
     (((X + C (1 / 2 : ℂ)) ^ 2 + C (1 / 4 : ℂ)) : ℂ[X]).IsRoot
       (-1 / 2 + (criticalLinePair i : ℂ) * Complex.I) := by
   apply isRoot_criticalLine_quad; dsimp only [criticalLinePair]
   split_ifs <;> [exact Or.inl rfl; exact Or.inr rfl]
+
 /-- Positive critical-line witness: `(X + 1/2)^2 + 1/4` (roots `-1/2 ± i/2`) is interlaced along
 `complexLine (-1 / 2) Complex.I` by `X + 1/2` (root `-1/2`). -/
 theorem isLineInterlacedBy_criticalLine_quad_linear :
@@ -640,6 +703,7 @@ theorem isLineInterlacedBy_criticalLine_quad_linear :
     fun i hi ↦ by
       have hi0 : i = 0 := by omega
       subst hi0; simp only [criticalLinePair, ↓reduceIte, Nat.reduceAdd, one_ne_zero]; norm_num
+
 /-- Negative critical-line witness: `(X + 1/2)^2 + 1/4` (roots `-1/2 ± i/2`) is not interlaced
 along `complexLine (-1 / 2) Complex.I` by `X + 1/2 - i` (root `-1/2 + i`). -/
 theorem not_isLineInterlacedBy_criticalLine_quad_shiftedLinear :

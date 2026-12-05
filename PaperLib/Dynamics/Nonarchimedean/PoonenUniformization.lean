@@ -987,6 +987,7 @@ theorem padicThreeNonlinearTateMap_eval_two :
     tateEvalMap_apply_of_norm_le_one _ h3_le 0]
   simp only [padicThreeNonlinearTateMap, map_add, map_mul, map_pow, tateEvalAt_tateX,
     tateEvalAt_algebraMap]; norm_num
+
 /-- **Sharpness witness at $p = 2$.** Exponent $c = 1$ fails $c > 1 / (2 - 1) = 1$, whereas a
 single $2$-fold boost gives $\min(2 \cdot 1, 1 + 1) = 2 > 1 / (2 - 1)$. -/
 theorem sharpness_prime_two_exponent_one :

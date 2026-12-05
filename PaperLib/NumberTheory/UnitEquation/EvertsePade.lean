@@ -52,12 +52,15 @@ open Finset Polynomial
 private lemma finset_sum_coeff {R ι : Type*} [Semiring R] (s : Finset ι) (f : ι → Polynomial R)
     (n : ℕ) : (∑ i ∈ s, f i).coeff n = ∑ i ∈ s, (f i).coeff n :=
   map_sum (Polynomial.lcoeff R n) f s
+
 private lemma eval_finset_sum {R ι : Type*} [CommSemiring R] (s : Finset ι) (f : ι → Polynomial R)
     (x : R) : (∑ i ∈ s, f i).eval x = ∑ i ∈ s, (f i).eval x :=
   map_sum (Polynomial.evalRingHom x) f s
+
 private lemma aeval_map_intCast {R : Type*} [CommRing R] [Algebra ℚ R] (f : Polynomial ℤ) (z : R) :
     Polynomial.aeval z (f.map (Int.castRingHom ℚ)) = Polynomial.aeval z f := by
   simp only [Polynomial.aeval_def, Polynomial.eval₂_map]; congr 1; exact RingHom.ext_int _ _
+
 private lemma sum_range_eq_min {M : Type*} [AddCommMonoid M] {a b : ℕ} (f : ℕ → M)
     (h : ∀ k, min a b < k → k ≤ a → f k = 0) :
     ∑ k ∈ range (a + 1), f k = ∑ k ∈ range (min a b + 1), f k :=
@@ -66,15 +69,18 @@ private lemma sum_range_eq_min {M : Type*} [AddCommMonoid M] {a b : ℕ} (f : �
     (fun k hk ↦ h k (by have := Finset.mem_sdiff.mp hk; simp only [mem_range] at this; omega)
       (by have := Finset.mem_range.mp (Finset.mem_sdiff.mp hk).1; omega))
     (fun _ _ ↦ rfl)).symm
+
 private lemma sum_range_eq_of_zero {M : Type*} [AddCommMonoid M] {a b : ℕ} (f : ℕ → M)
     (ha : ∀ k, b < k → k ≤ a → f k = 0) (hb : ∀ k, a < k → k ≤ b → f k = 0) :
     ∑ k ∈ range (a + 1), f k = ∑ k ∈ range (b + 1), f k := by
   rw [sum_range_eq_min (a := a) (b := b) f fun k h1 h2 ↦ ha k (by omega) h2,
     sum_range_eq_min (a := b) (b := a) f fun k h1 h2 ↦ hb k (by omega) h2, min_comm]
+
 private lemma padicNorm_pow {p : ℕ} [Fact p.Prime] (q : ℚ) :
     ∀ n : ℕ, padicNorm p (q ^ n) = padicNorm p q ^ n
   | 0 => by simp
   | n + 1 => by rw [pow_succ, pow_succ, padicNorm.mul, padicNorm_pow q n]
+
 private lemma padicNorm_prod_le_one {p : ℕ} [Fact p.Prime] {ι : Type*} (s : Finset ι) (f : ι → ℚ)
     (hf : ∀ i ∈ s, padicNorm p (f i) ≤ 1) : padicNorm p (∏ i ∈ s, f i) ≤ 1 := by
   classical
@@ -111,6 +117,7 @@ def ratChoose (α : ℚ) : ℕ → ℚ
   | n + 1 => ratChoose α n * (α - n) / (n + 1)
 
 @[simp] lemma ratChoose_zero (α : ℚ) : ratChoose α 0 = 1 := rfl
+
 /-- Successor recurrence `ratChoose α (n + 1) = ratChoose α n * (α - n) / (n + 1)`. -/
 lemma ratChoose_succ (α : ℚ) (n : ℕ) :
     ratChoose α (n + 1) = ratChoose α n * (α - n) / (n + 1) := rfl
@@ -661,43 +668,54 @@ noncomputable def padeP (r : ℕ) : Polynomial ℤ :=
   ∑ k ∈ range (r + 1), Polynomial.C ((-1 : ℤ) ^ k * ((9 : ℤ) ^ (r - k) *
     (exists_int_ratChoose_div_three (3 * r + 1) k).choose) * (Nat.choose (2 * r - k) r : ℤ)) *
     Polynomial.X ^ k
+
 /-- Definitional equality for `padeP`. -/
 lemma padeP_def (r : ℕ) : padeP r =
     ∑ k ∈ range (r + 1), Polynomial.C ((-1 : ℤ) ^ k * ((9 : ℤ) ^ (r - k) *
       (exists_int_ratChoose_div_three (3 * r + 1) k).choose) * (Nat.choose (2 * r - k) r : ℤ)) *
       Polynomial.X ^ k := rfl
+
 /-- Integer Padé denominator `Q_r ∈ ℤ[X]` of degree `≤ r` for `(1 - z)^{1/3}`. -/
 noncomputable def padeQ (r : ℕ) : Polynomial ℤ :=
   ∑ k ∈ range (r + 1), Polynomial.C ((-1 : ℤ) ^ k * ((9 : ℤ) ^ (r - k) *
     (exists_int_ratChoose_div_three (3 * r + -1) k).choose) * (Nat.choose (2 * r - k) r : ℤ)) *
     Polynomial.X ^ k
+
 /-- Definitional equality for `padeQ`. -/
 lemma padeQ_def (r : ℕ) : padeQ r =
     ∑ k ∈ range (r + 1), Polynomial.C ((-1 : ℤ) ^ k * ((9 : ℤ) ^ (r - k) *
       (exists_int_ratChoose_div_three (3 * r + -1) k).choose) * (Nat.choose (2 * r - k) r : ℤ)) *
       Polynomial.X ^ k := rfl
+
 private lemma padeP_eq_padePoly (r : ℕ) : padeP r = padePoly 1 r :=
   Finset.sum_congr rfl fun k hk ↦ by simp [padeCoeff, Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)]
+
 private lemma padeQ_eq_padePoly (r : ℕ) : padeQ r = padePoly (-1) r :=
   Finset.sum_congr rfl fun k hk ↦ by simp [padeCoeff, Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)]
+
 /-- Rational formula for the `k`-th coefficient of `padeP r` (`k ≤ r`). -/
 lemma coeff_padeP_cast (r k : ℕ) (hk : k ≤ r) :
     ((padeP r).coeff k : ℚ) = (-1 : ℚ) ^ k * ((9 : ℚ) ^ r * ratChoose ((r : ℚ) + 1 / 3) k) *
       (Nat.choose (2 * r - k) r : ℚ) := by
   simpa [padeP_eq_padePoly, coeff_padePoly] using padeCoeff_cast 1 r k hk
+
 /-- Rational formula for the `k`-th coefficient of `padeQ r` (`k ≤ r`). -/
 lemma coeff_padeQ_cast (r k : ℕ) (hk : k ≤ r) :
     ((padeQ r).coeff k : ℚ) = (-1 : ℚ) ^ k * ((9 : ℚ) ^ r * ratChoose ((r : ℚ) - 1 / 3) k) *
       (Nat.choose (2 * r - k) r : ℚ) := by
   simpa [padeQ_eq_padePoly, coeff_padePoly, sub_eq_add_neg, neg_div] using
     padeCoeff_cast (-1) r k hk
+
 /-- Degree bound `(padeP r).natDegree ≤ r`. -/
 lemma natDegree_padeP_le (r : ℕ) : (padeP r).natDegree ≤ r :=
   padeP_eq_padePoly r ▸ natDegree_padePoly_le 1 r
+
 /-- Degree bound `(padeQ r).natDegree ≤ r`. -/
 lemma natDegree_padeQ_le (r : ℕ) : (padeQ r).natDegree ≤ r :=
   padeQ_eq_padePoly r ▸ natDegree_padePoly_le (-1) r
+
 @[simp] lemma padeP_zero : padeP 0 = 1 := padeP_eq_padePoly 0 ▸ padePoly_zero 1
+
 @[simp] lemma padeQ_zero : padeQ 0 = 1 := padeQ_eq_padePoly 0 ▸ padePoly_zero (-1)
 
 private lemma padePoly_one (s : ℤ) :
@@ -715,12 +733,15 @@ private lemma padePoly_one (s : ℤ) :
 /-- Explicit formula `padeP 1 = 18 - 12 X`. -/
 lemma padeP_one : padeP 1 = Polynomial.C 18 - Polynomial.C 12 * Polynomial.X := by
   simpa [padeP_eq_padePoly] using padePoly_one 1
+
 /-- Explicit formula `padeQ 1 = 18 - 6 X`. -/
 lemma padeQ_one : padeQ 1 = Polynomial.C 18 - Polynomial.C 6 * Polynomial.X := by
   simpa [padeQ_eq_padePoly] using padePoly_one (-1)
+
 /-- Every coefficient of `padeP r` has absolute value at most `72 ^ r`. -/
 theorem abs_coeff_padeP_le (r k : ℕ) : |((padeP r).coeff k : ℝ)| ≤ (72 : ℝ) ^ r :=
   padeP_eq_padePoly r ▸ abs_coeff_padePoly_le (s := 1) (by norm_num) (by norm_num) r k
+
 /-- Every coefficient of `padeQ r` has absolute value at most `72 ^ r`. -/
 theorem abs_coeff_padeQ_le (r k : ℕ) : |((padeQ r).coeff k : ℝ)| ≤ (72 : ℝ) ^ r :=
   padeQ_eq_padePoly r ▸ abs_coeff_padePoly_le (s := -1) (by norm_num) (by norm_num) r k
@@ -730,10 +751,12 @@ theorem abs_coeff_padeQ_le (r k : ℕ) : |((padeQ r).coeff k : ℝ)| ≤ (72 : �
 /-- Degree-`N` binomial truncation `S_N(z) = ∑_{m=0}^N choose(1/3, m) (-z)^m ∈ ℚ[X]`. -/
 noncomputable def truncThird (N : ℕ) : Polynomial ℚ :=
   ∑ m ∈ range (N + 1), Polynomial.C ((-1 : ℚ) ^ m * ratChoose (1 / 3 : ℚ) m) * Polynomial.X ^ m
+
 /-- Definitional equality for `truncThird`. -/
 lemma truncThird_def (N : ℕ) : truncThird N =
     ∑ m ∈ range (N + 1),
       Polynomial.C ((-1 : ℚ) ^ m * ratChoose (1 / 3 : ℚ) m) * Polynomial.X ^ m := rfl
+
 /-- Explicit `m`-th coefficient of `truncThird N`. -/
 lemma coeff_truncThird (N m : ℕ) :
     (truncThird N).coeff m = if m ≤ N then (-1 : ℚ) ^ m * ratChoose (1 / 3 : ℚ) m else 0 := by
@@ -743,6 +766,7 @@ lemma coeff_truncThird (N m : ℕ) :
   · simp [Finset.mem_range.mpr (Nat.lt_succ_of_le hm), hm]
   · simp [show m ∉ range (N + 1) from fun hc ↦ hm (Nat.lt_succ_iff.mp (Finset.mem_range.mp hc)),
       hm]
+
 /-- Degree bound `(truncThird N).natDegree ≤ N`. -/
 lemma natDegree_truncThird_le (N : ℕ) : (truncThird N).natDegree ≤ N :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun m hm ↦ by

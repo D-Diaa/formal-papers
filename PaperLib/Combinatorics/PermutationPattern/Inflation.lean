@@ -50,18 +50,22 @@ instance instNeZeroSize (π : PatternPerm) : NeZero π.size := ⟨π.size_pos.ne
 /-- Cumulative position offset `∑ u < r, (α u).size` preceding block `r` in `σ.inflate α`. -/
 def inflatePosOffset (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) : ℕ :=
   ∑ u : Fin σ.size with u < r, (α u).size
+
 /-- Definitional unfolding of `PatternPerm.inflatePosOffset`. -/
 theorem inflatePosOffset_def (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     inflatePosOffset σ α r = ∑ u : Fin σ.size with u < r, (α u).size := by rfl
+
 @[grind =] theorem inflatePosOffset_eq_sum (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : inflatePosOffset σ α r = ∑ u : Fin σ.size with u < r, (α u).size := by rfl
 
 /-- Cumulative value offset `∑_{σ(u) < σ(r)} (α u).size` below block `r` in `σ.inflate α`. -/
 def inflateValOffset (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) : ℕ :=
   ∑ u : Fin σ.size with σ.perm u < σ.perm r, (α u).size
+
 /-- Definitional unfolding of `PatternPerm.inflateValOffset`. -/
 theorem inflateValOffset_def (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     inflateValOffset σ α r = ∑ u : Fin σ.size with σ.perm u < σ.perm r, (α u).size := by rfl
+
 @[grind =] theorem inflateValOffset_eq_sum (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) :
     inflateValOffset σ α r = ∑ u : Fin σ.size with σ.perm u < σ.perm r, (α u).size := by rfl
@@ -75,6 +79,7 @@ private lemma sum_block_size_pos (σ : PatternPerm) (α : Fin σ.size → Patter
 @[simp, grind =] theorem inflatePosOffset_zero (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     inflatePosOffset σ α 0 = 0 := by
   rw [inflatePosOffset_def]; convert Finset.sum_empty; ext u; simp
+
 /-- Position offset steps by `(α r).size` from `r` to `r + 1`. -/
 theorem inflatePosOffset_succ (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size)
     (hr : r.val + 1 < σ.size) :
@@ -85,6 +90,7 @@ theorem inflatePosOffset_succ (σ : PatternPerm) (α : Fin σ.size → PatternPe
     ext u; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Fin.lt_def, Fin.ext_iff]; omega
   rw [hset, Finset.sum_insert (by simp), Nat.add_comm]
+
 /-- Adding the size of the last block to its position offset recovers the total inflated size. -/
 theorem inflatePosOffset_last_add (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     inflatePosOffset σ α ⟨σ.size - 1, Nat.sub_lt σ.size_pos Nat.one_pos⟩ +
@@ -96,6 +102,7 @@ theorem inflatePosOffset_last_add (σ : PatternPerm) (α : Fin σ.size → Patte
   have hins : ∑ u ∈ insert last (Finset.univ.filter (fun u : Fin σ.size ↦ u < last)),
       (α u).size = (α last).size + inflatePosOffset σ α last := Finset.sum_insert (by simp [last])
   rw [hset] at hins; change inflatePosOffset σ α last + (α last).size = _; omega
+
 /-- Monotonicity of block position intervals: if `r < s`, block `r` ends at or before `s` begins. -/
 theorem inflatePosOffset_add_le_of_lt {σ : PatternPerm} {α : Fin σ.size → PatternPerm}
     {r s : Fin σ.size} (hrs : r < s) :
@@ -105,12 +112,14 @@ theorem inflatePosOffset_add_le_of_lt {σ : PatternPerm} {α : Fin σ.size → P
   rw [Nat.add_comm, ← hins, inflatePosOffset_def]; refine Finset.sum_le_sum_of_subset fun u hu ↦ ?_
   simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
   exact hu.elim (fun h ↦ h ▸ hrs) (fun hur ↦ hur.trans hrs)
+
 /-- Every block position range lies inside `∑ u, (α u).size`. -/
 theorem inflatePosOffset_add_le_sum (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : inflatePosOffset σ α r + (α r).size ≤ ∑ u : Fin σ.size, (α u).size := by
   have hins : ∑ u ∈ insert r (Finset.univ.filter (fun u : Fin σ.size ↦ u < r)), (α u).size =
       (α r).size + inflatePosOffset σ α r := Finset.sum_insert (by simp)
   rw [Nat.add_comm, ← hins]; exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+
 /-- Monotonicity of block value intervals: if `σ(r) < σ(s)`, block `r`'s values precede `s`'s. -/
 theorem inflateValOffset_add_le_of_perm_lt {σ : PatternPerm} {α : Fin σ.size → PatternPerm}
     {r s : Fin σ.size} (hrs : σ.perm r < σ.perm s) :
@@ -120,6 +129,7 @@ theorem inflateValOffset_add_le_of_perm_lt {σ : PatternPerm} {α : Fin σ.size 
   rw [Nat.add_comm, ← hins, inflateValOffset_def]; refine Finset.sum_le_sum_of_subset fun u hu ↦ ?_
   simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
   exact hu.elim (fun h ↦ h ▸ hrs) (fun hur ↦ hur.trans hrs)
+
 /-- Every block value range lies inside `∑ u, (α u).size`. -/
 theorem inflateValOffset_add_le_sum (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : inflateValOffset σ α r + (α r).size ≤ ∑ u : Fin σ.size, (α u).size := by
@@ -131,6 +141,7 @@ private def posBlock (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (∑ r : Fin σ.size, (α r).size)) : Fin σ.size :=
   (Finset.univ.filter fun u : Fin σ.size ↦ inflatePosOffset σ α u ≤ x.val).max'
     ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩⟩
+
 private lemma posBlock_spec (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (∑ r : Fin σ.size, (α r).size)) :
     inflatePosOffset σ α (posBlock σ α x) ≤ x.val ∧
@@ -147,15 +158,18 @@ private lemma posBlock_spec (σ : PatternPerm) (α : Fin σ.size → PatternPerm
   · have hlast : posBlock σ α x = ⟨σ.size - 1, Nat.sub_lt σ.size_pos Nat.one_pos⟩ :=
       Fin.ext (by simp only; have := (posBlock σ α x).isLt; omega)
     rw [hlast, inflatePosOffset_last_add]; exact x.isLt
+
 private def posInner (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (∑ r : Fin σ.size, (α r).size)) : Fin (α (posBlock σ α x)).size :=
   ⟨x.val - inflatePosOffset σ α (posBlock σ α x),
     by obtain ⟨h1, h2⟩ := posBlock_spec σ α x; omega⟩
+
 private def inflateToFun (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (∑ r : Fin σ.size, (α r).size)) : Fin (∑ r : Fin σ.size, (α r).size) :=
   ⟨inflateValOffset σ α (posBlock σ α x) + ((α (posBlock σ α x)).perm (posInner σ α x)).val,
     lt_of_lt_of_le (Nat.add_lt_add_left ((α (posBlock σ α x)).perm (posInner σ α x)).isLt _)
       (inflateValOffset_add_le_sum σ α (posBlock σ α x))⟩
+
 private lemma inflateToFun_injective (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     Function.Injective (inflateToFun σ α) := fun x y hxy ↦ by
   have hval : (inflateToFun σ α x).val = (inflateToFun σ α y).val := congrArg Fin.val hxy
@@ -178,6 +192,7 @@ private lemma inflateToFun_injective (σ : PatternPerm) (α : Fin σ.size → Pa
       have := ((α (posBlock σ α x)).perm (posInner σ α x)).isLt; omega
     · have := inflateValOffset_add_le_of_perm_lt (α := α) hgt
       have := ((α (posBlock σ α y)).perm (posInner σ α y)).isLt; omega
+
 private def inflatePerm (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     Equiv.Perm (Fin (∑ r : Fin σ.size, (α r).size)) :=
   let N := ∑ r : Fin σ.size, (α r).size
@@ -192,16 +207,20 @@ private def inflatePerm (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
       (of_decide_eq_true (List.mem_filter.mp (List.getElem_mem (hfilt_pos (inflateToFun σ α x)))).2)
     right_inv := fun k ↦
       of_decide_eq_true (List.mem_filter.mp (List.getElem_mem (hfilt_pos k))).2 }
+
 /-- Block inflation `σ[α₀, …, α_{m-1}]` replacing each entry `r` of `σ` by the block `α r`. -/
 def inflate (σ : PatternPerm) (α : Fin σ.size → PatternPerm) : PatternPerm :=
   ofPerm (sum_block_size_pos σ α) (inflatePerm σ α)
+
 /-- The size of `σ.inflate α` is the sum of the block sizes `∑ r, (α r).size`. -/
 @[simp, grind =] theorem size_inflate (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     (σ.inflate α).size = ∑ r : Fin σ.size, (α r).size := by rfl
+
 private lemma val_perm_inflate_apply (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (σ.inflate α).size) : ((σ.inflate α).perm x).val =
       inflateValOffset σ α (posBlock σ α x) + ((α (posBlock σ α x)).perm (posInner σ α x)).val :=
   rfl
+
 /-- Strictly increasing position embedding `j ↦ inflatePosOffset σ α r + j.val` of block `r`. -/
 def inflateBlockEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     Fin (α r).size ↪o Fin (σ.inflate α).size :=
@@ -209,16 +228,20 @@ def inflateBlockEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : F
     (fun j ↦ ⟨inflatePosOffset σ α r + j.val,
       lt_of_lt_of_le (Nat.add_lt_add_left j.isLt _) (inflatePosOffset_add_le_sum σ α r)⟩)
     (fun _ _ hij ↦ Fin.lt_def.mpr (Nat.add_lt_add_left hij _))
+
 @[simp, grind =] theorem val_inflateBlockEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) (j : Fin (α r).size) :
     (inflateBlockEmb σ α r j).val = inflatePosOffset σ α r + j.val := by rfl
+
 /-- Strictly increasing monotonicity of `inflateBlockEmb σ α r`. -/
 theorem inflateBlockEmb_strictMono (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : StrictMono (inflateBlockEmb σ α r) := (inflateBlockEmb σ α r).strictMono
+
 /-- Injectivity of `inflateBlockEmb σ α r`. -/
 theorem inflateBlockEmb_injective (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : Function.Injective (inflateBlockEmb σ α r) :=
   (inflateBlockEmb σ α r).injective
+
 private lemma posSigma_mk (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size)
     (j : Fin (α r).size) :
     (⟨posBlock σ α (inflateBlockEmb σ α r j), posInner σ α (inflateBlockEmb σ α r j)⟩ :
@@ -238,6 +261,7 @@ private lemma posSigma_mk (σ : PatternPerm) (α : Fin σ.size → PatternPerm) 
     change x.val - inflatePosOffset σ α (posBlock σ α x) = j.val; rw [hxval, hr]; omega
   exact (show ∀ (u : Fin σ.size) (ju : Fin (α u).size), u = r → ju.val = j.val →
     (⟨u, ju⟩ : Σ w, Fin (α w).size) = ⟨r, j⟩ by rintro _ _ rfl h; congr; exact Fin.ext h) _ _ hr hj
+
 /-- Pointwise evaluation of `(σ.inflate α).perm` on the `j`-th position of block `r`. -/
 @[simp, grind =] theorem val_perm_inflate_block (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) (j : Fin (α r).size) :
@@ -248,6 +272,7 @@ private lemma posSigma_mk (σ : PatternPerm) (α : Fin σ.size → PatternPerm) 
       inflateValOffset σ α p.1 + ((α p.1).perm p.2).val =
         inflateValOffset σ α q.1 + ((α q.1).perm q.2).val := by rintro _ _ rfl; rfl
   exact h2 ⟨_, _⟩ ⟨r, j⟩ (posSigma_mk σ α r j)
+
 private def inflateSigmaEquiv (σ : PatternPerm) (α : Fin σ.size → PatternPerm) :
     (Σ r : Fin σ.size, Fin (α r).size) ≃ Fin (σ.inflate α).size where
   toFun p := inflateBlockEmb σ α p.1 p.2
@@ -257,11 +282,13 @@ private def inflateSigmaEquiv (σ : PatternPerm) (α : Fin σ.size → PatternPe
     let x' : Fin (∑ u : Fin σ.size, (α u).size) := x; obtain ⟨h1, _⟩ := posBlock_spec σ α x'
     exact Fin.ext (by change inflatePosOffset σ α (posBlock σ α x') +
       (x'.val - inflatePosOffset σ α (posBlock σ α x')) = x'.val; omega)
+
 /-- Every index in `Fin (σ.inflate α).size` belongs to a block `inflateBlockEmb σ α r j`. -/
 theorem exists_inflateBlockEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (x : Fin (σ.inflate α).size) :
     ∃ (r : Fin σ.size) (j : Fin (α r).size), inflateBlockEmb σ α r j = x := by
   obtain ⟨⟨r, j⟩, h⟩ := (inflateSigmaEquiv σ α).surjective x; exact ⟨r, j, h⟩
+
 /-- Lexicographic order comparison of `inflateBlockEmb σ α r i` and `inflateBlockEmb σ α s j`. -/
 theorem inflateBlockEmb_lt_iff {σ : PatternPerm} {α : Fin σ.size → PatternPerm}
     {r s : Fin σ.size} {i : Fin (α r).size} {j : Fin (α s).size} :
@@ -277,6 +304,7 @@ theorem inflateBlockEmb_lt_iff {σ : PatternPerm} {α : Fin σ.size → PatternP
     · rw [Fin.lt_def, val_inflateBlockEmb, val_inflateBlockEmb] at hlt
       have := inflatePosOffset_add_le_of_lt (α := α) hsr; have := j.isLt; omega
     · exact fun h ↦ h.elim (fun h1 ↦ absurd h1 (not_lt_of_gt hsr)) fun ⟨h2, _⟩ ↦ absurd h2 hsr.ne'
+
 /-- Joint injectivity of `(r, j) ↦ inflateBlockEmb σ α r j` across blocks. -/
 theorem inflateBlockEmb_inj {σ : PatternPerm} {α : Fin σ.size → PatternPerm}
     {r s : Fin σ.size} {i : Fin (α r).size} {j : Fin (α s).size}
@@ -296,23 +324,29 @@ section InflationProperties
 /-- Left endpoint `inflatePosOffset σ α r` of block `r` in `Fin (σ.inflate α).size`. -/
 def inflateBlockStart (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     Fin (σ.inflate α).size := inflateBlockEmb σ α r 0
+
 /-- Definitional unfolding of `PatternPerm.inflateBlockStart`. -/
 theorem inflateBlockStart_def (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     inflateBlockStart σ α r = inflateBlockEmb σ α r 0 := by rfl
+
 @[simp, grind =] theorem val_inflateBlockStart (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : (inflateBlockStart σ α r).val = inflatePosOffset σ α r := by
   change inflatePosOffset σ α r + 0 = inflatePosOffset σ α r; omega
+
 /-- Right endpoint `inflatePosOffset σ α r + (α r).size - 1` of block `r`. -/
 def inflateBlockEnd (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     Fin (σ.inflate α).size :=
   inflateBlockEmb σ α r ⟨(α r).size - 1, Nat.sub_lt (α r).size_pos Nat.one_pos⟩
+
 /-- Definitional unfolding of `PatternPerm.inflateBlockEnd`. -/
 theorem inflateBlockEnd_def (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     inflateBlockEnd σ α r =
       inflateBlockEmb σ α r ⟨(α r).size - 1, Nat.sub_lt (α r).size_pos Nat.one_pos⟩ := by rfl
+
 @[simp, grind =] theorem val_inflateBlockEnd (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : (inflateBlockEnd σ α r).val = inflatePosOffset σ α r + (α r).size - 1 := by
   change inflatePosOffset σ α r + ((α r).size - 1) = _; have := (α r).size_pos; omega
+
 /-- Every block start precedes or equals its block end. -/
 theorem inflateBlockStart_le_end (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : inflateBlockStart σ α r ≤ inflateBlockEnd σ α r :=
@@ -321,14 +355,17 @@ theorem inflateBlockStart_le_end (σ : PatternPerm) (α : Fin σ.size → Patter
 /-- The position finset `Finset.Icc (inflateBlockStart σ α r) (inflateBlockEnd σ α r)`. -/
 def inflateBlockFinset (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     Finset (Fin (σ.inflate α).size) := Finset.Icc (inflateBlockStart σ α r) (inflateBlockEnd σ α r)
+
 /-- Definitional unfolding of `PatternPerm.inflateBlockFinset`. -/
 theorem inflateBlockFinset_def (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     inflateBlockFinset σ α r = Finset.Icc (inflateBlockStart σ α r) (inflateBlockEnd σ α r) := by
   rfl
+
 /-- Each block finset `inflateBlockFinset σ α r` is nonempty. -/
 theorem inflateBlockFinset_nonempty (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) : (inflateBlockFinset σ α r).Nonempty :=
   ⟨inflateBlockStart σ α r, Finset.left_mem_Icc.mpr (inflateBlockStart_le_end σ α r)⟩
+
 /-- Membership criterion for `inflateBlockFinset σ α r` in `ℕ`. -/
 theorem mem_inflateBlockFinset_iff (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) (x : Fin (σ.inflate α).size) :
@@ -336,6 +373,7 @@ theorem mem_inflateBlockFinset_iff (σ : PatternPerm) (α : Fin σ.size → Patt
       inflatePosOffset σ α r ≤ x.val ∧ x.val < inflatePosOffset σ α r + (α r).size := by
   rw [inflateBlockFinset_def, Finset.mem_Icc, Fin.le_def, Fin.le_def, val_inflateBlockStart,
     val_inflateBlockEnd]; have := (α r).size_pos; omega
+
 /-- `inflateBlockFinset σ α r` equals the image of `inflateBlockEmb σ α r`. -/
 theorem inflateBlockFinset_eq_map_emb (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
     (r : Fin σ.size) :
@@ -371,13 +409,16 @@ def inflateBlockPatternEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
   toOrderEmbedding := inflateBlockEmb σ α r
   orderIso_values := (isOrderIsomorphic_def _ _).mpr fun i j ↦ by
     rw [Fin.lt_def, val_perm_inflate_block, val_perm_inflate_block, Fin.lt_def]; omega
+
 @[simp, grind =] theorem inflateBlockPatternEmb_apply (σ : PatternPerm)
     (α : Fin σ.size → PatternPerm) (r : Fin σ.size) (j : Fin (α r).size) :
     inflateBlockPatternEmb σ α r j = inflateBlockEmb σ α r j := by rfl
+
 @[simp, grind =] theorem img_inflateBlockPatternEmb (σ : PatternPerm)
     (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     (inflateBlockPatternEmb σ α r).img = inflateBlockFinset σ α r :=
   (inflateBlockFinset_eq_map_emb σ α r).symm
+
 /-- Defining property (b): restricting `σ.inflate α` to the `r`-th block finset recovers `α r`. -/
 @[simp, grind =] theorem subperm_inflateBlockFinset (σ : PatternPerm)
     (α : Fin σ.size → PatternPerm) (r : Fin σ.size)
@@ -388,6 +429,7 @@ def inflateBlockPatternEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
         (inflateBlockPatternEmb σ α r).img_nonempty := by
     congr 1; exact (img_inflateBlockPatternEmb σ α r).symm
   rw [heq, subperm_img_eq]
+
 /-- Every inflating block `α r` embeds as a pattern into `σ.inflate α`. -/
 theorem le_inflate_block (σ : PatternPerm) (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     α r ≤ σ.inflate α := le_iff_nonempty_embedding.mpr ⟨inflateBlockPatternEmb σ α r⟩
@@ -403,6 +445,7 @@ theorem perm_inflate_block_lt_iff {σ : PatternPerm} {α : Fin σ.size → Patte
     have := ((α r).perm i).isLt; exact ⟨fun _ ↦ hlt, fun _ ↦ by omega⟩
   · have := inflateValOffset_add_le_of_perm_lt (α := α) hgt; have := ((α s).perm j).isLt
     exact ⟨fun h ↦ absurd h (by omega), fun h ↦ absurd h (not_lt_of_gt hgt)⟩
+
 /-- Defining property (c) in block-finset membership form. -/
 theorem perm_inflate_lt_iff_of_mem_block {σ : PatternPerm} {α : Fin σ.size → PatternPerm}
     {r s : Fin σ.size} {x y : Fin (σ.inflate α).size}
@@ -418,9 +461,11 @@ def inflateBasePatternEmb (σ : PatternPerm) (α : Fin σ.size → PatternPerm) 
     inflateBlockEmb_lt_iff.mpr (Or.inl hrs)
   orderIso_values := (isOrderIsomorphic_def _ _).mpr fun r s ↦
     if hrs : r = s then by subst hrs; simp else perm_inflate_block_lt_iff hrs 0 0
+
 /-- The base permutation `σ` embeds as a pattern into `σ.inflate α`. -/
 theorem le_inflate_base (σ : PatternPerm) (α : Fin σ.size → PatternPerm) : σ ≤ σ.inflate α :=
   le_iff_nonempty_embedding.mpr ⟨inflateBasePatternEmb σ α⟩
+
 /-- Defining property (d) (order form): any `π` whose restriction to each block `r` is
 order-isomorphic to `α r` and whose cross-block comparisons follow `σ` equals `σ.inflate α`. -/
 theorem eq_inflate_of_block_order {π σ : PatternPerm} {α : Fin σ.size → PatternPerm}
@@ -443,6 +488,7 @@ theorem eq_inflate_of_block_order {π σ : PatternPerm} {α : Fin σ.size → Pa
     · exact ⟨fun _ ↦ hlt, fun _ ↦ hcross hlt i j⟩
     · exact ⟨fun h ↦ absurd (hcross hgt j i) (not_lt_of_gt h),
         fun h ↦ absurd h (not_lt_of_gt hgt)⟩
+
 /-- Defining property (d) (subpermutation form): any `π` partitioned into blocks with induced
 subpermutations `α r` and relative block order `σ` equals `σ.inflate α`. -/
 theorem eq_inflate_of_block_subperm {π σ : PatternPerm} {α : Fin σ.size → PatternPerm}
@@ -531,6 +577,7 @@ theorem complement_inflate (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
   · have hrs_eq : r = s :=
       Fin.ext (by have : r.val < 1 := r.isLt; have : s.val < 1 := s.isLt; omega)
     exact absurd (hrs_eq ▸ hrs) (lt_irrefl _)
+
 /-- Inflating any permutation `σ` by trivial singleton blocks `perm1` yields `σ`. -/
 @[simp, grind =] theorem inflate_perm1 (σ : PatternPerm) : σ.inflate (fun _ ↦ perm1) = σ := by
   symm; have hsz : σ.size = (σ.inflate (fun _ ↦ perm1)).size := by simp [size_inflate]
@@ -546,6 +593,7 @@ theorem complement_inflate (σ : PatternPerm) (α : Fin σ.size → PatternPerm)
   · have hij : i = j := Fin.ext (by have : i.val < 1 := i.isLt; have : j.val < 1 := j.isLt; omega)
     subst hij; simp only [lt_irrefl]
   · rwa [hemb r i, hemb s j]
+
 /-- Inflating `12` by `(α 0, α 1)` equals the direct sum `α 0 ⊕ α 1`. -/
 theorem perm12_inflate (α : Fin perm12.size → PatternPerm) :
     perm12.inflate α = (α 0).directSum (α 1) := by
@@ -569,6 +617,7 @@ theorem perm12_inflate (α : Fin perm12.size → PatternPerm) :
   · have hx : (inflateBlockEmb perm12 α 1 j).cast hsz = Fin.natAdd (α 0).size j :=
       Fin.ext (by rw [Fin.val_cast, val_inflateBlockEmb, hoff1]; rfl)
     rw [val_perm_inflate_block, hvoff, hoff1, hx, perm_directSum_natAdd]; rfl
+
 /-- Inflating `21` by `(α 0, α 1)` equals the skew sum `α 0 ⊖ α 1`. -/
 theorem perm21_inflate (α : Fin perm21.size → PatternPerm) :
     perm21.inflate α = (α 0).skewSum (α 1) := by
@@ -582,14 +631,18 @@ theorem perm21_inflate (α : Fin perm21.size → PatternPerm) :
 
 /-- `σ` is an *inflation quotient* of `π` if `π = σ.inflate α` for some blocks `α`. -/
 def IsQuotient (σ π : PatternPerm) : Prop := ∃ α : Fin σ.size → PatternPerm, π = σ.inflate α
+
 /-- Definitional unfolding of `PatternPerm.IsQuotient`. -/
 theorem isQuotient_def (σ π : PatternPerm) :
     σ.IsQuotient π ↔ ∃ α : Fin σ.size → PatternPerm, π = σ.inflate α := by rfl
+
 @[simp, grind =] theorem isQuotient_iff (σ π : PatternPerm) :
     σ.IsQuotient π ↔ ∃ α : Fin σ.size → PatternPerm, π = σ.inflate α := by rfl
+
 /-- Every permutation is an inflation quotient of itself via trivial `perm1` blocks. -/
 theorem isQuotient_refl (σ : PatternPerm) : σ.IsQuotient σ :=
   ⟨fun _ ↦ perm1, (inflate_perm1 σ).symm⟩
+
 /-- Every inflation quotient `σ` of `π` embeds as a pattern `σ ≤ π`. -/
 theorem IsQuotient.le {σ π : PatternPerm} (h : σ.IsQuotient π) : σ ≤ π := by
   rcases h with ⟨α, rfl⟩; exact le_inflate_base σ α
@@ -654,6 +707,7 @@ theorem inflate_assoc (σ : PatternPerm) (γ : Fin σ.size → PatternPerm)
       fun h ↦ hrs_ne (inflateBlockEmb_inj h).1
     rw [perm_inflate_block_lt_iff (α := β) hemb_ne k₁ k₂]
     exact (perm_inflate_block_lt_iff (α := γ) hrs_ne j₁ j₂).mpr hrs
+
 /-- Single-interval contraction: if `(a, b)` is an interval of `π`, contracting `[a, b]` expresses
 `π` as an inflation `π'.inflate β` where `π'.size = π.size - (b.val - a.val)`. -/
 theorem exists_inflate_of_isInterval {π : PatternPerm} {a b : Fin π.size} (hab : π.IsInterval a b) :
@@ -793,6 +847,7 @@ theorem isInterval_of_inflate_block_span {σ : PatternPerm} {α : Fin σ.size �
   have hCu₁ := Finset.mem_Icc.mp ((hmem_span u₁).mp (Finset.mem_Icc.mp hu₁))
   have hDu₂ := Finset.mem_Icc.mp ((hmem_span u₂).mp (Finset.mem_Icc.mp hu₂))
   exact (hmem_span w).mpr (Finset.mem_Icc.mpr ⟨hCu₁.1.trans hp1.le, hp2.le.trans hDu₂.2⟩)
+
 /-- Confinement of proper intervals: if `σ` is simple with `4 ≤ σ.size`, every proper interval
 `(a, b)` of `σ.inflate α` lies inside a single block `inflateBlockFinset σ α r`. -/
 theorem interval_subset_block_of_isSimplePerm_of_four_le {σ : PatternPerm}
@@ -877,6 +932,7 @@ theorem interval_subset_block_of_isSimplePerm_of_four_le {σ : PatternPerm}
     exact ((isSimplePerm_iff σ).mp hσ r₀ r_pen
       (isInterval_of_inflate_block_span hr₀_lt.le hu_pen)).elim hr₀_lt.ne
       (fun ⟨_, hlast⟩ ↦ by dsimp [r_pen] at hlast; omega)
+
 /-- If `σ` is simple with `4 ≤ σ.size`, then `σ.inflate α` is sum irreducible. -/
 theorem isSumIrreducible_inflate_of_isSimplePerm_of_four_le {σ : PatternPerm}
     (hσ : σ.IsSimplePerm) (h4 : 4 ≤ σ.size) (α : Fin σ.size → PatternPerm) :
@@ -936,6 +992,7 @@ theorem isSumIrreducible_inflate_of_isSimplePerm_of_four_le {σ : PatternPerm}
   have h2 := inflatePosOffset_add_le_of_lt (α := α) (r := ⟨1, by omega⟩)
     (s := ⟨σ.size - 1, by omega⟩) (Fin.lt_def.mpr (by simp; omega))
   rw [h1] at h2; have := (α ⟨1, by omega⟩).size_pos; simp only at hkL hkR; omega
+
 /-- If `σ` is simple with `4 ≤ σ.size`, then `σ.inflate α` is skew-sum irreducible. -/
 theorem isSkewIrreducible_inflate_of_isSimplePerm_of_four_le {σ : PatternPerm}
     (hσ : σ.IsSimplePerm) (h4 : 4 ≤ σ.size) (α : Fin σ.size → PatternPerm) :
@@ -969,6 +1026,7 @@ private lemma exists_inflate_isSimplePerm_aux :
       obtain ⟨π', β, hπ'_sz, hπ_eq⟩ := exists_inflate_of_isInterval hab
       obtain ⟨σ, hσ_simp, hσ_2, γ, rfl⟩ := ih π'.size (by omega) π' rfl (by omega)
       exact ⟨σ, hσ_simp, hσ_2, _, hπ_eq.trans (inflate_assoc σ γ β)⟩
+
 /-- Albert–Atkinson existence: every permutation `π` of size at least `2` is an inflation of a
 simple permutation `σ` of size at least `2`. -/
 theorem exists_inflate_isSimplePerm_of_two_le {π : PatternPerm} (hπ : 2 ≤ π.size) :
@@ -979,6 +1037,7 @@ theorem exists_inflate_isSimplePerm_of_two_le {π : PatternPerm} (hπ : 2 ≤ π
 private lemma isInterval_cast_of_eq {π₁ π₂ : PatternPerm} (h : π₁ = π₂) {a b : Fin π₁.size}
     (hab : π₁.IsInterval a b) :
     π₂.IsInterval (a.cast (congrArg size h)) (b.cast (congrArg size h)) := by subst h; exact hab
+
 private lemma subperm_cast_of_eq {π₁ π₂ : PatternPerm} (h : π₁ = π₂)
     (S : Finset (Fin π₁.size)) (hS : S.Nonempty) :
     π₂.subperm (S.map (Fin.castOrderIso (congrArg size h)).toOrderEmbedding.toEmbedding)
@@ -987,6 +1046,7 @@ private lemma subperm_cast_of_eq {π₁ π₂ : PatternPerm} (h : π₁ = π₂)
   have hmap : S.map (Fin.castOrderIso (rfl : π₁.size = π₁.size)).toOrderEmbedding.toEmbedding =
       S := by ext x; simp
   congr 1
+
 private lemma not_full_inflateBlock_of_two_le {σ : PatternPerm} (h2 : 2 ≤ σ.size)
     (α : Fin σ.size → PatternPerm) (r : Fin σ.size) :
     ¬ ((inflateBlockStart σ α r).val = 0 ∧
@@ -1005,6 +1065,7 @@ private lemma not_full_inflateBlock_of_two_le {σ : PatternPerm} (h2 : 2 ≤ σ.
       (Nat.pos_of_ne_zero fun h ↦ hr0 (Fin.ext h))
     have hle := inflatePosOffset_add_le_of_lt (α := α) hr_pos
     rw [inflatePosOffset_zero, zero_add] at hle; have := (α 0).size_pos; omega
+
 private lemma exists_superset_inflateBlock {σ₁ σ₂ : PatternPerm}
     {α : Fin σ₁.size → PatternPerm} {β : Fin σ₂.size → PatternPerm}
     (h2₁ : 2 ≤ σ₁.size) (hσ₂ : σ₂.IsSimplePerm) (h4₂ : 4 ≤ σ₂.size)
@@ -1018,6 +1079,7 @@ private lemma exists_superset_inflateBlock {σ₁ σ₂ : PatternPerm}
   rw [mem_inflateBlockFinset_iff, Fin.val_cast, val_inflateBlockStart] at ha
   rw [mem_inflateBlockFinset_iff, Fin.val_cast, val_inflateBlockEnd] at hb
   have := (α r).size_pos; exact ⟨s, ha.1, by omega⟩
+
 private lemma inflate_unique_of_four_le
     {σ₁ σ₂ : PatternPerm} {α : Fin σ₁.size → PatternPerm} {β : Fin σ₂.size → PatternPerm}
     (hσ₁ : σ₁.IsSimplePerm) (hσ₂ : σ₂.IsSimplePerm) (h4₁ : 4 ≤ σ₁.size) (h4₂ : 4 ≤ σ₂.size)
@@ -1102,6 +1164,7 @@ private lemma inflate_unique_of_four_le
     rw [hstart r] at hr_val; rw [hstart s] at hs_val
     rw [Fin.lt_def, Fin.lt_def, hr_val, hs_val]
   exact ⟨hσ_eq, hblocks⟩
+
 private lemma simple_cases_of_two_le {σ : PatternPerm} (hσ : σ.IsSimplePerm) (h2 : 2 ≤ σ.size) :
     σ = perm12 ∨ σ = perm21 ∨ 4 ≤ σ.size := by
   by_cases hsz2 : σ.size = 2; · exact (eq_of_size_eq_two hsz2).elim Or.inl (Or.inr ∘ Or.inl)
@@ -1134,6 +1197,7 @@ theorem inflate_simple_quotient_unique {σ₁ σ₂ : PatternPerm}
   · exact absurd (heq.symm ▸ hskew_21 β)
       (isSkewIrreducible_inflate_of_isSimplePerm_of_four_le hσ₁ h4₁ α)
   · exact (inflate_unique_of_four_le hσ₁ hσ₂ h4₁ h4₂ heq).1
+
 /-- Albert–Atkinson substitution decomposition: every permutation `π` of size at least `2` has a
 unique simple inflation quotient `σ` of size at least `2`. -/
 theorem existsUnique_simple_quotient_of_two_le {π : PatternPerm} (hπ : 2 ≤ π.size) :
@@ -1141,6 +1205,7 @@ theorem existsUnique_simple_quotient_of_two_le {π : PatternPerm} (hπ : 2 ≤ �
   obtain ⟨σ, hσ, h2, α, hπ_eq⟩ := exists_inflate_isSimplePerm_of_two_le hπ
   refine ⟨σ, ⟨hσ, h2, α, hπ_eq⟩, fun τ ⟨hτ, h2τ, β, hτ_eq⟩ ↦ ?_⟩
   exact inflate_simple_quotient_unique hτ hσ h2τ h2 (hτ_eq.symm.trans hπ_eq)
+
 /-- Albert–Atkinson block uniqueness: if `σ` is simple of size at least `4`, inflating blocks are
 uniquely determined (`σ.inflate α = σ.inflate β → α = β`). -/
 theorem inflate_blocks_unique_of_four_le {σ : PatternPerm} (hσ : σ.IsSimplePerm)

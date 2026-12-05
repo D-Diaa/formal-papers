@@ -82,6 +82,7 @@ variable {α : Type u} {β : Type v} {Γ : Type w}
 @[ext] theorem ext {L₁ L₂ : LabelledGraph α β Γ}
     (hG : L₁.graph = L₂.graph) (hO : HEq L₁.orient L₂.orient) (hψ : HEq L₁.gain L₂.gain) :
     L₁ = L₂ := by cases L₁; cases L₂; cases hG; cases hO; cases hψ; rfl
+
 /-- Extensionality for labelled multigraphs sharing the same underlying graph and orientation. -/
 theorem ext_of_same_graph_orient {L₁ L₂ : LabelledGraph α β Γ}
     (hG : L₁.graph = L₂.graph) (hO : HEq L₁.orient L₂.orient)
@@ -91,36 +92,46 @@ theorem ext_of_same_graph_orient {L₁ L₂ : LabelledGraph α β Γ}
     dsimp at hG hO hψ; subst hG; cases hO
     have hfun : g₁ = g₂ := funext fun ⟨e, he⟩ ↦ hψ e he he
     subst hfun; rfl
+
 /-- Restrict a labelled multigraph `L` to a subgraph `H ≤ L.graph`. -/
 def restrictSubgraph (L : LabelledGraph α β Γ) {H : Graph α β} (hHG : H ≤ L.graph) :
     LabelledGraph α β Γ where
   graph := H; orient := L.orient.restrict hHG; gain e := L.gain (Set.inclusion hHG.edgeSet_mono e)
+
 /-- Definitional unfolding of `Graph.LabelledGraph.restrictSubgraph`. -/
 theorem restrictSubgraph_def (L : LabelledGraph α β Γ) {H : Graph α β} (hHG : H ≤ L.graph) :
     L.restrictSubgraph hHG =
       ⟨H, L.orient.restrict hHG, fun e ↦ L.gain (Set.inclusion hHG.edgeSet_mono e)⟩ := rfl
+
 @[simp, grind =] theorem restrictSubgraph_graph (L : LabelledGraph α β Γ) {H : Graph α β}
     (hHG : H ≤ L.graph) : (L.restrictSubgraph hHG).graph = H := rfl
+
 @[simp, grind =] theorem restrictSubgraph_orient (L : LabelledGraph α β Γ) {H : Graph α β}
     (hHG : H ≤ L.graph) : (L.restrictSubgraph hHG).orient = L.orient.restrict hHG := rfl
+
 @[simp, grind =] theorem restrictSubgraph_gain (L : LabelledGraph α β Γ) {H : Graph α β}
     (hHG : H ≤ L.graph) (e : E((L.restrictSubgraph hHG).graph)) :
     (L.restrictSubgraph hHG).gain e = L.gain ⟨e.1, hHG.edgeSet_mono e.2⟩ := rfl
+
 theorem coe_restrictSubgraph_tail (L : LabelledGraph α β Γ) {H : Graph α β}
     (hHG : H ≤ L.graph) (e : E((L.restrictSubgraph hHG).graph)) :
     ((L.restrictSubgraph hHG).orient.tail e : α) = (L.orient.tail ⟨e.1, hHG.edgeSet_mono e.2⟩).1 :=
   L.orient.coe_restrict_tail hHG e
+
 theorem coe_restrictSubgraph_head (L : LabelledGraph α β Γ) {H : Graph α β}
     (hHG : H ≤ L.graph) (e : E((L.restrictSubgraph hHG).graph)) :
     ((L.restrictSubgraph hHG).orient.head e : α) = (L.orient.head ⟨e.1, hHG.edgeSet_mono e.2⟩).1 :=
   L.orient.coe_restrict_head hHG e
+
 @[simp, grind =] theorem restrictSubgraph_rfl (L : LabelledGraph α β Γ) :
     L.restrictSubgraph le_rfl = L :=
   ext_of_same_graph_orient rfl (heq_of_eq L.orient.restrict_rfl) fun _ _ _ ↦ rfl
+
 @[simp, grind =] theorem restrictSubgraph_restrictSubgraph (L : LabelledGraph α β Γ)
     {H K : Graph α β} (hKG : K ≤ L.graph) (hHK : H ≤ K) :
     (L.restrictSubgraph hKG).restrictSubgraph hHK = L.restrictSubgraph (hHK.trans hKG) :=
   ext_of_same_graph_orient rfl (heq_of_eq (L.orient.restrict_restrict hKG hHK)) fun _ _ _ ↦ rfl
+
 /-- The `TauCeti.SerreGraph` associated to a labelled multigraph `L`. -/
 @[instance_reducible] def toSerreGraph (L : LabelledGraph α β Γ) : TauCeti.SerreGraph.{u, v} where
   V := V(L.graph); E := E(L.graph) × Bool
@@ -128,14 +139,19 @@ theorem coe_restrictSubgraph_head (L : LabelledGraph α β Γ) {H : Graph α β}
   rev d := (d.1, !d.2)
   rev_rev := by rintro ⟨_, b⟩; cases b <;> rfl
   rev_ne := by rintro ⟨_, b⟩; cases b <;> simp
+
 @[simp, grind =] theorem toSerreGraph_rev (L : LabelledGraph α β Γ) (d : E(L.graph) × Bool) :
     L.toSerreGraph.rev d = (d.1, !d.2) := rfl
+
 @[simp, grind =] theorem toSerreGraph_src_true (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.toSerreGraph.src (e, true) = L.orient.tail e := rfl
+
 @[simp, grind =] theorem toSerreGraph_src_false (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.toSerreGraph.src (e, false) = L.orient.head e := rfl
+
 @[simp, grind =] theorem toSerreGraph_tgt_true (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.toSerreGraph.tgt (e, true) = L.orient.head e := rfl
+
 @[simp, grind =] theorem toSerreGraph_tgt_false (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.toSerreGraph.tgt (e, false) = L.orient.tail e := rfl
 
@@ -151,6 +167,7 @@ def dartGain (L : LabelledGraph α β Γ) : L.toSerreGraph.E → Γ :=
 
 @[simp, grind =] theorem dartGain_true (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.dartGain (e, true) = L.gain e := rfl
+
 @[simp, grind =] theorem dartGain_false (L : LabelledGraph α β Γ) (e : E(L.graph)) :
     L.dartGain (e, false) = (L.gain e)⁻¹ := rfl
 
@@ -358,10 +375,12 @@ def toGainGraph (L : LabelledGraph α β Γ) (h21 : L.graph.IsKLSparse 2 1)
     (hbal : ∀ ⦃H : Graph α β⦄ (hHL : H ≤ L.graph),
       (L.restrictSubgraph hHL).IsBalanced → H.IsKLSparse 2 3) :
     (L.toGainGraph h21 hbal).graph = L.graph := rfl
+
 @[simp, grind =] theorem toGainGraph_orient (L : LabelledGraph α β Γ) (h21 : L.graph.IsKLSparse 2 1)
     (hbal : ∀ ⦃H : Graph α β⦄ (hHL : H ≤ L.graph),
       (L.restrictSubgraph hHL).IsBalanced → H.IsKLSparse 2 3) :
     (L.toGainGraph h21 hbal).orient = L.orient := rfl
+
 @[simp, grind =] theorem toGainGraph_gain (L : LabelledGraph α β Γ) (h21 : L.graph.IsKLSparse 2 1)
     (hbal : ∀ ⦃H : Graph α β⦄ (hHL : H ≤ L.graph),
       (L.restrictSubgraph hHL).IsBalanced → H.IsKLSparse 2 3) (e : E(L.graph)) :
@@ -374,9 +393,11 @@ def toGainGraphOfIsSplitTight (L : LabelledGraph α β Γ) {χ : Γ →* ℤˣ}
 @[simp, grind =] theorem toGainGraphOfIsSplitTight_graph (L : LabelledGraph α β Γ)
     {χ : Γ →* ℤˣ} (hL : L.IsSplitTight χ) :
     (L.toGainGraphOfIsSplitTight hL).graph = L.graph := rfl
+
 @[simp, grind =] theorem toGainGraphOfIsSplitTight_orient (L : LabelledGraph α β Γ)
     {χ : Γ →* ℤˣ} (hL : L.IsSplitTight χ) :
     (L.toGainGraphOfIsSplitTight hL).orient = L.orient := rfl
+
 @[simp, grind =] theorem toGainGraphOfIsSplitTight_gain (L : LabelledGraph α β Γ)
     {χ : Γ →* ℤˣ} (hL : L.IsSplitTight χ) (e : E(L.graph)) :
     (L.toGainGraphOfIsSplitTight hL).gain e = L.gain e := rfl
@@ -393,19 +414,26 @@ variable {α : Type u} {β : Type v} {Γ : Type w} [Group Γ] (M : GainGraph α 
 `LabelledGraph`. -/
 def toLabelledGraph : LabelledGraph α β Γ where
   graph := M.graph; orient := M.orient; gain := M.gain
+
 /-- Definitional unfolding of `Graph.GainGraph.toLabelledGraph`. -/
 theorem toLabelledGraph_def :
     M.toLabelledGraph = { graph := M.graph, orient := M.orient, gain := M.gain } := rfl
+
 @[simp, grind =] theorem toLabelledGraph_graph : M.toLabelledGraph.graph = M.graph := rfl
+
 @[simp, grind =] theorem toLabelledGraph_orient : M.toLabelledGraph.orient = M.orient := rfl
+
 @[simp, grind =] theorem toLabelledGraph_gain (e : E(M.graph)) :
     M.toLabelledGraph.gain e = M.gain e := rfl
+
 @[simp, grind =] theorem toLabelledGraph_restrictSubgraph {H : Graph α β} (hHG : H ≤ M.graph) :
     M.toLabelledGraph.restrictSubgraph hHG = (M.restrictSubgraph hHG).toLabelledGraph :=
   LabelledGraph.ext_of_same_graph_orient rfl HEq.rfl fun _ _ _ ↦ rfl
+
 theorem isHomBalanced_toLabelledGraph_iff {Δ : Type*} [Group Δ] (f : Γ →* Δ) :
     M.toLabelledGraph.IsHomBalanced f ↔ M.IsHomBalanced f := by
   rw [LabelledGraph.isHomBalanced_iff_exists_potential, M.isHomBalanced_iff_exists_potential]; rfl
+
 @[simp] theorem isBalanced_toLabelledGraph_iff : M.toLabelledGraph.IsBalanced ↔ M.IsBalanced := by
   rw [LabelledGraph.isBalanced_iff_exists_potential, M.isBalanced_iff_exists_potential]; rfl
 
@@ -416,6 +444,7 @@ end GainGraph
     (h21 : L.graph.IsKLSparse 2 1) (hbal : ∀ ⦃H : Graph α β⦄ (hHL : H ≤ L.graph),
       (L.restrictSubgraph hHL).IsBalanced → H.IsKLSparse 2 3) :
     (L.toGainGraph h21 hbal).toLabelledGraph = L := rfl
+
 @[simp, grind =] theorem LabelledGraph.toGainGraphOfIsSplitTight_toLabelledGraph
     {α : Type u} {β : Type v} {Γ : Type w} [Group Γ] (L : LabelledGraph α β Γ)
     {χ : Γ →* ℤˣ} (hL : L.IsSplitTight χ) :
@@ -456,14 +485,17 @@ theorem deleteVertexAddEdge_eq_union (he : eNew ∉ E(G.deleteVerts {v₀}))
 @[simp, grind =] theorem vertexSet_deleteVertexAddEdge (he : eNew ∉ E(G.deleteVerts {v₀}))
     (hv₁ : v₁ ∈ V(G.deleteVerts {v₀})) (hv₂ : v₂ ∈ V(G.deleteVerts {v₀})) :
     V(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂) = V(G.deleteVerts {v₀}) := rfl
+
 @[simp, grind =] theorem edgeSet_deleteVertexAddEdge (he : eNew ∉ E(G.deleteVerts {v₀}))
     (hv₁ : v₁ ∈ V(G.deleteVerts {v₀})) (hv₂ : v₂ ∈ V(G.deleteVerts {v₀})) :
     E(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂) = insert eNew E(G.deleteVerts {v₀}) := rfl
+
 @[simp, grind =] theorem deleteVertexAddEdge_isLink (he : eNew ∉ E(G.deleteVerts {v₀}))
     (hv₁ : v₁ ∈ V(G.deleteVerts {v₀})) (hv₂ : v₂ ∈ V(G.deleteVerts {v₀})) {e : β} {x y : α} :
     (G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂).IsLink e x y ↔
       (G.deleteVerts {v₀}).IsLink e x y ∨
         (e = eNew ∧ ((x = v₁ ∧ y = v₂) ∨ (x = v₂ ∧ y = v₁))) := Iff.rfl
+
 @[simp] theorem deleteVerts_le_deleteVertexAddEdge (he : eNew ∉ E(G.deleteVerts {v₀}))
     (hv₁ : v₁ ∈ V(G.deleteVerts {v₀})) (hv₂ : v₂ ∈ V(G.deleteVerts {v₀})) :
     G.deleteVerts {v₀} ≤ G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂ :=
@@ -547,24 +579,28 @@ noncomputable def deleteVertexAddEdge (o : (G.deleteVerts {v₀}).Orientation)
     {e : E(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂)} (he' : e.1 ∈ E(G.deleteVerts {v₀})) :
     ((o.deleteVertexAddEdge he hv₁ hv₂).tail e : α) = o.tail ⟨e.1, he'⟩ := by
   dsimp only [deleteVertexAddEdge]; exact coe_union_tail_of_mem he'
+
 @[simp] theorem coe_deleteVertexAddEdge_head_of_mem (o : (G.deleteVerts {v₀}).Orientation)
     (he : eNew ∉ E(G.deleteVerts {v₀})) (hv₁ : v₁ ∈ V(G.deleteVerts {v₀}))
     (hv₂ : v₂ ∈ V(G.deleteVerts {v₀}))
     {e : E(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂)} (he' : e.1 ∈ E(G.deleteVerts {v₀})) :
     ((o.deleteVertexAddEdge he hv₁ hv₂).head e : α) = o.head ⟨e.1, he'⟩ := by
   dsimp only [deleteVertexAddEdge]; exact coe_union_head_of_mem he'
+
 @[simp] theorem coe_deleteVertexAddEdge_tail_new (o : (G.deleteVerts {v₀}).Orientation)
     (he : eNew ∉ E(G.deleteVerts {v₀})) (hv₁ : v₁ ∈ V(G.deleteVerts {v₀}))
     (hv₂ : v₂ ∈ V(G.deleteVerts {v₀}))
     (hmem : eNew ∈ E(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂)) :
     ((o.deleteVertexAddEdge he hv₁ hv₂).tail ⟨eNew, hmem⟩ : α) = v₁ := by
   dsimp only [deleteVertexAddEdge]; exact coe_union_tail_of_notMem he (by simp)
+
 @[simp] theorem coe_deleteVertexAddEdge_head_new (o : (G.deleteVerts {v₀}).Orientation)
     (he : eNew ∉ E(G.deleteVerts {v₀})) (hv₁ : v₁ ∈ V(G.deleteVerts {v₀}))
     (hv₂ : v₂ ∈ V(G.deleteVerts {v₀}))
     (hmem : eNew ∈ E(G.deleteVertexAddEdge v₀ eNew v₁ v₂ he hv₁ hv₂)) :
     ((o.deleteVertexAddEdge he hv₁ hv₂).head ⟨eNew, hmem⟩ : α) = v₂ := by
   dsimp only [deleteVertexAddEdge]; exact coe_union_head_of_notMem he (by simp)
+
 @[simp] theorem restrict_deleteVertexAddEdge (o : (G.deleteVerts {v₀}).Orientation)
     (he : eNew ∉ E(G.deleteVerts {v₀})) (hv₁ : v₁ ∈ V(G.deleteVerts {v₀}))
     (hv₂ : v₂ ∈ V(G.deleteVerts {v₀})) :
@@ -645,26 +681,33 @@ variable {α : Type u} {β : Type v} {Γ : Type w} [Group Γ] (M : GainGraph α 
 and `(M.gain e)⁻¹` otherwise. -/
 noncomputable def outwardGain (v₀ : α) (e : E(M.graph)) : Γ :=
   let _ := Classical.decEq α; if (M.orient.tail e).1 = v₀ then M.gain e else (M.gain e)⁻¹
+
 /-- The other endpoint of an edge `e` relative to `v₀`: `M.orient.head e` if
 `(M.orient.tail e).1 = v₀`, and `M.orient.tail e` otherwise. -/
 noncomputable def otherEnd (v₀ : α) (e : E(M.graph)) : V(M.graph) :=
   let _ := Classical.decEq α; if (M.orient.tail e).1 = v₀ then M.orient.head e else M.orient.tail e
+
 /-- Definitional unfolding of `Graph.GainGraph.outwardGain`. -/
 theorem outwardGain_def (v₀ : α) (e : E(M.graph)) : M.outwardGain v₀ e =
     let _ := Classical.decEq α; if (M.orient.tail e).1 = v₀ then M.gain e else (M.gain e)⁻¹ := rfl
+
 /-- Definitional unfolding of `Graph.GainGraph.otherEnd`. -/
 theorem otherEnd_def (v₀ : α) (e : E(M.graph)) : M.otherEnd v₀ e =
     let _ := Classical.decEq α
     if (M.orient.tail e).1 = v₀ then M.orient.head e else M.orient.tail e := rfl
+
 @[simp, grind =] theorem outwardGain_of_tail_eq {v₀ : α} {e : E(M.graph)}
     (h : (M.orient.tail e).1 = v₀) : M.outwardGain v₀ e = M.gain e := by
   have := Classical.decEq α; simp [outwardGain, h]
+
 @[simp, grind =] theorem outwardGain_of_tail_ne {v₀ : α} {e : E(M.graph)}
     (h : (M.orient.tail e).1 ≠ v₀) : M.outwardGain v₀ e = (M.gain e)⁻¹ := by
   have := Classical.decEq α; simp [outwardGain, h]
+
 @[simp, grind =] theorem otherEnd_of_tail_eq {v₀ : α} {e : E(M.graph)}
     (h : (M.orient.tail e).1 = v₀) : M.otherEnd v₀ e = M.orient.head e := by
   have := Classical.decEq α; simp [otherEnd, h]
+
 @[simp, grind =] theorem otherEnd_of_tail_ne {v₀ : α} {e : E(M.graph)}
     (h : (M.orient.tail e).1 ≠ v₀) : M.otherEnd v₀ e = M.orient.tail e := by
   have := Classical.decEq α; simp [otherEnd, h]
@@ -714,10 +757,13 @@ def reorient (flip : E(M.graph) → Bool) : GainGraph α β Γ where
 
 @[simp, grind =] theorem reorient_graph (flip : E(M.graph) → Bool) :
     (M.reorient flip).graph = M.graph := rfl
+
 @[simp, grind =] theorem reorient_tail (flip : E(M.graph) → Bool) (e : E(M.graph)) :
     (M.reorient flip).orient.tail e = if flip e then M.orient.head e else M.orient.tail e := rfl
+
 @[simp, grind =] theorem reorient_head (flip : E(M.graph) → Bool) (e : E(M.graph)) :
     (M.reorient flip).orient.head e = if flip e then M.orient.tail e else M.orient.head e := rfl
+
 @[simp, grind =] theorem reorient_gain (flip : E(M.graph) → Bool) (e : E(M.graph)) :
     (M.reorient flip).gain e = if flip e then (M.gain e)⁻¹ else M.gain e := rfl
 
@@ -776,15 +822,20 @@ noncomputable def reorientOutwardIso (v₀ : α) : M.Iso (M.reorientOutward v₀
 /-- Delete a single vertex `v₀` from a gain multigraph `M`. -/
 def deleteVertex (v₀ : α) : GainGraph α β Γ :=
   M.restrictSubgraph (Graph.deleteVerts_le : M.graph.deleteVerts {v₀} ≤ M.graph)
+
 @[simp, grind =] theorem deleteVertex_graph (v₀ : α) :
     (M.deleteVertex v₀).graph = M.graph.deleteVerts {v₀} := rfl
+
 /-- Delete a single edge `e` from a gain multigraph `M`. -/
 def deleteEdge (e : β) : GainGraph α β Γ :=
   M.restrictSubgraph (Graph.deleteEdges_le : M.graph.deleteEdges {e} ≤ M.graph)
+
 @[simp, grind =] theorem deleteEdge_graph (e : β) :
     (M.deleteEdge e).graph = M.graph.deleteEdges {e} := rfl
+
 /-- View an actual vertex of `M.graph` as an actual vertex of `(M.deleteEdge e).graph`. -/
 def deleteEdgeVertex (e : β) (v : V(M.graph)) : V((M.deleteEdge e).graph) := ⟨v.1, by simp [v.2]⟩
+
 @[simp, grind =] theorem coe_deleteEdgeVertex (e : β) (v : V(M.graph)) :
     ((M.deleteEdgeVertex e v) : α) = v.1 := rfl
 
@@ -809,6 +860,7 @@ def toGraphIso (φ : M₁.Iso M₂) : M₁.graph.Iso M₂.graph where
 
 @[simp, grind =] theorem toGraphIso_vertexEquiv (φ : M₁.Iso M₂) :
     φ.toGraphIso.vertexEquiv = φ.equivV := rfl
+
 @[simp, grind =] theorem toGraphIso_edgeEquiv (φ : M₁.Iso M₂) :
     φ.toGraphIso.edgeEquiv = φ.equivE := rfl
 
@@ -970,19 +1022,23 @@ def deleteEdgeIso (φ : M₁.Iso M₂) (e : E(M₁.graph)) :
 theorem deleteVertexIso_equivV_coe (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁.graph))
     (v : V((M₁.deleteVertex v₀).graph)) : ((φ.deleteVertexIso hv₀).equivV v : α₂) =
       (φ.equivV ⟨v.1, Graph.deleteVerts_le.vertexSet_mono v.2⟩).1 := rfl
+
 theorem deleteEdgeIso_equivV_coe (φ : M₁.Iso M₂) (e : E(M₁.graph))
     (v : V((M₁.deleteEdge e.1).graph)) : ((φ.deleteEdgeIso e).equivV v : α₂) =
       (φ.equivV ⟨v.1, Graph.deleteEdges_le.vertexSet_mono v.2⟩).1 := rfl
+
 private lemma iso_tail_eq_of_eq (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁.graph))
     {e : E(M₁.graph)} {v : V(M₁.graph)} (hv : v.1 = v₀)
     (hmap : M₂.orient.tail (φ.equivE e) = φ.equivV v) :
     (M₂.orient.tail (φ.equivE e)).1 = (φ.equivV ⟨v₀, hv₀⟩).1 := by
   rw [hmap]; exact congrArg Subtype.val (congrArg φ.equivV (Subtype.ext hv))
+
 private lemma iso_tail_ne_of_ne (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁.graph))
     {e : E(M₁.graph)} {v : V(M₁.graph)} (hv : v.1 ≠ v₀)
     (hmap : M₂.orient.tail (φ.equivE e) = φ.equivV v) :
     (M₂.orient.tail (φ.equivE e)).1 ≠ (φ.equivV ⟨v₀, hv₀⟩).1 := fun hEq ↦ by
   rw [hmap] at hEq; exact hv (congrArg Subtype.val (φ.equivV.injective (Subtype.ext hEq)))
+
 /-- Gain-multigraph isomorphisms commute with `otherEnd` for edges incident to `v₀`. -/
 theorem otherEnd_eq (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁.graph)) {e : E(M₁.graph)}
     (hinc : M₁.graph.Inc e.1 v₀) :
@@ -1005,6 +1061,7 @@ theorem otherEnd_eq (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁
         rw [M₂.otherEnd_of_tail_ne (φ.iso_tail_ne_of_ne hv₀ hh₁ hh), M₁.otherEnd_of_tail_eq ht₁, hh]
       · have hh₁ : (M₁.orient.head e).1 = v₀ := hinc_ends.resolve_left ht₁
         rw [M₂.otherEnd_of_tail_eq (φ.iso_tail_eq_of_eq hv₀ hh₁ hh), M₁.otherEnd_of_tail_ne ht₁, ht]
+
 /-- Gain-multigraph isomorphisms preserve `outwardGain` for non-loop edges incident to `v₀`. -/
 theorem outwardGain_eq (φ : M₁.Iso M₂) {v₀ : α₁} (hv₀ : v₀ ∈ V(M₁.graph)) {e : E(M₁.graph)}
     (hinc : M₁.graph.Inc e.1 v₀) (hnl : ¬ M₁.graph.IsLoopAt e.1 v₀) :
@@ -1045,6 +1102,7 @@ def IsSplitTight (χ : Γ →* ℤˣ) (M : GainGraph α β Γ) : Prop :=
       H.IsKLSparse 2 2) ∧
     (∀ ⦃H : Graph α β⦄ (hHM : H ≤ M.graph), (M.restrictSubgraph hHM).IsBalanced →
       H.IsKLSparse 2 3)
+
 /-- Definitional unfolding of `Graph.GainGraph.IsSplitTight`. -/
 theorem isSplitTight_def (χ : Γ →* ℤˣ) (M : GainGraph α β Γ) :
     M.IsSplitTight χ = (M.graph.IsKLTight 2 1 ∧
@@ -1052,6 +1110,7 @@ theorem isSplitTight_def (χ : Γ →* ℤˣ) (M : GainGraph α β Γ) :
         H.IsKLSparse 2 2) ∧
       (∀ ⦃H : Graph α β⦄ (hHM : H ≤ M.graph), (M.restrictSubgraph hHM).IsBalanced →
         H.IsKLSparse 2 3)) := rfl
+
 @[simp, grind =] theorem isSplitTight_iff (χ : Γ →* ℤˣ) (M : GainGraph α β Γ) :
     M.IsSplitTight χ ↔ M.graph.IsKLTight 2 1 ∧
       (∀ ⦃H : Graph α β⦄ (hHM : H ≤ M.graph), (M.restrictSubgraph hHM).IsHomBalanced χ →
@@ -1182,20 +1241,24 @@ variable {α : Type u} {β : Type v} {Γ : Type w} [Group Γ]
 /-- Every `χ`-split-tight gain multigraph has a connected underlying multigraph. -/
 theorem IsSplitTight.connected {χ : Γ →* ℤˣ} {M : GainGraph α β Γ} (hM : M.IsSplitTight χ) :
     M.graph.Connected := hM.1.connected_two_one
+
 /-- Every `χ`-split-tight gain multigraph has at least `1` vertex. -/
 theorem IsSplitTight.one_le_ncard_vertexSet {χ : Γ →* ℤˣ} {M : GainGraph α β Γ}
     (hM : M.IsSplitTight χ) : 1 ≤ V(M.graph).ncard := hM.1.one_le_ncard_vertexSet_of_two_one
+
 /-- On at least `2` vertices, every actual vertex of a `χ`-split-tight gain multigraph has degree
 at least `2`. -/
 theorem IsSplitTight.two_le_degree {χ : Γ →* ℤˣ} {M : GainGraph α β Γ} (hM : M.IsSplitTight χ)
     (hV : 2 ≤ V(M.graph).ncard) {v : α} (hv : v ∈ V(M.graph)) : 2 ≤ M.graph.degree v :=
   hM.1.two_le_degree_of_two_one hV hv
+
 /-- Every `χ`-split-tight gain multigraph on at least `2` vertices has a vertex of degree `2` or
 `3`. -/
 theorem IsSplitTight.exists_degree_two_or_three {χ : Γ →* ℤˣ} {M : GainGraph α β Γ}
     (hM : M.IsSplitTight χ) (hV : 2 ≤ V(M.graph).ncard) :
     ∃ v ∈ V(M.graph), M.graph.degree v = 2 ∨ M.graph.degree v = 3 :=
   hM.1.exists_degree_two_or_three_of_two_one hV
+
 /-- Split-tightness forcing (`χ`-balance obstruction): any subgraph `H ≤ M.graph` of a
 `χ`-split-tight gain multigraph attaining `|E(H)| + 1 = 2 * |V(H)|` cannot be `χ`-balanced. -/
 theorem IsSplitTight.not_isHomBalanced_of_ncard_eq {χ : Γ →* ℤˣ} {M : GainGraph α β Γ}
@@ -1205,6 +1268,7 @@ theorem IsSplitTight.not_isHomBalanced_of_ncard_eq {χ : Γ →* ℤˣ} {M : Gai
   have hEne : E(H).Nonempty :=
     (ncard_pos (hM.1.isKLSparse.finite_edgeSet.subset hHM.edgeSet_mono)).mp (by omega)
   have hle := (hM.2.1 hHM hbal).ncard_edgeSet_add_le_of_nonempty hEne; omega
+
 /-- Split-tightness forcing (balance obstruction): any subgraph `H ≤ M.graph` of a
 `χ`-split-tight gain multigraph with `E(H).Nonempty` and `¬ (|E(H)| + 2 ≤ 2 * |V(H)|)` cannot
 be balanced. -/
@@ -1330,6 +1394,7 @@ theorem isSplitTight_orderTwoLoopExample : orderTwoLoopExample.IsSplitTight (Mon
   have hE : E(orderTwoLoopExample.graph) = {()} := by rw [hG]; ext x; simp
   have hl : orderTwoLoopExample.graph.IsLoopAt () () := by rw [hG]; simp
   refine ⟨(), l, by rw [hG]; simp, hE, hl, ?_⟩; change (-1 : ℤˣ) ≠ 1; decide
+
 /-- Sharpness witness on `ℤˣ × ℤˣ` with `χ := MonoidHom.fst ℤˣ ℤˣ`: a valid `1`-vertex loop
 gain multigraph whose loop has non-identity gain `(1, -1)` yet trivial `χ`-projection, so it is
 `(2, 1)`-tight and all balanced subgraphs are `(2, 3)`-sparse, yet it fails `IsSplitTight χ`. -/
@@ -1340,6 +1405,7 @@ def trivialChiLoopExample : GainGraph Unit Unit (ℤˣ × ℤˣ) where
   gain_ne_one_of_isLoop _ _ := by decide
   eq_of_same_orient_gain_eq _ _ _ _ _ := Subtype.ext (Subsingleton.elim _ _)
   eq_of_rev_orient_gain_eq_inv _ _ _ _ _ := Subtype.ext (Subsingleton.elim _ _)
+
 /-- `trivialChiLoopExample` is not `(MonoidHom.fst ℤˣ ℤˣ)`-split-tight because its loop gain
 `(1, -1)` lies in `ker χ`. -/
 theorem not_isSplitTight_trivialChiLoopExample :

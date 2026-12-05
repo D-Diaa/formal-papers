@@ -720,7 +720,7 @@ theorem mixed_log_cut_bound {G : SimpleGraph V} [DecidableRel G.Adj]
 
 end CutVerification
 
-/-! ### 4. Per-Cluster UP/DOWN Flows, Hub Flows, and Final Räcke Decomposition -/
+/-! ### 4. Boundary/Hub Distributions and Per-Cluster UP-Flows -/
 
 section HubFlowRouting
 

@@ -62,30 +62,37 @@ variable {V : Type*}
 
 private lemma induce_dir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).dir.Adj x y ↔ G.dir.Adj x.1 y.1 := by rw [dir_induce, Digraph.induce_adj]
+
 private lemma induce_bidir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).bidir.Adj x y ↔ G.bidir.Adj x.1 y.1 := by rw [bidir_induce]; rfl
+
 private lemma isBidirectedConnected_induce_mem {G : MixedGraph V} {S : Set V}
     (hS : G.IsBidirectedConnected S) {u v : V} (hu : u ∈ S) (hv : v ∈ S) :
     (G.induce S).bidir.Reachable ⟨u, hu⟩ ⟨v, hv⟩ := by
   rw [isBidirectedConnected_iff, ← bidir_induce] at hS; exact hS.2 hu hv
+
 private lemma induce_bidir_reachable_mono {G : MixedGraph V} {C₁ C₂ : Set V} (h : C₁ ⊆ C₂)
     {x y : C₁} (hr : (G.induce C₁).bidir.Reachable x y) :
     (G.induce C₂).bidir.Reachable ⟨x.1, h x.2⟩ ⟨y.1, h y.2⟩ :=
   SimpleGraph.Reachable.map (⟨Set.inclusion h, fun hadj ↦ by
     have h' := induce_bidir_adj.mp hadj; exact induce_bidir_adj.mpr h'⟩ :
       (G.induce C₁).bidir →g (G.induce C₂).bidir) hr
+
 private lemma induce_dir_reflTransGen_mono {G : MixedGraph V} {C₁ C₂ : Set V} (h : C₁ ⊆ C₂)
     {x y : C₁} (hr : ReflTransGen (G.induce C₁).dir.Adj x y) :
     ReflTransGen (G.induce C₂).dir.Adj ⟨x.1, h x.2⟩ ⟨y.1, h y.2⟩ := by
   induction hr with
   | refl => exact .refl
   | tail _ hadj ih => have h' := induce_dir_adj.mp hadj; exact ih.tail (induce_dir_adj.mpr h')
+
 private lemma induce_dir_reflTransGen_val {G : MixedGraph V} {S : Set V} {x y : S}
     (hr : ReflTransGen (G.induce S).dir.Adj x y) : ReflTransGen G.dir.Adj x.1 y.1 := by
   induction hr with | refl => exact .refl | tail _ hadj ih => exact ih.tail (induce_dir_adj.mp hadj)
+
 private lemma transGen_of_transGen_reflTransGen {r : V → V → Prop} {a b c : V}
     (h₁ : TransGen r a b) (h₂ : ReflTransGen r b c) : TransGen r a c := by
   induction h₂ with | refl => exact h₁ | tail _ hadj ih => exact ih.tail hadj
+
 private lemma vertexClosure_subset_closure {G : MixedGraph V} {x : V} {S : Set V} (hx : x ∈ S) :
     G.vertexClosure x ⊆ G.closure S := by
   rw [vertexClosure_def]; exact G.closure_mono (Set.singleton_subset_iff.mpr hx)
@@ -110,6 +117,7 @@ theorem isBidirectedConnected_closure_pair_iff {G : MixedGraph V} {a b : V} :
     · exact hab.symm
     · exact .refl _
   exact (huc₁.trans hc₁₂).trans hvc₂.symm
+
 private lemma isBidirectedConnected_closure_pair_of_mem_bidir {G : MixedGraph V} {a b x y : V}
     (hx : x ∈ G.vertexClosure a) (hy : y ∈ G.vertexClosure b) (hbi : G.bidir.Adj x y) :
     G.IsBidirectedConnected (G.closure {a, b}) :=
@@ -120,11 +128,13 @@ private lemma isBidirectedConnected_closure_pair_of_mem_bidir {G : MixedGraph V}
       (induce_bidir_reachable_mono (vertexClosure_subset_closure (Set.mem_insert_of_mem a rfl))
         (isBidirectedConnected_induce_mem (G.isBidirectedConnected_vertexClosure b) hy
           (G.self_mem_vertexClosure b))))
+
 private lemma closure_pair_subset_of_isReachableSet {G : MixedGraph V} {S : Set V}
     (hS : G.IsReachableSet S) {a b : V} (ha : a ∈ S) (hb : b ∈ S)
     (hab : G.aridProjection.bidir.Adj a b) : G.closure {a, b} ⊆ S :=
   closure_subset_of_isReachableSet hS (Set.pair_subset_iff.mpr ⟨ha, hb⟩)
     ((aridProjection_bidir_adj G a b).mp hab).2.1
+
 private lemma vertexClosure_subset_of_mem_vertexClosure {G : MixedGraph V} {x y : V}
     (hx : x ∈ G.vertexClosure y) : G.vertexClosure x ⊆ G.vertexClosure y := by
   rw [vertexClosure_def] at hx; rw [vertexClosure_def, vertexClosure_def]
@@ -136,20 +146,24 @@ theorem parentSet_vertexClosure_of_mem_ne {G : MixedGraph V} {a b : V}
   rcases ReflTransGen.cases_head (reflTransGen_induce_vertexClosure ha) with heq | ⟨w, haw, _⟩
   · exact absurd (congrArg Subtype.val heq) hne
   · exact mem_parentSet_iff.mpr ⟨w.1, w.2, induce_dir_adj.mp haw⟩
+
 private lemma reflTransGen_of_mem_vertexClosure {G : MixedGraph V} {a b : V}
     (ha : a ∈ G.vertexClosure b) : ReflTransGen G.dir.Adj a b := by
   obtain ⟨u, hu, hab⟩ := mem_ancestors_iff.mp (G.vertexClosure_subset_ancestors b ha)
   rw [Set.mem_singleton_iff] at hu; exact hu ▸ hab
+
 private lemma district_fixSet_compl_subset {G : MixedGraph V} {R : Set V} {v : V} (hv : v ∈ R) :
     (G.fixSet Rᶜ).district v ⊆ R := by
   intro u hu; rcases (mem_district_iff.mp hu).symm with ⟨p⟩
   cases p with | nil => exact hv | @cons _ w _ hadj _ =>
     exact notMem_compl_iff.mp ((G.bidir_fixSet_adj Rᶜ u w).mp hadj).1
+
 private lemma bidir_fixSet_compl_mem_district {G : MixedGraph V} {S : Set V} {r w v : V}
     (hw : w ∈ (G.fixSet Sᶜ).district r) (hwS : w ∈ S) (hvS : v ∈ S) (hbi : G.bidir.Adj w v) :
     v ∈ (G.fixSet Sᶜ).district r :=
   mem_district_iff.mpr ((mem_district_iff.mp hw).trans ((G.bidir_fixSet_adj Sᶜ w v).mpr
     ⟨notMem_compl_iff.mpr hwS, notMem_compl_iff.mpr hvS, hbi⟩).reachable)
+
 private lemma bidir_reachable_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {r : V} (hr : r ∈ S)
     {u : V} : (G.fixSet Sᶜ).bidir.Reachable r u ↔
       ∃ hu : u ∈ S, (G.induce S).bidir.Reachable ⟨r, hr⟩ ⟨u, hu⟩ := by
@@ -164,11 +178,13 @@ private lemma bidir_reachable_fixSet_compl_iff {G : MixedGraph V} {S : Set V} {r
     intro a b q; induction q with | nil => exact .refl _ | @cons a b _ hadj _ ih =>
       exact ((G.bidir_fixSet_adj Sᶜ a.1 b.1).mpr ⟨notMem_compl_iff.mpr a.2,
         notMem_compl_iff.mpr b.2, induce_bidir_adj.mp hadj⟩).reachable.trans ih
+
 private lemma parentSet_fixSet_compl_eq_of_subset {G : MixedGraph V} {S T : Set V}
     (hTS : T ⊆ S) : (G.fixSet Sᶜ).parentSet T = G.parentSet T := by
   ext u; simp only [mem_parentSet_iff, dir_fixSet, Digraph.deleteInEdges_adj, Set.mem_compl_iff,
     not_not]
   exact ⟨fun ⟨v, hv, _, h⟩ ↦ ⟨v, hv, h⟩, fun ⟨v, hv, h⟩ ↦ ⟨v, hv, hTS hv, h⟩⟩
+
 private lemma exists_adj_crossing_of_walk {W : Type*} {B : SimpleGraph W} {P Q : W → Prop}
     (hP : ∀ ⦃a b : W⦄, P a → B.Adj a b → P b) {x y : W} (p : B.Walk x y)
     (hPx : P x) (hQx : Q x) (hnQy : ¬ Q y) :
@@ -177,6 +193,7 @@ private lemma exists_adj_crossing_of_walk {W : Type*} {B : SimpleGraph W} {P Q :
     by_cases hQb : Q b
     · exact ih (hP hPx hadj) hQb hnQy
     · exact ⟨a, b, hPx, hQx, hP hPx hadj, hQb, hadj⟩
+
 private lemma exists_mem_forall_not_transGen {W : Type*} [Finite W] {H : MixedGraph W}
     (hH : H.IsADMG) {T : Set W} (hT : T.Nonempty) :
     ∃ u ∈ T, ∀ w ∈ T, ¬ TransGen H.dir.Adj u w := by

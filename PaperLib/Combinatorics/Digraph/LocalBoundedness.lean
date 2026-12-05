@@ -188,17 +188,24 @@ theorem Iso.image_arcNeighborSet {D : Digraph V} {E : Digraph W} (φ : D.Iso E) 
 /-- The set `D.outNeighborSet u ∩ D.inNeighborSet v` of vertices `w` lying on a two-step path
 `u → w → v`. -/
 def betweenIn (D : Digraph V) (u v : V) : Set V := D.outNeighborSet u ∩ D.inNeighborSet v
+
 lemma betweenIn_def (D : Digraph V) (u v : V) :
     D.betweenIn u v = D.outNeighborSet u ∩ D.inNeighborSet v := rfl
+
 @[simp, grind =] theorem mem_betweenIn_iff {D : Digraph V} {u v w : V} :
     w ∈ D.betweenIn u v ↔ D.Adj u w ∧ D.Adj w v := .rfl
+
 theorem betweenIn_eq_arcNeighborSet_swap (D : Digraph V) (u v : V) :
     D.betweenIn u v = D.arcNeighborSet v u := rfl
+
 @[simp] theorem betweenIn_reverse (D : Digraph V) (u v : V) :
     D.reverse.betweenIn u v = D.arcNeighborSet u v := by ext w; simp [and_comm]
+
 @[simp] theorem betweenIn_bot (u v : V) : (⊥ : Digraph V).betweenIn u v = ∅ := by ext; simp
+
 theorem betweenIn_mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (u v : V) :
     D₁.betweenIn u v ⊆ D₂.betweenIn u v := fun _ ⟨h₁, h₂⟩ ↦ ⟨hle h₁, hle h₂⟩
+
 theorem Iso.image_betweenIn {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (u v : V) :
     φ '' D.betweenIn u v = E.betweenIn (φ u) (φ v) := by
   simpa only [betweenIn_eq_arcNeighborSet_swap] using φ.image_arcNeighborSet v u
@@ -219,12 +226,16 @@ def Iso.induceInNeighborSet {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (v : 
 `t`-acyclically colorable subdigraph. -/
 def IsOutBounded (D : Digraph V) (t : ℕ) : Prop :=
   ∀ v : V, (D.induce (D.outNeighborSet v)).AcyclicColorable t
+
 lemma isOutBounded_def (D : Digraph V) (t : ℕ) :
     D.IsOutBounded t = ∀ v : V, (D.induce (D.outNeighborSet v)).AcyclicColorable t := rfl
+
 @[grind =] theorem isOutBounded_iff {D : Digraph V} {t : ℕ} :
     D.IsOutBounded t ↔ ∀ v : V, (D.induce (D.outNeighborSet v)).AcyclicColorable t := .rfl
+
 theorem IsOutBounded.mono {D : Digraph V} {t₁ t₂ : ℕ} (hle : t₁ ≤ t₂)
     (h : D.IsOutBounded t₁) : D.IsOutBounded t₂ := fun v ↦ (h v).mono hle
+
 theorem IsOutBounded.induce {D : Digraph V} {t : ℕ} (h : D.IsOutBounded t) (S : Set V) :
     (D.induce S).IsOutBounded t := by
   intro x
@@ -238,14 +249,17 @@ theorem IsOutBounded.induce {D : Digraph V} {t : ℕ} (h : D.IsOutBounded t) (S 
       have h0 := induce_adj.mp (induce_adj.mp (induce_adj.mp hadj))
       exact induce_adj.mpr (induce_adj.mpr h0)⟩
   exact φ.isAcyclic_of_codomain (hc a)
+
 theorem Iso.isOutBounded_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {t : ℕ} :
     D.IsOutBounded t ↔ E.IsOutBounded t := by
   refine ⟨fun h w ↦ ?_, fun h v ↦ (φ.induceOutNeighborSet v).acyclicColorable_iff.mpr (h (φ v))⟩
   obtain ⟨v, rfl⟩ := φ.surjective w
   exact (φ.induceOutNeighborSet v).acyclicColorable_iff.mp (h v)
+
 theorem isOutBounded_iff_forall_echromaticNumber_le {D : Digraph V} {t : ℕ} :
     D.IsOutBounded t ↔ ∀ v : V, (D.induce (D.outNeighborSet v)).echromaticNumber ≤ t :=
   forall_congr' fun _ ↦ echromaticNumber_le_iff_acyclicColorable.symm
+
 theorem isOutBounded_iff_forall_chromaticNumber_le [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {t : ℕ} :
     D.IsOutBounded t ↔ ∀ v : V, (D.induce (D.outNeighborSet v)).chromaticNumber ≤ t :=
@@ -255,31 +269,40 @@ theorem isOutBounded_iff_forall_chromaticNumber_le [Finite V] {D : Digraph V}
 `t`-acyclically colorable subdigraph. -/
 def IsInBounded (D : Digraph V) (t : ℕ) : Prop :=
   ∀ v : V, (D.induce (D.inNeighborSet v)).AcyclicColorable t
+
 lemma isInBounded_def (D : Digraph V) (t : ℕ) :
     D.IsInBounded t = ∀ v : V, (D.induce (D.inNeighborSet v)).AcyclicColorable t := rfl
+
 @[grind =] theorem isInBounded_iff {D : Digraph V} {t : ℕ} :
     D.IsInBounded t ↔ ∀ v : V, (D.induce (D.inNeighborSet v)).AcyclicColorable t := .rfl
+
 @[simp] theorem isOutBounded_reverse_iff {D : Digraph V} {t : ℕ} :
     D.reverse.IsOutBounded t ↔ D.IsInBounded t :=
   forall_congr' fun v ↦ by
     rw [outNeighborSet_reverse, ← reverse_induce, acyclicColorable_reverse_iff]
+
 @[simp] theorem isInBounded_reverse_iff {D : Digraph V} {t : ℕ} :
     D.reverse.IsInBounded t ↔ D.IsOutBounded t :=
   forall_congr' fun v ↦ by
     rw [inNeighborSet_reverse, ← reverse_induce, acyclicColorable_reverse_iff]
+
 theorem IsInBounded.mono {D : Digraph V} {t₁ t₂ : ℕ} (hle : t₁ ≤ t₂)
     (h : D.IsInBounded t₁) : D.IsInBounded t₂ := fun v ↦ (h v).mono hle
+
 theorem IsInBounded.induce {D : Digraph V} {t : ℕ} (h : D.IsInBounded t) (S : Set V) :
     (D.induce S).IsInBounded t := by
   rw [← isOutBounded_reverse_iff, reverse_induce]
   exact (isOutBounded_reverse_iff.mpr h).induce S
+
 theorem Iso.isInBounded_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {t : ℕ} :
     D.IsInBounded t ↔ E.IsInBounded t := by
   rw [← isOutBounded_reverse_iff, ← isOutBounded_reverse_iff]
   exact φ.reverse.isOutBounded_iff
+
 theorem isInBounded_iff_forall_echromaticNumber_le {D : Digraph V} {t : ℕ} :
     D.IsInBounded t ↔ ∀ v : V, (D.induce (D.inNeighborSet v)).echromaticNumber ≤ t :=
   forall_congr' fun _ ↦ echromaticNumber_le_iff_acyclicColorable.symm
+
 theorem isInBounded_iff_forall_chromaticNumber_le [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {t : ℕ} :
     D.IsInBounded t ↔ ∀ v : V, (D.induce (D.inNeighborSet v)).chromaticNumber ≤ t :=
@@ -289,14 +312,17 @@ theorem isInBounded_iff_forall_chromaticNumber_le [Finite V] {D : Digraph V}
 `D.arcNeighborSet u v` induces a `t`-acyclically colorable subdigraph. -/
 def IsArcBounded (D : Digraph V) (t : ℕ) : Prop :=
   ∀ ⦃u v : V⦄, D.Adj u v → (D.induce (D.arcNeighborSet u v)).AcyclicColorable t
+
 lemma isArcBounded_def (D : Digraph V) (t : ℕ) :
     D.IsArcBounded t =
       ∀ ⦃u v : V⦄, D.Adj u v → (D.induce (D.arcNeighborSet u v)).AcyclicColorable t :=
   rfl
+
 @[grind =] theorem isArcBounded_iff {D : Digraph V} {t : ℕ} :
     D.IsArcBounded t ↔
       ∀ ⦃u v : V⦄, D.Adj u v → (D.induce (D.arcNeighborSet u v)).AcyclicColorable t :=
   .rfl
+
 @[simp] theorem isArcBounded_reverse_iff {D : Digraph V} {t : ℕ} :
     D.reverse.IsArcBounded t ↔ D.IsArcBounded t := by
   refine ⟨fun h u v huv ↦ ?_, fun h u v huv ↦ ?_⟩
@@ -305,8 +331,10 @@ lemma isArcBounded_def (D : Digraph V) (t : ℕ) :
   · have h' := h ((reverse_adj D u v).mp huv)
     rw [arcNeighborSet_reverse, ← reverse_induce, acyclicColorable_reverse_iff]
     exact h'
+
 theorem IsArcBounded.mono {D : Digraph V} {t₁ t₂ : ℕ} (hle : t₁ ≤ t₂)
     (h : D.IsArcBounded t₁) : D.IsArcBounded t₂ := fun _ _ huv ↦ (h huv).mono hle
+
 theorem IsArcBounded.induce {D : Digraph V} {t : ℕ} (h : D.IsArcBounded t) (S : Set V) :
     (D.induce S).IsArcBounded t := by
   intro x y hxy
@@ -322,6 +350,7 @@ theorem IsArcBounded.induce {D : Digraph V} {t : ℕ} (h : D.IsArcBounded t) (S 
       have h0 := induce_adj.mp (induce_adj.mp (induce_adj.mp hadj))
       exact induce_adj.mpr (induce_adj.mpr h0)⟩
   exact φ.isAcyclic_of_codomain (hc a)
+
 theorem Iso.isArcBounded_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {t : ℕ} :
     D.IsArcBounded t ↔ E.IsArcBounded t := by
   refine ⟨fun h x y hxy ↦ ?_, fun h u v huv ↦ ?_⟩
@@ -331,6 +360,7 @@ theorem Iso.isArcBounded_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {t :
       (h (φ.map_rel_iff.mp hxy))
   · exact (φ.induce (φ.image_arcNeighborSet u v)).acyclicColorable_iff.mpr
       (h (φ.map_rel_iff.mpr huv))
+
 theorem IsOutBounded.isArcBounded {D : Digraph V} {t : ℕ} (h : D.IsOutBounded t) :
     D.IsArcBounded t := by
   intro u v _
@@ -344,13 +374,16 @@ theorem IsOutBounded.isArcBounded {D : Digraph V} {t : ℕ} (h : D.IsOutBounded 
       have h0 := induce_adj.mp (induce_adj.mp hadj)
       exact induce_adj.mpr (induce_adj.mpr h0)⟩
   exact φ.isAcyclic_of_codomain (hc a)
+
 theorem IsInBounded.isArcBounded {D : Digraph V} {t : ℕ} (h : D.IsInBounded t) :
     D.IsArcBounded t :=
   isArcBounded_reverse_iff.mp (isOutBounded_reverse_iff.mpr h).isArcBounded
+
 theorem isArcBounded_iff_forall_echromaticNumber_le {D : Digraph V} {t : ℕ} :
     D.IsArcBounded t ↔
       ∀ ⦃u v : V⦄, D.Adj u v → (D.induce (D.arcNeighborSet u v)).echromaticNumber ≤ t :=
   forall₂_congr fun _ _ ↦ imp_congr_right fun _ ↦ echromaticNumber_le_iff_acyclicColorable.symm
+
 theorem isArcBounded_iff_forall_chromaticNumber_le [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {t : ℕ} :
     D.IsArcBounded t ↔

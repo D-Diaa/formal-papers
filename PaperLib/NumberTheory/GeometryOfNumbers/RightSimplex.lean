@@ -45,8 +45,10 @@ namespace MeasureTheory
 /-- Anisotropic right simplex `{x : Fin n → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i / a i ≤ 1}`. -/
 def rightSimplex (n : ℕ) (a : Fin n → ℝ) : Set (Fin n → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i / a i ≤ 1}
+
 theorem rightSimplex_def (n : ℕ) (a : Fin n → ℝ) :
     rightSimplex n a = {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i / a i ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_rightSimplex_iff {n : ℕ} {a : Fin n → ℝ} {x : Fin n → ℝ} :
     x ∈ rightSimplex n a ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i / a i ≤ 1 := Iff.rfl
 
@@ -93,9 +95,11 @@ theorem volume_real_rightSimplex {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 < 
 /-- Finite set of nonnegative integer points `m : Fin n → ℕ` in `rightSimplex n a`. -/
 noncomputable def nonnegRightSimplexLattice (n : ℕ) (a : Fin n → ℝ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun i : Fin n ↦ Finset.Iic ⌊a i⌋₊).filter fun m ↦ ∑ i, (m i : ℝ) / a i ≤ 1
+
 theorem nonnegRightSimplexLattice_def (n : ℕ) (a : Fin n → ℝ) :
     nonnegRightSimplexLattice n a = (Fintype.piFinset fun i : Fin n ↦ Finset.Iic ⌊a i⌋₊).filter
       fun m ↦ ∑ i, (m i : ℝ) / a i ≤ 1 := rfl
+
 @[simp, grind =] theorem mem_nonnegRightSimplexLattice_iff {n : ℕ} {a : Fin n → ℝ}
     (ha : ∀ i, 0 < a i) {m : Fin n → ℕ} :
     m ∈ nonnegRightSimplexLattice n a ↔ ∑ i, (m i : ℝ) / a i ≤ 1 := by
@@ -107,8 +111,10 @@ theorem nonnegRightSimplexLattice_def (n : ℕ) (a : Fin n → ℝ) :
 /-- Finite set of strictly positive integer points `m` (`∀ i, 1 ≤ m i`) in `rightSimplex n a`. -/
 noncomputable def posRightSimplexLattice (n : ℕ) (a : Fin n → ℝ) : Finset (Fin n → ℕ) :=
   (nonnegRightSimplexLattice n a).filter fun m ↦ ∀ i, 1 ≤ m i
+
 theorem posRightSimplexLattice_def (n : ℕ) (a : Fin n → ℝ) :
     posRightSimplexLattice n a = (nonnegRightSimplexLattice n a).filter fun m ↦ ∀ i, 1 ≤ m i := rfl
+
 @[simp, grind =] theorem mem_posRightSimplexLattice_iff {n : ℕ} {a : Fin n → ℝ}
     (ha : ∀ i, 0 < a i) {m : Fin n → ℕ} :
     m ∈ posRightSimplexLattice n a ↔ (∀ i, 1 ≤ m i) ∧ ∑ i, (m i : ℝ) / a i ≤ 1 := by
@@ -116,6 +122,7 @@ theorem posRightSimplexLattice_def (n : ℕ) (a : Fin n → ℝ) :
 
 /-- The number `P_n(a)` of strictly positive integer points in `rightSimplex n a`. -/
 noncomputable def posRightSimplexCount (n : ℕ) (a : Fin n → ℝ) : ℕ := #(posRightSimplexLattice n a)
+
 theorem posRightSimplexCount_def (n : ℕ) (a : Fin n → ℝ) :
     posRightSimplexCount n a = #(posRightSimplexLattice n a) := rfl
 
@@ -266,13 +273,16 @@ theorem factorial_mul_posRightSimplexCount_const_eq_iff {n : ℕ} (hn : 1 ≤ n)
 
 /-- The falling-factorial defect polynomial `p_q(X) = (X - 1)^q - descPochhammer ℝ q`. -/
 noncomputable def fallingDefectPoly (q : ℕ) : ℝ[X] := (Polynomial.X - 1) ^ q - descPochhammer ℝ q
+
 theorem fallingDefectPoly_def (q : ℕ) :
     fallingDefectPoly q = (Polynomial.X - 1) ^ q - descPochhammer ℝ q := rfl
 
 /-- The evaluation `p_q(v) = (v - 1)^q - (v)_q` of the falling-factorial defect polynomial. -/
 noncomputable def fallingDefect (q : ℕ) (v : ℝ) : ℝ := (v - 1) ^ q - (descPochhammer ℝ q).eval v
+
 theorem fallingDefect_def (q : ℕ) (v : ℝ) :
     fallingDefect q v = (v - 1) ^ q - (descPochhammer ℝ q).eval v := rfl
+
 @[simp, grind =] theorem eval_fallingDefectPoly (q : ℕ) (v : ℝ) :
     (fallingDefectPoly q).eval v = fallingDefect q v := by
   simp [fallingDefectPoly_def, fallingDefect_def]
@@ -295,6 +305,7 @@ private theorem coeff_X_sub_one_pow_sub_one (q : ℕ) (hq : 1 ≤ q) :
       have hc := ((Polynomial.monic_X_sub_C (1 : ℝ)).pow (k + 1)).coeff_natDegree
       rwa [Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C, mul_one] at hc
     rw [← h1C] at hlead; rw [← h1C, ih (by omega), hlead, one_mul]; push_cast; ring
+
 private theorem coeff_descPochhammer_sub_one (q : ℕ) (hq : 1 ≤ q) :
     (descPochhammer ℝ q).coeff (q - 1) = -((q : ℝ) * ((q : ℝ) - 1) / 2) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q ≠ 0); rw [Nat.succ_sub_one]
@@ -341,7 +352,9 @@ theorem coeff_fallingDefectPoly_sub_one {q : ℕ} (hq : 1 ≤ q) :
 noncomputable def yauPoly : ∀ (n : ℕ), (Fin n → ℝ) → ℝ
   | 0, _ => 1
   | d + 1, a => (∏ i : Fin (d + 1), (a i - 1)) - fallingDefect (d + 1) (a (Fin.last d))
+
 @[simp, grind =] theorem yauPoly_zero (a : Fin 0 → ℝ) : yauPoly 0 a = 1 := rfl
+
 @[simp, grind =] theorem yauPoly_succ (d : ℕ) (a : Fin (d + 1) → ℝ) :
     yauPoly (d + 1) a =
       (∏ i : Fin (d + 1), (a i - 1)) - fallingDefect (d + 1) (a (Fin.last d)) := rfl
@@ -367,19 +380,23 @@ theorem yauPoly_const_of_pos {n : ℕ} (hn : 0 < n) (c : ℝ) :
 /-- Real last-coordinate slice cutoff `τ(a) = a_d * (1 - ∑_{i < d} a_i⁻¹)`. -/
 noncomputable def lastSliceCutoff {d : ℕ} (a : Fin (d + 1) → ℝ) : ℝ :=
   a (Fin.last d) * (1 - ∑ i : Fin d, (a i.castSucc)⁻¹)
+
 theorem lastSliceCutoff_def {d : ℕ} (a : Fin (d + 1) → ℝ) :
     lastSliceCutoff a = a (Fin.last d) * (1 - ∑ i : Fin d, (a i.castSucc)⁻¹) := rfl
 
 /-- Maximum nonempty slice index `M(a) = ⌊lastSliceCutoff a⌋₊` along the last coordinate. -/
 noncomputable def lastSliceMax {d : ℕ} (a : Fin (d + 1) → ℝ) : ℕ := ⌊lastSliceCutoff a⌋₊
+
 theorem lastSliceMax_def {d : ℕ} (a : Fin (d + 1) → ℝ) :
     lastSliceMax a = ⌊lastSliceCutoff a⌋₊ := rfl
 
 /-- The `d`-dimensional intercepts `a_i * (1 - k / a_d)` of the slice `x_d = k`. -/
 noncomputable def sliceIntercepts {d : ℕ} (a : Fin (d + 1) → ℝ) (k : ℕ) : Fin d → ℝ :=
   fun i ↦ a i.castSucc * (1 - (k : ℝ) / a (Fin.last d))
+
 theorem sliceIntercepts_def {d : ℕ} (a : Fin (d + 1) → ℝ) (k : ℕ) :
     sliceIntercepts a k = fun i ↦ a i.castSucc * (1 - (k : ℝ) / a (Fin.last d)) := rfl
+
 @[simp, grind =] theorem sliceIntercepts_apply {d : ℕ} (a : Fin (d + 1) → ℝ) (k : ℕ) (i : Fin d) :
     sliceIntercepts a k i = a i.castSucc * (1 - (k : ℝ) / a (Fin.last d)) := rfl
 
@@ -542,18 +559,22 @@ private theorem full_power_sum_base_two {t : ℝ} (ht : 1 < t) :
 
 private noncomputable def powerSumGap (m : ℕ) (t : ℝ) : ℝ :=
   (t - 1) * t ^ m - ((m + 1 : ℕ) : ℝ) * ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, (t - (k : ℝ)) ^ m
+
 private def powerSumGapFixed (m N : ℕ) (t : ℝ) : ℝ :=
   (t - 1) * t ^ m - ((m + 1 : ℕ) : ℝ) * ∑ k ∈ Finset.Icc 1 N, (t - (k : ℝ)) ^ m
+
 private theorem powerSumGap_eq_fixed_of_Ico {m N : ℕ} {t : ℝ} (hlo : (N : ℝ) ≤ t)
     (hhi : t < (N : ℝ) + 1) : powerSumGap m t = powerSumGapFixed m N t := by
   simp [powerSumGap, powerSumGapFixed,
     (Nat.floor_eq_iff (le_trans (Nat.cast_nonneg N) hlo)).mpr ⟨hlo, hhi⟩]
+
 private theorem powerSumGap_at_nat_succ (m : ℕ) (hm : 1 ≤ m) (N : ℕ) :
     powerSumGap m ((N + 1 : ℕ) : ℝ) = powerSumGapFixed m N ((N + 1 : ℕ) : ℝ) := by
   simp only [powerSumGap, powerSumGapFixed, Nat.floor_natCast]
   rw [show Finset.Icc 1 (N + 1) = insert (N + 1) (Finset.Icc 1 N) by
       ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega,
     Finset.sum_insert (by simp), sub_self, zero_pow (by omega : m ≠ 0), zero_add]
+
 private theorem hasDerivAt_powerSumGapFixed (m N : ℕ) (t : ℝ) :
     HasDerivAt (powerSumGapFixed (m + 1) N)
       (t ^ (m + 1) + ((m + 1 : ℕ) : ℝ) * (t - 1) * t ^ m -
@@ -693,6 +714,7 @@ theorem truncated_root_lifting_lt {d M : ℕ} (hd : 2 ≤ d) {t : ℝ} (ht : 1 <
 `A i ≥ z > 1`, `A (Fin.last _) = z`, and `∑ i, (A i)⁻¹ ≤ 1`. -/
 noncomputable def fixedMinEnvelope (d : ℕ) (z : ℝ) : ℝ :=
   if z ≤ (d : ℝ) then (1 + ((d : ℝ) - 2) * z) ^ (d - 1) / (z - 1) ^ (d - 2) else (z - 1) ^ d
+
 theorem fixedMinEnvelope_def (d : ℕ) (z : ℝ) :
     fixedMinEnvelope d z = if z ≤ (d : ℝ) then
       (1 + ((d : ℝ) - 2) * z) ^ (d - 1) / (z - 1) ^ (d - 2) else (z - 1) ^ d := rfl
@@ -715,6 +737,7 @@ theorem fixedMinEnvelope_of_ge {d : ℕ} (hd : 2 ≤ d) {z : ℝ} (hz : (d : ℝ
   · rfl
 
 private noncomputable def recipLog (y : ℝ) : ℝ := Real.log ((1 - y) / y)
+
 private theorem hasDerivAt_recipLog {y : ℝ} (hy0 : 0 < y) (hy1 : y < 1) :
     HasDerivAt recipLog (-(1 / (y * (1 - y)))) y := by
   unfold recipLog; have h1y : 0 < 1 - y := sub_pos.mpr hy1
@@ -723,11 +746,13 @@ private theorem hasDerivAt_recipLog {y : ℝ} (hy0 : 0 < y) (hy1 : y < 1) :
   have hdiv : HasDerivAt (fun u : ℝ ↦ (1 - u) / u) (((-1) * y - (1 - y) * 1) / y ^ 2) y :=
     hnum.div (hasDerivAt_id y) hy0.ne'
   convert hdiv.log (div_pos h1y hy0).ne' using 1; field_simp [hy0.ne', h1y.ne']; ring
+
 private theorem strictAntiOn_recipLog : StrictAntiOn recipLog (Set.Ioo (0 : ℝ) 1) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioo 0 1)
     (fun _ hy ↦ (hasDerivAt_recipLog hy.1 hy.2).continuousAt.continuousWithinAt) fun y hy ↦ ?_
   rw [interior_Ioo] at hy; rw [(hasDerivAt_recipLog hy.1 hy.2).deriv]
   linarith [div_pos one_pos (mul_pos hy.1 (sub_pos.mpr hy.2))]
+
 private theorem strictConvexOn_recipLog : StrictConvexOn ℝ (Set.Ioc (0 : ℝ) (1 / 2)) recipLog := by
   have hmono : StrictMonoOn (deriv recipLog) (interior (Set.Ioc (0 : ℝ) (1 / 2))) := by
     rw [interior_Ioc]; intro a ha b hb hab

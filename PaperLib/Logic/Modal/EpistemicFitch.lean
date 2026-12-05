@@ -20,15 +20,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - **Syntax**: inductive multi-agent formulas `ModalLogic.EpistemicFormula Agent Atom` with atomic
   variables, truth constants, Boolean connectives, alethic modalities (`box`, `dia`), and epistemic
   operators (`knows i φ`), plus derived material biconditional `iff`.
-- **Syntactic epistemic and Hintikka–Kripke relational semantics**: structural satisfaction
-  `ModalLogic.EpistemicFormula.EpistemicSatisfies R V K w φ` over syntactic epistemic truth sets
+- **Syntactic epistemic semantics**: structural satisfaction
+  `ModalLogic.EpistemicFormula.EpistemicSatisfies R V K w φ` over an accessibility relation
+  `R : SetRel W W` and syntactic epistemic truth sets
   `K : Agent → EpistemicFormula Agent Atom → Set W` (with alias
   `ModalLogic.EpistemicFormula.Satisfies`), Boolean valuation
-  `ModalLogic.EpistemicFormula.eval R V K φ w`, validity
-  `ModalLogic.EpistemicFormula.Valid R V K φ`, and standard Hintikka–Kripke multi-agent epistemic
-  semantics `ModalLogic.EpistemicFormula.KripkeSatisfies R RK V w φ` over agent-indexed epistemic
-  accessibility relations `RK : Agent → SetRel W W`, together with a faithful embedding into
-  `EpistemicSatisfies`.
+  `ModalLogic.EpistemicFormula.eval R V K φ w`, and model validity
+  `ModalLogic.EpistemicFormula.Valid R V K φ`.
 - **Contingency-logic embedding**: truth- and validity-preserving translation
   `ModalLogic.EpistemicFormula.ofContingencyFormula` from `ContingencyFormula Atom` into
   `ModalLogic.EpistemicFormula Agent Atom`, bridging `EpistemicSatisfies` with
@@ -37,12 +35,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `R : SetRel W W` (`∀ w : W, (w, w) ∈ R`) and frame validity of `φ → ◇ φ`, together with forced
   knowledge loss and forced knowledge acquisition whenever `ξ → ◇ ξ` fails for `ξ = K_i φ` or
   `ξ = ¬ K_i φ`.
-- **Fitch's knowability theorem**: canonical derivation of Moorean unknowability
-  (`¬ ◇ K_i (φ ∧ ¬ K_i φ)`) from factivity (`K_i φ → φ`), conjunction distribution
-  (`K_i (α ∧ β) → K_i α ∧ K_i β`), and semantic necessitation; Fitch's intuitionistic
-  (`φ → ¬¬ K_i φ`) and classical (`φ → K_i φ`) knowability theorems both from Moorean continuity
-  and directly from factivity and conjunction distribution (including on reflexive Hintikka–Kripke
-  models); and unknowability of contradictions (`¬ ◇ K_i (φ ∧ ¬ φ)`).
+- **Fitch's knowability theorem**: derivation of Moorean epistemic continuity
+  (`¬ ◇ K_i (φ ∧ ¬ K_i φ)`) from conjunctive epistemic continuity
+  (`¬ ◇ (K_i φ ∧ K_i (¬ K_i φ))`) and closure under model-valid implications; Fitch's
+  intuitionistic (`φ → ¬¬ K_i φ`) and classical (`φ → K_i φ`) knowability theorems from the
+  knowability schema (`φ → ◇ K_i φ`) and Moorean continuity; and unknowability of contradictions
+  (`¬ ◇ K_i (φ ∧ ¬ φ)`).
 
 ## Main definitions
 
@@ -51,18 +49,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - `ModalLogic.EpistemicFormula.EpistemicSatisfies`, `ModalLogic.EpistemicFormula.Satisfies`,
   `ModalLogic.EpistemicFormula.eval`, `ModalLogic.EpistemicFormula.Valid`: syntactic epistemic
   satisfaction, alias, Boolean valuation, and validity on `(R : SetRel W W, V, K)`.
-- `ModalLogic.EpistemicFormula.KripkeSatisfies`, `ModalLogic.EpistemicFormula.KripkeValid`,
-  `ModalLogic.EpistemicFormula.kripkeEpistemicMap`: standard Hintikka–Kripke multi-agent epistemic
-  semantics over `(R, RK, V)` and its embedding into truth-set models.
 - `ModalLogic.EpistemicFormula.ofContingencyFormula`: truth-preserving embedding of propositional
   contingency logic `ContingencyFormula` into EMPL.
 - `ModalLogic.EpistemicFormula.SatisfiesConst`,
   `ModalLogic.EpistemicFormula.SatisfiesKContMoorean`,
   `ModalLogic.EpistemicFormula.SatisfiesKContConj`, `ModalLogic.EpistemicFormula.SatisfiesDist`,
-  `ModalLogic.EpistemicFormula.ClosedUnderValidImp`,
-  `ModalLogic.EpistemicFormula.SatisfiesFactivity`,
-  `ModalLogic.EpistemicFormula.SatisfiesConjDist`: knowability, epistemic continuity, conjunctive
-  agglomeration, implication closure, factivity, and conjunction distribution schemas.
+  `ModalLogic.EpistemicFormula.ClosedUnderValidImp`: knowability, epistemic continuity, conjunctive
+  agglomeration, and implication closure schemas.
 
 ## Main results
 
@@ -74,13 +67,11 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `ModalLogic.EpistemicFormula.forced_knowledge_loss_of_not_imp_dia`,
   `ModalLogic.EpistemicFormula.forced_knowledge_gain_of_not_imp_dia`: reflexivity frame
   correspondence and non-reflexive epistemic pathologies.
-- `ModalLogic.EpistemicFormula.satisfiesKContMoorean_of_factivity_conjDist`,
+- `ModalLogic.EpistemicFormula.satisfiesKContMoorean_of_satisfiesKContConj`,
   `ModalLogic.EpistemicFormula.fitch_double_neg_knowability`,
   `ModalLogic.EpistemicFormula.fitch_knowability`,
-  `ModalLogic.EpistemicFormula.fitch_knowability_of_factivity_conjDist`,
-  `ModalLogic.EpistemicFormula.kripke_fitch_knowability`,
-  `ModalLogic.EpistemicFormula.not_dia_knows_and_neg_of_kcont`: canonical and axiomatic forms of
-  Fitch's knowability theorem and unknowability of contradictions.
+  `ModalLogic.EpistemicFormula.not_dia_knows_and_neg_of_kcont`: schematic derivations of Moorean
+  continuity, Fitch's knowability theorem, and unknowability of contradictions.
 - `ModalLogic.EpistemicFormula.exists_nontrivial_joint_valuation`,
   `ModalLogic.EpistemicFormula.exists_nonreflexive_valuation`: concrete finite structures
   witnessing joint consistency of reflexivity, `CONST`, `KCONT`, and conjunctive agglomeration, as
@@ -95,7 +86,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Tags
 
-epistemic logic, modal logic, Fitch knowability paradox, Kripke semantics, reflexivity
+epistemic logic, modal logic, Fitch knowability paradox, relational semantics, reflexivity
 -/
 
 public section

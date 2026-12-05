@@ -74,11 +74,14 @@ lemma hyperUOfF_def (ε f : ℝ) :
     hyperUOfF ε f = if ε = 0 then f else (1 / 2) *
       Real.log ((Real.sqrt (1 + Real.exp (2 * f)) - 1) / (Real.sqrt (1 + Real.exp (2 * f)) + 1)) :=
   rfl
+
 lemma hyperFOfU_def (ε u : ℝ) : hyperFOfU ε u = Real.log (hyperVertexSinh ε u) := rfl
 
 @[simp, grind =] lemma hyperUOfF_zero (f : ℝ) : hyperUOfF 0 f = f := by simp [hyperUOfF_def]
+
 @[simp, grind =] lemma hyperFOfU_zero (u : ℝ) : hyperFOfU 0 u = u := by
   simp [hyperFOfU_def, hyperVertexSinh_zero]
+
 lemma hyperUOfF_one (f : ℝ) :
     hyperUOfF 1 f = (1 / 2) * Real.log ((Real.sqrt (1 + Real.exp (2 * f)) - 1) /
       (Real.sqrt (1 + Real.exp (2 * f)) + 1)) := by simp [hyperUOfF_def]
@@ -283,6 +286,7 @@ noncomputable def hyperDegenIdx (ε η : Fin 3 → ℝ) : Finset (Fin 3) :=
 
 lemma hyperDegenIdx_def (ε η : Fin 3 → ℝ) :
     hyperDegenIdx ε η = Finset.univ.filter fun q ↦ 0 < hyperDegenCoeff ε η q := rfl
+
 @[simp, grind =] lemma mem_hyperDegenIdx {ε η : Fin 3 → ℝ} {q : Fin 3} :
     q ∈ hyperDegenIdx ε η ↔ 0 < hyperDegenCoeff ε η q := by simp [hyperDegenIdx]
 
@@ -301,6 +305,7 @@ def hyperDegenRegionF (ε η : Fin 3 → ℝ) (q : Fin 3) : Set (Fin 3 → ℝ) 
 lemma hyperDegenRegion_def (ε η : Fin 3 → ℝ) (q : Fin 3) :
     hyperDegenRegion ε η q = {u | HyperParamValid ε u ∧
       hyperEdgeLen ε η u (triNext q) + hyperEdgeLen ε η u (triPrev q) ≤ hyperEdgeLen ε η u q} := rfl
+
 lemma hyperDegenRegionF_def (ε η : Fin 3 → ℝ) (q : Fin 3) :
     hyperDegenRegionF ε η q =
       {f | hyperEdgeLen ε η (fun a ↦ hyperUOfF (ε a) (f a)) (triNext q) +
@@ -311,6 +316,7 @@ lemma hyperDegenRegionF_def (ε η : Fin 3 → ℝ) (q : Fin 3) :
     u ∈ hyperDegenRegion ε η q ↔ HyperParamValid ε u ∧
       hyperEdgeLen ε η u (triNext q) + hyperEdgeLen ε η u (triPrev q) ≤ hyperEdgeLen ε η u q :=
   Iff.rfl
+
 @[simp, grind =] lemma mem_hyperDegenRegionF_iff {ε η f : Fin 3 → ℝ} {q : Fin 3} :
     f ∈ hyperDegenRegionF ε η q ↔
       hyperEdgeLen ε η (fun a ↦ hyperUOfF (ε a) (f a)) (triNext q) +
@@ -505,6 +511,7 @@ private lemma deriv_sum_edgeLen_two_pos {ε η u : Fin 3 → ℝ}
 private noncomputable def triPermToTwo (q : Fin 3) : Equiv.Perm (Fin 3) :=
   match q with
   | 0 => Equiv.swap 0 2 * Equiv.swap 0 1 | 1 => Equiv.swap 0 1 * Equiv.swap 0 2 | 2 => 1
+
 private lemma triPermToTwo_apply_two (q : Fin 3) : triPermToTwo q 2 = q := by
   fin_cases q <;> decide
 
@@ -572,10 +579,13 @@ private def triVec (q : Fin 3) (x y t : ℝ) : Fin 3 → ℝ :=
   fun a ↦ if a = q then t else if a = triNext q then x else y
 
 @[simp] private lemma triVec_self (q : Fin 3) (x y t : ℝ) : triVec q x y t q = t := by simp [triVec]
+
 @[simp] private lemma triVec_triNext (q : Fin 3) (x y t : ℝ) :
     triVec q x y t (triNext q) = x := by simp [triVec, triNext_ne_self]
+
 @[simp] private lemma triVec_triPrev (q : Fin 3) (x y t : ℝ) :
     triVec q x y t (triPrev q) = y := by simp [triVec, triPrev_ne_self, (triNext_ne_triPrev q).symm]
+
 private lemma triVec_eq_self (q : Fin 3) (f : Fin 3 → ℝ) :
     triVec q (f (triNext q)) (f (triPrev q)) (f q) = f := by
   ext a; fin_cases q <;> fin_cases a <;> rfl
@@ -1024,6 +1034,7 @@ noncomputable def hyperDegenThreshU (ε η : Fin 3 → ℝ) (q : Fin 3) (uNext u
 
 lemma hyperDegenThreshF_def (ε η : Fin 3 → ℝ) (q : Fin 3) (x y : ℝ) :
     hyperDegenThreshF ε η q x y = Classical.epsilon fun t ↦ hyperDegenGapF ε η q (x, y) t = 0 := rfl
+
 lemma hyperDegenThreshU_def (ε η : Fin 3 → ℝ) (q : Fin 3) (uNext uPrev : ℝ) :
     hyperDegenThreshU ε η q uNext uPrev =
       hyperUOfF (ε q) (hyperDegenThreshF ε η q

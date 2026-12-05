@@ -62,11 +62,13 @@ private def veroneseGradeMap {A B σ τ : Type u} [CommRing A] [CommRing B]
   map_add' x y := Subtype.ext (map_add f x.1 y.1)
   map_mem hx := (GradedRing.mem_veroneseGrade_iff ℬ).mpr
     (f.map_mem ((GradedRing.mem_veroneseGrade_iff 𝒜).mp hx))
+
 private lemma coe_veroneseGradeMap {A B σ τ : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
     {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
     (f : 𝒜 →+*ᵍ ℬ) (d : ℕ) (x : GradedRing.veroneseSubring 𝒜 d) :
     ((veroneseGradeMap f d x : GradedRing.veroneseSubring ℬ d) : B) = f (x : A) := rfl
+
 private lemma mem_closure_map_grade_mul_zero_of_irrelevant_le
     {A B σ τ : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
@@ -127,6 +129,7 @@ private lemma mem_closure_map_grade_mul_zero_of_irrelevant_le
         rw [← _root_.mul_assoc]; exact hu (y * r)
     have hp := hstep x (hspan (hf (HomogeneousIdeal.mem_irrelevant_of_mem ℬ hk hx))) 1
     rwa [_root_.one_mul, GradedRing.proj_apply, DirectSum.decompose_of_mem_same ℬ hx] at hp
+
 private lemma irrelevant_veroneseGrade_le_map
     {A B σ τ : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
@@ -154,6 +157,7 @@ private lemma irrelevant_veroneseGrade_le_map
         ((GradedRing.mem_veroneseGrade_iff 𝒜).mpr ha))), rfl⟩
   obtain ⟨y, hy, hyx⟩ := hle hcl
   exact (Subtype.ext hyx : y = x) ▸ hy
+
 private lemma map_veroneseIso_hom
     {A B σ τ : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
@@ -199,6 +203,7 @@ private lemma map_veroneseIso_hom
     Away.map f (x : A) (Away.mk 𝒜 hxA k a ha)
   rw [veroneseAwayRingEquiv_symm_mk 𝒜 d x hx k a ha, Away.map_mk, veroneseAwayRingEquiv_mk,
     Away.map_mk]; rfl
+
 private lemma irrelevant_le_map_of_gradedEquiv
     {A B A' B' σ τ σ' τ' : Type u} [CommRing A] [CommRing B] [CommRing A'] [CommRing B']
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
@@ -233,6 +238,7 @@ private lemma irrelevant_le_map_of_gradedEquiv
     rw [← hc, heB_l]
     exact Ideal.mem_map_of_mem f'.toRingHom hy'
   exact hle hinv
+
 private lemma map_mapIso_veroneseIso_hom
     {A B A' B' σ τ σ' τ' : Type u} [CommRing A] [CommRing B] [CommRing A'] [CommRing B']
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
@@ -280,10 +286,12 @@ private theorem eqToHom_tensor_mul {A : CommMon (GradedObject ℕ X.Modules)}
     (eqToHom (congrArg A.toMon.X hi) ⊗ₘ eqToHom (congrArg A.toMon.X hj)) ≫ A.toMon.mul i' j' =
       A.toMon.mul i j ≫ eqToHom (congrArg A.toMon.X (congrArg₂ (· + ·) hi hj)) := by
   subst hi hj; simp
+
 private lemma eqToHom_comp_eqToHom_tensor {M₁ M₂ N₁ N₂ P₁ P₂ : X.Modules}
     (h₁ : M₁ = N₁) (h₂ : M₂ = N₂) (k₁ : N₁ = P₁) (k₂ : N₂ = P₂) :
     eqToHom (h₁.trans k₁) ⊗ₘ eqToHom (h₂.trans k₂) =
       (eqToHom h₁ ⊗ₘ eqToHom h₂) ≫ (eqToHom k₁ ⊗ₘ eqToHom k₂) := by subst h₁ h₂ k₁ k₂; simp
+
 private lemma directSum_of_eqToHom_app {A : CommMon (GradedObject ℕ X.Modules)}
     (U : X.Opens) {a b : ℕ} (h : a = b) (x : Γ(A.X a, U)) :
     DirectSum.of (fun n ↦ Γ(A.X n, U)) b ((eqToHom (congrArg A.X h)).app U x) =
@@ -322,6 +330,7 @@ def relativeProjVeroneseChartIso (A : CommMon (GradedObject ℕ X.Modules))
   Proj.mapIso (A.veroneseSectionsGradedHomInv d U) (A.veroneseSectionsGradedHom d U)
     (A.veroneseSectionsGradedHom_leftInv d U) (A.veroneseSectionsGradedHom_rightInv d U) ≪≫
     Proj.veroneseIso (A.gradedSectionsGrading U) d
+
 /-- Definitional expansion of `relativeProjVeroneseChartIso`. -/
 theorem relativeProjVeroneseChartIso_def (A : CommMon (GradedObject ℕ X.Modules))
     (d : ℕ) [NeZero d] (U : X.Opens) :
@@ -329,6 +338,7 @@ theorem relativeProjVeroneseChartIso_def (A : CommMon (GradedObject ℕ X.Module
       Proj.mapIso (A.veroneseSectionsGradedHomInv d U) (A.veroneseSectionsGradedHom d U)
         (A.veroneseSectionsGradedHom_leftInv d U) (A.veroneseSectionsGradedHom_rightInv d U) ≪≫
         Proj.veroneseIso (A.gradedSectionsGrading U) d := by rfl
+
 private lemma relativeProjVeroneseChartIso_hom_toSpecZero
     (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ) [NeZero d] (U : X.Opens) :
     (relativeProjVeroneseChartIso A d U).hom ≫ Proj.toSpecZero (A.gradedSectionsGrading U) =
@@ -342,6 +352,7 @@ private lemma relativeProjVeroneseChartIso_hom_toSpecZero
         (Proj.map_toSpecZero_assoc _ _ _).trans <|
           congrArg (Proj.toSpecZero _ ≫ ·)
             ((Spec.map_comp _ _).symm.trans (congrArg Spec.map (CommRingCat.ofHom_comp _ _).symm))
+
 private lemma coe_veroneseSectionsAlgEquiv_gradedZeroRingHom_veroneseZeroRingEquiv_symm
     (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ) [NeZero d] (U : X.Opens)
     (z : A.gradedSectionsGrading U 0) :
@@ -388,6 +399,7 @@ private lemma coe_veroneseSectionsAlgEquiv_gradedZeroRingHom_veroneseZeroRingEqu
     rw [SetLike.GradeZero.coe_algebraMap, (A.veroneseSectionsAlgEquiv d U).commutes r]
     rfl
   exact hL.trans ((SetLike.GradeZero.coe_algebraMap (A.gradedSectionsGrading U) r).trans hR.symm)
+
 private lemma map_relativeProjVeroneseChartIso_hom
     {B A : CommMon (GradedObject ℕ X.Modules)} (d : ℕ) [NeZero d] {U V : X.Opens}
     (f : B.gradedSectionsGrading U →+*ᵍ A.gradedSectionsGrading V)
@@ -424,11 +436,13 @@ def relativeProjVeroneseFunctorIso (A : CommMon (GradedObject ℕ X.Modules))
         exact A.veroneseSectionsToSubalgebra_restrictGradedSections d ((toOpensFunctor X).map i) x)
       (A.irrelevant_le_map_restrictGradedSections_toOpensFunctor i)
       ((A.veronese d).irrelevant_le_map_restrictGradedSections_toOpensFunctor i)
+
 /-- Component evaluation of `relativeProjVeroneseFunctorIso` on an affine open `U`. -/
 theorem relativeProjVeroneseFunctorIso_hom_app (A : CommMon (GradedObject ℕ X.Modules))
     [∀ n, (A.X n).IsQuasicoherent] (d : ℕ) [NeZero d] (U : X.AffineZariskiSite) :
     (relativeProjVeroneseFunctorIso A d).hom.app U =
       (relativeProjVeroneseChartIso A d U.toOpens).hom := by rfl
+
 /-- Inverse component evaluation of `relativeProjVeroneseFunctorIso` on an affine open `U`. -/
 theorem relativeProjVeroneseFunctorIso_inv_app (A : CommMon (GradedObject ℕ X.Modules))
     [∀ n, (A.X n).IsQuasicoherent] (d : ℕ) [NeZero d] (U : X.AffineZariskiSite) :
@@ -442,6 +456,7 @@ def relativeProjVeroneseIso (A : CommMon (GradedObject ℕ X.Modules))
     [∀ n, (A.X n).IsQuasicoherent] (d : ℕ) [NeZero d] :
     (A.veronese d).relativeProj ≅ A.relativeProj :=
   HasColimit.isoOfNatIso (relativeProjVeroneseFunctorIso A d)
+
 /-- On every affine chart `U`, `(relativeProjVeroneseIso A d).hom` restricts to
 `(relativeProjVeroneseChartIso A d U.toOpens).hom ≫ A.relativeProjCover.f U`. -/
 @[reassoc (attr := simp)] theorem relativeProjCover_f_relativeProjVeroneseIso_hom
@@ -450,6 +465,7 @@ def relativeProjVeroneseIso (A : CommMon (GradedObject ℕ X.Modules))
     (A.veronese d).relativeProjCover.f U ≫ (relativeProjVeroneseIso A d).hom =
       (relativeProjVeroneseChartIso A d U.toOpens).hom ≫ A.relativeProjCover.f U :=
   HasColimit.ι_isoOfNatIso_hom (relativeProjVeroneseFunctorIso A d) U
+
 /-- On every affine chart `U`, `(relativeProjVeroneseIso A d).inv` restricts to
 `(relativeProjVeroneseChartIso A d U.toOpens).inv ≫ (A.veronese d).relativeProjCover.f U`. -/
 @[reassoc (attr := simp)] theorem relativeProjCover_f_relativeProjVeroneseIso_inv
@@ -458,6 +474,7 @@ def relativeProjVeroneseIso (A : CommMon (GradedObject ℕ X.Modules))
     A.relativeProjCover.f U ≫ (relativeProjVeroneseIso A d).inv =
       (relativeProjVeroneseChartIso A d U.toOpens).inv ≫ (A.veronese d).relativeProjCover.f U :=
   HasColimit.ι_isoOfNatIso_inv (relativeProjVeroneseFunctorIso A d) U
+
 /-- Uniqueness of the Veronese isomorphism from its affine-chart restrictions. -/
 theorem relativeProjVeroneseIso_hom_unique
     (A : CommMon (GradedObject ℕ X.Modules)) [∀ n, (A.X n).IsQuasicoherent]
@@ -480,6 +497,7 @@ theorem relativeProjVeroneseIso_hom_unique
       (congrArg (_ ≫ ·) (A.relativeProjCover_f_relativeProjToBase U)).trans <|
         (relativeProjVeroneseChartIso_hom_toSpecCoeff_assoc A d U.toOpens U.2.fromSpec).trans
           ((A.veronese d).relativeProjCover_f_relativeProjToBase U).symm
+
 /-- `(relativeProjVeroneseIso A d).inv` commutes with the structure morphisms to `X`. -/
 @[reassoc (attr := simp)] theorem relativeProjVeroneseIso_inv_relativeProjToBase
     (A : CommMon (GradedObject ℕ X.Modules)) [∀ n, (A.X n).IsQuasicoherent]
@@ -487,10 +505,12 @@ theorem relativeProjVeroneseIso_hom_unique
     (relativeProjVeroneseIso A d).inv ≫ (A.veronese d).relativeProjToBase =
       A.relativeProjToBase := by
   rw [Iso.inv_comp_eq, relativeProjVeroneseIso_hom_relativeProjToBase]
+
 private lemma degreeZeroAlgebra_veronese_one (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ)
     (h : (A.veronese d).toMon.X 0 = A.toMon.X 0) :
     (A.veronese d).toMon.one ≫ eqToHom h = A.toMon.one := by
   rw [one_veronese, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 private lemma degreeZeroAlgebra_veronese_mul (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ)
     (h : (A.veronese d).toMon.X 0 = A.toMon.X 0) :
     (A.veronese d).toMon.mul 0 0 ≫ eqToHom h = (eqToHom h ⊗ₘ eqToHom h) ≫ A.toMon.mul 0 0 := by
@@ -498,6 +518,7 @@ private lemma degreeZeroAlgebra_veronese_mul (A : CommMon (GradedObject ℕ X.Mo
     (congrArg A.toMon.X (Nat.zero_mul d)) (congrArg A.toMon.X (Nat.zero_mul d))]
   simp only [Category.assoc]
   rw [eqToHom_tensor_mul (A := A) (Nat.zero_mul d) (Nat.zero_mul d)]; simp only [eqToHom_trans]
+
 private lemma degreeZeroAlgebra_veronese_mul_inv (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ)
     (h : A.toMon.X 0 = (A.veronese d).toMon.X 0) :
     A.toMon.mul 0 0 ≫ eqToHom h = (eqToHom h ⊗ₘ eqToHom h) ≫ (A.veronese d).toMon.mul 0 0 := by
@@ -559,6 +580,7 @@ private lemma directSum_of_veroneseSectionCast_degreeZero_inv
   exact (congrArg (DirectSum.of (fun m ↦ Γ(A.X m, U)) (0 * d)) hL).trans <|
     h0.trans (congrArg (DirectSum.of (fun m ↦ Γ(A.X m, U)) 0) (by
       change (eqToHom (rfl : A.X 0 = A.X 0)).app U x = x; simp; rfl))
+
 private lemma veroneseSections_gradedZeroRingHom_degreeZeroSectionsAlgEquiv
     (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ) [NeZero d] (U : X.Opens) :
     ((A.veroneseSectionsGradedHomInv d U).gradedZeroRingHom.comp
@@ -599,6 +621,7 @@ private lemma veroneseSections_gradedZeroRingHom_degreeZeroSectionsAlgEquiv
         (directSum_of_veroneseSectionCast_degreeZero_inv A d U x)
   exact (hL1.trans hL2).trans (hR2.symm.trans <|
     congrArg (fun z ↦ ((A.veroneseSectionsAlgEquiv d U z : _) : ⨁ m, Γ(A.X m, U))) hR1.symm)
+
 private theorem chart_relativeProjVeronese_toRelativeSpecZero
     (A : CommMon (GradedObject ℕ X.Modules)) (d : ℕ) [NeZero d] (U : X.Opens) :
     (relativeProjVeroneseChartIso A d U).hom ≫ Proj.toSpecZero (A.gradedSectionsGrading U) ≫

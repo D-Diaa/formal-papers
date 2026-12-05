@@ -123,9 +123,12 @@ instance instMul : Mul (OperatedWord X) := ⟨mul⟩
 lemma mul_def (u v : OperatedWord X) : u * v = u.mul v := by rfl
 
 @[simp, grind =] lemma gen_mul (x : X) (v : OperatedWord X) : .gen x * v = .consGen x v := by rfl
+
 @[simp, grind =] lemma op_mul (u v : OperatedWord X) : .op u * v = .consOp u v := by rfl
+
 @[simp, grind =]
 lemma consGen_mul (x : X) (w v : OperatedWord X) : .consGen x w * v = .consGen x (w * v) := by rfl
+
 @[simp, grind =]
 lemma consOp_mul (u w v : OperatedWord X) : .consOp u w * v = .consOp u (w * v) := by rfl
 
@@ -156,9 +159,12 @@ lemma rDegree_def (w : OperatedWord X) :
   cases w <;> rfl
 
 @[simp, grind =] lemma rDegree_gen (x : X) : (gen x).rDegree = 0 := by rfl
+
 @[simp, grind =] lemma rDegree_op (u : OperatedWord X) : (op u).rDegree = u.rDegree + 1 := by rfl
+
 @[simp, grind =]
 lemma rDegree_consGen (x : X) (w : OperatedWord X) : (consGen x w).rDegree = w.rDegree := by rfl
+
 @[simp, grind =]
 lemma rDegree_consOp (u w : OperatedWord X) :
     (consOp u w).rDegree = u.rDegree + 1 + w.rDegree := by rfl
@@ -192,10 +198,13 @@ lemma wordLength_def (w : OperatedWord X) :
   cases w <;> rfl
 
 @[simp, grind =] lemma wordLength_gen (x : X) : (gen x).wordLength = 1 := by rfl
+
 @[simp, grind =] lemma wordLength_op (u : OperatedWord X) : (op u).wordLength = 1 := by rfl
+
 @[simp, grind =]
 lemma wordLength_consGen (x : X) (w : OperatedWord X) :
     (consGen x w).wordLength = w.wordLength + 1 := by rfl
+
 @[simp, grind =]
 lemma wordLength_consOp (u w : OperatedWord X) :
     (consOp u w).wordLength = w.wordLength + 1 := by rfl
@@ -212,6 +221,7 @@ lemma wordLength_mul (u v : OperatedWord X) :
 @[simp] lemma wordLength_pos (w : OperatedWord X) : 0 < w.wordLength := by cases w <;> simp
 
 lemma wordLength_ne_zero (w : OperatedWord X) : w.wordLength ≠ 0 := (wordLength_pos w).ne'
+
 lemma one_le_wordLength (w : OperatedWord X) : 1 ≤ w.wordLength := wordLength_pos w
 
 /-- An operated word has top-level length `1` if and only if it is a single generator `gen x` or a
@@ -267,6 +277,7 @@ lemma toWord_def (a : OperatedLetter X) :
     a.toWord = match a with | .gen x => .gen x | .op u => .op u := by cases a <;> rfl
 
 @[simp, grind =] lemma toWord_gen (x : X) : (gen x).toWord = .gen x := by rfl
+
 @[simp, grind =] lemma toWord_op (u : OperatedWord X) : (op u).toWord = .op u := by rfl
 
 /-- `OperatedLetter.toWord` is injective. -/
@@ -285,7 +296,9 @@ lemma rDegree_def (a : OperatedLetter X) :
     a.rDegree = match a with | .gen _ => 0 | .op u => u.rDegree + 1 := by cases a <;> rfl
 
 @[simp, grind =] lemma rDegree_gen (x : X) : (gen x).rDegree = 0 := by rfl
+
 @[simp, grind =] lemma rDegree_op (u : OperatedWord X) : (op u).rDegree = u.rDegree + 1 := by rfl
+
 @[simp, grind =]
 lemma rDegree_toWord (a : OperatedLetter X) : a.toWord.rDegree = a.rDegree := by cases a <;> rfl
 
@@ -313,13 +326,17 @@ lemma toLetters_def (w : OperatedWord X) :
   cases w <;> rfl
 
 @[simp, grind =] lemma toLetters_gen (x : X) : (gen x).toLetters = [.gen x] := by rfl
+
 @[simp, grind =] lemma toLetters_op (u : OperatedWord X) : (op u).toLetters = [.op u] := by rfl
+
 @[simp, grind =]
 lemma toLetters_consGen (x : X) (w : OperatedWord X) :
     (consGen x w).toLetters = .gen x :: w.toLetters := by rfl
+
 @[simp, grind =]
 lemma toLetters_consOp (u w : OperatedWord X) :
     (consOp u w).toLetters = .op u :: w.toLetters := by rfl
+
 @[simp, grind =]
 lemma toLetters_toWord (a : OperatedLetter X) : a.toWord.toLetters = [a] := by cases a <;> rfl
 
@@ -457,6 +474,7 @@ instance instIsCancelMul : IsCancelMul (OperatedWord X) where
   rw [wordLength_mul] at hlen; omega
 
 @[simp] lemma self_ne_mul_left (u v : OperatedWord X) : u ≠ u * v := (mul_ne_self_left u v).symm
+
 @[simp] lemma self_ne_mul_right (u v : OperatedWord X) : v ≠ u * v := (mul_ne_self_right u v).symm
 
 /-- Levi's equipartition lemma for the free operated semigroup `OperatedWord X`: if
@@ -528,12 +546,15 @@ lemma eval_def {A : Type v} [Mul A] (P : A → A) (v : X → A) (w : OperatedWor
 @[simp, grind =]
 lemma eval_gen {A : Type v} [Mul A] (P : A → A) (v : X → A) (x : X) : (gen x).eval P v = v x :=by
   rfl
+
 @[simp, grind =]
 lemma eval_op {A : Type v} [Mul A] (P : A → A) (v : X → A) (u : OperatedWord X) :
     (op u).eval P v = P (u.eval P v) := by rfl
+
 @[simp, grind =]
 lemma eval_consGen {A : Type v} [Mul A] (P : A → A) (v : X → A) (x : X) (w : OperatedWord X) :
     (consGen x w).eval P v = v x * w.eval P v := by rfl
+
 @[simp, grind =]
 lemma eval_consOp {A : Type v} [Mul A] (P : A → A) (v : X → A) (u w : OperatedWord X) :
     (consOp u w).eval P v = P (u.eval P v) * w.eval P v := by rfl
@@ -581,16 +602,20 @@ lemma monomial_def (u : OperatedWord X) (r : R) : monomial u r = MonoidAlgebra.s
 
 @[simp, grind =]
 lemma monomial_zero (u : OperatedWord X) : monomial u (0 : R) = 0 := MonoidAlgebra.single_zero u
+
 @[simp, grind =]
 lemma monomial_add (u : OperatedWord X) (r₁ r₂ : R) :
     monomial u (r₁ + r₂) = monomial u r₁ + monomial u r₂ := MonoidAlgebra.single_add u r₁ r₂
+
 @[simp, grind =]
 lemma monomial_mul_monomial (u₁ u₂ : OperatedWord X) (r₁ r₂ : R) :
     monomial u₁ r₁ * monomial u₂ r₂ = monomial (u₁ * u₂) (r₁ * r₂) :=
   MonoidAlgebra.single_mul_single u₁ u₂ r₁ r₂
+
 @[simp, grind =]
 lemma smul_monomial (c : R) (u : OperatedWord X) (r : R) :
     c • monomial u r = monomial u (c * r) := MonoidAlgebra.smul_single' c u r
+
 @[simp, grind =]
 lemma monomial_eq_zero {u : OperatedWord X} {r : R} : monomial u r = 0 ↔ r = 0 :=
   MonoidAlgebra.single_eq_zero
@@ -1074,7 +1099,9 @@ instance instPartialOrder : PartialOrder (OperatedIdeal R P) := .ofSetLike (Oper
 
 @[simp, grind =]
 lemma mem_toSubmodule {J : OperatedIdeal R P} {x : A} : x ∈ J.toSubmodule ↔ x ∈ J := by rfl
+
 @[simp] lemma coe_toSubmodule (J : OperatedIdeal R P) : (J.toSubmodule : Set A) = J := by rfl
+
 @[ext] lemma ext {J₁ J₂ : OperatedIdeal R P} (h : ∀ x, x ∈ J₁ ↔ x ∈ J₂) : J₁ = J₂ := SetLike.ext h
 
 lemma toSubmodule_injective :
@@ -1123,7 +1150,9 @@ instance instInfSet : InfSet (OperatedIdeal R P) :=
     (by rintro _ ⟨J, _, rfl⟩; exact J.isOperatedIdeal_toSubmodule)⟩
 
 @[simp, grind =] lemma mem_bot {x : A} : x ∈ (⊥ : OperatedIdeal R P) ↔ x = 0 := Submodule.mem_bot R
+
 @[simp] lemma mem_top (x : A) : x ∈ (⊤ : OperatedIdeal R P) := trivial
+
 @[simp, grind =]
 lemma mem_inf {J₁ J₂ : OperatedIdeal R P} {x : A} : x ∈ J₁ ⊓ J₂ ↔ x ∈ J₁ ∧ x ∈ J₂ := by rfl
 

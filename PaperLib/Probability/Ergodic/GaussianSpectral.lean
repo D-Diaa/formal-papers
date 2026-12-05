@@ -22,12 +22,17 @@ import TauCeti.MeasureTheory.Constructions.CylinderApproximation
 import TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv
 
 /-!
-# Spectral Measures and the Maruyama–Grenander–Rozanov Ergodicity Theorem
+# Spectral Measures and Maruyama–Grenander–Rozanov Ergodicity Sufficiency
 
-This module develops Wiener's Cesàro Fourier atom characterization on `AddCircle T`, spectral
-measures of discrete-time stationary Gaussian processes, the Maruyama–Grenander–Rozanov theorem
-characterizing ergodicity (and weak mixing) by atomlessness of the spectral measure family, and
-spectral ergodicity of Schur-stable linear-Gaussian state-space outputs under standard Lean axioms.
+Develops Wiener's Cesàro Fourier atom characterization on `AddCircle T`
+(`tendsto_cesaro_norm_integral_fourier_sq`,
+`nullSingletonClass_iff_tendsto_cesaro_fourier_sq_zero`), spectral measures
+(`IsStationaryGaussianProcess`, `HasScalarSpectralMeasure`, `HasSpectralMeasureFamily`,
+`spectralMeasureOfDensity`, `hasSpectralMeasureFamily_spectralMeasureOfDensity`) for discrete-time
+stationary Gaussian processes, and the sufficiency direction of the Maruyama–Grenander–Rozanov
+theorem (`IsStationaryGaussianProcess.isWeaklyMixing_shift_of_forall_nullSingletonClass`,
+`IsStationaryGaussianProcess.isErgodicProcess_of_forall_nullSingletonClass`): atomlessness of the
+spectral measure family implies weak mixing of the one-sided shift and ergodicity of the process.
 -/
 
 public section
@@ -543,7 +548,7 @@ theorem hasSpectralMeasureFamily_spectralMeasureOfDensity {Ω ι : Type*} [Measu
 
 end SpectralMeasureDefs
 
-/-! ### 3. Maruyama–Grenander–Rozanov Spectral Ergodicity Theorem -/
+/-! ### 3. Maruyama–Grenander–Rozanov Sufficiency for Weak Mixing and Ergodicity -/
 
 section SufficiencyWeakMixing
 

@@ -473,6 +473,7 @@ theorem neg_two_pi_I_pow_div_factorial_mul_sum_bernoulli_eval_gaussSumAt
   exact hsum.unique ((χ.LSeriesSummable_of_one_lt_re hr_re).LSeriesHasSum.mul_left _)
 
 private lemma c_pi_ne_zero : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+
 private lemma c_nat_ne_zero (k : ℕ) [NeZero k] : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne k)
 
 private lemma two_pi_I_pow_div_factorial_ne_zero (r : ℕ) :

@@ -53,7 +53,9 @@ open scoped ContDiff Matrix.Norms.Elementwise NNReal ENNReal BoundedContinuousFu
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet4 (n : ℕ) := Euc n × ℝ × Euc n × Mat n
 
 /-- Matrix-free 2-jet coordinate space `ℝⁿ × ℝ × ℝⁿ × (Fin n → Fin n → ℝ)`, matching
@@ -63,16 +65,21 @@ abbrev Jet4' (n : ℕ) : Type :=
 
 private local instance {n : ℕ} :
     SeminormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance {n : ℕ} :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) := inferInstance
+
 private local instance {n : ℕ} :
     SeminormedAddCommGroup (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance {n : ℕ} :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance {n : ℕ} :
     SeminormedAddCommGroup (Fin n → Fin n → ℝ) := Pi.seminormedAddCommGroup
+
 private local instance {n : ℕ} :
     NormedSpace ℝ (Fin n → Fin n → ℝ) := Pi.normedSpace
 

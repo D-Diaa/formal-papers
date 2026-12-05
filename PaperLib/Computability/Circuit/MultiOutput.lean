@@ -107,9 +107,11 @@ lemma Wire.subst_def {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁) (
 /-- `Wire.subst` fixes Boolean constant wires. -/
 @[simp, grind =] lemma Wire.subst_const {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁) (b : Bool) :
     (Wire.const b : Wire β k).subst σ = .const b := by rfl
+
 /-- `Wire.subst` replaces an input wire `.input x` by `(σ x).castLE (Nat.le_add_right s₁ k)`. -/
 @[simp, grind =] lemma Wire.subst_input {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁) (x : β) :
     (Wire.input x : Wire β k).subst σ = (σ x).castLE (Nat.le_add_right s₁ k) := by rfl
+
 /-- `Wire.subst` shifts an internal gate wire `.gate j` to index $s_1 + j$. -/
 @[simp, grind =] lemma Wire.subst_gate {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁) (j : Fin k) :
     (Wire.gate j : Wire β k).subst σ = .gate ⟨s₁ + j.val, Nat.add_lt_add_left j.isLt s₁⟩ := by rfl
@@ -150,9 +152,11 @@ lemma Gate.subst_def {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁) (
 /-- `Gate.subst` distributes over `Gate.compl`. -/
 @[simp, grind =] lemma Gate.subst_compl {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁)
     (w : Wire β k) : (Gate.compl w).subst σ = .compl (w.subst σ) := by rfl
+
 /-- `Gate.subst` distributes over `Gate.inf`. -/
 @[simp, grind =] lemma Gate.subst_inf {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁)
     (w₁ w₂ : Wire β k) : (Gate.inf w₁ w₂).subst σ = .inf (w₁.subst σ) (w₂.subst σ) := by rfl
+
 /-- `Gate.subst` distributes over `Gate.sup`. -/
 @[simp, grind =] lemma Gate.subst_sup {α β : Type*} {s₁ k : ℕ} (σ : β → Wire α s₁)
     (w₁ w₂ : Wire β k) : (Gate.sup w₁ w₂).subst σ = .sup (w₁.subst σ) (w₂.subst σ) := by rfl
@@ -202,8 +206,10 @@ def size {α β : Type*} (C : MultiCircuit α β) : ℕ := C.base.size
 
 /-- Definitional unfolding of `MultiCircuit.size`. -/
 lemma size_def {α β : Type*} (C : MultiCircuit α β) : C.size = C.base.size := by rfl
+
 /-- Identification of `C.base.size` with `C.size`. -/
 lemma base_size {α β : Type*} (C : MultiCircuit α β) : C.base.size = C.size := by rfl
+
 /-- Gate count of an explicit `MultiCircuit.mk base outputs` bundle. -/
 @[simp, grind =] lemma size_mk {α β : Type*} (base : Circuit α) (outputs : β → Wire α base.size) :
     (MultiCircuit.mk base outputs).size = base.size := by rfl
@@ -216,6 +222,7 @@ def eval {α β B : Type*} [BooleanAlgebra B] (C : MultiCircuit α β) (v : α �
 /-- Definitional unfolding of `MultiCircuit.eval`. -/
 lemma eval_def {α β B : Type*} [BooleanAlgebra B] (C : MultiCircuit α β) (v : α → B) (y : β) :
     C.eval v y = C.base.wireVal v le_rfl (C.outputs y) := by rfl
+
 /-- Evaluation of an explicit `MultiCircuit.mk base outputs` bundle at coordinate `y`. -/
 @[simp, grind =] lemma eval_mk {α β B : Type*} [BooleanAlgebra B] (base : Circuit α)
     (outputs : β → Wire α base.size) (v : α → B) (y : β) :
@@ -248,6 +255,7 @@ def toCircuit {α β : Type*} (C : MultiCircuit α β) (y : β) : Circuit α :=
 /-- Definitional unfolding of `MultiCircuit.toCircuit`. -/
 lemma toCircuit_def {α β : Type*} (C : MultiCircuit α β) (y : β) :
     C.toCircuit y = ⟨C.base.size, C.base.gates, C.outputs y⟩ := by rfl
+
 /-- Extracting coordinate $y$ via `MultiCircuit.toCircuit` preserves gate count `C.size`. -/
 @[simp, grind =] lemma size_toCircuit {α β : Type*} (C : MultiCircuit α β) (y : β) :
     (C.toCircuit y).size = C.size := by rfl
@@ -270,6 +278,7 @@ def ofWireMap {α β : Type*} (f : β → Wire α 0) : MultiCircuit α β where
 /-- Definitional unfolding of `MultiCircuit.ofWireMap`. -/
 lemma ofWireMap_def {α β : Type*} (f : β → Wire α 0) :
     MultiCircuit.ofWireMap f = ⟨⟨0, fun k ↦ Fin.elim0 k, .const false⟩, f⟩ := by rfl
+
 /-- `MultiCircuit.ofWireMap f` has gate size $0$. -/
 @[simp, grind =] lemma size_ofWireMap {α β : Type*} (f : β → Wire α 0) :
     (MultiCircuit.ofWireMap f).size = 0 := by rfl
@@ -285,8 +294,10 @@ def id (α : Type*) : MultiCircuit α α := ofWireMap Wire.input
 
 /-- Definitional unfolding of `MultiCircuit.id`. -/
 lemma id_def (α : Type*) : MultiCircuit.id α = ofWireMap Wire.input := by rfl
+
 /-- `MultiCircuit.id α` has gate size $0$. -/
 @[simp, grind =] lemma size_id (α : Type*) : (MultiCircuit.id α).size = 0 := by rfl
+
 /-- `MultiCircuit.id α` evaluates to the identity map on valuations `α → B`. -/
 @[simp, grind =] lemma eval_id {α B : Type*} [BooleanAlgebra B] (v : α → B) :
     (MultiCircuit.id α).eval v = v := by ext x; simp [id_def]
@@ -298,8 +309,10 @@ def relabel {α β : Type*} (g : β → α) : MultiCircuit α β := ofWireMap (f
 /-- Definitional unfolding of `MultiCircuit.relabel`. -/
 lemma relabel_def {α β : Type*} (g : β → α) :
     relabel g = ofWireMap (fun y ↦ .input (g y)) := by rfl
+
 /-- `MultiCircuit.relabel g` has gate size $0$. -/
 @[simp, grind =] lemma size_relabel {α β : Type*} (g : β → α) : (relabel g).size = 0 := by rfl
+
 /-- `MultiCircuit.relabel g` evaluates at $v$ to `v ∘ g`. -/
 @[simp, grind =] lemma eval_relabel {α β B : Type*} [BooleanAlgebra B] (g : β → α) (v : α → B) :
     (relabel g).eval v = v ∘ g := by ext y; simp [relabel_def]
@@ -311,9 +324,11 @@ def constBool {α β : Type*} (c : β → Bool) : MultiCircuit α β := ofWireMa
 /-- Definitional unfolding of `MultiCircuit.constBool`. -/
 lemma constBool_def {α β : Type*} (c : β → Bool) :
     constBool (α := α) c = ofWireMap (fun y ↦ .const (c y)) := by rfl
+
 /-- `MultiCircuit.constBool c` has gate size $0$. -/
 @[simp, grind =] lemma size_constBool {α β : Type*} (c : β → Bool) :
     (constBool (α := α) c).size = 0 := by rfl
+
 /-- Over `Bool`, `MultiCircuit.constBool c` evaluates to the constant vector `c`. -/
 @[simp, grind =] lemma eval_constBool {α β : Type*} (c : β → Bool) (v : α → Bool) :
     (constBool c).eval v = c := by ext y; simp [constBool_def]
@@ -362,9 +377,11 @@ def ofCircuit {α : Type*} (C : Circuit α) : MultiCircuit α Unit := ⟨C, fun 
 
 /-- Definitional unfolding of `MultiCircuit.ofCircuit`. -/
 lemma ofCircuit_def {α : Type*} (C : Circuit α) : ofCircuit C = ⟨C, fun _ ↦ C.output⟩ := by rfl
+
 /-- `MultiCircuit.ofCircuit C` has gate size `C.size`. -/
 @[simp, grind =] lemma size_ofCircuit {α : Type*} (C : Circuit α) : (ofCircuit C).size = C.size :=
   by rfl
+
 /-- Evaluating `MultiCircuit.ofCircuit C` at `()` agrees with `C.eval v`. -/
 @[simp, grind =] lemma eval_ofCircuit {α B : Type*} [BooleanAlgebra B] (C : Circuit α)
     (v : α → B) : (ofCircuit C).eval v () = C.eval v := by rfl
@@ -587,6 +604,7 @@ lemma hasMultiCircuitSize_def {α β B : Type*} [BooleanAlgebra B]
     (f : (α → B) → (β → B)) (s : ℕ) :
     HasMultiCircuitSize f s =
       (∃ C : MultiCircuit α β, C.size ≤ s ∧ ∀ v, C.eval v = f v) := by rfl
+
 /-- Equivalence unfolding `HasMultiCircuitSize` to existence of a multi-output circuit of size at
 most $s$. -/
 lemma hasMultiCircuitSize_iff {α β B : Type*} [BooleanAlgebra B]

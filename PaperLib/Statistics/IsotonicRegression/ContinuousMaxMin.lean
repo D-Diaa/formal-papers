@@ -44,20 +44,26 @@ open scoped Topology ENNReal
 
 namespace ProbabilityTheory
 private noncomputable abbrev μIoo : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+
 private lemma vol_lt_top {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) : volume S < ⊤ :=
   measure_lt_top_of_subset hS (by simp)
+
 private lemma volReal_pos {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) (h : 0 < volume S) :
     0 < volume.real S := ENNReal.toReal_pos h.ne' (vol_lt_top hS).ne
+
 private lemma intOn_lp {l : ℝ → ℝ} (hl : MemLp l 2 μIoo) {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) :
     IntegrableOn l S volume := IntegrableOn.mono_set (hl.integrable one_le_two) hS
+
 private lemma intOn_sub_proj {l : ℝ → ℝ} (hl : MemLp l 2 μIoo) :
     IntegrableOn (fun s ↦ l s - isotoneProjIooFun l s) (Ioo (0 : ℝ) 1) volume :=
   (hl.sub (memLp_isotoneProjIooFun hl)).integrable one_le_two
+
 private lemma proj_congr_ae {l₁ l₂ : ℝ → ℝ} (hl₁ : MemLp l₁ 2 μIoo) (hl₂ : MemLp l₂ 2 μIoo)
     (hae : l₁ =ᵐ[μIoo] l₂) (u : ℝ) : isotoneProjIooFun l₁ u = isotoneProjIooFun l₂ u := by
   have hto : hl₁.toLp l₁ = hl₂.toLp l₂ :=
     Lp.ext_iff.mpr (hl₁.coeFn_toLp.trans (hae.trans hl₂.coeFn_toLp.symm))
   rw [isotoneProjIooFun_def, dite_eq_left hl₁, isotoneProjIooFun_def, dite_eq_left hl₂, hto]
+
 private lemma exists_left_gt_proj (l : ℝ → ℝ) {y a : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1)
     (hya : a < isotoneProjIooFun l y) :
     ∃ u < y, 0 ≤ u ∧ ∀ s ∈ Ioo u y, a < isotoneProjIooFun l s := by
@@ -66,6 +72,7 @@ private lemma exists_left_gt_proj (l : ℝ → ℝ) {y a : ℝ} (hy : y ∈ Ioo 
   rw [Real.ball_eq_Ioo] at hsub
   exact ⟨max 0 (y - δ), max_lt hy.1 (by linarith), le_max_left 0 _, fun s hs ↦
     hsub ⟨⟨(le_max_right 0 _).trans_lt hs.1, by linarith [hs.2]⟩, hs.2⟩⟩
+
 private lemma setIntegral_split_sdiff {g : ℝ → ℝ} {X Y : Set ℝ}
     (hg : IntegrableOn g (Ioo (0 : ℝ) 1) volume) (hY : Y ⊆ Ioo (0 : ℝ) 1)
     (hXm : MeasurableSet X) (hYm : MeasurableSet Y) :
@@ -79,6 +86,7 @@ private lemma setIntegral_split_sdiff {g : ℝ → ℝ} {X Y : Set ℝ}
     · exact Or.inr ⟨⟨hY hs, hsX⟩, hs⟩
   rw [← setIntegral_union hdisj ((measurableSet_Ioo.diff hXm).inter hYm)
     (hg.mono_set (inter_subset_right.trans hY)) (hg.mono_set (inter_subset_right.trans hY)), hunion]
+
 private lemma setIntegral_sub_pos {f g : ℝ → ℝ} {S : Set ℝ} (hSm : MeasurableSet S)
     (hf : IntegrableOn f S volume) (hg : IntegrableOn g S volume) (hp : 0 < volume S)
     (hlt : ∀ s ∈ S, g s < f s) : 0 < ∫ s in S, (f s - g s) := by
@@ -91,30 +99,37 @@ private lemma setIntegral_sub_pos {f g : ℝ → ℝ} {S : Set ℝ} (hSm : Measu
 
 /-- The Lebesgue average `(volume.real S)⁻¹ * ∫ s in S, l s` of `l` over `S ⊆ ℝ`. -/
 noncomputable def intervalAvgIoo (l : ℝ → ℝ) (S : Set ℝ) : ℝ := (volume.real S)⁻¹ * ∫ s in S, l s
+
 theorem intervalAvgIoo_def (l : ℝ → ℝ) (S : Set ℝ) :
     intervalAvgIoo l S = (volume.real S)⁻¹ * ∫ s in S, l s := by unfold intervalAvgIoo; rfl
+
 private lemma le_avg_of_le {l : ℝ → ℝ} {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) (hp : 0 < volume S)
     {a : ℝ} (h : volume.real S * a ≤ ∫ s in S, l s) : a ≤ intervalAvgIoo l S := by
   have hv := volReal_pos hS hp; rw [intervalAvgIoo_def]
   simpa [inv_mul_cancel_left₀ hv.ne'] using mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hv.le)
+
 private lemma lt_avg_of_lt {l : ℝ → ℝ} {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) (hp : 0 < volume S)
     {a : ℝ} (h : volume.real S * a < ∫ s in S, l s) : a < intervalAvgIoo l S := by
   have hv := volReal_pos hS hp; rw [intervalAvgIoo_def]
   simpa [inv_mul_cancel_left₀ hv.ne'] using mul_lt_mul_of_pos_left h (inv_pos.mpr hv)
+
 private lemma avg_le_of_le {l : ℝ → ℝ} {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) (hp : 0 < volume S)
     {a : ℝ} (h : ∫ s in S, l s ≤ volume.real S * a) : intervalAvgIoo l S ≤ a := by
   have hv := volReal_pos hS hp; rw [intervalAvgIoo_def]
   simpa [inv_mul_cancel_left₀ hv.ne'] using mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hv.le)
+
 private lemma avg_lt_of_lt {l : ℝ → ℝ} {S : Set ℝ} (hS : S ⊆ Ioo (0 : ℝ) 1) (hp : 0 < volume S)
     {a : ℝ} (h : ∫ s in S, l s < volume.real S * a) : intervalAvgIoo l S < a := by
   have hv := volReal_pos hS hp; rw [intervalAvgIoo_def]
   simpa [inv_mul_cancel_left₀ hv.ne'] using mul_lt_mul_of_pos_left h (inv_pos.mpr hv)
+
 private lemma const_le_avg_of_le_on {l : ℝ → ℝ} (hl : MemLp l 2 μIoo) {S : Set ℝ}
     (hS : S ⊆ Ioo (0 : ℝ) 1) (hSm : MeasurableSet S) (hp : 0 < volume S) {a : ℝ}
     (h : ∀ s ∈ S, a ≤ l s) : a ≤ intervalAvgIoo l S := by
   refine le_avg_of_le hS hp ?_
   simpa [setIntegral_const, smul_eq_mul] using
     setIntegral_mono_on (integrableOn_const (vol_lt_top hS).ne) (intOn_lp hl hS) hSm h
+
 private lemma avg_le_const_of_le_on {l : ℝ → ℝ} (hl : MemLp l 2 μIoo) {S : Set ℝ}
     (hS : S ⊆ Ioo (0 : ℝ) 1) (hSm : MeasurableSet S) (hp : 0 < volume S) {a : ℝ}
     (h : ∀ s ∈ S, l s ≤ a) : intervalAvgIoo l S ≤ a := by
@@ -125,16 +140,20 @@ private lemma avg_le_const_of_le_on {l : ℝ → ℝ} (hl : MemLp l 2 μIoo) {S 
 /-- A subset `L ⊆ (0, 1)` closed downward within `(0, 1)`. -/
 def IsLowerSetIoo (L : Set ℝ) : Prop :=
   L ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ L → x ∈ Ioo (0 : ℝ) 1 → x ≤ y → x ∈ L
+
 theorem isLowerSetIoo_def (L : Set ℝ) : IsLowerSetIoo L ↔
     L ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ L → x ∈ Ioo (0 : ℝ) 1 → x ≤ y → x ∈ L := Iff.rfl
+
 @[simp, grind =] theorem isLowerSetIoo_iff {L : Set ℝ} : IsLowerSetIoo L ↔
     L ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ L → x ∈ Ioo (0 : ℝ) 1 → x ≤ y → x ∈ L := Iff.rfl
 
 /-- A subset `U ⊆ (0, 1)` closed upward within `(0, 1)`. -/
 def IsUpperSetIoo (U : Set ℝ) : Prop :=
   U ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ U → x ∈ Ioo (0 : ℝ) 1 → y ≤ x → x ∈ U
+
 theorem isUpperSetIoo_def (U : Set ℝ) : IsUpperSetIoo U ↔
     U ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ U → x ∈ Ioo (0 : ℝ) 1 → y ≤ x → x ∈ U := Iff.rfl
+
 @[simp, grind =] theorem isUpperSetIoo_iff {U : Set ℝ} : IsUpperSetIoo U ↔
     U ⊆ Ioo (0 : ℝ) 1 ∧ ∀ ⦃x y : ℝ⦄, y ∈ U → x ∈ Ioo (0 : ℝ) 1 → y ≤ x → x ∈ U := Iff.rfl
 
@@ -143,43 +162,54 @@ section OrderSets
 theorem isUpperSetIoo_sdiff_of_isLowerSetIoo {L : Set ℝ} (hL : IsLowerSetIoo L) :
     IsUpperSetIoo (Ioo (0 : ℝ) 1 \ L) :=
   ⟨sdiff_subset, fun _ _ hy hx hyx ↦ ⟨hx, fun hxL ↦ hy.2 (hL.2 hxL hy.1 hyx)⟩⟩
+
 /-- The complement in `(0, 1)` of an upper set is a lower set. -/
 theorem isLowerSetIoo_sdiff_of_isUpperSetIoo {U : Set ℝ} (hU : IsUpperSetIoo U) :
     IsLowerSetIoo (Ioo (0 : ℝ) 1 \ U) :=
   ⟨sdiff_subset, fun _ _ hy hx hxy ↦ ⟨hx, fun hxU ↦ hy.2 (hU.2 hxU hy.1 hxy)⟩⟩
+
 /-- The intersection of two upper subsets of `(0, 1)` is an upper subset of `(0, 1)`. -/
 theorem IsUpperSetIoo.inter {U₁ U₂ : Set ℝ} (h₁ : IsUpperSetIoo U₁) (h₂ : IsUpperSetIoo U₂) :
     IsUpperSetIoo (U₁ ∩ U₂) :=
   ⟨inter_subset_left.trans h₁.1, fun _ _ hy hx hyx ↦ ⟨h₁.2 hy.1 hx hyx, h₂.2 hy.2 hx hyx⟩⟩
+
 /-- The intersection of two lower subsets of `(0, 1)` is a lower subset of `(0, 1)`. -/
 theorem IsLowerSetIoo.inter {L₁ L₂ : Set ℝ} (h₁ : IsLowerSetIoo L₁) (h₂ : IsLowerSetIoo L₂) :
     IsLowerSetIoo (L₁ ∩ L₂) :=
   ⟨inter_subset_left.trans h₁.1, fun _ _ hy hx hxy ↦ ⟨h₁.2 hy.1 hx hxy, h₂.2 hy.2 hx hxy⟩⟩
+
 /-- Every weak superlevel set `{s ∈ (0, 1) | a ≤ f s}` of a monotone function is an upper set. -/
 theorem isUpperSetIoo_ge_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Ioo (0 : ℝ) 1)) (a : ℝ) :
     IsUpperSetIoo {s ∈ Ioo (0 : ℝ) 1 | a ≤ f s} :=
   ⟨fun _ hs ↦ hs.1, fun _ _ hy hx hyx ↦ ⟨hx, hy.2.trans (hf hy.1 hx hyx)⟩⟩
+
 /-- Every strict superlevel set `{s ∈ (0, 1) | a < f s}` of a monotone function is an upper set. -/
 theorem isUpperSetIoo_gt_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Ioo (0 : ℝ) 1)) (a : ℝ) :
     IsUpperSetIoo {s ∈ Ioo (0 : ℝ) 1 | a < f s} :=
   ⟨fun _ hs ↦ hs.1, fun _ _ hy hx hyx ↦ ⟨hx, hy.2.trans_le (hf hy.1 hx hyx)⟩⟩
+
 /-- Every weak sublevel set `{s ∈ (0, 1) | f s ≤ a}` of a monotone function is a lower set. -/
 theorem isLowerSetIoo_le_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Ioo (0 : ℝ) 1)) (a : ℝ) :
     IsLowerSetIoo {s ∈ Ioo (0 : ℝ) 1 | f s ≤ a} :=
   ⟨fun _ hs ↦ hs.1, fun _ _ hy hx hxy ↦ ⟨hx, (hf hx hy.1 hxy).trans hy.2⟩⟩
+
 /-- Every strict sublevel set `{s ∈ (0, 1) | f s < a}` of a monotone function is a lower set. -/
 theorem isLowerSetIoo_lt_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Ioo (0 : ℝ) 1)) (a : ℝ) :
     IsLowerSetIoo {s ∈ Ioo (0 : ℝ) 1 | f s < a} :=
   ⟨fun _ hs ↦ hs.1, fun _ _ hy hx hxy ↦ ⟨hx, (hf hx hy.1 hxy).trans_lt hy.2⟩⟩
+
 /-- Every upper subset of `(0, 1)` is order-connected and hence Borel measurable. -/
 theorem measurableSet_of_isUpperSetIoo {U : Set ℝ} (hU : IsUpperSetIoo U) : MeasurableSet U :=
   (ordConnected_def.mpr fun _ hx _ hy _ hz ↦
     hU.2 hx ⟨(hU.1 hx).1.trans_le hz.1, hz.2.trans_lt (hU.1 hy).2⟩ hz.1).measurableSet
+
 /-- Every lower subset of `(0, 1)` is order-connected and hence Borel measurable. -/
 theorem measurableSet_of_isLowerSetIoo {L : Set ℝ} (hL : IsLowerSetIoo L) : MeasurableSet L :=
   (ordConnected_def.mpr fun _ hx _ hy _ hz ↦
     hL.2 hy ⟨(hL.1 hx).1.trans_le hz.1, hz.2.trans_lt (hL.1 hy).2⟩ hz.2).measurableSet
+
 private lemma isLowerSetIoo_Ioo : IsLowerSetIoo (Ioo (0 : ℝ) 1) := ⟨Subset.rfl, fun _ _ _ h _ ↦ h⟩
+
 private lemma isUpperSetIoo_Ioo : IsUpperSetIoo (Ioo (0 : ℝ) 1) := ⟨Subset.rfl, fun _ _ _ h _ ↦ h⟩
 
 /-- Polar-cone sign inequality on upper sets: `∫ s in U, (l s - isotoneProjIooFun l s) ≤ 0`. -/
@@ -462,17 +492,21 @@ end LevelSetAverages
 /-- Upper subsets of `(0, 1)` containing a left neighborhood `(u, 1)` of `x`. -/
 def upperLeftNhdsIoo (x : ℝ) : Set (Set ℝ) :=
   {U | IsUpperSetIoo U ∧ ∃ u < x, 0 ≤ u ∧ Ioo u 1 ⊆ U}
+
 theorem upperLeftNhdsIoo_def (x : ℝ) :
     upperLeftNhdsIoo x = {U | IsUpperSetIoo U ∧ ∃ u < x, 0 ≤ u ∧ Ioo u 1 ⊆ U} := by
   unfold upperLeftNhdsIoo; rfl
+
 @[simp, grind =] theorem mem_upperLeftNhdsIoo_iff {x : ℝ} {U : Set ℝ} :
     U ∈ upperLeftNhdsIoo x ↔ IsUpperSetIoo U ∧ ∃ u < x, 0 ≤ u ∧ Ioo u 1 ⊆ U := by
   rw [upperLeftNhdsIoo_def]; rfl
 
 /-- Lower subsets of `(0, 1)` containing `x`. -/
 def lowerMemIoo (x : ℝ) : Set (Set ℝ) := {L | IsLowerSetIoo L ∧ x ∈ L}
+
 theorem lowerMemIoo_def (x : ℝ) : lowerMemIoo x = {L | IsLowerSetIoo L ∧ x ∈ L} := by
   unfold lowerMemIoo; rfl
+
 @[simp, grind =] theorem mem_lowerMemIoo_iff {x : ℝ} {L : Set ℝ} :
     L ∈ lowerMemIoo x ↔ IsLowerSetIoo L ∧ x ∈ L := by
   rw [lowerMemIoo_def]; rfl

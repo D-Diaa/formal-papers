@@ -426,10 +426,13 @@ private def liftSuccMatrix {m : ℕ} {R : Type*} [Zero R] [One R]
 
 private lemma liftSuccMatrix_zero_zero {m : ℕ} {R : Type*} [Zero R] [One R]
     (P : Matrix (Fin m) (Fin m) R) : liftSuccMatrix P 0 0 = 1 := rfl
+
 private lemma liftSuccMatrix_zero_succ {m : ℕ} {R : Type*} [Zero R] [One R]
     (P : Matrix (Fin m) (Fin m) R) (j : Fin m) : liftSuccMatrix P 0 j.succ = 0 := rfl
+
 private lemma liftSuccMatrix_succ_zero {m : ℕ} {R : Type*} [Zero R] [One R]
     (P : Matrix (Fin m) (Fin m) R) (i : Fin m) : liftSuccMatrix P i.succ 0 = 0 := rfl
+
 private lemma liftSuccMatrix_succ_succ {m : ℕ} {R : Type*} [Zero R] [One R]
     (P : Matrix (Fin m) (Fin m) R) (i j : Fin m) : liftSuccMatrix P i.succ j.succ = P i j := rfl
 

@@ -1295,6 +1295,7 @@ private theorem not_isSquare_twelve : ¬ IsSquare (12 : ℤ) := by
   rcases this with ⟨hlo, hhi⟩; interval_cases n <;> omega
 
 local instance instFactNotIsSquareFive : Fact (¬ IsSquare (5 : ℤ)) := ⟨not_isSquare_five⟩
+
 local instance instFactNotIsSquareTwelve : Fact (¬ IsSquare (12 : ℤ)) := ⟨not_isSquare_twelve⟩
 
 private theorem iterate_mem_of_closed {C : Set (BinaryQuadraticForm ℤ)}

@@ -320,16 +320,20 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {Γ : Type*} [Pa
 
 /-- A projectional skeleton is *bounded by `r`* if `‖S.proj s‖ ≤ r` for all `s : Γ`. -/
 def IsBoundedBy (S : ProjectionalSkeleton X Γ) (r : ℝ) : Prop := ∀ s : Γ, ‖S.proj s‖ ≤ r
+
 lemma isBoundedBy_def (S : ProjectionalSkeleton X Γ) (r : ℝ) :
     S.IsBoundedBy r = ∀ s : Γ, ‖S.proj s‖ ≤ r := rfl
+
 @[grind =] lemma isBoundedBy_iff {S : ProjectionalSkeleton X Γ} {r : ℝ} :
     S.IsBoundedBy r ↔ ∀ s : Γ, ‖S.proj s‖ ≤ r := Iff.rfl
 
 /-- A projectional skeleton is *commutative* if all projections in the family pairwise commute. -/
 def IsCommutative (S : ProjectionalSkeleton X Γ) : Prop :=
   ∀ s t : Γ, (S.proj s).comp (S.proj t) = (S.proj t).comp (S.proj s)
+
 lemma isCommutative_def (S : ProjectionalSkeleton X Γ) :
     S.IsCommutative = ∀ s t : Γ, (S.proj s).comp (S.proj t) = (S.proj t).comp (S.proj s) := rfl
+
 @[grind =] lemma isCommutative_iff {S : ProjectionalSkeleton X Γ} :
     S.IsCommutative ↔ ∀ s t : Γ, (S.proj s).comp (S.proj t) = (S.proj t).comp (S.proj s) := Iff.rfl
 
@@ -432,21 +436,26 @@ variable {M : Type*} [PseudoMetricSpace M] {Γ : Type*} [PartialOrder Γ]
 ≤ r` for all `s : Γ`. -/
 def IsBoundedBy (S : LipschitzRetractionalSkeleton M Γ) (r : ℝ) : Prop :=
   ∀ s : Γ, Metric.lipschitzSeminorm (S.retract s) ≤ r
+
 lemma isBoundedBy_def (S : LipschitzRetractionalSkeleton M Γ) (r : ℝ) :
     S.IsBoundedBy r = ∀ s : Γ, Metric.lipschitzSeminorm (S.retract s) ≤ r := rfl
+
 @[grind =] lemma isBoundedBy_iff {S : LipschitzRetractionalSkeleton M Γ} {r : ℝ} :
     S.IsBoundedBy r ↔ ∀ s : Γ, Metric.lipschitzSeminorm (S.retract s) ≤ r := Iff.rfl
 
 /-- A Lipschitz retractional skeleton is *commutative* if all retractions pairwise commute. -/
 def IsCommutative (S : LipschitzRetractionalSkeleton M Γ) : Prop :=
   ∀ s t : Γ, S.retract s ∘ S.retract t = S.retract t ∘ S.retract s
+
 lemma isCommutative_def (S : LipschitzRetractionalSkeleton M Γ) :
     S.IsCommutative = ∀ s t : Γ, S.retract s ∘ S.retract t = S.retract t ∘ S.retract s := rfl
+
 @[grind =] lemma isCommutative_iff {S : LipschitzRetractionalSkeleton M Γ} :
     S.IsCommutative ↔ ∀ s t : Γ, S.retract s ∘ S.retract t = S.retract t ∘ S.retract s := Iff.rfl
 
 @[simp, grind =] lemma retract_retract (S : LipschitzRetractionalSkeleton M Γ) (s : Γ) (x : M) :
     S.retract s (S.retract s x) = S.retract s x := congrFun (S.idempotent s) x
+
 lemma retract_eq_self_of_mem_range (S : LipschitzRetractionalSkeleton M Γ) {s : Γ} {x : M}
     (hx : x ∈ Set.range (S.retract s)) : S.retract s x = x := by
   rcases hx with ⟨y, rfl⟩; exact S.retract_retract s y
@@ -666,12 +675,16 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 private noncomputable def evalRatComb {A : Set X} (c : A →₀ ℚ) : X :=
   c.sum fun a q ↦ (q : ℝ) • (a : X)
+
 private lemma evalRatComb_add {A : Set X} (c₁ c₂ : A →₀ ℚ) :
     evalRatComb (c₁ + c₂) = evalRatComb c₁ + evalRatComb c₂ :=
   Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by simp [add_smul])
+
 private lemma evalRatComb_zero {A : Set X} : evalRatComb (0 : A →₀ ℚ) = 0 := by simp [evalRatComb]
+
 private lemma evalRatComb_single {A : Set X} (a : A) (q : ℚ) :
     evalRatComb (Finsupp.single a q) = (q : ℝ) • (a : X) := by simp [evalRatComb]
+
 private lemma evalRatComb_finset_sum {ι : Type*} {A : Set X} (s : Finset ι) (f : ι → A →₀ ℚ) :
     evalRatComb (∑ i ∈ s, f i) = ∑ i ∈ s, evalRatComb (f i) := by
   classical

@@ -922,8 +922,10 @@ end QuantitativeHellyVolume
 section FractionalHelly
 private def toLexEuclid {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : Lex (Fin d → ℝ) :=
   toLex (fun i : Fin d ↦ x i)
+
 private lemma toLexEuclid_lt_iff {d : ℕ} {x y : EuclideanSpace ℝ (Fin d)} :
     toLexEuclid x < toLexEuclid y ↔ ∃ i : Fin d, (∀ j < i, x j = y j) ∧ x i < y i := Iff.rfl
+
 private lemma toLexEuclid_injective {d : ℕ} : Function.Injective (@toLexEuclid d) := by
   intro x y h; ext i; exact congrFun (toLex.injective h) i
 

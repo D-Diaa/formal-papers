@@ -49,6 +49,7 @@ open scoped NonUnitalAlgEquiv
 namespace LinearMap
 private lemma fin_two_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 :=
   match i with | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
+
 private lemma perm_fin_two_eq_one_or_swap (σ : Equiv.Perm (Fin 2)) :
     σ = 1 ∨ σ = Equiv.swap 0 1 := by
   rcases fin_two_eq_zero_or_one (σ 0) with h0 | h0 <;>
@@ -72,10 +73,13 @@ def bilinAnnihilator (μ : V →ₗ[R] V →ₗ[R] V) : Submodule R V where
   smul_mem' r {x} hx b :=
     ⟨by rw [map_smul, LinearMap.smul_apply, (hx b).1, smul_zero],
       by rw [map_smul, (hx b).2, smul_zero]⟩
+
 theorem bilinAnnihilator_def (μ : V →ₗ[R] V →ₗ[R] V) :
     (bilinAnnihilator μ : Set V) = {a : V | ∀ b : V, μ a b = 0 ∧ μ b a = 0} := rfl
+
 theorem mem_bilinAnnihilator_iff {μ : V →ₗ[R] V →ₗ[R] V} {a : V} :
     a ∈ bilinAnnihilator μ ↔ ∀ b : V, μ a b = 0 ∧ μ b a = 0 := Iff.rfl
+
 @[simp] theorem bilinAnnihilator_zero : bilinAnnihilator (0 : V →ₗ[R] V →ₗ[R] V) = ⊤ :=
   eq_top_iff.mpr fun _ _ _ ↦ ⟨rfl, rfl⟩
 end BilinAnnihilator
@@ -89,6 +93,7 @@ theorem mulSpan_mul_eq_squareSubmodule :
   refine le_antisymm ((mulSpan_le_iff _).mpr NonAssocAlgebra.mul_mem_squareSubmodule) ?_
   rw [NonAssocAlgebra.squareSubmodule_def, NonAssocAlgebra.mulSubmodule_le_iff]
   exact fun u _ v _ ↦ mul_mem_mulSpan (LinearMap.mul R A) u v
+
 /-- `bilinAnnihilator (LinearMap.mul R A)` coincides with `NonAssocAlgebra.annihilator R A`. -/
 theorem bilinAnnihilator_mul_eq_annihilator :
     bilinAnnihilator (LinearMap.mul R A) = NonAssocAlgebra.annihilator R A := by
@@ -102,45 +107,57 @@ variable {R V : Type*} [CommSemiring R] [AddCommMonoid V] [Module R V]
 `(a ·₁ b) ·₂ c + (a ·₂ b) ·₁ c = a ·₁ (b ·₂ c) + a ·₂ (b ·₁ c)` for `μ₁, μ₂`. -/
 def IsCompatibleAssoc (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : Prop :=
   ∀ a b c : V, μ₂ (μ₁ a b) c + μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) + μ₂ a (μ₁ b c)
+
 theorem isCompatibleAssoc_def (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : IsCompatibleAssoc μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c + μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) + μ₂ a (μ₁ b c) := Iff.rfl
+
 theorem isCompatibleAssoc_iff : IsCompatibleAssoc μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c + μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) + μ₂ a (μ₁ b c) := Iff.rfl
+
 /-- Symmetry of `LinearMap.IsCompatibleAssoc`. -/
 theorem IsCompatibleAssoc.symm (h : IsCompatibleAssoc μ₁ μ₂) : IsCompatibleAssoc μ₂ μ₁ :=
   fun a b c ↦ by rw [add_comm (μ₁ (μ₂ a b) c), h a b c, add_comm (μ₁ a (μ₂ b c))]
+
 /-- `IsCompatibleAssoc` is symmetric in its two bilinear arguments. -/
 theorem isCompatibleAssoc_comm : IsCompatibleAssoc μ₁ μ₂ ↔ IsCompatibleAssoc μ₂ μ₁ :=
   ⟨.symm, .symm⟩
+
 /-- Scaling two compatible bilinear multiplications preserves `IsCompatibleAssoc`. -/
 theorem IsCompatibleAssoc.smul (h : IsCompatibleAssoc μ₁ μ₂) (α β : R) :
     IsCompatibleAssoc (α • μ₁) (β • μ₂) := fun a b c ↦ by
   simp only [LinearMap.smul_apply, map_smul, smul_smul, mul_comm β α, ← smul_add, h a b c]
+
 /-- Two `R`-bilinear multiplications `μ₁, μ₂` are `σ`-matching (`σ : Equiv.Perm (Fin 2)`) if
 `(a ·₁ b) ·₂ c = a ·_{σ 0} (b ·_{σ 1} c)` and `(a ·₂ b) ·₁ c = a ·_{σ 1} (b ·_{σ 0} c)`. -/
 def IsSigmaMatching (σ : Equiv.Perm (Fin 2)) (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : Prop :=
   let p : Fin 2 → V →ₗ[R] V →ₗ[R] V := ![μ₁, μ₂]
   ∀ a b c : V, μ₂ (μ₁ a b) c = p (σ 0) a (p (σ 1) b c) ∧ μ₁ (μ₂ a b) c = p (σ 1) a (p (σ 0) b c)
+
 theorem isSigmaMatching_def (σ : Equiv.Perm (Fin 2)) (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) :
     IsSigmaMatching σ μ₁ μ₂ ↔ ∀ a b c : V,
       μ₂ (μ₁ a b) c = (![μ₁, μ₂] (σ 0)) a ((![μ₁, μ₂] (σ 1)) b c) ∧
         μ₁ (μ₂ a b) c = (![μ₁, μ₂] (σ 1)) a ((![μ₁, μ₂] (σ 0)) b c) := Iff.rfl
+
 theorem isSigmaMatching_one_iff : IsSigmaMatching 1 μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ a (μ₂ b c) ∧ μ₁ (μ₂ a b) c = μ₂ a (μ₁ b c) := by
   simp only [isSigmaMatching_def, Equiv.Perm.coe_one, id_eq, Matrix.cons_val_zero,
     Matrix.cons_val_one]
+
 theorem isSigmaMatching_swap_iff : IsSigmaMatching (Equiv.swap 0 1) μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₂ a (μ₁ b c) ∧ μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) := by
   simp only [isSigmaMatching_def, Equiv.swap_apply_left, Equiv.swap_apply_right,
     Matrix.cons_val_zero, Matrix.cons_val_one]
+
 /-- Symmetry of `LinearMap.IsSigmaMatching` for every `σ : Equiv.Perm (Fin 2)`. -/
 theorem IsSigmaMatching.symm (h : IsSigmaMatching σ μ₁ μ₂) : IsSigmaMatching σ μ₂ μ₁ := by
   rcases perm_fin_two_eq_one_or_swap σ with rfl | rfl
   · rw [isSigmaMatching_one_iff] at h ⊢; exact fun a b c ↦ (h a b c).symm
   · rw [isSigmaMatching_swap_iff] at h ⊢; exact fun a b c ↦ (h a b c).symm
+
 /-- `IsSigmaMatching σ` is symmetric in its two bilinear arguments. -/
 theorem isSigmaMatching_comm : IsSigmaMatching σ μ₁ μ₂ ↔ IsSigmaMatching σ μ₂ μ₁ :=
   ⟨.symm, .symm⟩
+
 /-- Every `σ`-matching pair of bilinear multiplications satisfies `IsCompatibleAssoc`. -/
 theorem IsSigmaMatching.isCompatibleAssoc (h : IsSigmaMatching σ μ₁ μ₂) :
     IsCompatibleAssoc μ₁ μ₂ := by
@@ -148,6 +165,7 @@ theorem IsSigmaMatching.isCompatibleAssoc (h : IsSigmaMatching σ μ₁ μ₂) :
   · rw [isSigmaMatching_one_iff] at h; exact fun a b c ↦ by rw [(h a b c).1, (h a b c).2]
   · rw [isSigmaMatching_swap_iff] at h
     exact fun a b c ↦ by rw [(h a b c).1, (h a b c).2, add_comm]
+
 /-- Scaling two `σ`-matching bilinear multiplications preserves `IsSigmaMatching σ`. -/
 theorem IsSigmaMatching.smul (h : IsSigmaMatching σ μ₁ μ₂) (α β : R) :
     IsSigmaMatching σ (α • μ₁) (β • μ₂) := by
@@ -159,6 +177,7 @@ theorem IsSigmaMatching.smul (h : IsSigmaMatching σ μ₁ μ₂) (α β : R) :
   · rw [isSigmaMatching_swap_iff] at h ⊢
     exact fun a b c ↦ ⟨by simp only [LinearMap.smul_apply, map_smul, smul_smul, (h a b c).1],
       by simp only [LinearMap.smul_apply, map_smul, smul_smul, (h a b c).2]⟩
+
 /-- `IsSigmaMatching σ` is closed under addition in the right argument. -/
 theorem IsSigmaMatching.add_right (h₁ : IsSigmaMatching σ ν μ₁) (h₂ : IsSigmaMatching σ ν μ₂) :
     IsSigmaMatching σ ν (μ₁ + μ₂) := by
@@ -169,45 +188,58 @@ theorem IsSigmaMatching.add_right (h₁ : IsSigmaMatching σ ν μ₁) (h₂ : I
   · rw [isSigmaMatching_swap_iff] at h₁ h₂ ⊢
     exact fun a b c ↦ ⟨by simp only [LinearMap.add_apply, (h₁ a b c).1, (h₂ a b c).1],
       by simp only [LinearMap.add_apply, map_add, (h₁ a b c).2, (h₂ a b c).2]⟩
+
 /-- Two `R`-bilinear multiplications `μ₁, μ₂` are interchangeable if
 `(a ·₁ b) ·₂ c = (a ·₂ b) ·₁ c` and `a ·₁ (b ·₂ c) = a ·₂ (b ·₁ c)` for all `a, b, c : V`. -/
 def IsInterchangeable (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : Prop :=
   ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c)
+
 theorem isInterchangeable_def (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : IsInterchangeable μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c) := Iff.rfl
+
 theorem isInterchangeable_iff : IsInterchangeable μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c) := Iff.rfl
+
 /-- Every bilinear multiplication is interchangeable with itself, without associativity. -/
 theorem isInterchangeable_refl (μ : V →ₗ[R] V →ₗ[R] V) : IsInterchangeable μ μ :=
   fun _ _ _ ↦ ⟨rfl, rfl⟩
+
 /-- Symmetry of `LinearMap.IsInterchangeable`. -/
 theorem IsInterchangeable.symm (h : IsInterchangeable μ₁ μ₂) : IsInterchangeable μ₂ μ₁ :=
   fun a b c ↦ ⟨(h a b c).1.symm, (h a b c).2.symm⟩
+
 /-- `IsInterchangeable` is symmetric in its two bilinear arguments. -/
 theorem isInterchangeable_comm : IsInterchangeable μ₁ μ₂ ↔ IsInterchangeable μ₂ μ₁ :=
   ⟨.symm, .symm⟩
+
 /-- When `(2 : R) = 0`, every interchangeable pair satisfies `IsCompatibleAssoc`. -/
 theorem IsInterchangeable.isCompatibleAssoc_of_two_eq_zero (h2 : (2 : R) = 0)
     (h : IsInterchangeable μ₁ μ₂) : IsCompatibleAssoc μ₁ μ₂ := fun a b c ↦ by
   rw [(h a b c).1, (h a b c).2, ← two_smul R (μ₁ (μ₂ a b) c), ← two_smul R (μ₂ a (μ₁ b c)),
     h2, zero_smul, zero_smul]
+
 /-- Two `R`-bilinear multiplications `μ₁, μ₂` are totally compatible if all four mixed triple
 products coincide: `(a ·₁ b) ·₂ c = (a ·₂ b) ·₁ c = a ·₁ (b ·₂ c) = a ·₂ (b ·₁ c)`. -/
 def IsTotallyCompatible (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : Prop :=
   ∀ a b c : V,
     μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧ μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c)
+
 theorem isTotallyCompatible_def (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : IsTotallyCompatible μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧
       μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c) := Iff.rfl
+
 theorem isTotallyCompatible_iff : IsTotallyCompatible μ₁ μ₂ ↔
     ∀ a b c : V, μ₂ (μ₁ a b) c = μ₁ (μ₂ a b) c ∧
       μ₁ (μ₂ a b) c = μ₁ a (μ₂ b c) ∧ μ₁ a (μ₂ b c) = μ₂ a (μ₁ b c) := Iff.rfl
+
 /-- Symmetry of `LinearMap.IsTotallyCompatible`. -/
 theorem IsTotallyCompatible.symm (h : IsTotallyCompatible μ₁ μ₂) : IsTotallyCompatible μ₂ μ₁ :=
   fun a b c ↦ let ⟨h1, h2, h3⟩ := h a b c; ⟨h1.symm, h1.trans (h2.trans h3), h3.symm⟩
+
 /-- `IsTotallyCompatible` is symmetric in its two bilinear arguments. -/
 theorem isTotallyCompatible_comm : IsTotallyCompatible μ₁ μ₂ ↔ IsTotallyCompatible μ₂ μ₁ :=
   ⟨.symm, .symm⟩
+
 /-- Every totally compatible pair is `σ`-matching for every `σ : Equiv.Perm (Fin 2)`. -/
 theorem IsTotallyCompatible.isSigmaMatching (h : IsTotallyCompatible μ₁ μ₂)
     (σ : Equiv.Perm (Fin 2)) : IsSigmaMatching σ μ₁ μ₂ := by
@@ -216,9 +248,11 @@ theorem IsTotallyCompatible.isSigmaMatching (h : IsTotallyCompatible μ₁ μ₂
     exact fun a b c ↦ ⟨(h a b c).1.trans (h a b c).2.1, (h a b c).2.1.trans (h a b c).2.2⟩
   · rw [isSigmaMatching_swap_iff]
     exact fun a b c ↦ ⟨(h a b c).1.trans ((h a b c).2.1.trans (h a b c).2.2), (h a b c).2.1⟩
+
 /-- Every totally compatible pair is interchangeable. -/
 theorem IsTotallyCompatible.isInterchangeable (h : IsTotallyCompatible μ₁ μ₂) :
     IsInterchangeable μ₁ μ₂ := fun a b c ↦ ⟨(h a b c).1, (h a b c).2.2⟩
+
 /-- Total compatibility holds iff `σ`-matching holds for all `σ : Equiv.Perm (Fin 2)`. -/
 theorem isTotallyCompatible_iff_forall_isSigmaMatching :
     IsTotallyCompatible μ₁ μ₂ ↔ ∀ σ : Equiv.Perm (Fin 2), IsSigmaMatching σ μ₁ μ₂ := by
@@ -226,6 +260,7 @@ theorem isTotallyCompatible_iff_forall_isSigmaMatching :
   obtain ⟨h11, h12⟩ := isSigmaMatching_one_iff.mp (h 1) a b c
   obtain ⟨_, h22⟩ := isSigmaMatching_swap_iff.mp (h (Equiv.swap 0 1)) a b c
   exact ⟨h11.trans h22.symm, h22, h22.symm.trans h12⟩
+
 /-- Total compatibility holds iff interchangeability and some `σ`-matching hold. -/
 theorem isTotallyCompatible_iff_isInterchangeable_and_exists_isSigmaMatching :
     IsTotallyCompatible μ₁ μ₂ ↔
@@ -235,16 +270,20 @@ theorem isTotallyCompatible_iff_isInterchangeable_and_exists_isSigmaMatching :
   rcases perm_fin_two_eq_one_or_swap σ with rfl | rfl
   · exact ⟨hi1, hi1.symm.trans (isSigmaMatching_one_iff.mp hσ a b c).1, hi2⟩
   · exact ⟨hi1, (isSigmaMatching_swap_iff.mp hσ a b c).2, hi2⟩
+
 /-- Two `R`-bilinear multiplications `μ₁, μ₂` are mutually annihilating if all four mixed triple
 products vanish identically. -/
 def AreMutuallyAnnihilating (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : Prop :=
   ∀ a b c : V, μ₂ (μ₁ a b) c = 0 ∧ μ₁ (μ₂ a b) c = 0 ∧ μ₁ a (μ₂ b c) = 0 ∧ μ₂ a (μ₁ b c) = 0
+
 theorem areMutuallyAnnihilating_def (μ₁ μ₂ : V →ₗ[R] V →ₗ[R] V) : AreMutuallyAnnihilating μ₁ μ₂ ↔
     ∀ a b c : V,
       μ₂ (μ₁ a b) c = 0 ∧ μ₁ (μ₂ a b) c = 0 ∧ μ₁ a (μ₂ b c) = 0 ∧ μ₂ a (μ₁ b c) = 0 := Iff.rfl
+
 theorem areMutuallyAnnihilating_iff : AreMutuallyAnnihilating μ₁ μ₂ ↔
     ∀ a b c : V,
       μ₂ (μ₁ a b) c = 0 ∧ μ₁ (μ₂ a b) c = 0 ∧ μ₁ a (μ₂ b c) = 0 ∧ μ₂ a (μ₁ b c) = 0 := Iff.rfl
+
 /-- Submodule characterization: `mulSpan μ₁ ≤ bilinAnnihilator μ₂` and
 `mulSpan μ₂ ≤ bilinAnnihilator μ₁`. -/
 theorem areMutuallyAnnihilating_iff_mulSpan_le_bilinAnnihilator :
@@ -254,16 +293,20 @@ theorem areMutuallyAnnihilating_iff_mulSpan_le_bilinAnnihilator :
   exact ⟨fun h ↦ ⟨fun a b c ↦ ⟨(h a b c).1, (h c a b).2.2.2⟩,
       fun a b c ↦ ⟨(h a b c).2.1, (h c a b).2.2.1⟩⟩,
     fun ⟨h1, h2⟩ a b c ↦ ⟨(h1 a b c).1, (h2 a b c).1, (h2 b c a).2, (h1 b c a).2⟩⟩
+
 /-- Symmetry of `LinearMap.AreMutuallyAnnihilating`. -/
 theorem AreMutuallyAnnihilating.symm (h : AreMutuallyAnnihilating μ₁ μ₂) :
     AreMutuallyAnnihilating μ₂ μ₁ :=
   fun a b c ↦ ⟨(h a b c).2.1, (h a b c).1, (h a b c).2.2.2, (h a b c).2.2.1⟩
+
 /-- Every pair of mutually annihilating bilinear multiplications is totally compatible. -/
 theorem AreMutuallyAnnihilating.isTotallyCompatible (h : AreMutuallyAnnihilating μ₁ μ₂) :
     IsTotallyCompatible μ₁ μ₂ := fun a b c ↦
   let ⟨h1, h2, h3, h4⟩ := h a b c; ⟨h1.trans h2.symm, h2.trans h3.symm, h3.trans h4.symm⟩
+
 private lemma areMutuallyAnnihilating_zero_left : AreMutuallyAnnihilating 0 μ :=
   fun _ _ _ ↦ by simp
+
 private lemma areMutuallyAnnihilating_zero_right : AreMutuallyAnnihilating μ 0 :=
   fun _ _ _ ↦ by simp
 end CompatibilitySemiring
@@ -274,6 +317,7 @@ variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 /-- Scaling an associative bilinear multiplication preserves associativity. -/
 theorem IsAssociative.smul (h : IsAssociative μ) (α : R) : IsAssociative (α • μ) :=
   fun a b c ↦ by simp only [LinearMap.smul_apply, map_smul, smul_smul, h a b c]
+
 /-- For associative `μ₁, μ₂`, `μ₁ + μ₂` is associative iff `IsCompatibleAssoc μ₁ μ₂` holds. -/
 theorem isAssociative_add_iff_isCompatibleAssoc (h₁ : IsAssociative μ₁) (h₂ : IsAssociative μ₂) :
     IsAssociative (μ₁ + μ₂) ↔ IsCompatibleAssoc μ₁ μ₂ := by
@@ -287,16 +331,19 @@ theorem isAssociative_add_iff_isCompatibleAssoc (h₁ : IsAssociative μ₁) (h�
       _ = μ₁ a (μ₁ b c) + (μ₁ a (μ₂ b c) + μ₂ a (μ₁ b c)) + μ₂ a (μ₂ b c) := by
           rw [h₁ a b c, h a b c, h₂ a b c]
       _ = μ₁ a (μ₁ b c) + μ₂ a (μ₁ b c) + (μ₁ a (μ₂ b c) + μ₂ a (μ₂ b c)) := by abel
+
 /-- Any `R`-linear combination `α • μ₁ + β • μ₂` of compatible associative products is
 associative. -/
 theorem isAssociative_smul_add_smul_of_isCompatibleAssoc (h₁ : IsAssociative μ₁)
     (h₂ : IsAssociative μ₂) (h₁₂ : IsCompatibleAssoc μ₁ μ₂) (α β : R) :
     IsAssociative (α • μ₁ + β • μ₂) :=
   (isAssociative_add_iff_isCompatibleAssoc (h₁.smul α) (h₂.smul β)).mpr (h₁₂.smul α β)
+
 /-- A bilinear multiplication is `σ`-matching with itself iff it is associative. -/
 theorem isSigmaMatching_self_iff_isAssociative : IsSigmaMatching σ μ μ ↔ IsAssociative μ := by
   rcases perm_fin_two_eq_one_or_swap σ with rfl | rfl <;>
     simp only [isSigmaMatching_one_iff, isSigmaMatching_swap_iff, isAssociative_iff, and_self]
+
 /-- A bilinear multiplication is totally compatible with itself iff it is associative. -/
 theorem isTotallyCompatible_self_iff_isAssociative : IsTotallyCompatible μ μ ↔ IsAssociative μ :=
   isTotallyCompatible_iff_forall_isSigmaMatching.trans
@@ -324,12 +371,14 @@ theorem isInterchangeable_sum (s₁ s₂ : Finset ι) (α β : ι → R) (μ : �
     rw [mul_comm (β j) (α i)]
     by_cases hij : i = j; · subst hij; rfl
     · rw [(h i hi j hj hij a b c).2]
+
 /-- Any two finite linear combinations of a `Pairwise`-interchangeable family are
 interchangeable. -/
 theorem isInterchangeable_sum_of_pairwise (s₁ s₂ : Finset ι) (α β : ι → R)
     (μ : ι → V →ₗ[R] V →ₗ[R] V) (h : Pairwise fun i j ↦ IsInterchangeable (μ i) (μ j)) :
     IsInterchangeable (∑ i ∈ s₁, α i • μ i) (∑ j ∈ s₂, β j • μ j) :=
   isInterchangeable_sum s₁ s₂ α β μ fun _ _ _ _ hij ↦ h hij
+
 /-- Finite linear combinations of bilinear multiplications that are `σ`-matching on all index pairs
 `(i, j) ∈ s₁ ×ˢ s₂` are `σ`-matching. -/
 theorem isSigmaMatching_sum_of_forall {σ : Equiv.Perm (Fin 2)} (s₁ s₂ : Finset ι)
@@ -354,6 +403,7 @@ theorem isSigmaMatching_sum_of_forall {σ : Equiv.Perm (Fin 2)} (s₁ s₂ : Fin
         rw [(isSigmaMatching_swap_iff.mp (h i hi j hj) a b c).1],
       Finset.sum_congr rfl fun j hj ↦ Finset.sum_congr rfl fun i hi ↦ by
         rw [(isSigmaMatching_swap_iff.mp (h i hi j hj) a b c).2]⟩
+
 /-- Finite linear combinations of bilinear multiplications that are totally compatible on all index
 pairs `(i, j) ∈ s₁ ×ˢ s₂` are totally compatible. -/
 theorem isTotallyCompatible_sum_of_forall (s₁ s₂ : Finset ι) (α β : ι → R)
@@ -361,12 +411,14 @@ theorem isTotallyCompatible_sum_of_forall (s₁ s₂ : Finset ι) (α β : ι �
     IsTotallyCompatible (∑ i ∈ s₁, α i • μ i) (∑ j ∈ s₂, β j • μ j) :=
   isTotallyCompatible_iff_forall_isSigmaMatching.mpr fun σ ↦
     isSigmaMatching_sum_of_forall s₁ s₂ α β μ fun i hi j hj ↦ (h i hi j hj).isSigmaMatching σ
+
 private lemma isCompatibleAssoc_sum_right {ν : V →ₗ[R] V →ₗ[R] V} (s : Finset ι) (α : ι → R)
     (μ : ι → V →ₗ[R] V →ₗ[R] V) (h : ∀ i ∈ s, IsCompatibleAssoc ν (μ i)) :
     IsCompatibleAssoc ν (∑ i ∈ s, α i • μ i) := fun a b c ↦ by
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, ← Finset.sum_add_distrib,
     ← smul_add]
   exact Finset.sum_congr rfl fun i hi ↦ congrArg (α i • ·) (h i hi a b c)
+
 /-- If `ν` is `σ`-matching with every `μ i` (`i ∈ s`), then `ν` is `σ`-matching with
 `∑ i ∈ s, α i • μ i`. -/
 theorem isSigmaMatching_sum_right {σ : Equiv.Perm (Fin 2)} {ν : V →ₗ[R] V →ₗ[R] V}
@@ -386,6 +438,7 @@ theorem isSigmaMatching_sum_right {σ : Equiv.Perm (Fin 2)} {ν : V →ₗ[R] V 
         congrArg (α i • ·) (isSigmaMatching_swap_iff.mp (h i hi) a b c).1,
       Finset.sum_congr rfl fun i hi ↦
         congrArg (α i • ·) (isSigmaMatching_swap_iff.mp (h i hi) a b c).2⟩
+
 /-- If `ν` is totally compatible with every `μ i` (`i ∈ s`), then `ν` is totally compatible with
 `∑ i ∈ s, α i • μ i`. -/
 theorem isTotallyCompatible_sum_right {ν : V →ₗ[R] V →ₗ[R] V} (s : Finset ι) (α : ι → R)
@@ -429,6 +482,7 @@ theorem isSigmaMatching_sum_of_pairwise {σ : Equiv.Perm (Fin 2)} (s₁ s₂ : F
         (isSigmaMatching_swap_iff.mp (hterm i hi j hj) a b c).1,
       Finset.sum_congr rfl fun j hj ↦ Finset.sum_congr rfl fun i hi ↦
         (isSigmaMatching_swap_iff.mp (hterm i hi j hj) a b c).2⟩
+
 /-- Finite linear combinations of bilinear multiplications that are pairwise totally compatible on
 distinct indices and associative on overlapping nonzero-coefficient indices are totally
 compatible. -/
@@ -440,6 +494,7 @@ theorem isTotallyCompatible_sum_of_pairwise (s₁ s₂ : Finset ι) (α β : ι 
   isTotallyCompatible_iff_forall_isSigmaMatching.mpr fun σ ↦
     isSigmaMatching_sum_of_pairwise s₁ s₂ α β μ
       (fun i hi j hj hij ↦ (hpair i hi j hj hij).isSigmaMatching σ) hdiag
+
 /-- Any finite `R`-linear combination of associative bilinear multiplications that are pairwise
 compatible on distinct indices is associative. -/
 theorem isAssociative_sum_of_pairwise_isCompatibleAssoc (s : Finset ι) (α : ι → R)
@@ -473,14 +528,17 @@ def nonAssocBilinProd2 : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) where
                map_smul' := fun _ _ ↦ by ext <;> simp [mul_left_comm] }
   map_add' _ _ := by apply LinearMap.ext; intro; ext <;> simp [add_mul]
   map_smul' _ _ := by apply LinearMap.ext; intro; ext <;> simp [mul_assoc]
+
 @[simp, grind =] theorem nonAssocBilinProd2_apply (x y : R × R) :
     nonAssocBilinProd2 R x y = (x.2 * y.1, x.1 * y.1) := rfl
+
 /-- Over any nontrivial commutative ring `R`, `nonAssocBilinProd2 R` is not associative. -/
 theorem not_isAssociative_nonAssocBilinProd2 [Nontrivial R] :
     ¬ IsAssociative (nonAssocBilinProd2 R) := fun hassoc ↦ by
   have h := congrArg Prod.fst (hassoc ((1 : R), 0) (1, 0) (1, 0))
   simp only [nonAssocBilinProd2_apply, mul_one, mul_zero] at h
   exact one_ne_zero h
+
 /-- The `Fin 2`-indexed family `![0, nonAssocBilinProd2 R]` is `Pairwise` totally compatible and
 `Pairwise` `σ`-matching, yet `(1 : R) • (![0, nonAssocBilinProd2 R] 1)` fails self-matching. -/
 theorem pairwise_nonAssocBilinProd2_not_self_compatible [Nontrivial R] (σ : Equiv.Perm (Fin 2)) :
@@ -506,6 +564,7 @@ theorem pairwise_nonAssocBilinProd2_not_self_compatible [Nontrivial R] (σ : Equ
   · exact isSigmaMatching_self_iff_isAssociative.not.mpr (not_isAssociative_nonAssocBilinProd2 R)
   · exact isTotallyCompatible_self_iff_isAssociative.not.mpr
       (not_isAssociative_nonAssocBilinProd2 R)
+
 /-- First four-dimensional 3-step nilpotent associative multiplication on `R × R × R × R`. -/
 def interchangeableNonCompatMul₁ :
     (R × R × R × R) →ₗ[R] (R × R × R × R) →ₗ[R] (R × R × R × R) where
@@ -514,6 +573,7 @@ def interchangeableNonCompatMul₁ :
                map_smul' := fun _ _ ↦ by ext <;> simp [mul_left_comm] }
   map_add' _ _ := by apply LinearMap.ext; intro; ext <;> simp [add_mul]
   map_smul' _ _ := by apply LinearMap.ext; intro; ext <;> simp [mul_assoc]
+
 /-- Second four-dimensional 3-step nilpotent associative multiplication on `R × R × R × R`. -/
 def interchangeableNonCompatMul₂ :
     (R × R × R × R) →ₗ[R] (R × R × R × R) →ₗ[R] (R × R × R × R) where
@@ -522,10 +582,13 @@ def interchangeableNonCompatMul₂ :
                map_smul' := fun _ _ ↦ by ext <;> simp [mul_left_comm] }
   map_add' _ _ := by apply LinearMap.ext; intro; ext <;> simp [add_mul]
   map_smul' _ _ := by apply LinearMap.ext; intro; ext <;> simp [mul_assoc]
+
 @[simp, grind =] theorem interchangeableNonCompatMul₁_apply (x y : R × R × R × R) :
     interchangeableNonCompatMul₁ R x y = (0, x.1 * y.1, 0, x.2.2.1 * y.1) := rfl
+
 @[simp, grind =] theorem interchangeableNonCompatMul₂_apply (x y : R × R × R × R) :
     interchangeableNonCompatMul₂ R x y = (0, 0, x.1 * y.1, x.2.1 * y.1) := rfl
+
 variable {R} in
 /-- `interchangeableNonCompatMul₁ R` and `interchangeableNonCompatMul₂ R` are associative and
 interchangeable, yet fail `IsCompatibleAssoc` whenever `(2 : R) ≠ 0`. -/
@@ -554,52 +617,65 @@ variable (R : Type*) {A : Type*} [CommRing R] [NonUnitalRing A] [Module R A]
 /-- An associative `R`-bilinear product `star` on `(A, ·)` that is `σ`-matching with `·`. -/
 def IsSigmaMatchingStructure (σ : Equiv.Perm (Fin 2)) (star : A →ₗ[R] A →ₗ[R] A) : Prop :=
   LinearMap.IsAssociative star ∧ LinearMap.IsSigmaMatching σ (LinearMap.mul R A) star
+
 theorem isSigmaMatchingStructure_def (σ : Equiv.Perm (Fin 2)) (star : A →ₗ[R] A →ₗ[R] A) :
     IsSigmaMatchingStructure R σ star ↔
       LinearMap.IsAssociative star ∧ LinearMap.IsSigmaMatching σ (LinearMap.mul R A) star :=
   Iff.rfl
+
 @[simp, grind =] theorem isSigmaMatchingStructure_iff : IsSigmaMatchingStructure R σ star ↔
     LinearMap.IsAssociative star ∧ LinearMap.IsSigmaMatching σ (LinearMap.mul R A) star := Iff.rfl
+
 /-- An associative `R`-bilinear product `star` on `(A, ·)` interchangeable with `·`. -/
 def IsInterchangeableStructure (star : A →ₗ[R] A →ₗ[R] A) : Prop :=
   LinearMap.IsAssociative star ∧ LinearMap.IsInterchangeable (LinearMap.mul R A) star
+
 theorem isInterchangeableStructure_def (star : A →ₗ[R] A →ₗ[R] A) :
     IsInterchangeableStructure R star ↔
       LinearMap.IsAssociative star ∧ LinearMap.IsInterchangeable (LinearMap.mul R A) star :=
   Iff.rfl
+
 @[simp, grind =] theorem isInterchangeableStructure_iff : IsInterchangeableStructure R star ↔
     LinearMap.IsAssociative star ∧ LinearMap.IsInterchangeable (LinearMap.mul R A) star := Iff.rfl
+
 /-- An associative `R`-bilinear product `star` on `(A, ·)` totally compatible with `·`. -/
 def IsTotallyCompatibleStructure (star : A →ₗ[R] A →ₗ[R] A) : Prop :=
   LinearMap.IsAssociative star ∧ LinearMap.IsTotallyCompatible (LinearMap.mul R A) star
+
 theorem isTotallyCompatibleStructure_def (star : A →ₗ[R] A →ₗ[R] A) :
     IsTotallyCompatibleStructure R star ↔
       LinearMap.IsAssociative star ∧ LinearMap.IsTotallyCompatible (LinearMap.mul R A) star :=
   Iff.rfl
+
 @[simp, grind =] theorem isTotallyCompatibleStructure_iff : IsTotallyCompatibleStructure R star ↔
     LinearMap.IsAssociative star ∧ LinearMap.IsTotallyCompatible (LinearMap.mul R A) star := Iff.rfl
+
 variable (A) in
 /-- `LinearMap.mul R A` is a totally compatible structure on `(A, ·)`. -/
 theorem isTotallyCompatibleStructure_mul :
     IsTotallyCompatibleStructure R (LinearMap.mul R A) :=
   ⟨Associative.isAssociative_mul,
     LinearMap.isTotallyCompatible_self_iff_isAssociative.mpr Associative.isAssociative_mul⟩
+
 variable {R} in
 /-- Every totally compatible structure is a `σ`-matching structure for every `σ`. -/
 theorem IsTotallyCompatibleStructure.isSigmaMatchingStructure
     (h : IsTotallyCompatibleStructure R star) (σ : Equiv.Perm (Fin 2)) :
     IsSigmaMatchingStructure R σ star := ⟨h.1, h.2.isSigmaMatching σ⟩
+
 variable {R} in
 /-- Every totally compatible structure is an interchangeable structure. -/
 theorem IsTotallyCompatibleStructure.isInterchangeableStructure
     (h : IsTotallyCompatibleStructure R star) : IsInterchangeableStructure R star :=
   ⟨h.1, h.2.isInterchangeable⟩
+
 /-- `IsTotallyCompatibleStructure` holds iff `IsSigmaMatchingStructure R σ` holds for all `σ`. -/
 theorem isTotallyCompatibleStructure_iff_forall_isSigmaMatchingStructure :
     IsTotallyCompatibleStructure R star ↔
       ∀ σ : Equiv.Perm (Fin 2), IsSigmaMatchingStructure R σ star := by
   rw [isTotallyCompatibleStructure_def, LinearMap.isTotallyCompatible_iff_forall_isSigmaMatching]
   exact ⟨fun ⟨ha, hm⟩ σ ↦ ⟨ha, hm σ⟩, fun h ↦ ⟨(h 1).1, fun σ ↦ (h σ).2⟩⟩
+
 /-- `IsTotallyCompatibleStructure` holds iff interchangeable and `σ`-matching for some `σ`. -/
 theorem isTotallyCompatibleStructure_iff_interchangeable_and_exists_matching :
     IsTotallyCompatibleStructure R star ↔
@@ -609,6 +685,7 @@ theorem isTotallyCompatibleStructure_iff_interchangeable_and_exists_matching :
     LinearMap.isTotallyCompatible_iff_isInterchangeable_and_exists_isSigmaMatching]
   exact ⟨fun ⟨ha, hi, σ, hm⟩ ↦ ⟨⟨ha, hi⟩, σ, ha, hm⟩,
     fun ⟨⟨ha, hi⟩, σ, _, hm⟩ ↦ ⟨ha, hi, σ, hm⟩⟩
+
 variable {R} in
 /-- When `·`, `star₁`, `star₂` are pairwise `σ`-matching and `star₁` is associative,
 `star₁ + star₂` is a `σ`-matching structure iff `star₂` is associative. -/
@@ -627,6 +704,7 @@ theorem isSigmaMatchingStructure_add_iff_isAssociative (h₁ : IsSigmaMatchingSt
     rwa [show (star₁ + star₂) + (-1 : R) • star₁ = star₂ by ext; simp] at hassoc
   · exact ⟨(LinearMap.isAssociative_add_iff_isCompatibleAssoc h₁.1 h₂).mpr hm₁₂.isCompatibleAssoc,
       h₁.2.add_right hm₂⟩
+
 variable {R} in
 /-- When `·`, `star₁`, `star₂` are pairwise totally compatible and `star₁` is associative,
 `star₁ + star₂` is a totally compatible structure iff `star₂` is associative. -/
@@ -648,9 +726,11 @@ section Mutations
 def mutationMul (R : Type*) {A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] (x : A) : A →ₗ[R] A →ₗ[R] A :=
   (LinearMap.mul R A).compl₁₂ (LinearMap.mulRight R x) LinearMap.id
+
 theorem mutationMul_def (R : Type*) {A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] (x : A) :
     mutationMul R x = (LinearMap.mul R A).compl₁₂ (LinearMap.mulRight R x) LinearMap.id := rfl
+
 @[simp, grind =] theorem mutationMul_apply {R A : Type*} [CommSemiring R]
     [NonUnitalNonAssocSemiring A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
     (x a b : A) : mutationMul R x a b = a * x * b := rfl
@@ -664,6 +744,7 @@ theorem isSigmaMatchingStructure_one_mutationMul (x : A) :
   ⟨fun _ _ _ ↦ by simp only [mutationMul_apply, mul_assoc],
     LinearMap.isSigmaMatching_one_iff.mpr fun _ _ _ ↦ by
       simp only [mutationMul_apply, LinearMap.mul_apply', mul_assoc, and_self]⟩
+
 variable {R} in
 /-- Every mutation by `x ∈ NonAssocRing.commCenter R A` is a totally compatible structure. -/
 theorem isTotallyCompatibleStructure_mutationMul_of_mem_commCenter {x : A}
@@ -691,11 +772,13 @@ theorem eq_mutationMul_of_isSigmaMatching_one
   have h2 : star 1 1 * b = star 1 b := by
     simpa only [LinearMap.mul_apply', one_mul] using (hm 1 1 b).2
   rw [mutationMul_apply, mul_assoc, h2, h1]
+
 /-- On a unital associative `R`-algebra, `1`-matching structures are mutations `mutationMul R x`. -/
 theorem isSigmaMatchingStructure_one_iff_exists_mutationMul :
     IsSigmaMatchingStructure R 1 star ↔ ∃ x : A, star = mutationMul R x :=
   ⟨fun h ↦ ⟨star 1 1, eq_mutationMul_of_isSigmaMatching_one h.2⟩,
     fun ⟨x, hx⟩ ↦ hx ▸ isSigmaMatchingStructure_one_mutationMul R x⟩
+
 /-- On a unital associative `R`-algebra, every `(swap 0 1)`-matching map is a central mutation and
 totally compatible structure. -/
 theorem eq_mutationMul_and_mem_commCenter_of_swap
@@ -722,6 +805,7 @@ theorem eq_mutationMul_and_mem_commCenter_of_swap
     rw [hpr a b, mutationMul_apply, mul_assoc a b, ← NonAssocRing.mem_commCenter_iff.mp hcomm b,
       ← mul_assoc]
   exact ⟨heq, hcomm, heq ▸ isTotallyCompatibleStructure_mutationMul_of_mem_commCenter hcomm⟩
+
 /-- On a unital associative `R`-algebra, every interchangeable map is a central mutation and
 totally compatible structure. -/
 theorem eq_mutationMul_and_mem_commCenter_of_isInterchangeable
@@ -745,6 +829,7 @@ theorem eq_mutationMul_and_mem_commCenter_of_isInterchangeable
       simpa only [one_mul] using (hmut 1 b).symm.trans (hpr 1 b)
   have heq : star = mutationMul R (star 1 1) := LinearMap.ext₂ hmut
   exact ⟨heq, hcomm, heq ▸ isTotallyCompatibleStructure_mutationMul_of_mem_commCenter hcomm⟩
+
 /-- On a unital associative `R`-algebra, totally compatible structures are central mutations. -/
 theorem isTotallyCompatibleStructure_iff_exists_mutationMul_mem_commCenter :
     IsTotallyCompatibleStructure R star ↔
@@ -763,14 +848,18 @@ variable (R : Type*) [CommSemiring R] {A B : Type*}
   [NonUnitalNonAssocSemiring A] [NonUnitalNonAssocSemiring B] [Module R A] [Module R B]
 /-- An `R`-linear equivalence `ϕ : A ≃ₗ[R] B` is an anti-isomorphism if `ϕ (a * b) = ϕ b * ϕ a`. -/
 def IsAntiAut (ϕ : A ≃ₗ[R] B) : Prop := ∀ a b : A, ϕ (a * b) = ϕ b * ϕ a
+
 theorem isAntiAut_def (ϕ : A ≃ₗ[R] B) : IsAntiAut R ϕ ↔ ∀ a b : A, ϕ (a * b) = ϕ b * ϕ a := Iff.rfl
+
 variable {R} in
 theorem isAntiAut_iff {ϕ : A ≃ₗ[R] B} :
     IsAntiAut R ϕ ↔ ∀ a b : A, ϕ (a * b) = ϕ b * ϕ a := Iff.rfl
+
 variable {R} in
 /-- The inverse of an anti-isomorphism is an anti-isomorphism. -/
 theorem IsAntiAut.symm {ϕ : A ≃ₗ[R] B} (h : IsAntiAut R ϕ) : IsAntiAut R ϕ.symm := fun x y ↦
   ϕ.injective (by rw [ϕ.apply_symm_apply, h, ϕ.apply_symm_apply, ϕ.apply_symm_apply])
+
 variable (A B) in
 /-- Equivalence between anti-isomorphisms `A ≃ₗ[R] B` and algebra equivalences `A ≃ₙₐ[R] Bᵐᵒᵖ`. -/
 def antiAutEquivMulOpposite : {ϕ : A ≃ₗ[R] B // IsAntiAut R ϕ} ≃ (A ≃ₙₐ[R] Bᵐᵒᵖ) where
@@ -788,10 +877,12 @@ def antiAutEquivMulOpposite : {ϕ : A ≃ₗ[R] B // IsAntiAut R ϕ} ≃ (A ≃�
       fun a b ↦ by simp [map_mul]⟩
   left_inv _ := Subtype.ext (LinearEquiv.ext fun _ ↦ rfl)
   right_inv _ := NonUnitalAlgEquiv.ext fun _ ↦ rfl
+
 variable {R} in
 @[simp, grind =] theorem antiAutEquivMulOpposite_apply_apply
     (ϕ : {ϕ : A ≃ₗ[R] B // IsAntiAut R ϕ}) (a : A) :
     antiAutEquivMulOpposite R A B ϕ a = MulOpposite.op (ϕ.1 a) := rfl
+
 variable {R} in
 @[simp, grind =] theorem antiAutEquivMulOpposite_symm_apply_apply (e : A ≃ₙₐ[R] Bᵐᵒᵖ) (a : A) :
     ((antiAutEquivMulOpposite R A B).symm e).1 a = MulOpposite.unop (e a) := rfl
@@ -803,19 +894,26 @@ variable {R A B : Type*} [CommSemiring R] [AddCommMonoid A] [AddCommMonoid B]
 /-- Pushforward `(a, b) ↦ ϕ (star (ϕ.symm a) (ϕ.symm b))` of a bilinear product along `ϕ`. -/
 def mapBilin (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) : B →ₗ[R] B →ₗ[R] B :=
   (star.compr₂ ϕ.toLinearMap).compl₁₂ ϕ.symm.toLinearMap ϕ.symm.toLinearMap
+
 theorem mapBilin_def (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) : mapBilin ϕ star =
     (star.compr₂ ϕ.toLinearMap).compl₁₂ ϕ.symm.toLinearMap ϕ.symm.toLinearMap := rfl
+
 @[simp, grind =] theorem mapBilin_apply (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) (a b : B) :
     mapBilin ϕ star a b = ϕ (star (ϕ.symm a) (ϕ.symm b)) := rfl
+
 /-- Opposite pushforward `(a, b) ↦ ϕ (star (ϕ.symm b) (ϕ.symm a))` along `ϕ : A ≃ₗ[R] B`. -/
 def antiMapBilin (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) : B →ₗ[R] B →ₗ[R] B :=
   (mapBilin ϕ star).flip
+
 theorem antiMapBilin_def (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) :
     antiMapBilin ϕ star = (mapBilin ϕ star).flip := rfl
+
 @[simp, grind =] theorem antiMapBilin_apply (ϕ : A ≃ₗ[R] B) (star : A →ₗ[R] A →ₗ[R] A) (a b : B) :
     antiMapBilin ϕ star a b = ϕ (star (ϕ.symm b) (ϕ.symm a)) := rfl
+
 @[simp] theorem mapBilin_add (ϕ : A ≃ₗ[R] B) (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) :
     mapBilin ϕ (star₁ + star₂) = mapBilin ϕ star₁ + mapBilin ϕ star₂ := by ext; simp [map_add]
+
 @[simp] theorem antiMapBilin_add (ϕ : A ≃ₗ[R] B) (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) :
     antiMapBilin ϕ (star₁ + star₂) = antiMapBilin ϕ star₁ + antiMapBilin ϕ star₂ := by
   ext; simp [map_add]
@@ -827,6 +925,7 @@ variable {R A B : Type*} [CommRing R] [AddCommGroup A] [AddCommGroup B] [Module 
 theorem isAssociative_mapBilin {ϕ : A ≃ₗ[R] B} {star : A →ₗ[R] A →ₗ[R] A}
     (h : LinearMap.IsAssociative star) : LinearMap.IsAssociative (mapBilin ϕ star) :=
   fun a b c ↦ by simp only [mapBilin_apply, ϕ.symm_apply_apply, h (ϕ.symm a) (ϕ.symm b) (ϕ.symm c)]
+
 /-- `antiMapBilin` preserves associativity of bilinear multiplications. -/
 theorem isAssociative_antiMapBilin {ϕ : A ≃ₗ[R] B} {star : A →ₗ[R] A →ₗ[R] A}
     (h : LinearMap.IsAssociative star) : LinearMap.IsAssociative (antiMapBilin ϕ star) :=
@@ -840,11 +939,14 @@ variable (R : Type*) {A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A] 
 /-- Two bilinear structures `star₁, star₂` on `(A, ·)` are isomorphic via `ϕ : A ≃ₙₐ[R] A`. -/
 def AreIsomorphicStructures (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∃ ϕ : A ≃ₙₐ[R] A, ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ a) (ϕ b)
+
 theorem areIsomorphicStructures_def (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) :
     AreIsomorphicStructures R star₁ star₂ ↔
       ∃ ϕ : A ≃ₙₐ[R] A, ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ a) (ϕ b) := Iff.rfl
+
 @[simp, grind =] theorem areIsomorphicStructures_iff : AreIsomorphicStructures R star₁ star₂ ↔
     ∃ ϕ : A ≃ₙₐ[R] A, ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ a) (ϕ b) := Iff.rfl
+
 /-- `AreIsomorphicStructures R star₁ star₂` holds iff `star₂ = mapBilin (toLinearEquiv ϕ) star₁`. -/
 theorem areIsomorphicStructures_iff_exists_mapBilin :
     AreIsomorphicStructures R star₁ star₂ ↔
@@ -854,20 +956,25 @@ theorem areIsomorphicStructures_iff_exists_mapBilin :
     simpa only [ϕ.apply_symm_apply] using (hϕ (ϕ.symm a) (ϕ.symm b)).symm
   · simp only [hϕ, mapBilin_apply, toLinearEquiv_apply, toLinearEquiv_symm_apply,
       ϕ.symm_apply_apply]
+
 /-- For every automorphism `ϕ : A ≃ₙₐ[R] A`, `mapBilin (toLinearEquiv ϕ) star` is isomorphic to
 `star`. -/
 theorem areIsomorphicStructures_mapBilin (ϕ : A ≃ₙₐ[R] A) (star : A →ₗ[R] A →ₗ[R] A) :
     AreIsomorphicStructures R star (mapBilin (toLinearEquiv ϕ) star) :=
   (areIsomorphicStructures_iff_exists_mapBilin R).mpr ⟨ϕ, rfl⟩
+
 /-- Two bilinear structures `star₁, star₂` on `(A, ·)` are anti-isomorphic via an `IsAntiAut`. -/
 def AreAntiIsomorphicStructures (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∃ ϕ : A ≃ₗ[R] A, IsAntiAut R ϕ ∧ ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ b) (ϕ a)
+
 theorem areAntiIsomorphicStructures_def (star₁ star₂ : A →ₗ[R] A →ₗ[R] A) :
     AreAntiIsomorphicStructures R star₁ star₂ ↔
       ∃ ϕ : A ≃ₗ[R] A, IsAntiAut R ϕ ∧ ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ b) (ϕ a) := Iff.rfl
+
 @[simp, grind =] theorem areAntiIsomorphicStructures_iff :
     AreAntiIsomorphicStructures R star₁ star₂ ↔
       ∃ ϕ : A ≃ₗ[R] A, IsAntiAut R ϕ ∧ ∀ a b : A, ϕ (star₁ a b) = star₂ (ϕ b) (ϕ a) := Iff.rfl
+
 /-- `AreAntiIsomorphicStructures` holds iff `star₂ = antiMapBilin ϕ star₁` for an `IsAntiAut`. -/
 theorem areAntiIsomorphicStructures_iff_exists_antiMapBilin :
     AreAntiIsomorphicStructures R star₁ star₂ ↔
@@ -877,6 +984,7 @@ theorem areAntiIsomorphicStructures_iff_exists_antiMapBilin :
   · simp only [antiMapBilin_apply]
     simpa only [ϕ.apply_symm_apply] using (hϕ (ϕ.symm b) (ϕ.symm a)).symm
   · simp only [hϕ, antiMapBilin_apply, ϕ.symm_apply_apply]
+
 /-- For every anti-automorphism `ϕ`, `antiMapBilin ϕ star` is anti-isomorphic to `star`. -/
 theorem areAntiIsomorphicStructures_antiMapBilin {ϕ : A ≃ₗ[R] A} (hϕ : IsAntiAut R ϕ)
     (star : A →ₗ[R] A →ₗ[R] A) :
@@ -908,6 +1016,7 @@ theorem IsSigmaMatchingStructure.mapBilin (e : A ≃ₙₐ[R] B) (h : IsSigmaMat
       calc e (star (e.symm a) (e.symm b)) * c
           = e (star (e.symm a) (e.symm b) * e.symm c) := by rw [map_mul e, e.apply_symm_apply]
         _ = a * e (star (e.symm b) (e.symm c)) := by rw [h2, map_mul e, e.apply_symm_apply]⟩
+
 /-- Transport of a `σ`-matching structure along an anti-isomorphism `ϕ : A ≃ₗ[R] B`. -/
 theorem IsSigmaMatchingStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAntiAut R ϕ)
     (h : IsSigmaMatchingStructure R σ star) :
@@ -927,6 +1036,7 @@ theorem IsSigmaMatchingStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAnti
       calc ϕ (star (ϕ.symm b) (ϕ.symm a)) * c
           = ϕ (ϕ.symm c * star (ϕ.symm b) (ϕ.symm a)) := by rw [hϕ, ϕ.apply_symm_apply]
         _ = a * ϕ (star (ϕ.symm c) (ϕ.symm b)) := by rw [← h2, hϕ, ϕ.apply_symm_apply]⟩
+
 /-- Transport of an interchangeable structure along `e : A ≃ₙₐ[R] B`. -/
 theorem IsInterchangeableStructure.mapBilin (e : A ≃ₙₐ[R] B)
     (h : IsInterchangeableStructure R star) :
@@ -937,6 +1047,7 @@ theorem IsInterchangeableStructure.mapBilin (e : A ≃ₙₐ[R] B)
   simp only [mapBilin_apply, toLinearEquiv_apply, toLinearEquiv_symm_apply]
   exact ⟨by rw [map_mul e.symm, h1, map_mul e, e.apply_symm_apply],
     by rw [map_mul e.symm, ← h2, map_mul e, e.apply_symm_apply]⟩
+
 /-- Transport of an interchangeable structure along an anti-isomorphism `ϕ : A ≃ₗ[R] B`. -/
 theorem IsInterchangeableStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAntiAut R ϕ)
     (h : IsInterchangeableStructure R star) :
@@ -949,12 +1060,14 @@ theorem IsInterchangeableStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAn
     calc a * ϕ (star (ϕ.symm c) (ϕ.symm b))
         = ϕ (star (ϕ.symm c) (ϕ.symm b) * ϕ.symm a) := by rw [hϕ, ϕ.apply_symm_apply]
       _ = ϕ (star (ϕ.symm (b * c)) (ϕ.symm a)) := by rw [← h1, hsymm b c]⟩
+
 /-- Transport of a totally compatible structure along `e : A ≃ₙₐ[R] B`. -/
 theorem IsTotallyCompatibleStructure.mapBilin (e : A ≃ₙₐ[R] B)
     (h : IsTotallyCompatibleStructure R star) :
     IsTotallyCompatibleStructure R (NonAssocAlgebra.mapBilin (toLinearEquiv e) star) :=
   (isTotallyCompatibleStructure_iff_forall_isSigmaMatchingStructure R).mpr fun σ ↦
     (h.isSigmaMatchingStructure σ).mapBilin e
+
 /-- Transport of a totally compatible structure along an anti-isomorphism `ϕ : A ≃ₗ[R] B`. -/
 theorem IsTotallyCompatibleStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAntiAut R ϕ)
     (h : IsTotallyCompatibleStructure R star) :
@@ -970,24 +1083,32 @@ variable (R : Type*) {A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A] 
   [IsScalarTower R A A] [SMulCommClass R A A] {φ : A →ₗ[R] A} {bl star : A →ₗ[R] A →ₗ[R] A}
 /-- The `R`-bilinear multiplication `a *_{φ} b = φ (a * b)` determined by `φ : A →ₗ[R] A`. -/
 def centroidMul (φ : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A := (LinearMap.mul R A).compr₂ φ
+
 theorem centroidMul_def (φ : A →ₗ[R] A) : centroidMul R φ = (LinearMap.mul R A).compr₂ φ := rfl
+
 variable {R} in
 @[simp, grind =] theorem centroidMul_apply (φ : A →ₗ[R] A) (a b : A) :
     centroidMul R φ a b = φ (a * b) := rfl
+
 variable (A) in
 @[simp] theorem centroidMul_id :
     centroidMul R (LinearMap.id : A →ₗ[R] A) = LinearMap.mul R A := by ext; rfl
+
 variable (A) in
 @[simp] theorem centroidMul_zero : centroidMul R (0 : A →ₗ[R] A) = 0 := by ext; rfl
+
 /-- An `R`-bilinear product `bl` on `(A, ·)` mutually annihilating with `LinearMap.mul R A`. -/
 def IsAnnihilatorValuedBilin (bl : A →ₗ[R] A →ₗ[R] A) : Prop :=
   LinearMap.AreMutuallyAnnihilating (LinearMap.mul R A) bl
+
 theorem isAnnihilatorValuedBilin_def (bl : A →ₗ[R] A →ₗ[R] A) :
     IsAnnihilatorValuedBilin R bl ↔ LinearMap.AreMutuallyAnnihilating (LinearMap.mul R A) bl :=
   Iff.rfl
+
 @[simp, grind =] theorem isAnnihilatorValuedBilin_iff :
     IsAnnihilatorValuedBilin R bl ↔ LinearMap.AreMutuallyAnnihilating (LinearMap.mul R A) bl :=
   Iff.rfl
+
 variable {R} in
 /-- Submodule characterization: `mulSpan bl ≤ annihilator R A` and
 `squareSubmodule R A ≤ bilinAnnihilator bl`. -/
@@ -999,15 +1120,18 @@ theorem isAnnihilatorValuedBilin_iff_submodules :
     LinearMap.areMutuallyAnnihilating_iff_mulSpan_le_bilinAnnihilator,
     LinearMap.mulSpan_mul_eq_squareSubmodule, LinearMap.bilinAnnihilator_mul_eq_annihilator,
     and_comm]
+
 variable {R} in
 /-- Every annihilator-valued bilinear product is totally compatible with multiplication. -/
 theorem IsAnnihilatorValuedBilin.isTotallyCompatible (h : IsAnnihilatorValuedBilin R bl) :
     LinearMap.IsTotallyCompatible (LinearMap.mul R A) bl :=
   LinearMap.AreMutuallyAnnihilating.isTotallyCompatible h
+
 variable (A) in
 /-- The zero bilinear product is annihilator-valued on every non-associative algebra. -/
 theorem isAnnihilatorValuedBilin_zero :
     IsAnnihilatorValuedBilin R (0 : A →ₗ[R] A →ₗ[R] A) := fun _ _ _ ↦ by simp
+
 variable {R} in
 /-- On a null algebra (`squareSubmodule R A = ⊥`), every bilinear product is
 annihilator-valued. -/
@@ -1019,6 +1143,7 @@ theorem isAnnihilatorValuedBilin_of_squareSubmodule_eq_bot
     ⟨(Submodule.mem_bot R).mp (hnull ▸ mul_mem_squareSubmodule a b),
       (Submodule.mem_bot R).mp (hnull ▸ mul_mem_squareSubmodule b a)⟩
   rw [hann]; exact ⟨le_top, bot_le⟩
+
 variable {R} in
 /-- For any centroid map `φ` and annihilator-valued `bl`, `centroidMul R φ` and `bl` are mutually
 annihilating. -/
@@ -1037,6 +1162,7 @@ theorem areMutuallyAnnihilating_centroidMul_of_isAnnihilatorValuedBilin
     by rw [(mem_annihilator_iff.mp hblab c).1, map_zero],
     by rw [(mem_annihilator_iff.mp hblbc a).2, map_zero],
     (LinearMap.mem_bilinAnnihilator_iff.mp (hsq hφbc) a).2⟩
+
 variable {R} in
 /-- If `star` is interchangeable with multiplication on `(A, ·)`, then `a * b = 0` forces
 `star a b ∈ annihilator R A`. -/
@@ -1047,14 +1173,18 @@ theorem mem_annihilator_of_isInterchangeable_of_mul_eq_zero
     have h1 := (h a b c).1; have h2 := (h c a b).2
     simp only [LinearMap.mul_apply', hab, map_zero, LinearMap.zero_apply] at h1 h2
     exact ⟨h1.symm, h2⟩
+
 /-- An `R`-linear endomorphism `φ : A →ₗ[R] A` with `range φ ≤ annihilator R A` and
 `squareSubmodule R A ≤ ker φ`. -/
 def IsAnnihilatorValuedMap (φ : A →ₗ[R] A) : Prop :=
   LinearMap.range φ ≤ annihilator R A ∧ squareSubmodule R A ≤ LinearMap.ker φ
+
 theorem isAnnihilatorValuedMap_def (φ : A →ₗ[R] A) : IsAnnihilatorValuedMap R φ ↔
     LinearMap.range φ ≤ annihilator R A ∧ squareSubmodule R A ≤ LinearMap.ker φ := Iff.rfl
+
 @[simp, grind =] theorem isAnnihilatorValuedMap_iff : IsAnnihilatorValuedMap R φ ↔
     LinearMap.range φ ≤ annihilator R A ∧ squareSubmodule R A ≤ LinearMap.ker φ := Iff.rfl
+
 variable {R} in
 /-- Every annihilator-valued linear map belongs to the centroid of `A`. -/
 theorem IsAnnihilatorValuedMap.isCentroidMap (h : IsAnnihilatorValuedMap R φ) :
@@ -1064,6 +1194,7 @@ theorem IsAnnihilatorValuedMap.isCentroidMap (h : IsAnnihilatorValuedMap R φ) :
     have ha : φ a * b = 0 := (mem_annihilator_iff.mp (h.1 (LinearMap.mem_range_self φ a)) b).1
     have hb : a * φ b = 0 := (mem_annihilator_iff.mp (h.1 (LinearMap.mem_range_self φ b)) a).2
     exact ⟨hab.trans ha.symm, hab.trans hb.symm⟩
+
 variable {R} in
 /-- The centroid multiplication determined by an annihilator-valued linear map vanishes. -/
 theorem centroidMul_eq_zero_of_isAnnihilatorValuedMap (h : IsAnnihilatorValuedMap R φ) :
@@ -1084,6 +1215,7 @@ theorem IsAnnihilatorValuedBilin.isAssociative_of_annihilator_le_squareSubmodule
   exact fun a b c ↦
     (LinearMap.mem_bilinAnnihilator_iff.mp (hsub (LinearMap.mul_mem_mulSpan bl a b)) c).1.trans
       (LinearMap.mem_bilinAnnihilator_iff.mp (hsub (LinearMap.mul_mem_mulSpan bl b c)) a).2.symm
+
 /-- Annihilator-valued bilinear product on `A` induced by a complement `V` of `squareSubmodule R A`
 and `μ : V →ₗ[R] V →ₗ[R] annihilator R A`. -/
 noncomputable def annihilatorValuedBilinOfCompl {V : Submodule R A}
@@ -1092,6 +1224,7 @@ noncomputable def annihilatorValuedBilinOfCompl {V : Submodule R A}
   (μ.compr₂ (annihilator R A).subtype).compl₁₂
     (V.projectionOnto (squareSubmodule R A) hV.symm)
     (V.projectionOnto (squareSubmodule R A) hV.symm)
+
 /-- Evaluating `annihilatorValuedBilinOfCompl hV μ` on decomposed sums `a₁ + a₂` and `b₁ + b₂`
 with `a₁, b₁ ∈ squareSubmodule R A` and `a₂, b₂ ∈ V` yields `(μ a₂ b₂ : A)`. -/
 @[grind =] theorem annihilatorValuedBilinOfCompl_apply_add {V : Submodule R A}
@@ -1106,6 +1239,7 @@ with `a₁, b₁ ∈ squareSubmodule R A` and `a₂, b₂ ∈ V` yields `(μ a�
     Submodule.projectionOnto_apply_of_mem_right hV.symm hb₁,
     Submodule.projectionOnto_apply_left hV.symm a₂,
     Submodule.projectionOnto_apply_left hV.symm b₂, zero_add, zero_add]
+
 /-- Every bilinear product `annihilatorValuedBilinOfCompl hV μ` is annihilator-valued. -/
 theorem isAnnihilatorValuedBilin_annihilatorValuedBilinOfCompl {V : Submodule R A}
     (hV : IsCompl (squareSubmodule R A) V) (μ : V →ₗ[R] V →ₗ[R] annihilator R A) :
@@ -1118,6 +1252,7 @@ theorem isAnnihilatorValuedBilin_annihilatorValuedBilinOfCompl {V : Submodule R 
     simp only [annihilatorValuedBilinOfCompl, LinearMap.compl₁₂_apply,
       Submodule.projectionOnto_apply_of_mem_right hV.symm hx, map_zero, LinearMap.zero_apply,
       and_self]
+
 /-- Given `IsCompl (squareSubmodule R A) V`, `bl` is annihilator-valued iff there exists
 `μ : V →ₗ[R] V →ₗ[R] annihilator R A` with `bl (a₁ + a₂) (b₁ + b₂) = μ a₂ b₂`. -/
 theorem isAnnihilatorValuedBilin_iff_exists_compl_bilin {V : Submodule R A}
@@ -1178,16 +1313,20 @@ variable (R : Type*) {A : Type*} [CommRing R] [NonUnitalRing A] [Module R A]
 /-- An associative annihilator-valued bilinear product on an associative `R`-algebra `(A, ·)`. -/
 def IsAnnihilatorValuedStructure (bl : A →ₗ[R] A →ₗ[R] A) : Prop :=
   LinearMap.IsAssociative bl ∧ IsAnnihilatorValuedBilin R bl
+
 theorem isAnnihilatorValuedStructure_def (bl : A →ₗ[R] A →ₗ[R] A) :
     IsAnnihilatorValuedStructure R bl ↔
       LinearMap.IsAssociative bl ∧ IsAnnihilatorValuedBilin R bl := Iff.rfl
+
 @[simp, grind =] theorem isAnnihilatorValuedStructure_iff : IsAnnihilatorValuedStructure R bl ↔
     LinearMap.IsAssociative bl ∧ IsAnnihilatorValuedBilin R bl := Iff.rfl
+
 variable (A) in
 /-- The zero bilinear map is an annihilator-valued structure. -/
 theorem isAnnihilatorValuedStructure_zero :
     IsAnnihilatorValuedStructure R (0 : A →ₗ[R] A →ₗ[R] A) :=
   ⟨fun _ _ _ ↦ by simp, isAnnihilatorValuedBilin_zero R A⟩
+
 variable {R} in
 /-- For `IsCentroidMap φ` and annihilator-valued `bl`, `centroidMul R φ + bl` is a totally
 compatible structure iff `bl` is associative. -/
@@ -1197,30 +1336,36 @@ theorem isTotallyCompatibleStructure_centroidMul_add_iff (hφ : NonAssocRing.IsC
   isTotallyCompatibleStructure_add_iff_isAssociative hφ.isTotallyCompatibleStructure_centroidMul
     hbl.isTotallyCompatible
     (areMutuallyAnnihilating_centroidMul_of_isAnnihilatorValuedBilin hφ hbl).isTotallyCompatible
+
 /-- A bilinear product `star` on `(A, ·)` of the form `centroidMul R φ + bl` with `IsCentroidMap φ`
 and `IsAnnihilatorValuedStructure R bl`. -/
 def IsProperTotallyCompatibleStructure (star : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∃ (φ : A →ₗ[R] A) (bl : A →ₗ[R] A →ₗ[R] A),
     NonAssocRing.IsCentroidMap φ ∧ IsAnnihilatorValuedStructure R bl ∧ star = centroidMul R φ + bl
+
 theorem isProperTotallyCompatibleStructure_def (star : A →ₗ[R] A →ₗ[R] A) :
     IsProperTotallyCompatibleStructure R star ↔ ∃ (φ : A →ₗ[R] A) (bl : A →ₗ[R] A →ₗ[R] A),
       NonAssocRing.IsCentroidMap φ ∧
         IsAnnihilatorValuedStructure R bl ∧ star = centroidMul R φ + bl := Iff.rfl
+
 @[simp, grind =] theorem isProperTotallyCompatibleStructure_iff :
     IsProperTotallyCompatibleStructure R star ↔ ∃ (φ : A →ₗ[R] A) (bl : A →ₗ[R] A →ₗ[R] A),
       NonAssocRing.IsCentroidMap φ ∧
         IsAnnihilatorValuedStructure R bl ∧ star = centroidMul R φ + bl := Iff.rfl
+
 variable {R} in
 /-- Every proper totally compatible structure is a totally compatible structure. -/
 theorem IsProperTotallyCompatibleStructure.isTotallyCompatibleStructure
     (h : IsProperTotallyCompatibleStructure R star) : IsTotallyCompatibleStructure R star := by
   obtain ⟨φ, bl, hφ, hbl, rfl⟩ := h
   exact (isTotallyCompatibleStructure_centroidMul_add_iff hφ hbl.2).mpr hbl.1
+
 variable {R} in
 /-- Every centroid-determined multiplication `centroidMul R φ` (`IsCentroidMap φ`) is proper. -/
 theorem isProperTotallyCompatibleStructure_centroidMul (hφ : NonAssocRing.IsCentroidMap φ) :
     IsProperTotallyCompatibleStructure R (centroidMul R φ) :=
   ⟨φ, 0, hφ, isAnnihilatorValuedStructure_zero R A, (add_zero _).symm⟩
+
 variable {R} in
 /-- On a null associative `R`-algebra (`squareSubmodule R A = ⊥`), every totally compatible
 structure is proper. -/
@@ -1265,6 +1410,7 @@ theorem IsAnnihilatorValuedStructure.mapBilin (e : A ≃ₙₐ[R] B)
     by rw [← e.apply_symm_apply c, ← map_mul e, h2, map_zero],
     by rw [← e.apply_symm_apply a, ← map_mul e, h3, map_zero],
     by rw [map_mul e.symm, h4, map_zero]⟩
+
 /-- Opposite pushforward of an annihilator-valued structure along `ϕ` is annihilator-valued. -/
 theorem IsAnnihilatorValuedStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAntiAut R ϕ)
     (hbl : IsAnnihilatorValuedStructure R bl) :
@@ -1275,6 +1421,7 @@ theorem IsAnnihilatorValuedStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : Is
   simp only [LinearMap.mul_apply'] at h1 h2 h3 h4 ⊢; simp only [antiMapBilin_apply]
   exact ⟨by rw [hsymm a b, h4, map_zero], by rw [← ϕ.apply_symm_apply c, ← hϕ, h3, map_zero],
     by rw [← ϕ.apply_symm_apply a, ← hϕ, h2, map_zero], by rw [hsymm b c, h1, map_zero]⟩
+
 /-- Pushforward of a proper totally compatible structure along `e : A ≃ₙₐ[R] B` is proper. -/
 theorem IsProperTotallyCompatibleStructure.mapBilin (e : A ≃ₙₐ[R] B)
     (h : IsProperTotallyCompatibleStructure R star) :
@@ -1293,6 +1440,7 @@ theorem IsProperTotallyCompatibleStructure.mapBilin (e : A ≃ₙₐ[R] B)
       toLinearEquiv_apply, toLinearEquiv_symm_apply, map_mul e.symm]
   exact ⟨ψ, NonAssocAlgebra.mapBilin (toLinearEquiv e) bl, hψ, hbl.mapBilin e,
     by rw [mapBilin_add, hcent_eq]⟩
+
 /-- Opposite pushforward of a proper totally compatible structure along `ϕ` is proper. -/
 theorem IsProperTotallyCompatibleStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (hϕ : IsAntiAut R ϕ)
     (h : IsProperTotallyCompatibleStructure R star) :
@@ -1310,12 +1458,14 @@ theorem IsProperTotallyCompatibleStructure.antiMapBilin {ϕ : A ≃ₗ[R] B} (h�
       LinearEquiv.coe_coe, hsymm a b]
   exact ⟨ψ, NonAssocAlgebra.antiMapBilin ϕ bl, hψ, hbl.antiMapBilin hϕ,
     by rw [antiMapBilin_add, hcent_eq]⟩
+
 /-- Closure of `IsProperTotallyCompatibleStructure` under structure isomorphisms on `(A, ·)`. -/
 theorem IsProperTotallyCompatibleStructure.of_areIsomorphicStructures
     (h : IsProperTotallyCompatibleStructure R star₁)
     (hiso : AreIsomorphicStructures R star₁ star₂) :
     IsProperTotallyCompatibleStructure R star₂ := by
   obtain ⟨ϕ, rfl⟩ := (areIsomorphicStructures_iff_exists_mapBilin R).mp hiso; exact h.mapBilin ϕ
+
 /-- Closure of `IsProperTotallyCompatibleStructure` under structure anti-isomorphisms on `A`. -/
 theorem IsProperTotallyCompatibleStructure.of_areAntiIsomorphicStructures
     (h : IsProperTotallyCompatibleStructure R star₁)

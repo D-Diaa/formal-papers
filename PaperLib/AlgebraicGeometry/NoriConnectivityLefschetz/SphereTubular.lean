@@ -1407,6 +1407,7 @@ theorem thomGysin_comp_alexanderDualityIso {S : Set (F × H)} (hS : IsOpen S)
     Linear.smul_comp, Category.assoc]
   exact congrArg _ (congrArg _
     (alexanderDualityIso_hom_comp_compactSupportNbhdIso_hom hS hp').symm)
+
 private lemma slicePushforward_eq_conjugate_thomGysin {S : Set (F × H)} (hS : IsOpen S)
     {p : ℕ} (hp : p + 2 ≤ Module.finrank ℝ H) :
     slicePushforward hS (p + 1) =
@@ -1420,15 +1421,18 @@ private lemma slicePushforward_eq_conjugate_thomGysin {S : Set (F × H)} (hS : I
   have h := congrArg ((alexanderDualityIso (isOpen_sliceSet hS) hp).inv ≫ ·)
     (thomGysin_comp_alexanderDualityIso hS hp)
   simpa only [Iso.inv_hom_id_assoc, Linear.comp_smul, Category.assoc] using h
+
 private lemma isIso_smul_of_isIso {X Y : ModuleCat.{0} ℚ} {f : X ⟶ Y} [IsIso f]
     {c : ℚ} (hc : c ≠ 0) : IsIso (c • f) :=
   ⟨c⁻¹ • inv f, by simp [Linear.smul_comp, Linear.comp_smul, smul_smul, inv_mul_cancel₀ hc],
     by simp [Linear.smul_comp, Linear.comp_smul, smul_smul, mul_inv_cancel₀ hc]⟩
+
 private lemma epi_smul_of_epi {X Y : ModuleCat.{0} ℚ} {f : X ⟶ Y} [Epi f]
     {c : ℚ} (hc : c ≠ 0) : Epi (c • f) :=
   (ModuleCat.epi_iff_surjective _).2 fun y ↦
     let ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective _).1 ‹Epi f› (c⁻¹ • y)
     ⟨x, by change c • f x = y; rw [hx, smul_smul, mul_inv_cancel₀ hc, one_smul]⟩
+
 private lemma mono_smul_of_mono {X Y : ModuleCat.{0} ℚ} {f : X ⟶ Y} [Mono f]
     {c : ℚ} (hc : c ≠ 0) : Mono (c • f) :=
   (ModuleCat.mono_iff_injective _).2 fun _ _ h ↦
@@ -1459,6 +1463,7 @@ theorem mono_sliceIncl_homology_of_mono_thomGysin {S : Set (F × H)} (hS : IsOpe
   have : Mono (slicePushforward hS (p + 1)) := slicePushforward_eq_conjugate_thomGysin hS hp ▸
     mono_smul_of_mono (pow_ne_zero _ (by norm_num))
   exact mono_sliceIncl_homology_of_mono_slicePushforward hS (p + 1) q hpq
+
 /-- If `thomGysin` on `(closedCompactify Sᶜ, {∞})` is an iso in degree `p` (`p + 1 + q = dim_ℝ H`,
 `p + 2 ≤ dim_ℝ H`), then `(sliceIncl S)_*` is an iso on `H_q(-; ℚ)`. -/
 theorem isIso_sliceIncl_homology_of_isIso_thomGysin {S : Set (F × H)} (hS : IsOpen S)
@@ -1471,6 +1476,7 @@ theorem isIso_sliceIncl_homology_of_isIso_thomGysin {S : Set (F × H)} (hS : IsO
   have : IsIso (slicePushforward hS (p + 1)) := slicePushforward_eq_conjugate_thomGysin hS hp ▸
     isIso_smul_of_isIso (pow_ne_zero _ (by norm_num))
   exact isIso_sliceIncl_homology_of_isIso_slicePushforward hS (p + 1) q hpq
+
 omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] [NormedSpace ℝ H] [FiniteDimensional ℝ H] in
 /-- Degree-zero homology connectivity: if both `S` and `sliceSet S` are path-connected, then
 `(sliceIncl S)_*` is an isomorphism on `H_0(-; ℚ)`. -/

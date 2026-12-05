@@ -64,6 +64,7 @@ def polarizedQuadOp (x z : J) : Module.End R J := quadOp R (x + z) - quadOp R x 
 /-- Operator polarization definition of `CommJordan.polarizedQuadOp`. -/
 theorem polarizedQuadOp_def (x z : J) :
     polarizedQuadOp R x z = quadOp R (x + z) - quadOp R x - quadOp R z := by rfl
+
 /-- Evaluation of `CommJordan.polarizedQuadOp` recovers the Jordan triple product. -/
 @[simp, grind =] theorem polarizedQuadOp_apply (x z y : J) :
     polarizedQuadOp R x z y = triple R x y z := quadOp_add_sub_quadOp_apply R x y z
@@ -81,6 +82,7 @@ theorem polarizedQuadOp_eq_mulLeft (x z : J) :
 /-- Symmetry $U_{x, z} = U_{z, x}$ of the polarized quadratic operator. -/
 theorem polarizedQuadOp_comm (x z : J) : polarizedQuadOp R x z = polarizedQuadOp R z x := by
   ext y; rw [polarizedQuadOp_apply, polarizedQuadOp_apply, triple_comm]
+
 /-- Diagonal specialization $U_{x, x} = 2 U_x$ of the polarized quadratic operator. -/
 theorem polarizedQuadOp_self (x : J) : polarizedQuadOp R x x = (2 : R) • quadOp R x := by
   ext y; simp only [polarizedQuadOp_apply, triple_apply, LinearMap.smul_apply, quadOp_apply]
@@ -89,14 +91,17 @@ theorem polarizedQuadOp_self (x : J) : polarizedQuadOp R x x = (2 : R) • quadO
 /-- Left vanishing $U_{0, z} = 0$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_zero_left (z : J) : polarizedQuadOp R 0 z = 0 := by
   rw [polarizedQuadOp_def, zero_add, quadOp_zero, sub_zero, sub_self]
+
 /-- Right vanishing $U_{x, 0} = 0$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_zero_right (x : J) : polarizedQuadOp R x 0 = 0 := by
   rw [polarizedQuadOp_def, add_zero, sub_self, quadOp_zero, sub_zero]
+
 /-- Left negation $U_{-x, z} = -U_{x, z}$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_neg_left (x z : J) :
     polarizedQuadOp R (-x) z = -polarizedQuadOp R x z := by
   ext y; simp only [polarizedQuadOp_apply, triple_apply, LinearMap.neg_apply, neg_mul, mul_neg]
   module
+
 /-- Right negation $U_{x, -z} = -U_{x, z}$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_neg_right (x z : J) :
     polarizedQuadOp R x (-z) = -polarizedQuadOp R x z := by
@@ -107,6 +112,7 @@ theorem polarizedQuadOp_add_left (x₁ x₂ z : J) :
     polarizedQuadOp R (x₁ + x₂) z = polarizedQuadOp R x₁ z + polarizedQuadOp R x₂ z := by
   ext y; simp only [polarizedQuadOp_apply, triple_apply, LinearMap.add_apply, add_mul, mul_add]
   module
+
 /-- Right additivity $U_{x, z_1 + z_2} = U_{x, z_1} + U_{x, z_2}$ of `polarizedQuadOp`. -/
 theorem polarizedQuadOp_add_right (x z₁ z₂ : J) :
     polarizedQuadOp R x (z₁ + z₂) = polarizedQuadOp R x z₁ + polarizedQuadOp R x z₂ := by
@@ -116,6 +122,7 @@ theorem polarizedQuadOp_add_right (x z₁ z₂ : J) :
 private lemma polarizedQuadOp_sub_left (x₁ x₂ z : J) :
     polarizedQuadOp R (x₁ - x₂) z = polarizedQuadOp R x₁ z - polarizedQuadOp R x₂ z := by
   rw [sub_eq_add_neg, polarizedQuadOp_add_left, polarizedQuadOp_neg_left, ← sub_eq_add_neg]
+
 private lemma polarizedQuadOp_sub_right (x z₁ z₂ : J) :
     polarizedQuadOp R x (z₁ - z₂) = polarizedQuadOp R x z₁ - polarizedQuadOp R x z₂ := by
   rw [sub_eq_add_neg, polarizedQuadOp_add_right, polarizedQuadOp_neg_right, ← sub_eq_add_neg]
@@ -128,6 +135,7 @@ theorem polarizedQuadOp_smul_left (r : R) (x z : J) :
   ext y
   simp only [polarizedQuadOp_apply, triple_apply, LinearMap.smul_apply, smul_mul_assoc,
     mul_smul_comm]; module
+
 /-- Right `R`-linearity $U_{x, r z} = r U_{x, z}$ of `polarizedQuadOp`. -/
 theorem polarizedQuadOp_smul_right (r : R) (x z : J) :
     polarizedQuadOp R x (r • z) = r • polarizedQuadOp R x z := by
@@ -136,6 +144,7 @@ theorem polarizedQuadOp_smul_right (r : R) (x z : J) :
 private lemma quadOp_add (x z : J) :
     quadOp R (x + z) = quadOp R x + polarizedQuadOp R x z + quadOp R z := by
   rw [polarizedQuadOp_def]; abel
+
 private lemma quadOp_sub (x z : J) :
     quadOp R (x - z) = quadOp R x - polarizedQuadOp R x z + quadOp R z := by
   rw [sub_eq_add_neg, quadOp_add, polarizedQuadOp_neg_right, quadOp_neg, sub_eq_add_neg]
@@ -158,6 +167,7 @@ def tripleMulOp (x y : J) : Module.End R J :=
 theorem tripleMulOp_def (x y : J) :
     tripleMulOp R x y =
       LinearMap.mulLeft R (x * y) + ⁅LinearMap.mulLeft R x, LinearMap.mulLeft R y⁆ := by rfl
+
 /-- Pointwise evaluation of `CommJordan.tripleMulOp` on an element `z : J`. -/
 @[simp, grind =] theorem tripleMulOp_apply (x y z : J) :
     tripleMulOp R x y z = x * y * z + (x * (y * z) - y * (x * z)) := by
@@ -174,6 +184,7 @@ theorem tripleMulOp_apply_eq (x y z : J) :
 /-- Scaling relation $2 V_{x, y}(z) = \{x, y, z\}$ between `tripleMulOp` and `triple`. -/
 theorem two_smul_tripleMulOp_apply (x y z : J) :
     (2 : R) • tripleMulOp R x y z = triple R x y z := by rw [tripleMulOp_apply_eq, triple_apply]
+
 /-- Scaling relation $2 V_{x, y}(z) = U_{x, z}(y)$ between `tripleMulOp` and `polarizedQuadOp`. -/
 theorem two_smul_tripleMulOp_eq_polarizedQuadOp (x y z : J) :
     (2 : R) • tripleMulOp R x y z = polarizedQuadOp R x z y := by
@@ -181,11 +192,14 @@ theorem two_smul_tripleMulOp_eq_polarizedQuadOp (x y z : J) :
 
 /-- Left vanishing $V_{0, y} = 0$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_zero_left (y : J) : tripleMulOp R 0 y = 0 := by ext z; simp
+
 /-- Right vanishing $V_{x, 0} = 0$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_zero_right (x : J) : tripleMulOp R x 0 = 0 := by ext z; simp
+
 /-- Left negation $V_{-x, y} = -V_{x, y}$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_neg_left (x y : J) : tripleMulOp R (-x) y = -tripleMulOp R x y := by
   ext z; simp only [tripleMulOp_apply, LinearMap.neg_apply, neg_mul, mul_neg]; abel
+
 /-- Right negation $V_{x, -y} = -V_{x, y}$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_neg_right (x y : J) : tripleMulOp R x (-y) = -tripleMulOp R x y := by
   ext z; simp only [tripleMulOp_apply, LinearMap.neg_apply, neg_mul, mul_neg]; abel
@@ -194,10 +208,12 @@ theorem two_smul_tripleMulOp_eq_polarizedQuadOp (x y z : J) :
 theorem tripleMulOp_add_left (x₁ x₂ y : J) :
     tripleMulOp R (x₁ + x₂) y = tripleMulOp R x₁ y + tripleMulOp R x₂ y := by
   ext z; simp only [tripleMulOp_apply, LinearMap.add_apply, add_mul, mul_add]; abel
+
 /-- Right additivity $V_{x, y_1 + y_2} = V_{x, y_1} + V_{x, y_2}$ of `tripleMulOp`. -/
 theorem tripleMulOp_add_right (x y₁ y₂ : J) :
     tripleMulOp R x (y₁ + y₂) = tripleMulOp R x y₁ + tripleMulOp R x y₂ := by
   ext z; simp only [tripleMulOp_apply, LinearMap.add_apply, add_mul, mul_add]; abel
+
 /-- Left `R`-linearity $V_{r x, y} = r V_{x, y}$ of `tripleMulOp`. -/
 theorem tripleMulOp_smul_left (r : R) (x y : J) :
     tripleMulOp R (r • x) y = r • tripleMulOp R x y := by
@@ -205,6 +221,7 @@ theorem tripleMulOp_smul_left (r : R) (x y : J) :
     simp only [smul_eq_mul]; rw [mul_comm, mul_smul_comm, mul_comm]⟩
   ext z; simp only [tripleMulOp_apply, LinearMap.smul_apply, smul_mul_assoc, mul_smul_comm]
   module
+
 /-- Right `R`-linearity $V_{x, r y} = r V_{x, y}$ of `tripleMulOp`. -/
 theorem tripleMulOp_smul_right (r : R) (x y : J) :
     tripleMulOp R x (r • y) = r • tripleMulOp R x y := by
@@ -232,6 +249,7 @@ theorem tripleMulOp_sub_swap (x y : J) :
       (2 : R) • ⁅(LinearMap.mulLeft R x : Module.End R J), LinearMap.mulLeft R y⁆ := by
   rw [tripleMulOp_def, tripleMulOp_def, mul_comm y x,
     ← lie_skew (LinearMap.mulLeft R x) (LinearMap.mulLeft R y)]; module
+
 /-- Symmetrization $V_{x, y} + V_{y, x} = 2 L_{x \circ y}$ of `tripleMulOp`. -/
 theorem tripleMulOp_add_swap (x y : J) :
     tripleMulOp R x y + tripleMulOp R y x = (2 : R) • LinearMap.mulLeft R (x * y) := by
@@ -261,9 +279,11 @@ variable (R : Type*) {J : Type*} [CommRing R] [NonAssocCommRing J]
 /-- Right unit specialization $V_{x, 1} = L_x$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_one_right (x : J) : tripleMulOp R x 1 = LinearMap.mulLeft R x := by
   ext z; simp [tripleMulOp_apply]
+
 /-- Left unit specialization $V_{1, x} = L_x$ of `CommJordan.tripleMulOp`. -/
 @[simp] theorem tripleMulOp_one_left (x : J) : tripleMulOp R 1 x = LinearMap.mulLeft R x := by
   ext z; simp only [tripleMulOp_apply, one_mul, LinearMap.mulLeft_apply]; abel
+
 /-- Right unit specialization $U_{x, 1} = 2 L_x$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_one_right (x : J) :
     polarizedQuadOp R x 1 = (2 : R) • LinearMap.mulLeft R x := by
@@ -271,6 +291,7 @@ variable (R : Type*) {J : Type*} [CommRing R] [NonAssocCommRing J]
   simp only [polarizedQuadOp_apply, triple_apply, mul_one, one_mul, LinearMap.smul_apply,
     LinearMap.mulLeft_apply]
   rw [mul_comm y x]; module
+
 /-- Left unit specialization $U_{1, x} = 2 L_x$ of `CommJordan.polarizedQuadOp`. -/
 @[simp] theorem polarizedQuadOp_one_left (x : J) :
     polarizedQuadOp R 1 x = (2 : R) • LinearMap.mulLeft R x := by
@@ -301,6 +322,7 @@ theorem commute_mulLeft_quadOp (x : J) : Commute (LinearMap.mulLeft R x) (quadOp
 theorem mulLeft_mul_quadOp (x : J) :
     LinearMap.mulLeft R x * quadOp R x = quadOp R x * LinearMap.mulLeft R x :=
   (commute_mulLeft_quadOp R x).eq
+
 /-- Operator commutation $U_x L_x = L_x U_x$. -/
 theorem quadOp_mul_mulLeft (x : J) :
     quadOp R x * LinearMap.mulLeft R x = LinearMap.mulLeft R x * quadOp R x :=
@@ -579,17 +601,20 @@ theorem quadOp_quadOp (x y : J) :
 theorem quadOp_quadOp_apply (x y z : J) :
     quadOp R (quadOp R x y) z = quadOp R x (quadOp R y (quadOp R x z)) := by
   simpa only [_root_.mul_apply_eq_comp] using DFunLike.congr_fun (quadOp_quadOp R x y) z
+
 /-- Polarized fundamental formula $U_{U_x(y), U_x(z)} = U_x U_{y, z} U_x$ in $\mathrm{End}_R(J)$. -/
 theorem polarizedQuadOp_quadOp (x y z : J) :
     polarizedQuadOp R (quadOp R x y) (quadOp R x z) =
       quadOp R x * polarizedQuadOp R y z * quadOp R x := by
   rw [polarizedQuadOp_def, ← map_add (quadOp R x) y z, quadOp_quadOp, quadOp_quadOp,
     quadOp_quadOp, polarizedQuadOp_def]; simp only [sub_mul, mul_sub]
+
 /-- Elementwise triple-product formula $\{U_x(y), w, U_x(z)\} = U_x(\{y, U_x(w), z\})$. -/
 theorem triple_quadOp_quadOp (x y z w : J) :
     triple R (quadOp R x y) w (quadOp R x z) = quadOp R x (triple R y (quadOp R x w) z) := by
   simpa only [polarizedQuadOp_apply, _root_.mul_apply_eq_comp] using
     DFunLike.congr_fun (polarizedQuadOp_quadOp R x y z) w
+
 /-- Elementwise triple-multiplication formula $V_{U_x(y), w}(U_x(z)) = U_x(V_{y, U_x(w)}(z))$. -/
 theorem tripleMulOp_quadOp_apply (x y z w : J) :
     tripleMulOp R (quadOp R x y) w (quadOp R x z) =
@@ -613,9 +638,11 @@ noncomputable def IsJordanInvertible.inv {x : J} (hx : IsJordanInvertible R x) :
 /-- Specification of `CommJordan.IsJordanInvertible.inv`: `hx.inv` is a Jordan inverse of `x`. -/
 theorem IsJordanInvertible.isJordanInverse_inv {x : J} (hx : IsJordanInvertible R x) :
     IsJordanInverse R x hx.inv := ((isJordanInvertible_iff R x).mp hx).choose_spec
+
 /-- Defining equation $U_x(x^{-1}) = x$ for `CommJordan.IsJordanInvertible.inv`. -/
 theorem IsJordanInvertible.quadOp_inv {x : J} (hx : IsJordanInvertible R x) :
     quadOp R x hx.inv = x := ((isJordanInverse_iff R x hx.inv).mp hx.isJordanInverse_inv).1
+
 /-- Defining equation $U_x(x^{-1} \circ x^{-1}) = 1$ for `CommJordan.IsJordanInvertible.inv`. -/
 theorem IsJordanInvertible.quadOp_inv_mul_self {x : J} (hx : IsJordanInvertible R x) :
     quadOp R x (hx.inv * hx.inv) = 1 :=
@@ -674,6 +701,7 @@ private lemma IsJordanInverse.quadOp_mul_quadOp_both {x y : J} (h : IsJordanInve
 /-- If `y` is a Jordan inverse of `x`, then $U_x U_y = \mathrm{id}_J$ in $\mathrm{End}_R(J)$. -/
 theorem IsJordanInverse.quadOp_mul_quadOp {x y : J} (h : IsJordanInverse R x y) :
     CommJordan.quadOp R x * CommJordan.quadOp R y = 1 := h.quadOp_mul_quadOp_both.1
+
 /-- If `y` is a Jordan inverse of `x`, then $U_y U_x = \mathrm{id}_J$ in $\mathrm{End}_R(J)$. -/
 theorem IsJordanInverse.quadOp_mul_quadOp_symm {x y : J} (h : IsJordanInverse R x y) :
     CommJordan.quadOp R y * CommJordan.quadOp R x = 1 := h.quadOp_mul_quadOp_both.2
@@ -702,6 +730,7 @@ theorem IsJordanInverse.tripleMulOp_eq_one {x y : J} (h : IsJordanInverse R x y)
 theorem IsJordanInverse.mul_eq_one {x y : J} (h : IsJordanInverse R x y) : x * y = 1 := by
   simpa only [tripleMulOp_apply, mul_one, mul_comm y x, sub_self, add_zero, one_apply_eq_self] using
     DFunLike.congr_fun h.tripleMulOp_eq_one 1
+
 /-- If `y` is a Jordan inverse of `x`, then $y \circ x = 1$. -/
 theorem IsJordanInverse.mul_comm_eq_one {x y : J} (h : IsJordanInverse R x y) : y * x = 1 := by
   rw [mul_comm, h.mul_eq_one]
@@ -742,10 +771,12 @@ theorem IsJordanInverse.symm {x y : J} (h : IsJordanInverse R x y) : IsJordanInv
 theorem IsJordanInvertible.inv_eq_of_isJordanInverse {x y : J}
     (hx : IsJordanInvertible R x) (hy : IsJordanInverse R x y) : hx.inv = y :=
   hx.isJordanInverse_inv.unique hy
+
 /-- The Jordan inverse `hx.inv` of a Jordan-invertible element `x` is itself Jordan-invertible. -/
 theorem IsJordanInvertible.isJordanInvertible_inv {x : J} (hx : IsJordanInvertible R x) :
     IsJordanInvertible R hx.inv :=
   (isJordanInvertible_iff R hx.inv).mpr ⟨x, hx.isJordanInverse_inv.symm⟩
+
 /-- Every Jordan-invertible element admits a unique Jordan inverse. -/
 theorem existsUnique_isJordanInverse_of_isJordanInvertible {x : J}
     (hx : IsJordanInvertible R x) : ∃! y : J, IsJordanInverse R x y :=
@@ -755,16 +786,20 @@ theorem existsUnique_isJordanInverse_of_isJordanInvertible {x : J}
 @[simp] theorem IsJordanInvertible.inv_inv {x : J} (hx : IsJordanInvertible R x) :
     hx.isJordanInvertible_inv.inv = x :=
   hx.isJordanInvertible_inv.inv_eq_of_isJordanInverse hx.isJordanInverse_inv.symm
+
 /-- Right inverse multiplication identity $x \circ x^{-1} = 1$. -/
 @[simp] theorem IsJordanInvertible.mul_inv {x : J} (hx : IsJordanInvertible R x) :
     x * hx.inv = 1 := hx.isJordanInverse_inv.mul_eq_one
+
 /-- Left inverse multiplication identity $x^{-1} \circ x = 1$. -/
 @[simp] theorem IsJordanInvertible.inv_mul {x : J} (hx : IsJordanInvertible R x) :
     hx.inv * x = 1 := hx.isJordanInverse_inv.mul_comm_eq_one
+
 /-- Right operator inverse identity $U_x U_{x^{-1}} = 1$ in $\mathrm{End}_R(J)$. -/
 @[simp] theorem IsJordanInvertible.quadOp_mul_quadOp_inv {x : J} (hx : IsJordanInvertible R x) :
     CommJordan.quadOp R x * CommJordan.quadOp R hx.inv = 1 :=
   hx.isJordanInverse_inv.quadOp_mul_quadOp
+
 /-- Left operator inverse identity $U_{x^{-1}} U_x = 1$ in $\mathrm{End}_R(J)$. -/
 @[simp] theorem IsJordanInvertible.quadOp_inv_mul_quadOp {x : J} (hx : IsJordanInvertible R x) :
     CommJordan.quadOp R hx.inv * CommJordan.quadOp R x = 1 :=

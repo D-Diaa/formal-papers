@@ -169,10 +169,12 @@ variable {LYG : Algebra R G} {LYH : Algebra R H}
 /-- Image of `act.rho x` lies in `LYH.center`. -/
 theorem rho_mem_center (act : Action LYG LYH) (x : G) (u : H) : act.rho x u ∈ LYH.center :=
   act.rho_mem_center' x u
+
 /-- Image of `act.theta x y` lies in `LYH.center`. -/
 theorem theta_mem_center (act : Action LYG LYH) (x y : G) (u : H) :
     act.theta x y u ∈ LYH.center :=
   act.theta_mem_center' x y u
+
 /-- Image of `act.derivOp x y` lies in `LYH.center`. -/
 theorem derivOp_mem_center (act : Action LYG LYH) (x y : G) (u : H) :
     act.derivOp x y u ∈ LYH.center := by
@@ -183,19 +185,24 @@ theorem derivOp_mem_center (act : Action LYG LYH) (x y : G) (u : H) :
 /-- `act.rho x` annihilates binary brackets on `LYH`. -/
 @[simp] theorem rho_bracket_eq_zero (act : Action LYG LYH) (x : G) (u v : H) :
     act.rho x (LYH.bracket u v) = 0 := act.rho_bracket_eq_zero' x u v
+
 /-- `act.theta x y` annihilates binary brackets on `LYH`. -/
 @[simp] theorem theta_bracket_eq_zero (act : Action LYG LYH) (x y : G) (u v : H) :
     act.theta x y (LYH.bracket u v) = 0 := act.theta_bracket_eq_zero' x y u v
+
 /-- `act.derivOp x y` annihilates binary brackets on `LYH`. -/
 @[simp] theorem derivOp_bracket_eq_zero (act : Action LYG LYH) (x y : G) (u v : H) :
     act.derivOp x y (LYH.bracket u v) = 0 := by
   rw [act.derivOp_apply]; simp
+
 /-- `act.rho x` annihilates ternary brackets on `LYH`. -/
 @[simp] theorem rho_triple_eq_zero (act : Action LYG LYH) (x : G) (u v w : H) :
     act.rho x (LYH.triple u v w) = 0 := act.rho_triple_eq_zero' x u v w
+
 /-- `act.theta x y` annihilates ternary brackets on `LYH`. -/
 @[simp] theorem theta_triple_eq_zero (act : Action LYG LYH) (x y : G) (u v w : H) :
     act.theta x y (LYH.triple u v w) = 0 := act.theta_triple_eq_zero' x y u v w
+
 /-- `act.derivOp x y` annihilates ternary brackets on `LYH`. -/
 @[simp] theorem derivOp_triple_eq_zero (act : Action LYG LYH) (x y : G) (u v w : H) :
     act.derivOp x y (LYH.triple u v w) = 0 := by
@@ -205,22 +212,27 @@ theorem derivOp_mem_center (act : Action LYG LYH) (x y : G) (u : H) :
 @[simp] theorem bracket_rho_left (act : Action LYG LYH) (x : G) (u v : H) :
     LYH.bracket (act.rho x u) v = 0 :=
   LYH.bracket_eq_zero_of_mem_center (act.rho_mem_center x u) v
+
 /-- Binary bracket with `act.rho x v` on the right vanishes. -/
 @[simp] theorem bracket_rho_right (act : Action LYG LYH) (x : G) (u v : H) :
     LYH.bracket u (act.rho x v) = 0 :=
   LYH.bracket_eq_zero_right_of_mem_center (act.rho_mem_center x v) u
+
 /-- Binary bracket with `act.theta x y u` on the left vanishes. -/
 @[simp] theorem bracket_theta_left (act : Action LYG LYH) (x y : G) (u v : H) :
     LYH.bracket (act.theta x y u) v = 0 :=
   LYH.bracket_eq_zero_of_mem_center (act.theta_mem_center x y u) v
+
 /-- Binary bracket with `act.theta x y v` on the right vanishes. -/
 @[simp] theorem bracket_theta_right (act : Action LYG LYH) (x y : G) (u v : H) :
     LYH.bracket u (act.theta x y v) = 0 :=
   LYH.bracket_eq_zero_right_of_mem_center (act.theta_mem_center x y v) u
+
 /-- Binary bracket with `act.derivOp x y u` on the left vanishes. -/
 @[simp] theorem bracket_derivOp_left (act : Action LYG LYH) (x y : G) (u v : H) :
     LYH.bracket (act.derivOp x y u) v = 0 :=
   LYH.bracket_eq_zero_of_mem_center (act.derivOp_mem_center x y u) v
+
 /-- Binary bracket with `act.derivOp x y v` on the right vanishes. -/
 @[simp] theorem bracket_derivOp_right (act : Action LYG LYH) (x y : G) (u v : H) :
     LYH.bracket u (act.derivOp x y v) = 0 :=
@@ -230,34 +242,42 @@ theorem derivOp_mem_center (act : Action LYG LYH) (x y : G) (u : H) :
 @[simp] theorem triple_rho_left (act : Action LYG LYH) (x : G) (u v w : H) :
     LYH.triple (act.rho x u) v w = 0 :=
   LYH.triple_eq_zero_left_of_mem_center (act.rho_mem_center x u) v w
+
 /-- Ternary bracket with `act.rho x v` in the middle slot vanishes. -/
 @[simp] theorem triple_rho_mid (act : Action LYG LYH) (x : G) (u v w : H) :
     LYH.triple u (act.rho x v) w = 0 :=
   LYH.triple_eq_zero_mid_of_mem_center (act.rho_mem_center x v) u w
+
 /-- Ternary bracket with `act.rho x w` in the third slot vanishes. -/
 @[simp] theorem triple_rho_right (act : Action LYG LYH) (x : G) (u v w : H) :
     LYH.triple u v (act.rho x w) = 0 :=
   LYH.triple_eq_zero_right_of_mem_center (act.rho_mem_center x w) u v
+
 /-- Ternary bracket with `act.theta x y u` in the first slot vanishes. -/
 @[simp] theorem triple_theta_left (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple (act.theta x y u) v w = 0 :=
   LYH.triple_eq_zero_left_of_mem_center (act.theta_mem_center x y u) v w
+
 /-- Ternary bracket with `act.theta x y v` in the middle slot vanishes. -/
 @[simp] theorem triple_theta_mid (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple u (act.theta x y v) w = 0 :=
   LYH.triple_eq_zero_mid_of_mem_center (act.theta_mem_center x y v) u w
+
 /-- Ternary bracket with `act.theta x y w` in the third slot vanishes. -/
 @[simp] theorem triple_theta_right (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple u v (act.theta x y w) = 0 :=
   LYH.triple_eq_zero_right_of_mem_center (act.theta_mem_center x y w) u v
+
 /-- Ternary bracket with `act.derivOp x y u` in the first slot vanishes. -/
 @[simp] theorem triple_derivOp_left (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple (act.derivOp x y u) v w = 0 :=
   LYH.triple_eq_zero_left_of_mem_center (act.derivOp_mem_center x y u) v w
+
 /-- Ternary bracket with `act.derivOp x y v` in the middle slot vanishes. -/
 @[simp] theorem triple_derivOp_mid (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple u (act.derivOp x y v) w = 0 :=
   LYH.triple_eq_zero_mid_of_mem_center (act.derivOp_mem_center x y v) u w
+
 /-- Ternary bracket with `act.derivOp x y w` in the third slot vanishes. -/
 @[simp] theorem triple_derivOp_right (act : Action LYG LYH) (x y : G) (u v w : H) :
     LYH.triple u v (act.derivOp x y w) = 0 :=
@@ -303,12 +323,15 @@ def adjointAction {LY : Algebra R G} (h : LY.derived ≤ LY.center) : Action LY 
 /-- The underlying representation of `Action.adjointAction h` is `Representation.adjoint LY`. -/
 @[simp] theorem adjointAction_toRepresentation {LY : Algebra R G} (h : LY.derived ≤ LY.center) :
     (adjointAction h).toRepresentation = Representation.adjoint LY := by rfl
+
 /-- Evaluating `(Action.adjointAction h).rho` gives `LY.bracket`. -/
 theorem adjointAction_rho_apply {LY : Algebra R G} (h : LY.derived ≤ LY.center) (x y : G) :
     (adjointAction h).rho x y = LY.bracket x y := by simp
+
 /-- Evaluating `(Action.adjointAction h).theta` gives `LY.triple z x y`. -/
 theorem adjointAction_theta_apply {LY : Algebra R G} (h : LY.derived ≤ LY.center)
     (x y z : G) : (adjointAction h).theta x y z = LY.triple z x y := by simp
+
 /-- Evaluating `(Action.adjointAction h).derivOp` gives `LY.triple x y z`. -/
 theorem adjointAction_derivOp_apply {LY : Algebra R G} (h : LY.derived ≤ LY.center)
     (x y z : G) : (adjointAction h).derivOp x y z = LY.triple x y z := by simp
@@ -793,6 +816,7 @@ def id (act : Action LYG LYH) (T : H →ₗ[R] G) : RBOHom act T T where
 /-- First component of `RBOHom.id`. -/
 @[simp] theorem id_psiG (act : Action LYG LYH) (T : H →ₗ[R] G) :
     (id act T).psiG = Hom.id := by rfl
+
 /-- Second component of `RBOHom.id`. -/
 @[simp] theorem id_psiH (act : Action LYG LYH) (T : H →ₗ[R] G) :
     (id act T).psiH = Hom.id := by rfl
@@ -814,16 +838,20 @@ def comp {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
 @[simp] theorem comp_psiG {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
     (φ : RBOHom act T₂ T₃) (ψ : RBOHom act T₁ T₂) :
     (φ.comp ψ).psiG = φ.psiG.comp ψ.psiG := by rfl
+
 /-- Second component of `φ.comp ψ`. -/
 @[simp] theorem comp_psiH {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
     (φ : RBOHom act T₂ T₃) (ψ : RBOHom act T₁ T₂) :
     (φ.comp ψ).psiH = φ.psiH.comp ψ.psiH := by rfl
+
 /-- Right identity law for `RBOHom.comp`. -/
 @[simp] theorem comp_id {act : Action LYG LYH} {T' T : H →ₗ[R] G} (φ : RBOHom act T' T) :
     φ.comp (id act T') = φ := by ext <;> simp
+
 /-- Left identity law for `RBOHom.comp`. -/
 @[simp] theorem id_comp {act : Action LYG LYH} {T' T : H →ₗ[R] G} (φ : RBOHom act T' T) :
     (id act T).comp φ = φ := by ext <;> simp
+
 /-- Associativity of `RBOHom.comp`. -/
 theorem comp_assoc {act : Action LYG LYH} {T₁ T₂ T₃ T₄ : H →ₗ[R] G}
     (φ : RBOHom act T₃ T₄) (ψ : RBOHom act T₂ T₃) (χ : RBOHom act T₁ T₂) :
@@ -882,6 +910,7 @@ def toRBOHom {act : Action LYG LYH} {T' T : H →ₗ[R] G} (e : RBOEquiv act T' 
 /-- First component of `e.toRBOHom`. -/
 @[simp] theorem toRBOHom_psiG {act : Action LYG LYH} {T' T : H →ₗ[R] G}
     (e : RBOEquiv act T' T) : e.toRBOHom.psiG = e.psiG.toHom := by rfl
+
 /-- Second component of `e.toRBOHom`. -/
 @[simp] theorem toRBOHom_psiH {act : Action LYG LYH} {T' T : H →ₗ[R] G}
     (e : RBOEquiv act T' T) : e.toRBOHom.psiH = e.psiH.toHom := by rfl
@@ -897,6 +926,7 @@ def refl (act : Action LYG LYH) (T : H →ₗ[R] G) : RBOEquiv act T T where
 /-- First component of `RBOEquiv.refl`. -/
 @[simp] theorem refl_psiG (act : Action LYG LYH) (T : H →ₗ[R] G) :
     (refl act T).psiG = Equiv.refl := by rfl
+
 /-- Second component of `RBOEquiv.refl`. -/
 @[simp] theorem refl_psiH (act : Action LYG LYH) (T : H →ₗ[R] G) :
     (refl act T).psiH = Equiv.refl := by rfl
@@ -929,9 +959,11 @@ def symm {act : Action LYG LYH} {T' T : H →ₗ[R] G} (e : RBOEquiv act T' T) :
 /-- First component of `e.symm`. -/
 @[simp] theorem symm_psiG {act : Action LYG LYH} {T' T : H →ₗ[R] G} (e : RBOEquiv act T' T) :
     e.symm.psiG = e.psiG.symm := by rfl
+
 /-- Second component of `e.symm`. -/
 @[simp] theorem symm_psiH {act : Action LYG LYH} {T' T : H →ₗ[R] G} (e : RBOEquiv act T' T) :
     e.symm.psiH = e.psiH.symm := by rfl
+
 /-- Double inversion of `RBOEquiv`. -/
 @[simp] theorem symm_symm {act : Action LYG LYH} {T' T : H →ₗ[R] G} (e : RBOEquiv act T' T) :
     e.symm.symm = e := by ext <;> simp
@@ -950,6 +982,7 @@ def trans {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
 @[simp] theorem trans_psiG {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
     (e₁ : RBOEquiv act T₁ T₂) (e₂ : RBOEquiv act T₂ T₃) :
     (e₁.trans e₂).psiG = e₁.psiG.trans e₂.psiG := by rfl
+
 /-- Second component of `e₁.trans e₂`. -/
 @[simp] theorem trans_psiH {act : Action LYG LYH} {T₁ T₂ T₃ : H →ₗ[R] G}
     (e₁ : RBOEquiv act T₁ T₂) (e₂ : RBOEquiv act T₂ T₃) :

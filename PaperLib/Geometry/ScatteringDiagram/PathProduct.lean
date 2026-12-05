@@ -47,19 +47,23 @@ noncomputable def localWallCrossing (D : ScatteringDiagram J d hi H) (k : ℕ) (
     NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   NilpotentBCHGroup.exp (∑ j ∈ D.activeIndicesAt k p,
     wallCrossingSign hi (D.wall j).normal v • ((D.wall j).elem).proj k)
+
 /-- Definitional expansion of `ScatteringDiagram.localWallCrossing`. -/
 theorem localWallCrossing_def (D : ScatteringDiagram J d hi H) (k : ℕ) (p v : V) :
     D.localWallCrossing k p v = NilpotentBCHGroup.exp (∑ j ∈ D.activeIndicesAt k p,
       wallCrossingSign hi (D.wall j).normal v • ((D.wall j).elem).proj k) := rfl
+
 /-- Logarithm of `D.localWallCrossing k p v` as the signed sum of active wall elements at `p`. -/
 @[simp, grind =] theorem log_localWallCrossing (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p v : V) : (D.localWallCrossing k p v).log =
       ∑ j ∈ D.activeIndicesAt k p,
         wallCrossingSign hi (D.wall j).normal v • ((D.wall j).elem).proj k := rfl
+
 /-- Positive real rescaling of `v` preserves `D.localWallCrossing k p v`. -/
 theorem localWallCrossing_smul_pos (D : ScatteringDiagram J d hi H) (k : ℕ) (p : V) {c : ℝ}
     (hc : 0 < c) (v : V) : D.localWallCrossing k p (c • v) = D.localWallCrossing k p v := by
   simp only [localWallCrossing_def, wallCrossingSign_smul_pos hi _ hc]
+
 /-- Single-wall evaluation of `D.localWallCrossing k p v` when `D.activeIndicesAt k p = {j₀}`. -/
 theorem localWallCrossing_of_activeIndicesAt_singleton {D : ScatteringDiagram J d hi H} {k : ℕ}
     {p v : V} {j₀ : J} (hj₀ : D.activeIndicesAt k p = {j₀}) :
@@ -81,15 +85,18 @@ theorem localWallCrossing_of_notMem_orderSupport {D : ScatteringDiagram J d hi H
     (hp : p ∉ D.orderSupport k) (v : V) : D.localWallCrossing k p v = 1 := by
   rw [localWallCrossing_def, D.activeIndicesAt_eq_empty_iff.mpr hp, Finset.sum_empty,
     NilpotentBCHGroup.exp_zero]
+
 /-- Zero velocity produces the trivial local wall-crossing element `1`. -/
 @[simp, grind =] theorem localWallCrossing_zero_right (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p : V) : D.localWallCrossing k p 0 = 1 := by simp [localWallCrossing_def]
+
 /-- Negating the crossing velocity inverts `D.localWallCrossing k p v`. -/
 @[simp, grind =] theorem localWallCrossing_neg_right (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p v : V) : D.localWallCrossing k p (-v) = (D.localWallCrossing k p v)⁻¹ := by
   rw [localWallCrossing_def, localWallCrossing_def, ← NilpotentBCHGroup.exp_neg,
     ← Finset.sum_neg_distrib]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [wallCrossingSign_neg_right, neg_smul]
+
 /-- Cutoff transition compatibility for `localWallCrossing` (`k ≤ l`). -/
 theorem map_truncationMap_localWallCrossing (D : ScatteringDiagram J d hi H) {k l : ℕ}
     (h : k ≤ l) (p v : V) :
@@ -104,6 +111,7 @@ theorem map_truncationMap_localWallCrossing (D : ScatteringDiagram J d hi H) {k 
     hj_k (mem_activeIndicesAt_iff.mpr ⟨mem_activeIndices_iff.mpr hne,
       (mem_activeIndicesAt_iff.mp hj_l).2⟩)
   rw [hzero, smul_zero]
+
 /-- Ordered segment product `θ^{(k)}_{x, y}(𝔇) ∈ Exp(𝔤_{≤ k})` multiplying
 `D.localWallCrossing k (AffineMap.lineMap x y t) (y - x)` in strictly increasing order of
 `t ∈ D.crossingParams hxy`. -/
@@ -111,16 +119,19 @@ noncomputable def orderSegmentProduct (D : ScatteringDiagram J d hi H) (k : ℕ)
     (hxy : D.IsOrderAdmissibleSegment k x y) : NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   ((D.crossingParams hxy).sort.map fun t ↦
     D.localWallCrossing k (AffineMap.lineMap x y t) (y - x)).prod
+
 /-- Definitional expansion of `ScatteringDiagram.orderSegmentProduct`. -/
 theorem orderSegmentProduct_def (D : ScatteringDiagram J d hi H) (k : ℕ) (x y : V)
     (hxy : D.IsOrderAdmissibleSegment k x y) :
     D.orderSegmentProduct k x y hxy = ((D.crossingParams hxy).sort.map fun t ↦
       D.localWallCrossing k (AffineMap.lineMap x y t) (y - x)).prod := rfl
+
 /-- If `D.crossingParams hxy = ∅`, then `D.orderSegmentProduct k x y hxy = 1`. -/
 theorem orderSegmentProduct_eq_one_of_crossingParams_empty {D : ScatteringDiagram J d hi H}
     {k : ℕ} {x y : V} {hxy : D.IsOrderAdmissibleSegment k x y} (hemp : D.crossingParams hxy = ∅) :
     D.orderSegmentProduct k x y hxy = 1 := by
   rw [orderSegmentProduct_def, hemp, Finset.sort_empty, List.map_nil, List.prod_nil]
+
 /-- On a degenerate admissible segment `(x, x)`, `D.orderSegmentProduct k x x hxx = 1`. -/
 theorem orderSegmentProduct_self {D : ScatteringDiagram J d hi H} {k : ℕ} {x : V}
     (hxx : D.IsOrderAdmissibleSegment k x x) : D.orderSegmentProduct k x x hxx = 1 := by
@@ -129,6 +140,7 @@ theorem orderSegmentProduct_self {D : ScatteringDiagram J d hi H} {k : ℕ} {x :
   obtain ⟨_, j, hj, hmem⟩ := mem_crossingParams_iff.mp ht
   have hsame : AffineMap.lineMap (k := ℝ) x x t = x := by rw [AffineMap.lineMap_same_apply]
   exact hxx.1 (mem_orderSupport_iff.mpr ⟨j, hj, hsame ▸ hmem⟩)
+
 /-- Single-crossing formula for `D.orderSegmentProduct` when `D.crossingParams hxy = {t₀}`. -/
 theorem orderSegmentProduct_of_crossingParams_singleton {D : ScatteringDiagram J d hi H}
     {k : ℕ} {x y : V} {hxy : D.IsOrderAdmissibleSegment k x y} {t₀ : ℝ}
@@ -137,6 +149,7 @@ theorem orderSegmentProduct_of_crossingParams_singleton {D : ScatteringDiagram J
       D.localWallCrossing k (AffineMap.lineMap x y t₀) (y - x) := by
   rw [orderSegmentProduct_def, hsing, Finset.sort_singleton, List.map_singleton,
     List.prod_singleton]
+
 /-- Two-crossing ordered product formula for `D.orderSegmentProduct` when `t₁ < t₂`. -/
 theorem orderSegmentProduct_of_crossingParams_pair {D : ScatteringDiagram J d hi H}
     {k : ℕ} {x y : V} {hxy : D.IsOrderAdmissibleSegment k x y} {t₁ t₂ : ℝ} (hlt : t₁ < t₂)
@@ -146,6 +159,7 @@ theorem orderSegmentProduct_of_crossingParams_pair {D : ScatteringDiagram J d hi
         D.localWallCrossing k (AffineMap.lineMap x y t₂) (y - x) := by
   rw [orderSegmentProduct_def, hpair, Finset.sort_pair (· ≤ ·) hlt.le hlt.ne, List.map_cons,
     List.map_singleton, List.prod_cons, List.prod_singleton]
+
 /-- Cutoff transition compatibility for `orderSegmentProduct` (`k ≤ l`). -/
 theorem map_truncationMap_orderSegmentProduct (D : ScatteringDiagram J d hi H) {k l : ℕ}
     (h : k ≤ l) {x y : V} (hxy : D.IsOrderAdmissibleSegment l x y) :
@@ -163,6 +177,7 @@ theorem map_truncationMap_orderSegmentProduct (D : ScatteringDiagram J d hi H) {
         ⟨Set.Ioo_subset_Icc_self (mem_crossingParams_iff.mp htl).1, hsupp⟩)) _
   rw [mem_crossingParams_iff_mem_orderSupport] at ht ⊢
   exact ⟨ht.1, D.orderSupport_mono h ht.2⟩
+
 /-- Reversing an order-`k` admissible segment inverts `orderSegmentProduct`. -/
 theorem orderSegmentProduct_symm (D : ScatteringDiagram J d hi H) {k : ℕ} {x y : V}
     (hxy : D.IsOrderAdmissibleSegment k x y) :
@@ -188,6 +203,7 @@ theorem orderSegmentProduct_symm (D : ScatteringDiagram J d hi H) {k : ℕ} {x y
   change D.localWallCrossing k (AffineMap.lineMap y x (1 - t)) (x - y) =
     (D.localWallCrossing k (AffineMap.lineMap x y t) (y - x))⁻¹
   rw [AffineMap.lineMap_apply_one_sub, show x - y = -(y - x) by abel, localWallCrossing_neg_right]
+
 /-- Subdividing an order-`k` admissible segment at `s ∈ (0, 1)` outside `D.orderSupport k` factors
 `orderSegmentProduct` multiplicatively. -/
 theorem orderSegmentProduct_subdivide (D : ScatteringDiagram J d hi H) {k : ℕ} {x y : V}
@@ -270,6 +286,7 @@ theorem orderSegmentProduct_subdivide (D : ScatteringDiagram J d hi H) {k : ℕ}
       D.localWallCrossing k (AffineMap.lineMap (AffineMap.lineMap x y s) y u)
         (y - AffineMap.lineMap x y s)
     rw [hr, hdr, D.localWallCrossing_smul_pos k _ h1s]
+
 /-- Order-`k` polygonal path product `θ^{(k)}_{γ, 𝔇} ∈ Exp(𝔤_{≤ k})`. -/
 noncomputable def orderPathProduct (D : ScatteringDiagram J d hi H) (k : ℕ) :
     ∀ γ : List V, D.IsOrderAdmissiblePath k γ → NilpotentBCHGroup (d.truncatedLie ℒ k)
@@ -278,20 +295,24 @@ noncomputable def orderPathProduct (D : ScatteringDiagram J d hi H) (k : ℕ) :
   | p :: q :: rest, hγ =>
       D.orderSegmentProduct k p q (isOrderAdmissiblePath_cons_cons.mp hγ).1 *
         D.orderPathProduct k (q :: rest) (isOrderAdmissiblePath_cons_cons.mp hγ).2
+
 /-- On a single-vertex path `[p]`, `orderPathProduct` is `1`. -/
 @[simp, grind =] theorem orderPathProduct_singleton (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p : V) (hp : D.IsOrderAdmissiblePath k [p]) : D.orderPathProduct k [p] hp = 1 := rfl
+
 /-- Recursive factorization of `orderPathProduct` on a path `p :: q :: rest`. -/
 @[simp, grind =] theorem orderPathProduct_cons_cons (D : ScatteringDiagram J d hi H) (k : ℕ)
     (p q : V) (rest : List V) (hγ : D.IsOrderAdmissiblePath k (p :: q :: rest)) :
     D.orderPathProduct k (p :: q :: rest) hγ =
       D.orderSegmentProduct k p q (isOrderAdmissiblePath_cons_cons.mp hγ).1 *
         D.orderPathProduct k (q :: rest) (isOrderAdmissiblePath_cons_cons.mp hγ).2 := rfl
+
 /-- On a single-edge path `[p, q]`, `orderPathProduct` agrees with `orderSegmentProduct`. -/
 theorem orderPathProduct_pair (D : ScatteringDiagram J d hi H) (k : ℕ) (p q : V)
     (hγ : D.IsOrderAdmissiblePath k [p, q]) :
     D.orderPathProduct k [p, q] hγ =
       D.orderSegmentProduct k p q (isOrderAdmissiblePath_cons_cons.mp hγ).1 := by simp
+
 /-- Multiplicativity of `orderPathProduct` under admissible path concatenation at `p`. -/
 theorem orderPathProduct_append (D : ScatteringDiagram J d hi H) (k : ℕ)
     {γ₁ γ₂ : List V} {p : V} (h₁ : D.IsOrderAdmissiblePath k (γ₁ ++ [p]))
@@ -314,6 +335,7 @@ theorem orderPathProduct_append (D : ScatteringDiagram J d hi H) (k : ℕ)
         D.orderPathProduct k (r :: (tail ++ [p])) h₁_tail * D.orderPathProduct k (p :: γ₂) h₂
         at ih_eq
       rw [ih_eq, mul_assoc]
+
 /-- Cutoff transition compatibility for `orderPathProduct` (`k ≤ l`). -/
 theorem map_truncationMap_orderPathProduct (D : ScatteringDiagram J d hi H) {k l : ℕ} (h : k ≤ l)
     (γ : List V) (hγ : D.IsOrderAdmissiblePath l γ) :
@@ -327,6 +349,7 @@ theorem map_truncationMap_orderPathProduct (D : ScatteringDiagram J d hi H) {k l
     | cons q tail =>
       rw [orderPathProduct_cons_cons, orderPathProduct_cons_cons, map_mul,
         D.map_truncationMap_orderSegmentProduct h, ih]
+
 /-- Reversing an order-`k` admissible polygonal path inverts `orderPathProduct`. -/
 theorem orderPathProduct_reverse (D : ScatteringDiagram J d hi H) (k : ℕ) (γ : List V)
     (hγ : D.IsOrderAdmissiblePath k γ) :
@@ -350,26 +373,31 @@ theorem orderPathProduct_reverse (D : ScatteringDiagram J d hi H) (k : ℕ) (γ 
         rw [← ih hrest]; congr 1; simp [List.reverse_cons]
       rw [heq, D.orderPathProduct_append k h₁ h₂, D.orderPathProduct_pair,
         D.orderSegmentProduct_symm hseg, ih_eq, orderPathProduct_cons_cons, mul_inv_rev]
+
 /-- Pronilpotent path-ordered product `θ_{γ, 𝔇} ∈ PronilpotentGroup d ℒ`. -/
 noncomputable def pathProduct (D : ScatteringDiagram J d hi H) (γ : List V)
     (hγ : D.IsAdmissiblePath γ) : PronilpotentGroup d ℒ :=
   ⟨fun k ↦ D.orderPathProduct k γ (hγ.orderAdmissible k),
     (mem_completedGroup_iff (pronilpotentGroupTower d ℒ) _).mpr fun k l h ↦
       D.map_truncationMap_orderPathProduct (k := k) (l := l) h γ (hγ.orderAdmissible l)⟩
+
 /-- Definitional expansion of `ScatteringDiagram.pathProduct`. -/
 theorem pathProduct_def (D : ScatteringDiagram J d hi H) (γ : List V)
     (hγ : D.IsAdmissiblePath γ) :
     (D.pathProduct γ hγ).val = fun m ↦ D.orderPathProduct m γ (hγ.orderAdmissible m) := rfl
+
 /-- Level-`k` projection of `D.pathProduct γ hγ` equals `D.orderPathProduct k γ`. -/
 @[grind =] theorem projection_pathProduct (D : ScatteringDiagram J d hi H) (k : ℕ)
     (γ : List V) (hγ : D.IsAdmissiblePath γ) :
     CompletedGroup.projection k (D.pathProduct γ hγ) =
       D.orderPathProduct k γ (hγ.orderAdmissible k) :=
   CompletedGroup.projection_apply k (D.pathProduct γ hγ)
+
 /-- On a single-vertex admissible path `[p]`, `pathProduct` is `1`. -/
 @[simp, grind =] theorem pathProduct_singleton (D : ScatteringDiagram J d hi H) (p : V)
     (hp : D.IsAdmissiblePath [p]) : D.pathProduct [p] hp = 1 :=
   Subtype.ext (funext fun k ↦ D.orderPathProduct_singleton k p (hp.orderAdmissible k))
+
 /-- Reversing any `𝔇`-admissible polygonal path inverts `pathProduct` in `PronilpotentGroup d ℒ`. -/
 theorem pathProduct_reverse (D : ScatteringDiagram J d hi H) (γ : List V)
     (hγ : D.IsAdmissiblePath γ) :
@@ -383,12 +411,15 @@ end ScatteringDiagram
 
 section PlanarPathWitness
 private def planarPathIntCast : ℤ × ℤ →+ ℝ × ℝ := (Int.castAddHom ℝ).prodMap (Int.castAddHom ℝ)
+
 private lemma isIntegralLattice_planarPathIntCast : Toric.IsIntegralLattice planarPathIntCast :=
   let h1 := Toric.isIntegralLattice_of_basis (.singleton Unit ℤ) (.singleton Unit ℝ) (by simp)
   h1.prod h1
+
 private lemma realCharacter_planarPathFstNormal :
     isIntegralLattice_planarPathIntCast.realCharacter rankTwoFstNormal = LinearMap.snd ℝ ℝ ℝ :=
   (isIntegralLattice_planarPathIntCast.eq_realCharacter fun _ ↦ by simp [planarPathIntCast]).symm
+
 /-- Domain-authentic planar witness (`ℝ × ℝ`, `ℤ × ℤ`, `TropicalVertexLie ℚ`) exhibiting both an
 admissible crossing path with non-identity `pathProduct` and trivial `pathProduct` on a singleton
 path off the wall. -/

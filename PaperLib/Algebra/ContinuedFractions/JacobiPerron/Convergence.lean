@@ -54,19 +54,24 @@ namespace JacobiPerron
 private lemma map_mul_real {n : ℕ} (A C : Matrix (Fin n) (Fin n) ℤ) :
     (A * C).map (Int.cast : ℤ → ℝ) = A.map Int.cast * C.map Int.cast :=
   Matrix.map_mul (f := Int.castRingHom ℝ)
+
 private lemma map_one_real {n : ℕ} : (1 : Matrix (Fin n) (Fin n) ℤ).map (Int.cast : ℤ → ℝ) = 1 :=
   Matrix.map_one _ Int.cast_zero Int.cast_one
+
 private lemma partialMatrix_map_real {m : ℕ} (b : Fin (m + 1) → ℤ) :
     (partialMatrix b).map (Int.cast : ℤ → ℝ) = partialMatrix (fun i ↦ (b i : ℝ)) :=
   partialMatrix_map (Int.castRingHom ℝ) b
+
 private lemma cumulMatrix_map_mul_inv {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (k : ℕ) :
     ((cumulMatrix B k).map (Int.cast : ℤ → ℝ)) *
       (((cumulMatrixGL B k)⁻¹).1.map (Int.cast : ℤ → ℝ)) = 1 := by
   rw [← map_mul_real, ← cumulMatrixGL_val, Units.mul_inv, map_one_real]
+
 private lemma inv_map_mul_cumulMatrix_map {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (k : ℕ) :
     (((cumulMatrixGL B k)⁻¹).1.map (Int.cast : ℤ → ℝ)) *
       ((cumulMatrix B k).map (Int.cast : ℤ → ℝ)) = 1 := by
   rw [← map_mul_real, ← cumulMatrixGL_val, Units.inv_mul, map_one_real]
+
 private lemma dualConeInter_inv_step {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (w : Fin (m + 2) → ℝ)
     (k : ℕ) : (((cumulMatrixGL B k)⁻¹).1.map (Int.cast : ℤ → ℝ)).mulVec w =
       ((partialMatrix (B k)).map (Int.cast : ℤ → ℝ)).mulVec
@@ -74,10 +79,12 @@ private lemma dualConeInter_inv_step {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ)
   rw [Matrix.mulVec_mulVec, ← map_mul_real]; congr 2; rw [← partialMatrixGL_val]
   exact (by rw [← Units.val_mul, cumulMatrixGL_succ, mul_inv_rev, mul_inv_cancel_left] :
     (partialMatrixGL (B k)).1 * ((cumulMatrixGL B (k + 1))⁻¹).1 = ((cumulMatrixGL B k)⁻¹).1).symm
+
 private lemma continuous_mulVec_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     Continuous (fun w : Fin n → ℝ ↦ M.mulVec w i) := by
   simp only [Matrix.mulVec, dotProduct]
   exact continuous_finsetSum _ fun j _ ↦ continuous_const.mul (continuous_apply j)
+
 private lemma one_le_cumulMatrix_zero_row {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ}
     (hB : ∀ k i, 0 ≤ B k i) (hlast : ∀ k, 1 ≤ B k (Fin.last m)) {k : ℕ} (hk : m + 2 ≤ k)
     (j : Fin (m + 2)) : 1 ≤ cumulMatrix B k 0 j := by
@@ -86,22 +93,29 @@ private lemma one_le_cumulMatrix_zero_row {m : ℕ} {B : ℕ → Fin (m + 1) →
       cumulMatrix_col_eq_add_zero B (k + j.val - (m + 1)) 0 (Fin.last (m + 1)), Fin.val_last]
     congr 1; omega]
   exact one_le_cumulMatrix_zero_last hB (fun t _ ↦ hlast t) (by omega)
+
 private noncomputable def winMax (w : ℕ) (r : ℕ → ℝ) (k : ℕ) : ℝ :=
   (Finset.univ : Finset (Fin (w + 1))).sup' Finset.univ_nonempty fun j ↦ r (k + j.val)
+
 private noncomputable def winMin (w : ℕ) (r : ℕ → ℝ) (k : ℕ) : ℝ :=
   (Finset.univ : Finset (Fin (w + 1))).inf' Finset.univ_nonempty fun j ↦ r (k + j.val)
+
 private lemma winMax_ge (w : ℕ) (r : ℕ → ℝ) (k : ℕ) (j : Fin (w + 1)) :
     r (k + j.val) ≤ winMax w r k := Finset.le_sup' (fun j : Fin (w + 1) ↦ r (k + j.val)) (by simp)
+
 private lemma winMin_le (w : ℕ) (r : ℕ → ℝ) (k : ℕ) (j : Fin (w + 1)) :
     winMin w r k ≤ r (k + j.val) := Finset.inf'_le (fun j : Fin (w + 1) ↦ r (k + j.val)) (by simp)
+
 private lemma winMax_antitone {w : ℕ} {r : ℕ → ℝ} (h : ∀ k, r (k + (w + 1)) ≤ winMax w r k) :
     Antitone (winMax w r) := antitone_nat_of_succ_le fun k ↦ Finset.sup'_le _ _ fun j _ ↦
   Fin.lastCases (by simpa [Nat.add_assoc, Nat.add_comm 1 w] using h k)
     (fun j' ↦ by simpa [Nat.add_assoc, Nat.add_comm 1] using winMax_ge w r k j'.succ) j
+
 private lemma winMin_monotone {w : ℕ} {r : ℕ → ℝ} (h : ∀ k, winMin w r k ≤ r (k + (w + 1))) :
     Monotone (winMin w r) := monotone_nat_of_le_succ fun k ↦ Finset.le_inf' _ _ fun j _ ↦
   Fin.lastCases (by simpa [Nat.add_assoc, Nat.add_comm 1 w] using h k)
     (fun j' ↦ by simpa [Nat.add_assoc, Nat.add_comm 1] using winMin_le w r k j'.succ) j
+
 private lemma exists_tendsto_of_winOsc {w step : ℕ} {r : ℕ → ℝ} {ρ : ℝ} (hstep : 0 < step)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hL : Monotone (winMin w r)) (hM : Antitone (winMax w r))
     (hc : ∀ n, winMax w r ((n + 1) * step) - winMin w r ((n + 1) * step) ≤
@@ -128,6 +142,7 @@ private lemma exists_tendsto_of_winOsc {w step : ℕ} {r : ℕ → ℝ} {ρ : �
   exact ⟨⨆ k, L k,
     tendsto_of_tendsto_of_tendsto_of_le_of_le hL_lim (by simpa [ω] using hL_lim.add hω) hLr hrM,
     fun k ↦ ge_of_tendsto hL_lim (Filter.eventually_atTop.mpr ⟨k, fun _ hn ↦ hL hn⟩)⟩
+
 private lemma not_ray_of_linearIndependent {n : ℕ} {S : Set (Fin n → ℝ)} {U V : Fin n → ℝ}
     (hU : U ∈ S) (hV : V ∈ S) (hlin : LinearIndependent ℝ ![U, V]) :
     ¬ ∃ v : Fin n → ℝ, S = {w : Fin n → ℝ | ∃ c : ℝ, 0 ≤ c ∧ w = c • v} := by
@@ -147,14 +162,17 @@ noncomputable def convergentRatio {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (k
     (i : Fin (m + 1)) : ℝ :=
   ((cumulMatrix B k i.succ (Fin.last (m + 1)) : ℤ) : ℝ) /
     ((cumulMatrix B k 0 (Fin.last (m + 1)) : ℤ) : ℝ)
+
 theorem convergentRatio_def {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (k : ℕ) (i : Fin (m + 1)) :
     convergentRatio B k i = ((cumulMatrix B k i.succ (Fin.last (m + 1)) : ℤ) : ℝ) /
       ((cumulMatrix B k 0 (Fin.last (m + 1)) : ℤ) : ℝ) := by rfl
+
 theorem convergentRatio_eq_col_zero {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (k : ℕ) (i : Fin (m + 1)) :
     convergentRatio B k i = ((cumulMatrix B (k + (m + 1)) i.succ 0 : ℤ) : ℝ) /
       ((cumulMatrix B (k + (m + 1)) 0 0 : ℤ) : ℝ) := by
   rw [convergentRatio_def, cumulMatrix_col_eq_add_zero B k i.succ (Fin.last (m + 1)),
     cumulMatrix_col_eq_add_zero B k 0 (Fin.last (m + 1)), Fin.val_last]
+
 theorem convergentRatio_nonneg {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ} (hB : ∀ k j, 0 ≤ B k j) (k : ℕ)
     (i : Fin (m + 1)) : 0 ≤ convergentRatio B k i :=
   div_nonneg (Int.cast_nonneg (cumulMatrix_nonneg hB k i.succ (Fin.last (m + 1))))
@@ -165,15 +183,18 @@ theorem convergentRatio_nonneg {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ} (hB :
 def IsJacobiPerronConvergentTo {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) (θ : Fin (m + 1) → ℝ) : Prop :=
   (∀ᶠ k in Filter.atTop, 0 < cumulMatrix B k 0 (Fin.last (m + 1))) ∧
     ∀ i : Fin (m + 1), Filter.Tendsto (fun k ↦ convergentRatio B k i) Filter.atTop (nhds (θ i))
+
 theorem isJacobiPerronConvergentTo_iff {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ}
     {θ : Fin (m + 1) → ℝ} : IsJacobiPerronConvergentTo B θ ↔
       (∀ᶠ k in Filter.atTop, 0 < cumulMatrix B k 0 (Fin.last (m + 1))) ∧
         ∀ i : Fin (m + 1),
           Filter.Tendsto (fun k ↦ convergentRatio B k i) Filter.atTop (nhds (θ i)) := Iff.rfl
+
 theorem IsJacobiPerronConvergentTo.unique {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ}
     {θ₁ θ₂ : Fin (m + 1) → ℝ} (h₁ : IsJacobiPerronConvergentTo B θ₁)
     (h₂ : IsJacobiPerronConvergentTo B θ₂) : θ₁ = θ₂ :=
   funext fun i ↦ tendsto_nhds_unique (h₁.2 i) (h₂.2 i)
+
 theorem IsJacobiPerronConvergentTo.eventually_col_pos {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ}
     {θ : Fin (m + 1) → ℝ} (h : IsJacobiPerronConvergentTo B θ) (j : Fin (m + 2)) :
     ∀ᶠ k in Filter.atTop, 0 < cumulMatrix B k 0 j := by
@@ -184,6 +205,7 @@ theorem IsJacobiPerronConvergentTo.eventually_col_pos {m : ℕ} {B : ℕ → Fin
       cumulMatrix_col_eq_add_zero B (k + j.val - (m + 1)) 0 (Fin.last (m + 1)), Fin.val_last]
     congr 1; omega]
   exact hN _ (by omega)
+
 theorem IsJacobiPerronConvergentTo.tendsto_col {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ}
     {θ : Fin (m + 1) → ℝ} (h : IsJacobiPerronConvergentTo B θ) (i : Fin (m + 1))
     (j : Fin (m + 2)) : Filter.Tendsto
@@ -199,8 +221,10 @@ theorem IsJacobiPerronConvergentTo.tendsto_col {m : ℕ} {B : ℕ → Fin (m + 1
 /-- A Jacobi–Perron digit sequence `B` is convergent if it converges to some `θ`. -/
 def IsJacobiPerronConvergent {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) : Prop :=
   ∃ θ : Fin (m + 1) → ℝ, IsJacobiPerronConvergentTo B θ
+
 theorem isJacobiPerronConvergent_iff {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ} :
     IsJacobiPerronConvergent B ↔ ∃ θ : Fin (m + 1) → ℝ, IsJacobiPerronConvergentTo B θ := Iff.rfl
+
 private lemma partialMatrix_zero_pow_dim {R : Type*} [Semiring R] (m : ℕ) :
     (partialMatrix (0 : Fin (m + 1) → R)) ^ (m + 2) = 1 := by
   ext i j; rw [← cumulMatrix_const, cumulMatrix_col_eq_add_zero,
@@ -208,6 +232,7 @@ private lemma partialMatrix_zero_pow_dim {R : Type*} [Semiring R] (m : ℕ) :
   simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero, add_zero]
   rw [← Nat.zero_add j.val, ← cumulMatrix_col_eq_add_zero (fun _ ↦ (0 : Fin (m + 1) → R)) 0 i j,
     cumulMatrix_zero]
+
 /-- The zero digit sequence diverges in every dimension `m + 2`. -/
 theorem not_isJacobiPerronConvergent_zero (m : ℕ) :
     ¬ IsJacobiPerronConvergent (0 : ℕ → Fin (m + 1) → ℤ) := by
@@ -525,11 +550,14 @@ section PerronBoundedRatio
 def IsPerronBoundedRatio {m : ℕ} (B : ℕ → Fin (m + 1) → ℤ) : Prop :=
   (∀ k i, 0 ≤ B k i) ∧ (∀ k, 1 ≤ B k (Fin.last m)) ∧
     ∃ C : ℝ, ∀ k i, (B k i : ℝ) ≤ C * (B k (Fin.last m) : ℝ)
+
 theorem isPerronBoundedRatio_iff {m : ℕ} {B : ℕ → Fin (m + 1) → ℤ} :
     IsPerronBoundedRatio B ↔ (∀ k i, 0 ≤ B k i) ∧ (∀ k, 1 ≤ B k (Fin.last m)) ∧
       ∃ C : ℝ, ∀ k i, (B k i : ℝ) ≤ C * (B k (Fin.last m) : ℝ) := Iff.rfl
+
 theorem exists_isPerronBoundedRatio (m : ℕ) : ∃ B : ℕ → Fin (m + 1) → ℤ, IsPerronBoundedRatio B :=
   ⟨fun _ _ ↦ 1, fun _ _ ↦ zero_le_one, fun _ ↦ le_rfl, 1, fun _ _ ↦ by norm_num⟩
+
 theorem exists_not_isPerronBoundedRatio (m : ℕ) :
     ∃ B : ℕ → Fin (m + 1) → ℤ, ¬ IsPerronBoundedRatio B := ⟨0, fun h ↦ by simpa using h.2.1 0⟩
 
@@ -938,11 +966,15 @@ section EffrosShen
 
 /-- The `3 × 3` Effros–Shen digit sequence `B_k = (β_k, 0)`. -/
 def effrosShenDigits (β : ℕ → ℤ) (k : ℕ) : Fin 2 → ℤ := ![β k, 0]
+
 theorem effrosShenDigits_def (β : ℕ → ℤ) (k : ℕ) : effrosShenDigits β k = ![β k, 0] := by rfl
+
 @[simp, grind =] theorem effrosShenDigits_zero (β : ℕ → ℤ) (k : ℕ) :
     effrosShenDigits β k 0 = β k := by rfl
+
 @[simp, grind =] theorem effrosShenDigits_one (β : ℕ → ℤ) (k : ℕ) :
     effrosShenDigits β k 1 = 0 := by rfl
+
 theorem effrosShenDigits_nonneg {β : ℕ → ℤ} (hβ : ∀ k, 0 ≤ β k) (k : ℕ) (i : Fin 2) :
     0 ≤ effrosShenDigits β k i := by fin_cases i <;> simp [hβ k]
 
@@ -962,34 +994,43 @@ theorem not_exists_jpDigits_eq_effrosShenDigits {β : ℕ → ℤ} (hβ1 : 1 ≤
 
 private noncomputable def esCol (β : ℕ → ℤ) (n : ℕ) (i : Fin 3) : ℝ :=
   ((cumulMatrix (effrosShenDigits β) n i 0 : ℤ) : ℝ)
+
 private noncomputable def esSum (β : ℕ → ℤ) (n : ℕ) : ℝ := ∑ i : Fin 3, esCol β n i
+
 private noncomputable def esNorm (β : ℕ → ℤ) (n : ℕ) (i : Fin 3) : ℝ := esCol β n i / esSum β n
+
 private lemma esCol_rec (β : ℕ → ℤ) (k : ℕ) (i : Fin 3) :
     esCol β (k + 3) i = esCol β k i + (β k : ℝ) * esCol β (k + 1) i := by
   have h := cumulMatrix_bernstein_recurrence (effrosShenDigits β) k i; rw [Fin.sum_univ_two] at h
   dsimp only [esCol]; rw [show cumulMatrix (effrosShenDigits β) (k + 3) i 0 =
     cumulMatrix (effrosShenDigits β) k i 0 + cumulMatrix (effrosShenDigits β) (k + 1) i 0 * β k by
     simpa [effrosShenDigits_zero, effrosShenDigits_one] using h]; push_cast; ring
+
 private lemma esCol_init (β : ℕ → ℤ) (i j : Fin 3) :
     esCol β j.val i = (((1 : Matrix (Fin 3) (Fin 3) ℤ) i j : ℤ) : ℝ) := by
   dsimp only [esCol]; rw [← cumulMatrix_zero (effrosShenDigits β),
     cumulMatrix_col_eq_add_zero (effrosShenDigits β) 0 i j, zero_add]
+
 private lemma esSum_init (β : ℕ → ℤ) : esSum β 0 = 1 ∧ esSum β 1 = 1 ∧ esSum β 2 = 1 :=
   let h (j : Fin 3) : esSum β j.val = 1 := by
     simp_rw [esSum, esCol_init]; fin_cases j <;> simp [Matrix.one_apply]
   ⟨h 0, h 1, h 2⟩
+
 private lemma esSum_rec (β : ℕ → ℤ) (k : ℕ) :
     esSum β (k + 3) = esSum β k + (β k : ℝ) * esSum β (k + 1) := by
   simp only [esSum, esCol_rec, Finset.sum_add_distrib, ← Finset.mul_sum]
+
 private lemma esSum_ge_one {β : ℕ → ℤ} (hβ : ∀ k, 1 ≤ β k) (k : ℕ) : 1 ≤ esSum β k := by
   induction k using Nat.strong_induction_on with | ind k ih => match k with
     | 0 => rw [(esSum_init β).1] | 1 => rw [(esSum_init β).2.1] | 2 => rw [(esSum_init β).2.2]
     | k + 3 => rw [esSum_rec]; have : (1 : ℝ) ≤ (β k : ℝ) := by exact_mod_cast hβ k
                nlinarith [ih k (by omega), ih (k + 1) (by omega)]
+
 private lemma esNorm_sum {β : ℕ → ℤ} (hβ : ∀ k, 1 ≤ β k) (n : ℕ) :
     ∑ i : Fin 3, esNorm β n i = 1 := by
   simp only [esNorm, div_eq_mul_inv, ← Finset.sum_mul]
   exact mul_inv_cancel₀ (zero_lt_one.trans_le (esSum_ge_one hβ n)).ne'
+
 private lemma esNorm_step {β : ℕ → ℤ} (hβ : ∀ k, 1 ≤ β k) (k : ℕ) (i : Fin 3) :
     esNorm β (k + 3) i - esNorm β (k + 1) i =
         (esSum β k / esSum β (k + 3)) * (esNorm β k i - esNorm β (k + 1) i) ∧
@@ -1145,8 +1186,10 @@ theorem exists_distinct_dimensionStates_effrosShen_of_monotone {β : ℕ → ℤ
 
 /-- Concrete monotone Effros–Shen divergent sequence `β_k = 4 ^ (k + 1)` with `∑ 1 / β_k < 1`. -/
 def effrosShenDivergentBeta (k : ℕ) : ℤ := (4 : ℤ) ^ (k + 1)
+
 theorem one_le_effrosShenDivergentBeta (k : ℕ) : 1 ≤ effrosShenDivergentBeta k :=
   one_le_pow₀ (by norm_num)
+
 private lemma effrosShenDivergentBeta_props : Monotone effrosShenDivergentBeta ∧
     Summable (fun k ↦ (1 : ℝ) / (effrosShenDivergentBeta k : ℝ)) ∧
     (∑' k, (1 : ℝ) / (effrosShenDivergentBeta k : ℝ)) < 1 := by
@@ -1158,12 +1201,15 @@ private lemma effrosShenDivergentBeta_props : Monotone effrosShenDivergentBeta �
     by simp_rw [heq]; exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _,
     by simp_rw [heq]; rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
        norm_num⟩
+
 theorem tsum_inv_effrosShenDivergentBeta_lt_one :
     (∑' k, (1 : ℝ) / (effrosShenDivergentBeta k : ℝ)) < 1 := effrosShenDivergentBeta_props.2.2
+
 theorem not_isJacobiPerronConvergent_effrosShenDivergentBeta :
     ¬ IsJacobiPerronConvergent (effrosShenDigits effrosShenDivergentBeta) :=
   not_isJacobiPerronConvergent_effrosShen_of_monotone one_le_effrosShenDivergentBeta
     effrosShenDivergentBeta_props.1 effrosShenDivergentBeta_props.2.1
+
 theorem exists_distinct_dimensionStates_effrosShenDivergentBeta {u₀ : Fin 3 → ℤ}
     (hu₀ : ∀ i, 1 ≤ u₀ i) : ∃ s₁ s₂ : Order.DimensionState (Order.WithCone.toCone
       (Order.unimodularUnionCone (fun k ↦ partialMatrixTransposeGL (effrosShenDigits
@@ -1178,6 +1224,7 @@ theorem exists_distinct_dimensionStates_effrosShenDivergentBeta {u₀ : Fin 3 �
 def effrosShenCounterexamplePeak : ℕ → ℕ
   | 0 => 4 ^ 10
   | n + 1 => 4 ^ (10 * (n + 1) + 10) * (effrosShenCounterexamplePeak n + 1) ^ (5 * (n + 1) + 2)
+
 /-- Non-monotone sequence `β` with `1 ≤ β k` and `∑' k, 1 / (β k : ℝ) < 1` whose `3 × 3`
 Effros–Shen JPCF converges and admits a unique normalized dimension state. -/
 def effrosShenCounterexampleBeta (k : ℕ) : ℤ :=
@@ -1189,33 +1236,41 @@ private lemma pow_ten_le_peak (n : ℕ) : 4 ^ (10 * n + 10) ≤ effrosShenCounte
   | succ n =>
     simp only [effrosShenCounterexamplePeak]
     exact Nat.le_mul_of_pos_right _ (Nat.pow_pos (Nat.succ_pos _))
+
 private lemma base_le_peak (n : ℕ) : 4 ^ (5 * n + 2) ≤ effrosShenCounterexamplePeak n :=
   (Nat.pow_le_pow_right (by omega) (by omega : 5 * n + 2 ≤ 10 * n + 10)).trans (pow_ten_le_peak n)
+
 private lemma monotone_peak : Monotone effrosShenCounterexamplePeak :=
   monotone_nat_of_le_succ fun n ↦ (one_mul _).symm.trans_le (Nat.mul_le_mul
     (Nat.pow_pos (by omega)) ((Nat.le_succ _).trans (Nat.le_self_pow (by omega) _)))
+
 private lemma base_le_counterexampleBeta (k : ℕ) :
     (4 : ℤ) ^ (k + 2) ≤ effrosShenCounterexampleBeta k := by
   dsimp only [effrosShenCounterexampleBeta]; split_ifs with h
   · exact_mod_cast (show 5 * (k / 5) + 2 = k + 2 by omega) ▸ base_le_peak (k / 5)
   · exact le_rfl
+
 theorem one_le_effrosShenCounterexampleBeta (k : ℕ) : 1 ≤ effrosShenCounterexampleBeta k :=
   (one_le_pow₀ (by norm_num : (1 : ℤ) ≤ 4)).trans (base_le_counterexampleBeta k)
+
 theorem not_monotone_effrosShenCounterexampleBeta : ¬ Monotone effrosShenCounterexampleBeta := by
   intro hm; have h01 := hm (Nat.zero_le 1)
   norm_num [effrosShenCounterexampleBeta, effrosShenCounterexamplePeak] at h01
+
 private lemma inv_counterexampleBeta_le_geom (k : ℕ) :
     (1 : ℝ) / (effrosShenCounterexampleBeta k : ℝ) ≤ (1 / 16 : ℝ) * (1 / 4 : ℝ) ^ k := by
   have hle : (4 : ℝ) ^ (k + 2) ≤ (effrosShenCounterexampleBeta k : ℝ) := by
     exact_mod_cast base_le_counterexampleBeta k
   exact (one_div_le_one_div_of_le (by positivity) hle).trans_eq (by
     rw [pow_add, one_div_pow]; ring)
+
 theorem summable_inv_effrosShenCounterexampleBeta :
     Summable (fun k ↦ (1 : ℝ) / (effrosShenCounterexampleBeta k : ℝ)) :=
   Summable.of_nonneg_of_le (fun k ↦ div_nonneg zero_le_one
       (Int.cast_nonneg (zero_le_one.trans (one_le_effrosShenCounterexampleBeta k))))
     inv_counterexampleBeta_le_geom
     ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left (1 / 16))
+
 theorem tsum_inv_effrosShenCounterexampleBeta_lt_one :
     (∑' k, (1 : ℝ) / (effrosShenCounterexampleBeta k : ℝ)) < 1 :=
   (summable_inv_effrosShenCounterexampleBeta.tsum_le_tsum inv_counterexampleBeta_le_geom

@@ -75,11 +75,16 @@ lemma omegaSix_def : omegaSix = (1 + Complex.I * Real.sqrt 3) / 2 := rfl
 lemma omegaThree_def : omegaThree = (-1 + Complex.I * Real.sqrt 3) / 2 := rfl
 
 @[simp] theorem omegaSix_re : omegaSix.re = 1 / 2 := by simp [omegaSix_def]
+
 @[simp] theorem omegaSix_im : omegaSix.im = Real.sqrt 3 / 2 := by simp [omegaSix_def]
+
 @[simp] theorem omegaThree_re : omegaThree.re = -(1 / 2) := by simp [omegaThree_def]; ring
+
 @[simp] theorem omegaThree_im : omegaThree.im = Real.sqrt 3 / 2 := by simp [omegaThree_def]
+
 @[simp] theorem star_omegaSix : star omegaSix = (1 - Complex.I * Real.sqrt 3) / 2 := by
   apply Complex.ext <;> simp [neg_div]
+
 @[simp] theorem star_omegaThree : star omegaThree = (-1 - Complex.I * Real.sqrt 3) / 2 := by
   apply Complex.ext <;> simp [neg_div]
 
@@ -182,10 +187,14 @@ theorem isEisensteinInteger_iff_mem_range_toComplex {z : ℂ} :
       rw [omegaThree_eq_omegaComplex, ← PaperLib.EisensteinInt.toComplex_mk, ← hw]⟩
 
 @[simp] theorem isEisensteinInteger_zero : IsEisensteinInteger 0 := ⟨0, 0, by simp⟩
+
 @[simp] theorem isEisensteinInteger_one : IsEisensteinInteger 1 := ⟨1, 0, by simp⟩
+
 @[simp] theorem isEisensteinInteger_intCast (k : ℤ) : IsEisensteinInteger (k : ℂ) :=
   ⟨k, 0, by simp⟩
+
 @[simp] theorem isEisensteinInteger_omegaThree : IsEisensteinInteger omegaThree := ⟨0, 1, by simp⟩
+
 @[simp] theorem isEisensteinInteger_omegaSix : IsEisensteinInteger omegaSix :=
   ⟨1, 1, by apply Complex.ext <;> simp; ring⟩
 

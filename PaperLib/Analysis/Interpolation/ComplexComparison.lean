@@ -51,6 +51,7 @@ namespace ComplexMethodSpace
 theorem norm_ofInter_le_jFunctional {θ : ℝ} (hθ : θ ∈ Icc 0 1) {t : ℝ} (ht : 0 < t)
     (x : C.inter) : ‖ofInter θ x‖ ≤ t ^ (-θ) * C.jFunctional t x := by
   rw [jFunctional_def]; exact norm_ofInter_le_rpow_neg_mul_max hθ ht x
+
 /-- For `θ ∈ [0, 1]`, Calderón's complex interpolation space `[X₀, X₁]_θ` belongs to `𝒞_J(θ)`. -/
 theorem isClassCJ {θ : ℝ} (hθ : θ ∈ Icc 0 1) :
     C.IsClassCJ θ (toSum : C.ComplexMethodSpace θ →L[ℂ] C.SumSpace) :=
@@ -63,22 +64,27 @@ variable [CompleteSpace X₀] [CompleteSpace X₁]
 def ofKMethodSpaceOne {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     C.KMethodSpace θ 1 →L[ℂ] C.ComplexMethodSpace θ :=
   ((isClassCJ_iff_exists_ofKMethodSpaceOne hθ).1 (isClassCJ (Ioo_subset_Icc_self hθ))).2.choose
+
 @[simp, grind =] theorem toSum_ofKMethodSpaceOne {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     (u : C.KMethodSpace θ 1) : toSum (ofKMethodSpaceOne hθ u) = KMethodSpace.toSum u :=
   ((isClassCJ_iff_exists_ofKMethodSpaceOne hθ).1
     (isClassCJ (Ioo_subset_Icc_self hθ))).2.choose_spec u
+
 /-- Injectivity of `(X₀, X₁)_{θ, 1} →L[ℂ] [X₀, X₁]_θ`. -/
 theorem ofKMethodSpaceOne_injective {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     Function.Injective (ofKMethodSpaceOne (C := C) hθ) := fun _ _ h ↦
   KMethodSpace.toSumₗ_injective (by simpa using congrArg toSum h)
+
 @[simp, grind =] theorem ofKMethodSpaceOne_ofInter {θ : ℝ} (hθ : θ ∈ Ioo 0 1) (x : C.inter) :
     ofKMethodSpaceOne hθ (KMethodSpace.ofInter θ 1 hθ x) = ofInter θ x :=
   ext (by simp [toSum_ofInter (Ioo_subset_Icc_self hθ)])
+
 /-- For Banach spaces `X₀, X₁` and `θ ∈ (0, 1)`, `[X₀, X₁]_θ` belongs to `𝒞_K(θ)`. -/
 theorem isClassCK {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     C.IsClassCK θ (toSum : C.ComplexMethodSpace θ →L[ℂ] C.SumSpace) :=
   isClassCK_iff_exists_toKMethodSpaceTop.2
     ⟨toSum_injective, toKMethodSpaceTop hθ, fun u ↦ by simp⟩
+
 /-- For Banach spaces `X₀, X₁` and `θ ∈ (0, 1)`, `[X₀, X₁]_θ` belongs to `𝒞(θ)`. -/
 theorem isClassC {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     C.IsClassC θ (toSum : C.ComplexMethodSpace θ →L[ℂ] C.SumSpace) :=
@@ -99,12 +105,15 @@ def complexMethodCouple (θ₀ θ₁ : ℝ) :
     CompatibleCouple ℂ (C.ComplexMethodSpace θ₀) (C.ComplexMethodSpace θ₁) C.SumSpace :=
   ⟨ComplexMethodSpace.toSum, ComplexMethodSpace.toSum, ComplexMethodSpace.toSum_injective,
     ComplexMethodSpace.toSum_injective⟩
+
 /-- Definitional unfolding of `complexMethodCouple`. -/
 theorem complexMethodCouple_def (θ₀ θ₁ : ℝ) :
     C.complexMethodCouple θ₀ θ₁ = ⟨ComplexMethodSpace.toSum, ComplexMethodSpace.toSum,
       ComplexMethodSpace.toSum_injective, ComplexMethodSpace.toSum_injective⟩ := (rfl)
+
 @[simp, grind =] theorem complexMethodCouple_embed₀ (θ₀ θ₁ : ℝ) :
     (C.complexMethodCouple θ₀ θ₁).embed₀ = ComplexMethodSpace.toSum := (rfl)
+
 @[simp, grind =] theorem complexMethodCouple_embed₁ (θ₀ θ₁ : ℝ) :
     (C.complexMethodCouple θ₀ θ₁).embed₁ = ComplexMethodSpace.toSum := (rfl)
 
@@ -120,6 +129,7 @@ def complexMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1) (hθ₁ : θ₁ ∈
     (Ioo_subset_Icc_self hθ₀) (Ioo_subset_Icc_self hθ₁) hθne hη
     ((C.complexMethodCouple_embed₀ θ₀ θ₁).symm ▸ ComplexMethodSpace.isClassC hθ₀)
     ((C.complexMethodCouple_embed₁ θ₀ θ₁).symm ▸ ComplexMethodSpace.isClassC hθ₁)
+
 @[simp, grind =] theorem toSumₗ_complexMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1)
     (hθ₁ : θ₁ ∈ Ioo 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1) (q : ℝ≥0∞) [Fact (1 ≤ q)]
     (w : (C.complexMethodCouple θ₀ θ₁).KMethodSpace η q) :
@@ -127,6 +137,7 @@ def complexMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1) (hθ₁ : θ₁ ∈
       (C.complexMethodCouple θ₀ θ₁).sumSpaceEmbed (KMethodSpace.toSumₗ w) :=
   toSumₗ_reiterateEquivOfClassC C (C.complexMethodCouple θ₀ θ₁)
     (Ioo_subset_Icc_self hθ₀) (Ioo_subset_Icc_self hθ₁) hθne hη _ _ w
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_complexMethodReiterateEquiv_symm (hθ₀ : θ₀ ∈ Ioo 0 1)
     (hθ₁ : θ₁ ∈ Ioo 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1) (q : ℝ≥0∞) [Fact (1 ≤ q)]
     (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) : (C.complexMethodCouple θ₀ θ₁).sumSpaceEmbed
@@ -141,11 +152,13 @@ end ComplexScale
 
 section WeightedStrictness
 private abbrev WCouple := weightedLp ℂ ℂ 2 2 0 1
+
 private theorem weightedLp_embed₁_norm_apply (x : lp (fun _ : ℕ ↦ ℂ) 2) (j : ℕ) :
     ‖WCouple.embed₁ x j‖ = ((2 : ℝ) ^ ((1 : ℝ) * j))⁻¹ * ‖x j‖ := by
   have heq : WCouple.embed₁ x j = (((2 : ℝ) ^ ((1 : ℝ) * j) : ℝ) : ℂ)⁻¹ • x j :=
     weightedLp_embed₁_apply x j
   rw [heq, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+
 private theorem diffContOnCl_finset_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {s : Set ℂ} (I : Finset ℕ) {f : ℕ → ℂ → E} (hf : ∀ j ∈ I, DiffContOnCl ℂ (f j) s) :
     DiffContOnCl ℂ (fun z ↦ ∑ j ∈ I, f j z) s := by
@@ -154,6 +167,7 @@ private theorem diffContOnCl_finset_sum {E : Type*} [NormedAddCommGroup E] [Norm
   | empty => simpa using diffContOnCl_const (c := (0 : E))
   | insert a I ha ih => simpa only [Pi.add_def, Finset.sum_insert ha] using
       (hf a (Finset.mem_insert_self a I)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
 private theorem norm_sumSpaceEmbed_weightedLp_apply_le (u : WCouple.SumSpace) (j : ℕ) :
     ‖WCouple.sumSpaceEmbed u j‖ ≤ ‖u‖ := by
   refine WCouple.le_norm_sumSpace_iff.2 fun x₀ x₁ hx ↦ ?_
@@ -165,6 +179,7 @@ private theorem norm_sumSpaceEmbed_weightedLp_apply_le (u : WCouple.SumSpace) (j
   rw [weightedLp_embed₁_norm_apply]; exact (mul_le_of_le_one_left (norm_nonneg _)
     (inv_le_one_of_one_le₀ (Real.one_le_rpow one_le_two (by positivity)))).trans
     (lp.norm_apply_le_norm (by norm_num) x₁ j)
+
 private theorem sum_range_weighted_norm_sq_le_trace_norm (N : ℕ) (g : WCouple.stripTraces) :
     ∑ j ∈ Finset.range N, ‖(((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
       WCouple.sumSpaceEmbed (WCouple.stripFunction g ((1 / 2 : ℝ) : ℂ)) j‖ ^ 2 ≤ ‖g‖ ^ 2 := by
@@ -273,6 +288,7 @@ private theorem sum_range_weighted_norm_sq_le_trace_norm (N : ℕ) (g : WCouple.
         (by rw [← Real.rpow_add' (norm_nonneg gp) (by norm_num), sub_add_cancel, Real.rpow_one]
             rfl)))
   nlinarith [Real.sq_sqrt hsum_pos.le, norm_nonneg g]
+
 private theorem weightedLp_complexMethod_norm_ge (u : WCouple.ComplexMethodSpace (1 / 2)) :
     Memℓp (fun j : ℕ ↦ (((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
       WCouple.sumSpaceEmbed (ComplexMethodSpace.toSum u) j) 2 ∧
@@ -307,14 +323,17 @@ private theorem weightedLp_complexMethod_norm_ge (u : WCouple.ComplexMethodSpace
     ((Real.rpow_le_rpow (tsum_nonneg fun _ ↦ sq_nonneg _) (hs.tsum_le_of_sum_range_le hfin_sum)
       (by positivity)).trans_eq
       (by rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg u)]; norm_num))
+
 private def gaussianFactor (δ : ℝ) (j : ℕ) (z : ℂ) : ℂ :=
   Complex.exp ((δ : ℂ) * (z - ((1 / 2 : ℝ) : ℂ)) ^ 2 +
     (((1 / 2 : ℝ) : ℂ) - z) * ((j : ℝ) * Real.log 2 : ℝ))
+
 private theorem norm_gaussianFactor (δ : ℝ) (j : ℕ) (z : ℂ) : ‖gaussianFactor δ j z‖ =
     Real.exp (δ * ((z.re - 1 / 2) ^ 2 - z.im ^ 2)) * (2 : ℝ) ^ ((1 / 2 - z.re) * j) := by
   rw [gaussianFactor, Complex.norm_exp, Real.rpow_def_of_pos two_pos, ← Real.exp_add]; congr 1
   simp only [Complex.add_re, Complex.mul_re, Complex.sub_re, Complex.ofReal_re,
     Complex.sub_im, Complex.ofReal_im, sq, mul_zero, sub_zero, zero_sub]; ring
+
 private def gaussianLineTrace {δ : ℝ} (hδ : 0 < δ) (a : ℝ) (j : ℕ) (c : ℂ) :
     C₀(ℝ, lp (fun _ : ℕ ↦ ℂ) 2) where
   toFun y := gaussianFactor δ j ((a : ℂ) + (y : ℂ) * Complex.I) •
@@ -338,6 +357,7 @@ private def gaussianLineTrace {δ : ℝ} (hδ : 0 < δ) (a : ℝ) (j : ℕ) (c :
       ((2 : ℝ) ^ ((1 / 2 - a) * j))).mul_const ‖v‖
     rw [zero_mul, zero_mul] at h0; exact squeeze_zero_norm (fun _ ↦ (norm_smul _ _).le)
       (h0.congr fun y ↦ by rw [norm_gaussianFactor]; simp)
+
 private theorem norm_sum_gaussianLineTrace_le {δ : ℝ} (hδ : 0 < δ) {a : ℝ}
     (ha : (a - 1 / 2) ^ 2 ≤ 1 / 4) (d : ℕ → ℂ) (s : Finset ℕ) :
     ‖∑ j ∈ s, gaussianLineTrace hδ a j (d j)‖ ≤
@@ -367,6 +387,7 @@ private theorem norm_sum_gaussianLineTrace_le {δ : ℝ} (hδ : 0 < δ) {a : ℝ
             linear_combination Real.exp (δ * ((a - 1 / 2) ^ 2 - y ^ 2)) * ‖d j‖ * hp, mul_pow]
         exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity)
           (Real.exp_le_exp.2 (by nlinarith [sq_nonneg y])) 2) (sq_nonneg _))
+
 private theorem exists_gaussian_stripTrace {δ : ℝ} (hδ : 0 < δ) (d : lp (fun _ : ℕ ↦ ℂ) 2) :
     ∃ g : WCouple.stripTraces, (∀ j : ℕ, (((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
         WCouple.sumSpaceEmbed (WCouple.stripEval (1 / 2 : ℂ) g) j = d j) ∧
@@ -460,6 +481,7 @@ private theorem exists_gaussian_stripTrace {δ : ℝ} (hδ : 0 < δ) (d : lp (fu
   rw [hval, smul_eq_mul, ← mul_assoc, ← Complex.ofReal_mul, ← Real.rpow_add two_pos,
     show (1 / 2 : ℝ) * k + (0 - 1 / 2 : ℝ) * k = 0 by ring, Real.rpow_zero, Complex.ofReal_one,
     one_mul]
+
 private theorem weightedLp_complexMethod_of_lp (d : lp (fun _ : ℕ ↦ ℂ) 2) :
     ∃ u : WCouple.ComplexMethodSpace (1 / 2), (∀ j : ℕ, (((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
         WCouple.sumSpaceEmbed (ComplexMethodSpace.toSum u) j = d j) ∧ ‖u‖ ≤ ‖d‖ := by
@@ -477,6 +499,7 @@ private theorem weightedLp_complexMethod_of_lp (d : lp (fun _ : ℕ ↦ ℂ) 2) 
       rw [h12_eq]; exact smul_right_injective ℂ (Complex.ofReal_ne_zero.2 (by positivity))
         ((hg₁_eq j).trans (hg_eq j).symm)))
   exact hmk ▸ (ComplexMethodSpace.norm_mk_le g).trans hg_norm
+
 private def weightedLpComplexToLp :
     WCouple.ComplexMethodSpace (1 / 2) →ₗ[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 where
   toFun u := ⟨fun j ↦ (((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
@@ -485,6 +508,7 @@ private def weightedLpComplexToLp :
   map_add' u v := lp.ext <| funext fun j ↦ by rw [lp.coeFn_add, Pi.add_apply]; simp [mul_add]
   map_smul' c u := lp.ext <| funext fun j ↦ by
     rw [lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]; simp [mul_left_comm]
+
 private def weightedLpComplexLinearEquiv :
     WCouple.ComplexMethodSpace (1 / 2) ≃ₗ[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
   LinearEquiv.ofBijective weightedLpComplexToLp
@@ -492,6 +516,7 @@ private def weightedLpComplexLinearEquiv :
       (funext fun j ↦ smul_right_injective ℂ (Complex.ofReal_ne_zero.2 (by positivity))
         (congr_arg (fun x : lp (fun _ : ℕ ↦ ℂ) 2 ↦ x j) h))),
      fun d ↦ let ⟨u, hu_eq, _⟩ := weightedLp_complexMethod_of_lp d; ⟨u, lp.ext (funext hu_eq)⟩⟩
+
 /-- **Isometric complex interpolation identification `[ℓ²_0(ℕ), ℓ²_1(ℕ)]_{1/2} ≃ₗᵢ[ℂ] ℓ²(ℕ)`.** -/
 def weightedLpComplexMethodEquiv :
     (weightedLp ℂ ℂ 2 2 0 1).ComplexMethodSpace (1 / 2) ≃ₗᵢ[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
@@ -504,10 +529,12 @@ def weightedLpComplexMethodEquiv :
     (fun d ↦ by
       obtain ⟨u, hu_eq, hu_norm⟩ := weightedLp_complexMethod_of_lp d
       exact (weightedLpComplexLinearEquiv.symm_apply_eq.2 (lp.ext (funext hu_eq)).symm) ▸ hu_norm)
+
 @[simp, grind =] theorem weightedLpComplexMethodEquiv_apply
     (u : (weightedLp ℂ ℂ 2 2 0 1).ComplexMethodSpace (1 / 2)) (j : ℕ) :
     weightedLpComplexMethodEquiv u j = (((2 : ℝ) ^ ((1 / 2 : ℝ) * j) : ℝ) : ℂ) •
       (weightedLp ℂ ℂ 2 2 0 1).sumSpaceEmbed (ComplexMethodSpace.toSum u) j := (rfl)
+
 @[simp, grind =] theorem sumSpaceEmbed_toSum_weightedLpComplexMethodEquiv_symm_apply
     (d : lp (fun _ : ℕ ↦ ℂ) 2) (j : ℕ) :
     (weightedLp ℂ ℂ 2 2 0 1).sumSpaceEmbed
@@ -517,6 +544,7 @@ def weightedLpComplexMethodEquiv :
     (weightedLpComplexMethodEquiv.apply_symm_apply d)
   simp only [weightedLpComplexMethodEquiv_apply] at h
   rw [← h, inv_smul_smul₀ (Complex.ofReal_ne_zero.2 (by positivity))]
+
 /-- Membership in `(W)_{1/2, 1}` is `ℓ¹_{1/2}(ℕ; ℂ)` summability. -/
 theorem mem_kMethod_weightedLp_half_one_iff {u : (weightedLp ℂ ℂ 2 2 0 1).SumSpace} :
     u ∈ (weightedLp ℂ ℂ 2 2 0 1).kMethod (1 / 2) 1 ↔
@@ -524,6 +552,7 @@ theorem mem_kMethod_weightedLp_half_one_iff {u : (weightedLp ℂ ℂ 2 2 0 1).Su
         (weightedLp ℂ ℂ 2 2 0 1).sumSpaceEmbed u j) 1 := by
   simpa using mem_kMethod_weightedLp_iff (𝕜 := ℂ) (A := ℂ) (q₀ := 2) (q₁ := 2)
     zero_ne_one (by norm_num : (1 / 2 : ℝ) ∈ Ioo 0 1) le_rfl (u := u)
+
 /-- Membership in `(W)_{1/2, ∞}` is `ℓ^∞_{1/2}(ℕ; ℂ)` boundedness. -/
 theorem mem_kMethod_weightedLp_half_top_iff {u : (weightedLp ℂ ℂ 2 2 0 1).SumSpace} :
     u ∈ (weightedLp ℂ ℂ 2 2 0 1).kMethod (1 / 2) ∞ ↔
@@ -531,6 +560,7 @@ theorem mem_kMethod_weightedLp_half_top_iff {u : (weightedLp ℂ ℂ 2 2 0 1).Su
         (weightedLp ℂ ℂ 2 2 0 1).sumSpaceEmbed u j) ∞ := by
   simpa using mem_kMethod_weightedLp_iff (𝕜 := ℂ) (A := ℂ) (q₀ := 2) (q₁ := 2)
     zero_ne_one (by norm_num : (1 / 2 : ℝ) ∈ Ioo 0 1) (le_top : (1 : ℝ≥0∞) ≤ ∞) (u := u)
+
 /-- **Strictness of `(W)_{1/2, 1} ⊂ [W]_{1/2}`.** -/
 theorem exists_strict_mem_complexMethod_notMem_kMethod_one :
     ∃ u : (weightedLp ℂ ℂ 2 2 0 1).ComplexMethodSpace (1 / 2),
@@ -568,6 +598,7 @@ theorem exists_strict_mem_complexMethod_notMem_kMethod_one :
   have hv_eq : ComplexMethodSpace.toSum u = KMethodSpace.toSumₗ v := by
     rw [← hv, ComplexMethodSpace.toSum_ofKMethodSpaceOne, KMethodSpace.toSum_apply]
   exact hnot_mem (hv_eq ▸ KMethodSpace.toSumₗ_mem v)
+
 /-- **Strictness of `[W]_{1/2} ⊂ (W)_{1/2, ∞}`.** -/
 theorem exists_strict_mem_kMethod_top_notMem_complexMethod :
     ∃ v : (weightedLp ℂ ℂ 2 2 0 1).KMethodSpace (1 / 2) ∞,

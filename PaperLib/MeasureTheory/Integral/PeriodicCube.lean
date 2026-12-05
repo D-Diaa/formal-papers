@@ -52,30 +52,41 @@ section UnitCubeAndLattice
 
 /-- The closed unit cube $Q = [0, 1]^d \subset \mathbb{R}^d$. -/
 def unitCubeIcc (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}
+
 lemma unitCubeIcc_def (d : ℕ) :
     unitCubeIcc d = {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] lemma mem_unitCubeIcc_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCubeIcc d ↔ ∀ i, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+
 /-- The half-open unit cube $Q_\circ = [0, 1)^d \subset \mathbb{R}^d$. -/
 def unitCubeIco (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, x i ∈ Set.Ico (0 : ℝ) 1}
+
 lemma unitCubeIco_def (d : ℕ) :
     unitCubeIco d = {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Ico (0 : ℝ) 1} := rfl
+
 @[simp, grind =] lemma mem_unitCubeIco_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCubeIco d ↔ ∀ i, x i ∈ Set.Ico (0 : ℝ) 1 := Iff.rfl
+
 lemma unitCubeIco_subset_unitCubeIcc (d : ℕ) : unitCubeIco d ⊆ unitCubeIcc d :=
   fun _ hx i ↦ Ico_subset_Icc_self (hx i)
+
 lemma zero_mem_unitCubeIcc (d : ℕ) : (0 : EuclideanSpace ℝ (Fin d)) ∈ unitCubeIcc d :=
   fun _ ↦ left_mem_Icc.mpr zero_le_one
+
 lemma nonempty_unitCubeIcc (d : ℕ) : (unitCubeIcc d).Nonempty := ⟨0, zero_mem_unitCubeIcc d⟩
+
 private lemma euclideanBox_eq_preimage (d : ℕ) (I : Set ℝ) :
     {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ I} =
       (EuclideanSpace.equiv (Fin d) ℝ) ⁻¹' (Set.univ.pi fun _ : Fin d ↦ I) := by
   ext x; simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_univ_pi]; rfl
+
 private lemma isCompact_euclideanBox (d : ℕ) (a b : ℝ) :
     IsCompact {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc a b} := by
   rw [euclideanBox_eq_preimage]
   exact (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.isCompact_preimage.mpr
     (isCompact_univ_pi fun _ ↦ isCompact_Icc)
+
 private lemma volume_euclideanBox {d : ℕ} {I : Set ℝ} (hI : MeasurableSet I) :
     volume ({x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ I}) = volume I ^ d := by
   have hpre : {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ I} =
@@ -83,50 +94,70 @@ private lemma volume_euclideanBox {d : ℕ} {I : Set ℝ} (hI : MeasurableSet I)
     ext x; simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_univ_pi]; rfl
   rw [hpre, (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin d)).measure_preimage
     (MeasurableSet.univ_pi fun _ ↦ hI).nullMeasurableSet, volume_pi_pi]; simp
+
 /-- The unit cube $Q = [0, 1]^d$ is compact. -/
 theorem isCompact_unitCubeIcc (d : ℕ) : IsCompact (unitCubeIcc d) := isCompact_euclideanBox d 0 1
+
 theorem isClosed_unitCubeIcc (d : ℕ) : IsClosed (unitCubeIcc d) :=
   (isCompact_unitCubeIcc d).isClosed
+
 theorem measurableSet_unitCubeIcc (d : ℕ) : MeasurableSet (unitCubeIcc d) :=
   (isClosed_unitCubeIcc d).measurableSet
+
 theorem measurableSet_unitCubeIco (d : ℕ) : MeasurableSet (unitCubeIco d) := by
   rw [unitCubeIco_def, euclideanBox_eq_preimage]
   exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico).preimage
     (EuclideanSpace.equiv (Fin d) ℝ).continuous.measurable
+
 /-- The closed unit cube $Q = [0, 1]^d$ has Lebesgue measure $1$. -/
 @[simp] theorem volume_unitCubeIcc (d : ℕ) : volume (unitCubeIcc d) = 1 := by
   rw [unitCubeIcc_def, volume_euclideanBox measurableSet_Icc]; simp
+
 /-- The half-open unit cube $Q_\circ = [0, 1)^d$ has Lebesgue measure $1$. -/
 @[simp] theorem volume_unitCubeIco (d : ℕ) : volume (unitCubeIco d) = 1 := by
   rw [unitCubeIco_def, volume_euclideanBox measurableSet_Ico]; simp
+
 /-- The half-open and closed unit cubes coincide almost everywhere. -/
 theorem unitCubeIco_ae_eq_unitCubeIcc (d : ℕ) : unitCubeIco d =ᵐ[volume] unitCubeIcc d := by
   rw [ae_eq_set]
   exact ⟨by simp [Set.sdiff_eq_empty.mpr (unitCubeIco_subset_unitCubeIcc d)], by
     rw [measure_sdiff (unitCubeIco_subset_unitCubeIcc d)
       (measurableSet_unitCubeIco d).nullMeasurableSet (by simp)]; simp⟩
+
 /-- Backward-compatibility abbreviation for `MeasureTheory.unitCubeIcc`. -/
 abbrev unitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := unitCubeIcc d
+
 lemma unitCube_def (d : ℕ) :
     unitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} := rfl
+
 lemma mem_unitCube_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCube d ↔ ∀ i, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+
 lemma unitCubeIco_subset_unitCube (d : ℕ) : unitCubeIco d ⊆ unitCube d :=
   unitCubeIco_subset_unitCubeIcc d
+
 lemma zero_mem_unitCube (d : ℕ) : (0 : EuclideanSpace ℝ (Fin d)) ∈ unitCube d :=
   zero_mem_unitCubeIcc d
+
 lemma nonempty_unitCube (d : ℕ) : (unitCube d).Nonempty := nonempty_unitCubeIcc d
+
 theorem isCompact_unitCube (d : ℕ) : IsCompact (unitCube d) := isCompact_unitCubeIcc d
+
 theorem isClosed_unitCube (d : ℕ) : IsClosed (unitCube d) := isClosed_unitCubeIcc d
+
 theorem measurableSet_unitCube (d : ℕ) : MeasurableSet (unitCube d) :=
   measurableSet_unitCubeIcc d
+
 theorem volume_unitCube (d : ℕ) : volume (unitCube d) = 1 := volume_unitCubeIcc d
+
 theorem unitCubeIco_ae_eq_unitCube (d : ℕ) : unitCubeIco d =ᵐ[volume] unitCube d :=
   unitCubeIco_ae_eq_unitCubeIcc d
+
 theorem volume_restrict_unitCubeIco_eq (d : ℕ) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))).restrict (unitCubeIco d) =
       volume.restrict (unitCubeIcc d) :=
   Measure.restrict_congr_set (unitCubeIco_ae_eq_unitCubeIcc d)
+
 instance instIsProbabilityMeasureRestrictUnitCubeIcc (d : ℕ) :
     IsProbabilityMeasure ((volume : Measure (EuclideanSpace ℝ (Fin d))).restrict (unitCubeIcc d)) :=
   ⟨by rw [Measure.restrict_apply_univ, volume_unitCubeIcc]⟩
@@ -134,41 +165,56 @@ instance instIsProbabilityMeasureRestrictUnitCubeIcc (d : ℕ) :
 /-- Canonical embedding of an integer lattice vector $k \in \mathbb{Z}^d$ into $\mathbb{R}^d$. -/
 def zLatticeVec {d : ℕ} (k : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ (k i : ℝ))
+
 lemma zLatticeVec_def {d : ℕ} (k : Fin d → ℤ) :
     zLatticeVec k = WithLp.toLp 2 (fun i ↦ (k i : ℝ)) := rfl
+
 @[simp, grind =] lemma zLatticeVec_apply {d : ℕ} (k : Fin d → ℤ) (i : Fin d) :
     zLatticeVec k i = (k i : ℝ) := rfl
+
 @[simp] lemma zLatticeVec_zero (d : ℕ) : zLatticeVec (0 : Fin d → ℤ) = 0 := by ext i; simp
+
 @[simp] lemma zLatticeVec_add {d : ℕ} (k₁ k₂ : Fin d → ℤ) :
     zLatticeVec (k₁ + k₂) = zLatticeVec k₁ + zLatticeVec k₂ := by ext i; simp
+
 @[simp] lemma zLatticeVec_neg {d : ℕ} (k : Fin d → ℤ) : zLatticeVec (-k) = -zLatticeVec k := by
   ext i; simp
+
 @[simp] lemma zLatticeVec_sub {d : ℕ} (k₁ k₂ : Fin d → ℤ) :
     zLatticeVec (k₁ - k₂) = zLatticeVec k₁ - zLatticeVec k₂ := by ext i; simp
+
 lemma zLatticeVec_injective (d : ℕ) : Function.Injective (@zLatticeVec d) := fun _ _ h ↦
   funext fun i ↦ Int.cast_injective (congrArg (fun x : EuclideanSpace ℝ (Fin d) ↦ x i) h)
+
 lemma zLatticeVec_single_one {d : ℕ} [DecidableEq (Fin d)] (k : Fin d) :
     zLatticeVec (Pi.single k (1 : ℤ)) = EuclideanSpace.single k 1 := by
   ext i; by_cases h : i = k <;> simp [EuclideanSpace.single, h]
+
 /-- The additive subgroup $\mathbb{Z}^d \subset \mathbb{R}^d$. -/
 def zLattice (d : ℕ) : AddSubgroup (EuclideanSpace ℝ (Fin d)) where
   carrier := Set.range (@zLatticeVec d)
   zero_mem' := ⟨0, zLatticeVec_zero d⟩
   add_mem' := by rintro _ _ ⟨k₁, rfl⟩ ⟨k₂, rfl⟩; exact ⟨k₁ + k₂, zLatticeVec_add k₁ k₂⟩
   neg_mem' := by rintro _ ⟨k, rfl⟩; exact ⟨-k, zLatticeVec_neg k⟩
+
 lemma zLattice_def (d : ℕ) :
     (zLattice d : Set (EuclideanSpace ℝ (Fin d))) = Set.range zLatticeVec := rfl
+
 @[simp, grind =] lemma mem_zLattice_iff {d : ℕ} {v : EuclideanSpace ℝ (Fin d)} :
     v ∈ zLattice d ↔ ∃ k : Fin d → ℤ, zLatticeVec k = v := Iff.rfl
+
 /-- Bijection between `Fin d → ℤ` and the lattice subgroup `zLattice d`. -/
 noncomputable def zLatticeEquiv (d : ℕ) : (Fin d → ℤ) ≃ zLattice d :=
   Equiv.ofBijective (fun k ↦ ⟨zLatticeVec k, k, rfl⟩)
     ⟨fun _ _ h ↦ zLatticeVec_injective d (congrArg Subtype.val h),
      fun ⟨_, k, hk⟩ ↦ ⟨k, Subtype.ext hk⟩⟩
+
 @[simp] lemma zLatticeEquiv_apply {d : ℕ} (k : Fin d → ℤ) :
     ((zLatticeEquiv d k : zLattice d) : EuclideanSpace ℝ (Fin d)) = zLatticeVec k := rfl
+
 instance instCountableZLattice (d : ℕ) : Countable (zLattice d) :=
   (zLatticeEquiv d).countable_iff.mp inferInstance
+
 /-- Every translated cube $a + [0, 1)^d$ is an additive fundamental domain for $\mathbb{Z}^d$. -/
 theorem isAddFundamentalDomain_vadd_unitCubeIco {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) :
     IsAddFundamentalDomain (zLattice d) (a +ᵥ unitCubeIco d) volume := by
@@ -185,18 +231,22 @@ theorem isAddFundamentalDomain_vadd_unitCubeIco {d : ℕ} (a : EuclideanSpace �
     have hfl : ⌊x i - a i⌋ = -k i := Int.floor_eq_iff.mpr
       ⟨by push_cast; linarith [(hy i).1], by push_cast; linarith [(hy i).2]⟩
     omega
+
 /-- The half-open unit cube $[0, 1)^d$ is an additive fundamental domain for $\mathbb{Z}^d$. -/
 theorem isAddFundamentalDomain_unitCubeIco (d : ℕ) :
     IsAddFundamentalDomain (zLattice d) (unitCubeIco d) volume := by
   simpa using isAddFundamentalDomain_vadd_unitCubeIco (0 : EuclideanSpace ℝ (Fin d))
+
 private lemma vadd_unitCubeIco_ae_eq_vadd_unitCube {d : ℕ} (a : EuclideanSpace ℝ (Fin d)) :
     a +ᵥ unitCubeIco d =ᵐ[volume] a +ᵥ unitCubeIcc d := by
   have hs : ∀ s t : Set (EuclideanSpace ℝ (Fin d)), (a +ᵥ s) \ (a +ᵥ t) = a +ᵥ (s \ t) :=
     fun _ _ ↦ by ext x; simp [mem_vadd_set_iff_neg_vadd_mem]
   rw [ae_eq_set, hs, hs, measure_vadd, measure_vadd]
   exact ae_eq_set.mp (unitCubeIco_ae_eq_unitCubeIcc d)
+
 private noncomputable def zBox (d : ℕ) (R : ℝ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-((⌈R⌉₊ + 1 : ℕ) : ℤ)) ((⌈R⌉₊ + 1 : ℕ) : ℤ)
+
 private lemma mem_zBox_of_abs_le {d : ℕ} {k : Fin d → ℤ} {R : ℝ} (h : ∀ i, |(k i : ℝ)| ≤ R) :
     k ∈ zBox d R := Fintype.mem_piFinset.mpr fun i ↦ by
   have habs := abs_le.mp ((h i).trans (Nat.le_ceil R))
@@ -213,6 +263,7 @@ variable {d : ℕ}
 /-- A function $u : \mathbb{R}^d \to F$ is $\mathbb{Z}^d$-periodic if $u(x + k) = u(x)$. -/
 def IsZPeriodic {F : Type*} (u : EuclideanSpace ℝ (Fin d) → F) : Prop :=
   ∀ x (k : Fin d → ℤ), u (x + WithLp.toLp 2 (fun i ↦ (k i : ℝ))) = u x
+
 @[simp, grind =] lemma isZPeriodic_iff {F : Type*} (u : EuclideanSpace ℝ (Fin d) → F) :
     IsZPeriodic u ↔ ∀ x (k : Fin d → ℤ), u (x + WithLp.toLp 2 (fun i ↦ (k i : ℝ))) = u x :=
   Iff.rfl
@@ -220,32 +271,44 @@ section ZPeriodicAlgebra
 variable {F : Type*} {u v : EuclideanSpace ℝ (Fin d) → F}
 lemma IsZPeriodic.apply_zLatticeVec (hu : IsZPeriodic u) (x : EuclideanSpace ℝ (Fin d))
     (k : Fin d → ℤ) : u (x + zLatticeVec k) = u x := hu x k
+
 lemma IsZPeriodic.apply_sub_zLatticeVec (hu : IsZPeriodic u) (x : EuclideanSpace ℝ (Fin d))
     (k : Fin d → ℤ) : u (x - zLatticeVec k) = u x := by
   rw [sub_eq_add_neg, ← zLatticeVec_neg]; exact hu x (-k)
+
 lemma IsZPeriodic.apply_vadd_zLattice (hu : IsZPeriodic u) (g : zLattice d)
     (x : EuclideanSpace ℝ (Fin d)) : u (g +ᵥ x) = u x := by
   obtain ⟨k, hk⟩ := g.2; change u ((g : EuclideanSpace ℝ (Fin d)) + x) = u x
   rw [← hk, add_comm]; exact hu x k
+
 lemma isZPeriodic_const (c : F) : IsZPeriodic (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) :=
   fun _ _ ↦ rfl
+
 lemma isZPeriodic_zero [Zero F] : IsZPeriodic (0 : EuclideanSpace ℝ (Fin d) → F) := fun _ _ ↦ rfl
+
 lemma IsZPeriodic.comp {G : Type*} (hu : IsZPeriodic u) (g : F → G) : IsZPeriodic (g ∘ u) :=
   fun x k ↦ congrArg g (hu x k)
+
 lemma IsZPeriodic.comp_add_right (hu : IsZPeriodic u) (h : EuclideanSpace ℝ (Fin d)) :
     IsZPeriodic (fun x ↦ u (x + h)) := fun x k ↦ by dsimp only; rw [add_right_comm, hu]
+
 lemma IsZPeriodic.add [Add F] (hu : IsZPeriodic u) (hv : IsZPeriodic v) :
     IsZPeriodic (fun x ↦ u x + v x) := fun x k ↦ by dsimp only; rw [hu x k, hv x k]
+
 lemma IsZPeriodic.neg [Neg F] (hu : IsZPeriodic u) : IsZPeriodic (fun x ↦ -u x) :=
   fun x k ↦ by dsimp only; rw [hu x k]
+
 lemma IsZPeriodic.sub [Sub F] (hu : IsZPeriodic u) (hv : IsZPeriodic v) :
     IsZPeriodic (fun x ↦ u x - v x) := fun x k ↦ by dsimp only; rw [hu x k, hv x k]
+
 lemma IsZPeriodic.smul {R : Type*} [SMul R F] {a : EuclideanSpace ℝ (Fin d) → R}
     (ha : IsZPeriodic a) (hu : IsZPeriodic u) : IsZPeriodic (fun x ↦ a x • u x) :=
   fun x k ↦ by dsimp only; rw [ha x k, hu x k]
+
 lemma IsZPeriodic.mul {R : Type*} [Mul R] {a b : EuclideanSpace ℝ (Fin d) → R}
     (ha : IsZPeriodic a) (hb : IsZPeriodic b) : IsZPeriodic (fun x ↦ a x * b x) :=
   fun x k ↦ by dsimp only; rw [ha x k, hb x k]
+
 lemma IsZPeriodic.inner {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {a b : EuclideanSpace ℝ (Fin d) → H} (ha : IsZPeriodic a) (hb : IsZPeriodic b) :
     IsZPeriodic (fun x ↦ ⟪a x, b x⟫_ℝ) := fun x k ↦ by dsimp only; rw [ha x k, hb x k]
@@ -257,6 +320,7 @@ theorem IsZPeriodic.fderiv (hu : IsZPeriodic u) : IsZPeriodic (_root_.fderiv ℝ
   have hfd := congrArg (fun g : EuclideanSpace ℝ (Fin d) → E ↦ _root_.fderiv ℝ g x)
     (funext fun y ↦ hu y k)
   rwa [fderiv_comp_add_right] at hfd
+
 /-- Every directional derivative of a $\mathbb{Z}^d$-periodic map is $\mathbb{Z}^d$-periodic. -/
 theorem IsZPeriodic.fderiv_apply (hu : IsZPeriodic u) (v : EuclideanSpace ℝ (Fin d)) :
     IsZPeriodic (fun x ↦ _root_.fderiv ℝ u x v) := fun x k ↦ by dsimp only; rw [hu.fderiv x k]
@@ -270,15 +334,18 @@ theorem IsZPeriodic.convolution_right {E₁ E₂ E₃ : Type*}
   fun x k ↦ by
     simp only [convolution_def]; congr 1 with t
     rw [sub_eq_add_neg, add_right_comm, ← sub_eq_add_neg, hu]
+
 private lemma image_add_right_unitCube (h : EuclideanSpace ℝ (Fin d)) :
     (fun x ↦ x + h) '' unitCubeIcc d = h +ᵥ unitCubeIcc d := by
   ext y; simp [mem_vadd_set_iff_neg_vadd_mem, add_comm]
+
 private lemma measurePreserving_add_right_unitCube (h : EuclideanSpace ℝ (Fin d)) :
     MeasurePreserving (fun x ↦ x + h) (volume.restrict (unitCubeIcc d))
       (volume.restrict (h +ᵥ unitCubeIcc d)) := by
   rw [← image_add_right_unitCube]
   exact (measurePreserving_add_right volume h).restrict_image_emb
     (measurableEmbedding_addRight h) (unitCubeIcc d)
+
 /-- Lower Lebesgue integral of a $\mathbb{Z}^d$-periodic function is invariant on shifted cubes. -/
 theorem IsZPeriodic.setLIntegral_vadd_unitCube {u : EuclideanSpace ℝ (Fin d) → ℝ≥0∞}
     (hu : IsZPeriodic u) (a : EuclideanSpace ℝ (Fin d)) :
@@ -287,6 +354,7 @@ theorem IsZPeriodic.setLIntegral_vadd_unitCube {u : EuclideanSpace ℝ (Fin d) �
     ← setLIntegral_congr (unitCubeIco_ae_eq_unitCubeIcc d)]
   exact (isAddFundamentalDomain_vadd_unitCubeIco a).setLIntegral_eq
     (isAddFundamentalDomain_unitCubeIco d) u hu.apply_vadd_zLattice
+
 /-- Translation invariance of the lower Lebesgue integral over the unit cube. -/
 theorem IsZPeriodic.setLIntegral_unitCube_add_right {u : EuclideanSpace ℝ (Fin d) → ℝ≥0∞}
     (hu : IsZPeriodic u) (h : EuclideanSpace ℝ (Fin d)) :
@@ -294,6 +362,7 @@ theorem IsZPeriodic.setLIntegral_unitCube_add_right {u : EuclideanSpace ℝ (Fin
   rw [← hu.setLIntegral_vadd_unitCube h, ← image_add_right_unitCube]
   exact (measurePreserving_add_right volume h).setLIntegral_comp_emb
     (measurableEmbedding_addRight h) u (unitCubeIcc d)
+
 /-- Almost-everywhere properties of a $\mathbb{Z}^d$-periodic map are shift-invariant on cubes. -/
 theorem IsZPeriodic.ae_restrict_vadd_unitCube_iff {F : Type*} {u : EuclideanSpace ℝ (Fin d) → F}
     (hu : IsZPeriodic u) (P : F → Prop) (a : EuclideanSpace ℝ (Fin d)) :
@@ -313,6 +382,7 @@ theorem IsZPeriodic.ae_restrict_vadd_unitCube_iff {F : Type*} {u : EuclideanSpac
       ((isAddFundamentalDomain_vadd_unitCubeIco a).measure_zero_of_invariant N hN h),
     fun h ↦ measure_mono_null Set.inter_subset_left
       ((isAddFundamentalDomain_unitCubeIco d).measure_zero_of_invariant N hN h)⟩
+
 private lemma aestronglyMeasurable_vadd_unitCube_iff {E : Type*} [TopologicalSpace E]
     [TopologicalSpace.PseudoMetrizableSpace E] {u : EuclideanSpace ℝ (Fin d) → E}
     (hu : IsZPeriodic u) (a : EuclideanSpace ℝ (Fin d)) :
@@ -344,6 +414,7 @@ theorem IsZPeriodic.eLpNorm_vadd_unitCube (hu : IsZPeriodic u) (p : ℝ≥0∞)
       congr 1; exact (hu.comp (fun y ↦ ‖y‖ₑ ^ p.toReal)).setLIntegral_vadd_unitCube a
   · rw [eLpNorm_of_not_aestronglyMeasurable hm, eLpNorm_of_not_aestronglyMeasurable
       (fun h ↦ hm ((aestronglyMeasurable_vadd_unitCube_iff hu a).mpr h))]
+
 /-- Translation invariance of the $L^p(Q)$ seminorm for $\mathbb{Z}^d$-periodic functions. -/
 theorem IsZPeriodic.eLpNorm_unitCube_add_right (hu : IsZPeriodic u) (p : ℝ≥0∞)
     (h : EuclideanSpace ℝ (Fin d)) :
@@ -351,12 +422,14 @@ theorem IsZPeriodic.eLpNorm_unitCube_add_right (hu : IsZPeriodic u) (p : ℝ≥0
       eLpNorm u p (volume.restrict (unitCubeIcc d)) := by
   rw [← hu.eLpNorm_vadd_unitCube p h, ← (measurePreserving_add_right_unitCube h).map_eq]
   exact ((measurableEmbedding_addRight h).eLpNorm_map_measure (g := u) (p := p)).symm
+
 /-- `MemLp` membership of a $\mathbb{Z}^d$-periodic function is invariant on shifted cubes. -/
 theorem IsZPeriodic.memLp_vadd_unitCube_iff (hu : IsZPeriodic u) {p : ℝ≥0∞}
     (a : EuclideanSpace ℝ (Fin d)) :
     MemLp u p (volume.restrict (a +ᵥ unitCubeIcc d)) ↔
       MemLp u p (volume.restrict (unitCubeIcc d)) := by
   simp only [memLp_iff, hu.eLpNorm_vadd_unitCube p a]
+
 /-- Translation invariance of `MemLp` over $Q$ for $\mathbb{Z}^d$-periodic functions. -/
 theorem IsZPeriodic.memLp_unitCube_add_right_iff (hu : IsZPeriodic u) {p : ℝ≥0∞}
     (h : EuclideanSpace ℝ (Fin d)) :
@@ -364,16 +437,19 @@ theorem IsZPeriodic.memLp_unitCube_add_right_iff (hu : IsZPeriodic u) {p : ℝ�
       MemLp u p (volume.restrict (unitCubeIcc d)) := by
   rw [← hu.memLp_vadd_unitCube_iff (p := p) h, ← (measurePreserving_add_right_unitCube h).map_eq]
   exact ((measurableEmbedding_addRight h).memLp_map_measure_iff (g := u) (p := p)).symm
+
 theorem IsZPeriodic.integrableOn_vadd_unitCube_iff (hu : IsZPeriodic u)
     (a : EuclideanSpace ℝ (Fin d)) :
     IntegrableOn u (a +ᵥ unitCubeIcc d) volume ↔ IntegrableOn u (unitCubeIcc d) volume := by
   simpa only [IntegrableOn, ← memLp_one_iff_integrable] using hu.memLp_vadd_unitCube_iff (p := 1) a
+
 theorem IsZPeriodic.integrableOn_unitCube_add_right_iff (hu : IsZPeriodic u)
     (h : EuclideanSpace ℝ (Fin d)) :
     IntegrableOn (fun x ↦ u (x + h)) (unitCubeIcc d) volume ↔
       IntegrableOn u (unitCubeIcc d) volume := by
   simpa only [IntegrableOn, ← memLp_one_iff_integrable] using
     hu.memLp_unitCube_add_right_iff (p := 1) h
+
 /-- A $\mathbb{Z}^d$-periodic function in $L^p(Q)$ belongs to $L^p(S)$ on every bounded set $S$. -/
 theorem IsZPeriodic.memLp_of_isBounded (hu : IsZPeriodic u) {p : ℝ≥0∞}
     (hLp : MemLp u p (volume.restrict (unitCubeIcc d)))
@@ -398,6 +474,7 @@ theorem IsZPeriodic.memLp_of_isBounded (hu : IsZPeriodic u) {p : ℝ≥0∞}
       exact (((hu.memLp_vadd_unitCube_iff (zLatticeVec a)).mpr hLp).add_measure ih).mono_measure
         (Measure.restrict_union_le _ _)
   exact (hunion _).mono_measure (Measure.restrict_mono hS le_rfl)
+
 /-- A $\mathbb{Z}^d$-periodic function integrable on $Q$ is locally integrable on $\mathbb{R}^d$. -/
 theorem IsZPeriodic.locallyIntegrable_of_integrableOn_unitCube (hu : IsZPeriodic u)
     (hint : IntegrableOn u (unitCubeIcc d) volume) : LocallyIntegrable u volume :=
@@ -412,6 +489,7 @@ theorem IsZPeriodic.setIntegral_vadd_unitCube (hu : IsZPeriodic u) (a : Euclidea
     ← setIntegral_congr_set (unitCubeIco_ae_eq_unitCubeIcc d)]
   exact (isAddFundamentalDomain_vadd_unitCubeIco a).setIntegral_eq
     (isAddFundamentalDomain_unitCubeIco d) hu.apply_vadd_zLattice
+
 /-- Translation invariance of the Bochner integral: $\int_Q u(x + h)\,dx = \int_Q u(x)\,dx$. -/
 theorem IsZPeriodic.setIntegral_unitCube_add_right (hu : IsZPeriodic u)
     (h : EuclideanSpace ℝ (Fin d)) :
@@ -419,6 +497,7 @@ theorem IsZPeriodic.setIntegral_unitCube_add_right (hu : IsZPeriodic u)
   rw [← (measurePreserving_add_right volume h).setIntegral_image_emb
     (measurableEmbedding_addRight h) u (unitCubeIcc d), image_add_right_unitCube]
   exact hu.setIntegral_vadd_unitCube h
+
 /-- Integral of a $\mathbb{Z}^d$-periodic map over $[-1/2, 1/2]^d$ equals its integral over $Q$. -/
 theorem IsZPeriodic.setIntegral_centeredUnitCube (hu : IsZPeriodic u) :
     ∫ x in {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (-(1 / 2 : ℝ)) (1 / 2)}, u x =
@@ -507,6 +586,7 @@ theorem integral_unitCube_fderiv_single_eq_zero {E : Type*} [NormedAddCommGroup 
           0 1),
       show γ 1 = γ 0 + zLatticeVec (Pi.single k (1 : ℤ)) by
         rw [hγ_eq 1, one_smul, zLatticeVec_single_one], hper.apply_zLatticeVec, sub_self]
+
 /-- General bilinear periodic integration by parts on $Q = [0, 1]^d$. -/
 theorem integral_unitCube_fderiv_bilinear_eq_neg {E₁ E₂ E₃ : Type*}
     [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
@@ -536,12 +616,14 @@ theorem integral_unitCube_fderiv_bilinear_eq_neg {E₁ E₂ E₃ : Type*}
         continuous_const))).continuousOn.integrableOn_compact (isCompact_unitCubeIcc d)
   simp_rw [hderiv] at hvanish; rw [integral_add hi₁ hi₂] at hvanish
   exact eq_neg_of_add_eq_zero_left hvanish
+
 /-- Scalar periodic integration by parts on $Q = [0, 1]^d$. -/
 theorem integral_unitCube_fderiv_mul_eq_neg {f g : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) (hfp : IsZPeriodic f) (hgp : IsZPeriodic g)
     (k : Fin d) : ∫ x in unitCubeIcc d, fderiv ℝ f x (EuclideanSpace.single k 1) * g x =
       - ∫ x in unitCubeIcc d, f x * fderiv ℝ g x (EuclideanSpace.single k 1) :=
   integral_unitCube_fderiv_bilinear_eq_neg (ContinuousLinearMap.mul ℝ ℝ) hf hg hfp hgp k
+
 /-- Scalar-vector periodic integration by parts on $Q = [0, 1]^d$. -/
 theorem integral_unitCube_fderiv_smul_eq_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {f : EuclideanSpace ℝ (Fin d) → ℝ} {g : EuclideanSpace ℝ (Fin d) → E}
@@ -549,6 +631,7 @@ theorem integral_unitCube_fderiv_smul_eq_neg {E : Type*} [NormedAddCommGroup E] 
     (k : Fin d) : ∫ x in unitCubeIcc d, fderiv ℝ f x (EuclideanSpace.single k 1) • g x =
       - ∫ x in unitCubeIcc d, f x • fderiv ℝ g x (EuclideanSpace.single k 1) :=
   integral_unitCube_fderiv_bilinear_eq_neg (ContinuousLinearMap.lsmul ℝ ℝ) hf hg hfp hgp k
+
 /-- Inner-product periodic integration by parts on $Q = [0, 1]^d$. -/
 theorem integral_unitCube_fderiv_inner_eq_neg {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {F G : EuclideanSpace ℝ (Fin d) → H}
@@ -556,6 +639,7 @@ theorem integral_unitCube_fderiv_inner_eq_neg {H : Type*}
     (k : Fin d) : ∫ x in unitCubeIcc d, ⟪fderiv ℝ F x (EuclideanSpace.single k 1), G x⟫_ℝ =
       - ∫ x in unitCubeIcc d, ⟪F x, fderiv ℝ G x (EuclideanSpace.single k 1)⟫_ℝ :=
   integral_unitCube_fderiv_bilinear_eq_neg (innerSL ℝ) hF hG hFp hGp k
+
 /-- Periodic divergence–gradient integration by parts on $Q = [0, 1]^d$. -/
 theorem integral_unitCube_div_mul_eq_neg_sum
     {F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -588,6 +672,7 @@ theorem integral_unitCube_div_mul_eq_neg_sum
   simp_rw [hfc k]
   exact integral_unitCube_fderiv_mul_eq_neg ((EuclideanSpace.proj (𝕜 := ℝ) k).contDiff.comp hF) hφ
     (hFp.comp (fun v ↦ v k)) hφp k
+
 /-- Periodic divergence theorem on $Q = [0, 1]^d$: $\int_Q \mathrm{div}\, F = 0$. -/
 theorem integral_unitCube_div_eq_zero
     {F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -599,16 +684,21 @@ theorem integral_unitCube_div_eq_zero
 /-- The periodic spacetime cylinder $(s, \tau) \times [0, 1]^d$. -/
 def periodicCylinder (d : ℕ) (s τ : ℝ) : Set (ℝ × EuclideanSpace ℝ (Fin d)) :=
   Set.Ioo s τ ×ˢ unitCubeIcc d
+
 lemma periodicCylinder_def (d : ℕ) (s τ : ℝ) :
     periodicCylinder d s τ = Set.Ioo s τ ×ˢ unitCubeIcc d := rfl
+
 @[simp, grind =] lemma mem_periodicCylinder_iff {s τ : ℝ} {p : ℝ × EuclideanSpace ℝ (Fin d)} :
     p ∈ periodicCylinder d s τ ↔ p.1 ∈ Set.Ioo s τ ∧ p.2 ∈ unitCubeIcc d := Iff.rfl
+
 theorem measurableSet_periodicCylinder (d : ℕ) (s τ : ℝ) :
     MeasurableSet (periodicCylinder d s τ) := measurableSet_Ioo.prod (measurableSet_unitCubeIcc d)
+
 @[simp] theorem volume_periodicCylinder (d : ℕ) (s τ : ℝ) :
     volume (periodicCylinder d s τ) = ENNReal.ofReal (τ - s) := by
   rw [periodicCylinder_def, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo,
     volume_unitCubeIcc, mul_one]
+
 /-- Fubini's theorem on the periodic spacetime cylinder: time outer, space inner. -/
 theorem integral_periodicCylinder_eq_intervalIntegral {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {s τ : ℝ} (hsτ : s ≤ τ)
@@ -617,6 +707,7 @@ theorem integral_periodicCylinder_eq_intervalIntegral {E : Type*}
   rw [periodicCylinder_def, Measure.volume_eq_prod] at hΦ ⊢
   rw [setIntegral_prod _ hΦ, setIntegral_congr_set Ioo_ae_eq_Ioc,
     ← intervalIntegral.integral_of_le hsτ]
+
 /-- Fubini's theorem on the periodic spacetime cylinder: space outer, time inner. -/
 theorem integral_periodicCylinder_eq_integral_intervalIntegral {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {s τ : ℝ} (hsτ : s ≤ τ)
@@ -626,6 +717,7 @@ theorem integral_periodicCylinder_eq_integral_intervalIntegral {E : Type*}
   rw [IntegrableOn, ← Measure.prod_restrict] at hΦ
   rw [← Measure.prod_restrict, integral_prod_symm _ hΦ]
   congr 1 with x; rw [setIntegral_congr_set Ioo_ae_eq_Ioc, ← intervalIntegral.integral_of_le hsτ]
+
 /-- Spacetime FTC: $\int_s^\tau \int_Q \partial_t \Phi = \int_Q \Phi(\tau) - \int_Q \Phi(s)$. -/
 theorem intervalIntegral_integral_unitCube_deriv_eq_sub {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -662,6 +754,7 @@ theorem intervalIntegral_integral_unitCube_deriv_eq_sub {E : Type*}
     (hΦ.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact
       (isCompact_unitCubeIcc d)
   simp_rw [hderiv_eq]; rw [hswap]; simp_rw [hinner]; exact integral_sub (hslice τ) (hslice s)
+
 /-- Spacetime integration by parts in time for inner-product pairings on the unit cube. -/
 theorem intervalIntegral_integral_unitCube_deriv_inner_eq_sub {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -694,8 +787,10 @@ variable {F : Type*} [AddCommMonoid F] [TopologicalSpace F]
 /-- The $\mathbb{Z}^d$-periodization $\sum_{k \in \mathbb{Z}^d} \varphi(x + k)$. -/
 noncomputable def periodize (φ : EuclideanSpace ℝ (Fin d) → F)
     (x : EuclideanSpace ℝ (Fin d)) : F := ∑' k : Fin d → ℤ, φ (x + zLatticeVec k)
+
 lemma periodize_def (φ : EuclideanSpace ℝ (Fin d) → F) (x : EuclideanSpace ℝ (Fin d)) :
     periodize φ x = ∑' k : Fin d → ℤ, φ (x + WithLp.toLp 2 (fun i ↦ (k i : ℝ))) := rfl
+
 /-- The $\mathbb{Z}^d$-periodization of any function is $\mathbb{Z}^d$-periodic. -/
 theorem isZPeriodic_periodize (φ : EuclideanSpace ℝ (Fin d) → F) : IsZPeriodic (periodize φ) :=
   fun x m ↦ by
@@ -703,6 +798,7 @@ theorem isZPeriodic_periodize (φ : EuclideanSpace ℝ (Fin d) → F) : IsZPerio
     rw [show (fun k : Fin d → ℤ ↦ φ (x + zLatticeVec m + zLatticeVec k)) =
       fun k ↦ φ (x + zLatticeVec (m + k)) from funext fun k ↦ by rw [add_assoc, ← zLatticeVec_add]]
     exact (Equiv.addLeft m).tsum_eq (fun k ↦ φ (x + zLatticeVec k))
+
 /-- On any bounded set, `periodize φ` of a compactly supported `φ` is a finite sum. -/
 theorem exists_finset_periodize_eq_sum {φ : EuclideanSpace ℝ (Fin d) → F}
     (hφ : HasCompactSupport φ) {s : Set (EuclideanSpace ℝ (Fin d))} (hs : Bornology.IsBounded s) :
@@ -732,6 +828,7 @@ theorem contDiff_periodize {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
   exact (ContDiff.sum fun _ _ ↦ hφ.comp (contDiff_id.add contDiff_const)).contDiffAt
     |>.congr_of_eventuallyEq
       (Filter.eventually_of_mem (ball_mem_nhds x₀ zero_lt_one) fun x hx ↦ hS x hx)
+
 /-- Folding identity: $\int_Q \mathrm{Per}(\varphi)\, u = \int_{\mathbb{R}^d} \varphi\, u$. -/
 theorem integral_unitCube_periodize_smul_eq_integral {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {φ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -770,6 +867,7 @@ theorem integral_unitCube_periodize_smul_eq_integral {E : Type*}
       rw [hzero x hx k hk, zero_smul], ← integral_finsetSum _ fun k _ ↦ hterm_int k]
   exact setIntegral_congr_fun (measurableSet_unitCubeIcc d) fun x hx ↦ by
     rw [hsum x hx, Finset.sum_smul]
+
 /-- Real-valued folding identity for $\mathbb{Z}^d$-periodization. -/
 theorem integral_unitCube_periodize_mul_eq_integral {φ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hsupp : HasCompactSupport φ) (hφ : Continuous φ) {u : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -781,14 +879,18 @@ variable {F : Type*} (f : EuclideanSpace ℝ (Fin d) → F)
 /-- Canonical $\mathbb{Z}^d$-periodic extension of a function from $[0, 1)^d$ to $\mathbb{R}^d$. -/
 noncomputable def unitPeriodicExtend (x : EuclideanSpace ℝ (Fin d)) : F :=
   f (WithLp.toLp 2 (fun i ↦ Int.fract (x i)))
+
 lemma unitPeriodicExtend_def (x : EuclideanSpace ℝ (Fin d)) :
     unitPeriodicExtend f x = f (WithLp.toLp 2 (fun i ↦ Int.fract (x i))) := rfl
+
 theorem isZPeriodic_unitPeriodicExtend : IsZPeriodic (unitPeriodicExtend f) := fun _ _ ↦ by
   simp only [unitPeriodicExtend, PiLp.add_apply, Int.fract_add_intCast]
+
 lemma unitPeriodicExtend_eq_of_mem_unitCubeIco {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ unitCubeIco d) :
     unitPeriodicExtend f x = f x := by
   rw [unitPeriodicExtend]; congr 1; ext i; exact Int.fract_eq_self.mpr (hx i)
+
 lemma unitPeriodicExtend_ae_eq_restrict_unitCubeIcc :
     unitPeriodicExtend f =ᵐ[volume.restrict (unitCubeIcc d)] f := by
   rw [← volume_restrict_unitCubeIco_eq]
@@ -852,6 +954,7 @@ theorem exists_contDiff_isZPeriodic_eLpNorm_sub_lt (hr : r ≠ ⊤)
     hF_per.convolution_right _ volume _, ?_⟩
   rw [eLpNorm_congr_ae hsub_ae, eLpNorm_neg]
   exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans_lt hn
+
 /-- Real-norm form of $L^r(Q)$ density of smooth $\mathbb{Z}^d$-periodic functions. -/
 theorem exists_contDiff_isZPeriodic_eLpNorm_toReal_sub_lt (hr : r ≠ ⊤)
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : MemLp f r (volume.restrict (unitCubeIcc d)))
@@ -878,6 +981,7 @@ private lemma integral_unitCube_inner_sub_right {v w₁ w₂ : EuclideanSpace �
       (hv.aestronglyMeasurable.inner hw.aestronglyMeasurable)
       (ae_of_all _ fun x ↦ by simpa [Real.norm_eq_abs] using abs_real_inner_le_norm (v x) (w x))
   rw [← integral_sub (hint hw₁) (hint hw₂)]; congr 1 with x; rw [Pi.sub_apply, inner_sub_right]
+
 private lemma norm_integral_inner_le_toReal {μ : Measure (EuclideanSpace ℝ (Fin d))}
     {v w : EuclideanSpace ℝ (Fin d) → E} (hv : eLpNorm v p μ ≠ ⊤) (hw : eLpNorm w p' μ ≠ ⊤) :
     ‖∫ x, ⟪v x, w x⟫_ℝ ∂μ‖ ≤ (eLpNorm v p μ).toReal * (eLpNorm w p' μ).toReal := by
@@ -933,6 +1037,7 @@ theorem tendsto_integral_unitCube_inner_of_contDiff_isZPeriodic
       ← integral_unitCube_inner_sub_right hu₀ hψ hφ_Lp]; ring]
   linarith [abs_sub (I (u i) (ψ - φ) + (I (u i) φ - I u₀ φ)) (I u₀ (ψ - φ)),
     abs_add_le (I (u i) (ψ - φ)) (I (u i) φ - I u₀ φ)]
+
 /-- Weak convergence transfer from $C^1$ $\mathbb{Z}^d$-periodic test functions to $L^{p'}(Q)$. -/
 theorem tendsto_integral_unitCube_inner_of_contDiff_one_isZPeriodic
     (htest : ∀ φ : EuclideanSpace ℝ (Fin d) → E, ContDiff ℝ 1 φ → IsZPeriodic φ →
@@ -943,6 +1048,7 @@ theorem tendsto_integral_unitCube_inner_of_contDiff_one_isZPeriodic
       (nhds (∫ x in unitCubeIcc d, ⟪u₀ x, ψ x⟫_ℝ)) :=
   tendsto_integral_unitCube_inner_of_contDiff_isZPeriodic hp1 hu_mem hu_bd hu₀
     (fun φ hφ hper ↦ htest φ (hφ.of_le (by simp)) hper) hψ
+
 /-- **Weak–strong pairing convergence on $Q = [0, 1]^d$**: weak convergence against smooth
 $\mathbb{Z}^d$-periodic tests with uniform $L^p(Q)$ bound plus strong $L^{p'}(Q)$ convergence. -/
 theorem tendsto_integral_unitCube_inner_weak_strong
@@ -994,6 +1100,7 @@ theorem exists_contDiff_isZPeriodic_nonconst (d : ℕ) :
   simp only [u, PiLp.zero_apply, mul_zero, Real.sin_zero, EuclideanSpace.single, PiLp.ofLp_single,
     Pi.single_eq_same]
   rw [show 2 * Real.pi * (1 / 4 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]; norm_num
+
 /-- Sharpness witness: $u(x) = x_0$ fails periodicity and has $\int_Q \partial_0 u = 1$. -/
 theorem exists_contDiff_not_isZPeriodic_integral_fderiv_ne_zero (d : ℕ) :
     ∃ u : EuclideanSpace ℝ (Fin (d + 1)) → ℝ, ContDiff ℝ ∞ u ∧ ¬ IsZPeriodic u ∧

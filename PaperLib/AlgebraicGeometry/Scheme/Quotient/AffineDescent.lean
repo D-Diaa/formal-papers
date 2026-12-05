@@ -83,19 +83,23 @@ def fixedSubringMap (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = 
     FixedPoints.subring A G →+* FixedPoints.subring B G :=
   (φ.comp (FixedPoints.subring A G).subtype).codRestrict (FixedPoints.subring B G) fun x g ↦
     (hφ g x.1).symm.trans (congrArg φ (x.2 g))
+
 /-- Unfolding lemma for `fixedSubringMap`. -/
 theorem fixedSubringMap_def (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
     fixedSubringMap φ hφ = (φ.comp (FixedPoints.subring A G).subtype).codRestrict
       (FixedPoints.subring B G) (fun x g ↦ (hφ g x.1).symm.trans (congrArg φ (x.2 g))) := (rfl)
+
 /-- Underlying value of `fixedSubringMap φ hφ x` in `B` is `φ x`. -/
 @[simp, grind =] theorem coe_fixedSubringMap_apply (φ : A →+* B)
     (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) (x : FixedPoints.subring A G) :
     (fixedSubringMap φ hφ x : B) = φ x := (rfl)
+
 /-- Compatibility of `fixedSubringMap` with the fixed-subring inclusions. -/
 @[simp] theorem subtype_comp_fixedSubringMap (φ : A →+* B)
     (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
     (FixedPoints.subring B G).subtype.comp (fixedSubringMap φ hφ) =
       φ.comp (FixedPoints.subring A G).subtype := by ext x; rfl
+
 /-- Composition of `G`-equivariant ring homomorphisms induces composition on fixed subrings. -/
 theorem fixedSubringMap_comp {C : Type u} [CommRing C] [MulSemiringAction G C]
     (ψ : B →+* C) (hψ : ∀ (g : G) (b : B), ψ (g • b) = g • ψ b)
@@ -104,6 +108,7 @@ theorem fixedSubringMap_comp {C : Type u} [CommRing C] [MulSemiringAction G C]
       fun g a ↦ by rw [RingHom.comp_apply, hφ, hψ, RingHom.comp_apply]) :
     fixedSubringMap (ψ.comp φ) hψφ = (fixedSubringMap ψ hψ).comp (fixedSubringMap φ hφ) := by
   ext x; rfl
+
 /-- The inverse of a `G`-equivariant ring equivalence `e : A ≃+* B` is `G`-equivariant. -/
 theorem symm_apply_smul_of_equivariant (e : A ≃+* B)
     (he : ∀ (g : G) (a : A), e (g • a) = g • e a) (g : G) (b : B) : e.symm (g • b) = g • e.symm b :=
@@ -112,13 +117,16 @@ theorem symm_apply_smul_of_equivariant (e : A ≃+* B)
 /-- Contravariant functoriality of `quotient` along a `G`-equivariant ring map `φ : A →+* B`. -/
 noncomputable def map (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
     quotient B G ⟶ quotient A G := Spec.map (CommRingCat.ofHom (fixedSubringMap φ hφ))
+
 /-- Unfolding lemma for `map`. -/
 theorem map_def (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
     map φ hφ = Spec.map (CommRingCat.ofHom (fixedSubringMap φ hφ)) := (rfl)
+
 /-- `Spec.preimage` of `map φ hφ` is `CommRingCat.ofHom (fixedSubringMap φ hφ)`. -/
 @[simp] theorem preimage_map (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
     Spec.preimage (map φ hφ) = CommRingCat.ofHom (fixedSubringMap φ hφ) := by
   rw [map_def, Spec.preimage_map]
+
 /-- `map φ hφ` intertwines the quotient projections with `Spec.map (CommRingCat.ofHom φ)`. -/
 @[reassoc (attr := simp)] theorem projection_map (φ : A →+* B)
     (hφ : ∀ (g : G) (a : A), φ (g • a) = g • φ a) :
@@ -128,6 +136,7 @@ theorem map_def (φ : A →+* B) (hφ : ∀ (g : G) (a : A), φ (g • a) = g �
     Spec.map (CommRingCat.ofHom φ) ≫ Spec.map (CommRingCat.ofHom (FixedPoints.subring A G).subtype)
   rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
     subtype_comp_fixedSubringMap]
+
 /-- Contravariant composition law for `map` along `G`-equivariant ring homomorphisms. -/
 theorem map_comp {C : Type u} [CommRing C] [MulSemiringAction G C]
     (ψ : B →+* C) (hψ : ∀ (g : G) (b : B), ψ (g • b) = g • ψ b)
@@ -143,6 +152,7 @@ end Pair
 @[simp] theorem fixedSubringMap_id :
     fixedSubringMap (G := G) (RingHom.id A) (fun g a ↦ by rw [RingHom.id_apply, RingHom.id_apply]) =
       RingHom.id (FixedPoints.subring A G) := by ext x; rfl
+
 /-- `map` of the identity ring homomorphism is the identity on `quotient A G`. -/
 @[simp] theorem map_id :
     map (G := G) (RingHom.id A) (fun g a ↦ by rw [RingHom.id_apply, RingHom.id_apply]) =
@@ -163,26 +173,32 @@ noncomputable def congr (e : A ≃+* B) (he : ∀ (g : G) (a : A), e (g • a) =
   inv_hom_id := by
     rw [← map_comp e.symm.toRingHom (symm_apply_smul_of_equivariant e he) e.toRingHom he]
     convert map_id (A := A) (G := G); ext a; exact e.symm_apply_apply a
+
 /-- Forward morphism of `congr e he` is `map e.toRingHom he`. -/
 theorem congr_hom (e : A ≃+* B) (he : ∀ (g : G) (a : A), e (g • a) = g • e a) :
     (congr e he).hom = map e.toRingHom he := (rfl)
+
 /-- Inverse morphism of `congr e he` is `map` of `e.symm`. -/
 theorem congr_inv (e : A ≃+* B) (he : ∀ (g : G) (a : A), e (g • a) = g • e a) :
     (congr e he).inv = map e.symm.toRingHom (symm_apply_smul_of_equivariant e he) := (rfl)
+
 /-- Naturality of `projection` with respect to `(congr e he).hom`. -/
 @[reassoc (attr := simp)] theorem projection_congr_hom (e : A ≃+* B)
     (he : ∀ (g : G) (a : A), e (g • a) = g • e a) :
     projection B G ≫ (congr e he).hom = Spec.map (CommRingCat.ofHom e.toRingHom) ≫ projection A G :=
   projection_map e.toRingHom he
+
 /-- Naturality of `projection` with respect to `(congr e he).inv`. -/
 @[reassoc (attr := simp)] theorem projection_congr_inv (e : A ≃+* B)
     (he : ∀ (g : G) (a : A), e (g • a) = g • e a) :
     projection A G ≫ (congr e he).inv =
       Spec.map (CommRingCat.ofHom e.symm.toRingHom) ≫ projection B G :=
   projection_map e.symm.toRingHom (symm_apply_smul_of_equivariant e he)
+
 /-- Inverting `congr e he` equals `congr` of `e.symm`. -/
 @[simp] theorem congr_symm (e : A ≃+* B) (he : ∀ (g : G) (a : A), e (g • a) = g • e a) :
     (congr e he).symm = congr e.symm (symm_apply_smul_of_equivariant e he) := by ext1; rfl
+
 /-- Contravariant transitivity of `congr` along `G`-equivariant ring equivalences. -/
 theorem congr_trans {C : Type u} [CommRing C] [MulSemiringAction G C]
     (e₁ : A ≃+* B) (he₁ : ∀ (g : G) (a : A), e₁ (g • a) = g • e₁ a)
@@ -205,16 +221,20 @@ variable (A : Type u) {G : Type v} [CommRing A] [Monoid G] [MulSemiringAction G 
 /-- Larger submonoids have smaller fixed subrings: if `S ≤ T`, then `A^T ≤ A^S`. -/
 theorem fixedSubring_antitone {S T : Submonoid G} (hST : S ≤ T) :
     FixedPoints.subring A T ≤ FixedPoints.subring A S := fun _ hx s ↦ hx ⟨s.1, hST s.2⟩
+
 /-- Every `G`-invariant element of `A` is invariant under every submonoid `S` of `G`. -/
 theorem fixedSubring_le_submonoid (S : Submonoid G) :
     FixedPoints.subring A G ≤ FixedPoints.subring A S := fun _ hx s ↦ hx s.1
+
 /-- Transition morphism `quotient A S ⟶ quotient A T` induced by `S ≤ T`. -/
 noncomputable def submonoidTransition {S T : Submonoid G} (hST : S ≤ T) :
     quotient A S ⟶ quotient A T :=
   Spec.map (CommRingCat.ofHom (Subring.inclusion (fixedSubring_antitone A hST)))
+
 /-- Unfolding lemma for `submonoidTransition`. -/
 theorem submonoidTransition_def {S T : Submonoid G} (hST : S ≤ T) : submonoidTransition A hST =
     Spec.map (CommRingCat.ofHom (Subring.inclusion (fixedSubring_antitone A hST))) := (rfl)
+
 /-- Compatibility of `submonoidTransition` with quotient projections. -/
 @[reassoc (attr := simp)] theorem projection_submonoidTransition {S T : Submonoid G} (hST : S ≤ T) :
     projection A S ≫ submonoidTransition A hST = projection A T := by
@@ -222,22 +242,27 @@ theorem submonoidTransition_def {S T : Submonoid G} (hST : S ≤ T) : submonoidT
   change Spec.map (CommRingCat.ofHom (FixedPoints.subring A S).subtype) ≫ _ =
     Spec.map (CommRingCat.ofHom (FixedPoints.subring A T).subtype)
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]; rfl
+
 /-- Reflexivity of submonoid quotient transition morphisms. -/
 @[simp] theorem submonoidTransition_refl (S : Submonoid G) :
     submonoidTransition A (le_refl S) = 𝟙 (quotient A S) := by
   rw [submonoidTransition_def]; convert Spec.map_id (.of (FixedPoints.subring A S)); ext x; rfl
+
 /-- Transitivity of submonoid quotient transition morphisms. -/
 @[reassoc (attr := simp)] theorem submonoidTransition_trans {S T U : Submonoid G}
     (hST : S ≤ T) (hTU : T ≤ U) : submonoidTransition A hST ≫ submonoidTransition A hTU =
       submonoidTransition A (hST.trans hTU) := by
   rw [submonoidTransition_def, submonoidTransition_def, submonoidTransition_def, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp]; rfl
+
 /-- Canonical tower morphism `quotient A S ⟶ quotient A G` for a submonoid `S` of `G`. -/
 noncomputable def submonoidMap (S : Submonoid G) : quotient A S ⟶ quotient A G :=
   Spec.map (CommRingCat.ofHom (Subring.inclusion (fixedSubring_le_submonoid A S)))
+
 /-- Unfolding lemma for `submonoidMap`. -/
 theorem submonoidMap_def (S : Submonoid G) : submonoidMap A S =
     Spec.map (CommRingCat.ofHom (Subring.inclusion (fixedSubring_le_submonoid A S))) := (rfl)
+
 /-- Compatibility of `submonoidMap` with quotient projections. -/
 @[reassoc (attr := simp)] theorem projection_submonoidMap (S : Submonoid G) :
     projection A S ≫ submonoidMap A S = projection A G := by
@@ -245,6 +270,7 @@ theorem submonoidMap_def (S : Submonoid G) : submonoidMap A S =
   change Spec.map (CommRingCat.ofHom (FixedPoints.subring A S).subtype) ≫ _ =
     Spec.map (CommRingCat.ofHom (FixedPoints.subring A G).subtype)
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]; rfl
+
 /-- Compatibility of `submonoidTransition` with `submonoidMap`. -/
 @[reassoc (attr := simp)] theorem submonoidTransition_submonoidMap {S T : Submonoid G}
     (hST : S ≤ T) : submonoidTransition A hST ≫ submonoidMap A T = submonoidMap A S := by
@@ -257,29 +283,37 @@ variable (A : Type u) {G : Type v} [CommRing A] [Group G] [MulSemiringAction G A
 /-- Transition morphism `quotient A H ⟶ quotient A K` induced by a subgroup inclusion `H ≤ K`. -/
 noncomputable def subgroupTransition {H K : Subgroup G} (hHK : H ≤ K) :
     quotient A H ⟶ quotient A K := submonoidTransition A (Subgroup.toSubmonoid_le.mpr hHK)
+
 /-- Unfolding lemma for `subgroupTransition`. -/
 theorem subgroupTransition_def {H K : Subgroup G} (hHK : H ≤ K) :
     subgroupTransition A hHK = submonoidTransition A (Subgroup.toSubmonoid_le.mpr hHK) := (rfl)
+
 /-- Compatibility of `subgroupTransition` with quotient projections. -/
 @[reassoc (attr := simp)] theorem projection_subgroupTransition {H K : Subgroup G} (hHK : H ≤ K) :
     projection A H ≫ subgroupTransition A hHK = projection A K :=
   projection_submonoidTransition A (Subgroup.toSubmonoid_le.mpr hHK)
+
 /-- Reflexivity of subgroup quotient transition morphisms. -/
 @[simp] theorem subgroupTransition_refl (H : Subgroup G) :
     subgroupTransition A (le_refl H) = 𝟙 (quotient A H) := submonoidTransition_refl A H.toSubmonoid
+
 /-- Transitivity of subgroup quotient transition morphisms. -/
 @[reassoc (attr := simp)] theorem subgroupTransition_trans {H K L : Subgroup G}
     (hHK : H ≤ K) (hKL : K ≤ L) :
     subgroupTransition A hHK ≫ subgroupTransition A hKL = subgroupTransition A (hHK.trans hKL) :=
   submonoidTransition_trans A (Subgroup.toSubmonoid_le.mpr hHK) (Subgroup.toSubmonoid_le.mpr hKL)
+
 /-- Canonical tower morphism `quotient A H ⟶ quotient A G` for a subgroup `H` of `G`. -/
 noncomputable def subgroupMap (H : Subgroup G) : quotient A H ⟶ quotient A G :=
   submonoidMap A H.toSubmonoid
+
 /-- Unfolding lemma for `subgroupMap`. -/
 theorem subgroupMap_def (H : Subgroup G) : subgroupMap A H = submonoidMap A H.toSubmonoid := (rfl)
+
 /-- Compatibility of `subgroupMap` with quotient projections. -/
 @[reassoc (attr := simp)] theorem projection_subgroupMap (H : Subgroup G) :
     projection A H ≫ subgroupMap A H = projection A G := projection_submonoidMap A H.toSubmonoid
+
 /-- Compatibility of `subgroupTransition` with `subgroupMap`. -/
 @[reassoc (attr := simp)] theorem subgroupTransition_subgroupMap {H K : Subgroup G} (hHK : H ≤ K) :
     subgroupTransition A hHK ≫ subgroupMap A K = subgroupMap A H :=
@@ -295,16 +329,19 @@ noncomputable def affineHomEquiv (A : Type u) (G : Type v) [CommRing A] [Monoid 
     (quotient A G ⟶ Y) ≃ {f : Spec (.of A) ⟶ Y // ∀ g : G, specComap A G g ≫ f = f} :=
   ⟨fun h ↦ ⟨projection A G ≫ h, fun g ↦ by simp⟩, fun f ↦ desc f.1 f.2, desc_projection,
     fun f ↦ Subtype.ext (projection_desc f.1 f.2)⟩
+
 /-- Unfolding lemma for `affineHomEquiv`. -/
 theorem affineHomEquiv_def (A : Type u) (G : Type v) [CommRing A] [Monoid G]
     [MulSemiringAction G A] (Y : Scheme.{u}) [IsAffine Y] : affineHomEquiv A G Y =
       { toFun := fun h ↦ ⟨projection A G ≫ h, fun g ↦ by simp⟩, invFun := fun f ↦ desc f.1 f.2,
         left_inv := desc_projection, right_inv := fun f ↦ Subtype.ext (projection_desc f.1 f.2) } :=
   (rfl)
+
 /-- Underlying morphism of `affineHomEquiv A G Y h` is `projection A G ≫ h`. -/
 @[simp, grind =] theorem affineHomEquiv_apply_coe {A : Type u} {G : Type v} [CommRing A] [Monoid G]
     [MulSemiringAction G A] {Y : Scheme.{u}} [IsAffine Y] (h : quotient A G ⟶ Y) :
     ((affineHomEquiv A G Y h) : Spec (.of A) ⟶ Y) = projection A G ≫ h := (rfl)
+
 /-- Inverse of `affineHomEquiv` is given by `desc`. -/
 @[simp, grind =] theorem affineHomEquiv_symm_apply {A : Type u} {G : Type v} [CommRing A] [Monoid G]
     [MulSemiringAction G A] {Y : Scheme.{u}} [IsAffine Y]
@@ -317,16 +354,19 @@ noncomputable def homEquivOfFinite (A : Type u) (G : Type v) [CommRing A] [Group
     (quotient A G ⟶ X) ≃ {f : Spec (.of A) ⟶ X // ∀ g : G, specComap A G g ≫ f = f} :=
   ⟨fun h ↦ ⟨projection A G ≫ h, fun g ↦ by simp⟩, fun f ↦ descOfFinite f.1 f.2,
     descOfFinite_projection, fun f ↦ Subtype.ext (projection_descOfFinite f.1 f.2)⟩
+
 /-- Unfolding lemma for `homEquivOfFinite`. -/
 theorem homEquivOfFinite_def (A : Type u) (G : Type v) [CommRing A] [Group G]
     [MulSemiringAction G A] [Finite G] (X : Scheme.{u}) : homEquivOfFinite A G X =
       { toFun := fun h ↦ ⟨projection A G ≫ h, fun g ↦ by simp⟩,
         invFun := fun f ↦ descOfFinite f.1 f.2, left_inv := descOfFinite_projection,
         right_inv := fun f ↦ Subtype.ext (projection_descOfFinite f.1 f.2) } := (rfl)
+
 /-- Underlying morphism of `homEquivOfFinite A G X h` is `projection A G ≫ h`. -/
 @[simp, grind =] theorem homEquivOfFinite_apply_coe {A : Type u} {G : Type v} [CommRing A] [Group G]
     [MulSemiringAction G A] [Finite G] {X : Scheme.{u}} (h : quotient A G ⟶ X) :
     ((homEquivOfFinite A G X h) : Spec (.of A) ⟶ X) = projection A G ≫ h := (rfl)
+
 /-- Inverse of `homEquivOfFinite` is given by `descOfFinite`. -/
 @[simp, grind =] theorem homEquivOfFinite_symm_apply {A : Type u} {G : Type v} [CommRing A]
     [Group G] [MulSemiringAction G A] [Finite G] {X : Scheme.{u}}
@@ -376,6 +416,7 @@ def quotientGroupMulSemiringAction : MulSemiringAction (G ⧸ N) (FixedPoints.su
       map_one' := by ext x; exact one_smul G x.1
       map_mul' := fun g₁ g₂ ↦ by ext x; exact mul_smul g₁ g₂ x.1 }
     fun n hn ↦ by ext x; exact x.2 ⟨n, hn⟩
+
 variable {A N} in
 /-- Underlying action of a coset `(g : G ⧸ N)` on `FixedPoints.subring A N`. -/
 @[simp, grind =] theorem coe_quotientGroupSMul_mk (g : G) (x : FixedPoints.subring A N) :
@@ -394,11 +435,13 @@ def iteratedFixedSubringEquiv :
         Subtype.ext ((coe_quotientGroupSMul_mk g ⟨y.1, fun n ↦ y.2 n.1⟩).trans (y.2 g))⟩
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl }
+
 /-- Underlying element of `iteratedFixedSubringEquiv A N x` in `A`. -/
 @[simp, grind =] theorem coe_iteratedFixedSubringEquiv_apply
     (x : let _ := quotientGroupMulSemiringAction A N;
       FixedPoints.subring (FixedPoints.subring A N) (G ⧸ N)) :
     (iteratedFixedSubringEquiv A N x : A) = (x.1 : A) := (rfl)
+
 /-- Underlying element of `(iteratedFixedSubringEquiv A N).symm y` in `A`. -/
 @[simp, grind =] theorem coe_iteratedFixedSubringEquiv_symm_apply (y : FixedPoints.subring A G) :
     (((iteratedFixedSubringEquiv A N).symm y).1 : A) = (y : A) := (rfl)
@@ -408,9 +451,11 @@ noncomputable def normalQuotientIso :
     (let _ := quotientGroupMulSemiringAction A N;
       quotient (FixedPoints.subring A N) (G ⧸ N)) ≅ quotient A G :=
   specIsoOfRingEquiv (iteratedFixedSubringEquiv A N).symm
+
 /-- Forward morphism of `normalQuotientIso A N`. -/
 theorem normalQuotientIso_hom : (normalQuotientIso A N).hom =
     Spec.map (CommRingCat.ofHom (iteratedFixedSubringEquiv A N).symm.toRingHom) := (rfl)
+
 /-- Compatibility of `normalQuotientIso A N` with the `G ⧸ N`-quotient projection. -/
 @[reassoc] theorem projection_normalQuotientIso_hom :
     (let _ := quotientGroupMulSemiringAction A N;
@@ -419,6 +464,7 @@ theorem normalQuotientIso_hom : (normalQuotientIso A N).hom =
   dsimp only; rw [projection_def, normalQuotientIso_hom, subgroupMap_def, submonoidMap_def]
   change Spec.map (CommRingCat.ofHom _) ≫ Spec.map (CommRingCat.ofHom _) = _
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]; rfl
+
 /-- Two-step quotient factorization through `normalQuotientIso A N` recovers `projection A G`. -/
 @[reassoc (attr := simp)] theorem projection_projection_normalQuotientIso_hom :
     projection A N ≫
@@ -443,6 +489,7 @@ private noncomputable def algHomOfSpecOver {R S T : Type u} [CommRing R] [CommRi
       have h := congrArg Spec.preimage hu
       rw [Spec.preimage_comp, Spec.preimage_map, Spec.preimage_map] at h
       exact congrArg (fun k : CommRingCat.of R ⟶ .of T ↦ k.hom r) h }
+
 private theorem algHomOfSpecOver_smul_of_specComap {B C C' : Type u} {G : Type v}
     [CommRing B] [CommRing C] [CommRing C'] [Algebra B C] [Algebra B C']
     [Monoid G] [MulSemiringAction G C] [MulSemiringAction G C']
@@ -456,12 +503,14 @@ private theorem algHomOfSpecOver_smul_of_specComap {B C C' : Type u} {G : Type v
   rw [Spec.preimage_comp, Spec.preimage_comp, preimage_specComap,
     preimage_specComap] at h
   exact congrArg (fun k : CommRingCat.of C ⟶ .of C' ↦ k.hom c) h
+
 private lemma inv_specMap_base_of_hom {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R T] (e : Spec (.of T) ≅ Spec (.of S))
     (he : e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)) =
       Spec.map (CommRingCat.ofHom (algebraMap R T))) :
     e.inv ≫ Spec.map (CommRingCat.ofHom (algebraMap R T)) =
       Spec.map (CommRingCat.ofHom (algebraMap R S)) := by rw [← he, Iso.inv_hom_id_assoc]
+
 private lemma specComap_inv_of_hom {C C' : Type u} {G : Type v} [CommRing C] [CommRing C']
     [Monoid G] [MulSemiringAction G C] [MulSemiringAction G C'] (e : Spec (.of C') ≅ Spec (.of C))
     (heG : ∀ g : G, specComap C' G g ≫ e.hom =
@@ -485,11 +534,13 @@ noncomputable def specFixedPointsPullbackIso
     Spec (.of C) ≅ pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))
       (Spec.map (CommRingCat.ofHom (algebraMap A (FixedPoints.subalgebra A C G)))) :=
   (isPullback_SpecMap_fixedPoints hG).isoPullback
+
 /-- Unfolding lemma for `specFixedPointsPullbackIso`. -/
 theorem specFixedPointsPullbackIso_def
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤) :
     specFixedPointsPullbackIso (A := A) (C := C) hG =
       (isPullback_SpecMap_fixedPoints hG).isoPullback := (rfl)
+
 /-- First projection of `(specFixedPointsPullbackIso hG).hom` is `Spec.map` of `B → C`. -/
 @[reassoc (attr := simp)] theorem specFixedPointsPullbackIso_hom_fst
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤) :
@@ -497,6 +548,7 @@ theorem specFixedPointsPullbackIso_def
         pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap A B)))
           (Spec.map (CommRingCat.ofHom (algebraMap A (FixedPoints.subalgebra A C G)))) =
       Spec.map (CommRingCat.ofHom (algebraMap B C)) := IsPullback.isoPullback_hom_fst _
+
 /-- Second projection of `(specFixedPointsPullbackIso hG).hom` is `Spec.map` of `C^G ↪ C`. -/
 @[reassoc (attr := simp)] theorem specFixedPointsPullbackIso_hom_snd
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤) :
@@ -505,6 +557,7 @@ theorem specFixedPointsPullbackIso_def
           (Spec.map (CommRingCat.ofHom (algebraMap A (FixedPoints.subalgebra A C G)))) =
       Spec.map (CommRingCat.ofHom (algebraMap (FixedPoints.subalgebra A C G) C)) :=
   IsPullback.isoPullback_hom_snd _
+
 /-- Composing `(specFixedPointsPullbackIso hG).inv` with `Spec.map` of `B → C` yields `fst`. -/
 @[reassoc (attr := simp)] theorem specFixedPointsPullbackIso_inv_fst
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤) :
@@ -513,6 +566,7 @@ theorem specFixedPointsPullbackIso_def
       pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap A B)))
         (Spec.map (CommRingCat.ofHom (algebraMap A (FixedPoints.subalgebra A C G)))) :=
   IsPullback.isoPullback_inv_fst _
+
 /-- Composing `(specFixedPointsPullbackIso hG).inv` with `Spec.map` of `C^G ↪ C` yields `snd`. -/
 @[reassoc (attr := simp)] theorem specFixedPointsPullbackIso_inv_snd
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤) :
@@ -556,6 +610,7 @@ noncomputable def equivariantAlgHomEquiv
   right_inv f := Subtype.ext <| algHom_ext_fixedPoints (A := A) hG fun x ↦ by
     simpa using (existsUnique_algHom_extend_fixedPoints (B := B) hG
       (f.1.fixedPointsAlgHom A G f.2)).choose_spec.1.1 x
+
 /-- Evaluation of `equivariantAlgHomEquiv hG φ` on a `G`-fixed element `x`. -/
 @[simp, grind =] theorem equivariantAlgHomEquiv_apply_coe
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -563,6 +618,7 @@ noncomputable def equivariantAlgHomEquiv
     (x : FixedPoints.subalgebra A C G) :
     ((equivariantAlgHomEquiv (A := A) hG φ) : C →ₐ[B] C') x = φ x :=
   (existsUnique_algHom_extend_fixedPoints (B := B) hG φ).choose_spec.1.1 x
+
 /-- Evaluation of `(equivariantAlgHomEquiv hG).symm f` on `x : C^G`. -/
 @[simp, grind =] theorem equivariantAlgHomEquiv_symm_apply
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -617,6 +673,7 @@ noncomputable def equivariantSpecHomEquiv
     apply Subtype.ext; apply Spec.preimage_injective
     dsimp only; rw [Spec.preimage_map]
     ext c; exact congrArg (fun k : C →ₐ[B] C' ↦ k c) hf
+
 /-- Compatibility of `equivariantSpecHomEquiv hG u` with `Spec.map` of `C^G ↪ C`. -/
 @[reassoc (attr := simp)] theorem equivariantSpecHomEquiv_apply_specMap_fixedPoints
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -630,6 +687,7 @@ noncomputable def equivariantSpecHomEquiv
   apply Spec.preimage_injective
   rw [Spec.preimage_comp, Spec.preimage_comp, Spec.preimage_map, Spec.preimage_map]
   ext x; simp [equivariantSpecHomEquiv, algHomOfSpecOver]
+
 /-- Compatibility of `(equivariantSpecHomEquiv hG).symm v` with `Spec.map` of `C^G ↪ C`. -/
 @[reassoc (attr := simp)] theorem specMap_fixedPoints_equivariantSpecHomEquiv_symm_apply
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -710,6 +768,7 @@ noncomputable def equivariantSpecIsoEquiv
     (equivariantSpecHomEquiv (A := A) (C := C) (C' := C') hG).left_inv ⟨e.1.hom, e.2⟩
   right_inv e := Subtype.ext <| Iso.ext <| congrArg Subtype.val <|
     (equivariantSpecHomEquiv (A := A) (C := C) (C' := C') hG).right_inv ⟨e.1.hom, e.2⟩
+
 /-- Underlying forward morphism of `equivariantSpecIsoEquiv hG e`. -/
 @[simp] theorem equivariantSpecIsoEquiv_apply_hom
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -719,6 +778,7 @@ noncomputable def equivariantSpecIsoEquiv
         Spec.map (CommRingCat.ofHom (algebraMap A (FixedPoints.subalgebra A C' G)))}) :
     (equivariantSpecIsoEquiv (A := A) (C := C) (C' := C') hG e).1.hom =
       (equivariantSpecHomEquiv (A := A) (C := C) (C' := C') hG ⟨e.1.hom, e.2⟩).1 := (rfl)
+
 /-- Underlying forward morphism of `(equivariantSpecIsoEquiv hG).symm e`. -/
 @[simp] theorem equivariantSpecIsoEquiv_symm_apply_hom
     (hG : ∀ g : G, g ≠ 1 → Ideal.span (Set.range fun b : B ↦ g • b - b) = ⊤)
@@ -747,16 +807,19 @@ private def zmodTwoSwapHom : Multiplicative (ZMod 2) →* (ℚ × ℚ →+* ℚ 
 @[instance_reducible]
 def swapRatProdMulSemiringAction : MulSemiringAction (Multiplicative (ZMod 2)) (ℚ × ℚ) :=
   MulSemiringAction.compHom (ℚ × ℚ) zmodTwoSwapHom
+
 /-- Unfolding lemma for the coordinate-swap `Multiplicative (ZMod 2)`-action on `ℚ × ℚ`. -/
 theorem swapRatProd_smul_def (g : Multiplicative (ZMod 2)) (p : ℚ × ℚ) :
     let _ := swapRatProdMulSemiringAction
     g • p = (if g.toAdd = 0 then RingHom.id _ else RingEquiv.prodComm.toRingHom) p := (rfl)
+
 /-- The generator `ofAdd 1` acts on `ℚ × ℚ` by swapping coordinates. -/
 @[simp] theorem swapRatProd_ofAdd_one_smul (p : ℚ × ℚ) :
     let _ := swapRatProdMulSemiringAction
     Multiplicative.ofAdd (1 : ZMod 2) • p = p.swap := by
   dsimp only; let _ := swapRatProdMulSemiringAction; have h10 : (1 : ZMod 2) ≠ 0 := by decide
   rw [swapRatProd_smul_def]; simp [h10]
+
 /-- The coordinate-swap action on `ℚ × ℚ` commutes with diagonal `ℚ` scalars. -/
 theorem swapRatProd_smulCommClass :
     let _ := swapRatProdMulSemiringAction
@@ -776,19 +839,23 @@ def swapRatProdFixedSubringEquiv :
         have hswap := x.2 (Multiplicative.ofAdd (1 : ZMod 2))
         rw [swapRatProd_ofAdd_one_smul] at hswap; exact (congrArg Prod.fst hswap).symm
       right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl }
+
 /-- Forward map of `swapRatProdFixedSubringEquiv` projects onto the first coordinate. -/
 @[simp, grind =] theorem swapRatProdFixedSubringEquiv_apply
     (x : let _ := swapRatProdMulSemiringAction;
       FixedPoints.subring (ℚ × ℚ) (Multiplicative (ZMod 2))) :
     swapRatProdFixedSubringEquiv x = x.1.1 := (rfl)
+
 /-- Inverse map of `swapRatProdFixedSubringEquiv` embeds `ℚ` diagonally into `ℚ × ℚ`. -/
 @[simp, grind =] theorem coe_swapRatProdFixedSubringEquiv_symm_apply (q : ℚ) :
     (swapRatProdFixedSubringEquiv.symm q : ℚ × ℚ) = (q, q) := (rfl)
+
 /-- Affine invariant quotient of `ℚ × ℚ` by `Multiplicative (ZMod 2)` is isomorphic to `Spec ℚ`. -/
 noncomputable def quotientRatProdIso :
     (let _ := swapRatProdMulSemiringAction;
       quotient (ℚ × ℚ) (Multiplicative (ZMod 2))) ≅ Spec (.of ℚ) :=
   specIsoOfRingEquiv swapRatProdFixedSubringEquiv.symm
+
 /-- Diagonal `ℚ` is the invariant ring of `ℚ × ℚ` under coordinate swap. -/
 theorem swapRatProd_isInvariant :
     let _ := swapRatProdMulSemiringAction
@@ -812,6 +879,7 @@ theorem span_range_smul_sub_ratProd_eq_top :
       Ideal.subset_span ⟨(1, 0), rfl⟩
     convert Ideal.mul_mem_left _ ((-1 : ℚ), (1 : ℚ)) hmem using 1
     rw [swapRatProd_ofAdd_one_smul]; ext <;> norm_num
+
 /-- Positive torsor witness: `actionMap` for coordinate swap on `Spec (ℚ × ℚ)` is an isomorphism. -/
 theorem isIso_actionMap_ratProd :
     let _ := swapRatProdMulSemiringAction
@@ -828,6 +896,7 @@ theorem nontrivial_spec_polynomial_ratProd : Nontrivial (Spec (.of (Polynomial (
   have hX : (Polynomial.X : Polynomial (ℚ × ℚ)) ∈ RingHom.ker φ₀ := by simp [φ₀, RingHom.mem_ker]
   have heq : RingHom.ker φ₀ = RingHom.ker φ₁ := congrArg PrimeSpectrum.asIdeal h
   rw [heq] at hX; simp [φ₁, RingHom.mem_ker] at hX
+
 /-- Coefficientwise swap on `Polynomial (ℚ × ℚ)` acts via `Polynomial.mapRingHom`. -/
 theorem swapRatProdPoly_smul_eq_mapRingHom (g : Multiplicative (ZMod 2)) (p : Polynomial (ℚ × ℚ)) :
     (let _ := swapRatProdMulSemiringAction; g • p) = (let _ := swapRatProdMulSemiringAction;
@@ -863,12 +932,14 @@ noncomputable def swapRatProdPolyFixedSubalgebraEquiv :
           (algebraMap ℚ (Polynomial ℚ) q).coeff n
         rw [IsScalarTower.algebraMap_apply ℚ (ℚ × ℚ) (Polynomial (ℚ × ℚ)),
           Polynomial.algebraMap_apply, Polynomial.algebraMap_eq, Polynomial.map_C]; rfl }
+
 /-- Forward map of `swapRatProdPolyFixedSubalgebraEquiv` takes first-coordinate coefficients. -/
 @[simp, grind =] theorem swapRatProdPolyFixedSubalgebraEquiv_apply
     (f : let _ := swapRatProdMulSemiringAction
       have : SMulCommClass (Multiplicative (ZMod 2)) ℚ (ℚ × ℚ) := swapRatProd_smulCommClass
       FixedPoints.subalgebra ℚ (Polynomial (ℚ × ℚ)) (Multiplicative (ZMod 2))) :
     swapRatProdPolyFixedSubalgebraEquiv f = f.1.map (RingHom.fst ℚ ℚ) := (rfl)
+
 /-- Inverse map of `swapRatProdPolyFixedSubalgebraEquiv` maps `ℚ[X]` diagonally. -/
 @[simp, grind =] theorem coe_swapRatProdPolyFixedSubalgebraEquiv_symm_apply (p : Polynomial ℚ) :
     (swapRatProdPolyFixedSubalgebraEquiv.symm p : Polynomial (ℚ × ℚ)) =

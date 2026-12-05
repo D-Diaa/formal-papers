@@ -164,10 +164,15 @@ private def execClampInt (lo hi z : ℤ) : ℤ :=
   if z < lo then lo else if hi < z then hi else z
 
 private def execMod (N : ℕ) : ℕ := N * N + 1
+
 private def execS (N : ℕ) : ℕ := 64 * execMod N
+
 private def execQ (N : ℕ) : ℕ := 64 * N ^ 3 * (execS N) ^ 2
+
 private def execT (N : ℕ) : ℕ := 16 * N ^ 4 * (execS N) ^ 2
+
 private def execP (N : ℕ) : ℕ := 384 * N ^ 4 * (5 * Nat.clog 2 N + 10)
+
 private def execMu (N : ℕ) : ℕ := N * N + 1
 
 private def rayNum (N : ℕ) (B_tab : List (List ℤ)) (v : List ℤ) : ℤ :=
@@ -263,12 +268,19 @@ private lemma polytime_congr_fun {α β : Type} {encA : α ↪ List Bool} {encB 
   exact this ▸ h
 
 private lemma execTruncDiv_eq (z : ℤ) (d : ℕ) : execTruncDiv z d = truncDiv z d := rfl
+
 private lemma execClampInt_eq (lo hi z : ℤ) : execClampInt lo hi z = clampInt lo hi z := rfl
+
 private lemma execMod_eq (N : ℕ) : execMod N = tardosMod N := rfl
+
 private lemma execS_eq (N : ℕ) : execS N = subgradParamS N := rfl
+
 private lemma execQ_eq (N : ℕ) : execQ N = subgradParamQ N := rfl
+
 private lemma execT_eq (N : ℕ) : execT N = subgradSteps N := rfl
+
 private lemma execP_eq (N : ℕ) : execP N = powerSteps N := rfl
+
 private lemma execMu_eq (N : ℕ) : execMu N = spectralShift N := rfl
 
 private lemma polytime_execTruncDiv' {α : Type} {encIn : α ↪ List Bool}

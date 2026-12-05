@@ -100,7 +100,9 @@ theorem rankList_def : ∀ cs : List (OrderedTree α),
   | _ :: _ :: _ => rfl
 
 @[simp, grind =] theorem rankList_nil : rankList ([] : List (OrderedTree α)) = 0 := rfl
+
 @[simp, grind =] theorem rankList_singleton (c : OrderedTree α) : rankList [c] = c.rank := rfl
+
 @[simp, grind =]
 theorem rankList_cons_cons (c d : OrderedTree α) (ds : List (OrderedTree α)) :
     rankList (c :: d :: ds) = min c.rank (rankList (d :: ds)) := rfl
@@ -419,9 +421,11 @@ theorem isPathType_iff (t : OrderedTree α) :
   isPathType_def t
 
 @[simp] theorem isPathType_leaf (l : α) : (node l []).IsPathType := trivial
+
 @[simp, grind =]
 theorem isPathType_singleton_iff (l : α) (c : OrderedTree α) :
     (node l [c]).IsPathType ↔ c.IsPathType := Iff.rfl
+
 @[simp]
 theorem not_isPathType_cons_cons (l : α) (c d : OrderedTree α) (ds : List (OrderedTree α)) :
     ¬ (node l (c :: d :: ds)).IsPathType := id
@@ -733,6 +737,7 @@ def chainFrom (a : ℕ) : ℕ → OrderedTree ℕ
   | k + 1 => .node a [chainFrom (a + 1) k]
 
 @[simp, grind =] theorem chainFrom_zero (a : ℕ) : chainFrom a 0 = .node a [] := rfl
+
 @[simp, grind =]
 theorem chainFrom_succ (a k : ℕ) : chainFrom a (k + 1) = .node a [chainFrom (a + 1) k] := rfl
 

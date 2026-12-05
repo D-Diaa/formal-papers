@@ -1410,10 +1410,12 @@ theorem repCount_def (U : UnramifiedQuadEtale O F O_E E) (e k : ℕ) {n : ℕ}
     (B : Matrix (Fin n) (Fin n) O_E) : repCount U e k B =
       Nat.card { X : Matrix (Fin k) (Fin n) (QuotOE U e) // Xᴴ * X = B.map (QuotOE.mk U e) } := by
   rfl
+
 theorem repDensity_def (U : UnramifiedQuadEtale O F O_E E) (e k : ℕ) {n : ℕ}
     (B : Matrix (Fin n) (Fin n) O_E) : repDensity U e k B =
       ((U.resCard : ℂ) ^ (n ^ 2 * e) / (U.resCard : ℂ) ^ (2 * n * k * e)) *
         (repCount U e k B : ℂ) := by rfl
+
 theorem repCount_conj_gl (U : UnramifiedQuadEtale O F O_E E) (e k : ℕ) {n : ℕ}
     (g : GL (Fin n) O_E) (B : Matrix (Fin n) (Fin n) O_E) :
     repCount U e k (g.valᴴ * B * g.val) = repCount U e k B := by

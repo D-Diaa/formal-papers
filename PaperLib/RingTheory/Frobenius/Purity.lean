@@ -84,20 +84,28 @@ section SimpAPI
 variable (r : R) (x y : FrobeniusPushforward R p hp)
 /-- Underlying element of `0` in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_zero : (0 : FrobeniusPushforward R p hp).val = 0 := rfl
+
 /-- Underlying element of `1` in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_one : (1 : FrobeniusPushforward R p hp).val = 1 := rfl
+
 /-- Underlying element of a sum in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_add : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying element of a negation in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_neg : (-x).val = -x.val := rfl
+
 /-- Underlying element of a difference in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_sub : (x - y).val = x.val - y.val := rfl
+
 /-- Underlying element of a product in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_mul : (x * y).val = x.val * y.val := rfl
+
 /-- Underlying element of a natural power in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_pow (n : ℕ) : (x ^ n).val = x.val ^ n := rfl
+
 /-- Underlying element of a natural-number cast in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_natCast (n : ℕ) : (n : FrobeniusPushforward R p hp).val = n := rfl
+
 /-- Underlying element of an integer cast in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_intCast (z : ℤ) : (z : FrobeniusPushforward R p hp).val = z := rfl
 end SimpAPI
@@ -106,16 +114,21 @@ variable (R p hp) in
 def ringEquiv : R ≃+* FrobeniusPushforward R p hp where
   toFun r := ⟨r⟩; invFun x := x.val
   left_inv _ := rfl; right_inv _ := rfl; map_mul' _ _ := rfl; map_add' _ _ := rfl
+
 /-- Definitional formula for `Ring.FrobeniusPushforward.ringEquiv`. -/
 theorem ringEquiv_def (r : R) : ringEquiv R p hp r = ⟨r⟩ := rfl
+
 /-- Underlying value of `ringEquiv R p hp r`. -/
 @[simp, grind =] theorem val_ringEquiv (r : R) : (ringEquiv R p hp r).val = r := rfl
+
 variable (x : FrobeniusPushforward R p hp) in
 /-- Inverse evaluation formula for `Ring.FrobeniusPushforward.ringEquiv`. -/
 @[simp, grind =] theorem ringEquiv_symm_apply : (ringEquiv R p hp).symm x = x.val := rfl
+
 variable (x : FrobeniusPushforward R p hp) in
 /-- Applying `Ring.FrobeniusPushforward.ringEquiv` to `x.val` recovers `x`. -/
 @[simp, grind =] theorem ringEquiv_val : ringEquiv R p hp x.val = x := rfl
+
 /-- The `R`-algebra structure on $F_* R$ in which `r : R` acts by multiplication by `r ^ p`. -/
 instance instAlgebra : Algebra R (FrobeniusPushforward R p hp) where
   smul r x := ⟨r ^ p * x.val⟩
@@ -123,30 +136,38 @@ instance instAlgebra : Algebra R (FrobeniusPushforward R p hp) where
   commutes' _ x := FrobeniusPushforward.ext (mul_comm _ x.val)
   smul_def' r x := FrobeniusPushforward.ext (by
     change r ^ p * x.val = TauCeti.powRingHom R p hp r * x.val; rw [TauCeti.powRingHom_apply])
+
 variable (r : R) (x : FrobeniusPushforward R p hp) in
 /-- Underlying element of scalar multiplication `r • x` in `Ring.FrobeniusPushforward`. -/
 @[simp, grind =] theorem val_smul : (r • x).val = r ^ p * x.val := rfl
+
 /-- Evaluation formula for `algebraMap R (FrobeniusPushforward R p hp)`. -/
 @[simp, grind =] theorem algebraMap_apply (r : R) :
     algebraMap R (FrobeniusPushforward R p hp) r = ringEquiv R p hp (r ^ p) := by
   change ringEquiv R p hp (TauCeti.powRingHom R p hp r) = _; rw [TauCeti.powRingHom_apply]
+
 /-- Underlying value of `algebraMap R (FrobeniusPushforward R p hp) r`. -/
 theorem val_algebraMap (r : R) :
     (algebraMap R (FrobeniusPushforward R p hp) r).val = r ^ p := by rw [algebraMap_apply]; rfl
+
 /-- Factorization of `algebraMap R (FrobeniusPushforward R p hp)` through `TauCeti.powRingHom`. -/
 theorem algebraMap_eq : algebraMap R (FrobeniusPushforward R p hp) =
     (ringEquiv R p hp).toRingHom.comp (TauCeti.powRingHom R p hp) := rfl
+
 /-- `FrobeniusPushforward R p hp` is subsingleton whenever `R` is subsingleton. -/
 instance instSubsingleton [Subsingleton R] : Subsingleton (FrobeniusPushforward R p hp) :=
   (ringEquiv R p hp).symm.injective.subsingleton
+
 /-- `FrobeniusPushforward R p hp` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (FrobeniusPushforward R p hp) :=
   (ringEquiv R p hp).injective.nontrivial
+
 /-- `FrobeniusPushforward R p hp` has characteristic `p` whenever `R` has characteristic `p`. -/
 instance instCharP [CharP R p] : CharP (FrobeniusPushforward R p hp) p where
   cast_eq_zero_iff x := by
     rw [← CharP.cast_eq_zero_iff R p x]
     exact ⟨fun h ↦ congrArg val h, fun h ↦ FrobeniusPushforward.ext h⟩
+
 /-- Module finiteness of $F_* R$ over `R` is equivalent to finiteness of `TauCeti.powRingHom`. -/
 theorem finite_iff : Module.Finite R (FrobeniusPushforward R p hp) ↔ (TauCeti.powRingHom R p
     hp).Finite := by
@@ -158,15 +179,18 @@ theorem finite_iff : Module.Finite R (FrobeniusPushforward R p hp) ↔ (TauCeti.
   exact ⟨fun _ ↦ @Module.Finite.equiv R (FrobeniusPushforward R p hp) R _ _ _ _ alg.toModule _
     e.symm.toLinearEquiv, fun h ↦ @Module.Finite.equiv R R (FrobeniusPushforward R p hp) _ _
     alg.toModule _ _ h e.toLinearEquiv⟩
+
 /-- Over a Noetherian ring `R`, finiteness of `powRingHom` gives finite presentation of $F_* R$. -/
 theorem finitePresentation_of_noetherian [IsNoetherianRing R] (hfin : (TauCeti.powRingHom R p
     hp).Finite) : Module.FinitePresentation R (FrobeniusPushforward R p hp) :=
   have : Module.Finite R (FrobeniusPushforward R p hp) := finite_iff.mpr hfin
   Module.finitePresentation_of_finite R (FrobeniusPushforward R p hp)
+
 /-- Over a Noetherian `CharP R p` ring, finiteness of `frobenius R p` finitely presents $F_* R$. -/
 theorem finitePresentation_of_charP_of_finite [CharP R p] [IsNoetherianRing R] (hfin : (frobenius R
     p).Finite) : Module.FinitePresentation R (FrobeniusPushforward R p (CharP.cast_eq_zero R p)) :=
   finitePresentation_of_noetherian (by rwa [TauCeti.powRingHom_eq_frobenius])
+
 /-- `φ : FrobeniusPushforward R p hp →ₗ[R] R` satisfies `φ 1 = 1` iff it retracts `algebraMap`. -/
 theorem apply_one_eq_one_iff_comp_algebraLinearMap (φ : FrobeniusPushforward R p hp →ₗ[R] R) : φ 1
     = 1 ↔ φ.comp (Algebra.linearMap R (FrobeniusPushforward R p hp)) = LinearMap.id :=
@@ -231,33 +255,39 @@ theorem isFPure_iff_isPure (hp : (p : R) = 0) :
       (fun r ↦ by
         rw [PaperLib.algebraMap_frobeniusBase_self, FrobeniusPushforward.algebraMap_apply,
           RingEquiv.symm_apply_apply, RingEquiv.symm_apply_apply]) hpure⟩
+
 /-- Given `(p : R) = 0`, `R` is $F$-pure at `p` iff `m ↦ 1 ⊗ₜ m` into $F_* R \otimes_R M$ is
 injective for every `R`-module `M`. -/
 theorem isFPure_iff_tmul_one_injective (hp : (p : R) = 0) : IsFPure R p ↔ ∀ (M : Type u)
     [AddCommGroup M] [Module R M],
     Function.Injective (fun m : M ↦ (1 : FrobeniusPushforward R p hp) ⊗ₜ[R] m) := by
   rw [isFPure_iff_isPure hp, Algebra.isPure_iff]
+
 variable (R p) in
 /-- Under `[CharP R p]`, `R` is $F$-pure at `p` iff `FrobeniusPushforward R p _` is pure over `R`.
 -/
 theorem isFPure_iff_of_charP [CharP R p] :
     IsFPure R p ↔ Algebra.IsPure R (FrobeniusPushforward R p (CharP.cast_eq_zero R p)) :=
   isFPure_iff_isPure (CharP.cast_eq_zero R p)
+
 /-- Universe-polymorphic base-change injectivity `M → F_* R ⊗[R] M` for an $F$-pure ring `R`. -/
 theorem IsFPure.tmul_one_injective (h : IsFPure R p) (hp : (p : R) = 0) (M : Type w)
     [AddCommGroup M] [Module R M] :
     Function.Injective (fun m : M ↦ (1 : FrobeniusPushforward R p hp) ⊗ₜ[R] m) :=
   have : Algebra.IsPure R (FrobeniusPushforward R p hp) := (isFPure_iff_isPure hp).mp h
   Algebra.IsPure.tmul_one_injective R (FrobeniusPushforward R p hp) M
+
 /-- Given `(p : R) = 0`, `R` is cyclically $F$-pure at `p` iff `TauCeti.powRingHom R p hp` is
 cyclically pure. -/
 theorem isCyclicallyFPure_iff_isCyclicallyPure (hp : (p : R) = 0) :
     IsCyclicallyFPure R p ↔ (TauCeti.powRingHom R p hp).IsCyclicallyPure :=
   ⟨fun h ↦ h.isCyclicallyPure_powRingHom_of_eq R p hp, fun h ↦ ⟨hp, h⟩⟩
+
 /-- Ideal-contraction characterization of cyclic $F$-purity under `(p : R) = 0`. -/
 theorem isCyclicallyFPure_iff_comap_map (hp : (p : R) = 0) : IsCyclicallyFPure R p ↔ ∀ I : Ideal R,
     (I.map (TauCeti.powRingHom R p hp)).comap (TauCeti.powRingHom R p hp) = I := by
   rw [isCyclicallyFPure_iff_isCyclicallyPure hp, RingHom.isCyclicallyPure_iff]
+
 variable (R p) in
 /-- Under `[CharP R p]`, `R` is cyclically $F$-pure at `p` iff `frobenius R p` is cyclically pure.
 -/
@@ -265,21 +295,25 @@ theorem isCyclicallyFPure_iff_of_charP [CharP R p] :
     IsCyclicallyFPure R p ↔ (frobenius R p).IsCyclicallyPure := by
   rw [isCyclicallyFPure_iff_isCyclicallyPure (CharP.cast_eq_zero R p),
     TauCeti.powRingHom_eq_frobenius]
+
 /-- Evaluation formula for `Ring.frobeniusSplittingEquivLinearRetraction`. -/
 @[simp, grind =] theorem frobeniusSplittingEquivLinearRetraction_apply (hp : (p : R) = 0)
     (σ : TauCeti.FrobeniusSplitting R p) (x : FrobeniusPushforward R p hp) :
     (frobeniusSplittingEquivLinearRetraction R p hp σ).1 x = σ x.val := rfl
+
 /-- Inverse evaluation formula for `Ring.frobeniusSplittingEquivLinearRetraction`. -/
 @[simp, grind =] theorem frobeniusSplittingEquivLinearRetraction_symm_apply (hp : (p : R) = 0)
     (φ : {φ : FrobeniusPushforward R p hp →ₗ[R] R // φ 1 = 1}) (r : R) :
     (frobeniusSplittingEquivLinearRetraction R p hp).symm φ r =
       φ.1 (FrobeniusPushforward.ringEquiv R p hp r) := rfl
+
 /-- Given `(p : R) = 0`, `R` is Frobenius split at `p` iff $F_* R$ is `R`-linearly split. -/
 theorem isRingFrobeniusSplit_iff_isLinearlySplit (hp : (p : R) = 0) :
     TauCeti.IsRingFrobeniusSplit R p ↔ Algebra.IsLinearlySplit R (FrobeniusPushforward R p hp) := by
   rw [TauCeti.isRingFrobeniusSplit_iff, Algebra.isLinearlySplit_iff_exists_apply_one_eq_one,
     ← nonempty_subtype]
   exact (frobeniusSplittingEquivLinearRetraction R p hp).nonempty_congr
+
 variable (R p) in
 /-- `R` is Frobenius split at `p` iff `(p : R) = 0` and $F_* R$ is `R`-linearly split. -/
 theorem isRingFrobeniusSplit_iff_exists_isLinearlySplit : TauCeti.IsRingFrobeniusSplit R p ↔
@@ -294,11 +328,14 @@ namespace TauCeti
 theorem IsRingFrobeniusSplit.of_subsingleton (R : Type u) [CommRing R] [Subsingleton R] (p : ℕ)
     [Fact p.Prime] : IsRingFrobeniusSplit R p :=
   (isRingFrobeniusSplit_iff R p).mpr ⟨FrobeniusSplitting.ofSubsingleton R p⟩
+
 /-! ### 2. Frobenius purity hierarchy, finite-presentation splitting, and permanence -/
+
 /-- Every Frobenius-split ring at `p` is $F$-pure at `p`. -/
 theorem IsRingFrobeniusSplit.isFPure {R : Type u} [CommRing R] {p : ℕ} [Fact p.Prime]
     (h : IsRingFrobeniusSplit R p) : Ring.IsFPure R p :=
   @Ring.IsFrobeniusSplit.isFPure R _ p _ ⟨(isRingFrobeniusSplit_iff R p).mp h⟩
+
 /-- Every `p`-perfect commutative ring of characteristic `p` is Frobenius split at `p`. -/
 theorem IsRingFrobeniusSplit.of_perfectRing (R : Type u) [CommRing R] (p : ℕ) [Fact p.Prime] [CharP
     R p] [PerfectRing R p] : IsRingFrobeniusSplit R p :=
@@ -315,6 +352,7 @@ theorem isCyclicallyFPure_iff_forall_isFrobeniusClosed [CharP R p] :
     RingHom.isCyclicallyPure_iff]
   exact forall_congr' fun I ↦ by
     rw [Ideal.frobeniusContraction_def, Ideal.frobeniusBracketPow_def, iterateFrobenius_one]
+
 /-- Under `[Nontrivial R]` and `(p : R) = 0`, cyclic $F$-purity iff ideals are Frobenius closed. -/
 theorem isCyclicallyFPure_iff_forall_isFrobeniusClosed_of_nontrivial [Nontrivial R]
     (hp : (p : R) = 0) :
@@ -322,6 +360,7 @@ theorem isCyclicallyFPure_iff_forall_isFrobeniusClosed_of_nontrivial [Nontrivial
     IsCyclicallyFPure R p ↔ ∀ I : Ideal R, I.IsFrobeniusClosed p := by
   have : CharP R p := (CharP.charP_iff_prime_eq_zero (Fact.out : p.Prime)).mpr hp
   exact isCyclicallyFPure_iff_forall_isFrobeniusClosed p
+
 /-- Flatness of `frobenius R p` over `[CharP R p]` implies `Ring.IsFPure R p`. -/
 theorem IsFPure.of_flat_frobenius [CharP R p] (hflat : (frobenius R p).Flat) : IsFPure R p := by
   have hp : (p : R) = 0 := CharP.cast_eq_zero R p
@@ -404,6 +443,7 @@ theorem IsPure.isLinearlySplit_of_finitePresentation (R : Type u) (S : Type v) [
   have hsymm1 : (LinearMap.quotKerEquivOfSurjective π hπ).symm 1 = Submodule.Quotient.mk (1, 0) :=
     (LinearMap.quotKerEquivOfSurjective π hπ).symm_apply_eq.mpr (by simp [π])
   simp [φ, hsymm1, φ₀]
+
 /-- For finitely presented `S` over `R`, `IsLinearlySplit R S` iff `IsPure R S`. -/
 theorem isLinearlySplit_iff_isPure_of_finitePresentation (R : Type u) (S : Type v) [CommRing R]
     [Ring S] [Algebra R S] [Module.FinitePresentation R S] : IsLinearlySplit R S ↔ IsPure R S :=
@@ -418,11 +458,13 @@ theorem isRingFrobeniusSplit_iff_isFPure_of_finitePresentation (hp : (p : R) = 0
     ↔ IsFPure R p := by
   rw [isRingFrobeniusSplit_iff_isLinearlySplit hp, isFPure_iff_isPure hp,
     Algebra.isLinearlySplit_iff_isPure_of_finitePresentation]
+
 /-- Over a Noetherian ring with module-finite `powRingHom`, Frobenius split iff $F$-pure. -/
 theorem isRingFrobeniusSplit_iff_isFPure_of_finite [IsNoetherianRing R] (hp : (p : R) = 0) (hfin :
     (TauCeti.powRingHom R p hp).Finite) : TauCeti.IsRingFrobeniusSplit R p ↔ IsFPure R p :=
   have := FrobeniusPushforward.finitePresentation_of_noetherian hfin
   isRingFrobeniusSplit_iff_isFPure_of_finitePresentation hp
+
 /-- Over a Noetherian `CharP R p` ring with module-finite `frobenius`, split iff $F$-pure. -/
 theorem isRingFrobeniusSplit_iff_isFPure_of_charP_of_finite [IsNoetherianRing R] [CharP R p] (hfin
     : (frobenius R p).Finite) : TauCeti.IsRingFrobeniusSplit R p ↔ IsFPure R p :=
@@ -456,6 +498,7 @@ private lemma isFPure_fst_of_prod (h : IsFPure (R₁ × R₂) p) : IsFPure R₁ 
       ext <;> simp [zero_pow (Fact.out : p.Prime).ne_zero], TensorProduct.smul_tmul]
     exact congrArg _ (one_smul R₁ n)
   exact h.tmul_one_injective hp M₁ (by simpa only [hψ1] using congrArg ψ hm)
+
 private lemma smul_idem_fst_eq_of_tmul_eq (h₁ : IsFPure R₁ p) (hp : (p : R₁ × R₂) = 0)
     {M : Type (max u v)} [AddCommGroup M] [Module (R₁ × R₂) M] {m m' : M}
     (hm : (1 : FrobeniusPushforward (R₁ × R₂) p hp) ⊗ₜ[R₁ × R₂] m =
@@ -484,6 +527,7 @@ private lemma smul_idem_fst_eq_of_tmul_eq (h₁ : IsFPure R₁ p) (hp : (p : R�
       change ((r.1 * r₁ : R₁), (0 : R₂)) • x = (r₁, (0 : R₂)) • (r • x)
       rw [← mul_smul]; congr 1; ext <;> simp [mul_comm]
   exact congrArg ret (h₁.tmul_one_injective hp₁ (R₁ ⊗[R₁ × R₂] M) hπ)
+
 variable (p) in
 /-- A binary product `R₁ × R₂` is $F$-pure at `p` iff both `R₁` and `R₂` are $F$-pure at `p`. -/
 theorem isFPure_prod_iff :
@@ -508,6 +552,7 @@ theorem isFPure_prod_iff :
   have hdecomp : ∀ x : M, x = ((1 : R₁), (0 : R₂)) • x + ((0 : R₁), (1 : R₂)) • x := fun x ↦ by
     rw [← add_smul, show ((1 : R₁), (0 : R₂)) + ((0 : R₁), (1 : R₂)) = 1 by ext <;> simp, one_smul]
   rw [hdecomp m, hdecomp m', heq₁, heq₂]
+
 private lemma isCyclicallyFPure_fst_of_prod (h : IsCyclicallyFPure (R₁ × R₂) p) : IsCyclicallyFPure
     R₁ p := by
   rcases h with ⟨hp, hcp⟩; have hp₁ : (p : R₁) = 0 := congrArg Prod.fst hp
@@ -527,6 +572,7 @@ private lemma isCyclicallyFPure_fst_of_prod (h : IsCyclicallyFPure (R₁ × R₂
       exact (show (r • u, (0 : R₂)) = (r, 0) * (u, 0) by ext <;> simp) ▸ Ideal.mul_mem_left _ _ ihu
   exact (hcp.mem_map_iff J (a₁, 0)).mp (by
     simpa [zero_pow (Fact.out : p.Prime).ne_zero] using hmap (a₁ ^ p) ha₁)
+
 variable (p) in
 /-- `R₁ × R₂` is cyclically $F$-pure at `p` iff both `R₁` and `R₂` are cyclically $F$-pure. -/
 theorem isCyclicallyFPure_prod_iff : IsCyclicallyFPure (R₁ × R₂) p ↔
@@ -568,12 +614,14 @@ private lemma sec_mul_pow_prime {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime
     ((IsLocalization.sec W s).2 : R) ^ (p - 1) by
     rw [← pow_succ', Nat.sub_add_cancel (Fact.out : p.Prime).pos],
     map_mul, ← mul_assoc, IsLocalization.sec_spec, ← map_mul]
+
 /-- Every element of a localization `S` at `W : Submonoid R` can be written over a `p`-th power
 denominator `(w : R) ^ p` (`w : W`). -/
 theorem IsLocalization.surj_pow_prime {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
     (W : Submonoid R) {S : Type*} [CommRing S] [Algebra R S] [IsLocalization W S] (s : S) :
     ∃ (b : R) (w : W), s * algebraMap R S ((w : R) ^ p) = algebraMap R S b :=
   ⟨_, (IsLocalization.sec W s).2, sec_mul_pow_prime W s⟩
+
 private lemma exists_pow_mul_eq {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime] (W : Submonoid R)
     {S : Type*} [CommRing S] [Algebra R S] [IsLocalization W S] {s : S} {a b : R} {u w : W} (hsa :
     s * algebraMap R S ((u : R) ^ p) = algebraMap R S a) (hsb : s * algebraMap R S ((w : R) ^ p) =
@@ -613,21 +661,25 @@ noncomputable def localizePInvLinearMap : S →+ S :=
         linear_combination algebraMap R S ((w₂ : R) ^ p) * h₁ + algebraMap R S ((w₁ : R) ^ p) * h₂
       rw [hf_eq s₁ b₁ w₁ h₁, hf_eq s₂ b₂ w₂ h₂, hf_eq (s₁ + s₂) _ (w₁ * w₂) hsum, map_add, hψ, hψ,
         mul_comm (w₂ : R) (ψ b₁), mul_comm (w₁ : R) (ψ b₂), IsLocalization.mk'_add] }
+
 /-- Definitional formula for `Ring.localizePInvLinearMap`. -/
 theorem localizePInvLinearMap_def (s : S) : localizePInvLinearMap W S ψ hψ s = IsLocalization.mk' S
     (ψ ((IsLocalization.sec W s).1 * ((IsLocalization.sec W s).2 : R) ^ (p - 1)))
     (IsLocalization.sec W s).2 := rfl
+
 /-- Characterization of `Ring.localizePInvLinearMap` on fractions `b / w ^ p`. -/
 theorem localizePInvLinearMap_eq (s : S) (b : R) (w : W) (hsb : s * algebraMap R S ((w : R) ^ p) =
     algebraMap R S b) : localizePInvLinearMap W S ψ hψ s = IsLocalization.mk' S (ψ b) w := by
   obtain ⟨c, hc⟩ := exists_pow_mul_eq W (sec_mul_pow_prime (p := p) W s) hsb
   have hψ_eq := congrArg ψ hc; rw [hψ, hψ] at hψ_eq; exact IsLocalization.mk'_eq_iff_eq.mpr
     ((IsLocalization.eq_iff_exists W S).mpr ⟨c, by linear_combination hψ_eq⟩)
+
 /-- Evaluation of `Ring.localizePInvLinearMap` on `IsLocalization.mk' S b (w ^ p)`. -/
 @[simp, grind =] theorem localizePInvLinearMap_mk'_pow (b : R) (w : W) : localizePInvLinearMap W S
     ψ hψ (IsLocalization.mk' S b (w ^ p)) = IsLocalization.mk' S (ψ b) w :=
   localizePInvLinearMap_eq W S ψ hψ _ b w
     (by rw [← SubmonoidClass.coe_pow, IsLocalization.mk'_spec])
+
 /-- `p⁻¹`-linearity of `Ring.localizePInvLinearMap` on the localization `S`. -/
 theorem localizePInvLinearMap_pow_mul (a s : S) : localizePInvLinearMap W S ψ hψ (a ^ p * s) = a *
     localizePInvLinearMap W S ψ hψ s := by
@@ -661,11 +713,13 @@ theorem IsCyclicallyFPure.dvd_of_pow_dvd_pow {a b : R} (hdvd : a ^ p ∣ b ^ p) 
   refine Ideal.mem_span_singleton.mp ((hcp.mem_map_iff (Ideal.span {a}) b).mp ?_)
   rwa [Ideal.map_span, Set.image_singleton, TauCeti.powRingHom_apply, TauCeti.powRingHom_apply,
     Ideal.mem_span_singleton]
+
 /-- In a cyclically $F$-pure ring `R` at `p`, `a ^ p ^ e ∣ b ^ p ^ e ↔ a ∣ b` for all `e : ℕ`. -/
 theorem IsCyclicallyFPure.pow_dvd_pow_iff (e : ℕ) (a b : R) : a ^ p ^ e ∣ b ^ p ^ e ↔ a ∣ b := by
   induction e with | zero => simp | succ e ih =>
     rw [pow_succ, pow_mul, pow_mul]
     exact ⟨fun hd ↦ ih.mp (h.dvd_of_pow_dvd_pow hd), fun hd ↦ pow_dvd_pow_of_dvd (ih.mpr hd) p⟩
+
 /-- A `p`-th root in the total fraction ring `Q` of a cyclically $F$-pure `R` lies in `R`. -/
 theorem IsCyclicallyFPure.mem_range_algebraMap_of_pow_mem_range {Q : Type v} [CommRing Q] [Algebra
     R Q] [IsFractionRing R Q] {z : Q} (hz : z ^ p ∈ (algebraMap R Q).range) : z ∈ (algebraMap R
@@ -678,6 +732,7 @@ theorem IsCyclicallyFPure.mem_range_algebraMap_of_pow_mem_range {Q : Type v} [Co
     apply (IsLocalization.map_units Q s).mul_right_inj.mp
     change algebraMap R Q s * algebraMap R Q c = algebraMap R Q s * IsLocalization.mk' Q _ s
     rw [← map_mul, IsLocalization.mk'_spec']⟩
+
 /-- A cyclically $F$-pure `R` is `p ^ e`-th root closed in its total fraction ring `Q`. -/
 theorem IsCyclicallyFPure.pow_mem_range_algebraMap_iff {Q : Type v} [CommRing Q] [Algebra R Q]
     [IsFractionRing R Q] (e : ℕ) (z : Q) : z ^ p ^ e ∈ (algebraMap R Q).range ↔ z ∈ (algebraMap R
@@ -693,20 +748,24 @@ end LocalizationPermanence
 theorem IsRegularRing.isCyclicallyFPure (R : Type u) [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
     [IsRegularRing R] : Ring.IsCyclicallyFPure R p :=
   inferInstance
+
 /-- Over any regular commutative ring of characteristic `p`, every ideal is Frobenius closed
 (`I^F = I`). -/
 theorem IsRegularRing.isFrobeniusClosed (R : Type u) [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
     [IsRegularRing R] (I : Ideal R) : I.IsFrobeniusClosed p :=
   (Ring.isCyclicallyFPure_iff_forall_isFrobeniusClosed p).mp (IsRegularRing.isCyclicallyFPure R p) I
+
 /-- In a regular commutative ring of characteristic `p` (`p` prime), `a ^ p ^ e ∣ b ^ p ^ e ↔ a ∣ b`
 for all `e : ℕ` and `a b : R`. -/
 theorem IsRegularRing.pow_dvd_pow_iff {R : Type u} [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
     [IsRegularRing R] (e : ℕ) (a b : R) : a ^ p ^ e ∣ b ^ p ^ e ↔ a ∣ b :=
   (IsRegularRing.isCyclicallyFPure R p).pow_dvd_pow_iff e a b
+
 /-- For every prime `p`, `(ZMod p)[X]` is `[Nontrivial]` and $F$-pure at `p`. -/
 theorem Polynomial.isFPure_zmod (p : ℕ) [Fact p.Prime] :
     Nontrivial (Polynomial (ZMod p)) ∧ Ring.IsFPure (Polynomial (ZMod p)) p :=
   ⟨inferInstance, (Polynomial.isRingFrobeniusSplit_zmod p).2.isFPure⟩
+
 /-- For every prime `p`, `(ZMod p)[X]` is `[Nontrivial]` and cyclically $F$-pure at `p`. -/
 theorem Polynomial.isCyclicallyFPure_zmod (p : ℕ) [Fact p.Prime] :
     Nontrivial (Polynomial (ZMod p)) ∧ Ring.IsCyclicallyFPure (Polynomial (ZMod p)) p :=
@@ -724,6 +783,7 @@ theorem not_isCyclicallyFPure_trivSqZeroExt_zmod (p : ℕ) [Fact p.Prime] :
     have hnil : IsNilpotent (TrivSqZeroExt.inr (1 : ZMod p) : TrivSqZeroExt (ZMod p) (ZMod p)) :=
       ⟨2, by rw [sq, TrivSqZeroExt.inr_mul_inr]⟩
     exact one_ne_zero (congrArg TrivSqZeroExt.snd hnil.eq_zero)⟩
+
 /-- For every prime `p`, the nontrivial square-zero extension `TrivSqZeroExt (ZMod p) (ZMod p)` is
 not $F$-pure at `p`. -/
 theorem not_isFPure_trivSqZeroExt_zmod (p : ℕ) [Fact p.Prime] :

@@ -623,6 +623,7 @@ private lemma not_eq_and_not_disjoint_pslAxis_sl2z_iff {X Y : SL(2, ℤ)}
   exact_mod_cast Iff.rfl
 
 private def modTorusGenA : SL(2, ℤ) := ⟨!![1, 1; 1, 2], by decide⟩
+
 private def modTorusGenB : SL(2, ℤ) := ⟨!![1, -1; -1, 2], by decide⟩
 
 private def modTorusLiftSL2Z : Orientable 1 1 →* SL(2, ℤ) :=

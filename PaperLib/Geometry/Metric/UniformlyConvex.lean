@@ -528,6 +528,7 @@ def trivial (x : X) : CenteredGeodesic X x := ⟨x⟩
 def ofEndpoint (x y : X) : CenteredGeodesic X x := ⟨y⟩
 
 @[simp] theorem endpoint_trivial (x : X) : (trivial x).endpoint = x := by rfl
+
 @[simp] theorem endpoint_ofEndpoint (x y : X) : (ofEndpoint x y).endpoint = y := by rfl
 
 /-- Evaluation of `CenteredGeodesic.ofEndpoint x y` at parameter `t : ℝ`. -/
@@ -577,6 +578,7 @@ def endpointIsometryEquiv (x : X) : CenteredGeodesic X x ≃ᵢ X where
 
 @[simp] theorem endpointIsometryEquiv_apply (γ : CenteredGeodesic X x) :
     endpointIsometryEquiv x γ = γ.endpoint := by rfl
+
 @[simp] theorem endpointIsometryEquiv_symm_apply (y : X) :
     (endpointIsometryEquiv x).symm y = ofEndpoint x y := by rfl
 

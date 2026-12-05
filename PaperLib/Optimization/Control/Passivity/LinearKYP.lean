@@ -59,13 +59,16 @@ variable {n : Type*} [Fintype n]
 /-- Affine linear time-invariant drift `A *ᵥ x + u • B + b₀` on `n → ℝ`. -/
 @[expose]
 def affineLTIDrift (A : Matrix n n ℝ) (B b₀ x : n → ℝ) (u : ℝ) : n → ℝ := A *ᵥ x + u • B + b₀
+
 @[simp, grind =] theorem affineLTIDrift_apply (A : Matrix n n ℝ) (B b₀ x : n → ℝ) (u : ℝ) :
     affineLTIDrift A B b₀ x u = A *ᵥ x + u • B + b₀ := rfl
+
 /-- Difference of two evaluations of `affineLTIDrift` eliminates `b₀`. -/
 theorem affineLTIDrift_sub_eq (A : Matrix n n ℝ) (B b₀ x xStar : n → ℝ) (u uStar : ℝ) :
     affineLTIDrift A B b₀ x u - affineLTIDrift A B b₀ xStar uStar =
       A *ᵥ (x - xStar) + (u - uStar) • B := by
   simp only [affineLTIDrift_apply, mulVec_sub, sub_smul]; abel
+
 /-- Around an equilibrium `affineLTIDrift A B b₀ xStar uStar = 0`, the drift is linear. -/
 theorem affineLTIDrift_eq_of_eq_zero {A : Matrix n n ℝ} {B b₀ xStar : n → ℝ} {uStar : ℝ}
     (heq : affineLTIDrift A B b₀ xStar uStar = 0) (x : n → ℝ) (u : ℝ) :
@@ -75,8 +78,10 @@ theorem affineLTIDrift_eq_of_eq_zero {A : Matrix n n ℝ} {B b₀ xStar : n → 
 /-- Affine linear time-invariant scalar output `dotProduct C x + d * u + d₀` on `n → ℝ`. -/
 @[expose]
 def affineLTIOutput (C : n → ℝ) (d d₀ : ℝ) (x : n → ℝ) (u : ℝ) : ℝ := dotProduct C x + d * u + d₀
+
 @[simp, grind =] theorem affineLTIOutput_apply (C : n → ℝ) (d d₀ : ℝ) (x : n → ℝ) (u : ℝ) :
     affineLTIOutput C d d₀ x u = dotProduct C x + d * u + d₀ := rfl
+
 /-- Difference of two evaluations of `affineLTIOutput` eliminates `d₀`. -/
 theorem affineLTIOutput_sub_eq (C : n → ℝ) (d d₀ : ℝ) (x xStar : n → ℝ) (u uStar : ℝ) :
     affineLTIOutput C d d₀ x u - affineLTIOutput C d d₀ xStar uStar =
@@ -87,19 +92,24 @@ theorem affineLTIOutput_sub_eq (C : n → ℝ) (d d₀ : ℝ) (x xStar : n → �
 @[expose]
 def quadraticStorage (M : Matrix n n ℝ) (xStar x : n → ℝ) : ℝ :=
   dotProduct (x - xStar) (M *ᵥ (x - xStar))
+
 @[simp, grind =] theorem quadraticStorage_apply (M : Matrix n n ℝ) (xStar x : n → ℝ) :
     quadraticStorage M xStar x = dotProduct (x - xStar) (M *ᵥ (x - xStar)) := rfl
+
 @[grind =] theorem quadraticStorage_self (M : Matrix n n ℝ) (xStar : n → ℝ) :
     quadraticStorage M xStar xStar = 0 := by simp [quadraticStorage_apply]
+
 /-- A positive semidefinite matrix yields a nonnegative quadratic storage. -/
 theorem quadraticStorage_nonneg_of_posSemidef {M : Matrix n n ℝ} (hM : M.PosSemidef)
     (xStar x : n → ℝ) : 0 ≤ quadraticStorage M xStar x := by
   simpa only [quadraticStorage_apply, star_trivial] using hM.dotProduct_mulVec_nonneg (x - xStar)
+
 /-- A positive definite matrix yields strictly positive quadratic storage away from `xStar`. -/
 theorem quadraticStorage_pos_of_posDef {M : Matrix n n ℝ} (hM : M.PosDef) {xStar x : n → ℝ}
     (hne : x ≠ xStar) : 0 < quadraticStorage M xStar x := by
   simpa only [quadraticStorage_apply, star_trivial] using
     hM.dotProduct_mulVec_pos (sub_ne_zero.mpr hne)
+
 /-- For positive definite `M`, `quadraticStorage M xStar x = 0` holds iff `x = xStar`. -/
 theorem quadraticStorage_eq_zero_iff_of_posDef {M : Matrix n n ℝ} (hM : M.PosDef)
     (xStar x : n → ℝ) : quadraticStorage M xStar x = 0 ↔ x = xStar :=
@@ -163,17 +173,23 @@ def kypSupplyBlock : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
     (Matrix.of fun i (_ : Unit) ↦ -((S + R * d) * C i))
     (Matrix.of fun (_ : Unit) j ↦ -((S + R * d) * C j))
     (Matrix.of fun (_ _ : Unit) ↦ -(Q + 2 * S * d + R * d ^ 2))
+
 @[simp, grind =] theorem kypSupplyBlock_inl_inl (i j : n) :
     kypSupplyBlock C d Q S R (Sum.inl i) (Sum.inl j) = -(R * (C i * C j)) := rfl
+
 @[simp, grind =] theorem kypSupplyBlock_inl_inr (i : n) (u : Unit) :
     kypSupplyBlock C d Q S R (Sum.inl i) (Sum.inr u) = -((S + R * d) * C i) := rfl
+
 @[simp, grind =] theorem kypSupplyBlock_inr_inl (u : Unit) (j : n) :
     kypSupplyBlock C d Q S R (Sum.inr u) (Sum.inl j) = -((S + R * d) * C j) := rfl
+
 @[simp, grind =] theorem kypSupplyBlock_inr_inr (u v : Unit) :
     kypSupplyBlock C d Q S R (Sum.inr u) (Sum.inr v) = -(Q + 2 * S * d + R * d ^ 2) := rfl
+
 /-- `kypSupplyBlock C d Q S R` is always symmetric. -/
 theorem kypSupplyBlock_isSymm : (kypSupplyBlock C d Q S R).IsSymm := by
   ext i j; cases i <;> cases j <;> simp [transpose_apply, mul_comm]
+
 /-- Congruence factorization `kypSupplyBlock = -Tᵀ * [[Q, S], [S, R]] * T`. -/
 theorem kypSupplyBlock_eq_neg_transpose_mul :
     let T : Matrix (Fin 2) (n ⊕ Unit) ℝ := Matrix.of fun r ↦ match r with
@@ -196,14 +212,19 @@ variable (A : Matrix n n ℝ) (B : n → ℝ) (M : Matrix n n ℝ)
 def kypLyapunovBlock : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   Matrix.fromBlocks (Aᵀ * M + M * A) (Matrix.of fun i (_ : Unit) ↦ (M *ᵥ B) i)
     (Matrix.of fun (_ : Unit) j ↦ (B ᵥ* M) j) 0
+
 @[simp, grind =] theorem kypLyapunovBlock_inl_inl (i j : n) :
     kypLyapunovBlock A B M (Sum.inl i) (Sum.inl j) = (Aᵀ * M + M * A) i j := rfl
+
 @[simp, grind =] theorem kypLyapunovBlock_inl_inr (i : n) (u : Unit) :
     kypLyapunovBlock A B M (Sum.inl i) (Sum.inr u) = (M *ᵥ B) i := rfl
+
 @[simp, grind =] theorem kypLyapunovBlock_inr_inl (u : Unit) (j : n) :
     kypLyapunovBlock A B M (Sum.inr u) (Sum.inl j) = (B ᵥ* M) j := rfl
+
 @[simp, grind =] theorem kypLyapunovBlock_inr_inr (u v : Unit) :
     kypLyapunovBlock A B M (Sum.inr u) (Sum.inr v) = 0 := rfl
+
 /-- Congruence factorization `kypLyapunovBlock = Lᵀ * J_M * L` (for arbitrary `M`). -/
 theorem kypLyapunovBlock_eq_transpose_mul [DecidableEq n] :
     let L := Matrix.fromBlocks (1 : Matrix n n ℝ) (0 : Matrix n Unit ℝ) A
@@ -222,13 +243,17 @@ variable (A : Matrix n n ℝ) (B C : n → ℝ) (d : ℝ) (M : Matrix n n ℝ) (
 @[expose]
 def kypMatrix : Matrix (n ⊕ Unit) (n ⊕ Unit) ℝ :=
   kypLyapunovBlock A B M + kypSupplyBlock C d Q S R
+
 @[simp, grind =] theorem kypMatrix_inl_inl (i j : n) :
     kypMatrix A B C d M Q S R (Sum.inl i) (Sum.inl j) =
       (Aᵀ * M + M * A) i j + -(R * (C i * C j)) := rfl
+
 @[simp, grind =] theorem kypMatrix_inl_inr (i : n) (u : Unit) :
     kypMatrix A B C d M Q S R (Sum.inl i) (Sum.inr u) = (M *ᵥ B) i + -((S + R * d) * C i) := rfl
+
 @[simp, grind =] theorem kypMatrix_inr_inl (u : Unit) (j : n) :
     kypMatrix A B C d M Q S R (Sum.inr u) (Sum.inl j) = (B ᵥ* M) j + -((S + R * d) * C j) := rfl
+
 @[simp, grind =] theorem kypMatrix_inr_inr (u v : Unit) :
     kypMatrix A B C d M Q S R (Sum.inr u) (Sum.inr v) = -(Q + 2 * S * d + R * d ^ 2) := by
   simp [kypMatrix]
@@ -245,10 +270,12 @@ theorem kypLyapunovBlock_isSymm (A : Matrix n n ℝ) (B : n → ℝ) {M : Matrix
   · simp only [transpose_apply, kypLyapunovBlock_inr_inl, kypLyapunovBlock_inl_inr,
       ← mulVec_transpose, hM.eq]
   · simp [transpose_apply]
+
 /-- `kypMatrix A B C d M Q S R` is symmetric whenever `M` is symmetric. -/
 theorem kypMatrix_isSymm (A : Matrix n n ℝ) (B C : n → ℝ) (d : ℝ) {M : Matrix n n ℝ}
     (hM : M.IsSymm) (Q S R : ℝ) : (kypMatrix A B C d M Q S R).IsSymm :=
   (kypLyapunovBlock_isSymm A B hM).add (kypSupplyBlock_isSymm C d Q S R)
+
 /-- `kypMatrix A B C d M Q S R` is Hermitian whenever `M` is Hermitian. -/
 theorem kypMatrix_isHermitian (A : Matrix n n ℝ) (B C : n → ℝ) (d : ℝ) {M : Matrix n n ℝ}
     (hM : M.IsHermitian) (Q S R : ℝ) : (kypMatrix A B C d M Q S R).IsHermitian :=
@@ -316,12 +343,14 @@ theorem dotProduct_kypMatrix_mulVec (hM : M.IsSymm) (Q S R : ℝ) (e : n → ℝ
         (Q * δ ^ 2 + 2 * S * δ * (dotProduct C e + d * δ) + R * (dotProduct C e + d * δ) ^ 2) := by
   rw [kypMatrix, add_mulVec, dotProduct_add, dotProduct_kypLyapunovBlock_mulVec A B hM e δ,
     dotProduct_kypSupplyBlock_mulVec C d Q S R e δ]; ring
+
 /-- Input-strict passivity specialization `(Q, S, R) = (-η, 1 / 2, 0)` of the KYP form. -/
 theorem dotProduct_kypMatrix_passivity (hM : M.IsSymm) (η : ℝ) (e : n → ℝ) (δ : ℝ) :
     dotProduct (Sum.elim e (fun _ ↦ δ))
       (kypMatrix A B C d M (-η) (1 / 2) 0 *ᵥ Sum.elim e (fun _ ↦ δ)) =
       2 * dotProduct e (M *ᵥ (A *ᵥ e + δ • B)) - (δ * (dotProduct C e + d * δ) - η * δ ^ 2) := by
   rw [dotProduct_kypMatrix_mulVec A B C d hM (-η) (1 / 2) 0 e δ]; ring
+
 /-- Bounded-real specialization `(Q, S, R) = (K ^ 2, 0, -1)` of the KYP quadratic form. -/
 theorem dotProduct_kypMatrix_boundedReal (hM : M.IsSymm) (K : ℝ) (e : n → ℝ) (δ : ℝ) :
     dotProduct (Sum.elim e (fun _ ↦ δ))
@@ -413,17 +442,23 @@ def finSumUnitEquiv (m : ℕ) : Fin m ⊕ Unit ≃ Fin (m + 1) where
 
 @[simp, grind =] theorem finSumUnitEquiv_inl (m : ℕ) (i : Fin m) :
     finSumUnitEquiv m (Sum.inl i) = i.castSucc := rfl
+
 @[simp, grind =] theorem finSumUnitEquiv_inr (m : ℕ) (u : Unit) :
     finSumUnitEquiv m (Sum.inr u) = Fin.last m := rfl
+
 @[simp, grind =] theorem finSumUnitEquiv_symm_castSucc (m : ℕ) (i : Fin m) :
     (finSumUnitEquiv m).symm i.castSucc = Sum.inl i := by simp [finSumUnitEquiv]
+
 @[simp, grind =] theorem finSumUnitEquiv_symm_last (m : ℕ) :
     (finSumUnitEquiv m).symm (Fin.last m) = Sum.inr () := by simp [finSumUnitEquiv]
 
 /-- Explicit `Fin 2 ⊕ Unit ≃ Fin 3` bridge equivalence for checking `3 × 3` LMI certificates. -/
 abbrev finTwoSumUnitEquiv : Fin 2 ⊕ Unit ≃ Fin 3 := finSumUnitEquiv 2
+
 @[simp, grind =] theorem finTwoSumUnitEquiv_symm_zero : finTwoSumUnitEquiv.symm 0 = Sum.inl 0 := rfl
+
 @[simp, grind =] theorem finTwoSumUnitEquiv_symm_one : finTwoSumUnitEquiv.symm 1 = Sum.inl 1 := rfl
+
 @[simp, grind =] theorem finTwoSumUnitEquiv_symm_two : finTwoSumUnitEquiv.symm 2 = Sum.inr () := rfl
 end FinIndexBridge
 
@@ -515,6 +550,7 @@ variable (K T₁ T₂ T₃ : ℝ)
 @[expose]
 noncomputable def leadLagTransfer (s : ℂ) : ℂ :=
   (K : ℂ) * (1 + s * (T₁ : ℂ)) / ((1 + s * (T₂ : ℂ)) * (1 + s * (T₃ : ℂ)))
+
 @[simp, grind =] theorem leadLagTransfer_zero :
     leadLagTransfer K T₁ T₂ T₃ 0 = (K : ℂ) := by simp [leadLagTransfer]
 
@@ -630,6 +666,7 @@ variable (K T₁ T₂ T₃ : ℝ)
 @[expose]
 noncomputable def leadLagDrift (K T₂ T₃ : ℝ) (p : ℝ × ℝ) (v : ℝ) : ℝ × ℝ :=
   (T₂⁻¹ * (-p.1 + K * v), T₃⁻¹ * (p.1 - p.2))
+
 @[simp, grind =] theorem leadLagDrift_apply (p : ℝ × ℝ) (v : ℝ) :
     leadLagDrift K T₂ T₃ p v = (T₂⁻¹ * (-p.1 + K * v), T₃⁻¹ * (p.1 - p.2)) := rfl
 
@@ -637,6 +674,7 @@ noncomputable def leadLagDrift (K T₂ T₃ : ℝ) (p : ℝ × ℝ) (v : ℝ) : 
 @[expose]
 noncomputable def leadLagOutput (T₁ T₃ : ℝ) (p : ℝ × ℝ) (_ : ℝ) : ℝ :=
   (T₁ / T₃) * p.1 + (1 - T₁ / T₃) * p.2
+
 @[simp, grind =] theorem leadLagOutput_apply (p : ℝ × ℝ) (v : ℝ) :
     leadLagOutput T₁ T₃ p v = (T₁ / T₃) * p.1 + (1 - T₁ / T₃) * p.2 := rfl
 
@@ -668,14 +706,19 @@ noncomputable def leadLagStorageMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => T₂ + T₂ ^ 2 / T₃ | 0, 1 => -(T₂ ^ 2 / T₃)
     | 1, 0 => -(T₂ ^ 2 / T₃) | 1, 1 => T₃ + T₂ ^ 2 / T₃ - T₁
+
 @[simp, grind =] theorem leadLagStorageMatrix_zero_zero :
     leadLagStorageMatrix T₁ T₂ T₃ 0 0 = T₂ + T₂ ^ 2 / T₃ := rfl
+
 @[simp, grind =] theorem leadLagStorageMatrix_zero_one :
     leadLagStorageMatrix T₁ T₂ T₃ 0 1 = -(T₂ ^ 2 / T₃) := rfl
+
 @[simp, grind =] theorem leadLagStorageMatrix_one_zero :
     leadLagStorageMatrix T₁ T₂ T₃ 1 0 = -(T₂ ^ 2 / T₃) := rfl
+
 @[simp, grind =] theorem leadLagStorageMatrix_one_one :
     leadLagStorageMatrix T₁ T₂ T₃ 1 1 = T₃ + T₂ ^ 2 / T₃ - T₁ := rfl
+
 /-- `leadLagStorageMatrix T₁ T₂ T₃` is always symmetric. -/
 theorem leadLagStorageMatrix_isSymm : (leadLagStorageMatrix T₁ T₂ T₃).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [transpose_apply]
@@ -730,12 +773,15 @@ variable (K T₁ T₂ T₃ vStar : ℝ)
 noncomputable def leadLagStorage (p : ℝ × ℝ) : ℝ :=
   (T₂ + T₂ ^ 2 / T₃) * (p.1 - K * vStar) ^ 2 - 2 * (T₂ ^ 2 / T₃) * (p.1 - K * vStar) *
     (p.2 - K * vStar) + (T₃ + T₂ ^ 2 / T₃ - T₁) * (p.2 - K * vStar) ^ 2
+
 @[simp, grind =] theorem leadLagStorage_apply (p : ℝ × ℝ) :
     leadLagStorage K T₁ T₂ T₃ vStar p = (T₂ + T₂ ^ 2 / T₃) * (p.1 - K * vStar) ^ 2 -
       2 * (T₂ ^ 2 / T₃) * (p.1 - K * vStar) * (p.2 - K * vStar) +
       (T₃ + T₂ ^ 2 / T₃ - T₁) * (p.2 - K * vStar) ^ 2 := rfl
+
 @[grind =] theorem leadLagStorage_self :
     leadLagStorage K T₁ T₂ T₃ vStar (K * vStar, K * vStar) = 0 := by simp [leadLagStorage_apply]
+
 /-- Bridge expressing `leadLagStorage` on `ℝ × ℝ` as `quadraticStorage` on `Fin 2 → ℝ`. -/
 theorem leadLagStorage_eq_quadraticStorage (p : ℝ × ℝ) :
     leadLagStorage K T₁ T₂ T₃ vStar p =
@@ -744,13 +790,16 @@ theorem leadLagStorage_eq_quadraticStorage (p : ℝ × ℝ) :
     Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one, leadLagStorageMatrix_zero_zero,
     leadLagStorageMatrix_zero_one, leadLagStorageMatrix_one_zero, leadLagStorageMatrix_one_one]
   ring
+
 private lemma leadLagStorage_eq_comp : leadLagStorage K T₁ T₂ T₃ vStar =
     quadraticStorage (leadLagStorageMatrix T₁ T₂ T₃) (fun _ ↦ K * vStar) ∘ prodToFinTwoCLM := by
   ext p; have hp : prodToFinTwoCLM p = ![p.1, p.2] := by ext i; fin_cases i <;> rfl
   simp only [Function.comp_apply, hp]; exact leadLagStorage_eq_quadraticStorage K T₁ T₂ T₃ vStar p
+
 /-- Smoothness (`C^∞`) of `leadLagStorage`. -/
 theorem contDiff_leadLagStorage : ContDiff ℝ ⊤ (leadLagStorage K T₁ T₂ T₃ vStar) := by
   rw [leadLagStorage_eq_comp]; exact (contDiff_quadraticStorage _ _).comp prodToFinTwoCLM.contDiff
+
 /-- Exact Fréchet derivative of `leadLagStorage`. -/
 theorem hasFDerivAt_leadLagStorage (p : ℝ × ℝ) :
     HasFDerivAt (leadLagStorage K T₁ T₂ T₃ vStar)
@@ -768,6 +817,7 @@ theorem hasFDerivAt_leadLagStorage (p : ℝ × ℝ) :
     smul_eq_mul, mulVec, dotProduct, Fin.sum_univ_two, Pi.sub_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, leadLagStorageMatrix_zero_zero, leadLagStorageMatrix_zero_one,
     leadLagStorageMatrix_one_zero, leadLagStorageMatrix_one_one]; ring
+
 /-- Directional Fréchet derivative formula for `leadLagStorage`. -/
 theorem fderiv_leadLagStorage (p dp : ℝ × ℝ) :
     fderiv ℝ (leadLagStorage K T₁ T₂ T₃ vStar) p dp =

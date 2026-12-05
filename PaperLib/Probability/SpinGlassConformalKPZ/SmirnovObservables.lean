@@ -27,6 +27,7 @@ namespace ProbabilityTheory
 open Complex Finset MeasureTheory Metric Set Topology
 
 private lemma sqrt3_pos_so : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_so : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### Section 1: Cyclic Three-Arc Observables and Vertex Vanishing -/

@@ -534,6 +534,7 @@ private lemma diff_one_sub_q_neg :
     Differentiable ℂ (fun s : ℂ ↦ (1 : ℂ) - (Nat.card 𝓀[K] : ℂ) ^ (-s)) :=
   (differentiable_const 1).sub
     (Differentiable.const_cpow differentiable_id.neg (Or.inl (residueCard_ne_zero (K := K))))
+
 private lemma diff_rho_num (c : ℤ) :
     Differentiable ℂ (fun s : ℂ ↦ (Nat.card 𝓀[K] : ℂ) ^ (-(c : ℂ) * (s - 1 / 2)) *
       (1 - (Nat.card 𝓀[K] : ℂ) ^ (s - 1))) :=
@@ -542,10 +543,12 @@ private lemma diff_rho_num (c : ℤ) :
       ((differentiable_const 1).sub
         (Differentiable.const_cpow (differentiable_id.sub (differentiable_const 1))
           (Or.inl (residueCard_ne_zero (K := K)))))
+
 private lemma rhoNonarchUnramified_eq_div (c : ℤ) :
     rhoNonarchUnramified K c = (fun z : ℂ ↦ (Nat.card 𝓀[K] : ℂ) ^ (-(c : ℂ) * (z - 1 / 2)) *
       (1 - (Nat.card 𝓀[K] : ℂ) ^ (z - 1))) / fun z : ℂ ↦ 1 - (Nat.card 𝓀[K] : ℂ) ^ (-z) := by
   ext z; simp [rhoNonarchUnramified, mul_div_assoc]
+
 private lemma hasDerivAt_one_sub_q_neg {s : ℂ} (hs : 1 - (Nat.card 𝓀[K] : ℂ) ^ (-s) = 0) :
     HasDerivAt (fun z : ℂ ↦ (1 : ℂ) - (Nat.card 𝓀[K] : ℂ) ^ (-z))
       (Complex.log (Nat.card 𝓀[K])) s := by
@@ -670,6 +673,7 @@ private lemma diff_finset_sum_q_cpow (t : Finset ℤ) (a : ℤ → ℂ) :
   Differentiable.fun_sum fun _ _ ↦ (differentiable_const _).mul
     (Differentiable.const_cpow ((differentiable_const _).mul differentiable_id)
       (Or.inl (residueCard_ne_zero (K := K))))
+
 private lemma exists_shell_bounds_punctured {g : K → ℂ} (hg : g ∈ puncturedLocalSchwartz K) :
     ∃ (M₁ M₂ : ℤ), ∀ u : Kˣ, g (u : K) ≠ 0 →
       M₁ ≤ (normalizedValuation K u).toAdd ∧ (normalizedValuation K u).toAdd ≤ M₂ := by
@@ -679,6 +683,7 @@ private lemma exists_shell_bounds_punctured {g : K → ℂ} (hg : g ∈ puncture
   refine ⟨M₁, M₂, fun u hu ↦ ⟨coe_units_mem_valuationBall_iff.mp (hM₁ (subset_tsupport g hu)), ?_⟩⟩
   by_contra hgt; push Not at hgt
   exact hM₂ (coe_units_mem_valuationBall_iff.mpr hgt.le) (subset_tsupport g hu)
+
 private lemma continuous_cpow_abs_units (s : ℂ) :
     Continuous (fun u : Kˣ ↦ ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ s) :=
   (show (fun u : Kˣ ↦ ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ s) =

@@ -6,10 +6,10 @@ import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Local Symbol Models and Lower Bounds (Cases 0, 1, and 2)
+# Local Symbol Models and Lower Bounds (Cases 0 and 1)
 
-This module builds the unified local symbol models `a_x` and their semiclassical Weyl lower
-bounds for all three regimes of the Fefferman–Phong trichotomy at a basepoint `z₀` with scale
+This module builds the local symbol models `a_x` and their semiclassical Weyl lower bounds for
+Cases 0 and 1 of the Fefferman–Phong trichotomy at a basepoint `z₀` with scale
 `ρ₀ = fpScale a (fpScaleBound M) z₀`:
 
 * **Cutoff helpers** (`quadTau_add_symbol`, `quadTau_sub_symbol`, `quadTau_const_mul_symbol`,
@@ -20,10 +20,6 @@ bounds for all three regimes of the Fefferman–Phong trichotomy at a basepoint 
   `exists_bound_quadTau_S00`.
 * **Case 1** (`exists_local_case1_model`): large-scale elliptic regime `ρ₀ ≥ R₁`,
   `a z₀ ≥ fpDelta0 * M_sc * ρ₀⁴`, bounded via `exists_antiWick_order4_lowerBound`.
-* **Case 2** (`exists_local_case2_model`): large-scale nondegenerate Hessian regime `ρ₀ ≥ R₂`,
-  `a z₀ < fpDelta0 * M_sc * ρ₀⁴`, `‖D² a z₀‖ ≥ fpDelta2 * M_sc * ρ₀²`, bounded via the
-  dimension-reduction induction hypothesis (`quadHalf_of_indep_snd_zero`), the order-2 Anti-Wick
-  bound (`exists_antiWick_order2_lowerBound`), and the Weyl commutator remainders.
 -/
 
 open scoped ContDiff RealInnerProductSpace FourierTransform SchwartzMap

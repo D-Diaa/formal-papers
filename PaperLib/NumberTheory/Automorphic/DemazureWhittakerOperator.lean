@@ -45,17 +45,23 @@ variable {R : Type*} [CommRing R]
 /-! ### Adjacent Indices, Simple Reflections, and Root-Difference Regularity -/
 /-- Left index `i` in `Fin n` associated to a simple root position `i : Fin (n - 1)`. -/
 def leftIdx {n : ℕ} (i : Fin (n - 1)) : Fin n := ⟨i.1, by omega⟩
+
 /-- Right index `i + 1` in `Fin n` associated to a simple root position `i : Fin (n - 1)`. -/
 def rightIdx {n : ℕ} (i : Fin (n - 1)) : Fin n := ⟨i.1 + 1, by omega⟩
+
 /-- Underlying natural number of `leftIdx i`. -/
 @[scoped simp] theorem val_leftIdx {n : ℕ} (i : Fin (n - 1)) : (leftIdx i : ℕ) = i.1 := rfl
+
 /-- Underlying natural number of `rightIdx i`. -/
 @[scoped simp] theorem val_rightIdx {n : ℕ} (i : Fin (n - 1)) : (rightIdx i : ℕ) = i.1 + 1 := rfl
+
 private theorem fin_ne_of_val_ne {n : ℕ} {a b : Fin n} (h : (a : ℕ) ≠ (b : ℕ)) : a ≠ b :=
   fun e => h (congrArg Fin.val e)
+
 /-- Adjacent indices `leftIdx i` and `rightIdx i` are distinct. -/
 theorem leftIdx_ne_rightIdx {n : ℕ} (i : Fin (n - 1)) : leftIdx i ≠ rightIdx i :=
   fin_ne_of_val_ne (by simp)
+
 private theorem distant_idx_ne {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 2 ≤ (j : ℕ)) :
     leftIdx j ≠ leftIdx i ∧ leftIdx j ≠ rightIdx i ∧
       rightIdx j ≠ leftIdx i ∧ rightIdx j ≠ rightIdx i :=
@@ -67,27 +73,35 @@ private theorem distant_idx_ne {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 
                         omega),
    fin_ne_of_val_ne (by rw [val_rightIdx, val_rightIdx]
                         omega)⟩
+
 /-- Simple adjacent transposition $s_i = (i, i + 1)$ in `Equiv.Perm (Fin n)`. -/
 def simpleSwap {n : ℕ} (i : Fin (n - 1)) : Equiv.Perm (Fin n) := Equiv.swap (leftIdx i) (rightIdx i)
+
 /-- On `Fin (m + 1)`, `simpleSwap i` is `Equiv.swap i.castSucc i.succ`. -/
 theorem simpleSwap_succ {m : ℕ} (i : Fin m) :
     simpleSwap (n := m + 1) i = Equiv.swap i.castSucc i.succ := rfl
+
 /-- `simpleSwap i` sends `leftIdx i` to `rightIdx i`. -/
 @[scoped simp] theorem simpleSwap_leftIdx {n : ℕ} (i : Fin (n - 1)) :
     simpleSwap i (leftIdx i) = rightIdx i := Equiv.swap_apply_left (leftIdx i) (rightIdx i)
+
 /-- `simpleSwap i` sends `rightIdx i` to `leftIdx i`. -/
 @[scoped simp] theorem simpleSwap_rightIdx {n : ℕ} (i : Fin (n - 1)) :
     simpleSwap i (rightIdx i) = leftIdx i := Equiv.swap_apply_right (leftIdx i) (rightIdx i)
+
 /-- `simpleSwap i` fixes every index distinct from `leftIdx i` and `rightIdx i`. -/
 theorem simpleSwap_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
     (h₁ : k ≠ leftIdx i) (h₂ : k ≠ rightIdx i) : simpleSwap i k = k :=
   Equiv.swap_apply_of_ne_of_ne h₁ h₂
+
 /-- `simpleSwap i` is an involution on `Fin n`. -/
 @[scoped simp] theorem simpleSwap_involutive_apply {n : ℕ} (i : Fin (n - 1)) (k : Fin n) :
     simpleSwap i (simpleSwap i k) = k := Equiv.swap_apply_self (leftIdx i) (rightIdx i) k
+
 /-- Every simple transposition has sign `-1`. -/
 @[scoped simp] theorem sign_simpleSwap {n : ℕ} (i : Fin (n - 1)) :
     Equiv.Perm.sign (simpleSwap i) = -1 := Equiv.Perm.sign_swap (leftIdx_ne_rightIdx i)
+
 /-- Distant simple reflections commute in `Equiv.Perm (Fin n)` when `i + 2 ≤ j`. -/
 theorem simpleSwap_comm {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 2 ≤ (j : ℕ)) :
     simpleSwap i * simpleSwap j = simpleSwap j * simpleSwap i := by
@@ -108,6 +122,7 @@ theorem simpleSwap_comm {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 2 ≤ (
       Equiv.swap_apply_of_ne_of_ne hki hkr, Equiv.swap_apply_right]
   rw [Equiv.swap_apply_of_ne_of_ne hkj hkjr, Equiv.swap_apply_of_ne_of_ne hki hkr,
     Equiv.swap_apply_of_ne_of_ne hkj hkjr]
+
 /-- Adjacent simple reflections satisfy $s_i s_{i+1} s_i = s_{i+1} s_i s_{i+1}$. -/
 theorem simpleSwap_braid {n : ℕ} {i j : Fin (n - 1)} (hij : (j : ℕ) = (i : ℕ) + 1) :
     simpleSwap i * simpleSwap j * simpleSwap i = simpleSwap j * simpleSwap i * simpleSwap j := by
@@ -135,37 +150,45 @@ theorem simpleSwap_braid {n : ℕ} {i j : Fin (n - 1)} (hij : (j : ℕ) = (i : �
       rw [Equiv.swap_apply_right, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hab hac]
   rw [Equiv.swap_apply_of_ne_of_ne hka hkb, Equiv.swap_apply_of_ne_of_ne hkb hkc,
     Equiv.swap_apply_of_ne_of_ne hka hkb, Equiv.swap_apply_of_ne_of_ne hkb hkc]
+
 /-- `R`-algebra automorphism on `MvPolynomial (Fin n) R` induced by `simpleSwap i`. -/
 noncomputable def swapPoly {n : ℕ} (i : Fin (n - 1)) :
     MvPolynomial (Fin n) R ≃ₐ[R] MvPolynomial (Fin n) R :=
   MvPolynomial.renameEquiv R (simpleSwap i)
+
 /-- Action of `swapPoly i` via `MvPolynomial.rename`. -/
 theorem swapPoly_apply {n : ℕ} (i : Fin (n - 1)) (f : MvPolynomial (Fin n) R) :
     swapPoly i f = MvPolynomial.rename (simpleSwap i) f := rfl
+
 /-- `swapPoly i` is involutive on `MvPolynomial (Fin n) R`. -/
 @[scoped simp] theorem swapPoly_swapPoly {n : ℕ} (i : Fin (n - 1)) (f : MvPolynomial (Fin n) R) :
     swapPoly i (swapPoly i f) = f := by
   rw [swapPoly_apply, swapPoly_apply, MvPolynomial.rename_rename]
   have hcomp : (simpleSwap i ∘ simpleSwap i) = id := funext (simpleSwap_involutive_apply i)
   rw [hcomp, MvPolynomial.rename_id_apply]
+
 /-- `swapPoly i` maps $X_i$ to $X_{i+1}$. -/
 @[scoped simp] theorem swapPoly_X_leftIdx {n : ℕ} (i : Fin (n - 1)) :
     swapPoly (R := R) i (X (leftIdx i)) = X (rightIdx i) := by
   rw [swapPoly_apply, MvPolynomial.rename_X, simpleSwap_leftIdx]
+
 /-- `swapPoly i` maps $X_{i+1}$ to $X_i$. -/
 @[scoped simp] theorem swapPoly_X_rightIdx {n : ℕ} (i : Fin (n - 1)) :
     swapPoly (R := R) i (X (rightIdx i)) = X (leftIdx i) := by
   rw [swapPoly_apply, MvPolynomial.rename_X, simpleSwap_rightIdx]
+
 /-- `swapPoly i` fixes $X_k$ whenever $k \notin \{i, i + 1\}$. -/
 theorem swapPoly_X_of_ne {n : ℕ} (i : Fin (n - 1)) {k : Fin n}
     (h₁ : k ≠ leftIdx i) (h₂ : k ≠ rightIdx i) : swapPoly (R := R) i (X k) = X k := by
   rw [swapPoly_apply, MvPolynomial.rename_X, simpleSwap_of_ne i h₁ h₂]
+
 /-- Distant polynomial swap automorphisms commute when `i + 2 ≤ j`. -/
 theorem swapPoly_comm {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 2 ≤ (j : ℕ))
     (f : MvPolynomial (Fin n) R) :
     swapPoly i (swapPoly j f) = swapPoly j (swapPoly i f) := by
   simp only [swapPoly_apply, MvPolynomial.rename_rename, ← Equiv.Perm.coe_mul]
   rw [simpleSwap_comm hij]
+
 /-- Adjacent polynomial swap automorphisms satisfy the braid relation $s_i s_{i+1} s_i = s_{i+1} s_i
 s_{i+1}$. -/
 theorem swapPoly_braid {n : ℕ} {i j : Fin (n - 1)} (hij : (j : ℕ) = (i : ℕ) + 1)
@@ -177,6 +200,7 @@ theorem swapPoly_braid {n : ℕ} {i j : Fin (n - 1)} (hij : (j : ℕ) = (i : ℕ
       congrArg DFunLike.coe (simpleSwap_braid hij)
   simp only [swapPoly_apply, MvPolynomial.rename_rename]
   rw [hb]
+
 /-- For distinct variables $a \ne b$, the root difference $X_a - X_b$ is a non-zero-divisor in
 `MvPolynomial σ R` over any commutative ring `R`. -/
 theorem mul_X_sub_X_eq_zero_iff {σ : Type*} {a b : σ} (hab : a ≠ b) (g : MvPolynomial σ R) :
@@ -214,6 +238,7 @@ theorem mul_X_sub_X_eq_zero_iff {σ : Type*} {a b : σ} (hab : a ≠ b) (g : MvP
       rw [hxb, mul_zero]
   rw [hcb, sub_zero] at h0
   exact hcm h0
+
 /-- Multiplication on the left by $X_a - X_b$ ($a \ne b$) is injective on `MvPolynomial σ R` over
 every commutative ring `R`. -/
 theorem mul_X_sub_X_inj {σ : Type*} {a b : σ} (hab : a ≠ b) {g₁ g₂ : MvPolynomial σ R} :
@@ -253,6 +278,7 @@ private theorem mul_geom_divDiff {A : Type*} [CommRing A] (x y : A) (a b : ℕ) 
         ∑ k ∈ range (b - a), y ^ (b - 1 - k) * x ^ (a + k) from
         Finset.sum_congr rfl fun _ _ => mul_comm _ _]
     linear_combination hbase y x b a hba.le
+
 /-- Division-free Demazure divided difference of the unit monomial $X^m$ along $(i, i + 1)$. -/
 noncomputable def monomialDivDiff {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ) :
     MvPolynomial (Fin n) R :=
@@ -261,6 +287,7 @@ noncomputable def monomialDivDiff {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ 
         X (leftIdx i) ^ (m (leftIdx i) - 1 - k) * X (rightIdx i) ^ (m (rightIdx i) + k)) -
       ∑ k ∈ range (m (rightIdx i) - m (leftIdx i)),
         X (leftIdx i) ^ (m (leftIdx i) + k) * X (rightIdx i) ^ (m (rightIdx i) - 1 - k))
+
 /-- Explicit positive-gap formula for `monomialDivDiff` when $m_{i+1} \le m_i$. -/
 theorem monomialDivDiff_of_le {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ)
     (h : m (rightIdx i) ≤ m (leftIdx i)) :
@@ -270,6 +297,7 @@ theorem monomialDivDiff_of_le {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ)
           X (leftIdx i) ^ (m (leftIdx i) - 1 - k) * X (rightIdx i) ^ (m (rightIdx i) + k) := by
   unfold monomialDivDiff
   rw [Nat.sub_eq_zero_of_le h, range_zero, sum_empty, sub_zero]
+
 /-- Vanishing of `monomialDivDiff` when $m_i = m_{i+1}$. -/
 @[simp] theorem monomialDivDiff_of_eq {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ)
     (h : m (leftIdx i) = m (rightIdx i)) :
@@ -286,6 +314,7 @@ theorem monomialDivDiff_of_ge {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ)
             X (rightIdx i) ^ (m (rightIdx i) - 1 - k)) := by
   unfold monomialDivDiff
   rw [Nat.sub_eq_zero_of_le h, range_zero, sum_empty, zero_sub, mul_neg]
+
 private theorem sum_support_subset {n : ℕ} (i : Fin (n - 1)) (p : MvPolynomial (Fin n) R)
     {s : Finset (Fin n →₀ ℕ)} (hs : p.support ⊆ s) :
     ∑ m ∈ p.support, p.coeff m • monomialDivDiff (R := R) i m =
@@ -319,6 +348,7 @@ noncomputable def demazureDivDiff {n : ℕ} (i : Fin (n - 1)) :
   rw [sum_support_subset i (monomial m c) MvPolynomial.support_monomial_subset,
     Finset.sum_singleton, MvPolynomial.coeff_monomial]
   simp only [↓reduceIte]
+
 private theorem mul_monomialDivDiff {n : ℕ} (i : Fin (n - 1)) (m : Fin n →₀ ℕ) :
     (X (leftIdx i) - X (rightIdx i)) * monomialDivDiff (R := R) i m =
       monomial m 1 - swapPoly i (monomial m 1) := by
@@ -652,6 +682,7 @@ theorem demazureWhittaker_quadratic_factor (v : R) {n : ℕ} (i : Fin (n - 1)) :
     LinearMap.smul_apply, LinearMap.zero_apply, map_add, map_smul, demazureWhittaker_sq]
   simp only [Algebra.smul_def, algebraMap_eq, map_sub, map_one]
   ring
+
 private theorem distant_operator_comm {n : ℕ} {i j : Fin (n - 1)} (hij : (i : ℕ) + 2 ≤ (j : ℕ))
     {A B : MvPolynomial (Fin n) R → MvPolynomial (Fin n) R}
     {pi qi pj qj : MvPolynomial (Fin n) R}
@@ -723,6 +754,7 @@ theorem demazureDivDiff_comm {n : ℕ} {i j : Fin (n - 1)}
     ring
   · rw [mul_demazureDivDiff]
     ring
+
 private theorem braid_delta_sq_expand {P : Type*} [CommRing P] [Algebra R P]
     (si sj : P ≃ₐ[R] P) (A B : P → P)
     (s1 mid s2 pa qa pb qb pb' qb' f : P)
@@ -761,6 +793,7 @@ private theorem braid_delta_sq_expand {P : Type*} [CommRing P] [Algebra R P]
   rw [← hAH]
   linear_combination
     pa * mid * pb * e1 + pa * mid * qb * e2 + qa * s2 * pb' * e3 + qa * s2 * qb' * e4
+
 private theorem mul_rootCube_inj {σ : Type*} {a b c : σ} (hab : a ≠ b) (hac : a ≠ c)
     (hbc : b ≠ c) {g₁ g₂ : MvPolynomial σ R}
     (h : ((X a - X b) * (X a - X c) * (X b - X c)) * g₁ =
@@ -768,6 +801,7 @@ private theorem mul_rootCube_inj {σ : Type*} {a b c : σ} (hab : a ≠ b) (hac 
   have h1 : (X a - X c) * ((X b - X c) * g₁) = (X a - X c) * ((X b - X c) * g₂) :=
     (mul_X_sub_X_inj hab).mp (by linear_combination h)
   exact (mul_X_sub_X_inj hbc).mp ((mul_X_sub_X_inj hac).mp h1)
+
 private theorem adjacent_swapPoly_X {n : ℕ} {i j : Fin (n - 1)} (hij : (j : ℕ) = (i : ℕ) + 1) :
     rightIdx i = leftIdx j ∧
       (leftIdx i ≠ leftIdx j ∧ leftIdx i ≠ rightIdx j ∧ leftIdx j ≠ rightIdx j) ∧
@@ -867,6 +901,7 @@ theorem isobaricDemazure_braid {n : ℕ} {i j : Fin (n - 1)}
     isobaricDemazure i (isobaricDemazure j (isobaricDemazure i f)) =
       isobaricDemazure j (isobaricDemazure i (isobaricDemazure j f)) := by
   simpa only [demazureWhittaker_zero] using demazureWhittaker_braid (0 : R) hij f
+
 private theorem rootCube_mul_demazureDivDiff_iji {n : ℕ} {i j : Fin (n - 1)}
     (hij : (j : ℕ) = (i : ℕ) + 1) (g : MvPolynomial (Fin n) R) :
     (X (leftIdx i) - X (leftIdx j)) * (X (leftIdx i) - X (rightIdx j)) *
@@ -1017,6 +1052,7 @@ theorem vandermondePoly_three :
     casselmanShalikaPoly (0 : R) (n := n) μ =
       staircaseMonomial n * TauCeti.diagramSchurPoly n R μ := by
   rw [casselmanShalikaPoly, gindikinPoly_zero]
+
 private theorem vandermondePoly_succ (n : ℕ) :
     vandermondePoly (R := R) (n + 1) =
       (∏ i : Fin n, (X i.castSucc - X (Fin.last n))) *
@@ -1106,6 +1142,7 @@ theorem casselmanShalikaPoly_mul_vandermondePoly (v : R) {n : ℕ}
   rw [casselmanShalikaPoly, mul_assoc, ← gindikinPoly_one,
     mul_comm (TauCeti.diagramSchurPoly _ _ _), ← casselmanShalikaPoly,
     casselmanShalikaPoly_one_eq_alternant wt hwt, TauCeti.alternant_eq_sum]
+
 private theorem mul_isobaricDemazure_rankTwo_monomial (m₁ m₂ : ℕ) :
     ((X 0 : MvPolynomial (Fin 2) R) - X 1) *
         isobaricDemazure (0 : Fin (2 - 1)) (X 0 ^ m₁ * X 1 ^ m₂) =

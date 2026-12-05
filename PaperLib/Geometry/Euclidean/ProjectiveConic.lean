@@ -46,6 +46,7 @@ def IsOnConic (M : Matrix (Fin 3) (Fin 3) K) (p : Fin 3 → K) : Prop :=
 
 theorem isOnConic_def (M : Matrix (Fin 3) (Fin 3) K) (p : Fin 3 → K) :
     IsOnConic M p = (dotProduct p (M.mulVec p) = 0) := by rfl
+
 @[simp, grind =] theorem isOnConic_iff {M : Matrix (Fin 3) (Fin 3) K} {p : Fin 3 → K} :
     IsOnConic M p ↔ dotProduct p (M.mulVec p) = 0 := by rfl
 
@@ -55,8 +56,10 @@ def IsTangentToConic (M : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) : Prop :=
 
 theorem isTangentToConic_def (M : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) :
     IsTangentToConic M l = (dotProduct l (M.adjugate.mulVec l) = 0) := by rfl
+
 @[simp, grind =] theorem isTangentToConic_iff {M : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 → K} :
     IsTangentToConic M l ↔ dotProduct l (M.adjugate.mulVec l) = 0 := by rfl
+
 /-- Line tangency to `M` is equivalent to point incidence on the adjugate matrix `M.adjugate`. -/
 theorem isTangentToConic_iff_isOnConic_adjugate (M : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 → K) :
     IsTangentToConic M l ↔ IsOnConic M.adjugate l := by rfl
@@ -66,10 +69,12 @@ theorem isOnConic_smul {M : Matrix (Fin 3) (Fin 3) K} {p : Fin 3 → K} (c : K)
     (hp : IsOnConic M p) : IsOnConic M (c • p) := by
   rw [isOnConic_iff, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
     isOnConic_iff.mp hp, mul_zero, mul_zero]
+
 /-- Point incidence on a conic is invariant under scaling the conic matrix. -/
 theorem isOnConic_smul_matrix {M : Matrix (Fin 3) (Fin 3) K} {p : Fin 3 → K} (c : K)
     (hp : IsOnConic M p) : IsOnConic (c • M) p := by
   rw [isOnConic_iff, smul_mulVec, dotProduct_smul, smul_eq_mul, isOnConic_iff.mp hp, mul_zero]
+
 /-- Line tangency to a conic is invariant under scaling the homogeneous line covector. -/
 theorem isTangentToConic_smul {M : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 → K} (c : K)
     (hl : IsTangentToConic M l) : IsTangentToConic M (c • l) := isOnConic_smul c hl
@@ -122,16 +127,20 @@ private lemma det_vec3 (u v w : Fin 3 → K) :
         u 2 * (v 0 * w 1 - v 1 * w 0) := by
   change (Matrix.of ![u, v, w]).det = _
   rw [det_fin_three]; simp only [Matrix.of_apply, Matrix.cons_val]; ring
+
 private lemma det_smul_rows (c₁ c₂ c₃ : K) (v₁ v₂ v₃ : Fin 3 → K) :
     Matrix.det ![c₁ • v₁, c₂ • v₂, c₃ • v₃] = c₁ * c₂ * c₃ * Matrix.det ![v₁, v₂, v₃] := by
   rw [det_vec3, det_vec3]; simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma mulVec_transpose_of_cols (P₀ P₁ P₂ : Fin 3 → K) (c₀ c₁ c₂ : K) :
     (Matrix.of ![P₀, P₁, P₂])ᵀ.mulVec ![c₀, c₁, c₂] = c₀ • P₀ + c₁ • P₁ + c₂ • P₂ := by
   ext i; fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+
 private lemma isSymm_conj {M A : Matrix (Fin 3) (Fin 3) K} (hM : M.IsSymm) :
     (Aᵀ * M * A).IsSymm := by
   rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, transpose_transpose, hM.eq]
   simp only [Matrix.mul_assoc]
+
 private lemma dot_symm_mulVec {M : Matrix (Fin 3) (Fin 3) K} (hM : M.IsSymm) (x y : Fin 3 → K) :
     dotProduct x (M.mulVec y) = dotProduct y (M.mulVec x) := by
   calc dotProduct x (M.mulVec y) = dotProduct (vecMul x Mᵀ) y := by rw [dotProduct_mulVec, hM.eq]
@@ -146,12 +155,15 @@ theorem isOnConic_smul_iff {M : Matrix (Fin 3) (Fin 3) K} {p : Fin 3 → K} {c :
     IsOnConic M (c • p) ↔ IsOnConic M p := by
   rw [isOnConic_iff, isOnConic_iff, mulVec_smul, dotProduct_smul, smul_dotProduct,
     smul_eq_mul, smul_eq_mul, mul_eq_zero, mul_eq_zero]; simp [hc]
+
 theorem isOnConic_smul_matrix_iff {M : Matrix (Fin 3) (Fin 3) K} {p : Fin 3 → K} {c : K}
     (hc : c ≠ 0) : IsOnConic (c • M) p ↔ IsOnConic M p := by
   rw [isOnConic_iff, isOnConic_iff, smul_mulVec, dotProduct_smul, smul_eq_mul, mul_eq_zero]
   simp [hc]
+
 theorem isTangentToConic_smul_iff {M : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 → K} {c : K}
     (hc : c ≠ 0) : IsTangentToConic M (c • l) ↔ IsTangentToConic M l := isOnConic_smul_iff hc
+
 theorem isTangentToConic_smul_matrix_iff {M : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 → K} {c : K}
     (hc : c ≠ 0) : IsTangentToConic (c • M) l ↔ IsTangentToConic M l := by
   rw [isTangentToConic_iff_isOnConic_adjugate, isTangentToConic_iff_isOnConic_adjugate,
@@ -190,6 +202,7 @@ theorem isTangentToConic_gl_iff (M : Matrix (Fin 3) (Fin 3) K)
 private lemma det_conj_ne_zero {M A : Matrix (Fin 3) (Fin 3) K} (hM : M.det ≠ 0) (hA : A.det ≠ 0) :
     (Aᵀ * M * A).det ≠ 0 := by
   simp only [Matrix.det_mul, Matrix.det_transpose]; exact mul_ne_zero (mul_ne_zero hA hM) hA
+
 private lemma det_adjugate_ne_zero {M : Matrix (Fin 3) (Fin 3) K} (hM : M.det ≠ 0) :
     M.adjugate.det ≠ 0 := by
   rw [det_adjugate]; simp only [Fintype.card_fin, Nat.add_one_sub_one]; exact pow_ne_zero 2 hM
@@ -201,11 +214,13 @@ variable {K : Type*} [Field K]
 
 private lemma det_inv_ne_zero {A : Matrix (Fin 3) (Fin 3) K} (hA : A.det ≠ 0) : A⁻¹.det ≠ 0 := by
   rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hA
+
 private lemma mulVec_eq_zero_of_det_ne_zero {A : Matrix (Fin 3) (Fin 3) K} (hA : A.det ≠ 0)
     {v : Fin 3 → K} (hv : A.mulVec v = 0) : v = 0 := by
   have h := congrArg A⁻¹.mulVec hv
   rw [mulVec_mulVec, nonsing_inv_mul A (isUnit_iff_ne_zero.mpr hA), one_mulVec, mulVec_zero] at h
   exact h
+
 private lemma isTangentToConic_push_cross {N₀ S : Matrix (Fin 3) (Fin 3) K} (hS : S.det ≠ 0)
     {u v : Fin 3 → K} (h : IsTangentToConic N₀ (u ⨯₃ v)) :
     IsTangentToConic ((S⁻¹)ᵀ * N₀ * S⁻¹) ((S.mulVec u) ⨯₃ (S.mulVec v)) := by
@@ -226,18 +241,24 @@ def affineToProj (p : EuclideanSpace ℝ (Fin 2)) : Fin 3 → ℝ := ![p 0, p 1,
 
 theorem affineToProj_def (p : EuclideanSpace ℝ (Fin 2)) :
     affineToProj p = ![p 0, p 1, 1] := by rfl
+
 @[simp, grind =] theorem affineToProj_zero (p : EuclideanSpace ℝ (Fin 2)) :
     affineToProj p 0 = p 0 := by rfl
+
 @[simp, grind =] theorem affineToProj_one (p : EuclideanSpace ℝ (Fin 2)) :
     affineToProj p 1 = p 1 := by rfl
+
 @[simp, grind =] theorem affineToProj_two (p : EuclideanSpace ℝ (Fin 2)) :
     affineToProj p 2 = 1 := by rfl
+
 /-- The affine-to-projective embedding `affineToProj : ℝ² → (Fin 3 → ℝ)` is injective. -/
 theorem affineToProj_injective : Function.Injective affineToProj := fun _ _ h ↦ by
   ext i; fin_cases i; exacts [congrFun h 0, congrFun h 1]
+
 /-- Every affine point embeds as a nonzero homogeneous vector in `Fin 3 → ℝ`. -/
 theorem affineToProj_ne_zero (p : EuclideanSpace ℝ (Fin 2)) : affineToProj p ≠ 0 := fun h ↦ by
   have h2 := congrFun h 2; simp at h2
+
 /-- Evaluates the homogeneous line-point pairing
 `l ⬝ᵥ affineToProj p = l 0 * p 0 + l 1 * p 1 + l 2`. -/
 theorem dotProduct_affineToProj (l : Fin 3 → ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
@@ -347,6 +368,7 @@ theorem carnotConicMatrix_def (a₁ b₁ a₂ b₂ a₃ b₃ : K) :
         ![![2 * a₁ * b₁ * a₂ * b₂, -(a₂ * b₂ * (a₁ + b₁)), -(a₁ * b₁ * a₂ * b₂ * (a₃ + b₃))],
           ![-(a₂ * b₂ * (a₁ + b₁)), 2 * a₂ * b₂, -(a₂ + b₂)],
           ![-(a₁ * b₁ * a₂ * b₂ * (a₃ + b₃)), -(a₂ + b₂), 2]] := by rfl
+
 /-- The Carnot conic matrix `carnotConicMatrix` is symmetric. -/
 theorem carnotConicMatrix_isSymm (a₁ b₁ a₂ b₂ a₃ b₃ : K) :
     (carnotConicMatrix a₁ b₁ a₂ b₂ a₃ b₃).IsSymm := by
@@ -369,10 +391,12 @@ theorem ponceletDualMatrix_def (a b c : K) (p₀ p₁ p₂ : Fin 3 → K) :
             a ^ 2 * (p₀ 1 * p₁ 1 * p₂ 1) * (p₀ 2 * p₁ 2 * p₂ 2)],
           ![b ^ 2 * (p₀ 2 * p₁ 2 * p₂ 2) * (p₀ 0 * p₁ 0 * p₂ 0),
             a ^ 2 * (p₀ 1 * p₁ 1 * p₂ 1) * (p₀ 2 * p₁ 2 * p₂ 2), 0]] := by rfl
+
 /-- The Poncelet dual conic matrix `ponceletDualMatrix` is symmetric. -/
 theorem ponceletDualMatrix_isSymm (a b c : K) (p₀ p₁ p₂ : Fin 3 → K) :
     (ponceletDualMatrix a b c p₀ p₁ p₂).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- Closed-form determinant of `ponceletDualMatrix`. -/
 theorem ponceletDualMatrix_det (a b c : K) (p₀ p₁ p₂ : Fin 3 → K) :
     (ponceletDualMatrix a b c p₀ p₁ p₂).det =
@@ -672,8 +696,11 @@ variable {K : Type*} [CommRing K]
 def veronese (s t : K) : Fin 3 → K := ![s ^ 2, s * t, t ^ 2]
 
 theorem veronese_def (s t : K) : veronese s t = ![s ^ 2, s * t, t ^ 2] := by rfl
+
 @[simp, grind =] theorem veronese_zero (s t : K) : veronese s t 0 = s ^ 2 := by rfl
+
 @[simp, grind =] theorem veronese_one (s t : K) : veronese s t 1 = s * t := by rfl
+
 @[simp, grind =] theorem veronese_two (s t : K) : veronese s t 2 = t ^ 2 := by rfl
 
 /-- Symmetric matrix defining the standard Veronese conic $2(x z - y^2) = 0$. -/
@@ -683,12 +710,15 @@ def veroneseConicMatrix : Matrix (Fin 3) (Fin 3) K :=
 theorem veroneseConicMatrix_def :
     (veroneseConicMatrix : Matrix (Fin 3) (Fin 3) K) =
       Matrix.of ![![0, 0, 1], ![0, -2, 0], ![1, 0, 0]] := by rfl
+
 /-- The standard Veronese conic matrix `veroneseConicMatrix` is symmetric. -/
 theorem veroneseConicMatrix_isSymm : (veroneseConicMatrix : Matrix (Fin 3) (Fin 3) K).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 /-- The standard Veronese conic matrix has determinant `2`. -/
 theorem veroneseConicMatrix_det : (veroneseConicMatrix : Matrix (Fin 3) (Fin 3) K).det = 2 := by
   rw [veroneseConicMatrix_def, det_fin_three]; simp only [Matrix.of_apply, Matrix.cons_val]; ring
+
 /-- Every Veronese image point `(s^2, s*t, t^2)` lies on `veroneseConicMatrix`. -/
 theorem isOnConic_veroneseConicMatrix_veronese (s t : K) :
     IsOnConic (veroneseConicMatrix : Matrix (Fin 3) (Fin 3) K) (veronese s t) := by
@@ -857,10 +887,13 @@ section Witnesses
 
 private def unitCircleRat : Matrix (Fin 3) (Fin 3) ℚ :=
   Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, -1]]
+
 private lemma unitCircleRat_isSymm : unitCircleRat.IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 private lemma unitCircleRat_det : unitCircleRat.det ≠ 0 := by
   rw [unitCircleRat, det_fin_three]; norm_num
+
 private lemma unitCircleRat_adjugate :
     unitCircleRat.adjugate = Matrix.of ![![-1, 0, 0], ![0, -1, 0], ![0, 0, 1]] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [unitCircleRat, adjugate_fin_three]

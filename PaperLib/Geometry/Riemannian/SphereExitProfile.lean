@@ -60,6 +60,7 @@ variable {n : ℕ}
 /-- Base case `k = 0` of `TauCeti.Manifold.sphereTubeExitTime`. -/
 @[simp] theorem sphereTubeExitTime_zero (δ : ℝ) (n : ℕ) (s : ℝ) :
     sphereTubeExitTime δ n 0 s = 1 := rfl
+
 /-- Inductive step of `TauCeti.Manifold.sphereTubeExitTime`. -/
 theorem sphereTubeExitTime_succ (δ : ℝ) (n k : ℕ) (s : ℝ) :
     sphereTubeExitTime δ n (k + 1) s = ((k : ℝ) + 1) * ∫ τ in s..δ,
@@ -80,6 +81,7 @@ theorem sphereTubeExitTime_succ (δ : ℝ) (n k : ℕ) (s : ℝ) :
 /-- Base case `k = 0` of `TauCeti.Manifold.sphereBallExitTime`. -/
 @[simp] theorem sphereBallExitTime_zero (δ : ℝ) (n : ℕ) (t : ℝ) :
     sphereBallExitTime δ n 0 t = 1 := rfl
+
 /-- Inductive step of `TauCeti.Manifold.sphereBallExitTime`. -/
 theorem sphereBallExitTime_succ (δ : ℝ) (n k : ℕ) (t : ℝ) :
     sphereBallExitTime δ n (k + 1) t = ((k : ℝ) + 1) * ∫ τ in t..(Real.pi / 2 - δ),
@@ -105,6 +107,7 @@ private def tubeFlux (n : ℕ) (f : ℝ → ℝ) (ξ : ℝ) : ℝ :=
 /-- Base case `k = 0` of `TauCeti.Manifold.sphereTubeProfile`. -/
 @[simp] theorem sphereTubeProfile_zero (δ : ℝ) (n : ℕ) (z : ℝ) :
     sphereTubeProfile δ n 0 z = 1 := rfl
+
 /-- Inductive step of `TauCeti.Manifold.sphereTubeProfile`. -/
 theorem sphereTubeProfile_succ (δ : ℝ) (n k : ℕ) (z : ℝ) :
     sphereTubeProfile δ n (k + 1) z = ((k : ℝ) + 1) *
@@ -132,6 +135,7 @@ private def ballFlux (n : ℕ) (f : ℝ → ℝ) (y : ℝ) : ℝ :=
 /-- Base case `k = 0` of `TauCeti.Manifold.sphereBallProfile`. -/
 @[simp] theorem sphereBallProfile_zero (δ : ℝ) (n : ℕ) (z : ℝ) :
     sphereBallProfile δ n 0 z = 1 := rfl
+
 /-- Inductive step of `TauCeti.Manifold.sphereBallProfile`. -/
 theorem sphereBallProfile_succ (δ : ℝ) (n k : ℕ) (z : ℝ) :
     sphereBallProfile δ n (k + 1) z = ((k : ℝ) + 1) *
@@ -979,11 +983,13 @@ variable {n : ℕ}
 /-- Explicit high-dimensional lower bound for the mean exit time `u_{δ,1,n}(r)` on `[0, δ]`. -/
 @[expose] def sphereTubeExitLower (δ : ℝ) (n : ℕ) (r : ℝ) : ℝ :=
   ((δ - r) / Real.sin δ) * ((1 - (Real.cos r) ^ n) / ((n : ℝ) * (Real.cos r) ^ (n - 1)))
+
 /-- Definitional unfolding of `TauCeti.Manifold.sphereTubeExitLower`. -/
 theorem sphereTubeExitLower_def (δ : ℝ) (n : ℕ) (r : ℝ) :
     sphereTubeExitLower δ n r =
       ((δ - r) / Real.sin δ) * ((1 - (Real.cos r) ^ n) / ((n : ℝ) * (Real.cos r) ^ (n - 1))) :=
   rfl
+
 /-- Evaluation formula for `TauCeti.Manifold.sphereTubeExitLower`. -/
 @[simp] theorem sphereTubeExitLower_apply (δ : ℝ) (n : ℕ) (r : ℝ) :
     sphereTubeExitLower δ n r =
@@ -1016,9 +1022,11 @@ theorem sphereTubeMomentLower_succ_succ (δ : ℝ) (n k : ℕ) (r : ℝ) :
 /-- Explicit uniform upper bound `G_{δ,n}` for the polar ball mean exit time `v_{δ,1,n}`. -/
 @[expose] def sphereBallExitUpper (δ : ℝ) (n : ℕ) : ℝ :=
   (1 - Real.cos (Real.pi / 2 - δ)) / ((n : ℝ) * Real.cos (Real.pi / 2 - δ))
+
 /-- Definitional unfolding of `TauCeti.Manifold.sphereBallExitUpper`. -/
 theorem sphereBallExitUpper_def (δ : ℝ) (n : ℕ) : sphereBallExitUpper δ n =
     (1 - Real.cos (Real.pi / 2 - δ)) / ((n : ℝ) * Real.cos (Real.pi / 2 - δ)) := rfl
+
 /-- Evaluation formula for `TauCeti.Manifold.sphereBallExitUpper`. -/
 @[simp] theorem sphereBallExitUpper_apply (δ : ℝ) (n : ℕ) : sphereBallExitUpper δ n =
     (1 - Real.cos (Real.pi / 2 - δ)) / ((n : ℝ) * Real.cos (Real.pi / 2 - δ)) := rfl

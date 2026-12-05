@@ -81,20 +81,25 @@ theorem stripPoissonKernel₁_eq_stripPoissonKernel₀_one_sub (x τ : ℝ) :
 
 private lemma one_sub_mem_Ioo {x : ℝ} (hx : x ∈ Ioo 0 1) : 1 - x ∈ Ioo 0 1 :=
   ⟨sub_pos.2 hx.2, sub_lt_self 1 hx.1⟩
+
 private lemma two_mul_cosh_pi_mul (τ : ℝ) :
     2 * Real.cosh (Real.pi * τ) = Real.exp (Real.pi * |τ|) + Real.exp (-(Real.pi * |τ|)) := by
   rcases le_total 0 τ with hτ | hτ
   · rw [abs_of_nonneg hτ, Real.cosh_eq]; ring
   · rw [abs_of_nonpos hτ, mul_neg, neg_neg, Real.cosh_eq]; ring
+
 private lemma one_le_cosh_real (y : ℝ) : 1 ≤ Real.cosh y := by
   rw [Real.cosh_eq]; have hexp := Real.exp_pos y
   have hp : Real.exp y * Real.exp (-y) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
   nlinarith [mul_nonneg (sq_nonneg (Real.exp y - 1)) (inv_pos.2 hexp).le, mul_inv_cancel₀ hexp.ne']
+
 private lemma cos_pi_mul_lt_one {x : ℝ} (hx : x ∈ Ioo 0 1) : Real.cos (Real.pi * x) < 1 :=
   Real.cos_zero ▸ Real.strictAntiOn_cos (left_mem_Icc.2 Real.pi_pos.le)
     ⟨(mul_pos Real.pi_pos hx.1).le, by nlinarith [Real.pi_pos, hx.2]⟩ (mul_pos Real.pi_pos hx.1)
+
 private lemma sin_pi_mul_pos {x : ℝ} (hx : x ∈ Ioo 0 1) : 0 < Real.sin (Real.pi * x) :=
   Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hx.1) (by nlinarith [Real.pi_pos, hx.2])
+
 private lemma stripPoissonKernel₀_denom_pos {x : ℝ} (hx : x ∈ Ioo 0 1) (τ : ℝ) :
     0 < 2 * (Real.cosh (Real.pi * τ) - Real.cos (Real.pi * x)) :=
   mul_pos two_pos (sub_pos.2 ((cos_pi_mul_lt_one hx).trans_le (one_le_cosh_real _)))
@@ -283,6 +288,7 @@ private lemma closure_verticalStrip_zero_one :
 private def stripMeromorphicKernel (x : ℝ) (z : ℂ) : ℂ :=
   2⁻¹ * (exp (I * Real.pi * z) / (exp (I * Real.pi * z) - exp (I * Real.pi * x)) -
     exp (I * Real.pi * z) / (exp (I * Real.pi * z) - exp (-(I * Real.pi * x))))
+
 private lemma exp_I_pi_ne_exp_neg {x : ℝ} {z : ℂ} (hz0 : -x < z.re) (hz1 : z.re < 2 - x) :
     exp (I * Real.pi * z) ≠ exp (-(I * Real.pi * x)) := fun h ↦ by
   obtain ⟨k, hk⟩ := exp_eq_exp_iff_exists_int.1 h
@@ -291,6 +297,7 @@ private lemma exp_I_pi_ne_exp_neg {x : ℝ} {z : ℂ} (hz0 : -x < z.re) (hz1 : z
   have h1 : 0 < k := Int.cast_pos.1 (by nlinarith [Real.pi_pos] : 0 < (k : ℝ))
   have h2 : k < 1 := by exact_mod_cast (by nlinarith [Real.pi_pos] : (k : ℝ) < 1)
   omega
+
 private lemma exp_I_pi_eq_iff {x : ℝ} {z : ℂ} (hlo : x - 2 < z.re) (hhi : z.re < x + 2) :
     exp (I * Real.pi * z) = exp (I * Real.pi * x) ↔ z = x := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
@@ -305,7 +312,9 @@ private lemma exp_I_pi_eq_iff {x : ℝ} {z : ℂ} (hlo : x - 2 < z.re) (hhi : z.
     omega
   subst hk0; simp only [Int.cast_zero, zero_mul, add_zero] at him
   exact Complex.ext (by simp; nlinarith [Real.pi_pos]) (by simp; nlinarith [Real.pi_pos])
+
 private def stripExpSlope (x : ℝ) : ℂ → ℂ := dslope (fun z : ℂ ↦ exp (I * Real.pi * z)) (x : ℂ)
+
 private lemma stripExpSlope_same (x : ℝ) :
     stripExpSlope x (x : ℂ) = I * Real.pi * exp (I * Real.pi * x) := by
   rw [stripExpSlope, dslope_same]
@@ -313,6 +322,7 @@ private lemma stripExpSlope_same (x : ℝ) :
       (exp ((I * Real.pi) * (x : ℂ)) * ((I * Real.pi) * 1)) (x : ℂ) :=
     (Complex.hasDerivAt_exp _).comp (x : ℂ) ((hasDerivAt_id (x : ℂ)).const_mul _)
   rw [hd.deriv]; ring
+
 private lemma stripExpSlope_ne_zero {x : ℝ} {z : ℂ} (hlo : x - 2 < z.re) (hhi : z.re < x + 2) :
     stripExpSlope x z ≠ 0 := by
   rcases eq_or_ne z (x : ℂ) with rfl | hzx
@@ -320,9 +330,11 @@ private lemma stripExpSlope_ne_zero {x : ℝ} {z : ℂ} (hlo : x - 2 < z.re) (hh
     exact mul_ne_zero (mul_ne_zero I_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero)) (exp_ne_zero _)
   · rw [stripExpSlope, dslope_of_ne _ hzx, slope_def_field]
     exact div_ne_zero (sub_ne_zero.2 ((exp_I_pi_eq_iff hlo hhi).not.2 hzx)) (sub_ne_zero.2 hzx)
+
 private def stripKernelReg (x : ℝ) (z : ℂ) : ℂ :=
   2⁻¹ * (dslope (fun w : ℂ ↦ exp (I * Real.pi * w) / stripExpSlope x w) (x : ℂ) z -
     exp (I * Real.pi * z) / (exp (I * Real.pi * z) - exp (-(I * Real.pi * x))))
+
 private lemma differentiableOn_stripKernelReg {x : ℝ} (hx : x ∈ Ioo 0 1) :
     DifferentiableOn ℂ (stripKernelReg x) (re ⁻¹' Ioo (-x) (2 - x)) := by
   set U : Set ℂ := re ⁻¹' Ioo (-x) (2 - x)
@@ -337,6 +349,7 @@ private lemma differentiableOn_stripKernelReg {x : ℝ} (hx : x ∈ Ioo 0 1) :
   have hd1' := (differentiableOn_dslope ((isOpen_Ioo.preimage continuous_re).mem_nhds hxU)).2 hd1
   exact (hd1'.sub (hexp.differentiableOn.div (hexp.differentiableOn.sub (differentiableOn_const _))
     fun z hz ↦ sub_ne_zero.2 (exp_I_pi_ne_exp_neg hz.1 hz.2))).const_mul _
+
 private lemma stripMeromorphicKernel_eq_div {x : ℝ} {z : ℂ}
     (ha0 : exp (I * Real.pi * z) - exp (I * Real.pi * x) ≠ 0)
     (hb0 : exp (I * Real.pi * z) - exp (-(I * Real.pi * x)) ≠ 0) :
@@ -345,6 +358,7 @@ private lemma stripMeromorphicKernel_eq_div {x : ℝ} {z : ℂ}
         ((exp (I * Real.pi * z) - exp (I * Real.pi * x)) *
           (exp (I * Real.pi * z) - exp (-(I * Real.pi * x))))) := by
   rw [stripMeromorphicKernel, div_sub_div _ _ ha0 hb0]; congr 1; ring
+
 private lemma stripMeromorphicKernel_eq_add_reg {x : ℝ} (hx : x ∈ Ioo 0 1) {z : ℂ}
     (hz : z.re ∈ Icc 0 1) (hzx : z ≠ x) :
     stripMeromorphicKernel x z = (2 * Real.pi * I * (z - x))⁻¹ + stripKernelReg x z := by
@@ -362,6 +376,7 @@ private lemma stripMeromorphicKernel_eq_add_reg {x : ℝ} (hx : x ∈ Ioo 0 1) {
       (by linarith [hz.2, hx.1])).not.2 hzx)
     field_simp
   rw [stripMeromorphicKernel, stripKernelReg, hdsl]; field_simp; ring
+
 private lemma neg_I_mul_stripMeromorphicKernel_mul_I {x : ℝ} (hx : x ∈ Ioo 0 1) (t : ℝ) :
     -I * stripMeromorphicKernel x (t * I) = stripPoissonKernel₀ x t := by
   have ht : exp (I * Real.pi * (t * I)) = (Real.exp (-(Real.pi * t)) : ℂ) := by
@@ -395,6 +410,7 @@ private lemma neg_I_mul_stripMeromorphicKernel_mul_I {x : ℝ} (hx : x ∈ Ioo 0
   have := ofReal_ne_zero.2 (stripPoissonKernel₀_denom_pos hx t).ne'
   have := ofReal_ne_zero.2 (Real.exp_pos (-(Real.pi * t))).ne'
   field_simp; linear_combination (-(2 : ℂ) * Real.sin (Real.pi * x)) * I_sq
+
 private lemma I_mul_stripMeromorphicKernel_one_add_mul_I {x : ℝ} (hx : x ∈ Ioo 0 1) (t : ℝ) :
     I * stripMeromorphicKernel x (1 + t * I) = stripPoissonKernel₁ x t := by
   have hpi (w : ℂ) : exp (w + Real.pi * I) = -exp w := by
@@ -416,6 +432,7 @@ private lemma I_mul_stripMeromorphicKernel_one_add_mul_I {x : ℝ} (hx : x ∈ I
     rw [stripMeromorphicKernel, stripMeromorphicKernel, hz, hx1, hx2, h1, h1]; ring
   rw [hsym, stripPoissonKernel₁_eq_stripPoissonKernel₀_one_sub, mul_neg, ← neg_mul,
     neg_I_mul_stripMeromorphicKernel_mul_I (one_sub_mem_Ioo hx) t]
+
 private lemma norm_stripMeromorphicKernel_caps_le {x u R : ℝ} (hR : 1 ≤ R) :
     ‖stripMeromorphicKernel x (u + R * I)‖ ≤ 4 * Real.exp (-(Real.pi * R)) ∧
       ‖stripMeromorphicKernel x (u - R * I)‖ ≤ 4 * Real.exp (-(Real.pi * R)) := by

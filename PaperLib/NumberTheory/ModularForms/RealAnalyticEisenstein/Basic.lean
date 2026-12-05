@@ -284,8 +284,11 @@ def upperTri (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     else (if j = 0 then 0 else 1 / Real.sqrt y)
 
 @[simp] theorem upperTri_apply_zero_zero (x y : ℝ) : upperTri x y 0 0 = Real.sqrt y := rfl
+
 @[simp] theorem upperTri_apply_zero_one (x y : ℝ) : upperTri x y 0 1 = x / Real.sqrt y := rfl
+
 @[simp] theorem upperTri_apply_one_zero (x y : ℝ) : upperTri x y 1 0 = 0 := rfl
+
 @[simp] theorem upperTri_apply_one_one (x y : ℝ) : upperTri x y 1 1 = 1 / Real.sqrt y := rfl
 
 /-- The determinant of `upperTri x y` is `1` when `0 < y`. -/

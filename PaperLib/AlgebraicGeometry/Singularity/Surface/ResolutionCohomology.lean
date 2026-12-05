@@ -108,12 +108,15 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Real **intersection pairing** `(x, y) = ∑ i, ∑ j, x i * G.interMatrix i j * y j` on `ι → ℝ`. -/
 def interR (G : AlgebraicGeometry.ResolutionGraph ι) (x y : ι → ℝ) : ℝ :=
   ∑ i : ι, ∑ j : ι, x i * (G.interMatrix i j : ℝ) * y j
+
 theorem interR_def (G : AlgebraicGeometry.ResolutionGraph ι) (x y : ι → ℝ) :
     interR G x y = ∑ i : ι, ∑ j : ι, x i * (G.interMatrix i j : ℝ) * y j := by rfl
+
 theorem interR_basisCycle_right (G : AlgebraicGeometry.ResolutionGraph ι) (x : ι → ℝ) (j : ι) :
     interR G x (fun k ↦ (basisCycle j k : ℝ)) =
       ∑ i : ι, x i * (G.interMatrix i j : ℝ) := by
   simp [interR_def, basisCycle_apply]
+
 theorem interR_ratCast (G : AlgebraicGeometry.ResolutionGraph ι) (x y : ι → ℚ) :
     interR G (fun i ↦ (x i : ℝ)) (fun i ↦ (y i : ℝ)) = (G.interQ x y : ℝ) := by
   simp [interR_def, AlgebraicGeometry.ResolutionGraph.interQ_def]
@@ -121,10 +124,13 @@ theorem interR_ratCast (G : AlgebraicGeometry.ResolutionGraph ι) (x y : ι → 
 /-- A resolution graph is **numerically Gorenstein** if its canonical cycle `Z_K` is integral. -/
 def IsNumericallyGorenstein (G : AlgebraicGeometry.ResolutionGraph ι) : Prop :=
   IsIntegralCycle G.canonicalCycle
+
 theorem isNumericallyGorenstein_def (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyGorenstein G = IsIntegralCycle G.canonicalCycle := by rfl
+
 @[simp, grind =] theorem isNumericallyGorenstein_iff (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyGorenstein G ↔ IsIntegralCycle G.canonicalCycle := Iff.rfl
+
 /-- Equivalence between `IsNumericallyGorenstein` and `HasIntegralCanonicalCycle`. -/
 theorem isNumericallyGorenstein_iff_hasIntegralCanonicalCycle
     (G : AlgebraicGeometry.ResolutionGraph ι) :
@@ -134,18 +140,23 @@ theorem isNumericallyGorenstein_iff_hasIntegralCanonicalCycle
 /-- A resolution graph is **numerically log terminal** (`nlt`) if `Z_K i < 1` for all `i`. -/
 def IsNumericallyLogTerminal (G : AlgebraicGeometry.ResolutionGraph ι) : Prop :=
   ∀ i : ι, G.canonicalCycle i < 1
+
 theorem isNumericallyLogTerminal_def (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyLogTerminal G = ∀ i : ι, G.canonicalCycle i < 1 := by rfl
+
 @[grind =] theorem isNumericallyLogTerminal_iff (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyLogTerminal G ↔ ∀ i : ι, G.canonicalCycle i < 1 := Iff.rfl
 
 /-- A resolution graph is **numerically log canonical** (`nlc`) if `Z_K i ≤ 1` for all `i`. -/
 def IsNumericallyLogCanonical (G : AlgebraicGeometry.ResolutionGraph ι) : Prop :=
   ∀ i : ι, G.canonicalCycle i ≤ 1
+
 theorem isNumericallyLogCanonical_def (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyLogCanonical G = ∀ i : ι, G.canonicalCycle i ≤ 1 := by rfl
+
 @[grind =] theorem isNumericallyLogCanonical_iff (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsNumericallyLogCanonical G ↔ ∀ i : ι, G.canonicalCycle i ≤ 1 := Iff.rfl
+
 /-- Every numerically log terminal graph is numerically log canonical. -/
 theorem IsNumericallyLogTerminal.isNumericallyLogCanonical
     {G : AlgebraicGeometry.ResolutionGraph ι}
@@ -156,10 +167,12 @@ theorem IsNumericallyLogTerminal.isNumericallyLogCanonical
 rational `(-1)`-curve of valency `≤ 2`. -/
 def IsMinimalGood (G : AlgebraicGeometry.ResolutionGraph ι) : Prop :=
   Fintype.card ι = 1 ∨ ∀ i : ι, G.genus i = 0 → G.interMatrix i i = -1 → 3 ≤ G.valency i
+
 theorem isMinimalGood_def (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsMinimalGood G =
       (Fintype.card ι = 1 ∨
         ∀ i : ι, G.genus i = 0 → G.interMatrix i i = -1 → 3 ≤ G.valency i) := by rfl
+
 @[grind =] theorem isMinimalGood_iff (G : AlgebraicGeometry.ResolutionGraph ι) :
     IsMinimalGood G ↔
       Fintype.card ι = 1 ∨
@@ -209,11 +222,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (R : AlgebraicGeometry.GoodS
 the closed singular point `R.singularity : R.base`. -/
 def singularityIdeal : Ideal Γ(R.base, ⊤) :=
   (R.base.isoSpec.hom R.singularity).asIdeal
+
 theorem singularityIdeal_def :
     singularityIdeal R = (R.base.isoSpec.hom R.singularity).asIdeal := by rfl
+
 /-- `singularityIdeal R` is a prime ideal of `Γ(R.base, ⊤)`. -/
 instance singularityIdeal_isPrime : (singularityIdeal R).IsPrime :=
   (R.base.isoSpec.hom R.singularity).isPrime
+
 /-- `singularityIdeal R` is a maximal ideal of `Γ(R.base, ⊤)`. -/
 instance singularityIdeal_isMaximal : (singularityIdeal R).IsMaximal := by
   let p : PrimeSpectrum Γ(R.base, ⊤) := R.base.isoSpec.hom R.singularity
@@ -227,9 +243,11 @@ instance singularityIdeal_isMaximal : (singularityIdeal R).IsMaximal := by
 /-- The closed exceptional fiber `\phi^{-1}(o) \subset \widetilde{X}`. -/
 @[expose] def exceptionalCloseds : Closeds R.resolution :=
   ⟨R.morphism ⁻¹' {R.singularity}, R.singularity_isClosed.preimage R.morphism.continuous⟩
+
 /-- Reduced exceptional divisor ideal sheaf `\mathcal{I}_{E_{\mathrm{red}}}` on `R.resolution`. -/
 @[expose] def exceptionalIdealSheaf : R.resolution.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal (exceptionalCloseds R)
+
 /-- The reduced ideal sheaf of the irreducible exceptional component `E_i \subset \widetilde{X}`. -/
 @[expose] def exceptionalComponentIdealSheaf (i : ι) : R.resolution.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal ⟨closure {(R.exceptionalPoint i).1}, isClosed_closure⟩
@@ -240,10 +258,12 @@ is regular (smooth over `ℂ`). -/
 def IsSimpleNormalCrossingsExceptional : Prop :=
   (exceptionalIdealSheaf R).IsNormalCrossings ℂ ∧
     ∀ i : ι, IsRegular (exceptionalComponentIdealSheaf R i).subscheme
+
 theorem isSimpleNormalCrossingsExceptional_def :
     IsSimpleNormalCrossingsExceptional R =
       ((exceptionalIdealSheaf R).IsNormalCrossings ℂ ∧
         ∀ i : ι, IsRegular (exceptionalComponentIdealSheaf R i).subscheme) := by rfl
+
 @[grind =] theorem isSimpleNormalCrossingsExceptional_iff :
     IsSimpleNormalCrossingsExceptional R ↔
       (exceptionalIdealSheaf R).IsNormalCrossings ℂ ∧
@@ -253,16 +273,19 @@ theorem isSimpleNormalCrossingsExceptional_def :
 @[expose] def totalTransformIdealSheaf (f : Γ(R.base, ⊤)) : R.resolution.IdealSheafData :=
   (exceptionalIdealSheaf R *
     ((Scheme.IdealSheafData.ofIdealTop (Ideal.span {f})).comap R.morphism)).radical
+
 /-- `R` is an **embedded good resolution** of `{f = 0} \subset X` if its exceptional divisor is
 simple normal crossings and the reduced total transform of `f` is algebraic normal crossings over
 `ℂ` (forcing the strict transform to be smooth and meet `E` transversely at smooth points). -/
 def IsEmbeddedGoodResolution (f : Γ(R.base, ⊤)) : Prop :=
   IsSimpleNormalCrossingsExceptional R ∧ (totalTransformIdealSheaf R f).IsNormalCrossings ℂ
+
 theorem isEmbeddedGoodResolution_def (f : Γ(R.base, ⊤)) :
     IsEmbeddedGoodResolution R f =
       (IsSimpleNormalCrossingsExceptional R ∧
         (totalTransformIdealSheaf R f).IsNormalCrossings ℂ) :=
   by rfl
+
 @[grind =] theorem isEmbeddedGoodResolution_iff (f : Γ(R.base, ⊤)) :
     IsEmbeddedGoodResolution R f ↔
       IsSimpleNormalCrossingsExceptional R ∧
@@ -271,21 +294,26 @@ theorem isEmbeddedGoodResolution_def (f : Γ(R.base, ⊤)) :
 
 /-- The local ring `\mathcal{O}_{X, o}` of `R.base` at `R.singularity`. -/
 abbrev localBaseRing : Type := Localization.AtPrime (singularityIdeal R)
+
 /-- The local coordinate ring `\mathcal{O}_{C, o} = \mathcal{O}_{X, o} / (f)` of `C = \{f = 0\}`. -/
 abbrev localCurveRing (f : Γ(R.base, ⊤)) : Type :=
   localBaseRing R ⧸ Ideal.span {algebraMap Γ(R.base, ⊤) (localBaseRing R) f}
+
 /-- Canonical `ℂ`-algebra structure on the local ring `\mathcal{O}_{X, o}`. -/
 @[expose, instance_reducible]
 def localBaseAlgebra : Algebra ℂ (localBaseRing R) :=
   let : Algebra ℂ Γ(R.base, ⊤) := R.baseAlgebra; inferInstance
+
 /-- Canonical `ℂ`-algebra structure on the local curve ring `\mathcal{O}_{C, o}`. -/
 @[expose, instance_reducible]
 def localCurveAlgebra (f : Γ(R.base, ⊤)) : Algebra ℂ (localCurveRing R f) :=
   let : Algebra ℂ (localBaseRing R) := localBaseAlgebra R; Ideal.Quotient.algebra ℂ
+
 /-- Normalization `\widetilde{\mathcal{O}_{C, o}}` of `\mathcal{O}_{C, o}` in its total ring of
 fractions `\mathrm{Frac}(\mathcal{O}_{C, o})`. -/
 abbrev curveNormalization (f : Γ(R.base, ⊤)) : Type :=
   integralClosure (localCurveRing R f) (Localization (nonZeroDivisors (localCurveRing R f)))
+
 /-- The **delta invariant**
 `\delta(C, o) = \dim_{\mathbb{C}}(\widetilde{\mathcal{O}_{C, o}} / \mathcal{O}_{C, o})` of a
 local Cartier curve germ `C = \{f = 0\} \subset (X, o)`. -/
@@ -304,6 +332,7 @@ local Cartier curve germ `C = \{f = 0\} \subset (X, o)`. -/
 `\mathfrak{p}_{\mathrm{an}}(l) = -\sum_{I \subseteq \iota} (-1)^{|I|} \mathfrak{h}(l + E_I)`. -/
 def analyticPoincareCoeff (l : ExceptionalCycle ι) : ℤ :=
   AlgebraicGeometry.ResolutionGraph.mobiusCoeff (fun x ↦ (R.hilbertFun x : ℤ)) l
+
 theorem analyticPoincareCoeff_def (l : ExceptionalCycle ι) :
     analyticPoincareCoeff R l =
       -∑ I : Finset ι, (-1 : ℤ) ^ I.card * (R.hilbertFun (l + reducedCycle I) : ℤ) :=
@@ -342,6 +371,7 @@ def HasOkumaEndCurves : Prop :=
             act (Multiplicative.ofAdd (QuotientAddGroup.mk l')) z =
               Complex.exp (2 * Real.pi * Complex.I *
                 (R.graph.interQ l'.1 (R.graph.dualBasis e) : ℂ)) • z
+
 theorem hasOkumaEndCurves_def :
     HasOkumaEndCurves R =
       (∃ (Y : Scheme.{0}) (_ : Y.Over (Spec (.of ℂ))) (_ : IsAffine Y) (_ : IsIntegral Y)
@@ -370,6 +400,7 @@ theorem hasOkumaEndCurves_def :
                 act (Multiplicative.ofAdd (QuotientAddGroup.mk l')) z =
                   Complex.exp (2 * Real.pi * Complex.I *
                     (R.graph.interQ l'.1 (R.graph.dualBasis e) : ℂ)) • z) := by rfl
+
 @[grind =] theorem hasOkumaEndCurves_iff :
     HasOkumaEndCurves R ↔
       (∃ (Y : Scheme.{0}) (_ : Y.Over (Spec (.of ℂ))) (_ : IsAffine Y) (_ : IsIntegral Y)
@@ -411,6 +442,7 @@ def IsSpliceQuotient : Prop :=
       TauCeti.AlgebraicGeometry.IsModification φ ∧ R.morphism = φ ≫ R_min.morphism ≫ iso.hom) ∧
     IsSimpleNormalCrossingsExceptional R_min ∧ R_min.graph.IsRationalHomologySphere ∧
     ResolutionGraph.IsMinimalGood R_min.graph ∧ HasOkumaEndCurves R_min
+
 theorem isSpliceQuotient_def :
     IsSpliceQuotient R =
       (∃ (ι' : Type) (_ : Fintype ι') (_ : DecidableEq ι')
@@ -421,6 +453,7 @@ theorem isSpliceQuotient_def :
           R.morphism = φ ≫ R_min.morphism ≫ iso.hom) ∧
         IsSimpleNormalCrossingsExceptional R_min ∧ R_min.graph.IsRationalHomologySphere ∧
         ResolutionGraph.IsMinimalGood R_min.graph ∧ HasOkumaEndCurves R_min) := by rfl
+
 @[grind =] theorem isSpliceQuotient_iff :
     IsSpliceQuotient R ↔
       (∃ (ι' : Type) (_ : Fintype ι') (_ : DecidableEq ι')

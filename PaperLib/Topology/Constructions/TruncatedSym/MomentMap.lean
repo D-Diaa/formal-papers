@@ -44,46 +44,62 @@ namespace PaperLib
 section SignedStepMoments
 /-- Signed step function taking value `1` on `[0, ∞)` and `-1` on `(-∞, 0)`. -/
 noncomputable def signedStep (r : ℝ) : ℝ := if 0 ≤ r then 1 else -1
+
 /-- Definitional unfolding of `signedStep`. -/
 theorem signedStep_def (r : ℝ) : signedStep r = if 0 ≤ r then 1 else -1 := by rfl
+
 @[simp, grind =] theorem signedStep_of_nonneg {r : ℝ} (hr : 0 ≤ r) : signedStep r = 1 := by
   simp [signedStep_def, hr]
+
 @[simp, grind =] theorem signedStep_of_neg {r : ℝ} (hr : r < 0) : signedStep r = -1 := by
   simp [signedStep_def, not_le.mpr hr]
+
 @[simp] theorem signedStep_mul_self (r : ℝ) : signedStep r * signedStep r = 1 := by
   by_cases hr : 0 ≤ r <;> simp [hr, not_le.mp]
+
 @[simp] theorem signedStep_sq (r : ℝ) : signedStep r ^ 2 = 1 := by rw [sq, signedStep_mul_self]
+
 @[simp] theorem abs_signedStep (r : ℝ) : |signedStep r| = 1 := by
   by_cases hr : 0 ≤ r <;> simp [hr, not_le.mp]
+
 /-- `signedStep r` is nonzero for every `r : ℝ`. -/
 theorem signedStep_ne_zero (r : ℝ) : signedStep r ≠ 0 := by
   by_cases hr : 0 ≤ r <;> simp [hr, not_le.mp]
+
 /-- Product identity `signedStep r * r = |r|` for all `r : ℝ`. -/
 theorem signedStep_mul_self_arg (r : ℝ) : signedStep r * r = |r| := by
   by_cases hr : 0 ≤ r <;> simp [hr, not_le.mp, abs_of_nonneg, abs_of_neg]
+
 /-- Signed step profile `σᵤ(t) = ∏ i, signedStep (t - u i)` of `u : Fin m → ℝ`. -/
 noncomputable def signedStepProfile {m : ℕ} (u : Fin m → ℝ) (t : ℝ) : ℝ :=
   ∏ i : Fin m, signedStep (t - u i)
+
 /-- Definitional unfolding of `signedStepProfile`. -/
 theorem signedStepProfile_def {m : ℕ} (u : Fin m → ℝ) (t : ℝ) :
     signedStepProfile u t = ∏ i : Fin m, signedStep (t - u i) := by rfl
+
 @[grind =] theorem signedStepProfile_apply {m : ℕ} (u : Fin m → ℝ) (t : ℝ) :
     signedStepProfile u t = ∏ i : Fin m, signedStep (t - u i) := by rfl
+
 @[simp] theorem abs_signedStepProfile {m : ℕ} (u : Fin m → ℝ) (t : ℝ) :
     |signedStepProfile u t| = 1 := by
   rw [signedStepProfile_def, Finset.abs_prod]
   exact Finset.prod_eq_one fun i _ ↦ abs_signedStep (t - u i)
+
 @[simp] theorem signedStepProfile_sq {m : ℕ} (u : Fin m → ℝ) (t : ℝ) :
     signedStepProfile u t ^ 2 = 1 := by rw [← sq_abs, abs_signedStepProfile, one_pow]
+
 /-- Every value of `signedStepProfile u` is `1` or `-1`. -/
 theorem signedStepProfile_eq_one_or_neg_one {m : ℕ} (u : Fin m → ℝ) (t : ℝ) :
     signedStepProfile u t = 1 ∨ signedStepProfile u t = -1 :=
   sq_eq_one_iff.mp (signedStepProfile_sq u t)
+
 private lemma measurable_signedStep_sub (c : ℝ) :
     Measurable fun t : ℝ ↦ signedStep (t - c) := by
   have h : (fun t : ℝ ↦ signedStep (t - c)) = fun t ↦ if c ≤ t then (1 : ℝ) else -1 := by
     ext t; simp [signedStep_def, sub_nonneg]
   rw [h]; exact Measurable.ite measurableSet_Ici measurable_const measurable_const
+
 /-- For continuous `g : ℝ → ℝ`, `t ↦ signedStepProfile u t * g t` is interval-integrable. -/
 theorem intervalIntegrable_signedStepProfile_mul {m : ℕ} (u : Fin m → ℝ)
     {g : ℝ → ℝ} (hg : Continuous g) (a b : ℝ) :
@@ -91,31 +107,39 @@ theorem intervalIntegrable_signedStepProfile_mul {m : ℕ} (u : Fin m → ℝ)
   have hm := Finset.measurable_prod Finset.univ fun i _ ↦ measurable_signedStep_sub (u i)
   exact ((intervalIntegrable_const (c := (1 : ℝ))).mono_fun' hm.aestronglyMeasurable
     (Filter.Eventually.of_forall fun _ ↦ by simp)).mul_continuousOn hg.continuousOn
+
 /-- Polynomial moment vector `μₘ(u) ∈ EuclideanSpace ℝ (Fin (m + 1))` with `j`-th coordinate
 `∫ t in (-1 : ℝ)..1, signedStepProfile u t * t ^ (j : ℕ)`. -/
 noncomputable def signedStepMoment {m : ℕ} (u : Fin m → ℝ) :
     EuclideanSpace ℝ (Fin (m + 1)) :=
   WithLp.toLp 2 fun j : Fin (m + 1) ↦
     ∫ t in (-1 : ℝ)..1, signedStepProfile u t * t ^ (j : ℕ)
+
 /-- Definitional unfolding of `signedStepMoment`. -/
 theorem signedStepMoment_def {m : ℕ} (u : Fin m → ℝ) :
     signedStepMoment u = WithLp.toLp 2 fun j : Fin (m + 1) ↦
       ∫ t in (-1 : ℝ)..1, signedStepProfile u t * t ^ (j : ℕ) := by rfl
+
 @[simp, grind =] theorem signedStepMoment_apply {m : ℕ} (u : Fin m → ℝ) (j : Fin (m + 1)) :
     signedStepMoment u j = ∫ t in (-1 : ℝ)..1, signedStepProfile u t * t ^ (j : ℕ) := by rfl
+
 private lemma zmod_two_eq_zero_or_one' : ∀ c : ZMod 2, c = 0 ∨ c = 1
   | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
+
 private noncomputable def interiorOddSupport {m : ℕ} (u : Fin m → ℝ) : Finset ℝ := by
   classical exact ((modTwoTupleCycle u).filter fun t ↦ t ∈ Set.Ioo (-1 : ℝ) 1).support
+
 private lemma card_interiorOddSupport_le {m : ℕ} (u : Fin m → ℝ) :
     (interiorOddSupport u).card ≤ m := by
   classical refine (Finset.card_le_card ?_).trans (card_support_modTwoTupleCycle_le u)
   rw [interiorOddSupport, Finsupp.support_filter]; exact Finset.filter_subset _ _
+
 private lemma mem_interiorOddSupport_iff {m : ℕ} (u : Fin m → ℝ) (c : ℝ) :
     c ∈ interiorOddSupport u ↔ c ∈ Set.Ioo (-1 : ℝ) 1 ∧ modTwoTupleCycle u c = 1 := by
   classical rw [interiorOddSupport, Finsupp.mem_support_iff, Finsupp.filter_apply]
   by_cases hc : c ∈ Set.Ioo (-1 : ℝ) 1 <;>
     simp [hc, ← mem_support_modTwoTupleCycle_iff u c, Finsupp.mem_support_iff]
+
 private lemma interiorOddSupport_eq_iff_filter_eq {m : ℕ} (u v : Fin m → ℝ) :
     interiorOddSupport u = interiorOddSupport v ↔
       (modTwoTupleCycle u).filter (fun t ↦ t ∈ Set.Ioo (-1 : ℝ) 1) =
@@ -134,12 +158,15 @@ private lemma interiorOddSupport_eq_iff_filter_eq {m : ℕ} (u v : Fin m → ℝ
     · exfalso; exact absurd (h1.mp hu) (by rw [hv]; decide)
     · rw [hu, hv]
   · rw [Finsupp.filter_apply, Finsupp.filter_apply, ite_eq_right hx, ite_eq_right hx]
+
 private noncomputable def signedStepBoundarySign {m : ℕ} (u : Fin m → ℝ) : ℝ :=
   ∏ i : Fin m, if 1 ≤ u i then (-1 : ℝ) else 1
+
 private lemma signedStepBoundarySign_sq {m : ℕ} (u : Fin m → ℝ) :
     signedStepBoundarySign u ^ 2 = 1 := by
   rw [signedStepBoundarySign, ← Finset.prod_pow]
   exact Finset.prod_eq_one fun _ _ ↦ by split_ifs <;> norm_num
+
 private lemma pow_eq_ite_zmod_two {x : ℝ} (hx : x ^ 2 = 1) (n : ℕ) :
     x ^ n = if (n : ZMod 2) = 1 then x else 1 := by
   have hmod : x ^ n = x ^ (n % 2) := by
@@ -149,6 +176,7 @@ private lemma pow_eq_ite_zmod_two {x : ℝ} (hx : x ^ 2 = 1) (n : ℕ) :
     conv_lhs => rw [← Nat.div_add_mod n 2]
     push_cast; rw [show (2 : ZMod 2) = 0 from rfl, zero_mul, zero_add]
   rw [hmod, hcast]; rcases Nat.mod_two_eq_zero_or_one n with h | h <;> rw [h] <;> simp
+
 private lemma signedStepProfile_eq_boundarySign_mul_prod {m : ℕ} (u : Fin m → ℝ)
     {t : ℝ} (ht : t ∈ Set.Ioo (-1 : ℝ) 1) :
     signedStepProfile u t =
@@ -205,6 +233,7 @@ private lemma signedStepProfile_eq_boundarySign_mul_prod {m : ℕ} (u : Fin m �
         ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, heq ▸ hcIoo⟩, heq⟩]
     exact zero_ne_one (hzero ▸ hcyc)
   rw [hsplit, houter, hinner]
+
 private lemma sum_coeff_mul_signedStepMoment {m : ℕ} (u : Fin m → ℝ)
     (P : Polynomial ℝ) (hP : P.natDegree ≤ m) :
     ∑ j : Fin (m + 1), P.coeff j * signedStepMoment u j =
@@ -226,6 +255,7 @@ private lemma sum_coeff_mul_signedStepMoment {m : ℕ} (u : Fin m → ℝ)
     _ = ∫ t in (-1 : ℝ)..1, signedStepProfile u t * P.eval t :=
         intervalIntegral.integral_congr fun t _ ↦ by
           rw [heval t, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- For every `u : Fin m → ℝ`, `signedStepMoment u` is nonzero. -/
 theorem signedStepMoment_ne_zero {m : ℕ} (u : Fin m → ℝ) : signedStepMoment u ≠ 0 := by
   classical
@@ -253,6 +283,7 @@ theorem signedStepMoment_ne_zero {m : ℕ} (u : Fin m → ℝ) : signedStepMomen
       ⟨t₀, Set.Ioo_subset_Icc_self ht₀Ioo, Finset.prod_pos fun c hc ↦
         abs_pos.mpr (sub_ne_zero.mpr fun heq ↦ ht₀S (heq ▸ hc))⟩
   exact fun hzero ↦ hpos.ne' (hsum.symm.trans (by simp [hzero]))
+
 private lemma abs_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → ℝ)
     (hf : ∀ i ∈ s, |f i| ≤ 1) (hg : ∀ i ∈ s, |g i| ≤ 1) :
     |∏ i ∈ s, f i - ∏ i ∈ s, g i| ≤ ∑ i ∈ s, |f i - g i| := by
@@ -273,6 +304,7 @@ private lemma abs_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → �
           (mul_le_mul (hf a (Finset.mem_insert_self a s)) (ih hf' hg') (abs_nonneg _) zero_le_one)
           (mul_le_mul_of_nonneg_left hpg (abs_nonneg _))
       _ = |f a - g a| + ∑ i ∈ s, |f i - g i| := by ring
+
 private lemma intervalIntegrable_abs_signedStep_sub (a b c d : ℝ) :
     IntervalIntegrable (fun t : ℝ ↦ |signedStep (t - a) - signedStep (t - b)|) volume c d := by
   have hm := continuous_abs.measurable.comp
@@ -281,6 +313,7 @@ private lemma intervalIntegrable_abs_signedStep_sub (a b c d : ℝ) :
     (Filter.Eventually.of_forall fun t ↦ ?_)
   simpa [Real.norm_eq_abs, abs_abs] using (abs_sub (signedStep (t - a)) (signedStep (t - b))).trans
     (by simp; norm_num)
+
 private lemma integral_abs_signedStep_sub_le (a b : ℝ) :
     ∫ t in (-1 : ℝ)..1, |signedStep (t - a) - signedStep (t - b)| ≤ 2 * |a - b| := by
   let I : Set ℝ := Set.Ico (min a b) (max a b)
@@ -310,6 +343,7 @@ private lemma integral_abs_signedStep_sub_le (a b : ℝ) :
   have hvol : volume.real I = |a - b| := by
     simp [I, MeasureTheory.measureReal_def, Real.volume_Ico, max_sub_min_eq_abs, abs_sub_comm]
   linarith
+
 /-- Coordinatewise Lipschitz bound for `signedStepMoment`: for all `u, v : Fin m → ℝ` and
 `j : Fin (m + 1)`, `|signedStepMoment u j - signedStepMoment v j| ≤ 2 * ∑ i, |u i - v i|`. -/
 theorem abs_signedStepMoment_sub_le {m : ℕ} (u v : Fin m → ℝ) (j : Fin (m + 1)) :
@@ -345,6 +379,7 @@ theorem abs_signedStepMoment_sub_le {m : ℕ} (u v : Fin m → ℝ) (j : Fin (m 
     _ ≤ 2 * ∑ i : Fin m, |u i - v i| :=
         (Finset.sum_le_sum fun i _ ↦ integral_abs_signedStep_sub_le (u i) (v i)).trans_eq
           (Finset.mul_sum _ _ _).symm
+
 /-- `signedStepMoment : (Fin m → ℝ) → EuclideanSpace ℝ (Fin (m + 1))` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_signedStepMoment {m : ℕ} : Continuous (signedStepMoment (m := m)) := by
@@ -368,6 +403,7 @@ theorem continuous_signedStepMoment {m : ℕ} : Continuous (signedStepMoment (m 
   rw [Real.dist_eq, abs_sub_comm]
   have hlt : 2 * ∑ i : Fin m, |u i - v i| < 2 * (((m : ℝ) + 1) * δ) := by linarith
   exact (abs_signedStepMoment_sub_le u v j).trans_lt (hlt.trans_eq (by dsimp [δ]; field_simp))
+
 private lemma exists_isolating_Ioo {a b t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo a b) (K : Finset ℝ) :
     ∃ α β : ℝ, a ≤ α ∧ α < t₀ ∧ t₀ < β ∧ β ≤ b ∧
       (∀ z ∈ K, z ∉ Set.Ioo α t₀) ∧ ∀ z ∈ K, z ∉ Set.Ioo t₀ β := by
@@ -393,6 +429,7 @@ private lemma exists_isolating_Ioo {a b t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo a 
       dsimp [β]; rw [dite_eq_left ⟨z, hm⟩]
       exact (min_le_right _ _).trans (Finset.min'_le Kr z hm)
     linarith
+
 private lemma exists_signChange_finset_aux :
     ∀ (n : ℕ) {ψ : ℝ → ℝ} {a : ℝ} (A B K : Finset ℝ),
       A ∪ B ⊆ K → (∀ c ∈ K, a < c ∧ c < 1) → A.card + B.card ≤ n →
@@ -592,6 +629,7 @@ private lemma exists_signChange_finset_aux :
               calc 0 ≤ (t - b) * (σ' * ψ t * ∏ z ∈ Z', (t - z)) :=
                     mul_nonneg (sub_nonneg.mpr hbt.le) hind
                 _ = σ' * ψ t * ((t - b) * ∏ z ∈ Z', (t - z)) := by ring
+
 private lemma step_prod_const_of_no_jump {S : Finset ℝ} {x y : ℝ} (hxy : x ≤ y)
     (hno : ∀ c ∈ S, ¬ (x ≤ c ∧ c ≤ y)) :
     (∏ c ∈ S, signedStep (x - c)) = ∏ c ∈ S, signedStep (y - c) := by
@@ -602,12 +640,14 @@ private lemma step_prod_const_of_no_jump {S : Finset ℝ} {x y : ℝ} (hxy : x �
   · have hxc : x < c := not_le.mp hcx
     rw [signedStep_of_neg (sub_neg.mpr hxc),
       signedStep_of_neg (sub_neg.mpr (not_le.mp fun hge ↦ hno c hc ⟨hxc.le, hge⟩))]
+
 private lemma exists_jump_of_step_prod_ne {S : Finset ℝ} {x y : ℝ} (hxy : x < y) (hx : x ∉ S)
     (hne : (∏ c ∈ S, signedStep (x - c)) ≠ ∏ c ∈ S, signedStep (y - c)) :
     ∃ c ∈ S, x < c ∧ c ≤ y := by
   by_contra hno; push Not at hno
   exact hne (step_prod_const_of_no_jump hxy.le fun c hc ⟨hxc, hcy⟩ ↦
     not_le.mpr (hno c hc (lt_of_le_of_ne hxc fun heq ↦ hx (heq ▸ hc))) hcy)
+
 private lemma signedStepMoment_eq_boundarySign_smul {m : ℕ} {u v : Fin m → ℝ}
     (hS : interiorOddSupport u = interiorOddSupport v) :
     signedStepMoment u =
@@ -624,12 +664,14 @@ private lemma signedStepMoment_eq_boundarySign_smul {m : ℕ} {u v : Fin m → �
   have hv2 := signedStepBoundarySign_sq v
   linear_combination -(signedStepBoundarySign u *
     (∏ c ∈ interiorOddSupport v, signedStep (t - c)) * t ^ (j : ℕ)) * hv2
+
 private lemma ne_of_pm_mul_neg {a b₁ b₂ c : ℝ} (ha : a = 1 ∨ a = -1)
     (hb₁ : b₁ = 1 ∨ b₁ = -1) (hb₂ : b₂ = 1 ∨ b₂ = -1) (hc : |c| ≤ 1) :
     0 ≤ (a - c * b₁) * (a - c * b₂) := by
   have hcb := abs_le.mp hc
   rcases ha with rfl | rfl <;> rcases hb₁ with rfl | rfl <;> rcases hb₂ with rfl | rfl <;>
     nlinarith
+
 /-- Two tuples `u, v : Fin m → ℝ` have collinear signed-step moment vectors
 (`∃ c : ℝ, c ≠ 0 ∧ signedStepMoment u = c • signedStepMoment v`) iff their interior
 mod-2 cycles on `(-1, 1)` coincide. -/
@@ -837,6 +879,7 @@ theorem signedStepMoment_collinear_iff_filter_modTwoTupleCycle_eq {m : ℕ} (u v
   · have hs_sq : (signedStepBoundarySign u * signedStepBoundarySign v) ^ 2 = 1 := by
       rw [mul_pow, signedStepBoundarySign_sq, signedStepBoundarySign_sq, mul_one]
     exact ⟨_, fun h0 ↦ by simp [h0] at hs_sq, signedStepMoment_eq_boundarySign_smul hS⟩
+
 /-- Two tuples `u, v : Fin m → ℝ` satisfy `signedStepMoment u = ± signedStepMoment v` iff
 their interior mod-2 cycles on `(-1, 1)` coincide. -/
 theorem signedStepMoment_eq_or_neg_iff_filter_modTwoTupleCycle_eq {m : ℕ} (u v : Fin m → ℝ) :
@@ -855,6 +898,7 @@ theorem signedStepMoment_eq_or_neg_iff_filter_modTwoTupleCycle_eq {m : ℕ} (u v
         (signedStepBoundarySign u * signedStepBoundarySign v) ^ 2 = 1) with hs | hs
     · left; simpa [hs] using hsmul
     · right; simpa [hs] using hsmul
+
 /-- Normalized signed-step moment vectors `‖signedStepMoment u‖⁻¹ • signedStepMoment u` and
 `‖signedStepMoment v‖⁻¹ • signedStepMoment v` agree up to sign iff the interior mod-2 cycles
 of `u` and `v` on `(-1, 1)` coincide. -/

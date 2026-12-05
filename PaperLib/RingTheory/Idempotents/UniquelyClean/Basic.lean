@@ -111,6 +111,7 @@ variable {R : Type*} [Semiring R]
 /-- Characterization of `PaperLib.Ring.IsBoolean` by universal idempotency. -/
 @[grind =] theorem isBoolean_iff : IsBoolean R ↔ ∀ x : R, IsIdempotentElem x :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- Every subsingleton semiring is Boolean. -/
 instance instIsBooleanOfSubsingleton [Subsingleton R] : IsBoolean R :=
   ⟨fun _ ↦ Subsingleton.elim _ _⟩
@@ -158,19 +159,23 @@ variable {R : Type*} [_root_.Ring R]
 idempotent `e : R` such that `x - e` is nilpotent in `R`. -/
 @[expose] def IsUniquelyNilCleanElement (x : R) : Prop :=
   ∃! e : R, _root_.IsIdempotentElem e ∧ IsNilpotent (x - e)
+
 /-- Definitional expansion of `PaperLib.Ring.IsUniquelyNilCleanElement`. -/
 theorem isUniquelyNilCleanElement_def (x : R) :
     IsUniquelyNilCleanElement x = (∃! e : R, _root_.IsIdempotentElem e ∧ IsNilpotent (x - e)) :=
   rfl
+
 /-- Unfolding equivalence for `PaperLib.Ring.IsUniquelyNilCleanElement`. -/
 @[grind =] theorem isUniquelyNilCleanElement_iff {x : R} :
     IsUniquelyNilCleanElement x ↔ ∃! e : R, _root_.IsIdempotentElem e ∧ IsNilpotent (x - e) :=
   Iff.rfl
+
 /-- Every uniquely nil-clean element is nil-clean. -/
 theorem IsUniquelyNilCleanElement.isNilCleanElement {x : R} (hx : IsUniquelyNilCleanElement x) :
     Ring.IsNilCleanElement x := by
   obtain ⟨e, ⟨he, hq⟩, _⟩ := hx
   exact ⟨e, x - e, he, hq, (add_sub_cancel e x).symm⟩
+
 /-- An element `x : R` is uniquely nil-clean if and only if `x` is nil-clean and its decomposition
 `x = e + q` into an idempotent `e` and a nilpotent `q` is unique. -/
 theorem isUniquelyNilCleanElement_iff_isNilCleanElement_and_unique {x : R} :
@@ -189,19 +194,23 @@ theorem isUniquelyNilCleanElement_iff_isNilCleanElement_and_unique {x : R} :
     have hsub : q = x - e := eq_sub_of_add_eq' hsum.symm
     refine ⟨e, ⟨he, hsub ▸ hq⟩, fun e' ⟨he', hq'⟩ ↦ ?_⟩
     exact (huniq he' hq' (add_sub_cancel e' x).symm he hq hsum).1
+
 variable (R) in
 /-- A ring `R` is *uniquely nil-clean* (Diesl) if every element of `R` is uniquely nil-clean. -/
 class IsUniquelyNilCleanRing : Prop where
   /-- Every element of a uniquely nil-clean ring has a unique nil-clean decomposition. -/
   isUniquelyNilCleanElement : ∀ x : R, IsUniquelyNilCleanElement x
+
 /-- Characterization of `PaperLib.Ring.IsUniquelyNilCleanRing`. -/
 @[grind =] theorem isUniquelyNilCleanRing_iff :
     IsUniquelyNilCleanRing R ↔ ∀ x : R, IsUniquelyNilCleanElement x :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- Every uniquely nil-clean ring is a nil-clean ring. -/
 instance (priority := 100) IsUniquelyNilCleanRing.toIsNilCleanRing [IsUniquelyNilCleanRing R] :
     Ring.IsNilCleanRing R :=
   ⟨fun x ↦ (IsUniquelyNilCleanRing.isUniquelyNilCleanElement x).isNilCleanElement⟩
+
 /-- Every subsingleton ring is uniquely nil-clean. -/
 instance instIsUniquelyNilCleanRingOfSubsingleton [Subsingleton R] : IsUniquelyNilCleanRing R where
   isUniquelyNilCleanElement x :=
@@ -232,6 +241,7 @@ variable {R S : Type*} [_root_.Ring R] [_root_.Ring S]
       PaperLib.Ring.IsUniquelyNilCleanElement x :=
   ⟨fun h ↦ by simpa using PaperLib.Ring.isUniquelyNilCleanElement_map σ.symm h,
    PaperLib.Ring.isUniquelyNilCleanElement_map σ⟩
+
 /-- Ring isomorphisms preserve and reflect `PaperLib.Ring.IsUniquelyNilCleanRing`. -/
 theorem RingEquiv.isUniquelyNilCleanRing_iff (σ : R ≃+* S) :
     PaperLib.Ring.IsUniquelyNilCleanRing R ↔ PaperLib.Ring.IsUniquelyNilCleanRing S :=
@@ -256,6 +266,7 @@ private lemma eq_zero_of_isIdempotentElem_of_isNilpotent {x : R} (hx : _root_.Is
     have _ : Subsingleton R := subsingleton_of_zero_eq_one hk.symm
     exact Subsingleton.elim x 0
   · rwa [hx.pow_eq hk_pos.ne'] at hk
+
 variable (R) in
 /-- Bundled `BooleanRing` structure constructed from `[Ring R] [PaperLib.Ring.IsBoolean R]` (kept
 as a `def` rather than a global `instance` to avoid `CommRing` diamonds). -/
@@ -269,22 +280,28 @@ variable [IsBoolean R]
 theorem IsBoolean.two_eq_zero : (2 : R) = 0 := by
   let _ : _root_.BooleanRing R := IsBoolean.toBooleanRing R
   rw [← one_add_one_eq_two]; exact _root_.BooleanRing.add_self (1 : R)
+
 /-- In any Boolean ring, `-x = x` for every element `x`. -/
 theorem IsBoolean.neg_eq_self (x : R) : -x = x := by
   let _ : _root_.BooleanRing R := IsBoolean.toBooleanRing R; exact _root_.BooleanRing.neg_eq x
+
 /-- Every Boolean ring is commutative (`x * y = y * x`). -/
 theorem IsBoolean.mul_comm (x y : R) : x * y = y * x := by
   let _ : _root_.BooleanRing R := IsBoolean.toBooleanRing R
   exact (_root_.BooleanRing.add_eq_zero' (x * y) (y * x)).mp (_root_.BooleanRing.mul_add_mul x y)
+
 /-- In any Boolean ring, every unit equals `1`. -/
 theorem IsBoolean.eq_one_of_isUnit {u : R} (hu : IsUnit u) : u = 1 :=
   (_root_.IsIdempotentElem.iff_eq_one_of_isUnit hu).mp (IsBoolean.isIdempotentElem u)
+
 /-- Every Boolean ring is reduced: every nilpotent element equals `0`. -/
 theorem IsBoolean.eq_zero_of_isNilpotent {q : R} (hq : IsNilpotent q) : q = 0 :=
   eq_zero_of_isIdempotentElem_of_isNilpotent (IsBoolean.isIdempotentElem q) hq
+
 /-- Every Boolean ring is abelian (`Ring.IsIdempotentCentral`). -/
 instance (priority := 100) IsBoolean.instIsIdempotentCentral : _root_.Ring.IsIdempotentCentral R :=
   ⟨fun {_} _ ↦ Subsemiring.mem_center_iff.mpr fun y ↦ IsBoolean.mul_comm y _⟩
+
 /-- Every Boolean ring is uniquely clean via `x = (1 - x) + 1`. -/
 instance (priority := 100) IsBoolean.instIsUniquelyCleanRing :
     _root_.Ring.IsUniquelyCleanRing R where
@@ -299,6 +316,7 @@ instance (priority := 100) IsBoolean.instIsUniquelyCleanRing :
     have hxe : x - e = 1 := IsBoolean.eq_one_of_isUnit hu
     calc e = -e := (_root_.BooleanRing.neg_eq e).symm
       _ = 1 - x := by rw [← hxe]; abel
+
 /-- Every Boolean ring is uniquely nil-clean via `x = x + 0`. -/
 instance (priority := 100) IsBoolean.instIsUniquelyNilCleanRing : IsUniquelyNilCleanRing R where
   isUniquelyNilCleanElement x :=
@@ -418,6 +436,7 @@ instance (priority := 100) IsUniquelyNilCleanRing.toIsIdempotentCentral
   ⟨fun {e} he ↦ Subsemiring.mem_center_iff.mpr <| Subring.mem_center_iff.mp <|
     (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he).mp
       (IsUniquelyNilCleanRing.isUniquelyNilCleanElement e)⟩
+
 /-- Every uniquely nil-clean ring is strongly nil-clean. -/
 instance (priority := 100) IsUniquelyNilCleanRing.toIsStronglyNilCleanRing
     [IsUniquelyNilCleanRing R] : Ring.IsStronglyNilCleanRing R where
@@ -425,12 +444,14 @@ instance (priority := 100) IsUniquelyNilCleanRing.toIsStronglyNilCleanRing
     obtain ⟨e, n, he, hn, hx⟩ :=
       (IsUniquelyNilCleanRing.isUniquelyNilCleanElement x).isNilCleanElement
     exact ⟨e, n, he, hn, _root_.Ring.IsIdempotentCentral.commute_of_isIdempotentElem he n, hx⟩
+
 private lemma eq_zero_of_isIdempotentElem_of_mem_jacobson {g : R} (hg : _root_.IsIdempotentElem g)
     (hgJ : g ∈ _root_.Ring.jacobson R) : g = 0 := by
   have hu : IsUnit (1 - g) := by
     simpa [sub_eq_add_neg] using
       TauCeti.Ring.mem_jacobson_iff_isUnit_one_add_mul_left.mp hgJ (-1)
   exact hu.mul_left_eq_zero.mp hg.mul_one_sub_self
+
 private lemma isUnit_mul_add_one_sub_of_eq_sub_sq_mul [_root_.Ring.IsIdempotentCentral R]
     {a e t x y : R} (he : _root_.IsIdempotentElem e) (het : e = (a - a ^ 2) * t)
     (hxy : x * y = a - a ^ 2) : IsUnit (e * x + (1 - e)) := by

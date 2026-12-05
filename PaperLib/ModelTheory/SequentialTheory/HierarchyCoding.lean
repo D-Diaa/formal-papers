@@ -62,6 +62,7 @@ private lemma primrec_max : Primrec₂ (max : ℕ → ℕ → ℕ) :=
     fun a b ↦ by dsimp; split_ifs with h <;> simp [Nat.max_def, h]
 
 private lemma primrec_unpair1 : Primrec (fun n : ℕ ↦ n.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 private lemma primrec_unpair2 : Primrec (fun n : ℕ ↦ n.unpair.2) := Primrec.snd.comp Primrec.unpair
 
 private lemma primrec_if_bool {α β : Type*} [Primcodable α] [Primcodable β]

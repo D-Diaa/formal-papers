@@ -80,6 +80,7 @@ theorem norm_fourierOp_le (m : IrrepModel ℂ G) (f : G → ℂ) :
   rw [m.fourierOp_def]
   refine (norm_integral_le_integral_norm _).trans_eq (integral_congr_ae <| .of_forall fun x ↦ ?_)
   dsimp only; rw [norm_smul, norm_adjoint_rep_eq_one, mul_one]
+
 /-- **Extended operator-norm $L^1$-bound for `IrrepModel.fourierOp`.** -/
 theorem enorm_fourierOp_le (m : IrrepModel ℂ G) (f : G → ℂ) :
     ‖m.fourierOp f‖ₑ ≤ eLpNorm f 1 (haarProb G) := by
@@ -90,6 +91,7 @@ theorem enorm_fourierOp_le (m : IrrepModel ℂ G) (f : G → ℂ) :
         rw [eNorm_smul, ← ofReal_norm ((m.rep x).adjoint), norm_adjoint_rep_eq_one,
           ENNReal.ofReal_one, mul_one]
     _ ≤ eLpNorm f 1 (haarProb G) := lintegral_eNorm_le_eLpNorm_one
+
 /-- **$L^p$ operator-norm bound for `IrrepModel.fourierOp`.** -/
 theorem norm_fourierOp_lp_le (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : Lp ℂ p (haarProb G)) : ‖m.fourierOp f‖ ≤ ‖f‖ := by
@@ -98,6 +100,7 @@ theorem norm_fourierOp_lp_le (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 �
   have hle : ‖m.fourierOp f‖ₑ ≤ ‖f‖ₑ :=
     MeasureTheory.Lp.eNorm_def f ▸ (m.enorm_fourierOp_le f).trans h1p
   simpa [toReal_eNorm] using ENNReal.toReal_mono eNorm_ne_top hle
+
 /-- Bundled continuous linear map sending `f : Lp ℂ p (haarProb G)` to `m.fourierOp f`. -/
 noncomputable def fourierOpLp (m : IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     Lp ℂ p (haarProb G) →L[ℂ]
@@ -108,9 +111,11 @@ noncomputable def fourierOpLp (m : IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 �
         (m.fourierOp_add ((Lp.memLp f₁).integrable Fact.out) ((Lp.memLp f₂).integrable Fact.out))
       map_smul' c f := (m.fourierOp_congr_ae (Lp.coeFn_smul c f)).trans (m.fourierOp_smul c f) }
     1 fun f ↦ by simpa using m.norm_fourierOp_lp_le f
+
 @[simp, grind =] theorem fourierOpLp_apply (m : IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (f : Lp ℂ p (haarProb G)) : m.fourierOpLp p f = m.fourierOp f := by
   rw [IrrepModel.fourierOpLp]; rfl
+
 /-- **Left-translation covariance of `IrrepModel.fourierOp`.** -/
 theorem fourierOp_mul_left (m : IrrepModel ℂ G) {f : G → ℂ}
     (hf : Integrable f (haarProb G)) (y : G) :
@@ -125,11 +130,13 @@ theorem fourierOp_mul_left (m : IrrepModel ℂ G) {f : G → ℂ}
     rw [m.isUnitary.adjoint_eq_inv, map_mul, ContinuousLinearMap.mul_def,
       ContinuousLinearMap.comp_apply]
   rw [mul_inv_cancel_left, hrep, ContinuousLinearMap.adjoint_inner_left]
+
 /-- **Inverse-left-translation covariance of `IrrepModel.fourierOp`.** -/
 theorem fourierOp_inv_mul_left (m : IrrepModel ℂ G) {f : G → ℂ}
     (hf : Integrable f (haarProb G)) (y : G) :
     m.fourierOp (fun x ↦ f (y⁻¹ * x)) = m.fourierOp f ∘L (m.rep y).adjoint := by
   rw [m.fourierOp_mul_left hf y⁻¹, m.isUnitary.adjoint_eq_inv]
+
 /-- **$L^p$ left-translation covariance of `IrrepModel.fourierOp`.** -/
 theorem fourierOp_leftTranslation (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : Lp ℂ p (haarProb G)) (y : G) :
@@ -137,6 +144,7 @@ theorem fourierOp_leftTranslation (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact 
       m.fourierOp f ∘L (m.rep y).adjoint :=
   (m.fourierOp_congr_ae (Lp.coeFn_leftTranslation y f)).trans
     (m.fourierOp_inv_mul_left ((Lp.memLp f).integrable Fact.out) y)
+
 /-- **Right-translation covariance of `IrrepModel.fourierOp`.** -/
 theorem fourierOp_mul_right (m : IrrepModel ℂ G) {f : G → ℂ}
     (hf : Integrable f (haarProb G)) (y : G) :
@@ -152,6 +160,7 @@ theorem fourierOp_mul_right (m : IrrepModel ℂ G) {f : G → ℂ}
     rw [m.isUnitary.adjoint_eq_inv, map_mul, ContinuousLinearMap.mul_def,
       ContinuousLinearMap.comp_apply]
   rw [inv_mul_cancel_right, hrep]
+
 /-- **$L^p$ right-translation covariance of `IrrepModel.fourierOp`.** -/
 theorem fourierOp_compMeasurePreserving_mul_right (m : IrrepModel ℂ G) {p : ℝ≥0∞}
     [Fact (1 ≤ p)] (f : Lp ℂ p (haarProb G)) (y : G) :
@@ -160,6 +169,7 @@ theorem fourierOp_compMeasurePreserving_mul_right (m : IrrepModel ℂ G) {p : �
   (m.fourierOp_congr_ae
     (Lp.coeFn_compMeasurePreserving f (measurePreserving_mul_right (haarProb G) y))).trans
     (m.fourierOp_mul_right ((Lp.memLp f).integrable Fact.out) y)
+
 /-- **$L^1$-convolution anti-homomorphism law for `IrrepModel.fourierOp`.** -/
 theorem fourierOp_convolutionL (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ∞) (h : Lp ℂ 1 (haarProb G)) (f : Lp ℂ p (haarProb G)) :
@@ -174,12 +184,14 @@ theorem fourierOp_convolutionL (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 
   change m.fourierOpLp p (h y • Lp.leftTranslation (haarProb G) p ℂ y f) =
     postComp (h y • (m.rep y).adjoint)
   rw [map_smul, m.fourierOpLp_apply, m.fourierOp_leftTranslation, map_smul]; rfl
+
 /-- **$L^1$-convolution law for `Integrable` kernels via `Integrable.toL1`.** -/
 theorem fourierOp_convolutionL_toL1 (m : IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ∞) {h : G → ℂ} (hh : Integrable h (haarProb G)) (f : Lp ℂ p (haarProb G)) :
     m.fourierOp (Lp.convolutionL (haarProb G) p hp (hh.toL1 h) f) =
       m.fourierOp f ∘L m.fourierOp h := by
   rw [m.fourierOp_convolutionL hp (hh.toL1 h) f, m.fourierOp_congr_ae hh.coeFn_toL1]
+
 /-- **Continuous-kernel convolution law for `TauCeti.convolutionCLM`.** -/
 theorem fourierOp_convolutionCLM (m : IrrepModel ℂ G) (k : C(G, ℂ))
     (f : Lp ℂ 2 (haarProb G)) :
@@ -276,11 +288,13 @@ theorem tendsto_fourierOp_cofinite_zero {ι : Type*} {models : ι → IrrepModel
   refine eventually_cofinite.mpr (A.finite_toSet.subset fun i hi ↦ ?_)
   by_contra hnotA
   exact hi (by simpa [Real.dist_eq, abs_of_nonneg (norm_nonneg _)] using hA i hnotA)
+
 /-- **$L^p$ specialization of the noncommutative Riemann–Lebesgue lemma.** -/
 theorem tendsto_fourierOp_lp_cofinite_zero {ι : Type*} {models : ι → IrrepModel ℂ G}
     (h : IsIrrepSkeleton models) {p : ℝ≥0∞} [Fact (1 ≤ p)] (f : Lp ℂ p (haarProb G)) :
     Tendsto (fun i : ι ↦ ‖(models i).fourierOp f‖) cofinite (𝓝 0) :=
   tendsto_fourierOp_cofinite_zero h ((Lp.memLp f).integrable Fact.out)
+
 /-- **Canonical `IrrepClass` specialization of the noncommutative Riemann–Lebesgue lemma.** -/
 theorem tendsto_fourierOp_irrepClass_cofinite_zero {f : G → ℂ} (hf : Integrable f (haarProb G)) :
     Tendsto (fun π : IrrepClass ℂ G ↦ ‖(IrrepClass.model π).fourierOp f‖) cofinite (𝓝 0) :=
@@ -300,53 +314,66 @@ variable {E F H : Type*}
 product spaces, defined via `TauCeti.UnitarilyInvariantSeminorm.schatten`. -/
 noncomputable def schattenOpNorm (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : E →L[ℂ] F) : ℝ :=
   UnitarilyInvariantSeminorm.schatten ℂ E F p T.toLinearMap
+
 theorem schattenOpNorm_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : E →L[ℂ] F) :
     schattenOpNorm p T = UnitarilyInvariantSeminorm.schatten ℂ E F p T.toLinearMap := by
   rw [schattenOpNorm]
+
 /-- Nonnegativity of `schattenOpNorm`. -/
 theorem schattenOpNorm_nonneg (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : E →L[ℂ] F) :
     0 ≤ schattenOpNorm p T := by rw [schattenOpNorm_def]; exact apply_nonneg _ _
+
 @[simp, grind =] theorem schattenOpNorm_zero (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     schattenOpNorm p (0 : E →L[ℂ] F) = 0 := by rw [schattenOpNorm_def]; exact map_zero _
+
 @[simp] theorem schattenOpNorm_eq_zero_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] {T : E →L[ℂ] F} :
     schattenOpNorm p T = 0 ↔ T = 0 := by
   rw [schattenOpNorm_def, UnitarilyInvariantSeminorm.schatten_apply_eq_zero_iff]
   exact ⟨fun h ↦ ContinuousLinearMap.ext fun x ↦ LinearMap.congr_fun h x, fun h ↦ by simp [h]⟩
+
 @[simp] theorem schattenOpNorm_neg (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : E →L[ℂ] F) :
     schattenOpNorm p (-T) = schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def]; exact map_neg_eq_map _ T.toLinearMap
+
 @[simp] theorem schattenOpNorm_smul (p : ℝ≥0∞) [Fact (1 ≤ p)] (c : ℂ) (T : E →L[ℂ] F) :
     schattenOpNorm p (c • T) = ‖c‖ * schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def]; exact map_smul_eq_mul _ c T.toLinearMap
+
 /-- Subadditivity of `schattenOpNorm`. -/
 theorem schattenOpNorm_add_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (S T : E →L[ℂ] F) :
     schattenOpNorm p (S + T) ≤ schattenOpNorm p S + schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def, schattenOpNorm_def]
   exact map_add_le_add _ S.toLinearMap T.toLinearMap
+
 /-- Difference bound for `schattenOpNorm`. -/
 theorem schattenOpNorm_sub_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (S T : E →L[ℂ] F) :
     schattenOpNorm p (S - T) ≤ schattenOpNorm p S + schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def, schattenOpNorm_def]
   exact map_sub_le_add _ S.toLinearMap T.toLinearMap
+
 @[simp] theorem schattenOpNorm_adjoint [CompleteSpace E] [CompleteSpace F] (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (T : E →L[ℂ] F) : schattenOpNorm p T.adjoint = schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def, ← ContinuousLinearMap.adjoint_toLinearMap,
     UnitarilyInvariantSeminorm.schatten_apply_adjoint]
+
 /-- **Left operator-ideal inequality for `schattenOpNorm`.** -/
 theorem schattenOpNorm_comp_left_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (C : F →L[ℂ] H) (T : E →L[ℂ] F) :
     schattenOpNorm p (C ∘L T) ≤ ‖C‖ * schattenOpNorm p T := by
   rw [schattenOpNorm_def, schattenOpNorm_def]
   exact UnitarilyInvariantSeminorm.schatten_comp_le_left p C.toLinearMap T.toLinearMap C.le_opNorm
+
 /-- **Right operator-ideal inequality for `schattenOpNorm`.** -/
 theorem schattenOpNorm_comp_right_le (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : F →L[ℂ] H) (C : E →L[ℂ] F) :
     schattenOpNorm p (T ∘L C) ≤ schattenOpNorm p T * ‖C‖ := by
   rw [schattenOpNorm_def, schattenOpNorm_def, mul_comm]
   exact UnitarilyInvariantSeminorm.schatten_comp_le_right p T.toLinearMap C.toLinearMap
     (norm_nonneg C) C.le_opNorm
+
 /-- At `p = 1`, `schattenOpNorm 1 T` is the nuclear (trace) norm. -/
 theorem schattenOpNorm_one (T : E →L[ℂ] F) :
     schattenOpNorm 1 T = UnitarilyInvariantSeminorm.nuclear ℂ E F T.toLinearMap := by
   rw [schattenOpNorm_def, UnitarilyInvariantSeminorm.schatten_one]
+
 /-- At `p = 2`, `schattenOpNorm 2 T` coincides with `ContinuousLinearMap.hilbertSchmidtNorm`. -/
 theorem schattenOpNorm_two_eq_hilbertSchmidtNorm (T : E →L[ℂ] F) :
     schattenOpNorm 2 T = T.hilbertSchmidtNorm := by
@@ -356,9 +383,11 @@ theorem schattenOpNorm_two_eq_hilbertSchmidtNorm (T : E →L[ℂ] F) :
   rw [schattenOpNorm_def, UnitarilyInvariantSeminorm.schatten_two, T.hilbertSchmidtNorm_eq_sqrt b,
     T.hilbertSchmidtEnergy_eq_ofReal_sq_frobenius b, ENNReal.toReal_ofReal (sq_nonneg _),
     Real.sqrt_sq (apply_nonneg _ _)]
+
 @[simp] theorem schattenOpNorm_top_eq_norm (T : E →L[ℂ] F) : schattenOpNorm ∞ T = ‖T‖ := by
   rw [schattenOpNorm_def, UnitarilyInvariantSeminorm.schatten_top,
     UnitarilyInvariantSeminorm.opNorm_apply]; rfl
+
 /-- Every Schatten `p`-norm dominates the operator norm: `‖T‖ ≤ schattenOpNorm p T`. -/
 theorem norm_le_schattenOpNorm (p : ℝ≥0∞) [Fact (1 ≤ p)] (T : E →L[ℂ] F) :
     ‖T‖ ≤ schattenOpNorm p T := by
@@ -609,6 +638,7 @@ noncomputable def schattenFamilyENorm (models : ι → IrrepModel ℂ G) (p : �
   if p = ∞ then ⨆ i : ι, ENNReal.ofReal ‖F i‖
   else (∑' i : ι, ((models i).dim : ℝ≥0∞) *
     ENNReal.ofReal (schattenOpNorm p (F i)) ^ p.toReal) ^ (1 / p.toReal)
+
 theorem schattenFamilyENorm_def (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (F : ∀ i, EndModel (models i)) :
     schattenFamilyENorm models p F =
@@ -616,6 +646,7 @@ theorem schattenFamilyENorm_def (models : ι → IrrepModel ℂ G) (p : ℝ≥0�
       else (∑' i : ι, ((models i).dim : ℝ≥0∞) *
         ENNReal.ofReal (schattenOpNorm p (F i)) ^ p.toReal) ^ (1 / p.toReal) := by
   rw [schattenFamilyENorm]
+
 /-- Formula for `schattenFamilyENorm` at finite exponents `p ≠ ∞`. -/
 theorem schattenFamilyENorm_of_ne_top (models : ι → IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ∞) (F : ∀ i, EndModel (models i)) :
@@ -623,19 +654,23 @@ theorem schattenFamilyENorm_of_ne_top (models : ι → IrrepModel ℂ G) {p : �
       (∑' i : ι, ((models i).dim : ℝ≥0∞) *
         ENNReal.ofReal (schattenOpNorm p (F i)) ^ p.toReal) ^ (1 / p.toReal) := by
   rw [schattenFamilyENorm_def, ite_eq_right_iff.mpr fun h ↦ (hp h).elim]
+
 @[simp] theorem schattenFamilyENorm_top (models : ι → IrrepModel ℂ G)
     (F : ∀ i, EndModel (models i)) :
     schattenFamilyENorm models ∞ F = ⨆ i : ι, ENNReal.ofReal ‖F i‖ := by
   rw [schattenFamilyENorm_def]; simp
+
 /-- **Tail Schatten `ℓ^p`-enorm** outside a finite subset `A : Finset ι`. -/
 noncomputable def schattenTailENorm (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (A : Finset ι) (F : ∀ i, EndModel (models i)) : ℝ≥0∞ :=
   schattenFamilyENorm (fun i : {i : ι // i ∉ A} ↦ models i.1) p (fun i ↦ F i.1)
+
 theorem schattenTailENorm_def (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (A : Finset ι) (F : ∀ i, EndModel (models i)) :
     schattenTailENorm models p A F =
       schattenFamilyENorm (fun i : {i : ι // i ∉ A} ↦ models i.1) p (fun i ↦ F i.1) := by
   rw [schattenTailENorm]
+
 /-- Formula for `schattenTailENorm` at finite exponents `p ≠ ∞`. -/
 theorem schattenTailENorm_of_ne_top (models : ι → IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ∞) (A : Finset ι) (F : ∀ i, EndModel (models i)) :
@@ -643,19 +678,23 @@ theorem schattenTailENorm_of_ne_top (models : ι → IrrepModel ℂ G) {p : ℝ�
       (∑' i : {i : ι // i ∉ A}, ((models i.1).dim : ℝ≥0∞) *
         ENNReal.ofReal (schattenOpNorm p (F i.1)) ^ p.toReal) ^ (1 / p.toReal) := by
   rw [schattenTailENorm_def, schattenFamilyENorm_of_ne_top _ hp]
+
 @[simp] theorem schattenTailENorm_top (models : ι → IrrepModel ℂ G) (A : Finset ι)
     (F : ∀ i, EndModel (models i)) :
     schattenTailENorm models ∞ A F = ⨆ i : {i : ι // i ∉ A}, ENNReal.ofReal ‖F i.1‖ := by
   rw [schattenTailENorm_def, schattenFamilyENorm_top]
+
 @[simp, grind =] theorem schattenFamilyENorm_zero (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] : schattenFamilyENorm models p 0 = 0 := by
   rcases eq_or_ne p ∞ with rfl | hp
   · simp
   · have hp0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp
     rw [schattenFamilyENorm_of_ne_top models hp]; simp [ENNReal.zero_rpow_of_pos hp0, hp0]
+
 @[simp, grind =] theorem schattenTailENorm_zero (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (A : Finset ι) : schattenTailENorm models p A 0 = 0 := by
   rw [schattenTailENorm_def]; exact schattenFamilyENorm_zero _ p
+
 @[simp] theorem schattenFamilyENorm_eq_zero_iff (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] {F : ∀ i, EndModel (models i)} :
     schattenFamilyENorm models p F = 0 ↔ F = 0 := by
@@ -679,14 +718,17 @@ theorem schattenTailENorm_of_ne_top (models : ι → IrrepModel ℂ G) {p : ℝ�
       · exact absurd h2 (not_lt_of_ge hp0.le)
     exact (schattenOpNorm_eq_zero_iff p).mp
       (le_antisymm (ENNReal.ofReal_eq_zero.mp hof0) (schattenOpNorm_nonneg p (F i)))
+
 @[simp] theorem schattenFamilyENorm_neg (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (F : ∀ i, EndModel (models i)) :
     schattenFamilyENorm models p (-F) = schattenFamilyENorm models p F := by
   rcases eq_or_ne p ∞ with rfl | hp <;> simp [schattenFamilyENorm_of_ne_top, *]
+
 @[simp] theorem schattenTailENorm_neg (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (A : Finset ι) (F : ∀ i, EndModel (models i)) :
     schattenTailENorm models p A (-F) = schattenTailENorm models p A F := by
   rw [schattenTailENorm_def, schattenTailENorm_def]; exact schattenFamilyENorm_neg _ p _
+
 @[simp] theorem schattenFamilyENorm_smul (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (c : ℂ) (F : ∀ i, EndModel (models i)) :
     schattenFamilyENorm models p (c • F) = ENNReal.ofReal ‖c‖ * schattenFamilyENorm models p F := by
@@ -733,6 +775,7 @@ theorem schattenFamilyENorm_add_le (models : ι → IrrepModel ℂ G) (p : ℝ�
     gcongr with i
     rw [← mul_add, ← ENNReal.ofReal_add (schattenOpNorm_nonneg p _) (schattenOpNorm_nonneg p _)]
     gcongr; exact schattenOpNorm_add_le p (F₁ i) (F₂ i)
+
 /-- Difference bound for `schattenFamilyENorm`. -/
 theorem schattenFamilyENorm_sub_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (F₁ F₂ : ∀ i, EndModel (models i)) :
@@ -740,6 +783,7 @@ theorem schattenFamilyENorm_sub_le (models : ι → IrrepModel ℂ G) (p : ℝ�
       schattenFamilyENorm models p F₁ + schattenFamilyENorm models p F₂ := by
   rw [sub_eq_add_neg, ← schattenFamilyENorm_neg models p F₂]
   exact schattenFamilyENorm_add_le models p F₁ (-F₂)
+
 /-- **Triangle inequality for `schattenTailENorm`.** -/
 theorem schattenTailENorm_add_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (A : Finset ι) (F₁ F₂ : ∀ i, EndModel (models i)) :
@@ -747,6 +791,7 @@ theorem schattenTailENorm_add_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0
       schattenTailENorm models p A F₁ + schattenTailENorm models p A F₂ := by
   rw [schattenTailENorm_def, schattenTailENorm_def, schattenTailENorm_def]
   exact schattenFamilyENorm_add_le _ p _ _
+
 /-- The tail enorm outside `A` is bounded by the full `schattenFamilyENorm`. -/
 theorem schattenTailENorm_le_schattenFamilyENorm (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (A : Finset ι) (F : ∀ i, EndModel (models i)) :
@@ -759,6 +804,7 @@ theorem schattenTailENorm_le_schattenFamilyENorm (models : ι → IrrepModel ℂ
     gcongr
     exact tsum_comp_le_tsum_of_injective Subtype.val_injective
       (fun i : ι ↦ ((models i).dim : ℝ≥0∞) * ENNReal.ofReal (schattenOpNorm p (F i)) ^ p.toReal)
+
 private lemma schattenFamilyENorm_indicator_eq (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (P : ι → Prop) [DecidablePred P] (F : ∀ i, EndModel (models i)) :
     schattenFamilyENorm models p (fun i ↦ if P i then F i else 0) =
@@ -780,6 +826,7 @@ private lemma schattenFamilyENorm_indicator_eq (models : ι → IrrepModel ℂ G
     · simp [hi, Set.indicator]
     · simp only [hi, ↓reduceIte, schattenOpNorm_zero, ENNReal.ofReal_zero,
         ENNReal.zero_rpow_of_pos hp0, mul_zero, Set.indicator, Set.mem_ofPred_eq]
+
 /-- **Finite-plus-tail split inequality** for `schattenFamilyENorm`. -/
 theorem schattenFamilyENorm_le_finset_add_tail (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (A : Finset ι) (F : ∀ i, EndModel (models i)) :
@@ -793,6 +840,7 @@ theorem schattenFamilyENorm_le_finset_add_tail (models : ι → IrrepModel ℂ G
     ← schattenFamilyENorm_indicator_eq models p (· ∉ A) F]
   conv_lhs => rw [hF]
   exact schattenFamilyENorm_add_le models p _ _
+
 private lemma schattenFamilyENorm_le_of_mul_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (G₁ F : ∀ i, EndModel (models i)) (c : ι → ℝ) (hc : ∀ i, 0 ≤ c i)
     (hle : ∀ i, schattenOpNorm p (G₁ i) ≤ c i * schattenOpNorm p (F i)) :
@@ -832,6 +880,7 @@ private lemma schattenFamilyENorm_le_of_mul_le (models : ι → IrrepModel ℂ G
       _ ≤ K ^ p.toReal *
             (((models i).dim : ℝ≥0∞) * ENNReal.ofReal (schattenOpNorm p (F i)) ^ p.toReal) := by
           gcongr; exact le_iSup (fun j : ι ↦ ENNReal.ofReal (c j)) i
+
 /-- **Left operator-multiplier bound for `schattenFamilyENorm`.** -/
 theorem schattenFamilyENorm_comp_left_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (M F : ∀ i, EndModel (models i)) :
@@ -839,6 +888,7 @@ theorem schattenFamilyENorm_comp_left_le (models : ι → IrrepModel ℂ G) (p :
       (⨆ i : ι, ENNReal.ofReal ‖M i‖) * schattenFamilyENorm models p F :=
   schattenFamilyENorm_le_of_mul_le models p _ F (fun i ↦ ‖M i‖) (fun _ ↦ norm_nonneg _)
     (fun i ↦ schattenOpNorm_comp_left_le p (M i) (F i))
+
 /-- **Right operator-multiplier bound for `schattenFamilyENorm`.** -/
 theorem schattenFamilyENorm_comp_right_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (F M : ∀ i, EndModel (models i)) :
@@ -847,6 +897,7 @@ theorem schattenFamilyENorm_comp_right_le (models : ι → IrrepModel ℂ G) (p 
   rw [mul_comm]
   exact schattenFamilyENorm_le_of_mul_le models p _ F (fun i ↦ ‖M i‖) (fun _ ↦ norm_nonneg _)
     (fun i ↦ by rw [mul_comm]; exact schattenOpNorm_comp_right_le p (F i) (M i))
+
 /-- **Left operator-multiplier bound for `schattenTailENorm`.** -/
 theorem schattenTailENorm_comp_left_le (models : ι → IrrepModel ℂ G) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (A : Finset ι) (M F : ∀ i, EndModel (models i)) :
@@ -912,6 +963,7 @@ theorem schattenFamilyENorm_finset_le_of_norm_le (models : ι → IrrepModel ℂ
                 (one_div_nonneg.mpr hp0.le),
               Real.mul_rpow (Nat.cast_nonneg _) (Real.rpow_nonneg hB _),
               ← Real.rpow_mul hB, mul_one_div_cancel hp0.ne', Real.rpow_one]
+
 /-- For `1 ≤ p < ∞`, `schattenFamilyENorm models p F < ∞` iff the weighted Schatten series is
 summable in `ℝ`. -/
 theorem schattenFamilyENorm_lt_top_iff (models : ι → IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -933,6 +985,7 @@ theorem schattenFamilyENorm_lt_top_iff (models : ι → IrrepModel ℂ G) {p : �
   have hpow := ENNReal.rpow_lt_top_of_nonneg hp0.le hlt.ne
   rw [← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one] at hpow
   exact NNReal.summable_coe.mpr (ENNReal.tsum_coe_ne_top_iff_summable.mp hpow.ne)
+
 /-- **Real-series characterization of `schattenFamilyENorm < ENNReal.ofReal ε`** for `p ≠ ∞`. -/
 theorem schattenFamilyENorm_lt_ofReal_iff (models : ι → IrrepModel ℂ G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : p ≠ ∞) {ε : ℝ} (hε : 0 < ε) (F : ∀ i, EndModel (models i)) :

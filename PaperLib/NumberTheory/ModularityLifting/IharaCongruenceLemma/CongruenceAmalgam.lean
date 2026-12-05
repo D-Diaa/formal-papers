@@ -78,10 +78,13 @@ private def mkSL2 {R : Type*} [CommRing R] (a b c d : R) (hdet : a * d - b * c =
 
 @[simp] private theorem mkSL2_00 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 0 = a := rfl
+
 @[simp] private theorem mkSL2_01 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 1 = b := rfl
+
 @[simp] private theorem mkSL2_10 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 0 = c := rfl
+
 @[simp] private theorem mkSL2_11 {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 1 = d := rfl
 
@@ -112,8 +115,11 @@ private theorem sl2_det_expl {R : Type*} [CommRing R] (A : SL(2, R)) :
   exact h
 
 private theorem sl2_one_00 {R : Type*} [CommRing R] : (1 : SL(2, R)) 0 0 = 1 := rfl
+
 private theorem sl2_one_01 {R : Type*} [CommRing R] : (1 : SL(2, R)) 0 1 = 0 := rfl
+
 private theorem sl2_one_10 {R : Type*} [CommRing R] : (1 : SL(2, R)) 1 0 = 0 := rfl
+
 private theorem sl2_one_11 {R : Type*} [CommRing R] : (1 : SL(2, R)) 1 1 = 1 := rfl
 
 private theorem sl2_inv_eq_mkSL2 {R : Type*} [CommRing R] (A : SL(2, R)) :
@@ -156,6 +162,7 @@ private theorem mkSL2_inv {R : Type*} [CommRing R] (a b c d : R) (h : a * d - b 
   rfl
 
 private def upperElem (x : ℤ) : SL(2, ℤ) := mkSL2 1 x 0 1 (by ring)
+
 private def lowerElem (x : ℤ) : SL(2, ℤ) := mkSL2 1 0 x 1 (by ring)
 
 /-- Canonical reduction ring homomorphism $\mathbb{Z}[1/\ell] \to \mathbb{Z}/N\mathbb{Z}$ when
@@ -479,6 +486,7 @@ theorem exists_gamma1_mul_gammaUpper0 {N ℓ : ℕ} (hℓ : Nat.Prime ℓ) (hcop
     linear_combination (γ 1 1 - γ 0 1) * hbez
 
 private abbrev sl2Fam : Bool → Type := fun _ => SL(2, ℤ)
+
 private abbrev gamma1Fam (N : ℕ) : Bool → Type := fun _ => CongruenceSubgroup.Gamma1 N
 
 private def mapGamma1Word {N : ℕ} (u : Monoid.CoprodI.Word (gamma1Fam N)) :

@@ -101,17 +101,21 @@ variable {ι ι₁ ι₂ ι₃ κ₁ κ₂ κ : Type*}
 noncomputable def diagramBottleneckLeftCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (i : ι₁) : ℝ :=
   match m i with | some j => dist (D₁ i) (D₂ j) | none => dist (D₁ i) (diagonalProj (D₁ i))
+
 lemma diagramBottleneckLeftCost_def (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) (i : ι₁) :
     diagramBottleneckLeftCost D₁ D₂ m i = match m i with
     | some j => dist (D₁ i) (D₂ j) | none => dist (D₁ i) (diagonalProj (D₁ i)) := rfl
+
 lemma diagramBottleneckLeftCost_of_eq_some (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂)
     {i : ι₁} {j : ι₂} (h : m i = some j) :
     diagramBottleneckLeftCost D₁ D₂ m i = dist (D₁ i) (D₂ j) := by
   simp [diagramBottleneckLeftCost_def, h]
+
 @[simp, grind =] lemma diagramBottleneckLeftCost_of_eq_none (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) {i : ι₁} (h : m i = none) :
     diagramBottleneckLeftCost D₁ D₂ m i = dist (D₁ i) (diagonalProj (D₁ i)) := by
   simp [diagramBottleneckLeftCost_def, h]
+
 lemma diagramBottleneckLeftCost_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂)
     (i : ι₁) : 0 ≤ diagramBottleneckLeftCost D₁ D₂ m i := by
   rw [diagramBottleneckLeftCost_def]; cases m i <;> exact dist_nonneg
@@ -160,17 +164,21 @@ private lemma leftCost_pequivRestrictInl_le (D₁ : ι₁ → ℝ × ℝ) (D₂ 
 noncomputable def diagramBottleneckRightCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (j : ι₂) : ℝ :=
   match m.symm j with | some i => dist (D₁ i) (D₂ j) | none => dist (D₂ j) (diagonalProj (D₂ j))
+
 lemma diagramBottleneckRightCost_def (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂)
     (j : ι₂) : diagramBottleneckRightCost D₁ D₂ m j = match m.symm j with
     | some i => dist (D₁ i) (D₂ j) | none => dist (D₂ j) (diagonalProj (D₂ j)) := rfl
+
 lemma diagramBottleneckRightCost_of_symm_eq_some (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) {j : ι₂} {i : ι₁} (h : m.symm j = some i) :
     diagramBottleneckRightCost D₁ D₂ m j = dist (D₁ i) (D₂ j) := by
   simp [diagramBottleneckRightCost_def, h]
+
 @[simp, grind =] lemma diagramBottleneckRightCost_of_symm_eq_none (D₁ : ι₁ → ℝ × ℝ)
     (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) {j : ι₂} (h : m.symm j = none) :
     diagramBottleneckRightCost D₁ D₂ m j = dist (D₂ j) (diagonalProj (D₂ j)) := by
   simp [diagramBottleneckRightCost_def, h]
+
 lemma diagramBottleneckRightCost_eq_leftCost_symm (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (j : ι₂) :
     diagramBottleneckRightCost D₁ D₂ m j = diagramBottleneckLeftCost D₂ D₁ m.symm j := by
@@ -179,6 +187,7 @@ lemma diagramBottleneckRightCost_eq_leftCost_symm (D₁ : ι₁ → ℝ × ℝ) 
       diagramBottleneckLeftCost_of_eq_none _ _ _ h]
   · rw [diagramBottleneckRightCost_of_symm_eq_some _ _ _ h,
       diagramBottleneckLeftCost_of_eq_some _ _ _ h, dist_comm]
+
 lemma diagramBottleneckRightCost_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂)
     (j : ι₂) : 0 ≤ diagramBottleneckRightCost D₁ D₂ m j := by
   rw [diagramBottleneckRightCost_eq_leftCost_symm]; exact diagramBottleneckLeftCost_nonneg _ _ _ j
@@ -195,15 +204,18 @@ noncomputable def diagramBottleneckCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι
       Finset.univ.sup' h₁ (diagramBottleneckLeftCost D₁ D₂ m) else 0)
     (if h₂ : (Finset.univ : Finset ι₂).Nonempty then
       Finset.univ.sup' h₂ (diagramBottleneckRightCost D₁ D₂ m) else 0)
+
 lemma diagramBottleneckCost_def (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramBottleneckCost D₁ D₂ m =
       max (if h₁ : (Finset.univ : Finset ι₁).Nonempty then
           Finset.univ.sup' h₁ (diagramBottleneckLeftCost D₁ D₂ m) else 0)
         (if h₂ : (Finset.univ : Finset ι₂).Nonempty then
           Finset.univ.sup' h₂ (diagramBottleneckRightCost D₁ D₂ m) else 0) := rfl
+
 @[simp, grind =] lemma diagramBottleneckCost_of_isEmpty [IsEmpty ι₁] [IsEmpty ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramBottleneckCost D₁ D₂ m = 0 := by simp [diagramBottleneckCost_def]
+
 lemma diagramBottleneckLeftCost_le_diagramBottleneckCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (i : ι₁) :
     diagramBottleneckLeftCost D₁ D₂ m i ≤ diagramBottleneckCost D₁ D₂ m := by
@@ -211,6 +223,7 @@ lemma diagramBottleneckLeftCost_le_diagramBottleneckCost (D₁ : ι₁ → ℝ �
   rw [diagramBottleneckCost_def, dite_eq_left hne]
   exact (Finset.le_sup' (diagramBottleneckLeftCost D₁ D₂ m) (Finset.mem_univ i)).trans
     (le_max_left _ _)
+
 lemma diagramBottleneckRightCost_le_diagramBottleneckCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (j : ι₂) :
     diagramBottleneckRightCost D₁ D₂ m j ≤ diagramBottleneckCost D₁ D₂ m := by
@@ -218,6 +231,7 @@ lemma diagramBottleneckRightCost_le_diagramBottleneckCost (D₁ : ι₁ → ℝ 
   rw [diagramBottleneckCost_def, dite_eq_left hne]
   exact (Finset.le_sup' (diagramBottleneckRightCost D₁ D₂ m) (Finset.mem_univ j)).trans
     (le_max_right _ _)
+
 lemma diagramBottleneckCost_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     0 ≤ diagramBottleneckCost D₁ D₂ m := by
   rw [diagramBottleneckCost_def]; by_cases h₁ : (Finset.univ : Finset ι₁).Nonempty
@@ -225,6 +239,7 @@ lemma diagramBottleneckCost_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ �
     exact ((diagramBottleneckLeftCost_nonneg D₁ D₂ m i).trans
       (Finset.le_sup' (diagramBottleneckLeftCost D₁ D₂ m) hi)).trans (le_max_left _ _)
   · rw [dite_eq_right h₁]; exact le_max_left _ _
+
 /-- Exact upper-bound characterization of `diagramBottleneckCost`. -/
 @[grind =] theorem diagramBottleneckCost_le_iff (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) (δ : ℝ) : diagramBottleneckCost D₁ D₂ m ≤ δ ↔ 0 ≤ δ ∧
@@ -239,6 +254,7 @@ lemma diagramBottleneckCost_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ �
   · exact hδ
   · exact (Finset.sup'_le_iff hne _).mpr fun j _ ↦ hR j
   · exact hδ
+
 lemma diagramBottleneckCost_le_of_bounds {D₁ : ι₁ → ℝ × ℝ} {D₂ : ι₂ → ℝ × ℝ} {m : ι₁ ≃. ι₂}
     {δ : ℝ} (hδ : 0 ≤ δ) (hpair : ∀ i j, m i = some j → dist (D₁ i) (D₂ j) ≤ δ)
     (hleft : ∀ i, m i = none → dist (D₁ i) (diagonalProj (D₁ i)) ≤ δ)
@@ -252,6 +268,7 @@ lemma diagramBottleneckCost_le_of_bounds {D₁ : ι₁ → ℝ × ℝ} {D₂ : �
     · rw [diagramBottleneckRightCost_of_symm_eq_none _ _ _ h]; exact hright j h
     · rw [diagramBottleneckRightCost_of_symm_eq_some _ _ _ h]
       exact hpair i j ((m.eq_some_iff).mp h)
+
 lemma diagramBottleneckCost_symm (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramBottleneckCost D₂ D₁ m.symm = diagramBottleneckCost D₁ D₂ m := by
   apply le_antisymm <;> rw [diagramBottleneckCost_le_iff]
@@ -270,33 +287,41 @@ lemma diagramBottleneckCost_symm (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ →
 $d_\infty(D_1, D_2) = \min_{m : \iota_1 \simeq. \iota_2} \mathrm{cost}_\infty(m; D_1, D_2)$. -/
 noncomputable def diagramBottleneckDist (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (diagramBottleneckCost D₁ D₂)
+
 lemma diagramBottleneckDist_def (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     diagramBottleneckDist D₁ D₂ =
       Finset.univ.inf' Finset.univ_nonempty (diagramBottleneckCost D₁ D₂) := rfl
+
 /-- Attainment of `diagramBottleneckDist` by an optimal partial equivalence. -/
 theorem exists_pequiv_diagramBottleneckCost_eq (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     ∃ m : ι₁ ≃. ι₂, diagramBottleneckCost D₁ D₂ m = diagramBottleneckDist D₁ D₂ := by
   obtain ⟨m, -, hm⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (diagramBottleneckCost D₁ D₂)
   exact ⟨m, hm.symm⟩
+
 lemma diagramBottleneckDist_le_diagramBottleneckCost (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) : diagramBottleneckDist D₁ D₂ ≤ diagramBottleneckCost D₁ D₂ m :=
   Finset.inf'_le (diagramBottleneckCost D₁ D₂) (Finset.mem_univ m)
+
 @[simp, grind =] lemma diagramBottleneckDist_le_iff (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (δ : ℝ) :
     diagramBottleneckDist D₁ D₂ ≤ δ ↔ ∃ m : ι₁ ≃. ι₂, diagramBottleneckCost D₁ D₂ m ≤ δ := by
   rw [diagramBottleneckDist_def, Finset.inf'_le_iff]
   exact ⟨fun ⟨m, _, hm⟩ ↦ ⟨m, hm⟩, fun ⟨m, hm⟩ ↦ ⟨m, Finset.mem_univ m, hm⟩⟩
+
 @[simp, grind =] lemma le_diagramBottleneckDist_iff (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (δ : ℝ) :
     δ ≤ diagramBottleneckDist D₁ D₂ ↔ ∀ m : ι₁ ≃. ι₂, δ ≤ diagramBottleneckCost D₁ D₂ m := by
   rw [diagramBottleneckDist_def, Finset.le_inf'_iff]
   exact ⟨fun h m ↦ h m (Finset.mem_univ m), fun h m _ ↦ h m⟩
+
 @[simp, grind =] lemma diagramBottleneckDist_of_isEmpty [IsEmpty ι₁] [IsEmpty ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) : diagramBottleneckDist D₁ D₂ = 0 := by
   obtain ⟨m, hm⟩ := exists_pequiv_diagramBottleneckCost_eq D₁ D₂
   rw [← hm, diagramBottleneckCost_of_isEmpty]
+
 /-- Nonnegativity of `diagramBottleneckDist`. -/
 theorem diagramBottleneckDist_nonneg (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     0 ≤ diagramBottleneckDist D₁ D₂ :=
   (le_diagramBottleneckDist_iff D₁ D₂ 0).mpr (diagramBottleneckCost_nonneg D₁ D₂)
+
 /-- Symmetry of `diagramBottleneckDist` across finite index types. -/
 theorem diagramBottleneckDist_comm (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     diagramBottleneckDist D₁ D₂ = diagramBottleneckDist D₂ D₁ := by
@@ -307,6 +332,7 @@ theorem diagramBottleneckDist_comm (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ �
   · obtain ⟨m, hm⟩ := exists_pequiv_diagramBottleneckCost_eq D₁ D₂
     rw [← hm, ← diagramBottleneckCost_symm]
     exact diagramBottleneckDist_le_diagramBottleneckCost D₂ D₁ _
+
 /-- Equivalence between `diagramBottleneckDist D₁ D₂ ≤ δ` and `IsDiagBottleneckMatched D₁ D₂ δ`.
 -/
 theorem diagramBottleneckDist_le_iff_isDiagBottleneckMatched (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
@@ -319,6 +345,7 @@ theorem diagramBottleneckDist_le_iff_isDiagBottleneckMatched (D₁ : ι₁ → �
     fun i j hij ↦ by simpa [diagramBottleneckLeftCost_of_eq_some _ _ _ hij] using hL i,
     fun i hi ↦ by simpa [diagramBottleneckLeftCost_of_eq_none _ _ _ hi] using hL i,
     fun j hj ↦ by simpa [diagramBottleneckRightCost_of_symm_eq_none _ _ _ hj] using hR j⟩
+
 /-- Triangle inequality for `diagramBottleneckDist` across finite index types. -/
 theorem diagramBottleneckDist_triangle [Fintype ι₃] (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (D₃ : ι₃ → ℝ × ℝ) :
@@ -348,10 +375,12 @@ theorem diagramBottleneckDist_comp_equiv [Fintype κ₁] [Fintype κ₂]
   have h1 : (D₁ ∘ e₁) ∘ e₁.symm = D₁ := funext fun _ ↦ by simp
   have h2 : (D₂ ∘ e₂) ∘ e₂.symm = D₂ := funext fun _ ↦ by simp
   simpa [h1, h2] using diagramBottleneckDist_comp_equiv_le (D₁ ∘ e₁) (D₂ ∘ e₂) e₁.symm e₂.symm
+
 /-- Left reindexing invariance of `diagramBottleneckDist`. -/
 theorem diagramBottleneckDist_comp_equiv_left [Fintype κ₁] (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (e₁ : κ₁ ≃ ι₁) : diagramBottleneckDist (D₁ ∘ e₁) D₂ = diagramBottleneckDist D₁ D₂ :=
   diagramBottleneckDist_comp_equiv D₁ D₂ e₁ (Equiv.refl ι₂)
+
 /-- Right reindexing invariance of `diagramBottleneckDist`. -/
 theorem diagramBottleneckDist_comp_equiv_right [Fintype κ₂] (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (e₂ : κ₂ ≃ ι₂) : diagramBottleneckDist D₁ (D₂ ∘ e₂) = diagramBottleneckDist D₁ D₂ :=
@@ -404,16 +433,19 @@ theorem diagramBottleneckDist_sumElim_diagonal_left [Fintype κ]
     funext fun x ↦ by rcases x with k | i <;> rfl
   rw [hswap, diagramBottleneckDist_comp_equiv_left, diagramBottleneckDist_comm,
     diagramBottleneckDist_sumElim_diagonal_right D₂ D₁ hΔ, diagramBottleneckDist_comm]
+
 /-- Planar $L^\infty$ bottleneck distance is at most planar $\ell_1$ bottleneck distance. -/
 theorem diagramBottleneckDist_le_planarBottleneckDist (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     diagramBottleneckDist D₁ D₂ ≤ planarBottleneckDist D₁ D₂ :=
   (diagramBottleneckDist_le_iff_isDiagBottleneckMatched D₁ D₂ _).mpr
     (isDiagBottleneckMatched_of_planarBottleneckDist_le le_rfl)
+
 /-- Planar $\ell_1$ bottleneck distance is at most twice planar $L^\infty$ bottleneck distance. -/
 theorem planarBottleneckDist_le_two_mul_diagramBottleneckDist (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     planarBottleneckDist D₁ D₂ ≤ 2 * diagramBottleneckDist D₁ D₂ :=
   ((diagramBottleneckDist_le_iff_isDiagBottleneckMatched D₁ D₂ _).mp
     le_rfl).planarBottleneckDist_le_two_mul
+
 /-- Zero-distance characterization for `diagramBottleneckDist` via `offDiagMultiset`. -/
 theorem diagramBottleneckDist_eq_zero_iff_offDiagMultiset_eq
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
@@ -460,9 +492,11 @@ private lemma diagramBottleneckDist_congr_of_eq_zero {α₁ α₂ β₁ β₂ : 
 noncomputable def lInfBottleneckDist : PlanarDiagramSpace → PlanarDiagramSpace → ℝ :=
   Quotient.lift₂ (fun x y : RawPlanarDiagram ↦ diagramBottleneckDist x.2 y.2)
     fun _ _ _ _ hx hy ↦ by exact diagramBottleneckDist_congr_of_eq_zero hx hy
+
 lemma lInfBottleneckDist_def (x y : PlanarDiagramSpace) : lInfBottleneckDist x y =
     Quotient.lift₂ (fun a b : RawPlanarDiagram ↦ diagramBottleneckDist a.2 b.2)
       (fun _ _ _ _ ha hb ↦ by exact diagramBottleneckDist_congr_of_eq_zero ha hb) x y := rfl
+
 /-- Evaluation of `PlanarDiagramSpace.lInfBottleneckDist` on diagram families. -/
 @[simp, grind =] theorem lInfBottleneckDist_ofFamily [Fintype ι₁] [Fintype ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
@@ -471,24 +505,29 @@ lemma lInfBottleneckDist_def (x y : PlanarDiagramSpace) : lInfBottleneckDist x y
     (D₂ ∘ (Fintype.equivFin ι₂).symm) = diagramBottleneckDist D₁ D₂
   exact diagramBottleneckDist_comp_equiv D₁ D₂ (Fintype.equivFin ι₁).symm
     (Fintype.equivFin ι₂).symm
+
 /-- Nonnegativity of `PlanarDiagramSpace.lInfBottleneckDist`. -/
 theorem lInfBottleneckDist_nonneg (x y : PlanarDiagramSpace) : 0 ≤ lInfBottleneckDist x y := by
   induction x using Quotient.ind; induction y using Quotient.ind
   exact diagramBottleneckDist_nonneg _ _
+
 /-- Reflexivity of `PlanarDiagramSpace.lInfBottleneckDist`. -/
 @[simp, grind =] theorem lInfBottleneckDist_self (x : PlanarDiagramSpace) :
     lInfBottleneckDist x x = 0 := by
   induction x using Quotient.ind; exact diagramBottleneckDist_self _
+
 /-- Symmetry of `PlanarDiagramSpace.lInfBottleneckDist`. -/
 theorem lInfBottleneckDist_comm (x y : PlanarDiagramSpace) :
     lInfBottleneckDist x y = lInfBottleneckDist y x := by
   induction x using Quotient.ind; induction y using Quotient.ind
   exact diagramBottleneckDist_comm _ _
+
 /-- Triangle inequality for `PlanarDiagramSpace.lInfBottleneckDist`. -/
 theorem lInfBottleneckDist_triangle (x y z : PlanarDiagramSpace) :
     lInfBottleneckDist x z ≤ lInfBottleneckDist x y + lInfBottleneckDist y z := by
   induction x using Quotient.ind; induction y using Quotient.ind; induction z using Quotient.ind
   exact diagramBottleneckDist_triangle _ _ _
+
 /-- Definiteness of `PlanarDiagramSpace.lInfBottleneckDist`: `lInfBottleneckDist x y = 0 ↔ x = y`.
 -/
 theorem lInfBottleneckDist_eq_zero_iff {x y : PlanarDiagramSpace} :
@@ -556,20 +595,24 @@ noncomputable def diagramWassersteinPowSum (p : ℝ) (D₁ : ι₁ → ℝ × �
     (m : ι₁ ≃. ι₂) : ℝ :=
   (∑ i : ι₁, diagramBottleneckLeftCost D₁ D₂ m i ^ p) +
     ∑ j : ι₂, match m.symm j with | none => dist (D₂ j) (diagonalProj (D₂ j)) ^ p | some _ => 0
+
 lemma diagramWassersteinPowSum_def (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinPowSum p D₁ D₂ m =
       (∑ i : ι₁, diagramBottleneckLeftCost D₁ D₂ m i ^ p) +
         ∑ j : ι₂, match m.symm j with
           | none => dist (D₂ j) (diagonalProj (D₂ j)) ^ p | some _ => 0 := rfl
+
 @[simp, grind =] lemma diagramWassersteinPowSum_of_isEmpty [IsEmpty ι₁] [IsEmpty ι₂] (p : ℝ)
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinPowSum p D₁ D₂ m = 0 := by simp [diagramWassersteinPowSum_def]
+
 lemma diagramWassersteinPowSum_nonneg (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) : 0 ≤ diagramWassersteinPowSum p D₁ D₂ m := by
   rw [diagramWassersteinPowSum_def]
   refine add_nonneg (Finset.sum_nonneg fun i _ ↦
     Real.rpow_nonneg (diagramBottleneckLeftCost_nonneg _ _ _ i) p) (Finset.sum_nonneg fun j _ ↦ ?_)
   cases m.symm j <;> [exact Real.rpow_nonneg dist_nonneg p; exact le_rfl]
+
 lemma diagramWassersteinPowSum_symm (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinPowSum p D₂ D₁ m.symm = diagramWassersteinPowSum p D₁ D₂ m := by
   rw [diagramWassersteinPowSum_def, diagramWassersteinPowSum_def, sum_leftCost_rpow_split,
@@ -583,10 +626,12 @@ lemma diagramWassersteinPowSum_symm (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D�
         | none => dist (D₁ i) (diagonalProj (D₁ i)) ^ p | some _ => 0 :=
     Finset.sum_congr rfl fun i _ ↦ by rw [PEquiv.symm_symm]
   exact (add_right_comm _ _ _).trans (congrArg₂ (· + ·) (congrArg₂ (· + ·) h1 h2) rfl)
+
 lemma diagramWassersteinPowSum_one_eq (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinPowSum 1 D₁ D₂ m = (∑ i : ι₁, diagramBottleneckLeftCost D₁ D₂ m i) +
       ∑ j : ι₂, match m.symm j with | none => dist (D₂ j) (diagonalProj (D₂ j)) | some _ => 0 := by
   simp [diagramWassersteinPowSum_def]
+
 private lemma diagramBottleneckLeftCost_rpow_le_diagramWassersteinPowSum (p : ℝ)
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) (i : ι₁) :
     diagramBottleneckLeftCost D₁ D₂ m i ^ p ≤ diagramWassersteinPowSum p D₁ D₂ m := by
@@ -595,6 +640,7 @@ private lemma diagramBottleneckLeftCost_rpow_le_diagramWassersteinPowSum (p : �
     Real.rpow_nonneg (diagramBottleneckLeftCost_nonneg _ _ _ i') p) (Finset.mem_univ i))
     (Finset.sum_nonneg fun j _ ↦ by
       cases m.symm j <;> [exact Real.rpow_nonneg dist_nonneg p; exact le_rfl])
+
 private lemma diagramBottleneckRightCost_rpow_le_diagramWassersteinPowSum (p : ℝ)
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) (j : ι₂) :
     diagramBottleneckRightCost D₁ D₂ m j ^ p ≤ diagramWassersteinPowSum p D₁ D₂ m := by
@@ -604,23 +650,29 @@ private lemma diagramBottleneckRightCost_rpow_le_diagramWassersteinPowSum (p : �
 /-- $p$-Wasserstein matching cost `diagramWassersteinPowSum p D₁ D₂ m ^ p⁻¹`. -/
 noncomputable def diagramWassersteinCost (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) : ℝ := diagramWassersteinPowSum p D₁ D₂ m ^ p⁻¹
+
 lemma diagramWassersteinCost_def (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinCost p D₁ D₂ m = diagramWassersteinPowSum p D₁ D₂ m ^ p⁻¹ := rfl
+
 lemma diagramWassersteinCost_of_isEmpty {p : ℝ} (hp : p ≠ 0) [IsEmpty ι₁] [IsEmpty ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinCost p D₁ D₂ m = 0 := by
   rw [diagramWassersteinCost_def, diagramWassersteinPowSum_of_isEmpty,
     Real.zero_rpow (inv_ne_zero hp)]
+
 lemma diagramWassersteinCost_nonneg (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     0 ≤ diagramWassersteinCost p D₁ D₂ m :=
   Real.rpow_nonneg (diagramWassersteinPowSum_nonneg p D₁ D₂ m) p⁻¹
+
 lemma diagramWassersteinCost_symm (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinCost p D₂ D₁ m.symm = diagramWassersteinCost p D₁ D₂ m := by
   rw [diagramWassersteinCost_def, diagramWassersteinCost_def, diagramWassersteinPowSum_symm]
+
 lemma diagramWassersteinCost_one_eq (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramWassersteinCost 1 D₁ D₂ m = (∑ i : ι₁, diagramBottleneckLeftCost D₁ D₂ m i) +
       ∑ j : ι₂, match m.symm j with | none => dist (D₂ j) (diagonalProj (D₂ j)) | some _ => 0 := by
   rw [diagramWassersteinCost_def, inv_one, Real.rpow_one, diagramWassersteinPowSum_one_eq]
+
 lemma diagramBottleneckCost_le_diagramWassersteinCost {p : ℝ} (hp : 0 < p)
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (m : ι₁ ≃. ι₂) :
     diagramBottleneckCost D₁ D₂ m ≤ diagramWassersteinCost p D₁ D₂ m := by
@@ -639,36 +691,44 @@ lemma diagramBottleneckCost_le_diagramWassersteinCost {p : ℝ} (hp : 0 < p)
 $W_p(D_1, D_2) = \min_{m : \iota_1 \simeq. \iota_2} \mathrm{cost}_p(m; D_1, D_2)$. -/
 noncomputable def diagramWassersteinDist (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (diagramWassersteinCost p D₁ D₂)
+
 lemma diagramWassersteinDist_def (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     diagramWassersteinDist p D₁ D₂ =
       Finset.univ.inf' Finset.univ_nonempty (diagramWassersteinCost p D₁ D₂) := rfl
+
 /-- Attainment of `diagramWassersteinDist` by an optimal partial equivalence. -/
 theorem exists_pequiv_diagramWassersteinCost_eq (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     ∃ m : ι₁ ≃. ι₂, diagramWassersteinCost p D₁ D₂ m = diagramWassersteinDist p D₁ D₂ := by
   obtain ⟨m, -, hm⟩ :=
     Finset.exists_mem_eq_inf' Finset.univ_nonempty (diagramWassersteinCost p D₁ D₂)
   exact ⟨m, hm.symm⟩
+
 lemma diagramWassersteinDist_le_diagramWassersteinCost (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (m : ι₁ ≃. ι₂) : diagramWassersteinDist p D₁ D₂ ≤ diagramWassersteinCost p D₁ D₂ m :=
   Finset.inf'_le (diagramWassersteinCost p D₁ D₂) (Finset.mem_univ m)
+
 @[simp, grind =] lemma diagramWassersteinDist_le_iff (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (δ : ℝ) : diagramWassersteinDist p D₁ D₂ ≤ δ ↔
       ∃ m : ι₁ ≃. ι₂, diagramWassersteinCost p D₁ D₂ m ≤ δ := by
   rw [diagramWassersteinDist_def, Finset.inf'_le_iff]
   exact ⟨fun ⟨m, _, hm⟩ ↦ ⟨m, hm⟩, fun ⟨m, hm⟩ ↦ ⟨m, Finset.mem_univ m, hm⟩⟩
+
 @[simp, grind =] lemma le_diagramWassersteinDist_iff (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ)
     (δ : ℝ) : δ ≤ diagramWassersteinDist p D₁ D₂ ↔
       ∀ m : ι₁ ≃. ι₂, δ ≤ diagramWassersteinCost p D₁ D₂ m := by
   rw [diagramWassersteinDist_def, Finset.le_inf'_iff]
   exact ⟨fun h m ↦ h m (Finset.mem_univ m), fun h m _ ↦ h m⟩
+
 lemma diagramWassersteinDist_of_isEmpty {p : ℝ} (hp : p ≠ 0) [IsEmpty ι₁] [IsEmpty ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) : diagramWassersteinDist p D₁ D₂ = 0 := by
   obtain ⟨m, hm⟩ := exists_pequiv_diagramWassersteinCost_eq p D₁ D₂
   rw [← hm, diagramWassersteinCost_of_isEmpty hp]
+
 /-- Nonnegativity of `diagramWassersteinDist`. -/
 theorem diagramWassersteinDist_nonneg (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     0 ≤ diagramWassersteinDist p D₁ D₂ :=
   (le_diagramWassersteinDist_iff p D₁ D₂ 0).mpr (diagramWassersteinCost_nonneg p D₁ D₂)
+
 /-- Symmetry of `diagramWassersteinDist` across finite index types. -/
 theorem diagramWassersteinDist_comm (p : ℝ) (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
     diagramWassersteinDist p D₁ D₂ = diagramWassersteinDist p D₂ D₁ := by
@@ -832,11 +892,13 @@ theorem diagramWassersteinDist_comp_equiv (p : ℝ) [Fintype ι₁] [Fintype ι�
   have h1 : (D₁ ∘ e₁) ∘ e₁.symm = D₁ := funext fun _ ↦ by simp
   have h2 : (D₂ ∘ e₂) ∘ e₂.symm = D₂ := funext fun _ ↦ by simp
   simpa [h1, h2] using diagramWassersteinDist_comp_equiv_le p (D₁ ∘ e₁) (D₂ ∘ e₂) e₁.symm e₂.symm
+
 /-- Left reindexing invariance of `diagramWassersteinDist`. -/
 theorem diagramWassersteinDist_comp_equiv_left (p : ℝ) [Fintype ι₁] [Fintype ι₂] [Fintype κ₁]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (e₁ : κ₁ ≃ ι₁) :
     diagramWassersteinDist p (D₁ ∘ e₁) D₂ = diagramWassersteinDist p D₁ D₂ :=
   diagramWassersteinDist_comp_equiv p D₁ D₂ e₁ (Equiv.refl ι₂)
+
 /-- Right reindexing invariance of `diagramWassersteinDist`. -/
 theorem diagramWassersteinDist_comp_equiv_right (p : ℝ) [Fintype ι₁] [Fintype ι₂] [Fintype κ₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) (e₂ : κ₂ ≃ ι₂) :
@@ -1021,10 +1083,12 @@ noncomputable def wassersteinDist (p : ℝ) : PlanarDiagramSpace → PlanarDiagr
     Quotient.lift₂ (fun x y : RawPlanarDiagram ↦ diagramWassersteinDist p x.2 y.2)
       fun _ _ _ _ hx hy ↦ by exact diagramWassersteinDist_congr_of_eq_zero hp hx hy
   else fun _ _ ↦ 0
+
 lemma wassersteinDist_def (p : ℝ) : wassersteinDist p = if hp : 0 < p then
     Quotient.lift₂ (fun x y : RawPlanarDiagram ↦ diagramWassersteinDist p x.2 y.2)
       fun _ _ _ _ hx hy ↦ by exact diagramWassersteinDist_congr_of_eq_zero hp hx hy
     else fun _ _ ↦ 0 := rfl
+
 /-- Evaluation of `PlanarDiagramSpace.wassersteinDist` on diagram families for $0 < p$. -/
 @[simp, grind =] theorem wassersteinDist_ofFamily {p : ℝ} (hp : 0 < p) [Fintype ι₁] [Fintype ι₂]
     (D₁ : ι₁ → ℝ × ℝ) (D₂ : ι₂ → ℝ × ℝ) :
@@ -1034,6 +1098,7 @@ lemma wassersteinDist_def (p : ℝ) : wassersteinDist p = if hp : 0 < p then
     (D₂ ∘ (Fintype.equivFin ι₂).symm) = diagramWassersteinDist p D₁ D₂
   exact diagramWassersteinDist_comp_equiv p D₁ D₂
     (Fintype.equivFin ι₁).symm (Fintype.equivFin ι₂).symm
+
 /-- Nonnegativity of `PlanarDiagramSpace.wassersteinDist`. -/
 theorem wassersteinDist_nonneg (p : ℝ) (x y : PlanarDiagramSpace) :
     0 ≤ wassersteinDist p x y := by
@@ -1041,11 +1106,13 @@ theorem wassersteinDist_nonneg (p : ℝ) (x y : PlanarDiagramSpace) :
   · induction x using Quotient.ind; induction y using Quotient.ind
     exact diagramWassersteinDist_nonneg p _ _
   · exact le_rfl
+
 /-- Reflexivity of `PlanarDiagramSpace.wassersteinDist` for $0 < p$. -/
 @[simp, grind =] theorem wassersteinDist_self {p : ℝ} (hp : 0 < p) (x : PlanarDiagramSpace) :
     wassersteinDist p x x = 0 := by
   rw [wassersteinDist_def, dite_eq_left hp]
   induction x using Quotient.ind; exact diagramWassersteinDist_self hp _
+
 /-- Symmetry of `PlanarDiagramSpace.wassersteinDist`. -/
 theorem wassersteinDist_comm (p : ℝ) (x y : PlanarDiagramSpace) :
     wassersteinDist p x y = wassersteinDist p y x := by
@@ -1053,12 +1120,14 @@ theorem wassersteinDist_comm (p : ℝ) (x y : PlanarDiagramSpace) :
   · induction x using Quotient.ind; induction y using Quotient.ind
     exact diagramWassersteinDist_comm p _ _
   · rfl
+
 /-- Triangle inequality for `PlanarDiagramSpace.wassersteinDist` when $1 \le p$. -/
 theorem wassersteinDist_triangle {p : ℝ} (hp : 1 ≤ p) (x y z : PlanarDiagramSpace) :
     wassersteinDist p x z ≤ wassersteinDist p x y + wassersteinDist p y z := by
   rw [wassersteinDist_def, dite_eq_left (zero_lt_one.trans_le hp)]
   induction x using Quotient.ind; induction y using Quotient.ind; induction z using Quotient.ind
   exact diagramWassersteinDist_triangle hp _ _ _
+
 /-- Definiteness of `PlanarDiagramSpace.wassersteinDist` for $0 < p$. -/
 theorem wassersteinDist_eq_zero_iff {p : ℝ} (hp : 0 < p) {x y : PlanarDiagramSpace} :
     wassersteinDist p x y = 0 ↔ x = y := by
@@ -1085,17 +1154,22 @@ variable [Fintype ι]
 /-- Fixed-index bijection $p$-Wasserstein matching cost over `Equiv.Perm ι`. -/
 noncomputable def diagramBijectionWassersteinCost (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ)
     (σ : Equiv.Perm ι) : ℝ := (∑ i : ι, dist (D₁ i) (D₂ (σ i)) ^ p) ^ p⁻¹
+
 lemma diagramBijectionWassersteinCost_def (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     diagramBijectionWassersteinCost p D₁ D₂ σ = (∑ i : ι, dist (D₁ i) (D₂ (σ i)) ^ p) ^ p⁻¹ := rfl
+
 lemma diagramBijectionWassersteinCost_nonneg (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     0 ≤ diagramBijectionWassersteinCost p D₁ D₂ σ :=
   Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg dist_nonneg p) p⁻¹
+
 lemma diagramBijectionWassersteinCost_one_eq (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     diagramBijectionWassersteinCost 1 D₁ D₂ σ = ∑ i : ι, dist (D₁ i) (D₂ (σ i)) := by
   simp [diagramBijectionWassersteinCost_def]
+
 lemma diagramBijectionWassersteinCost_symm (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     diagramBijectionWassersteinCost p D₂ D₁ σ.symm = diagramBijectionWassersteinCost p D₁ D₂ σ :=
   congrArg (· ^ p⁻¹) (Fintype.sum_equiv σ.symm _ _ fun j ↦ by simp [dist_comm])
+
 lemma diagramWassersteinCost_toPEquiv (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     diagramWassersteinCost p D₁ D₂ σ.toPEquiv = diagramBijectionWassersteinCost p D₁ D₂ σ := by
   rw [diagramWassersteinCost_def, diagramBijectionWassersteinCost_def, diagramWassersteinPowSum_def]
@@ -1110,12 +1184,14 @@ lemma diagramWassersteinCost_toPEquiv (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) 
 noncomputable def diagramBijectionWassersteinDist (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) : ℝ := by
   classical
   exact Finset.univ.inf' Finset.univ_nonempty (diagramBijectionWassersteinCost p D₁ D₂)
+
 lemma diagramBijectionWassersteinDist_def [DecidableEq ι] (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) :
     diagramBijectionWassersteinDist p D₁ D₂ =
       Finset.univ.inf' Finset.univ_nonempty (diagramBijectionWassersteinCost p D₁ D₂) :=
   congrArg (fun inst : Fintype (Equiv.Perm ι) ↦
     Finset.inf' (@Finset.univ _ inst) (@Finset.univ_nonempty _ inst _)
       (diagramBijectionWassersteinCost p D₁ D₂)) (Subsingleton.elim _ _)
+
 /-- Attainment of `diagramBijectionWassersteinDist` by an optimal permutation. -/
 theorem exists_perm_diagramBijectionWassersteinCost_eq (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) :
     ∃ σ : Equiv.Perm ι,
@@ -1125,17 +1201,20 @@ theorem exists_perm_diagramBijectionWassersteinCost_eq (p : ℝ) (D₁ D₂ : ι
   obtain ⟨σ, -, hσ⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
     (diagramBijectionWassersteinCost p D₁ D₂)
   exact ⟨σ, hσ.symm⟩
+
 lemma diagramBijectionWassersteinDist_le_diagramBijectionWassersteinCost (p : ℝ)
     (D₁ D₂ : ι → ℝ × ℝ) (σ : Equiv.Perm ι) :
     diagramBijectionWassersteinDist p D₁ D₂ ≤ diagramBijectionWassersteinCost p D₁ D₂ σ := by
   classical
   rw [diagramBijectionWassersteinDist_def]
   exact Finset.inf'_le (diagramBijectionWassersteinCost p D₁ D₂) (Finset.mem_univ σ)
+
 /-- Nonnegativity of `diagramBijectionWassersteinDist`. -/
 theorem diagramBijectionWassersteinDist_nonneg (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) :
     0 ≤ diagramBijectionWassersteinDist p D₁ D₂ := by
   obtain ⟨σ, hσ⟩ := exists_perm_diagramBijectionWassersteinCost_eq p D₁ D₂
   rw [← hσ]; exact diagramBijectionWassersteinCost_nonneg p D₁ D₂ σ
+
 /-- Symmetry of `diagramBijectionWassersteinDist`. -/
 theorem diagramBijectionWassersteinDist_comm (p : ℝ) (D₁ D₂ : ι → ℝ × ℝ) :
     diagramBijectionWassersteinDist p D₁ D₂ = diagramBijectionWassersteinDist p D₂ D₁ := by
@@ -1146,6 +1225,7 @@ theorem diagramBijectionWassersteinDist_comm (p : ℝ) (D₁ D₂ : ι → ℝ �
   · obtain ⟨σ, hσ⟩ := exists_perm_diagramBijectionWassersteinCost_eq p D₁ D₂
     rw [← hσ, ← diagramBijectionWassersteinCost_symm]
     exact diagramBijectionWassersteinDist_le_diagramBijectionWassersteinCost p D₂ D₁ σ.symm
+
 /-- Reflexivity of `diagramBijectionWassersteinDist` for $0 < p$. -/
 @[simp, grind =] theorem diagramBijectionWassersteinDist_self {p : ℝ} (hp : 0 < p)
     (D : ι → ℝ × ℝ) : diagramBijectionWassersteinDist p D D = 0 := by
@@ -1156,6 +1236,7 @@ theorem diagramBijectionWassersteinDist_comm (p : ℝ) (D₁ D₂ : ι → ℝ �
   have hsum : (∑ i : ι, dist (D i) (D ((Equiv.refl ι) i)) ^ p) = 0 :=
     Finset.sum_eq_zero fun i _ ↦ by simp [Real.zero_rpow hp.ne']
   rw [hsum, Real.zero_rpow (inv_pos.mpr hp).ne']
+
 /-- On a shared finite index type, `diagramWassersteinDist ≤ diagramBijectionWassersteinDist`
 for $0 < p$. -/
 theorem diagramWassersteinDist_le_diagramBijectionWassersteinDist {p : ℝ} (hp : 0 < p)
@@ -1166,6 +1247,7 @@ theorem diagramWassersteinDist_le_diagramBijectionWassersteinDist {p : ℝ} (hp 
   refine (diagramWassersteinDist_le_diagramWassersteinCost p D₁ D₂ σ.toPEquiv).trans ?_
   exact Real.rpow_le_rpow (diagramWassersteinPowSum_nonneg p D₁ D₂ σ.toPEquiv) le_rfl
     (inv_nonneg.mpr hp.le)
+
 /-- Exact finite-infimum formula for `diagramBijectionWassersteinDist 1`. -/
 theorem diagramBijectionWassersteinDist_one_eq [DecidableEq ι] (D₁ D₂ : ι → ℝ × ℝ) :
     diagramBijectionWassersteinDist 1 D₁ D₂ =

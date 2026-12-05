@@ -160,6 +160,7 @@ def edgeRotateEquiv (n : ℕ) : Fin n ≃ Fin n :=
 
 @[simp, grind =] lemma edgeRotateEquiv_apply {n : ℕ} (e : Fin n) :
     edgeRotateEquiv n e = edgeRotate e := by rfl
+
 @[simp, grind =] lemma edgeRotateEquiv_symm_apply {n : ℕ} (e : Fin n) :
     (edgeRotateEquiv n).symm e = prevEdge e := by rfl
 
@@ -185,6 +186,7 @@ def edgeReflectEquiv (n : ℕ) : Fin n ≃ Fin n :=
 
 @[simp, grind =] lemma edgeReflectEquiv_apply {n : ℕ} (e : Fin n) :
     edgeReflectEquiv n e = edgeReflect e := by rfl
+
 @[simp, grind =] lemma edgeReflectEquiv_symm_apply {n : ℕ} (e : Fin n) :
     (edgeReflectEquiv n).symm e = edgeReflect e := by rfl
 
@@ -481,6 +483,7 @@ def rotateEquiv (n : ℕ) : PolygonTriangle n ≃ PolygonTriangle n :=
 
 @[simp, grind =] lemma rotateEquiv_apply {n : ℕ} (Δ : PolygonTriangle n) :
     rotateEquiv n Δ = Δ.rotate := by rfl
+
 @[simp, grind =] lemma rotateEquiv_symm_apply {n : ℕ} (Δ : PolygonTriangle n) :
     (rotateEquiv n).symm Δ = Δ.rotateInv := by rfl
 
@@ -496,8 +499,10 @@ def reflect {n : ℕ} (Δ : PolygonTriangle n) : PolygonTriangle n where
 
 @[simp, grind =] lemma reflect_v0_val {n : ℕ} (Δ : PolygonTriangle n) :
     Δ.reflect.v0.val = n - 1 - Δ.v2.val := by rfl
+
 @[simp, grind =] lemma reflect_v1_val {n : ℕ} (Δ : PolygonTriangle n) :
     Δ.reflect.v1.val = n - 1 - Δ.v1.val := by rfl
+
 @[simp, grind =] lemma reflect_v2_val {n : ℕ} (Δ : PolygonTriangle n) :
     Δ.reflect.v2.val = n - 1 - Δ.v0.val := by rfl
 
@@ -511,6 +516,7 @@ def reflectEquiv (n : ℕ) : PolygonTriangle n ≃ PolygonTriangle n :=
 
 @[simp, grind =] lemma reflectEquiv_apply {n : ℕ} (Δ : PolygonTriangle n) :
     reflectEquiv n Δ = Δ.reflect := by rfl
+
 @[simp, grind =] lemma reflectEquiv_symm_apply {n : ℕ} (Δ : PolygonTriangle n) :
     (reflectEquiv n).symm Δ = Δ.reflect := by rfl
 
@@ -691,14 +697,19 @@ def diag02 {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) : PolygonDiago
 
 @[simp, grind =] lemma diag01_lo {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag01 h).lo = Δ.v0 := by rfl
+
 @[simp, grind =] lemma diag01_hi {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag01 h).hi = Δ.v1 := by rfl
+
 @[simp, grind =] lemma diag12_lo {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag12 h).lo = Δ.v1 := by rfl
+
 @[simp, grind =] lemma diag12_hi {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag12 h).hi = Δ.v2 := by rfl
+
 @[simp, grind =] lemma diag02_lo {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag02 h).lo = Δ.v0 := by rfl
+
 @[simp, grind =] lemma diag02_hi {n : ℕ} (Δ : PolygonTriangle n) (h : Δ.IsInternal) :
     (Δ.diag02 h).hi = Δ.v2 := by rfl
 

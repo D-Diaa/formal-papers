@@ -43,8 +43,11 @@ namespace MeasureTheory
 section TiledVortex
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private def e2Mk (a b : ℝ) : E2 := WithLp.toLp 2 ![a, b]
+
 private lemma e2Mk_apply_zero (a b : ℝ) : e2Mk a b 0 = a := rfl
+
 private lemma e2Mk_apply_one (a b : ℝ) : e2Mk a b 1 = b := rfl
 
 private lemma continuous_e2Mk : Continuous (fun p : ℝ × ℝ ↦ e2Mk p.1 p.2) :=

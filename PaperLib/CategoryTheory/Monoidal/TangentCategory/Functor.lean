@@ -168,7 +168,9 @@ theorem id_def :
         map_ℓ := (id C).map_ℓ, map_c := (id C).map_c } := rfl
 
 @[simp] theorem id_toFunctor : (id C).toFunctor = 𝟭 C := rfl
+
 @[simp] theorem id_α_app (X : C) : (id C).α.app X = 𝟙 (T.obj X) := rfl
+
 @[simp] theorem id_α₂ (X : C) : (id C).α₂ X = 𝟙 (T₂.obj X) := by
   have h0 := (id C).α₂_π₀ X; have h1 := (id C).α₂_π₁ X
   dsimp only [id, Functor.id_obj, Functor.id_map] at h0 h1 ⊢
@@ -223,8 +225,10 @@ theorem comp_def (F : TangentFunctor C D) (G : TangentFunctor D E) :
 
 @[simp] theorem comp_toFunctor (F : TangentFunctor C D) (G : TangentFunctor D E) :
     (F.comp G).toFunctor = F.toFunctor ⋙ G.toFunctor := rfl
+
 @[simp] theorem comp_α_app (F : TangentFunctor C D) (G : TangentFunctor D E) (X : C) :
     (F.comp G).α.app X = G.toFunctor.map (F.α.app X) ≫ G.α.app (F.toFunctor.obj X) := rfl
+
 @[simp] theorem comp_α₂ (F : TangentFunctor C D) (G : TangentFunctor D E) (X : C) :
     (F.comp G).α₂ X = G.toFunctor.map (F.α₂ X) ≫ G.α₂ (F.toFunctor.obj X) := by
   have h0 := (F.comp G).α₂_π₀ X; have h1 := (F.comp G).α₂_π₁ X

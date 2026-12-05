@@ -440,6 +440,7 @@ instance : Zero (ModulatedExpSchwartz M I) where
       exists_stage' := ⟨⟨0, Fin.elim0⟩, 0, fun _ ↦ rfl⟩ }
 
 @[simp] theorem coe_zero : ((0 : ModulatedExpSchwartz M I) : G → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (g : G) : (0 : ModulatedExpSchwartz M I) g = 0 := rfl
 
 instance : Add (ModulatedExpSchwartz M I) where

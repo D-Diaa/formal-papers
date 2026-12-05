@@ -215,12 +215,16 @@ theorem evalNat_def {n : ℕ} (φ : PresQF n) (xs : Fin n → ℕ) :
 
 @[simp, grind =] theorem evalNat_falsum {n : ℕ} (xs : Fin n → ℕ) :
     (PresQF.falsum : PresQF n).evalNat xs = false := rfl
+
 @[simp, grind =] theorem evalNat_atom {n : ℕ} (a : PresAtom n) (xs : Fin n → ℕ) :
     (PresQF.atom a).evalNat xs = a.evalNat xs := rfl
+
 @[simp, grind =] theorem evalNat_not {n : ℕ} (φ : PresQF n) (xs : Fin n → ℕ) :
     φ.not.evalNat xs = !(φ.evalNat xs) := rfl
+
 @[simp, grind =] theorem evalNat_and {n : ℕ} (φ ψ : PresQF n) (xs : Fin n → ℕ) :
     (φ.and ψ).evalNat xs = (φ.evalNat xs && ψ.evalNat xs) := rfl
+
 @[simp, grind =] theorem evalNat_or {n : ℕ} (φ ψ : PresQF n) (xs : Fin n → ℕ) :
     (φ.or ψ).evalNat xs = (φ.evalNat xs || ψ.evalNat xs) := rfl
 

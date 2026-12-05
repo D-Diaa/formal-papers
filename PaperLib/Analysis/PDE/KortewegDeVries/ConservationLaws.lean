@@ -293,10 +293,12 @@ private lemma hasDerivAt_iteratedDeriv_of_contDiff {n : WithTop ℕ∞} {k : ℕ
   rw [iteratedDeriv_succ]
   exact (hf.differentiable_iteratedDeriv k
     (lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self k) hk) x).hasDerivAt
+
 private lemma hasDerivAt_self_of_contDiff {n : WithTop ℕ∞} {f : ℝ → ℝ} (hf : ContDiff ℝ n f)
     (hn : (1 : WithTop ℕ∞) ≤ n) (x : ℝ) : HasDerivAt f (deriv f x) x := by
   simpa only [Nat.zero_add, iteratedDeriv_zero, iteratedDeriv_one] using
     hasDerivAt_iteratedDeriv_of_contDiff (k := 0) hf hn x
+
 private lemma hasDerivAt_deriv_of_contDiff {n : WithTop ℕ∞} {f : ℝ → ℝ} (hf : ContDiff ℝ n f)
     (hn : (2 : WithTop ℕ∞) ≤ n) (x : ℝ) : HasDerivAt (deriv f) (iteratedDeriv 2 f x) x := by
   simpa only [iteratedDeriv_one] using hasDerivAt_iteratedDeriv_of_contDiff (k := 1) hf hn x
@@ -406,6 +408,7 @@ private lemma integral_eq_zero_of_schwartz_flux {Q V : 𝓢(ℝ, ℝ)} {q w u : 
   rw [funext hu]
   exact MeasureTheory.integral_eq_zero_of_hasDerivAt_of_integrable hderiv
     (funext hV ▸ V.integrable) (funext hQ ▸ Q.integrable)
+
 private lemma coe_kdvOp_eq (β α : ℝ) (f : 𝓢(ℝ, ℝ)) : ((kdvOp β α f : 𝓢(ℝ, ℝ)) : ℝ → ℝ) =
     fun y ↦ -(β * iteratedDeriv 3 f y + α * f y * deriv f y) := by
   ext y; rw [kdvOp_apply, iterate_lineDerivOp_one_apply, lineDerivOp_one_apply]

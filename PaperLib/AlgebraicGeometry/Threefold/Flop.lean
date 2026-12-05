@@ -470,18 +470,23 @@ theorem katzMorrisonPair_def (k : Fin 6) :
 /-- The length-1 Katz–Morrison pair is `(A₁, 0)`. -/
 @[simp] theorem katzMorrisonPair_zero :
     katzMorrisonPair 0 = ⟨.A 1, ⟨0, by decide⟩⟩ := (rfl)
+
 /-- The length-2 Katz–Morrison pair is `(D₄, 1)`. -/
 @[simp] theorem katzMorrisonPair_one :
     katzMorrisonPair 1 = ⟨.D 4, ⟨1, by decide⟩⟩ := (rfl)
+
 /-- The length-3 Katz–Morrison pair is `(E₆, 3)`. -/
 @[simp] theorem katzMorrisonPair_two :
     katzMorrisonPair 2 = ⟨.E6, ⟨3, by decide⟩⟩ := (rfl)
+
 /-- The length-4 Katz–Morrison pair is `(E₇, 3)`. -/
 @[simp] theorem katzMorrisonPair_three :
     katzMorrisonPair 3 = ⟨.E7, ⟨3, by decide⟩⟩ := (rfl)
+
 /-- The length-5 Katz–Morrison pair is `(E₈, 4)`. -/
 @[simp] theorem katzMorrisonPair_four :
     katzMorrisonPair 4 = ⟨.E8, ⟨4, by decide⟩⟩ := (rfl)
+
 /-- The length-6 Katz–Morrison pair is `(E₈, 3)`. -/
 @[simp] theorem katzMorrisonPair_five :
     katzMorrisonPair 5 = ⟨.E8, ⟨3, by decide⟩⟩ := (rfl)

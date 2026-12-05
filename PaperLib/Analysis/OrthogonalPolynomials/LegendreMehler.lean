@@ -352,32 +352,40 @@ section MehlerFirst
 $\phi_\theta(\alpha) = 2 \arcsin(\sin(\theta / 2) \sin\alpha)$. -/
 def mehlerAngleFirst (θ α : ℝ) : ℝ :=
   2 * Real.arcsin (Real.sin (θ / 2) * Real.sin α)
+
 /-- Definitional unfolding of `Polynomial.mehlerAngleFirst`. -/
 lemma mehlerAngleFirst_def (θ α : ℝ) :
     mehlerAngleFirst θ α = 2 * Real.arcsin (Real.sin (θ / 2) * Real.sin α) := rfl
+
 @[simp, grind =] theorem mehlerAngleFirst_zero_right (θ : ℝ) : mehlerAngleFirst θ 0 = 0 := by
   simp [mehlerAngleFirst_def]
+
 @[simp, grind =] theorem mehlerAngleFirst_pi_div_two {θ : ℝ} (hθ0 : 0 ≤ θ) (hθpi : θ ≤ π) :
     mehlerAngleFirst θ (π / 2) = θ := by
   rw [mehlerAngleFirst_def, Real.sin_pi_div_two, mul_one,
     Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith)]; ring
+
 @[fun_prop] theorem continuous_mehlerAngleFirst (θ : ℝ) : Continuous (mehlerAngleFirst θ) := by
   have heq : mehlerAngleFirst θ = fun α ↦ 2 * Real.arcsin (Real.sin (θ / 2) * Real.sin α) := by
     ext α; exact mehlerAngleFirst_def θ α
   rw [heq]; fun_prop
+
 private lemma abs_sin_mul_sin_le_one (θ α : ℝ) : |Real.sin (θ / 2) * Real.sin α| ≤ 1 := by
   rw [abs_mul]; exact (mul_le_mul (Real.abs_sin_le_one _) (Real.abs_sin_le_one _)
     (abs_nonneg _) zero_le_one).trans_eq (mul_one _)
+
 /-- Exact sine of the half-angle `mehlerAngleFirst θ α / 2`. -/
 @[simp, grind =] theorem sin_mehlerAngleFirst_div_two (θ α : ℝ) :
     Real.sin (mehlerAngleFirst θ α / 2) = Real.sin (θ / 2) * Real.sin α := by
   rw [mehlerAngleFirst_def, mul_div_cancel_left₀ _ two_ne_zero]
   exact Real.sin_arcsin' (abs_le.mp (abs_sin_mul_sin_le_one θ α))
+
 /-- Exact cosine of the half-angle `mehlerAngleFirst θ α / 2`. -/
 theorem cos_mehlerAngleFirst_div_two (θ α : ℝ) :
     Real.cos (mehlerAngleFirst θ α / 2) =
       Real.sqrt (1 - (Real.sin (θ / 2) * Real.sin α) ^ 2) := by
   rw [mehlerAngleFirst_def, mul_div_cancel_left₀ _ two_ne_zero, Real.cos_arcsin]
+
 /-- Cosine of `mehlerAngleFirst θ α`:
 $\cos(\phi_\theta(\alpha)) = 1 - 2 \sin^2(\theta/2)\sin^2\alpha$. -/
 theorem cos_mehlerAngleFirst (θ α : ℝ) :
@@ -393,10 +401,12 @@ private lemma cos_mehlerAngleFirst_div_two_ge {θ : ℝ} (hθ0 : 0 < θ) (hθpi 
   have hsq : Real.cos (θ / 2) ^ 2 = 1 - Real.sin (θ / 2) ^ 2 := by
     linarith [Real.sin_sq_add_cos_sq (θ / 2)]
   rw [hsq, mul_pow]; nlinarith [sq_nonneg (Real.sin (θ / 2)), Real.sin_sq_le_one α]
+
 private lemma cos_mehlerAngleFirst_div_two_pos {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ < π) (α : ℝ) :
     0 < Real.cos (mehlerAngleFirst θ α / 2) :=
   lt_of_lt_of_le (Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩)
     (cos_mehlerAngleFirst_div_two_ge hθ0 hθpi α)
+
 private lemma hasDerivAt_mehlerAngleFirst {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ < π) (α : ℝ) :
     HasDerivAt (mehlerAngleFirst θ)
       (2 * Real.sin (θ / 2) * Real.cos α / Real.cos (mehlerAngleFirst θ α / 2)) α := by
@@ -491,33 +501,41 @@ section MehlerSecond
 $\psi_\theta(\alpha) = 2 \arccos(\cos(\theta / 2) \cos\alpha)$. -/
 def mehlerAngleSecond (θ α : ℝ) : ℝ :=
   2 * Real.arccos (Real.cos (θ / 2) * Real.cos α)
+
 /-- Definitional unfolding of `Polynomial.mehlerAngleSecond`. -/
 lemma mehlerAngleSecond_def (θ α : ℝ) :
     mehlerAngleSecond θ α = 2 * Real.arccos (Real.cos (θ / 2) * Real.cos α) := rfl
+
 @[simp, grind =] theorem mehlerAngleSecond_zero_right {θ : ℝ} (hθ0 : 0 ≤ θ) (hθpi : θ ≤ π) :
     mehlerAngleSecond θ 0 = θ := by
   rw [mehlerAngleSecond_def, Real.cos_zero, mul_one,
     Real.arccos_cos (by linarith) (by linarith [Real.pi_pos])]; ring
+
 @[simp, grind =] theorem mehlerAngleSecond_pi_div_two (θ : ℝ) :
     mehlerAngleSecond θ (π / 2) = π := by
   rw [mehlerAngleSecond_def, Real.cos_pi_div_two, mul_zero, Real.arccos_zero]; ring
+
 @[fun_prop] theorem continuous_mehlerAngleSecond (θ : ℝ) : Continuous (mehlerAngleSecond θ) := by
   have heq : mehlerAngleSecond θ = fun α ↦ 2 * Real.arccos (Real.cos (θ / 2) * Real.cos α) := by
     ext α; exact mehlerAngleSecond_def θ α
   rw [heq]; fun_prop
+
 private lemma abs_cos_mul_cos_le_one (θ α : ℝ) : |Real.cos (θ / 2) * Real.cos α| ≤ 1 := by
   rw [abs_mul]; exact (mul_le_mul (Real.abs_cos_le_one _) (Real.abs_cos_le_one _)
     (abs_nonneg _) zero_le_one).trans_eq (mul_one _)
+
 /-- Exact cosine of the half-angle `mehlerAngleSecond θ α / 2`. -/
 @[simp, grind =] theorem cos_mehlerAngleSecond_div_two (θ α : ℝ) :
     Real.cos (mehlerAngleSecond θ α / 2) = Real.cos (θ / 2) * Real.cos α := by
   rw [mehlerAngleSecond_def, mul_div_cancel_left₀ _ two_ne_zero]
   have h := abs_le.mp (abs_cos_mul_cos_le_one θ α); exact Real.cos_arccos h.1 h.2
+
 /-- Exact sine of the half-angle `mehlerAngleSecond θ α / 2`. -/
 theorem sin_mehlerAngleSecond_div_two (θ α : ℝ) :
     Real.sin (mehlerAngleSecond θ α / 2) =
       Real.sqrt (1 - (Real.cos (θ / 2) * Real.cos α) ^ 2) := by
   rw [mehlerAngleSecond_def, mul_div_cancel_left₀ _ two_ne_zero, Real.sin_arccos]
+
 /-- Cosine of `mehlerAngleSecond θ α`:
 $\cos(\psi_\theta(\alpha)) = 2 \cos^2(\theta/2)\cos^2\alpha - 1$. -/
 theorem cos_mehlerAngleSecond (θ α : ℝ) :
@@ -533,10 +551,12 @@ private lemma sin_mehlerAngleSecond_div_two_ge {θ : ℝ} (hθ0 : 0 < θ) (hθpi
   have hsq : Real.sin (θ / 2) ^ 2 = 1 - Real.cos (θ / 2) ^ 2 := by
     linarith [Real.sin_sq_add_cos_sq (θ / 2)]
   rw [hsq, mul_pow]; nlinarith [sq_nonneg (Real.cos (θ / 2)), Real.cos_sq_le_one α]
+
 private lemma sin_mehlerAngleSecond_div_two_pos {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ < π) (α : ℝ) :
     0 < Real.sin (mehlerAngleSecond θ α / 2) :=
   lt_of_lt_of_le (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith))
     (sin_mehlerAngleSecond_div_two_ge hθ0 hθpi α)
+
 private lemma hasDerivAt_mehlerAngleSecond {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ < π) (α : ℝ) :
     HasDerivAt (mehlerAngleSecond θ)
       (2 * Real.cos (θ / 2) * Real.sin α / Real.sin (mehlerAngleSecond θ α / 2)) α := by
@@ -936,18 +956,22 @@ def filteredLegendreKernel (j : ℕ) (q v : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (j + 1),
     ((j - k + 2).choose 2 : ℝ) * shiftedLegendreOrthonormal k q *
       shiftedLegendreOrthonormal k v
+
 /-- Definitional unfolding of `Polynomial.filteredLegendreKernel`. -/
 lemma filteredLegendreKernel_def (j : ℕ) (q v : ℝ) :
     filteredLegendreKernel j q v =
       ∑ k ∈ Finset.range (j + 1),
         ((j - k + 2).choose 2 : ℝ) * shiftedLegendreOrthonormal k q *
           shiftedLegendreOrthonormal k v := rfl
+
 @[simp, grind =] theorem filteredLegendreKernel_zero (q v : ℝ) :
     filteredLegendreKernel 0 q v = 1 := by simp [filteredLegendreKernel_def]
+
 /-- Symmetry of `Polynomial.filteredLegendreKernel` in its two spatial variables. -/
 theorem filteredLegendreKernel_comm (j : ℕ) (q v : ℝ) :
     filteredLegendreKernel j q v = filteredLegendreKernel j v q := by
   simp only [filteredLegendreKernel_def]; exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 /-- Joint continuity of `Polynomial.filteredLegendreKernel j` on `ℝ × ℝ`. -/
 theorem continuous_filteredLegendreKernel (j : ℕ) :
     Continuous (Function.uncurry (filteredLegendreKernel j)) := by
@@ -956,9 +980,11 @@ theorem continuous_filteredLegendreKernel (j : ℕ) :
         shiftedLegendreOrthonormal k p.1 * shiftedLegendreOrthonormal k p.2 := by
     ext p; exact filteredLegendreKernel_def j p.1 p.2
   rw [heq]; fun_prop
+
 @[fun_prop] theorem continuous_filteredLegendreKernel_right (j : ℕ) (q : ℝ) :
     Continuous (filteredLegendreKernel j q) :=
   (continuous_filteredLegendreKernel j).comp (continuous_const.prodMk continuous_id)
+
 @[fun_prop] theorem continuous_filteredLegendreKernel_left (j : ℕ) (v : ℝ) :
     Continuous (fun q ↦ filteredLegendreKernel j q v) :=
   (continuous_filteredLegendreKernel j).comp (continuous_id.prodMk continuous_const)

@@ -329,9 +329,12 @@ theorem le_def {ℱ₁ ℱ₂ : f.TangentSubsheaf} :
   Iff.rfl
 
 @[simp] theorem sections_top (U : X.Opens) : (⊤ : f.TangentSubsheaf).sections U = ⊤ := rfl
+
 @[simp] theorem sections_bot (U : X.Opens) : (⊥ : f.TangentSubsheaf).sections U = ⊥ := rfl
+
 @[simp] theorem sections_inf (ℱ₁ ℱ₂ : f.TangentSubsheaf) (U : X.Opens) :
     (ℱ₁ ⊓ ℱ₂).sections U = ℱ₁.sections U ⊓ ℱ₂.sections U := rfl
+
 @[simp] theorem sections_sInf (S : Set f.TangentSubsheaf) (U : X.Opens) :
     (sInf S).sections U = ⨅ ℱ ∈ S, ℱ.sections U := rfl
 

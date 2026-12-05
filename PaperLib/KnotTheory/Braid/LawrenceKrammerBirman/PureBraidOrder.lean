@@ -104,29 +104,41 @@ private lemma braidGroup_zero_eq_one (x : BraidGroup 0) : x = 1 :=
 
 private def unitSeries {X : Type*} (u : MagnusUnitGroup X) : WordSeries X ℤ :=
     (u : (WordSeries X ℤ)ˣ)
+
 private lemma unitSeries_one {X : Type*} : unitSeries (1 : MagnusUnitGroup X) = 1 := rfl
+
 private lemma unitSeries_mul {X : Type*} (u v : MagnusUnitGroup X) :
     unitSeries (u * v) = unitSeries u * unitSeries v := rfl
+
 private lemma unitSeries_injective {X : Type*} : Function.Injective (unitSeries (X := X)) :=
   fun _ _ h ↦ Subtype.ext (Units.ext h)
+
 private lemma unitSeries_inv_mul {X : Type*} (u : MagnusUnitGroup X) :
     unitSeries u⁻¹ * unitSeries u = 1 := by rw [← unitSeries_mul, inv_mul_cancel, unitSeries_one]
+
 private lemma unitSeries_mul_inv {X : Type*} (u : MagnusUnitGroup X) :
     unitSeries u * unitSeries u⁻¹ = 1 := by rw [← unitSeries_mul, mul_inv_cancel, unitSeries_one]
+
 private def inIdeal {X : Type*} (k : ℕ) (f : WordSeries X ℤ) : Prop :=
   ∀ w : FreeMonoid X, w.toList.length < k → coeff w f = 0
+
 private lemma inIdeal_zero {X : Type*} (k : ℕ) : inIdeal k (0 : WordSeries X ℤ) :=
   fun _ _ ↦ coeff_zero _
+
 private lemma inIdeal_add {X : Type*} {k : ℕ} {f g : WordSeries X ℤ}
     (hf : inIdeal k f) (hg : inIdeal k g) : inIdeal k (f + g) := fun w hw ↦ by
   rw [coeff_add, hf w hw, hg w hw, add_zero]
+
 private lemma inIdeal_neg {X : Type*} {k : ℕ} {f : WordSeries X ℤ} (hf : inIdeal k f) :
     inIdeal k (-f) := fun w hw ↦ by rw [coeff_neg, hf w hw, neg_zero]
+
 private lemma inIdeal_sub {X : Type*} {k : ℕ} {f g : WordSeries X ℤ}
     (hf : inIdeal k f) (hg : inIdeal k g) : inIdeal k (f - g) := by
   rw [sub_eq_add_neg]; exact inIdeal_add hf (inIdeal_neg hg)
+
 private lemma inIdeal_mono {X : Type*} {a b : ℕ} (hab : a ≤ b) {f : WordSeries X ℤ}
     (hf : inIdeal b f) : inIdeal a f := fun w hw ↦ hf w (lt_of_lt_of_le hw hab)
+
 private lemma inIdeal_mul {X : Type*} {a b : ℕ} {f g : WordSeries X ℤ}
     (hf : inIdeal a f) (hg : inIdeal b g) : inIdeal (a + b) (f * g) := fun w hw ↦ by
   rw [coeff_mul]; refine Finset.sum_eq_zero fun p hp ↦ ?_
@@ -135,16 +147,20 @@ private lemma inIdeal_mul {X : Type*} {a b : ℕ} {f g : WordSeries X ℤ}
   by_cases h1 : p.1.toList.length < a
   · rw [hf p.1 h1, zero_mul]
   · rw [hg p.2 (by omega), mul_zero]
+
 private lemma inIdeal_mul_left {X : Type*} {k : ℕ} (g : WordSeries X ℤ) {f : WordSeries X ℤ}
     (hf : inIdeal k f) : inIdeal k (g * f) := by
   simpa using inIdeal_mul (a := 0) (fun _ h ↦ (Nat.not_lt_zero _ h).elim) hf
+
 private lemma inIdeal_mul_right {X : Type*} {k : ℕ} {f : WordSeries X ℤ} (hf : inIdeal k f)
     (g : WordSeries X ℤ) : inIdeal k (f * g) := by
   simpa using inIdeal_mul (b := 0) hf (fun _ h ↦ (Nat.not_lt_zero _ h).elim)
+
 private lemma inIdeal_one_sub {X : Type*} (u : MagnusUnitGroup X) :
     inIdeal 1 (unitSeries u - 1) := fun w hw ↦ by
   obtain rfl : w = 1 := FreeMonoid.ext (List.length_eq_zero_iff.mp (by omega))
   simp [sub_eq_add_neg, unitSeries, coeff_one_coe_magnusUnitSubgroup, coeff_one]
+
 private lemma inIdeal_X {α : Type*} (i : α) : inIdeal 1 (X i : WordSeries α ℤ) := fun v hv ↦ by
   obtain rfl : v = 1 := FreeMonoid.ext (List.length_eq_zero_iff.mp (by omega)); simp
 
@@ -161,6 +177,7 @@ private def magnusFiltration (X : Type*) (k : ℕ) : Subgroup (MagnusUnitGroup X
     rw [show unitSeries u⁻¹ - 1 = -(unitSeries u⁻¹ * (unitSeries u - 1)) by
       rw [mul_sub, mul_one, unitSeries_inv_mul, neg_sub]]
     exact inIdeal_neg (inIdeal_mul_left _ hu)
+
 private instance instNormalMagnusFiltration (X : Type*) (k : ℕ) :
     (magnusFiltration X k).Normal where
   conj_mem u hu h := by
@@ -168,11 +185,14 @@ private instance instNormalMagnusFiltration (X : Type*) (k : ℕ) :
     rw [show unitSeries (h * u * h⁻¹) - 1 = unitSeries h * (unitSeries u - 1) * unitSeries h⁻¹ by
       rw [unitSeries_mul, unitSeries_mul, mul_sub, sub_mul, mul_one, unitSeries_mul_inv]]
     exact inIdeal_mul_right (inIdeal_mul_left _ hu) _
+
 private lemma magnusFiltration_zero (X : Type*) : magnusFiltration X 0 = ⊤ :=
   eq_top_iff.mpr fun u _ ↦ inIdeal_one_sub u
+
 private lemma magnusFiltration_antitone (X : Type*) {a b : ℕ} (hab : a ≤ b) :
     magnusFiltration X b ≤ magnusFiltration X a := fun _ hu ↦
   inIdeal_mono (Nat.add_le_add_right hab 1) hu
+
 private lemma commutator_magnusFiltration_le (X : Type*) (a b : ℕ) :
     ⁅magnusFiltration X a, magnusFiltration X b⁆ ≤ magnusFiltration X (a + b + 1) := by
   rw [Subgroup.commutator_le]; intro u hu v hv
@@ -190,6 +210,7 @@ private lemma commutator_magnusFiltration_le (X : Type*) (a b : ℕ) :
     show a + b + 1 + 1 = (a + 1) + (b + 1) by omega]
   exact inIdeal_mul_right (inIdeal_sub (inIdeal_mul hu hv)
     (by rw [add_comm (a + 1)]; exact inIdeal_mul hv hu)) _
+
 private lemma magnusQuot_isNilpotent (X : Type*) (k : ℕ) :
     Group.IsNilpotent (MagnusUnitGroup X ⧸ magnusFiltration X k) := by
   have hle : ∀ r, (⊤ : Subgroup (MagnusUnitGroup X)).lowerCentralSeries r ≤
@@ -206,6 +227,7 @@ private lemma magnusQuot_isNilpotent (X : Type*) (k : ℕ) :
   rw [← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective (magnusFiltration X k)),
     ← Subgroup.map_lowerCentralSeries, eq_bot_iff, Subgroup.map_le_iff_le_comap]
   exact (hle k).trans fun u hu ↦ (QuotientGroup.eq_one_iff u).mpr hu
+
 private lemma magnusQuot_isMulTorsionFree (X : Type*) (k : ℕ) :
     IsMulTorsionFree (MagnusUnitGroup X ⧸ magnusFiltration X k) := by
   classical
@@ -244,6 +266,7 @@ private lemma magnusQuot_isMulTorsionFree (X : Type*) (k : ℕ) :
   apply hd₀_not; intro w hw
   have h0 := hsmul w hw; rw [coeff_C_mul] at h0
   exact (mul_eq_zero.mp h0).resolve_left (Int.natCast_ne_zero.mpr (by omega))
+
 private lemma iInf_lowerCentralSeries_eq_bot_of_residNilp {G : Type u} [Group G]
     (h : ∀ g : G, g ≠ 1 → ∃ (Q : Type u) (_ : Group Q) (_ : Group.IsNilpotent Q)
       (φ : G →* Q), φ g ≠ 1) : ⨅ k : ℕ, (⊤ : Subgroup G).lowerCentralSeries k = ⊥ := by
@@ -308,13 +331,16 @@ private lemma mem_wordsLe {n L : ℕ} {w : FreeMonoid (Fin n)} :
     w ∈ wordsLe n L ↔ w.toList.length ≤ L := by
   classical simp only [wordsLe, Finset.mem_biUnion, Finset.mem_range, mem_wordsOfLen]
   exact ⟨fun ⟨_, _, heq⟩ ↦ by omega, fun hle ↦ ⟨w.toList.length, by omega, rfl⟩⟩
+
 private noncomputable def wordEval {n : ℕ} (h : Fin n → WordSeries (Fin n) ℤ)
     (w : FreeMonoid (Fin n)) : WordSeries (Fin n) ℤ := (w.toList.map h).prod
+
 private lemma inIdeal_list_prod {n : ℕ} {h : Fin n → WordSeries (Fin n) ℤ}
     (hh : ∀ i, inIdeal 1 (h i)) (l : List (Fin n)) : inIdeal l.length (l.map h).prod := by
   induction l with
   | nil => exact fun _ h0 ↦ (Nat.not_lt_zero _ h0).elim
   | cons a tl ih => simpa [List.length_cons, add_comm 1] using inIdeal_mul (hh a) ih
+
 private lemma inIdeal_wordEval_sub_monomial {n : ℕ} {h : Fin n → WordSeries (Fin n) ℤ}
     (hh : ∀ i, inIdeal 2 (h i - X i)) (w : FreeMonoid (Fin n)) :
     inIdeal (w.toList.length + 1) (wordEval h w - monomial w 1) := by
@@ -341,17 +367,21 @@ private lemma inIdeal_wordEval_sub_monomial {n : ℕ} {h : Fin n → WordSeries 
         (inIdeal_mono (by omega : tl.length + 1 + 1 ≤ 1 + (tl.length + 1))
           (inIdeal_mul (inIdeal_X a) ih))
   simpa [wordEval] using haux w.toList
+
 private lemma coeff_finset_sum {X ι : Type*} (s : Finset ι) (F : ι → WordSeries X ℤ)
     (v : FreeMonoid X) : coeff v (∑ i ∈ s, F i) = ∑ i ∈ s, coeff v (F i) := by
   classical induction s using Finset.induction_on with
   | empty => simp [coeff_zero]
   | insert a s ha ih => rw [Finset.sum_insert ha, coeff_add, ih, Finset.sum_insert ha]
+
 private noncomputable def evalTrunc {n : ℕ} (h : Fin n → WordSeries (Fin n) ℤ) (L : ℕ)
     (f : WordSeries (Fin n) ℤ) : WordSeries (Fin n) ℤ :=
   ∑ w ∈ wordsLe n L, C (coeff w f) * wordEval h w
+
 private noncomputable def substSeries {n : ℕ} (h : Fin n → WordSeries (Fin n) ℤ)
     (f : WordSeries (Fin n) ℤ) : WordSeries (Fin n) ℤ :=
   WordSeries.mk fun v ↦ ∑ w ∈ wordsLe n v.toList.length, coeff w f * coeff v (wordEval h w)
+
 private lemma coeff_substSeries_eq_evalTrunc {n : ℕ} {h : Fin n → WordSeries (Fin n) ℤ}
     (hh : ∀ i, inIdeal 1 (h i)) {L : ℕ} (f : WordSeries (Fin n) ℤ) {v : FreeMonoid (Fin n)}
     (hv : v.toList.length ≤ L) : coeff v (substSeries h f) = coeff v (evalTrunc h L f) := by
@@ -360,6 +390,7 @@ private lemma coeff_substSeries_eq_evalTrunc {n : ℕ} {h : Fin n → WordSeries
     fun w _ hw_not ↦ by
       rw [wordEval, inIdeal_list_prod hh w.toList v (by have := mt mem_wordsLe.mpr hw_not; omega),
         mul_zero]
+
 private noncomputable def substSeriesRingHom {n : ℕ} (h : Fin n → WordSeries (Fin n) ℤ)
     (hh : ∀ i, inIdeal 1 (h i)) : WordSeries (Fin n) ℤ →+* WordSeries (Fin n) ℤ where
   toFun := substSeries h
@@ -425,6 +456,7 @@ private noncomputable def substSeriesRingHom {n : ℕ} (h : Fin n → WordSeries
         by_contra hle; exact hp_not (Finset.mem_biUnion.mpr ⟨p.1 * p.2, mem_wordsLe.mpr (by omega),
           Finset.mem_mulAntidiagonal.mpr rfl⟩)
       rw [wordEval, inIdeal_list_prod hh (p.1 * p.2).toList v hgt, mul_zero]
+
 private lemma pureArtinRep_magnus_sub_self_inIdeal (n : ℕ) (p : pureSubgroup n) {d : ℕ}
     {w : FreeGroup (Fin n)} (hw : inIdeal d (unitSeries (FreeGroup.magnusHom ℤ w) - 1)) :
     inIdeal (d + 1) (unitSeries (FreeGroup.magnusHom ℤ (pureArtinRep n p w)) -
@@ -530,8 +562,10 @@ private lemma pureArtinRep_magnus_sub_self_inIdeal (n : ℕ) (p : pureSubgroup n
 
 private def wordLt {n : ℕ} (u v : FreeMonoid (Fin n)) : Prop :=
   List.Shortlex (· < ·) u.toList v.toList
+
 private lemma wordLt_wf (n : ℕ) : WellFounded (wordLt (n := n)) :=
   InvImage.wf FreeMonoid.toList (List.Shortlex.wf wellFounded_lt)
+
 private lemma listLex_trans {n : ℕ} : ∀ {a b c : List (Fin n)},
     List.Lex (· < ·) a b → List.Lex (· < ·) b c → List.Lex (· < ·) a c
   | _, _, _, .nil, .rel _ => .nil
@@ -540,6 +574,7 @@ private lemma listLex_trans {n : ℕ} : ∀ {a b c : List (Fin n)},
   | _, _, _, .rel h1, .cons _ => .rel h1
   | _, _, _, .cons _, .rel h2 => .rel h2
   | _, _, _, .cons h1, .cons h2 => .cons (listLex_trans h1 h2)
+
 private lemma wordLt_trans {n : ℕ} {a b c : FreeMonoid (Fin n)}
     (hab : wordLt a b) (hbc : wordLt b c) : wordLt a c := by
   change Prod.Lex (· < ·) (List.Lex (· < ·)) (a.toList.length, a.toList)
@@ -554,16 +589,20 @@ private lemma wordLt_trans {n : ℕ} {a b c : FreeMonoid (Fin n)}
   · exact Or.inl (he2 ▸ h1)
   · exact Or.inl (he1 ▸ h2)
   · exact Or.inr ⟨he1.trans he2, listLex_trans h1 h2⟩
+
 private lemma wordLt_len_le {n : ℕ} {a b : FreeMonoid (Fin n)} (h : wordLt a b) :
     a.toList.length ≤ b.toList.length := by
   change Prod.Lex (· < ·) (List.Lex (· < ·)) _ _ at h; rw [Prod.lex_def] at h
   dsimp only at h
   rcases h with h | ⟨h, _⟩ <;> omega
+
 private lemma wordLt_of_len_lt {n : ℕ} {a b : FreeMonoid (Fin n)}
     (h : a.toList.length < b.toList.length) : wordLt a b := Prod.Lex.left _ _ h
+
 private def isMagnusPos {n : ℕ} (u : MagnusUnitGroup (Fin n)) : Prop :=
   ∃ w₀ : FreeMonoid (Fin n), w₀ ≠ 1 ∧
     (∀ w, wordLt w w₀ → w ≠ 1 → coeff w (unitSeries u) = 0) ∧ 0 < coeff w₀ (unitSeries u)
+
 private lemma inIdeal_of_min {n : ℕ} {u : MagnusUnitGroup (Fin n)} {w₀ : FreeMonoid (Fin n)}
     (hmin : ∀ w, wordLt w w₀ → w ≠ 1 → coeff w (unitSeries u) = 0) :
     inIdeal w₀.toList.length (unitSeries u - 1) := fun w hw ↦ by
@@ -571,6 +610,7 @@ private lemma inIdeal_of_min {n : ℕ} {u : MagnusUnitGroup (Fin n)} {w₀ : Fre
   · subst hw1; exact inIdeal_one_sub u 1 (by simp)
   · classical rw [sub_eq_add_neg, coeff_add, coeff_neg, hmin w (wordLt_of_len_lt hw) hw1,
       coeff_one, ite_eq_right_iff.mpr fun h ↦ (hw1 h).elim]; simp
+
 private lemma isMagnusPos_of_mod {n : ℕ} {u v : MagnusUnitGroup (Fin n)} (hu : isMagnusPos u)
     (hmod : ∀ d, 1 ≤ d → inIdeal d (unitSeries u - 1) →
       inIdeal (d + 1) (unitSeries v - unitSeries u)) : isMagnusPos v := by
@@ -583,6 +623,7 @@ private lemma isMagnusPos_of_mod {n : ℕ} {u v : MagnusUnitGroup (Fin n)} (hu :
     have h0 := hdiff w (by omega); rw [sub_eq_add_neg, coeff_add, coeff_neg] at h0; omega
   exact ⟨w₀, hw₀, fun w hlt hw1 ↦ by rw [heq w (wordLt_len_le hlt)]; exact hmin w hlt hw1,
     by rwa [heq w₀ le_rfl]⟩
+
 private lemma coeff_mul_of_wordLt {n : ℕ} {u v : MagnusUnitGroup (Fin n)}
     {w₀ w : FreeMonoid (Fin n)}
     (hu : ∀ x, wordLt x w₀ → x ≠ 1 → coeff x (unitSeries u) = 0)
@@ -853,14 +894,19 @@ theorem not_isBiOrderable_braidGroup {n : ℕ} (hn : 3 ≤ n) :
 
 private noncomputable def freeMagSub (n r : ℕ) : Subgroup (FreeGroup (Fin n)) :=
   (magnusFiltration (Fin n) r).comap (FreeGroup.magnusHom ℤ)
+
 private instance instNormalFreeMagSub (n r : ℕ) : (freeMagSub n r).Normal :=
   Subgroup.Normal.comap (instNormalMagnusFiltration (Fin n) r) (FreeGroup.magnusHom ℤ)
+
 private abbrev FreeMagQuot (n k : ℕ) := FreeGroup (Fin n) ⧸ freeMagSub n k
+
 private noncomputable def freeMagChain (n k r : ℕ) : Subgroup (FreeMagQuot n k) :=
   (freeMagSub n r).map (QuotientGroup.mk' (freeMagSub n k))
+
 private instance instNormalFreeMagChain (n k r : ℕ) : (freeMagChain n k r).Normal :=
   Subgroup.Normal.map inferInstance (QuotientGroup.mk' (freeMagSub n k))
     (QuotientGroup.mk'_surjective _)
+
 private lemma freeMagQuot_isMulTorsionFree (n k : ℕ) : IsMulTorsionFree (FreeMagQuot n k) :=
   have := magnusQuot_isMulTorsionFree (Fin n) k
   Function.Injective.isMulTorsionFree
@@ -875,6 +921,7 @@ private lemma freeMagQuot_isMulTorsionFree (n k : ℕ) : IsMulTorsionFree (FreeM
       change QuotientGroup.mk' (magnusFiltration (Fin n) k) (FreeGroup.magnusHom ℤ w) = 1 at hx
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
       exact (QuotientGroup.eq_one_iff w).mpr hx)
+
 private lemma mem_freeMagChain_mk_iff {n k r : ℕ} (hr : r ≤ k) (w : FreeGroup (Fin n)) :
     (QuotientGroup.mk w : FreeMagQuot n k) ∈ freeMagChain n k r ↔
       FreeGroup.magnusHom ℤ w ∈ magnusFiltration (Fin n) r := by
@@ -884,16 +931,20 @@ private lemma mem_freeMagChain_mk_iff {n k r : ℕ} (hr : r ≤ k) (w : FreeGrou
   change FreeGroup.magnusHom ℤ (u⁻¹ * w) ∈ magnusFiltration (Fin n) k at hdiff
   simpa [map_mul, map_inv] using
     mul_mem hu (magnusFiltration_antitone (Fin n) hr hdiff)
+
 private lemma freeMagChain_zero (n k : ℕ) : freeMagChain n k 0 = ⊤ := by
   rw [freeMagChain, show freeMagSub n 0 = ⊤ by
     rw [freeMagSub, magnusFiltration_zero]; exact Subgroup.comap_top _]
   exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
+
 private lemma freeMagChain_ge (n k r : ℕ) (hr : k ≤ r) : freeMagChain n k r = ⊥ := by
   rw [eq_bot_iff, freeMagChain, Subgroup.map_le_iff_le_comap]
   exact fun w hw ↦ (QuotientGroup.eq_one_iff w).mpr (magnusFiltration_antitone (Fin n) hr hw)
+
 private lemma freeMagChain_antitone (n k : ℕ) {a b : ℕ} (hab : a ≤ b) :
     freeMagChain n k b ≤ freeMagChain n k a :=
   Subgroup.map_mono (Subgroup.comap_mono (magnusFiltration_antitone (Fin n) hab))
+
 private lemma freeMagChain_commutator (n k a b : ℕ) :
     ⁅freeMagChain n k a, freeMagChain n k b⁆ ≤ freeMagChain n k (a + b + 1) := by
   rw [freeMagChain, freeMagChain, ← Subgroup.map_commutator]
@@ -902,6 +953,7 @@ private lemma freeMagChain_commutator (n k a b : ℕ) :
     1)
   simpa [commutatorElement_def, map_mul, map_inv] using
     commutator_magnusFiltration_le (Fin n) a b (Subgroup.commutator_mem_commutator hu hv)
+
 private lemma freeMagChain_pow_mem (n k r : ℕ) {m : ℕ} (hm : 0 < m) {x : FreeMagQuot n k}
     (hx : x ^ m ∈ freeMagChain n k r) : x ∈ freeMagChain n k r := by
   by_cases hr : r ≤ k
@@ -916,6 +968,7 @@ private lemma freeMagChain_pow_mem (n k r : ℕ) {m : ℕ} (hm : 0 < m) {x : Fre
   · rw [freeMagChain_ge n k r (by omega), Subgroup.mem_bot] at hx ⊢
     have := freeMagQuot_isMulTorsionFree n k
     exact pow_eq_one_iff.mp hx |>.resolve_right (by omega)
+
 private def unitriangSubgroup (n k j : ℕ) (hj : 1 ≤ j) : Subgroup (MulAut (FreeMagQuot n k)) where
   carrier := {φ | ∀ r, ∀ x ∈ freeMagChain n k r, φ x * x⁻¹ ∈ freeMagChain n k (r + j)}
   one_mem' _ x _ := by simp
@@ -937,11 +990,13 @@ private def unitriangSubgroup (n k j : ℕ) (hj : 1 ≤ j) : Subgroup (MulAut (F
           simpa [mul_assoc] using mul_mem (inv_mem (freeMagChain_antitone n k ht hx)) hstep
         simpa using inv_mem hinv
     simpa [mul_inv_rev] using inv_mem (hφ r (φ⁻¹ x) (hpre r le_rfl))
+
 private lemma unitriangSubgroup_ge (n k j : ℕ) (hj : 1 ≤ j) (hjk : k ≤ j) :
     unitriangSubgroup n k j hj = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]; intro φ hφ; ext x
   have h1 := hφ 0 x (by rw [freeMagChain_zero]; trivial)
   rw [zero_add, freeMagChain_ge n k j hjk, Subgroup.mem_bot] at h1; exact mul_inv_eq_one.mp h1
+
 private lemma pureArtinRep_unitriang (n : ℕ) (p : pureSubgroup n) (r : ℕ)
     {w : FreeGroup (Fin n)} (hw : w ∈ freeMagSub n r) :
     pureArtinRep n p w * w⁻¹ ∈ freeMagSub n (r + 1) := by
@@ -951,10 +1006,12 @@ private lemma pureArtinRep_unitriang (n : ℕ) (p : pureSubgroup n) (r : ℕ)
         unitSeries (FreeGroup.magnusHom ℤ w)) * unitSeries (FreeGroup.magnusHom ℤ w)⁻¹ by
     rw [map_mul, map_inv, unitSeries_mul, sub_mul, unitSeries_mul_inv]]
   exact inIdeal_mul_right (pureArtinRep_magnus_sub_self_inIdeal n p hw) _
+
 private lemma pureArtinRep_ker_le (n k : ℕ) (p : pureSubgroup n) :
     freeMagSub n k ≤ (freeMagSub n k).comap (pureArtinRep n p).toMonoidHom := fun w hw ↦ by
   have hdiff := magnusFiltration_antitone (Fin n) (Nat.le_succ k) (pureArtinRep_unitriang n p k hw)
   simpa [freeMagSub, map_mul, map_inv] using mul_mem hdiff hw
+
 private noncomputable def pureAutQuotEquiv (n k : ℕ) (p : pureSubgroup n) :
     MulAut (FreeMagQuot n k) where
   toFun := QuotientGroup.map _ _ (pureArtinRep n p).toMonoidHom (pureArtinRep_ker_le n k p)
@@ -968,6 +1025,7 @@ private noncomputable def pureAutQuotEquiv (n k : ℕ) (p : pureSubgroup n) :
     change QuotientGroup.mk (pureArtinRep n p (pureArtinRep n p⁻¹ w)) = QuotientGroup.mk w
     rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
   map_mul' := map_mul _
+
 private noncomputable def pureAutQuot (n k : ℕ) :
     pureSubgroup n →* unitriangSubgroup n k 1 le_rfl where
   toFun p := ⟨pureAutQuotEquiv n k p, fun r _ ⟨w, hw, h⟩ ↦ h ▸
@@ -981,6 +1039,7 @@ private noncomputable def pureAutQuot (n k : ℕ) :
     change QuotientGroup.mk (pureArtinRep n (p * q) w) =
       QuotientGroup.mk (pureArtinRep n p (pureArtinRep n q w))
     rw [map_mul, MulAut.mul_apply])
+
 private abbrev UnitriangSemi (n k : ℕ) :=
   FreeMagQuot n k ⋊[(unitriangSubgroup n k 1 le_rfl).subtype] (unitriangSubgroup n k 1 le_rfl)
 

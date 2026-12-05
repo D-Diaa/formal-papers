@@ -174,11 +174,16 @@ instance instSMulSoft : SMul (A → 𝕜) (SoftCLM 𝕜 U V A) where
         rw [softNorm_smul, mul_assoc]; exact mul_le_mul_of_nonneg_left (hM x a) (norm_nonneg _)⟩⟩
 
 @[simp, grind =] lemma zero_apply (x : A → U) : (0 : SoftCLM 𝕜 U V A) x = 0 := rfl
+
 @[simp, grind =] lemma add_apply (S T : SoftCLM 𝕜 U V A) (x : A → U) : (S + T) x = S x + T x := rfl
+
 @[simp, grind =] lemma neg_apply (T : SoftCLM 𝕜 U V A) (x : A → U) : (-T) x = -T x := rfl
+
 @[simp, grind =] lemma sub_apply (S T : SoftCLM 𝕜 U V A) (x : A → U) : (S - T) x = S x - T x := rfl
+
 @[simp, grind =] lemma smul_apply (c : 𝕜) (T : SoftCLM 𝕜 U V A) (x : A → U) :
     (c • T) x = c • T x := rfl
+
 @[simp, grind =] lemma softSmul_apply (α : A → 𝕜) (T : SoftCLM 𝕜 U V A) (x : A → U) :
     (α • T) x = α • T x := rfl
 
@@ -226,31 +231,44 @@ def comp (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) : SoftCLM 𝕜 U W A 
 
 @[simp, grind =] lemma comp_apply (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) (x : A → U) :
     S.comp T x = S (T x) := by rw [comp]; rfl
+
 @[simp] lemma comp_id (T : SoftCLM 𝕜 U V A) : T.comp (id 𝕜 U A) = T := by ext x; rfl
+
 @[simp] lemma id_comp (T : SoftCLM 𝕜 U V A) : (id 𝕜 V A).comp T = T := by ext x; rfl
+
 @[simp] lemma zero_comp (T : SoftCLM 𝕜 U V A) : (0 : SoftCLM 𝕜 V W A).comp T = 0 := by ext x; rfl
+
 @[simp] lemma comp_zero (S : SoftCLM 𝕜 V W A) : S.comp (0 : SoftCLM 𝕜 U V A) = 0 := by ext x; simp
+
 lemma comp_assoc {Z : Type*} [AddCommGroup Z] [Module 𝕜 Z] [SoftNormedSpace 𝕜 Z A]
     (R : SoftCLM 𝕜 W Z A) (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) :
     (R.comp S).comp T = R.comp (S.comp T) := by ext x; simp [comp_apply]
+
 lemma comp_add (S : SoftCLM 𝕜 V W A) (T₁ T₂ : SoftCLM 𝕜 U V A) :
     S.comp (T₁ + T₂) = S.comp T₁ + S.comp T₂ := by ext x; simp [map_add]
+
 lemma add_comp (S₁ S₂ : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) :
     (S₁ + S₂).comp T = S₁.comp T + S₂.comp T := by ext x; rfl
+
 lemma smul_comp (c : 𝕜) (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) :
     (c • S).comp T = c • S.comp T := by ext x; rfl
+
 lemma comp_smul (c : 𝕜) (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) :
     S.comp (c • T) = c • S.comp T := by ext x; simp [map_smul]
 
 /-- Multiplicative unit `1` on `SoftCLM 𝕜 U U A` given by `SoftCLM.id`. -/
 instance instOne : One (SoftCLM 𝕜 U U A) := ⟨id 𝕜 U A⟩
+
 /-- Multiplication on `SoftCLM 𝕜 U U A` given by operator composition `SoftCLM.comp`. -/
 instance instMul : Mul (SoftCLM 𝕜 U U A) := ⟨comp⟩
 
 lemma one_def : (1 : SoftCLM 𝕜 U U A) = id 𝕜 U A := rfl
+
 lemma mul_def (S T : SoftCLM 𝕜 U U A) : S * T = S.comp T := rfl
+
 @[simp, grind =] lemma one_apply (x : A → U) : (1 : SoftCLM 𝕜 U U A) x = x := by
   rw [one_def, id_apply]
+
 @[simp, grind =] lemma mul_apply (S T : SoftCLM 𝕜 U U A) (x : A → U) : (S * T) x = S (T x) := by
   rw [mul_def, comp_apply]
 
@@ -289,17 +307,23 @@ def softSmulId (α : A → 𝕜) : SoftCLM 𝕜 U U A := α • id 𝕜 U A
 
 lemma softSmulId_def (α : A → 𝕜) : (softSmulId α : SoftCLM 𝕜 U U A) = α • id 𝕜 U A := by
   rw [softSmulId]
+
 @[simp, grind =] lemma softSmulId_apply (α : A → 𝕜) (x : A → U) :
     (softSmulId α : SoftCLM 𝕜 U U A) x = α • x := by
   rw [softSmulId_def, softSmul_apply, id_apply]
+
 @[simp] lemma softSmulId_zero : (softSmulId (0 : A → 𝕜) : SoftCLM 𝕜 U U A) = 0 := by ext x; simp
+
 @[simp] lemma softSmulId_one : (softSmulId (1 : A → 𝕜) : SoftCLM 𝕜 U U A) = 1 := by ext x; simp
+
 @[simp] lemma softSmulId_add (α β : A → 𝕜) :
     (softSmulId (α + β) : SoftCLM 𝕜 U U A) = softSmulId α + softSmulId β := by
   ext x a; simp [add_smul]
+
 @[simp] lemma softSmulId_sub (α β : A → 𝕜) :
     (softSmulId (α - β) : SoftCLM 𝕜 U U A) = softSmulId α - softSmulId β := by
   ext x a; simp [sub_smul]
+
 @[simp] lemma softSmulId_mul (α β : A → 𝕜) :
     (softSmulId (α * β) : SoftCLM 𝕜 U U A) = softSmulId α * softSmulId β := by
   ext x a; change (α a * β a) • x a = α a • β a • x a; rw [mul_smul]
@@ -346,12 +370,15 @@ def ofFiber (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber V a) : SoftCLM �
 
 lemma ofFiber_def (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber V a) :
     ⇑(ofFiber f) = fun x a ↦ (f a (SoftFiber.of U a (x a))).val := by rw [ofFiber]; rfl
+
 @[simp, grind =] lemma ofFiber_apply (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber V a)
     (x : A → U) (a : A) : ofFiber f x a = (f a (SoftFiber.of U a (x a))).val := by
   rw [ofFiber]; rfl
+
 @[simp, grind =] lemma fiber_ofFiber (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber V a) (a : A) :
     (ofFiber f).fiber a = f a := by
   ext u; rw [fiber_def, ofFiber_apply, SoftFiber.val_of, SoftFiber.of_val U a u]
+
 @[simp, grind =] lemma ofFiber_fiber (T : SoftCLM 𝕜 U V A) : ofFiber T.fiber = T := by ext x a; simp
 
 private lemma ext_fiber {S T : SoftCLM 𝕜 U V A} (h : ∀ a : A, S.fiber a = T.fiber a) : S = T := by
@@ -359,25 +386,35 @@ private lemma ext_fiber {S T : SoftCLM 𝕜 U V A} (h : ∀ a : A, S.fiber a = T
 
 @[simp, grind =] lemma fiber_zero (a : A) : (0 : SoftCLM 𝕜 U V A).fiber a = 0 := by
   ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_id (a : A) :
     (id 𝕜 U A).fiber a = ContinuousLinearMap.id 𝕜 (SoftFiber U a) := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_one (a : A) : (1 : SoftCLM 𝕜 U U A).fiber a = 1 := fiber_id a
+
 @[simp, grind =] lemma fiber_comp (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) (a : A) :
     (S.comp T).fiber a = (S.fiber a).comp (T.fiber a) := by
   ext u; rw [fiber_def, ContinuousLinearMap.comp_apply, fiber_def, fiber_def, SoftCLM.comp_apply,
     SoftFiber.val_of]; exact S.apply_eq_of_apply_eq (by simp)
+
 @[simp, grind =] lemma fiber_mul (S T : SoftCLM 𝕜 U U A) (a : A) :
     (S * T).fiber a = S.fiber a * T.fiber a := fiber_comp S T a
+
 @[simp, grind =] lemma fiber_add (S T : SoftCLM 𝕜 U V A) (a : A) :
     (S + T).fiber a = S.fiber a + T.fiber a := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_neg (T : SoftCLM 𝕜 U V A) (a : A) :
     (-T).fiber a = -(T.fiber a) := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_sub (S T : SoftCLM 𝕜 U V A) (a : A) :
     (S - T).fiber a = S.fiber a - T.fiber a := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_smul (c : 𝕜) (T : SoftCLM 𝕜 U V A) (a : A) :
     (c • T).fiber a = c • T.fiber a := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_softSmul (α : A → 𝕜) (T : SoftCLM 𝕜 U V A) (a : A) :
     (α • T).fiber a = α a • T.fiber a := by ext u; simp [fiber_def]
+
 @[simp, grind =] lemma fiber_softSmulId (α : A → 𝕜) (a : A) :
     (softSmulId α : SoftCLM 𝕜 U U A).fiber a = α a • ContinuousLinearMap.id 𝕜 (SoftFiber U a) := by
   simp [softSmulId_def]
@@ -395,6 +432,7 @@ def fiberEquiv : SoftCLM 𝕜 U V A ≃ₗ[𝕜] (∀ a : A, SoftFiber U a →L[
 
 @[simp] lemma fiberEquiv_apply (T : SoftCLM 𝕜 U V A) : fiberEquiv 𝕜 U V A T = T.fiber := by
   rw [fiberEquiv]; rfl
+
 @[simp] lemma fiberEquiv_symm_apply (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber V a) :
     (fiberEquiv 𝕜 U V A).symm f = ofFiber f := by rw [fiberEquiv]; rfl
 
@@ -411,6 +449,7 @@ def ringEquivPi : SoftCLM 𝕜 U U A ≃+* (∀ a : A, SoftFiber U a →L[𝕜] 
 
 @[simp] lemma ringEquivPi_apply (T : SoftCLM 𝕜 U U A) : ringEquivPi 𝕜 U A T = T.fiber := by
   rw [ringEquivPi]; rfl
+
 @[simp] lemma ringEquivPi_symm_apply (f : ∀ a : A, SoftFiber U a →L[𝕜] SoftFiber U a) :
     (ringEquivPi 𝕜 U A).symm f = ofFiber f := by rw [ringEquivPi]; rfl
 
@@ -511,11 +550,14 @@ lemma softOpNorm_eq_zero_iff (T : SoftCLM 𝕜 U V A) :
 
 @[simp] lemma softOpNorm_neg (T : SoftCLM 𝕜 U V A) (a : A) :
     softOpNorm (-T) a = softOpNorm T a := by simp [softOpNorm_def]
+
 lemma softOpNorm_add_le (S T : SoftCLM 𝕜 U V A) (a : A) :
     softOpNorm (S + T) a ≤ softOpNorm S a + softOpNorm T a := by
   rw [softOpNorm_def, SoftCLM.fiber_add]; exact ContinuousLinearMap.opNorm_add_le _ _
+
 @[simp] lemma softOpNorm_smul (c : 𝕜) (T : SoftCLM 𝕜 U V A) (a : A) :
     softOpNorm (c • T) a = ‖c‖ * softOpNorm T a := by simp [softOpNorm_def, norm_smul]
+
 @[simp] lemma softOpNorm_softSmul (α : A → 𝕜) (T : SoftCLM 𝕜 U V A) (a : A) :
     softOpNorm (α • T) a = ‖α a‖ * softOpNorm T a := by simp [softOpNorm_def, norm_smul]
 
@@ -607,6 +649,7 @@ def adjoint (T : SoftCLM 𝕜 U V A) : SoftCLM 𝕜 V U A := ofFiber fun a ↦ (
 
 lemma adjoint_def (T : SoftCLM 𝕜 U V A) :
     T.adjoint = ofFiber (fun a ↦ (T.fiber a).adjoint) := by rw [adjoint]
+
 @[simp, grind =] lemma fiber_adjoint (T : SoftCLM 𝕜 U V A) (a : A) :
     (T.adjoint).fiber a = (T.fiber a).adjoint := fiber_ofFiber _ a
 
@@ -642,26 +685,37 @@ theorem eq_adjoint_iff (S : SoftCLM 𝕜 V U A) (T : SoftCLM 𝕜 U V A) :
 
 @[simp] lemma adjoint_adjoint (T : SoftCLM 𝕜 U V A) : T.adjoint.adjoint = T :=
   ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_zero : (0 : SoftCLM 𝕜 U V A).adjoint = 0 := ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_id : (id 𝕜 U A).adjoint = id 𝕜 U A :=
   ext_fiber fun a ↦ by simp [ContinuousLinearMap.adjoint_id]
+
 @[simp] lemma adjoint_one : (1 : SoftCLM 𝕜 U U A).adjoint = 1 := adjoint_id
+
 @[simp] lemma adjoint_comp (S : SoftCLM 𝕜 V W A) (T : SoftCLM 𝕜 U V A) :
     (S.comp T).adjoint = T.adjoint.comp S.adjoint := ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_mul (S T : SoftCLM 𝕜 U U A) : (S * T).adjoint = T.adjoint * S.adjoint :=
   adjoint_comp S T
+
 @[simp] lemma adjoint_add (S T : SoftCLM 𝕜 U V A) : (S + T).adjoint = S.adjoint + T.adjoint :=
   ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_neg (T : SoftCLM 𝕜 U V A) : (-T).adjoint = -T.adjoint :=
   ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_sub (S T : SoftCLM 𝕜 U V A) : (S - T).adjoint = S.adjoint - T.adjoint :=
   ext_fiber fun a ↦ by simp
+
 @[simp] lemma adjoint_smul (c : 𝕜) (T : SoftCLM 𝕜 U V A) :
     (c • T).adjoint = (starRingEnd 𝕜 c) • T.adjoint := ext_fiber fun a ↦ by
   rw [fiber_adjoint, fiber_smul, LinearIsometryEquiv.map_smulₛₗ, fiber_smul, fiber_adjoint]
+
 @[simp] lemma adjoint_softSmul (α : A → 𝕜) (T : SoftCLM 𝕜 U V A) :
     (α • T).adjoint = (fun a ↦ starRingEnd 𝕜 (α a)) • T.adjoint := ext_fiber fun a ↦ by
   rw [fiber_adjoint, fiber_softSmul, LinearIsometryEquiv.map_smulₛₗ, fiber_softSmul, fiber_adjoint]
+
 @[simp] lemma adjoint_softSmulId (α : A → 𝕜) :
     (softSmulId α : SoftCLM 𝕜 U U A).adjoint = softSmulId (fun a ↦ starRingEnd 𝕜 (α a)) := by
   rw [softSmulId_def, adjoint_softSmul, adjoint_id, softSmulId_def]
@@ -688,6 +742,7 @@ lemma star_eq_adjoint (T : SoftCLM 𝕜 U U A) : star T = T.adjoint := rfl
 def IsSoftSelfAdjoint (T : SoftCLM 𝕜 U U A) : Prop := T.adjoint = T
 
 lemma isSoftSelfAdjoint_def (T : SoftCLM 𝕜 U U A) : IsSoftSelfAdjoint T ↔ T.adjoint = T := Iff.rfl
+
 @[simp, grind =] lemma isSoftSelfAdjoint_iff (T : SoftCLM 𝕜 U U A) :
     IsSoftSelfAdjoint T ↔ T.adjoint = T := Iff.rfl
 
@@ -706,14 +761,19 @@ theorem isSoftSelfAdjoint_iff_softInner (T : SoftCLM 𝕜 U U A) :
   rw [isSoftSelfAdjoint_def, eq_comm, SoftCLM.eq_adjoint_iff]
 
 lemma isSoftSelfAdjoint_zero : IsSoftSelfAdjoint (0 : SoftCLM 𝕜 U U A) := by simp
+
 lemma isSoftSelfAdjoint_id : IsSoftSelfAdjoint (SoftCLM.id 𝕜 U A) := by simp
+
 lemma isSoftSelfAdjoint_one : IsSoftSelfAdjoint (1 : SoftCLM 𝕜 U U A) := by simp
+
 lemma IsSoftSelfAdjoint.add {S T : SoftCLM 𝕜 U U A}
     (hS : IsSoftSelfAdjoint S) (hT : IsSoftSelfAdjoint T) : IsSoftSelfAdjoint (S + T) := by
   simp only [isSoftSelfAdjoint_iff, SoftCLM.adjoint_add] at hS hT ⊢; rw [hS, hT]
+
 lemma IsSoftSelfAdjoint.sub {S T : SoftCLM 𝕜 U U A}
     (hS : IsSoftSelfAdjoint S) (hT : IsSoftSelfAdjoint T) : IsSoftSelfAdjoint (S - T) := by
   simp only [isSoftSelfAdjoint_iff, SoftCLM.adjoint_sub] at hS hT ⊢; rw [hS, hT]
+
 lemma isSoftSelfAdjoint_softSmulId_ofReal (C : A → ℝ) :
     IsSoftSelfAdjoint (SoftCLM.softSmulId (RCLike.ofReal ∘ C) : SoftCLM 𝕜 U U A) := by
   simp [isSoftSelfAdjoint_iff, Function.comp_def]
@@ -725,8 +785,10 @@ def IsSoftPositive (T : SoftCLM 𝕜 U U A) : Prop :=
 
 lemma isSoftPositive_def (T : SoftCLM 𝕜 U U A) : IsSoftPositive T ↔
     IsSoftSelfAdjoint T ∧ ∀ (x : A → U) (a : A), 0 ≤ RCLike.re (softInner (T x) x a) := Iff.rfl
+
 @[grind =] lemma isSoftPositive_iff (T : SoftCLM 𝕜 U U A) : IsSoftPositive T ↔
     IsSoftSelfAdjoint T ∧ ∀ (x : A → U) (a : A), 0 ≤ RCLike.re (softInner (T x) x a) := Iff.rfl
+
 lemma IsSoftPositive.isSoftSelfAdjoint {T : SoftCLM 𝕜 U U A} (hT : IsSoftPositive T) :
     IsSoftSelfAdjoint T := hT.1
 
@@ -749,13 +811,16 @@ theorem isSoftPositive_iff_forall_isPositive (T : SoftCLM 𝕜 U U A) :
 
 lemma isSoftPositive_zero : IsSoftPositive (0 : SoftCLM 𝕜 U U A) :=
   ⟨isSoftSelfAdjoint_zero, fun _ _ ↦ by simp⟩
+
 lemma isSoftPositive_one : IsSoftPositive (1 : SoftCLM 𝕜 U U A) := by
   refine ⟨isSoftSelfAdjoint_one, fun x a ↦ ?_⟩
   rw [SoftCLM.one_apply, ← softNorm_sq_eq_re_softInner]; exact sq_nonneg _
+
 lemma IsSoftPositive.add {S T : SoftCLM 𝕜 U U A}
     (hS : IsSoftPositive S) (hT : IsSoftPositive T) : IsSoftPositive (S + T) := by
   rw [isSoftPositive_iff_forall_isPositive] at hS hT ⊢
   intro a; rw [SoftCLM.fiber_add]; exact (hS a).add (hT a)
+
 lemma isSoftPositive_softSmulId_ofReal {C : A → ℝ} (hC : ∀ a : A, 0 ≤ C a) :
     IsSoftPositive (SoftCLM.softSmulId (RCLike.ofReal ∘ C) : SoftCLM 𝕜 U U A) := by
   refine ⟨isSoftSelfAdjoint_softSmulId_ofReal C, fun x a ↦ ?_⟩
@@ -767,6 +832,7 @@ lemma isSoftPositive_softSmulId_ofReal {C : A → ℝ} (hC : ∀ a : A, 0 ≤ C 
 def SoftOpLe (S₁ S₂ : SoftCLM 𝕜 U U A) : Prop := IsSoftPositive (S₂ - S₁)
 
 lemma softOpLe_def (S₁ S₂ : SoftCLM 𝕜 U U A) : SoftOpLe S₁ S₂ ↔ IsSoftPositive (S₂ - S₁) := Iff.rfl
+
 @[simp, grind =] lemma softOpLe_iff (S₁ S₂ : SoftCLM 𝕜 U U A) :
     SoftOpLe S₁ S₂ ↔ IsSoftPositive (S₂ - S₁) := Iff.rfl
 
@@ -797,10 +863,12 @@ theorem softOpLe_iff_re_softInner_le {S₁ S₂ : SoftCLM 𝕜 U U A}
 /-- Reflexivity of the soft Loewner order. -/
 lemma softOpLe_refl (S : SoftCLM 𝕜 U U A) : SoftOpLe S S := by
   rw [softOpLe_iff, sub_self]; exact isSoftPositive_zero
+
 /-- Transitivity of the soft Loewner order. -/
 lemma softOpLe_trans {S₁ S₂ S₃ : SoftCLM 𝕜 U U A}
     (h₁₂ : SoftOpLe S₁ S₂) (h₂₃ : SoftOpLe S₂ S₃) : SoftOpLe S₁ S₃ := by
   rw [softOpLe_iff_forall_le] at h₁₂ h₂₃ ⊢; intro a; exact (h₁₂ a).trans (h₂₃ a)
+
 /-- Antisymmetry of the soft Loewner order. -/
 lemma softOpLe_antisymm {S₁ S₂ : SoftCLM 𝕜 U U A}
     (h₁₂ : SoftOpLe S₁ S₂) (h₂₁ : SoftOpLe S₂ S₁) : S₁ = S₂ := by
@@ -816,6 +884,7 @@ def SoftOpLt (S₁ S₂ : SoftCLM 𝕜 U U A) : Prop :=
 lemma softOpLt_def (S₁ S₂ : SoftCLM 𝕜 U U A) : SoftOpLt S₁ S₂ ↔ IsSoftSelfAdjoint (S₂ - S₁) ∧
     ∀ (x : A → U) (a : A),
       RCLike.re (softInner (S₁ x) x a) < RCLike.re (softInner (S₂ x) x a) := Iff.rfl
+
 @[grind =] lemma softOpLt_iff (S₁ S₂ : SoftCLM 𝕜 U U A) :
     SoftOpLt S₁ S₂ ↔ IsSoftSelfAdjoint (S₂ - S₁) ∧ ∀ (x : A → U) (a : A),
       RCLike.re (softInner (S₁ x) x a) < RCLike.re (softInner (S₂ x) x a) := Iff.rfl
@@ -834,6 +903,7 @@ def SoftOpLtNeZero (S₁ S₂ : SoftCLM 𝕜 U U A) : Prop :=
 lemma softOpLtNeZero_def (S₁ S₂ : SoftCLM 𝕜 U U A) :
     SoftOpLtNeZero S₁ S₂ ↔ IsSoftSelfAdjoint (S₂ - S₁) ∧ ∀ x : A → U, (∀ a : A, x a ≠ 0) →
       ∀ a : A, RCLike.re (softInner (S₁ x) x a) < RCLike.re (softInner (S₂ x) x a) := Iff.rfl
+
 @[grind =] lemma softOpLtNeZero_iff (S₁ S₂ : SoftCLM 𝕜 U U A) :
     SoftOpLtNeZero S₁ S₂ ↔ IsSoftSelfAdjoint (S₂ - S₁) ∧ ∀ x : A → U, (∀ a : A, x a ≠ 0) →
       ∀ a : A, RCLike.re (softInner (S₁ x) x a) < RCLike.re (softInner (S₂ x) x a) := Iff.rfl
@@ -1155,6 +1225,7 @@ lemma weightedDiagOp_le_of_le {w : Fin 2 → Fin 2 → ℝ} {D : Fin 2 → ℝ}
 def weightedTestEig (a : Fin 2) : Fin 2 → ℝ := if a = 0 then ![2, 5] else ![3, 4]
 
 @[simp] lemma weightedTestEig_zero : weightedTestEig 0 = ![2, 5] := by simp [weightedTestEig]
+
 @[simp] lemma weightedTestEig_one : weightedTestEig 1 = ![3, 4] := by simp [weightedTestEig]
 
 /-- Self-adjoint, positive, invertible operator on `WeightedSoftHilbert` with distinct fiber

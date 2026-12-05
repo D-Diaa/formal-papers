@@ -86,13 +86,16 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 having full topological support `Set.univ`. -/
 @[expose] def fullSupportInvariantProbMeasures (T : X → X) : Set (ProbabilityMeasure X) :=
   {μ ∈ invariantProbMeasures T | (μ : Measure X).support = Set.univ}
+
 lemma fullSupportInvariantProbMeasures_def (T : X → X) :
     fullSupportInvariantProbMeasures T =
       {μ ∈ invariantProbMeasures T | (μ : Measure X).support = Set.univ} := rfl
+
 @[simp, grind =]
 lemma mem_fullSupportInvariantProbMeasures_iff {T : X → X} {μ : ProbabilityMeasure X} :
     μ ∈ fullSupportInvariantProbMeasures T ↔
       μ ∈ invariantProbMeasures T ∧ (μ : Measure X).support = Set.univ := Iff.rfl
+
 /-- Every full-support `T`-invariant probability measure belongs to `invariantProbMeasures T`. -/
 lemma fullSupportInvariantProbMeasures_subset_invariantProbMeasures (T : X → X) :
     fullSupportInvariantProbMeasures T ⊆ invariantProbMeasures T := fun _ hμ ↦ hμ.1

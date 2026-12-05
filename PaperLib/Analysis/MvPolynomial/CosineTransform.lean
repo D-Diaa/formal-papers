@@ -67,7 +67,9 @@ open scoped ENNReal RealInnerProductSpace Topology Gradient
 namespace MvPolynomial
 
 private abbrev 𝔼 (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev 𝕊 (n : ℕ) := Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1
+
 private abbrev σₛ (n : ℕ) :=
   MeasureTheory.Measure.toSphere (volume : Measure (EuclideanSpace ℝ (Fin n)))
 

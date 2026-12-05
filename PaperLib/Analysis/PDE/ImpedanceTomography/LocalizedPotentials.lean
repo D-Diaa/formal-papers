@@ -72,10 +72,12 @@ private lemma cumulClosure_succ_eq {m : ℕ} (P : Fin (m + 1) → Opens (WithLp 
   · rintro (⟨j, hj, hxj⟩ | hxk)
     · exact ⟨j, Nat.le_succ_of_le hj, hxj⟩
     · exact ⟨⟨n + 1, Nat.succ_lt_succ hn⟩, le_rfl, hxk⟩
+
 private lemma cumulClosure_subset_closure_cumulInterior {m : ℕ}
     (P : Fin (m + 1) → Opens (WithLp 2 (ℝ × E))) (k : Fin (m + 1)) :
     cumulClosure P k ⊆ closure (SetLike.coe (cumulInterior P k)) := by
   rw [cumulClosure_def]; exact iUnion₂_subset fun _ hj ↦ closure_mono (cell_le_cumulInterior P hj)
+
 private lemma disjoint_cumulInterior_cell_of_lt {m : ℕ}
     {P : Fin (m + 1) → Opens (WithLp 2 (ℝ × E))}
     (hP_disj : Pairwise (Disjoint on fun j : Fin (m + 1) ↦ (SetLike.coe (P j))))

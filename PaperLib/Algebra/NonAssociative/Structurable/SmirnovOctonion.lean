@@ -59,28 +59,37 @@ variable {R : Type*}
 
 /-- Zero symmetric $7 \times 7$ matrix. -/
 instance [Zero R] : Zero (SmirnovSym R) := ⟨⟨fun _ _ ↦ 0, fun _ _ ↦ rfl⟩⟩
+
 /-- Default element `0` of `SmirnovSym R`. -/
 instance [Zero R] : Inhabited (SmirnovSym R) := ⟨0⟩
+
 /-- Entrywise addition on `SmirnovSym R`. -/
 instance [Add R] : Add (SmirnovSym R) :=
   ⟨fun M N ↦ ⟨fun i j ↦ M.val i j + N.val i j, fun i j ↦ by rw [M.symm, N.symm]⟩⟩
+
 /-- Entrywise negation on `SmirnovSym R`. -/
 instance [Neg R] : Neg (SmirnovSym R) :=
   ⟨fun M ↦ ⟨fun i j ↦ -M.val i j, fun i j ↦ by rw [M.symm]⟩⟩
+
 /-- Entrywise subtraction on `SmirnovSym R`. -/
 instance [Sub R] : Sub (SmirnovSym R) :=
   ⟨fun M N ↦ ⟨fun i j ↦ M.val i j - N.val i j, fun i j ↦ by rw [M.symm, N.symm]⟩⟩
+
 /-- Entrywise scalar multiplication on `SmirnovSym R`. -/
 instance {S : Type*} [SMul S R] : SMul S (SmirnovSym R) :=
   ⟨fun s M ↦ ⟨fun i j ↦ s • M.val i j, fun i j ↦ by rw [M.symm]⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero R] (i j : Fin 7) : (0 : SmirnovSym R).val i j = 0 := rfl
+
 @[simp, grind =] theorem add_val [Add R] (M N : SmirnovSym R) (i j : Fin 7) :
     (M + N).val i j = M.val i j + N.val i j := rfl
+
 @[simp, grind =] theorem neg_val [Neg R] (M : SmirnovSym R) (i j : Fin 7) :
     (-M).val i j = -M.val i j := rfl
+
 @[simp, grind =] theorem sub_val [Sub R] (M N : SmirnovSym R) (i j : Fin 7) :
     (M - N).val i j = M.val i j - N.val i j := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S R] (s : S) (M : SmirnovSym R)
     (i j : Fin 7) : (s • M).val i j = s • M.val i j := rfl
 
@@ -206,27 +215,41 @@ variable {R : Type*}
 
 /-- Zero element of `SmirnovAlgebra R`. -/
 instance [Zero R] : Zero (SmirnovAlgebra R) := ⟨⟨0, 0⟩⟩
+
 /-- Default element `0` of `SmirnovAlgebra R`. -/
 instance [Zero R] : Inhabited (SmirnovAlgebra R) := ⟨0⟩
+
 /-- Componentwise addition on `SmirnovAlgebra R`. -/
 instance [Add R] : Add (SmirnovAlgebra R) := ⟨fun x y ↦ ⟨x.h + y.h, x.s + y.s⟩⟩
+
 /-- Componentwise negation on `SmirnovAlgebra R`. -/
 instance [Neg R] : Neg (SmirnovAlgebra R) := ⟨fun x ↦ ⟨-x.h, -x.s⟩⟩
+
 /-- Componentwise subtraction on `SmirnovAlgebra R`. -/
 instance [Sub R] : Sub (SmirnovAlgebra R) := ⟨fun x y ↦ ⟨x.h - y.h, x.s - y.s⟩⟩
+
 /-- Componentwise scalar multiplication on `SmirnovAlgebra R`. -/
 instance {S : Type*} [SMul S R] : SMul S (SmirnovAlgebra R) := ⟨fun c x ↦ ⟨c • x.h, c • x.s⟩⟩
 
 @[simp, grind =] theorem zero_h [Zero R] : (0 : SmirnovAlgebra R).h = 0 := rfl
+
 @[simp, grind =] theorem zero_s [Zero R] : (0 : SmirnovAlgebra R).s = 0 := rfl
+
 @[simp, grind =] theorem add_h [Add R] (x y : SmirnovAlgebra R) : (x + y).h = x.h + y.h := rfl
+
 @[simp, grind =] theorem add_s [Add R] (x y : SmirnovAlgebra R) : (x + y).s = x.s + y.s := rfl
+
 @[simp, grind =] theorem neg_h [Neg R] (x : SmirnovAlgebra R) : (-x).h = -x.h := rfl
+
 @[simp, grind =] theorem neg_s [Neg R] (x : SmirnovAlgebra R) : (-x).s = -x.s := rfl
+
 @[simp, grind =] theorem sub_h [Sub R] (x y : SmirnovAlgebra R) : (x - y).h = x.h - y.h := rfl
+
 @[simp, grind =] theorem sub_s [Sub R] (x y : SmirnovAlgebra R) : (x - y).s = x.s - y.s := rfl
+
 @[simp, grind =] theorem smul_h {S : Type*} [SMul S R] (c : S) (x : SmirnovAlgebra R) :
     (c • x).h = c • x.h := rfl
+
 @[simp, grind =] theorem smul_s {S : Type*} [SMul S R] (c : S) (x : SmirnovAlgebra R) :
     (c • x).s = c • x.s := rfl
 
@@ -279,6 +302,7 @@ def ofH {R : Type*} [Semiring R] : SmirnovSym R →ₗ[R] SmirnovAlgebra R where
   map_smul' _ _ := by ext <;> simp
 
 @[simp, grind =] theorem ofH_h [Semiring R] (h : SmirnovSym R) : (ofH h).h = h := rfl
+
 @[simp, grind =] theorem ofH_s [Semiring R] (h : SmirnovSym R) : (ofH h).s = 0 := rfl
 
 /-- Canonical `R`-linear embedding $s \mapsto (0, s)$ of $S = \mathrm{ImagOct}\,R$ into
@@ -289,6 +313,7 @@ def ofS {R : Type*} [Semiring R] : ImagOct R →ₗ[R] SmirnovAlgebra R where
   map_smul' _ _ := by ext <;> simp
 
 @[simp, grind =] theorem ofS_h [Semiring R] (s : ImagOct R) : (ofS s).h = 0 := rfl
+
 @[simp, grind =] theorem ofS_s [Semiring R] (s : ImagOct R) : (ofS s).s = s := rfl
 
 /-- Decomposition `ofH x.h + ofS x.s = x` in `SmirnovAlgebra R`. -/
@@ -423,6 +448,7 @@ theorem bracketHH_swap (M N : SmirnovSym R) : bracketHH M N = -bracketHH N M := 
 
 private lemma odotHH_zero_left (N : SmirnovSym R) : odotHH (0 : SmirnovSym R) N = 0 := by
   ext p q; simp
+
 private lemma odotHH_add_left (M₁ M₂ N : SmirnovSym R) :
     odotHH (M₁ + M₂) N = odotHH M₁ N + odotHH M₂ N := by
   ext p q; simp only [odotHH_apply, SmirnovSym.add_val]
@@ -434,6 +460,7 @@ private lemma odotHH_add_left (M₁ M₂ N : SmirnovSym R) :
         M₂.val i j * N.val k l * (octStruct i k p : R) * (octStruct j l q : R)) := by
     simp_rw [add_mul, Finset.sum_add_distrib]
   rw [h1, Finset.sum_add_distrib]; ring
+
 private lemma odotHH_smul_left (c : R) (M N : SmirnovSym R) :
     odotHH (c • M) N = c • odotHH M N := by
   ext p q; simp only [odotHH_apply, SmirnovSym.smul_val, smul_eq_mul]
@@ -445,21 +472,26 @@ private lemma odotHH_smul_left (c : R) (M N : SmirnovSym R) :
   rw [h1, ← Finset.mul_sum]; ring
 
 private lemma odotSH_zero_left (M : SmirnovSym R) : odotSH (0 : ImagOct R) M = 0 := by ext r; simp
+
 private lemma odotSH_zero_right (s : ImagOct R) : odotSH s (0 : SmirnovSym R) = 0 := by ext r; simp
+
 private lemma odotSH_add_left (s₁ s₂ : ImagOct R) (M : SmirnovSym R) :
     odotSH (s₁ + s₂) M = odotSH s₁ M + odotSH s₂ M := by
   ext r; simp only [odotSH_apply, ImagOct.add_toFun, mul_add, Finset.sum_add_distrib]; ring
+
 private lemma odotSH_add_right (s : ImagOct R) (M₁ M₂ : SmirnovSym R) :
     odotSH s (M₁ + M₂) = odotSH s M₁ + odotSH s M₂ := by
   ext r
   simp only [odotSH_apply, SmirnovSym.add_val, ImagOct.add_toFun, add_mul, Finset.sum_add_distrib]
   ring
+
 private lemma odotSH_smul_left (c : R) (s : ImagOct R) (M : SmirnovSym R) :
     odotSH (c • s) M = c • odotSH s M := by
   ext r; simp only [odotSH_apply, ImagOct.smul_toFun, smul_eq_mul]
   rw [show (∑ i : Fin 7, M.val r i * (c * s.toFun i)) = c * ∑ i : Fin 7, M.val r i * s.toFun i from
     by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
   ring
+
 private lemma odotSH_smul_right (c : R) (s : ImagOct R) (M : SmirnovSym R) :
     odotSH s (c • M) = c • odotSH s M := by
   ext r; simp only [odotSH_apply, SmirnovSym.smul_val, ImagOct.smul_toFun, smul_eq_mul]
@@ -470,22 +502,27 @@ private lemma odotSH_smul_right (c : R) (s : ImagOct R) (M : SmirnovSym R) :
 
 private lemma bracketSH_zero_left (M : SmirnovSym R) : bracketSH (0 : ImagOct R) M = 0 := by
   ext p q; simp
+
 private lemma bracketSH_zero_right (s : ImagOct R) : bracketSH s (0 : SmirnovSym R) = 0 := by
   ext p q; simp
+
 private lemma bracketSH_add_left (s₁ s₂ : ImagOct R) (M : SmirnovSym R) :
     bracketSH (s₁ + s₂) M = bracketSH s₁ M + bracketSH s₂ M := by
   ext p q
   simp only [bracketSH_apply, ImagOct.add_toFun, SmirnovSym.add_val, mul_add,
     Finset.sum_add_distrib]
+
 private lemma bracketSH_add_right (s : ImagOct R) (M₁ M₂ : SmirnovSym R) :
     bracketSH s (M₁ + M₂) = bracketSH s M₁ + bracketSH s M₂ := by
   ext p q; simp only [bracketSH_apply, SmirnovSym.add_val, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bracketSH_smul_left (c : R) (s : ImagOct R) (M : SmirnovSym R) :
     bracketSH (c • s) M = c • bracketSH s M := by
   ext p q; simp only [bracketSH_apply, ImagOct.smul_toFun, SmirnovSym.smul_val, smul_eq_mul,
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bracketSH_smul_right (c : R) (s : ImagOct R) (M : SmirnovSym R) :
     bracketSH s (c • M) = c • bracketSH s M := by
   ext p q; simp only [bracketSH_apply, SmirnovSym.smul_val, smul_eq_mul, Finset.mul_sum]
@@ -493,26 +530,31 @@ private lemma bracketSH_smul_right (c : R) (s : ImagOct R) (M : SmirnovSym R) :
 
 private lemma bracketHH_zero_left (N : SmirnovSym R) : bracketHH (0 : SmirnovSym R) N = 0 := by
   ext r; simp
+
 private lemma bracketHH_zero_right (M : SmirnovSym R) : bracketHH M (0 : SmirnovSym R) = 0 := by
   ext r; simp
+
 private lemma bracketHH_add_left (M₁ M₂ N : SmirnovSym R) :
     bracketHH (M₁ + M₂) N = bracketHH M₁ N + bracketHH M₂ N := by
   ext r; simp only [bracketHH_apply, SmirnovSym.add_val, ImagOct.add_toFun,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bracketHH_add_right (M N₁ N₂ : SmirnovSym R) :
     bracketHH M (N₁ + N₂) = bracketHH M N₁ + bracketHH M N₂ := by
   ext r; simp only [bracketHH_apply, SmirnovSym.add_val, ImagOct.add_toFun,
     ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bracketHH_smul_left (c : R) (M N : SmirnovSym R) :
     bracketHH (c • M) N = c • bracketHH M N := by
   ext r; simp only [bracketHH_apply, SmirnovSym.smul_val, ImagOct.smul_toFun, smul_eq_mul,
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma bracketHH_smul_right (c : R) (M N : SmirnovSym R) :
     bracketHH M (c • N) = c • bracketHH M N := by
   ext r; simp only [bracketHH_apply, SmirnovSym.smul_val, ImagOct.smul_toFun, smul_eq_mul,
@@ -574,6 +616,7 @@ theorem bracket_def (x y : SmirnovAlgebra R) :
 
 @[simp, grind =] theorem bracket_h (x y : SmirnovAlgebra R) :
     (bracket x y).h = bracketSH x.s y.h - bracketSH y.s x.h := rfl
+
 @[simp, grind =] theorem bracket_s (x y : SmirnovAlgebra R) :
     (bracket x y).s = bracketHH x.h y.h + malcevBracket x.s y.s := rfl
 
@@ -587,29 +630,36 @@ theorem bracket_swap (x y : SmirnovAlgebra R) : bracket y x = -bracket x y := by
 
 @[simp] theorem bracket_zero_left (y : SmirnovAlgebra R) : bracket 0 y = 0 := by
   ext <;> simp [bracketSH_zero_left, bracketSH_zero_right, bracketHH_zero_left]
+
 @[simp] theorem bracket_zero_right (x : SmirnovAlgebra R) : bracket x 0 = 0 := by
   have h := bracket_swap (0 : SmirnovAlgebra R) x; rwa [bracket_zero_left, neg_zero] at h
+
 private lemma bracket_add_left (x₁ x₂ y : SmirnovAlgebra R) :
     bracket (x₁ + x₂) y = bracket x₁ y + bracket x₂ y := by
   ext <;> simp [bracketSH_add_left, bracketSH_add_right, bracketHH_add_left,
     malcevBracket_add_left] <;> abel
+
 private lemma bracket_add_right (x y₁ y₂ : SmirnovAlgebra R) :
     bracket x (y₁ + y₂) = bracket x y₁ + bracket x y₂ := by
   ext <;> simp [bracketSH_add_left, bracketSH_add_right, bracketHH_add_right,
     malcevBracket_add_right] <;> abel
+
 private lemma bracket_smul_left (c : R) (x y : SmirnovAlgebra R) :
     bracket (c • x) y = c • bracket x y := by
   ext
   · simp [bracketSH_smul_left, bracketSH_smul_right]; ring
   · simp [bracketHH_smul_left]
+
 private lemma bracket_smul_right (c : R) (x y : SmirnovAlgebra R) :
     bracket x (c • y) = c • bracket x y := by
   ext
   · simp [bracketSH_smul_left, bracketSH_smul_right]; ring
   · simp [bracketHH_smul_right]
+
 private lemma bracketSH_neg_left (s : ImagOct R) (M : SmirnovSym R) :
     bracketSH (-s) M = -bracketSH s M := by
   have h := bracketSH_smul_left (-1 : R) s M; rwa [neg_one_smul, neg_one_smul] at h
+
 private lemma odotSH_neg_left (s : ImagOct R) (M : SmirnovSym R) :
     odotSH (-s) M = -odotSH s M := by
   have h := odotSH_smul_left (-1 : R) s M; rwa [neg_one_smul, neg_one_smul] at h
@@ -649,6 +699,7 @@ private lemma odotHH_oneMatrix_quad (M : SmirnovSym R) (p q : Fin 7) :
 instance instStar : Star (SmirnovAlgebra R) := ⟨fun x ↦ ⟨x.h, -x.s⟩⟩
 
 @[simp, grind =] theorem star_h (x : SmirnovAlgebra R) : (star x).h = x.h := rfl
+
 @[simp, grind =] theorem star_s (x : SmirnovAlgebra R) : (star x).s = -x.s := rfl
 
 /-- The involution `star` on `SmirnovAlgebra R` is `R`-linear. -/
@@ -671,6 +722,7 @@ theorem odot_def (x y : SmirnovAlgebra R) :
 
 @[simp, grind =] theorem odot_h (x y : SmirnovAlgebra R) :
     (odot x y).h = odotHH x.h y.h + symTensor x.s y.s := rfl
+
 @[simp, grind =] theorem odot_s (x y : SmirnovAlgebra R) :
     (odot x y).s = odotSH x.s y.h + odotSH y.s x.h := rfl
 
@@ -692,17 +744,21 @@ theorem odot_comm (x y : SmirnovAlgebra R) : odot x y = odot y x := by
 
 @[simp] theorem odot_zero_left (y : SmirnovAlgebra R) : odot 0 y = 0 := by
   ext <;> simp [odotHH_zero_left, odotSH_zero_left, odotSH_zero_right]
+
 @[simp] theorem odot_zero_right (x : SmirnovAlgebra R) : odot x 0 = 0 := by
   rw [odot_comm, odot_zero_left]
 
 private lemma odot_add_left (x₁ x₂ y : SmirnovAlgebra R) :
     odot (x₁ + x₂) y = odot x₁ y + odot x₂ y := by
   ext <;> simp [odotHH_add_left, symTensor_add_left, odotSH_add_left, odotSH_add_right] <;> abel
+
 private lemma odot_add_right (x y₁ y₂ : SmirnovAlgebra R) :
     odot x (y₁ + y₂) = odot x y₁ + odot x y₂ := by
   rw [odot_comm, odot_add_left, odot_comm y₁ x, odot_comm y₂ x]
+
 private lemma odot_smul_left (c : R) (x y : SmirnovAlgebra R) : odot (c • x) y = c • odot x y := by
   ext <;> simp [odotHH_smul_left, odotSH_smul_left, odotSH_smul_right]
+
 private lemma odot_smul_right (c : R) (x y : SmirnovAlgebra R) : odot x (c • y) = c • odot x y := by
   rw [odot_comm, odot_smul_left, odot_comm]
 
@@ -715,6 +771,7 @@ theorem mul_def (x y : SmirnovAlgebra R) : x * y = odot x y + ⅟(2 : R) • bra
 
 @[simp, grind =] theorem mul_h (x y : SmirnovAlgebra R) :
     (x * y).h = (odot x y).h + ⅟(2 : R) • (bracket x y).h := rfl
+
 @[simp, grind =] theorem mul_s (x y : SmirnovAlgebra R) :
     (x * y).s = (odot x y).s + ⅟(2 : R) • (bracket x y).s := rfl
 
@@ -741,6 +798,7 @@ def oneMatrix : SmirnovSym R where
 instance instOne : One (SmirnovAlgebra R) := ⟨⟨oneMatrix, 0⟩⟩
 
 @[simp, grind =] theorem one_h : (1 : SmirnovAlgebra R).h = oneMatrix := rfl
+
 @[simp, grind =] theorem one_s : (1 : SmirnovAlgebra R).s = 0 := rfl
 
 /-- Additive commutative group with one structure on `SmirnovAlgebra R`. -/

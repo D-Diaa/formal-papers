@@ -117,16 +117,20 @@ variable {V : Type*}
 
 theorem refl (φ : BDFormula V) : BDEquiv φ φ :=
   (bdEquiv_iff φ φ).mpr ⟨.hyp (Set.mem_singleton _), .hyp (Set.mem_singleton _)⟩
+
 theorem symm {φ ψ : BDFormula V} (h : BDEquiv φ ψ) : BDEquiv ψ φ :=
   (bdEquiv_iff ψ φ).mpr ⟨((bdEquiv_iff φ ψ).mp h).2, ((bdEquiv_iff φ ψ).mp h).1⟩
+
 theorem trans {φ ψ χ : BDFormula V} (h₁ : BDEquiv φ ψ) (h₂ : BDEquiv ψ χ) : BDEquiv φ χ := by
   have hp₁ := (bdEquiv_iff φ ψ).mp h₁; have hp₂ := (bdEquiv_iff ψ χ).mp h₂
   exact (bdEquiv_iff φ χ).mpr ⟨.cut (fun _ h ↦ Set.mem_singleton_iff.mp h ▸ hp₁.1) hp₂.1,
     .cut (fun _ h ↦ Set.mem_singleton_iff.mp h ▸ hp₂.2) hp₁.2⟩
+
 theorem and_congr {φ₁ φ₂ ψ₁ ψ₂ : BDFormula V} (h₁ : BDEquiv φ₁ φ₂) (h₂ : BDEquiv ψ₁ ψ₂) :
     BDEquiv (φ₁.and ψ₁) (φ₂.and ψ₂) := by
   have hp₁ := (bdEquiv_iff φ₁ φ₂).mp h₁; have hp₂ := (bdEquiv_iff ψ₁ ψ₂).mp h₂
   exact (bdEquiv_iff _ _).mpr ⟨BDDeriv.and_mono hp₁.1 hp₂.1, BDDeriv.and_mono hp₁.2 hp₂.2⟩
+
 theorem or_congr {φ₁ φ₂ ψ₁ ψ₂ : BDFormula V} (h₁ : BDEquiv φ₁ φ₂) (h₂ : BDEquiv ψ₁ ψ₂) :
     BDEquiv (φ₁.or ψ₁) (φ₂.or ψ₂) := by
   have hp₁ := (bdEquiv_iff φ₁ φ₂).mp h₁; have hp₂ := (bdEquiv_iff ψ₁ ψ₂).mp h₂
@@ -196,18 +200,22 @@ variable {V : Type*}
 
 theorem refl (φ : BDStarFormula V) : BDStarEquiv φ φ :=
   (bdStarEquiv_iff φ φ).mpr ⟨.hyp (Set.mem_singleton _), .hyp (Set.mem_singleton _)⟩
+
 theorem symm {φ ψ : BDStarFormula V} (h : BDStarEquiv φ ψ) : BDStarEquiv ψ φ :=
   (bdStarEquiv_iff ψ φ).mpr ⟨((bdStarEquiv_iff φ ψ).mp h).2, ((bdStarEquiv_iff φ ψ).mp h).1⟩
+
 theorem trans {φ ψ χ : BDStarFormula V} (h₁ : BDStarEquiv φ ψ) (h₂ : BDStarEquiv ψ χ) :
     BDStarEquiv φ χ := by
   have hp₁ := (bdStarEquiv_iff φ ψ).mp h₁; have hp₂ := (bdStarEquiv_iff ψ χ).mp h₂
   exact (bdStarEquiv_iff φ χ).mpr ⟨.cut (fun _ h ↦ Set.mem_singleton_iff.mp h ▸ hp₁.1) hp₂.1,
     .cut (fun _ h ↦ Set.mem_singleton_iff.mp h ▸ hp₂.2) hp₁.2⟩
+
 theorem and_congr {φ₁ φ₂ ψ₁ ψ₂ : BDStarFormula V} (h₁ : BDStarEquiv φ₁ φ₂)
     (h₂ : BDStarEquiv ψ₁ ψ₂) : BDStarEquiv (φ₁.and ψ₁) (φ₂.and ψ₂) := by
   have hp₁ := (bdStarEquiv_iff φ₁ φ₂).mp h₁; have hp₂ := (bdStarEquiv_iff ψ₁ ψ₂).mp h₂
   exact (bdStarEquiv_iff _ _).mpr
     ⟨BDStarDeriv.and_mono hp₁.1 hp₂.1, BDStarDeriv.and_mono hp₁.2 hp₂.2⟩
+
 theorem or_congr {φ₁ φ₂ ψ₁ ψ₂ : BDStarFormula V} (h₁ : BDStarEquiv φ₁ φ₂)
     (h₂ : BDStarEquiv ψ₁ ψ₂) : BDStarEquiv (φ₁.or ψ₁) (φ₂.or ψ₂) := by
   have hp₁ := (bdStarEquiv_iff φ₁ φ₂).mp h₁; have hp₂ := (bdStarEquiv_iff ψ₁ ψ₂).mp h₂
@@ -245,15 +253,22 @@ mutual
 end
 
 @[simp, grind =] lemma nnfPos_var (v : V) : nnfPos (var v) = var v := rfl
+
 @[simp, grind =] lemma nnfPos_neg (φ : BDFormula V) : nnfPos φ.neg = nnfNeg φ := rfl
+
 @[simp, grind =] lemma nnfPos_and (φ ψ : BDFormula V) :
     nnfPos (φ.and ψ) = (nnfPos φ).and (nnfPos ψ) := rfl
+
 @[simp, grind =] lemma nnfPos_or (φ ψ : BDFormula V) :
     nnfPos (φ.or ψ) = (nnfPos φ).or (nnfPos ψ) := rfl
+
 @[simp, grind =] lemma nnfNeg_var (v : V) : nnfNeg (var v) = (var v).neg := rfl
+
 @[simp, grind =] lemma nnfNeg_neg (φ : BDFormula V) : nnfNeg φ.neg = nnfPos φ := rfl
+
 @[simp, grind =] lemma nnfNeg_and (φ ψ : BDFormula V) :
     nnfNeg (φ.and ψ) = (nnfNeg φ).or (nnfNeg ψ) := rfl
+
 @[simp, grind =] lemma nnfNeg_or (φ ψ : BDFormula V) :
     nnfNeg (φ.or ψ) = (nnfNeg φ).and (nnfNeg ψ) := rfl
 
@@ -265,6 +280,7 @@ theorem isNNF_nnfPos_and_nnfNeg (φ : BDFormula V) : IsNNF (nnfPos φ) ∧ IsNNF
   | or _ _ ih₁ ih₂ => exact ⟨.or ih₁.1 ih₂.1, .and ih₁.2 ih₂.2⟩
 
 theorem isNNF_nnfPos (φ : BDFormula V) : IsNNF (nnfPos φ) := (isNNF_nnfPos_and_nnfNeg φ).1
+
 theorem isNNF_nnfNeg (φ : BDFormula V) : IsNNF (nnfNeg φ) := (isNNF_nnfPos_and_nnfNeg φ).2
 
 theorem lits_nnfPos_and_nnfNeg [DecidableEq V] (φ : BDFormula V) :
@@ -280,6 +296,7 @@ theorem lits_nnfPos_and_nnfNeg [DecidableEq V] (φ : BDFormula V) :
 
 @[simp] lemma lits_nnfPos [DecidableEq V] (φ : BDFormula V) : (nnfPos φ).lits = φ.lits :=
   (lits_nnfPos_and_nnfNeg φ).1
+
 @[simp] lemma lits_nnfNeg [DecidableEq V] (φ : BDFormula V) : (nnfNeg φ).lits = φ.neg.lits :=
   (lits_nnfPos_and_nnfNeg φ).2
 
@@ -301,6 +318,7 @@ theorem bdEquiv_nnfPos_and_nnfNeg (φ : BDFormula V) :
          BDDeriv.deMorgan_or_mpr (.hyp (Set.mem_singleton _))⟩) (BDEquiv.and_congr ih₁.2 ih₂.2)⟩
 
 theorem bdEquiv_nnfPos (φ : BDFormula V) : BDEquiv φ (nnfPos φ) := (bdEquiv_nnfPos_and_nnfNeg φ).1
+
 theorem bdEquiv_neg_nnfNeg (φ : BDFormula V) : BDEquiv φ.neg (nnfNeg φ) :=
   (bdEquiv_nnfPos_and_nnfNeg φ).2
 
@@ -335,19 +353,30 @@ mutual
 end
 
 @[simp, grind =] lemma nnfPos_var (v : V) : nnfPos (var v) = var v := rfl
+
 @[simp, grind =] lemma nnfPos_top : (nnfPos (top : BDStarFormula V)) = top := rfl
+
 @[simp, grind =] lemma nnfPos_bot : (nnfPos (bot : BDStarFormula V)) = bot := rfl
+
 @[simp, grind =] lemma nnfPos_neg (φ : BDStarFormula V) : nnfPos φ.neg = nnfNeg φ := rfl
+
 @[simp, grind =] lemma nnfPos_and (φ ψ : BDStarFormula V) :
     nnfPos (φ.and ψ) = (nnfPos φ).and (nnfPos ψ) := rfl
+
 @[simp, grind =] lemma nnfPos_or (φ ψ : BDStarFormula V) :
     nnfPos (φ.or ψ) = (nnfPos φ).or (nnfPos ψ) := rfl
+
 @[simp, grind =] lemma nnfNeg_var (v : V) : nnfNeg (var v) = (var v).neg := rfl
+
 @[simp, grind =] lemma nnfNeg_top : (nnfNeg (top : BDStarFormula V)) = bot := rfl
+
 @[simp, grind =] lemma nnfNeg_bot : (nnfNeg (bot : BDStarFormula V)) = top := rfl
+
 @[simp, grind =] lemma nnfNeg_neg (φ : BDStarFormula V) : nnfNeg φ.neg = nnfPos φ := rfl
+
 @[simp, grind =] lemma nnfNeg_and (φ ψ : BDStarFormula V) :
     nnfNeg (φ.and ψ) = (nnfNeg φ).or (nnfNeg ψ) := rfl
+
 @[simp, grind =] lemma nnfNeg_or (φ ψ : BDStarFormula V) :
     nnfNeg (φ.or ψ) = (nnfNeg φ).and (nnfNeg ψ) := rfl
 
@@ -361,6 +390,7 @@ theorem isNNF_nnfPos_and_nnfNeg (φ : BDStarFormula V) : IsNNF (nnfPos φ) ∧ I
   | or _ _ ih₁ ih₂ => exact ⟨.or ih₁.1 ih₂.1, .and ih₁.2 ih₂.2⟩
 
 theorem isNNF_nnfPos (φ : BDStarFormula V) : IsNNF (nnfPos φ) := (isNNF_nnfPos_and_nnfNeg φ).1
+
 theorem isNNF_nnfNeg (φ : BDStarFormula V) : IsNNF (nnfNeg φ) := (isNNF_nnfPos_and_nnfNeg φ).2
 
 theorem lits_nnfPos_and_nnfNeg [DecidableEq V] (φ : BDStarFormula V) :
@@ -380,6 +410,7 @@ theorem lits_nnfPos_and_nnfNeg [DecidableEq V] (φ : BDStarFormula V) :
 
 @[simp] lemma lits_nnfPos [DecidableEq V] (φ : BDStarFormula V) : (nnfPos φ).lits = φ.lits :=
   (lits_nnfPos_and_nnfNeg φ).1
+
 @[simp] lemma lits_nnfNeg [DecidableEq V] (φ : BDStarFormula V) : (nnfNeg φ).lits = φ.neg.lits :=
   (lits_nnfPos_and_nnfNeg φ).2
 
@@ -407,6 +438,7 @@ theorem bdStarEquiv_nnfPos_and_nnfNeg (φ : BDStarFormula V) :
 
 theorem bdStarEquiv_nnfPos (φ : BDStarFormula V) : BDStarEquiv φ (nnfPos φ) :=
   (bdStarEquiv_nnfPos_and_nnfNeg φ).1
+
 theorem bdStarEquiv_neg_nnfNeg (φ : BDStarFormula V) : BDStarEquiv φ.neg (nnfNeg φ) :=
   (bdStarEquiv_nnfPos_and_nnfNeg φ).2
 
@@ -431,11 +463,14 @@ def listBigOr : (L : List (BDFormula V)) → L ≠ [] → BDFormula V
 
 @[simp, grind =] lemma listBigAnd_singleton (x : BDFormula V) (h : [x] ≠ []) :
     listBigAnd [x] h = x := rfl
+
 @[simp, grind =] lemma listBigAnd_cons_cons (x y : BDFormula V) (xs : List (BDFormula V))
     (h : x :: y :: xs ≠ []) :
     listBigAnd (x :: y :: xs) h = x.and (listBigAnd (y :: xs) (List.cons_ne_nil y xs)) := rfl
+
 @[simp, grind =] lemma listBigOr_singleton (x : BDFormula V) (h : [x] ≠ []) :
     listBigOr [x] h = x := rfl
+
 @[simp, grind =] lemma listBigOr_cons_cons (x y : BDFormula V) (xs : List (BDFormula V))
     (h : x :: y :: xs ≠ []) :
     listBigOr (x :: y :: xs) h = x.or (listBigOr (y :: xs) (List.cons_ne_nil y xs)) := rfl
@@ -571,11 +606,16 @@ def listBigOr : List (BDStarFormula V) → BDStarFormula V
   | [] => .bot | [x] => x | x :: y :: xs => x.or (listBigOr (y :: xs))
 
 @[simp, grind =] lemma listBigAnd_nil : (listBigAnd ([] : List (BDStarFormula V))) = top := rfl
+
 @[simp, grind =] lemma listBigAnd_singleton (x : BDStarFormula V) : listBigAnd [x] = x := rfl
+
 @[simp, grind =] lemma listBigAnd_cons_cons (x y : BDStarFormula V) (xs : List (BDStarFormula V)) :
     listBigAnd (x :: y :: xs) = x.and (listBigAnd (y :: xs)) := rfl
+
 @[simp, grind =] lemma listBigOr_nil : (listBigOr ([] : List (BDStarFormula V))) = bot := rfl
+
 @[simp, grind =] lemma listBigOr_singleton (x : BDStarFormula V) : listBigOr [x] = x := rfl
+
 @[simp, grind =] lemma listBigOr_cons_cons (x y : BDStarFormula V) (xs : List (BDStarFormula V)) :
     listBigOr (x :: y :: xs) = x.or (listBigOr (y :: xs)) := rfl
 
@@ -728,7 +768,9 @@ def litList : BDFormula V → List (Lit V)
   | .and φ ψ => φ.litList ++ ψ.litList | _ => []
 
 @[simp, grind =] lemma litList_var (v : V) : (var v).litList = [.pos v] := rfl
+
 @[simp, grind =] lemma litList_neg_var (v : V) : (var v).neg.litList = [.neg v] := rfl
+
 @[simp, grind =] lemma litList_and (φ ψ : BDFormula V) :
     (φ.and ψ).litList = φ.litList ++ ψ.litList := rfl
 
@@ -741,8 +783,11 @@ def conjClauses : BDFormula V → List (BDFormula V)
 
 @[simp, grind =] lemma conjClauses_or (φ ψ : BDFormula V) :
     (φ.or ψ).conjClauses = φ.conjClauses ++ ψ.conjClauses := rfl
+
 @[simp, grind =] lemma conjClauses_var (v : V) : (var v).conjClauses = [var v] := rfl
+
 @[simp, grind =] lemma conjClauses_neg (φ : BDFormula V) : φ.neg.conjClauses = [φ.neg] := rfl
+
 @[simp, grind =] lemma conjClauses_and (φ ψ : BDFormula V) :
     (φ.and ψ).conjClauses = [φ.and ψ] := rfl
 
@@ -882,6 +927,7 @@ def canonicalBDModel (V : Type*) : BDModel V (Finset (Lit V)) :=
 
 @[simp, grind =] lemma posVal_canonicalBDModel (V : Type*) (v : V) :
     (canonicalBDModel V).posVal v = Set.ofPred (Lit.pos v ∈ ·) := rfl
+
 @[simp, grind =] lemma negVal_canonicalBDModel (V : Type*) (v : V) :
     (canonicalBDModel V).negVal v = Set.ofPred (Lit.neg v ∈ ·) := rfl
 

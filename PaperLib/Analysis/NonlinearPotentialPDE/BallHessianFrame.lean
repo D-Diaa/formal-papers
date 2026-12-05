@@ -18,19 +18,19 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Orthogonal Frames and Radial Derivative Identities on the Unit Ball
 
-This module completes the global $C^2(\overline{B_1})$ a priori estimate for classical solutions
-$v \in C^4(B_1) \cap C^2(\overline{B_1})$ of $S_k(D^2 v)^{1/k} = g > 0$ on `ball (0 : ℝ^{n+1}) 1`
-with smooth boundary data $v = \varphi$ on `sphere (0 : ℝ^{n+1}) 1`:
+This module establishes orthogonal-frame, Newton-tensor, radial-derivative PDE, and local
+tangent-frame lemmas supporting $C^2$ estimates for $k$-Hessian equations on the unit ball
+`ball (0 : ℝ^{n+1}) 1`:
 
-1. Orthogonal-frame invariants (`rotateToE0`, `newtonTensor_conj_orth`, `mem_kHessianCone_of_limit`,
-   spectral/Newton-tensor bounds, and symmetric bilinear polarization).
-2. Radial-derivative PDE identity `∑ a_{ab} ∂_{ab}(Dv(x)(x)) = 2 g(x) + Dg(x)(x)` and smooth
-   local tangent frames near `e₀`.
-3. Boundary pure normal $C^2$ bound (`ball_kHessian_bdry_normal_c2_bound`) via the
-   Ivochkina–CNS–Trudinger barrier at a boundary minimizer of $q \mapsto q^\top T_{k-1} q$.
-4. Global $C^2$ a priori bound (`exists_ball_kHessian_apriori_c2`) combining boundary $C^2$
-   reconstruction, interior pure directional upper bounds via concavity of $S_k^{1/k}$, lower bounds
-   via $S_1 > 0$, and polarization.
+1. Orthogonal-frame invariants (`rotateToE0`, `elemSymmMatrix_symMat_conjBilin`,
+   `conjBilin_mem_kHessianCone`, `elemSymmMatrix_subMat0_conj_orth`), boundary cone membership
+   (`mem_kHessianCone_closedBall_of_ball`), spectral and Newton-tensor bounds
+   (`abs_elemSymmMatrix_le_of_entry_le`, `newtonTensor_pred_posDef`,
+   `dotProduct_newtonTensor_pred_le`), and symmetric bilinear polarization
+   (`opNorm_le_of_symm_quad_le`).
+2. Radial-derivative PDE identity (`fderiv_fderiv_radDeriv`,
+   `sum_gradMat_kHessianRoot_fderiv_fderiv_radDeriv`) for `x ↦ Dv(x)(x)` and smooth local
+   tangent frames near `e₀` (`frameVec`, `exists_frameVec_bounds`, `norm_fderiv_bilin_eval_le`).
 -/
 
 public section

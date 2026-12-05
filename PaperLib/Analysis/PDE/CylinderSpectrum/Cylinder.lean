@@ -512,6 +512,7 @@ theorem exists_mem_openCylinder_cylinderBesselSinMode_ne_zero {R₁ L s : ℝ}
       cylinderBesselSinMode R₁ L s n k x ≠ 0 :=
   exists_mem_openCylinder_product_ne_zero hR₁ hL hn
     (Real.exists_mem_ball_unitDiskBesselSinMode_ne_zero hk hs)
+
 /-- $L^2$-orthogonality of cosine and sine cylindrical Bessel–sine modes on `openCylinder R₁ L`. -/
 theorem setIntegral_cylinderBesselCosMode_mul_sinMode (R₁ L s : ℝ) (n k : ℕ) :
     ∫ x in (openCylinder R₁ L : Set (EuclideanSpace ℝ (Fin 3))),

@@ -45,45 +45,59 @@ namespace InformationTheory
 section NodeRoles
 /-- Dedicated source node (index `0`) in a `d`-node relay network with `3 ≤ d`. -/
 def sourceNode (d : ℕ) (hd : 3 ≤ d := by omega) : Fin d := ⟨0, by omega⟩
+
 /-- Definitional unfolding of `sourceNode`. -/
 lemma sourceNode_def (d : ℕ) (hd : 3 ≤ d := by omega) :
     sourceNode d hd = ⟨0, by omega⟩ := by rfl
+
 /-- Underlying natural-number index of `sourceNode d hd`. -/
 @[simp] theorem sourceNode_val (d : ℕ) (hd : 3 ≤ d := by omega) :
     (sourceNode d hd).val = 0 := by rfl
+
 /-- Dedicated destination node (index `d - 1`) in a `d`-node relay network with `3 ≤ d`. -/
 def destNode (d : ℕ) (hd : 3 ≤ d := by omega) : Fin d := ⟨d - 1, by omega⟩
+
 /-- Definitional unfolding of `destNode`. -/
 lemma destNode_def (d : ℕ) (hd : 3 ≤ d := by omega) :
     destNode d hd = ⟨d - 1, by omega⟩ := by rfl
+
 /-- Underlying natural-number index of `destNode d hd`. -/
 @[simp] theorem destNode_val (d : ℕ) (hd : 3 ≤ d := by omega) :
     (destNode d hd).val = d - 1 := by rfl
+
 /-- Finite set of intermediate relay nodes `{i : Fin d | 0 < i.val ∧ i.val < d - 1}`. -/
 def relayNodes (d : ℕ) : Finset (Fin d) :=
   Finset.univ.filter fun i : Fin d ↦ 0 < i.val ∧ i.val < d - 1
+
 /-- Definitional unfolding of `relayNodes`. -/
 lemma relayNodes_def (d : ℕ) :
     relayNodes d = Finset.univ.filter fun i : Fin d ↦ 0 < i.val ∧ i.val < d - 1 := by rfl
+
 /-- Membership characterization for `relayNodes d`. -/
 @[simp, grind =] theorem mem_relayNodes_iff {d : ℕ} {i : Fin d} :
     i ∈ relayNodes d ↔ 0 < i.val ∧ i.val < d - 1 := by simp [relayNodes_def]
+
 /-- The source node does not belong to `relayNodes d`. -/
 theorem sourceNode_notMem_relayNodes (d : ℕ) (hd : 3 ≤ d := by omega) :
     sourceNode d hd ∉ relayNodes d := by simp
+
 /-- The destination node does not belong to `relayNodes d`. -/
 theorem destNode_notMem_relayNodes (d : ℕ) (hd : 3 ≤ d := by omega) :
     destNode d hd ∉ relayNodes d := by simp
+
 /-- Source and destination nodes are distinct whenever `3 ≤ d`. -/
 theorem sourceNode_ne_destNode (d : ℕ) (hd : 3 ≤ d := by omega) :
     sourceNode d hd ≠ destNode d hd := by rw [ne_eq, Fin.ext_iff]; simp; omega
+
 /-- Every node in `Fin d` (`3 ≤ d`) is the source node, a relay node, or the destination node. -/
 theorem eq_source_or_mem_relayNodes_or_eq_dest {d : ℕ} (hd : 3 ≤ d) (i : Fin d) :
     i = sourceNode d hd ∨ i ∈ relayNodes d ∨ i = destNode d hd := by
   simp only [Fin.ext_iff, sourceNode_val, mem_relayNodes_iff, destNode_val]; omega
+
 /-- The relay node set `relayNodes d` is nonempty whenever `3 ≤ d`. -/
 theorem relayNodes_nonempty (d : ℕ) (hd : 3 ≤ d := by omega) : (relayNodes d).Nonempty :=
   ⟨⟨1, by omega⟩, by simp; omega⟩
+
 /-- The cardinality of `relayNodes d` is `d - 2` whenever `3 ≤ d`. -/
 theorem card_relayNodes (d : ℕ) (hd : 3 ≤ d := by omega) : (relayNodes d).card = d - 2 := by
   have heq : relayNodes d = (Finset.Ioo 0 (d - 1)).attach.image fun k ↦
@@ -120,6 +134,7 @@ def relayStepInput : ∀ i : Fin d, X i := fun i ↦
   else if hR : i ∈ relayNodes d then C.encRelay ⟨i, hR⟩ t (fun s ↦ yHist s i)
   else (show i = destNode d hd from
     ((eq_source_or_mem_relayNodes_or_eq_dest hd i).resolve_left h1).resolve_left hR) ▸ default
+
 /-- Definitional unfolding of `relayStepInput`. -/
 lemma relayStepInput_def : relayStepInput hd C m t yHist = fun i ↦
     if h1 : i = sourceNode d hd then h1 ▸ C.encSource m t
@@ -127,15 +142,18 @@ lemma relayStepInput_def : relayStepInput hd C m t yHist = fun i ↦
     else (show i = destNode d hd from
       ((eq_source_or_mem_relayNodes_or_eq_dest hd i).resolve_left h1).resolve_left hR) ▸
       default := by rfl
+
 /-- Evaluating `relayStepInput` at `sourceNode d hd` recovers `C.encSource m t`. -/
 @[simp] theorem relayStepInput_source :
     relayStepInput hd C m t yHist (sourceNode d hd) = C.encSource m t := by
   simp [relayStepInput_def]
+
 /-- Evaluating `relayStepInput` at a relay node `i ∈ relayNodes d` recovers `C.encRelay`. -/
 @[simp] theorem relayStepInput_relay {i : Fin d} (hi : i ∈ relayNodes d) :
     relayStepInput hd C m t yHist i = C.encRelay ⟨i, hi⟩ t (fun s ↦ yHist s i) := by
   have hne : i ≠ sourceNode d hd := fun h ↦ sourceNode_notMem_relayNodes d hd (h ▸ hi)
   simp [relayStepInput_def, hne, hi]
+
 /-- Evaluating `relayStepInput` at `destNode d hd` yields `default`. -/
 @[simp] theorem relayStepInput_dest :
     relayStepInput hd C m t yHist (destNode d hd) = default := Unique.eq_default _
@@ -178,8 +196,10 @@ private lemma relayTrajectoryPrefix_apply :
     simp only [relayTrajectoryPrefix]
     rw [bind_map_snoc_apply, relayTrajectoryPrefix_apply k (Nat.le_of_succ_le hk),
       Fin.prod_univ_castSucc]; rfl
+
 /-- Full `N`-step output trajectory `PMF` induced by message `m` under causal code `C` on `W`. -/
 def relayTrajectoryPMF : PMF (Fin N → ∀ i : Fin d, Y i) := relayTrajectoryPrefix hd W C m N le_rfl
+
 /-- Exact causal product factorization of `relayTrajectoryPMF` at output trajectory `y`. -/
 @[simp] theorem relayTrajectoryPMF_apply (y : Fin N → ∀ i : Fin d, Y i) :
     relayTrajectoryPMF hd W C m y = ∏ t : Fin N,
@@ -199,20 +219,24 @@ def relayCodeWordError (m : Fin M) : ℝ :=
   ∑ y : Fin N → ∀ i : Fin d, Y i,
     if C.decoder (fun t ↦ y t (destNode d hd)) ≠ m then
       (relayTrajectoryPMF hd W C m y).toReal else 0
+
 /-- Definitional unfolding of `relayCodeWordError`. -/
 lemma relayCodeWordError_def (m : Fin M) :
     relayCodeWordError hd W C m = ∑ y : Fin N → ∀ i : Fin d, Y i,
       if C.decoder (fun t ↦ y t (destNode d hd)) ≠ m then
         (relayTrajectoryPMF hd W C m y).toReal else 0 := by rfl
+
 /-- Every per-message relay block decoding error probability is nonnegative. -/
 theorem relayCodeWordError_nonneg (m : Fin M) : 0 ≤ relayCodeWordError hd W C m := by
   rw [relayCodeWordError_def]
   exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]
+
 /-- Every per-message relay block decoding error probability is at most `1`. -/
 theorem relayCodeWordError_le_one (m : Fin M) : relayCodeWordError hd W C m ≤ 1 := by
   rw [relayCodeWordError_def]
   refine (Finset.sum_le_sum fun y _ ↦ ?_).trans_eq (relayTrajectoryPMF hd W C m).sum_toReal_eq_one
   split_ifs <;> [exact le_rfl; exact ENNReal.toReal_nonneg]
+
 /-- Representation of `relayCodeWordError` via the destination-output marginal of
 `relayTrajectoryPMF`. -/
 theorem relayCodeWordError_eq_dest_map (m : Fin M) :
@@ -238,52 +262,64 @@ theorem relayCodeWordError_eq_dest_map (m : Fin M) :
   simp_rw [hmap, hpush]
   rw [Finset.sum_comm, relayCodeWordError_def]
   exact Finset.sum_congr rfl fun y _ ↦ by simp [π, p]
+
 /-- Uniform-message average block decoding error probability of causal relay block code `C`. -/
 def relayAvgBlockError : ℝ := (∑ m : Fin M, relayCodeWordError hd W C m) / (M : ℝ)
+
 /-- Definitional unfolding of `relayAvgBlockError`. -/
 lemma relayAvgBlockError_def :
     relayAvgBlockError hd W C = (∑ m : Fin M, relayCodeWordError hd W C m) / (M : ℝ) := by rfl
+
 /-- Average relay block decoding error probability is nonnegative. -/
 theorem relayAvgBlockError_nonneg : 0 ≤ relayAvgBlockError hd W C := by
   rw [relayAvgBlockError_def]
   exact div_nonneg (Finset.sum_nonneg fun m _ ↦ relayCodeWordError_nonneg hd W C m)
     (Nat.cast_nonneg M)
+
 /-- Average relay block decoding error probability is at most `1`. -/
 theorem relayAvgBlockError_le_one : relayAvgBlockError hd W C ≤ 1 := by
   rw [relayAvgBlockError_def]; rcases Nat.eq_zero_or_pos M with rfl | hM
   · simp
   · rw [div_le_one (Nat.cast_pos.mpr hM)]
     exact (Finset.sum_le_sum fun m _ ↦ relayCodeWordError_le_one hd W C m).trans_eq (by simp)
+
 /-- Worst-case maximum block decoding error probability of causal relay block code `C`. -/
 def relayMaxBlockError : ℝ := sSup (Set.range fun m : Fin M ↦ relayCodeWordError hd W C m)
+
 /-- Definitional unfolding of `relayMaxBlockError`. -/
 lemma relayMaxBlockError_def :
     relayMaxBlockError hd W C =
       sSup (Set.range fun m : Fin M ↦ relayCodeWordError hd W C m) := by rfl
+
 private lemma bddAbove_range_relayCodeWordError :
     BddAbove (Set.range fun m : Fin M ↦ relayCodeWordError hd W C m) :=
   ⟨1, by rintro _ ⟨m, rfl⟩; exact relayCodeWordError_le_one hd W C m⟩
+
 /-- Every per-message error is bounded above by `relayMaxBlockError hd W C`. -/
 theorem relayCodeWordError_le_relayMaxBlockError (m : Fin M) :
     relayCodeWordError hd W C m ≤ relayMaxBlockError hd W C := by
   rw [relayMaxBlockError_def]; exact le_csSup (bddAbove_range_relayCodeWordError hd W C) ⟨m, rfl⟩
+
 /-- Upper-bound characterization of `relayMaxBlockError` when `1 ≤ M`. -/
 theorem relayMaxBlockError_le_iff (hM : 1 ≤ M) {ε : ℝ} :
     relayMaxBlockError hd W C ≤ ε ↔ ∀ m : Fin M, relayCodeWordError hd W C m ≤ ε := by
   have _ : Nonempty (Fin M) := Fin.pos_iff_nonempty.mp hM
   rw [relayMaxBlockError_def, csSup_le_iff (bddAbove_range_relayCodeWordError hd W C)
     (Set.range_nonempty _), Set.forall_mem_range]
+
 /-- Maximum relay block decoding error probability is nonnegative. -/
 theorem relayMaxBlockError_nonneg : 0 ≤ relayMaxBlockError hd W C := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
   · simp [relayMaxBlockError_def]
   · exact (relayCodeWordError_nonneg hd W C ⟨0, hM⟩).trans
       (relayCodeWordError_le_relayMaxBlockError hd W C ⟨0, hM⟩)
+
 /-- Maximum relay block decoding error probability is at most `1`. -/
 theorem relayMaxBlockError_le_one : relayMaxBlockError hd W C ≤ 1 := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
   · simp [relayMaxBlockError_def]
   · exact (relayMaxBlockError_le_iff hd W C hM).mpr (relayCodeWordError_le_one hd W C)
+
 /-- When `1 ≤ M`, average relay block error does not exceed maximum relay block error. -/
 theorem relayAvgBlockError_le_relayMaxBlockError (hM : 1 ≤ M) :
     relayAvgBlockError hd W C ≤ relayMaxBlockError hd W C := by
@@ -300,16 +336,19 @@ def IsAchievableRelayAvgRate (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
     (∀ N, 1 ≤ N → 1 ≤ M N ∧ R ≤ Real.logb 2 (M N) / (N : ℝ)) ∧
       Tendsto (fun N ↦ relayAvgBlockError hd W (C N)) atTop (nhds 0)
+
 /-- Definitional unfolding of `IsAchievableRelayAvgRate`. -/
 lemma isAchievableRelayAvgRate_def (R : ℝ) : IsAchievableRelayAvgRate hd W R =
     (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
       (∀ N, 1 ≤ N → 1 ≤ M N ∧ R ≤ Real.logb 2 (M N) / (N : ℝ)) ∧
         Tendsto (fun N ↦ relayAvgBlockError hd W (C N)) atTop (nhds 0)) := by rfl
+
 /-- Achievability of communication rate `R ≥ 0` under maximum block error over `W`. -/
 def IsAchievableRelayMaxRate (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
     (∀ N, 1 ≤ N → 1 ≤ M N ∧ R ≤ Real.logb 2 (M N) / (N : ℝ)) ∧
       Tendsto (fun N ↦ relayMaxBlockError hd W (C N)) atTop (nhds 0)
+
 /-- Definitional unfolding of `IsAchievableRelayMaxRate`. -/
 lemma isAchievableRelayMaxRate_def (R : ℝ) : IsAchievableRelayMaxRate hd W R =
     (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
@@ -326,12 +365,14 @@ variable {d : ℕ} {hd : 3 ≤ d} {X Y : Fin d → Type*} [∀ i, Fintype (Y i)]
       0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
         (∀ N, 1 ≤ N → 1 ≤ M N ∧ R ≤ Real.logb 2 (M N) / (N : ℝ)) ∧
           Tendsto (fun N ↦ relayAvgBlockError hd W (C N)) atTop (nhds 0) := by rfl
+
 /-- Equivalence characterization of `IsAchievableRelayMaxRate`. -/
 @[simp, grind =] theorem isAchievableRelayMaxRate_iff {R : ℝ} :
     IsAchievableRelayMaxRate hd W R ↔
       0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ N, RelayNetworkBlockCode hd X Y N (M N)),
         (∀ N, 1 ≤ N → 1 ≤ M N ∧ R ≤ Real.logb 2 (M N) / (N : ℝ)) ∧
           Tendsto (fun N ↦ relayMaxBlockError hd W (C N)) atTop (nhds 0) := by rfl
+
 /-- Every rate achievable under maximum block error is achievable under average block error. -/
 theorem IsAchievableRelayMaxRate.isAchievableRelayAvgRate {R : ℝ}
     (h : IsAchievableRelayMaxRate hd W R) : IsAchievableRelayAvgRate hd W R := by
@@ -340,11 +381,13 @@ theorem IsAchievableRelayMaxRate.isAchievableRelayAvgRate {R : ℝ}
   · exact Filter.Eventually.of_forall fun N ↦ relayAvgBlockError_nonneg hd W (C N)
   · filter_upwards [eventually_ge_atTop 1] with N hN
     exact relayAvgBlockError_le_relayMaxBlockError hd W (C N) (hM N hN).1
+
 /-- Downward monotonicity of `IsAchievableRelayAvgRate` on `[0, ∞)`. -/
 theorem IsAchievableRelayAvgRate.of_le {R R' : ℝ} (h : IsAchievableRelayAvgRate hd W R')
     (hR0 : 0 ≤ R) (hRR' : R ≤ R') : IsAchievableRelayAvgRate hd W R := by
   rw [isAchievableRelayAvgRate_iff] at h ⊢; obtain ⟨_, M, C, hM, herr⟩ := h
   exact ⟨hR0, M, C, fun N hN ↦ ⟨(hM N hN).1, hRR'.trans (hM N hN).2⟩, herr⟩
+
 /-- Downward monotonicity of `IsAchievableRelayMaxRate` on `[0, ∞)`. -/
 theorem IsAchievableRelayMaxRate.of_le {R R' : ℝ} (h : IsAchievableRelayMaxRate hd W R')
     (hR0 : 0 ≤ R) (hRR' : R ≤ R') : IsAchievableRelayMaxRate hd W R := by
@@ -369,6 +412,7 @@ theorem isAchievableRelayMaxRate_zero : IsAchievableRelayMaxRate hd W 0 := by
       rw [relayCodeWordError_def, Finset.sum_eq_zero fun y _ ↦ by simp [Subsingleton.elim _ m]])
     (relayMaxBlockError_nonneg hd W (C N))
   simp_rw [herr0]; exact tendsto_const_nhds
+
 /-- Zero rate `R = 0` is achievable under average error on nonempty source and relay alphabets. -/
 theorem isAchievableRelayAvgRate_zero : IsAchievableRelayAvgRate hd W 0 :=
   (isAchievableRelayMaxRate_zero hd W).isAchievableRelayAvgRate
@@ -515,6 +559,7 @@ def constRelayChannel : DiscreteChannel (X (sourceNode d hd)) (Y (destNode d hd)
     else (show i = destNode d hd from
       ((eq_source_or_mem_relayNodes_or_eq_dest hd i).resolve_left h1).resolve_left hR) ▸
       default)).map (fun y ↦ y (destNode d hd))
+
 /-- Definitional unfolding of `constRelayChannel`. -/
 lemma constRelayChannel_def : constRelayChannel hd xRelay W = fun x₀ ↦ (W (fun i ↦
     if h1 : i = sourceNode d hd then h1 ▸ x₀
@@ -522,6 +567,7 @@ lemma constRelayChannel_def : constRelayChannel hd xRelay W = fun x₀ ↦ (W (f
     else (show i = destNode d hd from
       ((eq_source_or_mem_relayNodes_or_eq_dest hd i).resolve_left h1).resolve_left hR) ▸
       default)).map (fun y ↦ y (destNode d hd)) := by rfl
+
 /-- Evaluating `constRelayChannel hd xRelay W` at source symbol `x₀`. -/
 @[simp] theorem constRelayChannel_apply (x₀ : X (sourceNode d hd)) :
     constRelayChannel hd xRelay W x₀ = (W (fun i ↦

@@ -48,9 +48,11 @@ private def claspHalfEquiv (n : ℕ) : (Fin (4 * n) ⊕ Fin 4) ⊕ Fin 4 ≃ Fin
 @[simp] private theorem claspHalfEquiv_inl_inl (x : Fin (4 * n)) :
     claspHalfEquiv n (.inl (.inl x)) =
       halfEdgeSuccEquiv (n + 1) (.inl (halfEdgeSuccEquiv n (.inl x))) := rfl
+
 @[simp] private theorem claspHalfEquiv_inl_inr (s : Fin 4) :
     claspHalfEquiv n (.inl (.inr s)) =
       halfEdgeSuccEquiv (n + 1) (.inl (halfEdgeSuccEquiv n (.inr s))) := rfl
+
 @[simp] private theorem claspHalfEquiv_inr (s : Fin 4) :
     claspHalfEquiv n (.inr s) = halfEdgeSuccEquiv (n + 1) (.inr s) := rfl
 
@@ -378,15 +380,18 @@ noncomputable def insertClaspSameFaceEquiv :
 
 @[simp] theorem insertClaspSameFaceEquiv_none :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface none = D.insertClaspBigon p q b hqp hqe := (rfl)
+
 @[simp] theorem insertClaspSameFaceEquiv_some_none :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some none) =
       (D.insertClasp p q b hqp hqe).face
         (halfEdgeSuccEquiv (n + 1) (.inl (halfEdgeSuccEquiv n (.inl (D.edgePair.val p))))) := (rfl)
+
 @[simp] theorem insertClaspSameFaceEquiv_some_some_self :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some (some (D.face q))) =
       (D.insertClasp p q b hqp hqe).face
         (halfEdgeSuccEquiv (n + 1) (.inl (halfEdgeSuccEquiv n (.inl q)))) := by
   simp [insertClaspSameFaceEquiv, insertClaspSameFaceMap, SameCycle.refl]
+
 @[simp] theorem insertClaspSameFaceEquiv_some_some_of_ne {x : Fin (4 * n)}
     (hx : D.face x ≠ D.face q) :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some (some (D.face x))) =
@@ -488,6 +493,7 @@ noncomputable def insertClaspMergeFaceEquiv : D.Face ≃ (D.insertClasp p q b hq
     D.insertClaspMergeFaceEquiv p q b hqp hqe hface (D.face (D.edgePair.val p)) =
       D.insertClaspBigon p q b hqp hqe := by
   change faceLift D _ _ (D.face (D.edgePair.val p)) = _; rw [faceLift_face]; simp [SameCycle.refl]
+
 @[simp] theorem insertClaspMergeFaceEquiv_face_of_ne {x : Fin (4 * n)}
     (hx : D.face x ≠ D.face (D.edgePair.val p)) :
     D.insertClaspMergeFaceEquiv p q b hqp hqe hface (D.face x) =
@@ -667,10 +673,12 @@ noncomputable def insertCircleClaspFaceEquiv :
     D.insertCircleClaspFaceEquiv p b none =
       (D.insertCircleClasp p b).face ((D.insertCircleClasp p b).crossing (Fin.last n).castSucc 2) :=
   (rfl)
+
 @[simp] theorem insertCircleClaspFaceEquiv_some_none :
     D.insertCircleClaspFaceEquiv p b (some none) =
       (D.insertCircleClasp p b).face ((D.insertCircleClasp p b).crossing (Fin.last n).castSucc 1) :=
   (rfl)
+
 @[simp] theorem insertCircleClaspFaceEquiv_some_some_face (x : Fin (4 * n)) :
     D.insertCircleClaspFaceEquiv p b (some (some (D.face x))) =
       (D.insertCircleClasp p b).face
@@ -716,16 +724,19 @@ noncomputable def insertClaspSameFaceEquiv :
         ((D.insertClasp p q b hqp hqe).crossing (Fin.last n).castSucc 2) := by
   simp only [insertClaspSameFaceEquiv, Equiv.trans_apply, PDCode.insertClaspSameFaceEquiv_none,
     PDCode.insertClaspBigon, PDCode.faceCast_face, toPDCode_insertClasp]
+
 @[simp] theorem insertClaspSameFaceEquiv_some_none :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some none) =
       (D.insertClasp p q b hqp hqe).toPDCode.face (PDCode.halfEdgeSuccEquiv (n + 1)
         (.inl (PDCode.halfEdgeSuccEquiv n (.inl (D.edgePair.val p))))) := by
   simp [insertClaspSameFaceEquiv]
+
 @[simp] theorem insertClaspSameFaceEquiv_some_some_self :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some (some (D.toPDCode.face q))) =
       (D.insertClasp p q b hqp hqe).toPDCode.face
         (PDCode.halfEdgeSuccEquiv (n + 1) (.inl (PDCode.halfEdgeSuccEquiv n (.inl q)))) := by
   simp [insertClaspSameFaceEquiv]
+
 @[simp] theorem insertClaspSameFaceEquiv_some_some_of_ne {x : Fin (4 * n)}
     (hx : D.toPDCode.face x ≠ D.toPDCode.face q) :
     D.insertClaspSameFaceEquiv p q b hqp hqe hface (some (some (D.toPDCode.face x))) =
@@ -778,6 +789,7 @@ noncomputable def insertClaspMergeFaceEquiv :
   simp only [insertClaspMergeFaceEquiv, Equiv.trans_apply,
     PDCode.insertClaspMergeFaceEquiv_edgePair, PDCode.insertClaspBigon, PDCode.faceCast_face,
     toPDCode_insertClasp]
+
 @[simp] theorem insertClaspMergeFaceEquiv_face_of_ne {x : Fin (4 * n)}
     (hx : D.toPDCode.face x ≠ D.toPDCode.face (D.edgePair.val p)) :
     D.insertClaspMergeFaceEquiv p q b hqp hqe hface (D.toPDCode.face x) =

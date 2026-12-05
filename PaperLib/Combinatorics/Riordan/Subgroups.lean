@@ -453,6 +453,7 @@ theorem appellPart_def (D : RiordanArray R) :
     D.appellPart = appellOf D.g D.isUnit_constantCoeff_g := rfl
 
 @[simp, grind =] theorem appellPart_g (D : RiordanArray R) : D.appellPart.g = D.g := rfl
+
 @[simp, grind =] theorem appellPart_f (D : RiordanArray R) : D.appellPart.f = PowerSeries.X := rfl
 
 /-- `D.appellPart` belongs to `appellSubgroup R`. -/
@@ -467,6 +468,7 @@ theorem lagrangePart_def (D : RiordanArray R) :
     D.lagrangePart = lagrangeOf D.f D.constantCoeff_f D.isUnit_coeff_one_f := rfl
 
 @[simp, grind =] theorem lagrangePart_g (D : RiordanArray R) : D.lagrangePart.g = 1 := rfl
+
 @[simp, grind =] theorem lagrangePart_f (D : RiordanArray R) : D.lagrangePart.f = D.f := rfl
 
 /-- `D.lagrangePart` belongs to `lagrangeSubgroup R`. -/

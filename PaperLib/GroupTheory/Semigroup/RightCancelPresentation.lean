@@ -41,7 +41,9 @@ variable (M : Type u) [Monoid M]
 
 /-- The least congruence on a monoid `M` whose quotient is right cancellative. -/
 def rightCancelCon : Con M := sInf {c : Con M | IsRightCancelMul c.Quotient}
+
 lemma rightCancelCon_def : rightCancelCon M = sInf {c : Con M | IsRightCancelMul c.Quotient} := rfl
+
 /-- Any congruence with a right-cancellative quotient lies above `rightCancelCon M`. -/
 theorem rightCancelCon_le_of_isRightCancelMul {c : Con M} (hc : IsRightCancelMul c.Quotient) :
     rightCancelCon M ≤ c := sInf_le hc
@@ -81,33 +83,43 @@ def RightCancelQuotient : Type u := (Monoid.rightCancelCon (PresentedMonoid rels
 namespace RightCancelQuotient
 lemma def_eq :
     RightCancelQuotient rels = (Monoid.rightCancelCon (PresentedMonoid rels)).Quotient := rfl
+
 instance instMonoid : Monoid (RightCancelQuotient rels) :=
   inferInstanceAs (Monoid (Monoid.rightCancelCon (PresentedMonoid rels)).Quotient)
+
 instance instInhabited : Inhabited (RightCancelQuotient rels) := ⟨1⟩
+
 instance instIsRightCancelMul : IsRightCancelMul (RightCancelQuotient rels) :=
   Monoid.isRightCancelMul_rightCancelCon (PresentedMonoid rels)
 
 /-- The canonical projection `PresentedMonoid rels →* RightCancelQuotient rels`. -/
 def toQuotient : PresentedMonoid rels →* RightCancelQuotient rels :=
   (Monoid.rightCancelCon (PresentedMonoid rels)).mk'
+
 lemma toQuotient_def :
     toQuotient rels = (Monoid.rightCancelCon (PresentedMonoid rels)).mk' := rfl
+
 /-- The canonical quotient homomorphism `FreeMonoid α →* RightCancelQuotient rels`. -/
 def mk : FreeMonoid α →* RightCancelQuotient rels :=
   (toQuotient rels).comp (PresentedMonoid.mk rels)
+
 lemma mk_def : mk rels = (toQuotient rels).comp (PresentedMonoid.mk rels) := rfl
+
 /-- The canonical generator map `α → RightCancelQuotient rels`. -/
 def of (a : α) : RightCancelQuotient rels := mk rels (FreeMonoid.of a)
+
 lemma of_def (a : α) : of rels a = mk rels (FreeMonoid.of a) := rfl
 
 /-- Surjectivity of `RightCancelQuotient.mk`. -/
 theorem surjective_mk : Function.Surjective (mk rels) :=
   Quotient.mk_surjective.comp Quotient.mk_surjective
+
 /-- Induction principle for `RightCancelQuotient rels`. -/
 @[elab_as_elim, induction_eliminator]
 theorem inductionOn {motive : RightCancelQuotient rels → Prop}
     (x : RightCancelQuotient rels) (h : ∀ w : FreeMonoid α, motive (mk rels w)) : motive x := by
   obtain ⟨w, rfl⟩ := surjective_mk rels x; exact h w
+
 /-- Defining relations hold in `RightCancelQuotient rels`. -/
 theorem mk_eq_mk_of_rel {u v : FreeMonoid α} (h : rels u v) : mk rels u = mk rels v :=
   congrArg (toQuotient rels) (PresentedMonoid.mk_eq_mk_of_rel h)
@@ -137,16 +149,20 @@ def lift {N : Type v} [Monoid N] [IsRightCancelMul N] {f : α → N}
     (hf : ∀ ⦃u v : FreeMonoid α⦄, rels u v → FreeMonoid.lift f u = FreeMonoid.lift f v) :
     RightCancelQuotient rels →* N :=
   (Monoid.rightCancelCon (PresentedMonoid rels)).lift (PresentedMonoid.lift f hf) (lift_con rels hf)
+
 lemma lift_def {N : Type v} [Monoid N] [IsRightCancelMul N] {f : α → N}
     (hf : ∀ ⦃u v : FreeMonoid α⦄, rels u v → FreeMonoid.lift f u = FreeMonoid.lift f v) :
     lift rels hf = (Monoid.rightCancelCon (PresentedMonoid rels)).lift
       (PresentedMonoid.lift f hf) (lift_con rels hf) := rfl
+
 @[simp, grind =] theorem lift_mk {N : Type v} [Monoid N] [IsRightCancelMul N] {f : α → N}
     (hf : ∀ ⦃u v : FreeMonoid α⦄, rels u v → FreeMonoid.lift f u = FreeMonoid.lift f v)
     (w : FreeMonoid α) : lift rels hf (mk rels w) = FreeMonoid.lift f w := rfl
+
 @[simp, grind =] theorem lift_of {N : Type v} [Monoid N] [IsRightCancelMul N] {f : α → N}
     (hf : ∀ ⦃u v : FreeMonoid α⦄, rels u v → FreeMonoid.lift f u = FreeMonoid.lift f v) (a : α) :
     lift rels hf (of rels a) = f a := rfl
+
 /-- Uniqueness of `RightCancelQuotient.lift`. -/
 theorem lift_unique {N : Type v} [Monoid N] [IsRightCancelMul N] {f : α → N}
     (hf : ∀ ⦃u v : FreeMonoid α⦄, rels u v → FreeMonoid.lift f u = FreeMonoid.lift f v)
@@ -173,9 +189,11 @@ def liftEquiv {N : Type v} [Monoid N] [IsRightCancelMul N] : (RightCancelQuotien
   invFun f := lift rels f.2
   left_inv φ := (lift_unique rels _ φ fun _ ↦ rfl).symm
   right_inv _ := rfl
+
 @[simp, grind =] lemma liftEquiv_apply {N : Type v} [Monoid N] [IsRightCancelMul N]
     (φ : RightCancelQuotient rels →* N) (a : α) :
     (liftEquiv rels φ : α → N) a = φ (of rels a) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply {N : Type v} [Monoid N] [IsRightCancelMul N]
     (f : {f : α → N // ∀ ⦃u v : FreeMonoid α⦄, rels u v →
       FreeMonoid.lift f u = FreeMonoid.lift f v}) :
@@ -207,6 +225,7 @@ def IsFinitelyPresented : Prop :=
   ∃ (α : Type) (_ : Fintype α) (rels : FreeMonoid α → FreeMonoid α → Prop),
     Set.Finite {p : FreeMonoid α × FreeMonoid α | rels p.1 p.2} ∧
     Nonempty (M ≃* PresentedMonoid rels)
+
 lemma isFinitelyPresented_def : IsFinitelyPresented M ↔
     ∃ (α : Type) (_ : Fintype α) (rels : FreeMonoid α → FreeMonoid α → Prop),
       Set.Finite {p : FreeMonoid α × FreeMonoid α | rels p.1 p.2} ∧
@@ -218,6 +237,7 @@ def IsFinitelyRCPresented : Prop :=
   ∃ (α : Type) (_ : Fintype α) (rels : FreeMonoid α → FreeMonoid α → Prop),
     Set.Finite {p : FreeMonoid α × FreeMonoid α | rels p.1 p.2} ∧
     Nonempty (M ≃* PresentedMonoid.RightCancelQuotient rels)
+
 lemma isFinitelyRCPresented_def : IsFinitelyRCPresented M ↔
     ∃ (α : Type) (_ : Fintype α) (rels : FreeMonoid α → FreeMonoid α → Prop),
       Set.Finite {p : FreeMonoid α × FreeMonoid α | rels p.1 p.2} ∧
@@ -229,6 +249,7 @@ def IsRecursivelyPresented : Prop :=
   ∃ (α : Type) (_ : Fintype α) (_ : Primcodable α) (rels : FreeMonoid α → FreeMonoid α → Prop),
     REPred (fun p : FreeMonoid α × FreeMonoid α ↦ rels p.1 p.2) ∧
     Nonempty (M ≃* PresentedMonoid rels)
+
 lemma isRecursivelyPresented_def : IsRecursivelyPresented M ↔
     ∃ (α : Type) (_ : Fintype α) (_ : Primcodable α) (rels : FreeMonoid α → FreeMonoid α → Prop),
       REPred (fun p : FreeMonoid α × FreeMonoid α ↦ rels p.1 p.2) ∧
@@ -238,6 +259,7 @@ lemma isRecursivelyPresented_def : IsRecursivelyPresented M ↔
 group `G`. -/
 def IsGroupEmbeddable : Prop :=
   ∃ (G : Type u) (_ : Group G) (φ : M →* G), Function.Injective φ
+
 lemma isGroupEmbeddable_def : IsGroupEmbeddable M ↔
     ∃ (G : Type u) (_ : Group G) (φ : M →* G), Function.Injective φ := Iff.rfl
 
@@ -246,11 +268,13 @@ theorem mulEquiv_isFinitelyPresented_iff {N : Type v} [Monoid N] (e : M ≃* N) 
     IsFinitelyPresented M ↔ IsFinitelyPresented N :=
   ⟨fun ⟨α, hα, rels, hfin, ⟨φ⟩⟩ ↦ ⟨α, hα, rels, hfin, ⟨e.symm.trans φ⟩⟩,
    fun ⟨α, hα, rels, hfin, ⟨φ⟩⟩ ↦ ⟨α, hα, rels, hfin, ⟨e.trans φ⟩⟩⟩
+
 /-- Invariance of `IsFinitelyRCPresented` under `MulEquiv`. -/
 theorem mulEquiv_isFinitelyRCPresented_iff {N : Type v} [Monoid N] (e : M ≃* N) :
     IsFinitelyRCPresented M ↔ IsFinitelyRCPresented N :=
   ⟨fun ⟨α, hα, rels, hfin, ⟨φ⟩⟩ ↦ ⟨α, hα, rels, hfin, ⟨e.symm.trans φ⟩⟩,
    fun ⟨α, hα, rels, hfin, ⟨φ⟩⟩ ↦ ⟨α, hα, rels, hfin, ⟨e.trans φ⟩⟩⟩
+
 /-- Invariance of `IsRecursivelyPresented` under `MulEquiv`. -/
 theorem mulEquiv_isRecursivelyPresented_iff {N : Type v} [Monoid N] (e : M ≃* N) :
     IsRecursivelyPresented M ↔ IsRecursivelyPresented N :=
@@ -881,6 +905,7 @@ instance instMonoid : Monoid Fin3NonCancelMonoid where
   mul_assoc := by rintro ⟨x⟩ ⟨y⟩ ⟨z⟩; fin_cases x <;> fin_cases y <;> fin_cases z <;> rfl
   one_mul := by rintro ⟨y⟩; fin_cases y <;> rfl
   mul_one := by rintro ⟨x⟩; fin_cases x <;> rfl
+
 instance instNontrivial : Nontrivial Fin3NonCancelMonoid := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
 
 /-- Witness on `Fin3NonCancelMonoid` (`Fin 3`) showing failure of left cancellation
@@ -902,9 +927,12 @@ structure Fin3LeftZeroSemigroup where
 
 namespace Fin3LeftZeroSemigroup
 instance instSemigroup : Semigroup Fin3LeftZeroSemigroup where mul x _ := x; mul_assoc _ _ _ := rfl
+
 instance instNontrivial : Nontrivial Fin3LeftZeroSemigroup := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
+
 instance instIsRightCancelMul : IsRightCancelMul Fin3LeftZeroSemigroup where
   mul_right_cancel _ _ _ h := h
+
 /-- `Fin3LeftZeroSemigroup` is right cancellative yet fails left cancellation. -/
 theorem spec :
     IsRightCancelMul Fin3LeftZeroSemigroup ∧
@@ -917,12 +945,15 @@ def InjNatEndo : Type := {f : ℕ → ℕ // Function.Injective f}
 
 namespace InjNatEndo
 lemma def_eq : InjNatEndo = {f : ℕ → ℕ // Function.Injective f} := rfl
+
 instance instMonoid : Monoid InjNatEndo where
   one := ⟨id, Function.injective_id⟩; mul f g := ⟨g.1 ∘ f.1, g.2.comp f.2⟩
   mul_assoc _ _ _ := rfl; one_mul _ := rfl; mul_one _ := rfl
+
 instance instNontrivial : Nontrivial InjNatEndo :=
   ⟨⟨1, ⟨Nat.succ, Nat.succ_injective⟩, fun h ↦
     Nat.zero_ne_add_one 0 (congrArg (fun f : InjNatEndo ↦ f.1 0) h)⟩⟩
+
 instance instIsRightCancelMul : IsRightCancelMul InjNatEndo where
   mul_right_cancel a _ _ heq := Subtype.ext <| funext fun n ↦
     a.2 (congrArg (fun k : InjNatEndo ↦ k.1 n) heq)

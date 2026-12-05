@@ -69,8 +69,10 @@ theorem hopfVec_def (v : EuclideanSpace ℂ (Fin 2)) : hopfVec v = WithLp.toLp 2
 
 @[simp, grind =] theorem hopfVec_apply_zero (v : EuclideanSpace ℂ (Fin 2)) :
     hopfVec v 0 = 2 * (starRingEnd ℂ (v 0) * v 1).re := (rfl)
+
 @[simp, grind =] theorem hopfVec_apply_one (v : EuclideanSpace ℂ (Fin 2)) :
     hopfVec v 1 = 2 * (starRingEnd ℂ (v 0) * v 1).im := (rfl)
+
 @[simp, grind =] theorem hopfVec_apply_two (v : EuclideanSpace ℂ (Fin 2)) :
     hopfVec v 2 = ‖v 1‖ ^ 2 - ‖v 0‖ ^ 2 := (rfl)
 

@@ -331,8 +331,10 @@ variable {mul₁ : A₁ →ₗ[R] A₁ →ₗ[R] A₁} {l₁ r₁ : A₁ →ₗ[
 
 theorem IsRepHom.map_mul (h : IsRepHom mul₁ l₁ r₁ mul₂ l₂ r₂ φ f) (x y : A₁) :
     φ (mul₁ x y) = mul₂ (φ x) (φ y) := h.1 x y
+
 theorem IsRepHom.map_l (h : IsRepHom mul₁ l₁ r₁ mul₂ l₂ r₂ φ f) (x : A₁) (v : V₁) :
     f (l₁ x v) = l₂ (φ x) (f v) := (h.2 x v).1
+
 theorem IsRepHom.map_r (h : IsRepHom mul₁ l₁ r₁ mul₂ l₂ r₂ φ f) (x : A₁) (v : V₁) :
     f (r₁ x v) = r₂ (φ x) (f v) := (h.2 x v).2
 
@@ -393,6 +395,7 @@ variable {l₁ r₁ : A₁ →ₗ[R] Module.End R V₁} {l₂ r₂ : A₁ →ₗ
 
 theorem IsRepEquiv.map_l (h : IsRepEquiv l₁ r₁ l₂ r₂ f) (x : A₁) (v : V₁) :
     f (l₁ x v) = l₂ x (f v) := (h x v).1
+
 theorem IsRepEquiv.map_r (h : IsRepEquiv l₁ r₁ l₂ r₂ f) (x : A₁) (v : V₁) :
     f (r₁ x v) = r₂ x (f v) := (h x v).2
 
@@ -454,10 +457,13 @@ theorem dualAction_apply (f : A →ₗ[R] Module.End R V) (x : A) (ξ : Module.D
 
 @[simp, grind =] theorem dualAction_zero :
     dualAction (0 : A →ₗ[R] Module.End R V) = 0 := by ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_add (f g : A →ₗ[R] Module.End R V) :
     dualAction (f + g) = dualAction f + dualAction g := by ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_neg (f : A →ₗ[R] Module.End R V) :
     dualAction (-f) = -dualAction f := by ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_sub (f g : A →ₗ[R] Module.End R V) :
     dualAction (f - g) = dualAction f - dualAction g := by ext x ξ v; simp
 
@@ -541,13 +547,16 @@ theorem apply_dualActionOn (e : B ≃ₗ[R] Module.Dual R A) (f : A →ₗ[R] Mo
 
 @[simp, grind =] theorem dualActionOn_zero (e : B ≃ₗ[R] Module.Dual R A) :
     dualActionOn e (0 : A →ₗ[R] Module.End R A) = 0 := by ext x b; apply e.injective; ext y; simp
+
 @[simp, grind =] theorem dualActionOn_add (e : B ≃ₗ[R] Module.Dual R A)
     (f g : A →ₗ[R] Module.End R A) :
     dualActionOn e (f + g) = dualActionOn e f + dualActionOn e g := by
   ext x b; apply e.injective; ext y; simp
+
 @[simp, grind =] theorem dualActionOn_neg (e : B ≃ₗ[R] Module.Dual R A)
     (f : A →ₗ[R] Module.End R A) : dualActionOn e (-f) = -dualActionOn e f := by
   ext x b; apply e.injective; ext y; simp
+
 @[simp, grind =] theorem dualActionOn_sub (e : B ≃ₗ[R] Module.Dual R A)
     (f g : A →ₗ[R] Module.End R A) :
     dualActionOn e (f - g) = dualActionOn e f - dualActionOn e g := by
@@ -584,13 +593,16 @@ theorem apply_evalDualActionOn [Module.IsReflexive R A] (e : B ≃ₗ[R] Module.
 @[simp, grind =] theorem evalDualActionOn_zero [Module.IsReflexive R A]
     (e : B ≃ₗ[R] Module.Dual R A) :
     evalDualActionOn e (0 : B →ₗ[R] Module.End R B) = 0 := by simp [evalDualActionOn_def]
+
 @[simp, grind =] theorem evalDualActionOn_add [Module.IsReflexive R A]
     (e : B ≃ₗ[R] Module.Dual R A) (g₁ g₂ : B →ₗ[R] Module.End R B) :
     evalDualActionOn e (g₁ + g₂) = evalDualActionOn e g₁ + evalDualActionOn e g₂ := by
   simp [evalDualActionOn_def]
+
 @[simp, grind =] theorem evalDualActionOn_neg [Module.IsReflexive R A]
     (e : B ≃ₗ[R] Module.Dual R A) (g : B →ₗ[R] Module.End R B) :
     evalDualActionOn e (-g) = -evalDualActionOn e g := by simp [evalDualActionOn_def]
+
 @[simp, grind =] theorem evalDualActionOn_sub [Module.IsReflexive R A]
     (e : B ≃ₗ[R] Module.Dual R A) (g₁ g₂ : B →ₗ[R] Module.End R B) :
     evalDualActionOn e (g₁ - g₂) = evalDualActionOn e g₁ - evalDualActionOn e g₂ := by
@@ -1044,8 +1056,10 @@ theorem isFrobenius_iff {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →
 
 theorem IsFrobenius.isPermMul {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →ₗ[R] R}
     (h : IsFrobenius mul B) : LinearMap.IsPermMul mul := h.1
+
 theorem IsFrobenius.nondegenerate {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →ₗ[R] R}
     (h : IsFrobenius mul B) : B.Nondegenerate := h.2.1
+
 theorem IsFrobenius.isInvariantBilin {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →ₗ[R] R}
     (h : IsFrobenius mul B) : IsInvariantBilin mul B := h.2.2
 
@@ -1073,6 +1087,7 @@ theorem isSkewSymmFrobenius_iff_expanded {mul : A →ₗ[R] A →ₗ[R] A} {B : 
 
 theorem IsSkewSymmFrobenius.isFrobenius {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →ₗ[R] R}
     (h : IsSkewSymmFrobenius mul B) : IsFrobenius mul B := h.1
+
 theorem IsSkewSymmFrobenius.isSkewSymmBilin {mul : A →ₗ[R] A →ₗ[R] A} {B : A →ₗ[R] A →ₗ[R] R}
     (h : IsSkewSymmFrobenius mul B) : IsSkewSymmBilin B := h.2
 

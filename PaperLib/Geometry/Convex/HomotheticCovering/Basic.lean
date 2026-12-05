@@ -45,6 +45,7 @@ def homotheticTranslate (K : Set E) (lam : ℝ) (u : E) : Set E := u +ᵥ (lam �
 
 theorem homotheticTranslate_def (K : Set E) (lam : ℝ) (u : E) :
     homotheticTranslate K lam u = u +ᵥ (lam • K) := rfl
+
 @[simp, grind =] theorem mem_homotheticTranslate_iff {K : Set E} {lam : ℝ} {u y : E} :
     y ∈ homotheticTranslate K lam u ↔ ∃ x ∈ K, u + lam • x = y := by
   constructor
@@ -78,6 +79,7 @@ def IsHomotheticCover (K : Set E) (m : ℕ) (lam : ℝ) (X : Finset E) : Prop :=
 theorem isHomotheticCover_def (K : Set E) (m : ℕ) (lam : ℝ) (X : Finset E) :
     IsHomotheticCover K m lam X =
       (0 < lam ∧ X.card ≤ m ∧ K ⊆ ⋃ u ∈ X, homotheticTranslate K lam u) := rfl
+
 @[simp, grind =] theorem isHomotheticCover_iff {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E} :
     IsHomotheticCover K m lam X ↔
       0 < lam ∧ X.card ≤ m ∧ K ⊆ ⋃ u ∈ X, homotheticTranslate K lam u := Iff.rfl
@@ -85,20 +87,25 @@ theorem isHomotheticCover_def (K : Set E) (m : ℕ) (lam : ℝ) (X : Finset E) :
 /-- Positivity of the homothety factor in a homothetic cover. -/
 theorem IsHomotheticCover.lam_pos {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m lam X) : 0 < lam := h.1
+
 /-- Cardinality bound on the translation centers in a homothetic cover. -/
 theorem IsHomotheticCover.card_le {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m lam X) : X.card ≤ m := h.2.1
+
 /-- Covering inclusion of a homothetic cover. -/
 theorem IsHomotheticCover.subset_biUnion {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m lam X) : K ⊆ ⋃ u ∈ X, homotheticTranslate K lam u := h.2.2
+
 /-- Monotonicity of `Convex.IsHomotheticCover` in the cardinality budget `m`. -/
 theorem IsHomotheticCover.mono_num {K : Set E} {m₁ m₂ : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m₁ lam X) (hm : m₁ ≤ m₂) : IsHomotheticCover K m₂ lam X :=
   ⟨h.1, h.2.1.trans hm, h.2.2⟩
+
 /-- Every subset `K` admits `{0}` as an `(m, 1)`-homothetic cover whenever `1 ≤ m`. -/
 theorem isHomotheticCover_one_self (K : Set E) {m : ℕ} (hm : 1 ≤ m) :
     IsHomotheticCover K m 1 ({0} : Finset E) :=
   ⟨zero_lt_one, by simpa using hm, fun _ hy ↦ mem_iUnion₂.mpr ⟨0, by simp, by simpa using hy⟩⟩
+
 /-- No nonempty set `K` admits a homothetic cover of cardinality budget `0`. -/
 theorem not_isHomotheticCover_zero {K : Set E} (hK : K.Nonempty) (lam : ℝ) (X : Finset E) :
     ¬ IsHomotheticCover K 0 lam X := fun ⟨_, hcard, hcov⟩ ↦ by
@@ -134,26 +141,32 @@ noncomputable def coveringFunctional (K : Set E) (m : ℕ) : ℝ :=
 
 theorem coveringFunctional_def (K : Set E) (m : ℕ) :
     coveringFunctional K m = sInf {lam : ℝ | ∃ X : Finset E, IsHomotheticCover K m lam X} := rfl
+
 /-- The set of valid homothety ratios for `Convex.IsHomotheticCover` is bounded below by `0`. -/
 theorem bddBelow_setOf_isHomotheticCover (K : Set E) (m : ℕ) :
     BddBelow {lam : ℝ | ∃ X : Finset E, IsHomotheticCover K m lam X} :=
   ⟨0, fun _ ⟨_, hX⟩ ↦ hX.lam_pos.le⟩
+
 /-- For `1 ≤ m`, the set of valid homothety ratios for `Convex.IsHomotheticCover` is nonempty. -/
 theorem nonempty_setOf_isHomotheticCover (K : Set E) {m : ℕ} (hm : 1 ≤ m) :
     {lam : ℝ | ∃ X : Finset E, IsHomotheticCover K m lam X}.Nonempty :=
   ⟨1, {0}, isHomotheticCover_one_self K hm⟩
+
 /-- `Convex.coveringFunctional` is always nonnegative. -/
 theorem coveringFunctional_nonneg (K : Set E) (m : ℕ) : 0 ≤ coveringFunctional K m :=
   Real.sInf_nonneg fun _ ⟨_, hX⟩ ↦ hX.lam_pos.le
+
 /-- Any `(m, lam)`-homothetic cover yields `coveringFunctional K m ≤ lam`. -/
 theorem coveringFunctional_le_of_isHomotheticCover {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m lam X) : coveringFunctional K m ≤ lam :=
   csInf_le (bddBelow_setOf_isHomotheticCover K m) ⟨X, h⟩
+
 /-- For `1 ≤ m`, a uniform lower bound across all covers bounds `coveringFunctional K m` below. -/
 theorem le_coveringFunctional_of_forall_isHomotheticCover {K : Set E} {m : ℕ} (hm : 1 ≤ m)
     {c : ℝ} (h : ∀ lam : ℝ, ∀ X : Finset E, IsHomotheticCover K m lam X → c ≤ lam) :
     c ≤ coveringFunctional K m :=
   le_csInf (nonempty_setOf_isHomotheticCover K hm) fun lam ⟨X, hX⟩ ↦ h lam X hX
+
 /-- Exact characterization of `coveringFunctional K m = lam` via an attaining cover. -/
 theorem coveringFunctional_eq_of_isHomotheticCover {K : Set E} {m : ℕ} {lam : ℝ} {X : Finset E}
     (h : IsHomotheticCover K m lam X)
@@ -161,10 +174,12 @@ theorem coveringFunctional_eq_of_isHomotheticCover {K : Set E} {m : ℕ} {lam : 
     coveringFunctional K m = lam :=
   le_antisymm (coveringFunctional_le_of_isHomotheticCover h)
     (le_csInf ⟨lam, X, h⟩ fun lam' ⟨Y, hY⟩ ↦ hmin lam' Y hY)
+
 /-- For `1 ≤ m`, `coveringFunctional K m ≤ 1`. -/
 theorem coveringFunctional_le_one (K : Set E) {m : ℕ} (hm : 1 ≤ m) :
     coveringFunctional K m ≤ 1 :=
   coveringFunctional_le_of_isHomotheticCover (isHomotheticCover_one_self K hm)
+
 /-- Antitonicity of `Convex.coveringFunctional` in `m` for `1 ≤ m₁ ≤ m₂`. -/
 theorem coveringFunctional_anti (K : Set E) {m₁ m₂ : ℕ} (hm₁ : 1 ≤ m₁) (hle : m₁ ≤ m₂) :
     coveringFunctional K m₂ ≤ coveringFunctional K m₁ :=
@@ -256,6 +271,7 @@ def affineTranslateEquiv (e : E ≃ᵃ[ℝ] F) (lam : ℝ) : E ≃ F where
 
 @[simp, grind =] theorem affineTranslateEquiv_apply (e : E ≃ᵃ[ℝ] F) (lam : ℝ) (u : E) :
     affineTranslateEquiv e lam u = e u - lam • e 0 := rfl
+
 @[simp, grind =] theorem affineTranslateEquiv_symm_apply (e : E ≃ᵃ[ℝ] F) (lam : ℝ) (v : F) :
     (affineTranslateEquiv e lam).symm v = e.symm v - lam • e.symm 0 := rfl
 

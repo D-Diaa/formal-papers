@@ -655,6 +655,7 @@ def normalize (c : PeriodicContraction K L) : PeriodicSpecialContraction K L whe
 
 @[simp] theorem normalize_incl (c : PeriodicContraction K L) :
     c.normalize.incl = c.incl := by rw [normalize]
+
 @[simp] theorem normalize_proj (c : PeriodicContraction K L) :
     c.normalize.proj = c.proj := by rw [normalize]
 
@@ -664,6 +665,7 @@ def normalize (c : PeriodicContraction K L) : PeriodicSpecialContraction K L whe
   homotopy := (Homotopy.refl (𝟙 K)).trans (Homotopy.ofEq (id_comp (𝟙 K)).symm)
 
 @[simp] theorem refl_incl (K : CochainComplex C (ZMod n)) : (refl K).incl = 𝟙 K := rfl
+
 @[simp] theorem refl_proj (K : CochainComplex C (ZMod n)) : (refl K).proj = 𝟙 K := rfl
 
 /-- Vertical composition of periodic contractions. -/
@@ -677,6 +679,7 @@ def normalize (c : PeriodicContraction K L) : PeriodicSpecialContraction K L whe
 
 @[simp] theorem trans_incl {M : CochainComplex C (ZMod n)} (c₁ : PeriodicContraction K L)
     (c₂ : PeriodicContraction L M) : (c₁.trans c₂).incl = c₂.incl ≫ c₁.incl := rfl
+
 @[simp] theorem trans_proj {M : CochainComplex C (ZMod n)} (c₁ : PeriodicContraction K L)
     (c₂ : PeriodicContraction L M) : (c₁.trans c₂).proj = c₁.proj ≫ c₂.proj := rfl
 
@@ -687,6 +690,7 @@ def normalize (c : PeriodicContraction K L) : PeriodicSpecialContraction K L whe
 
 @[simp] theorem homotopyEquiv_hom (c : PeriodicContraction K L) :
     c.homotopyEquiv.hom = c.incl := rfl
+
 @[simp] theorem homotopyEquiv_inv (c : PeriodicContraction K L) :
     c.homotopyEquiv.inv = c.proj := rfl
 
@@ -710,6 +714,7 @@ theorem quasiIso_proj (c : PeriodicContraction K L) [∀ i, K.HasHomology i]
 
 @[simp] theorem unfold_incl (c : PeriodicContraction K L) :
     c.unfold.incl = (unfoldFunctor C n).map c.incl := rfl
+
 @[simp] theorem unfold_proj (c : PeriodicContraction K L) :
     c.unfold.proj = (unfoldFunctor C n).map c.proj := rfl
 
@@ -727,6 +732,7 @@ variable {K L : CochainComplex C (ZMod n)}
   homotopy_comp_homotopy _ := by simp [PeriodicContraction.refl]
 
 @[simp] theorem refl_incl (K : CochainComplex C (ZMod n)) : (refl K).incl = 𝟙 K := rfl
+
 @[simp] theorem refl_proj (K : CochainComplex C (ZMod n)) : (refl K).proj = 𝟙 K := rfl
 
 /-- Vertical composition of periodic special contractions preserves all three side conditions. -/
@@ -1230,6 +1236,7 @@ private theorem punit_hom_eq {f g : ModuleCat.of ℤ PUnit ⟶ ModuleCat.of ℤ 
   (ModuleCat.isZero_of_subsingleton (ModuleCat.of ℤ PUnit)).eq_of_src f g
 
 @[reducible] private def zmod2Zero : ZMod 2 := 0
+
 @[reducible] private def zmod2One : ZMod 2 := 1
 
 /-- Concrete two-periodic cochain complex over `ModuleCat.{0} ℤ` with `X 0 = ℤ`, `X 1 = ℤ`,

@@ -394,6 +394,7 @@ def opucWallB (γ : ℕ → ℂ) : ℕ → ℂ[X]
 end
 
 @[simp, grind =] theorem opucWallA_zero (γ : ℕ → ℂ) : opucWallA γ 0 = C (γ 0) := rfl
+
 @[simp, grind =] theorem opucWallB_zero (γ : ℕ → ℂ) : opucWallB γ 0 = 1 := rfl
 
 /-- Step recurrence for the first Wall polynomial `opucWallA`. -/

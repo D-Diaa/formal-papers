@@ -411,7 +411,9 @@ end SaddleMultiplier
 section FiniteGridStopping
 
 private def unifIoo : Measure ℝ := volume.restrict (Set.Ioo (0 : ℝ) 1)
+
 private lemma isProbabilityMeasure_unifIoo : IsProbabilityMeasure unifIoo := ⟨by simp [unifIoo]⟩
+
 private def unifCube (n : ℕ) : Measure (Fin n → ℝ) := Measure.pi fun _ : Fin n ↦ unifIoo
 
 private lemma isProbabilityMeasure_unifCube (n : ℕ) : IsProbabilityMeasure (unifCube n) := by

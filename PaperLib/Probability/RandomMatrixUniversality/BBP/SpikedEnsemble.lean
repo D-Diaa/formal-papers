@@ -37,18 +37,22 @@ multi-spiked population covariance `Σ = I_p + V diag(θ) Vᴴ`. -/
 def spikedSampleCov {p n r : ℕ} (θ : Fin r → ℝ) (V : Matrix (Fin p) (Fin r) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) : Matrix (Fin p) (Fin p) ℂ :=
   (Matrix.multiSpikedCovariance 1 θ V).anisotropicSampleCov X
+
 /-- Definitional expansion of `ProbabilityTheory.spikedSampleCov`. -/
 theorem spikedSampleCov_def {p n r : ℕ} (θ : Fin r → ℝ) (V : Matrix (Fin p) (Fin r) ℂ)
     (X : Matrix (Fin p) (Fin n) ℂ) :
     spikedSampleCov θ V X = (Matrix.multiSpikedCovariance 1 θ V).anisotropicSampleCov X := (rfl)
+
 /-- Every `spikedSampleCov θ V X` is positive semidefinite. -/
 theorem posSemidef_spikedSampleCov {p n r : ℕ} (θ : Fin r → ℝ)
     (V : Matrix (Fin p) (Fin r) ℂ) (X : Matrix (Fin p) (Fin n) ℂ) :
     (spikedSampleCov θ V X).PosSemidef := Matrix.posSemidef_anisotropicSampleCov _ _
+
 /-- Every `spikedSampleCov θ V X` is Hermitian. -/
 theorem isHermitian_spikedSampleCov {p n r : ℕ} (θ : Fin r → ℝ)
     (V : Matrix (Fin p) (Fin r) ℂ) (X : Matrix (Fin p) (Fin n) ℂ) :
     (spikedSampleCov θ V X).IsHermitian := Matrix.isHermitian_anisotropicSampleCov _ _
+
 /-- For `r = 0`, `spikedSampleCov` reduces to the unspiked sample covariance `X * Xᴴ`. -/
 @[simp, grind =]
 theorem spikedSampleCov_zero_rank {p n : ℕ} (θ : Fin 0 → ℝ) (V : Matrix (Fin p) (Fin 0) ℂ)
@@ -56,6 +60,7 @@ theorem spikedSampleCov_zero_rank {p n : ℕ} (θ : Fin 0 → ℝ) (V : Matrix (
   have h1 : Matrix.multiSpikedCovariance 1 θ V = (1 : Matrix (Fin p) (Fin p) ℂ) := by
     ext i j; simp [Matrix.one_apply]
   rw [spikedSampleCov_def, h1, Matrix.anisotropicSampleCov_one]
+
 /-- For `r = 1`, `spikedSampleCov` equals the anisotropic sample covariance of
 `Matrix.spikedCovariance 1 θ v`. -/
 theorem spikedSampleCov_rank_one_anisotropic {p n : ℕ} (θ : ℝ) (v : Fin p → ℂ)
@@ -63,6 +68,7 @@ theorem spikedSampleCov_rank_one_anisotropic {p n : ℕ} (θ : ℝ) (v : Fin p �
     spikedSampleCov (fun _ : Fin 1 ↦ θ) (Matrix.of fun i _ ↦ v i) X =
       (Matrix.spikedCovariance 1 θ v).anisotropicSampleCov X := by
   rw [spikedSampleCov_def, Matrix.multiSpikedCovariance_unique]; rfl
+
 /-- For `r = 1`, `-1 ≤ θ`, and unit `v`, `spikedSampleCov` agrees with the explicit symmetric
 coloring product `spikedColoring 1 θ v * X * Xᴴ * spikedColoring 1 θ v`. -/
 theorem spikedSampleCov_rank_one_eq {p n : ℕ} {θ : ℝ} (hθ : -1 ≤ θ) {v : Fin p → ℂ}
@@ -82,16 +88,19 @@ when `j < p`, and `0` otherwise. -/
 def spikedTopEigenvalue {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℂ)
     (hQ : Q.IsHermitian) (j : ℕ) : ℝ :=
   if hj : j < p then hQ.eigenvalues₀ ⟨j, by simpa using hj⟩ else 0
+
 /-- Definitional expansion of `ProbabilityTheory.spikedTopEigenvalue`. -/
 theorem spikedTopEigenvalue_def {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℂ) (hQ : Q.IsHermitian)
     (j : ℕ) :
     spikedTopEigenvalue Q hQ j =
       if hj : j < p then hQ.eigenvalues₀ ⟨j, by simpa using hj⟩ else 0 := (rfl)
+
 /-- For `j < p`, `spikedTopEigenvalue Q hQ j` equals `hQ.eigenvalues₀ ⟨j, _⟩`. -/
 theorem spikedTopEigenvalue_of_lt {p : ℕ} {Q : Matrix (Fin p) (Fin p) ℂ} (hQ : Q.IsHermitian)
     {j : ℕ} (hj : j < p) :
     spikedTopEigenvalue Q hQ j = hQ.eigenvalues₀ ⟨j, by simpa using hj⟩ := by
   simp [spikedTopEigenvalue_def, hj]
+
 /-- For `p ≤ j`, `spikedTopEigenvalue Q hQ j = 0`. -/
 theorem spikedTopEigenvalue_of_ge {p : ℕ} {Q : Matrix (Fin p) (Fin p) ℂ} (hQ : Q.IsHermitian)
     {j : ℕ} (hj : p ≤ j) : spikedTopEigenvalue Q hQ j = 0 := by
@@ -105,6 +114,7 @@ def spikedTopEigenvector {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℂ) (hQ : Q.IsHe
     hQ.eigenvectorBasis
       (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin p))) ⟨j, by simpa using hj⟩)
   else 0
+
 /-- Definitional expansion of `ProbabilityTheory.spikedTopEigenvector`. -/
 theorem spikedTopEigenvector_def {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℂ) (hQ : Q.IsHermitian)
     (j : ℕ) :
@@ -114,11 +124,13 @@ theorem spikedTopEigenvector_def {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℂ) (hQ 
           (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin p)))
             ⟨j, by simpa using hj⟩)
       else 0 := (rfl)
+
 /-- For `j < p`, `spikedTopEigenvector Q hQ j` has unit Euclidean norm. -/
 theorem norm_spikedTopEigenvector {p : ℕ} {Q : Matrix (Fin p) (Fin p) ℂ} (hQ : Q.IsHermitian)
     {j : ℕ} (hj : j < p) : ‖spikedTopEigenvector Q hQ j‖ = 1 := by
   simp only [spikedTopEigenvector_def, hj, ↓reduceDIte]
   exact hQ.eigenvectorBasis.orthonormal.1 _
+
 /-- For `j < p`, `spikedTopEigenvector Q hQ j` is an eigenvector of `Q` with eigenvalue
 `hQ.eigenvalues₀ ⟨j, _⟩`. -/
 theorem toEuclideanLin_spikedTopEigenvector {p : ℕ} {Q : Matrix (Fin p) (Fin p) ℂ}
@@ -143,12 +155,14 @@ def bbpRescaledTopEigenvalue {p : ℕ} (n : ℕ) (Q : Matrix (Fin p) (Fin p) ℂ
     (hQ : Q.IsHermitian) : ℝ :=
   ((n : ℝ) ^ ((2 : ℝ) / 3) / marchenkoPasturEdgeScale ((p : ℝ) / n)) *
     (spikedTopEigenvalue Q hQ 0 - marchenkoPasturUpperEdge ((p : ℝ) / n))
+
 /-- Definitional expansion of `ProbabilityTheory.bbpRescaledTopEigenvalue`. -/
 theorem bbpRescaledTopEigenvalue_def {p : ℕ} (n : ℕ) (Q : Matrix (Fin p) (Fin p) ℂ)
     (hQ : Q.IsHermitian) :
     bbpRescaledTopEigenvalue n Q hQ =
       ((n : ℝ) ^ ((2 : ℝ) / 3) / marchenkoPasturEdgeScale ((p : ℝ) / n)) *
         (spikedTopEigenvalue Q hQ 0 - marchenkoPasturUpperEdge ((p : ℝ) / n)) := (rfl)
+
 /-- For `0 < p`, `bbpRescaledTopEigenvalue` evaluates via `hQ.eigenvalues₀ ⟨0, _⟩`. -/
 theorem bbpRescaledTopEigenvalue_of_pos {p : ℕ} (n : ℕ) {Q : Matrix (Fin p) (Fin p) ℂ}
     (hQ : Q.IsHermitian) (hp : 0 < p) :
@@ -167,6 +181,7 @@ def IsAsymptoticUnitEigenvectorSeq {Ω : Type*} [MeasurableSpace Ω] (P : Measur
   ∀ᵐ ω ∂P, ∀ᶠ n in Filter.atTop, ∃ hj : j < pDim n, ‖uHat n ω‖ = 1 ∧
     Matrix.toEuclideanLin (Q n ω) (uHat n ω) =
       (((hQ n ω).eigenvalues₀ ⟨j, by simpa using hj⟩ : ℝ) : ℂ) • uHat n ω
+
 /-- Definitional unfolding of `ProbabilityTheory.IsAsymptoticUnitEigenvectorSeq`. -/
 @[simp, grind =]
 theorem isAsymptoticUnitEigenvectorSeq_iff {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)

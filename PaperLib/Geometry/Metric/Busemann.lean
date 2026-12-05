@@ -814,10 +814,13 @@ private lemma exists_calibrated_line (hγ : Metric.IsIsometricLine γ) (x : X) :
 
 private noncomputable def cbbLine (hγ : Metric.IsIsometricLine γ) (x : X) : ℝ → X :=
   (exists_calibrated_line hγ x).choose
+
 private lemma isIsometricLine_cbbLine (hγ : Metric.IsIsometricLine γ) (x : X) :
     Metric.IsIsometricLine (cbbLine hγ x) := (exists_calibrated_line hγ x).choose_spec.1
+
 private lemma cbbLine_zero (hγ : Metric.IsIsometricLine γ) (x : X) : cbbLine hγ x 0 = x :=
   (exists_calibrated_line hγ x).choose_spec.2.1
+
 private lemma busemannPos_cbbLine (hγ : Metric.IsIsometricLine γ) (x : X) (s : ℝ) :
     Metric.busemannPos γ (cbbLine hγ x s) = Metric.busemannPos γ x - s :=
   (exists_calibrated_line hγ x).choose_spec.2.2 s

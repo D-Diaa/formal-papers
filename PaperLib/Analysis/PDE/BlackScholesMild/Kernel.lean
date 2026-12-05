@@ -61,29 +61,38 @@ open scoped NNReal ENNReal Topology ContDiff
 
 /-- Log-spot drift mean `(β - σ² / 2) * dt` over elapsed time `dt`. -/
 noncomputable def bsDriftMean (β σ dt : ℝ) : ℝ := (β - σ ^ 2 / 2) * dt
+
 lemma bsDriftMean_def : bsDriftMean = fun β σ dt ↦ (β - σ ^ 2 / 2) * dt := by rfl
+
 @[simp, grind =] lemma bsDriftMean_apply (β σ dt : ℝ) :
     bsDriftMean β σ dt = (β - σ ^ 2 / 2) * dt := by rfl
 
 /-- Log-spot variance `σ² * dt` over elapsed time `dt`. -/
 noncomputable def bsVar (σ dt : ℝ) : ℝ := σ ^ 2 * dt
+
 lemma bsVar_def : bsVar = fun σ dt ↦ σ ^ 2 * dt := by rfl
+
 @[simp, grind =] lemma bsVar_apply (σ dt : ℝ) : bsVar σ dt = σ ^ 2 * dt := by rfl
 
 lemma bsVar_pos {σ dt : ℝ} (hσ : σ ≠ 0) (hdt : 0 < dt) : 0 < bsVar σ dt := by
   rw [bsVar_apply]; positivity
+
 lemma bsVar_nonneg (σ : ℝ) {dt : ℝ} (hdt : 0 ≤ dt) : 0 ≤ bsVar σ dt := by
   rw [bsVar_apply]; positivity
+
 lemma bsVar_toNNReal_ne_zero {σ dt : ℝ} (hσ : σ ≠ 0) (hdt : 0 < dt) :
     (bsVar σ dt).toNNReal ≠ 0 := (Real.toNNReal_pos.mpr (bsVar_pos hσ hdt)).ne'
+
 lemma coe_bsVar_toNNReal (σ : ℝ) {dt : ℝ} (hdt : 0 ≤ dt) :
     ((bsVar σ dt).toNNReal : ℝ) = σ ^ 2 * dt := Real.coe_toNNReal _ (bsVar_nonneg σ hdt)
 
 /-- Standardized log-moneyness `(log (z / S) - (β - σ² / 2) * dt) / (σ * √dt)`. -/
 noncomputable def bsZScore (β σ dt S z : ℝ) : ℝ :=
   (Real.log (z / S) - bsDriftMean β σ dt) / (σ * Real.sqrt dt)
+
 lemma bsZScore_def : bsZScore = fun β σ dt S z ↦
     (Real.log (z / S) - bsDriftMean β σ dt) / (σ * Real.sqrt dt) := by rfl
+
 @[simp, grind =] lemma bsZScore_apply (β σ dt S z : ℝ) : bsZScore β σ dt S z =
     (Real.log (z / S) - bsDriftMean β σ dt) / (σ * Real.sqrt dt) := by rfl
 
@@ -92,10 +101,12 @@ lemma bsZScore_def : bsZScore = fun β σ dt S z ↦
 noncomputable def bsKernel (β σ dt S z : ℝ) : ℝ :=
   if 0 < dt ∧ σ ≠ 0 ∧ 0 < S ∧ 0 < z then
     z⁻¹ * gaussianPDFReal (bsDriftMean β σ dt) (bsVar σ dt).toNNReal (Real.log (z / S)) else 0
+
 lemma bsKernel_def : bsKernel = fun β σ dt S z ↦
     if 0 < dt ∧ σ ≠ 0 ∧ 0 < S ∧ 0 < z then
       z⁻¹ * gaussianPDFReal (bsDriftMean β σ dt) (bsVar σ dt).toNNReal (Real.log (z / S))
     else 0 := by rfl
+
 @[simp, grind =] lemma bsKernel_apply (β σ dt S z : ℝ) : bsKernel β σ dt S z =
     if 0 < dt ∧ σ ≠ 0 ∧ 0 < S ∧ 0 < z then
       z⁻¹ * gaussianPDFReal (bsDriftMean β σ dt) (bsVar σ dt).toNNReal (Real.log (z / S))
@@ -120,10 +131,13 @@ lemma bsKernel_pos {β σ dt S z : ℝ} (hdt : 0 < dt) (hσ : σ ≠ 0) (hS : 0 
 
 lemma bsKernel_eq_zero_of_dt_nonpos {β σ dt S z : ℝ} (hdt : dt ≤ 0) : bsKernel β σ dt S z = 0 := by
   simp [bsKernel_apply, hdt.not_gt]
+
 lemma bsKernel_eq_zero_of_sigma_zero (β dt S z : ℝ) : bsKernel β 0 dt S z = 0 := by
   simp [bsKernel_apply]
+
 lemma bsKernel_eq_zero_of_spot_nonpos {β σ dt S z : ℝ} (hS : S ≤ 0) : bsKernel β σ dt S z = 0 := by
   simp [bsKernel_apply, hS.not_gt]
+
 lemma bsKernel_eq_zero_of_z_nonpos {β σ dt S z : ℝ} (hz : z ≤ 0) : bsKernel β σ dt S z = 0 := by
   simp [bsKernel_apply, hz.not_gt]
 
@@ -172,27 +186,33 @@ lemma measurable_bsKernel :
 
 /-- Two-time Black–Scholes fundamental solution `bsKernel β σ (u - t) S z`. -/
 noncomputable def bsFundamentalSolution (β σ t S u z : ℝ) : ℝ := bsKernel β σ (u - t) S z
+
 lemma bsFundamentalSolution_def :
     bsFundamentalSolution = fun β σ t S u z ↦ bsKernel β σ (u - t) S z := by rfl
+
 @[simp, grind =] lemma bsFundamentalSolution_apply (β σ t S u z : ℝ) :
     bsFundamentalSolution β σ t S u z = bsKernel β σ (u - t) S z := by rfl
 
 /-- Everywhere nonnegativity of `bsFundamentalSolution`. -/
 lemma bsFundamentalSolution_nonneg (β σ t S u z : ℝ) :
     0 ≤ bsFundamentalSolution β σ t S u z := bsKernel_nonneg β σ (u - t) S z
+
 /-- Strict positivity of `bsFundamentalSolution` for `t < u`, `σ ≠ 0`, `0 < S`, `0 < z`. -/
 lemma bsFundamentalSolution_pos {β σ t S u z : ℝ}
     (htu : t < u) (hσ : σ ≠ 0) (hS : 0 < S) (hz : 0 < z) :
     0 < bsFundamentalSolution β σ t S u z := bsKernel_pos (sub_pos.mpr htu) hσ hS hz
+
 /-- Vanishing of `bsFundamentalSolution` when `u ≤ t`. -/
 lemma bsFundamentalSolution_eq_zero_of_le {β σ t S u z : ℝ} (hut : u ≤ t) :
     bsFundamentalSolution β σ t S u z = 0 := bsKernel_eq_zero_of_dt_nonpos (sub_nonpos.mpr hut)
+
 /-- Closed-form exponential representation of `bsFundamentalSolution`. -/
 lemma bsFundamentalSolution_eq_exp {β σ t S u z : ℝ}
     (htu : t < u) (hσ : σ ≠ 0) (hS : 0 < S) (hz : 0 < z) :
     bsFundamentalSolution β σ t S u z = (z * Real.sqrt (2 * Real.pi * σ ^ 2 * (u - t)))⁻¹ *
       Real.exp (-((Real.log (z / S) - (β - σ ^ 2 / 2) * (u - t)) ^ 2) /
         (2 * σ ^ 2 * (u - t))) := bsKernel_eq_exp (sub_pos.mpr htu) hσ hS hz
+
 /-- Joint measurability of `bsFundamentalSolution`. -/
 lemma measurable_bsFundamentalSolution :
     Measurable (fun p : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ ↦
@@ -200,6 +220,7 @@ lemma measurable_bsFundamentalSolution :
   simp_rw [bsFundamentalSolution_def]
   exact measurable_bsKernel.comp (by fun_prop : Measurable fun p : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ ↦
     (p.1, p.2.1, p.2.2.2.2.1 - p.2.2.1, p.2.2.2.1, p.2.2.2.2.2))
+
 @[fun_prop] lemma measurable_bsFundamentalSolution_z (β σ t S u : ℝ) :
     Measurable (bsFundamentalSolution β σ t S u) := measurable_bsKernel_z β σ (u - t) S
 

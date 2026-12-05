@@ -34,40 +34,52 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Maximum balanced two-way subset sum for real weights `d : ι → ℝ`. -/
 noncomputable def twoWayPartitionVal (d : ι → ℝ) : ℝ :=
   Finset.univ.sup' ⟨∅, Finset.mem_univ ∅⟩ fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)
+
 lemma twoWayPartitionVal_def (d : ι → ℝ) : twoWayPartitionVal d = Finset.univ.sup'
     ⟨∅, Finset.mem_univ ∅⟩ (fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)) := by rfl
+
 /-- Minimum two-way subset-sum imbalance for real weights `d : ι → ℝ`. -/
 noncomputable def twoWayPartitionImb (d : ι → ℝ) : ℝ :=
   Finset.univ.inf' ⟨∅, Finset.mem_univ ∅⟩ fun E : Finset ι ↦ |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i|
+
 lemma twoWayPartitionImb_def (d : ι → ℝ) : twoWayPartitionImb d = Finset.univ.inf'
     ⟨∅, Finset.mem_univ ∅⟩ (fun E : Finset ι ↦ |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i|) := by rfl
+
 /-- Maximum balanced two-way subset sum for natural-number weights `d : ι → ℕ`. -/
 def twoWayPartitionValNat (d : ι → ℕ) : ℕ :=
   Finset.univ.sup' ⟨∅, Finset.mem_univ ∅⟩ fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)
+
 lemma twoWayPartitionValNat_def (d : ι → ℕ) : twoWayPartitionValNat d = Finset.univ.sup'
     ⟨∅, Finset.mem_univ ∅⟩ (fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)) := by rfl
+
 /-- Minimum two-way subset-sum imbalance for natural-number weights `d : ι → ℕ`. -/
 def twoWayPartitionImbNat (d : ι → ℕ) : ℕ :=
   Finset.univ.inf' ⟨∅, Finset.mem_univ ∅⟩ fun E : Finset ι ↦ Nat.dist (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)
+
 lemma twoWayPartitionImbNat_def (d : ι → ℕ) : twoWayPartitionImbNat d = Finset.univ.inf'
     ⟨∅, Finset.mem_univ ∅⟩ (fun E : Finset ι ↦ Nat.dist (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)) := by rfl
 
 theorem le_twoWayPartitionVal (d : ι → ℝ) (E : Finset ι) :
     min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i) ≤ twoWayPartitionVal d :=
   Finset.le_sup' (fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)) (Finset.mem_univ E)
+
 theorem twoWayPartitionVal_le_iff (d : ι → ℝ) (t : ℝ) :
     twoWayPartitionVal d ≤ t ↔ ∀ E : Finset ι, min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i) ≤ t :=
   ⟨fun h E ↦ (le_twoWayPartitionVal d E).trans h, fun h ↦ Finset.sup'_le _ _ fun E _ ↦ h E⟩
+
 theorem twoWayPartitionImb_le (d : ι → ℝ) (E : Finset ι) :
     twoWayPartitionImb d ≤ |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i| :=
   Finset.inf'_le (fun E : Finset ι ↦ |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i|) (Finset.mem_univ E)
+
 theorem le_twoWayPartitionImb_iff (d : ι → ℝ) (t : ℝ) :
     t ≤ twoWayPartitionImb d ↔ ∀ E : Finset ι, t ≤ |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i| :=
   ⟨fun h E ↦ h.trans (twoWayPartitionImb_le d E), fun h ↦ Finset.le_inf' _ _ fun E _ ↦ h E⟩
+
 theorem exists_finset_eq_twoWayPartitionVal (d : ι → ℝ) :
     ∃ E : Finset ι, min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i) = twoWayPartitionVal d :=
   let ⟨E, _, hE⟩ := Finset.exists_mem_eq_sup' ⟨∅, Finset.mem_univ ∅⟩
     (fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i)); ⟨E, hE.symm⟩
+
 theorem exists_finset_eq_twoWayPartitionImb (d : ι → ℝ) :
     ∃ E : Finset ι, |∑ i ∈ E, d i - ∑ i ∈ Eᶜ, d i| = twoWayPartitionImb d :=
   let ⟨E, _, hE⟩ := Finset.exists_mem_eq_inf' ⟨∅, Finset.mem_univ ∅⟩
@@ -81,6 +93,7 @@ theorem exists_finset_eq_twoWayPartitionImb (d : ι → ℝ) :
   obtain ⟨E, _, hE⟩ := Finset.exists_mem_eq_sup' ⟨∅, Finset.mem_univ ∅⟩
     (fun E : Finset ι ↦ min (∑ i ∈ E, d i) (∑ i ∈ Eᶜ, d i))
   rw [twoWayPartitionValNat_def, hE]; simpa using le_twoWayPartitionVal (fun i ↦ (d i : ℝ)) E
+
 @[simp, grind =] theorem natCast_twoWayPartitionImbNat (d : ι → ℕ) :
     (twoWayPartitionImbNat d : ℝ) = twoWayPartitionImb (fun i ↦ (d i : ℝ)) := by
   have hd : ∀ a b : ℕ, (Nat.dist a b : ℝ) = |(a : ℝ) - (b : ℝ)| := fun a b ↦ by
@@ -99,8 +112,10 @@ theorem exists_finset_eq_twoWayPartitionImb (d : ι → ℝ) :
 theorem twoWayPartitionVal_nonneg (d : ι → ℝ) (hd : ∀ i, 0 ≤ d i) : 0 ≤ twoWayPartitionVal d :=
   (show (0 : ℝ) ≤ min (∑ i ∈ (∅ : Finset ι), d i) (∑ i ∈ (∅ : Finset ι)ᶜ, d i) by
     simp [Finset.sum_nonneg fun i _ ↦ hd i]).trans (le_twoWayPartitionVal d ∅)
+
 theorem twoWayPartitionImb_nonneg (d : ι → ℝ) : 0 ≤ twoWayPartitionImb d :=
   (le_twoWayPartitionImb_iff d 0).mpr fun _ ↦ abs_nonneg _
+
 /-- Exact duality: `twoWayPartitionVal d = ((∑ i, d i) - twoWayPartitionImb d) / 2`. -/
 theorem twoWayPartitionVal_eq_half_sub_imb (d : ι → ℝ) :
     twoWayPartitionVal d = ((∑ i, d i) - twoWayPartitionImb d) / 2 := by
@@ -112,11 +127,14 @@ theorem twoWayPartitionVal_eq_half_sub_imb (d : ι → ℝ) :
     rw [hm, Finset.sum_add_sum_compl]; linarith [twoWayPartitionImb_le d E]) ?_
   obtain ⟨E, hE⟩ := exists_finset_eq_twoWayPartitionImb d
   have hle := le_twoWayPartitionVal d E; rwa [hm, Finset.sum_add_sum_compl, hE] at hle
+
 theorem twoWayPartitionImb_eq_sub_two_mul_val (d : ι → ℝ) :
     twoWayPartitionImb d = (∑ i, d i) - 2 * twoWayPartitionVal d := by
   linarith [twoWayPartitionVal_eq_half_sub_imb d]
+
 theorem twoWayPartitionVal_le_half_sum (d : ι → ℝ) : twoWayPartitionVal d ≤ (∑ i, d i) / 2 := by
   linarith [twoWayPartitionVal_eq_half_sub_imb d, twoWayPartitionImb_nonneg d]
+
 /-- Subset-sum supremum characterization of `twoWayPartitionVal`. -/
 theorem twoWayPartitionVal_eq_sup_le_half (d : ι → ℝ) : twoWayPartitionVal d =
     sSup {x : ℝ | ∃ E : Finset ι, ∑ i ∈ E, d i = x ∧ x ≤ (∑ i, d i) / 2} := by
@@ -130,16 +148,19 @@ theorem twoWayPartitionVal_eq_sup_le_half (d : ι → ℝ) : twoWayPartitionVal 
     · subst hx; have h := le_twoWayPartitionVal d E
       rwa [min_eq_left (by linarith [Finset.sum_add_sum_compl E d])] at h
   exact hgr.csSup_eq.symm
+
 theorem twoWayPartitionImb_eq_zero_iff (d : ι → ℝ) :
     twoWayPartitionImb d = 0 ↔ ∃ E : Finset ι, ∑ i ∈ E, d i = ∑ i ∈ Eᶜ, d i :=
   ⟨fun h ↦ let ⟨E, hE⟩ := exists_finset_eq_twoWayPartitionImb d
     ⟨E, sub_eq_zero.mp (abs_eq_zero.mp (hE.trans h))⟩,
    fun ⟨E, hE⟩ ↦ le_antisymm (by simpa [hE] using twoWayPartitionImb_le d E)
      (twoWayPartitionImb_nonneg d)⟩
+
 theorem twoWayPartitionVal_eq_half_sum_iff (d : ι → ℝ) :
     twoWayPartitionVal d = (∑ i, d i) / 2 ↔ ∃ E : Finset ι, ∑ i ∈ E, d i = ∑ i ∈ Eᶜ, d i := by
   rw [← twoWayPartitionImb_eq_zero_iff, twoWayPartitionVal_eq_half_sub_imb]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Dominant-weight closed form for `twoWayPartitionVal`. -/
 theorem twoWayPartitionVal_of_dominant (d : ι → ℝ) {i₀ : ι} (hd : ∀ i, 0 ≤ d i)
     (hdom : (∑ i, d i) / 2 ≤ d i₀) : twoWayPartitionVal d = (∑ i, d i) - d i₀ := by
@@ -154,9 +175,11 @@ theorem twoWayPartitionVal_of_dominant (d : ι → ℝ) {i₀ : ι} (hd : ∀ i,
   by_cases hi : i₀ ∈ E
   · exact (min_le_right _ _).trans (hs Eᶜ (by simpa using hi))
   · exact (min_le_left _ _).trans (hs E hi)
+
 theorem twoWayPartitionImb_of_dominant (d : ι → ℝ) {i₀ : ι} (hd : ∀ i, 0 ≤ d i)
     (hdom : (∑ i, d i) / 2 ≤ d i₀) : twoWayPartitionImb d = 2 * d i₀ - ∑ i, d i := by
   rw [twoWayPartitionImb_eq_sub_two_mul_val, twoWayPartitionVal_of_dominant d hd hdom]; ring
+
 /-- Constant-weight closed form for `twoWayPartitionVal`. -/
 theorem twoWayPartitionVal_const (c : ℝ) (hc : 0 ≤ c) :
     twoWayPartitionVal (fun _ : ι ↦ c) = (Fintype.card ι / 2 : ℕ) * c := by
@@ -171,6 +194,7 @@ theorem twoWayPartitionVal_const (c : ℝ) (hc : 0 ≤ c) :
     have : E.card + Eᶜ.card = Fintype.card ι := by simp [Finset.card_add_card_compl]
     simp only [Finset.sum_const, nsmul_eq_mul, hE] at hle
     rwa [min_eq_left (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) hc)] at hle
+
 theorem twoWayPartitionImb_const (c : ℝ) (hc : 0 ≤ c) :
     twoWayPartitionImb (fun _ : ι ↦ c) = (Fintype.card ι % 2 : ℕ) * c := by
   rw [twoWayPartitionImb_eq_sub_two_mul_val, twoWayPartitionVal_const c hc]
@@ -178,6 +202,7 @@ theorem twoWayPartitionImb_const (c : ℝ) (hc : 0 ≤ c) :
   rw [show (Fintype.card ι : ℝ) = 2 * ((Fintype.card ι / 2 : ℕ) : ℝ) +
     ((Fintype.card ι % 2 : ℕ) : ℝ) by exact_mod_cast (Nat.div_add_mod (Fintype.card ι) 2).symm]
   ring
+
 /-- Equivalence invariance of `twoWayPartitionVal` under reindexing `e : ι ≃ κ`. -/
 theorem twoWayPartitionVal_comp_equiv {κ : Type*} [Fintype κ] [DecidableEq κ]
     (e : ι ≃ κ) (d : κ → ℝ) : twoWayPartitionVal (d ∘ e) = twoWayPartitionVal d := by
@@ -196,16 +221,20 @@ theorem twoWayPartitionVal_comp_equiv {κ : Type*} [Fintype κ] [DecidableEq κ]
       have hle := le_twoWayPartitionVal (d ∘ e) (F.map e.symm.toEmbedding)
       dsimp only [Function.comp_apply] at hle
       rwa [hsum _, show (F.map e.symm.toEmbedding).map e.toEmbedding = F by ext j; simp] at hle)
+
 theorem twoWayPartitionImb_comp_equiv {κ : Type*} [Fintype κ] [DecidableEq κ]
     (e : ι ≃ κ) (d : κ → ℝ) : twoWayPartitionImb (d ∘ e) = twoWayPartitionImb d := by
   rw [twoWayPartitionImb_eq_sub_two_mul_val, twoWayPartitionImb_eq_sub_two_mul_val,
     twoWayPartitionVal_comp_equiv, show (∑ i : ι, (d ∘ e) i) = ∑ j : κ, d j from Equiv.sum_comp e d]
+
 @[simp] theorem twoWayPartitionVal_empty [IsEmpty ι] (d : ι → ℝ) : twoWayPartitionVal d = 0 :=
   le_antisymm ((twoWayPartitionVal_le_iff d 0).mpr fun E ↦ by
     rw [Finset.eq_empty_of_isEmpty E, Finset.eq_empty_of_isEmpty (∅ᶜ)]; simp)
     (by simpa [Finset.eq_empty_of_isEmpty (∅ : Finset ι)ᶜ] using le_twoWayPartitionVal d ∅)
+
 @[simp] theorem twoWayPartitionImb_empty [IsEmpty ι] (d : ι → ℝ) : twoWayPartitionImb d = 0 := by
   rw [twoWayPartitionImb_eq_sub_two_mul_val, twoWayPartitionVal_empty]; simp
+
 @[simp] theorem twoWayPartitionVal_unique [Unique ι] (d : ι → ℝ) :
     twoWayPartitionVal d = min 0 (d default) := by
   refine le_antisymm ((twoWayPartitionVal_le_iff _ _).mpr fun E ↦ ?_)
@@ -216,6 +245,7 @@ theorem twoWayPartitionImb_comp_equiv {κ : Type*} [Fintype κ] [DecidableEq κ]
       show E = {default} by ext i; rw [Unique.eq_default i]; simp [h]]; simp [min_comm]
   · rw [show Eᶜ = {default} by ext i; rw [Unique.eq_default i]; simp [h],
       show E = ∅ by ext i; rw [Unique.eq_default i]; simp [h]]; simp
+
 @[simp] theorem twoWayPartitionImb_unique [Unique ι] (d : ι → ℝ) :
     twoWayPartitionImb d = |d default| := by
   rw [twoWayPartitionImb_eq_sub_two_mul_val, twoWayPartitionVal_unique, Fintype.sum_unique]
@@ -232,17 +262,22 @@ namespace Computability
 def maskedSum : List ℕ → List Bool → Bool → ℕ
   | [], _, _ => 0 | _, [], _ => 0
   | d :: ds, b :: bs, side => (if b = side then d else 0) + maskedSum ds bs side
+
 lemma maskedSum_def (ds : List ℕ) (mask : List Bool) (side : Bool) : maskedSum ds mask side =
     match ds, mask with
     | [], _ => 0
     | _, [] => 0
     | d :: ds', b :: bs' => (if b = side then d else 0) + maskedSum ds' bs' side := by
   cases ds <;> cases mask <;> rfl
+
 @[simp, grind =] lemma maskedSum_nil (m : List Bool) (s : Bool) : maskedSum [] m s = 0 := by rfl
+
 @[simp, grind =] lemma maskedSum_nil_right (ds : List ℕ) (s : Bool) : maskedSum ds [] s = 0 := by
   cases ds <;> rfl
+
 @[simp, grind =] lemma maskedSum_cons (d : ℕ) (ds : List ℕ) (b : Bool) (bs : List Bool) (s : Bool) :
     maskedSum (d :: ds) (b :: bs) s = (if b = s then d else 0) + maskedSum ds bs s := by rfl
+
 /-- Complementary masks sum to the total weight `ds.sum`. -/
 theorem maskedSum_true_add_false (ds : List ℕ) (mask : List Bool) (h : mask.length = ds.length) :
     maskedSum ds mask true + maskedSum ds mask false = ds.sum := by
@@ -283,9 +318,11 @@ private def dpPrefix (ds : List ℕ) (T : ℕ) : ℕ → List (Option ℕ)
         match prev.getD s none with
         | some j => some j
         | none => if d ≤ s ∧ (prev.getD (s - d) none).isSome then some (n + 1) else none
+
 private def dpFindOpt (tbl : List (Option ℕ)) : ℕ → ℕ × ℕ
   | 0 => (0, 1) | s + 1 => if (tbl.getD (s + 1) none).isSome then (s + 1, 1) else
       let res := dpFindOpt tbl s; (res.1, res.2 + 1)
+
 private def dpBacktrack (ds : List ℕ) (tbl : List (Option ℕ)) : ℕ → List Bool → List Bool × ℕ
   | 0, mask => (mask, 0)
   | s + 1, mask => match tbl.getD (s + 1) none with
@@ -457,7 +494,9 @@ theorem twoWayPartitionDP_spec (ds : List ℕ) : let res := twoWayPartitionDP ds
 
 /-- Canonical LSB-first binary encoding of a natural number (`Nat.bits n`). -/
 def encodeBinaryNat (n : ℕ) : List Bool := Nat.bits n
+
 lemma encodeBinaryNat_def (n : ℕ) : encodeBinaryNat n = Nat.bits n := by rfl
+
 @[simp, grind =] lemma encodeBinaryNat_zero : encodeBinaryNat 0 = [] := Nat.zero_bits
 
 private lemma encodeBinaryNat_eq_cons (n : ℕ) (hn : n ≠ 0) :
@@ -483,6 +522,7 @@ private lemma sum_bits_pow_eq (n : ℕ) : ∑ j ∈ Finset.range (encodeBinaryNa
 
 theorem encodeBinaryNat_injective : Function.Injective encodeBinaryNat := fun a b h ↦ by
   rw [← sum_bits_pow_eq a, ← sum_bits_pow_eq b, h]
+
 theorem length_encodeBinaryNat_le (n : ℕ) : (encodeBinaryNat n).length ≤ Nat.log 2 n + 1 := by
   induction n using Nat.strong_induction_on with | ind n ih =>
     rcases eq_or_ne n 0 with rfl | hn0
@@ -496,14 +536,18 @@ theorem length_encodeBinaryNat_le (n : ℕ) : (encodeBinaryNat n).length ≤ Nat
 /-- Prefix-free 2-bit delimiter binary encoding of `List ℕ`. -/
 def encodeBinaryNatList (ds : List ℕ) : List Bool :=
   ds.flatMap fun d ↦ (encodeBinaryNat d).flatMap (fun b ↦ [true, b]) ++ [false, false]
+
 lemma encodeBinaryNatList_def (ds : List ℕ) : encodeBinaryNatList ds =
     ds.flatMap (fun d ↦ (encodeBinaryNat d).flatMap (fun b ↦ [true, b]) ++ [false, false]) := by
   rfl
+
 @[simp, grind =] lemma encodeBinaryNatList_nil : encodeBinaryNatList [] = [] := by rfl
+
 @[simp, grind =] lemma encodeBinaryNatList_cons (d : ℕ) (ds : List ℕ) :
     encodeBinaryNatList (d :: ds) = (encodeBinaryNat d).flatMap (fun b ↦ [true, b]) ++
       [false, false] ++ encodeBinaryNatList ds := by
   simp [encodeBinaryNatList_def, List.append_assoc]
+
 theorem encodeBinaryNatList_injective : Function.Injective encodeBinaryNatList := by
   have htok : ∀ {bs₁ bs₂ r₁ r₂ : List Bool},
       bs₁.flatMap (fun b ↦ [true, b]) ++ [false, false] ++ r₁ =
@@ -520,6 +564,7 @@ theorem encodeBinaryNatList_injective : Function.Injective encodeBinaryNatList :
     cases ds₂ with | nil => have := congrArg List.length h; simp at this | cons d₂ ds₂ =>
       rw [encodeBinaryNatList_cons, encodeBinaryNatList_cons] at h
       obtain ⟨hb, hr⟩ := htok h; rw [encodeBinaryNat_injective hb, ih hr]
+
 theorem length_le_length_encodeBinaryNatList (ds : List ℕ) :
     ds.length ≤ (encodeBinaryNatList ds).length := by
   induction ds with | nil => simp | cons _ _ ih =>
@@ -529,16 +574,21 @@ theorem length_le_length_encodeBinaryNatList (ds : List ℕ) :
 def partitionLanguage : Set (List ℕ) :=
   {ds : List ℕ | ∃ mask : List Bool, mask.length = ds.length ∧
     maskedSum ds mask true = maskedSum ds mask false}
+
 lemma partitionLanguage_def : partitionLanguage = {ds : List ℕ | ∃ mask : List Bool,
     mask.length = ds.length ∧ maskedSum ds mask true = maskedSum ds mask false} := by rfl
+
 @[simp, grind =] lemma mem_partitionLanguage_iff (ds : List ℕ) : ds ∈ partitionLanguage ↔
     ∃ mask : List Bool, mask.length = ds.length ∧
       maskedSum ds mask true = maskedSum ds mask false := by rfl
+
 /-- Positive `Partition` language: `2 ≤ ds.length`, `∀ d ∈ ds, 1 ≤ d`, `ds ∈ partitionLanguage`. -/
 def posPartitionLanguage : Set (List ℕ) :=
   {ds : List ℕ | 2 ≤ ds.length ∧ (∀ d ∈ ds, 1 ≤ d) ∧ ds ∈ partitionLanguage}
+
 lemma posPartitionLanguage_def : posPartitionLanguage =
     {ds : List ℕ | 2 ≤ ds.length ∧ (∀ d ∈ ds, 1 ≤ d) ∧ ds ∈ partitionLanguage} := by rfl
+
 @[simp, grind =] lemma mem_posPartitionLanguage_iff (ds : List ℕ) : ds ∈ posPartitionLanguage ↔
     2 ≤ ds.length ∧ (∀ d ∈ ds, 1 ≤ d) ∧ ds ∈ partitionLanguage := by rfl
 
@@ -565,6 +615,7 @@ theorem mem_partitionLanguage_iff_twoWayPartitionImb_eq_zero (ds : List ℕ) :
       show Finset.univ.filter (fun i : Fin ds.length ↦ mask.getD i.1 false = false) = Eᶜ by
         ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, hget,
           decide_eq_false_iff_not, Finset.mem_compl], hEN]
+
 theorem mem_partitionLanguage_iff_twoWayPartitionVal_eq_half_sum (ds : List ℕ) :
     ds ∈ partitionLanguage ↔
       Finset.twoWayPartitionVal (fun i : Fin ds.length ↦ (ds[i] : ℝ)) =
@@ -627,8 +678,10 @@ private lemma list_range_add (a b : ℕ) :
 
 private def encBitIdx (L : List Bool) : ℕ → ℕ
   | 0 => 0 | p + 1 => if L.getD (2 * p) false then encBitIdx L p + 1 else 0
+
 private lemma encBitIdx_le (L : List Bool) (p : ℕ) : encBitIdx L p ≤ p := by
   induction p with | zero => exact le_rfl | succ p ih => rw [encBitIdx]; split_ifs <;> omega
+
 private lemma encBitIdx_cons (d : ℕ) (ds : List ℕ) :
     (∀ p ≤ (encodeBinaryNat d).length, encBitIdx (encodeBinaryNatList (d :: ds)) p = p) ∧
     (∀ q, encBitIdx (encodeBinaryNatList (d :: ds)) ((encodeBinaryNat d).length + 1 + q) =
@@ -645,6 +698,7 @@ private lemma encBitIdx_cons (d : ℕ) (ds : List ℕ) :
 private def colCount (L : List Bool) (side : ℕ → Bool) (sd : Bool) (B j : ℕ) : ℕ :=
   ((List.range B).filter fun p ↦ L.getD (2 * p) false && decide (encBitIdx L p = j) &&
     L.getD (2 * p + 1) false && (side p == sd)).length
+
 private def maskToSide : List ℕ → List Bool → ℕ → Bool
   | [], _, _ => false | _, [], _ => false
   | d :: ds, b :: bs, p => if p < (encodeBinaryNat d).length + 1 then b
@@ -777,6 +831,7 @@ private lemma side_align (ds : List ℕ) :
             ih.2 bs (by simpa using hml) q (by omega) h1 h2
 
 private def carryRec (c : ℕ → ℕ) : ℕ → ℕ | 0 => 0 | j + 1 => (carryRec c j + c j) / 2
+
 private lemma sum_col_eq_bits_add_carry (c k : ℕ → ℕ) (B : ℕ) (hk0 : k 0 = 0)
     (hstep : ∀ j < B, k (j + 1) = (k j + c j) / 2) :
     ∀ m ≤ B, (∑ j ∈ Finset.range m, c j * 2 ^ j) =
@@ -790,6 +845,7 @@ private lemma sum_col_eq_bits_add_carry (c k : ℕ → ℕ) (B : ℕ) (hk0 : k 0
       calc (k m + c m) * 2 ^ m = (2 * ((k m + c m) / 2) + (k m + c m) % 2) * 2 ^ m := by rw [hdm]
         _ = ((k m + c m) % 2) * 2 ^ m + ((k m + c m) / 2) * (2 * 2 ^ m) := by ring
     linarith
+
 private lemma bits_carry_eq_of_sum_eq (b₁ b₂ : ℕ → ℕ) :
     ∀ m k₁ k₂, (∀ j < m, b₁ j < 2 ∧ b₂ j < 2) →
       (∑ j ∈ Finset.range m, b₁ j * 2 ^ j) + k₁ * 2 ^ m =
@@ -806,40 +862,51 @@ section PolyTimeHelpers
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pmod2 [Finite αΓ] {f : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % 2) :=
   (psub hf (pmul (pconst 2) (pdiv hf (pconst 2)))).of_eq fun x ↦ by omega
+
 private lemma hL0_bin :
     ComputableInPolyTime encodeBinaryNatList (id : List Bool → List Bool) encodeBinaryNatList :=
   (computableInPolyTime_id (id : List Bool → List Bool)).reencode fun _ ↦ rfl
+
 private lemma hB0_bin :
     ComputableInPolyTime encodeBinaryNatList unaryUnit
       (fun ds ↦ (encodeBinaryNatList ds).length / 2) :=
@@ -1089,6 +1156,7 @@ private lemma computableInPolyTime_len_bin :
 private def keepPair (L : List Bool) (p : ℕ) : List Bool :=
   if L.getD (2 * p) false || (decide (0 < p) && L.getD (2 * (p - 1)) false) then
     [L.getD (2 * p) false, L.getD (2 * p + 1) false] else []
+
 private lemma computableInPolyTime_filterPos_bin :
     ComputableInPolyTime encodeBinaryNatList encodeBinaryNatList
       (fun ds ↦ ds.filter fun d ↦ decide (0 < d)) := by
@@ -1216,11 +1284,13 @@ theorem polyTimeManyOneReducible_partition_posPartition :
 /-- `posPartitionLanguage` belongs to `InNP encodeBinaryNatList`. -/
 theorem posPartitionLanguage_inNP : InNP encodeBinaryNatList posPartitionLanguage :=
   InNP.of_manyOneReducible polyTimeManyOneReducible_posPartition_partition partitionLanguage_inNP
+
 theorem isNPHard_posPartition_iff :
     IsNPHard encodeBinaryNatList posPartitionLanguage ↔
       IsNPHard encodeBinaryNatList partitionLanguage :=
   ⟨fun h ↦ h.of_manyOneReducible polyTimeManyOneReducible_posPartition_partition,
    fun h ↦ h.of_manyOneReducible polyTimeManyOneReducible_partition_posPartition⟩
+
 theorem isNPComplete_posPartition_iff :
     IsNPComplete encodeBinaryNatList posPartitionLanguage ↔
       IsNPComplete encodeBinaryNatList partitionLanguage := by
@@ -1243,6 +1313,7 @@ theorem partition_witness_433 :
   have h0 : Finset.twoWayPartitionImbNat (fun i : Fin 3 ↦ ([4, 3, 3] : List ℕ)[i]) = 0 := by
     exact_mod_cast h
   omega
+
 /-- Witness `[5, 5, 2, 2]`: `Val = 7`, `Imb = 0`, `∈ posPartitionLanguage`, verified by DP. -/
 theorem partition_witness_5522 :
     Finset.twoWayPartitionValNat (fun i : Fin 4 ↦ ([5, 5, 2, 2] : List ℕ)[i]) = 7 ∧

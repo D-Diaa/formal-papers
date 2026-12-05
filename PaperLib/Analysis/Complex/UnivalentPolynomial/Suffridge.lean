@@ -80,10 +80,12 @@ open scoped Polynomial Real
 namespace PaperLib.Polynomial
 
 private lemma coe_algebraMap_real (r : ℝ) : algebraMap ℝ ℂ r = (r : ℂ) := by rfl
+
 private lemma norm_exp_I_mul_pi_div (T : ℕ) :
     ‖Complex.exp (Complex.I * (Real.pi / (T : ℝ)))‖ = 1 := by
   rw [show Complex.I * (Real.pi / (T : ℝ)) = ((Real.pi / (T : ℝ) : ℝ) : ℂ) * Complex.I by
     push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
 private lemma exp_I_mul_pi_div_pow {T : ℕ} (hT : 1 ≤ T) :
     Complex.exp (Complex.I * (Real.pi / (T : ℝ))) ^ T = -1 := by
   have hTc : (T : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -99,10 +101,12 @@ def suffridgeCoeff (k N j : ℕ) : ℝ :=
   if 1 ≤ j ∧ j ≤ N then (1 - ((j - 1 : ℕ) : ℝ) / (N : ℝ)) *
     Real.sin (Real.pi * (k : ℝ) * (j : ℝ) / ((N : ℝ) + 1)) /
     Real.sin (Real.pi * (k : ℝ) / ((N : ℝ) + 1)) else 0
+
 theorem suffridgeCoeff_def (k N j : ℕ) : suffridgeCoeff k N j =
     if 1 ≤ j ∧ j ≤ N then (1 - ((j - 1 : ℕ) : ℝ) / (N : ℝ)) *
       Real.sin (Real.pi * (k : ℝ) * (j : ℝ) / ((N : ℝ) + 1)) /
       Real.sin (Real.pi * (k : ℝ) / ((N : ℝ) + 1)) else 0 := by rfl
+
 @[simp, grind =] theorem suffridgeCoeff_zero (k N : ℕ) : suffridgeCoeff k N 0 = 0 := by
   simp [suffridgeCoeff]
 
@@ -110,8 +114,10 @@ theorem suffridgeCoeff_def (k N j : ℕ) : suffridgeCoeff k N j =
 introduced by T. J. Suffridge (1969). -/
 def suffridge (k N : ℕ) : ℝ[X] :=
   ∑ j ∈ Finset.Icc 1 N, Polynomial.C (suffridgeCoeff k N j) * Polynomial.X ^ j
+
 theorem suffridge_def (k N : ℕ) : suffridge k N =
     ∑ j ∈ Finset.Icc 1 N, Polynomial.C (suffridgeCoeff k N j) * Polynomial.X ^ j := by rfl
+
 /-- Coefficient extraction for `PaperLib.Polynomial.suffridge`. -/
 @[simp, grind =] theorem coeff_suffridge (k N j : ℕ) :
     (suffridge k N).coeff j = suffridgeCoeff k N j := by
@@ -130,9 +136,11 @@ private lemma sin_pi_mul_div_pos {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
   have hklt : (k : ℝ) ≤ N := Nat.cast_le.mpr hkN
   refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_
   rw [div_lt_iff₀ (by positivity)]; nlinarith [Real.pi_pos]
+
 private lemma sin_half_suffridge_pos (N : ℕ) : 0 < Real.sin (Real.pi / (2 * (N : ℝ) + 2)) := by
   refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_
   rw [div_lt_iff₀ (by positivity)]; nlinarith [Real.pi_pos]
+
 private lemma cos_half_suffridge_pos {N : ℕ} (hN : 1 ≤ N) :
     0 < Real.cos (Real.pi / (2 * (N : ℝ) + 2)) := by
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
@@ -143,9 +151,11 @@ private lemma cos_half_suffridge_pos {N : ℕ} (hN : 1 ≤ N) :
 /-- The linear coefficient $\sigma_{1, k}$ of $S_{k, N}$ equals $1$ whenever $1 \le k \le N$. -/
 theorem suffridgeCoeff_one {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) : suffridgeCoeff k N 1 = 1 := by
   rw [suffridgeCoeff, ite_eq_left ⟨le_rfl, hk1.trans hkN⟩]; simp [(sin_pi_mul_div_pos hk1 hkN).ne']
+
 /-- For $1 \le k \le N$, the coefficient of $X$ in `PaperLib.Polynomial.suffridge k N` is $1$. -/
 theorem coeff_suffridge_one {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     (suffridge k N).coeff 1 = 1 := by rw [coeff_suffridge, suffridgeCoeff_one hk1 hkN]
+
 /-- Normalization $S_{k, N}(X) = X + \sum_{j = 2}^N \sigma_{j, k} X^j$ for $1 \le k \le N$. -/
 theorem suffridge_eq_X_add_sum {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     suffridge k N = Polynomial.X +
@@ -154,6 +164,7 @@ theorem suffridge_eq_X_add_sum {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     have hN : 1 ≤ N := hk1.trans hkN; ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
   rw [suffridge_def, hIcc, Finset.sum_insert (by simp), suffridgeCoeff_one hk1 hkN, map_one,
     one_mul, pow_one]
+
 /-- Every coefficient $\sigma_{j, 1}$ ($1 \le j \le N$) of $S_{1, N}$ is strictly positive. -/
 theorem suffridgeCoeff_one_pos {N j : ℕ} (hj1 : 1 ≤ j) (hjN : j ≤ N) :
     0 < suffridgeCoeff 1 N j := by
@@ -162,6 +173,7 @@ theorem suffridgeCoeff_one_pos {N j : ℕ} (hj1 : 1 ≤ j) (hjN : j ≤ N) :
   rw [suffridgeCoeff, ite_eq_left ⟨hj1, hjN⟩]; push_cast; rw [mul_one]
   exact div_pos (mul_pos (sub_pos.mpr ((div_lt_one hNpos).mpr hjlt)) (sin_pi_mul_div_pos hj1 hjN))
     (by simpa using sin_pi_mul_div_pos le_rfl hN)
+
 /-- Leading coefficient formula $\sigma_{N, k} = (-1)^{k + 1} / N$ for $1 \le k \le N$. -/
 theorem suffridgeCoeff_top {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     suffridgeCoeff k N N = (-1 : ℝ) ^ (k + 1) / (N : ℝ) := by
@@ -176,10 +188,12 @@ theorem suffridgeCoeff_top {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     show (-1 : ℝ) ^ k * -Real.sin (Real.pi * (k : ℝ) / ((N : ℝ) + 1)) =
         (-1 : ℝ) ^ (k + 1) * Real.sin (Real.pi * (k : ℝ) / ((N : ℝ) + 1)) by rw [pow_succ]; ring,
     mul_div_assoc, mul_div_cancel_right₀ _ (sin_pi_mul_div_pos hk1 hkN).ne', one_div_mul_eq_div]
+
 /-- Top degree-$N$ coefficient of `PaperLib.Polynomial.suffridge k N` for $1 \le k \le N$. -/
 theorem coeff_suffridge_top {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     (suffridge k N).coeff N = (-1 : ℝ) ^ (k + 1) / (N : ℝ) := by
   rw [coeff_suffridge, suffridgeCoeff_top hk1 hkN]
+
 /-- For $1 \le k \le N$, the Suffridge polynomial $S_{k, N}$ has exact degree $N$. -/
 theorem natDegree_suffridge {k N : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ N) :
     (suffridge k N).natDegree = N := by
@@ -320,6 +334,7 @@ def foldSuffridgeCoeff (T n j : ℕ) : ℝ :=
       (Real.sin (Real.pi * (2 + (T : ℝ) * ((k - 1 : ℕ) : ℝ)) /
           (2 + (T : ℝ) * ((n - 1 : ℕ) : ℝ))) /
         Real.sin (Real.pi * (T : ℝ) * (k : ℝ) / (2 + (T : ℝ) * ((n - 1 : ℕ) : ℝ)))) else 0
+
 theorem foldSuffridgeCoeff_def (T n j : ℕ) : foldSuffridgeCoeff T n j =
     if 1 ≤ j ∧ j ≤ n then (1 - (((j - 1) * T : ℕ) : ℝ) / ((1 + (n - 1) * T : ℕ) : ℝ)) *
       ∏ k ∈ Finset.Icc 1 (j - 1),
@@ -327,8 +342,10 @@ theorem foldSuffridgeCoeff_def (T n j : ℕ) : foldSuffridgeCoeff T n j =
             (2 + (T : ℝ) * ((n - 1 : ℕ) : ℝ))) /
           Real.sin (Real.pi * (T : ℝ) * (k : ℝ) / (2 + (T : ℝ) * ((n - 1 : ℕ) : ℝ)))) else 0 := by
   rfl
+
 @[simp, grind =] theorem foldSuffridgeCoeff_zero (T n : ℕ) : foldSuffridgeCoeff T n 0 = 0 := by
   simp [foldSuffridgeCoeff]
+
 theorem foldSuffridgeCoeff_one {T n : ℕ} (hn : 1 ≤ n) : foldSuffridgeCoeff T n 1 = 1 := by
   rw [foldSuffridgeCoeff, ite_eq_left ⟨le_rfl, hn⟩]; simp
 
@@ -337,6 +354,7 @@ $S^{(T)}(X) = \sum_{j = 1}^n c_{T, n, j} X^{1 + (j - 1) T} \in \mathbb{R}[X]$
 (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020). -/
 def foldSuffridge (T n : ℕ) : ℝ[X] :=
   ∑ j ∈ Finset.Icc 1 n, Polynomial.C (foldSuffridgeCoeff T n j) * Polynomial.X ^ (1 + (j - 1) * T)
+
 theorem foldSuffridge_def (T n : ℕ) : foldSuffridge T n = ∑ j ∈ Finset.Icc 1 n,
     Polynomial.C (foldSuffridgeCoeff T n j) * Polynomial.X ^ (1 + (j - 1) * T) := by rfl
 
@@ -347,6 +365,7 @@ private lemma foldSuffridge_sin_num_pos {T n k : ℕ} (hT : 1 ≤ T) (hkn : k �
   have hklt : ((k - 1 : ℕ) : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : k - 1 < n - 1)
   refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ((div_lt_iff₀ (by positivity)).mpr ?_)
   have hmul := mul_lt_mul_of_pos_left hklt hTpos; nlinarith [Real.pi_pos]
+
 private lemma foldSuffridge_sin_den_pos {T n k : ℕ} (hT : 1 ≤ T) (hkn : k ≤ n - 1) (hk1 : 1 ≤ k) :
     0 < Real.sin (Real.pi * (T : ℝ) * (k : ℝ) / (2 + (T : ℝ) * ((n - 1 : ℕ) : ℝ))) := by
   have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
@@ -366,6 +385,7 @@ theorem foldSuffridgeCoeff_pos {T n j : ℕ} (hT : 1 ≤ T) (hj1 : 1 ≤ j) (hjn
   rcases Finset.mem_Icc.mp hk with ⟨hk1, hkj⟩
   exact div_pos (foldSuffridge_sin_num_pos hT (by omega) hk1)
     (foldSuffridge_sin_den_pos hT (by omega) hk1)
+
 /-- Coefficient formula for `PaperLib.Polynomial.foldSuffridge T n` at any degree $m$ when
 $T \ge 1$. -/
 theorem coeff_foldSuffridge {T : ℕ} (hT : 1 ≤ T) (n m : ℕ) : (foldSuffridge T n).coeff m =
@@ -398,16 +418,19 @@ theorem coeff_foldSuffridge_add_mul {T : ℕ} (hT : 1 ≤ T) (n k : ℕ) :
   rw [coeff_foldSuffridge hT]; have hsub : 1 + k * T - 1 = k * T := by omega
   rw [ite_eq_left ⟨by omega, by rw [hsub]; exact Nat.mul_mod_left k T⟩, hsub,
     Nat.mul_div_cancel k (by omega : 0 < T)]
+
 /-- Constant term of `PaperLib.Polynomial.foldSuffridge T n` is zero. -/
 @[simp, grind =] theorem coeff_foldSuffridge_zero (T n : ℕ) : (foldSuffridge T n).coeff 0 = 0 := by
   rw [foldSuffridge_def, finsetSum_coeff]
   exact Finset.sum_eq_zero fun j _ ↦ by
     rw [coeff_C_mul, coeff_X_pow, ite_eq_right (by omega), mul_zero]
+
 /-- Linear coefficient of `PaperLib.Polynomial.foldSuffridge T n` equals $1$ for $T \ge 1$ and
 $n \ge 1$. -/
 theorem coeff_foldSuffridge_one {T n : ℕ} (hT : 1 ≤ T) (hn : 1 ≤ n) :
     (foldSuffridge T n).coeff 1 = 1 := by
   simpa using (coeff_foldSuffridge_add_mul hT n 0).trans (foldSuffridgeCoeff_one hn)
+
 /-- Normalization $S^{(T)}(X) = X + \sum_{j = 2}^n c_{T, n, j} X^{1 + (j - 1) T}$ for $n \ge 1$. -/
 theorem foldSuffridge_eq_X_add_sum {T n : ℕ} (hn : 1 ≤ n) : foldSuffridge T n = Polynomial.X +
     ∑ j ∈ Finset.Icc 2 n,
@@ -442,10 +465,12 @@ theorem foldSuffridgeCoeff_top {T n : ℕ} (hT : 1 ≤ T) (hn : 1 ≤ n) :
         Real.sin_pi_sub]
   rw [hprod_eq, div_self hden_ne, mul_one,
     one_sub_div (by exact_mod_cast (by omega : 1 + (n - 1) * T ≠ 0))]; congr 1; push_cast; ring
+
 /-- Top degree-$(1 + (n - 1) T)$ coefficient of `PaperLib.Polynomial.foldSuffridge T n`. -/
 theorem coeff_foldSuffridge_top {T n : ℕ} (hT : 1 ≤ T) (hn : 1 ≤ n) :
     (foldSuffridge T n).coeff (1 + (n - 1) * T) = 1 / ((1 + (n - 1) * T : ℕ) : ℝ) := by
   rw [coeff_foldSuffridge_add_mul hT, Nat.sub_add_cancel hn, foldSuffridgeCoeff_top hT hn]
+
 /-- Exact degree $\deg S^{(T)} = 1 + (n - 1) T$ for $T \ge 1$ and $n \ge 1$. -/
 theorem natDegree_foldSuffridge {T n : ℕ} (hT : 1 ≤ T) (hn : 1 ≤ n) :
     (foldSuffridge T n).natDegree = 1 + (n - 1) * T := by
@@ -596,6 +621,7 @@ theorem aeval_foldSuffridge_two {n : ℕ} (h : 1 ≤ n) (z : ℂ) :
       simp [hsuff0]
     · exact False.elim (hnot (Finset.mem_image.mpr ⟨q + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
         by omega⟩))
+
 /-- Closed-form boundary evaluation $S^{(2)}(1) = n^2 / (2 n - 1)$ for $n \ge 1$. -/
 theorem eval_one_foldSuffridge_two {n : ℕ} (hn : 1 ≤ n) :
     (foldSuffridge 2 n).eval 1 = (n : ℝ) ^ 2 / (2 * (n : ℝ) - 1) := by
@@ -612,6 +638,7 @@ theorem eval_one_foldSuffridge_two {n : ℕ} (hn : 1 ≤ n) :
       ∑ j ∈ Finset.Ico 1 (n + 1), (f (j + 1) - f j) from
       Finset.sum_congr rfl fun j _ ↦ by dsimp only [f]; push_cast; ring,
     Finset.sum_Ico_sub f (by omega)]; dsimp only [f]; push_cast; ring
+
 /-- Closed-form imaginary-axis evaluation $S^{(2)}(i) = i \cdot n / (2 n - 1)$ for $n \ge 1$. -/
 theorem aeval_I_foldSuffridge_two {n : ℕ} (hn : 1 ≤ n) :
     (foldSuffridge 2 n).aeval Complex.I = Complex.I * (((n : ℝ) / (2 * (n : ℝ) - 1) : ℝ) : ℂ) := by
@@ -634,6 +661,7 @@ theorem aeval_I_foldSuffridge_two {n : ℕ} (hn : 1 ≤ n) :
           ring
         dsimp only [g]; rw [pow_succ, hpow_j]; push_cast; ring,
     Finset.sum_Ico_sub g (by omega)]; dsimp only [g]; push_cast; ring
+
 /-- Directional modulus ratio $\frac{1}{S^{(2)}(1)} |S^{(2)}(i)| = \frac{1}{n}$ for $n \ge 1$. -/
 theorem inv_eval_one_mul_norm_aeval_I_foldSuffridge_two {n : ℕ} (hn : 1 ≤ n) :
     (1 / (foldSuffridge 2 n).eval 1) * ‖(foldSuffridge 2 n).aeval Complex.I‖ = 1 / (n : ℝ) := by
@@ -651,23 +679,29 @@ $\deg P \le 1 + (n - 1) T$, and all nonzero exponents lie in $\{1 + j T : 0 \le 
 def IsFoldSymmetricPolynomial (T n : ℕ) (P : ℝ[X]) : Prop :=
   P.coeff 0 = 0 ∧ P.coeff 1 = 1 ∧ P.natDegree ≤ 1 + (n - 1) * T ∧
     ∀ m : ℕ, P.coeff m ≠ 0 → ∃ j < n, m = 1 + j * T
+
 @[grind =] theorem isFoldSymmetricPolynomial_iff {T n : ℕ} {P : ℝ[X]} :
     IsFoldSymmetricPolynomial T n P ↔ P.coeff 0 = 0 ∧ P.coeff 1 = 1 ∧
       P.natDegree ≤ 1 + (n - 1) * T ∧ ∀ m : ℕ, P.coeff m ≠ 0 → ∃ j < n, m = 1 + j * T := by rfl
+
 /-- Class $\mathcal{S}_N^T$ ($N = 1 + (n - 1) T$): normalized real $T$-fold-symmetric polynomials
 univalent on `Metric.ball (0 : ℂ) 1`. -/
 def IsFoldSymmetricSchlicht (T n : ℕ) (P : ℝ[X]) : Prop :=
   IsFoldSymmetricPolynomial T n P ∧ Complex.IsSchlicht (fun z : ℂ ↦ P.aeval z)
+
 @[grind =] theorem isFoldSymmetricSchlicht_iff {T n : ℕ} {P : ℝ[X]} :
     IsFoldSymmetricSchlicht T n P ↔
       IsFoldSymmetricPolynomial T n P ∧ Complex.IsSchlicht (fun z : ℂ ↦ P.aeval z) := by rfl
+
 /-- Exact-degree normalized real $T$-fold-symmetric schlicht polynomials of degree
 $N = 1 + (n - 1) T$. -/
 def IsExactFoldSymmetricSchlicht (T n : ℕ) (P : ℝ[X]) : Prop :=
   IsFoldSymmetricSchlicht T n P ∧ P.natDegree = 1 + (n - 1) * T
+
 @[grind =] theorem isExactFoldSymmetricSchlicht_iff {T n : ℕ} {P : ℝ[X]} :
     IsExactFoldSymmetricSchlicht T n P ↔
       IsFoldSymmetricSchlicht T n P ∧ P.natDegree = 1 + (n - 1) * T := by rfl
+
 /-- For $T \ge 1$ and $n \ge 1$, `PaperLib.Polynomial.foldSuffridge T n` is normalized
 $T$-fold-symmetric. -/
 theorem isFoldSymmetricPolynomial_foldSuffridge {T n : ℕ} (hT : 1 ≤ T) (hn : 1 ≤ n) :
@@ -684,19 +718,23 @@ theorem isFoldSymmetricPolynomial_foldSuffridge {T n : ℕ} (hT : 1 ≤ T) (hn :
 on $B(0, 1)$ (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020; Dmitrishin–Gray–Stokolos 2022). -/
 def FoldSuffridgeUnivalentConjecture (T n : ℕ) : Prop :=
   Complex.IsSchlicht (fun z : ℂ ↦ (foldSuffridge T n).aeval z)
+
 @[grind =] theorem foldSuffridgeUnivalentConjecture_iff {T n : ℕ} :
     FoldSuffridgeUnivalentConjecture T n ↔
       Complex.IsSchlicht (fun z : ℂ ↦ (foldSuffridge T n).aeval z) := by rfl
+
 /-- **Ruscheweyh quasi-extremality conjecture for $T$-fold-symmetric Suffridge polynomials**:
 $S^{(T)}$ is univalent on $B(0, 1)$ and all roots of $(S^{(T)})'$ lie on the unit circle
 (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020; Dmitrishin–Gray–Stokolos 2022). -/
 def FoldSuffridgeQuasiExtremalConjecture (T n : ℕ) : Prop :=
   Complex.IsSchlicht (fun z : ℂ ↦ (foldSuffridge T n).aeval z) ∧
     ∀ z : ℂ, ((foldSuffridge T n).map (algebraMap ℝ ℂ)).derivative.IsRoot z → ‖z‖ = 1
+
 @[grind =] theorem foldSuffridgeQuasiExtremalConjecture_iff {T n : ℕ} :
     FoldSuffridgeQuasiExtremalConjecture T n ↔
       Complex.IsSchlicht (fun z : ℂ ↦ (foldSuffridge T n).aeval z) ∧
         ∀ z : ℂ, ((foldSuffridge T n).map (algebraMap ℝ ℂ)).derivative.IsRoot z → ‖z‖ = 1 := by rfl
+
 /-- **Coefficient-maximality conjecture for $T$-fold-symmetric Suffridge polynomials**: $S^{(T)}$
 maximizes $|a_k|$ for every $k$ over all $P \in \mathcal{S}_N^T$ ($N = 1 + (n - 1) T$) with leading
 coefficient $1 / N$ (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020; Dmitrishin–Gray–Stokolos 2022). -/
@@ -705,11 +743,13 @@ def FoldSuffridgeCoeffMaxConjecture (T n : ℕ) : Prop :=
     ∀ P : ℝ[X], IsFoldSymmetricSchlicht T n P →
       P.coeff (1 + (n - 1) * T) = 1 / ((1 + (n - 1) * T : ℕ) : ℝ) →
         ∀ k : ℕ, |P.coeff k| ≤ (foldSuffridge T n).coeff k
+
 @[grind =] theorem foldSuffridgeCoeffMaxConjecture_iff {T n : ℕ} :
     FoldSuffridgeCoeffMaxConjecture T n ↔ IsExactFoldSymmetricSchlicht T n (foldSuffridge T n) ∧
       ∀ P : ℝ[X], IsFoldSymmetricSchlicht T n P →
         P.coeff (1 + (n - 1) * T) = 1 / ((1 + (n - 1) * T : ℕ) : ℝ) →
           ∀ k : ℕ, |P.coeff k| ≤ (foldSuffridge T n).coeff k := by rfl
+
 /-- **Maximum-modulus conjecture for $T$-fold-symmetric Suffridge polynomials**:
 $\max_{P \in \mathcal{S}_N^T} \max_{\|z\| \le 1} |P(z)| = S^{(T)}(1)$ for $N = 1 + (n - 1) T$
 (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020; Dmitrishin–Gray–Stokolos 2022). -/
@@ -717,10 +757,12 @@ def FoldSuffridgeMaxModulusConjecture (T n : ℕ) : Prop :=
   IsExactFoldSymmetricSchlicht T n (foldSuffridge T n) ∧
     ∀ P : ℝ[X], IsFoldSymmetricSchlicht T n P →
       ∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖P.aeval z‖ ≤ (foldSuffridge T n).eval 1
+
 @[grind =] theorem foldSuffridgeMaxModulusConjecture_iff {T n : ℕ} :
     FoldSuffridgeMaxModulusConjecture T n ↔ IsExactFoldSymmetricSchlicht T n (foldSuffridge T n) ∧
       ∀ P : ℝ[X], IsFoldSymmetricSchlicht T n P →
         ∀ z ∈ Metric.closedBall (0 : ℂ) 1, ‖P.aeval z‖ ≤ (foldSuffridge T n).eval 1 := by rfl
+
 /-- **Minimum directional-modulus ratio conjecture for $T$-fold-symmetric Suffridge polynomials**:
 $S^{(T)}$ minimizes $|P(e^{i\pi / T})| / P(1)$ over $P \in \mathcal{S}_N^T$ ($N = 1 + (n - 1) T$)
 (Dmitrishin–Smorodin–Stokolos–Tohaneanu 2020; Dmitrishin–Gray–Stokolos 2022). -/
@@ -730,6 +772,7 @@ def FoldSuffridgeMinDirRatioConjecture (T n : ℕ) : Prop :=
       (1 / (foldSuffridge T n).eval 1) *
           ‖(foldSuffridge T n).aeval (Complex.exp (Complex.I * (Real.pi / (T : ℝ))))‖ ≤
         (1 / P.eval 1) * ‖P.aeval (Complex.exp (Complex.I * (Real.pi / (T : ℝ))))‖
+
 @[grind =] theorem foldSuffridgeMinDirRatioConjecture_iff {T n : ℕ} :
     FoldSuffridgeMinDirRatioConjecture T n ↔ IsExactFoldSymmetricSchlicht T n (foldSuffridge T n) ∧
       ∀ P : ℝ[X], IsFoldSymmetricSchlicht T n P →
@@ -741,6 +784,7 @@ def FoldSuffridgeMinDirRatioConjecture (T n : ℕ) : Prop :=
 theorem FoldSuffridgeQuasiExtremalConjecture.univalent {T n : ℕ}
     (h : FoldSuffridgeQuasiExtremalConjecture T n) : FoldSuffridgeUnivalentConjecture T n := by
   exact h.1
+
 /-- Coefficient maximality of $S^{(T)}$ implies univalence of $S^{(T)}$. -/
 theorem FoldSuffridgeCoeffMaxConjecture.univalent {T n : ℕ}
     (h : FoldSuffridgeCoeffMaxConjecture T n) : FoldSuffridgeUnivalentConjecture T n := by
@@ -751,6 +795,7 @@ theorem FoldSuffridgeCoeffMaxConjecture.univalent {T n : ℕ}
 /-- For $n = 1$, `PaperLib.Polynomial.foldSuffridge T 1` is the linear monomial $X$. -/
 theorem foldSuffridge_one_right (T : ℕ) : foldSuffridge T 1 = Polynomial.X := by
   rw [foldSuffridge_eq_X_add_sum le_rfl]; simp
+
 /-- Every normalized $T$-fold-symmetric polynomial of order $n = 1$ equals $X$. -/
 theorem eq_X_of_isFoldSymmetricPolynomial_one {T : ℕ} {P : ℝ[X]}
     (hP : IsFoldSymmetricPolynomial T 1 P) : P = Polynomial.X := by
@@ -759,6 +804,7 @@ theorem eq_X_of_isFoldSymmetricPolynomial_one {T : ℕ} {P : ℝ[X]}
   · rw [coeff_X, ite_eq_right (Ne.symm hm)]; by_contra hne
     rcases hP.2.2.2 m hne with ⟨j, hj1, rfl⟩; obtain rfl : j = 0 := by omega
     exact hm (by simp)
+
 private lemma isExactFoldSymmetricSchlicht_foldSuffridge_one (T : ℕ) :
     IsExactFoldSymmetricSchlicht T 1 (foldSuffridge T 1) := by
   rw [foldSuffridge_one_right]
@@ -767,9 +813,11 @@ private lemma isExactFoldSymmetricSchlicht_foldSuffridge_one (T : ℕ) :
   rw [coeff_X] at hm; by_cases h1 : 1 = m
   · subst h1; exact ⟨0, Nat.zero_lt_one, by simp⟩
   · rw [ite_eq_right h1] at hm; exact False.elim (hm rfl)
+
 /-- Unconditional validity of `PaperLib.Polynomial.FoldSuffridgeUnivalentConjecture` for $n = 1$. -/
 theorem foldSuffridgeUnivalentConjecture_one (T : ℕ) : FoldSuffridgeUnivalentConjecture T 1 := by
   exact (isExactFoldSymmetricSchlicht_foldSuffridge_one T).1.2
+
 /-- Unconditional validity of `PaperLib.Polynomial.FoldSuffridgeQuasiExtremalConjecture` for
 $n = 1$. -/
 theorem foldSuffridgeQuasiExtremalConjecture_one (T : ℕ) :
@@ -777,17 +825,20 @@ theorem foldSuffridgeQuasiExtremalConjecture_one (T : ℕ) :
   refine ⟨foldSuffridgeUnivalentConjecture_one T, fun _ hz ↦ ?_⟩
   rw [foldSuffridge_one_right, Polynomial.map_X, derivative_X, IsRoot.def, eval_one] at hz
   exact False.elim (one_ne_zero hz)
+
 /-- Unconditional validity of `PaperLib.Polynomial.FoldSuffridgeCoeffMaxConjecture` for $n = 1$. -/
 theorem foldSuffridgeCoeffMaxConjecture_one (T : ℕ) : FoldSuffridgeCoeffMaxConjecture T 1 := by
   refine ⟨isExactFoldSymmetricSchlicht_foldSuffridge_one T, fun _ hP _ k ↦ ?_⟩
   rw [eq_X_of_isFoldSymmetricPolynomial_one hP.1, foldSuffridge_one_right, coeff_X]
   split_ifs <;> simp
+
 /-- Unconditional validity of `PaperLib.Polynomial.FoldSuffridgeMaxModulusConjecture` for
 $n = 1$. -/
 theorem foldSuffridgeMaxModulusConjecture_one (T : ℕ) : FoldSuffridgeMaxModulusConjecture T 1 := by
   refine ⟨isExactFoldSymmetricSchlicht_foldSuffridge_one T, fun _ hP _ hz ↦ ?_⟩
   rw [eq_X_of_isFoldSymmetricPolynomial_one hP.1, foldSuffridge_one_right, aeval_X, eval_X]
   simpa [Metric.mem_closedBall, dist_zero_right] using hz
+
 /-- Unconditional validity of `PaperLib.Polynomial.FoldSuffridgeMinDirRatioConjecture` for
 $n = 1$. -/
 theorem foldSuffridgeMinDirRatioConjecture_one (T : ℕ) :
@@ -802,6 +853,7 @@ theorem foldSuffridge_two_right {T : ℕ} (hT : 1 ≤ T) : foldSuffridge T 2 =
     Polynomial.X + Polynomial.C (1 / ((1 + T : ℕ) : ℝ)) * Polynomial.X ^ (1 + T) := by
   rw [foldSuffridge_eq_X_add_sum (by omega : 1 ≤ 2), Finset.Icc_self, Finset.sum_singleton,
     foldSuffridgeCoeff_top hT (by omega : 1 ≤ 2)]; simp
+
 /-- Every normalized $T$-fold-symmetric polynomial of order $n = 2$ ($T \ge 1$) has the binomial
 form $P(X) = X + P_{1 + T} X^{1 + T}$. -/
 theorem eq_X_add_C_mul_X_pow_of_isFoldSymmetricPolynomial_two {T : ℕ} (hT : 1 ≤ T) {P : ℝ[X]}

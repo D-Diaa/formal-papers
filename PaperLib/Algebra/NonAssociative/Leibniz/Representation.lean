@@ -67,10 +67,12 @@ variable {B₃ : LeibnizBimodule R L M₃}
 attribute [coe] Hom.toLinearMap
 /-- Coercion from a Leibniz bimodule morphism to its underlying `R`-linear map. -/
 instance instCoeToLinearMap : CoeOut (Hom B₁ B₂) (M₁ →ₗ[R] M₂) := ⟨Hom.toLinearMap⟩
+
 /-- `FunLike` instance on `LeibnizBimodule.Hom`. -/
 instance instFunLike : FunLike (Hom B₁ B₂) M₁ M₂ where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact LinearMap.ext (congrFun h)
+
 /-- `LinearMapClass` instance on `LeibnizBimodule.Hom`. -/
 instance instLinearMapClass : LinearMapClass (Hom B₁ B₂) R M₁ M₂ where
   map_add f x y := f.toLinearMap.map_add x y
@@ -78,37 +80,48 @@ instance instLinearMapClass : LinearMapClass (Hom B₁ B₂) R M₁ M₂ where
 
 /-- The underlying function `f.toFun` of a `Hom` agrees with `⇑f`. -/
 theorem toFun_eq_coe (f : Hom B₁ B₂) : f.toFun = ⇑f := by rfl
+
 /-- Coercing `f : Hom B₁ B₂` via its underlying `R`-linear map gives `⇑f`. -/
 @[simp, norm_cast] theorem coe_toLinearMap (f : Hom B₁ B₂) : ⇑(f : M₁ →ₗ[R] M₂) = f := by rfl
+
 /-- Applying a constructed `Hom` evaluates its underlying linear map. -/
 @[simp] theorem mk_apply (f : M₁ →ₗ[R] M₂) (hl hr) (m : M₁) :
     (⟨f, hl, hr⟩ : Hom B₁ B₂) m = f m := by rfl
+
 /-- The underlying `R`-linear map of a constructed `Hom` is the given linear map. -/
 @[simp] theorem toLinearMap_mk (f : M₁ →ₗ[R] M₂) (hl hr) :
     ((⟨f, hl, hr⟩ : Hom B₁ B₂) : M₁ →ₗ[R] M₂) = f := by rfl
+
 /-- A Leibniz bimodule morphism preserves the left `L`-action. -/
 @[simp] theorem map_lact (f : Hom B₁ B₂) (x : L) (m : M₁) :
     f (B₁.lact x m) = B₂.lact x (f m) := f.map_lact' x m
+
 /-- A Leibniz bimodule morphism preserves the right `L`-action. -/
 @[simp] theorem map_ract (f : Hom B₁ B₂) (m : M₁) (x : L) :
     f (B₁.ract m x) = B₂.ract (f m) x := f.map_ract' m x
+
 /-- Two Leibniz bimodule morphisms are equal if they agree pointwise. -/
 @[ext] theorem ext {f g : Hom B₁ B₂} (h : ∀ m, f m = g m) : f = g := DFunLike.ext f g h
 
 /-- The identity morphism on a Leibniz bimodule `B₁`. -/
 def id : Hom B₁ B₁ := ⟨LinearMap.id, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- The identity `Hom` coerces to the identity function. -/
 @[simp, norm_cast] theorem coe_id : ⇑(id : Hom B₁ B₁) = _root_.id := by rfl
+
 /-- Applying the identity `Hom` leaves every element unchanged. -/
 theorem id_apply (m : M₁) : (id : Hom B₁ B₁) m = m := by rfl
+
 /-- The underlying `R`-linear map of `Hom.id` is `LinearMap.id`. -/
 @[simp] theorem toLinearMap_id : ((id : Hom B₁ B₁) : M₁ →ₗ[R] M₁) = LinearMap.id := by rfl
 
 /-- The zero morphism between Leibniz bimodules. -/
 instance instZero : Zero (Hom B₁ B₂) :=
   ⟨{ toLinearMap := 0, map_lact' := fun _ _ ↦ by simp, map_ract' := fun _ _ ↦ by simp }⟩
+
 /-- Applying the zero `Hom` yields `0`. -/
 @[simp] theorem zero_apply (m : M₁) : (0 : Hom B₁ B₂) m = 0 := by rfl
+
 /-- `LeibnizBimodule.Hom B₁ B₂` is inhabited by the zero morphism. -/
 instance instInhabited : Inhabited (Hom B₁ B₂) := ⟨0⟩
 
@@ -117,18 +130,24 @@ def comp (f : Hom B₂ B₃) (g : Hom B₁ B₂) : Hom B₁ B₃ where
   toLinearMap := f.toLinearMap.comp g.toLinearMap
   map_lact' _ _ := by simp
   map_ract' _ _ := by simp
+
 /-- The composition of two `Hom`s coerces to the composition of their underlying maps. -/
 @[simp, norm_cast] theorem coe_comp (f : Hom B₂ B₃) (g : Hom B₁ B₂) :
     ⇑(f.comp g) = f ∘ g := by rfl
+
 /-- Applying `f.comp g` to `m` equals `f (g m)`. -/
 theorem comp_apply (f : Hom B₂ B₃) (g : Hom B₁ B₂) (m : M₁) : f.comp g m = f (g m) := by rfl
+
 /-- The underlying `R`-linear map of `f.comp g` is the linear-map composition. -/
 @[simp] theorem toLinearMap_comp (f : Hom B₂ B₃) (g : Hom B₁ B₂) :
     (f.comp g : M₁ →ₗ[R] M₃) = (f : M₂ →ₗ[R] M₃).comp (g : M₁ →ₗ[R] M₂) := by rfl
+
 /-- Right-composing a `Hom` with `Hom.id` leaves it unchanged. -/
 @[simp] theorem comp_id (f : Hom B₁ B₂) : f.comp id = f := by rfl
+
 /-- Left-composing a `Hom` with `Hom.id` leaves it unchanged. -/
 @[simp] theorem id_comp (f : Hom B₁ B₂) : id.comp f = f := by rfl
+
 /-- Associativity of composition of Leibniz bimodule morphisms. -/
 theorem comp_assoc {M₄ : Type*} [AddCommGroup M₄] [Module R M₄] {B₄ : LeibnizBimodule R L M₄}
     (f : Hom B₃ B₄) (g : Hom B₂ B₃) (h : Hom B₁ B₂) :
@@ -164,6 +183,7 @@ def toHom (e : Equiv B₁ B₂) : Hom B₁ B₂ where
 attribute [coe] Equiv.toLinearEquiv
 /-- Coercion from a Leibniz bimodule equivalence to its underlying `LinearEquiv`. -/
 instance instCoeToLinearEquiv : CoeOut (Equiv B₁ B₂) (M₁ ≃ₗ[R] M₂) := ⟨Equiv.toLinearEquiv⟩
+
 /-- `EquivLike` instance on `LeibnizBimodule.Equiv`. -/
 instance instEquivLike : EquivLike (Equiv B₁ B₂) M₁ M₂ where
   coe e := e.toFun
@@ -171,6 +191,7 @@ instance instEquivLike : EquivLike (Equiv B₁ B₂) M₁ M₂ where
   left_inv e := e.left_inv
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact LinearEquiv.ext (congrFun h₁)
+
 /-- `LinearEquivClass` instance on `LeibnizBimodule.Equiv`. -/
 instance instLinearEquivClass : LinearEquivClass (Equiv B₁ B₂) R M₁ M₂ where
   map_add e x y := e.toLinearEquiv.map_add x y
@@ -178,30 +199,39 @@ instance instLinearEquivClass : LinearEquivClass (Equiv B₁ B₂) R M₁ M₂ w
 
 /-- The underlying function `e.toFun` of an `Equiv` agrees with `⇑e`. -/
 theorem toFun_eq_coe (e : Equiv B₁ B₂) : e.toFun = ⇑e := by rfl
+
 /-- Coercing `e : Equiv B₁ B₂` via its underlying `LinearEquiv` gives `⇑e`. -/
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : Equiv B₁ B₂) :
     ⇑(e : M₁ ≃ₗ[R] M₂) = e := by rfl
+
 /-- Coercing `e.toHom` to a function agrees with `⇑e`. -/
 @[simp] theorem coe_toHom (e : Equiv B₁ B₂) : ⇑e.toHom = e := by rfl
+
 /-- Applying `e.toHom` to `m` equals `e m`. -/
 theorem toHom_apply (e : Equiv B₁ B₂) (m : M₁) : e.toHom m = e m := by rfl
+
 /-- Applying a constructed `Equiv` evaluates its underlying linear equivalence. -/
 @[simp] theorem mk_apply (e : M₁ ≃ₗ[R] M₂) (hl hr) (m : M₁) :
     (⟨e, hl, hr⟩ : Equiv B₁ B₂) m = e m := by rfl
+
 /-- A Leibniz bimodule equivalence preserves the left `L`-action. -/
 @[simp] theorem map_lact (e : Equiv B₁ B₂) (x : L) (m : M₁) :
     e (B₁.lact x m) = B₂.lact x (e m) := e.map_lact' x m
+
 /-- A Leibniz bimodule equivalence preserves the right `L`-action. -/
 @[simp] theorem map_ract (e : Equiv B₁ B₂) (m : M₁) (x : L) :
     e (B₁.ract m x) = B₂.ract (e m) x := e.map_ract' m x
+
 /-- Two Leibniz bimodule equivalences are equal if they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : Equiv B₁ B₂} (h : ∀ m, e₁ m = e₂ m) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
 /-- The identity Leibniz bimodule equivalence on `B₁`. -/
 def refl : Equiv B₁ B₁ := ⟨LinearEquiv.refl R M₁, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Applying `Equiv.refl` leaves every element unchanged. -/
 @[simp] theorem refl_apply (m : M₁) : (refl : Equiv B₁ B₁) m = m := by rfl
+
 /-- `LeibnizBimodule.Equiv B₁ B₁` is inhabited by `refl`. -/
 instance instInhabited : Inhabited (Equiv B₁ B₁) := ⟨refl⟩
 
@@ -221,14 +251,18 @@ def symm (e : Equiv B₁ B₂) : Equiv B₂ B₁ where
 /-- Left-inverse cancellation `e.symm (e m) = m` for an `Equiv`. -/
 @[simp] theorem symm_apply_apply (e : Equiv B₁ B₂) (m : M₁) :
     Equiv.symm e (e m) = m := e.toLinearEquiv.symm_apply_apply m
+
 /-- Right-inverse cancellation `e (e.symm m) = m` for an `Equiv`. -/
 @[simp] theorem apply_symm_apply (e : Equiv B₁ B₂) (m : M₂) :
     e (Equiv.symm e m) = m := e.toLinearEquiv.apply_symm_apply m
+
 /-- The underlying `LinearEquiv` of `e.symm` is `(e : M₁ ≃ₗ[R] M₂).symm`. -/
 @[simp] theorem toLinearEquiv_symm (e : Equiv B₁ B₂) :
     (Equiv.symm e : M₂ ≃ₗ[R] M₁) = (e : M₁ ≃ₗ[R] M₂).symm := by rfl
+
 /-- Taking the inverse of an `Equiv` twice recovers `e`. -/
 @[simp] theorem symm_symm (e : Equiv B₁ B₂) : Equiv.symm (Equiv.symm e) = e := by rfl
+
 /-- The inverse of `Equiv.refl` is `Equiv.refl`. -/
 @[simp] theorem symm_refl :
     Equiv.symm (refl : Equiv B₁ B₁) = (refl : Equiv B₁ B₁) := by rfl
@@ -239,16 +273,21 @@ def trans (e₁ : Equiv B₁ B₂) (e₂ : Equiv B₂ B₃) : Equiv B₁ B₃ wh
   toLinearEquiv := e₁.toLinearEquiv.trans e₂.toLinearEquiv
   map_lact' _ _ := by simp
   map_ract' _ _ := by simp
+
 /-- Applying `e₁.trans e₂` to `m` equals `e₂ (e₁ m)`. -/
 @[simp] theorem trans_apply (e₁ : Equiv B₁ B₂) (e₂ : Equiv B₂ B₃) (m : M₁) :
     (e₁.trans e₂) m = e₂ (e₁ m) := by rfl
+
 /-- Composing `Equiv.refl` on the left with `e` yields `e`. -/
 @[simp] theorem refl_trans (e : Equiv B₁ B₂) : refl.trans e = e := by rfl
+
 /-- Composing `e` on the right with `Equiv.refl` yields `e`. -/
 @[simp] theorem trans_refl (e : Equiv B₁ B₂) : e.trans refl = e := by rfl
+
 /-- Composing an `Equiv` with its inverse yields `Equiv.refl`. -/
 @[simp] theorem self_trans_symm (e : Equiv B₁ B₂) :
     e.trans (Equiv.symm e) = refl := ext e.symm_apply_apply
+
 /-- Composing the inverse of an `Equiv` with itself yields `Equiv.refl`. -/
 @[simp] theorem symm_trans_self (e : Equiv B₁ B₂) :
     (Equiv.symm e).trans e = refl := ext e.apply_symm_apply
@@ -276,37 +315,47 @@ variable {B : LeibnizBimodule R L M}
 attribute [coe] Subbimodule.toSubmodule
 /-- Coercion from a `B.Subbimodule` to its underlying `Submodule R M`. -/
 instance instCoeToSubmodule : CoeOut B.Subbimodule (Submodule R M) := ⟨Subbimodule.toSubmodule⟩
+
 /-- `SetLike` instance on `B.Subbimodule`. -/
 instance instSetLike : SetLike B.Subbimodule M where
   coe W := W.carrier
   coe_injective W₁ W₂ h := by cases W₁; cases W₂; congr; exact SetLike.coe_injective h
+
 /-- `PartialOrder` instance on `B.Subbimodule`. -/
 instance instPartialOrder : PartialOrder B.Subbimodule := .ofSetLike B.Subbimodule
 
 /-- Two sub-bimodules of `B` are equal if they have the same elements. -/
 @[ext] theorem ext {W₁ W₂ : B.Subbimodule} (h : ∀ m, m ∈ W₁ ↔ m ∈ W₂) : W₁ = W₂ :=
   SetLike.ext h
+
 /-- Coercion `Subbimodule.toSubmodule : B.Subbimodule → Submodule R M` is injective. -/
 theorem toSubmodule_injective :
     Function.Injective (toSubmodule : B.Subbimodule → Submodule R M) := fun W₁ W₂ h ↦ by
   cases W₁; cases W₂; congr
+
 /-- Equality of sub-bimodules is equivalent to equality of their underlying `R`-submodules. -/
 @[simp] theorem toSubmodule_inj {W₁ W₂ : B.Subbimodule} :
     (W₁ : Submodule R M) = (W₂ : Submodule R M) ↔ W₁ = W₂ := toSubmodule_injective.eq_iff
+
 /-- Membership in `(W : Submodule R M)` coincides with membership in `W`. -/
 @[simp] theorem mem_toSubmodule {W : B.Subbimodule} {m : M} :
     m ∈ (W : Submodule R M) ↔ m ∈ W := by rfl
+
 /-- A sub-bimodule is closed under the left `L`-action. -/
 theorem lact_mem (W : B.Subbimodule) {x : L} {m : M} (hm : m ∈ W) : B.lact x m ∈ W :=
   W.lact_mem' hm
+
 /-- A sub-bimodule is closed under the right `L`-action. -/
 theorem ract_mem (W : B.Subbimodule) {m : M} {x : L} (hm : m ∈ W) : B.ract m x ∈ W :=
   W.ract_mem' hm
+
 /-- Every sub-bimodule contains `0`. -/
 protected theorem zero_mem (W : B.Subbimodule) : (0 : M) ∈ W := W.toSubmodule.zero_mem
+
 /-- Every sub-bimodule is closed under addition. -/
 protected theorem add_mem {W : B.Subbimodule} {m₁ m₂ : M} (h₁ : m₁ ∈ W) (h₂ : m₂ ∈ W) :
     m₁ + m₂ ∈ W := W.toSubmodule.add_mem h₁ h₂
+
 /-- Every sub-bimodule is closed under `R`-scalar multiplication. -/
 protected theorem smul_mem (W : B.Subbimodule) (r : R) {m : M} (hm : m ∈ W) : r • m ∈ W :=
   W.toSubmodule.smul_mem r hm
@@ -320,20 +369,27 @@ instance instBot : Bot B.Subbimodule where
       ract_mem' := fun {m x} hm ↦ by
         rw [(Submodule.mem_bot R).mp hm, map_zero, LinearMap.zero_apply]
         exact (⊥ : Submodule R M).zero_mem }
+
 /-- The full sub-bimodule `⊤ : B.Subbimodule`. -/
 instance instTop : Top B.Subbimodule where
   top := ⟨⊤, fun _ ↦ Submodule.mem_top, fun _ ↦ Submodule.mem_top⟩
+
 /-- `B.Subbimodule` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited B.Subbimodule := ⟨⊥⟩
+
 /-- Only `0` belongs to `⊥ : B.Subbimodule`. -/
 @[simp] theorem mem_bot {m : M} :
     m ∈ (⊥ : B.Subbimodule) ↔ m = 0 := by exact Submodule.mem_bot R
+
 /-- Every element belongs to `⊤ : B.Subbimodule`. -/
 @[simp] theorem mem_top (m : M) : m ∈ (⊤ : B.Subbimodule) := by exact Submodule.mem_top
+
 /-- The underlying submodule of `⊥ : B.Subbimodule` is `⊥`. -/
 @[simp] theorem toSubmodule_bot : ((⊥ : B.Subbimodule) : Submodule R M) = ⊥ := by rfl
+
 /-- The underlying submodule of `⊤ : B.Subbimodule` is `⊤`. -/
 @[simp] theorem toSubmodule_top : ((⊤ : B.Subbimodule) : Submodule R M) = ⊤ := by rfl
+
 /-- Over a nontrivial module `M`, the zero and full sub-bimodules are distinct. -/
 theorem bot_ne_top [Nontrivial M] : (⊥ : B.Subbimodule) ≠ ⊤ := by
   intro h; obtain ⟨m, hm⟩ := exists_ne (0 : M); exact hm (mem_bot.mp (h ▸ mem_top m))
@@ -356,8 +412,10 @@ def ker (f : Hom B₁ B₂) : B₁.Subbimodule where
   ract_mem' {m x} hm := by
     have hfm : f m = 0 := LinearMap.mem_ker.mp hm
     change f (B₁.ract m x) = 0; rw [map_ract, hfm, map_zero, LinearMap.zero_apply]
+
 /-- Membership in `f.ker` is equivalent to `f m = 0`. -/
 @[simp] theorem mem_ker (f : Hom B₁ B₂) {m : M₁} : m ∈ f.ker ↔ f m = 0 := by rfl
+
 /-- The underlying submodule of `f.ker` is `LinearMap.ker (f : M₁ →ₗ[R] M₂)`. -/
 @[simp] theorem toSubmodule_ker (f : Hom B₁ B₂) :
     (f.ker : Submodule R M₁) = LinearMap.ker (f : M₁ →ₗ[R] M₂) := by rfl
@@ -373,8 +431,10 @@ def range (f : Hom B₁ B₂) : B₂.Subbimodule where
     refine ⟨B₁.ract m x, ?_⟩
     change f (B₁.ract m x) = B₂.ract n x
     rw [map_ract, coe_toLinearMap] at *; exact congrArg (fun t ↦ B₂.ract t x) hm
+
 /-- Membership in `f.range` is equivalent to lying in the image of `f`. -/
 @[simp] theorem mem_range (f : Hom B₁ B₂) {n : M₂} : n ∈ f.range ↔ ∃ m, f m = n := by rfl
+
 /-- The underlying submodule of `f.range` is `LinearMap.range (f : M₁ →ₗ[R] M₂)`. -/
 @[simp] theorem toSubmodule_range (f : Hom B₁ B₂) :
     (f.range : Submodule R M₂) = LinearMap.range (f : M₁ →ₗ[R] M₂) := by rfl
@@ -392,15 +452,19 @@ def symKerSubbimodule (B : LeibnizBimodule R L M) : B.Subbimodule where
   ract_mem' {m x} hm := by
     change B.ract m x ∈ B.symKerSubmodule
     rw [B.ract_eq_zero_of_mem_symKerSubmodule hm x]; exact Submodule.zero_mem _
+
 /-- The underlying `R`-submodule of `B.symKerSubbimodule` is `B.symKerSubmodule`. -/
 @[simp] theorem toSubmodule_symKerSubbimodule (B : LeibnizBimodule R L M) :
     (B.symKerSubbimodule : Submodule R M) = B.symKerSubmodule := by rfl
+
 /-- Membership in `B.symKerSubbimodule` coincides with membership in `B.symKerSubmodule`. -/
 @[simp] theorem mem_symKerSubbimodule_iff (B : LeibnizBimodule R L M) {m : M} :
     m ∈ B.symKerSubbimodule ↔ m ∈ B.symKerSubmodule := by rfl
+
 /-- Every symmetrized action element `B.lact x m + B.ract m x` lies in `B.symKerSubbimodule`. -/
 theorem lact_add_ract_mem_symKerSubbimodule (B : LeibnizBimodule R L M) (x : L) (m : M) :
     B.lact x m + B.ract m x ∈ B.symKerSubbimodule := B.lact_add_ract_mem_symKerSubmodule x m
+
 /-- `B.symKerSubbimodule = ⊥` if and only if `B` is symmetric. -/
 theorem symKerSubbimodule_eq_bot_iff (B : LeibnizBimodule R L M) :
     B.symKerSubbimodule = ⊥ ↔ B.IsSymmetric := by
@@ -419,12 +483,15 @@ variable [AddCommGroup N] [Module R N]
 sub-bimodules are `⊥` and `⊤`. -/
 def IsIrreducible (B : LeibnizBimodule R L M) : Prop :=
   Nontrivial M ∧ ∀ W : B.Subbimodule, W = ⊥ ∨ W = ⊤
+
 /-- Definitional unfolding of `LeibnizBimodule.IsIrreducible`. -/
 theorem isIrreducible_def (B : LeibnizBimodule R L M) :
     B.IsIrreducible = (Nontrivial M ∧ ∀ W : B.Subbimodule, W = ⊥ ∨ W = ⊤) := by rfl
+
 /-- Characterization of irreducible Leibniz bimodules. -/
 theorem isIrreducible_iff (B : LeibnizBimodule R L M) :
     B.IsIrreducible ↔ Nontrivial M ∧ ∀ W : B.Subbimodule, W = ⊥ ∨ W = ⊤ := Iff.rfl
+
 /-- No Leibniz bimodule on a subsingleton carrier is irreducible. -/
 theorem not_isIrreducible_of_subsingleton [Subsingleton M] (B : LeibnizBimodule R L M) :
     ¬ B.IsIrreducible := fun h ↦
@@ -433,6 +500,7 @@ theorem not_isIrreducible_of_subsingleton [Subsingleton M] (B : LeibnizBimodule 
 namespace IsIrreducible
 /-- The underlying module of an irreducible Leibniz bimodule is nontrivial. -/
 theorem nontrivial {B : LeibnizBimodule R L M} (hB : B.IsIrreducible) : Nontrivial M := hB.1
+
 /-- Every sub-bimodule of an irreducible Leibniz bimodule is either `⊥` or `⊤`. -/
 theorem eq_bot_or_eq_top {B : LeibnizBimodule R L M} (hB : B.IsIrreducible)
     (W : B.Subbimodule) : W = ⊥ ∨ W = ⊤ := hB.2 W
@@ -540,9 +608,11 @@ variable [LeftLeibnizRing L] [LeftLeibnizAlgebra R L] [AddCommGroup M] [Module R
 sending `x` to `-(B.lact x).dualMap`. -/
 def dualLeftStar (B : LeibnizBimodule R L M) : L →ₗ[R] Module.End R (Module.Dual R M) :=
   -(Module.Dual.transpose.comp B.lact)
+
 /-- Definitional formula for `LeibnizBimodule.dualLeftStar`. -/
 theorem dualLeftStar_def (B : LeibnizBimodule R L M) :
     B.dualLeftStar = -(Module.Dual.transpose.comp B.lact) := by rfl
+
 /-- Evaluation formula `B.dualLeftStar x ξ m = -ξ (B.lact x m)`. -/
 @[simp] theorem dualLeftStar_apply (B : LeibnizBimodule R L M)
     (x : L) (ξ : Module.Dual R M) (m : M) : B.dualLeftStar x ξ m = -ξ (B.lact x m) := by rfl
@@ -551,9 +621,11 @@ theorem dualLeftStar_def (B : LeibnizBimodule R L M) :
 sending `x` to `-(B.ract.flip x).dualMap`. -/
 def dualRightStar (B : LeibnizBimodule R L M) : L →ₗ[R] Module.End R (Module.Dual R M) :=
   -(Module.Dual.transpose.comp B.ract.flip)
+
 /-- Definitional formula for `LeibnizBimodule.dualRightStar`. -/
 theorem dualRightStar_def (B : LeibnizBimodule R L M) :
     B.dualRightStar = -(Module.Dual.transpose.comp B.ract.flip) := by rfl
+
 /-- Evaluation formula `B.dualRightStar x ξ m = -ξ (B.ract m x)`. -/
 @[simp] theorem dualRightStar_apply (B : LeibnizBimodule R L M)
     (x : L) (ξ : Module.Dual R M) (m : M) : B.dualRightStar x ξ m = -ξ (B.ract m x) := by rfl
@@ -591,9 +663,11 @@ def dual (B : LeibnizBimodule R L M) : LeibnizBimodule R L (Module.Dual R M) whe
 
 /-- The left action of `B.dual` equals `B.dualLeftStar`. -/
 theorem dual_lact (B : LeibnizBimodule R L M) : B.dual.lact = B.dualLeftStar := by rfl
+
 /-- Evaluation formula `B.dual.lact x ξ m = -ξ (B.lact x m)` for the dual left action. -/
 @[simp] theorem dual_lact_apply (B : LeibnizBimodule R L M)
     (x : L) (ξ : Module.Dual R M) (m : M) : B.dual.lact x ξ m = -ξ (B.lact x m) := by rfl
+
 /-- Evaluation formula `B.dual.ract ξ x m = ξ (B.lact x m) + ξ (B.ract m x)`. -/
 @[simp] theorem dual_ract_apply (B : LeibnizBimodule R L M)
     (ξ : Module.Dual R M) (x : L) (m : M) :
@@ -601,6 +675,7 @@ theorem dual_lact (B : LeibnizBimodule R L M) : B.dual.lact = B.dualLeftStar := 
   change (-B.dualLeftStar x - B.dualRightStar x) ξ m = _
   simp only [LinearMap.sub_apply, LinearMap.neg_apply, dualLeftStar_apply, dualRightStar_apply,
     neg_neg, sub_neg_eq_add]
+
 /-- The flipped right action of `B.dual` equals `-B.dualLeftStar - B.dualRightStar`. -/
 theorem dual_ract_flip_eq (B : LeibnizBimodule R L M) :
     B.dual.ract.flip = -B.dualLeftStar - B.dualRightStar := by rfl
@@ -621,13 +696,17 @@ end Dual
 
 section Witnesses
 private def TwoDimLeibniz (R : Type u) : Type u := R × R
+
 private instance instAddCommGroupTwoDimLeibniz {R : Type u} [AddCommGroup R] :
     AddCommGroup (TwoDimLeibniz R) := inferInstanceAs (AddCommGroup (R × R))
+
 private instance instModuleTwoDimLeibniz {R : Type u} [CommRing R] :
     Module R (TwoDimLeibniz R) := inferInstanceAs (Module R (R × R))
+
 private instance instBracketTwoDimLeibniz {R : Type u} [CommRing R] :
     Bracket (TwoDimLeibniz R) (TwoDimLeibniz R) where
   bracket x y := ((0 : R), x.1 * (y.1 + y.2))
+
 private instance instLeftLeibnizRingTwoDimLeibniz {R : Type u} [CommRing R] :
     LeftLeibnizRing (TwoDimLeibniz R) where
   add_lie x y z := Prod.ext (add_zero 0).symm (add_mul x.1 y.1 (z.1 + z.2))
@@ -635,6 +714,7 @@ private instance instLeftLeibnizRingTwoDimLeibniz {R : Type u} [CommRing R] :
     change x.1 * (y.1 + z.1 + (y.2 + z.2)) = x.1 * (y.1 + y.2) + x.1 * (z.1 + z.2); ring
   leibniz_lie x y z := Prod.ext (add_zero 0).symm <| by
     change x.1 * (0 + y.1 * (z.1 + z.2)) = 0 * (z.1 + z.2) + y.1 * (0 + x.1 * (z.1 + z.2)); ring
+
 private instance instLeftLeibnizAlgebraTwoDimLeibniz {R : Type u} [CommRing R] :
     LeftLeibnizAlgebra R (TwoDimLeibniz R) where
   smul_lie r x y := Prod.ext (smul_zero r).symm <| by
@@ -643,6 +723,7 @@ private instance instLeftLeibnizAlgebraTwoDimLeibniz {R : Type u} [CommRing R] :
     change x.1 * (r * y.1 + r * y.2) = r * (x.1 * (y.1 + y.2)); ring
 
 private def twoDimFst (R : Type u) [CommRing R] : TwoDimLeibniz R →ₗ[R] R := LinearMap.fst R R R
+
 private def twoDimSnd (R : Type u) [CommRing R] : TwoDimLeibniz R →ₗ[R] R := LinearMap.snd R R R
 
 private def symCharBimodule (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M] :

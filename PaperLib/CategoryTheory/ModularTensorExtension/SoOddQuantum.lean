@@ -892,24 +892,32 @@ def ofEquiv {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ} (e : ι ≃ κ)
     · intro h; exact (h (Finset.mem_univ _)).elim
 
 @[simp] lemma id_toMatrix (M : SoOddQMod r R s ι) : (id M).toMatrix = 1 := rfl
+
 @[simp] lemma comp_toMatrix {L : SoOddQMod r R s ι} {M : SoOddQMod r R s κ}
     {N : SoOddQMod r R s μ} (g : SoOddQHom M N) (f : SoOddQHom L M) :
     (comp g f).toMatrix = g.toMatrix * f.toMatrix := rfl
+
 @[simp] lemma zero_toMatrix (M : SoOddQMod r R s ι) (N : SoOddQMod r R s κ) :
     (zero M N).toMatrix = 0 := rfl
+
 @[simp] lemma add_toMatrix {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ}
     (f g : SoOddQHom M N) : (add f g).toMatrix = f.toMatrix + g.toMatrix := rfl
+
 @[simp] lemma neg_toMatrix {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ} (f : SoOddQHom M N) :
     (neg f).toMatrix = -f.toMatrix := rfl
+
 @[simp] lemma smul_toMatrix {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ}
     (c : R) (f : SoOddQHom M N) : (smul c f).toMatrix = c • f.toMatrix := rfl
+
 @[simp] lemma tensorHom_toMatrix {M₁ : SoOddQMod r R s ι} {M₂ : SoOddQMod r R s κ}
     {N₁ : SoOddQMod r R s μ} {N₂ : SoOddQMod r R s ν}
     (f : SoOddQHom M₁ N₁) (g : SoOddQHom M₂ N₂) :
     (tensorHom f g).toMatrix = f.toMatrix ⊗ₖ g.toMatrix := rfl
+
 @[simp] lemma baseChange_toMatrix {R' : Type*} [CommRing R'] (φ : R →+* R')
     {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ} (f : SoOddQHom M N) :
     (baseChange φ f).toMatrix = f.toMatrix.map φ := rfl
+
 @[simp] lemma ofEquiv_toMatrix {M : SoOddQMod r R s ι} {N : SoOddQMod r R s κ} (e : ι ≃ κ)
     (hwt : ∀ x, N.wt (e x) = M.wt x)
     (he : ∀ i y x, N.eOp i (e y) (e x) = M.eOp i y x)
@@ -922,8 +930,10 @@ section QuantumAPI
 
 @[simp] lemma SoOddQMod.trivial_wt (r : ℕ) (R : Type*) [CommRing R] (s : Rˣ) (u : PUnit.{1}) :
     (SoOddQMod.trivial r R s).wt u = 0 := rfl
+
 @[simp] lemma SoOddQMod.trivial_eOp (r : ℕ) (R : Type*) [CommRing R] (s : Rˣ) (i : Fin r) :
     (SoOddQMod.trivial r R s).eOp i = 0 := rfl
+
 @[simp] lemma SoOddQMod.trivial_fOp (r : ℕ) (R : Type*) [CommRing R] (s : Rˣ) (i : Fin r) :
     (SoOddQMod.trivial r R s).fOp i = 0 := rfl
 
@@ -953,15 +963,19 @@ lemma SoOddQMod.kTwoRhoOp_apply (M : SoOddQMod r R s ι) (y x : ι) :
 
 @[simp] lemma SoOddQMod.ofEquiv_wt (M : SoOddQMod r R s ι) (e : κ ≃ ι) (x : κ) :
     (M.ofEquiv e).wt x = M.wt (e x) := rfl
+
 @[simp] lemma SoOddQMod.ofEquiv_eOp (M : SoOddQMod r R s ι) (e : κ ≃ ι) (i : Fin r) :
     (M.ofEquiv e).eOp i = (M.eOp i).submatrix e e := rfl
+
 @[simp] lemma SoOddQMod.ofEquiv_fOp (M : SoOddQMod r R s ι) (e : κ ≃ ι) (i : Fin r) :
     (M.ofEquiv e).fOp i = (M.fOp i).submatrix e e := rfl
 
 @[simp] lemma SoOddQMod.tensor_wt (M : SoOddQMod r R s ι) (N : SoOddQMod r R s κ) (p : ι × κ) :
     (M.tensor N).wt p = M.wt p.1 + N.wt p.2 := rfl
+
 @[simp] lemma SoOddQMod.tensor_eOp (M : SoOddQMod r R s ι) (N : SoOddQMod r R s κ) (i : Fin r) :
     (M.tensor N).eOp i = M.eOp i ⊗ₖ N.kOp i + (1 : Matrix ι ι R) ⊗ₖ N.eOp i := rfl
+
 @[simp] lemma SoOddQMod.tensor_fOp (M : SoOddQMod r R s ι) (N : SoOddQMod r R s κ) (i : Fin r) :
     (M.tensor N).fOp i = M.fOp i ⊗ₖ (1 : Matrix κ κ R) + M.kInvOp i ⊗ₖ N.fOp i := rfl
 

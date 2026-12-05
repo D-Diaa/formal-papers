@@ -204,168 +204,238 @@ instance instDeMorganHeytingAlgebra : DeMorganHeytingAlgebra ParadefiniteSix whe
 
 /-- Ground evaluations of De Morgan involution on `ParadefiniteSix`. -/
 @[simp] theorem inv_ef : InvolutionLattice.inv ParadefiniteSix.ef = .et := by rfl
+
 /-- Ground evaluation of `inv` at `.f`. -/
 @[simp] theorem inv_f : InvolutionLattice.inv ParadefiniteSix.f = .t := by rfl
+
 /-- Ground evaluation of `inv` at `.n`. -/
 @[simp] theorem inv_n : InvolutionLattice.inv ParadefiniteSix.n = .n := by rfl
+
 /-- Ground evaluation of `inv` at `.b`. -/
 @[simp] theorem inv_b : InvolutionLattice.inv ParadefiniteSix.b = .b := by rfl
+
 /-- Ground evaluation of `inv` at `.t`. -/
 @[simp] theorem inv_t : InvolutionLattice.inv ParadefiniteSix.t = .f := by rfl
+
 /-- Ground evaluation of `inv` at `.et`. -/
 @[simp] theorem inv_et : InvolutionLattice.inv ParadefiniteSix.et = .ef := by rfl
 
 /-- Ground evaluation of `nabla` at `.ef`. -/
 @[simp] theorem nabla_ef : InvolutiveStoneAlgebra.nabla ParadefiniteSix.ef = .ef := by rfl
+
 /-- Ground evaluation of `nabla` at `.f`. -/
 @[simp] theorem nabla_f : InvolutiveStoneAlgebra.nabla ParadefiniteSix.f = .et := by rfl
+
 /-- Ground evaluation of `nabla` at `.n`. -/
 @[simp] theorem nabla_n : InvolutiveStoneAlgebra.nabla ParadefiniteSix.n = .et := by rfl
+
 /-- Ground evaluation of `nabla` at `.b`. -/
 @[simp] theorem nabla_b : InvolutiveStoneAlgebra.nabla ParadefiniteSix.b = .et := by rfl
+
 /-- Ground evaluation of `nabla` at `.t`. -/
 @[simp] theorem nabla_t : InvolutiveStoneAlgebra.nabla ParadefiniteSix.t = .et := by rfl
+
 /-- Ground evaluation of `nabla` at `.et`. -/
 @[simp] theorem nabla_et : InvolutiveStoneAlgebra.nabla ParadefiniteSix.et = .et := by rfl
 
 /-- Ground evaluation of `cons` at `.ef`. -/
 @[simp] theorem cons_ef : PerfectParadefiniteAlgebra.cons ParadefiniteSix.ef = .et := by rfl
+
 /-- Ground evaluation of `cons` at `.f`. -/
 @[simp] theorem cons_f : PerfectParadefiniteAlgebra.cons ParadefiniteSix.f = .ef := by rfl
+
 /-- Ground evaluation of `cons` at `.n`. -/
 @[simp] theorem cons_n : PerfectParadefiniteAlgebra.cons ParadefiniteSix.n = .ef := by rfl
+
 /-- Ground evaluation of `cons` at `.b`. -/
 @[simp] theorem cons_b : PerfectParadefiniteAlgebra.cons ParadefiniteSix.b = .ef := by rfl
+
 /-- Ground evaluation of `cons` at `.t`. -/
 @[simp] theorem cons_t : PerfectParadefiniteAlgebra.cons ParadefiniteSix.t = .ef := by rfl
+
 /-- Ground evaluation of `cons` at `.et`. -/
 @[simp] theorem cons_et : PerfectParadefiniteAlgebra.cons ParadefiniteSix.et = .et := by rfl
 
 /-- Ground evaluations of Heyting implication `⇨` on `ParadefiniteSix`. -/
 @[simp] theorem himp_ef (x : ParadefiniteSix) : ParadefiniteSix.ef ⇨ x = .et := by
   cases x <;> rfl
+
 /-- Ground evaluation of `f ⇨ ef`. -/
 @[simp] theorem himp_f_ef : ParadefiniteSix.f ⇨ .ef = .ef := by rfl
+
 /-- Ground evaluation of `f ⇨ f`. -/
 theorem himp_f_f : ParadefiniteSix.f ⇨ .f = .et := by rfl
+
 /-- Ground evaluation of `f ⇨ n`. -/
 @[simp] theorem himp_f_n : ParadefiniteSix.f ⇨ .n = .et := by rfl
+
 /-- Ground evaluation of `f ⇨ b`. -/
 @[simp] theorem himp_f_b : ParadefiniteSix.f ⇨ .b = .et := by rfl
+
 /-- Ground evaluation of `f ⇨ t`. -/
 @[simp] theorem himp_f_t : ParadefiniteSix.f ⇨ .t = .et := by rfl
+
 /-- Ground evaluation of `f ⇨ et`. -/
 @[simp] theorem himp_f_et : ParadefiniteSix.f ⇨ .et = .et := by rfl
+
 /-- Ground evaluation of `n ⇨ ef`. -/
 @[simp] theorem himp_n_ef : ParadefiniteSix.n ⇨ .ef = .ef := by rfl
+
 /-- Ground evaluation of `n ⇨ f`. -/
 @[simp] theorem himp_n_f : ParadefiniteSix.n ⇨ .f = .b := by rfl
+
 /-- Ground evaluation of `n ⇨ n`. -/
 theorem himp_n_n : ParadefiniteSix.n ⇨ .n = .et := by rfl
+
 /-- Ground evaluation of `n ⇨ b`. -/
 @[simp] theorem himp_n_b : ParadefiniteSix.n ⇨ .b = .b := by rfl
+
 /-- Ground evaluation of `n ⇨ t`. -/
 @[simp] theorem himp_n_t : ParadefiniteSix.n ⇨ .t = .et := by rfl
+
 /-- Ground evaluation of `n ⇨ et`. -/
 @[simp] theorem himp_n_et : ParadefiniteSix.n ⇨ .et = .et := by rfl
+
 /-- Ground evaluation of `b ⇨ ef`. -/
 @[simp] theorem himp_b_ef : ParadefiniteSix.b ⇨ .ef = .ef := by rfl
+
 /-- Ground evaluation of `b ⇨ f`. -/
 @[simp] theorem himp_b_f : ParadefiniteSix.b ⇨ .f = .n := by rfl
+
 /-- Ground evaluation of `b ⇨ n`. -/
 @[simp] theorem himp_b_n : ParadefiniteSix.b ⇨ .n = .n := by rfl
+
 /-- Ground evaluation of `b ⇨ b`. -/
 theorem himp_b_b : ParadefiniteSix.b ⇨ .b = .et := by rfl
+
 /-- Ground evaluation of `b ⇨ t`. -/
 @[simp] theorem himp_b_t : ParadefiniteSix.b ⇨ .t = .et := by rfl
+
 /-- Ground evaluation of `b ⇨ et`. -/
 @[simp] theorem himp_b_et : ParadefiniteSix.b ⇨ .et = .et := by rfl
+
 /-- Ground evaluation of `t ⇨ ef`. -/
 @[simp] theorem himp_t_ef : ParadefiniteSix.t ⇨ .ef = .ef := by rfl
+
 /-- Ground evaluation of `t ⇨ f`. -/
 @[simp] theorem himp_t_f : ParadefiniteSix.t ⇨ .f = .f := by rfl
+
 /-- Ground evaluation of `t ⇨ n`. -/
 @[simp] theorem himp_t_n : ParadefiniteSix.t ⇨ .n = .n := by rfl
+
 /-- Ground evaluation of `t ⇨ b`. -/
 @[simp] theorem himp_t_b : ParadefiniteSix.t ⇨ .b = .b := by rfl
+
 /-- Ground evaluation of `t ⇨ t`. -/
 theorem himp_t_t : ParadefiniteSix.t ⇨ .t = .et := by rfl
+
 /-- Ground evaluation of `t ⇨ et`. -/
 @[simp] theorem himp_t_et : ParadefiniteSix.t ⇨ .et = .et := by rfl
+
 /-- Ground evaluation of `et ⇨ x`. -/
 @[simp] theorem himp_et (x : ParadefiniteSix) : ParadefiniteSix.et ⇨ x = x := by rfl
 
 /-- Ground evaluation of `ef ⊔ x = x`. -/
 @[simp] theorem sup_ef_left (x : ParadefiniteSix) : ParadefiniteSix.ef ⊔ x = x := by
   cases x <;> rfl
+
 /-- Ground evaluation of `x ⊔ ef = x`. -/
 @[simp] theorem sup_ef_right (x : ParadefiniteSix) : x ⊔ ParadefiniteSix.ef = x := by
   cases x <;> rfl
+
 /-- Ground evaluation of `et ⊔ x = et`. -/
 @[simp] theorem sup_et_left (x : ParadefiniteSix) : ParadefiniteSix.et ⊔ x = .et := by
   cases x <;> rfl
+
 /-- Ground evaluation of `x ⊔ et = et`. -/
 @[simp] theorem sup_et_right (x : ParadefiniteSix) : x ⊔ ParadefiniteSix.et = .et := by
   cases x <;> rfl
+
 /-- Ground evaluation of `f ⊔ n = n`. -/
 @[simp] theorem sup_f_n : ParadefiniteSix.f ⊔ .n = .n := by rfl
+
 /-- Ground evaluation of `n ⊔ f = n`. -/
 @[simp] theorem sup_n_f : ParadefiniteSix.n ⊔ .f = .n := by rfl
+
 /-- Ground evaluation of `f ⊔ b = b`. -/
 @[simp] theorem sup_f_b : ParadefiniteSix.f ⊔ .b = .b := by rfl
+
 /-- Ground evaluation of `b ⊔ f = b`. -/
 @[simp] theorem sup_b_f : ParadefiniteSix.b ⊔ .f = .b := by rfl
+
 /-- Ground evaluation of `f ⊔ t = t`. -/
 @[simp] theorem sup_f_t : ParadefiniteSix.f ⊔ .t = .t := by rfl
+
 /-- Ground evaluation of `t ⊔ f = t`. -/
 @[simp] theorem sup_t_f : ParadefiniteSix.t ⊔ .f = .t := by rfl
+
 /-- Ground evaluation of `n ⊔ t = t`. -/
 @[simp] theorem sup_n_t : ParadefiniteSix.n ⊔ .t = .t := by rfl
+
 /-- Ground evaluation of `t ⊔ n = t`. -/
 @[simp] theorem sup_t_n : ParadefiniteSix.t ⊔ .n = .t := by rfl
+
 /-- Ground evaluation of `b ⊔ t = t`. -/
 @[simp] theorem sup_b_t : ParadefiniteSix.b ⊔ .t = .t := by rfl
+
 /-- Ground evaluation of `t ⊔ b = t`. -/
 @[simp] theorem sup_t_b : ParadefiniteSix.t ⊔ .b = .t := by rfl
+
 /-- Ground evaluation of `n ⊔ b = t`. -/
 @[simp] theorem sup_n_b : ParadefiniteSix.n ⊔ .b = .t := by rfl
+
 /-- Ground evaluation of `b ⊔ n = t`. -/
 @[simp] theorem sup_b_n : ParadefiniteSix.b ⊔ .n = .t := by rfl
 
 /-- Ground evaluation of `et ⊓ x = x`. -/
 @[simp] theorem inf_et_left (x : ParadefiniteSix) : ParadefiniteSix.et ⊓ x = x := by
   cases x <;> rfl
+
 /-- Ground evaluation of `x ⊓ et = x`. -/
 @[simp] theorem inf_et_right (x : ParadefiniteSix) : x ⊓ ParadefiniteSix.et = x := by
   cases x <;> rfl
+
 /-- Ground evaluation of `ef ⊓ x = ef`. -/
 @[simp] theorem inf_ef_left (x : ParadefiniteSix) : ParadefiniteSix.ef ⊓ x = .ef := by
   cases x <;> rfl
+
 /-- Ground evaluation of `x ⊓ ef = ef`. -/
 @[simp] theorem inf_ef_right (x : ParadefiniteSix) : x ⊓ ParadefiniteSix.ef = .ef := by
   cases x <;> rfl
+
 /-- Ground evaluation of `f ⊓ n = f`. -/
 @[simp] theorem inf_f_n : ParadefiniteSix.f ⊓ .n = .f := by rfl
+
 /-- Ground evaluation of `n ⊓ f = f`. -/
 @[simp] theorem inf_n_f : ParadefiniteSix.n ⊓ .f = .f := by rfl
+
 /-- Ground evaluation of `f ⊓ b = f`. -/
 @[simp] theorem inf_f_b : ParadefiniteSix.f ⊓ .b = .f := by rfl
+
 /-- Ground evaluation of `b ⊓ f = f`. -/
 @[simp] theorem inf_b_f : ParadefiniteSix.b ⊓ .f = .f := by rfl
+
 /-- Ground evaluation of `f ⊓ t = f`. -/
 @[simp] theorem inf_f_t : ParadefiniteSix.f ⊓ .t = .f := by rfl
+
 /-- Ground evaluation of `t ⊓ f = f`. -/
 @[simp] theorem inf_t_f : ParadefiniteSix.t ⊓ .f = .f := by rfl
+
 /-- Ground evaluation of `n ⊓ t = n`. -/
 @[simp] theorem inf_n_t : ParadefiniteSix.n ⊓ .t = .n := by rfl
+
 /-- Ground evaluation of `t ⊓ n = n`. -/
 @[simp] theorem inf_t_n : ParadefiniteSix.t ⊓ .n = .n := by rfl
+
 /-- Ground evaluation of `b ⊓ t = b`. -/
 @[simp] theorem inf_b_t : ParadefiniteSix.b ⊓ .t = .b := by rfl
+
 /-- Ground evaluation of `t ⊓ b = b`. -/
 @[simp] theorem inf_t_b : ParadefiniteSix.t ⊓ .b = .b := by rfl
+
 /-- Ground evaluation of `n ⊓ b = f`. -/
 @[simp] theorem inf_n_b : ParadefiniteSix.n ⊓ .b = .f := by rfl
+
 /-- Ground evaluation of `b ⊓ n = f`. -/
 @[simp] theorem inf_b_n : ParadefiniteSix.b ⊓ .n = .f := by rfl
 
@@ -478,6 +548,7 @@ instance instDeMorganHeytingAlgebra : DeMorganHeytingAlgebra ParadefiniteFive wh
 
 /-- Bottom element of `ParadefiniteFive`. -/
 @[simp] theorem bot_eq : (⊥ : ParadefiniteFive) = .ef := by rfl
+
 /-- Top element of `ParadefiniteFive`. -/
 @[simp] theorem top_eq : (⊤ : ParadefiniteFive) = .et := by rfl
 
@@ -498,12 +569,16 @@ def toSix : PerfectParadefiniteHom ParadefiniteFive ParadefiniteSix where
 
 /-- Ground evaluations of `ParadefiniteFive.toSix`. -/
 @[simp] theorem toSix_ef : toSix .ef = .ef := by rfl
+
 /-- Ground evaluation of `toSix` at `.f`. -/
 @[simp] theorem toSix_f : toSix .f = .f := by rfl
+
 /-- Ground evaluation of `toSix` at `.n`. -/
 @[simp] theorem toSix_n : toSix .n = .n := by rfl
+
 /-- Ground evaluation of `toSix` at `.t`. -/
 @[simp] theorem toSix_t : toSix .t = .t := by rfl
+
 /-- Ground evaluation of `toSix` at `.et`. -/
 @[simp] theorem toSix_et : toSix .et = .et := by rfl
 
@@ -598,6 +673,7 @@ instance instDeMorganHeytingAlgebra : DeMorganHeytingAlgebra ParadefiniteFour wh
 
 /-- Bottom element of `ParadefiniteFour`. -/
 @[simp] theorem bot_eq : (⊥ : ParadefiniteFour) = .ef := by rfl
+
 /-- Top element of `ParadefiniteFour`. -/
 @[simp] theorem top_eq : (⊤ : ParadefiniteFour) = .et := by rfl
 
@@ -617,10 +693,13 @@ def toSix : PerfectParadefiniteHom ParadefiniteFour ParadefiniteSix where
 
 /-- Ground evaluations of `ParadefiniteFour.toSix`. -/
 @[simp] theorem toSix_ef : toSix .ef = .ef := by rfl
+
 /-- Ground evaluation of `toSix` at `.f`. -/
 @[simp] theorem toSix_f : toSix .f = .f := by rfl
+
 /-- Ground evaluation of `toSix` at `.t`. -/
 @[simp] theorem toSix_t : toSix .t = .t := by rfl
+
 /-- Ground evaluation of `toSix` at `.et`. -/
 @[simp] theorem toSix_et : toSix .et = .et := by rfl
 
@@ -713,20 +792,25 @@ instance instDeMorganHeytingAlgebra : DeMorganHeytingAlgebra ParadefiniteThree w
 
 /-- Bottom element of `ParadefiniteThree`. -/
 @[simp] theorem bot_eq : (⊥ : ParadefiniteThree) = .ef := by rfl
+
 /-- Top element of `ParadefiniteThree`. -/
 @[simp] theorem top_eq : (⊤ : ParadefiniteThree) = .et := by rfl
 
 /-- Ground evaluation of `inv` at `.ef`. -/
 @[simp] theorem inv_ef : InvolutionLattice.inv ParadefiniteThree.ef = .et := by rfl
+
 /-- Ground evaluation of `inv` at `.n`. -/
 @[simp] theorem inv_n : InvolutionLattice.inv ParadefiniteThree.n = .n := by rfl
+
 /-- Ground evaluation of `inv` at `.et`. -/
 @[simp] theorem inv_et : InvolutionLattice.inv ParadefiniteThree.et = .ef := by rfl
 
 /-- Ground evaluation of `cons` at `.ef`. -/
 @[simp] theorem cons_ef : PerfectParadefiniteAlgebra.cons ParadefiniteThree.ef = .et := by rfl
+
 /-- Ground evaluation of `cons` at `.n`. -/
 @[simp] theorem cons_n : PerfectParadefiniteAlgebra.cons ParadefiniteThree.n = .ef := by rfl
+
 /-- Ground evaluation of `cons` at `.et`. -/
 @[simp] theorem cons_et : PerfectParadefiniteAlgebra.cons ParadefiniteThree.et = .et := by rfl
 
@@ -745,8 +829,10 @@ def toSix : PerfectParadefiniteHom ParadefiniteThree ParadefiniteSix where
 
 /-- Ground evaluations of `ParadefiniteThree.toSix`. -/
 @[simp] theorem toSix_ef : toSix .ef = .ef := by rfl
+
 /-- Ground evaluation of `toSix` at `.n`. -/
 @[simp] theorem toSix_n : toSix .n = .n := by rfl
+
 /-- Ground evaluation of `toSix` at `.et`. -/
 @[simp] theorem toSix_et : toSix .et = .et := by rfl
 
@@ -832,6 +918,7 @@ instance instDeMorganHeytingAlgebra : DeMorganHeytingAlgebra ParadefiniteTwo whe
 
 /-- Bottom element of `ParadefiniteTwo`. -/
 @[simp] theorem bot_eq : (⊥ : ParadefiniteTwo) = .ef := by rfl
+
 /-- Top element of `ParadefiniteTwo`. -/
 @[simp] theorem top_eq : (⊤ : ParadefiniteTwo) = .et := by rfl
 
@@ -849,6 +936,7 @@ def toSix : PerfectParadefiniteHom ParadefiniteTwo ParadefiniteSix where
 
 /-- Ground evaluations of `ParadefiniteTwo.toSix`. -/
 @[simp] theorem toSix_ef : toSix .ef = .ef := by rfl
+
 /-- Ground evaluation of `toSix` at `.et`. -/
 @[simp] theorem toSix_et : toSix .et = .et := by rfl
 
@@ -877,14 +965,19 @@ def toThree : PerfectParadefiniteHom ParadefiniteSix ParadefiniteThree where
 
 /-- Ground evaluations of `ParadefiniteSix.toThree`. -/
 @[simp] theorem toThree_ef : toThree .ef = .ef := by rfl
+
 /-- Ground evaluation of `toThree` at `.f`. -/
 @[simp] theorem toThree_f : toThree .f = .n := by rfl
+
 /-- Ground evaluation of `toThree` at `.n`. -/
 @[simp] theorem toThree_n : toThree .n = .n := by rfl
+
 /-- Ground evaluation of `toThree` at `.b`. -/
 @[simp] theorem toThree_b : toThree .b = .n := by rfl
+
 /-- Ground evaluation of `toThree` at `.t`. -/
 @[simp] theorem toThree_t : toThree .t = .n := by rfl
+
 /-- Ground evaluation of `toThree` at `.et`. -/
 @[simp] theorem toThree_et : toThree .et = .et := by rfl
 
@@ -919,14 +1012,19 @@ def swapBN : PerfectParadefiniteHom ParadefiniteSix ParadefiniteSix where
 
 /-- Ground evaluation of `swapBN` at `.ef`. -/
 @[simp] theorem swapBN_ef : swapBN .ef = .ef := by rfl
+
 /-- Ground evaluation of `swapBN` at `.f`. -/
 @[simp] theorem swapBN_f : swapBN .f = .f := by rfl
+
 /-- Ground evaluation of `swapBN` at `.n`. -/
 @[simp] theorem swapBN_n : swapBN .n = .b := by rfl
+
 /-- Ground evaluation of `swapBN` at `.b`. -/
 @[simp] theorem swapBN_b : swapBN .b = .n := by rfl
+
 /-- Ground evaluation of `swapBN` at `.t`. -/
 @[simp] theorem swapBN_t : swapBN .t = .t := by rfl
+
 /-- Ground evaluation of `swapBN` at `.et`. -/
 @[simp] theorem swapBN_et : swapBN .et = .et := by rfl
 
@@ -951,14 +1049,19 @@ def toThreeB : PerfectParadefiniteHom ParadefiniteSix ParadefiniteSix where
 
 /-- Ground evaluation of `toThreeB` at `.ef`. -/
 @[simp] theorem toThreeB_ef : toThreeB .ef = .ef := by rfl
+
 /-- Ground evaluation of `toThreeB` at `.f`. -/
 @[simp] theorem toThreeB_f : toThreeB .f = .b := by rfl
+
 /-- Ground evaluation of `toThreeB` at `.n`. -/
 @[simp] theorem toThreeB_n : toThreeB .n = .b := by rfl
+
 /-- Ground evaluation of `toThreeB` at `.b`. -/
 @[simp] theorem toThreeB_b : toThreeB .b = .b := by rfl
+
 /-- Ground evaluation of `toThreeB` at `.t`. -/
 @[simp] theorem toThreeB_t : toThreeB .t = .b := by rfl
+
 /-- Ground evaluation of `toThreeB` at `.et`. -/
 @[simp] theorem toThreeB_et : toThreeB .et = .et := by rfl
 
@@ -974,18 +1077,23 @@ theorem toThreeN_def : toThreeN = ParadefiniteThree.toSix.comp ParadefiniteSix.t
 /-- Ground evaluation of `toThreeN` at `.ef`. -/
 @[simp] theorem toThreeN_ef : toThreeN .ef = .ef := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_ef, ParadefiniteThree.toSix_ef]
+
 /-- Ground evaluation of `toThreeN` at `.f`. -/
 @[simp] theorem toThreeN_f : toThreeN .f = .n := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_f, ParadefiniteThree.toSix_n]
+
 /-- Ground evaluation of `toThreeN` at `.n`. -/
 @[simp] theorem toThreeN_n : toThreeN .n = .n := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_n, ParadefiniteThree.toSix_n]
+
 /-- Ground evaluation of `toThreeN` at `.b`. -/
 @[simp] theorem toThreeN_b : toThreeN .b = .n := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_b, ParadefiniteThree.toSix_n]
+
 /-- Ground evaluation of `toThreeN` at `.t`. -/
 @[simp] theorem toThreeN_t : toThreeN .t = .n := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_t, ParadefiniteThree.toSix_n]
+
 /-- Ground evaluation of `toThreeN` at `.et`. -/
 @[simp] theorem toThreeN_et : toThreeN .et = .et := by
   rw [toThreeN_def, PerfectParadefiniteHom.comp_apply, toThree_et, ParadefiniteThree.toSix_et]

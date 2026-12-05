@@ -47,17 +47,22 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] {n : �
 
 /-- The open simplex $\Delta^\circ(s) = \mathrm{int}(\Delta(s))$ of a real $n$-simplex $s$. -/
 def openSimplex (s : Affine.Simplex ℝ V n) : Set V := interior s.closedSimplex
+
 /-- Definitional unfolding of `Affine.Simplex.openSimplex`. -/
 theorem openSimplex_def (s : Affine.Simplex ℝ V n) :
     s.openSimplex = interior s.closedSimplex := rfl
+
 /-- Every point of $\Delta^\circ(s)$ belongs to $\Delta(s)$. -/
 theorem openSimplex_subset_closedSimplex (s : Affine.Simplex ℝ V n) :
     s.openSimplex ⊆ s.closedSimplex := interior_subset
+
 /-- The open simplex $\Delta^\circ(s)$ is open in $V$. -/
 theorem isOpen_openSimplex (s : Affine.Simplex ℝ V n) : IsOpen s.openSimplex := isOpen_interior
+
 /-- In a space where open sets are measurable, $\Delta^\circ(s)$ is measurable. -/
 theorem measurableSet_openSimplex [MeasurableSpace V] [OpensMeasurableSpace V]
     (s : Affine.Simplex ℝ V n) : MeasurableSet s.openSimplex := s.isOpen_openSimplex.measurableSet
+
 /-- In a real topological vector space, $\Delta^\circ(s)$ is convex. -/
 theorem convex_openSimplex [IsTopologicalAddGroup V] [ContinuousSMul ℝ V]
     (s : Affine.Simplex ℝ V n) : Convex ℝ s.openSimplex := s.convex_closedSimplex.interior
@@ -72,33 +77,41 @@ variable {d : ℕ}
 theorem coordLinear_bijective (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     Function.Bijective s.coordLinear :=
   ⟨s.coordLinear_injective, LinearMap.injective_iff_surjective.mp s.coordLinear_injective⟩
+
 /-- The canonical edge-vector continuous linear equivalence of a $d$-simplex in $\mathbb{R}^d$. -/
 noncomputable def coordLinearEquiv (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d) :=
   (LinearEquiv.ofBijective s.coordLinear s.coordLinear_bijective).toContinuousLinearEquiv
+
 /-- Definitional unfolding of `Affine.Simplex.coordLinearEquiv`. -/
 theorem coordLinearEquiv_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.coordLinearEquiv =
       (LinearEquiv.ofBijective s.coordLinear s.coordLinear_bijective).toContinuousLinearEquiv := rfl
+
 @[simp, grind =] theorem coordLinearEquiv_apply (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (α : EuclideanSpace ℝ (Fin d)) : s.coordLinearEquiv α = s.coordLinear α := rfl
+
 /-- The canonical affine coordinate homeomorphism $\alpha \mapsto \varphi_s(\alpha)$ on
 $\mathbb{R}^d$ of a $d$-simplex $s$. -/
 noncomputable def coordHomeomorph (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     EuclideanSpace ℝ (Fin d) ≃ₜ EuclideanSpace ℝ (Fin d) :=
   s.coordLinearEquiv.toHomeomorph.trans (Homeomorph.addLeft (s.points 0))
+
 /-- Definitional unfolding of `Affine.Simplex.coordHomeomorph`. -/
 theorem coordHomeomorph_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.coordHomeomorph =
       s.coordLinearEquiv.toHomeomorph.trans (Homeomorph.addLeft (s.points 0)) := rfl
+
 @[simp, grind =] theorem coordHomeomorph_apply (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (α : EuclideanSpace ℝ (Fin d)) : s.coordHomeomorph α = s.coordMap α := rfl
+
 /-- For a $d$-simplex $s$ in $\mathbb{R}^d$, $\Delta^\circ(s) = \varphi_s(\mathrm{int}(E_d))$. -/
 theorem openSimplex_eq_image_coordMap_interior (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.openSimplex = s.coordMap '' interior (TauCeti.fullSimplex d) := by
   have hcoe : (s.coordHomeomorph : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) =
       s.coordMap := funext s.coordHomeomorph_apply
   rw [openSimplex_def, ← s.image_coordMap_fullSimplex, ← hcoe, Homeomorph.image_interior]
+
 /-- A point $x \in \mathbb{R}^d$ lies in $\Delta^\circ(s)$ iff $x = \varphi_s(\alpha)$ for some
 $\alpha$ with $\alpha_i > 0$ and $\sum_i \alpha_i < 1$. -/
 @[grind =] theorem mem_openSimplex_iff (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
@@ -107,6 +120,7 @@ $\alpha$ with $\alpha_i > 0$ and $\sum_i \alpha_i < 1$. -/
       ∃ α : EuclideanSpace ℝ (Fin d), (∀ i, 0 < α i) ∧ ∑ i, α i < 1 ∧ s.coordMap α = x := by
   rw [s.openSimplex_eq_image_coordMap_interior]
   simp only [mem_image, TauCeti.mem_interior_fullSimplex_iff, and_assoc]
+
 /-- The centroid of a $d$-simplex $s$ in $\mathbb{R}^d$ lies in $\Delta^\circ(s)$. -/
 theorem centroid_mem_openSimplex (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.centroid ∈ s.openSimplex := by
@@ -123,9 +137,11 @@ theorem centroid_mem_openSimplex (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fi
       simp only [coordBarycentric_zero, α, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
         nsmul_eq_mul]; field_simp [hd1.ne']; ring
     | succ j => simp [α]
+
 /-- Every $d$-simplex $s$ in $\mathbb{R}^d$ has nonempty open simplex $\Delta^\circ(s)$. -/
 theorem openSimplex_nonempty (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.openSimplex.Nonempty := ⟨s.centroid, s.centroid_mem_openSimplex⟩
+
 /-- Any convex combination $(1 - t) x + t y$ with $x \in \Delta(s)$, $y \in \Delta^\circ(s)$, and
 $t \in (0, 1]$ lies in $\Delta^\circ(s)$. -/
 theorem combo_mem_openSimplex_of_mem_closedSimplex {E : Type*} [NormedAddCommGroup E]
@@ -145,6 +161,7 @@ theorem combo_mem_openSimplex_of_mem_closedSimplex {E : Type*} [NormedAddCommGro
   have hw_eq : (1 - t) • x + t • y' = w := by
     dsimp [y']; rw [smul_add, smul_smul, mul_inv_cancel₀ ht0.ne', one_smul]; abel
   exact hw_eq ▸ s.convex_closedSimplex hx hy'_mem (sub_nonneg.mpr ht1) ht0.le (sub_add_cancel 1 t)
+
 /-- The closure of $\Delta^\circ(s)$ recovers $\Delta(s)$. -/
 @[simp, grind =] theorem closure_openSimplex (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     closure s.openSimplex = s.closedSimplex := by
@@ -174,29 +191,35 @@ variable {d : ℕ} {E : Type*} [PseudoMetricSpace E]
 /-- The longest pairwise distance among a vertex tuple $v \colon \mathrm{Fin}(d + 1) \to E$. -/
 def vertexMaxEdgeLength (v : Fin (d + 1) → E) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun p : Fin (d + 1) × Fin (d + 1) ↦ dist (v p.1) (v p.2))
+
 /-- Definitional unfolding of `Affine.Simplex.vertexMaxEdgeLength`. -/
 theorem vertexMaxEdgeLength_def (v : Fin (d + 1) → E) :
     vertexMaxEdgeLength v =
       Finset.univ.sup' Finset.univ_nonempty
         (fun p : Fin (d + 1) × Fin (d + 1) ↦ dist (v p.1) (v p.2)) := rfl
+
 /-- Every pairwise distance $d(v_i, v_j)$ is at most `vertexMaxEdgeLength v`. -/
 theorem dist_le_vertexMaxEdgeLength (v : Fin (d + 1) → E) (i j : Fin (d + 1)) :
     dist (v i) (v j) ≤ vertexMaxEdgeLength v :=
   Finset.le_sup' (f := fun p : Fin (d + 1) × Fin (d + 1) ↦ dist (v p.1) (v p.2))
     (Finset.mem_univ (i, j))
+
 /-- `vertexMaxEdgeLength v` is nonnegative. -/
 theorem vertexMaxEdgeLength_nonneg (v : Fin (d + 1) → E) : 0 ≤ vertexMaxEdgeLength v :=
   dist_nonneg.trans (dist_le_vertexMaxEdgeLength v 0 0)
+
 @[simp, grind =] theorem vertexMaxEdgeLength_le_iff (v : Fin (d + 1) → E) {M : ℝ} :
     vertexMaxEdgeLength v ≤ M ↔ ∀ i j : Fin (d + 1), dist (v i) (v j) ≤ M := by
   rw [vertexMaxEdgeLength_def, Finset.sup'_le_iff]
   exact ⟨fun h i j ↦ h (i, j) (Finset.mem_univ _), fun h ⟨i, j⟩ _ ↦ h i j⟩
+
 /-- Some pair of vertices attains `vertexMaxEdgeLength v`. -/
 theorem exists_dist_eq_vertexMaxEdgeLength (v : Fin (d + 1) → E) :
     ∃ i j : Fin (d + 1), dist (v i) (v j) = vertexMaxEdgeLength v := by
   obtain ⟨⟨i, j⟩, -, hij⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
     (fun p : Fin (d + 1) × Fin (d + 1) ↦ dist (v p.1) (v p.2))
   exact ⟨i, j, hij.symm⟩
+
 /-- Composing a vertex tuple with an isometry preserves `vertexMaxEdgeLength`. -/
 @[simp, grind =] theorem vertexMaxEdgeLength_comp_isometry {F : Type*} [PseudoMetricSpace F]
     {f : E → F} (hf : Isometry f) (v : Fin (d + 1) → E) :
@@ -218,6 +241,7 @@ variable {d : ℕ}
     (v : Fin (d + 1) → E) (c : E) :
     vertexMaxEdgeLength (fun i ↦ v i + c) = vertexMaxEdgeLength v :=
   vertexMaxEdgeLength_comp_isometry (isometry_add_right c) v
+
 /-- Scaling all vertices by $c \in \mathbb{R}$ multiplies `vertexMaxEdgeLength` by $|c|$. -/
 @[simp] theorem vertexMaxEdgeLength_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ℝ) (v : Fin (d + 1) → E) :
@@ -228,25 +252,31 @@ variable {d : ℕ}
   obtain ⟨i, j, hij⟩ := exists_dist_eq_vertexMaxEdgeLength v
   rw [← hij, ← Real.norm_eq_abs, ← dist_smul₀]
   exact dist_le_vertexMaxEdgeLength (fun k ↦ c • v k) i j
+
 /-- The longest edge length $L(s) = \max_{i, j} d(x_i, x_j)$ of a real $d$-simplex $s$. -/
 def maxEdgeLength {E : Type*} [AddCommGroup E] [Module ℝ E] [PseudoMetricSpace E]
     (s : Affine.Simplex ℝ E d) : ℝ := vertexMaxEdgeLength s.points
+
 /-- Definitional unfolding of `Affine.Simplex.maxEdgeLength`. -/
 theorem maxEdgeLength_def {E : Type*} [AddCommGroup E] [Module ℝ E] [PseudoMetricSpace E]
     (s : Affine.Simplex ℝ E d) : s.maxEdgeLength = vertexMaxEdgeLength s.points := rfl
+
 /-- The longest edge length of any simplex is nonnegative. -/
 theorem maxEdgeLength_nonneg {E : Type*} [AddCommGroup E] [Module ℝ E] [PseudoMetricSpace E]
     (s : Affine.Simplex ℝ E d) : 0 ≤ s.maxEdgeLength := vertexMaxEdgeLength_nonneg s.points
+
 /-- Every pairwise vertex distance of $s$ is at most `s.maxEdgeLength`. -/
 theorem dist_points_le_maxEdgeLength {E : Type*} [AddCommGroup E] [Module ℝ E] [PseudoMetricSpace E]
     (s : Affine.Simplex ℝ E d) (i j : Fin (d + 1)) :
     dist (s.points i) (s.points j) ≤ s.maxEdgeLength := dist_le_vertexMaxEdgeLength s.points i j
+
 /-- For $d \ge 1$, every $d$-simplex in a metric real vector space has positive `maxEdgeLength`. -/
 theorem maxEdgeLength_pos [NeZero d] {E : Type*} [AddCommGroup E] [Module ℝ E] [MetricSpace E]
     (s : Affine.Simplex ℝ E d) : 0 < s.maxEdgeLength := by
   have hne : (0 : Fin (d + 1)) ≠ Fin.last d := fun h ↦ (NeZero.ne d) (congrArg Fin.val h).symm
   exact (dist_pos.mpr (s.independent.injective.ne hne)).trans_le
     (s.dist_points_le_maxEdgeLength 0 (Fin.last d))
+
 /-- Pushing a real simplex forward along an injective affine map transforms $\Delta(s)$ by image. -/
 @[simp, grind =] theorem map_closedSimplex {E F : Type*} [AddCommGroup E] [Module ℝ E]
     [AddCommGroup F] [Module ℝ F] (s : Affine.Simplex ℝ E d) (f : E →ᵃ[ℝ] F)
@@ -272,6 +302,7 @@ theorem dist_le_maxEdgeLength_of_mem_closedSimplex (s : Affine.Simplex ℝ E d) 
   exact hball_pt y (fun i ↦ by
     rw [dist_comm]; exact hball_pt (s.points i) (fun j ↦ s.dist_points_le_maxEdgeLength j i) y hy)
     x hx
+
 /-- The metric diameter of $\Delta(s)$ equals its longest edge length $L(s)$. -/
 @[simp, grind =] theorem diam_closedSimplex_eq_maxEdgeLength (s : Affine.Simplex ℝ E d) :
     Metric.diam s.closedSimplex = s.maxEdgeLength := by
@@ -282,6 +313,7 @@ theorem dist_le_maxEdgeLength_of_mem_closedSimplex (s : Affine.Simplex ℝ E d) 
   rw [maxEdgeLength_def, ← hij]
   exact Metric.dist_le_diam_of_mem s.isCompact_closedSimplex.isBounded
     (s.point_mem_closedSimplex i) (s.point_mem_closedSimplex j)
+
 /-- Sharp centroid distance bound: every $x \in \Delta(s)$ satisfies
 $d(x, G(s)) \le \frac{d}{d + 1} L(s)$. -/
 theorem dist_centroid_le_mul_maxEdgeLength (s : Affine.Simplex ℝ E d) {x : E}
@@ -308,15 +340,18 @@ theorem dist_centroid_le_mul_maxEdgeLength (s : Affine.Simplex ℝ E d) {x : E}
           (by simp [Finset.card_erase_of_mem (Finset.mem_univ i)])
     exact (mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hd1.le)).trans_eq (by ring)
   exact hsub hx
+
 /-- Every point $x \in \Delta(s)$ satisfies $d(x, G(s)) \le L(s)$. -/
 theorem dist_centroid_le_maxEdgeLength (s : Affine.Simplex ℝ E d) {x : E}
     (hx : x ∈ s.closedSimplex) : dist x s.centroid ≤ s.maxEdgeLength :=
   s.dist_le_maxEdgeLength_of_mem_closedSimplex hx s.centroid_mem_closedSimplex
+
 /-- For $d \ge 1$, every point $x \in \Delta(s)$ satisfies $d(x, G(s)) < L(s)$. -/
 theorem dist_centroid_lt_maxEdgeLength [NeZero d] (s : Affine.Simplex ℝ E d) {x : E}
     (hx : x ∈ s.closedSimplex) : dist x s.centroid < s.maxEdgeLength :=
   (s.dist_centroid_le_mul_maxEdgeLength hx).trans_lt <|
     mul_lt_of_lt_one_left s.maxEdgeLength_pos ((div_lt_one (by positivity)).mpr (by linarith))
+
 /-- If $\Delta(s_1) \cap \Delta(s_2) \ne \emptyset$, then
 $d(G(s_1), G(s_2)) \le L(s_1) + L(s_2)$. -/
 theorem dist_centroid_le_add_maxEdgeLength_of_nonempty_inter {s₁ s₂ : Affine.Simplex ℝ E d}
@@ -326,6 +361,7 @@ theorem dist_centroid_le_add_maxEdgeLength_of_nonempty_inter {s₁ s₂ : Affine
   exact (dist_triangle s₁.centroid x s₂.centroid).trans <| by
     rw [dist_comm s₁.centroid x]
     exact add_le_add (s₁.dist_centroid_le_maxEdgeLength hx₁) (s₂.dist_centroid_le_maxEdgeLength hx₂)
+
 /-- For $d \ge 1$, if $\Delta(s_1) \cap \Delta(s_2) \ne \emptyset$, then
 $d(G(s_1), G(s_2)) < L(s_1) + L(s_2)$. -/
 theorem dist_centroid_lt_add_maxEdgeLength_of_nonempty_inter [NeZero d]
@@ -335,11 +371,13 @@ theorem dist_centroid_lt_add_maxEdgeLength_of_nonempty_inter [NeZero d]
   exact (dist_triangle s₁.centroid x s₂.centroid).trans_lt <| by
     rw [dist_comm s₁.centroid x]
     exact add_lt_add (s₁.dist_centroid_lt_maxEdgeLength hx₁) (s₂.dist_centroid_lt_maxEdgeLength hx₂)
+
 /-- Mapping a simplex along an affine isometry preserves `maxEdgeLength`. -/
 @[simp, grind =] theorem maxEdgeLength_map_isometry {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] (s : Affine.Simplex ℝ E d) (e : E ≃ᵃⁱ[ℝ] F) :
     (s.map e.toAffineMap e.injective).maxEdgeLength = s.maxEdgeLength :=
   vertexMaxEdgeLength_comp_isometry e.isometry s.points
+
 /-- Mapping a simplex along a nonzero homothety scales `maxEdgeLength` by $|c|$. -/
 @[simp, grind =] theorem maxEdgeLength_map_homothety (s : Affine.Simplex ℝ E d) (x₀ : E) {c : ℝ}
     (hc : c ≠ 0) :
@@ -363,10 +401,12 @@ namespace Set
 \exists c,\; B(c, \rho / 2) \subseteq S)\}$ of a subset $S$ of a pseudometric space. -/
 noncomputable def insphereDiam {E : Type*} [PseudoMetricSpace E] (S : Set E) : ℝ :=
   sSup {ρ : ℝ | ρ = 0 ∨ (0 < ρ ∧ ∃ c : E, Metric.ball c (ρ / 2) ⊆ S)}
+
 /-- Definitional unfolding of `Set.insphereDiam`. -/
 theorem insphereDiam_def {E : Type*} [PseudoMetricSpace E] (S : Set E) :
     Set.insphereDiam S =
       sSup {ρ : ℝ | ρ = 0 ∨ (0 < ρ ∧ ∃ c : E, Metric.ball c (ρ / 2) ⊆ S)} := rfl
+
 /-- The insphere diameter of any subset is nonnegative. -/
 theorem insphereDiam_nonneg {E : Type*} [PseudoMetricSpace E] (S : Set E) :
     0 ≤ Set.insphereDiam S := by
@@ -374,6 +414,7 @@ theorem insphereDiam_nonneg {E : Type*} [PseudoMetricSpace E] (S : Set E) :
   by_cases hbdd : BddAbove {ρ : ℝ | ρ = 0 ∨ (0 < ρ ∧ ∃ c : E, Metric.ball c (ρ / 2) ⊆ S)}
   · exact le_csSup hbdd (Or.inl rfl)
   · rw [Real.sSup_of_not_bddAbove hbdd]
+
 /-- Taking the topological interior leaves `Set.insphereDiam` unchanged. -/
 @[simp, grind =] theorem insphereDiam_interior {E : Type*} [PseudoMetricSpace E] (S : Set E) :
     Set.insphereDiam (interior S) = Set.insphereDiam S := by
@@ -432,14 +473,17 @@ private lemma le_diam_of_mem_insphereDiam_set [Nontrivial E] {S : Set E}
 theorem bddAbove_insphereDiam_set [Nontrivial E] {S : Set E} (hS : Bornology.IsBounded S) :
     BddAbove {ρ : ℝ | ρ = 0 ∨ (0 < ρ ∧ ∃ c : E, Metric.ball c (ρ / 2) ⊆ S)} :=
   ⟨Metric.diam S, fun _ hρ ↦ le_diam_of_mem_insphereDiam_set hS hρ⟩
+
 /-- If $B(c, \rho / 2) \subseteq S$ ($\rho > 0$) for bounded $S$, then $\rho \le \rho(S)$. -/
 theorem le_insphereDiam [Nontrivial E] {S : Set E} (hS : Bornology.IsBounded S) {ρ : ℝ}
     (hρ : 0 < ρ) {c : E} (hball : Metric.ball c (ρ / 2) ⊆ S) : ρ ≤ Set.insphereDiam S :=
   le_csSup (bddAbove_insphereDiam_set hS) (Or.inr ⟨hρ, c, hball⟩)
+
 /-- For bounded $S$ in a nontrivial real normed space, $\rho(S) \le \mathrm{diam}(S)$. -/
 theorem insphereDiam_le_diam [Nontrivial E] {S : Set E} (hS : Bornology.IsBounded S) :
     Set.insphereDiam S ≤ Metric.diam S :=
   csSup_le ⟨0, Or.inl rfl⟩ fun _ hρ ↦ le_diam_of_mem_insphereDiam_set hS hρ
+
 /-- Monotonicity of `Set.insphereDiam` under inclusion into a bounded set. -/
 theorem insphereDiam_mono [Nontrivial E] {S T : Set E} (hST : S ⊆ T) (hT : Bornology.IsBounded T) :
     Set.insphereDiam S ≤ Set.insphereDiam T :=
@@ -487,15 +531,19 @@ variable {d : ℕ}
 $d$-simplex. -/
 noncomputable def insphereDiam (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) : ℝ :=
   Set.insphereDiam s.closedSimplex
+
 /-- Definitional unfolding of `Affine.Simplex.insphereDiam`. -/
 theorem insphereDiam_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.insphereDiam = Set.insphereDiam s.closedSimplex := rfl
+
 /-- The insphere diameter of any Euclidean $d$-simplex is nonnegative. -/
 theorem insphereDiam_nonneg (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     0 ≤ s.insphereDiam := Set.insphereDiam_nonneg s.closedSimplex
+
 /-- The aspect ratio $\mathrm{AR}(s) = L(s) / \rho(s)$ of a Euclidean $d$-simplex. -/
 noncomputable def aspectRatio (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) : ℝ :=
   s.maxEdgeLength / s.insphereDiam
+
 /-- Definitional unfolding of `Affine.Simplex.aspectRatio`. -/
 theorem aspectRatio_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.aspectRatio = s.maxEdgeLength / s.insphereDiam := rfl
@@ -565,11 +613,13 @@ theorem exists_ball_subset_openSimplex_insphereDiam [NeZero d]
 theorem one_le_aspectRatio [NeZero d] (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     1 ≤ s.aspectRatio := by
   rw [aspectRatio_def, one_le_div s.insphereDiam_pos]; exact s.insphereDiam_le_maxEdgeLength
+
 /-- If $\mathrm{AR}(s) \le C$ with $C > 0$, then $L(s) / C \le \rho(s)$. -/
 theorem div_aspectRatio_le_insphereDiam [NeZero d]
     {s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d} {C : ℝ}
     (hAR : s.aspectRatio ≤ C) (hC : 0 < C) : s.maxEdgeLength / C ≤ s.insphereDiam := by
   rw [aspectRatio_def, div_le_iff₀ s.insphereDiam_pos] at hAR; rw [div_le_iff₀ hC]; linarith
+
 /-- Affine isometries of $\mathbb{R}^d$ preserve `Affine.Simplex.insphereDiam`. -/
 @[simp, grind =] theorem insphereDiam_map_isometry
     (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
@@ -577,12 +627,14 @@ theorem div_aspectRatio_le_insphereDiam [NeZero d]
     (s.map e.toAffineMap e.injective).insphereDiam = s.insphereDiam := by
   rw [insphereDiam_def, map_closedSimplex s e.toAffineMap e.injective, insphereDiam_def]
   exact Set.insphereDiam_image_isometryEquiv e.toIsometryEquiv s.closedSimplex
+
 /-- Affine isometries of $\mathbb{R}^d$ preserve `Affine.Simplex.aspectRatio`. -/
 @[simp, grind =] theorem aspectRatio_map_isometry
     (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
     (e : EuclideanSpace ℝ (Fin d) ≃ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin d)) :
     (s.map e.toAffineMap e.injective).aspectRatio = s.aspectRatio := by
   rw [aspectRatio_def, maxEdgeLength_map_isometry, insphereDiam_map_isometry, aspectRatio_def]
+
 /-- Nonzero homotheties scale `Affine.Simplex.insphereDiam` by $|c|$. -/
 @[simp, grind =] theorem insphereDiam_map_homothety
     (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
@@ -598,6 +650,7 @@ theorem div_aspectRatio_le_insphereDiam [NeZero d]
       fun ⟨_, ⟨_, ⟨w, hw, rfl⟩, rfl⟩, h⟩ ↦ ⟨w, hw, by simpa [sub_eq_add_neg] using h⟩⟩
   rw [himg, Set.insphereDiam_image_add_right, Set.insphereDiam_image_smul hc,
     Set.insphereDiam_image_add_right]
+
 /-- Nonzero homotheties preserve `Affine.Simplex.aspectRatio`. -/
 @[simp, grind =] theorem aspectRatio_map_homothety
     (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)
@@ -752,6 +805,7 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [PseudoMetricSpace E] {d : 
 /-- The closest-point projection $\pi_{\Delta(s)} \colon E \to E$ onto $\Delta(s)$. -/
 noncomputable def closestPoint (s : Affine.Simplex ℝ E d) (x : E) : E :=
   Metric.nearestPointProj s.closedSimplex x
+
 /-- Definitional unfolding of `Affine.Simplex.closestPoint`. -/
 theorem closestPoint_def (s : Affine.Simplex ℝ E d) (x : E) :
     s.closestPoint x = Metric.nearestPointProj s.closedSimplex x := rfl
@@ -767,30 +821,36 @@ theorem mem_unpSet_closedSimplex (s : Affine.Simplex ℝ E d) (x : E) :
     x ∈ Metric.unpSet s.closedSimplex := by
   rw [Metric.unpSet_eq_univ_of_isClosed_convex s.closedSimplex_nonempty
     s.isClosed_closedSimplex s.convex_closedSimplex]; exact Set.mem_univ x
+
 /-- The closest point `s.closestPoint x` always belongs to $\Delta(s)$. -/
 theorem closestPoint_mem (s : Affine.Simplex ℝ E d) (x : E) :
     s.closestPoint x ∈ s.closedSimplex :=
   Metric.nearestPointProj_mem_of_mem_unpSet (s.mem_unpSet_closedSimplex x)
+
 /-- The distance from $x$ to `s.closestPoint x` equals `Metric.infDist x s.closedSimplex`. -/
 @[simp, grind =] theorem dist_closestPoint (s : Affine.Simplex ℝ E d) (x : E) :
     dist x (s.closestPoint x) = Metric.infDist x s.closedSimplex :=
   Metric.dist_nearestPointProj_of_mem_unpSet (s.mem_unpSet_closedSimplex x)
+
 /-- `s.closestPoint x` minimizes distance to $x$ over all points of $\Delta(s)$. -/
 theorem dist_closestPoint_le (s : Affine.Simplex ℝ E d) (x : E) {y : E}
     (hy : y ∈ s.closedSimplex) : dist x (s.closestPoint x) ≤ dist x y := by
   obtain ⟨p, hp, -⟩ := Metric.hasUniqueNearestPoint_iff.mp
     (Metric.mem_unpSet_iff.mp (s.mem_unpSet_closedSimplex x))
   exact (Metric.mem_metricProjSet_iff.mp (Metric.nearestPointProj_mem_metricProjSet ⟨p, hp⟩)).2 y hy
+
 /-- Any minimizer $p \in \Delta(s)$ of $d(x, \cdot)$ on $\Delta(s)$ equals `s.closestPoint x`. -/
 theorem eq_closestPoint_of_dist_le (s : Affine.Simplex ℝ E d) {x p : E}
     (hp : p ∈ s.closedSimplex) (hmin : ∀ y ∈ s.closedSimplex, dist x p ≤ dist x y) :
     p = s.closestPoint x :=
   Metric.eq_nearestPointProj_of_mem_unpSet (s.mem_unpSet_closedSimplex x)
     (Metric.mem_metricProjSet_iff.mpr ⟨hp, hmin⟩)
+
 /-- Every point $x \in \Delta(s)$ is fixed by `Affine.Simplex.closestPoint`. -/
 theorem closestPoint_eq_self_of_mem (s : Affine.Simplex ℝ E d) {x : E}
     (hx : x ∈ s.closedSimplex) : s.closestPoint x = x :=
   (s.eq_closestPoint_of_dist_le hx fun _ _ ↦ by simp).symm
+
 /-- In a proper complete real inner product space, `Affine.Simplex.closestPoint` is continuous. -/
 theorem continuous_closestPoint [ProperSpace E] (s : Affine.Simplex ℝ E d) :
     Continuous s.closestPoint :=
@@ -827,9 +887,11 @@ variable {d : ℕ}
 /-- The orientation determinant $\det(L_s) \in \mathbb{R}$ of a Euclidean $d$-simplex $s$. -/
 noncomputable def orientationDet (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) : ℝ :=
   LinearMap.det s.coordLinear
+
 /-- Definitional unfolding of `Affine.Simplex.orientationDet`. -/
 theorem orientationDet_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.orientationDet = LinearMap.det s.coordLinear := rfl
+
 /-- Every Euclidean $d$-simplex in $\mathbb{R}^d$ has nonzero orientation determinant. -/
 theorem orientationDet_ne_zero (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.orientationDet ≠ 0 := by
@@ -840,12 +902,15 @@ theorem orientationDet_ne_zero (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 
 /-- A Euclidean $d$-simplex is positively oriented if its orientation determinant is positive. -/
 def IsPositivelyOriented (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) : Prop :=
   0 < s.orientationDet
+
 /-- Definitional unfolding of `Affine.Simplex.IsPositivelyOriented`. -/
 theorem isPositivelyOriented_def (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.IsPositivelyOriented = (0 < s.orientationDet) := rfl
+
 @[simp, grind =] theorem isPositivelyOriented_iff
     (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     s.IsPositivelyOriented ↔ 0 < s.orientationDet := Iff.rfl
+
 /-- A Euclidean $d$-simplex fails to be positively oriented iff its determinant is negative. -/
 theorem not_isPositivelyOriented_iff (s : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) :
     ¬ s.IsPositivelyOriented ↔ s.orientationDet < 0 := by
@@ -860,6 +925,7 @@ theorem not_isPositivelyOriented_iff (s : Affine.Simplex ℝ (EuclideanSpace ℝ
     simpa [coordMap_eq_add_coordLinear] using
       congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v j) (stdEuclideanSimplex_coordMap_apply α)
   rw [orientationDet_def, hid, LinearMap.det_id]
+
 /-- For every $d \in \mathbb{N}$, the canonical Euclidean $d$-simplex is positively oriented. -/
 theorem isPositivelyOriented_stdEuclideanSimplex (d : ℕ) :
     (stdEuclideanSimplex d).IsPositivelyOriented := by
@@ -901,6 +967,7 @@ section PlanarWitnesses
 /-- The canonical Euclidean $2$-simplex has strictly positive insphere diameter. -/
 theorem stdEuclideanSimplex_two_insphereDiam_pos :
     0 < (stdEuclideanSimplex 2).insphereDiam := (stdEuclideanSimplex 2).insphereDiam_pos
+
 /-- The canonical Euclidean $2$-simplex has aspect ratio at least $1$. -/
 theorem one_le_aspectRatio_stdEuclideanSimplex_two :
     1 ≤ (stdEuclideanSimplex 2).aspectRatio := (stdEuclideanSimplex 2).one_le_aspectRatio
@@ -909,14 +976,18 @@ theorem one_le_aspectRatio_stdEuclideanSimplex_two :
 noncomputable def reflectedStdVerticesTwo : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   Fin.cases 0 (Fin.cases (EuclideanSpace.single 0 (-1 : ℝ))
     (fun _ ↦ EuclideanSpace.single 1 (1 : ℝ)))
+
 /-- Definitional unfolding of `Affine.Simplex.reflectedStdVerticesTwo`. -/
 theorem reflectedStdVerticesTwo_def :
     reflectedStdVerticesTwo =
       Fin.cases 0 (Fin.cases (EuclideanSpace.single 0 (-1 : ℝ))
         (fun _ ↦ EuclideanSpace.single 1 (1 : ℝ))) := rfl
+
 @[simp, grind =] theorem reflectedStdVerticesTwo_zero : reflectedStdVerticesTwo 0 = 0 := rfl
+
 @[simp, grind =] theorem reflectedStdVerticesTwo_one :
     reflectedStdVerticesTwo 1 = EuclideanSpace.single 0 (-1 : ℝ) := rfl
+
 @[simp, grind =] theorem reflectedStdVerticesTwo_two :
     reflectedStdVerticesTwo 2 = EuclideanSpace.single 1 (1 : ℝ) := rfl
 
@@ -939,6 +1010,7 @@ theorem linearIndependent_reflectedStdVerticesTwo :
 $(0, 1)$. -/
 noncomputable def reflectedStdSimplexTwo : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)) 2 :=
   ofLinearIndependentSubZero reflectedStdVerticesTwo linearIndependent_reflectedStdVerticesTwo
+
 /-- Definitional unfolding of `Affine.Simplex.reflectedStdSimplexTwo`. -/
 theorem reflectedStdSimplexTwo_def :
     reflectedStdSimplexTwo =
@@ -953,6 +1025,7 @@ theorem reflectedStdSimplexTwo_def :
   rw [← LinearMap.det_toMatrix b, Matrix.det_fin_two]
   simp [b, LinearMap.toMatrix_apply, reflectedStdSimplexTwo_def, coordLinear_apply,
     show (0 : Fin 2).succ = 1 from rfl, show (1 : Fin 2).succ = 2 from rfl]
+
 /-- The reflected standard $2$-simplex is not positively oriented. -/
 theorem not_isPositivelyOriented_reflectedStdSimplexTwo :
     ¬ reflectedStdSimplexTwo.IsPositivelyOriented := by

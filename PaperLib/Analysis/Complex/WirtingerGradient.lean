@@ -623,8 +623,10 @@ section Witnesses
 
 private def witnessMatrixA : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![2, Complex.I], ![-Complex.I, 2]]
+
 private def witnessMatrixB : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![2, 1 - Complex.I], ![1 + Complex.I, 3]]
+
 private def witnessUnitVec : Fin 2 → ℂ := ![1, Complex.I]
 
 private theorem witnessMatrixA_posDef : witnessMatrixA.PosDef := by

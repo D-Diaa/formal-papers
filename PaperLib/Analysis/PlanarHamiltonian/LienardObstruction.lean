@@ -1464,7 +1464,9 @@ theorem not_isLienardIsochronousCenter_zero_deriv_f_of_thirdDeriv_g_ne_zero {f g
     ¬ IsLienardIsochronousCenter f g (2 * Real.pi / ω) := by
   refine not_isLienardIsochronousCenter_of_thirdOrder_obstruction hω hf hg hf0 hg0 hg'0 hg''0 ?_
   rw [hf'0]; simp [hg'''0]
+
 /-! ### Section 5: Hypothesis-sharpness witness -/
+
 /-- Sharpness witness for the cubic non-vanishing condition: for the conservative Duffing
 oscillator `f(z) = 0`, `g(z) = z + z ^ 3`, Sabatini's invariant equals `-z ^ 6 < 0` for `z ≠ 0`
 and `(0, 0)` is not an isochronous center of period `2 * π`. -/

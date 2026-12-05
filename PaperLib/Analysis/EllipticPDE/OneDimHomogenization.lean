@@ -128,10 +128,13 @@ private lemma intervalIntegral_pos_of_continuousOn_pos {g : ℝ → ℝ} {xL xR 
 
 /-- Integrated forcing `F(ξ) = gR - ∫ s in ξ..xR, f s` for `(a u')' = f` with right flux `gR`. -/
 def integratedForce (f : ℝ → ℝ) (xR gR : ℝ) (ξ : ℝ) : ℝ := gR - ∫ s in ξ..xR, f s
+
 theorem integratedForce_def (f : ℝ → ℝ) (xR gR ξ : ℝ) :
     integratedForce f xR gR ξ = gR - ∫ s in ξ..xR, f s := by rfl
+
 @[simp, grind =] theorem integratedForce_right (f : ℝ → ℝ) (xR gR : ℝ) :
     integratedForce f xR gR xR = gR := by simp [integratedForce_def]
+
 @[simp, grind =] theorem integratedForce_zero (xR gR ξ : ℝ) :
     integratedForce (0 : ℝ → ℝ) xR gR ξ = gR := by simp [integratedForce_def]
 
@@ -183,18 +186,25 @@ theorem integratedForce_nonneg {f : ℝ → ℝ} {xL xR gR ξ : ℝ} (hξ : ξ �
 
 /-- Pointwise divergence-form elliptic flux `(a u')(x) = a(x) * u'(x)`. -/
 def ellipticFlux (a u' : ℝ → ℝ) (x : ℝ) : ℝ := a x * u' x
+
 theorem ellipticFlux_def (a u' : ℝ → ℝ) (x : ℝ) : ellipticFlux a u' x = a x * u' x := by rfl
+
 @[simp, grind =] theorem ellipticFlux_zero_left (u' : ℝ → ℝ) (x : ℝ) :
     ellipticFlux (0 : ℝ → ℝ) u' x = 0 := by simp [ellipticFlux_def]
+
 @[simp, grind =] theorem ellipticFlux_zero_right (a : ℝ → ℝ) (x : ℝ) :
     ellipticFlux a (0 : ℝ → ℝ) x = 0 := by simp [ellipticFlux_def]
+
 @[simp, grind =] theorem ellipticFlux_one_left (u' : ℝ → ℝ) (x : ℝ) :
     ellipticFlux (fun _ ↦ 1) u' x = u' x := by simp [ellipticFlux_def]
+
 @[simp, grind =] theorem ellipticFlux_neg_right (a u' : ℝ → ℝ) (x : ℝ) :
     ellipticFlux a (-u') x = -ellipticFlux a u' x := by simp [ellipticFlux_def]
+
 @[simp, grind =] theorem ellipticFlux_add_right (a u' v' : ℝ → ℝ) (x : ℝ) :
     ellipticFlux a (u' + v') x = ellipticFlux a u' x + ellipticFlux a v' x := by
   simp [ellipticFlux_def, mul_add]
+
 @[simp, grind =] theorem ellipticFlux_sub_right (a u' v' : ℝ → ℝ) (x : ℝ) :
     ellipticFlux a (u' - v') x = ellipticFlux a u' x - ellipticFlux a v' x := by
   simp [ellipticFlux_def, mul_sub]
@@ -202,26 +212,33 @@ theorem ellipticFlux_def (a u' : ℝ → ℝ) (x : ℝ) : ellipticFlux a u' x = 
 /-- Solution `u(x) = uL + ∫ ξ in xL..x, b(ξ) * F(ξ)` for compliance `b` and flux `F`. -/
 def ellipticMixedSolutionOfCompliance (b F : ℝ → ℝ) (xL uL : ℝ) (x : ℝ) : ℝ :=
   uL + ∫ ξ in xL..x, b ξ * F ξ
+
 theorem ellipticMixedSolutionOfCompliance_def (b F : ℝ → ℝ) (xL uL x : ℝ) :
     ellipticMixedSolutionOfCompliance b F xL uL x = uL + ∫ ξ in xL..x, b ξ * F ξ := by rfl
+
 @[simp, grind =] theorem ellipticMixedSolutionOfCompliance_left (b F : ℝ → ℝ) (xL uL : ℝ) :
     ellipticMixedSolutionOfCompliance b F xL uL xL = uL := by
   simp [ellipticMixedSolutionOfCompliance_def]
+
 @[simp, grind =] theorem ellipticMixedSolutionOfCompliance_zero_left (F : ℝ → ℝ) (xL uL x : ℝ) :
     ellipticMixedSolutionOfCompliance (0 : ℝ → ℝ) F xL uL x = uL := by
   simp [ellipticMixedSolutionOfCompliance_def]
+
 @[simp, grind =] theorem ellipticMixedSolutionOfCompliance_zero_right (b : ℝ → ℝ) (xL uL x : ℝ) :
     ellipticMixedSolutionOfCompliance b (0 : ℝ → ℝ) xL uL x = uL := by
   simp [ellipticMixedSolutionOfCompliance_def]
+
 /-- Constant-compliance formula for `ellipticMixedSolutionOfCompliance`. -/
 theorem ellipticMixedSolutionOfCompliance_const (c : ℝ) (F : ℝ → ℝ) (xL uL x : ℝ) :
     ellipticMixedSolutionOfCompliance (fun _ ↦ c) F xL uL x = uL + c * ∫ ξ in xL..x, F ξ := by
   rw [ellipticMixedSolutionOfCompliance_def, intervalIntegral.integral_const_mul]
+
 /-- Continuity of `ellipticMixedSolutionOfCompliance b F xL uL` on `[xL, xR]`. -/
 theorem continuousOn_ellipticMixedSolutionOfCompliance {b F : ℝ → ℝ} {xL xR uL : ℝ}
     (hLR : xL ≤ xR) (hbf : IntervalIntegrable (fun ξ ↦ b ξ * F ξ) volume xL xR) :
     ContinuousOn (ellipticMixedSolutionOfCompliance b F xL uL) (Icc xL xR) :=
   continuousOn_const.add (continuousOn_intervalIntegral_right_Icc hLR hbf)
+
 /-- Derivative of `ellipticMixedSolutionOfCompliance` at any continuity point of `b * F`. -/
 theorem hasDerivAt_ellipticMixedSolutionOfCompliance {b F : ℝ → ℝ} {xL uL x : ℝ}
     (hbf : IntervalIntegrable (fun ξ ↦ b ξ * F ξ) volume xL x)
@@ -231,6 +248,7 @@ theorem hasDerivAt_ellipticMixedSolutionOfCompliance {b F : ℝ → ℝ} {xL uL 
   rw [show ellipticMixedSolutionOfCompliance b F xL uL = fun y ↦ uL + ∫ ξ in xL..y, b ξ * F ξ from
     funext fun y ↦ ellipticMixedSolutionOfCompliance_def b F xL uL y]
   exact (intervalIntegral.integral_hasDerivAt_right hbf hmeas hcont).const_add uL
+
 /-- One-sided and interior derivative of `ellipticMixedSolutionOfCompliance` on `[xL, xR]`. -/
 theorem hasDerivWithinAt_ellipticMixedSolutionOfCompliance_Icc {b F : ℝ → ℝ} {xL xR uL x : ℝ}
     (hLR : xL < xR) (hcont : ContinuousOn (fun ξ ↦ b ξ * F ξ) (Icc xL xR)) (hx : x ∈ Icc xL xR) :
@@ -238,6 +256,7 @@ theorem hasDerivWithinAt_ellipticMixedSolutionOfCompliance_Icc {b F : ℝ → �
   rw [show ellipticMixedSolutionOfCompliance b F xL uL = fun y ↦ uL + ∫ ξ in xL..y, b ξ * F ξ from
     funext fun y ↦ ellipticMixedSolutionOfCompliance_def b F xL uL y]
   exact (intervalIntegral_hasDerivWithinAt_right_Icc hLR hcont hx).const_add uL
+
 /-- Monotonicity of `ellipticMixedSolutionOfCompliance` in `b` when `F ≥ 0` on `[xL, x]`. -/
 theorem ellipticMixedSolutionOfCompliance_mono {b₁ b₂ F : ℝ → ℝ} {xL uL x : ℝ} (hLx : xL ≤ x)
     (h1 : IntervalIntegrable (fun ξ ↦ b₁ ξ * F ξ) volume xL x)
@@ -252,16 +271,20 @@ theorem ellipticMixedSolutionOfCompliance_mono {b₁ b₂ F : ℝ → ℝ} {xL u
 /-- Explicit solution for `(a u')' = f` on `[xL, xR]` with `u(xL) = uL`, `a(xR) u'(xR) = gR`. -/
 def ellipticMixedSolution (a f : ℝ → ℝ) (xL xR uL gR : ℝ) (x : ℝ) : ℝ :=
   ellipticMixedSolutionOfCompliance (fun ξ ↦ (a ξ)⁻¹) (integratedForce f xR gR) xL uL x
+
 theorem ellipticMixedSolution_def (a f : ℝ → ℝ) (xL xR uL gR x : ℝ) :
     ellipticMixedSolution a f xL xR uL gR x =
       uL + ∫ ξ in xL..x, (a ξ)⁻¹ * integratedForce f xR gR ξ := by rfl
+
 @[simp, grind =] theorem ellipticMixedSolution_left (a f : ℝ → ℝ) (xL xR uL gR : ℝ) :
     ellipticMixedSolution a f xL xR uL gR xL = uL := by simp [ellipticMixedSolution_def]
+
 /-- Constant-conductivity formula for `ellipticMixedSolution`. -/
 theorem ellipticMixedSolution_const (c : ℝ) (f : ℝ → ℝ) (xL xR uL gR x : ℝ) :
     ellipticMixedSolution (fun _ ↦ c) f xL xR uL gR x =
       uL + c⁻¹ * ∫ ξ in xL..x, integratedForce f xR gR ξ :=
   ellipticMixedSolutionOfCompliance_const c⁻¹ (integratedForce f xR gR) xL uL x
+
 /-- Antitonicity of `ellipticMixedSolution` in `a` when `0 < a₁ ≤ a₂` and `F ≥ 0` on `[xL, x]`. -/
 theorem ellipticMixedSolution_antitone_coeff {a₁ a₂ f : ℝ → ℝ} {xL xR uL gR x : ℝ} (hLx : xL ≤ x)
     (h1 : IntervalIntegrable (fun ξ ↦ (a₁ ξ)⁻¹ * integratedForce f xR gR ξ) volume xL x)
@@ -270,6 +293,7 @@ theorem ellipticMixedSolution_antitone_coeff {a₁ a₂ f : ℝ → ℝ} {xL xR 
     (hpos : ∀ ξ ∈ Icc xL x, 0 < a₁ ξ) (hle : ∀ ξ ∈ Icc xL x, a₁ ξ ≤ a₂ ξ) :
     ellipticMixedSolution a₂ f xL xR uL gR x ≤ ellipticMixedSolution a₁ f xL xR uL gR x :=
   ellipticMixedSolutionOfCompliance_mono hLx h2 h1 hF fun ξ hξ ↦ inv_anti₀ (hpos ξ hξ) (hle ξ hξ)
+
 /-- Reuss–Voigt enclosure bounds for `ellipticMixedSolution` when `0 < aMin ≤ a ≤ aMax` and
 `integratedForce f xR gR ≥ 0` on `[xL, x]`. -/
 theorem ellipticMixedSolution_reuss_voigt_bounds {a f : ℝ → ℝ} {aMin aMax xL xR uL gR x : ℝ}
@@ -425,17 +449,21 @@ theorem isClassicalMixedEllipticSolution_ellipticMixedSolution {a f : ℝ → �
 
 /-- Interval average of `b` (typically compliance `a⁻¹`) on `[xL, xR]`. -/
 def complianceAverageInterval (b : ℝ → ℝ) (xL xR : ℝ) : ℝ := (xR - xL)⁻¹ * ∫ ξ in xL..xR, b ξ
+
 theorem complianceAverageInterval_def (b : ℝ → ℝ) (xL xR : ℝ) :
     complianceAverageInterval b xL xR = (xR - xL)⁻¹ * ∫ ξ in xL..xR, b ξ := by rfl
+
 /-- Division form of `complianceAverageInterval`. -/
 theorem complianceAverageInterval_eq_div (b : ℝ → ℝ) (xL xR : ℝ) :
     complianceAverageInterval b xL xR = (∫ ξ in xL..xR, b ξ) / (xR - xL) := by
   rw [complianceAverageInterval_def, div_eq_inv_mul]
+
 /-- Constant preservation for `complianceAverageInterval` (guarded by `xL ≠ xR`). -/
 theorem complianceAverageInterval_const {xL xR : ℝ} (hne : xL ≠ xR) (c : ℝ) :
     complianceAverageInterval (fun _ ↦ c) xL xR = c := by
   rw [complianceAverageInterval_def, intervalIntegral.integral_const, smul_eq_mul,
     inv_mul_cancel_left₀ (sub_ne_zero.mpr hne.symm)]
+
 /-- Monotonicity of `complianceAverageInterval` when `xL < xR`. -/
 theorem complianceAverageInterval_mono {b₁ b₂ : ℝ → ℝ} {xL xR : ℝ} (hLR : xL < xR)
     (h1 : IntervalIntegrable b₁ volume xL xR) (h2 : IntervalIntegrable b₂ volume xL xR)
@@ -443,6 +471,7 @@ theorem complianceAverageInterval_mono {b₁ b₂ : ℝ → ℝ} {xL xR : ℝ} (
     complianceAverageInterval b₁ xL xR ≤ complianceAverageInterval b₂ xL xR :=
   mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on hLR.le h1 h2 hle)
     (inv_nonneg.mpr (sub_pos.mpr hLR).le)
+
 /-- Positivity of `complianceAverageInterval` for continuous strictly positive `b` on `[xL, xR]`. -/
 theorem complianceAverageInterval_pos_of_continuousOn {b : ℝ → ℝ} {xL xR : ℝ} (hLR : xL < xR)
     (hb : ContinuousOn b (Icc xL xR)) (hpos : ∀ ξ ∈ Icc xL xR, 0 < b ξ) :
@@ -452,21 +481,26 @@ theorem complianceAverageInterval_pos_of_continuousOn {b : ℝ → ℝ} {xL xR :
 /-- Continuous harmonic average (effective 1D homogenized conductivity) of `a` on `[xL, xR]`. -/
 def harmonicAverageInterval (a : ℝ → ℝ) (xL xR : ℝ) : ℝ :=
   (complianceAverageInterval (fun ξ ↦ (a ξ)⁻¹) xL xR)⁻¹
+
 theorem harmonicAverageInterval_def (a : ℝ → ℝ) (xL xR : ℝ) :
     harmonicAverageInterval a xL xR = (complianceAverageInterval (fun ξ ↦ (a ξ)⁻¹) xL xR)⁻¹ := by
   rfl
+
 @[simp, grind =] theorem inv_harmonicAverageInterval (a : ℝ → ℝ) (xL xR : ℝ) :
     (harmonicAverageInterval a xL xR)⁻¹ = complianceAverageInterval (fun ξ ↦ (a ξ)⁻¹) xL xR := by
   rw [harmonicAverageInterval_def, inv_inv]
+
 /-- Ratio formula for `harmonicAverageInterval`: `(xR - xL) / ∫ ξ in xL..xR, (a ξ)⁻¹`. -/
 theorem harmonicAverageInterval_eq_div (a : ℝ → ℝ) (xL xR : ℝ) :
     harmonicAverageInterval a xL xR = (xR - xL) / ∫ ξ in xL..xR, (a ξ)⁻¹ := by
   rw [harmonicAverageInterval_def, complianceAverageInterval_def, mul_inv, inv_inv, div_eq_mul_inv]
+
 /-- Constant preservation for `harmonicAverageInterval` (guarded by `xL ≠ xR` and `c ≠ 0`). -/
 theorem harmonicAverageInterval_const {xL xR c : ℝ} (hne : xL ≠ xR) (hc : c ≠ 0) :
     harmonicAverageInterval (fun _ ↦ c) xL xR = c := by
   rw [harmonicAverageInterval_eq_div, intervalIntegral.integral_const, smul_eq_mul]
   have hsub : xR - xL ≠ 0 := sub_ne_zero.mpr hne.symm; field_simp [hsub, hc]
+
 /-- Positivity of `harmonicAverageInterval` for continuous strictly positive `a` on `[xL, xR]`. -/
 theorem harmonicAverageInterval_pos_of_continuousOn {a : ℝ → ℝ} {xL xR : ℝ} (hLR : xL < xR)
     (ha : ContinuousOn a (Icc xL xR)) (hpos : ∀ ξ ∈ Icc xL xR, 0 < a ξ) :
@@ -474,6 +508,7 @@ theorem harmonicAverageInterval_pos_of_continuousOn {a : ℝ → ℝ} {xL xR : �
   rw [harmonicAverageInterval_def, inv_pos]
   exact complianceAverageInterval_pos_of_continuousOn hLR
     (ha.inv₀ fun ξ hξ ↦ (hpos ξ hξ).ne') (fun ξ hξ ↦ inv_pos.mpr (hpos ξ hξ))
+
 /-- Monotonicity of `harmonicAverageInterval` when `0 < a₁ ≤ a₂` on `[xL, xR]`. -/
 theorem harmonicAverageInterval_mono {a₁ a₂ : ℝ → ℝ} {xL xR : ℝ} (hLR : xL < xR)
     (h1 : IntervalIntegrable (fun ξ ↦ (a₁ ξ)⁻¹) volume xL xR)
@@ -484,6 +519,7 @@ theorem harmonicAverageInterval_mono {a₁ a₂ : ℝ → ℝ} {xL xR : ℝ} (hL
   rw [harmonicAverageInterval_def, harmonicAverageInterval_def]
   exact inv_anti₀ (mul_pos (inv_pos.mpr (sub_pos.mpr hLR)) hpos2)
     (complianceAverageInterval_mono hLR h2 h1 fun ξ hξ ↦ inv_anti₀ (hpos1 ξ hξ) (hle ξ hξ))
+
 /-- Reuss–Voigt enclosure bounds for `harmonicAverageInterval` when `0 < m ≤ a ≤ M`. -/
 theorem harmonicAverageInterval_bounds {a : ℝ → ℝ} {m M xL xR : ℝ} (hLR : xL < xR) (hm : 0 < m)
     (ha : IntervalIntegrable (fun ξ ↦ (a ξ)⁻¹) volume xL xR)
@@ -550,15 +586,19 @@ theorem harmonicAverageInterval_le_complianceAverageInterval_of_continuousOn {a 
 /-- Explicit pure-Dirichlet solution of `(a u')' = 0` on `[xL, xR]` with compliance `b = a⁻¹`. -/
 def ellipticDirichletSolution (b : ℝ → ℝ) (xL xR uL uR : ℝ) (x : ℝ) : ℝ :=
   uL + (uR - uL) * (∫ ξ in xL..x, b ξ) / (∫ ξ in xL..xR, b ξ)
+
 theorem ellipticDirichletSolution_def (b : ℝ → ℝ) (xL xR uL uR x : ℝ) :
     ellipticDirichletSolution b xL xR uL uR x =
       uL + (uR - uL) * (∫ ξ in xL..x, b ξ) / (∫ ξ in xL..xR, b ξ) := by rfl
+
 @[simp, grind =] theorem ellipticDirichletSolution_left (b : ℝ → ℝ) (xL xR uL uR : ℝ) :
     ellipticDirichletSolution b xL xR uL uR xL = uL := by simp [ellipticDirichletSolution_def]
+
 /-- Right Dirichlet boundary value of `ellipticDirichletSolution` (guarded by `∫ b ≠ 0`). -/
 theorem ellipticDirichletSolution_right {b : ℝ → ℝ} {xL xR uL uR : ℝ}
     (hb : ∫ ξ in xL..xR, b ξ ≠ 0) : ellipticDirichletSolution b xL xR uL uR xR = uR := by
   rw [ellipticDirichletSolution_def, mul_div_cancel_right₀ _ hb]; ring
+
 /-- Constant-compliance affine solution formula for `ellipticDirichletSolution`. -/
 theorem ellipticDirichletSolution_const {c xL xR uL uR x : ℝ} (hc : c ≠ 0) (hne : xL ≠ xR) :
     ellipticDirichletSolution (fun _ ↦ c) xL xR uL uR x =
@@ -566,6 +606,7 @@ theorem ellipticDirichletSolution_const {c xL xR uL uR x : ℝ} (hc : c ≠ 0) (
   rw [ellipticDirichletSolution_def, intervalIntegral.integral_const,
     intervalIntegral.integral_const, smul_eq_mul, smul_eq_mul]
   have hsub : xR - xL ≠ 0 := sub_ne_zero.mpr hne.symm; field_simp [hc, hsub]
+
 /-- Continuity of `ellipticDirichletSolution` on `[xL, xR]`. -/
 theorem continuousOn_ellipticDirichletSolution {b : ℝ → ℝ} {xL xR uL uR : ℝ} (hLR : xL ≤ xR)
     (hb : IntervalIntegrable b volume xL xR) :
@@ -671,29 +712,37 @@ variable {ι : Type*}
 
 /-- Discrete arithmetic mean of `a : ι → ℝ` over a finite set `s : Finset ι`. -/
 def discreteArithmeticMean (s : Finset ι) (a : ι → ℝ) : ℝ := (∑ i ∈ s, a i) / (s.card : ℝ)
+
 theorem discreteArithmeticMean_def (s : Finset ι) (a : ι → ℝ) :
     discreteArithmeticMean s a = (∑ i ∈ s, a i) / (s.card : ℝ) := by rfl
+
 @[simp, grind =] theorem discreteArithmeticMean_empty (a : ι → ℝ) :
     discreteArithmeticMean (∅ : Finset ι) a = 0 := by simp [discreteArithmeticMean_def]
+
 @[simp, grind =] theorem discreteArithmeticMean_singleton (i : ι) (a : ι → ℝ) :
     discreteArithmeticMean ({i} : Finset ι) a = a i := by simp [discreteArithmeticMean_def]
+
 /-- Value of `discreteArithmeticMean` when `a` is constant on nonempty `s`. -/
 theorem discreteArithmeticMean_eq_const {s : Finset ι} {a : ι → ℝ} {c : ℝ} (hs : s.Nonempty)
     (h : ∀ i ∈ s, a i = c) : discreteArithmeticMean s a = c := by
   have hcard : (s.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hs.card_pos.ne'
   rw [discreteArithmeticMean_def, Finset.sum_congr rfl h, Finset.sum_const, nsmul_eq_mul,
     mul_div_cancel_left₀ _ hcard]
+
 /-- Constant preservation for `discreteArithmeticMean` on a nonempty `Finset`. -/
 theorem discreteArithmeticMean_const {s : Finset ι} (hs : s.Nonempty) (c : ℝ) :
     discreteArithmeticMean s (fun _ ↦ c) = c := discreteArithmeticMean_eq_const hs fun _ _ ↦ rfl
+
 /-- Positivity of `discreteArithmeticMean` when `s` is nonempty and `a > 0` on `s`. -/
 theorem discreteArithmeticMean_pos {s : Finset ι} {a : ι → ℝ} (hs : s.Nonempty)
     (ha : ∀ i ∈ s, 0 < a i) : 0 < discreteArithmeticMean s a :=
   div_pos (Finset.sum_pos ha hs) (Nat.cast_pos.mpr hs.card_pos)
+
 /-- Monotonicity of `discreteArithmeticMean`. -/
 theorem discreteArithmeticMean_mono {s : Finset ι} {a₁ a₂ : ι → ℝ} (hle : ∀ i ∈ s, a₁ i ≤ a₂ i) :
     discreteArithmeticMean s a₁ ≤ discreteArithmeticMean s a₂ :=
   div_le_div_of_nonneg_right (Finset.sum_le_sum hle) (Nat.cast_nonneg _)
+
 /-- Enclosure bounds for `discreteArithmeticMean` when `m ≤ a i ≤ M` on nonempty `s`. -/
 theorem discreteArithmeticMean_bounds {s : Finset ι} {a : ι → ℝ} {m M : ℝ} (hs : s.Nonempty)
     (hba : ∀ i ∈ s, m ≤ a i ∧ a i ≤ M) :
@@ -705,28 +754,36 @@ theorem discreteArithmeticMean_bounds {s : Finset ι} {a : ι → ℝ} {m M : �
 
 /-- Discrete harmonic mean of `a : ι → ℝ` over a finite set `s : Finset ι`. -/
 def discreteHarmonicMean (s : Finset ι) (a : ι → ℝ) : ℝ := (s.card : ℝ) / ∑ i ∈ s, (a i)⁻¹
+
 theorem discreteHarmonicMean_def (s : Finset ι) (a : ι → ℝ) :
     discreteHarmonicMean s a = (s.card : ℝ) / ∑ i ∈ s, (a i)⁻¹ := by rfl
+
 @[simp, grind =] theorem discreteHarmonicMean_empty (a : ι → ℝ) :
     discreteHarmonicMean (∅ : Finset ι) a = 0 := by simp [discreteHarmonicMean_def]
+
 @[simp, grind =] theorem discreteHarmonicMean_singleton (i : ι) (a : ι → ℝ) :
     discreteHarmonicMean ({i} : Finset ι) a = a i := by simp [discreteHarmonicMean_def]
+
 @[simp, grind =] theorem inv_discreteHarmonicMean (s : Finset ι) (a : ι → ℝ) :
     (discreteHarmonicMean s a)⁻¹ = discreteArithmeticMean s (fun i ↦ (a i)⁻¹) := by
   rw [discreteHarmonicMean_def, discreteArithmeticMean_def, inv_div]
+
 /-- Value of `discreteHarmonicMean` when `a` is a nonzero constant on nonempty `s`. -/
 theorem discreteHarmonicMean_eq_const {s : Finset ι} {a : ι → ℝ} {c : ℝ} (hs : s.Nonempty)
     (hc : c ≠ 0) (h : ∀ i ∈ s, a i = c) : discreteHarmonicMean s a = c := by
   have hcard : (s.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hs.card_pos.ne'
   rw [discreteHarmonicMean_def, Finset.sum_congr rfl (fun i hi ↦ congrArg Inv.inv (h i hi)),
     Finset.sum_const, nsmul_eq_mul]; field_simp [hcard, hc]
+
 /-- Constant preservation for `discreteHarmonicMean` on nonempty `s` (guarded by `c ≠ 0`). -/
 theorem discreteHarmonicMean_const {s : Finset ι} {c : ℝ} (hs : s.Nonempty) (hc : c ≠ 0) :
     discreteHarmonicMean s (fun _ ↦ c) = c := discreteHarmonicMean_eq_const hs hc fun _ _ ↦ rfl
+
 /-- Positivity of `discreteHarmonicMean` when `s` is nonempty and `a > 0` on `s`. -/
 theorem discreteHarmonicMean_pos {s : Finset ι} {a : ι → ℝ} (hs : s.Nonempty)
     (ha : ∀ i ∈ s, 0 < a i) : 0 < discreteHarmonicMean s a :=
   div_pos (Nat.cast_pos.mpr hs.card_pos) (Finset.sum_pos (fun i hi ↦ inv_pos.mpr (ha i hi)) hs)
+
 /-- Monotonicity of `discreteHarmonicMean` when `0 < a₁ ≤ a₂` on nonempty `s`. -/
 theorem discreteHarmonicMean_mono {s : Finset ι} {a₁ a₂ : ι → ℝ} (hs : s.Nonempty)
     (hpos : ∀ i ∈ s, 0 < a₁ i) (hle : ∀ i ∈ s, a₁ i ≤ a₂ i) :
@@ -734,6 +791,7 @@ theorem discreteHarmonicMean_mono {s : Finset ι} {a₁ a₂ : ι → ℝ} (hs :
   div_le_div_of_nonneg_left (Nat.cast_nonneg _)
     (Finset.sum_pos (fun i hi ↦ inv_pos.mpr (lt_of_lt_of_le (hpos i hi) (hle i hi))) hs)
     (Finset.sum_le_sum fun i hi ↦ inv_anti₀ (hpos i hi) (hle i hi))
+
 /-- Discrete Reuss–Voigt enclosure bounds on nonempty `s` (`0 < m ≤ a i ≤ M`). -/
 theorem discreteHarmonicMean_bounds {s : Finset ι} {a : ι → ℝ} {m M : ℝ} (hs : s.Nonempty)
     (hm : 0 < m) (hba : ∀ i ∈ s, m ≤ a i ∧ a i ≤ M) :
@@ -760,6 +818,7 @@ theorem card_sq_le_sum_mul_sum_inv {s : Finset ι} {a : ι → ℝ} (ha : ∀ i 
   have hR2 : ∑ i ∈ s, ((Real.sqrt (a i))⁻¹) ^ 2 = ∑ i ∈ s, (a i)⁻¹ :=
     Finset.sum_congr rfl fun i hi ↦ by rw [inv_pow, Real.sq_sqrt (ha i hi).le]
   rwa [hL, hR1, hR2] at hcs
+
 /-- Discrete Cauchy–Schwarz HM–AM inequality on nonempty `s` with `a > 0`. -/
 theorem discreteHarmonicMean_le_discreteArithmeticMean {s : Finset ι} {a : ι → ℝ}
     (hs : s.Nonempty) (ha : ∀ i ∈ s, 0 < a i) :
@@ -780,6 +839,7 @@ theorem isClassicalMixedEllipticSolution_id_witness :
   refine ⟨rfl, fun _ ↦ 1, fun x _ ↦ (hasDerivAt_id x).hasDerivWithinAt,
     by rw [hfl]; exact continuousOn_const,
     fun x _ ↦ by rw [hfl]; exact hasDerivAt_const x (1 : ℝ), by simp [ellipticFlux_def]⟩
+
 /-- Negative witness: `u ≡ 0` fails `IsClassicalMixedEllipticSolution` for `gR = 1`. -/
 theorem not_isClassicalMixedEllipticSolution_zero_witness :
     ¬ IsClassicalMixedEllipticSolution (fun _ ↦ 1) (fun _ ↦ 0) 0 1 0 1 (fun _ ↦ 0) := by
@@ -790,17 +850,20 @@ theorem not_isClassicalMixedEllipticSolution_zero_witness :
     rw [ellipticMixedSolution_def, show integratedForce (fun _ ↦ 0) 1 1 = fun _ ↦ 1 from
       funext fun ξ ↦ integratedForce_zero 1 1 ξ]; norm_num
   rw [hrhs] at h1; norm_num at h1
+
 /-- Discrete HM–AM equality witness on `Fin 2` for a constant positive vector. -/
 theorem discreteHarmonicMean_eq_discreteArithmeticMean_witness :
     discreteHarmonicMean (Finset.univ : Finset (Fin 2)) (fun _ ↦ (3 : ℝ)) =
       discreteArithmeticMean (Finset.univ : Finset (Fin 2)) (fun _ ↦ (3 : ℝ)) := by
   rw [discreteHarmonicMean_const Finset.univ_nonempty (by norm_num),
     discreteArithmeticMean_const Finset.univ_nonempty]
+
 /-- Discrete HM–AM strict-inequality witness on `Fin 2`: for `![1, 2]`, `HM = 4/3 < 3/2 = AM`. -/
 theorem discreteHarmonicMean_lt_discreteArithmeticMean_witness :
     discreteHarmonicMean (Finset.univ : Finset (Fin 2)) ![1, 2] <
       discreteArithmeticMean (Finset.univ : Finset (Fin 2)) ![1, 2] := by
   rw [discreteHarmonicMean_def, discreteArithmeticMean_def]; simp [Fin.sum_univ_two]; norm_num
+
 /-- Continuous HM–AM strict-inequality witness on `[0, 1]`: for `a(x) = (x + 1)^2`,
 `harmonicAverageInterval a 0 1 = 2 < 7/3 = complianceAverageInterval a 0 1`. -/
 theorem harmonicAverageInterval_lt_complianceAverageInterval_witness :

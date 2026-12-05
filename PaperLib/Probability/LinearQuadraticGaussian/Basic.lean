@@ -89,12 +89,15 @@ variable {Ω ι ι' κ : Type*} [MeasurableSpace Ω]
 $\mathbb{E}_P[X X^\top]_{i,j} = \int_\Omega X(\omega)_i X(\omega)_j \, dP(\omega)$. -/
 noncomputable def vecSecondMoment (P : Measure Ω) (X : Ω → ι → ℝ) : Matrix ι ι ℝ :=
   fun i j ↦ ∫ ω, X ω i * X ω j ∂P
+
 /-- Definitional formula for `vecSecondMoment P X`. -/
 lemma vecSecondMoment_def (P : Measure Ω) (X : Ω → ι → ℝ) :
     vecSecondMoment P X = fun i j ↦ ∫ ω, X ω i * X ω j ∂P := rfl
+
 /-- Entry `(i, j)` of `vecSecondMoment P X`. -/
 @[simp, grind =] lemma vecSecondMoment_apply (P : Measure Ω) (X : Ω → ι → ℝ) (i j : ι) :
     vecSecondMoment P X i j = ∫ ω, X ω i * X ω j ∂P := rfl
+
 /-- Symmetry of the raw second-moment matrix `vecSecondMoment P X`. -/
 theorem isSymm_vecSecondMoment (P : Measure Ω) (X : Ω → ι → ℝ) :
     (vecSecondMoment P X).IsSymm :=
@@ -126,6 +129,7 @@ theorem posSemidef_vecSecondMoment [Finite ι] {P : Measure Ω} {X : Ω → ι �
 /-- Raw second-moment matrix of the identically zero random vector. -/
 @[simp] lemma vecSecondMoment_zero (P : Measure Ω) : vecSecondMoment P (0 : Ω → ι → ℝ) = 0 := by
   ext i j; simp [vecSecondMoment_apply]
+
 /-- On a probability space, `vecSecondMoment` of a constant vector `c` is `Matrix.vecMulVec c c`. -/
 @[simp] lemma vecSecondMoment_const (P : Measure Ω) [IsProbabilityMeasure P] (c : ι → ℝ) :
     vecSecondMoment P (fun _ ↦ c) = Matrix.vecMulVec c c := by
@@ -153,16 +157,20 @@ theorem vecSecondMoment_mulVec [Fintype ι] {P : Measure Ω} (A : Matrix ι' ι 
 /-- Algebraic second-moment matrix $\Omega + m m^\top$ for mean `m` and covariance `Ωm`. -/
 def secondMomentMatrix (m : ι → ℝ) (Ωm : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Ωm + Matrix.vecMulVec m m
+
 /-- Definitional formula for `secondMomentMatrix m Ωm`. -/
 lemma secondMomentMatrix_def (m : ι → ℝ) (Ωm : Matrix ι ι ℝ) :
     secondMomentMatrix m Ωm = Ωm + Matrix.vecMulVec m m := rfl
+
 /-- Entry `(i, j)` of `secondMomentMatrix m Ωm`. -/
 @[simp, grind =] lemma secondMomentMatrix_apply (m : ι → ℝ) (Ωm : Matrix ι ι ℝ) (i j : ι) :
     secondMomentMatrix m Ωm i j = Ωm i j + m i * m j := rfl
+
 /-- Symmetry of `secondMomentMatrix m Ωm` whenever `Ωm` is symmetric. -/
 theorem isSymm_secondMomentMatrix (m : ι → ℝ) {Ωm : Matrix ι ι ℝ} (hΩ : Ωm.IsSymm) :
     (secondMomentMatrix m Ωm).IsSymm :=
   hΩ.add (Matrix.IsSymm.ext fun i j ↦ by simp only [Matrix.vecMulVec_apply, mul_comm])
+
 /-- Positive semidefiniteness of `secondMomentMatrix m Ωm` when `Ωm` is positive semidefinite. -/
 theorem posSemidef_secondMomentMatrix [Finite ι] (m : ι → ℝ) {Ωm : Matrix ι ι ℝ}
     (hΩ : Ωm.PosSemidef) : (secondMomentMatrix m Ωm).PosSemidef := by
@@ -220,29 +228,36 @@ theorem integral_dotProduct_mulVec_eq_trace_add [Fintype ι] {P : Measure Ω}
 $\mathrm{Cov}_P(X, Y)_{i,j} = \mathrm{cov}_P(X_i, Y_j)$. -/
 noncomputable def vecCrossCov (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     Matrix ι κ ℝ := fun i j ↦ cov[fun ω ↦ X ω i, fun ω ↦ Y ω j; P]
+
 /-- Definitional formula for `vecCrossCov P X Y`. -/
 lemma vecCrossCov_def (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     vecCrossCov P X Y = fun i j ↦ cov[fun ω ↦ X ω i, fun ω ↦ Y ω j; P] := rfl
+
 /-- Entry `(i, j)` of `vecCrossCov P X Y`. -/
 @[simp, grind =] lemma vecCrossCov_apply (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ)
     (i : ι) (j : κ) : vecCrossCov P X Y i j = cov[fun ω ↦ X ω i, fun ω ↦ Y ω j; P] := rfl
+
 /-- Transposition swaps the arguments of `vecCrossCov`: $\mathrm{Cov}(X, Y)^\top =
 \mathrm{Cov}(Y, X)$. -/
 theorem vecCrossCov_transpose (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     (vecCrossCov P X Y)ᵀ = vecCrossCov P Y X :=
   Matrix.ext fun j i ↦ covariance_comm (fun ω ↦ X ω i) (fun ω ↦ Y ω j)
+
 /-- Self cross-covariance coincides with `vecCov`. -/
 @[simp] lemma vecCrossCov_self (P : Measure Ω) (X : Ω → ι → ℝ) :
     vecCrossCov P X X = vecCov P X := rfl
+
 /-- Vanishing of `vecCrossCov P X Y` is equivalent to `IsVecUncorrelated P X Y`. -/
 theorem vecCrossCov_eq_zero_iff (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     vecCrossCov P X Y = 0 ↔ IsVecUncorrelated P X Y :=
   ⟨fun h i j ↦ by simpa [vecCrossCov_apply] using congrFun (congrFun h i) j,
    fun h ↦ Matrix.ext fun i j ↦ h i j⟩
+
 /-- Uncorrelated random vectors have zero cross-covariance matrix. -/
 theorem vecCrossCov_eq_zero_of_isVecUncorrelated {P : Measure Ω} {X : Ω → ι → ℝ}
     {Y : Ω → κ → ℝ} (h : IsVecUncorrelated P X Y) : vecCrossCov P X Y = 0 :=
   (vecCrossCov_eq_zero_iff P X Y).mpr h
+
 /-- Block-matrix covariance of a stacked random vector `Sum.elim (X ω) (Y ω)`. -/
 theorem vecCov_sum_eq_fromBlocks (P : Measure Ω) (X : Ω → ι → ℝ) (Y : Ω → κ → ℝ) :
     vecCov P (fun ω ↦ Sum.elim (X ω) (Y ω)) =
@@ -439,6 +454,7 @@ noncomputable def lqrCostToGoTV (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix
     Matrix.riccatiStep (A t) (B t) (Q t) (R t) (lqrCostToGoTV A B Q R QN N (t + 1))
   else QN
 termination_by N - t
+
 /-- Definitional piecewise formula for `lqrCostToGoTV`. -/
 lemma lqrCostToGoTV_def (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix n m ℝ)
     (Q : ℕ → Matrix n n ℝ) (R : ℕ → Matrix m m ℝ) (QN : Matrix n n ℝ) (N t : ℕ) :
@@ -446,15 +462,18 @@ lemma lqrCostToGoTV_def (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix n m ℝ
       if t < N then
         Matrix.riccatiStep (A t) (B t) (Q t) (R t) (lqrCostToGoTV A B Q R QN N (t + 1))
       else QN := by rw [lqrCostToGoTV]; split_ifs <;> rfl
+
 /-- Boundary evaluation of `lqrCostToGoTV` at any time $t \ge N$. -/
 lemma lqrCostToGoTV_of_ge (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix n m ℝ)
     (Q : ℕ → Matrix n n ℝ) (R : ℕ → Matrix m m ℝ) (QN : Matrix n n ℝ) {N t : ℕ}
     (ht : N ≤ t) : lqrCostToGoTV A B Q R QN N t = QN := by
   rw [lqrCostToGoTV_def]; exact ite_eq_right_iff.mpr fun h ↦ absurd h (Nat.not_lt.mpr ht)
+
 /-- Terminal evaluation `lqrCostToGoTV A B Q R QN N N = QN`. -/
 @[simp, grind =] lemma lqrCostToGoTV_self (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix n m ℝ)
     (Q : ℕ → Matrix n n ℝ) (R : ℕ → Matrix m m ℝ) (QN : Matrix n n ℝ) (N : ℕ) :
     lqrCostToGoTV A B Q R QN N N = QN := lqrCostToGoTV_of_ge A B Q R QN le_rfl
+
 /-- One-step backward recursion of `lqrCostToGoTV` for $t < N$. -/
 lemma lqrCostToGoTV_of_lt (A : ℕ → Matrix n n ℝ) (B : ℕ → Matrix n m ℝ)
     (Q : ℕ → Matrix n n ℝ) (R : ℕ → Matrix m m ℝ) (QN : Matrix n n ℝ) {N t : ℕ}
@@ -683,10 +702,12 @@ A K_{\mathrm{filt}}(H, \Omega_\omega, P) = A P H^\top (H P H^\top + \Omega_\omeg
 noncomputable def predictorKalmanGain [DecidableEq ny] (A : Matrix nx nx ℝ) (H : Matrix ny nx ℝ)
     (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ) : Matrix nx ny ℝ :=
   A * kalmanFilterGain H Ωω P
+
 /-- Definitional formula for `predictorKalmanGain`. -/
 lemma predictorKalmanGain_def [DecidableEq ny] (A : Matrix nx nx ℝ) (H : Matrix ny nx ℝ)
     (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ) :
     predictorKalmanGain A H Ωω P = A * kalmanFilterGain H Ωω P := rfl
+
 /-- Entry `(i, j)` of `predictorKalmanGain A H Ωω P`. -/
 @[simp, grind =] lemma predictorKalmanGain_apply [DecidableEq ny] (A : Matrix nx nx ℝ)
     (H : Matrix ny nx ℝ) (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ) (i : nx) (j : ny) :
@@ -745,6 +766,7 @@ noncomputable def predictorKalmanCovTV [DecidableEq ny] (A : ℕ → Matrix nx n
   | 0 => P₀
   | t + 1 =>
       kalmanCovarianceStep (A t) (H t) (Ωξ t) (Ωω t) (predictorKalmanCovTV A H Ωξ Ωω P₀ t)
+
 /-- Structural recursion characterization of `predictorKalmanCovTV`. -/
 lemma predictorKalmanCovTV_def [DecidableEq ny] (A : ℕ → Matrix nx nx ℝ)
     (H : ℕ → Matrix ny nx ℝ) (Ωξ : ℕ → Matrix nx nx ℝ) (Ωω : ℕ → Matrix ny ny ℝ)
@@ -754,10 +776,12 @@ lemma predictorKalmanCovTV_def [DecidableEq ny] (A : ℕ → Matrix nx nx ℝ)
   funext t; induction t with
   | zero => rfl
   | succ t ih => exact congrArg (kalmanCovarianceStep (A t) (H t) (Ωξ t) (Ωω t)) ih
+
 /-- Initial covariance `predictorKalmanCovTV ... 0 = P₀`. -/
 @[simp, grind =] lemma predictorKalmanCovTV_zero [DecidableEq ny] (A : ℕ → Matrix nx nx ℝ)
     (H : ℕ → Matrix ny nx ℝ) (Ωξ : ℕ → Matrix nx nx ℝ) (Ωω : ℕ → Matrix ny ny ℝ)
     (P₀ : Matrix nx nx ℝ) : predictorKalmanCovTV A H Ωξ Ωω P₀ 0 = P₀ := rfl
+
 /-- One-step forward update of `predictorKalmanCovTV`. -/
 @[simp, grind =] lemma predictorKalmanCovTV_succ [DecidableEq ny] (A : ℕ → Matrix nx nx ℝ)
     (H : ℕ → Matrix ny nx ℝ) (Ωξ : ℕ → Matrix nx nx ℝ) (Ωω : ℕ → Matrix ny ny ℝ)
@@ -791,11 +815,13 @@ def predictorKalmanCandidateStep (A : Matrix nx nx ℝ) (H : Matrix ny nx ℝ)
     (Ωξ : Matrix nx nx ℝ) (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ)
     (K : Matrix nx ny ℝ) : Matrix nx nx ℝ :=
   (A - K * H) * P * (A - K * H)ᵀ + Ωξ + K * Ωω * Kᵀ
+
 /-- Definitional formula for `predictorKalmanCandidateStep`. -/
 lemma predictorKalmanCandidateStep_def (A : Matrix nx nx ℝ) (H : Matrix ny nx ℝ)
     (Ωξ : Matrix nx nx ℝ) (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ) (K : Matrix nx ny ℝ) :
     predictorKalmanCandidateStep A H Ωξ Ωω P K =
       (A - K * H) * P * (A - K * H)ᵀ + Ωξ + K * Ωω * Kᵀ := rfl
+
 /-- Entry `(i, j)` of `predictorKalmanCandidateStep A H Ωξ Ωω P K`. -/
 @[simp, grind =] lemma predictorKalmanCandidateStep_apply (A : Matrix nx nx ℝ)
     (H : Matrix ny nx ℝ) (Ωξ : Matrix nx nx ℝ) (Ωω : Matrix ny ny ℝ) (P : Matrix nx nx ℝ)
@@ -1026,11 +1052,13 @@ def closedLoopTransitionMatrix (A : Matrix nx nx ℝ) (B : Matrix nx nu ℝ)
     (H : Matrix ny nx ℝ) (L : Matrix nu nx ℝ) (K : Matrix nx ny ℝ) :
     Matrix (nx ⊕ nx) (nx ⊕ nx) ℝ :=
   Matrix.fromBlocks A (-(B * L)) (K * H) (A - K * H - B * L)
+
 /-- Definitional formula for `closedLoopTransitionMatrix`. -/
 lemma closedLoopTransitionMatrix_def (A : Matrix nx nx ℝ) (B : Matrix nx nu ℝ)
     (H : Matrix ny nx ℝ) (L : Matrix nu nx ℝ) (K : Matrix nx ny ℝ) :
     closedLoopTransitionMatrix A B H L K =
       Matrix.fromBlocks A (-(B * L)) (K * H) (A - K * H - B * L) := rfl
+
 /-- Entry `(i, j)` of `closedLoopTransitionMatrix A B H L K`. -/
 @[simp, grind =] lemma closedLoopTransitionMatrix_apply (A : Matrix nx nx ℝ) (B : Matrix nx nu ℝ)
     (H : Matrix ny nx ℝ) (L : Matrix nu nx ℝ) (K : Matrix nx ny ℝ) (i j : nx ⊕ nx) :

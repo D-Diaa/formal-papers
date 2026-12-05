@@ -198,11 +198,13 @@ variable {k : Type*} [Zero k]
 $\deg_\infty(x) = -\mathrm{ord}(x)$. By convention $\deg_\infty(0) = 0$; multiplicative and
 ultrametric identities guard against `x = 0` explicitly. -/
 noncomputable def infDeg (x : LaurentSeries k) : ℤ := -x.order
+
 lemma infDeg_def (x : LaurentSeries k) : infDeg x = -x.order := rfl
 
 /-- The leading sign (highest-$T$-degree coefficient) of a Laurent series $x \in k((T^{-1}))$,
 defined as `x.coeff x.order` (taking the value `0` at `x = 0`). -/
 noncomputable def infSgn (x : LaurentSeries k) : k := x.coeff x.order
+
 lemma infSgn_def (x : LaurentSeries k) : infSgn x = x.coeff x.order := rfl
 
 /-- `infSgn` coincides with `HahnSeries.leadingCoeff`. -/
@@ -443,6 +445,7 @@ section PrincipalUnits
 `(LaurentSeries k)ˣ`, realized canonically as `HahnSeries.orderTopSubOnePos ℤ k`. -/
 def principalUnits (k : Type*) [CommRing k] : Subgroup (LaurentSeries k)ˣ :=
   HahnSeries.orderTopSubOnePos ℤ k
+
 lemma principalUnits_def (k : Type*) [CommRing k] :
     principalUnits k = HahnSeries.orderTopSubOnePos ℤ k := rfl
 
@@ -537,6 +540,7 @@ private lemma single_neg_one_zpow (d : ℤ) :
 a Laurent series $x \in k((T^{-1}))$ (taking the value `0` at `x = 0`). -/
 noncomputable def principalUnitPart (x : LaurentSeries k) : LaurentSeries k :=
   HahnSeries.single (-x.order) (infSgn x)⁻¹ * x
+
 lemma principalUnitPart_def (x : LaurentSeries k) :
     principalUnitPart x = HahnSeries.single (-x.order) (infSgn x)⁻¹ * x := rfl
 
@@ -949,6 +953,7 @@ $w \in k((T^{-1}))$, retaining exponents $n \ge 1$. -/
 noncomputable def infFracPart (k : Type*) [Semiring k] :
     LaurentSeries k →ₗ[k] LaurentSeries k :=
   tailCutoffProj k 1
+
 lemma infFracPart_def (k : Type*) [Semiring k] : infFracPart k = tailCutoffProj k 1 := rfl
 
 /-- The $j$-th polynomial coefficient of $[w]$ is the $(-j)$-th Laurent coefficient of $w$. -/

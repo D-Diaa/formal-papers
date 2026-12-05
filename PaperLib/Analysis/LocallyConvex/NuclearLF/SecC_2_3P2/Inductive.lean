@@ -264,19 +264,25 @@ namespace InductiveTensor
 
 /-- Forget the inductive tensor topology wrapper. -/
 def toEquiv : InductiveTensor 𝕜 E F ≃ E ⊗[𝕜] F := ⟨toTensorProduct, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive commutative group structure on `InductiveTensor 𝕜 E F`. -/
 instance instAddCommGroup : AddCommGroup (InductiveTensor 𝕜 E F) := (toEquiv 𝕜 E F).addCommGroup
+
 /-- Additive equivalence forgetting the inductive tensor topology wrapper. -/
 def toAddEquiv : InductiveTensor 𝕜 E F ≃+ E ⊗[𝕜] F :=
   { toEquiv 𝕜 E F with map_add' := fun _ _ ↦ rfl }
+
 /-- `𝕜`-module structure on `InductiveTensor 𝕜 E F`. -/
 instance instModule : Module 𝕜 (InductiveTensor 𝕜 E F) := (toAddEquiv 𝕜 E F).module 𝕜
+
 /-- Linear equivalence `InductiveTensor 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F` forgetting topology. -/
 def equiv : InductiveTensor 𝕜 E F ≃ₗ[𝕜] E ⊗[𝕜] F :=
   { toAddEquiv 𝕜 E F with map_smul' := fun _ _ ↦ rfl }
+
 /-- `ℝ`-module structure on `InductiveTensor 𝕜 E F` when `𝕜` is a normed `ℝ`-algebra. -/
 instance instModuleReal [NormedAlgebra ℝ 𝕜] : Module ℝ (InductiveTensor 𝕜 E F) :=
   Module.compHom (InductiveTensor 𝕜 E F) (algebraMap ℝ 𝕜)
+
 /-- Scalar tower `ℝ → 𝕜 → InductiveTensor 𝕜 E F`. -/
 instance instIsScalarTowerReal [NormedAlgebra ℝ 𝕜] :
     IsScalarTower ℝ 𝕜 (InductiveTensor 𝕜 E F) := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
@@ -288,20 +294,31 @@ variable {𝕜 E F}
     (h : u.toTensorProduct = v.toTensorProduct) : u = v := (toEquiv 𝕜 E F).injective h
 
 @[simp] theorem equiv_apply (u : InductiveTensor 𝕜 E F) : equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : InductiveTensor 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : InductiveTensor 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : InductiveTensor 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : InductiveTensor 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : InductiveTensor 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : InductiveTensor 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) : (mk (u + v) : InductiveTensor 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : InductiveTensor 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) : (mk (u - v) : InductiveTensor 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : InductiveTensor 𝕜 E F) = c • mk u := rfl
 
@@ -357,34 +374,43 @@ def seminormFamily :
 /-- The locally convex inductive tensor topology on `InductiveTensor 𝕜 E F`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (InductiveTensor 𝕜 E F) :=
   (seminormFamily 𝕜 E F).moduleFilterBasis.topology
+
 /-- `InductiveTensor 𝕜 E F` carries the `WithSeminorms` topology of `seminormFamily 𝕜 E F`. -/
 theorem withSeminorms : WithSeminorms (seminormFamily 𝕜 E F) := ⟨rfl⟩
+
 /-- `InductiveTensor 𝕜 E F` is a topological additive group. -/
 noncomputable instance instIsTopologicalAddGroup :
     IsTopologicalAddGroup (InductiveTensor 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).isTopologicalAddGroup
+
 /-- Translation-invariant uniformity on `InductiveTensor 𝕜 E F`. -/
 noncomputable instance instUniformSpace : UniformSpace (InductiveTensor 𝕜 E F) :=
   IsTopologicalAddGroup.rightUniformSpace (InductiveTensor 𝕜 E F)
+
 /-- `InductiveTensor 𝕜 E F` is a uniform additive group. -/
 noncomputable instance instIsUniformAddGroup : IsUniformAddGroup (InductiveTensor 𝕜 E F) :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Scalar multiplication on `InductiveTensor 𝕜 E F` is jointly continuous. -/
 noncomputable instance instContinuousSMul : ContinuousSMul 𝕜 (InductiveTensor 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).continuousSMul
+
 /-- Constant scalar multiplication on `InductiveTensor 𝕜 E F` is uniformly continuous. -/
 noncomputable instance instUniformContinuousConstSMul :
     UniformContinuousConstSMul 𝕜 (InductiveTensor 𝕜 E F) :=
   uniformContinuousConstSMul_of_continuousConstSMul 𝕜 (InductiveTensor 𝕜 E F)
+
 /-- Constant real scalar multiplication on `InductiveTensor 𝕜 E F` is uniformly continuous. -/
 noncomputable instance instUniformContinuousConstSMulReal [NormedAlgebra ℝ 𝕜] :
     UniformContinuousConstSMul ℝ (InductiveTensor 𝕜 E F) :=
   ⟨fun r ↦ by
     simpa only [← algebraMap_smul 𝕜 r] using
       uniformContinuous_const_smul (algebraMap ℝ 𝕜 r) (X := InductiveTensor 𝕜 E F)⟩
+
 /-- `InductiveTensor 𝕜 E F` is polynormable over `𝕜`. -/
 noncomputable instance instPolynormableSpace : PolynormableSpace 𝕜 (InductiveTensor 𝕜 E F) :=
   (withSeminorms (𝕜 := 𝕜) (E := E) (F := F)).toPolynormableSpace
+
 /-- `InductiveTensor 𝕜 E F` is locally convex over `ℝ` when `𝕜` is a normed `ℝ`-algebra. -/
 noncomputable instance instLocallyConvexSpace [NormedAlgebra ℝ 𝕜] :
     LocallyConvexSpace ℝ (InductiveTensor 𝕜 E F) :=
@@ -494,6 +520,7 @@ noncomputable def continuousLinearMapEquivBilinear [ContinuousSub E] [Continuous
 @[simp, grind =] theorem continuousLinearMapEquivBilinear_apply [ContinuousSub E] [ContinuousSub F]
     [ContinuousAdd G] (f : InductiveTensor 𝕜 E F →L[𝕜] G) (x : E) (y : F) :
     (continuousLinearMapEquivBilinear 𝕜 E F G f).1 x y = f (tmul 𝕜 E F x y) := rfl
+
 @[simp, grind =] theorem continuousLinearMapEquivBilinear_symm_apply [ContinuousSub E]
     [ContinuousSub F] [ContinuousAdd G]
     (B : LinearMap.separatelyContinuousBilinearSubmodule 𝕜 E F G) (x : E) (y : F) :
@@ -511,6 +538,7 @@ noncomputable def strongDualEquivBilinear [ContinuousSub E] [ContinuousSub F] :
 @[simp, grind =] theorem strongDualEquivBilinear_apply [ContinuousSub E] [ContinuousSub F]
     (φ : StrongDual 𝕜 (InductiveTensor 𝕜 E F)) (x : E) (y : F) :
     (strongDualEquivBilinear 𝕜 E F φ).1 x y = φ (tmul 𝕜 E F x y) := rfl
+
 @[simp, grind =] theorem strongDualEquivBilinear_symm_apply [ContinuousSub E] [ContinuousSub F]
     (B : LinearMap.separatelyContinuousBilinearSubmodule 𝕜 E F 𝕜) (x : E) (y : F) :
     (strongDualEquivBilinear 𝕜 E F).symm B (tmul 𝕜 E F x y) = B.1 x y := lift_tmul B.1 B.2 x y
@@ -548,6 +576,7 @@ noncomputable def commCLE : InductiveTensor 𝕜 E F ≃L[𝕜] InductiveTensor 
 
 @[simp, grind =] theorem commCLE_tmul (x : E) (y : F) :
     commCLE 𝕜 E F (tmul 𝕜 E F x y) = tmul 𝕜 F E y x := by apply ext; simp [commCLE, tmul_apply]
+
 @[simp, grind =] theorem commCLE_symm_eq : (commCLE 𝕜 E F).symm = commCLE 𝕜 F E := rfl
 
 /-- Canonical continuous linear identity map `InductiveTensor 𝕜 E F →L[𝕜] ProjectiveTensor 𝕜 E F`
@@ -744,13 +773,16 @@ noncomputable def map (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
 /-- Pointwise evaluation of `InductiveTensor.map`. -/
 theorem map_apply (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (u : InductiveTensor 𝕜 E₁ F₁) :
     map f g u = ⟨TensorProduct.map f.toLinearMap g.toLinearMap u.toTensorProduct⟩ := rfl
+
 @[simp, grind =] theorem map_tmul (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (x : E₁) (y : F₁) :
     map f g (tmul 𝕜 E₁ F₁ x y) = tmul 𝕜 E₂ F₂ (f x) (g y) := by
   apply ext; simp [map_apply, tmul_apply]
+
 @[simp] theorem map_id :
     map (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
       ContinuousLinearMap.id 𝕜 (InductiveTensor 𝕜 E₁ F₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Composition functoriality of `InductiveTensor.map`. -/
 theorem map_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂) (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     map (f₂.comp f₁) (g₂.comp g₁) = (map f₂ g₂).comp (map f₁ g₁) :=
@@ -882,13 +914,16 @@ noncomputable def tmul : E →ₗ[𝕜] F →ₗ[𝕜] CompletedInductiveTensor 
 theorem tmul_apply (x : E) (y : F) :
     tmul 𝕜 E F x y = ((InductiveTensor.tmul 𝕜 E F x y : InductiveTensor 𝕜 E F) :
       CompletedInductiveTensor 𝕜 E F) := rfl
+
 /-- Separate continuity of `x ↦ CompletedInductiveTensor.tmul 𝕜 E F x y` for fixed `y`. -/
 @[fun_prop] theorem continuous_tmul_left [ContinuousSub E] (y : F) :
     Continuous fun x : E ↦ tmul 𝕜 E F x y :=
   (UniformSpace.Completion.continuous_coe _).comp (InductiveTensor.continuous_tmul_left y)
+
 /-- Separate continuity of `y ↦ CompletedInductiveTensor.tmul 𝕜 E F x y` for fixed `x`. -/
 @[fun_prop] theorem continuous_tmul_right [ContinuousSub F] (x : E) : Continuous (tmul 𝕜 E F x) :=
   (UniformSpace.Completion.continuous_coe _).comp (InductiveTensor.continuous_tmul_right x)
+
 /-- Separate continuity of `CompletedInductiveTensor.tmul`. -/
 theorem isSeparatelyContinuous_tmul [ContinuousSub E] [ContinuousSub F] :
     (tmul 𝕜 E F).IsSeparatelyContinuous := ⟨continuous_tmul_left, continuous_tmul_right⟩
@@ -912,6 +947,7 @@ when they agree on pure tensors. -/
 noncomputable instance instPolynormableSpace :
     PolynormableSpace 𝕜 (CompletedInductiveTensor 𝕜 E F) :=
   InductiveTensor.withSeminorms.polynormableSpace_completion
+
 /-- `CompletedInductiveTensor 𝕜 E F` is locally convex over `ℝ` for a normed `ℝ`-algebra `𝕜`. -/
 noncomputable instance instLocallyConvexSpace [NormedAlgebra ℝ 𝕜] :
     LocallyConvexSpace ℝ (CompletedInductiveTensor 𝕜 E F) :=
@@ -949,6 +985,7 @@ noncomputable def commCLE :
   change (InductiveTensor.commCLE 𝕜 E F).toContinuousLinearMap.completion (tmul 𝕜 E F x y) = _
   rw [tmul_apply, ContinuousLinearMap.completion_apply_coe, ContinuousLinearEquiv.coe_coe,
     InductiveTensor.commCLE_tmul, ← tmul_apply]
+
 @[simp, grind =] theorem commCLE_symm_eq : (commCLE 𝕜 E F).symm = commCLE 𝕜 F E := rfl
 
 /-- Canonical continuous extension of `InductiveTensor.toProjectiveTensor` to completions. -/
@@ -961,6 +998,7 @@ noncomputable def toCompletedProjectiveTensor [ContinuousSub E] [ContinuousSub F
     toCompletedProjectiveTensor (u : CompletedInductiveTensor 𝕜 E F) =
       ((InductiveTensor.toProjectiveTensor u : ProjectiveTensor 𝕜 E F) :
         CompletedProjectiveTensor 𝕜 E F) := ContinuousLinearMap.completion_apply_coe _ u
+
 @[simp, grind =] theorem toCompletedProjectiveTensor_tmul [ContinuousSub E] [ContinuousSub F]
     (x : E) (y : F) :
     toCompletedProjectiveTensor (tmul 𝕜 E F x y) = CompletedProjectiveTensor.tmul 𝕜 E F x y := by
@@ -989,13 +1027,16 @@ noncomputable def map (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
     map f g (u : CompletedInductiveTensor 𝕜 E₁ F₁) =
       ((InductiveTensor.map f g u : InductiveTensor 𝕜 E₂ F₂) :
         CompletedInductiveTensor 𝕜 E₂ F₂) := ContinuousLinearMap.completion_apply_coe _ u
+
 @[simp, grind =] theorem map_tmul (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (x : E₁) (y : F₁) :
     map f g (tmul 𝕜 E₁ F₁ x y) = tmul 𝕜 E₂ F₂ (f x) (g y) := by
   rw [tmul_apply, map_coe, InductiveTensor.map_tmul, ← tmul_apply]
+
 @[simp] theorem map_id :
     map (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
       ContinuousLinearMap.id 𝕜 (CompletedInductiveTensor 𝕜 E₁ F₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Composition functoriality of `CompletedInductiveTensor.map`. -/
 theorem map_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂) (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     map (f₂.comp f₁) (g₂.comp g₁) = (map f₂ g₂).comp (map f₁ g₁) :=

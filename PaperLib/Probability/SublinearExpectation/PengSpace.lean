@@ -70,12 +70,14 @@ def IsPengObservableSpace (𝓗 : Set (Ω → ℝ)) : Prop :=
   (∀ X ∈ 𝓗, Measurable X) ∧
     ∀ (n : ℕ) (X : Fin n → Ω → ℝ) (φ : (Fin n → ℝ) → ℝ),
       (∀ i, X i ∈ 𝓗) → IsPengLocalLip φ → (fun ω ↦ φ (fun i ↦ X i ω)) ∈ 𝓗
+
 /-- Definitional unfolding of `IsPengObservableSpace 𝓗`. -/
 theorem isPengObservableSpace_def (𝓗 : Set (Ω → ℝ)) :
     IsPengObservableSpace 𝓗 =
       ((∀ X ∈ 𝓗, Measurable X) ∧
         ∀ (n : ℕ) (X : Fin n → Ω → ℝ) (φ : (Fin n → ℝ) → ℝ),
           (∀ i, X i ∈ 𝓗) → IsPengLocalLip φ → (fun ω ↦ φ (fun i ↦ X i ω)) ∈ 𝓗) := by rfl
+
 /-- Characterization of `IsPengObservableSpace 𝓗`. -/
 @[simp, grind =] theorem isPengObservableSpace_iff {𝓗 : Set (Ω → ℝ)} :
     IsPengObservableSpace 𝓗 ↔
@@ -86,78 +88,95 @@ theorem isPengObservableSpace_def (𝓗 : Set (Ω → ℝ)) :
 /-- Every observable `X ∈ 𝓗` in a Peng observable space is measurable. -/
 theorem IsPengObservableSpace.measurable {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) : Measurable X := h𝓗.1 X hX
+
 /-- Closure of `𝓗` under `n`-ary `IsPengLocalLip` compositions. -/
 theorem IsPengObservableSpace.comp_pi {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {n : ℕ} {X : Fin n → Ω → ℝ} {φ : (Fin n → ℝ) → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hφ : IsPengLocalLip φ) : (fun ω ↦ φ (fun i ↦ X i ω)) ∈ 𝓗 := h𝓗.2 n X φ hX hφ
+
 /-- Closure of `𝓗` under unary `IsPengLocalLip` postcompositions `ω ↦ φ (X ω)`. -/
 theorem IsPengObservableSpace.comp_one {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) {φ : ℝ → ℝ} (hφ : IsPengLocalLip φ) : (fun ω ↦ φ (X ω)) ∈ 𝓗 :=
   h𝓗.comp_pi (n := 1) (X := fun _ ↦ X) (φ := fun v ↦ φ (v 0)) (fun _ ↦ hX)
     (hφ.comp (isPengLocalLip_coord 0))
+
 /-- Constant observables belong to every Peng observable space (via `n = 0`). -/
 theorem IsPengObservableSpace.const_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     (c : ℝ) : (fun _ : Ω ↦ c) ∈ 𝓗 :=
   h𝓗.comp_pi (n := 0) (X := Fin.elim0) (φ := fun _ ↦ c) (fun i ↦ Fin.elim0 i)
     (isPengLocalLip_const c)
+
 /-- The zero observable belongs to every Peng observable space. -/
 theorem IsPengObservableSpace.zero_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗) :
     (0 : Ω → ℝ) ∈ 𝓗 := by
   change (fun _ : Ω ↦ (0 : ℝ)) ∈ 𝓗
   exact h𝓗.const_mem 0
+
 /-- The unit constant observable belongs to every Peng observable space. -/
 theorem IsPengObservableSpace.one_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗) :
     (1 : Ω → ℝ) ∈ 𝓗 := by
   change (fun _ : Ω ↦ (1 : ℝ)) ∈ 𝓗
   exact h𝓗.const_mem 1
+
 /-- Closure of `𝓗` under negation. -/
 theorem IsPengObservableSpace.neg_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) : -X ∈ 𝓗 := h𝓗.comp_one hX isPengLocalLip_id.neg
+
 /-- Closure of `𝓗` under pointwise addition. -/
 theorem IsPengObservableSpace.add_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) : X + Y ∈ 𝓗 :=
   h𝓗.comp_pi (n := 2) (X := ![X, Y]) (φ := fun v ↦ v 0 + v 1)
     (fun i ↦ by fin_cases i <;> assumption) ((isPengLocalLip_coord 0).add (isPengLocalLip_coord 1))
+
 /-- Closure of `𝓗` under pointwise subtraction. -/
 theorem IsPengObservableSpace.sub_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) : X - Y ∈ 𝓗 := by
   simpa only [sub_eq_add_neg] using h𝓗.add_mem hX (h𝓗.neg_mem hY)
+
 /-- Closure of `𝓗` under scalar multiplication. -/
 theorem IsPengObservableSpace.smul_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     (c : ℝ) {X : Ω → ℝ} (hX : X ∈ 𝓗) : (fun ω ↦ c * X ω) ∈ 𝓗 :=
   h𝓗.comp_one hX (isPengLocalLip_id.smul c)
+
 /-- Closure of `𝓗` under pointwise absolute value. -/
 theorem IsPengObservableSpace.abs_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) : (fun ω ↦ |X ω|) ∈ 𝓗 := h𝓗.comp_one hX isPengLocalLip_id.abs
+
 /-- Closure of `𝓗` under pointwise maximum. -/
 theorem IsPengObservableSpace.max_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) : (fun ω ↦ max (X ω) (Y ω)) ∈ 𝓗 :=
   h𝓗.comp_pi (n := 2) (X := ![X, Y]) (φ := fun v ↦ max (v 0) (v 1))
     (fun i ↦ by fin_cases i <;> assumption) ((isPengLocalLip_coord 0).max (isPengLocalLip_coord 1))
+
 /-- Closure of `𝓗` under pointwise minimum. -/
 theorem IsPengObservableSpace.min_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) : (fun ω ↦ min (X ω) (Y ω)) ∈ 𝓗 :=
   h𝓗.comp_pi (n := 2) (X := ![X, Y]) (φ := fun v ↦ min (v 0) (v 1))
     (fun i ↦ by fin_cases i <;> assumption) ((isPengLocalLip_coord 0).min (isPengLocalLip_coord 1))
+
 /-- Closure of `𝓗` under pointwise multiplication. -/
 theorem IsPengObservableSpace.mul_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) : (fun ω ↦ X ω * Y ω) ∈ 𝓗 :=
   h𝓗.comp_pi (n := 2) (X := ![X, Y]) (φ := fun v ↦ v 0 * v 1)
     (fun i ↦ by fin_cases i <;> assumption) ((isPengLocalLip_coord 0).mul (isPengLocalLip_coord 1))
+
 /-- Closure of `𝓗` under natural-number powers `ω ↦ X ω ^ k`. -/
 theorem IsPengObservableSpace.pow_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) (k : ℕ) : (fun ω ↦ X ω ^ k) ∈ 𝓗 :=
   h𝓗.comp_one hX (isPengLocalLip_id.pow k)
+
 /-- Closure of `𝓗` under power-modulus maps `ω ↦ |X ω| ^ p` (`1 ≤ p`). -/
 theorem IsPengObservableSpace.abs_rpow_mem {𝓗 : Set (Ω → ℝ)} (h𝓗 : IsPengObservableSpace 𝓗)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) {p : ℝ} (hp : 1 ≤ p) : (fun ω ↦ |X ω| ^ p) ∈ 𝓗 :=
   h𝓗.comp_one hX (isPengLocalLip_abs_rpow hp)
+
 /-- Closure of `𝓗` under regularized power-modulus maps `ω ↦ (Max.max |X ω| 1) ^ p`
 (`0 ≤ p`). -/
 theorem IsPengObservableSpace.max_abs_one_rpow_mem {𝓗 : Set (Ω → ℝ)}
     (h𝓗 : IsPengObservableSpace 𝓗) {X : Ω → ℝ} (hX : X ∈ 𝓗) {p : ℝ} (hp : 0 ≤ p) :
     (fun ω ↦ (Max.max |X ω| 1) ^ p) ∈ 𝓗 :=
   h𝓗.comp_one hX (isPengLocalLip_max_abs_one_rpow hp)
+
 /-- Closure of `𝓗` under finite sums `ω ↦ ∑ i ∈ s, X i ω`. -/
 theorem IsPengObservableSpace.sum_mem {ι : Type*} {𝓗 : Set (Ω → ℝ)}
     (h𝓗 : IsPengObservableSpace 𝓗) (s : Finset ι) {X : ι → Ω → ℝ}
@@ -173,6 +192,7 @@ theorem IsPengObservableSpace.sum_mem {ι : Type*} {𝓗 : Set (Ω → ℝ)}
       ext ω; simp [Finset.sum_insert hi]
     rw [hsum]; exact h𝓗.add_mem (hX i (Finset.mem_insert_self i t))
       (ih fun j hj ↦ hX j (Finset.mem_insert_of_mem hj))
+
 /-- Closure of `𝓗` under finite products `ω ↦ ∏ i ∈ s, X i ω`. -/
 theorem IsPengObservableSpace.prod_mem {ι : Type*} {𝓗 : Set (Ω → ℝ)}
     (h𝓗 : IsPengObservableSpace 𝓗) (s : Finset ι) {X : ι → Ω → ℝ}
@@ -201,6 +221,7 @@ def IsPengSublinearExpectation (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → 
       Eh (X + Y) ≤ Eh X + Eh Y) ∧
     (∀ ⦃lam : ℝ⦄ ⦃X : Ω → ℝ⦄, 0 < lam → X ∈ 𝓗 →
       Eh (fun ω ↦ lam * X ω) = (lam : EReal) * Eh X)
+
 /-- Definitional unfolding of `IsPengSublinearExpectation 𝓗 Eh`. -/
 theorem isPengSublinearExpectation_def (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → EReal) :
     IsPengSublinearExpectation 𝓗 Eh =
@@ -212,6 +233,7 @@ theorem isPengSublinearExpectation_def (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → �
           Eh (X + Y) ≤ Eh X + Eh Y) ∧
         (∀ ⦃lam : ℝ⦄ ⦃X : Ω → ℝ⦄, 0 < lam → X ∈ 𝓗 →
           Eh (fun ω ↦ lam * X ω) = (lam : EReal) * Eh X)) := by rfl
+
 /-- Characterization of `IsPengSublinearExpectation 𝓗 Eh`. -/
 @[simp, grind =] theorem isPengSublinearExpectation_iff {𝓗 : Set (Ω → ℝ)}
     {Eh : (Ω → ℝ) → EReal} :
@@ -232,12 +254,15 @@ variable {Ω : Type*}
 
 /-- **Conjugate Peng lower expectation** `pengLowerExpectation Eh X := -Eh (-X)`. -/
 noncomputable def pengLowerExpectation (Eh : (Ω → ℝ) → EReal) (X : Ω → ℝ) : EReal := -Eh (-X)
+
 /-- Function-level unfolding of `pengLowerExpectation Eh`. -/
 theorem pengLowerExpectation_def (Eh : (Ω → ℝ) → EReal) :
     pengLowerExpectation Eh = fun X ↦ -Eh (-X) := by rfl
+
 /-- Pointwise evaluation `pengLowerExpectation Eh X = -Eh (-X)`. -/
 @[simp, grind =] theorem pengLowerExpectation_apply (Eh : (Ω → ℝ) → EReal) (X : Ω → ℝ) :
     pengLowerExpectation Eh X = -Eh (-X) := by rfl
+
 /-- Applying `pengLowerExpectation` twice recovers `Eh`. -/
 @[simp] theorem pengLowerExpectation_pengLowerExpectation (Eh : (Ω → ℝ) → EReal) :
     pengLowerExpectation (pengLowerExpectation Eh) = Eh := by
@@ -251,31 +276,38 @@ variable {Ω : Type*} [MeasurableSpace Ω] {𝓗 : Set (Ω → ℝ)} {Eh : (Ω �
 /-- Underlying `IsPengObservableSpace 𝓗` of a Peng sublinear expectation space. -/
 theorem IsPengSublinearExpectation.isPengObservableSpace
     (hEh : IsPengSublinearExpectation 𝓗 Eh) : IsPengObservableSpace 𝓗 := hEh.1
+
 /-- Pointwise monotonicity of `Eh` on `𝓗`. -/
 theorem IsPengSublinearExpectation.mono (hEh : IsPengSublinearExpectation 𝓗 Eh)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗) (hXY : X ≤ Y) : Eh X ≤ Eh Y := hEh.2.1 hX hY hXY
+
 /-- Constant preservation `Eh (fun _ ↦ c) = (c : EReal)`. -/
 theorem IsPengSublinearExpectation.map_const (hEh : IsPengSublinearExpectation 𝓗 Eh) (c : ℝ) :
     Eh (fun _ : Ω ↦ c) = (c : EReal) := hEh.2.2.1 c
+
 /-- Guarded subadditivity `Eh (X + Y) ≤ Eh X + Eh Y` on `𝓗`. -/
 theorem IsPengSublinearExpectation.map_add_le (hEh : IsPengSublinearExpectation 𝓗 Eh)
     {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗)
     (htb : ¬ (Eh X = ⊤ ∧ Eh Y = ⊥)) (hbt : ¬ (Eh X = ⊥ ∧ Eh Y = ⊤)) :
     Eh (X + Y) ≤ Eh X + Eh Y := hEh.2.2.2.1 hX hY htb hbt
+
 /-- Strict positive homogeneity `Eh (fun ω ↦ lam * X ω) = (lam : EReal) * Eh X` (`0 < lam`). -/
 theorem IsPengSublinearExpectation.map_smul_of_pos (hEh : IsPengSublinearExpectation 𝓗 Eh)
     {lam : ℝ} (hlam : 0 < lam) {X : Ω → ℝ} (hX : X ∈ 𝓗) :
     Eh (fun ω ↦ lam * X ω) = (lam : EReal) * Eh X := hEh.2.2.2.2 hlam hX
+
 /-- Ground normalization `Eh 0 = 0`. -/
 theorem IsPengSublinearExpectation.map_zero (hEh : IsPengSublinearExpectation 𝓗 Eh) :
     Eh 0 = 0 := by
   change Eh (fun _ : Ω ↦ (0 : ℝ)) = ((0 : ℝ) : EReal)
   exact hEh.map_const 0
+
 /-- Unit normalization `Eh 1 = 1`. -/
 theorem IsPengSublinearExpectation.map_one (hEh : IsPengSublinearExpectation 𝓗 Eh) :
     Eh 1 = 1 := by
   change Eh (fun _ : Ω ↦ (1 : ℝ)) = ((1 : ℝ) : EReal)
   exact hEh.map_const 1
+
 /-- Nonnegative positive homogeneity `Eh (fun ω ↦ lam * X ω) = (lam : EReal) * Eh X` (`0 ≤ lam`). -/
 theorem IsPengSublinearExpectation.map_smul_of_nonneg (hEh : IsPengSublinearExpectation 𝓗 Eh)
     {lam : ℝ} (hlam : 0 ≤ lam) {X : Ω → ℝ} (hX : X ∈ 𝓗) :
@@ -283,6 +315,7 @@ theorem IsPengSublinearExpectation.map_smul_of_nonneg (hEh : IsPengSublinearExpe
   rcases hlam.eq_or_lt with rfl | hpos
   · simp only [zero_mul, EReal.coe_zero, hEh.map_const 0]
   · exact hEh.map_smul_of_pos hpos hX
+
 /-- Nonnegativity `0 ≤ Eh X` for every `X ∈ 𝓗` with `0 ≤ X`. -/
 theorem IsPengSublinearExpectation.nonneg_of_nonneg (hEh : IsPengSublinearExpectation 𝓗 Eh)
     {X : Ω → ℝ} (hX : X ∈ 𝓗) (hX0 : 0 ≤ X) : 0 ≤ Eh X := by
@@ -321,16 +354,19 @@ theorem IsPengSublinearExpectation.pengLowerExpectation_const
     pengLowerExpectation Eh (fun _ : Ω ↦ c) = (c : EReal) := by
   rw [pengLowerExpectation_apply]; change -Eh (fun _ : Ω ↦ -c) = (c : EReal)
   rw [hEh.map_const (-c), EReal.coe_neg, neg_neg]
+
 /-- Ground normalization `pengLowerExpectation Eh 0 = 0`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_zero
     (hEh : IsPengSublinearExpectation 𝓗 Eh) : pengLowerExpectation Eh 0 = 0 := by
   change pengLowerExpectation Eh (fun _ : Ω ↦ (0 : ℝ)) = ((0 : ℝ) : EReal)
   exact hEh.pengLowerExpectation_const 0
+
 /-- Unit normalization `pengLowerExpectation Eh 1 = 1`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_one
     (hEh : IsPengSublinearExpectation 𝓗 Eh) : pengLowerExpectation Eh 1 = 1 := by
   change pengLowerExpectation Eh (fun _ : Ω ↦ (1 : ℝ)) = ((1 : ℝ) : EReal)
   exact hEh.pengLowerExpectation_const 1
+
 /-- Monotonicity of `pengLowerExpectation Eh` on `𝓗`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_mono
     (hEh : IsPengSublinearExpectation 𝓗 Eh) {X Y : Ω → ℝ} (hX : X ∈ 𝓗) (hY : Y ∈ 𝓗)
@@ -338,6 +374,7 @@ theorem IsPengSublinearExpectation.pengLowerExpectation_mono
   rw [pengLowerExpectation_apply, pengLowerExpectation_apply]
   exact EReal.neg_le_neg_iff.mpr
     (hEh.mono (hEh.1.neg_mem hY) (hEh.1.neg_mem hX) fun ω ↦ neg_le_neg (hXY ω))
+
 /-- Nonnegative positive homogeneity of `pengLowerExpectation Eh` on `𝓗`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_smul_of_nonneg
     (hEh : IsPengSublinearExpectation 𝓗 Eh) {lam : ℝ} (hlam : 0 ≤ lam) {X : Ω → ℝ}
@@ -353,6 +390,7 @@ theorem IsPengSublinearExpectation.pengLowerExpectation_smul_of_nonneg
     | bot => simp [EReal.mul_bot_of_pos hpos', EReal.coe_mul_top_of_pos hpos]
     | top => simp [EReal.coe_mul_top_of_pos hpos, EReal.mul_bot_of_pos hpos']
     | coe s => simp [← EReal.coe_mul, ← EReal.coe_neg]
+
 /-- Cash-additivity of `pengLowerExpectation Eh` on `𝓗`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_add_const
     (hEh : IsPengSublinearExpectation 𝓗 Eh) {X : Ω → ℝ} (hX : X ∈ 𝓗) (c : ℝ) :
@@ -361,6 +399,7 @@ theorem IsPengSublinearExpectation.pengLowerExpectation_add_const
   have hneg : -(fun ω ↦ X ω + c) = fun ω ↦ (-X) ω + (-c) := by ext ω; simp; ring
   rw [hneg, hEh.map_add_const (hEh.1.neg_mem hX) (-c), EReal.coe_neg, ← sub_eq_add_neg,
     EReal.neg_sub_coe, sub_eq_add_neg, add_comm]
+
 /-- Cash-subtraction of `pengLowerExpectation Eh` on `𝓗`. -/
 theorem IsPengSublinearExpectation.pengLowerExpectation_sub_const
     (hEh : IsPengSublinearExpectation 𝓗 Eh) {X : Ω → ℝ} (hX : X ∈ 𝓗) (c : ℝ) :
@@ -724,10 +763,12 @@ section InducedPengCapacity
 noncomputable def pengUpperCapacity {Ω : Type*} (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → EReal)
     (A : Set Ω) : ℝ :=
   (sInf (Eh '' {ξ ∈ 𝓗 | ∀ ω, A.indicator (1 : Ω → ℝ) ω ≤ ξ ω})).toReal
+
 /-- Function-level unfolding of `pengUpperCapacity 𝓗 Eh`. -/
 theorem pengUpperCapacity_def {Ω : Type*} (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → EReal) :
     pengUpperCapacity 𝓗 Eh =
       fun A ↦ (sInf (Eh '' {ξ ∈ 𝓗 | ∀ ω, A.indicator (1 : Ω → ℝ) ω ≤ ξ ω})).toReal := by rfl
+
 /-- Pointwise evaluation of `pengUpperCapacity 𝓗 Eh A`. -/
 @[simp, grind =] theorem pengUpperCapacity_apply {Ω : Type*} (𝓗 : Set (Ω → ℝ))
     (Eh : (Ω → ℝ) → EReal) (A : Set Ω) :
@@ -737,18 +778,22 @@ theorem pengUpperCapacity_def {Ω : Type*} (𝓗 : Set (Ω → ℝ)) (Eh : (Ω �
 /-- **Induced lower Peng capacity** `v(A) := 1 - V(Aᶜ)`. -/
 noncomputable def pengLowerCapacity {Ω : Type*} (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → EReal)
     (A : Set Ω) : ℝ := 1 - pengUpperCapacity 𝓗 Eh Aᶜ
+
 /-- Function-level unfolding of `pengLowerCapacity 𝓗 Eh`. -/
 theorem pengLowerCapacity_def {Ω : Type*} (𝓗 : Set (Ω → ℝ)) (Eh : (Ω → ℝ) → EReal) :
     pengLowerCapacity 𝓗 Eh = fun A ↦ 1 - pengUpperCapacity 𝓗 Eh Aᶜ := by rfl
+
 /-- Pointwise evaluation `pengLowerCapacity 𝓗 Eh A = 1 - pengUpperCapacity 𝓗 Eh Aᶜ`. -/
 @[simp, grind =] theorem pengLowerCapacity_apply {Ω : Type*} (𝓗 : Set (Ω → ℝ))
     (Eh : (Ω → ℝ) → EReal) (A : Set Ω) :
     pengLowerCapacity 𝓗 Eh A = 1 - pengUpperCapacity 𝓗 Eh Aᶜ := by rfl
+
 /-- `pengLowerCapacity 𝓗 Eh` equals `conjLowerCapacity (pengUpperCapacity 𝓗 Eh)`. -/
 theorem pengLowerCapacity_eq_conjLowerCapacity {Ω : Type*} (𝓗 : Set (Ω → ℝ))
     (Eh : (Ω → ℝ) → EReal) :
     pengLowerCapacity 𝓗 Eh = conjLowerCapacity (pengUpperCapacity 𝓗 Eh) := by
   ext A; rw [pengLowerCapacity_apply, conjLowerCapacity_apply]
+
 /-- Complement duality `pengUpperCapacity 𝓗 Eh A = 1 - pengLowerCapacity 𝓗 Eh Aᶜ`. -/
 theorem pengUpperCapacity_eq_one_sub_pengLowerCapacity_compl {Ω : Type*} (𝓗 : Set (Ω → ℝ))
     (Eh : (Ω → ℝ) → EReal) (A : Set Ω) :
@@ -864,24 +909,29 @@ theorem IsPengSublinearExpectation.pengUpperCapacity_biUnion_finset_le {ι : Typ
 theorem IsPengSublinearExpectation.pengLowerCapacity_empty
     (hEh : IsPengSublinearExpectation 𝓗 Eh) : pengLowerCapacity 𝓗 Eh ∅ = 0 := by
   rw [pengLowerCapacity_apply, compl_empty, hEh.pengUpperCapacity_univ, sub_self]
+
 /-- Normalization `pengLowerCapacity 𝓗 Eh Set.univ = 1`. -/
 theorem IsPengSublinearExpectation.pengLowerCapacity_univ
     (hEh : IsPengSublinearExpectation 𝓗 Eh) : pengLowerCapacity 𝓗 Eh Set.univ = 1 := by
   rw [pengLowerCapacity_apply, compl_univ, hEh.pengUpperCapacity_empty, sub_zero]
+
 /-- Nonnegativity `0 ≤ pengLowerCapacity 𝓗 Eh A`. -/
 theorem IsPengSublinearExpectation.pengLowerCapacity_nonneg
     (hEh : IsPengSublinearExpectation 𝓗 Eh) (A : Set Ω) : 0 ≤ pengLowerCapacity 𝓗 Eh A := by
   rw [pengLowerCapacity_apply, sub_nonneg]; exact hEh.pengUpperCapacity_le_one Aᶜ
+
 /-- Upper bound `pengLowerCapacity 𝓗 Eh A ≤ 1`. -/
 theorem IsPengSublinearExpectation.pengLowerCapacity_le_one
     (hEh : IsPengSublinearExpectation 𝓗 Eh) (A : Set Ω) : pengLowerCapacity 𝓗 Eh A ≤ 1 := by
   rw [pengLowerCapacity_apply, sub_le_self_iff]; exact hEh.pengUpperCapacity_nonneg Aᶜ
+
 /-- Monotonicity `A ⊆ B → pengLowerCapacity 𝓗 Eh A ≤ pengLowerCapacity 𝓗 Eh B`. -/
 theorem IsPengSublinearExpectation.pengLowerCapacity_mono
     (hEh : IsPengSublinearExpectation 𝓗 Eh) {A B : Set Ω} (hAB : A ⊆ B) :
     pengLowerCapacity 𝓗 Eh A ≤ pengLowerCapacity 𝓗 Eh B := by
   rw [pengLowerCapacity_apply, pengLowerCapacity_apply]
   linarith [hEh.pengUpperCapacity_mono (compl_subset_compl.mpr hAB)]
+
 /-- Sandwich `pengLowerCapacity 𝓗 Eh A ≤ pengUpperCapacity 𝓗 Eh A`. -/
 theorem IsPengSublinearExpectation.pengLowerCapacity_le_pengUpperCapacity
     (hEh : IsPengSublinearExpectation 𝓗 Eh) (A : Set Ω) :

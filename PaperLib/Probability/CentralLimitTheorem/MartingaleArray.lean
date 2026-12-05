@@ -48,6 +48,7 @@ section Helpers
 private lemma norm_exp_I_mul_sub_quadratic_le_cube (u : ℝ) :
     ‖Complex.exp (Complex.I * u) - (1 + Complex.I * u - (u : ℂ) ^ 2 / 2)‖ ≤ |u| ^ 3 / 6 := by
   simpa only [mul_comm Complex.I] using norm_exp_mul_I_sub_quadratic_le_cube u
+
 private lemma stronglyMeasurable_exp_I_mul_add {Ω₀ : Type*} {m : MeasurableSpace Ω₀}
     {f g : Ω₀ → ℝ} (hf : StronglyMeasurable[m] f) (hg : StronglyMeasurable[m] g) (t : ℝ) :
     StronglyMeasurable[m]
@@ -55,6 +56,7 @@ private lemma stronglyMeasurable_exp_I_mul_add {Ω₀ : Type*} {m : MeasurableSp
   Complex.continuous_exp.comp_stronglyMeasurable
     (((Complex.continuous_ofReal.comp_stronglyMeasurable hf).const_mul (Complex.I * t)).add
       ((Complex.continuous_ofReal.comp_stronglyMeasurable hg).const_mul ((t : ℂ) ^ 2 / 2)))
+
 private lemma integrable_exp_I_mul {Ω₀ : Type*} {m₀ : MeasurableSpace Ω₀} {μ : Measure Ω₀}
     [IsProbabilityMeasure μ] {f : Ω₀ → ℝ} (hf : StronglyMeasurable f) (t : ℝ) :
     Integrable (fun ω ↦ Complex.exp (Complex.I * t * (f ω : ℂ))) μ :=
@@ -65,6 +67,7 @@ private lemma integrable_exp_I_mul {Ω₀ : Type*} {m₀ : MeasurableSpace Ω₀
     (.of_forall fun ω ↦ by
       rw [show Complex.I * t * (f ω : ℂ) = (t * f ω : ℝ) * Complex.I by push_cast; ring]
       exact (Complex.norm_exp_ofReal_mul_I _).le)
+
 private lemma sum_indicator_prefix_le {v : ℕ → ℝ} {m : ℕ} {K : ℝ} (hK : 0 ≤ K)
     (hv : ∀ j < m, 0 ≤ v j) :
     ∑ j ∈ Finset.range m,
@@ -81,6 +84,7 @@ private lemma sum_indicator_prefix_le {v : ℕ → ℝ} {m : ℕ} {K : ℝ} (hK 
       rw [ite_eq_left hsub, one_mul]
     · rw [Finset.sum_range_succ, ite_eq_right hlast, zero_mul, add_zero]
       exact ih fun j hj ↦ hv j (Nat.lt_succ_of_lt hj)
+
 private lemma tendsto_integral_norm_of_bdd_of_tendsto_measure {Ω : ℕ → Type*}
     {mΩ : ∀ n, MeasurableSpace (Ω n)} {P : (n : ℕ) → Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {G : (n : ℕ) → Ω n → ℂ} {B : ℝ}
@@ -114,6 +118,7 @@ private lemma tendsto_integral_norm_of_bdd_of_tendsto_measure {Ω : ℕ → Type
       integral_const, integral_indicator₀ hAm, setIntegral_const, smul_eq_mul, smul_eq_mul,
       probReal_univ, one_mul, mul_comm]
   linarith
+
 private lemma tendsto_measureReal_abs_sub_ge_congr {Ω : ℕ → Type*}
     {mΩ : ∀ n, MeasurableSpace (Ω n)} {P : (n : ℕ) → Measure (Ω n)}
     {X Y : (n : ℕ) → Ω n → ℝ} {c : ℝ}
@@ -122,6 +127,7 @@ private lemma tendsto_measureReal_abs_sub_ge_congr {Ω : ℕ → Type*}
     ∀ ε : ℝ, 0 < ε → Tendsto (fun n ↦ (P n).real {ω | ε ≤ |Y n ω - c|}) atTop (𝓝 0) :=
   fun ε hε ↦ (hX ε hε).congr fun n ↦
     measureReal_congr ((hXY n).mono fun _ hω ↦ by simp [hω])
+
 private lemma tendsto_measureReal_finsetSum_abs_sub_ge {ι : Type*} {s : Finset ι}
     {Ω : ℕ → Type*} {mΩ : ∀ n, MeasurableSpace (Ω n)} {P : (n : ℕ) → Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {X : ι → (n : ℕ) → Ω n → ℝ} {c : ι → ℝ}
@@ -150,6 +156,7 @@ private lemma tendsto_measureReal_finsetSum_abs_sub_ge {ι : Type*} {s : Finset 
         (X a n ω - c a) + ((∑ i ∈ t, X i n ω) - ∑ i ∈ t, c i) by ring]
       exact abs_add_le _ _
     linarith [hnot.1, hnot.2]
+
 private lemma tendsto_measureReal_const_mul_abs_sub_ge {Ω : ℕ → Type*}
     {mΩ : ∀ n, MeasurableSpace (Ω n)} {P : (n : ℕ) → Measure (Ω n)}
     {X : (n : ℕ) → Ω n → ℝ} {c α : ℝ}

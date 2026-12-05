@@ -101,6 +101,7 @@ theorem checkAllETypes17 :
   [3, 5, 10, 4, 8, 4, 8, 1, 2, 1, 2, 4, 8],
   [3, 5, 10, 8, 8, 4, 4, 1, 2, 1, 2, 4, 8]
 ]
+
 /-- Length of slice `0` of `E`-type `1`. -/
 @[simp] theorem canonMs17T1S0_length : canonMs17T1S0.length = 18 := rfl
 
@@ -225,8 +226,10 @@ theorem exists_canonM17_1 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 5, 6, 10, 2, 4, 8, 8, 8, 1, 1, 4, 0],
   [3, 5, 6, 10, 2, 8, 8, 1, 8, 1, 4, 4, 0]
 ]
+
 /-- Length of slice `0` of `E`-type `2`. -/
 @[simp] theorem canonMs17T2S0_length : canonMs17T2S0.length = 97 := rfl
+
 /-- Slice `1` (`[97, 212)`) of Stage-2 `M`-tuples for `E`-type `2`. -/
 @[expose] def canonMs17T2S1 : List (List ℕ) := [
   [3, 5, 6, 10, 2, 8, 8, 4, 8, 1, 1, 4, 0],
@@ -345,8 +348,10 @@ theorem exists_canonM17_1 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 5, 10, 10, 1, 4, 4, 2, 8, 1, 4, 8, 0],
   [3, 5, 10, 10, 1, 4, 4, 8, 8, 1, 2, 4, 0]
 ]
+
 /-- Length of slice `1` of `E`-type `2`. -/
 @[simp] theorem canonMs17T2S1_length : canonMs17T2S1.length = 115 := rfl
+
 /-- Slice `2` (`[212, 327)`) of Stage-2 `M`-tuples for `E`-type `2`. -/
 @[expose] def canonMs17T2S2 : List (List ℕ) := [
   [3, 5, 10, 10, 1, 4, 8, 2, 4, 1, 4, 8, 0],
@@ -465,8 +470,10 @@ theorem exists_canonM17_1 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 12, 5, 5, 2, 1, 8, 2, 8, 2, 4, 8, 0],
   [3, 12, 5, 5, 2, 4, 8, 1, 2, 2, 8, 8, 0]
 ]
+
 /-- Length of slice `2` of `E`-type `2`. -/
 @[simp] theorem canonMs17T2S2_length : canonMs17T2S2.length = 115 := rfl
+
 /-- Slice `3` (`[327, 366)`) of Stage-2 `M`-tuples for `E`-type `2`. -/
 @[expose] def canonMs17T2S3 : List (List ℕ) := [
   [3, 12, 5, 5, 2, 4, 8, 2, 8, 1, 2, 8, 0],
@@ -509,15 +516,19 @@ theorem exists_canonM17_1 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 12, 5, 10, 2, 8, 8, 1, 2, 1, 4, 4, 0],
   [3, 12, 5, 10, 2, 8, 8, 2, 4, 1, 1, 4, 0]
 ]
+
 /-- Length of slice `3` of `E`-type `2`. -/
 @[simp] theorem canonMs17T2S3_length : canonMs17T2S3.length = 39 := rfl
 
 /-- Right-associated tail `2` of `canonMs17T2`. -/
 @[expose] def canonMs17T2Tail2 : List (List ℕ) := canonMs17T2S2 ++ canonMs17T2S3
+
 /-- Right-associated tail `1` of `canonMs17T2`. -/
 @[expose] def canonMs17T2Tail1 : List (List ℕ) := canonMs17T2S1 ++ canonMs17T2Tail2
+
 /-- Full canonical Stage-2 `M`-tuples for `E`-type `2` (`366` entries). -/
 @[expose] def canonMs17T2 : List (List ℕ) := canonMs17T2S0 ++ canonMs17T2Tail1
+
 /-- Slice decomposition of membership in `canonMs17T2`. -/
 theorem mem_canonMs17T2_iff {x : List ℕ} :
     x ∈ canonMs17T2 ↔ x ∈ canonMs17T2S0 ∨ x ∈ canonMs17T2S1 ∨ x ∈ canonMs17T2S2 ∨
@@ -529,38 +540,50 @@ private def s2W17_2_0 : List ℕ :=
    49, 0, 0, 0, 49, 0, 0, 49, 0, 49, 49, 0, 49, 0, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    49, 49, 0, 49, 0, 49, 49, 49, 49, 49, 49, 7, 2, 2, 0, 0, 0, 2, 2, 49, 0, 49, 2, 0, 2, 2, 7, 7,
    2, 2, 7, 7, 7, 2, 7, 2, 2, 0, 0, 0, 0, 55]
+
 private def s2W17_2_1 : List ℕ :=
   [0, 0, 7, 7, 7, 7, 7, 49, 49, 7, 49, 49, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    51, 51, 51, 51, 51, 51, 0, 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 51, 0, 51, 0, 0, 0, 0, 0, 0, 51, 51,
    0, 0, 0, 0, 0, 0, 51, 51, 51, 51, 51]
+
 private def s2W17_2_2 : List ℕ :=
   [51, 0, 0, 51, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 51, 51, 0, 0, 0, 0, 51, 51, 51, 0, 0, 0, 0,
    51, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
 private def s2W17_2_3 : List ℕ :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0]
+
 private def s2W17_2_4 : List ℕ :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 51, 51, 51, 51, 51, 7, 7, 7, 7, 7, 7, 7,
    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0,
    2, 0, 7, 2, 7, 0, 0, 7, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 2, 2, 0, 0, 2, 0,
    7, 2, 7, 0, 0, 7, 2, 2, 2]
+
 private def s2W17_2_5 : List ℕ :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65]
+
 private def s2W17_2_6 : List ℕ :=
   [65, 65, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 65, 65, 7, 2, 2, 65]
+
 private def s2W17_2_t5 : List ℕ := s2W17_2_5 ++ s2W17_2_6
+
 private def s2W17_2_t4 : List ℕ := s2W17_2_4 ++ s2W17_2_t5
+
 private def s2W17_2_t3 : List ℕ := s2W17_2_3 ++ s2W17_2_t4
+
 private def s2W17_2_t2 : List ℕ := s2W17_2_2 ++ s2W17_2_t3
+
 private def s2W17_2_t1 : List ℕ := s2W17_2_1 ++ s2W17_2_t2
+
 private def s2Wits17_2 : List ℕ := s2W17_2_0 ++ s2W17_2_t1
 
 /-- Stage-2 reduction for `(17_4)` `E`-type `2`. -/

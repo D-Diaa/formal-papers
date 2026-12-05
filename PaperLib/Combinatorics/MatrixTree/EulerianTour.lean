@@ -70,24 +70,32 @@ theorem op_def (G : DirectedMultigraph V E) : G.op = ⟨G.tgt, G.src⟩ := rfl
 @[simp, grind =] theorem op_tgt (G : DirectedMultigraph V E) : G.op.tgt = G.src := rfl
 
 @[simp, grind =] theorem op_op (G : DirectedMultigraph V E) : G.op.op = G := rfl
+
 @[grind =] theorem isLoop_op (G : DirectedMultigraph V E) (e : E) :
     G.op.IsLoop e ↔ G.IsLoop e := by simp [eq_comm]
+
 @[simp, grind =] theorem isLoopless_op (G : DirectedMultigraph V E) :
     G.op.IsLoopless ↔ G.IsLoopless := by simp only [isLoopless_iff, isLoop_op]
+
 @[simp, grind =]
 theorem inEdges_op [Fintype E] [DecidableEq V] (G : DirectedMultigraph V E) (v : V) :
     G.op.inEdges v = G.outEdges v := by ext e; simp
+
 @[simp, grind =]
 theorem outEdges_op [Fintype E] [DecidableEq V] (G : DirectedMultigraph V E) (v : V) :
     G.op.outEdges v = G.inEdges v := by ext e; simp
+
 @[simp, grind =]
 theorem indeg_op [Fintype E] [DecidableEq V] (G : DirectedMultigraph V E) (v : V) :
     G.op.indeg v = G.outdeg v := by rw [indeg_def, outdeg_def, inEdges_op]
+
 @[simp, grind =]
 theorem outdeg_op [Fintype E] [DecidableEq V] (G : DirectedMultigraph V E) (v : V) :
     G.op.outdeg v = G.indeg v := by rw [outdeg_def, indeg_def, outEdges_op]
+
 @[simp, grind =] theorem toGraph_op (G : DirectedMultigraph V E) :
     G.op.toGraph = G.toGraph := Graph.ext (by simp) fun _ _ _ ↦ by simp [and_comm, or_comm]
+
 @[simp, grind =] theorem restrictGraph_op (G : DirectedMultigraph V E) (T : Finset E) :
     G.op.restrictGraph T = G.restrictGraph T :=
   Graph.ext (by simp) fun _ _ _ ↦ by simp [and_comm, or_comm]

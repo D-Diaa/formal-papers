@@ -78,6 +78,7 @@ namespace PaperLib.NumberTheory.Automorphic.CongruenceIdeal
 section PlusTateShafarevich
 private def galAut {K : Type*} [Field K] (g : Field.absoluteGaloisGroup K) :
     Gal(AlgebraicClosure K/K) := g
+
 private theorem padicTwistZSMulHom_equiv {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G]
     [TopologicalSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ) (z : ℤ_[ℓ]) (g : G)
     (m : DivisiblePadicTateTwist χ j) :
@@ -92,6 +93,7 @@ private theorem padicTwistZSMulHom_equiv {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*
   ext1
   change z • (((χ g ^ j : ℤ_[ℓ]ˣ) : ℤ_[ℓ]) • m.val) = ((χ g ^ j : ℤ_[ℓ]ˣ) : ℤ_[ℓ]) • (z • m.val)
   rw [smul_smul, smul_smul, mul_comm]
+
 private def h1ZSMulAct {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G] [TopologicalSpace G]
     (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ) (z : ℤ_[ℓ]) :
     ContCohomology.H1 G (DivisiblePadicTateTwist χ j) →+
@@ -100,6 +102,7 @@ private def h1ZSMulAct {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G] [Topol
     { toFun := fun m ↦ ⟨z • m.val⟩, map_zero' := DivisiblePadicTateTwist.ext (smul_zero z),
       map_add' := fun a b ↦ DivisiblePadicTateTwist.ext (smul_add z a.val b.val) }
     continuous_of_discreteTopology (padicTwistZSMulHom_equiv χ j z)
+
 private theorem h1ZSMul_laws {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G] [TopologicalSpace G]
     (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ) :
     (∀ x, h1ZSMulAct χ j 1 x = x) ∧
@@ -147,6 +150,7 @@ private theorem h1ZSMul_laws {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G] 
       exact DivisiblePadicTateTwist.ext (zero_smul ℤ_[ℓ] ((c : G → M) g).val)
     rw [hzero]
     exact (ContCohomology.B1 G M).zero_mem
+
 private theorem exists_pow_nsmul_padicQuotientZ {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (y : PadicQuotientZ ℓ) : ∃ k : ℕ, (ℓ ^ k) • y = 0 := by
   obtain ⟨q, rfl⟩ := Submodule.Quotient.mk_surjective _ y
@@ -162,6 +166,7 @@ private theorem exists_pow_nsmul_padicQuotientZ {ℓ : ℕ} [hℓ : Fact ℓ.Pri
   refine ⟨z₀, ?_⟩
   change (z₀ : ℚ_[ℓ]) * 1 = (((ℓ ^ k : ℕ) : ℤ_[ℓ]) : ℚ_[ℓ]) * q
   simp [z₀]
+
 private theorem exists_nsmul_eq_of_compact {ℓ : ℕ} [hℓ : Fact ℓ.Prime] {G : Type*} [Group G]
     [TopologicalSpace G] [CompactSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ) (z : ℤ_[ℓ])
     (x : ContCohomology.H1 G (DivisiblePadicTateTwist χ j)) :
@@ -203,16 +208,19 @@ private theorem exists_nsmul_eq_of_compact {ℓ : ℕ} [hℓ : Fact ℓ.Prime] {
   apply DivisiblePadicTateTwist.ext
   change z • ((c : G → M) g).val = (((a • c : ContCohomology.Z1 G M) : G → M) g).val
   rw [hnsmul_val, hz_eq, add_smul, mul_smul, hkill, smul_zero, add_zero, Nat.cast_smul_eq_nsmul]
+
 /-- Global degree-$1$ continuous Galois cohomology of the divisible Tate twist. -/
 @[expose]
 def galDivisiblePadicH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] (j : ℤ) : Type _ :=
   ContCohomology.H1 (Field.absoluteGaloisGroup E)
     (DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) j)
+
 /-- Additive commutative group instance on `galDivisiblePadicH1`. -/
 instance instAddCommGroupGalDivisiblePadicH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     (j : ℤ) : AddCommGroup (galDivisiblePadicH1 ℓ E j) :=
   inferInstanceAs (AddCommGroup (ContCohomology.H1 (Field.absoluteGaloisGroup E)
     (DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) j)))
+
 /-- Canonical $\mathbb{Z}_\ell$-module instance on `galDivisiblePadicH1`. -/
 instance instModuleGalDivisiblePadicH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     (j : ℤ) : Module ℤ_[ℓ] (galDivisiblePadicH1 ℓ E j) where
@@ -227,17 +235,20 @@ instance instModuleGalDivisiblePadicH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) 
   add_smul z₁ z₂ x := by
     exact (h1ZSMul_laws (continuousLocalCyclotomicCharacter ℓ E) j).2.2.1 z₁ z₂ x
   zero_smul x := by exact (h1ZSMul_laws (continuousLocalCyclotomicCharacter ℓ E) j).2.2.2 x
+
 /-- Locally trivial Shafarevich–Tate $\mathbb{Z}_\ell$-module carrier. -/
 @[expose]
 def tateShafarevichPadicMod (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (S : Set (HeightOneSpectrum (𝓞 E))) (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ) : Type _ :=
   ↥(unramifiedOutsideTateShafarevich ℓ E S hSℓ j)
+
 /-- Additive commutative group instance on `tateShafarevichPadicMod`. -/
 instance instAddCommGroupTateShafarevichPadicMod (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     [NumberField E] (S : Set (HeightOneSpectrum (𝓞 E)))
     (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ) :
     AddCommGroup (tateShafarevichPadicMod ℓ E S hSℓ j) :=
   inferInstanceAs (AddCommGroup ↥(unramifiedOutsideTateShafarevich ℓ E S hSℓ j))
+
 /-- Canonical $\mathbb{Z}_\ell$-module instance on `tateShafarevichPadicMod`. -/
 instance instModuleTateShafarevichPadicMod (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     [NumberField E] (S : Set (HeightOneSpectrum (𝓞 E)))
@@ -258,11 +269,13 @@ instance instModuleTateShafarevichPadicMod (ℓ : ℕ) [Fact ℓ.Prime] (E : Typ
   smul_add z x y := by exact Subtype.ext ((h1ZSMulAct _ j z).map_add x.1 y.1)
   add_smul z₁ z₂ x := by exact Subtype.ext ((h1ZSMul_laws _ j).2.2.1 z₁ z₂ x.1)
   zero_smul x := by exact Subtype.ext ((h1ZSMul_laws _ j).2.2.2 x.1)
+
 /-- Additive equivalence identifying `tateShafarevichPadicMod` with its subgroup carrier. -/
 def tateShafarevichPadicModAddEquiv (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (S : Set (HeightOneSpectrum (𝓞 E))) (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ) :
     tateShafarevichPadicMod ℓ E S hSℓ j ≃+
       ↥(unramifiedOutsideTateShafarevich ℓ E S hSℓ j) := AddEquiv.refl _
+
 private def inflationCoeffHom {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Field E] [NumberField E]
     {S : Set (HeightOneSpectrum (𝓞 E))} (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ) :
     DivisiblePadicTateTwist (unramifiedOutsideCyclotomicChar ℓ E S hSℓ) j →+
@@ -270,6 +283,7 @@ private def inflationCoeffHom {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Field E]
   toFun x := ⟨x.val⟩
   map_zero' := rfl
   map_add' _ _ := rfl
+
 private theorem inflationCoeffHom_smul {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Field E] [NumberField E]
     {S : Set (HeightOneSpectrum (𝓞 E))} (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ)
     (g : Field.absoluteGaloisGroup E)
@@ -281,6 +295,7 @@ private theorem inflationCoeffHom_smul {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} 
       (unramifiedOutsideMk E S g) ^ j : ℤ_[ℓ]ˣ) : ℤ_[ℓ]) • x.val =
     ((continuousLocalCyclotomicCharacter ℓ E g ^ j : ℤ_[ℓ]ˣ) : ℤ_[ℓ]) • x.val
   rw [unramifiedOutsideCyclotomicChar_mk, continuousLocalCyclotomicCharacter_apply]
+
 /-- The $\mathbb{Z}_\ell$-linear Galois cohomology inflation homomorphism. -/
 def galInflationLinearMap (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (S : Set (HeightOneSpectrum (𝓞 E))) (hSℓ : primesAboveSet E ℓ ⊆ S) (j : ℤ) :
@@ -310,6 +325,7 @@ def galInflationLinearMap (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [Nu
         map_add' := fun a b ↦ DivisiblePadicTateTwist.ext (smul_add z a.val b.val) }
       continuous_of_discreteTopology
       (padicTwistZSMulHom_equiv (continuousLocalCyclotomicCharacter ℓ E) j z) rfl rfl x.1
+
 /-- Injectivity of `galInflationLinearMap`. -/
 theorem galInflationLinearMap_injective (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     [NumberField E] (S : Set (HeightOneSpectrum (𝓞 E)))
@@ -339,16 +355,19 @@ theorem galInflationLinearMap_injective (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*)
   have hmg := congrArg DivisiblePadicTateTwist.val (hm g)
   rw [ContCohomology.cocyclesMap1_apply] at hmg
   exact hmg
+
 private theorem normal_rat_algebraicClosure (E : Type*) [Field E] [NumberField E] :
     Normal ℚ (AlgebraicClosure E) := by
   have _ : Algebra.IsAlgebraic ℚ E := Algebra.IsAlgebraic.of_finite ℚ E
   have _ : Algebra.IsAlgebraic ℚ (AlgebraicClosure E) := Algebra.IsAlgebraic.trans ℚ E _
   exact { splits' := fun _ ↦ IsAlgClosed.splits _ }
+
 private def cmArchimedeanHom (E : Type*) [Field E] [NumberField E] :
     AlgebraicClosure E →ₐ[ℚ] ℂ :=
   (IsAlgClosed.surjective_domRestrict_of_isAlgebraic
     (K := ℚ) (L := E) (E := AlgebraicClosure E) (M := ℂ)
     (Classical.arbitrary (E →+* ℂ)).toRatAlgHom).choose
+
 private theorem cmArchimedeanHom_algebraMap (E : Type*) [Field E] [NumberField E] (a : E) :
     cmArchimedeanHom E (algebraMap E (AlgebraicClosure E) a) =
       (Classical.arbitrary (E →+* ℂ)) a := by
@@ -356,6 +375,7 @@ private theorem cmArchimedeanHom_algebraMap (E : Type*) [Field E] [NumberField E
     (K := ℚ) (L := E) (E := AlgebraicClosure E) (M := ℂ)
     (Classical.arbitrary (E →+* ℂ)).toRatAlgHom).choose_spec
   exact DFunLike.congr_fun h a
+
 private theorem exists_cmArchimedeanHom_eq_star (E : Type*) [Field E] [NumberField E]
     (x : AlgebraicClosure E) :
     ∃ y : AlgebraicClosure E, cmArchimedeanHom E y = star (cmArchimedeanHom E x) := by
@@ -388,6 +408,7 @@ private theorem exists_cmArchimedeanHom_eq_star (E : Type*) [Field E] [NumberFie
     exact IntermediateField.mem_adjoin_simple_self F (star (ψ x))
   rcases IntermediateField.mem_bot.mp hmem_bot with ⟨u, hu⟩
   exact ⟨eF.symm u, (congrArg Subtype.val (eF.apply_symm_apply u)).trans hu⟩
+
 private def cmGalLift (E : Type*) [Field E] [NumberField E] :
     Gal(AlgebraicClosure E/ℚ) :=
   let f := fun x ↦ (exists_cmArchimedeanHom_eq_star E x).choose
@@ -402,10 +423,12 @@ private def cmGalLift (E : Type*) [Field E] [NumberField E] :
       rw [hf, AlgHom.commutes]
       change (starRingEnd ℂ) (algebraMap ℚ ℂ q) = algebraMap ℚ ℂ q
       rw [eq_ratCast, map_ratCast]) }
+
 private theorem cmArchimedeanHom_cmGalLift (E : Type*) [Field E] [NumberField E]
     (x : AlgebraicClosure E) :
     cmArchimedeanHom E (cmGalLift E x) = star (cmArchimedeanHom E x) :=
   (exists_cmArchimedeanHom_eq_star E x).choose_spec
+
 private theorem cmGalLift_algebraMap (E : Type*) [Field E] [NumberField E] [IsCMField E] (a : E) :
     cmGalLift E (algebraMap E (AlgebraicClosure E) a) =
       algebraMap E (AlgebraicClosure E) (IsCMField.complexConj E a) := by
@@ -414,11 +437,13 @@ private theorem cmGalLift_algebraMap (E : Type*) [Field E] [NumberField E] [IsCM
     cmArchimedeanHom E (algebraMap E (AlgebraicClosure E) (IsCMField.complexConj E a))
   rw [cmArchimedeanHom_cmGalLift, cmArchimedeanHom_algebraMap, cmArchimedeanHom_algebraMap,
     RCLike.star_def, IsCMField.complexEmbedding_complexConj]
+
 private theorem cmGalLift_symm_algebraMap (E : Type*) [Field E] [NumberField E] [IsCMField E]
     (a : E) :
     (cmGalLift E).symm (algebraMap E (AlgebraicClosure E) a) =
       algebraMap E (AlgebraicClosure E) (IsCMField.complexConj E a) :=
   cmGalLift_algebraMap E a
+
 private theorem cyclotomicCharacter_cmGalLift (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E]
     [NumberField E] :
     cyclotomicCharacter (AlgebraicClosure E) ℓ (cmGalLift E).toRingEquiv = -1 := by
@@ -432,6 +457,7 @@ private theorem cyclotomicCharacter_cmGalLift (ℓ : ℕ) [Fact ℓ.Prime] (E : 
   change cmArchimedeanHom E (cmGalLift E t * t) = cmArchimedeanHom E 1
   rw [map_mul, map_one, cmArchimedeanHom_cmGalLift, RCLike.star_def, mul_comm, Complex.mul_conj,
     Complex.ofReal_eq_one, Complex.normSq_eq_norm_sq, hnorm1, one_pow]
+
 private def cmConjGalMonoidHom (E : Type*) [Field E] [NumberField E] [IsCMField E] :
     Field.absoluteGaloisGroup E →* Field.absoluteGaloisGroup E where
   toFun g :=
@@ -448,6 +474,7 @@ private def cmConjGalMonoidHom (E : Type*) [Field E] [NumberField E] [IsCMField 
       (cmGalLift E).symm
         ((galAut g₁) (cmGalLift E ((cmGalLift E).symm ((galAut g₂) (cmGalLift E x)))))
     rw [AlgEquiv.apply_symm_apply]
+
 private theorem continuous_cmConjGalMonoidHom (E : Type*) [Field E] [NumberField E] [IsCMField E] :
     Continuous (cmConjGalMonoidHom E) := by
   apply continuous_of_continuousAt_one (cmConjGalMonoidHom E)
@@ -484,11 +511,13 @@ private theorem continuous_cmConjGalMonoidHom (E : Type*) [Field E] [NumberField
   have hg_fix : (galAut g) (cmGalLift E y) = cmGalLift E y := hg ⟨cmGalLift E y, hyF'⟩
   change (cmGalLift E).symm ((galAut g) (cmGalLift E y)) = y
   rw [hg_fix, AlgEquiv.symm_apply_apply]
+
 /-- Continuous Galois group involution `g ↦ c⁻¹ g c` on `Field.absoluteGaloisGroup E` induced by an
 archimedean complex conjugation lift of `IsCMField.complexConj E`. -/
 def cmConjGalContHom (E : Type*) [Field E] [NumberField E] [IsCMField E] :
     Field.absoluteGaloisGroup E →ₜ* Field.absoluteGaloisGroup E :=
   ⟨cmConjGalMonoidHom E, continuous_cmConjGalMonoidHom E⟩
+
 /-- The continuous automorphism `cmConjGalContHom E` is an involution on
 `Field.absoluteGaloisGroup E`. -/
 theorem cmConjGalContHom_involutive (E : Type*) [Field E] [NumberField E] [IsCMField E] :
@@ -500,6 +529,7 @@ theorem cmConjGalContHom_involutive (E : Type*) [Field E] [NumberField E] [IsCMF
     have h2 : (cmGalLift E).symm ((cmGalLift E).symm ((galAut g) x)) = (galAut g) x :=
       (cmGalLift E).left_inv ((galAut g) x)
     rw [h1, h2]
+
 /-- `cmConjGalContHom E` is induced by conjugation by an involutive `ℚ`-algebra automorphism `c` of
 `AlgebraicClosure E` realizing complex conjugation under an embedding
 `ψ : AlgebraicClosure E →ₐ[ℚ] ℂ` and restricting to `IsCMField.complexConj E` on `E`. -/
@@ -515,6 +545,7 @@ theorem exists_archimedeanLift_cmConjGalContHom (E : Type*) [Field E] [NumberFie
           c.symm (DFunLike.coe (F := Gal(AlgebraicClosure E/E)) g (c x)) :=
   ⟨cmArchimedeanHom E, cmGalLift E, (cmGalLift E).left_inv,
     cmArchimedeanHom_cmGalLift E, cmGalLift_algebraMap E, fun _ _ ↦ rfl⟩
+
 /-- Invariance of `TauCeti.localCyclotomicCharacter` under `cmConjGalContHom`. -/
 theorem localCyclotomicCharacter_cmConjGalContHom (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type*) [Field E] [NumberField E] [IsCMField E] (g : Field.absoluteGaloisGroup E) :
@@ -529,11 +560,13 @@ theorem localCyclotomicCharacter_cmConjGalContHom (ℓ : ℕ) [Fact ℓ.Prime]
   set u := cyclotomicCharacter (AlgebraicClosure E) ℓ (cmGalLift E).toRingEquiv
   set v := cyclotomicCharacter (AlgebraicClosure E) ℓ (galAut g).toRingEquiv
   rw [mul_comm u⁻¹ v, mul_assoc, inv_mul_cancel, mul_one]
+
 private def cmConjScalar (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (e : ℕ) : ℤ_[ℓ] :=
   (-1 : ℤ_[ℓ]) ^ e *
     (((cyclotomicCharacter (AlgebraicClosure E) ℓ (cmGalLift E).toRingEquiv) ^ (-(e : ℤ)) :
       ℤ_[ℓ]ˣ) : ℤ_[ℓ])
+
 private theorem cmConjScalar_eq_one (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (e : ℕ) : cmConjScalar ℓ E e = 1 := by
   unfold cmConjScalar
@@ -544,6 +577,7 @@ private theorem cmConjScalar_eq_one (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Fi
     rw [hm1, one_pow]
   rw [hinv, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, ← mul_pow]
   norm_num
+
 private def cmConjCoeffHom (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (e : ℕ) :
     DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) (-(e : ℤ)) →+
@@ -551,6 +585,7 @@ private def cmConjCoeffHom (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [N
   toFun m := ⟨cmConjScalar ℓ E e • m.val⟩
   map_zero' := DivisiblePadicTateTwist.ext (smul_zero _)
   map_add' a b := DivisiblePadicTateTwist.ext (smul_add _ a.val b.val)
+
 private theorem cmConjCoeffHom_apply (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     (e : ℕ)
     (m : DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) (-(e : ℤ))) :
@@ -558,6 +593,7 @@ private theorem cmConjCoeffHom_apply (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [F
   apply DivisiblePadicTateTwist.ext
   change cmConjScalar ℓ E e • m.val = m.val
   rw [cmConjScalar_eq_one, one_smul]
+
 private theorem cmConjGal_hequiv (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     [IsCMField E] (e : ℕ) (g : Field.absoluteGaloisGroup E)
     (m : DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) (-(e : ℤ))) :
@@ -567,6 +603,7 @@ private theorem cmConjGal_hequiv (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field
   rw [DivisiblePadicTateTwist.val_smul, DivisiblePadicTateTwist.val_smul,
     continuousLocalCyclotomicCharacter_apply, continuousLocalCyclotomicCharacter_apply,
     localCyclotomicCharacter_cmConjGalContHom]
+
 /-- Conjugate-self-dual $\mathbb{Z}_\ell$-linear involution on $H^1_{\mathrm{cont}}$. -/
 def cmConjGalH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E] [IsCMField E]
     (e : ℕ) : galDivisiblePadicH1 ℓ E (-(e : ℤ)) →ₗ[ℤ_[ℓ]] galDivisiblePadicH1 ℓ E (-(e : ℤ)) where
@@ -592,6 +629,7 @@ def cmConjGalH1 (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField 
       (cmConjCoeffHom ℓ E e) continuous_of_discreteTopology (cmConjGal_hequiv ℓ E e)
       (ContinuousMonoidHom.id _) zHom continuous_of_discreteTopology
       (padicTwistZSMulHom_equiv (continuousLocalCyclotomicCharacter ℓ E) (-(e : ℤ)) z) rfl hcomm x
+
 /-- Cocycle fixed-point criterion for `cmConjGalH1`: a continuous $1$-cocycle `c`
 represents a `+1`-eigenclass of `cmConjGalH1 ℓ E e` if and only if `g ↦ c (cmConjGalContHom E g) -
 c g` is a $1$-coboundary. -/
@@ -617,6 +655,7 @@ theorem cmConjGalH1_mk_eq_self_iff {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Fie
   rw [ContCohomology.explicitMap1_mk, ContCohomology.H1pi_eq_iff, ContCohomology.mem_B1_iff]
   refine exists_congr fun m ↦ forall_congr' fun g ↦ ?_
   rw [Pi.sub_apply, ContCohomology.cocyclesMap1_apply, cmConjCoeffHom_apply]
+
 /-- Any continuous $1$-cocycle invariant on the nose under `cmConjGalContHom E` defines
 a `+1`-eigenclass of `cmConjGalH1 ℓ E e`. -/
 theorem cmConjGalH1_eq_self_of_comp_eq {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Field E] [NumberField E]
@@ -631,6 +670,7 @@ theorem cmConjGalH1_eq_self_of_comp_eq {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} 
         DivisiblePadicTateTwist (continuousLocalCyclotomicCharacter ℓ E) (-(e : ℤ))) g) :
     cmConjGalH1 ℓ E e (QuotientAddGroup.mk c) = QuotientAddGroup.mk c :=
   (cmConjGalH1_mk_eq_self_iff c).mpr ⟨0, fun g ↦ by rw [smul_zero, sub_self, hinv g, sub_self]⟩
+
 /-- The operator `cmConjGalH1` is an involution. -/
 theorem cmConjGalH1_involutive (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     [IsCMField E] (e : ℕ) : Function.Involutive (cmConjGalH1 ℓ E e) := by
@@ -647,6 +687,7 @@ theorem cmConjGalH1_involutive (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E
   refine congrArg QuotientAddGroup.mk (Subtype.ext (funext fun g ↦ ?_))
   rw [ContCohomology.cocyclesMap1_apply, ContCohomology.cocyclesMap1_apply, cmConjCoeffHom_apply,
     cmConjCoeffHom_apply, cmConjGalContHom_involutive E g]
+
 /-- Conjugate-self-dual plus Shafarevich–Tate $\mathbb{Z}_\ell$-submodule. -/
 @[expose]
 def plusTateShafarevich (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
@@ -654,12 +695,14 @@ def plusTateShafarevich (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [Numb
     (e : ℕ) : Submodule ℤ_[ℓ] (tateShafarevichPadicMod ℓ E S hSℓ (-(e : ℤ))) :=
   LinearMap.ker
     ((cmConjGalH1 ℓ E e - LinearMap.id).comp (galInflationLinearMap ℓ E S hSℓ (-(e : ℤ))))
+
 /-- Definitional unfolding of `plusTateShafarevich`. -/
 theorem plusTateShafarevich_def (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     [IsCMField E] (S : Set (HeightOneSpectrum (𝓞 E))) (hSℓ : primesAboveSet E ℓ ⊆ S)
     (e : ℕ) : plusTateShafarevich ℓ E S hSℓ e =
       LinearMap.ker ((cmConjGalH1 ℓ E e - LinearMap.id).comp
         (galInflationLinearMap ℓ E S hSℓ (-(e : ℤ)))) := rfl
+
 /-- Membership characterization for `plusTateShafarevich`. -/
 @[simp, grind =]
 theorem mem_plusTateShafarevich_iff {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Field E] [NumberField E]
@@ -670,6 +713,7 @@ theorem mem_plusTateShafarevich_iff {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} [Fi
         galInflationLinearMap ℓ E S hSℓ (-(e : ℤ)) x := by
   rw [plusTateShafarevich_def, LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.sub_apply,
     LinearMap.id_apply, sub_eq_zero]
+
 /-- Cocycle-level membership characterization for `plusTateShafarevich`: a locally
 trivial $S$-unramified class `x` represented by `c` lies in `plusTateShafarevich ℓ E S hSℓ e` if
 and only if its global pullback difference under `cmConjGalContHom E` is a coboundary
@@ -735,6 +779,7 @@ theorem mem_plusTateShafarevich_mk_iff {ℓ : ℕ} [Fact ℓ.Prime] {E : Type*} 
     rw [DivisiblePadicTateTwist.val_smul, continuousLocalCyclotomicCharacter_apply,
       hcInf_val, hcInf_val]
     exact hm g
+
 /-- Monotonicity of $\mathbb{Z}_\ell$-module length on `plusTateShafarevich`. -/
 theorem length_plusTateShafarevich_le (ℓ : ℕ) [Fact ℓ.Prime] (E : Type*) [Field E] [NumberField E]
     [IsCMField E] (S : Set (HeightOneSpectrum (𝓞 E))) (hSℓ : primesAboveSet E ℓ ⊆ S)
@@ -751,12 +796,14 @@ def IsTemperedU3HeckeEigenvalues {K : Type*} [Field K] (N e : ℕ) (A : ℕ → 
   ∀ (φ : K →+* ℂ) {q : ℕ}, q.Prime → ¬ (q ∣ 2 * N) →
     ∃ α : Fin 3 → ℂ, (∏ i : Fin 3, α i = 1) ∧ (∀ i : Fin 3, ‖α i‖ = 1) ∧
       φ (algebraMap (𝓞 K) K (A q)) = (q : ℂ) ^ e * ∑ i : Fin 3, α i
+
 /-- Definitional unfolding of `IsTemperedU3HeckeEigenvalues`. -/
 theorem isTemperedU3HeckeEigenvalues_def {K : Type*} [Field K] (N e : ℕ) (A : ℕ → 𝓞 K) :
     IsTemperedU3HeckeEigenvalues N e A ↔
       ∀ (φ : K →+* ℂ) {q : ℕ}, q.Prime → ¬ (q ∣ 2 * N) →
         ∃ α : Fin 3 → ℂ, (∏ i : Fin 3, α i = 1) ∧ (∀ i : Fin 3, ‖α i‖ = 1) ∧
           φ (algebraMap (𝓞 K) K (A q)) = (q : ℂ) ^ e * ∑ i : Fin 3, α i := Iff.rfl
+
 /-- Archimedean Ramanujan bound $|\varphi(A_q)| \le 3 q^e$ at primes $q \nmid 2N$. -/
 theorem norm_map_le_of_isTemperedU3HeckeEigenvalues {K : Type*} [Field K]
     {N e : ℕ} {A : ℕ → 𝓞 K} (hA : IsTemperedU3HeckeEigenvalues N e A)
@@ -768,21 +815,26 @@ theorem norm_map_le_of_isTemperedU3HeckeEigenvalues {K : Type*} [Field K]
   calc ‖∑ i : Fin 3, α i‖ ≤ ∑ i : Fin 3, ‖α i‖ := norm_sum_le _ _
     _ = ∑ _i : Fin 3, (1 : ℝ) := Finset.sum_congr rfl fun i _ ↦ hnorm i
     _ = 3 := by norm_num
+
 /-- Cleared-denominator reducible Eisenstein congruence element $\Delta_{\mathrm{Eis}}$. -/
 @[expose]
 def eisensteinCongruenceElt {K : Type*} [Field K] (e : ℕ) (A : ℕ → 𝓞 K) (ζ : (𝓞 K)ˣ) (q : ℕ) :
     𝓞 K :=
   A q - ((q : 𝓞 K) ^ (2 * e) * (ζ : 𝓞 K) + (q : 𝓞 K) ^ e + ((ζ⁻¹ : (𝓞 K)ˣ) : 𝓞 K))
+
 /-- Definitional unfolding of `eisensteinCongruenceElt`. -/
 theorem eisensteinCongruenceElt_def {K : Type*} [Field K] (e : ℕ) (A : ℕ → 𝓞 K) (ζ : (𝓞 K)ˣ)
     (q : ℕ) :
     eisensteinCongruenceElt e A ζ q =
       A q - ((q : 𝓞 K) ^ (2 * e) * (ζ : 𝓞 K) + (q : 𝓞 K) ^ e + ((ζ⁻¹ : (𝓞 K)ˣ) : 𝓞 K)) := rfl
+
 /-- Rational diagonal cleared-denominator trace $A_q = 3 q^e \in \mathcal{O}_{\mathbb{Q}}$. -/
 @[expose]
 def trivialU3HeckeTrace (e : ℕ) (q : ℕ) : 𝓞 ℚ := 3 * (q : 𝓞 ℚ) ^ e
+
 /-- Definitional unfolding of `trivialU3HeckeTrace`. -/
 theorem trivialU3HeckeTrace_def (e q : ℕ) : trivialU3HeckeTrace e q = 3 * (q : 𝓞 ℚ) ^ e := rfl
+
 /-- Unconditional rational producer for `IsTemperedU3HeckeEigenvalues`. -/
 theorem isTemperedU3HeckeEigenvalues_trivial (N e : ℕ) :
     IsTemperedU3HeckeEigenvalues N e (trivialU3HeckeTrace e) := by
@@ -791,6 +843,7 @@ theorem isTemperedU3HeckeEigenvalues_trivial (N e : ℕ) :
   rw [trivialU3HeckeTrace_def, map_mul, map_pow, map_natCast, map_mul, map_pow, map_natCast,
     map_ofNat, map_ofNat, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
   ring
+
 /-- Cyclotomic diagonal cleared-denominator trace over `CyclotomicField n ℚ`. -/
 @[expose]
 def cyclotomicU3HeckeTrace (e n : ℕ) (hn : 1 ≤ n) (q : ℕ) : 𝓞 (CyclotomicField n ℚ) :=
@@ -801,6 +854,7 @@ def cyclotomicU3HeckeTrace (e n : ℕ) (hn : 1 ≤ n) (q : ℕ) : 𝓞 (Cyclotom
   have hζ : IsPrimitiveRoot ζ n := IsCyclotomicExtension.zeta_spec n ℚ (CyclotomicField n ℚ)
   (q : 𝓞 (CyclotomicField n ℚ)) ^ e *
     (⟨ζ, hζ.isIntegral (by omega)⟩ + ⟨ζ⁻¹, hζ.inv.isIntegral (by omega)⟩ + 1)
+
 /-- Algebraic evaluation of `cyclotomicU3HeckeTrace` in `CyclotomicField n ℚ`. -/
 theorem cyclotomicU3HeckeTrace_def (e n : ℕ) (hn : 1 ≤ n) (q : ℕ) :
     let _ : NeZero n := ⟨by omega⟩
@@ -817,6 +871,7 @@ theorem cyclotomicU3HeckeTrace_def (e n : ℕ) (hn : 1 ≤ n) (q : ℕ) :
   unfold cyclotomicU3HeckeTrace
   simp only [map_mul, map_pow, map_natCast, map_add, map_one]
   rfl
+
 /-- Unconditional cyclotomic producer for `IsTemperedU3HeckeEigenvalues`. -/
 theorem isTemperedU3HeckeEigenvalues_cyclotomic (N e n : ℕ) (hn : 1 ≤ n) :
     IsTemperedU3HeckeEigenvalues N e (cyclotomicU3HeckeTrace e n hn) := by
@@ -839,6 +894,7 @@ theorem isTemperedU3HeckeEigenvalues_cyclotomic (N e n : ℕ) (hn : 1 ≤ n) :
     · exact norm_one
   · rw [cyclotomicU3HeckeTrace_def e n hn q, Fin.sum_univ_three]
     simp [ζ]
+
 /-- **Algebraic Norm Divisibility** for prime powers above $\ell$. -/
 theorem pow_dvd_natAbs_norm_of_mem_pow_ideal {K : Type*} [Field K] [NumberField K]
     {ℓ k : ℕ} (hℓ : ℓ.Prime) {𝔭 : HeightOneSpectrum (𝓞 K)} (h𝔭ℓ : (ℓ : 𝓞 K) ∈ 𝔭.asIdeal)
@@ -859,6 +915,7 @@ theorem pow_dvd_natAbs_norm_of_mem_pow_ideal {K : Type*} [Field K] [NumberField 
     rw [← Int.natCast_dvd_natCast, Int.dvd_natAbs]
     exact Ideal.absNorm_dvd_norm_of_mem hα
   exact dvd_trans hpow_dvd hnorm_dvd
+
 private theorem norm_map_torsion_unit_eq_one {K : Type*} [Field K]
     {ζ : (𝓞 K)ˣ} (hζ : IsOfFinOrder ζ) (φ : K →+* ℂ) :
     ‖φ (algebraMap (𝓞 K) K (ζ : 𝓞 K))‖ = 1 ∧
@@ -866,6 +923,7 @@ private theorem norm_map_torsion_unit_eq_one {K : Type*} [Field K]
   have hmem := NumberField.mem_unitCircleSubgroup_of_isOfFinOrder
     (MonoidHom.isOfFinOrder (Units.map (algebraMap (𝓞 K) K).toMonoidHom) hζ)
   exact ⟨hmem φ, (NumberField.unitCircleSubgroup K).inv_mem hmem φ⟩
+
 /-- **Archimedean Nonvanishing** of $\Delta_{\mathrm{Eis}}$ for $e \ge 1$ and prime $q \ge 5$. -/
 theorem eisensteinCongruenceElt_ne_zero {K : Type*} [Field K] [NumberField K]
     {N e : ℕ} (he : 1 ≤ e) {A : ℕ → 𝓞 K} (hA : IsTemperedU3HeckeEigenvalues N e A)
@@ -898,6 +956,7 @@ theorem eisensteinCongruenceElt_ne_zero {K : Type*} [Field K] [NumberField K]
         ring
   rw [heq_main] at hnorm_lhs
   nlinarith
+
 /-- **Archimedean Norm Upper Bound** on $\Delta_{\mathrm{Eis}}(A, \zeta, q)$. -/
 theorem natAbs_norm_eisensteinCongruenceElt_le {K : Type*} [Field K] [NumberField K]
     {N e : ℕ} {A : ℕ → 𝓞 K} (hA : IsTemperedU3HeckeEigenvalues N e A)
@@ -951,6 +1010,7 @@ theorem natAbs_norm_eisensteinCongruenceElt_le {K : Type*} [Field K] [NumberFiel
           rw [Finset.prod_const, Finset.card_univ]
       _ = ((q ^ (2 * e) + 4 * q ^ e + 1 : ℕ) : ℝ) ^ Module.finrank ℚ K := by rw [hcard]
   exact_mod_cast hreal
+
 private theorem exists_split_prime_coprime (E : Type*) [Field E] [NumberField E] {B : ℕ}
     (hB : 1 ≤ B) :
     ∃ (q : ℕ) (w : HeightOneSpectrum (𝓞 E)),
@@ -1017,6 +1077,7 @@ private theorem exists_split_prime_coprime (E : Type*) [Field E] [NumberField E]
         (Ideal.mul_mem_right _ _ hq_mem_w)) isUnit_one)
   rw [hr'_eq_q] at hnorm_w
   exact ⟨q, w, hq, hcop, le_antisymm hle_q (hnorm_w ▸ Nat.le_self_pow hk'_pos.ne' q)⟩
+
 /-- **Existence of Two Distinct Split Primes $\ge 5$ Coprime to $M$**. -/
 theorem exists_two_split_primes_gt_four (E : Type*) [Field E] [NumberField E] {M : ℕ}
     (hM : 1 ≤ M) :
@@ -1225,6 +1286,7 @@ theorem padicInt_pow_length_le_natCard (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
         _ = Nat.card N₂ := by rw [← hcard_K, hprod_N₂]
   exact (hchain s.length le_rfl).trans
     (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective)
+
 /-- **Finiteness of Plus Shafarevich–Tate $\mathbb{Z}_\ell$-Length** whenever the ambient
 $S$-ramified Shafarevich–Tate group is finite. -/
 theorem length_plusTateShafarevich_ne_top (ℓ : ℕ) [Fact ℓ.Prime]
@@ -1291,6 +1353,7 @@ theorem eisensteinCongruenceElt_trivial_zero_eq_zero (q : ℕ) :
   rw [eisensteinCongruenceElt_def, trivialU3HeckeTrace_def]
   simp only [pow_zero, mul_one, Units.val_one, inv_one, map_sub, map_add, map_one, map_ofNat]
   norm_num
+
 /-- **Weight-Zero Sharpness Counterexample** refuting boundedness of $m$ at $e = 0$. -/
 theorem not_exists_bound_of_eisenstein_congruence_weight_zero (N : ℕ) :
     ∃ A : ℕ → 𝓞 ℚ, IsTemperedU3HeckeEigenvalues N 0 A ∧
@@ -1303,6 +1366,7 @@ theorem not_exists_bound_of_eisenstein_congruence_weight_zero (N : ℕ) :
     rw [eisensteinCongruenceElt_trivial_zero_eq_zero]
     exact (𝔭.asIdeal ^ ((B + 1 + 1) / 2)).zero_mem
   omega
+
 /-- **Joint Hypothesis Non-Vacuity Witness on `CyclotomicField 4 ℚ`**. -/
 theorem cyclotomicField_four_cm_discr_and_prime_thirteen :
     let E := CyclotomicField 4 ℚ

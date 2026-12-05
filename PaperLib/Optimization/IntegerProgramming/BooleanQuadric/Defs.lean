@@ -370,23 +370,33 @@ instance instSMul (n : ℕ) : SMul ℝ (BQPIneq n) where
   smul c I := ⟨c • I.lin, c • I.quad, c * I.const⟩
 
 @[simp] theorem zero_lin {n : ℕ} : (0 : BQPIneq n).lin = 0 := rfl
+
 @[simp] theorem zero_quad {n : ℕ} : (0 : BQPIneq n).quad = 0 := rfl
+
 @[simp] theorem zero_const {n : ℕ} : (0 : BQPIneq n).const = 0 := rfl
 
 @[simp] theorem add_lin {n : ℕ} (I J : BQPIneq n) : (I + J).lin = I.lin + J.lin := rfl
+
 @[simp] theorem add_quad {n : ℕ} (I J : BQPIneq n) : (I + J).quad = I.quad + J.quad := rfl
+
 @[simp] theorem add_const {n : ℕ} (I J : BQPIneq n) : (I + J).const = I.const + J.const := rfl
 
 @[simp] theorem neg_lin {n : ℕ} (I : BQPIneq n) : (-I).lin = -I.lin := rfl
+
 @[simp] theorem neg_quad {n : ℕ} (I : BQPIneq n) : (-I).quad = -I.quad := rfl
+
 @[simp] theorem neg_const {n : ℕ} (I : BQPIneq n) : (-I).const = -I.const := rfl
 
 @[simp] theorem sub_lin {n : ℕ} (I J : BQPIneq n) : (I - J).lin = I.lin - J.lin := rfl
+
 @[simp] theorem sub_quad {n : ℕ} (I J : BQPIneq n) : (I - J).quad = I.quad - J.quad := rfl
+
 @[simp] theorem sub_const {n : ℕ} (I J : BQPIneq n) : (I - J).const = I.const - J.const := rfl
 
 @[simp] theorem smul_lin {n : ℕ} (c : ℝ) (I : BQPIneq n) : (c • I).lin = c • I.lin := rfl
+
 @[simp] theorem smul_quad {n : ℕ} (c : ℝ) (I : BQPIneq n) : (c • I).quad = c • I.quad := rfl
+
 @[simp] theorem smul_const {n : ℕ} (c : ℝ) (I : BQPIneq n) : (c • I).const = c * I.const := rfl
 
 /-- Additive commutative group structure on `BQPIneq n`. -/

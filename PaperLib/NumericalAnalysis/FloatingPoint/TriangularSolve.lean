@@ -122,10 +122,13 @@ noncomputable def gammaTilde (c : ℝ) (n : ℕ) (u : ℝ) : ℝ :=
 
 theorem gammaTilde_def (c : ℝ) (n : ℕ) (u : ℝ) :
     gammaTilde c n u = (c * (n : ℝ) * u) / (1 - c * (n : ℝ) * u) := by rfl
+
 @[simp, grind =] theorem gammaTilde_zero_left (n : ℕ) (u : ℝ) : gammaTilde 0 n u = 0 := by
   simp [gammaTilde_def]
+
 @[simp, grind =] theorem gammaTilde_zero_nat (c u : ℝ) : gammaTilde c 0 u = 0 := by
   simp [gammaTilde_def]
+
 @[simp, grind =] theorem gammaTilde_zero_right (c : ℝ) (n : ℕ) : gammaTilde c n 0 = 0 := by
   simp [gammaTilde_def]
 
@@ -133,10 +136,13 @@ theorem gammaTilde_def (c : ℝ) (n : ℕ) (u : ℝ) :
 noncomputable def triGammaConst (n : ℕ) (u : ℝ) : ℝ := gammaTilde 1 n u
 
 theorem triGammaConst_def (n : ℕ) (u : ℝ) : triGammaConst n u = gammaTilde 1 n u := by rfl
+
 @[simp, grind =] theorem triGammaConst_zero_nat (u : ℝ) : triGammaConst 0 u = 0 := by
   simp [triGammaConst_def]
+
 @[simp, grind =] theorem triGammaConst_zero_right (n : ℕ) : triGammaConst n 0 = 0 := by
   simp [triGammaConst_def]
+
 @[grind =] theorem triGammaConst_eq_div (n : ℕ) (u : ℝ) :
     triGammaConst n u = ((n : ℝ) * u) / (1 - (n : ℝ) * u) := by
   rw [triGammaConst_def, gammaTilde_def, one_mul]
@@ -338,6 +344,7 @@ def IsFloatRoundInv (u x x_hat : ℝ) : Prop := ∃ δ : ℝ, |δ| ≤ u ∧ x_h
 
 theorem isFloatRoundInv_def (u x x_hat : ℝ) :
     IsFloatRoundInv u x x_hat = (∃ δ : ℝ, |δ| ≤ u ∧ x_hat * (1 + δ) = x) := by rfl
+
 @[grind =] theorem isFloatRoundInv_iff (u x x_hat : ℝ) :
     IsFloatRoundInv u x x_hat ↔ ∃ δ : ℝ, |δ| ≤ u ∧ x_hat * (1 + δ) = x := Iff.rfl
 
@@ -385,6 +392,7 @@ theorem exists_not_isFloatRoundInv : ∃ u x x_hat : ℝ, 0 < u ∧ ¬ IsFloatRo
 noncomputable def flDiv (x y δ : ℝ) : ℝ := (x / y) * (1 + δ)
 
 theorem flDiv_def (x y δ : ℝ) : flDiv x y δ = (x / y) * (1 + δ) := by rfl
+
 @[simp, grind =] theorem flDiv_zero_pert (x y : ℝ) : flDiv x y 0 = x / y := by simp [flDiv_def]
 
 /-- `flDiv x y δ` satisfies `IsFloatRound u (x / y)` whenever `|δ| ≤ u`. -/
@@ -393,26 +401,36 @@ theorem isFloatRound_flDiv {u x y δ : ℝ} (hδ : |δ| ≤ u) : IsFloatRound u 
 
 /-- Entrywise floating-point vector addition on `Fin n → ℝ`. -/
 def flVecAdd {n : ℕ} (x y δ : Fin n → ℝ) : Fin n → ℝ := fun i ↦ flAdd (x i) (y i) (δ i)
+
 /-- Entrywise floating-point vector subtraction on `Fin n → ℝ`. -/
 def flVecSub {n : ℕ} (x y δ : Fin n → ℝ) : Fin n → ℝ := fun i ↦ flSub (x i) (y i) (δ i)
+
 /-- Entrywise floating-point precision cast `x i * (1 + δ i)` on `Fin n → ℝ`. -/
 def flVecCast {n : ℕ} (x δ : Fin n → ℝ) : Fin n → ℝ := fun i ↦ x i * (1 + δ i)
 
 theorem flVecAdd_def {n : ℕ} (x y δ : Fin n → ℝ) :
     flVecAdd x y δ = fun i ↦ flAdd (x i) (y i) (δ i) := by rfl
+
 theorem flVecSub_def {n : ℕ} (x y δ : Fin n → ℝ) :
     flVecSub x y δ = fun i ↦ flSub (x i) (y i) (δ i) := by rfl
+
 theorem flVecCast_def {n : ℕ} (x δ : Fin n → ℝ) : flVecCast x δ = fun i ↦ x i * (1 + δ i) := by rfl
+
 @[simp, grind =] theorem flVecAdd_apply {n : ℕ} (x y δ : Fin n → ℝ) (i : Fin n) :
     flVecAdd x y δ i = (x i + y i) * (1 + δ i) := flAdd_def (x i) (y i) (δ i)
+
 @[simp, grind =] theorem flVecSub_apply {n : ℕ} (x y δ : Fin n → ℝ) (i : Fin n) :
     flVecSub x y δ i = (x i - y i) * (1 + δ i) := flSub_def (x i) (y i) (δ i)
+
 @[simp, grind =] theorem flVecCast_apply {n : ℕ} (x δ : Fin n → ℝ) (i : Fin n) :
     flVecCast x δ i = x i * (1 + δ i) := by rfl
+
 @[simp, grind =] theorem flVecAdd_zero_pert {n : ℕ} (x y : Fin n → ℝ) : flVecAdd x y 0 = x + y := by
   ext i; simp
+
 @[simp, grind =] theorem flVecSub_zero_pert {n : ℕ} (x y : Fin n → ℝ) : flVecSub x y 0 = x - y := by
   ext i; simp
+
 @[simp, grind =] theorem flVecCast_zero_pert {n : ℕ} (x : Fin n → ℝ) : flVecCast x 0 = x := by
   ext i; simp
 
@@ -493,9 +511,11 @@ def flMatVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ)
 theorem flMatVec_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ)
     (δ η : Fin m → Fin n → ℝ) : flMatVec A x δ η = fun i ↦ flDot (fun j ↦ A i j) x (δ i) (η i) := by
   rfl
+
 @[simp, grind =] theorem flMatVec_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ)
     (δ η : Fin m → Fin n → ℝ) (i : Fin m) :
     flMatVec A x δ η i = flDot (fun j ↦ A i j) x (δ i) (η i) := by rfl
+
 @[simp, grind =] theorem flMatVec_zero_pert {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (x : Fin n → ℝ) : flMatVec A x 0 0 = A *ᵥ x := by ext i; simp [Matrix.mulVec, dotProduct]
 
@@ -634,10 +654,12 @@ def flResidual {m n : ℕ} (b : Fin m → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) 
 theorem flResidual_def {m n : ℕ} (b : Fin m → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ)
     (δ η : Fin m → Fin n → ℝ) (ζ : Fin m → ℝ) :
     flResidual b A x δ η ζ = flVecSub b (flMatVec A x δ η) ζ := by rfl
+
 @[simp, grind =] theorem flResidual_apply {m n : ℕ} (b : Fin m → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (x : Fin n → ℝ) (δ η : Fin m → Fin n → ℝ) (ζ : Fin m → ℝ) (i : Fin m) :
     flResidual b A x δ η ζ i = (b i - flMatVec A x δ η i) * (1 + ζ i) :=
   flVecSub_apply b (flMatVec A x δ η) ζ i
+
 @[simp, grind =] theorem flResidual_zero_pert {m n : ℕ} (b : Fin m → ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) : flResidual b A x 0 0 0 = b - A *ᵥ x := by
   rw [flResidual_def, flMatVec_zero_pert, flVecSub_zero_pert]
@@ -751,8 +773,10 @@ theorem flForwardAcc_def {m : ℕ} (b_i : ℝ) (l_row x_prev δ_row η_row : Fin
     flForwardAcc b_i l_row x_prev δ_row η_row =
       Fin.foldl m (fun s k ↦ flSub s (flMul (l_row k) (x_prev k) (δ_row k)) (η_row k)) b_i := by
   rfl
+
 @[simp, grind =] theorem flForwardAcc_zero (b_i : ℝ) (l_row x_prev δ_row η_row : Fin 0 → ℝ) :
     flForwardAcc b_i l_row x_prev δ_row η_row = b_i := by rfl
+
 @[simp, grind =] theorem flForwardAcc_succ {m : ℕ} (b_i : ℝ)
     (l_row x_prev δ_row η_row : Fin (m + 1) → ℝ) :
     flForwardAcc b_i l_row x_prev δ_row η_row =
@@ -760,6 +784,7 @@ theorem flForwardAcc_def {m : ℕ} (b_i : ℝ) (l_row x_prev δ_row η_row : Fin
         l_row (Fin.last m) * x_prev (Fin.last m) * (1 + δ_row (Fin.last m))) *
         (1 + η_row (Fin.last m)) := by
   rw [flForwardAcc_def, Fin.foldl_succ_last, flSub_def, flMul_def]; rfl
+
 @[simp, grind =] theorem flForwardAcc_zero_pert {m : ℕ} (b_i : ℝ) (l_row x_prev : Fin m → ℝ) :
     flForwardAcc b_i l_row x_prev 0 0 = b_i - ∑ k : Fin m, l_row k * x_prev k := by
   induction m with
@@ -817,6 +842,7 @@ noncomputable def flForwardSub : {n : ℕ} → Matrix (Fin n) (Fin n) ℝ → (F
 
 @[simp, grind =] theorem flForwardSub_zero (L : Matrix (Fin 0) (Fin 0) ℝ) (b : Fin 0 → ℝ)
     (δ η : Fin 0 → Fin 0 → ℝ) (ζ : Fin 0 → ℝ) : flForwardSub L b δ η ζ = 0 := by rfl
+
 @[simp, grind =] theorem flForwardSub_succ_castSucc {n : ℕ}
     (L : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (b : Fin (n + 1) → ℝ)
     (δ η : Fin (n + 1) → Fin (n + 1) → ℝ) (ζ : Fin (n + 1) → ℝ) (i : Fin n) :
@@ -826,6 +852,7 @@ noncomputable def flForwardSub : {n : ℕ} → Matrix (Fin n) (Fin n) ℝ → (F
         (fun r ↦ ζ r.castSucc) i := by
   conv_lhs => unfold flForwardSub
   exact Fin.snoc_castSucc _ _ i
+
 @[simp, grind =] theorem flForwardSub_succ_last {n : ℕ} (L : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (b : Fin (n + 1) → ℝ) (δ η : Fin (n + 1) → Fin (n + 1) → ℝ) (ζ : Fin (n + 1) → ℝ) :
     flForwardSub L b δ η ζ (Fin.last n) = flDiv

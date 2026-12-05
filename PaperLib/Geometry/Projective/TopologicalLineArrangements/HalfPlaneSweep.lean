@@ -91,13 +91,18 @@ def strandZ {D : Type*} (G_s : ℕ) (s : D → ℕ) : SweepStrand D → ℕ
   | .topA => G_s + 1
 
 @[simp] lemma strandY_topA {D : Type*} (G_y : ℕ) (y : D → ℕ) : strandY G_y y .topA = 0 := by rfl
+
 @[simp] lemma strandY_mid {D : Type*} (G_y : ℕ) (y : D → ℕ) (d : D) :
     strandY G_y y (.mid d) = y d := by rfl
+
 @[simp] lemma strandY_botC {D : Type*} (G_y : ℕ) (y : D → ℕ) :
     strandY G_y y .botC = G_y + 1 := by rfl
+
 @[simp] lemma strandZ_botC {D : Type*} (G_s : ℕ) (s : D → ℕ) : strandZ G_s s .botC = 0 := by rfl
+
 @[simp] lemma strandZ_mid {D : Type*} (G_s : ℕ) (s : D → ℕ) (d : D) :
     strandZ G_s s (.mid d) = s d := by rfl
+
 @[simp] lemma strandZ_topA {D : Type*} (G_s : ℕ) (s : D → ℕ) :
     strandZ G_s s .topA = G_s + 1 := by rfl
 

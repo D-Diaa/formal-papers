@@ -35,7 +35,7 @@ namespace AlgebraicGeometry
 
 universe u v
 
-/-! ### 1. Affine Reynolds Retraction and Module-Level Galois Invariants -/
+/-! ### 1. Affine Reynolds Retraction and Module-Level Galois Invariants (Internal Helpers) -/
 
 section AffineReynolds
 
@@ -188,7 +188,7 @@ private lemma tensorAction_bijective_invariants (K : Type u) [Field K] [CharZero
 
 end AffineReynolds
 
-/-! ### 2. Galois Action on Pullback Sections and Global Section Invariants -/
+/-! ### 2. Galois Action on Pullback Sections and Invariant Submodule -/
 
 section PullbackInvariants
 

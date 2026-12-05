@@ -168,6 +168,7 @@ theorem eq_basisCoeff_of_tensor_eq :
     (B : Fin r → Module.Basis (Fin q) F (X → F)) :
     basisCoeff B (0 : (Fin r → X) → F) = 0 :=
   (eq_basisCoeff_of_tensor_eq B 0 0 fun x ↦ by simp).symm
+
 /-- For the standard coordinate bases `Pi.basisFun F (Fin q)`, `Tensor.basisCoeff` recovers `T`. -/
 theorem basisCoeff_piBasisFun :
     ∀ {r q : ℕ} {F : Type*} [CommSemiring F] (T : (Fin r → Fin q) → F) (α : Fin r → Fin q),
@@ -184,17 +185,20 @@ noncomputable def basisSupport {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) :
     Finset (Fin r → Fin q) :=
   @Finset.filter (Fin r → Fin q) (fun α ↦ basisCoeff B T α ≠ 0) (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `Tensor.basisSupport`. -/
 theorem basisSupport_def {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) :
     basisSupport B T =
       @Finset.filter (Fin r → Fin q) (fun α ↦ basisCoeff B T α ≠ 0) (Classical.decPred _)
         Finset.univ := by rfl
+
 /-- Membership characterization for `Tensor.basisSupport`. -/
 @[simp, grind =] theorem mem_basisSupport {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) (α : Fin r → Fin q) :
     α ∈ basisSupport B T ↔ basisCoeff B T α ≠ 0 := by
   rw [basisSupport_def, @Finset.mem_filter _ _ (Classical.decPred _) _]; simp
+
 /-- Expansion of `T` restricted to `Tensor.basisSupport B T`. -/
 theorem tensor_eq_sum_basisSupport {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) (x : Fin r → X) :
@@ -203,10 +207,12 @@ theorem tensor_eq_sum_basisSupport {r q : ℕ} {X F : Type*} [CommSemiring F]
   rw [tensor_eq_sum_basisCoeff B T x, basisSupport_def, Finset.filter_congr_decidable]
   exact (Finset.sum_filter_of_ne (p := fun α ↦ basisCoeff B T α ≠ 0)
     fun α _ hnz h0 ↦ hnz (by rw [h0, zero_mul])).symm
+
 /-- The product-basis support of the zero tensor is empty. -/
 @[simp] theorem basisSupport_zero {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) :
     basisSupport B (0 : (Fin r → X) → F) = ∅ := by ext α; simp
+
 /-- A tensor is nonzero if and only if its product-basis support is nonempty. -/
 theorem basisSupport_nonempty_iff {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) :
@@ -215,6 +221,7 @@ theorem basisSupport_nonempty_iff {r q : ℕ} {X F : Type*} [CommSemiring F]
   by_contra hempty; rw [Finset.not_nonempty_iff_eq_empty] at hempty
   exact hT (funext fun x ↦ by
     rw [tensor_eq_sum_basisSupport B T x, hempty, Finset.sum_empty, Pi.zero_apply])
+
 /-- The product-basis support of `T` is empty if and only if `T = 0`. -/
 @[simp] theorem basisSupport_eq_empty_iff {r q : ℕ} {X F : Type*} [CommSemiring F]
     (B : Fin r → Module.Basis (Fin q) F (X → F)) (T : (Fin r → X) → F) :
@@ -228,17 +235,21 @@ end ProductBasis
 /-- The `i`-th coordinate marginal of `μ : (Fin r → Fin q) → ℝ`. -/
 def marginal {r q : ℕ} (μ : (Fin r → Fin q) → ℝ) (i : Fin r) (a : Fin q) : ℝ :=
   ∑ α ∈ Finset.univ.filter (fun α : Fin r → Fin q ↦ α i = a), μ α
+
 /-- Definitional unfolding of `Tensor.marginal`. -/
 theorem marginal_def {r q : ℕ} (μ : (Fin r → Fin q) → ℝ) (i : Fin r) :
     marginal μ i = fun a ↦ ∑ α ∈ Finset.univ.filter (fun α : Fin r → Fin q ↦ α i = a), μ α := by
   rfl
+
 /-- Pointwise evaluation of `Tensor.marginal`. -/
 @[simp, grind =] theorem marginal_apply {r q : ℕ} (μ : (Fin r → Fin q) → ℝ) (i : Fin r)
     (a : Fin q) :
     marginal μ i a = ∑ α ∈ Finset.univ.filter (fun α : Fin r → Fin q ↦ α i = a), μ α := by rfl
+
 /-- Nonnegativity of `Tensor.marginal` when `μ` is pointwise nonnegative. -/
 theorem marginal_nonneg {r q : ℕ} {μ : (Fin r → Fin q) → ℝ} (hμ : ∀ α, 0 ≤ μ α)
     (i : Fin r) (a : Fin q) : 0 ≤ marginal μ i a := Finset.sum_nonneg fun α _ ↦ hμ α
+
 /-- Total mass preservation for `Tensor.marginal`. -/
 theorem sum_marginal {r q : ℕ} (μ : (Fin r → Fin q) → ℝ) (i : Fin r) :
     ∑ a : Fin q, marginal μ i a = ∑ α : Fin r → Fin q, μ α := by
@@ -249,22 +260,28 @@ theorem sum_marginal {r q : ℕ} (μ : (Fin r → Fin q) → ℝ) (i : Fin r) :
 to `Fin r → Fin q`. -/
 def extendSupp {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ) (α : Fin r → Fin q) : ℝ :=
   if h : α ∈ Γ then μ ⟨α, h⟩ else 0
+
 /-- Definitional unfolding of `Tensor.extendSupp`. -/
 theorem extendSupp_def {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ) :
     extendSupp Γ μ = fun α ↦ if h : α ∈ Γ then μ ⟨α, h⟩ else 0 := by rfl
+
 /-- Pointwise unfolding of `Tensor.extendSupp`. -/
 theorem extendSupp_apply {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ) (α : Fin r → Fin q) :
     extendSupp Γ μ α = if h : α ∈ Γ then μ ⟨α, h⟩ else 0 := by rfl
+
 /-- Evaluation of `Tensor.extendSupp` on elements of `Γ`. -/
 @[simp, grind =] theorem extendSupp_of_mem {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ)
     {α : Fin r → Fin q} (hα : α ∈ Γ) : extendSupp Γ μ α = μ ⟨α, hα⟩ := by simp [extendSupp_def, hα]
+
 /-- Evaluation of `Tensor.extendSupp` outside `Γ`. -/
 @[simp, grind =] theorem extendSupp_of_notMem {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ)
     {α : Fin r → Fin q} (hα : α ∉ Γ) : extendSupp Γ μ α = 0 := by simp [extendSupp_def, hα]
+
 /-- Nonnegativity of `Tensor.extendSupp` when `μ` is pointwise nonnegative. -/
 theorem extendSupp_nonneg {r q : ℕ} {Γ : Finset (Fin r → Fin q)} {μ : Γ → ℝ}
     (hμ : ∀ x, 0 ≤ μ x) (α : Fin r → Fin q) : 0 ≤ extendSupp Γ μ α := by
   by_cases hα : α ∈ Γ <;> simp [hα, hμ]
+
 /-- Total sum preservation under `Tensor.extendSupp`. -/
 theorem sum_extendSupp {r q : ℕ} (Γ : Finset (Fin r → Fin q)) (μ : Γ → ℝ) :
     ∑ α : Fin r → Fin q, extendSupp Γ μ α = ∑ x : Γ, μ x := by
@@ -299,6 +316,7 @@ theorem IsProbDist.marginal {r q : ℕ} {μ : (Fin r → Fin q) → ℝ}
     (hμ : IsProbDist μ) (i : Fin r) : IsProbDist (Tensor.marginal μ i) :=
   isProbDist_iff.mpr ⟨Tensor.marginal_nonneg hμ.nonneg i,
     (Tensor.sum_marginal μ i).trans hμ.sum_eq_one⟩
+
 /-- Extending a probability distribution on `Γ` by zero outside `Γ` produces a probability
 distribution on `Fin r → Fin q`. -/
 theorem IsProbDist.extendSupp {r q : ℕ} {Γ : Finset (Fin r → Fin q)}
@@ -365,10 +383,12 @@ theorem supportEntropy_eq_zero_of_empty {r q : ℕ} {Γ : Finset (Fin r → Fin 
       intro μ hμ _; obtain ⟨x⟩ := hμ.nonempty; exact hΓ ⟨x.1, x.2⟩
     rw [hempty, Real.sSup_empty]
   · rfl
+
 /-- The support entropy of the empty set is `0`. -/
 @[simp] theorem supportEntropy_empty {r q : ℕ} :
     supportEntropy (∅ : Finset (Fin r → Fin q)) = 0 :=
   supportEntropy_eq_zero_of_empty Finset.not_nonempty_empty
+
 /-- Every probability distribution `μ` on `Γ` gives a lower bound on `supportEntropy Γ`. -/
 theorem le_supportEntropy_of_isProbDist {r q : ℕ} {Γ : Finset (Fin r → Fin q)} (hr : 1 ≤ r)
     {μ : Γ → ℝ} (hμ : IsProbDist μ) :
@@ -435,6 +455,7 @@ theorem supportEntropy_nonneg {r q : ℕ} (Γ : Finset (Fin r → Fin q)) :
         finiteShannonEntropy_nonneg (hμ.extendSupp.marginal i)
     · rw [supportEntropy_eq_zero_of_empty hΓ]
   · rw [supportEntropy_def]; split_ifs; exact le_rfl
+
 /-- Support entropy is bounded above by `Real.log q`. -/
 theorem supportEntropy_le_log_card {r q : ℕ} (Γ : Finset (Fin r → Fin q)) :
     supportEntropy Γ ≤ Real.log q := by
@@ -456,6 +477,7 @@ theorem supportEntropy_le_log_card {r q : ℕ} (Γ : Finset (Fin r → Fin q)) :
         _ = Real.log q := by simp
     · rw [supportEntropy_eq_zero_of_empty hΓ]; exact hlog_nn
   · rw [supportEntropy_def]; split_ifs; exact hlog_nn
+
 /-- The support entropy of any singleton `{α}` vanishes. -/
 @[simp] theorem supportEntropy_singleton {r q : ℕ} (α : Fin r → Fin q) :
     supportEntropy ({α} : Finset (Fin r → Fin q)) = 0 := by

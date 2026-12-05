@@ -3,17 +3,14 @@ module
 public import PaperLib.Analysis.CoronaCauchyBeltrami.DiscretePotential
 
 /-!
-# Global Discrete Harmonic Conjugate and Uniform Collar Oscillation Bound
+# Global Discrete Harmonic Conjugate
 
 Given the fine-grid Poisson/Neumann potentials `(U, F)` from `DiscretePotential`, this module:
 1. Constructs the explicit global discrete harmonic conjugate `v = discConj Jx Jy` on `diskGrid k`
    using coordinate-rectangle convexity of `diskGrid k`, with exact discrete Cauchy-Riemann
    equations `v(i, j) - v(i, j - 1) = Jx(i, j)` and `v(i, j) - v(i - 1, j) = -Jy(i, j)`.
-2. Proves `v - L.im` is `O(η)`-constant (`c j`) on each component `T j` of `Ω`.
-3. Proves the uniform `δ`-only collar oscillation bound
-   `|v p - (d.L (dyadicCenter k p)).im - c j| ≤ conjCollarBound δ + C_err * dyadicSide k`
-   on every collar square `w ∈ d.cc.A2 j` using the edge bridges (`d.cc.hbridge`) and the
-   interior/half-box Neumann gradient estimates from `DiscreteHarmonic`.
+2. Proves `v - L.im` is `O(η)`-constant (`c j`) on each component `T j` of `Ω`
+   (`exists_component_constants`).
 -/
 
 noncomputable section

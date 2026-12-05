@@ -72,9 +72,11 @@ namespace PseudoEuclidean
 section CausalMetric
 /-- A weight vector `ε : Fin m → ℝ` is a causal sign vector if `ε i ^ 2 = 1` for every `i`. -/
 def IsCausalSignVec {m : ℕ} (ε : Fin m → ℝ) : Prop := ∀ i : Fin m, ε i ^ 2 = 1
+
 /-- Definitional unfolding of `PseudoEuclidean.IsCausalSignVec`. -/
 theorem isCausalSignVec_def {m : ℕ} (ε : Fin m → ℝ) :
     IsCausalSignVec ε = (∀ i : Fin m, ε i ^ 2 = 1) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsCausalSignVec`. -/
 @[simp, grind =] theorem isCausalSignVec_iff {m : ℕ} {ε : Fin m → ℝ} :
     IsCausalSignVec ε ↔ ∀ i : Fin m, ε i ^ 2 = 1 := Iff.rfl
@@ -83,21 +85,26 @@ theorem isCausalSignVec_def {m : ℕ} (ε : Fin m → ℝ) :
 theorem isCausalSignVec_iff_eq_one_or_neg_one {m : ℕ} {ε : Fin m → ℝ} :
     IsCausalSignVec ε ↔ ∀ i : Fin m, ε i = 1 ∨ ε i = -1 := by
   simp only [isCausalSignVec_iff, sq_eq_one_iff]
+
 /-- Each coordinate of a causal sign vector squares to `1`. -/
 theorem IsCausalSignVec.sq_eq_one {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε) (i : Fin m) :
     ε i ^ 2 = 1 := hε i
+
 /-- Each coordinate of a causal sign vector satisfies `ε i * ε i = 1`. -/
 theorem IsCausalSignVec.mul_self {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε) (i : Fin m) :
     ε i * ε i = 1 := by simpa [sq] using hε i
+
 /-- Every coordinate of a causal sign vector is nonzero. -/
 theorem IsCausalSignVec.ne_zero {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε) (i : Fin m) :
     ε i ≠ 0 := fun h0 ↦ by have h1 := hε i; rw [h0] at h1; norm_num at h1
+
 /-- The constant all-ones vector on `Fin m` is a causal sign vector. -/
 theorem isCausalSignVec_ones (m : ℕ) : IsCausalSignVec (fun _ : Fin m ↦ (1 : ℝ)) :=
   fun _ ↦ by norm_num
 
 /-- Standard pseudo-Euclidean causal sign vector on `Fin m` of index `s`. -/
 def pseudoEuclideanSign (m s : ℕ) (i : Fin m) : ℝ := if (i : ℕ) < m - s then 1 else -1
+
 /-- Evaluation formula for `PseudoEuclidean.pseudoEuclideanSign`. -/
 @[simp, grind =] theorem pseudoEuclideanSign_apply (m s : ℕ) (i : Fin m) :
     pseudoEuclideanSign m s i = if (i : ℕ) < m - s then 1 else -1 := rfl
@@ -109,14 +116,19 @@ theorem isCausalSignVec_pseudoEuclideanSign (m s : ℕ) :
 
 /-- Causal sign vector `![1, 1, -1, -1]` of neutral four-space `E_2^4`. -/
 def e42Sign : Fin 4 → ℝ := ![1, 1, -1, -1]
+
 /-- Definitional unfolding of `PseudoEuclidean.e42Sign`. -/
 theorem e42Sign_def : e42Sign = ![1, 1, -1, -1] := rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.e42Sign` equals `1`. -/
 @[simp, grind =] theorem e42Sign_zero : e42Sign 0 = 1 := rfl
+
 /-- Coordinate `1` of `PseudoEuclidean.e42Sign` equals `1`. -/
 @[simp, grind =] theorem e42Sign_one : e42Sign 1 = 1 := rfl
+
 /-- Coordinate `2` of `PseudoEuclidean.e42Sign` equals `-1`. -/
 @[simp, grind =] theorem e42Sign_two : e42Sign 2 = -1 := rfl
+
 /-- Coordinate `3` of `PseudoEuclidean.e42Sign` equals `-1`. -/
 @[simp, grind =] theorem e42Sign_three : e42Sign 3 = -1 := rfl
 
@@ -131,9 +143,11 @@ theorem isCausalSignVec_e42Sign : IsCausalSignVec e42Sign :=
 /-- Diagonal `ℝ`-bilinear form `Matrix.toBilin' (Matrix.diagonal ε)` on `Fin m → ℝ`. -/
 def signedBilinForm {m : ℕ} (ε : Fin m → ℝ) : LinearMap.BilinForm ℝ (Fin m → ℝ) :=
   Matrix.toBilin' (Matrix.diagonal ε)
+
 /-- Definitional unfolding of `PseudoEuclidean.signedBilinForm`. -/
 theorem signedBilinForm_def {m : ℕ} (ε : Fin m → ℝ) :
     signedBilinForm ε = Matrix.toBilin' (Matrix.diagonal ε) := rfl
+
 /-- Coordinate sum formula for `PseudoEuclidean.signedBilinForm`. -/
 @[simp, grind =] theorem signedBilinForm_apply {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) :
     signedBilinForm ε u v = ∑ i : Fin m, ε i * u i * v i := by
@@ -147,9 +161,11 @@ theorem signedBilinForm_def {m : ℕ} (ε : Fin m → ℝ) :
 /-- Signed inner product `⟨u, v⟩_ε = ∑ i, ε i * u i * v i` on `Fin m → ℝ`. -/
 def signedInner {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) : ℝ :=
   signedBilinForm ε u v
+
 /-- Definitional unfolding of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_def {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) :
     signedInner ε u v = signedBilinForm ε u v := rfl
+
 /-- Coordinate sum formula for `PseudoEuclidean.signedInner`. -/
 @[simp, grind =] theorem signedInner_apply {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) :
     signedInner ε u v = ∑ i : Fin m, ε i * u i * v i :=
@@ -158,9 +174,11 @@ theorem signedInner_def {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) :
 /-- Standard pseudo-Euclidean inner product of index `s` on `Fin m → ℝ`. -/
 def pseudoEuclideanInner (m s : ℕ) (u v : Fin m → ℝ) : ℝ :=
   signedInner (pseudoEuclideanSign m s) u v
+
 /-- Definitional unfolding of `PseudoEuclidean.pseudoEuclideanInner`. -/
 theorem pseudoEuclideanInner_def (m s : ℕ) (u v : Fin m → ℝ) :
     pseudoEuclideanInner m s u v = signedInner (pseudoEuclideanSign m s) u v := rfl
+
 /-- Coordinate sum formula for `PseudoEuclidean.pseudoEuclideanInner`. -/
 @[simp, grind =] theorem pseudoEuclideanInner_apply (m s : ℕ) (u v : Fin m → ℝ) :
     pseudoEuclideanInner m s u v =
@@ -169,8 +187,10 @@ theorem pseudoEuclideanInner_def (m s : ℕ) (u v : Fin m → ℝ) :
 
 /-- Neutral pseudo-Euclidean inner product `u 0 * v 0 + u 1 * v 1 - u 2 * v 2 - u 3 * v 3`. -/
 def e42Inner (u v : Fin 4 → ℝ) : ℝ := signedInner e42Sign u v
+
 /-- Definitional unfolding of `PseudoEuclidean.e42Inner`. -/
 theorem e42Inner_def (u v : Fin 4 → ℝ) : e42Inner u v = signedInner e42Sign u v := rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e42Inner`. -/
 @[simp, grind =] theorem e42Inner_apply (u v : Fin 4 → ℝ) :
     e42Inner u v = u 0 * v 0 + u 1 * v 1 - u 2 * v 2 - u 3 * v 3 := by
@@ -184,53 +204,66 @@ theorem isSymm_signedBilinForm {m : ℕ} (ε : Fin m → ℝ) : (signedBilinForm
 /-- Symmetry `⟨u, v⟩_ε = ⟨v, u⟩_ε` of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_comm {m : ℕ} (ε : Fin m → ℝ) (u v : Fin m → ℝ) :
     signedInner ε u v = signedInner ε v u := (isSymm_signedBilinForm ε).eq u v
+
 /-- Left zero vanishing of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_zero_left {m : ℕ} (ε v : Fin m → ℝ) :
     signedInner ε 0 v = 0 := by simp
+
 /-- Right zero vanishing of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_zero_right {m : ℕ} (ε u : Fin m → ℝ) :
     signedInner ε u 0 = 0 := by simp
+
 /-- Left additivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_add_left {m : ℕ} (ε u₁ u₂ v : Fin m → ℝ) :
     signedInner ε (u₁ + u₂) v = signedInner ε u₁ v + signedInner ε u₂ v :=
   LinearMap.map_add₂ (signedBilinForm ε) u₁ u₂ v
+
 /-- Right additivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_add_right {m : ℕ} (ε u v₁ v₂ : Fin m → ℝ) :
     signedInner ε u (v₁ + v₂) = signedInner ε u v₁ + signedInner ε u v₂ :=
   map_add (signedBilinForm ε u) v₁ v₂
+
 /-- Left subtractivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_sub_left {m : ℕ} (ε u₁ u₂ v : Fin m → ℝ) :
     signedInner ε (u₁ - u₂) v = signedInner ε u₁ v - signedInner ε u₂ v :=
   LinearMap.map_sub₂ (signedBilinForm ε) u₁ u₂ v
+
 /-- Right subtractivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_sub_right {m : ℕ} (ε u v₁ v₂ : Fin m → ℝ) :
     signedInner ε u (v₁ - v₂) = signedInner ε u v₁ - signedInner ε u v₂ :=
   map_sub (signedBilinForm ε u) v₁ v₂
+
 /-- Left negation compatibility of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_neg_left {m : ℕ} (ε u v : Fin m → ℝ) :
     signedInner ε (-u) v = -signedInner ε u v := LinearMap.map_neg₂ (signedBilinForm ε) u v
+
 /-- Right negation compatibility of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_neg_right {m : ℕ} (ε u v : Fin m → ℝ) :
     signedInner ε u (-v) = -signedInner ε u v := map_neg (signedBilinForm ε u) v
+
 /-- Left scalar homogeneity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_smul_left {m : ℕ} (ε : Fin m → ℝ) (c : ℝ) (u v : Fin m → ℝ) :
     signedInner ε (c • u) v = c * signedInner ε u v := by
   rw [signedInner_def, signedInner_def, LinearMap.map_smul₂, smul_eq_mul]
+
 /-- Right scalar homogeneity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_smul_right {m : ℕ} (ε : Fin m → ℝ) (c : ℝ) (u v : Fin m → ℝ) :
     signedInner ε u (c • v) = c * signedInner ε u v := by
   rw [signedInner_def, signedInner_def, map_smul, smul_eq_mul]
+
 /-- Left finite-sum additivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_sum_left {m : ℕ} {ι : Type*} (ε : Fin m → ℝ) (s : Finset ι)
     (f : ι → Fin m → ℝ) (v : Fin m → ℝ) :
     signedInner ε (∑ a ∈ s, f a) v = ∑ a ∈ s, signedInner ε (f a) v := by
   rw [signedInner_comm, signedInner_def, map_sum]
   exact Finset.sum_congr rfl fun a _ ↦ signedInner_comm ε v (f a)
+
 /-- Right finite-sum additivity of `PseudoEuclidean.signedInner`. -/
 theorem signedInner_sum_right {m : ℕ} {ι : Type*} (ε u : Fin m → ℝ)
     (s : Finset ι) (f : ι → Fin m → ℝ) :
     signedInner ε u (∑ a ∈ s, f a) = ∑ a ∈ s, signedInner ε u (f a) :=
   map_sum (signedBilinForm ε u) f s
+
 /-- Pairing with a right standard basis vector `Pi.single i 1`. -/
 theorem signedInner_single_right {m : ℕ} (ε u : Fin m → ℝ) (i : Fin m) :
     signedInner ε u (Pi.single i 1) = ε i * u i := by
@@ -238,6 +271,7 @@ theorem signedInner_single_right {m : ℕ} (ε u : Fin m → ℝ) (i : Fin m) :
   · simp
   · intro j _ hji; simp [Pi.single_eq_of_ne hji]
   · intro hi; exact absurd (Finset.mem_univ i) hi
+
 /-- Pairing with a left standard basis vector `Pi.single i 1`. -/
 theorem signedInner_single_left {m : ℕ} (ε : Fin m → ℝ) (i : Fin m)
     (v : Fin m → ℝ) : signedInner ε (Pi.single i 1) v = ε i * v i := by
@@ -325,28 +359,34 @@ section AdaptedFrame
 `η` in `(ℝ^m, ⟨·, ·⟩_ε)` if `⟨e a, e b⟩_ε = η a * δ_{ab}` for all `a, b`. -/
 def IsPseudoOrthonormalFrame {m : ℕ} (ε η : Fin m → ℝ) (e : Fin m → Fin m → ℝ) : Prop :=
   IsCausalSignVec η ∧ ∀ a b : Fin m, signedInner ε (e a) (e b) = if a = b then η a else 0
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPseudoOrthonormalFrame`. -/
 theorem isPseudoOrthonormalFrame_def {m : ℕ} (ε η : Fin m → ℝ) (e : Fin m → Fin m → ℝ) :
     IsPseudoOrthonormalFrame ε η e =
       (IsCausalSignVec η ∧ ∀ a b : Fin m, signedInner ε (e a) (e b) = if a = b then η a else 0) :=
   rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPseudoOrthonormalFrame`. -/
 @[simp, grind =] theorem isPseudoOrthonormalFrame_iff {m : ℕ} {ε η : Fin m → ℝ}
     {e : Fin m → Fin m → ℝ} :
     IsPseudoOrthonormalFrame ε η e ↔
       IsCausalSignVec η ∧ ∀ a b : Fin m, signedInner ε (e a) (e b) = if a = b then η a else 0 :=
   Iff.rfl
+
 /-- The causal sign vector `η` of a pseudo-orthonormal frame is causal. -/
 theorem IsPseudoOrthonormalFrame.isCausalSignVec {m : ℕ} {ε η : Fin m → ℝ}
     {e : Fin m → Fin m → ℝ} (he : IsPseudoOrthonormalFrame ε η e) : IsCausalSignVec η := he.1
+
 /-- Pairwise signed inner product formula `⟨e a, e b⟩_ε = η a * δ_{ab}` of a frame. -/
 theorem IsPseudoOrthonormalFrame.signedInner_eq {m : ℕ} {ε η : Fin m → ℝ}
     {e : Fin m → Fin m → ℝ} (he : IsPseudoOrthonormalFrame ε η e) (a b : Fin m) :
     signedInner ε (e a) (e b) = if a = b then η a else 0 := he.2 a b
+
 /-- Self-pairing `⟨e a, e a⟩_ε = η a` of a pseudo-orthonormal frame vector. -/
 theorem IsPseudoOrthonormalFrame.signedInner_self {m : ℕ} {ε η : Fin m → ℝ}
     {e : Fin m → Fin m → ℝ} (he : IsPseudoOrthonormalFrame ε η e) (a : Fin m) :
     signedInner ε (e a) (e a) = η a := by simpa using he.2 a a
+
 /-- Orthogonality `⟨e a, e b⟩_ε = 0` of distinct pseudo-orthonormal frame vectors. -/
 theorem IsPseudoOrthonormalFrame.signedInner_of_ne {m : ℕ} {ε η : Fin m → ℝ}
     {e : Fin m → Fin m → ℝ} (he : IsPseudoOrthonormalFrame ε η e) {a b : Fin m} (hab : a ≠ b) :
@@ -372,9 +412,11 @@ theorem isPseudoOrthonormalFrame_stdBasis {m : ℕ} {ε : Fin m → ℝ} (hε : 
 def dualOneForm {m : ℕ} (ε η : Fin m → ℝ) (e : Fin m → Fin m → ℝ)
     (a : Fin m) : (Fin m → ℝ) →ₗ[ℝ] ℝ :=
   η a • (signedBilinForm ε).flip (e a)
+
 /-- Definitional unfolding of `PseudoEuclidean.dualOneForm`. -/
 theorem dualOneForm_def {m : ℕ} (ε η : Fin m → ℝ) (e : Fin m → Fin m → ℝ) (a : Fin m) :
     dualOneForm ε η e a = η a • (signedBilinForm ε).flip (e a) := rfl
+
 /-- Evaluation formula `dualOneForm ε η e a v = η a * signedInner ε v (e a)`. -/
 @[simp, grind =] theorem dualOneForm_apply {m : ℕ} (ε η : Fin m → ℝ) (e : Fin m → Fin m → ℝ)
     (a : Fin m) (v : Fin m → ℝ) :
@@ -426,16 +468,20 @@ theorem eq_sum_dualOneForm_smul {m : ℕ} {ε η : Fin m → ℝ} {e : Fin m →
 /-- Skew-symmetry condition `ω a b + ω b a = 0` for a Cartan connection matrix `ω`. -/
 def IsSkewConnectionMatrix {m : ℕ} (ω : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ∀ a b : Fin m, ω a b + ω b a = 0
+
 /-- Definitional unfolding of `PseudoEuclidean.IsSkewConnectionMatrix`. -/
 theorem isSkewConnectionMatrix_def {m : ℕ} (ω : Matrix (Fin m) (Fin m) ℝ) :
     IsSkewConnectionMatrix ω = (∀ a b : Fin m, ω a b + ω b a = 0) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsSkewConnectionMatrix`. -/
 @[simp, grind =] theorem isSkewConnectionMatrix_iff {m : ℕ} {ω : Matrix (Fin m) (Fin m) ℝ} :
     IsSkewConnectionMatrix ω ↔ ∀ a b : Fin m, ω a b + ω b a = 0 := Iff.rfl
+
 /-- Antisymmetry `ω b a = -ω a b` of a skew-symmetric Cartan connection matrix. -/
 theorem IsSkewConnectionMatrix.apply_swap {m : ℕ} {ω : Matrix (Fin m) (Fin m) ℝ}
     (hω : IsSkewConnectionMatrix ω) (a b : Fin m) : ω b a = -ω a b :=
   eq_neg_of_add_eq_zero_right (hω a b)
+
 /-- Diagonal entries `ω a a = 0` of a skew-symmetric Cartan connection matrix vanish. -/
 theorem IsSkewConnectionMatrix.diag_eq_zero {m : ℕ} {ω : Matrix (Fin m) (Fin m) ℝ}
     (hω : IsSkewConnectionMatrix ω) (a : Fin m) : ω a a = 0 := by linarith [hω a a]
@@ -444,10 +490,12 @@ theorem IsSkewConnectionMatrix.diag_eq_zero {m : ℕ} {ω : Matrix (Fin m) (Fin 
 def frameCovDerivVec {m : ℕ} (η : Fin m → ℝ) (e : Fin m → Fin m → ℝ)
     (ω : Matrix (Fin m) (Fin m) ℝ) (a : Fin m) : Fin m → ℝ :=
   ∑ b : Fin m, (η b * ω a b) • e b
+
 /-- Definitional unfolding of `PseudoEuclidean.frameCovDerivVec`. -/
 theorem frameCovDerivVec_def {m : ℕ} (η : Fin m → ℝ) (e : Fin m → Fin m → ℝ)
     (ω : Matrix (Fin m) (Fin m) ℝ) (a : Fin m) :
     frameCovDerivVec η e ω a = ∑ b : Fin m, (η b * ω a b) • e b := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.frameCovDerivVec`. -/
 @[simp, grind =] theorem frameCovDerivVec_apply {m : ℕ} (η : Fin m → ℝ) (e : Fin m → Fin m → ℝ)
     (ω : Matrix (Fin m) (Fin m) ℝ) (a i : Fin m) :
@@ -509,11 +557,13 @@ def tangentConnectionVec {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωTan : Matrix (Fin n) (Fin n) ℝ)
     (i : Fin n) : Fin (n + k) → ℝ :=
   ∑ j : Fin n, (η (Fin.castAdd k j) * ωTan i j) • e (Fin.castAdd k j)
+
 /-- Definitional unfolding of `PseudoEuclidean.tangentConnectionVec`. -/
 theorem tangentConnectionVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωTan : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
     tangentConnectionVec η e ωTan i =
       ∑ j : Fin n, (η (Fin.castAdd k j) * ωTan i j) • e (Fin.castAdd k j) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.tangentConnectionVec`. -/
 @[simp, grind =] theorem tangentConnectionVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωTan : Matrix (Fin n) (Fin n) ℝ)
@@ -527,11 +577,13 @@ theorem tangentConnectionVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
 def secondFFVec {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k) → Fin (n + k) → ℝ)
     (hCoeff : Fin n → Fin n → Fin k → ℝ) (i ℓ : Fin n) : Fin (n + k) → ℝ :=
   ∑ r : Fin k, (η (Fin.natAdd n r) * hCoeff i ℓ r) • e (Fin.natAdd n r)
+
 /-- Definitional unfolding of `PseudoEuclidean.secondFFVec`. -/
 theorem secondFFVec_def {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k) → Fin (n + k) → ℝ)
     (hCoeff : Fin n → Fin n → Fin k → ℝ) (i ℓ : Fin n) :
     secondFFVec η e hCoeff i ℓ =
       ∑ r : Fin k, (η (Fin.natAdd n r) * hCoeff i ℓ r) • e (Fin.natAdd n r) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.secondFFVec`. -/
 @[simp, grind =] theorem secondFFVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
@@ -545,12 +597,14 @@ def gaussFormulaVec {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k) → 
     (ωTan : Matrix (Fin n) (Fin n) ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
     (i ℓ : Fin n) : Fin (n + k) → ℝ :=
   tangentConnectionVec η e ωTan i + secondFFVec η e hCoeff i ℓ
+
 /-- Definitional unfolding of `PseudoEuclidean.gaussFormulaVec`. -/
 theorem gaussFormulaVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωTan : Matrix (Fin n) (Fin n) ℝ)
     (hCoeff : Fin n → Fin n → Fin k → ℝ) (i ℓ : Fin n) :
     gaussFormulaVec η e ωTan hCoeff i ℓ =
       tangentConnectionVec η e ωTan i + secondFFVec η e hCoeff i ℓ := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.gaussFormulaVec`. -/
 @[simp, grind =] theorem gaussFormulaVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωTan : Matrix (Fin n) (Fin n) ℝ)
@@ -563,12 +617,14 @@ theorem gaussFormulaVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
 def weingartenShapeVec {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k) → Fin (n + k) → ℝ)
     (hCoeff : Fin n → Fin n → Fin k → ℝ) (r : Fin k) (ℓ : Fin n) : Fin (n + k) → ℝ :=
   ∑ j : Fin n, (η (Fin.castAdd k j) * hCoeff j ℓ r) • e (Fin.castAdd k j)
+
 /-- Definitional unfolding of `PseudoEuclidean.weingartenShapeVec`. -/
 theorem weingartenShapeVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
     (r : Fin k) (ℓ : Fin n) :
     weingartenShapeVec η e hCoeff r ℓ =
       ∑ j : Fin n, (η (Fin.castAdd k j) * hCoeff j ℓ r) • e (Fin.castAdd k j) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.weingartenShapeVec`. -/
 @[simp, grind =] theorem weingartenShapeVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
@@ -582,11 +638,13 @@ theorem weingartenShapeVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
 def normalConnectionVec {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k) → Fin (n + k) → ℝ)
     (ωNorm : Matrix (Fin k) (Fin k) ℝ) (r : Fin k) : Fin (n + k) → ℝ :=
   ∑ t : Fin k, (η (Fin.natAdd n t) * ωNorm r t) • e (Fin.natAdd n t)
+
 /-- Definitional unfolding of `PseudoEuclidean.normalConnectionVec`. -/
 theorem normalConnectionVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωNorm : Matrix (Fin k) (Fin k) ℝ) (r : Fin k) :
     normalConnectionVec η e ωNorm r =
       ∑ t : Fin k, (η (Fin.natAdd n t) * ωNorm r t) • e (Fin.natAdd n t) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.normalConnectionVec`. -/
 @[simp, grind =] theorem normalConnectionVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωNorm : Matrix (Fin k) (Fin k) ℝ)
@@ -599,10 +657,12 @@ theorem normalConnectionVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
 def normalConnectionVecUnsigned {n k : ℕ} (e : Fin (n + k) → Fin (n + k) → ℝ)
     (ωNorm : Matrix (Fin k) (Fin k) ℝ) (r : Fin k) : Fin (n + k) → ℝ :=
   ∑ t : Fin k, ωNorm r t • e (Fin.natAdd n t)
+
 /-- Definitional unfolding of `PseudoEuclidean.normalConnectionVecUnsigned`. -/
 theorem normalConnectionVecUnsigned_def {n k : ℕ} (e : Fin (n + k) → Fin (n + k) → ℝ)
     (ωNorm : Matrix (Fin k) (Fin k) ℝ) (r : Fin k) :
     normalConnectionVecUnsigned e ωNorm r = ∑ t : Fin k, ωNorm r t • e (Fin.natAdd n t) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.normalConnectionVecUnsigned`. -/
 @[simp, grind =] theorem normalConnectionVecUnsigned_apply {n k : ℕ}
     (e : Fin (n + k) → Fin (n + k) → ℝ) (ωNorm : Matrix (Fin k) (Fin k) ℝ)
@@ -616,12 +676,14 @@ def weingartenFormulaVec {n k : ℕ} (η : Fin (n + k) → ℝ) (e : Fin (n + k)
     (hCoeff : Fin n → Fin n → Fin k → ℝ) (ωNorm : Matrix (Fin k) (Fin k) ℝ)
     (r : Fin k) (ℓ : Fin n) : Fin (n + k) → ℝ :=
   -weingartenShapeVec η e hCoeff r ℓ + normalConnectionVec η e ωNorm r
+
 /-- Definitional unfolding of `PseudoEuclidean.weingartenFormulaVec`. -/
 theorem weingartenFormulaVec_def {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
     (ωNorm : Matrix (Fin k) (Fin k) ℝ) (r : Fin k) (ℓ : Fin n) :
     weingartenFormulaVec η e hCoeff ωNorm r ℓ =
       -weingartenShapeVec η e hCoeff r ℓ + normalConnectionVec η e ωNorm r := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.weingartenFormulaVec`. -/
 @[simp, grind =] theorem weingartenFormulaVec_apply {n k : ℕ} (η : Fin (n + k) → ℝ)
     (e : Fin (n + k) → Fin (n + k) → ℝ) (hCoeff : Fin n → Fin n → Fin k → ℝ)
@@ -654,6 +716,7 @@ theorem frameCovDerivVec_natAdd_eq_weingartenFormulaVec {n k : ℕ} (η : Fin (n
     normalConnectionVec_def, ← Finset.sum_neg_distrib]
   exact congrArg (· + _) (Finset.sum_congr rfl fun j _ ↦ by
     rw [hω.apply_swap (Fin.castAdd k j) (Fin.natAdd n r), mul_neg, neg_smul])
+
 /-- Pairing `h(e_i, e_ℓ)` against a normal frame vector `e_r` recovers `hCoeff i ℓ r`. -/
 theorem signedInner_secondFFVec_normal {n k : ℕ} {ε η : Fin (n + k) → ℝ}
     {e : Fin (n + k) → Fin (n + k) → ℝ} (he : IsPseudoOrthonormalFrame ε η e)
@@ -693,9 +756,11 @@ theorem signedInner_weingartenShapeVec_eq_signedInner_secondFFVec {n k : ℕ}
 /-- Symmetry of a second fundamental form coefficient array `hCoeff i j r = hCoeff j i r`. -/
 def IsSymmetricSecondFF {n k : ℕ} (hCoeff : Fin n → Fin n → Fin k → ℝ) : Prop :=
   ∀ i j : Fin n, ∀ r : Fin k, hCoeff i j r = hCoeff j i r
+
 /-- Definitional unfolding of `PseudoEuclidean.IsSymmetricSecondFF`. -/
 theorem isSymmetricSecondFF_def {n k : ℕ} (hCoeff : Fin n → Fin n → Fin k → ℝ) :
     IsSymmetricSecondFF hCoeff = (∀ i j : Fin n, ∀ r : Fin k, hCoeff i j r = hCoeff j i r) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsSymmetricSecondFF`. -/
 @[simp, grind =] theorem isSymmetricSecondFF_iff {n k : ℕ} {hCoeff : Fin n → Fin n → Fin k → ℝ} :
     IsSymmetricSecondFF hCoeff ↔ ∀ i j : Fin n, ∀ r : Fin k, hCoeff i j r = hCoeff j i r := Iff.rfl
@@ -726,9 +791,11 @@ theorem signedInner_weingartenShapeVec_selfAdjoint {n k : ℕ} {ε η : Fin (n +
 /-- Total geodesicity of a second fundamental form coefficient array `hCoeff i j r = 0`. -/
 def IsTotallyGeodesicSecondFF {n k : ℕ} (hCoeff : Fin n → Fin n → Fin k → ℝ) : Prop :=
   ∀ i j : Fin n, ∀ r : Fin k, hCoeff i j r = 0
+
 /-- Definitional unfolding of `PseudoEuclidean.IsTotallyGeodesicSecondFF`. -/
 theorem isTotallyGeodesicSecondFF_def {n k : ℕ} (hCoeff : Fin n → Fin n → Fin k → ℝ) :
     IsTotallyGeodesicSecondFF hCoeff = (∀ i j : Fin n, ∀ r : Fin k, hCoeff i j r = 0) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsTotallyGeodesicSecondFF`. -/
 @[simp, grind =] theorem isTotallyGeodesicSecondFF_iff {n k : ℕ}
     {hCoeff : Fin n → Fin n → Fin k → ℝ} :
@@ -799,6 +866,7 @@ section CodazziGauss
 def covDerivSecondFF {V N : Type*} [AddCommGroup N] (nabla : V → V → V) (normConn : V → N → N)
     (h : V → V → N) (x y z : V) : N :=
   normConn x (h y z) - h (nabla x y) z - h y (nabla x z)
+
 /-- Evaluation formula for `PseudoEuclidean.covDerivSecondFF`. -/
 @[simp, grind =] theorem covDerivSecondFF_apply {V N : Type*} [AddCommGroup N] (nabla : V → V → V)
     (normConn : V → N → N) (h : V → V → N) (x y z : V) :
@@ -809,12 +877,14 @@ def covDerivSecondFF {V N : Type*} [AddCommGroup N] (nabla : V → V → V) (nor
 def SatisfiesCodazziEq {V N : Type*} [AddCommGroup N] (nabla : V → V → V) (normConn : V → N → N)
     (h : V → V → N) : Prop :=
   ∀ x y z : V, covDerivSecondFF nabla normConn h x y z = covDerivSecondFF nabla normConn h y x z
+
 /-- Definitional unfolding of `PseudoEuclidean.SatisfiesCodazziEq`. -/
 theorem satisfiesCodazziEq_def {V N : Type*} [AddCommGroup N] (nabla : V → V → V)
     (normConn : V → N → N) (h : V → V → N) :
     SatisfiesCodazziEq nabla normConn h =
       (∀ x y z : V, covDerivSecondFF nabla normConn h x y z =
         covDerivSecondFF nabla normConn h y x z) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.SatisfiesCodazziEq`. -/
 @[simp, grind =] theorem satisfiesCodazziEq_iff {V N : Type*} [AddCommGroup N]
     {nabla : V → V → V} {normConn : V → N → N} {h : V → V → N} :
@@ -825,6 +895,7 @@ theorem satisfiesCodazziEq_def {V N : Type*} [AddCommGroup N] (nabla : V → V �
 /-- Riemann curvature tensor `R(X, Y)Z = ∇_X ∇_Y Z - ∇_Y ∇_X Z - ∇_{[X, Y]} Z`. -/
 def curvatureTensor {V : Type*} [AddCommGroup V] (nabla lieBracket : V → V → V) (x y z : V) : V :=
   nabla x (nabla y z) - nabla y (nabla x z) - nabla (lieBracket x y) z
+
 /-- Evaluation formula for `PseudoEuclidean.curvatureTensor`. -/
 @[simp, grind =] theorem curvatureTensor_apply {V : Type*} [AddCommGroup V]
     (nabla lieBracket : V → V → V) (x y z : V) :
@@ -848,12 +919,14 @@ theorem curvatureTensor_self {V : Type*} [AddCommGroup V] {nabla lieBracket : V 
 def SatisfiesGaussEq {V N : Type*} (innerV : V → V → ℝ) (innerN : N → N → ℝ)
     (curv : V → V → V → V) (h : V → V → N) : Prop :=
   ∀ x y z w : V, innerV (curv x y z) w = innerN (h x w) (h y z) - innerN (h x z) (h y w)
+
 /-- Definitional unfolding of `PseudoEuclidean.SatisfiesGaussEq`. -/
 theorem satisfiesGaussEq_def {V N : Type*} (innerV : V → V → ℝ) (innerN : N → N → ℝ)
     (curv : V → V → V → V) (h : V → V → N) :
     SatisfiesGaussEq innerV innerN curv h =
       (∀ x y z w : V,
         innerV (curv x y z) w = innerN (h x w) (h y z) - innerN (h x z) (h y w)) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.SatisfiesGaussEq`. -/
 @[simp, grind =] theorem satisfiesGaussEq_iff {V N : Type*} {innerV : V → V → ℝ}
     {innerN : N → N → ℝ} {curv : V → V → V → V} {h : V → V → N} :
@@ -865,6 +938,7 @@ theorem satisfiesGaussEq_def {V N : Type*} (innerV : V → V → ℝ) (innerN : 
 def surfaceGaussianCurvature {V : Type*} (innerV : V → V → ℝ) (curv : V → V → V → V)
     (η₁ η₂ : ℝ) (e₁ e₂ : V) : ℝ :=
   η₁ * η₂ * innerV (curv e₁ e₂ e₂) e₁
+
 /-- Evaluation formula for `PseudoEuclidean.surfaceGaussianCurvature`. -/
 @[simp, grind =] theorem surfaceGaussianCurvature_apply {V : Type*} (innerV : V → V → ℝ)
     (curv : V → V → V → V) (η₁ η₂ : ℝ) (e₁ e₂ : V) :
@@ -951,6 +1025,7 @@ section LaplaceBeltrami
 def pseudoLaplacian {n : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     (η : Fin n → ℝ) (d2 dConn : Fin n → W) : W :=
   -∑ i : Fin n, η i • (d2 i - dConn i)
+
 /-- Evaluation formula for `PseudoEuclidean.pseudoLaplacian`. -/
 @[simp, grind =] theorem pseudoLaplacian_apply {n : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
     (η : Fin n → ℝ) (d2 dConn : Fin n → W) :
@@ -961,6 +1036,7 @@ def pseudoLaplacian {n : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 def surfacePseudoLaplacian {W : Type*} [AddCommGroup W] [Module ℝ W]
     (η₁ η₂ : ℝ) (d2₁ dConn₁ d2₂ dConn₂ : W) : W :=
   -(η₁ • (d2₁ - dConn₁) + η₂ • (d2₂ - dConn₂))
+
 /-- Evaluation formula for `PseudoEuclidean.surfacePseudoLaplacian`. -/
 @[simp, grind =] theorem surfacePseudoLaplacian_apply {W : Type*} [AddCommGroup W] [Module ℝ W]
     (η₁ η₂ : ℝ) (d2₁ dConn₁ d2₂ dConn₂ : W) :
@@ -970,6 +1046,7 @@ def surfacePseudoLaplacian {W : Type*} [AddCommGroup W] [Module ℝ W]
 /-- Unweighted sum `-∑ i : Fin n, (d2 i - dConn i)` omitting causal sign weights. -/
 def unweightedLaplacian {n : ℕ} {W : Type*} [AddCommGroup W] (d2 dConn : Fin n → W) : W :=
   -∑ i : Fin n, (d2 i - dConn i)
+
 /-- Evaluation formula for `PseudoEuclidean.unweightedLaplacian`. -/
 @[simp, grind =] theorem unweightedLaplacian_apply {n : ℕ} {W : Type*} [AddCommGroup W]
     (d2 dConn : Fin n → W) : unweightedLaplacian d2 dConn = -∑ i : Fin n, (d2 i - dConn i) := rfl

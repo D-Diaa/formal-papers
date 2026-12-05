@@ -603,9 +603,11 @@ theorem rvExpectedShortfall_congr_ae {P : Measure Ω} {β : ℝ} {X Y : Ω → �
 private lemma isProbabilityMeasure_map_of_integrable {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} (hX : Integrable X P) : IsProbabilityMeasure (P.map X) :=
   (Measure.isProbabilityMeasure_map_iff hX.aemeasurable).mpr ‹_›
+
 private lemma integrable_id_map_of_integrable {P : Measure Ω} {X : Ω → ℝ}
     (hX : Integrable X P) : Integrable id (P.map X) :=
   (integrable_map_measure aestronglyMeasurable_id hX.aemeasurable).mpr hX
+
 private lemma rockafellarUryasevObj_map_eq {P : Measure Ω} {X : Ω → ℝ}
     (hX : Integrable X P) (β t : ℝ) :
     rockafellarUryasevObj (P.map X) β t = t + (1 - β)⁻¹ * ∫ ω, max (X ω - t) 0 ∂P := by
@@ -724,6 +726,7 @@ theorem rvExpectedShortfall_add_le {P : Measure Ω} [IsProbabilityMeasure P]
 /-- **Expected Shortfall on `L¹(P)`** (`Lp ℝ 1 P`), well-defined on `P`-equivalence classes. -/
 noncomputable def l1ExpectedShortfall (P : Measure Ω) (β : ℝ) (f : Lp ℝ 1 P) : ℝ :=
   rvExpectedShortfall P β f
+
 /-- Definitional equality for `ProbabilityTheory.l1ExpectedShortfall`. -/
 lemma l1ExpectedShortfall_def (P : Measure Ω) (β : ℝ) :
     l1ExpectedShortfall P β = fun f : Lp ℝ 1 P ↦ rvExpectedShortfall P β f := by rfl
@@ -909,6 +912,7 @@ theorem entropicRisk_convex_le {P : Measure Ω} [IsProbabilityMeasure P] {γ : �
 /-- **Entropic risk on bounded continuous functions** (`Ω →ᵇ ℝ`). -/
 noncomputable def bcfEntropicRisk [TopologicalSpace Ω]
     (P : Measure Ω) (γ : ℝ) (f : Ω →ᵇ ℝ) : ℝ := entropicRisk P γ f
+
 /-- Definitional equality for `ProbabilityTheory.bcfEntropicRisk`. -/
 lemma bcfEntropicRisk_def [TopologicalSpace Ω] (P : Measure Ω) (γ : ℝ) :
     bcfEntropicRisk P γ = fun f : Ω →ᵇ ℝ ↦ entropicRisk P γ f := by rfl

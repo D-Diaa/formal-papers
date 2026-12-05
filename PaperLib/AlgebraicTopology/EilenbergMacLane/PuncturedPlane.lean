@@ -58,16 +58,22 @@ namespace TauCeti
 /-! ### 1. Elementary clamping, boxes, pasting, and contractibility helpers -/
 
 private def mkC (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
+
 @[simp] private lemma mkC_re (x y : ℝ) : (mkC x y).re = x := by simp [mkC]
+
 @[simp] private lemma mkC_im (x y : ℝ) : (mkC x y).im = y := by simp [mkC]
 
 private def clampReal (a b x : ℝ) : ℝ := max a (min b x)
+
 private lemma clampReal_mem {a b : ℝ} (hab : a ≤ b) (x : ℝ) :
     a ≤ clampReal a b x ∧ clampReal a b x ≤ b := ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+
 private lemma clampReal_of_mem {a b x : ℝ} (ha : a ≤ x) (hb : x ≤ b) : clampReal a b x = x := by
   unfold clampReal; rw [min_eq_right hb, max_eq_right ha]
+
 private lemma clampReal_of_le {a b x : ℝ} (hab : a ≤ b) (hx : x ≤ a) : clampReal a b x = a := by
   unfold clampReal; rw [min_eq_right (le_trans hx hab), max_eq_left hx]
+
 private lemma clampReal_of_ge {a b x : ℝ} (hab : a ≤ b) (hx : b ≤ x) : clampReal a b x = b := by
   unfold clampReal; rw [min_eq_left hx, max_eq_right hab]
 
@@ -81,8 +87,10 @@ private lemma eq_of_convex_clampReal_eq {a b c x : ℝ} (ha : a < c) (hb : c < b
     · push Not at hxa hxb; rw [clampReal_of_mem hxa.le hxb.le] at heq; linarith
 
 private def radial (c : ℂ) (r : ℝ) (z : ℂ) : ℂ := c + ((1 / r : ℝ) : ℂ) * (z - c)
+
 private lemma radial_re (c : ℂ) (r : ℝ) (z : ℂ) : (radial c r z).re = c.re + (z.re - c.re) / r := by
   simp only [radial, add_re, mul_re, sub_re, ofReal_re, ofReal_im, zero_mul, sub_zero]; ring
+
 private lemma radial_im (c : ℂ) (r : ℝ) (z : ℂ) : (radial c r z).im = c.im + (z.im - c.im) / r := by
   simp only [radial, add_im, mul_im, sub_im, ofReal_re, ofReal_im, zero_mul, add_zero]; ring
 
@@ -120,14 +128,21 @@ private lemma contractibleSpace_compl_empty : ContractibleSpace ↥((∅ : Set �
 /-! ### 2. Standard punctures, ambient rectangle, squares, gaps, and arch graph -/
 
 private def stdPuncture (k : ℕ) : ℂ := mkC (3 * (k : ℝ)) 1
+
 private def stdPunctures (n : ℕ) : Set ℂ := range (fun k : Fin (n + 1) ↦ stdPuncture k.val)
+
 private def rect (n : ℕ) : Set ℂ := box (-1) (3 * (n : ℝ) + 1) 0 2
+
 private def square (k : ℕ) : Set ℂ := box (3 * (k : ℝ) - 1) (3 * (k : ℝ) + 1) 0 2
+
 private def gap (k : ℕ) : Set ℂ := box (3 * (k : ℝ) + 1) (3 * (k : ℝ) + 2) 0 2
+
 private def baseSeg (n : ℕ) : Set ℂ := {z | -1 ≤ z.re ∧ z.re ≤ 3 * (n : ℝ) + 1 ∧ z.im = 0}
+
 private def arch (k : ℕ) : Set ℂ :=
   {z | ((z.re = 3 * (k : ℝ) - 1 ∨ z.re = 3 * (k : ℝ) + 1) ∧ 0 ≤ z.im ∧ z.im ≤ 2) ∨
     (3 * (k : ℝ) - 1 ≤ z.re ∧ z.re ≤ 3 * (k : ℝ) + 1 ∧ z.im = 2)}
+
 private def archGraph (n : ℕ) : Set ℂ := baseSeg n ∪ ⋃ k : Fin (n + 1), arch k.val
 
 private lemma stdPuncture_injective : Function.Injective stdPuncture := fun j k h ↦ by
@@ -303,6 +318,7 @@ private def homotopyEquivRectDiff (n : ℕ) :
 /-! ### 4. Step B: Retraction of the punctured rectangle onto the arch graph -/
 
 private def sqNorm (k : ℕ) (z : ℂ) : ℝ := max |z.re - 3 * (k : ℝ)| |z.im - 1|
+
 private def sqRetract (k : ℕ) (z : ℂ) : ℂ := radial (stdPuncture k) (sqNorm k z) z
 
 private lemma sqNorm_pos_of_ne {k : ℕ} {z : ℂ} (hne : z ≠ stdPuncture k) : 0 < sqNorm k z := by
@@ -363,7 +379,9 @@ private lemma sqRetract_mem_archGraph {n : ℕ} {k : Fin (n + 1)} {z : ℂ}
 
 private def gapNorm (k : ℕ) (z : ℂ) : ℝ :=
   max (2 * |z.re - (3 * (k : ℝ) + 3 / 2)|) ((3 - z.im) / 3)
+
 private def gapApex (k : ℕ) : ℂ := mkC (3 * (k : ℝ) + 3 / 2) 3
+
 private def gapRetract (k : ℕ) (z : ℂ) : ℂ := radial (gapApex k) (gapNorm k z) z
 
 private lemma gapNorm_pos {k : ℕ} {z : ℂ} (hz : z ∈ gap k) : 0 < gapNorm k z :=

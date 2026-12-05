@@ -53,26 +53,31 @@ instance instInhabited : Inhabited (UnimodalFormula P) := ⟨.bot⟩
 
 /-- Propositional negation $\neg \varphi \coloneqq \varphi \to \bot$. -/
 def neg (φ : UnimodalFormula P) : UnimodalFormula P := φ.imp bot
+
 /-- Definitional unfolding of `UnimodalFormula.neg`. -/
 lemma neg_def (φ : UnimodalFormula P) : φ.neg = φ.imp bot := rfl
 
 /-- Propositional verum $\top \coloneqq \neg \bot$. -/
 def top : UnimodalFormula P := (bot : UnimodalFormula P).neg
+
 /-- Definitional unfolding of `UnimodalFormula.top`. -/
 lemma top_def : (top : UnimodalFormula P) = (bot : UnimodalFormula P).neg := rfl
 
 /-- Propositional disjunction $\varphi \lor \psi \coloneqq (\neg \varphi) \to \psi$. -/
 def or (φ ψ : UnimodalFormula P) : UnimodalFormula P := φ.neg.imp ψ
+
 /-- Definitional unfolding of `UnimodalFormula.or`. -/
 lemma or_def (φ ψ : UnimodalFormula P) : φ.or ψ = φ.neg.imp ψ := rfl
 
 /-- Propositional conjunction $\varphi \land \psi \coloneqq \neg(\varphi \to \neg \psi)$. -/
 def and (φ ψ : UnimodalFormula P) : UnimodalFormula P := (φ.imp ψ.neg).neg
+
 /-- Definitional unfolding of `UnimodalFormula.and`. -/
 lemma and_def (φ ψ : UnimodalFormula P) : φ.and ψ = (φ.imp ψ.neg).neg := rfl
 
 /-- Dual possibility connective $\Diamond \varphi \coloneqq \neg \Box \neg \varphi$. -/
 def diamond (φ : UnimodalFormula P) : UnimodalFormula P := (box φ.neg).neg
+
 /-- Definitional unfolding of `UnimodalFormula.diamond`. -/
 lemma diamond_def (φ : UnimodalFormula P) : φ.diamond = (box φ.neg).neg := rfl
 
@@ -86,8 +91,10 @@ def boxIter : ℕ → UnimodalFormula P → UnimodalFormula P
 lemma boxIter_def (n : ℕ) (φ : UnimodalFormula P) :
     boxIter n φ = (box : UnimodalFormula P → UnimodalFormula P)^[n] φ := by
   induction n <;> simp [boxIter, Function.iterate_succ_apply', *]
+
 /-- Zero-fold iterated necessity is the identity. -/
 @[simp, grind =] lemma boxIter_zero (φ : UnimodalFormula P) : boxIter 0 φ = φ := rfl
+
 /-- Successor step of iterated necessity. -/
 @[simp, grind =] lemma boxIter_succ (n : ℕ) (φ : UnimodalFormula P) :
     boxIter (n + 1) φ = box (boxIter n φ) := rfl
@@ -102,8 +109,10 @@ def diamondIter : ℕ → UnimodalFormula P → UnimodalFormula P
 lemma diamondIter_def (n : ℕ) (φ : UnimodalFormula P) :
     diamondIter n φ = (diamond : UnimodalFormula P → UnimodalFormula P)^[n] φ := by
   induction n <;> simp [diamondIter, Function.iterate_succ_apply', *]
+
 /-- Zero-fold iterated possibility is the identity. -/
 @[simp, grind =] lemma diamondIter_zero (φ : UnimodalFormula P) : diamondIter 0 φ = φ := rfl
+
 /-- Successor step of iterated possibility. -/
 @[simp, grind =] lemma diamondIter_succ (n : ℕ) (φ : UnimodalFormula P) :
     diamondIter (n + 1) φ = diamond (diamondIter n φ) := rfl
@@ -127,39 +136,50 @@ lemma evalModalAlgebra_def (v : P → α) (φ : UnimodalFormula P) :
     evalModalAlgebra v φ = UnimodalFormula.casesOn φ v ⊥
       (fun ψ χ ↦ (evalModalAlgebra v ψ)ᶜ ⊔ evalModalAlgebra v χ)
       (fun ψ ↦ ModalAlgebra.box (evalModalAlgebra v ψ)) := by cases φ <;> rfl
+
 /-- Algebraic evaluation of a propositional variable. -/
 @[simp, grind =] lemma evalModalAlgebra_var (v : P → α) (p : P) :
     evalModalAlgebra v (var p) = v p := rfl
+
 /-- Algebraic evaluation of falsum `bot`. -/
 @[simp, grind =] lemma evalModalAlgebra_bot (v : P → α) : evalModalAlgebra v bot = ⊥ := rfl
+
 /-- Algebraic evaluation of material implication `imp`. -/
 @[simp, grind =] lemma evalModalAlgebra_imp (v : P → α) (φ ψ : UnimodalFormula P) :
     evalModalAlgebra v (imp φ ψ) = (evalModalAlgebra v φ)ᶜ ⊔ evalModalAlgebra v ψ := rfl
+
 /-- Algebraic evaluation of necessity `box`. -/
 @[simp, grind =] lemma evalModalAlgebra_box (v : P → α) (φ : UnimodalFormula P) :
     evalModalAlgebra v (box φ) = ModalAlgebra.box (evalModalAlgebra v φ) := rfl
+
 /-- Algebraic evaluation of derived negation `neg`. -/
 @[simp, grind =] lemma evalModalAlgebra_neg (v : P → α) (φ : UnimodalFormula P) :
     evalModalAlgebra v φ.neg = (evalModalAlgebra v φ)ᶜ := by simp [neg_def]
+
 /-- Algebraic evaluation of derived verum `top`. -/
 @[simp, grind =] lemma evalModalAlgebra_top (v : P → α) : evalModalAlgebra v top = ⊤ := by
   simp [top_def]
+
 /-- Algebraic evaluation of derived disjunction `or`. -/
 @[simp, grind =] lemma evalModalAlgebra_or (v : P → α) (φ ψ : UnimodalFormula P) :
     evalModalAlgebra v (φ.or ψ) = evalModalAlgebra v φ ⊔ evalModalAlgebra v ψ := by simp [or_def]
+
 /-- Algebraic evaluation of derived conjunction `and`. -/
 @[simp, grind =] lemma evalModalAlgebra_and (v : P → α) (φ ψ : UnimodalFormula P) :
     evalModalAlgebra v (φ.and ψ) = evalModalAlgebra v φ ⊓ evalModalAlgebra v ψ := by
   simp [and_def, compl_sup]
+
 /-- Algebraic evaluation of derived possibility `diamond`. -/
 @[simp, grind =] lemma evalModalAlgebra_diamond (v : P → α) (φ : UnimodalFormula P) :
     evalModalAlgebra v φ.diamond = ModalAlgebra.diamond (evalModalAlgebra v φ) := by
   rw [diamond_def, evalModalAlgebra_neg, evalModalAlgebra_box, evalModalAlgebra_neg,
     ModalAlgebra.diamond_def]
+
 /-- Algebraic evaluation of iterated necessity `boxIter`. -/
 @[simp, grind =] lemma evalModalAlgebra_boxIter (v : P → α) (n : ℕ) (φ : UnimodalFormula P) :
     evalModalAlgebra v (boxIter n φ) = (ModalAlgebra.box : α → α)^[n] (evalModalAlgebra v φ) := by
   induction n <;> simp [Function.iterate_succ_apply', *]
+
 /-- Algebraic evaluation of iterated possibility `diamondIter`. -/
 @[simp, grind =] lemma evalModalAlgebra_diamondIter (v : P → α) (n : ℕ) (φ : UnimodalFormula P) :
     evalModalAlgebra v (diamondIter n φ) =
@@ -195,35 +215,44 @@ lemma satisfies_def (R : W → W → Prop) (V : P → Set W) (w : W) (φ : Unimo
     satisfies R V w φ = UnimodalFormula.casesOn φ (fun p ↦ w ∈ V p) False
       (fun ψ χ ↦ satisfies R V w ψ → satisfies R V w χ)
       (fun ψ ↦ ∀ u, R w u → satisfies R V u ψ) := by cases φ <;> rfl
+
 /-- Kripke satisfaction of a propositional variable. -/
 @[simp, grind =] lemma satisfies_var (R : W → W → Prop) (V : P → Set W) (w : W) (p : P) :
     satisfies R V w (var p) ↔ w ∈ V p := Iff.rfl
+
 /-- Falsum `bot` is never satisfied in any Kripke model. -/
 @[simp] lemma satisfies_bot (R : W → W → Prop) (V : P → Set W) (w : W) :
     ¬ satisfies R V w bot := id
+
 /-- Kripke satisfaction of material implication `imp`. -/
 @[simp, grind =] lemma satisfies_imp (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : UnimodalFormula P) :
     satisfies R V w (imp φ ψ) ↔ (satisfies R V w φ → satisfies R V w ψ) := Iff.rfl
+
 /-- Kripke satisfaction of necessity `box`. -/
 @[simp, grind =] lemma satisfies_box (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : UnimodalFormula P) : satisfies R V w (box φ) ↔ ∀ u, R w u → satisfies R V u φ := Iff.rfl
+
 /-- Kripke satisfaction of derived negation `neg`. -/
 @[simp, grind =] lemma satisfies_neg (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : UnimodalFormula P) : satisfies R V w φ.neg ↔ ¬ satisfies R V w φ := Iff.rfl
+
 /-- Verum `top` is satisfied at every world in every Kripke model. -/
 @[simp] lemma satisfies_top (R : W → W → Prop) (V : P → Set W) (w : W) :
     satisfies R V w top := id
+
 /-- Kripke satisfaction of derived disjunction `or`. -/
 @[simp, grind =] lemma satisfies_or (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : UnimodalFormula P) :
     satisfies R V w (φ.or ψ) ↔ satisfies R V w φ ∨ satisfies R V w ψ := by
   classical simp only [or_def, satisfies_imp, satisfies_neg]; tauto
+
 /-- Kripke satisfaction of derived conjunction `and`. -/
 @[simp, grind =] lemma satisfies_and (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : UnimodalFormula P) :
     satisfies R V w (φ.and ψ) ↔ satisfies R V w φ ∧ satisfies R V w ψ := by
   classical simp only [and_def, satisfies_neg, satisfies_imp]; tauto
+
 /-- Kripke satisfaction of derived possibility `diamond`. -/
 @[simp, grind =] lemma satisfies_diamond (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : UnimodalFormula P) : satisfies R V w φ.diamond ↔ ∃ u, R w u ∧ satisfies R V u φ := by
@@ -232,38 +261,49 @@ lemma satisfies_def (R : W → W → Prop) (V : P → Set W) (w : W) (φ : Unimo
 /-- Truth set $\{w \in W \mid w \Vdash_V \varphi\}$ of $\varphi$ in a Kripke model $(W, R, V)$. -/
 def truthSet (R : W → W → Prop) (V : P → Set W) (φ : UnimodalFormula P) : Set W :=
   {w | satisfies R V w φ}
+
 /-- Definitional unfolding of `UnimodalFormula.truthSet`. -/
 lemma truthSet_def (R : W → W → Prop) (V : P → Set W) (φ : UnimodalFormula P) :
     truthSet R V φ = {w | satisfies R V w φ} := rfl
+
 /-- Membership in `truthSet R V φ` is equivalent to `satisfies R V w φ`. -/
 @[simp, grind =] lemma mem_truthSet_iff {R : W → W → Prop} {V : P → Set W} {w : W}
     {φ : UnimodalFormula P} : w ∈ truthSet R V φ ↔ satisfies R V w φ := Iff.rfl
+
 /-- Truth set of a propositional variable. -/
 @[simp, grind =] lemma truthSet_var (R : W → W → Prop) (V : P → Set W) (p : P) :
     truthSet R V (var p) = V p := rfl
+
 /-- Truth set of falsum `bot` is empty. -/
 @[simp, grind =] lemma truthSet_bot (R : W → W → Prop) (V : P → Set W) :
     truthSet R V (bot : UnimodalFormula P) = ∅ := rfl
+
 /-- Truth set of material implication `imp`. -/
 @[simp, grind =] lemma truthSet_imp (R : W → W → Prop) (V : P → Set W) (φ ψ : UnimodalFormula P) :
     truthSet R V (imp φ ψ) = (truthSet R V φ)ᶜ ∪ truthSet R V ψ := by
   classical ext w; simp only [mem_truthSet_iff, satisfies_imp, Set.mem_union, Set.mem_compl_iff]
   tauto
+
 /-- Truth set of necessity `box` equals `KripkeFrame.boxRel R` applied to the truth set. -/
 @[simp, grind =] lemma truthSet_box (R : W → W → Prop) (V : P → Set W) (φ : UnimodalFormula P) :
     truthSet R V (box φ) = KripkeFrame.boxRel R (truthSet R V φ) := rfl
+
 /-- Truth set of derived negation `neg` is the set complement. -/
 @[simp, grind =] lemma truthSet_neg (R : W → W → Prop) (V : P → Set W) (φ : UnimodalFormula P) :
     truthSet R V φ.neg = (truthSet R V φ)ᶜ := rfl
+
 /-- Truth set of verum `top` is `Set.univ`. -/
 @[simp, grind =] lemma truthSet_top (R : W → W → Prop) (V : P → Set W) :
     truthSet R V (top : UnimodalFormula P) = Set.univ := by ext w; simp
+
 /-- Truth set of derived disjunction `or` is the set union. -/
 @[simp, grind =] lemma truthSet_or (R : W → W → Prop) (V : P → Set W) (φ ψ : UnimodalFormula P) :
     truthSet R V (φ.or ψ) = truthSet R V φ ∪ truthSet R V ψ := by ext w; simp
+
 /-- Truth set of derived conjunction `and` is the set intersection. -/
 @[simp, grind =] lemma truthSet_and (R : W → W → Prop) (V : P → Set W) (φ ψ : UnimodalFormula P) :
     truthSet R V (φ.and ψ) = truthSet R V φ ∩ truthSet R V ψ := by ext w; simp
+
 /-- Truth set of derived possibility `diamond` equals `KripkeFrame.diamondRel R` of the truth
 set. -/
 @[simp, grind =] lemma truthSet_diamond (R : W → W → Prop) (V : P → Set W) (φ : UnimodalFormula P) :
@@ -285,9 +325,11 @@ theorem ofSet_truthSet_eq_evalModalAlgebra (R : W → W → Prop) (V : P → Set
 /-- Frame validity $(W, R) \models \varphi$: satisfaction at all worlds under all valuations. -/
 def FrameValid (R : W → W → Prop) (φ : UnimodalFormula P) : Prop :=
   ∀ (V : P → Set W) (w : W), satisfies R V w φ
+
 /-- Definitional unfolding of `UnimodalFormula.FrameValid`. -/
 lemma frameValid_def (R : W → W → Prop) (φ : UnimodalFormula P) :
     FrameValid R φ = ∀ (V : P → Set W) (w : W), satisfies R V w φ := rfl
+
 /-- Characterization of frame validity `FrameValid R φ`. -/
 @[simp, grind =] lemma frameValid_iff {R : W → W → Prop} {φ : UnimodalFormula P} :
     FrameValid R φ ↔ ∀ (V : P → Set W) (w : W), satisfies R V w φ := Iff.rfl
@@ -308,22 +350,27 @@ variable {P W : Type*}
 def IsSubformulaClosed (S : Finset (UnimodalFormula P)) : Prop :=
   (∀ ⦃φ ψ : UnimodalFormula P⦄, imp φ ψ ∈ S → φ ∈ S ∧ ψ ∈ S) ∧
     ∀ ⦃χ : UnimodalFormula P⦄, box χ ∈ S → χ ∈ S
+
 /-- Definitional unfolding of `UnimodalFormula.IsSubformulaClosed`. -/
 lemma isSubformulaClosed_def (S : Finset (UnimodalFormula P)) :
     IsSubformulaClosed S =
       ((∀ ⦃φ ψ : UnimodalFormula P⦄, imp φ ψ ∈ S → φ ∈ S ∧ ψ ∈ S) ∧
         ∀ ⦃χ : UnimodalFormula P⦄, box χ ∈ S → χ ∈ S) := rfl
+
 /-- Characterization of subformula closure `IsSubformulaClosed S`. -/
 @[simp, grind =] lemma isSubformulaClosed_iff {S : Finset (UnimodalFormula P)} :
     IsSubformulaClosed S ↔
       (∀ ⦃φ ψ : UnimodalFormula P⦄, imp φ ψ ∈ S → φ ∈ S ∧ ψ ∈ S) ∧
         ∀ ⦃χ : UnimodalFormula P⦄, box χ ∈ S → χ ∈ S := Iff.rfl
+
 /-- A subformula-closed set containing `imp φ ψ` contains its antecedent `φ`. -/
 lemma IsSubformulaClosed.mem_left {S : Finset (UnimodalFormula P)} (hS : IsSubformulaClosed S)
     {φ ψ : UnimodalFormula P} (h : imp φ ψ ∈ S) : φ ∈ S := (hS.1 h).1
+
 /-- A subformula-closed set containing `imp φ ψ` contains its consequent `ψ`. -/
 lemma IsSubformulaClosed.mem_right {S : Finset (UnimodalFormula P)} (hS : IsSubformulaClosed S)
     {φ ψ : UnimodalFormula P} (h : imp φ ψ ∈ S) : ψ ∈ S := (hS.1 h).2
+
 /-- A subformula-closed set containing `box χ` contains `χ`. -/
 lemma IsSubformulaClosed.mem_of_box {S : Finset (UnimodalFormula P)} (hS : IsSubformulaClosed S)
     {χ : UnimodalFormula P} (h : box χ ∈ S) : χ ∈ S := hS.2 h
@@ -338,12 +385,15 @@ def subformulas [DecidableEq P] : UnimodalFormula P → Finset (UnimodalFormula 
 /-- Subformulas of a propositional variable. -/
 @[simp, grind =] lemma subformulas_var [DecidableEq P] (p : P) : subformulas (var p) = {var p} :=
   rfl
+
 /-- Subformulas of falsum `bot`. -/
 @[simp, grind =] lemma subformulas_bot [DecidableEq P] :
     subformulas (bot : UnimodalFormula P) = {bot} := rfl
+
 /-- Subformulas of a material implication `imp φ ψ`. -/
 @[simp, grind =] lemma subformulas_imp [DecidableEq P] (φ ψ : UnimodalFormula P) :
     subformulas (imp φ ψ) = insert (imp φ ψ) (subformulas φ ∪ subformulas ψ) := rfl
+
 /-- Subformulas of a necessity formula `box φ`. -/
 @[simp, grind =] lemma subformulas_box [DecidableEq P] (φ : UnimodalFormula P) :
     subformulas (box φ) = insert (box φ) (subformulas φ) := rfl
@@ -380,6 +430,7 @@ def filtrationSetoid (R : W → W → Prop) (V : P → Set W) (S : Finset (Unimo
   r w u := ∀ ψ ∈ S, satisfies R V w ψ ↔ satisfies R V u ψ
   iseqv := ⟨fun _ _ _ ↦ Iff.rfl, fun h ψ hψ ↦ (h ψ hψ).symm,
     fun h₁ h₂ ψ hψ ↦ (h₁ ψ hψ).trans (h₂ ψ hψ)⟩
+
 /-- Characterization of equivalence in `filtrationSetoid R V S`. -/
 @[simp] lemma filtrationSetoid_rel_iff {R : W → W → Prop} {V : P → Set W}
     {S : Finset (UnimodalFormula P)} {w u : W} :
@@ -392,6 +443,7 @@ def FiltrationWorld (R : W → W → Prop) (V : P → Set W) (S : Finset (Unimod
 /-- Canonical quotient map $w \mapsto [w]_\Sigma$ into `FiltrationWorld R V S`. -/
 def toFiltrationWorld (R : W → W → Prop) (V : P → Set W) (S : Finset (UnimodalFormula P)) (w : W) :
     FiltrationWorld R V S := Quotient.mk (filtrationSetoid R V S) w
+
 /-- Equality criterion for quotient worlds in `FiltrationWorld R V S`. -/
 @[simp, grind =] lemma toFiltrationWorld_eq_iff {R : W → W → Prop} {V : P → Set W}
     {S : Finset (UnimodalFormula P)} {w u : W} :
@@ -404,12 +456,14 @@ def filtrationVal (R : W → W → Prop) (V : P → Set W) (S : Finset (Unimodal
   {x | Quotient.lift (s := filtrationSetoid R V S) (fun w ↦ var p ∈ S ∧ satisfies R V w (var p))
     (fun _ _ h ↦ propext ⟨fun ⟨hp, hw⟩ ↦ ⟨hp, (h (var p) hp).mp hw⟩,
       fun ⟨hp, hu⟩ ↦ ⟨hp, (h (var p) hp).mpr hu⟩⟩) x}
+
 /-- Definitional unfolding of `UnimodalFormula.filtrationVal`. -/
 lemma filtrationVal_def (R : W → W → Prop) (V : P → Set W) (S : Finset (UnimodalFormula P))
     (p : P) : filtrationVal R V S p =
       {x | Quotient.lift (s := filtrationSetoid R V S) (fun w ↦ var p ∈ S ∧ satisfies R V w (var p))
         (fun _ _ h ↦ propext ⟨fun ⟨hp, hw⟩ ↦ ⟨hp, (h (var p) hp).mp hw⟩,
           fun ⟨hp, hu⟩ ↦ ⟨hp, (h (var p) hp).mpr hu⟩⟩) x} := rfl
+
 /-- Membership of a quotient world in `filtrationVal R V S p`. -/
 @[simp, grind =] lemma mem_filtrationVal_iff {R : W → W → Prop} {V : P → Set W}
     {S : Finset (UnimodalFormula P)} {p : P} {w : W} :
@@ -421,6 +475,7 @@ private noncomputable def filtrationProfile (R : W → W → Prop) (V : P → Se
   Quotient.lift (s := filtrationSetoid R V S)
     (fun w (ψ : {ψ // ψ ∈ S}) ↦ by classical exact decide (satisfies R V w ψ.1))
     (fun _ _ h ↦ by funext ψ; classical exact decide_eq_decide.mpr (h ψ.1 ψ.2))
+
 private lemma filtrationProfile_injective (R : W → W → Prop) (V : P → Set W)
     (S : Finset (UnimodalFormula P)) : Function.Injective (filtrationProfile R V S) := by
   refine Quotient.ind₂ fun _ _ hEq ↦ toFiltrationWorld_eq_iff.mpr fun ψ hψ ↦ ?_
@@ -447,6 +502,7 @@ def IsFiltrationRel (R : W → W → Prop) (V : P → Set W) (S : Finset (Unimod
   (∀ w u : W, R w u → R_star (toFiltrationWorld R V S w) (toFiltrationWorld R V S u)) ∧
     ∀ w u : W, R_star (toFiltrationWorld R V S w) (toFiltrationWorld R V S u) →
       ∀ χ : UnimodalFormula P, box χ ∈ S → satisfies R V w (box χ) → satisfies R V u χ
+
 /-- Definitional unfolding of `UnimodalFormula.IsFiltrationRel`. -/
 lemma isFiltrationRel_def (R : W → W → Prop) (V : P → Set W) (S : Finset (UnimodalFormula P))
     (R_star : FiltrationWorld R V S → FiltrationWorld R V S → Prop) :
@@ -454,6 +510,7 @@ lemma isFiltrationRel_def (R : W → W → Prop) (V : P → Set W) (S : Finset (
       ((∀ w u : W, R w u → R_star (toFiltrationWorld R V S w) (toFiltrationWorld R V S u)) ∧
         ∀ w u : W, R_star (toFiltrationWorld R V S w) (toFiltrationWorld R V S u) →
           ∀ χ : UnimodalFormula P, box χ ∈ S → satisfies R V w (box χ) → satisfies R V u χ) := rfl
+
 /-- Characterization of a filtration relation `IsFiltrationRel R V S R_star`. -/
 @[simp, grind =] lemma isFiltrationRel_iff {R : W → W → Prop} {V : P → Set W}
     {S : Finset (UnimodalFormula P)}
@@ -489,11 +546,13 @@ theorem satisfies_filtration_iff {R : W → W → Prop} {V : P → Set W} {S : F
 def minFiltrationRel (R : W → W → Prop) (V : P → Set W) (S : Finset (UnimodalFormula P))
     (x y : FiltrationWorld R V S) : Prop :=
   ∃ w u : W, toFiltrationWorld R V S w = x ∧ toFiltrationWorld R V S u = y ∧ R w u
+
 /-- Definitional unfolding of `UnimodalFormula.minFiltrationRel`. -/
 lemma minFiltrationRel_def (R : W → W → Prop) (V : P → Set W) (S : Finset (UnimodalFormula P))
     (x y : FiltrationWorld R V S) :
     minFiltrationRel R V S x y =
       ∃ w u : W, toFiltrationWorld R V S w = x ∧ toFiltrationWorld R V S u = y ∧ R w u := rfl
+
 /-- Characterization of `minFiltrationRel R V S` on quotient representatives. -/
 @[simp, grind =] lemma minFiltrationRel_mk_iff {R : W → W → Prop} {V : P → Set W}
     {S : Finset (UnimodalFormula P)} {w u : W} :
@@ -590,27 +649,33 @@ R\, x\, t \land t R^r y$). -/
 def relIter (R : W → W → Prop) : ℕ → W → W → Prop
   | 0, x, y => x = y
   | r + 1, x, y => ∃ t : W, R x t ∧ relIter R r t y
+
 /-- Definitional case-split equation for `KripkeFrame.relIter`. -/
 lemma relIter_def (R : W → W → Prop) (r : ℕ) (x y : W) :
     relIter R r x y = Nat.casesOn r (x = y) (fun r' ↦ ∃ t : W, R x t ∧ relIter R r' t y) := by
   cases r <;> rfl
+
 /-- Zero-step relational composition is equality. -/
 @[simp, grind =] lemma relIter_zero (R : W → W → Prop) (x y : W) : relIter R 0 x y ↔ x = y :=
   Iff.rfl
+
 /-- Successor step of relational composition. -/
 @[simp, grind =] lemma relIter_succ (R : W → W → Prop) (r : ℕ) (x y : W) :
     relIter R (r + 1) x y ↔ ∃ t : W, R x t ∧ relIter R r t y := Iff.rfl
+
 /-- One-step relational composition coincides with `R`. -/
 @[grind =] lemma relIter_one (R : W → W → Prop) (x y : W) : relIter R 1 x y ↔ R x y := by simp
 
 /-- $(k, l, m, n)$-confluence of a Kripke frame $(W, R)$. -/
 def IsConfluent (R : W → W → Prop) (k l m n : ℕ) : Prop :=
   ∀ w u v : W, relIter R k w u → relIter R m w v → ∃ z : W, relIter R l u z ∧ relIter R n v z
+
 /-- Definitional unfolding of `KripkeFrame.IsConfluent`. -/
 lemma isConfluent_def (R : W → W → Prop) (k l m n : ℕ) :
     IsConfluent R k l m n =
       ∀ w u v : W, relIter R k w u → relIter R m w v →
         ∃ z : W, relIter R l u z ∧ relIter R n v z := rfl
+
 /-- Characterization of `(k, l, m, n)`-confluence `KripkeFrame.IsConfluent`. -/
 @[simp, grind =] lemma isConfluent_iff {R : W → W → Prop} {k l m n : ℕ} :
     IsConfluent R k l m n ↔
@@ -657,6 +722,7 @@ $R$-paths. -/
 /-- The Lemmon–Scott Sahlqvist formula $\Diamond^k \Box^l p \to \Box^m \Diamond^n p$. -/
 def lemmonScottFormula (p : P) (k l m n : ℕ) : UnimodalFormula P :=
   (diamondIter k (boxIter l (var p))).imp (boxIter m (diamondIter n (var p)))
+
 /-- Definitional unfolding of `UnimodalFormula.lemmonScottFormula`. -/
 lemma lemmonScottFormula_def (p : P) (k l m n : ℕ) :
     lemmonScottFormula p k l m n =
@@ -691,6 +757,7 @@ variable {P W : Type*}
 /-- Löb's provability axiom $\Box(\Box p \to p) \to \Box p$. -/
 def loebFormula (p : P) : UnimodalFormula P :=
   (box ((box (var p)).imp (var p))).imp (box (var p))
+
 /-- Definitional unfolding of `UnimodalFormula.loebFormula`. -/
 lemma loebFormula_def (p : P) :
     loebFormula p = (box ((box (var p)).imp (var p))).imp (box (var p)) := rfl

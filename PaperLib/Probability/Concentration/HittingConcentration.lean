@@ -761,6 +761,7 @@ theorem asymTwoStateMeasure_def : asymTwoStateMeasure = (PMF.ofFintype (fun j : 
     rw [← ENNReal.coe_add, ENNReal.coe_eq_one]; norm_num)).toMeasure := by rfl
 
 instance : IsMarkovKernel asymTwoStateKernel := inferInstanceAs (IsMarkovKernel (Kernel.ofPMF _))
+
 instance : IsProbabilityMeasure asymTwoStateMeasure :=
   inferInstanceAs (IsProbabilityMeasure (PMF.toMeasure _))
 

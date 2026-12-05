@@ -34,6 +34,7 @@ universe u
 
 /-- α-equivalence classes of Linear Substitution Calculus pre-terms over a variable type `V`. -/
 @[expose] def Term (V : Type u) [DecidableEq V] : Type u := Quotient (AlphaEq.setoid V)
+
 theorem Term_def (V : Type u) [DecidableEq V] : Term V = Quotient (AlphaEq.setoid V) := by rfl
 
 namespace Term
@@ -46,16 +47,21 @@ variable {V : Type u} [DecidableEq V]
 
 /-- Quotient projection sending a raw pre-term to its α-equivalence class. -/
 def mk (e : PreTerm V) : Term V := Quotient.mk (AlphaEq.setoid V) e
+
 theorem mk_def : (Term.mk (V := V)) = Quotient.mk (AlphaEq.setoid V) := by rfl
+
 /-- Two pre-terms represent the same term iff they are α-equivalent. -/
 theorem mk_eq_mk_iff {e₁ e₂ : PreTerm V} : Term.mk e₁ = Term.mk e₂ ↔ AlphaEq e₁ e₂ :=
   (Quotient.eq (r := AlphaEq.setoid V)).trans (AlphaEq.setoid_r e₁ e₂)
+
 /-- Every term is represented by some pre-term. -/
 theorem mk_surjective : Function.Surjective (Term.mk (V := V)) := Quotient.exists_rep
 
 /-- Variable term `x`. -/
 def var (x : V) : Term V := Term.mk (.var x)
+
 theorem var_def : (Term.var (V := V)) = fun x => Term.mk (.var x) := by rfl
+
 @[simp] theorem mk_var (x : V) : Term.mk (.var x) = Term.var x := by rfl
 
 /-- Lambda abstraction `λx. t` on α-equivalence classes. -/
@@ -63,10 +69,12 @@ def lam (x : V) : Term V → Term V :=
   Quotient.lift (fun e => Term.mk (.lam x e))
     (fun _ _ h => mk_eq_mk_iff.mpr
       (.lam ∅ fun z _ => ((AlphaEq.setoid_r _ _).mp h).swapVar_congr x z))
+
 theorem lam_def (x : V) : (Term.lam x : Term V → Term V) =
     Quotient.lift (fun e => Term.mk (.lam x e))
       (fun _ _ h => mk_eq_mk_iff.mpr
         (.lam ∅ fun z _ => ((AlphaEq.setoid_r _ _).mp h).swapVar_congr x z)) := by rfl
+
 @[simp] theorem mk_lam (x : V) (e : PreTerm V) :
     Term.mk (.lam x e) = Term.lam x (Term.mk e) := by rfl
 
@@ -75,10 +83,12 @@ def app : Term V → Term V → Term V :=
   Quotient.lift₂ (fun e₁ e₂ => Term.mk (.app e₁ e₂))
     (fun _ _ _ _ h₁ h₂ =>
       mk_eq_mk_iff.mpr (.app ((AlphaEq.setoid_r _ _).mp h₁) ((AlphaEq.setoid_r _ _).mp h₂)))
+
 theorem app_def : (Term.app (V := V)) =
     Quotient.lift₂ (fun e₁ e₂ => Term.mk (.app e₁ e₂))
       (fun _ _ _ _ h₁ h₂ => mk_eq_mk_iff.mpr
         (.app ((AlphaEq.setoid_r _ _).mp h₁) ((AlphaEq.setoid_r _ _).mp h₂))) := by rfl
+
 @[simp] theorem mk_app (e₁ e₂ : PreTerm V) :
     Term.mk (.app e₁ e₂) = Term.app (Term.mk e₁) (Term.mk e₂) := by rfl
 
@@ -88,11 +98,13 @@ def esub (t : Term V) (x : V) (u : Term V) : Term V :=
     (fun _ _ _ _ h₁ h₂ => mk_eq_mk_iff.mpr
       (.esub ∅ (fun z _ => ((AlphaEq.setoid_r _ _).mp h₁).swapVar_congr x z)
         ((AlphaEq.setoid_r _ _).mp h₂))) t u
+
 theorem esub_def : (Term.esub (V := V)) = fun t x u =>
     Quotient.lift₂ (fun e₁ e₂ => Term.mk (.esub e₁ x e₂))
       (fun _ _ _ _ h₁ h₂ => mk_eq_mk_iff.mpr
         (.esub ∅ (fun z _ => ((AlphaEq.setoid_r _ _).mp h₁).swapVar_congr x z)
           ((AlphaEq.setoid_r _ _).mp h₂))) t u := by rfl
+
 @[simp] theorem mk_esub (e₁ : PreTerm V) (x : V) (e₂ : PreTerm V) :
     Term.mk (.esub e₁ x e₂) = Term.esub (Term.mk e₁) x (Term.mk e₂) := by rfl
 
@@ -115,21 +127,26 @@ theorem induction {P : Term V → Prop}
 def perm (π : Equiv.Perm V) : Term V → Term V :=
   Quotient.lift (fun e => Term.mk (e.perm π))
     (fun _ _ h => mk_eq_mk_iff.mpr (((AlphaEq.setoid_r _ _).mp h).perm π))
+
 theorem perm_def (π : Equiv.Perm V) : (Term.perm π : Term V → Term V) =
     Quotient.lift (fun e => Term.mk (e.perm π))
       (fun _ _ h => mk_eq_mk_iff.mpr (((AlphaEq.setoid_r _ _).mp h).perm π)) := by rfl
 
 @[simp] theorem perm_mk (π : Equiv.Perm V) (e : PreTerm V) :
     (Term.mk e).perm π = Term.mk (e.perm π) := by rfl
+
 @[simp] theorem perm_var (π : Equiv.Perm V) (x : V) : (Term.var x).perm π = .var (π x) := by
   rw [← mk_var, perm_mk, PreTerm.perm_var, mk_var]
+
 @[simp] theorem perm_lam (π : Equiv.Perm V) (x : V) (t : Term V) :
     (Term.lam x t).perm π = .lam (π x) (t.perm π) := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [← mk_lam, perm_mk, PreTerm.perm_lam, mk_lam, perm_mk]
+
 @[simp] theorem perm_app (π : Equiv.Perm V) (t u : Term V) :
     (Term.app t u).perm π = .app (t.perm π) (u.perm π) := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   rw [← mk_app, perm_mk, PreTerm.perm_app, mk_app, perm_mk, perm_mk]
+
 @[simp] theorem perm_esub (π : Equiv.Perm V) (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).perm π = .esub (t.perm π) (π x) (u.perm π) := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
@@ -138,33 +155,42 @@ theorem perm_def (π : Equiv.Perm V) : (Term.perm π : Term V → Term V) =
 /-- The identity permutation acts trivially on terms. -/
 @[simp] theorem perm_one (t : Term V) : t.perm 1 = t := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [perm_mk, PreTerm.perm_one]
+
 /-- Permutation action is compatible with composition in `Equiv.Perm V`. -/
 theorem perm_mul (π₁ π₂ : Equiv.Perm V) (t : Term V) :
     t.perm (π₁ * π₂) = (t.perm π₂).perm π₁ := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [perm_mk, perm_mk, perm_mk, PreTerm.perm_mul]
+
 /-- Applying `π⁻¹` cancels `π` on a term. -/
 @[simp] theorem perm_inv_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).perm π⁻¹ = t := by
   rw [← perm_mul, inv_mul_cancel, perm_one]
+
 /-- Applying `π` cancels `π⁻¹` on a term. -/
 @[simp] theorem perm_perm_inv (π : Equiv.Perm V) (t : Term V) : (t.perm π⁻¹).perm π = t := by
   rw [← perm_mul, mul_inv_cancel, perm_one]
 
 /-- Swap two variables `x` and `y` throughout a term. -/
 def swapVar (x y : V) (t : Term V) : Term V := t.perm (Equiv.swap x y)
+
 theorem swapVar_def : (Term.swapVar (V := V)) = fun x y t => t.perm (Equiv.swap x y) := by rfl
+
 theorem swapVar_apply (x y : V) (t : Term V) : t.swapVar x y = t.perm (Equiv.swap x y) := by rfl
 
 @[simp] theorem swapVar_mk (x y : V) (e : PreTerm V) :
     (Term.mk e).swapVar x y = Term.mk (e.swapVar x y) := by
   rw [swapVar_apply, perm_mk, ← PreTerm.swapVar_apply]
+
 @[simp] theorem swapVar_var (x y z : V) :
     (Term.var z).swapVar x y = .var (Equiv.swap x y z) := by rw [swapVar_apply, perm_var]
+
 @[simp] theorem swapVar_lam (x y z : V) (t : Term V) :
     (Term.lam z t).swapVar x y = .lam (Equiv.swap x y z) (t.swapVar x y) := by
   rw [swapVar_apply, perm_lam, ← swapVar_apply]
+
 @[simp] theorem swapVar_app (x y : V) (t u : Term V) :
     (Term.app t u).swapVar x y = .app (t.swapVar x y) (u.swapVar x y) := by
   rw [swapVar_apply, perm_app, ← swapVar_apply, ← swapVar_apply]
+
 @[simp] theorem swapVar_esub (x y : V) (t : Term V) (z : V) (u : Term V) :
     (Term.esub t z u).swapVar x y =
       .esub (t.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by
@@ -173,12 +199,15 @@ theorem swapVar_apply (x y : V) (t : Term V) : t.swapVar x y = t.perm (Equiv.swa
 /-- Swapping a variable with itself leaves a term unchanged. -/
 @[simp] theorem swapVar_self (x : V) (t : Term V) : t.swapVar x x = t := by
   rw [swapVar_apply, Equiv.swap_self]; exact perm_one t
+
 /-- Variable swapping is symmetric in its two variable arguments. -/
 theorem swapVar_comm (x y : V) (t : Term V) : t.swapVar x y = t.swapVar y x := by
   rw [swapVar_apply, swapVar_apply, Equiv.swap_comm]
+
 /-- Swapping the same pair of variables twice is the identity. -/
 @[simp] theorem swapVar_swapVar (x y : V) (t : Term V) : (t.swapVar x y).swapVar x y = t := by
   rw [swapVar_apply, swapVar_apply, ← perm_mul, Equiv.swap_mul_self, perm_one]
+
 /-- Permutations conjugate variable swappings on terms. -/
 theorem swapVar_perm (π : Equiv.Perm V) (x y : V) (t : Term V) :
     (t.swapVar x y).perm π = (t.perm π).swapVar (π x) (π y) := by
@@ -189,7 +218,9 @@ theorem swapVar_perm (π : Equiv.Perm V) (x y : V) (t : Term V) :
 
 /-- A term is a value if it is a λ-abstraction. -/
 def IsValue (t : Term V) : Prop := ∃ x t', t = .lam x t'
+
 theorem isValue_def : (Term.IsValue (V := V)) = fun t => ∃ x t', t = .lam x t' := by rfl
+
 @[simp] theorem isValue_iff (t : Term V) : t.IsValue ↔ ∃ x t', t = .lam x t' := by rfl
 
 /-- A quotient term is a value iff its pre-term representative is a value. -/
@@ -198,45 +229,58 @@ theorem isValue_mk_iff (e : PreTerm V) : (Term.mk e).IsValue ↔ e.IsValue := by
   · rintro ⟨x, t', h⟩; obtain ⟨e', rfl⟩ := mk_surjective t'
     rw [← mk_lam, mk_eq_mk_iff] at h; exact h.isValue_iff.mpr (by simp)
   · intro he; rcases (PreTerm.isValue_iff e).mp he with ⟨x, t, rfl⟩; exact ⟨x, Term.mk t, rfl⟩
+
 /-- Being a value is invariant under variable permutations. -/
 theorem isValue_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).IsValue ↔ t.IsValue := by
   obtain ⟨e, rfl⟩ := mk_surjective t
   rw [perm_mk, isValue_mk_iff, isValue_mk_iff, PreTerm.isValue_perm]
+
 /-- Being a value is invariant under variable swapping. -/
 theorem isValue_swapVar (x y : V) (t : Term V) : (t.swapVar x y).IsValue ↔ t.IsValue := by
   rw [swapVar_apply, isValue_perm]
 
 @[simp] theorem var_ne_lam (x y : V) (t : Term V) : Term.var x ≠ Term.lam y t := by
   obtain ⟨e, rfl⟩ := mk_surjective t; intro h; rw [← mk_var, ← mk_lam, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem var_ne_app (x : V) (t u : Term V) : Term.var x ≠ Term.app t u := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   intro h; rw [← mk_var, ← mk_app, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem var_ne_esub (x : V) (t : Term V) (y : V) (u : Term V) :
     Term.var x ≠ Term.esub t y u := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   intro h; rw [← mk_var, ← mk_esub, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem lam_ne_var (x : V) (t : Term V) (y : V) : Term.lam x t ≠ Term.var y :=
   (var_ne_lam y x t).symm
+
 @[simp] theorem lam_ne_app (x : V) (t t₁ t₂ : Term V) : Term.lam x t ≠ Term.app t₁ t₂ := by
   obtain ⟨e, rfl⟩ := mk_surjective t; obtain ⟨e₁, rfl⟩ := mk_surjective t₁
   obtain ⟨e₂, rfl⟩ := mk_surjective t₂; intro h; rw [← mk_lam, ← mk_app, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem lam_ne_esub (x : V) (t t₁ : Term V) (y : V) (u : Term V) :
     Term.lam x t ≠ Term.esub t₁ y u := by
   obtain ⟨e, rfl⟩ := mk_surjective t; obtain ⟨e₁, rfl⟩ := mk_surjective t₁
   obtain ⟨e₂, rfl⟩ := mk_surjective u; intro h; rw [← mk_lam, ← mk_esub, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem app_ne_var (t u : Term V) (x : V) : Term.app t u ≠ Term.var x :=
   (var_ne_app x t u).symm
+
 @[simp] theorem app_ne_lam (t₁ t₂ : Term V) (x : V) (t : Term V) :
     Term.app t₁ t₂ ≠ Term.lam x t := (lam_ne_app x t t₁ t₂).symm
+
 @[simp] theorem app_ne_esub (t₁ t₂ t : Term V) (x : V) (u : Term V) :
     Term.app t₁ t₂ ≠ Term.esub t x u := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t₁; obtain ⟨e₂, rfl⟩ := mk_surjective t₂
   obtain ⟨e₃, rfl⟩ := mk_surjective t; obtain ⟨e₄, rfl⟩ := mk_surjective u
   intro h; rw [← mk_app, ← mk_esub, mk_eq_mk_iff] at h; cases h
+
 @[simp] theorem esub_ne_var (t : Term V) (x : V) (u : Term V) (y : V) :
     Term.esub t x u ≠ Term.var y := (var_ne_esub y t x u).symm
+
 @[simp] theorem esub_ne_lam (t₁ : Term V) (x : V) (u : Term V) (y : V) (t : Term V) :
     Term.esub t₁ x u ≠ Term.lam y t := (lam_ne_esub y t t₁ x u).symm
+
 @[simp] theorem esub_ne_app (t : Term V) (x : V) (u t₁ t₂ : Term V) :
     Term.esub t x u ≠ Term.app t₁ t₂ := (app_ne_esub t₁ t₂ t x u).symm
 
@@ -300,17 +344,22 @@ variable {V : Type u} [DecidableEq V] [Infinite V]
 /-- Structural size of a term, invariant under α-equivalence. -/
 def size : Term V → ℕ :=
   Quotient.lift PreTerm.size (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).size_eq)
+
 theorem size_def : (Term.size (V := V)) =
     Quotient.lift PreTerm.size (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).size_eq) := by rfl
 
 @[simp] theorem size_mk (e : PreTerm V) : (Term.mk e).size = e.size := by rfl
+
 @[simp] theorem size_var (x : V) : (Term.var x).size = 1 := by
   rw [← mk_var, size_mk, PreTerm.size_var]
+
 @[simp] theorem size_lam (x : V) (t : Term V) : (Term.lam x t).size = 1 + t.size := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [← mk_lam, size_mk, PreTerm.size_lam, size_mk]
+
 @[simp] theorem size_app (t u : Term V) : (Term.app t u).size = 1 + t.size + u.size := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   rw [← mk_app, size_mk, PreTerm.size_app, size_mk, size_mk]
+
 @[simp] theorem size_esub (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).size = 1 + t.size + u.size := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
@@ -319,9 +368,11 @@ theorem size_def : (Term.size (V := V)) =
 /-- Every term has strictly positive structural size. -/
 theorem size_pos (t : Term V) : 0 < t.size := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact e.size_pos
+
 /-- Permuting variables preserves structural size. -/
 @[simp] theorem size_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).size = t.size := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.size_perm π e
+
 /-- Swapping variables preserves structural size. -/
 @[simp] theorem size_swapVar (x y : V) (t : Term V) : (t.swapVar x y).size = t.size := by
   rw [swapVar_apply, size_perm]
@@ -329,16 +380,21 @@ theorem size_pos (t : Term V) : 0 < t.size := by
 /-- Free variables of a term. -/
 def fv : Term V → Finset V :=
   Quotient.lift PreTerm.fv (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).fv_eq)
+
 theorem fv_def : (Term.fv (V := V)) =
     Quotient.lift PreTerm.fv (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).fv_eq) := by rfl
 
 @[simp] theorem fv_mk (e : PreTerm V) : (Term.mk e).fv = e.fv := by rfl
+
 @[simp] theorem fv_var (x : V) : (Term.var x).fv = {x} := by rw [← mk_var, fv_mk, PreTerm.fv_var]
+
 @[simp] theorem fv_lam (x : V) (t : Term V) : (Term.lam x t).fv = t.fv.erase x := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [← mk_lam, fv_mk, PreTerm.fv_lam, fv_mk]
+
 @[simp] theorem fv_app (t u : Term V) : (Term.app t u).fv = t.fv ∪ u.fv := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   rw [← mk_app, fv_mk, PreTerm.fv_app, fv_mk, fv_mk]
+
 @[simp] theorem fv_esub (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).fv = t.fv.erase x ∪ u.fv := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
@@ -347,10 +403,12 @@ theorem fv_def : (Term.fv (V := V)) =
 /-- Free variables transform equivariantly under variable permutations. -/
 theorem fv_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).fv = t.fv.image π := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.fv_perm π e
+
 /-- Membership of a variable in `(t.perm π).fv`. -/
 @[simp] theorem mem_fv_perm_iff (π : Equiv.Perm V) (t : Term V) (x : V) :
     x ∈ (t.perm π).fv ↔ π.symm x ∈ t.fv := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.mem_fv_perm_iff π e x
+
 /-- Membership of a variable in `(t.swapVar x y).fv`. -/
 @[simp] theorem mem_fv_swapVar_iff (x y z : V) (t : Term V) :
     z ∈ (t.swapVar x y).fv ↔ Equiv.swap x y z ∈ t.fv := by
@@ -359,17 +417,22 @@ theorem fv_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).fv = t.fv.image �
 /-- Shallow (open) free variables of a term, occurring outside λ-abstractions. -/
 def ofv : Term V → Finset V :=
   Quotient.lift PreTerm.ofv (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).ofv_eq)
+
 theorem ofv_def : (Term.ofv (V := V)) =
     Quotient.lift PreTerm.ofv (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).ofv_eq) := by rfl
 
 @[simp] theorem ofv_mk (e : PreTerm V) : (Term.mk e).ofv = e.ofv := by rfl
+
 @[simp] theorem ofv_var (x : V) : (Term.var x).ofv = {x} := by
   rw [← mk_var, ofv_mk, PreTerm.ofv_var]
+
 @[simp] theorem ofv_lam (x : V) (t : Term V) : (Term.lam x t).ofv = ∅ := by
   obtain ⟨e, rfl⟩ := mk_surjective t; rw [← mk_lam, ofv_mk, PreTerm.ofv_lam]
+
 @[simp] theorem ofv_app (t u : Term V) : (Term.app t u).ofv = t.ofv ∪ u.ofv := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   rw [← mk_app, ofv_mk, PreTerm.ofv_app, ofv_mk, ofv_mk]
+
 @[simp] theorem ofv_esub (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).ofv = t.ofv.erase x ∪ u.ofv := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
@@ -378,17 +441,21 @@ theorem ofv_def : (Term.ofv (V := V)) =
 /-- Every shallow free variable of a term is a free variable. -/
 theorem ofv_subset_fv (t : Term V) : t.ofv ⊆ t.fv := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact e.ofv_subset_fv
+
 /-- Shallow free variables transform equivariantly under variable permutations. -/
 theorem ofv_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).ofv = t.ofv.image π := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.ofv_perm π e
+
 /-- Membership of a variable in `(t.perm π).ofv`. -/
 @[simp] theorem mem_ofv_perm_iff (π : Equiv.Perm V) (t : Term V) (x : V) :
     x ∈ (t.perm π).ofv ↔ π.symm x ∈ t.ofv := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.mem_ofv_perm_iff π e x
+
 /-- Membership of a variable in `(t.swapVar x y).ofv`. -/
 @[simp] theorem mem_ofv_swapVar_iff (x y z : V) (t : Term V) :
     z ∈ (t.swapVar x y).ofv ↔ Equiv.swap x y z ∈ t.ofv := by
   rw [swapVar_apply, mem_ofv_perm_iff, Equiv.symm_swap]
+
 /-- Every value has no shallow free variables. -/
 theorem ofv_eq_empty_of_isValue {t : Term V} (ht : t.IsValue) : t.ofv = ∅ := by
   rcases ht with ⟨x, t', rfl⟩; simp
@@ -397,22 +464,27 @@ theorem ofv_eq_empty_of_isValue {t : Term V} (ht : t.IsValue) : t.ofv = ∅ := b
 def isLambdaTerm : Term V → Prop :=
   Quotient.lift PreTerm.isLambdaTerm
     (fun _ _ h => propext ((AlphaEq.setoid_r _ _).mp h).isLambdaTerm_iff)
+
 theorem isLambdaTerm_def : (Term.isLambdaTerm (V := V)) =
     Quotient.lift PreTerm.isLambdaTerm
       (fun _ _ h => propext ((AlphaEq.setoid_r _ _).mp h).isLambdaTerm_iff) := by rfl
 
 @[simp] theorem isLambdaTerm_mk (e : PreTerm V) : (Term.mk e).isLambdaTerm ↔ e.isLambdaTerm := by
   rfl
+
 @[simp] theorem isLambdaTerm_var (x : V) : (Term.var x).isLambdaTerm ↔ True := by
   rw [← mk_var, isLambdaTerm_mk, PreTerm.isLambdaTerm_var]
+
 @[simp] theorem isLambdaTerm_lam (x : V) (t : Term V) :
     (Term.lam x t).isLambdaTerm ↔ t.isLambdaTerm := by
   obtain ⟨e, rfl⟩ := mk_surjective t
   rw [← mk_lam, isLambdaTerm_mk, PreTerm.isLambdaTerm_lam, isLambdaTerm_mk]
+
 @[simp] theorem isLambdaTerm_app (t u : Term V) :
     (Term.app t u).isLambdaTerm ↔ t.isLambdaTerm ∧ u.isLambdaTerm := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
   rw [← mk_app, isLambdaTerm_mk, PreTerm.isLambdaTerm_app, isLambdaTerm_mk, isLambdaTerm_mk]
+
 @[simp] theorem isLambdaTerm_esub (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).isLambdaTerm ↔ False := by
   obtain ⟨e₁, rfl⟩ := mk_surjective t; obtain ⟨e₂, rfl⟩ := mk_surjective u
@@ -422,6 +494,7 @@ theorem isLambdaTerm_def : (Term.isLambdaTerm (V := V)) =
 @[simp] theorem isLambdaTerm_perm (π : Equiv.Perm V) (t : Term V) :
     (t.perm π).isLambdaTerm ↔ t.isLambdaTerm := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact PreTerm.isLambdaTerm_perm π e
+
 /-- Being a pure λ-term is invariant under variable swapping. -/
 @[simp] theorem isLambdaTerm_swapVar (x y : V) (t : Term V) :
     (t.swapVar x y).isLambdaTerm ↔ t.isLambdaTerm := by
@@ -429,15 +502,19 @@ theorem isLambdaTerm_def : (Term.isLambdaTerm (V := V)) =
 
 /-- A term is closed if it has no free variables. -/
 def IsClosed (t : Term V) : Prop := t.fv = ∅
+
 theorem isClosed_def : (Term.IsClosed (V := V)) = fun t => t.fv = ∅ := by rfl
+
 @[simp] theorem isClosed_iff (t : Term V) : t.IsClosed ↔ t.fv = ∅ := by rfl
 
 /-- A quotient term is closed iff its pre-term representative is closed. -/
 theorem isClosed_mk_iff (e : PreTerm V) : (Term.mk e).IsClosed ↔ e.IsClosed := by
   rw [isClosed_iff, fv_mk, PreTerm.isClosed_iff]
+
 /-- Closedness is invariant under variable permutations. -/
 theorem isClosed_perm (π : Equiv.Perm V) (t : Term V) : (t.perm π).IsClosed ↔ t.IsClosed := by
   simp [fv_perm]
+
 /-- Every closed term has no shallow free variables. -/
 theorem ofv_eq_empty_of_isClosed {t : Term V} (ht : t.IsClosed) : t.ofv = ∅ :=
   Finset.subset_empty.mp (ht ▸ t.ofv_subset_fv)
@@ -459,10 +536,12 @@ theorem ofv_eq_empty_of_isClosed {t : Term V} (ht : t.IsClosed) : t.ofv = ∅ :=
 theorem perm_eq_of_eqOn_fv {t : Term V} {π₁ π₂ : Equiv.Perm V}
     (h : ∀ x ∈ t.fv, π₁ x = π₂ x) : t.perm π₁ = t.perm π₂ := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact mk_eq_mk_iff.mpr (alphaEq_perm_of_eqOn_fv h)
+
 /-- A permutation fixing every free variable of `t` acts trivially on `t`. -/
 theorem perm_eq_self_of_idOn_fv {t : Term V} {π : Equiv.Perm V}
     (h : ∀ x ∈ t.fv, π x = x) : t.perm π = t := by
   obtain ⟨e, rfl⟩ := mk_surjective t; exact mk_eq_mk_iff.mpr (alphaEq_perm_of_idOn_fv h)
+
 /-- Swapping two variables not free in `t` leaves `t` unchanged. -/
 theorem swapVar_eq_self_of_notMem_fv {t : Term V} {x y : V}
     (hx : x ∉ t.fv) (hy : y ∉ t.fv) : t.swapVar x y = t := by
@@ -475,6 +554,7 @@ theorem lam_eq_lam_swap {x y : V} {t : Term V} (hy : y = x ∨ y ∉ t.fv) :
     Term.lam x t = Term.lam y (t.swapVar x y) := by
   obtain ⟨e, rfl⟩ := mk_surjective t
   rw [swapVar_mk, ← mk_lam, ← mk_lam, mk_eq_mk_iff]; exact AlphaEq.lam_swap x y e hy
+
 /-- Exact α-renaming equation for explicit substitutions. -/
 theorem esub_eq_esub_swap {x y : V} {t u : Term V} (hy : y = x ∨ y ∉ t.fv) :
     Term.esub t x u = Term.esub (t.swapVar x y) y u := by
@@ -557,6 +637,7 @@ theorem casesOn_avoid (S : Finset V) {P : Term V → Prop} (t : Term V)
 omit [DecidableEq V] in
 private noncomputable def freshVar (S : Finset V) : V :=
   Classical.choose (Infinite.exists_notMem_finset S)
+
 omit [DecidableEq V] in
 private theorem freshVar_notMem (S : Finset V) : freshVar S ∉ S :=
   Classical.choose_spec (Infinite.exists_notMem_finset S)
@@ -677,12 +758,15 @@ theorem subst_perm (π : Equiv.Perm V) (t : Term V) (x : V) (u : Term V) :
   rw [subst_mk, perm_mk, perm_mk, perm_mk, subst_mk, mk_eq_mk_iff]
   exact preSubst_perm_alphaEq_congr e₁.size e₁ (e₁.perm π) e₂ (e₂.perm π) π x le_rfl
     (AlphaEq.refl _) (AlphaEq.refl _)
+
 /-- Substituting `u` for `x` in the variable `x` yields `u`. -/
 @[simp] theorem subst_var_self (x : V) (u : Term V) : (Term.var x).subst x u = u := by
   obtain ⟨e, rfl⟩ := mk_surjective u; rw [← mk_var, subst_mk]; unfold preSubst; simp
+
 /-- Substituting `u` for `x` in a distinct variable `y ≠ x` leaves `y` unchanged. -/
 theorem subst_var_ne {x y : V} (h : y ≠ x) (u : Term V) : (Term.var y).subst x u = .var y := by
   obtain ⟨e, rfl⟩ := mk_surjective u; rw [← mk_var, subst_mk]; unfold preSubst; simp [h]
+
 /-- Meta-substitution distributes over function application. -/
 @[simp] theorem subst_app (t₁ t₂ : Term V) (x : V) (u : Term V) :
     (Term.app t₁ t₂).subst x u = .app (t₁.subst x u) (t₂.subst x u) := by
@@ -723,6 +807,7 @@ theorem subst_lam_of_notMem {y x : V} {t u : Term V} (hyx : y ≠ x) (hyu : y �
   rw [← mk_lam, subst_mk]; unfold preSubst
   obtain ⟨hz_sub, hswap⟩ := subst_fresh_swap (e₁ := e₁) (e₂ := e₂) hyx hyu
   rw [mk_lam, hswap, ← lam_eq_lam_swap (Or.inr hz_sub)]
+
 /-- Meta-substitution pushes under an explicit substitution binder when the binder is distinct
 from `x` and not free in `u`. -/
 theorem subst_esub_of_notMem {y x : V} {t s u : Term V} (hyx : y ≠ x) (hyu : y ∉ u.fv) :
@@ -745,6 +830,7 @@ private theorem notMem_fv_subst_self {t u : Term V} {x : V} (hx : x ∉ u.fv) :
   · intro t y s hy iht ihs
     rw [subst_esub_of_notMem (fun h => hy (by simp [h])) (fun h => hy (by simp [h]))]
     simp [iht, ihs]
+
 /-- Free variables of `t.subst x u` are contained in `(t.fv.erase x) ∪ u.fv`. -/
 theorem fv_subst_subset (t : Term V) (x : V) (u : Term V) :
     (t.subst x u).fv ⊆ t.fv.erase x ∪ u.fv := by
@@ -754,6 +840,7 @@ theorem fv_subst_subset (t : Term V) (x : V) (u : Term V) :
   · exact notMem_fv_subst hzx
       (fun h => hnot (Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hzx, h⟩)))
       (fun h => hnot (Finset.mem_union_right _ h)) hz
+
 /-- Substituting for a variable not free in `t` leaves `t` unchanged. -/
 theorem subst_of_notMem_fv {t : Term V} {x : V} (hx : x ∉ t.fv) (u : Term V) :
     t.subst x u = t := by
@@ -768,9 +855,11 @@ theorem subst_of_notMem_fv {t : Term V} {x : V} (hx : x ∉ t.fv) (u : Term V) :
   · intro t y s hy iht ihs hxt; have hyx : y ≠ x := fun h => hy (by simp [h])
     rw [subst_esub_of_notMem hyx (fun h => hy (by simp [h])),
       iht (fun h => hxt (by simp [hyx.symm, h])), ihs (fun h => hxt (by simp [h]))]
+
 /-- Substituting for the bound variable of a λ-abstraction has no effect. -/
 @[simp] theorem subst_lam_self (x : V) (t u : Term V) : (Term.lam x t).subst x u = .lam x t :=
   subst_of_notMem_fv (by simp) u
+
 /-- Substituting for the bound variable of an explicit substitution acts only on its argument. -/
 @[simp] theorem subst_esub_self (x : V) (t s u : Term V) :
     (Term.esub t x s).subst x u = .esub t x (s.subst x u) := by
@@ -779,6 +868,7 @@ theorem subst_of_notMem_fv {t : Term V} {x : V} (hx : x ∉ t.fv) (u : Term V) :
   rw [esub_eq_esub_swap (Or.inr hzt),
     subst_esub_of_notMem (fun h => hz (by simp [h])) (fun h => hz (by simp [h])),
     subst_of_notMem_fv (by simpa using hzt), ← esub_eq_esub_swap (Or.inr hzt)]
+
 /-- Substituting a variable for itself is the identity. -/
 theorem subst_var_id (t : Term V) (x : V) : t.subst x (.var x) = t := by
   refine induction_avoid {x} (P := fun t => t.subst x (.var x) = t) ?_ ?_ ?_ ?_ t
@@ -790,6 +880,7 @@ theorem subst_var_id (t : Term V) (x : V) : t.subst x (.var x) = t := by
   · intro t₁ t₂ ih₁ ih₂; rw [subst_app, ih₁, ih₂]
   · intro t y s hy iht ihs; have hyx : y ≠ x := by simpa using hy
     rw [subst_esub_of_notMem hyx (by simp [hyx]), iht, ihs]
+
 /-- Meta-substitution preserves the pure λ-term predicate. -/
 theorem isLambdaTerm_subst {t u : Term V} (ht : t.isLambdaTerm) (hu : u.isLambdaTerm) (x : V) :
     (t.subst x u).isLambdaTerm := by
@@ -805,6 +896,7 @@ theorem isLambdaTerm_subst {t u : Term V} (ht : t.isLambdaTerm) (hu : u.isLambda
   · intro t₁ t₂ ih₁ ih₂ happ; simp only [isLambdaTerm_app] at happ
     rw [subst_app, isLambdaTerm_app]; exact ⟨ih₁ happ.1, ih₂ happ.2⟩
   · intro _ _ _ _ _ _ h; simp at h
+
 /-- Substituting a fresh variable `y ∉ t.fv` for `x` coincides with swapping `x` and `y`. -/
 theorem subst_swapVar_of_notMem_fv {t : Term V} {x y : V} (hy : y ∉ t.fv) :
     t.subst x (.var y) = t.swapVar x y := by
@@ -836,6 +928,7 @@ section Witnesses
 /-- Two λ-abstractions with distinct binders are equal as α-equivalence classes. -/
 theorem exists_lam_alpha_eq : Term.lam (0 : ℕ) (.var 0) = Term.lam 1 (.var 1) := by
   rw [Term.lam_eq_lam_swap (y := 1) (by simp)]; simp
+
 /-- Capture-avoiding substitution renames bound variables to prevent capture:
 substituting `1` for `0` inside `λ1. 0` keeps `1` free. -/
 theorem exists_subst_capture_avoiding :

@@ -345,22 +345,33 @@ theorem ext {u v : InductiveTensorProduct 𝕜 E F} (h : u.toTensorProduct = v.t
 
 @[simp] theorem equiv_apply (u : InductiveTensorProduct 𝕜 E F) :
     equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : InductiveTensorProduct 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : InductiveTensorProduct 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : InductiveTensorProduct 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : InductiveTensorProduct 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : InductiveTensorProduct 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : InductiveTensorProduct 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) :
     (mk (u + v) : InductiveTensorProduct 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : InductiveTensorProduct 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) :
     (mk (u - v) : InductiveTensorProduct 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : InductiveTensorProduct 𝕜 E F) = c • mk u := rfl
 

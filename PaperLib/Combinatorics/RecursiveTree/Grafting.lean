@@ -48,6 +48,7 @@ mutual
   /-- Grafts `t₁` into `t₂` as a new child subtree at 1-indexed contour slot `pos`. -/
   def graftAtSlot : OrderedTree α → ℕ → OrderedTree α → OrderedTree α
     | .node r cs, pos, t₁ => .node r (graftInChildren cs pos t₁)
+
   /-- Auxiliary subtree contour grafting across sibling subtrees at 1-indexed contour slot `pos`. -/
   def graftInChildren : List (OrderedTree α) → ℕ → OrderedTree α → List (OrderedTree α)
     | [], _, t₁ => [t₁]
@@ -60,11 +61,14 @@ end
 /-- Definitional characterization of `OrderedTree.graftAtSlot`. -/
 theorem graftAtSlot_def (t₂ : OrderedTree α) (pos : ℕ) (t₁ : OrderedTree α) :
     t₂.graftAtSlot pos t₁ = node t₂.label (graftInChildren t₂.children pos t₁) := by cases t₂; rfl
+
 @[simp, grind =] theorem graftAtSlot_node (r : α) (cs : List (OrderedTree α)) (pos : ℕ)
     (t₁ : OrderedTree α) : (node r cs).graftAtSlot pos t₁ = node r (graftInChildren cs pos t₁) :=
   rfl
+
 @[simp, grind =] theorem graftInChildren_nil (pos : ℕ) (t₁ : OrderedTree α) :
     graftInChildren ([] : List (OrderedTree α)) pos t₁ = [t₁] := rfl
+
 @[simp, grind =] theorem graftInChildren_cons (c : OrderedTree α) (cs : List (OrderedTree α))
     (pos : ℕ) (t₁ : OrderedTree α) :
     graftInChildren (c :: cs) pos t₁ =
@@ -76,10 +80,12 @@ private theorem graftInChildren_cons_of_le_one {c : OrderedTree α} {cs : List (
     {pos : ℕ} (hp : pos ≤ 1) (t₁ : OrderedTree α) :
     graftInChildren (c :: cs) pos t₁ = t₁ :: c :: cs := by
   rw [graftInChildren_cons]; split_ifs; rfl
+
 private theorem graftInChildren_cons_of_lt_le {c : OrderedTree α} {cs : List (OrderedTree α)}
     {pos : ℕ} (hp₁ : 1 < pos) (hp₂ : pos ≤ c.slotCount + 1) (t₁ : OrderedTree α) :
     graftInChildren (c :: cs) pos t₁ = c.graftAtSlot (pos - 1) t₁ :: cs := by
   rw [graftInChildren_cons]; split_ifs <;> first | rfl | omega
+
 private theorem graftInChildren_cons_of_gt {c : OrderedTree α} {cs : List (OrderedTree α)}
     {pos : ℕ} (hp : c.slotCount + 1 < pos) (t₁ : OrderedTree α) :
     graftInChildren (c :: cs) pos t₁ = c :: graftInChildren cs (pos - (c.slotCount + 1)) t₁ := by
@@ -123,6 +129,7 @@ private theorem sum_map_nodeCount_graftInChildren (cs : List (OrderedTree α)) (
   induction t₂ generalizing pos with | node r cs ih =>
     rw [graftAtSlot_node, nodeCount_node, nodeCount_node,
       sum_map_nodeCount_graftInChildren cs t₁ ih pos]; omega
+
 /-- Subtree contour grafting increases the contour slot count of `t₂` by `2 * t₁.nodeCount`. -/
 @[simp, grind =] theorem slotCount_graftAtSlot (t₂ : OrderedTree α) (pos : ℕ) (t₁ : OrderedTree α) :
     (t₂.graftAtSlot pos t₁).slotCount = t₂.slotCount + 2 * t₁.nodeCount := by
@@ -180,9 +187,11 @@ theorem preOrderLabels_graftAtSlot_perm (t₂ : OrderedTree α) (pos : ℕ) (t�
     x ∈ (t₂.graftAtSlot pos t₁).preOrderLabels ↔
       x ∈ t₁.preOrderLabels ∨ x ∈ t₂.preOrderLabels := by
   simpa only [List.mem_append] using (t₂.preOrderLabels_graftAtSlot_perm pos t₁).mem_iff
+
 @[simp, grind =] theorem vertexFinset_graftAtSlot [DecidableEq α] (t₂ : OrderedTree α) (pos : ℕ)
     (t₁ : OrderedTree α) :
     (t₂.graftAtSlot pos t₁).vertexFinset = t₁.vertexFinset ∪ t₂.vertexFinset := by ext x; simp
+
 /-- `t₂.graftAtSlot pos t₁` has distinct labels iff `t₁` and `t₂` do and their labels are
 disjoint. -/
 @[simp, grind =] theorem isDistinctLabels_graftAtSlot_iff (t₂ : OrderedTree α) (pos : ℕ)
@@ -196,6 +205,7 @@ mutual
   /-- Vertex label in `t` under which 1-indexed contour slot `pos` attaches a grafted subtree. -/
   def parentAtSlot : OrderedTree α → ℕ → α
     | .node r cs, pos => parentInChildren r cs pos
+
   /-- Auxiliary parent-label lookup for contour slot `pos` among direct children `cs` of `r`. -/
   def parentInChildren (r : α) : List (OrderedTree α) → ℕ → α
     | [], _ => r
@@ -208,14 +218,17 @@ end
 /-- Definitional characterization of `OrderedTree.parentAtSlot`. -/
 theorem parentAtSlot_def (t : OrderedTree α) (pos : ℕ) :
     t.parentAtSlot pos = parentInChildren t.label t.children pos := by cases t; rfl
+
 @[simp, grind =] theorem parentAtSlot_leaf (r : α) (pos : ℕ) : (node r []).parentAtSlot pos = r :=
   rfl
+
 @[simp, grind =] theorem parentAtSlot_cons (r : α) (c : OrderedTree α) (cs : List (OrderedTree α))
     (pos : ℕ) :
     (node r (c :: cs)).parentAtSlot pos =
       if pos ≤ 1 then r
       else if pos ≤ c.slotCount + 1 then c.parentAtSlot (pos - 1)
       else (node r cs).parentAtSlot (pos - (c.slotCount + 1)) := rfl
+
 @[simp, grind =] theorem map_parentAtSlot (f : α → β) (t : OrderedTree α) (pos : ℕ) :
     (t.map f).parentAtSlot pos = f (t.parentAtSlot pos) := by
   induction t generalizing pos with | node r cs ih =>
@@ -312,6 +325,7 @@ mutual
   def extractSubtree : OrderedTree α → α → Option (OrderedTree α × OrderedTree α × ℕ)
     | .node r cs, target =>
       (extractSubtreeInChildren cs target).map fun p ↦ (.node r p.1, p.2.1, p.2.2)
+
   /-- Auxiliary depth-first subtree extraction across a list of sibling subtrees. -/
   def extractSubtreeInChildren :
       List (OrderedTree α) → α → Option (List (OrderedTree α) × OrderedTree α × ℕ)
@@ -328,11 +342,14 @@ end
 theorem extractSubtree_def (t : OrderedTree α) (target : α) :
     t.extractSubtree target = (extractSubtreeInChildren t.children target).map
       fun p ↦ (node t.label p.1, p.2.1, p.2.2) := by cases t; rfl
+
 @[simp, grind =] theorem extractSubtree_node (r : α) (cs : List (OrderedTree α)) (target : α) :
     (node r cs).extractSubtree target =
       (extractSubtreeInChildren cs target).map fun p ↦ (node r p.1, p.2.1, p.2.2) := rfl
+
 @[simp, grind =] theorem extractSubtreeInChildren_nil (target : α) :
     extractSubtreeInChildren ([] : List (OrderedTree α)) target = none := rfl
+
 /-- Recursive unfolding of `extractSubtreeInChildren` on a nonempty child list. -/
 theorem extractSubtreeInChildren_cons (c : OrderedTree α) (cs : List (OrderedTree α))
     (target : α) :
@@ -397,6 +414,7 @@ theorem mem_preOrderLabels_of_extractSubtree {t t₂ t₁ : OrderedTree α} {x :
     (h : t.extractSubtree x = some (t₂, t₁, pos)) : x ∈ t.preOrderLabels := by
   obtain ⟨hl, _, _, hgraft⟩ := graftAtSlot_of_extractSubtree h
   rw [← hgraft, mem_preOrderLabels_graftAtSlot_iff, ← hl]; exact Or.inl t₁.label_mem_preOrderLabels
+
 /-- If `x ∉ t.preOrderLabels`, then `t.extractSubtree x = none`. -/
 theorem extractSubtree_eq_none_of_notMem_preOrderLabels {t : OrderedTree α} {x : α}
     (hx : x ∉ t.preOrderLabels) : t.extractSubtree x = none := by
@@ -518,6 +536,7 @@ mutual
   /-- Assigns consecutive labels `k, k + 1, ..., k + t.nodeCount - 1` to `t` in pre-order. -/
   def indexFrom : OrderedTree α → ℕ → OrderedTree ℕ
     | .node _ cs, k => .node k (indexChildren cs (k + 1))
+
   /-- Auxiliary depth-first pre-order vertex indexing across sibling subtrees starting at `k`. -/
   def indexChildren : List (OrderedTree α) → ℕ → List (OrderedTree ℕ)
     | [], _ => []
@@ -526,20 +545,27 @@ end
 
 /-- Canonical 0-indexed depth-first pre-order vertex labelling `0, ..., t.nodeCount - 1` of `t`. -/
 def indexPreOrder (t : OrderedTree α) : OrderedTree ℕ := t.indexFrom 0
+
 /-- Definitional characterization of `OrderedTree.indexFrom`. -/
 theorem indexFrom_def (t : OrderedTree α) (k : ℕ) :
     t.indexFrom k = node k (indexChildren t.children (k + 1)) := by cases t; rfl
+
 /-- Definitional characterization of `OrderedTree.indexPreOrder`. -/
 theorem indexPreOrder_def (t : OrderedTree α) : t.indexPreOrder = t.indexFrom 0 := rfl
+
 @[simp, grind =] theorem indexFrom_node (l : α) (cs : List (OrderedTree α)) (k : ℕ) :
     (node l cs).indexFrom k = node k (indexChildren cs (k + 1)) := rfl
+
 @[simp, grind =] theorem indexChildren_nil (k : ℕ) :
     indexChildren ([] : List (OrderedTree α)) k = [] := rfl
+
 @[simp, grind =] theorem indexChildren_cons (c : OrderedTree α) (cs : List (OrderedTree α))
     (k : ℕ) : indexChildren (c :: cs) k = c.indexFrom k :: indexChildren cs (k + c.nodeCount) :=
   rfl
+
 @[simp, grind =] theorem label_indexFrom (t : OrderedTree α) (k : ℕ) : (t.indexFrom k).label = k :=
   by cases t; rfl
+
 @[simp, grind =] theorem label_indexPreOrder (t : OrderedTree α) : t.indexPreOrder.label = 0 :=
   t.label_indexFrom 0
 
@@ -560,14 +586,18 @@ private theorem flatten_preOrderLabels_indexChildren (cs : List (OrderedTree α)
   induction t generalizing k with | node l cs ih =>
     rw [indexFrom_node, preOrderLabels_node, nodeCount_node,
       flatten_preOrderLabels_indexChildren cs ih (k + 1), Nat.add_comm 1]; rfl
+
 @[simp, grind =] theorem nodeCount_indexFrom (t : OrderedTree α) (k : ℕ) :
     (t.indexFrom k).nodeCount = t.nodeCount := by
   rw [← length_preOrderLabels, preOrderLabels_indexFrom, List.length_range']
+
 @[simp, grind =] theorem slotCount_indexFrom (t : OrderedTree α) (k : ℕ) :
     (t.indexFrom k).slotCount = t.slotCount := by
   rw [slotCount_def, slotCount_def, nodeCount_indexFrom]
+
 @[simp, grind =] theorem nodeCount_indexPreOrder (t : OrderedTree α) :
     t.indexPreOrder.nodeCount = t.nodeCount := t.nodeCount_indexFrom 0
+
 @[simp, grind =] theorem slotCount_indexPreOrder (t : OrderedTree α) :
     t.indexPreOrder.slotCount = t.slotCount := t.slotCount_indexFrom 0
 
@@ -575,9 +605,11 @@ private theorem flatten_preOrderLabels_indexChildren (cs : List (OrderedTree α)
 theorem isDistinctLabels_indexFrom (t : OrderedTree α) (k : ℕ) :
     (t.indexFrom k).IsDistinctLabels := by
   rw [isDistinctLabels_def, preOrderLabels_indexFrom]; exact List.nodup_range'
+
 /-- Every canonically 0-indexed tree `t.indexPreOrder` has pairwise distinct vertex labels. -/
 theorem isDistinctLabels_indexPreOrder (t : OrderedTree α) :
     t.indexPreOrder.IsDistinctLabels := t.isDistinctLabels_indexFrom 0
+
 @[simp, grind =] theorem vertexFinset_indexFrom (t : OrderedTree α) (k : ℕ) :
     (t.indexFrom k).vertexFinset = Finset.Ico k (k + t.nodeCount) := by
   ext x; simp only [mem_vertexFinset_iff, preOrderLabels_indexFrom, List.mem_range'_1,
@@ -595,8 +627,10 @@ theorem isDistinctLabels_indexPreOrder (t : OrderedTree α) :
         intro m; simp only [indexChildren_cons, List.map_cons, ih c List.mem_cons_self m,
           ihcs (fun d hd ↦ ih d (List.mem_cons_of_mem c hd)) (m + c.nodeCount)]
     exact hcs (k + 1)
+
 @[simp, grind =] theorem map_unit_indexPreOrder (t : OrderedTree Unit) :
     t.indexPreOrder.map (fun _ ↦ ()) = t := map_unit_indexFrom t 0
+
 /-- Canonical pre-order vertex indexing `indexPreOrder` is injective on `OrderedTree Unit`. -/
 theorem indexPreOrder_injective :
     Function.Injective (indexPreOrder : OrderedTree Unit → OrderedTree ℕ) :=
@@ -628,8 +662,10 @@ decreasing_by
   · simp_wf; have := Finset.mem_antidiagonal.mp ijh.2; omega
 
 @[simp, grind =] theorem planeTreesOfSize_zero : planeTreesOfSize 0 = ∅ := by rw [planeTreesOfSize]
+
 @[simp, grind =] theorem planeTreesOfSize_one : planeTreesOfSize 1 = {node () []} := by
   rw [planeTreesOfSize]
+
 private theorem planeTreesOfSize_add_two (n : ℕ) :
     planeTreesOfSize (n + 2) =
       (Finset.antidiagonal n).biUnion fun ij ↦
@@ -702,31 +738,39 @@ variable {α : Type*}
 
 /-- Structural predicate asserting that `t` is a **ladder**: every node has `≤ 1` child. -/
 def IsLadder (t : OrderedTree α) : Prop := ∀ s ∈ t.subtrees, s.children.length ≤ 1
+
 /-- Definitional characterization of `OrderedTree.IsLadder`. -/
 theorem isLadder_def (t : OrderedTree α) :
     t.IsLadder ↔ ∀ s ∈ t.subtrees, s.children.length ≤ 1 := Iff.rfl
+
 /-- Computable decidability of `OrderedTree.IsLadder` for any label type `α`. -/
 instance instDecidableIsLadder (t : OrderedTree α) : Decidable t.IsLadder :=
   inferInstanceAs (Decidable (∀ s ∈ t.subtrees, s.children.length ≤ 1))
+
 @[simp, grind =] theorem isLadder_node_iff (r : α) (cs : List (OrderedTree α)) :
     (node r cs).IsLadder ↔ cs.length ≤ 1 ∧ ∀ c ∈ cs, c.IsLadder := by
   simp only [IsLadder, mem_subtrees_node]
   exact ⟨fun h ↦ ⟨h (node r cs) (Or.inl rfl), fun c hc s hs ↦ h s (Or.inr ⟨c, hc, hs⟩)⟩,
     by rintro ⟨h₀, hcs⟩ s (rfl | ⟨c, hc, hs⟩); exacts [h₀, hcs c hc s hs]⟩
+
 /-- Every single-vertex leaf is a ladder. -/
 theorem isLadder_leaf (r : α) : (node r []).IsLadder := by simp
 
 /-- Structural predicate asserting that `t` is a **corolla**: every child of the root is a leaf. -/
 def IsCorolla (t : OrderedTree α) : Prop := ∀ c ∈ t.children, c.children = []
+
 /-- Definitional characterization of `OrderedTree.IsCorolla`. -/
 theorem isCorolla_def (t : OrderedTree α) :
     t.IsCorolla ↔ ∀ c ∈ t.children, c.children = [] := Iff.rfl
+
 /-- Computable decidability of `OrderedTree.IsCorolla` for any label type `α`. -/
 instance instDecidableIsCorolla (t : OrderedTree α) : Decidable t.IsCorolla :=
   decidable_of_iff (∀ c ∈ t.children, c.children.isEmpty = true)
     (forall₂_congr fun _ _ ↦ List.isEmpty_iff)
+
 @[simp, grind =] theorem isCorolla_node_iff (r : α) (cs : List (OrderedTree α)) :
     (node r cs).IsCorolla ↔ ∀ c ∈ cs, c.children = [] := Iff.rfl
+
 /-- Every single-vertex leaf is a corolla. -/
 theorem isCorolla_leaf (r : α) : (node r []).IsCorolla := by simp
 end Classes
@@ -735,14 +779,18 @@ end Classes
 def ladderTree : ℕ → OrderedTree Unit
   | 0 => node () []
   | n + 1 => node () [ladderTree n]
+
 @[simp, grind =] theorem ladderTree_zero : ladderTree 0 = node () [] := rfl
+
 @[simp, grind =] theorem ladderTree_succ (n : ℕ) : ladderTree (n + 1) = node () [ladderTree n] :=
   rfl
+
 @[simp, grind =] theorem nodeCount_ladderTree : ∀ n : ℕ, (ladderTree n).nodeCount = n + 1
   | 0 => rfl
   | n + 1 => by
     simp only [ladderTree_succ, nodeCount_node, List.map_cons, List.map_nil, List.sum_cons,
       List.sum_nil, nodeCount_ladderTree n]; omega
+
 /-- Every `ladderTree n` satisfies `OrderedTree.IsLadder`. -/
 theorem isLadder_ladderTree : ∀ n : ℕ, (ladderTree n).IsLadder
   | 0 => isLadder_leaf ()
@@ -763,6 +811,7 @@ theorem eq_ladderTree_of_isLadder {t : OrderedTree Unit} {n : ℕ}
       simp only [nodeCount_node, List.map_singleton, List.sum_singleton] at hnc
       rw [ladderTree_succ, ih (hcs c List.mem_cons_self) (by omega)]
     · obtain ⟨hlen, _⟩ := (isLadder_node_iff () (c :: d :: ds)).mp ht; simp at hlen
+
 /-- Among unlabeled plane rooted trees of size `n + 1`, `ladderTree n` is the unique ladder. -/
 theorem filter_isLadder_planeTreesOfSize (n : ℕ) :
     {t ∈ planeTreesOfSize (n + 1) | t.IsLadder} = {ladderTree n} := by
@@ -772,15 +821,20 @@ theorem filter_isLadder_planeTreesOfSize (n : ℕ) :
 
 /-- The unique unlabeled corolla (star) tree on `n + 1` vertices: a root with `n` leaf children. -/
 def corollaTree (n : ℕ) : OrderedTree Unit := node () (List.replicate n (node () []))
+
 /-- Definitional characterization of `OrderedTree.corollaTree`. -/
 theorem corollaTree_def (n : ℕ) : corollaTree n = node () (List.replicate n (node () [])) := rfl
+
 @[simp, grind =] theorem corollaTree_zero : corollaTree 0 = node () [] := rfl
+
 @[simp, grind =] theorem nodeCount_corollaTree (n : ℕ) : (corollaTree n).nodeCount = n + 1 := by
   rw [corollaTree_def, nodeCount_node, List.map_replicate, nodeCount_leaf, List.sum_replicate,
     nsmul_eq_mul, Nat.cast_id, mul_one, Nat.add_comm]
+
 /-- Every `corollaTree n` satisfies `OrderedTree.IsCorolla`. -/
 theorem isCorolla_corollaTree (n : ℕ) : (corollaTree n).IsCorolla := by
   rw [corollaTree_def, isCorolla_node_iff]; intro c hc; rw [List.eq_of_mem_replicate hc]; rfl
+
 /-- Uniqueness of unlabeled corollas: every `t : OrderedTree Unit` of size `n + 1` satisfying
 `t.IsCorolla` equals `corollaTree n`. -/
 theorem eq_corollaTree_of_isCorolla {t : OrderedTree Unit} {n : ℕ}
@@ -793,6 +847,7 @@ theorem eq_corollaTree_of_isCorolla {t : OrderedTree Unit} {n : ℕ}
     rw [hrep, nodeCount_node, List.map_replicate, nodeCount_leaf, List.sum_replicate,
       nsmul_eq_mul, Nat.cast_id, mul_one] at hnc; omega
   rw [corollaTree_def, ← hlen, ← hrep]
+
 /-- Among unlabeled plane rooted trees of size `n + 1`, `corollaTree n` is the unique corolla. -/
 theorem filter_isCorolla_planeTreesOfSize (n : ℕ) :
     {t ∈ planeTreesOfSize (n + 1) | t.IsCorolla} = {corollaTree n} := by
@@ -802,10 +857,13 @@ theorem filter_isCorolla_planeTreesOfSize (n : ℕ) :
 
 /-- At vertex count `3`, the ladder `ladderTree 2` and corolla `corollaTree 2` are distinct. -/
 theorem ladderTree_two_ne_corollaTree_two : ladderTree 2 ≠ corollaTree 2 := by decide
+
 /-- The 3-vertex ladder `ladderTree 2` is not a corolla. -/
 theorem not_isCorolla_ladderTree_two : ¬ (ladderTree 2).IsCorolla := by decide
+
 /-- The 3-vertex corolla `corollaTree 2` is not a ladder. -/
 theorem not_isLadder_corollaTree_two : ¬ (corollaTree 2).IsLadder := by decide
+
 /-- The `catalan 2 = 2` unlabeled plane rooted trees on `3` vertices are precisely `ladderTree 2`
 and `corollaTree 2`. -/
 theorem planeTreesOfSize_three : planeTreesOfSize 3 = {ladderTree 2, corollaTree 2} := by

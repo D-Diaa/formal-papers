@@ -90,31 +90,43 @@ theorem isBistableTravelingWave_iff {f : ℝ → ℝ} {c : ℝ} {U : ℝ → ℝ
 namespace IsBistableTravelingWave
 variable {f g : ℝ → ℝ} {c : ℝ} {U : ℝ → ℝ}
 theorem unitWave (hU : IsBistableTravelingWave f c U) : IsUnitIntervalTravelingWave f c U := hU.1
+
 theorem sol (hU : IsBistableTravelingWave f c U) : IsDampedSecondOrderSolution f c U := hU.1.1
+
 theorem mem_Ioo (hU : IsBistableTravelingWave f c U) (s : ℝ) : U s ∈ Ioo (0 : ℝ) 1 := hU.1.2.1 s
+
 theorem tendsto_atBot (hU : IsBistableTravelingWave f c U) : Tendsto U atBot (𝓝 0) := hU.1.2.2.1
+
 theorem tendsto_atTop (hU : IsBistableTravelingWave f c U) : Tendsto U atTop (𝓝 1) := hU.1.2.2.2
+
 theorem deriv_pos (hU : IsBistableTravelingWave f c U) (s : ℝ) : 0 < deriv U s := hU.2.1 s
+
 theorem strictMono (hU : IsBistableTravelingWave f c U) : StrictMono U :=
   strictMono_of_deriv_pos hU.deriv_pos
+
 theorem tendsto_deriv_atBot (hU : IsBistableTravelingWave f c U) :
     Tendsto (deriv U) atBot (𝓝 0) := hU.2.2.1
+
 theorem tendsto_deriv_atTop (hU : IsBistableTravelingWave f c U) :
     Tendsto (deriv U) atTop (𝓝 0) := hU.2.2.2
+
 /-- Every `IsBistableTravelingWave` is a positive unstable saddle branch at `(0, 0)`. -/
 theorem isUnstableSaddleBranch (hU : IsBistableTravelingWave f c U) :
     IsUnstableSaddleBranch f c U :=
   ⟨hU.sol, hU.tendsto_atBot, hU.tendsto_deriv_atBot,
     0, fun s _ ↦ ⟨(hU.mem_Ioo s).1, hU.deriv_pos s⟩⟩
+
 /-- Every `IsBistableTravelingWave` is a positive stable saddle branch at `(1, 0)`. -/
 theorem isStableSaddleBranch (hU : IsBistableTravelingWave f c U) :
     IsStableSaddleBranch f c U :=
   ⟨hU.sol, hU.tendsto_atTop, hU.tendsto_deriv_atTop,
     0, fun s _ ↦ ⟨(hU.mem_Ioo s).2, hU.deriv_pos s⟩⟩
+
 /-- The initial rising domain of any `IsBistableTravelingWave` is all of `ℝ`. -/
 theorem saddleRisingDomain_eq_univ (hU : IsBistableTravelingWave f c U) :
     saddleRisingDomain U = univ :=
   eq_univ_of_forall fun _ t _ ↦ ⟨(hU.mem_Ioo t).1, hU.deriv_pos t⟩
+
 /-- The range of any `IsBistableTravelingWave` is `(0, 1)`. -/
 theorem image_saddleRisingDomain_eq_Ioo (hU : IsBistableTravelingWave f c U) :
     U '' saddleRisingDomain U = Ioo (0 : ℝ) 1 := by
@@ -123,6 +135,7 @@ theorem image_saddleRisingDomain_eq_Ioo (hU : IsBistableTravelingWave f c U) :
   obtain ⟨s₂, hs₂⟩ := (hU.tendsto_atTop.eventually (Ioi_mem_nhds hx.2)).exists
   obtain ⟨s, _, hsu⟩ := exists_le_eq_of_tendsto_atBot hU.sol.continuous hU.tendsto_atBot hx.1 hs₂.le
   exact ⟨s, hsu⟩
+
 /-- Spatial translation preserves `IsBistableTravelingWave`. -/
 theorem translate (hU : IsBistableTravelingWave f c U) (τ : ℝ) :
     IsBistableTravelingWave f c (fun s ↦ U (s + τ)) := by
@@ -131,10 +144,12 @@ theorem translate (hU : IsBistableTravelingWave f c U) (τ : ℝ) :
   refine ⟨hU.unitWave.translate τ, fun s ↦ by rw [hdeq]; exact hU.deriv_pos (s + τ),
     by rw [hdeq]; exact hU.tendsto_deriv_atBot.comp (tendsto_id.atBot_add tendsto_const_nhds),
     by rw [hdeq]; exact hU.tendsto_deriv_atTop.comp (tendsto_id.atTop_add tendsto_const_nhds)⟩
+
 /-- Congruence of `IsBistableTravelingWave` when `f` and `g` agree on `(0, 1)`. -/
 theorem congr_of_eqOn (hU : IsBistableTravelingWave f c U) (hfg : EqOn f g (Ioo (0 : ℝ) 1)) :
     IsBistableTravelingWave g c U :=
   ⟨hU.unitWave.congr_of_eqOn hfg, hU.deriv_pos, hU.tendsto_deriv_atBot, hU.tendsto_deriv_atTop⟩
+
 /-- Reflection symmetry `reflectWave` preserves `IsBistableTravelingWave`. -/
 theorem reflect (hU : IsBistableTravelingWave f c U) :
     IsBistableTravelingWave (reflectBistable f) (-c) (reflectWave U) := by
@@ -846,6 +861,7 @@ nonlinearity `f` with threshold `η` (totalized to `0` when `¬ IsCompactInterva
 def bistableWaveSpeed (f : ℝ → ℝ) (η : ℝ) : ℝ :=
   @dite ℝ (IsCompactIntervalBistable f η) (Classical.propDecidable _)
     (fun hf ↦ (exists_isBistableTravelingWave hf).choose) (fun _ ↦ 0)
+
 theorem bistableWaveSpeed_def (f : ℝ → ℝ) (η : ℝ) :
     bistableWaveSpeed f η = @dite ℝ (IsCompactIntervalBistable f η) (Classical.propDecidable _)
       (fun hf ↦ (exists_isBistableTravelingWave hf).choose) (fun _ ↦ 0) := rfl
@@ -855,6 +871,7 @@ bistable nonlinearity `f` (totalized to `0` when `¬ IsCompactIntervalBistable f
 def bistableWaveProfile (f : ℝ → ℝ) (η : ℝ) : ℝ → ℝ :=
   @dite (ℝ → ℝ) (IsCompactIntervalBistable f η) (Classical.propDecidable _)
     (fun hf ↦ (exists_isBistableTravelingWave hf).choose_spec.choose) (fun _ _ ↦ 0)
+
 theorem bistableWaveProfile_def (f : ℝ → ℝ) (η : ℝ) :
     bistableWaveProfile f η = @dite (ℝ → ℝ) (IsCompactIntervalBistable f η)
       (Classical.propDecidable _)

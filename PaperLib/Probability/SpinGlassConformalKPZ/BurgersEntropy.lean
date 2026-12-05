@@ -10,20 +10,23 @@ import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Kruzhkov Entropy Existence for 1D Burgers via Cole–Hopf Vanishing Viscosity
+# Cole–Hopf Viscous Burgers Solutions and Vanishing-Viscosity Convergence
 
-Proves `isKruzhkovEntropySolution_burgersHopfLaxDensity`: for every measurable initial profile
-$\rho_0 : \mathbb{R} \to [0, 1]$, the explicit Hopf–Lax density `burgersHopfLaxDensity ρ₀` is a
-Kruzhkov entropy weak solution of $\partial_t \rho + \partial_u(\rho(1 - \rho)) = 0$.
+Constructs and analyzes the Cole–Hopf viscous Burgers solutions for measurable initial profiles
+$\rho_0 : \mathbb{R} \to [0, 1]$ and establishes their vanishing-viscosity limit toward the
+Hopf–Lax density `burgersHopfLaxDensity ρ₀`.
 
-1. Cole–Hopf heat-kernel integrals $I_\nu(t, x)$ and exact viscous Burgers solutions
-   $\rho_\nu = \nu \partial_x I_\nu / I_\nu$, with Laplace potential limit $\nu \log I_\nu \to U$
-   and monotone-slope convergence $\rho_\nu(t, x) \to \rho(t, x)$ at continuity points of
-   $y^*(t, \cdot)$.
-2. Viscous Kruzhkov entropy inequality and initial trace for continuous $\rho_0 : \mathbb{R} \to
-   [0, 1]$, passing to $\nu \downarrow 0$.
-3. Smooth mollification $\rho_0^{(m)} \to \rho_0$ in $L^1_{\mathrm{loc}}$ to upgrade from
-   continuous to general measurable $\rho_0 : \mathbb{R} \to [0, 1]$.
+1. Gaussian domination and Cole–Hopf heat-kernel integrals $I_\nu(t, x)$ and their derivatives on
+   $(0, \infty) \times \mathbb{R}$.
+2. Viscous Burgers potentials `chPot` and densities `chRho` ($\rho_\nu = \nu \partial_x I_\nu /
+   I_\nu$) satisfying the viscous Burgers PDE (`chRho_viscous_burgers`), together with the Laplace
+   potential limit $\nu \log I_\nu \to U$, the monotone-slope squeeze
+   `tendsto_of_monotone_slope_squeeze`, and pointwise convergence `tendsto_chRho_of_continuousAt`
+   at continuity points of `burgersRightMaximizer ρ₀ t`.
+3. Joint continuity of `chRho`, `chRhoX`, `chRhoXX`, and `chRhoT` on
+   $(0, \infty) \times \mathbb{R}$, together with the $[0, 1]$ range bound
+   `chRho_mem_Icc_of_continuous` and initial trace `tendsto_chRho_zero` for continuous
+   $\rho_0 : \mathbb{R} \to [0, 1]$.
 -/
 
 public section

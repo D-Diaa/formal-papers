@@ -51,6 +51,7 @@ namespace SimpleGraph
 section EuclideanField
 /-- The $\ell^2$ space of $\mathbb{R}^d$-valued vector fields over an index type `ι`. -/
 abbrev EuclideanField (ι : Type*) (d : ℕ) : Type _ := PiLp 2 (fun _ : ι ↦ EuclideanSpace ℝ (Fin d))
+
 /-- Canonical linear isometry flattening `EuclideanField ι d` to `EuclideanSpace ℝ (ι × Fin d)`. -/
 noncomputable def euclideanFieldEquivFlat {ι : Type*} [Fintype ι] (d : ℕ) :
     EuclideanField ι d ≃ₗᵢ[ℝ] EuclideanSpace ℝ (ι × Fin d) where
@@ -64,10 +65,13 @@ noncomputable def euclideanFieldEquivFlat {ι : Type*} [Fintype ι] (d : ℕ) :
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
       Fintype.sum_prod_type, PiLp.norm_sq_eq_of_L2]
     exact Finset.sum_congr rfl fun i _ ↦ (EuclideanSpace.real_norm_sq_eq (f i)).symm
+
 lemma euclideanFieldEquivFlat_def {ι : Type*} [Fintype ι] (d : ℕ) (f : EuclideanField ι d) :
     euclideanFieldEquivFlat d f = WithLp.toLp 2 (fun p : ι × Fin d ↦ (f p.1).ofLp p.2) := rfl
+
 @[simp, grind =] lemma euclideanFieldEquivFlat_apply {ι : Type*} [Fintype ι] (d : ℕ)
     (f : EuclideanField ι d) (p : ι × Fin d) : euclideanFieldEquivFlat d f p = f p.1 p.2 := rfl
+
 @[simp, grind =] lemma euclideanFieldEquivFlat_symm_apply {ι : Type*} [Fintype ι] (d : ℕ)
     (g : EuclideanSpace ℝ (ι × Fin d)) (i : ι) (r : Fin d) :
     (euclideanFieldEquivFlat d).symm g i r = g (i, r) := rfl
@@ -82,22 +86,27 @@ private lemma coe_inv_orthogonalGroup (O : Matrix.orthogonalGroup (Fin d) ℝ) :
   calc (O⁻¹).1 = (O⁻¹).1 * (O.1 * O.1ᵀ) := by rw [h2, Matrix.mul_one]
     _ = ((O⁻¹).1 * O.1) * O.1ᵀ := (Matrix.mul_assoc _ _ _).symm
     _ = O.1ᵀ := by rw [h1, Matrix.one_mul]
+
 private lemma toEuclideanLin_one_orthogonalGroup (x : EuclideanSpace ℝ (Fin d)) :
     (1 : Matrix.orthogonalGroup (Fin d) ℝ).1.toEuclideanLin x = x := by simp
+
 private lemma toEuclideanLin_mul_orthogonalGroup (O₁ O₂ : Matrix.orthogonalGroup (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     (O₁ * O₂).1.toEuclideanLin x = O₁.1.toEuclideanLin (O₂.1.toEuclideanLin x) := by
   rw [Submonoid.coe_mul, Matrix.toLpLin_mul_same, LinearMap.comp_apply]
+
 private lemma inner_toEuclideanLin_transpose_left {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (A : Matrix m n ℝ) (x : EuclideanSpace ℝ m)
     (y : EuclideanSpace ℝ n) : ⟪Aᵀ.toEuclideanLin x, y⟫_ℝ = ⟪x, A.toEuclideanLin y⟫_ℝ := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
     Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
+
 private lemma inner_orthogonalGroup_toEuclideanLin (O : Matrix.orthogonalGroup (Fin d) ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪O.1.toEuclideanLin x, O.1.toEuclideanLin y⟫_ℝ = ⟪x, y⟫_ℝ := by
   rw [← inner_toEuclideanLin_transpose_left, ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same,
     (Matrix.mem_orthogonalGroup_iff' (Fin d) ℝ).mp O.2, Matrix.toLpLin_one, LinearMap.id_apply]
+
 private lemma norm_orthogonalGroup_toEuclideanLin (O : Matrix.orthogonalGroup (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ‖O.1.toEuclideanLin x‖ = ‖x‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
@@ -120,44 +129,60 @@ variable {V : Type*} {G : SimpleGraph V} {d : ℕ}
 @[ext] theorem ext {σ₁ σ₂ : G.OrthogonalConnection d}
     (h : ∀ ⦃i j : V⦄ (hadj : G.Adj i j), σ₁.toMatrix hadj = σ₂.toMatrix hadj) : σ₁ = σ₂ := by
   cases σ₁; cases σ₂; congr; funext i j hadj; exact h hadj
+
 /-- The underlying matrix along a reversed adjacency is the transpose of the forward matrix. -/
 theorem coe_toMatrix_symm (σ : G.OrthogonalConnection d) {i j : V} (h : G.Adj i j) :
     (σ.toMatrix h.symm).1 = (σ.toMatrix h).1ᵀ := by rw [σ.symm_eq h, coe_inv_orthogonalGroup]
+
 /-- The trivial $\mathrm{O}(d)$-connection assigning `1` to every adjacency. -/
 def trivial (G : SimpleGraph V) (d : ℕ) : G.OrthogonalConnection d :=
   ⟨fun _ _ _ ↦ 1, fun _ _ _ ↦ inv_one.symm⟩
+
 @[simp, grind =] lemma trivial_toMatrix {i j : V} (h : G.Adj i j) :
     (trivial G d).toMatrix h = 1 := rfl
+
 /-- The all-negative $\mathrm{O}(d)$-connection assigning `-1` to every adjacency. -/
 def allNeg (G : SimpleGraph V) (d : ℕ) : G.OrthogonalConnection d :=
   ⟨fun _ _ _ ↦ -1, fun _ _ _ ↦ eq_inv_of_mul_eq_one_left (by rw [neg_mul_neg, one_mul])⟩
+
 @[simp, grind =] lemma allNeg_toMatrix {i j : V} (h : G.Adj i j) :
     (allNeg G d).toMatrix h = -1 := rfl
+
 /-- Parallel-transport action of `σ` along `h : G.Adj i j` on `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def act (σ : G.OrthogonalConnection d) {i j : V} (h : G.Adj i j)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := (σ.toMatrix h).1.toEuclideanLin x
+
 @[simp, grind =] lemma act_trivial {i j : V} (h : G.Adj i j) (x : EuclideanSpace ℝ (Fin d)) :
     (trivial G d).act h x = x := by simp [act]
 section ActLemmas
 variable (σ : G.OrthogonalConnection d) {i j : V} (h : G.Adj i j)
 lemma act_def (x : EuclideanSpace ℝ (Fin d)) : σ.act h x = (σ.toMatrix h).1.toEuclideanLin x := rfl
+
 @[simp, grind =] lemma act_zero : σ.act h 0 = 0 := map_zero _
+
 @[simp, grind =] lemma act_add (x y : EuclideanSpace ℝ (Fin d)) :
     σ.act h (x + y) = σ.act h x + σ.act h y := map_add _ x y
+
 @[simp, grind =] lemma act_neg (x : EuclideanSpace ℝ (Fin d)) : σ.act h (-x) = -σ.act h x :=
   map_neg _ x
+
 @[simp, grind =] lemma act_sub (x y : EuclideanSpace ℝ (Fin d)) :
     σ.act h (x - y) = σ.act h x - σ.act h y := map_sub _ x y
+
 @[simp, grind =] lemma act_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     σ.act h (c • x) = c • σ.act h x := map_smul _ c x
+
 @[simp, grind =] lemma norm_act (x : EuclideanSpace ℝ (Fin d)) : ‖σ.act h x‖ = ‖x‖ :=
   norm_orthogonalGroup_toEuclideanLin (σ.toMatrix h) x
+
 @[simp, grind =] lemma inner_act (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪σ.act h x, σ.act h y⟫_ℝ = ⟪x, y⟫_ℝ := inner_orthogonalGroup_toEuclideanLin (σ.toMatrix h) x y
+
 @[simp, grind =] lemma act_symm_act (x : EuclideanSpace ℝ (Fin d)) :
     σ.act h.symm (σ.act h x) = x := by
   rw [act_def, act_def, σ.symm_eq h, ← toEuclideanLin_mul_orthogonalGroup, inv_mul_cancel,
     toEuclideanLin_one_orthogonalGroup]
+
 /-- Transport along a reversed edge is the Hilbert-space adjoint of forward transport. -/
 theorem inner_act_symm_left (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪σ.act h.symm x, y⟫_ℝ = ⟪x, σ.act h y⟫_ℝ := by
@@ -182,6 +207,7 @@ theorem isGraphOrientation_orientedEdge :
   · rcases lt_or_gt_of_ne huv.ne with hlt | hgt
     · exact ⟨⟨(u, v), hlt, huv⟩, Or.inl ⟨rfl, rfl⟩⟩
     · exact ⟨⟨(v, u), hgt, huv.symm⟩, Or.inr ⟨rfl, rfl⟩⟩
+
 /-- Bijection between assignments `G.OrientedEdge → O(d)` and `G.OrthogonalConnection d`. -/
 def orientedEdgeConnectionEquiv :
     (G.OrientedEdge → Matrix.orthogonalGroup (Fin d) ℝ) ≃ G.OrthogonalConnection d where
@@ -196,15 +222,18 @@ def orientedEdgeConnectionEquiv :
   left_inv σ₀ := by funext e; dsimp; simp only [e.2.1, ↓reduceDIte]
   right_inv σ := OrthogonalConnection.ext fun i j h ↦ by
     dsimp; split_ifs with hlt <;> [rfl; rw [σ.symm_eq h, inv_inv]]
+
 @[simp] lemma orientedEdgeConnectionEquiv_toMatrix_of_lt
     (σ₀ : G.OrientedEdge → Matrix.orthogonalGroup (Fin d) ℝ) {i j : V} (hij : i < j)
     (h : G.Adj i j) : (G.orientedEdgeConnectionEquiv d σ₀).toMatrix h = σ₀ ⟨(i, j), hij, h⟩ := by
   dsimp [orientedEdgeConnectionEquiv]; simp [hij]
+
 @[simp] lemma orientedEdgeConnectionEquiv_toMatrix_of_gt
     (σ₀ : G.OrientedEdge → Matrix.orthogonalGroup (Fin d) ℝ) {i j : V} (hji : j < i)
     (h : G.Adj i j) :
     (G.orientedEdgeConnectionEquiv d σ₀).toMatrix h = (σ₀ ⟨(j, i), hji, h.symm⟩)⁻¹ := by
   dsimp [orientedEdgeConnectionEquiv]; simp [lt_asymm hji]
+
 @[simp, grind =] lemma orientedEdgeConnectionEquiv_symm_apply
     (σ : G.OrthogonalConnection d) (e : G.OrientedEdge) :
     (G.orientedEdgeConnectionEquiv d).symm σ e = σ.toMatrix e.2.2 := rfl
@@ -221,60 +250,79 @@ def walkProd (σ : G.OrthogonalConnection d) :
     ∀ {u v : V}, G.Walk u v → Matrix.orthogonalGroup (Fin d) ℝ
   | _, _, .nil => 1
   | _, _, .cons h p => σ.toMatrix h * σ.walkProd p
+
 lemma walkProd_def (σ : G.OrthogonalConnection d) {u v : V} (p : G.Walk u v) :
     σ.walkProd p = match p with | .nil => 1 | .cons h q => σ.toMatrix h * σ.walkProd q := by
   cases p <;> rfl
+
 @[simp, grind =] lemma walkProd_nil (σ : G.OrthogonalConnection d) (u : V) :
     σ.walkProd (Walk.nil : G.Walk u u) = 1 := rfl
+
 @[simp, grind =] lemma walkProd_cons (σ : G.OrthogonalConnection d) {u v w : V}
     (h : G.Adj u v) (p : G.Walk v w) :
     σ.walkProd (Walk.cons h p) = σ.toMatrix h * σ.walkProd p := rfl
+
 @[simp, grind =] lemma walkProd_append (σ : G.OrthogonalConnection d) {u v w : V}
     (p : G.Walk u v) (q : G.Walk v w) :
     σ.walkProd (p.append q) = σ.walkProd p * σ.walkProd q := by
   induction p with | nil => simp | cons h p ih => simp [ih, mul_assoc]
+
 @[simp, grind =] lemma walkProd_reverse (σ : G.OrthogonalConnection d) {u v : V} (p : G.Walk u v) :
     σ.walkProd p.reverse = (σ.walkProd p)⁻¹ := by
   induction p with | nil => simp | cons h p ih => simp [ih, σ.symm_eq h]
+
 @[simp, grind =] lemma walkProd_trivial {u v : V} (p : G.Walk u v) :
     (trivial G d).walkProd p = 1 := by
   induction p with | nil => simp | cons _ _ ih => simp [ih]
+
 /-- Walk holonomy along `p.concat h` multiplies on the right by `σ.toMatrix h`. -/
 theorem walkProd_concat (σ : G.OrthogonalConnection d) {u v w : V}
     (p : G.Walk u v) (h : G.Adj v w) : σ.walkProd (p.concat h) = σ.walkProd p * σ.toMatrix h := by
   rw [Walk.concat_eq_append]; simp
+
 /-- Parallel-transport action along `p : G.Walk u v` from the fiber at `v` to the fiber at `u`. -/
 noncomputable def walkAct (σ : G.OrthogonalConnection d) {u v : V} (p : G.Walk u v)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := (σ.walkProd p).1.toEuclideanLin x
+
 @[simp, grind =] lemma walkAct_nil (σ : G.OrthogonalConnection d) (u : V)
     (x : EuclideanSpace ℝ (Fin d)) : σ.walkAct (Walk.nil : G.Walk u u) x = x := by
   simp [walkAct]
+
 @[simp, grind =] lemma walkAct_trivial {u v : V} (p : G.Walk u v)
     (x : EuclideanSpace ℝ (Fin d)) : (trivial G d).walkAct p x = x := by simp [walkAct]
 section WalkActLemmas
 variable (σ : G.OrthogonalConnection d) {u v : V} (p : G.Walk u v)
 lemma walkAct_def (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p x = (σ.walkProd p).1.toEuclideanLin x := rfl
+
 @[simp, grind =] lemma walkAct_reverse_walkAct (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p.reverse (σ.walkAct p x) = x := by
   rw [walkAct_def, walkAct_def, walkProd_reverse, ← toEuclideanLin_mul_orthogonalGroup,
     inv_mul_cancel, toEuclideanLin_one_orthogonalGroup]
+
 @[simp, grind =] lemma walkAct_walkAct_reverse (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p (σ.walkAct p.reverse x) = x := by
   rw [walkAct_def, walkAct_def, walkProd_reverse, ← toEuclideanLin_mul_orthogonalGroup,
     mul_inv_cancel, toEuclideanLin_one_orthogonalGroup]
+
 @[simp, grind =] lemma norm_walkAct (x : EuclideanSpace ℝ (Fin d)) : ‖σ.walkAct p x‖ = ‖x‖ :=
   norm_orthogonalGroup_toEuclideanLin (σ.walkProd p) x
+
 @[simp, grind =] lemma inner_walkAct (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪σ.walkAct p x, σ.walkAct p y⟫_ℝ = ⟪x, y⟫_ℝ :=
   inner_orthogonalGroup_toEuclideanLin (σ.walkProd p) x y
+
 @[simp, grind =] lemma walkAct_zero : σ.walkAct p 0 = 0 := map_zero _
+
 @[simp, grind =] lemma walkAct_add (x y : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p (x + y) = σ.walkAct p x + σ.walkAct p y := map_add _ x y
+
 @[simp, grind =] lemma walkAct_neg (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p (-x) = -σ.walkAct p x := map_neg _ x
+
 @[simp, grind =] lemma walkAct_sub (x y : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p (x - y) = σ.walkAct p x - σ.walkAct p y := map_sub _ x y
+
 @[simp, grind =] lemma walkAct_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct p (c • x) = c • σ.walkAct p x := map_smul _ c x
 end WalkActLemmas
@@ -282,20 +330,26 @@ end WalkActLemmas
     (p : G.Walk v w) (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct (Walk.cons h p) x = σ.act h (σ.walkAct p x) := by
   rw [walkAct_def, walkProd_cons, toEuclideanLin_mul_orthogonalGroup, ← act_def, ← walkAct_def]
+
 @[simp, grind =] lemma walkAct_append (σ : G.OrthogonalConnection d) {u v w : V} (p : G.Walk u v)
     (q : G.Walk v w) (x : EuclideanSpace ℝ (Fin d)) :
     σ.walkAct (p.append q) x = σ.walkAct p (σ.walkAct q x) := by
   rw [walkAct_def, walkProd_append, toEuclideanLin_mul_orthogonalGroup, ← walkAct_def,
     ← walkAct_def]
+
 /-- Consistency (flatness) of `σ`: every closed walk at every vertex has holonomy `1`. -/
 def IsConsistent (σ : G.OrthogonalConnection d) : Prop :=
   ∀ (u : V) (c : G.Walk u u), σ.walkProd c = 1
+
 lemma isConsistent_def (σ : G.OrthogonalConnection d) :
     σ.IsConsistent ↔ ∀ (u : V) (c : G.Walk u u), σ.walkProd c = 1 := Iff.rfl
+
 @[simp, grind =] lemma isConsistent_iff (σ : G.OrthogonalConnection d) :
     σ.IsConsistent ↔ ∀ (u : V) (c : G.Walk u u), σ.walkProd c = 1 := Iff.rfl
+
 /-- The trivial connection is consistent on every simple graph. -/
 theorem isConsistent_trivial : (trivial G d).IsConsistent := by simp
+
 /-- On a preconnected graph, consistency reduces to closed walks based at a single vertex `v₀`. -/
 theorem isConsistent_iff_based {σ : G.OrthogonalConnection d} (hconn : G.Preconnected) (v₀ : V) :
     σ.IsConsistent ↔ ∀ c : G.Walk v₀ v₀, σ.walkProd c = 1 := by
@@ -305,35 +359,43 @@ theorem isConsistent_iff_based {σ : G.OrthogonalConnection d} (hconn : G.Precon
   calc σ.walkProd c = (σ.walkProd γ)⁻¹ * (σ.walkProd γ * (σ.walkProd c * (σ.walkProd γ)⁻¹)) *
         σ.walkProd γ := by group
     _ = 1 := by rw [hc]; group
+
 /-- Vertex gauge switching of `σ` by `τ : V → O(d)`: `σ_{ij} ↦ (τ i)⁻¹ * σ_{ij} * τ j`. -/
 def switch (σ : G.OrthogonalConnection d)
     (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) : G.OrthogonalConnection d where
   toMatrix {i j} h := (τ i)⁻¹ * σ.toMatrix h * τ j
   symm_eq {i j} h := by rw [σ.symm_eq h]; group
+
 lemma switch_def (σ : G.OrthogonalConnection d) (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) :
     σ.switch τ = { toMatrix := fun {i j} h ↦ (τ i)⁻¹ * σ.toMatrix h * τ j
                    symm_eq := fun {i j} h ↦ by rw [σ.symm_eq h]; group } := rfl
+
 @[simp, grind =] lemma toMatrix_switch (σ : G.OrthogonalConnection d)
     (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) {i j : V} (h : G.Adj i j) :
     (σ.switch τ).toMatrix h = (τ i)⁻¹ * σ.toMatrix h * τ j := rfl
+
 @[simp] lemma switch_one (σ : G.OrthogonalConnection d) : σ.switch 1 = σ := by ext i j h; simp
+
 @[simp, grind =] lemma walkProd_switch (σ : G.OrthogonalConnection d)
     (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) {u v : V} (p : G.Walk u v) :
     (σ.switch τ).walkProd p = (τ u)⁻¹ * σ.walkProd p * τ v := by
   induction p with
   | nil => simp
   | cons h p ih => rw [walkProd_cons, ih, toMatrix_switch, walkProd_cons]; group
+
 /-- Parallel transport under a gauge-switched connection conjugates by the vertex gauges. -/
 theorem act_switch (σ : G.OrthogonalConnection d) (τ : V → Matrix.orthogonalGroup (Fin d) ℝ)
     {i j : V} (h : G.Adj i j) (x : EuclideanSpace ℝ (Fin d)) :
     (σ.switch τ).act h x = (τ i)⁻¹.1.toEuclideanLin (σ.act h ((τ j).1.toEuclideanLin x)) := by
   rw [act_def, toMatrix_switch, mul_assoc, toEuclideanLin_mul_orthogonalGroup,
     toEuclideanLin_mul_orthogonalGroup, ← act_def]
+
 /-- Iterative gauge switching composes via pointwise multiplication in `V → O(d)`. -/
 theorem switch_switch (σ : G.OrthogonalConnection d)
     (τ₁ τ₂ : V → Matrix.orthogonalGroup (Fin d) ℝ) :
     (σ.switch τ₁).switch τ₂ = σ.switch (τ₁ * τ₂) := by
   ext i j h; simp only [toMatrix_switch, Pi.mul_apply]; group
+
 /-- Consistency is invariant under vertex gauge switching. -/
 theorem isConsistent_switch_iff (σ : G.OrthogonalConnection d)
     (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) : (σ.switch τ).IsConsistent ↔ σ.IsConsistent := by
@@ -341,27 +403,35 @@ theorem isConsistent_switch_iff (σ : G.OrthogonalConnection d)
   refine forall_congr' fun u ↦ forall_congr' fun c ↦ ⟨fun h ↦ ?_, fun h ↦ by rw [h]; group⟩
   calc σ.walkProd c = τ u * ((τ u)⁻¹ * σ.walkProd c * τ u) * (τ u)⁻¹ := by group
     _ = 1 := by rw [h]; group
+
 /-- Switching equivalence of orthogonal connections: `ρ = σ.switch τ` for some `τ : V → O(d)`. -/
 def SwitchingEquiv (ρ σ : G.OrthogonalConnection d) : Prop :=
   ∃ τ : V → Matrix.orthogonalGroup (Fin d) ℝ, ρ = σ.switch τ
+
 lemma switchingEquiv_def (ρ σ : G.OrthogonalConnection d) :
     ρ.SwitchingEquiv σ ↔ ∃ τ : V → Matrix.orthogonalGroup (Fin d) ℝ, ρ = σ.switch τ := Iff.rfl
+
 @[simp, grind =] lemma switchingEquiv_iff (ρ σ : G.OrthogonalConnection d) :
     ρ.SwitchingEquiv σ ↔ ∃ τ : V → Matrix.orthogonalGroup (Fin d) ℝ, ρ = σ.switch τ := Iff.rfl
+
 /-- Reflexivity of `SwitchingEquiv`. -/
 theorem SwitchingEquiv.refl (σ : G.OrthogonalConnection d) : σ.SwitchingEquiv σ :=
   ⟨1, σ.switch_one.symm⟩
+
 /-- Symmetry of `SwitchingEquiv`. -/
 theorem SwitchingEquiv.symm {ρ σ : G.OrthogonalConnection d} (h : ρ.SwitchingEquiv σ) :
     σ.SwitchingEquiv ρ := by
   obtain ⟨τ, rfl⟩ := h; exact ⟨τ⁻¹, by rw [switch_switch, mul_inv_cancel, switch_one]⟩
+
 /-- Transitivity of `SwitchingEquiv`. -/
 theorem SwitchingEquiv.trans {ρ σ η : G.OrthogonalConnection d}
     (h₁ : ρ.SwitchingEquiv σ) (h₂ : σ.SwitchingEquiv η) : ρ.SwitchingEquiv η := by
   obtain ⟨τ₁, rfl⟩ := h₁; obtain ⟨τ₂, rfl⟩ := h₂; exact ⟨τ₂ * τ₁, switch_switch η τ₂ τ₁⟩
+
 /-- `SwitchingEquiv` is an equivalence relation on `G.OrthogonalConnection d`. -/
 theorem equivalence_switchingEquiv : Equivalence (@SwitchingEquiv V G d) :=
   ⟨SwitchingEquiv.refl, SwitchingEquiv.symm, SwitchingEquiv.trans⟩
+
 /-- Switching-equivalent connections are simultaneously consistent or inconsistent. -/
 theorem SwitchingEquiv.isConsistent_iff {ρ σ : G.OrthogonalConnection d}
     (h : ρ.SwitchingEquiv σ) : ρ.IsConsistent ↔ σ.IsConsistent := by
@@ -380,21 +450,26 @@ def connIncMatrix (G : SimpleGraph V) (σ : G.OrthogonalConnection d) :
   Matrix.of fun p q ↦
     if p.1 = q.1.1.1 then (1 : Matrix (Fin d) (Fin d) ℝ) p.2 q.2
     else if p.1 = q.1.1.2 then -((σ.toMatrix q.1.2.2).1ᵀ p.2 q.2) else 0
+
 lemma connIncMatrix_def (G : SimpleGraph V) (σ : G.OrthogonalConnection d) :
     G.connIncMatrix σ = Matrix.of fun p q ↦
       if p.1 = q.1.1.1 then (1 : Matrix (Fin d) (Fin d) ℝ) p.2 q.2
       else if p.1 = q.1.1.2 then -((σ.toMatrix q.1.2.2).1ᵀ p.2 q.2) else 0 := rfl
+
 @[simp, grind =] lemma connIncMatrix_apply (G : SimpleGraph V) (σ : G.OrthogonalConnection d)
     (i : V) (r : Fin d) (e : G.OrientedEdge) (s : Fin d) : G.connIncMatrix σ (i, r) (e, s) =
       if i = e.1.1 then (1 : Matrix (Fin d) (Fin d) ℝ) r s
       else if i = e.1.2 then -((σ.toMatrix e.2.2).1ᵀ r s) else 0 := rfl
+
 /-- Diagonal edge-weight matrix $W_G$ repeating `w e.1.1 e.1.2` across all `d` fiber coordinates. -/
 def connWeightDiag (G : SimpleGraph V) (w : V → V → ℝ) :
     Matrix (G.OrientedEdge × Fin d) (G.OrientedEdge × Fin d) ℝ :=
   Matrix.diagonal fun p : G.OrientedEdge × Fin d ↦ w p.1.1.1 p.1.1.2
+
 lemma connWeightDiag_def (G : SimpleGraph V) (w : V → V → ℝ) :
     (G.connWeightDiag w : Matrix (G.OrientedEdge × Fin d) (G.OrientedEdge × Fin d) ℝ) =
       Matrix.diagonal fun p : G.OrientedEdge × Fin d ↦ w p.1.1.1 p.1.1.2 := rfl
+
 @[simp, grind =] lemma connWeightDiag_apply_same (G : SimpleGraph V) (w : V → V → ℝ)
     (e : G.OrientedEdge) (r : Fin d) :
     G.connWeightDiag w (e, r) (e, r) = w e.1.1 e.1.2 := by simp [connWeightDiag_def]
@@ -408,33 +483,39 @@ noncomputable def connLapMatrix (G : SimpleGraph V) (w : V → V → ℝ)
   classical exact Matrix.of fun p q ↦
     if p.1 = q.1 then if p.2 = q.2 then ∑ k : V, if G.Adj p.1 k then w p.1 k else 0 else 0
     else if h : G.Adj p.1 q.1 then -w p.1 q.1 * (σ.toMatrix h).1 p.2 q.2 else 0
+
 /-- Explicit formula for `SimpleGraph.connLapMatrix` given decidable adjacency. -/
 theorem connLapMatrix_def (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) : G.connLapMatrix w σ = Matrix.of fun p q ↦
       if p.1 = q.1 then if p.2 = q.2 then ∑ k : V, if G.Adj p.1 k then w p.1 k else 0 else 0
       else if h : G.Adj p.1 q.1 then -w p.1 q.1 * (σ.toMatrix h).1 p.2 q.2 else 0 := by
   ext ⟨i, r⟩ ⟨j, s⟩; simp only [connLapMatrix, of_apply]
+
 @[simp, grind =] theorem connLapMatrix_apply_same (G : SimpleGraph V) [DecidableRel G.Adj]
     (w : V → V → ℝ) (σ : G.OrthogonalConnection d) (i : V) (r s : Fin d) :
     G.connLapMatrix w σ (i, r) (i, s) =
       if r = s then ∑ k : V, if G.Adj i k then w i k else 0 else 0 := by
   rw [connLapMatrix_def]; simp
+
 /-- Off-diagonal vertex-block entry of `SimpleGraph.connLapMatrix` with decidable adjacency. -/
 theorem connLapMatrix_apply_of_ne (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) {i j : V} (hij : i ≠ j) (r s : Fin d) :
     G.connLapMatrix w σ (i, r) (j, s) =
       if h : G.Adj i j then -w i j * (σ.toMatrix h).1 r s else 0 := by
   rw [connLapMatrix_def]; simp [hij]
+
 /-- Entry of `SimpleGraph.connLapMatrix` on an adjacent vertex pair `G.Adj i j`. -/
 theorem connLapMatrix_apply_of_adj (G : SimpleGraph V) (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) {i j : V} (h : G.Adj i j) (r s : Fin d) :
     G.connLapMatrix w σ (i, r) (j, s) = -w i j * (σ.toMatrix h).1 r s := by
   classical simp [connLapMatrix_apply_of_ne G w σ h.ne, h]
+
 /-- Entry of `SimpleGraph.connLapMatrix` on a distinct non-adjacent vertex pair. -/
 theorem connLapMatrix_apply_of_not_adj (G : SimpleGraph V) (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) {i j : V} (hij : i ≠ j) (h : ¬ G.Adj i j) (r s : Fin d) :
     G.connLapMatrix w σ (i, r) (j, s) = 0 := by
   classical simp [connLapMatrix_apply_of_ne G w σ hij, h]
+
 /-- For symmetric edge weights `w`, `SimpleGraph.connLapMatrix` is a symmetric matrix. -/
 theorem isSymm_connLapMatrix (G : SimpleGraph V) {w : V → V → ℝ}
     (hw : ∀ i j, w i j = w j i) (σ : G.OrthogonalConnection d) :
@@ -448,12 +529,14 @@ theorem isSymm_connLapMatrix (G : SimpleGraph V) {w : V → V → ℝ}
         σ.coe_toMatrix_symm, transpose_apply, hw j i]
     · rw [connLapMatrix_apply_of_not_adj G w σ (Ne.symm hij) (fun h ↦ hadj h.symm),
         connLapMatrix_apply_of_not_adj G w σ hij hadj]
+
 /-- For symmetric edge weights `w`, `SimpleGraph.connLapMatrix` is Hermitian. -/
 theorem isHermitian_connLapMatrix (G : SimpleGraph V) {w : V → V → ℝ}
     (hw : ∀ i j, w i j = w j i) (σ : G.OrthogonalConnection d) :
     (G.connLapMatrix w σ).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   exact G.isSymm_connLapMatrix hw σ
+
 /-- At `trivial`, `connLapMatrix` reduces to Kronecker-inflated `SimpleGraph.weightedLapMatrix`. -/
 theorem connLapMatrix_trivial_apply (G : SimpleGraph V) {w : V → V → ℝ}
     (hw : ∀ i j, w i j = w j i) (i j : V) (r s : Fin d) :
@@ -484,6 +567,7 @@ private lemma connIncMatrix_mul_eq_zero_of_ne {V : Type*} {d : ℕ} [LinearOrder
   · by_cases hi2 : i = e.1.2
     · simp [hi2, show j ≠ e.1.1 from fun hj1 ↦ h2 ⟨hi2, hj1⟩, hi2 ▸ hij.symm]
     · simp [hi1, hi2]
+
 /-- Exact incidence factorization $B_\sigma W_G B_\sigma^\top = L_\sigma$ for symmetric weights. -/
 theorem connIncMatrix_mul_connWeightDiag_mul_transpose {V : Type*} {d : ℕ}
     [Fintype V] [LinearOrder V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -576,11 +660,14 @@ variable {V : Type*} {d : ℕ} [DecidableEq V]
 def gaugeBlockMatrix (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) :
     Matrix (V × Fin d) (V × Fin d) ℝ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then (τ p.1).1 p.2 q.2 else 0
+
 lemma gaugeBlockMatrix_def (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) :
     gaugeBlockMatrix τ = Matrix.of fun p q ↦ if p.1 = q.1 then (τ p.1).1 p.2 q.2 else 0 := rfl
+
 @[simp, grind =] lemma gaugeBlockMatrix_apply (τ : V → Matrix.orthogonalGroup (Fin d) ℝ)
     (i j : V) (r s : Fin d) : gaugeBlockMatrix τ (i, r) (j, s) = if i = j then (τ i).1 r s else 0 :=
   rfl
+
 /-- For finite `V`, `SimpleGraph.gaugeBlockMatrix τ` lies in `Matrix.orthogonalGroup`. -/
 theorem gaugeBlockMatrix_mem_orthogonalGroup [Fintype V]
     (τ : V → Matrix.orthogonalGroup (Fin d) ℝ) :
@@ -602,6 +689,7 @@ theorem gaugeBlockMatrix_mem_orthogonalGroup [Fintype V]
     by_cases hik : i = k
     · subst hik; simp [gaugeBlockMatrix_apply, Ne.symm hij]
     · simp [gaugeBlockMatrix_apply, hik]
+
 /-- Gauge switching conjugates `connLapMatrix`: $L_{\sigma.\mathrm{switch}(\tau)} = D_\tau^\top
 L_\sigma D_\tau$. -/
 theorem connLapMatrix_switch [Fintype V] (G : SimpleGraph V) (w : V → V → ℝ)
@@ -659,12 +747,15 @@ noncomputable def connGradLinearMap (G : SimpleGraph V) (σ : G.OrthogonalConnec
     ext e r
     simp only [RingHom.id_apply, PiLp.smul_apply, PiLp.sub_apply, OrthogonalConnection.act_smul,
       smul_eq_mul]; ring
+
 lemma connGradLinearMap_def (G : SimpleGraph V) (σ : G.OrthogonalConnection d)
     (f : EuclideanField V d) : G.connGradLinearMap σ f =
       WithLp.toLp 2 fun e : G.OrientedEdge ↦ f e.1.1 - σ.act e.2.2 (f e.1.2) := rfl
+
 @[simp, grind =] lemma connGradLinearMap_apply (G : SimpleGraph V) (σ : G.OrthogonalConnection d)
     (f : EuclideanField V d) (e : G.OrientedEdge) :
     G.connGradLinearMap σ f e = f e.1.1 - σ.act e.2.2 (f e.1.2) := rfl
+
 /-- Kernel characterization: $f \in \ker(\nabla_\sigma)$ iff $f_i = \sigma_{ij} f_j$ on edges. -/
 theorem mem_ker_connGradLinearMap_iff (G : SimpleGraph V) (σ : G.OrthogonalConnection d)
     (f : EuclideanField V d) : f ∈ LinearMap.ker (G.connGradLinearMap σ) ↔
@@ -687,15 +778,18 @@ noncomputable def connLapLinearMap (G : SimpleGraph V) (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) : EuclideanField V d →ₗ[ℝ] EuclideanField V d :=
   (euclideanFieldEquivFlat d).symm.toLinearMap ∘ₗ
     (G.connLapMatrix w σ).toEuclideanLin ∘ₗ (euclideanFieldEquivFlat d).toLinearMap
+
 lemma connLapLinearMap_def (G : SimpleGraph V) (w : V → V → ℝ) (σ : G.OrthogonalConnection d) :
     G.connLapLinearMap w σ = (euclideanFieldEquivFlat d).symm.toLinearMap ∘ₗ
       (G.connLapMatrix w σ).toEuclideanLin ∘ₗ (euclideanFieldEquivFlat d).toLinearMap := rfl
+
 /-- Flat-coordinate bridge for `SimpleGraph.connLapLinearMap`. -/
 @[simp, grind =] theorem euclideanFieldEquivFlat_connLapLinearMap (G : SimpleGraph V)
     (w : V → V → ℝ) (σ : G.OrthogonalConnection d) (f : EuclideanField V d) :
     euclideanFieldEquivFlat d (G.connLapLinearMap w σ f) =
       (G.connLapMatrix w σ).toEuclideanLin (euclideanFieldEquivFlat d f) := by
   simp [connLapLinearMap_def]
+
 /-- Vertex evaluation $(L_\sigma f)(i) = \sum_{j : i \sim j} w_{ij}(f_i - \sigma_{ij} f_j)$. -/
 theorem connLapLinearMap_apply (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ)
     (σ : G.OrthogonalConnection d) (f : EuclideanField V d) (i : V) :
@@ -756,14 +850,17 @@ noncomputable def connDivLinearMap (G : SimpleGraph V) [DecidableRel G.Adj]
       rw [Finset.smul_sum]; refine Finset.sum_congr rfl fun e _ ↦ ?_
       simp only [OrthogonalConnection.act_smul, smul_sub]; split_ifs <;> simp
     rw [hsum, PiLp.smul_apply]
+
 lemma connDivLinearMap_def (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) (J : EuclideanField G.OrientedEdge d) :
     G.connDivLinearMap σ J = WithLp.toLp 2 fun i : V ↦ ∑ e : G.OrientedEdge,
       ((if i = e.1.1 then J e else 0) - (if i = e.1.2 then σ.act e.2.2.symm (J e) else 0)) := rfl
+
 @[simp, grind =] lemma connDivLinearMap_apply (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) (J : EuclideanField G.OrientedEdge d) (i : V) :
     G.connDivLinearMap σ J i = ∑ e : G.OrientedEdge,
       ((if i = e.1.1 then J e else 0) - (if i = e.1.2 then σ.act e.2.2.symm (J e) else 0)) := rfl
+
 /-- Flat-coordinate bridge intertwining `connGradLinearMap` with `(connIncMatrix σ)ᵀ`. -/
 theorem euclideanFieldEquivFlat_connGradLinearMap (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) (f : EuclideanField V d) :
@@ -789,6 +886,7 @@ theorem euclideanFieldEquivFlat_connGradLinearMap (G : SimpleGraph V) [Decidable
   · rw [Finset.sum_eq_single e.1.2 (fun i _ hi ↦ by simp [hi])
       (fun hm ↦ False.elim (hm (Finset.mem_univ _)))]
     simp only [↓reduceIte, OrthogonalConnection.act_def]; rfl
+
 /-- Flat-coordinate bridge intertwining `connDivLinearMap` with `connIncMatrix σ`. -/
 theorem euclideanFieldEquivFlat_connDivLinearMap (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) (J : EuclideanField G.OrientedEdge d) :
@@ -820,6 +918,7 @@ theorem euclideanFieldEquivFlat_connDivLinearMap (G : SimpleGraph V) [DecidableR
   · by_cases h2 : i = e.1.2
     · simp only [h2, ↓reduceIte, OrthogonalConnection.act_def]; rfl
     · simp [h2]
+
 /-- Adjointness $\langle \mathrm{div}_\sigma J, f \rangle = \langle J, \nabla_\sigma f \rangle$. -/
 theorem inner_connDivLinearMap_left (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) (J : EuclideanField G.OrientedEdge d)
@@ -828,12 +927,14 @@ theorem inner_connDivLinearMap_left (G : SimpleGraph V) [DecidableRel G.Adj]
     ← (euclideanFieldEquivFlat d).inner_map_map J (G.connGradLinearMap σ f),
     G.euclideanFieldEquivFlat_connDivLinearMap, G.euclideanFieldEquivFlat_connGradLinearMap,
     real_inner_comm, ← inner_toEuclideanLin_transpose_left, real_inner_comm]
+
 /-- `SimpleGraph.connGradLinearMap` is the Hilbert-space adjoint of `connDivLinearMap`. -/
 theorem adjoint_connDivLinearMap (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : G.OrthogonalConnection d) :
     LinearMap.adjoint (G.connDivLinearMap σ) = G.connGradLinearMap σ := by
   symm; rw [LinearMap.eq_adjoint_iff]; intro f J
   rw [real_inner_comm, ← G.inner_connDivLinearMap_left, real_inner_comm]
+
 /-- Dirichlet form $\langle f, L_\sigma f \rangle = \sum_e w_e \|(\nabla_\sigma f)_e\|^2$. -/
 theorem inner_connLapLinearMap_right (G : SimpleGraph V) [DecidableRel G.Adj]
     {w : V → V → ℝ} (hw : ∀ i j, w i j = w j i) (σ : G.OrthogonalConnection d)
@@ -851,6 +952,7 @@ theorem inner_connLapLinearMap_right (G : SimpleGraph V) [DecidableRel G.Adj]
   simp_rw [Matrix.mulVec_diagonal]; refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ ↦ ?_
   simp only [star_trivial, euclideanFieldEquivFlat_apply]; ring
+
 /-- For symmetric positive edge weights, $\ker(L_\sigma) = \ker(\nabla_\sigma)$. -/
 theorem ker_connLapLinearMap_eq_ker_connGradLinearMap (G : SimpleGraph V)
     {w : V → V → ℝ} (hw : ∀ i j, w i j = w j i) (hwpos : ∀ i j, G.Adj i j → 0 < w i j)
@@ -870,6 +972,7 @@ theorem ker_connLapLinearMap_eq_ker_connGradLinearMap (G : SimpleGraph V)
       rw [G.connLapLinearMap_apply]; refine Finset.sum_eq_zero fun j _ ↦ ?_
       split_ifs with h <;> [simp [hpar h]; rfl]
     simp [hi]
+
 /-- Hodge-type decomposition $\mathrm{range}(\mathrm{div}_\sigma) = (\ker \nabla_\sigma)^\perp$. -/
 theorem range_connDivLinearMap_eq_ker_connGradLinearMap_orthogonal (G : SimpleGraph V)
     [DecidableRel G.Adj] (σ : G.OrthogonalConnection d) :
@@ -904,6 +1007,7 @@ section Witnesses
 theorem isConsistent_trivial_completeGraph_fin_three :
     (OrthogonalConnection.trivial (completeGraph (Fin 3)) 1).IsConsistent :=
   OrthogonalConnection.isConsistent_trivial
+
 /-- Negative `[Nontrivial]` witness: `allNeg` on `completeGraph (Fin 3)` is inconsistent. -/
 theorem not_isConsistent_allNeg_completeGraph_fin_three :
     ¬ (OrthogonalConnection.allNeg (completeGraph (Fin 3)) 1).IsConsistent := by
@@ -916,10 +1020,12 @@ theorem not_isConsistent_allNeg_completeGraph_fin_three :
     OrthogonalConnection.allNeg_toMatrix, mul_one, neg_mul_neg] at hc
   have hentry := congrFun (congrFun (congrArg Subtype.val hc) 0) 0
   norm_num [Unitary.coe_neg] at hentry
+
 /-- Non-vacuity witness: `completeGraph (Fin 3)` admits a consistent $\mathrm{O}(1)$-connection. -/
 theorem exists_isConsistent_completeGraph_fin_three :
     ∃ σ : (completeGraph (Fin 3)).OrthogonalConnection 1, σ.IsConsistent :=
   ⟨_, isConsistent_trivial_completeGraph_fin_three⟩
+
 /-- Separation witness: `completeGraph (Fin 3)` has an inconsistent $\mathrm{O}(1)$-connection. -/
 theorem exists_not_isConsistent_completeGraph_fin_three :
     ∃ σ : (completeGraph (Fin 3)).OrthogonalConnection 1, ¬ σ.IsConsistent :=

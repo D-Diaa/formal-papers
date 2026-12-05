@@ -507,10 +507,12 @@ def LocalTrivOver.fiberIncl {E B : TopCat.{w}} {π : E ⟶ B} {F : TopCat.{w}} {
     (t : LocalTrivOver π F U) (b : ↥U) : F ⟶ E :=
   TopCat.prodFiberInclusion (TopCat.of ↥U) F b ≫
     TopCat.ofHom ⟨t.homeo.symm, t.homeo.symm.continuous⟩ ≫ preimageIncl π U
+
 @[simp] theorem LocalTrivOver.fiberIncl_apply {E B : TopCat.{w}} {π : E ⟶ B} {F : TopCat.{w}}
     {U : Set B} (t : LocalTrivOver π F U) (b : ↥U) (y : F) :
     t.fiberIncl b y = (t.homeo.symm (b, y)).1 := by
   dsimp only [fiberIncl]; rw [ConcreteCategory.comp_apply, TopCat.prodFiberInclusion_apply]; rfl
+
 /-- **Local-Trivialization Base Case**: over a trivializing set `U`, `lerayHirschMap` is bijective
 whenever `c` restricts to a basis on every fiber over `U` (`\label{lem:sct-clh-local}`). -/
 theorem lerayHirschMap_bijective_of_localTriv {E B F : TopCat.{w}} (π : E ⟶ B)

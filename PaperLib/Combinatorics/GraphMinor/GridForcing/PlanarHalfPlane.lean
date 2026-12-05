@@ -41,10 +41,14 @@ open Complex Equiv Equiv.Perm Function Set TauCeti
 section ComplexGeomHelpers
 
 private def mkC (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
+
 @[simp] private lemma mkC_re (x y : ℝ) : (mkC x y).re = x := by simp [mkC]
+
 @[simp] private lemma mkC_im (x y : ℝ) : (mkC x y).im = y := by simp [mkC]
+
 private lemma mkC_inj {x₁ y₁ x₂ y₂ : ℝ} : mkC x₁ y₁ = mkC x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ := by
   simp [Complex.ext_iff, mkC]
+
 private lemma continuous_mkC {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
     (hf : Continuous f) (hg : Continuous g) : Continuous (fun t ↦ mkC (f t) (g t)) :=
   (Complex.continuous_ofReal.comp hf).add ((Complex.continuous_ofReal.comp hg).mul continuous_const)
@@ -58,14 +62,18 @@ private def segPath (p q : ℂ) : _root_.Path p q where
 
 private lemma segPath_re (p q : ℂ) (t : unitInterval) :
     (segPath p q t).re = p.re + (t : ℝ) * (q.re - p.re) := by simp [segPath]
+
 private lemma segPath_im (p q : ℂ) (t : unitInterval) :
     (segPath p q t).im = p.im + (t : ℝ) * (q.im - p.im) := by simp [segPath]
+
 private lemma segPath_injective {p q : ℂ} (hpq : p ≠ q) : Injective (segPath p q) := fun _ _ hst ↦
   Subtype.ext (Complex.ofReal_inj.mp
     (mul_right_cancel₀ (sub_ne_zero.mpr hpq.symm) (add_left_cancel hst)))
+
 private lemma segPath_im_lt {p q : ℂ} {y : ℝ} (hp : p.im < y) (hq : q.im ≤ y)
     {t : unitInterval} (ht : (t : ℝ) < 1) : (segPath p q t).im < y := by
   rw [segPath_im]; have := t.2.1; nlinarith
+
 private lemma segPath_im_gt {p q : ℂ} {y : ℝ} (hp : y ≤ p.im) (hq : y < q.im)
     {t : unitInterval} (ht : 0 < (t : ℝ)) : y < (segPath p q t).im := by
   rw [segPath_im]; have := t.2.2; nlinarith

@@ -836,17 +836,27 @@ private structure SurfHeis where
 namespace SurfHeis
 
 private instance : One SurfHeis := ⟨⟨0, 0, 0⟩⟩
+
 private instance : Mul SurfHeis := ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b, x.c + y.c + x.a * y.b⟩⟩
+
 private instance : Inv SurfHeis := ⟨fun x ↦ ⟨-x.a, -x.b, -x.c + x.a * x.b⟩⟩
 
 @[simp] private lemma one_a : (1 : SurfHeis).a = 0 := rfl
+
 @[simp] private lemma one_b : (1 : SurfHeis).b = 0 := rfl
+
 @[simp] private lemma one_c : (1 : SurfHeis).c = 0 := rfl
+
 @[simp] private lemma mul_a (x y : SurfHeis) : (x * y).a = x.a + y.a := rfl
+
 @[simp] private lemma mul_b (x y : SurfHeis) : (x * y).b = x.b + y.b := rfl
+
 @[simp] private lemma mul_c (x y : SurfHeis) : (x * y).c = x.c + y.c + x.a * y.b := rfl
+
 @[simp] private lemma inv_a (x : SurfHeis) : x⁻¹.a = -x.a := rfl
+
 @[simp] private lemma inv_b (x : SurfHeis) : x⁻¹.b = -x.b := rfl
+
 @[simp] private lemma inv_c (x : SurfHeis) : x⁻¹.c = -x.c + x.a * x.b := rfl
 
 private instance : Group SurfHeis where

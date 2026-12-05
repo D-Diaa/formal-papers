@@ -61,11 +61,13 @@ def IsPiecewiseAffineOnIcc (a b : ℝ) (f : ℝ → ℝ) : Prop :=
     ∃ S : Finset ℝ, (↑S : Set ℝ) ⊆ Set.Ioo a b ∧
       ∀ u v : ℝ, a ≤ u → u < v → v ≤ b → Disjoint (↑S : Set ℝ) (Set.Ioo u v) →
         ∃ m c : ℝ, ∀ t ∈ Set.Icc u v, f t = m * t + c
+
 lemma isPiecewiseAffineOnIcc_def (a b : ℝ) (f : ℝ → ℝ) :
     IsPiecewiseAffineOnIcc a b f = (ContinuousOn f (Set.Icc a b) ∧
       ∃ S : Finset ℝ, (↑S : Set ℝ) ⊆ Set.Ioo a b ∧
         ∀ u v : ℝ, a ≤ u → u < v → v ≤ b → Disjoint (↑S : Set ℝ) (Set.Ioo u v) →
           ∃ m c : ℝ, ∀ t ∈ Set.Icc u v, f t = m * t + c) := rfl
+
 @[grind =] lemma isPiecewiseAffineOnIcc_iff (a b : ℝ) (f : ℝ → ℝ) :
     IsPiecewiseAffineOnIcc a b f ↔ ContinuousOn f (Set.Icc a b) ∧
       ∃ S : Finset ℝ, (↑S : Set ℝ) ⊆ Set.Ioo a b ∧
@@ -77,6 +79,7 @@ noncomputable def rightSlopeOnIcc (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ 
   classical
   exact if h : ∃ m : ℝ, ∃ ε > 0, ∀ s ∈ Set.Icc t (min b (t + ε)), f s = f t + m * (s - t) then
     if a ≤ t ∧ t < b then Classical.choose h else 0 else 0
+
 lemma rightSlopeOnIcc_def (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     rightSlopeOnIcc a b f t = (by
       classical
@@ -88,6 +91,7 @@ noncomputable def leftSlopeOnIcc (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :
   classical
   exact if h : ∃ m : ℝ, ∃ ε > 0, ∀ s ∈ Set.Icc (max a (t - ε)) t, f s = f t + m * (s - t) then
     if a < t ∧ t ≤ b then Classical.choose h else 0 else 0
+
 lemma leftSlopeOnIcc_def (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     leftSlopeOnIcc a b f t = (by
       classical
@@ -577,8 +581,10 @@ lemma leftSlopeOnIcc_comp_add {a b d t : ℝ} {f : ℝ → ℝ} (hf : IsPiecewis
 that `f` is piecewise affine on `[0, R]` and affine on `[R, +∞)`. -/
 def IsPiecewiseAffineOnIci (f : ℝ → ℝ) : Prop :=
   ∃ R : ℝ, 0 ≤ R ∧ IsPiecewiseAffineOnIcc 0 R f ∧ ∃ m c : ℝ, ∀ t ≥ R, f t = m * t + c
+
 lemma isPiecewiseAffineOnIci_def (f : ℝ → ℝ) : IsPiecewiseAffineOnIci f =
     (∃ R : ℝ, 0 ≤ R ∧ IsPiecewiseAffineOnIcc 0 R f ∧ ∃ m c : ℝ, ∀ t ≥ R, f t = m * t + c) := rfl
+
 @[grind =] lemma isPiecewiseAffineOnIci_iff (f : ℝ → ℝ) : IsPiecewiseAffineOnIci f ↔
     ∃ R : ℝ, 0 ≤ R ∧ IsPiecewiseAffineOnIcc 0 R f ∧ ∃ m c : ℝ, ∀ t ≥ R, f t = m * t + c := Iff.rfl
 
@@ -606,12 +612,14 @@ theorem IsPiecewiseAffineOnIci.toIcc {f : ℝ → ℝ} (hf : IsPiecewiseAffineOn
 /-- Exact right-hand slope of `f` on `[0, +∞)` at `t ≥ 0`. -/
 noncomputable def rightSlopeOnIci (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   rightSlopeOnIcc 0 (max 1 (t + 1)) f t
+
 lemma rightSlopeOnIci_def (f : ℝ → ℝ) (t : ℝ) :
     rightSlopeOnIci f t = rightSlopeOnIcc 0 (max 1 (t + 1)) f t := rfl
 
 /-- Exact left-hand slope of `f` on `[0, +∞)` at `t > 0`. -/
 noncomputable def leftSlopeOnIci (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   leftSlopeOnIcc 0 (max 1 (t + 1)) f t
+
 lemma leftSlopeOnIci_def (f : ℝ → ℝ) (t : ℝ) :
     leftSlopeOnIci f t = leftSlopeOnIcc 0 (max 1 (t + 1)) f t := rfl
 
@@ -635,6 +643,7 @@ lemma leftSlopeOnIci_eq_Icc {f : ℝ → ℝ} (hf : IsPiecewiseAffineOnIci f) {t
 noncomputable def terminalSlope (f : ℝ → ℝ) : ℝ := by
   classical
   exact if h : ∃ m : ℝ, ∃ R c : ℝ, ∀ t ≥ R, f t = m * t + c then Classical.choose h else 0
+
 lemma terminalSlope_def (f : ℝ → ℝ) : terminalSlope f = (by
     classical
     exact if h : ∃ m : ℝ, ∃ R c : ℝ, ∀ t ≥ R, f t = m * t + c then Classical.choose h else 0) := rfl
@@ -652,6 +661,7 @@ theorem terminalSlope_eq_of_eventually_affine {f : ℝ → ℝ} {m R c : ℝ}
 
 theorem isPiecewiseAffineOnIci_affine (m c : ℝ) : IsPiecewiseAffineOnIci (fun t ↦ m * t + c) :=
   ⟨0, le_rfl, isPiecewiseAffineOnIcc_affine 0 0 m c, m, c, fun _ _ ↦ rfl⟩
+
 theorem isPiecewiseAffineOnIci_const (c : ℝ) : IsPiecewiseAffineOnIci (fun _ ↦ c) := by
   simpa using isPiecewiseAffineOnIci_affine 0 c
 
@@ -1043,10 +1053,12 @@ piecewise affine on `[0, +∞)`. -/
 def IsPiecewiseAffine (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) : Prop :=
   (∀ e : BEdge, IsPiecewiseAffineOnIcc 0 (G.edgeLen e) (fun t ↦ F (G.edgeMap e t))) ∧
     (∀ r : Ray, IsPiecewiseAffineOnIci (fun t ↦ F (G.rayMap r t)))
+
 lemma isPiecewiseAffine_def (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) :
     G.IsPiecewiseAffine F =
       ((∀ e : BEdge, IsPiecewiseAffineOnIcc 0 (G.edgeLen e) (fun t ↦ F (G.edgeMap e t))) ∧
         (∀ r : Ray, IsPiecewiseAffineOnIci (fun t ↦ F (G.rayMap r t)))) := rfl
+
 @[grind =] lemma isPiecewiseAffine_iff (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) :
     G.IsPiecewiseAffine F ↔
       (∀ e : BEdge, IsPiecewiseAffineOnIcc 0 (G.edgeLen e) (fun t ↦ F (G.edgeMap e t))) ∧
@@ -1059,12 +1071,14 @@ def IsPiecewiseIntegralAffine (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ
     (∀ e : BEdge, ∀ t ∈ Set.Ico 0 (G.edgeLen e),
       rightSlopeOnIcc 0 (G.edgeLen e) (fun s ↦ F (G.edgeMap e s)) t ∈ Set.range ((↑) : ℤ → ℝ)) ∧
     (∀ r : Ray, ∀ t ≥ 0, rightSlopeOnIci (fun s ↦ F (G.rayMap r s)) t ∈ Set.range ((↑) : ℤ → ℝ))
+
 lemma isPiecewiseIntegralAffine_def (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) :
     G.IsPiecewiseIntegralAffine F = (G.IsPiecewiseAffine F ∧
       (∀ e : BEdge, ∀ t ∈ Set.Ico 0 (G.edgeLen e),
         rightSlopeOnIcc 0 (G.edgeLen e) (fun s ↦ F (G.edgeMap e s)) t ∈ Set.range ((↑) : ℤ → ℝ)) ∧
       (∀ r : Ray, ∀ t ≥ 0,
         rightSlopeOnIci (fun s ↦ F (G.rayMap r s)) t ∈ Set.range ((↑) : ℤ → ℝ))) := rfl
+
 @[grind =] lemma isPiecewiseIntegralAffine_iff (G : MetricGraph V BEdge Ray) (F : G.Point → ℝ) :
     G.IsPiecewiseIntegralAffine F ↔ G.IsPiecewiseAffine F ∧
       (∀ e : BEdge, ∀ t ∈ Set.Ico 0 (G.edgeLen e),
@@ -1077,22 +1091,29 @@ variable {G : MetricGraph V BEdge Ray}
 
 theorem IsPiecewiseIntegralAffine.isPiecewiseAffine {F : G.Point → ℝ}
     (hF : G.IsPiecewiseIntegralAffine F) : G.IsPiecewiseAffine F := hF.1
+
 theorem isPiecewiseAffine_const (G : MetricGraph V BEdge Ray) (c : ℝ) :
     G.IsPiecewiseAffine (fun _ ↦ c) :=
   ⟨fun e ↦ isPiecewiseAffineOnIcc_const 0 (G.edgeLen e) c, fun _ ↦ isPiecewiseAffineOnIci_const c⟩
+
 theorem IsPiecewiseAffine.add {F H : G.Point → ℝ} (hF : G.IsPiecewiseAffine F)
     (hH : G.IsPiecewiseAffine H) : G.IsPiecewiseAffine (fun x ↦ F x + H x) :=
   ⟨fun e ↦ (hF.1 e).add (hH.1 e), fun r ↦ (hF.2 r).add (hH.2 r)⟩
+
 theorem IsPiecewiseAffine.smul (c : ℝ) {F : G.Point → ℝ} (hF : G.IsPiecewiseAffine F) :
     G.IsPiecewiseAffine (fun x ↦ c * F x) := ⟨fun e ↦ (hF.1 e).smul c, fun r ↦ (hF.2 r).smul c⟩
+
 theorem IsPiecewiseAffine.neg {F : G.Point → ℝ} (hF : G.IsPiecewiseAffine F) :
     G.IsPiecewiseAffine (fun x ↦ -F x) := ⟨fun e ↦ (hF.1 e).neg, fun r ↦ (hF.2 r).neg⟩
+
 theorem IsPiecewiseAffine.sub {F H : G.Point → ℝ} (hF : G.IsPiecewiseAffine F)
     (hH : G.IsPiecewiseAffine H) : G.IsPiecewiseAffine (fun x ↦ F x - H x) :=
   ⟨fun e ↦ (hF.1 e).sub (hH.1 e), fun r ↦ (hF.2 r).sub (hH.2 r)⟩
+
 theorem IsPiecewiseAffine.max {F H : G.Point → ℝ} (hF : G.IsPiecewiseAffine F)
     (hH : G.IsPiecewiseAffine H) : G.IsPiecewiseAffine (fun x ↦ max (F x) (H x)) :=
   ⟨fun e ↦ (hF.1 e).max (hH.1 e), fun r ↦ (hF.2 r).max (hH.2 r)⟩
+
 theorem IsPiecewiseAffine.min {F H : G.Point → ℝ} (hF : G.IsPiecewiseAffine F)
     (hH : G.IsPiecewiseAffine H) : G.IsPiecewiseAffine (fun x ↦ min (F x) (H x)) :=
   ⟨fun e ↦ (hF.1 e).min (hH.1 e), fun r ↦ (hF.2 r).min (hH.2 r)⟩
@@ -1124,6 +1145,7 @@ theorem IsPiecewiseIntegralAffine.zsmul (k : ℤ) {F : G.Point → ℝ}
 
 theorem IsPiecewiseIntegralAffine.neg {F : G.Point → ℝ} (hF : G.IsPiecewiseIntegralAffine F) :
     G.IsPiecewiseIntegralAffine (fun x ↦ -F x) := by simpa using hF.zsmul (-1)
+
 theorem IsPiecewiseIntegralAffine.sub {F H : G.Point → ℝ}
     (hF : G.IsPiecewiseIntegralAffine F) (hH : G.IsPiecewiseIntegralAffine H) :
     G.IsPiecewiseIntegralAffine (fun x ↦ F x - H x) := by

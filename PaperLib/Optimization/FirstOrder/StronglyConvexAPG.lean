@@ -52,37 +52,46 @@ namespace TauCeti
 section MomentumAndRecursion
 /-- Constant Nesterov momentum `(√L - √μ) / (√L + √μ)` for `μ`-strongly convex `L`-smooth APG. -/
 def scApgMomentum (L μ : ℝ) : ℝ := (Real.sqrt L - Real.sqrt μ) / (Real.sqrt L + Real.sqrt μ)
+
 /-- Defining formula for `TauCeti.scApgMomentum`. -/
 theorem scApgMomentum_def (L μ : ℝ) :
     scApgMomentum L μ = (Real.sqrt L - Real.sqrt μ) / (Real.sqrt L + Real.sqrt μ) := rfl
+
 @[simp, grind =] theorem scApgMomentum_self (L : ℝ) : scApgMomentum L L = 0 := by
   simp [scApgMomentum_def]
+
 /-- Ratio form `scApgMomentum L μ = (1 - √(μ / L)) / (1 + √(μ / L))` (`0 ≤ μ`, `0 < L`). -/
 theorem scApgMomentum_eq_div_sqrt_div {L μ : ℝ} (hμ : 0 ≤ μ) (hL : 0 < L) :
     scApgMomentum L μ = (1 - Real.sqrt (μ / L)) / (1 + Real.sqrt (μ / L)) := by
   have : Real.sqrt L ≠ 0 := (Real.sqrt_pos.2 hL).ne'
   rw [scApgMomentum_def, Real.sqrt_div hμ]; field_simp
+
 /-- Nonnegativity `0 ≤ scApgMomentum L μ` for `0 < μ ≤ L`. -/
 theorem scApgMomentum_nonneg {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) : 0 ≤ scApgMomentum L μ :=
   div_nonneg (sub_nonneg.2 (Real.sqrt_le_sqrt hμL)) (by positivity)
+
 /-- Strict upper bound `scApgMomentum L μ < 1` for `0 < μ`. -/
 theorem scApgMomentum_lt_one {L μ : ℝ} (hμ : 0 < μ) : scApgMomentum L μ < 1 := by
   rw [scApgMomentum_def, div_lt_one (by positivity : 0 < Real.sqrt L + Real.sqrt μ)]
   linarith [Real.sqrt_pos.2 hμ]
+
 /-- Strict positivity `0 < scApgMomentum L μ` whenever `0 ≤ μ < L`. -/
 theorem scApgMomentum_pos_of_lt {L μ : ℝ} (hμ : 0 ≤ μ) (hμL : μ < L) : 0 < scApgMomentum L μ :=
   div_pos (sub_pos.2 (Real.sqrt_lt_sqrt hμ hμL))
     (by linarith [Real.sqrt_lt_sqrt hμ hμL, Real.sqrt_nonneg μ])
+
 /-- Exact formula `1 - scApgMomentum L μ = 2 * √μ / (√L + √μ)` for `0 < L`. -/
 theorem one_sub_scApgMomentum {L μ : ℝ} (hL : 0 < L) :
     1 - scApgMomentum L μ = 2 * Real.sqrt μ / (Real.sqrt L + Real.sqrt μ) := by
   have : Real.sqrt L + Real.sqrt μ ≠ 0 := by linarith [Real.sqrt_pos.2 hL, Real.sqrt_nonneg μ]
   rw [scApgMomentum_def]; field_simp; ring
+
 /-- Exact formula `1 + scApgMomentum L μ = 2 * √L / (√L + √μ)` for `0 < L`. -/
 theorem one_add_scApgMomentum {L μ : ℝ} (hL : 0 < L) :
     1 + scApgMomentum L μ = 2 * Real.sqrt L / (Real.sqrt L + Real.sqrt μ) := by
   have : Real.sqrt L + Real.sqrt μ ≠ 0 := by linarith [Real.sqrt_pos.2 hL, Real.sqrt_nonneg μ]
   rw [scApgMomentum_def]; field_simp; ring
+
 /-- Contraction bound `scApgMomentum L μ ≤ √(1 - √(μ / L))` for `0 < μ ≤ L`. -/
 theorem scApgMomentum_le_sqrt_one_sub {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) :
     scApgMomentum L μ ≤ Real.sqrt (1 - Real.sqrt (μ / L)) := by
@@ -90,15 +99,19 @@ theorem scApgMomentum_le_sqrt_one_sub {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤
   set q := Real.sqrt (μ / L); have hq : 0 < q := Real.sqrt_pos.2 (div_pos hμ hL)
   have hr : 0 ≤ 1 - q := sub_nonneg.2 (Real.sqrt_le_one.2 ((div_le_one hL).2 hμL))
   exact (div_le_self hr (by linarith)).trans (Real.le_sqrt_of_sq_le (by nlinarith))
+
 /-- Explicit iteration bound `⌈√(L / μ) * log(64 * L ^ 2 * M₀ / (ε ^ 2 * μ)) + 1⌉₊`. -/
 def scApgIterBound (L μ M₀ ε : ℝ) : ℕ :=
   Nat.ceil (Real.sqrt (L / μ) * Real.log (64 * L ^ 2 * M₀ / (ε ^ 2 * μ)) + 1)
+
 /-- Defining formula for `TauCeti.scApgIterBound`. -/
 theorem scApgIterBound_def (L μ M₀ ε : ℝ) : scApgIterBound L μ M₀ ε =
     Nat.ceil (Real.sqrt (L / μ) * Real.log (64 * L ^ 2 * M₀ / (ε ^ 2 * μ)) + 1) := rfl
+
 /-- Diameter-based iteration bound `⌈√(L / μ) * log(128 * L ^ 3 * D ^ 2 / (ε ^ 2 * μ)) + 1⌉₊`. -/
 def scApgDiamIterBound (L μ D ε : ℝ) : ℕ :=
   Nat.ceil (Real.sqrt (L / μ) * Real.log (128 * L ^ 3 * D ^ 2 / (ε ^ 2 * μ)) + 1)
+
 /-- Defining formula for `TauCeti.scApgDiamIterBound`. -/
 theorem scApgDiamIterBound_def (L μ D ε : ℝ) : scApgDiamIterBound L μ D ε =
     Nat.ceil (Real.sqrt (L / μ) * Real.log (128 * L ^ 3 * D ^ 2 / (ε ^ 2 * μ)) + 1) := rfl
@@ -137,9 +150,11 @@ variable {H : Type*} [NormedAddCommGroup H]
 /-- Initial energy `M₀ = L * ‖xNeg1 - xStar‖ ^ 2 + μ * ‖xStar - x0‖ ^ 2`. -/
 def scApgInitEnergy (L μ : ℝ) (xNeg1 x0 xStar : H) : ℝ :=
   L * ‖xNeg1 - xStar‖ ^ 2 + μ * ‖xStar - x0‖ ^ 2
+
 /-- Defining formula for `TauCeti.scApgInitEnergy`. -/
 theorem scApgInitEnergy_def (L μ : ℝ) (xNeg1 x0 xStar : H) :
     scApgInitEnergy L μ xNeg1 x0 xStar = L * ‖xNeg1 - xStar‖ ^ 2 + μ * ‖xStar - x0‖ ^ 2 := rfl
+
 /-- Nonnegativity of `scApgInitEnergy` whenever `0 ≤ L` and `0 ≤ μ`. -/
 theorem scApgInitEnergy_nonneg {L μ : ℝ} (hL : 0 ≤ L) (hμ : 0 ≤ μ) (xNeg1 x0 xStar : H) :
     0 ≤ scApgInitEnergy L μ xNeg1 x0 xStar := by rw [scApgInitEnergy_def]; positivity
@@ -151,75 +166,98 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 def scApgStep (g : H → H) (ψ : H → EReal) (L μ : ℝ) (p : H × H) : H × H :=
   let xNext := proxGradStep g ψ (Real.toNNReal L⁻¹) p.2
   (xNext, xNext + scApgMomentum L μ • (xNext - p.1))
+
 /-- Defining formula for `TauCeti.scApgStep`. -/
 theorem scApgStep_def (g : H → H) (ψ : H → EReal) (L μ : ℝ) (p : H × H) :
     scApgStep g ψ L μ p = (proxGradStep g ψ (Real.toNNReal L⁻¹) p.2,
       proxGradStep g ψ (Real.toNNReal L⁻¹) p.2 +
         scApgMomentum L μ • (proxGradStep g ψ (Real.toNNReal L⁻¹) p.2 - p.1)) := rfl
+
 /-- Warm-started APG state `(x_t, y_t)` initialized by `x_0 = y_0 = proxGradStep ... xNeg1`. -/
 def scApgState (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) : ℕ → H × H
   | 0 => let x0 := proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1; (x0, x0)
   | t + 1 => scApgStep g ψ L μ (scApgState g ψ L μ xNeg1 t)
+
 @[simp, grind =] theorem scApgState_zero (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) :
     scApgState g ψ L μ xNeg1 0 = (proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1,
       proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1) := rfl
+
 @[simp, grind =] theorem scApgState_succ (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgState g ψ L μ xNeg1 (t + 1) = scApgStep g ψ L μ (scApgState g ψ L μ xNeg1 t) := rfl
+
 /-- Recursive characterization of `TauCeti.scApgState`. -/
 theorem scApgState_def (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgState g ψ L μ xNeg1 t = Nat.casesOn t
       (proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1, proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1)
       (fun m ↦ scApgStep g ψ L μ (scApgState g ψ L μ xNeg1 m)) := by cases t <;> rfl
+
 /-- Primal iterate sequence `x_t` of warm-started constant-momentum APG. -/
 def scApgX (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) : H :=
   (scApgState g ψ L μ xNeg1 t).1
+
 /-- Defining formula for `TauCeti.scApgX`. -/
 theorem scApgX_def (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgX g ψ L μ xNeg1 t = (scApgState g ψ L μ xNeg1 t).1 := rfl
+
 /-- Extrapolated sequence `y_t` of warm-started constant-momentum APG. -/
 def scApgY (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) : H :=
   (scApgState g ψ L μ xNeg1 t).2
+
 /-- Defining formula for `TauCeti.scApgY`. -/
 theorem scApgY_def (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgY g ψ L μ xNeg1 t = (scApgState g ψ L μ xNeg1 t).2 := rfl
+
 @[simp, grind =] theorem scApgX_zero (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) :
     scApgX g ψ L μ xNeg1 0 = proxGradStep g ψ (Real.toNNReal L⁻¹) xNeg1 := rfl
+
 @[simp, grind =] theorem scApgY_zero (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) :
     scApgY g ψ L μ xNeg1 0 = scApgX g ψ L μ xNeg1 0 := rfl
+
 @[simp, grind =] theorem scApgX_succ (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgX g ψ L μ xNeg1 (t + 1) = proxGradStep g ψ (Real.toNNReal L⁻¹) (scApgY g ψ L μ xNeg1 t) :=
   rfl
+
 @[simp, grind =] theorem scApgY_succ (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgY g ψ L μ xNeg1 (t + 1) = scApgX g ψ L μ xNeg1 (t + 1) +
       scApgMomentum L μ • (scApgX g ψ L μ xNeg1 (t + 1) - scApgX g ψ L μ xNeg1 t) := rfl
+
 /-- Lagged primal sequence (`0 ↦ x_0`, `t + 1 ↦ x_t`) indexing the APG anchor uniformly. -/
 def scApgPrevX (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) : ℕ → H
   | 0 => scApgX g ψ L μ xNeg1 0
   | t + 1 => scApgX g ψ L μ xNeg1 t
+
 @[simp, grind =] theorem scApgPrevX_zero (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) :
     scApgPrevX g ψ L μ xNeg1 0 = scApgX g ψ L μ xNeg1 0 := rfl
+
 @[simp, grind =] theorem scApgPrevX_succ (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgPrevX g ψ L μ xNeg1 (t + 1) = scApgX g ψ L μ xNeg1 t := rfl
+
 /-- Recursive characterization of `TauCeti.scApgPrevX`. -/
 theorem scApgPrevX_def (g : H → H) (ψ : H → EReal) (L μ : ℝ) (xNeg1 : H) (t : ℕ) :
     scApgPrevX g ψ L μ xNeg1 t =
       Nat.casesOn t (scApgX g ψ L μ xNeg1 0) (fun m ↦ scApgX g ψ L μ xNeg1 m) := by cases t <;> rfl
+
 /-- Nesterov estimate-sequence anchor `xCurr + ((1 - √(μ / L)) / √(μ / L)) • (xCurr - xPrev)`. -/
 def scApgAnchor (L μ : ℝ) (xPrev xCurr : H) : H :=
   xCurr + ((1 - Real.sqrt (μ / L)) / Real.sqrt (μ / L)) • (xCurr - xPrev)
+
 /-- Defining formula for `TauCeti.scApgAnchor`. -/
 theorem scApgAnchor_def (L μ : ℝ) (xPrev xCurr : H) : scApgAnchor L μ xPrev xCurr =
     xCurr + ((1 - Real.sqrt (μ / L)) / Real.sqrt (μ / L)) • (xCurr - xPrev) := rfl
+
 @[simp, grind =] theorem scApgAnchor_self (L μ : ℝ) (x : H) : scApgAnchor L μ x x = x := by
   simp [scApgAnchor_def]
+
 /-- Nesterov–Li–Xu Lyapunov energy `(F xCurr - F xStar) + (μ / 2) * ‖anchor - xStar‖ ^ 2`. -/
 def scApgLyapunov (G : H → ℝ) (ψ : H → EReal) (L μ : ℝ) (xStar xPrev xCurr : H) : ℝ :=
   (compositeObj G ψ xCurr - compositeObj G ψ xStar) +
     μ / 2 * ‖scApgAnchor L μ xPrev xCurr - xStar‖ ^ 2
+
 /-- Defining formula for `TauCeti.scApgLyapunov`. -/
 theorem scApgLyapunov_def (G : H → ℝ) (ψ : H → EReal) (L μ : ℝ) (xStar xPrev xCurr : H) :
     scApgLyapunov G ψ L μ xStar xPrev xCurr = (compositeObj G ψ xCurr - compositeObj G ψ xStar) +
       μ / 2 * ‖scApgAnchor L μ xPrev xCurr - xStar‖ ^ 2 := rfl
+
 /-- At `xPrev = xCurr`, `scApgLyapunov` reduces to `(F x - F xStar) + (μ / 2) * ‖x - xStar‖ ^ 2`. -/
 theorem scApgLyapunov_self (G : H → ℝ) (ψ : H → EReal) (L μ : ℝ) (xStar x : H) :
     scApgLyapunov G ψ L μ xStar x x =
@@ -277,15 +315,18 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 def IsScApgSurrogate (G GTil : H → ℝ) (gTil : H → H) (ψ : H → EReal) (L μ : ℝ) : Prop :=
   (∀ y u : H, ψ u ≠ ⊤ → GTil y + ⟪gTil y, u - y⟫ + μ / 2 * ‖u - y‖ ^ 2 ≤ G u) ∧
     (∀ y u : H, ψ u ≠ ⊤ → G u ≤ GTil y + ⟪gTil y, u - y⟫ + L / 2 * ‖u - y‖ ^ 2)
+
 /-- Defining condition for `TauCeti.IsScApgSurrogate`. -/
 theorem isScApgSurrogate_def (G GTil : H → ℝ) (gTil : H → H) (ψ : H → EReal) (L μ : ℝ) :
     IsScApgSurrogate G GTil gTil ψ L μ =
       ((∀ y u : H, ψ u ≠ ⊤ → GTil y + ⟪gTil y, u - y⟫ + μ / 2 * ‖u - y‖ ^ 2 ≤ G u) ∧
         (∀ y u : H, ψ u ≠ ⊤ → G u ≤ GTil y + ⟪gTil y, u - y⟫ + L / 2 * ‖u - y‖ ^ 2)) := rfl
+
 @[simp, grind =] theorem isScApgSurrogate_iff {G GTil : H → ℝ} {gTil : H → H} {ψ : H → EReal}
     {L μ : ℝ} : IsScApgSurrogate G GTil gTil ψ L μ ↔
       (∀ y u : H, ψ u ≠ ⊤ → GTil y + ⟪gTil y, u - y⟫ + μ / 2 * ‖u - y‖ ^ 2 ≤ G u) ∧
         (∀ y u : H, ψ u ≠ ⊤ → G u ≤ GTil y + ⟪gTil y, u - y⟫ + L / 2 * ‖u - y‖ ^ 2) := Iff.rfl
+
 private lemma norm_affine_sq_eq (a b : ℝ) (hab : a + b = 1) (x y : H) :
     ‖a • x + b • y‖ ^ 2 = a * ‖x‖ ^ 2 + b * ‖y‖ ^ 2 - a * b * ‖x - y‖ ^ 2 := by
   have h1 : ‖a • x + b • y‖ ^ 2 = a ^ 2 * ‖x‖ ^ 2 + 2 * a * b * ⟪x, y⟫ + b ^ 2 * ‖y‖ ^ 2 := by
@@ -293,6 +334,7 @@ private lemma norm_affine_sq_eq (a b : ℝ) (hab : a + b = 1) (x y : H) :
       mul_pow, mul_pow, sq_abs, sq_abs, real_inner_smul_left, real_inner_smul_right]; ring
   nlinarith [norm_sub_sq_real x y, show a ^ 2 = a - a * b by rw [show b = 1 - a by linarith]; ring,
     show b ^ 2 = b - a * b by rw [show a = 1 - b by linarith]; ring]
+
 private lemma strongConvexOn_compositeObj_of_surrogate {G GTil : H → ℝ} {gTil : H → H}
     {ψ : H → EReal} {L μ : ℝ} (hψ : IsProper ψ) (hconv : Convex ℝ {p : H × ℝ | ψ p.1 ≤ p.2})
     (hsurr : IsScApgSurrogate G GTil gTil ψ L μ) :
@@ -317,6 +359,7 @@ private lemma strongConvexOn_compositeObj_of_surrogate {G GTil : H → ℝ} {gTi
   linarith [mul_le_mul_of_nonneg_left (hGw_eq ▸ hsurr.1 w x hx) ha,
     mul_le_mul_of_nonneg_left (hGw_eq ▸ hsurr.1 w y hy) hb,
     show a * G w + b * G w = G w by rw [← add_mul, hab, one_mul]]
+
 /-- **Hilbert-space composite minimizer existence and uniqueness** for `μ`-strongly convex lower
 semicontinuous `G` on closed `C ⊇ dom(ψ)` and proper lower semicontinuous convex `ψ`. -/
 theorem existsUnique_isMinOn_compositeObj_of_strongConvexOn [CompleteSpace H] {C : Set H}
@@ -386,11 +429,13 @@ private lemma proxGradStep_subdiff_ineq (g : H → H) {ψ : H → EReal} {L : �
   rwa [innerₗ_apply_apply, gradMapping_of_pos g ψ hγ y, Real.coe_toNNReal _ (inv_nonneg.2 hL.le),
     inv_inv, inner_sub_right, real_inner_smul_right, real_inner_comm (y - _) (z - _),
     real_inner_comm (g y) (z - _)] at hsub
+
 /-- Every primal iterate `scApgX g ψ L μ xNeg1 t` (`t : ℕ`) lies in `{x | ψ x ≠ ⊤}` (`0 < L`). -/
 theorem scApgX_mem_dom (g : H → H) {ψ : H → EReal} {L : ℝ} (μ : ℝ) (hψ : IsProper ψ)
     (hlsc : LowerSemicontinuous ψ) (hconv : Convex ℝ {p : H × ℝ | ψ p.1 ≤ p.2}) (hL : 0 < L)
     (xNeg1 : H) (t : ℕ) : ψ (scApgX g ψ L μ xNeg1 t) ≠ ⊤ := by
   cases t <;> exact apply_proxGradStep_ne_top g hψ hlsc hconv (Real.toNNReal_pos.2 (inv_pos.2 hL)) _
+
 /-- Quadratic model argmin characterization at every APG step `t + 1`. -/
 theorem scApgX_argmin_le (g : H → H) {ψ : H → EReal} {L μ : ℝ} (hψ : IsProper ψ)
     (hlsc : LowerSemicontinuous ψ) (hconv : Convex ℝ {p : H × ℝ | ψ p.1 ≤ p.2}) (hL : 0 < L)
@@ -438,6 +483,7 @@ theorem compositeObj_proxGradStep_surrogate_sub_le (hL : 0 < L) (y : H) {z : H} 
   simp only [compositeObj_def]; rw [hsplit] at hsub
   linarith [hsurr.2 y xPlus (apply_proxGradStep_ne_top gTil hψ hlsc hconv
     (Real.toNNReal_pos.2 (inv_pos.2 hL)) y), hsurr.1 y z hz]
+
 /-- Initial Lyapunov energy bound `Φ_0(z) ≤ (L - μ) / 2 * ‖xNeg1 - z‖ ^ 2`. -/
 theorem scApgLyapunov_zero_le (hL : 0 < L) (hμL : μ ≤ L) (xNeg1 : H) {z : H} (hz : ψ z ≠ ⊤) :
     scApgLyapunov G ψ L μ z (scApgX gTil ψ L μ xNeg1 0) (scApgX gTil ψ L μ xNeg1 0) ≤
@@ -456,6 +502,7 @@ theorem two_mul_scApgLyapunov_zero_le_scApgInitEnergy (xNeg1 : H) {z : H} (hz : 
   have h0 := scApgLyapunov_zero_le hψ hlsc hconv hsurr (hμ.trans_le hμL) hμL xNeg1 hz
   rw [scApgInitEnergy_def]
   nlinarith [sq_nonneg ‖xNeg1 - z‖, sq_nonneg ‖z - scApgX gTil ψ L μ xNeg1 0‖]
+
 /-- **Exact one-step geometric Lyapunov contraction:** `Φ_{t+1}(z) ≤ (1 - √(μ / L)) * Φ_t(z)`. -/
 theorem scApgLyapunov_succ_le (xNeg1 : H) {z : H} (hz : ψ z ≠ ⊤) (t : ℕ) :
     scApgLyapunov G ψ L μ z (scApgPrevX gTil ψ L μ xNeg1 (t + 1))
@@ -502,6 +549,7 @@ theorem scApgLyapunov_succ_le (xNeg1 : H) {z : H} (hz : ψ z ≠ ⊤) (t : ℕ) 
     mul_le_mul_of_nonneg_left (compositeObj_proxGradStep_surrogate_sub_le hψ hlsc hconv hsurr
       hL yt hz) hq_pos.le, show 0 ≤ (1 - q) * (μ / 2 * ‖xt - yt‖ ^ 2) by positivity,
     mul_le_mul_of_nonneg_left hpt_sq (by positivity : 0 ≤ μ / 2)]
+
 /-- Geometric `t`-step Lyapunov decay `Φ_t(z) ≤ (1 - √(μ / L)) ^ t * Φ_0(z)`. -/
 theorem scApgLyapunov_le_pow_mul (xNeg1 : H) {z : H} (hz : ψ z ≠ ⊤) (t : ℕ) :
     scApgLyapunov G ψ L μ z (scApgPrevX gTil ψ L μ xNeg1 t) (scApgX gTil ψ L μ xNeg1 t) ≤
@@ -513,6 +561,7 @@ theorem scApgLyapunov_le_pow_mul (xNeg1 : H) {z : H} (hz : ψ z ≠ ⊤) (t : �
   | zero => simp
   | succ m ih => exact ((scApgLyapunov_succ_le hψ hlsc hconv hsurr hμ hμL xNeg1 hz m).trans
       (mul_le_mul_of_nonneg_left ih h1q)).trans_eq (by ring)
+
 /-- Geometric decay of primal distance: `‖x_t - xStar‖ ≤ √((1 - √(μ / L)) ^ t * (M / μ))`. -/
 theorem norm_scApgX_sub_le {M : ℝ} (xNeg1 : H) {xStar : H} (hxStar_dom : ψ xStar ≠ ⊤)
     (hxStar_min : IsMinOn (compositeObj G ψ) {x | ψ x ≠ ⊤} xStar)
@@ -532,6 +581,7 @@ theorem norm_scApgX_sub_le {M : ℝ} (xNeg1 : H) {xStar : H} (hxStar_dom : ψ xS
       (pow_nonneg (sub_nonneg.2 (Real.sqrt_le_one.2 ((div_le_one hL).2 hμL))) t),
     show 0 ≤ μ / 2 * ‖scApgAnchor L μ (scApgPrevX gTil ψ L μ xNeg1 t)
       (scApgX gTil ψ L μ xNeg1 t) - xStar‖ ^ 2 by positivity]
+
 /-- Geometric decay of APG step `‖x_{t+1} - y_t‖ ≤ 4 * √((1 - √(μ / L)) ^ t * (M / μ))`. -/
 theorem norm_scApgX_succ_sub_scApgY_le {M : ℝ} (xNeg1 : H) {xStar : H} (hxStar_dom : ψ xStar ≠ ⊤)
     (hxStar_min : IsMinOn (compositeObj G ψ) {x | ψ x ≠ ⊤} xStar)
@@ -571,6 +621,7 @@ theorem norm_scApgX_succ_sub_scApgY_le {M : ℝ} (xNeg1 : H) {xStar : H} (hxStar
         ((mul_le_mul_of_nonneg_right (scApgMomentum_le_sqrt_one_sub hμ hμL)
           (Real.sqrt_nonneg _)).trans_eq (by rw [← Real.sqrt_mul hr]; congr 1; ring))
     linarith [(hdist (m + 2)).trans hsucc]
+
 /-- **Subdifferential residual squared geometric decay:**
 `w = g x_{t+1} - gTil y_t + L • (y_t - x_{t+1})` satisfies `w - g x_{t+1} ∈ ∂ψ(x_{t+1})` and
 `‖w‖ ^ 2 ≤ (64 * L ^ 2 * M / μ) * (1 - √(μ / L)) ^ t`. -/
@@ -599,6 +650,7 @@ theorem scApg_subdifferential_residual_sq_le {g : H → H} {M : ℝ}
     rw [mul_pow, Real.sq_sqrt (mul_nonneg (pow_nonneg (sub_nonneg.2 (Real.sqrt_le_one.2
       ((div_le_one hL).2 hμL))) t) (div_nonneg (scApgM_nonneg hψ hlsc hconv hμ hμL xNeg1
       hxStar_min hM) hμ.le))] at hsq; exact hsq.trans_eq (by ring)
+
 /-- **Unified surrogate stopping theorem:** for `scApgIterBound L μ M ε ≤ t + 1`
 (`2 * Φ_0(xStar) ≤ M`), there exists `w` with `w - g x_{t+1} ∈ ∂ψ(x_{t+1})` and `‖w‖ ≤ ε`. -/
 theorem exists_subdifferential_residual_le_of_surrogate {g : H → H} {M ε : ℝ} (hε : 0 < ε)
@@ -613,6 +665,7 @@ theorem exists_subdifferential_residual_le_of_surrogate {g : H → H} {M ε : �
     xNeg1 hxStar_dom hxStar_min hM t
   exact ⟨_, hmem, le_of_pow_le_pow_left₀ two_ne_zero hε.le (hsq.trans (mul_pow_one_sub_sqrt_le_sq
     hμ hμL hε (scApgM_nonneg hψ hlsc hconv hμ hμL xNeg1 hxStar_min hM) ht))⟩
+
 /-- **Unified diameter stopping theorem:** when `‖xNeg1 - xStar‖ ≤ D`, every `t` with
 `scApgDiamIterBound L μ D ε ≤ t + 1` yields a subdifferential residual `w` with `‖w‖ ≤ ε`. -/
 theorem exists_subdifferential_residual_le_of_surrogate_diam {g : H → H} {D ε : ℝ} (hε : 0 < ε)
@@ -639,30 +692,39 @@ variable {H : Type*}
 /-- Domain-restricted extended-real regularizer: equals `(h x : EReal)` on `C` and `⊤` off `C`. -/
 def domainErealRegularizer (h : H → ℝ) (C : Set H) (x : H) : EReal := by
   classical exact if x ∈ C then (h x : EReal) else ⊤
+
 /-- Defining formula for `TauCeti.domainErealRegularizer`. -/
 theorem domainErealRegularizer_def (h : H → ℝ) (C : Set H) (x : H) :
     domainErealRegularizer h C x = (by classical exact if x ∈ C then (h x : EReal) else ⊤) := rfl
+
 @[simp, grind =] theorem domainErealRegularizer_of_mem {h : H → ℝ} {C : Set H} {x : H}
     (hx : x ∈ C) : domainErealRegularizer h C x = (h x : EReal) := by
   classical simp [domainErealRegularizer_def, hx]
+
 @[simp, grind =] theorem domainErealRegularizer_of_notMem {h : H → ℝ} {C : Set H} {x : H}
     (hx : x ∉ C) : domainErealRegularizer h C x = ⊤ := by
   classical simp [domainErealRegularizer_def, hx]
+
 @[simp] theorem domainErealRegularizer_ne_bot (h : H → ℝ) (C : Set H) (x : H) :
     domainErealRegularizer h C x ≠ ⊥ := by by_cases hx : x ∈ C <;> simp [hx]
+
 @[simp] theorem domainErealRegularizer_eq_top_iff {h : H → ℝ} {C : Set H} {x : H} :
     domainErealRegularizer h C x = ⊤ ↔ x ∉ C := by by_cases hx : x ∈ C <;> simp [hx]
+
 /-- The effective domain `{x | domainErealRegularizer h C x ≠ ⊤}` equals `C`. -/
 theorem setOf_domainErealRegularizer_ne_top (h : H → ℝ) (C : Set H) :
     {x : H | domainErealRegularizer h C x ≠ ⊤} = C := by ext x; simp
+
 /-- When `h = 0`, `domainErealRegularizer 0 C` equals `VariationalAnalysis.charIndicator C`. -/
 theorem domainErealRegularizer_zero_eq_charIndicator (C : Set H) :
     domainErealRegularizer (0 : H → ℝ) C = VariationalAnalysis.charIndicator C := by
   ext x; by_cases hx : x ∈ C <;> simp [hx]
+
 /-- On a nonempty set `C`, `domainErealRegularizer h C` is proper. -/
 theorem isProper_domainErealRegularizer {h : H → ℝ} {C : Set H} (hne : C.Nonempty) :
     IsProper (domainErealRegularizer h C) :=
   isProper_iff.2 ⟨domainErealRegularizer_ne_bot h C, hne.elim fun x hx ↦ ⟨x, by simp [hx]⟩⟩
+
 /-- For closed `C` and `LowerSemicontinuousOn h C`, `domainErealRegularizer h C` is lsc. -/
 theorem lowerSemicontinuous_domainErealRegularizer [TopologicalSpace H] {h : H → ℝ} {C : Set H}
     (hclosed : IsClosed C) (hlsc : LowerSemicontinuousOn h C) :
@@ -681,6 +743,7 @@ theorem convex_epigraph_domainErealRegularizer_iff {h : H → ℝ} {C : Set H} :
     Convex ℝ {p : H × ℝ | domainErealRegularizer h C p.1 ≤ p.2} ↔ ConvexOn ℝ C h := by
   classical simpa only [domainErealRegularizer_def] using
     (convexOn_iff_convex_epigraph_ite (Ω := C) (u := h)).symm
+
 /-- Subdifferential characterization of `domainErealRegularizer h C` at `x ∈ C`. -/
 theorem mem_subdifferential_domainErealRegularizer_iff {h : H → ℝ} {C : Set H} {x v : H}
     (hx : x ∈ C) : v ∈ subdifferential (innerₗ H) (domainErealRegularizer h C) x ↔
@@ -715,10 +778,12 @@ private def scApgProjectedObj (G : H → ℝ) (g : H → H) (C : Set H) (hne : C
     (hcomp : IsComplete C) (hconv : Convex ℝ C) (μ : ℝ) (y : H) : ℝ :=
   let p := GameTheory.hilbertProjection C hne hcomp hconv y
   G p + ⟪g p, y - p⟫ + μ / 2 * ‖y - p‖ ^ 2
+
 /-- Hilbert-projected surrogate gradient `g (p y) + μ • (y - p y)` extending `g` off `C`. -/
 def scApgProjectedGrad (g : H → H) (C : Set H) (hne : C.Nonempty)
     (hcomp : IsComplete C) (hconv : Convex ℝ C) (μ : ℝ) (y : H) : H :=
   let p := GameTheory.hilbertProjection C hne hcomp hconv y; g p + μ • (y - p)
+
 /-- Defining formula for `TauCeti.scApgProjectedGrad`. -/
 theorem scApgProjectedGrad_def (g : H → H) (C : Set H) (hne : C.Nonempty)
     (hcomp : IsComplete C) (hconv : Convex ℝ C) (μ : ℝ) (y : H) :
@@ -759,6 +824,7 @@ private lemma apply_le_add_inner_add_div_norm_sq_on {C : Set H} {G : H → ℝ} 
   simpa only [Function.comp_apply, AffineMap.lineMap_apply_one, γ, B, one_mul,
     show G x + ⟪g x, y - x⟫ + L * ‖y - x‖ ^ 2 * (1 / 2) =
       G x + ⟪g x, y - x⟫ + L / 2 * ‖y - x‖ ^ 2 by ring] using hle
+
 private lemma scApgProjected_surrogate_on_domain {C : Set H} {G h : H → ℝ} {g : H → H} {L μ : ℝ}
     (hne : C.Nonempty) (hcomp : IsComplete C) (hconv : Convex ℝ C) (hμ : 0 < μ) (hμL : μ ≤ L)
     (hG_sc : StrongConvexOn C μ G) (hG_deriv : ∀ x ∈ C, HasFDerivWithinAt G (innerSL ℝ (g x)) C x)
@@ -811,6 +877,7 @@ private lemma scApgProjected_surrogate_on_domain {C : Set H} {G h : H → ℝ} {
     rw [show g u - scApgProjectedGrad g C hne hcomp hconv μ y + L • (y - u) =
       (g u - g p) + ((L - μ) • (y - p) + L • (p - u)) by rw [scApgProjectedGrad_def]; module]
     exact (norm_add_le _ _).trans (by linarith)
+
 /-- Every primal iterate `scApgX gTil (domainErealRegularizer h C) L μ xNeg1 t` lies in `C`. -/
 theorem scApgX_mem_of_domainErealRegularizer [CompleteSpace H] (gTil : H → H) {h : H → ℝ}
     {C : Set H} {L : ℝ} (μ : ℝ) (hne : C.Nonempty) (hcomp : IsComplete C) (hconv : ConvexOn ℝ C h)
@@ -854,6 +921,7 @@ theorem exists_subdifferential_residual_le_on_domain (xNeg1 : H) {xStar : H} (hx
         domainErealRegularizer_of_mem hyC, EReal.toReal_coe] using isMinOn_iff.1 hxStar_min y hyC)
     (two_mul_scApgLyapunov_zero_le_scApgInitEnergy hψ hlscψ hconvψ hsurr hμ hμL xNeg1 hxStar_dom) ht
   exact ⟨hxC, w, hm, (mem_subdifferential_domainErealRegularizer_iff hxC).1 hm, hn⟩
+
 /-- **Domain-restricted diameter stopping theorem (minimizer-free)** on `C` of diameter `≤ D`. -/
 theorem exists_subdifferential_residual_le_on_domain_diam {D : ℝ}
     (hdiam : ∀ x ∈ C, ∀ y ∈ C, ‖x - y‖ ≤ D) {xNeg1 : H} (hxNeg1 : xNeg1 ∈ C)
@@ -890,6 +958,7 @@ theorem scApgX_half_norm_sq {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ 
   have hstep (z : H) : proxGradStep (id : H → H) 0 (Real.toNNReal (1 : ℝ)⁻¹) z = 0 := by
     rw [proxGradStep_zero_regularizer]; simp
   cases t <;> exact hstep _
+
 /-- Active non-vacuity and sharpness witness on any nontrivial real Hilbert space `H`. -/
 theorem exists_nontrivial_scApg_witness {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] [Nontrivial H] :

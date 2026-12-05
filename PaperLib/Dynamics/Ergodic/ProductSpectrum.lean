@@ -66,6 +66,7 @@ private lemma inner_star_star_lp (u v : Lp ℂ 2 μ) : ⟪star u, star v⟫_ℂ 
   rw [L2.inner_def, L2.inner_def, ← integral_conj]; refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_star u, Lp.coeFn_star v] with _ hu hv
   rw [hu, hv, Pi.star_apply, Pi.star_apply]; simp [RCLike.inner_apply, map_mul]
+
 private noncomputable def hilbertBasisStar {ι : Type*} (b : HilbertBasis ι ℂ (Lp ℂ 2 ν)) :
     HilbertBasis ι ℂ (Lp ℂ 2 ν) :=
   HilbertBasis.mkOfOrthogonalEqBot (v := fun i ↦ star (b i))
@@ -85,6 +86,7 @@ private noncomputable def hilbertBasisStar {ι : Type*} (b : HilbertBasis ι ℂ
           exact (map_eq_zero (starRingEnd ℂ)).mp (h1 ▸ h0)
         rw [← Submodule.orthogonal_closure, b.dense_span, Submodule.top_orthogonal_eq_bot,
           Submodule.mem_bot] at hsv; simpa using congrArg star hsv)
+
 private noncomputable def hilbertSchmidtProdForm (K : Lp ℂ 2 (μ.prod ν)) :
     Lp ℂ 2 μ →L⋆[ℂ] Lp ℂ 2 ν →L[ℂ] ℂ :=
   LinearMap.mkContinuous₂
@@ -97,15 +99,18 @@ private noncomputable def hilbertSchmidtProdForm (K : Lp ℂ 2 (μ.prod ν)) :
     ‖K‖ fun u v ↦ (norm_inner_le_norm _ _).trans <|
       (mul_le_mul_of_nonneg_right (Lp.norm_prodMul_le u (star v)) (norm_nonneg K)).trans_eq
         (by rw [norm_star]; ring)
+
 /-- **Heterogeneous Hilbert–Schmidt integral kernel operator** `Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 ν`
 characterized by `⟪hilbertSchmidtProdOp K u, v⟫_ℂ = ⟪Lp.prodMul u (star v), K⟫_ℂ`. -/
 noncomputable def hilbertSchmidtProdOp (K : Lp ℂ 2 (μ.prod ν)) : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 ν :=
   (InnerProductSpace.toDual ℂ (Lp ℂ 2 ν)).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
     (hilbertSchmidtProdForm K)
+
 /-- Defining inner-product identity for `MeasureTheory.hilbertSchmidtProdOp`. -/
 @[simp, grind =] theorem inner_hilbertSchmidtProdOp (K : Lp ℂ 2 (μ.prod ν)) (u : Lp ℂ 2 μ)
     (v : Lp ℂ 2 ν) : ⟪hilbertSchmidtProdOp K u, v⟫_ℂ = ⟪Lp.prodMul u (star v), K⟫_ℂ := by
   simp [hilbertSchmidtProdOp, hilbertSchmidtProdForm]
+
 /-- Riesz-representation unfolding of `MeasureTheory.hilbertSchmidtProdOp`. -/
 lemma hilbertSchmidtProdOp_def (K : Lp ℂ 2 (μ.prod ν)) (u : Lp ℂ 2 μ) :
     hilbertSchmidtProdOp K u = (InnerProductSpace.toDual ℂ (Lp ℂ 2 ν)).symm
@@ -116,11 +121,13 @@ lemma hilbertSchmidtProdOp_def (K : Lp ℂ 2 (μ.prod ν)) (u : Lp ℂ 2 μ) :
         (‖K‖ * ‖u‖) fun v ↦ (norm_inner_le_norm _ _).trans <|
           (mul_le_mul_of_nonneg_right (Lp.norm_prodMul_le u (star v)) (norm_nonneg K)).trans_eq
             (by rw [norm_star]; ring)) : Lp ℂ 2 ν →L[ℂ] ℂ) := ext_inner_right ℂ fun _ ↦ by simp
+
 /-- Logical characterization of `MeasureTheory.hilbertSchmidtProdOp` by inner products. -/
 theorem hilbertSchmidtProdOp_eq_iff (K : Lp ℂ 2 (μ.prod ν)) (A : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 ν) :
     hilbertSchmidtProdOp K = A ↔ ∀ u v, ⟪A u, v⟫_ℂ = ⟪Lp.prodMul u (star v), K⟫_ℂ :=
   ⟨fun h u v ↦ h ▸ inner_hilbertSchmidtProdOp K u v, fun h ↦
     ContinuousLinearMap.ext fun u ↦ ext_inner_right ℂ fun v ↦ by rw [inner_hilbertSchmidtProdOp, h]⟩
+
 /-- Operator-norm bound `‖hilbertSchmidtProdOp K‖ ≤ ‖K‖`. -/
 theorem norm_hilbertSchmidtProdOp_le (K : Lp ℂ 2 (μ.prod ν)) : ‖hilbertSchmidtProdOp K‖ ≤ ‖K‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg K) fun u ↦ ?_
@@ -129,6 +136,7 @@ theorem norm_hilbertSchmidtProdOp_le (K : Lp ℂ 2 (μ.prod ν)) : ‖hilbertSch
   exact hn ▸ (ContinuousLinearMap.le_opNorm _ u).trans
     (mul_le_mul_of_nonneg_right (LinearMap.mkContinuous₂_norm_le _ (norm_nonneg K) _)
       (norm_nonneg u))
+
 /-- **Exact Hilbert–Schmidt energy identity:** `(hilbertSchmidtProdOp K).hilbertSchmidtEnergy b =
 ‖K‖ₑ ^ 2` for any Hilbert basis `b` of `Lp ℂ 2 μ` on `[SigmaFinite μ] [SigmaFinite ν]`. -/
 theorem hilbertSchmidtEnergy_hilbertSchmidtProdOp [SigmaFinite μ] [SigmaFinite ν]
@@ -140,6 +148,7 @@ theorem hilbertSchmidtEnergy_hilbertSchmidtProdOp [SigmaFinite μ] [SigmaFinite 
   refine tsum_congr fun i ↦ tsum_congr fun j ↦ ?_
   rw [HilbertBasis.prod_apply, hilbertBasisStar, HilbertBasis.coe_mkOfOrthogonalEqBot,
     ← inner_hilbertSchmidtProdOp K (b i) (c j), ← ofReal_norm, ← ofReal_norm, norm_inner_symm]
+
 /-- **Compactness:** `hilbertSchmidtProdOp K` is compact on `[SigmaFinite μ] [SigmaFinite ν]`. -/
 theorem isCompactOperator_hilbertSchmidtProdOp [SigmaFinite μ] [SigmaFinite ν]
     (K : Lp ℂ 2 (μ.prod ν)) : IsCompactOperator (hilbertSchmidtProdOp K) := by
@@ -147,6 +156,7 @@ theorem isCompactOperator_hilbertSchmidtProdOp [SigmaFinite μ] [SigmaFinite ν]
   refine ContinuousLinearMap.isCompactOperator_of_hilbertSchmidtEnergy_ne_top (b := b) ?_
   rw [hilbertSchmidtEnergy_hilbertSchmidtProdOp K b]
   exact ENNReal.pow_ne_top (eNorm_ne_top (x := K))
+
 /-- Injectivity at zero: `hilbertSchmidtProdOp K = 0 ↔ K = 0` on
 `[SigmaFinite μ] [SigmaFinite ν]`. -/
 @[simp, grind =] theorem hilbertSchmidtProdOp_eq_zero_iff [SigmaFinite μ] [SigmaFinite ν]
@@ -157,6 +167,7 @@ theorem isCompactOperator_hilbertSchmidtProdOp [SigmaFinite μ] [SigmaFinite ν]
     rw [h, ContinuousLinearMap.hilbertSchmidtEnergy_zero, sq] at he
     exact eNorm_eq_zero.mp ((mul_eq_zero.mp he.symm).elim id id)
   · subst h; exact ContinuousLinearMap.ext fun _ ↦ ext_inner_right ℂ fun _ ↦ by simp
+
 private lemma compMeasurePreserving_prod_prodMul [SigmaFinite μ] [SigmaFinite ν]
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) (u : Lp ℂ 2 μ) (v : Lp ℂ 2 ν) :
     Lp.compMeasurePreserving (Prod.map T S) (hT.prod hS) (Lp.prodMul u v) =
@@ -167,6 +178,7 @@ private lemma compMeasurePreserving_prod_prodMul [SigmaFinite μ] [SigmaFinite �
     Measure.quasiMeasurePreserving_fst.tendsto_ae (Lp.coeFn_compMeasurePreserving u hT),
     Measure.quasiMeasurePreserving_snd.tendsto_ae (Lp.coeFn_compMeasurePreserving v hS)] with
     _ h1 h2 hu hv; rw [h1, h2, hu, hv]; rfl
+
 private lemma compMeasurePreserving_star (hT : MeasurePreserving T μ μ) (v : Lp ℂ 2 μ) :
     Lp.compMeasurePreserving T hT (star v) = star (Lp.compMeasurePreserving T hT v) := by
   refine Lp.ext ?_; filter_upwards [(Lp.coeFn_compMeasurePreserving (star v) hT).trans
@@ -174,6 +186,7 @@ private lemma compMeasurePreserving_star (hT : MeasurePreserving T μ μ) (v : L
     (Lp.coeFn_star (Lp.compMeasurePreserving T hT v)).trans
       ((Lp.coeFn_compMeasurePreserving v hT).mono fun _ hx ↦ congrArg star hx)] with _ h1 h2
   rw [h1, h2]; rfl
+
 private lemma comp_adjoint_eq_self_of_mem_range_orth {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (U : E →ₗᵢ[ℂ] E) {y : E}
     (hy : ∀ w : E, U.toContinuousLinearMap.adjoint w = 0 → ⟪w, y⟫_ℂ = 0) :
@@ -191,6 +204,7 @@ private lemma comp_adjoint_eq_self_of_mem_range_orth {E : Type*} [NormedAddCommG
   change U (U.toContinuousLinearMap.adjoint (U z)) = U z
   rw [show U.toContinuousLinearMap.adjoint (U z) = z from ext_inner_right ℂ fun x ↦ by
     rw [U.toContinuousLinearMap.adjoint_inner_left]; exact U.inner_map_map z x]
+
 private lemma inner_prodMul_eq_zero_of_inv_kernel [SigmaFinite μ] [SigmaFinite ν]
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) {K : Lp ℂ 2 (μ.prod ν)}
     (hK : Lp.compMeasurePreservingₗᵢ ℂ (Prod.map T S) (hT.prod hS) K = K)
@@ -219,6 +233,7 @@ private lemma inner_prodMul_eq_zero_of_inv_kernel [SigmaFinite μ] [SigmaFinite 
       rw [← Vᵢ.toContinuousLinearMap.adjoint_inner_left, hv, inner_zero_left]
     simp only [Vᵢ, LinearIsometry.coe_toContinuousLinearMap, Lp.compMeasurePreservingₗᵢ_apply] at h
     simp [h]
+
 /-- **Koopman intertwining without invertibility:** if `K : Lp ℂ 2 (μ.prod ν)` is
 `(Prod.map T S)`-invariant, then `A_K ∘L U_T = U_S ∘L A_K`. -/
 theorem hilbertSchmidtProdOp_comp_compMeasurePreserving [SigmaFinite μ] [SigmaFinite ν]
@@ -245,6 +260,7 @@ theorem hilbertSchmidtProdOp_comp_compMeasurePreserving [SigmaFinite μ] [SigmaF
   rw [← hadj u]; refine (comp_adjoint_eq_self_of_mem_range_orth Vᵢ fun w hw ↦ ?_).symm
   rw [← inner_eq_zero_symm, inner_hilbertSchmidtProdOp]
   exact inner_prodMul_eq_zero_of_inv_kernel hT hS hK _ w (Or.inr hw)
+
 /-- **Adjoint Koopman intertwining without invertibility:** if `K : Lp ℂ 2 (μ.prod ν)` is
 `(Prod.map T S)`-invariant, then `(hilbertSchmidtProdOp K).adjoint ∘L U_S = U_T ∘L
 (hilbertSchmidtProdOp K).adjoint`. -/
@@ -279,6 +295,7 @@ private lemma one_lp_eq_const [IsFiniteMeasure μ] :
       fun _ ↦ (1 : ℂ) :=
   (indicatorConstLp_coeFn (p := 2) (μ := μ) (s := Set.univ) (hs := MeasurableSet.univ)
     (hμs := measure_ne_top μ Set.univ) (c := (1 : ℂ))).trans (Eventually.of_forall fun _ ↦ by simp)
+
 private lemma compMeasurePreserving_indicatorConstLp_of_preimage_eq {Z : Type*} [MeasurableSpace Z]
     {R : Z → Z} {ρ : Measure Z} [IsFiniteMeasure ρ] (hR : MeasurePreserving R ρ ρ)
     {E : Set Z} (hEm : MeasurableSet E) (hEinv : R ⁻¹' E = E) :
@@ -295,6 +312,7 @@ private lemma compMeasurePreserving_indicatorConstLp_of_preimage_eq {Z : Type*} 
   rw [hz1, hz2, hz3]; dsimp [Function.comp_apply]
   have hmem : R z ∈ E ↔ z ∈ E := by change z ∈ R ⁻¹' E ↔ z ∈ E; rw [hEinv]
   by_cases hzE : z ∈ E <;> simp [hzE, hmem.mpr, mt hmem.mp]
+
 private lemma exists_invariant_nontrivial_of_not_ergodic {Z : Type*} [MeasurableSpace Z]
     {R : Z → Z} {ρ : Measure Z} (hR : MeasurePreserving R ρ ρ) (hnot : ¬ Ergodic R ρ) :
     ∃ E : Set Z, MeasurableSet E ∧ R ⁻¹' E = E ∧ ρ E ≠ 0 ∧ ρ Eᶜ ≠ 0 := by
@@ -302,6 +320,7 @@ private lemma exists_invariant_nontrivial_of_not_ergodic {Z : Type*} [Measurable
   by_cases h0 : ρ E = 0
   · exact eventuallyEmptyOrUniv_iff.mpr (Or.inr (ae_iff.mpr (by simpa using h0)))
   · exact eventuallyEmptyOrUniv_iff.mpr (Or.inl (ae_iff.mpr (hall E hEm hEinv h0)))
+
 private lemma not_ae_const_indicator_of_measure_ne_zero {Z : Type*} [MeasurableSpace Z]
     {ρ : Measure Z} {E : Set Z} (hE0 : ρ E ≠ 0) (hEc0 : ρ Eᶜ ≠ 0) (a : ℂ)
     (hconst : (E.indicator fun _ : Z ↦ (1 : ℂ)) =ᵐ[ρ] fun _ ↦ a) : False := by
@@ -313,6 +332,7 @@ private lemma not_ae_const_indicator_of_measure_ne_zero {Z : Type*} [MeasurableS
     by_contra hnone; push Not at hnone; refine hEc0 (ae_iff.mp (hconst.mono fun z hx ↦ ?_))
     by_contra hzE; exact hnone z hzE (by rwa [indicator_of_notMem hzE] at hx)
   exact one_ne_zero (hE1.choose_spec.2.trans hEc0'.choose_spec.2.symm)
+
 private lemma eq_smul_one_lp_of_fixed [IsFiniteMeasure μ] (hT : Ergodic T μ) {u : Lp ℂ 2 μ}
     (hu : Lp.compMeasurePreservingₗᵢ ℂ T hT.toMeasurePreserving u = u) :
     ∃ a : ℂ, u = a • indicatorConstLp 2 MeasurableSet.univ (measure_ne_top μ Set.univ) (1 : ℂ) := by
@@ -325,6 +345,7 @@ private lemma eq_smul_one_lp_of_fixed [IsFiniteMeasure μ] (hT : Ergodic T μ) {
     Lp.coeFn_smul a (indicatorConstLp 2 MeasurableSet.univ (measure_ne_top μ Set.univ) (1 : ℂ)),
     one_lp_eq_const (μ := μ)] with _ hx hsm h1
   rw [hx, hsm, Pi.smul_apply, h1, smul_eq_mul, mul_one]; rfl
+
 /-- **Spectral criterion for product ergodicity (Quas).** Let `T` and `S` be ergodic
 transformations on nonzero finite measure spaces `(X, μ)` and `(Y, ν)`. Then `Prod.map T S` is
 ergodic with respect to `μ.prod ν` if and only if `koopmanPointSpectrum T μ ∩
@@ -487,23 +508,29 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 iterate `T^[m]` (`1 ≤ m`) is ergodic with respect to `μ`. -/
 def IsTotallyErgodic (T : X → X) (μ : Measure X := by volume_tac) : Prop :=
   ∀ m : ℕ, 1 ≤ m → Ergodic (T^[m]) μ
+
 /-- Definitional equality unfolding `MeasureTheory.IsTotallyErgodic`. -/
 lemma isTotallyErgodic_def (T : X → X) (μ : Measure X) :
     IsTotallyErgodic T μ = (∀ m : ℕ, 1 ≤ m → Ergodic (T^[m]) μ) := by rfl
+
 /-- Logical characterization of `MeasureTheory.IsTotallyErgodic`. -/
 @[simp, grind =] lemma isTotallyErgodic_iff :
     IsTotallyErgodic T μ ↔ ∀ m : ℕ, 1 ≤ m → Ergodic (T^[m]) μ := by rfl
+
 /-- Every totally ergodic transformation is ergodic. -/
 theorem IsTotallyErgodic.ergodic (hT : IsTotallyErgodic T μ) : Ergodic T μ := by
   simpa using hT 1 le_rfl
+
 /-- Every totally ergodic transformation preserves `μ`. -/
 theorem IsTotallyErgodic.measurePreserving (hT : IsTotallyErgodic T μ) :
     MeasurePreserving T μ μ := hT.ergodic.toMeasurePreserving
+
 /-- Every positive iterate of a totally ergodic transformation is totally ergodic. -/
 theorem IsTotallyErgodic.iterate (hT : IsTotallyErgodic T μ) {m : ℕ} (hm : 1 ≤ m) :
     IsTotallyErgodic (T^[m]) μ := fun k hk ↦ by
   rw [← Function.iterate_mul]
   exact hT (m * k) (Nat.one_le_iff_ne_zero.mpr (mul_ne_zero (by omega) (by omega)))
+
 /-- **Almost-everywhere factor descent of total ergodicity:** if `T` is totally ergodic, `S`
 preserves `ν`, `π` preserves `μ` to `ν`, and `π ∘ T =ᵐ[μ] S ∘ π`, then `S` is totally ergodic. -/
 theorem IsTotallyErgodic.of_ae_comm (hT : IsTotallyErgodic T μ)
@@ -511,6 +538,7 @@ theorem IsTotallyErgodic.of_ae_comm (hT : IsTotallyErgodic T μ)
     (hsemi : π ∘ T =ᵐ[μ] S ∘ π) : IsTotallyErgodic S ν := fun m hm ↦
   hπ.ergodic_of_ae_semiconj (hT m hm) (hS.iterate m)
     (hT.measurePreserving.ae_semiconj_iterate hsemi m)
+
 private lemma koopman_iterate_apply (hT : MeasurePreserving T μ μ) (u : Lp ℂ 2 μ) (k : ℕ) :
     (⇑(Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ T hT))^[k] u =
       Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ (T^[k]) (hT.iterate k) u := by
@@ -527,6 +555,7 @@ private lemma koopman_iterate_apply (hT : MeasurePreserving T μ μ) (u : Lp ℂ
       hT.quasiMeasurePreserving.ae_eq_comp (Lp.coeFn_compMeasurePreserving u (hT.iterate k)),
       Lp.coeFn_compMeasurePreserving u (hT.iterate (k + 1))] with _ h1 h2 h3
     rw [h1, h2, h3]; simp [Function.comp_apply]
+
 private lemma exp_two_pi_I_div_pow_ne_one {m k : ℕ} (hm : 1 ≤ m) (hk0 : k ≠ 0) (hk : k < m) :
     Complex.exp (2 * Real.pi * Complex.I / (m : ℂ)) ^ k ≠ 1 := by
   intro h1; rw [← Complex.exp_nat_mul, Complex.exp_eq_one_iff] at h1; rcases h1 with ⟨n, hn⟩
@@ -541,6 +570,7 @@ private lemma exp_two_pi_I_div_pow_ne_one {m k : ℕ} (hm : 1 ≤ m) (hk0 : k �
   have hk_pos : (0 : ℤ) < (k : ℤ) := Int.natCast_pos.mpr (Nat.pos_of_ne_zero hk0)
   have hm_pos : (0 : ℤ) < (m : ℤ) := Int.natCast_pos.mpr (by omega)
   nlinarith [show (0 : ℤ) < n by nlinarith, Int.ofNat_lt.mpr hk]
+
 private lemma exp_two_pi_I_div_pow_m {m : ℕ} (hm : 1 ≤ m) (j : ℕ) :
     (Complex.exp (2 * Real.pi * Complex.I / (m : ℂ)) ^ j) ^ m = 1 := by
   set ω : ℂ := Complex.exp (2 * Real.pi * Complex.I / (m : ℂ))
@@ -549,6 +579,7 @@ private lemma exp_two_pi_I_div_pow_m {m : ℕ} (hm : 1 ≤ m) (j : ℕ) :
       show (m : ℂ) * (2 * Real.pi * Complex.I / (m : ℂ)) = 2 * Real.pi * Complex.I by
         field_simp [hm0], Complex.exp_two_pi_mul_I]
   rw [← pow_mul, mul_comm, pow_mul, hbase, one_pow]
+
 private lemma sum_pow_root_of_unity {m : ℕ} (hm : 1 ≤ m) {k : ℕ} (hk : k < m) :
     ∑ j ∈ Finset.range m, (Complex.exp (2 * Real.pi * Complex.I / (m : ℂ)) ^ j)⁻¹ ^ k =
       if k = 0 then (m : ℂ) else 0 := by
@@ -565,11 +596,13 @@ private lemma sum_pow_root_of_unity {m : ℕ} (hm : 1 ≤ m) {k : ℕ} (hk : k <
       simpa using congrArg Inv.inv (by simpa [z, inv_pow] using hz1 : (ω ^ k)⁻¹ = 1)
     have hgeom := geom_sum_mul z m; rw [hz_pow, sub_self] at hgeom
     exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hz_ne1)
+
 private noncomputable def koopmanFourierComponent (hT : MeasurePreserving T μ μ) (m : ℕ)
     (ζ : ℂ) (g : Lp ℂ 2 μ) (j : ℕ) : Lp ℂ 2 μ :=
   ((m : ℂ)⁻¹) • ∑ r ∈ Finset.range m,
     (ζ * Complex.exp (2 * Real.pi * Complex.I / (m : ℂ)) ^ j)⁻¹ ^ r •
       ((⇑(Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ T hT))^[r] g)
+
 private lemma koopmanFourierComponent_spec (hT : MeasurePreserving T μ μ) {m : ℕ} (hm : 1 ≤ m)
     {ζ : ℂ} (hζ0 : ζ ≠ 0) {g : Lp ℂ 2 μ}
     (hg : (⇑(Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ T hT))^[m] g = ζ ^ m • g) :
@@ -616,6 +649,7 @@ private lemma koopmanFourierComponent_spec (hT : MeasurePreserving T μ μ) {m :
     rw [Finset.sum_congr rfl h1, Finset.sum_eq_single 0 (fun _ _ hr0 ↦ by simp [hr0])
       (fun h0 ↦ absurd (Finset.mem_range.mpr (by omega)) h0)]
     simp [smul_smul, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (by omega) : (m : ℂ) ≠ 0)]
+
 /-- **Root-of-unity spectral characterization of total ergodicity.** On a nonzero finite measure
 space `(X, μ)`, a measure-preserving map `T` is totally ergodic if and only if `T` is ergodic and
 `1` is the only root of unity in `koopmanPointSpectrum T μ`. -/
@@ -670,6 +704,7 @@ theorem MeasurePreserving.isTotallyErgodic_iff_koopmanPointSpectrum
         Lp.coeFn_smul a (indicatorConstLp 2 MeasurableSet.univ (measure_ne_top μ Set.univ) (1 : ℂ)),
         one_lp_eq_const (μ := μ)] with _ h1 h2 h3 h4
       rw [← h1, h2, h3, Pi.smul_apply, h4, smul_eq_mul, mul_one]
+
 /-- Every weakly mixing transformation is totally ergodic. -/
 theorem IsWeaklyMixing.isTotallyErgodic (hT : IsWeaklyMixing T μ) : IsTotallyErgodic T μ := by
   have : IsFiniteMeasure μ := hT.isFiniteMeasure
@@ -679,9 +714,11 @@ theorem IsWeaklyMixing.isTotallyErgodic (hT : IsWeaklyMixing T μ) : IsTotallyEr
   · have : NeZero μ := ⟨hμ0⟩; rw [hT.measurePreserving.isTotallyErgodic_iff_koopmanPointSpectrum]
     refine ⟨hT.ergodic, fun c hc _ _ _ ↦ ?_⟩
     rw [hT.koopmanPointSpectrum_eq_singleton hμ0, mem_singleton_iff] at hc; exact hc
+
 /-- Every strongly mixing transformation is totally ergodic. -/
 theorem IsStronglyMixing.isTotallyErgodic (hT : IsStronglyMixing T μ) : IsTotallyErgodic T μ :=
   hT.isWeaklyMixing.isTotallyErgodic
+
 private lemma prodMap_iterate {α β : Type*} (f : α → α) (g : β → β) (m : ℕ) :
     (Prod.map f g)^[m] = Prod.map (f^[m]) (g^[m]) := by
   induction m with
@@ -689,6 +726,7 @@ private lemma prodMap_iterate {α β : Type*} (f : α → α) (g : β → β) (m
   | succ m ih =>
     rw [Function.iterate_succ', ih, Function.iterate_succ', Function.iterate_succ',
       Prod.map_comp_map]
+
 /-- Every positive iterate of a weakly mixing transformation is weakly mixing. -/
 theorem IsWeaklyMixing.iterate (hT : IsWeaklyMixing T μ) {m : ℕ} (hm : 1 ≤ m) :
     IsWeaklyMixing (T^[m]) μ := by
@@ -696,17 +734,20 @@ theorem IsWeaklyMixing.iterate (hT : IsWeaklyMixing T μ) {m : ℕ} (hm : 1 ≤ 
   have hTT_iter : Ergodic ((Prod.map T T)^[m]) (μ.prod μ) := (hT.prod hT).isTotallyErgodic m hm
   rw [prodMap_iterate] at hTT_iter
   exact (hT.measurePreserving.iterate m).isWeaklyMixing_iff_ergodic_prod_self.mpr hTT_iter
+
 /-- Product of a totally ergodic finite-measure system with a weakly mixing system is totally
 ergodic. -/
 theorem IsTotallyErgodic.prod_of_isWeaklyMixing [IsFiniteMeasure μ]
     (hT : IsTotallyErgodic T μ) (hS : IsWeaklyMixing S ν) :
     IsTotallyErgodic (Prod.map T S) (μ.prod ν) := fun m hm ↦ by
   rw [prodMap_iterate]; exact Ergodic.ergodic_prod_of_isWeaklyMixing (hT m hm) (hS.iterate hm)
+
 /-- Product of a totally ergodic finite-measure system with a strongly mixing system is totally
 ergodic. -/
 theorem IsTotallyErgodic.prod_of_isStronglyMixing [IsFiniteMeasure μ]
     (hT : IsTotallyErgodic T μ) (hS : IsStronglyMixing S ν) :
     IsTotallyErgodic (Prod.map T S) (μ.prod ν) := hT.prod_of_isWeaklyMixing hS.isWeaklyMixing
+
 /-- Every infinite-order additive Bernoulli shift is totally ergodic. -/
 theorem isTotallyErgodic_coordShift_add_infinitePi {G α : Type*} [AddCancelMonoid G]
     [MeasurableSpace α] (ρ : Measure α) [IsProbabilityMeasure ρ]
@@ -740,6 +781,7 @@ theorem dense_pow_pos_of_forall_pow_ne_one {u : Circle} (hu : ∀ m : ℕ, 1 ≤
     | succ k ih => rw [Function.iterate_succ_apply', ih, add_comm a, ← succ_nsmul]
   change u ^ (n + 1) = e ((a + ·)^[n] a)
   rw [hiter n, AddCircle.homeomorphCircle_apply one_ne_zero, AddCircle.toCircle_nsmul, hea]
+
 /-- Every nonempty open set `I : Set Circle` contains a positive power `u ^ m` (`1 ≤ m`) whenever
 `u : Circle` is not a root of unity. -/
 theorem exists_pow_pos_mem_of_forall_pow_ne_one {u : Circle} (hu : ∀ m : ℕ, 1 ≤ m → u ^ m ≠ 1)
@@ -755,16 +797,19 @@ private lemma pow_mem_koopmanPointSpectrum [IsFiniteMeasure μ] [NeZero μ] (hT 
   induction k with
   | zero => simpa using one_mem_koopmanPointSpectrum T (NeZero.ne μ)
   | succ k ih => rw [pow_succ]; exact Ergodic.mul_mem_koopmanPointSpectrum hT ih hc
+
 private lemma add_left_iterate {G : Type*} [AddCommMonoid G] (a : G) (k : ℕ) :
     (a + ·)^[k] = ((k • a) + ·) := by
   induction k with
   | zero => ext; simp
   | succ k ih => ext; rw [Function.iterate_succ_apply', ih, succ_nsmul', add_assoc]
+
 private lemma addOrderOf_nsmul_eq_zero {G : Type*} [AddMonoid G] {a : G} (ha : addOrderOf a = 0)
     {m : ℕ} (hm : 1 ≤ m) : addOrderOf (m • a) = 0 := by
   rw [addOrderOf_eq_zero_iff] at ha ⊢; intro hfin
   obtain ⟨k, hk, hkm⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin; rw [smul_smul] at hkm
   exact ha (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨k * m, Nat.mul_pos hk hm, hkm⟩)
+
 /-- **Density of nontrivial Koopman eigenvalues for totally ergodic systems:** if `T` is totally
 ergodic on a nonzero finite measure space `(X, μ)` and `c ∈ koopmanPointSpectrum T μ` with `c ≠ 1`,
 then every nonempty open subset `I ⊆ Circle` contains a positive power `⟨c ^ m, ...⟩ ∈ I \ {1}`
@@ -786,6 +831,7 @@ theorem IsTotallyErgodic.exists_pow_mem_open_diff_one_of_mem_koopmanPointSpectru
   have heq : (⟨c ^ m, hcm_unit⟩ : Circle) = u ^ m := Subtype.ext (Circle.coe_pow u m).symm
   exact ⟨m, hm, hcm_unit, ⟨heq.symm ▸ hzm, fun h1 ↦ hu_not_root m hm (heq ▸ h1)⟩,
     pow_mem_koopmanPointSpectrum hT.ergodic hc m⟩
+
 /-- **Countability of the Koopman point spectrum on separable `L²` spaces:** if `T` preserves a
 finite measure `μ` and `Lp ℂ 2 μ` is second countable, then `koopmanPointSpectrum T μ` is
 countable. -/
@@ -840,6 +886,7 @@ theorem MeasurePreserving.countable_koopmanPointSpectrum [IsFiniteMeasure μ]
   exact Set.countable_coe_iff.mp <| Set.countable_univ_iff.mp <|
     hdisj.countable_of_isOpen (fun _ _ ↦ Metric.isOpen_ball)
       (fun _ _ ↦ Metric.nonempty_ball.mpr (by norm_num))
+
 private lemma finite_fourier_preimage_unit (n : ℤ) (hn : n ≠ 0) (c : ℂ) :
     ({a : UnitAddCircle | @fourier 1 n a = c}).Finite := by
   by_cases hex : ∃ a₀ : UnitAddCircle, @fourier 1 n a₀ = c
@@ -871,6 +918,7 @@ private lemma finite_fourier_preimage_unit (n : ℤ) (hn : n ≠ 0) (c : ℂ) :
       · exact_mod_cast neg_eq_zero.mp (by rwa [← neg_zsmul, ← hneg] : -((n.natAbs : ℤ) • b) = 0)
     exact (hfin_tors.image (a₀ + ·)).subset hsub
   · push Not at hex; exact Set.finite_empty.subset fun a ha ↦ False.elim (hex a ha)
+
 /-- **Generic totally ergodic rotation extensions:** if `T` is totally ergodic on a nonzero finite
 measure space `(X, μ)` with second-countable `Lp ℂ 2 μ`, then the set of angles `a : UnitAddCircle`
 for which `Prod.map T (a + ·)` fails to be totally ergodic is countable. -/
@@ -941,6 +989,7 @@ private lemma addOrderOf_sqrt_two_unit : addOrderOf (((Real.sqrt 2 : ℝ) : Unit
   have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
   rw [addOrderOf_eq_zero_iff, AddCircle.not_isOfFinAddOrder_iff_forall_rat_ne_div]
   intro q hq; rw [div_one] at hq; exact irrational_sqrt_two ⟨q, hq⟩
+
 /-- **Positive witness for `IsTotallyErgodic`:** the irrational rotation by `√2` on
 `UnitAddCircle` is totally ergodic with respect to `AddCircle.haarAddCircle`. -/
 theorem isTotallyErgodic_add_left_sqrt_two_unitAddCircle :
@@ -949,6 +998,7 @@ theorem isTotallyErgodic_add_left_sqrt_two_unitAddCircle :
   have : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
   rw [add_left_iterate, AddCircle.ergodic_add_left_haarAddCircle]
   exact addOrderOf_nsmul_eq_zero addOrderOf_sqrt_two_unit hm
+
 /-- **Positive witness for `IsTotallyErgodic`:** the two-sided fair binary Bernoulli shift on
 `ℤ → Bool` is totally ergodic. -/
 theorem isTotallyErgodic_coordShift_unit_int_bool :
@@ -956,12 +1006,14 @@ theorem isTotallyErgodic_coordShift_unit_int_bool :
       (Measure.infinitePi fun _ : ℤ ↦ uniformBoolMeasure) :=
   isTotallyErgodic_coordShift_add_infinitePi uniformBoolMeasure fun n hn ↦ by
     simpa only [nsmul_eq_mul, mul_one] using Nat.cast_ne_zero.mpr hn
+
 /-- **Negative witness for `IsTotallyErgodic`:** `Bool.not` on `(Bool, uniformBoolMeasure)` is
 ergodic yet fails to be totally ergodic (its square is the identity). -/
 theorem not_isTotallyErgodic_not_uniformBoolMeasure :
     ¬ IsTotallyErgodic Bool.not uniformBoolMeasure := fun htot ↦
   not_ergodic_id_uniformBoolMeasure
     ((show Bool.not^[2] = id by ext b; cases b <;> rfl) ▸ htot 2 (by norm_num))
+
 /-- **Combined `[Nontrivial]` separation witness:** on `(UnitAddCircle, haarAddCircle)` an
 irrational rotation is totally ergodic, whereas on `(Bool, uniformBoolMeasure)` Boolean negation is
 ergodic yet not totally ergodic. -/

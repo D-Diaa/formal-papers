@@ -49,18 +49,23 @@ section WithTopCostCalculus
 /-- **Maslov infimal set cost** `maslovSetCost c A := sInf (c '' A)` in `WithTop ℝ`. -/
 noncomputable def maslovSetCost {X : Type*} (c : X → WithTop ℝ) (A : Set X) : WithTop ℝ :=
   sInf (c '' A)
+
 /-- Function-level unfolding of `maslovSetCost c`. -/
 theorem maslovSetCost_def {X : Type*} (c : X → WithTop ℝ) :
     maslovSetCost c = fun A ↦ sInf (c '' A) := rfl
+
 /-- Pointwise evaluation formula `maslovSetCost c A = sInf (c '' A)`. -/
 theorem maslovSetCost_apply {X : Type*} (c : X → WithTop ℝ) (A : Set X) :
     maslovSetCost c A = sInf (c '' A) := rfl
+
 /-- Empty-set infimal cost equals `⊤` (`+∞`). -/
 @[simp, grind =] theorem maslovSetCost_empty {X : Type*} (c : X → WithTop ℝ) :
     maslovSetCost c ∅ = ⊤ := by simp [maslovSetCost_apply]
+
 /-- Singleton infimal cost recovers `c x`. -/
 @[simp, grind =] theorem maslovSetCost_singleton {X : Type*} (c : X → WithTop ℝ) (x : X) :
     maslovSetCost c {x} = c x := by simp [maslovSetCost_apply]
+
 /-- Full-space infimal cost equals `sInf (Set.range c)`. -/
 theorem maslovSetCost_univ {X : Type*} (c : X → WithTop ℝ) :
     maslovSetCost c Set.univ = sInf (Set.range c) := by rw [maslovSetCost_apply, Set.image_univ]
@@ -129,13 +134,16 @@ theorem maslovSetCost_iUnion {X ι : Type*} {c : X → WithTop ℝ}
 /-- **Infimal-cost pushforward** `(T ⋆_c c)(t) := maslovSetCost c (T ⁻¹' {t})` in `WithTop ℝ`. -/
 noncomputable def infCostPushforward {X Y : Type*} (T : X → Y) (c : X → WithTop ℝ) (t : Y) :
     WithTop ℝ := maslovSetCost c (T ⁻¹' {t})
+
 /-- Function-level unfolding of `infCostPushforward T c`. -/
 theorem infCostPushforward_def {X Y : Type*} (T : X → Y) (c : X → WithTop ℝ) :
     infCostPushforward T c = fun t ↦ maslovSetCost c (T ⁻¹' {t}) := rfl
+
 /-- Fiber-infimum evaluation `infCostPushforward T c t = sInf (c '' {x | T x = t})`. -/
 theorem infCostPushforward_apply {X Y : Type*} (T : X → Y) (c : X → WithTop ℝ) (t : Y) :
     infCostPushforward T c t = sInf (c '' {x | T x = t}) := by
   rw [infCostPushforward, maslovSetCost_apply]; rfl
+
 /-- Identity functoriality `infCostPushforward id c = c`. -/
 @[simp] theorem infCostPushforward_id {X : Type*} (c : X → WithTop ℝ) :
     infCostPushforward id c = c := by ext x; simp [infCostPushforward_def]
@@ -334,21 +342,27 @@ section ERealCostCalculus
 `EReal` (`[-∞, +∞]`). -/
 noncomputable def erealSetCost {X : Type*} (c : X → EReal) (A : Set X) : EReal :=
   sInf (c '' A)
+
 /-- Function-level unfolding of `erealSetCost c`. -/
 theorem erealSetCost_def {X : Type*} (c : X → EReal) :
     erealSetCost c = fun A ↦ sInf (c '' A) := rfl
+
 /-- Pointwise evaluation formula `erealSetCost c A = sInf (c '' A)`. -/
 theorem erealSetCost_apply {X : Type*} (c : X → EReal) (A : Set X) :
     erealSetCost c A = sInf (c '' A) := rfl
+
 /-- Empty-set `EReal` cost equals `⊤` (`+∞`). -/
 @[simp, grind =] theorem erealSetCost_empty {X : Type*} (c : X → EReal) :
     erealSetCost c ∅ = ⊤ := by simp [erealSetCost_apply]
+
 /-- Singleton `EReal` cost recovers `c x`. -/
 @[simp, grind =] theorem erealSetCost_singleton {X : Type*} (c : X → EReal) (x : X) :
     erealSetCost c {x} = c x := by simp [erealSetCost_apply]
+
 /-- Full-space `EReal` cost equals `sInf (Set.range c)`. -/
 theorem erealSetCost_univ {X : Type*} (c : X → EReal) :
     erealSetCost c Set.univ = sInf (Set.range c) := by rw [erealSetCost_apply, Set.image_univ]
+
 /-- Antitonicity `A ⊆ B → erealSetCost c B ≤ erealSetCost c A` in `EReal`. -/
 theorem erealSetCost_anti {X : Type*} (c : X → EReal) {A B : Set X} (h : A ⊆ B) :
     erealSetCost c B ≤ erealSetCost c A := sInf_le_sInf (Set.image_mono h)
@@ -387,12 +401,15 @@ theorem erealSetCost_iUnion {X ι : Type*} (c : X → EReal) (A : ι → Set X) 
 in `EReal`. -/
 noncomputable def erealCostPushforward {X Y : Type*} (T : X → Y) (c : X → EReal) (t : Y) :
     EReal := erealSetCost c (T ⁻¹' {t})
+
 /-- Function-level unfolding of `erealCostPushforward T c`. -/
 theorem erealCostPushforward_def {X Y : Type*} (T : X → Y) (c : X → EReal) :
     erealCostPushforward T c = fun t ↦ erealSetCost c (T ⁻¹' {t}) := rfl
+
 /-- Fiber-infimum formula `erealCostPushforward T c t = sInf (c '' {x | T x = t})`. -/
 theorem erealCostPushforward_apply {X Y : Type*} (T : X → Y) (c : X → EReal) (t : Y) :
     erealCostPushforward T c t = sInf (c '' {x | T x = t}) := rfl
+
 /-- Identity functoriality `erealCostPushforward id c = c`. -/
 @[simp] theorem erealCostPushforward_id {X : Type*} (c : X → EReal) :
     erealCostPushforward id c = c := by ext x; simp [erealCostPushforward_def]

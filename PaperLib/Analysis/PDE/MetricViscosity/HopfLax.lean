@@ -76,22 +76,27 @@ private lemma mul_div_le_mul_of_div_le {t c d r : ℝ} (ht : 0 < t) (h : c * (d 
     c * d ≤ t * r := by
   have : t * (c * (d / t)) = c * d := by field_simp
   linarith [mul_le_mul_of_nonneg_left h ht.le]
+
 private lemma linear_lower_tri {X : Type*} [PseudoMetricSpace X] {u₀ : X → ℝ} {x₀ : X} {A B : ℝ}
     (hgrow : ∀ y : X, -A - B * dist y x₀ ≤ u₀ y) (x y : X) :
     -A - max B 0 * dist x x₀ - max B 0 * dist x y ≤ u₀ y := by
   linarith [hgrow y, mul_le_mul_of_nonneg_right (le_max_left B 0) (dist_nonneg (x := y) (y := x₀)),
     mul_le_mul_of_nonneg_left (dist_comm x y ▸ dist_triangle y x x₀) (le_max_right B 0)]
+
 private lemma sub_le_mul_dist {X : Type*} [PseudoMetricSpace X] {K : ℝ≥0} {u₀ : X → ℝ}
     (hu₀ : LipschitzWith K u₀) (x y : X) : u₀ x - u₀ y ≤ (K : ℝ) * dist x y :=
   (le_abs_self _).trans (Real.dist_eq (u₀ x) (u₀ y) ▸ hu₀.dist_le_mul x y)
+
 private lemma linear_lower_of_lip {X : Type*} [PseudoMetricSpace X] {K : ℝ≥0} {u₀ : X → ℝ}
     (hu₀ : LipschitzWith K u₀) (x₀ y : X) : -(-u₀ x₀) - (K : ℝ) * dist y x₀ ≤ u₀ y := by
   linarith [dist_comm x₀ y ▸ sub_le_mul_dist hu₀ x₀ y]
+
 private lemma sSup_image_neg_eq_neg_sInf {α : Type*} (s : Set α) (f g : α → ℝ)
     (h : ∀ y ∈ s, g y = -f y) : sSup (g '' s) = -sInf (f '' s) := by
   rw [← Real.sSup_neg]; refine congrArg sSup (Set.ext fun r ↦ ?_)
   simp only [Set.mem_neg, mem_image]; exact ⟨fun ⟨y, hy, _⟩ ↦ ⟨y, hy, by linarith [h y hy]⟩,
     fun ⟨y, hy, _⟩ ↦ ⟨y, hy, by linarith [h y hy]⟩⟩
+
 private lemma exists_geodesic_at_dist {X : Type*} [PseudoMetricSpace X] [IsGeodesicSpace X]
     (x y : X) {r : ℝ} (hr0 : 0 ≤ r) (hry : r < dist x y) :
     ∃ z : X, dist x z = r ∧ dist z y = dist x y - r := by
@@ -100,6 +105,7 @@ private lemma exists_geodesic_at_dist {X : Type*} [PseudoMetricSpace X] [IsGeode
   have hs : r / dist x y ∈ Icc (0 : ℝ) 1 := ⟨div_nonneg hr0 hd.le, (div_le_one hd).mpr hry.le⟩
   exact ⟨γ (r / dist x y), by rw [hγ.dist_source_apply hs, div_mul_cancel₀ _ hd.ne'],
     by rw [hγ.dist_apply_target hs]; field_simp⟩
+
 private lemma exists_geodesic_split {X : Type*} [PseudoMetricSpace X] [IsGeodesicSpace X]
     (x y : X) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     ∃ z : X, dist x z = t / (s + t) * dist x y ∧ dist z y = s / (s + t) * dist x y := by
@@ -109,6 +115,7 @@ private lemma exists_geodesic_split {X : Type*} [PseudoMetricSpace X] [IsGeodesi
     ⟨div_nonneg ht.le hst.le, (div_le_one hst).mpr (by linarith)⟩
   exact ⟨γ (t / (s + t)), hγ.dist_source_apply hr,
     by rw [hγ.dist_apply_target hr]; congr 1; field_simp; ring⟩
+
 private lemma lipschitzWith_of_sub_le {X : Type*} [PseudoMetricSpace X] {K : ℝ≥0} {f : X → ℝ}
     (h : ∀ x y : X, f x - f y ≤ (K : ℝ) * dist x y) : LipschitzWith K f :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
@@ -136,6 +143,7 @@ structure IsCoerciveConvexHamiltonian (H : ℝ → ℝ) : Prop where
 theorem IsCoerciveConvexHamiltonian.nonneg {H : ℝ → ℝ} (hH : IsCoerciveConvexHamiltonian H)
     {p : ℝ} (hp : 0 ≤ p) : 0 ≤ H p :=
   hH.map_zero ▸ hH.monotoneOn (le_rfl : (0 : ℝ) ∈ Ici 0) hp hp
+
 /-- Superlinear coercivity yields a threshold $R \ge 0$ beyond which $c p < H(p)$. -/
 theorem IsCoerciveConvexHamiltonian.exists_ge_mul_lt {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (c : ℝ) : ∃ R ≥ 0, ∀ p > R, c * p < H p := by
@@ -146,9 +154,12 @@ theorem IsCoerciveConvexHamiltonian.exists_ge_mul_lt {H : ℝ → ℝ}
 
 /-- The normalized power Hamiltonian $H_\alpha(p) = \max(p, 0)^\alpha / \alpha$. -/
 noncomputable def powerHamiltonian (α p : ℝ) : ℝ := (max p 0) ^ α / α
+
 theorem powerHamiltonian_def (α p : ℝ) : powerHamiltonian α p = (max p 0) ^ α / α := by rfl
+
 @[simp, grind =] theorem powerHamiltonian_of_nonneg (α : ℝ) {p : ℝ} (hp : 0 ≤ p) :
     powerHamiltonian α p = p ^ α / α := by rw [powerHamiltonian_def, max_eq_left hp]
+
 @[simp, grind =] theorem powerHamiltonian_of_nonpos {α : ℝ} (hα : 0 < α) {p : ℝ} (hp : p ≤ 0) :
     powerHamiltonian α p = 0 := by
   rw [powerHamiltonian_def, max_eq_right hp, Real.zero_rpow hα.ne', zero_div]
@@ -172,14 +183,17 @@ theorem isCoerciveConvexHamiltonian_powerHamiltonian {α : ℝ} (hα : 1 < α) :
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp
       rw [powerHamiltonian_of_nonneg α hp.le, div_div, mul_comm α p, ← div_div,
         Real.rpow_sub hp, Real.rpow_one]
+
 /-- Non-vacuity witness: coercive convex Hamiltonians exist (`powerHamiltonian 2`). -/
 theorem exists_isCoerciveConvexHamiltonian : ∃ H : ℝ → ℝ, IsCoerciveConvexHamiltonian H :=
   ⟨powerHamiltonian 2, isCoerciveConvexHamiltonian_powerHamiltonian one_lt_two⟩
+
 /-- Sharpness witness: the linear Hamiltonian $p \mapsto p$ fails superlinear coercivity. -/
 theorem not_isCoerciveConvexHamiltonian_id : ¬ IsCoerciveConvexHamiltonian (fun p : ℝ ↦ p) := by
   intro hH; obtain ⟨R, hR⟩ := eventually_atTop.mp (hH.tendsto_div_atTop.eventually_ge_atTop (2 : ℝ))
   have h1 := hR (max R 1) (le_max_left _ _)
   rw [div_self (lt_of_lt_of_le zero_lt_one (le_max_right _ _)).ne'] at h1; linarith
+
 /-- Sharpness witness: $p \mapsto p^2 - p$ fails monotonicity on $[0, \infty)$. -/
 theorem not_isCoerciveConvexHamiltonian_sq_sub :
     ¬ IsCoerciveConvexHamiltonian (fun p : ℝ ↦ p ^ 2 - p) := fun hH ↦ by
@@ -195,6 +209,7 @@ section HalfLineLegendre
 /-- The half-line Legendre–Fenchel conjugate $L(q) = \sup_{p \ge 0} (p q - H(p))$. -/
 noncomputable def halfLineLegendre (H : ℝ → ℝ) (q : ℝ) : ℝ :=
   sSup ((fun p : ℝ ↦ p * q - H p) '' Ici 0)
+
 theorem halfLineLegendre_def (H : ℝ → ℝ) (q : ℝ) :
     halfLineLegendre H q = sSup ((fun p : ℝ ↦ p * q - H p) '' Ici 0) := by rfl
 
@@ -218,35 +233,42 @@ theorem IsCoerciveConvexHamiltonian.bddAbove_image_mul_sub {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (q : ℝ) :
     BddAbove ((fun p : ℝ ↦ p * q - H p) '' Ici 0) :=
   let ⟨_, _, hgr⟩ := exists_isGreatest_mul_sub hH q; hgr.bddAbove
+
 /-- Attainment of `halfLineLegendre H q` at some $p \ge 0$ for every $q \in \mathbb{R}$. -/
 theorem IsCoerciveConvexHamiltonian.exists_nonneg_halfLineLegendre_eq {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (q : ℝ) : ∃ p ≥ 0, halfLineLegendre H q = p * q - H p :=
   let ⟨p, hp, hgr⟩ := exists_isGreatest_mul_sub hH q; ⟨p, hp, hgr.csSup_eq⟩
+
 /-- **Fenchel–Young inequality** on $[0, \infty)$: $p q \le H(p) + L(q)$. -/
 theorem IsCoerciveConvexHamiltonian.mul_le_add_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {p : ℝ} (hp : 0 ≤ p) (q : ℝ) :
     p * q ≤ H p + halfLineLegendre H q := by
   linarith [show p * q - H p ≤ halfLineLegendre H q from
     le_csSup (hH.bddAbove_image_mul_sub q) ⟨p, hp, rfl⟩]
+
 theorem IsCoerciveConvexHamiltonian.halfLineLegendre_le_iff {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (q c : ℝ) :
     halfLineLegendre H q ≤ c ↔ ∀ p ≥ 0, p * q - H p ≤ c := by
   rw [halfLineLegendre_def, csSup_le_iff (hH.bddAbove_image_mul_sub q) ⟨_, 0, le_rfl, rfl⟩]
   simp only [mem_image, mem_Ici, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+
 /-- Nonnegativity of `halfLineLegendre H` on $\mathbb{R}$. -/
 theorem IsCoerciveConvexHamiltonian.halfLineLegendre_nonneg {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (q : ℝ) : 0 ≤ halfLineLegendre H q := by
   linarith [hH.mul_le_add_halfLineLegendre le_rfl q, hH.map_zero]
+
 /-- Vanishing of `halfLineLegendre H` on $(-\infty, 0]$. -/
 theorem IsCoerciveConvexHamiltonian.halfLineLegendre_eq_zero_of_nonpos {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {q : ℝ} (hq : q ≤ 0) : halfLineLegendre H q = 0 :=
   le_antisymm ((hH.halfLineLegendre_le_iff q 0).mpr fun p hp ↦ by
       linarith [mul_nonpos_of_nonneg_of_nonpos hp hq, hH.nonneg hp]) (hH.halfLineLegendre_nonneg q)
+
 /-- Monotonicity of `halfLineLegendre H` on $\mathbb{R}$. -/
 theorem IsCoerciveConvexHamiltonian.monotone_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : Monotone (halfLineLegendre H) := fun q₁ q₂ hq ↦
   (hH.halfLineLegendre_le_iff q₁ _).mpr fun p hp ↦ by
     linarith [mul_le_mul_of_nonneg_left hq hp, hH.mul_le_add_halfLineLegendre hp q₂]
+
 /-- Global convexity of `halfLineLegendre H` on $\mathbb{R}$. -/
 theorem IsCoerciveConvexHamiltonian.convexOn_univ_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : ConvexOn ℝ univ (halfLineLegendre H) :=
@@ -255,18 +277,22 @@ theorem IsCoerciveConvexHamiltonian.convexOn_univ_halfLineLegendre {H : ℝ → 
     have hH1 : (a + b) * H p = H p := by rw [hab, one_mul]
     linarith [mul_le_mul_of_nonneg_left (hH.mul_le_add_halfLineLegendre hp q₁) ha,
       mul_le_mul_of_nonneg_left (hH.mul_le_add_halfLineLegendre hp q₂) hb]⟩
+
 /-- Convexity of `halfLineLegendre H` on $[0, \infty)$. -/
 theorem IsCoerciveConvexHamiltonian.convexOn_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : ConvexOn ℝ (Ici 0) (halfLineLegendre H) :=
   hH.convexOn_univ_halfLineLegendre.subset (subset_univ _) (convex_Ici 0)
+
 /-- Global continuity of `halfLineLegendre H` on $\mathbb{R}$. -/
 theorem IsCoerciveConvexHamiltonian.continuous_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : Continuous (halfLineLegendre H) :=
   continuousOn_univ.mp (hH.convexOn_univ_halfLineLegendre.continuousOn isOpen_univ)
+
 /-- Continuity of `halfLineLegendre H` on $[0, \infty)$. -/
 theorem IsCoerciveConvexHamiltonian.continuousOn_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : ContinuousOn (halfLineLegendre H) (Ici 0) :=
   hH.continuous_halfLineLegendre.continuousOn
+
 /-- Superlinear coercivity of `halfLineLegendre H`: $L(q) / q \to \infty$ as $q \to \infty$. -/
 theorem IsCoerciveConvexHamiltonian.tendsto_halfLineLegendre_div_atTop {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) :
@@ -278,6 +304,7 @@ theorem IsCoerciveConvexHamiltonian.tendsto_halfLineLegendre_div_atTop {H : ℝ 
         have hpM : M + 1 ≤ p := by linarith [le_max_left M 0]
         have hq0 : 1 ≤ q := le_trans (le_max_left _ _) hq
         nlinarith [hH.mul_le_add_halfLineLegendre hp q, le_trans (le_max_right 1 (H p)) hq])⟩
+
 /-- The conjugate of a coercive convex Hamiltonian is again a coercive convex Hamiltonian. -/
 theorem IsCoerciveConvexHamiltonian.isCoerciveConvexHamiltonian_halfLineLegendre {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) : IsCoerciveConvexHamiltonian (halfLineLegendre H) :=
@@ -322,6 +349,7 @@ theorem halfLineLegendre_powerHamiltonian {α : ℝ} (hα : 1 < α) {q : ℝ} (h
       dsimp [p, β]; rw [← Real.rpow_add_one hq0.ne']; congr 1; field_simp; ring
     have hpα : p ^ α = q ^ β := by dsimp [p, β]; rw [← Real.rpow_mul hq0.le]; congr 1; ring
     rw [hpq, hpα] at hfy; linarith [show q ^ β - q ^ β / α = (α - 1) / α * q ^ β by field_simp]
+
 @[simp, grind =] theorem halfLineLegendre_powerHamiltonian_of_nonpos {α : ℝ} (hα : 1 < α) {q : ℝ}
     (hq : q ≤ 0) : halfLineLegendre (powerHamiltonian α) q = 0 :=
   (isCoerciveConvexHamiltonian_powerHamiltonian hα).halfLineLegendre_eq_zero_of_nonpos hq
@@ -336,29 +364,37 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- Infimal metric Hopf–Lax evolution $\inf_{y \in X} \{ u_0(y) + t \, L(d(x, y)/t) \}$. -/
 noncomputable def metricHopfLax (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) (t : ℝ) : ℝ :=
   if 0 < t then sInf (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t)) else u₀ x
+
 theorem metricHopfLax_def (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) (t : ℝ) : metricHopfLax H u₀ x t =
     if 0 < t then sInf (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t))
     else u₀ x := by rfl
+
 @[simp, grind =] theorem metricHopfLax_of_nonpos (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) {t : ℝ}
     (ht : t ≤ 0) : metricHopfLax H u₀ x t = u₀ x := by
   rw [metricHopfLax_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_lt.mpr ht)
+
 theorem metricHopfLax_of_pos (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : 0 < t) :
     metricHopfLax H u₀ x t =
       sInf (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t)) := by
   rw [metricHopfLax_def, ite_eq_left_iff]; exact fun h ↦ absurd ht h
+
 /-- Supremal metric Hopf–Lax evolution $\sup_{y \in X} \{ u_0(y) - t \, L(d(x, y)/t) \}$. -/
 noncomputable def metricSupHopfLax (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) (t : ℝ) : ℝ :=
   if 0 < t then sSup (range fun y : X ↦ u₀ y - t * halfLineLegendre H (dist x y / t)) else u₀ x
+
 theorem metricSupHopfLax_def (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) (t : ℝ) : metricSupHopfLax H u₀ x t =
     if 0 < t then sSup (range fun y : X ↦ u₀ y - t * halfLineLegendre H (dist x y / t))
     else u₀ x := by rfl
+
 @[simp, grind =] theorem metricSupHopfLax_of_nonpos (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) {t : ℝ}
     (ht : t ≤ 0) : metricSupHopfLax H u₀ x t = u₀ x := by
   rw [metricSupHopfLax_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_lt.mpr ht)
+
 theorem metricSupHopfLax_of_pos (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : 0 < t) :
     metricSupHopfLax H u₀ x t =
       sSup (range fun y : X ↦ u₀ y - t * halfLineLegendre H (dist x y / t)) := by
   rw [metricSupHopfLax_def, ite_eq_left_iff]; exact fun h ↦ absurd ht h
+
 @[simp, grind =] theorem metricSupHopfLax_eq_neg_metricHopfLax_neg (H : ℝ → ℝ) (u₀ : X → ℝ)
     (x : X) (t : ℝ) : metricSupHopfLax H u₀ x t = -metricHopfLax H (fun y ↦ -u₀ y) x t := by
   by_cases ht : 0 < t
@@ -367,28 +403,37 @@ theorem metricSupHopfLax_of_pos (H : ℝ → ℝ) (u₀ : X → ℝ) (x : X) {t 
     exact sSup_image_neg_eq_neg_sInf univ _ _ fun _ _ ↦ by ring
   · rw [metricSupHopfLax_of_nonpos H u₀ x (le_of_not_gt ht),
       metricHopfLax_of_nonpos H _ x (le_of_not_gt ht), neg_neg]
+
 /-- Infimal Eikonal Hopf–Lax evolution $\inf_{y \in \overline{B}_t(x)} u_0(y)$ for $t > 0$. -/
 noncomputable def eikonalInfHopfLax (u₀ : X → ℝ) (x : X) (t : ℝ) : ℝ :=
   if 0 < t then sInf (u₀ '' closedBall x t) else u₀ x
+
 theorem eikonalInfHopfLax_def (u₀ : X → ℝ) (x : X) (t : ℝ) :
     eikonalInfHopfLax u₀ x t = if 0 < t then sInf (u₀ '' closedBall x t) else u₀ x := by rfl
+
 @[simp, grind =] theorem eikonalInfHopfLax_of_nonpos (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : t ≤ 0) :
     eikonalInfHopfLax u₀ x t = u₀ x := by
   rw [eikonalInfHopfLax_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_lt.mpr ht)
+
 theorem eikonalInfHopfLax_of_pos (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : 0 < t) :
     eikonalInfHopfLax u₀ x t = sInf (u₀ '' closedBall x t) := by
   rw [eikonalInfHopfLax_def, ite_eq_left_iff]; exact fun h ↦ absurd ht h
+
 /-- Supremal Eikonal Hopf–Lax evolution $\sup_{y \in \overline{B}_t(x)} u_0(y)$ for $t > 0$. -/
 noncomputable def eikonalSupHopfLax (u₀ : X → ℝ) (x : X) (t : ℝ) : ℝ :=
   if 0 < t then sSup (u₀ '' closedBall x t) else u₀ x
+
 theorem eikonalSupHopfLax_def (u₀ : X → ℝ) (x : X) (t : ℝ) :
     eikonalSupHopfLax u₀ x t = if 0 < t then sSup (u₀ '' closedBall x t) else u₀ x := by rfl
+
 @[simp, grind =] theorem eikonalSupHopfLax_of_nonpos (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : t ≤ 0) :
     eikonalSupHopfLax u₀ x t = u₀ x := by
   rw [eikonalSupHopfLax_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_lt.mpr ht)
+
 theorem eikonalSupHopfLax_of_pos (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : 0 < t) :
     eikonalSupHopfLax u₀ x t = sSup (u₀ '' closedBall x t) := by
   rw [eikonalSupHopfLax_def, ite_eq_left_iff]; exact fun h ↦ absurd ht h
+
 @[simp, grind =] theorem eikonalSupHopfLax_eq_neg_eikonalInfHopfLax_neg (u₀ : X → ℝ) (x : X)
     (t : ℝ) : eikonalSupHopfLax u₀ x t = -eikonalInfHopfLax (fun y ↦ -u₀ y) x t := by
   by_cases ht : 0 < t
@@ -396,6 +441,7 @@ theorem eikonalSupHopfLax_of_pos (u₀ : X → ℝ) (x : X) {t : ℝ} (ht : 0 < 
     exact sSup_image_neg_eq_neg_sInf (closedBall x t) _ _ fun _ _ ↦ by ring
   · rw [eikonalSupHopfLax_of_nonpos u₀ x (le_of_not_gt ht),
       eikonalInfHopfLax_of_nonpos _ x (le_of_not_gt ht), neg_neg]
+
 /-- Nontrivial witness: on $\mathbb{R}$, `eikonalInfHopfLax id x t = x - t` for $t \ge 0$. -/
 theorem eikonalInfHopfLax_id_real (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     eikonalInfHopfLax (fun y : ℝ ↦ y) x t = x - t := by
@@ -428,12 +474,14 @@ theorem IsCoerciveConvexHamiltonian.bddBelow_range_hopfLax_of_linear_lower {H : 
     BddBelow (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t)) :=
   ⟨-A - max B 0 * dist x x₀ - t * H (max B 0),
     fun _ ⟨y, hy⟩ ↦ hy ▸ linear_lower_hopfLax_term hH hgrow x y ht⟩
+
 /-- Boundedness below of the Hopf–Lax infimum set for $K$-Lipschitz initial data. -/
 theorem IsCoerciveConvexHamiltonian.bddBelow_range_hopfLax_of_lipschitzWith {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (x : X) {t : ℝ} (ht : 0 < t) :
     BddBelow (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t)) :=
   hH.bddBelow_range_hopfLax_of_linear_lower (linear_lower_of_lip hu₀ x) x ht
+
 /-- Boundedness above of the supremal Hopf–Lax supremum set for $K$-Lipschitz initial data. -/
 theorem IsCoerciveConvexHamiltonian.bddAbove_range_supHopfLax_of_lipschitzWith {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
@@ -441,6 +489,7 @@ theorem IsCoerciveConvexHamiltonian.bddAbove_range_supHopfLax_of_lipschitzWith {
     BddAbove (range fun y : X ↦ u₀ y - t * halfLineLegendre H (dist x y / t)) :=
   let ⟨m, hm⟩ := hH.bddBelow_range_hopfLax_of_lipschitzWith hu₀.neg x ht
   ⟨-m, fun _ ⟨y, hy⟩ ↦ hy ▸ by have h := hm ⟨y, rfl⟩; dsimp only [Pi.neg_apply] at h; linarith⟩
+
 /-- Boundedness below of `u₀ '' closedBall x t` under linear lower growth of $u_0$. -/
 theorem bddBelow_image_closedBall_of_linear_lower {u₀ : X → ℝ} {x₀ : X} {A B : ℝ}
     (hgrow : ∀ y : X, -A - B * dist y x₀ ≤ u₀ y) (x : X) (t : ℝ) :
@@ -453,6 +502,7 @@ private lemma metricHopfLax_le_add {H : ℝ → ℝ} {u₀ : X → ℝ} {x : X} 
     (hbdd : BddBelow (range fun y : X ↦ u₀ y + t * halfLineLegendre H (dist x y / t))) (y : X) :
     metricHopfLax H u₀ x t ≤ u₀ y + t * halfLineLegendre H (dist x y / t) := by
   rw [metricHopfLax_of_pos H u₀ x ht]; exact csInf_le hbdd ⟨y, rfl⟩
+
 private lemma eikonalInfHopfLax_le_of_mem {u₀ : X → ℝ} {x y : X} {t : ℝ} (ht : 0 < t)
     (hbdd : BddBelow (u₀ '' closedBall x t)) (hy : y ∈ closedBall x t) :
     eikonalInfHopfLax u₀ x t ≤ u₀ y := by
@@ -477,6 +527,7 @@ private lemma linear_lower_metricHopfLax {H : ℝ → ℝ} (hH : IsCoerciveConve
       using linear_lower_tri hgrow x x
   · rw [metricHopfLax_of_pos H u₀ x ht0]
     exact le_csInf ⟨_, x, rfl⟩ fun _ ⟨y, hy⟩ ↦ hy ▸ linear_lower_hopfLax_term hH hgrow x y ht0
+
 private lemma hopfLax_outside_ball_ge {H : ℝ → ℝ} {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     {V : ℝ} (hVL : ∀ v > V, (K : ℝ) * v ≤ halfLineLegendre H v) {x y : X} {t : ℝ} (ht : 0 < t)
     (hmem : y ∉ closedBall x (V * t)) :
@@ -512,6 +563,7 @@ theorem IsCoerciveConvexHamiltonian.exists_propagationSpeed {H : ℝ → ℝ}
   let ⟨V, hV, hVL⟩ := hH.isCoerciveConvexHamiltonian_halfLineLegendre.exists_ge_mul_lt (K : ℝ)
   ⟨V, hV, fun hu₀ x _ ht ↦
     hH.metricHopfLax_eq_sInf_closedBall hu₀ hV (fun v hv ↦ (hVL v hv).le) x ht⟩
+
 /-- **Finite speed of propagation** for `metricSupHopfLax` ($V \ge 0$ depends only on $H, K$). -/
 theorem IsCoerciveConvexHamiltonian.exists_propagationSpeed_metricSupHopfLax {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) (K : ℝ≥0) :
@@ -552,6 +604,7 @@ theorem IsCoerciveConvexHamiltonian.exists_metricHopfLax_eq_of_lowerSemicontinuo
   linarith [mul_div_le_mul_of_div_le ht (hVL _ ((lt_div_iff₀ ht).mpr
     (lt_of_le_of_lt (le_max_left _ _) hd))).le, linear_lower_tri hgrow x y,
     (le_max_left (u₀ x + A + B' * dist x x₀) 0).trans (le_max_right (V * t) _)]
+
 /-- Attainment of `metricHopfLax` inside `closedBall x (V * t)` on a proper space. -/
 theorem IsCoerciveConvexHamiltonian.exists_mem_closedBall_metricHopfLax_eq [ProperSpace X]
     {H : ℝ → ℝ} (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ}
@@ -617,6 +670,7 @@ theorem IsCoerciveConvexHamiltonian.metricHopfLax_add {H : ℝ → ℝ}
     have h2 := metricHopfLax_le_add hs0 (hH.bddBelow_range_hopfLax_of_linear_lower hgrow z hs0) y
     rw [show dist x z / t = dist x y / (s + t) by rw [hxz]; field_simp] at h1
     rw [show dist z y / s = dist x y / (s + t) by rw [hzy]; field_simp] at h2; linarith
+
 /-- Dynamic programming semigroup identity for `metricSupHopfLax` with $K$-Lipschitz data. -/
 theorem IsCoerciveConvexHamiltonian.metricSupHopfLax_add_of_lipschitzWith {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
@@ -641,6 +695,7 @@ theorem IsCoerciveConvexHamiltonian.lipschitzWith_metricHopfLax {H : ℝ → ℝ
         (hH.monotone_halfLineLegendre (div_le_div_of_nonneg_right haw ht.le)) ht.le,
       sub_le_mul_dist hu₀ w z, mul_le_mul_of_nonneg_left hwz K.coe_nonneg]
   · simpa only [metricHopfLax_of_nonpos H u₀ _ (le_of_not_gt ht)] using hu₀
+
 /-- Spatial Lipschitz preservation for `metricSupHopfLax` in a geodesic space. -/
 theorem IsCoerciveConvexHamiltonian.lipschitzWith_metricSupHopfLax {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
@@ -667,6 +722,7 @@ theorem IsCoerciveConvexHamiltonian.abs_metricHopfLax_sub_time_le {H : ℝ → �
     (hH.bddBelow_range_hopfLax_of_lipschitzWith hlip x)
   rw [hsem, abs_of_nonneg hd, abs_le]
   exact ⟨by linarith, by linarith [mul_nonneg (hH.nonneg K.coe_nonneg) hd]⟩
+
 /-- Joint continuity of `(x, t) ↦ metricHopfLax H u₀ x t` on $X \times [0, \infty)$. -/
 theorem IsCoerciveConvexHamiltonian.continuousOn_metricHopfLax {H : ℝ → ℝ}
     (hH : IsCoerciveConvexHamiltonian H) {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀) :
@@ -718,6 +774,7 @@ theorem eikonalInfHopfLax_add {u₀ : X → ℝ} {x₀ : X} {A B : ℝ}
     · rw [mem_closedBall, dist_comm, hzy]
       exact (mul_le_mul_of_nonneg_left hy (div_nonneg hs0.le hst.le)).trans_eq
         (div_mul_cancel₀ s hst.ne')
+
 /-- Dynamic programming semigroup identity for `eikonalSupHopfLax` with $K$-Lipschitz data. -/
 theorem eikonalSupHopfLax_add_of_lipschitzWith {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (x : X) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -741,12 +798,14 @@ theorem lipschitzWith_eikonalInfHopfLax {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ 
       (bddBelow_image_closedBall_of_linear_lower (linear_lower_of_lip hu₀ a) a t) hw,
       sub_le_mul_dist hu₀ w z, mul_le_mul_of_nonneg_left hwz K.coe_nonneg]
   · simpa only [eikonalInfHopfLax_of_nonpos u₀ _ (le_of_not_gt ht)] using hu₀
+
 /-- Spatial Lipschitz preservation for `eikonalSupHopfLax` in a geodesic space. -/
 theorem lipschitzWith_eikonalSupHopfLax {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (t : ℝ) : LipschitzWith K (fun x : X ↦ eikonalSupHopfLax u₀ x t) := by
   have hneg : LipschitzWith K (fun y : X ↦ -u₀ y) := hu₀.neg
   exact (funext fun x ↦ eikonalSupHopfLax_eq_neg_eikonalInfHopfLax_neg u₀ x t) ▸
     (lipschitzWith_eikonalInfHopfLax hneg t).neg
+
 /-- Temporal $K$-Lipschitz estimate for `eikonalInfHopfLax` in a geodesic space. -/
 theorem abs_eikonalInfHopfLax_sub_time_le {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (x : X) {t s : ℝ} (ht : 0 ≤ t) (hs : 0 ≤ s) :
@@ -781,8 +840,10 @@ variable {X : Type*} [PseudoMetricSpace X] [IsGeodesicSpace X]
 /-- Propagation speed $V_\alpha(K) = (\frac{\alpha}{\alpha - 1} K)^{\alpha - 1}$ for $H_\alpha$. -/
 noncomputable def powerPropagationSpeed (α : ℝ) (K : ℝ≥0) : ℝ :=
   (α / (α - 1) * (K : ℝ)) ^ (α - 1)
+
 theorem powerPropagationSpeed_def (α : ℝ) (K : ℝ≥0) :
     powerPropagationSpeed α K = (α / (α - 1) * (K : ℝ)) ^ (α - 1) := by rfl
+
 /-- Nonnegativity of `powerPropagationSpeed α K` for $\alpha > 1$. -/
 theorem powerPropagationSpeed_nonneg {α : ℝ} (hα : 1 < α) (K : ℝ≥0) :
     0 ≤ powerPropagationSpeed α K :=
@@ -849,6 +910,7 @@ theorem abs_metricHopfLax_powerHamiltonian_sub_eikonalInfHopfLax_le {α : ℝ} (
   have hL := mul_le_mul_of_nonneg_right
     (le_max_left ((α - 1) / α) ((K : ℝ) * max (V - 1) 0)) ht0.le
   rw [abs_le]; exact ⟨by linarith, by linarith⟩
+
 /-- Dual bound between `metricSupHopfLax (powerHamiltonian α) u₀` and `eikonalSupHopfLax u₀`. -/
 theorem abs_metricSupHopfLax_powerHamiltonian_sub_eikonalSupHopfLax_le {α : ℝ} (hα : 1 < α)
     {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀) (x : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -916,6 +978,7 @@ theorem eventually_forall_abs_metricHopfLax_powerHamiltonian_sub_le {K : ℝ≥0
     mul_le_mul_of_nonneg_left ht.2
       (le_max_of_le_left (div_nonneg (sub_pos.mpr hα).le (zero_lt_one.trans hα).le) :
         0 ≤ max ((α - 1) / α) ((K : ℝ) * max (powerPropagationSpeed α K - 1) 0))]
+
 /-- Uniform convergence on $X \times [0, T]$ of `metricSupHopfLax (powerHamiltonian α) u₀` as
 $\alpha \to 1^+$. -/
 theorem eventually_forall_abs_metricSupHopfLax_powerHamiltonian_sub_le {K : ℝ≥0} {u₀ : X → ℝ}
@@ -927,6 +990,7 @@ theorem eventually_forall_abs_metricSupHopfLax_powerHamiltonian_sub_le {K : ℝ�
     (T := T) hε] with α hα x t ht
   rw [metricSupHopfLax_eq_neg_metricHopfLax_neg, eikonalSupHopfLax_eq_neg_eikonalInfHopfLax_neg]
   simpa only [neg_sub_neg, abs_sub_comm] using hα x t ht
+
 /-- Pointwise convergence of `metricHopfLax (powerHamiltonian α) u₀ x t` to `eikonalInfHopfLax`. -/
 theorem tendsto_metricHopfLax_powerHamiltonian {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (x : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -936,6 +1000,7 @@ theorem tendsto_metricHopfLax_powerHamiltonian {K : ℝ≥0} {u₀ : X → ℝ} 
     filter_upwards [eventually_forall_abs_metricHopfLax_powerHamiltonian_sub_le hu₀ (T := t)
       (half_pos hε)] with α hα
     rw [Real.dist_eq]; linarith [hα x t ⟨ht, le_rfl⟩]
+
 /-- Pointwise convergence of `metricSupHopfLax (powerHamiltonian α) u₀ x t` as $\alpha \to 1^+$. -/
 theorem tendsto_metricSupHopfLax_powerHamiltonian {K : ℝ≥0} {u₀ : X → ℝ} (hu₀ : LipschitzWith K u₀)
     (x : X) {t : ℝ} (ht : 0 ≤ t) :

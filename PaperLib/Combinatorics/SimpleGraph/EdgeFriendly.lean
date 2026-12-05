@@ -44,17 +44,25 @@ namespace SimpleGraph
 
 private lemma zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
   fin_cases c <;> [exact Or.inl rfl; exact Or.inr rfl]
+
 private lemma zmod_two_zero_add_one : (0 : ZMod 2) + 1 = 1 := by decide
+
 private lemma zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+
 private lemma zmod_two_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
+
 private lemma zmod_two_add_one_ne (c : ZMod 2) : c + 1 ≠ c := by
   rcases zmod_two_cases c with rfl | rfl <;> decide
+
 private lemma zmod_two_add_one_add_one (c : ZMod 2) : c + 1 + 1 = c := by
   rcases zmod_two_cases c with rfl | rfl <;> decide
+
 private lemma zmod_two_eq_or_add_one (x c : ZMod 2) : x = c ∨ x = c + 1 := by
   rcases zmod_two_cases x with rfl | rfl <;> rcases zmod_two_cases c with rfl | rfl <;> decide
+
 private lemma zmod_two_add_one_eq_iff (a b : ZMod 2) : a + 1 = b ↔ a = b + 1 := by
   rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;> decide
+
 private lemma sum_zmod_two (f : ZMod 2 → ℕ) (c : ZMod 2) : ∑ k : ZMod 2, f k = f c + f (c + 1) := by
   have hsum : ∑ k : ZMod 2, f k = f 0 + f 1 := Fin.sum_univ_two f
   rcases zmod_two_cases c with rfl | rfl
@@ -108,6 +116,7 @@ private lemma neighborFinset_labelGraph_congr (C : G.EdgeLabeling (ZMod 2)) {k�
 
 /-- Number of edges of `G` receiving label `k` under `C : G.EdgeLabeling K`. -/
 def edgeCount [DecidableEq K] (C : G.EdgeLabeling K) (k : K) : ℕ := #(C.labelGraph k).edgeFinset
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.edgeCount`. -/
 theorem edgeCount_def [DecidableEq K] (C : G.EdgeLabeling K) (k : K) :
     C.edgeCount k = #(C.labelGraph k).edgeFinset := rfl
@@ -255,6 +264,7 @@ variable {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'} [Fintype V] [D
 /-- A binary edge labeling `C` is *edge-friendly* if `|(C.edgeCount 0 : ℤ) - C.edgeCount 1| ≤ 1`. -/
 def IsEdgeFriendly (C : G.EdgeLabeling (ZMod 2)) : Prop :=
   Int.natAbs ((C.edgeCount 0 : ℤ) - C.edgeCount 1) ≤ 1
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.IsEdgeFriendly`. -/
 theorem isEdgeFriendly_def (C : G.EdgeLabeling (ZMod 2)) :
     C.IsEdgeFriendly ↔ Int.natAbs ((C.edgeCount 0 : ℤ) - C.edgeCount 1) ≤ 1 := Iff.rfl
@@ -344,6 +354,7 @@ variable {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'} [Fintype V] [D
 def inducedLabel (C : G.EdgeLabeling (ZMod 2)) (v : V) : Option (ZMod 2) :=
   if (C.labelGraph 1).degree v < (C.labelGraph 0).degree v then some 0
   else if (C.labelGraph 0).degree v < (C.labelGraph 1).degree v then some 1 else none
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.inducedLabel`. -/
 theorem inducedLabel_def (C : G.EdgeLabeling (ZMod 2)) (v : V) :
     C.inducedLabel v = if (C.labelGraph 1).degree v < (C.labelGraph 0).degree v then some 0
@@ -389,6 +400,7 @@ theorem inducedLabel_compRight_add_one (C : G.EdgeLabeling (ZMod 2)) (v : V) :
 
 /-- Predicate asserting that vertex `v` is unlabeled under `C.inducedLabel`. -/
 def IsVertexUnlabeled (C : G.EdgeLabeling (ZMod 2)) (v : V) : Prop := C.inducedLabel v = none
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.IsVertexUnlabeled`. -/
 theorem isVertexUnlabeled_def (C : G.EdgeLabeling (ZMod 2)) (v : V) :
     C.IsVertexUnlabeled v ↔ C.inducedLabel v = none := Iff.rfl
@@ -418,6 +430,7 @@ theorem isVertexUnlabeled_compRight_add_one_iff (C : G.EdgeLabeling (ZMod 2)) (v
 
 /-- Predicate asserting that vertex `v` receives a defined label under `C.inducedLabel`. -/
 def IsVertexLabeled (C : G.EdgeLabeling (ZMod 2)) (v : V) : Prop := (C.inducedLabel v).isSome
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.IsVertexLabeled`. -/
 theorem isVertexLabeled_def (C : G.EdgeLabeling (ZMod 2)) (v : V) :
     C.IsVertexLabeled v ↔ (C.inducedLabel v).isSome := Iff.rfl
@@ -456,6 +469,7 @@ def unlabeledFinset (C : G.EdgeLabeling (ZMod 2)) : Finset V :=
 
 /-- Number of vertices left unlabeled by `C.inducedLabel`. -/
 def unlabeledCount (C : G.EdgeLabeling (ZMod 2)) : ℕ := #C.unlabeledFinset
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.unlabeledCount`. -/
 theorem unlabeledCount_def (C : G.EdgeLabeling (ZMod 2)) :
     C.unlabeledCount = #C.unlabeledFinset := rfl
@@ -474,6 +488,7 @@ def vertexLabelFinset (C : G.EdgeLabeling (ZMod 2)) (c : ZMod 2) : Finset V :=
 
 /-- Number of vertices receiving induced label `some c`. -/
 def vertexLabelCount (C : G.EdgeLabeling (ZMod 2)) (c : ZMod 2) : ℕ := #(C.vertexLabelFinset c)
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.vertexLabelCount`. -/
 theorem vertexLabelCount_def (C : G.EdgeLabeling (ZMod 2)) (c : ZMod 2) :
     C.vertexLabelCount c = #(C.vertexLabelFinset c) := rfl
@@ -557,6 +572,7 @@ variable {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'} [Fintype V] [D
 `Int.natAbs ((C.vertexLabelCount 0 : ℤ) - C.vertexLabelCount 1) ≤ 1`. -/
 def IsEdgeBalanced (C : G.EdgeLabeling (ZMod 2)) : Prop :=
   C.IsEdgeFriendly ∧ Int.natAbs ((C.vertexLabelCount 0 : ℤ) - C.vertexLabelCount 1) ≤ 1
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.IsEdgeBalanced`. -/
 theorem isEdgeBalanced_def (C : G.EdgeLabeling (ZMod 2)) : C.IsEdgeBalanced ↔
     C.IsEdgeFriendly ∧ Int.natAbs ((C.vertexLabelCount 0 : ℤ) - C.vertexLabelCount 1) ≤ 1 := Iff.rfl
@@ -590,6 +606,7 @@ theorem pullback_iso_isEdgeBalanced_iff [Fintype V'] [DecidableRel G'.Adj]
 `C.vertexLabelCount 0 = C.vertexLabelCount 1`. -/
 def IsStronglyEdgeBalanced (C : G.EdgeLabeling (ZMod 2)) : Prop :=
   C.edgeCount 0 = C.edgeCount 1 ∧ C.vertexLabelCount 0 = C.vertexLabelCount 1
+
 /-- Definitional expansion of `SimpleGraph.EdgeLabeling.IsStronglyEdgeBalanced`. -/
 theorem isStronglyEdgeBalanced_def (C : G.EdgeLabeling (ZMod 2)) : C.IsStronglyEdgeBalanced ↔
     C.edgeCount 0 = C.edgeCount 1 ∧ C.vertexLabelCount 0 = C.vertexLabelCount 1 := Iff.rfl
@@ -709,6 +726,7 @@ variable {V W : Type*}
 /-- A finite simple graph `G` is *edge-balanced* if it admits an edge-balanced binary labeling. -/
 def IsEdgeBalanced [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ C : G.EdgeLabeling (ZMod 2), C.IsEdgeBalanced
+
 /-- Definitional expansion of `SimpleGraph.IsEdgeBalanced`. -/
 theorem isEdgeBalanced_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsEdgeBalanced ↔ ∃ C : G.EdgeLabeling (ZMod 2), C.IsEdgeBalanced := Iff.rfl
@@ -721,6 +739,7 @@ theorem isEdgeBalanced_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] 
 binary edge labeling. -/
 def IsStronglyEdgeBalanced [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ C : G.EdgeLabeling (ZMod 2), C.IsStronglyEdgeBalanced
+
 /-- Definitional expansion of `SimpleGraph.IsStronglyEdgeBalanced`. -/
 theorem isStronglyEdgeBalanced_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsStronglyEdgeBalanced ↔ ∃ C : G.EdgeLabeling (ZMod 2), C.IsStronglyEdgeBalanced := Iff.rfl

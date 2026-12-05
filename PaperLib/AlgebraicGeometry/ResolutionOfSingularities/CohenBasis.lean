@@ -41,14 +41,18 @@ import TauCeti.RingTheory.RegularLocalRing.PowerSeries
 /-!
 # Simultaneous Cohen Bases and Separable Degree Setup
 
-This module proves that every two-dimensional complete Noetherian normal local domain `A` of
-equicharacteristic `(0, 0)` or `(p, p)` (with arbitrary, possibly imperfect residue field `k`)
-admits a finite injective local homomorphism `φ : k⟦X⟧⟦Y⟧ →+* A` such that the induced extension
-of fraction fields `Frac(k⟦X⟧⟦Y⟧) → Frac(A)` is **separable**.
+This module develops commutative algebra and field-extension infrastructure for bivariate Cohen
+lifts `φ : k⟦X⟧⟦Y⟧ →+* A` into two-dimensional complete Noetherian normal local domains `A`:
 
-## Main Result
-
-- `AlgebraicGeometry.exists_separating_cohen_normalization_dim_two`
+- Basic properties of bivariate Cohen lifts (locality, injectivity, finiteness, freeness) and
+  existence of systems of parameters in dimension 2 (`cohenLift_finite_injective_free`,
+  `exists_system_of_parameters_dim_two`).
+- Simultaneous free bases under perturbations of a coefficient field and system of parameters
+  (`simultaneous_basis_of_perturb`), together with fraction-field total and separable degrees
+  (`totalDegree`, `sepDegree`, `fracBasis_of_basis`, `isSeparable_of_sepDegree_eq_totalDegree`).
+- Primitive integral elements of the separable closure, purely inseparable `p`-th power relations
+  when `sepDegree < totalDegree`, and inversion of coefficient-field perturbations
+  (`exists_primitive_integral_element`, `exists_purelyInsep_relation`, `perturbCoeffField_inv_eq`).
 -/
 
 public section

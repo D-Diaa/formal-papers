@@ -80,14 +80,16 @@ import PaperLib.NumberTheory.ModularForms.IdealRayLattice
 # Binary Ray-Class Theta Series for Imaginary Quadratic Fields
 
 This module constructs weight-one cuspidal Hecke eigenforms attached to non-quadratic primitive
-ray-class characters of imaginary quadratic number fields via scaled ideal-ray lattices and their
-theta series, using standard Lean axioms.
+ray-class characters of imaginary quadratic number fields whose finite-part character is trivial
+on rational integers coprime to the norm of the finite conductor, via scaled ideal-ray lattices
+and their theta series.
 
 ## Main results
 
 - `PaperLib.ModularForm.exists_cuspForm_of_primitiveRayClassCharacter`: existence of a nonzero
   weight-one cuspidal Hecke eigenform whose `q`-expansion matches the norm coefficients of a
-  non-quadratic primitive ray-class character of an imaginary quadratic field.
+  non-quadratic primitive ray-class character of an imaginary quadratic field whose finite-part
+  character is trivial on rational integers coprime to the norm of the finite conductor.
 - `PaperLib.ModularForm.exists_complexLattice_decomp_of_primitiveRayClassCharacter`: finite
   complex-lattice coset decomposition for the norm coefficients of any primitive ray-class
   character of an imaginary quadratic field.
@@ -1330,8 +1332,9 @@ private lemma normCoeff_unitary_prime_pow_recurrence (hFdeg : Module.finrank ℚ
 end Helpers
 
 /-- Existence of a nonzero weight-one cuspidal Hecke eigenform attached to a non-quadratic
-primitive ray-class character of an imaginary quadratic field, whose `q`-expansion and Hecke
-eigenvalues match the norm coefficients of the character. -/
+primitive ray-class character of an imaginary quadratic field whose finite-part character is
+trivial on rational integers coprime to the norm of the finite conductor, with `q`-expansion
+and Hecke eigenvalues matching the norm coefficients of the character. -/
 theorem exists_cuspForm_of_primitiveRayClassCharacter
     (F : Type*) [Field F] [NumberField F]
     (hFdeg : Module.finrank ℚ F = 2) (hFdisc : NumberField.discr F < 0)

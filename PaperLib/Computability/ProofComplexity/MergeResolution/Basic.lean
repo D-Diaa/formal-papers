@@ -620,12 +620,15 @@ inductive MResMode : Type where
 
 /-- `MResMode.allowsExistWeak` on `.base`. -/
 @[simp] theorem MResMode.allowsExistWeak_base : MResMode.allowsExistWeak .base = false := rfl
+
 /-- `MResMode.allowsExistWeak` on `.existWeak`. -/
 @[simp] theorem MResMode.allowsExistWeak_existWeak :
     MResMode.allowsExistWeak .existWeak = true := rfl
+
 /-- `MResMode.allowsExistWeak` on `.univWeak`. -/
 @[simp] theorem MResMode.allowsExistWeak_univWeak :
     MResMode.allowsExistWeak .univWeak = false := rfl
+
 /-- `MResMode.allowsExistWeak` on `.bothWeak`. -/
 @[simp] theorem MResMode.allowsExistWeak_bothWeak :
     MResMode.allowsExistWeak .bothWeak = true := rfl
@@ -637,12 +640,15 @@ inductive MResMode : Type where
 
 /-- `MResMode.allowsUnivWeak` on `.base`. -/
 @[simp] theorem MResMode.allowsUnivWeak_base : MResMode.allowsUnivWeak .base = false := rfl
+
 /-- `MResMode.allowsUnivWeak` on `.existWeak`. -/
 @[simp] theorem MResMode.allowsUnivWeak_existWeak :
     MResMode.allowsUnivWeak .existWeak = false := rfl
+
 /-- `MResMode.allowsUnivWeak` on `.univWeak`. -/
 @[simp] theorem MResMode.allowsUnivWeak_univWeak :
     MResMode.allowsUnivWeak .univWeak = true := rfl
+
 /-- `MResMode.allowsUnivWeak` on `.bothWeak`. -/
 @[simp] theorem MResMode.allowsUnivWeak_bothWeak :
     MResMode.allowsUnivWeak .bothWeak = true := rfl
@@ -693,12 +699,15 @@ abbrev MResStepSum : Type :=
 
 /-- `MResStep.toSum` on `.axiomIdx`. -/
 @[simp] theorem MResStep.toSum_axiomIdx (a : ℕ) : MResStep.toSum (.axiomIdx a) = .inl a := rfl
+
 /-- `MResStep.toSum` on `.res`. -/
 @[simp] theorem MResStep.toSum_res (i₁ i₂ piv : ℕ) :
     MResStep.toSum (.res i₁ i₂ piv) = .inr (.inl ((i₁, i₂), piv)) := rfl
+
 /-- `MResStep.toSum` on `.existWeak`. -/
 @[simp] theorem MResStep.toSum_existWeak (i x : ℕ) (b : Bool) :
     MResStep.toSum (.existWeak i x b) = .inr (.inr (.inl ((i, x), b))) := rfl
+
 /-- `MResStep.toSum` on `.univWeak`. -/
 @[simp] theorem MResStep.toSum_univWeak (i u : ℕ) (b : Bool) :
     MResStep.toSum (.univWeak i u b) = .inr (.inr (.inr ((i, u), b))) := rfl

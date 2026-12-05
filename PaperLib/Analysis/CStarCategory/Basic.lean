@@ -521,10 +521,13 @@ def _root_.BanachStarCategory.op (A : BanachStarCategory.{u, v}) : BanachStarCat
 
 @[simp, grind =] lemma _root_.BanachStarCategory.op_obj (A : BanachStarCategory.{u, v}) :
     A.op.Obj = A.Obj := rfl
+
 @[simp, grind =] lemma _root_.BanachStarCategory.op_hom (A : BanachStarCategory.{u, v})
     (x y : A.Obj) : A.op.Hom x y = A.Hom y x := rfl
+
 @[simp, grind =] lemma _root_.BanachStarCategory.op_comp (A : BanachStarCategory.{u, v})
     {x y z : A.Obj} (f : A.Hom z y) (g : A.Hom y x) : A.op.comp f g = A.comp g f := rfl
+
 @[simp, grind =] lemma _root_.BanachStarCategory.op_starHom (A : BanachStarCategory.{u, v})
     {x y : A.Obj} (f : A.Hom y x) : A.op.starHom f = A.starHom f := rfl
 
@@ -542,10 +545,13 @@ def op (A : CStarCategory.{u, v}) : CStarCategory.{u, v} where
     exact hb
 
 @[simp, grind =] lemma op_obj (A : CStarCategory.{u, v}) : A.op.Obj = A.Obj := rfl
+
 @[simp, grind =] lemma op_hom (A : CStarCategory.{u, v}) (x y : A.Obj) :
     A.op.Hom x y = A.Hom y x := rfl
+
 @[simp, grind =] lemma op_comp (A : CStarCategory.{u, v}) {x y z : A.Obj}
     (f : A.Hom z y) (g : A.Hom y x) : A.op.comp f g = A.comp g f := rfl
+
 @[simp, grind =] lemma op_starHom (A : CStarCategory.{u, v}) {x y : A.Obj} (f : A.Hom y x) :
     A.op.starHom f = A.starHom f := rfl
 
@@ -575,11 +581,14 @@ noncomputable def ofCStarAlgebra (R : Type v) [NonUnitalCStarAlgebra R] :
 
 @[simp, grind =] lemma ofCStarAlgebra_obj (R : Type v) [NonUnitalCStarAlgebra R] :
     (ofCStarAlgebra.{u, v} R).Obj = PUnit.{u + 1} := rfl
+
 @[simp, grind =] lemma ofCStarAlgebra_hom (R : Type v) [NonUnitalCStarAlgebra R]
     (x y : PUnit.{u + 1}) : (ofCStarAlgebra.{u, v} R).Hom x y = R := rfl
+
 @[simp, grind =] lemma ofCStarAlgebra_comp (R : Type v) [NonUnitalCStarAlgebra R]
     {x y z : (ofCStarAlgebra.{u, v} R).Obj} (f g : R) :
     (ofCStarAlgebra.{u, v} R).comp (x := x) (y := y) (z := z) f g = f * g := rfl
+
 @[simp, grind =] lemma ofCStarAlgebra_starHom (R : Type v) [NonUnitalCStarAlgebra R]
     {x y : (ofCStarAlgebra.{u, v} R).Obj} (f : R) :
     (ofCStarAlgebra.{u, v} R).starHom (x := x) (y := y) f = star f := rfl
@@ -641,6 +650,7 @@ def id (A : CStarCategory.{u₁, v₁}) : CStarFunctor A A :=
   ⟨fun x ↦ x, fun f ↦ f, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] lemma id_obj (x : A.Obj) : (CStarFunctor.id A).obj x = x := rfl
+
 @[simp, grind =] lemma id_map {x y : A.Obj} (f : A.Hom x y) : (CStarFunctor.id A).map f = f := rfl
 
 /-- Composition of $C^*$-functors. -/
@@ -650,10 +660,13 @@ def comp (G : CStarFunctor B C) (F : CStarFunctor A B) : CStarFunctor A C :=
 
 @[simp, grind =] lemma comp_obj (G : CStarFunctor B C) (F : CStarFunctor A B) (x : A.Obj) :
     (G.comp F).obj x = G.obj (F.obj x) := rfl
+
 @[simp, grind =] lemma comp_map (G : CStarFunctor B C) (F : CStarFunctor A B) {x y : A.Obj}
     (f : A.Hom x y) : (G.comp F).map f = G.map (F.map f) := rfl
+
 @[simp, grind =] lemma id_comp (F : CStarFunctor A B) : (CStarFunctor.id B).comp F = F := by
   ext <;> rfl
+
 @[simp, grind =] lemma comp_id (F : CStarFunctor A B) : F.comp (CStarFunctor.id A) = F := by
   ext <;> rfl
 
@@ -662,6 +675,7 @@ noncomputable def op (F : CStarFunctor A B) : CStarFunctor A.op B.op :=
   ⟨F.obj, F.map, F.map_add, F.map_smul, fun f g ↦ F.map_comp g f, F.map_starHom⟩
 
 @[simp, grind =] lemma op_obj (F : CStarFunctor A B) (x : A.Obj) : F.op.obj x = F.obj x := rfl
+
 @[simp, grind =] lemma op_map (F : CStarFunctor A B) {x y : A.Obj} (f : A.Hom y x) :
     F.op.map f = F.map f := rfl
 

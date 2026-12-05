@@ -82,15 +82,25 @@ private lemma LimS.ext {T : Finset S} {F : Finset R} {a b : LimS (R := R) T F}
   LimS.sub_injective T F (Subtype.ext h)
 
 private instance (F : Finset R) : Zero (LimR F) := ⟨⟨0⟩⟩
+
 private instance (F : Finset R) : One (LimR F) := ⟨⟨1⟩⟩
+
 private instance (F : Finset R) : Add (LimR F) := ⟨fun a b ↦ ⟨a.sub + b.sub⟩⟩
+
 private instance (F : Finset R) : Mul (LimR F) := ⟨fun a b ↦ ⟨a.sub * b.sub⟩⟩
+
 private instance (F : Finset R) : Neg (LimR F) := ⟨fun a ↦ ⟨-a.sub⟩⟩
+
 private instance (F : Finset R) : Sub (LimR F) := ⟨fun a b ↦ ⟨a.sub - b.sub⟩⟩
+
 private instance (F : Finset R) : SMul ℕ (LimR F) := ⟨fun n a ↦ ⟨n • a.sub⟩⟩
+
 private instance (F : Finset R) : SMul ℤ (LimR F) := ⟨fun n a ↦ ⟨n • a.sub⟩⟩
+
 private instance (F : Finset R) : Pow (LimR F) ℕ := ⟨fun a n ↦ ⟨a.sub ^ n⟩⟩
+
 private instance (F : Finset R) : NatCast (LimR F) := ⟨fun n ↦ ⟨n⟩⟩
+
 private instance (F : Finset R) : IntCast (LimR F) := ⟨fun n ↦ ⟨n⟩⟩
 
 private instance (F : Finset R) : CommRing (LimR F) :=
@@ -98,21 +108,31 @@ private instance (F : Finset R) : CommRing (LimR F) :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
 
 private instance (T : Finset S) (F : Finset R) : Zero (LimS (R := R) T F) := ⟨⟨0⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : One (LimS (R := R) T F) := ⟨⟨1⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : Add (LimS (R := R) T F) :=
   ⟨fun a b ↦ ⟨a.sub + b.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : Mul (LimS (R := R) T F) :=
   ⟨fun a b ↦ ⟨a.sub * b.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : Neg (LimS (R := R) T F) := ⟨fun a ↦ ⟨-a.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : Sub (LimS (R := R) T F) :=
   ⟨fun a b ↦ ⟨a.sub - b.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : SMul ℕ (LimS (R := R) T F) :=
   ⟨fun n a ↦ ⟨n • a.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : SMul ℤ (LimS (R := R) T F) :=
   ⟨fun n a ↦ ⟨n • a.sub⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : Pow (LimS (R := R) T F) ℕ :=
   ⟨fun a n ↦ ⟨a.sub ^ n⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : NatCast (LimS (R := R) T F) := ⟨fun n ↦ ⟨n⟩⟩
+
 private instance (T : Finset S) (F : Finset R) : IntCast (LimS (R := R) T F) := ⟨fun n ↦ ⟨n⟩⟩
 
 private instance (T : Finset S) (F : Finset R) : CommRing (LimS (R := R) T F) :=

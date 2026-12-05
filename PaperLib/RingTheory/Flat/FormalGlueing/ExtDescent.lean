@@ -580,6 +580,7 @@ theorem exists_shortExact_extendScalars_of_primaryComponent_eq_top (f : R →+* 
   let := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
   exact (ModuleCat.extendScalars f).exists_shortExact_map_of_mapExt_one_surjective X Y
     (mapExt_one_surjective_of_primaryComponent_eq_top f hf I hIfg hI X Y hX) i p hip hT
+
 /-- **Uniqueness up to extension isomorphism for short exact sequence descent.** Along a flat ring
 homomorphism `f : R →+* S` inducing `R ⧸ I ≅ S ⧸ IS` with finitely generated `I`, two short exact
 sequences in `ModuleCat R` with `I`-power torsion quotient `S₁.X₃` are isomorphic compatibly with

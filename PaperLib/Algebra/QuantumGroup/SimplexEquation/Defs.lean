@@ -58,10 +58,15 @@ namespace PaperLib.SimplexEquation
 abbrev edgeCount (n : ℕ) : ℕ := n * (n + 1) / 2
 
 lemma edgeCount_def (n : ℕ) : edgeCount n = n * (n + 1) / 2 := rfl
+
 @[simp] lemma edgeCount_zero : edgeCount 0 = 0 := rfl
+
 @[simp] lemma edgeCount_one : edgeCount 1 = 1 := rfl
+
 @[simp] lemma edgeCount_two : edgeCount 2 = 3 := rfl
+
 @[simp] lemma edgeCount_three : edgeCount 3 = 6 := rfl
+
 @[simp] lemma edgeCount_four : edgeCount 4 = 10 := rfl
 
 /-- Doubling identity $2 \cdot \mathrm{edgeCount}(n) = n(n + 1)$. -/
@@ -95,6 +100,7 @@ instance instNeZeroEdgeCountSucc (n : ℕ) : NeZero (edgeCount (n + 1)) :=
 def edgeIndex (n a b : ℕ) : ℕ := a * n - a * (a + 1) / 2 + (b - 1)
 
 lemma edgeIndex_def (n a b : ℕ) : edgeIndex n a b = a * n - a * (a + 1) / 2 + (b - 1) := by rfl
+
 @[simp] lemma edgeIndex_zero (n b : ℕ) : edgeIndex n 0 b = b - 1 := by simp [edgeIndex]
 
 /-- Inductive shift formula $\mathrm{edge}_{n+1}(a + 1, b + 1) = (n + 1) +

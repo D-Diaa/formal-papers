@@ -86,11 +86,14 @@ def convexHomotopy (F G : E → V) (X : E) (lam : ℝ) : V :=
 
 lemma convexHomotopy_def (F G : E → V) (X : E) (lam : ℝ) :
     convexHomotopy F G X lam = lam • G X + (1 - lam) • F X := by rfl
+
 @[simp, grind =] lemma convexHomotopy_zero (F G : E → V) (X : E) :
     convexHomotopy F G X 0 = F X := by
   simp only [convexHomotopy_def, zero_smul, sub_zero, one_smul, zero_add]
+
 @[simp, grind =] lemma convexHomotopy_one (F G : E → V) (X : E) : convexHomotopy F G X 1 = G X := by
   simp only [convexHomotopy_def, one_smul, sub_self, zero_smul, add_zero]
+
 @[simp, grind =] lemma convexHomotopy_self (F : E → V) (X : E) (lam : ℝ) :
     convexHomotopy F F X lam = F X := by
   rw [convexHomotopy_def, ← add_smul, add_sub_cancel, one_smul]
@@ -131,9 +134,11 @@ def additiveHomotopy (F D : E → V) (X : E) (lam : ℝ) : V :=
 
 lemma additiveHomotopy_def (F D : E → V) (X : E) (lam : ℝ) :
     additiveHomotopy F D X lam = F X + lam • D X := by rfl
+
 @[simp, grind =] lemma additiveHomotopy_zero (F D : E → V) (X : E) :
     additiveHomotopy F D X 0 = F X := by
   simp only [additiveHomotopy_def, zero_smul, add_zero]
+
 @[simp, grind =] lemma additiveHomotopy_one (F D : E → V) (X : E) :
     additiveHomotopy F D X 1 = F X + D X := by
   simp only [additiveHomotopy_def, one_smul]
@@ -150,6 +155,7 @@ def homotopySolutionSet (F G : E → V) : Set (E × ℝ) :=
 
 lemma homotopySolutionSet_def (F G : E → V) :
     homotopySolutionSet F G = {p | p.2 ∈ Set.Icc 0 1 ∧ convexHomotopy F G p.1 p.2 = 0} := by rfl
+
 @[simp, grind =] lemma mem_homotopySolutionSet {F G : E → V} {p : E × ℝ} :
     p ∈ homotopySolutionSet F G ↔ p.2 ∈ Set.Icc 0 1 ∧ convexHomotopy F G p.1 p.2 = 0 := Iff.rfl
 
@@ -234,14 +240,19 @@ def homotopyStateJacobian (DF DG : E →L[ℝ] V) (lam : ℝ) : E →L[ℝ] V :=
 
 lemma homotopyStateJacobian_def (DF DG : E →L[ℝ] V) (lam : ℝ) :
     homotopyStateJacobian DF DG lam = lam • DG + (1 - lam) • DF := by rfl
+
 @[simp, grind =] lemma homotopyStateJacobian_apply (DF DG : E →L[ℝ] V) (lam : ℝ) (v : E) :
     homotopyStateJacobian DF DG lam v = lam • DG v + (1 - lam) • DF v := by rfl
+
 @[simp, grind =] lemma homotopyStateJacobian_zero (DF DG : E →L[ℝ] V) :
     homotopyStateJacobian DF DG 0 = DF := by ext v; simp
+
 @[simp, grind =] lemma homotopyStateJacobian_one (DF DG : E →L[ℝ] V) :
     homotopyStateJacobian DF DG 1 = DG := by ext v; simp
+
 @[simp, grind =] lemma homotopyStateJacobian_self (DF : E →L[ℝ] V) (lam : ℝ) :
     homotopyStateJacobian DF DF lam = DF := by ext v; simp [← add_smul]
+
 lemma homotopyStateJacobian_one_sub (DF DG : E →L[ℝ] V) (lam : ℝ) :
     homotopyStateJacobian DF DG (1 - lam) = homotopyStateJacobian DG DF lam := by
   ext v; simp only [homotopyStateJacobian_apply, sub_sub_cancel, add_comm]
@@ -358,12 +369,16 @@ def IsUnitSpeedOn (q : ℝ → W) (I : Set ℝ) : Prop :=
 
 lemma isUnitSpeedOn_def (q : ℝ → W) (I : Set ℝ) :
     IsUnitSpeedOn q I ↔ ∀ s ∈ I, DifferentiableAt ℝ q s ∧ ‖deriv q s‖ = 1 := Iff.rfl
+
 @[grind =] lemma isUnitSpeedOn_iff {q : ℝ → W} {I : Set ℝ} :
     IsUnitSpeedOn q I ↔ ∀ s ∈ I, DifferentiableAt ℝ q s ∧ ‖deriv q s‖ = 1 := Iff.rfl
+
 lemma IsUnitSpeedOn.differentiableAt {q : ℝ → W} {I : Set ℝ} (hq : IsUnitSpeedOn q I)
     {s : ℝ} (hs : s ∈ I) : DifferentiableAt ℝ q s := (hq s hs).1
+
 lemma IsUnitSpeedOn.norm_deriv_eq_one {q : ℝ → W} {I : Set ℝ} (hq : IsUnitSpeedOn q I)
     {s : ℝ} (hs : s ∈ I) : ‖deriv q s‖ = 1 := (hq s hs).2
+
 lemma IsUnitSpeedOn.mono {q : ℝ → W} {I J : Set ℝ} (hq : IsUnitSpeedOn q J) (hIJ : I ⊆ J) :
     IsUnitSpeedOn q I := fun s hs ↦ hq s (hIJ hs)
 
@@ -371,6 +386,7 @@ lemma IsUnitSpeedOn.mono {q : ℝ → W} {I J : Set ℝ} (hq : IsUnitSpeedOn q J
 noncomputable def curveCurvature (q : ℝ → W) (s : ℝ) : ℝ := ‖deriv (deriv q) s‖
 
 lemma curveCurvature_def (q : ℝ → W) (s : ℝ) : curveCurvature q s = ‖deriv (deriv q) s‖ := by rfl
+
 @[simp] lemma curveCurvature_nonneg (q : ℝ → W) (s : ℝ) : 0 ≤ curveCurvature q s := norm_nonneg _
 
 /-- First-order Euler tangent predictor `q_pred(s, γ) = q(s) + γ • q'(s)` advancing from `q(s)`
@@ -379,6 +395,7 @@ noncomputable def tangentPredictor (q : ℝ → W) (s γ : ℝ) : W := q s + γ 
 
 lemma tangentPredictor_def (q : ℝ → W) (s γ : ℝ) :
     tangentPredictor q s γ = q s + γ • deriv q s := by rfl
+
 @[simp, grind =] lemma tangentPredictor_zero (q : ℝ → W) (s : ℝ) :
     tangentPredictor q s 0 = q s := by
   simp only [tangentPredictor_def, zero_smul, add_zero]
@@ -807,11 +824,14 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 def affineLine (q₀ v : W) (s : ℝ) : W := q₀ + s • v
 
 lemma affineLine_def (q₀ v : W) (s : ℝ) : affineLine q₀ v s = q₀ + s • v := by rfl
+
 @[simp, grind =] lemma affineLine_zero (q₀ v : W) : affineLine q₀ v 0 = q₀ := by
   simp only [affineLine_def, zero_smul, add_zero]
+
 lemma hasDerivAt_affineLine (q₀ v : W) (s : ℝ) : HasDerivAt (affineLine q₀ v) v s := by
   rw [show affineLine q₀ v = fun x ↦ q₀ + x • v from rfl]
   simpa only [one_smul] using ((hasDerivAt_id' s).smul_const v).const_add q₀
+
 @[simp, grind =] lemma deriv_affineLine (q₀ v : W) (s : ℝ) : deriv (affineLine q₀ v) s = v :=
   (hasDerivAt_affineLine q₀ v s).deriv
 
@@ -846,6 +866,7 @@ noncomputable def circleArc (R s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 
 lemma circleArc_def (R s : ℝ) :
     circleArc R s = WithLp.toLp 2 ![R * Real.cos (s / R), R * Real.sin (s / R)] := by rfl
+
 @[simp, grind =] lemma circleArc_zero (R : ℝ) : circleArc R 0 = WithLp.toLp 2 ![R, 0] := by
   simp [circleArc_def]
 

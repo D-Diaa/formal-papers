@@ -284,12 +284,16 @@ namespace PaperLib.Convex
 
 private noncomputable def radialLeftLim (ϕ : ℝ → ℝ) (r : ℝ) : ℝ :=
   sSup (insert (ϕ 0) (ϕ '' Set.Ico 0 r))
+
 private noncomputable def radialRightLim (ϕ : ℝ → ℝ) (r : ℝ) : ℝ :=
   sInf (insert (ϕ 1) (ϕ '' Set.Ioc r 1))
+
 private noncomputable def radialTotalJump (ϕ : ℝ → ℝ) (r : ℝ) : ℝ :=
   if r ∈ Set.Icc (0 : ℝ) 1 then radialRightLim ϕ r - radialLeftLim ϕ r else 0
+
 private noncomputable def radialJumpRamp (ϕ : ℝ → ℝ) (r s : ℝ) : ℝ :=
   if r ∈ Set.Icc (0 : ℝ) 1 then max 0 (min s (radialRightLim ϕ r) - radialLeftLim ϕ r) else 0
+
 private noncomputable def radialJumpMap (ϕ : ℝ → ℝ) (s : ℝ) : ℝ := ∑' d : ℝ, radialJumpRamp ϕ d s
 
 section JumpHelpers
@@ -308,13 +312,16 @@ private lemma le_mem_radialRightLim (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {r : ℝ
 private lemma radialLeftLim_le_self (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {r : ℝ}
     (hr : r ∈ Set.Icc (0 : ℝ) 1) : radialLeftLim ϕ r ≤ ϕ r :=
   csSup_le (insert_nonempty _ _) (mem_radialLeftLim_le hϕ hr)
+
 private lemma self_le_radialRightLim (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {r : ℝ}
     (hr : r ∈ Set.Icc (0 : ℝ) 1) : ϕ r ≤ radialRightLim ϕ r :=
   le_csInf (insert_nonempty _ _) (le_mem_radialRightLim hϕ hr)
+
 private lemma apply_le_radialLeftLim (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {s r : ℝ} (hs0 : 0 ≤ s)
     (hsr : s < r) (hr1 : r ≤ 1) : ϕ s ≤ radialLeftLim ϕ r :=
   le_csSup ⟨ϕ r, mem_radialLeftLim_le hϕ ⟨hs0.trans hsr.le, hr1⟩⟩
     (mem_insert_of_mem _ ⟨s, ⟨hs0, hsr⟩, rfl⟩)
+
 private lemma radialRightLim_le_apply (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {s r : ℝ} (hs0 : 0 ≤ s)
     (hsr : s < r) (hr1 : r ≤ 1) : radialRightLim ϕ s ≤ ϕ r :=
   csInf_le ⟨ϕ s, le_mem_radialRightLim hϕ ⟨hs0, hsr.le.trans hr1⟩⟩
@@ -325,12 +332,15 @@ private lemma radialTotalJump_nonneg (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) (r : �
   dsimp only [radialTotalJump]; split_ifs with hr
   exacts [sub_nonneg.mpr ((radialLeftLim_le_self hϕ hr).trans (self_le_radialRightLim hϕ hr)),
     le_rfl]
+
 private lemma monotone_radialJumpRamp (ϕ : ℝ → ℝ) (r : ℝ) : Monotone (radialJumpRamp ϕ r) :=
   fun _ _ hs ↦ by
     dsimp only [radialJumpRamp]; split_ifs
     exacts [max_le_max_left 0 (sub_le_sub_right (min_le_min_right _ hs) _), le_rfl]
+
 private lemma radialJumpRamp_nonneg (ϕ : ℝ → ℝ) (r s : ℝ) : 0 ≤ radialJumpRamp ϕ r s := by
   dsimp only [radialJumpRamp]; split_ifs <;> positivity
+
 private lemma radialJumpRamp_le_totalJump (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) (r s : ℝ) :
     radialJumpRamp ϕ r s ≤ radialTotalJump ϕ r := by
   dsimp only [radialJumpRamp, radialTotalJump]; split_ifs with hr
@@ -403,6 +413,7 @@ private lemma summable_radialTotalJump_ite (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) (
   (summable_radialTotalJump hϕ).1.of_nonneg_of_le
     (fun d ↦ by by_cases h : P d <;> simp [h, radialTotalJump_nonneg hϕ d])
     (fun d ↦ by by_cases h : P d <;> simp [h, radialTotalJump_nonneg hϕ d])
+
 private lemma summable_radialJumpRamp (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) (s : ℝ) :
     Summable (fun d ↦ radialJumpRamp ϕ d s) :=
   (summable_radialTotalJump hϕ).1.of_nonneg_of_le (fun d ↦ radialJumpRamp_nonneg ϕ d s)
@@ -426,6 +437,7 @@ private lemma monotone_radialJumpMap (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) :
     Monotone (radialJumpMap ϕ) := fun s₁ s₂ hs ↦
   (summable_radialJumpRamp hϕ s₁).tsum_le_tsum (fun d ↦ monotone_radialJumpRamp ϕ d hs)
     (summable_radialJumpRamp hϕ s₂)
+
 private lemma radialJumpMap_sub_le (hϕ : MonotoneOn ϕ (Set.Icc 0 1)) {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) :
     radialJumpMap ϕ s₂ - radialJumpMap ϕ s₁ ≤ s₂ - s₁ := by
   rw [radialJumpMap, radialJumpMap, ← (summable_radialJumpRamp hϕ s₂).tsum_sub

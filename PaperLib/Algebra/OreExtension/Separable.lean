@@ -497,9 +497,12 @@ def mapAuto (ρ : B ≃+* B) : RightOreExtension ρ 0 ≃+* RightOreExtension ρ
 
 @[simp, grind =] theorem mapAuto_C (a : B) : mapAuto ρ (C a) = C (ρ a) := by
   simp [mapAuto, CRingHom_eq_C]
+
 @[simp, grind =] theorem mapAuto_X : mapAuto ρ X = X := by simp [mapAuto]
+
 @[simp, grind =] theorem mapAuto_symm_C (a : B) : (mapAuto ρ).symm (C a) = C (ρ.symm a) := by
   simp [mapAuto, CRingHom_eq_C]
+
 @[simp, grind =] theorem mapAuto_symm_X : (mapAuto ρ).symm X = X := by simp [mapAuto]
 
 /-- `mapAuto ρ` applies `ρ` termwise to every right coefficient. -/
@@ -552,22 +555,28 @@ variable (f : RightOreExtension ρ 0) (hfρ : ∀ j : ℕ, ρ (rightCoeff f j) =
 
 @[simp, grind =] theorem tildeRho_quotMk (p : RightOreExtension ρ 0) :
     tildeRho f hfρ (quotMk f p) = quotMk f (mapAuto ρ p) := by simp [tildeRho]
+
 @[simp, grind =] theorem tildeRho_baseHom (α : B) :
     tildeRho f hfρ (baseHom f α) = baseHom f (ρ α) := by
   rw [← quotMk_C, tildeRho_quotMk, mapAuto_C, quotMk_C]
+
 @[simp, grind =] theorem tildeRho_gen : tildeRho f hfρ (gen f) = gen f := by
   rw [← quotMk_X, tildeRho_quotMk, mapAuto_X, quotMk_X]
+
 @[simp, grind =] theorem tildeRho_symm_baseHom (α : B) :
     (tildeRho f hfρ).symm (baseHom f α) = baseHom f (ρ.symm α) :=
   (tildeRho f hfρ).symm_apply_eq.mpr (by rw [tildeRho_baseHom, ρ.apply_symm_apply])
+
 @[simp, grind =] theorem tildeRho_symm_gen : (tildeRho f hfρ).symm (gen f) = gen f :=
   (tildeRho f hfρ).symm_apply_eq.mpr (tildeRho_gen f hfρ).symm
+
 @[simp, grind =] theorem tildeRho_iterate_baseHom (n : ℕ) (α : B) :
     (tildeRho f hfρ : TwoSidedQuotient f → TwoSidedQuotient f)^[n] (baseHom f α) =
       baseHom f ((ρ : B → B)^[n] α) := by
   induction n with
   | zero => rfl
   | succ n ih => simp only [Function.iterate_succ_apply', ih, tildeRho_baseHom]
+
 @[simp, grind =] theorem tildeRho_iterate_gen (n : ℕ) :
     (tildeRho f hfρ : TwoSidedQuotient f → TwoSidedQuotient f)^[n] (gen f) = gen f :=
   Function.iterate_fixed (tildeRho_gen f hfρ) n

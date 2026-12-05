@@ -6,22 +6,19 @@ public import Mathlib.Probability.Martingale.Convergence
 /-!
 # Projective Limit Geometry and Word-Sequence Markov Martingales
 
-This module proves the Guivarc'h–Raugi / Bougerol–Lacroix projective martingale convergence
-theorem for countable-branch Markov cocycles on a finite-dimensional real inner product space `E`:
+This module develops projective limit geometry and word-sequence Markov martingale tools for
+countable-branch Markov cocycles on a finite-dimensional real inner product space `E`:
 
 1. **Projective limit geometry (`ProjectiveLimitOps`)**: algebraic characterizations of rank-one
    projections in `Proj1 E`, joint continuity of `projActOpt` off `ker L`, contraction under
    powers of a strictly proximal operator, finite spanning word families from strong
    irreducibility, norm decay on the orthogonal complement of the limit line, and equivariance
    under one-step left shifts.
-2. **Word-sequence Markov martingales (`WordSeqMarkov`)**: adaptedness, the martingale property
-   for projective pushforwards along a stationary projective family `μ` (both scalar and paired
-   with an `ℱ 0`-measurable reference direction `P_ref`), the multi-step block-word expectation
-   identity, and deterministic `L¹`-to-a.e. diagonal subsequence extraction.
-3. **Random Dirac limit and transversality (`ProjMartingaleConvergence`)**: existence of a
-   measurable limit direction `P_lim : Ω → Proj1 E` such that `(M_n ω)_* (μ (X_n ω)) → δ_{P_lim ω}`
-   and `‖M_n(ω)^* ∘ (id - P_lim ω)‖ / ‖M_n(ω)^*‖ → 0` almost surely, together with almost-sure
-   transversality `(P_lim ω).1 ∘L (P_ref ω).1 ≠ 0` against any `ℱ 0`-measurable `P_ref`. -/
+2. **Word-sequence Markov martingales (`WordSeqMarkov`)**: adaptedness of scalar, shifted, and
+   paired projective evaluations, the martingale property for projective pushforwards along a
+   stationary projective family `μ` paired with an `ℱ 0`-measurable reference direction `P_ref`,
+   the multi-step block-word expectation identity, and deterministic `L¹`-to-a.e. diagonal
+   subsequence extraction. -/
 
 @[expose] public section
 

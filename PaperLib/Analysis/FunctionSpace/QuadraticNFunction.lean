@@ -260,18 +260,24 @@ theorem isNFunction_iff (φ : ℝ → ℝ) :
 
 /-- Continuity projection of `IsNFunction`. -/
 @[fun_prop] theorem IsNFunction.continuous {φ : ℝ → ℝ} (hφ : IsNFunction φ) : Continuous φ := hφ.1
+
 /-- Evenness projection of `IsNFunction`. -/
 theorem IsNFunction.even {φ : ℝ → ℝ} (hφ : IsNFunction φ) : Function.Even φ := hφ.2.1
+
 /-- Global convexity projection of `IsNFunction`. -/
 theorem IsNFunction.convexOn {φ : ℝ → ℝ} (hφ : IsNFunction φ) : ConvexOn ℝ Set.univ φ := hφ.2.2.1
+
 /-- Origin normalization `φ 0 = 0` of `IsNFunction`. -/
 theorem IsNFunction.map_zero {φ : ℝ → ℝ} (hφ : IsNFunction φ) : φ 0 = 0 := hφ.2.2.2.1
+
 /-- Positive-ray strict monotonicity projection of `IsNFunction`. -/
 theorem IsNFunction.strictMonoOn_Ioi {φ : ℝ → ℝ} (hφ : IsNFunction φ) :
     StrictMonoOn φ (Set.Ioi 0) := hφ.2.2.2.2.1
+
 /-- Zero-slope-at-origin limit projection of `IsNFunction`. -/
 theorem IsNFunction.tendsto_div_zero {φ : ℝ → ℝ} (hφ : IsNFunction φ) :
     Filter.Tendsto (fun x : ℝ ↦ φ x / x) (𝓝[≠] 0) (𝓝 0) := hφ.2.2.2.2.2.1
+
 /-- Superlinear growth projection `φ x / x → +∞` as `x → +∞` of `IsNFunction`. -/
 theorem IsNFunction.tendsto_div_atTop {φ : ℝ → ℝ} (hφ : IsNFunction φ) :
     Filter.Tendsto (fun x : ℝ ↦ φ x / x) Filter.atTop Filter.atTop := hφ.2.2.2.2.2.2

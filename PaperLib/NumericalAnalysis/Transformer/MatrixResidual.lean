@@ -568,7 +568,9 @@ namespace ResidualAttnHead
 def zero (D : ℕ) : ResidualAttnHead D := ⟨0, 0, 0⟩
 
 @[simp, grind =] lemma zero_query (D : ℕ) : (zero D).query = 0 := by rfl
+
 @[simp, grind =] lemma zero_key (D : ℕ) : (zero D).key = 0 := by rfl
+
 @[simp, grind =] lemma zero_value (D : ℕ) : (zero D).value = 0 := by rfl
 
 /-- Evaluation of a single attention head on `Y : Matrix (Fin D) (Fin N) ℝ`:
@@ -754,8 +756,11 @@ namespace ResidualFFNLayer
 def zero (D d_ff : ℕ) : ResidualFFNLayer D d_ff := ⟨0, 0, 0, 0⟩
 
 @[simp, grind =] lemma zero_W1 (D d_ff : ℕ) : (zero D d_ff).W1 = 0 := by rfl
+
 @[simp, grind =] lemma zero_W2 (D d_ff : ℕ) : (zero D d_ff).W2 = 0 := by rfl
+
 @[simp, grind =] lemma zero_b1 (D d_ff : ℕ) : (zero D d_ff).b1 = 0 := by rfl
+
 @[simp, grind =] lemma zero_b2 (D d_ff : ℕ) : (zero D d_ff).b2 = 0 := by rfl
 
 /-- Evaluation of a residual ReLU FFN layer on `Y : Matrix (Fin D) (Fin N) ℝ`:

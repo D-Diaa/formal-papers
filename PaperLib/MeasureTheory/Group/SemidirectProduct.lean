@@ -81,11 +81,16 @@ def conj (g : G) : G ≃ₜ* G where
 
 /-- Definitional unfolding of `ContinuousMulEquiv.conj` to `MulAut.conj`. -/
 theorem conj_def (g : G) : (conj g).toMulEquiv = MulAut.conj g := by rfl
+
 @[simp, grind =] theorem conj_apply (g x : G) : conj g x = g * x * g⁻¹ := by rfl
+
 @[simp, grind =] theorem conj_symm (g : G) : (conj g).symm = conj g⁻¹ := by
   ext x; change g⁻¹ * x * g = g⁻¹ * x * (g⁻¹)⁻¹; rw [inv_inv]
+
 @[grind =] theorem conj_symm_apply (g x : G) : (conj g).symm x = g⁻¹ * x * g := by simp
+
 @[simp, grind =] theorem conj_one : conj (1 : G) = ContinuousMulEquiv.refl G := by ext x; simp
+
 @[simp, grind =] theorem conj_mul (g h : G) : conj (g * h) = (conj h).trans (conj g) := by
   ext x; simp [mul_assoc]
 
@@ -289,17 +294,21 @@ theorem continuousMulEquivOfContinuousAction_toHomeomorph (φ : G →* MulAut N)
 @[simp, grind =] theorem continuousMulEquivOfContinuousAction_apply (φ : G →* MulAut N)
     [ContinuousAction φ] (g : G) (n : N) : continuousMulEquivOfContinuousAction φ g n = φ g n := by
   rfl
+
 @[simp, grind =] theorem continuousMulEquivOfContinuousAction_symm (φ : G →* MulAut N)
     [ContinuousAction φ] (g : G) :
     (continuousMulEquivOfContinuousAction φ g).symm =
       continuousMulEquivOfContinuousAction φ g⁻¹ := by
   ext n; change (φ g)⁻¹ n = φ g⁻¹ n; rw [map_inv]
+
 @[grind =] theorem continuousMulEquivOfContinuousAction_symm_apply (φ : G →* MulAut N)
     [ContinuousAction φ] (g : G) (n : N) :
     (continuousMulEquivOfContinuousAction φ g).symm n = φ g⁻¹ n := by simp
+
 @[simp, grind =] theorem continuousMulEquivOfContinuousAction_one (φ : G →* MulAut N)
     [ContinuousAction φ] :
     continuousMulEquivOfContinuousAction φ 1 = ContinuousMulEquiv.refl N := by ext n; simp
+
 @[grind =] theorem continuousMulEquivOfContinuousAction_mul (φ : G →* MulAut N)
     [ContinuousAction φ] (g₁ g₂ : G) :
     continuousMulEquivOfContinuousAction φ (g₁ * g₂) =

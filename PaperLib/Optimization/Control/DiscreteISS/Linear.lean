@@ -60,19 +60,23 @@ section LinearSystemDefs
 
 private lemma toEuclideanLin_one_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : EuclideanSpace ℝ ι) : (1 : Matrix ι ι ℝ).toEuclideanLin x = x := by simp [toEuclideanLin]
+
 private lemma isHermitian_smul_one {ι : Type*} [DecidableEq ι] (c : ℝ) :
     (c • (1 : Matrix ι ι ℝ)).IsHermitian := by
   rw [isHermitian_iff_isSymm, IsSymm, transpose_smul, transpose_one]
+
 private lemma isHermitian_smul_sum {ι α : Type*} (c : ℝ) (s : Finset α) (f : α → Matrix ι ι ℝ)
     (hf : ∀ a ∈ s, (f a).IsSymm) : (c • ∑ a ∈ s, f a).IsHermitian := by
   rw [isHermitian_iff_isSymm, IsSymm, transpose_smul, transpose_sum]
   congr 1; exact Finset.sum_congr rfl fun a ha ↦ (hf a ha).eq
+
 private lemma inner_smul_one_le_of_le {ι : Type*} [Fintype ι] [DecidableEq ι] {c : ℝ}
     {M : Matrix ι ι ℝ} (hM : M.IsHermitian) (hle : c • (1 : Matrix ι ι ℝ) ≤ M)
     (x : EuclideanSpace ℝ ι) : c * ‖x‖ ^ 2 ≤ ⟪x, M.toEuclideanLin x⟫_ℝ := by
   have h := (le_iff_forall_inner_toEuclideanLin_le (isHermitian_smul_one c) hM).mp hle x
   rwa [map_smul, LinearMap.smul_apply, inner_smul_right, toEuclideanLin_one_apply,
     real_inner_self_eq_norm_sq] at h
+
 private lemma inner_vecMulVec_self_toEuclideanLin {ι : Type*} [Fintype ι] [DecidableEq ι]
     (v z : EuclideanSpace ℝ ι) :
     ⟪z, (vecMulVec v.ofLp v.ofLp).toEuclideanLin z⟫_ℝ = ⟪z, v⟫_ℝ ^ 2 := by
@@ -83,10 +87,12 @@ private lemma inner_vecMulVec_self_toEuclideanLin {ι : Type*} [Fintype ι] [Dec
 def IsUnitSteadyStateGain {n_x n_y : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_y) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ)
     (D : Matrix (Fin n_y) (Fin n_y) ℝ) : Prop := C * (1 - A)⁻¹ * B + D = 1
+
 theorem isUnitSteadyStateGain_def {n_x n_y : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_y) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ)
     (D : Matrix (Fin n_y) (Fin n_y) ℝ) :
     IsUnitSteadyStateGain A B C D = (C * (1 - A)⁻¹ * B + D = 1) := rfl
+
 @[simp, grind =] theorem isUnitSteadyStateGain_iff {n_x n_y : ℕ} {A : Matrix (Fin n_x) (Fin n_x) ℝ}
     {B : Matrix (Fin n_x) (Fin n_y) ℝ} {C : Matrix (Fin n_y) (Fin n_x) ℝ}
     {D : Matrix (Fin n_y) (Fin n_y) ℝ} :
@@ -100,14 +106,17 @@ theorem IsSchurStable.charpoly_eval_one_ne_zero {n_x : ℕ}
   rw [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def, charpoly_map,
     show (1 : ℂ) = Complex.ofRealHom 1 by simp, Polynomial.eval_map_apply,
     Complex.ofRealHom_eq_coe, Complex.ofReal_eq_zero] at h1not; exact h1not
+
 /-- Right inverse identity `(1 - A) * (1 - A)⁻¹ = 1` for Schur-stable `A`. -/
 theorem IsSchurStable.one_sub_mul_inv_one_sub {n_x : ℕ} {A : Matrix (Fin n_x) (Fin n_x) ℝ}
     (hA : A.IsSchurStable) : (1 - A) * (1 - A)⁻¹ = 1 :=
   mul_nonsing_inv (1 - A) ((isUnit_iff_isUnit_det _).mp hA.isUnit_one_sub)
+
 /-- Left inverse identity `(1 - A)⁻¹ * (1 - A) = 1` for Schur-stable `A`. -/
 theorem IsSchurStable.inv_one_sub_mul_one_sub {n_x : ℕ} {A : Matrix (Fin n_x) (Fin n_x) ℝ}
     (hA : A.IsSchurStable) : (1 - A)⁻¹ * (1 - A) = 1 :=
   nonsing_inv_mul (1 - A) ((isUnit_iff_isUnit_det _).mp hA.isUnit_one_sub)
+
 /-- Geometric power-norm bound on `EuclideanSpace ℝ (Fin n_x)` for Schur-stable `A`. -/
 theorem IsSchurStable.exists_toEuclideanLin_pow_bound {n_x : ℕ}
     {A : Matrix (Fin n_x) (Fin n_x) ℝ} (hA : A.IsSchurStable) :
@@ -122,16 +131,20 @@ theorem IsSchurStable.exists_toEuclideanLin_pow_bound {n_x : ℕ}
 noncomputable def linearEquilibrium {n_x n_u : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) (r : EuclideanSpace ℝ (Fin n_u)) :
     EuclideanSpace ℝ (Fin n_x) := ((1 - A)⁻¹ * B).toEuclideanLin r
+
 theorem linearEquilibrium_def {n_x n_u : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) (r : EuclideanSpace ℝ (Fin n_u)) :
     linearEquilibrium A B r = ((1 - A)⁻¹ * B).toEuclideanLin r := rfl
+
 @[simp, grind =] theorem linearEquilibrium_zero {n_x n_u : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) : linearEquilibrium A B 0 = 0 := by
   simp [linearEquilibrium_def]
+
 @[simp, grind =] theorem linearEquilibrium_sub {n_x n_u : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) (r₁ r₂ : EuclideanSpace ℝ (Fin n_u)) :
     linearEquilibrium A B (r₁ - r₂) = linearEquilibrium A B r₁ - linearEquilibrium A B r₂ := by
   simp [linearEquilibrium_def, map_sub]
+
 /-- Fixed-point equation `A * π(r) + B * r = π(r)` for Schur-stable `A`. -/
 theorem IsSchurStable.linearEquilibrium_fixed {n_x n_u : ℕ} {A : Matrix (Fin n_x) (Fin n_x) ℝ}
     (hA : A.IsSchurStable) (B : Matrix (Fin n_x) (Fin n_u) ℝ) (r : EuclideanSpace ℝ (Fin n_u)) :
@@ -140,6 +153,7 @@ theorem IsSchurStable.linearEquilibrium_fixed {n_x n_u : ℕ} {A : Matrix (Fin n
     rw [linearEquilibrium_def, ← mul_toEuclideanLin_apply, ← Matrix.mul_assoc,
       hA.one_sub_mul_inv_one_sub, Matrix.one_mul]
   rw [map_sub, LinearMap.sub_apply, toEuclideanLin_one_apply] at hsub; rw [← hsub]; abel
+
 /-- Uniqueness of the equilibrium `xBar = π(r)` solving `A * xBar + B * r = xBar`. -/
 theorem IsSchurStable.eq_linearEquilibrium_of_fixed {n_x n_u : ℕ}
     {A : Matrix (Fin n_x) (Fin n_x) ℝ} (hA : A.IsSchurStable) (B : Matrix (Fin n_x) (Fin n_u) ℝ)
@@ -151,6 +165,7 @@ theorem IsSchurStable.eq_linearEquilibrium_of_fixed {n_x n_u : ℕ}
   have hleft := congrArg (1 - A)⁻¹.toEuclideanLin hsub
   rwa [← mul_toEuclideanLin_apply, hA.inv_one_sub_mul_one_sub, toEuclideanLin_one_apply,
     ← mul_toEuclideanLin_apply] at hleft
+
 /-- Steady-state output identity `C * π(r) + D * r = r` under unit steady-state gain. -/
 theorem output_linearEquilibrium_of_isUnitSteadyStateGain {n_x n_y : ℕ}
     {A : Matrix (Fin n_x) (Fin n_x) ℝ} {B : Matrix (Fin n_x) (Fin n_y) ℝ}
@@ -163,19 +178,24 @@ theorem output_linearEquilibrium_of_isUnitSteadyStateGain {n_x n_y : ℕ}
 /-- Guarded normalized rank-one projector `‖v‖⁻² • (v vᵀ)` (`0` when `v = 0`). -/
 noncomputable def normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n) (Fin n) ℝ := if v = 0 then 0 else (‖v‖ ^ 2)⁻¹ • vecMulVec v.ofLp v.ofLp
+
 theorem normalizedOuter_def {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     normalizedOuter v = if v = 0 then 0 else (‖v‖ ^ 2)⁻¹ • vecMulVec v.ofLp v.ofLp := rfl
+
 @[simp, grind =] theorem normalizedOuter_zero (n : ℕ) :
     normalizedOuter (0 : EuclideanSpace ℝ (Fin n)) = 0 := by simp [normalizedOuter_def]
+
 /-- Evaluation of `Matrix.normalizedOuter` at a nonzero vector. -/
 theorem normalizedOuter_of_ne_zero {n : ℕ} {v : EuclideanSpace ℝ (Fin n)} (hv : v ≠ 0) :
     normalizedOuter v = (‖v‖ ^ 2)⁻¹ • vecMulVec v.ofLp v.ofLp := by simp [normalizedOuter_def, hv]
+
 /-- Symmetry of `Matrix.normalizedOuter`. -/
 theorem isSymm_normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     (normalizedOuter v).IsSymm := by
   by_cases hv : v = 0
   · simp [hv, isSymm_zero]
   · rw [normalizedOuter_of_ne_zero hv, IsSymm, transpose_smul, transpose_vecMulVec]
+
 /-- Positive semidefiniteness of `Matrix.normalizedOuter`. -/
 theorem posSemidef_normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     (normalizedOuter v).PosSemidef := by
@@ -183,6 +203,7 @@ theorem posSemidef_normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
   · simp [hv, PosSemidef.zero]
   · rw [normalizedOuter_of_ne_zero hv]; simpa [star_trivial] using
       (posSemidef_vecMulVec_self_star v.ofLp).smul (inv_nonneg.mpr (sq_nonneg ‖v‖))
+
 /-- Scaling identity `‖v‖ ^ 2 • normalizedOuter v = v vᵀ`. -/
 theorem norm_sq_smul_normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     ‖v‖ ^ 2 • normalizedOuter v = vecMulVec v.ofLp v.ofLp := by
@@ -190,6 +211,7 @@ theorem norm_sq_smul_normalizedOuter {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) 
   · simp [hv]
   · rw [normalizedOuter_of_ne_zero hv, smul_smul,
       mul_inv_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hv)), one_smul]
+
 /-- Quadratic form of `Matrix.normalizedOuter`. -/
 theorem inner_normalizedOuter_toEuclideanLin {n : ℕ} (v z : EuclideanSpace ℝ (Fin n)) :
     ⟪z, (normalizedOuter v).toEuclideanLin z⟫_ℝ =
@@ -198,11 +220,13 @@ theorem inner_normalizedOuter_toEuclideanLin {n : ℕ} (v z : EuclideanSpace ℝ
   · simp [hv]
   · simp only [hv, ↓reduceIte, normalizedOuter_of_ne_zero hv, map_smul, LinearMap.smul_apply,
       inner_smul_right, inner_vecMulVec_self_toEuclideanLin]
+
 /-- Directional bound `⟪z, v⟫_ℝ ^ 2 ≤ ‖v‖ ^ 2 * ⟪z, (normalizedOuter v) z⟫_ℝ`. -/
 theorem sq_inner_le_norm_sq_mul_inner_normalizedOuter {n : ℕ} (v z : EuclideanSpace ℝ (Fin n)) :
     ⟪z, v⟫_ℝ ^ 2 ≤ ‖v‖ ^ 2 * ⟪z, (normalizedOuter v).toEuclideanLin z⟫_ℝ := by
   rw [← inner_vecMulVec_self_toEuclideanLin, ← norm_sq_smul_normalizedOuter v, map_smul,
     LinearMap.smul_apply, inner_smul_right]
+
 /-- Loewner upper bound `normalizedOuter v ≤ 1`. -/
 theorem normalizedOuter_le_one {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
     normalizedOuter v ≤ (1 : Matrix (Fin n) (Fin n) ℝ) := by
@@ -220,17 +244,21 @@ theorem normalizedOuter_le_one {n : ℕ} (v : EuclideanSpace ℝ (Fin n)) :
 noncomputable def stackedDiffVec {n_u : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin n_u))
     (n_x k : ℕ) : EuclideanSpace ℝ (Fin (n_x + 1) × Fin n_u) :=
   WithLp.toLp 2 (fun p ↦ u (k + p.1.1 + 1) p.2 - u (k + p.1.1) p.2)
+
 theorem stackedDiffVec_def {n_u : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin n_u)) (n_x k : ℕ) :
     stackedDiffVec u n_x k =
       WithLp.toLp 2 (fun p ↦ u (k + p.1.1 + 1) p.2 - u (k + p.1.1) p.2) := rfl
+
 @[simp, grind =] theorem stackedDiffVec_apply {n_u : ℕ} (u : ℕ → EuclideanSpace ℝ (Fin n_u))
     (n_x k : ℕ) (p : Fin (n_x + 1) × Fin n_u) :
     stackedDiffVec u n_x k p = u (k + p.1.1 + 1) p.2 - u (k + p.1.1) p.2 := rfl
+
 /-- Shift invariance of `Matrix.stackedDiffVec` under constant reference offsets. -/
 theorem stackedDiffVec_const_add {n_u : ℕ} (r : EuclideanSpace ℝ (Fin n_u))
     (d : ℕ → EuclideanSpace ℝ (Fin n_u)) (n_x k : ℕ) :
     stackedDiffVec (fun t ↦ r + d t) n_x k = stackedDiffVec d n_x k := by
   ext p; simp only [stackedDiffVec_apply, PiLp.add_apply]; ring
+
 @[simp, grind =] theorem stackedDiffVec_zero {n_u : ℕ} (n_x k : ℕ) :
     stackedDiffVec (fun _ ↦ (0 : EuclideanSpace ℝ (Fin n_u))) n_x k = 0 := by
   ext p; simp [stackedDiffVec_apply]
@@ -250,14 +278,17 @@ private lemma inner_toEuclideanLin_left {m n : ℕ} (M : Matrix (Fin m) (Fin n) 
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     ⟪M.toEuclideanLin x, y⟫_ℝ = ⟪x, Mᵀ.toEuclideanLin y⟫_ℝ := by
   simpa only [transpose_transpose] using (inner_toEuclideanLin_eq_inner_transpose Mᵀ x y).symm
+
 private lemma isSymm_cfc_sqrt {n_x : ℕ} (Q : Matrix (Fin n_x) (Fin n_x) ℝ) : (CFC.sqrt Q).IsSymm :=
   isHermitian_iff_isSymm.mp (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg Q)).isHermitian
+
 private lemma isUnit_cfc_sqrt {n_x : ℕ} {Q : Matrix (Fin n_x) (Fin n_x) ℝ} (hQ : Q.PosDef) :
     IsUnit (CFC.sqrt Q) := by
   have hdet : (CFC.sqrt Q).det * (CFC.sqrt Q).det = Q.det := by
     rw [← Matrix.det_mul, CFC.sqrt_mul_sqrt_self Q hQ.posSemidef.nonneg]
   exact (isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr fun h ↦
     hQ.det_pos.ne' (by rw [← hdet, h, zero_mul]))
+
 private lemma cfc_sqrt_inv_mul_self {n_x : ℕ} {Q : Matrix (Fin n_x) (Fin n_x) ℝ}
     (hQ : Q.PosDef) : (CFC.sqrt Q)⁻¹ * (CFC.sqrt Q)⁻¹ = Q⁻¹ := by
   have hS := (isUnit_iff_isUnit_det _).mp (isUnit_cfc_sqrt hQ)
@@ -452,12 +483,14 @@ noncomputable def cayleyHamiltonIOBlock {n_x n_u n_y : ℕ}
     (s : Fin (n_x + 1)) : Matrix (Fin n_y) (Fin n_u) ℝ :=
   A.charpoly.coeff s.1 • D +
     C * (∑ j ∈ Finset.Ico (s.1 + 1) (n_x + 1), A.charpoly.coeff j • A ^ (j - 1 - s.1)) * B
+
 theorem cayleyHamiltonIOBlock_def {n_x n_u n_y : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ)
     (D : Matrix (Fin n_y) (Fin n_u) ℝ) (s : Fin (n_x + 1)) :
     cayleyHamiltonIOBlock A B C D s = A.charpoly.coeff s.1 • D +
       C * (∑ j ∈ Finset.Ico (s.1 + 1) (n_x + 1),
         A.charpoly.coeff j • A ^ (j - 1 - s.1)) * B := rfl
+
 @[simp, grind =] theorem cayleyHamiltonIOBlock_last {n_x n_u n_y : ℕ}
     (A : Matrix (Fin n_x) (Fin n_x) ℝ) (B : Matrix (Fin n_x) (Fin n_u) ℝ)
     (C : Matrix (Fin n_y) (Fin n_x) ℝ) (D : Matrix (Fin n_y) (Fin n_u) ℝ) :
@@ -466,6 +499,7 @@ theorem cayleyHamiltonIOBlock_def {n_x n_u n_y : ℕ} (A : Matrix (Fin n_x) (Fin
     have h := A.charpoly_monic.leadingCoeff
     rwa [Polynomial.leadingCoeff, A.charpoly_natDegree_eq_dim, Fintype.card_fin] at h
   simp [cayleyHamiltonIOBlock_def, hlead]
+
 @[simp, grind =] theorem cayleyHamiltonIOBlock_zero_input_zero_feedthrough {n_x n_u n_y : ℕ}
     (A : Matrix (Fin n_x) (Fin n_x) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ) (s : Fin (n_x + 1)) :
     cayleyHamiltonIOBlock A (0 : Matrix (Fin n_x) (Fin n_u) ℝ) C 0 s = 0 := by
@@ -477,15 +511,18 @@ noncomputable def cayleyHamiltonIOMatrix {n_x n_u n_y : ℕ}
     (C : Matrix (Fin n_y) (Fin n_x) ℝ) (D : Matrix (Fin n_y) (Fin n_u) ℝ) :
     Matrix (Fin n_y) (Fin (n_x + 1) × Fin n_u) ℝ :=
   Matrix.of fun i p ↦ cayleyHamiltonIOBlock A B C D p.1 i p.2
+
 theorem cayleyHamiltonIOMatrix_def {n_x n_u n_y : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (B : Matrix (Fin n_x) (Fin n_u) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ)
     (D : Matrix (Fin n_y) (Fin n_u) ℝ) : cayleyHamiltonIOMatrix A B C D =
       Matrix.of fun i p ↦ cayleyHamiltonIOBlock A B C D p.1 i p.2 := rfl
+
 @[simp, grind =] theorem cayleyHamiltonIOMatrix_apply {n_x n_u n_y : ℕ}
     (A : Matrix (Fin n_x) (Fin n_x) ℝ) (B : Matrix (Fin n_x) (Fin n_u) ℝ)
     (C : Matrix (Fin n_y) (Fin n_x) ℝ) (D : Matrix (Fin n_y) (Fin n_u) ℝ)
     (i : Fin n_y) (p : Fin (n_x + 1) × Fin n_u) :
     cayleyHamiltonIOMatrix A B C D i p = cayleyHamiltonIOBlock A B C D p.1 i p.2 := rfl
+
 @[simp, grind =] theorem cayleyHamiltonIOMatrix_zero_input_zero_feedthrough {n_x n_u n_y : ℕ}
     (A : Matrix (Fin n_x) (Fin n_x) ℝ) (C : Matrix (Fin n_y) (Fin n_x) ℝ) :
     cayleyHamiltonIOMatrix A (0 : Matrix (Fin n_x) (Fin n_u) ℝ) C 0 = 0 := by ext i p; simp
@@ -522,11 +559,14 @@ theorem inner_cayleyHamiltonIOMatrix_mul_transpose {n_x n_u n_y : ℕ}
 noncomputable def cayleyHamiltonDiffCoeff {n_x : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (j : Fin (n_x + 2)) : ℝ :=
   A.charpoly.coeff j.1 - (if j.1 = 0 then 0 else A.charpoly.coeff (j.1 - 1))
+
 theorem cayleyHamiltonDiffCoeff_def {n_x : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ)
     (j : Fin (n_x + 2)) : cayleyHamiltonDiffCoeff A j =
       A.charpoly.coeff j.1 - (if j.1 = 0 then 0 else A.charpoly.coeff (j.1 - 1)) := rfl
+
 @[simp, grind =] theorem cayleyHamiltonDiffCoeff_zero {n_x : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ) :
     cayleyHamiltonDiffCoeff A 0 = A.charpoly.coeff 0 := by simp [cayleyHamiltonDiffCoeff_def]
+
 @[simp, grind =] theorem cayleyHamiltonDiffCoeff_last {n_x : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ) :
     cayleyHamiltonDiffCoeff A (Fin.last (n_x + 1)) = -1 := by
   have hdeg : A.charpoly.natDegree < n_x + 1 := by
@@ -544,6 +584,7 @@ private lemma one_le_sum_sq_charpoly_coeff {n_x : ℕ} (A : Matrix (Fin n_x) (Fi
   have hsingle := Finset.single_le_sum (f := fun j : Fin (n_x + 1) ↦ A.charpoly.coeff j.1 ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ (Fin.last n_x))
   rwa [hlead, one_pow] at hsingle
+
 /-- Lower bound `1 ≤ ∑ j, b_j ^ 2` for `Matrix.cayleyHamiltonDiffCoeff`. -/
 theorem one_le_sum_sq_cayleyHamiltonDiffCoeff {n_x : ℕ} (A : Matrix (Fin n_x) (Fin n_x) ℝ) :
     1 ≤ ∑ j : Fin (n_x + 2), cayleyHamiltonDiffCoeff A j ^ 2 := by

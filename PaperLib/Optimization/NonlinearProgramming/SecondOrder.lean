@@ -55,10 +55,13 @@ variable {E : Type*} [TopologicalSpace E]
 /-- `x ∈ S` is a **strict local minimizer** of `f` on `S`: `f x < f y` near `x` (`y ≠ x`). -/
 def IsStrictLocalMinOn (f : E → ℝ) (S : Set E) (x : E) : Prop :=
   x ∈ S ∧ ∀ᶠ y in 𝓝 x, y ∈ S → y ≠ x → f x < f y
+
 theorem isStrictLocalMinOn_def (f : E → ℝ) (S : Set E) (x : E) :
     IsStrictLocalMinOn f S x = (x ∈ S ∧ ∀ᶠ y in 𝓝 x, y ∈ S → y ≠ x → f x < f y) := rfl
+
 @[simp, grind =] theorem isStrictLocalMinOn_iff (f : E → ℝ) (S : Set E) (x : E) :
     IsStrictLocalMinOn f S x ↔ x ∈ S ∧ ∀ᶠ y in 𝓝 x, y ∈ S → y ≠ x → f x < f y := Iff.rfl
+
 theorem IsStrictLocalMinOn.mem {f : E → ℝ} {S : Set E} {x : E}
     (h : IsStrictLocalMinOn f S x) : x ∈ S := h.1
 
@@ -75,16 +78,21 @@ theorem IsStrictLocalMinOn.isLocalMinOn {f : E → ℝ} {S : Set E} {x : E}
 other local minimizer `y ∈ S` nearby (`y ∈ S` guards vacuity outside `closure S`). -/
 def IsIsolatedLocalMinOn (f : E → ℝ) (S : Set E) (x : E) : Prop :=
   x ∈ S ∧ IsLocalMinOn f S x ∧ ∀ᶠ y in 𝓝 x, y ∈ S → IsLocalMinOn f S y → y = x
+
 theorem isIsolatedLocalMinOn_def (f : E → ℝ) (S : Set E) (x : E) :
     IsIsolatedLocalMinOn f S x =
       (x ∈ S ∧ IsLocalMinOn f S x ∧ ∀ᶠ y in 𝓝 x, y ∈ S → IsLocalMinOn f S y → y = x) := rfl
+
 @[simp, grind =] theorem isIsolatedLocalMinOn_iff (f : E → ℝ) (S : Set E) (x : E) :
     IsIsolatedLocalMinOn f S x ↔
       x ∈ S ∧ IsLocalMinOn f S x ∧ ∀ᶠ y in 𝓝 x, y ∈ S → IsLocalMinOn f S y → y = x := Iff.rfl
+
 theorem IsIsolatedLocalMinOn.mem {f : E → ℝ} {S : Set E} {x : E}
     (h : IsIsolatedLocalMinOn f S x) : x ∈ S := h.1
+
 theorem IsIsolatedLocalMinOn.isLocalMinOn {f : E → ℝ} {S : Set E} {x : E}
     (h : IsIsolatedLocalMinOn f S x) : IsLocalMinOn f S x := h.2.1
+
 theorem isIsolatedLocalMinOn_iff_exists_mem_nhds (f : E → ℝ) (S : Set E) (x : E) :
     IsIsolatedLocalMinOn f S x ↔ x ∈ S ∧ IsLocalMinOn f S x ∧
       ∃ U ∈ 𝓝 x, ∀ y ∈ U, y ∈ S → IsLocalMinOn f S y → y = x :=
@@ -108,14 +116,18 @@ variable {E ιEq ιIneq : Type*}
 /-- **Strict complementarity** at `(x, lam)`: `0 < lam j` for every active inequality `j`. -/
 def HasStrictComplementarity (P : NonlinearProgram E ιEq ιIneq) (x : E) (lam : ιIneq → ℝ) : Prop :=
   ∀ j, j ∈ P.activeSet x → 0 < lam j
+
 theorem hasStrictComplementarity_def (P : NonlinearProgram E ιEq ιIneq) (x : E) (lam : ιIneq → ℝ) :
     P.HasStrictComplementarity x lam = (∀ j, j ∈ P.activeSet x → 0 < lam j) := rfl
+
 @[simp, grind =] theorem hasStrictComplementarity_iff (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (lam : ιIneq → ℝ) : P.HasStrictComplementarity x lam ↔ ∀ j, j ∈ P.activeSet x → 0 < lam j :=
   Iff.rfl
+
 theorem HasStrictComplementarity.pos {P : NonlinearProgram E ιEq ιIneq} {x : E} {lam : ιIneq → ℝ}
     (h : P.HasStrictComplementarity x lam) {j : ιIneq} (hj : j ∈ P.activeSet x) : 0 < lam j :=
   h j hj
+
 theorem hasStrictComplementarity_iff_ineqCon (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (lam : ιIneq → ℝ) : P.HasStrictComplementarity x lam ↔ ∀ j, P.ineqCon j x = 0 → 0 < lam j := by
   simp only [hasStrictComplementarity_iff, P.mem_activeSet_iff]
@@ -145,12 +157,15 @@ def activeKernel (P : NonlinearProgram E ιEq ιIneq) (x : E) : Submodule ℝ E 
   zero_mem' := ⟨fun _ ↦ map_zero _, fun _ _ ↦ map_zero _⟩
   smul_mem' _ _ ha := ⟨fun i ↦ by rw [map_smul, ha.1 i, smul_zero],
     fun j hj ↦ by rw [map_smul, ha.2 j hj, smul_zero]⟩
+
 theorem activeKernel_def (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     (P.activeKernel x : Set E) = {p : E | (∀ i, fderiv ℝ (P.eqCon i) x p = 0) ∧
       (∀ j, j ∈ P.activeSet x → fderiv ℝ (P.ineqCon j) x p = 0)} := rfl
+
 @[simp, grind =] theorem mem_activeKernel_iff (P : NonlinearProgram E ιEq ιIneq) {x p : E} :
     p ∈ P.activeKernel x ↔ (∀ i, fderiv ℝ (P.eqCon i) x p = 0) ∧
       (∀ j, j ∈ P.activeSet x → fderiv ℝ (P.ineqCon j) x p = 0) := Iff.rfl
+
 theorem activeKernel_subset_linearizedFeasibleCone (P : NonlinearProgram E ιEq ιIneq) (x : E) :
     (P.activeKernel x : Set E) ⊆ P.linearizedFeasibleCone x := fun _ hp ↦
   (P.mem_linearizedFeasibleCone_iff).2 ⟨hp.1, fun j hj ↦ le_of_eq (hp.2 j hj).symm⟩
@@ -178,9 +193,11 @@ variable {E ιEq ιIneq : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def lagrangianSecondDeriv (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (μ : ιEq → ℝ) (lam : ιIneq → ℝ) : E →L[ℝ] StrongDual ℝ E :=
   fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ P.lagrangian z μ lam) y) x
+
 theorem lagrangianSecondDeriv_def (P : NonlinearProgram E ιEq ιIneq) (x : E) (μ : ιEq → ℝ)
     (lam : ιIneq → ℝ) : P.lagrangianSecondDeriv x μ lam =
       fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ P.lagrangian z μ lam) y) x := rfl
+
 @[simp, grind =] theorem lagrangianSecondDeriv_apply (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (μ : ιEq → ℝ) (lam : ιIneq → ℝ) (p q : E) : P.lagrangianSecondDeriv x μ lam p q =
       fderiv ℝ (fun y ↦ fderiv ℝ (fun z ↦ P.lagrangian z μ lam) y) x p q := rfl
@@ -218,12 +235,15 @@ theorem lagrangianSecondDeriv_eq_sub (P : NonlinearProgram E ιEq ιIneq) {x : E
 positive definite on `P.activeKernel x`. -/
 def HasSSOSC (P : NonlinearProgram E ιEq ιIneq) (x : E) (μ : ιEq → ℝ) (lam : ιIneq → ℝ) : Prop :=
   ∀ p ∈ P.activeKernel x, p ≠ 0 → 0 < P.lagrangianSecondDeriv x μ lam p p
+
 theorem hasSSOSC_def (P : NonlinearProgram E ιEq ιIneq) (x : E) (μ : ιEq → ℝ) (lam : ιIneq → ℝ) :
     P.HasSSOSC x μ lam =
       (∀ p ∈ P.activeKernel x, p ≠ 0 → 0 < P.lagrangianSecondDeriv x μ lam p p) := rfl
+
 @[simp, grind =] theorem hasSSOSC_iff (P : NonlinearProgram E ιEq ιIneq) (x : E) (μ : ιEq → ℝ)
     (lam : ιIneq → ℝ) : P.HasSSOSC x μ lam ↔
       ∀ p ∈ P.activeKernel x, p ≠ 0 → 0 < P.lagrangianSecondDeriv x μ lam p p := Iff.rfl
+
 theorem HasSSOSC.pos {P : NonlinearProgram E ιEq ιIneq} {x : E} {μ : ιEq → ℝ} {lam : ιIneq → ℝ}
     (h : P.HasSSOSC x μ lam) {p : E} (hp : p ∈ P.activeKernel x) (hne : p ≠ 0) :
     0 < P.lagrangianSecondDeriv x μ lam p p := h p hp hne
@@ -241,10 +261,12 @@ entry `(j, k)` is `fderiv ℝ (fderiv ℝ φ) x e_j e_k`. -/
 noncomputable def hessianMatrix (φ : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     Matrix ι ι ℝ := Matrix.of fun j k ↦
   fderiv ℝ (fderiv ℝ φ) x (EuclideanSpace.single j (1 : ℝ)) (EuclideanSpace.single k (1 : ℝ))
+
 theorem hessianMatrix_def (φ : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     hessianMatrix φ x = Matrix.of fun j k ↦
       fderiv ℝ (fderiv ℝ φ) x (EuclideanSpace.single j (1 : ℝ)) (EuclideanSpace.single k (1 : ℝ)) :=
   rfl
+
 @[simp, grind =] theorem hessianMatrix_apply (φ : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι)
     (j k : ι) : hessianMatrix φ x j k =
       fderiv ℝ (fderiv ℝ φ) x (EuclideanSpace.single j (1 : ℝ)) (EuclideanSpace.single k (1 : ℝ)) :=
@@ -297,6 +319,7 @@ variable {ι ιEq ιIneq : Type*} [DecidableEq ι] [Fintype ιEq] [Fintype ιIne
 noncomputable def lagrangianHessianMatrix (P : NonlinearProgram (EuclideanSpace ℝ ι) ιEq ιIneq)
     (x : EuclideanSpace ℝ ι) (μ : ιEq → ℝ) (lam : ιIneq → ℝ) : Matrix ι ι ℝ :=
   hessianMatrix (fun y ↦ P.lagrangian y μ lam) x
+
 theorem lagrangianHessianMatrix_def (P : NonlinearProgram (EuclideanSpace ℝ ι) ιEq ιIneq)
     (x : EuclideanSpace ℝ ι) (μ : ιEq → ℝ) (lam : ιIneq → ℝ) :
     P.lagrangianHessianMatrix x μ lam = hessianMatrix (fun y ↦ P.lagrangian y μ lam) x := rfl
@@ -907,17 +930,23 @@ end NonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl
+
 private lemma fderiv_proj2 (i : Fin 2) (x : R2) : fderiv ℝ (fun y : R2 ↦ y i) x = proj2 i :=
   (proj2 i).hasFDerivAt.fderiv
+
 private lemma hasFDerivAt_coord_sq (i : Fin 2) (x : R2) :
     HasFDerivAt (fun y : R2 ↦ (y i) ^ 2) ((2 * x i) • proj2 i) x := by
   simpa [pow_one, mul_comm] using (proj2 i).hasFDerivAt.pow 2
+
 private lemma dist_toLp_half_lt {r : ℝ} (hr : 0 < r) :
     dist (WithLp.toLp 2 ![r / 2, 0] : R2) 0 < r := by
   rw [dist_zero_right, EuclideanSpace.norm_eq]
   simp [Fin.sum_univ_two, Real.sqrt_sq (half_pos hr).le, half_lt_self hr]
+
 private lemma single_coord_hasLICQ (i : Fin 2) (f : R2 → ℝ) (x : R2) :
     (NonlinearProgram.mk f (isEmptyElim : Empty → R2 → ℝ)
       (fun _ : Fin 1 ↦ fun y : R2 ↦ y i)).HasLICQ x := by

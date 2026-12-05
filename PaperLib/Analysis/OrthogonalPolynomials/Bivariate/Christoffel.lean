@@ -75,15 +75,19 @@ section ChristoffelLinear
 def christoffelShortM (G GStar : ∀ n : ℕ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (a b : ℝ) (n : ℕ) : Matrix (Fin (n + 2)) (Fin (n + 1)) ℝ :=
   G (n + 1) * (a • (bivariateShiftMat₁ ℝ n)ᵀ + b • (bivariateShiftMat₂ ℝ n)ᵀ) * (GStar n)⁻¹
+
 theorem christoffelShortM_def (G GStar : ∀ n : ℕ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (a b : ℝ) (n : ℕ) : christoffelShortM G GStar a b n =
       G (n + 1) * (a • (bivariateShiftMat₁ ℝ n)ᵀ + b • (bivariateShiftMat₂ ℝ n)ᵀ) *
         (GStar n)⁻¹ := rfl
+
 /-- The `(n + 1) × (n + 1)` inverse Christoffel connection matrix `N_n = G^*_n G_n⁻¹`. -/
 def christoffelShortN (G GStar : ∀ n : ℕ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (n : ℕ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := GStar n * (G n)⁻¹
+
 theorem christoffelShortN_def (G GStar : ∀ n : ℕ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (n : ℕ) :
     christoffelShortN G GStar n = GStar n * (G n)⁻¹ := rfl
+
 private lemma mul_linear_mem_restrictTotalDegree (a b : ℝ) {d : ℕ} {p : MvPolynomial (Fin 2) ℝ}
     (hp : p ∈ restrictTotalDegree (Fin 2) ℝ d) :
     (C a * X 0 + C b * X 1) * p ∈ restrictTotalDegree (Fin 2) ℝ (d + 1) := by
@@ -92,6 +96,7 @@ private lemma mul_linear_mem_restrictTotalDegree (a b : ℝ) {d : ℕ} {p : MvPo
       ((totalDegree_mul _ _).trans (by simp [totalDegree_X])))
   have h2 := mem_restrictTotalDegree_chr.1 hp
   exact mem_restrictTotalDegree_chr.2 ((totalDegree_mul _ _).trans (by omega))
+
 private lemma shiftComb_mulVec_bivariateXVec (a b : ℝ) (n : ℕ) :
     (((a • bivariateShiftMat₁ ℝ n + b • bivariateShiftMat₂ ℝ n).map C) *ᵥ
         bivariateXVec ℝ (n + 1)) =
@@ -106,6 +111,7 @@ private lemma shiftComb_mulVec_bivariateXVec (a b : ℝ) (n : ℕ) :
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply,
       smul_eq_mul, map_add, map_mul, add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
   rw [hsplit, h1, h2]; ring
+
 private lemma linear_mul_sub_shiftComb_mem {P₁ P₂ : ∀ m : ℕ, Fin (m + 1) → MvPolynomial (Fin 2) ℝ}
     (hP₁ : IsBivariateMonicPS P₁) (hP₂ : IsBivariateMonicPS P₂) (a b : ℝ) (n : ℕ)
     (i : Fin (n + 1)) :
@@ -128,12 +134,14 @@ private lemma linear_mul_sub_shiftComb_mem {P₁ P₂ : ∀ m : ℕ, Fin (m + 1)
       exact Submodule.zero_mem _
     | succ m => exact mul_linear_mem_restrictTotalDegree a b (hP₁.sub_mem_restrictTotalDegree m i)
   · rw [← smul_eq_C_mul]; exact Submodule.smul_mem _ (S i j) (hP₂.sub_mem_restrictTotalDegree n j)
+
 private lemma bivariateInner_christoffel_eq (Ω : Set (ℝ × ℝ)) (W : ℝ × ℝ → ℝ) (a b : ℝ)
     (p q : MvPolynomial (Fin 2) ℝ) :
     bivariateInner Ω (fun z ↦ (a * z.1 + b * z.2) * W z) p q =
       bivariateInner Ω W p ((C a * X 0 + C b * X 1) * q) := by
   rw [bivariateInner_def, bivariateInner_def]; congr 1; ext z
   simp only [eval2Prod_mul, eval2Prod_add, eval2Prod_C, eval2Prod_X_zero, eval2Prod_X_one]; ring
+
 private lemma rank_shiftComb (a b : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) (n : ℕ) :
     (a • bivariateShiftMat₁ ℝ n + b • bivariateShiftMat₂ ℝ n).rank = n + 1 := by
   set S := a • bivariateShiftMat₁ ℝ n + b • bivariateShiftMat₂ ℝ n
@@ -240,6 +248,7 @@ theorem christoffel_linear_rel (hP : IsBivariateMonicOPS Ω W P G)
     rw [Matrix.mulVec, dotProduct]
     exact Finset.sum_congr rfl fun k _ ↦ by rw [hcoef k, Matrix.map_apply]
   rw [hsum_eq] at hproj; simpa [Pi.add_apply, sub_eq_iff_eq_add'] using hproj
+
 /-- Inverse short Christoffel relation
 `(a X₀ + b X₁) P^*_n = (a L_{n,1} + b L_{n,2}) P_{n+1} + N_n P_n` between the MOPS `P` for `W`
 and the MOPS `PStar` for `(a x + b y) W`. -/
@@ -308,6 +317,7 @@ theorem christoffel_linear_mul_rel (hP : IsBivariateMonicOPS Ω W P G)
     rw [Matrix.mulVec, dotProduct]
     exact Finset.sum_congr rfl fun k _ ↦ by rw [hcoef k, Matrix.map_apply]
   rw [hsum_eq] at hproj; simpa [R, Pi.add_apply, sub_eq_iff_eq_add'] using hproj
+
 private lemma mulVec_map_C_unique {r m : ℕ} {V : Fin (m + 1) → MvPolynomial (Fin 2) ℝ}
     (hV : LinearIndependent ℝ V) {A B : Matrix (Fin r) (Fin (m + 1)) ℝ}
     (hAB : ∀ i, ((A.map C) *ᵥ V) i = ((B.map C) *ᵥ V) i) : A = B := by
@@ -317,6 +327,7 @@ private lemma mulVec_map_C_unique {r m : ℕ} {V : Fin (m + 1) → MvPolynomial 
     rw [← sub_eq_zero, ← Finset.sum_sub_distrib] at hi; simpa [smul_eq_C_mul, sub_mul] using hi
   exact sub_eq_zero.mp
     (linearIndependent_iff'.mp hV Finset.univ (fun k ↦ A i k - B i k) hlin j (Finset.mem_univ j))
+
 /-- Uniqueness of the direct Christoffel connection matrix `christoffelShortM G GStar a b n`. -/
 theorem christoffel_linear_rel_unique (hP : IsBivariateMonicOPS Ω W P G)
     (hPStar : IsBivariateMonicOPS Ω (fun z ↦ (a * z.1 + b * z.2) * W z) PStar GStar) (n : ℕ)
@@ -325,6 +336,7 @@ theorem christoffel_linear_rel_unique (hP : IsBivariateMonicOPS Ω W P G)
     M = christoffelShortM G GStar a b n :=
   mulVec_map_C_unique (hPStar.monicPS.linearIndependent_level n) fun i ↦ add_left_cancel (by
     simpa only [Pi.add_apply] using congrFun (hM.symm.trans (christoffel_linear_rel hP hPStar n)) i)
+
 /-- Uniqueness of the inverse Christoffel connection matrix `christoffelShortN G GStar n`. -/
 theorem christoffel_linear_mul_rel_unique (hP : IsBivariateMonicOPS Ω W P G)
     (hPStar : IsBivariateMonicOPS Ω (fun z ↦ (a * z.1 + b * z.2) * W z) PStar GStar) (n : ℕ)
@@ -336,6 +348,7 @@ theorem christoffel_linear_mul_rel_unique (hP : IsBivariateMonicOPS Ω W P G)
   mulVec_map_C_unique (hP.monicPS.linearIndependent_level n) fun i ↦ add_left_cancel (by
     simpa only [Pi.add_apply] using
       congrFun (hN.symm.trans (christoffel_linear_mul_rel hP hPStar n)) i)
+
 /-- The inverse Christoffel connection matrix `christoffelShortN G GStar n` is invertible. -/
 theorem isUnit_christoffelShortN (hP : IsBivariateMonicOPS Ω W P G)
     (hPStar : IsBivariateMonicOPS Ω (fun z ↦ (a * z.1 + b * z.2) * W z) PStar GStar) (n : ℕ) :
@@ -344,6 +357,7 @@ theorem isUnit_christoffelShortN (hP : IsBivariateMonicOPS Ω W P G)
   exact (hPStar.isUnit_gram n).mul ((Matrix.isUnit_iff_isUnit_det _).mpr
     ((Matrix.isUnit_nonsing_inv_det_iff (A := G n)).mpr
       ((Matrix.isUnit_iff_isUnit_det _).mp (hP.isUnit_gram n))))
+
 /-- For any nontrivial linear factor (`a ≠ 0 ∨ b ≠ 0`), the `(n + 2) × (n + 1)` Christoffel
 connection matrix `christoffelShortM G GStar a b n` has full column rank `n + 1`. -/
 theorem rank_christoffelShortM (hP : IsBivariateMonicOPS Ω W P G)
@@ -369,43 +383,59 @@ end ChristoffelLinear
 section PlanarSymmetry
 /-- A subset `Ω ⊆ ℝ × ℝ` is `x`-symmetric if `(x, y) ∈ Ω` implies `(-x, y) ∈ Ω`. -/
 def IsXSymmetricDomain (Ω : Set (ℝ × ℝ)) : Prop := ∀ x y : ℝ, (x, y) ∈ Ω → (-x, y) ∈ Ω
+
 theorem isXSymmetricDomain_def (Ω : Set (ℝ × ℝ)) :
     IsXSymmetricDomain Ω = ∀ x y : ℝ, (x, y) ∈ Ω → (-x, y) ∈ Ω := rfl
+
 @[simp, grind =] theorem isXSymmetricDomain_iff {Ω : Set (ℝ × ℝ)} :
     IsXSymmetricDomain Ω ↔ ∀ x y : ℝ, (x, y) ∈ Ω → (-x, y) ∈ Ω := Iff.rfl
+
 /-- A subset `Ω ⊆ ℝ × ℝ` is `y`-symmetric if `(x, y) ∈ Ω` implies `(x, -y) ∈ Ω`. -/
 def IsYSymmetricDomain (Ω : Set (ℝ × ℝ)) : Prop := ∀ x y : ℝ, (x, y) ∈ Ω → (x, -y) ∈ Ω
+
 theorem isYSymmetricDomain_def (Ω : Set (ℝ × ℝ)) :
     IsYSymmetricDomain Ω = ∀ x y : ℝ, (x, y) ∈ Ω → (x, -y) ∈ Ω := rfl
+
 @[simp, grind =] theorem isYSymmetricDomain_iff {Ω : Set (ℝ × ℝ)} :
     IsYSymmetricDomain Ω ↔ ∀ x y : ℝ, (x, y) ∈ Ω → (x, -y) ∈ Ω := Iff.rfl
+
 /-- A subset `Ω ⊆ ℝ × ℝ` is `xy`-symmetric if it is both `x`-symmetric and `y`-symmetric. -/
 def IsXYSymmetricDomain (Ω : Set (ℝ × ℝ)) : Prop := IsXSymmetricDomain Ω ∧ IsYSymmetricDomain Ω
+
 theorem isXYSymmetricDomain_def (Ω : Set (ℝ × ℝ)) :
     IsXYSymmetricDomain Ω = (IsXSymmetricDomain Ω ∧ IsYSymmetricDomain Ω) := rfl
+
 @[simp, grind =] theorem isXYSymmetricDomain_iff {Ω : Set (ℝ × ℝ)} :
     IsXYSymmetricDomain Ω ↔ IsXSymmetricDomain Ω ∧ IsYSymmetricDomain Ω := Iff.rfl
+
 /-- A subset `Ω ⊆ ℝ × ℝ` is centrally symmetric if `(x, y) ∈ Ω` implies `(-x, -y) ∈ Ω`. -/
 def IsCentrallySymmetricDomain (Ω : Set (ℝ × ℝ)) : Prop := ∀ x y : ℝ, (x, y) ∈ Ω → (-x, -y) ∈ Ω
+
 theorem isCentrallySymmetricDomain_def (Ω : Set (ℝ × ℝ)) :
     IsCentrallySymmetricDomain Ω = ∀ x y : ℝ, (x, y) ∈ Ω → (-x, -y) ∈ Ω := rfl
+
 @[simp, grind =] theorem isCentrallySymmetricDomain_iff {Ω : Set (ℝ × ℝ)} :
     IsCentrallySymmetricDomain Ω ↔ ∀ x y : ℝ, (x, y) ∈ Ω → (-x, -y) ∈ Ω := Iff.rfl
+
 /-- Every `xy`-symmetric planar domain is centrally symmetric. -/
 theorem isCentrallySymmetricDomain_of_isXYSymmetricDomain {Ω : Set (ℝ × ℝ)}
     (hΩ : IsXYSymmetricDomain Ω) : IsCentrallySymmetricDomain Ω :=
   fun x y hxy ↦ hΩ.2 (-x) y (hΩ.1 x y hxy)
+
 private def signReflectEquiv (sx sy : Bool) : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) :=
   MeasurableEquiv.prodCongr (if sx then MeasurableEquiv.neg ℝ else MeasurableEquiv.refl ℝ)
     (if sy then MeasurableEquiv.neg ℝ else MeasurableEquiv.refl ℝ)
+
 private lemma signReflectEquiv_apply (sx sy : Bool) (p : ℝ × ℝ) :
     signReflectEquiv sx sy p = (if sx then -p.1 else p.1, if sy then -p.2 else p.2) := by
   cases sx <;> cases sy <;> rfl
+
 private lemma measurePreserving_signReflectEquiv (sx sy : Bool) :
     MeasurePreserving (signReflectEquiv sx sy) (volume : Measure (ℝ × ℝ)) volume := by
   rw [Measure.volume_eq_prod]; refine MeasurePreserving.prod ?_ ?_
   · cases sx <;> [exact MeasurePreserving.id volume; exact Measure.measurePreserving_neg volume]
   · cases sy <;> [exact MeasurePreserving.id volume; exact Measure.measurePreserving_neg volume]
+
 private lemma preimage_signReflect_eq (sx sy : Bool) (s : Set (ℝ × ℝ)) :
     signReflectEquiv sx sy ⁻¹' s = signReflectEquiv sx sy '' s := by
   ext p; refine ⟨fun hp ↦ ⟨signReflectEquiv sx sy p, hp, ?_⟩, ?_⟩
@@ -414,18 +444,22 @@ private lemma preimage_signReflect_eq (sx sy : Bool) (s : Set (ℝ × ℝ)) :
     have hinv : signReflectEquiv sx sy (signReflectEquiv sx sy q) = q := by
       cases sx <;> cases sy <;> simp [signReflectEquiv_apply]
     simpa [hinv] using hq
+
 private lemma preimage_neg_fst_of_isXSymmetricDomain {Ω : Set (ℝ × ℝ)}
     (hΩ : IsXSymmetricDomain Ω) : signReflectEquiv true false ⁻¹' Ω = Ω := by
   ext ⟨x, y⟩; simp only [Set.mem_preimage, signReflectEquiv_apply, ↓reduceIte]
   exact ⟨fun h ↦ by simpa using hΩ (-x) y h, fun h ↦ hΩ x y h⟩
+
 private lemma preimage_neg_snd_of_isYSymmetricDomain {Ω : Set (ℝ × ℝ)}
     (hΩ : IsYSymmetricDomain Ω) : signReflectEquiv false true ⁻¹' Ω = Ω := by
   ext ⟨x, y⟩; simp only [Set.mem_preimage, signReflectEquiv_apply, Bool.false_eq_true, ↓reduceIte]
   exact ⟨fun h ↦ by simpa using hΩ x (-y) h, fun h ↦ hΩ x y h⟩
+
 private lemma preimage_neg_neg_of_isCentrallySymmetricDomain {Ω : Set (ℝ × ℝ)}
     (hΩ : IsCentrallySymmetricDomain Ω) : signReflectEquiv true true ⁻¹' Ω = Ω := by
   ext ⟨x, y⟩; simp only [Set.mem_preimage, signReflectEquiv_apply, ↓reduceIte]
   exact ⟨fun h ↦ by simpa using hΩ (-x) (-y) h, fun h ↦ hΩ x y h⟩
+
 private lemma integral_eq_zero_of_signReflect (sx sy : Bool) {Ω : Set (ℝ × ℝ)}
     (hΩ_meas : MeasurableSet Ω) (hpre : signReflectEquiv sx sy ⁻¹' Ω = Ω) {f : ℝ × ℝ → ℝ}
     (hodd : ∀ p ∈ Ω, f (signReflectEquiv sx sy p) = -f p) : ∫ p in Ω, f p = 0 := by
@@ -436,18 +470,21 @@ private lemma integral_eq_zero_of_signReflect (sx sy : Bool) {Ω : Set (ℝ × �
   have hneg : ∫ p in Ω, f (e p) = -∫ p in Ω, f p := by
     rw [← integral_neg]; exact setIntegral_congr_fun hΩ_meas hodd
   linarith
+
 /-- On an `x`-symmetric measurable domain `Ω`, the integral of any `x`-odd function vanishes. -/
 theorem integral_eq_zero_of_neg_fst {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
     (hΩ : IsXSymmetricDomain Ω) {f : ℝ × ℝ → ℝ}
     (hodd : ∀ x y : ℝ, (x, y) ∈ Ω → f (-x, y) = -f (x, y)) : ∫ p in Ω, f p = 0 :=
   integral_eq_zero_of_signReflect true false hΩ_meas (preimage_neg_fst_of_isXSymmetricDomain hΩ)
     fun ⟨x, y⟩ hxy ↦ hodd x y hxy
+
 /-- On a `y`-symmetric measurable domain `Ω`, the integral of any `y`-odd function vanishes. -/
 theorem integral_eq_zero_of_neg_snd {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
     (hΩ : IsYSymmetricDomain Ω) {f : ℝ × ℝ → ℝ}
     (hodd : ∀ x y : ℝ, (x, y) ∈ Ω → f (x, -y) = -f (x, y)) : ∫ p in Ω, f p = 0 :=
   integral_eq_zero_of_signReflect false true hΩ_meas (preimage_neg_snd_of_isYSymmetricDomain hΩ)
     fun ⟨x, y⟩ hxy ↦ hodd x y hxy
+
 /-- On a centrally symmetric measurable domain `Ω`, the integral of any centrally odd function
 vanishes. -/
 theorem integral_eq_zero_of_neg_neg {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -455,32 +492,40 @@ theorem integral_eq_zero_of_neg_neg {Ω : Set (ℝ × ℝ)} (hΩ_meas : Measurab
     (hodd : ∀ x y : ℝ, (x, y) ∈ Ω → f (-x, -y) = -f (x, y)) : ∫ p in Ω, f p = 0 :=
   integral_eq_zero_of_signReflect true true hΩ_meas
     (preimage_neg_neg_of_isCentrallySymmetricDomain hΩ) fun ⟨x, y⟩ hxy ↦ hodd x y hxy
+
 private def openFirstQuadrant : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2}
+
 private lemma measurableSet_openFirstQuadrant : MeasurableSet openFirstQuadrant :=
   (measurableSet_lt measurable_const measurable_fst).inter
     (measurableSet_lt measurable_const measurable_snd)
+
 private lemma volume_coordAxes_eq_zero : volume {p : ℝ × ℝ | p.1 = 0 ∨ p.2 = 0} = 0 := by
   have hsub : {p : ℝ × ℝ | p.1 = 0 ∨ p.2 = 0} ⊆
       ({(0 : ℝ)} ×ˢ (Set.univ : Set ℝ)) ∪ ((Set.univ : Set ℝ) ×ˢ {(0 : ℝ)}) := by
     rintro ⟨x, y⟩ (rfl | rfl) <;> [exact Or.inl ⟨rfl, trivial⟩; exact Or.inr ⟨trivial, rfl⟩]
   refine measure_mono_null hsub (measure_union_null ?_ ?_) <;>
     · rw [Measure.volume_eq_prod, Measure.prod_prod]; simp
+
 private def openSignQuadrant (sx sy : Bool) : Set (ℝ × ℝ) :=
   signReflectEquiv sx sy '' openFirstQuadrant
+
 private lemma measurableSet_openSignQuadrant (sx sy : Bool) :
     MeasurableSet (openSignQuadrant sx sy) := by
   rw [openSignQuadrant, ← preimage_signReflect_eq]
   exact (signReflectEquiv sx sy).measurable measurableSet_openFirstQuadrant
+
 private lemma mem_openSignQuadrant (sx sy : Bool) (p : ℝ × ℝ) :
     p ∈ openSignQuadrant sx sy ↔
       0 < (if sx then -p.1 else p.1) ∧ 0 < (if sy then -p.2 else p.2) := by
   rw [openSignQuadrant, ← preimage_signReflect_eq]; simp [openFirstQuadrant, signReflectEquiv_apply]
+
 private lemma disjoint_openSignQuadrant {s₁ s₂ : Bool × Bool} (hne : s₁ ≠ s₂) :
     Disjoint (openSignQuadrant s₁.1 s₁.2) (openSignQuadrant s₂.1 s₂.2) := by
   rw [Set.disjoint_left]; intro ⟨x, y⟩ h1 h2; rw [mem_openSignQuadrant] at h1 h2
   rcases s₁ with ⟨a₁, b₁⟩; rcases s₂ with ⟨a₂, b₂⟩
   cases a₁ <;> cases b₁ <;> cases a₂ <;> cases b₂ <;>
     simp_all only [ne_eq, not_true_eq_false, ↓reduceIte, Bool.false_eq_true] <;> linarith
+
 private lemma compl_union_openSignQuadrants_subset_axes :
     (⋃ s : Bool × Bool, openSignQuadrant s.1 s.2)ᶜ ⊆ {p : ℝ × ℝ | p.1 = 0 ∨ p.2 = 0} := by
   intro ⟨x, y⟩ hnot
@@ -495,6 +540,7 @@ private lemma compl_union_openSignQuadrants_subset_axes :
     · exact absurd ⟨by simpa using hxpos, by simpa using hyneg⟩ (hnot (false, true))
     · exact Or.inr rfl
     · exact absurd ⟨by simpa using hxpos, by simpa using hypos⟩ (hnot (false, false))
+
 private lemma ae_eq_biUnion_openSignQuadrants (Ω : Set (ℝ × ℝ)) :
     (⋃ s ∈ (Finset.univ : Finset (Bool × Bool)), Ω ∩ openSignQuadrant s.1 s.2 : Set (ℝ × ℝ))
       =ᵐ[volume] Ω := by
@@ -505,6 +551,7 @@ private lemma ae_eq_biUnion_openSignQuadrants (Ω : Set (ℝ × ℝ)) :
       measure_mono_null (fun p ⟨hpΩ, hpnot⟩ ↦
         compl_union_openSignQuadrants_subset_axes fun hmem ↦ hpnot ⟨hpΩ, hmem⟩)
         volume_coordAxes_eq_zero⟩
+
 private lemma image_signReflect_inter_openFirstQuadrant {Ω : Set (ℝ × ℝ)}
     (hΩ : IsXYSymmetricDomain Ω) (sx sy : Bool) :
     signReflectEquiv sx sy '' (Ω ∩ openFirstQuadrant) = Ω ∩ openSignQuadrant sx sy := by
@@ -517,6 +564,7 @@ private lemma image_signReflect_inter_openFirstQuadrant {Ω : Set (ℝ × ℝ)}
         (isCentrallySymmetricDomain_of_isXYSymmetricDomain hΩ)
   rw [← preimage_signReflect_eq, Set.preimage_inter, hpre, openSignQuadrant,
     ← preimage_signReflect_eq]
+
 /-- Four-quadrant integrability folding on an `xy`-symmetric domain `Ω`: `f` is integrable on `Ω`
 iff all four sign reflections `(x, y) ↦ f(±x, ±y)` are integrable on the open first quadrant
 `Ω ∩ {p | 0 < p.1 ∧ 0 < p.2}`. -/
@@ -540,6 +588,7 @@ theorem integrableOn_iff_openQuadrants_of_isXYSymmetricDomain {Ω : Set (ℝ × 
       (measurePreserving_signReflectEquiv s.1 s.2).integrableOn_image
         (signReflectEquiv s.1 s.2).measurableEmbedding, hcomp_eq s]
     exact h s
+
 /-- Four-quadrant Bochner integral folding on an `xy`-symmetric measurable domain `Ω`. -/
 theorem integral_eq_sum_openQuadrants_of_isXYSymmetricDomain {Ω : Set (ℝ × ℝ)}
     (hΩ_meas : MeasurableSet Ω) (hΩ : IsXYSymmetricDomain Ω) {f : ℝ × ℝ → ℝ}
@@ -559,6 +608,7 @@ theorem integral_eq_sum_openQuadrants_of_isXYSymmetricDomain {Ω : Set (ℝ × �
       (signReflectEquiv s.1 s.2).measurableEmbedding]
   exact setIntegral_congr_fun (hΩ_meas.inter measurableSet_openFirstQuadrant) fun p _ ↦ by
     rw [signReflectEquiv_apply]
+
 /-- Four-quadrant Bochner integral folding for an `xy`-even integrand on an `xy`-symmetric
 measurable domain `Ω`. -/
 theorem integral_eq_four_mul_openQuadrant_of_xySymmetric {Ω : Set (ℝ × ℝ)}
@@ -596,19 +646,28 @@ end PlanarSymmetry
 section QuadraticCoV
 /-- Planar quadratic coordinate map `(x, y) ↦ (x^2, y^2)`. -/
 def quadMap (p : ℝ × ℝ) : ℝ × ℝ := (p.1 ^ 2, p.2 ^ 2)
+
 theorem quadMap_def (p : ℝ × ℝ) : quadMap p = (p.1 ^ 2, p.2 ^ 2) := rfl
+
 @[simp, grind =] theorem quadMap_apply (p : ℝ × ℝ) : quadMap p = (p.1 ^ 2, p.2 ^ 2) := rfl
+
 /-- Planar square-root map `(u, v) ↦ (√u, √v)` on `ℝ × ℝ`. -/
 def quadSqrtMap (q : ℝ × ℝ) : ℝ × ℝ := (√q.1, √q.2)
+
 theorem quadSqrtMap_def (q : ℝ × ℝ) : quadSqrtMap q = (√q.1, √q.2) := rfl
+
 @[simp, grind =] theorem quadSqrtMap_apply (q : ℝ × ℝ) : quadSqrtMap q = (√q.1, √q.2) := rfl
+
 /-- Nonnegative-quadrant image domain `{q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ (√q.1, √q.2) ∈ Ω}`. -/
 def quadImageDomain (Ω : Set (ℝ × ℝ)) : Set (ℝ × ℝ) :=
   {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ (√q.1, √q.2) ∈ Ω}
+
 theorem quadImageDomain_def (Ω : Set (ℝ × ℝ)) :
     quadImageDomain Ω = {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ (√q.1, √q.2) ∈ Ω} := rfl
+
 @[simp, grind =] theorem mem_quadImageDomain {Ω : Set (ℝ × ℝ)} {q : ℝ × ℝ} :
     q ∈ quadImageDomain Ω ↔ 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ (√q.1, √q.2) ∈ Ω := Iff.rfl
+
 /-- If `Ω` is measurable, then `quadImageDomain Ω` is measurable. -/
 theorem measurableSet_quadImageDomain {Ω : Set (ℝ × ℝ)} (hΩ : MeasurableSet Ω) :
     MeasurableSet (quadImageDomain Ω) :=
@@ -616,48 +675,60 @@ theorem measurableSet_quadImageDomain {Ω : Set (ℝ × ℝ)} (hΩ : MeasurableS
     ((measurableSet_le measurable_const measurable_snd).inter
       (((Real.continuous_sqrt.comp continuous_fst).prodMk
         (Real.continuous_sqrt.comp continuous_snd)).measurable hΩ))
+
 /-- Planar symmetric preimage domain `{p | (p.1 ^ 2, p.2 ^ 2) ∈ ΩStar}`. -/
 def quadPreimageDomain (ΩStar : Set (ℝ × ℝ)) : Set (ℝ × ℝ) := {p | (p.1 ^ 2, p.2 ^ 2) ∈ ΩStar}
+
 theorem quadPreimageDomain_def (ΩStar : Set (ℝ × ℝ)) :
     quadPreimageDomain ΩStar = {p | (p.1 ^ 2, p.2 ^ 2) ∈ ΩStar} := rfl
+
 @[simp, grind =] theorem mem_quadPreimageDomain {ΩStar : Set (ℝ × ℝ)} {p : ℝ × ℝ} :
     p ∈ quadPreimageDomain ΩStar ↔ (p.1 ^ 2, p.2 ^ 2) ∈ ΩStar := Iff.rfl
+
 /-- If `ΩStar` is measurable, then `quadPreimageDomain ΩStar` is measurable. -/
 theorem measurableSet_quadPreimageDomain {ΩStar : Set (ℝ × ℝ)} (hΩStar : MeasurableSet ΩStar) :
     MeasurableSet (quadPreimageDomain ΩStar) :=
   (((continuous_pow 2).comp continuous_fst).prodMk
     ((continuous_pow 2).comp continuous_snd)).measurable hΩStar
+
 /-- Every `quadPreimageDomain ΩStar` is `xy`-symmetric. -/
 theorem isXYSymmetricDomain_quadPreimageDomain (ΩStar : Set (ℝ × ℝ)) :
     IsXYSymmetricDomain (quadPreimageDomain ΩStar) :=
   ⟨fun _ _ hxy ↦ by simpa using hxy, fun _ _ hxy ↦ by simpa using hxy⟩
+
 private def fderivQuadMap (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
   (ContinuousLinearMap.toSpanSingleton ℝ (2 * p.1)).prodMap
     (ContinuousLinearMap.toSpanSingleton ℝ (2 * p.2))
+
 private lemma hasFDerivAt_quadMap (p : ℝ × ℝ) : HasFDerivAt quadMap (fderivQuadMap p) p := by
   have h1 : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * p.1) p.1 := by simpa using hasDerivAt_pow 2 p.1
   have h2 : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * p.2) p.2 := by simpa using hasDerivAt_pow 2 p.2
   change HasFDerivAt (Prod.map (fun t : ℝ ↦ t ^ 2) (fun t : ℝ ↦ t ^ 2)) (fderivQuadMap p) p
   exact HasFDerivAt.prodMap (p := p) h1.hasFDerivAt h2.hasFDerivAt
+
 private lemma det_fderivQuadMap (p : ℝ × ℝ) : (fderivQuadMap p).det = 4 * p.1 * p.2 := by
   change ((ContinuousLinearMap.toSpanSingleton ℝ (2 * p.1)).toLinearMap.prodMap
     (ContinuousLinearMap.toSpanSingleton ℝ (2 * p.2)).toLinearMap).det = 4 * p.1 * p.2
   rw [LinearMap.det_prodMap, LinearMap.det_ring, LinearMap.det_ring]
   simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.toSpanSingleton_apply, one_smul]
   ring
+
 private lemma injOn_quadMap_openFirstQuadrant : Set.InjOn quadMap openFirstQuadrant := by
   rintro ⟨x₁, y₁⟩ ⟨hx₁, hy₁⟩ ⟨x₂, y₂⟩ ⟨hx₂, hy₂⟩ h
   simp only [quadMap_apply, Prod.mk.injEq] at h
   exact Prod.ext (by simpa [Real.sqrt_sq hx₁.le, Real.sqrt_sq hx₂.le] using congrArg Real.sqrt h.1)
     (by simpa [Real.sqrt_sq hy₁.le, Real.sqrt_sq hy₂.le] using congrArg Real.sqrt h.2)
+
 private def fderivQuadSqrtMap (q : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
   (ContinuousLinearMap.toSpanSingleton ℝ (1 / (2 * √q.1))).prodMap
     (ContinuousLinearMap.toSpanSingleton ℝ (1 / (2 * √q.2)))
+
 private lemma hasFDerivAt_quadSqrtMap {q : ℝ × ℝ} (hq : q ∈ openFirstQuadrant) :
     HasFDerivAt quadSqrtMap (fderivQuadSqrtMap q) q := by
   change HasFDerivAt (Prod.map Real.sqrt Real.sqrt) (fderivQuadSqrtMap q) q
   exact HasFDerivAt.prodMap (p := q) (Real.hasDerivAt_sqrt hq.1.ne').hasFDerivAt
     (Real.hasDerivAt_sqrt hq.2.ne').hasFDerivAt
+
 private lemma det_fderivQuadSqrtMap_of_openFirstQuadrant {q : ℝ × ℝ}
     (hq : q ∈ openFirstQuadrant) :
     (fderivQuadSqrtMap q).det = (1 / 4 : ℝ) * (1 / √(q.1 * q.2)) := by
@@ -667,6 +738,7 @@ private lemma det_fderivQuadSqrtMap_of_openFirstQuadrant {q : ℝ × ℝ}
   rw [LinearMap.det_prodMap, LinearMap.det_ring, LinearMap.det_ring]
   simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.toSpanSingleton_apply, one_smul]
   rw [Real.sqrt_mul hq.1.le]; ring
+
 private lemma injOn_quadSqrtMap_openFirstQuadrant : Set.InjOn quadSqrtMap openFirstQuadrant := by
   rintro ⟨u₁, v₁⟩ ⟨hu₁, hv₁⟩ ⟨u₂, v₂⟩ ⟨hu₂, hv₂⟩ h
   simp only [quadSqrtMap_apply, Prod.mk.injEq] at h
@@ -675,6 +747,7 @@ private lemma injOn_quadSqrtMap_openFirstQuadrant : Set.InjOn quadSqrtMap openFi
   rw [Real.sq_sqrt hu₁.le, Real.sq_sqrt hu₂.le] at hu
   rw [Real.sq_sqrt hv₁.le, Real.sq_sqrt hv₂.le] at hv
   exact Prod.ext hu hv
+
 private lemma image_quadSqrtMap_inter_openFirstQuadrant (Ω : Set (ℝ × ℝ)) :
     quadSqrtMap '' (quadImageDomain Ω ∩ openFirstQuadrant) = Ω ∩ openFirstQuadrant := by
   ext ⟨x, y⟩; refine ⟨?_, fun ⟨hxyΩ, hx, hy⟩ ↦ ⟨(x ^ 2, y ^ 2),
@@ -684,6 +757,7 @@ private lemma image_quadSqrtMap_inter_openFirstQuadrant (Ω : Set (ℝ × ℝ)) 
   rintro ⟨⟨u, v⟩, ⟨⟨_, _, huvΩ⟩, hu, hv⟩, hxy⟩
   simp only [quadSqrtMap_apply, Prod.mk.injEq] at hxy; rcases hxy with ⟨rfl, rfl⟩
   exact ⟨huvΩ, Real.sqrt_pos.2 hu, Real.sqrt_pos.2 hv⟩
+
 private lemma ae_eq_nonneg_inter_openFirstQuadrant {S : Set (ℝ × ℝ)}
     (hS : S ⊆ {q : ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2}) :
     (S ∩ openFirstQuadrant : Set (ℝ × ℝ)) =ᵐ[volume] S := by
@@ -696,6 +770,7 @@ private lemma ae_eq_nonneg_inter_openFirstQuadrant {S : Set (ℝ × ℝ)}
   · rcases eq_or_lt_of_le hv0 with rfl | hv_pos
     · exact Or.inr rfl
     · exact absurd ⟨huv, hu_pos, hv_pos⟩ hnot
+
 private lemma image_quadMap_preimage_inter_openFirstQuadrant (ΩStar : Set (ℝ × ℝ)) :
     quadMap '' (quadPreimageDomain ΩStar ∩ openFirstQuadrant) = ΩStar ∩ openFirstQuadrant := by
   ext ⟨u, v⟩; refine ⟨?_, fun ⟨huv, hu, hv⟩ ↦ ⟨(√u, √v),
@@ -705,8 +780,10 @@ private lemma image_quadMap_preimage_inter_openFirstQuadrant (ΩStar : Set (ℝ 
   rintro ⟨⟨x, y⟩, ⟨hxy, hx, hy⟩, huv⟩
   simp only [quadMap_apply, Prod.mk.injEq] at huv; rcases huv with ⟨rfl, rfl⟩
   exact ⟨hxy, sq_pos_of_pos hx, sq_pos_of_pos hy⟩
+
 private instance : Measure.IsAddHaarMeasure (volume : Measure (ℝ × ℝ)) :=
   Measure.prod.instIsAddHaarMeasure _ _
+
 private lemma quadSqrtMap_jacobian_eqOn (Ω : Set (ℝ × ℝ)) (W f : ℝ × ℝ → ℝ) :
     Set.EqOn
       (fun q ↦ |(fderivQuadSqrtMap q).det| • (f (quadMap (quadSqrtMap q)) * W (quadSqrtMap q)))
@@ -718,6 +795,7 @@ private lemma quadSqrtMap_jacobian_eqOn (Ω : Set (ℝ × ℝ)) (W f : ℝ × �
     simp [quadMap_apply, quadSqrtMap_apply, Real.sq_sqrt hu.le, Real.sq_sqrt hv.le]
   dsimp only; rw [det_fderivQuadSqrtMap_of_openFirstQuadrant ⟨hu, hv⟩, abs_of_nonneg hdet_nonneg,
     smul_eq_mul, hq_sq]; ring
+
 /-- First-quadrant quadratic change-of-variables integrability equivalence on a measurable domain
 `Ω`. -/
 theorem quadMap_integrableOn_openQuadrant_iff {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -734,6 +812,7 @@ theorem quadMap_integrableOn_openQuadrant_iff {Ω : Set (ℝ × ℝ)} (hΩ_meas 
     ← integrableOn_congr_set_ae (ae_eq_nonneg_inter_openFirstQuadrant
       (S := quadImageDomain Ω) fun _ hq ↦ ⟨hq.1, hq.2.1⟩)]
   exact integrableOn_congr_fun (quadSqrtMap_jacobian_eqOn Ω W f) hSStar_meas
+
 /-- First-quadrant quadratic change-of-variables Bochner integral identity on a measurable domain
 `Ω`. -/
 theorem integral_quadMap_openQuadrant_eq {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -750,6 +829,7 @@ theorem integral_quadMap_openQuadrant_eq {Ω : Set (ℝ × ℝ)} (hΩ_meas : Mea
     ← setIntegral_congr_set (ae_eq_nonneg_inter_openFirstQuadrant
       (S := quadImageDomain Ω) fun _ hq ↦ ⟨hq.1, hq.2.1⟩)]
   exact setIntegral_congr_fun hSStar_meas (quadSqrtMap_jacobian_eqOn Ω W f)
+
 private lemma integrableOn_fold_openFirstQuadrant {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
     (hΩ : IsXYSymmetricDomain Ω) {g : ℝ × ℝ → ℝ}
     (hg_symm : ∀ x y : ℝ, (x, y) ∈ Ω → g (-x, y) = g (x, y) ∧ g (x, -y) = g (x, y)) :
@@ -762,6 +842,7 @@ private lemma integrableOn_fold_openFirstQuadrant {Ω : Set (ℝ × ℝ)} (hΩ_m
   · exact (hg_symm x y hxy).2.symm
   · exact (hg_symm x y hxy).1.symm
   · exact ((hg_symm x y hxy).2.symm).trans (hg_symm x (-y) (hΩ.2 x y hxy)).1.symm
+
 /-- Quadratic change-of-variables integrability equivalence on a measurable `xy`-symmetric domain
 `Ω` for an `xy`-even weight `W`. -/
 theorem quadMap_integrableOn_iff_of_xySymmetric {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -774,6 +855,7 @@ theorem quadMap_integrableOn_iff_of_xySymmetric {Ω : Set (ℝ × ℝ)} (hΩ_mea
   refine (integrableOn_fold_openFirstQuadrant hΩ_meas hΩ fun x y hxy ↦ ?_).trans
     (quadMap_integrableOn_openQuadrant_iff hΩ_meas W f)
   obtain ⟨hWx, hWy⟩ := hW_symm x y hxy; exact ⟨by simp [hWx], by simp [hWy]⟩
+
 /-- Simplified quadratic change-of-variables integrability equivalence on a measurable
 `xy`-symmetric domain `Ω` for an `xy`-even weight `W`. -/
 theorem quadMap_integrableOn_iff_of_xySymmetric' {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -788,6 +870,7 @@ theorem quadMap_integrableOn_iff_of_xySymmetric' {Ω : Set (ℝ × ℝ)} (hΩ_me
     (measurableSet_quadImageDomain hΩ_meas),
     fun h ↦ IntegrableOn.congr_fun (h.const_mul (1 / 4 : ℝ)) (fun _ _ ↦ by ring)
       (measurableSet_quadImageDomain hΩ_meas)⟩
+
 /-- Quadratic change-of-variables Bochner integral identity on a measurable `xy`-symmetric domain
 `Ω` for an `xy`-even weight `W`, relating `∫_Ω f(x^2, y^2) W(x, y)` to
 `4 * ∫_{Ω^*} f(q) W^{(0,0)}(q)`. -/
@@ -801,6 +884,7 @@ theorem integral_quadMap_eq_of_xySymmetric {Ω : Set (ℝ × ℝ)} (hΩ_meas : M
   rw [integral_eq_four_mul_openQuadrant_of_xySymmetric hΩ_meas hΩ fun x y hxy ↦
     ⟨by simp [(hW_symm x y hxy).1], by simp [(hW_symm x y hxy).2]⟩,
     integral_quadMap_openQuadrant_eq hΩ_meas W f]
+
 /-- Simplified quadratic change-of-variables Bochner integral identity on a measurable
 `xy`-symmetric domain `Ω` for an `xy`-even weight `W`. -/
 theorem integral_quadMap_eq_of_xySymmetric' {Ω : Set (ℝ × ℝ)} (hΩ_meas : MeasurableSet Ω)
@@ -811,6 +895,7 @@ theorem integral_quadMap_eq_of_xySymmetric' {Ω : Set (ℝ × ℝ)} (hΩ_meas : 
       ∫ q in quadImageDomain Ω, f q * ((1 / √(q.1 * q.2)) * W (quadSqrtMap q)) := by
   rw [integral_quadMap_eq_of_xySymmetric hΩ_meas hΩ hW_symm f, ← integral_const_mul]
   exact setIntegral_congr_fun (measurableSet_quadImageDomain hΩ_meas) fun _ _ ↦ by ring
+
 private lemma quadMap_jacobian_eqOn (ΩStar : Set (ℝ × ℝ)) (WStar f : ℝ × ℝ → ℝ) :
     Set.EqOn (fun p ↦ f (quadMap p) * (4 * |p.1| * |p.2| * WStar (quadMap p)))
       (fun p ↦ |(fderivQuadMap p).det| • (f (quadMap p) * WStar (quadMap p)))
@@ -819,6 +904,7 @@ private lemma quadMap_jacobian_eqOn (ΩStar : Set (ℝ × ℝ)) (WStar f : ℝ �
   have hdet_pos : 0 < 4 * x * y := by positivity
   simp only [det_fderivQuadMap, abs_of_pos hx, abs_of_pos hy, abs_of_pos hdet_pos, smul_eq_mul]
   ring
+
 /-- Pullback quadratic change-of-variables integrability equivalence for a measurable domain
 `ΩStar ⊆ {q | 0 ≤ q.1 ∧ 0 ≤ q.2}` under `p ↦ (p.1^2, p.2^2)`. -/
 theorem quadPreimage_integrableOn_iff {ΩStar : Set (ℝ × ℝ)} (hΩStar_meas : MeasurableSet ΩStar)
@@ -839,6 +925,7 @@ theorem quadPreimage_integrableOn_iff {ΩStar : Set (ℝ × ℝ)} (hΩStar_meas 
       (injOn_quadMap_openFirstQuadrant.mono Set.inter_subset_right)]
   exact hfold_iff.trans (integrableOn_congr_fun (quadMap_jacobian_eqOn ΩStar WStar f)
     (hΩ_meas.inter measurableSet_openFirstQuadrant))
+
 /-- Pullback quadratic change-of-variables Bochner integral identity for a measurable domain
 `ΩStar ⊆ {q | 0 ≤ q.1 ∧ 0 ≤ q.2}` under `p ↦ (p.1^2, p.2^2)`. -/
 theorem integral_quadPreimage_eq {ΩStar : Set (ℝ × ℝ)} (hΩStar_meas : MeasurableSet ΩStar)
@@ -897,6 +984,7 @@ theorem isBivariateWeight_add_coord_Icc_unitSquare :
     rw [Measure.volume_eq_prod, measureReal_def, Measure.prod_prod, Real.volume_Icc,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal (by norm_num)]; norm_num
   exact hB_pos.trans_le (hle_on_B.trans hB_le_Ω)
+
 /-- Joint Christoffel witness on `[0, 1] × [0, 1]` for `W = 1` and `W^*(x, y) = (x + y) * 1`:
 both MOPS exist and satisfy the direct and inverse Christoffel short relations with full-rank
 `M_{n+1}` and invertible `N_n`. -/
@@ -915,6 +1003,7 @@ theorem exists_christoffel_linear_Icc_unitSquare :
     exists_isBivariateMonicOPS isBivariateWeight_add_coord_Icc_unitSquare
   exact ⟨P, PStar, G, GStar, hP, hPStar, christoffel_linear_rel hP hPStar,
     rank_christoffelShortM hP hPStar (Or.inl one_ne_zero), isUnit_christoffelShortN hP hPStar⟩
+
 /-- Concrete forward quadratic change-of-variables witness on the symmetric square
 `[-1, 1] × [-1, 1]`, mapping onto `quadImageDomain ([-1, 1] × [-1, 1]) = [0, 1] × [0, 1]`. -/
 theorem integral_quadMap_Icc_symmSquare (f : ℝ × ℝ → ℝ) :
@@ -935,6 +1024,7 @@ theorem integral_quadMap_Icc_symmSquare (f : ℝ × ℝ → ℝ) :
           ⟨by linarith [Real.sqrt_nonneg v], Real.sqrt_le_one.mpr hv1⟩⟩⟩⟩
   rw [integral_quadMap_eq_of_xySymmetric (measurableSet_Icc.prod measurableSet_Icc) hΩ_symm
     (fun _ _ _ ↦ ⟨rfl, rfl⟩) f, himg]
+
 /-- Concrete pullback quadratic change-of-variables witness between `[-1, 1] × [-1, 1]` and
 `[0, 1] × [0, 1]`. -/
 theorem integral_quadPreimage_Icc_unitSquare (WStar f : ℝ × ℝ → ℝ) :

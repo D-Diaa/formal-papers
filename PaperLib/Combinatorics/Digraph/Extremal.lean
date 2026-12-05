@@ -87,11 +87,13 @@ theorem exists_outDegree_eq_maxOutDegree [Nonempty V] (D : Digraph V) :
   rw [maxOutDegree_def]
   obtain ⟨v, -, hv⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty D.outDegree
   exact ⟨v, hv.symm⟩
+
 /-- On a finite nonempty vertex type, some vertex attains the maximum indegree `D.maxInDegree`. -/
 theorem exists_inDegree_eq_maxInDegree [Nonempty V] (D : Digraph V) :
     ∃ v : V, D.inDegree v = D.maxInDegree := by
   simpa only [outDegree_reverse, maxOutDegree_reverse] using
     exists_outDegree_eq_maxOutDegree D.reverse
+
 /-- In a finite loopless digraph `D`, every vertex `v` satisfies
 `D.outDegree v ≤ Fintype.card V - 1`. -/
 theorem outDegree_le_card_sub_one_of_isLoopless {D : Digraph V} (hD : D.IsLoopless) (v : V) :
@@ -102,12 +104,14 @@ theorem outDegree_le_card_sub_one_of_isLoopless {D : Digraph V} (hD : D.IsLoople
   have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
   have hadd := Set.ncard_add_ncard_compl ({v} : Set V)
   rw [Set.ncard_singleton, Nat.card_eq_fintype_card] at hadd; omega
+
 /-- In a finite loopless digraph `D`, every vertex `v` satisfies
 `D.inDegree v ≤ Fintype.card V - 1`. -/
 theorem inDegree_le_card_sub_one_of_isLoopless {D : Digraph V} (hD : D.IsLoopless) (v : V) :
     D.inDegree v ≤ Fintype.card V - 1 := by
   simpa only [outDegree_reverse] using
     outDegree_le_card_sub_one_of_isLoopless (isLoopless_reverse_iff.mpr hD) v
+
 /-- Every finite loopless digraph `D` on `V` has at most
 `Fintype.card V * (Fintype.card V - 1)` directed arcs. -/
 theorem IsLoopless.arcCount_le_mul_pred {D : Digraph V} (hD : D.IsLoopless) :
@@ -129,13 +133,17 @@ variable {U V W : Type*} [Fintype V]
 and every digraph `D'` on `V` satisfying `p D'` has `D'.arcCount ≤ D.arcCount`. -/
 def IsExtremal (D : Digraph V) (p : Digraph V → Prop) : Prop :=
   p D ∧ ∀ ⦃D' : Digraph V⦄, p D' → D'.arcCount ≤ D.arcCount
+
 /-- Definitional unfolding of `Digraph.IsExtremal`. -/
 lemma isExtremal_def (D : Digraph V) (p : Digraph V → Prop) :
     D.IsExtremal p = (p D ∧ ∀ ⦃D' : Digraph V⦄, p D' → D'.arcCount ≤ D.arcCount) := rfl
+
 @[grind =] theorem isExtremal_iff {D : Digraph V} {p : Digraph V → Prop} :
     D.IsExtremal p ↔ p D ∧ ∀ ⦃D' : Digraph V⦄, p D' → D'.arcCount ≤ D.arcCount := .rfl
+
 /-- An extremal digraph for `p` satisfies `p`. -/
 theorem IsExtremal.prop {D : Digraph V} {p : Digraph V → Prop} (h : D.IsExtremal p) : p D := h.1
+
 /-- Every digraph on `V` satisfying `p` has arc count at most that of an extremal digraph for `p`.
 -/
 theorem IsExtremal.arcCount_le {D D' : Digraph V} {p : Digraph V → Prop} (h : D.IsExtremal p)
@@ -168,6 +176,7 @@ theorem IsExtremal.le_iff_eq {D D' : Digraph V} {p : Digraph V → Prop} (hD : D
 ($D \in \mathrm{EX}_{\to}(V, H)$). -/
 def IsStrictFreeExtremal (H : Digraph U) (D : Digraph V) : Prop :=
   D.IsExtremal fun D' ↦ D'.IsLoopless ∧ H.IsFree D'
+
 /-- Definitional unfolding of `Digraph.IsStrictFreeExtremal`. -/
 lemma isStrictFreeExtremal_def (H : Digraph U) (D : Digraph V) :
     H.IsStrictFreeExtremal D = D.IsExtremal (fun D' ↦ D'.IsLoopless ∧ H.IsFree D') := rfl
@@ -183,6 +192,7 @@ lemma isStrictFreeExtremal_def (H : Digraph U) (D : Digraph V) :
 /-- A strict `H`-free extremal digraph is loopless. -/
 theorem IsStrictFreeExtremal.isLoopless {H : Digraph U} {D : Digraph V}
     (h : H.IsStrictFreeExtremal D) : D.IsLoopless := h.1.1
+
 /-- A strict `H`-free extremal digraph is `H`-free. -/
 theorem IsStrictFreeExtremal.isFree {H : Digraph U} {D : Digraph V}
     (h : H.IsStrictFreeExtremal D) : H.IsFree D := h.1.2
@@ -248,6 +258,7 @@ maximum number of directed arcs in a loopless `H`-free digraph on `Fin n` (equal
 loopless digraph on `Fin n` contains a copy of `H`). -/
 noncomputable def extremalNumber (n : ℕ) {U : Type*} (H : Digraph U) : ℕ := by
   classical exact Finset.sup {D : Digraph (Fin n) | D.IsLoopless ∧ H.IsFree D} (·.arcCount)
+
 /-- `Set`/`sSup` characterization of `Digraph.extremalNumber`. -/
 lemma extremalNumber_def (n : ℕ) {U : Type*} (H : Digraph U) :
     extremalNumber n H =
@@ -277,6 +288,7 @@ theorem arcCount_le_extremalNumber {U V : Type*} [Fintype V] {H : Digraph U} {D 
     D.arcCount ≤ extremalNumber (Fintype.card V) H := by
   rw [extremalNumber_of_fintypeCard_eq (V := V) rfl]
   exact le_csSup (bddAbove_arcCount_strictFree H) ⟨D, ⟨hloop, hfree⟩, rfl⟩
+
 /-- Any loopless digraph `D` on `V` with strictly more than `extremalNumber (Fintype.card V) H`
 arcs contains a copy of `H`. -/
 theorem containsCopy_of_extremalNumber_lt_arcCount {U V : Type*} [Fintype V] {H : Digraph U}
@@ -284,6 +296,7 @@ theorem containsCopy_of_extremalNumber_lt_arcCount {U V : Type*} [Fintype V] {H 
     H.ContainsCopy D := by
   by_contra hnot
   exact (arcCount_le_extremalNumber hloop (isFree_iff.mpr hnot)).not_gt hlt
+
 /-- `extremalNumber (Fintype.card V) H ≤ m` holds if and only if every loopless `H`-free digraph on
 `V` has at most `m` arcs. -/
 theorem extremalNumber_le_iff {U V : Type*} [Fintype V] (H : Digraph U) (m : ℕ) :
@@ -295,12 +308,14 @@ theorem extremalNumber_le_iff {U V : Type*} [Fintype V] (H : Digraph U) (m : ℕ
     hemp | hne
   · rw [hemp, csSup_empty]; exact bot_le
   · exact csSup_le hne fun _ ⟨_, ⟨hl, hf⟩, hm⟩ ↦ hm ▸ h hl hf
+
 /-- `m < extremalNumber (Fintype.card V) H` holds if and only if there exists a loopless `H`-free
 digraph on `V` with strictly more than `m` arcs. -/
 theorem lt_extremalNumber_iff {U V : Type*} [Fintype V] (H : Digraph U) (m : ℕ) :
     m < extremalNumber (Fintype.card V) H ↔
       ∃ D : Digraph V, D.IsLoopless ∧ H.IsFree D ∧ m < D.arcCount := by
   rw [← not_le, extremalNumber_le_iff]; push Not; rfl
+
 /-- A digraph `D` on `V` is strict `H`-free extremal if and only if `D` is loopless, `H`-free, and
 has `extremalNumber (Fintype.card V) H` arcs. -/
 theorem isStrictFreeExtremal_iff {U V : Type*} [Fintype V] {H : Digraph U} {D : Digraph V} :
@@ -309,6 +324,7 @@ theorem isStrictFreeExtremal_iff {U V : Type*} [Fintype V] {H : Digraph U} {D : 
   rw [isStrictFreeExtremal_iff', ← extremalNumber_le_iff]
   exact and_congr_right fun hl ↦ and_congr_right fun hf ↦
     ⟨fun hge ↦ le_antisymm (arcCount_le_extremalNumber hl hf) hge, ge_of_eq⟩
+
 /-- Every strict `H`-free extremal digraph `D` on `V` has `extremalNumber (Fintype.card V) H` arcs.
 -/
 theorem arcCount_of_isStrictFreeExtremal {U V : Type*} [Fintype V] {H : Digraph U} {D : Digraph V}
@@ -330,6 +346,7 @@ theorem ContainsCopy.extremalNumber_le {n : ℕ} {U₁ U₂ : Type*} {H' : Digra
   subst hn
   exact le_antisymm (ContainsCopy.extremalNumber_le ⟨Copy.ofIso e⟩)
     (ContainsCopy.extremalNumber_le ⟨Copy.ofIso e.symm⟩)
+
 /-- Isomorphic forbidden digraphs have equal strict-digraph Turán extremal numbers. -/
 theorem extremalNumber_congr_right {n : ℕ} {U₁ U₂ : Type*} {H₁ : Digraph U₁} {H₂ : Digraph U₂}
     (e : H₁.Iso H₂) : extremalNumber n H₁ = extremalNumber n H₂ :=
@@ -347,11 +364,13 @@ theorem extremalNumber_congr_right {n : ℕ} {U₁ U₂ : Type*} {H₁ : Digraph
     intro D hl hf; rw [← arcCount_reverse D]
     exact arcCount_le_extremalNumber (isLoopless_reverse_iff.mpr hl)
       (isFree_iff.mpr fun hc ↦ isFree_iff.mp hf (containsCopy_reverse_iff.mp hc))
+
 /-- Universal upper bound `extremalNumber n H ≤ n * (n - 1)` for every `n : ℕ` and `H`. -/
 theorem extremalNumber_le_mul_pred (n : ℕ) {U : Type*} (H : Digraph U) :
     extremalNumber n H ≤ n * (n - 1) := by
   rw [← Fintype.card_fin n, extremalNumber_le_iff]
   exact fun _ hl _ ↦ hl.arcCount_le_mul_pred
+
 /-- Whenever `H` has at least one directed arc, there exists a strict `H`-free extremal digraph on
 every finite vertex type `V`. -/
 theorem exists_isStrictFreeExtremal_of_arc {U V : Type*} [Fintype V] {H : Digraph U}
@@ -372,10 +391,12 @@ source `.inl false`, a sink `.inl true`, and `k` internally disjoint directed `2
 `.inl false → .inr i → .inl true` (`i : Fin k`). -/
 def multiTwoPath (k : ℕ) : Digraph (Bool ⊕ Fin k) where
   Adj u v := (u = .inl false ∧ ∃ i, v = .inr i) ∨ (v = .inl true ∧ ∃ i, u = .inr i)
+
 /-- Definitional unfolding of `Digraph.multiTwoPath`. -/
 lemma multiTwoPath_def (k : ℕ) :
     multiTwoPath k =
       ⟨fun u v ↦ (u = .inl false ∧ ∃ i, v = .inr i) ∨ (v = .inl true ∧ ∃ i, u = .inr i)⟩ := rfl
+
 @[simp, grind =] theorem multiTwoPath_adj (k : ℕ) (u v : Bool ⊕ Fin k) :
     (multiTwoPath k).Adj u v ↔
       (u = .inl false ∧ ∃ i, v = .inr i) ∨ (v = .inl true ∧ ∃ i, u = .inr i) := .rfl
@@ -384,12 +405,15 @@ lemma multiTwoPath_def (k : ℕ) :
 instance instDecidableRelMultiTwoPathAdj (k : ℕ) : DecidableRel (multiTwoPath k).Adj :=
   fun u v ↦ inferInstanceAs (Decidable
     ((u = .inl false ∧ ∃ i, v = .inr i) ∨ (v = .inl true ∧ ∃ i, u = .inr i)))
+
 /-- `multiTwoPath k` is oriented (asymmetric). -/
 theorem isOriented_multiTwoPath (k : ℕ) : (multiTwoPath k).IsOriented := by
   rintro u v (⟨rfl, i, rfl⟩ | ⟨rfl, i, rfl⟩) (⟨h1, j, h2⟩ | ⟨h1, j, h2⟩) <;> simp at h1 h2
+
 /-- `multiTwoPath k` is loopless. -/
 theorem isLoopless_multiTwoPath (k : ℕ) : (multiTwoPath k).IsLoopless :=
   (isOriented_multiTwoPath k).isLoopless
+
 /-- `multiTwoPath k` is acyclic. -/
 theorem isAcyclic_multiTwoPath (k : ℕ) : (multiTwoPath k).IsAcyclic := by
   let rank : Bool ⊕ Fin k → ℕ | .inl false => 0 | .inr _ => 1 | .inl true => 2
@@ -399,6 +423,7 @@ theorem isAcyclic_multiTwoPath (k : ℕ) : (multiTwoPath k).IsAcyclic := by
     intro u v h; induction h with
     | single huv => exact hstep huv | tail _ hyz ih => exact ih.trans (hstep hyz)
   exact fun _ hvv ↦ (htrans hvv).false
+
 /-- `multiTwoPath k` has `2 * k` directed arcs. -/
 @[simp] theorem arcCount_multiTwoPath (k : ℕ) : (multiTwoPath k).arcCount = 2 * k := by
   rw [← sum_outDegree_eq_arcCount, Fintype.sum_sum_type, Fintype.sum_bool]
@@ -427,19 +452,25 @@ def multiTwoPathReverseIso (k : ℕ) : (multiTwoPath k).reverse.Iso (multiTwoPat
     intro u v; cases u with
     | inl b₁ => cases v with | inl b₂ => cases b₁ <;> cases b₂ <;> simp | inr _ => cases b₁ <;> simp
     | inr _ => cases v with | inl b₂ => cases b₂ <;> simp | inr _ => simp
+
 @[simp] theorem multiTwoPathReverseIso_apply_inl (k : ℕ) (b : Bool) :
     multiTwoPathReverseIso k (.inl b) = .inl (!b) := rfl
+
 @[simp] theorem multiTwoPathReverseIso_apply_inr (k : ℕ) (i : Fin k) :
     multiTwoPathReverseIso k (.inr i) = .inr i := rfl
+
 @[simp] theorem multiTwoPathReverseIso_symm_apply_inl (k : ℕ) (b : Bool) :
     (multiTwoPathReverseIso k).symm (.inl b) = .inl (!b) := rfl
+
 @[simp] theorem multiTwoPathReverseIso_symm_apply_inr (k : ℕ) (i : Fin k) :
     (multiTwoPathReverseIso k).symm (.inr i) = .inr i := rfl
+
 /-- Reversing all arcs of a host digraph preserves and reflects containment of `multiTwoPath k`. -/
 @[simp] theorem containsCopy_multiTwoPath_reverse_iff {D : Digraph V} {k : ℕ} :
     (multiTwoPath k).ContainsCopy D.reverse ↔ (multiTwoPath k).ContainsCopy D := by
   rw [← containsCopy_reverse_iff, reverse_reverse]
   exact Iso.containsCopy_iff_left (multiTwoPathReverseIso k)
+
 /-- Reversing all arcs of a host digraph preserves and reflects `multiTwoPath k`-freeness. -/
 @[simp] theorem isFree_multiTwoPath_reverse_iff {D : Digraph V} {k : ℕ} :
     (multiTwoPath k).IsFree D.reverse ↔ (multiTwoPath k).IsFree D :=
@@ -448,14 +479,18 @@ def multiTwoPathReverseIso (k : ℕ) : (multiTwoPath k).reverse.Iso (multiTwoPat
 /-- The set `{w | D.Adj u w ∧ D.Adj w v}` of intermediate vertices of two-step directed walks from
 `u` to `v` in `D`. -/
 def commonTwoStepSet (D : Digraph V) (u v : V) : Set V := {w | D.Adj u w ∧ D.Adj w v}
+
 /-- Definitional unfolding of `Digraph.commonTwoStepSet`. -/
 lemma commonTwoStepSet_def (D : Digraph V) (u v : V) :
     D.commonTwoStepSet u v = {w | D.Adj u w ∧ D.Adj w v} := rfl
+
 @[simp, grind =] theorem mem_commonTwoStepSet_iff {D : Digraph V} {u v w : V} :
     w ∈ D.commonTwoStepSet u v ↔ D.Adj u w ∧ D.Adj w v := .rfl
+
 /-- `D.commonTwoStepSet u v` equals `D.outNeighborSet u ∩ D.inNeighborSet v`. -/
 theorem commonTwoStepSet_eq_inter (D : Digraph V) (u v : V) :
     D.commonTwoStepSet u v = D.outNeighborSet u ∩ D.inNeighborSet v := rfl
+
 /-- Reversing all arcs swaps the endpoints of `commonTwoStepSet`. -/
 @[simp] theorem commonTwoStepSet_reverse (D : Digraph V) (u v : V) :
     D.reverse.commonTwoStepSet u v = D.commonTwoStepSet v u := by ext w; simp [and_comm]
@@ -506,12 +541,14 @@ theorem containsCopy_multiTwoPath_iff [Finite V] {D : Digraph V} (hD : D.IsLoopl
       rw [← Set.ncard_coe_finset, Set.Finite.coe_toFinset]
     exact containsCopy_multiTwoPath_of_subset hD hne
       (by rw [Set.Finite.coe_toFinset]) (hTcard.symm ▸ hk)
+
 /-- A finite loopless digraph `D` is `multiTwoPath k`-free if and only if every pair of distinct
 vertices `u ≠ v` has strictly fewer than `k` common two-step intermediates. -/
 theorem isFree_multiTwoPath_iff [Finite V] {D : Digraph V} (hD : D.IsLoopless) {k : ℕ} :
     (multiTwoPath k).IsFree D ↔
       ∀ u v : V, u ≠ v → (D.commonTwoStepSet u v).ncard < k := by
   rw [isFree_iff, containsCopy_multiTwoPath_iff hD]; push Not; rfl
+
 /-- `Finset.filter` characterization of `multiTwoPath k`-freeness on a finite loopless digraph with
 decidable adjacency. -/
 theorem isFree_multiTwoPath_iff_card_filter [Fintype V] {D : Digraph V} [DecidableRel D.Adj]
@@ -523,6 +560,7 @@ theorem isFree_multiTwoPath_iff_card_filter [Fintype V] {D : Digraph V} [Decidab
   have hnc : (D.commonTwoStepSet u v).ncard = #{w : V | D.Adj u w ∧ D.Adj w v} := by
     rw [← Set.ncard_coe_finset]; congr 1; ext w; simp
   rw [hnc]
+
 /-- In a loopless digraph `D`, for distinct vertices `u ≠ v`, `[u, w, v]` is a directed path from
 `u` to `v` if and only if `w ∈ D.commonTwoStepSet u v`. -/
 theorem isDirectedPathFromTo_three_iff {D : Digraph V} (hD : D.IsLoopless) {u v : V}
@@ -534,6 +572,7 @@ theorem isDirectedPathFromTo_three_iff {D : Digraph V} (hD : D.IsLoopless) {u v 
     List.getLast?_cons_cons, List.getLast?_singleton, true_and, mem_commonTwoStepSet_iff]
   exact ⟨fun ⟨_, huw, hwv⟩ ↦ ⟨huw, hwv⟩,
     fun ⟨huw, hwv⟩ ↦ ⟨⟨⟨hD.ne_of_adj huw, hne⟩, hD.ne_of_adj hwv⟩, huw, hwv⟩⟩
+
 /-- Characterization of `multiTwoPath k`-freeness in a finite loopless digraph via `3`-vertex
 directed paths `D.IsDirectedPathFromTo [u, w, v] u v`. -/
 theorem isFree_multiTwoPath_iff_isDirectedPathFromTo [Finite V] {D : Digraph V}
@@ -665,9 +704,11 @@ section ExactFormulaAndWitnesses
 `< n / 2` to every vertex `≥ n / 2`. -/
 def bipartiteHalfDigraph (n : ℕ) : Digraph (Fin n) where
   Adj u v := u.val < n / 2 ∧ n / 2 ≤ v.val
+
 /-- Definitional unfolding of `Digraph.bipartiteHalfDigraph`. -/
 lemma bipartiteHalfDigraph_def (n : ℕ) :
     bipartiteHalfDigraph n = ⟨fun u v ↦ u.val < n / 2 ∧ n / 2 ≤ v.val⟩ := rfl
+
 @[simp, grind =] theorem bipartiteHalfDigraph_adj (n : ℕ) (u v : Fin n) :
     (bipartiteHalfDigraph n).Adj u v ↔ u.val < n / 2 ∧ n / 2 ≤ v.val := .rfl
 
@@ -675,13 +716,16 @@ lemma bipartiteHalfDigraph_def (n : ℕ) :
 instance instDecidableRelBipartiteHalfDigraphAdj (n : ℕ) :
     DecidableRel (bipartiteHalfDigraph n).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u.val < n / 2 ∧ n / 2 ≤ v.val))
+
 /-- `bipartiteHalfDigraph n` is oriented. -/
 theorem isOriented_bipartiteHalfDigraph (n : ℕ) : (bipartiteHalfDigraph n).IsOriented :=
   fun _ _ ⟨h1, _⟩ ⟨_, h2⟩ ↦ (Nat.not_lt.mpr h2) h1
+
 /-- `bipartiteHalfDigraph n` is acyclic. -/
 theorem isAcyclic_bipartiteHalfDigraph (n : ℕ) : (bipartiteHalfDigraph n).IsAcyclic :=
   isAcyclic_iff_exists_linearOrder.mpr
     ⟨inferInstance, fun _ _ ⟨h1, h2⟩ ↦ Fin.lt_def.mpr (lt_of_lt_of_le h1 h2)⟩
+
 /-- `bipartiteHalfDigraph n` is `multiTwoPath 1`-free for every `n : ℕ`. -/
 theorem isFree_multiTwoPath_one_bipartiteHalfDigraph (n : ℕ) :
     (multiTwoPath 1).IsFree (bipartiteHalfDigraph n) := by
@@ -690,6 +734,7 @@ theorem isFree_multiTwoPath_one_bipartiteHalfDigraph (n : ℕ) :
   have hemp : (bipartiteHalfDigraph n).commonTwoStepSet u v = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨⟨_, hw1⟩, ⟨hw2, _⟩⟩ ↦ (Nat.not_lt.mpr hw1) hw2
   simp [hemp]
+
 /-- `bipartiteHalfDigraph n` has `(n / 2) * ((n + 1) / 2)` directed arcs. -/
 @[simp] theorem arcCount_bipartiteHalfDigraph (n : ℕ) :
     (bipartiteHalfDigraph n).arcCount = (n / 2) * ((n + 1) / 2) := by
@@ -866,24 +911,30 @@ theorem extremalNumber_multiTwoPath_one (n : ℕ) :
 /-- Positive witness: `multiTwoPath 2` ($P_{2, 2}$ on `4` vertices) contains a copy of itself. -/
 theorem containsCopy_multiTwoPath_two_self :
     (multiTwoPath 2).ContainsCopy (multiTwoPath 2) := ContainsCopy.refl (multiTwoPath 2)
+
 /-- Positive witness: `multiTwoPath 3` ($P_{3, 2}$ on `5` vertices) contains a copy of
 `multiTwoPath 2`. -/
 theorem containsCopy_multiTwoPath_two_three :
     (multiTwoPath 2).ContainsCopy (multiTwoPath 3) :=
   containsCopy_multiTwoPath_multiTwoPath_iff.mpr (by decide)
+
 /-- Negative witness: `multiTwoPath 2` ($4$ vertices) is `multiTwoPath 3`-free ($5$ vertices). -/
 theorem isFree_multiTwoPath_three_two : (multiTwoPath 3).IsFree (multiTwoPath 2) :=
   isFree_multiTwoPath_multiTwoPath_iff.mpr (by decide)
+
 /-- Exact evaluation `extremalNumber 2 (multiTwoPath 1) = 2` (attained by the bidirected `2`-cycle).
 -/
 theorem extremalNumber_two_multiTwoPath_one : extremalNumber 2 (multiTwoPath 1) = 2 := by
   rw [extremalNumber_multiTwoPath_one]; decide
+
 /-- Exact evaluation `extremalNumber 4 (multiTwoPath 1) = 4`. -/
 theorem extremalNumber_four_multiTwoPath_one : extremalNumber 4 (multiTwoPath 1) = 4 := by
   rw [extremalNumber_multiTwoPath_one]; decide
+
 /-- Exact evaluation `extremalNumber 5 (multiTwoPath 1) = 6`. -/
 theorem extremalNumber_five_multiTwoPath_one : extremalNumber 5 (multiTwoPath 1) = 6 := by
   rw [extremalNumber_multiTwoPath_one]; decide
+
 /-- Positive witness on `Fin 4`: `bipartiteHalfDigraph 4` is a strict `multiTwoPath 1`-free
 extremal digraph with `4` arcs. -/
 theorem isStrictFreeExtremal_multiTwoPath_one_bipartiteHalfDigraph_four :
@@ -891,6 +942,7 @@ theorem isStrictFreeExtremal_multiTwoPath_one_bipartiteHalfDigraph_four :
   rw [isStrictFreeExtremal_iff, Fintype.card_fin, extremalNumber_four_multiTwoPath_one]
   exact ⟨(isOriented_bipartiteHalfDigraph 4).isLoopless,
     isFree_multiTwoPath_one_bipartiteHalfDigraph 4, by rw [arcCount_bipartiteHalfDigraph]⟩
+
 /-- Positive witness on `Fin 5`: `bipartiteHalfDigraph 5` is a strict `multiTwoPath 1`-free
 extremal digraph with `6` arcs. -/
 theorem isStrictFreeExtremal_multiTwoPath_one_bipartiteHalfDigraph_five :
@@ -898,6 +950,7 @@ theorem isStrictFreeExtremal_multiTwoPath_one_bipartiteHalfDigraph_five :
   rw [isStrictFreeExtremal_iff, Fintype.card_fin, extremalNumber_five_multiTwoPath_one]
   exact ⟨(isOriented_bipartiteHalfDigraph 5).isLoopless,
     isFree_multiTwoPath_one_bipartiteHalfDigraph 5, by rw [arcCount_bipartiteHalfDigraph]⟩
+
 /-- Negative witness on `Fin 4`: the complete loopless digraph `(⊤ : Digraph (Fin 4)).loopless`
 contains `multiTwoPath 1` (`0 → 1 → 2`) and therefore fails `IsStrictFreeExtremal`. -/
 theorem not_isStrictFreeExtremal_multiTwoPath_one_top_loopless_four :
@@ -914,13 +967,16 @@ endpoints*, `arXiv:2406.16101v1`, 2024): `extremalNumber n (multiTwoPath (t + 1)
 `((n + t + 1) / 2) * ((n - t) / 2) + t * n`. -/
 def EvenParityTwoPathTuranConjectureAt (n t : ℕ) : Prop :=
   extremalNumber n (multiTwoPath (t + 1)) = ((n + t + 1) / 2) * ((n - t) / 2) + t * n
+
 /-- Definitional unfolding of `Digraph.EvenParityTwoPathTuranConjectureAt`. -/
 lemma evenParityTwoPathTuranConjectureAt_def (n t : ℕ) :
     EvenParityTwoPathTuranConjectureAt n t =
       (extremalNumber n (multiTwoPath (t + 1)) = ((n + t + 1) / 2) * ((n - t) / 2) + t * n) := rfl
+
 @[grind =] theorem evenParityTwoPathTuranConjectureAt_iff {n t : ℕ} :
     EvenParityTwoPathTuranConjectureAt n t ↔
       extremalNumber n (multiTwoPath (t + 1)) = ((n + t + 1) / 2) * ((n - t) / 2) + t * n := .rfl
+
 /-- The **Huang–Lyu even-parity parallel two-path Turán conjecture** (Zejun Huang and Zhenhua Lyu,
 *Extremal digraphs containing at most $t$ paths of length 2 with the same endpoints*,
 `arXiv:2406.16101v1`, 2024): for all integers `t ≥ 2` and
@@ -929,11 +985,13 @@ lemma evenParityTwoPathTuranConjectureAt_def (n t : ℕ) :
 def EvenParityTwoPathTuranConjecture : Prop :=
   ∀ n t : ℕ, 2 ≤ t → t ^ 3 + 4 * t ^ 2 + 3 * t + 4 ≤ n →
     17 * t ^ 2 + 60 * t + 54 ≤ 2 * n → Even ((n - t) / 2) → EvenParityTwoPathTuranConjectureAt n t
+
 /-- Definitional unfolding of `Digraph.EvenParityTwoPathTuranConjecture`. -/
 lemma evenParityTwoPathTuranConjecture_def :
     EvenParityTwoPathTuranConjecture =
       (∀ n t : ℕ, 2 ≤ t → t ^ 3 + 4 * t ^ 2 + 3 * t + 4 ≤ n → 17 * t ^ 2 + 60 * t + 54 ≤ 2 * n →
         Even ((n - t) / 2) → EvenParityTwoPathTuranConjectureAt n t) := rfl
+
 @[grind =] theorem evenParityTwoPathTuranConjecture_iff :
     EvenParityTwoPathTuranConjecture ↔
       ∀ n t : ℕ, 2 ≤ t → t ^ 3 + 4 * t ^ 2 + 3 * t + 4 ≤ n → 17 * t ^ 2 + 60 * t + 54 ≤ 2 * n →

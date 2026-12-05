@@ -309,7 +309,9 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [MeasureSpace P]
 variable {K : (P × ℝ) → (P × ℝ) → ℝ} {f : ℝ → P → ℝ → ℝ} {f₀ : P → ℝ → ℝ} {I : Set ℝ}
 
 lemma zero_mem (h : IsClassicalNonlocalTransportOn K f f₀ I) : 0 ∈ I := h.1
+
 lemma nontrivial (h : IsClassicalNonlocalTransportOn K f f₀ I) : I.Nontrivial := h.2.1
+
 lemma convex (h : IsClassicalNonlocalTransportOn K f f₀ I) : Convex ℝ I := h.2.2.1
 
 lemma contDiffOn (h : IsClassicalNonlocalTransportOn K f f₀ I) :

@@ -55,7 +55,9 @@ namespace PatternPerm
 section Pattern1342And4132
 
 @[simp, grind =] theorem inv_perm1342 : perm1342.inv = perm1423 := by decide
+
 @[simp, grind =] theorem inv_perm1423 : perm1423.inv = perm1342 := by decide
+
 @[simp, grind =] theorem complement_perm1423 : perm1423.complement = perm4132 := by decide
 
 /-- `π` contains `1342` iff there exist `i < j < k < l` with `π(i) < π(l) < π(j) < π(k)`. -/

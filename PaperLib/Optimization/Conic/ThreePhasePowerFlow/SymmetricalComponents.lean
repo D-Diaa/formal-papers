@@ -241,8 +241,11 @@ lemma fortescueInvMatrix_def :
   fin_cases i <;> rfl
 
 @[simp] lemma fortescueMatrix_one_one : fortescueMatrix 1 1 = fortescuePhaseShift ^ 2 := rfl
+
 @[simp] lemma fortescueMatrix_one_two : fortescueMatrix 1 2 = fortescuePhaseShift := rfl
+
 @[simp] lemma fortescueMatrix_two_one : fortescueMatrix 2 1 = fortescuePhaseShift := rfl
+
 @[simp] lemma fortescueMatrix_two_two : fortescueMatrix 2 2 = fortescuePhaseShift ^ 2 := rfl
 
 @[simp] lemma fortescueInvMatrix_zero_row (j : Fin 3) : fortescueInvMatrix 0 j = (3 : ℂ)⁻¹ := by
@@ -636,7 +639,9 @@ lemma negSeq_def (v : Fin 3 → ℂ) :
 lemma seqVector_def (v : Fin 3 → ℂ) : seqVector v = ![zeroSeq v, posSeq v, negSeq v] := rfl
 
 @[simp] lemma seqVector_zero (v : Fin 3 → ℂ) : seqVector v 0 = zeroSeq v := rfl
+
 @[simp] lemma seqVector_one (v : Fin 3 → ℂ) : seqVector v 1 = posSeq v := rfl
+
 @[simp] lemma seqVector_two (v : Fin 3 → ℂ) : seqVector v 2 = negSeq v := rfl
 
 @[simp] lemma zeroSeq_map_zero : zeroSeq 0 = 0 := by simp [zeroSeq_def]
@@ -750,7 +755,9 @@ lemma balancedPosSeq_def (u : ℂ) :
     balancedPosSeq u = ![u, u * fortescuePhaseShift ^ 2, u * fortescuePhaseShift] := rfl
 
 @[simp] lemma balancedPosSeq_zero (u : ℂ) : balancedPosSeq u 0 = u := rfl
+
 @[simp] lemma balancedPosSeq_one (u : ℂ) : balancedPosSeq u 1 = u * fortescuePhaseShift ^ 2 := rfl
+
 @[simp] lemma balancedPosSeq_two (u : ℂ) : balancedPosSeq u 2 = u * fortescuePhaseShift := rfl
 
 @[simp] lemma balancedPosSeq_map_zero : balancedPosSeq 0 = 0 := by ext i; fin_cases i <;> simp

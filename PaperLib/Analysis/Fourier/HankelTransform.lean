@@ -505,6 +505,7 @@ theorem fourierPhysInv2D_def :
   rw [fourierPhysInv2D]
 
 @[simp] theorem fourierPhys2D_zero : fourierPhys2D 0 ξ = 0 := by simp [fourierPhys2D_def]
+
 @[simp] theorem fourierPhysInv2D_zero : fourierPhysInv2D 0 x = 0 := by simp [fourierPhysInv2D_def]
 
 /-- Scalar homogeneity of `fourierPhys2D`. -/

@@ -84,6 +84,7 @@ def verticalClosure {X : Type*} (L : Set (X → ℝ)) : Set (X → ℝ) :=
 
 theorem verticalClosure_def (L : Set (X → ℝ)) :
     verticalClosure L = {u | ∃ l ∈ L, ∃ c : ℝ, u = fun x ↦ l x + c} := rfl
+
 @[simp, grind =] theorem mem_verticalClosure_iff :
     u ∈ verticalClosure L ↔ ∃ l ∈ L, ∃ c : ℝ, u = fun x ↦ l x + c := Iff.rfl
 
@@ -120,6 +121,7 @@ def IsVerticallyClosed {X : Type*} (L : Set (X → ℝ)) : Prop :=
 
 theorem isVerticallyClosed_def (L : Set (X → ℝ)) :
     IsVerticallyClosed L ↔ verticalClosure L = L := Iff.rfl
+
 @[simp, grind =] theorem isVerticallyClosed_iff :
     IsVerticallyClosed L ↔ ∀ l ∈ L, ∀ c : ℝ, (fun x ↦ l x + c) ∈ L := by
   constructor
@@ -162,6 +164,7 @@ def IsDirectAbstractConvex {X : Type*} (L : Set (X → ℝ)) (f : X → ℝ) : P
 
 theorem isRealAbstractConvex_def (L : Set (X → ℝ)) (f : X → ℝ) : IsRealAbstractConvex L f ↔
     ∃ U ⊆ verticalClosure L, ∀ x : X, IsLUB ((fun u : X → ℝ ↦ u x) '' U) (f x) := Iff.rfl
+
 theorem isDirectAbstractConvex_def (L : Set (X → ℝ)) (f : X → ℝ) : IsDirectAbstractConvex L f ↔
     ∃ U ⊆ L, ∀ x : X, IsLUB ((fun u : X → ℝ ↦ u x) '' U) (f x) := Iff.rfl
 
@@ -315,17 +318,22 @@ noncomputable def erealEnvelope {X : Type*} (U : Set (X → EReal)) (x : X) : ER
 
 theorem erealEnvelope_def (U : Set (X → EReal)) :
     erealEnvelope U = fun x ↦ ⨆ u ∈ U, u x := rfl
+
 @[simp, grind =] theorem erealEnvelope_apply (U : Set (X → EReal)) (x : X) :
     erealEnvelope U x = ⨆ u ∈ U, u x := rfl
+
 @[simp] theorem erealEnvelope_empty : erealEnvelope (∅ : Set (X → EReal)) = ⊥ := by ext x; simp
+
 @[simp] theorem erealEnvelope_singleton (u : X → EReal) :
     erealEnvelope ({u} : Set (X → EReal)) = u := by ext x; simp
 
 /-- Every member of `U` minorizes `erealEnvelope U` pointwise. -/
 theorem le_erealEnvelope {u : X → EReal} (hu : u ∈ U) : u ≤ erealEnvelope U :=
   fun x ↦ le_iSup₂ (f := fun u _ ↦ u x) u hu
+
 theorem le_erealEnvelope_apply {u : X → EReal} (hu : u ∈ U) (x : X) : u x ≤ erealEnvelope U x :=
   le_iSup₂ (f := fun u _ ↦ u x) u hu
+
 @[simp, grind =] theorem erealEnvelope_le_iff : erealEnvelope U ≤ f ↔ ∀ u ∈ U, u ≤ f :=
   ⟨fun h _ hu ↦ (le_erealEnvelope hu).trans h, fun h x ↦ iSup₂_le fun u hu ↦ h u hu x⟩
 
@@ -350,6 +358,7 @@ def IsERealAbstractConvex {X : Type*} (L : Set (X → EReal)) (f : X → EReal) 
 
 theorem isERealAbstractConvex_def (L : Set (X → EReal)) (f : X → EReal) :
     IsERealAbstractConvex L f ↔ ∃ U ⊆ L, f = erealEnvelope U := Iff.rfl
+
 @[simp] theorem isERealAbstractConvex_bot (L : Set (X → EReal)) :
     IsERealAbstractConvex L (⊥ : X → EReal) := ⟨∅, empty_subset L, erealEnvelope_empty.symm⟩
 
@@ -393,15 +402,20 @@ def realCoeSet {X : Type*} (L : Set (X → ℝ)) : Set (X → EReal) :=
 
 theorem realCoeSet_def (L : Set (X → ℝ)) :
     realCoeSet L = (fun (l : X → ℝ) x ↦ (l x : EReal)) '' L := rfl
+
 @[simp, grind =] theorem mem_realCoeSet_iff {v : X → EReal} {L : Set (X → ℝ)} :
     v ∈ realCoeSet L ↔ ∃ l ∈ L, (fun x ↦ (l x : EReal)) = v := Iff.rfl
+
 @[simp] theorem realCoeSet_empty : realCoeSet (∅ : Set (X → ℝ)) = ∅ := image_empty _
+
 /-- Coercion to `EReal` commutes with singletons. -/
 theorem realCoeSet_singleton (l : X → ℝ) :
     realCoeSet ({l} : Set (X → ℝ)) = {fun x ↦ (l x : EReal)} := image_singleton
+
 /-- `realCoeSet` is monotone with respect to set inclusion. -/
 theorem realCoeSet_mono {L₁ L₂ : Set (X → ℝ)} (h : L₁ ⊆ L₂) :
     realCoeSet L₁ ⊆ realCoeSet L₂ := image_mono h
+
 /-- `realCoeSet` commutes with binary unions. -/
 theorem realCoeSet_union (L₁ L₂ : Set (X → ℝ)) :
     realCoeSet (L₁ ∪ L₂) = realCoeSet L₁ ∪ realCoeSet L₂ := image_union _ L₁ L₂
@@ -491,17 +505,22 @@ def abstractSupp [LE β] (L : Set (X → β)) (f : X → β) : Set (X → β) :=
 
 theorem abstractSupp_def [LE β] (L : Set (X → β)) (f : X → β) :
     abstractSupp L f = {l ∈ L | l ≤ f} := rfl
+
 @[simp, grind =] theorem mem_abstractSupp_iff [LE β] {L : Set (X → β)} {f l : X → β} :
     l ∈ abstractSupp L f ↔ l ∈ L ∧ l ≤ f := Iff.rfl
+
 /-- Every `L`-support set is a subset of `L`. -/
 theorem abstractSupp_subset [LE β] (L : Set (X → β)) (f : X → β) :
     abstractSupp L f ⊆ L := sep_subset _ _
+
 /-- `abstractSupp` is monotone in the family `L`. -/
 theorem abstractSupp_mono_left [LE β] {L₁ L₂ : Set (X → β)} (h : L₁ ⊆ L₂) (f : X → β) :
     abstractSupp L₁ f ⊆ abstractSupp L₂ f := fun _ hl ↦ ⟨h hl.1, hl.2⟩
+
 /-- `abstractSupp` is monotone in the function `f`. -/
 theorem abstractSupp_mono_right [Preorder β] (L : Set (X → β)) {f g : X → β} (h : f ≤ g) :
     abstractSupp L f ⊆ abstractSupp L g := fun _ hl ↦ ⟨hl.1, hl.2.trans h⟩
+
 @[simp] theorem abstractSupp_top [Preorder β] [OrderTop β] (L : Set (X → β)) :
     abstractSupp L (⊤ : X → β) = L := by ext l; simp
 
@@ -563,17 +582,22 @@ def strictAbstractSupp [LT β] (L : Set (X → β)) (f : X → β) : Set (X → 
 
 theorem strictAbstractSupp_def [LT β] (L : Set (X → β)) (f : X → β) :
     strictAbstractSupp L f = {l ∈ L | ∀ x : X, l x < f x} := rfl
+
 @[simp, grind =] theorem mem_strictAbstractSupp_iff [LT β] {L : Set (X → β)} {f l : X → β} :
     l ∈ strictAbstractSupp L f ↔ l ∈ L ∧ ∀ x : X, l x < f x := Iff.rfl
+
 /-- Every strict `L`-support set is a subset of `L`. -/
 theorem strictAbstractSupp_subset [LT β] (L : Set (X → β)) (f : X → β) :
     strictAbstractSupp L f ⊆ L := sep_subset _ _
+
 /-- Every strict `L`-support set is contained in the non-strict `L`-support set. -/
 theorem strictAbstractSupp_subset_abstractSupp [Preorder β] (L : Set (X → β)) (f : X → β) :
     strictAbstractSupp L f ⊆ abstractSupp L f := fun _ ⟨hl, hlt⟩ ↦ ⟨hl, fun x ↦ (hlt x).le⟩
+
 /-- `strictAbstractSupp` is monotone in `L`. -/
 theorem strictAbstractSupp_mono_left [LT β] {L₁ L₂ : Set (X → β)} (h : L₁ ⊆ L₂) (f : X → β) :
     strictAbstractSupp L₁ f ⊆ strictAbstractSupp L₂ f := fun _ ⟨hl, hlt⟩ ↦ ⟨h hl, hlt⟩
+
 /-- `strictAbstractSupp` is monotone in `f`. -/
 theorem strictAbstractSupp_mono_right [Preorder β] (L : Set (X → β)) {f g : X → β} (h : f ≤ g) :
     strictAbstractSupp L f ⊆ strictAbstractSupp L g :=
@@ -586,20 +610,26 @@ def erealRealSupp {X : Type*} (L : Set (X → ℝ)) (f : X → EReal) : Set (X �
 
 theorem erealRealSupp_def (L : Set (X → ℝ)) (f : X → EReal) :
     erealRealSupp L f = {l ∈ L | ∀ x : X, (l x : EReal) ≤ f x} := rfl
+
 @[simp, grind =] theorem mem_erealRealSupp_iff {L : Set (X → ℝ)} {f : X → EReal} {l : X → ℝ} :
     l ∈ erealRealSupp L f ↔ l ∈ L ∧ ∀ x : X, (l x : EReal) ≤ f x := Iff.rfl
+
 /-- `erealRealSupp L f` is a subset of `L`. -/
 theorem erealRealSupp_subset (L : Set (X → ℝ)) (f : X → EReal) :
     erealRealSupp L f ⊆ L := sep_subset _ _
+
 /-- `erealRealSupp` is monotone in `L`. -/
 theorem erealRealSupp_mono_left {L₁ L₂ : Set (X → ℝ)} (h : L₁ ⊆ L₂) (f : X → EReal) :
     erealRealSupp L₁ f ⊆ erealRealSupp L₂ f := fun _ ⟨hl, hle⟩ ↦ ⟨h hl, hle⟩
+
 /-- `erealRealSupp` is monotone in `f`. -/
 theorem erealRealSupp_mono_right (L : Set (X → ℝ)) {f g : X → EReal} (h : f ≤ g) :
     erealRealSupp L f ⊆ erealRealSupp L g :=
   fun _ ⟨hl, hle⟩ ↦ ⟨hl, fun x ↦ (hle x).trans (h x)⟩
+
 @[simp] theorem erealRealSupp_top (L : Set (X → ℝ)) : erealRealSupp L (⊤ : X → EReal) = L := by
   ext l; simp
+
 @[simp] theorem erealRealSupp_bot [Nonempty X] (L : Set (X → ℝ)) :
     erealRealSupp L (⊥ : X → EReal) = ∅ := by
   ext l
@@ -632,6 +662,7 @@ def erealRealStrictSupp {X : Type*} (L : Set (X → ℝ)) (f : X → EReal) : Se
 
 theorem erealRealStrictSupp_def (L : Set (X → ℝ)) (f : X → EReal) :
     erealRealStrictSupp L f = {l ∈ L | ∀ x : X, (l x : EReal) < f x} := rfl
+
 @[simp, grind =] theorem mem_erealRealStrictSupp_iff {L : Set (X → ℝ)} {f : X → EReal}
     {l : X → ℝ} :
     l ∈ erealRealStrictSupp L f ↔ l ∈ L ∧ ∀ x : X, (l x : EReal) < f x := Iff.rfl
@@ -650,19 +681,24 @@ theorem mem_erealRealStrictSupp_iff_forall_ne_top {L : Set (X → ℝ)} {f : X �
 /-- `erealRealStrictSupp L f` is a subset of `L`. -/
 theorem erealRealStrictSupp_subset (L : Set (X → ℝ)) (f : X → EReal) :
     erealRealStrictSupp L f ⊆ L := sep_subset _ _
+
 /-- Strict extended-real support is contained in non-strict extended-real support. -/
 theorem erealRealStrictSupp_subset_erealRealSupp (L : Set (X → ℝ)) (f : X → EReal) :
     erealRealStrictSupp L f ⊆ erealRealSupp L f :=
   fun _ ⟨hl, hlt⟩ ↦ ⟨hl, fun x ↦ (hlt x).le⟩
+
 /-- `erealRealStrictSupp` is monotone in `L`. -/
 theorem erealRealStrictSupp_mono_left {L₁ L₂ : Set (X → ℝ)} (h : L₁ ⊆ L₂) (f : X → EReal) :
     erealRealStrictSupp L₁ f ⊆ erealRealStrictSupp L₂ f := fun _ ⟨hl, hlt⟩ ↦ ⟨h hl, hlt⟩
+
 /-- `erealRealStrictSupp` is monotone in `f`. -/
 theorem erealRealStrictSupp_mono_right (L : Set (X → ℝ)) {f g : X → EReal} (h : f ≤ g) :
     erealRealStrictSupp L f ⊆ erealRealStrictSupp L g :=
   fun _ ⟨hl, hlt⟩ ↦ ⟨hl, fun x ↦ (hlt x).trans_le (h x)⟩
+
 @[simp] theorem erealRealStrictSupp_top (L : Set (X → ℝ)) :
     erealRealStrictSupp L (⊤ : X → EReal) = L := by ext l; simp [EReal.coe_lt_top]
+
 @[simp] theorem erealRealStrictSupp_bot [Nonempty X] (L : Set (X → ℝ)) :
     erealRealStrictSupp L (⊥ : X → EReal) = ∅ :=
   eq_empty_of_subset_empty ((erealRealStrictSupp_subset_erealRealSupp L ⊥).trans

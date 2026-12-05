@@ -52,34 +52,43 @@ def OrthogonalAut (B : LinearMap.BilinForm R M) : Subgroup (M ≃ₗ[R] M) where
     have hx : f ((f⁻¹ : M ≃ₗ[R] M) x) = x := LinearEquiv.congr_fun (mul_inv_cancel f) x
     have hy : f ((f⁻¹ : M ≃ₗ[R] M) y) = y := LinearEquiv.congr_fun (mul_inv_cancel f) y
     rw [← hf, hx, hy]
+
 /-- Membership criterion for `OrthogonalAut B`. -/
 theorem mem_orthogonalAut_iff {B : LinearMap.BilinForm R M} {g : M ≃ₗ[R] M} :
     g ∈ OrthogonalAut B ↔ ∀ x y : M, B (g x) (g y) = B x y := Iff.rfl
+
 /-- An orthogonal automorphism preserves diagonal self-pairings `B x x`. -/
 theorem orthogonalAut_apply_self {B : LinearMap.BilinForm R M} {g : M ≃ₗ[R] M}
     (hg : g ∈ OrthogonalAut B) (x : M) : B (g x) (g x) = B x x := hg x x
+
 /-- An orthogonal automorphism satisfies `B.comp ↑g ↑g = B` as bilinear forms. -/
 theorem orthogonalAut_comp_eq {B : LinearMap.BilinForm R M} {g : M ≃ₗ[R] M}
     (hg : g ∈ OrthogonalAut B) : B.comp (g : M →ₗ[R] M) (g : M →ₗ[R] M) = B := by
   ext x y
   exact hg x y
+
 /-- The determinant homomorphism `det : O(M, B) →* Rˣ` obtained by restricting `LinearEquiv.det`. -/
 noncomputable def orthogonalDetHom (B : LinearMap.BilinForm R M) : OrthogonalAut B →* Rˣ :=
   LinearEquiv.det.comp (OrthogonalAut B).subtype
+
 @[scoped simp] theorem orthogonalDetHom_apply (B : LinearMap.BilinForm R M) (g : OrthogonalAut B) :
     orthogonalDetHom B g = LinearEquiv.det g.1 := rfl
+
 /-- The special orthogonal subgroup `SO(M, B)` inside `O(M, B)`, defined as `ker(det)`. -/
 noncomputable def SpecialOrthogonalAut (B : LinearMap.BilinForm R M) : Subgroup (OrthogonalAut B) :=
   (orthogonalDetHom B).ker
+
 /-- Membership in `SpecialOrthogonalAut B` holds if and only if `LinearEquiv.det g.1 = 1`. -/
 theorem mem_specialOrthogonalAut_iff {B : LinearMap.BilinForm R M} {g : OrthogonalAut B} :
     g ∈ SpecialOrthogonalAut B ↔ LinearEquiv.det g.1 = 1 := Iff.rfl
+
 /-- Polarization identity `4 B(x, y) = B(x + y, x + y) - B(x - y, x - y)` for symmetric `B`. -/
 theorem four_mul_apply_eq_sub {B : LinearMap.BilinForm R M} (hSymm : B.IsSymm) (x y : M) :
     (4 : R) * B x y = B (x + y) (x + y) - B (x - y) (x - y) := by
   simp only [map_add, map_sub, LinearMap.add_apply, LinearMap.sub_apply]
   rw [hSymm.eq y x]
   ring
+
 /-- Parallelogram identity `B(v - e, v - e) + B(v + e, v + e) = 2 B(v, v) + 2 B(e, e)`. -/
 theorem parallelogram_bilinForm {B : LinearMap.BilinForm R M} (hSymm : B.IsSymm) (v e : M) :
     B (v - e) (v - e) + B (v + e) (v + e) = (2 : R) * B v v + (2 : R) * B e e := by
@@ -108,11 +117,14 @@ theorem exists_anisotropic_of_nontrivial [Nontrivial V] {B : LinearMap.BilinForm
     rw [show (4 : K) = (2 : K) * (2 : K) by norm_num]
     exact mul_ne_zero hChar hChar
   exact hy ((mul_eq_zero.mp hFour).resolve_left hFourNe)
+
 /-- Underlying map of the Picard--Lefschetz reflection: `v ↦ v - (2 B(v, δ) / B(δ, δ)) • δ`. -/
 noncomputable def orthReflectionFun (B : LinearMap.BilinForm K V) (δ v : V) : V :=
   v - (2 * B v δ / B δ δ) • δ
+
 @[simp] theorem orthReflectionFun_zero (B : LinearMap.BilinForm K V) (δ : V) :
     orthReflectionFun B δ 0 = 0 := by simp [orthReflectionFun]
+
 /-- Applying `orthReflectionFun B δ` to an anisotropic root `δ` negates `δ`. -/
 theorem orthReflectionFun_self {B : LinearMap.BilinForm K V} {δ : V} (hδ : B δ δ ≠ 0) :
     orthReflectionFun B δ δ = -δ := by
@@ -123,9 +135,11 @@ theorem orthReflectionFun_self {B : LinearMap.BilinForm K V} {δ : V} (hδ : B �
     _ = ((1 : K) - 2) • δ := (sub_smul (1 : K) (2 : K) δ).symm
     _ = (-1 : K) • δ := by norm_num
     _ = -δ := neg_one_smul K δ
+
 /-- Any vector `v` satisfying `B v δ = 0` is fixed by `orthReflectionFun B δ`. -/
 theorem orthReflectionFun_of_ortho {B : LinearMap.BilinForm K V} {δ v : V} (hv : B v δ = 0) :
     orthReflectionFun B δ v = v := by simp [orthReflectionFun, hv]
+
 /-- For an anisotropic vector `δ` (`B δ δ ≠ 0`), `orthReflectionFun B δ` is involutive. -/
 theorem orthReflectionFun_involutive {B : LinearMap.BilinForm K V} {δ : V} (hδ : B δ δ ≠ 0) :
     Function.Involutive (orthReflectionFun B δ) := by
@@ -141,6 +155,7 @@ theorem orthReflectionFun_involutive {B : LinearMap.BilinForm K V} {δ : V} (hδ
     simp only [c]
     ring
   rw [hCoeff, neg_smul, sub_neg_eq_add, sub_add_cancel]
+
 /-- Linear map packaging of `orthReflectionFun B δ`. -/
 noncomputable def orthReflectionLinearMap (B : LinearMap.BilinForm K V) (δ : V) : V →ₗ[K] V where
   toFun := orthReflectionFun B δ
@@ -152,25 +167,31 @@ noncomputable def orthReflectionLinearMap (B : LinearMap.BilinForm K V) (δ : V)
     unfold orthReflectionFun
     rw [map_smul, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply,
       show 2 * (r * B x δ) / B δ δ = r * (2 * B x δ / B δ δ) by ring, mul_smul, smul_sub]
+
 /-- Picard--Lefschetz orthogonal reflection `R_δ : V ≃ₗ[K] V` along an anisotropic root `δ`. -/
 noncomputable def orthReflection (B : LinearMap.BilinForm K V) (δ : V) (hδ : B δ δ ≠ 0) :
     V ≃ₗ[K] V :=
   LinearEquiv.ofInvolutive (orthReflectionLinearMap B δ) (orthReflectionFun_involutive hδ)
+
 /-- Pointwise formula for `orthReflection B δ hδ`. -/
 theorem orthReflection_apply (B : LinearMap.BilinForm K V) (δ : V) (hδ : B δ δ ≠ 0) (v : V) :
     orthReflection B δ hδ v = v - (2 * B v δ / B δ δ) • δ := rfl
+
 /-- An anisotropic reflection sends its root `δ` to `-δ`. -/
 theorem orthReflection_self {B : LinearMap.BilinForm K V} {δ : V} (hδ : B δ δ ≠ 0) :
     orthReflection B δ hδ δ = -δ := orthReflectionFun_self hδ
+
 /-- For symmetric `B`, an anisotropic reflection fixes `(K ∙ δ)ᗮ` pointwise. -/
 theorem orthReflection_of_mem_orthogonal {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     {δ w : V} (hδ : B δ δ ≠ 0) (hw : w ∈ B.orthogonal (K ∙ δ)) : orthReflection B δ hδ w = w :=
   orthReflectionFun_of_ortho ((hSymm.eq w δ).trans (hw δ (Submodule.mem_span_singleton_self δ)))
+
 /-- An anisotropic reflection is involutive in `(V ≃ₗ[K] V)`. -/
 theorem orthReflection_mul_self {B : LinearMap.BilinForm K V} {δ : V} (hδ : B δ δ ≠ 0) :
     orthReflection B δ hδ * orthReflection B δ hδ = 1 := by
   ext v
   exact orthReflectionFun_involutive hδ v
+
 /-- Every anisotropic reflection `orthReflection B δ hδ` preserves any symmetric form `B`. -/
 theorem orthReflection_mem_orthogonalAut {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     {δ : V} (hδ : B δ δ ≠ 0) : orthReflection B δ hδ ∈ OrthogonalAut B := by
@@ -180,20 +201,25 @@ theorem orthReflection_mem_orthogonalAut {B : LinearMap.BilinForm K V} (hSymm : 
   rw [hSymm.eq δ y]
   field_simp [hδ]
   ring
+
 /-- Bundled element of `OrthogonalAut B` attached to an anisotropic root `δ`. -/
 noncomputable def orthReflectionAut (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm)
     (δ : V) (hδ : B δ δ ≠ 0) : OrthogonalAut B :=
   ⟨orthReflection B δ hδ, orthReflection_mem_orthogonalAut hSymm hδ⟩
+
 /-- Generating set of `OrthogonalAut B` consisting of all anisotropic reflections. -/
 def reflectionSet (B : LinearMap.BilinForm K V) : Set (OrthogonalAut B) :=
   {r : OrthogonalAut B | ∃ (δ : V) (hδ : B δ δ ≠ 0), r.1 = orthReflection B δ hδ}
+
 /-- Subgroup of `OrthogonalAut B` generated by anisotropic Picard--Lefschetz reflections. -/
 def reflectionSubgroup (B : LinearMap.BilinForm K V) : Subgroup (OrthogonalAut B) :=
   Subgroup.closure (reflectionSet B)
+
 /-- Every bundled anisotropic reflection belongs to `reflectionSubgroup B`. -/
 theorem orthReflectionAut_mem_reflectionSubgroup {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     {δ : V} (hδ : B δ δ ≠ 0) : orthReflectionAut B hSymm δ hδ ∈ reflectionSubgroup B :=
   Subgroup.subset_closure ⟨δ, hδ, rfl⟩
+
 /-- If `B v v = B e e` and `v - e` is anisotropic, `R_{v - e}` maps `v` to `e`. -/
 theorem orthReflection_sub_eq_of_norm_eq {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     {v e : V} (hNorm : B v v = B e e) (hSub : B (v - e) (v - e) ≠ 0) :
@@ -204,6 +230,7 @@ theorem orthReflection_sub_eq_of_norm_eq {B : LinearMap.BilinForm K V} (hSymm : 
     rw [hSymm.eq e v, hNorm]
     ring
   rw [hNum, div_self hSub, one_smul, sub_sub_cancel]
+
 /-- If `B v v = B e e` and `v + e` is anisotropic, `R_{v + e}` maps `v` to `-e`. -/
 theorem orthReflection_add_eq_neg_of_norm_eq {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
     {v e : V} (hNorm : B v v = B e e) (hAdd : B (v + e) (v + e) ≠ 0) :
@@ -215,6 +242,7 @@ theorem orthReflection_add_eq_neg_of_norm_eq {B : LinearMap.BilinForm K V} (hSym
     ring
   rw [hNum, div_self hAdd, one_smul]
   abel
+
 /-- Over a field with `(2 : K) ≠ 0`, if `B e e ≠ 0` and `B v v = B e e`, then `v - e` or `v + e`
 is anisotropic. -/
 theorem sub_or_add_anisotropic_of_norm_eq {B : LinearMap.BilinForm K V} (hChar : (2 : K) ≠ 0)
@@ -258,11 +286,13 @@ theorem det_sq_eq_one_of_mem_orthogonalAut {B : LinearMap.BilinForm K V}
   apply Units.ext
   simpa [Units.val_pow_eq_pow_val] using
     sub_eq_zero.mp ((mul_eq_zero.mp hZero).resolve_right hDetB)
+
 /-- For `g : OrthogonalAut B` on a finite-dimensional nondegenerate space,
 `(orthogonalDetHom B g) ^ 2 = 1`. -/
 theorem orthogonalDetHom_sq_eq_one {B : LinearMap.BilinForm K V}
     (hNondegen : B.Nondegenerate) (g : OrthogonalAut B) : orthogonalDetHom B g ^ 2 = 1 :=
   det_sq_eq_one_of_mem_orthogonalAut hNondegen g.2
+
 /-- Every orthogonal automorphism on a finite-dimensional nondegenerate space has determinant
 `1` or `-1` in `Kˣ`. -/
 theorem orthogonalDetHom_eq_one_or_neg_one {B : LinearMap.BilinForm K V}
@@ -273,6 +303,7 @@ theorem orthogonalDetHom_eq_one_or_neg_one {B : LinearMap.BilinForm K V}
   rcases sq_eq_one_iff.mp hSqK with hPos | hNeg
   · exact Or.inl (Units.ext hPos)
   · exact Or.inr (Units.ext hNeg)
+
 /-- Existence of an orthogonal basis of anisotropic vectors for a nondegenerate symmetric
 bilinear form on a finite-dimensional space over a field with `(2 : K) ≠ 0`. -/
 theorem exists_orthogonal_basis_nondegenerate {B : LinearMap.BilinForm K V}
@@ -283,6 +314,7 @@ theorem exists_orthogonal_basis_nondegenerate {B : LinearMap.BilinForm K V}
   obtain ⟨v, hvOrtho⟩ := B.exists_orthogonal_basis (LinearMap.BilinForm.isSymm_iff.mp hSymm)
   have hvBilin : B.iIsOrtho v := hvOrtho
   exact ⟨v, hvBilin, fun i ↦ hvBilin.not_isOrtho_basis_self_of_nondegenerate hNondegen i⟩
+
 /-- Every Picard--Lefschetz orthogonal reflection `orthReflection B δ hδ` on a finite-dimensional
 symmetric bilinear space has determinant `-1`. -/
 theorem det_orthReflection {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
@@ -314,6 +346,7 @@ theorem det_orthReflection {B : LinearMap.BilinForm K V} (hSymm : B.IsSymm)
       finrank_span_singleton (B.ne_zero_of_not_isOrtho_self δ hδ), pow_one, mul_one]
   apply Units.ext
   simpa [LinearEquiv.coe_det] using hDetLin
+
 /-- On a nontrivial finite-dimensional nondegenerate symmetric bilinear space in characteristic
 not `2`, `[O(V, B) : SO(V, B)] = 2`. -/
 theorem specialOrthogonalAut_index_eq_two [Nontrivial V] {B : LinearMap.BilinForm K V}
@@ -353,11 +386,13 @@ private lemma exists_ortho_decomp {B : LinearMap.BilinForm K V} {e : V} (he : B 
   rcases hd : d.symm v with ⟨u, w⟩
   refine ⟨u, w, ?_⟩
   rw [← d.apply_symm_apply v, hd, Submodule.coe_prodEquivOfIsCompl']
+
 private noncomputable def liftOrthogonalEquiv {B : LinearMap.BilinForm K V}
     {e : V} (he : B e e ≠ 0) (f : B.orthogonal (K ∙ e) ≃ₗ[K] B.orthogonal (K ∙ e)) : V ≃ₗ[K] V :=
   let d := Submodule.prodEquivOfIsCompl (K ∙ e) (B.orthogonal (K ∙ e))
     (B.isCompl_span_singleton_orthogonal he)
   d.symm.trans (((LinearEquiv.refl K (K ∙ e)).prodCongr f).trans d)
+
 private lemma liftOrthogonalEquiv_span {B : LinearMap.BilinForm K V}
     {e : V} (he : B e e ≠ 0) (f : B.orthogonal (K ∙ e) ≃ₗ[K] B.orthogonal (K ∙ e)) (u : K ∙ e) :
     liftOrthogonalEquiv he f (u : V) = (u : V) := by
@@ -366,6 +401,7 @@ private lemma liftOrthogonalEquiv_span {B : LinearMap.BilinForm K V}
   simp only [LinearEquiv.trans_apply]
   rw [Submodule.prodEquivOfIsCompl_symm_apply_left (K ∙ e) (B.orthogonal (K ∙ e)) hCompl u]
   simp [LinearEquiv.prodCongr_apply]
+
 private lemma liftOrthogonalEquiv_ortho {B : LinearMap.BilinForm K V}
     {e : V} (he : B e e ≠ 0) (f : B.orthogonal (K ∙ e) ≃ₗ[K] B.orthogonal (K ∙ e))
     (w : B.orthogonal (K ∙ e)) : liftOrthogonalEquiv he f (w : V) = (f w : V) := by
@@ -374,6 +410,7 @@ private lemma liftOrthogonalEquiv_ortho {B : LinearMap.BilinForm K V}
   simp only [LinearEquiv.trans_apply]
   rw [Submodule.prodEquivOfIsCompl_symm_apply_right (K ∙ e) (B.orthogonal (K ∙ e)) hCompl w]
   simp [LinearEquiv.prodCongr_apply]
+
 private lemma liftOrthogonalEquiv_mem_orthogonalAut {B : LinearMap.BilinForm K V}
     (hSymm : B.IsSymm) {e : V} (he : B e e ≠ 0)
     (f : OrthogonalAut (B.restrict (B.orthogonal (K ∙ e)))) :
@@ -390,6 +427,7 @@ private lemma liftOrthogonalEquiv_mem_orthogonalAut {B : LinearMap.BilinForm K V
   have h4 : B (f.1 wx : V) (uy : V) = 0 := (hSymm.eq (f.1 wx) uy).trans ((f.1 wx).2 uy uy.2)
   have hSub : B (f.1 wx : V) (f.1 wy : V) = B (wx : V) (wy : V) := f.2 wx wy
   simp only [map_add, LinearMap.add_apply, h1, h2, h3, h4, hSub, add_zero, zero_add]
+
 private noncomputable def liftOrthogonalHom {B : LinearMap.BilinForm K V}
     (hSymm : B.IsSymm) {e : V} (he : B e e ≠ 0) :
     OrthogonalAut (B.restrict (B.orthogonal (K ∙ e))) →* OrthogonalAut B where
@@ -412,6 +450,7 @@ private noncomputable def liftOrthogonalHom {B : LinearMap.BilinForm K V}
       (liftOrthogonalEquiv he f.1).map_add,
       liftOrthogonalEquiv_span he f.1 u, liftOrthogonalEquiv_ortho he f.1 (g.1 w)]
     rfl
+
 private lemma liftOrthogonalHom_reflection {B : LinearMap.BilinForm K V}
     (hSymm : B.IsSymm) {e : V} (he : B e e ≠ 0) (δ : B.orthogonal (K ∙ e))
     (hδ : (B.restrict (B.orthogonal (K ∙ e))) δ δ ≠ 0) : liftOrthogonalHom hSymm he
@@ -432,6 +471,7 @@ private lemma liftOrthogonalHom_reflection {B : LinearMap.BilinForm K V}
       mul_zero, zero_div, zero_smul, sub_zero]
   rw [huRefl]
   rfl
+
 private lemma liftOrthogonalHom_maps_reflectionSubgroup {B : LinearMap.BilinForm K V}
     (hSymm : B.IsSymm) {e : V} (he : B e e ≠ 0)
     {f : OrthogonalAut (B.restrict (B.orthogonal (K ∙ e)))}
@@ -447,6 +487,7 @@ private lemma liftOrthogonalHom_maps_reflectionSubgroup {B : LinearMap.BilinForm
     rw [hrEq, liftOrthogonalHom_reflection hSymm he δ hδ]
     exact orthReflectionAut_mem_reflectionSubgroup hSymm hδ
   exact hSub hf
+
 private lemma exists_liftOrthogonalHom_of_fix {B : LinearMap.BilinForm K V}
     (hSymm : B.IsSymm) {e : V} (he : B e e ≠ 0) (g : OrthogonalAut B) (hFix : g.1 e = e) :
     ∃ f : OrthogonalAut (B.restrict (B.orthogonal (K ∙ e))),
@@ -474,6 +515,7 @@ private lemma exists_liftOrthogonalHom_of_fix {B : LinearMap.BilinForm K V}
     liftOrthogonalEquiv_span he fEquiv u, liftOrthogonalEquiv_ortho he fEquiv w,
     ← hc, g.1.map_smul, hFix]
   rfl
+
 private lemma list_reverse_prod_inv {B : LinearMap.BilinForm K V}
     (L : List (OrthogonalAut B)) (hL : ∀ r ∈ L, r ∈ reflectionSet B) :
     L.reverse.prod = L.prod⁻¹ := by
@@ -549,6 +591,7 @@ private theorem cartan_dieudonne_aux :
         (Subgroup.mul_mem _
           (Subgroup.inv_mem _ (orthReflectionAut_mem_reflectionSubgroup hSymm he))
           (hOfFix (r₂ * (r₁ * g)) hFix₂))
+
 /-- **Cartan--Dieudonné Theorem**: over any field `K` with `(2 : K) ≠ 0`, on a finite-dimensional
 vector space `V` equipped with a nondegenerate symmetric bilinear form `B`, every orthogonal
 transformation `g ∈ OrthogonalAut B` belongs to the subgroup generated by anisotropic
@@ -558,6 +601,7 @@ theorem reflectionSubgroup_eq_top {K V : Type*} [Field K] [AddCommGroup V] [Modu
     (hChar : (2 : K) ≠ 0) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate) :
     reflectionSubgroup B = ⊤ :=
   cartan_dieudonne_aux (Module.finrank K V) V B hChar hSymm hNondegen rfl
+
 /-- Explicit reflection factorization corollary of the Cartan--Dieudonné theorem: every
 `g : OrthogonalAut B` is the product of a finite list of anisotropic reflections. -/
 theorem exists_list_reflections_prod_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -586,8 +630,10 @@ section DworkHypersurfaceDefs
 /-- Homogeneous degree-`N` Dwork polynomial `(∑ i, x i ^ N) - N * t * ∏ i, x i`. -/
 def dworkPoly (N : ℕ) {R : Type*} [CommRing R] (t : R) (x : Fin N → R) : R :=
   (∑ i, x i ^ N) - (N : R) * t * ∏ i, x i
+
 @[simp] theorem dworkPoly_zero_param (N : ℕ) {R : Type*} [CommRing R] (x : Fin N → R) :
     dworkPoly N (0 : R) x = ∑ i, x i ^ N := by simp [dworkPoly]
+
 @[simp] theorem dworkPoly_smul (N : ℕ) {R : Type*} [CommRing R] (t c : R) (x : Fin N → R) :
     dworkPoly N t (c • x) = c ^ N * dworkPoly N t x := by
   unfold dworkPoly
@@ -597,21 +643,26 @@ def dworkPoly (N : ℕ) {R : Type*} [CommRing R] (t : R) (x : Fin N → R) : R :
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   simp only [Pi.smul_apply, smul_eq_mul, hSum, hProd]
   ring
+
 /-- Vanishing criterion for `dworkPoly N t x`. -/
 theorem dworkPoly_eq_zero_iff (N : ℕ) {R : Type*} [CommRing R] (t : R) (x : Fin N → R) :
     dworkPoly N t x = 0 ↔ (∑ i, x i ^ N) = (N : R) * t * ∏ i, x i := sub_eq_zero
+
 /-- Punctured affine cone `{x : Fin N → Fq | x ≠ 0 ∧ ∑ x_i^N = N t ∏ x_i}` of the Dwork pencil. -/
 def dworkConeFinset (N : ℕ) {Fq : Type*} [CommRing Fq] [Fintype Fq] [DecidableEq Fq]
     (t : Fq) : Finset (Fin N → Fq) :=
   Finset.univ.filter fun x ↦ x ≠ 0 ∧ (∑ i, x i ^ N) = (N : Fq) * t * ∏ i, x i
+
 /-- Membership criterion for `dworkConeFinset N t`. -/
 theorem mem_dworkConeFinset_iff (N : ℕ) {Fq : Type*} [CommRing Fq] [Fintype Fq] [DecidableEq Fq]
     (t : Fq) (x : Fin N → Fq) :
     x ∈ dworkConeFinset N t ↔ x ≠ 0 ∧ (∑ i, x i ^ N) = (N : Fq) * t * ∏ i, x i := by
   simp [dworkConeFinset]
+
 /-- Projective point count `|X_t(𝔽_q)| := #(dworkConeFinset N t) / (q - 1)` in `ℙ^{N-1}(𝔽_q)`. -/
 def dworkPointCount (N : ℕ) {Fq : Type*} [CommRing Fq] [Fintype Fq] [DecidableEq Fq] (t : Fq) : ℕ :=
   (dworkConeFinset N t).card / (Fintype.card Fq - 1)
+
 /-- Primitive middle Frobenius trace `|X_t(𝔽_q)| - ∑_{k=0}^{N-2} q^k` in `ℤ`. -/
 def dworkPrimitiveTrace (N : ℕ) {Fq : Type*} [CommRing Fq] [Fintype Fq] [DecidableEq Fq]
     (t : Fq) : ℤ :=
@@ -622,6 +673,7 @@ section DworkScalingAndCoprimeFermat
 private def firstNonzeroCoord {Fq : Type*} [Zero Fq] [DecidableEq Fq] : ∀ {N : ℕ}, (Fin N → Fq) → Fq
   | 0, _ => 0
   | _ + 1, x => if x 0 ≠ 0 then x 0 else firstNonzeroCoord (fun j ↦ x j.succ)
+
 private lemma firstNonzeroCoord_ne_zero {Fq : Type*} [Zero Fq] [DecidableEq Fq] :
     ∀ {N : ℕ} {x : Fin N → Fq}, x ≠ 0 → firstNonzeroCoord x ≠ 0
   | 0, x, hx => (hx (Subsingleton.elim x 0)).elim
@@ -632,6 +684,7 @@ private lemma firstNonzeroCoord_ne_zero {Fq : Type*} [Zero Fq] [DecidableEq Fq] 
     · push Not at h0
       refine firstNonzeroCoord_ne_zero fun hTail ↦ hx (funext fun i ↦ ?_)
       exact Fin.cases h0 (fun j ↦ congr_fun hTail j) i
+
 private lemma firstNonzeroCoord_smul {Fq : Type*} [Field Fq] [DecidableEq Fq] {c : Fq}
     (hc : c ≠ 0) : ∀ {N : ℕ} (x : Fin N → Fq), firstNonzeroCoord (c • x) = c * firstNonzeroCoord x
   | 0, _ => by simp [firstNonzeroCoord]
@@ -642,6 +695,7 @@ private lemma firstNonzeroCoord_smul {Fq : Type*} [Field Fq] [DecidableEq Fq] {c
       exact firstNonzeroCoord_smul hc (fun j ↦ x j.succ)
     · have hc0 : c * x 0 ≠ 0 := mul_ne_zero hc h0
       simp only [Pi.smul_apply, smul_eq_mul, h0, hc0, ne_eq, not_false_eq_true, ↓reduceIte]
+
 /-- Scaling by any unit `u : Fqˣ` preserves `dworkConeFinset N t`. -/
 theorem units_smul_mem_dworkConeFinset_iff (N : ℕ) {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (t : Fq) (u : Fqˣ) (x : Fin N → Fq) :
@@ -654,12 +708,14 @@ theorem units_smul_mem_dworkConeFinset_iff (N : ℕ) {Fq : Type*} [Field Fq] [Fi
   calc
     x = ((u⁻¹ : Fqˣ) : Fq) • ((u : Fq) • x) := by simp [smul_smul]
     _ = 0 := by rw [h0, smul_zero]
+
 /-- The scaling action of `Fqˣ` on nonzero tuples `x : Fin N → Fq` is free. -/
 theorem units_smul_eq_self_iff_of_ne_zero {N : ℕ} {Fq : Type*} [Field Fq]
     (u : Fqˣ) {x : Fin N → Fq} (hx : x ≠ 0) : (u : Fq) • x = x ↔ u = 1 := by
   refine ⟨fun hEq ↦ ?_, fun h1 ↦ by rw [h1, Units.val_one, one_smul]⟩
   obtain ⟨i, hi⟩ := Classical.not_forall.mp (mt funext hx)
   exact Units.ext (mul_right_cancel₀ hi (by simpa [one_mul] using congr_fun hEq i))
+
 private lemma card_dworkConeFinset_eq_norm_mul (N : ℕ) {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (t : Fq) : (dworkConeFinset N t).card =
       ((dworkConeFinset N t).filter fun y ↦ firstNonzeroCoord y = 1).card *
@@ -698,16 +754,19 @@ private lemma card_dworkConeFinset_eq_norm_mul (N : ℕ) {Fq : Type*} [Field Fq]
       change (u : Fq) • (((u⁻¹ : Fqˣ) : Fq) • x) = x
       simp [smul_smul]
   rw [hBij, Finset.card_product, Finset.card_univ, Fintype.card_units]
+
 /-- Over any finite field `Fq`, `(Fintype.card Fq - 1)` divides `(dworkConeFinset N t).card`. -/
 theorem card_sub_one_dvd_card_dworkConeFinset (N : ℕ) {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (t : Fq) : (Fintype.card Fq - 1) ∣ (dworkConeFinset N t).card := by
   rw [card_dworkConeFinset_eq_norm_mul N t]
   exact Nat.dvd_mul_left (Fintype.card Fq - 1) _
+
 /-- Exact division identity `dworkPointCount N t * (q - 1) = #(dworkConeFinset N t)`. -/
 theorem dworkPointCount_mul_card_sub_one (N : ℕ) {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (t : Fq) :
     dworkPointCount N t * (Fintype.card Fq - 1) = (dworkConeFinset N t).card :=
   Nat.div_mul_cancel (card_sub_one_dvd_card_dworkConeFinset N t)
+
 /-- When `1 ≤ N` and `Nat.Coprime N (Fintype.card Fq - 1)`, `x ↦ x ^ N` on `Fq` is bijective. -/
 theorem pow_bijective_of_coprime {N : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
     (hN : 1 ≤ N) (hCop : Nat.Coprime N (Fintype.card Fq - 1)) :
@@ -736,10 +795,12 @@ theorem pow_bijective_of_coprime {N : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
         Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one huN) (orderOf_dvd_of_pow_eq_one huQ)
       rw [hCop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at hOrd
       exact congr_arg Units.val (mul_inv_eq_one.mp hOrd)
+
 /-- Bundled equivalence `Fq ≃ Fq` given by `x ↦ x ^ N` when `gcd(N, q - 1) = 1` and `1 ≤ N`. -/
 noncomputable def powEquivOfCoprime {N : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
     (hN : 1 ≤ N) (hCop : Nat.Coprime N (Fintype.card Fq - 1)) : Fq ≃ Fq :=
   Equiv.ofBijective (fun x : Fq ↦ x ^ N) (pow_bijective_of_coprime hN hCop)
+
 private lemma card_hyperplaneCone_eq {N : ℕ} {Fq : Type*} [CommRing Fq] [Fintype Fq]
     [DecidableEq Fq] (hN : 1 ≤ N) :
     (Finset.univ.filter fun y : Fin N → Fq ↦ y ≠ 0 ∧ ∑ i, y i = 0).card =
@@ -766,6 +827,7 @@ private lemma card_hyperplaneCone_eq {N : ℕ} {Fq : Type*} [CommRing Fq] [Finty
       exact Fin.cons_self_tail y
     rw [hBij, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
   rw [hErase, Finset.card_erase_of_mem hZeroMem, hCardZeroSum]
+
 private lemma geom_sum_mul_sub_one (q m : ℕ) (hq : 1 ≤ q) :
     (∑ k ∈ Finset.range m, q ^ k) * (q - 1) = q ^ m - 1 := by
   induction m with
@@ -775,6 +837,7 @@ private lemma geom_sum_mul_sub_one (q m : ℕ) (hq : 1 ≤ q) :
     have hqm : 1 ≤ q ^ m := Nat.one_le_pow m q hq
     have hqmLe : q ^ m ≤ q ^ m * q := Nat.le_mul_of_pos_right (q ^ m) hq
     lia
+
 /-- **Theorem A (Coprime Fermat Hyperplane Bijection)**: when `2 ≤ N` and
 `Nat.Coprime N (Fintype.card Fq - 1)`, `|X_0(𝔽_q)| = ∑_{k=0}^{N-2} q^k`. -/
 theorem dworkPointCount_zero_of_coprime {N : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
@@ -806,6 +869,7 @@ theorem dworkPointCount_zero_of_coprime {N : ℕ} {Fq : Type*} [Field Fq] [Finty
   rw [hConeEq, card_hyperplaneCone_eq hN1,
     ← geom_sum_mul_sub_one (Fintype.card Fq) (N - 1) (by lia),
     Nat.mul_div_cancel _ (by lia : 0 < Fintype.card Fq - 1)]
+
 /-- If `2 ≤ N` and `Nat.Coprime N (Fintype.card Fq - 1)`, `dworkPrimitiveTrace N (0 : Fq) = 0`. -/
 theorem dworkPrimitiveTrace_zero_of_coprime {N : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (hN : 2 ≤ N) (hCop : Nat.Coprime N (Fintype.card Fq - 1)) :
@@ -825,6 +889,7 @@ theorem dworkQuadric_complete_square {R : Type*} [CommRing R] (t : R) (x : Fin 2
       (x 0 - t * x 1) ^ 2 = (t ^ 2 - 1) * x 1 ^ 2 := by
   rw [Fin.sum_univ_two, Fin.prod_univ_two, Nat.cast_two]
   exact ⟨fun h ↦ by linear_combination h, fun h ↦ by linear_combination h⟩
+
 /-- Over any finite field `Fq`, `dworkPointCount 2 t` equals the number of square roots of
 `t ^ 2 - 1` in `Fq`. -/
 theorem dworkPointCount_two_eq_card_sqrts {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
@@ -874,6 +939,7 @@ theorem dworkPointCount_two_eq_card_sqrts {Fq : Type*} [Field Fq] [Fintype Fq] [
   have hqGt1 : 1 < Fintype.card Fq := Fintype.one_lt_card
   unfold dworkPointCount
   rw [hConeCard, Nat.mul_div_cancel _ (by lia : 0 < Fintype.card Fq - 1)]
+
 /-- **Theorem B (`N = 2` Quadric Dwork Pencil & Orthogonal Reflection Character)**: over any
 finite field `Fq` of odd characteristic, `|X_t(𝔽_q)| = 1 + quadraticChar Fq (t ^ 2 - 1)`. -/
 theorem dworkPointCount_two_eq_one_add_quadraticChar {Fq : Type*} [Field Fq] [Fintype Fq]
@@ -885,6 +951,7 @@ theorem dworkPointCount_two_eq_one_add_quadraticChar {Fq : Type*} [Field Fq] [Fi
     simp
   rw [dworkPointCount_two_eq_card_sqrts t, hFinsetEq,
     quadraticChar_card_sqrts hChar (t ^ 2 - 1), add_comm]
+
 /-- For `N = 2` in odd characteristic, `dworkPrimitiveTrace 2 t = quadraticChar Fq (t ^ 2 - 1)`. -/
 theorem dworkPrimitiveTrace_two_eq_quadraticChar {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (hChar : ringChar Fq ≠ 2) (t : Fq) :
@@ -892,6 +959,7 @@ theorem dworkPrimitiveTrace_two_eq_quadraticChar {Fq : Type*} [Field Fq] [Fintyp
   unfold dworkPrimitiveTrace
   rw [dworkPointCount_two_eq_one_add_quadraticChar hChar t]
   simp
+
 /-- Smooth split quadric regime (`t ^ 2 - 1 ≠ 0` square): `dworkPointCount 2 t = 2`. -/
 theorem dworkPointCount_two_of_isSquare_ne_zero {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (hChar : ringChar Fq ≠ 2) {t : Fq}
@@ -899,18 +967,21 @@ theorem dworkPointCount_two_of_isSquare_ne_zero {Fq : Type*} [Field Fq] [Fintype
   have hZ := dworkPointCount_two_eq_one_add_quadraticChar hChar t
   rw [(quadraticChar_one_iff_isSquare ht).mpr hSq] at hZ
   lia
+
 /-- Conifold node at `t = 1`: `dworkPointCount 2 (1 : Fq) = 1` in odd characteristic. -/
 theorem dworkPointCount_two_one {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
     (hChar : ringChar Fq ≠ 2) : dworkPointCount 2 (1 : Fq) = 1 := by
   have hZ := dworkPointCount_two_eq_one_add_quadraticChar hChar (1 : Fq)
   simp at hZ
   lia
+
 /-- Conifold node at `t = -1`: `dworkPointCount 2 (-1 : Fq) = 1` in odd characteristic. -/
 theorem dworkPointCount_two_neg_one {Fq : Type*} [Field Fq] [Fintype Fq] [DecidableEq Fq]
     (hChar : ringChar Fq ≠ 2) : dworkPointCount 2 (-1 : Fq) = 1 := by
   have hZ := dworkPointCount_two_eq_one_add_quadraticChar hChar (-1 : Fq)
   simp at hZ
   lia
+
 /-- Smooth nonsplit quadric regime (`¬IsSquare (t ^ 2 - 1)`): `dworkPointCount 2 t = 0`. -/
 theorem dworkPointCount_two_of_not_isSquare {Fq : Type*} [Field Fq] [Fintype Fq]
     [DecidableEq Fq] (hChar : ringChar Fq ≠ 2) {t : Fq} (hNotSq : ¬IsSquare (t ^ 2 - 1)) :
@@ -927,6 +998,7 @@ variable {R M G : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Group G]
 
 /-- Automorphism group `Sp(M, ω) ≤ (M ≃ₗ[R] M)` preserving a bilinear form `ω`. -/
 def SymplecticAut (ω : LinearMap.BilinForm R M) : Subgroup (M ≃ₗ[R] M) := OrthogonalAut ω
+
 /-- Centralizer subgroup `Z_{Sp(ω)}(ρ)` of a representation `ρ : G →* SymplecticAut ω`. -/
 def SymplecticCentralizer (ω : LinearMap.BilinForm R M) (ρ : G →* SymplecticAut ω) :
     Subgroup (SymplecticAut ω) where
@@ -938,10 +1010,12 @@ def SymplecticCentralizer (ω : LinearMap.BilinForm R M) (ρ : G →* Symplectic
       C⁻¹ * ρ g = C⁻¹ * (ρ g * C) * C⁻¹ := by group
       _ = C⁻¹ * (C * ρ g) * C⁻¹ := by rw [← hC g]
       _ = ρ g * C⁻¹ := by group
+
 /-- Twisted conjugation scheme `{A ∈ Sp(ω) | ∀ g v, A (ρ₁(g) v) = ρ₂(g) (A v)}`. -/
 def SymplecticIntertwinerSet {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) : Set (SymplecticAut ω) :=
   {A : SymplecticAut ω | ∀ (g : G) (v : M), A.1 ((ρ₁ g).1 v) = (ρ₂ g).1 (A.1 v)}
+
 /-- Group-level characterization `A ∈ SymplecticIntertwinerSet ρ₁ ρ₂ ↔ ∀ g, A * ρ₁ g = ρ₂ g * A`. -/
 theorem mem_symplecticIntertwinerSet_iff_mul {ω : LinearMap.BilinForm R M}
     {ρ₁ ρ₂ : G →* SymplecticAut ω} {A : SymplecticAut ω} :
@@ -950,19 +1024,23 @@ theorem mem_symplecticIntertwinerSet_iff_mul {ω : LinearMap.BilinForm R M}
     fun hA g v ↦ congr_fun (congr_arg (fun u : SymplecticAut ω ↦ (u.1 : M → M)) (hA g)) v⟩
   ext v
   exact hA g v
+
 /-- Twisted conjugation action `(g, A) ↦ ρ₂(g) * A * ρ₁(g)⁻¹` of `G` on `SymplecticAut ω`. -/
 def twistedSymplecticConj {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) (g : G) (A : SymplecticAut ω) : SymplecticAut ω :=
   ρ₂ g * A * (ρ₁ g)⁻¹
+
 @[simp] theorem twistedSymplecticConj_one {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) (A : SymplecticAut ω) :
     twistedSymplecticConj ρ₁ ρ₂ 1 A = A := by simp [twistedSymplecticConj]
+
 @[simp] theorem twistedSymplecticConj_mul {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) (g₁ g₂ : G) (A : SymplecticAut ω) :
     twistedSymplecticConj ρ₁ ρ₂ (g₁ * g₂) A =
       twistedSymplecticConj ρ₁ ρ₂ g₁ (twistedSymplecticConj ρ₁ ρ₂ g₂ A) := by
   simp only [twistedSymplecticConj, map_mul]
   group
+
 /-- The `G`-fixed points of `twistedSymplecticConj ρ₁ ρ₂` equal `SymplecticIntertwinerSet ρ₁ ρ₂`. -/
 theorem mem_symplecticIntertwinerSet_iff_twistedConj_fixed {ω : LinearMap.BilinForm R M}
     {ρ₁ ρ₂ : G →* SymplecticAut ω} {A : SymplecticAut ω} :
@@ -976,6 +1054,7 @@ theorem mem_symplecticIntertwinerSet_iff_twistedConj_fixed {ω : LinearMap.Bilin
     calc
       A * ρ₁ g = (ρ₂ g * A * (ρ₁ g)⁻¹) * ρ₁ g := by rw [hFix]
       _ = ρ₂ g * A := by group
+
 /-- `SymplecticIntertwinerSet ρ₁ ρ₂` is nonempty iff `ρ₁` and `ρ₂` are symplectically conjugate. -/
 theorem symplecticIntertwinerSet_nonempty_iff {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) : (SymplecticIntertwinerSet ρ₁ ρ₂).Nonempty ↔
@@ -988,6 +1067,7 @@ theorem symplecticIntertwinerSet_nonempty_iff {ω : LinearMap.BilinForm R M}
   · refine mem_symplecticIntertwinerSet_iff_mul.mpr fun g ↦ ?_
     rw [hConj g]
     group
+
 /-- **Symplectic Intertwiner Torsor Theorem**: any basepoint `A₀ ∈ SymplecticIntertwinerSet ρ₁ ρ₂`
 identifies `SymplecticCentralizer ω ρ₁` bijectively with `SymplecticIntertwinerSet ρ₁ ρ₂`. -/
 def symplecticIntertwinerEquivCentralizer {ω : LinearMap.BilinForm R M}
@@ -1009,6 +1089,7 @@ def symplecticIntertwinerEquivCentralizer {ω : LinearMap.BilinForm R M}
       _ = ρ₁ g * (A₀⁻¹ * B.1) := by group⟩
   left_inv C := Subtype.ext (by group)
   right_inv B := Subtype.ext (by group)
+
 /-- Stabilizer subgroup `{g : G | twistedSymplecticConj ρ₁ ρ₂ g A = A}` of `A : SymplecticAut ω`. -/
 def twistedStabilizerSubgroup {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) (A : SymplecticAut ω) : Subgroup G where
@@ -1022,6 +1103,7 @@ def twistedStabilizerSubgroup {ω : LinearMap.BilinForm R M}
     have hStep : twistedSymplecticConj ρ₁ ρ₂ g⁻¹ (twistedSymplecticConj ρ₁ ρ₂ g A) = A := by
       rw [← twistedSymplecticConj_mul, inv_mul_cancel, twistedSymplecticConj_one]
     rwa [hg] at hStep
+
 /-- `G' ≤ twistedStabilizerSubgroup ρ₁ ρ₂ A` iff `A` lies in the `G'`-restricted intertwiner set. -/
 theorem stabilizer_le_iff_mem_restricted_intertwiner {ω : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* SymplecticAut ω) (A : SymplecticAut ω) (G' : Subgroup G) :
@@ -1029,6 +1111,7 @@ theorem stabilizer_le_iff_mem_restricted_intertwiner {ω : LinearMap.BilinForm R
       A ∈ SymplecticIntertwinerSet (ρ₁.comp G'.subtype) (ρ₂.comp G'.subtype) := by
   rw [mem_symplecticIntertwinerSet_iff_twistedConj_fixed]
   exact ⟨fun hLe g' ↦ hLe g'.2, fun hFixed g hg ↦ hFixed ⟨g, hg⟩⟩
+
 /-- **Subgroup Trivialization**: over `G' ≤ twistedStabilizerSubgroup ρ₁ ρ₂ A`, left multiplication
 by `A` intertwines untwisted `ρ₁`-conjugation with `twistedSymplecticConj ρ₁ ρ₂`, and when
 `G' ≤ ρ₁.ker ⊓ ρ₂.ker` the restricted intertwiner set equals `Set.univ`. -/
@@ -1051,13 +1134,16 @@ theorem twistedSymplecticConj_trivialization {ω : LinearMap.BilinForm R M}
     change ρ₂ g'.1 * B * (ρ₁ g'.1)⁻¹ = B
     rw [h1, h2]
     group
+
 /-- Centralizer subgroup `Z_{O(B)}(ρ)` of an orthogonal representation
 `ρ : G →* OrthogonalAut B`. -/
 def OrthogonalCentralizer (B : LinearMap.BilinForm R M) (ρ : G →* OrthogonalAut B) :
     Subgroup (OrthogonalAut B) := SymplecticCentralizer B ρ
+
 /-- Orthogonal intertwiner set `{A ∈ O(B) | ∀ g v, A (ρ₁(g) v) = ρ₂(g) (A v)}`. -/
 def OrthogonalIntertwinerSet {B : LinearMap.BilinForm R M}
     (ρ₁ ρ₂ : G →* OrthogonalAut B) : Set (OrthogonalAut B) := SymplecticIntertwinerSet ρ₁ ρ₂
+
 /-- Orthogonal intertwiner torsor equivalence `OrthogonalCentralizer B ρ₁ ≃ OrthogonalIntertwinerSet
 ρ₁ ρ₂` induced by any basepoint `A₀ ∈ OrthogonalIntertwinerSet ρ₁ ρ₂`. -/
 def orthogonalIntertwinerEquivCentralizer {B : LinearMap.BilinForm R M}
@@ -1073,6 +1159,7 @@ theorem not_coprime_three_card_zmod7_sub_one :
     3 ∣ (Fintype.card (ZMod 7) - 1) ∧ ¬Nat.Coprime 3 (Fintype.card (ZMod 7) - 1) := by
   rw [ZMod.card 7]
   decide
+
 /-- **Sharpness Counterexample (i) (`N = 3`, `Fq = ZMod 7`)**: when `3 ∣ (7 - 1)`, the cubic
 Fermat hypersurface `X_0(𝔽_7)` has `|X_0(𝔽_7)| = 9 ≠ 8 = 1 + 7`. -/
 theorem dworkPointCount_three_zero_zmod7 : dworkPointCount 3 (0 : ZMod 7) = 9 ∧
@@ -1109,11 +1196,13 @@ theorem dworkPointCount_three_zero_zmod7 : dworkPointCount 3 (0 : ZMod 7) = 9 �
   refine ⟨hCount, ?_⟩
   rw [hCount, ZMod.card 7]
   decide
+
 /-- At `N = 3` over `ZMod 7`, `dworkPrimitiveTrace 3 (0 : ZMod 7) = 1 ≠ 0`. -/
 theorem dworkPrimitiveTrace_three_zero_zmod7 : dworkPrimitiveTrace 3 (0 : ZMod 7) = 1 := by
   unfold dworkPrimitiveTrace
   rw [dworkPointCount_three_zero_zmod7.1, ZMod.card 7]
   decide
+
 /-- **Sharpness Counterexample (ii) — General Isotropic Complement Obstruction**: for any nonzero
 isotropic vector `δ` (`B δ δ = 0`), `(R ∙ δ)` is not complementary to `(R ∙ δ)ᗮ`. -/
 theorem not_isCompl_span_orthogonal_of_isotropic {R M : Type*} [CommRing R] [AddCommGroup M]
@@ -1128,6 +1217,7 @@ theorem not_isCompl_span_orthogonal_of_isotropic {R M : Type*} [CommRing R] [Add
     rw [← hCompl.inf_eq_bot]
     exact ⟨Submodule.mem_span_singleton_self δ, hMemOrtho⟩
   exact hδNe ((Submodule.mem_bot R).mp hBot)
+
 /-- **Sharpness Counterexample (ii) — General Isotropic Reflection Obstruction**: over a field `K`
 with `(2 : K) ≠ 0`, on a nondegenerate symmetric bilinear space `(V, B)`, if `δ ≠ 0` is isotropic
 (`B δ δ = 0`), every `r : OrthogonalAut B` with `∀ v, r.1 v - v ∈ K ∙ δ` equals `1`. -/
@@ -1160,6 +1250,7 @@ theorem eq_one_of_mem_orthogonalAut_sub_mem_span_isotropic {K V : Type*} [Field 
     have hFixWV : r.1 (w + v) = w + v := hOrthStep (w + v) hwv
     rw [map_add, hOrthStep w hw] at hFixWV
     exact add_left_cancel hFixWV
+
 /-- Standard symmetric nondegenerate dot-product bilinear form `(x, y) ↦ ∑ i, x i * y i`. -/
 def stdDotBilin (n : ℕ) (R : Type*) [CommRing R] : LinearMap.BilinForm R (Fin n → R) where
   toFun x :=
@@ -1182,6 +1273,7 @@ def stdDotBilin (n : ℕ) (R : Type*) [CommRing R] : LinearMap.BilinForm R (Fin 
     simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     ring
+
 /-- `stdDotBilin n R` is symmetric and nondegenerate over every commutative ring `R`. -/
 theorem stdDotBilin_isSymm_and_nondegenerate (n : ℕ) (R : Type*) [CommRing R] :
     (stdDotBilin n R).IsSymm ∧ (stdDotBilin n R).Nondegenerate := by
@@ -1195,8 +1287,10 @@ theorem stdDotBilin_isSymm_and_nondegenerate (n : ℕ) (R : Type*) [CommRing R] 
   · intro y hy
     ext i
     simpa [stdDotBilin, Pi.single_apply] using hy (Pi.single i 1)
+
 /-- Concrete nonzero isotropic vector `(1, 2)` in `Fin 2 → ZMod 5` satisfying `1² + 2² = 5 ≡ 0`. -/
 def zmod5IsotropicVec : Fin 2 → ZMod 5 := fun i ↦ if i = 0 then 1 else 2
+
 /-- Over `ZMod 5`, `zmod5IsotropicVec = (1, 2)` is nonzero, isotropic, and violates orthogonal
 direct-sum decomposition. -/
 theorem zmod5_not_isCompl_isotropic_span : zmod5IsotropicVec ≠ 0 ∧
@@ -1213,6 +1307,7 @@ theorem zmod5_not_isCompl_isotropic_span : zmod5IsotropicVec ≠ 0 ∧
 
 section ZMod5PrivateHelper
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 private lemma zmod5_reflection_aux (r : OrthogonalAut (stdDotBilin 2 (ZMod 5)))
     (hSpan : ∀ v : Fin 2 → ZMod 5, r.1 v - v ∈ ZMod 5 ∙ zmod5IsotropicVec) : r = 1 :=
   eq_one_of_mem_orthogonalAut_sub_mem_span_isotropic (by decide : (2 : ZMod 5) ≠ 0)

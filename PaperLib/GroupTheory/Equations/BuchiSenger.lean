@@ -59,6 +59,7 @@ private lemma primrec_fmOf {α : Type*} [Primcodable α] :
     fun _ ↦ rfl
 
 private def wConst {α : Type*} (a : α) : FreeMonoid (α ⊕ (ℕ ⊕ ℕ)) := FreeMonoid.of (.inl a)
+
 private def wVar {α : Type*} (v : ℕ ⊕ ℕ) : FreeMonoid (α ⊕ (ℕ ⊕ ℕ)) := FreeMonoid.of (.inr v)
 
 private def shiftSum (w₁ : ℕ) : ℕ ⊕ ℕ → ℕ ⊕ ℕ

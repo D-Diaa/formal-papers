@@ -390,6 +390,7 @@ end ActiveKKTEquiv
 section ProdNormHelpers
 private lemma norm_fst_le_prod {α β : Type*} [SeminormedAddCommGroup α] [SeminormedAddCommGroup β]
     (p : α × β) : ‖p.1‖ ≤ ‖p‖ := le_max_left _ _
+
 private lemma norm_snd_le_prod {α β : Type*} [SeminormedAddCommGroup α] [SeminormedAddCommGroup β]
     (p : α × β) : ‖p.2‖ ≤ ‖p‖ := le_max_right _ _
 end ProdNormHelpers
@@ -1299,7 +1300,9 @@ end NonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl
 
 private lemma hasFDerivAt_coord_sq (i : Fin 2) (x : R2) :

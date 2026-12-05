@@ -53,6 +53,7 @@ private lemma sum_rpow_le_rpow_sum_ennreal {ι : Type*} (s : Finset ι) (g : ι 
   | cons _ _ _ ih =>
     rw [Finset.sum_cons, Finset.sum_cons]
     exact (add_le_add le_rfl ih).trans (ENNReal.add_rpow_le_rpow_add _ _ hr)
+
 /-- Exponent comparison in `ℝ≥0∞` (`0 < p ≤ q`): `V_q(f, s) ≤ V_p(f, s) ^ (q / p)`. -/
 theorem ePVariationOn_le_rpow_of_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (f : α → M) (s : Set α) :
     ePVariationOn q f s ≤ ePVariationOn p f s ^ (q / p) := by
@@ -65,6 +66,7 @@ theorem ePVariationOn_le_rpow_of_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (f 
   rw [hcongr]
   exact (sum_rpow_le_rpow_sum_ennreal _ _ hqp).trans
     (ENNReal.rpow_le_rpow (ePVariationOn.sum_le hu hus) (zero_le_one.trans hqp))
+
 /-- Exponent monotonicity of `HasFinitePVariationOn` (`0 < p ≤ q`). -/
 theorem HasFinitePVariationOn.of_le {p q : ℝ} {f : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hp : 0 < p) (hpq : p ≤ q) :
@@ -72,6 +74,7 @@ theorem HasFinitePVariationOn.of_le {p q : ℝ} {f : α → M} {s : Set α}
   hasFinitePVariationOn_iff_lt_top.mpr <| (ePVariationOn_le_rpow_of_le hp hpq f s).trans_lt
     (ENNReal.rpow_lt_top_of_nonneg (div_nonneg (hp.le.trans hpq) hp.le)
       (hasFinitePVariationOn_iff.mp hf))
+
 /-- Exponent monotonicity of `pVariationSeminorm` (`0 < p ≤ q`, `HasFinitePVariationOn p f s`). -/
 theorem pVariationSeminorm_le_of_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) {f : α → M} {s : Set α}
     (hf : HasFinitePVariationOn p f s) :
@@ -83,6 +86,7 @@ theorem pVariationSeminorm_le_of_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) {f 
     (one_div_nonneg.mpr hq.le)
   have hexp : q / p * (1 / q) = 1 / p := by have := hq.ne'; field_simp
   rwa [← ENNReal.rpow_mul, hexp] at hle
+
 /-- Multiplicative oscillation interpolation in `ℝ≥0∞` (`0 ≤ p ≤ q`). -/
 theorem ePVariationOn_le_mul_of_edist_le {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) {f : α → M}
     {s : Set α} {D : ℝ≥0∞} (hD : ∀ x ∈ s, ∀ y ∈ s, edist (f x) (f y) ≤ D) :
@@ -100,6 +104,7 @@ theorem ePVariationOn_le_mul_of_edist_le {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤
     _ = D ^ (q - p) * ∑ i ∈ Finset.range n, edist (f (u (i + 1))) (f (u i)) ^ p :=
         (Finset.mul_sum _ _ _).symm
     _ ≤ D ^ (q - p) * ePVariationOn p f s := by gcongr; exact ePVariationOn.sum_le hu hus
+
 /-- Real multiplicative oscillation interpolation (`0 < p ≤ q`): if `dist (f x) (f y) ≤ C` on `s`,
 then `pVariationSeminorm q f s ≤ C ^ (1 - p / q) * pVariationSeminorm p f s ^ (p / q)`. -/
 theorem pVariationSeminorm_le_of_dist_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) {f : α → E}
@@ -128,6 +133,7 @@ theorem pVariationSeminorm_le_of_dist_le {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q
         rw [Real.mul_rpow (Real.rpow_nonneg hC0 _) ENNReal.toReal_nonneg, ← Real.rpow_mul hC0,
           sub_mul, mul_one_div_cancel hq.ne', mul_one_div, pVariationSeminorm_def,
           ← Real.rpow_mul ENNReal.toReal_nonneg, hexp]
+
 /-- Postcomposition with a `K`-Lipschitz map on `t` scales `ePVariationOn` by at most `K ^ p`. -/
 theorem LipschitzOnWith.ePVariationOn_comp_le {K : ℝ≥0} {g : M → N} {t : Set M}
     (hg : LipschitzOnWith K g t) {f : α → M} {s : Set α} (hf : MapsTo f s t) {p : ℝ} (hp : 0 ≤ p) :
@@ -140,6 +146,7 @@ theorem LipschitzOnWith.ePVariationOn_comp_le {K : ℝ≥0} {g : M → N} {t : S
     _ = (K : ℝ≥0∞) ^ p * ∑ i ∈ Finset.range n, edist (f (u (i + 1))) (f (u i)) ^ p := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ ENNReal.mul_rpow_of_nonneg _ _ hp
     _ ≤ (K : ℝ≥0∞) ^ p * ePVariationOn p f s := by gcongr; exact ePVariationOn.sum_le hu hus
+
 /-- Postcomposition with a `K`-Lipschitz map on `t` preserves `HasFinitePVariationOn` (`0 ≤ p`). -/
 theorem LipschitzOnWith.hasFinitePVariationOn_comp {K : ℝ≥0} {g : M → N} {t : Set M}
     (hg : LipschitzOnWith K g t) {f : α → M} {s : Set α} (hf : MapsTo f s t) {p : ℝ} (hp : 0 ≤ p)
@@ -148,6 +155,7 @@ theorem LipschitzOnWith.hasFinitePVariationOn_comp {K : ℝ≥0} {g : M → N} {
     (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp ENNReal.coe_ne_top)
       (hasFinitePVariationOn_iff.mp hfv))
     (hg.ePVariationOn_comp_le hf hp)
+
 /-- Postcomposition with a `K`-Lipschitz map on `t` scales `pVariationSeminorm` by at most `K`. -/
 theorem LipschitzOnWith.pVariationSeminorm_comp_le {K : ℝ≥0} {g : M → N} {t : Set M}
     (hg : LipschitzOnWith K g t) {f : α → M} {s : Set α} (hf : MapsTo f s t) {p : ℝ} (hp : 0 < p)
@@ -168,16 +176,19 @@ theorem LipschitzOnWith.pVariationSeminorm_comp_le {K : ℝ≥0} {g : M → N} {
         rw [Real.mul_rpow (Real.rpow_nonneg K.coe_nonneg _) ENNReal.toReal_nonneg,
           ← Real.rpow_mul K.coe_nonneg, mul_one_div_cancel hp.ne', Real.rpow_one,
           pVariationSeminorm_def]
+
 /-- Postcomposition with a globally `K`-Lipschitz map scales `ePVariationOn` by at most `K ^ p`. -/
 theorem LipschitzWith.ePVariationOn_comp_le {K : ℝ≥0} {g : M → N} (hg : LipschitzWith K g)
     (f : α → M) (s : Set α) {p : ℝ} (hp : 0 ≤ p) :
     ePVariationOn p (g ∘ f) s ≤ (K : ℝ≥0∞) ^ p * ePVariationOn p f s :=
   hg.lipschitzOnWith.ePVariationOn_comp_le (mapsTo_univ f s) hp
+
 /-- Postcomposition with a globally `K`-Lipschitz map preserves finite $p$-variation (`0 ≤ p`). -/
 theorem LipschitzWith.hasFinitePVariationOn_comp {K : ℝ≥0} {g : M → N} (hg : LipschitzWith K g)
     {f : α → M} {s : Set α} {p : ℝ} (hp : 0 ≤ p) (hfv : HasFinitePVariationOn p f s) :
     HasFinitePVariationOn p (g ∘ f) s :=
   hg.lipschitzOnWith.hasFinitePVariationOn_comp (mapsTo_univ f s) hp hfv
+
 /-- Postcomposition with a globally `K`-Lipschitz map scales `pVariationSeminorm` by at most `K`. -/
 theorem LipschitzWith.pVariationSeminorm_comp_le {K : ℝ≥0} {g : M → N} (hg : LipschitzWith K g)
     {f : α → M} {s : Set α} {p : ℝ} (hp : 0 < p) (hfv : HasFinitePVariationOn p f s) :
@@ -190,10 +201,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F] [Nor
 theorem ContinuousLinearMap.ePVariationOn_comp_le (L : F →L[𝕜] G) (f : α → F) (s : Set α)
     {p : ℝ} (hp : 0 ≤ p) : ePVariationOn p (L ∘ f) s ≤ ‖L‖ₑ ^ p * ePVariationOn p f s := by
   rw [eNorm_eq_nnNorm]; exact L.lipschitzWith.ePVariationOn_comp_le f s hp
+
 /-- Postcomposition with `L : F →L[𝕜] G` preserves `HasFinitePVariationOn` (`0 ≤ p`). -/
 theorem ContinuousLinearMap.hasFinitePVariationOn_comp (L : F →L[𝕜] G) {f : α → F} {s : Set α}
     {p : ℝ} (hp : 0 ≤ p) (hf : HasFinitePVariationOn p f s) : HasFinitePVariationOn p (L ∘ f) s :=
   L.lipschitzWith.hasFinitePVariationOn_comp hp hf
+
 /-- Postcomposition with `L : F →L[𝕜] G` scales `pVariationSeminorm` by at most `‖L‖` (`0 < p`). -/
 theorem ContinuousLinearMap.pVariationSeminorm_comp_le (L : F →L[𝕜] G) {f : α → F} {s : Set α}
     {p : ℝ} (hp : 0 < p) (hf : HasFinitePVariationOn p f s) :
@@ -207,33 +220,41 @@ end ContinuousLinearMap
   rw [ePVariationOn_def, ePVariationOn_def]
   exact iSup_congr fun _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
     rw [Pi.neg_apply, Pi.neg_apply, edist_neg_neg]
+
 /-- Pointwise negation leaves `pVariationSeminorm` invariant. -/
 @[simp, grind =] theorem pVariationSeminorm_neg (p : ℝ) (f : α → F) (s : Set α) :
     pVariationSeminorm p (-f) s = pVariationSeminorm p f s := by simp [pVariationSeminorm_def]
+
 /-- Pointwise negation preserves `HasFinitePVariationOn`. -/
 theorem HasFinitePVariationOn.neg {p : ℝ} {f : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) : HasFinitePVariationOn p (-f) s := by simpa using hf
+
 /-- Right translation by a constant vector leaves `ePVariationOn` invariant. -/
 @[simp] theorem ePVariationOn_add_const (p : ℝ) (f : α → F) (c : F) (s : Set α) :
     ePVariationOn p (fun x ↦ f x + c) s = ePVariationOn p f s := by
   rw [ePVariationOn_def, ePVariationOn_def]
   exact iSup_congr fun _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [edist_add_right]
+
 /-- Subtracting a constant vector leaves `ePVariationOn` invariant. -/
 @[simp] theorem ePVariationOn_sub_const (p : ℝ) (f : α → F) (c : F) (s : Set α) :
     ePVariationOn p (fun x ↦ f x - c) s = ePVariationOn p f s := by
   simpa only [sub_eq_add_neg] using ePVariationOn_add_const p f (-c) s
+
 /-- Right translation by a constant vector leaves `pVariationSeminorm` invariant. -/
 @[simp] theorem pVariationSeminorm_add_const (p : ℝ) (f : α → F) (c : F) (s : Set α) :
     pVariationSeminorm p (fun x ↦ f x + c) s = pVariationSeminorm p f s := by
   simp [pVariationSeminorm_def]
+
 /-- Subtracting a constant vector leaves `pVariationSeminorm` invariant. -/
 @[simp] theorem pVariationSeminorm_sub_const (p : ℝ) (f : α → F) (c : F) (s : Set α) :
     pVariationSeminorm p (fun x ↦ f x - c) s = pVariationSeminorm p f s := by
   simp [pVariationSeminorm_def]
+
 /-- Right translation by a constant vector preserves `HasFinitePVariationOn`. -/
 theorem HasFinitePVariationOn.add_const {p : ℝ} {f : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (c : F) : HasFinitePVariationOn p (fun x ↦ f x + c) s := by
   simpa using hf
+
 /-- Subtracting a constant vector preserves `HasFinitePVariationOn`. -/
 theorem HasFinitePVariationOn.sub_const {p : ℝ} {f : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (c : F) : HasFinitePVariationOn p (fun x ↦ f x - c) s := by
@@ -250,6 +271,7 @@ theorem ePVariationOn_const_smul {p : ℝ} (hp : 0 ≤ p) (c : 𝕜) (f : α →
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [Pi.smul_apply, Pi.smul_apply, eDist_eq_eNorm_sub, eDist_eq_eNorm_sub, ← smul_sub,
       eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ hp]
+
 /-- Positive homogeneity of `pVariationSeminorm` under scalar multiplication (`0 < p`). -/
 theorem pVariationSeminorm_const_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (f : α → F) (s : Set α) :
     pVariationSeminorm p (c • f) s = ‖c‖ * pVariationSeminorm p f s := by
@@ -258,6 +280,7 @@ theorem pVariationSeminorm_const_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (f : α 
   congr 1
   rw [← ENNReal.toReal_rpow, toReal_eNorm, ← Real.rpow_mul (norm_nonneg c),
     mul_one_div_cancel hp.ne', Real.rpow_one]
+
 /-- Scalar multiplication preserves `HasFinitePVariationOn` (`0 ≤ p`). -/
 theorem HasFinitePVariationOn.const_smul {p : ℝ} {f : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hp : 0 ≤ p) (c : 𝕜) :
@@ -294,6 +317,7 @@ theorem ePVariationOn_add_rpow_one_div_le {p : ℝ} (hp : 1 ≤ p) (f g : α →
             (ENNReal.rpow_le_rpow (ePVariationOn.sum_le hu hus) (one_div_nonneg.mpr hp0.le))
   have hpow := ENNReal.rpow_le_rpow hle hp0.le
   rwa [← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one] at hpow
+
 /-- Pointwise addition preserves `HasFinitePVariationOn` (`1 ≤ p`). -/
 theorem HasFinitePVariationOn.add {p : ℝ} {f g : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hg : HasFinitePVariationOn p g s) (hp : 1 ≤ p) :
@@ -307,11 +331,13 @@ theorem HasFinitePVariationOn.add {p : ℝ} {f g : α → F} {s : Set α}
   rw [hasFinitePVariationOn_iff_lt_top]
   have hpow := ENNReal.rpow_lt_top_of_nonneg hp0.le htop.ne
   rwa [← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one] at hpow
+
 /-- Pointwise subtraction preserves `HasFinitePVariationOn` (`1 ≤ p`). -/
 theorem HasFinitePVariationOn.sub {p : ℝ} {f g : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hg : HasFinitePVariationOn p g s) (hp : 1 ≤ p) :
     HasFinitePVariationOn p (f - g) s :=
   sub_eq_add_neg f g ▸ hf.add hg.neg hp
+
 /-- Minkowski subadditivity of `pVariationSeminorm` under addition (`1 ≤ p`). -/
 theorem pVariationSeminorm_add_le {p : ℝ} (hp : 1 ≤ p) {f g : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hg : HasFinitePVariationOn p g s) :
@@ -323,6 +349,7 @@ theorem pVariationSeminorm_add_le {p : ℝ} (hp : 1 ≤ p) {f g : α → F} {s :
     ofReal_pVariationSeminorm hp0 (hf.add hg hp), ofReal_pVariationSeminorm hp0 hf,
     ofReal_pVariationSeminorm hp0 hg]
   exact ePVariationOn_add_rpow_one_div_le hp f g s
+
 /-- Minkowski subadditivity of `pVariationSeminorm` under subtraction (`1 ≤ p`). -/
 theorem pVariationSeminorm_sub_le {p : ℝ} (hp : 1 ≤ p) {f g : α → F} {s : Set α}
     (hf : HasFinitePVariationOn p f s) (hg : HasFinitePVariationOn p g s) :
@@ -352,6 +379,7 @@ theorem HolderOnWith.ePVariationOn_one_div_le {γ : Type*} [LinearOrder γ] [Pse
             mul_one_div_cancel hr_pos.ne', ENNReal.rpow_one]
     _ ≤ (C : ℝ≥0∞) ^ (1 / (r : ℝ)) * eVariationOn id s := by
         gcongr; exact eVariationOn.sum_le (f := id) hu hus
+
 /-- Every `(C, r)`-Hölder map (`0 < r`) on `s ⊆ Icc a b` in `ℝ` has finite `(1 / r)`-variation. -/
 theorem HolderOnWith.hasFinitePVariationOn_of_subset_Icc {C r : ℝ≥0} {f : ℝ → M} {s : Set ℝ}
     {a b : ℝ} (hf : HolderOnWith C r f s) (hr : 0 < r) (hs : s ⊆ Icc a b) :
@@ -364,6 +392,7 @@ theorem HolderOnWith.hasFinitePVariationOn_of_subset_Icc {C r : ℝ≥0} {f : �
   exact hasFinitePVariationOn_iff.mpr <| ne_top_of_le_ne_top
     (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp_nonneg ENNReal.coe_ne_top)
       ENNReal.ofReal_ne_top) hle
+
 /-- Quantitative `(1 / r)`-variation seminorm bound on `s ⊆ Icc a b` (`a ≤ b`, `0 < r`). -/
 theorem HolderOnWith.pVariationSeminorm_le_of_subset_Icc {C r : ℝ≥0} {f : ℝ → M} {s : Set ℝ}
     {a b : ℝ} (hf : HolderOnWith C r f s) (hr : 0 < r) (hab : a ≤ b) (hs : s ⊆ Icc a b) :
@@ -389,11 +418,13 @@ theorem HolderOnWith.pVariationSeminorm_le_of_subset_Icc {C r : ℝ≥0} {f : �
     _ = (C : ℝ) * (b - a) ^ (r : ℝ) := by
         rw [one_div_one_div, Real.mul_rpow (Real.rpow_nonneg C.coe_nonneg _) (sub_nonneg.mpr hab),
           ← Real.rpow_mul C.coe_nonneg, one_div_mul_cancel hr_pos.ne', Real.rpow_one]
+
 /-- Every `(C, r)`-Hölder map (`0 < r`) on `Icc a b ⊆ ℝ` has finite `(1 / r)`-variation. -/
 theorem HolderOnWith.hasFinitePVariationOn_Icc {C r : ℝ≥0} {f : ℝ → M} {a b : ℝ}
     (hf : HolderOnWith C r f (Icc a b)) (hr : 0 < r) :
     HasFinitePVariationOn (1 / (r : ℝ)) f (Icc a b) :=
   hf.hasFinitePVariationOn_of_subset_Icc hr Subset.rfl
+
 /-- Quantitative Hölder-to-$p$-variation embedding on `[a, b]` (`a ≤ b`, `0 < r`). -/
 theorem HolderOnWith.pVariationSeminorm_Icc_le {C r : ℝ≥0} {f : ℝ → M} {a b : ℝ}
     (hf : HolderOnWith C r f (Icc a b)) (hr : 0 < r) (hab : a ≤ b) :
@@ -410,6 +441,7 @@ end HolderEmbedding
   · have h := edist_rpow_le_ePVariationOn (p := p) (f := (id : ℝ → ℝ))
       (right_mem_Icc.mpr hab) (left_mem_Icc.mpr hab)
     simpa only [id_eq, edist_dist, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hab)] using h
+
 /-- Exact real $p$-variation seminorm of `id : ℝ → ℝ` on `Icc a b` (`1 ≤ p`, `a ≤ b`). -/
 @[simp] theorem pVariationSeminorm_id_Icc {p : ℝ} (hp : 1 ≤ p) {a b : ℝ} (hab : a ≤ b) :
     pVariationSeminorm p (id : ℝ → ℝ) (Icc a b) = b - a := by
@@ -417,6 +449,7 @@ end HolderEmbedding
   rw [pVariationSeminorm_def, ePVariationOn_id_Icc hp hab, ← ENNReal.toReal_rpow,
     ENNReal.toReal_ofReal (sub_nonneg.mpr hab), ← Real.rpow_mul (sub_nonneg.mpr hab),
     mul_one_div_cancel hp0.ne', Real.rpow_one]
+
 /-- Non-vacuity witness on any nontrivial real normed space `V` (`a < b`, `1 ≤ p`). -/
 theorem exists_hasFinitePVariationOn_and_pVariationSeminorm_pos
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Nontrivial V]
@@ -436,6 +469,7 @@ theorem exists_hasFinitePVariationOn_and_pVariationSeminorm_pos
   simp only [Function.comp_apply, id_eq, L, ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.id_apply, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs]
   exact mul_pos (abs_pos.mpr (sub_ne_zero.mpr hab.ne')) (norm_pos_iff.mpr hv)
+
 /-- Non-tautology witness on `ℕ` into any nontrivial metric space `Z` (`0 < p`). -/
 theorem exists_not_hasFinitePVariationOn_nat {Z : Type*} [MetricSpace Z] [Nontrivial Z]
     {p : ℝ} (hp : 0 < p) : ∃ f : ℕ → Z, ¬ HasFinitePVariationOn p f univ := by

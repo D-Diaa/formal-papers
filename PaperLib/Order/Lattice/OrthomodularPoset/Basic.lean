@@ -441,10 +441,13 @@ theorem setInfElem_eq_elemInfSet (B : Set P) (a : P) : setInfElem B a = elemInfS
 
 @[simp, grind =] lemma elemSupSet_empty (a : P) : elemSupSet a (∅ : Set P) = ∅ := by
   ext z; simp [mem_elemSupSet_iff]
+
 @[simp, grind =] lemma setSupElem_empty (a : P) : setSupElem (∅ : Set P) a = ∅ := by
   ext z; simp [mem_setSupElem_iff]
+
 @[simp, grind =] lemma elemInfSet_empty (a : P) : elemInfSet a (∅ : Set P) = ∅ := by
   ext z; simp [mem_elemInfSet_iff]
+
 @[simp, grind =] lemma setInfElem_empty (a : P) : setInfElem (∅ : Set P) a = ∅ := by
   ext z; simp [mem_setInfElem_iff]
 

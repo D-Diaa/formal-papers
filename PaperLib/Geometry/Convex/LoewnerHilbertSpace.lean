@@ -807,6 +807,7 @@ section AlgebraicInstances
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
 
 @[simp, grind =] theorem ofLoewner_toLoewner (x : W) : (toLoewner W x).ofLoewner = x := by rfl
+
 @[simp, grind =] theorem toLoewner_ofLoewner (x : LoewnerHilbert W) :
     toLoewner W x.ofLoewner = x := by rfl
 
@@ -834,19 +835,28 @@ instance instModule : Module ℝ (LoewnerHilbert W) where
   zero_smul _ := LoewnerHilbert.ext (zero_smul ℝ _)
 
 @[simp, grind =] theorem ofLoewner_zero : (0 : LoewnerHilbert W).ofLoewner = 0 := rfl
+
 @[simp, grind =] theorem ofLoewner_add (x y : LoewnerHilbert W) :
     (x + y).ofLoewner = x.ofLoewner + y.ofLoewner := rfl
+
 @[simp, grind =] theorem ofLoewner_neg (x : LoewnerHilbert W) : (-x).ofLoewner = -x.ofLoewner := rfl
+
 @[simp, grind =] theorem ofLoewner_sub (x y : LoewnerHilbert W) :
     (x - y).ofLoewner = x.ofLoewner - y.ofLoewner := rfl
+
 @[simp, grind =] theorem ofLoewner_smul (r : ℝ) (x : LoewnerHilbert W) :
     (r • x).ofLoewner = r • x.ofLoewner := rfl
+
 @[simp, grind =] theorem toLoewner_zero : toLoewner W 0 = 0 := by rfl
+
 @[simp, grind =] theorem toLoewner_add (x y : W) :
     toLoewner W (x + y) = toLoewner W x + toLoewner W y := by rfl
+
 @[simp, grind =] theorem toLoewner_neg (x : W) : toLoewner W (-x) = -toLoewner W x := by rfl
+
 @[simp, grind =] theorem toLoewner_sub (x y : W) :
     toLoewner W (x - y) = toLoewner W x - toLoewner W y := by rfl
+
 @[simp, grind =] theorem toLoewner_smul (r : ℝ) (x : W) :
     toLoewner W (r • x) = r • toLoewner W x := by rfl
 
@@ -919,6 +929,7 @@ instance instInnerProductSpace : InnerProductSpace ℝ (LoewnerHilbert W) :=
 
 @[simp, grind =] theorem loewnerLinearEquiv_apply (x : LoewnerHilbert W) :
     loewnerLinearEquiv W x = x.ofLoewner := by rfl
+
 @[simp, grind =] theorem loewnerLinearEquiv_symm_apply (x : W) :
     (loewnerLinearEquiv W).symm x = toLoewner W x := by rfl
 
@@ -968,6 +979,7 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimension
 
 @[simp, grind =] theorem loewnerEquiv_apply (x : LoewnerHilbert W) :
     loewnerEquiv W x = x.ofLoewner := by rfl
+
 @[simp, grind =] theorem loewnerEquiv_symm_apply (x : W) :
     (loewnerEquiv W).symm x = toLoewner W x := by rfl
 
@@ -996,6 +1008,7 @@ def loewnerEuclideanIso (E : Type*) [NormedAddCommGroup E] [InnerProductSpace �
 @[simp, grind =] theorem loewnerEuclideanIso_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (x : LoewnerHilbert E) :
     loewnerEuclideanIso E x = x.ofLoewner := by rfl
+
 @[simp, grind =] theorem loewnerEuclideanIso_symm_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (x : E) :
     (loewnerEuclideanIso E).symm x = toLoewner E x := by rfl
@@ -1037,9 +1050,11 @@ def loewnerAffineIsometry (T : W ≃ᵃⁱ[ℝ] W) : LoewnerHilbert W ≃ᵃⁱ[
 
 @[simp, grind =] theorem loewnerAffineIsometry_apply (T : W ≃ᵃⁱ[ℝ] W) (x : LoewnerHilbert W) :
     loewnerAffineIsometry T x = toLoewner W (T x.ofLoewner) := by rfl
+
 @[simp, grind =] theorem loewnerAffineIsometry_symm_apply (T : W ≃ᵃⁱ[ℝ] W)
     (x : LoewnerHilbert W) : (loewnerAffineIsometry T).symm x = toLoewner W (T.symm x.ofLoewner) :=
   by rfl
+
 @[simp, grind =] theorem loewnerAffineIsometry_linearIsometryEquiv (T : W ≃ᵃⁱ[ℝ] W) :
     (loewnerAffineIsometry T).linearIsometryEquiv =
       loewnerLinearIsometry T.linearIsometryEquiv := by ext x; rfl

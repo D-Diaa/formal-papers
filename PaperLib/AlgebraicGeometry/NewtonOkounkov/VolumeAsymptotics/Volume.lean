@@ -59,16 +59,20 @@ open scoped ENNReal Pointwise Topology
 
 private noncomputable abbrev stdIntLattice (d : ℕ) : Submodule ℤ (Fin d → ℝ) :=
   Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin d)))
+
 private noncomputable abbrev latticeInter {d : ℕ} (K : Set (Fin d → ℝ)) (m : ℕ) : Set (Fin d → ℝ) :=
   K ∩ (m : ℝ)⁻¹ • (stdIntLattice d : Set (Fin d → ℝ))
+
 private lemma intPiCastAddHom_injective (d : ℕ) : Function.Injective (intPiCastAddHom d) :=
   fun _ _ h ↦ funext fun i ↦ Int.cast_injective (congrFun h i)
+
 private lemma range_intPiCastAddHom_eq_zspan (d : ℕ) :
     Set.range (intPiCastAddHom d) = (stdIntLattice d : Set (Fin d → ℝ)) := by
   ext v; rw [SetLike.mem_coe, Module.Basis.mem_span_iff_repr_mem]
   simp only [Pi.basisFun_repr, Set.mem_range, algebraMap_int_eq, Int.coe_castRingHom]
   refine ⟨fun ⟨x, hx⟩ i ↦ ⟨x i, hx ▸ intPiCastAddHom_apply d x i⟩, fun h ↦ ?_⟩
   choose x hx using h; exact ⟨x, funext fun i ↦ (intPiCastAddHom_apply d x i).trans (hx i)⟩
+
 private lemma exists_sub_of_closure_eq_top {M G : Type*} [AddCommMonoid M] [AddCommGroup G]
     {S : AddSubmonoid M} {φ : M →+ G} (hgen : AddSubgroup.closure (φ '' (S : Set M)) = ⊤) (z : G) :
     ∃ a ∈ S, ∃ b ∈ S, φ a - φ b = z := by
@@ -81,6 +85,7 @@ private lemma exists_sub_of_closure_eq_top {M G : Type*} [AddCommMonoid M] [AddC
   have hle : AddSubgroup.closure (φ '' (S : Set M)) ≤ H := (AddSubgroup.closure_le H).mpr
     fun _ ⟨a, ha, h⟩ ↦ ⟨a, ha, 0, S.zero_mem, by rw [map_zero, sub_zero, h]⟩
   exact (SetLike.ext_iff.mp (top_unique (hgen ▸ hle)) z).mpr trivial
+
 private lemma tendsto_lattice_inter_card_div_pow {d : ℕ} {K : Set (Fin d → ℝ)}
     (hbdd : Bornology.IsBounded K) (hcl : IsClosed K) (hconv : Convex ℝ K) :
     Tendsto (fun m : ℕ ↦ (Nat.card ↑(latticeInter K m) : ℝ) / (m : ℝ) ^ d)
@@ -99,6 +104,7 @@ section UpperBound
 variable {d : ℕ} {S : AddSubmonoid ((Fin d → ℤ) × ℕ)}
 private noncomputable abbrev zBody (S : AddSubmonoid ((Fin d → ℤ) × ℕ)) : Set (Fin d → ℝ) :=
   S.newtonOkounkovBody (intPiCastAddHom d)
+
 private lemma finite_and_ncard_le_natCard_inter
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) {m : ℕ} (hm : 1 ≤ m) :
     (S.gradedLevel m).Finite ∧ (S.gradedLevel m).ncard ≤ Nat.card ↑(latticeInter (zBody S) m) := by
@@ -116,31 +122,37 @@ private lemma finite_and_ncard_le_natCard_inter
   refine ⟨(hfin_inter.preimage hφ_inj.injOn).subset hmaps, ?_⟩
   rw [← Set.ncard_image_of_injective _ hφ_inj, ← Nat.card_coe_set_eq]
   exact Set.ncard_le_ncard hmaps.image_subset hfin_inter
+
 /-- Bounded `S.rescaledPoints (intPiCastAddHom d)` implies `(S.gradedLevel m).Finite` (`1 ≤ m`). -/
 theorem finite_gradedLevel_of_isBounded
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) {m : ℕ} (hm : 1 ≤ m) :
     (S.gradedLevel m).Finite := (finite_and_ncard_le_natCard_inter hbdd hm).1
+
 private lemma tendsto_body_lattice_card_div_pow
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) :
     Tendsto (fun m : ℕ ↦ (Nat.card ↑(latticeInter (zBody S) m) : ℝ) / (m : ℝ) ^ d)
       atTop (nhds (volume.real (zBody S))) :=
   tendsto_lattice_inter_card_div_pow (S.isBounded_newtonOkounkovBody hbdd)
     (S.isClosed_newtonOkounkovBody _) (S.convex_newtonOkounkovBody _)
+
 private lemma eventually_div_pow_le
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) :
     (fun m : ℕ ↦ ((S.gradedLevel m).ncard : ℝ) / (m : ℝ) ^ d) ≤ᶠ[atTop]
       fun m : ℕ ↦ (Nat.card ↑(latticeInter (zBody S) m) : ℝ) / (m : ℝ) ^ d := by
   filter_upwards [eventually_ge_atTop 1] with m hm
   gcongr; exact (finite_and_ncard_le_natCard_inter hbdd hm).2
+
 /-- Bounded `S.rescaledPoints (intPiCastAddHom d)` bounds `|(S)_m| / m ^ d` above along `atTop`. -/
 theorem isBoundedUnder_ncard_gradedLevel_div_pow
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) :
     IsBoundedUnder (· ≤ ·) atTop (fun m : ℕ ↦ ((S.gradedLevel m).ncard : ℝ) / (m : ℝ) ^ d) :=
   (tendsto_body_lattice_card_div_pow hbdd).isBoundedUnder_le.mono_le (eventually_div_pow_le hbdd)
+
 /-- The ratio `|(S)_m| / m ^ d` is cobounded under `(· ≤ ·)` along `Filter.atTop`. -/
 theorem isCoboundedUnder_ncard_gradedLevel_div_pow :
     IsCoboundedUnder (· ≤ ·) atTop (fun m : ℕ ↦ ((S.gradedLevel m).ncard : ℝ) / (m : ℝ) ^ d) :=
   isCoboundedUnder_le_of_eventually_le atTop (Eventually.of_forall fun _ ↦ by positivity)
+
 /-- **Asymptotic upper bound (`ℝ`)**: `limsup |(S)_m| / m ^ d ≤ volume.real (Δ(S))`. -/
 theorem limsup_ncard_gradedLevel_div_pow_le_volume_real
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) :
@@ -149,6 +161,7 @@ theorem limsup_ncard_gradedLevel_div_pow_le_volume_real
   rw [← (tendsto_body_lattice_card_div_pow hbdd).limsup_eq]
   exact limsup_le_limsup (eventually_div_pow_le hbdd) isCoboundedUnder_ncard_gradedLevel_div_pow
     (tendsto_body_lattice_card_div_pow hbdd).isBoundedUnder_le
+
 /-- **Asymptotic lattice-point upper bound (`ℝ≥0∞`)**: `limsup |(S)_m| / m ^ d ≤ volume (Δ(S))`. -/
 theorem limsup_ennreal_ncard_gradedLevel_div_pow_le_volume
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) :
@@ -166,6 +179,7 @@ theorem limsup_ennreal_ncard_gradedLevel_div_pow_le_volume
     rw [ENNReal.ofReal_div_of_pos (pow_pos (Nat.cast_pos.mpr hm) d), ENNReal.ofReal_natCast,
       ENNReal.ofReal_pow (Nat.cast_nonneg m), ENNReal.ofReal_natCast]]
   exact ENNReal.ofReal_le_ofReal hle
+
 private lemma exists_level_volume_gt
     (hbdd : Bornology.IsBounded (S.rescaledPoints (intPiCastAddHom d))) {b : ℝ} (hb0 : 0 ≤ b)
     (hb : b < volume.real (S.newtonOkounkovBody (intPiCastAddHom d))) :
@@ -223,6 +237,7 @@ private lemma exists_level_volume_gt
       ((S.newtonOkounkovCore_def ι ▸ convexHull_mono (S.scaledLevel_subset_rescaledPoints ι hq1)
         ).trans (S.newtonOkounkovCore_subset_newtonOkounkovBody ι)))
   exact ⟨q, hq1, hb_lam.trans_le (hK₀_vol ▸ measureReal_mono hK₀_P hP_fin)⟩
+
 private lemma exists_conductor_of_finset_level (hgen : AddSubgroup.closure
       (Prod.map id (Nat.cast : ℕ → ℤ) '' (S : Set ((Fin d → ℤ) × ℕ))) = ⊤)
     {q : ℕ} (hq : 1 ≤ q) (B : Finset (Fin d → ℤ)) (hBS : ∀ a ∈ B, a ∈ S.gradedLevel q) :
@@ -333,6 +348,7 @@ private lemma tendsto_mul_div_div_self (m₀ q : ℕ) (hq : 1 ≤ q) :
     rw [one_sub_div hm_pos.ne']; exact div_le_div_of_nonneg_right (by linarith) hm_pos.le
   · filter_upwards [eventually_ge_atTop 1] with m hm; exact (div_le_one (Nat.cast_pos.mpr hm)).mpr
       (by exact_mod_cast (Nat.mul_div_le (m - m₀) q).trans (Nat.sub_le m m₀))
+
 /-- **Khovanskii–Lazarsfeld–Mustaţă asymptotic volume theorem (semigroup form)**: bounded rescaled
 points and group generation of `(Fin d → ℤ) × ℤ` imply `|(S)_m| / m ^ d → volume.real (Δ(S))`. -/
 theorem tendsto_ncard_gradedLevel_div_pow_volume_real {d : ℕ} {S : AddSubmonoid ((Fin d → ℤ) × ℕ)}
@@ -433,6 +449,7 @@ theorem tendsto_finrank_div_pow_div_factorial_of_addEquiv
       Set.ncard_image_of_injective _ e.injective]
     exact v.ncard_gradedLevel_seriesSemigroup_eq_finrank W hv m
   rw [hcard_eq, div_div_eq_mul_div, mul_comm (Module.finrank k (W m) : ℝ), mul_div_assoc]
+
 /-- Direct `Lex (Fin d → ℤ)` specialization of the KLM volume theorem for graded linear series. -/
 theorem tendsto_finrank_div_pow_div_factorial {k A : Type*} [Field k] [CommRing A] [Algebra k A]
     {d : ℕ} (v : AlgebraValuation k A (Lex (Fin d → ℤ))) (W : ℕ → Submodule k A)
@@ -452,6 +469,7 @@ namespace MvPolynomial
 section SimplexVolumeVerification
 private def natToIntPiAddHom (d : ℕ) : (Fin d → ℕ) →+ (Fin d → ℤ) :=
   ⟨⟨fun u i ↦ u i, funext fun _ ↦ Nat.cast_zero⟩, fun u v ↦ funext fun i ↦ Nat.cast_add (u i) (v i)⟩
+
 private lemma mapped_seriesSemigroup_restrictTotalDegree_eq (k : Type*) [Field k] (d : ℕ) :
     (((lexFlagValuation k d).seriesSemigroup (fun m ↦ restrictTotalDegree (Fin d) k m)).map
       ((lexFinsuppToPiIntAddEquiv d).toAddMonoidHom.prodMap (AddMonoidHom.id ℕ))) =
@@ -475,6 +493,7 @@ private lemma mapped_seriesSemigroup_restrictTotalDegree_eq (k : Type*) [Field k
     rw [mem_restrictTotalDegree]; refine (totalDegree_monomial_le α (1 : k)).trans ?_
     change (α.sum fun _ e ↦ e) ≤ n
     rw [Finsupp.sum_fintype α (fun _ e ↦ e) (fun _ ↦ rfl)]; simpa only [hα] using hw_sum
+
 /-- Under `lexFlagValuation k d`, `restrictTotalDegree` has standard coordinate-simplex body. -/
 theorem seriesNewtonOkounkovBody_restrictTotalDegree_lexFlagValuation (k : Type*) [Field k]
     (d : ℕ) : (lexFlagValuation k d).seriesNewtonOkounkovBody
@@ -486,6 +505,7 @@ theorem seriesNewtonOkounkovBody_restrictTotalDegree_lexFlagValuation (k : Type*
     ← AddSubmonoid.newtonOkounkovBody_map_prodMap,
     mapped_seriesSemigroup_restrictTotalDegree_eq k d, AddSubmonoid.newtonOkounkovBody_map_prodMap,
     hcomp_nat, AddSubmonoid.newtonOkounkovBody_stdSimplexSemigroup d 1, Nat.cast_one]
+
 private lemma tendsto_choose_div_pow_div_factorial (d : ℕ) :
     Tendsto (fun m : ℕ ↦ ((Nat.choose (m + d) d : ℕ) : ℝ) / ((m : ℝ) ^ d / (Nat.factorial d : ℝ)))
       atTop (nhds 1) := by
@@ -505,6 +525,7 @@ private lemma tendsto_choose_div_pow_div_factorial (d : ℕ) :
   rw [div_div_eq_mul_div, mul_comm ((Nat.choose (m + d) d : ℕ) : ℝ), hdesc_r,
     show (m : ℝ) ^ d = ∏ _j ∈ Finset.range d, (m : ℝ) by simp, ← Finset.prod_div_distrib]
   exact Finset.prod_congr rfl fun j _ ↦ by rw [add_div, div_self hm0]
+
 /-- On `MvPolynomial (Fin d) k`, `finrank (restrictTotalDegree m) / (m ^ d / d!) → d! * vol`. -/
 theorem tendsto_finrank_restrictTotalDegree_div_pow_div_factorial (k : Type*) [Field k] (d : ℕ) :
     Tendsto (fun m : ℕ ↦ (Module.finrank k (restrictTotalDegree (Fin d) k m) : ℝ) /
@@ -546,6 +567,7 @@ theorem tendsto_finrank_restrictTotalDegree_div_pow_div_factorial (k : Type*) [F
     (lexFlagValuation k d).tendsto_finrank_div_pow_div_factorial_of_addEquiv
       (fun m ↦ restrictTotalDegree (Fin d) k m) (lexFinsuppToPiIntAddEquiv d)
       (hasOneDimLeaves_lexFlagValuation k d) (fun _ _ ↦ inferInstance) hbdd hgen
+
 /-- Euclidean volume `(d!)⁻¹` of the standard coordinate simplex in `Fin d → ℝ` via KLM on `ℚ`. -/
 theorem volume_real_stdSimplex_eq_inv_factorial (d : ℕ) :
     volume.real {v : Fin d → ℝ | (∀ i, 0 ≤ v i) ∧ ∑ i, v i ≤ 1} = (Nat.factorial d : ℝ)⁻¹ :=
@@ -553,6 +575,7 @@ theorem volume_real_stdSimplex_eq_inv_factorial (d : ℕ) :
     (tendsto_finrank_restrictTotalDegree_div_pow_div_factorial ℚ d)
     (by simpa only [TauCeti.finrank_restrictTotalDegree, Fintype.card_fin] using
       tendsto_choose_div_pow_div_factorial d)
+
 /-- Extended-nonnegative Euclidean volume `1 / d!` of the standard coordinate simplex. -/
 theorem volume_stdSimplex_eq_one_div_factorial (d : ℕ) :
     volume {v : Fin d → ℝ | (∀ i, 0 ≤ v i) ∧ ∑ i, v i ≤ 1} = 1 / (Nat.factorial d : ℝ≥0∞) := by
@@ -574,24 +597,31 @@ variable {K E F : Type*} [Semiring K] [PartialOrder K] [IsOrderedRing K]
   [AddCommMonoid E] [Module K E] [AddCommMonoid F] [Module K F] (C : PointedCone K (E × F))
 /-- The fiber slice `{x : E | (x, ξ) ∈ C}` of a pointed cone `C : PointedCone K (E × F)`. -/
 def fiberSlice (ξ : F) : Set E := {x : E | (x, ξ) ∈ C}
+
 /-- Definitional unfolding of `C.fiberSlice ξ` as `{x : E | (x, ξ) ∈ C}`. -/
 theorem fiberSlice_def (ξ : F) : C.fiberSlice ξ = {x : E | (x, ξ) ∈ C} := rfl
+
 /-- Membership in `C.fiberSlice ξ` holds iff `(x, ξ) ∈ C`. -/
 @[simp, grind =] theorem mem_fiberSlice_iff {ξ : F} {x : E} :
     x ∈ C.fiberSlice ξ ↔ (x, ξ) ∈ C := Iff.rfl
+
 /-- The origin belongs to the degree-zero fiber slice `C.fiberSlice 0`. -/
 theorem zero_mem_fiberSlice_zero : (0 : E) ∈ C.fiberSlice 0 := C.zero_mem
+
 /-- Nonnegative scalar dilation maps `C.fiberSlice ξ` into `C.fiberSlice (a • ξ)`. -/
 theorem smul_fiberSlice_subset {a : K} (ha : 0 ≤ a) (ξ : F) :
     a • C.fiberSlice ξ ⊆ C.fiberSlice (a • ξ) := fun _ ⟨_, hx, h⟩ ↦ h ▸ C.smul_mem ha hx
+
 /-- Minkowski addition of `C.fiberSlice ξ` and `C.fiberSlice η` lands in `C.fiberSlice (ξ + η)`. -/
 theorem fiberSlice_add_subset (ξ η : F) : C.fiberSlice ξ + C.fiberSlice η ⊆ C.fiberSlice (ξ + η) :=
   fun _ ⟨_, hx, _, hy, h⟩ ↦ h ▸ C.add_mem hx hy
+
 /-- Weighted slice Minkowski inclusion `a • slice ξ + b • slice η ⊆ slice (a • ξ + b • η)`. -/
 theorem smul_fiberSlice_add_smul_fiberSlice_subset {a b : K} (ha : 0 ≤ a) (hb : 0 ≤ b) (ξ η : F) :
     a • C.fiberSlice ξ + b • C.fiberSlice η ⊆ C.fiberSlice (a • ξ + b • η) :=
   (add_subset_add (C.smul_fiberSlice_subset ha ξ) (C.smul_fiberSlice_subset hb η)).trans
     (C.fiberSlice_add_subset (a • ξ) (b • η))
+
 /-- Every fiber slice `C.fiberSlice ξ` of a pointed cone `C : PointedCone K (E × F)` is convex. -/
 theorem convex_fiberSlice (ξ : F) : Convex K (C.fiberSlice ξ) := fun x hx y hy a b ha hb hab ↦ by
   simpa only [← add_smul, hab, one_smul] using C.smul_fiberSlice_add_smul_fiberSlice_subset ha hb ξ
@@ -607,6 +637,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 /-- Every fiber slice of a pointed cone in `E × F` is Lebesgue null-measurable. -/
 theorem nullMeasurableSet_fiberSlice (ξ : F) : NullMeasurableSet (C.fiberSlice ξ) volume :=
   (C.convex_fiberSlice ξ).nullMeasurableSet volume
+
 /-- **Brunn–Minkowski `1 / d`-concavity of pointed-cone fiber slices (`ℝ≥0∞`)** (`finrank ≠ 0`). -/
 theorem mul_volume_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0) {ξ η : F}
     (hξ : (C.fiberSlice ξ).Nonempty) (hη : (C.fiberSlice η).Nonempty) {a b : ℝ} (ha : 0 ≤ a)
@@ -616,6 +647,7 @@ theorem mul_volume_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0) {ξ 
   (TauCeti.mul_volume_rpow_add_mul_volume_rpow_le hd hξ hη
     (C.nullMeasurableSet_fiberSlice η) ha hb).trans (ENNReal.rpow_le_rpow
       (measure_mono (C.smul_fiberSlice_add_smul_fiberSlice_subset ha hb ξ η)) (by positivity))
+
 /-- Unweighted `1 / d`-superadditivity of pointed-cone fiber slice volumes in `ℝ≥0∞`. -/
 theorem volume_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0) {ξ η : F}
     (hξ : (C.fiberSlice ξ).Nonempty) (hη : (C.fiberSlice η).Nonempty) :
@@ -624,6 +656,7 @@ theorem volume_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0) {ξ η :
         volume (C.fiberSlice (ξ + η)) ^ ((Module.finrank ℝ E : ℝ)⁻¹) := by
   simpa only [ENNReal.ofReal_one, one_mul, one_smul] using
     C.mul_volume_rpow_fiberSlice_add_le hd hξ hη zero_le_one zero_le_one
+
 /-- Real **Brunn–Minkowski `1 / d`-concavity of cone fiber slices** under finite target volume. -/
 theorem mul_volume_real_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0) {ξ η : F}
     (hξ : (C.fiberSlice ξ).Nonempty) (hη : (C.fiberSlice η).Nonempty) {a b : ℝ}
@@ -636,6 +669,7 @@ theorem mul_volume_real_rpow_fiberSlice_add_le (hd : Module.finrank ℝ E ≠ 0)
     (C.nullMeasurableSet_fiberSlice η) ha hb
     (ne_top_of_le_ne_top hfin (measure_mono hsub))).trans
     (Real.rpow_le_rpow measureReal_nonneg (measureReal_mono hsub hfin) (by positivity))
+
 /-- **Log-concavity of pointed-cone fiber slice volumes (`ℝ≥0∞`)** for `0 < θ < 1`. -/
 theorem volume_rpow_mul_volume_rpow_fiberSlice_le {ξ η : F} {θ : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) :
     volume (C.fiberSlice ξ) ^ (1 - θ) * volume (C.fiberSlice η) ^ θ ≤
@@ -643,6 +677,7 @@ theorem volume_rpow_mul_volume_rpow_fiberSlice_le {ξ η : F} {θ : ℝ} (hθ₀
   (TauCeti.volume_rpow_mul_volume_rpow_le
     (C.nullMeasurableSet_fiberSlice η) hθ₀ hθ₁).trans (measure_mono
       (C.smul_fiberSlice_add_smul_fiberSlice_subset (sub_nonneg.mpr hθ₁.le) hθ₀.le ξ η))
+
 /-- Real-valued **log-concavity of pointed-cone fiber slice volumes** under finite target volume. -/
 theorem volume_real_rpow_mul_volume_real_rpow_fiberSlice_le {ξ η : F} {θ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hfin : volume (C.fiberSlice ((1 - θ) • ξ + θ • η)) ≠ ⊤) :
@@ -677,6 +712,7 @@ private lemma volume_rpow_add_subset_pi_le (hd : 1 ≤ d) {A B C : Set (Fin d �
     exact ⟨a + b, hsub ⟨a, ha, b, hb, rfl⟩, map_add e a b⟩
   have hle := hBM.trans (ENNReal.rpow_le_rpow (measure_mono himg) (by positivity))
   rwa [hvol A hA, hvol B hB, hvol C hC, hdim] at hle
+
 /-- **Brunn–Minkowski superadditivity of Newton–Okounkov body volumes (`ℝ≥0∞`)** for `1 ≤ d`. -/
 theorem volume_rpow_newtonOkounkovBody_add_le (hd : 1 ≤ d)
     (hadd : ∀ m : ℕ, 1 ≤ m → S₁.gradedLevel m + S₂.gradedLevel m ⊆ S₃.gradedLevel m)
@@ -688,6 +724,7 @@ theorem volume_rpow_newtonOkounkovBody_add_le (hd : 1 ≤ d)
   volume_rpow_add_subset_pi_le hd hne₁ (S₁.isClosed_newtonOkounkovBody _).measurableSet hne₂
     (S₂.isClosed_newtonOkounkovBody _).measurableSet
     (S₃.isClosed_newtonOkounkovBody _).measurableSet (newtonOkounkovBody_add_subset _ hadd)
+
 /-- Real **Brunn–Minkowski superadditivity of Newton–Okounkov body volumes** (`vol(Δ(S₃)) ≠ ⊤`). -/
 theorem volume_real_rpow_newtonOkounkovBody_add_le (hd : 1 ≤ d)
     (hadd : ∀ m : ℕ, 1 ≤ m → S₁.gradedLevel m + S₂.gradedLevel m ⊆ S₃.gradedLevel m)
@@ -702,6 +739,7 @@ theorem volume_real_rpow_newtonOkounkovBody_add_le (hd : 1 ≤ d)
   simpa only [ENNReal.toReal_add (ne_top_of_le_ne_top hrpow_fin (le_self_add.trans h))
     (ne_top_of_le_ne_top hrpow_fin (le_add_self.trans h)), ← ENNReal.toReal_rpow,
     measureReal_def] using ENNReal.toReal_mono hrpow_fin h
+
 /-- Real **Brunn–Minkowski superadditivity of Newton–Okounkov volumes** under bounded `S₃`. -/
 theorem volume_real_rpow_newtonOkounkovBody_add_le_of_isBounded (hd : 1 ≤ d)
     (hadd : ∀ m : ℕ, 1 ≤ m → S₁.gradedLevel m + S₂.gradedLevel m ⊆ S₃.gradedLevel m)
@@ -729,6 +767,7 @@ theorem gradedLevel_seriesSemigroup_add_subset_of_mul_le {m : ℕ} (hmul : W₁ 
   rw [AddSubmonoid.mem_gradedLevel_iff, AlgebraValuation.mem_seriesSemigroup_iff] at h₁ h₂ ⊢
   obtain ⟨f, hf, hvf⟩ := h₁; obtain ⟨g, hg, hvg⟩ := h₂
   exact ⟨f * g, hmul (Submodule.mul_mem_mul hf hg), by rw [v.map_mul, hvf, hvg, ← WithTop.coe_add]⟩
+
 /-- **Lazarsfeld–Mustaţă volume superadditivity** under `W₁ m * W₂ m ≤ W₃ m` for `1 ≤ m`. -/
 theorem volume_real_rpow_seriesNewtonOkounkovBody_add_le {d : ℕ} (hd : 1 ≤ d)
     (e : Γ →+ (Fin d → ℤ)) (hmul : ∀ m : ℕ, 1 ≤ m → W₁ m * W₂ m ≤ W₃ m)

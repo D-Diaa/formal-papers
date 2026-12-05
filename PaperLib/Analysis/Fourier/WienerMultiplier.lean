@@ -79,20 +79,24 @@ def fourierMultiplier (m : ℤ → ℂ) (M : ℝ) (hM : 0 ≤ M) (hm : ∀ k, �
 @[simp, grind =] theorem ofConv_fourierMultiplier_apply (m : ℤ → ℂ) (M : ℝ) (hM : 0 ≤ M)
     (hm : ∀ k, ‖m k‖ ≤ M) (a : AddLpOneAlgebra ℤ) (k : ℤ) :
     (fourierMultiplier m M hM hm a).ofConv k = m k * a.ofConv k := (rfl)
+
 /-- Norm bound for a bounded Fourier multiplier on `AddLpOneAlgebra ℤ`. -/
 theorem norm_fourierMultiplier_le (m : ℤ → ℂ) (M : ℝ) (hM : 0 ≤ M) (hm : ∀ k, ‖m k‖ ≤ M)
     (a : AddLpOneAlgebra ℤ) : ‖fourierMultiplier m M hM hm a‖ ≤ M * ‖a‖ :=
   norm_toConv_mul_symbol_le m M hm a
+
 /-- Operator norm bound for a bounded Fourier multiplier on `AddLpOneAlgebra ℤ`. -/
 theorem opNorm_fourierMultiplier_le (m : ℤ → ℂ) (M : ℝ) (hM : 0 ≤ M) (hm : ∀ k, ‖m k‖ ≤ M) :
     ‖fourierMultiplier m M hM hm‖ ≤ M :=
   ContinuousLinearMap.opNorm_le_bound _ hM (norm_fourierMultiplier_le m M hM hm)
+
 /-- A Fourier multiplier with unimodular symbol (`∀ k, ‖m k‖ = 1`) is an isometry. -/
 theorem norm_fourierMultiplier_eq_of_norm_eq_one (m : ℤ → ℂ) (M : ℝ) (hM : 0 ≤ M)
     (hm : ∀ k, ‖m k‖ ≤ M) (h1 : ∀ k, ‖m k‖ = 1) (a : AddLpOneAlgebra ℤ) :
     ‖fourierMultiplier m M hM hm a‖ = ‖a‖ := by
   rw [← tsum_norm_ofConv, ← tsum_norm_ofConv]
   exact tsum_congr fun k ↦ by rw [ofConv_fourierMultiplier_apply, norm_mul, h1 k, one_mul]
+
 /-- Composition of two bounded Fourier multipliers multiplies their symbols pointwise. -/
 theorem fourierMultiplier_comp (m₁ m₂ : ℤ → ℂ) (M₁ M₂ : ℝ) (hM₁ : 0 ≤ M₁) (hM₂ : 0 ≤ M₂)
     (hm₁ : ∀ k, ‖m₁ k‖ ≤ M₁) (hm₂ : ∀ k, ‖m₂ k‖ ≤ M₂) :
@@ -100,6 +104,7 @@ theorem fourierMultiplier_comp (m₁ m₂ : ℤ → ℂ) (M₁ M₂ : ℝ) (hM�
       fourierMultiplier (fun k ↦ m₁ k * m₂ k) (M₁ * M₂) (mul_nonneg hM₁ hM₂)
         (fun k ↦ by rw [norm_mul]; exact mul_le_mul (hm₁ k) (hm₂ k) (norm_nonneg _) hM₁) := by
   ext a k; simp [mul_assoc]
+
 /-- The constant-`1` Fourier multiplier is the identity operator on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem fourierMultiplier_one (M : ℝ) (hM : 0 ≤ M) (hm : ∀ _ : ℤ, ‖(1 : ℂ)‖ ≤ M) :
     fourierMultiplier (fun _ ↦ (1 : ℂ)) M hM hm = ContinuousLinearMap.id ℂ _ := by
@@ -117,15 +122,19 @@ private theorem norm_shiftSymbol (T h : ℝ) (k : ℤ) :
 def shiftMultiplier (T h : ℝ) : AddLpOneAlgebra ℤ →L[ℂ] AddLpOneAlgebra ℤ :=
   fourierMultiplier (fun k ↦ Complex.exp (2 * Real.pi * Complex.I * k * h / T)) 1 zero_le_one
     (fun k ↦ (norm_shiftSymbol T h k).le)
+
 @[simp, grind =] theorem ofConv_shiftMultiplier_apply (T h : ℝ) (a : AddLpOneAlgebra ℤ) (k : ℤ) :
     (shiftMultiplier T h a).ofConv k =
       Complex.exp (2 * Real.pi * Complex.I * k * h / T) * a.ofConv k := (rfl)
+
 /-- `shiftMultiplier T h` is an isometry on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem norm_shiftMultiplier (T h : ℝ) (a : AddLpOneAlgebra ℤ) :
     ‖shiftMultiplier T h a‖ = ‖a‖ :=
   norm_fourierMultiplier_eq_of_norm_eq_one _ 1 zero_le_one _ (norm_shiftSymbol T h) a
+
 @[simp] theorem shiftMultiplier_zero (T : ℝ) :
     shiftMultiplier T 0 = ContinuousLinearMap.id ℂ _ := by ext a k; simp
+
 /-- Composition law for `shiftMultiplier T`: shifts add. -/
 theorem shiftMultiplier_add (T h₁ h₂ : ℝ) (a : AddLpOneAlgebra ℤ) :
     shiftMultiplier T (h₁ + h₂) a = shiftMultiplier T h₁ (shiftMultiplier T h₂ a) := by
@@ -142,10 +151,12 @@ private theorem norm_cayleySymbol (μ : ℤ → ℝ) (k : ℤ) :
 def cayleyMultiplier (μ : ℤ → ℝ) : AddLpOneAlgebra ℤ →L[ℂ] AddLpOneAlgebra ℤ :=
   fourierMultiplier (fun k ↦ -(((μ k : ℂ) - Complex.I) / ((μ k : ℂ) + Complex.I))) 1 zero_le_one
     (fun k ↦ (norm_cayleySymbol μ k).le)
+
 @[simp, grind =] theorem ofConv_cayleyMultiplier_apply (μ : ℤ → ℝ) (a : AddLpOneAlgebra ℤ)
     (k : ℤ) :
     (cayleyMultiplier μ a).ofConv k =
       -(((μ k : ℂ) - Complex.I) / ((μ k : ℂ) + Complex.I)) * a.ofConv k := (rfl)
+
 /-- `cayleyMultiplier μ` is an isometry on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem norm_cayleyMultiplier (μ : ℤ → ℝ) (a : AddLpOneAlgebra ℤ) :
     ‖cayleyMultiplier μ a‖ = ‖a‖ :=
@@ -161,8 +172,10 @@ private theorem norm_resolventSymbol_le (μ : ℤ → ℝ) (k : ℤ) :
 def resolventMultiplier (μ : ℤ → ℝ) : AddLpOneAlgebra ℤ →L[ℂ] AddLpOneAlgebra ℤ :=
   fourierMultiplier (fun k ↦ ((μ k : ℂ) + Complex.I)⁻¹) 1 zero_le_one
     (norm_resolventSymbol_le μ)
+
 @[simp, grind =] theorem ofConv_resolventMultiplier_apply (μ : ℤ → ℝ) (a : AddLpOneAlgebra ℤ)
     (k : ℤ) : (resolventMultiplier μ a).ofConv k = ((μ k : ℂ) + Complex.I)⁻¹ * a.ofConv k := (rfl)
+
 /-- `resolventMultiplier μ` is contractive on `AddLpOneAlgebra ℤ`. -/
 theorem norm_resolventMultiplier_le (μ : ℤ → ℝ) (a : AddLpOneAlgebra ℤ) :
     ‖resolventMultiplier μ a‖ ≤ ‖a‖ :=
@@ -179,17 +192,21 @@ def schrodingerMultiplier (ε t : ℝ) : AddLpOneAlgebra ℤ →L[ℂ] AddLpOneA
   fourierMultiplier
     (fun k ↦ Complex.exp (-Complex.I * ((ε / 2 : ℝ) : ℂ) * (k : ℂ) ^ 2 * (t : ℂ)))
     1 zero_le_one (fun k ↦ (norm_schrodingerSymbol ε t k).le)
+
 @[simp, grind =] theorem ofConv_schrodingerMultiplier_apply (ε t : ℝ) (a : AddLpOneAlgebra ℤ)
     (k : ℤ) :
     (schrodingerMultiplier ε t a).ofConv k =
       Complex.exp (-Complex.I * ((ε / 2 : ℝ) : ℂ) * (k : ℂ) ^ 2 * (t : ℂ)) * a.ofConv k := (rfl)
+
 /-- `schrodingerMultiplier ε t` is an isometry on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem norm_schrodingerMultiplier (ε t : ℝ) (a : AddLpOneAlgebra ℤ) :
     ‖schrodingerMultiplier ε t a‖ = ‖a‖ :=
   norm_fourierMultiplier_eq_of_norm_eq_one _ 1 zero_le_one _ (norm_schrodingerSymbol ε t) a
+
 /-- At `t = 0`, `schrodingerMultiplier ε 0` is the identity operator on `AddLpOneAlgebra ℤ`. -/
 @[simp] theorem schrodingerMultiplier_zero (ε : ℝ) :
     schrodingerMultiplier ε 0 = ContinuousLinearMap.id ℂ _ := by ext a k; simp
+
 /-- Group law for `schrodingerMultiplier ε`: time translations compose additively. -/
 theorem schrodingerMultiplier_add (ε t s : ℝ) (a : AddLpOneAlgebra ℤ) :
     schrodingerMultiplier ε (t + s) a =
@@ -232,12 +249,15 @@ variable {G : Type*} [AddGroup G]
 
 /-- The cubic nonlinearity `a * star a * a` in `AddLpOneAlgebra G`. -/
 def cubicAlg (a : AddLpOneAlgebra G) : AddLpOneAlgebra G := a * star a * a
+
 /-- Definitional equation `cubicAlg a = a * star a * a`. -/
 theorem cubicAlg_def (a : AddLpOneAlgebra G) : cubicAlg a = a * star a * a := (rfl)
+
 /-- Cubic norm bound `‖cubicAlg a‖ ≤ ‖a‖ ^ 3`. -/
 theorem norm_cubicAlg_le (a : AddLpOneAlgebra G) : ‖cubicAlg a‖ ≤ ‖a‖ ^ 3 :=
   ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))).trans_eq
     (by rw [norm_star]; ring)
+
 /-- Local Lipschitz bound for `cubicAlg` in `AddLpOneAlgebra G`. -/
 theorem norm_cubicAlg_sub_le (a b : AddLpOneAlgebra G) :
     ‖cubicAlg a - cubicAlg b‖ ≤ (‖a‖ ^ 2 + ‖a‖ * ‖b‖ + ‖b‖ ^ 2) * ‖a - b‖ := by
@@ -259,13 +279,16 @@ theorem norm_cubicAlg_sub_le (a b : AddLpOneAlgebra G) :
 -/
 def cnCubicAlg (a b : AddLpOneAlgebra G) : AddLpOneAlgebra G :=
   (1 / 4 : ℂ) • ((a * star a + b * star b) * (a + b))
+
 /-- Definitional equation for `cnCubicAlg a b`. -/
 theorem cnCubicAlg_def (a b : AddLpOneAlgebra G) :
     cnCubicAlg a b = (1 / 4 : ℂ) • ((a * star a + b * star b) * (a + b)) := (rfl)
+
 @[simp] theorem cnCubicAlg_self (a : AddLpOneAlgebra G) : cnCubicAlg a a = cubicAlg a := by
   rw [cnCubicAlg_def, cubicAlg_def, show a * star a + a * star a = (2 : ℂ) • (a * star a) by
     rw [two_smul], show a + a = (2 : ℂ) • a by rw [two_smul], smul_mul_assoc, mul_smul_comm,
     smul_smul, smul_smul]; norm_num
+
 /-- Norm bound for `cnCubicAlg a b`. -/
 theorem norm_cnCubicAlg_le (a b : AddLpOneAlgebra G) :
     ‖cnCubicAlg a b‖ ≤ (1 / 4 : ℝ) * (‖a‖ ^ 2 + ‖b‖ ^ 2) * (‖a‖ + ‖b‖) := by
@@ -325,6 +348,7 @@ theorem ofConv_single_one_mul (m : G) (a : AddLpOneAlgebra G) (g : G) :
     (single m 1 * a).ofConv g = a.ofConv (g - m) := by
   rw [ofConv_mul_apply, tsum_eq_single m (fun h hh ↦ by rw [ofConv_single_of_ne 1 hh, zero_mul]),
     ofConv_single_self, one_mul]
+
 /-- Modulation isometry: left multiplication by `single m 1` preserves the $\ell^1$ norm. -/
 @[simp] theorem norm_single_one_mul (m : G) (a : AddLpOneAlgebra G) : ‖single m 1 * a‖ = ‖a‖ := by
   have hsum : HasSum (fun g : G ↦ ‖(single m 1 * a).ofConv g‖) ‖a‖ := by
@@ -341,15 +365,20 @@ section PairMatrixEnergy
 /-- The mode-`k` vector `![u.ofConv k, v.ofConv k]` in `EuclideanSpace ℂ (Fin 2)`. -/
 def modeVec (u v : AddLpOneAlgebra ℤ) (k : ℤ) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 ![u.ofConv k, v.ofConv k]
+
 /-- Definitional equation for `modeVec u v k`. -/
 theorem modeVec_def (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     modeVec u v k = WithLp.toLp 2 ![u.ofConv k, v.ofConv k] := (rfl)
+
 @[simp, grind =] theorem modeVec_apply_zero (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     modeVec u v k 0 = u.ofConv k := (rfl)
+
 @[simp, grind =] theorem modeVec_apply_one (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     modeVec u v k 1 = v.ofConv k := (rfl)
+
 @[simp] theorem modeVec_zero (k : ℤ) : modeVec 0 0 k = 0 := by
   ext i; fin_cases i <;> simp [modeVec_def]
+
 @[simp] theorem modeVec_add (u₁ v₁ u₂ v₂ : AddLpOneAlgebra ℤ) (k : ℤ) :
     modeVec (u₁ + u₂) (v₁ + v₂) k = modeVec u₁ v₁ k + modeVec u₂ v₂ k := by
   ext i; fin_cases i <;> simp [modeVec_def]
@@ -358,23 +387,28 @@ theorem modeVec_def (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
 theorem norm_modeVec_sq (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     ‖modeVec u v k‖ ^ 2 = ‖u.ofConv k‖ ^ 2 + ‖v.ofConv k‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, modeVec_apply_zero, modeVec_apply_one]
+
 /-- The first coordinate norm is bounded by `‖modeVec u v k‖`. -/
 theorem norm_ofConv_left_le_norm_modeVec (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     ‖u.ofConv k‖ ≤ ‖modeVec u v k‖ := by simpa using PiLp.norm_apply_le (modeVec u v k) 0
+
 /-- The second coordinate norm is bounded by `‖modeVec u v k‖`. -/
 theorem norm_ofConv_right_le_norm_modeVec (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     ‖v.ofConv k‖ ≤ ‖modeVec u v k‖ := by simpa using PiLp.norm_apply_le (modeVec u v k) 1
+
 /-- Upper triangle bound `‖modeVec u v k‖ ≤ ‖u.ofConv k‖ + ‖v.ofConv k‖`. -/
 theorem norm_modeVec_le (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     ‖modeVec u v k‖ ≤ ‖u.ofConv k‖ + ‖v.ofConv k‖ :=
   (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 <| by
     rw [norm_modeVec_sq]; nlinarith [norm_nonneg (u.ofConv k), norm_nonneg (v.ofConv k)]
+
 /-- Cauchy--Schwarz bound `‖u.ofConv k‖ + ‖v.ofConv k‖ ≤ Real.sqrt 2 * ‖modeVec u v k‖`. -/
 theorem add_le_sqrt_two_mul_norm_modeVec (u v : AddLpOneAlgebra ℤ) (k : ℤ) :
     ‖u.ofConv k‖ + ‖v.ofConv k‖ ≤ Real.sqrt 2 * ‖modeVec u v k‖ :=
   (sq_le_sq₀ (by positivity) (by positivity)).1 <| by
     rw [mul_pow, Real.sq_sqrt zero_le_two, norm_modeVec_sq]
     nlinarith [sq_nonneg (‖u.ofConv k‖ - ‖v.ofConv k‖)]
+
 /-- The sequence `k ↦ ‖modeVec u v k‖` is summable over `ℤ`. -/
 theorem summable_norm_modeVec (u v : AddLpOneAlgebra ℤ) :
     Summable fun k : ℤ ↦ ‖modeVec u v k‖ :=
@@ -388,13 +422,16 @@ variable (A : ℤ → Matrix (Fin 2) (Fin 2) ℂ)
 `∑' k : ℤ, ‖WithLp.toLp 2 (Matrix.mulVec (A k) (modeVec u v k))‖`. -/
 def pairMatrixEnergy (u v : AddLpOneAlgebra ℤ) : ℝ :=
   ∑' k : ℤ, ‖WithLp.toLp 2 (Matrix.mulVec (A k) (modeVec u v k))‖
+
 /-- Definitional equation for `pairMatrixEnergy A u v`. -/
 theorem pairMatrixEnergy_def (u v : AddLpOneAlgebra ℤ) :
     pairMatrixEnergy A u v = ∑' k : ℤ, ‖WithLp.toLp 2 (Matrix.mulVec (A k) (modeVec u v k))‖ :=
   (rfl)
+
 /-- `pairMatrixEnergy A u v` is nonnegative. -/
 theorem pairMatrixEnergy_nonneg (u v : AddLpOneAlgebra ℤ) : 0 ≤ pairMatrixEnergy A u v :=
   tsum_nonneg fun _ ↦ norm_nonneg _
+
 /-- `pairMatrixEnergy A 0 0 = 0`. -/
 @[simp] theorem pairMatrixEnergy_zero : pairMatrixEnergy A 0 0 = 0 := by
   simp [pairMatrixEnergy_def]
@@ -459,10 +496,12 @@ theorem le_pairMatrixEnergy : (c₁ / Real.sqrt 2) * (‖u‖ + ‖v‖) ≤ pai
     exact (mul_le_mul_of_nonneg_left (add_le_sqrt_two_mul_norm_modeVec u v k) hc₁).trans_eq
       (by ring)
   exact hstep.trans (hlow k (modeVec u v k))
+
 /-- Lower bound `c₁ * ‖u‖ ≤ pairMatrixEnergy A u v` for the first component. -/
 theorem mul_norm_left_le_pairMatrixEnergy : c₁ * ‖u‖ ≤ pairMatrixEnergy A u v :=
   hasSum_le (fun k ↦ (mul_le_mul_of_nonneg_left (norm_ofConv_left_le_norm_modeVec u v k) hc₁).trans
     (hlow k (modeVec u v k))) ((hasSum_norm u).mul_left c₁) hsum.hasSum
+
 /-- Lower bound `c₁ * ‖v‖ ≤ pairMatrixEnergy A u v` for the second component. -/
 theorem mul_norm_right_le_pairMatrixEnergy : c₁ * ‖v‖ ≤ pairMatrixEnergy A u v :=
   hasSum_le (fun k ↦ (mul_le_mul_of_nonneg_left (norm_ofConv_right_le_norm_modeVec u v k) hc₁).trans
@@ -501,6 +540,7 @@ theorem fourierSynthesis_shiftMultiplier (h : ℝ) (a : AddLpOneAlgebra ℤ) (x 
   conv_rhs =>
     rw [fourier_apply, smul_add, toCircle_add, Circle.coe_mul, ← fourier_apply, fourier_coe_apply']
   rw [AddLpOneAlgebra.ofConv_shiftMultiplier_apply]; ring
+
 /-- Real-coordinate form of `fourierSynthesis_shiftMultiplier`. -/
 theorem fourierSynthesis_shiftMultiplier_coe (h : ℝ) (a : AddLpOneAlgebra ℤ) (x : ℝ) :
     fourierSynthesis T (AddLpOneAlgebra.shiftMultiplier T h a) (x : AddCircle T) =
@@ -510,11 +550,13 @@ theorem fourierSynthesis_shiftMultiplier_coe (h : ℝ) (a : AddLpOneAlgebra ℤ)
 private theorem fourierSynthesis_symm_eq (f : wienerSubalgebra T) :
     fourierSynthesis T ((fourierSynthesisStarAlgEquiv T).symm f) = (f : C(AddCircle T, ℂ)) := by
   rw [← coe_fourierSynthesisStarAlgEquiv_apply, (fourierSynthesisStarAlgEquiv T).apply_symm_apply]
+
 /-- The $\ell^1$ norm of `(fourierSynthesisStarAlgEquiv T).symm f` equals `wienerNorm f`. -/
 @[simp] theorem norm_fourierSynthesisStarAlgEquiv_symm (f : wienerSubalgebra T) :
     ‖(fourierSynthesisStarAlgEquiv T).symm f‖ =
       wienerNorm ((f : C(AddCircle T, ℂ)) : AddCircle T → ℂ) := by
   rw [← wienerNorm_fourierSynthesis (T := T), fourierSynthesis_symm_eq]
+
 /-- Every `f ∈ wienerSubalgebra T` satisfies the pointwise bound `‖f x‖ ≤ wienerNorm f`. -/
 theorem norm_eval_le_wienerNorm {f : C(AddCircle T, ℂ)} (hf : f ∈ wienerSubalgebra T)
     (x : AddCircle T) : ‖f x‖ ≤ wienerNorm (f : AddCircle T → ℂ) := by
@@ -523,6 +565,7 @@ theorem norm_eval_le_wienerNorm {f : C(AddCircle T, ℂ)} (hf : f ∈ wienerSuba
   calc ‖f x‖ ≤ ‖f‖ := ContinuousMap.norm_coe_le_norm f x
     _ ≤ ‖a‖ := ha ▸ norm_fourierSynthesis_le a
     _ = wienerNorm (f : AddCircle T → ℂ) := by rw [← wienerNorm_fourierSynthesis (T := T), ha]
+
 /-- Submultiplicativity of `wienerNorm` on `wienerSubalgebra T`. -/
 theorem wienerNorm_mul_le {f g : C(AddCircle T, ℂ)}
     (hf : f ∈ wienerSubalgebra T) (hg : g ∈ wienerSubalgebra T) :
@@ -547,6 +590,7 @@ section Katznelson
 def periodicToContinuousMap {T : ℝ} {f : ℝ → ℂ} (hper : Function.Periodic f T)
     (hcont : Continuous f) : C(AddCircle T, ℂ) :=
   ⟨hper.lift, continuous_coinduced_dom.2 hcont⟩
+
 @[simp, grind =] theorem periodicToContinuousMap_coe {T : ℝ} {f : ℝ → ℂ}
     (hper : Function.Periodic f T) (hcont : Continuous f) (x : ℝ) :
     periodicToContinuousMap hper hcont (x : AddCircle T) = f x := hper.lift_coe x
@@ -554,11 +598,13 @@ def periodicToContinuousMap {T : ℝ} {f : ℝ → ℂ} (hper : Function.Periodi
 /-- Explicit constant in Katznelson's $C^1(\mathbb{T}_T) \hookrightarrow A(\mathbb{T}_T)$ bound. -/
 def katznelsonConst (T : ℝ) : ℝ :=
   Real.sqrt (∑' n : ℤ, (1 + |(n : ℝ)|) ^ (-2 : ℝ)) * Real.sqrt 2 * max 1 (T / (2 * Real.pi))
+
 /-- Definitional equation for `katznelsonConst T`. -/
 theorem katznelsonConst_def (T : ℝ) :
     katznelsonConst T =
       Real.sqrt (∑' n : ℤ, (1 + |(n : ℝ)|) ^ (-2 : ℝ)) * Real.sqrt 2 *
         max 1 (T / (2 * Real.pi)) := (rfl)
+
 /-- `katznelsonConst T` is strictly positive for every `T : ℝ`. -/
 theorem katznelsonConst_pos (T : ℝ) : 0 < katznelsonConst T := by
   have hsum : Summable fun n : ℤ ↦ (1 + |(n : ℝ)|) ^ (-2 : ℝ) := by

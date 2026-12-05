@@ -97,13 +97,18 @@ def edgeGrad (f : X → ℝ) (x y : X) : ℝ := f y - f x
 lemma edgeGrad_def (f : X → ℝ) : edgeGrad f = fun x y ↦ f y - f x := rfl
 
 @[simp, grind =] lemma edgeGrad_apply (f : X → ℝ) (x y : X) : edgeGrad f x y = f y - f x := rfl
+
 lemma edgeGrad_self (f : X → ℝ) (x : X) : edgeGrad f x x = 0 := sub_self (f x)
+
 lemma edgeGrad_swap (f : X → ℝ) (x y : X) : edgeGrad f y x = -edgeGrad f x y := by
   simp only [edgeGrad_apply]; ring
+
 lemma edgeGrad_const (c : ℝ) (x y : X) : edgeGrad (fun _ ↦ c) x y = 0 := sub_self c
+
 lemma edgeGrad_add (f g : X → ℝ) (x y : X) :
     edgeGrad (f + g) x y = edgeGrad f x y + edgeGrad g x y := by
   simp only [edgeGrad_apply, Pi.add_apply]; ring
+
 lemma edgeGrad_smul (c : ℝ) (f : X → ℝ) (x y : X) :
     edgeGrad (c • f) x y = c * edgeGrad f x y := by
   simp only [edgeGrad_apply, Pi.smul_apply, smul_eq_mul]; ring
@@ -226,6 +231,7 @@ lemma vertexMeasure_def (b : X → X → ℝ) (Ω : Finset X) :
 
 @[simp, grind =] lemma vertexMeasure_empty (b : X → X → ℝ) : vertexMeasure b ∅ = 0 := by
   simp [vertexMeasure_def]
+
 @[simp, grind =] lemma vertexMeasure_singleton (b : X → X → ℝ) (x : X) :
     vertexMeasure b {x} = weightedDegree b x := by simp [vertexMeasure_def]
 

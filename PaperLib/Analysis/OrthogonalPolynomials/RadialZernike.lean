@@ -462,10 +462,14 @@ private lemma intervalIntegral_image_Ioo {a : ℝ} (ha : a ≤ 1) (f f' : ℝ �
     rw [abs_of_pos (hpos r hr), smul_eq_mul]
 
 private abbrev radialPhi (r : ℝ) : ℝ := 2 * r ^ 2 - 1
+
 private abbrev radialPsi (x : ℝ) : ℝ := Real.sqrt ((x + 1) / 2)
+
 private abbrev radialJacobiWeight (ℓ : ℕ) (r : ℝ) : ℝ := (2 : ℝ) ^ ((ℓ : ℝ) + 5 / 2) * r ^ (2 * ℓ)
+
 private abbrev radialAuxMeasure (ℓ : ℕ) : Measure ℝ :=
   radialBallMeasure.withDensity fun r ↦ ENNReal.ofReal (radialJacobiWeight ℓ r)
+
 private abbrev jacobiHalfMeasure (ℓ : ℕ) : Measure ℝ := jacobiMeasure 0 ((ℓ : ℝ) + 1 / 2)
 
 private lemma intervalIntegral_jacobiWeight_zero_half_eq (ℓ : ℕ) (g : ℝ → ℝ) :

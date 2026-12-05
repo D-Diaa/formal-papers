@@ -765,7 +765,9 @@ semi-Boolean distributive nearlattice `CoatomFan` into the four-element Boolean 
         exact isGLB_singleton
 
 @[simp, grind =] theorem toBoolProdHom_top : toBoolProdHom top = (true, true) := rfl
+
 @[simp, grind =] theorem toBoolProdHom_left : toBoolProdHom left = (true, false) := rfl
+
 @[simp, grind =] theorem toBoolProdHom_right : toBoolProdHom right = (false, true) := rfl
 
 /-- `CoatomFan.toBoolProdHom` is injective. -/

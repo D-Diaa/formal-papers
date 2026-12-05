@@ -343,6 +343,7 @@ variable {V : Type*}
 
 private lemma insert_inter_of_mem {S T : Set V} {x : V} (hx : x ∈ T) :
     insert x S ∩ T = insert x (S ∩ T) := by ext; grind
+
 private lemma insert_inter_of_notMem {S T : Set V} {x : V} (hx : x ∉ T) :
     insert x S ∩ T = S ∩ T := by ext; grind
 

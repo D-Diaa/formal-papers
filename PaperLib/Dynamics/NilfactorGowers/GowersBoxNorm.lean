@@ -37,133 +37,174 @@ namespace AddCommGroup
 section Definitions
 /-- Hamming weight $|\omega|_1 = \#\{i \mid \omega(i) = \mathrm{true}\}$ on $\{0, 1\}^d$. -/
 def cubeWeight {d : ℕ} (ω : Fin d → Bool) : ℕ := #{i | ω i}
+
 /-- Definitional unfolding of `AddCommGroup.cubeWeight`. -/
 lemma cubeWeight_def {d : ℕ} (ω : Fin d → Bool) : cubeWeight ω = #{i | ω i} := rfl
+
 private lemma cubeWeight_eq_sum {d : ℕ} (ω : Fin d → Bool) :
     cubeWeight ω = ∑ i, if ω i = true then 1 else 0 := by simp [cubeWeight]
+
 /-- The empty hypercube vertex has Hamming weight $0$. -/
 @[simp, grind =] lemma cubeWeight_zero (ω : Fin 0 → Bool) : cubeWeight ω = 0 := by simp [cubeWeight]
+
 /-- The all-`false` vertex in $\{0, 1\}^d$ has Hamming weight $0$. -/
 @[simp, grind =] lemma cubeWeight_const_false (d : ℕ) :
     cubeWeight (fun _ : Fin d ↦ false) = 0 := by simp [cubeWeight]
+
 /-- The all-`true` vertex in $\{0, 1\}^d$ has Hamming weight $d$. -/
 @[simp, grind =] lemma cubeWeight_const_true (d : ℕ) :
     cubeWeight (fun _ : Fin d ↦ true) = d := by simp [cubeWeight]
+
 /-- Appending `false` to a hypercube vertex preserves its Hamming weight. -/
 @[simp, grind =] lemma cubeWeight_snoc_false {d : ℕ} (ω : Fin d → Bool) :
     cubeWeight (Fin.snoc ω false) = cubeWeight ω := by
   rw [cubeWeight_eq_sum, cubeWeight_eq_sum, Fin.sum_univ_castSucc]; simp
+
 /-- Appending `true` to a hypercube vertex increases its Hamming weight by $1$. -/
 @[simp, grind =] lemma cubeWeight_snoc_true {d : ℕ} (ω : Fin d → Bool) :
     cubeWeight (Fin.snoc ω true) = cubeWeight ω + 1 := by
   rw [cubeWeight_eq_sum, cubeWeight_eq_sum, Fin.sum_univ_castSucc]; simp
+
 /-- The Hamming weight of a vertex in $\{0, 1\}^d$ is at most $d$. -/
 lemma cubeWeight_le {d : ℕ} (ω : Fin d → Bool) : cubeWeight ω ≤ d := by
   simpa [cubeWeight] using card_filter_le (univ : Finset (Fin d)) (fun i ↦ ω i)
+
 /-- Parity conjugation $\mathcal{C}^k(z)$ ($z$ for $k$ even, $\overline{z}$ for $k$ odd). -/
 noncomputable def parityConj (k : ℕ) (z : ℂ) : ℂ := if Even k then z else starRingEnd ℂ z
+
 /-- Definitional unfolding of `AddCommGroup.parityConj`. -/
 lemma parityConj_def (k : ℕ) (z : ℂ) :
     parityConj k z = if Even k then z else starRingEnd ℂ z := rfl
+
 /-- Parity conjugation of order $0$ is the identity. -/
 @[simp, grind =] lemma parityConj_zero (z : ℂ) : parityConj 0 z = z := by simp [parityConj]
+
 /-- Parity conjugation of order $1$ is complex conjugation. -/
 @[simp, grind =] lemma parityConj_one (z : ℂ) : parityConj 1 z = starRingEnd ℂ z := by
   simp [parityConj]
+
 /-- Parity conjugation of even order is the identity. -/
 lemma parityConj_of_even {k : ℕ} (hk : Even k) (z : ℂ) : parityConj k z = z := by
   simp [parityConj, hk]
+
 /-- Parity conjugation of odd order is complex conjugation. -/
 lemma parityConj_of_odd {k : ℕ} (hk : Odd k) (z : ℂ) : parityConj k z = starRingEnd ℂ z := by
   simp [parityConj, Nat.not_even_iff_odd.mpr hk]
+
 /-- Parity conjugation maps $0$ to $0$. -/
 @[simp, grind =] lemma parityConj_zero_right (k : ℕ) : parityConj k 0 = 0 :=
   by simp only [parityConj]; split_ifs <;> simp
+
 /-- Parity conjugation maps $1$ to $1$. -/
 @[simp, grind =] lemma parityConj_one_right (k : ℕ) : parityConj k 1 = 1 :=
   by simp only [parityConj]; split_ifs <;> simp
+
 /-- Parity conjugation distributes over addition. -/
 @[simp, grind =] lemma parityConj_add_right (k : ℕ) (w z : ℂ) :
     parityConj k (w + z) = parityConj k w + parityConj k z := by
   simp only [parityConj]; split_ifs <;> simp
+
 /-- Parity conjugation distributes over multiplication. -/
 @[simp, grind =] lemma parityConj_mul_right (k : ℕ) (w z : ℂ) :
     parityConj k (w * z) = parityConj k w * parityConj k z := by
   simp only [parityConj]; split_ifs <;> simp
+
 /-- Parity conjugation preserves the complex modulus. -/
 @[simp, grind =] lemma norm_parityConj (k : ℕ) (z : ℂ) : ‖parityConj k z‖ = ‖z‖ :=
   by simp only [parityConj]; split_ifs <;> simp
+
 /-- Parity conjugation of any fixed order is an involution. -/
 @[simp, grind =] lemma parityConj_involutive (k : ℕ) (z : ℂ) :
     parityConj k (parityConj k z) = z := by simp only [parityConj]; split_ifs <;> simp
+
 /-- Composition law $\mathcal{C}^{m+n}(z) = \mathcal{C}^m(\mathcal{C}^n(z))$. -/
 lemma parityConj_add (m n : ℕ) (z : ℂ) : parityConj (m + n) z = parityConj m (parityConj n z) := by
   simp only [parityConj, Nat.even_add]
   by_cases hm : Even m <;> by_cases hn : Even n <;> simp [hm, hn]
+
 /-- Parity conjugation commutes with complex conjugation. -/
 lemma parityConj_conj (k : ℕ) (z : ℂ) :
     parityConj k (starRingEnd ℂ z) = starRingEnd ℂ (parityConj k z) :=
   by simp only [parityConj]; split_ifs <;> rfl
+
 private lemma parityConj_sub {d k : ℕ} (hk : k ≤ d) (z : ℂ) :
     parityConj (d - k) z = parityConj d (parityConj k z) := by
   have h := parityConj_add (d - k) k (parityConj k z)
   rw [Nat.sub_add_cancel hk, parityConj_involutive] at h; exact h.symm
+
 private lemma parityConj_prod {ι : Type*} (s : Finset ι) (k : ℕ) (g : ι → ℂ) :
     parityConj k (∏ i ∈ s, g i) = ∏ i ∈ s, parityConj k (g i) := by
   simp only [parityConj]; split_ifs <;> simp [map_prod]
+
 private lemma parityConj_expect {ι : Type*} (s : Finset ι) (k : ℕ) (g : ι → ℂ) :
     parityConj k (𝔼 i ∈ s, g i) = 𝔼 i ∈ s, parityConj k (g i) := by
   simp only [parityConj]; split_ifs; exacts [rfl, map_expect (starRingEnd ℂ) g s]
+
 /-- Hypercube dot shift $\omega \cdot h = \sum_{i=1}^d \omega_i h_i \in G$. -/
 def cubeShift {d : ℕ} {G : Type*} [AddCommMonoid G] (ω : Fin d → Bool) (h : Fin d → G) : G :=
   ∑ i, if ω i then h i else 0
+
 /-- Definitional unfolding of `AddCommGroup.cubeShift`. -/
 lemma cubeShift_def {d : ℕ} {G : Type*} [AddCommMonoid G] (ω : Fin d → Bool) (h : Fin d → G) :
     cubeShift ω h = ∑ i, if ω i then h i else 0 := rfl
+
 /-- The $0$-dimensional hypercube dot shift is $0$. -/
 @[simp, grind =] lemma cubeShift_zero {G : Type*} [AddCommMonoid G] (ω : Fin 0 → Bool)
     (h : Fin 0 → G) : cubeShift ω h = 0 := by simp [cubeShift]
+
 /-- The hypercube dot shift at the all-`false` vertex is $0$. -/
 @[simp, grind =] lemma cubeShift_const_false {d : ℕ} {G : Type*} [AddCommMonoid G] (h : Fin d → G) :
     cubeShift (fun _ : Fin d ↦ false) h = 0 := by simp [cubeShift]
+
 /-- The hypercube dot shift along the zero step tuple is $0$. -/
 @[simp, grind =] lemma cubeShift_zero_right {d : ℕ} {G : Type*} [AddCommMonoid G]
     (ω : Fin d → Bool) : cubeShift ω (0 : Fin d → G) = 0 := by simp [cubeShift]
+
 /-- Appending `false` drops the last step coordinate from `AddCommGroup.cubeShift`. -/
 @[simp, grind =] lemma cubeShift_snoc_false {d : ℕ} {G : Type*} [AddCommMonoid G] (ω : Fin d → Bool)
     (h : Fin (d + 1) → G) : cubeShift (Fin.snoc ω false) h = cubeShift ω (Fin.init h) := by
   simp [cubeShift, Fin.sum_univ_castSucc, Fin.init]
+
 /-- Appending `true` adds the last step coordinate to `AddCommGroup.cubeShift`. -/
 @[simp, grind =] lemma cubeShift_snoc_true {d : ℕ} {G : Type*} [AddCommMonoid G] (ω : Fin d → Bool)
     (h : Fin (d + 1) → G) :
     cubeShift (Fin.snoc ω true) h = cubeShift ω (Fin.init h) + h (Fin.last d) := by
   simp [cubeShift, Fin.sum_univ_castSucc, Fin.init]
+
 /-- Discrete multiplicative derivative $(\Delta_h f)(x) = f(x + h)\,\overline{f(x)}$. -/
 noncomputable def mulDeriv {G : Type*} [Add G] (h : G) (f : G → ℂ) (x : G) : ℂ :=
   f (x + h) * starRingEnd ℂ (f x)
+
 /-- Definitional unfolding of `AddCommGroup.mulDeriv`. -/
 lemma mulDeriv_def {G : Type*} [Add G] (h : G) (f : G → ℂ) :
     mulDeriv h f = fun x ↦ f (x + h) * starRingEnd ℂ (f x) := rfl
+
 /-- Pointwise evaluation of `AddCommGroup.mulDeriv`. -/
 @[simp, grind =] lemma mulDeriv_apply {G : Type*} [Add G] (h : G) (f : G → ℂ) (x : G) :
     mulDeriv h f x = f (x + h) * starRingEnd ℂ (f x) := rfl
+
 /-- The multiplicative derivative of the zero function is zero. -/
 @[simp, grind =] lemma mulDeriv_zero_right {G : Type*} [Add G] (h : G) :
     mulDeriv h (0 : G → ℂ) = 0 := by ext; simp
+
 /-- The multiplicative derivative of the constant unit function is $1$. -/
 @[simp, grind =] lemma mulDeriv_one_right {G : Type*} [Add G] (h : G) :
     mulDeriv h (1 : G → ℂ) = 1 := by ext; simp
+
 /-- At zero step $h = 0$, $(\Delta_0 f)(x) = |f(x)|^2$. -/
 lemma mulDeriv_zero_step {G : Type*} [AddZeroClass G] (f : G → ℂ) (x : G) :
     mulDeriv 0 f x = (‖f x‖ : ℂ) ^ 2 := by
   rw [mulDeriv_apply, add_zero, mul_comm, Complex.conj_mul']
+
 /-- Iterated discrete multiplicative derivative $\Delta_h^{(d)} f : G \to \mathbb{C}$. -/
 noncomputable def iterMulDeriv : ∀ {d : ℕ} {G : Type*} [Add G], (Fin d → G) → (G → ℂ) → G → ℂ
   | 0, _, _, _, f => f
   | d + 1, _, _, h, f => mulDeriv (h (Fin.last d)) (iterMulDeriv (Fin.init h) f)
+
 /-- The $0$-fold iterated multiplicative derivative is the identity. -/
 @[simp, grind =] lemma iterMulDeriv_zero {G : Type*} [Add G] (h : Fin 0 → G) (f : G → ℂ) :
     iterMulDeriv h f = f := rfl
+
 /-- Recursive step for the $(d + 1)$-fold iterated multiplicative derivative. -/
 @[simp, grind =] lemma iterMulDeriv_succ {d : ℕ} {G : Type*} [Add G]
     (h : Fin (d + 1) → G) (f : G → ℂ) :
@@ -174,19 +215,24 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
 noncomputable def gowersBoxInner {d : ℕ} (f : (Fin d → Bool) → G → ℂ) : ℂ :=
   𝔼 x : G, 𝔼 h : (Fin d → G),
     ∏ ω : (Fin d → Bool), parityConj (cubeWeight ω) (f ω (x + cubeShift ω h))
+
 /-- Definitional unfolding of `AddCommGroup.gowersBoxInner`. -/
 lemma gowersBoxInner_def {d : ℕ} (f : (Fin d → Bool) → G → ℂ) : gowersBoxInner f =
     𝔼 x : G, 𝔼 h : (Fin d → G),
       ∏ ω : (Fin d → Bool), parityConj (cubeWeight ω) (f ω (x + cubeShift ω h)) := rfl
+
 /-- Diagonal degree-$d$ Gowers box evaluation $\Lambda_{\square^d}(f)$. -/
 noncomputable def gowersBoxDiag (d : ℕ) (f : G → ℂ) : ℂ :=
   gowersBoxInner (fun _ : Fin d → Bool ↦ f)
+
 /-- Definitional unfolding of `AddCommGroup.gowersBoxDiag`. -/
 lemma gowersBoxDiag_def (d : ℕ) (f : G → ℂ) :
     gowersBoxDiag d f = gowersBoxInner (fun _ : Fin d → Bool ↦ f) := rfl
+
 /-- Gowers $U^d(G)$ functional $\|f\|_{U^d(G)} = (\mathrm{Re}\,\Lambda_{\square^d}(f))^{1/2^d}$. -/
 noncomputable def gowersNorm (d : ℕ) (f : G → ℂ) : ℝ :=
   (gowersBoxDiag d f).re ^ ((1 : ℝ) / (2 ^ d : ℝ))
+
 /-- Definitional unfolding of `AddCommGroup.gowersNorm`. -/
 lemma gowersNorm_def (d : ℕ) (f : G → ℂ) :
     gowersNorm d f = (gowersBoxDiag d f).re ^ ((1 : ℝ) / (2 ^ d : ℝ)) := rfl
@@ -198,17 +244,20 @@ section RecursivePositivity
 private def finSnocEquiv (d : ℕ) (α : Type*) : ((Fin d → α) × α) ≃ (Fin (d + 1) → α) :=
   ⟨fun p ↦ Fin.snoc p.1 p.2, fun f ↦ (Fin.init f, f (Fin.last d)),
     fun p ↦ by ext <;> simp [Fin.init], Fin.snoc_init_self⟩
+
 private lemma prod_cube_succ {d : ℕ} {M : Type*} [CommMonoid M] (F : (Fin (d + 1) → Bool) → M) :
     (∏ ω : (Fin (d + 1) → Bool), F ω) = (∏ ω' : (Fin d → Bool), F (Fin.snoc ω' false)) *
       (∏ ω' : (Fin d → Bool), F (Fin.snoc ω' true)) := by
   rw [← Fintype.prod_equiv (finSnocEquiv d Bool) (fun p ↦ F (Fin.snoc p.1 p.2)) F (fun _ ↦ rfl),
     Fintype.prod_prod_type, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [Fintype.prod_bool, mul_comm]
+
 private lemma expect_fin_succ {d : ℕ} {G M : Type*} [Fintype G] [AddCommMonoid M] [Module ℚ≥0 M]
     (F : (Fin (d + 1) → G) → M) :
     (𝔼 h : (Fin (d + 1) → G), F h) = 𝔼 h' : (Fin d → G), 𝔼 t : G, F (Fin.snoc h' t) := by
   rw [← Fintype.expect_equiv (finSnocEquiv d G) (fun p ↦ F (Fin.snoc p.1 p.2)) F (fun _ ↦ rfl),
     ← Finset.expect_product', Finset.univ_product_univ]
+
 /-- **Cube-derivative expansion** of $\Delta_h^{(d)} f(x)$ over $\{0, 1\}^d$. -/
 theorem iterMulDeriv_eq_prod {d : ℕ} {A : Type*} [AddCommMonoid A]
     (h : Fin d → A) (f : A → ℂ) (x : A) : iterMulDeriv h f x =
@@ -234,6 +283,7 @@ theorem expect_iterMulDeriv_eq_parityConj_gowersBoxDiag {d : ℕ} (f : G → ℂ
   refine expect_congr rfl fun _ _ ↦ ?_; rw [parityConj_expect]
   refine expect_congr rfl fun _ _ ↦ ?_; rw [iterMulDeriv_eq_prod, parityConj_prod]
   exact prod_congr rfl fun ω _ ↦ parityConj_sub (cubeWeight_le ω) _
+
 /-- **First recursive slice factorization** of `AddCommGroup.gowersBoxInner` at degree $d + 1$. -/
 theorem gowersBoxInner_succ_eq_expect_mul_conj {d : ℕ} (f : (Fin (d + 1) → Bool) → G → ℂ) :
     gowersBoxInner f = 𝔼 h' : (Fin d → G),
@@ -265,6 +315,7 @@ theorem gowersBoxInner_succ_eq_expect_mul_conj {d : ℕ} (f : (Fin (d + 1) → B
     rw [expect_congr rfl fun t _ ↦ hprod x t, ← mul_expect, ← map_expect]
     congr 2; exact Fintype.expect_equiv (Equiv.addLeft x) _ _ fun _ ↦ rfl
   rw [expect_congr rfl fun x _ ↦ hshift x, ← expect_mul]
+
 /-- **Second recursive slice factorization** of `AddCommGroup.gowersBoxInner` at degree $d + 1$. -/
 theorem gowersBoxInner_succ_eq_expect_gowersBoxInner {d : ℕ} (f : (Fin (d + 1) → Bool) → G → ℂ) :
     gowersBoxInner f = 𝔼 t : G, gowersBoxInner (fun ω' x ↦
@@ -282,15 +333,18 @@ theorem gowersBoxInner_succ_eq_expect_gowersBoxInner {d : ℕ} (f : (Fin (d + 1)
         add_comm (cubeWeight ω') 1, parityConj_add, parityConj_one, cubeShift_snoc_true,
         Fin.init_snoc, Fin.snoc_last, parityConj_mul_right, parityConj_conj, add_assoc]
   rw [expect_congr rfl fun x _ ↦ hexp x, expect_comm]; rfl
+
 /-- Pointwise conjugation of all $2^d$ faces conjugates `AddCommGroup.gowersBoxInner`. -/
 lemma gowersBoxInner_conj {d : ℕ} (f : (Fin d → Bool) → G → ℂ) :
     gowersBoxInner (fun ω x ↦ starRingEnd ℂ (f ω x)) = starRingEnd ℂ (gowersBoxInner f) := by
   rw [gowersBoxInner_def, gowersBoxInner_def, map_expect]
   refine expect_congr rfl fun _ _ ↦ ?_; rw [map_expect]; refine expect_congr rfl fun _ _ ↦ ?_
   rw [map_prod]; exact prod_congr rfl fun ω _ ↦ parityConj_conj (cubeWeight ω) _
+
 private lemma gowersBoxDiag_conj (d : ℕ) (f : G → ℂ) :
     gowersBoxDiag d (fun x ↦ starRingEnd ℂ (f x)) = starRingEnd ℂ (gowersBoxDiag d f) :=
   gowersBoxInner_conj (fun _ ↦ f)
+
 /-- At degree $d + 1$, $\Lambda_{\square^{d+1}}(f)$ is an expectation of squared slice moduli. -/
 theorem gowersBoxDiag_succ_eq_expect_norm_sq {d : ℕ} (f : G → ℂ) :
     gowersBoxDiag (d + 1) f = 𝔼 h' : (Fin d → G),
@@ -298,22 +352,27 @@ theorem gowersBoxDiag_succ_eq_expect_norm_sq {d : ℕ} (f : G → ℂ) :
         parityConj (cubeWeight ω') (f (x + cubeShift ω' h'))‖ ^ 2 : ℝ) : ℂ) := by
   rw [gowersBoxDiag_def, gowersBoxInner_succ_eq_expect_mul_conj]
   exact Finset.expect_congr rfl fun _ _ ↦ by rw [Complex.mul_conj', Complex.ofReal_pow]
+
 /-- For every degree $d \ge 1$, $\mathrm{Im}\,\Lambda_{\square^d}(f) = 0$. -/
 theorem gowersBoxDiag_im_eq_zero {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) : (gowersBoxDiag d f).im = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
   rw [gowersBoxDiag_succ_eq_expect_norm_sq, ← Complex.ofReal_expect, Complex.ofReal_im]
+
 private lemma gowersBoxDiag_succ_re {d : ℕ} (f : G → ℂ) : (gowersBoxDiag (d + 1) f).re =
     𝔼 h' : (Fin d → G), ‖𝔼 x : G, ∏ ω' : (Fin d → Bool),
       parityConj (cubeWeight ω') (f (x + cubeShift ω' h'))‖ ^ 2 := by
   rw [gowersBoxDiag_succ_eq_expect_norm_sq, ← Complex.ofReal_expect, Complex.ofReal_re]
+
 /-- For every degree $d \ge 1$, $\mathrm{Re}\,\Lambda_{\square^d}(f) \ge 0$. -/
 theorem gowersBoxDiag_re_nonneg {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) : 0 ≤ (gowersBoxDiag d f).re := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
   rw [gowersBoxDiag_succ_re]; exact Finset.expect_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Real-to-complex coercion of $\mathrm{Re}\,\Lambda_{\square^d}(f)$ for $d \ge 1$. -/
 theorem ofReal_gowersBoxDiag_re {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     ((gowersBoxDiag d f).re : ℂ) = gowersBoxDiag d f :=
   Complex.ext (by simp) (by rw [Complex.ofReal_im, gowersBoxDiag_im_eq_zero hd])
+
 /-- **Inductive difference formula** for $\Lambda_{\square^{d+1}}(f)$ ($d \ge 1$). -/
 theorem gowersBoxDiag_succ_eq_expect_mulDeriv {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     gowersBoxDiag (d + 1) f = 𝔼 t : G, gowersBoxDiag d (mulDeriv t f) := by
@@ -323,6 +382,7 @@ theorem gowersBoxDiag_succ_eq_expect_mulDeriv {d : ℕ} (hd : 1 ≤ d) (f : G �
       fun x : G ↦ starRingEnd ℂ (mulDeriv t f x) := by ext x; simp [mulDeriv_apply, mul_comm]
   change gowersBoxDiag d (fun x ↦ f x * starRingEnd ℂ (f (x + t))) = gowersBoxDiag d (mulDeriv t f)
   rw [hconj, gowersBoxDiag_conj, ← ofReal_gowersBoxDiag_re hd (mulDeriv t f), Complex.conj_ofReal]
+
 private lemma gowersBoxDiag_succ_re_eq_expect_mulDeriv {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     (gowersBoxDiag (d + 1) f).re = 𝔼 t : G, (gowersBoxDiag d (mulDeriv t f)).re := by
   rw [gowersBoxDiag_succ_eq_expect_mulDeriv hd f,
@@ -331,14 +391,17 @@ private lemma gowersBoxDiag_succ_re_eq_expect_mulDeriv {d : ℕ} (hd : 1 ≤ d) 
       (Complex.ofReal_expect _ _).symm ▸ Finset.expect_congr rfl fun t _ ↦
         (ofReal_gowersBoxDiag_re hd (mulDeriv t f)).symm,
     Complex.ofReal_re]
+
 /-- $2^d$-th power of $\|f\|_{U^d(G)}$ equals $\mathrm{Re}\,\Lambda_{\square^d}(f)$ ($d \ge 1$). -/
 theorem gowersNorm_pow_two_pow {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     (gowersNorm d f) ^ (2 ^ d) = (gowersBoxDiag d f).re := by
   rw [gowersNorm_def, one_div, ← Nat.cast_ofNat, ← Nat.cast_pow,
     Real.rpow_inv_natCast_pow (gowersBoxDiag_re_nonneg hd f) (by positivity)]
+
 /-- Nonnegativity $\|f\|_{U^d(G)} \ge 0$ for every $d \ge 1$. -/
 theorem gowersNorm_nonneg {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) : 0 ≤ gowersNorm d f :=
   Real.rpow_nonneg (gowersBoxDiag_re_nonneg hd f) _
+
 /-- At degree $d = 1$, $\|f\|_{U^1(G)} = \bigl|\mathbb{E}_{x \in G}\,f(x)\bigr|$. -/
 theorem gowersNorm_one_eq_norm_expect (f : G → ℂ) : gowersNorm 1 f = ‖𝔼 x : G, f x‖ := by
   have hre : (gowersBoxDiag 1 f).re = ‖𝔼 x : G, f x‖ ^ 2 := by
@@ -346,6 +409,7 @@ theorem gowersNorm_one_eq_norm_expect (f : G → ℂ) : gowersNorm 1 f = ‖𝔼
     congr 2; exact Finset.expect_congr rfl fun _ _ ↦ by rw [Fintype.prod_unique]; simp
   exact (sq_eq_sq₀ (gowersNorm_nonneg (le_refl 1) f) (norm_nonneg _)).mp
     ((by simpa using gowersNorm_pow_two_pow (le_refl 1) f : (gowersNorm 1 f) ^ 2 = _).trans hre)
+
 /-- On `[Nontrivial G]`, some nonzero zero-mean $f : G \to \mathbb{C}$ has $\|f\|_{U^1(G)} = 0$. -/
 theorem exists_ne_zero_gowersNorm_one_eq_zero [Nontrivial G] :
     ∃ f : G → ℂ, f ≠ 0 ∧ (𝔼 x : G, f x) = 0 ∧ gowersNorm 1 f = 0 := by
@@ -387,14 +451,17 @@ private lemma expect_prod_rpow_le_prod_expect {α κ : Type*} [Fintype α] [Fint
         fun i _ ↦ div_nonneg (hz i t) (hpos i).le
     refine (expect_le_expect fun t _ ↦ hpt t).trans_eq ?_
     rw [expect_sum_comm]; simp_rw [← mul_expect, ← expect_div, div_self (hzero _)]; simp [hk_ne]
+
 private lemma norm_expect_le {ι : Type*} (s : Finset ι) (g : ι → ℂ) :
     ‖𝔼 i ∈ s, g i‖ ≤ 𝔼 i ∈ s, ‖g i‖ := by
   simp only [expect_eq_sum_div_card, norm_div, Complex.norm_natCast]
   exact div_le_div_of_nonneg_right (norm_sum_le s g) (Nat.cast_nonneg _)
+
 private lemma norm_expect_mul_sq_le {ι : Type*} (s : Finset ι) (u v : ι → ℂ) :
     ‖𝔼 i ∈ s, u i * v i‖ ^ 2 ≤ (𝔼 i ∈ s, ‖u i‖ ^ 2) * (𝔼 i ∈ s, ‖v i‖ ^ 2) := by
   refine (pow_le_pow_left₀ (norm_nonneg _) (norm_expect_le s _) 2).trans ?_
   simp_rw [norm_mul]; exact expect_mul_sq_le_sq_mul_sq s _ _
+
 private lemma slice_dup_norm_pow_le {d : ℕ} (hd : 1 ≤ d)
     (ih : ∀ g : (Fin d → Bool) → G → ℂ,
       ‖gowersBoxInner g‖ ^ (2 ^ d) ≤ ∏ ω' : (Fin d → Bool), (gowersBoxDiag d (g ω')).re)
@@ -434,6 +501,7 @@ private lemma slice_dup_norm_pow_le {d : ℕ} (hd : 1 ≤ d)
   rw [show (Fintype.card (Fin d → Bool) : ℝ) = ((2 ^ d : ℕ) : ℝ) by simp,
     Real.rpow_inv_natCast_pow (Finset.expect_nonneg fun _ _ ↦ gowersBoxDiag_re_nonneg hd _)
       (by positivity), ← gowersBoxDiag_succ_re_eq_expect_mulDeriv hd (g ω')]
+
 /-- **Gowers–Cauchy–Schwarz inequality ($2^d$-th power form)** for $d \ge 1$. -/
 theorem norm_gowersBoxInner_pow_le {d : ℕ} (hd : 1 ≤ d) (f : (Fin d → Bool) → G → ℂ) :
     ‖gowersBoxInner f‖ ^ (2 ^ d) ≤ ∏ ω : (Fin d → Bool), (gowersBoxDiag d (f ω)).re := by
@@ -465,6 +533,7 @@ theorem norm_gowersBoxInner_pow_le {d : ℕ} (hd : 1 ≤ d) (f : (Fin d → Bool
       (slice_dup_norm_pow_le hk1 ih (fun ω' ↦ f (Fin.snoc ω' true)))
       (pow_nonneg (expect_nonneg fun _ _ ↦ sq_nonneg _) _)
       (prod_nonneg fun _ _ ↦ gowersBoxDiag_re_nonneg (by omega) _))
+
 /-- **Gowers–Cauchy–Schwarz inequality (norm form)** for $d \ge 1$. -/
 theorem norm_gowersBoxInner_le {d : ℕ} (hd : 1 ≤ d) (f : (Fin d → Bool) → G → ℂ) :
     ‖gowersBoxInner f‖ ≤ ∏ ω : (Fin d → Bool), gowersNorm d (f ω) := by
@@ -474,6 +543,7 @@ theorem norm_gowersBoxInner_le {d : ℕ} (hd : 1 ≤ d) (f : (Fin d → Bool) �
     ← Real.finsetProd_rpow _ _ (fun _ _ ↦ gowersBoxDiag_re_nonneg hd _)] at hrt
   refine hrt.trans_eq (Finset.prod_congr rfl fun _ _ ↦ ?_)
   rw [gowersNorm_def, one_div, Nat.cast_pow, Nat.cast_ofNat]
+
 /-- At $f = 0$ and $d \ge 1$, $\|0\|_{U^d(G)} = 0$. -/
 @[simp, grind =] theorem gowersNorm_zero {d : ℕ} (hd : 1 ≤ d) : gowersNorm d (0 : G → ℂ) = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
@@ -482,6 +552,7 @@ theorem norm_gowersBoxInner_le {d : ℕ} (hd : 1 ≤ d) (f : (Fin d → Bool) �
     rw [Finset.expect_eq_zero fun _ _ ↦
       Finset.prod_eq_zero (Finset.mem_univ (fun _ ↦ false)) (by simp), norm_zero, sq, zero_mul]
   rw [gowersNorm_def, hdiag, Real.zero_rpow (by positivity)]
+
 /-- Scalar homogeneity $\|c \cdot f\|_{U^d(G)} = \|c\|\,\|f\|_{U^d(G)}$ for $d \ge 1$. -/
 theorem gowersNorm_smul {d : ℕ} (hd : 1 ≤ d) (c : ℂ) (f : G → ℂ) :
     gowersNorm d (c • f) = ‖c‖ * gowersNorm d f := by
@@ -502,12 +573,14 @@ theorem gowersNorm_smul {d : ℕ} (hd : 1 ≤ d) (c : ℂ) (f : G → ℂ) :
     (gowersBoxDiag_re_nonneg hd f), gowersNorm_def, show ((1 : ℝ) / (2 ^ (k + 1) : ℝ)) =
       (((2 ^ (k + 1) : ℕ) : ℝ))⁻¹ by rw [one_div, Nat.cast_pow, Nat.cast_ofNat],
     Real.pow_rpow_inv_natCast (norm_nonneg c) (by positivity)]
+
 /-- Conjugation symmetry $\|\overline{f}\|_{U^d(G)} = \|f\|_{U^d(G)}$. -/
 @[simp, grind =] theorem gowersNorm_conj (d : ℕ) (f : G → ℂ) :
     gowersNorm d (starRingEnd ℂ ∘ f) = gowersNorm d f := by
   rw [gowersNorm_def, gowersNorm_def, show (gowersBoxDiag d (starRingEnd ℂ ∘ f)).re =
     (gowersBoxDiag d f).re from by
       change (gowersBoxDiag d (fun x ↦ starRingEnd ℂ (f x))).re = _; rw [gowersBoxDiag_conj]; rfl]
+
 /-- Translation invariance $\|x \mapsto f(x + a)\|_{U^d(G)} = \|f\|_{U^d(G)}$. -/
 theorem gowersNorm_translate (d : ℕ) (f : G → ℂ) (a : G) :
     gowersNorm d (fun x ↦ f (x + a)) = gowersNorm d f := by
@@ -518,6 +591,7 @@ theorem gowersNorm_translate (d : ℕ) (f : G → ℂ) (a : G) :
     simpa only [Equiv.coe_addRight] using congr_arg (fun y ↦ parityConj (cubeWeight ω) (f y))
       (show x + cubeShift ω h + a = x + a + cubeShift ω h by abel)
   rw [gowersNorm_def, gowersNorm_def, hdiag]
+
 /-- **Triangle inequality** $\|f + g\|_{U^d(G)} \le \|f\|_{U^d(G)} + \|g\|_{U^d(G)}$ ($d \ge 1$). -/
 theorem gowersNorm_add_le {d : ℕ} (hd : 1 ≤ d) (f g : G → ℂ) :
     gowersNorm d (f + g) ≤ gowersNorm d f + gowersNorm d g := by
@@ -549,15 +623,19 @@ theorem gowersNorm_add_le {d : ℕ} (hd : 1 ≤ d) (f g : G → ℂ) :
     (by positivity)] at hrt
   rwa [gowersNorm_def, show ((1 : ℝ) / (2 ^ d : ℝ)) = (((2 ^ d : ℕ) : ℝ))⁻¹ by
     rw [one_div, Nat.cast_pow, Nat.cast_ofNat]]
+
 /-- Bundled Gowers $U^d(G)$ uniformity seminorm on $G \to \mathbb{C}$ for $d \ge 1$. -/
 noncomputable def gowersSeminorm {d : ℕ} (hd : 1 ≤ d) : Seminorm ℂ (G → ℂ) :=
   Seminorm.of (gowersNorm d) (gowersNorm_add_le hd) (gowersNorm_smul hd)
+
 /-- Definitional unfolding of `AddCommGroup.gowersSeminorm`. -/
 lemma gowersSeminorm_def {d : ℕ} (hd : 1 ≤ d) : gowersSeminorm (G := G) hd =
     Seminorm.of (gowersNorm d) (gowersNorm_add_le hd) (gowersNorm_smul hd) := rfl
+
 /-- Evaluation of `AddCommGroup.gowersSeminorm` returns `AddCommGroup.gowersNorm`. -/
 @[simp, grind =] lemma gowersSeminorm_apply {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     gowersSeminorm hd f = gowersNorm d f := rfl
+
 /-- Constant unit function has $U^d$ norm $1$ for every $d \in \mathbb{N}$. -/
 @[simp, grind =] theorem gowersNorm_one_const (d : ℕ) : gowersNorm d (1 : G → ℂ) = 1 := by
   have hdiag : gowersBoxDiag d (1 : G → ℂ) = 1 := by
@@ -566,6 +644,7 @@ lemma gowersSeminorm_def {d : ℕ} (hd : 1 ≤ d) : gowersSeminorm (G := G) hd =
       prod_eq_one fun _ _ ↦ parityConj_one_right _).trans (expect_const univ_nonempty 1)).trans
       (expect_const univ_nonempty 1)
   rw [gowersNorm_def, hdiag, Complex.one_re, Real.one_rpow]
+
 /-- **Degree monotonicity**: $\|f\|_{U^d(G)} \le \|f\|_{U^{d+1}(G)}$ for every $d \ge 1$. -/
 theorem gowersNorm_le_succ {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     gowersNorm d f ≤ gowersNorm (d + 1) f := by
@@ -588,6 +667,7 @@ theorem gowersNorm_le_succ {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     (by positivity : (0 : ℝ) ≤ ((2 ^ d : ℕ) : ℝ)⁻¹)
   rwa [Real.pow_rpow_inv_natCast (gowersNorm_nonneg hd f) (by positivity),
     Real.pow_rpow_inv_natCast (gowersNorm_nonneg (Nat.le_add_left 1 d) f) (by positivity)] at hrt
+
 /-- Monotonicity $\|f\|_{U^{d_1}(G)} \le \|f\|_{U^{d_2}(G)}$ for $1 \le d_1 \le d_2$. -/
 theorem gowersNorm_mono {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hle : d₁ ≤ d₂) (f : G → ℂ) :
     gowersNorm d₁ f ≤ gowersNorm d₂ f := by
@@ -595,9 +675,11 @@ theorem gowersNorm_mono {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hle : d₁ ≤ d
   induction k with
   | zero => simp
   | succ k ih => exact (ih (Nat.le_add_right d₁ k)).trans (gowersNorm_le_succ (by omega) f)
+
 /-- Lower bound $\|f\|_{U^1(G)} \le \|f\|_{U^d(G)}$ for every $d \ge 1$. -/
 theorem gowersNorm_one_le {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) : gowersNorm 1 f ≤ gowersNorm d f :=
   gowersNorm_mono (le_refl 1) hd f
+
 /-- **$L^{2^d}$ upper bound** on $\|f\|_{U^d(G)}$ for $d \ge 1$. -/
 theorem gowersNorm_le_expect_norm_pow {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
     gowersNorm d f ≤ (𝔼 x : G, ‖f x‖ ^ (2 ^ d)) ^ ((1 : ℝ) / (2 ^ d : ℝ)) := by
@@ -624,6 +706,7 @@ theorem gowersNorm_le_expect_norm_pow {d : ℕ} (hd : 1 ≤ d) (f : G → ℂ) :
   rw [prod_const, card_univ, Real.rpow_inv_natCast_pow (expect_nonneg fun _ _ ↦ by positivity)
     (by positivity)] at hhold
   exact hnorm.trans (by simp_rw [hprod_eq]; exact hhold)
+
 /-- Pointwise $1$-bounded functions have $U^d$ norm at most $1$ for every $d \ge 1$. -/
 theorem gowersNorm_le_one_of_norm_le_one {d : ℕ} (hd : 1 ≤ d) {f : G → ℂ}
     (hf : ∀ x : G, ‖f x‖ ≤ 1) : gowersNorm d f ≤ 1 :=
@@ -631,6 +714,7 @@ theorem gowersNorm_le_one_of_norm_le_one {d : ℕ} (hd : 1 ≤ d) {f : G → ℂ
     (expect_nonneg fun _ _ ↦ by positivity)
     (expect_le univ_nonempty fun x _ ↦ pow_le_one₀ (norm_nonneg _) (hf x))
     (by positivity)).trans_eq (Real.one_rpow _))
+
 /-- Fourth power of $\|f\|_{U^2(G)}$ as the mean squared expectation of $\Delta_t f$. -/
 lemma gowersNorm_two_pow_four_eq_expect (f : G → ℂ) :
     (gowersNorm 2 f) ^ 4 = 𝔼 t : G, ‖𝔼 x : G, mulDeriv t f x‖ ^ 2 := by
@@ -638,6 +722,7 @@ lemma gowersNorm_two_pow_four_eq_expect (f : G → ℂ) :
     gowersBoxDiag_succ_re_eq_expect_mulDeriv (le_refl 1) f]
   exact Finset.expect_congr rfl fun t _ ↦ by
     rw [← gowersNorm_pow_two_pow (le_refl 1) (mulDeriv t f), pow_one, gowersNorm_one_eq_norm_expect]
+
 /-- **Norm faithfulness for $d \ge 2$**: $\|f\|_{U^d(G)} = 0 \iff f = 0$. -/
 @[simp, grind =] theorem gowersNorm_eq_zero_iff {d : ℕ} (hd : 2 ≤ d) {f : G → ℂ} :
     gowersNorm d f = 0 ↔ f = 0 := by
@@ -654,6 +739,7 @@ lemma gowersNorm_two_pow_four_eq_expect (f : G → ℂ) :
       norm_eq_zero.mp (sq_eq_zero_iff.mp (congr_fun hall 0)))
   have hfx := (Fintype.expect_eq_zero_iff_of_nonneg (fun _ ↦ sq_nonneg _)).mp hre0
   ext x; exact norm_eq_zero.mp (sq_eq_zero_iff.mp (congr_fun hfx x))
+
 /-- Non-vacuity witness on `[Nontrivial G]`: $\exists f$, $\|f\|_{U^1(G)} = 0 < \|f\|_{U^2(G)}$. -/
 theorem exists_gowersNorm_two_pos [Nontrivial G] :
     ∃ f : G → ℂ, gowersNorm 1 f = 0 ∧ 0 < gowersNorm 2 f := by
@@ -675,52 +761,72 @@ variable {d : ℕ} {G : Type*}
 /-- Canonical equivalence between `WithGowersNorm d G` and `G → ℂ`. -/
 def equiv (d : ℕ) (G : Type*) : WithGowersNorm d G ≃ (G → ℂ) :=
   ⟨ofGowers, toGowers d, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `WithGowersNorm.equiv` extracts the underlying function. -/
 @[simp, grind =] lemma equiv_apply (x : WithGowersNorm d G) : equiv d G x = x.ofGowers := rfl
+
 /-- Evaluation of `(WithGowersNorm.equiv d G).symm` wraps a function via `toGowers`. -/
 @[simp] lemma equiv_symm_apply (f : G → ℂ) : (equiv d G).symm f = toGowers d f := rfl
+
 /-- Unwrapping a wrapped function returns the original function. -/
 @[simp] lemma ofGowers_toGowers (f : G → ℂ) : (toGowers d f).ofGowers = f := rfl
+
 /-- Wrapping an unwrapped `WithGowersNorm` element returns the original element. -/
 @[simp] lemma toGowers_ofGowers (x : WithGowersNorm d G) : toGowers d x.ofGowers = x := rfl
+
 /-- `AddCommGroup.WithGowersNorm d G` is nontrivial whenever `G` is nonempty. -/
 instance instNontrivial [Nonempty G] : Nontrivial (WithGowersNorm d G) := (equiv d G).nontrivial
+
 /-- Pointwise `AddCommGroup` structure on `AddCommGroup.WithGowersNorm d G`. -/
 instance instAddCommGroup : AddCommGroup (WithGowersNorm d G) := (equiv d G).addCommGroup
+
 /-- Pointwise $\mathbb{C}$-module structure on `AddCommGroup.WithGowersNorm d G`. -/
 instance instModule : Module ℂ (WithGowersNorm d G) :=
   (AddEquiv.mk (equiv d G) fun _ _ ↦ rfl).module ℂ
+
 /-- Canonical $\mathbb{C}$-linear equivalence between `WithGowersNorm d G` and `G → ℂ`. -/
 def linearEquiv (d : ℕ) (G : Type*) : WithGowersNorm d G ≃ₗ[ℂ] (G → ℂ) :=
   { AddEquiv.mk (equiv d G) fun _ _ ↦ rfl with map_smul' _ _ := rfl }
+
 /-- Evaluation of `WithGowersNorm.linearEquiv` extracts the underlying function. -/
 @[simp, grind =] lemma linearEquiv_apply (x : WithGowersNorm d G) :
     linearEquiv d G x = x.ofGowers := rfl
+
 /-- Evaluation of `(WithGowersNorm.linearEquiv d G).symm` wraps a function via `toGowers`. -/
 @[simp] lemma linearEquiv_symm_apply (f : G → ℂ) : (linearEquiv d G).symm f = toGowers d f := rfl
+
 /-- Unwrapping `0` in `WithGowersNorm d G` yields the zero function. -/
 @[simp, grind =] lemma ofGowers_zero : (0 : WithGowersNorm d G).ofGowers = 0 := rfl
+
 /-- Wrapping the zero function yields `0` in `WithGowersNorm d G`. -/
 @[simp, grind =] lemma toGowers_zero : toGowers d (0 : G → ℂ) = 0 := rfl
+
 /-- Unwrapping distributes over addition in `WithGowersNorm d G`. -/
 @[simp, grind =] lemma ofGowers_add (x y : WithGowersNorm d G) :
     (x + y).ofGowers = x.ofGowers + y.ofGowers := rfl
+
 /-- Wrapping distributes over addition of functions. -/
 @[simp, grind =] lemma toGowers_add (f g : G → ℂ) :
     toGowers d (f + g) = toGowers d f + toGowers d g := rfl
+
 /-- Unwrapping distributes over subtraction in `WithGowersNorm d G`. -/
 @[simp, grind =] lemma ofGowers_sub (x y : WithGowersNorm d G) :
     (x - y).ofGowers = x.ofGowers - y.ofGowers := rfl
+
 /-- Wrapping distributes over subtraction of functions. -/
 @[simp, grind =] lemma toGowers_sub (f g : G → ℂ) :
     toGowers d (f - g) = toGowers d f - toGowers d g := rfl
+
 /-- Unwrapping commutes with negation in `WithGowersNorm d G`. -/
 @[simp, grind =] lemma ofGowers_neg (x : WithGowersNorm d G) : (-x).ofGowers = -x.ofGowers := rfl
+
 /-- Wrapping commutes with negation of functions. -/
 @[simp, grind =] lemma toGowers_neg (f : G → ℂ) : toGowers d (-f) = -toGowers d f := rfl
+
 /-- Unwrapping commutes with scalar multiplication in `WithGowersNorm d G`. -/
 @[simp, grind =] lemma ofGowers_smul (c : ℂ) (x : WithGowersNorm d G) :
     (c • x).ofGowers = c • x.ofGowers := rfl
+
 /-- Wrapping commutes with scalar multiplication of functions. -/
 @[simp, grind =] lemma toGowers_smul (c : ℂ) (f : G → ℂ) :
     toGowers d (c • f) = c • toGowers d f := rfl
@@ -730,35 +836,45 @@ section Norm
 variable {d : ℕ} {G : Type*} [AddCommGroup G] [Fintype G]
 /-- `Norm` instance on `AddCommGroup.WithGowersNorm d G` given by `AddCommGroup.gowersNorm d`. -/
 noncomputable instance instNorm : Norm (WithGowersNorm d G) := ⟨fun x ↦ gowersNorm d x.ofGowers⟩
+
 /-- Definitional unfolding of the norm on `WithGowersNorm d G`. -/
 @[simp, grind =] lemma norm_def (x : WithGowersNorm d G) : ‖x‖ = gowersNorm d x.ofGowers := rfl
+
 /-- The norm of `toGowers d f` equals `gowersNorm d f`. -/
 @[simp, grind =] lemma norm_toGowers (f : G → ℂ) : ‖toGowers d f‖ = gowersNorm d f := rfl
+
 /-- `SeminormedSpace.Core` data on `WithGowersNorm d G` for $d \ge 1$. -/
 lemma seminormedSpaceCore (hd : 1 ≤ d) : SeminormedSpace.Core ℂ (WithGowersNorm d G) where
   norm_nonneg x := gowersNorm_nonneg hd x.ofGowers
   norm_smul c x := gowersNorm_smul hd c x.ofGowers
   norm_triangle x y := gowersNorm_add_le hd x.ofGowers y.ofGowers
+
 /-- `SeminormedAddCommGroup` structure on `WithGowersNorm d G` for $d \ge 1$. -/
 @[instance_reducible] noncomputable def seminormedAddCommGroup (hd : 1 ≤ d) :
     SeminormedAddCommGroup (WithGowersNorm d G) := .ofCore (seminormedSpaceCore hd)
+
 /-- Typeclass `SeminormedAddCommGroup` instance on `WithGowersNorm d G` under `[Fact (1 ≤ d)]`. -/
 noncomputable instance instSeminormedAddCommGroup [hd : Fact (1 ≤ d)] :
     SeminormedAddCommGroup (WithGowersNorm d G) := seminormedAddCommGroup hd.out
+
 /-- `NormedSpace.Core` data on `WithGowersNorm d G` for $d \ge 2$. -/
 lemma normedSpaceCore (hd : 2 ≤ d) : NormedSpace.Core ℂ (WithGowersNorm d G) where
   __ := seminormedSpaceCore (by omega)
   norm_eq_zero_iff x := (gowersNorm_eq_zero_iff hd).trans
     ⟨fun h ↦ WithGowersNorm.ext h, congrArg ofGowers⟩
+
 /-- `NormedAddCommGroup` structure on `WithGowersNorm d G` for $d \ge 2$. -/
 @[instance_reducible] noncomputable def normedAddCommGroup (hd : 2 ≤ d) :
     NormedAddCommGroup (WithGowersNorm d G) := .ofCore (normedSpaceCore hd)
+
 /-- Typeclass `NormedAddCommGroup` instance on `WithGowersNorm d G` under `[Fact (2 ≤ d)]`. -/
 noncomputable instance instNormedAddCommGroup [hd : Fact (2 ≤ d)] :
     NormedAddCommGroup (WithGowersNorm d G) := normedAddCommGroup hd.out
+
 /-- Typeclass `NormedSpace ℂ` instance on `WithGowersNorm d G` under `[Fact (1 ≤ d)]`. -/
 noncomputable instance instNormedSpace [hd : Fact (1 ≤ d)] : NormedSpace ℂ (WithGowersNorm d G) :=
   ⟨fun c x ↦ (gowersNorm_smul hd.out c x.ofGowers).le⟩
+
 /-- Typeclass `NormedSpace ℂ` instance on `WithGowersNorm d G` under `[Fact (2 ≤ d)]`. -/
 noncomputable instance instNormedSpaceOfTwoLe [hd : Fact (2 ≤ d)] :
     @NormedSpace ℂ (WithGowersNorm d G) _ (normedAddCommGroup hd.out).toSeminormedAddCommGroup :=
@@ -782,22 +898,28 @@ variable {G : Type*} [AddCommGroup G] [Fintype G]
 /-- Normalized Fourier coefficient $\widehat{f}(\chi) = \mathbb{E}_x\,f(x)\,\overline{\chi(x)}$. -/
 noncomputable def charFourierCoeff (f : G → ℂ) (χ : AddChar G ℂ) : ℂ :=
   𝔼 x : G, f x * starRingEnd ℂ (χ x)
+
 /-- Definitional unfolding of `AddChar.charFourierCoeff`. -/
 lemma charFourierCoeff_def (f : G → ℂ) :
     charFourierCoeff f = fun χ : AddChar G ℂ ↦ 𝔼 x : G, f x * starRingEnd ℂ (χ x) := rfl
+
 /-- Pointwise evaluation of `AddChar.charFourierCoeff`. -/
 @[simp, grind =] lemma charFourierCoeff_apply (f : G → ℂ) (χ : AddChar G ℂ) :
     charFourierCoeff f χ = 𝔼 x : G, f x * starRingEnd ℂ (χ x) := rfl
+
 /-- The Fourier transform of the zero function is identically zero. -/
 @[simp, grind =] lemma charFourierCoeff_zero : charFourierCoeff (0 : G → ℂ) = 0 := by ext; simp
+
 private lemma expect_mul_conj_char (χ ψ : AddChar G ℂ) [Decidable (ψ = χ)] :
     (𝔼 x : G, ψ x * starRingEnd ℂ (χ x)) = if ψ = χ then 1 else 0 := by
   classical
   simp_rw [show ∀ x : G, ψ x * starRingEnd ℂ (χ x) = (ψ - χ) x from fun _ ↦ by
     rw [sub_apply, map_neg_eq_inv, inv_apply_eq_conj], AddChar.expect_eq_ite, sub_eq_zero]
+
 /-- Orthogonality of additive characters: $\widehat{\psi}(\chi) = \delta_{\psi, \chi}$. -/
 lemma charFourierCoeff_char (ψ χ : AddChar G ℂ) [Decidable (ψ = χ)] :
     charFourierCoeff (⇑ψ) χ = if ψ = χ then 1 else 0 := expect_mul_conj_char χ ψ
+
 /-- **Finite-abelian Fourier inversion** $f(x) = \sum_{\chi} \widehat{f}(\chi)\,\chi(x)$. -/
 theorem sum_charFourierCoeff_mul_char (f : G → ℂ) (x : G) :
     (∑ χ : AddChar G ℂ, charFourierCoeff f χ * χ x) = f x := by
@@ -813,9 +935,11 @@ theorem sum_charFourierCoeff_mul_char (f : G → ℂ) (x : G) :
     split_ifs <;> ring
   simp_rw [hinner, Fintype.expect_ite_eq', NNRat.smul_def, NNRat.cast_inv, NNRat.cast_natCast]
   field_simp
+
 private lemma expect_char_mul_conj (f : G → ℂ) (χ : AddChar G ℂ) :
     (𝔼 x : G, χ x * starRingEnd ℂ (f x)) = starRingEnd ℂ (charFourierCoeff f χ) := by
   rw [charFourierCoeff_apply, map_expect]; exact expect_congr rfl fun _ _ ↦ by simp [mul_comm]
+
 /-- **Parseval's identity** $\mathbb{E}_{x \in G}\,|f(x)|^2 = \sum_{\chi} |\widehat{f}(\chi)|^2$. -/
 theorem expect_norm_sq_eq_sum_charFourierCoeff (f : G → ℂ) :
     (𝔼 x : G, ‖f x‖ ^ 2) = ∑ χ : AddChar G ℂ, ‖charFourierCoeff f χ‖ ^ 2 := by
@@ -827,6 +951,7 @@ theorem expect_norm_sq_eq_sum_charFourierCoeff (f : G → ℂ) :
     exact sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
   simp_rw [hlhs, expect_sum_comm, ← mul_expect, expect_char_mul_conj, Complex.mul_conj',
     Complex.ofReal_pow]
+
 private lemma expect_mulDeriv_eq_sum_charFourierCoeff (f : G → ℂ) (t : G) :
     (𝔼 x : G, mulDeriv t f x) =
       ∑ χ : AddChar G ℂ, ((‖charFourierCoeff f χ‖ ^ 2 : ℝ) : ℂ) * χ t := by
@@ -837,6 +962,7 @@ private lemma expect_mulDeriv_eq_sum_charFourierCoeff (f : G → ℂ) (t : G) :
   simp_rw [hshift, expect_sum_comm, ← mul_expect]
   exact sum_congr rfl fun _ _ ↦ by
     rw [expect_char_mul_conj, mul_right_comm, Complex.mul_conj', Complex.ofReal_pow]
+
 /-- **Exact $U^2$ fourth-moment identity** $\|f\|_{U^2}^4 = \sum_{\chi} |\widehat{f}(\chi)|^4$. -/
 theorem gowersNorm_two_pow_four_eq_sum_charFourierCoeff (f : G → ℂ) :
     (gowersNorm 2 f) ^ 4 = ∑ χ : AddChar G ℂ, ‖charFourierCoeff f χ‖ ^ 4 := by
@@ -850,6 +976,7 @@ theorem gowersNorm_two_pow_four_eq_sum_charFourierCoeff (f : G → ℂ) :
   rw [gowersNorm_two_pow_four_eq_expect]
   exact (expect_norm_sq_eq_sum_charFourierCoeff g).trans (sum_congr rfl fun ψ _ ↦ by
     rw [hg_coeff, Complex.norm_of_nonneg (sq_nonneg _), ← pow_mul])
+
 /-- **$U^2$ direct estimate** $|\widehat{f}(\chi)| \le \|f\|_{U^2(G)}$. -/
 theorem norm_charFourierCoeff_le_gowersNorm_two (f : G → ℂ) (χ : AddChar G ℂ) :
     ‖charFourierCoeff f χ‖ ≤ gowersNorm 2 f := by
@@ -860,6 +987,7 @@ theorem norm_charFourierCoeff_le_gowersNorm_two (f : G → ℂ) (χ : AddChar G 
         (fun _ _ ↦ by positivity) (mem_univ χ)) (by positivity : (0 : ℝ) ≤ (((4 : ℕ) : ℝ))⁻¹)
   rwa [Real.pow_rpow_inv_natCast (norm_nonneg _) (by decide),
     Real.pow_rpow_inv_natCast (gowersNorm_nonneg (by decide) f) (by decide)] at hrt
+
 /-- Every additive character $\chi : G \to \mathbb{C}$ has exact $U^2$ norm $1$. -/
 @[simp, grind =] theorem gowersNorm_two_char (χ : AddChar G ℂ) : gowersNorm 2 (⇑χ) = 1 := by
   classical
@@ -870,6 +998,7 @@ theorem norm_charFourierCoeff_le_gowersNorm_two (f : G → ℂ) (χ : AddChar G 
       sum_ite_eq, mem_univ, ite_true])
   rwa [Real.pow_rpow_inv_natCast (gowersNorm_nonneg (by decide) (⇑χ)) (by decide),
     Real.one_rpow] at hrt
+
 /-- **Quantitative $U^2$ inverse bound** via $\max_{\chi} |\widehat{f}(\chi)|^2$. -/
 theorem gowersNorm_two_pow_four_le_sup_mul_expect (f : G → ℂ) : (gowersNorm 2 f) ^ 4 ≤
       (univ.sup' univ_nonempty (fun χ : AddChar G ℂ ↦ ‖charFourierCoeff f χ‖ ^ 2)) *
@@ -880,6 +1009,7 @@ theorem gowersNorm_two_pow_four_le_sup_mul_expect (f : G → ℂ) : (gowersNorm 
   rw [show ‖charFourierCoeff f χ‖ ^ 4 = ‖charFourierCoeff f χ‖ ^ 2 * ‖charFourierCoeff f χ‖ ^ 2 by
     ring]
   exact mul_le_mul_of_nonneg_right (le_sup' (fun ψ ↦ ‖charFourierCoeff f ψ‖ ^ 2) hχ) (sq_nonneg _)
+
 /-- **$U^2$ inverse theorem ($L^2$ form)**: $\exists \chi$, $|\widehat{f}(\chi)| \ge \delta^2$. -/
 theorem exists_sq_le_norm_charFourierCoeff {f : G → ℂ} {δ : ℝ} (hf : (𝔼 x : G, ‖f x‖ ^ 2) ≤ 1)
     (hδ₀ : 0 ≤ δ) (hδ : δ ≤ gowersNorm 2 f) :
@@ -889,6 +1019,7 @@ theorem exists_sq_le_norm_charFourierCoeff {f : G → ℂ} {δ : ℝ} (hf : (�
   simpa [← pow_mul] using (pow_le_pow_left₀ hδ₀ hδ 4).trans
     ((gowersNorm_two_pow_four_le_sup_mul_expect f).trans
       (by rw [hsup]; exact (mul_le_mul_of_nonneg_left hf (sq_nonneg _)).trans_eq (mul_one _)))
+
 /-- **Pointwise-$1$ $U^2$ inverse**: $\exists \chi$, $|\widehat{f}(\chi)| \ge \delta^2$. -/
 theorem exists_sq_le_norm_charFourierCoeff_of_norm_le_one {f : G → ℂ} {δ : ℝ}
     (hf : ∀ x : G, ‖f x‖ ≤ 1) (hδ₀ : 0 ≤ δ) (hδ : δ ≤ gowersNorm 2 f) :
@@ -904,23 +1035,29 @@ open AddCommGroup AddChar
 section QuadGaussPhase
 /-- Quadratic Gauss phase $q_N(x) = \exp(2\pi i x^2 / N)$ on `ZMod N` (`[NeZero N]`). -/
 noncomputable def quadGaussPhase (N : ℕ) [NeZero N] (x : ZMod N) : ℂ := ZMod.stdAddChar (x * x)
+
 /-- Definitional unfolding of `ZMod.quadGaussPhase`. -/
 lemma quadGaussPhase_def (N : ℕ) [NeZero N] :
     quadGaussPhase N = fun x : ZMod N ↦ (ZMod.stdAddChar (x * x) : ℂ) := rfl
+
 /-- Pointwise evaluation of `ZMod.quadGaussPhase`. -/
 @[simp, grind =] lemma quadGaussPhase_apply (N : ℕ) [NeZero N] (x : ZMod N) :
     quadGaussPhase N x = (ZMod.stdAddChar (x * x) : ℂ) := rfl
+
 /-- Every value of `ZMod.quadGaussPhase` has complex norm $1$. -/
 theorem norm_quadGaussPhase (N : ℕ) [NeZero N] (x : ZMod N) : ‖quadGaussPhase N x‖ = 1 :=
   AddChar.norm_apply _ _
+
 private lemma mulDeriv_quadGaussPhase (N : ℕ) [NeZero N] (t x : ZMod N) :
     mulDeriv t (quadGaussPhase N) x = ZMod.stdAddChar (2 * t * x + t * t) := by
   rw [mulDeriv_apply, quadGaussPhase_apply, quadGaussPhase_apply, ← inv_apply_eq_conj,
     ← map_neg_eq_inv, ← map_add_eq_mul]; congr 1; ring
+
 private lemma mulDeriv_mulDeriv_quadGaussPhase (N : ℕ) [NeZero N] (s t x : ZMod N) :
     mulDeriv s (mulDeriv t (quadGaussPhase N)) x = ZMod.stdAddChar (2 * t * s) := by
   rw [mulDeriv_apply, mulDeriv_quadGaussPhase, mulDeriv_quadGaussPhase, ← inv_apply_eq_conj,
     ← map_neg_eq_inv, ← map_add_eq_mul]; congr 1; ring
+
 /-- The quadratic Gauss phase on `ZMod N` has exact $U^3$ norm $1$ for every nonzero $N$. -/
 @[simp, grind =] theorem gowersNorm_three_quadGaussPhase (N : ℕ) [NeZero N] :
     gowersNorm 3 (quadGaussPhase N) = 1 := by
@@ -933,6 +1070,7 @@ private lemma mulDeriv_mulDeriv_quadGaussPhase (N : ℕ) [NeZero N] (s t x : ZMo
     simp_rw [mulDeriv_mulDeriv_quadGaussPhase, expect_const univ_nonempty, AddChar.norm_apply,
       one_pow]
   rw [gowersNorm_def, hdiag3, Real.one_rpow]
+
 /-- **Flat Fourier spectrum**: $|\widehat{q_N}(\chi)| = N^{-1/2}$ for odd $N$. -/
 theorem norm_charFourierCoeff_quadGaussPhase {N : ℕ} [NeZero N] (hN_odd : Odd N)
     (χ : AddChar (ZMod N) ℂ) :
@@ -983,6 +1121,7 @@ theorem norm_charFourierCoeff_quadGaussPhase {N : ℕ} [NeZero N] (hN_odd : Odd 
     rw [← hnorm_sq, show ((1 : ℝ) / 2) = (((2 : ℕ) : ℝ))⁻¹ by norm_num,
       Real.pow_rpow_inv_natCast (norm_nonneg _) (by decide)],
     Real.inv_rpow (Nat.cast_nonneg N), ← Real.rpow_neg (Nat.cast_nonneg N), neg_div]
+
 /-- For odd $N$, the quadratic Gauss phase has exact $U^2$ norm $N^{-1/4}$. -/
 theorem gowersNorm_two_quadGaussPhase {N : ℕ} [NeZero N] (hN_odd : Odd N) :
     gowersNorm 2 (quadGaussPhase N) = (N : ℝ) ^ (-(1 : ℝ) / 4) := by
@@ -1000,12 +1139,14 @@ theorem gowersNorm_two_quadGaussPhase {N : ℕ} [NeZero N] (hN_odd : Odd N) :
   rwa [Real.pow_rpow_inv_natCast (gowersNorm_nonneg (by decide) _) (by decide),
     Real.inv_rpow hN_pos.le, ← Real.rpow_neg hN_pos.le,
     show -((((4 : ℕ) : ℝ))⁻¹) = -(1 : ℝ) / 4 by norm_num] at hrt
+
 /-- **Strict $U^2$-versus-$U^3$ separation**: $\|q_N\|_{U^2} < \|q_N\|_{U^3}$ for odd $N \ge 3$. -/
 theorem gowersNorm_two_lt_gowersNorm_three_quadGaussPhase {N : ℕ} [NeZero N]
     (hN_odd : Odd N) (hN : 3 ≤ N) :
     gowersNorm 2 (quadGaussPhase N) < gowersNorm 3 (quadGaussPhase N) := by
   rw [gowersNorm_two_quadGaussPhase hN_odd, gowersNorm_three_quadGaussPhase]
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast (by omega : 1 < N)) (by norm_num)
+
 /-- Concrete `[Nontrivial]` separation witness on `ZMod 3` via `quadGaussPhase 3`. -/
 theorem exists_quadGaussPhase_separation_zmod_three :
     ∃ q : ZMod 3 → ℂ, Nontrivial (ZMod 3) ∧ (∀ x, ‖q x‖ = 1) ∧

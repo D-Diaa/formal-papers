@@ -34,10 +34,12 @@ private lemma integrable_of_bounded {α : Type*} [MeasurableSpace α] {μ : Meas
     [IsFiniteMeasure μ] {f : α → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ x, |f x| ≤ B) :
     Integrable f μ := .of_bound hf.aestronglyMeasurable B
   (.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le (hB x))
+
 private lemma abs_integral_le_of_bound {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsProbabilityMeasure μ] {f : α → ℝ} (hf : Integrable f μ) {B : ℝ} (hB : ∀ x, |f x| ≤ B) :
     |∫ x, f x ∂μ| ≤ B := abs_integral_le_integral_abs.trans <|
   (integral_mono hf.abs (integrable_const B) hB).trans_eq (by simp)
+
 private lemma fintype_prod_le_prod {ι : Type*} [Fintype ι] {f g : ι → ℝ}
     (hf : ∀ i, 0 ≤ f i) (hfg : ∀ i, f i ≤ g i) : (∏ i : ι, f i) ≤ ∏ i : ι, g i := by
   classical
@@ -48,27 +50,34 @@ private lemma fintype_prod_le_prod {ι : Type*} [Fintype ι] {f g : ι → ℝ}
       rw [Finset.prod_insert ha, Finset.prod_insert ha]
       exact mul_le_mul (hfg a) ih (Finset.prod_nonneg fun i _ ↦ hf i) ((hf a).trans (hfg a))
   exact hmem Finset.univ
+
 private lemma abs_prod_le_prod {ι : Type*} [Fintype ι] {f g : ι → ℝ} (h : ∀ i, |f i| ≤ g i) :
     |∏ i : ι, f i| ≤ ∏ i : ι, g i :=
   (Finset.abs_prod ..).trans_le (fintype_prod_le_prod (fun _ ↦ abs_nonneg _) h)
+
 private lemma oneSidedSupNorm_le_holderNorm {ι : Type*} {T : ι → ι → Prop} {ρ : ℝ} (hρ : 0 < ρ)
     (f : OneSidedMarkovSpace T → ℝ) : oneSidedSupNorm f ≤ oneSidedHolderNorm ρ f :=
   le_add_of_nonneg_right (oneSidedHolderSeminorm_nonneg hρ f)
+
 private lemma twoSidedSupNorm_le_holderNorm {ι : Type*} {T : ι → ι → Prop} {ρ : ℝ} (hρ : 0 < ρ)
     (f : TwoSidedMarkovSpace T → ℝ) : twoSidedSupNorm f ≤ twoSidedHolderNorm ρ f :=
   le_add_of_nonneg_right (twoSidedHolderSeminorm_nonneg hρ f)
+
 private lemma twoSidedSeminorm_le_holderNorm {ι : Type*} {T : ι → ι → Prop} (ρ : ℝ)
     (f : TwoSidedMarkovSpace T → ℝ) : twoSidedHolderSeminorm ρ f ≤ twoSidedHolderNorm ρ f :=
   le_add_of_nonneg_left (twoSidedSupNorm_nonneg f)
+
 private lemma oneSidedVar_le_of_bound {ι : Type*} {T : ι → ι → Prop}
     {f : OneSidedMarkovSpace T → ℝ} {n : ℕ} {B : ℝ} (hB : 0 ≤ B)
     (h : ∀ x y : OneSidedMarkovSpace T, OneSidedAgreesUpTo n x y → |f x - f y| ≤ B) :
     oneSidedVar n f ≤ B := Real.sSup_le (fun _ ⟨x, y, hxy, hr⟩ ↦ hr ▸ h x y hxy) hB
+
 private lemma isProbabilityMeasure_map_twoSidedToOneSided {ι : Type*}
     [MeasurableSpace ι] {T : ι → ι → Prop} (μ : Measure (TwoSidedMarkovSpace T))
     [IsProbabilityMeasure μ] : IsProbabilityMeasure (μ.map (twoSidedToOneSided T)) :=
   ⟨by rw [Measure.map_apply (measurable_twoSidedToOneSided T) .univ, Set.preimage_univ,
     measure_univ]⟩
+
 private lemma isOneSidedHolder_inv_of_pos_le {ι : Type*} {T : ι → ι → Prop} {ρ c₀ : ℝ}
     {h : OneSidedMarkovSpace T → ℝ} (hh : IsOneSidedHolder ρ h) (hc₀ : 0 < c₀)
     (hlo : ∀ x, c₀ ≤ h x) : IsOneSidedHolder ρ (fun x ↦ (h x)⁻¹) := by
@@ -84,6 +93,7 @@ private lemma isOneSidedHolder_inv_of_pos_le {ι : Type*} {T : ι → ι → Pro
   exact mul_le_mul (inv_anti₀ (sq_pos_of_pos hc₀) hprod)
     (abs_sub_le_oneSidedHolderSeminorm_mul_pow hh hxy) (abs_nonneg _)
     (inv_nonneg.mpr (sq_nonneg c₀))
+
 private lemma isOneSidedHolder_sftTransferOp_iterate {ι : Type*} [Fintype ι] {T : ι → ι → Prop}
     {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) {ψ : OneSidedMarkovSpace T → ℝ}
     (hψ : IsOneSidedHolder ρ ψ) {g : OneSidedMarkovSpace T → ℝ} (hg : IsOneSidedHolder ρ g) :
@@ -134,6 +144,7 @@ private lemma exists_abs_normalizedTransferOp_le {φ : OneSidedMarkovSpace T →
   exact ⟨(by field_simp [hlam_ne, hx_ne] : -M = lam⁻¹ * (h x)⁻¹ * (-M * (lam * h x))).trans_le
       (mul_le_mul_of_nonneg_left hdn hpos.le),
     (mul_le_mul_of_nonneg_left hup hpos.le).trans_eq (by field_simp [hlam_ne, hx_ne])⟩
+
 /-- Iterates of `Dynamics.normalizedTransferOp` preserve `Dynamics.IsOneSidedHolder ρ₁`. -/
 theorem isOneSidedHolder_normalizedTransferOp_iterate {φ : OneSidedMarkovSpace T → ℝ}
     (hφ : IsOneSidedHolder ρ₁ φ) (n : ℕ) :
@@ -159,6 +170,7 @@ private lemma measurable_normalizedTransferOp {φ : OneSidedMarkovSpace T → �
     funext (normalizedTransferOp_def T ψ₁ lam h φ)]
   exact (measurable_const.mul hh_m.inv).mul
     (measurable_sftTransferOp (H.isOneSidedHolder_potential.measurable H.rho_lt_one) (hh_m.mul hφ))
+
 /-- Single-step Koopman adjoint identity `∫ (L̃ φ) · g dν = ∫ φ · (g ∘ σ_T^+) dν`. -/
 theorem integral_normalizedTransferOp_mul {φ g : OneSidedMarkovSpace T → ℝ}
     (hφ : Measurable φ) (hφ_bdd : ∃ B : ℝ, ∀ x, |φ x| ≤ B)
@@ -182,6 +194,7 @@ theorem integral_normalizedTransferOp_mul {φ g : OneSidedMarkovSpace T → ℝ}
           (mul_nonneg (oneSidedSupNorm_nonneg h) (le_max_right Bφ 0))⟩,
     inv_mul_cancel_left₀ H.eigval_pos.ne']
   exact integral_congr_ae (.of_forall fun x ↦ by dsimp only; ring)
+
 /-- Iterated Koopman adjoint identity `∫ (L̃^[k] φ) · g dν = ∫ φ · (g ∘ (σ_T^+)^[k]) dν`. -/
 theorem integral_normalizedTransferOp_iterate_mul {φ g : OneSidedMarkovSpace T → ℝ}
     (hφ : Measurable φ) (hφ_bdd : ∃ B : ℝ, ∀ x, |φ x| ≤ B)
@@ -195,6 +208,7 @@ theorem integral_normalizedTransferOp_iterate_mul {φ g : OneSidedMarkovSpace T 
     rw [ih (H.measurable_normalizedTransferOp hφ) (H.exists_abs_normalizedTransferOp_le hφ_bdd),
       H.integral_normalizedTransferOp_mul (g := fun x ↦ g ((oneSidedMarkovShift T)^[n] x)) hφ
         hφ_bdd (hg.comp ((measurable_oneSidedMarkovShift T).iterate n)) ⟨Bg, fun x ↦ hBg _⟩]
+
 /-- **Normalized Transfer-Operator Spectral Gap**: `(normalizedTransferOp T ψ₁ lam h)^[n] φ`
 converges exponentially fast to `∫ φ dν` in the one-sided $\rho_1$-Hölder norm. -/
 theorem normalizedTransferOp_spectral_gap :
@@ -353,6 +367,7 @@ def HasSymbolicMultipleCorrelationDecay {ι : Type*} [TopologicalSpace ι] [Meas
       |∫ ω, (∏ i : Fin r, F i ((⇑(twoSidedMarkovShift T))^[
         ∑ j : Fin (r - 1), if (j : ℕ) < (i : ℕ) then n j else 0] ω)) ∂νHat -
         ∏ i : Fin r, ∫ ω, F i ω ∂νHat| ≤ C * (∏ i : Fin r, twoSidedHolderNorm ρ_obs (F i)) * θ ^ m
+
 lemma hasSymbolicMultipleCorrelationDecay_def {ι : Type*} [TopologicalSpace ι] [MeasurableSpace ι]
     (T : ι → ι → Prop) (νHat : Measure (TwoSidedMarkovSpace T)) (ρ_obs : ℝ) (r : ℕ) :
     HasSymbolicMultipleCorrelationDecay T νHat ρ_obs r = (∃ C > 0, ∃ θ ∈ Set.Ioo (0 : ℝ) 1,
@@ -361,6 +376,7 @@ lemma hasSymbolicMultipleCorrelationDecay_def {ι : Type*} [TopologicalSpace ι]
           |∫ ω, (∏ i : Fin r, F i ((⇑(twoSidedMarkovShift T))^[∑ j : Fin (r - 1),
             if (j : ℕ) < (i : ℕ) then n j else 0] ω)) ∂νHat - ∏ i : Fin r, ∫ ω, F i ω ∂νHat| ≤
             C * (∏ i : Fin r, twoSidedHolderNorm ρ_obs (F i)) * θ ^ m) := rfl
+
 @[simp, grind =] lemma hasSymbolicMultipleCorrelationDecay_iff {ι : Type*} [TopologicalSpace ι]
     [MeasurableSpace ι] {T : ι → ι → Prop} {νHat : Measure (TwoSidedMarkovSpace T)} {ρ_obs : ℝ}
     {r : ℕ} : HasSymbolicMultipleCorrelationDecay T νHat ρ_obs r ↔
@@ -369,6 +385,7 @@ lemma hasSymbolicMultipleCorrelationDecay_def {ι : Type*} [TopologicalSpace ι]
           |∫ ω, (∏ i : Fin r, F i ((⇑(twoSidedMarkovShift T))^[∑ j : Fin (r - 1),
             if (j : ℕ) < (i : ℕ) then n j else 0] ω)) ∂νHat - ∏ i : Fin r, ∫ ω, F i ω ∂νHat| ≤
             C * (∏ i : Fin r, twoSidedHolderNorm ρ_obs (F i)) * θ ^ m := Iff.rfl
+
 private lemma exists_successor_of_isIrreducible {ι : Type*} {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (a : ι) : ∃ b : ι, T a b := by
   let : Quiver ι := (Matrix.transitionMatrix ℝ T).toQuiver
@@ -379,12 +396,15 @@ private lemma exists_successor_of_isIrreducible {ι : Type*} {T : ι → ι → 
       | nil => exact ⟨_, (Matrix.transitionMatrix_pos_iff ℝ).mp e.down⟩
       | cons _ _ => exact ih (by simp)
   obtain ⟨p, hp⟩ := hirr.connected a a; exact hfirst p hp
+
 private noncomputable def succSym {ι : Type*} {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (a : ι) : ι :=
   (exists_successor_of_isIrreducible hirr a).choose
+
 private lemma succSym_spec {ι : Type*} {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (a : ι) : T a (succSym hirr a) :=
   (exists_successor_of_isIrreducible hirr a).choose_spec
+
 private noncomputable def truncateRight {ι : Type*} {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (M : ℕ)
     (x : OneSidedMarkovSpace T) : OneSidedMarkovSpace T :=
@@ -397,6 +417,7 @@ private noncomputable def truncateRight {ι : Type*} {T : ι → ι → Prop}
         exact succSym_spec hirr (x.1 n)
       · rw [ite_eq_right hn, ite_eq_right hn1, show n + 1 - M = (n - M) + 1 by omega,
           Function.iterate_succ_apply']; exact succSym_spec hirr _⟩
+
 private lemma truncateRight_eq_of_agreesUpTo {ι : Type*} {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) {M : ℕ}
     {x y : OneSidedMarkovSpace T} (hxy : OneSidedAgreesUpTo (M + 1) x y) :
@@ -406,10 +427,12 @@ private lemma truncateRight_eq_of_agreesUpTo {ι : Type*} {T : ι → ι → Pro
   by_cases hn : n ≤ M
   · rw [ite_eq_left hn, ite_eq_left hn]; exact hxy n (by omega)
   · rw [ite_eq_right hn, ite_eq_right hn, hxy M (Nat.lt_succ_self M)])
+
 private noncomputable def approxOneSided {ι : Type*} [TopologicalSpace ι] {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) (k : ℕ)
     (f : TwoSidedMarkovSpace T → ℝ) (x : OneSidedMarkovSpace T) : ℝ :=
   f ((⇑(twoSidedMarkovShift T))^[k] (sinaiExtendLeft hirr (truncateRight hirr (2 * k) x)))
+
 private lemma approxOneSided_props {ι : Type*} [TopologicalSpace ι] {T : ι → ι → Prop}
     (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible) {ρ₁ ρ_obs : ℝ}
     (hρ₁0 : 0 < ρ₁) (hρ₁1 : ρ₁ < 1) {f : TwoSidedMarkovSpace T → ℝ}
@@ -462,6 +485,7 @@ private lemma approxOneSided_props {ι : Type*} [TopologicalSpace ι] {T : ι �
     nlinarith [twoSidedSupNorm_le_holderNorm hf.1 f,
       mul_le_mul_of_nonneg_right hinv_ge (twoSidedSupNorm_nonneg f)]
   exact ⟨hg_bdd, happrox, hg_hol, hg_norm⟩
+
 private lemma abs_prod_sub_prod_le : ∀ (r : ℕ) (u v N : Fin r → ℝ) {η : ℝ}, 0 ≤ η →
     (∀ i, |u i| ≤ N i) → (∀ i, |v i| ≤ N i) → (∀ i, |u i - v i| ≤ N i * η) →
     |(∏ i : Fin r, u i) - ∏ i : Fin r, v i| ≤ (r : ℝ) * (∏ i : Fin r, N i) * η
@@ -638,6 +662,7 @@ end TwoSidedMultipleCorrelation
 /-! ### Base Cases (under standard Lean axioms) and Primitivity-Sharpness Counterexample -/
 section WitnessesAndSharpness
 private lemma fin_two_eq (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+
 /-- **Positive witness (under standard Lean axioms)**: the binary Bernoulli measure
   `bernoulliTwoSidedFinTwo` on
 `FullRel (Fin 2)` satisfies $3$-fold exponential correlation decay at Hölder rate `1 / 2`. -/
@@ -646,6 +671,7 @@ theorem hasSymbolicMultipleCorrelationDecay_bernoulliTwoSidedFinTwo :
   (isRuelleGibbsEquilibrium_bernoulli_fin_two (ρ := 1 / 2) (by norm_num) (by norm_num)
     ).hasSymbolicMultipleCorrelationDecay isPrimitive_transitionMatrix_fullRel.isIrreducible
       ⟨by norm_num, by norm_num⟩ 3
+
 /-- The real transition matrix of the period-$2$ swap relation `Dynamics.SwapRel` is irreducible. -/
 theorem isIrreducible_transitionMatrix_swapRel :
     (Matrix.transitionMatrix ℝ SwapRel).IsIrreducible := by
@@ -656,38 +682,50 @@ theorem isIrreducible_transitionMatrix_swapRel :
   · subst hij; refine ⟨2, zero_lt_two, ?_⟩
     rw [sq, Matrix.mul_apply, Fin.sum_univ_two, hM]; fin_cases i <;> norm_num
   · exact ⟨1, zero_lt_one, by rw [pow_one, Matrix.transitionMatrix_pos_iff]; exact hij⟩
+
 /-- Alternating bilateral sequence `k ↦ 0` on even `k` and `1` on odd `k` in `SwapRel`. -/
 def swapAltZeroOne : TwoSidedMarkovSpace SwapRel :=
   ⟨fun k ↦ if Even k then 0 else 1, fun k ↦ by by_cases hk : Even k <;> simp [hk]⟩
+
 lemma swapAltZeroOne_def :
     swapAltZeroOne = ⟨fun k ↦ if Even k then 0 else 1, swapAltZeroOne.2⟩ := rfl
+
 @[simp, grind =] lemma swapAltZeroOne_val_apply (k : ℤ) :
     swapAltZeroOne.1 k = if Even k then 0 else 1 := rfl
+
 /-- Alternating bilateral sequence `k ↦ 1` on even `k` and `0` on odd `k` in `SwapRel`. -/
 def swapAltOneZero : TwoSidedMarkovSpace SwapRel :=
   ⟨fun k ↦ if Even k then 1 else 0, fun k ↦ by by_cases hk : Even k <;> simp [hk]⟩
+
 lemma swapAltOneZero_def :
     swapAltOneZero = ⟨fun k ↦ if Even k then 1 else 0, swapAltOneZero.2⟩ := rfl
+
 @[simp, grind =] lemma swapAltOneZero_val_apply (k : ℤ) :
     swapAltOneZero.1 k = if Even k then 1 else 0 := rfl
+
 /-- `twoSidedMarkovShift SwapRel` maps `swapAltZeroOne` to `swapAltOneZero`. -/
 @[simp] theorem twoSidedMarkovShift_swapAltZeroOne :
     twoSidedMarkovShift SwapRel swapAltZeroOne = swapAltOneZero := Subtype.ext (funext fun k ↦ by
   rw [twoSidedMarkovShift_coe_apply, swapAltZeroOne_val_apply, swapAltOneZero_val_apply]
   by_cases hk : Even k <;> simp [hk])
+
 /-- `twoSidedMarkovShift SwapRel` maps `swapAltOneZero` to `swapAltZeroOne`. -/
 @[simp] theorem twoSidedMarkovShift_swapAltOneZero :
     twoSidedMarkovShift SwapRel swapAltOneZero = swapAltZeroOne := Subtype.ext (funext fun k ↦ by
   rw [twoSidedMarkovShift_coe_apply, swapAltOneZero_val_apply, swapAltZeroOne_val_apply]
   by_cases hk : Even k <;> simp [hk])
+
 /-- Equidistributed invariant probability measure `(1/2) δ_{ω₀₁} + (1/2) δ_{ω₁₀}` on `SwapRel`. -/
 noncomputable def swapMarkovMeasure : Measure (TwoSidedMarkovSpace SwapRel) :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac swapAltZeroOne + (1 / 2 : ℝ≥0∞) • Measure.dirac swapAltOneZero
+
 lemma swapMarkovMeasure_def : swapMarkovMeasure = (1 / 2 : ℝ≥0∞) • Measure.dirac swapAltZeroOne +
     (1 / 2 : ℝ≥0∞) • Measure.dirac swapAltOneZero := rfl
+
 /-- `Dynamics.swapMarkovMeasure` is a probability measure. -/
 instance instIsProbabilityMeasureSwapMarkovMeasure : IsProbabilityMeasure swapMarkovMeasure :=
   ⟨by simp [swapMarkovMeasure_def, one_div, ENNReal.inv_two_add_inv_two]⟩
+
 /-- `Dynamics.swapMarkovMeasure` is preserved by `twoSidedMarkovShift SwapRel`. -/
 theorem measurePreserving_swapMarkovMeasure :
     MeasurePreserving ⇑(twoSidedMarkovShift SwapRel) swapMarkovMeasure swapMarkovMeasure := by
@@ -695,6 +733,7 @@ theorem measurePreserving_swapMarkovMeasure :
   rw [swapMarkovMeasure_def, Measure.map_add _ _ hm, Measure.map_smul, Measure.map_smul,
     Measure.map_dirac' hm, Measure.map_dirac' hm, twoSidedMarkovShift_swapAltZeroOne,
     twoSidedMarkovShift_swapAltOneZero, add_comm] <;> exact hm.aemeasurable
+
 private lemma integral_swapMarkovMeasure {f : TwoSidedMarkovSpace SwapRel → ℝ} (hf : Measurable f) :
     ∫ ω, f ω ∂swapMarkovMeasure =
       (1 / 2 : ℝ) * f swapAltZeroOne + (1 / 2 : ℝ) * f swapAltOneZero := by
@@ -704,6 +743,7 @@ private lemma integral_swapMarkovMeasure {f : TwoSidedMarkovSpace SwapRel → �
   rw [swapMarkovMeasure_def, integral_add_measure h0 h1, integral_smul_measure,
     integral_smul_measure, integral_dirac' f swapAltZeroOne hf.stronglyMeasurable,
     integral_dirac' f swapAltOneZero hf.stronglyMeasurable]; simp [one_div]
+
 private lemma sum_branchWeight_swapRel_one (x : OneSidedMarkovSpace SwapRel) :
     ∑ a : Fin 2, branchWeight SwapRel (fun _ ↦ 1) a x = 1 := by
   rw [Fin.sum_univ_two]; rcases fin_two_eq (x.1 0) with h0 | h1
@@ -711,6 +751,7 @@ private lemma sum_branchWeight_swapRel_one (x : OneSidedMarkovSpace SwapRel) :
       branchWeight_of_mem (by simp [h0] : x ∈ oneSidedBranchDomain SwapRel 1)]
   · simp [branchWeight_of_mem (by simp [h1] : x ∈ oneSidedBranchDomain SwapRel 0),
       branchWeight_of_notMem (by simp [h1] : x ∉ oneSidedBranchDomain SwapRel 1)]
+
 /-- `Dynamics.swapMarkovMeasure` attains the zero-potential symbolic topological pressure `0`. -/
 theorem measureFreeEnergy_swapMarkovMeasure_zero :
     measureFreeEnergy ⇑(twoSidedMarkovShift SwapRel) 0 swapMarkovMeasure =
@@ -741,6 +782,7 @@ theorem measureFreeEnergy_swapMarkovMeasure_zero :
     show sinaiOneSided isIrreducible_transitionMatrix_swapRel 0 = 0 from
       funext (sinaiOneSided_zero isIrreducible_transitionMatrix_swapRel)]
   refine le_antisymm hle0 ?_; rw [measureFreeEnergy_zero]; exact ENNReal.toReal_nonneg
+
 /-- **Primitivity-Sharpness Counterexample**: although `SwapRel` is irreducible and
 `swapMarkovMeasure` is a shift-invariant equilibrium probability measure, pairwise (`r = 2`)
 exponential correlation decay at Hölder rate `1 / 2` fails on `SwapRel`. -/

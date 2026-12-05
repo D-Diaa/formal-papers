@@ -73,9 +73,11 @@ from basepoint $x$ in direction $\xi$, defined as the supremum in $\mathbb{R}_{\
 $\{t \in \mathbb{R} \mid 0 \le t \wedge x + t\xi \in \Omega\}$. -/
 noncomputable def radialExtent (Ω : Set E) (x ξ : E) : ℝ≥0∞ :=
   sSup ((fun t : ℝ ↦ ENNReal.ofReal t) '' {t : ℝ | 0 ≤ t ∧ x + t • ξ ∈ Ω})
+
 lemma radialExtent_def (Ω : Set E) (x ξ : E) :
     radialExtent Ω x ξ =
       sSup ((fun t : ℝ ↦ ENNReal.ofReal t) '' {t : ℝ | 0 ≤ t ∧ x + t • ξ ∈ Ω}) := rfl
+
 @[simp, grind =]
 lemma radialExtent_empty (x ξ : E) : radialExtent (∅ : Set E) x ξ = 0 := by simp [radialExtent]
 
@@ -109,7 +111,9 @@ private lemma radialExtent_eq_sSup_pos (Ω : Set E) (x ξ : E) :
 /-- The *Minkowski functional* $\mu_{\Omega, x}(\xi) = r_\Omega(x, \xi)^{-1} \in
 \mathbb{R}_{\ge 0}^\infty$ of $\Omega \subseteq E$ centered at $x \in E$. -/
 noncomputable def minkowskiFun (Ω : Set E) (x ξ : E) : ℝ≥0∞ := (radialExtent Ω x ξ)⁻¹
+
 lemma minkowskiFun_def (Ω : Set E) (x ξ : E) : minkowskiFun Ω x ξ = (radialExtent Ω x ξ)⁻¹ := rfl
+
 @[simp, grind =]
 lemma minkowskiFun_empty (x ξ : E) : minkowskiFun (∅ : Set E) x ξ = ⊤ := by simp [minkowskiFun]
 
@@ -679,8 +683,10 @@ theorem IsSupportHyperplane.isHyperplane {Ω : Set E} {A : AffineSubspace ℝ E}
 support hyperplane of $\Omega$ and $x \in \overline{\Omega} \cap A$. -/
 def IsSupportHyperplaneAt (Ω : Set E) (A : AffineSubspace ℝ E) (x : E) : Prop :=
   IsSupportHyperplane Ω A ∧ x ∈ closure Ω ∩ (A : Set E)
+
 lemma isSupportHyperplaneAt_def (Ω : Set E) (A : AffineSubspace ℝ E) (x : E) :
     IsSupportHyperplaneAt Ω A x = (IsSupportHyperplane Ω A ∧ x ∈ closure Ω ∩ (A : Set E)) := rfl
+
 @[simp, grind =]
 lemma isSupportHyperplaneAt_iff {Ω : Set E} {A : AffineSubspace ℝ E} {x : E} :
     IsSupportHyperplaneAt Ω A x ↔ IsSupportHyperplane Ω A ∧ x ∈ closure Ω ∩ (A : Set E) := Iff.rfl
@@ -688,9 +694,11 @@ lemma isSupportHyperplaneAt_iff {Ω : Set E} {A : AffineSubspace ℝ E} {x : E} 
 /-- Projection from `IsSupportHyperplaneAt` to `IsSupportHyperplane`. -/
 lemma IsSupportHyperplaneAt.isSupportHyperplane {Ω : Set E} {A : AffineSubspace ℝ E} {x : E}
     (h : IsSupportHyperplaneAt Ω A x) : IsSupportHyperplane Ω A := h.1
+
 /-- The contact point of `IsSupportHyperplaneAt` lies in $\overline{\Omega}$. -/
 lemma IsSupportHyperplaneAt.mem_closure {Ω : Set E} {A : AffineSubspace ℝ E} {x : E}
     (h : IsSupportHyperplaneAt Ω A x) : x ∈ closure Ω := h.2.1
+
 /-- The contact point of `IsSupportHyperplaneAt` lies in $A$. -/
 lemma IsSupportHyperplaneAt.mem_affineSubspace {Ω : Set E} {A : AffineSubspace ℝ E} {x : E}
     (h : IsSupportHyperplaneAt Ω A x) : x ∈ A := h.2.2
@@ -767,11 +775,13 @@ $\partial\Omega$ contains no nontrivial open line segment. -/
 def IsStrictlyConvexDomain (Ω : Set E) : Prop :=
   IsOpen Ω ∧ Convex ℝ Ω ∧
     ∀ ⦃x y : E⦄, x ∈ frontier Ω → y ∈ frontier Ω → x ≠ y → ¬ (openSegment ℝ x y ⊆ frontier Ω)
+
 lemma isStrictlyConvexDomain_def (Ω : Set E) :
     IsStrictlyConvexDomain Ω =
       (IsOpen Ω ∧ Convex ℝ Ω ∧
         ∀ ⦃x y : E⦄, x ∈ frontier Ω → y ∈ frontier Ω → x ≠ y →
           ¬ (openSegment ℝ x y ⊆ frontier Ω)) := rfl
+
 @[simp, grind =]
 lemma isStrictlyConvexDomain_iff {Ω : Set E} :
     IsStrictlyConvexDomain Ω ↔
@@ -781,6 +791,7 @@ lemma isStrictlyConvexDomain_iff {Ω : Set E} :
 
 /-- Every strictly convex domain is open. -/
 lemma IsStrictlyConvexDomain.isOpen {Ω : Set E} (h : IsStrictlyConvexDomain Ω) : IsOpen Ω := h.1
+
 /-- Every strictly convex domain is convex. -/
 lemma IsStrictlyConvexDomain.convex {Ω : Set E} (h : IsStrictlyConvexDomain Ω) : Convex ℝ Ω :=
   h.2.1
@@ -995,8 +1006,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 $\Omega \subseteq E$, defined by $\delta_\Omega(x, y) = \mu_{\Omega, 0}(y - x)$. -/
 noncomputable def minkowskiWeakMetric (Ω : Set E) (x y : E) : ℝ≥0∞ :=
   Convex.minkowskiFun Ω 0 (y - x)
+
 lemma minkowskiWeakMetric_def (Ω : Set E) :
     minkowskiWeakMetric Ω = fun x y ↦ Convex.minkowskiFun Ω 0 (y - x) := rfl
+
 @[simp, grind =]
 lemma minkowskiWeakMetric_apply (Ω : Set E) (x y : E) :
     minkowskiWeakMetric Ω x y = Convex.minkowskiFun Ω 0 (y - x) := rfl

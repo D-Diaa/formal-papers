@@ -167,10 +167,13 @@ lemma MixedIntegerLP.addCut_def {m n : Type*} (P : MixedIntegerLP m n) (cut : Li
 
 @[simp, grind =] lemma MixedIntegerLP.addCut_obj {m n : Type*} (P : MixedIntegerLP m n)
     (cut : LinearCut n) : (P.addCut cut).obj = P.obj := by rfl
+
 @[simp, grind =] lemma MixedIntegerLP.addCut_lower {m n : Type*} (P : MixedIntegerLP m n)
     (cut : LinearCut n) : (P.addCut cut).lower = P.lower := by rfl
+
 @[simp, grind =] lemma MixedIntegerLP.addCut_upper {m n : Type*} (P : MixedIntegerLP m n)
     (cut : LinearCut n) : (P.addCut cut).upper = P.upper := by rfl
+
 @[simp, grind =] lemma MixedIntegerLP.addCut_intVars {m n : Type*} (P : MixedIntegerLP m n)
     (cut : LinearCut n) : (P.addCut cut).intVars = P.intVars := by rfl
 

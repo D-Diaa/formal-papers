@@ -68,16 +68,20 @@ variable {G : Type uG} [Monoid G] {k : Type uK} [Field k]
   map_one' := Matrix.ext fun i j ↦ if h : i = j then by subst h; simp else by simp [h]
   map_mul' g₁ g₂ := by
     rw [Matrix.diagonal_mul_diagonal]; congr 1; funext i; simp only [map_mul, Units.val_mul]
+
 /-- The `r`-dimensional residual Taylor pseudocharacter `T_bar = chi_1 + ... + chi_r`. -/
 @[expose] def resCharSumPseudochar {r : ℕ} (chi : Fin r → G →* kˣ) : TaylorPseudochar G k r :=
   TaylorPseudochar.ofMatrixRep r (diagCharRep chi)
+
 /-- Pointwise evaluation of `resCharSumPseudochar`: `T_bar(g) = sum_i chi_i(g)`. -/
 @[scoped simp] theorem resCharSumPseudochar_apply {r : ℕ} (chi : Fin r → G →* kˣ) (g : G) :
     resCharSumPseudochar chi g = ∑ i : Fin r, (chi i g : k) := by
   change Matrix.trace (diagCharRep chi g) = _; simp [diagCharRep, Matrix.trace, Matrix.diag]
+
 /-- Conjugate-dual character `chi^perp(g) = mu(g) * chi(conj g)^{-1}` with multiplier `mu`. -/
 @[expose] def conjDualChar (conj : G →* G) (mu chi : G →* kˣ) : G →* kˣ :=
   ⟨⟨fun g ↦ mu g * (chi (conj g))⁻¹, by simp⟩, fun _ _ ↦ by simp only [map_mul, mul_inv]; ac_rfl⟩
+
 /-- Applying `conjDualChar` twice recovers `chi` when `conj` is an involution fixing `mu`. -/
 theorem conjDualChar_conjDualChar {conj : G →* G} {mu chi : G →* kˣ}
     (hconj : ∀ g : G, conj (conj g) = g) (hmu : ∀ g : G, mu (conj g) = mu g) :
@@ -86,13 +90,16 @@ theorem conjDualChar_conjDualChar {conj : G →* G} {mu chi : G →* kˣ}
     Units.val_mul]
   have h : (mu g : k) * ((mu g)⁻¹ : kˣ) = 1 := by exact_mod_cast Units.mul_inv (mu g)
   linear_combination (chi g : k) * h
+
 /-- Predicate that `chi : Fin r -> G ->* kˣ` is conjugate-self-dual along index map `tau`. -/
 @[expose] def IsConjSelfDualChars {r : ℕ} (conj : G →* G) (mu : G →* kˣ) (tau : Fin r → Fin r)
     (chi : Fin r → G →* kˣ) : Prop :=
   ∀ i : Fin r, conjDualChar conj mu (chi i) = chi (tau i)
+
 /-- Pairwise distinctness predicate for a tuple of residual characters. -/
 @[expose] def ArePairwiseDistinctChars {r : ℕ} (chi : Fin r → G →* kˣ) : Prop :=
   ∀ i j : Fin r, i ≠ j → chi i ≠ chi j
+
 /-- Conjugate-self-dual trace identity for `resCharSumPseudochar` under a bijective index map. -/
 theorem resCharSumPseudochar_conjSelfDual {r : ℕ} {conj : G →* G} {mu : G →* kˣ}
     {tau : Fin r → Fin r} {chi : Fin r → G →* kˣ} (htau : Function.Bijective tau)
@@ -102,6 +109,7 @@ theorem resCharSumPseudochar_conjSelfDual {r : ℕ} {conj : G →* G} {mu : G �
   rw [resCharSumPseudochar_apply, Finset.mul_sum]; symm
   refine Fintype.sum_bijective tau htau _ _ fun i ↦ ?_
   simpa [conjDualChar, Units.val_mul] using congrArg (fun f : G →* kˣ ↦ (f g : k)) (hcsd i)
+
 /-- Group-level conjugate-self-dual trace identity `T_bar(g) = mu(g) * T_bar(conj(g)^{-1})`. -/
 theorem resCharSumPseudochar_conjSelfDual_group {H : Type uG} [Group H] {r : ℕ}
     {conj : H →* H} {mu : H →* kˣ} {tau : Fin r → Fin r} {chi : Fin r → H →* kˣ}
@@ -118,10 +126,12 @@ section BorelGmaDatum
 /-- Augmentation ideal `ker(R -> k)` of a commutative ring `R` over residue field `k`. -/
 @[expose] def borelAugIdeal (R : Type uR) (k : Type uK) [CommRing R] [Field k] [Algebra R k] :
     Ideal R := RingHom.ker (algebraMap R k)
+
 /-- Base augmentation ideal `m_O * R = Ideal.map (algebraMap O R) (ker(O -> k))`. -/
 @[expose] def borelBaseAugIdeal (O : Type uO) (R : Type uR) (k : Type uK)
     [CommRing O] [CommRing R] [Field k] [Algebra O R] [Algebra O k] : Ideal R :=
   Ideal.map (algebraMap O R) (borelAugIdeal O k)
+
 /-- Data-only reducible Borel `O`-GMA deformation algebra (Bellaiche-Chenevier 2009, Ch. 1 & 9). -/
 structure ReducibleBorelGmaAlgebra
     (O : Type uO) (R : Type uR) (k : Type uK) (G : Type uG)
@@ -147,6 +157,7 @@ structure ReducibleBorelGmaAlgebra
   repCoord : G → ∀ i j : Fin r, B i j
   /-- Block anti-involution `B i j ->_R B (tau j) (tau i)`. -/
   antiInv : ∀ i j : Fin r, B i j →ₗ[R] B (indexInv j) (indexInv i)
+
 /-- Canonical alias for `ReducibleBorelGmaAlgebra` as a reducible Borel GMA deformation datum. -/
 abbrev ReducibleBorelGmaDeformDatum := @ReducibleBorelGmaAlgebra
 
@@ -160,6 +171,7 @@ private theorem borelBaseAugIdeal_le_borelAugIdeal [IsScalarTower O R k] :
   Ideal.map_le_iff_le_comap.mpr fun o ho ↦ by
     change algebraMap R k (algebraMap O R o) = 0
     rw [← IsScalarTower.algebraMap_apply O R k o]; exact ho
+
 /-- Standalone GMA algebra axioms: associativity, diagonal scalar laws, and trace symmetry. -/
 @[expose] def IsBorelGmaAlgebra (D : ReducibleBorelGmaDeformDatum O R k G r B) : Prop :=
   (∀ i h l j (x : B i h) (y : B h l) (z : B l j),
@@ -169,6 +181,7 @@ private theorem borelBaseAugIdeal_le_borelAugIdeal [IsScalarTower O R k] :
   (∀ i j (x : B i j) (y : B j j), D.gmaMul i j j x y = D.diagProj j y • x) ∧
   (∀ i j (x : B i j) (y : B j i),
     D.diagProj i (D.gmaMul i j i x y) = D.diagProj j (D.gmaMul j i j y x))
+
 /-- Standalone representation axioms: unitality, GMA multiplicativity, residual diagonals. -/
 @[expose] def IsBorelGmaRep (D : ReducibleBorelGmaDeformDatum O R k G r B) : Prop :=
   (∀ i j : Fin r, D.repCoord 1 i j = if h : i = j then h ▸ D.diagUnit i else 0) ∧
@@ -176,6 +189,7 @@ private theorem borelBaseAugIdeal_le_borelAugIdeal [IsScalarTower O R k] :
     D.repCoord (g₁ * g₂) i j =
       ∑ h : Fin r, D.gmaMul i h j (D.repCoord g₁ i h) (D.repCoord g₂ h j)) ∧
   (∀ (g : G) (i : Fin r), algebraMap R k (D.diagProj i (D.repCoord g i i)) = (D.resChar i g : k))
+
 /-- Standalone conjugate-self-duality anti-involution axioms for `D`. -/
 @[expose] def IsConjSelfDualGma (D : ReducibleBorelGmaDeformDatum O R k G r B) : Prop :=
   (∀ i : Fin r, D.indexInv (D.indexInv i) = i) ∧
@@ -188,26 +202,32 @@ private theorem borelBaseAugIdeal_le_borelAugIdeal [IsScalarTower O R k] :
       D.gmaMul (D.indexInv j) (D.indexInv h) (D.indexInv i)
         (D.antiInv h j y) (D.antiInv i h x)) ∧
   (∀ i (x : B i i), D.diagProj (D.indexInv i) (D.antiInv i i x) = D.diagProj i x)
+
 /-- Pairwise `(i, j)` corner trace pairing ideal `I_{i,j}(D) <= R`. -/
 @[expose] def blockPairIdeal (D : ReducibleBorelGmaDeformDatum O R k G r B) (i j : Fin r) :
     Ideal R := Ideal.span (Set.range fun p : B i j × B j i ↦ D.diagProj i (D.gmaMul i j i p.1 p.2))
+
 /-- Total reducibility ideal `I_tot(D) = sup_{i != j} I_{i,j}(D) <= R`. -/
 @[expose] def totalRedIdeal (D : ReducibleBorelGmaDeformDatum O R k G r B) : Ideal R :=
   ⨆ (i : Fin r) (j : {j : Fin r // i ≠ j}), blockPairIdeal D i j.1
+
 /-- Residual reducibility predicate: `totalRedIdeal D <= borelAugIdeal R k`. -/
 @[expose] def IsResidualReducibleGma (D : ReducibleBorelGmaDeformDatum O R k G r B) : Prop :=
   totalRedIdeal D ≤ borelAugIdeal R k
+
 /-- Membership characterization for `blockPairIdeal D i j <= J`. -/
 theorem blockPairIdeal_le_iff (D : ReducibleBorelGmaDeformDatum O R k G r B) (i j : Fin r)
     (J : Ideal R) :
     blockPairIdeal D i j ≤ J ↔
       ∀ (x : B i j) (y : B j i), D.diagProj i (D.gmaMul i j i x y) ∈ J :=
   Ideal.span_le.trans ⟨fun h x y ↦ h ⟨(x, y), rfl⟩, fun h _ ⟨⟨x, y⟩, hxy⟩ ↦ hxy ▸ h x y⟩
+
 /-- Membership characterization for `totalRedIdeal D <= J`. -/
 theorem totalRedIdeal_le_iff (D : ReducibleBorelGmaDeformDatum O R k G r B) (J : Ideal R) :
     totalRedIdeal D ≤ J ↔ ∀ (i j : Fin r), i ≠ j →
       ∀ (x : B i j) (y : B j i), D.diagProj i (D.gmaMul i j i x y) ∈ J := by
   simp only [totalRedIdeal, iSup_le_iff, Subtype.forall, blockPairIdeal_le_iff]
+
 /-- Symmetry `I_{i,j}(D) = I_{j,i}(D)` from trace symmetry of a valid Borel GMA. -/
 theorem blockPairIdeal_symm {D : ReducibleBorelGmaDeformDatum O R k G r B}
     (hAlg : IsBorelGmaAlgebra D) (i j : Fin r) : blockPairIdeal D i j = blockPairIdeal D j i :=
@@ -215,6 +235,7 @@ theorem blockPairIdeal_symm {D : ReducibleBorelGmaDeformDatum O R k G r B}
       hAlg.2.2.2.2 i j x y ▸ Ideal.subset_span ⟨(y, x), rfl⟩)
     ((blockPairIdeal_le_iff D _ _ _).mpr fun x y ↦
       hAlg.2.2.2.2 j i x y ▸ Ideal.subset_span ⟨(y, x), rfl⟩)
+
 /-- `totalRedIdeal D` equals the supremum over upper-triangular pairs `i < j`. -/
 theorem totalRedIdeal_eq_iSup_lt {D : ReducibleBorelGmaDeformDatum O R k G r B}
     (hAlg : IsBorelGmaAlgebra D) :
@@ -227,6 +248,7 @@ theorem totalRedIdeal_eq_iSup_lt {D : ReducibleBorelGmaDeformDatum O R k G r B}
       exact Ideal.mem_iSup_of_mem j
         (Ideal.mem_iSup_of_mem ⟨i, hgt⟩ (Ideal.subset_span ⟨(y, x), rfl⟩)))
     (iSup_le fun i ↦ iSup_le fun j ↦ le_iSup_of_le i (le_iSup_of_le ⟨j.1, ne_of_lt j.2⟩ le_rfl))
+
 private theorem antiInv_bijective {D : ReducibleBorelGmaDeformDatum O R k G r B}
     (hCsd : IsConjSelfDualGma D) (i j : Fin r) : Function.Bijective (D.antiInv i j) := by
   have hτ := hCsd.1; have hinv := hCsd.2.2.2.2.1
@@ -237,6 +259,7 @@ private theorem antiInv_bijective {D : ReducibleBorelGmaDeformDatum O R k G r B}
     rintro _ _ rfl rfl z; exact ⟨z, HEq.rfl⟩
   obtain ⟨x, hx⟩ := h1 (hτ i) (hτ j) (D.antiInv (D.indexInv j) (D.indexInv i) y)
   exact ⟨x, eq_of_heq (hx.trans (hinv (D.indexInv j) (D.indexInv i) y))⟩
+
 /-- Conjugate-self-dual symmetry of pairing ideals: `I_{i,j}(D) = I_{tau j, tau i}(D)`. -/
 theorem blockPairIdeal_conjSelfDual {D : ReducibleBorelGmaDeformDatum O R k G r B}
     (hAlg : IsBorelGmaAlgebra D) (hCsd : IsConjSelfDualGma D) (i j : Fin r) :
@@ -250,6 +273,7 @@ theorem blockPairIdeal_conjSelfDual {D : ReducibleBorelGmaDeformDatum O R k G r 
   · obtain ⟨x, rfl⟩ := (hbij i j).2 u; obtain ⟨y, rfl⟩ := (hbij j i).2 v
     rw [← hAlg.2.2.2.2 (D.indexInv i) (D.indexInv j), ← hmul i j i x y, hdiag i]
     exact Ideal.subset_span ⟨(x, y), rfl⟩
+
 /-- Diagonal `R`-linear equivalence `B i i ≃ₗ[R] R` deduced from `IsBorelGmaAlgebra D`. -/
 @[expose] def diagLinearEquiv (D : ReducibleBorelGmaDeformDatum O R k G r B)
     (hAlg : IsBorelGmaAlgebra D) (i : Fin r) : B i i ≃ₗ[R] R where
@@ -260,6 +284,7 @@ theorem blockPairIdeal_conjSelfDual {D : ReducibleBorelGmaDeformDatum O R k G r 
     rw [hAlg.2.1 i, one_smul] at h2; exact (h2.symm.trans h1).symm
   right_inv s := by
     change D.diagProj i (s • D.diagUnit i) = s; rw [map_smul, hAlg.2.1 i, smul_eq_mul, mul_one]
+
 /-- Canonical bridge to `PseudocharReducibility.GenMatrixAlg`. -/
 @[expose] def toGenMatrixAlg (D : ReducibleBorelGmaDeformDatum O R k G r B)
     (hAlg : IsBorelGmaAlgebra D) : GenMatrixAlg R (Fin r) B :=
@@ -1160,12 +1185,15 @@ scoped instance instGroupAffGroup (n : ℕ) : Group (AffGroup n) where
 
 /-- Scaling character `chiScale n : AffGroup n ->* (ZMod n)ˣ`. -/
 @[expose] def chiScale (n : ℕ) : AffGroup n →* (ZMod n)ˣ := ⟨⟨AffGroup.scale, rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Trivial character `chiTriv G k : G ->* kˣ`. -/
 @[expose] def chiTriv (G : Type*) [Monoid G] (k : Type*) [Field k] : G →* kˣ :=
   ⟨⟨fun _ ↦ 1, rfl⟩, fun _ _ ↦ (one_mul 1).symm⟩
+
 /-- Canonical mod-3 reduction of the scaling character on `AffGroup 9`. -/
 @[expose] def chiScale9Mod3 : AffGroup 9 →* (ZMod 3)ˣ :=
   (Units.map (ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)).toMonoidHom).comp (chiScale 9)
+
 /-- Canonical mod-3 reduction algebra structure `ZMod 9 ->+* ZMod 3`. -/
 scoped instance instAlgebraZMod9ZMod3 : Algebra (ZMod 9) (ZMod 3) :=
   (ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)).toAlgebra
@@ -1181,6 +1209,7 @@ scoped instance instAlgebraZMod9ZMod3 : Algebra (ZMod 9) (ZMod 3) :=
     repCoord := fun g i j ↦ match i, j with
       | 0, 0 => (g.scale : ZMod 9) | 0, 1 => g.trans | 1, 0 => 0 | 1, 1 => 1
     antiInv := fun i j ↦ if i = j then LinearMap.id else -LinearMap.id }
+
 /-- 0-binder realization: `rank2ZMod9BorelDatum` satisfies all Borel GMA, CSD, and spanning laws. -/
 theorem rank2ZMod9_borelGma_realization :
     let D := rank2ZMod9BorelDatum

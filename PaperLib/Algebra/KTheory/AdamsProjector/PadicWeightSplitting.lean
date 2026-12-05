@@ -109,9 +109,11 @@ theorem not_isUnit_factorial_padicInt_of_le {N : ℕ} (hN : ℓ ≤ N) :
 /-- Explicit $\ell$-adic inverse of `(N.factorial : ℤ_[ℓ])` under $N < \ell$. -/
 noncomputable def factorialInvPadic {N : ℕ} (hN : N < ℓ) : ℤ_[ℓ] :=
   (((isUnit_factorial_padicInt_of_lt (ℓ := ℓ) hN).unit⁻¹ : ℤ_[ℓ]ˣ) : ℤ_[ℓ])
+
 @[simp] lemma factorial_mul_factorialInvPadic {N : ℕ} (hN : N < ℓ) :
     (N.factorial : ℤ_[ℓ]) * factorialInvPadic hN = 1 :=
   (isUnit_factorial_padicInt_of_lt (ℓ := ℓ) hN).mul_val_inv
+
 @[simp] lemma factorialInvPadic_mul_factorial {N : ℕ} (hN : N < ℓ) :
     factorialInvPadic hN * (N.factorial : ℤ_[ℓ]) = 1 :=
   (isUnit_factorial_padicInt_of_lt (ℓ := ℓ) hN).val_inv_mul
@@ -323,6 +325,7 @@ def PadicWeightSpace {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {M : Type*} [AddCommGrou
   zero_mem' _ _ := by simp
   add_mem' hx hy k hk := by rw [map_add, hx k hk, hy k hk, smul_add]
   smul_mem' _ _ hx k hk := by rw [map_smul, hx k hk, smul_comm]
+
 /-- Membership characterization for `PadicWeightSpace`. -/
 lemma mem_padicWeightSpace_iff {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {M : Type*}
     [AddCommGroup M] [Module ℤ_[ℓ] M] {psi : ℕ → (M →ₗ[ℤ_[ℓ]] M)} {j : ℕ} {x : M} :
@@ -335,6 +338,7 @@ variable {ℓ N : ℕ} [Fact (Nat.Prime ℓ)] {M : Type*} [AddCommGroup M] [Modu
 @[simp] lemma PadicPolynomialAdamsModule.psi_one_apply
     (A : PadicPolynomialAdamsModule ℓ N M) (x : M) : A.psi 1 x = x := by
   rw [A.psi_one, LinearMap.id_apply]
+
 lemma PadicPolynomialAdamsModule.psi_comp_apply
     (A : PadicPolynomialAdamsModule ℓ N M) {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) (x : M) :
     A.psi k (A.psi m x) = A.psi (k * m) x := LinearMap.congr_fun (A.psi_mul hk hm) x
@@ -349,6 +353,7 @@ theorem PadicPolynomialAdamsModule.psi_comm
 noncomputable def scaledWeightOperator (A : PadicPolynomialAdamsModule ℓ N M)
     (i : Fin (N + 1)) : M →ₗ[ℤ_[ℓ]] M :=
   ∑ r : Fin (N + 1), (scaledLagrangeCoeff N r i : ℤ_[ℓ]) • A.psi (r.val + 1)
+
 lemma scaledWeightOperator_apply (A : PadicPolynomialAdamsModule ℓ N M) (i : Fin (N + 1)) (x : M) :
     scaledWeightOperator A i x =
       ∑ r : Fin (N + 1), (scaledLagrangeCoeff N r i : ℤ_[ℓ]) • A.psi (r.val + 1) x := by
@@ -559,6 +564,7 @@ noncomputable def padicWeightDecomposition (A : PadicPolynomialAdamsModule ℓ N
 @[simp] lemma padicWeightDecomposition_apply_coe (A : PadicPolynomialAdamsModule ℓ N M)
     (hN : N < ℓ) (x : M) (j : Fin (N + 1)) :
     ((padicWeightDecomposition A hN x j) : M) = padicWeightProjector A hN j x := by rfl
+
 @[simp] lemma padicWeightDecomposition_symm_apply (A : PadicPolynomialAdamsModule ℓ N M)
     (hN : N < ℓ) (f : ∀ j : Fin (N + 1), PadicWeightSpace A.psi j.val) :
     (padicWeightDecomposition A hN).symm f = ∑ j : Fin (N + 1), (f j : M) := by rfl
@@ -607,8 +613,10 @@ section MultiplierArithmetic
 variable {ℓ k₀ : ℕ} [Fact (Nat.Prime ℓ)]
 
 lemma IsPrimitiveRootMultiplier.two_le (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) : 2 ≤ k₀ := hk₀.1
+
 lemma IsPrimitiveRootMultiplier.one_le (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) : 1 ≤ k₀ :=
   le_trans (by decide : 1 ≤ 2) hk₀.1
+
 lemma IsPrimitiveRootMultiplier.pos (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) : 0 < k₀ :=
   lt_of_lt_of_le (by decide : 0 < 2) hk₀.1
 
@@ -708,6 +716,7 @@ theorem isUnit_windowDenom (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) {W : Fin
 noncomputable def windowDenomInv (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) {W : Finset ℕ}
     (hW : IsModIncongruentWindow ℓ W) {i : ℕ} (hi : i ∈ W) : ℤ_[ℓ] :=
   (((isUnit_windowDenom hk₀ hW hi).unit⁻¹ : ℤ_[ℓ]ˣ) : ℤ_[ℓ])
+
 @[simp] lemma windowDenomInv_mul (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) {W : Finset ℕ}
     (hW : IsModIncongruentWindow ℓ W) {i : ℕ} (hi : i ∈ W) :
     windowDenomInv hk₀ hW hi * windowDenom ℓ k₀ W i = 1 :=
@@ -719,6 +728,7 @@ noncomputable def windowLagrangePoly (hk₀ : IsPrimitiveRootMultiplier ℓ k₀
   if hi : i ∈ W then
     C (windowDenomInv hk₀ hW hi) * ∏ j ∈ W.erase i, (X - C ((k₀ : ℤ_[ℓ]) ^ j))
   else 0
+
 lemma windowLagrangePoly_of_mem (hk₀ : IsPrimitiveRootMultiplier ℓ k₀) {W : Finset ℕ}
     (hW : IsModIncongruentWindow ℓ W) {i : ℕ} (hi : i ∈ W) :
     windowLagrangePoly hk₀ hW i =
@@ -1024,6 +1034,7 @@ section ConcreteWitnessesAndSharpness
 open Polynomial
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 /-- Diagonal weight-$(0, 1, 2)$ Adams operation $\psi^k(x_0, x_1, x_2) = (x_0, k x_1, k^2 x_2)$ on
@@ -1175,9 +1186,11 @@ theorem not_isUnit_pow_sub_pow_of_modEq {ℓ k₀ : ℕ} [Fact (Nat.Prime ℓ)]
 /-- Canonical $\ell$-torsion residue `ℤ_[ℓ]`-module $\mathbb{Z}_\ell / \mathfrak{m}_\ell$. -/
 abbrev PadicResidueModule (ℓ : ℕ) [Fact (Nat.Prime ℓ)] : Type :=
   ℤ_[ℓ] ⧸ IsLocalRing.maximalIdeal ℤ_[ℓ]
+
 /-- Pure weight-$1$ Adams action $\psi^k(x) = k \cdot x$ on `PadicResidueModule ℓ`. -/
 noncomputable def padicResidueAdamsOne (ℓ : ℕ) [Fact (Nat.Prime ℓ)] (k : ℕ) :
     PadicResidueModule ℓ →ₗ[ℤ_[ℓ]] PadicResidueModule ℓ := (k : ℤ_[ℓ]) • LinearMap.id
+
 /-- Pure weight-$\ell$ Adams action $\psi^k(x) = k^\ell \cdot x$ on `PadicResidueModule ℓ`. -/
 noncomputable def padicResidueAdamsPrime (ℓ : ℕ) [Fact (Nat.Prime ℓ)] (k : ℕ) :
     PadicResidueModule ℓ →ₗ[ℤ_[ℓ]] PadicResidueModule ℓ := ((k : ℤ_[ℓ]) ^ ℓ) • LinearMap.id

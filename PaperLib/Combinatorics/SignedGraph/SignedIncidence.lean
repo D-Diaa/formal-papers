@@ -66,8 +66,10 @@ theorem isUnbalancedCircle_def (Sg : SignedGraph α β) (C : Set β) :
     Sg.IsUnbalancedCircle C ↔ Sg.graph.IsCircle C ∧ Odd (C ∩ Sg.negEdgeSet).ncard := Iff.rfl
 
 theorem IsUnbalancedCircle.isCircle (hC : Sg.IsUnbalancedCircle C) : Sg.graph.IsCircle C := hC.1
+
 theorem IsUnbalancedCircle.subset_edgeSet (hC : Sg.IsUnbalancedCircle C) : C ⊆ E(Sg.graph) :=
   hC.1.subset_edgeSet
+
 theorem IsUnbalancedCircle.finite (hC : Sg.IsUnbalancedCircle C) : C.Finite := hC.1.finite
 
 /-- A circle `C` is unbalanced iff it is a circle of `Sg.graph` that is not balanced. -/
@@ -323,8 +325,10 @@ variable {α : Type u} {β : Type v} {I J : Type*} {Sg Sg₁ Sg₂ : SignedGraph
 
 theorem vertexSet_induce (Sg : SignedGraph α β) (X : Set α) :
     V((Sg.induce X).graph) = X := rfl
+
 theorem induce_isLink (Sg : SignedGraph α β) (X : Set α) (e : β) (x y : α) :
     (Sg.induce X).graph.IsLink e x y ↔ Sg.graph.IsLink e x y ∧ x ∈ X ∧ y ∈ X := Iff.rfl
+
 @[simp] theorem induce_vertexSet (Sg : SignedGraph α β) : Sg.induce V(Sg.graph) = Sg := by
   ext <;> simp
 
@@ -334,10 +338,13 @@ def deleteVerts (Sg : SignedGraph α β) (X : Set α) : SignedGraph α β :=
 
 theorem deleteVerts_def (Sg : SignedGraph α β) (X : Set α) :
     Sg.deleteVerts X = ⟨Sg.graph.deleteVerts X, Sg.sign⟩ := rfl
+
 @[simp] theorem graph_deleteVerts (Sg : SignedGraph α β) (X : Set α) :
     (Sg.deleteVerts X).graph = Sg.graph.deleteVerts X := rfl
+
 @[simp] theorem sign_deleteVerts (Sg : SignedGraph α β) (X : Set α) :
     (Sg.deleteVerts X).sign = Sg.sign := rfl
+
 theorem deleteVerts_isSignedSubgraph (Sg : SignedGraph α β) (X : Set α) :
     (Sg.deleteVerts X).IsSignedSubgraph Sg := ⟨Sg.graph.deleteVerts_le, fun _ _ ↦ rfl⟩
 
@@ -1009,6 +1016,7 @@ theorem IsSignedStepMinor.isSignedMinor {α₁ : Type u} {β₁ : Type v}
     Sg₁.IsSignedMinor Sg₂ ↔ IsSignedStepMinor Sg₁ Sg₂ :=
   ⟨fun h ↦ ((IsSignedStepMinor.of_iso (uliftIso Sg₁)).trans h).trans
     (IsSignedStepMinor.of_iso (uliftIso Sg₂).symm), IsSignedStepMinor.isSignedMinor⟩
+
 @[refl] theorem IsSignedMinor.refl (Sg : SignedGraph α β) : Sg.IsSignedMinor Sg :=
   IsSignedStepMinor.refl _
 
@@ -1026,12 +1034,16 @@ theorem IsSignedMinor.of_iso {α₁ : Type u₁} {β₁ : Type v₁} {α₂ : Ty
     {Sg₁ : SignedGraph α₁ β₁} {Sg₂ : SignedGraph α₂ β₂} (Φ : Sg₁.Iso Sg₂) :
     Sg₁.IsSignedMinor Sg₂ :=
   IsSignedStepMinor.of_iso ((uliftIso.{u₂, v₂} Sg₁).symm.trans (Φ.trans (uliftIso.{u₁, v₁} Sg₂)))
+
 theorem IsSignedMinor.deleteVerts (Sg : SignedGraph α β) (X : Set α) :
     (Sg.deleteVerts X).IsSignedMinor Sg := (IsSignedStepMinor.deleteVerts Sg X).isSignedMinor
+
 theorem IsSignedMinor.deleteEdges (Sg : SignedGraph α β) (F : Set β) :
     (Sg.deleteEdges F).IsSignedMinor Sg := (IsSignedStepMinor.deleteEdges Sg F).isSignedMinor
+
 theorem IsSignedMinor.switch (Sg : SignedGraph α β) (X : Set α) : (Sg.switch X).IsSignedMinor Sg :=
   (IsSignedStepMinor.switch Sg X).isSignedMinor
+
 theorem IsSignedMinor.contractEvenEdge (Sg : SignedGraph α β) (e : β) (u v : α) (hne : u ≠ v)
     (hlink : Sg.graph.IsLink e u v) (heven : Sg.sign e = .pos) :
     (Sg.contractEdge e u v).IsSignedMinor Sg :=
@@ -1089,8 +1101,10 @@ theorem isSignedVertexEdgeIncidence_def (Sg : SignedGraph α β) (A : Matrix α 
 vertex-edge incidence matrix of `Sg`. -/
 def IsSignedEdgeVertexIncidence (Sg : SignedGraph α β) (A : Matrix β α ℤ) : Prop :=
   Sg.IsSignedVertexEdgeIncidence (Aᵀ)
+
 theorem isSignedEdgeVertexIncidence_def (Sg : SignedGraph α β) (A : Matrix β α ℤ) :
     Sg.IsSignedEdgeVertexIncidence A = Sg.IsSignedVertexEdgeIncidence (Aᵀ) := rfl
+
 @[simp, grind =] theorem isSignedEdgeVertexIncidence_iff (Sg : SignedGraph α β)
     (A : Matrix β α ℤ) : Sg.IsSignedEdgeVertexIncidence A ↔
       Sg.IsSignedVertexEdgeIncidence (Aᵀ) := Iff.rfl
@@ -1174,6 +1188,7 @@ theorem switchMatrix_apply (X : Set α) (A : Matrix α β ℤ) (w : α) (e : β)
 theorem switchMatrix_def (X : Set α) (A : Matrix α β ℤ) [DecidablePred (· ∈ X)] :
     switchMatrix X A = Matrix.of fun w e ↦ if w ∈ X then -A w e else A w e := by
   ext w e; rw [switchMatrix_apply, Matrix.of_apply]
+
 @[simp] theorem switchMatrix_idem (X : Set α) (A : Matrix α β ℤ) :
     switchMatrix X (switchMatrix X A) = A := by ext w e; classical by_cases hw : w ∈ X <;> simp [hw]
 
@@ -1292,11 +1307,15 @@ section ConcreteWitnesses
 
 private lemma graph_allNegTriangle :
     allNegTriangle.graph = Graph.ofSimpleGraph (SimpleGraph.completeGraph (Fin 3)) := rfl
+
 private lemma sign_allNegTriangle (e : Sym2 (Fin 3)) : allNegTriangle.sign e = .neg := rfl
+
 private lemma graph_weaklyNegTriangle :
     weaklyNegTriangle.graph = Graph.ofSimpleGraph (SimpleGraph.completeGraph (Fin 3)) := rfl
+
 private lemma graph_balancedTriangle :
     balancedTriangle.graph = Graph.ofSimpleGraph (SimpleGraph.completeGraph (Fin 3)) := rfl
+
 private lemma sign_balancedTriangle (e : Sym2 (Fin 3)) :
     balancedTriangle.sign e = if e = s(0, 2) then .pos else .neg := rfl
 
@@ -1360,9 +1379,11 @@ theorem unbalancedCyclePackingNum_allNegTriangle : allNegTriangle.unbalancedCycl
   have _ : allNegTriangle.graph.Loopless := by rw [graph_allNegTriangle]; infer_instance
   exact unbalancedCyclePackingNum_eq_one_of_loopless_card_three
     allNegTriangle not_isBalanced_allNegTriangle
+
 theorem unbalancedCyclePackingNum_balancedTriangle :
     balancedTriangle.unbalancedCyclePackingNum = 0 :=
   (balancedTriangle.isBalanced_iff_unbalancedCyclePackingNum_eq_zero).mp isBalanced_balancedTriangle
+
 theorem unbalancedCyclePackingNum_weaklyNegTriangle :
     weaklyNegTriangle.unbalancedCyclePackingNum = 1 := by
   have _ : weaklyNegTriangle.graph.Loopless := by rw [graph_weaklyNegTriangle]; infer_instance
@@ -1379,15 +1400,19 @@ private lemma signedOCPTreewidth_eq_one_of_pack_one {α : Type u} {β : Type v}
 
 theorem signedOCPTreewidth_balancedTriangle : balancedTriangle.signedOCPTreewidth = 0 :=
   (balancedTriangle.isBalanced_iff_signedOCPTreewidth_eq_zero).mp isBalanced_balancedTriangle
+
 theorem signedOCPTreewidth_allNegTriangle : allNegTriangle.signedOCPTreewidth = 1 :=
   signedOCPTreewidth_eq_one_of_pack_one
     not_isBalanced_allNegTriangle unbalancedCyclePackingNum_allNegTriangle
+
 theorem signedOCPTreewidth_weaklyNegTriangle : weaklyNegTriangle.signedOCPTreewidth = 1 :=
   signedOCPTreewidth_eq_one_of_pack_one
     not_isBalanced_weaklyNegTriangle unbalancedCyclePackingNum_weaklyNegTriangle
+
 theorem not_isSignedMinor_allNegTriangle_balancedTriangle :
     ¬ allNegTriangle.IsSignedMinor balancedTriangle := fun h ↦
   not_isBalanced_allNegTriangle (h.isBalanced isBalanced_balancedTriangle)
+
 theorem not_isSignedMinor_weaklyNegTriangle_balancedTriangle :
     ¬ weaklyNegTriangle.IsSignedMinor balancedTriangle := fun h ↦
   not_isBalanced_weaklyNegTriangle (h.isBalanced isBalanced_balancedTriangle)
@@ -1396,8 +1421,10 @@ theorem not_isSignedMinor_weaklyNegTriangle_balancedTriangle :
 each edge of `K₃` and `0` elsewhere. -/
 def allNegTriangleIncidence : Matrix (Fin 3) (Sym2 (Fin 3)) ℤ :=
   Matrix.of fun v e ↦ if ¬ e.IsDiag ∧ v ∈ e then 1 else 0
+
 theorem allNegTriangleIncidence_def : allNegTriangleIncidence =
     Matrix.of fun (v : Fin 3) (e : Sym2 (Fin 3)) ↦ if ¬ e.IsDiag ∧ v ∈ e then 1 else 0 := rfl
+
 @[simp, grind =] theorem allNegTriangleIncidence_apply (v : Fin 3) (e : Sym2 (Fin 3)) :
     allNegTriangleIncidence v e = if ¬ e.IsDiag ∧ v ∈ e then 1 else 0 := rfl
 

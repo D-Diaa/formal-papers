@@ -35,6 +35,7 @@ variable {ι : Type*} [DecidableEq ι]
 black to white (`+1`) and edges of the reference matching `σ₀` from white to black (`-1`). -/
 def dimerFlow (σ σ₀ : Equiv.Perm ι) (b w : ι) : ℤ :=
   (if σ b = w then 1 else 0) - (if σ₀ b = w then 1 else 0)
+
 /-- Definitional unfolding of `dimerFlow`. -/
 theorem dimerFlow_def (σ σ₀ : Equiv.Perm ι) (b w : ι) :
     dimerFlow σ σ₀ b w = (if σ b = w then 1 else 0) - (if σ₀ b = w then 1 else 0) := by rfl
@@ -85,6 +86,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Total signed crossing flux of a matching `σ` across the zipper `Z`. -/
 def zipperFlux (Z : DimerZipper ι) (σ : Equiv.Perm ι) : ℤ :=
   ∑ b : ι, Z.crossing b (σ b)
+
 /-- Definitional unfolding of `zipperFlux`. -/
 theorem zipperFlux_def (Z : DimerZipper ι) (σ : Equiv.Perm ι) :
     zipperFlux Z σ = ∑ b : ι, Z.crossing b (σ b) := by rfl
@@ -93,6 +95,7 @@ theorem zipperFlux_def (Z : DimerZipper ι) (σ : Equiv.Perm ι) :
 zipper `Z`. -/
 def dimerHeightDiff (Z : DimerZipper ι) (σ σ₀ : Equiv.Perm ι) : ℤ :=
   zipperFlux Z σ - zipperFlux Z σ₀
+
 /-- Definitional unfolding of `dimerHeightDiff`. -/
 theorem dimerHeightDiff_def (Z : DimerZipper ι) (σ σ₀ : Equiv.Perm ι) :
     dimerHeightDiff Z σ σ₀ = zipperFlux Z σ - zipperFlux Z σ₀ := by rfl
@@ -101,6 +104,7 @@ theorem dimerHeightDiff_def (Z : DimerZipper ι) (σ σ₀ : Equiv.Perm ι) :
 `dimerHeightDiff Z σ σ₀`. -/
 def zipperOffset (Z : DimerZipper ι) (σ₀ : Equiv.Perm ι) : ℤ :=
   -zipperFlux Z σ₀
+
 /-- Definitional unfolding of `zipperOffset`. -/
 theorem zipperOffset_def (Z : DimerZipper ι) (σ₀ : Equiv.Perm ι) :
     zipperOffset Z σ₀ = -zipperFlux Z σ₀ := by rfl
@@ -169,9 +173,11 @@ section ZipperTwist
 /-- Entrywise scalar twist of a bipartite Kasteleyn matrix `K` by edge weights `u : ι → ι → ℂ`. -/
 def scalarTwistedKasteleynBW {ι : Type*} (K : Matrix ι ι ℂ) (u : ι → ι → ℂ) : Matrix ι ι ℂ :=
   Matrix.of fun b w ↦ K b w * u b w
+
 /-- Definitional unfolding of `scalarTwistedKasteleynBW`. -/
 theorem scalarTwistedKasteleynBW_def {ι : Type*} (K : Matrix ι ι ℂ) (u : ι → ι → ℂ) :
     scalarTwistedKasteleynBW K u = Matrix.of fun b w ↦ K b w * u b w := by rfl
+
 /-- Entrywise evaluation of `scalarTwistedKasteleynBW`. -/
 @[simp] theorem scalarTwistedKasteleynBW_apply {ι : Type*} (K : Matrix ι ι ℂ) (u : ι → ι → ℂ)
     (b w : ι) : scalarTwistedKasteleynBW K u b w = K b w * u b w := by rfl
@@ -180,9 +186,11 @@ theorem scalarTwistedKasteleynBW_def {ι : Type*} (K : Matrix ι ι ℂ) (u : ι
 `α : ℂ`. -/
 noncomputable def zipperWeight {ι : Type*} (Z : DimerZipper ι) (α : ℂ) : ι → ι → ℂ :=
   fun b w ↦ Complex.exp (Complex.I * α * (Z.crossing b w : ℂ))
+
 /-- Definitional unfolding of `zipperWeight`. -/
 theorem zipperWeight_def {ι : Type*} (Z : DimerZipper ι) (α : ℂ) :
     zipperWeight Z α = fun b w ↦ Complex.exp (Complex.I * α * (Z.crossing b w : ℂ)) := by rfl
+
 /-- Entrywise evaluation of `zipperWeight`. -/
 @[simp] theorem zipperWeight_apply {ι : Type*} (Z : DimerZipper ι) (α : ℂ) (b w : ι) :
     zipperWeight Z α b w = Complex.exp (Complex.I * α * (Z.crossing b w : ℂ)) := by rfl
@@ -196,6 +204,7 @@ noncomputable def dimerHeightMGF (ν : ι → ι → ℝ) (Z : DimerZipper ι) (
     (α : ℂ) : ℂ :=
   ∑ σ : Equiv.Perm ι,
     (dimerMatchingProb ν σ : ℂ) * Complex.exp (Complex.I * α * (dimerHeightDiff Z σ σ₀ : ℂ))
+
 /-- Definitional unfolding of `dimerHeightMGF`. -/
 theorem dimerHeightMGF_def (ν : ι → ι → ℝ) (Z : DimerZipper ι) (σ₀ : Equiv.Perm ι) (α : ℂ) :
     dimerHeightMGF ν Z σ₀ α =
@@ -376,9 +385,11 @@ section ExampleFinTwo
 /-- Elementary zipper on `Fin 2` crossing only the edge `(0, 0)` with multiplicity `+1`. -/
 def finTwoZipper : DimerZipper (Fin 2) :=
   ⟨fun b w ↦ if b = 0 ∧ w = 0 then 1 else 0⟩
+
 /-- Definitional unfolding of `finTwoZipper`. -/
 theorem finTwoZipper_def :
     finTwoZipper = ⟨fun b w ↦ if b = 0 ∧ w = 0 then 1 else 0⟩ := by rfl
+
 /-- Entrywise crossing multiplicity of `finTwoZipper`. -/
 @[simp] theorem finTwoZipper_crossing (b w : Fin 2) :
     finTwoZipper.crossing b w = if b = 0 ∧ w = 0 then 1 else 0 := by rfl

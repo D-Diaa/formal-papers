@@ -54,6 +54,7 @@ private lemma exists_exp_tail_cutoff {A ε δ : ℝ} (hA : 0 ≤ A) (hε : 0 < �
         mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
     _ < (A + 1) * (ε / (A + 1)) := mul_lt_mul_of_pos_left hexp_lt (by linarith)
     _ = ε := mul_div_cancel₀ _ (by linarith)
+
 private lemma exists_uniform_ball_of_isCompact {α β : Type*} [MetricSpace α] [MetricSpace β]
     {K : Set α} (hK : IsCompact K) {Φ : α → β} (hΦ : Continuous Φ) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ x ∈ K, ∀ y : α, dist x y < δ → dist (Φ x) (Φ y) < ε := by
@@ -242,12 +243,15 @@ private lemma norm_specialSol_horizon_sub_le {τ K A γ C₀ : ℝ} (hτ : 0 < �
     change M ≤ _ at hm; rw [hsimp] at hm
     rw [div_mul_eq_mul_div, le_div_iff₀' (sub_pos.mpr hqγ)]; linarith
   exact (hf_le r hr).trans (mul_le_mul_of_nonneg_right hM_bound (Real.exp_pos _).le)
+
 private noncomputable def explicitInitConst (τ : ℝ) (F : ℝ × H[τ, E] → E) (t₀ : ℝ)
     (u : H[τ, E]) : ℝ :=
   (1 + Real.exp 1) * ‖u‖ + ‖historySlice τ (specialSol τ F t₀ 0) t₀‖
+
 omit [CompleteSpace E] in
 private lemma explicitInitConst_nonneg (τ : ℝ) (F : ℝ × H[τ, E] → E) (t₀ : ℝ) (u : H[τ, E]) :
     0 ≤ explicitInitConst τ F t₀ u := by dsimp [explicitInitConst]; positivity
+
 private lemma norm_specialSol_sub_init_le_explicit {τ K A γ : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hγ : 0 < γ) (t₀ : ℝ) (u : H[τ, E])
@@ -281,6 +285,7 @@ private lemma norm_specialSol_sub_init_le_explicit {τ K A γ : ℝ} (hτ : 0 < 
   exact hsum.trans ((mul_one _).symm.trans_le
     (mul_le_mul_of_nonneg_left (Real.one_le_exp (by nlinarith [hw.2]))
       (explicitInitConst_nonneg τ F t₀ u)))
+
 private lemma cauchy_pullback_bound {τ K A : ℝ} (hτ : 0 < τ) {F : ℝ × H[τ, E] → E}
     (hF : IsBoundedWeaklyNonlinearWith K A F) (hsmall : K * τ * Real.exp 1 < 1)
     (t₀ : ℝ) (u : H[τ, E]) {s₁ s₂ : ℝ} (hs₁ : t₀ ≤ s₁) (hs₂ : t₀ ≤ s₂) :
@@ -361,6 +366,7 @@ theorem isSpecialSol_attractingSpecialSol {τ K A : ℝ} (hτ : 0 < τ) {F : ℝ
     (t₀ : ℝ) (u : H[τ, E]) :
     IsSpecialSol τ F (attractingSpecialSol τ F t₀ u) :=
   isSpecialSol_specialSol hτ hF hsmall t₀ (attractingInit τ F t₀ u)
+
 private lemma norm_specialSol_sub_attractingInit_le {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (t₀ : ℝ) (u : H[τ, E]) {s : ℝ} (hs : t₀ ≤ s) :
@@ -372,6 +378,7 @@ private lemma norm_specialSol_sub_attractingInit_le {τ K A : ℝ} (hτ : 0 < τ
     ((tendsto_const_nhds.sub (tendsto_specialSol_nonautRetardedSol hτ hF hsmall t₀ u)).norm) ?_
   filter_upwards [Ici_mem_atTop s] with r hr
   simpa [min_eq_left hr] using cauchy_pullback_bound hτ hF hsmall t₀ u hs (hs.trans hr)
+
 private lemma norm_nonautRetardedSol_sub_attractingSpecialSol_le_rate {τ K A γ C₀ : ℝ}
     (hτ : 0 < τ) {F : ℝ × H[τ, E] → E} (hF : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hγ : 0 < γ) (hlam_le : |smallDelayCharRoot K τ| ≤ γ)
@@ -410,6 +417,7 @@ private lemma norm_nonautRetardedSol_sub_attractingSpecialSol_le_rate {τ K A γ
   filter_upwards [Ici_mem_atTop t] with T hT
   exact norm_specialSol_horizon_sub_le hτ hF hsmall hγ hlam_le hqγ hC₀ t₀ u hinit_bd
     (ht.trans hT) ⟨ht, hT⟩
+
 private lemma bddAbove_attractionSet {τ K A : ℝ} (hτ : 0 < τ) {F : ℝ × H[τ, E] → E}
     (hF : IsBoundedWeaklyNonlinearWith K A F) (hsmall : K * τ * Real.exp 1 < 1)
     (t₀ : ℝ) (u : H[τ, E]) :
@@ -840,6 +848,7 @@ private lemma norm_fderiv_snd_le_of_lip {τ K A : ℝ} {F : ℝ × H[τ, E] → 
   norm_fderiv_le_of_lipschitz ℝ (C := ⟨K, hF_wn.pos.le⟩)
     (LipschitzWith.of_dist_le_mul fun u v ↦ by
       rw [dist_eq_norm, dist_eq_norm]; exact hF_wn.lip p.1 u v)
+
 private lemma norm_specialSol_sub_le_abs {τ K A : ℝ} (hτ : 0 < τ) {F : ℝ × H[τ, E] → E}
     (hF : IsBoundedWeaklyNonlinearWith K A F) (hsmall : K * τ * Real.exp 1 < 1)
     (t₀ : ℝ) (y₁ y₂ : E) (s : ℝ) :
@@ -861,6 +870,7 @@ private lemma norm_specialSol_sub_le_abs {τ K A : ℝ} (hτ : 0 < τ) {F : ℝ 
     exact mul_le_mul_of_nonneg_left
       (Real.exp_le_exp.mpr (by linarith [mul_le_mul_of_nonneg_right hKμ (sub_nonneg.mpr hs)]))
       (norm_nonneg _)
+
 private lemma norm_historySlice_specialSol_sub_le_abs {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (t₀ : ℝ) (y₁ y₂ : E) (s : ℝ) :
@@ -883,6 +893,7 @@ private lemma norm_historySlice_specialSol_sub_le_abs {τ K A : ℝ} (hτ : 0 < 
   rw [mul_assoc, ← Real.exp_add, mul_assoc, ← Real.exp_add]
   exact mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (by have : 0 ≤ μ := abs_nonneg _; nlinarith)) (norm_nonneg _)
+
 private lemma midpoint_rate_lt_one {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ)
     (hsmall : K * τ * Real.exp 1 < 1) :
     let μ := |smallDelayCharRoot K τ|
@@ -914,9 +925,11 @@ private lemma midpoint_rate_lt_one {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ)
   calc (K / β) * Real.exp (β * τ) = (K * Real.exp (β * τ)) / β := div_mul_eq_mul_div _ _ _
     _ < β / β := div_lt_div_of_pos_right hKβ h3
     _ = 1 := div_self h3.ne'
+
 private noncomputable def linSpecialField (τ : ℝ) (F : ℝ × H[τ, E] → E) (t₀ : ℝ) (y₀ : E)
     (p : ℝ × H[τ, E]) : E :=
   fderiv ℝ (fun w ↦ F (p.1, w)) (historySlice τ (specialSol τ F t₀ y₀) p.1) p.2
+
 private lemma isBoundedWeaklyNonlinearWith_linSpecialField {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF_wn : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hF_cd : IsContDiffBoundedSnd 1 univ F)
@@ -937,6 +950,7 @@ private lemma isBoundedWeaklyNonlinearWith_linSpecialField {τ K A : ℝ} (hτ :
     (mul_le_mul_of_nonneg_right
       (norm_fderiv_snd_le_of_lip hF_wn (s, historySlice τ (specialSol τ F t₀ y₀) s))
       (norm_nonneg _))
+
 private lemma specialSol_linSpecialField_zero {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF_wn : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hF_cd : IsContDiffBoundedSnd 1 univ F)
@@ -950,6 +964,7 @@ private lemma specialSol_linSpecialField_zero {τ K A : ℝ} (hτ : 0 < τ)
   have hsl0 : historySlice τ (fun _ ↦ (0 : E)) s = 0 := by
     ext θ; simp [historySlice_apply_of_continuous continuous_const]
   simpa [linSpecialField, hsl0] using hasDerivAt_const s (0 : E)
+
 private noncomputable def linSpecialFlowCLM {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF_wn : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hF_cd : IsContDiffBoundedSnd 1 univ F)
@@ -999,6 +1014,7 @@ private noncomputable def linSpecialFlowCLM {τ K A : ℝ} (hτ : 0 < τ)
       have hb := norm_specialSol_sub_le_abs hτ hL hsmall t₀ v 0 t
       rw [specialSol_linSpecialField_zero hτ hF_wn hsmall hF_cd t₀ y₀, sub_zero, sub_zero] at hb
       exact hb.trans_eq (by rw [mul_assoc, ← Real.exp_add, mul_comm]))
+
 omit [CompleteSpace E] in
 private lemma beta_volterra_bound {τ K β C_err : ℝ} (hτ : 0 < τ) (hK : 0 < K)
     (hβ : 0 < β) (hqβ : (K / β) * Real.exp (β * τ) < 1) (hCerr : 0 ≤ C_err)
@@ -1091,6 +1107,7 @@ private lemma beta_volterra_bound {τ K β C_err : ℝ} (hτ : 0 < τ) (hK : 0 <
     rw [hsplit] at hg_le
     rw [← div_div, le_div_iff₀' (sub_pos.mpr hqβ)]; linarith
   exact (hrg s).trans (mul_le_mul_of_nonneg_right hg_final (Real.exp_pos _).le)
+
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 private lemma exp_sub_growth_bound {μ β C t₀ : ℝ} {r : ℝ → E} (hμβ : μ < β) (hC : 0 ≤ C)
     (hr : ∀ s : ℝ, ‖r s‖ ≤ C * Real.exp (μ * |s - t₀|)) :
@@ -1102,6 +1119,7 @@ private lemma exp_sub_growth_bound {μ β C t₀ : ℝ} {r : ℝ → E} (hμβ :
       ≤ C * (Real.exp (-β * |s - t₀|) * Real.exp (μ * |s - t₀|)) :=
         (mul_le_mul_of_nonneg_left (hr s) (Real.exp_pos _).le).trans_eq (by ring)
     _ ≤ C := by simpa using mul_le_mul_of_nonneg_left hexp hC
+
 private lemma hasFDerivAt_specialSol_of_c1 {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF_wn : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hF_cd : IsContDiffBoundedSnd 1 univ F)
@@ -1234,6 +1252,7 @@ private lemma hasFDerivAt_specialSol_of_c1 {τ K A : ℝ} (hτ : 0 < τ)
   change ‖r t‖ ≤ c * ‖v‖; refine hres.trans_eq ?_
   change ((c₀ * ‖v‖) / Den) * Real.exp (β * |t - t₀|) = c * ‖v‖
   dsimp only [c₀]; field_simp [hDen.ne', (Real.exp_pos (β * |t - t₀|)).ne']
+
 private lemma continuous_linSpecialFlowCLM {τ K A : ℝ} (hτ : 0 < τ)
     {F : ℝ × H[τ, E] → E} (hF_wn : IsBoundedWeaklyNonlinearWith K A F)
     (hsmall : K * τ * Real.exp 1 < 1) (hF_cd : IsContDiffBoundedSnd 1 univ F)

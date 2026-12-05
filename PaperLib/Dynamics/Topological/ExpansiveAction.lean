@@ -65,8 +65,10 @@ def toHomeomorphHom : G →* (X ≃ₜ X) where
 variable {G X}
 
 theorem toHomeomorphHom_def (g : G) : toHomeomorphHom G X g = Homeomorph.smul g := rfl
+
 @[simp, grind =] theorem toHomeomorphHom_apply (g : G) (x : X) :
     toHomeomorphHom G X g x = g • x := rfl
+
 @[simp, grind =] theorem toHomeomorphHom_symm_apply (g : G) (x : X) :
     (toHomeomorphHom G X g).symm x = g⁻¹ • x := rfl
 end ToHomeomorphHom
@@ -112,6 +114,7 @@ def zpowHom (f : X ≃ₜ X) : Multiplicative ℤ →* (X ≃ₜ X) where
 
 theorem zpowHom_def (f : X ≃ₜ X) (g : Multiplicative ℤ) :
     zpowHom f g = f ^ Multiplicative.toAdd g := rfl
+
 @[simp, grind =] theorem zpowHom_apply (f : X ≃ₜ X) (g : Multiplicative ℤ) :
     zpowHom f g = f ^ Multiplicative.toAdd g := rfl
 end ZpowHom
@@ -130,6 +133,7 @@ def IsExpansiveWith (G : Type*) {X : Type*} [PseudoMetricSpace X] [SMul G X] (c 
 theorem isExpansiveWith_def (G : Type*) {X : Type*} [PseudoMetricSpace X] [SMul G X] (c : ℝ) :
     IsExpansiveWith G (X := X) c =
       (0 < c ∧ ∀ ⦃x y : X⦄, x ≠ y → ∃ g : G, c < dist (g • x) (g • y)) := rfl
+
 @[simp, grind =] theorem isExpansiveWith_iff {G X : Type*} [PseudoMetricSpace X] [SMul G X]
     {c : ℝ} : IsExpansiveWith G (X := X) c ↔
       0 < c ∧ ∀ ⦃x y : X⦄, x ≠ y → ∃ g : G, c < dist (g • x) (g • y) := Iff.rfl
@@ -154,6 +158,7 @@ def IsExpansive (G X : Type*) [PseudoMetricSpace X] [SMul G X] : Prop :=
 
 theorem isExpansive_def (G X : Type*) [PseudoMetricSpace X] [SMul G X] :
     IsExpansive G X = ∃ c : ℝ, IsExpansiveWith G (X := X) c := rfl
+
 @[simp, grind =] theorem isExpansive_iff {G X : Type*} [PseudoMetricSpace X] [SMul G X] :
     IsExpansive G X ↔ ∃ c : ℝ, IsExpansiveWith G (X := X) c := Iff.rfl
 
@@ -213,6 +218,7 @@ def IsExpansiveActionWith (φ : G →* (X ≃ₜ X)) (c : ℝ) : Prop :=
 theorem isExpansiveActionWith_def (φ : G →* (X ≃ₜ X)) (c : ℝ) :
     IsExpansiveActionWith φ c =
       (0 < c ∧ ∀ ⦃x y : X⦄, x ≠ y → ∃ g : G, c < dist (φ g x) (φ g y)) := rfl
+
 @[simp, grind =] theorem isExpansiveActionWith_iff {φ : G →* (X ≃ₜ X)} {c : ℝ} :
     IsExpansiveActionWith φ c ↔
       0 < c ∧ ∀ ⦃x y : X⦄, x ≠ y → ∃ g : G, c < dist (φ g x) (φ g y) := Iff.rfl
@@ -222,6 +228,7 @@ def IsExpansiveAction (φ : G →* (X ≃ₜ X)) : Prop := ∃ c : ℝ, IsExpans
 
 theorem isExpansiveAction_def (φ : G →* (X ≃ₜ X)) :
     IsExpansiveAction φ = ∃ c : ℝ, IsExpansiveActionWith φ c := rfl
+
 @[simp, grind =] theorem isExpansiveAction_iff {φ : G →* (X ≃ₜ X)} :
     IsExpansiveAction φ ↔ ∃ c : ℝ, IsExpansiveActionWith φ c := Iff.rfl
 
@@ -294,6 +301,7 @@ def IsUniformExpansiveWith (G : Type*) {X : Type*} [UniformSpace X] [SMul G X]
 theorem isUniformExpansiveWith_def (G : Type*) {X : Type*} [UniformSpace X] [SMul G X]
     (V : Set (X × X)) : IsUniformExpansiveWith G (X := X) V =
       (V ∈ uniformity X ∧ ∀ ⦃x y : X⦄, (∀ g : G, (g • x, g • y) ∈ V) → x = y) := rfl
+
 @[simp, grind =] theorem isUniformExpansiveWith_iff {G X : Type*} [UniformSpace X] [SMul G X]
     {V : Set (X × X)} : IsUniformExpansiveWith G (X := X) V ↔
       V ∈ uniformity X ∧ ∀ ⦃x y : X⦄, (∀ g : G, (g • x, g • y) ∈ V) → x = y := Iff.rfl
@@ -304,6 +312,7 @@ def IsUniformExpansive (G X : Type*) [UniformSpace X] [SMul G X] : Prop :=
 
 theorem isUniformExpansive_def (G X : Type*) [UniformSpace X] [SMul G X] :
     IsUniformExpansive G X = ∃ V : Set (X × X), IsUniformExpansiveWith G (X := X) V := rfl
+
 @[simp, grind =] theorem isUniformExpansive_iff {G X : Type*} [UniformSpace X] [SMul G X] :
     IsUniformExpansive G X ↔ ∃ V : Set (X × X), IsUniformExpansiveWith G (X := X) V := Iff.rfl
 
@@ -479,8 +488,10 @@ noncomputable def separationPremetric (S : Finset G) (c α : ℝ) (x y : X) : �
 theorem separationPremetric_def (S : Finset G) (c α : ℝ) (x y : X) :
     separationPremetric S c α x y = by
       classical exact if x = y then 0 else α ^ (-(separationWordTime S c x y : ℤ)) := rfl
+
 @[simp, grind =] theorem separationPremetric_self (S : Finset G) (c α : ℝ) (x : X) :
     separationPremetric S c α x x = 0 := by classical simp [separationPremetric_def]
+
 theorem separationPremetric_of_ne (S : Finset G) (c α : ℝ) {x y : X} (hne : x ≠ y) :
     separationPremetric S c α x y = α ^ (-(separationWordTime S c x y : ℤ)) := by
   classical rw [separationPremetric_def, ite_eq_right hne]

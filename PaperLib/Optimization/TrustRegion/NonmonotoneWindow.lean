@@ -121,6 +121,7 @@ theorem windowOffsetBound_zero_init (ν j : ℕ) : windowOffsetBound 0 ν j = mi
   simp [windowOffsetBound_def]
 
 theorem windowOffsetBound_le_sub (j₀ ν j : ℕ) : windowOffsetBound j₀ ν j ≤ j - j₀ := min_le_left _ _
+
 theorem windowOffsetBound_le_pred (j₀ ν j : ℕ) : windowOffsetBound j₀ ν j ≤ ν - 1 :=
   min_le_right _ _
 
@@ -208,9 +209,13 @@ namespace IsConvexWindowSchedule
 variable {j₀ ν : ℕ} {μ : ℝ} {w : ℕ → ℕ → ℝ}
 
 theorem one_le_cap (hw : IsConvexWindowSchedule j₀ ν μ w) : 1 ≤ ν := hw.1
+
 theorem cap_pos (hw : IsConvexWindowSchedule j₀ ν μ w) : 0 < ν := hw.1
+
 theorem mu_pos (hw : IsConvexWindowSchedule j₀ ν μ w) : 0 < μ := hw.2.1
+
 theorem mu_nonneg (hw : IsConvexWindowSchedule j₀ ν μ w) : 0 ≤ μ := hw.2.1.le
+
 theorem mu_le_one (hw : IsConvexWindowSchedule j₀ ν μ w) : μ ≤ 1 := hw.2.2.1
 
 theorem le_weight (hw : IsConvexWindowSchedule j₀ ν μ w) {j k : ℕ} (hj : j₀ ≤ j)
@@ -849,12 +854,19 @@ namespace IsSlowlyDecreasingEnvelope
 variable {α₀ η : ℝ} {a : ℕ → ℝ}
 
 theorem alpha_pos (ha : IsSlowlyDecreasingEnvelope α₀ η a) : 0 < α₀ := ha.1
+
 theorem alpha_lt_one (ha : IsSlowlyDecreasingEnvelope α₀ η a) : α₀ < 1 := ha.2.1
+
 theorem four_div_three_lt_eta (ha : IsSlowlyDecreasingEnvelope α₀ η a) : 4 / 3 < η := ha.2.2.1
+
 theorem eta_lt_four (ha : IsSlowlyDecreasingEnvelope α₀ η a) : η < 4 := ha.2.2.2.1
+
 theorem one_lt_eta (ha : IsSlowlyDecreasingEnvelope α₀ η a) : 1 < η := by linarith [ha.2.2.1]
+
 theorem eta_pos (ha : IsSlowlyDecreasingEnvelope α₀ η a) : 0 < η := by linarith [ha.2.2.1]
+
 theorem pos (ha : IsSlowlyDecreasingEnvelope α₀ η a) (k : ℕ) : 0 < a k := ha.2.2.2.2.1 k
+
 theorem nonneg (ha : IsSlowlyDecreasingEnvelope α₀ η a) (k : ℕ) : 0 ≤ a k := (ha.pos k).le
 
 theorem ratio_bounds (ha : IsSlowlyDecreasingEnvelope α₀ η a) (k : ℕ) :

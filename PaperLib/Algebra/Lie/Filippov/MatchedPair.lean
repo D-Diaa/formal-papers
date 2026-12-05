@@ -113,6 +113,7 @@ def IsThreeLieMatchedPair (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (BB : B �
       -ρA (ρB y₁ y₄ x₅) x₃ y₂ + ρA (ρB y₂ y₄ x₅) x₃ y₁ - BB y₁ y₂ (ρA x₃ x₅ y₄)) ∧
     (∀ x₂ x₃ : A, ∀ y₁ y₄ y₅ : B, BB (ρA x₂ x₃ y₁) y₄ y₅ =
       ρA x₂ x₃ (BB y₁ y₄ y₅) + ρA (ρB y₄ y₅ x₂) x₃ y₁ + ρA x₂ (ρB y₄ y₅ x₃) y₁)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieMatchedPair`. -/
 theorem isThreeLieMatchedPair_def (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (BB : B →ₗ[R] B →ₗ[R] B →ₗ[R] B) (ρA : A →ₗ[R] A →ₗ[R] Module.End R B)
@@ -130,6 +131,7 @@ theorem isThreeLieMatchedPair_def (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
         -ρA (ρB y₁ y₄ x₅) x₃ y₂ + ρA (ρB y₂ y₄ x₅) x₃ y₁ - BB y₁ y₂ (ρA x₃ x₅ y₄)) ∧
       (∀ x₂ x₃ : A, ∀ y₁ y₄ y₅ : B, BB (ρA x₂ x₃ y₁) y₄ y₅ =
         ρA x₂ x₃ (BB y₁ y₄ y₅) + ρA (ρB y₄ y₅ x₂) x₃ y₁ + ρA x₂ (ρB y₄ y₅ x₃) y₁)) := by rfl
+
 /-- Trivial zero actions always form a matched pair of $3$-Lie algebras. -/
 theorem isThreeLieMatchedPair_zero (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (BB : B →ₗ[R] B →ₗ[R] B →ₗ[R] B) : IsThreeLieMatchedPair BA BB 0 0 :=
@@ -152,6 +154,7 @@ def matchedPairThreeLie (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (BB : B →
     Prod.ext (by simp; abel) (by simp; abel)
   map_smul' _ _ := _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦
     Prod.ext (by simp [smul_sub, smul_add]) (by simp [smul_sub, smul_add])
+
 /-- Definitional unfolding of `PaperLib.LinearMap.matchedPairThreeLie`. -/
 theorem matchedPairThreeLie_def (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (BB : B →ₗ[R] B →ₗ[R] B →ₗ[R] B)
     (ρA : A →ₗ[R] A →ₗ[R] Module.End R B) (ρB : B →ₗ[R] B →ₗ[R] Module.End R A) :
@@ -167,12 +170,14 @@ theorem matchedPairThreeLie_def (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (BB
           Prod.ext (by simp; abel) (by simp; abel)
         map_smul' := fun _ _ ↦ _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦
           Prod.ext (by simp [smul_sub, smul_add]) (by simp [smul_sub, smul_add]) } := by rfl
+
 @[simp, grind =] theorem matchedPairThreeLie_apply (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (BB : B →ₗ[R] B →ₗ[R] B →ₗ[R] B) (ρA : A →ₗ[R] A →ₗ[R] Module.End R B)
     (ρB : B →ₗ[R] B →ₗ[R] Module.End R A) (p₁ p₂ p₃ : A × B) :
     matchedPairThreeLie BA BB ρA ρB p₁ p₂ p₃ =
       (BA p₁.1 p₂.1 p₃.1 + ρB p₁.2 p₂.2 p₃.1 - ρB p₁.2 p₃.2 p₂.1 + ρB p₂.2 p₃.2 p₁.1,
        BB p₁.2 p₂.2 p₃.2 + ρA p₁.1 p₂.1 p₃.2 - ρA p₁.1 p₃.1 p₂.2 + ρA p₂.1 p₃.1 p₁.2) := by rfl
+
 /-- When `ρA` and `ρB` are alternating, `-ρB y₁ y₃ x₂` and `-ρA x₁ x₃ y₂` in `matchedPairThreeLie`
 rewrite as `+ρB y₃ y₁ x₂` and `+ρA x₃ x₁ y₂`. -/
 theorem matchedPairThreeLie_apply_skew (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
@@ -185,10 +190,12 @@ theorem matchedPairThreeLie_apply_skew (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R]
   rw [matchedPairThreeLie_apply, bilinear_skew_of_self_eq_zero hρB p₁.2 p₃.2,
     bilinear_skew_of_self_eq_zero hρA p₁.1 p₃.1]
   ext <;> simp
+
 /-- With zero mutual actions, `matchedPairThreeLie` reduces to `prodThreeLieBracket`. -/
 theorem matchedPairThreeLie_zero_zero (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (BB : B →ₗ[R] B →ₗ[R] B →ₗ[R] B) :
     matchedPairThreeLie BA BB 0 0 = prodThreeLieBracket BA BB := by ext p₁ p₂ p₃ <;> simp
+
 /-- When `BB = 0` and `ρB = 0`, `matchedPairThreeLie` reduces to `semidirectThreeLie BA ρA`. -/
 theorem matchedPairThreeLie_zero_right (BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (ρA : A →ₗ[R] A →ₗ[R] Module.End R B) :
@@ -214,42 +221,51 @@ variable {BA : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {BB : B →ₗ[R] B →ₗ
       (∀ x₂ x₃ : A, ∀ y₁ y₄ y₅ : B, BB (ρA x₂ x₃ y₁) y₄ y₅ =
         ρA x₂ x₃ (BB y₁ y₄ y₅) + ρA (ρB y₄ y₅ x₂) x₃ y₁ + ρA x₂ (ρB y₄ y₅ x₃) y₁) := by
   exact Iff.rfl
+
 /-- Kasymov representation property of `ρA` extracted from `IsThreeLieMatchedPair`. -/
 theorem IsThreeLieMatchedPair.rep_left (h : IsThreeLieMatchedPair BA BB ρA ρB) :
     IsThreeLieRep BA ρA := h.1
+
 /-- Kasymov representation property of `ρB` extracted from `IsThreeLieMatchedPair`. -/
 theorem IsThreeLieMatchedPair.rep_right (h : IsThreeLieMatchedPair BA BB ρA ρB) :
     IsThreeLieRep BB ρB := h.2.1
+
 /-- First matched-pair compatibility identity (`ρB y₄ y₅` acting as a derivation on `BA`). -/
 theorem IsThreeLieMatchedPair.compat₁ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₁ x₂ x₃ : A) (y₄ y₅ : B) : ρB y₄ y₅ (BA x₁ x₂ x₃) =
       BA (ρB y₄ y₅ x₁) x₂ x₃ + BA x₁ (ρB y₄ y₅ x₂) x₃ + BA x₁ x₂ (ρB y₄ y₅ x₃) :=
   h.2.2.1 x₁ x₂ x₃ y₄ y₅
+
 /-- Second matched-pair compatibility identity. -/
 theorem IsThreeLieMatchedPair.compat₂ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₁ x₂ x₄ : A) (y₃ y₅ : B) : -ρB (ρA x₁ x₂ y₃) y₅ x₄ =
       -ρB (ρA x₁ x₄ y₅) y₃ x₂ + ρB (ρA x₂ x₄ y₅) y₃ x₁ - BA x₁ x₂ (ρB y₃ y₅ x₄) :=
   h.2.2.2.1 x₁ x₂ x₄ y₃ y₅
+
 /-- Third matched-pair compatibility identity. -/
 theorem IsThreeLieMatchedPair.compat₃ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₁ x₄ x₅ : A) (y₂ y₃ : B) : BA (ρB y₂ y₃ x₁) x₄ x₅ =
       ρB y₂ y₃ (BA x₁ x₄ x₅) + ρB (ρA x₄ x₅ y₂) y₃ x₁ + ρB y₂ (ρA x₄ x₅ y₃) x₁ :=
   h.2.2.2.2.1 x₁ x₄ x₅ y₂ y₃
+
 /-- Fourth matched-pair compatibility identity (`ρA x₄ x₅` acting as a derivation on `BB`). -/
 theorem IsThreeLieMatchedPair.compat₄ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₄ x₅ : A) (y₁ y₂ y₃ : B) : ρA x₄ x₅ (BB y₁ y₂ y₃) =
       BB (ρA x₄ x₅ y₁) y₂ y₃ + BB y₁ (ρA x₄ x₅ y₂) y₃ + BB y₁ y₂ (ρA x₄ x₅ y₃) :=
   h.2.2.2.2.2.1 x₄ x₅ y₁ y₂ y₃
+
 /-- Fifth matched-pair compatibility identity. -/
 theorem IsThreeLieMatchedPair.compat₅ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₃ x₅ : A) (y₁ y₂ y₄ : B) : -ρA (ρB y₁ y₂ x₃) x₅ y₄ =
       -ρA (ρB y₁ y₄ x₅) x₃ y₂ + ρA (ρB y₂ y₄ x₅) x₃ y₁ - BB y₁ y₂ (ρA x₃ x₅ y₄) :=
   h.2.2.2.2.2.2.1 x₃ x₅ y₁ y₂ y₄
+
 /-- Sixth matched-pair compatibility identity. -/
 theorem IsThreeLieMatchedPair.compat₆ (h : IsThreeLieMatchedPair BA BB ρA ρB)
     (x₂ x₃ : A) (y₁ y₄ y₅ : B) : BB (ρA x₂ x₃ y₁) y₄ y₅ =
       ρA x₂ x₃ (BB y₁ y₄ y₅) + ρA (ρB y₄ y₅ x₂) x₃ y₁ + ρA x₂ (ρB y₄ y₅ x₃) y₁ :=
   h.2.2.2.2.2.2.2 x₂ x₃ y₁ y₄ y₅
+
 /-- Swapping `(A, BA, ρA)` and `(B, BB, ρB)` preserves `IsThreeLieMatchedPair`. -/
 theorem IsThreeLieMatchedPair.symm (h : IsThreeLieMatchedPair BA BB ρA ρB) :
     IsThreeLieMatchedPair BB BA ρB ρA :=
@@ -259,6 +275,7 @@ theorem IsThreeLieMatchedPair.symm (h : IsThreeLieMatchedPair BA BB ρA ρB) :
     fun x₄ x₅ y₁ y₂ y₃ ↦ h.compat₁ y₁ y₂ y₃ x₄ x₅,
     fun x₃ x₅ y₁ y₂ y₄ ↦ h.compat₂ y₁ y₂ y₄ x₃ x₅,
     fun x₂ x₃ y₁ y₄ y₅ ↦ h.compat₃ y₁ y₄ y₅ x₂ x₃⟩
+
 /-- Given skew-trilinear brackets `BA` and `BB`, `matchedPairThreeLie BA BB ρA ρB` is
 skew-trilinear if and only if both `ρA` and `ρB` are alternating. -/
 theorem isSkewTrilinear_matchedPairThreeLie_iff
@@ -438,37 +455,45 @@ noncomputable def evalThreeLieCoadjoint [Module.IsReflexive R A]
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.End R A :=
   (threeLieCoadjoint BDual).compr₂ (Module.evalEquiv R A).symm.conj.toLinearMap
+
 /-- Definitional unfolding of `PaperLib.LinearMap.evalThreeLieCoadjoint`. -/
 theorem evalThreeLieCoadjoint_def [Module.IsReflexive R A]
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalThreeLieCoadjoint BDual =
       (threeLieCoadjoint BDual).compr₂ (Module.evalEquiv R A).symm.conj.toLinearMap := by rfl
+
 @[simp, grind =] theorem pair_evalThreeLieCoadjoint [Module.IsReflexive R A]
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A)
     (ξ η ζ : Module.Dual R A) (x : A) :
     ζ (evalThreeLieCoadjoint BDual ξ η x) = -BDual ξ η ζ x := by
   have hev : ∀ y : A, ζ y = Module.evalEquiv R A y ζ := fun _ ↦ rfl
   rw [hev, evalThreeLieCoadjoint_def]; simp [LinearEquiv.conj_apply]
+
 variable (R) in
 private lemma eq_of_forall_dual_apply_eq [Module.IsReflexive R A] {x₁ x₂ : A}
     (h : ∀ ζ : Module.Dual R A, ζ x₁ = ζ x₂) : x₁ = x₂ :=
   (Module.evalEquiv R A).injective (_root_.LinearMap.ext h)
+
 @[simp, grind =] theorem evalThreeLieCoadjoint_zero [Module.IsReflexive R A] :
     evalThreeLieCoadjoint
       (0 : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) =
       0 := by ext ξ η x; exact eq_of_forall_dual_apply_eq R fun ζ ↦ by simp
+
 @[simp, grind =] theorem evalThreeLieCoadjoint_add [Module.IsReflexive R A]
     (B₁ B₂ : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalThreeLieCoadjoint (B₁ + B₂) = evalThreeLieCoadjoint B₁ + evalThreeLieCoadjoint B₂ := by
   ext ξ η x; exact eq_of_forall_dual_apply_eq R fun ζ ↦ by simp; abel
+
 @[simp, grind =] theorem evalThreeLieCoadjoint_neg [Module.IsReflexive R A]
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalThreeLieCoadjoint (-BDual) = -evalThreeLieCoadjoint BDual := by
   ext ξ η x; exact eq_of_forall_dual_apply_eq R fun ζ ↦ by simp
+
 @[simp, grind =] theorem evalThreeLieCoadjoint_smul [Module.IsReflexive R A] (c : R)
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) :
     evalThreeLieCoadjoint (c • BDual) = c • evalThreeLieCoadjoint BDual := by
   ext ξ η x; exact eq_of_forall_dual_apply_eq R fun ζ ↦ by simp
+
 /-- When `BDual` is a $3$-Lie bracket on `Module.Dual R A` and `A` is reflexive,
 `evalThreeLieCoadjoint BDual` is a Kasymov representation of `BDual` on `A`. -/
 theorem IsThreeLieBracket.isThreeLieRep_evalThreeLieCoadjoint [Module.IsReflexive R A]
@@ -505,6 +530,7 @@ def evalPair₃ : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dua
   map_add' _ _ := _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦ by ext x₁ x₂ x₃; simp
   map_smul' _ _ := _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦ by
     ext x₁ x₂ x₃; simp; ring
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.evalPair₃`. -/
 theorem evalPair₃_def : evalPair₃ (R := R) (A := A) =
     { toFun := fun ξ₁ ↦ _root_.LinearMap.mk₂ R (fun ξ₂ ξ₃ ↦ _root_.TensorProduct.lift
@@ -516,8 +542,10 @@ theorem evalPair₃_def : evalPair₃ (R := R) (A := A) =
         ext x₁ x₂ x₃; simp
       map_smul' := fun _ _ ↦ _root_.LinearMap.ext fun _ ↦ _root_.LinearMap.ext fun _ ↦ by
         ext x₁ x₂ x₃; simp; ring } := by rfl
+
 @[simp, grind =] theorem evalPair₃_tmul (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x₁ x₂ x₃ : A) :
     evalPair₃ ξ₁ ξ₂ ξ₃ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = ξ₁ x₁ * ξ₂ x₂ * ξ₃ x₃ := by rfl
+
 /-- Over a free `R`-module `A`, `evalPair₃ ξ₁ ξ₂ ξ₃` separates points of `A ⊗[R] A ⊗[R] A`. -/
 theorem ext_of_evalPair₃ [Module.Free R A] {t₁ t₂ : A ⊗[R] A ⊗[R] A}
     (h : ∀ ξ₁ ξ₂ ξ₃ : Module.Dual R A, evalPair₃ ξ₁ ξ₂ ξ₃ t₁ = evalPair₃ ξ₁ ξ₂ ξ₃ t₂) :
@@ -538,99 +566,129 @@ theorem ext_of_evalPair₃ [Module.Free R A] {t₁ t₂ : A ⊗[R] A ⊗[R] A}
 def mapTensor₃₁ : (A →ₗ[R] A) →ₗ[R] (A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   { toFun := fun f ↦ (f.rTensor A).rTensor A, map_add' := fun _ _ ↦ by ext; simp,
     map_smul' := fun _ _ ↦ by ext; simp [_root_.TensorProduct.smul_tmul'] }
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.mapTensor₃₁`. -/
 theorem mapTensor₃₁_def : mapTensor₃₁ (R := R) (A := A) =
     { toFun := fun f ↦ (f.rTensor A).rTensor A, map_add' := fun _ _ ↦ by ext; simp,
       map_smul' := fun _ _ ↦ by ext; simp [_root_.TensorProduct.smul_tmul'] } := by rfl
+
 @[simp, grind =] theorem mapTensor₃₁_tmul (f : A →ₗ[R] A) (x₁ x₂ x₃ : A) :
     mapTensor₃₁ f (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = f x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ := by rfl
+
 @[simp] theorem mapTensor₃₁_id :
     mapTensor₃₁ (_root_.LinearMap.id : A →ₗ[R] A) = _root_.LinearMap.id := by ext x₁ x₂ x₃; rfl
+
 /-- Second-slot endomorphism `1 ⊗ f ⊗ 1` on `A ⊗[R] A ⊗[R] A`. -/
 def mapTensor₃₂ : (A →ₗ[R] A) →ₗ[R] (A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   { toFun := fun f ↦ (f.lTensor A).rTensor A, map_add' := fun _ _ ↦ by ext; simp,
     map_smul' := fun _ _ ↦ by ext; simp [_root_.TensorProduct.smul_tmul'] }
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.mapTensor₃₂`. -/
 theorem mapTensor₃₂_def : mapTensor₃₂ (R := R) (A := A) =
     { toFun := fun f ↦ (f.lTensor A).rTensor A, map_add' := fun _ _ ↦ by ext; simp,
       map_smul' := fun _ _ ↦ by ext; simp [_root_.TensorProduct.smul_tmul'] } := by rfl
+
 @[simp, grind =] theorem mapTensor₃₂_tmul (f : A →ₗ[R] A) (x₁ x₂ x₃ : A) :
     mapTensor₃₂ f (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = x₁ ⊗ₜ[R] f x₂ ⊗ₜ[R] x₃ := by rfl
+
 @[simp] theorem mapTensor₃₂_id :
     mapTensor₃₂ (_root_.LinearMap.id : A →ₗ[R] A) = _root_.LinearMap.id := by ext x₁ x₂ x₃; rfl
+
 /-- Third-slot endomorphism `1 ⊗ 1 ⊗ f` on `A ⊗[R] A ⊗[R] A`. -/
 def mapTensor₃₃ : (A →ₗ[R] A) →ₗ[R] (A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   { toFun := fun f ↦ f.lTensor (A ⊗[R] A), map_add' := fun _ _ ↦ by ext; simp,
     map_smul' := fun _ _ ↦ by ext; simp }
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.mapTensor₃₃`. -/
 theorem mapTensor₃₃_def : mapTensor₃₃ (R := R) (A := A) =
     { toFun := fun f ↦ f.lTensor (A ⊗[R] A), map_add' := fun _ _ ↦ by ext; simp,
       map_smul' := fun _ _ ↦ by ext; simp } := by rfl
+
 @[simp, grind =] theorem mapTensor₃₃_tmul (f : A →ₗ[R] A) (x₁ x₂ x₃ : A) :
     mapTensor₃₃ f (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] f x₃ := by rfl
+
 @[simp] theorem mapTensor₃₃_id :
     mapTensor₃₃ (_root_.LinearMap.id : A →ₗ[R] A) = _root_.LinearMap.id := by ext x₁ x₂ x₃; rfl
+
 /-- Pairing `ξ₁, ξ₂, ξ₃` against `mapTensor₃₁ f t` pulls `ξ₁` back along `f`. -/
 @[grind =] theorem evalPair₃_mapTensor₃₁ (f : A →ₗ[R] A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) : evalPair₃ ξ₁ ξ₂ ξ₃ (mapTensor₃₁ f t) = evalPair₃ (ξ₁ ∘ₗ f) ξ₂ ξ₃ t :=
   induction_tmul₃ t (fun _ _ _ ↦ rfl) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 /-- Pairing `ξ₁, ξ₂, ξ₃` against `mapTensor₃₂ f t` pulls `ξ₂` back along `f`. -/
 @[grind =] theorem evalPair₃_mapTensor₃₂ (f : A →ₗ[R] A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) : evalPair₃ ξ₁ ξ₂ ξ₃ (mapTensor₃₂ f t) = evalPair₃ ξ₁ (ξ₂ ∘ₗ f) ξ₃ t :=
   induction_tmul₃ t (fun _ _ _ ↦ rfl) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 /-- Pairing `ξ₁, ξ₂, ξ₃` against `mapTensor₃₃ f t` pulls `ξ₃` back along `f`. -/
 @[grind =] theorem evalPair₃_mapTensor₃₃ (f : A →ₗ[R] A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) : evalPair₃ ξ₁ ξ₂ ξ₃ (mapTensor₃₃ f t) = evalPair₃ ξ₁ ξ₂ (ξ₃ ∘ₗ f) t :=
   induction_tmul₃ t (fun _ _ _ ↦ rfl) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 /-- Tensor switching map `τ₁₂` on `A ⊗[R] A ⊗[R] A` transposing slots `1` and `2`. -/
 def tau₃₁₂ : A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A :=
   (_root_.TensorProduct.comm R A A).toLinearMap.rTensor A
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₃₁₂`. -/
 theorem tau₃₁₂_def : tau₃₁₂ (R := R) (A := A) =
     (_root_.TensorProduct.comm R A A).toLinearMap.rTensor A := by rfl
+
 @[simp, grind =] theorem tau₃₁₂_tmul (x₁ x₂ x₃ : A) :
     tau₃₁₂ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = x₂ ⊗ₜ[R] x₁ ⊗ₜ[R] x₃ := by rfl
+
 @[simp] theorem tau₃₁₂_comp_tau₃₁₂ :
     (tau₃₁₂ (R := R) (A := A)) ∘ₗ tau₃₁₂ = _root_.LinearMap.id := by ext x₁ x₂ x₃; rfl
+
 @[simp, grind =] theorem tau₃₁₂_tau₃₁₂ (t : A ⊗[R] A ⊗[R] A) : tau₃₁₂ (tau₃₁₂ t) = t :=
   DFunLike.congr_fun tau₃₁₂_comp_tau₃₁₂ t
+
 /-- Tensor switching map `τ₂₃` on `A ⊗[R] A ⊗[R] A` transposing slots `2` and `3`. -/
 def tau₃₂₃ : A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A :=
   (_root_.TensorProduct.assoc R A A A).symm.toLinearMap ∘ₗ
     (_root_.TensorProduct.comm R A A).toLinearMap.lTensor A ∘ₗ
     (_root_.TensorProduct.assoc R A A A).toLinearMap
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₃₂₃`. -/
 theorem tau₃₂₃_def : tau₃₂₃ (R := R) (A := A) =
     (_root_.TensorProduct.assoc R A A A).symm.toLinearMap ∘ₗ
     (_root_.TensorProduct.comm R A A).toLinearMap.lTensor A ∘ₗ
     (_root_.TensorProduct.assoc R A A A).toLinearMap := by rfl
+
 @[simp, grind =] theorem tau₃₂₃_tmul (x₁ x₂ x₃ : A) :
     tau₃₂₃ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃) = x₁ ⊗ₜ[R] x₃ ⊗ₜ[R] x₂ := by rfl
+
 @[simp] theorem tau₃₂₃_comp_tau₃₂₃ :
     (tau₃₂₃ (R := R) (A := A)) ∘ₗ tau₃₂₃ = _root_.LinearMap.id := by ext x₁ x₂ x₃; rfl
+
 @[simp, grind =] theorem tau₃₂₃_tau₃₂₃ (t : A ⊗[R] A ⊗[R] A) : tau₃₂₃ (tau₃₂₃ t) = t :=
   DFunLike.congr_fun tau₃₂₃_comp_tau₃₂₃ t
+
 /-- Pairing `ξ₁, ξ₂, ξ₃` against `tau₃₁₂ t` swaps `ξ₁` and `ξ₂`. -/
 @[grind =] theorem evalPair₃_tau₃₁₂ (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (t : A ⊗[R] A ⊗[R] A) :
     evalPair₃ ξ₁ ξ₂ ξ₃ (tau₃₁₂ t) = evalPair₃ ξ₂ ξ₁ ξ₃ t :=
   induction_tmul₃ t (fun _ _ _ ↦ by simp [mul_comm]) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 /-- Pairing `ξ₁, ξ₂, ξ₃` against `tau₃₂₃ t` swaps `ξ₂` and `ξ₃`. -/
 @[grind =] theorem evalPair₃_tau₃₂₃ (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (t : A ⊗[R] A ⊗[R] A) :
     evalPair₃ ξ₁ ξ₂ ξ₃ (tau₃₂₃ t) = evalPair₃ ξ₁ ξ₃ ξ₂ t :=
   induction_tmul₃ t (fun _ _ _ ↦ by simp [mul_right_comm])
     fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 /-- Five-fold multilinear evaluation pairing `(A*)^5 → (A^{\otimes 5} →ₗ[R] R)`. -/
 def evalPair₅ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A) : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A →ₗ[R] R :=
   _root_.TensorProduct.lift ((_root_.LinearMap.mul R R).compl₁₂
     (_root_.TensorProduct.lift ((_root_.LinearMap.mul R R).compl₁₂ (evalPair₃ ξ₁ ξ₂ ξ₃) ξ₄)) ξ₅)
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.evalPair₅`. -/
 theorem evalPair₅_def (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A) :
     evalPair₅ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ = _root_.TensorProduct.lift ((_root_.LinearMap.mul R R).compl₁₂
       (_root_.TensorProduct.lift ((_root_.LinearMap.mul R R).compl₁₂ (evalPair₃ ξ₁ ξ₂ ξ₃) ξ₄))
       ξ₅) := by rfl
+
 @[simp, grind =] theorem evalPair₅_tmul (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A) (x₁ x₂ x₃ x₄ x₅ : A) :
     evalPair₅ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅) =
       ξ₁ x₁ * ξ₂ x₂ * ξ₃ x₃ * ξ₄ x₄ * ξ₅ x₅ := by rfl
+
 /-- Over a free `R`-module `A`, `evalPair₅` separates points of `A^{\otimes 5}`. -/
 theorem ext_of_evalPair₅ [Module.Free R A] {w₁ w₂ : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A}
     (h : ∀ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A,
@@ -655,66 +713,84 @@ theorem ext_of_evalPair₅ [Module.Free R A] {w₁ w₂ : A ⊗[R] A ⊗[R] A �
   refine b₅.ext_elem fun ⟨⟨⟨⟨i₁, i₂⟩, i₃⟩, i₄⟩, i₅⟩ ↦ ?_
   change b₅.coord ((((i₁, i₂), i₃), i₄), i₅) w₁ = b₅.coord ((((i₁, i₂), i₃), i₄), i₅) w₂
   rw [hcoord i₁ i₂ i₃ i₄ i₅, h]
+
 /-- Canonical reassociation `A ⊗ (A ⊗ A ⊗ A) ⊗ A →ₗ[R] A^{\otimes 5}`. -/
 def reassoc₅₂ : A ⊗[R] (A ⊗[R] A ⊗[R] A) ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   (((_root_.TensorProduct.assoc R A A A).symm.toLinearMap.rTensor A) ∘ₗ
     (_root_.TensorProduct.assoc R A (A ⊗[R] A) A).symm.toLinearMap).rTensor A
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.reassoc₅₂`. -/
 theorem reassoc₅₂_def : reassoc₅₂ (R := R) (A := A) =
     (((_root_.TensorProduct.assoc R A A A).symm.toLinearMap.rTensor A) ∘ₗ
       (_root_.TensorProduct.assoc R A (A ⊗[R] A) A).symm.toLinearMap).rTensor A := by rfl
+
 @[simp, grind =] theorem reassoc₅₂_tmul (u₁ a b c u₃ : A) :
     reassoc₅₂ (u₁ ⊗ₜ[R] (a ⊗ₜ[R] b ⊗ₜ[R] c) ⊗ₜ[R] u₃) =
       u₁ ⊗ₜ[R] a ⊗ₜ[R] b ⊗ₜ[R] c ⊗ₜ[R] u₃ := by rfl
+
 /-- Canonical reassociation `(A ⊗ A) ⊗ (A ⊗ A ⊗ A) →ₗ[R] A^{\otimes 5}`. -/
 def reassoc₅₃ : (A ⊗[R] A) ⊗[R] (A ⊗[R] A ⊗[R] A) →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   (_root_.TensorProduct.assoc R (A ⊗[R] A ⊗[R] A) A A).symm.toLinearMap ∘ₗ
     (_root_.TensorProduct.assoc R (A ⊗[R] A) A (A ⊗[R] A)).symm.toLinearMap ∘ₗ
     (_root_.TensorProduct.assoc R A A A).toLinearMap.lTensor (A ⊗[R] A)
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.reassoc₅₃`. -/
 theorem reassoc₅₃_def : reassoc₅₃ (R := R) (A := A) =
     (_root_.TensorProduct.assoc R (A ⊗[R] A ⊗[R] A) A A).symm.toLinearMap ∘ₗ
       (_root_.TensorProduct.assoc R (A ⊗[R] A) A (A ⊗[R] A)).symm.toLinearMap ∘ₗ
       (_root_.TensorProduct.assoc R A A A).toLinearMap.lTensor (A ⊗[R] A) := by rfl
+
 @[simp, grind =] theorem reassoc₅₃_tmul (u₁ u₂ a b c : A) :
     reassoc₅₃ ((u₁ ⊗ₜ[R] u₂) ⊗ₜ[R] (a ⊗ₜ[R] b ⊗ₜ[R] c)) =
       u₁ ⊗ₜ[R] u₂ ⊗ₜ[R] a ⊗ₜ[R] b ⊗ₜ[R] c := by rfl
+
 /-- Switching map `τ₁₂` on `A^{\otimes 5}` transposing tensor factors `1` and `2`. -/
 def tau₅₁₂ : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   ((tau₃₁₂ (R := R) (A := A)).rTensor A).rTensor A
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₅₁₂`. -/
 theorem tau₅₁₂_def : tau₅₁₂ (R := R) (A := A) =
     ((tau₃₁₂ (R := R) (A := A)).rTensor A).rTensor A := by rfl
+
 @[simp, grind =] theorem tau₅₁₂_tmul (x₁ x₂ x₃ x₄ x₅ : A) :
     tau₅₁₂ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅) =
       x₂ ⊗ₜ[R] x₁ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅ := by rfl
+
 /-- Switching map `τ₂₃` on `A^{\otimes 5}` transposing tensor factors `2` and `3`. -/
 def tau₅₂₃ : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   ((tau₃₂₃ (R := R) (A := A)).rTensor A).rTensor A
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₅₂₃`. -/
 theorem tau₅₂₃_def : tau₅₂₃ (R := R) (A := A) =
     ((tau₃₂₃ (R := R) (A := A)).rTensor A).rTensor A := by rfl
+
 @[simp, grind =] theorem tau₅₂₃_tmul (x₁ x₂ x₃ x₄ x₅ : A) :
     tau₅₂₃ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅) =
       x₁ ⊗ₜ[R] x₃ ⊗ₜ[R] x₂ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅ := by rfl
+
 /-- Switching map `τ₁₃` on `A^{\otimes 5}` transposing tensor factors `1` and `3`. -/
 def tau₅₁₃ : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   tau₅₁₂ ∘ₗ tau₅₂₃ ∘ₗ tau₅₁₂
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₅₁₃`. -/
 theorem tau₅₁₃_def : tau₅₁₃ (R := R) (A := A) = tau₅₁₂ ∘ₗ tau₅₂₃ ∘ₗ tau₅₁₂ := by rfl
+
 @[simp, grind =] theorem tau₅₁₃_tmul (x₁ x₂ x₃ x₄ x₅ : A) :
     tau₅₁₃ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅) =
       x₃ ⊗ₜ[R] x₂ ⊗ₜ[R] x₁ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅ := by rfl
+
 /-- Switching map `τ₂₄` on `A^{\otimes 5}` transposing tensor factors `2` and `4`. -/
 def tau₅₂₄ : A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   tau₅₂₃ ∘ₗ ((_root_.TensorProduct.assoc R (A ⊗[R] A) A A).symm.toLinearMap ∘ₗ
     (_root_.TensorProduct.comm R A A).toLinearMap.lTensor (A ⊗[R] A) ∘ₗ
     (_root_.TensorProduct.assoc R (A ⊗[R] A) A A).toLinearMap).rTensor A ∘ₗ tau₅₂₃
+
 /-- Definitional unfolding of `PaperLib.TensorProduct.tau₅₂₄`. -/
 theorem tau₅₂₄_def : tau₅₂₄ (R := R) (A := A) =
     tau₅₂₃ ∘ₗ ((_root_.TensorProduct.assoc R (A ⊗[R] A) A A).symm.toLinearMap ∘ₗ
       (_root_.TensorProduct.comm R A A).toLinearMap.lTensor (A ⊗[R] A) ∘ₗ
       (_root_.TensorProduct.assoc R (A ⊗[R] A) A A).toLinearMap).rTensor A ∘ₗ tau₅₂₃ := by rfl
+
 @[simp, grind =] theorem tau₅₂₄_tmul (x₁ x₂ x₃ x₄ x₅ : A) :
     tau₅₂₄ (x₁ ⊗ₜ[R] x₂ ⊗ₜ[R] x₃ ⊗ₜ[R] x₄ ⊗ₜ[R] x₅) =
       x₁ ⊗ₜ[R] x₄ ⊗ₜ[R] x₃ ⊗ₜ[R] x₂ ⊗ₜ[R] x₅ := by rfl
@@ -741,45 +817,59 @@ private lemma induction_tmul₃' {P : A ⊗[R] A ⊗[R] A → Prop} (t : A ⊗[R
 def IsThreeLieCoskew (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) : Prop :=
   (∀ x : A, PaperLib.TensorProduct.tau₃₁₂ (δ x) = -δ x) ∧
     (∀ x : A, PaperLib.TensorProduct.tau₃₂₃ (δ x) = -δ x)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieCoskew`. -/
 theorem isThreeLieCoskew_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     IsThreeLieCoskew δ = ((∀ x : A, PaperLib.TensorProduct.tau₃₁₂ (δ x) = -δ x) ∧
       (∀ x : A, PaperLib.TensorProduct.tau₃₂₃ (δ x) = -δ x)) := by rfl
+
 /-- The zero cobracket `0 : A →ₗ[R] A ⊗[R] A ⊗[R] A` is $3$-Lie coskew. -/
 theorem isThreeLieCoskew_zero : IsThreeLieCoskew (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   ⟨fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 /-- First-slot cobracket extension `δ ⊗ 1 ⊗ 1 : A^{\otimes 3} →ₗ[R] A^{\otimes 5}`. -/
 def cobracketTensor₃₁ (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A := (δ.rTensor A).rTensor A
+
 /-- Definitional unfolding of `PaperLib.LinearMap.cobracketTensor₃₁`. -/
 theorem cobracketTensor₃₁_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     cobracketTensor₃₁ δ = (δ.rTensor A).rTensor A := by rfl
+
 @[simp, grind =] theorem cobracketTensor₃₁_tmul (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (u₁ u₂ u₃ : A) :
     cobracketTensor₃₁ δ (u₁ ⊗ₜ[R] u₂ ⊗ₜ[R] u₃) = δ u₁ ⊗ₜ[R] u₂ ⊗ₜ[R] u₃ := by rfl
+
 @[simp] theorem cobracketTensor₃₁_zero :
     cobracketTensor₃₁ (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) = 0 := by ext u₁ u₂ u₃; simp
+
 /-- Second-slot cobracket extension `1 ⊗ δ ⊗ 1 : A^{\otimes 3} →ₗ[R] A^{\otimes 5}`. -/
 def cobracketTensor₃₂ (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   PaperLib.TensorProduct.reassoc₅₂ ∘ₗ (δ.lTensor A).rTensor A
+
 /-- Definitional unfolding of `PaperLib.LinearMap.cobracketTensor₃₂`. -/
 theorem cobracketTensor₃₂_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     cobracketTensor₃₂ δ = PaperLib.TensorProduct.reassoc₅₂ ∘ₗ (δ.lTensor A).rTensor A := by rfl
+
 @[simp, grind =] theorem cobracketTensor₃₂_tmul (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (u₁ u₂ u₃ : A) :
     cobracketTensor₃₂ δ (u₁ ⊗ₜ[R] u₂ ⊗ₜ[R] u₃) =
       PaperLib.TensorProduct.reassoc₅₂ (u₁ ⊗ₜ[R] δ u₂ ⊗ₜ[R] u₃) := by rfl
+
 @[simp] theorem cobracketTensor₃₂_zero :
     cobracketTensor₃₂ (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) = 0 := by ext u₁ u₂ u₃; simp
+
 /-- Third-slot cobracket extension `1 ⊗ 1 ⊗ δ : A^{\otimes 3} →ₗ[R] A^{\otimes 5}`. -/
 def cobracketTensor₃₃ (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     A ⊗[R] A ⊗[R] A →ₗ[R] A ⊗[R] A ⊗[R] A ⊗[R] A ⊗[R] A :=
   PaperLib.TensorProduct.reassoc₅₃ ∘ₗ δ.lTensor (A ⊗[R] A)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.cobracketTensor₃₃`. -/
 theorem cobracketTensor₃₃_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     cobracketTensor₃₃ δ = PaperLib.TensorProduct.reassoc₅₃ ∘ₗ δ.lTensor (A ⊗[R] A) := by rfl
+
 @[simp, grind =] theorem cobracketTensor₃₃_tmul (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (u₁ u₂ u₃ : A) :
     cobracketTensor₃₃ δ (u₁ ⊗ₜ[R] u₂ ⊗ₜ[R] u₃) =
       PaperLib.TensorProduct.reassoc₅₃ ((u₁ ⊗ₜ[R] u₂) ⊗ₜ[R] δ u₃) := by rfl
+
 @[simp] theorem cobracketTensor₃₃_zero :
     cobracketTensor₃₃ (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) = 0 := by ext u₁ u₂ u₃; simp
 
@@ -791,22 +881,27 @@ def IsCoFilippovJacobi (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) : Prop :=
     PaperLib.TensorProduct.tau₅₂₃ (PaperLib.TensorProduct.tau₅₁₂ (cobracketTensor₃₂ δ (δ x))) +
     PaperLib.TensorProduct.tau₅₁₃ (PaperLib.TensorProduct.tau₅₂₄ (cobracketTensor₃₃ δ (δ x))) =
     cobracketTensor₃₃ δ (δ x)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsCoFilippovJacobi`. -/
 theorem isCoFilippovJacobi_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     IsCoFilippovJacobi δ = (∀ x : A, cobracketTensor₃₁ δ (δ x) +
       PaperLib.TensorProduct.tau₅₂₃ (PaperLib.TensorProduct.tau₅₁₂ (cobracketTensor₃₂ δ (δ x))) +
       PaperLib.TensorProduct.tau₅₁₃ (PaperLib.TensorProduct.tau₅₂₄ (cobracketTensor₃₃ δ (δ x))) =
       cobracketTensor₃₃ δ (δ x)) := by rfl
+
 /-- The zero cobracket satisfies `IsCoFilippovJacobi`. -/
 theorem isCoFilippovJacobi_zero : IsCoFilippovJacobi (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   fun _ ↦ by simp
+
 /-- A linear map `δ : A →ₗ[R] A ⊗[R] A ⊗[R] A` defines a *$3$-Lie coalgebra* on `A` if it is both
 $3$-Lie coskew and satisfies the co-Filippov–Jacobi identity. -/
 def IsThreeLieCoalgebra (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) : Prop :=
   IsThreeLieCoskew δ ∧ IsCoFilippovJacobi δ
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsThreeLieCoalgebra`. -/
 theorem isThreeLieCoalgebra_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     IsThreeLieCoalgebra δ = (IsThreeLieCoskew δ ∧ IsCoFilippovJacobi δ) := by rfl
+
 /-- The zero cobracket `0 : A →ₗ[R] A ⊗[R] A ⊗[R] A` defines a $3$-Lie coalgebra. -/
 theorem isThreeLieCoalgebra_zero : IsThreeLieCoalgebra (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) :=
   ⟨isThreeLieCoskew_zero, isCoFilippovJacobi_zero⟩
@@ -817,20 +912,26 @@ def dualThreeLieBracket (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
   { toFun := fun ξ₁ ↦
       (PaperLib.TensorProduct.evalPair₃ (R := R) (A := A) ξ₁).compr₂ (Module.Dual.transpose δ)
     map_add' := fun _ _ ↦ by ext; simp, map_smul' := fun _ _ ↦ by ext; simp }
+
 /-- Definitional unfolding of `PaperLib.LinearMap.dualThreeLieBracket`. -/
 theorem dualThreeLieBracket_def (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) : dualThreeLieBracket δ =
     { toFun := fun ξ₁ ↦
         (PaperLib.TensorProduct.evalPair₃ (R := R) (A := A) ξ₁).compr₂ (Module.Dual.transpose δ)
       map_add' := fun _ _ ↦ by ext; simp, map_smul' := fun _ _ ↦ by ext; simp } := by rfl
+
 @[simp, grind =] theorem dualThreeLieBracket_apply (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     dualThreeLieBracket δ ξ₁ ξ₂ ξ₃ x = PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) := by rfl
+
 @[simp, grind =] theorem dualThreeLieBracket_zero :
     dualThreeLieBracket (0 : A →ₗ[R] A ⊗[R] A ⊗[R] A) = 0 := by ext; simp
+
 @[simp, grind =] theorem dualThreeLieBracket_add (δ₁ δ₂ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     dualThreeLieBracket (δ₁ + δ₂) = dualThreeLieBracket δ₁ + dualThreeLieBracket δ₂ := by ext; simp
+
 @[simp, grind =] theorem dualThreeLieBracket_neg (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     dualThreeLieBracket (-δ) = -dualThreeLieBracket δ := by ext; simp
+
 @[simp, grind =] theorem dualThreeLieBracket_smul (c : R) (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     dualThreeLieBracket (c • δ) = c • dualThreeLieBracket δ := by ext; simp
 
@@ -841,67 +942,82 @@ variable {δ : A →ₗ[R] A ⊗[R] A ⊗[R] A}
 @[grind =] theorem isThreeLieCoskew_iff :
     IsThreeLieCoskew δ ↔ (∀ x : A, PaperLib.TensorProduct.tau₃₁₂ (δ x) = -δ x) ∧
       (∀ x : A, PaperLib.TensorProduct.tau₃₂₃ (δ x) = -δ x) := by exact Iff.rfl
+
 /-- Swap-negation `τ₁₂ (δ x) = -δ x` of a $3$-Lie coskew map. -/
 theorem IsThreeLieCoskew.tau₃₁₂_eq (h : IsThreeLieCoskew δ) (x : A) :
     PaperLib.TensorProduct.tau₃₁₂ (δ x) = -δ x := h.1 x
+
 /-- Swap-negation `τ₂₃ (δ x) = -δ x` of a $3$-Lie coskew map. -/
 theorem IsThreeLieCoskew.tau₃₂₃_eq (h : IsThreeLieCoskew δ) (x : A) :
     PaperLib.TensorProduct.tau₃₂₃ (δ x) = -δ x := h.2 x
+
 /-- Cyclic invariance `τ₁₂ (τ₂₃ (δ x)) = δ x` of a $3$-Lie coskew map. -/
 theorem IsThreeLieCoskew.tau₃₁₂_tau₃₂₃ (h : IsThreeLieCoskew δ) (x : A) :
     PaperLib.TensorProduct.tau₃₁₂ (PaperLib.TensorProduct.tau₃₂₃ (δ x)) = δ x := by
   rw [h.tau₃₂₃_eq x, map_neg, h.tau₃₁₂_eq x, neg_neg]
+
 /-- Inverse cyclic invariance `τ₂₃ (τ₁₂ (δ x)) = δ x` of a $3$-Lie coskew map. -/
 theorem IsThreeLieCoskew.tau₃₂₃_tau₃₁₂ (h : IsThreeLieCoskew δ) (x : A) :
     PaperLib.TensorProduct.tau₃₂₃ (PaperLib.TensorProduct.tau₃₁₂ (δ x)) = δ x := by
   rw [h.tau₃₁₂_eq x, map_neg, h.tau₃₂₃_eq x, neg_neg]
+
 /-- Pairing `evalPair₃` against a $3$-Lie coskew cobracket negates under swapping slots `1 ↔ 2`. -/
 theorem IsThreeLieCoskew.evalPair₃_swap₁₂ (h : IsThreeLieCoskew δ)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) =
       -PaperLib.TensorProduct.evalPair₃ ξ₂ ξ₁ ξ₃ (δ x) := by
   rw [← PaperLib.TensorProduct.evalPair₃_tau₃₁₂, h.tau₃₁₂_eq x, map_neg]
+
 /-- Pairing `evalPair₃` against a $3$-Lie coskew cobracket negates under swapping slots `2 ↔ 3`. -/
 theorem IsThreeLieCoskew.evalPair₃_swap₂₃ (h : IsThreeLieCoskew δ)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) =
       -PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₃ ξ₂ (δ x) := by
   rw [← PaperLib.TensorProduct.evalPair₃_tau₃₂₃, h.tau₃₂₃_eq x, map_neg]
+
 /-- Cyclic invariance `evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) = evalPair₃ ξ₂ ξ₃ ξ₁ (δ x)` for coskew `δ`. -/
 theorem IsThreeLieCoskew.evalPair₃_cyclic (h : IsThreeLieCoskew δ)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) =
       PaperLib.TensorProduct.evalPair₃ ξ₂ ξ₃ ξ₁ (δ x) := by
   rw [h.evalPair₃_swap₁₂ ξ₁ ξ₂ ξ₃ x, h.evalPair₃_swap₂₃ ξ₂ ξ₁ ξ₃ x, neg_neg]
+
 /-- Inverse cyclic invariance of `evalPair₃` for a $3$-Lie coskew cobracket `δ`. -/
 theorem IsThreeLieCoskew.evalPair₃_cyclic' (h : IsThreeLieCoskew δ)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) =
       PaperLib.TensorProduct.evalPair₃ ξ₃ ξ₁ ξ₂ (δ x) := by
   rw [h.evalPair₃_cyclic ξ₁ ξ₂ ξ₃ x, h.evalPair₃_cyclic ξ₂ ξ₃ ξ₁ x]
+
 /-- Pairing `evalPair₃` against a $3$-Lie coskew cobracket negates under swapping slots `1 ↔ 3`. -/
 theorem IsThreeLieCoskew.evalPair₃_swap₁₃ (h : IsThreeLieCoskew δ)
     (ξ₁ ξ₂ ξ₃ : Module.Dual R A) (x : A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x) =
       -PaperLib.TensorProduct.evalPair₃ ξ₃ ξ₂ ξ₁ (δ x) := by
   rw [h.evalPair₃_cyclic ξ₁ ξ₂ ξ₃ x, h.evalPair₃_swap₁₂ ξ₂ ξ₃ ξ₁ x]
+
 /-- $3$-Lie coskew maps are closed under scalar multiplication. -/
 theorem IsThreeLieCoskew.smul (h : IsThreeLieCoskew δ) (r : R) : IsThreeLieCoskew (r • δ) :=
   ⟨fun x ↦ by simp [h.tau₃₁₂_eq x], fun x ↦ by simp [h.tau₃₂₃_eq x]⟩
+
 /-- $3$-Lie coskew maps are closed under negation. -/
 theorem IsThreeLieCoskew.neg (h : IsThreeLieCoskew δ) : IsThreeLieCoskew (-δ) := by
   simpa using h.smul (-1 : R)
+
 /-- Pointwise characterization of `PaperLib.LinearMap.IsCoFilippovJacobi`. -/
 @[grind =] theorem isCoFilippovJacobi_iff :
     IsCoFilippovJacobi δ ↔ ∀ x : A, cobracketTensor₃₁ δ (δ x) +
       PaperLib.TensorProduct.tau₅₂₃ (PaperLib.TensorProduct.tau₅₁₂ (cobracketTensor₃₂ δ (δ x))) +
       PaperLib.TensorProduct.tau₅₁₃ (PaperLib.TensorProduct.tau₅₂₄ (cobracketTensor₃₃ δ (δ x))) =
       cobracketTensor₃₃ δ (δ x) := by exact Iff.rfl
+
 /-- Pointwise characterization of `PaperLib.LinearMap.IsThreeLieCoalgebra`. -/
 @[grind =] theorem isThreeLieCoalgebra_iff :
     IsThreeLieCoalgebra δ ↔ IsThreeLieCoskew δ ∧ IsCoFilippovJacobi δ := by exact Iff.rfl
+
 /-- Underlying $3$-Lie coskewness of a $3$-Lie coalgebra cobracket. -/
 theorem IsThreeLieCoalgebra.isThreeLieCoskew (h : IsThreeLieCoalgebra δ) : IsThreeLieCoskew δ := h.1
+
 /-- Underlying co-Filippov–Jacobi identity of a $3$-Lie coalgebra cobracket. -/
 theorem IsThreeLieCoalgebra.isCoFilippovJacobi (h : IsThreeLieCoalgebra δ) :
     IsCoFilippovJacobi δ := h.2
@@ -915,6 +1031,7 @@ private lemma evalPair₅_cobracketTensor₃₁ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ :
     dualThreeLieBracket_apply]
   exact induction_tmul₃' (δ u₁) (fun _ _ _ ↦ rfl) fun _ _ hx hy ↦ by
     simp only [_root_.TensorProduct.add_tmul, map_add, add_mul, hx, hy]
+
 private lemma evalPair₅_tau_cobracketTensor₃₂ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) : PaperLib.TensorProduct.evalPair₅ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅
       (PaperLib.TensorProduct.tau₅₂₃ (PaperLib.TensorProduct.tau₅₁₂ (cobracketTensor₃₂ δ t))) =
@@ -929,6 +1046,7 @@ private lemma evalPair₅_tau_cobracketTensor₃₂ (ξ₁ ξ₂ ξ₃ ξ₄ ξ�
     fun _ _ hx hy ↦ by
       simp only [_root_.TensorProduct.tmul_add, _root_.TensorProduct.add_tmul, map_add, mul_add,
         add_mul, hx, hy]
+
 private lemma evalPair₅_tau_cobracketTensor₃₃ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) : PaperLib.TensorProduct.evalPair₅ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅
       (PaperLib.TensorProduct.tau₅₁₃ (PaperLib.TensorProduct.tau₅₂₄ (cobracketTensor₃₃ δ t))) =
@@ -942,6 +1060,7 @@ private lemma evalPair₅_tau_cobracketTensor₃₃ (ξ₁ ξ₂ ξ₃ ξ₄ ξ�
         PaperLib.TensorProduct.evalPair₃_tmul]; ring)
     fun _ _ hx hy ↦ by
       simp only [_root_.TensorProduct.tmul_add, map_add, mul_add, hx, hy]
+
 private lemma evalPair₅_cobracketTensor₃₃ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A)
     (t : A ⊗[R] A ⊗[R] A) :
     PaperLib.TensorProduct.evalPair₅ ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ (cobracketTensor₃₃ δ t) =
@@ -953,6 +1072,7 @@ private lemma evalPair₅_cobracketTensor₃₃ (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ :
       simp only [PaperLib.TensorProduct.reassoc₅₃_tmul, PaperLib.TensorProduct.evalPair₅_tmul,
         PaperLib.TensorProduct.evalPair₃_tmul]; ring)
     fun _ _ hx hy ↦ by simp only [_root_.TensorProduct.tmul_add, map_add, mul_add, hx, hy]
+
 private lemma dualThreeLieBracket_filippov_jacobi_of_isCoFilippovJacobi
     (hJ : IsCoFilippovJacobi δ) (ξ₁ ξ₂ ξ₃ ξ₄ ξ₅ : Module.Dual R A) :
     dualThreeLieBracket δ ξ₁ ξ₂ (dualThreeLieBracket δ ξ₃ ξ₄ ξ₅) =
@@ -977,6 +1097,7 @@ theorem isThreeLieBracket_dualThreeLieBracket_iff [Module.Free R A] :
   simpa only [map_add, evalPair₅_cobracketTensor₃₁, evalPair₅_tau_cobracketTensor₃₂,
     evalPair₅_tau_cobracketTensor₃₃, evalPair₅_cobracketTensor₃₃,
     _root_.LinearMap.add_apply, dualThreeLieBracket_apply] using hx.symm
+
 /-- Over a free `R`-module `A`, for any `δDual` satisfying
 `δDual ξ₁ ξ₂ ξ₃ x = PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x)`, `δDual` is a $3$-Lie
 bracket iff `δDual` is skew-trilinear and `δ` satisfies `IsCoFilippovJacobi`. -/
@@ -987,6 +1108,7 @@ theorem isThreeLieBracket_of_dual_iff [Module.Free R A]
     IsThreeLieBracket δDual ↔ IsSkewTrilinear δDual ∧ IsCoFilippovJacobi δ := by
   have heq : δDual = dualThreeLieBracket δ := by ext ξ₁ ξ₂ ξ₃ x; exact hδDual ξ₁ ξ₂ ξ₃ x
   rw [heq, isThreeLieBracket_dualThreeLieBracket_iff]
+
 /-- Over a free `R`-module `A`, if `dualThreeLieBracket δ` is a $3$-Lie bracket on
 `Module.Dual R A`, then `(A, δ)` is a $3$-Lie coalgebra. -/
 theorem IsThreeLieBracket.isThreeLieCoalgebra_of_dual [Module.Free R A]
@@ -998,6 +1120,7 @@ theorem IsThreeLieBracket.isThreeLieCoalgebra_of_dual [Module.Free R A]
       ← dualThreeLieBracket_apply, hskew.skew₁₂ ξ₂ ξ₁ ξ₃, _root_.LinearMap.neg_apply]
   · rw [PaperLib.TensorProduct.evalPair₃_tau₃₂₃, map_neg, ← dualThreeLieBracket_apply,
       ← dualThreeLieBracket_apply, hskew.skew₂₃ ξ₁ ξ₃ ξ₂, _root_.LinearMap.neg_apply]
+
 /-- When `Module.Dual R A` is `2`-torsion-free, every $3$-Lie coalgebra `(A, δ)` induces a $3$-Lie
 bracket `dualThreeLieBracket δ` on `Module.Dual R A`. -/
 theorem IsThreeLieCoalgebra.isThreeLieBracket_dualThreeLieBracket
@@ -1008,6 +1131,7 @@ theorem IsThreeLieCoalgebra.isThreeLieBracket_dualThreeLieBracket
       dualThreeLieBracket_filippov_jacobi_of_isCoFilippovJacobi h.isCoFilippovJacobi⟩
   · ext x; exact h.isThreeLieCoskew.evalPair₃_swap₁₂ ξ₁ ξ₂ ξ₃ x
   · ext x; exact h.isThreeLieCoskew.evalPair₃_swap₂₃ ξ₁ ξ₂ ξ₃ x
+
 /-- Over a free `R`-module `A` with `2`-torsion-free dual `Module.Dual R A`, `(A, δ)` is a $3$-Lie
 coalgebra if and only if `dualThreeLieBracket δ` is a $3$-Lie bracket on `Module.Dual R A`. -/
 theorem isThreeLieCoalgebra_iff_dualThreeLieBracket
@@ -1015,6 +1139,7 @@ theorem isThreeLieCoalgebra_iff_dualThreeLieBracket
     IsThreeLieCoalgebra δ ↔ IsThreeLieBracket (dualThreeLieBracket δ) :=
   ⟨IsThreeLieCoalgebra.isThreeLieBracket_dualThreeLieBracket,
     IsThreeLieBracket.isThreeLieCoalgebra_of_dual⟩
+
 /-- Over a free `R`-module `A` with `2`-torsion-free dual, for any `δDual` satisfying
 `δDual ξ₁ ξ₂ ξ₃ x = PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃ (δ x)`, `(A, δ)` is a $3$-Lie
 coalgebra iff `δDual` is a $3$-Lie bracket. -/

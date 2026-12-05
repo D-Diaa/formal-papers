@@ -87,6 +87,7 @@ def fundamentalSymmetryEquiv : K ≃ₗᵢ[𝕜] K where
 
 @[simp, grind =] theorem fundamentalSymmetryEquiv_apply (x : K) :
     fundamentalSymmetryEquiv K x = fundamentalSymmetry x := by rfl
+
 @[simp, grind =] theorem fundamentalSymmetryEquiv_symm_apply (x : K) :
     (fundamentalSymmetryEquiv K).symm x = fundamentalSymmetry x := by rfl
 
@@ -104,6 +105,7 @@ def kreinInner : K →ₗ⋆[𝕜] K →ₗ[𝕜] 𝕜 :=
 /-- Definitional equation for `InnerProductSpace.KreinSpace.kreinInner`. -/
 theorem kreinInner_def :
     kreinInner K = (innerₛₗ 𝕜).comp (fundamentalSymmetry : K →L[𝕜] K).toLinearMap := by rfl
+
 @[grind =] theorem kreinInner_apply (x y : K) :
     kreinInner K x y = ⟪fundamentalSymmetry x, y⟫_𝕜 := by rfl
 
@@ -113,28 +115,35 @@ def kreinInnerLeft : K →ₗ[𝕜] K →ₗ⋆[𝕜] 𝕜 := (kreinInner K).fli
 
 /-- Definitional equation for `InnerProductSpace.KreinSpace.kreinInnerLeft`. -/
 theorem kreinInnerLeft_def : kreinInnerLeft K = (kreinInner K).flip := by rfl
+
 @[grind =] theorem kreinInnerLeft_apply (x y : K) :
     kreinInnerLeft K x y = ⟪fundamentalSymmetry y, x⟫_𝕜 := by rfl
 
 /-- Argument-swapped agreement `kreinInnerLeft K x y = kreinInner K y x`. -/
 theorem kreinInnerLeft_eq_kreinInner_flip (x y : K) :
     kreinInnerLeft K x y = kreinInner K y x := by rfl
+
 /-- Conjugate relation `kreinInnerLeft K x y = conj (kreinInner K x y)`. -/
 theorem kreinInnerLeft_eq_conj_kreinInner (x y : K) :
     kreinInnerLeft K x y = conj (kreinInner K x y) := by
   rw [kreinInnerLeft_apply, kreinInner_apply, inner_conj_symm, inner_fundamentalSymmetry_left]
+
 /-- Coincidence of `kreinInner` and `kreinInnerLeft` on the diagonal `x = y`. -/
 theorem kreinInner_self_eq_kreinInnerLeft_self (x : K) :
     kreinInner K x x = kreinInnerLeft K x x := by rfl
+
 /-- Hermitian conjugate symmetry of `kreinInner`. -/
 theorem conj_kreinInner (x y : K) : conj (kreinInner K x y) = kreinInner K y x := by
   rw [← kreinInnerLeft_eq_conj_kreinInner, kreinInnerLeft_eq_kreinInner_flip]
+
 /-- Hermitian conjugate symmetry of `kreinInnerLeft`. -/
 theorem conj_kreinInnerLeft (x y : K) : conj (kreinInnerLeft K x y) = kreinInnerLeft K y x := by
   rw [kreinInnerLeft_apply, kreinInnerLeft_apply, inner_conj_symm, inner_fundamentalSymmetry_left]
+
 /-- Every diagonal Krein inner product `kreinInner K x x` has zero imaginary part. -/
 @[simp, grind =] theorem im_kreinInner_self (x : K) : RCLike.im (kreinInner K x x) = 0 :=
   RCLike.conj_eq_iff_im.mp (conj_kreinInner x x)
+
 /-- Every diagonal Krein inner product `kreinInnerLeft K x x` has zero imaginary part. -/
 @[simp, grind =] theorem im_kreinInnerLeft_self (x : K) : RCLike.im (kreinInnerLeft K x x) = 0 :=
   im_kreinInner_self x
@@ -160,6 +169,7 @@ def posProj : K →L[𝕜] K := (2 : 𝕜)⁻¹ • (ContinuousLinearMap.id 𝕜
 /-- Definitional equation for `InnerProductSpace.KreinSpace.posProj`. -/
 theorem posProj_def :
     posProj K = (2 : 𝕜)⁻¹ • (ContinuousLinearMap.id 𝕜 K + fundamentalSymmetry) := by rfl
+
 @[grind =] theorem posProj_apply (x : K) :
     posProj K x = (2 : 𝕜)⁻¹ • (x + fundamentalSymmetry x) := by rfl
 
@@ -170,6 +180,7 @@ def negProj : K →L[𝕜] K := (2 : 𝕜)⁻¹ • (ContinuousLinearMap.id 𝕜
 /-- Definitional equation for `InnerProductSpace.KreinSpace.negProj`. -/
 theorem negProj_def :
     negProj K = (2 : 𝕜)⁻¹ • (ContinuousLinearMap.id 𝕜 K - fundamentalSymmetry) := by rfl
+
 @[grind =] theorem negProj_apply (x : K) :
     negProj K x = (2 : 𝕜)⁻¹ • (x - fundamentalSymmetry x) := by rfl
 
@@ -200,6 +211,7 @@ theorem posProj_apply_sub_negProj_apply (x : K) :
 @[simp, grind =] theorem fundamentalSymmetry_posProj (x : K) :
     fundamentalSymmetry (posProj K x) = posProj K x := by
   rw [posProj_apply, map_smul, map_add, fundamentalSymmetry_apply_fundamentalSymmetry, add_comm]
+
 @[simp, grind =] theorem fundamentalSymmetry_negProj (x : K) :
     fundamentalSymmetry (negProj K x) = -negProj K x := by
   rw [negProj_apply, map_smul, map_sub, fundamentalSymmetry_apply_fundamentalSymmetry,
@@ -210,6 +222,7 @@ theorem posProj_apply_sub_negProj_apply (x : K) :
   ext x; rw [ContinuousLinearMap.comp_apply, posProj_apply (posProj K x),
     fundamentalSymmetry_posProj, ← two_smul 𝕜 (posProj K x),
     inv_smul_smul₀ (two_ne_zero : (2 : 𝕜) ≠ 0)]
+
 @[simp, grind =] theorem posProj_posProj (x : K) : posProj K (posProj K x) = posProj K x :=
   DFunLike.congr_fun (posProj_comp_self (K := K)) x
 
@@ -218,6 +231,7 @@ theorem posProj_apply_sub_negProj_apply (x : K) :
   ext x; rw [ContinuousLinearMap.comp_apply, negProj_apply (negProj K x),
     fundamentalSymmetry_negProj, sub_neg_eq_add, ← two_smul 𝕜 (negProj K x),
     inv_smul_smul₀ (two_ne_zero : (2 : 𝕜) ≠ 0)]
+
 @[simp, grind =] theorem negProj_negProj (x : K) : negProj K (negProj K x) = negProj K x :=
   DFunLike.congr_fun (negProj_comp_self (K := K)) x
 
@@ -225,6 +239,7 @@ theorem posProj_apply_sub_negProj_apply (x : K) :
 @[simp, grind =] theorem posProj_comp_negProj : (posProj K).comp (negProj K) = 0 := by
   ext x; rw [ContinuousLinearMap.comp_apply, posProj_apply, fundamentalSymmetry_negProj,
     add_neg_cancel, smul_zero, zero_apply]
+
 @[simp, grind =] theorem posProj_negProj (x : K) : posProj K (negProj K x) = 0 :=
   DFunLike.congr_fun (posProj_comp_negProj (K := K)) x
 
@@ -232,6 +247,7 @@ theorem posProj_apply_sub_negProj_apply (x : K) :
 @[simp, grind =] theorem negProj_comp_posProj : (negProj K).comp (posProj K) = 0 := by
   ext x; rw [ContinuousLinearMap.comp_apply, negProj_apply, fundamentalSymmetry_posProj, sub_self,
     smul_zero, zero_apply]
+
 @[simp, grind =] theorem negProj_posProj (x : K) : negProj K (posProj K x) = 0 :=
   DFunLike.congr_fun (negProj_comp_posProj (K := K)) x
 
@@ -295,6 +311,7 @@ instance instIsClosedNegSubmodule : IsClosed (negSubmodule K : Set K) :=
 /-- Every `posProj K x` belongs to `posSubmodule K`. -/
 theorem posProj_mem_posSubmodule (x : K) : posProj K x ∈ posSubmodule K :=
   mem_posSubmodule_iff.mpr (fundamentalSymmetry_posProj x)
+
 /-- Every `negProj K x` belongs to `negSubmodule K`. -/
 theorem negProj_mem_negSubmodule (x : K) : negProj K x ∈ negSubmodule K :=
   mem_negSubmodule_iff.mpr (fundamentalSymmetry_negProj x)
@@ -304,14 +321,17 @@ theorem posProj_eq_self_of_mem_posSubmodule {x : K} (hx : x ∈ posSubmodule K) 
     posProj K x = x := by
   rw [posProj_apply, mem_posSubmodule_iff.mp hx, ← two_smul 𝕜 x,
     inv_smul_smul₀ (two_ne_zero : (2 : 𝕜) ≠ 0)]
+
 /-- `negProj K` vanishes on `posSubmodule K`. -/
 theorem negProj_eq_zero_of_mem_posSubmodule {x : K} (hx : x ∈ posSubmodule K) :
     negProj K x = 0 := by rw [negProj_apply, mem_posSubmodule_iff.mp hx, sub_self, smul_zero]
+
 /-- `negProj K` acts as the identity on `negSubmodule K`. -/
 theorem negProj_eq_self_of_mem_negSubmodule {x : K} (hx : x ∈ negSubmodule K) :
     negProj K x = x := by
   rw [negProj_apply, mem_negSubmodule_iff.mp hx, sub_neg_eq_add, ← two_smul 𝕜 x,
     inv_smul_smul₀ (two_ne_zero : (2 : 𝕜) ≠ 0)]
+
 /-- `posProj K` vanishes on `negSubmodule K`. -/
 theorem posProj_eq_zero_of_mem_negSubmodule {x : K} (hx : x ∈ negSubmodule K) :
     posProj K x = 0 := by rw [posProj_apply, mem_negSubmodule_iff.mp hx, add_neg_cancel, smul_zero]
@@ -479,9 +499,11 @@ def kreinKernel : Matrix X X (V →L[𝕜] V) :=
 /-- Definitional equation for `RKHS.kreinKernel`. -/
 theorem kreinKernel_def : kreinKernel K = Matrix.of fun x y ↦ (RKHS.kerFun K x).adjoint ∘L
     (InnerProductSpace.KreinSpace.fundamentalSymmetry ∘L RKHS.kerFun K y) := by rfl
+
 /-- Matrix-entry unfolding of `RKHS.kreinKernel`. -/
 theorem kreinKernel_apply (x y : X) : kreinKernel K x y = (RKHS.kerFun K x).adjoint ∘L
     (InnerProductSpace.KreinSpace.fundamentalSymmetry ∘L RKHS.kerFun K y) := by rfl
+
 /-- Pointwise evaluation `kreinKerFun K y v x = kreinKernel K x y v`. -/
 @[simp, grind =] theorem kreinKerFun_apply (y : X) (v : V) (x : X) :
     kreinKerFun K y v x = kreinKernel K x y v := by
@@ -623,14 +645,18 @@ variable {Hp Hm}
 
 @[simp, grind =] theorem diffMk_zero : diffMk (0 : Hp) (0 : Hm) = 0 :=
   Subtype.ext (map_zero (diffGenerator Hp Hm))
+
 @[simp, grind =] theorem diffMk_add (fp gp : Hp) (fm gm : Hm) :
     diffMk (fp + gp) (fm + gm) = diffMk fp fm + diffMk gp gm :=
   Subtype.ext (map_add (diffGenerator Hp Hm) (WithLp.toLp 2 (fp, fm)) (WithLp.toLp 2 (gp, gm)))
+
 @[simp, grind =] theorem diffMk_sub (fp gp : Hp) (fm gm : Hm) :
     diffMk (fp - gp) (fm - gm) = diffMk fp fm - diffMk gp gm :=
   Subtype.ext (map_sub (diffGenerator Hp Hm) (WithLp.toLp 2 (fp, fm)) (WithLp.toLp 2 (gp, gm)))
+
 @[simp, grind =] theorem diffMk_neg (fp : Hp) (fm : Hm) : diffMk (-fp) (-fm) = -diffMk fp fm :=
   Subtype.ext (map_neg (diffGenerator Hp Hm) (WithLp.toLp 2 (fp, fm)))
+
 @[simp, grind =] theorem diffMk_smul (c : 𝕜) (fp : Hp) (fm : Hm) :
     diffMk (c • fp) (c • fm) = c • diffMk fp fm :=
   Subtype.ext (map_smul (diffGenerator Hp Hm) c (WithLp.toLp 2 (fp, fm)))
@@ -690,6 +716,7 @@ variable {Hp Hm}
 
 @[simp, grind =] theorem diffIso_apply (fp : Hp) (fm : Hm) :
     diffIso Hp Hm (WithLp.toLp 2 (fp, fm)) = diffMk fp fm := by rfl
+
 @[simp, grind =] theorem diffIso_symm_diffMk (fp : Hp) (fm : Hm) :
     (diffIso Hp Hm).symm (diffMk fp fm) = WithLp.toLp 2 (fp, fm) :=
   (diffIso Hp Hm).symm_apply_apply (WithLp.toLp 2 (fp, fm))
@@ -698,6 +725,7 @@ variable {Hp Hm}
 theorem exists_eq_diffMk (F : DiffSpace Hp Hm) : ∃ (fp : Hp) (fm : Hm), F = diffMk fp fm :=
   ⟨((diffIso Hp Hm).symm F).ofLp.1, ((diffIso Hp Hm).symm F).ofLp.2,
     ((diffIso Hp Hm).apply_symm_apply F).symm⟩
+
 @[simp, grind =] theorem diffMk_eq_diffMk_iff {fp gp : Hp} {fm gm : Hm} :
     diffMk fp fm = diffMk gp gm ↔ fp = gp ∧ fm = gm := by
   refine ⟨fun h ↦ ?_, fun ⟨h1, h2⟩ ↦ h1 ▸ h2 ▸ rfl⟩
@@ -873,6 +901,7 @@ section NonVacuityWitness
 variable (𝕜 : Type*) [RCLike 𝕜]
 
 private def boolIndTrue : Bool → 𝕜 := fun b ↦ if b then 1 else 0
+
 private def boolIndFalse : Bool → 𝕜 := fun b ↦ if b then 0 else 1
 
 /-- Rank-one positive semidefinite kernel supported on `true : Bool`. -/

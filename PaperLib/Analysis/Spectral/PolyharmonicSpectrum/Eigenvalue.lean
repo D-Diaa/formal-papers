@@ -107,6 +107,7 @@ def ofPre : PreDirichletH10 Ω ≃ₗ[ℝ] 𝓓(Ω, ℝ) := toPre.symm
 
 @[simp] lemma toPre_ofPre (u : PreDirichletH10 Ω) : toPre (ofPre u) = u := by
   exact toPre.apply_symm_apply u
+
 @[simp] lemma ofPre_toPre (φ : 𝓓(Ω, ℝ)) : ofPre (toPre φ) = φ := by
   exact toPre.symm_apply_apply φ
 

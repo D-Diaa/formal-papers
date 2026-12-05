@@ -472,25 +472,31 @@ noncomputable def measureEntropyPower (μ : Measure ℝ) : ℝ :=
 theorem measureEntropyPower_def (μ : Measure ℝ) : measureEntropyPower μ =
     if diffEntropy μ = ⊥ ∨ diffEntropy μ = ⊤ then 0 else Real.exp (2 * (diffEntropy μ).toReal) :=
   by rfl
+
 theorem measureEntropyPower_of_eq_bot {μ : Measure ℝ} (hb : diffEntropy μ = ⊥) :
     measureEntropyPower μ = 0 := by
   rw [measureEntropyPower_def, ite_eq_left_iff.mpr fun h ↦ absurd (Or.inl hb) h]
+
 theorem measureEntropyPower_of_eq_top {μ : Measure ℝ} (ht : diffEntropy μ = ⊤) :
     measureEntropyPower μ = 0 := by
   rw [measureEntropyPower_def, ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr ht) h]
+
 theorem measureEntropyPower_of_ne_bot_ne_top {μ : Measure ℝ} (hb : diffEntropy μ ≠ ⊥)
     (ht : diffEntropy μ ≠ ⊤) :
     measureEntropyPower μ = Real.exp (2 * (diffEntropy μ).toReal) := by
   rw [measureEntropyPower_def, ite_eq_right_iff.mpr]
   rintro (h | h); exacts [absurd h hb, absurd h ht]
+
 @[simp, grind =] theorem measureEntropyPower_zero : measureEntropyPower 0 = 1 := by
   simp [measureEntropyPower_def]
+
 @[simp, grind =] theorem measureEntropyPower_dirac (x : ℝ) :
     measureEntropyPower (Measure.dirac x) = 0 := by simp [measureEntropyPower_def]
 
 /-- `measureEntropyPower μ` is nonnegative for every Borel measure `μ` on `ℝ`. -/
 theorem measureEntropyPower_nonneg (μ : Measure ℝ) : 0 ≤ measureEntropyPower μ := by
   rw [measureEntropyPower_def]; split_ifs; exacts [le_rfl, (Real.exp_pos _).le]
+
 theorem measureEntropyPower_eq_zero_iff {μ : Measure ℝ} :
     measureEntropyPower μ = 0 ↔ diffEntropy μ = ⊥ ∨ diffEntropy μ = ⊤ := by
   rw [measureEntropyPower_def]; split_ifs with h
@@ -500,14 +506,17 @@ theorem measureEntropyPower_eq_zero_iff {μ : Measure ℝ} :
 theorem measureEntropyPower_pos_iff {μ : Measure ℝ} :
     0 < measureEntropyPower μ ↔ diffEntropy μ ≠ ⊥ ∧ diffEntropy μ ≠ ⊤ := by
   rw [(measureEntropyPower_nonneg μ).lt_iff_ne', ne_eq, measureEntropyPower_eq_zero_iff, not_or]
+
 theorem log_measureEntropyPower {μ : Measure ℝ} (hb : diffEntropy μ ≠ ⊥)
     (ht : diffEntropy μ ≠ ⊤) :
     Real.log (measureEntropyPower μ) = 2 * (diffEntropy μ).toReal := by
   rw [measureEntropyPower_of_ne_bot_ne_top hb ht, Real.log_exp]
+
 theorem logb_two_measureEntropyPower {μ : Measure ℝ} (hb : diffEntropy μ ≠ ⊥)
     (ht : diffEntropy μ ≠ ⊤) :
     2⁻¹ * Real.logb 2 (measureEntropyPower μ) = (diffEntropy μ).toReal / Real.log 2 := by
   rw [Real.logb, log_measureEntropyPower hb ht]; ring
+
 theorem measureEntropyPower_eq_rpow_two_div_log_two {μ : Measure ℝ} (hb : diffEntropy μ ≠ ⊥)
     (ht : diffEntropy μ ≠ ⊤) :
     measureEntropyPower μ = (2 : ℝ) ^ (2 * ((diffEntropy μ).toReal / Real.log 2)) := by
@@ -584,12 +593,15 @@ theorem measureEntropyPower_map_affine {μ : Measure ℝ} [IsProbabilityMeasure 
       EReal.toReal_coe, mul_add, Real.exp_add, mul_comm (Real.exp _),
       show (2 : ℝ) * Real.log |a| = (2 : ℕ) * Real.log |a| by norm_num,
       Real.exp_nat_mul, Real.exp_log (abs_pos.mpr ha), sq_abs]
+
 @[simp] theorem measureEntropyPower_map_add_const {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (b : ℝ) : measureEntropyPower (μ.map fun x ↦ x + b) = measureEntropyPower μ := by
   simpa using measureEntropyPower_map_affine (μ := μ) 1 b
+
 theorem measureEntropyPower_map_const_mul {μ : Measure ℝ} [IsProbabilityMeasure μ] (a : ℝ) :
     measureEntropyPower (μ.map fun x ↦ a * x) = a ^ 2 * measureEntropyPower μ := by
   simpa using measureEntropyPower_map_affine (μ := μ) a 0
+
 @[simp, grind =] theorem measureEntropyPower_map_neg {μ : Measure ℝ} [IsProbabilityMeasure μ] :
     measureEntropyPower (μ.map fun x ↦ -x) = measureEntropyPower μ := by
   simpa using measureEntropyPower_map_const_mul (μ := μ) (-1)

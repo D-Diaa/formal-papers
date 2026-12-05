@@ -71,6 +71,7 @@ private lemma direction_eq_span {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)}
     ℝ ∙ v = ℓ.direction :=
   Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
     ((finrank_span_singleton hv0).trans hd.symm)
+
 private lemma exists_point_dir_of_finrank_one {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)}
     (hd : Module.finrank ℝ ℓ.direction = 1) : ∃ x v : Fin 3 → ℝ, x ∈ ℓ ∧ v ∈ ℓ.direction ∧
       v ≠ 0 ∧ ∀ y : Fin 3 → ℝ, y ∈ ℓ ↔ ∃ t : ℝ, y = fun i ↦ x i + t * v i := by
@@ -89,23 +90,28 @@ private lemma exists_point_dir_of_finrank_one {ℓ : AffineSubspace ℝ (Fin 3 �
 /-! ### 2. Bézout Line Bound for Coprime Polynomials in `ℂ[X₀, X₁, X₂]` -/
 
 private noncomputable abbrev toℂ : ℝ →+* ℂ := algebraMap ℝ ℂ
+
 private noncomputable def realEmbed (y : Fin 3 → ℝ) : Fin 3 → ℂ := fun i ↦ (y i : ℂ)
+
 private lemma exists_real_eval_ne_zero {Q : MvPolynomial (Fin 3) ℂ} (hQ : Q ≠ 0) :
     ∃ x : Fin 3 → ℝ, eval (realEmbed x) Q ≠ 0 := by
   by_contra! hall; refine hQ (funext_set (fun _ ↦ Set.range toℂ)
     (fun _ ↦ Set.infinite_range_of_injective toℂ.injective) fun z hz ↦ ?_)
   choose x hx using fun i : Fin 3 ↦ hz i (Set.mem_univ i)
   rw [show z = realEmbed x from funext fun i ↦ (hx i).symm, hall x, map_zero]
+
 private lemma isRelPrime_algEquiv {R A B : Type*} [CommSemiring R] [CommSemiring A]
     [CommSemiring B] [Algebra R A] [Algebra R B] (e : A ≃ₐ[R] B) {f g : A}
     (hfg : _root_.IsRelPrime f g) : _root_.IsRelPrime (e f) (e g) := fun d hdf hdg ↦
   e.apply_symm_apply d ▸ (hfg (e.symm_apply_apply f ▸ map_dvd e.symm.toAlgHom hdf)
     (e.symm_apply_apply g ▸ map_dvd e.symm.toAlgHom hdg)).map e.toAlgHom
+
 private noncomputable def linearSubstAlgEquiv {R σ : Type*} [CommSemiring R] [Fintype σ]
     [DecidableEq σ] (M N : Matrix σ σ R) (hMN : M * N = 1) (hNM : N * M = 1) :
     MvPolynomial σ R ≃ₐ[R] MvPolynomial σ R := AlgEquiv.ofAlgHom (linearSubst M) (linearSubst N)
   (algHom_ext fun _ ↦ by rw [AlgHom.comp_apply, ← linearSubst_mul_apply, hNM]; simp)
   (algHom_ext fun _ ↦ by rw [AlgHom.comp_apply, ← linearSubst_mul_apply, hMN]; simp)
+
 private lemma totalDegree_aeval_le_of_deg_le_one {R σ τ : Type*} [CommRing R]
     (v : σ → MvPolynomial τ R) (hv : ∀ i, (v i).totalDegree ≤ 1) (P : MvPolynomial σ R) :
     (aeval v P).totalDegree ≤ P.totalDegree := by
@@ -115,6 +121,7 @@ private lemma totalDegree_aeval_le_of_deg_le_one {R σ τ : Type*} [CommRing R]
   refine (totalDegree_mul _ _).trans ?_; rw [totalDegree_C, zero_add]
   exact (totalDegree_finsetProd _ _).trans ((sum_le_sum fun i _ ↦ (totalDegree_pow _ _).trans
     (Nat.mul_le_mul_left (s i) (hv i))).trans (by simpa [Finsupp.sum] using le_totalDegree hs))
+
 private lemma totalDegree_linearSubst_eq {R σ : Type*} [CommRing R] [Fintype σ] [DecidableEq σ]
     {M N : Matrix σ σ R} (hMN : M * N = 1) (P : MvPolynomial σ R) :
     (linearSubst M P).totalDegree = P.totalDegree := by
@@ -124,12 +131,15 @@ private lemma totalDegree_linearSubst_eq {R σ : Type*} [CommRing R] [Fintype σ
       (Finset.sup_le fun j _ ↦ (isHomogeneous_C_mul_X (A i j) j).totalDegree_le)) Q
   exact le_antisymm (hle M P)
     (by simpa [← linearSubst_mul_apply, hMN, linearSubst_one] using hle N (linearSubst M P))
+
 private lemma matrix_map_mul_eq_one {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℝ) (h : M * N = 1) :
     M.map toℂ * N.map toℂ = 1 := by
   ext i j; simpa [Matrix.mul_apply, Matrix.one_apply, apply_ite] using
     congrArg toℂ (congrFun (congrFun h i) j)
+
 private def cross3 (u w : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![u 1 * w 2 - u 2 * w 1, u 2 * w 0 - u 0 * w 2, u 0 * w 1 - u 1 * w 0]
+
 private lemma cross3_ne_zero_of_not_smul {u w : Fin 3 → ℝ} (hu : u ≠ 0)
     (h : ∀ c : ℝ, w ≠ c • u) : cross3 w u ≠ 0 := fun h0 ↦ by
   obtain ⟨k, huk⟩ := Function.ne_iff.mp hu; apply h (w k / u k); ext j
@@ -138,11 +148,14 @@ private lemma cross3_ne_zero_of_not_smul {u w : Fin 3 → ℝ} (hu : u ≠ 0)
     Pi.zero_apply] at hc0 hc1 hc2
   rw [Pi.smul_apply, smul_eq_mul]; fin_cases k <;> fin_cases j <;> dsimp at huk ⊢ <;>
     exact (div_mul_eq_mul_div _ _ _).trans ((div_eq_iff huk).mpr (by linarith)) |>.symm
+
 private noncomputable def linForm (n : Fin 3 → ℝ) : MvPolynomial (Fin 3) ℂ :=
   ∑ i : Fin 3, C (n i : ℂ) * X i
+
 private lemma linForm_ne_zero {n : Fin 3 → ℝ} (hn : n ≠ 0) : linForm n ≠ 0 := fun h0 ↦ by
   obtain ⟨k, hk⟩ := Function.ne_iff.mp hn; have hev := congrArg (eval (Pi.single k (1 : ℂ))) h0
   exact hk (by fin_cases k <;> simpa [linForm, Fin.sum_univ_three] using hev)
+
 private lemma choose_slicing_matrix {F_d : MvPolynomial (Fin 3) ℂ} (hFd_ne : F_d ≠ 0)
     {S : Finset (AffineSubspace ℝ (Fin 3 → ℝ))} (hS_ne : S.Nonempty)
     (hS : ∀ ℓ ∈ S, Module.finrank ℝ ℓ.direction = 1) :
@@ -186,6 +199,7 @@ private lemma choose_slicing_matrix {F_d : MvPolynomial (Fin 3) ℂ} (hFd_ne : F
     simpa [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hw2, mul_comm] using
       (congrFun hw i).symm
   rw [Matrix.det_fin_three]; simp [hdl]; ring
+
 private lemma finSuccEquiv_coeff_lead_of_linearSubst {d : ℕ} {F : MvPolynomial (Fin 3) ℂ}
     (hFd : F.totalDegree = d) {b₀ : Fin 3 → ℝ} {M Minv : Matrix (Fin 3) (Fin 3) ℝ}
     (hMN : M * Minv = 1) (hb₀_col : M.mulVec ![1, 0, 0] = b₀) :
@@ -211,10 +225,13 @@ private lemma finSuccEquiv_coeff_lead_of_linearSubst {d : ℕ} {F : MvPolynomial
   rw [AlgHom.comp_apply, coeff_aeval_C_mul_X, coeff_aeval_C_mul_X] at hc
   rw [show (e F').coeff d = (shearToPolynomial 0 0 F').coeff F'.totalDegree by
     rw [he_eq, hF'_deg], coeff_shearToPolynomial_totalDegree, hF'_deg]; exact congrArg C hc
+
 private noncomputable def evalSliceAlg (c : ℝ) : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] Polynomial ℂ :=
   aeval ![Polynomial.X, Polynomial.C (c : ℂ)]
+
 private noncomputable def sliceProjAlg (c : ℝ) :
     MvPolynomial (Fin 3) ℂ →ₐ[ℂ] MvPolynomial (Fin 2) ℂ := aeval ![X 1, X 0, C (c : ℂ)]
+
 private lemma sliceProjAlg_eq_biv (c : ℝ) (P : MvPolynomial (Fin 3) ℂ) : sliceProjAlg c P =
     equivMvPolynomial ℂ ((finSuccEquiv ℂ 2 P).map (evalSliceAlg c).toRingHom) := by
   let rhs := (equivMvPolynomial ℂ).toAlgHom.comp
@@ -227,6 +244,7 @@ private lemma sliceProjAlg_eq_biv (c : ℝ) (P : MvPolynomial (Fin 3) ℂ) : sli
       AlgEquiv.symm_apply_apply, Polynomial.coe_mapAlgHom, MvPolynomial.aeval_X,
       finSuccEquiv_X_succ]
     fin_cases j <;> simp [evalSliceAlg, equivMvPolynomial_symm_X_0, equivMvPolynomial_symm_C]
+
 private lemma exists_slice_relPrime {d : ℕ} {F' G' : MvPolynomial (Fin 3) ℂ} {c₀ : ℂ}
     (hc₀ : c₀ ≠ 0) (hrel : _root_.IsRelPrime F' G')
     (hlead : ((finSuccEquiv ℂ 2) F').coeff d = C c₀) : ∃ B : Set ℝ, B.Finite ∧
@@ -271,9 +289,11 @@ private lemma exists_slice_relPrime {d : ℕ} {F' G' : MvPolynomial (Fin 3) ℂ}
   exact hD ▸ (isUnit_of_dvd_unit (by simpa [Polynomial.coeff_map, hlead, MvPolynomial.aeval_C,
     Polynomial.algebraMap_eq] using hDF d : D.coeff 0 ∣ Polynomial.C c₀)
     ((isUnit_iff_ne_zero.mpr hc₀).map Polynomial.C)).map _
+
 private def commonLines (F G : MvPolynomial (Fin 3) ℂ) : Set (AffineSubspace ℝ (Fin 3 → ℝ)) :=
   {ℓ | Module.finrank ℝ ℓ.direction = 1 ∧
     ∀ y ∈ ℓ, eval (realEmbed y) F = 0 ∧ eval (realEmbed y) G = 0}
+
 private lemma finite_and_ncard_lines_subset_le {F G : MvPolynomial (Fin 3) ℂ}
     (hF : Irreducible F) (hFG : ¬ F ∣ G) :
     (commonLines F G).Finite ∧ (commonLines F G).ncard ≤ F.totalDegree * G.totalDegree := by
@@ -355,23 +375,29 @@ private lemma finite_and_ncard_lines_subset_le {F G : MvPolynomial (Fin 3) ℂ}
 
 private noncomputable def conjPoly (H : MvPolynomial (Fin 3) ℂ) : MvPolynomial (Fin 3) ℂ :=
   H.map (starRingEnd ℂ)
+
 private lemma conjPoly_conjPoly (H : MvPolynomial (Fin 3) ℂ) : conjPoly (conjPoly H) = H := by
   ext s; simp [conjPoly, coeff_map]
+
 private lemma irreducible_conjPoly {H : MvPolynomial (Fin 3) ℂ} (hH : Irreducible H) :
     Irreducible (conjPoly H) := hH.map (MvPolynomial.mapEquiv (Fin 3) { starRingEnd ℂ with
   invFun := starRingEnd ℂ, left_inv := star_involutive, right_inv := star_involutive })
+
 private noncomputable def rePoly (H : MvPolynomial (Fin 3) ℂ) : MvPolynomial (Fin 3) ℝ :=
   ∑ s ∈ H.support, MvPolynomial.monomial s (H.coeff s).re
+
 private lemma coeff_rePoly (H : MvPolynomial (Fin 3) ℂ) (s : Fin 3 →₀ ℕ) :
     (rePoly H).coeff s = (H.coeff s).re := by
   classical
   simp only [rePoly, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
   by_cases hs : s ∈ H.support <;> [simp [hs]; simp [hs, notMem_support_iff.mp hs]]
+
 private lemma map_ofReal_rePoly_of_conjPoly_eq {H : MvPolynomial (Fin 3) ℂ}
     (hH : conjPoly H = H) : (rePoly H).map toℂ = H := by
   ext s; rw [coeff_map, coeff_rePoly, Complex.coe_algebraMap]
   exact Complex.ext rfl (Complex.conj_eq_iff_im.mp <| by
     simpa [conjPoly, coeff_map] using congrArg (fun p : MvPolynomial _ ℂ ↦ p.coeff s) hH).symm
+
 private lemma dvd_of_map_ofReal_dvd {Q P : MvPolynomial (Fin 3) ℝ}
     (h : Q.map toℂ ∣ P.map toℂ) : Q ∣ P := by
   obtain ⟨R, hR⟩ := h; refine ⟨rePoly R, ?_⟩; ext s
@@ -380,12 +406,15 @@ private lemma dvd_of_map_ofReal_dvd {Q P : MvPolynomial (Fin 3) ℝ}
     Complex.re_sum] at hre
   exact hre.trans <| (MvPolynomial.coeff_mul Q (rePoly R) s).symm ▸ sum_congr rfl fun _ _ ↦ by
     rw [coeff_map, Complex.coe_algebraMap, Complex.re_ofReal_mul, coeff_rePoly]
+
 private lemma eval_realEmbed_map_ofReal (P : MvPolynomial (Fin 3) ℝ) (y : Fin 3 → ℝ) :
     eval (realEmbed y) (P.map toℂ) = (eval y P : ℂ) :=
   (eval_map _ _ _).trans (hom_eval₂ P (RingHom.id ℝ) _ y).symm
+
 private lemma totalDegree_map_ofReal (P : MvPolynomial (Fin 3) ℝ) :
     (P.map toℂ).totalDegree = P.totalDegree :=
   sup_congr (support_map_of_injective P toℂ.injective) fun _ _ ↦ rfl
+
 private lemma not_associated_conjPoly_of_reducible {P : MvPolynomial (Fin 3) ℝ}
     (hP : Irreducible P) (hnot : ¬ Irreducible (P.map toℂ)) {H : MvPolynomial (Fin 3) ℂ}
     (hH : Irreducible H) (hHP : H ∣ P.map toℂ) : ¬ Associated H (conjPoly H) := by
@@ -417,6 +446,7 @@ private lemma not_associated_conjPoly_of_reducible {P : MvPolynomial (Fin 3) ℝ
   · have hm := congrArg (MvPolynomial.map toℂ) hU; rw [map_mul, hQ_map] at hm
     exact hnot (Associated.irreducible ⟨(((isUnit_iff_ne_zero.mpr hw.1).map C).mul
       (hUu.map (MvPolynomial.map toℂ))).unit, by rw [hm]; dsimp [H']; ring⟩ hH)
+
 private lemma ncard_linesInZeroLocus_le_of_not_irreducible_complex
     {P : MvPolynomial (Fin 3) ℝ} (hP : Irreducible P) (hdeg : 1 ≤ P.totalDegree)
     (hnot : ¬ Irreducible (P.map toℂ)) :
@@ -459,6 +489,7 @@ private lemma ncard_linesInZeroLocus_le_of_not_irreducible_complex
   obtain ⟨R, hR⟩ := hHP
   have ht := totalDegree_mul_of_isDomain hH_irr.ne_zero (right_ne_zero_of_mul (hR ▸ hPℂ_ne))
   rw [← hR, totalDegree_map_ofReal] at ht; exact Nat.pow_le_pow_left (by omega) 2
+
 private lemma ncard_linesInZeroLocus_inter_le {P Q : MvPolynomial (Fin 3) ℝ}
     (hP : Irreducible (P.map toℂ)) (hndvd : ¬ (P.map toℂ ∣ Q.map toℂ)) :
     {ℓ ∈ linesInZeroLocus P | (ℓ : Set (Fin 3 → ℝ)) ⊆ {y | eval y Q = 0}}.Finite ∧
@@ -581,11 +612,13 @@ private noncomputable def shiftAlgEquiv (p : Fin 3 → ℝ) :
     MvPolynomial (Fin 3) ℝ ≃ₐ[ℝ] MvPolynomial (Fin 3) ℝ :=
   AlgEquiv.ofAlgHom (aeval fun i ↦ C (p i) + X i) (aeval fun i ↦ X i - C (p i))
     (algHom_ext fun _ ↦ by simp) (algHom_ext fun _ ↦ by simp)
+
 private lemma eval_shiftAlgEquiv (p x : Fin 3 → ℝ) (P : MvPolynomial (Fin 3) ℝ) :
     eval x (shiftAlgEquiv p P) = eval (fun i ↦ p i + x i) P := by
   induction P using MvPolynomial.induction_on with
   | C _ => simp [shiftAlgEquiv] | add _ _ ha hb => simp [ha, hb]
   | mul_X _ _ ha => rw [map_mul, map_mul, ha]; simp [shiftAlgEquiv]
+
 private lemma totalDegree_shiftAlgEquiv (p : Fin 3 → ℝ) (P : MvPolynomial (Fin 3) ℝ) :
     (shiftAlgEquiv p P).totalDegree = P.totalDegree := by
   refine le_antisymm (totalDegree_aeval_le_of_deg_le_one _ (fun _ ↦
@@ -593,6 +626,7 @@ private lemma totalDegree_shiftAlgEquiv (p : Fin 3 → ℝ) (P : MvPolynomial (F
   conv_lhs => rw [← (shiftAlgEquiv p).symm_apply_apply P]
   exact totalDegree_aeval_le_of_deg_le_one _ (fun _ ↦
     (MvPolynomial.totalDegree_sub _ _).trans (max_le (by simp) (by simp))) (shiftAlgEquiv p P)
+
 private lemma sum_totalDegree_factors_le {P_m : MvPolynomial (Fin 3) ℝ} (hPm : P_m ≠ 0) :
     ∑ H ∈ (factors P_m).toFinset, H.totalDegree ≤ P_m.totalDegree := by
   classical

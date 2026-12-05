@@ -82,7 +82,9 @@ theorem integrable_eval_iidDemandMeasure {μ : Measure ℝ} [IsProbabilityMeasur
 
 /-- Causal demand history prefix `(ω 0, ..., ω (t - 1)) : Fin t → ℝ`. -/
 def demandPrefix (t : ℕ) (ω : ℕ → ℝ) : Fin t → ℝ := fun i ↦ ω i.1
+
 lemma demandPrefix_def (t : ℕ) (ω : ℕ → ℝ) : demandPrefix t ω = fun i ↦ ω i.1 := by rfl
+
 @[simp, grind =] lemma demandPrefix_apply (t : ℕ) (ω : ℕ → ℝ) (i : Fin t) :
     demandPrefix t ω i = ω i.1 := by rfl
 
@@ -92,8 +94,10 @@ lemma demandPrefix_def (t : ℕ) (ω : ℕ → ℝ) : demandPrefix t ω = fun i 
 
 /-- Cumulative demand `∑_{i=0}^{k-1} ω (t + i)` over the `k`-period window starting at `t`. -/
 def demandWindowSum (ω : ℕ → ℝ) (t k : ℕ) : ℝ := ∑ i ∈ Finset.range k, ω (t + i)
+
 lemma demandWindowSum_def (ω : ℕ → ℝ) (t k : ℕ) :
     demandWindowSum ω t k = ∑ i ∈ Finset.range k, ω (t + i) := by rfl
+
 @[simp, grind =] lemma demandWindowSum_apply (ω : ℕ → ℝ) (t k : ℕ) :
     demandWindowSum ω t k = ∑ i ∈ Finset.range k, ω (t + i) := by rfl
 
@@ -148,8 +152,10 @@ section Policies
 /-- Realized period-`t` order quantity `π.orderAt t ω` along demand sample path `ω : ℕ → ℝ`. -/
 def SingleSupplierPolicy.orderAt (π : SingleSupplierPolicy) (t : ℕ) (ω : ℕ → ℝ) : ℝ :=
   π.order t (demandPrefix t ω)
+
 lemma SingleSupplierPolicy.orderAt_def (π : SingleSupplierPolicy) (t : ℕ) :
     π.orderAt t = fun ω ↦ π.order t (demandPrefix t ω) := by rfl
+
 @[simp, grind =] lemma SingleSupplierPolicy.orderAt_apply (π : SingleSupplierPolicy) (t : ℕ)
     (ω : ℕ → ℝ) : π.orderAt t ω = π.order t (demandPrefix t ω) := by rfl
 
@@ -157,9 +163,11 @@ lemma SingleSupplierPolicy.orderAt_def (π : SingleSupplierPolicy) (t : ℕ) :
 nonnegative and measurable. -/
 def IsAdmissibleSingleSupplierPolicy (π : SingleSupplierPolicy) : Prop :=
   ∀ t : ℕ, (∀ h : Fin t → ℝ, 0 ≤ π.order t h) ∧ Measurable (π.order t)
+
 lemma isAdmissibleSingleSupplierPolicy_def (π : SingleSupplierPolicy) :
     IsAdmissibleSingleSupplierPolicy π ↔
       ∀ t : ℕ, (∀ h : Fin t → ℝ, 0 ≤ π.order t h) ∧ Measurable (π.order t) := Iff.rfl
+
 @[grind =] lemma isAdmissibleSingleSupplierPolicy_iff (π : SingleSupplierPolicy) :
     IsAdmissibleSingleSupplierPolicy π ↔
       ∀ t : ℕ, (∀ h : Fin t → ℝ, 0 ≤ π.order t h) ∧ Measurable (π.order t) := Iff.rfl
@@ -168,13 +176,16 @@ lemma isAdmissibleSingleSupplierPolicy_def (π : SingleSupplierPolicy) :
 theorem IsAdmissibleSingleSupplierPolicy.nonneg {π : SingleSupplierPolicy}
     (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) (h : Fin t → ℝ) : 0 ≤ π.order t h :=
   (hπ t).1 h
+
 /-- Measurability of `π.order t` for an admissible policy `π`. -/
 theorem IsAdmissibleSingleSupplierPolicy.measurable {π : SingleSupplierPolicy}
     (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) : Measurable (π.order t) := (hπ t).2
+
 /-- Pointwise nonnegativity of `π.orderAt t ω` for an admissible policy `π`. -/
 theorem IsAdmissibleSingleSupplierPolicy.orderAt_nonneg {π : SingleSupplierPolicy}
     (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) (ω : ℕ → ℝ) : 0 ≤ π.orderAt t ω :=
   hπ.nonneg t (demandPrefix t ω)
+
 /-- Measurability of `π.orderAt t` on `ℕ → ℝ` for an admissible policy `π`. -/
 @[fun_prop] theorem IsAdmissibleSingleSupplierPolicy.measurable_orderAt
     {π : SingleSupplierPolicy} (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) :
@@ -202,15 +213,19 @@ def backloggedInvPos (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) : 
 
 @[simp, grind =] lemma backloggedPreLevel_zero (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) :
     backloggedPreLevel l π ω 0 = 0 := by rfl
+
 @[simp, grind =] lemma backloggedPreLevel_succ (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ)
     (t : ℕ) : backloggedPreLevel l π ω (t + 1) = backloggedAvailLevel l π ω t - ω t +
       if 1 ≤ l ∧ l ≤ t + 1 then π.orderAt (t + 1 - l) ω else 0 := by rfl
+
 lemma backloggedAvailLevel_def (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) :
     backloggedAvailLevel l π ω t =
       backloggedPreLevel l π ω t + if l = 0 then π.orderAt t ω else 0 := by rfl
+
 lemma backloggedInvPos_def (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) :
     backloggedInvPos π ω t = ∑ s ∈ Finset.range t, π.orderAt s ω - ∑ s ∈ Finset.range t, ω s :=
   by rfl
+
 @[simp, grind =] lemma backloggedInvPos_zero (π : SingleSupplierPolicy) (ω : ℕ → ℝ) :
     backloggedInvPos π ω 0 = 0 := by simp [backloggedInvPos_def]
 
@@ -301,9 +316,11 @@ def lostSalesAvailLevel (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ)
 
 @[simp, grind =] lemma lostSalesPreLevel_zero (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) :
     lostSalesPreLevel l π ω 0 = 0 := by rfl
+
 @[simp, grind =] lemma lostSalesPreLevel_succ (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ)
     (t : ℕ) : lostSalesPreLevel l π ω (t + 1) = max (lostSalesAvailLevel l π ω t - ω t) 0 +
       if 1 ≤ l ∧ l ≤ t + 1 then π.orderAt (t + 1 - l) ω else 0 := by rfl
+
 lemma lostSalesAvailLevel_def (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) :
     lostSalesAvailLevel l π ω t =
       lostSalesPreLevel l π ω t + if l = 0 then π.orderAt t ω else 0 := by rfl
@@ -390,13 +407,16 @@ private lemma measurable_periodCost {a : (ℕ → ℝ) → ℝ} (ha : Measurable
 /-- Period-`t` holding and backlog penalty cost (`c = 0`) in the backlogged system. -/
 def backloggedPeriodCost (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) : ℝ :=
   h * max (backloggedAvailLevel l π ω t - ω t) 0 + p * max (ω t - backloggedAvailLevel l π ω t) 0
+
 lemma backloggedPeriodCost_def (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) :
     backloggedPeriodCost p h l π ω t = h * max (backloggedAvailLevel l π ω t - ω t) 0 +
       p * max (ω t - backloggedAvailLevel l π ω t) 0 := by rfl
+
 /-- Nonnegativity of `backloggedPeriodCost` when `0 ≤ p` and `0 ≤ h`. -/
 theorem backloggedPeriodCost_nonneg {p h : ℝ} (hp : 0 ≤ p) (hh : 0 ≤ h) (l : ℕ)
     (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) : 0 ≤ backloggedPeriodCost p h l π ω t :=
   add_nonneg (mul_nonneg hh (le_max_right _ _)) (mul_nonneg hp (le_max_right _ _))
+
 /-- Measurability of `ω ↦ backloggedPeriodCost p h l π ω t` for an admissible policy `π`. -/
 @[fun_prop] theorem measurable_backloggedPeriodCost (p h : ℝ) (l : ℕ) {π : SingleSupplierPolicy}
     (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) :
@@ -406,13 +426,16 @@ theorem backloggedPeriodCost_nonneg {p h : ℝ} (hp : 0 ≤ p) (hh : 0 ≤ h) (l
 /-- Period-`t` holding and lost-sales penalty cost (`c = 0`) in the lost-sales system. -/
 def lostSalesPeriodCost (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) : ℝ :=
   h * max (lostSalesAvailLevel l π ω t - ω t) 0 + p * max (ω t - lostSalesAvailLevel l π ω t) 0
+
 lemma lostSalesPeriodCost_def (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) :
     lostSalesPeriodCost p h l π ω t = h * max (lostSalesAvailLevel l π ω t - ω t) 0 +
       p * max (ω t - lostSalesAvailLevel l π ω t) 0 := by rfl
+
 /-- Nonnegativity of `lostSalesPeriodCost` when `0 ≤ p` and `0 ≤ h`. -/
 theorem lostSalesPeriodCost_nonneg {p h : ℝ} (hp : 0 ≤ p) (hh : 0 ≤ h) (l : ℕ)
     (π : SingleSupplierPolicy) (ω : ℕ → ℝ) (t : ℕ) : 0 ≤ lostSalesPeriodCost p h l π ω t :=
   add_nonneg (mul_nonneg hh (le_max_right _ _)) (mul_nonneg hp (le_max_right _ _))
+
 /-- Measurability of `ω ↦ lostSalesPeriodCost p h l π ω t` for an admissible policy `π`. -/
 @[fun_prop] theorem measurable_lostSalesPeriodCost (p h : ℝ) (l : ℕ) {π : SingleSupplierPolicy}
     (hπ : IsAdmissibleSingleSupplierPolicy π) (t : ℕ) :
@@ -425,6 +448,7 @@ noncomputable def backloggedAvgCostENNReal (μ : Measure ℝ) (p h : ℝ) (l : �
   Filter.limsup (fun T : ℕ ↦ (∑ t ∈ Finset.Icc 1 T,
     ∫⁻ ω, ENNReal.ofReal (backloggedPeriodCost p h l π ω t) ∂iidDemandMeasure μ) / (T : ℝ≥0∞))
     Filter.atTop
+
 lemma backloggedAvgCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) :
     backloggedAvgCostENNReal μ p h l π = Filter.limsup (fun T : ℕ ↦ (∑ t ∈ Finset.Icc 1 T,
       ∫⁻ ω, ENNReal.ofReal (backloggedPeriodCost p h l π ω t) ∂iidDemandMeasure μ) / (T : ℝ≥0∞))
@@ -436,6 +460,7 @@ noncomputable def lostSalesAvgCostENNReal (μ : Measure ℝ) (p h : ℝ) (l : �
   Filter.limsup (fun T : ℕ ↦ (∑ t ∈ Finset.Icc 1 T,
     ∫⁻ ω, ENNReal.ofReal (lostSalesPeriodCost p h l π ω t) ∂iidDemandMeasure μ) / (T : ℝ≥0∞))
     Filter.atTop
+
 lemma lostSalesAvgCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) :
     lostSalesAvgCostENNReal μ p h l π = Filter.limsup (fun T : ℕ ↦ (∑ t ∈ Finset.Icc 1 T,
       ∫⁻ ω, ENNReal.ofReal (lostSalesPeriodCost p h l π ω t) ∂iidDemandMeasure μ) / (T : ℝ≥0∞))
@@ -444,12 +469,14 @@ lemma lostSalesAvgCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π :
 /-- Real-valued long-run average cost of `π` in the backlogged system (when finite). -/
 noncomputable def backloggedAvgCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
     (π : SingleSupplierPolicy) : ℝ := (backloggedAvgCostENNReal μ p h l π).toReal
+
 lemma backloggedAvgCost_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) :
     backloggedAvgCost μ p h l π = (backloggedAvgCostENNReal μ p h l π).toReal := by rfl
 
 /-- Real-valued long-run average cost of `π` in the lost-sales system (when finite). -/
 noncomputable def lostSalesAvgCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
     (π : SingleSupplierPolicy) : ℝ := (lostSalesAvgCostENNReal μ p h l π).toReal
+
 lemma lostSalesAvgCost_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π : SingleSupplierPolicy) :
     lostSalesAvgCost μ p h l π = (lostSalesAvgCostENNReal μ p h l π).toReal := by rfl
 
@@ -457,6 +484,7 @@ lemma lostSalesAvgCost_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) (π : Single
 noncomputable def backloggedOptCostENNReal (μ : Measure ℝ) (p h : ℝ) (l : ℕ) : ℝ≥0∞ :=
   ⨅ π : {π : SingleSupplierPolicy // IsAdmissibleSingleSupplierPolicy π},
     backloggedAvgCostENNReal μ p h l π.1
+
 lemma backloggedOptCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
     backloggedOptCostENNReal μ p h l =
       ⨅ π : {π : SingleSupplierPolicy // IsAdmissibleSingleSupplierPolicy π},
@@ -466,6 +494,7 @@ lemma backloggedOptCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
 noncomputable def lostSalesOptCostENNReal (μ : Measure ℝ) (p h : ℝ) (l : ℕ) : ℝ≥0∞ :=
   ⨅ π : {π : SingleSupplierPolicy // IsAdmissibleSingleSupplierPolicy π},
     lostSalesAvgCostENNReal μ p h l π.1
+
 lemma lostSalesOptCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
     lostSalesOptCostENNReal μ p h l =
       ⨅ π : {π : SingleSupplierPolicy // IsAdmissibleSingleSupplierPolicy π},
@@ -474,12 +503,14 @@ lemma lostSalesOptCostENNReal_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
 /-- Optimal real-valued long-run average cost in the backlogged system (when finite). -/
 noncomputable def backloggedOptCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ) : ℝ :=
   (backloggedOptCostENNReal μ p h l).toReal
+
 lemma backloggedOptCost_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
     backloggedOptCost μ p h l = (backloggedOptCostENNReal μ p h l).toReal := by rfl
 
 /-- Optimal real-valued long-run average cost in the lost-sales system (when finite). -/
 noncomputable def lostSalesOptCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ) : ℝ :=
   (lostSalesOptCostENNReal μ p h l).toReal
+
 lemma lostSalesOptCost_def (μ : Measure ℝ) (p h : ℝ) (l : ℕ) :
     lostSalesOptCost μ p h l = (lostSalesOptCostENNReal μ p h l).toReal := by rfl
 
@@ -489,6 +520,7 @@ theorem backloggedOptCostENNReal_le (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
     backloggedOptCostENNReal μ p h l ≤ backloggedAvgCostENNReal μ p h l π :=
   iInf_le (fun σ : {σ : SingleSupplierPolicy // IsAdmissibleSingleSupplierPolicy σ} ↦
     backloggedAvgCostENNReal μ p h l σ.1) ⟨π, hπ⟩
+
 /-- The optimal lost-sales `ℝ≥0∞` average cost is at most that of any admissible policy `π`. -/
 theorem lostSalesOptCostENNReal_le (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
     {π : SingleSupplierPolicy} (hπ : IsAdmissibleSingleSupplierPolicy π) :
@@ -503,6 +535,7 @@ theorem backloggedOptCost_le_avgCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
     (hfin : backloggedAvgCostENNReal μ p h l π ≠ ⊤) :
     backloggedOptCost μ p h l ≤ backloggedAvgCost μ p h l π :=
   ENNReal.toReal_mono hfin (backloggedOptCostENNReal_le μ p h l hπ)
+
 /-- The optimal lost-sales real average cost is at most that of any finite-cost admissible
 policy. -/
 theorem lostSalesOptCost_le_avgCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
@@ -513,8 +546,10 @@ theorem lostSalesOptCost_le_avgCost (μ : Measure ℝ) (p h : ℝ) (l : ℕ)
 
 /-- The policy that places zero orders in every period regardless of demand history. -/
 def zeroOrderPolicy : SingleSupplierPolicy where order _ _ := 0
+
 @[simp, grind =] lemma zeroOrderPolicy_order (t : ℕ) (h : Fin t → ℝ) :
     zeroOrderPolicy.order t h = 0 := by rfl
+
 @[grind =] lemma zeroOrderPolicy_orderAt (t : ℕ) (ω : ℕ → ℝ) :
     zeroOrderPolicy.orderAt t ω = 0 := by rfl
 
@@ -546,6 +581,7 @@ def orderUpToAux (S : ℝ) : ∀ t : ℕ, (Fin t → ℝ) → ℝ × ℝ
 
 @[simp, grind =] lemma orderUpToAux_zero (S : ℝ) (h : Fin 0 → ℝ) :
     orderUpToAux S 0 h = (0, max S 0) := by rfl
+
 @[simp, grind =] lemma orderUpToAux_succ (S : ℝ) (t : ℕ) (h : Fin (t + 1) → ℝ) :
     orderUpToAux S (t + 1) h =
       ((orderUpToAux S t (fun i ↦ h i.castSucc)).1 +
@@ -555,8 +591,10 @@ def orderUpToAux (S : ℝ) : ∀ t : ℕ, (Fin t → ℝ) → ℝ × ℝ
 
 /-- Base-stock (order-up-to `S`) ordering policy raising backlogged inventory position to `S`. -/
 def orderUpToPolicy (S : ℝ) : SingleSupplierPolicy where order t h := (orderUpToAux S t h).2
+
 @[simp, grind =] lemma orderUpToPolicy_order (S : ℝ) (t : ℕ) (h : Fin t → ℝ) :
     (orderUpToPolicy S).order t h = (orderUpToAux S t h).2 := by rfl
+
 @[grind =] lemma orderUpToPolicy_orderAt (S : ℝ) (t : ℕ) (ω : ℕ → ℝ) :
     (orderUpToPolicy S).orderAt t ω = (orderUpToAux S t (demandPrefix t ω)).2 := by rfl
 

@@ -409,6 +409,7 @@ noncomputable def constColoringBlowup (α : ℝ) : ℝ :=
 /-- Definitional formula for `constColoringBlowup`. -/
 theorem constColoringBlowup_def (α : ℝ) :
     constColoringBlowup α = (1 - (17999 / 18000 : ℝ) ^ α)⁻¹ := by rfl
+
 /-- Strict positivity of `constColoringBlowup α` for $\alpha > 0$. -/
 theorem constColoringBlowup_pos {α : ℝ} (hα : 0 < α) : 0 < constColoringBlowup α := by
   have hrpow_lt : (17999 / 18000 : ℝ) ^ α < 1 :=
@@ -633,6 +634,7 @@ theorem mem_spencerPolytope_iff {n : ℕ} {S : Fin n → Finset (Fin n)}
 
 /-- Definitional formula for `spencerConst`. -/
 theorem spencerConst_def : spencerConst = 100 * constColoringBlowup (1 / 5) := by rfl
+
 /-- Strict positivity of `spencerConst`. -/
 theorem spencerConst_pos : 0 < spencerConst :=
   mul_pos (by norm_num) (constColoringBlowup_pos (by norm_num))

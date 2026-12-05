@@ -948,10 +948,12 @@ private lemma unitRamp_eq_zero_of_le {u v x : ℝ} (huv : u < v) (hx : x ≤ u) 
   have hdiv : (x - u) / (v - u) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hx) (sub_pos.mpr huv).le
   rw [unitRamp, min_eq_right (hdiv.trans zero_le_one), max_eq_left hdiv]
+
 private lemma unitRamp_eq_one_of_le {u v x : ℝ} (huv : u < v) (hx : v ≤ x) :
     unitRamp u v x = 1 := by
   rw [unitRamp, min_eq_left ((one_le_div (sub_pos.mpr huv)).mpr (by linarith)),
     max_eq_right zero_le_one]
+
 private lemma unitRamp_eq_linear_of_mem {u v x : ℝ} (huv : u < v) (h1 : u ≤ x) (h2 : x ≤ v) :
     unitRamp u v x = (x - u) / (v - u) := by
   have hden : 0 < v - u := sub_pos.mpr huv

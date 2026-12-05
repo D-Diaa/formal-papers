@@ -92,7 +92,9 @@ private lemma exists_minimal_left_ideal_idempotent {M : Type*} [Nonempty M] [Sem
     _ = e := hz
 
 private abbrev LaverLetter := Finset ℕ
+
 private abbrev LaverWord := {l : List LaverLetter // l ≠ []}
+
 private abbrev LaverSymWord := {l : List (Option LaverLetter) // l ≠ []}
 
 private instance : Semigroup LaverWord where
@@ -104,6 +106,7 @@ private instance : Semigroup LaverSymWord where
   mul_assoc u v w := Subtype.ext (List.append_assoc u.1 v.1 w.1)
 
 private instance : Nonempty LaverWord := ⟨⟨[∅], by simp⟩⟩
+
 private instance : Nonempty LaverSymWord := ⟨⟨[none], by simp⟩⟩
 
 private def isVarWord (w : LaverSymWord) : Prop := none ∈ w.1

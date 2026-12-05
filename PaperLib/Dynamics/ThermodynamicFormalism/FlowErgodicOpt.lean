@@ -96,9 +96,11 @@ variable {X : Type*} [MeasurableSpace X]
 /-- The set of probability measures on `X` preserved by every time-$t$ map `g t`. -/
 def flowInvariantProbSet (g : ℝ → X → X) : Set (ProbabilityMeasure X) :=
   {μ : ProbabilityMeasure X | ∀ t : ℝ, MeasurePreserving (g t) (μ : Measure X) (μ : Measure X)}
+
 lemma flowInvariantProbSet_def (g : ℝ → X → X) : flowInvariantProbSet g =
     {μ : ProbabilityMeasure X |
       ∀ t : ℝ, MeasurePreserving (g t) (μ : Measure X) (μ : Measure X)} := rfl
+
 @[simp, grind =] lemma mem_flowInvariantProbSet_iff {g : ℝ → X → X} {μ : ProbabilityMeasure X} :
     μ ∈ flowInvariantProbSet g ↔
       ∀ t : ℝ, MeasurePreserving (g t) (μ : Measure X) (μ : Measure X) := Iff.rfl
@@ -113,11 +115,14 @@ theorem mem_flowInvariantProbSet_iff_map_eq {g : ℝ → X → X} (hmeas : ∀ t
 /-- The set of `g`-invariant probability measures supported on `K ⊆ X` (`μ Kᶜ = 0`). -/
 def flowInvariantProbOn (g : ℝ → X → X) (K : Set X) : Set (ProbabilityMeasure X) :=
   {μ ∈ flowInvariantProbSet g | (μ : Measure X) Kᶜ = 0}
+
 lemma flowInvariantProbOn_def (g : ℝ → X → X) (K : Set X) :
     flowInvariantProbOn g K = {μ ∈ flowInvariantProbSet g | (μ : Measure X) Kᶜ = 0} := rfl
+
 @[simp, grind =] lemma mem_flowInvariantProbOn_iff {g : ℝ → X → X} {K : Set X}
     {μ : ProbabilityMeasure X} :
     μ ∈ flowInvariantProbOn g K ↔ μ ∈ flowInvariantProbSet g ∧ (μ : Measure X) Kᶜ = 0 := Iff.rfl
+
 @[simp, grind =] lemma flowInvariantProbOn_univ (g : ℝ → X → X) :
     flowInvariantProbOn g Set.univ = flowInvariantProbSet g := by ext μ; simp
 
@@ -139,6 +144,7 @@ theorem mem_flowInvariantProbMeasures_iff_mem_flowInvariantProbOn {g : ℝ → X
   simp only [mem_flowInvariantProbMeasures_iff, mem_flowInvariantProbOn_iff,
     mem_flowInvariantProbSet_iff]
   exact ⟨fun ⟨_, h, hK, hi⟩ ↦ ⟨⟨h, hK⟩, hi⟩, fun ⟨⟨h, hK⟩, hi⟩ ↦ ⟨inferInstance, h, hK, hi⟩⟩
+
 /-- Bridge on `Set.univ` connecting `flowInvariantProbMeasures` with `flowInvariantProbSet`. -/
 theorem mem_flowInvariantProbMeasures_univ_iff_mem_flowInvariantProbSet {g : ℝ → X → X}
     {φ : X → ℝ} {μ : ProbabilityMeasure X} :
@@ -159,6 +165,7 @@ theorem convex_toMeasure_image_flowInvariantProbOn (g : ℝ → X → X) (K : Se
     a • (μ₁ : Measure X) + b • (μ₂ : Measure X)
   ext s hs; simp [Measure.map_apply (hμ₁ t).measurable hs, add_apply,
     (hμ₁ t).measure_preimage hs.nullMeasurableSet, (hμ₂ t).measure_preimage hs.nullMeasurableSet]
+
 /-- `ℝ≥0`-convexity of the underlying measure image of `Dynamics.flowInvariantProbSet`. -/
 theorem convex_toMeasure_image_flowInvariantProbSet (g : ℝ → X → X) :
     Convex ℝ≥0 (((↑) : ProbabilityMeasure X → Measure X) '' flowInvariantProbSet g) := by
@@ -178,6 +185,7 @@ theorem mem_flowInvariantProbMeasures_iff_mem_flowInvariantProbOn_of_bcf [OpensM
 theorem convex_toWeakDualBCF_image_flowInvariantProbSet [OpensMeasurableSpace X] (g : ℝ → X → X) :
     Convex ℝ (ProbabilityMeasure.toWeakDualBCF '' flowInvariantProbSet g) :=
   convex_image_toWeakDualBCF_of_convex_toMeasure (convex_toMeasure_image_flowInvariantProbSet g)
+
 /-- Weak-$*$ `ℝ`-convexity of `Dynamics.flowInvariantProbOn` under `toWeakDualBCF`. -/
 theorem convex_toWeakDualBCF_image_flowInvariantProbOn [OpensMeasurableSpace X]
     (g : ℝ → X → X) (K : Set X) :
@@ -324,9 +332,11 @@ noncomputable def empiricalProbMeasure (g : ℝ → X → X) (x : X) (T : ℝ) (
         Real.volume_Ioc, sub_zero]
       exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hT).ne' ENNReal.ofReal_ne_top⟩
     infer_instance⟩
+
 lemma empiricalProbMeasure_def (g : ℝ → X → X) (x : X) (T : ℝ) (hT : 0 < T) :
     (empiricalProbMeasure g x T hT : Measure X) =
       ((ENNReal.ofReal T)⁻¹ • volume.restrict (Set.Ioc 0 T)).map (fun t ↦ g t x) := rfl
+
 @[simp, grind =] lemma toMeasure_empiricalProbMeasure (g : ℝ → X → X) (x : X) (T : ℝ)
     (hT : 0 < T) : (empiricalProbMeasure g x T hT).toMeasure =
       ((ENNReal.ofReal T)⁻¹ • volume.restrict (Set.Ioc 0 T)).map (fun t ↦ g t x) := rfl
@@ -621,11 +631,14 @@ variable {X : Type*}
 /-- Spatial supremum of the time-$T$ Birkhoff integral over `K`. -/
 noncomputable def maxBirkhoffAvg (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) (T : ℝ) : ℝ :=
   sSup ((fun x ↦ flowBirkhoffIntegral g φ T x) '' K)
+
 lemma maxBirkhoffAvg_def (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) (T : ℝ) :
     maxBirkhoffAvg g K φ T = sSup ((fun x ↦ flowBirkhoffIntegral g φ T x) '' K) := rfl
+
 /-- Spatial infimum of the time-$T$ Birkhoff integral over `K`. -/
 noncomputable def minBirkhoffAvg (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) (T : ℝ) : ℝ :=
   sInf ((fun x ↦ flowBirkhoffIntegral g φ T x) '' K)
+
 lemma minBirkhoffAvg_def (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) (T : ℝ) :
     minBirkhoffAvg g K φ T = sInf ((fun x ↦ flowBirkhoffIntegral g φ T x) '' K) := rfl
 
@@ -634,19 +647,24 @@ lemma minBirkhoffAvg_def (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) (T :
   by_cases hK : K.Nonempty
   · simp [maxBirkhoffAvg_def, hK.image_const]
   · rw [Set.not_nonempty_iff_eq_empty.mp hK, maxBirkhoffAvg_def, Set.image_empty, Real.sSup_empty]
+
 @[simp, grind =] lemma maxBirkhoffAvg_neg_potential (g : ℝ → X → X) (K : Set X) (φ : X → ℝ)
     (T : ℝ) : maxBirkhoffAvg g K (-φ) T = -minBirkhoffAvg g K φ T := by
   simp only [maxBirkhoffAvg_def, minBirkhoffAvg_def, flowBirkhoffIntegral_neg_potential,
     image_neg_eq, Real.sSup_neg]
+
 @[simp, grind =] lemma minBirkhoffAvg_neg_potential (g : ℝ → X → X) (K : Set X) (φ : X → ℝ)
     (T : ℝ) : minBirkhoffAvg g K (-φ) T = -maxBirkhoffAvg g K φ T := by
   have h := maxBirkhoffAvg_neg_potential g K (-φ) T; rw [neg_neg] at h; linarith
+
 @[simp, grind =] lemma minBirkhoffAvg_zero (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) :
     minBirkhoffAvg g K φ 0 = 0 := by
   have h := maxBirkhoffAvg_zero g K (-φ); rw [maxBirkhoffAvg_neg_potential] at h; linarith
+
 /-- For nonempty `K`, `maxBirkhoffAvg` of a constant potential `c` equals `T * c`. -/
 theorem maxBirkhoffAvg_const (g : ℝ → X → X) {K : Set X} (hK : K.Nonempty) (c T : ℝ) :
     maxBirkhoffAvg g K (fun _ ↦ c) T = T * c := by simp [maxBirkhoffAvg_def, hK.image_const]
+
 /-- For nonempty `K`, `minBirkhoffAvg` of a constant potential `c` equals `T * c`. -/
 theorem minBirkhoffAvg_const (g : ℝ → X → X) {K : Set X} (hK : K.Nonempty) (c T : ℝ) :
     minBirkhoffAvg g K (fun _ ↦ c) T = T * c := by simp [minBirkhoffAvg_def, hK.image_const]
@@ -657,25 +675,32 @@ variable [MeasurableSpace X]
 /-- The ergodic maximum (supremum of invariant integrals) of `φ` for flow `g` on `K`. -/
 noncomputable def ergodicMax (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) : ℝ :=
   sSup ((fun μ : ProbabilityMeasure X ↦ ∫ x, φ x ∂(μ : Measure X)) '' flowInvariantProbOn g K)
+
 lemma ergodicMax_def (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) : ergodicMax g K φ =
     sSup ((fun μ : ProbabilityMeasure X ↦ ∫ x, φ x ∂(μ : Measure X)) ''
       flowInvariantProbOn g K) := rfl
+
 /-- The ergodic minimum (infimum of invariant integrals) of `φ` for flow `g` on `K`. -/
 noncomputable def ergodicMin (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) : ℝ :=
   sInf ((fun μ : ProbabilityMeasure X ↦ ∫ x, φ x ∂(μ : Measure X)) '' flowInvariantProbOn g K)
+
 lemma ergodicMin_def (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) : ergodicMin g K φ =
     sInf ((fun μ : ProbabilityMeasure X ↦ ∫ x, φ x ∂(μ : Measure X)) ''
       flowInvariantProbOn g K) := rfl
+
 /-- For nonempty `flowInvariantProbOn g K`, `ergodicMax` of a constant equals `c`. -/
 theorem ergodicMax_const {g : ℝ → X → X} {K : Set X} (hne : (flowInvariantProbOn g K).Nonempty)
     (c : ℝ) : ergodicMax g K (fun _ ↦ c) = c := by simp [ergodicMax_def, hne.image_const]
+
 /-- For nonempty `flowInvariantProbOn g K`, `ergodicMin` of a constant equals `c`. -/
 theorem ergodicMin_const {g : ℝ → X → X} {K : Set X} (hne : (flowInvariantProbOn g K).Nonempty)
     (c : ℝ) : ergodicMin g K (fun _ ↦ c) = c := by simp [ergodicMin_def, hne.image_const]
+
 @[simp, grind =] lemma ergodicMax_neg_potential (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) :
     ergodicMax g K (-φ) = -ergodicMin g K φ := by
   simp only [ergodicMax_def, ergodicMin_def, Pi.neg_apply, integral_neg, image_neg_eq,
     Real.sSup_neg]
+
 @[simp, grind =] lemma ergodicMin_neg_potential (g : ℝ → X → X) (K : Set X) (φ : X → ℝ) :
     ergodicMin g K (-φ) = -ergodicMax g K φ := by
   have h := ergodicMax_neg_potential g K (-φ); rw [neg_neg] at h; linarith
@@ -912,6 +937,7 @@ theorem ergodicMax_id_bool (φ : Bool → ℝ) :
   exact le_antisymm (csSup_le ⟨_, δ false, hδ false, rfl⟩ fun _ ⟨μ, _, hr⟩ ↦ hr ▸ hle μ)
     (max_le (by simpa [δ] using le_csSup hbdd ⟨δ false, hδ false, rfl⟩)
       (by simpa [δ] using le_csSup hbdd ⟨δ true, hδ true, rfl⟩))
+
 /-- **Identity-flow witness on `Bool` (dual minimum)**: `ergodicMin = min (φ false) (φ true)`. -/
 theorem ergodicMin_id_bool (φ : Bool → ℝ) :
     ergodicMin (fun _ (b : Bool) ↦ b) Set.univ φ = min (φ false) (φ true) := by
@@ -921,13 +947,17 @@ theorem ergodicMin_id_bool (φ : Bool → ℝ) :
 /-- The $2$-periodic rotation flow on `AddCircle (2 : ℝ)`: `t ↦ (x ↦ (t : AddCircle 2) + x)`. -/
 def circleRotationFlow (t : ℝ) (x : AddCircle (2 : ℝ)) : AddCircle (2 : ℝ) :=
   (t : AddCircle (2 : ℝ)) + x
+
 lemma circleRotationFlow_def (t : ℝ) (x : AddCircle (2 : ℝ)) :
     circleRotationFlow t x = (t : AddCircle (2 : ℝ)) + x := rfl
+
 @[simp, grind =] lemma circleRotationFlow_zero (x : AddCircle (2 : ℝ)) :
     circleRotationFlow 0 x = x := by simp [circleRotationFlow_def]
+
 /-- Joint continuity of `Dynamics.circleRotationFlow`. -/
 theorem continuous_circleRotationFlow : Continuous (Function.uncurry circleRotationFlow) :=
   ((AddCircle.continuous_mk' (2 : ℝ)).comp continuous_fst).add continuous_snd
+
 /-- Additivity of `Dynamics.circleRotationFlow`. -/
 theorem circleRotationFlow_add (s t : ℝ) (x : AddCircle (2 : ℝ)) :
     circleRotationFlow (s + t) x = circleRotationFlow s (circleRotationFlow t x) := by
@@ -936,11 +966,14 @@ theorem circleRotationFlow_add (s t : ℝ) (x : AddCircle (2 : ℝ)) :
 /-- The real cosine observable `x ↦ (fourier 1 x).re` on `AddCircle (2 : ℝ)`. -/
 noncomputable def circleCosPotential (x : AddCircle (2 : ℝ)) : ℝ :=
   (fourier (T := (2 : ℝ)) (1 : ℤ) x).re
+
 lemma circleCosPotential_def (x : AddCircle (2 : ℝ)) :
     circleCosPotential x = (fourier (T := (2 : ℝ)) (1 : ℤ) x).re := rfl
+
 /-- Continuity of `Dynamics.circleCosPotential`. -/
 theorem continuous_circleCosPotential : Continuous circleCosPotential :=
   Complex.continuous_re.comp (fourier (T := (2 : ℝ)) (1 : ℤ)).continuous
+
 @[simp, grind =] lemma circleCosPotential_coe (a : ℝ) :
     circleCosPotential (a : AddCircle (2 : ℝ)) = Real.cos (Real.pi * a) := by
   rw [circleCosPotential_def, fourier_coe_apply,
@@ -989,6 +1022,7 @@ private lemma image_integral_circleCosPotential_eq_singleton :
 theorem ergodicMax_circleRotationFlow_eq_zero :
     ergodicMax circleRotationFlow Set.univ circleCosPotential = 0 := by
   rw [ergodicMax_def, image_integral_circleCosPotential_eq_singleton, csSup_singleton]
+
 /-- Dual minimum witness: `ergodicMin` of `Dynamics.circleCosPotential` is also `0`. -/
 theorem ergodicMin_circleRotationFlow_eq_zero :
     ergodicMin circleRotationFlow Set.univ circleCosPotential = 0 := by

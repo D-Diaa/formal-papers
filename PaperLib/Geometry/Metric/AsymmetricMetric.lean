@@ -69,6 +69,7 @@ def IsAsymmetricEMetric (d : X → X → ℝ≥0∞) : Prop :=
 
 lemma isAsymmetricEMetric_def (d : X → X → ℝ≥0∞) :
     IsAsymmetricEMetric d = ((∀ x y, d x y = 0 ↔ x = y) ∧ ∀ x y z, d x z ≤ d x y + d y z) := rfl
+
 @[grind =] lemma isAsymmetricEMetric_iff {d : X → X → ℝ≥0∞} :
     IsAsymmetricEMetric d ↔ (∀ x y, d x y = 0 ↔ x = y) ∧ ∀ x y z, d x z ≤ d x y + d y z := Iff.rfl
 
@@ -77,17 +78,22 @@ variable {d : X → X → ℝ≥0∞}
 /-- Point-separation equivalence $d(x, y) = 0 \iff x = y$ for an extended asymmetric metric. -/
 lemma IsAsymmetricEMetric.eq_zero_iff (hd : IsAsymmetricEMetric d) {x y : X} :
     d x y = 0 ↔ x = y := hd.1 x y
+
 lemma IsAsymmetricEMetric.eq_of_eq_zero (hd : IsAsymmetricEMetric d) {x y : X} (h : d x y = 0) :
     x = y := hd.eq_zero_iff.1 h
+
 /-- Every point has zero distance to itself under an extended asymmetric metric. -/
 lemma IsAsymmetricEMetric.self_eq_zero (hd : IsAsymmetricEMetric d) (x : X) : d x x = 0 :=
   hd.eq_zero_iff.2 rfl
+
 /-- Distinct points have strictly positive forward distance under an extended asymmetric metric. -/
 lemma IsAsymmetricEMetric.pos_of_ne (hd : IsAsymmetricEMetric d) {x y : X} (hxy : x ≠ y) :
     0 < d x y := pos_iff_ne_zero.2 fun h ↦ hxy (hd.eq_of_eq_zero h)
+
 /-- Forward triangle inequality $d(x, z) \le d(x, y) + d(y, z)$. -/
 lemma IsAsymmetricEMetric.triangle (hd : IsAsymmetricEMetric d) (x y z : X) :
     d x z ≤ d x y + d y z := hd.2 x y z
+
 /-- The transpose $(x, y) \mapsto d(y, x)$ of an extended asymmetric metric is again one. -/
 theorem IsAsymmetricEMetric.swap (hd : IsAsymmetricEMetric d) :
     IsAsymmetricEMetric (fun x y ↦ d y x) :=
@@ -118,48 +124,65 @@ theorem not_forall_edist_add_le_real : ¬ ∀ x y z : ℝ, edist x y + edist y z
 /-- Open forward ball $B^+_d(x, r) = \{y \in X \mid d(x, y) < r\}$. -/
 @[expose]
 def forwardEBall (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) : Set X := {y | d x y < r}
+
 /-- Forward sphere $S^+_d(x, r) = \{y \in X \mid d(x, y) = r\}$. -/
 @[expose]
 def forwardAsymmetricESphere (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) : Set X := {y | d x y = r}
+
 /-- Closed forward ball $\overline{B}^+_d(x, r) = \{y \in X \mid d(x, y) \le r\}$. -/
 @[expose]
 def forwardEClosedBall (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) : Set X := {y | d x y ≤ r}
+
 /-- Open backward ball $B^-_d(x, r) = \{y \in X \mid d(y, x) < r\}$. -/
 @[expose]
 def backwardEBall (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) : Set X := {y | d y x < r}
 
 lemma forwardEBall_def (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) :
     forwardEBall d x r = {y | d x y < r} := rfl
+
 lemma forwardAsymmetricESphere_def (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) :
     forwardAsymmetricESphere d x r = {y | d x y = r} := rfl
+
 lemma forwardEClosedBall_def (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) :
     forwardEClosedBall d x r = {y | d x y ≤ r} := rfl
+
 lemma backwardEBall_def (d : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) :
     backwardEBall d x r = {y | d y x < r} := rfl
 
 section BallLemmas
 variable {d : X → X → ℝ≥0∞} {x y : X} {r r₁ r₂ : ℝ≥0∞}
 @[simp, grind =] lemma mem_forwardEBall : y ∈ forwardEBall d x r ↔ d x y < r := Iff.rfl
+
 @[simp, grind =] lemma mem_forwardAsymmetricESphere :
     y ∈ forwardAsymmetricESphere d x r ↔ d x y = r := Iff.rfl
+
 @[simp, grind =] lemma mem_forwardEClosedBall : y ∈ forwardEClosedBall d x r ↔ d x y ≤ r := Iff.rfl
+
 @[simp, grind =] lemma mem_backwardEBall : y ∈ backwardEBall d x r ↔ d y x < r := Iff.rfl
+
 /-- The center $x$ belongs to $B^+_d(x, r)$ whenever $r > 0$. -/
 theorem self_mem_forwardEBall (hd : IsAsymmetricEMetric d) (hr : 0 < r) : x ∈ forwardEBall d x r :=
   by simpa [hd.self_eq_zero x] using hr
+
 theorem self_mem_backwardEBall (hd : IsAsymmetricEMetric d) (hr : 0 < r) :
     x ∈ backwardEBall d x r := by simpa [hd.self_eq_zero x] using hr
+
 theorem self_mem_forwardEClosedBall (hd : IsAsymmetricEMetric d) (x : X) (r : ℝ≥0∞) :
     x ∈ forwardEClosedBall d x r := by simp [hd.self_eq_zero x]
+
 lemma forwardEBall_mono (h : r₁ ≤ r₂) : forwardEBall d x r₁ ⊆ forwardEBall d x r₂ :=
   fun _ hy ↦ mem_forwardEBall.2 ((mem_forwardEBall.1 hy).trans_le h)
+
 lemma backwardEBall_mono (h : r₁ ≤ r₂) : backwardEBall d x r₁ ⊆ backwardEBall d x r₂ :=
   fun _ hy ↦ mem_backwardEBall.2 ((mem_backwardEBall.1 hy).trans_le h)
+
 lemma forwardEClosedBall_mono (h : r₁ ≤ r₂) :
     forwardEClosedBall d x r₁ ⊆ forwardEClosedBall d x r₂ :=
   fun _ hy ↦ mem_forwardEClosedBall.2 ((mem_forwardEClosedBall.1 hy).trans h)
+
 lemma forwardEBall_subset_forwardEClosedBall : forwardEBall d x r ⊆ forwardEClosedBall d x r :=
   fun _ hy ↦ mem_forwardEClosedBall.2 (mem_forwardEBall.1 hy).le
+
 lemma forwardEClosedBall_subset_forwardEBall (h : r₁ < r₂) :
     forwardEClosedBall d x r₁ ⊆ forwardEBall d x r₂ :=
   fun _ hy ↦ mem_forwardEBall.2 ((mem_forwardEClosedBall.1 hy).trans_lt h)
@@ -297,9 +320,11 @@ variable {d : X → X → ℝ≥0∞}
 
 lemma IsTopologyCompatibleAsymmetricEMetric.isAsymmetricEMetric
     (hd : IsTopologyCompatibleAsymmetricEMetric d) : IsAsymmetricEMetric d := hd.1
+
 lemma IsTopologyCompatibleAsymmetricEMetric.hasBasis_forwardEBall
     (hd : IsTopologyCompatibleAsymmetricEMetric d) (x : X) :
     (𝓝 x).HasBasis (fun r : ℝ ↦ 0 < r) (fun r ↦ forwardEBall d x (ENNReal.ofReal r)) := hd.2.1 x
+
 lemma IsTopologyCompatibleAsymmetricEMetric.hasBasis_backwardEBall
     (hd : IsTopologyCompatibleAsymmetricEMetric d) (x : X) :
     (𝓝 x).HasBasis (fun r : ℝ ↦ 0 < r) (fun r ↦ backwardEBall d x (ENNReal.ofReal r)) := hd.2.2 x
@@ -426,9 +451,11 @@ namespace Metric
 @[expose]
 def IsForwardBounded {X : Type*} (d : X → X → ℝ≥0∞) (s : Set X) : Prop :=
   ∃ (x : X) (r : ℝ), 0 < r ∧ s ⊆ forwardEBall d x (ENNReal.ofReal r)
+
 lemma isForwardBounded_def {X : Type*} (d : X → X → ℝ≥0∞) (s : Set X) :
     IsForwardBounded d s = (∃ (x : X) (r : ℝ), 0 < r ∧ s ⊆ forwardEBall d x (ENNReal.ofReal r)) :=
   rfl
+
 @[grind =] lemma isForwardBounded_iff {X : Type*} {d : X → X → ℝ≥0∞} {s : Set X} :
     IsForwardBounded d s ↔ ∃ (x : X) (r : ℝ), 0 < r ∧ s ⊆ forwardEBall d x (ENNReal.ofReal r) :=
   Iff.rfl
@@ -495,10 +522,12 @@ variable {X : Type*} [TopologicalSpace X]
 @[expose]
 def IsForwardComplete (d : X → X → ℝ≥0∞) : Prop :=
   ∀ u : ℕ → X, EMetric.IsForwardCauchySeq d u → ∃ x : X, Tendsto u atTop (𝓝 x)
+
 lemma isForwardComplete_def (d : X → X → ℝ≥0∞) :
     IsForwardComplete d =
       (∀ u : ℕ → X, EMetric.IsForwardCauchySeq d u → ∃ x : X, Tendsto u atTop (𝓝 x)) :=
   rfl
+
 @[grind =] lemma isForwardComplete_iff {d : X → X → ℝ≥0∞} :
     IsForwardComplete d ↔
       ∀ u : ℕ → X, EMetric.IsForwardCauchySeq d u → ∃ x : X, Tendsto u atTop (𝓝 x) :=
@@ -539,35 +568,43 @@ def IsAsymmetricLengthMetric (d : X → X → ℝ≥0∞) : Prop :=
       ∃ γ : ℝ → X, ContinuousOn γ (Icc 0 1) ∧ γ 0 = x ∧ γ 1 = y ∧
         ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, s ≤ t →
           d (γ s) (γ t) ≤ ENNReal.ofReal ((t - s) * L)
+
 lemma isAsymmetricLengthMetric_def (d : X → X → ℝ≥0∞) :
     IsAsymmetricLengthMetric d = (IsTopologyCompatibleAsymmetricEMetric d ∧ (∀ x y : X, d x y < ⊤) ∧
       Continuous (fun p : X × X ↦ d p.1 p.2) ∧ ∀ (x y : X) (L : ℝ), (d x y).toReal < L →
         ∃ γ : ℝ → X, ContinuousOn γ (Icc 0 1) ∧ γ 0 = x ∧ γ 1 = y ∧
           ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, s ≤ t →
             d (γ s) (γ t) ≤ ENNReal.ofReal ((t - s) * L)) := rfl
+
 @[grind =] lemma isAsymmetricLengthMetric_iff {d : X → X → ℝ≥0∞} :
     IsAsymmetricLengthMetric d ↔ IsTopologyCompatibleAsymmetricEMetric d ∧ (∀ x y : X, d x y < ⊤) ∧
       Continuous (fun p : X × X ↦ d p.1 p.2) ∧ ∀ (x y : X) (L : ℝ), (d x y).toReal < L →
         ∃ γ : ℝ → X, ContinuousOn γ (Icc 0 1) ∧ γ 0 = x ∧ γ 1 = y ∧
           ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, s ≤ t →
             d (γ s) (γ t) ≤ ENNReal.ofReal ((t - s) * L) := Iff.rfl
+
 lemma IsAsymmetricLengthMetric.isTopologyCompatibleAsymmetricEMetric {d : X → X → ℝ≥0∞}
     (hd : IsAsymmetricLengthMetric d) : IsTopologyCompatibleAsymmetricEMetric d := hd.1
+
 lemma IsAsymmetricLengthMetric.lt_top {d : X → X → ℝ≥0∞} (hd : IsAsymmetricLengthMetric d)
     (x y : X) : d x y < ⊤ := hd.2.1 x y
+
 lemma IsAsymmetricLengthMetric.continuous {d : X → X → ℝ≥0∞} (hd : IsAsymmetricLengthMetric d) :
     Continuous (fun p : X × X ↦ d p.1 p.2) := hd.2.2.1
+
 lemma IsAsymmetricLengthMetric.exists_curve_of_toReal_lt {d : X → X → ℝ≥0∞}
     (hd : IsAsymmetricLengthMetric d) {x y : X} {L : ℝ} (hL : (d x y).toReal < L) :
     ∃ γ : ℝ → X, ContinuousOn γ (Icc 0 1) ∧ γ 0 = x ∧ γ 1 = y ∧
       ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, s ≤ t →
         d (γ s) (γ t) ≤ ENNReal.ofReal ((t - s) * L) := hd.2.2.2 x y L hL
+
 private lemma tendsto_const_div_nat_add_zero (c a : ℝ) :
     Tendsto (fun n : ℕ ↦ c / ((n : ℝ) + a)) atTop (𝓝 0) := by
   have hden := tendsto_atTop_add_const_right atTop a tendsto_natCast_atTop_atTop
   have hmul : Tendsto (fun n : ℕ ↦ c * ((n : ℝ) + a)⁻¹) atTop (𝓝 (c * 0)) :=
     tendsto_const_nhds.mul hden.inv_tendsto_atTop
   rw [mul_zero] at hmul; exact hmul.congr fun _ ↦ (div_eq_mul_inv _ _).symm
+
 private lemma exists_pos_isCompact_forwardEClosedBall [LocallyCompactSpace X] {d : X → X → ℝ≥0∞}
     (hd : IsTopologyCompatibleAsymmetricEMetric d) (x : X) :
     ∃ r > 0, IsCompact (forwardEClosedBall d x (ENNReal.ofReal r)) := by
@@ -785,8 +822,10 @@ namespace Metric
 section PosLogBenchmark
 private noncomputable def posLogRealDist (x y : Ioi (0 : ℝ)) : ℝ :=
   |y.1 - x.1| + max 0 (Real.log (x.1 / y.1))
+
 private lemma posLogRealDist_nonneg (x y : Ioi (0 : ℝ)) : 0 ≤ posLogRealDist x y :=
   add_nonneg (abs_nonneg _) (le_max_left 0 _)
+
 private lemma posLogRealDist_eq_sub_log (x y : Ioi (0 : ℝ)) :
     posLogRealDist x y = |y.1 - x.1| + max 0 (Real.log x.1 - Real.log y.1) := by
   rw [posLogRealDist, Real.log_div x.2.ne' y.2.ne']
@@ -795,8 +834,10 @@ private lemma posLogRealDist_eq_sub_log (x y : Ioi (0 : ℝ)) :
 @[expose]
 noncomputable def posLogAsymmetricEDist (x y : Ioi (0 : ℝ)) : ℝ≥0∞ :=
   ENNReal.ofReal (|y.1 - x.1| + max 0 (Real.log (x.1 / y.1)))
+
 lemma posLogAsymmetricEDist_def (x y : Ioi (0 : ℝ)) :
     posLogAsymmetricEDist x y = ENNReal.ofReal (|y.1 - x.1| + max 0 (Real.log (x.1 / y.1))) := rfl
+
 @[simp, grind =] lemma posLogAsymmetricEDist_apply (x y : Ioi (0 : ℝ)) :
     posLogAsymmetricEDist x y = ENNReal.ofReal (|y.1 - x.1| + max 0 (Real.log (x.1 / y.1))) := rfl
 
@@ -874,16 +915,21 @@ theorem isTopologyCompatibleAsymmetricEMetric_posLogAsymmetricEDist :
   · change |y.1 - x.1| ≤ _; rw [abs_sub_comm]; linarith [le_max_left 0 (Real.log (y.1 / x.1))]
 
 private noncomputable def posLogPotential (u : ℝ) : ℝ := u + Real.log u
+
 private lemma strictMonoOn_posLogPotential : StrictMonoOn posLogPotential (Ioi 0) :=
   fun _ ha _ _ hab ↦ add_lt_add hab (Real.log_lt_log ha hab)
+
 private def lerpClamp (a b t : ℝ) : ℝ := (1 - max 0 (min 1 t)) * a + max 0 (min 1 t) * b
+
 private lemma continuous_lerpClamp (a b : ℝ) : Continuous (lerpClamp a b) := by
   have hc : Continuous (fun t : ℝ ↦ max 0 (min 1 t)) :=
     continuous_const.max (continuous_const.min continuous_id)
   exact ((continuous_const.sub hc).mul continuous_const).add (hc.mul continuous_const)
+
 private lemma lerpClamp_of_mem (a b : ℝ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     lerpClamp a b t = (1 - t) * a + t * b := by
   simp [lerpClamp, min_eq_right ht.2, max_eq_right ht.1]
+
 private lemma lerpClamp_mem_Icc {a b : ℝ} (hab : a ≤ b) (t : ℝ) : lerpClamp a b t ∈ Icc a b := by
   have h0 : 0 ≤ max 0 (min 1 t) := le_max_left 0 _
   have h1 : max 0 (min 1 t) ≤ 1 := max_le zero_le_one (min_le_left 1 t)

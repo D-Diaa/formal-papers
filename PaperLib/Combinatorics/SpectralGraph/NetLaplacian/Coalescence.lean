@@ -71,10 +71,13 @@ theorem coalesceInr_def (u : V₁) (v : V₂) (y : V₂) :
 
 @[simp] theorem coalesceInl_self (u : V₁) (v : V₂) : coalesceInl u v u = none := by
   classical simp [coalesceInl_def]
+
 @[simp] theorem coalesceInr_self (u : V₁) (v : V₂) : coalesceInr u v v = none := by
   classical simp [coalesceInr_def]
+
 theorem coalesceInl_of_ne {u : V₁} (v : V₂) {x : V₁} (hx : x ≠ u) :
     coalesceInl u v x = some (.inl ⟨x, hx⟩) := by classical simp [coalesceInl_def, hx]
+
 theorem coalesceInr_of_ne (u : V₁) {v y : V₂} (hy : y ≠ v) :
     coalesceInr u v y = some (.inr ⟨y, hy⟩) := by classical simp [coalesceInr_def, hy]
 
@@ -90,11 +93,14 @@ theorem coalesceInr_injective (u : V₁) (v : V₂) : Function.Injective (coales
 
 @[simp] theorem coalesceInl_eq_coalesceInl_iff (u : V₁) (v : V₂) (x₁ x₂ : V₁) :
     coalesceInl u v x₁ = coalesceInl u v x₂ ↔ x₁ = x₂ := (coalesceInl_injective u v).eq_iff
+
 @[simp] theorem coalesceInr_eq_coalesceInr_iff (u : V₁) (v : V₂) (y₁ y₂ : V₂) :
     coalesceInr u v y₁ = coalesceInr u v y₂ ↔ y₁ = y₂ := (coalesceInr_injective u v).eq_iff
+
 @[simp] theorem coalesceInl_eq_none_iff (u : V₁) (v : V₂) (x : V₁) :
     coalesceInl u v x = none ↔ x = u := by
   rw [← coalesceInl_self u v, coalesceInl_eq_coalesceInl_iff]
+
 @[simp] theorem coalesceInr_eq_none_iff (u : V₁) (v : V₂) (y : V₂) :
     coalesceInr u v y = none ↔ y = v := by
   rw [← coalesceInr_self u v, coalesceInr_eq_coalesceInr_iff]
@@ -206,22 +212,27 @@ private lemma coalesce_adj_inr_aux {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph
     (u : V₁) (v : V₂) (x₁ x₂ : V₁) :
     (Γ₁.coalesce Γ₂ u v).pos.Adj (coalesceInl u v x₁) (coalesceInl u v x₂) ↔
       Γ₁.pos.Adj x₁ x₂ := ⟨coalesce_adj_inl_aux, fun h ↦ Or.inl ⟨x₁, x₂, rfl, rfl, h⟩⟩
+
 @[simp] theorem coalesce_pos_adj_inr (Γ₁ : SignedSimpleGraph V₁) (Γ₂ : SignedSimpleGraph V₂)
     (u : V₁) (v : V₂) (y₁ y₂ : V₂) :
     (Γ₁.coalesce Γ₂ u v).pos.Adj (coalesceInr u v y₁) (coalesceInr u v y₂) ↔
       Γ₂.pos.Adj y₁ y₂ := ⟨coalesce_adj_inr_aux, fun h ↦ Or.inr ⟨y₁, y₂, rfl, rfl, h⟩⟩
+
 @[simp] theorem coalesce_neg_adj_inl (Γ₁ : SignedSimpleGraph V₁) (Γ₂ : SignedSimpleGraph V₂)
     (u : V₁) (v : V₂) (x₁ x₂ : V₁) :
     (Γ₁.coalesce Γ₂ u v).neg.Adj (coalesceInl u v x₁) (coalesceInl u v x₂) ↔
       Γ₁.neg.Adj x₁ x₂ := ⟨coalesce_adj_inl_aux, fun h ↦ Or.inl ⟨x₁, x₂, rfl, rfl, h⟩⟩
+
 @[simp] theorem coalesce_neg_adj_inr (Γ₁ : SignedSimpleGraph V₁) (Γ₂ : SignedSimpleGraph V₂)
     (u : V₁) (v : V₂) (y₁ y₂ : V₂) :
     (Γ₁.coalesce Γ₂ u v).neg.Adj (coalesceInr u v y₁) (coalesceInr u v y₂) ↔
       Γ₂.neg.Adj y₁ y₂ := ⟨coalesce_adj_inr_aux, fun h ↦ Or.inr ⟨y₁, y₂, rfl, rfl, h⟩⟩
+
 theorem coalesce_toSimpleGraph_adj_inl (Γ₁ : SignedSimpleGraph V₁) (Γ₂ : SignedSimpleGraph V₂)
     (u : V₁) (v : V₂) (x₁ x₂ : V₁) :
     (Γ₁.coalesce Γ₂ u v).toSimpleGraph.Adj (coalesceInl u v x₁) (coalesceInl u v x₂) ↔
       Γ₁.toSimpleGraph.Adj x₁ x₂ := by simp [toSimpleGraph_adj]
+
 theorem coalesce_toSimpleGraph_adj_inr (Γ₁ : SignedSimpleGraph V₁) (Γ₂ : SignedSimpleGraph V₂)
     (u : V₁) (v : V₂) (y₁ y₂ : V₂) :
     (Γ₁.coalesce Γ₂ u v).toSimpleGraph.Adj (coalesceInr u v y₁) (coalesceInr u v y₂) ↔
@@ -519,11 +530,14 @@ def IsCoalescenceDecomp (Γ : SignedSimpleGraph V) (w : V) (V₁ V₂ : Set V) :
 theorem isCoalescenceDecomp_def (Γ : SignedSimpleGraph V) (w : V) (V₁ V₂ : Set V) :
     Γ.IsCoalescenceDecomp w V₁ V₂ = (V₁ ∪ V₂ = Set.univ ∧ V₁ ∩ V₂ = {w} ∧
       ∀ x ∈ V₁, ∀ y ∈ V₂, x ≠ w → y ≠ w → ¬Γ.toSimpleGraph.Adj x y) := rfl
+
 @[simp, grind =] theorem isCoalescenceDecomp_iff {Γ : SignedSimpleGraph V} {w : V} {V₁ V₂ : Set V} :
     Γ.IsCoalescenceDecomp w V₁ V₂ ↔ V₁ ∪ V₂ = Set.univ ∧ V₁ ∩ V₂ = {w} ∧
       ∀ x ∈ V₁, ∀ y ∈ V₂, x ≠ w → y ≠ w → ¬Γ.toSimpleGraph.Adj x y := Iff.rfl
+
 theorem IsCoalescenceDecomp.mem_left {Γ : SignedSimpleGraph V} {w : V} {V₁ V₂ : Set V}
     (h : Γ.IsCoalescenceDecomp w V₁ V₂) : w ∈ V₁ := (h.2.1.symm ▸ Set.mem_singleton w).1
+
 theorem IsCoalescenceDecomp.mem_right {Γ : SignedSimpleGraph V} {w : V} {V₁ V₂ : Set V}
     (h : Γ.IsCoalescenceDecomp w V₁ V₂) : w ∈ V₂ := (h.2.1.symm ▸ Set.mem_singleton w).2
 

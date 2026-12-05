@@ -70,8 +70,10 @@ private noncomputable def cohomEquivOfRetract : N ≃ₗ[k] ↥H :=
     (LinearMap.ext fun n ↦ by
       change (B.liftQ π hπB) (B.mkQ (ι n)) = n
       rw [Submodule.mkQ_apply, Submodule.liftQ_apply, hπι])
+
 private lemma cohomEquivOfRetract_coe_apply (n : N) :
     (cohomEquivOfRetract d B H hH ι π hdι hπB hπι hret n : C₀ ⧸ B) = B.mkQ (ι n) := rfl
+
 private lemma cohomEquivOfRetract_symm_apply (x : ↥H) (z : C₀) (hx : (x : C₀ ⧸ B) = B.mkQ z) :
     (cohomEquivOfRetract d B H hH ι π hdι hπB hπι hret).symm x = π z := by
   change (B.liftQ π hπB) x.1 = π z; rw [hx, Submodule.mkQ_apply, Submodule.liftQ_apply]
@@ -96,9 +98,11 @@ variable {k : Type*} [CommRing k] {r : ℕ}
 private lemma smul_tmul_single_eq (m : Fin r → ℕ) (c a : k) (η : ExteriorAlgebra k (Fin r → k)) :
     c • (single m a ⊗ₜ[k] η) = single m (c * a) ⊗ₜ[k] η := by
   rw [TensorProduct.smul_tmul', smul_single, smul_eq_mul]
+
 private lemma single_tmul_smul_eq (m : Fin r → ℕ) (a c : k) (η : ExteriorAlgebra k (Fin r → k)) :
     single m a ⊗ₜ[k] (c • η) = single m (c * a) ⊗ₜ[k] η := by
   rw [TensorProduct.tmul_smul, smul_tmul_single_eq]
+
 private lemma lift_constr_single_tmul {N : Type*} [AddCommGroup N] [Module k N]
     (F : (Fin r → ℕ) → ExteriorAlgebra k (Fin r → k) →ₗ[k] N)
     (m : Fin r → ℕ) (a : k) (η : ExteriorAlgebra k (Fin r → k)) :
@@ -107,6 +111,7 @@ private lemma lift_constr_single_tmul {N : Type*} [AddCommGroup N] [Module k N]
   have hs : (single m a : Alog[k, r]) = a • AddMonoidAlgebra.basis (Fin r → ℕ) k m := by
     simp [smul_single]
   rw [hs, TensorProduct.smul_tmul, TensorProduct.lift.tmul, Basis.constr_basis, map_smul]
+
 private lemma map_constr_single_tmul {N₁ N₂ : Type*} [AddCommGroup N₁] [Module k N₁]
     [AddCommGroup N₂] [Module k N₂] (F : (Fin r → ℕ) → N₁) (m : Fin r → ℕ) (a : k) (ω : N₂) :
     TensorProduct.map ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k F) LinearMap.id
@@ -115,6 +120,7 @@ private lemma map_constr_single_tmul {N₁ N₂ : Type*} [AddCommGroup N₁] [Mo
     simp [smul_single]
   rw [hs, TensorProduct.smul_tmul, TensorProduct.map_tmul, Basis.constr_basis,
     LinearMap.id_apply, ← TensorProduct.smul_tmul]
+
 private lemma mem_baseChange_of_single_tmul (s : ℕ) (F : Ωlog[k, r] →ₗ[k] Ωlog[k, r])
     (f : Alog[k, r]) (ω : ExteriorAlgebra k (Fin r → k))
     (hF : ∀ (m : Fin r → ℕ) (a : k),
@@ -124,6 +130,7 @@ private lemma mem_baseChange_of_single_tmul (s : ℕ) (F : Ωlog[k, r] →ₗ[k]
     Finsupp.linearCombination_apply, Finsupp.sum, TensorProduct.sum_tmul, map_sum]
   refine sum_mem fun m _ ↦ ?_
   rw [AddMonoidAlgebra.basis_apply, smul_single, smul_eq_mul, mul_one]; exact hF m _
+
 private lemma clifford_contract_comm {ξ : Module.Dual k (Fin r → k)} {v : Fin r → k}
     {η : ExteriorAlgebra k (Fin r → k)} :
     ExteriorAlgebra.ι k v *
@@ -134,6 +141,7 @@ private lemma clifford_contract_comm {ξ : Module.Dual k (Fin r → k)} {v : Fin
   change CliffordAlgebra.ι 0 v * CliffordAlgebra.contractLeft ξ η +
     CliffordAlgebra.contractLeft ξ (CliffordAlgebra.ι 0 v * η) = _
   rw [hc, add_sub_cancel]
+
 private lemma vanish_zero_deg_of_kill_one (K : Ωlog[k, r] →ₗ[k] Ωlog[k, r])
     (h1 : ∀ (m : Fin r → ℕ) (a : k), K (single m a ⊗ₜ[k] 1) = 0) (z : Ωlog[k, r; 0]) :
     K (LinearMap.baseChange Alog[k, r] (⋀[k]^0 (Fin r → k)).subtype z) = 0 := by
@@ -145,6 +153,7 @@ private lemma vanish_zero_deg_of_kill_one (K : Ωlog[k, r] →ₗ[k] Ωlog[k, r]
     Finsupp.linearCombination_apply, Finsupp.sum, TensorProduct.sum_tmul, map_sum,
     Finset.sum_eq_zero, smul_zero]
   intro m _; rw [AddMonoidAlgebra.basis_apply, smul_single, smul_eq_mul, mul_one, h1]
+
 private lemma diff_contract_single_tmul (m : Fin r → ℕ) (i₀ : Fin r) (u : k)
     (hu : u * (m i₀ : k) = 1) (η : ExteriorAlgebra k (Fin r → k)) :
     single m u ⊗ₜ[k] (ExteriorAlgebra.ι k (logWeightVector k r m) *
@@ -157,6 +166,7 @@ private lemma diff_contract_single_tmul (m : Fin r → ℕ) (i₀ : Fin r) (u : 
   change single m u ⊗ₜ[k] (((LinearMap.proj i₀ : (Fin r → k) →ₗ[k] k) (logWeightVector k r m)) •
     η) = _
   rw [LinearMap.proj_apply, logWeightVector_apply, single_tmul_smul_eq, mul_comm, hu]
+
 private lemma degree_homotopy_eq (K P : Ωlog[k, r] →ₗ[k] Ωlog[k, r])
     (Pdeg : ∀ q : ℕ, Ωlog[k, r; q] →ₗ[k] Ωlog[k, r; q])
     (hK1 : ∀ (m : Fin r → ℕ) (a : k), K (single m a ⊗ₜ[k] 1) = 0)
@@ -179,6 +189,7 @@ private lemma degree_homotopy_eq (K P : Ωlog[k, r] →ₗ[k] Ωlog[k, r])
   · rw [map_add, map_sub, baseChange_subtype_logDeRhamDegreeDiff,
       baseChange_subtype_liftExtDegree, baseChange_subtype_liftExtDegree,
       baseChange_subtype_logDeRhamDegreeDiff, hPdeg (q + 1), hhtpy]
+
 private lemma cocycle_sub_mem_exact_of_homotopy
     (Kdeg : ∀ q : ℕ, Ωlog[k, r; q + 1] →ₗ[k] Ωlog[k, r; q])
     (Pdeg : ∀ q : ℕ, Ωlog[k, r; q] →ₗ[k] Ωlog[k, r; q])
@@ -195,16 +206,19 @@ private lemma cocycle_sub_mem_exact_of_homotopy
   | succ q' =>
     rw [logDeRhamExactSubmodule_succ]
     refine ⟨Kdeg q' z, ?_⟩; have h := hhtpy.2 q' z; rw [hz, map_zero, add_zero] at h; exact h
+
 private noncomputable def weightZeroDegreeProj (q : ℕ) : Ωlog[k, r; q] →ₗ[k] ⋀[k]^q (Fin r → k) :=
   (TensorProduct.lid k _).toLinearMap ∘ₗ
     TensorProduct.map ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m : Fin r → ℕ ↦
       if m = 0 then (1 : k) else 0) LinearMap.id
+
 private lemma weightZeroDegreeProj_single_tmul (q : ℕ) (m : Fin r → ℕ) (a : k)
     (ω : ⋀[k]^q (Fin r → k)) :
     weightZeroDegreeProj q (single m a ⊗ₜ[k] ω) = if m = 0 then a • ω else 0 := by
   rw [weightZeroDegreeProj, LinearMap.comp_apply, map_constr_single_tmul,
     LinearEquiv.coe_coe, TensorProduct.lid_tmul]
   split_ifs <;> simp
+
 private lemma baseChange_subtype_single_zero_weightZeroDegreeProj (q : ℕ) (z : Ωlog[k, r; q]) :
     LinearMap.baseChange Alog[k, r] (⋀[k]^q (Fin r → k)).subtype
         (single 0 1 ⊗ₜ[k] weightZeroDegreeProj q z) =
@@ -221,6 +235,7 @@ private lemma baseChange_subtype_single_zero_weightZeroDegreeProj (q : ℕ) (z :
   split_ifs with hm
   · subst hm; rw [Submodule.coe_smul, single_tmul_smul_eq, mul_one]
   · simp
+
 private lemma weightZeroDegreeProj_exact_le_ker (q : ℕ) :
     logDeRhamExactSubmodule k r q ≤ LinearMap.ker (weightZeroDegreeProj q) := by
   cases q with
@@ -260,6 +275,7 @@ noncomputable def ratLogHomotopy : Ωlog[k, r] →ₗ[k] Ωlog[k, r] :=
       let i₀ := logFirstActiveIndex m hm
       algebraMap ℚ k ((m i₀ : ℚ)⁻¹) • (TensorProduct.mk k _ _ (single m 1) ∘ₗ
         CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm k (Fin r → k))) (LinearMap.proj i₀))
+
 /-- Definitional unfolding of `ratLogHomotopy k r`. -/
 theorem ratLogHomotopy_def : ratLogHomotopy k r =
     TensorProduct.lift ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m ↦
@@ -269,10 +285,12 @@ theorem ratLogHomotopy_def : ratLogHomotopy k r =
         algebraMap ℚ k ((m i₀ : ℚ)⁻¹) • (TensorProduct.mk k _ _ (single m 1) ∘ₗ
           CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm k (Fin r → k)))
             (LinearMap.proj i₀))) := by rfl
+
 /-- `ratLogHomotopy` vanishes on weight-`0` pure tensors `single 0 a ⊗ₜ η`. -/
 @[simp, grind =] theorem ratLogHomotopy_zero_tmul (a : k) (η : ExteriorAlgebra k (Fin r → k)) :
     ratLogHomotopy k r (single 0 a ⊗ₜ[k] η) = 0 := by
   rw [ratLogHomotopy, lift_constr_single_tmul, dite_eq_left rfl, LinearMap.zero_apply, smul_zero]
+
 /-- Action of `ratLogHomotopy` on a pure tensor of nonzero weight `m ≠ 0`. -/
 @[simp, grind =] theorem ratLogHomotopy_single_tmul_of_ne (m : Fin r → ℕ) (hm : m ≠ 0) (a : k)
     (η : ExteriorAlgebra k (Fin r → k)) : ratLogHomotopy k r (single m a ⊗ₜ[k] η) =
@@ -281,6 +299,7 @@ theorem ratLogHomotopy_def : ratLogHomotopy k r =
           (LinearMap.proj (logFirstActiveIndex m hm)) η := by
   rw [ratLogHomotopy, lift_constr_single_tmul, dite_eq_right hm, LinearMap.smul_apply,
     LinearMap.comp_apply, TensorProduct.mk_apply, smul_tmul_single_eq, smul_tmul_single_eq, mul_one]
+
 /-- Over any `ℚ`-algebra `k`, `d_log ∘ ratLogHomotopy + ratLogHomotopy ∘ d_log = id - π_{m=0}`,
 contracting every nonzero monoid weight `m ≠ 0`. -/
 theorem logDeRhamDiff_ratLogHomotopy_add (z : Ωlog[k, r]) :
@@ -302,6 +321,7 @@ theorem logDeRhamDiff_ratLogHomotopy_add (z : Ωlog[k, r]) :
     have hne : (m (logFirstActiveIndex m hm) : ℚ) ≠ 0 :=
       Nat.cast_ne_zero.mpr (logFirstActiveIndex_ne_zero m hm)
     rw [← map_natCast (algebraMap ℚ k), ← map_mul, inv_mul_cancel₀ hne, map_one]
+
 private lemma ratLogHomotopy_mem_baseChange (q : ℕ) (f : Alog[k, r])
     (ω : ExteriorAlgebra k (Fin r → k)) (hω : ω ∈ ⋀[k]^(q + 1) (Fin r → k)) :
     ratLogHomotopy k r (f ⊗ₜ[k] ω) ∈ (⋀[k]^q (Fin r → k)).baseChange Alog[k, r] :=
@@ -310,6 +330,7 @@ private lemma ratLogHomotopy_mem_baseChange (q : ℕ) (f : Alog[k, r])
     · subst hm; rw [ratLogHomotopy_zero_tmul]; exact zero_mem _
     · rw [ratLogHomotopy_single_tmul_of_ne m hm]
       exact Submodule.tmul_mem_baseChange_of_mem _ (contractLeft_mem_exteriorPower _ hω)
+
 private lemma rat_cocycle_sub_mem_exact (q : ℕ) (z : Ωlog[k, r; q])
     (hz : logDeRhamDegreeDiff k r q z = 0) :
     z - single 0 1 ⊗ₜ[k] weightZeroDegreeProj q z ∈ logDeRhamExactSubmodule k r q :=
@@ -326,6 +347,7 @@ private lemma rat_cocycle_sub_mem_exact (q : ℕ) (z : Ωlog[k, r; q])
       ratLogHomotopy_mem_baseChange
       (fun n w ↦ baseChange_subtype_single_zero_weightZeroDegreeProj n w)
       logDeRhamDiff_ratLogHomotopy_add) q z hz
+
 variable (k r) in
 /-- Over any `ℚ`-algebra `k`, weight-`0` inclusion `ω ↦ single 0 1 ⊗ₜ ω` induces a canonical
 `k`-linear isomorphism `⋀[k]^q (Fin r → k) ≃ₗ[k] logDeRhamCohomology k r q` in every degree `q`. -/
@@ -336,12 +358,14 @@ noncomputable def ratLogDeRhamCohomologyEquiv (q : ℕ) :
     (TensorProduct.mk k Alog[k, r] _ (single 0 1)) (weightZeroDegreeProj q)
     (logDeRhamDegreeDiff_single_zero_tmul q 1) (weightZeroDegreeProj_exact_le_ker q)
     (fun ω ↦ by simp [weightZeroDegreeProj_single_tmul]) (rat_cocycle_sub_mem_exact q)
+
 /-- `ratLogDeRhamCohomologyEquiv k r q` sends `ω` to the cohomology class `[single 0 1 ⊗ₜ ω]`. -/
 @[simp, grind =] theorem ratLogDeRhamCohomologyEquiv_apply (q : ℕ) (ω : ⋀[k]^q (Fin r → k)) :
     ratLogDeRhamCohomologyEquiv k r q ω =
       logDeRhamCohomologyMk (single 0 1 ⊗ₜ[k] ω) (logDeRhamDegreeDiff_single_zero_tmul q 1 ω) :=
   Subtype.ext <| (cohomEquivOfRetract_coe_apply _ _ _ _ _ _ _ _ _ _ ω).trans
     (coe_logDeRhamCohomologyMk _ _).symm
+
 /-- Action of `(ratLogDeRhamCohomologyEquiv k r q).symm` on the class `[single 0 a ⊗ₜ ω]`. -/
 @[simp, grind =] theorem ratLogDeRhamCohomologyEquiv_symm_mk_single_zero (q : ℕ) (a : k)
     (ω : ⋀[k]^q (Fin r → k)) :
@@ -351,6 +375,7 @@ noncomputable def ratLogDeRhamCohomologyEquiv (q : ℕ) :
   apply (ratLogDeRhamCohomologyEquiv k r q).injective
   rw [LinearEquiv.apply_symm_apply, ratLogDeRhamCohomologyEquiv_apply]
   apply Subtype.ext; simp [TensorProduct.tmul_smul, TensorProduct.smul_tmul', smul_single]
+
 variable (k r) in
 /-- Over any `ℚ`-algebra `k`, `H^q(Ω^•_log(k, r), d_log)` is a finite free `k`-module in every
 degree `q : ℕ`. -/
@@ -369,57 +394,71 @@ variable (k r p) in
 /-- Relative Frobenius `k`-algebra endomorphism `Φ_p : x^n ↦ x^{p • n}` on `k[ℕ^r]`. -/
 noncomputable def logFrobeniusEndo : Alog[k, r] →ₐ[k] Alog[k, r] :=
   mapDomainAlgHom k k (nsmulAddMonoidHom p)
+
 /-- Definitional unfolding of `logFrobeniusEndo k r p`. -/
 theorem logFrobeniusEndo_def :
     logFrobeniusEndo k r p = mapDomainAlgHom k k (nsmulAddMonoidHom p) := by rfl
+
 /-- Action of `logFrobeniusEndo` on a monoid-algebra generator `single n a`. -/
 @[simp, grind =] theorem logFrobeniusEndo_single (n : Fin r → ℕ) (a : k) :
     logFrobeniusEndo k r p (single n a) = single (p • n) a := mapDomain_single
+
 /-- On monoid basis elements `x^n`, `Φ_p(x^n) = (x^n)^p`. -/
 theorem logFrobeniusEndo_single_one_eq_pow (n : Fin r → ℕ) :
     logFrobeniusEndo k r p (single n 1) = single n 1 ^ p := by
   rw [logFrobeniusEndo_single, single_pow, one_pow]
+
 variable (k r p) in
 /-- Cochain-level inverse Cartier inclusion `ι_p = Φ_p ⊗ id` on `Ω^•_log(k, r)`. -/
 noncomputable def cartierIncl : Ωlog[k, r] →ₐ[k] Ωlog[k, r] :=
   Algebra.TensorProduct.map (logFrobeniusEndo k r p) (AlgHom.id k _)
+
 /-- Definitional unfolding of `cartierIncl k r p`. -/
 theorem cartierIncl_def :
     cartierIncl k r p = Algebra.TensorProduct.map (logFrobeniusEndo k r p) (AlgHom.id k _) := by rfl
+
 /-- Action of `cartierIncl` on a pure monomial tensor `single n a ⊗ₜ η`. -/
 @[simp, grind =] theorem cartierIncl_single_tmul (n : Fin r → ℕ) (a : k)
     (η : ExteriorAlgebra k (Fin r → k)) :
     cartierIncl k r p (single n a ⊗ₜ[k] η) = single (p • n) a ⊗ₜ[k] η := by simp [cartierIncl]
+
 /-- `ι_p` is a homomorphism of graded `k`-algebras (`ι_p(α ∧ β) = ι_p(α) ∧ ι_p(β)`). -/
 theorem cartierIncl_mul (α β : Ωlog[k, r]) :
     cartierIncl k r p (α * β) = cartierIncl k r p α * cartierIncl k r p β := map_mul _ α β
+
 /-- `Φ_p`-semilinearity of `ι_p` with respect to multiplication by `k[ℕ^r]`. -/
 theorem cartierIncl_smul_algebra (f : Alog[k, r]) (ω : Ωlog[k, r]) :
     cartierIncl k r p ((f ⊗ₜ[k] 1) * ω) =
       (logFrobeniusEndo k r p f ⊗ₜ[k] 1) * cartierIncl k r p ω := by
   rw [map_mul, cartierIncl, Algebra.TensorProduct.map_tmul, AlgHom.id_apply]
+
 variable (k r p) in
 /-- Degree-`q` inverse Cartier inclusion `Ω^q_log(k, r) →ₗ[k] Ω^q_log(k, r)`. -/
 noncomputable def cartierDegreeIncl (q : ℕ) : Ωlog[k, r; q] →ₗ[k] Ωlog[k, r; q] :=
   TensorProduct.map (logFrobeniusEndo k r p).toLinearMap LinearMap.id
+
 /-- Action of `cartierDegreeIncl k r p q` on a pure tensor `f ⊗ₜ ω`. -/
 @[simp, grind =] theorem cartierDegreeIncl_tmul (q : ℕ) (f : Alog[k, r])
     (ω : ⋀[k]^q (Fin r → k)) :
     cartierDegreeIncl k r p q (f ⊗ₜ[k] ω) = logFrobeniusEndo k r p f ⊗ₜ[k] ω := by rfl
+
 /-- Embedding `cartierDegreeIncl k r p q` into `Ωlog[k, r]` recovers `cartierIncl k r p`. -/
 @[simp, grind =] theorem baseChange_subtype_cartierDegreeIncl (q : ℕ) (z : Ωlog[k, r; q]) :
     LinearMap.baseChange Alog[k, r] (⋀[k]^q (Fin r → k)).subtype (cartierDegreeIncl k r p q z) =
       cartierIncl k r p (LinearMap.baseChange Alog[k, r] (⋀[k]^q (Fin r → k)).subtype z) :=
   TensorProduct.inductionOn z (fun _ _ ↦ rfl) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 variable (k r p) in
 /-- Cochain-level direct Cartier projection `Π_p` on `Ω^•_log(k, r)`. -/
 noncomputable def cartierProj : Ωlog[k, r] →ₗ[k] Ωlog[k, r] :=
   TensorProduct.map ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m ↦
     if ∀ i : Fin r, p ∣ m i then single (fun i ↦ m i / p) 1 else 0) LinearMap.id
+
 /-- Definitional unfolding of `cartierProj k r p`. -/
 theorem cartierProj_def : cartierProj k r p =
     TensorProduct.map ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m ↦
       if ∀ i : Fin r, p ∣ m i then single (fun i ↦ m i / p) 1 else 0) LinearMap.id := by rfl
+
 /-- Action of `cartierProj` on a pure monomial tensor `single m a ⊗ₜ η`. -/
 @[simp, grind =] theorem cartierProj_single_tmul (m : Fin r → ℕ) (a : k)
     (η : ExteriorAlgebra k (Fin r → k)) : cartierProj k r p (single m a ⊗ₜ[k] η) =
@@ -428,11 +467,13 @@ theorem cartierProj_def : cartierProj k r p =
   split_ifs
   · rw [smul_single, smul_eq_mul, mul_one]
   · simp
+
 variable (k r p) in
 /-- Degree-`q` direct Cartier projection `Ω^q_log(k, r) →ₗ[k] Ω^q_log(k, r)`. -/
 noncomputable def cartierDegreeProj (q : ℕ) : Ωlog[k, r; q] →ₗ[k] Ωlog[k, r; q] :=
   TensorProduct.map ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m ↦
     if ∀ i : Fin r, p ∣ m i then single (fun i ↦ m i / p) 1 else 0) LinearMap.id
+
 /-- Action of `cartierDegreeProj k r p q` on a pure monomial tensor `single m a ⊗ₜ ω`. -/
 @[simp, grind =] theorem cartierDegreeProj_single_tmul (q : ℕ) (m : Fin r → ℕ) (a : k)
     (ω : ⋀[k]^q (Fin r → k)) : cartierDegreeProj k r p q (single m a ⊗ₜ[k] ω) =
@@ -441,22 +482,27 @@ noncomputable def cartierDegreeProj (q : ℕ) : Ωlog[k, r; q] →ₗ[k] Ωlog[k
   split_ifs
   · rw [smul_single, smul_eq_mul, mul_one]
   · simp
+
 /-- Embedding `cartierDegreeProj k r p q` into `Ωlog[k, r]` recovers `cartierProj k r p`. -/
 @[simp, grind =] theorem baseChange_subtype_cartierDegreeProj (q : ℕ) (z : Ωlog[k, r; q]) :
     LinearMap.baseChange Alog[k, r] (⋀[k]^q (Fin r → k)).subtype (cartierDegreeProj k r p q z) =
       cartierProj k r p (LinearMap.baseChange Alog[k, r] (⋀[k]^q (Fin r → k)).subtype z) :=
   TensorProduct.inductionOn z (fun _ _ ↦ rfl) fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
+
 private lemma cartier_nondiv_nonempty {m : Fin r → ℕ} (hm : ¬ ∀ i : Fin r, p ∣ m i) :
     (Finset.univ.filter fun i : Fin r ↦ ¬ p ∣ m i).Nonempty := by
   rw [Finset.filter_nonempty_iff]; by_contra! hall; exact hm fun i ↦ hall i (Finset.mem_univ i)
+
 variable (p) in
 /-- Minimum non-`p`-divisible coordinate `i₀(m) = min {i : Fin r | ¬ p ∣ m i}`. -/
 def cartierFirstActiveIndex (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p ∣ m i) : Fin r :=
   (Finset.univ.filter fun i : Fin r ↦ ¬ p ∣ m i).min' (cartier_nondiv_nonempty hm)
+
 /-- The coordinate `m (cartierFirstActiveIndex p m hm)` is not divisible by `p`. -/
 theorem cartierFirstActiveIndex_not_dvd (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p ∣ m i) :
     ¬ p ∣ m (cartierFirstActiveIndex p m hm) :=
   (Finset.mem_filter.mp (Finset.min'_mem _ (cartier_nondiv_nonempty hm))).2
+
 /-- Every coordinate strictly preceding `cartierFirstActiveIndex p m hm` is divisible by `p`. -/
 theorem dvd_of_lt_cartierFirstActiveIndex {m : Fin r → ℕ} (hm : ¬ ∀ i : Fin r, p ∣ m i)
     {i : Fin r} (hi : i < cartierFirstActiveIndex p m hm) : p ∣ m i := by
@@ -472,10 +518,12 @@ variable (k p) in
 /-- Unit inverse `u(m) ∈ k` of `(m (i₀(m)) : k)` in characteristic `p`, lifted from `ZMod p`. -/
 def cartierWeightInv (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p ∣ m i) : k :=
   algebraMap (ZMod p) k ((m (cartierFirstActiveIndex p m hm) : ZMod p)⁻¹)
+
 /-- Definitional unfolding of `cartierWeightInv k p m hm`. -/
 theorem cartierWeightInv_def (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p ∣ m i) :
     cartierWeightInv k p m hm =
       algebraMap (ZMod p) k ((m (cartierFirstActiveIndex p m hm) : ZMod p)⁻¹) := by rfl
+
 variable (k r p) in
 /-- Kato's logarithmic Cartier contracting homotopy `K_p` on `Ω^•_log(k, r)`. -/
 noncomputable def cartierHomotopy : Ωlog[k, r] →ₗ[k] Ωlog[k, r] :=
@@ -485,6 +533,7 @@ noncomputable def cartierHomotopy : Ωlog[k, r] →ₗ[k] Ωlog[k, r] :=
       cartierWeightInv k p m hm • (TensorProduct.mk k _ _ (single m 1) ∘ₗ
         CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm k (Fin r → k)))
           (LinearMap.proj (cartierFirstActiveIndex p m hm)))
+
 /-- Definitional unfolding of `cartierHomotopy k r p`. -/
 theorem cartierHomotopy_def : cartierHomotopy k r p =
     TensorProduct.lift ((AddMonoidAlgebra.basis (Fin r → ℕ) k).constr k fun m ↦
@@ -493,11 +542,13 @@ theorem cartierHomotopy_def : cartierHomotopy k r p =
         cartierWeightInv k p m hm • (TensorProduct.mk k _ _ (single m 1) ∘ₗ
           CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm k (Fin r → k)))
             (LinearMap.proj (cartierFirstActiveIndex p m hm)))) := by rfl
+
 /-- `cartierHomotopy` vanishes on pure tensors whose exponent vector `m` is `p`-divisible. -/
 @[simp, grind =] theorem cartierHomotopy_single_tmul_of_dvd (m : Fin r → ℕ)
     (hm : ∀ i : Fin r, p ∣ m i) (a : k) (η : ExteriorAlgebra k (Fin r → k)) :
     cartierHomotopy k r p (single m a ⊗ₜ[k] η) = 0 := by
   rw [cartierHomotopy, lift_constr_single_tmul, dite_eq_left hm, LinearMap.zero_apply, smul_zero]
+
 /-- Action of `cartierHomotopy` on a pure tensor whose exponent vector `m` is not `p`-divisible. -/
 @[simp, grind =] theorem cartierHomotopy_single_tmul_of_not_dvd (m : Fin r → ℕ)
     (hm : ¬ ∀ i : Fin r, p ∣ m i) (a : k) (η : ExteriorAlgebra k (Fin r → k)) :
@@ -507,6 +558,7 @@ theorem cartierHomotopy_def : cartierHomotopy k r p =
           (LinearMap.proj (cartierFirstActiveIndex p m hm)) η := by
   rw [cartierHomotopy, lift_constr_single_tmul, dite_eq_right hm, LinearMap.smul_apply,
     LinearMap.comp_apply, TensorProduct.mk_apply, smul_tmul_single_eq, smul_tmul_single_eq, mul_one]
+
 /-- `d_log ∘ ι_p = 0`: every `p`-power logarithmic form has vanishing differential in char `p`. -/
 theorem logDeRhamDiff_comp_cartierIncl :
     logDeRhamDiff k r ∘ₗ (cartierIncl k r p).toLinearMap = 0 := by
@@ -518,6 +570,7 @@ theorem logDeRhamDiff_comp_cartierIncl :
   simp only [Basis.tensorProduct_apply', AddMonoidAlgebra.basis_apply, LinearMap.comp_apply,
     AlgHom.toLinearMap_apply, LinearMap.zero_apply, cartierIncl_single_tmul,
     logDeRhamDiff_single_tmul, hv0, map_zero, zero_mul, TensorProduct.tmul_zero]
+
 /-- `Π_p ∘ d_log = 0`: `Π_p` annihilates all logarithmic coboundaries in characteristic `p`. -/
 theorem cartierProj_comp_logDeRhamDiff : cartierProj k r p ∘ₗ logDeRhamDiff k r = 0 := by
   refine ((AddMonoidAlgebra.basis (Fin r → ℕ) k).tensorProduct
@@ -529,6 +582,7 @@ theorem cartierProj_comp_logDeRhamDiff : cartierProj k r p ∘ₗ logDeRhamDiff 
       ext i; rw [logWeightVector_apply, Pi.zero_apply]; exact natCast_eq_zero_of_dvd (hm i)
     simp [hv0]
   · rfl
+
 private lemma cartierHomotopy_mem_baseChange (q : ℕ) (f : Alog[k, r])
     (ω : ExteriorAlgebra k (Fin r → k)) (hω : ω ∈ ⋀[k]^(q + 1) (Fin r → k)) :
     cartierHomotopy k r p (f ⊗ₜ[k] ω) ∈ (⋀[k]^q (Fin r → k)).baseChange Alog[k, r] :=
@@ -537,10 +591,12 @@ private lemma cartierHomotopy_mem_baseChange (q : ℕ) (f : Alog[k, r])
     · rw [cartierHomotopy_single_tmul_of_dvd m hm]; exact zero_mem _
     · rw [cartierHomotopy_single_tmul_of_not_dvd m hm]
       exact Submodule.tmul_mem_baseChange_of_mem _ (contractLeft_mem_exteriorPower _ hω)
+
 variable (k r p) in
 /-- Degree-lowering logarithmic Cartier homotopy `Ω^{q+1}_log(k, r) →ₗ[k] Ω^q_log(k, r)`. -/
 noncomputable def cartierDegreeHomotopy (q : ℕ) : Ωlog[k, r; q + 1] →ₗ[k] Ωlog[k, r; q] :=
   liftExtDegree (cartierHomotopy k r p) (cartierHomotopy_mem_baseChange (p := p) q)
+
 /-- Embedding `cartierDegreeHomotopy k r p q` into `Ωlog[k, r]` recovers `cartierHomotopy k r p`. -/
 @[simp, grind =] theorem baseChange_subtype_cartierDegreeHomotopy (q : ℕ)
     (z : Ωlog[k, r; q + 1]) :
@@ -549,12 +605,14 @@ noncomputable def cartierDegreeHomotopy (q : ℕ) : Ωlog[k, r; q + 1] →ₗ[k]
           (LinearMap.baseChange Alog[k, r] (⋀[k]^(q + 1) (Fin r → k)).subtype z) :=
   baseChange_subtype_liftExtDegree (cartierHomotopy k r p)
     (cartierHomotopy_mem_baseChange (p := p) q) z
+
 /-- Every form in the image of `cartierDegreeIncl k r p q` is a `d_log`-cocycle. -/
 @[simp, grind =] theorem logDeRhamDegreeDiff_cartierDegreeIncl (q : ℕ) (ω : Ωlog[k, r; q]) :
     logDeRhamDegreeDiff k r q (cartierDegreeIncl k r p q ω) = 0 := by
   apply TauCeti.exteriorPower.baseChange_subtype_injective _ (q + 1)
   rw [map_zero, baseChange_subtype_logDeRhamDegreeDiff, baseChange_subtype_cartierDegreeIncl]
   exact LinearMap.congr_fun (logDeRhamDiff_comp_cartierIncl (k := k) (r := r) (p := p)) _
+
 private lemma cartierDegreeProj_exact_le_ker (q : ℕ) :
     logDeRhamExactSubmodule k r q ≤ LinearMap.ker (cartierDegreeProj k r p q) := by
   cases q with
@@ -579,11 +637,13 @@ theorem cartierProj_comp_cartierIncl :
   simp only [Basis.tensorProduct_apply', AddMonoidAlgebra.basis_apply, LinearMap.comp_apply,
     AlgHom.toLinearMap_apply, LinearMap.id_apply, cartierIncl_single_tmul, cartierProj_single_tmul,
     ite_eq_left hdvd, hdiv]
+
 private lemma cartierDegreeProj_cartierDegreeIncl (q : ℕ) (ω : Ωlog[k, r; q]) :
     cartierDegreeProj k r p q (cartierDegreeIncl k r p q ω) = ω := by
   apply TauCeti.exteriorPower.baseChange_subtype_injective _ q
   rw [baseChange_subtype_cartierDegreeProj, baseChange_subtype_cartierDegreeIncl]
   exact LinearMap.congr_fun (cartierProj_comp_cartierIncl (k := k) (r := r) (p := p)) _
+
 /-- Classical Cartier twist on coordinate logarithmic differentials:
 `ι_p(x_i ⊗ₜ e_i) = (x_i^{p-1} ⊗ₜ 1) * (x_i ⊗ₜ e_i)`. -/
 theorem cartierIncl_classical_dx (i : Fin r) :
@@ -597,6 +657,7 @@ theorem cartierIncl_classical_dx (i : Fin r) :
   by_cases hj : j = i
   · subst hj; simp only [Pi.single_eq_same, mul_one]; omega
   · simp [Pi.single_eq_of_ne hj]
+
 /-- Under `polyDiffToLogDeRham`, `ι_p` maps `D(X_i)` to `X_i^{p-1} • D(X_i)`. -/
 theorem cartierIncl_polyDiffToLogDeRham_D_X (i : Fin r) :
     cartierIncl k r p (polyDiffToLogDeRham k r
@@ -617,10 +678,12 @@ theorem cartierWeightInv_mul_cast (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p 
   have hcast : (m (cartierFirstActiveIndex p m hm) : k) = algebraMap (ZMod p) k a :=
     (map_natCast (algebraMap (ZMod p) k) _).symm
   rw [cartierWeightInv, hcast, ← map_mul, inv_mul_cancel₀ ha, map_one]
+
 /-- `cartierWeightInv k p m hm` is a unit in `k`. -/
 theorem isUnit_cartierWeightInv (m : Fin r → ℕ) (hm : ¬ ∀ i : Fin r, p ∣ m i) :
     IsUnit (cartierWeightInv k p m hm) :=
   IsUnit.of_mul_eq_one _ (cartierWeightInv_mul_cast (k := k) m hm)
+
 /-- Global logarithmic Cartier cochain homotopy identity in characteristic `p`:
 `d_log ∘ K_p + K_p ∘ d_log = id - ι_p ∘ Π_p`. -/
 theorem logDeRhamDiff_cartierHomotopy_add (z : Ωlog[k, r]) :
@@ -644,6 +707,7 @@ theorem logDeRhamDiff_cartierHomotopy_add (z : Ωlog[k, r]) :
       logDeRhamDiff_single_tmul, cartierHomotopy_single_tmul_of_not_dvd m hm, one_mul]
     exact diff_contract_single_tmul m (cartierFirstActiveIndex p m hm) _
       (cartierWeightInv_mul_cast m hm) _
+
 /-- Degree-wise Cartier homotopy identity (`q = 0` and `q + 1`). -/
 theorem logDeRhamDegreeDiff_cartierDegreeHomotopy_add :
     (∀ z : Ωlog[k, r; 0], cartierDegreeHomotopy k r p 0 (logDeRhamDegreeDiff k r 0 z) =
@@ -664,12 +728,14 @@ theorem logDeRhamDegreeDiff_cartierDegreeHomotopy_add :
       rw [LinearMap.comp_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
         baseChange_subtype_cartierDegreeIncl, baseChange_subtype_cartierDegreeProj])
     (logDeRhamDiff_cartierHomotopy_add (p := p))
+
 private lemma cartier_cocycle_sub_mem_exact (q : ℕ) (z : Ωlog[k, r; q])
     (hz : logDeRhamDegreeDiff k r q z = 0) :
     z - cartierDegreeIncl k r p q (cartierDegreeProj k r p q z) ∈ logDeRhamExactSubmodule k r q :=
   cocycle_sub_mem_exact_of_homotopy (cartierDegreeHomotopy k r p)
     (fun n ↦ cartierDegreeIncl k r p n ∘ₗ cartierDegreeProj k r p n)
     (logDeRhamDegreeDiff_cartierDegreeHomotopy_add (k := k) (r := r) (p := p)) q z hz
+
 variable (k r p) in
 /-- Kato's `k`-linear logarithmic Cartier equivalence
 `C_log⁻¹ : Ω^q_log(k, r) ≃ₗ[k] H^q(Ω^•_log(k, r), d_log)` in prime characteristic `p`. -/
@@ -680,6 +746,7 @@ noncomputable def inverseCartierEquiv (q : ℕ) : Ωlog[k, r; q] ≃ₗ[k] logDe
     (logDeRhamDegreeDiff_cartierDegreeIncl (p := p) q)
     (cartierDegreeProj_exact_le_ker q) (cartierDegreeProj_cartierDegreeIncl q)
     (cartier_cocycle_sub_mem_exact q)
+
 /-- `inverseCartierEquiv k r p q` maps `ω` to the cohomology class `[ι_p(ω)]`. -/
 @[simp, grind =] theorem inverseCartierEquiv_apply (q : ℕ) (ω : Ωlog[k, r; q]) :
     inverseCartierEquiv k r p q ω = logDeRhamCohomologyMk (cartierDegreeIncl k r p q ω)
@@ -687,6 +754,7 @@ noncomputable def inverseCartierEquiv (q : ℕ) : Ωlog[k, r; q] ≃ₗ[k] logDe
   Subtype.ext <| (cohomEquivOfRetract_coe_apply _ _ _ _ _ _ _ _ _ _ ω).trans
     (coe_logDeRhamCohomologyMk (cartierDegreeIncl k r p q ω)
       (logDeRhamDegreeDiff_cartierDegreeIncl (p := p) q ω)).symm
+
 /-- `(inverseCartierEquiv k r p q).symm` evaluates on a cocycle class `[z]` via `Π_p(z)`. -/
 @[simp, grind =] theorem inverseCartierEquiv_symm_mk (q : ℕ) (z : Ωlog[k, r; q])
     (hz : logDeRhamDegreeDiff k r q z = 0) :
@@ -694,37 +762,46 @@ noncomputable def inverseCartierEquiv (q : ℕ) : Ωlog[k, r; q] ≃ₗ[k] logDe
       cartierDegreeProj k r p q z :=
   cohomEquivOfRetract_symm_apply _ _ _ _ _ _ _ _ _ _ (logDeRhamCohomologyMk z hz) z
     (coe_logDeRhamCohomologyMk z hz)
+
 variable (k r p) in
 /-- Kato's inverse logarithmic Cartier map `C_log⁻¹ : Ω^q_log(k, r) →ₗ[k] H^q(Ω^•_log(k, r))`. -/
 noncomputable def inverseCartierMap (q : ℕ) : Ωlog[k, r; q] →ₗ[k] logDeRhamCohomology k r q :=
   (inverseCartierEquiv k r p q).toLinearMap
+
 /-- Definitional unfolding of `inverseCartierMap k r p q`. -/
 theorem inverseCartierMap_def (q : ℕ) :
     inverseCartierMap k r p q = (inverseCartierEquiv k r p q).toLinearMap := by rfl
+
 variable (k r p) in
 /-- Kato's direct logarithmic Cartier map `C_log : H^q(Ω^•_log(k, r)) →ₗ[k] Ω^q_log(k, r)`. -/
 noncomputable def directCartierMap (q : ℕ) : logDeRhamCohomology k r q →ₗ[k] Ωlog[k, r; q] :=
   (inverseCartierEquiv k r p q).symm.toLinearMap
+
 /-- Definitional unfolding of `directCartierMap k r p q`. -/
 theorem directCartierMap_def (q : ℕ) :
     directCartierMap k r p q = (inverseCartierEquiv k r p q).symm.toLinearMap := by rfl
+
 /-- `inverseCartierMap k r p q` maps `ω` to the cohomology class `[ι_p(ω)]`. -/
 @[simp, grind =] theorem inverseCartierMap_apply (q : ℕ) (ω : Ωlog[k, r; q]) :
     inverseCartierMap k r p q ω = logDeRhamCohomologyMk (cartierDegreeIncl k r p q ω)
       (logDeRhamDegreeDiff_cartierDegreeIncl (p := p) q ω) := inverseCartierEquiv_apply q ω
+
 /-- `directCartierMap k r p q` evaluates on a cocycle class `[z]` via `Π_p(z)`. -/
 @[simp, grind =] theorem directCartierMap_mk (q : ℕ) (z : Ωlog[k, r; q])
     (hz : logDeRhamDegreeDiff k r q z = 0) :
     directCartierMap k r p q (logDeRhamCohomologyMk z hz) = cartierDegreeProj k r p q z :=
   inverseCartierEquiv_symm_mk q z hz
+
 /-- `C_log ∘ C_log⁻¹ = id` in every degree `q : ℕ`. -/
 @[simp, grind =] theorem directCartierMap_comp_inverseCartierMap (q : ℕ) :
     directCartierMap k r p q ∘ₗ inverseCartierMap k r p q = LinearMap.id :=
   (inverseCartierEquiv k r p q).symm_comp
+
 /-- `C_log⁻¹ ∘ C_log = id` in every degree `q : ℕ`. -/
 @[simp, grind =] theorem inverseCartierMap_comp_directCartierMap (q : ℕ) :
     inverseCartierMap k r p q ∘ₗ directCartierMap k r p q = LinearMap.id :=
   (inverseCartierEquiv k r p q).comp_symm
+
 /-- `C_log⁻¹` intertwines the wedge product on `Ω^•_log(k, r)` with the cup product on cohomology:
 `C_log⁻¹(α ∧ β) = C_log⁻¹(α) ⌣ C_log⁻¹(β)`. -/
 theorem inverseCartierMap_wedge (q₁ q₂ : ℕ) (α : Ωlog[k, r; q₁]) (β : Ωlog[k, r; q₂]) :
@@ -740,6 +817,7 @@ theorem inverseCartierMap_wedge (q₁ q₂ : ℕ) (α : Ωlog[k, r; q₁]) (β :
   rw [baseChange_subtype_cartierDegreeIncl, baseChange_subtype_logDeRhamWedge,
     baseChange_subtype_logDeRhamWedge, baseChange_subtype_cartierDegreeIncl,
     baseChange_subtype_cartierDegreeIncl, map_mul]
+
 variable (k r p) in
 /-- Explicit `k`-basis of `H^0(Ω^•_log(k, r), d_log)` in characteristic `p`, indexed by `ℕ^r`. -/
 noncomputable def logDeRhamCohomologyZeroBasis :
@@ -748,12 +826,14 @@ noncomputable def logDeRhamCohomologyZeroBasis :
     TensorProduct.congr (LinearEquiv.refl k _) (exteriorPower.zeroEquiv k (Fin r → k)) ≪≫ₗ
       TensorProduct.rid k _
   (AddMonoidAlgebra.basis (Fin r → ℕ) k).map (e0.symm ≪≫ₗ inverseCartierEquiv k r p 0)
+
 /-- Evaluation of `logDeRhamCohomologyZeroBasis` at an exponent `n : Fin r → ℕ`. -/
 @[simp, grind =] theorem logDeRhamCohomologyZeroBasis_apply (n : Fin r → ℕ) :
     logDeRhamCohomologyZeroBasis k r p n =
       inverseCartierEquiv k r p 0
         (single n 1 ⊗ₜ[k] (exteriorPower.zeroEquiv k (Fin r → k)).symm 1) := by
   simp [logDeRhamCohomologyZeroBasis]
+
 variable (k r p) in
 /-- Explicit `k`-basis of `H^1(Ω^•_log(k, r), d_log)` in characteristic `p`, indexed by
 `(Fin r → ℕ) × Set.powersetCard (Fin r) 1`. -/
@@ -761,6 +841,7 @@ noncomputable def logDeRhamCohomologyOneBasis :
     Basis ((Fin r → ℕ) × Set.powersetCard (Fin r) 1) k (logDeRhamCohomology k r 1) :=
   ((AddMonoidAlgebra.basis (Fin r → ℕ) k).tensorProduct
     ((Pi.basisFun k (Fin r)).exteriorPower 1)).map (inverseCartierEquiv k r p 1)
+
 /-- Evaluation of `logDeRhamCohomologyOneBasis` at `(n, S)`. -/
 @[simp, grind =] theorem logDeRhamCohomologyOneBasis_apply (n : Fin r → ℕ)
     (S : Set.powersetCard (Fin r) 1) : logDeRhamCohomologyOneBasis k r p (n, S) =
@@ -782,6 +863,7 @@ theorem free_and_infinite_logDeRhamCohomology_zero_and_one (k : Type*) [CommRing
   have : Nonempty ↥(Set.powersetCard (Fin r) 1) := ⟨⟨{⟨0, hr⟩}, Finset.card_singleton _⟩⟩
   exact ⟨infinite_of_basis (logDeRhamCohomologyZeroBasis k r p),
     infinite_of_basis (logDeRhamCohomologyOneBasis k r p)⟩
+
 /-- Explicit non-vanishing witness `[x_0^p ⊗ e_0] = C_log⁻¹(x_0 ⊗ e_0) ≠ 0` in `H^1(Ω^•_log(k, r))`
 for a nontrivial `ZMod p`-algebra `k` (`p` prime) and `1 ≤ r`. -/
 theorem inverseCartierMap_x0_dlog_ne_zero (k : Type*) [CommRing k] [Nontrivial k]

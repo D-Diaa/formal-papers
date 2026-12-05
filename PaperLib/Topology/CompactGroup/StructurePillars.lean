@@ -1295,8 +1295,10 @@ instance instGroupIndiscretePerm3 : Group IndiscretePerm3 where
 instance instInhabitedIndiscretePerm3 : Inhabited IndiscretePerm3 := ⟨1⟩
 
 @[simp, grind =] theorem IndiscretePerm3.toPerm_one : (1 : IndiscretePerm3).toPerm = 1 := (rfl)
+
 @[simp, grind =] theorem IndiscretePerm3.toPerm_mul (a b : IndiscretePerm3) :
     (a * b).toPerm = a.toPerm * b.toPerm := (rfl)
+
 @[simp, grind =] theorem IndiscretePerm3.toPerm_inv (a : IndiscretePerm3) :
     a⁻¹.toPerm = a.toPerm⁻¹ := (rfl)
 
@@ -1307,6 +1309,7 @@ def indiscretePerm3MulEquiv : IndiscretePerm3 ≃* Equiv.Perm (Fin 3) :=
 
 @[simp, grind =] theorem indiscretePerm3MulEquiv_apply (a : IndiscretePerm3) :
     indiscretePerm3MulEquiv a = a.toPerm := (rfl)
+
 @[simp, grind =] theorem indiscretePerm3MulEquiv_symm_apply (σ : Equiv.Perm (Fin 3)) :
     indiscretePerm3MulEquiv.symm σ = ⟨σ⟩ := (rfl)
 

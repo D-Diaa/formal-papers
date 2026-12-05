@@ -79,19 +79,25 @@ variable {R}
 
 /-- Top-left scalar coordinate of `diagIdempotentOne R`. -/
 @[simp, grind =] theorem diagIdempotentOne_a : (diagIdempotentOne R).a = 1 := by rfl
+
 /-- Bottom-right scalar coordinate of `diagIdempotentOne R`. -/
 @[simp, grind =] theorem diagIdempotentOne_b : (diagIdempotentOne R).b = 0 := by rfl
+
 /-- Top-right vector coordinate of `diagIdempotentOne R`. -/
 @[simp, grind =] theorem diagIdempotentOne_v : (diagIdempotentOne R).v = 0 := by rfl
+
 /-- Bottom-left vector coordinate of `diagIdempotentOne R`. -/
 @[simp, grind =] theorem diagIdempotentOne_w : (diagIdempotentOne R).w = 0 := by rfl
 
 /-- Top-left scalar coordinate of `diagIdempotentTwo R`. -/
 @[simp, grind =] theorem diagIdempotentTwo_a : (diagIdempotentTwo R).a = 0 := by rfl
+
 /-- Bottom-right scalar coordinate of `diagIdempotentTwo R`. -/
 @[simp, grind =] theorem diagIdempotentTwo_b : (diagIdempotentTwo R).b = 1 := by rfl
+
 /-- Top-right vector coordinate of `diagIdempotentTwo R`. -/
 @[simp, grind =] theorem diagIdempotentTwo_v : (diagIdempotentTwo R).v = 0 := by rfl
+
 /-- Bottom-left vector coordinate of `diagIdempotentTwo R`. -/
 @[simp, grind =] theorem diagIdempotentTwo_w : (diagIdempotentTwo R).w = 0 := by rfl
 
@@ -230,19 +236,25 @@ theorem lowerVec_def (w : Fin 3 → R) : lowerVec R w = ⟨0, 0, 0, w⟩ := by r
 
 /-- Top-left scalar coordinate of `upperVec R v`. -/
 @[simp, grind =] theorem upperVec_a (v : Fin 3 → R) : (upperVec R v).a = 0 := by rfl
+
 /-- Bottom-right scalar coordinate of `upperVec R v`. -/
 @[simp, grind =] theorem upperVec_b (v : Fin 3 → R) : (upperVec R v).b = 0 := by rfl
+
 /-- Top-right vector coordinate of `upperVec R v`. -/
 @[simp, grind =] theorem upperVec_v (v : Fin 3 → R) : (upperVec R v).v = v := by rfl
+
 /-- Bottom-left vector coordinate of `upperVec R v`. -/
 @[simp, grind =] theorem upperVec_w (v : Fin 3 → R) : (upperVec R v).w = 0 := by rfl
 
 /-- Top-left scalar coordinate of `lowerVec R w`. -/
 @[simp, grind =] theorem lowerVec_a (w : Fin 3 → R) : (lowerVec R w).a = 0 := by rfl
+
 /-- Bottom-right scalar coordinate of `lowerVec R w`. -/
 @[simp, grind =] theorem lowerVec_b (w : Fin 3 → R) : (lowerVec R w).b = 0 := by rfl
+
 /-- Top-right vector coordinate of `lowerVec R w`. -/
 @[simp, grind =] theorem lowerVec_v (w : Fin 3 → R) : (lowerVec R w).v = 0 := by rfl
+
 /-- Bottom-left vector coordinate of `lowerVec R w`. -/
 @[simp, grind =] theorem lowerVec_w (w : Fin 3 → R) : (lowerVec R w).w = w := by rfl
 

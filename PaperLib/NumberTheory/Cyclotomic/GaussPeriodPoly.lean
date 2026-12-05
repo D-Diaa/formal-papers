@@ -62,36 +62,44 @@ theorem legendreSym_neg_one_eq_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     legendreSym p (-1) = (-1 : ℤ) ^ ((p - 1) / 2) := by
   rcases (Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp2 with ⟨k, rfl⟩
   rw [legendreSym.at_neg_one hp2, ZMod.χ₄_eq_neg_one_pow (by omega)]; congr 1; omega
+
 /-- Bridge to `TauCeti.Multiquadratic.oddPrimeDiscriminant`: $\left(\frac{-1}{p}\right) p = p^*$. -/
 theorem legendreSym_neg_one_mul_eq_oddPrimeDiscriminant {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     legendreSym p (-1) * (p : ℤ) = oddPrimeDiscriminant p := by
   rw [legendreSym_neg_one_eq_pow hp2,
     oddPrimeDiscriminant_eq_neg_one_pow_pred_div_two_mul ((Fact.out : p.Prime).odd_of_ne_two hp2)]
+
 /-- For any odd natural number $p$, $4$ divides $1 - p^*$ in $\mathbb{Z}$. -/
 theorem four_dvd_one_sub_oddPrimeDiscriminant {p : ℕ} (hp : Odd p) :
     (4 : ℤ) ∣ 1 - oddPrimeDiscriminant p := by
   have := oddPrimeDiscriminant_mod_four_eq_one_iff.mpr hp; omega
+
 /-- For any odd natural number $p$, $4$ divides $1 - (-1)^{(p - 1)/2} p$ in $\mathbb{Z}$. -/
 theorem four_dvd_one_sub_neg_one_pow_mul {p : ℕ} (hp : Odd p) :
     (4 : ℤ) ∣ 1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ) :=
   oddPrimeDiscriminant_eq_neg_one_pow_pred_div_two_mul hp ▸ four_dvd_one_sub_oddPrimeDiscriminant hp
+
 /-- For any odd prime $p \ne 2$, $4$ divides $1 - \left(\frac{-1}{p}\right) p$ in $\mathbb{Z}$. -/
 theorem four_dvd_one_sub_legendreSym_neg_one_mul {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     (4 : ℤ) ∣ 1 - legendreSym p (-1) * (p : ℤ) :=
   legendreSym_neg_one_eq_pow hp2 ▸
     four_dvd_one_sub_neg_one_pow_mul ((Fact.out : p.Prime).odd_of_ne_two hp2)
+
 /-- The **algebraic quadratic Gauss sum** $g_p(z) = \sum_{a \in \mathbb{Z}/p\mathbb{Z}}
 \left(\frac{\widetilde{a}}{p}\right) z^{\widetilde{a}}$ over a commutative ring $R$ at $p \ne 0$. -/
 def algQuadGaussSum {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) : R :=
   ∑ a : ZMod p, (jacobiSym a.val p : R) * z ^ a.val
+
 /-- Definitional unfolding of `ZMod.algQuadGaussSum`. -/
 theorem algQuadGaussSum_def {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     algQuadGaussSum p z = ∑ a : ZMod p, (jacobiSym a.val p : R) * z ^ a.val := rfl
+
 /-- At a prime $p$, `ZMod.algQuadGaussSum p z` equals
 $\sum_{a \in \mathbb{Z}/p\mathbb{Z}} \left(\frac{\widetilde{a}}{p}\right) z^{\widetilde{a}}$. -/
 theorem algQuadGaussSum_eq_sum_legendreSym {R : Type*} [CommRing R] (p : ℕ) [Fact p.Prime]
     (z : R) : algQuadGaussSum p z = ∑ a : ZMod p, (legendreSym p a.val : R) * z ^ a.val := by
   simp_rw [algQuadGaussSum_def, ← jacobiSym.legendreSym.to_jacobiSym]
+
 /-- At modulus $p = 1$, the algebraic quadratic Gauss sum equals $1$. -/
 @[simp, grind =]
 theorem algQuadGaussSum_one_left {R : Type*} [CommRing R] (z : R) : algQuadGaussSum 1 z = 1 := by
@@ -100,28 +108,34 @@ theorem algQuadGaussSum_one_left {R : Type*} [CommRing R] (z : R) : algQuadGauss
     exact ⟨fun _ ↦ Finset.mem_singleton.mpr (Subsingleton.elim x 0), fun _ ↦ Finset.mem_univ _⟩
   rw [algQuadGaussSum_def, hu, Finset.sum_singleton, val_zero, pow_zero, jacobiSym.one_right,
     Int.cast_one, mul_one]
+
 /-- Ring homomorphisms commute with `ZMod.algQuadGaussSum`. -/
 theorem map_algQuadGaussSum {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p : ℕ)
     [NeZero p] (z : R) : f (algQuadGaussSum p z) = algQuadGaussSum p (f z) := by
   simp only [algQuadGaussSum_def, map_sum, map_mul, map_intCast, map_pow]
+
 /-- The **universal quadratic period polynomial**
 $P_p(X) = X^2 + X + \frac{1 - (-1)^{(p - 1)/2} p}{4} \in R[X]$ over a commutative ring $R$. -/
 noncomputable def quadPeriodPoly (p : ℕ) (R : Type*) [CommRing R] : R[X] :=
   X ^ 2 + X + C (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : R)
+
 /-- Definitional unfolding of `ZMod.quadPeriodPoly`. -/
 theorem quadPeriodPoly_def (p : ℕ) (R : Type*) [CommRing R] :
     quadPeriodPoly p R =
       X ^ 2 + X + C (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : R) := rfl
+
 /-- For odd $p$, `ZMod.quadPeriodPoly p R` has constant term $(1 - p^*) / 4$. -/
 theorem quadPeriodPoly_eq_oddPrimeDiscriminant {p : ℕ} (hp : Odd p) (R : Type*) [CommRing R] :
     quadPeriodPoly p R = X ^ 2 + X + C (((1 - oddPrimeDiscriminant p) / 4 : ℤ) : R) := by
   rw [quadPeriodPoly_def, oddPrimeDiscriminant_eq_neg_one_pow_pred_div_two_mul hp]
+
 /-- For an odd prime $p \ne 2$, `ZMod.quadPeriodPoly p R` has constant term
 $\left(1 - \left(\frac{-1}{p}\right) p\right) / 4$. -/
 theorem quadPeriodPoly_eq_legendreSym {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (R : Type*)
     [CommRing R] :
     quadPeriodPoly p R = X ^ 2 + X + C (((1 - legendreSym p (-1) * (p : ℤ)) / 4 : ℤ) : R) := by
   rw [quadPeriodPoly_def, legendreSym_neg_one_eq_pow hp2]
+
 /-- When $p \equiv 1 \pmod 4$, $P_p(X) = X^2 + X - \frac{p - 1}{4}$. -/
 theorem quadPeriodPoly_of_mod_four_eq_one {p : ℕ} (hp4 : p % 4 = 1) (R : Type*) [CommRing R] :
     quadPeriodPoly p R = X ^ 2 + X - C (((p - 1) / 4 : ℕ) : R) := by
@@ -129,24 +143,29 @@ theorem quadPeriodPoly_of_mod_four_eq_one {p : ℕ} (hp4 : p % 4 = 1) (R : Type*
     oddPrimeDiscriminant_of_mod_four_eq_one hp4,
     show (1 - (p : ℤ)) / 4 = -(((p - 1) / 4 : ℕ) : ℤ) by omega, Int.cast_neg, Int.cast_natCast,
     map_neg, sub_eq_add_neg]
+
 /-- When $p \equiv 3 \pmod 4$, $P_p(X) = X^2 + X + \frac{p + 1}{4}$. -/
 theorem quadPeriodPoly_of_mod_four_eq_three {p : ℕ} (hp4 : p % 4 = 3) (R : Type*) [CommRing R] :
     quadPeriodPoly p R = X ^ 2 + X + C (((p + 1) / 4 : ℕ) : R) := by
   rw [quadPeriodPoly_eq_oddPrimeDiscriminant (Nat.odd_iff.mpr (by omega)),
     oddPrimeDiscriminant_of_mod_four_eq_three hp4,
     show (1 - -(p : ℤ)) / 4 = (((p + 1) / 4 : ℕ) : ℤ) by omega, Int.cast_natCast]
+
 /-- Base change along a ring homomorphism maps `ZMod.quadPeriodPoly p R` to
 `ZMod.quadPeriodPoly p S`. -/
 @[simp, grind =]
 theorem map_quadPeriodPoly {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p : ℕ) :
     (quadPeriodPoly p R).map f = quadPeriodPoly p S := by simp [quadPeriodPoly_def]
+
 private lemma degree_X_add_C_lt_two {R : Type*} [CommRing R] (c : R) :
     (X + C c).degree < ((2 : ℕ) : WithBot ℕ) :=
   (degree_add_le _ _).trans_lt <|
     (max_le degree_X_le (degree_C_le.trans zero_le_one)).trans_lt (by decide)
+
 /-- `ZMod.quadPeriodPoly p R` is monic over every commutative ring $R$. -/
 theorem monic_quadPeriodPoly (p : ℕ) (R : Type*) [CommRing R] : (quadPeriodPoly p R).Monic := by
   rw [quadPeriodPoly_def, add_assoc]; exact monic_X_pow_add (degree_X_add_C_lt_two _)
+
 /-- Over any nontrivial commutative ring $R$, `ZMod.quadPeriodPoly p R` has `natDegree` equal to
 $2$. -/
 @[simp, grind =] theorem natDegree_quadPeriodPoly (p : ℕ) (R : Type*) [CommRing R] [Nontrivial R] :
@@ -154,35 +173,42 @@ $2$. -/
   rw [quadPeriodPoly_def, add_assoc, natDegree_add_eq_left_of_degree_lt]
   · exact natDegree_X_pow 2
   · rw [degree_X_pow]; exact degree_X_add_C_lt_two _
+
 /-- Over any nontrivial commutative ring $R$, `ZMod.quadPeriodPoly p R` has degree $2$. -/
 @[simp, grind =] theorem degree_quadPeriodPoly (p : ℕ) (R : Type*) [CommRing R] [Nontrivial R] :
     (quadPeriodPoly p R).degree = 2 := by
   rw [degree_eq_natDegree (monic_quadPeriodPoly p R).ne_zero, natDegree_quadPeriodPoly]; rfl
+
 /-- The quadratic coefficient of `ZMod.quadPeriodPoly p R` is $1$. -/
 @[simp, grind =] theorem coeff_quadPeriodPoly_two (p : ℕ) (R : Type*) [CommRing R] :
     (quadPeriodPoly p R).coeff 2 = 1 := by
   rw [quadPeriodPoly_def, coeff_add, coeff_add, coeff_X_pow_self, coeff_X_of_ne_one (by decide),
     coeff_C_of_ne_zero (by decide), add_zero, add_zero]
+
 /-- The linear coefficient of `ZMod.quadPeriodPoly p R` is $1$. -/
 @[simp, grind =] theorem coeff_quadPeriodPoly_one (p : ℕ) (R : Type*) [CommRing R] :
     (quadPeriodPoly p R).coeff 1 = 1 := by
   rw [quadPeriodPoly_def, coeff_add, coeff_add, coeff_X_pow, ite_eq_right (by decide), coeff_X_one,
     coeff_C_of_ne_zero (by decide), zero_add, add_zero]
+
 /-- The constant term of `ZMod.quadPeriodPoly p R` is $\frac{1 - (-1)^{(p - 1)/2} p}{4}$. -/
 @[simp, grind =] theorem coeff_quadPeriodPoly_zero (p : ℕ) (R : Type*) [CommRing R] :
     (quadPeriodPoly p R).coeff 0 = (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : R) := by
   simp [quadPeriodPoly_def]
+
 /-- Evaluation of `ZMod.quadPeriodPoly p R` at $x \in R$. -/
 @[simp, grind =] theorem eval_quadPeriodPoly {R : Type*} [CommRing R] (p : ℕ) (x : R) :
     (quadPeriodPoly p R).eval x =
       x ^ 2 + x + (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : R) := by
   simp [quadPeriodPoly_def]
+
 /-- Algebra evaluation of `ZMod.quadPeriodPoly p R` at $x \in A$. -/
 @[simp, grind =]
 theorem aeval_quadPeriodPoly {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (p : ℕ)
     (x : A) : aeval x (quadPeriodPoly p R) =
       x ^ 2 + x + (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : A) := by
   simp [quadPeriodPoly_def]
+
 /-- Completing the square for `ZMod.quadPeriodPoly`: for odd $p$, $4 P_p(x) = (2x + 1)^2 - p^*$. -/
 theorem four_mul_eval_quadPeriodPoly {R : Type*} [CommRing R] {p : ℕ} (hp : Odd p) (x : R) :
     4 * (quadPeriodPoly p R).eval x = (2 * x + 1) ^ 2 - (oddPrimeDiscriminant p : R) := by
@@ -191,20 +217,25 @@ theorem four_mul_eval_quadPeriodPoly {R : Type*} [CommRing R] {p : ℕ} (hp : Od
     show (1 - oddPrimeDiscriminant p) / 4 = m by omega]
   linear_combination (by simpa using (congrArg (Int.cast (R := R)) hm).symm :
     4 * (m : R) = 1 - (oddPrimeDiscriminant p : R))
+
 /-- The monic **residue half-cyclotomic polynomial**
 $\Phi_{p, +}(z; X) = \prod_{x \in R_p} (X - z^{\widetilde{x}}) \in R[X]$ for $p \ne 0$. -/
 noncomputable def halfCyclotomicRes {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) : R[X] :=
   ∏ x ∈ quadResidues p, (X - C (z ^ x.val))
+
 /-- The monic **nonresidue half-cyclotomic polynomial**
 $\Phi_{p, -}(z; X) = \prod_{x \in N_p} (X - z^{\widetilde{x}}) \in R[X]$ for $p \ne 0$. -/
 noncomputable def halfCyclotomicNonres {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     R[X] := ∏ x ∈ quadNonresidues p, (X - C (z ^ x.val))
+
 /-- Definitional unfolding of `ZMod.halfCyclotomicRes`. -/
 theorem halfCyclotomicRes_def {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     halfCyclotomicRes p z = ∏ x ∈ quadResidues p, (X - C (z ^ x.val)) := rfl
+
 /-- Definitional unfolding of `ZMod.halfCyclotomicNonres`. -/
 theorem halfCyclotomicNonres_def {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     halfCyclotomicNonres p z = ∏ x ∈ quadNonresidues p, (X - C (z ^ x.val)) := rfl
+
 /-- At $p = 1$, `ZMod.halfCyclotomicRes 1 z` equals $X - 1$. -/
 @[simp, grind =] theorem halfCyclotomicRes_one_left {R : Type*} [CommRing R] (z : R) :
     halfCyclotomicRes 1 z = X - 1 := by
@@ -212,6 +243,7 @@ theorem halfCyclotomicNonres_def {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (
     ext x
     simp [Subsingleton.elim x 0, Subsingleton.elim (0 : ZMod 1) 1, isQuadResidue_iff, IsSquare.one]
   rw [halfCyclotomicRes_def, h1, Finset.prod_singleton, val_zero, pow_zero, C_1]
+
 /-- At $p = 1$, `ZMod.halfCyclotomicNonres 1 z` equals $1$. -/
 @[simp, grind =] theorem halfCyclotomicNonres_one_left {R : Type*} [CommRing R] (z : R) :
     halfCyclotomicNonres 1 z = 1 := by
@@ -226,9 +258,11 @@ section PeriodDiffAndTrinomial
 private lemma legendreSym_val_eq_quadraticChar {p : ℕ} [Fact p.Prime] (x : ZMod p) :
     legendreSym p x.val = quadraticChar (ZMod p) x := by
   rw [legendreSym, Int.cast_natCast, natCast_zmod_val]
+
 private lemma univ_erase_zero_eq_unitFinset (p : ℕ) [Fact p.Prime] :
     (Finset.univ : Finset (ZMod p)).erase 0 = unitFinset p := by
   ext x; simp [mem_unitFinset, isUnit_iff_ne_zero]
+
 /-- At any prime $p$, $g_p(z) = \mathscr{R}_p(z) - \mathscr{N}_p(z)$. -/
 theorem algQuadGaussSum_eq_sub {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime] (z : R) :
     algQuadGaussSum p z = quadPeriodRes p z - quadPeriodNonres p z := by
@@ -246,16 +280,19 @@ theorem algQuadGaussSum_eq_sub {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
     rw [(isQuadNonresidue_natCast_iff_legendreSym_eq_neg_one x.val).mp
       (by simpa [natCast_zmod_val] using mem_quadNonresidues.mp hx), Int.cast_neg, Int.cast_one,
       neg_one_mul]
+
 /-- For an odd prime $p \ne 2$, evaluating `ZMod.algQuadGaussSum p` at $1$ gives $0$. -/
 @[simp, grind =]
 theorem algQuadGaussSum_one_right {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     algQuadGaussSum p (1 : R) = 0 := by
   rw [algQuadGaussSum_eq_sub, quadPeriodRes_one, quadPeriodNonres_one,
     card_quadResidues_eq_card_quadNonresidues_prime hp2, sub_self]
+
 /-- For every prime $p$, evaluating `ZMod.algQuadGaussSum p` at $0$ gives $0$. -/
 @[simp, grind =] theorem algQuadGaussSum_zero {R : Type*} [CommRing R] (p : ℕ) [Fact p.Prime] :
     algQuadGaussSum p (0 : R) = 0 := by
   rw [algQuadGaussSum_eq_sub, quadPeriodRes_zero, quadPeriodNonres_zero, sub_self]
+
 /-- **Trinomial root pairing modulo $p$**: for a prime $p$, $b \in \mathbb{Z}/p\mathbb{Z}$, and
 $c \in N_p$, the root set $\{x \in \mathbb{Z}/p\mathbb{Z} : x^2 + bx + c = 0\}$ is either empty or
 consists of two distinct roots $x_1 \in R_p$ and $x_2 \in N_p$. -/
@@ -286,6 +323,7 @@ theorem trinomial_roots_empty_or_pair {p : ℕ} [Fact p.Prime] (b : ZMod p) {c :
           (hN.mul_isQuadNonresidue hN').not_isQuadNonresidue (hprod ▸ hcn)
       exact ⟨s₀, mem_quadResidues.mpr hsR, r₀, mem_quadNonresidues.mpr hN,
         fun heq ↦ hsR.not_isQuadNonresidue (heq ▸ hN), by rw [hS_eq, Finset.pair_comm]⟩
+
 /-- For a prime $p$, $b \in \mathbb{Z}/p\mathbb{Z}$, and $c \in N_p$, the Legendre symbols of the
 roots of $x^2 + bx + c = 0$ in $\mathbb{Z}/p\mathbb{Z}$ sum to zero. -/
 theorem sum_legendreSym_trinomial_roots {p : ℕ} [Fact p.Prime] (b : ZMod p) {c : ZMod p}
@@ -375,6 +413,7 @@ theorem algQuadGaussSum_sq {R : Type*} [CommRing R] [IsDomain R] {p : ℕ} [Fact
   rw [Finset.sum_congr rfl hsplit, Finset.sum_sub_distrib, hsum_leg, sub_zero,
     Finset.sum_ite_eq' _ _ _]
   simp only [mem_unitFinset.mpr isUnit_one.neg, ↓reduceIte, legendreSym, Int.cast_neg, Int.cast_one]
+
 /-- Over an integral domain $R$, $g_p(z)^2 = (-1)^{(p - 1)/2} p$ for odd prime $p \ne 2$ and
 primitive $p$-th root of unity $z$. -/
 theorem algQuadGaussSum_sq_eq_pow {R : Type*} [CommRing R] [IsDomain R] {p : ℕ} [Fact p.Prime]
@@ -382,18 +421,21 @@ theorem algQuadGaussSum_sq_eq_pow {R : Type*} [CommRing R] [IsDomain R] {p : ℕ
     (algQuadGaussSum p z) ^ 2 = (-1 : R) ^ ((p - 1) / 2) * (p : R) := by
   rw [algQuadGaussSum_sq hp2 hz, legendreSym_neg_one_eq_pow hp2, Int.cast_pow, Int.cast_neg,
     Int.cast_one]
+
 /-- Over an integral domain $R$, $g_p(z)^2 = p^*$. -/
 theorem algQuadGaussSum_sq_eq_oddPrimeDiscriminant {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {z : R} (hz : IsPrimitiveRoot z p) :
     (algQuadGaussSum p z) ^ 2 = (oddPrimeDiscriminant p : R) := by
   rw [algQuadGaussSum_sq hp2 hz, ← Int.cast_natCast p, ← Int.cast_mul,
     legendreSym_neg_one_mul_eq_oddPrimeDiscriminant hp2]
+
 /-- Over an integral domain $R$, $(\mathscr{R}_p(z) - \mathscr{N}_p(z))^2 =
 \left(\frac{-1}{p}\right) p$. -/
 theorem quadPeriodRes_sub_quadPeriodNonres_sq_legendreSym {R : Type*} [CommRing R] [IsDomain R]
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : R} (hz : IsPrimitiveRoot z p) :
     (quadPeriodRes p z - quadPeriodNonres p z) ^ 2 = (legendreSym p (-1) : R) * (p : R) := by
   rw [← algQuadGaussSum_eq_sub, algQuadGaussSum_sq hp2 hz]
+
 /-- Over an integral domain $R$, $(2 \mathscr{R}_p(z) + 1)^2 = \left(\frac{-1}{p}\right) p$. -/
 theorem two_mul_quadPeriodRes_add_one_sq_legendreSym {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {z : R} (hz : IsPrimitiveRoot z p) :
@@ -401,9 +443,11 @@ theorem two_mul_quadPeriodRes_add_one_sq_legendreSym {R : Type*} [CommRing R] [I
   rw [show 2 * quadPeriodRes p z + 1 = quadPeriodRes p z - quadPeriodNonres p z by
     linear_combination quadPeriodRes_add_quadPeriodNonres hz,
     quadPeriodRes_sub_quadPeriodNonres_sq_legendreSym hp2 hz]
+
 private lemma isQuadResidue_neg_one_of_mod_four_eq_one {p : ℕ} [Fact p.Prime] (hp4 : p % 4 = 1) :
     (-1 : ZMod p).IsQuadResidue :=
   isQuadResidue_iff.mpr ⟨isUnit_one.neg, exists_sq_eq_neg_one_iff.mpr (by omega)⟩
+
 private lemma card_add_fiber_quadResidues_quadNonresidues {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     let F (w : ZMod p) := (quadResidues p ×ˢ quadNonresidues p).filter fun rn ↦ rn.1 + rn.2 = w
     (# (F 0) = if p % 4 = 1 then 0 else (p - 1) / 2) ∧
@@ -486,6 +530,7 @@ private lemma card_add_fiber_quadResidues_quadNonresidues {p : ℕ} [Fact p.Prim
       show (4 * k + 2) / 2 = 2 * k + 1 by omega] at hsum_F
     have hF1k : # (F 1) = k := by nlinarith
     omega
+
 /-- Over any integral domain $R$ (including characteristic $2$), for an odd prime $p \ne 2$ and a
 primitive $p$-th root of unity $z \in R$,
 $\mathscr{R}_p(z) \mathscr{N}_p(z) = \frac{1 - \left(\frac{-1}{p}\right) p}{4}$. -/
@@ -521,6 +566,7 @@ theorem quadPeriodRes_mul_quadPeriodNonres_legendreSym {R : Type*} [CommRing R] 
     simp only [hnot1, ↓reduceIte]
     rw [show (1 + (p : ℤ)) / 4 = (((p - 1) / 2 : ℕ) : ℤ) - (((p - 3) / 4 : ℕ) : ℤ) by omega,
       Int.cast_sub, Int.cast_natCast, Int.cast_natCast]; ring
+
 /-- Over any integral domain $R$, $\mathscr{R}_p(z) \mathscr{N}_p(z) =
 \frac{1 - (-1)^{(p - 1)/2} p}{4}$ for odd prime $p \ne 2$ and primitive $p$-th root of unity $z$. -/
 theorem quadPeriodRes_mul_quadPeriodNonres_eq_pow {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
@@ -528,6 +574,7 @@ theorem quadPeriodRes_mul_quadPeriodNonres_eq_pow {R : Type*} [CommRing R] [IsDo
     quadPeriodRes p z * quadPeriodNonres p z =
       (((1 - (-1 : ℤ) ^ ((p - 1) / 2) * (p : ℤ)) / 4 : ℤ) : R) := by
   rw [quadPeriodRes_mul_quadPeriodNonres_legendreSym hp2 hz, legendreSym_neg_one_eq_pow hp2]
+
 /-- **Vieta factorization of the universal quadratic period polynomial**: over an integral domain
 $R$, $(X - \mathscr{R}_p(z))(X - \mathscr{N}_p(z)) = P_p(X)$ in $R[X]$. -/
 theorem X_sub_quadPeriodRes_mul_X_sub_quadPeriodNonres {R : Type*} [CommRing R] [IsDomain R]
@@ -540,26 +587,31 @@ theorem X_sub_quadPeriodRes_mul_X_sub_quadPeriodNonres {R : Type*} [CommRing R] 
       = X ^ 2 - C (quadPeriodRes p z + quadPeriodNonres p z) * X +
           C (quadPeriodRes p z * quadPeriodNonres p z) := by rw [map_add, map_mul]; ring
     _ = X ^ 2 + X + C (quadPeriodRes p z * quadPeriodNonres p z) := by rw [hsum]; ring
+
 /-- $\mathscr{R}_p(z)$ is a root of `ZMod.quadPeriodPoly p R`. -/
 theorem eval_quadPeriodRes_quadPeriodPoly {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {z : R} (hz : IsPrimitiveRoot z p) :
     (quadPeriodPoly p R).eval (quadPeriodRes p z) = 0 := by
   rw [← X_sub_quadPeriodRes_mul_X_sub_quadPeriodNonres hp2 hz]; simp
+
 /-- $\mathscr{N}_p(z)$ is a root of `ZMod.quadPeriodPoly p R`. -/
 theorem eval_quadPeriodNonres_quadPeriodPoly {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {z : R} (hz : IsPrimitiveRoot z p) :
     (quadPeriodPoly p R).eval (quadPeriodNonres p z) = 0 := by
   rw [← X_sub_quadPeriodRes_mul_X_sub_quadPeriodNonres hp2 hz]; simp
+
 /-- `aeval` form: $\mathscr{R}_p(z)$ is a root of `ZMod.quadPeriodPoly p S`. -/
 theorem aeval_quadPeriodRes_quadPeriodPoly (S : Type*) [CommRing S] {R : Type*} [CommRing R]
     [IsDomain R] [Algebra S R] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : R}
     (hz : IsPrimitiveRoot z p) : aeval (quadPeriodRes p z) (quadPeriodPoly p S) = 0 := by
   rw [aeval_def, ← eval_map, map_quadPeriodPoly, eval_quadPeriodRes_quadPeriodPoly hp2 hz]
+
 /-- `aeval` form: $\mathscr{N}_p(z)$ is a root of `ZMod.quadPeriodPoly p S`. -/
 theorem aeval_quadPeriodNonres_quadPeriodPoly (S : Type*) [CommRing S] {R : Type*} [CommRing R]
     [IsDomain R] [Algebra S R] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : R}
     (hz : IsPrimitiveRoot z p) : aeval (quadPeriodNonres p z) (quadPeriodPoly p S) = 0 := by
   rw [aeval_def, ← eval_map, map_quadPeriodPoly, eval_quadPeriodNonres_quadPeriodPoly hp2 hz]
+
 /-- **Galois / power shift of the algebraic quadratic Gauss sum**: over any commutative ring $R$,
 for an odd prime $p \ne 2$, primitive $p$-th root $z \in R$, and $k \in \mathbb{N}$,
 $g_p(z^k) = \left(\frac{k}{p}\right) g_p(z)$. -/
@@ -580,10 +632,12 @@ theorem algQuadGaussSum_pow {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime] (h
         Int.cast_one, neg_one_mul, algQuadGaussSum_eq_sub, algQuadGaussSum_eq_sub,
         quadPeriodRes_pow_of_mem_quadNonresidues hz (mem_quadNonresidues.mpr hkN),
         quadPeriodNonres_pow_of_mem_quadNonresidues hz (mem_quadNonresidues.mpr hkN), neg_sub]
+
 /-- Over any commutative ring $R$, $\sum_{x \in R_p} (z^{\widetilde{x}})^2 = \mathscr{R}_p(z^2)$. -/
 theorem sum_quadResidues_pow_sq {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     ∑ x ∈ quadResidues p, (z ^ x.val) ^ 2 = quadPeriodRes p (z ^ 2) := by
   rw [quadPeriodRes_def]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [← pow_mul, mul_comm, pow_mul]
+
 /-- Over any commutative ring $R$, $\sum_{x \in N_p} (z^{\widetilde{x}})^2 = \mathscr{N}_p(z^2)$. -/
 theorem sum_quadNonresidues_pow_sq {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     ∑ x ∈ quadNonresidues p, (z ^ x.val) ^ 2 = quadPeriodNonres p (z ^ 2) := by
@@ -597,29 +651,35 @@ section HalfCyclotomicFactorization
 /-- `ZMod.halfCyclotomicRes p z` is monic over every commutative ring $R$. -/
 theorem monic_halfCyclotomicRes {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     (halfCyclotomicRes p z).Monic := monic_prod_of_monic _ _ fun _ _ ↦ monic_X_sub_C _
+
 /-- `ZMod.halfCyclotomicNonres p z` is monic over every commutative ring $R$. -/
 theorem monic_halfCyclotomicNonres {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     (halfCyclotomicNonres p z).Monic := monic_prod_of_monic _ _ fun _ _ ↦ monic_X_sub_C _
+
 /-- `ZMod.halfCyclotomicRes` commutes with ring homomorphisms. -/
 @[simp, grind =]
 theorem map_halfCyclotomicRes {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p : ℕ)
     [NeZero p] (z : R) : (halfCyclotomicRes p z).map f = halfCyclotomicRes p (f z) := by
   simp [halfCyclotomicRes_def, Polynomial.map_prod]
+
 /-- `ZMod.halfCyclotomicNonres` commutes with ring homomorphisms. -/
 @[simp, grind =]
 theorem map_halfCyclotomicNonres {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p : ℕ)
     [NeZero p] (z : R) : (halfCyclotomicNonres p z).map f = halfCyclotomicNonres p (f z) := by
   simp [halfCyclotomicNonres_def, Polynomial.map_prod]
+
 /-- The next-to-leading coefficient of $\Phi_{p, +}(z; X)$ is $-\mathscr{R}_p(z)$. -/
 @[simp, grind =]
 theorem nextCoeff_halfCyclotomicRes {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     (halfCyclotomicRes p z).nextCoeff = -quadPeriodRes p z := by
   rw [halfCyclotomicRes_def, prod_X_sub_C_nextCoeff, quadPeriodRes_def]
+
 /-- The next-to-leading coefficient of $\Phi_{p, -}(z; X)$ is $-\mathscr{N}_p(z)$. -/
 @[simp, grind =]
 theorem nextCoeff_halfCyclotomicNonres {R : Type*} [CommRing R] (p : ℕ) [NeZero p] (z : R) :
     (halfCyclotomicNonres p z).nextCoeff = -quadPeriodNonres p z := by
   rw [halfCyclotomicNonres_def, prod_X_sub_C_nextCoeff, quadPeriodNonres_def]
+
 /-- For an odd prime $p \ne 2$, the degree-$((p - 1)/2 - 1)$ coefficient of $\Phi_{p, +}(z; X)$ is
 $-\mathscr{R}_p(z)$. -/
 theorem coeff_sub_one_halfCyclotomicRes {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
@@ -629,6 +689,7 @@ theorem coeff_sub_one_halfCyclotomicRes {R : Type*} [CommRing R] {p : ℕ} [Fact
     rw [card_quadResidues_prime hp2]; have := (Fact.out : p.Prime).two_le; omega
   rw [halfCyclotomicRes_def, ← card_quadResidues_prime hp2,
     prod_X_sub_C_coeff_card_pred _ _ hpos, quadPeriodRes_def]
+
 /-- For an odd prime $p \ne 2$, the degree-$((p - 1)/2 - 1)$ coefficient of $\Phi_{p, -}(z; X)$ is
 $-\mathscr{N}_p(z)$. -/
 theorem coeff_sub_one_halfCyclotomicNonres {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
@@ -638,28 +699,33 @@ theorem coeff_sub_one_halfCyclotomicNonres {R : Type*} [CommRing R] {p : ℕ} [F
     rw [card_quadNonresidues_prime hp2]; have := (Fact.out : p.Prime).two_le; omega
   rw [halfCyclotomicNonres_def, ← card_quadNonresidues_prime hp2,
     prod_X_sub_C_coeff_card_pred _ _ hpos, quadPeriodNonres_def]
+
 /-- Over a nontrivial commutative ring, $\Phi_{p, +}(z; X)$ has `natDegree` $(p - 1)/2$. -/
 @[simp, grind =]
 theorem natDegree_halfCyclotomicRes {R : Type*} [CommRing R] [Nontrivial R] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (z : R) : (halfCyclotomicRes p z).natDegree = (p - 1) / 2 := by
   rw [halfCyclotomicRes_def, natDegree_finsetProd_X_sub_C_eq_card, card_quadResidues_prime hp2]
+
 /-- Over a nontrivial commutative ring, $\Phi_{p, -}(z; X)$ has `natDegree` $(p - 1)/2$. -/
 @[simp, grind =]
 theorem natDegree_halfCyclotomicNonres {R : Type*} [CommRing R] [Nontrivial R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) (z : R) : (halfCyclotomicNonres p z).natDegree = (p - 1) / 2 := by
   rw [halfCyclotomicNonres_def, natDegree_finsetProd_X_sub_C_eq_card,
     card_quadNonresidues_prime hp2]
+
 /-- Over a nontrivial commutative ring, $\Phi_{p, +}(z; X)$ has `degree` $(p - 1)/2$. -/
 @[simp, grind =]
 theorem degree_halfCyclotomicRes {R : Type*} [CommRing R] [Nontrivial R] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (z : R) : (halfCyclotomicRes p z).degree = ((p - 1) / 2 : ℕ) := by
   rw [degree_eq_natDegree (monic_halfCyclotomicRes p z).ne_zero, natDegree_halfCyclotomicRes hp2]
+
 /-- Over a nontrivial commutative ring, $\Phi_{p, -}(z; X)$ has `degree` $(p - 1)/2$. -/
 @[simp, grind =] theorem degree_halfCyclotomicNonres {R : Type*} [CommRing R] [Nontrivial R] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) (z : R) :
     (halfCyclotomicNonres p z).degree = ((p - 1) / 2 : ℕ) := by
   rw [degree_eq_natDegree (monic_halfCyclotomicNonres p z).ne_zero,
     natDegree_halfCyclotomicNonres hp2]
+
 private lemma prod_X_sub_C_pow_val_pow_val_eq_of_isUnit {R : Type*} [CommRing R] {p : ℕ}
     [Fact p.Prime] {z : R} (hz : z ^ p = 1) {c : ZMod p} (hc : IsUnit c) {S T : Finset (ZMod p)}
     (hST : ∀ x ∈ S, c * x ∈ T) (hTS : ∀ y ∈ T, c⁻¹ * y ∈ S) :
@@ -667,6 +733,7 @@ private lemma prod_X_sub_C_pow_val_pow_val_eq_of_isUnit {R : Type*} [CommRing R]
   Finset.prod_bij (fun x _ ↦ c * x) hST (fun _ _ _ _ h ↦ mul_left_cancel₀ hc.ne_zero h)
     (fun y hy ↦ ⟨c⁻¹ * y, hTS y hy, by rw [← mul_assoc, mul_inv_cancel₀ hc.ne_zero, one_mul]⟩)
     (fun x _ ↦ by rw [pow_val_pow_val_eq hz c x])
+
 /-- Galois invariance of $\Phi_{p, +}(z; X)$ under unit quadratic residue shifts when $z^p = 1$. -/
 theorem halfCyclotomicRes_pow_of_mem_quadResidues {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
     {z : R} (hz : z ^ p = 1) {c : ZMod p} (hc : c ∈ quadResidues p) :
@@ -674,6 +741,7 @@ theorem halfCyclotomicRes_pow_of_mem_quadResidues {R : Type*} [CommRing R] {p : 
   prod_X_sub_C_pow_val_pow_val_eq_of_isUnit hz (mem_quadResidues.mp hc).isUnit
     (fun _ hx ↦ mem_quadResidues.mpr ((mem_quadResidues.mp hc).mul (mem_quadResidues.mp hx)))
     (fun _ hy ↦ mem_quadResidues.mpr ((mem_quadResidues.mp hc).inv.mul (mem_quadResidues.mp hy)))
+
 /-- Galois invariance of $\Phi_{p, -}(z; X)$ under unit quadratic residue shifts when $z^p = 1$. -/
 theorem halfCyclotomicNonres_pow_of_mem_quadResidues {R : Type*} [CommRing R] {p : ℕ}
     [Fact p.Prime] {z : R} (hz : z ^ p = 1) {c : ZMod p} (hc : c ∈ quadResidues p) :
@@ -684,6 +752,7 @@ theorem halfCyclotomicNonres_pow_of_mem_quadResidues {R : Type*} [CommRing R] {p
     (fun _ hy ↦ mem_quadNonresidues.mpr
       ((isQuadNonresidue_mul_iff_right (mem_quadResidues.mp hc).inv).mpr
         (mem_quadNonresidues.mp hy)))
+
 /-- Galois transposition of $\Phi_{p, +}(z; X)$ to $\Phi_{p, -}(z; X)$ under $c \in N_p$. -/
 theorem halfCyclotomicRes_pow_of_mem_quadNonresidues {R : Type*} [CommRing R] {p : ℕ}
     [Fact p.Prime] {z : R} (hz : z ^ p = 1) {c : ZMod p} (hc : c ∈ quadNonresidues p) :
@@ -693,6 +762,7 @@ theorem halfCyclotomicRes_pow_of_mem_quadNonresidues {R : Type*} [CommRing R] {p
       ((mem_quadNonresidues.mp hc).mul_isQuadResidue (mem_quadResidues.mp hx)))
     (fun _ hy ↦ mem_quadResidues.mpr
       ((mem_quadNonresidues.mp hc).inv.mul_isQuadNonresidue (mem_quadNonresidues.mp hy)))
+
 /-- Galois transposition of $\Phi_{p, -}(z; X)$ to $\Phi_{p, +}(z; X)$ under $c \in N_p$. -/
 theorem halfCyclotomicNonres_pow_of_mem_quadNonresidues {R : Type*} [CommRing R] {p : ℕ}
     [Fact p.Prime] {z : R} (hz : z ^ p = 1) {c : ZMod p} (hc : c ∈ quadNonresidues p) :
@@ -702,6 +772,7 @@ theorem halfCyclotomicNonres_pow_of_mem_quadNonresidues {R : Type*} [CommRing R]
       ((mem_quadNonresidues.mp hc).mul_isQuadNonresidue (mem_quadNonresidues.mp hx)))
     (fun _ hy ↦ mem_quadNonresidues.mpr
       ((mem_quadNonresidues.mp hc).inv.mul_isQuadResidue (mem_quadResidues.mp hy)))
+
 /-- **Factorization of $X^p - 1$ over an integral domain**: for any prime $p$ and primitive $p$-th
 root of unity $z \in R$, $X^p - 1 = (X - 1)\,\Phi_{p, +}(z; X)\,\Phi_{p, -}(z; X)$. -/
 theorem X_pow_sub_one_eq_mul_halfCyclotomic {R : Type*} [CommRing R] [IsDomain R] {p : ℕ}
@@ -721,6 +792,7 @@ theorem X_pow_sub_one_eq_mul_halfCyclotomic {R : Type*} [CommRing R] [IsDomain R
     val_zero, pow_zero, C_1, univ_erase_zero_eq_unitFinset, ← quadResidues_union_quadNonresidues,
     Finset.prod_union (disjoint_quadResidues_quadNonresidues p),
     ← halfCyclotomicRes_def, ← halfCyclotomicNonres_def, mul_assoc]
+
 /-- **Half-cyclotomic factorization of $\Phi_p(X)$**: over an integral domain $R$, for any prime $p$
 and primitive $p$-th root of unity $z \in R$, $\Phi_p(X) = \Phi_{p, +}(z; X)\,\Phi_{p, -}(z; X)$. -/
 theorem cyclotomic_eq_halfCyclotomicRes_mul_halfCyclotomicNonres {R : Type*} [CommRing R]
@@ -750,16 +822,19 @@ private lemma sum_eq_zero_of_mul_closed {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (
         by rw [← mul_assoc, mul_inv_cancel₀ hrR.isUnit.ne_zero, one_mul]⟩) (fun _ _ ↦ rfl)
   exact (mul_eq_zero.mp (by linear_combination hmul : (r - 1) * ∑ x ∈ s, x = 0)).resolve_left
     (sub_ne_zero.mpr hr1)
+
 /-- For any prime $p > 3$, $\sum_{x \in R_p} x = 0$ in $\mathbb{Z}/p\mathbb{Z}$. -/
 theorem sum_quadResidues_eq_zero {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) :
     ∑ x ∈ quadResidues p, x = 0 :=
   sum_eq_zero_of_mul_closed hp3 _ fun _ hr _ hx ↦
     mem_quadResidues.mpr (hr.mul (mem_quadResidues.mp hx))
+
 /-- For any prime $p > 3$, $\sum_{x \in N_p} x = 0$ in $\mathbb{Z}/p\mathbb{Z}$. -/
 theorem sum_quadNonresidues_eq_zero {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) :
     ∑ x ∈ quadNonresidues p, x = 0 :=
   sum_eq_zero_of_mul_closed hp3 _ fun _ hr _ hx ↦
     mem_quadNonresidues.mpr (hr.mul_isQuadNonresidue (mem_quadNonresidues.mp hx))
+
 private lemma pow_sum_val_eq_pow_val_sum {R : Type*} [CommMonoid R] {p : ℕ} [NeZero p]
     {z : R} (hz : z ^ p = 1) (s : Finset (ZMod p)) :
     ∏ x ∈ s, z ^ x.val = z ^ (∑ x ∈ s, x).val := by
@@ -768,12 +843,14 @@ private lemma pow_sum_val_eq_pow_val_sum {R : Type*} [CommMonoid R] {p : ℕ} [N
   | empty => simp
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, pow_val_mul_pow_val_eq hz]
+
 private lemma eval_zero_prod_X_sub_C_pow_val {R : Type*} [CommRing R] {p : ℕ} [NeZero p]
     {z : R} (hz : z ^ p = 1) (s : Finset (ZMod p)) :
     (∏ x ∈ s, (X - C (z ^ x.val))).eval 0 = (-1 : R) ^ #s * z ^ (∑ x ∈ s, x).val := by
   rw [eval_prod, Finset.prod_congr rfl (fun x _ ↦ show (X - C (z ^ x.val)).eval 0 =
       (-1 : R) * z ^ x.val by simp), Finset.prod_mul_distrib, Finset.prod_const,
     pow_sum_val_eq_pow_val_sum hz]
+
 /-- For a prime $p > 3$ and $z^p = 1$, $\Phi_{p, +}(z; 0) = \left(\frac{-1}{p}\right)$. -/
 theorem eval_zero_halfCyclotomicRes {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime] (hp3 : 3 < p)
     {z : R} (hz : z ^ p = 1) : (halfCyclotomicRes p z).eval 0 = (legendreSym p (-1) : R) := by
@@ -781,6 +858,7 @@ theorem eval_zero_halfCyclotomicRes {R : Type*} [CommRing R] {p : ℕ} [Fact p.P
   rw [halfCyclotomicRes_def, eval_zero_prod_X_sub_C_pow_val hz, card_quadResidues_prime hp2,
     sum_quadResidues_eq_zero hp3, val_zero, pow_zero, mul_one, legendreSym_neg_one_eq_pow hp2,
     Int.cast_pow, Int.cast_neg, Int.cast_one]
+
 /-- For a prime $p > 3$ and $z^p = 1$, $\Phi_{p, -}(z; 0) = \left(\frac{-1}{p}\right)$. -/
 theorem eval_zero_halfCyclotomicNonres {R : Type*} [CommRing R] {p : ℕ} [Fact p.Prime]
     (hp3 : 3 < p) {z : R} (hz : z ^ p = 1) :
@@ -789,10 +867,12 @@ theorem eval_zero_halfCyclotomicNonres {R : Type*} [CommRing R] {p : ℕ} [Fact 
   rw [halfCyclotomicNonres_def, eval_zero_prod_X_sub_C_pow_val hz, card_quadNonresidues_prime hp2,
     sum_quadNonresidues_eq_zero hp3, val_zero, pow_zero, mul_one, legendreSym_neg_one_eq_pow hp2,
     Int.cast_pow, Int.cast_neg, Int.cast_one]
+
 private lemma reverse_X_sub_C_of_mul_eq_one {R : Type*} [CommRing R] [Nontrivial R] {u v : R}
     (huv : u * v = 1) : (X - C u).reverse = -C u * (X - C v) := by
   rw [reverse, natDegree_X_sub_C, sub_eq_add_neg, reflect_add, reflect_one_X, ← C_neg, reflect_C,
     pow_one, C_neg, mul_sub, neg_mul, neg_mul, ← C_mul, huv, C_1]; ring
+
 private lemma reverse_prod_monic {R : Type*} [CommRing R] [Nontrivial R] {ι : Type*}
     (s : Finset ι) (f : ι → R[X]) (hf : ∀ i ∈ s, (f i).Monic) :
     (∏ i ∈ s, f i).reverse = ∏ i ∈ s, (f i).reverse := by
@@ -806,6 +886,7 @@ private lemma reverse_prod_monic {R : Type*} [CommRing R] [Nontrivial R] {ι : T
     rw [Finset.prod_insert ha, Finset.prod_insert ha,
       reverse_mul (by rw [hfa.leadingCoeff, hfs.leadingCoeff, mul_one]; exact one_ne_zero),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private lemma reverse_prod_X_sub_C_pow_val {R : Type*} [CommRing R] [Nontrivial R] {p : ℕ}
     [NeZero p] {z : R} (hz : z ^ p = 1) (s : Finset (ZMod p)) :
     (∏ x ∈ s, (X - C (z ^ x.val))).reverse =
@@ -817,11 +898,13 @@ private lemma reverse_prod_X_sub_C_pow_val {R : Type*} [CommRing R] [Nontrivial 
       (by rw [pow_val_mul_pow_val_eq hz, add_neg_cancel, val_zero, pow_zero]), neg_one_mul]
   rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib, Finset.prod_mul_distrib,
     Finset.prod_const, ← map_prod C, pow_sum_val_eq_pow_val_sum hz]
+
 private lemma prod_X_sub_C_pow_neg_val {R : Type*} [CommRing R] {p : ℕ} (z : R)
     {S T : Finset (ZMod p)} (hST : ∀ x ∈ S, -x ∈ T) (hTS : ∀ y ∈ T, -y ∈ S) :
     ∏ x ∈ S, (X - C (z ^ (-x).val)) = ∏ y ∈ T, (X - C (z ^ y.val)) :=
   Finset.prod_bij (fun x _ ↦ -x) hST (fun _ _ _ _ h ↦ neg_inj.mp h)
     (fun y hy ↦ ⟨-y, hTS y hy, neg_neg y⟩) (fun _ _ ↦ rfl)
+
 /-- **Self-reciprocity of $\Phi_{p, +}(z; X)$ for $p \equiv 1 \pmod 4$**: over a nontrivial
 commutative ring $R$, when $p \equiv 1 \pmod 4$ is prime and $z^p = 1$,
 $(\Phi_{p, +}(z; X))^{\mathrm{rev}} = \Phi_{p, +}(z; X)$. -/
@@ -836,6 +919,7 @@ theorem reverse_halfCyclotomicRes_of_mod_four_eq_one {R : Type*} [CommRing R] [N
   exact prod_X_sub_C_pow_neg_val z
     (fun _ hx ↦ mem_quadResidues.mpr (by simpa using hm1.mul (mem_quadResidues.mp hx)))
     (fun _ hy ↦ mem_quadResidues.mpr (by simpa using hm1.mul (mem_quadResidues.mp hy)))
+
 /-- **Self-reciprocity of $\Phi_{p, -}(z; X)$ for $p \equiv 1 \pmod 4$**: over a nontrivial
 commutative ring $R$, when $p \equiv 1 \pmod 4$ is prime and $z^p = 1$,
 $(\Phi_{p, -}(z; X))^{\mathrm{rev}} = \Phi_{p, -}(z; X)$. -/
@@ -853,6 +937,7 @@ theorem reverse_halfCyclotomicNonres_of_mod_four_eq_one {R : Type*} [CommRing R]
       (by simpa using hm1.mul_isQuadNonresidue (mem_quadNonresidues.mp hx)))
     (fun _ hy ↦ mem_quadNonresidues.mpr
       (by simpa using hm1.mul_isQuadNonresidue (mem_quadNonresidues.mp hy)))
+
 /-- **Conjugate anti-reciprocity of $\Phi_{p, +}(z; X)$ for $p \equiv 3 \pmod 4$, $p > 3$**: over a
 nontrivial commutative ring $R$, when $p \equiv 3 \pmod 4$ ($p > 3$) is prime and $z^p = 1$,
 $(\Phi_{p, +}(z; X))^{\mathrm{rev}} = -\Phi_{p, -}(z; X)$. -/
@@ -868,6 +953,7 @@ theorem reverse_halfCyclotomicRes_of_mod_four_eq_three {R : Type*} [CommRing R] 
       ((isQuadNonresidue_neg_iff_isQuadResidue hp4 x).mpr (mem_quadResidues.mp hx)))
     (fun y hy ↦ mem_quadResidues.mpr
       ((isQuadResidue_neg_iff_isQuadNonresidue hp4 y).mpr (mem_quadNonresidues.mp hy)))
+
 /-- **Conjugate anti-reciprocity of $\Phi_{p, -}(z; X)$ for $p \equiv 3 \pmod 4$, $p > 3$**: over a
 nontrivial commutative ring $R$, when $p \equiv 3 \pmod 4$ ($p > 3$) is prime and $z^p = 1$,
 $(\Phi_{p, -}(z; X))^{\mathrm{rev}} = -\Phi_{p, +}(z; X)$. -/
@@ -883,6 +969,7 @@ theorem reverse_halfCyclotomicNonres_of_mod_four_eq_three {R : Type*} [CommRing 
       ((isQuadResidue_neg_iff_isQuadNonresidue hp4 x).mpr (mem_quadNonresidues.mp hx)))
     (fun y hy ↦ mem_quadNonresidues.mpr
       ((isQuadNonresidue_neg_iff_isQuadResidue hp4 y).mpr (mem_quadResidues.mp hy)))
+
 /-- At $p = 3$, over any nontrivial commutative ring $R$ with $z^3 = 1$,
 $(\Phi_{3, +}(z; X))^{\mathrm{rev}} = -z\,\Phi_{3, -}(z; X)$. -/
 theorem reverse_halfCyclotomicRes_three {R : Type*} [CommRing R] [Nontrivial R] {z : R}
@@ -892,6 +979,7 @@ theorem reverse_halfCyclotomicRes_three {R : Type*} [CommRing R] [Nontrivial R] 
   simp only [Finset.card_singleton, pow_one, Finset.sum_singleton, Finset.prod_singleton,
     neg_one_mul]
   rw [show (1 : ZMod 3).val = 1 from rfl, pow_one, show (-1 : ZMod 3) = 2 from rfl]
+
 /-- At $p = 3$, over any nontrivial commutative ring $R$ with $z^3 = 1$,
 $(\Phi_{3, -}(z; X))^{\mathrm{rev}} = -z^2\,\Phi_{3, +}(z; X)$. -/
 theorem reverse_halfCyclotomicNonres_three {R : Type*} [CommRing R] [Nontrivial R] {z : R}
@@ -910,9 +998,11 @@ section Witnesses
 /-- Concrete witness at $p = 5 \equiv 1 \pmod 4$: $P_5(X) = X^2 + X - 1 \in \mathbb{Z}[X]$. -/
 theorem quadPeriodPoly_five_int : quadPeriodPoly 5 ℤ = X ^ 2 + X - 1 := by
   rw [quadPeriodPoly_of_mod_four_eq_one (by decide : 5 % 4 = 1) ℤ]; norm_num
+
 /-- Concrete witness at $p = 7 \equiv 3 \pmod 4$: $P_7(X) = X^2 + X + 2 \in \mathbb{Z}[X]$. -/
 theorem quadPeriodPoly_seven_int : quadPeriodPoly 7 ℤ = X ^ 2 + X + 2 := by
   rw [quadPeriodPoly_of_mod_four_eq_three (by decide : 7 % 4 = 3) ℤ]; norm_num
+
 private lemma isPrimitiveRoot_of_prime_pow_eq_one {R : Type*} [CommRing R] {p : ℕ}
     (hp : p.Prime) {z : R} (hzp : z ^ p = 1) (hz1 : z ≠ 1) : IsPrimitiveRoot z p := by
   rw [IsPrimitiveRoot.iff_def]; refine ⟨hzp, fun l hl ↦ ?_⟩
@@ -922,6 +1012,7 @@ private lemma isPrimitiveRoot_of_prime_pow_eq_one {R : Type*} [CommRing R] {p : 
       (Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hl) (orderOf_dvd_of_pow_eq_one hzp))
     rwa [hg1, pow_one] at hgcd
   · exact hgp ▸ Nat.gcd_dvd_left l p
+
 /-- Concrete `[Nontrivial]` non-vacuity witness at $p = 5$ in $\mathbb{Z}/11\mathbb{Z}$:
 `ZMod.algQuadGaussSum 5 (4 : ZMod 11) ≠ 0` and its square equals $5$. -/
 theorem exists_algQuadGaussSum_five_ne_zero :
@@ -936,6 +1027,7 @@ theorem exists_algQuadGaussSum_five_ne_zero :
     rw [algQuadGaussSum_sq (by decide : 5 ≠ 2) hz, legendreSym.at_neg_one (by decide),
       χ₄_nat_one_mod_four (by decide), Int.cast_one, one_mul, Nat.cast_ofNat]
   exact ⟨4, hz, fun h0 ↦ hne (by rw [← hsq, h0, zero_pow (by decide)]), hsq⟩
+
 /-- Concrete `[Nontrivial]` non-tautology witness at $p = 7$ in $\mathbb{Z}/29\mathbb{Z}$:
 $\Phi_{7, +}(7; X) \ne \Phi_{7, -}(7; X)$ and $\Phi_{7, +}(7; X)\Phi_{7, -}(7; X) = \Phi_7(X)$. -/
 theorem exists_halfCyclotomicRes_ne_halfCyclotomicNonres_seven :

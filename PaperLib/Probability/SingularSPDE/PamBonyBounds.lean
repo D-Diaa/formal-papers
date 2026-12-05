@@ -5,7 +5,7 @@ public import PaperLib.Probability.SingularSPDE.PamHeatKernel
 /-!
 # Periodic Bony Paraproduct, Resonant Product, and Young Product Bounds on $\mathbb{T}^2$
 
-standard Lean axioms Littlewood–Paley shell bounds and Bony calculus estimates on
+Littlewood–Paley shell bounds and Bony calculus estimates on
 $\mathbb{T}^2 = (\mathbb{R}/\mathbb{Z})^2$:
 
 * Shell decomposition `torusParaShell` of $u \prec v$ with sharp dyadic spectral localization
@@ -16,11 +16,9 @@ $\mathbb{T}^2 = (\mathbb{R}/\mathbb{Z})^2$:
   (`memLittleTorusBesovHolder_torusParaproduct`).
 * Resonant shell decomposition `torusResShell` of $u \circ v$ with localization $j \ge k_0 - 2$,
   modewise convergence `HasTorusResonantProduct`, $\mathcal{C}^{\alpha+\beta}$ bound
-  (`exists_resonant_const`), and bilinearity.
+  (`exists_resonant_const`), symmetry, and bilinearity.
 * Young product bound `exists_young_product_const` in $\mathcal{C}^{\min(\alpha,\beta)}$ for all
-  $\alpha + \beta > 0$, bilinearity, identification with pointwise multiplication of continuous
-  representatives (`torusProduct_eq_ofFun_rep`), and finite-Fourier convolution formula
-  (`torusProduct_val_of_finite_freq`).
+  $\alpha + \beta > 0$, symmetry (`torusProduct_comm`), and bilinearity.
 -/
 
 @[expose] public section

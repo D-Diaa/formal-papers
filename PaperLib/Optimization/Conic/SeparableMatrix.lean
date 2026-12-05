@@ -1070,6 +1070,7 @@ lemma isBiquadSeparable_def (X : SymmFrobenius (Fin n₁ × Fin n₂)) : IsBiqua
       (b : Fin r → EuclideanSpace ℝ (Fin n₂)), (∀ s, 0 < lam s) ∧ (∀ s, ‖a s‖ = 1) ∧
         (∀ s, ‖b s‖ = 1) ∧
         X = ∑ s : Fin r, lam s • SymmFrobenius.outerSelf (kronOuterVec (a s) (b s))) := rfl
+
 @[simp, grind =] theorem isBiquadSeparable_iff {X : SymmFrobenius (Fin n₁ × Fin n₂)} :
     IsBiquadSeparable X ↔ ∃ (r : ℕ) (lam : Fin r → ℝ)
       (a : Fin r → EuclideanSpace ℝ (Fin n₁)) (b : Fin r → EuclideanSpace ℝ (Fin n₂)),

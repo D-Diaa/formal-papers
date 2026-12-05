@@ -54,6 +54,7 @@ def IsLoopless (G : OrientedGraph V E) : Prop := ∀ e : E, G.src e ≠ G.tgt e
 
 theorem isLoopless_def :
     (IsLoopless : OrientedGraph V E → Prop) = fun G ↦ ∀ e : E, G.src e ≠ G.tgt e := by rfl
+
 @[simp] theorem isLoopless_iff (G : OrientedGraph V E) :
     G.IsLoopless ↔ ∀ e : E, G.src e ≠ G.tgt e := Iff.rfl
 
@@ -61,8 +62,11 @@ theorem isLoopless_def :
 def reverse (G : OrientedGraph V E) : OrientedGraph V E := ⟨G.tgt, G.src⟩
 
 theorem reverse_def (G : OrientedGraph V E) : G.reverse = ⟨G.tgt, G.src⟩ := by rfl
+
 @[simp] theorem reverse_src (G : OrientedGraph V E) (e : E) : G.reverse.src e = G.tgt e := by rfl
+
 @[simp] theorem reverse_tgt (G : OrientedGraph V E) (e : E) : G.reverse.tgt e = G.src e := by rfl
+
 @[simp] theorem reverse_reverse (G : OrientedGraph V E) : G.reverse.reverse = G := by rfl
 
 /-- Reversing all edge orientations preserves looplessness. -/
@@ -93,33 +97,46 @@ variable [∀ e, AddCommGroup (Fe e)] [∀ e, Module ℝ (Fe e)]
 
 /-- Zero cellular sheaf with zero restriction maps on every incidence. -/
 instance instZero : Zero (Sheaf G Fv Fe) where zero := ⟨fun _ ↦ 0, fun _ ↦ 0⟩
+
 /-- Pointwise addition of cellular sheaves on fixed stalks. -/
 instance instAdd : Add (Sheaf G Fv Fe) where
   add F₁ F₂ := ⟨fun e ↦ F₁.srcMap e + F₂.srcMap e, fun e ↦ F₁.tgtMap e + F₂.tgtMap e⟩
+
 /-- Pointwise negation of a cellular sheaf on fixed stalks. -/
 instance instNeg : Neg (Sheaf G Fv Fe) where
   neg F := ⟨fun e ↦ -F.srcMap e, fun e ↦ -F.tgtMap e⟩
+
 /-- Pointwise subtraction of cellular sheaves on fixed stalks. -/
 instance instSub : Sub (Sheaf G Fv Fe) where
   sub F₁ F₂ := ⟨fun e ↦ F₁.srcMap e - F₂.srcMap e, fun e ↦ F₁.tgtMap e - F₂.tgtMap e⟩
+
 /-- Pointwise real scalar multiplication of a cellular sheaf on fixed stalks. -/
 instance instSMulReal : SMul ℝ (Sheaf G Fv Fe) where
   smul c F := ⟨fun e ↦ c • F.srcMap e, fun e ↦ c • F.tgtMap e⟩
 
 @[simp] theorem zero_srcMap (e : E) : (0 : Sheaf G Fv Fe).srcMap e = 0 := by rfl
+
 @[simp] theorem zero_tgtMap (e : E) : (0 : Sheaf G Fv Fe).tgtMap e = 0 := by rfl
+
 @[simp] theorem add_srcMap (F₁ F₂ : Sheaf G Fv Fe) (e : E) :
     (F₁ + F₂).srcMap e = F₁.srcMap e + F₂.srcMap e := by rfl
+
 @[simp] theorem add_tgtMap (F₁ F₂ : Sheaf G Fv Fe) (e : E) :
     (F₁ + F₂).tgtMap e = F₁.tgtMap e + F₂.tgtMap e := by rfl
+
 @[simp] theorem neg_srcMap (F : Sheaf G Fv Fe) (e : E) : (-F).srcMap e = -F.srcMap e := by rfl
+
 @[simp] theorem neg_tgtMap (F : Sheaf G Fv Fe) (e : E) : (-F).tgtMap e = -F.tgtMap e := by rfl
+
 @[simp] theorem sub_srcMap (F₁ F₂ : Sheaf G Fv Fe) (e : E) :
     (F₁ - F₂).srcMap e = F₁.srcMap e - F₂.srcMap e := by rfl
+
 @[simp] theorem sub_tgtMap (F₁ F₂ : Sheaf G Fv Fe) (e : E) :
     (F₁ - F₂).tgtMap e = F₁.tgtMap e - F₂.tgtMap e := by rfl
+
 @[simp] theorem smul_srcMap (c : ℝ) (F : Sheaf G Fv Fe) (e : E) :
     (c • F).srcMap e = c • F.srcMap e := by rfl
+
 @[simp] theorem smul_tgtMap (c : ℝ) (F : Sheaf G Fv Fe) (e : E) :
     (c • F).tgtMap e = c • F.tgtMap e := by rfl
 
@@ -155,9 +172,11 @@ def constantSheaf {V : Type u} {E : Type v} (G : OrientedGraph V E) (W : Type w)
 theorem constantSheaf_def {V : Type u} {E : Type v} (G : OrientedGraph V E) (W : Type w)
     [AddCommGroup W] [Module ℝ W] :
     constantSheaf G W = ⟨fun _ ↦ LinearMap.id, fun _ ↦ LinearMap.id⟩ := by rfl
+
 @[simp] theorem constantSheaf_srcMap {V : Type u} {E : Type v} (G : OrientedGraph V E)
     (W : Type w) [AddCommGroup W] [Module ℝ W] (e : E) :
     (constantSheaf G W).srcMap e = LinearMap.id := by rfl
+
 @[simp] theorem constantSheaf_tgtMap {V : Type u} {E : Type v} (G : OrientedGraph V E)
     (W : Type w) [AddCommGroup W] [Module ℝ W] (e : E) :
     (constantSheaf G W).tgtMap e = LinearMap.id := by rfl
@@ -215,6 +234,7 @@ theorem coboundaryLinear_def (F : Sheaf G Fv Fe) :
       { toFun := fun x e ↦ F.tgtMap e (x (G.tgt e)) - F.srcMap e (x (G.src e))
         map_add' := fun x y ↦ by ext e; simp only [Pi.add_apply, map_add]; abel
         map_smul' := fun c x ↦ by ext e; simp [smul_sub] } := by rfl
+
 @[simp] theorem coboundaryLinear_apply (F : Sheaf G Fv Fe) (x : ∀ v, Fv v) (e : E) :
     F.coboundaryLinear x e = F.tgtMap e (x (G.tgt e)) - F.srcMap e (x (G.src e)) := by rfl
 end CoboundaryLinear
@@ -237,20 +257,26 @@ theorem coboundary_def (F : Sheaf G Fv Fe) :
     F.coboundary = LinearMap.toContinuousLinearMap
       ((WithLp.linearEquiv 2 ℝ (∀ e, Fe e)).symm.toLinearMap.comp
         (F.coboundaryLinear.comp (WithLp.linearEquiv 2 ℝ (∀ v, Fv v)).toLinearMap)) := by rfl
+
 @[simp] theorem coboundary_apply (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) (e : E) :
     (F.coboundary x) e = F.tgtMap e (x (G.tgt e)) - F.srcMap e (x (G.src e)) := by rfl
+
 @[simp] theorem coboundary_zero : (0 : Sheaf G Fv Fe).coboundary = 0 := by ext x e; simp
+
 @[simp] theorem coboundary_add (F₁ F₂ : Sheaf G Fv Fe) :
     (F₁ + F₂).coboundary = F₁.coboundary + F₂.coboundary := by
   ext x e; simp only [coboundary_apply, add_tgtMap, add_srcMap, LinearMap.add_apply, add_apply,
     PiLp.add_apply]; abel
+
 @[simp] theorem coboundary_neg (F : Sheaf G Fv Fe) : (-F).coboundary = -F.coboundary := by
   ext x e; simp only [coboundary_apply, neg_tgtMap, neg_srcMap, LinearMap.neg_apply, neg_apply,
     PiLp.neg_apply]; abel
+
 @[simp] theorem coboundary_sub (F₁ F₂ : Sheaf G Fv Fe) :
     (F₁ - F₂).coboundary = F₁.coboundary - F₂.coboundary := by
   ext x e; simp only [coboundary_apply, sub_tgtMap, sub_srcMap, LinearMap.sub_apply, sub_apply,
     PiLp.sub_apply]; abel
+
 @[simp] theorem coboundary_smul (c : ℝ) (F : Sheaf G Fv Fe) :
     (c • F).coboundary = c • F.coboundary := by ext x e; simp [smul_sub]
 
@@ -270,19 +296,25 @@ noncomputable def discord (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) : ℝ := ‖F
 
 theorem discord_def (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) :
     F.discord x = ‖F.coboundary x‖ ^ 2 := by rfl
+
 /-- Expansion of the sheaf discord as the sum of squared edge discrepancies. -/
 theorem discord_eq_sum (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) :
     F.discord x = ∑ e : E, ‖(F.coboundary x) e‖ ^ 2 :=
   OneCochain.norm_sq_eq_sum (F.coboundary x)
+
 /-- Nonnegativity of the sheaf discord. -/
 theorem discord_nonneg (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) : 0 ≤ F.discord x :=
   sq_nonneg ‖F.coboundary x‖
+
 @[simp] theorem discord_zero (F : Sheaf G Fv Fe) : F.discord 0 = 0 := by simp [discord_def]
+
 @[simp] theorem discord_neg (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) :
     F.discord (-x) = F.discord x := by simp [discord_def]
+
 /-- Quadratic homogeneity of the sheaf discord under scalar multiplication. -/
 theorem discord_smul (F : Sheaf G Fv Fe) (c : ℝ) (x : ZeroCochain Fv) :
     F.discord (c • x) = c ^ 2 * F.discord x := by simp [discord_def, norm_smul, mul_pow]
+
 /-- Vanishing of the sheaf discord characterizes the kernel of the coboundary operator. -/
 @[simp] theorem discord_eq_zero_iff (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) :
     F.discord x = 0 ↔ F.coboundary x = 0 := by simp [discord_def]
@@ -314,21 +346,27 @@ noncomputable def srcIncMap (F : Sheaf G Fv Fe) (v : V) (e : E) : Fv v →L[ℝ]
 theorem tgtIncMap_def (F : Sheaf G Fv Fe) (v : V) (e : E) :
     F.tgtIncMap v e =
       if h : G.tgt e = v then (h ▸ F.tgtMap e).toContinuousLinearMap else 0 := by rfl
+
 theorem srcIncMap_def (F : Sheaf G Fv Fe) (v : V) (e : E) :
     F.srcIncMap v e =
       if h : G.src e = v then (h ▸ F.srcMap e).toContinuousLinearMap else 0 := by rfl
+
 @[simp] theorem tgtIncMap_tgt (F : Sheaf G Fv Fe) (e : E) :
     F.tgtIncMap (G.tgt e) e = (F.tgtMap e).toContinuousLinearMap := by simp [tgtIncMap_def]
+
 @[simp] theorem srcIncMap_src (F : Sheaf G Fv Fe) (e : E) :
     F.srcIncMap (G.src e) e = (F.srcMap e).toContinuousLinearMap := by simp [srcIncMap_def]
+
 @[simp] theorem tgtIncMap_of_ne (F : Sheaf G Fv Fe) {v : V} {e : E} (h : G.tgt e ≠ v) :
     F.tgtIncMap v e = 0 := by simp [tgtIncMap_def, h]
+
 @[simp] theorem srcIncMap_of_ne (F : Sheaf G Fv Fe) {v : V} {e : E} (h : G.src e ≠ v) :
     F.srcIncMap v e = 0 := by simp [srcIncMap_def, h]
 
 /-- In a loopless graph, the target-incidence map at the source vertex vanishes. -/
 theorem tgtIncMap_src_of_isLoopless (F : Sheaf G Fv Fe) (hG : G.IsLoopless) (e : E) :
     F.tgtIncMap (G.src e) e = 0 := F.tgtIncMap_of_ne (hG e).symm
+
 /-- In a loopless graph, the source-incidence map at the target vertex vanishes. -/
 theorem srcIncMap_tgt_of_isLoopless (F : Sheaf G Fv Fe) (hG : G.IsLoopless) (e : E) :
     F.srcIncMap (G.tgt e) e = 0 := F.srcIncMap_of_ne (hG e)
@@ -337,6 +375,7 @@ theorem srcIncMap_tgt_of_isLoopless (F : Sheaf G Fv Fe) (hG : G.IsLoopless) (e :
 theorem sum_tgtIncMap_apply [Fintype V] (F : Sheaf G Fv Fe) (x : ∀ v, Fv v) (e : E) :
     (∑ v : V, F.tgtIncMap v e (x v)) = F.tgtMap e (x (G.tgt e)) := by
   rw [sum_eq_single_apply (G.tgt e) _ (fun v hv ↦ by simp [hv.symm])]; simp
+
 /-- Summing `F.srcIncMap v e (x v)` over all vertices recovers `F.srcMap e (x (G.src e))`. -/
 theorem sum_srcIncMap_apply [Fintype V] (F : Sheaf G Fv Fe) (x : ∀ v, Fv v) (e : E) :
     (∑ v : V, F.srcIncMap v e (x v)) = F.srcMap e (x (G.src e)) := by
@@ -505,6 +544,7 @@ noncomputable def globalSections (F : Sheaf G Fv Fe) : Submodule ℝ (ZeroCochai
 theorem globalSections_def (F : Sheaf G Fv Fe) :
     F.globalSections = LinearMap.ker (F.coboundary : ZeroCochain Fv →ₗ[ℝ] OneCochain Fe) := by
   rfl
+
 @[simp] theorem mem_globalSections_iff (F : Sheaf G Fv Fe) (x : ZeroCochain Fv) :
     x ∈ F.globalSections ↔ F.coboundary x = 0 := Iff.rfl
 
@@ -563,6 +603,7 @@ end Sheaf
 def twoVertexGraph : OrientedGraph (Fin 2) Unit where src _ := 0; tgt _ := 1
 
 @[simp] theorem twoVertexGraph_src (e : Unit) : twoVertexGraph.src e = 0 := by rfl
+
 @[simp] theorem twoVertexGraph_tgt (e : Unit) : twoVertexGraph.tgt e = 1 := by rfl
 
 /-- `twoVertexGraph` is loopless. -/
@@ -576,6 +617,7 @@ def twoVertexConstantSheaf :
 
 @[simp] theorem twoVertexConstantSheaf_srcMap (e : Unit) :
     twoVertexConstantSheaf.srcMap e = LinearMap.id := by rfl
+
 @[simp] theorem twoVertexConstantSheaf_tgtMap (e : Unit) :
     twoVertexConstantSheaf.tgtMap e = LinearMap.id := by rfl
 

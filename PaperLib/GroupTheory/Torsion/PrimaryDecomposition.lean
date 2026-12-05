@@ -42,6 +42,7 @@ section ExtendedOrderAndOrderCharacteristic
 @[to_additive /-- Extended additive order of $g \in G$, equal to $\top$ when `addOrderOf g = 0`. -/]
 noncomputable def extOrderOf {G : Type*} [Monoid G] (g : G) : ℕ∞ :=
   if orderOf g = 0 then ⊤ else (orderOf g : ℕ∞)
+
 /-- Definitional formula for `extOrderOf`. -/
 @[to_additive /-- Definitional formula for `extAddOrderOf`. -/]
 lemma extOrderOf_def {G : Type*} [Monoid G] (g : G) :
@@ -304,6 +305,7 @@ section PSocle
 /-- The $p$-socle $A[p] = \{x \in A \mid p \cdot x = 0\}$ of an additive commutative group $A$. -/
 def AddCommGroup.pSocle (A : Type*) [AddCommGroup A] (p : ℕ) : AddSubgroup A :=
   (nsmulAddMonoidHom p : A →+ A).ker
+
 /-- Definitional formula for `AddCommGroup.pSocle A p`. -/
 lemma AddCommGroup.pSocle_def (A : Type*) [AddCommGroup A] (p : ℕ) :
     AddCommGroup.pSocle A p = (nsmulAddMonoidHom p : A →+ A).ker := rfl
@@ -491,6 +493,7 @@ private lemma DirectSum.toAddMonoid_subtype_apply {ι A : Type*} [DecidableEq ι
 def AddCommGroup.primaryDirectSumToAddCommGroup (A : Type*) [AddCommGroup A] :
     (⨁ p : Nat.Primes, AddCommGroup.primaryComponent A p.1) →+ A :=
   DirectSum.toAddMonoid fun p : Nat.Primes ↦ (AddCommGroup.primaryComponent A p.1).subtype
+
 /-- Definitional equation for `AddCommGroup.primaryDirectSumToAddCommGroup`. -/
 lemma AddCommGroup.primaryDirectSumToAddCommGroup_def (A : Type*) [AddCommGroup A] :
     AddCommGroup.primaryDirectSumToAddCommGroup A =
@@ -621,6 +624,7 @@ section CoprimePeriodicDirectProducts
 @[to_additive /-- Additive monoids $H$ and $K$ are *periodic of coprime additive orders*. -/]
 def AreCoprimeMulTorsion (H K : Type*) [Monoid H] [Monoid K] : Prop :=
   IsMulTorsion H ∧ IsMulTorsion K ∧ ∀ (h : H) (k : K), Nat.Coprime (orderOf h) (orderOf k)
+
 /-- Definitional characterization of `AreCoprimeMulTorsion H K`. -/
 @[to_additive (attr := simp, grind =)
   /-- Definitional characterization of `AreCoprimeAddTorsion H K`. -/]
@@ -1042,6 +1046,7 @@ def IsPairwiseCoprimeAddTorsion.directSumAddSubgroupOrderIso (hA : IsPairwiseCop
     classical
     refine ⟨fun h x hx ↦ ?_, fun h i a ha ↦ h ha⟩
     rw [← DFinsupp.sum_single (f := x)]; exact L₂.sum_mem fun j _ ↦ h j (hA.of_mem_of_mem hx j)
+
 /-- Definitional equation for `IsPairwiseCoprimeAddTorsion.directSumAddSubgroupOrderIso`. -/
 lemma IsPairwiseCoprimeAddTorsion.directSumAddSubgroupOrderIso_def
     (hA : IsPairwiseCoprimeAddTorsion A) :

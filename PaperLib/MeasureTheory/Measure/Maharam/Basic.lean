@@ -509,14 +509,17 @@ private lemma not_isHomogeneous_bool_of_ne_zero {μ : Measure Bool}
 /-- Canonical fair `(1 / 2, 1 / 2)` Bernoulli coin probability measure on `Bool`. -/
 noncomputable def bernoulliHalf : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac true + Measure.dirac false)
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.Maharam.bernoulliHalf`. -/
 theorem bernoulliHalf_def :
     bernoulliHalf = (1 / 2 : ℝ≥0∞) • (Measure.dirac true + Measure.dirac false) := by rfl
+
 /-- Mass `1 / 2` of each singleton `{b}` under `Maharam.bernoulliHalf`. -/
 @[simp, grind =] theorem bernoulliHalf_singleton (b : Bool) : bernoulliHalf {b} = 1 / 2 := by
   rw [bernoulliHalf_def, smul_apply, add_apply, smul_eq_mul,
     Measure.dirac_apply' _ (measurableSet_singleton b),
     Measure.dirac_apply' _ (measurableSet_singleton b)]; cases b <;> simp
+
 /-- `Maharam.bernoulliHalf` is a probability measure on `Bool`. -/
 instance instIsProbabilityMeasureBernoulliHalf : IsProbabilityMeasure bernoulliHalf where
   measure_univ := by
@@ -534,9 +537,11 @@ theorem not_isHomogeneous_bernoulliHalf : ¬ MeasureAlgebra.IsHomogeneous bernou
 `Z → Bool`. -/
 noncomputable def bernoulliProduct (Z : Type*) : Measure (Z → Bool) :=
   Measure.infinitePi (fun _ : Z ↦ bernoulliHalf)
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.Maharam.bernoulliProduct`. -/
 theorem bernoulliProduct_def (Z : Type*) :
     bernoulliProduct Z = Measure.infinitePi (fun _ : Z ↦ bernoulliHalf) := by rfl
+
 /-- `Maharam.bernoulliProduct Z` is a probability measure for every index type `Z`. -/
 instance instIsProbabilityMeasureBernoulliProduct (Z : Type*) :
     IsProbabilityMeasure (bernoulliProduct Z) := by rw [bernoulliProduct_def]; infer_instance
@@ -570,15 +575,19 @@ theorem bernoulliProductReindexIso_def {Z₁ : Type u} {Z₂ : Type v} (e : Z₁
 
 /-- The `z`-th coordinate cylinder `{ω : Z → Bool | ω z = true}`. -/
 def coordCylinder (Z : Type*) (z : Z) : Set (Z → Bool) := {ω : Z → Bool | ω z = true}
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.Maharam.coordCylinder`. -/
 theorem coordCylinder_def (Z : Type*) (z : Z) :
     coordCylinder Z z = {ω : Z → Bool | ω z = true} := by rfl
+
 /-- Membership in `coordCylinder Z z`. -/
 @[simp, grind =] theorem mem_coordCylinder_iff {Z : Type*} {z : Z} {ω : Z → Bool} :
     ω ∈ coordCylinder Z z ↔ ω z = true := Iff.rfl
+
 /-- Measurability of `coordCylinder Z z` in the product $\sigma$-algebra. -/
 theorem measurableSet_coordCylinder (Z : Type*) (z : Z) : MeasurableSet (coordCylinder Z z) :=
   measurableSet_eq_fun (measurable_pi_apply z) measurable_const
+
 /-- Finite cylinder intersection mass `(1 / 2) ^ F.card` under `bernoulliProduct Z`. -/
 theorem bernoulliProduct_biInter_coordCylinder (Z : Type*) (F : Finset Z) :
     bernoulliProduct Z (⋂ z ∈ F, coordCylinder Z z) = (1 / 2 : ℝ≥0∞) ^ F.card := by
@@ -586,10 +595,12 @@ theorem bernoulliProduct_biInter_coordCylinder (Z : Type*) (F : Finset Z) :
       ext ω; simp [coordCylinder],
     bernoulliProduct_def, Measure.infinitePi_pi _ (fun _ _ ↦ measurableSet_singleton true)]
   simp [bernoulliHalf_singleton]
+
 /-- Mass `1 / 2` of each coordinate cylinder under `bernoulliProduct Z`. -/
 @[simp, grind =] theorem bernoulliProduct_coordCylinder (Z : Type*) (z : Z) :
     bernoulliProduct Z (coordCylinder Z z) = 1 / 2 := by
   simpa using bernoulliProduct_biInter_coordCylinder Z {z}
+
 /-- Coordinate cylinders `{coordCylinder Z z}_{z ∈ Z}` are mutually independent under
 `bernoulliProduct Z`. -/
 theorem iIndepSet_coordCylinder (Z : Type*) : iIndepSet (coordCylinder Z) (bernoulliProduct Z) := by
@@ -797,22 +808,26 @@ theorem isHomogeneous_bernoulliProduct_iff (Z : Type u) :
 demonstrating necessity of `MeasureAlgebra.IsHomogeneous` in Maharam's structure theorem. -/
 noncomputable def asymmetricBoolMeasure : Measure Bool :=
   (1 / 3 : ℝ≥0∞) • Measure.dirac true + (2 / 3 : ℝ≥0∞) • Measure.dirac false
+
 /-- Definitional unfolding of `PaperLib.MeasureTheory.Maharam.asymmetricBoolMeasure`. -/
 theorem asymmetricBoolMeasure_def :
     asymmetricBoolMeasure =
       (1 / 3 : ℝ≥0∞) • Measure.dirac true + (2 / 3 : ℝ≥0∞) • Measure.dirac false := by rfl
+
 /-- Mass `1 / 3` of `{true}` under `Maharam.asymmetricBoolMeasure`. -/
 @[simp, grind =] theorem asymmetricBoolMeasure_singleton_true :
     asymmetricBoolMeasure {true} = 1 / 3 := by
   rw [asymmetricBoolMeasure_def, add_apply, smul_apply, smul_apply,
     Measure.dirac_apply' _ (measurableSet_singleton true),
     Measure.dirac_apply' _ (measurableSet_singleton true)]; simp
+
 /-- Mass `2 / 3` of `{false}` under `Maharam.asymmetricBoolMeasure`. -/
 @[simp, grind =] theorem asymmetricBoolMeasure_singleton_false :
     asymmetricBoolMeasure {false} = 2 / 3 := by
   rw [asymmetricBoolMeasure_def, add_apply, smul_apply, smul_apply,
     Measure.dirac_apply' _ (measurableSet_singleton false),
     Measure.dirac_apply' _ (measurableSet_singleton false)]; simp
+
 /-- `Maharam.asymmetricBoolMeasure` is a probability measure on `Bool`. -/
 instance instIsProbabilityMeasureAsymmetricBoolMeasure :
     IsProbabilityMeasure asymmetricBoolMeasure where

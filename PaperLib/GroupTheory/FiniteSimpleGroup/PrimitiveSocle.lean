@@ -65,8 +65,10 @@ variable (G Ω : Type*) [Group G] [MulAction G Ω]
 /-- $G$ acts *semiregularly* (freely) on $\Omega$ if every point stabilizer $G_\omega$ is $\bot$.
 -/
 def IsSemiregular : Prop := ∀ ω : Ω, stabilizer G ω = ⊥
+
 /-- Definitional equality unfolding `IsSemiregular`. -/
 theorem isSemiregular_def : IsSemiregular G Ω = ∀ ω : Ω, stabilizer G ω = ⊥ := rfl
+
 /-- Characterization of `IsSemiregular G Ω` as triviality of every point stabilizer. -/
 @[simp, grind =] lemma isSemiregular_iff : IsSemiregular G Ω ↔ ∀ ω : Ω, stabilizer G ω = ⊥ :=
   Iff.rfl
@@ -81,9 +83,11 @@ theorem isSemiregular_iff_eq_one_of_smul_eq :
 /-- $G$ acts *regularly* (sharply transitively) on $\Omega$ if $\Omega$ is nonempty and the action
 is both pretransitive and semiregular. -/
 def IsRegular : Prop := Nonempty Ω ∧ IsPretransitive G Ω ∧ IsSemiregular G Ω
+
 /-- Definitional equality unfolding `IsRegular`. -/
 theorem isRegular_def :
     IsRegular G Ω = (Nonempty Ω ∧ IsPretransitive G Ω ∧ IsSemiregular G Ω) := rfl
+
 /-- Characterization of `IsRegular G Ω` as nonemptiness, pretransitivity, and semiregularity. -/
 @[simp, grind =] lemma isRegular_iff :
     IsRegular G Ω ↔ Nonempty Ω ∧ IsPretransitive G Ω ∧ IsSemiregular G Ω := Iff.rfl
@@ -118,29 +122,38 @@ theorem IsSemiregular.of_le {H K : Subgroup G} (hle : H ≤ K) (hK : IsSemiregul
 
 /-- Nonemptiness of the carrier under a regular action. -/
 theorem IsRegular.nonempty (h : IsRegular G Ω) : Nonempty Ω := h.1
+
 /-- Pretransitivity of a regular action. -/
 theorem IsRegular.isPretransitive (h : IsRegular G Ω) : IsPretransitive G Ω := h.2.1
+
 /-- Semiregularity of a regular action. -/
 theorem IsRegular.isSemiregular (h : IsRegular G Ω) : IsSemiregular G Ω := h.2.2
+
 /-- Every regular action is faithful. -/
 theorem IsRegular.faithfulSMul (h : IsRegular G Ω) : FaithfulSMul G Ω :=
   have := h.nonempty; h.isSemiregular.faithfulSMul
+
 /-- Under a regular action, the orbit map $g \mapsto g \cdot \omega$ is bijective. -/
 theorem IsRegular.bijective_smul (h : IsRegular G Ω) (ω : Ω) :
     Function.Bijective (fun g : G ↦ g • ω) :=
   have := h.isPretransitive; ⟨h.isSemiregular.smul_left_injective ω, exists_smul_eq G ω⟩
+
 /-- Canonical basepoint bijection $G \simeq \Omega$ sending $g \mapsto g \cdot \omega$. -/
 noncomputable def IsRegular.orbitEquiv (h : IsRegular G Ω) (ω : Ω) : G ≃ Ω :=
   Equiv.ofBijective (fun g : G ↦ g • ω) (h.bijective_smul ω)
+
 /-- Evaluation of `IsRegular.orbitEquiv` at $g \in G$. -/
 @[simp, grind =] lemma IsRegular.orbitEquiv_apply (h : IsRegular G Ω) (ω : Ω) (g : G) :
     h.orbitEquiv ω g = g • ω := rfl
+
 /-- Left-inverse property for `IsRegular.orbitEquiv` in $\Omega$. -/
 @[simp, grind =] lemma IsRegular.smul_orbitEquiv_symm (h : IsRegular G Ω) (ω x : Ω) :
     (h.orbitEquiv ω).symm x • ω = x := (h.orbitEquiv ω).apply_symm_apply x
+
 /-- Right-inverse property for `IsRegular.orbitEquiv` in $G$. -/
 @[simp, grind =] lemma IsRegular.orbitEquiv_symm_smul (h : IsRegular G Ω) (ω : Ω) (g : G) :
     (h.orbitEquiv ω).symm (g • ω) = g := (h.orbitEquiv ω).symm_apply_apply g
+
 /-- If $G$ acts regularly on $\Omega$, then $|G| = |\Omega|$. -/
 theorem IsRegular.natCard_eq (h : IsRegular G Ω) : Nat.card G = Nat.card Ω :=
   let ⟨ω⟩ := h.nonempty; Nat.card_congr (h.orbitEquiv ω)
@@ -195,6 +208,7 @@ variable {G Ω : Type*} [Group G] [MulAction G Ω]
 private theorem finite_of_isPretransitive [Finite G] [Nonempty Ω] [IsPretransitive G Ω] :
     Finite Ω :=
   let ⟨ω⟩ := ‹Nonempty Ω›; Finite.of_surjective (fun g : G ↦ g • ω) (exists_smul_eq G ω)
+
 private theorem natCard_le_of_isPretransitive [Finite G] [Nonempty Ω] [IsPretransitive G Ω] :
     Nat.card Ω ≤ Nat.card G :=
   let ⟨ω⟩ := ‹Nonempty Ω›; Nat.card_le_card_of_surjective (fun g : G ↦ g • ω) (exists_smul_eq G ω)
@@ -259,15 +273,18 @@ theorem isRegular_zpowers_finRotate_five : IsRegular (Subgroup.zpowers (finRotat
   have : IsPretransitive (Subgroup.zpowers (finRotate 5)) (Fin 5) :=
     TauCeti.isPretransitive_of_finRotate_mem (Subgroup.mem_zpowers (finRotate 5))
   isRegular_of_isPretransitive_of_isMulCommutative
+
 /-- Positive witness for `MulAction.IsSemiregular` on a nontrivial carrier. -/
 theorem isSemiregular_zpowers_finRotate_five :
     IsSemiregular (Subgroup.zpowers (finRotate 5)) (Fin 5) :=
   isRegular_zpowers_finRotate_five.isSemiregular
+
 /-- Negative witness: $\mathrm{Perm}(\mathrm{Fin}(3))$ does not act semiregularly on
 $\mathrm{Fin}(3)$. -/
 theorem not_isSemiregular_perm_fin_three : ¬ IsSemiregular (Equiv.Perm (Fin 3)) (Fin 3) := by
   rw [isSemiregular_iff_eq_one_of_smul_eq]; push Not
   exact ⟨Equiv.swap 1 2, 0, by decide, by decide⟩
+
 /-- Negative witness: $\mathrm{Perm}(\mathrm{Fin}(3))$ does not act regularly on $\mathrm{Fin}(3)$.
 -/
 theorem not_isRegular_perm_fin_three : ¬ IsRegular (Equiv.Perm (Fin 3)) (Fin 3) :=
@@ -537,6 +554,7 @@ $\psi(m)^{-1} \cdot \omega = m \cdot \omega$. -/
 noncomputable def minNormalMulEquiv {M N : Subgroup G} (hM : PaperLib.Subgroup.IsMinimalNormal M)
     (hN : PaperLib.Subgroup.IsMinimalNormal N) (hne : M ≠ N) (ω : Ω) : M ≃* N :=
   (minNormalMulOpEquiv hN hM hne.symm ω).trans (MulEquiv.inv' N).symm
+
 /-- Basepoint relation $\psi(m)^{-1} \cdot \omega = m \cdot \omega$ for `minNormalMulEquiv`. -/
 @[simp, grind =] lemma inv_minNormalMulEquiv_smul {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
@@ -544,6 +562,7 @@ noncomputable def minNormalMulEquiv {M N : Subgroup G} (hM : PaperLib.Subgroup.I
     (minNormalMulEquiv hM hN hne ω m : G)⁻¹ • ω = (m : G) • ω := by
   simp only [minNormalMulEquiv, MulEquiv.trans_apply, MulEquiv.inv'_symm_apply, Function.comp_apply,
     InvMemClass.coe_inv, inv_inv, smul_unop_minNormalMulOpEquiv]
+
 /-- Equivalent basepoint characterization $\psi(m) \cdot \omega = m^{-1} \cdot \omega$. -/
 theorem minNormalMulEquiv_smul {M N : Subgroup G} (hM : PaperLib.Subgroup.IsMinimalNormal M)
     (hN : PaperLib.Subgroup.IsMinimalNormal N)
@@ -583,12 +602,14 @@ theorem not_isMulCommutative_of_isMinimalNormal_of_ne {M N : Subgroup G}
     (hN : PaperLib.Subgroup.IsMinimalNormal N) (hne : M ≠ N) : ¬ IsMulCommutative M := fun _ ↦
   hne ((centralizer_eq_self_of_isQuasiPreprimitive_of_isMulCommutative Ω hM.normal hM.ne_bot).symm
     |>.trans (centralizer_eq_of_isMinimalNormal_of_ne Ω hM hN hne))
+
 /-- Distinct minimal normal subgroups $M \neq N$ are perfect. -/
 theorem isPerfect_of_isMinimalNormal_of_ne {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
     (hN : PaperLib.Subgroup.IsMinimalNormal N) (hne : M ≠ N) : Group.IsPerfect M :=
   (hM.isMulCommutative_or_isPerfect_and_center_eq_bot.resolve_left
     (not_isMulCommutative_of_isMinimalNormal_of_ne Ω hM hN hne)).1
+
 /-- Distinct minimal normal subgroups $M \neq N$ are centerless ($Z(M) = \bot$). -/
 theorem center_eq_bot_of_isMinimalNormal_of_ne {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
@@ -624,6 +645,7 @@ noncomputable def prodMulEquivSocle {M N : Subgroup G} (hM : PaperLib.Subgroup.I
   have := hM.normal; have := hN.normal
   (Subgroup.prodMulEquivSupOfNormal (hM.inf_eq_bot_of_ne hN hne)).trans
     (MulEquiv.subgroupCongr (socle_eq_sup_of_isMinimalNormal_of_ne Ω hM hN hne).symm)
+
 /-- Coercion to $G$ of `prodMulEquivSocle` as $(p.1 : G) * (p.2 : G)$. -/
 @[simp, grind =] lemma prodMulEquivSocle_apply {M N : Subgroup G}
     (hM : PaperLib.Subgroup.IsMinimalNormal M)
@@ -773,6 +795,7 @@ noncomputable def IsRegular.semidirectProductStabilizerMulEquiv {G Ω : Type*} [
     V ⋊[(V.normalizerMonoidHom).comp
       (Subgroup.inclusion (V.normalizer_eq_top ▸ le_top))] (stabilizer G ω) ≃* G :=
   SemidirectProduct.mulEquivSubgroup (hV.isComplement'_stabilizer ω)
+
 /-- Evaluation of `IsRegular.semidirectProductStabilizerMulEquiv` on semidirect pairs. -/
 @[simp, grind =] lemma IsRegular.semidirectProductStabilizerMulEquiv_apply {G Ω : Type*} [Group G]
     [MulAction G Ω] {V : Subgroup G} [V.Normal] (hV : IsRegular V Ω) (ω : Ω) (x) :
@@ -794,23 +817,27 @@ private lemma affine_branch_of_isSolvable :
 /-- In a finite solvable faithful quasiprimitive action, $\mathrm{Soc}(G)$ acts regularly. -/
 theorem isRegular_socle_of_isSolvable : IsRegular (Subgroup.socle G) Ω :=
   (affine_branch_of_isSolvable (G := G) (Ω := Ω)).2.2.1
+
 /-- In a finite solvable faithful quasiprimitive action, $\mathrm{Soc}(G) \sqcup G_\omega = \top$.
 -/
 theorem socle_sup_stabilizer_eq_top_of_isSolvable (ω : Ω) :
     Subgroup.socle G ⊔ stabilizer G ω = ⊤ :=
   ((isRegular_socle_of_isSolvable (G := G) (Ω := Ω)).isComplement'_stabilizer ω).sup_eq_top
+
 /-- In a finite solvable faithful quasiprimitive action, $\mathrm{Soc}(G) \sqcap G_\omega = \bot$.
 -/
 theorem socle_inf_stabilizer_eq_bot_of_isSolvable (ω : Ω) :
     Subgroup.socle G ⊓ stabilizer G ω = ⊥ :=
   disjoint_iff.mp
     ((isRegular_socle_of_isSolvable (G := G) (Ω := Ω)).isComplement'_stabilizer ω).disjoint
+
 /-- Canonical semidirect-product equivalence $\mathrm{Soc}(G) \rtimes G_\omega \simeq^* G$. -/
 noncomputable def socleSemidirectStabilizerMulEquiv (ω : Ω) :
     Subgroup.socle G ⋊[((Subgroup.socle G).normalizerMonoidHom).comp
       (Subgroup.inclusion ((Subgroup.socle G).normalizer_eq_top ▸ le_top))] (stabilizer G ω) ≃*
       G :=
   (isRegular_socle_of_isSolvable (G := G) (Ω := Ω)).semidirectProductStabilizerMulEquiv ω
+
 /-- Evaluation of `socleSemidirectStabilizerMulEquiv ω` on semidirect pairs. -/
 @[simp, grind =] lemma socleSemidirectStabilizerMulEquiv_apply (ω : Ω) (x) :
     socleSemidirectStabilizerMulEquiv (G := G) ω x = (x.left : G) * (x.right : G) := rfl
@@ -942,6 +969,7 @@ scoped instance twoSidedMulAction (T : Type*) [Group T] : MulAction (T × T) T w
   one_smul x := by change 1 * x * 1⁻¹ = x; simp
   mul_smul p q x := by
     change (p.1 * q.1) * x * (p.2 * q.2)⁻¹ = p.1 * (q.1 * x * q.2⁻¹) * p.2⁻¹; simp [mul_assoc]
+
 /-- Evaluation of the scoped two-sided action of $T \times T$ on $T$. -/
 @[simp, grind =] lemma twoSidedMulAction_smul {T : Type*} [Group T] (p : T × T) (x : T) :
     p • x = p.1 * x * p.2⁻¹ := rfl

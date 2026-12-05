@@ -47,24 +47,32 @@ namespace Hardy
 /-! ### Private radial boundary and disk helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeq_pos (n : ℕ) : 0 < radialSeq n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp [radialSeq]; linarith
+
 private lemma radialSeq_lt_one (n : ℕ) : radialSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
       fun n ↦ by simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]; ring
   change Tendsto (fun n : ℕ ↦ 1 - 1 / ((n : ℝ) + 2)) atTop (𝓝 1)
   simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+
 private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : ℝ)) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_radialSeq
     (Eventually.of_forall radialSeq_lt_one)
+
 private lemma mul_circle_mem_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (z : Circle) :
     (r : ℂ) * (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rwa [mem_ball_zero_iff, norm_mul, Circle.norm_coe, mul_one, Complex.norm_of_nonneg hr0.le]

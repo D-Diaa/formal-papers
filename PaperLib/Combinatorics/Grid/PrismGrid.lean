@@ -40,7 +40,9 @@ open SimpleGraph Equiv Equiv.Perm
 
 section SlotHelpers
 private lemma fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by revert i; decide
+
 private lemma fin4_cases (s : Fin 4) : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 := by revert s; decide
+
 private lemma fin3_eq {α : Fin 3 → ℕ} {x y : ∀ i : Fin 3, Fin (α i + 1)}
     (h0 : (x 0).val = (y 0).val) (h1 : (x 1).val = (y 1).val) (h2 : (x 2).val = (y 2).val) :
     x = y :=
@@ -285,14 +287,20 @@ theorem graphGenus_gridGraph_one_eq_zero (n : ℕ) : (gridGraph ![n]).graphGenus
 
 private def prismSlotAvail (m : Bool × Bool) : Fin 4 → Bool
   | 0 => m.1 | 1 => true | 2 => m.2 | 3 => true
+
 private def prismNextSlot (m : Bool × Bool) (s : Fin 4) : Fin 4 :=
   if prismSlotAvail m (s + 1) then s + 1 else s + 2
+
 private def prismPrevSlot (m : Bool × Bool) (s : Fin 4) : Fin 4 :=
   if prismSlotAvail m (s + 3) then s + 3 else s + 2
+
 private def prismOppSlot : Fin 4 → Fin 4 | 0 => 2 | 1 => 1 | 2 => 0 | 3 => 3
+
 private def prismSlotAxis : Fin 4 → Fin 3 | 0 => 0 | 1 => 1 | 2 => 0 | 3 => 2
+
 private def prismFlipVal : Fin 4 → ℕ → ℕ
   | 0, v => v + 1 | 1, v => 1 - v | 2, v => v - 1 | 3, v => 1 - v
+
 private def prismSideSlot (p : Bool) : Fin 4 := if p then 1 else 3
 
 private lemma prismSlot_laws : ∀ (m : Bool × Bool) (s : Fin 4), prismSlotAvail m s = true →
@@ -436,14 +444,19 @@ private abbrev prismSlotSpec (α : ℕ) : Grid3DSlot ![α, 1, 1] 4 where
   dartSlot_mk := prismDartSlot_mk α; mk_eta := prism_mk_eta
 
 private abbrev mkPrismDart (α : ℕ) := (prismSlotSpec α).mkDart
+
 private lemma prismAvail_1 (α : ℕ) (x : ∀ i : Fin 3, Fin (![α, 1, 1] i + 1)) :
     (prismSlotSpec α).avail x 1 = true := rfl
+
 private lemma prismAvail_3 (α : ℕ) (x : ∀ i : Fin 3, Fin (![α, 1, 1] i + 1)) :
     (prismSlotSpec α).avail x 3 = true := rfl
+
 private lemma prismAvail_side {α : ℕ} (x : ∀ i : Fin 3, Fin (![α, 1, 1] i + 1)) (p : Bool) :
     (prismSlotSpec α).avail x (prismSideSlot p) = true := by cases p <;> rfl
+
 private lemma prismSideSlot_eq (p : Bool) : prismSideSlot p = 1 ∨ prismSideSlot p = 3 := by
   cases p <;> simp [prismSideSlot]
+
 private lemma prismOppSlot_side (p : Bool) :
     prismOppSlot (prismSideSlot p) = prismSideSlot p := by cases p <;> rfl
 

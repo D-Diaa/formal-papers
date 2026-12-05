@@ -809,7 +809,7 @@ theorem intervalRing_diag_isClosed_ideal (I : Ideal B) : IsClosed (I : Set B) :=
 
 end SingleRadiusPid
 
-/-! ### 3. General Closed Intervals: Restriction, Frobenius Isomorphism, and Noetherianity -/
+/-! ### 3. General Closed Intervals: Restriction and Frobenius Isomorphism -/
 
 section GeneralIntervals
 
@@ -1149,7 +1149,7 @@ end FrobAndNoeth
 
 end GeneralIntervals
 
-/-! ### 4. Concrete $(C^\flat, O^\flat)$ Valuation and Fargues--Fontaine Interval PIDs -/
+/-! ### 4. Auxiliary Radius Bound for $p^{-1}$ -/
 
 section ConcreteFFBridge
 

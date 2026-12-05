@@ -40,64 +40,83 @@ section ElementaryJumps
 variable {V : Type*}
 /-- Elementary recovery jump map $\mathcal{J}^{\mathrm{rec}}_u(\xi) = \xi \setminus \{u\}$. -/
 def contactRecoveryJump (u : V) (ξ : Finset V) : Finset V := by classical exact ξ.erase u
+
 /-- Membership characterization for `contactRecoveryJump u ξ`. -/
 @[simp, grind =] theorem mem_contactRecoveryJump {u x : V} {ξ : Finset V} :
     x ∈ contactRecoveryJump u ξ ↔ x ∈ ξ ∧ x ≠ u := by classical simp [contactRecoveryJump, and_comm]
+
 /-- Definitional expansion of `contactRecoveryJump` as `Finset.erase`. -/
 theorem contactRecoveryJump_def [DecidableEq V] (u : V) (ξ : Finset V) :
     contactRecoveryJump u ξ = ξ.erase u := by ext x; simp [and_comm]
+
 /-- Every elementary recovery jump fixes $\emptyset$. -/
 @[simp] theorem contactRecoveryJump_empty (u : V) :
     contactRecoveryJump u (∅ : Finset V) = ∅ := by ext x; simp
+
 private theorem contactRecoveryJump_subset (u : V) (ξ : Finset V) : contactRecoveryJump u ξ ⊆ ξ :=
   fun _ hx ↦ (mem_contactRecoveryJump.mp hx).1
+
 /-- Inclusion monotonicity of `contactRecoveryJump u`. -/
 theorem contactRecoveryJump_mono (u : V) : Monotone (contactRecoveryJump u) := fun _ _ h _ hx ↦ by
   obtain ⟨hxξ, hxu⟩ := mem_contactRecoveryJump.mp hx; exact mem_contactRecoveryJump.mpr ⟨h hxξ, hxu⟩
+
 /-- Binary union distributivity of `contactRecoveryJump u`. -/
 theorem contactRecoveryJump_union [DecidableEq V] (u : V) (ξ₁ ξ₂ : Finset V) :
     contactRecoveryJump u (ξ₁ ∪ ξ₂) = contactRecoveryJump u ξ₁ ∪ contactRecoveryJump u ξ₂ := by
   ext x; simp [or_and_right]
+
 /-- Elementary transmission jump map $\mathcal{J}^{\mathrm{arr}}_{G, u, v}(\xi)$ along $(u, v)$. -/
 def contactArrowJump (G : SimpleGraph V) (u v : V) (ξ : Finset V) : Finset V := by
   classical exact if u ∈ ξ ∧ G.Adj u v then insert v ξ else ξ
+
 /-- Membership characterization for `contactArrowJump G u v ξ`. -/
 @[simp, grind =] theorem mem_contactArrowJump {G : SimpleGraph V} {u v x : V} {ξ : Finset V} :
     x ∈ contactArrowJump G u v ξ ↔ x ∈ ξ ∨ x = v ∧ u ∈ ξ ∧ G.Adj u v := by
   classical simp only [contactArrowJump]; split_ifs with h <;> simp [h]; tauto
+
 /-- Definitional expansion of `contactArrowJump` as a conditional `insert`. -/
 theorem contactArrowJump_def [DecidableEq V] (G : SimpleGraph V) (u v : V) [Decidable (G.Adj u v)]
     (ξ : Finset V) : contactArrowJump G u v ξ = if u ∈ ξ ∧ G.Adj u v then insert v ξ else ξ := by
   ext x; split_ifs with h <;> simp [h, or_comm]
+
 /-- Every elementary transmission jump fixes $\emptyset$. -/
 @[simp] theorem contactArrowJump_empty (G : SimpleGraph V) (u v : V) :
     contactArrowJump G u v (∅ : Finset V) = ∅ := by ext x; simp
+
 private theorem subset_contactArrowJump (G : SimpleGraph V) (u v : V) (ξ : Finset V) :
     ξ ⊆ contactArrowJump G u v ξ := fun _ hx ↦ mem_contactArrowJump.mpr (Or.inl hx)
+
 private theorem contactArrowJump_of_not_adj {G : SimpleGraph V} {u v : V} (h : ¬ G.Adj u v)
     (ξ : Finset V) : contactArrowJump G u v ξ = ξ := by ext x; simp [h]
+
 /-- Inclusion monotonicity of `contactArrowJump G u v`. -/
 theorem contactArrowJump_mono (G : SimpleGraph V) (u v : V) : Monotone (contactArrowJump G u v) :=
   fun _ _ h _ hx ↦ mem_contactArrowJump.mpr <| (mem_contactArrowJump.mp hx).imp
     (fun hx' ↦ h hx') (fun ⟨hx', hu, hadj⟩ ↦ ⟨hx', h hu, hadj⟩)
+
 /-- Binary union distributivity of `contactArrowJump G u v`. -/
 theorem contactArrowJump_union [DecidableEq V] (G : SimpleGraph V) (u v : V) (ξ₁ ξ₂ : Finset V) :
     contactArrowJump G u v (ξ₁ ∪ ξ₂) = contactArrowJump G u v ξ₁ ∪ contactArrowJump G u v ξ₂ := by
   ext x; simp only [mem_contactArrowJump, Finset.mem_union]; tauto
+
 /-- Coalescing hitting kernel $H(\xi, \eta) = \mathbf{1}_{\{\xi \cap \eta \neq \emptyset\}}$. -/
 def coalescingHitting (ξ η : Finset V) : ℝ := by classical exact if (ξ ∩ η).Nonempty then 1 else 0
+
 /-- `coalescingHitting ξ η` equals $1$ if and only if $\xi$ and $\eta$ share a vertex. -/
 theorem coalescingHitting_eq_one_iff {ξ η : Finset V} :
     coalescingHitting ξ η = 1 ↔ ∃ x, x ∈ ξ ∧ x ∈ η := by
   classical simp [coalescingHitting, Finset.Nonempty]
+
 /-- `coalescingHitting ξ η` equals $0$ if and only if $\xi$ and $\eta$ are disjoint. -/
 theorem coalescingHitting_eq_zero_iff {ξ η : Finset V} :
     coalescingHitting ξ η = 0 ↔ ∀ x ∈ ξ, x ∉ η := by
   classical simp [coalescingHitting, Finset.Nonempty]
+
 /-- Definitional expansion of `coalescingHitting` under `[DecidableEq V]`. -/
 theorem coalescingHitting_def [DecidableEq V] (ξ η : Finset V) :
     coalescingHitting ξ η = if (ξ ∩ η).Nonempty then 1 else 0 := by
   classical simp only [coalescingHitting, Finset.Nonempty, Finset.mem_inter]
+
 private theorem coalescingHitting_eq_of_iff {ξ₁ η₁ ξ₂ η₂ : Finset V}
     (h : (∃ x, x ∈ ξ₁ ∧ x ∈ η₁) ↔ ∃ x, x ∈ ξ₂ ∧ x ∈ η₂) :
     coalescingHitting ξ₁ η₁ = coalescingHitting ξ₂ η₂ := by
@@ -105,21 +124,27 @@ private theorem coalescingHitting_eq_of_iff {ξ₁ η₁ ξ₂ η₂ : Finset V}
   · rw [coalescingHitting_eq_one_iff.mpr h₁, coalescingHitting_eq_one_iff.mpr (h.mp h₁)]
   · have h₂ : ¬ ∃ x, x ∈ ξ₂ ∧ x ∈ η₂ := fun hc ↦ h₁ (h.mpr hc); push Not at h₁ h₂
     rw [coalescingHitting_eq_zero_iff.mpr h₁, coalescingHitting_eq_zero_iff.mpr h₂]
+
 /-- Symmetry $H(\xi, \eta) = H(\eta, \xi)$ of `coalescingHitting`. -/
 theorem coalescingHitting_comm (ξ η : Finset V) : coalescingHitting ξ η = coalescingHitting η ξ :=
   coalescingHitting_eq_of_iff ⟨fun ⟨x, h₁, h₂⟩ ↦ ⟨x, h₂, h₁⟩, fun ⟨x, h₁, h₂⟩ ↦ ⟨x, h₂, h₁⟩⟩
+
 /-- `coalescingHitting` vanishes when its first argument is empty. -/
 @[simp, grind =] theorem coalescingHitting_empty_left (η : Finset V) : coalescingHitting ∅ η = 0 :=
   coalescingHitting_eq_zero_iff.mpr fun _ hx ↦ absurd hx (Finset.notMem_empty _)
+
 /-- `coalescingHitting` vanishes when its second argument is empty. -/
 @[simp, grind =] theorem coalescingHitting_empty_right (ξ : Finset V) : coalescingHitting ξ ∅ = 0 :=
   coalescingHitting_eq_zero_iff.mpr fun _ _ ↦ Finset.notMem_empty _
+
 /-- Nonnegativity $0 \le H(\xi, \eta)$ of `coalescingHitting`. -/
 theorem coalescingHitting_nonneg (ξ η : Finset V) : 0 ≤ coalescingHitting ξ η := by
   classical dsimp only [coalescingHitting]; split_ifs <;> norm_num
+
 /-- Upper bound $H(\xi, \eta) \le 1$ for `coalescingHitting`. -/
 theorem coalescingHitting_le_one (ξ η : Finset V) : coalescingHitting ξ η ≤ 1 := by
   classical dsimp only [coalescingHitting]; split_ifs <;> norm_num
+
 /-- Inclusion monotonicity of `coalescingHitting` in its first argument. -/
 theorem coalescingHitting_mono_left (η : Finset V) :
     Monotone (fun ξ : Finset V ↦ coalescingHitting ξ η) := fun ξ₁ ξ₂ h₁₂ ↦ by
@@ -127,9 +152,11 @@ theorem coalescingHitting_mono_left (η : Finset V) :
   · obtain ⟨x, hx₁, hxη⟩ := h; rw [coalescingHitting_eq_one_iff.mpr ⟨x, hx₁, hxη⟩,
       coalescingHitting_eq_one_iff.mpr ⟨x, h₁₂ hx₁, hxη⟩]
   · push Not at h; rw [coalescingHitting_eq_zero_iff.mpr h]; exact coalescingHitting_nonneg ξ₂ η
+
 /-- Inclusion monotonicity of `coalescingHitting` in its second argument. -/
 theorem coalescingHitting_mono_right (ξ : Finset V) : Monotone (coalescingHitting ξ) := fun a b h ↦
   coalescingHitting_comm ξ a ▸ coalescingHitting_comm ξ b ▸ coalescingHitting_mono_left ξ h
+
 private theorem coalescingHitting_singleton_right (ξ : Finset V) (v : V) :
     coalescingHitting ξ {v} = by classical exact if v ∈ ξ then 1 else 0 := by
   classical
@@ -137,9 +164,11 @@ private theorem coalescingHitting_singleton_right (ξ : Finset V) (v : V) :
   · simp [hv, coalescingHitting_eq_one_iff.mpr ⟨v, hv, Finset.mem_singleton_self v⟩]
   · simp [hv, coalescingHitting_eq_zero_iff.mpr fun x hx hxv ↦
       hv ((show x = v from Finset.mem_singleton.mp hxv) ▸ hx)]
+
 private theorem coalescingHitting_contactRecoveryJump (u : V) (ξ η : Finset V) :
     coalescingHitting (contactRecoveryJump u ξ) η = coalescingHitting ξ (contactRecoveryJump u η) :=
   coalescingHitting_eq_of_iff <| exists_congr fun _ ↦ by simp only [mem_contactRecoveryJump]; tauto
+
 private theorem coalescingHitting_contactArrowJump (G : SimpleGraph V) (u v : V) (ξ η : Finset V) :
     coalescingHitting (contactArrowJump G u v ξ) η =
       coalescingHitting ξ (contactArrowJump G v u η) := by
@@ -150,49 +179,63 @@ private theorem coalescingHitting_contactArrowJump (G : SimpleGraph V) (u v : V)
        exact ⟨a, ha, mem_contactArrowJump.mpr (Or.inr ⟨rfl, hβ, hadj.symm⟩)⟩]
   exact coalescingHitting_eq_of_iff
     ⟨aux, fun ⟨x, hξ, hη⟩ ↦ let ⟨y, hy₁, hy₂⟩ := aux ⟨x, hη, hξ⟩; ⟨y, hy₂, hy₁⟩⟩
+
 /-- Survival observable $\mathbf{1}_{\mathrm{surv}}(\xi) = \mathbf{1}_{\{\xi \neq \emptyset\}}$. -/
 def contactSurvObs (ξ : Finset V) : ℝ := by classical exact if ξ.Nonempty then 1 else 0
+
 /-- Definitional expansion of `contactSurvObs`. -/
 theorem contactSurvObs_def (ξ : Finset V) : contactSurvObs ξ = if ξ.Nonempty then 1 else 0 := by
   classical simp [contactSurvObs]
+
 /-- The survival observable `contactSurvObs` vanishes on $\emptyset$. -/
 @[simp, grind =] theorem contactSurvObs_empty : contactSurvObs (∅ : Finset V) = 0 := by
   rw [contactSurvObs_def]; simp
+
 /-- The survival observable `contactSurvObs` equals $1$ on every nonempty configuration. -/
 theorem contactSurvObs_of_nonempty {ξ : Finset V} (hξ : ξ.Nonempty) : contactSurvObs ξ = 1 := by
   rw [contactSurvObs_def]; simp [hξ]
+
 /-- Nonnegativity $0 \le \mathbf{1}_{\mathrm{surv}}(\xi)$ of `contactSurvObs`. -/
 theorem contactSurvObs_nonneg (ξ : Finset V) : 0 ≤ contactSurvObs ξ := by
   rw [contactSurvObs_def]; split_ifs <;> norm_num
+
 /-- Upper bound $\mathbf{1}_{\mathrm{surv}}(\xi) \le 1$ for `contactSurvObs`. -/
 theorem contactSurvObs_le_one (ξ : Finset V) : contactSurvObs ξ ≤ 1 := by
   rw [contactSurvObs_def]; split_ifs <;> norm_num
+
 /-- Inclusion monotonicity of `contactSurvObs`. -/
 theorem contactSurvObs_mono : Monotone (contactSurvObs (V := V)) := fun ξ₁ ξ₂ h₁₂ ↦ by
   by_cases h : ξ₁.Nonempty
   · rw [contactSurvObs_of_nonempty h, contactSurvObs_of_nonempty (h.mono h₁₂)]
   · rw [Finset.not_nonempty_iff_eq_empty.mp h, contactSurvObs_empty]; exact contactSurvObs_nonneg ξ₂
+
 /-- Two-site co-infection observable $\mathbf{1}_{\{\{u, v\} \subseteq \eta\}}$. -/
 def bothInfectedObs (u v : V) (η : Finset V) : ℝ := by
   classical exact if u ∈ η ∧ v ∈ η then 1 else 0
+
 /-- Definitional expansion of `bothInfectedObs` under `[DecidableEq V]`. -/
 theorem bothInfectedObs_def [DecidableEq V] (u v : V) (η : Finset V) :
     bothInfectedObs u v η = if u ∈ η ∧ v ∈ η then 1 else 0 := by classical simp [bothInfectedObs]
+
 /-- `bothInfectedObs u v η` equals $1$ if and only if both $u$ and $v$ lie in $\eta$. -/
 theorem bothInfectedObs_eq_one_iff {u v : V} {η : Finset V} :
     bothInfectedObs u v η = 1 ↔ u ∈ η ∧ v ∈ η := by classical simp [bothInfectedObs]
+
 /-- `bothInfectedObs u v η` equals $0$ if and only if not both $u$ and $v$ lie in $\eta$. -/
 theorem bothInfectedObs_eq_zero_iff {u v : V} {η : Finset V} :
     bothInfectedObs u v η = 0 ↔ ¬ (u ∈ η ∧ v ∈ η) := by classical simp [bothInfectedObs]
+
 /-- `bothInfectedObs u v` vanishes on $\emptyset$. -/
 @[simp, grind =] theorem bothInfectedObs_empty (u v : V) :
     bothInfectedObs u v (∅ : Finset V) = 0 := by rw [bothInfectedObs_eq_zero_iff]; simp
+
 /-- Identification of `bothInfectedObs u v` with `Set.indicator {η | u ∈ η ∧ v ∈ η} 1`. -/
 theorem bothInfectedObs_eq_indicator (u v : V) :
     bothInfectedObs u v = Set.indicator {η : Finset V | u ∈ η ∧ v ∈ η} 1 := by
   ext η; by_cases h : u ∈ η ∧ v ∈ η <;> [rw [bothInfectedObs_eq_one_iff.mpr h, Set.indicator_of_mem
     (show η ∈ {η | u ∈ η ∧ v ∈ η} from h), Pi.one_apply]; rw [bothInfectedObs_eq_zero_iff.mpr h,
     Set.indicator_of_notMem (show η ∉ {η | u ∈ η ∧ v ∈ η} from h)]]
+
 /-- Inclusion monotonicity of `bothInfectedObs u v`. -/
 theorem bothInfectedObs_mono (u v : V) : Monotone (bothInfectedObs u v) := fun η₁ η₂ h₁₂ ↦ by
   by_cases h : u ∈ η₁ ∧ v ∈ η₁
@@ -214,6 +257,7 @@ private theorem hasDerivAt_jumpSemigroup_sub_apply (q : S → S → ℝ) {u u' :
   refine ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : S ↦ ℝ) x).hasFDerivAt.comp_hasDerivAt s
     (hT.clm_apply (hasDerivAt_pi.mpr hu))).congr_deriv ?_
   rw [jumpGeneratorCLM_comp_jumpSemigroup]; simp [sub_eq_add_neg, add_comm]
+
 private theorem eq_jumpSemigroup_of_hasDerivAt_eq (q : S → S → ℝ) {u u' : ℝ → S → ℝ}
     (hu : ∀ (s : ℝ) (y : S), HasDerivAt (fun r ↦ u r y) (u' s y) s)
     (heq : ∀ (s : ℝ) (y : S), u' s y = jumpGenerator q (u s) y) (t : ℝ) (x : S) :
@@ -223,6 +267,7 @@ private theorem eq_jumpSemigroup_of_hasDerivAt_eq (q : S → S → ℝ) {u u' : 
     rw [show u' s - jumpGenerator q (u s) = 0 by ext y; simp [heq s y], map_zero, Pi.zero_apply]
   simpa [jumpSemigroup_zero_apply] using
     is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
+
 private theorem le_jumpSemigroup_of_hasDerivAt_le {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
     {u u' : ℝ → S → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ (s : ℝ) (y : S), HasDerivAt (fun r ↦ u r y) (u' s y) s)
@@ -240,9 +285,11 @@ private theorem le_jumpSemigroup_of_hasDerivAt_le {q : S → S → ℝ} (hq : Ha
       (fun y ↦ sub_nonneg.mpr (hle s hs' y)) x
     rw [(hΦ s).deriv, map_sub, Pi.sub_apply]; rw [map_sub, Pi.sub_apply] at hnn; linarith
   simpa [Φ, jumpSemigroup_zero_apply] using hanti ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+
 private theorem hasDerivAt_exp_const_mul (c s : ℝ) :
     HasDerivAt (fun r ↦ Real.exp (c * r)) (c * Real.exp (c * s)) s := by
   simpa only [mul_one, mul_comm] using ((hasDerivAt_id' s).const_mul c).exp
+
 private theorem sum_eq_sum_blocks {α ι : Type*} [Fintype α] [Fintype ι]
     (A : ι → Set α) [∀ i, Fintype (A i)] (hdisj : Pairwise fun i j ↦ Disjoint (A i) (A j))
     (Φ : α → ℝ) (h0 : ∀ x : α, (∀ i, x ∉ A i) → Φ x = 0) :
@@ -266,6 +313,7 @@ def contactJumpRate (G : SimpleGraph V) (rate : ℝ) (ξ η : Finset V) : ℝ :=
   classical exact if ξ = η then 0 else
     (∑ u : V, if contactRecoveryJump u ξ = η then (1 : ℝ) else 0) + max rate 0 *
       ∑ u : V, ∑ v : V, if G.Adj u v ∧ contactArrowJump G u v ξ = η then (1 : ℝ) else 0
+
 /-- Definitional expansion of `contactJumpRate` under decidable equality and adjacency. -/
 theorem contactJumpRate_def [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (rate : ℝ)
     (ξ η : Finset V) : contactJumpRate G rate ξ η = if ξ = η then 0 else
@@ -275,9 +323,11 @@ theorem contactJumpRate_def [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.
   · rfl
   · exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl) (congrArg _ <|
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> rfl)
+
 /-- Diagonal contact jump rates vanish: $q^{\mathrm{cp}}_{G, \lambda}(\xi, \xi) = 0$. -/
 @[simp, grind =] theorem contactJumpRate_diag (G : SimpleGraph V) (rate : ℝ) (ξ : Finset V) :
     contactJumpRate G rate ξ ξ = 0 := by classical simp [contactJumpRate]
+
 /-- Nonnegativity of the jump rate kernel $q^{\mathrm{cp}}_{G, \lambda}(\xi, \eta) \ge 0$. -/
 theorem contactJumpRate_nonneg (G : SimpleGraph V) (rate : ℝ) (ξ η : Finset V) :
     0 ≤ contactJumpRate G rate ξ η := by
@@ -285,10 +335,12 @@ theorem contactJumpRate_nonneg (G : SimpleGraph V) (rate : ℝ) (ξ η : Finset 
   rw [contactJumpRate_def]; split_ifs <;> [exact le_rfl; exact add_nonneg
     (Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> norm_num) (mul_nonneg (le_max_right rate 0) <|
       Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> norm_num)]
+
 /-- Off-diagonal nonnegativity `HasNonnegOffDiag (contactJumpRate G rate)`. -/
 theorem hasNonnegOffDiag_contactJumpRate (G : SimpleGraph V) (rate : ℝ) :
     HasNonnegOffDiag (contactJumpRate G rate) :=
   hasNonnegOffDiag_of_nonneg (contactJumpRate_nonneg G rate)
+
 private theorem subset_or_subset_of_contactJumpRate_ne_zero {G : SimpleGraph V} {rate : ℝ}
     {ξ η : Finset V} (h : contactJumpRate G rate ξ η ≠ 0) : η ⊆ ξ ∨ ξ ⊆ η := by
   classical
@@ -298,12 +350,15 @@ private theorem subset_or_subset_of_contactJumpRate_ne_zero {G : SimpleGraph V} 
   · simp [show ∀ u, contactRecoveryJump u ξ ≠ η from fun u hu ↦ h₁ (hu ▸
       contactRecoveryJump_subset u ξ), show ∀ u v, ¬ (G.Adj u v ∧ contactArrowJump G u v ξ = η) from
       fun u v ⟨_, huv⟩ ↦ h₂ (huv ▸ subset_contactArrowJump G u v ξ)]
+
 /-- Finite-graph contact generator $\mathcal{L}_{G, \lambda} f$ on `Finset V → ℝ`. -/
 def contactGenerator (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ) : Finset V → ℝ :=
   jumpGenerator (contactJumpRate G rate) f
+
 /-- Definitional expansion of `contactGenerator` via `jumpGenerator`. -/
 theorem contactGenerator_def (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ) :
     contactGenerator G rate f = jumpGenerator (contactJumpRate G rate) f := rfl
+
 private theorem contactGenerator_eq_sum (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ)
     (ξ : Finset V) : contactGenerator G rate f ξ = (∑ u : V, (f (contactRecoveryJump u ξ) - f ξ)) +
       max rate 0 * ∑ u : V, ∑ v : V, (f (contactArrowJump G u v ξ) - f ξ) := by
@@ -323,6 +378,7 @@ private theorem contactGenerator_eq_sum (G : SimpleGraph V) (rate : ℝ) (f : Fi
   · congr 1; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun u _ ↦ ?_
     rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun v _ ↦ ?_
     by_cases hadj : G.Adj u v <;> [simp [hadj]; simp [hadj, contactArrowJump_of_not_adj hadj]]
+
 /-- Generator decomposition of $\mathcal{L}_{G, \lambda} f(\xi)$ via elementary jumps. -/
 theorem contactGenerator_apply (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ) (ξ : Finset V) :
     contactGenerator G rate f ξ = (∑ u : V, (f (contactRecoveryJump u ξ) - f ξ)) +
@@ -334,42 +390,52 @@ theorem contactGenerator_apply (G : SimpleGraph V) (rate : ℝ) (f : Finset V �
       (fun p : V × V ↦ f (contactArrowJump G p.1 p.2 ξ) - f ξ)).symm
   · rw [Set.indicator_of_notMem (show (u, v) ∉ {p : V × V | G.Adj p.1 p.2} from hadj),
       contactArrowJump_of_not_adj hadj, sub_self]
+
 /-- The empty configuration $\emptyset$ is an absorbing state for `contactGenerator`. -/
 @[simp] theorem contactGenerator_empty (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ) :
     contactGenerator G rate f ∅ = 0 := by rw [contactGenerator_eq_sum]; simp
+
 /-- Finite-graph contact semigroup $P_t^{G, \lambda} f = \exp(t \mathcal{L}_{G, \lambda}) f$. -/
 def contactSemigroup (G : SimpleGraph V) (rate t : ℝ) (f : Finset V → ℝ) : Finset V → ℝ :=
   jumpSemigroup (contactJumpRate G rate) t f
+
 /-- Definitional expansion of `contactSemigroup` via `jumpSemigroup`. -/
 theorem contactSemigroup_def (G : SimpleGraph V) (rate t : ℝ) (f : Finset V → ℝ) :
     contactSemigroup G rate t f = jumpSemigroup (contactJumpRate G rate) t f := rfl
+
 /-- At time $0$, `contactSemigroup` acts as the identity. -/
 @[simp] theorem contactSemigroup_zero (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ) :
     contactSemigroup G rate 0 f = f := jumpSemigroup_zero_apply (contactJumpRate G rate) f
+
 /-- Semigroup composition law $P_{s + t}^{G, \lambda} f = P_s^{G, \lambda}(P_t^{G, \lambda} f)$. -/
 theorem contactSemigroup_add (G : SimpleGraph V) (rate s t : ℝ) (f : Finset V → ℝ) :
     contactSemigroup G rate (s + t) f = contactSemigroup G rate s (contactSemigroup G rate t f) :=
   jumpSemigroup_apply_add (contactJumpRate G rate) s t f
+
 /-- `contactSemigroup` fixes constant observables at all times $t \in \mathbb{R}$. -/
 @[simp] theorem contactSemigroup_const (G : SimpleGraph V) (rate t c : ℝ) :
     contactSemigroup G rate t (fun _ ↦ c) = fun _ ↦ c :=
   jumpSemigroup_const (contactJumpRate G rate) t c
+
 /-- Pointwise Kolmogorov forward derivative of $t \mapsto (P_t^{G, \lambda} f)(\xi)$. -/
 theorem hasDerivAt_contactSemigroup (G : SimpleGraph V) (rate : ℝ) (f : Finset V → ℝ)
     (ξ : Finset V) (t₀ : ℝ) : HasDerivAt (fun t ↦ contactSemigroup G rate t f ξ)
       (contactGenerator G rate (contactSemigroup G rate t₀ f) ξ) t₀ :=
   hasDerivAt_jumpSemigroup (contactJumpRate G rate) f ξ t₀
+
 /-- Absorbing empty state: $(P_t^{G, \lambda} f)(\emptyset) = f(\emptyset)$ for all $t$. -/
 @[simp] theorem contactSemigroup_empty (G : SimpleGraph V) (rate t : ℝ) (f : Finset V → ℝ) :
     contactSemigroup G rate t f ∅ = f ∅ := by
   have hd (s : ℝ) : HasDerivAt (fun r ↦ contactSemigroup G rate r f ∅) 0 s := by
     simpa [contactGenerator_empty] using hasDerivAt_contactSemigroup G rate f ∅ s
   simpa using is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
+
 /-- Positivity preservation: for $t \ge 0$, `contactSemigroup` maps nonnegative observables to
 nonnegative observables. -/
 theorem contactSemigroup_nonneg (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     {f : Finset V → ℝ} (hf : ∀ η, 0 ≤ f η) (ξ : Finset V) : 0 ≤ contactSemigroup G rate t f ξ :=
   jumpSemigroup_nonneg (hasNonnegOffDiag_contactJumpRate G rate) ht hf ξ
+
 /-- Pointwise order preservation of `contactSemigroup` in the observable for $t \ge 0$. -/
 theorem contactSemigroup_mono_fun (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     {f g : Finset V → ℝ} (hfg : ∀ η, f η ≤ g η) (ξ : Finset V) :
@@ -384,6 +450,7 @@ theorem contactGenerator_coalescingHitting_comm (G : SimpleGraph V) (rate : ℝ)
   · exact Finset.sum_congr rfl fun u _ ↦ by rw [coalescingHitting_contactRecoveryJump u ξ η]
   · congr 1; rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl
       fun u _ ↦ by rw [coalescingHitting_contactArrowJump G u v ξ η]
+
 /-- Semigroup coalescing self-duality for `contactSemigroup` and `coalescingHitting` at all $t$. -/
 theorem contactSemigroup_coalescingHitting_comm (G : SimpleGraph V) (rate t : ℝ) (ξ η : Finset V) :
     contactSemigroup G rate t (fun ξ' ↦ coalescingHitting ξ' η) ξ =
@@ -437,6 +504,7 @@ private theorem totalJumpBound_le_unifClockRate (G : SimpleGraph V) [DecidableRe
       (fun _ _ _ _ h ↦ Finset.singleton_injective h)]
     exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   rw [unifClockRate_def]; linarith
+
 private theorem unifStepCLM_contactJumpRate_eq (G : SimpleGraph V) [DecidableRel G.Adj] (rate : ℝ)
     (f : Finset V → ℝ) (ξ : Finset V) :
     let q := contactJumpRate G rate; let Λ := unifClockRate q
@@ -458,6 +526,7 @@ private theorem unifStepCLM_contactJumpRate_eq (G : SimpleGraph V) [DecidableRel
         split_ifs with hadj <;> [ring; simp [contactArrowJump_of_not_adj hadj]]
       simp_rw [hind, Finset.sum_sub_distrib, ← Finset.sum_mul]
   rw [unifStepCLM_apply, hgen]; dsimp only [C]; ring
+
 private theorem contactSemigroup_closed_cone {G : SimpleGraph V} {rate t : ℝ}
     {P : (Finset V → ℝ) → Prop} (hzero : P 0) (hadd : ∀ {g₁ g₂}, P g₁ → P g₂ → P (g₁ + g₂))
     (hsmul : ∀ {c : ℝ} {g}, 0 ≤ c → P g → P (c • g))
@@ -489,6 +558,7 @@ private theorem contactSemigroup_closed_cone {G : SimpleGraph V} {rate t : ℝ}
   exact hlim (fun n ↦ hsmul (mul_nonneg (Real.exp_nonneg _)
     (div_nonneg (pow_nonneg (mul_nonneg hΛpos.le ht) n) (Nat.cast_nonneg _))) (hpow n))
     (fun ξ ↦ hasSum_jumpSemigroup_unif q t f ξ)
+
 /-- Attractiveness: for $t \ge 0$, `contactSemigroup` preserves inclusion-monotonicity. -/
 theorem _root_.Monotone.contactSemigroup {G : SimpleGraph V} {rate t : ℝ} {f : Finset V → ℝ}
     (hf : Monotone f) (ht : 0 ≤ t) : Monotone (ProbabilityTheory.contactSemigroup G rate t f) :=
@@ -496,6 +566,7 @@ theorem _root_.Monotone.contactSemigroup {G : SimpleGraph V} {rate t : ℝ} {f :
     (fun hc hg ↦ hg.const_mul hc) (fun u hg ↦ hg.comp (contactRecoveryJump_mono u))
     (fun u v hg ↦ hg.comp (contactArrowJump_mono G u v)) (fun hs hsum _ _ h₁₂ ↦ sub_nonneg.mp <|
       ((hsum _).sub (hsum _)).nonneg fun n ↦ sub_nonneg.mpr (hs n h₁₂)) hf ht
+
 /-- Preservation of union subadditivity under `contactSemigroup` at nonnegative times $t \ge 0$. -/
 theorem contactSemigroup_union_le [DecidableEq V] (G : SimpleGraph V) (rate : ℝ)
     {f : Finset V → ℝ} (hf : ∀ ξ₁ ξ₂ : Finset V, f (ξ₁ ∪ ξ₂) ≤ f ξ₁ + f ξ₂) {t : ℝ} (ht : 0 ≤ t)
@@ -509,6 +580,7 @@ theorem contactSemigroup_union_le [DecidableEq V] (G : SimpleGraph V) (rate : �
     (fun u v hg η₁ η₂ ↦ by dsimp only; rw [contactArrowJump_union]; exact hg _ _)
     (fun hs hsum η₁ η₂ ↦ sub_nonneg.mp <| (((hsum η₁).add (hsum η₂)).sub
       (hsum (η₁ ∪ η₂))).nonneg fun n ↦ sub_nonneg.mpr (hs n η₁ η₂)) hf ht ξ₁ ξ₂
+
 /-- Subgraph and rate monotonicity of `contactSemigroup` on monotone observables for $t \ge 0$. -/
 theorem contactSemigroup_le_of_le {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ t : ℝ} {f : Finset V → ℝ}
     (hf : Monotone f) (hG : G₁ ≤ G₂) (hrate : rate₁ ≤ rate₂) (ht : 0 ≤ t) (ξ : Finset V) :
@@ -526,6 +598,7 @@ theorem contactSemigroup_le_of_le {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ t
       exact hx.imp id fun ⟨hx', hu, hadj⟩ ↦ ⟨hx', hu, hG hadj⟩
     · exact Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun v _ ↦
         sub_nonneg.mpr (hmono (subset_contactArrowJump G₁ u v η))
+
 /-- Dynamic **Harris--FKG positive association**: for inclusion-monotone $f, g$ and $t \ge 0$,
 $(P_t^{G, \lambda} f)(\xi)\,(P_t^{G, \lambda} g)(\xi) \le (P_t^{G, \lambda}(f g))(\xi)$. -/
 theorem contactSemigroup_mul_ge_of_monotone {G : SimpleGraph V} {rate t : ℝ} {f g : Finset V → ℝ}
@@ -563,16 +636,19 @@ theorem contactSemigroup_mul_ge_of_monotone {G : SimpleGraph V} {rate t : ℝ} {
 theorem contactSemigroup_contactSurvObs_nonneg (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (ξ : Finset V) : 0 ≤ contactSemigroup G rate t contactSurvObs ξ :=
   contactSemigroup_nonneg G rate ht contactSurvObs_nonneg ξ
+
 /-- Upper bound $(P_t^{G, \lambda} \mathbf{1}_{\mathrm{surv}})(\xi) \le 1$ at $t \ge 0$. -/
 theorem contactSemigroup_contactSurvObs_le_one (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (ξ : Finset V) : contactSemigroup G rate t contactSurvObs ξ ≤ 1 := by
   simpa using contactSemigroup_mono_fun G rate ht contactSurvObs_le_one ξ
+
 private theorem contactSemigroup_contactSurvObs_le_self (G : SimpleGraph V) (rate : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (ξ : Finset V) :
     contactSemigroup G rate t contactSurvObs ξ ≤ contactSurvObs ξ := by
   by_cases hξ : ξ.Nonempty
   · rw [contactSurvObs_of_nonempty hξ]; exact contactSemigroup_contactSurvObs_le_one G rate ht ξ
   · rw [Finset.not_nonempty_iff_eq_empty.mp hξ, contactSemigroup_empty]
+
 /-- Time-antitonicity of finite-graph survival probability on $[0, \infty)$. -/
 theorem contactSemigroup_contactSurvObs_anti (G : SimpleGraph V) (rate : ℝ) {t₁ t₂ : ℝ}
     (ht₁ : 0 ≤ t₁) (ht₁₂ : t₁ ≤ t₂) (ξ : Finset V) :
@@ -580,6 +656,7 @@ theorem contactSemigroup_contactSurvObs_anti (G : SimpleGraph V) (rate : ℝ) {t
   rw [show t₂ = t₁ + (t₂ - t₁) by ring, contactSemigroup_add]
   exact contactSemigroup_mono_fun G rate ht₁
     (contactSemigroup_contactSurvObs_le_self G rate (sub_nonneg.mpr ht₁₂)) ξ
+
 private theorem le_contactSemigroup_of_edge_subsol [DecidableEq V] {G : SimpleGraph V} {u v : V}
     (hadj : G.Adj u v) {rate h : ℝ} (hrate : 0 ≤ rate) (hh : 0 ≤ h) {f : Finset V → ℝ}
     (hf : Monotone f) {c₁₁ c₁₀ c₀₁ c₁₁' c₁₀' c₀₁' : ℝ → ℝ}
@@ -626,6 +703,7 @@ private theorem le_contactSemigroup_of_edge_subsol [DecidableEq V] {G : SimpleGr
         mem_contactArrowJump, ne_eq, not_true_eq_false, not_false_eq_true, and_self, and_false,
         and_true, or_self, or_true, or_false, ↓reduceIte] <;>
       [linarith [h11 s hs]; linarith [h10 s hs]; linarith [h01 s hs]; linarith]
+
 /-- Single-edge transmission lower bound: when $u \sim_G v$, $\lambda \ge 0$, and $h \ge 0$,
 $(P_h^{G, \lambda} H(\cdot, \{v\}))(\{u\}) \ge e^{-h}(1 - e^{-\lambda h})$. -/
 theorem le_contactSemigroup_coalescingHitting_singleton {G : SimpleGraph V} {u v : V}
@@ -644,6 +722,7 @@ theorem le_contactSemigroup_coalescingHitting_singleton {G : SimpleGraph V} {u v
   have hexp : Real.exp (-(1 + rate) * h) = Real.exp (-h) * Real.exp (-rate * h) := by
     rw [← Real.exp_add]; congr 1; ring
   simp only [Finset.mem_singleton, hadj.ne.symm, ↓reduceIte, neg_one_mul] at hsub; linarith
+
 /-- **Two-site full-infection gate bound**: when $u \sim_G v$, $\lambda \ge 1$, $h \ge 0$, and
 $u \in \xi \lor v \in \xi$, $(P_h^{G, \lambda} \mathbf{1}_{\{\{u, v\} \subseteq \cdot\}})(\xi) \ge
 e^{-2h} - e^{-(1 + \lambda)h}$. -/
@@ -666,12 +745,14 @@ theorem le_contactSemigroup_bothInfectedObs {G : SimpleGraph V} {u v : V} (hadj 
   refine le_trans ?_ hsub; by_cases hu : u ∈ ξ <;> by_cases hv : v ∈ ξ <;>
     [(simp only [hu, hv, ↓reduceIte]; linarith [Real.exp_nonneg (-(1 + rate) * h)]);
      simp [hu, hv]; simp [hu, hv]; exact (hξ.elim hu hv).elim]
+
 /-- `Set.indicator` formulation of the two-site full-infection gate bound. -/
 theorem le_contactSemigroup_indicator_both_mem {G : SimpleGraph V} {u v : V} (hadj : G.Adj u v)
     {rate : ℝ} (hrate : 1 ≤ rate) {h : ℝ} (hh : 0 ≤ h) {ξ : Finset V} (hξ : u ∈ ξ ∨ v ∈ ξ) :
     Real.exp (-2 * h) - Real.exp (-(1 + rate) * h) ≤
       contactSemigroup G rate h (Set.indicator {η : Finset V | u ∈ η ∧ v ∈ η} 1) ξ := by
   rw [← bothInfectedObs_eq_indicator]; exact le_contactSemigroup_bothInfectedObs hadj hrate hh hξ
+
 /-- **Uniform finite-graph exponential extinction**: for every finite graph $G$ and $\lambda$, there
 exists $\delta \in (0, 1]$ with $(P_1^{G, \lambda} \mathbf{1}_{\mathrm{surv}})(\xi) \le 1 - \delta$
 and $(P_t^{G, \lambda} \mathbf{1}_{\mathrm{surv}})(\xi) \le (1 - \delta)^{\lfloor t \rfloor}$
@@ -748,6 +829,7 @@ theorem exists_contactSemigroup_one_contactSurvObs_le (G : SimpleGraph V) (rate 
           mul_le_mul_of_nonneg_left (hP1 ξ) (pow_nonneg (sub_nonneg.mpr hδ_le_one) n)
   exact ⟨δ, ⟨hδ_pos, hδ_le_one⟩, hP1, fun ξ t ht ↦ (contactSemigroup_contactSurvObs_anti G rate
     (Nat.cast_nonneg ⌊t⌋₊) (Nat.floor_le ht) ξ).trans (hiter ⌊t⌋₊ ξ)⟩
+
 /-- Extinction as $t \to \infty$: $(P_t^{G, \lambda} \mathbf{1}_{\mathrm{surv}})(\xi_0) \to 0$. -/
 theorem tendsto_contactSemigroup_contactSurvObs_atTop (G : SimpleGraph V) (rate : ℝ)
     (ξ₀ : Finset V) : Filter.Tendsto (fun t : ℝ ↦ contactSemigroup G rate t contactSurvObs ξ₀)
@@ -764,31 +846,39 @@ section ProductAndInduce
 /-- Restriction $\eta \cap S$ of $\eta \in \mathrm{Finset}\,V$ to $S \subseteq V$ in `Finset S`. -/
 def restrictFinset {V : Type*} (S : Set V) [Fintype S] (η : Finset V) : Finset S := by
   classical exact Finset.univ.filter fun x : S ↦ x.1 ∈ η
+
 /-- Membership characterization for `restrictFinset S η`. -/
 @[simp, grind =] theorem mem_restrictFinset {V : Type*} {S : Set V} [Fintype S] {η : Finset V}
     {x : S} : x ∈ restrictFinset S η ↔ x.1 ∈ η := by classical simp [restrictFinset]
+
 /-- Definitional expansion of `restrictFinset S η` via `Finset.filter`. -/
 theorem restrictFinset_def {V : Type*} (S : Set V) [Fintype S] [DecidableEq V] (η : Finset V) :
     restrictFinset S η = Finset.univ.filter fun x : S ↦ x.1 ∈ η := by ext x; simp
+
 /-- Restricting the empty finite set to `S` yields `∅`. -/
 @[simp] theorem restrictFinset_empty {V : Type*} (S : Set V) [Fintype S] :
     restrictFinset S (∅ : Finset V) = ∅ := by ext x; simp
+
 /-- Inclusion monotonicity of `restrictFinset S`. -/
 theorem restrictFinset_mono {V : Type*} (S : Set V) [Fintype S] : Monotone (restrictFinset S) :=
   fun _ _ h _ hx ↦ mem_restrictFinset.mpr (h (mem_restrictFinset.mp hx))
+
 private theorem restrictFinset_contactRecoveryJump_of_mem {V : Type*} {S : Set V} [Fintype S]
     {u : V} (hu : u ∈ S) (η : Finset V) : restrictFinset S (contactRecoveryJump u η) =
       contactRecoveryJump ⟨u, hu⟩ (restrictFinset S η) := by ext x; simp [Subtype.ext_iff]
+
 private theorem restrictFinset_contactRecoveryJump_of_notMem {V : Type*} {S : Set V} [Fintype S]
     {u : V} (hu : u ∉ S) (η : Finset V) :
     restrictFinset S (contactRecoveryJump u η) = restrictFinset S η := by
   ext x; simp only [mem_restrictFinset, mem_contactRecoveryJump, and_iff_left_iff_imp]
   rintro _ hxu; exact hu (hxu ▸ x.2)
+
 private theorem restrictFinset_contactArrowJump_of_mem {V : Type*} (G : SimpleGraph V)
     {S : Set V} [Fintype S] {u v : V} (hu : u ∈ S) (hv : v ∈ S) (η : Finset V) :
     restrictFinset S (contactArrowJump G u v η) =
       contactArrowJump (G.induce S) ⟨u, hu⟩ ⟨v, hv⟩ (restrictFinset S η) := by
   ext x; simp [Subtype.ext_iff]
+
 private theorem restrictFinset_contactArrowJump_of_right_notMem {V : Type*} (G : SimpleGraph V)
     {S : Set V} [Fintype S] (u : V) {v : V} (hv : v ∉ S) (η : Finset V) :
     restrictFinset S (contactArrowJump G u v η) = restrictFinset S η := by
@@ -801,6 +891,7 @@ private theorem prod_sub_prod_of_eq_erase {ι : Type*} [Fintype ι] [DecidableEq
     (∏ j : ι, a j) - (∏ j : ι, b j) = (∏ j ∈ Finset.univ.erase i, b j) * (a i - b i) := by
   rw [← Finset.mul_prod_erase Finset.univ a (Finset.mem_univ i),
     ← Finset.mul_prod_erase Finset.univ b (Finset.mem_univ i), Finset.prod_congr rfl h]; ring
+
 /-- **Product factorization across pairwise disjoint edge-closed blocks**: when $(B_i)$ are
 pairwise disjoint and every edge of $G$ lies inside a single block, $P_t^{G, \lambda}$ factors
 across $G[B_i]$ for all $t \in \mathbb{R}$. -/
@@ -860,6 +951,7 @@ theorem contactSemigroup_prod_blocks {ι : Type*} [Fintype ι] (G : SimpleGraph 
           (Set.disjoint_left.mp (hdisj (Finset.ne_of_mem_erase hj).symm) v.2)]
     rw [hrec, harr, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [contactGenerator_eq_sum]; ring
+
 /-- **Induced-subgraph consistency**: on `(G.induce U).spanningCoe`, observables pulled back along
 `restrictFinset U` evolve under `contactSemigroup (G.induce U)` for all $t \in \mathbb{R}$. -/
 theorem contactSemigroup_spanningCoe_induce (G : SimpleGraph V) (rate : ℝ) (U : Set V) [Fintype U]
@@ -869,6 +961,7 @@ theorem contactSemigroup_spanningCoe_induce (G : SimpleGraph V) (rate : ℝ) (U 
   simpa [SimpleGraph.induce_spanningCoe] using contactSemigroup_prod_blocks (G.induce U).spanningCoe
     rate (fun _ : Unit ↦ U) (fun i j hij ↦ (hij (Subsingleton.elim i j)).elim)
     (fun _ _ ⟨_, x, y, _, hr₁, hr₂⟩ ↦ ⟨(), hr₁ ▸ x.2, hr₂ ▸ y.2⟩) (fun _ ↦ f) t ξ
+
 /-- **Induced-subgraph survival monotonicity**: for $t \ge 0$, `contactSemigroup` survival on
 `G.induce U` from `restrictFinset U ξ` is bounded above by survival on `G` from `ξ`. -/
 theorem contactSemigroup_induce_contactSurvObs_le (G : SimpleGraph V) (rate : ℝ) (U : Set V)
@@ -928,6 +1021,7 @@ theorem _root_.SimpleGraph.Iso.contactSemigroup_eq {G₁ : SimpleGraph V} {G₂ 
         exact e.toEquiv.sum_comp fun w₂ ↦ g (contactArrowJump G₂ (e u) w₂ η') - g η'
       rw [Finset.sum_congr rfl fun u _ ↦ hinner u]
       exact e.toEquiv.sum_comp fun w₁ ↦ ∑ w₂ : W, (g (contactArrowJump G₂ w₁ w₂ η') - g η')
+
 /-- Injective graph homomorphism survival comparison for $t \ge 0$ along $G_1 \to_g G_2$. -/
 theorem _root_.SimpleGraph.Hom.contactSemigroup_contactSurvObs_le_of_injective
     {G₁ : SimpleGraph V} {G₂ : SimpleGraph W} (φ : G₁ →g G₂) (hφ : Function.Injective φ)
@@ -971,6 +1065,7 @@ theorem exists_contactSemigroup_pos_and_lt_one : ∃ (G : SimpleGraph V) (u v : 
   exact ⟨⊤, u, v, huv, hadj, (mul_pos (Real.exp_pos _) (sub_pos.mpr (Real.exp_lt_one_iff.mpr
     (by norm_num)))).trans_le (le_contactSemigroup_coalescingHitting_singleton hadj zero_le_one
     zero_le_one), by linarith [hP1 {u}], by simp⟩
+
 /-- Separation witness on any finite nontrivial $V$: on $\bot$, infection never spreads. -/
 theorem exists_contactSemigroup_bot_eq_zero : ∃ u v : V, u ≠ v ∧ ∀ t : ℝ,
       contactSemigroup (⊥ : SimpleGraph V) 1 t (fun η ↦ coalescingHitting η {v}) {u} = 0 := by

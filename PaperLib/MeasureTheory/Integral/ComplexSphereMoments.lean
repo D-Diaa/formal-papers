@@ -859,9 +859,12 @@ theorem integral_complexSphere_fin_two_monomial_orthogonal :
     ite_eq_right_iff.mpr (fun h ↦ absurd h (by decide))]
 
 private def finTwoBal00 : Fin 2 × Fin 2 → ℕ := fun p ↦ if p = (0, 0) then 2 else 0
+
 private def finTwoBal11 : Fin 2 × Fin 2 → ℕ := fun p ↦ if p = (1, 1) then 2 else 0
+
 private def finTwoBalDiag : Fin 2 × Fin 2 → ℕ :=
   fun p ↦ if p = (0, 0) ∨ p = (1, 1) then 1 else 0
+
 private def finTwoBalOff : Fin 2 × Fin 2 → ℕ :=
   fun p ↦ if p = (0, 1) ∨ p = (1, 0) then 1 else 0
 

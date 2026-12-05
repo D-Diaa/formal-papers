@@ -51,17 +51,22 @@ def stdSimplex (n : ℕ) : GeomHPolytope (Fin (n + 1)) n where
 
 lemma stdSimplex_def (n : ℕ) : stdSimplex n =
     ⟨Fin.lastCases (fun _ ↦ 1) (fun j ↦ -Pi.single j 1), Fin.lastCases 1 (fun _ ↦ 0)⟩ := rfl
+
 @[simp, grind =] lemma stdSimplex_normal_castSucc (n : ℕ) (j : Fin n) :
     (stdSimplex n).normal j.castSucc = -Pi.single j 1 := by simp [stdSimplex]
+
 @[simp, grind =] lemma stdSimplex_normal_last (n : ℕ) :
     (stdSimplex n).normal (Fin.last n) = fun _ ↦ 1 := by simp [stdSimplex]
+
 @[simp, grind =] lemma stdSimplex_bound_castSucc (n : ℕ) (j : Fin n) :
     (stdSimplex n).bound j.castSucc = 0 := by simp [stdSimplex]
+
 @[simp, grind =] lemma stdSimplex_bound_last (n : ℕ) :
     (stdSimplex n).bound (Fin.last n) = 1 := by simp [stdSimplex]
 
 private lemma stdSimplex_dot_castSucc (n : ℕ) (j : Fin n) (x : Fin n → ℝ) :
     (stdSimplex n).normal j.castSucc ⬝ᵥ x = -x j := by simp [dotProduct, Pi.single_apply]
+
 private lemma stdSimplex_dot_last (n : ℕ) (x : Fin n → ℝ) :
     (stdSimplex n).normal (Fin.last n) ⬝ᵥ x = ∑ j : Fin n, x j := by simp [dotProduct]
 
@@ -203,6 +208,7 @@ def prodSimplex {h : ℕ} (n : Fin h → ℕ) :
     (f : Σ i : Fin h, Fin (n i + 1)) (k : Fin (∑ i, n i)) :
     (prodSimplex n).normal f k = if hEq : (finSigmaFinEquiv.symm k).1 = f.1 then
       (stdSimplex (n f.1)).normal f.2 (hEq ▸ (finSigmaFinEquiv.symm k).2) else 0 := rfl
+
 @[simp, grind =] lemma prodSimplex_bound {h : ℕ} (n : Fin h → ℕ) (f : Σ i : Fin h, Fin (n i + 1)) :
     (prodSimplex n).bound f = (stdSimplex (n f.1)).bound f.2 := rfl
 
@@ -230,6 +236,7 @@ def prodSimplexCoord {h : ℕ} (n : Fin h → ℕ) :
 
 @[simp, grind =] lemma prodSimplexCoord_apply {h : ℕ} (n : Fin h → ℕ) (x : Fin (∑ i, n i) → ℝ)
     (i : Fin h) (j : Fin (n i)) : prodSimplexCoord n x i j = x (finSigmaFinEquiv ⟨i, j⟩) := rfl
+
 @[simp, grind =] lemma prodSimplexCoord_symm_apply {h : ℕ} (n : Fin h → ℕ)
     (y : ∀ i : Fin h, Fin (n i) → ℝ) (k : Fin (∑ i, n i)) :
     (prodSimplexCoord n).symm y k = y (finSigmaFinEquiv.symm k).1 (finSigmaFinEquiv.symm k).2 := rfl
@@ -273,6 +280,7 @@ def prodSimplexCarrierHomeomorph {h : ℕ} (n : Fin h → ℕ) :
 @[simp, grind =] lemma prodSimplexCarrierHomeomorph_apply {h : ℕ} (n : Fin h → ℕ)
     (x : (prodSimplex n).carrier) (i : Fin h) :
     (prodSimplexCarrierHomeomorph n x i).1 = prodSimplexCoord n x.1 i := rfl
+
 @[simp, grind =] lemma prodSimplexCarrierHomeomorph_symm_apply {h : ℕ} (n : Fin h → ℕ)
     (y : ∀ i : Fin h, (stdSimplex (n i)).carrier) :
     ((prodSimplexCarrierHomeomorph n).symm y).1 = (prodSimplexCoord n).symm (fun i ↦ (y i).1) := rfl
@@ -434,9 +442,11 @@ variable {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ} {P : GeomHPolytope F 
 /-- Relative boundary of `P.faceSet τ`: points of `P.faceSet τ` active on some facet outside `τ`. -/
 private def faceBoundary (P : GeomHPolytope F n) (τ : Finset F) : Set (Fin n → ℝ) :=
   {x ∈ P.faceSet τ | ∃ f ∉ τ, P.normal f ⬝ᵥ x = P.bound f}
+
 omit [Fintype F] [DecidableEq F] in
 private noncomputable def faceRatio (P : GeomHPolytope F n) (v x : Fin n → ℝ) (f : F) : ℝ :=
   (P.normal f ⬝ᵥ (x - v)) / (P.bound f - P.normal f ⬝ᵥ v)
+
 private lemma compl_nonempty_of_card_lt (hP : P.IsCompactSimpleHPolytope) {τ : Finset F}
     (hτ : (P.faceSet τ).Nonempty) (hlt : τ.card < n) : (Finset.univ \ τ).Nonempty := by
   obtain ⟨w, hwv, _, _⟩ := hP.exists_vertex_superset hτ
@@ -448,24 +458,29 @@ private lemma compl_nonempty_of_card_lt (hP : P.IsCompactSimpleHPolytope) {τ : 
 private noncomputable def faceGauge (P : GeomHPolytope F n) (τ : Finset F)
     (hcomp : (Finset.univ \ τ).Nonempty) (v x : Fin n → ℝ) : ℝ :=
   (Finset.univ \ τ).sup' hcomp (faceRatio P v x)
+
 private lemma continuous_faceGauge (P : GeomHPolytope F n) (τ : Finset F)
     (hcomp : (Finset.univ \ τ).Nonempty) (v : Fin n → ℝ) : Continuous (faceGauge P τ hcomp v) :=
   Continuous.finset_sup'_apply hcomp fun f _ ↦
     (({ toFun := fun x ↦ P.normal f ⬝ᵥ x, map_add' := dotProduct_add _,
         map_smul' := fun a x ↦ by simp [dotProduct_smul] } : (Fin n → ℝ) →ₗ[ℝ] ℝ
       ).continuous_of_finiteDimensional.comp (continuous_id.sub continuous_const)).div_const _
+
 private lemma faceGauge_self (P : GeomHPolytope F n) (τ : Finset F)
     (hcomp : (Finset.univ \ τ).Nonempty) (v : Fin n → ℝ) : faceGauge P τ hcomp v v = 0 := by
   rw [faceGauge, show faceRatio P v v = fun _ ↦ 0 by ext f; simp [faceRatio], Finset.sup'_const]
+
 private lemma faceGauge_add_smul (P : GeomHPolytope F n) (τ : Finset F)
     (hcomp : (Finset.univ \ τ).Nonempty) (v x : Fin n → ℝ) {a : ℝ} (ha : 0 ≤ a) :
     faceGauge P τ hcomp v (v + a • (x - v)) = a * faceGauge P τ hcomp v x := by
   rw [faceGauge, faceGauge, Finset.mul₀_sup' ha]; congr 1; ext f
   simp only [faceRatio, add_sub_cancel_left, dotProduct_smul, smul_eq_mul, mul_div_assoc]
+
 omit [DecidableEq F] in
 private lemma slack_pos_of_notMem {τ : Finset F} {v : Fin n → ℝ} (hvP : v ∈ P.carrier)
     (hvact : P.activeFacets v = τ) {f : F} (hf : f ∉ τ) : 0 < P.bound f - P.normal f ⬝ᵥ v :=
   sub_pos.mpr <| (mem_carrier_iff.mp hvP f).lt_of_ne fun h ↦ hf (hvact ▸ mem_activeFacets_iff.mpr h)
+
 omit [DecidableEq F] in
 private lemma mem_faceSet_of_activeFacets_eq {τ : Finset F} {v : Fin n → ℝ}
     (hvP : v ∈ P.carrier) (hvact : P.activeFacets v = τ) : v ∈ P.faceSet τ :=
@@ -545,6 +560,7 @@ private lemma radialComb_mem_faceSet {τ : Finset F} {v y : Fin n → ℝ} (hv :
     v + t • (y - v) ∈ P.faceSet τ := by
   rw [show v + t • (y - v) = (1 - t) • v + t • y by ext i; simp; ring]
   exact P.convex_faceSet τ hv hy (sub_nonneg.mpr ht1) ht0 (by ring)
+
 omit [DecidableEq F] in
 private lemma activeFacets_radialComb_of_lt_one {τ : Finset F} {v y : Fin n → ℝ}
     (hvP : v ∈ P.carrier) (hvact : P.activeFacets v = τ) (hy : y ∈ P.faceSet τ) {t : ℝ}

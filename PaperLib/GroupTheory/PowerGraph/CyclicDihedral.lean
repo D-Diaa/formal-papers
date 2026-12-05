@@ -63,9 +63,11 @@ theorem edist_powerGraph_le_two (u v : G) : (powerGraph G).edist u v ≤ 2 := by
 variable (G) in
 /-- The *proper power graph* of `G`: the subgraph of `Group.powerGraph G` on `{x // x ≠ 1}`. -/
 def properPowerGraph : SimpleGraph {x : G // x ≠ 1} := (powerGraph G).induce {x : G | x ≠ 1}
+
 variable (G) in
 /-- Definitional unfolding of `Group.properPowerGraph`. -/
 lemma properPowerGraph_def : properPowerGraph G = (powerGraph G).induce {x : G | x ≠ 1} := rfl
+
 /-- Adjacency in `Group.properPowerGraph G` agrees with adjacency in `Group.powerGraph G`. -/
 @[simp, grind =] theorem properPowerGraph_adj {u v : {x : G // x ≠ 1}} :
     (properPowerGraph G).Adj u v ↔ (powerGraph G).Adj u.1 v.1 := Iff.rfl
@@ -144,22 +146,28 @@ def properPowerGraphIso (e : G ≃* H) : Group.properPowerGraph G ≃g Group.pro
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_rel_iff' := fun {_ _} ↦ e.powerGraphIso.map_rel_iff
+
 /-- Definitional expansion of `MulEquiv.properPowerGraphIso`. -/
 lemma properPowerGraphIso_def (e : G ≃* H) :
     (e.properPowerGraphIso : {x : G // x ≠ 1} → {y : H // y ≠ 1}) =
       fun x ↦ ⟨e x.1, (map_ne_one_iff e).mpr x.2⟩ := rfl
+
 /-- Evaluation of `MulEquiv.properPowerGraphIso`. -/
 @[simp, grind =] theorem properPowerGraphIso_apply (e : G ≃* H) (x : {x : G // x ≠ 1}) :
     e.properPowerGraphIso x = ⟨e x.1, (map_ne_one_iff e).mpr x.2⟩ := rfl
+
 /-- Evaluation of `(MulEquiv.properPowerGraphIso e).symm`. -/
 @[simp, grind =] theorem properPowerGraphIso_symm_apply (e : G ≃* H) (y : {y : H // y ≠ 1}) :
     e.properPowerGraphIso.symm y = ⟨e.symm y.1, (map_ne_one_iff e.symm).mpr y.2⟩ := rfl
+
 /-- Identity functoriality of `MulEquiv.properPowerGraphIso`. -/
 @[simp] theorem properPowerGraphIso_refl :
     (MulEquiv.refl G).properPowerGraphIso = SimpleGraph.Iso.refl := by ext; rfl
+
 /-- Symmetry functoriality of `MulEquiv.properPowerGraphIso`. -/
 @[simp] theorem properPowerGraphIso_symm (e : G ≃* H) :
     e.symm.properPowerGraphIso = e.properPowerGraphIso.symm := by ext; rfl
+
 /-- Composition functoriality of `MulEquiv.properPowerGraphIso`. -/
 @[simp] theorem properPowerGraphIso_trans (e₁ : G ≃* H) (e₂ : H ≃* K) :
     (e₁.trans e₂).properPowerGraphIso =
@@ -258,8 +266,10 @@ section NontrivialDivisors
 
 /-- The `Finset` of *nontrivial proper divisors* of `n : ℕ` (`n.properDivisors.erase 1`). -/
 def nontrivialDivisors (n : ℕ) : Finset ℕ := n.properDivisors.erase 1
+
 /-- Definitional unfolding of `Nat.nontrivialDivisors`. -/
 lemma nontrivialDivisors_def (n : ℕ) : n.nontrivialDivisors = n.properDivisors.erase 1 := rfl
+
 /-- Membership characterization for `Nat.nontrivialDivisors`. -/
 @[simp, grind =] theorem mem_nontrivialDivisors {n d : ℕ} :
     d ∈ n.nontrivialDivisors ↔ d ∣ n ∧ 1 < d ∧ d < n := by
@@ -267,9 +277,11 @@ lemma nontrivialDivisors_def (n : ℕ) : n.nontrivialDivisors = n.properDivisors
   refine ⟨fun ⟨hne1, hdvd, hlt⟩ ↦ ?_, fun ⟨hdvd, h1lt, hlt⟩ ↦ ⟨by omega, hdvd, hlt⟩⟩
   have hdpos : 0 < d := pos_of_dvd_of_pos hdvd (by omega)
   exact ⟨hdvd, by omega, hlt⟩
+
 /-- `0` has no nontrivial proper divisors. -/
 @[simp] theorem nontrivialDivisors_zero : (0 : ℕ).nontrivialDivisors = ∅ := by
   simp [nontrivialDivisors]
+
 /-- `1` has no nontrivial proper divisors. -/
 @[simp] theorem nontrivialDivisors_one : (1 : ℕ).nontrivialDivisors = ∅ := by
   simp [nontrivialDivisors]
@@ -304,6 +316,7 @@ def divisorJoinBase (n : ℕ) : SimpleGraph (Fin (n.nontrivialDivisors.card + 1)
   symm := ⟨fun u v ↦ by
     induction u using Fin.cases <;> induction v using Fin.cases <;> simp [ne_comm, or_comm]⟩
   loopless := ⟨fun u ↦ by induction u using Fin.cases <;> simp⟩
+
 /-- Definitional unfolding of adjacency in `Nat.divisorJoinBase`. -/
 lemma divisorJoinBase_def (n : ℕ) :
     (divisorJoinBase n).Adj = Fin.cases (Fin.cases False (fun _ ↦ True))
@@ -312,6 +325,7 @@ lemma divisorJoinBase_def (n : ℕ) :
             n.nontrivialDivisors.orderEmbOfFin rfl j ∨
           (n.nontrivialDivisors.orderEmbOfFin rfl j : ℕ) ∣
             n.nontrivialDivisors.orderEmbOfFin rfl i))) := rfl
+
 /-- Decidability of adjacency in `Nat.divisorJoinBase n`. -/
 instance instDecidableRelDivisorJoinBaseAdj (n : ℕ) : DecidableRel (divisorJoinBase n).Adj :=
   fun u v ↦ by
@@ -320,12 +334,15 @@ instance instDecidableRelDivisorJoinBaseAdj (n : ℕ) : DecidableRel (divisorJoi
     · exact isTrue trivial
     · exact isTrue trivial
     · change Decidable (_ ∧ (_ ∨ _)); infer_instance
+
 /-- Vertex `0` is adjacent to `i.succ` in `Nat.divisorJoinBase n`. -/
 @[simp, grind .] theorem divisorJoinBase_adj_zero_succ (n : ℕ) (i : Fin n.nontrivialDivisors.card) :
     (divisorJoinBase n).Adj 0 i.succ := trivial
+
 /-- Vertex `i.succ` is adjacent to `0` in `Nat.divisorJoinBase n`. -/
 @[simp, grind .] theorem divisorJoinBase_adj_succ_zero (n : ℕ) (i : Fin n.nontrivialDivisors.card) :
     (divisorJoinBase n).Adj i.succ 0 := trivial
+
 /-- Adjacency between `i.succ` and `j.succ` in `Nat.divisorJoinBase n`. -/
 @[simp, grind =] theorem divisorJoinBase_adj_succ_succ {n : ℕ}
     {i j : Fin n.nontrivialDivisors.card} :
@@ -334,9 +351,11 @@ instance instDecidableRelDivisorJoinBaseAdj (n : ℕ) : DecidableRel (divisorJoi
           n.nontrivialDivisors.orderEmbOfFin rfl j ∨
         (n.nontrivialDivisors.orderEmbOfFin rfl j : ℕ) ∣
           n.nontrivialDivisors.orderEmbOfFin rfl i) := Iff.rfl
+
 /-- In `Nat.divisorJoinBase n`, `0` is adjacent to `v` iff `v ≠ 0`. -/
 theorem divisorJoinBase_adj_zero_left {n : ℕ} {v : Fin (n.nontrivialDivisors.card + 1)} :
     (divisorJoinBase n).Adj 0 v ↔ v ≠ 0 := by induction v using Fin.cases <;> simp
+
 /-- In `Nat.divisorJoinBase n`, `u` is adjacent to `0` iff `u ≠ 0`. -/
 theorem divisorJoinBase_adj_zero_right {n : ℕ} {u : Fin (n.nontrivialDivisors.card + 1)} :
     (divisorJoinBase n).Adj u 0 ↔ u ≠ 0 := by induction u using Fin.cases <;> simp
@@ -376,16 +395,20 @@ theorem edist_divisorJoinBase_le_two (n : ℕ) (u v : Fin (n.nontrivialDivisors.
 /-- Clique fiber sizes for the power graph of a cyclic group of order `n`. -/
 def cyclicPowerFiberSize (n : ℕ) : Fin (n.nontrivialDivisors.card + 1) → ℕ :=
   Fin.cases (n.totient + 1) (fun i ↦ (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient)
+
 /-- Definitional unfolding of `Nat.cyclicPowerFiberSize`. -/
 lemma cyclicPowerFiberSize_def (n : ℕ) :
     cyclicPowerFiberSize n = Fin.cases (n.totient + 1)
       (fun i ↦ (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient) := rfl
+
 /-- Evaluation of `Nat.cyclicPowerFiberSize` at `0`. -/
 @[simp, grind =] theorem cyclicPowerFiberSize_zero (n : ℕ) :
     cyclicPowerFiberSize n 0 = n.totient + 1 := rfl
+
 /-- Evaluation of `Nat.cyclicPowerFiberSize` at `i.succ`. -/
 @[simp, grind =] theorem cyclicPowerFiberSize_succ (n : ℕ) (i : Fin n.nontrivialDivisors.card) :
     cyclicPowerFiberSize n i.succ = (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient := rfl
+
 /-- Every fiber in `Nat.cyclicPowerFiberSize n` has positive cardinality. -/
 theorem cyclicPowerFiberSize_pos (n : ℕ) (k : Fin (n.nontrivialDivisors.card + 1)) :
     0 < cyclicPowerFiberSize n k := by
@@ -397,18 +420,22 @@ theorem cyclicPowerFiberSize_pos (n : ℕ) (k : Fin (n.nontrivialDivisors.card +
 /-- Clique fiber sizes for the proper power graph of a cyclic group of order `n`. -/
 def properCyclicPowerFiberSize (n : ℕ) : Fin (n.nontrivialDivisors.card + 1) → ℕ :=
   Fin.cases n.totient (fun i ↦ (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient)
+
 /-- Definitional unfolding of `Nat.properCyclicPowerFiberSize`. -/
 lemma properCyclicPowerFiberSize_def (n : ℕ) :
     properCyclicPowerFiberSize n = Fin.cases n.totient
       (fun i ↦ (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient) := rfl
+
 /-- Evaluation of `Nat.properCyclicPowerFiberSize` at `0`. -/
 @[simp, grind =] theorem properCyclicPowerFiberSize_zero (n : ℕ) :
     properCyclicPowerFiberSize n 0 = n.totient := rfl
+
 /-- Evaluation of `Nat.properCyclicPowerFiberSize` at `i.succ`. -/
 @[simp, grind =] theorem properCyclicPowerFiberSize_succ (n : ℕ)
     (i : Fin n.nontrivialDivisors.card) :
     properCyclicPowerFiberSize n i.succ =
       (n.nontrivialDivisors.orderEmbOfFin rfl i : ℕ).totient := rfl
+
 /-- For `1 ≤ n`, every fiber in `Nat.properCyclicPowerFiberSize n` has positive cardinality. -/
 theorem properCyclicPowerFiberSize_pos {n : ℕ} (hn : 1 ≤ n)
     (k : Fin (n.nontrivialDivisors.card + 1)) : 0 < properCyclicPowerFiberSize n k := by
@@ -449,14 +476,17 @@ variable (G) in
 def cyclicPowerPartition (n : ℕ) : Fin (n.nontrivialDivisors.card + 1) → Set G :=
   Fin.cases (({1} : Set G) ∪ {x : G | orderOf x = n})
     (fun i ↦ {x : G | orderOf x = n.nontrivialDivisors.orderEmbOfFin rfl i})
+
 variable (G) in
 /-- Definitional unfolding of `Group.cyclicPowerPartition`. -/
 lemma cyclicPowerPartition_def (n : ℕ) :
     cyclicPowerPartition G n = Fin.cases (({1} : Set G) ∪ {x : G | orderOf x = n})
       (fun i ↦ {x : G | orderOf x = n.nontrivialDivisors.orderEmbOfFin rfl i}) := rfl
+
 /-- Evaluation of `Group.cyclicPowerPartition` at `0`. -/
 @[simp, grind =] theorem cyclicPowerPartition_zero (n : ℕ) :
     cyclicPowerPartition G n 0 = ({1} : Set G) ∪ {x : G | orderOf x = n} := rfl
+
 /-- Evaluation of `Group.cyclicPowerPartition` at `i.succ`. -/
 @[simp, grind =] theorem cyclicPowerPartition_succ (n : ℕ) (i : Fin n.nontrivialDivisors.card) :
     cyclicPowerPartition G n i.succ =
@@ -481,6 +511,7 @@ theorem ncard_cyclicPowerPartition [Finite G] [IsCyclic G] {n : ℕ} (hcard : Na
   | succ i =>
     exact ncard_orderOf_eq_totient
       (Nat.mem_nontrivialDivisors.mp (Finset.orderEmbOfFin_mem _ rfl i)).1
+
 /-- For a finite cyclic group `G` of order `n ≥ 2`, `Group.cyclicPowerPartition G n` is a modular
 partition of `Group.powerGraph G`. -/
 theorem isModularPartition_cyclicPowerPartition [Finite G] [IsCyclic G] {n : ℕ}
@@ -591,14 +622,17 @@ def properCyclicPowerPartition (n : ℕ) :
     Fin (n.nontrivialDivisors.card + 1) → Set {x : G // x ≠ 1} :=
   Fin.cases {u | orderOf u.1 = n}
     (fun i ↦ {u | orderOf u.1 = n.nontrivialDivisors.orderEmbOfFin rfl i})
+
 variable (G) in
 /-- Definitional unfolding of `Group.properCyclicPowerPartition`. -/
 lemma properCyclicPowerPartition_def (n : ℕ) :
     properCyclicPowerPartition G n = Fin.cases {u | orderOf u.1 = n}
       (fun i ↦ {u | orderOf u.1 = n.nontrivialDivisors.orderEmbOfFin rfl i}) := rfl
+
 /-- Evaluation of `Group.properCyclicPowerPartition` at `0`. -/
 @[simp, grind =] theorem properCyclicPowerPartition_zero (n : ℕ) :
     properCyclicPowerPartition G n 0 = {u | orderOf u.1 = n} := rfl
+
 /-- Evaluation of `Group.properCyclicPowerPartition` at `i.succ`. -/
 @[simp, grind =] theorem properCyclicPowerPartition_succ (n : ℕ)
     (i : Fin n.nontrivialDivisors.card) :
@@ -749,13 +783,16 @@ theorem isMaximalInvolution_sr (n : ℕ) (i : ZMod n) :
 /-- Every reflection `DihedralGroup.sr i` is distinct from `1`. -/
 theorem sr_ne_one (n : ℕ) (i : ZMod n) : DihedralGroup.sr i ≠ 1 :=
   (isMaximalInvolution_sr n i).ne_one
+
 /-- A rotation `DihedralGroup.r i` is distinct from `1` iff `i ≠ 0`. -/
 theorem r_ne_one_iff {n : ℕ} {i : ZMod n} :
     DihedralGroup.r i ≠ (1 : DihedralGroup n) ↔ i ≠ 0 := by rw [one_def, ne_eq, r.injEq]
+
 /-- In `Group.powerGraph (DihedralGroup n)`, `sr i` is adjacent on the left only to `1`. -/
 theorem powerGraph_adj_sr_left (n : ℕ) (i : ZMod n) (y : DihedralGroup n) :
     (Group.powerGraph (DihedralGroup n)).Adj (DihedralGroup.sr i) y ↔ y = 1 :=
   Group.powerGraph_adj_iff_eq_one_of_isMaximalInvolution (isMaximalInvolution_sr n i)
+
 /-- In `Group.powerGraph (DihedralGroup n)`, `sr i` is adjacent on the right only to `1`. -/
 theorem powerGraph_adj_sr_right (n : ℕ) (x : DihedralGroup n) (i : ZMod n) :
     (Group.powerGraph (DihedralGroup n)).Adj x (DihedralGroup.sr i) ↔ x = 1 := by
@@ -791,14 +828,17 @@ def powerGraphRotationsIso (n : ℕ) :
   left_inv _ := rfl
   right_inv := by rintro ⟨_, i, rfl⟩; rfl
   map_rel_iff' := by intro u v; exact powerGraph_adj_r_iff n _ _
+
 /-- Definitional expansion of `DihedralGroup.powerGraphRotationsIso`. -/
 lemma powerGraphRotationsIso_def (n : ℕ) :
     (powerGraphRotationsIso n :
         Multiplicative (ZMod n) → Set.range (DihedralGroup.r (n := n))) =
       fun x ↦ ⟨DihedralGroup.r (Multiplicative.toAdd x), Multiplicative.toAdd x, rfl⟩ := rfl
+
 /-- Evaluation of `DihedralGroup.powerGraphRotationsIso`. -/
 @[simp, grind =] theorem powerGraphRotationsIso_apply (n : ℕ) (x : Multiplicative (ZMod n)) :
     (powerGraphRotationsIso n x : DihedralGroup n) = DihedralGroup.r (Multiplicative.toAdd x) := rfl
+
 /-- Inverse evaluation of `DihedralGroup.powerGraphRotationsIso` on `r i`. -/
 @[simp, grind =] theorem powerGraphRotationsIso_symm_apply_r (n : ℕ) (i : ZMod n) :
     (powerGraphRotationsIso n).symm ⟨DihedralGroup.r i, i, rfl⟩ = Multiplicative.ofAdd i := rfl
@@ -818,16 +858,19 @@ def properPowerGraphRotationsIso (n : ℕ) :
   left_inv _ := Subtype.ext rfl
   right_inv := by rintro ⟨_, ⟨i, rfl⟩, _⟩; rfl
   map_rel_iff' := by intro u v; exact powerGraph_adj_r_iff n _ _
+
 /-- Definitional expansion of `DihedralGroup.properPowerGraphRotationsIso`. -/
 lemma properPowerGraphRotationsIso_def (n : ℕ) :
     ∀ x : {x : Multiplicative (ZMod n) // x ≠ 1},
       (properPowerGraphRotationsIso n x : DihedralGroup n) =
         DihedralGroup.r (Multiplicative.toAdd x.1) := fun _ ↦ rfl
+
 /-- Evaluation of `DihedralGroup.properPowerGraphRotationsIso`. -/
 @[simp, grind =] theorem properPowerGraphRotationsIso_apply (n : ℕ)
     (x : {x : Multiplicative (ZMod n) // x ≠ 1}) :
     (properPowerGraphRotationsIso n x : DihedralGroup n) =
       DihedralGroup.r (Multiplicative.toAdd x.1) := rfl
+
 /-- Inverse evaluation of `DihedralGroup.properPowerGraphRotationsIso` on `r i` (`i ≠ 0`). -/
 @[simp, grind =] theorem properPowerGraphRotationsIso_symm_apply_r (n : ℕ) {i : ZMod n}
     (hi : i ≠ 0) :
@@ -843,6 +886,7 @@ theorem neighborSet_properPowerGraph_sr (n : ℕ) (i : ZMod n) :
     iff_false]
   rw [powerGraph_adj_sr_left]
   exact hy
+
 /-- Whenever `n ≠ 1`, `Group.properPowerGraph (DihedralGroup n)` is disconnected. -/
 theorem not_connected_properPowerGraph {n : ℕ} (hn : n ≠ 1) :
     ¬ (Group.properPowerGraph (DihedralGroup n)).Connected := by
@@ -854,10 +898,12 @@ theorem not_connected_properPowerGraph {n : ℕ} (hn : n ≠ 1) :
   have hmem := w.adj_snd
     (SimpleGraph.Walk.not_nil_of_ne fun h ↦ h10.symm (sr.inj (congrArg Subtype.val h)))
   rw [← SimpleGraph.mem_neighborSet, neighborSet_properPowerGraph_sr] at hmem; exact hmem
+
 /-- In `Group.powerGraph (DihedralGroup n)`, `edist (sr i) 1 = 1`. -/
 theorem edist_powerGraph_sr_one (n : ℕ) (i : ZMod n) :
     (Group.powerGraph (DihedralGroup n)).edist (DihedralGroup.sr i) 1 = 1 :=
   SimpleGraph.edist_eq_one_iff_adj.mpr ((powerGraph_adj_sr_left n i 1).mpr rfl)
+
 /-- In `Group.powerGraph (DihedralGroup n)`, `edist (sr i) y = 2` for every `y ∉ {1, sr i}`. -/
 theorem edist_powerGraph_sr_of_ne_one_of_ne (n : ℕ) (i : ZMod n) {y : DihedralGroup n}
     (hy1 : y ≠ 1) (hy : y ≠ DihedralGroup.sr i) :
@@ -915,6 +961,7 @@ end DihedralGroup
 section Witnesses
 /-- Concrete divisor witness: `(6 : ℕ).nontrivialDivisors = {2, 3}`. -/
 theorem Nat.nontrivialDivisors_six : (6 : ℕ).nontrivialDivisors = {2, 3} := by decide
+
 /-- Concrete diameter-`2` witness in `Group.properPowerGraph (Multiplicative (ZMod 6))`. -/
 theorem Group.edist_properPowerGraph_zmod_six_two_three :
     (Group.properPowerGraph (Multiplicative (ZMod 6))).edist
@@ -937,19 +984,23 @@ theorem Group.edist_properPowerGraph_zmod_six_two_three :
       (by change Multiplicative.ofAdd ((2 : ℕ) • (3 : ZMod 6)) = Multiplicative.ofAdd 0; decide)
       (fun h ↦ absurd (Multiplicative.ofAdd.injective h) (by decide))
   rw [h2, h3] at hdvd; omega
+
 /-- Positive witness: `DihedralGroup.sr (0 : ZMod 6)` is a maximal involution. -/
 theorem DihedralGroup.isMaximalInvolution_sr_zero_six :
     Group.IsMaximalInvolution (DihedralGroup.sr (0 : ZMod 6)) :=
   DihedralGroup.isMaximalInvolution_sr 6 0
+
 /-- Negative witness: `DihedralGroup.r (3 : ZMod 6)` is an involution but not maximal. -/
 theorem DihedralGroup.not_isMaximalInvolution_r_three_six :
     ¬ Group.IsMaximalInvolution (DihedralGroup.r (3 : ZMod 6)) := fun hmax ↦
   absurd (Group.eq_one_of_powerGraph_adj_of_isMaximalInvolution hmax
     (y := DihedralGroup.r 1) ⟨by decide, Or.inl ⟨3, by decide⟩⟩) (by decide)
+
 /-- Disconnectedness witness: `Group.properPowerGraph (DihedralGroup 6)` is disconnected. -/
 theorem DihedralGroup.not_connected_properPowerGraph_six :
     ¬ (Group.properPowerGraph (DihedralGroup 6)).Connected :=
   DihedralGroup.not_connected_properPowerGraph (by decide)
+
 /-- Distance witness: `edist (r 2) (r 3) = 2` in `Group.powerGraph (DihedralGroup 6)`. -/
 theorem DihedralGroup.edist_powerGraph_six_r_two_r_three :
     (Group.powerGraph (DihedralGroup 6)).edist (DihedralGroup.r 2) (DihedralGroup.r 3) = 2 :=

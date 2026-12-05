@@ -147,16 +147,20 @@ theorem isTotallyReal_bot_subfield (K : Type*) [Field K] [CharZero K] :
 $|\mathrm{tr}(g)| = 2$. -/
 def IsParabolicSL2 (g : SL(2, ℝ)) : Prop :=
   g ≠ 1 ∧ g ≠ -1 ∧ |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)| = 2
+
 lemma isParabolicSL2_def (g : SL(2, ℝ)) :
     IsParabolicSL2 g = (g ≠ 1 ∧ g ≠ -1 ∧ |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)| = 2) := rfl
+
 @[simp, grind =] lemma isParabolicSL2_iff (g : SL(2, ℝ)) :
     IsParabolicSL2 g ↔ g ≠ 1 ∧ g ≠ -1 ∧ |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)| = 2 := Iff.rfl
 
 /-- An element $g \in \mathrm{SL}(2, \mathbb{R})$ is *hyperbolic* if $|\mathrm{tr}(g)| > 2$. -/
 def IsHyperbolicSL2 (g : SL(2, ℝ)) : Prop :=
   2 < |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)|
+
 lemma isHyperbolicSL2_def (g : SL(2, ℝ)) :
     IsHyperbolicSL2 g = (2 < |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)|) := rfl
+
 @[simp, grind =] lemma isHyperbolicSL2_iff (g : SL(2, ℝ)) :
     IsHyperbolicSL2 g ↔ 2 < |Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℝ)| := Iff.rfl
 
@@ -359,10 +363,12 @@ share a common eigenline in $\mathbb{R}^2$. -/
 def AreTransverseParabolicsSL2 (p q : SL(2, ℝ)) : Prop :=
   IsParabolicSL2 p ∧ IsParabolicSL2 q ∧
     ¬ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ (∃ μ : ℝ, p.1.mulVec v = μ • v) ∧ (∃ ν : ℝ, q.1.mulVec v = ν • v)
+
 lemma areTransverseParabolicsSL2_def (p q : SL(2, ℝ)) :
     AreTransverseParabolicsSL2 p q = (IsParabolicSL2 p ∧ IsParabolicSL2 q ∧
       ¬ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ (∃ μ : ℝ, p.1.mulVec v = μ • v) ∧
         (∃ ν : ℝ, q.1.mulVec v = ν • v)) := rfl
+
 @[simp, grind =] lemma areTransverseParabolicsSL2_iff (p q : SL(2, ℝ)) :
     AreTransverseParabolicsSL2 p q ↔ IsParabolicSL2 p ∧ IsParabolicSL2 q ∧
       ¬ ∃ v : Fin 2 → ℝ, v ≠ 0 ∧ (∃ μ : ℝ, p.1.mulVec v = μ • v) ∧
@@ -653,16 +659,22 @@ theorem riemannBilinearArea_mem_subfield {ι : Type*} [Fintype ι] (K : Subfield
 flat surface of area $\mathrm{area} > 0$ to unit area. -/
 noncomputable def unitAreaDiagMatrix (area : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![area⁻¹, 1]
+
 lemma unitAreaDiagMatrix_def (area : ℝ) : unitAreaDiagMatrix area = Matrix.diagonal ![area⁻¹, 1] :=
   rfl
+
 @[simp, grind =] lemma unitAreaDiagMatrix_zero_zero (area : ℝ) :
     unitAreaDiagMatrix area 0 0 = area⁻¹ := by simp [unitAreaDiagMatrix]
+
 @[simp, grind =] lemma unitAreaDiagMatrix_zero_one (area : ℝ) : unitAreaDiagMatrix area 0 1 = 0 :=
   by simp [unitAreaDiagMatrix]
+
 @[simp, grind =] lemma unitAreaDiagMatrix_one_zero (area : ℝ) : unitAreaDiagMatrix area 1 0 = 0 :=
   by simp [unitAreaDiagMatrix]
+
 @[simp, grind =] lemma unitAreaDiagMatrix_one_one (area : ℝ) : unitAreaDiagMatrix area 1 1 = 1 :=
   by simp [unitAreaDiagMatrix]
+
 @[simp, grind =] lemma det_unitAreaDiagMatrix (area : ℝ) : (unitAreaDiagMatrix area).det = area⁻¹ :=
   by rw [Matrix.det_fin_two]; simp
 
@@ -678,6 +690,7 @@ theorem det_unitAreaDiagMatrix_mul {area : ℝ} (harea : area ≠ 0) :
 /-- Real part of `matTwoRealAct (unitAreaDiagMatrix area) z`. -/
 @[grind =] lemma matTwoRealAct_unitAreaDiagMatrix_re (area : ℝ) (z : ℂ) :
     (matTwoRealAct (unitAreaDiagMatrix area) z).re = area⁻¹ * z.re := by simp [matTwoRealAct_re]
+
 /-- Imaginary part of `matTwoRealAct (unitAreaDiagMatrix area) z`. -/
 @[grind =] lemma matTwoRealAct_unitAreaDiagMatrix_im (area : ℝ) (z : ℂ) :
     (matTwoRealAct (unitAreaDiagMatrix area) z).im = z.im := by simp [matTwoRealAct_im]
@@ -854,8 +867,10 @@ def sl2ShearLower : SL(2, ℝ) :=
 
 /-- The identity matrix in `SL(2, ℝ)` is not parabolic. -/
 theorem not_isParabolicSL2_one : ¬ IsParabolicSL2 (1 : SL(2, ℝ)) := fun h ↦ h.1 rfl
+
 /-- `-1` in `SL(2, ℝ)` is not parabolic. -/
 theorem not_isParabolicSL2_neg_one : ¬ IsParabolicSL2 (-1 : SL(2, ℝ)) := fun h ↦ h.2.1 rfl
+
 /-- The identity matrix in `SL(2, ℝ)` is not hyperbolic. -/
 theorem not_isHyperbolicSL2_one : ¬ IsHyperbolicSL2 (1 : SL(2, ℝ)) := by
   rw [isHyperbolicSL2_iff]; simp

@@ -211,7 +211,9 @@ instance BaseEquivWalk.instFunLike : FunLike (BaseEquivWalk R m) (Fin (m + 1)) (
     w.1 i = w i := rfl
 
 theorem BaseEquivWalk.zero_eq (w : BaseEquivWalk R m) : w 0 = FareyVertex.e1 := w.2.1
+
 theorem BaseEquivWalk.one_eq (w : BaseEquivWalk R m) : w 1 = FareyVertex.e2 := w.2.2.1
+
 theorem BaseEquivWalk.equiv_last (w : BaseEquivWalk R m) :
     FareyVertex.EquivVertex FareyVertex.e1 (w (Fin.last m)) := w.2.2.2
 
@@ -240,6 +242,7 @@ instance BaseSemiclosedWalk.instFunLike :
     (i : Fin (m + 1)) : w.1 i = w i := rfl
 
 theorem BaseSemiclosedWalk.zero_eq (w : BaseSemiclosedWalk R m) : w 0 = FareyVertex.e1 := w.2.1
+
 theorem BaseSemiclosedWalk.last_eq (w : BaseSemiclosedWalk R m) :
     w (Fin.last m) = -FareyVertex.e1 := w.2.2
 
@@ -261,7 +264,9 @@ instance BaseRegularWalk.instFunLike :
     w.1 i = w i := rfl
 
 theorem BaseRegularWalk.zero_eq (w : BaseRegularWalk R m) : w 0 = FareyVertex.e1 := w.2.1
+
 theorem BaseRegularWalk.one_eq (w : BaseRegularWalk R m) : w 1 = FareyVertex.e2 := w.2.2.1
+
 theorem BaseRegularWalk.last_eq (w : BaseRegularWalk R m) :
     w (Fin.last m) = -FareyVertex.e1 := w.2.2.2
 
@@ -315,10 +320,13 @@ theorem finWalk_adj_zero_one {m : ℕ} (hm : 1 ≤ m) (w : (fareyDigraph R).FinW
 
 @[simp] theorem edgeMatrix_00 {u v : FareyVertex R} (h : (fareyDigraph R).Adj u v) :
     edgeMatrix h 0 0 = u.fst := rfl
+
 @[simp] theorem edgeMatrix_01 {u v : FareyVertex R} (h : (fareyDigraph R).Adj u v) :
     edgeMatrix h 0 1 = v.fst := rfl
+
 @[simp] theorem edgeMatrix_10 {u v : FareyVertex R} (h : (fareyDigraph R).Adj u v) :
     edgeMatrix h 1 0 = u.snd := rfl
+
 @[simp] theorem edgeMatrix_11 {u v : FareyVertex R} (h : (fareyDigraph R).Adj u v) :
     edgeMatrix h 1 1 = v.snd := rfl
 
@@ -377,8 +385,11 @@ theorem SemiclosedWalk.normalize_toSemiclosedWalk {m : ℕ} (hm : 1 ≤ m) (w : 
   ⟨Matrix.of ![![1, t], ![0, 1]], by simp [Matrix.det_fin_two_of]⟩
 
 @[simp] theorem unipotent_00 (t : R) : unipotent t 0 0 = 1 := rfl
+
 @[simp] theorem unipotent_01 (t : R) : unipotent t 0 1 = t := rfl
+
 @[simp] theorem unipotent_10 (t : R) : unipotent t 1 0 = 0 := rfl
+
 @[simp] theorem unipotent_11 (t : R) : unipotent t 1 1 = 1 := rfl
 
 @[simp] theorem unipotent_zero : unipotent (0 : R) = 1 := by
@@ -558,6 +569,7 @@ theorem EquivEndWalk.twistUnit_of_last_eq_neg {w : EquivEndWalk R m}
   else if Even q then 0 else if Even r then 1 else -1
 
 @[simp] theorem twistExp_zero_q (m : ℕ) (r : ℤ) : twistExp m 0 r = 0 := by simp [twistExp]
+
 @[simp] theorem twistExp_one_zero (m : ℕ) : twistExp m 1 0 = 1 := by simp [twistExp]
 
 private lemma twistExp_succ_q (m : ℕ) (q r : ℤ) :

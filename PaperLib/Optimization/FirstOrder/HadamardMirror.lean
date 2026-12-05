@@ -1456,6 +1456,7 @@ theorem not_isGeodesicallyConvex_neg_norm_sq_fin_two :
       1 / 2 * -‖(0 : EuclideanSpace ℝ (Fin 2)) + ((1 : ℝ) • x₀)‖ ^ 2 at hineq
   rw [add_zero, zero_add, zero_add, norm_zero, neg_one_smul, norm_neg, one_smul, hx₀] at hineq
   norm_num at hineq
+
 /-- Sharpness of `L = 1` for `IsRealSmooth`: `(1 / 2) * ‖x‖^2` fails for `L < 1`. -/
 theorem not_isRealSmooth_half_norm_sq_of_lt_one {L : ℝ} (hL : L < 1) :
     ¬ IsRealSmooth L (fun x : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2) := by
@@ -1465,6 +1466,7 @@ theorem not_isRealSmooth_half_norm_sq_of_lt_one {L : ℝ} (hL : L < 1) :
   rw [(hasFDerivAt_halfNormSq_real x₀).fderiv, (hasFDerivAt_halfNormSq_real (0 : _)).fderiv,
     map_zero, sub_zero, sub_zero, hx₀, mul_one] at hbound
   linarith [show (1 : ℝ) ≤ ‖innerSL ℝ x₀‖ by simp [hx₀]]
+
 /-- Concrete non-smoothness witness at `L = 0` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem not_isRealSmooth_zero_half_norm_sq_fin_two :
     ¬ IsRealSmooth (0 : ℝ) (fun x : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2) :=

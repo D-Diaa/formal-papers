@@ -148,6 +148,7 @@ instance : Zero (ModulatedPeriodicSmooth M γ) where
 
 @[simp] theorem coe_zero :
     ((0 : ModulatedPeriodicSmooth M γ) : (G ⧸ Subgroup.zpowers γ) → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (q : G ⧸ Subgroup.zpowers γ) :
     (0 : ModulatedPeriodicSmooth M γ) q = 0 := rfl
 

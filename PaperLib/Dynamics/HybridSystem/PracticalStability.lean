@@ -90,6 +90,7 @@ lemma isSemigloballyPracticallyStableOn_def (H : ℝ → HybridInclusion E) (S A
           (H ε).IsCaratheodorySolution E_dom φ → (0, 0) ∈ E_dom → φ (0, 0) ∈ K →
             ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
               infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν) := by rfl
+
 @[simp] lemma isSemigloballyPracticallyStableOn_iff {H : ℝ → HybridInclusion E} {S A : Set E} :
     IsSemigloballyPracticallyStableOn H S A ↔ IsCompact A ∧ ∃ β : ℝ → ℝ → ℝ, IsRelaxedClassKL β ∧
       ∀ ⦃K : Set E⦄, IsCompact K → K ⊆ S → ∀ ⦃ν : ℝ⦄, 0 < ν → ∃ ε_star > (0 : ℝ),
@@ -97,8 +98,10 @@ lemma isSemigloballyPracticallyStableOn_def (H : ℝ → HybridInclusion E) (S A
           (H ε).IsCaratheodorySolution E_dom φ → (0, 0) ∈ E_dom → φ (0, 0) ∈ K →
             ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
               infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν := Iff.rfl
+
 lemma IsSemigloballyPracticallyStableOn.isCompact {H : ℝ → HybridInclusion E} {S A : Set E}
     (h : IsSemigloballyPracticallyStableOn H S A) : IsCompact A := h.1
+
 lemma IsSemigloballyPracticallyStableOn.mono_domain {H : ℝ → HybridInclusion E}
     {S₁ S₂ A : Set E} (h : IsSemigloballyPracticallyStableOn H S₂ A) (hsub : S₁ ⊆ S₂) :
     IsSemigloballyPracticallyStableOn H S₁ A :=
@@ -120,14 +123,17 @@ lemma isUniformlyPracticallyStableOn_def (H : ℝ → HybridInclusion E) (S A : 
         ∀ ⦃E_dom : Set (ℝ × ℕ)⦄ ⦃φ : ℝ × ℕ → E⦄, (H ε).IsCaratheodorySolution E_dom φ →
           (0, 0) ∈ E_dom → φ (0, 0) ∈ S → ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
             infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν) := by rfl
+
 @[simp] lemma isUniformlyPracticallyStableOn_iff {H : ℝ → HybridInclusion E} {S A : Set E} :
     IsUniformlyPracticallyStableOn H S A ↔ IsCompact A ∧ ∃ β : ℝ → ℝ → ℝ, IsRelaxedClassKL β ∧
       ∀ ⦃ν : ℝ⦄, 0 < ν → ∃ ε_star > (0 : ℝ), ∀ ε ∈ Ioc (0 : ℝ) ε_star,
         ∀ ⦃E_dom : Set (ℝ × ℕ)⦄ ⦃φ : ℝ × ℕ → E⦄, (H ε).IsCaratheodorySolution E_dom φ →
           (0, 0) ∈ E_dom → φ (0, 0) ∈ S → ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
             infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν := Iff.rfl
+
 lemma IsUniformlyPracticallyStableOn.isCompact {H : ℝ → HybridInclusion E} {S A : Set E}
     (h : IsUniformlyPracticallyStableOn H S A) : IsCompact A := h.1
+
 lemma IsUniformlyPracticallyStableOn.mono_domain {H : ℝ → HybridInclusion E} {S₁ S₂ A : Set E}
     (h : IsUniformlyPracticallyStableOn H S₂ A) (hsub : S₁ ⊆ S₂) :
     IsUniformlyPracticallyStableOn H S₁ A :=
@@ -168,6 +174,7 @@ lemma isSeqSemigloballyPracticallyStableOn_def (H : ℝ → ℝ → HybridInclus
             (H ε₁ ε₂).IsCaratheodorySolution E_dom φ → (0, 0) ∈ E_dom → φ (0, 0) ∈ K →
               ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
                 infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν) := by rfl
+
 @[simp] lemma isSeqSemigloballyPracticallyStableOn_iff
     {H : ℝ → ℝ → HybridInclusion E} {S A : Set E} :
     IsSeqSemigloballyPracticallyStableOn H S A ↔ IsCompact A ∧ ∃ β : ℝ → ℝ → ℝ,
@@ -177,8 +184,10 @@ lemma isSeqSemigloballyPracticallyStableOn_def (H : ℝ → ℝ → HybridInclus
             (H ε₁ ε₂).IsCaratheodorySolution E_dom φ → (0, 0) ∈ E_dom → φ (0, 0) ∈ K →
               ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
                 infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν := Iff.rfl
+
 lemma IsSeqSemigloballyPracticallyStableOn.isCompact {H : ℝ → ℝ → HybridInclusion E} {S A : Set E}
     (h : IsSeqSemigloballyPracticallyStableOn H S A) : IsCompact A := h.1
+
 lemma IsSeqSemigloballyPracticallyStableOn.mono_domain {H : ℝ → ℝ → HybridInclusion E}
     {S₁ S₂ A : Set E} (h : IsSeqSemigloballyPracticallyStableOn H S₂ A) (hsub : S₁ ⊆ S₂) :
     IsSeqSemigloballyPracticallyStableOn H S₁ A :=
@@ -202,6 +211,7 @@ lemma isSeqUniformlyPracticallyStableOn_def (H : ℝ → ℝ → HybridInclusion
           ∀ ⦃E_dom : Set (ℝ × ℕ)⦄ ⦃φ : ℝ × ℕ → E⦄, (H ε₁ ε₂).IsCaratheodorySolution E_dom φ →
             (0, 0) ∈ E_dom → φ (0, 0) ∈ S → ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
               infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν) := by rfl
+
 @[simp] lemma isSeqUniformlyPracticallyStableOn_iff
     {H : ℝ → ℝ → HybridInclusion E} {S A : Set E} :
     IsSeqUniformlyPracticallyStableOn H S A ↔ IsCompact A ∧ ∃ β : ℝ → ℝ → ℝ, IsRelaxedClassKL β ∧
@@ -210,8 +220,10 @@ lemma isSeqUniformlyPracticallyStableOn_def (H : ℝ → ℝ → HybridInclusion
           ∀ ⦃E_dom : Set (ℝ × ℕ)⦄ ⦃φ : ℝ × ℕ → E⦄, (H ε₁ ε₂).IsCaratheodorySolution E_dom φ →
             (0, 0) ∈ E_dom → φ (0, 0) ∈ S → ∀ ⦃t : ℝ⦄ ⦃j : ℕ⦄, (t, j) ∈ E_dom →
               infDist (φ (t, j)) A ≤ β (infDist (φ (0, 0)) A) (t + (j : ℝ)) + ν := Iff.rfl
+
 lemma IsSeqUniformlyPracticallyStableOn.isCompact {H : ℝ → ℝ → HybridInclusion E} {S A : Set E}
     (h : IsSeqUniformlyPracticallyStableOn H S A) : IsCompact A := h.1
+
 lemma IsSeqUniformlyPracticallyStableOn.mono_domain {H : ℝ → ℝ → HybridInclusion E}
     {S₁ S₂ A : Set E} (h : IsSeqUniformlyPracticallyStableOn H S₂ A) (hsub : S₁ ⊆ S₂) :
     IsSeqUniformlyPracticallyStableOn H S₁ A :=

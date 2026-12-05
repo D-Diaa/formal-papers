@@ -90,11 +90,14 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- The open edge neighborhood `(G.neighborSet u ∪ G.neighborSet v) \ {u, v}`. -/
 def edgeNeighborhood (G : SimpleGraph V) (u v : V) : Set V :=
   (G.neighborSet u ∪ G.neighborSet v) \ {u, v}
+
 theorem edgeNeighborhood_def (G : SimpleGraph V) (u v : V) :
     G.edgeNeighborhood u v = (G.neighborSet u ∪ G.neighborSet v) \ {u, v} := rfl
+
 @[simp, grind =] theorem mem_edgeNeighborhood {u v w : V} :
     w ∈ G.edgeNeighborhood u v ↔ (G.Adj u w ∨ G.Adj v w) ∧ w ≠ u ∧ w ≠ v := by
   simp [edgeNeighborhood_def]
+
 theorem edgeNeighborhood_comm (G : SimpleGraph V) (u v : V) :
     G.edgeNeighborhood u v = G.edgeNeighborhood v u := by
   ext w; simp only [mem_edgeNeighborhood]; tauto
@@ -106,6 +109,7 @@ theorem IsBipartiteWith.edgeNeighborhood_inter_left {X Y : Set V} (h : G.IsBipar
   refine ⟨fun ⟨⟨hadj, hwu, _⟩, hwX⟩ ↦ ⟨hadj.elim
     (fun huw ↦ False.elim (Set.disjoint_left.mp h.disjoint hwX (h.mem_of_mem_adj hu huw))) id, hwu⟩,
     fun ⟨hvw, hwu⟩ ↦ ⟨⟨Or.inr hvw, hwu, hvw.ne'⟩, h.mem_of_mem_adj' hv hvw.symm⟩⟩
+
 theorem IsBipartiteWith.edgeNeighborhood_inter_right {X Y : Set V} (h : G.IsBipartiteWith X Y)
     {u v : V} (hu : u ∈ X) (hv : v ∈ Y) : G.edgeNeighborhood u v ∩ Y = G.neighborSet u \ {v} := by
   rw [edgeNeighborhood_comm]; exact h.symm.edgeNeighborhood_inter_left hv hu
@@ -114,16 +118,21 @@ theorem IsBipartiteWith.edgeNeighborhood_inter_right {X Y : Set V} (h : G.IsBipa
 `u` is adjacent to every neighbor of `u` other than `v`. -/
 def IsSimplicialAdj (G : SimpleGraph V) (u v : V) : Prop :=
   G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} → G.Adj x y
+
 theorem isSimplicialAdj_def (G : SimpleGraph V) (u v : V) : G.IsSimplicialAdj u v =
     (G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} →
       G.Adj x y) := rfl
+
 @[grind =] theorem isSimplicialAdj_iff {u v : V} : G.IsSimplicialAdj u v ↔
     G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} →
       G.Adj x y := Iff.rfl
+
 theorem IsSimplicialAdj.adj {u v : V} (h : G.IsSimplicialAdj u v) : G.Adj u v := h.1
+
 /-- Simplicial adjacency is symmetric. -/
 @[symm] theorem IsSimplicialAdj.symm {u v : V} (h : G.IsSimplicialAdj u v) :
     G.IsSimplicialAdj v u := ⟨h.1.symm, fun _ hx _ hy ↦ (h.2 hy hx).symm⟩
+
 theorem isSimplicialAdj_comm (G : SimpleGraph V) (u v : V) :
     G.IsSimplicialAdj u v ↔ G.IsSimplicialAdj v u := ⟨.symm, .symm⟩
 
@@ -145,14 +154,18 @@ theorem Iso.isSimplicialAdj_iff (e : G ≃g H) {u v : V} :
 /-- An edge `e ∈ G.edgeSet` is **simplicial** if its endpoints form a simplicial adjacent pair. -/
 def IsSimplicialEdge (G : SimpleGraph V) (e : Sym2 V) : Prop :=
   e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSimplicialAdj u v
+
 theorem isSimplicialEdge_def (G : SimpleGraph V) (e : Sym2 V) :
     G.IsSimplicialEdge e = (e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSimplicialAdj u v) := rfl
+
 @[grind =] theorem isSimplicialEdge_iff {e : Sym2 V} :
     G.IsSimplicialEdge e ↔ e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSimplicialAdj u v := Iff.rfl
+
 @[simp, grind =] theorem isSimplicialEdge_mk {u v : V} :
     G.IsSimplicialEdge s(u, v) ↔ G.IsSimplicialAdj u v := by
   refine ⟨fun ⟨_, h⟩ ↦ h u v rfl, fun h ↦ ⟨h.adj, fun a b hab ↦ ?_⟩⟩
   rcases Sym2.eq_iff.mp hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [h, h.symm]
+
 theorem IsSimplicialEdge.mem_edgeSet {e : Sym2 V} (h : G.IsSimplicialEdge e) : e ∈ G.edgeSet := h.1
 
 /-- `σ : Fin m ≃ G.edgeSet` is a **simplicial edge-without-vertex elimination ordering** of `G`
@@ -160,10 +173,12 @@ if each `σ i` is simplicial in the graph obtained by deleting `σ 0, …, σ (i
 def IsEdgeElimination (G : SimpleGraph V) {m : ℕ} (σ : Fin m ≃ G.edgeSet) : Prop :=
   ∀ i : Fin m,
     (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSimplicialEdge (σ i).val
+
 theorem isEdgeElimination_def (G : SimpleGraph V) {m : ℕ} (σ : Fin m ≃ G.edgeSet) :
     G.IsEdgeElimination σ = ∀ i : Fin m,
       (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSimplicialEdge (σ i).val :=
   rfl
+
 @[simp, grind =] theorem isEdgeElimination_iff {m : ℕ} (σ : Fin m ≃ G.edgeSet) :
     G.IsEdgeElimination σ ↔ ∀ i : Fin m,
       (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSimplicialEdge (σ i).val :=
@@ -172,10 +187,13 @@ theorem isEdgeElimination_def (G : SimpleGraph V) {m : ℕ} (σ : Fin m ≃ G.ed
 /-- `G` admits a classical perfect edge-without-vertex elimination ordering. -/
 def HasEdgeElimination (G : SimpleGraph V) : Prop :=
   ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsEdgeElimination σ
+
 theorem hasEdgeElimination_def (G : SimpleGraph V) :
     G.HasEdgeElimination = ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsEdgeElimination σ := rfl
+
 @[grind =] theorem hasEdgeElimination_iff :
     G.HasEdgeElimination ↔ ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsEdgeElimination σ := Iff.rfl
+
 /-- The edgeless graph `⊥` admits the empty edge-elimination ordering. -/
 @[simp] theorem hasEdgeElimination_bot : (⊥ : SimpleGraph V).HasEdgeElimination :=
   have : IsEmpty ↑(⊥ : SimpleGraph V).edgeSet :=
@@ -254,28 +272,38 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- A bipartite graph is **separable** if it contains an induced `2K₂` (`twoK2Graph`). -/
 def IsSeparableBigraph (G : SimpleGraph V) : Prop := G.IsBipartite ∧ Nonempty (twoK2Graph ↪g G)
+
 theorem isSeparableBigraph_def (G : SimpleGraph V) :
     G.IsSeparableBigraph = (G.IsBipartite ∧ Nonempty (twoK2Graph ↪g G)) := rfl
+
 @[grind =] theorem isSeparableBigraph_iff :
     G.IsSeparableBigraph ↔ G.IsBipartite ∧ Nonempty (twoK2Graph ↪g G) := Iff.rfl
 
 /-- A bipartite graph is **non-separable** if it is `2K₂`-free (`IsEmpty (twoK2Graph ↪g G)`). -/
 def IsNonSeparableBigraph (G : SimpleGraph V) : Prop := G.IsBipartite ∧ IsEmpty (twoK2Graph ↪g G)
+
 theorem isNonSeparableBigraph_def (G : SimpleGraph V) :
     G.IsNonSeparableBigraph = (G.IsBipartite ∧ IsEmpty (twoK2Graph ↪g G)) := rfl
+
 @[grind =] theorem isNonSeparableBigraph_iff :
     G.IsNonSeparableBigraph ↔ G.IsBipartite ∧ IsEmpty (twoK2Graph ↪g G) := Iff.rfl
+
 /-- Non-separable bigraphs coincide with chain graphs (`{2K₂, C₃, C₅}`-free graphs). -/
 theorem isNonSeparableBigraph_iff_isChainGraph : G.IsNonSeparableBigraph ↔ G.IsChainGraph :=
   isChainGraph_iff_isBipartite_and_isEmpty_twoK2Graph.symm
+
 theorem IsNonSeparableBigraph.isBipartite (h : G.IsNonSeparableBigraph) : G.IsBipartite := h.1
+
 theorem IsNonSeparableBigraph.isEmpty_twoK2Graph_embedding (h : G.IsNonSeparableBigraph) :
     IsEmpty (twoK2Graph ↪g G) := h.2
+
 theorem IsNonSeparableBigraph.of_embedding (h : H.IsNonSeparableBigraph) (f : G ↪g H) :
     G.IsNonSeparableBigraph := isNonSeparableBigraph_iff_isChainGraph.mpr
   ((isNonSeparableBigraph_iff_isChainGraph.mp h).of_embedding f)
+
 theorem IsNonSeparableBigraph.induce (h : G.IsNonSeparableBigraph) (s : Set V) :
     (G.induce s).IsNonSeparableBigraph := h.of_embedding (Embedding.induce s)
+
 theorem Iso.isNonSeparableBigraph_iff (e : G ≃g H) :
     G.IsNonSeparableBigraph ↔ H.IsNonSeparableBigraph :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
@@ -288,11 +316,13 @@ def IsCanonicalOrdering (G : SimpleGraph V) {X Y : Set V} {α β : ℕ}
   G.IsBipartiteWith X Y ∧ X ∪ Y = Set.univ ∧
     (∀ ⦃i₁ i₂ : Fin α⦄, i₁ ≤ i₂ → G.neighborSet (x i₂).val ⊆ G.neighborSet (x i₁).val) ∧
     (∀ ⦃j₁ j₂ : Fin β⦄, j₁ ≤ j₂ → G.neighborSet (y j₁).val ⊆ G.neighborSet (y j₂).val)
+
 theorem isCanonicalOrdering_def (G : SimpleGraph V) {X Y : Set V} {α β : ℕ}
     (x : Fin α ≃ X) (y : Fin β ≃ Y) :
     G.IsCanonicalOrdering x y = (G.IsBipartiteWith X Y ∧ X ∪ Y = Set.univ ∧
       (∀ ⦃i₁ i₂ : Fin α⦄, i₁ ≤ i₂ → G.neighborSet (x i₂).val ⊆ G.neighborSet (x i₁).val) ∧
       (∀ ⦃j₁ j₂ : Fin β⦄, j₁ ≤ j₂ → G.neighborSet (y j₁).val ⊆ G.neighborSet (y j₂).val)) := rfl
+
 @[simp, grind =] theorem isCanonicalOrdering_iff {X Y : Set V} {α β : ℕ}
     (x : Fin α ≃ X) (y : Fin β ≃ Y) :
     G.IsCanonicalOrdering x y ↔ G.IsBipartiteWith X Y ∧ X ∪ Y = Set.univ ∧
@@ -559,28 +589,37 @@ variable {V : Type*} {G : SignedSimpleGraph V}
 
 @[simp] theorem allPos_deleteEdges (H : SimpleGraph V) (s : Set (Sym2 V)) :
     (allPos H).deleteEdges s = allPos (H.deleteEdges s) := rfl
+
 @[simp] theorem allPos_edgeSet (H : SimpleGraph V) : (allPos H).edgeSet = H.edgeSet := rfl
+
 @[simp] theorem allPos_neighborSet (H : SimpleGraph V) (v : V) :
     (allPos H).neighborSet v = H.neighborSet v := rfl
 
 /-- A signed graph is a **signed bigraph** if its underlying simple graph is bipartite. -/
 def IsSignedBigraph (G : SignedSimpleGraph V) : Prop := G.toSimpleGraph.IsBipartite
+
 theorem isSignedBigraph_def (G : SignedSimpleGraph V) :
     G.IsSignedBigraph = G.toSimpleGraph.IsBipartite := rfl
+
 @[simp, grind =] theorem isSignedBigraph_iff :
     G.IsSignedBigraph ↔ G.toSimpleGraph.IsBipartite := Iff.rfl
 
 /-- `G.IsSignedBigraphWith X Y` holds when `(X, Y)` is a bipartition of `G.toSimpleGraph`. -/
 def IsSignedBigraphWith (G : SignedSimpleGraph V) (X Y : Set V) : Prop :=
   G.toSimpleGraph.IsBipartiteWith X Y
+
 theorem isSignedBigraphWith_def (G : SignedSimpleGraph V) (X Y : Set V) :
     G.IsSignedBigraphWith X Y = G.toSimpleGraph.IsBipartiteWith X Y := rfl
+
 @[simp, grind =] theorem isSignedBigraphWith_iff {X Y : Set V} :
     G.IsSignedBigraphWith X Y ↔ G.toSimpleGraph.IsBipartiteWith X Y := Iff.rfl
+
 theorem IsSignedBigraphWith.isSignedBigraph {X Y : Set V} (h : G.IsSignedBigraphWith X Y) :
     G.IsSignedBigraph := h.isBipartite
+
 theorem IsSignedBigraphWith.symm {X Y : Set V} (h : G.IsSignedBigraphWith X Y) :
     G.IsSignedBigraphWith Y X := SimpleGraph.IsBipartiteWith.symm h
+
 theorem isSignedBigraphWith_comm {X Y : Set V} :
     G.IsSignedBigraphWith X Y ↔ G.IsSignedBigraphWith Y X := ⟨.symm, .symm⟩
 
@@ -603,8 +642,10 @@ theorem IsSignedBigraph.exists_bipartition (h : G.IsSignedBigraph) :
 between `S ∩ X` and `S ∩ Y` is positively adjacent in `G`. -/
 def IsPositiveBiclique (G : SignedSimpleGraph V) (X Y S : Set V) : Prop :=
   ∀ ⦃x⦄, x ∈ S ∩ X → ∀ ⦃y⦄, y ∈ S ∩ Y → G.PosAdj x y
+
 theorem isPositiveBiclique_def (G : SignedSimpleGraph V) (X Y S : Set V) :
     G.IsPositiveBiclique X Y S = (∀ ⦃x⦄, x ∈ S ∩ X → ∀ ⦃y⦄, y ∈ S ∩ Y → G.PosAdj x y) := rfl
+
 @[simp, grind =] theorem isPositiveBiclique_iff {X Y S : Set V} :
     G.IsPositiveBiclique X Y S ↔ ∀ ⦃x⦄, x ∈ S ∩ X → ∀ ⦃y⦄, y ∈ S ∩ Y → G.PosAdj x y := Iff.rfl
 
@@ -612,22 +653,29 @@ theorem isPositiveBiclique_def (G : SignedSimpleGraph V) (X Y S : Set V) :
 `u` is positively adjacent to every neighbor of `u` other than `v`. -/
 def IsSignedSimplicialAdj (G : SignedSimpleGraph V) (u v : V) : Prop :=
   G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} → G.PosAdj x y
+
 theorem isSignedSimplicialAdj_def (G : SignedSimpleGraph V) (u v : V) :
     G.IsSignedSimplicialAdj u v =
     (G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} →
       G.PosAdj x y) := rfl
+
 @[grind =] theorem isSignedSimplicialAdj_iff {u v : V} : G.IsSignedSimplicialAdj u v ↔
     G.Adj u v ∧ ∀ ⦃x⦄, x ∈ G.neighborSet v \ {u} → ∀ ⦃y⦄, y ∈ G.neighborSet u \ {v} →
       G.PosAdj x y := Iff.rfl
+
 theorem IsSignedSimplicialAdj.adj {u v : V} (h : G.IsSignedSimplicialAdj u v) : G.Adj u v := h.1
+
 /-- Signed simplicial adjacency is symmetric. -/
 @[symm] theorem IsSignedSimplicialAdj.symm {u v : V} (h : G.IsSignedSimplicialAdj u v) :
     G.IsSignedSimplicialAdj v u := ⟨h.1.symm, fun _ hx _ hy ↦ (h.2 hy hx).symm⟩
+
 theorem isSignedSimplicialAdj_comm (G : SignedSimpleGraph V) (u v : V) :
     G.IsSignedSimplicialAdj u v ↔ G.IsSignedSimplicialAdj v u := ⟨.symm, .symm⟩
+
 /-- Signed simplicial adjacency implies classical simplicial adjacency in `G.toSimpleGraph`. -/
 theorem IsSignedSimplicialAdj.isSimplicialAdj {u v : V} (h : G.IsSignedSimplicialAdj u v) :
     G.toSimpleGraph.IsSimplicialAdj u v := ⟨h.1, fun _ hx _ hy ↦ (h.2 hx hy).adj⟩
+
 @[simp] theorem isSignedSimplicialAdj_allPos_iff (H : SimpleGraph V) (u v : V) :
     (allPos H).IsSignedSimplicialAdj u v ↔ H.IsSimplicialAdj u v := Iff.rfl
 
@@ -645,21 +693,27 @@ theorem isSignedSimplicialAdj_iff_isPositiveBiclique {X Y : Set V}
 adjacent pair. -/
 def IsSignedSimplicialEdge (G : SignedSimpleGraph V) (e : Sym2 V) : Prop :=
   e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSignedSimplicialAdj u v
+
 theorem isSignedSimplicialEdge_def (G : SignedSimpleGraph V) (e : Sym2 V) :
     G.IsSignedSimplicialEdge e =
       (e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSignedSimplicialAdj u v) := rfl
+
 @[grind =] theorem isSignedSimplicialEdge_iff {e : Sym2 V} :
     G.IsSignedSimplicialEdge e ↔
       e ∈ G.edgeSet ∧ ∀ u v, e = s(u, v) → G.IsSignedSimplicialAdj u v := Iff.rfl
+
 @[simp, grind =] theorem isSignedSimplicialEdge_mk {u v : V} :
     G.IsSignedSimplicialEdge s(u, v) ↔ G.IsSignedSimplicialAdj u v := by
   refine ⟨fun ⟨_, h⟩ ↦ h u v rfl, fun h ↦ ⟨h.adj, fun a b hab ↦ ?_⟩⟩
   rcases Sym2.eq_iff.mp hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [h, h.symm]
+
 theorem IsSignedSimplicialEdge.mem_edgeSet {e : Sym2 V} (h : G.IsSignedSimplicialEdge e) :
     e ∈ G.edgeSet := h.1
+
 /-- Signed edge simpliciality implies classical edge simpliciality in `G.toSimpleGraph`. -/
 theorem IsSignedSimplicialEdge.isSimplicialEdge {e : Sym2 V} (h : G.IsSignedSimplicialEdge e) :
     G.toSimpleGraph.IsSimplicialEdge e := ⟨h.1, fun u v he ↦ (h.2 u v he).isSimplicialAdj⟩
+
 @[simp] theorem isSignedSimplicialEdge_allPos_iff (H : SimpleGraph V) (e : Sym2 V) :
     (allPos H).IsSignedSimplicialEdge e ↔ H.IsSimplicialEdge e := by
   induction e using Sym2.ind with | _ u v => simp
@@ -669,10 +723,12 @@ theorem IsSignedSimplicialEdge.isSimplicialEdge {e : Sym2 V} (h : G.IsSignedSimp
 def IsSignedEdgeElimination (G : SignedSimpleGraph V) {m : ℕ} (σ : Fin m ≃ G.edgeSet) : Prop :=
   ∀ i : Fin m,
     (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSignedSimplicialEdge (σ i).val
+
 theorem isSignedEdgeElimination_def (G : SignedSimpleGraph V) {m : ℕ} (σ : Fin m ≃ G.edgeSet) :
     G.IsSignedEdgeElimination σ = ∀ i : Fin m,
       (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSignedSimplicialEdge
         (σ i).val := rfl
+
 @[simp, grind =] theorem isSignedEdgeElimination_iff {m : ℕ} (σ : Fin m ≃ G.edgeSet) :
     G.IsSignedEdgeElimination σ ↔ ∀ i : Fin m,
       (G.deleteEdges ((Subtype.val ∘ σ) '' {j : Fin m | j < i})).IsSignedSimplicialEdge
@@ -682,14 +738,18 @@ theorem isSignedEdgeElimination_def (G : SignedSimpleGraph V) {m : ℕ} (σ : Fi
 signed simplicial edge-without-vertex elimination ordering. -/
 def IsChordalSignedBigraph (G : SignedSimpleGraph V) : Prop :=
   G.IsSignedBigraph ∧ ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsSignedEdgeElimination σ
+
 theorem isChordalSignedBigraph_def (G : SignedSimpleGraph V) :
     G.IsChordalSignedBigraph =
       (G.IsSignedBigraph ∧ ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsSignedEdgeElimination σ) := rfl
+
 @[grind =] theorem isChordalSignedBigraph_iff :
     G.IsChordalSignedBigraph ↔
       G.IsSignedBigraph ∧ ∃ (m : ℕ) (σ : Fin m ≃ G.edgeSet), G.IsSignedEdgeElimination σ := Iff.rfl
+
 theorem IsChordalSignedBigraph.isSignedBigraph (h : G.IsChordalSignedBigraph) :
     G.IsSignedBigraph := h.1
+
 /-- The edgeless signed graph `SimpleGraph.SignedSimpleGraph.bot` is a chordal signed bigraph. -/
 @[simp] theorem isChordalSignedBigraph_bot : (bot : SignedSimpleGraph V).IsChordalSignedBigraph :=
   have : IsEmpty ↑(bot : SignedSimpleGraph V).edgeSet :=
@@ -698,15 +758,20 @@ theorem IsChordalSignedBigraph.isSignedBigraph (h : G.IsChordalSignedBigraph) :
 
 /-- A signed graph is a **separable bigraph** if its underlying simple graph is separable. -/
 def IsSeparableBigraph (G : SignedSimpleGraph V) : Prop := G.toSimpleGraph.IsSeparableBigraph
+
 theorem isSeparableBigraph_def (G : SignedSimpleGraph V) :
     G.IsSeparableBigraph = G.toSimpleGraph.IsSeparableBigraph := rfl
+
 @[simp, grind =] theorem isSeparableBigraph_iff :
     G.IsSeparableBigraph ↔ G.toSimpleGraph.IsSeparableBigraph := Iff.rfl
+
 /-- A signed graph is a **non-separable bigraph** if its underlying simple graph is
 non-separable. -/
 def IsNonSeparableBigraph (G : SignedSimpleGraph V) : Prop := G.toSimpleGraph.IsNonSeparableBigraph
+
 theorem isNonSeparableBigraph_def (G : SignedSimpleGraph V) :
     G.IsNonSeparableBigraph = G.toSimpleGraph.IsNonSeparableBigraph := rfl
+
 @[simp, grind =] theorem isNonSeparableBigraph_iff :
     G.IsNonSeparableBigraph ↔ G.toSimpleGraph.IsNonSeparableBigraph := Iff.rfl
 

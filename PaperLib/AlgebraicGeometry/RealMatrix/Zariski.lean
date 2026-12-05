@@ -61,6 +61,7 @@ def matrixCoordLinearEquiv : Matrix (Fin N) (Fin N) ℝ ≃ₗ[ℝ] (Fin N × Fi
 
 @[simp] theorem matrixCoordLinearEquiv_apply (A : Matrix (Fin N) (Fin N) ℝ)
     (ij : Fin N × Fin N) : (matrixCoordLinearEquiv A) ij = A ij.1 ij.2 := rfl
+
 @[simp] theorem matrixCoordLinearEquiv_symm_apply (x : Fin N × Fin N → ℝ) (i j : Fin N) :
     (matrixCoordLinearEquiv.symm x) i j = x (i, j) := rfl
 
@@ -77,34 +78,46 @@ theorem matrixEval_eq_eval (A : Matrix (Fin N) (Fin N) ℝ) (p : MvPolynomial (F
     matrixEval A p = MvPolynomial.eval (fun ij : Fin N × Fin N ↦ A ij.1 ij.2) p := rfl
 
 @[simp] theorem matrixEval_zero (A : Matrix (Fin N) (Fin N) ℝ) : matrixEval A 0 = 0 := map_zero _
+
 @[simp] theorem matrixEval_one (A : Matrix (Fin N) (Fin N) ℝ) : matrixEval A 1 = 1 := map_one _
+
 @[simp] theorem matrixEval_add (A : Matrix (Fin N) (Fin N) ℝ)
     (p q : MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (p + q) = matrixEval A p + matrixEval A q := map_add _ p q
+
 @[simp] theorem matrixEval_sub (A : Matrix (Fin N) (Fin N) ℝ)
     (p q : MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (p - q) = matrixEval A p - matrixEval A q := map_sub _ p q
+
 @[simp] theorem matrixEval_neg (A : Matrix (Fin N) (Fin N) ℝ)
     (p : MvPolynomial (Fin N × Fin N) ℝ) : matrixEval A (-p) = -matrixEval A p := map_neg _ p
+
 @[simp] theorem matrixEval_mul (A : Matrix (Fin N) (Fin N) ℝ)
     (p q : MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (p * q) = matrixEval A p * matrixEval A q := map_mul _ p q
+
 @[simp] theorem matrixEval_pow (A : Matrix (Fin N) (Fin N) ℝ)
     (p : MvPolynomial (Fin N × Fin N) ℝ) (n : ℕ) :
     matrixEval A (p ^ n) = matrixEval A p ^ n := map_pow _ p n
+
 @[simp] theorem matrixEval_smul (A : Matrix (Fin N) (Fin N) ℝ) (c : ℝ)
     (p : MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (c • p) = c * matrixEval A p := by simp [matrixEval_def, smul_eq_mul]
+
 @[simp] theorem matrixEval_C (A : Matrix (Fin N) (Fin N) ℝ) (c : ℝ) :
     matrixEval A (C c) = c := aeval_C _ c
+
 @[simp] theorem matrixEval_X (A : Matrix (Fin N) (Fin N) ℝ) (ij : Fin N × Fin N) :
     matrixEval A (X ij) = A ij.1 ij.2 := aeval_X _ ij
+
 @[simp] theorem matrixEval_sum {ι : Type*} (s : Finset ι) (A : Matrix (Fin N) (Fin N) ℝ)
     (f : ι → MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (∑ i ∈ s, f i) = ∑ i ∈ s, matrixEval A (f i) := map_sum _ f s
+
 @[simp] theorem matrixEval_prod {ι : Type*} (s : Finset ι) (A : Matrix (Fin N) (Fin N) ℝ)
     (f : ι → MvPolynomial (Fin N × Fin N) ℝ) :
     matrixEval A (∏ i ∈ s, f i) = ∏ i ∈ s, matrixEval A (f i) := map_prod _ f s
+
 @[simp] theorem matrixEval_det_mvPolynomialX (A : Matrix (Fin N) (Fin N) ℝ) :
     matrixEval A (Matrix.mvPolynomialX (Fin N) (Fin N) ℝ).det = A.det := by
   rw [matrixEval_eq_eval, Matrix.eval_det_mvPolynomialX]; rfl
@@ -243,12 +256,15 @@ theorem IsMatrixZariskiClosed.closure_subset_iff {S T : Set (Matrix (Fin N) (Fin
     matrixZariskiClosure (∅ : Set (Matrix (Fin N) (Fin N) ℝ)) = ∅ := by
   ext A; simp only [mem_matrixZariskiClosure_iff, Set.mem_empty_iff_false, false_imp_iff,
     implies_true, forall_const, iff_false, not_forall]; exact ⟨1, by simp⟩
+
 theorem isMatrixZariskiClosed_empty :
     IsMatrixZariskiClosed (∅ : Set (Matrix (Fin N) (Fin N) ℝ)) :=
   isMatrixZariskiClosed_iff.2 matrixZariskiClosure_empty
+
 @[simp] theorem matrixZariskiClosure_univ :
     matrixZariskiClosure (Set.univ : Set (Matrix (Fin N) (Fin N) ℝ)) = Set.univ :=
   Set.eq_univ_of_univ_subset (subset_matrixZariskiClosure Set.univ)
+
 theorem isMatrixZariskiClosed_univ :
     IsMatrixZariskiClosed (Set.univ : Set (Matrix (Fin N) (Fin N) ℝ)) :=
   isMatrixZariskiClosed_iff.2 matrixZariskiClosure_univ

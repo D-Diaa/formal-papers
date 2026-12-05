@@ -105,55 +105,78 @@ variable {ι : Type*} {R : ι → Type*} [∀ i, Ring (R i)] {M : ι → ι → 
 
 /-- Zero formal matrix in `FormalMatrix C`. -/
 instance instZero : Zero (FormalMatrix C) where zero := ⟨0, fun _ _ _ ↦ 0⟩
+
 /-- Inhabited instance for `FormalMatrix C` via `0`. -/
 instance instInhabited : Inhabited (FormalMatrix C) where default := 0
+
 /-- Identity formal matrix in `FormalMatrix C`, with `1` on the diagonal and `0` off-diagonal. -/
 instance instOne : One (FormalMatrix C) where one := ⟨1, fun _ _ _ ↦ 0⟩
+
 /-- Coordinatewise addition on `FormalMatrix C`. -/
 instance instAdd : Add (FormalMatrix C) where
   add x y := ⟨fun i ↦ x.diag i + y.diag i, fun i j hij ↦ x.offDiag i j hij + y.offDiag i j hij⟩
+
 /-- Coordinatewise negation on `FormalMatrix C`. -/
 instance instNeg : Neg (FormalMatrix C) where
   neg x := ⟨fun i ↦ -x.diag i, fun i j hij ↦ -x.offDiag i j hij⟩
+
 /-- Coordinatewise subtraction on `FormalMatrix C`. -/
 instance instSub : Sub (FormalMatrix C) where
   sub x y := ⟨fun i ↦ x.diag i - y.diag i, fun i j hij ↦ x.offDiag i j hij - y.offDiag i j hij⟩
+
 /-- Natural-number scalar cast `n ↦ diag(n, ..., n)` on `FormalMatrix C`. -/
 instance instNatCast : NatCast (FormalMatrix C) where
   natCast n := ⟨fun _ ↦ n, fun _ _ _ ↦ 0⟩
+
 /-- Integer scalar cast `z ↦ diag(z, ..., z)` on `FormalMatrix C`. -/
 instance instIntCast : IntCast (FormalMatrix C) where
   intCast z := ⟨fun _ ↦ z, fun _ _ _ ↦ 0⟩
+
 /-- Coordinatewise `k`-scalar action on `FormalMatrix C`. -/
 instance instSMul {k : Type*} [∀ i, SMul k (R i)] [∀ i j, SMul k (M i j)] :
     SMul k (FormalMatrix C) where
   smul s x := ⟨fun i ↦ s • x.diag i, fun i j hij ↦ s • x.offDiag i j hij⟩
 
 @[simp, grind =] theorem zero_diag (i : ι) : (0 : FormalMatrix C).diag i = 0 := rfl
+
 @[simp, grind =] theorem zero_offDiag (i j : ι) (hij : i ≠ j) :
     (0 : FormalMatrix C).offDiag i j hij = 0 := rfl
+
 @[simp, grind =] theorem one_diag (i : ι) : (1 : FormalMatrix C).diag i = 1 := rfl
+
 @[simp, grind =] theorem one_offDiag (i j : ι) (hij : i ≠ j) :
     (1 : FormalMatrix C).offDiag i j hij = 0 := rfl
+
 @[simp, grind =] theorem add_diag (x y : FormalMatrix C) (i : ι) :
     (x + y).diag i = x.diag i + y.diag i := rfl
+
 @[simp, grind =] theorem add_offDiag (x y : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (x + y).offDiag i j hij = x.offDiag i j hij + y.offDiag i j hij := rfl
+
 @[simp, grind =] theorem neg_diag (x : FormalMatrix C) (i : ι) : (-x).diag i = -x.diag i := rfl
+
 @[simp, grind =] theorem neg_offDiag (x : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (-x).offDiag i j hij = -x.offDiag i j hij := rfl
+
 @[simp, grind =] theorem sub_diag (x y : FormalMatrix C) (i : ι) :
     (x - y).diag i = x.diag i - y.diag i := rfl
+
 @[simp, grind =] theorem sub_offDiag (x y : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (x - y).offDiag i j hij = x.offDiag i j hij - y.offDiag i j hij := rfl
+
 @[simp, grind =] theorem natCast_diag (n : ℕ) (i : ι) : (n : FormalMatrix C).diag i = n := rfl
+
 @[simp, grind =] theorem natCast_offDiag (n : ℕ) (i j : ι) (hij : i ≠ j) :
     (n : FormalMatrix C).offDiag i j hij = 0 := rfl
+
 @[simp, grind =] theorem intCast_diag (z : ℤ) (i : ι) : (z : FormalMatrix C).diag i = z := rfl
+
 @[simp, grind =] theorem intCast_offDiag (z : ℤ) (i j : ι) (hij : i ≠ j) :
     (z : FormalMatrix C).offDiag i j hij = 0 := rfl
+
 @[simp, grind =] theorem smul_diag {k : Type*} [∀ i, SMul k (R i)] [∀ i j, SMul k (M i j)]
     (s : k) (x : FormalMatrix C) (i : ι) : (s • x).diag i = s • x.diag i := rfl
+
 @[simp, grind =] theorem smul_offDiag {k : Type*} [∀ i, SMul k (R i)] [∀ i j, SMul k (M i j)]
     (s : k) (x : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (s • x).offDiag i j hij = s • x.offDiag i j hij := rfl
@@ -180,10 +203,13 @@ instance instAddCommGroup : AddCommGroup (FormalMatrix C) where
 
 @[simp, grind =] theorem nsmul_diag (n : ℕ) (x : FormalMatrix C) (i : ι) :
     (n • x).diag i = n • x.diag i := rfl
+
 @[simp, grind =] theorem nsmul_offDiag (n : ℕ) (x : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (n • x).offDiag i j hij = n • x.offDiag i j hij := rfl
+
 @[simp, grind =] theorem zsmul_diag (z : ℤ) (x : FormalMatrix C) (i : ι) :
     (z • x).diag i = z • x.diag i := rfl
+
 @[simp, grind =] theorem zsmul_offDiag (z : ℤ) (x : FormalMatrix C) (i j : ι) (hij : i ≠ j) :
     (z • x).offDiag i j hij = z • x.offDiag i j hij := rfl
 
@@ -200,35 +226,46 @@ instance instModule {k : Type*} [Semiring k] [∀ i, Module k (R i)] [∀ i j, M
 @[simp, grind =] theorem sum_diag {α : Type*} (s : Finset α) (f : α → FormalMatrix C) (i : ι) :
     (∑ a ∈ s, f a).diag i = ∑ a ∈ s, (f a).diag i :=
   map_sum (AddMonoidHom.mk ⟨fun x : FormalMatrix C ↦ x.diag i, rfl⟩ fun _ _ ↦ rfl) f s
+
 @[simp, grind =] theorem sum_offDiag {α : Type*} (s : Finset α) (f : α → FormalMatrix C)
     (i j : ι) (hij : i ≠ j) :
     (∑ a ∈ s, f a).offDiag i j hij = ∑ a ∈ s, (f a).offDiag i j hij :=
   map_sum (AddMonoidHom.mk ⟨fun x : FormalMatrix C ↦ x.offDiag i j hij, rfl⟩ fun _ _ ↦ rfl) f s
+
 private lemma dite_mulDiag_left {i j : ι} (hij : i ≠ j) (P : Prop) [Decidable P] (a : P → M i j)
     (b : M j i) : C.mulDiag hij (if h : P then a h else 0) b =
       if h : P then C.mulDiag hij (a h) b else 0 := by by_cases h : P <;> simp [h]
+
 private lemma dite_mulDiag_right {i j : ι} (hij : i ≠ j) (a : M i j) (P : Prop) [Decidable P]
     (b : P → M j i) : C.mulDiag hij a (if h : P then b h else 0) =
       if h : P then C.mulDiag hij a (b h) else 0 := by by_cases h : P <;> simp [h]
+
 private lemma dite_mulOff_left {i j k : ι} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (P : Prop)
     [Decidable P] (a : P → M i j) (b : M j k) : C.mulOff hij hjk hik (if h : P then a h else 0) b =
       if h : P then C.mulOff hij hjk hik (a h) b else 0 := by by_cases h : P <;> simp [h]
+
 private lemma dite_mulOff_right {i j k : ι} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (a : M i j)
     (P : Prop) [Decidable P] (b : P → M j k) : C.mulOff hij hjk hik a (if h : P then b h else 0) =
       if h : P then C.mulOff hij hjk hik a (b h) else 0 := by by_cases h : P <;> simp [h]
+
 private lemma dite_smul_left {A B : Type*} [Zero A] [Zero B] [SMulWithZero A B] (P : Prop)
     [Decidable P] (r : P → A) (m : B) :
     (if h : P then r h else 0) • m = if h : P then r h • m else 0 := by by_cases h : P <;> simp [h]
+
 private lemma dite_smul_right {A B : Type*} [Zero B] [SMulZeroClass A B] (r : A) (P : Prop)
     [Decidable P] (m : P → B) :
     r • (if h : P then m h else 0) = if h : P then r • m h else 0 := by by_cases h : P <;> simp [h]
+
 private lemma op_dite_zero {A : Type*} [Zero A] (P : Prop) [Decidable P] (r : P → A) :
     op (if h : P then r h else 0) = if h : P then op (r h) else 0 := by by_cases h : P <;> simp [h]
+
 private lemma op_sum_eq {α A : Type*} [AddCommMonoid A] (s : Finset α) (f : α → A) :
     op (∑ a ∈ s, f a) = ∑ a ∈ s, op (f a) := map_sum opAddEquiv f s
+
 private lemma dite_add_zero {α : Type*} [AddZeroClass α] (P : Prop) [Decidable P] (a b : P → α) :
     (if h : P then a h + b h else 0) = (if h : P then a h else 0) + (if h : P then b h else 0) := by
   by_cases h : P <;> simp [h]
+
 private lemma dite_sum_zero {α β : Type*} [AddCommMonoid β] (P : Prop) [Decidable P]
     (s : Finset α) (f : P → α → β) :
     (if h : P then ∑ a ∈ s, f h a else 0) = ∑ a ∈ s, if h : P then f h a else 0 := by
@@ -454,6 +491,7 @@ instance instAlgebra {k : Type*} [CommSemiring k] [∀ i, Algebra k (R i)]
     [∀ i j, Module k (M i j)] [∀ i j, IsScalarTower k (R i) (M i j)]
     [∀ i j, IsScalarTower k (R j)ᵐᵒᵖ (M i j)] (r : k) (i : ι) :
     (algebraMap k (FormalMatrix C) r).diag i = algebraMap k (R i) r := rfl
+
 @[simp, grind =] theorem algebraMap_offDiag {k : Type*} [CommSemiring k] [∀ i, Algebra k (R i)]
     [∀ i j, Module k (M i j)] [∀ i j, IsScalarTower k (R i) (M i j)]
     [∀ i j, IsScalarTower k (R j)ᵐᵒᵖ (M i j)] (r : k) (i j : ι) (hij : i ≠ j) :
@@ -470,8 +508,10 @@ variable {ι : Type*} [DecidableEq ι] {R : ι → Type*} [∀ i, Ring (R i)]
 /-- The `i`-th diagonal matrix unit `e_i = diag(0, ..., 1_{R i}, ..., 0)` in `FormalMatrix C`. -/
 def diagIdem (C : FormalMatrixPairing R M) (i : ι) : FormalMatrix C :=
   ⟨fun j ↦ if j = i then 1 else 0, fun _ _ _ ↦ 0⟩
+
 @[simp, grind =] theorem diagIdem_diag (C : FormalMatrixPairing R M) (i j : ι) :
     (diagIdem C i).diag j = if j = i then 1 else 0 := rfl
+
 @[simp, grind =] theorem diagIdem_offDiag (C : FormalMatrixPairing R M) (i j k : ι)
     (hjk : j ≠ k) : (diagIdem C i).offDiag j k hjk = 0 := rfl
 
@@ -559,6 +599,7 @@ def diagCornerRingEquiv (C : FormalMatrixPairing R M) (i : ι) :
 
 @[simp, grind =] theorem diagCornerRingEquiv_apply (C : FormalMatrixPairing R M) (i : ι)
     (u : (isIdempotentElem_diagIdem C i).Corner) : diagCornerRingEquiv C i u = u.1.diag i := rfl
+
 @[simp, grind =] theorem diagCornerRingEquiv_symm_apply (C : FormalMatrixPairing R M) (i : ι)
     (r : R i) : ((diagCornerRingEquiv C i).symm r).1 =
       ⟨fun j ↦ if hij : i = j then hij ▸ r else 0, fun _ _ _ ↦ 0⟩ := rfl
@@ -618,6 +659,7 @@ def reindex (e : ι' ≃ ι) (C : FormalMatrixPairing R M) :
 @[simp, grind =] theorem reindex_mulDiag (e : ι' ≃ ι) (C : FormalMatrixPairing R M)
     {i j : ι'} (hij : i ≠ j) (x : M (e i) (e j)) (y : M (e j) (e i)) :
     (C.reindex e).mulDiag hij x y = C.mulDiag (e.injective.ne hij) x y := rfl
+
 @[simp, grind =] theorem reindex_mulOff (e : ι' ≃ ι) (C : FormalMatrixPairing R M)
     {i j k : ι'} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (x : M (e i) (e j)) (y : M (e j) (e k)) : (C.reindex e).mulOff hij hjk hik x y =
@@ -638,18 +680,24 @@ private lemma offDiag_reindex_heq {ι ι' : Type*} {R : ι → Type*} [∀ i, Ri
     {e : ι' ≃ ι} {C : FormalMatrixPairing R M} (x : FormalMatrix (C.reindex e))
     {a₁ a₂ b₁ b₂ : ι'} (ha : a₁ = a₂) (hb : b₁ = b₂) (h₁ : a₁ ≠ b₁) (h₂ : a₂ ≠ b₂) :
     x.offDiag a₁ b₁ h₁ ≍ x.offDiag a₂ b₂ h₂ := by subst ha; subst hb; rfl
+
 private lemma offDiag_cast_eq {ι : Type*} (M : ι → ι → Type*) (f : ∀ i j, i ≠ j → M i j)
     {a₁ a₂ b₁ b₂ : ι} (ha : a₁ = a₂) (hb : b₁ = b₂) (h₁ : a₁ ≠ b₁) (h₂ : a₂ ≠ b₂) :
     (ha ▸ hb ▸ f a₁ b₁ h₁) = f a₂ b₂ h₂ := by subst ha; subst hb; rfl
+
 private lemma eqRec_add {α : Type*} {P : α → Type*} [∀ a, Add (P a)] {a b : α}
     (h : a = b) (x y : P a) : (h ▸ (x + y)) = (h ▸ x) + (h ▸ y) := by subst h; rfl
+
 private lemma eqRec₂_add {α : Type*} {P : α → α → Type*} [∀ a b, Add (P a b)]
     {a₁ a₂ b₁ b₂ : α} (ha : a₁ = a₂) (hb : b₁ = b₂) (x y : P a₁ b₁) :
     (ha ▸ hb ▸ (x + y)) = (ha ▸ hb ▸ x) + (ha ▸ hb ▸ y) := by subst ha; subst hb; rfl
+
 private lemma eqRec₂_heq {α : Type*} {P : α → α → Type*} {a₁ a₂ b₁ b₂ : α}
     (ha : a₁ = a₂) (hb : b₁ = b₂) (x : P a₁ b₁) : (ha ▸ hb ▸ x) ≍ x := by subst ha; subst hb; rfl
+
 private lemma reindexToFun_diag_eq {α : Type*} {P : α → Type*} (f : ∀ a, P a)
     {a₁ a₂ : α} (h : a₁ = a₂) : (h ▸ f a₁) = f a₂ := by subst h; rfl
+
 private lemma reindexToFun_offDiag_eq {ι ι' : Type*} {R : ι → Type*} [∀ i, Ring (R i)]
     {M : ι → ι → Type*} [∀ i j, AddCommGroup (M i j)] [∀ i j, Module (R i) (M i j)]
     [∀ i j, Module (R j)ᵐᵒᵖ (M i j)] [∀ i j, SMulCommClass (R i) (R j)ᵐᵒᵖ (M i j)]
@@ -724,14 +772,17 @@ def reindexRingEquiv (e : ι' ≃ ι) (C : FormalMatrixPairing R M) :
     (reindexRingEquiv e C x).diag (e i') = x.diag i' := by
   dsimp only [reindexRingEquiv, RingEquiv.coe_mk, Equiv.coe_fn_mk]
   exact eq_of_heq ((eqRec_heq _ _).trans (congr_arg_heq x.diag (e.symm_apply_apply i')))
+
 @[simp, grind =] theorem reindexRingEquiv_apply_offDiag (e : ι' ≃ ι) (C : FormalMatrixPairing R M)
     (x : FormalMatrix (C.reindex e)) (i' j' : ι') (hij : e i' ≠ e j') :
     (reindexRingEquiv e C x).offDiag (e i') (e j') hij =
       x.offDiag i' j' (fun h ↦ hij (h ▸ rfl)) := by
   exact reindexToFun_offDiag_eq e x i' j' (fun h ↦ hij (h ▸ rfl))
+
 @[simp, grind =] theorem reindexRingEquiv_symm_apply_diag (e : ι' ≃ ι)
     (C : FormalMatrixPairing R M) (y : FormalMatrix C) (i' : ι') :
     ((reindexRingEquiv e C).symm y).diag i' = y.diag (e i') := rfl
+
 @[simp, grind =] theorem reindexRingEquiv_symm_apply_offDiag (e : ι' ≃ ι)
     (C : FormalMatrixPairing R M) (y : FormalMatrix C) (i' j' : ι') (hij' : i' ≠ j') :
     ((reindexRingEquiv e C).symm y).offDiag i' j' hij' =
@@ -760,6 +811,7 @@ def ofMatrix (ι A : Type*) [Ring A] :
 
 @[simp, grind =] theorem ofMatrix_mulDiag {ι A : Type*} [Ring A] {i j : ι} (hij : i ≠ j)
     (x y : A) : (ofMatrix ι A).mulDiag hij x y = x * y := rfl
+
 @[simp, grind =] theorem ofMatrix_mulOff {ι A : Type*} [Ring A] {i j k : ι} (hij : i ≠ j)
     (hjk : j ≠ k) (hik : i ≠ k) (x y : A) : (ofMatrix ι A).mulOff hij hjk hik x y = x * y := rfl
 end FormalMatrixPairing
@@ -822,8 +874,10 @@ def matrixRingEquiv : FormalMatrix (FormalMatrixPairing.ofMatrix ι A) ≃+* Mat
 @[simp, grind =] theorem matrixRingEquiv_apply
     (x : FormalMatrix (FormalMatrixPairing.ofMatrix ι A)) (i j : ι) :
     matrixRingEquiv x i j = if hij : i = j then x.diag i else x.offDiag i j hij := rfl
+
 @[simp, grind =] theorem matrixRingEquiv_symm_apply_diag (M : Matrix ι ι A) (i : ι) :
     (matrixRingEquiv.symm M).diag i = M i i := rfl
+
 @[simp, grind =] theorem matrixRingEquiv_symm_apply_offDiag (M : Matrix ι ι A) (i j : ι)
     (hij : i ≠ j) : (matrixRingEquiv.symm M).offDiag i j hij = M i j := rfl
 end MatrixEquiv
@@ -839,6 +893,7 @@ variable {m n k α : Type*}
 scoped instance (priority := 100) instSMulMatrixLeft
     [Fintype m] [Mul α] [AddCommMonoid α] :
     SMul (Matrix m m α) (Matrix m n α) where smul X Y := X * Y
+
 /-- Left `Matrix m m α`-module structure on `Matrix m n α` via matrix multiplication. -/
 scoped instance (priority := 100) instModuleMatrixLeft
     [Fintype m] [DecidableEq m] [Semiring α] :
@@ -846,11 +901,13 @@ scoped instance (priority := 100) instModuleMatrixLeft
   one_smul := Matrix.one_mul; mul_smul _ _ _ := Matrix.mul_assoc _ _ _
   smul_zero := Matrix.mul_zero; smul_add := Matrix.mul_add
   add_smul _ _ _ := Matrix.add_mul _ _ _; zero_smul := Matrix.zero_mul
+
 /-- Right multiplication action of `(Matrix n n α)ᵐᵒᵖ` on `Matrix m n α` (low priority so
 `m = n` uses `Semiring.toOppositeModule`). -/
 scoped instance (priority := 100) instSMulMatrixRight
     [Fintype n] [Mul α] [AddCommMonoid α] :
     SMul (Matrix n n α)ᵐᵒᵖ (Matrix m n α) where smul X Y := Y * X.unop
+
 /-- Right `Matrix n n α`-module (`(Matrix n n α)ᵐᵒᵖ`-module) structure on `Matrix m n α`. -/
 scoped instance (priority := 100) instModuleMatrixRight
     [Fintype n] [DecidableEq n] [Semiring α] :
@@ -858,17 +915,20 @@ scoped instance (priority := 100) instModuleMatrixRight
   one_smul := Matrix.mul_one; mul_smul _ _ _ := (Matrix.mul_assoc _ _ _).symm
   smul_zero _ := Matrix.zero_mul _; smul_add _ _ _ := Matrix.add_mul _ _ _
   add_smul _ _ _ := Matrix.mul_add _ _ _; zero_smul _ := Matrix.mul_zero _
+
 /-- Associativity of matrix multiplication makes left `Matrix m m α` and right `Matrix n n α`
 actions commute on `Matrix m n α`. -/
 scoped instance (priority := 100) instSMulCommClassMatrixLeftRight
     [Fintype m] [Fintype n] [Semiring α] :
     SMulCommClass (Matrix m m α) (Matrix n n α)ᵐᵒᵖ (Matrix m n α) where
   smul_comm _ _ _ := (Matrix.mul_assoc _ _ _).symm
+
 /-- Scalar tower compatibility for left `Matrix m m α`-multiplication on `Matrix m n α`. -/
 scoped instance (priority := 100) instIsScalarTowerMatrixLeft
     [Fintype m] [Monoid k] [Semiring α]
     [DistribMulAction k α] [IsScalarTower k α α] :
     IsScalarTower k (Matrix m m α) (Matrix m n α) where smul_assoc := Matrix.smul_mul
+
 /-- Scalar tower compatibility for right `Matrix n n α`-multiplication on `Matrix m n α`. -/
 scoped instance (priority := 100) instIsScalarTowerMatrixRight
     [Fintype n] [Monoid k] [Semiring α]
@@ -911,6 +971,7 @@ def ofBlockMatrix {ι : Type*} (d : ι → ℕ) (A : Type*) [Ring A] :
 @[simp, grind =] theorem ofBlockMatrix_mulDiag {ι : Type*} (d : ι → ℕ) (A : Type*) [Ring A]
     {i j : ι} (hij : i ≠ j) (x : Matrix (Fin (d i)) (Fin (d j)) A)
     (y : Matrix (Fin (d j)) (Fin (d i)) A) : (ofBlockMatrix d A).mulDiag hij x y = x * y := rfl
+
 @[simp, grind =] theorem ofBlockMatrix_mulOff {ι : Type*} (d : ι → ℕ) (A : Type*) [Ring A]
     {i j k : ι} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     (x : Matrix (Fin (d i)) (Fin (d j)) A) (y : Matrix (Fin (d j)) (Fin (d k)) A) :

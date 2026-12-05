@@ -94,13 +94,21 @@ lemma ext {p q : AbsoluteSum a W Z} (h₁ : p.fst = q.fst) (h₂ : p.snd = q.snd
   rfl
 
 @[simp] lemma toSum_ofSum (p : AbsoluteSum a W Z) : toSum a p.ofSum = p := rfl
+
 @[simp] lemma ofSum_toSum (p : W × Z) : (toSum a p).ofSum = p := rfl
+
 @[simp] lemma mk_fst_snd (p : AbsoluteSum a W Z) : mk a p.fst p.snd = p := rfl
+
 @[simp] lemma toSum_fst (p : W × Z) : (toSum a p).fst = p.1 := rfl
+
 @[simp] lemma toSum_snd (p : W × Z) : (toSum a p).snd = p.2 := rfl
+
 @[simp] lemma mk_fst (w : W) (z : Z) : (mk a w z).fst = w := rfl
+
 @[simp] lemma mk_snd (w : W) (z : Z) : (mk a w z).snd = z := rfl
+
 @[simp] lemma toSum_pair (w : W) (z : Z) : toSum a (w, z) = mk a w z := rfl
+
 @[simp] lemma ofSum_mk (w : W) (z : Z) : (mk a w z).ofSum = (w, z) := rfl
 
 /-- Canonical equivalence between `AbsoluteSum a W Z` and `W × Z`. -/
@@ -170,17 +178,28 @@ instance instAddCommGroup : AddCommGroup (AbsoluteSum a W Z) :=
   (equivProd a W Z).addCommGroup
 
 @[simp] lemma zero_fst : (0 : AbsoluteSum a W Z).fst = 0 := rfl
+
 @[simp] lemma zero_snd : (0 : AbsoluteSum a W Z).snd = 0 := rfl
+
 @[simp] lemma add_fst (p q : AbsoluteSum a W Z) : (p + q).fst = p.fst + q.fst := rfl
+
 @[simp] lemma add_snd (p q : AbsoluteSum a W Z) : (p + q).snd = p.snd + q.snd := rfl
+
 @[simp] lemma neg_fst (p : AbsoluteSum a W Z) : (-p).fst = -p.fst := rfl
+
 @[simp] lemma neg_snd (p : AbsoluteSum a W Z) : (-p).snd = -p.snd := rfl
+
 @[simp] lemma sub_fst (p q : AbsoluteSum a W Z) : (p - q).fst = p.fst - q.fst := rfl
+
 @[simp] lemma sub_snd (p q : AbsoluteSum a W Z) : (p - q).snd = p.snd - q.snd := rfl
+
 @[simp] lemma mk_zero_zero : mk a (0 : W) (0 : Z) = 0 := rfl
+
 @[simp] lemma mk_add_mk (w₁ w₂ : W) (z₁ z₂ : Z) :
     mk a w₁ z₁ + mk a w₂ z₂ = mk a (w₁ + w₂) (z₁ + z₂) := rfl
+
 @[simp] lemma mk_neg (w : W) (z : Z) : -mk a w z = mk a (-w) (-z) := rfl
+
 @[simp] lemma mk_sub_mk (w₁ w₂ : W) (z₁ z₂ : Z) :
     mk a w₁ z₁ - mk a w₂ z₂ = mk a (w₁ - w₂) (z₁ - z₂) := rfl
 
@@ -233,6 +252,7 @@ noncomputable instance instNorm : Norm (AbsoluteSum a W Z) where
 lemma norm_def (p : AbsoluteSum a W Z) : ‖p‖ = a (‖p.fst‖, ‖p.snd‖) := rfl
 
 @[simp] lemma norm_mk (w : W) (z : Z) : ‖mk a w z‖ = a (‖w‖, ‖z‖) := rfl
+
 @[simp] lemma norm_toSum (p : W × Z) : ‖toSum a p‖ = a (‖p.1‖, ‖p.2‖) := rfl
 
 /-- Norm of an element supported in the first summand: $\|(w, 0)\|_a = \|w\|$. -/
@@ -422,13 +442,19 @@ variable (a : AbsoluteNorm) (𝕜 W Z : Type*) [NontriviallyNormedField 𝕜]
 variable {a 𝕜 W Z}
 
 @[simp] lemma inlₗᵢ_apply (w : W) : inlₗᵢ a 𝕜 W Z w = mk a w 0 := rfl
+
 @[simp] lemma inlL_apply (w : W) : inlL a 𝕜 W Z w = mk a w 0 := rfl
+
 @[simp] lemma inrₗᵢ_apply (z : Z) : inrₗᵢ a 𝕜 W Z z = mk a 0 z := rfl
+
 @[simp] lemma inrL_apply (z : Z) : inrL a 𝕜 W Z z = mk a 0 z := rfl
+
 @[simp] lemma fstL_apply (p : AbsoluteSum a W Z) : fstL a 𝕜 W Z p = p.fst := rfl
+
 @[simp] lemma sndL_apply (p : AbsoluteSum a W Z) : sndL a 𝕜 W Z p = p.snd := rfl
 
 lemma norm_inlL_apply (w : W) : ‖inlL a 𝕜 W Z w‖ = ‖w‖ := norm_mk_zero w
+
 lemma norm_inrL_apply (z : Z) : ‖inrL a 𝕜 W Z z‖ = ‖z‖ := norm_zero_mk z
 
 @[simp] lemma fstL_comp_inlL :

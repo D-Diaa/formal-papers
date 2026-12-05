@@ -173,14 +173,19 @@ def castArity (h : m = n) (f : (Fin m → W) → (Fin m → W)) : (Fin n → W) 
 
 lemma castArity_def (h : m = n) (f : (Fin m → W) → (Fin m → W)) :
     castArity h f = fun x ↦ f (x ∘ Fin.cast h) ∘ Fin.cast h.symm := rfl
+
 @[simp, grind =] lemma castArity_rfl (f : (Fin n → W) → (Fin n → W)) : castArity rfl f = f := rfl
+
 @[simp, grind =] lemma castArity_apply (h : m = n) (f : (Fin m → W) → (Fin m → W))
     (x : Fin n → W) (i : Fin n) :
     castArity h f x i = f (x ∘ Fin.cast h) (Fin.cast h.symm i) := rfl
+
 lemma castArity_heq (h : m = n) (f : (Fin m → W) → (Fin m → W)) : HEq (castArity h f) f := by
   subst h; rfl
+
 @[simp, grind =] lemma castArity_id (h : m = n) :
     castArity h (_root_.id : (Fin m → W) → (Fin m → W)) = _root_.id := by subst h; rfl
+
 lemma eq_castArity_of_heq {f : (Fin m → W) → (Fin m → W)} {g : (Fin n → W) → (Fin n → W)}
     (h : m = n) (hfg : HEq f g) : f = castArity h.symm g := by subst h; exact eq_of_heq hfg
 
@@ -189,30 +194,37 @@ lemma eq_castArity_of_heq {f : (Fin m → W) → (Fin m → W)} {g : (Fin n → 
 def prodMap (f : (Fin m → W) → (Fin m → W)) (g : (Fin n → W) → (Fin n → W)) :
     (Fin (m + n) → W) → (Fin (m + n) → W) :=
   fun x ↦ Fin.append (f (fun i ↦ x (Fin.castAdd n i))) (g (fun j ↦ x (Fin.natAdd m j)))
+
 lemma prodMap_def (f : (Fin m → W) → (Fin m → W)) (g : (Fin n → W) → (Fin n → W)) :
     prodMap f g =
       fun x ↦ Fin.append (f (fun i ↦ x (Fin.castAdd n i))) (g (fun j ↦ x (Fin.natAdd m j))) := rfl
+
 @[simp, grind =] lemma prodMap_apply_castAdd (f : (Fin m → W) → (Fin m → W))
     (g : (Fin n → W) → (Fin n → W)) (x : Fin (m + n) → W) (i : Fin m) :
     prodMap f g x (Fin.castAdd n i) = f (fun k ↦ x (Fin.castAdd n k)) i := Fin.append_left _ _ i
+
 @[simp, grind =] lemma prodMap_apply_natAdd (f : (Fin m → W) → (Fin m → W))
     (g : (Fin n → W) → (Fin n → W)) (x : Fin (m + n) → W) (j : Fin n) :
     prodMap f g x (Fin.natAdd m j) = g (fun k ↦ x (Fin.natAdd m k)) j := Fin.append_right _ _ j
+
 @[simp, grind =] lemma prodMap_append (f : (Fin m → W) → (Fin m → W))
     (g : (Fin n → W) → (Fin n → W)) (u : Fin m → W) (v : Fin n → W) :
     prodMap f g (Fin.append u v) = Fin.append (f u) (g v) := by
   have hu : (fun i ↦ Fin.append u v (Fin.castAdd n i)) = u := funext (Fin.append_left u v)
   have hv : (fun j ↦ Fin.append u v (Fin.natAdd m j)) = v := funext (Fin.append_right u v)
   dsimp only [prodMap]; rw [hu, hv]
+
 @[simp, grind =] lemma prodMap_id (m n : ℕ) :
     prodMap (_root_.id : (Fin m → W) → (Fin m → W)) (_root_.id : (Fin n → W) → (Fin n → W)) =
       _root_.id :=
   funext fun _ ↦ funext (Fin.addCases (Fin.append_left _ _) (Fin.append_right _ _))
+
 lemma prodMap_comp (f₁ f₂ : (Fin m → W) → (Fin m → W)) (g₁ g₂ : (Fin n → W) → (Fin n → W)) :
     prodMap (f₁ ∘ f₂) (g₁ ∘ g₂) = prodMap f₁ g₁ ∘ prodMap f₂ g₂ :=
   funext fun _ ↦ funext (Fin.addCases
     (fun i ↦ by simp only [Function.comp_apply, prodMap_apply_castAdd])
     (fun j ↦ by simp only [Function.comp_apply, prodMap_apply_natAdd]))
+
 private lemma prodMap_zero_left_heq (f : (Fin 0 → W) → (Fin 0 → W))
     (g : (Fin n → W) → (Fin n → W)) : HEq (prodMap f g) g := by
   refine fun_heq_of_arity_eq (Nat.zero_add n) fun x ↦
@@ -220,6 +232,7 @@ private lemma prodMap_zero_left_heq (f : (Fin 0 → W) → (Fin 0 → W))
   rw [prodMap_apply_natAdd, (funext fun k ↦ congrArg x (Fin.ext (Nat.zero_add k.1)) :
     (fun k ↦ x (Fin.natAdd 0 k)) = x ∘ Fin.cast (Nat.zero_add n).symm),
     ← (Fin.ext (Nat.zero_add j.1).symm : j = Fin.cast (Nat.zero_add n) (Fin.natAdd 0 j))]
+
 private lemma prodMap_zero_right_heq (f : (Fin m → W) → (Fin m → W))
     (g : (Fin 0 → W) → (Fin 0 → W)) : HEq (prodMap f g) f := by
   refine fun_heq_of_arity_eq (Nat.add_zero m) fun x ↦
@@ -227,6 +240,7 @@ private lemma prodMap_zero_right_heq (f : (Fin m → W) → (Fin m → W))
   rw [prodMap_apply_castAdd, (funext fun _ ↦ congrArg x (Fin.ext rfl) :
     (fun k ↦ x (Fin.castAdd 0 k)) = x ∘ Fin.cast (Nat.add_zero m).symm),
     ← (Fin.ext rfl : i₀ = Fin.cast (Nat.add_zero m) (Fin.castAdd 0 i₀))]
+
 private lemma prodMap_assoc_heq {p q r : ℕ} (f : (Fin p → W) → (Fin p → W))
     (g : (Fin q → W) → (Fin q → W)) (k : (Fin r → W) → (Fin r → W)) :
     HEq (prodMap (prodMap f g) k) (prodMap f (prodMap g k)) := by
@@ -250,62 +264,83 @@ variable {W : Type u} [PartialOrder W] {m n : ℕ}
 lemma mk_arity (n : ℕ) (s t : (Fin n → W) → (Fin n → W)) (hs : StrictMono s)
     (ht : StrictMono t) (hle : t = s ∨ ∀ x, t x < s x) :
     (OrderTraceCell.mk n s t hs ht hle).arity = n := rfl
+
 lemma mk_srcMap (n : ℕ) (s t : (Fin n → W) → (Fin n → W)) (hs : StrictMono s)
     (ht : StrictMono t) (hle : t = s ∨ ∀ x, t x < s x) :
     (OrderTraceCell.mk n s t hs ht hle).srcMap = s := rfl
+
 lemma mk_tgtMap (n : ℕ) (s t : (Fin n → W) → (Fin n → W)) (hs : StrictMono s)
     (ht : StrictMono t) (hle : t = s ∨ ∀ x, t x < s x) :
     (OrderTraceCell.mk n s t hs ht hle).tgtMap = t := rfl
+
 /-- Two `OrderTraceCell`s are equal if they have equal `arity` and `HEq` `srcMap` and `tgtMap`. -/
 @[ext] lemma ext {a b : OrderTraceCell W} (har : a.arity = b.arity)
     (hsrc : HEq a.srcMap b.srcMap) (htgt : HEq a.tgtMap b.tgtMap) : a = b := by
   rcases a with ⟨na, _, _, _, _, _⟩; rcases b with ⟨nb, _, _, _, _, _⟩
   dsimp only at har hsrc htgt; subst har; cases hsrc; cases htgt; rfl
+
 lemma ext_eval {a b : OrderTraceCell W} (har : a.arity = b.arity)
     (hsrc : ∀ (x : Fin a.arity → W) (i : Fin a.arity),
       a.srcMap x i = b.srcMap (x ∘ Fin.cast har.symm) (Fin.cast har i))
     (htgt : ∀ (x : Fin a.arity → W) (i : Fin a.arity),
       a.tgtMap x i = b.tgtMap (x ∘ Fin.cast har.symm) (Fin.cast har i)) : a = b :=
   ext har (fun_heq_of_arity_eq har hsrc) (fun_heq_of_arity_eq har htgt)
+
 /-- Strictly pointwise strict order `f <₂ g` (`∀ x, f x < g x`) on self-maps of `Fin n → W`. -/
 @[expose]
 def StrictPtwLT (f g : (Fin n → W) → (Fin n → W)) : Prop := ∀ x : Fin n → W, f x < g x
+
 lemma strictPtwLT_def (f g : (Fin n → W) → (Fin n → W)) :
     StrictPtwLT f g = ∀ x : Fin n → W, f x < g x := rfl
+
 lemma strictPtwLT_iff (f g : (Fin n → W) → (Fin n → W)) :
     StrictPtwLT f g ↔ ∀ x : Fin n → W, f x < g x := Iff.rfl
+
 /-- Strictly pointwise reflexive-strict order `f ≤₂ g` (`f = g ∨ ∀ x, f x < g x`). -/
 @[expose]
 def StrictPtwLE (f g : (Fin n → W) → (Fin n → W)) : Prop := f = g ∨ StrictPtwLT f g
+
 lemma strictPtwLE_def (f g : (Fin n → W) → (Fin n → W)) :
     StrictPtwLE f g = (f = g ∨ StrictPtwLT f g) := rfl
+
 lemma strictPtwLE_iff (f g : (Fin n → W) → (Fin n → W)) :
     StrictPtwLE f g ↔ f = g ∨ ∀ x : Fin n → W, f x < g x := Iff.rfl
+
 lemma StrictPtwLT.trans {f g h : (Fin n → W) → (Fin n → W)}
     (hfg : StrictPtwLT f g) (hgh : StrictPtwLT g h) : StrictPtwLT f h :=
   fun x ↦ (hfg x).trans (hgh x)
+
 lemma StrictPtwLT.strictPtwLE {f g : (Fin n → W) → (Fin n → W)} (hfg : StrictPtwLT f g) :
     StrictPtwLE f g := Or.inr hfg
+
 lemma StrictPtwLE.refl (f : (Fin n → W) → (Fin n → W)) : StrictPtwLE f f := Or.inl rfl
+
 lemma StrictPtwLE.le_apply {f g : (Fin n → W) → (Fin n → W)} (hfg : StrictPtwLE f g)
     (x : Fin n → W) : f x ≤ g x := by rcases hfg with rfl | hlt; exacts [le_rfl, (hlt x).le]
+
 lemma StrictPtwLT.trans_le {f g h : (Fin n → W) → (Fin n → W)}
     (hfg : StrictPtwLT f g) (hgh : StrictPtwLE g h) : StrictPtwLT f h := by
   rcases hgh with rfl | hgh; exacts [hfg, hfg.trans hgh]
+
 lemma StrictPtwLE.trans_lt {f g h : (Fin n → W) → (Fin n → W)}
     (hfg : StrictPtwLE f g) (hgh : StrictPtwLT g h) : StrictPtwLT f h := by
   rcases hfg with rfl | hfg; exacts [hgh, hfg.trans hgh]
+
 lemma StrictPtwLE.trans {f g h : (Fin n → W) → (Fin n → W)}
     (hfg : StrictPtwLE f g) (hgh : StrictPtwLE g h) : StrictPtwLE f h := by
   rcases hfg with rfl | hfg; exacts [hgh, (hfg.trans_le hgh).strictPtwLE]
+
 lemma castArity_strictMono (h : m = n) {f : (Fin m → W) → (Fin m → W)} (hf : StrictMono f) :
     StrictMono (castArity h f) := by subst h; exact hf
+
 lemma StrictPtwLT.castArity (h : m = n) {f g : (Fin m → W) → (Fin m → W)} (hfg : StrictPtwLT f g) :
     StrictPtwLT (OrderTraceCell.castArity h f) (OrderTraceCell.castArity h g) := by
   subst h; exact hfg
+
 lemma StrictPtwLE.castArity (h : m = n) {f g : (Fin m → W) → (Fin m → W)} (hfg : StrictPtwLE f g) :
     StrictPtwLE (OrderTraceCell.castArity h f) (OrderTraceCell.castArity h g) := by
   subst h; exact hfg
+
 /-- Cartesian product `OrderTraceCell.prodMap f g` preserves strict monotonicity with respect to
 the product partial order. -/
 theorem prodMap_strictMono {f : (Fin m → W) → (Fin m → W)} {g : (Fin n → W) → (Fin n → W)}
@@ -323,6 +358,7 @@ theorem prodMap_strictMono {f : (Fin m → W) → (Fin m → W)} {g : (Fin n →
     exact ⟨Fin.castAdd n i₁, by simpa only [prodMap_apply_castAdd] using hi₁⟩
   · obtain ⟨_, j₁, hj₁⟩ := Pi.lt_def.mp (hg (Pi.lt_def.mpr ⟨hle₂, j₀, hj₀⟩))
     exact ⟨Fin.natAdd m j₁, by simpa only [prodMap_apply_natAdd] using hj₁⟩
+
 lemma StrictPtwLT.prodMap_left {f₁ f₂ : (Fin m → W) → (Fin m → W)}
     {g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf : StrictPtwLT f₁ f₂) (hg : StrictPtwLE g₁ g₂) :
     StrictPtwLT (prodMap f₁ g₁) (prodMap f₂ g₂) := fun x ↦ by
@@ -331,6 +367,7 @@ lemma StrictPtwLT.prodMap_left {f₁ f₂ : (Fin m → W) → (Fin m → W)}
   exact Pi.lt_def.mpr ⟨Fin.addCases (fun i ↦ by simpa only [prodMap_apply_castAdd] using hf_le i)
     (fun j ↦ by simpa only [prodMap_apply_natAdd] using hg_le j),
     Fin.castAdd n i₀, by simpa only [prodMap_apply_castAdd] using hi₀⟩
+
 lemma StrictPtwLT.prodMap_right {f₁ f₂ : (Fin m → W) → (Fin m → W)}
     {g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf : StrictPtwLE f₁ f₂) (hg : StrictPtwLT g₁ g₂) :
     StrictPtwLT (prodMap f₁ g₁) (prodMap f₂ g₂) := fun x ↦ by
@@ -339,6 +376,7 @@ lemma StrictPtwLT.prodMap_right {f₁ f₂ : (Fin m → W) → (Fin m → W)}
   exact Pi.lt_def.mpr ⟨Fin.addCases (fun i ↦ by simpa only [prodMap_apply_castAdd] using hf_le i)
     (fun j ↦ by simpa only [prodMap_apply_natAdd] using hg_le j),
     Fin.natAdd m j₀, by simpa only [prodMap_apply_natAdd] using hj₀⟩
+
 lemma StrictPtwLE.prodMap {f₁ f₂ : (Fin m → W) → (Fin m → W)}
     {g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf : StrictPtwLE f₁ f₂) (hg : StrictPtwLE g₁ g₂) :
     StrictPtwLE (OrderTraceCell.prodMap f₁ g₁) (OrderTraceCell.prodMap f₂ g₂) := by
@@ -346,19 +384,23 @@ lemma StrictPtwLE.prodMap {f₁ f₂ : (Fin m → W) → (Fin m → W)}
   · rcases hg with rfl | hg_lt
     exacts [Or.inl rfl, Or.inr (StrictPtwLT.prodMap_right (StrictPtwLE.refl f₁) hg_lt)]
   · exact Or.inr (hf_lt.prodMap_left hg)
+
 lemma StrictPtwLT.comp_right {f₁ f₂ g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf_mono : StrictMono f₂)
     (hf : StrictPtwLE f₁ f₂) (hg : StrictPtwLT g₁ g₂) : StrictPtwLT (f₁ ∘ g₁) (f₂ ∘ g₂) :=
   fun x ↦ by
     rcases hf with rfl | hf_lt; exacts [hf_mono (hg x), (hf_lt (g₁ x)).trans (hf_mono (hg x))]
+
 lemma StrictPtwLT.comp_left {f₁ f₂ g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf_mono : StrictMono f₂)
     (hf : StrictPtwLT f₁ f₂) (hg : StrictPtwLE g₁ g₂) : StrictPtwLT (f₁ ∘ g₁) (f₂ ∘ g₂) :=
   fun x ↦ by rcases hg with rfl | hg_lt; exacts [hf (g₁ x), (hf (g₁ x)).trans (hf_mono (hg_lt x))]
+
 lemma StrictPtwLE.comp {f₁ f₂ g₁ g₂ : (Fin n → W) → (Fin n → W)} (hf_mono : StrictMono f₂)
     (hf : StrictPtwLE f₁ f₂) (hg : StrictPtwLE g₁ g₂) : StrictPtwLE (f₁ ∘ g₁) (f₂ ∘ g₂) := by
   rcases hf with rfl | hf_lt
   · rcases hg with rfl | hg_lt
     exacts [Or.inl rfl, Or.inr (StrictPtwLT.comp_right hf_mono (StrictPtwLE.refl f₁) hg_lt)]
   · exact Or.inr (hf_lt.comp_left hf_mono hg)
+
 lemma strictPtwLE_tgtMap_srcMap (a : OrderTraceCell W) : StrictPtwLE a.tgtMap a.srcMap := a.le_ptw
 end PartialOrder
 
@@ -367,26 +409,32 @@ variable {W : Type u} [PartialOrder W] [Nonempty W] {n : ℕ}
 /-- When `W` is nonempty, `<₂` (`StrictPtwLT`) is irreflexive at every arity `n : ℕ`. -/
 theorem StrictPtwLT.irrefl (f : (Fin n → W) → (Fin n → W)) : ¬ StrictPtwLT f f := by
   obtain ⟨w₀⟩ := ‹Nonempty W›; exact fun h ↦ lt_irrefl (f fun _ ↦ w₀) (h fun _ ↦ w₀)
+
 lemma StrictPtwLT.ne {f g : (Fin n → W) → (Fin n → W)} (h : StrictPtwLT f g) : f ≠ g := by
   rintro rfl; exact StrictPtwLT.irrefl f h
+
 /-- When `W` is nonempty, `<₂` (`StrictPtwLT`) is asymmetric at every arity `n : ℕ`. -/
 theorem StrictPtwLT.asymm {f g : (Fin n → W) → (Fin n → W)} (hfg : StrictPtwLT f g) :
     ¬ StrictPtwLT g f := fun hgf ↦ StrictPtwLT.irrefl f (hfg.trans hgf)
+
 /-- `IsStrictOrder` instance for `StrictPtwLT` over a nonempty partial order `W`. -/
 @[expose]
 instance instIsStrictOrderStrictPtwLT (n : ℕ) :
     IsStrictOrder ((Fin n → W) → (Fin n → W)) StrictPtwLT where
   irrefl := StrictPtwLT.irrefl; trans _ _ _ := StrictPtwLT.trans
+
 /-- Antisymmetry of `≤₂` (`StrictPtwLE`) over a nonempty partial order `W`. -/
 theorem StrictPtwLE.antisymm {f g : (Fin n → W) → (Fin n → W)}
     (hfg : StrictPtwLE f g) (hgf : StrictPtwLE g f) : f = g := by
   rcases hfg with rfl | hfg; · rfl
   rcases hgf with rfl | hgf; exacts [rfl, False.elim (hfg.asymm hgf)]
+
 /-- `IsPartialOrder` instance for `StrictPtwLE` over a nonempty partial order `W`. -/
 @[expose]
 instance instIsPartialOrderStrictPtwLE (n : ℕ) :
     IsPartialOrder ((Fin n → W) → (Fin n → W)) StrictPtwLE where
   refl := StrictPtwLE.refl; trans _ _ _ := StrictPtwLE.trans; antisymm _ _ := StrictPtwLE.antisymm
+
 lemma strictPtwLT_iff_le_not_ge (f g : (Fin n → W) → (Fin n → W)) :
     StrictPtwLT f g ↔ StrictPtwLE f g ∧ ¬ StrictPtwLE g f :=
   ⟨fun h ↦ ⟨h.strictPtwLE, by rintro (rfl | hgf); exacts [StrictPtwLT.irrefl _ h, h.asymm hgf]⟩,
@@ -398,63 +446,87 @@ variable {W : Type u} [PartialOrder W]
 /-- The unique $0$-cell of `OrderTraceCell W` (`arity = 0` and identity maps). -/
 @[expose]
 def idZero : OrderTraceCell W := ⟨0, _root_.id, _root_.id, strictMono_id, strictMono_id, Or.inl rfl⟩
+
 lemma idZero_def : (idZero : OrderTraceCell W) =
     ⟨0, _root_.id, _root_.id, strictMono_id, strictMono_id, Or.inl rfl⟩ := rfl
+
 @[simp, grind =] lemma idZero_arity : (idZero : OrderTraceCell W).arity = 0 := rfl
+
 @[simp, grind =] lemma idZero_srcMap : (idZero : OrderTraceCell W).srcMap = _root_.id := rfl
+
 @[simp, grind =] lemma idZero_tgtMap : (idZero : OrderTraceCell W).tgtMap = _root_.id := rfl
+
 /-- `OrderTraceCell W` is inhabited by `OrderTraceCell.idZero`. -/
 instance instInhabited : Inhabited (OrderTraceCell W) := ⟨idZero⟩
+
 lemma eq_idZero_iff (a : OrderTraceCell W) : a = idZero ↔ a.arity = 0 :=
   ⟨fun h ↦ h ▸ rfl, fun har ↦ ext_eval har (fun _ i ↦ Fin.elim0 (Fin.cast har i))
     (fun _ i ↦ Fin.elim0 (Fin.cast har i))⟩
+
 /-- Identity $1$-cell on $n$ wires (`arity = n`, `srcMap = id`, `tgtMap = id`). -/
 @[expose]
 def idOne (n : ℕ) : OrderTraceCell W :=
   ⟨n, _root_.id, _root_.id, strictMono_id, strictMono_id, Or.inl rfl⟩
+
 lemma idOne_def (n : ℕ) : (idOne n : OrderTraceCell W) =
     ⟨n, _root_.id, _root_.id, strictMono_id, strictMono_id, Or.inl rfl⟩ := rfl
+
 @[simp, grind =] lemma idOne_arity (n : ℕ) : (idOne n : OrderTraceCell W).arity = n := rfl
+
 @[simp, grind =] lemma idOne_srcMap (n : ℕ) : (idOne n : OrderTraceCell W).srcMap = _root_.id := rfl
+
 @[simp, grind =] lemma idOne_tgtMap (n : ℕ) : (idOne n : OrderTraceCell W).tgtMap = _root_.id := rfl
+
 @[simp, grind =] lemma idOne_zero : (idOne 0 : OrderTraceCell W) = idZero := rfl
+
 @[simp, grind =] lemma idOne_inj {m n : ℕ} : (idOne m : OrderTraceCell W) = idOne n ↔ m = n :=
   ⟨congrArg OrderTraceCell.arity, congrArg idOne⟩
+
 lemma idOne_arity_eq_iff (a : OrderTraceCell W) :
     idOne a.arity = a ↔ a.srcMap = _root_.id ∧ a.tgtMap = _root_.id := by
   rcases a with ⟨n, s, t, hs, ht, hle⟩
   refine ⟨fun h ↦ ?_, fun ⟨hs_id, ht_id⟩ ↦ ext rfl (heq_of_eq hs_id.symm) (heq_of_eq ht_id.symm)⟩
   injection h with _ hs' ht'; exact ⟨hs'.symm, ht'.symm⟩
+
 /-- Identity $2$-cell (`srcMap = tgtMap = f`) associated to a strictly monotone self-map `f`. -/
 @[expose]
 def idTwo {n : ℕ} (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) : OrderTraceCell W :=
   ⟨n, f, f, hf, hf, Or.inl rfl⟩
+
 lemma idTwo_def {n : ℕ} (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) :
     idTwo f hf = ⟨n, f, f, hf, hf, Or.inl rfl⟩ := rfl
+
 @[simp, grind =] lemma idTwo_arity {n : ℕ} (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) :
     (idTwo f hf).arity = n := rfl
+
 @[simp, grind =] lemma idTwo_srcMap {n : ℕ} (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) :
     (idTwo f hf).srcMap = f := rfl
+
 @[simp, grind =] lemma idTwo_tgtMap {n : ℕ} (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) :
     (idTwo f hf).tgtMap = f := rfl
+
 @[simp, grind =] lemma idTwo_id (n : ℕ) :
     idTwo (_root_.id : (Fin n → W) → (Fin n → W)) strictMono_id = idOne n := rfl
+
 lemma idTwo_eq_idTwo_iff {m n : ℕ} {f : (Fin m → W) → (Fin m → W)} (hf : StrictMono f)
     {g : (Fin n → W) → (Fin n → W)} (hg : StrictMono g) :
     idTwo f hf = idTwo g hg ↔ m = n ∧ HEq f g := by
   refine ⟨fun h ↦ ?_, fun ⟨hmn, hfg⟩ ↦ ext hmn hfg hfg⟩
   have hmn : m = n := congrArg OrderTraceCell.arity h; subst hmn
   injection h with _ hfg _; exact ⟨rfl, heq_of_eq hfg⟩
+
 @[simp] lemma idTwo_srcMap_eq_iff (a : OrderTraceCell W) :
     idTwo a.srcMap a.srcMono = a ↔ a.tgtMap = a.srcMap := by
   rcases a with ⟨n, s, t, hs, ht, hle⟩
   refine ⟨fun h ↦ ?_, fun hts ↦ ext rfl HEq.rfl (heq_of_eq hts.symm)⟩
   injection h with _ _ ht'; exact ht'.symm
+
 @[simp] lemma idTwo_tgtMap_eq_iff (a : OrderTraceCell W) :
     idTwo a.tgtMap a.tgtMono = a ↔ a.tgtMap = a.srcMap := by
   rcases a with ⟨n, s, t, hs, ht, hle⟩
   refine ⟨fun h ↦ ?_, fun hts ↦ ext rfl (heq_of_eq hts) HEq.rfl⟩
   injection h with _ hs' _
+
 /-- Level-$0$ (horizontal/parallel) composition of `OrderTraceCell`s in functional order: `b` acts
 on `[0, b.arity)` and `a` acts on `[b.arity, b.arity + a.arity)`. -/
 @[expose]
@@ -462,22 +534,29 @@ def compZero (a b : OrderTraceCell W) : OrderTraceCell W :=
   ⟨b.arity + a.arity, prodMap b.srcMap a.srcMap, prodMap b.tgtMap a.tgtMap,
     prodMap_strictMono b.srcMono a.srcMono, prodMap_strictMono b.tgtMono a.tgtMono,
     b.strictPtwLE_tgtMap_srcMap.prodMap a.strictPtwLE_tgtMap_srcMap⟩
+
 lemma compZero_def (a b : OrderTraceCell W) :
     compZero a b = ⟨b.arity + a.arity, prodMap b.srcMap a.srcMap, prodMap b.tgtMap a.tgtMap,
       prodMap_strictMono b.srcMono a.srcMono, prodMap_strictMono b.tgtMono a.tgtMono,
       b.strictPtwLE_tgtMap_srcMap.prodMap a.strictPtwLE_tgtMap_srcMap⟩ := rfl
+
 @[simp, grind =] lemma compZero_arity (a b : OrderTraceCell W) :
     (compZero a b).arity = b.arity + a.arity := rfl
+
 @[simp, grind =] lemma compZero_srcMap (a b : OrderTraceCell W) :
     (compZero a b).srcMap = prodMap b.srcMap a.srcMap := rfl
+
 @[simp, grind =] lemma compZero_tgtMap (a b : OrderTraceCell W) :
     (compZero a b).tgtMap = prodMap b.tgtMap a.tgtMap := rfl
+
 @[simp, grind =] lemma compZero_idZero_right (a : OrderTraceCell W) : compZero a idZero = a :=
   ext (Nat.zero_add a.arity) (prodMap_zero_left_heq idZero.srcMap a.srcMap)
     (prodMap_zero_left_heq idZero.tgtMap a.tgtMap)
+
 @[simp, grind =] lemma compZero_idZero_left (a : OrderTraceCell W) : compZero idZero a = a :=
   ext (Nat.add_zero a.arity) (prodMap_zero_right_heq a.srcMap idZero.srcMap)
     (prodMap_zero_right_heq a.tgtMap idZero.tgtMap)
+
 lemma compZero_assoc (a b c : OrderTraceCell W) :
     compZero a (compZero b c) = compZero (compZero a b) c :=
   ext (Nat.add_assoc c.arity b.arity a.arity)
@@ -491,17 +570,22 @@ def compOne (a b : OrderTraceCell W) (hab : a.arity = b.arity) : OrderTraceCell 
     a.srcMono.comp (castArity_strictMono hab.symm b.srcMono),
     a.tgtMono.comp (castArity_strictMono hab.symm b.tgtMono),
     a.strictPtwLE_tgtMap_srcMap.comp a.srcMono (b.strictPtwLE_tgtMap_srcMap.castArity hab.symm)⟩
+
 lemma compOne_def (a b : OrderTraceCell W) (hab : a.arity = b.arity) :
     compOne a b hab =
       ⟨a.arity, a.srcMap ∘ castArity hab.symm b.srcMap, a.tgtMap ∘ castArity hab.symm b.tgtMap,
         a.srcMono.comp (castArity_strictMono hab.symm b.srcMono),
         a.tgtMono.comp (castArity_strictMono hab.symm b.tgtMono), (compOne a b hab).le_ptw⟩ := rfl
+
 @[simp, grind =] lemma compOne_arity (a b : OrderTraceCell W) (hab : a.arity = b.arity) :
     (compOne a b hab).arity = a.arity := rfl
+
 @[simp, grind =] lemma compOne_srcMap (a b : OrderTraceCell W) (hab : a.arity = b.arity) :
     (compOne a b hab).srcMap = a.srcMap ∘ castArity hab.symm b.srcMap := rfl
+
 @[simp, grind =] lemma compOne_tgtMap (a b : OrderTraceCell W) (hab : a.arity = b.arity) :
     (compOne a b hab).tgtMap = a.tgtMap ∘ castArity hab.symm b.tgtMap := rfl
+
 lemma compOne_assoc (a b c : OrderTraceCell W) (hab : a.arity = b.arity)
     (hbc : b.arity = c.arity) :
     compOne a (compOne b c hbc) hab = compOne (compOne a b hab) c (hab.trans hbc) := by
@@ -518,19 +602,24 @@ def compTwo [Nonempty W] (a b : OrderTraceCell W) (hab : a.arity = b.arity)
     a.tgtMono, (instIsPartialOrderStrictPtwLE a.arity).trans _ _ _
       (eq_castArity_of_heq hab hmap ▸ a.strictPtwLE_tgtMap_srcMap)
       (b.strictPtwLE_tgtMap_srcMap.castArity hab.symm)⟩
+
 lemma compTwo_def [Nonempty W] (a b : OrderTraceCell W) (hab : a.arity = b.arity)
     (hmap : HEq a.srcMap b.tgtMap) :
     compTwo a b hab hmap = ⟨a.arity, castArity hab.symm b.srcMap, a.tgtMap,
       castArity_strictMono hab.symm b.srcMono, a.tgtMono, (compTwo a b hab hmap).le_ptw⟩ := rfl
+
 @[simp, grind =] lemma compTwo_arity [Nonempty W] (a b : OrderTraceCell W)
     (hab : a.arity = b.arity) (hmap : HEq a.srcMap b.tgtMap) :
     (compTwo a b hab hmap).arity = a.arity := rfl
+
 @[simp, grind =] lemma compTwo_srcMap [Nonempty W] (a b : OrderTraceCell W)
     (hab : a.arity = b.arity) (hmap : HEq a.srcMap b.tgtMap) :
     (compTwo a b hab hmap).srcMap = castArity hab.symm b.srcMap := rfl
+
 @[simp, grind =] lemma compTwo_tgtMap [Nonempty W] (a b : OrderTraceCell W)
     (hab : a.arity = b.arity) (hmap : HEq a.srcMap b.tgtMap) :
     (compTwo a b hab hmap).tgtMap = a.tgtMap := rfl
+
 lemma compTwo_assoc [Nonempty W] (a b c : OrderTraceCell W) (hab : a.arity = b.arity)
     (hmap_ab : HEq a.srcMap b.tgtMap) (hbc : b.arity = c.arity)
     (hmap_bc : HEq b.srcMap c.tgtMap) :
@@ -683,59 +772,78 @@ section OrderTraceCatAPI
 variable {W : Type u} [PartialOrder W] [Nonempty W]
 @[simp, grind =] lemma orderTraceCat_src_zero (a : OrderTraceCell W) :
     (orderTraceCat W).src 0 a = OrderTraceCell.idZero := rfl
+
 @[simp, grind =] lemma orderTraceCat_tgt_zero (a : OrderTraceCell W) :
     (orderTraceCat W).tgt 0 a = OrderTraceCell.idZero := rfl
+
 @[simp, grind =] lemma orderTraceCat_comp_zero (a b : OrderTraceCell W)
     (h : (orderTraceCat W).src 0 a = (orderTraceCat W).tgt 0 b) :
     (orderTraceCat W).comp 0 a b h = OrderTraceCell.compZero a b := rfl
+
 @[simp, grind =] lemma orderTraceCat_src_one (a : OrderTraceCell W) :
     (orderTraceCat W).src 1 a = OrderTraceCell.idOne a.arity := rfl
+
 @[simp, grind =] lemma orderTraceCat_tgt_one (a : OrderTraceCell W) :
     (orderTraceCat W).tgt 1 a = OrderTraceCell.idOne a.arity := rfl
+
 @[simp, grind =] lemma orderTraceCat_comp_one (a b : OrderTraceCell W)
     (h : (orderTraceCat W).src 1 a = (orderTraceCat W).tgt 1 b) :
     (orderTraceCat W).comp 1 a b h = OrderTraceCell.compOne a b (OrderTraceCell.idOne_inj.mp h) :=
   rfl
+
 @[simp, grind =] lemma orderTraceCat_src_two (a : OrderTraceCell W) :
     (orderTraceCat W).src 2 a = OrderTraceCell.idTwo a.srcMap a.srcMono := rfl
+
 @[simp, grind =] lemma orderTraceCat_tgt_two (a : OrderTraceCell W) :
     (orderTraceCat W).tgt 2 a = OrderTraceCell.idTwo a.tgtMap a.tgtMono := rfl
+
 @[simp, grind =] lemma orderTraceCat_comp_two (a b : OrderTraceCell W)
     (h : (orderTraceCat W).src 2 a = (orderTraceCat W).tgt 2 b) :
     (orderTraceCat W).comp 2 a b h =
       OrderTraceCell.compTwo a b ((OrderTraceCell.idTwo_eq_idTwo_iff a.srcMono b.tgtMono).mp h).1
         ((OrderTraceCell.idTwo_eq_idTwo_iff a.srcMono b.tgtMono).mp h).2 := rfl
+
 @[simp, grind =] lemma orderTraceCat_src_add_three (m : ℕ) (a : OrderTraceCell W) :
     (orderTraceCat W).src (m + 3) a = a := rfl
+
 @[simp, grind =] lemma orderTraceCat_tgt_add_three (m : ℕ) (a : OrderTraceCell W) :
     (orderTraceCat W).tgt (m + 3) a = a := rfl
+
 @[simp, grind =] lemma orderTraceCat_comp_add_three (m : ℕ) (a b : OrderTraceCell W)
     (h : (orderTraceCat W).src (m + 3) a = (orderTraceCat W).tgt (m + 3) b) :
     (orderTraceCat W).comp (m + 3) a b h = a := rfl
+
 @[grind =] lemma isNCell_zero_orderTraceCat_iff (a : OrderTraceCell W) :
     (orderTraceCat W).IsNCell 0 a ↔ a = OrderTraceCell.idZero := by
   rw [StreetOmegaPlusCat.isNCell_iff, orderTraceCat_src_zero, eq_comm]
+
 @[grind =] lemma isNCell_one_orderTraceCat_iff (a : OrderTraceCell W) :
     (orderTraceCat W).IsNCell 1 a ↔ a.srcMap = _root_.id ∧ a.tgtMap = _root_.id := by
   rw [StreetOmegaPlusCat.isNCell_iff, orderTraceCat_src_one]
   exact OrderTraceCell.idOne_arity_eq_iff a
+
 @[grind =] lemma isNCell_two_orderTraceCat_iff (a : OrderTraceCell W) :
     (orderTraceCat W).IsNCell 2 a ↔ a.tgtMap = a.srcMap := by
   rw [StreetOmegaPlusCat.isNCell_iff, orderTraceCat_src_two]
   exact OrderTraceCell.idTwo_srcMap_eq_iff a
+
 lemma not_isNCell_two_orderTraceCat_iff (a : OrderTraceCell W) :
     ¬ (orderTraceCat W).IsNCell 2 a ↔ ∀ x, a.tgtMap x < a.srcMap x := by
   rw [isNCell_two_orderTraceCat_iff]
   exact ⟨fun hne ↦ a.le_ptw.resolve_left hne, fun hlt ↦ OrderTraceCell.StrictPtwLT.ne hlt⟩
+
 lemma isNCell_add_three_orderTraceCat (m : ℕ) (a : OrderTraceCell W) :
     (orderTraceCat W).IsNCell (m + 3) a := rfl
+
 /-- `orderTraceCat W` is a single-sorted strict $3$-category. -/
 @[expose]
 instance instIsStrictNCatOrderTraceCat : IsStrictNCat 3 (orderTraceCat W) := ⟨fun _ ↦ rfl⟩
+
 /-- `orderTraceCat W` is a cellular strict $\omega$-category. -/
 @[expose]
 instance instIsOmegaCatOrderTraceCat : IsOmegaCat (orderTraceCat W) :=
   instIsStrictNCatOrderTraceCat.isOmegaCat
+
 /-- If `k ≤ 2` and `(orderTraceCat W).comp k a b h` is a $2$-cell, then both `a` and `b` are
 $2$-cells. -/
 theorem orderTraceCat_isNCell_two_of_comp {k : ℕ} (hk : k ≤ 2) {a b : OrderTraceCell W}
@@ -770,6 +878,7 @@ theorem orderTraceCat_isNCell_two_of_comp {k : ℕ} (hk : k ≤ 2) {a b : OrderT
         (b.strictPtwLE_tgtMap_srcMap.castArity hab.symm)).ne hcomp
     · exact (OrderTraceCell.StrictPtwLE.trans_lt (heq ▸ a.strictPtwLE_tgtMap_srcMap)
         (OrderTraceCell.StrictPtwLT.castArity hab.symm hb)).ne hcomp
+
 /-- `orderTraceCat W` satisfies `StreetOmegaPlusCat.PreservesStrictNonId 2`: every $0$-, $1$-, or
 $2$-composite involving a strict $3$-cell reduction remains a strict $3$-cell reduction. -/
 theorem orderTraceCat_preservesStrictNonId :
@@ -780,10 +889,13 @@ end OrderTraceCatAPI
 @[expose]
 def orderTraceCatObj (W : Type u) [PartialOrder W] [Nonempty W] : StrictNCat.{u} 3 :=
   StrictNCat.of 3 (OrderTraceCell W) (orderTraceCat W)
+
 lemma orderTraceCatObj_def (W : Type u) [PartialOrder W] [Nonempty W] :
     orderTraceCatObj W = StrictNCat.of 3 (OrderTraceCell W) (orderTraceCat W) := rfl
+
 @[simp, grind =] lemma orderTraceCatObj_carrier (W : Type u) [PartialOrder W] [Nonempty W] :
     (orderTraceCatObj W).Carrier = OrderTraceCell W := rfl
+
 @[simp, grind =] lemma orderTraceCatObj_str (W : Type u) [PartialOrder W] [Nonempty W] :
     (orderTraceCatObj W).str = orderTraceCat W := rfl
 
@@ -802,8 +914,10 @@ variable {W : Type u} [PartialOrder W] {n : ℕ}
 /-- Coercion of an `OrderTraceMap W n` to its underlying function `(Fin n → W) → (Fin n → W)`. -/
 instance instCoeFun : CoeFun (OrderTraceMap W n) (fun _ ↦ (Fin n → W) → (Fin n → W)) :=
   ⟨OrderTraceMap.toFun⟩
+
 /-- `OrderTraceMap W n` is inhabited by the identity map. -/
 instance instInhabited : Inhabited (OrderTraceMap W n) := ⟨⟨_root_.id, strictMono_id⟩⟩
+
 @[simp] lemma mk_apply (f : (Fin n → W) → (Fin n → W)) (hf : StrictMono f) (x : Fin n → W) :
     (OrderTraceMap.mk f hf) x = f x := rfl
 end Basic
@@ -819,24 +933,32 @@ instance instPartialOrder : PartialOrder (OrderTraceMap W n) where
   le_trans _ _ _ hfg hgh := hfg.trans hgh
   le_antisymm _ _ hfg hgf := OrderTraceMap.ext (hfg.antisymm hgf)
   lt_iff_le_not_ge f g := OrderTraceCell.strictPtwLT_iff_le_not_ge f.toFun g.toFun
+
 lemma lt_iff (f g : OrderTraceMap W n) :
     f < g ↔ ∀ x : Fin n → W, f x < g x := Iff.rfl
+
 lemma le_iff (f g : OrderTraceMap W n) :
     f ≤ g ↔ f = g ∨ ∀ x : Fin n → W, f x < g x :=
   ⟨fun h ↦ h.imp (fun heq ↦ OrderTraceMap.ext heq) _root_.id,
    by rintro (rfl | hlt); exacts [Or.inl rfl, Or.inr hlt]⟩
+
 /-- Construct a cell in `OrderTraceCell W` from `f g : OrderTraceMap W n` with `g ≤ f`. -/
 @[expose]
 def cellOfLE {f g : OrderTraceMap W n} (hle : g ≤ f) : OrderTraceCell W :=
   ⟨n, f.toFun, g.toFun, f.strictMono, g.strictMono, ((le_iff g f).mp hle).imp (congrArg toFun) id⟩
+
 lemma cellOfLE_def {f g : OrderTraceMap W n} (hle : g ≤ f) :
     cellOfLE hle = ⟨n, f.toFun, g.toFun, f.strictMono, g.strictMono, (cellOfLE hle).le_ptw⟩ := rfl
+
 @[simp, grind =] lemma cellOfLE_arity {f g : OrderTraceMap W n} (hle : g ≤ f) :
     (cellOfLE hle).arity = n := rfl
+
 @[simp, grind =] lemma cellOfLE_srcMap {f g : OrderTraceMap W n} (hle : g ≤ f) :
     (cellOfLE hle).srcMap = f.toFun := rfl
+
 @[simp, grind =] lemma cellOfLE_tgtMap {f g : OrderTraceMap W n} (hle : g ≤ f) :
     (cellOfLE hle).tgtMap = g.toFun := rfl
+
 @[grind =] lemma isNCell_two_cellOfLE_iff {f g : OrderTraceMap W n} (hle : g ≤ f) :
     (orderTraceCat W).IsNCell 2 (cellOfLE hle) ↔ g = f := by
   rw [isNCell_two_orderTraceCat_iff, cellOfLE_tgtMap, cellOfLE_srcMap]
@@ -873,9 +995,11 @@ lemma orderTrace_finite_pi_le {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w₀
       ext w; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, le_iff_eq_or_lt]
     rw [heq]; exact (hfin (z i)).insert (z i)
   exact (Set.Finite.pi' hcoord).subset fun y hy i ↦ hy i
+
 lemma orderTrace_finite_pi_lt {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w₀ }.Finite)
     (z : Fin n → W) : { y : Fin n → W | y < z }.Finite :=
   (orderTrace_finite_pi_le hfin z).subset fun _ (hy : _ < z) ↦ hy.le
+
 /-- Exact cardinality formula `{ y : Fin n → W | y ≤ z }.ncard =
 ∏ i : Fin n, ({ w : W | w < z i }.ncard + 1)` under finite strict initial segments. -/
 theorem orderTrace_ncard_pi_le {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w₀ }.Finite)
@@ -892,6 +1016,7 @@ theorem orderTrace_ncard_pi_le {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w�
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [← Set.ncard_coe_finset, Set.Finite.coe_toFinset,
     Set.ncard_insert_of_notMem (fun h : z i < z i ↦ lt_irrefl (z i) h) (hfin (z i))]
+
 /-- Exact cardinality relation `{ y : Fin n → W | y < z }.ncard + 1 =
 ∏ i : Fin n, ({ w : W | w < z i }.ncard + 1)` under finite strict initial segments. -/
 theorem orderTrace_ncard_pi_lt {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w₀ }.Finite)
@@ -901,6 +1026,7 @@ theorem orderTrace_ncard_pi_lt {n : ℕ} (hfin : ∀ w₀ : W, { w : W | w < w�
     ext y; simp only [Set.mem_insert_iff, Set.mem_ofPred_eq, le_iff_eq_or_lt]
   rw [← orderTrace_ncard_pi_le hfin z, ← hins,
     Set.ncard_insert_of_notMem (fun h : z < z ↦ lt_irrefl z h) (orderTrace_finite_pi_lt hfin z)]
+
 private lemma strictAnti_eval_of_strictPtwLT_chain {n m : ℕ}
     {c : Fin (m + 1) → ((Fin n → W) → (Fin n → W))}
     (hc : ∀ k : Fin m, OrderTraceCell.StrictPtwLT (c k.succ) (c k.castSucc))
@@ -935,6 +1061,7 @@ theorem orderTrace_chain_length_le_ncard {n m : ℕ} {c : Fin (m + 1) → OrderT
       rw [← Set.image_univ, Set.ncard_image_of_injective Set.univ hinj]
     _ ≤ { y : Fin n → W | y < c 0 x₀ }.ncard :=
       Set.ncard_le_ncard hrange (orderTrace_finite_pi_lt hfin (c 0 x₀))
+
 /-- Product initial-segment bound for `<₂`-decreasing chains in `OrderTraceMap W n`: a chain of `m`
 strict steps from `c 0` satisfies `m + 1 ≤ ∏ i : Fin n, ({ w : W | w < c 0 x₀ i }.ncard + 1)`. -/
 theorem orderTrace_chain_length_add_one_le_prod {n m : ℕ} {c : Fin (m + 1) → OrderTraceMap W n}
@@ -952,21 +1079,27 @@ def natShiftMap (c : ℕ) : OrderTraceMap ℕ 1 where
   strictMono _ _ hxy := by
     rw [Pi.lt_def] at hxy ⊢; obtain ⟨hle, i₀, hi₀⟩ := hxy
     exact ⟨fun i ↦ Nat.add_le_add_right (hle i) c, i₀, Nat.add_lt_add_right hi₀ c⟩
+
 lemma natShiftMap_def (c : ℕ) :
     natShiftMap c = ⟨fun x i ↦ x i + c, (natShiftMap c).strictMono⟩ := rfl
+
 @[simp, grind =] lemma natShiftMap_apply (c : ℕ) (x : Fin 1 → ℕ) (i : Fin 1) :
     natShiftMap c x i = x i + c := rfl
+
 lemma natShiftMap_lt_iff {a b : ℕ} : natShiftMap a < natShiftMap b ↔ a < b := by
   rw [OrderTraceMap.lt_iff]; refine ⟨fun h ↦ ?_, fun hab x ↦ Pi.lt_def.mpr
     ⟨fun i ↦ Nat.add_le_add_left hab.le (x i), 0, Nat.add_lt_add_left hab (x 0)⟩⟩
   obtain ⟨_, _, hi⟩ := Pi.lt_def.mp (h fun _ ↦ 0)
   simpa only [natShiftMap_apply, zero_add] using hi
+
 /-- Concrete strict $3$-cell in `orderTraceCat ℕ` reducing `natShiftMap 2` to `natShiftMap 1`. -/
 @[expose]
 def natShiftRed : OrderTraceCell ℕ :=
   OrderTraceMap.cellOfLE (natShiftMap_lt_iff.mpr (by omega : 1 < 2)).le
+
 lemma natShiftRed_def :
     natShiftRed = OrderTraceMap.cellOfLE (natShiftMap_lt_iff.mpr (by omega : 1 < 2)).le := rfl
+
 /-- Non-degeneracy witness: `orderTraceCat ℕ` is a genuine strict $3$-category that is not a strict
 $2$-category (`¬ IsStrictNCat 2 (orderTraceCat ℕ)`). -/
 theorem not_isStrictNCat_two_orderTraceCat_nat : ¬ IsStrictNCat 2 (orderTraceCat ℕ) := by
@@ -976,11 +1109,14 @@ theorem not_isStrictNCat_two_orderTraceCat_nat : ¬ IsStrictNCat 2 (orderTraceCa
     simpa only [natShiftMap_apply, zero_add] using
       congrFun (congrFun (congrArg OrderTraceMap.toFun htwo) (fun _ ↦ 0)) 0
   omega
+
 private lemma finite_lt_nat (w₀ : ℕ) : { w : ℕ | w < w₀ }.Finite := Set.finite_Iio w₀
+
 private lemma ncard_lt_nat (w₀ : ℕ) : { w : ℕ | w < w₀ }.ncard = w₀ := by
   have heq : { w : ℕ | w < w₀ } = ((Finset.range w₀ : Finset ℕ) : Set ℕ) := by
     ext w; simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_range]
   rw [heq, Set.ncard_coe_finset, Finset.card_range]
+
 /-- Sharpness witness for `orderTrace_chain_length_le_ncard` on `orderTraceCat ℕ`: the $2$-step
 strictly decreasing chain `natShiftMap 2 > natShiftMap 1 > natShiftMap 0` attains the exact upper
 bound `{ y : Fin 1 → ℕ | y < natShiftMap 2 (fun _ ↦ 0) }.ncard = 2`. -/
@@ -995,6 +1131,7 @@ theorem natShift_chain_length_eq_ncard :
     simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.prod_singleton,
       natShiftMap_apply, zero_add, ncard_lt_nat] at hcard
     omega
+
 /-- Coordinate-permuting strictly monotone binary map `(x₀, x₁) ↦ (x₁ + c + 1, x₀ + c)` on
 `Fin 2 → ℕ`, modeling a reversible 2-wire swap gate with additive move cost. -/
 @[expose]
@@ -1009,20 +1146,25 @@ def natSwapCostMap (c : ℕ) : OrderTraceMap ℕ 2 where
       · exact ⟨1, Nat.add_lt_add_right hi₀ c⟩
       · exact ⟨0, Nat.add_lt_add_right (Nat.add_lt_add_right hi₀ c) 1⟩
       · omega
+
 lemma natSwapCostMap_def (c : ℕ) :
     natSwapCostMap c =
       ⟨fun x i ↦ if i.1 = 0 then x 1 + c + 1 else x 0 + c, (natSwapCostMap c).strictMono⟩ := rfl
+
 lemma natSwapCostMap_zero_lt_one : natSwapCostMap 0 < natSwapCostMap 1 := by
   rw [OrderTraceMap.lt_iff]; intro x; refine Pi.lt_def.mpr ⟨fun i ↦ ?_, 0, ?_⟩
   · rcases i with ⟨_ | i, _⟩
     · change x 1 + 0 + 1 ≤ x 1 + 1 + 1; omega
     · change x 0 + 0 ≤ x 0 + 1; omega
   · change x 1 + 0 + 1 < x 1 + 1 + 1; omega
+
 /-- Strict binary $3$-cell in `orderTraceCat ℕ` reducing `natSwapCostMap 1` to
 `natSwapCostMap 0`. -/
 @[expose]
 def natSwapRed : OrderTraceCell ℕ := OrderTraceMap.cellOfLE natSwapCostMap_zero_lt_one.le
+
 lemma natSwapRed_def : natSwapRed = OrderTraceMap.cellOfLE natSwapCostMap_zero_lt_one.le := rfl
+
 /-- Horizontal $3$-wire whiskering witness on `orderTraceCat ℕ`: composing the $2$-wire swap
 reduction `natSwapRed` in parallel (`comp 0`) with a $1$-wire identity cell produces a strict
 $3$-wire reduction (`arity = 3` and `¬ IsNCell 2`). -/

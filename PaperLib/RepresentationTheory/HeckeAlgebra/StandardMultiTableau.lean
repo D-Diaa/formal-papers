@@ -88,6 +88,7 @@ instance instFunLike :
 
 @[simp, grind =] theorem equiv_apply (t : StandardMultiTableau lam)
     (x : Σ r : Fin d, ↥(lam r).cells) : t.equiv x = t x := rfl
+
 @[ext] theorem ext {t₁ t₂ : StandardMultiTableau lam} (h : ∀ x, t₁ x = t₂ x) : t₁ = t₂ :=
   DFunLike.ext t₁ t₂ h
 
@@ -126,10 +127,13 @@ theorem strictMono_of_lt (t : StandardMultiTableau lam) {r : Fin d} {c₁ c₂ :
 /-- The box `(r, c)` of `lam` carrying label `k : Fin lam.size` in `t`. -/
 @[expose] def cellAt (t : StandardMultiTableau lam) (k : Fin lam.size) :
     Σ r : Fin d, ↥(lam r).cells := t.equiv.symm k
+
 @[simp, grind =] theorem cellAt_apply (t : StandardMultiTableau lam)
     (x : Σ r : Fin d, ↥(lam r).cells) : t.cellAt (t x) = x := t.equiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_cellAt (t : StandardMultiTableau lam) (k : Fin lam.size) :
     t (t.cellAt k) = k := t.equiv.apply_symm_apply k
+
 /-- `cellAt` is injective on `Fin lam.size`. -/
 theorem cellAt_injective (t : StandardMultiTableau lam) : Function.Injective t.cellAt :=
   t.equiv.symm.injective
@@ -137,16 +141,21 @@ theorem cellAt_injective (t : StandardMultiTableau lam) : Function.Injective t.c
 /-- Triple `(r, i, j) : Fin d × ℕ × ℕ` giving the component and matrix coordinates of label `k`. -/
 @[expose] def boxCoord (t : StandardMultiTableau lam) (k : Fin lam.size) : Fin d × ℕ × ℕ :=
   ((t.cellAt k).1, (t.cellAt k).2.1.1, (t.cellAt k).2.1.2)
+
 @[simp, grind =] theorem boxCoord_fst (t : StandardMultiTableau lam) (k : Fin lam.size) :
     (t.boxCoord k).1 = (t.cellAt k).1 := rfl
+
 @[simp, grind =] theorem boxCoord_snd (t : StandardMultiTableau lam) (k : Fin lam.size) :
     (t.boxCoord k).2 = (t.cellAt k).2.1 := rfl
+
 @[simp, grind =] theorem boxCoord_apply (t : StandardMultiTableau lam) (r : Fin d)
     (c : ↥(lam r).cells) : t.boxCoord (t ⟨r, c⟩) = (r, c.1.1, c.1.2) := by
   rw [boxCoord, cellAt_apply]
+
 /-- The cell coordinates `(i, j) = (t.boxCoord k).2` belong to component `(t.boxCoord k).1`. -/
 theorem boxCoord_snd_mem (t : StandardMultiTableau lam) (k : Fin lam.size) :
     (t.boxCoord k).2 ∈ lam (t.boxCoord k).1 := (t.cellAt k).2.2
+
 private theorem cellAt_eq_of_boxCoord_eq {t₁ t₂ : StandardMultiTableau lam}
     {k₁ k₂ : Fin lam.size} (h : t₁.boxCoord k₁ = t₂.boxCoord k₂) : t₁.cellAt k₁ = t₂.cellAt k₂ := by
   rcases h1 : t₁.cellAt k₁ with ⟨_, ⟨⟨_, _⟩, _⟩⟩; rcases h2 : t₂.cellAt k₂ with ⟨_, ⟨⟨_, _⟩, _⟩⟩
@@ -187,15 +196,19 @@ section ColoredRSK
 section Helpers
 variable {d n : ℕ}
 private abbrev fiberCard (c : Fin n → Fin d) (r : Fin d) : ℕ := (Finset.univ.filter (c · = r)).card
+
 @[irreducible] private def fiberOrderIso (c : Fin n → Fin d) (r : Fin d) {m : ℕ}
     (hm : fiberCard c r = m) : Fin m ≃o ↥(Finset.univ.filter (c · = r)) :=
   (Finset.univ.filter (c · = r)).orderIsoOfFin hm
+
 private lemma fiberOrderIso_coe_congr {m : ℕ} {c₁ c₂ : Fin n → Fin d} (hc : c₁ = c₂) (r : Fin d)
     (hm₁ : fiberCard c₁ r = m) (hm₂ : fiberCard c₂ r = m) (i : Fin m) :
     (fiberOrderIso c₁ r hm₁ i).1 = (fiberOrderIso c₂ r hm₂ i).1 := by subst hc; rfl
+
 private def singleSigmaEquiv {β : Fin d → Type*} (r : Fin d) :
     β r ≃ {p : Σ r' : Fin d, β r' // p.1 = r} :=
   ⟨fun x ↦ ⟨⟨r, x⟩, rfl⟩, fun p ↦ p.2 ▸ p.1.2, fun _ ↦ rfl, fun ⟨⟨_, _⟩, rfl⟩ ↦ rfl⟩
+
 private theorem card_filter_colorTableau (lam : SizedMultiPartition d n)
     (t : StandardMultiTableau lam.1) (r : Fin d) :
     fiberCard (fun k : Fin n ↦ (t.cellAt (k.cast lam.2.symm)).1) r = (lam.1 r).card := by
@@ -205,12 +218,14 @@ private theorem card_filter_colorTableau (lam : SizedMultiPartition d n)
       |>.trans <| (Equiv.subtypeEquiv ((finCongr lam.2.symm).trans t.equiv.symm) fun _ ↦ Iff.rfl)
       |>.trans (singleSigmaEquiv r).symm
   rw [fiberCard, ← Fintype.card_coe, Fintype.card_congr hsub, Fintype.card_coe]
+
 private lemma mem_colorFilter (lam : SizedMultiPartition d n) (t : StandardMultiTableau lam.1)
     (r : Fin d) (x : ↥(lam.1 r).cells) :
     (t ⟨r, x⟩).cast lam.2 ∈ Finset.univ.filter
       (fun k : Fin n ↦ (t.cellAt (k.cast lam.2.symm)).1 = r) :=
   Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
     rw [show ((t ⟨r, x⟩).cast lam.2).cast lam.2.symm = t ⟨r, x⟩ from Fin.ext rfl, cellAt_apply]⟩
+
 private noncomputable def toCompSYT (lam : SizedMultiPartition d n)
     (t : StandardMultiTableau lam.1) (r : Fin d) : TauCeti.StandardYoungTableau (lam.1 r) :=
   let iso := fiberOrderIso (fun k : Fin n ↦ (t.cellAt (k.cast lam.2.symm)).1) r
@@ -225,6 +240,7 @@ private noncomputable def toCompSYT (lam : SizedMultiPartition d n)
       iso.symm.strictMono (Subtype.mk_lt_mk.mpr (Fin.lt_def.mpr (t.row_strict' h hc)))
     col_strict' := fun h hc ↦
       iso.symm.strictMono (Subtype.mk_lt_mk.mpr (Fin.lt_def.mpr (t.col_strict' h hc))) }
+
 private noncomputable def ofColorSYT (lam : SizedMultiPartition d n)
     (c : {c : Fin n → Fin d // ∀ r : Fin d, (Finset.univ.filter (c · = r)).card = (lam.1 r).card})
     (T : ∀ r : Fin d, TauCeti.StandardYoungTableau (lam.1 r)) : StandardMultiTableau lam.1 where
@@ -272,21 +288,27 @@ noncomputable def colorTableauEquiv {d n : ℕ} (lam : SizedMultiPartition d n) 
 section RSKHelpers
 variable {d n : ℕ}
 private abbrev SizedProfile (d n : ℕ) : Type := {m : Fin d → ℕ // ∑ r : Fin d, m r = n}
+
 private abbrev ColorFiber (n : ℕ) (m : Fin d → ℕ) : Type :=
   {c : Fin n → Fin d // ∀ r : Fin d, fiberCard c r = m r}
+
 private theorem sum_card_colorFibers (c : Fin n → Fin d) : ∑ r : Fin d, fiberCard c r = n := by
   simpa [fiberCard] using (Finset.card_eq_sum_card_fiberwise (s := (Finset.univ : Finset (Fin n)))
     (t := (Finset.univ : Finset (Fin d))) (f := c) (fun x _ ↦ Finset.mem_univ (c x))).symm
+
 private theorem card_filter_comp_perm (c : Fin n → Fin d) (σ : Equiv.Perm (Fin n)) (r : Fin d) :
     fiberCard (c ∘ σ) r = fiberCard c r := Finset.card_equiv σ fun _ ↦ by simp
+
 private def colorFlattenEquiv (c : Fin n → Fin d) {m : Fin d → ℕ} (hm : ∀ r, fiberCard c r = m r) :
     Fin n ≃ Σ r : Fin d, Fin (m r) :=
   (Equiv.sigmaFiberEquiv c).symm.trans <| Equiv.sigmaCongrRight fun r ↦
     (Equiv.subtypeEquivRight fun k ↦ Finset.mem_filter.trans (and_iff_right (Finset.mem_univ k)))
       |>.symm.trans (fiberOrderIso c r (hm r)).symm.toEquiv
+
 private lemma colorFlattenEquiv_symm (c : Fin n → Fin d) {m : Fin d → ℕ}
     (hm : ∀ r, fiberCard c r = m r) (r : Fin d) (i : Fin (m r)) :
     (colorFlattenEquiv c hm).symm ⟨r, i⟩ = (fiberOrderIso c r (hm r) i).1 := rfl
+
 private def restrictPerm (cP : Fin n → Fin d) (σ : Equiv.Perm (Fin n)) (r : Fin d) :
     Equiv.Perm (Fin (fiberCard cP r)) where
   toFun i := (fiberOrderIso cP r rfl).symm
@@ -297,15 +319,18 @@ private def restrictPerm (cP : Fin n → Fin d) (σ : Equiv.Perm (Fin n)) (r : F
       simp [(Finset.mem_filter.mp (fiberOrderIso cP r rfl j).2).2]⟩⟩
   left_inv _ := by simp
   right_inv _ := by simp
+
 private def ofProfilePerm {m : Fin d → ℕ} (cP cQ : ColorFiber n m)
     (τ : ∀ r : Fin d, Equiv.Perm (Fin (m r))) : Equiv.Perm (Fin n) :=
   (colorFlattenEquiv cQ.1 cQ.2).trans
     ((Equiv.sigmaCongrRight τ).trans (colorFlattenEquiv cP.1 cP.2).symm)
+
 private lemma ofProfilePerm_symm_apply {m : Fin d → ℕ} (cP cQ : ColorFiber n m)
     (τ : ∀ r : Fin d, Equiv.Perm (Fin (m r))) (r : Fin d) (i : Fin (m r)) :
     ofProfilePerm cP cQ τ ((colorFlattenEquiv cQ.1 cQ.2).symm ⟨r, i⟩) =
       (fiberOrderIso cP.1 r (cP.2 r) (τ r i)).1 := by
   rw [ofProfilePerm, Equiv.trans_apply, Equiv.trans_apply, Equiv.apply_symm_apply]; rfl
+
 private def coloredPermToProfileEquiv (d n : ℕ) :
     (Fin n → Fin d) × Equiv.Perm (Fin n) ≃ Σ m : SizedProfile d n,
       ColorFiber n m.1 × ColorFiber n m.1 × (∀ r : Fin d, Equiv.Perm (Fin (m.1 r))) where
@@ -334,6 +359,7 @@ private def coloredPermToProfileEquiv (d n : ℕ) :
     change ((fiberOrderIso cP r rfl) ((fiberOrderIso cP r rfl).symm _)).1 = _
     rw [OrderIso.apply_symm_apply, Subtype.coe_mk, fiberOrderIso_coe_congr hcQ_eq r _ (hcQ r),
       ← colorFlattenEquiv_symm cQ hcQ r i, ofProfilePerm_symm_apply]
+
 private noncomputable def rskYoungEquiv (m : ℕ) : Equiv.Perm (Fin m) ≃
     Σ μ : {μ : YoungDiagram // μ.card = m},
       TauCeti.StandardYoungTableau μ.1 × TauCeti.StandardYoungTableau μ.1 :=
@@ -343,6 +369,7 @@ private noncomputable def rskYoungEquiv (m : ℕ) : Equiv.Perm (Fin m) ≃
     ⟨fun p ↦ ⟨YoungDiagram.ofPartition p, YoungDiagram.card_ofPartition p⟩,
      fun μ ↦ μ.1.toPartition μ.2, fun _ ↦ YoungDiagram.toPartition_ofPartition,
      fun μ ↦ Subtype.ext (YoungDiagram.ofPartition_toPartition μ.2)⟩
+
 private noncomputable def tableauPairToProfileEquiv (d n : ℕ) :
     (Σ lam : SizedMultiPartition d n, StandardMultiTableau lam.1 × StandardMultiTableau lam.1) ≃
       Σ m : SizedProfile d n, ColorFiber n m.1 × ColorFiber n m.1 ×
@@ -417,18 +444,22 @@ noncomputable instance instDecidableIsAdmissibleSwap (t : StandardMultiTableau l
 @[simp, grind =] theorem swap_apply (t : StandardMultiTableau lam) {k : ℕ} {hk : k + 1 < lam.size}
     (hadm : t.IsAdmissibleSwap k hk) (x : Σ r : Fin d, ↥(lam r).cells) :
     t.swap hadm x = Equiv.swap ⟨k, by omega⟩ ⟨k + 1, hk⟩ (t x) := rfl
+
 @[simp, grind =] theorem swap_cellAt (t : StandardMultiTableau lam) {k : ℕ} {hk : k + 1 < lam.size}
     (hadm : t.IsAdmissibleSwap k hk) (m : Fin lam.size) :
     (t.swap hadm).cellAt m = t.cellAt (Equiv.swap ⟨k, by omega⟩ ⟨k + 1, hk⟩ m) := by
   simp [cellAt, swap]
+
 @[simp, grind =] theorem swap_boxCoord (t : StandardMultiTableau lam) {k : ℕ}
     {hk : k + 1 < lam.size} (hadm : t.IsAdmissibleSwap k hk) (m : Fin lam.size) :
     (t.swap hadm).boxCoord m = t.boxCoord (Equiv.swap ⟨k, by omega⟩ ⟨k + 1, hk⟩ m) := by
   rw [boxCoord, boxCoord, swap_cellAt]
+
 /-- Admissibility is preserved under applying `swap`. -/
 theorem isAdmissibleSwap_swap (t : StandardMultiTableau lam) {k : ℕ} {hk : k + 1 < lam.size}
     (hadm : t.IsAdmissibleSwap k hk) : (t.swap hadm).IsAdmissibleSwap k hk :=
   ⟨t, Equiv.ext fun _ ↦ by simp [swap]⟩
+
 @[simp, grind =] theorem swap_swap (t : StandardMultiTableau lam) {k : ℕ} {hk : k + 1 < lam.size}
     (hadm : t.IsAdmissibleSwap k hk) : (t.swap hadm).swap (t.isAdmissibleSwap_swap hadm) = t :=
   StandardMultiTableau.ext fun _ ↦ by simp
@@ -438,11 +469,13 @@ private theorem swap_lt_swap_of_lt_of_not_pair {n k : ℕ} (hk : k + 1 < n) {u v
     Equiv.swap ⟨k, by omega⟩ ⟨k + 1, hk⟩ u < Equiv.swap ⟨k, by omega⟩ ⟨k + 1, hk⟩ v := by
   simp only [Fin.ext_iff, Fin.lt_def, not_and] at huv hnot
   simp only [Equiv.swap_apply_def, Fin.lt_def, apply_ite Fin.val, Fin.ext_iff]; split_ifs <;> omega
+
 private theorem sigma_cell_eq_iff {r₁ r₂ : Fin d} {p₁ p₂ : ℕ × ℕ}
     {h₁ : p₁ ∈ lam r₁} {h₂ : p₂ ∈ lam r₂} :
     (⟨r₁, ⟨p₁, h₁⟩⟩ : Σ r : Fin d, ↥(lam r).cells) = ⟨r₂, ⟨p₂, h₂⟩⟩ ↔ r₁ = r₂ ∧ p₁ = p₂ :=
   ⟨fun h ↦ ⟨congrArg Sigma.fst h, congrArg (fun z : Σ r, ↥(lam r).cells ↦ z.2.1) h⟩,
    fun ⟨hr, hp⟩ ↦ by subst hr hp; rfl⟩
+
 private theorem adjacent_of_le_consec {t : StandardMultiTableau lam} {r : Fin d}
     {i₁ j₁ i₂ j₂ k : ℕ} {hm₁ : (i₁, j₁) ∈ lam r} {hm₂ : (i₂, j₂) ∈ lam r}
     (ht0 : (t ⟨r, ⟨(i₁, j₁), hm₁⟩⟩).val = k) (ht1 : (t ⟨r, ⟨(i₂, j₂), hm₂⟩⟩).val = k + 1)
@@ -571,6 +604,7 @@ theorem natAbs_content_lt_of_size_eq {n : ℕ} (hlam : lam.size = n) (r : Fin d)
 
 private abbrev AdjSwapStep (mu : MultiPartition d) (a b : StandardMultiTableau mu) : Prop :=
   ∃ (k : ℕ) (hk : k + 1 < mu.size) (hadm : a.IsAdmissibleSwap k hk), b = a.swap hadm
+
 private theorem reflTransGen_swap_symm {a b : StandardMultiTableau lam}
     (h : Relation.ReflTransGen (AdjSwapStep lam) a b) :
     Relation.ReflTransGen (AdjSwapStep lam) b a := by
@@ -578,6 +612,7 @@ private theorem reflTransGen_swap_symm {a b : StandardMultiTableau lam}
   | refl => exact .refl
   | tail _ hs ih =>
     rcases hs with ⟨k, hk, hadm, rfl⟩; exact ih.head ⟨k, hk, _, (swap_swap _ hadm).symm⟩
+
 private abbrev eraseCorner (mu : MultiPartition d) (r₀ : Fin d) (c₀ : ℕ × ℕ) : MultiPartition d :=
   Function.update mu r₀ ((mu r₀).erase c₀)
 
@@ -594,6 +629,7 @@ private theorem isAdmissibleSwap_of_isCorner (hc₀ : (lam r₀).IsCorner c₀)
     (rw [h0] at hr hi hj; dsimp only at hr hi hj)
   · rw [← hr, ← Prod.eta (t.boxCoord ⟨_, hk⟩).2, ← hi, hj] at hmem; exact hc₀.right_notMem hmem
   · rw [← hr, ← Prod.eta (t.boxCoord ⟨_, hk⟩).2, hi, ← hj] at hmem; exact hc₀.below_notMem hmem
+
 private theorem exists_reflTransGen_max_of_isCorner (hsize : lam.size = n + 1)
     (hc₀ : (lam r₀).IsCorner c₀) (t : StandardMultiTableau lam) :
     ∃ t' : StandardMultiTableau lam,
@@ -613,11 +649,13 @@ private theorem exists_reflTransGen_max_of_isCorner (hsize : lam.size = n + 1)
       rw [show (⟨(v x₀).val, _⟩ : Fin lam.size) = v x₀ from Fin.eta _ _, Equiv.swap_apply_left]
     obtain ⟨v', hrel, hv'⟩ := ih (v.swap hadm) (by omega)
     exact ⟨v', .head ⟨(v x₀).val, hk, hadm, rfl⟩ hrel, hv'⟩
+
 private theorem mem_eraseCorner_iff {r : Fin d} {p : ℕ × ℕ} (hc₀ : (lam r₀).IsCorner c₀) :
     p ∈ eraseCorner lam r₀ c₀ r ↔ p ∈ lam r ∧ ¬ (r = r₀ ∧ p = c₀) := by
   by_cases hr : r = r₀
   · subst hr; simp [eraseCorner, hc₀.mem_erase_iff]
   · simp [eraseCorner, hr]
+
 private theorem size_eraseCorner (hsize : lam.size = n + 1) (hc₀ : (lam r₀).IsCorner c₀) :
     (eraseCorner lam r₀ c₀).size = n := by
   have hadd : MultiPartition.HasSingleBoxAdd (eraseCorner lam r₀ c₀) lam := ⟨r₀, by
@@ -626,6 +664,7 @@ private theorem size_eraseCorner (hsize : lam.size = n + 1) (hc₀ : (lam r₀).
     by rw [eraseCorner, Function.update_self, hc₀.card_erase],
     fun j hj ↦ (Function.update_of_ne hj _ lam).symm⟩
   have hs := hadd.size_eq_succ; omega
+
 private noncomputable def eraseCornerTableau (hsize : lam.size = n + 1)
     (hc₀ : (lam r₀).IsCorner c₀) (t : StandardMultiTableau lam)
     (ht : (t ⟨r₀, ⟨c₀, hc₀.mem⟩⟩).val = n) : StandardMultiTableau (eraseCorner lam r₀ c₀) :=
@@ -646,11 +685,13 @@ private noncomputable def eraseCornerTableau (hsize : lam.size = n + 1)
           exact MultiPartition.size_def _ ▸ rfl⟩
     row_strict' := fun h hc ↦ t.row_strict' h ((mem_eraseCorner_iff hc₀).mp hc).1
     col_strict' := fun h hc ↦ t.col_strict' h ((mem_eraseCorner_iff hc₀).mp hc).1 }
+
 private lemma eraseCornerTableau_val (hsize : lam.size = n + 1) (hc₀ : (lam r₀).IsCorner c₀)
     (t : StandardMultiTableau lam) (ht : (t ⟨r₀, ⟨c₀, hc₀.mem⟩⟩).val = n)
     (y : Σ r : Fin d, ↥(eraseCorner lam r₀ c₀ r).cells) :
     (eraseCornerTableau hsize hc₀ t ht y).val =
       (t ⟨y.1, ⟨y.2.1, ((mem_eraseCorner_iff hc₀).mp y.2.2).1⟩⟩).val := rfl
+
 private theorem eraseCornerTableau_boxCoord (hsize : lam.size = n + 1) (hc₀ : (lam r₀).IsCorner c₀)
     (t : StandardMultiTableau lam) (ht : (t ⟨r₀, ⟨c₀, hc₀.mem⟩⟩).val = n) (m : ℕ)
     (hm : m < (eraseCorner lam r₀ c₀).size) :
@@ -664,6 +705,7 @@ private theorem eraseCornerTableau_boxCoord (hsize : lam.size = n + 1) (hc₀ : 
     Fin.ext ((eraseCornerTableau_val hsize hc₀ t ht ⟨r, ⟨(i, j), hmem⟩⟩).symm.trans
       (congrArg Fin.val hw))
   rw [boxCoord, hy, ← ht_eq, boxCoord_apply]
+
 private theorem eraseCornerTableau_injective (hsize : lam.size = n + 1)
     (hc₀ : (lam r₀).IsCorner c₀) {a₁ a₂ : StandardMultiTableau lam}
     (ha₁ : (a₁ ⟨r₀, ⟨c₀, hc₀.mem⟩⟩).val = n) (ha₂ : (a₂ ⟨r₀, ⟨c₀, hc₀.mem⟩⟩).val = n)
@@ -675,6 +717,7 @@ private theorem eraseCornerTableau_injective (hsize : lam.size = n + 1)
     exact (eraseCornerTableau_val hsize hc₀ a₁ ha₁ ⟨r, ⟨p, hy⟩⟩).symm.trans <|
       (congrArg (fun w ↦ (w ⟨r, ⟨p, hy⟩⟩).val) heq).trans
         (eraseCornerTableau_val hsize hc₀ a₂ ha₂ ⟨r, ⟨p, hy⟩⟩)
+
 private theorem exists_reflTransGen_of_eraseCornerTableau (hsize : lam.size = n + 1)
     (hc₀ : (lam r₀).IsCorner c₀) {w₁ w₂ : StandardMultiTableau (eraseCorner lam r₀ c₀)}
     (h : Relation.ReflTransGen (AdjSwapStep (eraseCorner lam r₀ c₀)) w₁ w₂)

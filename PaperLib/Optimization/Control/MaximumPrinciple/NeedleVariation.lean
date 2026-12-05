@@ -81,17 +81,24 @@ section Accessors
 variable {f : E × U → E} {M L : ℝ}
 
 theorem IsRegularControlField.nonneg_bound (hf : IsRegularControlField f M L) : 0 ≤ M := hf.1
+
 theorem IsRegularControlField.nonneg_lip (hf : IsRegularControlField f M L) : 0 ≤ L := hf.2.1
+
 theorem IsRegularControlField.continuous (hf : IsRegularControlField f M L) : Continuous f :=
   hf.2.2.1
+
 theorem IsRegularControlField.contDiff_state (hf : IsRegularControlField f M L) (u : U) :
     ContDiff ℝ 1 (fun x ↦ f (x, u)) := hf.2.2.2.1 u
+
 theorem IsRegularControlField.differentiable_state (hf : IsRegularControlField f M L) (u : U) :
     Differentiable ℝ (fun x ↦ f (x, u)) := (hf.contDiff_state u).differentiable one_ne_zero
+
 theorem IsRegularControlField.continuous_fderiv (hf : IsRegularControlField f M L) :
     Continuous (fun p : E × U ↦ fderiv ℝ (fun x ↦ f (x, p.2)) p.1) := hf.2.2.2.2.1
+
 theorem IsRegularControlField.norm_le (hf : IsRegularControlField f M L) (x : E) (u : U) :
     ‖f (x, u)‖ ≤ M := hf.2.2.2.2.2.1 x u
+
 theorem IsRegularControlField.norm_fderiv_le (hf : IsRegularControlField f M L) (x : E) (u : U) :
     ‖fderiv ℝ (fun y ↦ f (y, u)) x‖ ≤ L := hf.2.2.2.2.2.2 x u
 
@@ -154,13 +161,16 @@ noncomputable def EkelandControl.rep (u : EkelandControl a b U) : ℝ → U := u
 
 theorem EkelandControl.stronglyMeasurable_rep (u : EkelandControl a b U) :
     StronglyMeasurable u.rep := u.toAEEqFun.stronglyMeasurable
+
 theorem EkelandControl.aestronglyMeasurable_rep (u : EkelandControl a b U) :
     AEStronglyMeasurable u.rep (volume.restrict (Icc a b)) :=
   u.stronglyMeasurable_rep.aestronglyMeasurable
+
 theorem EkelandControl.rep_mk_ae (u : ℝ → U)
     (hu : AEStronglyMeasurable u (volume.restrict (Icc a b))) :
     (EkelandControl.mk (a := a) (b := b) u hu).rep =ᵐ[volume.restrict (Icc a b)] u :=
   AEEqFun.coeFn_mk u hu
+
 theorem EkelandControl.rep_const_ae (v : U) :
     (EkelandControl.const a b v).rep =ᵐ[volume.restrict (Icc a b)] fun _ ↦ v :=
   AEEqFun.coeFn_const ℝ v

@@ -611,9 +611,13 @@ instance : SMul ℝ (WeightedHolder S V α γ) :=
           ((u.abs_sub_le_holSeminorm x y).trans_eq (mul_assoc _ _ _)) (abs_nonneg c)⟩⟩⟩
 
 @[simp] lemma zero_apply (x : S) : (0 : WeightedHolder S V α γ) x = 0 := rfl
+
 @[simp] lemma add_apply (u v : WeightedHolder S V α γ) (x : S) : (u + v) x = u x + v x := rfl
+
 @[simp] lemma neg_apply (u : WeightedHolder S V α γ) (x : S) : (-u) x = -u x := rfl
+
 @[simp] lemma sub_apply (u v : WeightedHolder S V α γ) (x : S) : (u - v) x = u x - v x := rfl
+
 @[simp] lemma smul_apply (c : ℝ) (u : WeightedHolder S V α γ) (x : S) : (c • u) x = c * u x := rfl
 
 instance : AddCommGroup (WeightedHolder S V α γ) where

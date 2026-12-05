@@ -87,29 +87,36 @@ $P(s + t) = P(s) P(t)$ for all $s, t \ge 0$, and $\lim_{t \to 0^+} P(t) = I_S$. 
 def IsStandardStochasticSemigroup (P : ℝ → Matrix S S ℝ) : Prop :=
   (∀ t : ℝ, 0 ≤ t → IsStochasticMatrix (P t)) ∧ P 0 = 1 ∧
     (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → P (s + t) = P s * P t) ∧ Tendsto P (𝓝[≥] 0) (𝓝 1)
+
 /-- Definitional unfolding of `ProbabilityTheory.IsStandardStochasticSemigroup`. -/
 theorem isStandardStochasticSemigroup_def (P : ℝ → Matrix S S ℝ) :
     IsStandardStochasticSemigroup P ↔
       (∀ t : ℝ, 0 ≤ t → IsStochasticMatrix (P t)) ∧ P 0 = 1 ∧
         (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → P (s + t) = P s * P t) ∧ Tendsto P (𝓝[≥] 0) (𝓝 1) := Iff.rfl
+
 @[simp, grind =] theorem isStandardStochasticSemigroup_iff {P : ℝ → Matrix S S ℝ} :
     IsStandardStochasticSemigroup P ↔
       (∀ t : ℝ, 0 ≤ t → IsStochasticMatrix (P t)) ∧ P 0 = 1 ∧
         (∀ s t : ℝ, 0 ≤ s → 0 ≤ t → P (s + t) = P s * P t) ∧ Tendsto P (𝓝[≥] 0) (𝓝 1) := Iff.rfl
+
 /-- Every matrix $P(t)$ ($t \ge 0$) of a standard stochastic semigroup is row-stochastic. -/
 theorem IsStandardStochasticSemigroup.isStochasticMatrix {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 ≤ t) :
     IsStochasticMatrix (P t) := hP.1 t ht
+
 /-- At $t = 0$, a standard stochastic semigroup evaluates to the identity matrix. -/
 theorem IsStandardStochasticSemigroup.zero {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) : P 0 = 1 := hP.2.1
+
 /-- Chapman–Kolmogorov semigroup identity $P(s + t) = P(s) P(t)$ for $s, t \ge 0$. -/
 theorem IsStandardStochasticSemigroup.add {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     P (s + t) = P s * P t := hP.2.2.1 s t hs ht
+
 /-- Standard right-continuity $\lim_{t \to 0^+} P(t) = I_S$ at zero. -/
 theorem IsStandardStochasticSemigroup.tendsto_nhdsWithin_zero {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) : Tendsto P (𝓝[≥] 0) (𝓝 1) := hP.2.2.2
+
 /-- Restricting a standard stochastic semigroup to $\mathbb{R}_{\ge 0}$ yields a
 `ProbabilityTheory.IsMatrixTransitionSemigroup`. -/
 theorem IsStandardStochasticSemigroup.isMatrixTransitionSemigroup {P : ℝ → Matrix S S ℝ}
@@ -117,6 +124,7 @@ theorem IsStandardStochasticSemigroup.isMatrixTransitionSemigroup {P : ℝ → M
     IsMatrixTransitionSemigroup (fun t : NNReal ↦ P t) :=
   ⟨hP.zero, fun s t ↦ hP.add s.coe_nonneg t.coe_nonneg,
     fun t ↦ hP.isStochasticMatrix t.coe_nonneg⟩
+
 /-- Characterization of `ProbabilityTheory.IsStandardStochasticSemigroup` as a matrix transition
 semigroup on $\mathbb{R}_{\ge 0}$ that is right-continuous at $0$. -/
 theorem isStandardStochasticSemigroup_iff_isMatrixTransitionSemigroup_and_tendsto
@@ -127,6 +135,7 @@ theorem isStandardStochasticSemigroup_iff_isMatrixTransitionSemigroup_and_tendst
   rintro ⟨hsemi, htend⟩
   exact ⟨fun t ht ↦ hsemi.isStochasticMatrix ⟨t, ht⟩, hsemi.zero,
     fun s t hs ht ↦ hsemi.add ⟨s, hs⟩ ⟨t, ht⟩, htend⟩
+
 /-- The constant identity family `fun _ ↦ 1` is a standard stochastic semigroup. -/
 theorem isStandardStochasticSemigroup_const_one :
     IsStandardStochasticSemigroup (fun _ : ℝ ↦ (1 : Matrix S S ℝ)) :=
@@ -178,28 +187,36 @@ private abbrev IsStdMatSemigroup (P : ℝ → Matrix S S ℝ) : Prop :=
 private noncomputable def semigroupUnitAux {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     (t : ℝ) (ht : 0 ≤ t) : GL S ℝ :=
   (isUnit_of_standard_matrix_semigroup h.1 h.2.1 h.2.2 ht).unit
+
 private lemma semigroupUnitAux_coe {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     (t : ℝ) (ht : 0 ≤ t) : (semigroupUnitAux h t ht).val = P t := IsUnit.unit_spec _
+
 private lemma semigroupUnitAux_zero {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P) :
     semigroupUnitAux h 0 le_rfl = 1 := Units.ext h.1
+
 private lemma semigroupUnitAux_add {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     semigroupUnitAux h (s + t) (add_nonneg hs ht) =
       semigroupUnitAux h s hs * semigroupUnitAux h t ht := Units.ext (h.2.1 s t hs ht)
+
 private lemma semigroupUnitAux_comm {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     semigroupUnitAux h s hs * semigroupUnitAux h t ht =
       semigroupUnitAux h t ht * semigroupUnitAux h s hs := by
   rw [← semigroupUnitAux_add h hs ht, ← semigroupUnitAux_add h ht hs]; congr 1; ring
+
 private noncomputable def twoSidedCurve {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P) (t : ℝ) :
     GL S ℝ :=
   if ht : 0 ≤ t then semigroupUnitAux h t ht else (semigroupUnitAux h (-t) (by linarith))⁻¹
+
 private lemma twoSidedCurve_of_nonneg {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     {t : ℝ} (ht : 0 ≤ t) : twoSidedCurve h t = semigroupUnitAux h t ht := by
   simp [twoSidedCurve, ht]
+
 private lemma twoSidedCurve_of_neg {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     {t : ℝ} (ht : t < 0) : twoSidedCurve h t = (semigroupUnitAux h (-t) (by linarith))⁻¹ := by
   simp [twoSidedCurve, not_le.mpr ht]
+
 private lemma twoSidedCurve_neg {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P) (t : ℝ) :
     twoSidedCurve h (-t) = (twoSidedCurve h t)⁻¹ := by
   rcases lt_trichotomy t 0 with ht | rfl | ht
@@ -207,6 +224,7 @@ private lemma twoSidedCurve_neg {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigr
   · simp [twoSidedCurve, semigroupUnitAux_zero]
   · rw [twoSidedCurve_of_neg h (by linarith : -t < 0), twoSidedCurve_of_nonneg h ht.le]
     congr 2; ring
+
 private lemma twoSidedCurve_sub_of_nonneg {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     twoSidedCurve h (a - b) = semigroupUnitAux h a ha * (semigroupUnitAux h b hb)⁻¹ := by
@@ -222,6 +240,7 @@ private lemma twoSidedCurve_sub_of_nonneg {P : ℝ → Matrix S S ℝ} (h : IsSt
       rw [← semigroupUnitAux_add h hpos ha]; congr 1; ring
     apply mul_right_cancel (b := semigroupUnitAux h b hb)
     rw [inv_mul_cancel_right, hsum, inv_mul_cancel_left]
+
 private lemma twoSidedCurve_add {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P) (s t : ℝ) :
     twoSidedCurve h (s + t) = twoSidedCurve h s * twoSidedCurve h t := by
   by_cases hs : 0 ≤ s <;> by_cases ht : 0 ≤ t
@@ -254,6 +273,7 @@ private lemma twoSidedCurve_add {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigr
         semigroupUnitAux h (-t) hnt * semigroupUnitAux h (-s) hns := by
       simpa [show -(s + t) = -t + -s by ring] using semigroupUnitAux_add h hnt hns
     rw [hmul, _root_.mul_inv_rev]
+
 private lemma continuous_twoSidedCurve {P : ℝ → Matrix S S ℝ} (h : IsStdMatSemigroup P) :
     Continuous (twoSidedCurve h) := by
   let f := twoSidedCurve h
@@ -431,17 +451,20 @@ semigroup `hP : IsStandardStochasticSemigroup P`. -/
 noncomputable def standardSemigroupGenerator {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) : Matrix S S ℝ :=
   (existsUnique_isMarkovGenerator_of_isStandardStochasticSemigroup hP).choose
+
 /-- `standardSemigroupGenerator hP` is a Markov generator (`Matrix.IsMarkovGenerator`). -/
 theorem isMarkovGenerator_standardSemigroupGenerator {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) :
     (standardSemigroupGenerator hP).IsMarkovGenerator :=
   (existsUnique_isMarkovGenerator_of_isStandardStochasticSemigroup hP).choose_spec.1.1
+
 /-- Exponential representation `P t = NormedSpace.exp (t • standardSemigroupGenerator hP)` for
 all `t ≥ 0`. -/
 theorem apply_eq_exp_smul_standardSemigroupGenerator {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 ≤ t) :
     P t = NormedSpace.exp (t • standardSemigroupGenerator hP) :=
   (existsUnique_isMarkovGenerator_of_isStandardStochasticSemigroup hP).choose_spec.1.2 t ht
+
 /-- Uniqueness of `standardSemigroupGenerator hP`: any matrix `Q` satisfying
 `∀ t ≥ 0, P t = NormedSpace.exp (t • Q)` coincides with `standardSemigroupGenerator hP`. -/
 theorem eq_standardSemigroupGenerator_of_forall_exp_smul {P : ℝ → Matrix S S ℝ}
@@ -451,12 +474,14 @@ theorem eq_standardSemigroupGenerator_of_forall_exp_smul {P : ℝ → Matrix S S
   (existsUnique_generator_of_standard_matrix_semigroup hP.zero
     (fun _ _ hs ht ↦ hP.add hs ht) hP.tendsto_nhdsWithin_zero).unique hQ
     fun _ ht ↦ apply_eq_exp_smul_standardSemigroupGenerator hP ht
+
 /-- The infinitesimal generator extracted from `t ↦ NormedSpace.exp (t • Q)` recovers `Q`. -/
 theorem standardSemigroupGenerator_exp_smul {Q : Matrix S S ℝ}
     (hQ : Q.IsMarkovGenerator) :
     standardSemigroupGenerator (isStandardStochasticSemigroup_exp_smul hQ) = Q :=
   (eq_standardSemigroupGenerator_of_forall_exp_smul
     (isStandardStochasticSemigroup_exp_smul hQ) fun _ _ ↦ rfl).symm
+
 /-- **Forward Kolmogorov differential equation on `[0, ∞)`:** for every `t ≥ 0`, `P` has
 within-set derivative `P t * standardSemigroupGenerator hP` along `Set.Ici 0`. -/
 theorem hasDerivWithinAt_forward_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
@@ -470,6 +495,7 @@ theorem hasDerivWithinAt_forward_of_isStandardStochasticSemigroup {P : ℝ → M
   rw [← apply_eq_exp_smul_standardSemigroupGenerator hP ht] at hd
   exact hd.congr (fun _ hu ↦ apply_eq_exp_smul_standardSemigroupGenerator hP hu)
     (apply_eq_exp_smul_standardSemigroupGenerator hP ht)
+
 /-- **Backward Kolmogorov differential equation on `[0, ∞)`:** for every `t ≥ 0`, `P` has
 within-set derivative `standardSemigroupGenerator hP * P t` along `Set.Ici 0`. -/
 theorem hasDerivWithinAt_backward_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
@@ -483,24 +509,28 @@ theorem hasDerivWithinAt_backward_of_isStandardStochasticSemigroup {P : ℝ → 
   rw [← apply_eq_exp_smul_standardSemigroupGenerator hP ht] at hd
   exact hd.congr (fun _ hu ↦ apply_eq_exp_smul_standardSemigroupGenerator hP hu)
     (apply_eq_exp_smul_standardSemigroupGenerator hP ht)
+
 /-- Right-hand derivative of a standard stochastic semigroup at `t = 0` equals
 `standardSemigroupGenerator hP`. -/
 theorem hasDerivWithinAt_zero_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) :
     HasDerivWithinAt P (standardSemigroupGenerator hP) (Set.Ici 0) 0 := by
   simpa [hP.zero] using hasDerivWithinAt_forward_of_isStandardStochasticSemigroup hP le_rfl
+
 /-- Two-sided Forward Kolmogorov ODE `HasDerivAt P (P t * Q) t` at interior times `t > 0`. -/
 theorem hasDerivAt_forward_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 < t) :
     HasDerivAt P (P t * standardSemigroupGenerator hP) t := by
   have hd := hasDerivWithinAt_forward_of_isStandardStochasticSemigroup hP ht.le
   rwa [HasDerivWithinAt, nhdsWithin_eq_nhds.mpr (Ici_mem_nhds ht)] at hd
+
 /-- Two-sided Backward Kolmogorov ODE `HasDerivAt P (Q * P t) t` at interior times `t > 0`. -/
 theorem hasDerivAt_backward_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 < t) :
     HasDerivAt P (standardSemigroupGenerator hP * P t) t := by
   have hd := hasDerivWithinAt_backward_of_isStandardStochasticSemigroup hP ht.le
   rwa [HasDerivWithinAt, nhdsWithin_eq_nhds.mpr (Ici_mem_nhds ht)] at hd
+
 /-- **Jacobi's determinant formula** for a standard stochastic semigroup:
 `det (P t) = Real.exp (t * (standardSemigroupGenerator hP).trace)` for every `t ≥ 0`. -/
 theorem det_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
@@ -509,11 +539,13 @@ theorem det_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
   rw [apply_eq_exp_smul_standardSemigroupGenerator hP ht]
   open scoped Matrix.Norms.Operator in
   rw [Matrix.det_exp, Matrix.trace_smul, smul_eq_mul, Real.exp_eq_exp_ℝ]
+
 /-- Every transition matrix `P t` (`t ≥ 0`) of a standard stochastic semigroup has strictly
 positive determinant. -/
 theorem det_pos_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 ≤ t) : 0 < (P t).det := by
   rw [det_of_isStandardStochasticSemigroup hP ht]; exact Real.exp_pos _
+
 /-- Every transition matrix `P t` (`t ≥ 0`) of a standard stochastic semigroup has determinant at
 most `1`. -/
 theorem det_le_one_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
@@ -523,6 +555,7 @@ theorem det_le_one_of_isStandardStochasticSemigroup {P : ℝ → Matrix S S ℝ}
   rw [Matrix.trace]
   exact Finset.sum_nonpos fun i _ ↦
     (isMarkovGenerator_standardSemigroupGenerator hP).diag_nonpos i
+
 /-- Continuous one-parameter subgroup `t ↦ exp (t • Q)` in `Matrix.stochasticGroup S` extending a
 standard stochastic semigroup `hP` to all `t : ℝ`. -/
 noncomputable def standardSemigroupOneParameterSubgroup {P : ℝ → Matrix S S ℝ}
@@ -556,11 +589,13 @@ noncomputable def standardSemigroupOneParameterSubgroup {P : ℝ → Matrix S S 
           open scoped Matrix.Norms.Operator in
           exact Matrix.exp_mul_exp_neg (Multiplicative.toAdd x • standardSemigroupGenerator hP)))
       exact (IsUnit.unit_spec _).symm.trans (congrArg Units.val hinv.symm)
+
 @[simp] theorem coe_standardSemigroupOneParameterSubgroup_apply {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) (t : ℝ) :
     (((standardSemigroupOneParameterSubgroup hP (Multiplicative.ofAdd t) :
         Matrix.stochasticGroup S) : GL S ℝ) : Matrix S S ℝ) =
       NormedSpace.exp (t • standardSemigroupGenerator hP) := IsUnit.unit_spec _
+
 /-- For `t ≥ 0`, `standardSemigroupOneParameterSubgroup hP` evaluates to `P t`. -/
 theorem coe_standardSemigroupOneParameterSubgroup_of_nonneg {P : ℝ → Matrix S S ℝ}
     (hP : IsStandardStochasticSemigroup P) {t : ℝ} (ht : 0 ≤ t) :
@@ -568,6 +603,7 @@ theorem coe_standardSemigroupOneParameterSubgroup_of_nonneg {P : ℝ → Matrix 
         Matrix.stochasticGroup S) : GL S ℝ) : Matrix S S ℝ) = P t := by
   rw [coe_standardSemigroupOneParameterSubgroup_apply,
     ← apply_eq_exp_smul_standardSemigroupGenerator hP ht]
+
 /-- Induced continuous one-parameter subgroup in `Matrix.realAffineSubgroup n` associated to a
 standard stochastic semigroup on `Fin (n + 1)` via Poole's isomorphism. -/
 noncomputable def standardSemigroupAffineOneParameterSubgroup {n : ℕ}
@@ -577,6 +613,7 @@ noncomputable def standardSemigroupAffineOneParameterSubgroup {n : ℕ}
     ⟨(Matrix.stochasticGroupContinuousMulEquivAffine n).toMulEquiv.toMonoidHom,
       (Matrix.stochasticGroupContinuousMulEquivAffine n).continuous⟩
     (standardSemigroupOneParameterSubgroup hP)
+
 @[simp] theorem standardSemigroupAffineOneParameterSubgroup_apply {n : ℕ}
     {P : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} (hP : IsStandardStochasticSemigroup P) (t : ℝ) :
     standardSemigroupAffineOneParameterSubgroup hP (Multiplicative.ofAdd t) =
@@ -646,17 +683,21 @@ variable {S : Type*}
 $\pi : S \to \mathbb{R}$, defined entrywise by $Q^*_{ij} = (\pi_j / \pi_i) Q_{ji}$. -/
 noncomputable def timeReversedGenerator (π : S → ℝ) (Q : Matrix S S ℝ) : Matrix S S ℝ :=
   Matrix.of fun i j ↦ (π j / π i) * Q j i
+
 /-- Definitional unfolding of `ProbabilityTheory.timeReversedGenerator`. -/
 theorem timeReversedGenerator_def (π : S → ℝ) (Q : Matrix S S ℝ) :
     timeReversedGenerator π Q = Matrix.of fun i j ↦ (π j / π i) * Q j i := (rfl)
+
 @[simp, grind =] theorem timeReversedGenerator_apply (π : S → ℝ) (Q : Matrix S S ℝ) (i j : S) :
     timeReversedGenerator π Q i j = (π j / π i) * Q j i := (rfl)
+
 /-- Time reversal with respect to a strictly positive vector `π` is an involution:
 `timeReversedGenerator π (timeReversedGenerator π Q) = Q`. -/
 theorem timeReversedGenerator_involutive {π : S → ℝ} (hπ : ∀ i : S, 0 < π i) (Q : Matrix S S ℝ) :
     timeReversedGenerator π (timeReversedGenerator π Q) = Q := by
   ext i j; rw [timeReversedGenerator_apply, timeReversedGenerator_apply]
   have hi : π i ≠ 0 := (hπ i).ne'; have hj : π j ≠ 0 := (hπ j).ne'; field_simp [hi, hj]
+
 /-- Detailed-balance characterization: for a strictly positive vector `π`,
 `timeReversedGenerator π Q = Q` holds if and only if `π i * Q i j = π j * Q j i` for all `i, j`. -/
 theorem timeReversedGenerator_eq_self_iff {π : S → ℝ} (hπ : ∀ i : S, 0 < π i) (Q : Matrix S S ℝ) :
@@ -686,6 +727,7 @@ theorem isMarkovGenerator_timeReversedGenerator {π : S → ℝ} (hπ_pos : ∀ 
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ ↦ by rw [timeReversedGenerator_apply]; ring
     _ = 0 := by rw [hstat_i, mul_zero]
+
 /-- If every row of `Q` sums to `0` and `∀ i, 0 < π i`, then `π` is stationary for
 `timeReversedGenerator π Q` (`π ᵥ* timeReversedGenerator π Q = 0`). -/
 theorem vecMul_timeReversedGenerator_eq_zero {π : S → ℝ} (hπ_pos : ∀ i : S, 0 < π i)
@@ -708,6 +750,7 @@ theorem diagonal_mul_timeReversedGenerator {π : S → ℝ} (hπ : ∀ i : S, 0 
   ext i j
   rw [Matrix.diagonal_mul, Matrix.mul_diagonal, timeReversedGenerator_apply, transpose_apply]
   have hne : π i ≠ 0 := (hπ i).ne'; field_simp [hne]
+
 /-- **Semigroup adjointness of `timeReversedGenerator`:** for every strictly positive `π` and every
 `t : ℝ`, `π i * exp (t • timeReversedGenerator π Q) i j = π j * exp (t • Q) j i`. -/
 theorem mul_exp_smul_timeReversedGenerator {π : S → ℝ} (hπ_pos : ∀ i : S, 0 < π i)
@@ -742,6 +785,7 @@ theorem mul_exp_smul_timeReversedGenerator {π : S → ℝ} (hπ_pos : ∀ i : S
     ((NormedSpace.exp (t • Q))ᵀ * Matrix.diagonal π) i j at hij
   rw [Matrix.diagonal_mul, Matrix.mul_diagonal, transpose_apply] at hij
   linarith
+
 /-- If `Q` is a Markov generator and `π` is a strictly positive stationary vector (`π ᵥ* Q = 0`),
 then `t ↦ NormedSpace.exp (t • timeReversedGenerator π Q)` is a standard stochastic semigroup. -/
 theorem isStandardStochasticSemigroup_exp_smul_timeReversedGenerator {π : S → ℝ}
@@ -749,6 +793,7 @@ theorem isStandardStochasticSemigroup_exp_smul_timeReversedGenerator {π : S →
     (hπ_stat : π ᵥ* Q = 0) :
     IsStandardStochasticSemigroup (fun t : ℝ ↦ NormedSpace.exp (t • timeReversedGenerator π Q)) :=
   isStandardStochasticSemigroup_exp_smul (isMarkovGenerator_timeReversedGenerator hπ_pos hQ hπ_stat)
+
 /-- **Semigroup detailed-balance equivalence:** for a strictly positive vector `π`, the exponential
 semigroup `exp (t • Q)` satisfies detailed balance for all `t ≥ 0` if and only if `Q` satisfies
 detailed balance `π i * Q i j = π j * Q j i` for all `i, j`. -/
@@ -782,12 +827,15 @@ section CycleWitness
 `-1` and unit rate along `(i + 1) mod 3`. -/
 def cycleGeneratorFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then -1 else if j = i + 1 then 1 else 0
+
 /-- Definitional unfolding of `ProbabilityTheory.cycleGeneratorFinThree`. -/
 theorem cycleGeneratorFinThree_def :
     cycleGeneratorFinThree =
       Matrix.of fun i j : Fin 3 ↦ if i = j then -1 else if j = i + 1 then 1 else 0 := (rfl)
+
 @[simp, grind =] theorem cycleGeneratorFinThree_apply (i j : Fin 3) :
     cycleGeneratorFinThree i j = if i = j then -1 else if j = i + 1 then 1 else 0 := (rfl)
+
 /-- `ProbabilityTheory.cycleGeneratorFinThree` is a Markov generator with uniform stationary vector
 `(1 / 3, 1 / 3, 1 / 3)` whose time reversal is a Markov generator strictly distinct from itself. -/
 theorem timeReversedGenerator_cycleGeneratorFinThree_ne :

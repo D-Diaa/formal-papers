@@ -274,13 +274,17 @@ theorem isFacet_iff_finrank_vectorSpan {P F : Set E} :
 
 /-- Every facet of `P` is a face of `P`. -/
 theorem IsFacet.isFace {P F : Set E} (h : IsFacet P F) : IsFace P F := h.1
+
 /-- Every facet of `P` is nonempty. -/
 theorem IsFacet.nonempty {P F : Set E} (h : IsFacet P F) : F.Nonempty := h.2.1
+
 /-- Every facet of `P` is distinct from `P`. -/
 theorem IsFacet.ne {P F : Set E} (h : IsFacet P F) : F ≠ P := h.2.2.1
+
 /-- Every facet of `P` is a strict subset of `P`. -/
 theorem IsFacet.ssubset {P F : Set E} (h : IsFacet P F) : F ⊂ P :=
   h.isFace.subset.ssubset_of_ne h.ne
+
 /-- Every facet of `P` has vector-span dimension one less than `P`. -/
 theorem IsFacet.finrank_vectorSpan {P F : Set E} (h : IsFacet P F) :
     Module.finrank ℝ (vectorSpan ℝ F) + 1 = Module.finrank ℝ (vectorSpan ℝ P) := h.2.2.2

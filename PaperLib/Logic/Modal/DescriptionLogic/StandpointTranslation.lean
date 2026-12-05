@@ -8,31 +8,33 @@ public import PaperLib.Logic.Modal.DescriptionLogic.Standpoint
 This module formalizes the syntactic translation from Standpoint Logic over $\mathcal{ALC}^u$
 (`PaperLib.Logic.Modal.DescriptionLogic.Standpoint`) into $\mathsf{S5}_{\mathcal{ALC}^u}$
 (`ALCS.Concept`, `ALCS.ConceptInclusion`, `ALCS.Ontology` from
-`PaperLib.Logic.Modal.DescriptionLogic.Syntax`) under standard Lean axioms:
+`PaperLib.Logic.Modal.DescriptionLogic.Syntax`):
 - Syntactic translation `Standpoint.Expr.toALCS` of Boolean standpoint expressions into
-  $\mathsf{S5}_{\mathcal{ALC}^u}$-concepts over `(C ⊕ S, R)` and signature preservation
+  $\mathsf{S5}_{\mathcal{ALC}^u}$-concepts over `(C ⊕ S, R)` and its signature characterization
   `Standpoint.Expr.sigSet_toALCS`.
 - Syntactic translation `Standpoint.Concept.toALCS` of standpoint concepts into
-  $\mathsf{S5}_{\mathcal{ALC}^u}$-concepts over `(C ⊕ S, R)` and signature preservation
+  $\mathsf{S5}_{\mathcal{ALC}^u}$-concepts over `(C ⊕ S, R)` and its signature characterization
   `Standpoint.Concept.sigSet_toALCS`.
 - Syntactic translation `Standpoint.Inclusion.toALCS` of standpoint concept inclusions into
-  $\mathsf{S5}_{\mathcal{ALC}^u}$ concept inclusions and signature preservation
+  $\mathsf{S5}_{\mathcal{ALC}^u}$ concept inclusions and its signature characterization
   `Standpoint.Inclusion.sigSet_toALCS`.
 - Proposition-like axioms `Standpoint.propAxiom` and `Standpoint.propAxioms` enforcing global
   uniformity of standpoint atoms across domain objects, together with membership and signature
-  characterizations and a nontriviality witness `Standpoint.exists_toALCS_nontrivial`.
+  characterizations (`Standpoint.mem_propAxioms_iff`, `Standpoint.sigSet_propAxiom`,
+  `Standpoint.sigSet_propAxioms`) and a nontriviality witness
+  `Standpoint.exists_toALCS_nontrivial`.
 
 ## Main declarations
 
 - `Standpoint.Expr.toALCS`, `Standpoint.Expr.sigSet_toALCS`: translation of standpoint
-  expressions and signature preservation.
+  expressions and its reindexed signature set.
 - `Standpoint.Concept.toALCS`, `Standpoint.Concept.sigSet_toALCS`: translation of standpoint
-  concepts and signature preservation.
+  concepts and its reindexed signature set.
 - `Standpoint.Inclusion.toALCS`, `Standpoint.Inclusion.sigSet_toALCS`: translation of standpoint
-  inclusions and signature preservation.
+  inclusions and its reindexed signature set.
 - `Standpoint.propAxiom`, `Standpoint.propAxioms`, `Standpoint.mem_propAxioms_iff`,
-  `Standpoint.sigSet_propAxiom`, `Standpoint.sigSet_propAxioms`: proposition-like axioms and
-  their signatures.
+  `Standpoint.sigSet_propAxiom`, `Standpoint.sigSet_propAxioms`: proposition-like axioms,
+  membership, and signature sets.
 - `Standpoint.exists_toALCS_nontrivial`: nontriviality witness for the translation.
 -/
 
@@ -64,20 +66,27 @@ lemma Expr.toALCS_def (e : Expr S) :
 
 @[simp, grind =] theorem Expr.toALCS_star :
     (Expr.star.toALCS : ALCS.Concept (C ⊕ S) R) = .top := rfl
+
 @[simp, grind =] theorem Expr.toALCS_atom (s : S) :
     ((Expr.atom s).toALCS : ALCS.Concept (C ⊕ S) R) = .atom (Sum.inr s) := rfl
+
 @[simp, grind =] theorem Expr.toALCS_neg (e : Expr S) :
     (e.neg.toALCS : ALCS.Concept (C ⊕ S) R) = .neg e.toALCS := rfl
+
 @[simp, grind =] theorem Expr.toALCS_and (e₁ e₂ : Expr S) :
     ((e₁.and e₂).toALCS : ALCS.Concept (C ⊕ S) R) = .and e₁.toALCS e₂.toALCS := rfl
+
 @[simp, grind =] theorem Expr.toALCS_bot :
     (Expr.bot.toALCS : ALCS.Concept (C ⊕ S) R) = ALCS.Concept.bot := rfl
+
 @[simp, grind =] theorem Expr.toALCS_or (e₁ e₂ : Expr S) :
     ((e₁.or e₂).toALCS : ALCS.Concept (C ⊕ S) R) =
       (e₁.toALCS : ALCS.Concept (C ⊕ S) R).or e₂.toALCS := rfl
+
 @[simp, grind =] theorem Expr.toALCS_imp (e₁ e₂ : Expr S) :
     ((e₁.imp e₂).toALCS : ALCS.Concept (C ⊕ S) R) =
       (e₁.toALCS : ALCS.Concept (C ⊕ S) R).imp e₂.toALCS := rfl
+
 @[simp, grind =] theorem Expr.toALCS_iff (e₁ e₂ : Expr S) :
     ((e₁.iff e₂).toALCS : ALCS.Concept (C ⊕ S) R) =
       (e₁.toALCS : ALCS.Concept (C ⊕ S) R).iff e₂.toALCS := rfl
@@ -115,16 +124,22 @@ lemma Concept.toALCS_def (c : Concept C R S) :
 
 @[simp, grind =] theorem Concept.toALCS_atom (a : C) :
     (Concept.atom a : Concept C R S).toALCS = .atom (Sum.inl a) := rfl
+
 @[simp, grind =] theorem Concept.toALCS_top :
     (Concept.top : Concept C R S).toALCS = .top := rfl
+
 @[simp, grind =] theorem Concept.toALCS_and (c d : Concept C R S) :
     (c.and d).toALCS = .and c.toALCS d.toALCS := rfl
+
 @[simp, grind =] theorem Concept.toALCS_neg (c : Concept C R S) :
     c.neg.toALCS = .neg c.toALCS := rfl
+
 @[simp, grind =] theorem Concept.toALCS_existsRole (r : R) (c : Concept C R S) :
     (Concept.existsRole r c).toALCS = .existsRole r c.toALCS := rfl
+
 @[simp, grind =] theorem Concept.toALCS_existsUniv (c : Concept C R S) :
     c.existsUniv.toALCS = .existsUniv c.toALCS := rfl
+
 @[simp, grind =] theorem Concept.toALCS_box (e : Expr S) (c : Concept C R S) :
     (Concept.box e c).toALCS =
       ALCS.Concept.box ((e.toALCS : ALCS.Concept (C ⊕ S) R).neg.or c.toALCS) := rfl

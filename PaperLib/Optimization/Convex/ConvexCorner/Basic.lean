@@ -115,24 +115,31 @@ theorem isConvexCorner_def {V : Type*} (C : Set (V → ℝ)) :
 /-- A convex corner is compact. -/
 theorem IsConvexCorner.isCompact {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     IsCompact C := hC.1
+
 /-- A convex corner is closed. -/
 theorem IsConvexCorner.isClosed {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     IsClosed C := hC.isCompact.isClosed
+
 /-- A convex corner is convex over $\mathbb{R}$. -/
 theorem IsConvexCorner.convex {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     Convex ℝ C := hC.2.1
+
 /-- Every vector in a convex corner has nonnegative coordinates. -/
 theorem IsConvexCorner.nonneg {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     ∀ x ∈ C, ∀ i, 0 ≤ x i := hC.2.2.1
+
 /-- A convex corner contains a coordinatewise strictly positive vector. -/
 theorem IsConvexCorner.exists_pos {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     ∃ x ∈ C, ∀ i, 0 < x i := hC.2.2.2.1
+
 /-- A convex corner is downward-closed in $\mathbb{R}_+^V$. -/
 theorem IsConvexCorner.down_closed {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     ∀ x ∈ C, ∀ z : V → ℝ, (∀ i, 0 ≤ z i ∧ z i ≤ x i) → z ∈ C := hC.2.2.2.2
+
 /-- A convex corner is nonempty. -/
 theorem IsConvexCorner.nonempty {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     C.Nonempty := let ⟨x, hx, _⟩ := hC.exists_pos; ⟨x, hx⟩
+
 /-- Every convex corner contains the origin `0`. -/
 theorem IsConvexCorner.zero_mem {V : Type*} {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     (0 : V → ℝ) ∈ C :=
@@ -225,19 +232,24 @@ variable {V : Type*} [Fintype V]
 $C^\ast := \{y \in \mathbb{R}_+^V \mid \forall x \in C,\ \sum_i x_i y_i \le 1\}$. -/
 @[expose] def antiblocker (C : Set (V → ℝ)) : Set (V → ℝ) :=
   {y : V → ℝ | (∀ i, 0 ≤ y i) ∧ ∀ x ∈ C, ∑ i, x i * y i ≤ 1}
+
 /-- Defining formula of `antiblocker`. -/
 theorem antiblocker_def (C : Set (V → ℝ)) :
     antiblocker C = {y : V → ℝ | (∀ i, 0 ≤ y i) ∧ ∀ x ∈ C, ∑ i, x i * y i ≤ 1} := rfl
+
 /-- Membership characterization of `antiblocker C`. -/
 @[grind =] theorem mem_antiblocker_iff {C : Set (V → ℝ)} {y : V → ℝ} :
     y ∈ antiblocker C ↔ (∀ i, 0 ≤ y i) ∧ ∀ x ∈ C, ∑ i, x i * y i ≤ 1 := Iff.rfl
+
 /-- Antiblocking is order-reversing with respect to subset inclusion. -/
 theorem antiblocker_anti {C D : Set (V → ℝ)} (h : C ⊆ D) :
     antiblocker D ⊆ antiblocker C := fun _ hy ↦ ⟨hy.1, fun x hx ↦ hy.2 x (h hx)⟩
+
 /-- Every subset of $\mathbb{R}_+^V$ is contained in its double antiblocker. -/
 theorem subset_antiblocker_antiblocker {C : Set (V → ℝ)} (hC : ∀ x ∈ C, ∀ i, 0 ≤ x i) :
     C ⊆ antiblocker (antiblocker C) := fun x hx ↦
   ⟨hC x hx, fun y hy ↦ by simpa only [mul_comm] using hy.2 x hx⟩
+
 /-- The antiblocker of any subset of $\mathbb{R}_+^V$ is downward-closed in $\mathbb{R}_+^V$. -/
 theorem antiblocker_down_closed {C : Set (V → ℝ)} (hC : ∀ x ∈ C, ∀ i, 0 ≤ x i)
     {y : V → ℝ} (hy : y ∈ antiblocker C) {z : V → ℝ} (hz : ∀ i, 0 ≤ z i ∧ z i ≤ y i) :
@@ -262,6 +274,7 @@ theorem isClosed_antiblocker (C : Set (V → ℝ)) : IsClosed (antiblocker C) :=
   exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
     (isClosed_biInter fun x _ ↦ isClosed_le
       (continuous_finsetSum _ fun i _ ↦ continuous_const.mul (continuous_apply i)) continuous_const)
+
 /-- The antiblocker of a convex corner is compact. -/
 theorem IsConvexCorner.isCompact_antiblocker {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     IsCompact (antiblocker C) := by
@@ -275,9 +288,11 @@ theorem IsConvexCorner.isCompact_antiblocker {C : Set (V → ℝ)} (hC : IsConve
       mul_le_mul_of_nonneg_left hle (inv_nonneg.2 (hpos i).le)
   exact (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset
     (isClosed_antiblocker C) hsub
+
 /-- The antiblocker of a convex corner is closed. -/
 theorem IsConvexCorner.isClosed_antiblocker {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     IsClosed (antiblocker C) := hC.isCompact_antiblocker.isClosed
+
 /-- The antiblocker of any subset is convex over $\mathbb{R}$. -/
 theorem convex_antiblocker (C : Set (V → ℝ)) : Convex ℝ (antiblocker C) := by
   intro y₁ hy₁ y₂ hy₂ a b ha hb hab
@@ -289,6 +304,7 @@ theorem convex_antiblocker (C : Set (V → ℝ)) : Convex ℝ (antiblocker C) :=
   simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hsum, hab] using
     add_le_add (mul_le_mul_of_nonneg_left (hy₁.2 x hx) ha)
       (mul_le_mul_of_nonneg_left (hy₂.2 x hx) hb)
+
 /-- The antiblocker of a convex corner is again a convex corner. -/
 theorem IsConvexCorner.isConvexCorner_antiblocker {C : Set (V → ℝ)} (hC : IsConvexCorner C) :
     IsConvexCorner (antiblocker C) := by
@@ -319,15 +335,19 @@ variable {V : Type*} [Fintype V]
 defined by $\sigma_C(w) := \sup_{x \in C} \sum_i w_i x_i$. -/
 @[expose] noncomputable def cornerSupportFun (C : Set (V → ℝ)) (w : V → ℝ) : ℝ :=
   sSup ((fun x : V → ℝ ↦ ∑ i, w i * x i) '' C)
+
 /-- Defining formula of `cornerSupportFun`. -/
 theorem cornerSupportFun_def (C : Set (V → ℝ)) (w : V → ℝ) :
     cornerSupportFun C w = sSup ((fun x : V → ℝ ↦ ∑ i, w i * x i) '' C) := rfl
+
 private lemma continuous_sum_mul (w : V → ℝ) :
     Continuous (fun x : V → ℝ ↦ ∑ i, w i * x i) :=
   continuous_finsetSum _ fun i _ ↦ continuous_const.mul (continuous_apply i)
+
 private lemma bddAbove_sum_mul_image {C : Set (V → ℝ)} (hC : IsCompact C) (w : V → ℝ) :
     BddAbove ((fun x : V → ℝ ↦ ∑ i, w i * x i) '' C) :=
   (hC.image (continuous_sum_mul w)).bddAbove
+
 /-- The support function of a convex corner is attained at some point of the corner. -/
 theorem IsConvexCorner.exists_mem_cornerSupportFun_eq {C : Set (V → ℝ)} (hC : IsConvexCorner C)
     (w : V → ℝ) : ∃ x ∈ C, ∑ i, w i * x i = cornerSupportFun C w := by
@@ -335,26 +355,31 @@ theorem IsConvexCorner.exists_mem_cornerSupportFun_eq {C : Set (V → ℝ)} (hC 
     hC.isCompact.exists_isMaxOn hC.nonempty (continuous_sum_mul w).continuousOn
   exact ⟨x, hx, le_antisymm (le_csSup (bddAbove_sum_mul_image hC.isCompact w) ⟨x, hx, rfl⟩)
     (csSup_le (hC.nonempty.image _) (by rintro _ ⟨y, hy, rfl⟩; exact hmax hy))⟩
+
 /-- Every element of a convex corner bounds `cornerSupportFun` from below. -/
 theorem le_cornerSupportFun {C : Set (V → ℝ)} (hC : IsConvexCorner C) {x : V → ℝ} (hx : x ∈ C)
     (w : V → ℝ) : ∑ i, w i * x i ≤ cornerSupportFun C w :=
   le_csSup (bddAbove_sum_mul_image hC.isCompact w) ⟨x, hx, rfl⟩
+
 /-- Upper-bound characterization of `cornerSupportFun` for a convex corner. -/
 theorem cornerSupportFun_le_iff {C : Set (V → ℝ)} (hC : IsConvexCorner C) {w : V → ℝ} {r : ℝ} :
     cornerSupportFun C w ≤ r ↔ ∀ x ∈ C, ∑ i, w i * x i ≤ r := by
   rw [cornerSupportFun_def, csSup_le_iff (bddAbove_sum_mul_image hC.isCompact w)
     (hC.nonempty.image _)]
   exact ⟨fun h x hx ↦ h _ ⟨x, hx, rfl⟩, by rintro h _ ⟨x, hx, rfl⟩; exact h x hx⟩
+
 /-- The support function of a convex corner is nonnegative everywhere. -/
 theorem cornerSupportFun_nonneg {C : Set (V → ℝ)} (hC : IsConvexCorner C) (w : V → ℝ) :
     0 ≤ cornerSupportFun C w := by
   simpa using le_cornerSupportFun hC hC.zero_mem w
+
 /-- Monotonicity of `cornerSupportFun` in the weight vector. -/
 theorem cornerSupportFun_mono {C : Set (V → ℝ)} (hC : IsConvexCorner C) {w₁ w₂ : V → ℝ}
     (h : ∀ i, w₁ i ≤ w₂ i) : cornerSupportFun C w₁ ≤ cornerSupportFun C w₂ :=
   (cornerSupportFun_le_iff hC).2 fun x hx ↦
     (Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (h i) (hC.nonneg x hx i)).trans
       (le_cornerSupportFun hC hx w₂)
+
 /-- The support function vanishes at the zero weight vector. -/
 @[simp] theorem cornerSupportFun_zero (C : Set (V → ℝ)) : cornerSupportFun C 0 = 0 := by
   rw [cornerSupportFun_def]
@@ -366,6 +391,7 @@ theorem cornerSupportFun_mono {C : Set (V → ℝ)} (hC : IsConvexCorner C) {w�
         Set.mem_singleton_iff]
       exact ⟨fun ⟨_, _, hr⟩ ↦ hr.symm, fun hr ↦ let ⟨x, hx⟩ := hne; ⟨x, hx, hr.symm⟩⟩
     rw [himg, csSup_singleton]
+
 /-- Positive homogeneity of `cornerSupportFun` in the weight vector. -/
 theorem cornerSupportFun_smul {C : Set (V → ℝ)} (hC : IsConvexCorner C) {c : ℝ} (hc : 0 ≤ c)
     (w : V → ℝ) : cornerSupportFun C (c • w) = c * cornerSupportFun C w := by
@@ -376,6 +402,7 @@ theorem cornerSupportFun_smul {C : Set (V → ℝ)} (hC : IsConvexCorner C) {c :
     ((cornerSupportFun_le_iff hC).2 fun y hy ↦
       hmul y ▸ mul_le_mul_of_nonneg_left (le_cornerSupportFun hC hy w) hc)
     (by rw [← hx_eq, ← hmul]; exact le_cornerSupportFun hC hx (c • w))
+
 /-- Subadditivity of `cornerSupportFun` in the weight vector. -/
 theorem cornerSupportFun_add_le {C : Set (V → ℝ)} (hC : IsConvexCorner C) (w₁ w₂ : V → ℝ) :
     cornerSupportFun C (w₁ + w₂) ≤ cornerSupportFun C w₁ + cornerSupportFun C w₂ :=

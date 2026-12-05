@@ -28,17 +28,21 @@ namespace DeltaRing
 /-- Universal `p`-adic addition carry polynomial. -/
 @[expose] def carry (p : ℕ) {A : Type*} [CommSemiring A] (x y : A) : A :=
   ∑ i ∈ Finset.Ioo 0 p, ((p.choose i / p : ℕ) : A) * x ^ i * y ^ (p - i)
+
 /-- Explicit sum expansion of `DeltaRing.carry`. -/
 theorem carry_def (p : ℕ) {A : Type*} [CommSemiring A] (x y : A) :
     carry p x y = ∑ i ∈ Finset.Ioo 0 p, ((p.choose i / p : ℕ) : A) * x ^ i * y ^ (p - i) := rfl
+
 /-- Evaluating `DeltaRing.carry p` with left argument `0` gives `0`. -/
 @[simp, grind =] theorem carry_zero_left (p : ℕ) {A : Type*} [CommSemiring A] (y : A) :
     carry p 0 y = 0 :=
   Finset.sum_eq_zero fun _ hi ↦ by rw [zero_pow (Finset.mem_Ioo.mp hi).1.ne', mul_zero, zero_mul]
+
 /-- Evaluating `DeltaRing.carry p` with right argument `0` gives `0`. -/
 @[simp, grind =] theorem carry_zero_right (p : ℕ) {A : Type*} [CommSemiring A] (x : A) :
     carry p x 0 = 0 := Finset.sum_eq_zero fun _ hi ↦ by
   rw [zero_pow (Nat.sub_ne_zero_of_lt (Finset.mem_Ioo.mp hi).2), mul_zero]
+
 /-- Symmetry of the `p`-adic addition carry polynomial. -/
 theorem carry_comm (p : ℕ) {A : Type*} [CommSemiring A] (x y : A) : carry p x y = carry p y x := by
   refine Finset.sum_nbij (p - ·)
@@ -54,10 +58,12 @@ theorem carry_comm (p : ℕ) {A : Type*} [CommSemiring A] (x y : A) : carry p x 
         Nat.sub_sub_self hjp.le⟩)
     fun i hi ↦ by
       have hip := (Finset.mem_Ioo.mp hi).2.le; rw [Nat.choose_symm hip, Nat.sub_sub_self hip]; ring
+
 /-- Any semiring homomorphism preserves `DeltaRing.carry`. -/
 theorem map_carry (p : ℕ) {A B : Type*} [CommSemiring A] [CommSemiring B]
     {F : Type*} [FunLike F A B] [RingHomClass F A B] (f : F) (x y : A) :
     f (carry p x y) = carry p (f x) (f y) := by simp [carry_def]
+
 /-- Homogeneity of degree `p` of `DeltaRing.carry`. -/
 theorem carry_mul_distrib (p : ℕ) {A : Type*} [CommSemiring A] (z x y : A) :
     carry p (z * x) (z * y) = z ^ p * carry p x y := by
@@ -66,6 +72,7 @@ theorem carry_mul_distrib (p : ℕ) {A : Type*} [CommSemiring A] (z x y : A) :
       (z ^ (p - i) * y ^ (p - i)) = (z ^ i * z ^ (p - i)) *
       (((p.choose i / p : ℕ) : A) * x ^ i * y ^ (p - i)) by ring, ← pow_add,
     Nat.add_sub_of_le (Finset.mem_Ioo.mp hi).2.le]
+
 /-- Binomial identity `(x + y) ^ p = x ^ p + y ^ p + p * carry p x y` at a prime `p`. -/
 theorem add_pow_eq_add_pow_add_p_mul_carry {p : ℕ} [Fact p.Prime] {A : Type*} [CommSemiring A]
     (x y : A) : (x + y) ^ p = x ^ p + y ^ p + (p : A) * carry p x y := by
@@ -99,6 +106,7 @@ namespace DeltaRing
 /-- The `p`-derivation `δ : A → A` of a `δ`-ring `A` at the prime `p`. -/
 @[expose] def delta (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A] (x : A) : A :=
   DeltaRing.delta' (p := p) x
+
 /-- Two `DeltaRing p A` structures with the same `p`-derivation coincide. -/
 @[ext] theorem ext {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A] {inst₁ inst₂ : DeltaRing p A}
     (h : ∀ x : A, @delta p _ A _ inst₁ x = @delta p _ A _ inst₂ x) : inst₁ = inst₂ := by
@@ -107,11 +115,14 @@ section CoreLaws
 variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A]
 /-- In every `δ`-ring, `δ(0) = 0`. -/
 @[simp, grind =] theorem delta_zero : delta p (0 : A) = 0 := DeltaRing.delta_zero'
+
 /-- In every `δ`-ring, `δ(1) = 0`. -/
 @[simp, grind =] theorem delta_one : delta p (1 : A) = 0 := DeltaRing.delta_one'
+
 /-- Additive law for `DeltaRing.delta`. -/
 theorem delta_add (x y : A) : delta p (x + y) = delta p x + delta p y - carry p x y :=
   DeltaRing.delta_add' x y
+
 /-- Multiplicative law for `DeltaRing.delta`. -/
 theorem delta_mul (x y : A) :
     delta p (x * y) = x ^ p * delta p y + y ^ p * delta p x + (p : A) * delta p x * delta p y :=
@@ -130,12 +141,15 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A]
 /-- Evaluation formula `φ(x) = x ^ p + p * δ(x)` for the Frobenius lift. -/
 @[simp, grind =]
 theorem frobeniusLift_apply (x : A) : frobeniusLift p x = x ^ p + (p : A) * delta p x := rfl
+
 /-- Difference `φ(x) - x ^ p = p * δ(x)` for the Frobenius lift on a `δ`-ring. -/
 theorem frobeniusLift_sub_pow (x : A) : frobeniusLift p x - x ^ p = (p : A) * delta p x :=
   add_sub_cancel_left _ _
+
 /-- Value of `DeltaRing.delta` on `-x`. -/
 theorem delta_neg (x : A) : delta p (-x) = carry p x (-x) - delta p x := by
   have h := delta_add (p := p) x (-x); rw [add_neg_cancel, delta_zero] at h; linear_combination -h
+
 /-- Value of `DeltaRing.delta` on `x - y`. -/
 theorem delta_sub (x y : A) :
     delta p (x - y) = delta p x - delta p y + carry p y (-y) - carry p x (-y) := by
@@ -157,14 +171,17 @@ end DerivedLaws
     change f (delta p x) = delta p (f x) at hx; change f (delta p y) = delta p (f y) at hy
     change f (delta p (x * y)) = delta p (f (x * y))
     simp only [delta_mul, map_add, map_mul, map_pow, map_natCast, hx, hy]
+
 /-- Membership criterion for the `δ`-compatibility subring `compatSubring p f`. -/
 @[simp, grind =]
 theorem mem_compatSubring_iff {p : ℕ} [Fact p.Prime] {A B : Type*} [CommRing A] [CommRing B]
     [DeltaRing p A] [DeltaRing p B] {f : A →+* B} {x : A} :
     x ∈ compatSubring p f ↔ f (delta p x) = delta p (f x) := Iff.rfl
+
 private theorem eq_of_isSMulRegular_natCast_mul {p : ℕ} {A : Type*} [CommRing A]
     (hp : IsSMulRegular A (p : A)) {x y : A} (h : (p : A) * x = (p : A) * y) : x = y :=
   hp (by simpa only [smul_eq_mul] using h)
+
 /-- Constructs `DeltaRing p A` on a `p`-torsion-free ring from `φ : A →+* A` and `d : A → A` with
 `φ(x) = x ^ p + p * d(x)`, making `DeltaRing.delta p x` definitionally `d x`. -/
 @[expose, instance_reducible]
@@ -184,6 +201,7 @@ def ofFrobeniusLift (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A]
   delta_mul' x y := by
     have hxy := hd (x * y); rw [map_mul, hd x, hd y, mul_pow] at hxy
     exact eq_of_isSMulRegular_natCast_mul hp (by linear_combination -hxy)
+
 /-- Constructs `DeltaRing p A` on a `p`-torsion-free ring from `φ : A →+* A` lifting Frobenius. -/
 @[instance_reducible]
 noncomputable def ofFrobeniusLiftExists (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A]
@@ -196,20 +214,24 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
 @[simp] theorem delta_ofFrobeniusLift (hp : IsSMulRegular A (p : A)) (φ : A →+* A) (d : A → A)
     (hd : ∀ x : A, φ x = x ^ p + (p : A) * d x) (x : A) :
     @delta p _ A _ (ofFrobeniusLift p hp φ d hd) x = d x := rfl
+
 /-- The Frobenius lift of `ofFrobeniusLift p hp φ d hd` equals `φ`. -/
 @[simp] theorem frobeniusLift_ofFrobeniusLift (hp : IsSMulRegular A (p : A)) (φ : A →+* A)
     (d : A → A) (hd : ∀ x : A, φ x = x ^ p + (p : A) * d x) :
     @frobeniusLift p _ A _ (ofFrobeniusLift p hp φ d hd) = φ := by ext x; exact (hd x).symm
+
 /-- The Frobenius lift of `ofFrobeniusLiftExists p hp φ hφ` equals `φ`. -/
 theorem frobeniusLift_ofFrobeniusLiftExists (hp : IsSMulRegular A (p : A)) (φ : A →+* A)
     (hφ : ∀ x : A, ∃ y : A, φ x = x ^ p + (p : A) * y) :
     @frobeniusLift p _ A _ (ofFrobeniusLiftExists p hp φ hφ) = φ :=
   frobeniusLift_ofFrobeniusLift hp φ _ _
+
 /-- On a `p`-torsion-free ring `A`, `DeltaRing p A` is uniquely determined by `frobeniusLift p`. -/
 theorem ext_of_isSMulRegular (hp : IsSMulRegular A (p : A)) {inst₁ inst₂ : DeltaRing p A}
     (hφ : @frobeniusLift p _ A _ inst₁ = @frobeniusLift p _ A _ inst₂) : inst₁ = inst₂ := by
   ext x; have hx := RingHom.congr_fun hφ x; simp only [frobeniusLift_apply, add_right_inj] at hx
   exact eq_of_isSMulRegular_natCast_mul hp hx
+
 private theorem frobeniusLift_delta_of_isSMulRegular [DeltaRing p A]
     (hp : IsSMulRegular A (p : A)) (x : A) :
     frobeniusLift p (delta p x) = delta p (frobeniusLift p x) := by
@@ -231,6 +253,7 @@ section IntAndCasts
 variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
 /-- Formula for `DeltaRing.delta p` on integers. -/
 theorem delta_int_def (n : ℤ) : delta p n = (n - n ^ p) / (p : ℤ) := rfl
+
 /-- The Frobenius lift on the canonical `δ`-ring `ℤ` is the identity homomorphism. -/
 @[simp, grind =] theorem frobeniusLift_int : frobeniusLift p = RingHom.id ℤ :=
   frobeniusLift_ofFrobeniusLift _ _ _ _
@@ -239,10 +262,12 @@ variable [DeltaRing p A]
 theorem delta_intCast (n : ℤ) : delta p (n : A) = (((n - n ^ p) / (p : ℤ) : ℤ) : A) := by
   simpa [mem_compatSubring_iff, delta_int_def] using
     (intCast_mem (compatSubring p (Int.castRingHom A)) n).symm
+
 /-- Value of `DeltaRing.delta p` on `(n : A)` for `n : ℕ`. -/
 theorem delta_natCast (n : ℕ) :
     delta p (n : A) = ((((n : ℤ) - (n : ℤ) ^ p) / (p : ℤ) : ℤ) : A) := by
   simpa only [Int.cast_natCast] using delta_intCast (p := p) (A := A) (n : ℤ)
+
 /-- In every `δ`-ring `A`, `δ(p) = 1 - p ^ (p - 1)`. -/
 @[simp, grind =] theorem delta_natCast_p : delta p (p : A) = 1 - (p : A) ^ (p - 1) := by
   have hp : p.Prime := Fact.out
@@ -252,11 +277,13 @@ theorem delta_natCast (n : ℕ) :
     rw [show (p : ℤ) - (p : ℤ) ^ p = (p : ℤ) * (1 - (p : ℤ) ^ (p - 1)) by rw [hpow]; ring,
       Int.mul_ediv_cancel_left _ (Nat.cast_ne_zero.mpr hp.ne_zero)]
   rw [delta_natCast, hdiv]; push_cast; rfl
+
 /-- If `(p : A) = 0` in a `δ`-ring `A`, then `A` is `Subsingleton`. -/
 theorem subsingleton_of_natCast_p_eq_zero (hp0 : (p : A) = 0) : Subsingleton A := by
   have h := delta_natCast_p (p := p) (A := A)
   rw [hp0, delta_zero, zero_pow (Nat.sub_ne_zero_of_lt (Fact.out : p.Prime).one_lt), sub_zero] at h
   exact subsingleton_of_zero_eq_one h
+
 /-- In every nontrivial `δ`-ring `A` at `p`, `(p : A) ≠ 0`. -/
 theorem natCast_p_ne_zero [Nontrivial A] : (p : A) ≠ 0 := fun hp0 ↦ by
   have := subsingleton_of_natCast_p_eq_zero hp0; exact false_of_nontrivial_of_subsingleton A
@@ -282,36 +309,48 @@ variable {p : ℕ} [Fact p.Prime] {A B C D : Type*} [CommRing A] [CommRing B] [C
 instance instFunLike : FunLike (A →δ[p] B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- `RingHomClass` instance for bundled `δ`-ring homomorphisms. -/
 instance instRingHomClass : RingHomClass (A →δ[p] B) A B where
   map_mul f := f.map_mul'; map_one f := f.map_one'
   map_add f := f.map_add'; map_zero f := f.map_zero'
+
 /-- The underlying ring homomorphism of a `δ`-ring homomorphism coerces to the same function. -/
 @[simp, grind =] theorem coe_toRingHom (f : A →δ[p] B) : ⇑f.toRingHom = f := rfl
+
 /-- Applying the underlying ring homomorphism of `f : A →δ[p] B` agrees with applying `f`. -/
 @[simp, grind =] theorem toRingHom_apply (f : A →δ[p] B) (x : A) : f.toRingHom x = f x := rfl
+
 /-- Two `δ`-ring homomorphisms agreeing pointwise are equal. -/
 @[ext] theorem ext {f g : A →δ[p] B} (h : ∀ x : A, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- A `δ`-ring homomorphism commutes with `DeltaRing.delta p`. -/
 @[simp, grind =] theorem map_delta (f : A →δ[p] B) (x : A) :
     f (DeltaRing.delta p x) = DeltaRing.delta p (f x) := f.map_delta' x
+
 /-- Every `δ`-ring homomorphism commutes with `DeltaRing.frobeniusLift p`. -/
 theorem map_frobeniusLift (f : A →δ[p] B) (x : A) :
     f (DeltaRing.frobeniusLift p x) = DeltaRing.frobeniusLift p (f x) := by
   simp [DeltaRing.frobeniusLift_apply]
+
 /-- The identity `δ`-ring homomorphism acts as the identity function. -/
 @[simp, grind =] theorem id_apply (x : A) : DeltaRingHom.id p A x = x := rfl
+
 /-- Composition of `δ`-ring homomorphisms. -/
 @[expose] def comp (g : B →δ[p] C) (f : A →δ[p] B) : A →δ[p] C where
   toRingHom := g.toRingHom.comp f.toRingHom; map_delta' x := by simp
+
 /-- Pointwise evaluation of a composition of `δ`-ring homomorphisms. -/
 @[simp, grind =]
 theorem comp_apply (g : B →δ[p] C) (f : A →δ[p] B) (x : A) : g.comp f x = g (f x) := rfl
+
 /-- Associativity of composition of `δ`-ring homomorphisms. -/
 theorem comp_assoc (h : C →δ[p] D) (g : B →δ[p] C) (f : A →δ[p] B) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 /-- Post-composing a `δ`-ring homomorphism with `DeltaRingHom.id` leaves it unchanged. -/
 @[simp, grind =] theorem id_comp (f : A →δ[p] B) : (DeltaRingHom.id p B).comp f = f := by ext; rfl
+
 /-- Pre-composing a `δ`-ring homomorphism with `DeltaRingHom.id` leaves it unchanged. -/
 @[simp, grind =] theorem comp_id (f : A →δ[p] B) : f.comp (DeltaRingHom.id p A) = f := by ext; rfl
 end API
@@ -335,26 +374,35 @@ variable {p : ℕ} [Fact p.Prime] {A B C : Type*}
 instance instEquivLike : EquivLike (A ≃δ[p] B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact DFunLike.coe_injective h
+
 /-- `RingEquivClass` instance for bundled `δ`-ring equivalences. -/
 instance instRingEquivClass : RingEquivClass (A ≃δ[p] B) A B where
   map_mul e := e.map_mul'; map_add e := e.map_add'
+
 /-- The underlying ring equivalence of a `δ`-ring equivalence coerces to the same function. -/
 @[simp, grind =] theorem coe_toRingEquiv (e : A ≃δ[p] B) : ⇑e.toRingEquiv = e := rfl
+
 /-- Applying the underlying ring equivalence of `e : A ≃δ[p] B` agrees with applying `e`. -/
 @[simp, grind =] theorem toRingEquiv_apply (e : A ≃δ[p] B) (x : A) : e.toRingEquiv x = e x := rfl
+
 /-- Two `δ`-ring equivalences agreeing pointwise are equal. -/
 @[ext] theorem ext {e₁ e₂ : A ≃δ[p] B} (h : ∀ x : A, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- A `δ`-ring equivalence commutes with `DeltaRing.delta p`. -/
 @[simp, grind =] theorem map_delta (e : A ≃δ[p] B) (x : A) :
     e (DeltaRing.delta p x) = DeltaRing.delta p (e x) := e.map_delta' x
+
 /-- Underlying `δ`-ring homomorphism of a `δ`-ring equivalence. -/
 @[expose] def toDeltaRingHom (e : A ≃δ[p] B) : A →δ[p] B where
   toRingHom := e.toRingEquiv.toRingHom; map_delta' := e.map_delta'
+
 /-- Applying `e.toDeltaRingHom` agrees with applying `e : A ≃δ[p] B`. -/
 @[simp, grind =]
 theorem toDeltaRingHom_apply (e : A ≃δ[p] B) (x : A) : e.toDeltaRingHom x = e x := rfl
+
 /-- The identity `δ`-ring equivalence acts as the identity function. -/
 @[simp, grind =] theorem refl_apply (x : A) : DeltaRingEquiv.refl p A x = x := rfl
+
 /-- Inverse of a `δ`-ring equivalence. -/
 @[expose] def symm (e : A ≃δ[p] B) : B ≃δ[p] A where
   toRingEquiv := e.toRingEquiv.symm
@@ -364,24 +412,31 @@ theorem toDeltaRingHom_apply (e : A ≃δ[p] B) (x : A) : e.toDeltaRingHom x = e
     rw [map_delta]
     change e.toFun (e.invFun (DeltaRing.delta p y)) = DeltaRing.delta p (e.toFun (e.invFun y))
     rw [e.right_inv, e.right_inv]
+
 /-- Applying `e.symm` after `e` recovers the original element. -/
 @[simp, grind =]
 theorem symm_apply_apply (e : A ≃δ[p] B) (x : A) : DeltaRingEquiv.symm e (e x) = x := e.left_inv x
+
 /-- Applying `e` after `e.symm` recovers the original element. -/
 @[simp, grind =]
 theorem apply_symm_apply (e : A ≃δ[p] B) (y : B) : e (DeltaRingEquiv.symm e y) = y := e.right_inv y
+
 /-- Taking the inverse of a `δ`-ring equivalence twice returns the original equivalence. -/
 @[simp, grind =]
 theorem symm_symm (e : A ≃δ[p] B) : DeltaRingEquiv.symm (DeltaRingEquiv.symm e) = e := by ext; rfl
+
 /-- Transitive composition of `δ`-ring equivalences. -/
 @[expose] def trans (e₁ : A ≃δ[p] B) (e₂ : B ≃δ[p] C) : A ≃δ[p] C where
   toRingEquiv := e₁.toRingEquiv.trans e₂.toRingEquiv; map_delta' x := by simp
+
 /-- Pointwise evaluation of the transitive composition of `δ`-ring equivalences. -/
 @[simp, grind =] theorem trans_apply (e₁ : A ≃δ[p] B) (e₂ : B ≃δ[p] C) (x : A) :
     DeltaRingEquiv.trans e₁ e₂ x = e₂ (e₁ x) := rfl
+
 /-- Composing `e.symm` with `e` yields the identity `δ`-ring equivalence. -/
 @[simp, grind =] theorem symm_trans_self (e : A ≃δ[p] B) :
     DeltaRingEquiv.trans (DeltaRingEquiv.symm e) e = DeltaRingEquiv.refl p B := by ext; simp
+
 /-- Composing `e` with `e.symm` yields the identity `δ`-ring equivalence. -/
 @[simp, grind =] theorem self_trans_symm (e : A ≃δ[p] B) :
     DeltaRingEquiv.trans e (DeltaRingEquiv.symm e) = DeltaRingEquiv.refl p A := by ext; simp
@@ -394,24 +449,31 @@ namespace FreeDeltaRing
 /-- Commutative ring structure on `FreeDeltaRing p ι`. -/
 noncomputable instance instCommRing (p : ℕ) (ι : Type*) : CommRing (FreeDeltaRing p ι) :=
   inferInstanceAs (CommRing (MvPolynomial (ι × ℕ) ℤ))
+
 /-- Integral domain structure on `FreeDeltaRing p ι`. -/
 noncomputable instance instIsDomain (p : ℕ) (ι : Type*) : IsDomain (FreeDeltaRing p ι) :=
   inferInstanceAs (IsDomain (MvPolynomial (ι × ℕ) ℤ))
+
 /-- Characteristic zero instance on `FreeDeltaRing p ι`. -/
 noncomputable instance instCharZero (p : ℕ) (ι : Type*) : CharZero (FreeDeltaRing p ι) :=
   inferInstanceAs (CharZero (MvPolynomial (ι × ℕ) ℤ))
+
 /-- The `k`-th `δ`-jet variable `x_{i, k}` in `FreeDeltaRing p ι`. -/
 @[expose] noncomputable def jet (p : ℕ) {ι : Type*} (i : ι) (k : ℕ) : FreeDeltaRing p ι :=
   MvPolynomial.X (i, k)
+
 /-- The canonical `i`-th generator `x_i = jet p i 0` of `FreeDeltaRing p ι`. -/
 @[expose] noncomputable def of (p : ℕ) {ι : Type*} (i : ι) : FreeDeltaRing p ι := jet p i 0
+
 /-- `FreeDeltaRing.of` is the `0`-th jet. -/
 theorem of_def (p : ℕ) {ι : Type*} (i : ι) : of p i = jet p i 0 := rfl
+
 /-- Ring endomorphism of `FreeDeltaRing p ι` sending `x_{i, k}` to `x_{i, k}^p + p * x_{i, k+1}`. -/
 @[expose] noncomputable def jetFrobeniusHom (p : ℕ) (ι : Type*) :
     FreeDeltaRing p ι →+* FreeDeltaRing p ι :=
   MvPolynomial.eval₂Hom (Int.castRingHom (FreeDeltaRing p ι))
     fun ik ↦ jet p ik.1 ik.2 ^ p + (p : FreeDeltaRing p ι) * jet p ik.1 (ik.2 + 1)
+
 /-- Canonical `δ`-ring structure on `FreeDeltaRing p ι`, sending `jet p i k` to `jet p i (k+1)`. -/
 noncomputable instance instDeltaRing (p : ℕ) [Fact p.Prime] {ι : Type*} :
     DeltaRing p (FreeDeltaRing p ι) :=
@@ -450,6 +512,7 @@ theorem delta_jet (i : ι) (k : ℕ) : DeltaRing.delta p (jet p i k) = jet p i (
       jet p i k ^ p + (p : FreeDeltaRing p ι) * jet p i (k + 1) := MvPolynomial.eval₂_X _ _ (i, k)
   rw [RingHom.congr_fun hφ (jet p i k), h2, add_right_inj] at h1
   exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) h1.symm
+
 /-- Iterated `δ` applied to `FreeDeltaRing.of p i` yields `FreeDeltaRing.jet p i k`. -/
 theorem delta_iterate_of (i : ι) (k : ℕ) : (DeltaRing.delta p)^[k] (of p i) = jet p i k := by
   induction k with
@@ -472,6 +535,7 @@ variable {A : Type*} [CommRing A] [DeltaRing p A]
     change ev (DeltaRing.delta p (jet p ik.1 ik.2)) = DeltaRing.delta p (ev (jet p ik.1 ik.2))
     rw [delta_jet, show ev (jet p ik.1 (ik.2 + 1)) = _ from MvPolynomial.eval₂_X _ _ _,
       show ev (jet p ik.1 ik.2) = _ from MvPolynomial.eval₂_X _ _ _, Function.iterate_succ_apply']
+
 /-- Universal property of `FreeDeltaRing p ι`: `(FreeDeltaRing p ι →δ[p] A) ≃ (ι → A)`. -/
 @[expose] noncomputable def liftEquiv : (FreeDeltaRing p ι →δ[p] A) ≃ (ι → A) where
   toFun f i := f (of p i)
@@ -487,13 +551,16 @@ variable {A : Type*} [CommRing A] [DeltaRing p A]
     | zero => rfl
     | succ k ih => rw [Function.iterate_succ_apply', ih, ← f.map_delta, delta_jet]
   right_inv v := funext fun i ↦ MvPolynomial.eval₂_X _ _ (i, 0)
+
 /-- The forward map of `FreeDeltaRing.liftEquiv` evaluates a morphism on generators `of p i`. -/
 @[simp, grind =]
 theorem liftEquiv_apply (f : FreeDeltaRing p ι →δ[p] A) (i : ι) : liftEquiv f i = f (of p i) := rfl
+
 /-- The lifted morphism `liftEquiv.symm v` sends each generator `of p i` to `v i`. -/
 @[simp, grind =]
 theorem liftEquiv_symm_apply_of (v : ι → A) (i : ι) : liftEquiv.symm v (of p i) = v i :=
   congrFun (liftEquiv.apply_symm_apply v) i
+
 /-- The lifted morphism `liftEquiv.symm v` sends `jet p i k` to `δ^[k] (v i)`. -/
 @[simp, grind =]
 theorem liftEquiv_symm_apply_jet (v : ι → A) (i : ι) (k : ℕ) :
@@ -523,6 +590,7 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
 private theorem witt_ghostComponent_one (z : WittVector p A) :
     WittVector.ghostComponent 1 z = z.coeff 0 ^ p + (p : A) * z.coeff 1 := by
   rw [WittVector.ghostComponent_apply, wittPolynomial_one]; simp; ring
+
 private theorem witt_add_coeff_one (x y : WittVector p A) :
     (x + y).coeff 1 = x.coeff 1 + y.coeff 1 - carry p (x.coeff 0) (y.coeff 0) := by
   let X₀ : WittVector p (MvPolynomial (Fin 2 × ℕ) ℤ) := WittVector.mk p (MvPolynomial.X ⟨0, ·⟩)
@@ -546,6 +614,7 @@ private theorem witt_add_coeff_one (x y : WittVector p A) :
     show ev (X₀.coeff 1) = x.coeff 1 from MvPolynomial.eval₂_X _ _ (0, 1),
     show ev (Y₀.coeff 0) = y.coeff 0 from MvPolynomial.eval₂_X _ _ (1, 0),
     show ev (Y₀.coeff 1) = y.coeff 1 from MvPolynomial.eval₂_X _ _ (1, 1)] at hev
+
 private theorem truncatedWittTwo_add_coeff_one (x y : TruncatedWittVector p 2 A) :
     (x + y).coeff 1 = x.coeff 1 + y.coeff 1 - carry p (x.coeff 0) (y.coeff 0) := by
   change (WittVector.truncateFun 2 (x.out + y.out)).coeff 1 = _
@@ -553,6 +622,7 @@ private theorem truncatedWittTwo_add_coeff_one (x y : TruncatedWittVector p 2 A)
   exact congrArg₂ (· - ·)
     (congrArg₂ (· + ·) (TruncatedWittVector.coeff_out x 1) (TruncatedWittVector.coeff_out y 1))
     (congrArg₂ (carry p) (TruncatedWittVector.coeff_out x 0) (TruncatedWittVector.coeff_out y 0))
+
 private theorem truncatedWittTwo_mul_coeff_one (x y : TruncatedWittVector p 2 A) :
     (x * y).coeff 1 = x.coeff 0 ^ p * y.coeff 1 + y.coeff 0 ^ p * x.coeff 1 +
       (p : A) * x.coeff 1 * y.coeff 1 := by
@@ -582,6 +652,7 @@ noncomputable def wittTwoSection (p : ℕ) [Fact p.Prime] (A : Type*) [CommRing 
         rw [WittVector.coeff_truncateFun, Fin.val_zero, WittVector.mul_coeff_zero,
           ← Fin.val_zero (n := 2), TruncatedWittVector.coeff_out, TruncatedWittVector.coeff_out]
         simp, by simp [truncatedWittTwo_mul_coeff_one, delta_mul]⟩
+
 /-- Constructs `DeltaRing p A` from a section `s : A →+* TruncatedWittVector p 2 A` of `coeff 0`. -/
 @[expose, instance_reducible]
 def ofWittTwoSection (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A]
@@ -595,13 +666,16 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
 /-- The zeroth Witt coordinate of `wittTwoSection p A a` is `a`. -/
 @[simp, grind =] theorem wittTwoSection_coeff_zero [DeltaRing p A] (a : A) :
     (wittTwoSection p A a).coeff 0 = a := rfl
+
 /-- The first Witt coordinate of `wittTwoSection p A a` is `delta p a`. -/
 @[simp, grind =] theorem wittTwoSection_coeff_one [DeltaRing p A] (a : A) :
     (wittTwoSection p A a).coeff 1 = delta p a := rfl
+
 /-- The `p`-derivation induced by a `W₂`-section `s` sends `a` to `(s a).coeff 1`. -/
 @[simp] theorem delta_ofWittTwoSection (s : A →+* TruncatedWittVector p 2 A)
     (hs : ∀ a : A, (s a).coeff 0 = a) (a : A) :
     @delta p _ A _ (ofWittTwoSection p s hs) a = (s a).coeff 1 := rfl
+
 /-- Joyal's `W₂`-section equivalence between `DeltaRing p A` and sections of `coeff 0`. -/
 @[expose] noncomputable def equivWittTwoSection :
     DeltaRing p A ≃ { s : A →+* TruncatedWittVector p 2 A // ∀ a : A, (s a).coeff 0 = a } where
@@ -610,10 +684,12 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A]
   left_inv inst := by ext a; rfl
   right_inv := fun ⟨s, hs⟩ ↦ Subtype.ext <| RingHom.ext fun a ↦
     TruncatedWittVector.ext (Fin.forall_fin_two.mpr ⟨(hs a).symm, rfl⟩)
+
 /-- The forward map of `equivWittTwoSection` sends a `δ`-ring instance to `wittTwoSection`. -/
 @[simp, grind =] theorem equivWittTwoSection_apply_coe (inst : DeltaRing p A) :
     (equivWittTwoSection inst : A →+* TruncatedWittVector p 2 A) = @wittTwoSection p _ A _ inst :=
   rfl
+
 /-- The inverse map of `equivWittTwoSection` constructs a `δ`-ring via `ofWittTwoSection`. -/
 @[simp, grind =] theorem equivWittTwoSection_symm_apply
     (s : { s : A →+* TruncatedWittVector p 2 A // ∀ a : A, (s a).coeff 0 = a }) :
@@ -628,6 +704,7 @@ variable {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A]
 /-- Characterization of `IsDistinguished p d` as `IsUnit (delta p d)`. -/
 @[simp, grind =]
 theorem isDistinguished_iff {d : A} : IsDistinguished p d ↔ IsUnit (delta p d) := Iff.rfl
+
 /-- If `d` is distinguished in `A`, then `(p : A)` lies in the ideal `(d, φ(d))`. -/
 theorem IsDistinguished.p_mem_span_frobeniusLift {d : A} (hd : IsDistinguished p d) :
     (p : A) ∈ Ideal.span {d, frobeniusLift p d} := by
@@ -642,6 +719,7 @@ theorem IsDistinguished.p_mem_span_frobeniusLift {d : A} (hd : IsDistinguished p
   rw [hp_eq]
   exact Ideal.sub_mem _ (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
     (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
+
 /-- Over `(p, d) ⊆ Ideal.jacobson ⊥`, `d` is distinguished iff `p ∈ (d, φ(d))`. -/
 theorem isDistinguished_iff_p_mem_span {d : A} (hp : (p : A) ∈ Ideal.jacobson ⊥)
     (hd : d ∈ Ideal.jacobson ⊥) :
@@ -673,6 +751,7 @@ theorem isDistinguished_iff_p_mem_span {d : A} (hp : (p : A) ∈ Ideal.jacobson 
       (J.mul_mem_right _ hp)
   exact isDistinguished_iff.mpr
     (isUnit_of_mul_isUnit_right (Ideal.isUnit_of_sub_one_mem_jacobson _ hdiff_mem))
+
 /-- Over `(p, d) ⊆ Ideal.jacobson ⊥`, `u * d` is distinguished iff `d` is for any unit `u`. -/
 theorem isDistinguished_mul_of_isUnit_iff {d : A} (hp : (p : A) ∈ Ideal.jacobson ⊥)
     (hd : d ∈ Ideal.jacobson ⊥) {u : A} (hu : IsUnit u) :
@@ -692,6 +771,7 @@ theorem isDistinguished_mul_of_isUnit_iff {d : A} (hp : (p : A) ∈ Ideal.jacobs
   · rw [Set.mem_singleton_iff.mp hx, show frobeniusLift p d =
         ↑v₀⁻¹ * frobeniusLift p ((u₀ : A) * d) by rw [map_mul, ← hv₀, Units.inv_mul_cancel_left]]
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp))
+
 /-- When `(p : A) ∈ Ideal.jacobson ⊥`, `(p : A)` is distinguished. -/
 theorem isDistinguished_natCast_p (hp : (p : A) ∈ Ideal.jacobson ⊥) :
     IsDistinguished p (p : A) := by
@@ -709,6 +789,7 @@ variable (p : ℕ) [Fact p.Prime]
 scoped instance instIsPrimeSpanIntNatCast : (Ideal.span {(p : ℤ)}).IsPrime :=
   (Ideal.span_singleton_prime (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)).mpr
     (Nat.prime_iff_prime_int.mp Fact.out)
+
 /-- Canonical `δ`-ring structure on the local ring `ℤ_{(p)}` at `(p) ⊂ ℤ` with `φ = id`. -/
 noncomputable scoped instance instLocalizationAtPrimeInt :
     DeltaRing p (Localization.AtPrime (Ideal.span {(p : ℤ)})) := by
@@ -743,6 +824,7 @@ noncomputable scoped instance instLocalizationAtPrimeInt :
       rw [mul_assoc, ← Units.val_pow_eq_pow_val, Units.inv_mul, mul_one],
     ← map_natCast (algebraMap ℤ R), ← map_mul, ← map_add]
   exact congrArg (algebraMap ℤ R) (by linear_combination hk)
+
 /-- Positive and negative witnesses for `DeltaRing.IsDistinguished` on the nontrivial `ℤ_{(p)}`. -/
 theorem exists_isDistinguished_and_not_isDistinguished_localization :
     let R := Localization.AtPrime (Ideal.span {(p : ℤ)})
@@ -755,6 +837,7 @@ theorem exists_isDistinguished_and_not_isDistinguished_localization :
       ← map_intCast (algebraMap ℤ R), IsLocalization.AtPrime.to_map_mem_maximal_iff R P]
     exact Ideal.mem_span_singleton_self (p : ℤ)
   exact ⟨hp_jac, isDistinguished_natCast_p hp_jac, by rw [isDistinguished_iff, delta_zero]; simp⟩
+
 /-- Positive and negative `δ`-compatibility witnesses on the nontrivial `FreeDeltaRing p PUnit`. -/
 theorem exists_compat_and_noncompat_ringHom_freeDeltaRing :
     (∃ f : FreeDeltaRing p PUnit →+* ℤ, compatSubring p f = ⊤) ∧

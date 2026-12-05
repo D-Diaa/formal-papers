@@ -56,30 +56,39 @@ def cornerDiagLeft (T : E →ₗ[R] R) (e : E) : E →ₗ[R] R where
   toFun x := T (e * x * e)
   map_add' x y := by rw [mul_add, add_mul, map_add]
   map_smul' r x := by rw [mul_smul_comm, smul_mul_assoc, map_smul]; rfl
+
 /-- Evaluating `cornerDiagLeft T e` at `x` returns `T (e * x * e)`. -/
 @[simp, grind =] theorem cornerDiagLeft_apply (T : E →ₗ[R] R) (e x : E) :
     cornerDiagLeft T e x = T (e * x * e) := (rfl)
+
 /-- Lower-right Peirce corner linear functional `x ↦ T ((1 - e) * x * (1 - e))`. -/
 def cornerDiagRight (T : E →ₗ[R] R) (e : E) : E →ₗ[R] R :=
   cornerDiagLeft T (1 - e)
+
 /-- Evaluating `cornerDiagRight T e` at `x` returns `T ((1 - e) * x * (1 - e))`. -/
 @[simp, grind =] theorem cornerDiagRight_apply (T : E →ₗ[R] R) (e x : E) :
     cornerDiagRight T e x = T ((1 - e) * x * (1 - e)) := (rfl)
+
 /-- `cornerDiagRight T e` coincides with `cornerDiagLeft T (1 - e)`. -/
 theorem cornerDiagRight_eq_cornerDiagLeft_one_sub (T : E →ₗ[R] R) (e : E) :
     cornerDiagRight T e = cornerDiagLeft T (1 - e) := (rfl)
+
 /-- Off-diagonal Peirce corner pairing `K(x, y) := T (e * x * (1 - e) * y)`. -/
 def cornerPairing (T : E →ₗ[R] R) (e x y : E) : R := T (e * x * (1 - e) * y)
+
 /-- Evaluating `cornerPairing T e` at `(x, y)` returns `T (e * x * (1 - e) * y)`. -/
 @[simp, grind =] theorem cornerPairing_apply (T : E →ₗ[R] R) (e x y : E) :
     cornerPairing T e x y = T (e * x * (1 - e) * y) := (rfl)
+
 /-- For an idempotent `e` with `T e = 1`, `cornerDiagLeft T e e = 1`. -/
 theorem cornerDiagLeft_idem {T : E →ₗ[R] R} {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) :
     cornerDiagLeft T e e = 1 := by rw [cornerDiagLeft_apply, he.eq, he.eq, he1]
+
 /-- If `T` is a two-dimensional Cayley–Hamilton trace form and `T e = 1`, then `T (1 - e) = 1`. -/
 theorem trace_one_sub_of_eq_one {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he1 : T e = 1) : T (1 - e) = 1 := by
   rw [map_sub, hT.map_one, he1]; ring
+
 /-- Multiplicativity of `T` on elements `u, v ∈ E` with `e * u = e * v = 0` when `T e = 1`. -/
 theorem trace_mul_of_idem_mul_eq_zero {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e u v : E} (he1 : T e = 1) (hu : e * u = 0) (hv : e * v = 0) : T (u * v) = T u * T v := by
@@ -87,11 +96,13 @@ theorem trace_mul_of_idem_mul_eq_zero {T : E →ₗ[R] R} (hT : IsCayleyHamilton
   rw [hu, hv, zero_mul, zero_mul, map_zero, add_zero, he1, one_mul, one_mul, mul_zero, mul_zero,
     add_zero, add_zero] at htri
   exact sub_eq_zero.mp htri.symm
+
 /-- Multiplicativity of `T` on `u, v ∈ E` with `(1 - e) * u = (1 - e) * v = 0` when `T e = 1`. -/
 theorem trace_mul_of_sub_one_mul_eq_zero {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e u v : E} (he1 : T e = 1) (hu : (1 - e) * u = 0) (hv : (1 - e) * v = 0) :
     T (u * v) = T u * T v :=
   trace_mul_of_idem_mul_eq_zero hT (trace_one_sub_of_eq_one hT he1) hu hv
+
 /-- Replacing `e` by `1 - e` swaps the arguments of `cornerPairing`. -/
 theorem cornerPairing_one_sub {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T) (e x y : E) :
     cornerPairing T (1 - e) x y = cornerPairing T e y x := by
@@ -99,25 +110,30 @@ theorem cornerPairing_one_sub {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceFor
   have h1 : (1 - e) * x * e * y = ((1 - e) * x) * (e * y) := by noncomm_ring
   have h2 : e * y * (1 - e) * x = (e * y) * ((1 - e) * x) := by noncomm_ring
   rw [h1, h2, hT.map_mul_comm]
+
 /-- For a symmetric trace form and an idempotent `e`, `cornerDiagLeft T e x = T (e * x)`. -/
 theorem cornerDiagLeft_eq_trace_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (x : E) : cornerDiagLeft T e x = T (e * x) := by
   rw [cornerDiagLeft_apply, hT.map_mul_comm (e * x) e, ← mul_assoc, he.eq]
+
 /-- For a symmetric trace form and an idempotent `e`, `cornerDiagRight T e x = T ((1 - e) * x)`. -/
 theorem cornerDiagRight_eq_trace_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (x : E) : cornerDiagRight T e x = T ((1 - e) * x) :=
   cornerDiagLeft_eq_trace_mul hT he.one_sub x
+
 /-- Trace decomposition `a(x) + d(x) = T(x)` across complementary Peirce corners of `e`. -/
 theorem cornerDiagLeft_add_cornerDiagRight {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (x : E) :
     cornerDiagLeft T e x + cornerDiagRight T e x = T x := by
   rw [cornerDiagLeft_eq_trace_mul hT he, cornerDiagRight_eq_trace_mul hT he, ← map_add, ← add_mul,
     add_sub_cancel, one_mul]
+
 /-- Right-idempotent form `K(x, y) = T (e * x * (1 - e) * y * e)` of `cornerPairing`. -/
 theorem cornerPairing_eq_trace_mul_idem {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (x y : E) :
     cornerPairing T e x y = T (e * x * (1 - e) * y * e) := by
   rw [cornerPairing_apply, hT.map_mul_comm (e * x * (1 - e) * y) e]; simp only [← mul_assoc, he.eq]
+
 /-- Two-sided Peirce corner form `K(x, y) = T ((e * x * (1 - e)) * ((1 - e) * y * e))`. -/
 theorem cornerPairing_eq_trace_corners {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (x y : E) :
@@ -126,10 +142,12 @@ theorem cornerPairing_eq_trace_corners {T : E →ₗ[R] R} (hT : IsCayleyHamilto
   have h1 : e * x * (1 - e) * ((1 - e) * y * e) = e * x * ((1 - e) * (1 - e)) * y * e := by
     noncomm_ring
   rw [h1, he.one_sub.eq]
+
 /-- For an idempotent `e` with `T e = 1`, `cornerDiagRight T e (1 - e) = 1`. -/
 theorem cornerDiagRight_compl {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) : cornerDiagRight T e (1 - e) = 1 :=
   cornerDiagLeft_idem he.one_sub (trace_one_sub_of_eq_one hT he1)
+
 /-- Upper-left corner multiplication identity `a(x * y) = a(x) * a(y) + K(x, y)`. -/
 theorem cornerDiagLeft_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) (x y : E) :
@@ -144,6 +162,7 @@ theorem cornerDiagLeft_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R
   rw [hdecomp, map_add, trace_mul_of_sub_one_mul_eq_zero hT he1
     (by simp only [← mul_assoc, he.one_sub_mul_self, zero_mul])
     (by simp only [← mul_assoc, he.one_sub_mul_self, zero_mul])]
+
 /-- Lower-right corner multiplication identity `d(x * y) = d(x) * d(y) + K(y, x)`. -/
 theorem cornerDiagRight_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) (x y : E) :
@@ -151,6 +170,7 @@ theorem cornerDiagRight_mul {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm 
       cornerDiagRight T e x * cornerDiagRight T e y + cornerPairing T e y x := by
   simpa only [cornerDiagRight_apply, cornerDiagLeft_apply, cornerPairing_one_sub hT] using
     cornerDiagLeft_mul hT he.one_sub (trace_one_sub_of_eq_one hT he1) x y
+
 /-- Rank-one exchange identity `K(x₁, y₁) * K(x₂, y₂) = K(x₁, y₂) * K(x₂, y₁)`. -/
 theorem cornerPairing_exchange {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) (x₁ x₂ y₁ y₂ : E) :
@@ -171,6 +191,7 @@ theorem cornerPairing_exchange {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceFo
     (by simp only [q₁, ← mul_assoc, he.mul_one_sub_self, zero_mul])
     (by simp only [q₂, ← mul_assoc, he.mul_one_sub_self, zero_mul]),
     hT.map_mul_comm q₁ p₂, hT.map_mul_comm q₂ p₁, mul_comm]
+
 /-- Left bimodule expansion `K(x₁ * x₂, y₁) = a(x₁) * K(x₂, y₁) + K(x₁, y₁) * d(x₂)`. -/
 theorem cornerPairing_mul_left {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) (x₁ x₂ y₁ : E) :
@@ -198,6 +219,7 @@ theorem cornerPairing_mul_left {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceFo
   rw [hdecomp, map_add, trace_mul_of_sub_one_mul_eq_zero hT he1
     (by simp only [← mul_assoc, he.one_sub_mul_self, zero_mul])
     (by simp only [← mul_assoc, he.one_sub_mul_self, zero_mul]), hsecond]
+
 /-- Right bimodule expansion `K(x₁, y₁ * y₂) = K(x₁, y₁) * a(y₂) + d(y₁) * K(x₁, y₂)`. -/
 theorem cornerPairing_mul_right {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     {e : E} (he : IsIdempotentElem e) (he1 : T e = 1) (x₁ y₁ y₂ : E) :
@@ -222,6 +244,7 @@ private lemma cornerPairing_mul_inv_cancel {T : E →ₗ[R] R} (hT : IsCayleyHam
     cornerPairing T e x y₀ * ↑u₀⁻¹ * cornerPairing T e x₀ y = cornerPairing T e x y := by
   rw [mul_right_comm, cornerPairing_exchange hT he he1 x x₀ y₀ y, ← hu₀, mul_assoc, Units.mul_inv,
     mul_one]
+
 /-- Bellaïche–Chenevier characteristic-free unital `R`-algebra homomorphism
 `E →ₐ[R] Matrix (Fin 2) (Fin 2) R` attached to `T`, `e ∈ E` (`e ^ 2 = e`, `T e = 1`), and
 normalizing elements `x₀, y₀ ∈ E` with `(u₀ : R) = cornerPairing T e x₀ y₀`. -/
@@ -267,12 +290,14 @@ variable {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
     idempotentMatrixAlgHom hT he he1 hu₀ x i j =
       if i = 0 then (if j = 0 then cornerDiagLeft T e x else cornerPairing T e x y₀ * ↑u₀⁻¹)
       else (if j = 0 then cornerPairing T e x₀ x else cornerDiagRight T e x) := (rfl)
+
 /-- The matrix trace of `idempotentMatrixAlgHom hT he he1 hu₀ x` recovers `T x` for all `x ∈ E`. -/
 @[simp, grind =] theorem trace_idempotentMatrixAlgHom (x : E) :
     (idempotentMatrixAlgHom hT he he1 hu₀ x).trace = T x := by
   rw [Matrix.trace_fin_two, idempotentMatrixAlgHom_apply, idempotentMatrixAlgHom_apply]
   simpa only [Fin.isValue, ↓reduceIte, one_ne_zero] using
     cornerDiagLeft_add_cornerDiagRight hT he x
+
 /-- Determinant formula `det(Φ(x)) = a(x) * d(x) - K(x, x)` for `idempotentMatrixAlgHom`. -/
 theorem det_idempotentMatrixAlgHom (x : E) :
     (idempotentMatrixAlgHom hT he he1 hu₀ x).det =
@@ -280,6 +305,7 @@ theorem det_idempotentMatrixAlgHom (x : E) :
   rw [Matrix.det_fin_two]
   simp only [idempotentMatrixAlgHom_apply, Fin.isValue, ↓reduceIte, one_ne_zero]
   rw [cornerPairing_mul_inv_cancel hT he he1 hu₀ x x]
+
 /-- `idempotentMatrixAlgHom` sends `e` to the upper-left elementary projection `diag(1, 0)`. -/
 theorem idempotentMatrixAlgHom_idem :
     idempotentMatrixAlgHom hT he he1 hu₀ e = Matrix.single 0 0 1 := by
@@ -305,21 +331,25 @@ variable {T : E →ₗ[R] R} (hT : IsCayleyHamiltonTraceForm R T)
 theorem idempotentMatrixAlgHomOfIsUnit_def :
     idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ =
       idempotentMatrixAlgHom hT he he1 hu₀.unit_spec := (rfl)
+
 /-- Entrywise matrix formula for `idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ x`. -/
 @[simp, grind =] theorem idempotentMatrixAlgHomOfIsUnit_apply (x : E) (i j : Fin 2) :
     idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ x i j =
       if i = 0 then (if j = 0 then cornerDiagLeft T e x else cornerPairing T e x y₀ * ↑hu₀.unit⁻¹)
       else (if j = 0 then cornerPairing T e x₀ x else cornerDiagRight T e x) := (rfl)
+
 /-- The matrix trace of `idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ x` recovers `T x`. -/
 @[simp, grind =] theorem trace_idempotentMatrixAlgHomOfIsUnit (x : E) :
     (idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ x).trace = T x :=
   trace_idempotentMatrixAlgHom hT he he1 hu₀.unit_spec x
+
 /-- Determinant formula `det(Φ(x)) = a(x) * d(x) - K(x, x)` for `idempotentMatrixAlgHomOfIsUnit`
 under an `IsUnit` corner-pairing hypothesis. -/
 theorem det_idempotentMatrixAlgHomOfIsUnit (x : E) :
     (idempotentMatrixAlgHomOfIsUnit hT he he1 hu₀ x).det =
       cornerDiagLeft T e x * cornerDiagRight T e x - cornerPairing T e x x :=
   det_idempotentMatrixAlgHom hT he he1 hu₀.unit_spec x
+
 /-- `idempotentMatrixAlgHomOfIsUnit` sends the idempotent `e` to the upper-left elementary
 projection `diag(1, 0)`. -/
 theorem idempotentMatrixAlgHomOfIsUnit_idem :
@@ -348,28 +378,35 @@ variable {G R S : Type*} [Monoid G] [CommRing R] [CommRing S]
 `P.trace s = 0`, and `P.det s = -1`. -/
 def IsOddInvolution (P : Pseudorep G R) (s : G) : Prop :=
   s ^ 2 = 1 ∧ P.trace s = 0 ∧ P.det s = -1
+
 /-- Unfolding characterization of `Pseudorep.IsOddInvolution`. -/
 @[simp, grind =] theorem isOddInvolution_iff {P : Pseudorep G R} {s : G} :
     P.IsOddInvolution s ↔ s ^ 2 = 1 ∧ P.trace s = 0 ∧ P.det s = -1 := Iff.rfl
+
 /-- An odd involution `s : G` of `P : Pseudorep G R` satisfies `s ^ 2 = 1`. -/
 theorem IsOddInvolution.sq_eq_one {P : Pseudorep G R} {s : G} (hs : P.IsOddInvolution s) :
     s ^ 2 = 1 := hs.1
+
 /-- An odd involution `s : G` of `P : Pseudorep G R` has trace `P.trace s = 0`. -/
 theorem IsOddInvolution.trace_eq_zero {P : Pseudorep G R} {s : G} (hs : P.IsOddInvolution s) :
     P.trace s = 0 := hs.2.1
+
 /-- An odd involution `s : G` of `P : Pseudorep G R` has determinant `P.det s = -1`. -/
 theorem IsOddInvolution.det_eq_neg_one {P : Pseudorep G R} {s : G} (hs : P.IsOddInvolution s) :
     P.det s = -1 := hs.2.2
+
 /-- Scalar change along any commutative ring homomorphism preserves `IsOddInvolution`. -/
 theorem IsOddInvolution.map (φ : R →+* S) {P : Pseudorep G R} {s : G}
     (hs : P.IsOddInvolution s) : (P.map φ).IsOddInvolution s :=
   ⟨hs.1, by rw [map_trace, hs.2.1, map_zero], by rw [map_det_apply, hs.2.2, map_neg, map_one]⟩
+
 /-- Without `2`-torsion, `s ^ 2 = 1` and `P.trace s = 0` automatically imply `P.det s = -1`. -/
 theorem isOddInvolution_iff_of_two_mul_injective {P : Pseudorep G R} {s : G}
     (h2 : ∀ x y : R, 2 * x = 2 * y → x = y) :
     P.IsOddInvolution s ↔ s ^ 2 = 1 ∧ P.trace s = 0 := by
   refine ⟨fun hs ↦ ⟨hs.1, hs.2.1⟩, fun ⟨hsq, htr⟩ ↦ ⟨hsq, htr, h2 _ _ ?_⟩⟩
   rw [P.two_mul_det, htr, hsq, P.trace_one]; ring
+
 /-- Whenever `(2 : R) ≠ 0`, the identity element `1 : G` is never an odd involution. -/
 theorem not_isOddInvolution_one (P : Pseudorep G R) (h2 : (2 : R) ≠ 0) :
     ¬ P.IsOddInvolution 1 := fun hs ↦ h2 (P.trace_one.symm.trans hs.trace_eq_zero)
@@ -381,14 +418,17 @@ def reflGL2 (R : Type*) [CommRing R] : Matrix.GeneralLinearGroup (Fin 2) R where
   inv := Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+
 /-- Underlying `2 × 2` matrix of `Pseudorep.reflGL2 R`. -/
 theorem reflGL2_def (R : Type*) [CommRing R] : (reflGL2 R : Matrix (Fin 2) (Fin 2) R) =
     Matrix.of fun i j : Fin 2 ↦
       if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0 := (rfl)
+
 /-- Entrywise formula for the standard reflection `Pseudorep.reflGL2 R`. -/
 @[simp, grind =] theorem coe_reflGL2 (R : Type*) [CommRing R] (i j : Fin 2) :
     (reflGL2 R : Matrix (Fin 2) (Fin 2) R) i j =
       if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0 := (rfl)
+
 /-- Over every commutative ring `R`, `reflGL2 R` is an odd involution for `ofGL2 id`. -/
 theorem isOddInvolution_reflGL2 (R : Type*) [CommRing R] :
     (ofGL2 (MonoidHom.id (Matrix.GeneralLinearGroup (Fin 2) R))).IsOddInvolution (reflGL2 R) := by
@@ -396,11 +436,13 @@ theorem isOddInvolution_reflGL2 (R : Type*) [CommRing R] :
     by rw [ofGL2_det_apply]; simp [Matrix.det_fin_two]⟩
   apply Units.ext; ext i j; rw [sq, Units.val_mul]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+
 /-- Positive witness: over every commutative ring `R`, `GL (Fin 2) R` has an odd involution. -/
 theorem exists_isOddInvolution (R : Type*) [CommRing R] :
     ∃ s : Matrix.GeneralLinearGroup (Fin 2) R,
       (ofGL2 (MonoidHom.id (Matrix.GeneralLinearGroup (Fin 2) R))).IsOddInvolution s :=
   ⟨reflGL2 R, isOddInvolution_reflGL2 R⟩
+
 /-- Negative witness: over every nontrivial `CommRing R` (including characteristic `2`),
 `GL (Fin 2) R` contains an element failing `IsOddInvolution`. -/
 theorem exists_not_isOddInvolution (R : Type*) [CommRing R] [Nontrivial R] :
@@ -423,9 +465,11 @@ variable {G R : Type*} [Monoid G] [CommRing R]
 /-- Wiles's idempotent `e_s := u2⁻¹ • (1 + s)` in `MonoidAlgebra R G`. -/
 noncomputable def wilesIdempotent (u2 : Rˣ) (s : G) : MonoidAlgebra R G :=
   (↑u2⁻¹ : R) • (1 + MonoidAlgebra.of R G s)
+
 /-- Definitional unfolding of `wilesIdempotent u2 s`. -/
 theorem wilesIdempotent_def (u2 : Rˣ) (s : G) :
     wilesIdempotent u2 s = (↑u2⁻¹ : R) • (1 + MonoidAlgebra.of R G s) := (rfl)
+
 /-- Complementary idempotent formula `1 - e_s = u2⁻¹ • (1 - s)` in `MonoidAlgebra R G`. -/
 theorem one_sub_wilesIdempotent {u2 : Rˣ} (hu2 : (u2 : R) = 2) (s : G) :
     1 - wilesIdempotent u2 s = (↑u2⁻¹ : R) • (1 - MonoidAlgebra.of R G s) := by
@@ -437,6 +481,7 @@ theorem one_sub_wilesIdempotent {u2 : Rˣ} (hu2 : (u2 : R) = 2) (s : G) :
 private lemma of_eq_two_smul_wilesIdempotent_sub_one {u2 : Rˣ} (hu2 : (u2 : R) = 2) (s : G) :
     MonoidAlgebra.of R G s = (2 : R) • wilesIdempotent u2 s - 1 := by
   rw [wilesIdempotent_def, smul_smul, ← hu2, Units.mul_inv, one_smul, add_sub_cancel_left]
+
 /-- For `s ^ 2 = 1` and `(u2 : R) = 2`, `wilesIdempotent u2 s` is idempotent. -/
 theorem isIdempotentElem_wilesIdempotent_of_sq_eq_one {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs2 : s ^ 2 = 1) : IsIdempotentElem (wilesIdempotent u2 s) := by
@@ -447,52 +492,64 @@ theorem isIdempotentElem_wilesIdempotent_of_sq_eq_one {u2 : Rˣ} (hu2 : (u2 : R)
       (2 : R) • (1 + MonoidAlgebra.of R G s) := by
     simp only [mul_add, add_mul, mul_one, one_mul, hss, two_smul]; abel
   rw [hsq, smul_smul, ← hu2, mul_assoc, Units.inv_mul, mul_one]
+
 /-- Wiles's upper-left hyperbolic coordinate `a_s(g)` of `P` on `g ∈ G`. -/
 noncomputable def wilesDiagLeft (P : Pseudorep G R) (u2 : Rˣ) (s g : G) : R :=
   cornerDiagLeft P.traceLinearMap (wilesIdempotent u2 s) (MonoidAlgebra.of R G g)
+
 /-- Definitional unfolding of `wilesDiagLeft P u2 s g` in terms of `cornerDiagLeft`. -/
 theorem wilesDiagLeft_def (P : Pseudorep G R) (u2 : Rˣ) (s g : G) :
     wilesDiagLeft P u2 s g =
       cornerDiagLeft P.traceLinearMap (wilesIdempotent u2 s) (MonoidAlgebra.of R G g) := (rfl)
+
 /-- Trace formula for `wilesDiagLeft P u2 s g` via `P.traceLinearMap` and `wilesIdempotent`. -/
 @[grind =] theorem wilesDiagLeft_apply (P : Pseudorep G R) (u2 : Rˣ) (s g : G) :
     wilesDiagLeft P u2 s g = P.traceLinearMap
       (wilesIdempotent u2 s * MonoidAlgebra.of R G g * wilesIdempotent u2 s) := by
   rw [wilesDiagLeft_def, cornerDiagLeft_apply]
+
 /-- Wiles's lower-right hyperbolic coordinate `d_s(g)` of `P` on `g ∈ G`. -/
 noncomputable def wilesDiagRight (P : Pseudorep G R) (u2 : Rˣ) (s g : G) : R :=
   cornerDiagRight P.traceLinearMap (wilesIdempotent u2 s) (MonoidAlgebra.of R G g)
+
 /-- Definitional unfolding of `wilesDiagRight P u2 s g` in terms of `cornerDiagRight`. -/
 theorem wilesDiagRight_def (P : Pseudorep G R) (u2 : Rˣ) (s g : G) :
     wilesDiagRight P u2 s g =
       cornerDiagRight P.traceLinearMap (wilesIdempotent u2 s) (MonoidAlgebra.of R G g) := (rfl)
+
 /-- Trace formula for `wilesDiagRight P u2 s g` via `P.traceLinearMap` and `wilesIdempotent`. -/
 @[grind =] theorem wilesDiagRight_apply (P : Pseudorep G R) (u2 : Rˣ) (s g : G) :
     wilesDiagRight P u2 s g = P.traceLinearMap
       ((1 - wilesIdempotent u2 s) * MonoidAlgebra.of R G g * (1 - wilesIdempotent u2 s)) := by
   rw [wilesDiagRight_def, cornerDiagRight_apply]
+
 /-- Wiles's off-diagonal hyperbolic pairing `K_s(g, h)` of `P` on `g, h ∈ G`. -/
 noncomputable def wilesPairing (P : Pseudorep G R) (u2 : Rˣ) (s g h : G) : R :=
   cornerPairing P.traceLinearMap (wilesIdempotent u2 s)
     (MonoidAlgebra.of R G g) (MonoidAlgebra.of R G h)
+
 /-- Definitional unfolding of `wilesPairing P u2 s g h` in terms of `cornerPairing`. -/
 theorem wilesPairing_def (P : Pseudorep G R) (u2 : Rˣ) (s g h : G) :
     wilesPairing P u2 s g h = cornerPairing P.traceLinearMap (wilesIdempotent u2 s)
       (MonoidAlgebra.of R G g) (MonoidAlgebra.of R G h) := (rfl)
+
 /-- Trace formula for `wilesPairing P u2 s g h` via `P.traceLinearMap` and `wilesIdempotent`. -/
 @[grind =] theorem wilesPairing_apply (P : Pseudorep G R) (u2 : Rˣ) (s g h : G) :
     wilesPairing P u2 s g h = P.traceLinearMap (wilesIdempotent u2 s * MonoidAlgebra.of R G g *
       (1 - wilesIdempotent u2 s) * MonoidAlgebra.of R G h) := by
   rw [wilesPairing_def, cornerPairing_apply]
+
 /-- For an odd involution `s` of `P` and `(u2 : R) = 2`, `wilesIdempotent u2 s` is idempotent. -/
 theorem isIdempotentElem_wilesIdempotent {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs : P.IsOddInvolution s) : IsIdempotentElem (wilesIdempotent u2 s) :=
   isIdempotentElem_wilesIdempotent_of_sq_eq_one hu2 hs.sq_eq_one
+
 /-- `P.traceLinearMap` evaluates to `1` on `wilesIdempotent u2 s` when `(u2 : R) = 2`. -/
 theorem traceLinearMap_wilesIdempotent {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs : P.IsOddInvolution s) : P.traceLinearMap (wilesIdempotent u2 s) = 1 := by
   rw [wilesIdempotent_def, map_smul, map_add, P.traceLinearMap_one, P.traceLinearMap_of,
     hs.trace_eq_zero, add_zero, smul_eq_mul, ← hu2, Units.inv_mul]
+
 /-- Wiles's explicit formula `a_s(g) = u2⁻¹ * (T(g) + T(s * g))` for the upper-left coordinate. -/
 theorem wilesDiagLeft_eq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs : P.IsOddInvolution s) (g : G) :
@@ -502,6 +559,7 @@ theorem wilesDiagLeft_eq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
       (isIdempotentElem_wilesIdempotent hu2 hs),
     wilesIdempotent_def, smul_mul_assoc, add_mul, one_mul, ← map_mul, map_smul, map_add,
     P.traceLinearMap_of, P.traceLinearMap_of, smul_eq_mul]
+
 /-- Wiles's explicit formula `d_s(g) = u2⁻¹ * (T(g) - T(s * g))` for the lower-right coordinate. -/
 theorem wilesDiagRight_eq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs : P.IsOddInvolution s) (g : G) :
@@ -511,6 +569,7 @@ theorem wilesDiagRight_eq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
       (isIdempotentElem_wilesIdempotent hu2 hs),
     one_sub_wilesIdempotent hu2 s, smul_mul_assoc, sub_mul, one_mul, ← map_mul, map_smul, map_sub,
     P.traceLinearMap_of, P.traceLinearMap_of, smul_eq_mul]
+
 /-- Wiles's multiplicativity defect formula `K_s(g, h) = a_s(g * h) - a_s(g) * a_s(h)`. -/
 theorem wilesPairing_eq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
     {s : G} (hs : P.IsOddInvolution s) (g h : G) :
@@ -530,6 +589,7 @@ private lemma trace_oddInvolution_mul_sq {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (
   have h2 : (u2 : R) * P.trace (s * g ^ 2) = (u2 : R) * (P.trace g * P.trace (s * g)) := by
     rw [hu2]; linear_combination htri
   simpa only [← mul_assoc, Units.inv_mul, one_mul] using congrArg ((↑u2⁻¹ : R) * ·) h2
+
 /-- Wiles's hyperbolic determinant identity `a_s(g) * d_s(g) - K_s(g, g) = D(g)`. -/
 theorem wilesDiagLeft_mul_wilesDiagRight_sub_wilesPairing {P : Pseudorep G R}
     {u2 : Rˣ} (hu2 : (u2 : R) = 2) {s : G} (hs : P.IsOddInvolution s) (g : G) :
@@ -548,6 +608,7 @@ theorem wilesDiagLeft_mul_wilesDiagRight_sub_wilesPairing {P : Pseudorep G R}
       ↑u2⁻¹ * (P.trace (g ^ 2) + P.trace g * P.trace (s * g)) =
       ↑u2⁻¹ * (P.trace g ^ 2 - P.trace (g ^ 2)) := by ring
   rw [hsub, ← P.two_mul_det g, ← hu2, ← mul_assoc, Units.inv_mul, one_mul]
+
 /-- Wiles's monoid homomorphism `G →* Matrix (Fin 2) (Fin 2) R` attached to `P : Pseudorep G R`, a
 unit `u2` equal to `2`, an odd involution `s`, and a unit pairing `u₀ = K_s(g₀, h₀)`. -/
 noncomputable def wilesMatrixHom {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2)
@@ -567,6 +628,7 @@ theorem wilesMatrixHom_def (g : G) : wilesMatrixHom hu2 hs hu₀ g =
     idempotentMatrixAlgHom P.isCayleyHamiltonTraceForm_traceLinearMap
       (isIdempotentElem_wilesIdempotent hu2 hs) (traceLinearMap_wilesIdempotent hu2 hs)
       (hu₀.trans (wilesPairing_def P u2 s g₀ h₀)) (MonoidAlgebra.of R G g) := (rfl)
+
 /-- Entrywise formula for `wilesMatrixHom hu2 hs hu₀ g` in Wiles hyperbolic coordinates. -/
 @[simp, grind =] theorem wilesMatrixHom_apply (g : G) (i j : Fin 2) :
     wilesMatrixHom hu2 hs hu₀ g i j =
@@ -574,22 +636,26 @@ theorem wilesMatrixHom_def (g : G) : wilesMatrixHom hu2 hs hu₀ g =
       else (if j = 0 then wilesPairing P u2 s g₀ g else wilesDiagRight P u2 s g) := by
   rw [wilesMatrixHom_def, idempotentMatrixAlgHom_apply, wilesDiagLeft_def, wilesDiagRight_def,
     wilesPairing_def, wilesPairing_def]
+
 /-- The matrix trace of `wilesMatrixHom hu2 hs hu₀ g` equals `P.trace g`. -/
 @[simp, grind =] theorem trace_wilesMatrixHom (g : G) :
     (wilesMatrixHom hu2 hs hu₀ g).trace = P.trace g := by
   rw [wilesMatrixHom_def, trace_idempotentMatrixAlgHom, P.traceLinearMap_of]
+
 /-- The matrix determinant of `wilesMatrixHom hu2 hs hu₀ g` equals `P.det g`. -/
 @[simp, grind =] theorem det_wilesMatrixHom (g : G) :
     (wilesMatrixHom hu2 hs hu₀ g).det = P.det g := by
   rw [wilesMatrixHom_def, det_idempotentMatrixAlgHom, ← wilesDiagLeft_def, ← wilesDiagRight_def,
     ← wilesPairing_def]
   exact wilesDiagLeft_mul_wilesDiagRight_sub_wilesPairing hu2 hs g
+
 /-- The pseudorepresentation associated to `wilesMatrixHom hu2 hs hu₀` equals `P`. -/
 @[simp, grind =] theorem ofMatrixHom_wilesMatrixHom :
     Pseudorep.ofMatrixHom (wilesMatrixHom hu2 hs hu₀) = P := by
   ext g
   · exact trace_wilesMatrixHom hu2 hs hu₀ g
   · rw [Pseudorep.ofMatrixHom_det_apply, det_wilesMatrixHom]
+
 /-- `wilesMatrixHom hu2 hs hu₀` maps `s` to the diagonal reflection matrix `diag(1, -1)`. -/
 theorem wilesMatrixHom_oddInvolution :
     wilesMatrixHom hu2 hs hu₀ s =
@@ -617,6 +683,7 @@ variable {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2) {s : G} (hs : P.IsO
 /-- The underlying `2 × 2` matrix of `wilesGL2Hom hu2 hs hu₀ g` is `wilesMatrixHom hu2 hs hu₀ g`. -/
 @[simp, grind =] theorem coe_wilesGL2Hom (g : G) :
     (wilesGL2Hom hu2 hs hu₀ g : Matrix (Fin 2) (Fin 2) R) = wilesMatrixHom hu2 hs hu₀ g := (rfl)
+
 /-- The pseudorepresentation `Pseudorep.ofGL2 (wilesGL2Hom hu2 hs hu₀)` equals `P`. -/
 @[simp, grind =] theorem ofGL2_wilesGL2Hom :
     Pseudorep.ofGL2 (wilesGL2Hom hu2 hs hu₀) = P := by
@@ -624,6 +691,7 @@ variable {P : Pseudorep G R} {u2 : Rˣ} (hu2 : (u2 : R) = 2) {s : G} (hs : P.IsO
   have hcoe : (Units.coeHom (Matrix (Fin 2) (Fin 2) R)).comp (wilesGL2Hom hu2 hs hu₀) =
       wilesMatrixHom hu2 hs hu₀ := MonoidHom.ext fun _ ↦ rfl
   rw [hcoe, ofMatrixHom_wilesMatrixHom]
+
 /-- `wilesGL2Hom hu2 hs hu₀` maps `s` to the standard reflection `Pseudorep.reflGL2 R`. -/
 @[simp, grind =] theorem wilesGL2Hom_oddInvolution :
     wilesGL2Hom hu2 hs hu₀ s = Pseudorep.reflGL2 R :=
@@ -667,6 +735,7 @@ pseudodeformation `Pseudodeformation.residue P₀`. -/
     (D : Pseudodeformation P₀ A) :
     D.map (ArtinLocalAlg.toResidue A) = Pseudodeformation.residue P₀ :=
   Subsingleton.elim _ _
+
 /-- Unconditional Schlessinger Condition `(H_0)` for `pseudodeformationFunctor P₀`. -/
 instance instIsPredeformationFunctorPseudodeformationFunctor (P₀ : Pseudorep G k) :
     IsPredeformationFunctor (pseudodeformationFunctor (Λ := Λ) P₀) where
@@ -697,6 +766,7 @@ def pseudorepPullback (P' : Pseudorep G A'.obj.left) (P'' : Pseudorep G A''.obj.
     Subtype.ext (Prod.ext (P'.cayley_hamilton_trace γ₁ γ₂) (P''.cayley_hamilton_trace γ₁ γ₂))
   trace_trilinear γ₁ γ₂ γ₃ :=
     Subtype.ext (Prod.ext (P'.trace_trilinear γ₁ γ₂ γ₃) (P''.trace_trilinear γ₁ γ₂ γ₃))
+
 /-- Pushing `pseudorepPullback f g hg P' P'' hfg` forward along `pullbackFst` recovers `P'`. -/
 @[simp, grind =] theorem map_pullbackFst_pseudorepPullback (P' : Pseudorep G A'.obj.left)
     (P'' : Pseudorep G A''.obj.left)
@@ -704,6 +774,7 @@ def pseudorepPullback (P' : Pseudorep G A'.obj.left) (P'' : Pseudorep G A''.obj.
     (pseudorepPullback f g hg P' P'' hfg).map
       ((ArtinLocalAlg.pullbackFst f g hg).hom.left.hom : _ →+* _) = P' := by
   ext γ <;> exact ArtinLocalAlg.pullbackFst_hom_left_hom_apply f g hg _
+
 /-- Pushing `pseudorepPullback f g hg P' P'' hfg` forward along `pullbackSnd` recovers `P''`. -/
 @[simp, grind =] theorem map_pullbackSnd_pseudorepPullback (P' : Pseudorep G A'.obj.left)
     (P'' : Pseudorep G A''.obj.left)
@@ -711,6 +782,7 @@ def pseudorepPullback (P' : Pseudorep G A'.obj.left) (P'' : Pseudorep G A''.obj.
     (pseudorepPullback f g hg P' P'' hfg).map
       ((ArtinLocalAlg.pullbackSnd f g hg).hom.left.hom : _ →+* _) = P'' := by
   ext γ <;> exact ArtinLocalAlg.pullbackSnd_hom_left_hom_apply f g hg _
+
 /-- Explicit equivalence identifying pseudodeformations of `P₀` over `ArtinLocalAlg.pullback f g hg`
 with `FiberProductSet (pseudodeformationFunctor P₀) f g`, requiring no irreducibility or
 scalar-commutant assumption on `P₀`. -/
@@ -750,11 +822,13 @@ def pseudodeformationPullbackEquiv :
         (map_pullbackFst_pseudorepPullback f g hg D'.toPseudorep D''.toPseudorep hfg))
       (Pseudodeformation.ext
         (map_pullbackSnd_pseudorepPullback f g hg D'.toPseudorep D''.toPseudorep hfg))
+
 /-- Applying `pseudodeformationPullbackEquiv` agrees with `pullbackComparison`. -/
 @[simp, grind =] theorem pseudodeformationPullbackEquiv_apply
     (D : Pseudodeformation P₀ (ArtinLocalAlg.pullback f g hg)) :
     pseudodeformationPullbackEquiv P₀ f g hg D =
       pullbackComparison (pseudodeformationFunctor (Λ := Λ) P₀) f g hg D := (rfl)
+
 /-- Pushing `(pseudodeformationPullbackEquiv P₀ f g hg).symm p` along `pullbackFst` recovers
 the first component `p.1.1`. -/
 @[simp] theorem pseudodeformationPullbackEquiv_symm_fst
@@ -763,6 +837,7 @@ the first component `p.1.1`. -/
       p.1.1 :=
   congrArg (fun q : FiberProductSet (pseudodeformationFunctor (Λ := Λ) P₀) f g ↦ q.1.1)
     ((pseudodeformationPullbackEquiv P₀ f g hg).apply_symm_apply p)
+
 /-- Pushing `(pseudodeformationPullbackEquiv P₀ f g hg).symm p` along `pullbackSnd` recovers
 the second component `p.1.2`. -/
 @[simp] theorem pseudodeformationPullbackEquiv_symm_snd
@@ -779,6 +854,7 @@ end SurjectivePullback
 instance instPreservesSurjectivePullbacksPseudodeformationFunctor (P₀ : Pseudorep G k) :
     PreservesSurjectivePullbacks (pseudodeformationFunctor (Λ := Λ) P₀) where
   bijective_pullbackComparison f g hg := (pseudodeformationPullbackEquiv P₀ f g hg).bijective
+
 /-- Unconditional Schlessinger theorem for `pseudodeformationFunctor P₀`: for every residual
 pseudorepresentation `P₀ : Pseudorep G k`, `pseudodeformationFunctor P₀` satisfies `(H_0)`, strong
 surjective pullback preservation, surjective pullback lifting, `(H_1)`, `(H_2)`, and `(H_4)`. -/
@@ -800,9 +876,11 @@ def FramedLift.toPseudodeformation (ρ : FramedLift ρ₀ A) :
   map_augmentation := by
     rw [Pseudorep.map_ofGL2]
     exact congrArg Pseudorep.ofGL2 (MonoidHom.ext ρ.augmentation_map)
+
 /-- The underlying pseudorepresentation of `ρ.toPseudodeformation` is `Pseudorep.ofGL2 ρ.hom`. -/
 @[simp, grind =] theorem FramedLift.toPseudodeformation_toPseudorep (ρ : FramedLift ρ₀ A) :
     ρ.toPseudodeformation.toPseudorep = Pseudorep.ofGL2 ρ.hom := (rfl)
+
 /-- Conjugating a framed lifting by `kerAugmentationGL (Fin 2) A` preserves its associated
 pseudodeformation. -/
 @[simp, grind =] theorem FramedLift.toPseudodeformation_smul
@@ -810,6 +888,7 @@ pseudodeformation. -/
     (u • ρ).toPseudodeformation = ρ.toPseudodeformation :=
   Pseudodeformation.ext <|
     Pseudorep.ofGL2_eq_of_conj u.1 fun g ↦ FramedLift.smul_hom_apply u ρ g
+
 /-- Strictly equivalent two-dimensional framed liftings induce identical pseudodeformations. -/
 theorem AreStrictlyEquivalent.toPseudodeformation_eq {ρ₁ ρ₂ : FramedLift ρ₀ A}
     (h : AreStrictlyEquivalent ρ₁ ρ₂) : ρ₁.toPseudodeformation = ρ₂.toPseudodeformation := by
@@ -823,17 +902,20 @@ theorem AreStrictlyEquivalent.toPseudodeformation_eq {ρ₁ ρ₂ : FramedLift �
   rw [FramedLift.toPseudodeformation_toPseudorep, Pseudodeformation.map_toPseudorep,
     FramedLift.toPseudodeformation_toPseudorep, Pseudorep.map_ofGL2]
   exact congrArg Pseudorep.ofGL2 (MonoidHom.ext fun g ↦ FramedLift.map_hom_apply f ρ g)
+
 /-- Well-defined map `Deformation ρ₀ A → Pseudodeformation (Pseudorep.ofGL2 ρ₀) A` descending
 `FramedLift.toPseudodeformation` across strict equivalence classes. -/
 def Deformation.toPseudodeformation :
     Deformation ρ₀ A → Pseudodeformation (Pseudorep.ofGL2 ρ₀) A :=
   Quotient.lift FramedLift.toPseudodeformation fun _ _ h ↦
     (strictEquivSetoid_rel.mp h).toPseudodeformation_eq
+
 /-- Evaluating `Deformation.toPseudodeformation` on a class `Deformation.mk ρ` gives
 `ρ.toPseudodeformation`. -/
 @[simp, grind =] theorem Deformation.toPseudodeformation_mk (ρ : FramedLift ρ₀ A) :
     (Deformation.mk ρ).toPseudodeformation = ρ.toPseudodeformation := by
   rw [Deformation.mk_def]; rfl
+
 /-- `Deformation.toPseudodeformation` is natural with respect to pushforward along `f : A ⟶ B`. -/
 @[simp, grind =] theorem Deformation.map_toPseudodeformation (f : A ⟶ B) (x : Deformation ρ₀ A) :
     (Deformation.map f x).toPseudodeformation = x.toPseudodeformation.map f := by
@@ -849,12 +931,14 @@ def deformationToPseudodeformationNatTrans (ρ₀ : G →* Matrix.GeneralLinearG
     deformationFunctor (Λ := Λ) ρ₀ ⟶ pseudodeformationFunctor (Λ := Λ) (Pseudorep.ofGL2 ρ₀) where
   app _ := TypeCat.ofHom Deformation.toPseudodeformation
   naturality _ _ f := by ext x; exact Deformation.map_toPseudodeformation f x
+
 /-- Evaluating `deformationToPseudodeformationNatTrans` at `A` applies
 `Deformation.toPseudodeformation`. -/
 @[grind =] theorem deformationToPseudodeformationNatTrans_app_apply
     (ρ₀ : G →* Matrix.GeneralLinearGroup (Fin 2) k) (A : ArtinLocalAlg Λ k)
     (x : Deformation ρ₀ A) :
     (deformationToPseudodeformationNatTrans (Λ := Λ) ρ₀).app A x = x.toPseudodeformation := (rfl)
+
 /-- Evaluating `deformationToPseudodeformationNatTrans` at `A` on `Deformation.mk ρ` returns
 `ρ.toPseudodeformation`. -/
 @[simp, grind =] theorem deformationToPseudodeformationNatTrans_app_mk
@@ -865,6 +949,7 @@ def deformationToPseudodeformationNatTrans (ρ₀ : G →* Matrix.GeneralLinearG
       ((deformationToPseudodeformationNatTrans (Λ := Λ) ρ₀).app A) (Deformation.mk ρ) =
       ρ.toPseudodeformation :=
   Deformation.toPseudodeformation_mk ρ
+
 /-- Composing `toDeformationNatTrans` with `deformationToPseudodeformationNatTrans` evaluates on a
 framed lifting `ρ` to `FramedLift.toPseudodeformation ρ`. -/
 theorem toDeformationNatTrans_comp_deformationToPseudodeformationNatTrans_app

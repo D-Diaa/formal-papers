@@ -61,6 +61,7 @@ lemma enum_card_mem_of_mem_ellentuckSet {s : Finset ℕ} {Y X : InfSubNat}
     rw [hs_eq]
     exact fun h ↦ h.2.false
   exact (mem_ellentuckSet_iff.mp hX).2 ⟨X.enum_mem s.card, hnot_s⟩
+
 lemma mem_ellentuckSet_insert_enum_card_dropUpTo {s : Finset ℕ} {Y X : InfSubNat}
     (hX : X ∈ ellentuckSet s Y) :
     X ∈ ellentuckSet (insert (X.enum s.card) s) (Y.dropUpTo (X.enum s.card)) := by
@@ -93,14 +94,19 @@ lemma mem_ellentuckSet_insert_enum_card_dropUpTo {s : Finset ℕ} {Y X : InfSubN
 /-- `Y : InfSubNat` **accepts** `s : Finset ℕ` for `A : Set InfSubNat` if `ellentuckSet s Y ⊆ A`. -/
 def Accepts (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) : Prop :=
   ellentuckSet s Y ⊆ A
+
 lemma accepts_def (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) :
     Accepts A s Y = (ellentuckSet s Y ⊆ A) := rfl
+
 @[simp, grind =] lemma accepts_iff {A : Set InfSubNat} {s : Finset ℕ} {Y : InfSubNat} :
     Accepts A s Y ↔ ellentuckSet s Y ⊆ A := Iff.rfl
+
 lemma Accepts.mono_right {A : Set InfSubNat} {s : Finset ℕ} {Y Z : InfSubNat}
     (h : Accepts A s Y) (hZ : (Z : Set ℕ) ⊆ (Y : Set ℕ)) : Accepts A s Z :=
   (ellentuckSet_mono_right s hZ).trans h
+
 lemma accepts_univ (s : Finset ℕ) (Y : InfSubNat) : Accepts Set.univ s Y := Set.subset_univ _
+
 lemma not_accepts_empty_of_finsetLtInfSub {s : Finset ℕ} {Y : InfSubNat}
     (h : FinsetLtInfSub s Y) : ¬ Accepts ∅ s Y := fun hAcc ↦
   let ⟨_, hX⟩ := ellentuckSet_nonempty_of_finsetLtInfSub h; hAcc hX
@@ -109,31 +115,41 @@ lemma not_accepts_empty_of_finsetLtInfSub {s : Finset ℕ} {Y : InfSubNat}
 `A`. -/
 def Rejects (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) : Prop :=
   ∀ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) → ¬ Accepts A s Z
+
 lemma rejects_def (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) :
     Rejects A s Y = ∀ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) → ¬ Accepts A s Z := rfl
+
 @[simp, grind =] lemma rejects_iff {A : Set InfSubNat} {s : Finset ℕ} {Y : InfSubNat} :
     Rejects A s Y ↔ ∀ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) → ¬ Accepts A s Z := Iff.rfl
+
 lemma Rejects.mono_right {A : Set InfSubNat} {s : Finset ℕ} {Y Z : InfSubNat}
     (h : Rejects A s Y) (hZ : (Z : Set ℕ) ⊆ (Y : Set ℕ)) : Rejects A s Z :=
   fun W hW ↦ h W (hW.trans hZ)
+
 lemma Rejects.not_accepts {A : Set InfSubNat} {s : Finset ℕ} {Y : InfSubNat}
     (h : Rejects A s Y) : ¬ Accepts A s Y := h Y Set.Subset.rfl
+
 lemma rejects_empty_of_finsetLtInfSub {s : Finset ℕ} {Y : InfSubNat}
     (h : FinsetLtInfSub s Y) : Rejects ∅ s Y :=
   fun _ hZ ↦ not_accepts_empty_of_finsetLtInfSub (h.mono_right hZ)
+
 lemma not_rejects_univ (s : Finset ℕ) (Y : InfSubNat) : ¬ Rejects Set.univ s Y :=
   fun h ↦ h Y Set.Subset.rfl (accepts_univ s Y)
 
 /-- `Y : InfSubNat` **decides** `s : Finset ℕ` for `A` if `Y` accepts or rejects `s` for `A`. -/
 def Decides (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) : Prop :=
   Accepts A s Y ∨ Rejects A s Y
+
 lemma decides_def (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) :
     Decides A s Y = (Accepts A s Y ∨ Rejects A s Y) := rfl
+
 @[simp, grind =] lemma decides_iff {A : Set InfSubNat} {s : Finset ℕ} {Y : InfSubNat} :
     Decides A s Y ↔ Accepts A s Y ∨ Rejects A s Y := Iff.rfl
+
 lemma Decides.mono_right {A : Set InfSubNat} {s : Finset ℕ} {Y Z : InfSubNat}
     (h : Decides A s Y) (hZ : (Z : Set ℕ) ⊆ (Y : Set ℕ)) : Decides A s Z :=
   h.elim (fun hA ↦ Or.inl (hA.mono_right hZ)) (fun hR ↦ Or.inr (hR.mono_right hZ))
+
 lemma exists_subset_decides (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat) :
     ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧ Decides A s Z := by
   by_cases h : ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧ Accepts A s Z
@@ -141,8 +157,10 @@ lemma exists_subset_decides (A : Set InfSubNat) (s : Finset ℕ) (Y : InfSubNat)
     exact ⟨Z, hZY, Or.inl hAcc⟩
   · push Not at h
     exact ⟨Y, Set.Subset.rfl, Or.inr h⟩
+
 lemma decides_univ (s : Finset ℕ) (Y : InfSubNat) : Decides Set.univ s Y :=
   Or.inl (accepts_univ s Y)
+
 lemma not_decides_infSubCube_Ici_one_empty_univ :
     ¬ Decides (infSubCube (InfSubNat.Ici 1)) ∅ InfSubNat.univ := by
   rintro (hAcc | hRej)
@@ -161,18 +179,22 @@ def IsCompletelyRamsey (A : Set InfSubNat) : Prop :=
   ∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
     ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
       (ellentuckSet s Z ⊆ A ∨ Disjoint (ellentuckSet s Z) A)
+
 lemma isCompletelyRamsey_def (A : Set InfSubNat) :
     IsCompletelyRamsey A =
       (∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
         ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
           (ellentuckSet s Z ⊆ A ∨ Disjoint (ellentuckSet s Z) A)) := rfl
+
 @[simp, grind =] lemma isCompletelyRamsey_iff {A : Set InfSubNat} :
     IsCompletelyRamsey A ↔
       ∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
         ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
           (ellentuckSet s Z ⊆ A ∨ Disjoint (ellentuckSet s Z) A) := Iff.rfl
+
 lemma isCompletelyRamsey_univ : IsCompletelyRamsey Set.univ :=
   fun _ Y _ ↦ ⟨Y, Set.Subset.rfl, Or.inl (Set.subset_univ _)⟩
+
 lemma isCompletelyRamsey_empty : IsCompletelyRamsey ∅ :=
   fun _ Y _ ↦ ⟨Y, Set.Subset.rfl, Or.inr disjoint_bot_right⟩
 
@@ -181,14 +203,17 @@ lemma isCompletelyRamsey_empty : IsCompletelyRamsey ∅ :=
 def IsRamseyNull (A : Set InfSubNat) : Prop :=
   ∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
     ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧ Disjoint (ellentuckSet s Z) A
+
 lemma isRamseyNull_def (A : Set InfSubNat) :
     IsRamseyNull A =
       (∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
         ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧ Disjoint (ellentuckSet s Z) A) := rfl
+
 @[simp, grind =] lemma isRamseyNull_iff {A : Set InfSubNat} :
     IsRamseyNull A ↔
       ∀ s : Finset ℕ, ∀ Y : InfSubNat, FinsetLtInfSub s Y →
         ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧ Disjoint (ellentuckSet s Z) A := Iff.rfl
+
 lemma isRamseyNull_empty : IsRamseyNull ∅ :=
   fun _ Y _ ↦ ⟨Y, Set.Subset.rfl, disjoint_bot_right⟩
 
@@ -202,11 +227,13 @@ theorem isRamseyNull_singleton (X₀ : InfSubNat) : IsRamseyNull ({X₀} : Set I
   have hmem := enum_card_mem_of_mem_ellentuckSet hX
   rw [InfSubNat.mem_dropUpTo_iff] at hmem
   exact hmem.2.false
+
 lemma not_isRamseyNull_univ : ¬ IsRamseyNull Set.univ := by
   intro h
   obtain ⟨Z, -, hdisj⟩ := h ∅ InfSubNat.univ (finsetLtInfSub_empty InfSubNat.univ)
   rw [ellentuckSet_empty] at hdisj
   exact Set.disjoint_left.mp hdisj (self_mem_infSubCube Z) (Set.mem_univ Z)
+
 lemma IsRamseyNull.mono {A B : Set InfSubNat} (hB : IsRamseyNull B) (hAB : A ⊆ B) :
     IsRamseyNull A := by
   intro s Y hsY
@@ -225,10 +252,12 @@ theorem IsRamseyNull.isCompletelyRamsey {A : Set InfSubNat} (hA : IsRamseyNull A
 def IsRamseySet (A : Set InfSubNat) : Prop :=
   ∀ Y : InfSubNat, ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
     (infSubCube Z ⊆ A ∨ Disjoint (infSubCube Z) A)
+
 lemma isRamseySet_def (A : Set InfSubNat) :
     IsRamseySet A =
       (∀ Y : InfSubNat, ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
         (infSubCube Z ⊆ A ∨ Disjoint (infSubCube Z) A)) := rfl
+
 @[simp, grind =] lemma isRamseySet_iff {A : Set InfSubNat} :
     IsRamseySet A ↔
       ∀ Y : InfSubNat, ∃ Z : InfSubNat, (Z : Set ℕ) ⊆ (Y : Set ℕ) ∧
@@ -241,7 +270,9 @@ theorem IsCompletelyRamsey.isRamseySet {A : Set InfSubNat} (hA : IsCompletelyRam
   obtain ⟨Z, hZY, hZ⟩ := hA ∅ Y (finsetLtInfSub_empty Y)
   rw [ellentuckSet_empty] at hZ
   exact ⟨Z, hZY, hZ⟩
+
 lemma isRamseySet_univ : IsRamseySet Set.univ := isCompletelyRamsey_univ.isRamseySet
+
 lemma isRamseySet_empty : IsRamseySet ∅ := isCompletelyRamsey_empty.isRamseySet
 
 /-- `IsRamseySet` is closed under complementation. -/
@@ -252,6 +283,7 @@ theorem IsRamseySet.compl {A : Set InfSubNat} (hA : IsRamseySet A) : IsRamseySet
   rcases hZ with hsub | hdisj
   · exact Or.inr (disjoint_compl_right_iff_subset.mpr hsub)
   · exact Or.inl (Set.subset_compl_iff_disjoint_right.mpr hdisj)
+
 @[grind =] lemma isRamseySet_compl_iff {A : Set InfSubNat} : IsRamseySet Aᶜ ↔ IsRamseySet A :=
   ⟨fun h ↦ compl_compl A ▸ h.compl, IsRamseySet.compl⟩
 
@@ -410,6 +442,7 @@ theorem exists_infSubNat_forall_subset_dropFinset
       have hn_lt_k : n < k := ha_strictMono.lt_iff_lt.mp (hn.symm ▸ hxt m hm_t)
       exact hA_anti (Nat.succ_le_of_lt hn_lt_k) (ha_mem_A k)
     exact hP_mono t hZdrop_sub hP_An
+
 lemma accepts_of_forall_mem_accepts_insert {A : Set InfSubNat} {s : Finset ℕ} {Y : InfSubNat}
     (hsY : FinsetLtInfSub s Y)
     (h : ∀ b ∈ Y, Accepts A (insert b s) (Y.dropFinset (insert b s))) :
@@ -581,6 +614,7 @@ theorem IsCompletelyRamsey.compl {A : Set InfSubNat} (hA : IsCompletelyRamsey A)
   rcases hZ with hsub | hdisj
   · exact Or.inr (disjoint_compl_right_iff_subset.mpr hsub)
   · exact Or.inl (Set.subset_compl_iff_disjoint_right.mpr hdisj)
+
 @[grind =] lemma isCompletelyRamsey_compl_iff {A : Set InfSubNat} :
     IsCompletelyRamsey Aᶜ ↔ IsCompletelyRamsey A :=
   ⟨fun h ↦ compl_compl A ▸ h.compl, IsCompletelyRamsey.compl⟩
@@ -606,6 +640,7 @@ private lemma exists_infSubNat_forall_lt_of_hereditary_dense
     rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
     · exact hQ_mono k hZ₂Z₁ (hZ₁ k hlt)
     · exact hZ₂
+
 lemma exists_infSubNat_forall_lt_completelyRamsey {A : ℕ → Set InfSubNat}
     (hA : ∀ k, IsCompletelyRamsey (A k)) (t : Finset ℕ) (n : ℕ) :
     ∀ Y : InfSubNat, FinsetLtInfSub t Y →
@@ -874,22 +909,28 @@ namespace Descriptive
 /-- Order-lifting map `InfSubNat → InfSubNat` sending `X` to `Y.enum '' X`. -/
 noncomputable def infSubCubeMap (Y X : InfSubNat) : InfSubNat :=
   InfSubNat.ofStrictMono (Y.enum ∘ X.enum) (Y.strictMono_enum.comp X.strictMono_enum)
+
 lemma infSubCubeMap_def (Y X : InfSubNat) :
     infSubCubeMap Y X =
       InfSubNat.ofStrictMono (Y.enum ∘ X.enum) (Y.strictMono_enum.comp X.strictMono_enum) := rfl
+
 @[simp, grind =] theorem enum_infSubCubeMap (Y X : InfSubNat) (i : ℕ) :
     (infSubCubeMap Y X).enum i = Y.enum (X.enum i) := by
   simp [infSubCubeMap]
+
 @[simp, grind =] theorem coe_infSubCubeMap (Y X : InfSubNat) :
     ((infSubCubeMap Y X : InfSubNat) : Set ℕ) = Y.enum '' (X : Set ℕ) := by
   rw [infSubCubeMap, InfSubNat.coe_ofStrictMono, Set.range_comp, X.range_enum]
+
 @[simp, grind =] lemma mem_infSubCubeMap_iff {Y X : InfSubNat} {n : ℕ} :
     n ∈ infSubCubeMap Y X ↔ n ∈ Y.enum '' (X : Set ℕ) := by
   rw [← SetLike.mem_coe, coe_infSubCubeMap]
+
 lemma enum_mem_infSubCubeMap_iff (Y X : InfSubNat) (i : ℕ) :
     Y.enum i ∈ infSubCubeMap Y X ↔ i ∈ X := by
   rw [mem_infSubCubeMap_iff, Set.mem_image]
   exact ⟨fun ⟨j, hj, hEq⟩ ↦ Y.enum_injective hEq ▸ hj, fun hi ↦ ⟨i, hi, rfl⟩⟩
+
 lemma infSubCubeMap_mem_infSubCube (Y X : InfSubNat) :
     infSubCubeMap Y X ∈ infSubCube Y := by
   rw [mem_infSubCube_iff, coe_infSubCubeMap, ← Y.range_enum]
@@ -927,6 +968,7 @@ theorem continuous_infSubCubeMap (Y : InfSubNat) : Continuous (infSubCubeMap Y) 
       exact fun hn' ↦ hn (mem_infSubCube_iff.mp (infSubCubeMap_mem_infSubCube Y X) hn')
     rw [h]
     exact continuous_const
+
 lemma infinite_preimage_enum_of_mem_infSubCube {Y : InfSubNat} (Z : infSubCube Y) :
     (Y.enum ⁻¹' (Z.1 : Set ℕ)).Infinite := by
   have himg : Y.enum '' (Y.enum ⁻¹' (Z.1 : Set ℕ)) = (Z.1 : Set ℕ) := by
@@ -937,22 +979,28 @@ lemma infinite_preimage_enum_of_mem_infSubCube {Y : InfSubNat} (Z : infSubCube Y
 /-- Inverse order-pullback map `infSubCube Y → InfSubNat` sending `Z` to `Y.enum ⁻¹' Z`. -/
 noncomputable def infSubCubeInvMap (Y : InfSubNat) (Z : infSubCube Y) : InfSubNat :=
   ⟨Y.enum ⁻¹' (Z.1 : Set ℕ), infinite_preimage_enum_of_mem_infSubCube Z⟩
+
 lemma infSubCubeInvMap_def (Y : InfSubNat) (Z : infSubCube Y) :
     infSubCubeInvMap Y Z =
       ⟨Y.enum ⁻¹' (Z.1 : Set ℕ), infinite_preimage_enum_of_mem_infSubCube Z⟩ := rfl
+
 @[simp, grind =] lemma coe_infSubCubeInvMap (Y : InfSubNat) (Z : infSubCube Y) :
     ((infSubCubeInvMap Y Z : InfSubNat) : Set ℕ) = Y.enum ⁻¹' (Z.1 : Set ℕ) := rfl
+
 @[simp, grind =] lemma mem_infSubCubeInvMap_iff {Y : InfSubNat} {Z : infSubCube Y} {i : ℕ} :
     i ∈ infSubCubeInvMap Y Z ↔ Y.enum i ∈ Z.1 := Iff.rfl
+
 @[simp, grind =] lemma infSubCubeInvMap_infSubCubeMap (Y X : InfSubNat) :
     infSubCubeInvMap Y ⟨infSubCubeMap Y X, infSubCubeMap_mem_infSubCube Y X⟩ = X := by
   refine SetLike.ext fun i ↦ ?_
   rw [mem_infSubCubeInvMap_iff, enum_mem_infSubCubeMap_iff]
+
 @[simp, grind =] lemma infSubCubeMap_infSubCubeInvMap (Y : InfSubNat) (Z : infSubCube Y) :
     infSubCubeMap Y (infSubCubeInvMap Y Z) = Z.1 := by
   refine SetLike.ext' ?_
   rw [coe_infSubCubeMap, coe_infSubCubeInvMap, Set.image_preimage_eq_inter_range, Y.range_enum,
     Set.inter_eq_self_of_subset_left (mem_infSubCube_iff.mp Z.2)]
+
 @[continuity, fun_prop]
 lemma continuous_infSubCubeInvMap (Y : InfSubNat) : Continuous (infSubCubeInvMap Y) := by
   rw [InfSubNat.continuous_iff_forall_continuous_toCantor]
@@ -972,8 +1020,10 @@ noncomputable def infSubCubeHomeomorph (Y : InfSubNat) : InfSubNat ≃ₜ infSub
   right_inv Z := Subtype.ext (infSubCubeMap_infSubCubeInvMap Y Z)
   continuous_toFun := (continuous_infSubCubeMap Y).subtype_mk (infSubCubeMap_mem_infSubCube Y)
   continuous_invFun := continuous_infSubCubeInvMap Y
+
 @[simp, grind =] lemma coe_infSubCubeHomeomorph_apply (Y X : InfSubNat) :
     ((infSubCubeHomeomorph Y X : infSubCube Y) : InfSubNat) = infSubCubeMap Y X := rfl
+
 @[simp, grind =] lemma infSubCubeHomeomorph_symm_apply (Y : InfSubNat) (Z : infSubCube Y) :
     (infSubCubeHomeomorph Y).symm Z = infSubCubeInvMap Y Z := rfl
 

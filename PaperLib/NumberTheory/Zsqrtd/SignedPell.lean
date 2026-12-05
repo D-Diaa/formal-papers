@@ -229,20 +229,26 @@ noncomputable def fundConj (d : ℤ) : ℝ := (fundX d : ℝ) - (fundY d : ℝ) 
 
 /-- Definitional formula for `Pell.fundX`. -/
 lemma fundX_def (d : ℤ) : fundX d = (max 1 (sInf {x : ℕ | ExistsPosSignedPellNat d x}) : ℕ) := rfl
+
 /-- Definitional formula for `Pell.fundY`. -/
 lemma fundY_def (d : ℤ) :
     fundY d = (sInf {y : ℕ | 1 ≤ y ∧ IsSignedPellSolution d (fundX d) y} : ℕ) := rfl
+
 /-- Definitional formula for `Pell.fundSign`. -/
 lemma fundSign_def (d : ℤ) : fundSign d = fundX d ^ 2 - d * fundY d ^ 2 := rfl
+
 /-- Definitional formula for `Pell.fundZsqrtd`. -/
 lemma fundZsqrtd_def (d : ℤ) : fundZsqrtd d = ⟨fundX d, fundY d⟩ := rfl
+
 /-- Definitional formula for `Pell.fundUnit`. -/
 lemma fundUnit_def (d : ℤ) : fundUnit d = (fundX d : ℝ) + (fundY d : ℝ) * Real.sqrt d := rfl
+
 /-- Definitional formula for `Pell.fundConj`. -/
 lemma fundConj_def (d : ℤ) : fundConj d = (fundX d : ℝ) - (fundY d : ℝ) * Real.sqrt d := rfl
 
 /-- Real coordinate of `Pell.fundZsqrtd d` equals `Pell.fundX d`. -/
 @[simp, grind =] lemma re_fundZsqrtd (d : ℤ) : (fundZsqrtd d).re = fundX d := rfl
+
 /-- Imaginary coordinate of `Pell.fundZsqrtd d` equals `Pell.fundY d`. -/
 @[simp, grind =] lemma im_fundZsqrtd (d : ℤ) : (fundZsqrtd d).im = fundY d := rfl
 
@@ -292,14 +298,19 @@ lemma fundY_one : fundY 1 = 0 := by
 
 /-- At $d = 0$, `Pell.fundSign` equals $1$. -/
 @[simp, grind =] lemma fundSign_zero : fundSign 0 = 1 := by simp [fundSign_def]
+
 /-- At $d = 1$, `Pell.fundSign` equals $1$. -/
 @[simp, grind =] lemma fundSign_one : fundSign 1 = 1 := by simp [fundSign_def]
+
 /-- At $d = 0$, `Pell.fundUnit` equals $1$. -/
 @[simp, grind =] lemma fundUnit_zero : fundUnit 0 = 1 := by simp [fundUnit_def]
+
 /-- At $d = 1$, `Pell.fundUnit` equals $1$. -/
 @[simp, grind =] lemma fundUnit_one : fundUnit 1 = 1 := by simp [fundUnit_def]
+
 /-- At $d = 0$, `Pell.fundConj` equals $1$. -/
 @[simp, grind =] lemma fundConj_zero : fundConj 0 = 1 := by simp [fundConj_def]
+
 /-- At $d = 1$, `Pell.fundConj` equals $1$. -/
 @[simp, grind =] lemma fundConj_one : fundConj 1 = 1 := by simp [fundConj_def]
 
@@ -508,15 +519,19 @@ noncomputable def pellY (d : ℤ) (k : ℕ) : ℤ := (fundZsqrtd d ^ k).im
 
 /-- Definitional formula for `Pell.pellX`. -/
 lemma pellX_def (d : ℤ) (k : ℕ) : pellX d k = (fundZsqrtd d ^ k).re := rfl
+
 /-- Definitional formula for `Pell.pellY`. -/
 lemma pellY_def (d : ℤ) (k : ℕ) : pellY d k = (fundZsqrtd d ^ k).im := rfl
 
 /-- The $0$-th signed Pell $x$-coordinate equals $1$. -/
 @[simp, grind =] lemma pellX_zero (d : ℤ) : pellX d 0 = 1 := rfl
+
 /-- The $0$-th signed Pell $y$-coordinate equals $0$. -/
 @[simp, grind =] lemma pellY_zero (d : ℤ) : pellY d 0 = 0 := rfl
+
 /-- The $1$-st signed Pell $x$-coordinate equals `Pell.fundX d`. -/
 @[simp, grind =] lemma pellX_one (d : ℤ) : pellX d 1 = fundX d := by simp [pellX_def]
+
 /-- The $1$-st signed Pell $y$-coordinate equals `Pell.fundY d`. -/
 @[simp, grind =] lemma pellY_one (d : ℤ) : pellY d 1 = fundY d := by simp [pellY_def]
 

@@ -840,6 +840,7 @@ private def mmChunk0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (1, 29, 31, 5, 72), (1, 30, 49, 9, 36), (1, 31, 29, 10, 72), (1, 34, 19, 11, 72),
   (1, 49, 30, 8, 36), (1, 52, 26, 13, 36), (1, 55, 16, 14, 72), (1, 65, 15, 17, 36),
   (1, 75, 125, 18, 72)]
+
 private def mmChunk1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (1, 76, 115, 19, 144), (1, 79, 94, 20, 144), (1, 86, 112, 22, 72), (1, 89, 91, 23, 144),
   (1, 90, 109, 27, 72), (1, 91, 89, 28, 144), (1, 94, 79, 29, 144), (1, 109, 90, 26, 72),
@@ -847,6 +848,7 @@ private def mmChunk1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (3, 27, 33, 5, 18), (3, 30, 69, 9, 36), (3, 33, 27, 10, 36), (3, 36, 17, 11, 36),
   (3, 43, 25, 13, 72), (3, 46, 15, 14, 72), (3, 67, 50, 6, 72), (3, 69, 30, 8, 36),
   (3, 74, 116, 18, 144)]
+
 private def mmChunk2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (3, 84, 113, 21, 144), (3, 87, 93, 23, 72), (3, 90, 129, 27, 72), (3, 93, 87, 28, 72),
   (3, 96, 77, 29, 72), (3, 100, 128, 30, 144), (3, 103, 85, 31, 144), (3, 106, 75, 32, 144),
@@ -854,6 +856,7 @@ private def mmChunk2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (7, 46, 32, 4, 36), (7, 69, 10, 17, 3), (7, 70, 129, 18, 18), (7, 73, 97, 19, 72),
   (7, 81, 118, 27, 72), (7, 87, 76, 29, 72), (7, 106, 92, 22, 72), (7, 129, 70, 35, 18),
   (11, 6, 58, 1, 72)]
+
 private def mmChunk3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (11, 9, 39, 2, 72), (11, 24, 31, 5, 72), (11, 31, 24, 10, 72), (11, 39, 9, 11, 72),
   (11, 44, 30, 8, 72), (11, 45, 50, 7, 72), (11, 50, 45, 12, 72), (11, 58, 6, 14, 72),
@@ -861,6 +864,7 @@ private def mmChunk3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (11, 76, 165, 19, 144), (11, 79, 144, 20, 144), (11, 82, 245, 37, 144), (11, 83, 235, 38, 144),
   (11, 101, 274, 39, 144), (11, 103, 234, 41, 144), (11, 135, 172, 21, 144),
   (11, 139, 141, 23, 144), (11, 144, 79, 29, 144)]
+
 private def mmChunk4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (11, 157, 170, 24, 144), (11, 158, 160, 25, 144), (11, 159, 140, 26, 48), (11, 165, 76, 32, 144),
   (11, 175, 75, 35, 144), (13, 26, 33, 5, 36), (13, 28, 43, 4, 72), (13, 43, 28, 13, 72),
@@ -868,6 +872,7 @@ private def mmChunk4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (13, 122, 234, 40, 144), (13, 134, 163, 21, 144), (13, 137, 143, 23, 72), (13, 156, 75, 32, 144),
   (13, 177, 160, 24, 144), (17, 21, 55, 9, 72), (17, 45, 22, 5, 72), (17, 64, 0, 17, 2),
   (17, 100, 246, 36, 48)]
+
 private def mmChunk5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (17, 156, 142, 22, 48), (18, 23, 46, 10, 72), (18, 46, 23, 5, 72), (18, 49, 53, 3, 18),
   (18, 72, 148, 19, 144), (18, 100, 236, 36, 144), (18, 120, 235, 39, 144), (18, 123, 184, 41, 72),
@@ -875,12 +880,14 @@ private def mmChunk5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (21, 72, 247, 37, 144), (21, 73, 237, 38, 144), (21, 85, 215, 18, 144), (21, 89, 184, 20, 72),
   (21, 104, 274, 39, 72), (21, 106, 234, 41, 144), (21, 135, 212, 21, 144), (21, 139, 181, 23, 144),
   (21, 154, 271, 42, 144)]
+
 private def mmChunk6 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (21, 156, 231, 44, 144), (21, 197, 210, 24, 72), (21, 198, 200, 25, 144), (23, 71, 238, 37, 144),
   (23, 84, 206, 18, 144), (23, 125, 234, 40, 72), (23, 134, 203, 21, 72), (24, 82, 217, 18, 144),
   (24, 83, 207, 19, 72), (24, 89, 134, 20, 144), (24, 95, 175, 37, 144), (24, 100, 277, 39, 144),
   (24, 134, 89, 29, 144), (24, 164, 106, 46, 144), (24, 175, 95, 50, 144), (24, 189, 131, 23, 72),
   (24, 207, 83, 32, 144), (24, 217, 82, 35, 144), (28, 82, 188, 19, 72), (28, 85, 138, 20, 144)]
+
 private def mmChunk7 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (28, 100, 238, 36, 144), (28, 126, 144, 41, 144), (28, 138, 85, 29, 144), (28, 144, 126, 46, 144),
   (28, 218, 131, 26, 144), (71, 84, 91, 5, 144), (71, 91, 84, 10, 144), (71, 105, 110, 7, 72),
@@ -894,12 +901,19 @@ private def mmChunks : List (List (ℕ × ℕ × ℕ × ℕ × ℕ)) :=
 private def mmAll : List (ℕ × ℕ × ℕ × ℕ × ℕ) := mmChunks.flatten
 
 private lemma mmChunk0_ok : mmChunk0.all checkMMItem = true := rfl
+
 private lemma mmChunk1_ok : mmChunk1.all checkMMItem = true := rfl
+
 private lemma mmChunk2_ok : mmChunk2.all checkMMItem = true := rfl
+
 private lemma mmChunk3_ok : mmChunk3.all checkMMItem = true := rfl
+
 private lemma mmChunk4_ok : mmChunk4.all checkMMItem = true := rfl
+
 private lemma mmChunk5_ok : mmChunk5.all checkMMItem = true := rfl
+
 private lemma mmChunk6_ok : mmChunk6.all checkMMItem = true := rfl
+
 private lemma mmChunk7_ok : mmChunk7.all checkMMItem = true := rfl
 
 private lemma mmChunks_sorted :
@@ -1046,36 +1060,43 @@ private def mmRed0 : List (ℕ × ℕ × ℕ × ℕ) := [
   (0, 64, 17, 3), (0, 88, 111, 24), (0, 100, 99, 24), (1, 15, 65, 12), (1, 16, 55, 72),
   (1, 19, 34, 72), (1, 26, 52, 36), (1, 29, 31, 144), (1, 30, 49, 72), (1, 31, 29, 144),
   (1, 34, 19, 144)]
+
 private def mmRed1 : List (ℕ × ℕ × ℕ × ℕ) := [
   (1, 49, 30, 72), (1, 52, 26, 36), (1, 55, 16, 72), (1, 65, 15, 36), (1, 75, 125, 72),
   (1, 76, 115, 144), (1, 79, 94, 288), (1, 86, 112, 72), (1, 89, 91, 288), (1, 90, 109, 144),
   (1, 91, 89, 288), (1, 94, 79, 288), (1, 109, 90, 144), (1, 112, 86, 24), (1, 115, 76, 144),
   (1, 125, 75, 72)]
+
 private def mmRed2 : List (ℕ × ℕ × ℕ × ℕ) := [
   (3, 27, 33, 18), (3, 30, 69, 36), (3, 33, 27, 36), (3, 36, 17, 36), (3, 67, 50, 72),
   (3, 69, 30, 36), (3, 87, 93, 72), (3, 90, 129, 144), (3, 93, 87, 72), (3, 96, 77, 72),
   (3, 100, 128, 144), (3, 127, 110, 144), (3, 129, 90, 144), (7, 10, 69, 3), (7, 69, 10, 3),
   (7, 70, 129, 18)]
+
 private def mmRed3 : List (ℕ × ℕ × ℕ × ℕ) := [
   (7, 129, 70, 18), (11, 6, 58, 72), (11, 9, 39, 72), (11, 24, 31, 144), (11, 31, 24, 144),
   (11, 39, 9, 144), (11, 44, 30, 72), (11, 45, 50, 144), (11, 50, 45, 144), (11, 58, 6, 72),
   (11, 62, 28, 72), (11, 68, 5, 24), (11, 75, 175, 144), (11, 76, 165, 288), (11, 79, 144, 144),
   (11, 82, 245, 288)]
+
 private def mmRed4 : List (ℕ × ℕ × ℕ × ℕ) := [
   (11, 83, 235, 288), (11, 101, 274, 288), (11, 103, 234, 288), (11, 135, 172, 288),
   (11, 139, 141, 288), (11, 157, 170, 144), (11, 158, 160, 288), (11, 159, 140, 48),
   (11, 165, 76, 288), (11, 175, 75, 144), (13, 26, 33, 36), (13, 64, 30, 36), (13, 74, 166, 144),
   (13, 121, 254, 72), (13, 137, 143, 144)]
+
 private def mmRed5 : List (ℕ × ℕ × ℕ × ℕ) := [
   (13, 156, 75, 288), (17, 21, 55, 72), (17, 45, 22, 72), (17, 64, 0, 2), (17, 100, 246, 48),
   (17, 156, 142, 48), (18, 49, 53, 18), (18, 100, 236, 144), (18, 154, 163, 72), (21, 72, 247, 144),
   (21, 73, 237, 288), (21, 85, 215, 288), (21, 89, 184, 144), (21, 104, 274, 72),
   (21, 106, 234, 144)]
+
 private def mmRed6 : List (ℕ × ℕ × ℕ × ℕ) := [
   (21, 135, 212, 288), (21, 139, 181, 144), (21, 154, 271, 288), (21, 156, 231, 144),
   (21, 197, 210, 144), (21, 198, 200, 288), (23, 71, 238, 288), (23, 84, 206, 288),
   (23, 125, 234, 144), (23, 134, 203, 144), (24, 82, 217, 144), (24, 83, 207, 144),
   (24, 89, 134, 144), (24, 134, 89, 144), (24, 164, 106, 144)]
+
 private def mmRed7 : List (ℕ × ℕ × ℕ × ℕ) := [
   (24, 175, 95, 144), (24, 207, 83, 288), (28, 82, 188, 72), (28, 85, 138, 144),
   (28, 100, 238, 144), (28, 126, 144, 144), (28, 138, 85, 144), (28, 144, 126, 144),
@@ -1158,30 +1179,49 @@ private def zeroWeights : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ → WeightedKe
 private def mmZeroTree : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ := zeroWeights mmSumTree
 
 private lemma isZero_mmZeroTree : mmZeroTree.isZeroBy (Nat.beq · 0) = true := rfl
+
 private def mmSrcKey (item : ℕ × ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (item.1, item.2.1, item.2.2.1)
+
 private def mmTargetKey (item : ℕ × ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := mmCanon (mmSrcKey item)
+
 private def mmRedKey (item : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (item.1, item.2.1, item.2.2.1)
 
 private def mkLc (L : List (ℕ × ℕ × ℕ × ℕ × ℕ)) : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ :=
   WeightedKeyTree.insertListBy triLt triBeq mmTargetKey (fun p ↦ p.2.2.2.2) L mmZeroTree
+
 private def mkRc (L : List (ℕ × ℕ × ℕ × ℕ)) : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ :=
   WeightedKeyTree.insertListBy triLt triBeq mmRedKey (fun p ↦ p.2.2.2) L mmZeroTree
 
 private lemma sk_mmLc0 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk0) mmZeroTree = true := rfl
+
 private lemma sk_mmLc1 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk1) mmZeroTree = true := rfl
+
 private lemma sk_mmLc2 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk2) mmZeroTree = true := rfl
+
 private lemma sk_mmLc3 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk3) mmZeroTree = true := rfl
+
 private lemma sk_mmLc4 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk4) mmZeroTree = true := rfl
+
 private lemma sk_mmLc5 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk5) mmZeroTree = true := rfl
+
 private lemma sk_mmLc6 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk6) mmZeroTree = true := rfl
+
 private lemma sk_mmLc7 : WeightedKeyTree.sameKeysBy triBeq (mkLc mmChunk7) mmZeroTree = true := rfl
+
 private lemma sk_mmRc0 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed0) mmZeroTree = true := rfl
+
 private lemma sk_mmRc1 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed1) mmZeroTree = true := rfl
+
 private lemma sk_mmRc2 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed2) mmZeroTree = true := rfl
+
 private lemma sk_mmRc3 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed3) mmZeroTree = true := rfl
+
 private lemma sk_mmRc4 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed4) mmZeroTree = true := rfl
+
 private lemma sk_mmRc5 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed5) mmZeroTree = true := rfl
+
 private lemma sk_mmRc6 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed6) mmZeroTree = true := rfl
+
 private lemma sk_mmRc7 : WeightedKeyTree.sameKeysBy triBeq (mkRc mmRed7) mmZeroTree = true := rfl
 
 private def lAllTree : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ :=
@@ -1195,6 +1235,7 @@ private def rAllTree : WeightedKeyTree (ℕ × ℕ × ℕ) ℕ :=
      mkRc mmRed4, mkRc mmRed5, mkRc mmRed6, mkRc mmRed7]
 
 private lemma lAllTree_eq_sum : lAllTree = mmSumTree := rfl
+
 private lemma rAllTree_eq_sum : rAllTree = mmSumTree := rfl
 
 private lemma lAllTree_eq_rAllTree : lAllTree = rAllTree :=

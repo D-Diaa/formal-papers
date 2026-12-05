@@ -1086,6 +1086,7 @@ private def sumCoordLinear : (Fin 2 → ℝ) →ₗ[ℝ] ℝ :=
 private lemma sumCoordLinear_apply (x : Fin 2 → ℝ) : sumCoordLinear x = x 0 + x 1 := rfl
 
 private def posWitnessA : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![2, -1], ![-1, 2], ![1, 1]]
+
 private def posWitnessB : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![3, -1], ![-1, 2], ![1, 2]]
 
 private lemma posWitness_hfull :
@@ -1174,6 +1175,7 @@ theorem exists_cone_and_slicedPolyhedron_face_orderIso_ne :
     simp [posWitnessA, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0; norm_num at h0
 
 private def sharpWitnessA : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 1], ![1, 1]]
+
 private def sharpWitnessB : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 1], ![1, -1]]
 
 /-- **Sharpness witness (general-position strict feasibility)**: there exist `3 × 2` real
@@ -1233,6 +1235,7 @@ theorem exists_single_minor_sign_diff_strict_feasibility_ne :
     linarith
 
 private def dimDropWitnessA : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 1], ![2, 0]]
+
 private def dimDropWitnessB : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 1], ![-1, 0]]
 
 private lemma dimDropWitness_hL (M : Matrix (Fin 3) (Fin 2) ℝ)

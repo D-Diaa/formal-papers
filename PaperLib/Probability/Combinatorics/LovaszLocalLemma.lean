@@ -64,39 +64,49 @@ variable {ι : Type*}
 of $i$ within $J$. -/
 noncomputable def outNeighborFinsetIn (D : Digraph ι) (J : Finset ι) (i : ι) : Finset ι :=
   @Finset.filter ι (fun j ↦ j ≠ i ∧ D.Adj i j) (Classical.decPred _) J
+
 /-- Definitional unfolding of `Digraph.outNeighborFinsetIn`. -/
 lemma outNeighborFinsetIn_def (D : Digraph ι) (J : Finset ι) (i : ι) :
     D.outNeighborFinsetIn J i =
       @Finset.filter ι (fun j ↦ j ≠ i ∧ D.Adj i j) (Classical.decPred _) J := rfl
+
 /-- Membership characterization of `Digraph.outNeighborFinsetIn`. -/
 @[simp, grind =]
 theorem mem_outNeighborFinsetIn {D : Digraph ι} {J : Finset ι} {i j : ι} :
     j ∈ D.outNeighborFinsetIn J i ↔ j ∈ J ∧ j ≠ i ∧ D.Adj i j := by simp [outNeighborFinsetIn_def]
+
 /-- Under decidable equality and adjacency, `outNeighborFinsetIn` equals
 `{j ∈ J | j ≠ i ∧ D.Adj i j}`. -/
 theorem outNeighborFinsetIn_eq_filter [DecidableEq ι] (D : Digraph ι) [DecidableRel D.Adj]
     (J : Finset ι) (i : ι) :
     D.outNeighborFinsetIn J i = {j ∈ J | j ≠ i ∧ D.Adj i j} := by ext j; simp
+
 /-- Every element of `D.outNeighborFinsetIn J i` belongs to `J`. -/
 theorem outNeighborFinsetIn_subset (D : Digraph ι) (J : Finset ι) (i : ι) :
     D.outNeighborFinsetIn J i ⊆ J := fun _ hj ↦ (mem_outNeighborFinsetIn.mp hj).1
+
 /-- A vertex $i$ never belongs to its own restricted distinct out-neighborhood. -/
 theorem notMem_outNeighborFinsetIn_self (D : Digraph ι) (J : Finset ι) (i : ι) :
     i ∉ D.outNeighborFinsetIn J i := fun h ↦ (mem_outNeighborFinsetIn.mp h).2.1 rfl
+
 /-- The restricted out-neighborhood inside `∅` is empty. -/
 @[simp] theorem outNeighborFinsetIn_empty (D : Digraph ι) (i : ι) :
     D.outNeighborFinsetIn ∅ i = ∅ := by ext j; simp
+
 /-- The edgeless digraph `⊥` has empty restricted out-neighborhoods. -/
 @[simp] theorem outNeighborFinsetIn_bot (J : Finset ι) (i : ι) :
     (⊥ : Digraph ι).outNeighborFinsetIn J i = ∅ := by ext j; simp
+
 /-- `outNeighborFinsetIn` is monotone with respect to spanning subdigraph inclusion. -/
 theorem outNeighborFinsetIn_mono_left {D₁ D₂ : Digraph ι} (h : D₁ ≤ D₂) (J : Finset ι) (i : ι) :
     D₁.outNeighborFinsetIn J i ⊆ D₂.outNeighborFinsetIn J i := by
   intro j hj; rw [mem_outNeighborFinsetIn] at hj ⊢; exact ⟨hj.1, hj.2.1, h hj.2.2⟩
+
 /-- `outNeighborFinsetIn` is monotone with respect to the ambient finite index set $J$. -/
 theorem outNeighborFinsetIn_mono_right (D : Digraph ι) {J₁ J₂ : Finset ι} (h : J₁ ⊆ J₂) (i : ι) :
     D.outNeighborFinsetIn J₁ i ⊆ D.outNeighborFinsetIn J₂ i := by
   intro j hj; rw [mem_outNeighborFinsetIn] at hj ⊢; exact ⟨h hj.1, hj.2.1, hj.2.2⟩
+
 /-- Deleting self-loops does not change `outNeighborFinsetIn`. -/
 @[simp] theorem outNeighborFinsetIn_loopless (D : Digraph ι) (J : Finset ι) (i : ι) :
     D.loopless.outNeighborFinsetIn J i = D.outNeighborFinsetIn J i := by
@@ -117,12 +127,14 @@ def IsEventDependencyDigraph (D : Digraph ι) (A : ι → Set Ω) (P : Measure �
   (∀ i, MeasurableSet (A i)) ∧
     ∀ i, Indep (MeasurableSpace.generateFrom {A i})
       (MeasurableSpace.generateFrom (A '' {j | j ≠ i ∧ ¬ D.Adj i j})) P
+
 /-- Definitional unfolding of `ProbabilityTheory.IsEventDependencyDigraph`. -/
 lemma isEventDependencyDigraph_def (D : Digraph ι) (A : ι → Set Ω) (P : Measure Ω) :
     IsEventDependencyDigraph D A P =
       ((∀ i, MeasurableSet (A i)) ∧
         ∀ i, Indep (MeasurableSpace.generateFrom {A i})
           (MeasurableSpace.generateFrom (A '' {j | j ≠ i ∧ ¬ D.Adj i j})) P) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsEventDependencyDigraph` via measurability and
 independence from non-out-neighbor events. -/
 @[simp, grind =]
@@ -131,15 +143,18 @@ theorem isEventDependencyDigraph_iff {D : Digraph ι} {A : ι → Set Ω} {P : M
       (∀ i, MeasurableSet (A i)) ∧
         ∀ i, Indep (MeasurableSpace.generateFrom {A i})
           (MeasurableSpace.generateFrom (A '' {j | j ≠ i ∧ ¬ D.Adj i j})) P := .rfl
+
 /-- Every event in a family admitting an event dependency digraph is measurable. -/
 theorem IsEventDependencyDigraph.measurableSet {D : Digraph ι} {A : ι → Set Ω} {P : Measure Ω}
     (hD : IsEventDependencyDigraph D A P) (i : ι) : MeasurableSet (A i) := hD.1 i
+
 /-- For each $i$, $\sigma(\{A_i\})$ is independent of
 $\sigma(\{A_j : j \ne i, \neg D.\mathrm{Adj}\;i\;j\})$. -/
 theorem IsEventDependencyDigraph.indep {D : Digraph ι} {A : ι → Set Ω} {P : Measure Ω}
     (hD : IsEventDependencyDigraph D A P) (i : ι) :
     Indep (MeasurableSpace.generateFrom {A i})
       (MeasurableSpace.generateFrom (A '' {j | j ≠ i ∧ ¬ D.Adj i j})) P := hD.2 i
+
 /-- Deleting or adding self-loops in $D$ does not affect `IsEventDependencyDigraph`. -/
 theorem isEventDependencyDigraph_loopless_iff {D : Digraph ι} {A : ι → Set Ω}
     {P : Measure Ω} : IsEventDependencyDigraph D.loopless A P ↔ IsEventDependencyDigraph D A P := by
@@ -148,6 +163,7 @@ theorem isEventDependencyDigraph_loopless_iff {D : Digraph ι} {A : ι → Set �
     exact ⟨fun ⟨hne, h⟩ ↦ ⟨hne, fun hadj ↦ h hadj (Ne.symm hne)⟩,
       fun ⟨hne, hnadj⟩ ↦ ⟨hne, fun hadj _ ↦ hnadj hadj⟩⟩
   simp only [isEventDependencyDigraph_iff, heq]
+
 /-- **Finite-complement factorization (`ℝ≥0∞`)**: $A_i$ factors out of any finite intersection of
 complements $A_j^c$ over distinct non-out-neighbors $j$ of $i$. -/
 theorem IsEventDependencyDigraph.measure_inter_biInter_compl {D : Digraph ι} {A : ι → Set Ω}
@@ -159,6 +175,7 @@ theorem IsEventDependencyDigraph.measure_inter_biInter_compl {D : Digraph ι} {A
     (MeasurableSpace.measurableSet_generateFrom
       (@Set.mem_image_of_mem _ _ A j {k | k ≠ i ∧ ¬ D.Adj i k} (hS j hj))).compl
   exact ((hD.indep i).indepSet_of_measurableSet hAi hcompl).measure_inter_eq_mul
+
 /-- **Finite-complement factorization (`ℝ`)**: $P.\mathrm{real}$ factors $A_i$ out of
 $\bigcap_{j \in S} A_j^c$ whenever $S$ contains only distinct non-out-neighbors of $i$. -/
 theorem IsEventDependencyDigraph.measureReal_inter_biInter_compl {D : Digraph ι} {A : ι → Set Ω}
@@ -167,17 +184,20 @@ theorem IsEventDependencyDigraph.measureReal_inter_biInter_compl {D : Digraph ι
     P.real (A i ∩ ⋂ j ∈ S, (A j)ᶜ) = P.real (A i) * P.real (⋂ j ∈ S, (A j)ᶜ) := by
   rw [measureReal_def, hD.measure_inter_biInter_compl i S hS, ENNReal.toReal_mul,
     ← measureReal_def, ← measureReal_def]
+
 /-- Adding arcs preserves event dependency digraphs (`D₁ ≤ D₂`). -/
 theorem IsEventDependencyDigraph.mono {D₁ D₂ : Digraph ι} {A : ι → Set Ω} {P : Measure Ω}
     (hle : D₁ ≤ D₂) (hD : IsEventDependencyDigraph D₁ A P) : IsEventDependencyDigraph D₂ A P :=
   ⟨hD.measurableSet, fun i ↦ indep_of_indep_of_le_right (hD.indep i) <|
     MeasurableSpace.generateFrom_mono (Set.image_mono fun _ hj ↦ ⟨hj.1, fun h₂ ↦ hj.2 (hle h₂)⟩)⟩
+
 /-- If $j \ne i$ and $(i, j)$ is not an arc of $D$, then $A_i$ and $A_j$ are independent events. -/
 theorem IsEventDependencyDigraph.indepSet_of_not_adj {D : Digraph ι} {A : ι → Set Ω}
     {P : Measure Ω} (hD : IsEventDependencyDigraph D A P) {i j : ι}
     (hne : j ≠ i) (hnadj : ¬ D.Adj i j) : IndepSet (A i) (A j) P :=
   (IndepSet_iff_Indep _ _ _).mpr <| indep_of_indep_of_le_right (hD.indep i) <|
     MeasurableSpace.generateFrom_mono (Set.singleton_subset_iff.mpr ⟨j, ⟨hne, hnadj⟩, rfl⟩)
+
 /-- Pulling back an event family along an injection pulls back its dependency digraph. -/
 theorem IsEventDependencyDigraph.comap {κ : Type*} {D : Digraph ι} {A : ι → Set Ω}
     {P : Measure Ω} (hD : IsEventDependencyDigraph D A P) {f : κ → ι}
@@ -186,6 +206,7 @@ theorem IsEventDependencyDigraph.comap {κ : Type*} {D : Digraph ι} {A : ι →
   ⟨fun a ↦ hD.measurableSet (f a), fun a ↦ indep_of_indep_of_le_right (hD.indep (f a)) <|
     MeasurableSpace.generateFrom_mono (by
       rintro _ ⟨b, ⟨hne, hn⟩, rfl⟩; exact ⟨f b, ⟨hf.ne hne, hn⟩, rfl⟩)⟩
+
 /-- On a probability space, `⊤ : Digraph ι` is an event dependency digraph for any measurable
 family of events. -/
 theorem isEventDependencyDigraph_top {A : ι → Set Ω} (P : Measure Ω) [IsProbabilityMeasure P]
@@ -194,6 +215,7 @@ theorem isEventDependencyDigraph_top {A : ι → Set Ω} (P : Measure Ω) [IsPro
   rw [show {j : ι | j ≠ i ∧ ¬ (⊤ : Digraph ι).Adj i j} = ∅ by ext; simp,
     Set.image_empty, MeasurableSpace.generateFrom_empty]
   exact indep_bot_right _
+
 /-- On a probability space, `(⊤ : SimpleGraph ι).toDigraph` is an event dependency digraph for any
 measurable family of events. -/
 theorem isEventDependencyDigraph_toDigraph_top {A : ι → Set Ω} (P : Measure Ω)
@@ -201,6 +223,7 @@ theorem isEventDependencyDigraph_toDigraph_top {A : ι → Set Ω} (P : Measure 
     IsEventDependencyDigraph (⊤ : SimpleGraph ι).toDigraph A P := by
   rw [SimpleGraph.toDigraph_top_eq_loopless_top, isEventDependencyDigraph_loopless_iff]
   exact isEventDependencyDigraph_top P hA
+
 /-- Any mutually independent family of measurable events admits `⊥ : Digraph ι` as an event
 dependency digraph. -/
 theorem isEventDependencyDigraph_bot_of_iIndepSet {A : ι → Set Ω} {P : Measure Ω}
@@ -210,6 +233,7 @@ theorem isEventDependencyDigraph_bot_of_iIndepSet {A : ι → Set Ω} {P : Measu
   have h := hind.indep_generateFrom_of_disjoint hA ({i} : Set ι)
     {j : ι | j ≠ i ∧ ¬ (⊥ : Digraph ι).Adj i j} (by rw [Set.disjoint_singleton_left]; simp)
   rwa [show {t | ∃ n ∈ ({i} : Set ι), A n = t} = {A i} by ext; simp [eq_comm]] at h
+
 /-- **Coordinate-support construction**: if $\Xi = (\Xi_v)_{v \in V}$ is a mutually independent
 family of measurable random variables, each $A_i$ is measurable with respect to
 `TauCeti.Probability.blockSigma Ξ (S i)`, and every pair $j \ne i$ with overlapping supports
@@ -254,6 +278,7 @@ private lemma measureReal_biInter_compl_insert_eq [DecidableEq ι] {A : ι → S
     ext ω; simp only [E, Set.mem_iInter, Finset.mem_insert, Set.mem_compl_iff, Set.mem_sdiff,
       Set.mem_inter_iff]; grind
   rw [h1, measureReal_sdiff Set.inter_subset_right ((hA a).inter hE)]
+
 private lemma measureReal_biInter_compl_ge_prod [DecidableEq ι] {A : ι → Set Ω} {x : ι → ℝ}
     (hA : ∀ i, MeasurableSet (A i)) (S₂ : Finset ι) :
     ∀ S₁ : Finset ι,
@@ -278,6 +303,7 @@ private lemma measureReal_biInter_compl_ge_prod [DecidableEq ι] {A : ι → Set
     have h_b_le := hb_bound T (Finset.subset_insert b T) hb
     have h2 := mul_le_mul_of_nonneg_left (ih hT_step) (sub_nonneg.mpr hxb1)
     linarith
+
 /-- **Spencer's inductive bound for the asymmetric Lovász Local Lemma**: if $D$ is an event
 dependency digraph for $(A_i)$ under $P$, $x_i \in [0, 1)$ for all $i \in J$, and
 $P(A_i) \le x_i \prod_{j \in N_D^+(i) \cap (J \setminus \{i\})} (1 - x_j)$ for all $i \in J$, then
@@ -341,6 +367,7 @@ theorem asymmetric_lovasz_local_lemma_inductive {D : Digraph ι} {A : ι → Set
         _ = x i * ((∏ j ∈ S₁, (1 - x j)) * P.real (⋂ j ∈ S₂, (A j)ᶜ)) := by ring
         _ ≤ x i * P.real (⋂ j ∈ S, (A j)ᶜ) := mul_le_mul_of_nonneg_left h_lower (hx i hiJ).1
   exact hmain S.card S hSJ rfl i hiJ hiS
+
 /-- **Conditional-probability form of Spencer's bound**: under the asymmetric Local Lemma
 hypotheses, $(P[\cdot \mid \bigcap_{j \in S} A_j^c]).\mathrm{real}\;(A_i) \le x_i$ whenever
 $0 < P.\mathrm{real}(\bigcap_{j \in S} A_j^c)$. -/
@@ -356,6 +383,7 @@ theorem asymmetric_lovasz_local_lemma_cond {D : Digraph ι} {A : ι → Set Ω}
   rw [measureReal_def, cond_apply hmeas, ENNReal.toReal_mul, ENNReal.toReal_inv,
     Set.inter_comm, ← measureReal_def, ← measureReal_def, inv_mul_le_iff₀ hpos, mul_comm]
   exact asymmetric_lovasz_local_lemma_inductive hD hx hA hSJ hiJ hiS
+
 /-- **Asymmetric Lovász Local Lemma (quantitative lower bound)**: if $D$ is an event dependency
 digraph for $(A_i)$ under $P$, $x_i \in [0, 1)$ for all $i \in J$, and
 $P(A_i) \le x_i \prod_{j \in N_D^+(i) \cap (J \setminus \{i\})} (1 - x_j)$ for all $i \in J$, then
@@ -378,6 +406,7 @@ theorem asymmetric_lovasz_local_lemma_le {D : Digraph ι} {A : ι → Set Ω}
       have h1 := mul_le_mul_of_nonneg_left (ih hTJ) (sub_nonneg.mpr (hx a haJ).2.le)
       linarith
   exact hsub J Finset.Subset.rfl
+
 /-- **Asymmetric Lovász Local Lemma (strict positivity)**: under the asymmetric Local Lemma
 hypotheses, $0 < P(\bigcap_{i \in J} A_i^c)$. -/
 theorem asymmetric_lovasz_local_lemma_pos {D : Digraph ι} {A : ι → Set Ω}
@@ -387,6 +416,7 @@ theorem asymmetric_lovasz_local_lemma_pos {D : Digraph ι} {A : ι → Set Ω}
     0 < P.real (⋂ i ∈ J, (A i)ᶜ) :=
   (Finset.prod_pos fun i hi ↦ sub_pos.mpr (hx i hi).2).trans_le
     (asymmetric_lovasz_local_lemma_le hD hx hA)
+
 /-- **Asymmetric Lovász Local Lemma (sample existence)**: under the asymmetric Local Lemma
 hypotheses, there exists $\omega \in \Omega$ avoiding $A_i$ for all $i \in J$. -/
 theorem exists_forall_notMem_of_asymmetric_lovasz_local_lemma {D : Digraph ι} {A : ι → Set Ω}
@@ -408,6 +438,7 @@ private lemma symmetric_lll_const_le {D : Digraph ι} {A : ι → Set Ω}
       rw [Finset.prod_const]
       exact (hp i hi).trans (hpc.trans (mul_le_mul_of_nonneg_left
         (pow_le_pow_of_le_one (sub_pos.mpr hc1).le (sub_le_self 1 hc0) (hdeg i hi)) hc0))
+
 /-- **Shearer–Spencer sharp polynomial symmetric Lovász Local Lemma**: if $d \ge 1$, every $i \in J$
 has $P(A_i) \le p$ and at most $d$ distinct out-neighbors in $J$, and
 $p (d + 1) ((d + 1) / d)^d \le 1$, then $(1 - 1 / (d + 1))^{|J|} \le P(\bigcap_{i \in J} A_i^c)$. -/
@@ -432,6 +463,7 @@ theorem symmetric_lovasz_local_lemma_poly_le {D : Digraph ι} {A : ι → Set Ω
       rw [one_div_mul_cancel hd1_pos.ne', hmul, mul_one]
     _ = (1 / ((d : ℝ) + 1)) * ((d : ℝ) / ((d : ℝ) + 1)) ^ d *
         (((d : ℝ) + 1) * (((d : ℝ) + 1) / d) ^ d) := by ring
+
 /-- Strict positivity under the Shearer–Spencer polynomial Local Lemma criterion ($d \ge 1$). -/
 theorem symmetric_lovasz_local_lemma_poly_pos {D : Digraph ι} {A : ι → Set Ω}
     (hD : IsEventDependencyDigraph D A P) {J : Finset ι} {p : ℝ} {d : ℕ}
@@ -443,6 +475,7 @@ theorem symmetric_lovasz_local_lemma_poly_pos {D : Digraph ι} {A : ι → Set �
     rw [div_lt_one (by positivity)]; exact_mod_cast Nat.succ_lt_succ (Nat.pos_of_ne_zero (by omega))
   exact (pow_pos (sub_pos.mpr hx) J.card).trans_le
     (symmetric_lovasz_local_lemma_poly_le hD hd hp hdeg hcrit)
+
 /-- **Erdős–Lovász exponential symmetric Local Lemma (lower bound for $d \ge 1$)**: if $d \ge 1$,
 every $i \in J$ has $P(A_i) \le p$ and out-degree at most $d$ in $J$, and $e p (d + 1) \le 1$, then
 $(1 - 1 / (d + 1))^{|J|} \le P(\bigcap_{i \in J} A_i^c)$. -/
@@ -464,6 +497,7 @@ theorem symmetric_lovasz_local_lemma_exp_le_of_one_le {D : Digraph ι} {A : ι �
       p * ((d : ℝ) + 1) * (((d : ℝ) + 1) / d) ^ d ≤ p * ((d : ℝ) + 1) * Real.exp 1 := by gcongr
       _ = Real.exp 1 * p * ((d : ℝ) + 1) := by ring
       _ ≤ 1 := hcrit
+
 /-- **Erdős–Lovász symmetric Local Lemma (unconditional positivity for all $d \in \mathbb{N}$)**:
 if every $i \in J$ has $P(A_i) \le p$ and at most $d$ distinct out-neighbors in $J$, and
 $e p (d + 1) \le 1$, then $0 < P(\bigcap_{i \in J} A_i^c)$ (including $d = 0$). -/
@@ -486,6 +520,7 @@ theorem symmetric_lovasz_local_lemma_exp_pos {D : Digraph ι} {A : ι → Set Ω
       rw [div_lt_one (by positivity)]; exact_mod_cast Nat.succ_lt_succ hd
     exact (pow_pos (sub_pos.mpr hx_lt_one) J.card).trans_le
       (symmetric_lovasz_local_lemma_exp_le_of_one_le hD hd hp hdeg hcrit)
+
 /-- **Erdős–Lovász symmetric Local Lemma (sample existence for all $d \in \mathbb{N}$)**:
 under $e p (d + 1) \le 1$, there exists $\omega \in \Omega$ avoiding $A_i$ for all $i \in J$. -/
 theorem exists_forall_notMem_of_symmetric_lovasz_local_lemma {D : Digraph ι} {A : ι → Set Ω}
@@ -495,6 +530,7 @@ theorem exists_forall_notMem_of_symmetric_lovasz_local_lemma {D : Digraph ι} {A
     (hcrit : Real.exp 1 * p * (d + 1 : ℝ) ≤ 1) :
     ∃ ω : Ω, ∀ i ∈ J, ω ∉ A i :=
   nonempty_iInter_compl_of_measureReal_pos (symmetric_lovasz_local_lemma_exp_pos hD hp hdeg hcrit)
+
 /-- **Classical $4 p d \le 1$ symmetric Lovász Local Lemma (lower bound)**: if $d \ge 1$, every
 $i \in J$ has $P(A_i) \le p$ and out-degree at most $d$ in $J$, and $4 p d \le 1$, then
 $(1 - 1 / (2 d))^{|J|} \le P(\bigcap_{i \in J} A_i^c)$. -/
@@ -517,6 +553,7 @@ theorem symmetric_lovasz_local_lemma_four_mul_le {D : Digraph ι} {A : ι → Se
     _ = (1 / (2 * (d : ℝ))) * (1 / 2) := by ring
     _ ≤ (1 / (2 * (d : ℝ))) * (1 - 1 / (2 * (d : ℝ))) ^ d :=
       mul_le_mul_of_nonneg_left hbern (by positivity)
+
 /-- Strict positivity under the classical $4 p d \le 1$ Local Lemma criterion ($d \ge 1$). -/
 theorem symmetric_lovasz_local_lemma_four_mul_pos {D : Digraph ι} {A : ι → Set Ω}
     (hD : IsEventDependencyDigraph D A P) {J : Finset ι} {p : ℝ} {d : ℕ}
@@ -578,51 +615,64 @@ $c : V \to \mathrm{Bool}$ under which every hyperedge $e \in E(H)$ contains both
 `true` and a vertex colored `false`. -/
 def HasPropertyB (H : Hypergraph V) : Prop :=
   ∃ c : V → Bool, ∀ e ∈ H.edgeSet, (∃ u ∈ e, c u = true) ∧ (∃ v ∈ e, c v = false)
+
 /-- Definitional unfolding of `Hypergraph.HasPropertyB`. -/
 lemma hasPropertyB_def (H : Hypergraph V) :
     H.HasPropertyB =
       ∃ c : V → Bool, ∀ e ∈ H.edgeSet, (∃ u ∈ e, c u = true) ∧ (∃ v ∈ e, c v = false) := rfl
+
 /-- Characterization of `Hypergraph.HasPropertyB` by the existence of a proper 2-coloring. -/
 @[simp, grind =]
 theorem hasPropertyB_iff {H : Hypergraph V} :
     H.HasPropertyB ↔
       ∃ c : V → Bool, ∀ e ∈ H.edgeSet, (∃ u ∈ e, c u = true) ∧ (∃ v ∈ e, c v = false) := .rfl
+
 /-- Property B is downward closed with respect to `edgeSet` inclusion. -/
 theorem HasPropertyB.anti_edgeSet {H₁ H₂ : Hypergraph V} (h : H₁.edgeSet ⊆ H₂.edgeSet)
     (hB : H₂.HasPropertyB) : H₁.HasPropertyB :=
   let ⟨c, hc⟩ := hB; ⟨c, fun e he ↦ hc e (h he)⟩
+
 /-- The empty hypergraph `⊥` has Property B. -/
 theorem hasPropertyB_bot : (⊥ : Hypergraph V).HasPropertyB :=
   ⟨fun _ ↦ false, fun _ he ↦ False.elim he⟩
+
 /-- Any hypergraph containing the empty hyperedge fails Property B. -/
 theorem not_hasPropertyB_of_empty_mem {H : Hypergraph V} (h : ∅ ∈ H.edgeSet) :
     ¬ H.HasPropertyB := by rintro ⟨_, hc⟩; rcases (hc ∅ h).1 with ⟨_, hu, _⟩; exact hu
+
 /-- Any hypergraph containing a singleton loop $\{x\}$ fails Property B. -/
 theorem not_hasPropertyB_of_singleton_mem {H : Hypergraph V} {x : V} (h : {x} ∈ H.edgeSet) :
     ¬ H.HasPropertyB := by
   rintro ⟨c, hc⟩; rcases hc {x} h with ⟨⟨u, hu, hct⟩, ⟨v, hv, hcf⟩⟩
   rw [Set.mem_singleton_iff.mp hu] at hct; rw [Set.mem_singleton_iff.mp hv] at hcf
   exact Bool.noConfusion (hct.symm.trans hcf)
+
 /-- The edge intersection digraph on `Finset V`, with an arc $(e, f)$ whenever `¬ Disjoint e f`. -/
 def finsetInterDigraph (V : Type*) : Digraph (Finset V) where Adj e f := ¬ Disjoint e f
+
 /-- Definitional unfolding of `Hypergraph.finsetInterDigraph`. -/
 lemma finsetInterDigraph_def (V : Type*) :
     finsetInterDigraph V = ⟨fun e f ↦ ¬ Disjoint e f⟩ := rfl
+
 /-- Adjacency in `Hypergraph.finsetInterDigraph V` is non-disjointness of finite vertex sets. -/
 @[simp, grind =] theorem finsetInterDigraph_adj {e f : Finset V} :
     (finsetInterDigraph V).Adj e f ↔ ¬ Disjoint e f := .rfl
+
 /-- Membership in the restricted out-neighborhood of the edge intersection digraph. -/
 theorem mem_outNeighborFinsetIn_finsetInterDigraph {E : Finset (Finset V)}
     {e f : Finset V} :
     f ∈ (finsetInterDigraph V).outNeighborFinsetIn E e ↔
       f ∈ E ∧ f ≠ e ∧ ¬ Disjoint e f := Digraph.mem_outNeighborFinsetIn
+
 private noncomputable abbrev fairColorMeasure (V : Type*) : Measure (V → Bool) :=
   bernoulliHomMeasure V ⟨1 / 2, by norm_num, by norm_num⟩
+
 private lemma fairColorMeasure_real_eval_bool (v : V) (b : Bool) :
     (fairColorMeasure V).real {c : V → Bool | c v = b} = 1 / 2 := by
   cases b
   · rw [fairColorMeasure, bernoulliHomMeasure_def, bernoulliProdMeasure_real_eval_false]; norm_num
   · rw [fairColorMeasure, bernoulliHomMeasure_def, bernoulliProdMeasure_real_eval_true]
+
 private lemma fairColorMeasure_real_all_eq_bool (e : Finset V) (b : Bool) :
     (fairColorMeasure V).real {c : V → Bool | ∀ u ∈ e, c u = b} = (1 / 2 : ℝ) ^ e.card := by
   have hind : iIndepFun (fun v (c : V → Bool) ↦ c v) (fairColorMeasure V) := by
@@ -633,8 +683,10 @@ private lemma fairColorMeasure_real_all_eq_bool (e : Finset V) (b : Bool) :
   simp_rw [← measureReal_def,
     show ∀ u : V, (fun c : V → Bool ↦ c u) ⁻¹' ({b} : Set Bool) = {c | c u = b} from fun _ ↦ rfl,
     fairColorMeasure_real_eval_bool, Finset.prod_const]
+
 private def monoEdgeEvent (e : Finset V) : Set (V → Bool) :=
   {c | ∀ u ∈ e, c u = true} ∪ {c | ∀ u ∈ e, c u = false}
+
 private lemma measurableSet_blockSigma_monoEdgeEvent (e : Finset V) :
     MeasurableSet[TauCeti.Probability.blockSigma (fun v (c : V → Bool) ↦ c v) (e : Set V)]
       (monoEdgeEvent e) := by
@@ -648,9 +700,11 @@ private lemma measurableSet_blockSigma_monoEdgeEvent (e : Finset V) :
         (TauCeti.Probability.measurable_blockSigma_of_mem (Z := Z) (Finset.mem_coe.mpr hu))
   exact @MeasurableSet.union _ (TauCeti.Probability.blockSigma Z (e : Set V)) _ _
     (h1 true) (h1 false)
+
 private lemma measurableSet_monoEdgeEvent (e : Finset V) : MeasurableSet (monoEdgeEvent e) :=
   TauCeti.Probability.blockSigma_le (e : Set V) (fun v _ ↦ measurable_pi_apply v) _
     (measurableSet_blockSigma_monoEdgeEvent e)
+
 private lemma isEventDependencyDigraph_finsetInterDigraph :
     IsEventDependencyDigraph (finsetInterDigraph V) monoEdgeEvent (fairColorMeasure V) :=
   isEventDependencyDigraph_of_blockSigma (Ξ := fun v (c : V → Bool) ↦ c v)
@@ -658,6 +712,7 @@ private lemma isEventDependencyDigraph_finsetInterDigraph :
     (by rw [fairColorMeasure, bernoulliHomMeasure_def]; exact iIndepFun_eval_bernoulliProdMeasure _)
     (fun e : Finset V ↦ (e : Set V)) measurableSet_blockSigma_monoEdgeEvent
     (fun _ _ _ hnd ↦ Finset.disjoint_coe.not.mp hnd)
+
 private lemma fairColorMeasure_real_monoEdgeEvent {e : Finset V} (he : e.Nonempty) :
     (fairColorMeasure V).real (monoEdgeEvent e) = (2 : ℝ) ^ (1 - (e.card : ℤ)) := by
   have hdisj : Disjoint {c : V → Bool | ∀ u ∈ e, c u = true}
@@ -672,6 +727,7 @@ private lemma fairColorMeasure_real_monoEdgeEvent {e : Finset V} (he : e.Nonempt
   rw [monoEdgeEvent, measureReal_union hdisj hm_false,
     fairColorMeasure_real_all_eq_bool, fairColorMeasure_real_all_eq_bool, ← two_mul,
     one_div, inv_pow, zpow_sub₀ two_ne_zero, zpow_one, zpow_natCast, div_eq_mul_inv]
+
 private lemma notMem_monoEdgeEvent_iff {e : Finset V} {c : V → Bool} :
     c ∉ monoEdgeEvent e ↔ (∃ u ∈ e, c u = true) ∧ (∃ v ∈ e, c v = false) := by
   simp only [monoEdgeEvent, Set.mem_union, Set.mem_ofPred_eq]
@@ -680,6 +736,7 @@ private lemma notMem_monoEdgeEvent_iff {e : Finset V} {c : V → Bool} :
     exact ⟨⟨u, hu, Bool.eq_true_of_not_eq_false hcu⟩, ⟨v, hv, Bool.eq_false_of_not_eq_true hcv⟩⟩
   · exact h.elim (fun ht ↦ Bool.noConfusion ((ht v hv).symm.trans hcv))
       (fun hf ↦ Bool.noConfusion ((hf u hu).symm.trans hcu))
+
 /-- **Erdős's global first-moment Property B bound (finite family)**: if every $e \in E$ has size
 $|e| \ge 2$ and $\sum_{e \in E} 2^{1 - |e|} < 1$, then there exists $c : V \to \mathrm{Bool}$
 making every $e \in E$ non-monochromatic. -/
@@ -699,6 +756,7 @@ theorem exists_coloring_of_sum_two_zpow_lt_one {E : Finset (Finset V)}
     linarith
   obtain ⟨c, hc⟩ := ProbabilityTheory.nonempty_iInter_compl_of_measureReal_pos hcompl_pos
   exact ⟨c, fun e he ↦ notMem_monoEdgeEvent_iff.mp (hc e he)⟩
+
 /-- **Erdős's global first-moment Property B bound (`Hypergraph`)**: if `H.edgeSet` is covered by
 coercions of a finite family $E$ of edges of size $\ge 2$ with $\sum_{e \in E} 2^{1 - |e|} < 1$,
 then `H.HasPropertyB`. -/
@@ -707,6 +765,7 @@ theorem hasPropertyB_of_sum_two_zpow_lt_one {H : Hypergraph V} {E : Finset (Fins
     (hsum : ∑ e ∈ E, (2 : ℝ) ^ (1 - (e.card : ℤ)) < 1) : H.HasPropertyB := by
   obtain ⟨c, hc⟩ := exists_coloring_of_sum_two_zpow_lt_one hcard hsum
   refine ⟨c, fun s hs ↦ ?_⟩; obtain ⟨e, he, rfl⟩ := hE s hs; simpa using hc e he
+
 private lemma monoEdgeEvent_prob_le_inv_two_pow {e : Finset V} {k : ℕ}
     (hk : 2 ≤ k) (he : k ≤ e.card) :
     (fairColorMeasure V).real (monoEdgeEvent e) ≤ 1 / (2 : ℝ) ^ (k - 1) := by
@@ -714,6 +773,7 @@ private lemma monoEdgeEvent_prob_le_inv_two_pow {e : Finset V} {k : ℕ}
     (Finset.card_pos.mp (Nat.lt_of_lt_of_le (by decide : 0 < 2) (hk.trans he)))]
   have hexp : 1 - (e.card : ℤ) ≤ -((k - 1 : ℕ) : ℤ) := by omega
   exact (zpow_le_zpow_right₀ (by norm_num) hexp).trans_eq (by rw [zpow_neg, zpow_natCast, one_div])
+
 /-- **Erdős–Lovász Local Lemma for Property B (exponential criterion, finite family)**: if
 $k \ge 2$, every $e \in E$ has size $|e| \ge k$ and intersects at most $d$ other members of $E$,
 and $e (d + 1) \le 2^{k - 1}$, then there exists $c : V \to \mathrm{Bool}$ making every $e \in E$
@@ -731,6 +791,7 @@ theorem exists_coloring_of_local_intersection_le {E : Finset (Finset V)} {k d : 
     isEventDependencyDigraph_finsetInterDigraph (J := E) (p := 1 / (2 : ℝ) ^ (k - 1)) (d := d)
     (fun e he ↦ monoEdgeEvent_prob_le_inv_two_pow hk (hcard e he)) hdeg hcrit'
   exact ⟨c, fun e he ↦ notMem_monoEdgeEvent_iff.mp (hc e he)⟩
+
 /-- **Erdős–Lovász Local Lemma for Property B (`Hypergraph`)**: if `H.edgeSet` is covered by a
 finite family $E$ of hyperedges of size $\ge k \ge 2$ each intersecting at most $d$ other edges of
 $E$, and $e (d + 1) \le 2^{k - 1}$, then `H.HasPropertyB`. -/
@@ -741,6 +802,7 @@ theorem hasPropertyB_of_local_intersection_le {H : Hypergraph V} {E : Finset (Fi
     (hcrit : Real.exp 1 * (d + 1 : ℝ) ≤ (2 : ℝ) ^ (k - 1)) : H.HasPropertyB := by
   obtain ⟨c, hc⟩ := exists_coloring_of_local_intersection_le hk hcard hdeg hcrit
   refine ⟨c, fun s hs ↦ ?_⟩; obtain ⟨e, he, rfl⟩ := hE s hs; simpa using hc e he
+
 /-- **Erdős–Lovász Local Lemma for Property B ($4 d \le 2^{k - 1}$ criterion, finite family)**:
 if $k \ge 2$, $d \ge 1$, every $e \in E$ has size $|e| \ge k$ and intersects at most $d$ other
 members of $E$, and $4 d \le 2^{k - 1}$, then there exists $c : V \to \mathrm{Bool}$ making every
@@ -771,6 +833,7 @@ theorem hasPropertyB_toHypergraph_iff (H : UniformHypergraph k V) :
   rw [Hypergraph.hasPropertyB_iff, toHypergraph_edgeSet]
   refine ⟨fun ⟨c, hc⟩ ↦ ⟨c, fun e he ↦ by simpa using hc (e : Set V) ⟨e, he, rfl⟩⟩,
     fun ⟨c, hc⟩ ↦ ⟨c, by rintro _ ⟨e, he, rfl⟩; simpa using hc e he⟩⟩
+
 /-- **Erdős's global Property B theorem for $k$-uniform hypergraphs**: if $k \ge 2$ and
 $|H.\mathrm{edges}| < 2^{k - 1}$, then `H.toHypergraph.HasPropertyB`. -/
 theorem hasPropertyB_of_card_edges_lt (H : UniformHypergraph k V) (hk : 2 ≤ k)
@@ -783,6 +846,7 @@ theorem hasPropertyB_of_card_edges_lt (H : UniformHypergraph k V) (hk : 2 ≤ k)
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_one_div,
     div_lt_one (by positivity)]
   exact_mod_cast hcard
+
 /-- **Erdős–Lovász Local Lemma Property B theorem for $k$-uniform hypergraphs
 ($e(d + 1) \le 2^{k - 1}$)**: if $k \ge 2$, every $e \in H.\mathrm{edges}$ intersects at most $d$
 other edges of $H$, and $e (d + 1) \le 2^{k - 1}$, then `H.toHypergraph.HasPropertyB`. -/
@@ -793,6 +857,7 @@ theorem hasPropertyB_of_inter_degree_le (H : UniformHypergraph k V) (hk : 2 ≤ 
   (hasPropertyB_toHypergraph_iff H).mpr <|
     Hypergraph.exists_coloring_of_local_intersection_le hk
       (fun e he ↦ (H.edge_card e he).ge) hdeg hcrit
+
 /-- **Erdős–Lovász Local Lemma Property B theorem for $k$-uniform hypergraphs
 ($4 d \le 2^{k - 1}$)**: if $k \ge 2$, $d \ge 1$, every $e \in H.\mathrm{edges}$ intersects at most
 $d$ other edges of $H$, and $4 d \le 2^{k - 1}$, then `H.toHypergraph.HasPropertyB`. -/
@@ -818,6 +883,7 @@ theorem exists_fin_three_hasPropertyB :
   rintro e (rfl | h2)
   · exact ⟨⟨1, by simp, rfl⟩, ⟨0, by simp, rfl⟩⟩
   · rw [Set.mem_singleton_iff.mp h2]; exact ⟨⟨1, by simp, rfl⟩, ⟨2, by simp, rfl⟩⟩
+
 /-- Nontrivial negative witness on `Fin 3`: the complete 2-uniform hypergraph $K_3$
 (`(TauCeti.UniformHypergraph.complete 2 (Fin 3)).toHypergraph`, with $3 > 2^{2 - 1}$ edges) does
 not have Property B. -/

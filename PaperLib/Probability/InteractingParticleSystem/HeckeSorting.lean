@@ -75,6 +75,7 @@ $(x, x + 1)$. -/
 def bondSwap (x : ℤ) (η : ℤ → α) : ℤ → α := η ∘ Equiv.swap x (x + 1)
 
 theorem bondSwap_def (x : ℤ) (η : ℤ → α) : bondSwap x η = η ∘ Equiv.swap x (x + 1) := by rfl
+
 theorem bondSwap_apply (x : ℤ) (η : ℤ → α) (z : ℤ) :
     bondSwap x η z = η (Equiv.swap x (x + 1) z) := by rfl
 
@@ -257,6 +258,7 @@ theorem heckeWordDesc_def (w : List ℤ) (η : ℤ → α) :
     heckeWordDesc w η = w.foldl (fun acc x ↦ heckeDescStep x acc) η := by rfl
 
 @[simp, grind =] theorem heckeWordDesc_nil (η : ℤ → α) : heckeWordDesc [] η = η := by rfl
+
 @[simp, grind =] theorem heckeWordDesc_cons (x : ℤ) (w : List ℤ) (η : ℤ → α) :
     heckeWordDesc (x :: w) η = heckeWordDesc w (heckeDescStep x η) := by rfl
 
@@ -279,6 +281,7 @@ theorem heckeWordAsc_def (w : List ℤ) (τ : ℤ → α) :
     heckeWordAsc w τ = w.foldl (fun acc x ↦ heckeAscStep x acc) τ := by rfl
 
 @[simp, grind =] theorem heckeWordAsc_nil (τ : ℤ → α) : heckeWordAsc [] τ = τ := by rfl
+
 @[simp, grind =] theorem heckeWordAsc_cons (x : ℤ) (w : List ℤ) (τ : ℤ → α) :
     heckeWordAsc (x :: w) τ = heckeWordAsc w (heckeAscStep x τ) := by rfl
 
@@ -821,6 +824,7 @@ private lemma foldl_heckePermRight_heckePermLeft (w : List ℤ) (x : ℤ) (π : 
 def heckePermWord (w : List ℤ) : Equiv.Perm ℤ := w.foldl heckePermRight 1
 
 theorem heckePermWord_def (w : List ℤ) : heckePermWord w = w.foldl heckePermRight 1 := by rfl
+
 @[simp, grind =] theorem heckePermWord_nil : heckePermWord [] = 1 := by rfl
 
 theorem heckePermWord_singleton (x : ℤ) : heckePermWord [x] = Equiv.swap x (x + 1) := by
@@ -865,6 +869,7 @@ decreasing particle species labels from left to right. -/
 def rainbowConfig (x : ℤ) : ℤ := -x
 
 theorem rainbowConfig_def : rainbowConfig = fun x : ℤ ↦ -x := by rfl
+
 @[simp, grind =] theorem rainbowConfig_apply (x : ℤ) : rainbowConfig x = -x := by rfl
 
 /-- Permutation representation of descending $0$-Hecke sorting from the rainbow configuration

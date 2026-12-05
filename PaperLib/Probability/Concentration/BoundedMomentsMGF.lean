@@ -69,14 +69,17 @@ $m_N(\mu, X, h)(\omega) = N^{-1/2} \sum_{k : \mathrm{Fin}\,N}
 def seqEmpiricalFunctional (μ : ∀ k, Measure (E k)) (X : ∀ k, Ω → E k)
     (h : ∀ k, E k → ℝ) (ω : Ω) : ℝ :=
   (1 / Real.sqrt N) * ∑ k : Fin N, (h k (X k ω) - ∫ x, h k x ∂(μ k))
+
 /-- Definitional unfolding of `ProbabilityTheory.seqEmpiricalFunctional`. -/
 lemma seqEmpiricalFunctional_def (μ : ∀ k, Measure (E k)) (X : ∀ k, Ω → E k) (h : ∀ k, E k → ℝ) :
     seqEmpiricalFunctional μ X h =
       fun ω ↦ (1 / Real.sqrt N) * ∑ k : Fin N, (h k (X k ω) - ∫ x, h k x ∂(μ k)) := rfl
+
 /-- Evaluation of `ProbabilityTheory.seqEmpiricalFunctional` at $\omega$. -/
 @[simp, grind =] lemma seqEmpiricalFunctional_apply (μ : ∀ k, Measure (E k)) (X : ∀ k, Ω → E k)
     (h : ∀ k, E k → ℝ) (ω : Ω) : seqEmpiricalFunctional μ X h ω =
       (1 / Real.sqrt N) * ∑ k : Fin N, (h k (X k ω) - ∫ x, h k x ∂(μ k)) := rfl
+
 /-- Expression of `ProbabilityTheory.seqEmpiricalFunctional` via `ProbabilityTheory.measureEval`. -/
 lemma seqEmpiricalFunctional_eq_measureEval (μ : ∀ k, Measure (E k)) (X : ∀ k, Ω → E k)
     (h : ∀ k, E k → ℝ) (ω : Ω) : seqEmpiricalFunctional μ X h ω =
@@ -88,6 +91,7 @@ lemma seqEmpiricalFunctional_zero {Ω : Type*} {E : Fin 0 → Type*}
     [∀ k, MeasurableSpace (E k)] (μ : ∀ k, Measure (E k)) (X : ∀ k, Ω → E k)
     (h : ∀ k, E k → ℝ) (ω : Ω) : seqEmpiricalFunctional μ X h ω = 0 := by
   simp [seqEmpiricalFunctional_apply]
+
 /-- Relation between the centered empirical average and `ProbabilityTheory.seqEmpiricalFunctional`
 for $N \ge 1$ observations in a common measurable space $E$. -/
 lemma empiricalAverage_sub_integral_eq_inv_sqrt_mul {Ω E : Type*} [MeasurableSpace E]
@@ -107,16 +111,20 @@ variable {N : ℕ} {E : Fin N → Type*}
 $\sigma_N(h) = \sqrt{N^{-1} \sum_{k : \mathrm{Fin}\,N} \mathrm{osc}(h_k)^2}$ ($0$ when $N = 0$). -/
 def seqOscRMS (h : ∀ k : Fin N, E k → ℝ) : ℝ :=
   Real.sqrt ((N : ℝ)⁻¹ * ∑ k : Fin N, osc (h k) ^ 2)
+
 /-- Definitional unfolding of `ProbabilityTheory.seqOscRMS`. -/
 lemma seqOscRMS_def (h : ∀ k : Fin N, E k → ℝ) :
     seqOscRMS h = Real.sqrt ((N : ℝ)⁻¹ * ∑ k : Fin N, osc (h k) ^ 2) := rfl
+
 /-- Nonnegativity of `ProbabilityTheory.seqOscRMS`. -/
 lemma seqOscRMS_nonneg (h : ∀ k : Fin N, E k → ℝ) : 0 ≤ seqOscRMS h := Real.sqrt_nonneg _
+
 /-- Squaring `ProbabilityTheory.seqOscRMS` recovers the mean-square oscillation. -/
 lemma seqOscRMS_sq (h : ∀ k : Fin N, E k → ℝ) :
     seqOscRMS h ^ 2 = (N : ℝ)⁻¹ * ∑ k : Fin N, osc (h k) ^ 2 :=
   Real.sq_sqrt (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N))
     (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 /-- If every coordinate observable has oscillation at most $C \ge 0$, then `seqOscRMS h ≤ C`. -/
 lemma seqOscRMS_le_of_forall_osc_le {h : ∀ k : Fin N, E k → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hle : ∀ k, osc (h k) ≤ C) : seqOscRMS h ≤ C := by
@@ -129,10 +137,12 @@ lemma seqOscRMS_le_of_forall_osc_le {h : ∀ k : Fin N, E k → ℝ} {C : ℝ} (
       _ = C ^ 2 := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
             ← mul_assoc, inv_mul_cancel₀ hNne, one_mul]
+
 /-- If every coordinate observable satisfies `ProbabilityTheory.MemOscOne`, `seqOscRMS h ≤ 1`. -/
 lemma seqOscRMS_le_one_of_memOscOne [∀ k, MeasurableSpace (E k)] {h : ∀ k : Fin N, E k → ℝ}
     (hh : ∀ k, MemOscOne (h k)) : seqOscRMS h ≤ 1 :=
   seqOscRMS_le_of_forall_osc_le zero_le_one fun k ↦ (hh k).2
+
 /-- For $N \ge 1$, `seqOscRMS h = 0` iff every coordinate observable has vanishing oscillation. -/
 lemma seqOscRMS_eq_zero_iff (hN : 1 ≤ N) (h : ∀ k : Fin N, E k → ℝ) :
     seqOscRMS h = 0 ↔ ∀ k, osc (h k) = 0 := by
@@ -146,38 +156,47 @@ end OscDefs
 /-- When $N = 0$, `ProbabilityTheory.seqOscRMS` equals $0$. -/
 @[simp] lemma seqOscRMS_zero {E : Fin 0 → Type*} (h : ∀ k : Fin 0, E k → ℝ) :
     seqOscRMS h = 0 := by simp [seqOscRMS_def]
+
 /-- For $N \ge 1$ copies of a single observable $h_0$, `seqOscRMS` equals `osc h₀`. -/
 lemma seqOscRMS_const_obs {N : ℕ} (hN : 1 ≤ N) {E : Type*} (h₀ : E → ℝ) :
     seqOscRMS (fun _ : Fin N ↦ h₀) = osc h₀ := by
   have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [seqOscRMS_def, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     ← mul_assoc, inv_mul_cancel₀ hNne, one_mul, Real.sqrt_sq (osc_nonneg h₀)]
+
 /-- The Hoeffding moment constant $c(p)$: $1$ for $p \le 1$ and $2^{-p / 2} p \Gamma(p / 2)$ for
 $p > 1$. -/
 def hoeffdingMomentConst (p : ℝ) : ℝ :=
   if p ≤ 1 then 1 else 2 ^ (-p / 2) * p * Real.Gamma (p / 2)
+
 /-- Definitional unfolding of `ProbabilityTheory.hoeffdingMomentConst`. -/
 lemma hoeffdingMomentConst_def (p : ℝ) :
     hoeffdingMomentConst p = if p ≤ 1 then 1 else 2 ^ (-p / 2) * p * Real.Gamma (p / 2) := rfl
+
 /-- Evaluation of `ProbabilityTheory.hoeffdingMomentConst` for $p \le 1$. -/
 lemma hoeffdingMomentConst_of_le_one {p : ℝ} (hp : p ≤ 1) : hoeffdingMomentConst p = 1 := by
   simp only [hoeffdingMomentConst_def, hp, ↓reduceIte]
+
 /-- Evaluation of `ProbabilityTheory.hoeffdingMomentConst` for $p > 1$. -/
 lemma hoeffdingMomentConst_of_one_lt {p : ℝ} (hp : 1 < p) :
     hoeffdingMomentConst p = 2 ^ (-p / 2) * p * Real.Gamma (p / 2) := by
   simp only [hoeffdingMomentConst_def, not_le.mpr hp, ↓reduceIte]
+
 /-- At $p = 1$, `hoeffdingMomentConst 1 = 1`. -/
 @[simp, grind =] lemma hoeffdingMomentConst_one : hoeffdingMomentConst 1 = 1 :=
   hoeffdingMomentConst_of_le_one le_rfl
+
 /-- At $p = 2$, `hoeffdingMomentConst 2 = 1`. -/
 @[simp, grind =] lemma hoeffdingMomentConst_two : hoeffdingMomentConst 2 = 1 := by
   rw [hoeffdingMomentConst_of_one_lt one_lt_two]; norm_num
+
 /-- At $p = 4$, `hoeffdingMomentConst 4 = 1`. -/
 @[simp, grind =] lemma hoeffdingMomentConst_four : hoeffdingMomentConst 4 = 1 := by
   rw [hoeffdingMomentConst_of_one_lt (by norm_num : (1 : ℝ) < 4),
     show (4 / 2 : ℝ) = ((1 : ℕ) + 1 : ℝ) by norm_num, Real.Gamma_nat_eq_factorial,
     show (-(4 : ℝ) / 2) = (-(2 : ℕ) : ℝ) by norm_num, Real.rpow_neg two_pos.le, Real.rpow_natCast]
   norm_num
+
 /-- Positivity of `ProbabilityTheory.hoeffdingMomentConst` for every $p \in \mathbb{R}$. -/
 lemma hoeffdingMomentConst_pos (p : ℝ) : 0 < hoeffdingMomentConst p := by
   by_cases hp : p ≤ 1
@@ -185,9 +204,11 @@ lemma hoeffdingMomentConst_pos (p : ℝ) : 0 < hoeffdingMomentConst p := by
   · push Not at hp; rw [hoeffdingMomentConst_of_one_lt hp]
     have : 0 < Real.Gamma (p / 2) := Real.Gamma_pos_of_pos (half_pos (zero_lt_one.trans hp))
     positivity
+
 /-- Nonnegativity of `ProbabilityTheory.hoeffdingMomentConst` for every $p \in \mathbb{R}$. -/
 lemma hoeffdingMomentConst_nonneg (p : ℝ) : 0 ≤ hoeffdingMomentConst p :=
   (hoeffdingMomentConst_pos p).le
+
 /-- Closed form of `hoeffdingMomentConst` at positive even integers: $c(2 m) = m! / 2^{m - 1}$. -/
 lemma hoeffdingMomentConst_two_mul_nat {m : ℕ} (hm : 1 ≤ m) :
     hoeffdingMomentConst (2 * (m : ℝ)) = (Nat.factorial m : ℝ) / (2 : ℝ) ^ (m - 1) := by
@@ -198,6 +219,7 @@ lemma hoeffdingMomentConst_two_mul_nat {m : ℕ} (hm : 1 ≤ m) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
   rw [Nat.succ_sub_one, Nat.cast_succ, Real.Gamma_nat_eq_factorial, Nat.factorial_succ,
     Nat.cast_mul, Nat.cast_succ, pow_succ]; field_simp
+
 /-- For every $p \ge 1$, `hoeffdingMomentConst p ≤ 2 ^ (-p / 2) * p * Real.Gamma (p / 2)`. -/
 lemma hoeffdingMomentConst_le_gamma_formula {p : ℝ} (hp : 1 ≤ p) :
     hoeffdingMomentConst p ≤ 2 ^ (-p / 2) * p * Real.Gamma (p / 2) := by
@@ -219,6 +241,7 @@ private lemma integral_comp_add_right_Ioi (f : ℝ → ℝ) (a d : ℝ) :
       fun x ↦ (Ioi (a + d)).indicator f (x + d) := by
     ext x; simp only [Set.indicator, mem_Ioi]; split_ifs <;> first | rfl | linarith
   rw [hrew]; exact MeasureTheory.integral_add_right_eq_self _ d
+
 private lemma hasSum_two_mul_exp_series (c r : ℝ) :
     HasSum (fun n : ℕ ↦ 2 * c * ((c * r) ^ n / (Nat.factorial n : ℝ)) * Real.exp (-2 * r ^ 2))
       (2 * c * Real.exp (c * r - 2 * r ^ 2)) := by
@@ -226,8 +249,10 @@ private lemma hasSum_two_mul_exp_series (c r : ℝ) :
     rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp (c * r)
   convert (hexp.mul_left (2 * c)).mul_right (Real.exp (-2 * r ^ 2)) using 1
   rw [show c * r - 2 * r ^ 2 = c * r + (-2 * r ^ 2) by ring, Real.exp_add]; ring
+
 private lemma sqrt_eight_eq : Real.sqrt 8 = 2 * Real.sqrt 2 := by
   rw [show (8 : ℝ) = 2 ^ 2 * 2 by norm_num, Real.sqrt_mul (by positivity), Real.sqrt_sq two_pos.le]
+
 /-- Gaussian moment integral over $(0, \infty)$: for every $p > 0$ and $\sigma > 0$,
 $2 p \int_0^\infty r^{p - 1} \exp(-2 r^2 / \sigma^2)\,dr = 2^{-p/2} p \Gamma(p / 2) \sigma^p$. -/
 theorem two_mul_mul_integral_rpow_exp_neg_two_div_sq_Ioi {p σ : ℝ} (hp : 0 < p) (hσ : 0 < σ) :
@@ -241,6 +266,7 @@ theorem two_mul_mul_integral_rpow_exp_neg_two_div_sq_Ioi {p σ : ℝ} (hp : 0 < 
     ← Real.rpow_natCast σ 2, ← Real.rpow_mul hσ.le,
     show ((2 : ℕ) : ℝ) * (-p / 2) = -p by norm_num; ring, Real.rpow_neg hσ.le, div_inv_eq_mul]
   ring
+
 /-- Tail of the standard Gaussian integral via `TauCeti.Real.erf`: for every $a \in \mathbb{R}$,
 $\int_a^\infty e^{-u^2}\,du = \frac{\sqrt{\pi}}{2}(1 - \mathrm{erf}(a))$. -/
 theorem integral_exp_neg_sq_Ioi_eq_erfc (a : ℝ) :
@@ -262,12 +288,14 @@ theorem integral_exp_neg_sq_Ioi_eq_erfc (a : ℝ) :
     · rw [intervalIntegral.integral_symm 0 a]; ring
     · ring
   rw [hsplit, hgauss, herf]; ring
+
 /-- Integrability of $r \mapsto e^{x r - 2 r^2}$ on $(0, \infty)$ for every $x \in \mathbb{R}$. -/
 lemma integrableOn_exp_sub_two_mul_sq_Ioi (x : ℝ) :
     IntegrableOn (fun r : ℝ ↦ Real.exp (x * r - 2 * r ^ 2)) (Ioi (0 : ℝ)) volume :=
   (((integrable_exp_neg_mul_sq two_pos).comp_sub_right (x / 4)).const_mul
     (Real.exp (x ^ 2 / 8))).integrableOn.congr_fun
     (fun r _ ↦ by dsimp only; rw [← Real.exp_add]; congr 1; ring) measurableSet_Ioi
+
 /-- Exact error-function evaluation of the shifted half-line Gaussian integral ($x \in \mathbb{R}$):
 $2 x \int_0^\infty e^{x r - 2 r^2}\,dr = \sqrt{\pi / 2}\, x (1 + \mathrm{erf}(x / \sqrt{8}))
 e^{x^2 / 8}$. -/
@@ -290,6 +318,7 @@ theorem two_mul_integral_exp_sub_two_mul_sq_Ioi (x : ℝ) :
   rw [hmul, integral_comp_add_right_Ioi (fun u : ℝ ↦ Real.exp (-u ^ 2)) 0 (-(x / Real.sqrt 8)),
     zero_add, integral_exp_neg_sq_Ioi_eq_erfc, TauCeti.Real.erf_neg, sub_neg_eq_add,
     Real.sqrt_div Real.pi_pos.le]; field_simp
+
 private lemma hasSum_hoeffding_gamma_series (x : ℝ) :
     HasSum (fun n : ℕ ↦ x ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) *
         (2 ^ (-(n + 1 : ℝ) / 2) * ((n + 1 : ℝ)) * Real.Gamma (((n + 1 : ℝ)) / 2)))
@@ -345,11 +374,13 @@ private lemma hasSum_hoeffding_gamma_series (x : ℝ) :
   have hfac : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   have hn1 : ((n : ℝ) + 1) ≠ 0 := by positivity
   field_simp
+
 /-- Summability of the Hoeffding Gamma power series for every $x \in \mathbb{R}$. -/
 theorem summable_hoeffding_gamma_series (x : ℝ) :
     Summable fun n : ℕ ↦ x ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) *
       (2 ^ (-(n + 1 : ℝ) / 2) * ((n + 1 : ℝ)) * Real.Gamma (((n + 1 : ℝ)) / 2)) :=
   (hasSum_hoeffding_gamma_series x).summable
+
 /-- Exact Gamma power-series identity for every $x \in \mathbb{R}$:
 $1 + \sum_{n = 0}^\infty \frac{x^{n + 1}}{(n + 1)!} 2^{-(n + 1) / 2} (n + 1)
 \Gamma((n + 1) / 2) = 1 + \sqrt{\pi / 2}\, x (1 + \mathrm{erf}(x / \sqrt{8})) e^{x^2 / 8}$. -/
@@ -359,6 +390,7 @@ theorem one_add_tsum_hoeffding_gamma_series_eq (x : ℝ) :
       1 + Real.sqrt (Real.pi / 2) * x * (1 + TauCeti.Real.erf (x / Real.sqrt 8)) *
         Real.exp (x ^ 2 / 8) := by
   rw [(hasSum_hoeffding_gamma_series x).tsum_eq]
+
 /-- Elementary envelope moving the leading $1$ inside $e^{x^2 / 8}$ for all $x \in \mathbb{R}$. -/
 theorem one_add_erf_exp_le_mul_exp (x : ℝ) :
     1 + Real.sqrt (Real.pi / 2) * x * (1 + TauCeti.Real.erf (x / Real.sqrt 8)) *
@@ -366,6 +398,7 @@ theorem one_add_erf_exp_le_mul_exp (x : ℝ) :
       (1 + Real.sqrt (Real.pi / 2) * x * (1 + TauCeti.Real.erf (x / Real.sqrt 8))) *
         Real.exp (x ^ 2 / 8) := by
   linarith [Real.one_le_exp (by positivity : (0 : ℝ) ≤ x ^ 2 / 8)]
+
 /-- Elementary $\sqrt{2\pi}$ upper envelope for the error-function factor ($x \ge 0$). -/
 theorem erf_exp_bound_le_sqrt_two_pi {x : ℝ} (hx : 0 ≤ x) :
     (1 + Real.sqrt (Real.pi / 2) * x * (1 + TauCeti.Real.erf (x / Real.sqrt 8))) *
@@ -399,6 +432,7 @@ theorem HasSubgaussianMGF.measureReal_abs_ge_le_two_mul_exp {Z : Ω → ℝ} {c 
     _ ≤ Real.exp (-r ^ 2 / (2 * (c : ℝ))) + Real.exp (-r ^ 2 / (2 * (c : ℝ))) :=
         add_le_add (hZ.measure_ge_le hr) (hZ.neg.measure_ge_le hr)
     _ = 2 * Real.exp (-r ^ 2 / (2 * (c : ℝ))) := by ring
+
 /-- Two-sided Gaussian tail bound with oscillation scale $\sigma > 0$ (variance proxy $\sigma^2/4$):
 $P(|Z| \ge r) \le 2 \exp(-2 r^2 / \sigma^2)$ for every $r \ge 0$. -/
 theorem HasSubgaussianMGF.measureReal_abs_ge_le_two_mul_exp_of_scale {Z : Ω → ℝ} {σ : ℝ}
@@ -407,16 +441,19 @@ theorem HasSubgaussianMGF.measureReal_abs_ge_le_two_mul_exp_of_scale {Z : Ω →
   have h := hZ.measureReal_abs_ge_le_two_mul_exp hr
   rw [Real.coe_toNNReal _ (by positivity)] at h
   refine h.trans_eq ?_; congr 2; have hσne : σ ≠ 0 := hσ.ne'; field_simp; ring
+
 private lemma HasSubgaussianMGF.ae_eq_zero_of_scale_zero {Z : Ω → ℝ}
     (hZ : HasSubgaussianMGF Z (Real.toNNReal ((0 : ℝ) ^ 2 / 4)) P) : Z =ᵐ[P] 0 := by
   rw [show Real.toNNReal ((0 : ℝ) ^ 2 / 4) = 0 by simp] at hZ
   exact hZ.ae_eq_zero_of_hasSubgaussianMGF_zero
+
 private lemma HasSubgaussianMGF.measure_abs_ge_le_ofReal [IsProbabilityMeasure P] {Z : Ω → ℝ}
     {σ : ℝ} (hσ : 0 < σ) (hZ : HasSubgaussianMGF Z (Real.toNNReal (σ ^ 2 / 4)) P)
     {r : ℝ} (hr : 0 ≤ r) :
     P {ω | r ≤ |Z ω|} ≤ ENNReal.ofReal (2 * Real.exp (-2 * r ^ 2 / σ ^ 2)) := by
   rw [← ENNReal.ofReal_toReal (measure_ne_top P _)]
   exact ENNReal.ofReal_le_ofReal (hZ.measureReal_abs_ge_le_two_mul_exp_of_scale hσ hr)
+
 private lemma eLpNorm_ofReal_eq_ofReal_rpow {Z : Ω → ℝ} {p : ℝ} (hp : 0 < p)
     (hZ : AEStronglyMeasurable Z P) (hint : Integrable (fun ω ↦ |Z ω| ^ p) P) :
     eLpNorm Z (ENNReal.ofReal p) P = ENNReal.ofReal ((∫ ω, |Z ω| ^ p ∂P) ^ (1 / p)) := by
@@ -477,12 +514,14 @@ theorem HasSubgaussianMGF.integrable_abs_rpow_and_integral_le [IsProbabilityMeas
     rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all P fun _ ↦ Real.rpow_nonneg (abs_nonneg _) p)
       hmeas_pow]
     exact ENNReal.toReal_le_of_le_ofReal hGpos.le hlint_le
+
 /-- Raw $L^p$ moment bound for a sub-Gaussian random variable with variance proxy $\sigma^2 / 4$. -/
 theorem HasSubgaussianMGF.integral_abs_rpow_le [IsProbabilityMeasure P]
     {Z : Ω → ℝ} {σ : ℝ} (hσ : 0 ≤ σ)
     (hZ : HasSubgaussianMGF Z (Real.toNNReal (σ ^ 2 / 4)) P) {p : ℝ} (hp : 0 < p) :
     ∫ ω, |Z ω| ^ p ∂P ≤ 2 ^ (-p / 2) * p * Real.Gamma (p / 2) * σ ^ p :=
   (hZ.integrable_abs_rpow_and_integral_le hσ hp).2
+
 /-- Normalized $L^p$ moment bound with `hoeffdingMomentConst` for every $p > 0$ and $\sigma \ge 0$:
 $(\int |Z|^p\,dP)^{1 / p} \le c(p)^{1 / p} \sigma$. -/
 theorem HasSubgaussianMGF.rpow_integral_abs_rpow_le_hoeffdingMomentConst [IsProbabilityMeasure P]
@@ -513,6 +552,7 @@ theorem HasSubgaussianMGF.rpow_integral_abs_rpow_le_hoeffdingMomentConst [IsProb
       (hZ.integral_abs_rpow_le hσ hp) (by positivity)).trans_eq (by
         rw [Real.mul_rpow hGnn (Real.rpow_nonneg hσ p), ← Real.rpow_mul hσ,
           mul_one_div_cancel hp.ne', Real.rpow_one])
+
 /-- `eLpNorm` bound for a sub-Gaussian random variable with variance proxy $\sigma^2 / 4$. -/
 theorem HasSubgaussianMGF.eLpNorm_le_hoeffdingMomentConst [IsProbabilityMeasure P]
     {Z : Ω → ℝ} {σ : ℝ} (hσ : 0 ≤ σ)
@@ -521,6 +561,7 @@ theorem HasSubgaussianMGF.eLpNorm_le_hoeffdingMomentConst [IsProbabilityMeasure 
   rw [eLpNorm_ofReal_eq_ofReal_rpow hp hZ.aemeasurable.aestronglyMeasurable
     (hZ.integrable_abs_rpow_and_integral_le hσ hp).1]
   exact ENNReal.ofReal_le_ofReal (hZ.rpow_integral_abs_rpow_le_hoeffdingMomentConst hσ hp)
+
 private lemma HasSubgaussianMGF.integrable_exp_mul_abs {Z : Ω → ℝ} {c : ℝ≥0}
     (hZ : HasSubgaussianMGF Z c P) (ε : ℝ) : Integrable (fun ω ↦ Real.exp (ε * |Z ω|)) P := by
   refine ((hZ.integrable_exp_mul ε).add (hZ.integrable_exp_mul (-ε))).mono'
@@ -531,6 +572,7 @@ private lemma HasSubgaussianMGF.integrable_exp_mul_abs {Z : Ω → ℝ} {c : ℝ
   rcases le_total 0 (Z ω) with h | h
   · rw [abs_of_nonneg h]; linarith [Real.exp_nonneg ((-ε) * Z ω)]
   · rw [abs_of_nonpos h, mul_neg, ← neg_mul]; linarith [Real.exp_nonneg (ε * Z ω)]
+
 /-- Sharp shifted error-function exponential moment bound for a sub-Gaussian random variable with
 variance proxy $\sigma^2 / 4$ ($\varepsilon \ge 0$, $\sigma \ge 0$). -/
 theorem HasSubgaussianMGF.integral_exp_mul_abs_le_one_add_erf [IsProbabilityMeasure P]
@@ -596,6 +638,7 @@ theorem HasSubgaussianMGF.integral_exp_mul_abs_le_one_add_erf [IsProbabilityMeas
     exact ENNReal.toReal_le_of_le_ofReal (by positivity) (htail_le.trans_eq hlint_eval)
   rw [integral_sub (hZ.integrable_exp_mul_abs ε) (integrable_const 1), integral_const,
     probReal_univ, smul_eq_mul, mul_one] at hsub_le; linarith
+
 /-- Grouped error-function shifted exponential moment bound ($\varepsilon, \sigma \ge 0$). -/
 theorem HasSubgaussianMGF.integral_exp_mul_abs_le_erf [IsProbabilityMeasure P]
     {Z : Ω → ℝ} {σ : ℝ} (hσ : 0 ≤ σ)
@@ -606,6 +649,7 @@ theorem HasSubgaussianMGF.integral_exp_mul_abs_le_erf [IsProbabilityMeasure P]
   have h1 := hZ.integral_exp_mul_abs_le_one_add_erf hσ hε
   have h2 := one_add_erf_exp_le_mul_exp (ε * σ)
   rw [show (ε * σ) ^ 2 / 8 = ε ^ 2 * σ ^ 2 / 8 by ring] at h2; linarith
+
 /-- Elementary $\sqrt{2\pi}$ shifted exponential moment bound ($\varepsilon, \sigma \ge 0$). -/
 theorem HasSubgaussianMGF.integral_exp_mul_abs_le_sqrt_two_pi [IsProbabilityMeasure P]
     {Z : Ω → ℝ} {σ : ℝ} (hσ : 0 ≤ σ)
@@ -697,29 +741,34 @@ theorem mgf_seqEmpiricalFunctional_le (t : ℝ) :
     mgf (seqEmpiricalFunctional μ X h) P t ≤ Real.exp (t ^ 2 * seqOscRMS h ^ 2 / 8) := by
   have hle := (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw hh).mgf_le t
   rw [Real.coe_toNNReal _ (by positivity)] at hle; exact hle.trans_eq (by congr 1; ring)
+
 /-- Two-sided Hoeffding tail bound for `seqEmpiricalFunctional` ($\sigma_N(h) > 0$, $r \ge 0$). -/
 theorem measureReal_abs_seqEmpiricalFunctional_ge_le (hσ : 0 < seqOscRMS h) {r : ℝ} (hr : 0 ≤ r) :
     P.real {ω | r ≤ |seqEmpiricalFunctional μ X h ω|} ≤
       2 * Real.exp (-2 * r ^ 2 / seqOscRMS h ^ 2) :=
   (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw
     hh).measureReal_abs_ge_le_two_mul_exp_of_scale hσ hr
+
 /-- When `seqOscRMS h = 0`, `ProbabilityTheory.seqEmpiricalFunctional` vanishes a.e. under $P$. -/
 theorem seqEmpiricalFunctional_ae_eq_zero_of_seqOscRMS_eq_zero (hσ0 : seqOscRMS h = 0) :
     seqEmpiricalFunctional μ X h =ᵐ[P] 0 := by
   have hsub := hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw hh
   rw [hσ0] at hsub; exact hsub.ae_eq_zero_of_scale_zero
+
 /-- Normalized $L^p$ moment bound for `ProbabilityTheory.seqEmpiricalFunctional` ($p > 0$). -/
 theorem rpow_integral_abs_seqEmpiricalFunctional_rpow_le {p : ℝ} (hp : 0 < p) :
     (∫ ω, |seqEmpiricalFunctional μ X h ω| ^ p ∂P) ^ (1 / p) ≤
       hoeffdingMomentConst p ^ (1 / p) * seqOscRMS h :=
   (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw
     hh).rpow_integral_abs_rpow_le_hoeffdingMomentConst (seqOscRMS_nonneg h) hp
+
 /-- `eLpNorm` bound for `ProbabilityTheory.seqEmpiricalFunctional` ($p > 0$). -/
 theorem eLpNorm_seqEmpiricalFunctional_le {p : ℝ} (hp : 0 < p) :
     eLpNorm (seqEmpiricalFunctional μ X h) (ENNReal.ofReal p) P ≤
       ENNReal.ofReal (hoeffdingMomentConst p ^ (1 / p) * seqOscRMS h) :=
   (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw
     hh).eLpNorm_le_hoeffdingMomentConst (seqOscRMS_nonneg h) hp
+
 /-- Sharp error-function shifted exponential moment bound for `seqEmpiricalFunctional`. -/
 theorem integral_exp_mul_abs_seqEmpiricalFunctional_le_one_add_erf {ε : ℝ} (hε : 0 ≤ ε) :
     ∫ ω, Real.exp (ε * |seqEmpiricalFunctional μ X h ω|) ∂P ≤
@@ -728,6 +777,7 @@ theorem integral_exp_mul_abs_seqEmpiricalFunctional_le_one_add_erf {ε : ℝ} (h
           Real.exp (ε ^ 2 * seqOscRMS h ^ 2 / 8) :=
   (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw
     hh).integral_exp_mul_abs_le_one_add_erf (seqOscRMS_nonneg h) hε
+
 /-- Grouped error-function shifted exponential moment bound for `seqEmpiricalFunctional`. -/
 theorem integral_exp_mul_abs_seqEmpiricalFunctional_le_erf {ε : ℝ} (hε : 0 ≤ ε) :
     ∫ ω, Real.exp (ε * |seqEmpiricalFunctional μ X h ω|) ∂P ≤
@@ -736,6 +786,7 @@ theorem integral_exp_mul_abs_seqEmpiricalFunctional_le_erf {ε : ℝ} (hε : 0 �
           Real.exp (ε ^ 2 * seqOscRMS h ^ 2 / 8) :=
   (hasSubgaussianMGF_seqEmpiricalFunctional hindep hX hlaw
     hh).integral_exp_mul_abs_le_erf (seqOscRMS_nonneg h) hε
+
 /-- Elementary $\sqrt{2\pi}$ shifted exponential moment bound for `seqEmpiricalFunctional`. -/
 theorem integral_exp_mul_abs_seqEmpiricalFunctional_le_sqrt_two_pi {ε : ℝ} (hε : 0 ≤ ε) :
     ∫ ω, Real.exp (ε * |seqEmpiricalFunctional μ X h ω|) ∂P ≤
@@ -754,6 +805,7 @@ theorem hasSubgaussianMGF_seqEmpiricalFunctional_pi (μ : ∀ k, Measure (E k))
     (iIndepFun_pi (μ := μ) (X := fun _ ↦ id) fun _ ↦ measurable_id.aemeasurable)
     (fun k ↦ (measurable_pi_apply k).aemeasurable)
     (fun k ↦ (measurePreserving_eval μ k).map_eq) hh
+
 /-- Canonical product-measure $L^p$ moment bound for `seqEmpiricalFunctional` ($p > 0$). -/
 theorem rpow_integral_abs_seqEmpiricalFunctional_rpow_pi_le (μ : ∀ k, Measure (E k))
     [∀ k, IsProbabilityMeasure (μ k)] (hh : ∀ k, IsBoundedMeasurable (h k)) {p : ℝ} (hp : 0 < p) :
@@ -761,6 +813,7 @@ theorem rpow_integral_abs_seqEmpiricalFunctional_rpow_pi_le (μ : ∀ k, Measure
         (1 / p) ≤ hoeffdingMomentConst p ^ (1 / p) * seqOscRMS h :=
   (hasSubgaussianMGF_seqEmpiricalFunctional_pi μ
     hh).rpow_integral_abs_rpow_le_hoeffdingMomentConst (seqOscRMS_nonneg h) hp
+
 /-- Canonical product-measure error-function exponential moment bound ($\varepsilon \ge 0$). -/
 theorem integral_exp_mul_abs_seqEmpiricalFunctional_pi_le_erf (μ : ∀ k, Measure (E k))
     [∀ k, IsProbabilityMeasure (μ k)] (hh : ∀ k, IsBoundedMeasurable (h k))
@@ -813,6 +866,7 @@ theorem rpow_integral_abs_empiricalAverage_sub_integral_rpow_le_of_memOscOne
     ((div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hh.2
       (Real.rpow_nonneg (hoeffdingMomentConst_nonneg p) _)) (Real.sqrt_nonneg _)).trans_eq
       (by ring))
+
 /-- Bounded-supremum (`supNorm h ≤ 1`) empirical average $L^p$ bound. -/
 theorem rpow_integral_abs_empiricalAverage_sub_integral_rpow_le_of_supNorm_le_one
     (hh : IsBoundedMeasurable h) (hsup : supNorm h ≤ 1) {p : ℝ} (hp : 0 < p) :
@@ -891,14 +945,17 @@ section Witnesses
 /-- Symmetric Rademacher probability measure on `Bool`. -/
 def rademacherBoolMeasure : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac false + (1 / 2 : ℝ≥0∞) • Measure.dirac true
+
 /-- Centered unit-oscillation Rademacher observable on `Bool` ($\pm 1 / 2$). -/
 def rademacherHalfObs (b : Bool) : ℝ := if b then (1 / 2 : ℝ) else -(1 / 2 : ℝ)
+
 /-- `ProbabilityTheory.rademacherBoolMeasure` is a probability measure. -/
 lemma isProbabilityMeasure_rademacherBoolMeasure : IsProbabilityMeasure rademacherBoolMeasure := by
   refine ⟨?_⟩
   simp only [rademacherBoolMeasure, add_apply, smul_apply, smul_eq_mul,
     Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one]
   exact ENNReal.add_halves 1
+
 /-- Bochner integral against `ProbabilityTheory.rademacherBoolMeasure`. -/
 lemma integral_rademacherBoolMeasure (f : Bool → ℝ) :
     ∫ b, f b ∂rademacherBoolMeasure = (1 / 2 : ℝ) * f false + (1 / 2 : ℝ) * f true := by
@@ -907,21 +964,26 @@ lemma integral_rademacherBoolMeasure (f : Bool → ℝ) :
   rw [rademacherBoolMeasure, integral_add_measure Integrable.of_finite Integrable.of_finite,
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac, smul_eq_mul,
     smul_eq_mul, show (1 / 2 : ℝ≥0∞).toReal = (1 / 2 : ℝ) by norm_num]
+
 /-- `ProbabilityTheory.rademacherHalfObs` is bounded and measurable. -/
 lemma isBoundedMeasurable_rademacherHalfObs : IsBoundedMeasurable rademacherHalfObs :=
   ⟨measurable_of_countable _, 1 / 2, fun b ↦ by cases b <;> norm_num [rademacherHalfObs]⟩
+
 /-- The oscillation of `ProbabilityTheory.rademacherHalfObs` equals $1$. -/
 lemma osc_rademacherHalfObs : osc rademacherHalfObs = 1 :=
   le_antisymm (osc_le_of_forall_abs_sub_le zero_le_one fun x y ↦ by
       cases x <;> cases y <;> norm_num [rademacherHalfObs])
     (by have h := abs_sub_le_osc isBoundedMeasurable_rademacherHalfObs.bddAbove_osc true false
         norm_num [rademacherHalfObs] at h; exact h)
+
 /-- `ProbabilityTheory.rademacherHalfObs` belongs to `ProbabilityTheory.MemOscOne`. -/
 lemma memOscOne_rademacherHalfObs : MemOscOne rademacherHalfObs :=
   ⟨isBoundedMeasurable_rademacherHalfObs, osc_rademacherHalfObs.le⟩
+
 /-- `ProbabilityTheory.rademacherHalfObs` has mean zero under `rademacherBoolMeasure`. -/
 lemma integral_rademacherHalfObs : ∫ b, rademacherHalfObs b ∂rademacherBoolMeasure = 0 := by
   rw [integral_rademacherBoolMeasure]; norm_num [rademacherHalfObs]
+
 private lemma integral_exp_neg_one_abs_rademacherHalfObs :
     ∫ b, Real.exp ((-1) * |rademacherHalfObs b -
       ∫ y, rademacherHalfObs y ∂rademacherBoolMeasure|) ∂rademacherBoolMeasure =

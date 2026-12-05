@@ -6,11 +6,12 @@ public import Mathlib.Data.Rat.Defs
 import Mathlib.Algebra.BigOperators.Field
 
 /-!
-# Root-Edge Deletion and Multi-Marked-Face Tutte Recurrence for Rooted Orientable Maps
+# Multi-Marked-Face Maps, Edge-Deletion Splicing, and Cycle-Splice Lemmas
 
-This module establishes the exact combinatorial root-edge deletion recurrence (Tutte's equation
-for orientable maps of arbitrary genus `g` with `|S| + 1` marked faces) directly on canonical
-labeled dart rotations `σ : Perm (Fin (2 * n))` under standard Lean axioms.
+This module develops combinatorial infrastructure for root-edge deletion on canonical labeled
+dart rotations `σ : Perm (Fin (2 * n))`: labeled orientable maps with additional marked faces,
+their normalized rational counts, the permutation-splicing bijection for deleting edge `0`, and
+cycle-splitting/merging lemmas for multiplying a permutation by a transposition.
 
 ## Main definitions
 
@@ -20,14 +21,20 @@ labeled dart rotations `σ : Perm (Fin (2 * n))` under standard Lean axioms.
 * `PaperLib.RootedMap.markedMapCount`: the normalized rational count
   `T_g^{(1 + |S|)}(n; d₀, ds) = |LabeledMarkedMap| / (2^(n - 1) (n - 1)!)` (with the edgeless
   base case `T_0^{(1)}(0; 0) = 1`).
+* `PaperLib.RootedMap.psiSpliceEquiv`: the splice bijection factoring every
+  `ψ : Perm (Fin (2 * (n + 1)))` uniquely as `swap 0 w * swap 1 v * extendPerm n ρ`.
 
 ## Main results
 
 * `PaperLib.RootedMap.sum_markedMapCount_empty`: summing `markedMapCount g n ∅ d₀ ds` over
   `d₀ ≤ 2 * n` recovers `(rootedOrientableMapCount g n : ℚ)`.
-* `PaperLib.RootedMap.psiSpliceEquiv` and `PaperLib.RootedMap.deleteEdgeIsoDartRibbonGraph`:
-  the exact cycle-splice bijection relating `σ : Perm (Fin (2 * (n + 1)))` to its edge-deleted
-  dart rotation `τ : Perm (Fin (2 * n))` together with the two splice attachment points.
+* `PaperLib.RootedMap.deleteEdgeIsoDartRibbonGraph`: deleting edge `0` from the spliced ribbon
+  graph `dartRibbonGraph (n + 1) (sigmaOfPsi n (psiSpliceEquiv n (w, v, dartFacePerm n τ)))`
+  yields a ribbon graph isomorphic to `dartRibbonGraph n τ`.
+* `PaperLib.RootedMap.sameCycle_swap_mul_of_fix`,
+  `PaperLib.RootedMap.sameCycle_mul_swap_of_not_sameCycle`, and
+  `PaperLib.RootedMap.sameCycle_mul_swap_of_sameCycle`: exact cycle-insertion, cycle-merging,
+  and cycle-splitting characterizations for multiplying a permutation by a transposition.
 -/
 
 public section

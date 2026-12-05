@@ -106,34 +106,44 @@ def quantifierRank : ∀ {n : ℕ}, L.CountingBoundedFormula α n → ℕ
 /-- Quantifier rank of `falsum`. -/
 @[simp, grind =] theorem quantifierRank_falsum {n : ℕ} :
     (falsum : L.CountingBoundedFormula α n).quantifierRank = 0 := rfl
+
 /-- Quantifier rank of `equal`. -/
 @[simp, grind =] theorem quantifierRank_equal {n : ℕ} (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (equal t₁ t₂).quantifierRank = 0 := rfl
+
 /-- Quantifier rank of `rel`. -/
 @[simp, grind =] theorem quantifierRank_rel {n l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) : (rel R ts).quantifierRank = 0 := rfl
+
 /-- Quantifier rank of `imp`. -/
 @[simp, grind =] theorem quantifierRank_imp {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) :
     (φ.imp ψ).quantifierRank = max φ.quantifierRank ψ.quantifierRank := rfl
+
 /-- Quantifier rank of `existsGe`. -/
 @[simp, grind =] theorem quantifierRank_existsGe {n : ℕ} (m : ℕ)
     (φ : L.CountingBoundedFormula α (n + 1)) :
     (existsGe m φ).quantifierRank = φ.quantifierRank + 1 := rfl
+
 /-- Quantifier rank of `not`. -/
 @[simp, grind =] theorem quantifierRank_not {n : ℕ} (φ : L.CountingBoundedFormula α n) :
     φ.not.quantifierRank = φ.quantifierRank := by simp [not]
+
 /-- Quantifier rank of `top`. -/
 @[simp, grind =] theorem quantifierRank_top {n : ℕ} :
     (top : L.CountingBoundedFormula α n).quantifierRank = 0 := by simp [top]
+
 /-- Quantifier rank of `inf`. -/
 @[simp, grind =] theorem quantifierRank_inf {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) :
     (φ.inf ψ).quantifierRank = max φ.quantifierRank ψ.quantifierRank := by simp [inf]
+
 /-- Quantifier rank of `sup`. -/
 @[simp, grind =] theorem quantifierRank_sup {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) :
     (φ.sup ψ).quantifierRank = max φ.quantifierRank ψ.quantifierRank := by simp [sup]
+
 /-- Quantifier rank of `ex`. -/
 @[simp, grind =] theorem quantifierRank_ex {n : ℕ} (φ : L.CountingBoundedFormula α (n + 1)) :
     φ.ex.quantifierRank = φ.quantifierRank + 1 := rfl
+
 /-- Quantifier rank of `all`. -/
 @[simp, grind =] theorem quantifierRank_all {n : ℕ} (φ : L.CountingBoundedFormula α (n + 1)) :
     φ.all.quantifierRank = φ.quantifierRank + 1 := by simp [all]
@@ -149,40 +159,50 @@ def Realize : ∀ {n : ℕ}, L.CountingBoundedFormula α n → (α → M) → (F
 /-- Realization of `falsum`. -/
 @[simp, grind =] theorem realize_falsum {n : ℕ} (v : α → M) (xs : Fin n → M) :
     (falsum : L.CountingBoundedFormula α n).Realize v xs ↔ False := Iff.rfl
+
 /-- Realization of `equal`. -/
 @[simp, grind =] theorem realize_equal {n : ℕ} (t₁ t₂ : L.Term (α ⊕ Fin n)) (v : α → M)
     (xs : Fin n → M) :
     (equal t₁ t₂).Realize v xs ↔ t₁.realize (Sum.elim v xs) = t₂.realize (Sum.elim v xs) := Iff.rfl
+
 /-- Realization of `rel`. -/
 @[simp, grind =] theorem realize_rel {n l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) (v : α → M) (xs : Fin n → M) :
     (rel R ts).Realize v xs ↔ Structure.RelMap R fun i ↦ (ts i).realize (Sum.elim v xs) := Iff.rfl
+
 /-- Realization of `imp`. -/
 @[simp, grind =] theorem realize_imp {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) (v : α → M)
     (xs : Fin n → M) : (φ.imp ψ).Realize v xs ↔ (φ.Realize v xs → ψ.Realize v xs) := Iff.rfl
+
 /-- Realization of `existsGe`. -/
 @[simp, grind =] theorem realize_existsGe {n : ℕ} (m : ℕ)
     (φ : L.CountingBoundedFormula α (n + 1)) (v : α → M) (xs : Fin n → M) :
     (existsGe m φ).Realize v xs ↔
       (m : ℕ∞) ≤ ENat.card {a : M // φ.Realize v (Fin.snoc xs a)} := Iff.rfl
+
 /-- Realization of `not`. -/
 @[simp, grind =] theorem realize_not {n : ℕ} (φ : L.CountingBoundedFormula α n) (v : α → M)
     (xs : Fin n → M) : φ.not.Realize v xs ↔ ¬ φ.Realize v xs := Iff.rfl
+
 /-- Realization of `top`. -/
 @[simp] theorem realize_top {n : ℕ} (v : α → M) (xs : Fin n → M) :
     (top : L.CountingBoundedFormula α n).Realize v xs := by simp [top]
+
 /-- Realization of `inf`. -/
 @[simp, grind =] theorem realize_inf {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) (v : α → M)
     (xs : Fin n → M) : (φ.inf ψ).Realize v xs ↔ φ.Realize v xs ∧ ψ.Realize v xs := by
   simp only [inf, realize_not, realize_imp]; tauto
+
 /-- Realization of `sup`. -/
 @[simp, grind =] theorem realize_sup {n : ℕ} (φ ψ : L.CountingBoundedFormula α n) (v : α → M)
     (xs : Fin n → M) : (φ.sup ψ).Realize v xs ↔ φ.Realize v xs ∨ ψ.Realize v xs := by
   simp only [sup, realize_imp, realize_not]; tauto
+
 /-- Realization of `ex`. -/
 @[simp, grind =] theorem realize_ex {n : ℕ} (φ : L.CountingBoundedFormula α (n + 1)) (v : α → M)
     (xs : Fin n → M) : φ.ex.Realize v xs ↔ ∃ a : M, φ.Realize v (Fin.snoc xs a) := by
   simp only [ex, realize_existsGe, Nat.cast_one, ENat.one_le_card_iff_nonempty, nonempty_subtype]
+
 /-- Realization of `all`. -/
 @[simp, grind =] theorem realize_all {n : ℕ} (φ : L.CountingBoundedFormula α (n + 1)) (v : α → M)
     (xs : Fin n → M) : φ.all.Realize v xs ↔ ∀ a : M, φ.Realize v (Fin.snoc xs a) := by

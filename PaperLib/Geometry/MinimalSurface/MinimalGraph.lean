@@ -56,31 +56,38 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-- Geometric graph `{(x₀, x₁, u(x₀, x₁)) : x ∈ Ω} ⊆ ℝ³` of `u : ℝ² → ℝ` over `Ω ⊆ ℝ²`. -/
 noncomputable def graphImage (u : ℝ² → ℝ) (Ω : Set ℝ²) : Set ℝ³ :=
   TauCeti.graphImmersion u '' Ω
+
 /-- Unfolding identity for `MinimalSurface.graphImage`. -/
 theorem graphImage_def (u : ℝ² → ℝ) (Ω : Set ℝ²) :
     graphImage u Ω = TauCeti.graphImmersion u '' Ω := by rfl
+
 /-- Membership characterization for `MinimalSurface.graphImage`. -/
 @[simp, grind =] theorem mem_graphImage_iff {u : ℝ² → ℝ} {Ω : Set ℝ²} {p : ℝ³} :
     p ∈ graphImage u Ω ↔ ∃ x ∈ Ω, TauCeti.graphImmersion u x = p := by rfl
+
 /-- Every point `x ∈ Ω` maps into `graphImage u Ω` under `TauCeti.graphImmersion u`. -/
 theorem graphImmersion_mem_graphImage {u : ℝ² → ℝ} {Ω : Set ℝ²} {x : ℝ²} (hx : x ∈ Ω) :
     TauCeti.graphImmersion u x ∈ graphImage u Ω := ⟨x, hx, rfl⟩
+
 /-- The horizontal projection of any point in `graphImage u Ω` lies in `Ω`. -/
 theorem horizontalProj_mem_of_mem_graphImage {u : ℝ² → ℝ} {Ω : Set ℝ²} {p : ℝ³}
     (hp : p ∈ graphImage u Ω) : horizontalProj p ∈ Ω := by
   rcases mem_graphImage_iff.mp hp with ⟨x, hx, rfl⟩
   simpa only [horizontalProj_graphImmersion] using hx
+
 /-- The vertical height of any point `p ∈ graphImage u Ω` equals `u (horizontalProj p)`. -/
 theorem heightCoord_eq_of_mem_graphImage {u : ℝ² → ℝ} {Ω : Set ℝ²} {p : ℝ³}
     (hp : p ∈ graphImage u Ω) : heightCoord p = u (horizontalProj p) := by
   rcases mem_graphImage_iff.mp hp with ⟨x, _, rfl⟩
   rw [horizontalProj_graphImmersion, heightCoord_graphImmersion]
+
 /-- Coordinate characterization of membership in `graphImage u Ω`. -/
 theorem mem_graphImage_iff_proj {u : ℝ² → ℝ} {Ω : Set ℝ²} {p : ℝ³} :
     p ∈ graphImage u Ω ↔ horizontalProj p ∈ Ω ∧ heightCoord p = u (horizontalProj p) :=
   ⟨fun hp ↦ ⟨horizontalProj_mem_of_mem_graphImage hp, heightCoord_eq_of_mem_graphImage hp⟩,
     fun ⟨hx, hz⟩ ↦ ⟨horizontalProj p, hx, eq_iff_horizontalProj_and_heightCoord.mpr
       ⟨horizontalProj_graphImmersion u _, by rw [heightCoord_graphImmersion, hz]⟩⟩⟩
+
 /-- Monotonicity of `graphImage u` with respect to domain inclusion. -/
 theorem graphImage_mono {u : ℝ² → ℝ} {Ω₁ Ω₂ : Set ℝ²} (h : Ω₁ ⊆ Ω₂) :
     graphImage u Ω₁ ⊆ graphImage u Ω₂ := Set.image_mono h
@@ -93,27 +100,37 @@ variable (u : ℝ² → ℝ) (x : ℝ²)
 
 /-- First coordinate partial derivative `u_x(x) = Du(x)(e₀)` on `ℝ²`. -/
 noncomputable def partialX : ℝ := fderiv ℝ u x (EuclideanSpace.single 0 1)
+
 /-- Second coordinate partial derivative `u_y(x) = Du(x)(e₁)` on `ℝ²`. -/
 noncomputable def partialY : ℝ := fderiv ℝ u x (EuclideanSpace.single 1 1)
+
 /-- Pure second partial derivative `u_{xx}(x) = ∂_x(u_x)(x)` on `ℝ²`. -/
 noncomputable def partialXX : ℝ := partialX (partialX u) x
+
 /-- Mixed second partial derivative `u_{xy}(x) = ∂_y(u_x)(x)` on `ℝ²`. -/
 noncomputable def partialXY : ℝ := partialY (partialX u) x
+
 /-- Pure second partial derivative `u_{yy}(x) = ∂_y(u_y)(x)` on `ℝ²`. -/
 noncomputable def partialYY : ℝ := partialY (partialY u) x
+
 /-- Squared Euclidean gradient norm `|∇u(x)|² = u_x(x)² + u_y(x)²` on `ℝ²`. -/
 noncomputable def graphGradSq : ℝ := partialX u x ^ 2 + partialY u x ^ 2
 
 /-- Unfolding identity for `MinimalSurface.partialX`. -/
 theorem partialX_def : partialX u x = fderiv ℝ u x (EuclideanSpace.single 0 1) := by rfl
+
 /-- Unfolding identity for `MinimalSurface.partialY`. -/
 theorem partialY_def : partialY u x = fderiv ℝ u x (EuclideanSpace.single 1 1) := by rfl
+
 /-- Unfolding identity for `MinimalSurface.partialXX`. -/
 theorem partialXX_def : partialXX u x = partialX (partialX u) x := by rfl
+
 /-- Unfolding identity for `MinimalSurface.partialXY`. -/
 theorem partialXY_def : partialXY u x = partialY (partialX u) x := by rfl
+
 /-- Unfolding identity for `MinimalSurface.partialYY`. -/
 theorem partialYY_def : partialYY u x = partialY (partialY u) x := by rfl
+
 /-- Unfolding identity for `MinimalSurface.graphGradSq`. -/
 theorem graphGradSq_def : graphGradSq u x = partialX u x ^ 2 + partialY u x ^ 2 := by rfl
 
@@ -124,27 +141,34 @@ theorem fderiv_apply_eq_partials (v : ℝ²) :
     ext i; fin_cases i <;> simp
   conv_lhs => rw [hv]
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, partialX_def, partialY_def]
+
 /-- `partialX u x` equals the `0`-th coordinate `(∇ u x) 0` of the Euclidean gradient. -/
 theorem partialX_eq_gradient : partialX u x = (∇ u x) 0 :=
   (TauCeti.gradient_euclidean_apply u x 0).symm
+
 /-- `partialY u x` equals the `1`-st coordinate `(∇ u x) 1` of the Euclidean gradient. -/
 theorem partialY_eq_gradient : partialY u x = (∇ u x) 1 :=
   (TauCeti.gradient_euclidean_apply u x 1).symm
+
 /-- The Euclidean gradient `∇ u x` expressed in terms of `partialX` and `partialY`. -/
 theorem gradient_eq_partials : ∇ u x = WithLp.toLp 2 ![partialX u x, partialY u x] := by
   ext i; fin_cases i
   · exact (partialX_eq_gradient u x).symm
   · exact (partialY_eq_gradient u x).symm
+
 /-- `graphGradSq u x` equals the squared Euclidean gradient norm `‖∇ u x‖²`. -/
 theorem graphGradSq_eq_norm_sq_gradient : graphGradSq u x = ‖∇ u x‖ ^ 2 := by
   rw [graphGradSq_def, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two,
     partialX_eq_gradient, partialY_eq_gradient]
+
 /-- `graphGradSq u x` is always nonnegative. -/
 theorem graphGradSq_nonneg : 0 ≤ graphGradSq u x := by rw [graphGradSq_def]; positivity
+
 /-- Squaring `TauCeti.graphAreaElement u x` yields `1 + u_x(x)² + u_y(x)²`. -/
 theorem sq_graphAreaElement_eq_partials :
     TauCeti.graphAreaElement u x ^ 2 = 1 + partialX u x ^ 2 + partialY u x ^ 2 := by
   rw [TauCeti.sq_graphAreaElement, ← graphGradSq_eq_norm_sq_gradient, graphGradSq_def]; ring
+
 /-- Explicit square-root formula for `TauCeti.graphAreaElement u x` in terms of partials. -/
 theorem graphAreaElement_eq_sqrt_partials :
     TauCeti.graphAreaElement u x = √(1 + partialX u x ^ 2 + partialY u x ^ 2) := by
@@ -162,30 +186,36 @@ private theorem partial_fderiv_apply_eq (hu : ContDiffAt ℝ 2 u x) (i j : Fin 2
     fderiv ℝ (fun y ↦ fderiv ℝ u y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1) =
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) := by
   rw [(hu.hasFDerivAt_fderiv_apply le_rfl (EuclideanSpace.single j 1)).fderiv]; rfl
+
 /-- At a `C²` point, `partialXX u x` equals `D²u(x)(e₀, e₀)`. -/
 theorem partialXX_eq_fderiv_fderiv (hu : ContDiffAt ℝ 2 u x) :
     partialXX u x =
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1) :=
   partial_fderiv_apply_eq hu 0 0
+
 /-- At a `C²` point, `partialXY u x` equals `D²u(x)(e₁, e₀)`. -/
 theorem partialXY_eq_fderiv_fderiv_swap (hu : ContDiffAt ℝ 2 u x) :
     partialXY u x =
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single 1 1) (EuclideanSpace.single 0 1) :=
   partial_fderiv_apply_eq hu 1 0
+
 /-- At a `C²` point, `partialXY u x` equals `D²u(x)(e₀, e₁)` by Schwarz symmetry. -/
 theorem partialXY_eq_fderiv_fderiv (hu : ContDiffAt ℝ 2 u x) :
     partialXY u x =
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single 0 1) (EuclideanSpace.single 1 1) :=
   (partialXY_eq_fderiv_fderiv_swap hu).trans ((hu.isSymmSndFDerivAt (by simp)).eq _ _)
+
 /-- At a `C²` point, `partialYY u x` equals `D²u(x)(e₁, e₁)`. -/
 theorem partialYY_eq_fderiv_fderiv (hu : ContDiffAt ℝ 2 u x) :
     partialYY u x =
       fderiv ℝ (fderiv ℝ u) x (EuclideanSpace.single 1 1) (EuclideanSpace.single 1 1) :=
   partial_fderiv_apply_eq hu 1 1
+
 /-- **Schwarz symmetry of mixed planar partials**: `∂_x(∂_y u)(x) = ∂_y(∂_x u)(x)` at `C²` `x`. -/
 theorem partialX_partialY_eq_partialXY (hu : ContDiffAt ℝ 2 u x) :
     partialX (partialY u) x = partialXY u x := by
   rw [partialX_def, partialXY_eq_fderiv_fderiv hu]; exact partial_fderiv_apply_eq hu 0 1
+
 /-- At any `C²` point `x`, both `partialX u` and `partialY u` are differentiable at `x`. -/
 theorem differentiableAt_partials_of_contDiffAt (hu : ContDiffAt ℝ 2 u x) :
     DifferentiableAt ℝ (partialX u) x ∧ DifferentiableAt ℝ (partialY u) x :=
@@ -203,21 +233,26 @@ variable {u v : ℝ² → ℝ} {x : ℝ²}
 /-- `partialX` depends only on the germ of `u` near `x`. -/
 theorem partialX_congr_nhds (h : u =ᶠ[𝓝 x] v) : partialX u x = partialX v x := by
   rw [partialX_def, partialX_def, h.fderiv_eq]
+
 /-- `partialY` depends only on the germ of `u` near `x`. -/
 theorem partialY_congr_nhds (h : u =ᶠ[𝓝 x] v) : partialY u x = partialY v x := by
   rw [partialY_def, partialY_def, h.fderiv_eq]
+
 /-- `partialXX` depends only on the germ of `u` near `x`. -/
 theorem partialXX_congr_nhds (h : u =ᶠ[𝓝 x] v) : partialXX u x = partialXX v x :=
   partialX_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hy ↦ by
     rw [partialX_def, partialX_def, hy]
+
 /-- `partialXY` depends only on the germ of `u` near `x`. -/
 theorem partialXY_congr_nhds (h : u =ᶠ[𝓝 x] v) : partialXY u x = partialXY v x :=
   partialY_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hy ↦ by
     rw [partialX_def, partialX_def, hy]
+
 /-- `partialYY` depends only on the germ of `u` near `x`. -/
 theorem partialYY_congr_nhds (h : u =ᶠ[𝓝 x] v) : partialYY u x = partialYY v x :=
   partialY_congr_nhds <| (h.fderiv (𝕜 := ℝ)).mono fun _ hy ↦ by
     rw [partialY_def, partialY_def, hy]
+
 /-- Functions agreeing on an open set `Ω` have identical first and second partials on `Ω`. -/
 theorem partials_eq_of_eqOn_open {Ω : Set ℝ²} (hΩ : IsOpen Ω) (heq : Set.EqOn u v Ω)
     (hx : x ∈ Ω) :
@@ -243,17 +278,21 @@ theorem contDiffOn_partials_of_isOpen {m n : WithTop ℕ∞} {u : ℝ² → ℝ}
 /-- `partialX` of a constant function vanishes. -/
 @[simp] theorem partialX_const (c : ℝ) (x : ℝ²) : partialX (fun _ : ℝ² ↦ c) x = 0 := by
   rw [partialX_def, fderiv_const_apply]; rfl
+
 /-- `partialY` of a constant function vanishes. -/
 @[simp] theorem partialY_const (c : ℝ) (x : ℝ²) : partialY (fun _ : ℝ² ↦ c) x = 0 := by
   rw [partialY_def, fderiv_const_apply]; rfl
+
 /-- `partialXX` of a constant function vanishes. -/
 @[simp] theorem partialXX_const (c : ℝ) (x : ℝ²) : partialXX (fun _ : ℝ² ↦ c) x = 0 := by
   rw [partialXX_def, show partialX (fun _ : ℝ² ↦ c) = fun _ ↦ (0 : ℝ) from
     funext (partialX_const c), partialX_const]
+
 /-- `partialXY` of a constant function vanishes. -/
 @[simp] theorem partialXY_const (c : ℝ) (x : ℝ²) : partialXY (fun _ : ℝ² ↦ c) x = 0 := by
   rw [partialXY_def, show partialX (fun _ : ℝ² ↦ c) = fun _ ↦ (0 : ℝ) from
     funext (partialX_const c), partialY_const]
+
 /-- `partialYY` of a constant function vanishes. -/
 @[simp] theorem partialYY_const (c : ℝ) (x : ℝ²) : partialYY (fun _ : ℝ² ↦ c) x = 0 := by
   rw [partialYY_def, show partialY (fun _ : ℝ² ↦ c) = fun _ ↦ (0 : ℝ) from
@@ -262,24 +301,29 @@ theorem contDiffOn_partials_of_isOpen {m n : WithTop ℕ∞} {u : ℝ² → ℝ}
 /-- `partialX` commutes with negation unconditionally. -/
 @[simp, grind =] theorem partialX_neg (u : ℝ² → ℝ) (x : ℝ²) : partialX (-u) x = -partialX u x := by
   rw [partialX_def, partialX_def, fderiv_neg, neg_apply]
+
 /-- `partialY` commutes with negation unconditionally. -/
 @[simp, grind =] theorem partialY_neg (u : ℝ² → ℝ) (x : ℝ²) : partialY (-u) x = -partialY u x := by
   rw [partialY_def, partialY_def, fderiv_neg, neg_apply]
+
 /-- `partialXX` commutes with negation unconditionally. -/
 @[simp, grind =] theorem partialXX_neg (u : ℝ² → ℝ) (x : ℝ²) :
     partialXX (-u) x = -partialXX u x := by
   rw [partialXX_def, show partialX (-u) = -partialX u from funext (partialX_neg u),
     partialX_neg, partialXX_def]
+
 /-- `partialXY` commutes with negation unconditionally. -/
 @[simp, grind =] theorem partialXY_neg (u : ℝ² → ℝ) (x : ℝ²) :
     partialXY (-u) x = -partialXY u x := by
   rw [partialXY_def, show partialX (-u) = -partialX u from funext (partialX_neg u),
     partialY_neg, partialXY_def]
+
 /-- `partialYY` commutes with negation unconditionally. -/
 @[simp, grind =] theorem partialYY_neg (u : ℝ² → ℝ) (x : ℝ²) :
     partialYY (-u) x = -partialYY u x := by
   rw [partialYY_def, show partialY (-u) = -partialY u from funext (partialY_neg u),
     partialY_neg, partialYY_def]
+
 /-- `graphGradSq` is invariant under negation. -/
 @[simp, grind =] theorem graphGradSq_neg (u : ℝ² → ℝ) (x : ℝ²) :
     graphGradSq (-u) x = graphGradSq u x := by
@@ -289,25 +333,30 @@ theorem contDiffOn_partials_of_isOpen {m n : WithTop ℕ∞} {u : ℝ² → ℝ}
 @[simp] theorem partialX_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     partialX (fun y ↦ u y + c) x = partialX u x := by
   rw [partialX_def, partialX_def, fderiv_add_const]
+
 /-- Adding a constant leaves `partialY` unchanged unconditionally. -/
 @[simp] theorem partialY_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     partialY (fun y ↦ u y + c) x = partialY u x := by
   rw [partialY_def, partialY_def, fderiv_add_const]
+
 /-- Adding a constant leaves `partialXX` unchanged unconditionally. -/
 @[simp] theorem partialXX_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     partialXX (fun y ↦ u y + c) x = partialXX u x := by
   rw [partialXX_def, show partialX (fun y ↦ u y + c) = partialX u from
     funext (partialX_add_const u c), partialXX_def]
+
 /-- Adding a constant leaves `partialXY` unchanged unconditionally. -/
 @[simp] theorem partialXY_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     partialXY (fun y ↦ u y + c) x = partialXY u x := by
   rw [partialXY_def, show partialX (fun y ↦ u y + c) = partialX u from
     funext (partialX_add_const u c), partialXY_def]
+
 /-- Adding a constant leaves `partialYY` unchanged unconditionally. -/
 @[simp] theorem partialYY_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     partialYY (fun y ↦ u y + c) x = partialYY u x := by
   rw [partialYY_def, show partialY (fun y ↦ u y + c) = partialY u from
     funext (partialY_add_const u c), partialYY_def]
+
 /-- Adding a constant leaves `graphGradSq` unchanged. -/
 @[simp] theorem graphGradSq_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     graphGradSq (fun y ↦ u y + c) x = graphGradSq u x := by
@@ -321,14 +370,17 @@ variable {u v : ℝ² → ℝ} {x : ℝ²}
 theorem partialX_add (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     partialX (fun y ↦ u y + v y) x = partialX u x + partialX v x := by
   rw [partialX_def, partialX_def, partialX_def, fderiv_fun_add hu hv, add_apply]
+
 /-- Additivity of `partialY` for differentiable functions. -/
 theorem partialY_add (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     partialY (fun y ↦ u y + v y) x = partialY u x + partialY v x := by
   rw [partialY_def, partialY_def, partialY_def, fderiv_fun_add hu hv, add_apply]
+
 /-- Subtractivity of `partialX` for differentiable functions. -/
 theorem partialX_sub (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     partialX (fun y ↦ u y - v y) x = partialX u x - partialX v x := by
   rw [partialX_def, partialX_def, partialX_def, fderiv_fun_sub hu hv, sub_apply]
+
 /-- Subtractivity of `partialY` for differentiable functions. -/
 theorem partialY_sub (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) :
     partialY (fun y ↦ u y - v y) x = partialY u x - partialY v x := by
@@ -341,6 +393,7 @@ end BinaryAlgebra
     partialX (fun y ↦ c * u y) x = c * partialX u x := by
   rw [partialX_def, partialX_def, show (fun y ↦ c * u y) = c • u from rfl,
     fderiv_const_smul_field, Pi.smul_apply, smul_apply, smul_eq_mul]
+
 /-- Scalar homogeneity of `partialY` holds unconditionally for all `c : ℝ`. -/
 @[simp] theorem partialY_const_mul (c : ℝ) (u : ℝ² → ℝ) (x : ℝ²) :
     partialY (fun y ↦ c * u y) x = c * partialY u x := by
@@ -381,11 +434,13 @@ theorem hasFDerivAt_separable {f g : ℝ → ℝ} {f' g' : ℝ} {x : ℝ²}
        g' • EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) x :=
   (hf.comp_hasFDerivAt x (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt).fun_add
     (hg.comp_hasFDerivAt x (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt)
+
 /-- First partial derivative `∂_x` of a separable planar function `y ↦ f(y₀) + g(y₁)`. -/
 theorem partialX_separable {f g : ℝ → ℝ} {f' g' : ℝ} {x : ℝ²}
     (hf : HasDerivAt f f' (x 0)) (hg : HasDerivAt g g' (x 1)) :
     partialX (fun y : ℝ² ↦ f (y 0) + g (y 1)) x = f' := by
   rw [partialX_def, (hasFDerivAt_separable hf hg).fderiv]; simp
+
 /-- Second partial derivative `∂_y` of a separable planar function `y ↦ f(y₀) + g(y₁)`. -/
 theorem partialY_separable {f g : ℝ → ℝ} {f' g' : ℝ} {x : ℝ²}
     (hf : HasDerivAt f f' (x 0)) (hg : HasDerivAt g g' (x 1)) :
@@ -400,27 +455,32 @@ noncomputable def minimalGraphOp (u : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   (1 + partialY u x ^ 2) * partialXX u x -
     2 * partialX u x * partialY u x * partialXY u x +
     (1 + partialX u x ^ 2) * partialYY u x
+
 /-- Unfolding identity for `MinimalSurface.minimalGraphOp`. -/
 theorem minimalGraphOp_def (u : ℝ² → ℝ) (x : ℝ²) :
     minimalGraphOp u x =
       (1 + partialY u x ^ 2) * partialXX u x -
         2 * partialX u x * partialY u x * partialXY u x +
         (1 + partialX u x ^ 2) * partialYY u x := by rfl
+
 /-- `minimalGraphOp` is odd under vertical reflection `u ↦ -u`. -/
 @[simp, grind =] theorem minimalGraphOp_neg (u : ℝ² → ℝ) (x : ℝ²) :
     minimalGraphOp (-u) x = -minimalGraphOp u x := by
   simp only [minimalGraphOp_def, partialX_neg, partialY_neg, partialXX_neg, partialXY_neg,
     partialYY_neg]; ring
+
 /-- `minimalGraphOp` is invariant under vertical translations `u ↦ u + c`. -/
 @[simp] theorem minimalGraphOp_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     minimalGraphOp (fun y ↦ u y + c) x = minimalGraphOp u x := by
   simp only [minimalGraphOp_def, partialX_add_const, partialY_add_const, partialXX_add_const,
     partialXY_add_const, partialYY_add_const]
+
 /-- `minimalGraphOp` vanishes on constant functions. -/
 @[simp] theorem minimalGraphOp_const (c : ℝ) (x : ℝ²) :
     minimalGraphOp (fun _ : ℝ² ↦ c) x = 0 := by
   simp only [minimalGraphOp_def, partialX_const, partialY_const, partialXX_const, partialXY_const,
     partialYY_const]; ring
+
 /-- `minimalGraphOp` depends only on the germ of `u` near `x`. -/
 theorem minimalGraphOp_congr_nhds {u v : ℝ² → ℝ} {x : ℝ²} (h : u =ᶠ[𝓝 x] v) :
     minimalGraphOp u x = minimalGraphOp v x := by
@@ -447,16 +507,19 @@ structure IsMinimalGraphOn (u : ℝ² → ℝ) (Ω : Set ℝ²) : Prop where
 theorem IsMinimalGraphOn.mono {u : ℝ² → ℝ} {Ω' Ω : Set ℝ²} (hu : IsMinimalGraphOn u Ω)
     (hsub : Ω' ⊆ Ω) (hΩ' : IsOpen Ω') : IsMinimalGraphOn u Ω' :=
   ⟨hΩ', hu.contDiffOn.mono hsub, fun x hx ↦ hu.minimal_pde x (hsub hx)⟩
+
 /-- Vertical reflection `u ↦ -u` preserves `IsMinimalGraphOn`. -/
 theorem IsMinimalGraphOn.neg {u : ℝ² → ℝ} {Ω : Set ℝ²} (hu : IsMinimalGraphOn u Ω) :
     IsMinimalGraphOn (-u) Ω :=
   ⟨hu.isOpen_domain, hu.contDiffOn.neg, fun x hx ↦ by
     rw [minimalGraphOp_neg, hu.minimal_pde x hx, neg_zero]⟩
+
 /-- Vertical translation `u ↦ u + c` preserves `IsMinimalGraphOn`. -/
 theorem IsMinimalGraphOn.add_const {u : ℝ² → ℝ} {Ω : Set ℝ²} (hu : IsMinimalGraphOn u Ω)
     (c : ℝ) : IsMinimalGraphOn (fun x ↦ u x + c) Ω :=
   ⟨hu.isOpen_domain, hu.contDiffOn.add contDiffOn_const, fun x hx ↦ by
     rw [minimalGraphOp_add_const, hu.minimal_pde x hx]⟩
+
 /-- `IsMinimalGraphOn` is preserved under pointwise agreement on `Ω`. -/
 theorem IsMinimalGraphOn.congr {u v : ℝ² → ℝ} {Ω : Set ℝ²} (hu : IsMinimalGraphOn u Ω)
     (heq : Set.EqOn u v Ω) : IsMinimalGraphOn v Ω :=
@@ -468,22 +531,27 @@ theorem IsMinimalGraphOn.congr {u v : ℝ² → ℝ} {Ω : Set ℝ²} (hu : IsMi
 any critical point `∇u(x) = 0`. -/
 noncomputable def normalGraphCurvatureSq (u : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   partialXX u x ^ 2 + 2 * partialXY u x ^ 2 + partialYY u x ^ 2
+
 /-- Unfolding identity for `MinimalSurface.normalGraphCurvatureSq`. -/
 theorem normalGraphCurvatureSq_def (u : ℝ² → ℝ) (x : ℝ²) :
     normalGraphCurvatureSq u x =
       partialXX u x ^ 2 + 2 * partialXY u x ^ 2 + partialYY u x ^ 2 := by rfl
+
 /-- `normalGraphCurvatureSq u x` is always nonnegative. -/
 theorem normalGraphCurvatureSq_nonneg (u : ℝ² → ℝ) (x : ℝ²) :
     0 ≤ normalGraphCurvatureSq u x := by rw [normalGraphCurvatureSq_def]; positivity
+
 /-- `normalGraphCurvatureSq` is invariant under negation `u ↦ -u`. -/
 @[simp, grind =] theorem normalGraphCurvatureSq_neg (u : ℝ² → ℝ) (x : ℝ²) :
     normalGraphCurvatureSq (-u) x = normalGraphCurvatureSq u x := by
   simp only [normalGraphCurvatureSq_def, partialXX_neg, partialXY_neg, partialYY_neg, neg_sq]
+
 /-- `normalGraphCurvatureSq` is invariant under vertical translation `u ↦ u + c`. -/
 @[simp] theorem normalGraphCurvatureSq_add_const (u : ℝ² → ℝ) (c : ℝ) (x : ℝ²) :
     normalGraphCurvatureSq (fun y ↦ u y + c) x = normalGraphCurvatureSq u x := by
   simp only [normalGraphCurvatureSq_def, partialXX_add_const, partialXY_add_const,
     partialYY_add_const]
+
 /-- `normalGraphCurvatureSq` depends only on the germ of `u` near `x`. -/
 theorem normalGraphCurvatureSq_congr_nhds {u v : ℝ² → ℝ} {x : ℝ²} (h : u =ᶠ[𝓝 x] v) :
     normalGraphCurvatureSq u x = normalGraphCurvatureSq v x := by
@@ -518,6 +586,7 @@ theorem paramTangent_graphImmersion_zero (hu : DifferentiableAt ℝ u x) :
   rw [ParametricSurface.paramTangent_def, TauCeti.fderiv_graphImmersion hu, partialX_def]
   ext k; refine Fin.lastCases (by simp only [Fin.snoc_last]; rfl) (fun i ↦ ?_) k
   rw [WithLp.ofLp_toLp, WithLp.ofLp_toLp, Fin.snoc_castSucc]; fin_cases i <;> simp
+
 /-- Second coordinate tangent vector `∂₁ X_u(x) = (0, 1, u_y(x))` of `TauCeti.graphImmersion u`. -/
 theorem paramTangent_graphImmersion_one (hu : DifferentiableAt ℝ u x) :
     ParametricSurface.paramTangent (TauCeti.graphImmersion u) x 1 =
@@ -525,6 +594,7 @@ theorem paramTangent_graphImmersion_one (hu : DifferentiableAt ℝ u x) :
   rw [ParametricSurface.paramTangent_def, TauCeti.fderiv_graphImmersion hu, partialY_def]
   ext k; refine Fin.lastCases (by simp only [Fin.snoc_last]; rfl) (fun i ↦ ?_) k
   rw [WithLp.ofLp_toLp, WithLp.ofLp_toLp, Fin.snoc_castSucc]; fin_cases i <;> simp
+
 /-- Cross-product normal `∂₀ X_u(x) × ∂₁ X_u(x) = (-u_x(x), -u_y(x), 1)`. -/
 theorem normalCross_graphImmersion (hu : DifferentiableAt ℝ u x) :
     ParametricSurface.normalCross (TauCeti.graphImmersion u) x =
@@ -532,11 +602,13 @@ theorem normalCross_graphImmersion (hu : DifferentiableAt ℝ u x) :
   rw [ParametricSurface.normalCross_def, paramTangent_graphImmersion_zero hu,
     paramTangent_graphImmersion_one hu]
   ext k; fin_cases k <;> simp [cross_apply]
+
 /-- `normalCross (TauCeti.graphImmersion u) x` never vanishes when `u` is differentiable at `x`. -/
 theorem normalCross_graphImmersion_ne_zero (hu : DifferentiableAt ℝ u x) :
     ParametricSurface.normalCross (TauCeti.graphImmersion u) x ≠ 0 := by
   intro h0; have h2 := congrArg (fun v : ℝ³ ↦ v 2) h0
   rw [normalCross_graphImmersion hu] at h2; simp at h2
+
 /-- Euclidean norm of `normalCross (TauCeti.graphImmersion u) x` equals `graphAreaElement u x`. -/
 theorem norm_normalCross_graphImmersion (hu : DifferentiableAt ℝ u x) :
     ‖ParametricSurface.normalCross (TauCeti.graphImmersion u) x‖ =
@@ -547,6 +619,7 @@ theorem norm_normalCross_graphImmersion (hu : DifferentiableAt ℝ u x) :
   change (-partialX u x) ^ 2 + (-partialY u x) ^ 2 + 1 ^ 2 =
     1 + partialX u x ^ 2 + partialY u x ^ 2
   ring
+
 /-- `ParametricSurface.unitNormal` of `TauCeti.graphImmersion u` equals `graphUpwardNormal u`. -/
 theorem unitNormal_graphImmersion (hu : DifferentiableAt ℝ u x) :
     ParametricSurface.unitNormal (TauCeti.graphImmersion u) x =
@@ -562,6 +635,7 @@ theorem unitNormal_graphImmersion (hu : DifferentiableAt ℝ u x) :
     rw [TauCeti.graphUpwardNormal_castSucc, ← partialY_eq_gradient]; ring
   · change (TauCeti.graphAreaElement u x)⁻¹ * 1 = TauCeti.graphUpwardNormal u x (Fin.last 2)
     rw [TauCeti.graphUpwardNormal_last, mul_one]
+
 /-- `ParametricSurface.firstFundForm` of `graphImmersion u` equals `graphMetricMatrix (∇ u x)`. -/
 theorem firstFundForm_graphImmersion (hu : DifferentiableAt ℝ u x) :
     ParametricSurface.firstFundForm (TauCeti.graphImmersion u) x =
@@ -572,6 +646,7 @@ theorem firstFundForm_graphImmersion (hu : DifferentiableAt ℝ u x) :
     TauCeti.graphMetricMatrix_apply, TauCeti.gradient_euclidean_apply,
     TauCeti.gradient_euclidean_apply, EuclideanSpace.inner_single_left]
   simp [PiLp.single_apply]
+
 /-- Determinant of `firstFundForm (TauCeti.graphImmersion u) x` equals `1 + graphGradSq u x`. -/
 theorem det_firstFundForm_graphImmersion (hu : DifferentiableAt ℝ u x) :
     (ParametricSurface.firstFundForm (TauCeti.graphImmersion u) x).det =
@@ -589,21 +664,25 @@ theorem secondFundFormMat_graphImmersion_apply (hu : ContDiffAt ℝ 2 u x) (i j 
       (contDiffAt_graphImmersion hu),
     unitNormal_graphImmersion (hu.differentiableAt (by norm_num)),
     TauCeti.inner_graphUpwardNormal_secondFundamentalForm hu, div_eq_inv_mul]
+
 /-- The `(0, 0)` entry of `secondFundFormMat` of a `C²` graph equals `u_{xx} / W`. -/
 theorem secondFundFormMat_graphImmersion_zero_zero (hu : ContDiffAt ℝ 2 u x) :
     ParametricSurface.secondFundFormMat (TauCeti.graphImmersion u) x 0 0 =
       partialXX u x / TauCeti.graphAreaElement u x := by
   rw [secondFundFormMat_graphImmersion_apply hu 0 0, partialXX_eq_fderiv_fderiv hu]
+
 /-- The `(0, 1)` entry of `secondFundFormMat` of a `C²` graph equals `u_{xy} / W`. -/
 theorem secondFundFormMat_graphImmersion_zero_one (hu : ContDiffAt ℝ 2 u x) :
     ParametricSurface.secondFundFormMat (TauCeti.graphImmersion u) x 0 1 =
       partialXY u x / TauCeti.graphAreaElement u x := by
   rw [secondFundFormMat_graphImmersion_apply hu 0 1, partialXY_eq_fderiv_fderiv hu]
+
 /-- The `(1, 0)` entry of `secondFundFormMat` of a `C²` graph equals `u_{xy} / W`. -/
 theorem secondFundFormMat_graphImmersion_one_zero (hu : ContDiffAt ℝ 2 u x) :
     ParametricSurface.secondFundFormMat (TauCeti.graphImmersion u) x 1 0 =
       partialXY u x / TauCeti.graphAreaElement u x := by
   rw [secondFundFormMat_graphImmersion_apply hu 1 0, partialXY_eq_fderiv_fderiv_swap hu]
+
 /-- The `(1, 1)` entry of `secondFundFormMat` of a `C²` graph equals `u_{yy} / W`. -/
 theorem secondFundFormMat_graphImmersion_one_one (hu : ContDiffAt ℝ 2 u x) :
     ParametricSurface.secondFundFormMat (TauCeti.graphImmersion u) x 1 1 =
@@ -696,6 +775,7 @@ theorem isMinimalGraphOn_iff_graphMeanCurvature_eq_zero {u : ℝ² → ℝ} {Ω 
   refine and_congr_right fun hΩ ↦ and_congr_right fun hc ↦ forall₂_congr fun x hx ↦ ?_
   rw [graphMeanCurvature_eq_minimalGraphOp_div (hc.contDiffAt (hΩ.mem_nhds hx)), div_eq_zero_iff,
     or_iff_left (pow_ne_zero 3 (TauCeti.graphAreaElement_ne_zero u x))]
+
 /-- `IsMinimalGraphOn u Ω` iff `Ω` is open, `u ∈ C²(Ω)`, and `graphImmersion u` is
 `TauCeti.IsMinimalAt` at every `x ∈ Ω`. -/
 theorem isMinimalGraphOn_iff_isMinimalAt {u : ℝ² → ℝ} {Ω : Set ℝ²} :
@@ -705,6 +785,7 @@ theorem isMinimalGraphOn_iff_isMinimalAt {u : ℝ² → ℝ} {Ω : Set ℝ²} :
   rw [isMinimalGraphOn_iff]
   exact and_congr_right fun hΩ ↦ and_congr_right fun hc ↦ forall₂_congr fun x hx ↦
     (isMinimalAt_graphImmersion_iff_minimalGraphOp (hc.contDiffAt (hΩ.mem_nhds hx))).symm
+
 /-- `IsMinimalGraphOn u Ω` iff `Ω` is open, `u ∈ C²(Ω)`, and
 `ParametricSurface.meanCurvature (TauCeti.graphImmersion u)` vanishes on `Ω`. -/
 theorem isMinimalGraphOn_iff_meanCurvature_eq_zero {u : ℝ² → ℝ} {Ω : Set ℝ²} :
@@ -725,6 +806,7 @@ theorem partialX_affine (a b c : ℝ) (x : ℝ²) :
     funext fun y ↦ by ring]
   simpa only [mul_one] using partialX_separable
     ((hasDerivAt_id' (x 0)).const_mul a) (((hasDerivAt_id' (x 1)).const_mul b).add_const c)
+
 /-- Second partial derivative `∂_y` of an affine function `x ↦ a x₀ + b x₁ + c`. -/
 theorem partialY_affine (a b c : ℝ) (x : ℝ²) :
     partialY (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) x = b := by
@@ -732,16 +814,19 @@ theorem partialY_affine (a b c : ℝ) (x : ℝ²) :
     funext fun y ↦ by ring]
   simpa only [mul_one] using partialY_separable
     ((hasDerivAt_id' (x 0)).const_mul a) (((hasDerivAt_id' (x 1)).const_mul b).add_const c)
+
 /-- Pure second partial derivative `∂_{xx}` of an affine function vanishes. -/
 theorem partialXX_affine (a b c : ℝ) (x : ℝ²) :
     partialXX (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) x = 0 := by
   rw [partialXX_def, show partialX (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) = fun _ ↦ a from
     funext (partialX_affine a b c), partialX_const]
+
 /-- Mixed second partial derivative `∂_{xy}` of an affine function vanishes. -/
 theorem partialXY_affine (a b c : ℝ) (x : ℝ²) :
     partialXY (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) x = 0 := by
   rw [partialXY_def, show partialX (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) = fun _ ↦ a from
     funext (partialX_affine a b c), partialY_const]
+
 /-- Pure second partial derivative `∂_{yy}` of an affine function vanishes. -/
 theorem partialYY_affine (a b c : ℝ) (x : ℝ²) :
     partialYY (fun y : ℝ² ↦ a * y 0 + b * y 1 + c) x = 0 := by
@@ -785,11 +870,13 @@ theorem partialX_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare) 
     partialX TauCeti.scherkSurfaceFun x = -Real.tan (x 0) := by
   rw [partialX_eq_gradient, gradient_scherkSurfaceFun hx]
   exact TauCeti.deriv_scherkProfilePos (TauCeti.mem_scherkSquare_iff.mp hx).1
+
 /-- First partial `∂_y` of `TauCeti.scherkSurfaceFun` on `TauCeti.scherkSquare`. -/
 theorem partialY_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare) :
     partialY TauCeti.scherkSurfaceFun x = Real.tan (x 1) := by
   rw [partialY_eq_gradient, gradient_scherkSurfaceFun hx]
   exact TauCeti.deriv_scherkProfileNeg (TauCeti.mem_scherkSquare_iff.mp hx).2
+
 /-- Second partial `∂_{xx}` of `TauCeti.scherkSurfaceFun` on `TauCeti.scherkSquare`. -/
 theorem partialXX_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare) :
     partialXX TauCeti.scherkSurfaceFun x = -(1 + Real.tan (x 0) ^ 2) := by
@@ -799,6 +886,7 @@ theorem partialXX_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare)
     TauCeti.fderiv_fderiv_translationGraphFun_zero_zero
       (TauCeti.contDiffAt_scherkProfilePos hx0) (TauCeti.contDiffAt_scherkProfileNeg hx1),
     TauCeti.deriv_deriv_scherkProfilePos hx0, TauCeti.deriv_scherkProfilePos hx0, neg_sq]
+
 /-- Mixed second partial `∂_{xy}` of `TauCeti.scherkSurfaceFun` vanishes on `scherkSquare`. -/
 theorem partialXY_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare) :
     partialXY TauCeti.scherkSurfaceFun x = 0 := by
@@ -807,6 +895,7 @@ theorem partialXY_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare)
     TauCeti.scherkSurfaceFun_def]
   exact TauCeti.fderiv_fderiv_translationGraphFun_zero_one
     (TauCeti.contDiffAt_scherkProfilePos hx0) (TauCeti.contDiffAt_scherkProfileNeg hx1)
+
 /-- Second partial `∂_{yy}` of `TauCeti.scherkSurfaceFun` on `TauCeti.scherkSquare`. -/
 theorem partialYY_scherkSurfaceFun {x : ℝ²} (hx : x ∈ TauCeti.scherkSquare) :
     partialYY TauCeti.scherkSurfaceFun x = 1 + Real.tan (x 1) ^ 2 := by
@@ -852,19 +941,23 @@ private theorem hasDerivAt_sq_real (t : ℝ) : HasDerivAt (fun s : ℝ ↦ s ^ 2
 /-- First partial `∂_x` of the paraboloid `x ↦ x₀² + x₁²`. -/
 theorem partialX_paraboloid (x : ℝ²) : partialX (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) x = 2 * x 0 :=
   partialX_separable (hasDerivAt_sq_real (x 0)) (hasDerivAt_sq_real (x 1))
+
 /-- First partial `∂_y` of the paraboloid `x ↦ x₀² + x₁²`. -/
 theorem partialY_paraboloid (x : ℝ²) : partialY (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) x = 2 * x 1 :=
   partialY_separable (hasDerivAt_sq_real (x 0)) (hasDerivAt_sq_real (x 1))
+
 /-- Second partial `∂_{xx}` of the paraboloid `x ↦ x₀² + x₁²`. -/
 theorem partialXX_paraboloid (x : ℝ²) : partialXX (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) x = 2 := by
   rw [partialXX_def, show partialX (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) =
       fun y : ℝ² ↦ 2 * y 0 + 0 * y 1 + 0 from funext fun y ↦ by rw [partialX_paraboloid]; ring,
     partialX_affine]
+
 /-- Mixed second partial `∂_{xy}` of the paraboloid `x ↦ x₀² + x₁²`. -/
 theorem partialXY_paraboloid (x : ℝ²) : partialXY (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) x = 0 := by
   rw [partialXY_def, show partialX (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) =
       fun y : ℝ² ↦ 2 * y 0 + 0 * y 1 + 0 from funext fun y ↦ by rw [partialX_paraboloid]; ring,
     partialY_affine]
+
 /-- Second partial `∂_{yy}` of the paraboloid `x ↦ x₀² + x₁²`. -/
 theorem partialYY_paraboloid (x : ℝ²) : partialYY (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) x = 2 := by
   rw [partialYY_def, show partialY (fun y : ℝ² ↦ y 0 ^ 2 + y 1 ^ 2) =

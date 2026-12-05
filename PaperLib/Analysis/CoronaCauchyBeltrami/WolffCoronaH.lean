@@ -1467,6 +1467,7 @@ theorem carleson_corona_ball_pure {n : ℕ} (hn : 0 < n) {δ : ℝ} (hδ : 0 < �
     rw [hconst] at hsum_lim
     exact tendsto_nhds_unique hsum_lim tendsto_const_nhds
   exact ⟨hC0, g, fun j ↦ ⟨hg_hol j, C, hC0, hg_le j⟩, hg_le, hg_sum⟩
+
 /-- Under standard Lean axioms, weak-$*$ density of point-evaluation characters `evalCharacter` in
 the Gelfand maximal ideal space `characterSpace ℂ (HInftyBanachAlg (Metric.ball (0 : ℂ) 1))`. -/
 theorem denseRange_evalCharacter_ball_pure :

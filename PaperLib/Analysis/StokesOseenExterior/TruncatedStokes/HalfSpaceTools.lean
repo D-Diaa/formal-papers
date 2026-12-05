@@ -12,15 +12,12 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 # Boundary-Layer Operator API and Master Lemmas on `halfSpace3`
 
 Provides the transported boundary-layer Hardy--Mihlin operator `blOp3` on `halfSpace3` with full
-linearity, $L^q$ bounds, $L^q$--$L^r$ compatibility, duality, weak derivatives, and the four
-master lemmas used by `HalfSpaceBoundary`:
+linearity, $L^q$ bounds, $L^q$--$L^r$ compatibility, duality, weak derivatives, and the master
+lemmas used by `HalfSpaceBoundary`:
 1. `blOp3_hasWeakDeriv_tang_of_mem_w1q` & `blOp3_tang_ibp`: tangential weak derivatives and
    tangential symbol-derivative exchange for $W^{1,q}(\mathbb{R}^3_+)$ inputs.
 2. `blOp3_hasWeakDeriv_norm_split`: normal weak derivatives when $\partial_x m$ splits into
    $m_0 + \tau_0 m_1 + \tau_1 m_2$.
-3. `blOp3_div_elim_weakDeriv`: elimination of the divergence potential $G$ in
-   $\partial_k \sum_m \mathrm{blOp3}(d_m M)(U_m - G_m)$.
-4. `blOp3_curlFree_of_symbols`: curl-free criterion for boundary-layer pressure gradients.
 -/
 
 public section
@@ -36,6 +33,7 @@ open scoped FourierTransform
 
 /-- Lebesgue measure restricted to the upper half-space `halfSpace3`. -/
 abbrev μHs3 : Measure Euclid3 := volume.restrict halfSpace3
+
 /-- Extended-nonnegative $L^q$ exponent `ENNReal.ofReal q`. -/
 abbrev pQ3 (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
 

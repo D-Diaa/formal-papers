@@ -3,14 +3,12 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoMacro
 
 /-!
-# Macroscopic 13-Moment Dual Test Functions, Transport Pairings, and Torus Korn Inequality
+# Macroscopic 13-Moment Dual Test Functions and Transport Pairings
 
 1. Macroscopic dual test functions `dualZetaC`, `dualZetaB`, `dualZetaA` and their `qM` bounds,
    integrability, and `guoNuMem` membership.
 2. Orthogonality of `dualZetaC` and `dualZetaB` to `guoBasis`, plus positivity of `kappaC`.
 3. Exact transport identities for $\sum_k \langle v_k \partial_{x_k} (P H), \zeta \rangle_v$.
-4. Torus integration by parts for `torusOnlyDeriv` and the trace-free torus Korn inequality for
-   $d \ge 2$.
 -/
 
 @[expose] public section

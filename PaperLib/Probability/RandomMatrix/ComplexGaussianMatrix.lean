@@ -69,17 +69,21 @@ noncomputable def complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) 
     (Fin K) (Fin K) ℂ) : Measure (Matrix (Fin M) (Fin K) ℂ) := (Measure.pi fun _ : Fin M ↦
     properComplexGaussianMeasure (0 : Fin K → ℂ) Sigma).map (fun q ↦ m + Matrix.of fun r c ↦ star (q
     r c))
+
 /-- Definitional unfolding of `ProbabilityTheory.complexGaussianMatrix`. -/
 theorem complexGaussianMatrix_def (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix (Fin K)
     (Fin K) ℂ) : complexGaussianMatrix M K m Sigma = (Measure.pi fun _ : Fin M ↦
     properComplexGaussianMeasure (0 : Fin K → ℂ) Sigma).map (fun q ↦ m + Matrix.of fun r c ↦ star (q
     r c)) := rfl
+
 /-- The standard `M × K` proper complex Gaussian matrix law `CN(0, I_M ⊗ I_K)`. -/
 noncomputable def stdComplexGaussianMatrix (M K : ℕ) : Measure (Matrix (Fin M) (Fin K) ℂ) :=
     complexGaussianMatrix M K 0 1
+
 /-- Definitional unfolding of `ProbabilityTheory.stdComplexGaussianMatrix`. -/
 theorem stdComplexGaussianMatrix_def (M K : ℕ) : stdComplexGaussianMatrix M K =
     complexGaussianMatrix M K 0 1 := rfl
+
 private noncomputable def conjRowsSubMeasurableEquiv (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) : (Fin
     M → Fin K → ℂ) ≃ᵐ Matrix (Fin M) (Fin K) ℂ where
   toFun q := m + Matrix.of fun r c ↦ star (q r c)
@@ -90,18 +94,22 @@ private noncomputable def conjRowsSubMeasurableEquiv (M K : ℕ) (m : Matrix (Fi
       (continuous_star.measurable.comp ((measurable_pi_apply c).comp (measurable_pi_apply r)))
   measurable_invFun := Measurable.of_eval fun r ↦ Measurable.of_eval fun c ↦
       continuous_star.measurable.comp (Matrix.measurable_apply.sub measurable_const)
+
 private lemma complexGaussianMatrix_eq_map_equiv (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) : complexGaussianMatrix M K m Sigma = (Measure.pi fun _ : Fin M ↦
     properComplexGaussianMeasure (0 : Fin K → ℂ) Sigma).map (conjRowsSubMeasurableEquiv M K m) :=
     rfl
+
 /-- Every complex matrix-normal law `complexGaussianMatrix M K m Sigma` is a probability measure. -/
 instance isProbabilityMeasure_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma
     : Matrix (Fin K) (Fin K) ℂ) : IsProbabilityMeasure (complexGaussianMatrix M K m Sigma) := by
   rw [complexGaussianMatrix_eq_map_equiv]; infer_instance
+
 /-- Every standard complex Gaussian matrix law `stdComplexGaussianMatrix M K` is a probability
 measure. -/
 instance isProbabilityMeasure_stdComplexGaussianMatrix (M K : ℕ) : IsProbabilityMeasure
     (stdComplexGaussianMatrix M K) := isProbabilityMeasure_complexGaussianMatrix M K 0 1
+
 /-- Joint parameter measurability of `complexGaussianMatrix M K m Sigma` in `(m, Sigma)`. -/
 @[fun_prop] theorem measurable_complexGaussianMatrix (M K : ℕ) : Measurable fun p : Matrix (Fin M)
     (Fin K) ℂ × Matrix (Fin K) (Fin K) ℂ ↦ complexGaussianMatrix M K p.1 p.2 := by
@@ -125,6 +133,7 @@ instance isProbabilityMeasure_stdComplexGaussianMatrix (M K : ℕ) : IsProbabili
       measurable_snd))); exact
       (TauCeti.MeasureTheory.measurable_map_finiteMeasure_of_measurable_uncurry hf).comp
       ((hpiFin.comp measurable_snd).prodMk measurable_fst)
+
 private lemma pi_dirac_zero (M K : ℕ) : (Measure.pi fun _ : Fin M ↦ Measure.dirac (0 : Fin K → ℂ)) =
     Measure.dirac (0 : Fin M → Fin K → ℂ) := by
   refine Measure.pi_eq fun s hs ↦ ?_
@@ -137,6 +146,7 @@ private lemma pi_dirac_zero (M K : ℕ) : (Measure.pi fun _ : Fin M ↦ Measure.
         [Measure.dirac_apply' (0 : Fin M → Fin K → ℂ) (.univ_pi hs), Set.indicator_of_notMem hnot]
     refine (Finset.prod_eq_zero (Finset.mem_univ r) ?_).symm
     rw [Measure.dirac_apply' (0 : Fin K → ℂ) (hs r)]; exact Set.indicator_of_notMem hr 1
+
 /-- When `¬ Sigma.PosSemidef`, `complexGaussianMatrix M K m Sigma` is `Measure.dirac m`. -/
 theorem complexGaussianMatrix_of_not_posSemidef (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma :
     Matrix (Fin K) (Fin K) ℂ} (hSigma : ¬ Sigma.PosSemidef) : complexGaussianMatrix M K m Sigma =
@@ -144,25 +154,30 @@ theorem complexGaussianMatrix_of_not_posSemidef (M K : ℕ) (m : Matrix (Fin M) 
   rw [complexGaussianMatrix_eq_map_equiv, properComplexGaussianMeasure_of_not_posSemidef (0 : Fin K
       → ℂ) hSigma, pi_dirac_zero, Measure.map_dirac' (conjRowsSubMeasurableEquiv M K m).measurable];
       congr 1; ext r c; simp [conjRowsSubMeasurableEquiv]
+
 /-- Zero covariance parameter gives the point mass at the mean matrix `m`. -/
 @[simp] theorem complexGaussianMatrix_zero (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) :
     complexGaussianMatrix M K m 0 = Measure.dirac m := by
   rw [complexGaussianMatrix_eq_map_equiv]; simp only [properComplexGaussianMeasure_zero,
       pi_dirac_zero]; rw [Measure.map_dirac' (conjRowsSubMeasurableEquiv M K m).measurable]; congr
       1; ext r c; simp [conjRowsSubMeasurableEquiv]
+
 /-- Almost surely under `complexGaussianMatrix M K m Sigma`, `Xᴴ * X` is positive semidefinite. -/
 theorem ae_mem_posSemidef_conjTranspose_mul (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix
     (Fin K) (Fin K) ℂ) : ∀ᵐ X ∂complexGaussianMatrix M K m Sigma, (Xᴴ * X).PosSemidef :=
     Filter.Eventually.of_forall fun X ↦ Matrix.posSemidef_conjTranspose_mul_self X
+
 private lemma map_injective_of_equiv {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] (e : α ≃ᵐ
     β) : Function.Injective (Measure.map e) := by
   intro μ ν h
   rw [← Measure.map_id (μ := μ), ← Measure.map_id (μ := ν)]; have hid : (e.symm ∘ e) = id := funext
       e.left_inv; rw [← hid, ← Measure.map_map e.symm.measurable e.measurable, ← Measure.map_map
       e.symm.measurable e.measurable, h]
+
 @[fun_prop] private lemma measurable_vec_conjTranspose (M K : ℕ) : Measurable (fun X : Matrix (Fin
     M) (Fin K) ℂ ↦ (Xᴴ).vec) := Measurable.of_eval fun ⟨_, _⟩ ↦ continuous_star.measurable.comp
     Matrix.measurable_apply
+
 private noncomputable def starMeasurableEquiv (ι : Type*) : (ι → ℂ) ≃ᵐ (ι → ℂ) where
   toFun w := star w
   invFun w := star w
@@ -172,6 +187,7 @@ private noncomputable def starMeasurableEquiv (ι : Type*) : (ι → ℂ) ≃ᵐ
       (measurable_pi_apply i)
   measurable_invFun := Measurable.of_eval fun i ↦ continuous_star.measurable.comp
       (measurable_pi_apply i)
+
 private lemma complexGaussianMatrix_eq_map_add (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) : complexGaussianMatrix M K m Sigma = (complexGaussianMatrix M K 0
     Sigma).map (fun X ↦ m + X) := by
@@ -180,6 +196,7 @@ private lemma complexGaussianMatrix_eq_map_add (M K : ℕ) (m : Matrix (Fin M) (
       [complexGaussianMatrix_eq_map_equiv, complexGaussianMatrix_eq_map_equiv, Measure.map_map hadd
       (conjRowsSubMeasurableEquiv M K 0).measurable]; congr 1; funext q; ext r c; simp
       [conjRowsSubMeasurableEquiv]
+
 private lemma map_add_const_properComplexGaussianMeasure {ι : Type*} [Fintype ι] [DecidableEq ι] (m
     c : ι → ℂ) (C : Matrix ι ι ℂ) : (properComplexGaussianMeasure m C).map (fun z ↦ z + c) =
     properComplexGaussianMeasure (m + c) C := by
@@ -188,6 +205,7 @@ private lemma map_add_const_properComplexGaussianMeasure {ι : Type*} [Fintype �
       map_affine_properComplexGaussianMeasure m hC (1 : Matrix ι ι ℂ) c
   · rw [properComplexGaussianMeasure_of_not_posSemidef m hC,
       properComplexGaussianMeasure_of_not_posSemidef (m + c) hC, Measure.map_dirac' (by fun_prop)]
+
 private lemma map_star_properComplexGaussianMeasure {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ι →
     ℂ) {C : Matrix ι ι ℂ} (hC : C.PosSemidef) : (properComplexGaussianMeasure m C).map (fun z : ι →
     ℂ ↦ star z) = properComplexGaussianMeasure (star m) Cᵀ := by
@@ -226,6 +244,7 @@ private lemma map_star_properComplexGaussianMeasure {ι : Type*} [Fintype ι] [D
       map_complexToRealEuclidean_properComplexGaussianMeasure,
       map_complexToRealEuclidean_properComplexGaussianMeasure]; simpa only [add_zero, hDmap] using
       hmap
+
 /-- Pushing `complexGaussianMatrix M K m Sigma` forward by conjugating each row yields the
 product measure of independent proper complex Gaussian row laws `CN(star (m r), Sigma)`. -/
 theorem map_star_rows_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix
@@ -241,6 +260,7 @@ theorem map_star_rows_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin
   rw [hcomp, Measure.pi_map_pi (f := fun r (z : Fin K → ℂ) ↦ z + star (m r)) fun _ ↦
       (measurable_id.add measurable_const).aemeasurable]; congr 1; funext r; simpa using
       map_add_const_properComplexGaussianMeasure (0 : Fin K → ℂ) (star (m r)) Sigma
+
 /-- Under `complexGaussianMatrix M K m Sigma`, `fun X ↦ star (X r)` (the `r`-th column of `Xᴴ`)
 has proper complex Gaussian law `CN(star (m r), Sigma)`. -/
 theorem map_star_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix
@@ -253,12 +273,14 @@ theorem map_star_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin 
       Measure.map_map (measurable_pi_apply r) hrows, map_star_rows_complexGaussianMatrix]; exact
       (measurePreserving_eval (fun r' : Fin M ↦ properComplexGaussianMeasure (star (m r')) Sigma)
       r).map_eq
+
 /-- Random-variable `HasLaw` form of `ProbabilityTheory.map_star_row_complexGaussianMatrix`. -/
 theorem hasLaw_star_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) (r : Fin M) : HasLaw (fun X : Matrix (Fin M) (Fin K) ℂ ↦ star (X r))
     (properComplexGaussianMeasure (star (m r)) Sigma) (complexGaussianMatrix M K m Sigma) :=
     ⟨(Measurable.of_eval fun _ ↦ continuous_star.measurable.comp
     Matrix.measurable_apply).aemeasurable, map_star_row_complexGaussianMatrix M K m Sigma r⟩
+
 /-- Under `complexGaussianMatrix M K m Sigma`, the conjugated rows `r ↦ (fun X ↦ star (X r))`
 are mutually independent random vectors. -/
 theorem iIndepFun_star_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
@@ -268,6 +290,7 @@ theorem iIndepFun_star_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M)
       (complexGaussianMatrix M K m Sigma) := fun r ↦ (hasLaw_star_row_complexGaussianMatrix M K m
       Sigma r).aemeasurable; rw [iIndepFun_iff_map_fun_eq_pi_map hmeas]; simp_rw
       [map_star_row_complexGaussianMatrix]; exact map_star_rows_complexGaussianMatrix M K m Sigma
+
 /-- Under `complexGaussianMatrix M K m Sigma` with `Sigma.PosSemidef`, row `r` has proper
 complex Gaussian law `CN(m r, Sigmaᵀ)`. -/
 theorem map_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma : Matrix (Fin
@@ -281,6 +304,7 @@ theorem map_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) �
       continuous_star.measurable.comp Matrix.measurable_apply; rw [hstar, ← Measure.map_map hmeas1
       hmeas2, map_star_row_complexGaussianMatrix,
       map_star_properComplexGaussianMeasure (star (m r)) hSigma, star_star]
+
 /-- Under `complexGaussianMatrix M K m Sigma`, the rows `r ↦ (fun X ↦ X r)` are mutually
 independent random vectors. -/
 theorem iIndepFun_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix
@@ -291,15 +315,18 @@ theorem iIndepFun_row_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin
   rw [hcomp]; exact (iIndepFun_star_row_complexGaussianMatrix M K m Sigma).comp (fun _ ↦ fun z : Fin
       K → ℂ ↦ star z) (fun _ ↦ Measurable.of_eval fun c ↦ continuous_star.measurable.comp
       (measurable_pi_apply c))
+
 /-- Under `stdComplexGaussianMatrix M K`, each row `r` has standard proper complex Gaussian law. -/
 @[simp] theorem map_row_stdComplexGaussianMatrix (M K : ℕ) (r : Fin M) : (stdComplexGaussianMatrix M
     K).map (fun X ↦ X r) = properComplexGaussianMeasure (0 : Fin K → ℂ) 1 := by
   have h := map_row_complexGaussianMatrix M K 0 Matrix.PosDef.one.posSemidef r; rw
       [Matrix.transpose_one] at h; exact h
+
 /-- The Kronecker product `1 ⊗ₖ Sigma` is positive semidefinite when `Sigma.PosSemidef`. -/
 theorem posSemidef_one_kronecker (M : ℕ) {K : ℕ} {Sigma : Matrix (Fin K) (Fin K) ℂ} (hSigma :
     Sigma.PosSemidef) : ((1 : Matrix (Fin M) (Fin M) ℂ) ⊗ₖ Sigma).PosSemidef :=
     Matrix.PosSemidef.one.kronecker hSigma
+
 private noncomputable def uncurryRealEquiv (M K : ℕ) : (Fin M → Fin K → ℂ) ≃L[ℝ] EuclideanSpace ℝ
     ((Fin M × Fin K) ⊕ (Fin M × Fin K)) where
   toFun q := complexToRealEuclidean (Fin M × Fin K) (Function.uncurry q)
@@ -311,8 +338,10 @@ private noncomputable def uncurryRealEquiv (M K : ℕ) : (Fin M → Fin K → �
   continuous_toFun := by fun_prop
   continuous_invFun := continuous_pi fun r ↦ continuous_pi fun c ↦ (continuous_apply (r, c)).comp
       (complexToRealEuclidean (Fin M × Fin K)).symm.continuous
+
 @[simp] private lemma uncurryRealEquiv_apply (M K : ℕ) (q : Fin M → Fin K → ℂ) : uncurryRealEquiv M
     K q = complexToRealEuclidean (Fin M × Fin K) (Function.uncurry q) := rfl
+
 private lemma covarianceBilin_eq_of_coord_cov {ι : Type*} [Fintype ι] (μ : Measure (EuclideanSpace ℝ
     ι)) [IsGaussian μ] (S : Matrix ι ι ℝ) (hcov : ∀ a b : ι, cov[fun z : EuclideanSpace ℝ ι ↦ z a,
     fun z : EuclideanSpace ℝ ι ↦ z b; μ] = S a b) (x y : EuclideanSpace ℝ ι) : covarianceBilin μ x y
@@ -333,6 +362,7 @@ private lemma covarianceBilin_eq_of_coord_cov {ι : Type*} [Fintype ι] (μ : Me
       a).const_mul (x a))]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   rw [covariance_comm, covariance_const_mul_left, covariance_const_mul_right, mul_assoc, hcov a b]
+
 /-- Pushing `complexGaussianMatrix M K m Sigma` forward by `X ↦ (Xᴴ).vec` yields the proper
 complex Gaussian law `CN((mᴴ).vec, I_M ⊗ Sigma)`. -/
 theorem map_vec_conjTranspose_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma
@@ -430,6 +460,7 @@ theorem map_vec_conjTranspose_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin
       (by funext X; ext ⟨r, c⟩; simp [add_comm]) ; rw [hshift, ← Measure.map_map hshift_meas (by
       fun_prop), hzero]; simpa using map_add_const_properComplexGaussianMeasure (0 : Fin M × Fin K →
       ℂ) (mᴴ).vec (OneM ⊗ₖ Sigma)
+
 /-- Random-variable `HasLaw` form of
 `ProbabilityTheory.map_vec_conjTranspose_complexGaussianMatrix`. -/
 theorem hasLaw_vec_conjTranspose_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ)
@@ -438,6 +469,7 @@ theorem hasLaw_vec_conjTranspose_complexGaussianMatrix (M K : ℕ) (m : Matrix (
     Matrix (Fin M) (Fin M) ℂ) Sigma)) (complexGaussianMatrix M K m Sigma) := ⟨(by fun_prop :
     Measurable fun X : Matrix (Fin M) (Fin K) ℂ ↦ (Xᴴ).vec).aemeasurable,
     map_vec_conjTranspose_complexGaussianMatrix M K m hSigma⟩
+
 /-- Pushing `stdComplexGaussianMatrix M K` forward by `X ↦ (Xᴴ).vec` yields the standard proper
 complex Gaussian law `CN(0, I_{M × K})`. -/
 @[simp] theorem map_vec_conjTranspose_stdComplexGaussianMatrix (M K : ℕ) : (stdComplexGaussianMatrix
@@ -446,6 +478,7 @@ complex Gaussian law `CN(0, I_{M × K})`. -/
   have h := map_vec_conjTranspose_complexGaussianMatrix M K 0 Matrix.PosDef.one.posSemidef; have h1
       : (1 : Matrix (Fin M) (Fin M) ℂ) ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℂ) = 1 :=
       Matrix.one_kronecker_one; rw [Matrix.conjTranspose_zero, Matrix.vec_zero, h1] at h; exact h
+
 private noncomputable def vecConjMeasurableEquiv (M K : ℕ) : Matrix (Fin M) (Fin K) ℂ ≃ᵐ ((Fin M ×
     Fin K) → ℂ) where
   toFun X := (Xᴴ).vec
@@ -455,27 +488,32 @@ private noncomputable def vecConjMeasurableEquiv (M K : ℕ) : Matrix (Fin M) (F
   measurable_toFun := measurable_vec_conjTranspose M K
   measurable_invFun := Measurable.of_eval_matrix _ fun r c ↦ continuous_star.measurable.comp
       (measurable_pi_apply (r, c))
+
 @[local fun_prop] private lemma measurable_matrix_mul_right {M K p : ℕ}
     (R : Matrix (Fin K) (Fin p) ℂ) : Measurable (fun X : Matrix (Fin M) (Fin K) ℂ ↦ X * R) := by
   refine Measurable.of_eval_matrix _ fun r c ↦ ?_
   simp only [Matrix.mul_apply]; exact Finset.measurable_sum Finset.univ fun k _ ↦
       Matrix.measurable_apply.mul_const _
+
 @[local fun_prop] private lemma measurable_matrix_mul_left {N M K : ℕ}
     (U : Matrix (Fin N) (Fin M) ℂ) : Measurable (fun X : Matrix (Fin M) (Fin K) ℂ ↦ U * X) := by
   refine Measurable.of_eval_matrix _ fun r c ↦ ?_
   simp only [Matrix.mul_apply]; exact Finset.measurable_sum Finset.univ fun k _ ↦
       measurable_const.mul Matrix.measurable_apply
+
 @[local fun_prop] private lemma measurable_mulVec_add {ι κ : Type*} [Fintype κ] (A : Matrix ι κ ℂ)
     (c : ι → ℂ) : Measurable (fun z : κ → ℂ ↦ A *ᵥ z + c) := by
   refine Measurable.of_eval fun i ↦ ?_
   simp only [Pi.add_apply, Matrix.mulVec, dotProduct]; exact (Finset.measurable_sum Finset.univ fun
       k _ ↦ measurable_const.mul (measurable_pi_apply k)).add measurable_const
+
 private lemma kronecker_mul_kronecker {m₁ n₁ p₁ m₂ n₂ p₂ : ℕ} (A₁ : Matrix (Fin m₁) (Fin n₁) ℂ) (B₁
     : Matrix (Fin m₂) (Fin n₂) ℂ) (A₂ : Matrix (Fin n₁) (Fin p₁) ℂ) (B₂ : Matrix (Fin n₂) (Fin p₂)
     ℂ) : (A₁ ⊗ₖ B₁) * (A₂ ⊗ₖ B₂) = (A₁ * A₂) ⊗ₖ (B₁ * B₂) := by
   ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩; simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply,
       Fintype.sum_prod_type, Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Right matrix multiplication: `X ↦ X * R` maps `CN(m, I_M ⊗ Sigma)` to
 `CN(m * R, I_M ⊗ (Rᴴ * Sigma * R))`. -/
 theorem map_mul_right_complexGaussianMatrix (M K p : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma :
@@ -502,6 +540,7 @@ theorem map_mul_right_complexGaussianMatrix (M K p : ℕ) (m : Matrix (Fin M) (F
         Matrix.conjTranspose_conjTranspose, kronecker_mul_kronecker, kronecker_mul_kronecker,
         Matrix.one_mul, Matrix.mul_one]
   rw [hmean, hcov]
+
 /-- Left matrix multiplication: for `U * Uᴴ = 1`, `X ↦ U * X` maps `CN(m, I_M ⊗ Sigma)` to
 `CN(U * m, I_N ⊗ Sigma)`. -/
 theorem map_mul_left_complexGaussianMatrix (N M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma :
@@ -532,6 +571,7 @@ theorem map_mul_left_complexGaussianMatrix (N M K : ℕ) (m : Matrix (Fin M) (Fi
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, kronecker_mul_kronecker,
         kronecker_mul_kronecker, Matrix.mul_one, hUbar_mul, Matrix.one_mul, Matrix.mul_one]
   rw [hmean, hcov]
+
 /-- Combined rectangular bilinear transport: `X ↦ U * X * R` maps `CN(m, I_M ⊗ Sigma)` to
 `CN(U * m * R, I_N ⊗ (Rᴴ * Sigma * R))` whenever `U * Uᴴ = 1`. -/
 theorem map_mul_mul_complexGaussianMatrix (N M K p : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma :
@@ -542,21 +582,25 @@ theorem map_mul_mul_complexGaussianMatrix (N M K p : ℕ) (m : Matrix (Fin M) (F
       Y * R) ∘ fun X ↦ U * X := rfl; rw [hcomp, ← Measure.map_map (by fun_prop) (by fun_prop),
       map_mul_left_complexGaussianMatrix N M K m hSigma hU, map_mul_right_complexGaussianMatrix N K
       p (U * m) hSigma R]
+
 /-- Left unitary invariance of `stdComplexGaussianMatrix M K` under `U * Uᴴ = 1`. -/
 theorem map_mul_left_stdComplexGaussianMatrix (M K : ℕ) {U : Matrix (Fin M) (Fin M) ℂ} (hU : U * Uᴴ
     = 1) : (stdComplexGaussianMatrix M K).map (fun X ↦ U * X) = stdComplexGaussianMatrix M K := by
   simpa [stdComplexGaussianMatrix_def] using map_mul_left_complexGaussianMatrix M M K 0
       Matrix.PosDef.one.posSemidef hU
+
 /-- Right unitary invariance of `stdComplexGaussianMatrix M K` under `Vᴴ * V = 1`. -/
 theorem map_mul_right_stdComplexGaussianMatrix (M K : ℕ) {V : Matrix (Fin K) (Fin K) ℂ} (hV : Vᴴ * V
     = 1) : (stdComplexGaussianMatrix M K).map (fun X ↦ X * V) = stdComplexGaussianMatrix M K := by
   simpa [stdComplexGaussianMatrix_def, hV] using map_mul_right_complexGaussianMatrix M K K 0
       Matrix.PosDef.one.posSemidef V
+
 /-- Right unitary invariance of `stdComplexGaussianMatrix M K` under `V * Vᴴ = 1`. -/
 theorem map_mul_right_stdComplexGaussianMatrix_of_mul_conjTranspose (M K : ℕ) {V : Matrix (Fin K)
     (Fin K) ℂ} (hV : V * Vᴴ = 1) : (stdComplexGaussianMatrix M K).map (fun X ↦ X * V) =
     stdComplexGaussianMatrix M K := map_mul_right_stdComplexGaussianMatrix M K (mul_eq_one_comm.mpr
     hV)
+
 private noncomputable def sumArrowMeasurableEquiv (α β : Type*) : (α ⊕ β → ℂ) ≃ᵐ (α → ℂ) × (β → ℂ)
     where
   toEquiv := Equiv.sumArrowEquivProdArrow α β ℂ
@@ -566,6 +610,7 @@ private noncomputable def sumArrowMeasurableEquiv (α β : Type*) : (α ⊕ β �
     rcases x with a | b
     · exact (measurable_pi_apply a).comp measurable_fst
     · exact (measurable_pi_apply b).comp measurable_snd
+
 private lemma properComplexGaussianMeasure_one_eq_pi {ι : Type*} [Fintype ι] [DecidableEq ι] :
     properComplexGaussianMeasure (0 : ι → ℂ) 1 = Measure.pi fun _ : ι ↦
     (properComplexGaussianMeasure (0 : Fin 1 → ℂ) 1).map (fun z : Fin 1 → ℂ ↦ star (z 0)) := by
@@ -602,6 +647,7 @@ private lemma properComplexGaussianMeasure_one_eq_pi {ι : Type*} [Fintype ι] [
         ↦ by simpa using h (eRow.symm r), fun h i ↦ by simpa using h (eRow i)⟩
   rw [Measure.map_apply (by fun_prop) (.univ_pi hs), hpre, Measure.pi_pi]; exact Fintype.prod_equiv
       eRow.symm _ _ fun _ ↦ rfl
+
 private lemma properComplexGaussianMeasure_sum_one {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] : (properComplexGaussianMeasure (0 : α ⊕ β → ℂ) 1).map
     (sumArrowMeasurableEquiv α β) = (properComplexGaussianMeasure (0 : α → ℂ) 1).prod
@@ -624,6 +670,7 @@ private lemma properComplexGaussianMeasure_sum_one {α β : Type*} [Fintype α] 
   rw [Measure.map_apply (sumArrowMeasurableEquiv α β).symm.measurable (.univ_pi hs), hpre,
       Measure.prod_prod, Measure.pi_pi, Measure.pi_pi]; exact (Fintype.prod_sum_type (fun x : α ⊕ β
       ↦ ν (s x))).symm
+
 /-- Column split for `stdComplexGaussianMatrix M (K + 1)`: splitting `X` into its first `K`
 columns and its last column yields the product measure of `stdComplexGaussianMatrix M K` and
 `properComplexGaussianMeasure 0 1`. -/
@@ -666,11 +713,14 @@ theorem map_splitLastCol_stdComplexGaussianMatrix (M K : ℕ) : (stdComplexGauss
         + 1)) ℂ).submatrix e e = 1 := (by ext i j; simp [Matrix.one_apply, e.injective.eq_iff]) ; rw
         [h1] at h; exact h
   rw [hleft, hright, hcomp, properComplexGaussianMeasure_sum_one]
+
 private lemma measurable_castSuccCols (M K : ℕ) : Measurable (fun X : Matrix (Fin M) (Fin (K + 1)) ℂ
     ↦ Matrix.of fun r (j : Fin K) ↦ X r j.castSucc) := Measurable.of_eval_matrix _ fun _ _ ↦
     Matrix.measurable_apply
+
 private lemma measurable_lastCol (M K : ℕ) : Measurable (fun X : Matrix (Fin M) (Fin (K + 1)) ℂ ↦
     fun r : Fin M ↦ X r (Fin.last K)) := Measurable.of_eval fun _ ↦ Matrix.measurable_apply
+
 private lemma map_castSuccCols_stdComplexGaussianMatrix (M K : ℕ) : (stdComplexGaussianMatrix M (K +
     1)).map (fun X : Matrix (Fin M) (Fin (K + 1)) ℂ ↦ Matrix.of fun r (j : Fin K) ↦ X r j.castSucc)
     = stdComplexGaussianMatrix M K := by
@@ -678,6 +728,7 @@ private lemma map_castSuccCols_stdComplexGaussianMatrix (M K : ℕ) : (stdComple
       Measure.map_map measurable_fst ((measurable_castSuccCols M K).prodMk (measurable_lastCol M
       K))] at h; exact h.trans (Measure.fst_prod : ((stdComplexGaussianMatrix M K).prod
       (properComplexGaussianMeasure (0 : Fin M → ℂ) 1)).fst = _)
+
 private lemma map_lastCol_stdComplexGaussianMatrix (M K : ℕ) : (stdComplexGaussianMatrix M (K +
     1)).map (fun X : Matrix (Fin M) (Fin (K + 1)) ℂ ↦ fun r : Fin M ↦ X r (Fin.last K)) =
     properComplexGaussianMeasure (0 : Fin M → ℂ) 1 := by
@@ -685,6 +736,7 @@ private lemma map_lastCol_stdComplexGaussianMatrix (M K : ℕ) : (stdComplexGaus
       Measure.map_map measurable_snd ((measurable_castSuccCols M K).prodMk (measurable_lastCol M
       K))] at h; exact h.trans (Measure.snd_prod : ((stdComplexGaussianMatrix M K).prod
       (properComplexGaussianMeasure (0 : Fin M → ℂ) 1)).snd = _)
+
 /-- Column split independence under `stdComplexGaussianMatrix M (K + 1)`. -/
 theorem indepFun_splitLastCol_stdComplexGaussianMatrix (M K : ℕ) : IndepFun (fun X : Matrix (Fin M)
     (Fin (K + 1)) ℂ ↦ Matrix.of fun r (j : Fin K) ↦ X r j.castSucc) (fun X : Matrix (Fin M) (Fin (K
@@ -692,12 +744,14 @@ theorem indepFun_splitLastCol_stdComplexGaussianMatrix (M K : ℕ) : IndepFun (f
   rw [indepFun_iff_map_prod_eq_prod_map_map (measurable_castSuccCols M K).aemeasurable
       (measurable_lastCol M K).aemeasurable, map_castSuccCols_stdComplexGaussianMatrix,
       map_lastCol_stdComplexGaussianMatrix]; exact map_splitLastCol_stdComplexGaussianMatrix M K
+
 /-- Under `stdComplexGaussianMatrix M (K + 1)`, the first `K` columns have law
 `stdComplexGaussianMatrix M K`. -/
 theorem hasLaw_castSuccCols_stdComplexGaussianMatrix (M K : ℕ) : HasLaw (fun X : Matrix (Fin M) (Fin
     (K + 1)) ℂ ↦ Matrix.of fun r (j : Fin K) ↦ X r j.castSucc) (stdComplexGaussianMatrix M K)
     (stdComplexGaussianMatrix M (K + 1)) := ⟨(measurable_castSuccCols M K).aemeasurable,
     map_castSuccCols_stdComplexGaussianMatrix M K⟩
+
 /-- Under `stdComplexGaussianMatrix M (K + 1)`, the last column has law
 `properComplexGaussianMeasure (0 : Fin M → ℂ) 1`. -/
 theorem hasLaw_lastCol_stdComplexGaussianMatrix (M K : ℕ) : HasLaw (fun X : Matrix (Fin M) (Fin (K +
@@ -718,16 +772,19 @@ theorem memLp_apply_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K
   have hstar : (fun X : Matrix (Fin M) (Fin K) ℂ ↦ X r c) = Complex.conjCLE.toContinuousLinearMap ∘
       fun X : Matrix (Fin M) (Fin K) ℂ ↦ star (X r) c := by funext X; simp
   rw [hstar]; exact Complex.conjCLE.toContinuousLinearMap.comp_memLp' hrow
+
 /-- Every entry `X ↦ X r c` is integrable under `complexGaussianMatrix M K m Sigma`. -/
 theorem integrable_apply_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) (r : Fin M) (c : Fin K) : Integrable (fun X : Matrix (Fin M) (Fin K) ℂ
     ↦ X r c) (complexGaussianMatrix M K m Sigma) := (memLp_one_iff_integrable).mp
     (memLp_apply_complexGaussianMatrix M K m Sigma r c 1 (by simp))
+
 private lemma matrix_eq_sum_single {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
     [DecidableEq b] (A : Matrix a b ℂ) : A = ∑ i : a, ∑ j : b, (A i j) • Matrix.single i j (1 : ℂ)
     := by
   ext i j; simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul,
       ite_and]; simp [Finset.sum_ite_eq']
+
 private lemma integrable_matrix_of_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {M K : ℕ}
     (F : Ω → Matrix (Fin M) (Fin K) ℂ) (hF : ∀ i j, Integrable (fun ω ↦ F ω i j) μ) : Integrable F μ
     := by
@@ -735,6 +792,7 @@ private lemma integrable_matrix_of_apply {Ω : Type*} [MeasurableSpace Ω] {μ :
     funext fun ω ↦ matrix_eq_sum_single (F ω)
   rw [hdec]; exact integrable_finsetSum Finset.univ fun i _ ↦ integrable_finsetSum Finset.univ fun j
       _ ↦ (hF i j).smul_const _
+
 private lemma integral_matrix_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {M K : ℕ} (F : Ω →
     Matrix (Fin M) (Fin K) ℂ) (A : Matrix (Fin M) (Fin K) ℂ) (hF : ∀ i j, Integrable (fun ω ↦ F ω i
     j) μ) (hA : ∀ i j, ∫ ω, F ω i j ∂μ = A i j) : ∫ ω, F ω ∂μ = A := by
@@ -749,21 +807,25 @@ private lemma integral_matrix_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [integral_smul_const, hA i j]
   exact hsum.trans (matrix_eq_sum_single A).symm
+
 /-- The identity map `X ↦ X` is integrable under `complexGaussianMatrix M K m Sigma`. -/
 theorem integrable_id_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma : Matrix
     (Fin K) (Fin K) ℂ) : Integrable (fun X : Matrix (Fin M) (Fin K) ℂ ↦ X) (complexGaussianMatrix M
     K m Sigma) := integrable_matrix_of_apply _ (integrable_apply_complexGaussianMatrix M K m Sigma)
+
 private lemma integrable_conjTranspose_mul_apply (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) (i j : Fin K) : Integrable (fun X : Matrix (Fin M) (Fin K) ℂ ↦ (Xᴴ *
     X) i j) (complexGaussianMatrix M K m Sigma) := by
   simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply]; exact integrable_finsetSum Finset.univ fun
       r _ ↦ (memLp_apply_complexGaussianMatrix M K m Sigma r i 2 (by simp)).star.integrable_mul
       (memLp_apply_complexGaussianMatrix M K m Sigma r j 2 (by simp))
+
 /-- The right Gram product `X ↦ Xᴴ * X` is integrable under `complexGaussianMatrix M K m Sigma`. -/
 theorem integrable_conjTranspose_mul_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ)
     (Sigma : Matrix (Fin K) (Fin K) ℂ) : Integrable (fun X : Matrix (Fin M) (Fin K) ℂ ↦ Xᴴ * X)
     (complexGaussianMatrix M K m Sigma) := integrable_matrix_of_apply _
     (integrable_conjTranspose_mul_apply M K m Sigma)
+
 /-- Entrywise expectation of `complexGaussianMatrix M K m Sigma`: `𝔼[X r c] = m r c`. -/
 @[simp] theorem integral_apply_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma
     : Matrix (Fin K) (Fin K) ℂ) (r : Fin M) (c : Fin K) : ∫ X : Matrix (Fin M) (Fin K) ℂ, X r c
@@ -783,11 +845,13 @@ theorem integrable_conjTranspose_mul_complexGaussianMatrix (M K : ℕ) (m : Matr
       Complex.conjCLE.toContinuousLinearMap.integral_comp_comm
       (integrable_apply_complexGaussianMatrix M K m Sigma r c); simpa only [star_star] using
       congrArg star (hconj.symm.trans hproj)
+
 /-- First matrix moment: the Bochner mean of `complexGaussianMatrix M K m Sigma` is `m`. -/
 @[simp] theorem integral_id_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) (Sigma :
     Matrix (Fin K) (Fin K) ℂ) : ∫ X : Matrix (Fin M) (Fin K) ℂ, X ∂complexGaussianMatrix M K m Sigma
     = m := integral_matrix_eq _ m (integrable_apply_complexGaussianMatrix M K m Sigma)
     (integral_apply_complexGaussianMatrix M K m Sigma)
+
 private lemma integral_mul_conj_properComplexGaussianMeasure {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : ι → ℂ) {C : Matrix ι ι ℂ} (hC : C.PosSemidef) (i j : ι) : ∫ z : ι → ℂ, z i * star (z j)
     ∂properComplexGaussianMeasure μ C = C i j + μ i * star (μ j) := by
@@ -819,6 +883,7 @@ private lemma integral_mul_conj_properComplexGaussianMeasure {ι : Type*} [Finty
         [star_star] using hconj.trans (congrArg star (hcoord j))
   rw [integral_const_mul, hzj, integral_mul_const, hcoord i, integral_const] at hcov; simp only
       [probReal_univ, one_smul] at hcov; rw [← hcov]; ring
+
 private lemma integral_row_star_mul_apply (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ) {Sigma : Matrix
     (Fin K) (Fin K) ℂ} (hSigma : Sigma.PosSemidef) (r : Fin M) (i j : Fin K) : ∫ X : Matrix (Fin M)
     (Fin K) ℂ, star (X r i) * X r j ∂complexGaussianMatrix M K m Sigma = Sigma i j + star (m r i) *
@@ -831,6 +896,7 @@ private lemma integral_row_star_mul_apply (M K : ℕ) (m : Matrix (Fin M) (Fin K
       hcont.aestronglyMeasurable).trans (integral_congr_ae (ae_of_all _ fun X ↦ congrArg (star (X r
       i) * ·) (star_star (X r j)))); rw [map_star_row_complexGaussianMatrix] at hev; rw [← hev];
       simpa using integral_mul_conj_properComplexGaussianMeasure (star (m r)) hSigma i j
+
 /-- Entrywise second moment of `Xᴴ * X` under `complexGaussianMatrix M K m Sigma`. -/
 theorem integral_conjTranspose_mul_apply_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K)
     ℂ) {Sigma : Matrix (Fin K) (Fin K) ℂ} (hSigma : Sigma.PosSemidef) (i j : Fin K) : ∫ X : Matrix
@@ -846,6 +912,7 @@ theorem integral_conjTranspose_mul_apply_complexGaussianMatrix (M K : ℕ) (m : 
       [integral_row_star_mul_apply M K m hSigma _ i j, Finset.sum_add_distrib, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Matrix.mul_apply,
       Matrix.conjTranspose_apply]
+
 /-- Second matrix moment of `complexGaussianMatrix M K m Sigma`:
 `∫ X, Xᴴ * X ∂complexGaussianMatrix M K m Sigma = (M : ℂ) • Sigma + mᴴ * m`. -/
 theorem integral_conjTranspose_mul_complexGaussianMatrix (M K : ℕ) (m : Matrix (Fin M) (Fin K) ℂ)
@@ -853,12 +920,14 @@ theorem integral_conjTranspose_mul_complexGaussianMatrix (M K : ℕ) (m : Matrix
     Xᴴ * X ∂complexGaussianMatrix M K m Sigma = (M : ℂ) • Sigma + mᴴ * m := integral_matrix_eq _ ((M
     : ℂ) • Sigma + mᴴ * m) (integrable_conjTranspose_mul_apply M K m Sigma) fun i j ↦ by
       rw [integral_conjTranspose_mul_apply_complexGaussianMatrix M K m hSigma i j]; simp
+
 /-- Centered second matrix moment:
 `∫ X, Xᴴ * X ∂complexGaussianMatrix M K 0 Sigma = (M : ℂ) • Sigma`. -/
 theorem integral_conjTranspose_mul_complexGaussianMatrix_zero (M K : ℕ) {Sigma : Matrix (Fin K) (Fin
     K) ℂ} (hSigma : Sigma.PosSemidef) : ∫ X : Matrix (Fin M) (Fin K) ℂ, Xᴴ * X
     ∂complexGaussianMatrix M K 0 Sigma = (M : ℂ) • Sigma := by
   simpa using integral_conjTranspose_mul_complexGaussianMatrix M K 0 hSigma
+
 /-- Second matrix moment of `stdComplexGaussianMatrix M K`:
 `∫ X, Xᴴ * X ∂stdComplexGaussianMatrix M K = (M : ℂ) • 1`. -/
 @[simp] theorem integral_conjTranspose_mul_stdComplexGaussianMatrix (M K : ℕ) : ∫ X : Matrix (Fin M)

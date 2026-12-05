@@ -174,9 +174,11 @@ variable {m : MonomialOrder σ} {I : Ideal (MvPolynomial σ K)}
 theorem normalForm_eq_iff {q r : MvPolynomial σ K} :
     m.normalForm I q = r ↔ r ∈ restrictSupport K (m.standardMonomials I) ∧ q - r ∈ I :=
   (m.isGroebnerBasis_self I).normalForm_eq_iff (isUnit_self I)
+
 @[simp] theorem normalForm_of_mem_restrictSupport {r : MvPolynomial σ K}
     (hr : r ∈ restrictSupport K (m.standardMonomials I)) : m.normalForm I r = r :=
   (m.isGroebnerBasis_self I).normalForm_of_mem_restrictSupport (isUnit_self I) hr
+
 @[simp] theorem normalForm_eq_zero_iff {q : MvPolynomial σ K} : m.normalForm I q = 0 ↔ q ∈ I :=
   (m.isGroebnerBasis_self I).normalForm_eq_zero_iff (isUnit_self I)
 
@@ -185,8 +187,10 @@ variable (m I)
 @[simp] theorem normalForm_mem_restrictSupport (q : MvPolynomial σ K) :
     m.normalForm I q ∈ restrictSupport K (m.standardMonomials I) :=
   (m.isGroebnerBasis_self I).normalForm_mem_restrictSupport (isUnit_self I) q
+
 @[simp] theorem sub_normalForm_mem (q : MvPolynomial σ K) : q - m.normalForm I q ∈ I :=
   (m.isGroebnerBasis_self I).sub_normalForm_mem (isUnit_self I) q
+
 theorem normalForm_idem (q : MvPolynomial σ K) :
     m.normalForm I (m.normalForm I q) = m.normalForm I q :=
   (m.isGroebnerBasis_self I).normalForm_normalForm (isUnit_self I) q
@@ -317,11 +321,14 @@ theorem natCard_standardMonomials_vanishingIdeal (m : MonomialOrder σ) (Ξ : Fi
 /-- Finite Gröbner escalier `N_≺(I(Ξ))` of `Ξ : Finset (σ → K)` bundled as a `Finset (σ →₀ ℕ)`. -/
 noncomputable def standardMonomialsFinset (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     Finset (σ →₀ ℕ) := (m.finite_standardMonomials_vanishingIdeal Ξ).toFinset
+
 theorem standardMonomialsFinset_def (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     m.standardMonomialsFinset Ξ = (m.finite_standardMonomials_vanishingIdeal Ξ).toFinset := rfl
+
 @[simp, grind =] theorem mem_standardMonomialsFinset {m : MonomialOrder σ} {Ξ : Finset (σ → K)}
     {α : σ →₀ ℕ} : α ∈ m.standardMonomialsFinset Ξ ↔
       α ∈ m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K))) := Set.Finite.mem_toFinset _
+
 @[simp] theorem coe_standardMonomialsFinset (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     (m.standardMonomialsFinset Ξ : Set (σ →₀ ℕ)) =
       m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K))) := Set.Finite.coe_toFinset _
@@ -336,6 +343,7 @@ theorem standardMonomialsFinset_mono {m : MonomialOrder σ} {Ξ' Ξ : Finset (σ
     (h : Ξ' ⊆ Ξ) : m.standardMonomialsFinset Ξ' ⊆ m.standardMonomialsFinset Ξ := by
   rw [← Finset.coe_subset, coe_standardMonomialsFinset, coe_standardMonomialsFinset]
   exact standardMonomials_vanishingIdeal_mono (Finset.coe_subset.2 h)
+
 @[simp] theorem standardMonomialsFinset_empty (m : MonomialOrder σ) :
     m.standardMonomialsFinset (∅ : Finset (σ → K)) = ∅ := by
   rw [← Finset.card_eq_zero, card_standardMonomialsFinset, Finset.card_empty]
@@ -361,8 +369,10 @@ variable {σ : Type*}
 set of exponents outside `N` obtained by adding a unit coordinate `e_i` to an element of `N`. -/
 noncomputable def monomialBorder [Fintype σ] [DecidableEq σ] (N : Finset (σ →₀ ℕ)) :
     Finset (σ →₀ ℕ) := (Finset.univ.biUnion fun i ↦ N.image (· + Finsupp.single i 1)) \ N
+
 theorem monomialBorder_def [Fintype σ] [DecidableEq σ] (N : Finset (σ →₀ ℕ)) :
     monomialBorder N = (Finset.univ.biUnion fun i ↦ N.image (· + Finsupp.single i 1)) \ N := rfl
+
 @[simp, grind =] theorem mem_monomialBorder_iff [Fintype σ] [DecidableEq σ]
     {N : Finset (σ →₀ ℕ)} {β : σ →₀ ℕ} :
     β ∈ monomialBorder N ↔ β ∉ N ∧ ∃ α ∈ N, ∃ i : σ, β = α + Finsupp.single i 1 := by
@@ -370,8 +380,10 @@ theorem monomialBorder_def [Fintype σ] [DecidableEq σ] (N : Finset (σ →₀ 
   refine ⟨fun ⟨⟨i, _, hmem⟩, hnot⟩ ↦ ?_, fun ⟨hnot, α, hα, i, hβ⟩ ↦ ?_⟩
   · obtain ⟨α, hα, rfl⟩ := Finset.mem_image.1 hmem; exact ⟨hnot, α, hα, i, rfl⟩
   · exact ⟨⟨i, Finset.mem_univ i, Finset.mem_image.2 ⟨α, hα, hβ.symm⟩⟩, hnot⟩
+
 @[simp] theorem monomialBorder_empty [Fintype σ] [DecidableEq σ] :
     monomialBorder (∅ : Finset (σ →₀ ℕ)) = ∅ := by ext β; simp
+
 theorem disjoint_monomialBorder [Fintype σ] [DecidableEq σ] (N : Finset (σ →₀ ℕ)) :
     Disjoint (monomialBorder N) N := Finset.sdiff_disjoint
 
@@ -556,17 +568,21 @@ the `K`-submodule of polynomials supported on `m.standardMonomials (vanishingIde
 noncomputable def escalierSubmodule (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     Submodule K (MvPolynomial σ K) :=
   restrictSupport K (m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K))))
+
 theorem escalierSubmodule_def (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     escalierSubmodule m Ξ =
       restrictSupport K (m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K)))) := rfl
+
 @[simp, grind =] theorem mem_escalierSubmodule_iff {m : MonomialOrder σ} {Ξ : Finset (σ → K)}
     {p : MvPolynomial σ K} : p ∈ escalierSubmodule m Ξ ↔
       (p.support : Set (σ →₀ ℕ)) ⊆ m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K))) :=
   Iff.rfl
+
 theorem monomial_mem_escalierSubmodule_iff {m : MonomialOrder σ} {Ξ : Finset (σ → K)}
     {α : σ →₀ ℕ} : monomial α (1 : K) ∈ escalierSubmodule m Ξ ↔
       α ∈ m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K))) := by
   rw [escalierSubmodule_def, monomial_mem_restrictSupport, or_iff_left one_ne_zero]
+
 theorem escalierSubmodule_eq_span_monomial (m : MonomialOrder σ) (Ξ : Finset (σ → K)) :
     escalierSubmodule m Ξ = Submodule.span K ((fun α ↦ monomial α (1 : K)) ''
       m.standardMonomials (vanishingIdeal K (Ξ : Set (σ → K)))) :=
@@ -579,6 +595,7 @@ def IsDegreeReducingSpace (m : MonomialOrder σ) (Ξ : Finset (σ → K))
     (P : Submodule K (MvPolynomial σ K)) : Prop :=
   ∃ h : IsInterpolationSpace Ξ P, ∀ q : MvPolynomial σ K,
     m.toWithBotSyn (m.withBotDegree (h.lagrangeProjector q)) ≤ m.toWithBotSyn (m.withBotDegree q)
+
 theorem isDegreeReducingSpace_def (m : MonomialOrder σ) (Ξ : Finset (σ → K))
     (P : Submodule K (MvPolynomial σ K)) :
     IsDegreeReducingSpace m Ξ P ↔ ∃ h : IsInterpolationSpace Ξ P, ∀ q : MvPolynomial σ K,
@@ -606,11 +623,13 @@ theorem isDegreeReducingSpace_iff_forall_monomial {m : MonomialOrder σ} {Ξ : F
       m.toWithBotSyn (m.withBotDegree (h.lagrangeProjector (monomial α (1 : K)))) ≤
         m.toWithBotSyn (m.withBotDegree (monomial α (1 : K))) :=
   exists_congr fun h ↦ linearMap_withBotDegree_le_iff_forall_monomial m h.lagrangeProjector
+
 @[simp, grind =] theorem isDegreeReducingSpace_empty_iff {m : MonomialOrder σ}
     {P : Submodule K (MvPolynomial σ K)} :
     IsDegreeReducingSpace m (∅ : Finset (σ → K)) P ↔ P = ⊥ := by
   rw [isDegreeReducingSpace_iff, isInterpolationSpace_empty_iff]
   refine ⟨And.left, fun h ↦ ⟨h, fun q p hp _ ↦ ?_⟩⟩; subst h; rw [(Submodule.mem_bot K).1 hp]; simp
+
 theorem isDegreeReducingSpace_empty (m : MonomialOrder σ) :
     IsDegreeReducingSpace m (∅ : Finset (σ → K)) (⊥ : Submodule K (MvPolynomial σ K)) :=
   isDegreeReducingSpace_empty_iff.2 rfl
@@ -619,11 +638,13 @@ namespace IsDegreeReducingSpace
 variable {m : MonomialOrder σ} {Ξ : Finset (σ → K)} {P : Submodule K (MvPolynomial σ K)}
 
 theorem isInterpolationSpace (h : IsDegreeReducingSpace m Ξ P) : IsInterpolationSpace Ξ P := h.1
+
 /-- The Lagrange projector of an `m`-degree-reducing space never increases `m.withBotDegree`. -/
 theorem withBotDegree_lagrangeProjector_le (h : IsDegreeReducingSpace m Ξ P)
     (q : MvPolynomial σ K) :
     m.toWithBotSyn (m.withBotDegree (h.isInterpolationSpace.lagrangeProjector q)) ≤
       m.toWithBotSyn (m.withBotDegree q) := h.2 q
+
 theorem degree_lagrangeProjector_le (h : IsDegreeReducingSpace m Ξ P) (q : MvPolynomial σ K) :
     m.degree (h.isInterpolationSpace.lagrangeProjector q) ≼[m] m.degree q := by
   set r := h.isInterpolationSpace.lagrangeProjector q
@@ -752,12 +773,14 @@ def IsDegreeReducingNewtonBasis (m : MonomialOrder σ) (Ξ : Finset (σ → K))
   IsDegreeReducingSpace m Ξ (Submodule.span K (Set.range q)) ∧
     IsNewtonBasis Ξ (Submodule.span K (Set.range q)) q ξ ∧
     StrictMono (fun i ↦ m.toWithBotSyn (m.withBotDegree (q i)))
+
 theorem isDegreeReducingNewtonBasis_def (m : MonomialOrder σ) (Ξ : Finset (σ → K))
     {ι : Type*} [LinearOrder ι] (q : ι → MvPolynomial σ K) (ξ : ι ≃ Ξ) :
     IsDegreeReducingNewtonBasis m Ξ q ξ ↔
       IsDegreeReducingSpace m Ξ (Submodule.span K (Set.range q)) ∧
         IsNewtonBasis Ξ (Submodule.span K (Set.range q)) q ξ ∧
         StrictMono (fun i ↦ m.toWithBotSyn (m.withBotDegree (q i))) := Iff.rfl
+
 theorem isDegreeReducingNewtonBasis_iff {m : MonomialOrder σ} {Ξ : Finset (σ → K)}
     {ι : Type*} [LinearOrder ι] {q : ι → MvPolynomial σ K} {ξ : ι ≃ Ξ} :
     IsDegreeReducingNewtonBasis m Ξ q ξ ↔
@@ -772,12 +795,16 @@ variable {m : MonomialOrder σ} {Ξ : Finset (σ → K)} {ι : Type*} [LinearOrd
 
 theorem isDegreeReducingSpace (h : IsDegreeReducingNewtonBasis m Ξ q ξ) :
     IsDegreeReducingSpace m Ξ (Submodule.span K (Set.range q)) := h.1
+
 theorem isNewtonBasis (h : IsDegreeReducingNewtonBasis m Ξ q ξ) :
     IsNewtonBasis Ξ (Submodule.span K (Set.range q)) q ξ := h.2.1
+
 theorem strictMono_withBotDegree (h : IsDegreeReducingNewtonBasis m Ξ q ξ) :
     StrictMono (fun i ↦ m.toWithBotSyn (m.withBotDegree (q i))) := h.2.2
+
 theorem ne_zero (h : IsDegreeReducingNewtonBasis m Ξ q ξ) (i : ι) : q i ≠ 0 := fun h0 ↦ by
   have h1 := h.isNewtonBasis.aeval_self i; rw [h0, map_zero] at h1; exact zero_ne_one h1
+
 theorem strictMono_degree (h : IsDegreeReducingNewtonBasis m Ξ q ξ) :
     StrictMono (fun i ↦ m.toSyn (m.degree (q i))) := fun i j hij ↦ by
   have hlt : m.toWithBotSyn (m.withBotDegree (q i)) < m.toWithBotSyn (m.withBotDegree (q j)) :=

@@ -47,12 +47,14 @@ private lemma cube_root_le_mul_of_pow_three {a b c : ℝ} (ha : 0 ≤ a) (hb : 0
   rwa [← Real.rpow_natCast a 3, ← Real.rpow_mul ha, Real.mul_rpow (pow_nonneg hb 3) hc,
     ← Real.rpow_natCast b 3, ← Real.rpow_mul hb,
     show ((3 : ℕ) : ℝ) * ((1 : ℝ) / 3) = 1 by norm_num, Real.rpow_one, Real.rpow_one] at hrt
+
 private lemma cube_root_mul_of_pow_three {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (h : a ^ 3 = b ^ 3 * c) : a = b * c ^ ((1 : ℝ) / 3) := by
   have hrt := congr_arg (fun r : ℝ ↦ r ^ ((1 : ℝ) / 3)) h
   rwa [← Real.rpow_natCast a 3, ← Real.rpow_mul ha, Real.mul_rpow (pow_nonneg hb 3) hc,
     ← Real.rpow_natCast b 3, ← Real.rpow_mul hb,
     show ((3 : ℕ) : ℝ) * ((1 : ℝ) / 3) = 1 by norm_num, Real.rpow_one, Real.rpow_one] at hrt
+
 private lemma rpow_one_third_le_of_le_pow_three {c b : ℝ} (hc : 0 ≤ c) (hb : 0 ≤ b)
     (h : c ≤ b ^ 3) : c ^ ((1 : ℝ) / 3) ≤ b := by
   have hrt := Real.rpow_le_rpow hc h (by positivity : (0 : ℝ) ≤ 1 / 3)
@@ -92,6 +94,7 @@ theorem IsAddCoset.gowersNorm_indicator_rpow {A : Finset G} (hA : A.IsAddCoset) 
   rw [Finset.gowersNorm_indicator_one_rpow_div, hA.cubeCount_eq k, Nat.cast_pow,
     ← Real.rpow_natCast (#A : ℝ) (k + 1), ← Real.rpow_mul (Nat.cast_nonneg _), Nat.cast_add,
     Nat.cast_one, mul_one_div_cancel hk1_ne, Real.rpow_one]
+
 /-- For nonempty $A \subseteq G$, $\|1_A\|_{U^2(G)}^{4/3} = |A| / |G|$ iff $A$ is an additive
 coset. -/
 theorem gowersNorm_two_indicator_rpow_eq_div_card_iff {A : Finset G} (hA : A.Nonempty) :
@@ -129,6 +132,7 @@ theorem isAddCoset_supportFinset_of_isModulatedCosetIndicator {N d : ℕ} [NeZer
   classical
   rw [isModulatedCosetIndicator_def] at hf; obtain ⟨c, hc, ξ, y, H, hfx⟩ := hf
   rw [Finset.isAddCoset_def]; exact ⟨y, H, coe_supportFinset_of_modulatedCoset hc hfx⟩
+
 /-- The Fourier support finset of any nonzero modulated coset indicator is an additive coset. -/
 theorem isAddCoset_supportFinset_prodDFT_of_isModulatedCosetIndicator {N d : ℕ} [NeZero N]
     {f : (Fin d → ZMod N) → ℂ} (hf : IsModulatedCosetIndicator f) :
@@ -137,6 +141,7 @@ theorem isAddCoset_supportFinset_prodDFT_of_isModulatedCosetIndicator {N d : ℕ
   rw [isModulatedCosetIndicator_def] at hf; obtain ⟨c, hc, ξ, y, H, hfx⟩ := hf
   rw [Finset.isAddCoset_def]
   exact ⟨ξ, dotOrtho H, coe_supportFinset_prodDFT_of_modulatedCoset hc hfx⟩
+
 /-- Every nonzero modulated coset indicator attains
 $|\mathrm{supp}(f)| \cdot \|1_{\mathrm{supp}(\widehat{f})}\|_{U^k}^{2^k / (k + 1)} = 1$. -/
 theorem mul_gowersNorm_indicator_prodDFT_rpow_of_isModulatedCosetIndicator {N d : ℕ} [NeZero N]
@@ -149,6 +154,7 @@ theorem mul_gowersNorm_indicator_prodDFT_rpow_of_isModulatedCosetIndicator {N d 
   rw [hS.gowersNorm_indicator_rpow k, Fintype.card_fun, ZMod.card, Fintype.card_fin,
     mul_div_assoc', ← Nat.cast_mul, card_supportFinset_mul_prodDFT_of_isModulatedCosetIndicator hf,
     div_self hN_ne]
+
 /-- Specialization of modulated coset equality to pure coset indicators $\mathbf{1}_{y + H}$. -/
 theorem mul_gowersNorm_indicator_prodDFT_rpow_cosetIndicator {N d : ℕ} [NeZero N]
     (y : Fin d → ZMod N) (H : AddSubgroup (Fin d → ZMod N)) (k : ℕ) :
@@ -160,6 +166,7 @@ theorem mul_gowersNorm_indicator_prodDFT_rpow_cosetIndicator {N d : ℕ} [NeZero
         ((2 : ℝ) ^ k / ((k : ℝ) + 1)) = 1 :=
   mul_gowersNorm_indicator_prodDFT_rpow_of_isModulatedCosetIndicator
     (isModulatedCosetIndicator_cosetIndicator y H) k
+
 /-- Subgroup-annihilator identity $|H| \cdot \|\mathbf{1}_{H^\perp}\|_{U^k}^{2^k / (k + 1)} = 1$. -/
 theorem card_mul_gowersNorm_indicator_dotOrtho_rpow {N d : ℕ} [NeZero N]
     (H : AddSubgroup (Fin d → ZMod N)) (k : ℕ) :
@@ -185,6 +192,7 @@ private lemma prodDFT_indicator_neg_eq {N d : ℕ} [NeZero N] (S : Finset (Fin d
   rw [← hsub]; exact Finset.sum_congr rfl fun m hm ↦ by
     rw [Set.indicator_of_mem (Finset.mem_coe.mpr hm), Pi.one_apply, one_mul,
       neg_dotProduct, neg_neg, dotProduct_comm]
+
 private lemma sum_norm_kernel_pow_four {N d : ℕ} [NeZero N] (S : Finset (Fin d → ZMod N)) :
     (∑ z : Fin d → ZMod N, ‖∑ m ∈ S, ZMod.stdAddChar (dotProduct m z)‖ ^ 4) =
       ((N ^ d : ℕ) : ℝ) * (Finset.addEnergy S S : ℝ) := by
@@ -212,6 +220,7 @@ private lemma sum_norm_kernel_pow_four {N d : ℕ} [NeZero N] (S : Finset (Fin d
   rw [henergy, ← hgn, gowersNorm_two_prodDFT_pow_four h, h_sum_four,
     show ((N ^ d : ℕ) : ℝ) = (N : ℝ) ^ d by push_cast; rfl]
   have hN_ne : (N : ℝ) ≠ 0 := hN_pos.ne'; field_simp [hN_ne]; ring
+
 private lemma card_le_sum_norm_kernel_of_max {N d : ℕ} [NeZero N]
     {f : (Fin d → ZMod N) → ℂ} {x₀ : Fin d → ZMod N} (hx₀ : x₀ ∈ Function.supportFinset f)
     (hmax : ∀ y ∈ Function.supportFinset f, ‖f y‖ ≤ ‖f x₀‖) :
@@ -255,6 +264,7 @@ private lemma card_le_sum_norm_kernel_of_max {N d : ℕ} [NeZero N]
   have hmul := mul_le_mul_of_nonneg_left hbound hNd_pos.le
   rw [← mul_assoc, mul_inv_cancel₀ hNd_pos.ne', one_mul, mul_comm ((N ^ d : ℕ) : ℝ)] at hmul
   exact le_of_mul_le_mul_left hmul (norm_pos_iff.mpr (Function.mem_supportFinset_iff.mp hx₀))
+
 private lemma energy_chain_of_max {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ}
     {x₀ : Fin d → ZMod N} (hx₀ : x₀ ∈ Function.supportFinset f)
     (hmax : ∀ y ∈ Function.supportFinset f, ‖f y‖ ≤ ‖f x₀‖) :
@@ -285,6 +295,7 @@ private lemma energy_chain_of_max {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N)
       fun _ _ _ ↦ by positivity).trans_eq ((Fintype.sum_equiv (Equiv.subLeft x₀) _ _
         fun _ ↦ rfl).trans (sum_norm_kernel_pow_four S))) (pow_nonneg (Nat.cast_nonneg _) 3)
   exact ⟨h1, h2, h3, h4⟩
+
 private lemma eq_of_sum_sq_eq_card_mul_sum_sq {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
     {a : ι → ℝ} (heq : (∑ i ∈ s, a i) ^ 2 = (#s : ℝ) * ∑ i ∈ s, a i ^ 2) :
     ∀ i ∈ s, ∀ j ∈ s, a i = a j := by
@@ -301,6 +312,7 @@ private lemma eq_of_sum_sq_eq_card_mul_sum_sq {ι : Type*} {s : Finset ι} (hs :
   exact fun i hi j hj ↦ mul_left_cancel₀ hcard_ne
     ((sub_eq_zero.mp (sq_eq_zero_iff.mp (hall i hi))).trans
       (sub_eq_zero.mp (sq_eq_zero_iff.mp (hall j hj))).symm)
+
 /-- **Aldahleh–Iosevich–Iosevich–Jaimangal–Mayeli–Pack additive energy uncertainty**:
 $(N^d)^3 \le |\mathrm{supp}(f)|^3 \cdot E(\mathrm{supp}(\widehat{f}))$. -/
 theorem pow_three_le_pow_three_mul_addEnergy {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ}
@@ -317,6 +329,7 @@ theorem pow_three_le_pow_three_mul_addEnergy {N d : ℕ} [NeZero N] {f : (Fin d 
         (Function.supportFinset (prodDFT f)) : ℝ) * ((N ^ d : ℕ) : ℝ) := by
     simpa [pow_succ, mul_assoc, mul_left_comm, mul_comm] using h1.trans (h2.trans (h3.trans h4))
   exact_mod_cast le_of_mul_le_mul_right h3R hNd_pos
+
 /-- **Additive energy uncertainty principle**:
 $N^d \le |\mathrm{supp}(f)| \cdot E(\mathrm{supp}(\widehat{f}))^{1/3}$. -/
 theorem additive_energy_uncertainty {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ}
@@ -326,6 +339,7 @@ theorem additive_energy_uncertainty {N d : ℕ} [NeZero N] {f : (Fin d → ZMod 
         (Function.supportFinset (prodDFT f)) : ℝ) ^ ((1 : ℝ) / 3) :=
   cube_root_le_mul_of_pow_three (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     (by exact_mod_cast pow_three_le_pow_three_mul_addEnergy hf)
+
 private lemma gowersNorm_two_supportFinset_prodDFT_rpow {N d : ℕ} [NeZero N]
     (f : (Fin d → ZMod N) → ℂ) :
     AddCommGroup.gowersNorm 2
@@ -338,6 +352,7 @@ private lemma gowersNorm_two_supportFinset_prodDFT_rpow {N d : ℕ} [NeZero N]
     show (1 : ℝ) / (((2 : ℕ) : ℝ) + 1) = (1 : ℝ) / 3 by norm_num,
     Finset.cubeCount_two_eq_addEnergy, Fintype.card_fun, ZMod.card, Fintype.card_fin] at h
   exact h
+
 /-- **Gowers $U^2$ uncertainty principle**:
 $1 \le |\mathrm{supp}(f)| \cdot \|1_{\mathrm{supp}(\widehat{f})}\|_{U^2}^{4/3}$. -/
 theorem gowers_u2_uncertainty {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) → ℂ} (hf : f ≠ 0) :
@@ -347,6 +362,7 @@ theorem gowers_u2_uncertainty {N d : ℕ} [NeZero N] {f : (Fin d → ZMod N) →
   have hNd_pos : (0 : ℝ) < ((N ^ d : ℕ) : ℝ) := Nat.cast_pos.mpr (pow_pos (NeZero.pos N) d)
   rw [gowersNorm_two_supportFinset_prodDFT_rpow f, mul_div_assoc', one_le_div hNd_pos]
   exact additive_energy_uncertainty hf
+
 /-- Upper bound $\|1_A\|_{U^2}^{4/3} \le |A| / N^d$ for $A \subseteq (\mathbb{Z}/N\mathbb{Z})^d$. -/
 theorem gowersNorm_two_indicator_rpow_le_div_card {N d : ℕ} [NeZero N]
     (A : Finset (Fin d → ZMod N)) :
@@ -355,6 +371,7 @@ theorem gowersNorm_two_indicator_rpow_le_div_card {N d : ℕ} [NeZero N]
   have h := Finset.gowersNorm_indicator_rpow_le_div_card A 2
   simpa [show (2 : ℝ) ^ 2 / ((2 : ℝ) + 1) = (4 : ℝ) / 3 by norm_num,
     Fintype.card_fun, ZMod.card, Fintype.card_fin] using h
+
 /-- For nonempty $A \subseteq (\mathbb{Z}/N\mathbb{Z})^d$, $\|1_A\|_{U^2}^{4/3} = |A| / N^d$
 holds if and only if $A$ is an additive coset. -/
 theorem gowersNorm_two_indicator_rpow_eq_div_card_iff {N d : ℕ} [NeZero N]
@@ -364,6 +381,7 @@ theorem gowersNorm_two_indicator_rpow_eq_div_card_iff {N d : ℕ} [NeZero N]
       (#A : ℝ) / ((N ^ d : ℕ) : ℝ) ↔ A.IsAddCoset := by
   simpa [Fintype.card_fun, ZMod.card, Fintype.card_fin] using
     Finset.gowersNorm_two_indicator_rpow_eq_div_card_iff hA
+
 /-- Strict improvement over Donoho–Stark on non-coset $A$: $\|1_A\|_{U^2}^{4/3} < |A| / N^d$. -/
 theorem gowersNorm_two_indicator_rpow_lt_div_card_of_not_isAddCoset {N d : ℕ} [NeZero N]
     {A : Finset (Fin d → ZMod N)} (hA : A.Nonempty) (hnc : ¬ A.IsAddCoset) :
@@ -371,6 +389,7 @@ theorem gowersNorm_two_indicator_rpow_lt_div_card_of_not_isAddCoset {N d : ℕ} 
         (1 : (Fin d → ZMod N) → ℂ)) ^ ((4 : ℝ) / 3) < (#A : ℝ) / ((N ^ d : ℕ) : ℝ) :=
   lt_of_le_of_ne (gowersNorm_two_indicator_rpow_le_div_card A)
     (mt (gowersNorm_two_indicator_rpow_eq_div_card_iff hA).mp hnc)
+
 /-- Additive energy sandwich between $N^d$, $|\mathrm{supp}(f)|\,E(S)^{1/3}$, and
 $|\mathrm{supp}(f)|\,|S|$ for $S = \mathrm{supp}(\widehat{f})$. -/
 theorem additive_energy_uncertainty_le_donoho_stark {N d : ℕ} [NeZero N]
@@ -385,6 +404,7 @@ theorem additive_energy_uncertainty_le_donoho_stark {N d : ℕ} [NeZero N]
     (rpow_one_third_le_of_le_pow_three (Nat.cast_nonneg _) (Nat.cast_nonneg _)
       (by exact_mod_cast Finset.addEnergy_le_card_pow_three (Function.supportFinset (prodDFT f))))
     (Nat.cast_nonneg _)⟩
+
 /-- Normalized Gowers $U^2$ sandwich
 $1 \le |\mathrm{supp}(f)|\,\|1_{\mathrm{supp}(\widehat{f})}\|_{U^2}^{4/3} \le
 |\mathrm{supp}(f)|\,|\mathrm{supp}(\widehat{f})|/N^d$. -/
@@ -402,6 +422,7 @@ theorem gowers_u2_uncertainty_le_donoho_stark {N d : ℕ} [NeZero N]
     rw [mul_div_assoc]; exact mul_le_mul_of_nonneg_left
       (gowersNorm_two_indicator_rpow_le_div_card (Function.supportFinset (prodDFT f)))
       (Nat.cast_nonneg _)⟩
+
 /-- **Equality rigidity for additive energy uncertainty**:
 $N^d = |\mathrm{supp}(f)| \cdot E(\mathrm{supp}(\widehat{f}))^{1/3}$ iff $f$ is a modulated coset
 indicator. -/
@@ -449,6 +470,7 @@ theorem additive_energy_uncertainty_eq_iff {N d : ℕ} [NeZero N] {f : (Fin d �
     rw [show (2 : ℝ) ^ 2 / (((2 : ℕ) : ℝ) + 1) = (4 : ℝ) / 3 by norm_num,
       gowersNorm_two_supportFinset_prodDFT_rpow f, mul_div_assoc'] at h1
     exact ((div_eq_one_iff_eq hNd_pos.ne').mp h1).symm
+
 /-- **Equality rigidity for Gowers $U^2$ uncertainty**:
 $1 = |\mathrm{supp}(f)| \cdot \|1_{\mathrm{supp}(\widehat{f})}\|_{U^2}^{4/3}$ iff $f$ is a
 modulated coset indicator. -/
@@ -474,6 +496,7 @@ section GowersConjectureDefs
       1 ≤ (#(Function.supportFinset f) : ℝ) * AddCommGroup.gowersNorm k
           ((Function.supportFinset (prodDFT f) : Set (Fin d → ZMod N)).indicator
             (1 : (Fin d → ZMod N) → ℂ)) ^ e
+
 /-- Definitional unfolding of `ZMod.HasGowersUncertaintyExponent`. -/
 lemma hasGowersUncertaintyExponent_def (k : ℕ) (e : ℝ) :
     HasGowersUncertaintyExponent k e ↔
@@ -482,19 +505,24 @@ lemma hasGowersUncertaintyExponent_def (k : ℕ) (e : ℝ) :
           1 ≤ (#(Function.supportFinset f) : ℝ) * AddCommGroup.gowersNorm k
               ((Function.supportFinset (prodDFT f) : Set (Fin d → ZMod N)).indicator
                 (1 : (Fin d → ZMod N) → ℂ)) ^ e := Iff.rfl
+
 /-- Higher-order Gowers $U^k$ uncertainty conjecture at fixed order $k$ ($e_k = 2^k / (k + 1)$). -/
 @[expose] def GowersUncertaintyConjectureAt (k : ℕ) : Prop :=
   HasGowersUncertaintyExponent k ((2 : ℝ) ^ k / ((k : ℝ) + 1))
+
 /-- Definitional unfolding of `ZMod.GowersUncertaintyConjectureAt`. -/
 lemma gowersUncertaintyConjectureAt_def (k : ℕ) :
     GowersUncertaintyConjectureAt k ↔
       HasGowersUncertaintyExponent k ((2 : ℝ) ^ k / ((k : ℝ) + 1)) := Iff.rfl
+
 /-- Global higher-order Gowers $U^k$ uncertainty conjecture across all orders $k \ge 2$. -/
 @[expose] def GowersUncertaintyConjecture : Prop :=
   ∀ ⦃k : ℕ⦄, 2 ≤ k → GowersUncertaintyConjectureAt k
+
 /-- Definitional unfolding of `ZMod.GowersUncertaintyConjecture`. -/
 lemma gowersUncertaintyConjecture_def :
     GowersUncertaintyConjecture ↔ ∀ ⦃k : ℕ⦄, 2 ≤ k → GowersUncertaintyConjectureAt k := Iff.rfl
+
 /-- Quantifying over $N \ge 2, d \ge 1$ in `ZMod.HasGowersUncertaintyExponent` is equivalent to
 quantifying over all $N \ge 1$ (`[NeZero N]`) and $d \ge 0$. -/
 theorem hasGowersUncertaintyExponent_iff_forall_neZero (k : ℕ) (e : ℝ) :
@@ -523,6 +551,7 @@ theorem hasGowersUncertaintyExponent_iff_forall_neZero (k : ℕ) (e : ℝ) :
       ext m; rw [Subsingleton.elim m m₀, Set.indicator_of_mem (Finset.mem_coe.mpr hm₀)]
     rw [hE_univ, Finset.card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin, hNd1,
       Nat.cast_one, one_mul, hind, AddCommGroup.gowersNorm_one_const, Real.one_rpow]
+
 /-- All-$N \ge 1$, all-$d \ge 0$ reformulation of `ZMod.GowersUncertaintyConjectureAt`. -/
 theorem gowersUncertaintyConjectureAt_iff_forall_neZero (k : ℕ) :
     GowersUncertaintyConjectureAt k ↔
@@ -531,15 +560,18 @@ theorem gowersUncertaintyConjectureAt_iff_forall_neZero (k : ℕ) :
             ((Function.supportFinset (prodDFT f) : Set (Fin d → ZMod N)).indicator
               (1 : (Fin d → ZMod N) → ℂ)) ^ ((2 : ℝ) ^ k / ((k : ℝ) + 1)) :=
   hasGowersUncertaintyExponent_iff_forall_neZero k ((2 : ℝ) ^ k / ((k : ℝ) + 1))
+
 /-- The $k = 2$ Gowers uncertainty conjecture holds unconditionally. -/
 theorem gowersUncertaintyConjectureAt_two : GowersUncertaintyConjectureAt 2 := by
   rw [gowersUncertaintyConjectureAt_def, hasGowersUncertaintyExponent_def]
   intro N _ _ d _ f hf
   simpa [show (2 : ℝ) ^ 2 / ((2 : ℝ) + 1) = (4 : ℝ) / 3 by norm_num] using gowers_u2_uncertainty hf
+
 /-- Exponent $e = 0$ is trivially an admissible Gowers $U^k$ uncertainty exponent. -/
 theorem hasGowersUncertaintyExponent_zero (k : ℕ) : HasGowersUncertaintyExponent k 0 := by
   rw [hasGowersUncertaintyExponent_def]; intro N _ _ d _ f hf; rw [Real.rpow_zero, mul_one]
   exact_mod_cast Finset.one_le_card.mpr (Function.supportFinset_nonempty_iff.mpr hf)
+
 /-- Admissibility of Gowers uncertainty exponents is antitone in $e$ for every $k \ge 1$. -/
 theorem HasGowersUncertaintyExponent.anti {k : ℕ} (hk : 1 ≤ k) {e₁ e₂ : ℝ} (hle : e₁ ≤ e₂)
     (he₂ : HasGowersUncertaintyExponent k e₂) : HasGowersUncertaintyExponent k e₁ := by
@@ -562,10 +594,12 @@ theorem HasGowersUncertaintyExponent.anti {k : ℕ} (hk : 1 ≤ k) {e₁ e₂ : 
       fun x ↦ by
         change ‖(S : Set (Fin d → ZMod N)).indicator (1 : (Fin d → ZMod N) → ℂ) x‖ ≤ 1
         rw [Set.indicator_apply]; split_ifs <;> norm_num) hle) (Nat.cast_nonneg _))
+
 /-- Every $e \le 0$ is an admissible Gowers $U^k$ uncertainty exponent for $k \ge 1$. -/
 theorem hasGowersUncertaintyExponent_of_nonpos {k : ℕ} (hk : 1 ≤ k) {e : ℝ} (he : e ≤ 0) :
     HasGowersUncertaintyExponent k e :=
   (hasGowersUncertaintyExponent_zero k).anti hk he
+
 /-- **Coset upper bound on admissible exponents**: admissibility at $k \ge 1$ forces
 $e \le 2^k / (k + 1)$. -/
 theorem le_two_pow_div_succ_of_hasGowersUncertaintyExponent {k : ℕ} (hk : 1 ≤ k) {e : ℝ}
@@ -648,6 +682,7 @@ theorem one_le_mul_gowersNorm_indicator_rpow_iff_cubeCount {N d : ℕ} [NeZero N
       (by positivity : (0 : ℝ) ≤ 1 / ((k : ℝ) + 1))
     rwa [← Real.rpow_natCast a (k + 1), ← Real.rpow_mul (by positivity : 0 ≤ a),
       Nat.cast_add, Nat.cast_one, mul_one_div_cancel hk1_ne, Real.rpow_one] at hrt
+
 /-- Combinatorial cube-count reformulation of `ZMod.GowersUncertaintyConjectureAt k`. -/
 theorem gowersUncertaintyConjectureAt_iff_cubeCount (k : ℕ) :
     GowersUncertaintyConjectureAt k ↔
@@ -658,16 +693,19 @@ theorem gowersUncertaintyConjectureAt_iff_cubeCount (k : ℕ) :
   rw [gowersUncertaintyConjectureAt_def, hasGowersUncertaintyExponent_def]
   exact forall₅_congr fun N _ _ d _ ↦
     forall₂_congr fun f hf ↦ one_le_mul_gowersNorm_indicator_rpow_iff_cubeCount hf k
+
 /-- Minimum Fourier support weight $m(S)$: smallest $|\mathrm{supp}(g)|$ among nonzero $g$ with
 $\mathrm{supp}(\widehat{g}) \subseteq S$, returning $0$ for $S = \emptyset$. -/
 @[expose]
 noncomputable def minFourierWeight {N d : ℕ} [NeZero N] (S : Finset (Fin d → ZMod N)) : ℕ :=
   sInf {n : ℕ | ∃ g : (Fin d → ZMod N) → ℂ,
     g ≠ 0 ∧ Function.supportFinset (prodDFT g) ⊆ S ∧ #(Function.supportFinset g) = n}
+
 /-- Definitional unfolding of `ZMod.minFourierWeight`. -/
 lemma minFourierWeight_def {N d : ℕ} [NeZero N] (S : Finset (Fin d → ZMod N)) :
     minFourierWeight S = sInf {n : ℕ | ∃ g : (Fin d → ZMod N) → ℂ,
       g ≠ 0 ∧ Function.supportFinset (prodDFT g) ⊆ S ∧ #(Function.supportFinset g) = n} := rfl
+
 /-- The empty frequency subset has `minFourierWeight` equal to $0$. -/
 @[simp, grind =] theorem minFourierWeight_empty {N d : ℕ} [NeZero N] :
     minFourierWeight (∅ : Finset (Fin d → ZMod N)) = 0 := by
@@ -678,6 +716,7 @@ lemma minFourierWeight_def {N d : ℕ} [NeZero N] (S : Finset (Fin d → ZMod N)
       prodDFT_eq_zero_iff, Set.mem_empty_iff_false, iff_false, not_exists, not_and]
     exact fun g hg hg0 _ ↦ hg hg0
   rw [minFourierWeight_def, hempty, Nat.sInf_empty]
+
 private lemma prodDFT_stdAddChar_dotProduct {N d : ℕ} [NeZero N] (ξ₀ m : Fin d → ZMod N) :
     prodDFT (fun x : Fin d → ZMod N ↦ (ZMod.stdAddChar (dotProduct ξ₀ x) : ℂ)) m =
       (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) * if m = ξ₀ then ((N ^ d : ℕ) : ℂ) else 0 := by
@@ -687,6 +726,7 @@ private lemma prodDFT_stdAddChar_dotProduct {N d : ℕ} [NeZero N] (ξ₀ m : Fi
       ∑ x : Fin d → ZMod N, ZMod.stdAddChar (dotProduct (ξ₀ - m) x) :=
     Finset.sum_congr rfl fun x _ ↦ by rw [← AddChar.map_add_eq_mul, sub_dotProduct, sub_eq_add_neg]
   simp_rw [hsum, sum_stdAddChar_dotProduct, sub_eq_zero, eq_comm, Nat.cast_pow]
+
 /-- Every nonempty $S \subseteq (\mathbb{Z}/N\mathbb{Z})^d$ admits a minimizer $g \ne 0$ with
 $\mathrm{supp}(\widehat{g}) \subseteq S$ and $|\mathrm{supp}(g)| = m(S)$. -/
 theorem exists_eq_minFourierWeight {N d : ℕ} [NeZero N] {S : Finset (Fin d → ZMod N)}
@@ -704,22 +744,26 @@ theorem exists_eq_minFourierWeight {N d : ℕ} [NeZero N] {S : Finset (Fin d →
   exact Nat.sInf_mem (s := {n : ℕ | ∃ g : (Fin d → ZMod N) → ℂ,
     g ≠ 0 ∧ Function.supportFinset (prodDFT g) ⊆ S ∧ #(Function.supportFinset g) = n})
     ⟨#(Function.supportFinset g), g, hg, hsupp, rfl⟩
+
 /-- Positivity of minimum Fourier support weight: $1 \le m(S)$ for nonempty $S$. -/
 theorem one_le_minFourierWeight {N d : ℕ} [NeZero N] {S : Finset (Fin d → ZMod N)}
     (hS : S.Nonempty) : 1 ≤ minFourierWeight S := by
   obtain ⟨g, hg, _, hcard⟩ := exists_eq_minFourierWeight hS
   rw [← hcard]; exact Finset.one_le_card.mpr (Function.supportFinset_nonempty_iff.mpr hg)
+
 /-- Minimum Fourier support weight is at least $1$ if and only if $S$ is nonempty. -/
 @[simp, grind =] theorem one_le_minFourierWeight_iff {N d : ℕ} [NeZero N]
     {S : Finset (Fin d → ZMod N)} : 1 ≤ minFourierWeight S ↔ S.Nonempty :=
   ⟨fun h ↦ by
     by_contra hempty; rw [Finset.not_nonempty_iff_eq_empty.mp hempty, minFourierWeight_empty] at h
     omega, one_le_minFourierWeight⟩
+
 /-- Minimum Fourier support weight vanishes if and only if $S$ is empty. -/
 @[simp, grind =] theorem minFourierWeight_eq_zero_iff {N d : ℕ} [NeZero N]
     {S : Finset (Fin d → ZMod N)} : minFourierWeight S = 0 ↔ S = ∅ := by
   rw [← not_iff_not, ← ne_eq, ← ne_eq, ← Nat.one_le_iff_ne_zero, one_le_minFourierWeight_iff,
     Finset.nonempty_iff_ne_empty]
+
 /-- Minimality property $m(S) \le |\mathrm{supp}(g)|$ for any nonzero competitor $g$ with
 $\mathrm{supp}(\widehat{g}) \subseteq S$. -/
 theorem minFourierWeight_le_card_supportFinset {N d : ℕ} [NeZero N]
@@ -727,22 +771,26 @@ theorem minFourierWeight_le_card_supportFinset {N d : ℕ} [NeZero N]
     (hsub : Function.supportFinset (prodDFT g) ⊆ S) :
     minFourierWeight S ≤ #(Function.supportFinset g) :=
   Nat.sInf_le ⟨g, hg, hsub, rfl⟩
+
 /-- Antitonicity: $S_1 \subseteq S_2 \implies m(S_2) \le m(S_1)$ for nonempty $S_1$. -/
 theorem minFourierWeight_anti {N d : ℕ} [NeZero N] {S₁ S₂ : Finset (Fin d → ZMod N)}
     (hS₁ : S₁.Nonempty) (hsub : S₁ ⊆ S₂) : minFourierWeight S₂ ≤ minFourierWeight S₁ := by
   obtain ⟨g, hg, hsupp, hcard⟩ := exists_eq_minFourierWeight hS₁
   exact hcard ▸ minFourierWeight_le_card_supportFinset hg (hsupp.trans hsub)
+
 /-- Donoho–Stark lower bound $N^d \le m(S) \cdot |S|$ for nonempty $S$. -/
 theorem card_le_minFourierWeight_mul_card {N d : ℕ} [NeZero N] {S : Finset (Fin d → ZMod N)}
     (hS : S.Nonempty) : N ^ d ≤ minFourierWeight S * #S := by
   obtain ⟨g, hg, hsub, hcard⟩ := exists_eq_minFourierWeight hS
   have hds := donoho_stark_uncertainty hg; rw [hcard] at hds
   exact hds.trans (Nat.mul_le_mul_left _ (Finset.card_le_card hsub))
+
 /-- Real division bound $N^d / m(S) \le |S|$ for nonempty $S$. -/
 theorem div_minFourierWeight_le_card {N d : ℕ} [NeZero N] {S : Finset (Fin d → ZMod N)}
     (hS : S.Nonempty) : ((N ^ d : ℕ) : ℝ) / (minFourierWeight S : ℝ) ≤ (#S : ℝ) := by
   have hm_pos : (0 : ℝ) < (minFourierWeight S : ℝ) := Nat.cast_pos.mpr (one_le_minFourierWeight hS)
   rw [div_le_iff₀ hm_pos, mul_comm]; exact_mod_cast card_le_minFourierWeight_mul_card hS
+
 /-- Exact product formula $m(S) \cdot |S| = N^d$ for every additive coset finset $S$. -/
 theorem minFourierWeight_mul_card_of_isAddCoset {N d : ℕ} [NeZero N]
     {S : Finset (Fin d → ZMod N)} (hS : S.IsAddCoset) : minFourierWeight S * #S = N ^ d := by
@@ -766,6 +814,7 @@ theorem minFourierWeight_mul_card_of_isAddCoset {N d : ℕ} [NeZero N]
     (minFourierWeight_le_card_supportFinset hg (by rw [hg_supp_dft]))).trans_eq (by
       rw [← hg_supp_dft]; exact card_supportFinset_mul_prodDFT_of_isModulatedCosetIndicator hg_mod))
     hlower
+
 /-- Exact real division formula $N^d / m(S) = |S|$ for every additive coset finset $S$. -/
 theorem div_minFourierWeight_eq_card_of_isAddCoset {N d : ℕ} [NeZero N]
     {S : Finset (Fin d → ZMod N)} (hS : S.IsAddCoset) :
@@ -774,6 +823,7 @@ theorem div_minFourierWeight_eq_card_of_isAddCoset {N d : ℕ} [NeZero N]
     Nat.cast_pos.mpr (one_le_minFourierWeight hS.nonempty)
   rw [div_eq_iff hm_pos.ne', mul_comm]
   exact_mod_cast (minFourierWeight_mul_card_of_isAddCoset hS).symm
+
 /-- Signal-free minimum Fourier weight reformulation of `ZMod.GowersUncertaintyConjectureAt k`. -/
 theorem gowersUncertaintyConjectureAt_iff_minFourierWeight (k : ℕ) :
     GowersUncertaintyConjectureAt k ↔
@@ -792,6 +842,7 @@ theorem gowersUncertaintyConjectureAt_iff_minFourierWeight (k : ℕ) :
       exact_mod_cast minFourierWeight_le_card_supportFinset hf Finset.Subset.rfl
     exact (pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_left
       (Nat.cast_nonneg ((N ^ d : ℕ))) hm_pos hm_le) (k + 1)).trans (h hN hd S hS)
+
 /-- Coset-size sufficiency: $N^d / m(S) \le c(S)$ implies $(N^d / m(S))^{k+1} \le T_k(S)$. -/
 theorem minFourierWeight_pow_le_cubeCount_of_le_maxCosetCard {N d k : ℕ} [NeZero N]
     {S : Finset (Fin d → ZMod N)} (hS : S.Nonempty)
@@ -800,6 +851,7 @@ theorem minFourierWeight_pow_le_cubeCount_of_le_maxCosetCard {N d k : ℕ} [NeZe
   have hm_pos : (0 : ℝ) < (minFourierWeight S : ℝ) := Nat.cast_pos.mpr (one_le_minFourierWeight hS)
   exact (pow_le_pow_left₀ (div_nonneg (Nat.cast_nonneg _) hm_pos.le) hle (k + 1)).trans
     (by exact_mod_cast Finset.maxCosetCard_pow_le_cubeCount S k)
+
 /-- Set-level $k = 2$ equality characterization: for nonempty $S$,
 $(N^d / m(S))^3 = T_2(S) \iff S$ is an additive coset. -/
 theorem div_minFourierWeight_pow_three_eq_cubeCount_two_iff {N d : ℕ} [NeZero N]
@@ -828,6 +880,7 @@ theorem div_minFourierWeight_pow_three_eq_cubeCount_two_iff {N d : ℕ} [NeZero 
         ((additive_energy_uncertainty_eq_iff hg).mp (cube_root_mul_of_pow_three
           (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) hprod_eq))
   · rw [div_minFourierWeight_eq_card_of_isAddCoset hcos, ← Nat.cast_pow, ← hcos.cubeCount_eq 2]
+
 private lemma gowersNorm_indicator_supportFinset_comp_neg {N d : ℕ} [NeZero N] (k : ℕ)
     (h : (Fin d → ZMod N) → ℂ) :
     AddCommGroup.gowersNorm k
@@ -841,6 +894,7 @@ private lemma gowersNorm_indicator_supportFinset_comp_neg {N d : ℕ} [NeZero N]
     ext x; simp only [Set.indicator_apply, Finset.mem_coe, Function.mem_supportFinset_iff,
       Function.comp_apply, Pi.one_apply]; rfl
   rw [hind]; exact AddCommGroup.gowersNorm_comp_addEquiv k _ (AddEquiv.neg (Fin d → ZMod N))
+
 /-- Fourier-bijection symmetry of admissible Gowers exponents under $f \mapsto \widehat{f}$. -/
 theorem hasGowersUncertaintyExponent_iff_prodDFT (k : ℕ) (e : ℝ) :
     HasGowersUncertaintyExponent k e ↔
@@ -862,6 +916,7 @@ theorem hasGowersUncertaintyExponent_iff_prodDFT (k : ℕ) (e : ℝ) :
       ext ξ; simp only [g]; rw [prodDFT_comp_neg, prodDFT_prodDFT, neg_neg]
     have h2 := hdual hN hd g hg
     rwa [hdft_g, gowersNorm_indicator_supportFinset_comp_neg k (prodDFT f)] at h2
+
 /-- Fourier-bijection reformulation of `ZMod.GowersUncertaintyConjectureAt k`. -/
 theorem gowersUncertaintyConjectureAt_iff_prodDFT (k : ℕ) :
     GowersUncertaintyConjectureAt k ↔
@@ -871,6 +926,7 @@ theorem gowersUncertaintyConjectureAt_iff_prodDFT (k : ℕ) :
               ((Function.supportFinset f : Set (Fin d → ZMod N)).indicator
                 (1 : (Fin d → ZMod N) → ℂ)) ^ ((2 : ℝ) ^ k / ((k : ℝ) + 1)) :=
   hasGowersUncertaintyExponent_iff_prodDFT k ((2 : ℝ) ^ k / ((k : ℝ) + 1))
+
 /-- At order $k = 3$, the uncertainty product is invariant under replacing
 $1_{\mathrm{supp}(\widehat{f})}$ by $\widehat{1_{\mathrm{supp}(\widehat{f})}}$. -/
 theorem mul_gowersNorm_three_indicator_prodDFT_sq {N d : ℕ} [NeZero N]

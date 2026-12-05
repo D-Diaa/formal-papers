@@ -211,13 +211,16 @@ theorem last_ne_zero_of_monic_recurrence (S : ℤ → K) (m₀ : ℕ) (n₀ : �
 
 private def blockSwap (a b : ℕ) : Equiv.Perm (Fin (a + b)) :=
   finAddFlip.trans (finCongr (Nat.add_comm b a))
+
 private theorem sign_blockSwap (a b : ℕ) :
     Equiv.Perm.sign (blockSwap a b) = (-1 : ℤˣ) ^ (a * b) := by
   simpa [blockSwap] using TauCeti.sign_finAddFlip_trans_finCongr a b
+
 private theorem blockSwap_val_lt {a b : ℕ} {i : Fin (a + b)} (h : (i : ℕ) < a) :
     (blockSwap a b i : ℕ) = b + (i : ℕ) := by
   rw [show i = Fin.castAdd b ⟨i, h⟩ from Fin.ext rfl, blockSwap, Equiv.trans_apply,
     finAddFlip_apply_castAdd]; simp
+
 private theorem blockSwap_val_ge {a b : ℕ} {i : Fin (a + b)} (h : a ≤ (i : ℕ)) :
     (blockSwap a b i : ℕ) = (i : ℕ) - a := by
   rw [show i = Fin.natAdd a ⟨(i : ℕ) - a, by have := i.isLt; omega⟩ from Fin.ext (by simp; omega),
@@ -290,6 +293,7 @@ private theorem det_blockSwap_cols {R : Type*} [CommRing R] {a b : ℕ}
   rw [Matrix.det_permute', sign_blockSwap]; simp only [Units.val_pow_eq_pow_val, Units.val_neg,
     Units.val_one, Int.cast_pow, Int.cast_neg, Int.cast_one]
   rw [← mul_assoc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul]
+
 private theorem det_blockSwap_rows {R : Type*} [CommRing R] {a b : ℕ}
     (M : Matrix (Fin (a + b)) (Fin (a + b)) R) :
     M.det = (-1 : R) ^ (a * b) * (M.submatrix (blockSwap a b) id).det := by
@@ -959,6 +963,7 @@ private def auxMat (S : ℤ → K) {m₀ : ℕ} (c : Fin (m₀ + 1) → K)
     (n₀ : ℤ) (l r : ℕ) (n : ℤ) : Matrix (Fin ((r + 1) + m₀)) (Fin ((r + 1) + m₀)) K :=
   Matrix.of fun i j ↦ if (i : ℕ) < r + 1 then discrepancy S c (n₀ + l + 1 + (j : ℤ) - (i : ℤ))
     else S (n + (j : ℤ) - (((i : ℕ) - (r + 1) : ℕ) : ℤ))
+
 private theorem auxMat_bot (S : ℤ → K) {m₀ : ℕ} (c : Fin (m₀ + 1) → K)
     (n₀ : ℤ) (l r : ℕ) (n : ℤ) (u : Fin m₀) (j : Fin ((r + 1) + m₀)) :
     auxMat S c n₀ l r n (Fin.natAdd (r + 1) u) j = S (n + (j : ℤ) - (u : ℤ)) := by

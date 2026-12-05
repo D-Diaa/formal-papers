@@ -135,13 +135,16 @@ theorem IsLegendrianMap.ξ_mem_orthogonal_range_mfderiv {S : AlmostContactMetric
 /-- Every Legendrian immersion is a `C^r` immersion. -/
 theorem IsLegendrianImmersion.isImmersion {S : AlmostContactMetricStructure J N} {r : ℕ∞ω}
     {φ : M → N} (hφ : IsLegendrianImmersion I J S r φ) : IsImmersion I J r φ := hφ.1
+
 /-- Every Legendrian immersion is a Legendrian map. -/
 theorem IsLegendrianImmersion.isLegendrianMap {S : AlmostContactMetricStructure J N} {r : ℕ∞ω}
     {φ : M → N} (hφ : IsLegendrianImmersion I J S r φ) : IsLegendrianMap I J S φ := hφ.2.1
+
 /-- Dimension relation `dim N = 2 * dim M + 1` of a Legendrian immersion. -/
 theorem IsLegendrianImmersion.finrank_eq {S : AlmostContactMetricStructure J N} {r : ℕ∞ω}
     {φ : M → N} (hφ : IsLegendrianImmersion I J S r φ) :
     Module.finrank ℝ F = 2 * Module.finrank ℝ E + 1 := hφ.2.2
+
 /-- Monotonicity of `IsLegendrianImmersion` under lowering regularity `r' ≤ r`. -/
 theorem IsLegendrianImmersion.of_le {S : AlmostContactMetricStructure J N} {r r' : ℕ∞ω}
     {φ : M → N} (hφ : IsLegendrianImmersion I J S r φ) (h : r' ≤ r) :
@@ -578,6 +581,7 @@ theorem η_mapSecondFundamentalForm_eq_zero [J.Boundaryless] {S : AlmostContactM
     S.η (φ x) (mapSecondFundamentalForm I J φ x u v) = 0 := by
   rw [mapSecondFundamentalForm_eq_manifoldSecondFundamentalForm hφ x u v]
   exact η_manifoldSecondFundamentalForm_eq_zero hS hφ hLeg x u v
+
 /-- Metric-pairing form: `⟪mapSecondFundamentalForm I J φ x u v, S.ξ (φ x)⟫ = 0`. -/
 theorem inner_mapSecondFundamentalForm_ξ_eq_zero [J.Boundaryless]
     {S : AlmostContactMetricStructure J N} (hS : S.IsSasakian) {φ : M → N}
@@ -585,6 +589,7 @@ theorem inner_mapSecondFundamentalForm_ξ_eq_zero [J.Boundaryless]
     (x : M) (u v : TangentSpace I x) :
     inner ℝ (mapSecondFundamentalForm I J φ x u v) (S.ξ (φ x)) = 0 := by
   rw [S.inner_ξ_right]; exact η_mapSecondFundamentalForm_eq_zero hS hφ hLeg x u v
+
 /-- **Tension field takes values in `ker η`**: `S.η (φ x) (tensionField I J φ x) = 0`. -/
 theorem η_tensionField_eq_zero [J.Boundaryless] {S : AlmostContactMetricStructure J N}
     (hS : S.IsSasakian) {φ : M → N} (hφ : IsIsometricImmersion I J 2 φ)
@@ -593,6 +598,7 @@ theorem η_tensionField_eq_zero [J.Boundaryless] {S : AlmostContactMetricStructu
   rw [tensionField_eq_sum_secondFundamentalForm hφ x
     (stdOrthonormalBasis ℝ (TangentSpace I x)), map_sum]
   exact Finset.sum_eq_zero fun i _ ↦ η_manifoldSecondFundamentalForm_eq_zero hS hφ hLeg x _ _
+
 /-- For a Legendrian isometric immersion `φ : M^m → N^{2m+1}` into a Sasakian manifold `(N, S)`,
 `S.φ (φ x) (tensionField I J φ x)` belongs to `range dφ_x`. -/
 theorem φ_tensionField_mem_range_mfderiv [J.Boundaryless] {S : AlmostContactMetricStructure J N}

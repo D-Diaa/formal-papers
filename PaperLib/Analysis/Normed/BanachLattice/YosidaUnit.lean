@@ -286,16 +286,23 @@ instance instFunLike : FunLike (UnitRieszSpectrum E e) E ℝ where
   DFunLike.ext φ ψ h
 
 @[simp] lemma coe_toLinearMap (φ : UnitRieszSpectrum E e) : (φ.toLinearMap : E → ℝ) = φ := rfl
+
 @[simp] lemma map_add (φ : UnitRieszSpectrum E e) (x y : E) : φ (x + y) = φ x + φ y :=
   φ.toLinearMap.map_add x y
+
 @[simp] lemma map_smul (φ : UnitRieszSpectrum E e) (c : ℝ) (x : E) : φ (c • x) = c * φ x :=
   φ.toLinearMap.map_smul c x
+
 @[simp] lemma map_sup (φ : UnitRieszSpectrum E e) (x y : E) : φ (x ⊔ y) = max (φ x) (φ y) :=
   φ.map_sup' x y
+
 @[simp] lemma map_unit (φ : UnitRieszSpectrum E e) : φ e = 1 := φ.map_unit'
+
 @[simp] lemma map_zero (φ : UnitRieszSpectrum E e) : φ 0 = 0 := φ.toLinearMap.map_zero
+
 @[simp] lemma map_neg (φ : UnitRieszSpectrum E e) (x : E) : φ (-x) = -φ x :=
   φ.toLinearMap.map_neg x
+
 @[simp] lemma map_sub (φ : UnitRieszSpectrum E e) (x y : E) : φ (x - y) = φ x - φ y :=
   φ.toLinearMap.map_sub x y
 

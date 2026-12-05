@@ -202,34 +202,46 @@ theorem SAdelicSchwartz.ext_apply {f g : SAdelicSchwartz F S} (h : ∀ x, f x = 
 
 /-- Zero function in `SAdelicSchwartz F S`. -/
 instance : Zero (SAdelicSchwartz F S) := ⟨⟨0, Submodule.zero_mem _⟩⟩
+
 /-- Pointwise addition on `SAdelicSchwartz F S`. -/
 instance : Add (SAdelicSchwartz F S) := ⟨fun f g ↦ ⟨f.1 + g.1, Submodule.add_mem _ f.2 g.2⟩⟩
+
 /-- Pointwise negation on `SAdelicSchwartz F S`. -/
 instance : Neg (SAdelicSchwartz F S) := ⟨fun f ↦ ⟨-f.1, Submodule.neg_mem _ f.2⟩⟩
+
 /-- Pointwise subtraction on `SAdelicSchwartz F S`. -/
 instance : Sub (SAdelicSchwartz F S) := ⟨fun f g ↦ ⟨f.1 - g.1, Submodule.sub_mem _ f.2 g.2⟩⟩
+
 /-- Natural-number scalar multiplication on `SAdelicSchwartz F S`. -/
 instance : SMul ℕ (SAdelicSchwartz F S) :=
   ⟨fun n f ↦ ⟨n • f.1, Submodule.smul_of_tower_mem _ n f.2⟩⟩
+
 /-- Integer scalar multiplication on `SAdelicSchwartz F S`. -/
 instance : SMul ℤ (SAdelicSchwartz F S) :=
   ⟨fun n f ↦ ⟨n • f.1, Submodule.smul_of_tower_mem _ n f.2⟩⟩
+
 /-- Complex scalar multiplication on `SAdelicSchwartz F S`. -/
 instance : SMul ℂ (SAdelicSchwartz F S) := ⟨fun c f ↦ ⟨c • f.1, Submodule.smul_mem _ c f.2⟩⟩
+
 /-- Real scalar multiplication on `SAdelicSchwartz F S`. -/
 instance : SMul ℝ (SAdelicSchwartz F S) :=
   ⟨fun r f ↦ ⟨(r : ℂ) • f.1, Submodule.smul_mem _ (r : ℂ) f.2⟩⟩
 
 @[simp] theorem SAdelicSchwartz.zero_apply (x : SAdele F S) :
     (0 : SAdelicSchwartz F S) x = 0 := rfl
+
 @[simp] theorem SAdelicSchwartz.add_apply (f g : SAdelicSchwartz F S) (x : SAdele F S) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem SAdelicSchwartz.neg_apply (f : SAdelicSchwartz F S) (x : SAdele F S) :
     (-f) x = -f x := rfl
+
 @[simp] theorem SAdelicSchwartz.sub_apply (f g : SAdelicSchwartz F S) (x : SAdele F S) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem SAdelicSchwartz.smul_apply (c : ℂ) (f : SAdelicSchwartz F S) (x : SAdele F S) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem SAdelicSchwartz.real_smul_apply (r : ℝ) (f : SAdelicSchwartz F S)
     (x : SAdele F S) : (r • f) x = (r : ℂ) * f x := rfl
 
@@ -462,34 +474,46 @@ theorem GlobalAdelicSchwartz.ext_apply {f g : GlobalAdelicSchwartz F} (h : ∀ x
 
 /-- Zero function in `GlobalAdelicSchwartz F`. -/
 instance : Zero (GlobalAdelicSchwartz F) := ⟨⟨0, Submodule.zero_mem _⟩⟩
+
 /-- Pointwise addition on `GlobalAdelicSchwartz F`. -/
 instance : Add (GlobalAdelicSchwartz F) := ⟨fun f g ↦ ⟨f.1 + g.1, Submodule.add_mem _ f.2 g.2⟩⟩
+
 /-- Pointwise negation on `GlobalAdelicSchwartz F`. -/
 instance : Neg (GlobalAdelicSchwartz F) := ⟨fun f ↦ ⟨-f.1, Submodule.neg_mem _ f.2⟩⟩
+
 /-- Pointwise subtraction on `GlobalAdelicSchwartz F`. -/
 instance : Sub (GlobalAdelicSchwartz F) := ⟨fun f g ↦ ⟨f.1 - g.1, Submodule.sub_mem _ f.2 g.2⟩⟩
+
 /-- Natural-number scalar multiplication on `GlobalAdelicSchwartz F`. -/
 instance : SMul ℕ (GlobalAdelicSchwartz F) :=
   ⟨fun n f ↦ ⟨n • f.1, Submodule.smul_of_tower_mem _ n f.2⟩⟩
+
 /-- Integer scalar multiplication on `GlobalAdelicSchwartz F`. -/
 instance : SMul ℤ (GlobalAdelicSchwartz F) :=
   ⟨fun n f ↦ ⟨n • f.1, Submodule.smul_of_tower_mem _ n f.2⟩⟩
+
 /-- Complex scalar multiplication on `GlobalAdelicSchwartz F`. -/
 instance : SMul ℂ (GlobalAdelicSchwartz F) := ⟨fun c f ↦ ⟨c • f.1, Submodule.smul_mem _ c f.2⟩⟩
+
 /-- Real scalar multiplication on `GlobalAdelicSchwartz F`. -/
 instance : SMul ℝ (GlobalAdelicSchwartz F) :=
   ⟨fun r f ↦ ⟨(r : ℂ) • f.1, Submodule.smul_mem _ (r : ℂ) f.2⟩⟩
 
 @[simp] theorem GlobalAdelicSchwartz.zero_apply (x : 𝔸[F]) :
     (0 : GlobalAdelicSchwartz F) x = 0 := rfl
+
 @[simp] theorem GlobalAdelicSchwartz.add_apply (f g : GlobalAdelicSchwartz F) (x : 𝔸[F]) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem GlobalAdelicSchwartz.neg_apply (f : GlobalAdelicSchwartz F) (x : 𝔸[F]) :
     (-f) x = -f x := rfl
+
 @[simp] theorem GlobalAdelicSchwartz.sub_apply (f g : GlobalAdelicSchwartz F) (x : 𝔸[F]) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem GlobalAdelicSchwartz.smul_apply (c : ℂ) (f : GlobalAdelicSchwartz F)
     (x : 𝔸[F]) : (c • f) x = c * f x := rfl
+
 @[simp] theorem GlobalAdelicSchwartz.real_smul_apply (r : ℝ) (f : GlobalAdelicSchwartz F)
     (x : 𝔸[F]) : (r • f) x = (r : ℂ) * f x := rfl
 

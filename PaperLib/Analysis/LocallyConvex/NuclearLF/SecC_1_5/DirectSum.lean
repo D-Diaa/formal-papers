@@ -159,8 +159,10 @@ instance instAddCommMonoid : AddCommMonoid (LocallyConvexDirectSum 𝕜 E) where
   add_comm x y := toDirectSum_injective (add_comm x.toDirectSum y.toDirectSum)
 
 @[simp] theorem toDirectSum_zero : (0 : LocallyConvexDirectSum 𝕜 E).toDirectSum = 0 := rfl
+
 @[simp] theorem toDirectSum_add (x y : LocallyConvexDirectSum 𝕜 E) :
     (x + y).toDirectSum = x.toDirectSum + y.toDirectSum := rfl
+
 private def toDirectSumAddMonoidHom : LocallyConvexDirectSum 𝕜 E →+ DirectSum ι E where
   toFun := toDirectSum; map_zero' := rfl; map_add' _ _ := rfl
 
@@ -183,6 +185,7 @@ instance instIsScalarTower {R S : Type*} [Semiring R] [Semiring S] [SMul R S]
 
 @[simp] theorem toDirectSum_smul {R : Type*} [Semiring R] [∀ i, Module R (E i)]
     (r : R) (x : LocallyConvexDirectSum 𝕜 E) : (r • x).toDirectSum = r • x.toDirectSum := rfl
+
 @[simp] theorem toDirectSum_sum {α : Type*} (s : Finset α) (f : α → LocallyConvexDirectSum 𝕜 E) :
     (∑ a ∈ s, f a).toDirectSum = ∑ a ∈ s, (f a).toDirectSum :=
   map_sum toDirectSumAddMonoidHom f s
@@ -192,26 +195,36 @@ variable (𝕜 E)
 def toDirectSumEquiv : LocallyConvexDirectSum 𝕜 E ≃ₗ[𝕜] DirectSum ι E where
   toFun := toDirectSum; invFun := mk; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- The inverse `𝕜`-linear equivalence `DirectSum ι E ≃ₗ[𝕜] LocallyConvexDirectSum 𝕜 E`. -/
 def ofDirectSum : DirectSum ι E ≃ₗ[𝕜] LocallyConvexDirectSum 𝕜 E := (toDirectSumEquiv 𝕜 E).symm
+
 @[simp] theorem toDirectSumEquiv_apply (x : LocallyConvexDirectSum 𝕜 E) :
     toDirectSumEquiv 𝕜 E x = x.toDirectSum := rfl
+
 @[simp] theorem toDirectSumEquiv_symm_apply (x : DirectSum ι E) :
     (toDirectSumEquiv 𝕜 E).symm x = ⟨x⟩ := rfl
+
 @[simp] theorem ofDirectSum_apply (x : DirectSum ι E) : ofDirectSum 𝕜 E x = ⟨x⟩ := rfl
+
 @[simp] theorem ofDirectSum_symm : (ofDirectSum 𝕜 E).symm = toDirectSumEquiv 𝕜 E := rfl
+
 @[simp] theorem toDirectSum_ofDirectSum (x : DirectSum ι E) :
     (ofDirectSum 𝕜 E x).toDirectSum = x := rfl
+
 theorem ofDirectSum_toDirectSum (x : LocallyConvexDirectSum 𝕜 E) :
     ofDirectSum 𝕜 E x.toDirectSum = x := rfl
 
 /-- The algebraic inclusion of the `i`-th summand into `LocallyConvexDirectSum 𝕜 E`. -/
 def lofLinearMap [DecidableEq ι] (i : ι) : E i →ₗ[𝕜] LocallyConvexDirectSum 𝕜 E :=
   (ofDirectSum 𝕜 E).toLinearMap.comp (DirectSum.lof 𝕜 ι E i)
+
 @[simp] theorem toDirectSum_lofLinearMap [DecidableEq ι] (i : ι) (x : E i) :
     (lofLinearMap 𝕜 E i x).toDirectSum = DirectSum.lof 𝕜 ι E i x := rfl
+
 theorem toDirectSum_lofLinearMap_apply_self [DecidableEq ι] (i : ι) (x : E i) :
     (lofLinearMap 𝕜 E i x).toDirectSum i = x := DirectSum.lof_apply 𝕜 i x
+
 theorem toDirectSum_lofLinearMap_apply_ne [DecidableEq ι] {i j : ι} (h : j ≠ i) (x : E i) :
     (lofLinearMap 𝕜 E i x).toDirectSum j = 0 := by
   rw [toDirectSum_lofLinearMap, DirectSum.apply_eq_component 𝕜, DirectSum.component.of,
@@ -241,8 +254,10 @@ instance instAddCommGroup : AddCommGroup (LocallyConvexDirectSum 𝕜 E) :=
     zsmul_succ' := fun n x ↦ toDirectSum_injective (SubNegMonoid.zsmul_succ' n x.toDirectSum)
     zsmul_neg' := fun n x ↦ toDirectSum_injective (SubNegMonoid.zsmul_neg' n x.toDirectSum)
     neg_add_cancel := fun x ↦ toDirectSum_injective (neg_add_cancel x.toDirectSum) }
+
 @[simp] theorem toDirectSum_neg (x : LocallyConvexDirectSum 𝕜 E) :
     (-x).toDirectSum = -x.toDirectSum := rfl
+
 @[simp] theorem toDirectSum_sub (x y : LocallyConvexDirectSum 𝕜 E) :
     (x - y).toDirectSum = x.toDirectSum - y.toDirectSum := rfl
 end AddCommGroupStructure
@@ -255,28 +270,34 @@ variable {𝕜 : Type*} {ι : Type*} {E : ι → Type*} [DecidableEq ι] [RCLike
 /-- The locally convex direct-sum topology on `LocallyConvexDirectSum 𝕜 E`. -/
 noncomputable instance instTopologicalSpace : TopologicalSpace (LocallyConvexDirectSum 𝕜 E) :=
   TauCeti.finalLocallyConvexTopology fun i ↦ (lofLinearMap 𝕜 E i).restrictScalars ℝ
+
 /-- `LocallyConvexDirectSum 𝕜 E` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (LocallyConvexDirectSum 𝕜 E) := by
   change @IsTopologicalAddGroup (LocallyConvexDirectSum 𝕜 E)
     (TauCeti.finalLocallyConvexTopology fun i ↦ (lofLinearMap 𝕜 E i).restrictScalars ℝ) _
   infer_instance
+
 /-- Scalar multiplication by `ℝ` is continuous on `LocallyConvexDirectSum 𝕜 E`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (LocallyConvexDirectSum 𝕜 E) := by
   change @ContinuousSMul ℝ (LocallyConvexDirectSum 𝕜 E) _ _
     (TauCeti.finalLocallyConvexTopology fun i ↦ (lofLinearMap 𝕜 E i).restrictScalars ℝ)
   infer_instance
+
 /-- Scalar multiplication by `𝕜` is continuous on `LocallyConvexDirectSum 𝕜 E`. -/
 instance instContinuousSMul [∀ i, ContinuousSMul 𝕜 (E i)] :
     ContinuousSMul 𝕜 (LocallyConvexDirectSum 𝕜 E) :=
   TauCeti.FinalLocallyConvexTopology.continuousSMul (lofLinearMap 𝕜 E)
+
 /-- `LocallyConvexDirectSum 𝕜 E` is locally convex over `ℝ`. -/
 instance instLocallyConvexSpaceReal : LocallyConvexSpace ℝ (LocallyConvexDirectSum 𝕜 E) := by
   change @LocallyConvexSpace ℝ (LocallyConvexDirectSum 𝕜 E) _ _ _ _
     (TauCeti.finalLocallyConvexTopology fun i ↦ (lofLinearMap 𝕜 E i).restrictScalars ℝ)
   infer_instance
+
 /-- `LocallyConvexDirectSum 𝕜 E` is locally convex over `𝕜`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace 𝕜 (LocallyConvexDirectSum 𝕜 E) :=
   TauCeti.FinalLocallyConvexTopology.locallyConvexSpace (lofLinearMap 𝕜 E)
+
 /-- `LocallyConvexDirectSum 𝕜 E` is polynormable over `𝕜`. -/
 instance instPolynormableSpace [∀ i, ContinuousSMul 𝕜 (E i)] :
     PolynormableSpace 𝕜 (LocallyConvexDirectSum 𝕜 E) :=
@@ -288,11 +309,15 @@ def lof (i : ι) : E i →L[𝕜] LocallyConvexDirectSum 𝕜 E where
   toLinearMap := lofLinearMap 𝕜 E i
   cont := TauCeti.FinalLocallyConvexTopology.continuous
     (fun j ↦ (lofLinearMap 𝕜 E j).restrictScalars ℝ) i
+
 @[simp] theorem toLinearMap_lof (i : ι) : (lof 𝕜 E i).toLinearMap = lofLinearMap 𝕜 E i := rfl
+
 @[simp] theorem toDirectSum_lof (i : ι) (x : E i) :
     (lof 𝕜 E i x).toDirectSum = DirectSum.lof 𝕜 ι E i x := rfl
+
 theorem toDirectSum_lof_apply_self (i : ι) (x : E i) :
     (lof 𝕜 E i x).toDirectSum i = x := toDirectSum_lofLinearMap_apply_self 𝕜 E i x
+
 theorem toDirectSum_lof_apply_ne {i j : ι} (h : j ≠ i) (x : E i) :
     (lof 𝕜 E i x).toDirectSum j = 0 := toDirectSum_lofLinearMap_apply_ne 𝕜 E h x
 
@@ -317,6 +342,7 @@ def lift {G : Type*} [AddCommGroup G] [Module 𝕜 G] [Module ℝ G] [IsScalarTo
     change Continuous hlin; rw [continuous_iff_continuous_comp]
     intro i; have hcomp : hlin ∘ lof 𝕜 E i = g i := by ext x; simp [hlin]
     rw [hcomp]; exact (g i).continuous
+
 @[simp] theorem lift_lof {G : Type*} [AddCommGroup G] [Module 𝕜 G] [Module ℝ G]
     [IsScalarTower ℝ 𝕜 G] [TopologicalSpace G] [IsTopologicalAddGroup G] [ContinuousSMul ℝ G]
     [LocallyConvexSpace ℝ G] (g : ∀ i, E i →L[𝕜] G) (i : ι) (x : E i) :
@@ -348,10 +374,13 @@ def component (i : ι) : LocallyConvexDirectSum 𝕜 E →L[𝕜] E i where
     · have heq : hlin ∘ lof 𝕜 E j = fun _ ↦ 0 := by
         ext x; exact toDirectSum_lof_apply_ne 𝕜 E (Ne.symm hji) x
       rw [heq]; exact continuous_const
+
 @[simp] theorem component_apply (i : ι) (x : LocallyConvexDirectSum 𝕜 E) :
     component 𝕜 E i x = x.toDirectSum i := rfl
+
 theorem component_lof_self (i : ι) (x : E i) :
     component 𝕜 E i (lof 𝕜 E i x) = x := toDirectSum_lof_apply_self 𝕜 E i x
+
 theorem component_lof_of_ne {i j : ι} (h : i ≠ j) (x : E j) :
     component 𝕜 E i (lof 𝕜 E j x) = 0 := toDirectSum_lof_apply_ne 𝕜 E h x
 
@@ -464,20 +493,24 @@ with `v i ∈ U i` and `∑ i ∈ s, ‖c i‖ ≤ 1`. -/
 def directSumDisk (U : ∀ i, Set (E i)) : Set (LocallyConvexDirectSum 𝕜 E) :=
   { x | ∃ (s : Finset ι) (c : ι → 𝕜) (v : ∀ i, E i),
     (∀ i ∈ s, v i ∈ U i) ∧ (∑ i ∈ s, ‖c i‖) ≤ 1 ∧ x = ∑ i ∈ s, c i • lof 𝕜 E i (v i) }
+
 @[simp] theorem mem_directSumDisk_iff {U : ∀ i, Set (E i)} {x : LocallyConvexDirectSum 𝕜 E} :
     x ∈ directSumDisk 𝕜 E U ↔
       ∃ (s : Finset ι) (c : ι → 𝕜) (v : ∀ i, E i),
         (∀ i ∈ s, v i ∈ U i) ∧ (∑ i ∈ s, ‖c i‖) ≤ 1 ∧ x = ∑ i ∈ s, c i • lof 𝕜 E i (v i) :=
   Iff.rfl
+
 /-- Zero belongs to `directSumDisk 𝕜 E U` for any family `U`. -/
 theorem zero_mem_directSumDisk (U : ∀ i, Set (E i)) :
     (0 : LocallyConvexDirectSum 𝕜 E) ∈ directSumDisk 𝕜 E U :=
   ⟨∅, fun _ ↦ 0, fun _ ↦ 0, by simp, by simp, by simp⟩
+
 /-- Each image `lof 𝕜 E i '' U i` is contained in `directSumDisk 𝕜 E U`. -/
 theorem lof_mem_directSumDisk {U : ∀ i, Set (E i)} {i : ι} {v : E i} (hv : v ∈ U i) :
     lof 𝕜 E i v ∈ directSumDisk 𝕜 E U := by
   refine ⟨{i}, fun _ ↦ 1, fun j ↦ if h : j = i then h ▸ v else 0, ?_, by simp, by simp⟩
   intro j hj; rw [Finset.mem_singleton.mp hj]; simpa using hv
+
 /-- Monotonicity of `directSumDisk 𝕜 E U` in the family `U`. -/
 theorem directSumDisk_mono {U V : ∀ i, Set (E i)} (h : ∀ i, U i ⊆ V i) :
     directSumDisk 𝕜 E U ⊆ directSumDisk 𝕜 E V :=

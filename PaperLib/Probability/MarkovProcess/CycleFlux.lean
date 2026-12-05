@@ -63,16 +63,23 @@ contains at least two distinct vertices. -/
 def IsSimpleCycle (c : Cycle α) : Prop := c.Nodup ∧ c.Nontrivial
 
 theorem isSimpleCycle_def (c : Cycle α) : c.IsSimpleCycle ↔ c.Nodup ∧ c.Nontrivial := Iff.rfl
+
 @[simp, grind =]
 theorem isSimpleCycle_iff {c : Cycle α} : c.IsSimpleCycle ↔ c.Nodup ∧ c.Nontrivial := Iff.rfl
+
 theorem IsSimpleCycle.nodup {c : Cycle α} (hc : c.IsSimpleCycle) : c.Nodup := hc.1
+
 theorem IsSimpleCycle.nontrivial {c : Cycle α} (hc : c.IsSimpleCycle) : c.Nontrivial := hc.2
+
 theorem IsSimpleCycle.two_le_length {c : Cycle α} (hc : c.IsSimpleCycle) : 2 ≤ c.length :=
   Cycle.length_nontrivial hc.nontrivial
+
 theorem IsSimpleCycle.ne_nil {c : Cycle α} (hc : c.IsSimpleCycle) : c ≠ Cycle.nil := fun h ↦ by
   have hlen := hc.two_le_length; rw [h, Cycle.length_nil] at hlen; omega
+
 @[grind =] theorem isSimpleCycle_reverse_iff {c : Cycle α} :
     c.reverse.IsSimpleCycle ↔ c.IsSimpleCycle := by simp [IsSimpleCycle]
+
 theorem IsSimpleCycle.reverse {c : Cycle α} (hc : c.IsSimpleCycle) : c.reverse.IsSimpleCycle :=
   isSimpleCycle_reverse_iff.mpr hc
 
@@ -105,17 +112,22 @@ def edgeCycle (c : Cycle α) : Cycle (α × α) :=
         (List.length_rotate l₁ 1).symm⟩) c
 
 theorem edgeCycle_def (l : List α) : (l : Cycle α).edgeCycle = ↑(l.zip (l.rotate 1)) := rfl
+
 @[simp, grind =] theorem edgeCycle_nil : (Cycle.nil : Cycle α).edgeCycle = Cycle.nil := rfl
+
 @[simp] theorem edgeCycle_cons (a : α) (l : List α) :
     ((a :: l : List α) : Cycle α).edgeCycle = ↑((a :: l).zip (l ++ [a])) := by
   rw [edgeCycle_def, List.rotate_cons_succ, List.rotate_zero]
+
 @[simp, grind =] theorem length_edgeCycle (c : Cycle α) : c.edgeCycle.length = c.length := by
   induction c using Quotient.inductionOn' with | h l => simp [mk''_eq_coe, edgeCycle_def]
 
 /-- Predicate expressing that `c` traverses the directed edge `(x, y)`. -/
 def hasDirectedEdge (c : Cycle α) (x y : α) : Prop := (x, y) ∈ c.edgeCycle
+
 theorem hasDirectedEdge_def (c : Cycle α) (x y : α) :
     c.hasDirectedEdge x y ↔ (x, y) ∈ c.edgeCycle := Iff.rfl
+
 @[simp, grind =] theorem hasDirectedEdge_iff {c : Cycle α} {x y : α} :
     c.hasDirectedEdge x y ↔ (x, y) ∈ c.edgeCycle := Iff.rfl
 
@@ -189,15 +201,19 @@ def cycleEdgeProd [CommRing R] (Q : Matrix S S R) (c : Cycle S) : R :=
 
 theorem cycleEdgeProd_def [CommRing R] (Q : Matrix S S R) (c : Cycle S) :
     Q.cycleEdgeProd c = (c.edgeCycle.toMultiset.map fun p ↦ Q p.1 p.2).prod := rfl
+
 @[simp, grind =] theorem cycleEdgeProd_nil [CommRing R] (Q : Matrix S S R) :
     Q.cycleEdgeProd Cycle.nil = 1 := rfl
+
 @[simp] theorem cycleEdgeProd_cons [CommRing R] (Q : Matrix S S R) (a : S) (l : List S) :
     Q.cycleEdgeProd ((a :: l : List S) : Cycle S) =
       (((a :: l).zip (l ++ [a])).map fun p ↦ Q p.1 p.2).prod := by
   rw [cycleEdgeProd_def, Cycle.edgeCycle_cons, Cycle.coe_toMultiset, Multiset.map_coe,
     Multiset.prod_coe]
+
 theorem cycleEdgeProd_two [CommRing R] (Q : Matrix S S R) (a b : S) :
     Q.cycleEdgeProd ([a, b] : Cycle S) = Q a b * Q b a := by simp [mul_one]
+
 @[simp, grind =] theorem cycleEdgeProd_smul [CommRing R] (r : R) (Q : Matrix S S R) (c : Cycle S) :
     (r • Q).cycleEdgeProd c = r ^ c.length * Q.cycleEdgeProd c := by
   induction c using Quotient.inductionOn' with | h l =>
@@ -243,14 +259,17 @@ theorem complPrincipalMinor_def [CommRing R] (Q : Matrix S S R) (H : Finset S) :
     Q.complPrincipalMinor H =
       (Q.submatrix (Subtype.val : {j : S // j ∉ H} → S)
         (Subtype.val : {j : S // j ∉ H} → S)).det := rfl
+
 @[simp, grind =] theorem complPrincipalMinor_empty [CommRing R] (Q : Matrix S S R) :
     Q.complPrincipalMinor ∅ = Q.det :=
   Matrix.det_submatrix_equiv_self
     ⟨Subtype.val, fun x ↦ ⟨x, Finset.notMem_empty x⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ Q
+
 @[simp, grind =] theorem complPrincipalMinor_univ [CommRing R] (Q : Matrix S S R) :
     Q.complPrincipalMinor Finset.univ = 1 := by
   have : IsEmpty {j : S // j ∉ (Finset.univ : Finset S)} := ⟨fun x ↦ x.2 (Finset.mem_univ x.1)⟩
   exact Matrix.det_isEmpty
+
 @[simp, grind =] theorem complPrincipalMinor_smul [CommRing R] (r : R) (Q : Matrix S S R)
     (H : Finset S) :
     (r • Q).complPrincipalMinor H = r ^ (Fintype.card S - H.card) * Q.complPrincipalMinor H := by
@@ -260,8 +279,10 @@ theorem complPrincipalMinor_def [CommRing R] (Q : Matrix S S R) (H : Finset S) :
 
 /-- Total cofactor denominator `∑ j : S, Q.complPrincipalMinor {j}`. -/
 def cycleFluxDenominator [CommRing R] (Q : Matrix S S R) : R := ∑ j : S, Q.complPrincipalMinor {j}
+
 theorem cycleFluxDenominator_def [CommRing R] (Q : Matrix S S R) :
     Q.cycleFluxDenominator = ∑ j : S, Q.complPrincipalMinor {j} := rfl
+
 @[simp, grind =] theorem cycleFluxDenominator_smul [CommRing R] (r : R) (Q : Matrix S S R) :
     (r • Q).cycleFluxDenominator = r ^ (Fintype.card S - 1) * Q.cycleFluxDenominator := by
   simp only [cycleFluxDenominator_def, complPrincipalMinor_smul, Finset.card_singleton,
@@ -272,6 +293,7 @@ c.toFinset / Q.cycleFluxDenominator` of `c` under rate matrix `Q` over a field `
 def cycleFlux {K : Type*} [Field K] (Q : Matrix S S K) (c : Cycle S) : K :=
   (-1 : K) ^ (c.length - 1) * Q.cycleEdgeProd c * Q.complPrincipalMinor c.toFinset /
     Q.cycleFluxDenominator
+
 theorem cycleFlux_def {K : Type*} [Field K] (Q : Matrix S S K) (c : Cycle S) : Q.cycleFlux c =
     (-1 : K) ^ (c.length - 1) * Q.cycleEdgeProd c * Q.complPrincipalMinor c.toFinset /
       Q.cycleFluxDenominator := rfl
@@ -280,12 +302,15 @@ theorem cycleFlux_def {K : Type*} [Field K] (Q : Matrix S S K) (c : Cycle S) : Q
 at state `j : S`. -/
 def stationaryWeight {K : Type*} [Field K] (Q : Matrix S S K) (j : S) : K :=
   Q.complPrincipalMinor {j} / Q.cycleFluxDenominator
+
 theorem stationaryWeight_def {K : Type*} [Field K] (Q : Matrix S S K) (j : S) :
     Q.stationaryWeight j = Q.complPrincipalMinor {j} / Q.cycleFluxDenominator := rfl
+
 /-- If `Q.cycleFluxDenominator ≠ 0`, stationary weights sum to `1`. -/
 theorem sum_stationaryWeight_eq_one_of_ne_zero {K : Type*} [Field K] {Q : Matrix S S K}
     (hD : Q.cycleFluxDenominator ≠ 0) : ∑ j : S, Q.stationaryWeight j = 1 := by
   simp only [stationaryWeight_def, ← Finset.sum_div, ← cycleFluxDenominator_def]; exact div_self hD
+
 /-- Stationary weights are invariant under nonzero scalar rescaling `V • Q`. -/
 theorem stationaryWeight_smul {K : Type*} [Field K] {V : K} (hV : V ≠ 0) (Q : Matrix S S K)
     (j : S) : (V • Q).stationaryWeight j = Q.stationaryWeight j := by
@@ -328,6 +353,7 @@ def contractSet (G : DirectedMultigraph V E) (H : Finset V) :
 
 @[simp, grind =] theorem contractSet_src (G : DirectedMultigraph V E) (H : Finset V) (e : E) :
     (G.contractSet H).src e = Quotient.mk (contractSetSetoid H) (G.src e) := rfl
+
 @[simp, grind =] theorem contractSet_tgt (G : DirectedMultigraph V E) (H : Finset V) (e : E) :
     (G.contractSet H).tgt e = Quotient.mk (contractSetSetoid H) (G.tgt e) := rfl
 
@@ -382,8 +408,10 @@ def offDiagMultigraph (S : Type*) : DirectedMultigraph S {p : S × S // p.1 ≠ 
 
 @[simp, grind =] theorem offDiagMultigraph_src (e : {p : S × S // p.1 ≠ p.2}) :
     (offDiagMultigraph S).src e = e.1.1 := rfl
+
 @[simp, grind =] theorem offDiagMultigraph_tgt (e : {p : S × S // p.1 ≠ p.2}) :
     (offDiagMultigraph S).tgt e = e.1.2 := rfl
+
 /-- The complete off-diagonal directed multigraph is loopless. -/
 theorem isLoopless_offDiagMultigraph (S : Type*) : (offDiagMultigraph S).IsLoopless := fun e ↦ e.2
 
@@ -425,11 +453,14 @@ def IsIrreducibleGenerator [Fintype S] (Q : Matrix S S ℝ) : Prop :=
 theorem isIrreducibleGenerator_def [Fintype S] (Q : Matrix S S ℝ) : Q.IsIrreducibleGenerator ↔
     Q.IsMarkovGenerator ∧ ∀ u v : S, Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < Q a b) u v :=
   Iff.rfl
+
 @[simp, grind =] theorem isIrreducibleGenerator_iff [Fintype S] {Q : Matrix S S ℝ} :
     Q.IsIrreducibleGenerator ↔ Q.IsMarkovGenerator ∧
       ∀ u v : S, Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < Q a b) u v := Iff.rfl
+
 theorem IsIrreducibleGenerator.isMarkovGenerator [Fintype S] {Q : Matrix S S ℝ}
     (hQ : Q.IsIrreducibleGenerator) : Q.IsMarkovGenerator := hQ.1
+
 theorem IsIrreducibleGenerator.reachable [Fintype S] {Q : Matrix S S ℝ}
     (hQ : Q.IsIrreducibleGenerator) (u v : S) :
     Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < Q a b) u v := hQ.2 u v
@@ -505,6 +536,7 @@ def forestStep (H : Finset S) (φ : {v : S // v ∉ H} → S) (x : S) : S :=
 
 @[simp] theorem forestStep_of_mem {H : Finset S} (φ : {v : S // v ∉ H} → S) {x : S} (hx : x ∈ H) :
     forestStep H φ x = x := by simp [forestStep, hx]
+
 @[simp] theorem forestStep_of_notMem {H : Finset S} (φ : {v : S // v ∉ H} → S) {x : S}
     (hx : x ∉ H) : forestStep H φ x = φ ⟨x, hx⟩ := by simp [forestStep, hx]
 

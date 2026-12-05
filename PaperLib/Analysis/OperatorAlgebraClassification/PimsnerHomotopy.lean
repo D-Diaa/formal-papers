@@ -80,18 +80,21 @@ noncomputable instance instCStarAlgebraIdealDouble (ι : I →⋆ₙₐ[ℂ] E)
     CStarAlgebra (IdealDouble ι hclosed hleft hright) :=
   @StarSubalgebra.cstarAlgebra _ (E × E) _ _ _ _ _ (idealDoubleSubalgebra ι hleft hright)
     (isClosed_idealDoubleSubalgebra hclosed hleft hright)
+
 /-- Spectral partial order on `IdealDouble`. -/
 noncomputable instance (priority := high) instPartialOrderIdealDouble (ι : I →⋆ₙₐ[ℂ] E)
     (hclosed : IsClosed (Set.range ι)) (hleft : ∀ e : E, ∀ x : I, ∃ y : I, ι y = e * ι x)
     (hright : ∀ x : I, ∀ e : E, ∃ y : I, ι y = ι x * e) :
     PartialOrder (IdealDouble ι hclosed hleft hright) :=
   CStarAlgebra.spectralOrder (IdealDouble ι hclosed hleft hright)
+
 /-- Spectral `StarOrderedRing` structure on `IdealDouble`. -/
 noncomputable instance (priority := high) instStarOrderedRingIdealDouble (ι : I →⋆ₙₐ[ℂ] E)
     (hclosed : IsClosed (Set.range ι)) (hleft : ∀ e : E, ∀ x : I, ∃ y : I, ι y = e * ι x)
     (hright : ∀ x : I, ∀ e : E, ∃ y : I, ι y = ι x * e) :
     StarOrderedRing (IdealDouble ι hclosed hleft hright) :=
   CStarAlgebra.spectralOrderedRing (IdealDouble ι hclosed hleft hright)
+
 /-- Non-unital spectral `StarOrderedRing` structure on `IdealDouble`. -/
 noncomputable instance (priority := high) instStarOrderedRingIdealDoubleNonUnital (ι : I →⋆ₙₐ[ℂ] E)
     (hclosed : IsClosed (Set.range ι)) (hleft : ∀ e : E, ∀ x : I, ∃ y : I, ι y = e * ι x)
@@ -109,19 +112,25 @@ variable {ι : I →⋆ₙₐ[ℂ] E} {hclosed : IsClosed (Set.range ι)}
 
 /-- Constructor for `IdealDouble`. -/
 def mk (x y : E) (h : x - y ∈ Set.range ι) : IdealDouble ι hclosed hleft hright := ⟨(x, y), h⟩
+
 /-- First coordinate of an element of `IdealDouble`. -/
 def fst (p : IdealDouble ι hclosed hleft hright) : E := p.1.1
+
 /-- Second coordinate of an element of `IdealDouble`. -/
 def snd (p : IdealDouble ι hclosed hleft hright) : E := p.1.2
+
 /-- First projection of `IdealDouble.mk`. -/
 @[simp] lemma fst_mk (x y : E) (h : x - y ∈ Set.range ι) :
     fst (mk (hclosed := hclosed) (hleft := hleft) (hright := hright) x y h) = x := rfl
+
 /-- Second projection of `IdealDouble.mk`. -/
 @[simp] lemma snd_mk (x y : E) (h : x - y ∈ Set.range ι) :
     snd (mk (hclosed := hclosed) (hleft := hleft) (hright := hright) x y h) = y := rfl
+
 /-- Extensionality for `IdealDouble` via its two coordinates. -/
 lemma ext {p q : IdealDouble ι hclosed hleft hright}
     (h1 : fst p = fst q) (h2 : snd p = snd q) : p = q := Subtype.ext (Prod.ext h1 h2)
+
 /-- The coordinate difference `fst p - snd p` lies in `Set.range ι`. -/
 lemma sub_mem (p : IdealDouble ι hclosed hleft hright) : fst p - snd p ∈ Set.range ι := p.2
 
@@ -163,12 +172,15 @@ def incl : I →⋆ₙₐ[ℂ] IdealDouble ι hclosed hleft hright :=
 /-- First coordinate of the diagonal map `IdealDouble.diag`. -/
 @[simp] lemma fst_diag (e : E) :
     fst (diag (ι := ι) (hclosed := hclosed) (hleft := hleft) (hright := hright) e) = e := rfl
+
 /-- Second coordinate of the diagonal map `IdealDouble.diag`. -/
 @[simp] lemma snd_diag (e : E) :
     snd (diag (ι := ι) (hclosed := hclosed) (hleft := hleft) (hright := hright) e) = e := rfl
+
 /-- First coordinate of the ideal inclusion `IdealDouble.incl`. -/
 @[simp] lemma fst_incl (x : I) :
     fst (incl (ι := ι) (hclosed := hclosed) (hleft := hleft) (hright := hright) x) = ι x := rfl
+
 /-- Second coordinate of the ideal inclusion `IdealDouble.incl`. -/
 @[simp] lemma snd_incl (x : I) :
     snd (incl (ι := ι) (hclosed := hclosed) (hleft := hleft) (hright := hright) x) = 0 := rfl
@@ -476,10 +488,12 @@ def CompactIdealizer (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : Type _ := compact
 noncomputable instance instCStarAlgebraCompactIdealizer (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) :
     CStarAlgebra (CompactIdealizer ρ) :=
   inferInstanceAs (CStarAlgebra (compactIdealizerSubalgebra ρ))
+
 /-- Spectral partial order on `CompactIdealizer ρ`. -/
 noncomputable instance (priority := high) instPartialOrderCompactIdealizer
     (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : PartialOrder (CompactIdealizer ρ) :=
   CStarAlgebra.spectralOrder (CompactIdealizer ρ)
+
 /-- Spectral `StarOrderedRing` structure on `CompactIdealizer ρ`. -/
 noncomputable instance (priority := high) instStarOrderedRingCompactIdealizer
     (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : StarOrderedRing (CompactIdealizer ρ) :=
@@ -490,26 +504,33 @@ namespace CompactIdealizer
 /-- Underlying operator in $\mathcal{B}(\ell^2(\mathbb{N}, K))$. -/
 def val (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X : CompactIdealizer ρ) :
     HilbertSeq K →L[ℂ] HilbertSeq K := X.1
+
 /-- Extensionality for `CompactIdealizer ρ` via underlying operators. -/
 lemma ext {ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)} {X Y : CompactIdealizer ρ}
     (h : val ρ X = val ρ Y) : X = Y := Subtype.ext h
 
 /-- Underlying operator of `1` in `CompactIdealizer ρ`. -/
 @[simp] lemma val_one (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : val ρ 1 = 1 := rfl
+
 /-- Underlying operator of `0` in `CompactIdealizer ρ`. -/
 @[simp] lemma val_zero (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : val ρ 0 = 0 := rfl
+
 /-- `CompactIdealizer.val` preserves addition. -/
 @[simp] lemma val_add (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X Y : CompactIdealizer ρ) :
     val ρ (X + Y) = val ρ X + val ρ Y := rfl
+
 /-- `CompactIdealizer.val` preserves subtraction. -/
 @[simp] lemma val_sub (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X Y : CompactIdealizer ρ) :
     val ρ (X - Y) = val ρ X - val ρ Y := rfl
+
 /-- `CompactIdealizer.val` preserves multiplication. -/
 @[simp] lemma val_mul (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X Y : CompactIdealizer ρ) :
     val ρ (X * Y) = val ρ X * val ρ Y := rfl
+
 /-- `CompactIdealizer.val` preserves scalar multiplication. -/
 @[simp] lemma val_smul (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (c : ℂ) (X : CompactIdealizer ρ) :
     val ρ (c • X) = c • val ρ X := rfl
+
 /-- `CompactIdealizer.val` preserves the star involution. -/
 @[simp] lemma val_star (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X : CompactIdealizer ρ) :
     val ρ (star X) = star (val ρ X) := rfl
@@ -525,21 +546,26 @@ noncomputable def inclCompact (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) :
 @[simp] lemma val_inclCompact (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K))
     (k : CompactStabAlg (toNonUnitalRep ρ)) :
     val ρ (inclCompact ρ k) = compactVal (toNonUnitalRep ρ) k := rfl
+
 /-- `CompactIdealizer.inclCompact ρ` is isometric. -/
 lemma inclCompact_isometry (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : Isometry (inclCompact ρ) :=
   AddMonoidHomClass.isometry_of_norm _ fun _ ↦ rfl
+
 /-- `CompactIdealizer.inclCompact ρ` is injective. -/
 lemma inclCompact_injective (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : Function.Injective (inclCompact ρ) :=
   (inclCompact_isometry ρ).injective
+
 /-- The range of `CompactIdealizer.inclCompact ρ` is closed. -/
 lemma isClosed_range_inclCompact (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) :
     IsClosed (Set.range (inclCompact ρ)) :=
   (inclCompact_isometry ρ).isClosedEmbedding.isClosed_range
+
 /-- Left-ideal absorption of `CompactIdealizer.inclCompact ρ` inside `CompactIdealizer ρ`. -/
 lemma inclCompact_left_ideal (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (X : CompactIdealizer ρ)
     (k : CompactStabAlg (toNonUnitalRep ρ)) :
     ∃ k' : CompactStabAlg (toNonUnitalRep ρ), inclCompact ρ k' = X * inclCompact ρ k :=
   ⟨compactMk (toNonUnitalRep ρ) (val ρ X * compactVal (toNonUnitalRep ρ) k) (X.2 _ k.2).1, ext rfl⟩
+
 /-- Right-ideal absorption of `CompactIdealizer.inclCompact ρ` inside `CompactIdealizer ρ`. -/
 lemma inclCompact_right_ideal (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K))
     (k : CompactStabAlg (toNonUnitalRep ρ)) (X : CompactIdealizer ρ) :
@@ -555,6 +581,7 @@ noncomputable def shift (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : CompactIdealiz
 
 /-- Underlying operator of `CompactIdealizer.shift ρ`. -/
 @[simp] lemma val_shift (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : val ρ (shift ρ) = hilbertShift K := rfl
+
 /-- Isometry relation `star (shift ρ) * shift ρ = 1`. -/
 lemma star_shift_mul_shift (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) : star (shift ρ) * shift ρ = 1 :=
   ext (star_hilbertShift_mul_self K)
@@ -569,6 +596,7 @@ noncomputable def matUnit (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (i j : ℕ) (x
 @[simp] lemma compactVal_matUnit (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (i j : ℕ) (x : T) :
     compactVal (toNonUnitalRep ρ) (matUnit ρ i j x) =
       (coordIncl K i).comp ((ρ x).comp (coordEval K j)) := rfl
+
 /-- The `(0, 0)` matrix unit coincides with the top-left corner `compactTopLeft`. -/
 lemma matUnit_zero_zero (ρ : T →⋆ₐ[ℂ] (K →L[ℂ] K)) (x : T) :
     matUnit ρ 0 0 x = compactTopLeft (toNonUnitalRep ρ) x :=

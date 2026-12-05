@@ -180,17 +180,21 @@ def IsPullbackAbsorbing (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ : ℝ≥0
   IsTemperedRandomSet θ μ K ∧ ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B →
     ∀ᵐ ω ∂μ, ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, t₀ ≤ t →
       φ t.toNNReal (θ (-t) ω) '' B (θ (-t) ω) ⊆ K ω
+
 lemma isPullbackAbsorbing_def (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ : ℝ≥0 → Ω → H → H) :
     IsPullbackAbsorbing (H := H) θ μ φ = fun K ↦ IsTemperedRandomSet θ μ K ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → ∀ᵐ ω ∂μ, ∃ t₀ : ℝ, 0 < t₀ ∧
         ∀ t : ℝ, t₀ ≤ t → φ t.toNNReal (θ (-t) ω) '' B (θ (-t) ω) ⊆ K ω := by rfl
+
 lemma isPullbackAbsorbing_iff {θ : ℝ → Ω → Ω} {μ : Measure Ω} {φ : ℝ≥0 → Ω → H → H}
     {K : Ω → Set H} : IsPullbackAbsorbing θ μ φ K ↔ IsTemperedRandomSet θ μ K ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → ∀ᵐ ω ∂μ, ∃ t₀ : ℝ, 0 < t₀ ∧
         ∀ t : ℝ, t₀ ≤ t → φ t.toNNReal (θ (-t) ω) '' B (θ (-t) ω) ⊆ K ω := Iff.rfl
+
 lemma IsPullbackAbsorbing.isTemperedRandomSet {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {K : Ω → Set H} (hK : IsPullbackAbsorbing θ μ φ K) :
     IsTemperedRandomSet θ μ K := (isPullbackAbsorbing_iff.mp hK).1
+
 lemma IsPullbackAbsorbing.ae_absorbs {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {K B : Ω → Set H} (hK : IsPullbackAbsorbing θ μ φ K)
     (hB : IsTemperedRandomSet θ μ B) : ∀ᵐ ω ∂μ, ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, t₀ ≤ t →
@@ -221,23 +225,29 @@ def IsGlobalRandomAttractor (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ : ℝ
     (A : Ω → Set H) : Prop :=
   IsAECompactRandomSet A μ ∧ (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
     ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B
+
 lemma isGlobalRandomAttractor_def (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ : ℝ≥0 → Ω → H → H) :
     IsGlobalRandomAttractor (H := H) θ μ φ = fun A ↦ IsAECompactRandomSet A μ ∧
       (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B := by rfl
+
 lemma isGlobalRandomAttractor_iff {θ : ℝ → Ω → Ω} {μ : Measure Ω} {φ : ℝ≥0 → Ω → H → H}
     {A : Ω → Set H} : IsGlobalRandomAttractor θ μ φ A ↔ IsAECompactRandomSet A μ ∧
       (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B := Iff.rfl
+
 lemma IsGlobalRandomAttractor.isAECompactRandomSet {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A : Ω → Set H} (hA : IsGlobalRandomAttractor θ μ φ A) :
     IsAECompactRandomSet A μ := (isGlobalRandomAttractor_iff.mp hA).1
+
 lemma IsGlobalRandomAttractor.isRandomSet {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A : Ω → Set H} (hA : IsGlobalRandomAttractor θ μ φ A) :
     IsRandomSet A := hA.isAECompactRandomSet.isRandomSet
+
 lemma IsGlobalRandomAttractor.ae_invariant {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A : Ω → Set H} (hA : IsGlobalRandomAttractor θ μ φ A) :
     ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, φ t ω '' A ω = A (θ (t : ℝ) ω) := (isGlobalRandomAttractor_iff.mp hA).2.1
+
 lemma IsGlobalRandomAttractor.pullbackAttracts {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A B : Ω → Set H} (hA : IsGlobalRandomAttractor θ μ φ A)
     (hB : IsTemperedRandomSet θ μ B) : PullbackAttractsRandom θ μ φ A B :=
@@ -258,17 +268,21 @@ def IsStrictGlobalRandomAttractor (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ
     (A : Ω → Set H) : Prop :=
   IsCompactRandomSet A ∧ (∀ (t : ℝ≥0) (ω : Ω), φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
     ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B
+
 lemma isStrictGlobalRandomAttractor_def (θ : ℝ → Ω → Ω) (μ : Measure Ω) (φ : ℝ≥0 → Ω → H → H) :
     IsStrictGlobalRandomAttractor (H := H) θ μ φ = fun A ↦ IsCompactRandomSet A ∧
       (∀ (t : ℝ≥0) (ω : Ω), φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B := by rfl
+
 lemma isStrictGlobalRandomAttractor_iff {θ : ℝ → Ω → Ω} {μ : Measure Ω} {φ : ℝ≥0 → Ω → H → H}
     {A : Ω → Set H} : IsStrictGlobalRandomAttractor θ μ φ A ↔ IsCompactRandomSet A ∧
       (∀ (t : ℝ≥0) (ω : Ω), φ t ω '' A ω = A (θ (t : ℝ) ω)) ∧
       ∀ B : Ω → Set H, IsTemperedRandomSet θ μ B → PullbackAttractsRandom θ μ φ A B := Iff.rfl
+
 lemma IsStrictGlobalRandomAttractor.isCompactRandomSet {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A : Ω → Set H} (hA : IsStrictGlobalRandomAttractor θ μ φ A) :
     IsCompactRandomSet A := (isStrictGlobalRandomAttractor_iff.mp hA).1
+
 lemma IsStrictGlobalRandomAttractor.invariant {θ : ℝ → Ω → Ω} {μ : Measure Ω}
     {φ : ℝ≥0 → Ω → H → H} {A : Ω → Set H} (hA : IsStrictGlobalRandomAttractor θ μ φ A)
     (t : ℝ≥0) (ω : Ω) : φ t ω '' A ω = A (θ (t : ℝ) ω) :=
@@ -1196,10 +1210,12 @@ theorem isRandomAsymptoticallyNullAt_closure_iff {Ω : Type*} {θ : ℝ → Ω �
 def IsRandomAsymptoticallyNull {Ω : Type*} [MeasurableSpace Ω] (θ : ℝ → Ω → Ω) (μ : Measure Ω)
     (φ : ℝ≥0 → Ω → lp (fun _ : ℤ ↦ ℝ) 2 → lp (fun _ : ℤ ↦ ℝ) 2)
     (K : Ω → Set (lp (fun _ : ℤ ↦ ℝ) 2)) : Prop := ∀ᵐ ω ∂μ, IsRandomAsymptoticallyNullAt θ φ K ω
+
 lemma isRandomAsymptoticallyNull_def {Ω : Type*} [MeasurableSpace Ω] (θ : ℝ → Ω → Ω)
     (μ : Measure Ω) (φ : ℝ≥0 → Ω → lp (fun _ : ℤ ↦ ℝ) 2 → lp (fun _ : ℤ ↦ ℝ) 2)
     (K : Ω → Set (lp (fun _ : ℤ ↦ ℝ) 2)) :
     IsRandomAsymptoticallyNull θ μ φ K = ∀ᵐ ω ∂μ, IsRandomAsymptoticallyNullAt θ φ K ω := by rfl
+
 @[simp, grind =]
 lemma isRandomAsymptoticallyNull_iff {Ω : Type*} [MeasurableSpace Ω] {θ : ℝ → Ω → Ω}
     {μ : Measure Ω} {φ : ℝ≥0 → Ω → lp (fun _ : ℤ ↦ ℝ) 2 → lp (fun _ : ℤ ↦ ℝ) 2}

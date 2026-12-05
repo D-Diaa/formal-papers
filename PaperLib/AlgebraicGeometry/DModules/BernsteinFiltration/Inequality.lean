@@ -52,6 +52,7 @@ def prevMod (Γ : ℕ → Submodule k M) : ℕ → Submodule k M
 /-- Definitional expansion of `WeylAlgebra.prevMod`. -/
 theorem prevMod_def (Γ : ℕ → Submodule k M) (n : ℕ) :
     prevMod k Γ n = match n with | 0 => ⊥ | n + 1 => Γ n := by rfl
+
 /-- The preceding filtration step `prevMod k Γ` at degree `0` is `⊥`. -/
 @[simp, grind =]
 theorem prevMod_zero (Γ : ℕ → Submodule k M) : prevMod k Γ 0 = ⊥ := by rfl

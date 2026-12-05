@@ -655,26 +655,39 @@ section Basic
 variable {R : Type*} {n : ℕ}
 
 instance [Zero R] : Zero (TruncatedNilpPoly R n) := ⟨⟨0⟩⟩
+
 instance [Zero R] : Inhabited (TruncatedNilpPoly R n) := ⟨0⟩
+
 instance [Add R] : Add (TruncatedNilpPoly R n) := ⟨fun x y ↦ ⟨x.coeff + y.coeff⟩⟩
+
 instance [Neg R] : Neg (TruncatedNilpPoly R n) := ⟨fun x ↦ ⟨-x.coeff⟩⟩
+
 instance [Sub R] : Sub (TruncatedNilpPoly R n) := ⟨fun x y ↦ ⟨x.coeff - y.coeff⟩⟩
+
 instance [SMul ℕ R] : SMul ℕ (TruncatedNilpPoly R n) := ⟨fun m x ↦ ⟨m • x.coeff⟩⟩
+
 instance [SMul ℤ R] : SMul ℤ (TruncatedNilpPoly R n) := ⟨fun z x ↦ ⟨z • x.coeff⟩⟩
+
 instance [SMul R R] : SMul R (TruncatedNilpPoly R n) := ⟨fun r x ↦ ⟨r • x.coeff⟩⟩
 
 @[simp, grind =] theorem zero_coeff [Zero R] (k : Fin n) :
     (0 : TruncatedNilpPoly R n).coeff k = 0 := rfl
+
 @[simp, grind =] theorem add_coeff [Add R] (x y : TruncatedNilpPoly R n) (k : Fin n) :
     (x + y).coeff k = x.coeff k + y.coeff k := rfl
+
 @[simp, grind =] theorem neg_coeff [Neg R] (x : TruncatedNilpPoly R n) (k : Fin n) :
     (-x).coeff k = -x.coeff k := rfl
+
 @[simp, grind =] theorem sub_coeff [Sub R] (x y : TruncatedNilpPoly R n) (k : Fin n) :
     (x - y).coeff k = x.coeff k - y.coeff k := rfl
+
 @[simp] theorem nsmul_coeff [SMul ℕ R] (m : ℕ) (x : TruncatedNilpPoly R n) (k : Fin n) :
     (m • x).coeff k = m • x.coeff k := rfl
+
 @[simp] theorem zsmul_coeff [SMul ℤ R] (z : ℤ) (x : TruncatedNilpPoly R n) (k : Fin n) :
     (z • x).coeff k = z • x.coeff k := rfl
+
 @[simp, grind =] theorem smul_coeff [SMul R R] (r : R) (x : TruncatedNilpPoly R n) (k : Fin n) :
     (r • x).coeff k = r • x.coeff k := rfl
 
@@ -812,26 +825,39 @@ section Basic
 variable {R L : Type*} {n : ℕ}
 
 instance [Zero L] : Zero (TruncatedCurrentLie R L n) := ⟨⟨0⟩⟩
+
 instance [Zero L] : Inhabited (TruncatedCurrentLie R L n) := ⟨0⟩
+
 instance [Add L] : Add (TruncatedCurrentLie R L n) := ⟨fun x y ↦ ⟨x.coeff + y.coeff⟩⟩
+
 instance [Neg L] : Neg (TruncatedCurrentLie R L n) := ⟨fun x ↦ ⟨-x.coeff⟩⟩
+
 instance [Sub L] : Sub (TruncatedCurrentLie R L n) := ⟨fun x y ↦ ⟨x.coeff - y.coeff⟩⟩
+
 instance [SMul ℕ L] : SMul ℕ (TruncatedCurrentLie R L n) := ⟨fun m x ↦ ⟨m • x.coeff⟩⟩
+
 instance [SMul ℤ L] : SMul ℤ (TruncatedCurrentLie R L n) := ⟨fun z x ↦ ⟨z • x.coeff⟩⟩
+
 instance [SMul R L] : SMul R (TruncatedCurrentLie R L n) := ⟨fun r x ↦ ⟨r • x.coeff⟩⟩
 
 @[simp, grind =] theorem zero_coeff [Zero L] (k : Fin n) :
     (0 : TruncatedCurrentLie R L n).coeff k = 0 := rfl
+
 @[simp, grind =] theorem add_coeff [Add L] (x y : TruncatedCurrentLie R L n) (k : Fin n) :
     (x + y).coeff k = x.coeff k + y.coeff k := rfl
+
 @[simp, grind =] theorem neg_coeff [Neg L] (x : TruncatedCurrentLie R L n) (k : Fin n) :
     (-x).coeff k = -x.coeff k := rfl
+
 @[simp, grind =] theorem sub_coeff [Sub L] (x y : TruncatedCurrentLie R L n) (k : Fin n) :
     (x - y).coeff k = x.coeff k - y.coeff k := rfl
+
 @[simp] theorem nsmul_coeff [SMul ℕ L] (m : ℕ) (x : TruncatedCurrentLie R L n) (k : Fin n) :
     (m • x).coeff k = m • x.coeff k := rfl
+
 @[simp] theorem zsmul_coeff [SMul ℤ L] (z : ℤ) (x : TruncatedCurrentLie R L n) (k : Fin n) :
     (z • x).coeff k = z • x.coeff k := rfl
+
 @[simp, grind =] theorem smul_coeff [SMul R L] (r : R) (x : TruncatedCurrentLie R L n)
     (k : Fin n) : (r • x).coeff k = r • x.coeff k := rfl
 

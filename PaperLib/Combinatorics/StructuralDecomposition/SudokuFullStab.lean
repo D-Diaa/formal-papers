@@ -374,7 +374,9 @@ noncomputable def h6 (i : Fin 6) : FullStab :=
   ⟨perm9OfCode (h6Code i), ⟨1, h6_spec i⟩⟩
 
 private lemma coset6_val (i : Fin 6) : (coset6 i).val = perm9OfCode (coset6Code i) := rfl
+
 private lemma coset4_val (i : Fin 4) : (coset4 i).val = perm9OfCode (coset4Code i) := rfl
+
 private lemma h6_val (i : Fin 6) : (h6 i).val = perm9OfCode (h6Code i) := rfl
 
 /-- `Matrix.fullStabPi (Matrix.coset6 i) = Matrix.s3Perm i`. -/

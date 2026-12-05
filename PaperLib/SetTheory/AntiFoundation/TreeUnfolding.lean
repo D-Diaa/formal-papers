@@ -352,15 +352,21 @@ private lemma exists_addFn (n : V) : ∃! f : V, IsAddFn hV n f :=
     ⟨succSet hV y, rfl, fun _ hz ↦ hz⟩
 
 private noncomputable def addFn (n : V) : V := Classical.choose (exists_addFn hV n).exists
+
 private noncomputable def addOmega (n k : V) : V := fnApp hV (addFn hV n) k
+
 private lemma addFn_spec (n : V) : IsAddFn hV n (addFn hV n) :=
   Classical.choose_spec (exists_addFn hV n).exists
+
 private lemma addOmega_zero (n : V) : addOmega hV n (emptySet hV) = n := (addFn_spec hV n).2.2.2.1
+
 private lemma addOmega_succ (n : V) {k : V} (hk : k ∈ₛ omegaSet hV) :
     addOmega hV n (succSet hV k) = succSet hV (addOmega hV n k) := (addFn_spec hV n).2.2.2.2 k hk
+
 private lemma kuratowskiPair_mem_addFn_iff {n k y : V} (hk : k ∈ₛ omegaSet hV) :
     kuratowskiPair hV k y ∈ₛ addFn hV n ↔ addOmega hV n k = y :=
   (fnApp_eq_iff hV (addFn_spec hV n).1 ((addFn_spec hV n).2.2.1 k hk)).symm
+
 private lemma addOmega_mem_addFn {n k : V} (hk : k ∈ₛ omegaSet hV) :
     kuratowskiPair hV k (addOmega hV n k) ∈ₛ addFn hV n :=
   (kuratowskiPair_mem_addFn_iff hV hk).mpr rfl

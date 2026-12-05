@@ -51,64 +51,86 @@ variable {X : Type*} {S T : Set X} {d : X → X → ℝ}
 
 /-- A real-valued **stochastic divergence** on `X`: nonnegative and zero on the diagonal. -/
 def IsStochasticDivergence (d : X → X → ℝ) : Prop := (∀ x y, 0 ≤ d x y) ∧ ∀ x, d x x = 0
+
 theorem isStochasticDivergence_def (d : X → X → ℝ) :
     IsStochasticDivergence d ↔ (∀ x y, 0 ≤ d x y) ∧ ∀ x, d x x = 0 := by rfl
+
 @[simp, grind =] theorem isStochasticDivergence_iff :
     IsStochasticDivergence d ↔ (∀ x y, 0 ≤ d x y) ∧ ∀ x, d x x = 0 := by rfl
+
 theorem IsStochasticDivergence.nonneg (hd : IsStochasticDivergence d) (x y : X) :
     0 ≤ d x y := hd.1 x y
+
 theorem IsStochasticDivergence.self (hd : IsStochasticDivergence d) (x : X) :
     d x x = 0 := hd.2 x
 
 /-- A real-valued **stochastic divergence restricted to `S : Set X`**. -/
 def IsStochasticDivergenceOn (S : Set X) (d : X → X → ℝ) : Prop :=
   (∀ x ∈ S, ∀ y ∈ S, 0 ≤ d x y) ∧ ∀ x ∈ S, d x x = 0
+
 theorem isStochasticDivergenceOn_def (S : Set X) (d : X → X → ℝ) :
     IsStochasticDivergenceOn S d ↔ (∀ x ∈ S, ∀ y ∈ S, 0 ≤ d x y) ∧ ∀ x ∈ S, d x x = 0 := by rfl
+
 @[simp, grind =] theorem isStochasticDivergenceOn_iff :
     IsStochasticDivergenceOn S d ↔ (∀ x ∈ S, ∀ y ∈ S, 0 ≤ d x y) ∧ ∀ x ∈ S, d x x = 0 := by rfl
+
 theorem IsStochasticDivergenceOn.nonneg (hd : IsStochasticDivergenceOn S d) {x y : X}
     (hx : x ∈ S) (hy : y ∈ S) : 0 ≤ d x y := hd.1 x hx y hy
+
 theorem IsStochasticDivergenceOn.self (hd : IsStochasticDivergenceOn S d) {x : X} (hx : x ∈ S) :
     d x x = 0 := hd.2 x hx
+
 theorem IsStochasticDivergenceOn.mono (hd : IsStochasticDivergenceOn T d) (hST : S ⊆ T) :
     IsStochasticDivergenceOn S d :=
   ⟨fun _ hx _ hy ↦ hd.1 _ (hST hx) _ (hST hy), fun _ hx ↦ hd.2 _ (hST hx)⟩
+
 @[grind =] theorem isStochasticDivergenceOn_univ_iff :
     IsStochasticDivergenceOn Set.univ d ↔ IsStochasticDivergence d := by simp
 
 /-- A real-valued **stochastic distance** on `X`: a symmetric stochastic divergence. -/
 def IsStochasticDistance (d : X → X → ℝ) : Prop :=
   IsStochasticDivergence d ∧ ∀ x y, d x y = d y x
+
 theorem isStochasticDistance_def (d : X → X → ℝ) :
     IsStochasticDistance d ↔ IsStochasticDivergence d ∧ ∀ x y, d x y = d y x := by rfl
+
 @[simp, grind =] theorem isStochasticDistance_iff :
     IsStochasticDistance d ↔ IsStochasticDivergence d ∧ ∀ x y, d x y = d y x := by rfl
+
 theorem IsStochasticDistance.nonneg (hd : IsStochasticDistance d) (x y : X) :
     0 ≤ d x y := hd.1.nonneg x y
+
 theorem IsStochasticDistance.self (hd : IsStochasticDistance d) (x : X) :
     d x x = 0 := hd.1.self x
+
 theorem IsStochasticDistance.comm (hd : IsStochasticDistance d) (x y : X) :
     d x y = d y x := hd.2 x y
 
 /-- A real-valued **stochastic distance restricted to `S : Set X`**. -/
 def IsStochasticDistanceOn (S : Set X) (d : X → X → ℝ) : Prop :=
   IsStochasticDivergenceOn S d ∧ ∀ x ∈ S, ∀ y ∈ S, d x y = d y x
+
 theorem isStochasticDistanceOn_def (S : Set X) (d : X → X → ℝ) :
     IsStochasticDistanceOn S d ↔
       IsStochasticDivergenceOn S d ∧ ∀ x ∈ S, ∀ y ∈ S, d x y = d y x := by rfl
+
 @[simp, grind =] theorem isStochasticDistanceOn_iff :
     IsStochasticDistanceOn S d ↔
       IsStochasticDivergenceOn S d ∧ ∀ x ∈ S, ∀ y ∈ S, d x y = d y x := by rfl
+
 theorem IsStochasticDistanceOn.nonneg (hd : IsStochasticDistanceOn S d) {x y : X}
     (hx : x ∈ S) (hy : y ∈ S) : 0 ≤ d x y := hd.1.nonneg hx hy
+
 theorem IsStochasticDistanceOn.self (hd : IsStochasticDistanceOn S d) {x : X} (hx : x ∈ S) :
     d x x = 0 := hd.1.self hx
+
 theorem IsStochasticDistanceOn.comm (hd : IsStochasticDistanceOn S d) {x y : X}
     (hx : x ∈ S) (hy : y ∈ S) : d x y = d y x := hd.2 x hx y hy
+
 theorem IsStochasticDistanceOn.mono (hd : IsStochasticDistanceOn T d) (hST : S ⊆ T) :
     IsStochasticDistanceOn S d :=
   ⟨hd.1.mono hST, fun _ hx _ hy ↦ hd.2 _ (hST hx) _ (hST hy)⟩
+
 @[grind =] theorem isStochasticDistanceOn_univ_iff :
     IsStochasticDistanceOn Set.univ d ↔ IsStochasticDistance d := by simp
 
@@ -137,16 +159,23 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {f g : α → ℝ}
 `ν`-a.e. measurable, `ν`-a.e. nonnegative, `ν`-integrable, and integrates to `1`. -/
 def IsProbDensity (ν : Measure α) (f : α → ℝ) : Prop :=
   AEMeasurable f ν ∧ (∀ᵐ x ∂ν, 0 ≤ f x) ∧ Integrable f ν ∧ ∫ x, f x ∂ν = 1
+
 theorem isProbDensity_def (ν : Measure α) (f : α → ℝ) :
     IsProbDensity ν f ↔
       AEMeasurable f ν ∧ (∀ᵐ x ∂ν, 0 ≤ f x) ∧ Integrable f ν ∧ ∫ x, f x ∂ν = 1 := by rfl
+
 @[simp, grind =] theorem isProbDensity_iff :
     IsProbDensity ν f ↔
       AEMeasurable f ν ∧ (∀ᵐ x ∂ν, 0 ≤ f x) ∧ Integrable f ν ∧ ∫ x, f x ∂ν = 1 := by rfl
+
 theorem IsProbDensity.aemeasurable (hf : IsProbDensity ν f) : AEMeasurable f ν := hf.1
+
 theorem IsProbDensity.ae_nonneg (hf : IsProbDensity ν f) : ∀ᵐ x ∂ν, 0 ≤ f x := hf.2.1
+
 theorem IsProbDensity.integrable (hf : IsProbDensity ν f) : Integrable f ν := hf.2.2.1
+
 theorem IsProbDensity.integral_eq_one (hf : IsProbDensity ν f) : ∫ x, f x ∂ν = 1 := hf.2.2.2
+
 theorem IsProbDensity.congr_ae (hf : IsProbDensity ν f) (hfg : f =ᵐ[ν] g) : IsProbDensity ν g :=
   ⟨hf.aemeasurable.congr hfg, hf.ae_nonneg.mp (hfg.mono fun _ hfgx hx ↦ hfgx ▸ hx),
     hf.integrable.congr hfg, (integral_congr_ae hfg).symm.trans hf.integral_eq_one⟩
@@ -177,12 +206,15 @@ otherwise. -/
 noncomputable def bhattacharyyaDist (μ ν : Measure α) : ℝ≥0∞ :=
   if ehellingerAffinity μ ν = 0 then ∞
   else ENNReal.ofReal (-Real.log (ehellingerAffinity μ ν).toReal)
+
 theorem bhattacharyyaDist_def (μ ν : Measure α) :
     bhattacharyyaDist μ ν = if ehellingerAffinity μ ν = 0 then ∞
       else ENNReal.ofReal (-Real.log (ehellingerAffinity μ ν).toReal) := by rfl
+
 theorem bhattacharyyaDist_of_ehellingerAffinity_eq_zero {μ ν : Measure α}
     (h : ehellingerAffinity μ ν = 0) : bhattacharyyaDist μ ν = ∞ := by
   rw [bhattacharyyaDist_def, ite_eq_left h]
+
 theorem bhattacharyyaDist_of_ehellingerAffinity_ne_zero {μ ν : Measure α}
     (h : ehellingerAffinity μ ν ≠ 0) :
     bhattacharyyaDist μ ν = ENNReal.ofReal (-Real.log (ehellingerAffinity μ ν).toReal) := by
@@ -209,6 +241,7 @@ theorem two_mul_bhattacharyyaDist_eq_renyiDiv_half (μ ν : Measure α) :
 theorem bhattacharyyaDist_comm {μ ν : Measure α} [SigmaFinite μ] [SigmaFinite ν] :
     bhattacharyyaDist μ ν = bhattacharyyaDist ν μ := by
   rw [bhattacharyyaDist_def, bhattacharyyaDist_def, ehellingerAffinity_comm]
+
 @[simp, grind =] theorem bhattacharyyaDist_self (μ : Measure α) [IsProbabilityMeasure μ] :
     bhattacharyyaDist μ μ = 0 := by simp [bhattacharyyaDist_def]
 
@@ -237,18 +270,21 @@ noncomputable def symRenyiDiv (β : ℝ) (μ ν : Measure α) : ℝ≥0∞ :=
     else ENNReal.ofReal ((1 / (β - 1)) * Real.log
       ((1 / 2) * ((hellingerIntegral β μ ν).toReal + (hellingerIntegral (1 - β) μ ν).toReal)))
   else 0
+
 theorem symRenyiDiv_def (β : ℝ) (μ ν : Measure α) :
     symRenyiDiv β μ ν = if 0 < β ∧ β < 1 then
         if hellingerIntegral β μ ν = 0 ∧ hellingerIntegral (1 - β) μ ν = 0 then ∞
         else ENNReal.ofReal ((1 / (β - 1)) * Real.log ((1 / 2) *
           ((hellingerIntegral β μ ν).toReal + (hellingerIntegral (1 - β) μ ν).toReal)))
       else 0 := by rfl
+
 theorem symRenyiDiv_of_pos_of_lt_one {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1) (μ ν : Measure α) :
     symRenyiDiv β μ ν =
       if hellingerIntegral β μ ν = 0 ∧ hellingerIntegral (1 - β) μ ν = 0 then ∞
       else ENNReal.ofReal ((1 / (β - 1)) * Real.log ((1 / 2) *
         ((hellingerIntegral β μ ν).toReal + (hellingerIntegral (1 - β) μ ν).toReal))) := by
   rw [symRenyiDiv_def, ite_eq_left ⟨hβ₀, hβ₁⟩]
+
 theorem symRenyiDiv_of_not_mem {β : ℝ} (hβ : ¬ (0 < β ∧ β < 1)) (μ ν : Measure α) :
     symRenyiDiv β μ ν = 0 := by rw [symRenyiDiv_def, ite_eq_right hβ]
 
@@ -360,6 +396,7 @@ variable {α : Type*} [MeasurableSpace α]
 /-- The **density relative entropy** `∫ x, f₁ x * Real.log (f₁ x / f₂ x) ∂ν`. -/
 noncomputable def densityRelEntropy (ν : Measure α) (f₁ f₂ : α → ℝ) : ℝ :=
   ∫ x, f₁ x * Real.log (f₁ x / f₂ x) ∂ν
+
 theorem densityRelEntropy_def (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityRelEntropy ν f₁ f₂ = ∫ x, f₁ x * Real.log (f₁ x / f₂ x) ∂ν := by rfl
 
@@ -367,12 +404,14 @@ theorem densityRelEntropy_def (ν : Measure α) (f₁ f₂ : α → ℝ) :
 `(1 / 2) * ∫ x, (f₁ x - f₂ x) * Real.log (f₁ x / f₂ x) ∂ν`. -/
 noncomputable def densitySymKL (ν : Measure α) (f₁ f₂ : α → ℝ) : ℝ :=
   (1 / 2) * ∫ x, (f₁ x - f₂ x) * Real.log (f₁ x / f₂ x) ∂ν
+
 theorem densitySymKL_def (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densitySymKL ν f₁ f₂ = (1 / 2) * ∫ x, (f₁ x - f₂ x) * Real.log (f₁ x / f₂ x) ∂ν := by rfl
 
 /-- The **density power affinity** `∫ x, f₁ x ^ β * f₂ x ^ (1 - β) ∂ν`. -/
 noncomputable def densityPowerAffinity (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ) : ℝ :=
   ∫ x, f₁ x ^ β * f₂ x ^ (1 - β) ∂ν
+
 theorem densityPowerAffinity_def (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ) :
     densityPowerAffinity ν β f₁ f₂ = ∫ x, f₁ x ^ β * f₂ x ^ (1 - β) ∂ν := by rfl
 
@@ -381,6 +420,7 @@ theorem densityPowerAffinity_def (ν : Measure α) (β : ℝ) (f₁ f₂ : α �
 noncomputable def densitySymRenyi (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ) : ℝ :=
   (1 / (β - 1)) * Real.log
     ((1 / 2) * (densityPowerAffinity ν β f₁ f₂ + densityPowerAffinity ν β f₂ f₁))
+
 theorem densitySymRenyi_def (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ) :
     densitySymRenyi ν β f₁ f₂ = (1 / (β - 1)) * Real.log
       ((1 / 2) * (densityPowerAffinity ν β f₁ f₂ + densityPowerAffinity ν β f₂ f₁)) := by rfl
@@ -388,12 +428,14 @@ theorem densitySymRenyi_def (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ
 /-- The **density Bhattacharyya distance** `-Real.log (∫ x, √(f₁ x * f₂ x) ∂ν)`. -/
 noncomputable def densityBhattacharyya (ν : Measure α) (f₁ f₂ : α → ℝ) : ℝ :=
   -Real.log (∫ x, √(f₁ x * f₂ x) ∂ν)
+
 theorem densityBhattacharyya_def (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityBhattacharyya ν f₁ f₂ = -Real.log (∫ x, √(f₁ x * f₂ x) ∂ν) := by rfl
 
 /-- The **density Hellinger contrast** `1 - ∫ x, √(f₁ x * f₂ x) ∂ν`. -/
 noncomputable def densityHellingerContrast (ν : Measure α) (f₁ f₂ : α → ℝ) : ℝ :=
   1 - ∫ x, √(f₁ x * f₂ x) ∂ν
+
 theorem densityHellingerContrast_def (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityHellingerContrast ν f₁ f₂ = 1 - ∫ x, √(f₁ x * f₂ x) ∂ν := by rfl
 
@@ -550,15 +592,18 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {f f₁ f₂ : α �
 theorem densityHellingerContrast_comm (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityHellingerContrast ν f₁ f₂ = densityHellingerContrast ν f₂ f₁ := by
   simp only [densityHellingerContrast_def, mul_comm]
+
 theorem densityHellingerContrast_self (hf : IsProbDensity ν f) :
     densityHellingerContrast ν f f = 0 := by
   rw [densityHellingerContrast_def, ← densityPowerAffinity_half_eq_integral_sqrt hf.ae_nonneg
     hf.ae_nonneg, densityPowerAffinity_self (by norm_num) hf, sub_self]
+
 theorem densityHellingerContrast_nonneg (hf₁ : IsProbDensity ν f₁) (hf₂ : IsProbDensity ν f₂) :
     0 ≤ densityHellingerContrast ν f₁ f₂ := by
   rw [densityHellingerContrast_def, ← densityPowerAffinity_half_eq_integral_sqrt hf₁.ae_nonneg
     hf₂.ae_nonneg]
   linarith [densityPowerAffinity_le_one (β := 1 / 2) (by norm_num) (by norm_num) hf₁ hf₂]
+
 theorem densityHellingerContrast_le_one (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityHellingerContrast ν f₁ f₂ ≤ 1 := by
   have hnn : 0 ≤ ∫ x, √(f₁ x * f₂ x) ∂ν := integral_nonneg fun _ ↦ Real.sqrt_nonneg _
@@ -612,10 +657,12 @@ theorem isStochasticDistanceOn_densityHellingerContrast (ν : Measure α) :
 theorem densityBhattacharyya_comm (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densityBhattacharyya ν f₁ f₂ = densityBhattacharyya ν f₂ f₁ := by
   simp only [densityBhattacharyya_def, mul_comm]
+
 theorem densityBhattacharyya_self (hf : IsProbDensity ν f) :
     densityBhattacharyya ν f f = 0 := by
   rw [densityBhattacharyya_def, ← densityPowerAffinity_half_eq_integral_sqrt hf.ae_nonneg
     hf.ae_nonneg, densityPowerAffinity_self (by norm_num) hf, Real.log_one, neg_zero]
+
 theorem densityBhattacharyya_nonneg (hf₁ : IsProbDensity ν f₁) (hf₂ : IsProbDensity ν f₂) :
     0 ≤ densityBhattacharyya ν f₁ f₂ := by
   rw [densityBhattacharyya_def, ← densityPowerAffinity_half_eq_integral_sqrt hf₁.ae_nonneg
@@ -671,6 +718,7 @@ theorem isStochasticDistanceOn_densityBhattacharyya (ν : Measure α) :
 theorem densitySymRenyi_comm (ν : Measure α) (β : ℝ) (f₁ f₂ : α → ℝ) :
     densitySymRenyi ν β f₁ f₂ = densitySymRenyi ν β f₂ f₁ := by
   rw [densitySymRenyi_def, densitySymRenyi_def, add_comm]
+
 theorem densitySymRenyi_one_sub {β : ℝ} (hβ₀ : β ≠ 0) (hβ₁ : β ≠ 1) (ν : Measure α)
     (f₁ f₂ : α → ℝ) :
     densitySymRenyi ν (1 - β) f₁ f₂ = ((1 - β) / β) * densitySymRenyi ν β f₁ f₂ := by
@@ -679,9 +727,11 @@ theorem densitySymRenyi_one_sub {β : ℝ} (hβ₀ : β ≠ 0) (hβ₁ : β ≠ 
   have hcoef : 1 / (1 - β - 1) = (1 - β) / β * (1 / (β - 1)) := by
     field_simp [hβ₀, sub_ne_zero.2 hβ₁]; ring
   rw [hcoef, mul_assoc]
+
 theorem densitySymRenyi_self {β : ℝ} (hβ₀ : 0 < β) (hf : IsProbDensity ν f) :
     densitySymRenyi ν β f f = 0 := by
   rw [densitySymRenyi_def, densityPowerAffinity_self hβ₀.ne' hf]; norm_num
+
 theorem densitySymRenyi_nonneg {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1)
     (hf₁ : IsProbDensity ν f₁) (hf₂ : IsProbDensity ν f₂) :
     0 ≤ densitySymRenyi ν β f₁ f₂ := by
@@ -765,8 +815,10 @@ theorem densitySymKL_comm (ν : Measure α) (f₁ f₂ : α → ℝ) :
     densitySymKL ν f₁ f₂ = densitySymKL ν f₂ f₁ := by
   rw [densitySymKL_def, densitySymKL_def]
   congr 1; exact integral_congr_ae (ae_of_all _ fun x ↦ sub_mul_log_div_comm (f₁ x) (f₂ x))
+
 @[simp, grind =] theorem densitySymKL_self (ν : Measure α) (f : α → ℝ) :
     densitySymKL ν f f = 0 := by simp [densitySymKL_def]
+
 theorem densitySymKL_nonneg (hf₁ : ∀ᵐ x ∂ν, 0 < f₁ x) (hf₂ : ∀ᵐ x ∂ν, 0 < f₂ x) :
     0 ≤ densitySymKL ν f₁ f₂ := by
   rw [densitySymKL_def]
@@ -898,6 +950,7 @@ section Witnesses
 /-- Non-vacuity and non-tautology witnesses for `IsStochasticDistance` on `ℝ`. -/
 theorem isStochasticDistance_abs_sub : IsStochasticDistance (fun x y : ℝ ↦ |x - y|) :=
   ⟨⟨fun _ _ ↦ abs_nonneg _, fun _ ↦ by simp⟩, fun _ _ ↦ abs_sub_comm _ _⟩
+
 theorem not_isStochasticDistance_sub : ¬ IsStochasticDistance (fun x y : ℝ ↦ x - y) := fun h ↦ by
   have h01 := h.nonneg 0 1; norm_num at h01
 

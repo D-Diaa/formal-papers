@@ -41,23 +41,34 @@ local notation "E₂" => EuclideanSpace ℝ (Fin 2)
 local notation "S₁" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 private def e₀Vec : E₂ := EuclideanSpace.single 0 1
+
 private def e₁Vec : E₂ := EuclideanSpace.single 1 1
+
 private def perp₂ (x : E₂) : E₂ := -x 1 • e₀Vec + x 0 • e₁Vec
+
 private lemma perp₂_apply_zero (x : E₂) : perp₂ x 0 = -x 1 := by simp [perp₂, e₀Vec, e₁Vec]
+
 private lemma perp₂_apply_one (x : E₂) : perp₂ x 1 = x 0 := by simp [perp₂, e₀Vec, e₁Vec]
+
 private lemma inner_eq_finTwo (x y : E₂) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := by
   simp [PiLp.inner_apply, Fin.sum_univ_two]; ring
+
 private lemma norm_sq_eq_finTwo (x : E₂) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_finTwo]; ring
+
 private lemma inner_perp₂_self (x : E₂) : ⟪perp₂ x, x⟫ = 0 := by
   rw [inner_eq_finTwo, perp₂_apply_zero, perp₂_apply_one]; ring
+
 private lemma inner_self_perp₂ (x : E₂) : ⟪x, perp₂ x⟫ = 0 := by
   rw [real_inner_comm, inner_perp₂_self]
+
 private lemma norm_perp₂ (x : E₂) : ‖perp₂ x‖ = ‖x‖ :=
   sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _) |>.mp <| by
     rw [norm_sq_eq_finTwo, norm_sq_eq_finTwo, perp₂_apply_zero, perp₂_apply_one]; ring
+
 private lemma perp₂_smul (c : ℝ) (x : E₂) : perp₂ (c • x) = c • perp₂ x := by
   ext i; fin_cases i <;> simp [perp₂_apply_zero, perp₂_apply_one]
+
 private lemma perp₂_neg (x : E₂) : perp₂ (-x) = -perp₂ x := by simpa using perp₂_smul (-1) x
 
 private lemma ortho_decomp_unit {e : E₂} (he : ‖e‖ = 1) (x : E₂) :
@@ -83,17 +94,25 @@ private lemma norm_sq_ortho_unit {e : E₂} (he : ‖e‖ = 1) (x : E₂) :
     _ = (x 0 * e 0 + x 1 * e 1) ^ 2 + (x 0 * -e 1 + x 1 * e 0) ^ 2 := by ring
 
 private def uVec (θ : ℝ) : E₂ := Real.cos θ • e₀Vec + Real.sin θ • e₁Vec
+
 private def uPerp (θ : ℝ) : E₂ := -Real.sin θ • e₀Vec + Real.cos θ • e₁Vec
+
 private lemma uVec_apply_zero (θ : ℝ) : uVec θ 0 = Real.cos θ := by simp [uVec, e₀Vec, e₁Vec]
+
 private lemma uVec_apply_one (θ : ℝ) : uVec θ 1 = Real.sin θ := by simp [uVec, e₀Vec, e₁Vec]
+
 private lemma norm_uVec (θ : ℝ) : ‖uVec θ‖ = 1 :=
   sq_eq_sq₀ (norm_nonneg _) zero_le_one |>.mp <| by
   rw [norm_sq_eq_finTwo, uVec_apply_zero, uVec_apply_one, Real.cos_sq_add_sin_sq, one_pow]
+
 private def uSphere (θ : ℝ) : S₁ := ⟨uVec θ, mem_sphere_zero_iff_norm.mpr (norm_uVec θ)⟩
+
 private lemma continuous_uVec : Continuous uVec :=
   (Real.continuous_cos.smul continuous_const).add (Real.continuous_sin.smul continuous_const)
+
 private lemma continuous_uPerp : Continuous uPerp :=
   (Real.continuous_sin.neg.smul continuous_const).add (Real.continuous_cos.smul continuous_const)
+
 private lemma continuous_uSphere : Continuous uSphere := continuous_uVec.subtype_mk _
 
 private lemma uVec_injOn_Ioo : Set.InjOn uVec (Ioo 0 (2 * Real.pi)) := fun θ₁ h₁ θ₂ h₂ heq ↦ by
@@ -357,15 +376,18 @@ private def suppPt {T : Finset E₂} (hT : T.Nonempty) {r : ℝ}
     (hne : (planarBallInter T r).Nonempty)
     (u : S₁) : E₂ :=
   Classical.choose ((planarBallInterBody hT hne).exists_mem_inner_eq_innerSupportFun (u : E₂))
+
 private lemma suppPt_mem {T : Finset E₂} (hT : T.Nonempty) {r : ℝ}
     (hne : (planarBallInter T r).Nonempty) (u : S₁) : suppPt hT hne u ∈ planarBallInter T r :=
   (Classical.choose_spec
     ((planarBallInterBody hT hne).exists_mem_inner_eq_innerSupportFun (u : E₂))).1
+
 private lemma inner_suppPt_eq {T : Finset E₂} (hT : T.Nonempty) {r : ℝ}
     (hne : (planarBallInter T r).Nonempty) (u : S₁) :
     ⟪suppPt hT hne u, (u : E₂)⟫ = (planarBallInterBody hT hne).innerSupportFun (u : E₂) :=
   (Classical.choose_spec
     ((planarBallInterBody hT hne).exists_mem_inner_eq_innerSupportFun (u : E₂))).2
+
 private lemma suppPt_eq_of_forall_inner_le {T : Finset E₂} (hT : T.Nonempty) {r : ℝ}
     (hne : (planarBallInter T r).Nonempty) (u : S₁) {x : E₂} (hx : x ∈ planarBallInter T r)
     (hle : ∀ y ∈ planarBallInter T r, ⟪y, (u : E₂)⟫ ≤ ⟪x, (u : E₂)⟫) : suppPt hT hne u = x :=
@@ -427,9 +449,13 @@ private lemma continuous_suppPt {T : Finset E₂} (hT : T.Nonempty) {r : ℝ}
     linarith
 
 private def dPair (z₁ z₂ : E₂) : ℝ := dist z₁ z₂ / 2
+
 private def ePair (z₁ z₂ : E₂) : E₂ := (dist z₁ z₂)⁻¹ • (z₂ - z₁)
+
 private def nPair (z₁ z₂ : E₂) : E₂ := perp₂ (ePair z₁ z₂)
+
 private def mPair (z₁ z₂ : E₂) : E₂ := (1 / 2 : ℝ) • (z₁ + z₂)
+
 /-- The intersection point of the circles $\partial B(z_1, r)$ and $\partial B(z_2, r)$ in
 $\mathbb{R}^2$ lying on the positive oriented normal side of $z_2 - z_1$. -/
 def planarDiskVertex (z₁ z₂ : E₂) (r : ℝ) : E₂ :=
@@ -447,20 +473,25 @@ theorem continuousAt_planarDiskVertex (z₁ z₂ : E₂) (r₀ : ℝ) :
     ContinuousAt (planarDiskVertex z₁ z₂) r₀ :=
   (continuous_const.add ((Real.continuous_sqrt.comp
     ((continuous_pow 2).sub continuous_const)).smul continuous_const)).continuousAt
+
 private def vertCap (z₁ z₂ : E₂) (r : ℝ) : Set S₁ :=
   {u : S₁ | Real.sqrt (r ^ 2 - dPair z₁ z₂ ^ 2) / r ≤ ⟪(u : E₂), nPair z₁ z₂⟫}
+
 private lemma norm_ePair {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) : ‖ePair z₁ z₂‖ = 1 := by
   have hd : 0 < dist z₁ z₂ := dist_pos.mpr hz
   rw [ePair, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hd.le), ← dist_eq_norm,
     dist_comm z₂ z₁, inv_mul_cancel₀ hd.ne']
+
 private lemma norm_nPair {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) : ‖nPair z₁ z₂‖ = 1 := by
   rw [nPair, norm_perp₂, norm_ePair hz]
+
 private lemma norm_sq_comb_ePair_nPair {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (a b : ℝ) :
     ‖a • ePair z₁ z₂ + b • nPair z₁ z₂‖ ^ 2 = a ^ 2 + b ^ 2 := by
   have he := norm_ePair hz
   rw [norm_sq_ortho_unit he, nPair, inner_add_left, inner_add_left, real_inner_smul_left,
     real_inner_smul_left, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq, he, norm_perp₂, he, inner_perp₂_self, inner_self_perp₂]; ring
+
 private lemma inner_comb_ePair_nPair {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (a₁ b₁ a₂ b₂ : ℝ) :
     ⟪a₁ • ePair z₁ z₂ + b₁ • nPair z₁ z₂, a₂ • ePair z₁ z₂ + b₂ • nPair z₁ z₂⟫ =
       a₁ * a₂ + b₁ * b₂ := by
@@ -470,6 +501,7 @@ private lemma inner_comb_ePair_nPair {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (a�
     real_inner_smul_right, real_inner_smul_left, real_inner_smul_right,
     real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq, norm_perp₂, he, inner_perp₂_self, inner_self_perp₂]; ring
+
 private lemma vPair_sub_left {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (r : ℝ) :
     planarDiskVertex z₁ z₂ r - z₁ =
       dPair z₁ z₂ • ePair z₁ z₂ + Real.sqrt (r ^ 2 - dPair z₁ z₂ ^ 2) • nPair z₁ z₂ := by
@@ -477,6 +509,7 @@ private lemma vPair_sub_left {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (r : ℝ) :
   rw [planarDiskVertex, add_sub_right_comm, show mPair z₁ z₂ - z₁ = dPair z₁ z₂ • ePair z₁ z₂ by
     simp only [mPair, dPair, ePair, smul_smul]
     rw [show (dist z₁ z₂ / 2) * (dist z₁ z₂)⁻¹ = (1 / 2 : ℝ) by field_simp [hd]]; module]
+
 private lemma vPair_sub_right {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (r : ℝ) :
     planarDiskVertex z₁ z₂ r - z₂ =
       (-dPair z₁ z₂) • ePair z₁ z₂ + Real.sqrt (r ^ 2 - dPair z₁ z₂ ^ 2) • nPair z₁ z₂ := by
@@ -485,6 +518,7 @@ private lemma vPair_sub_right {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) (r : ℝ) 
     show mPair z₁ z₂ - z₂ = (-dPair z₁ z₂) • ePair z₁ z₂ by
     simp only [mPair, dPair, ePair, smul_smul]
     rw [show -(dist z₁ z₂ / 2) * (dist z₁ z₂)⁻¹ = -(1 / 2 : ℝ) by field_simp [hd]]; module]
+
 /-- Distance from `planarDiskVertex z₁ z₂ r` to the first center `z₁` equals `r`. -/
 theorem dist_planarDiskVertex_left {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) {r : ℝ}
     (hd : dist z₁ z₂ / 2 < r) : dist (planarDiskVertex z₁ z₂ r) z₁ = r := by
@@ -502,6 +536,7 @@ theorem dist_planarDiskVertex_right {z₁ z₂ : E₂} (hz : z₁ ≠ z₂) {r :
   rw [dist_eq_norm]; refine sq_eq_sq₀ (norm_nonneg _) (hd0.trans hd').le |>.mp ?_
   rw [vPair_sub_right hz, norm_sq_comb_ePair_nPair hz]
   nlinarith [Real.sq_sqrt (show 0 ≤ r ^ 2 - dPair z₁ z₂ ^ 2 by nlinarith)]
+
 private lemma nPair_swap (z₁ z₂ : E₂) : nPair z₂ z₁ = -nPair z₁ z₂ := by
   rw [nPair, show ePair z₂ z₁ = -ePair z₁ z₂ by
     simp only [ePair, dist_comm z₂ z₁, ← smul_neg, neg_sub], perp₂_neg, ← nPair]

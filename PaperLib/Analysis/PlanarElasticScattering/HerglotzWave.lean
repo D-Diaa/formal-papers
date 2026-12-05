@@ -81,23 +81,30 @@ section UnitCircleAndPrefactor
 /-- Unit direction vector `d(θ) = (cos θ, sin θ)` on the planar unit circle `𝕊¹`. -/
 noncomputable def unitCircleDir (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   planarRealVecMk (Real.cos θ) (Real.sin θ)
+
 /-- Definitional unfolding of `unitCircleDir`. -/
 lemma unitCircleDir_def (θ : ℝ) :
     unitCircleDir θ = planarRealVecMk (Real.cos θ) (Real.sin θ) := rfl
+
 /-- First coordinate `(unitCircleDir θ) 0 = cos θ`. -/
 @[simp, grind =] lemma unitCircleDir_zero_apply (θ : ℝ) : unitCircleDir θ 0 = Real.cos θ := rfl
+
 /-- Second coordinate `(unitCircleDir θ) 1 = sin θ`. -/
 @[simp, grind =] lemma unitCircleDir_one_apply (θ : ℝ) : unitCircleDir θ 1 = Real.sin θ := rfl
 
 /-- Counterclockwise unit tangent `d^⊥(θ) = orthogVec (unitCircleDir θ) = (-sin θ, cos θ)`. -/
 noncomputable def unitCircleTan (θ : ℝ) : EuclideanSpace ℝ (Fin 2) := orthogVec (unitCircleDir θ)
+
 /-- Definitional unfolding of `unitCircleTan`. -/
 lemma unitCircleTan_def (θ : ℝ) : unitCircleTan θ = orthogVec (unitCircleDir θ) := rfl
+
 /-- Simplification `orthogVec (unitCircleDir θ) = unitCircleTan θ`. -/
 @[simp, grind =] lemma orthogVec_unitCircleDir (θ : ℝ) :
     orthogVec (unitCircleDir θ) = unitCircleTan θ := rfl
+
 /-- First coordinate `(unitCircleTan θ) 0 = -sin θ`. -/
 @[simp, grind =] lemma unitCircleTan_zero_apply (θ : ℝ) : unitCircleTan θ 0 = -Real.sin θ := rfl
+
 /-- Second coordinate `(unitCircleTan θ) 1 = cos θ`. -/
 @[simp, grind =] lemma unitCircleTan_one_apply (θ : ℝ) : unitCircleTan θ 1 = Real.cos θ := rfl
 
@@ -106,29 +113,36 @@ lemma unitCircleTan_def (θ : ℝ) : unitCircleTan θ = orthogVec (unitCircleDir
   have hsq : ‖unitCircleDir θ‖ ^ 2 = 1 := by
     rw [unitCircleDir_def, norm_sq_planarRealVecMk, Real.cos_sq_add_sin_sq]
   nlinarith [hsq, norm_nonneg (unitCircleDir θ)]
+
 /-- Unit Euclidean norm `‖unitCircleTan θ‖ = 1` for every angle `θ ∈ ℝ`. -/
 @[simp, grind =] theorem norm_unitCircleTan (θ : ℝ) : ‖unitCircleTan θ‖ = 1 := by
   rw [unitCircleTan_def, norm_orthogVec, norm_unitCircleDir]
+
 /-- Orthogonality `⟪unitCircleDir θ, unitCircleTan θ⟫_ℝ = 0`. -/
 @[simp, grind =] theorem inner_unitCircleDir_unitCircleTan (θ : ℝ) :
     ⟪unitCircleDir θ, unitCircleTan θ⟫_ℝ = 0 := by rw [unitCircleTan_def, inner_self_orthogVec]
+
 /-- The unit-circle direction `θ ↦ unitCircleDir θ` is `2π`-periodic. -/
 theorem unitCircleDir_periodic : Function.Periodic unitCircleDir (2 * Real.pi) := fun θ ↦
   euclideanRealFinTwo_ext (by simp [Real.cos_add_two_pi]) (by simp [Real.sin_add_two_pi])
+
 /-- The unit-circle tangent `θ ↦ unitCircleTan θ` is `2π`-periodic. -/
 theorem unitCircleTan_periodic : Function.Periodic unitCircleTan (2 * Real.pi) := fun θ ↦
   euclideanRealFinTwo_ext (by simp [Real.sin_add_two_pi]) (by simp [Real.cos_add_two_pi])
+
 /-- Continuity of `θ ↦ unitCircleDir θ`. -/
 lemma continuous_unitCircleDir : Continuous unitCircleDir := by
   rw [show unitCircleDir = fun θ ↦ Real.cos θ • planarRealVecMk 1 0 +
     Real.sin θ • planarRealVecMk 0 1 by ext θ i; fin_cases i <;> simp]
   exact (Real.continuous_cos.smul continuous_const).add (Real.continuous_sin.smul continuous_const)
+
 /-- Continuity of `θ ↦ unitCircleTan θ`. -/
 lemma continuous_unitCircleTan : Continuous unitCircleTan := by
   rw [show unitCircleTan = fun θ ↦ (-Real.sin θ) • planarRealVecMk 1 0 +
     Real.cos θ • planarRealVecMk 0 1 by ext θ i; fin_cases i <;> simp]
   exact (Real.continuous_sin.neg.smul continuous_const).add
     (Real.continuous_cos.smul continuous_const)
+
 /-- Explicit inner product formula `⟪unitCircleDir θ, x⟫_ℝ = cos θ * x 0 + sin θ * x 1`. -/
 lemma inner_unitCircleDir_eq (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     ⟪unitCircleDir θ, x⟫_ℝ = Real.cos θ * x 0 + Real.sin θ * x 1 := by
@@ -136,12 +150,15 @@ lemma inner_unitCircleDir_eq (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Standard 2D Herglotz phase prefactor `e^{-iπ/4}`. -/
 noncomputable def herglotzPrefactor : ℂ := Complex.exp (-Complex.I * Real.pi / 4)
+
 /-- Definitional unfolding of `herglotzPrefactor`. -/
 lemma herglotzPrefactor_def : herglotzPrefactor = Complex.exp (-Complex.I * Real.pi / 4) := rfl
+
 /-- The Herglotz phase prefactor has unit modulus: `‖herglotzPrefactor‖ = 1`. -/
 @[simp, grind =] lemma norm_herglotzPrefactor : ‖herglotzPrefactor‖ = 1 := by
   rw [herglotzPrefactor_def, show -Complex.I * (Real.pi : ℂ) / 4 =
     ((-Real.pi / 4 : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
 /-- The Herglotz phase prefactor is nonzero. -/
 @[simp] lemma herglotzPrefactor_ne_zero : herglotzPrefactor ≠ 0 := Complex.exp_ne_zero _
 
@@ -155,42 +172,52 @@ section ScalarHerglotz
 noncomputable def scalarHerglotzWave (k : ℝ) (g : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     Complex.exp (Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ)) * g θ
+
 /-- Definitional unfolding of `scalarHerglotzWave`. -/
 lemma scalarHerglotzWave_def (k : ℝ) (g : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     scalarHerglotzWave k g x = ∫ θ in (0 : ℝ)..(2 * Real.pi),
       Complex.exp (Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ)) * g θ := rfl
 
 private lemma two_pi_nonneg : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+
 private lemma volume_Ioc_two_pi_lt_top : volume (Ioc (0 : ℝ) (2 * Real.pi)) < ⊤ := by
   rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
+
 private lemma cos_sq_add_sin_sq_complex (θ : ℝ) :
     (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by exact_mod_cast Real.cos_sq_add_sin_sq θ
+
 private lemma abs_inner_dir_le (θ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     |⟪unitCircleDir θ, v⟫_ℝ| ≤ ‖v‖ := by
   simpa [norm_unitCircleDir] using abs_real_inner_le_norm (unitCircleDir θ) v
+
 private lemma phase_norm (k θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     ‖Complex.exp (Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ))‖ = 1 := by
   rw [show Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ) =
     ((k * ⟪unitCircleDir θ, x⟫_ℝ : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
+
 private lemma continuous_phase_angle (k : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     Continuous (fun θ : ℝ ↦ Complex.exp (Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ))) :=
   Complex.continuous_exp.comp (continuous_const.mul
     (Complex.continuous_ofReal.comp (Continuous.inner continuous_unitCircleDir continuous_const)))
+
 private lemma integrableOn_mul_bdd {f g : ℝ → ℂ} (C : ℝ) (hf : Continuous f)
     (hC : ∀ θ, ‖f θ‖ ≤ C) (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) :
     IntegrableOn (fun θ ↦ f θ * g θ) (Ioc 0 (2 * Real.pi)) volume :=
   hg.bdd_mul hf.aestronglyMeasurable (.of_forall hC)
+
 private lemma intervalIntegrable_Ioc {E : Type*} [NormedAddCommGroup E] {f : ℝ → E}
     (hf : IntegrableOn f (Ioc 0 (2 * Real.pi)) volume) :
     IntervalIntegrable f volume 0 (2 * Real.pi) :=
   (intervalIntegrable_iff_integrableOn_Ioc_of_le two_pi_nonneg).mpr hf
+
 private lemma intervalIntegrable_scalarHerglotz (k : ℝ) {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) (x : EuclideanSpace ℝ (Fin 2)) :
     IntervalIntegrable (fun θ ↦ Complex.exp (Complex.I * (k : ℂ) *
       (⟪unitCircleDir θ, x⟫_ℝ : ℂ)) * g θ) volume 0 (2 * Real.pi) :=
   intervalIntegrable_Ioc <| integrableOn_mul_bdd 1 (continuous_phase_angle k x)
     (fun θ ↦ (phase_norm k θ x).le) hg
+
 private lemma integrableOn_coord_mul {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) (j : Fin 2) :
     IntegrableOn (fun θ ↦ (unitCircleDir θ j : ℂ) * g θ) (Ioc 0 (2 * Real.pi)) volume := by
@@ -201,6 +228,7 @@ private lemma integrableOn_coord_mul {g : ℝ → ℂ}
   · rw [Complex.norm_real]; fin_cases j
     · exact Real.abs_cos_le_one θ
     · exact Real.abs_sin_le_one θ
+
 private lemma integrableOn_tan_coord_mul {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) (j : Fin 2) :
     IntegrableOn (fun θ ↦ (unitCircleTan θ j : ℂ) * g θ) (Ioc 0 (2 * Real.pi)) volume := by
@@ -215,19 +243,23 @@ private lemma integrableOn_tan_coord_mul {g : ℝ → ℂ}
 /-- The scalar Herglotz wave with zero density vanishes identically. -/
 @[simp, grind =] lemma scalarHerglotzWave_zero_density (k : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     scalarHerglotzWave k (0 : ℝ → ℂ) x = 0 := by simp [scalarHerglotzWave_def]
+
 /-- At wavenumber `k = 0`, the scalar Herglotz wave equals `∫_0^{2π} g(θ) dθ`. -/
 lemma scalarHerglotzWave_zero_waveNumber (g : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     scalarHerglotzWave 0 g x = ∫ θ in (0 : ℝ)..(2 * Real.pi), g θ := by
   simp [scalarHerglotzWave_def]
+
 /-- Explicit trigonometric representation of `scalarHerglotzWave`. -/
 lemma scalarHerglotzWave_eq_integral_cos_sin (k : ℝ) (g : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     scalarHerglotzWave k g x = ∫ θ in (0 : ℝ)..(2 * Real.pi),
       Complex.exp (Complex.I * (k : ℂ) * ((Real.cos θ * x 0 + Real.sin θ * x 1 : ℝ) : ℂ)) * g θ :=
   by simp_rw [scalarHerglotzWave_def, inner_unitCircleDir_eq]
+
 /-- Negation commutes with `scalarHerglotzWave`. -/
 @[simp] lemma scalarHerglotzWave_neg (k : ℝ) (g : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     scalarHerglotzWave k (fun θ ↦ -g θ) x = -scalarHerglotzWave k g x := by
   simp [scalarHerglotzWave_def, intervalIntegral.integral_neg]
+
 /-- Left multiplication by a complex scalar commutes with `scalarHerglotzWave`. -/
 @[simp] lemma scalarHerglotzWave_const_mul (k : ℝ) (c : ℂ) (g : ℝ → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -237,6 +269,7 @@ lemma scalarHerglotzWave_eq_integral_cos_sin (k : ℝ) (g : ℝ → ℂ) (x : Eu
     c * (Complex.exp (Complex.I * (k : ℂ) * (⟪unitCircleDir θ, x⟫_ℝ : ℂ)) * g θ) from
       fun θ ↦ by ring]
   exact intervalIntegral.integral_const_mul c _
+
 /-- Additivity of `scalarHerglotzWave` in the density. -/
 lemma scalarHerglotzWave_add (k : ℝ) {g₁ g₂ : ℝ → ℂ}
     (h₁ : IntegrableOn g₁ (Ioc 0 (2 * Real.pi)) volume)
@@ -246,6 +279,7 @@ lemma scalarHerglotzWave_add (k : ℝ) {g₁ g₂ : ℝ → ℂ}
   rw [scalarHerglotzWave_def, scalarHerglotzWave_def, scalarHerglotzWave_def]; simp_rw [mul_add]
   exact intervalIntegral.integral_add (intervalIntegrable_scalarHerglotz k h₁ x)
     (intervalIntegrable_scalarHerglotz k h₂ x)
+
 /-- Subtractivity of `scalarHerglotzWave` in the density. -/
 lemma scalarHerglotzWave_sub (k : ℝ) {g₁ g₂ : ℝ → ℂ}
     (h₁ : IntegrableOn g₁ (Ioc 0 (2 * Real.pi)) volume)
@@ -255,6 +289,7 @@ lemma scalarHerglotzWave_sub (k : ℝ) {g₁ g₂ : ℝ → ℂ}
   rw [scalarHerglotzWave_def, scalarHerglotzWave_def, scalarHerglotzWave_def]; simp_rw [mul_sub]
   exact intervalIntegral.integral_sub (intervalIntegrable_scalarHerglotz k h₁ x)
     (intervalIntegrable_scalarHerglotz k h₂ x)
+
 /-- Two densities equal a.e. on `(0, 2π]` generate the same scalar Herglotz wave everywhere. -/
 lemma scalarHerglotzWave_congr_ae (k : ℝ) {g₁ g₂ : ℝ → ℂ}
     (h : g₁ =ᵐ[volume.restrict (Ioc 0 (2 * Real.pi))] g₂) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -268,6 +303,7 @@ private lemma norm_prod_inner_le {n : ℕ} (θ : ℝ) (v : Fin n → EuclideanSp
     ‖∏ j : Fin n, (⟪unitCircleDir θ, v j⟫_ℝ : ℂ)‖ ≤ ∏ j : Fin n, ‖v j‖ := by
   rw [norm_prod]; gcongr with j _
   simpa only [Complex.norm_real, Real.norm_eq_abs] using abs_inner_dir_le θ (v j)
+
 private lemma integrableOn_prod_inner (k : ℝ) {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) (x₀ : EuclideanSpace ℝ (Fin 2))
     (n : ℕ) (v : Fin n → EuclideanSpace ℝ (Fin 2)) :
@@ -285,6 +321,7 @@ private lemma integrableOn_prod_inner (k : ℝ) {g : ℝ → ℂ}
   exact integrableOn_mul_bdd (∏ j : Fin n, ‖v j‖) (hcont Finset.univ)
     (fun θ ↦ norm_prod_inner_le θ v)
     (integrableOn_mul_bdd 1 (continuous_phase_angle k x₀) (fun θ ↦ (phase_norm k θ x₀).le) hg)
+
 private lemma prod_inner_update {n : ℕ} [DecidableEq (Fin n)] (θ : ℝ)
     (v : Fin n → EuclideanSpace ℝ (Fin 2)) (i : Fin n) (w : EuclideanSpace ℝ (Fin 2)) :
     (∏ j : Fin n, (⟪unitCircleDir θ, Function.update v i w j⟫_ℝ : ℂ)) =
@@ -416,10 +453,12 @@ theorem analyticOnNhd_scalarHerglotzWave (k : ℝ) {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) :
     AnalyticOnNhd ℝ (scalarHerglotzWave k g) Set.univ := fun x₀ _ ↦
   ⟨scalarHerglotzSeries k g hg x₀, ⊤, hasFPowerSeriesOnBall_scalarHerglotzWave k hg x₀⟩
+
 /-- Every scalar Herglotz wave with `L¹` density `g` is `C^n` for any `n : ℕ∞ω`. -/
 theorem contDiff_scalarHerglotzWave (k : ℝ) {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) (n : ℕ∞ω) :
     ContDiff ℝ n (scalarHerglotzWave k g) := (analyticOnNhd_scalarHerglotzWave k hg).contDiff
+
 /-- Every scalar Herglotz wave with `L¹` density `g` is everywhere Fréchet differentiable. -/
 theorem differentiable_scalarHerglotzWave (k : ℝ) {g : ℝ → ℂ}
     (hg : IntegrableOn g (Ioc 0 (2 * Real.pi)) volume) :
@@ -734,6 +773,7 @@ noncomputable def herglotzWave2D (lam mu rho omega : ℝ) (gp gs : ℝ → ℂ)
       longitudinalPlaneWave lam mu rho omega (unitCircleDir θ) x +
     (((Real.sqrt (sWaveNumber mu rho omega / omega) : ℝ) : ℂ) * gs θ) •
       shearPlaneWave mu rho omega (unitCircleDir θ) x
+
 /-- Definitional unfolding of `herglotzWave2D`. -/
 lemma herglotzWave2D_def (lam mu rho omega : ℝ) (gp gs : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     herglotzWave2D lam mu rho omega gp gs x = herglotzPrefactor • ∫ θ in (0 : ℝ)..(2 * Real.pi),
@@ -826,6 +866,7 @@ theorem herglotzWave2D_apply (lam mu rho omega : ℝ) {gp gs : ℝ → ℂ}
 /-- The elastic Herglotz wave with zero densities vanishes identically. -/
 @[simp, grind =] lemma herglotzWave2D_zero (lam mu rho omega : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     herglotzWave2D lam mu rho omega (0 : ℝ → ℂ) (0 : ℝ → ℂ) x = 0 := by simp [herglotzWave2D_def]
+
 /-- Negation commutes with `herglotzWave2D`. -/
 @[simp] lemma herglotzWave2D_neg (lam mu rho omega : ℝ) (gp gs : ℝ → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -833,6 +874,7 @@ theorem herglotzWave2D_apply (lam mu rho omega : ℝ) {gp gs : ℝ → ℂ}
       -herglotzWave2D lam mu rho omega gp gs x := by
   rw [herglotzWave2D_def, herglotzWave2D_def]
   simp_rw [mul_neg, neg_smul, ← neg_add, intervalIntegral.integral_neg, smul_neg]
+
 /-- Complex scalar multiplication commutes with `herglotzWave2D`. -/
 @[simp] lemma herglotzWave2D_const_smul (lam mu rho omega : ℝ) (c : ℂ) (gp gs : ℝ → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -850,6 +892,7 @@ theorem herglotzWave2D_apply (lam mu rho omega : ℝ) {gp gs : ℝ → ℂ}
             shearPlaneWave mu rho omega (unitCircleDir θ) x)
     from fun θ ↦ by rw [smul_add, smul_smul, smul_smul]; congr 1 <;> (congr 1; ring)]
   rw [intervalIntegral.integral_smul, smul_comm herglotzPrefactor c]
+
 /-- Additivity of `herglotzWave2D` in `(gp, gs)`. -/
 lemma herglotzWave2D_add (lam mu rho omega : ℝ) {gp₁ gs₁ gp₂ gs₂ : ℝ → ℂ}
     (hgp₁ : IntegrableOn gp₁ (Ioc 0 (2 * Real.pi)) volume)
@@ -868,6 +911,7 @@ lemma herglotzWave2D_add (lam mu rho omega : ℝ) {gp₁ gs₁ gp₂ gs₂ : ℝ
   rw [scalarHerglotzWave_add _ (integrableOn_coord_mul hgp₁ i) (integrableOn_coord_mul hgp₂ i),
     scalarHerglotzWave_add _ (integrableOn_tan_coord_mul hgs₁ i)
       (integrableOn_tan_coord_mul hgs₂ i)]; ring
+
 /-- Subtractivity of `herglotzWave2D` in `(gp, gs)`. -/
 lemma herglotzWave2D_sub (lam mu rho omega : ℝ) {gp₁ gs₁ gp₂ gs₂ : ℝ → ℂ}
     (hgp₁ : IntegrableOn gp₁ (Ioc 0 (2 * Real.pi)) volume)
@@ -886,6 +930,7 @@ lemma herglotzWave2D_sub (lam mu rho omega : ℝ) {gp₁ gs₁ gp₂ gs₂ : ℝ
   rw [scalarHerglotzWave_sub _ (integrableOn_coord_mul hgp₁ i) (integrableOn_coord_mul hgp₂ i),
     scalarHerglotzWave_sub _ (integrableOn_tan_coord_mul hgs₁ i)
       (integrableOn_tan_coord_mul hgs₂ i)]; ring
+
 /-- Pairs of densities agreeing a.e. on `(0, 2π]` generate the same elastic Herglotz wave. -/
 lemma herglotzWave2D_congr_ae (lam mu rho omega : ℝ) {gp₁ gs₁ gp₂ gs₂ : ℝ → ℂ}
     (hp : gp₁ =ᵐ[volume.restrict (Ioc 0 (2 * Real.pi))] gp₂)
@@ -914,12 +959,14 @@ theorem analyticOnNhd_herglotzWave2D (lam mu rho omega : ℝ) {gp gs : ℝ → �
     x 0 • planarVecMk 1 0 + herglotzWave2D lam mu rho omega gp gs x 1 • planarVecMk 0 1 by
     ext x i; fin_cases i <;> simp]
   exact ((hcoord 0).smul analyticOnNhd_const).add ((hcoord 1).smul analyticOnNhd_const)
+
 /-- Every 2D elastic Herglotz wave with `L¹` densities `(gp, gs)` is `C^n` for any `n : ℕ∞ω`. -/
 theorem contDiff_herglotzWave2D (lam mu rho omega : ℝ) {gp gs : ℝ → ℂ}
     (hgp : IntegrableOn gp (Ioc 0 (2 * Real.pi)) volume)
     (hgs : IntegrableOn gs (Ioc 0 (2 * Real.pi)) volume) (n : ℕ∞ω) :
     ContDiff ℝ n (herglotzWave2D lam mu rho omega gp gs) :=
   (analyticOnNhd_herglotzWave2D lam mu rho omega hgp hgs).contDiff
+
 /-- Every 2D elastic Herglotz wave with `L¹` densities `(gp, gs)` is everywhere differentiable. -/
 theorem differentiable_herglotzWave2D (lam mu rho omega : ℝ) {gp gs : ℝ → ℂ}
     (hgp : IntegrableOn gp (Ioc 0 (2 * Real.pi)) volume)

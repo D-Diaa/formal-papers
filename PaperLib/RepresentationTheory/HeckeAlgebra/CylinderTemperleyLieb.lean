@@ -53,8 +53,10 @@ private noncomputable def conjByUnit {A : Type*} [Ring A] [Algebra R A] (c : Aˣ
   map_zero' := by simp
   map_add' x y := by simp only [mul_add, add_mul]
   commutes' r := by rw [← Algebra.commutes _ (c : A), mul_assoc, Units.mul_inv, mul_one]
+
 private lemma conjByUnit_apply {A : Type*} [Ring A] [Algebra R A] (c : Aˣ) (x : A) :
     conjByUnit (R := R) c x = (c : A) * x * ↑c⁻¹ := rfl
+
 private lemma stage_linearMap_ext {d : ℕ} {M : Type*} [AddCommMonoid M] [Module R M]
     {F G : GeneralizedTypeB R u (d + 2) →ₗ[R] M}
     (hconj : ∀ (a : GeneralizedTypeB R u (d + 1)) (k : ℤ), F (strandIncl R u (d + 1) a *
@@ -90,6 +92,7 @@ private lemma stage_linearMap_ext {d : ℕ} {M : Type*} [AddCommMonoid M] [Modul
       simp only [mul_assoc]
     rw [hrew]
     exact hlastG a _
+
 private lemma mul_comm_stage_one (x y : GeneralizedTypeB R u 1) : x * y = y * x := by
   have hscalar : ∀ a : GeneralizedTypeB R u 0,
       strandIncl R u 0 a = algebraMap R _ ((algEquivZero R u).symm a) := by
@@ -115,6 +118,7 @@ private lemma mul_comm_stage_one (x y : GeneralizedTypeB R u 1) : x * y = y * x 
       rw [← Algebra.smul_def, ← Algebra.smul_def, smul_mul_smul_comm, smul_mul_smul_comm,
         ← Units.val_mul, ← Units.val_mul, ← zpow_add, ← zpow_add, add_comm kx ky,
         mul_comm ((algEquivZero R u).symm ax)]
+
 private lemma lastG_mul_strandIncl_conjLoop_mul_lastG (d : ℕ) (k : ℤ) :
     g (R := R) (n := d + 2) u (Fin.last d) * strandIncl R u (d + 1)
         (((unitConjLoop u (Fin.last d) ^ k : (GeneralizedTypeB R u (d + 1))ˣ) :
@@ -135,6 +139,7 @@ private lemma lastG_mul_strandIncl_conjLoop_mul_lastG (d : ℕ) (k : ℤ) :
     have hval := congrArg Units.val hu
     simpa only [Units.val_mul, val_unitG, val_inv_unitG, strandIncl_unitConjLoop_zpow] using hval
   rw [htp, mul_sub, ← Algebra.commutes, ← Algebra.smul_def, sub_add_cancel]
+
 private lemma markovTrace_incl_mul_lastG_mul_incl {z : R} {s : ℤ → R} (hs : s 0 = 1) {d : ℕ}
     (a b : GeneralizedTypeB R u (d + 1)) : markovTrace R u z s (d + 2)
       (strandIncl R u (d + 1) a * g (n := d + 2) u (Fin.last d) * strandIncl R u (d + 1) b) =
@@ -152,6 +157,7 @@ noncomputable def sigmaRelator {n : ℕ} (i : Fin (n - 2)) : GeneralizedTypeB R 
   let g₁ := g u ⟨i.1, by omega⟩
   let g₂ := g u ⟨i.1 + 1, by omega⟩
   1 + (u : R) • (g₁ + g₂) + ((u : R) ^ 2) • (g₁ * g₂ + g₂ * g₁) + ((u : R) ^ 3) • (g₁ * g₂ * g₁)
+
 /-- `sigmaRelator u i` agrees with the image under `typeAHom R u n` of Jones's relation (11.6)
 `TauCeti.TypeAHeckeAlgebra.jonesRelator`. -/
 theorem sigmaRelator_eq_typeAHom_jonesRelator {n : ℕ} (i : Fin (n - 2)) :
@@ -160,11 +166,13 @@ theorem sigmaRelator_eq_typeAHom_jonesRelator {n : ℕ} (i : Fin (n - 2)) :
   simp only [sigmaRelator, TauCeti.TypeAHeckeAlgebra.jonesRelator_def, map_add, map_one,
     map_mul, map_smul, typeAHom_T, smul_add, smul_mul_smul_comm]
   match_scalars <;> ring
+
 /-- Strand inclusion preserves `sigmaRelator`. -/
 @[simp]
 theorem strandIncl_sigmaRelator {n : ℕ} (i : Fin (n - 2)) : strandIncl R u n (sigmaRelator u i) =
       sigmaRelator (n := n + 1) u ⟨i.1, by omega⟩ := by
   simp [sigmaRelator]
+
 /-- Factorization `sigmaRelator u 0 = V₀ + u • (V₀ * g_1 * V₀)` in `GeneralizedTypeB R u 3`, where
 `V₀ = 1 + u • g_0`. -/
 private lemma sigmaRelator_zero_eq_V0 : sigmaRelator (R := R) (n := 3) u ⟨0, by decide⟩ =
@@ -179,6 +187,7 @@ private lemma sigmaRelator_zero_eq_V0 : sigmaRelator (R := R) (n := 3) u ⟨0, b
     map_add, map_one, map_smul, strandIncl_g, add_mul, mul_add, one_mul,
     mul_one, smul_add, smul_mul_assoc, mul_smul_comm, smul_smul]
   abel
+
 private lemma g_mul_V0 :
     g (R := R) (n := 2) u ⟨0, by decide⟩ * (1 + (u : R) • g (n := 2) u ⟨0, by decide⟩) =
       (u : R) • (1 + (u : R) • g (n := 2) u ⟨0, by decide⟩) := by
@@ -187,6 +196,7 @@ private lemma g_mul_V0 :
     show (u : R) * ((u : R) - ↑u⁻¹) = (u : R) * (u : R) - 1 by linear_combination -hu,
     sub_smul, one_smul]
   abel
+
 private lemma V0_mul_g :
     (1 + (u : R) • g (R := R) (n := 2) u ⟨0, by decide⟩) * g (n := 2) u ⟨0, by decide⟩ =
       (u : R) • (1 + (u : R) • g (n := 2) u ⟨0, by decide⟩) := by
@@ -195,6 +205,7 @@ private lemma V0_mul_g :
     show (u : R) * ((u : R) - ↑u⁻¹) = (u : R) * (u : R) - 1 by linear_combination -hu,
     sub_smul, one_smul]
   abel
+
 private lemma V0_mul_conjLoop_one_zpow_mul_V0 (m : ℤ) :
     (1 + (u : R) • g (n := 2) u ⟨0, by decide⟩) *
       ((unitConjLoop u (Fin.last 0).succ ^ m : (GeneralizedTypeB R u 2)ˣ) :
@@ -226,6 +237,7 @@ private lemma V0_mul_conjLoop_one_zpow_mul_V0 (m : ℤ) :
     _ = _ := by
         rw [V0_mul_g, hg_inv_V0, smul_mul_assoc, mul_smul_comm, smul_mul_assoc, smul_smul,
           Units.inv_mul, one_smul]
+
 private lemma g_mul_sigmaRelator {n : ℕ} (i : Fin (n - 2)) :
     g (R := R) u ⟨i.1, by omega⟩ * sigmaRelator u i = (u : R) • sigmaRelator u i ∧
     sigmaRelator (R := R) u i * g u ⟨i.1, by omega⟩ = (u : R) • sigmaRelator u i ∧
@@ -279,6 +291,7 @@ private lemma g_mul_sigmaRelator {n : ℕ} (i : Fin (n - 2)) :
   · rw [sigmaRelator_eq_typeAHom_jonesRelator, ← typeAHom_T, ← map_mul, hj1_right, map_smul]
   · rw [sigmaRelator_eq_typeAHom_jonesRelator, ← typeAHom_T, ← map_mul, hj2_left, map_smul]
   · rw [sigmaRelator_eq_typeAHom_jonesRelator, ← typeAHom_T, ← map_mul, hj2_right, map_smul]
+
 /-- Adjacent `sigmaRelator` elements are conjugate in `(GeneralizedTypeB R u n)ˣ`. -/
 private lemma conj_sigmaRelator_succ {n : ℕ} (k : ℕ) (hk : k + 3 < n) :
     ∃ B : (GeneralizedTypeB R u n)ˣ, conjByUnit (R := R) B (sigmaRelator u ⟨k, by omega⟩) =
@@ -308,24 +321,29 @@ private lemma conj_sigmaRelator_succ {n : ℕ} (k : ℕ) (hk : k + 3 < n) :
     rw [conjByUnit_apply, ← val_unitG u ⟨k + 1, by omega⟩, ← val_unitG u ⟨k + 2, by omega⟩]
     simpa only [g₁, g₂, Units.val_mul] using congrArg Units.val (mul_inv_eq_iff_eq_mul.mpr hu)
   simp only [sigmaRelator, map_add, map_one, map_smul, map_mul, hB0, hB1]
+
 variable (R) in
 /-- Two-sided ideal of `GeneralizedTypeB R u n` generated by all Temperley–Lieb cubic relators
 $\sigma_{i,i+1}(u)$. -/
 noncomputable def sigmaIdeal (n : ℕ) : TwoSidedIdeal (GeneralizedTypeB R u n) :=
   TwoSidedIdeal.span (Set.range (sigmaRelator (R := R) (n := n) u))
+
 variable (R) in
 /-- The generalized Temperley–Lieb algebra of type $B$, $\mathcal{TL}_{1,n}(u)$, defined as the
 quotient of $\mathcal{H}_{1,n}(u)$ by the two-sided ideal `sigmaIdeal R u n`. -/
 noncomputable abbrev TemperleyLiebTypeB (n : ℕ) : Type _ := (sigmaIdeal R u n).ringCon.Quotient
+
 variable (R) in
 /-- Canonical surjective quotient $R$-algebra homomorphism
 $\mathcal{H}_{1,n}(u) \twoheadrightarrow \mathcal{TL}_{1,n}(u)$. -/
 noncomputable def toTemperleyLiebTypeB (n : ℕ) :
     GeneralizedTypeB R u n →ₐ[R] TemperleyLiebTypeB R u n := (sigmaIdeal R u n).ringCon.mkₐ R
+
 /-- Every cubic relator `sigmaRelator u i` belongs to `sigmaIdeal R u n`. -/
 theorem sigmaRelator_mem_sigmaIdeal {n : ℕ} (i : Fin (n - 2)) :
     sigmaRelator (R := R) u i ∈ sigmaIdeal R u n :=
   TwoSidedIdeal.subset_span ⟨i, rfl⟩
+
 /-- `toTemperleyLiebTypeB` kills every `sigmaRelator u i`. -/
 @[simp]
 theorem toTemperleyLiebTypeB_sigmaRelator {n : ℕ} (i : Fin (n - 2)) :
@@ -334,20 +352,24 @@ theorem toTemperleyLiebTypeB_sigmaRelator {n : ℕ} (i : Fin (n - 2)) :
   have hker := (TwoSidedIdeal.mem_ker (sigmaIdeal R u n).ringCon.mk' (x := sigmaRelator u i)).symm
   rw [TwoSidedIdeal.ker_ringCon_mk'] at hker
   exact hker.mpr hmem
+
 /-- `toTemperleyLiebTypeB` is surjective. -/
 theorem toTemperleyLiebTypeB_surjective (n : ℕ) :
     Function.Surjective (toTemperleyLiebTypeB R u n) := Quot.mk_surjective
+
 /-- Predicate that a normalized loop trace parameter sequence $s : \mathbb{Z} \to R$ ($s_0 = 1$)
 satisfies the Kauffman-bracket solid-torus two-step linear recurrence
 $s_{k+1} + ((1 + u^2) s_1^2 - s_2) s_{k-1} = (1 + u^2) s_1 s_k$ for all $k \in \mathbb{Z}$. -/
 def IsKauffmanLoopSeq (s : ℤ → R) : Prop := ∀ k : ℤ,
     s (k + 1) + ((1 + (u : R) ^ 2) * s 1 ^ 2 - s 2) * s (k - 1) = (1 + (u : R) ^ 2) * s 1 * s k
+
 /-- Unfolding equivalence for `IsKauffmanLoopSeq`. -/
 theorem isKauffmanLoopSeq_iff {s : ℤ → R} :
     IsKauffmanLoopSeq u s ↔ ∀ k : ℤ,
       s (k + 1) + ((1 + (u : R) ^ 2) * s 1 ^ 2 - s 2) * s (k - 1) =
         (1 + (u : R) ^ 2) * s 1 * s k := by
   rfl
+
 /-- Exact evaluation of `markovTrace` on `t^k * (t'_2)^m * sigmaRelator u 0` in
 `GeneralizedTypeB R u 3`:
 $\mathrm{tr}_3(t^k (t'_2)^m \sigma_{0,1}(u)) = (u(1 + u^2)z + 1)(s_k s_m + u z s_{k+m})$. -/
@@ -488,6 +510,7 @@ theorem markovTrace_t_zpow_conjLoop_two_sigmaRelator {z : R} {s : ℤ → R} (hs
         (strandIncl R u 2 V₀ * g (n := 3) u (Fin.last 1) * strandIncl R u 2 V₀)) = _
   rw [hpart1, hpart2]
   ring
+
 /-- Exact evaluation of `markovTrace` on `sigmaRelator u i` for every `n` and `i : Fin (n - 2)`:
 $\mathrm{tr}_n(\sigma_{i,i+1}(u)) = (u z + 1)(u(1 + u^2)z + 1)$. -/
 theorem markovTrace_sigmaRelator {z : R} {s : ℤ → R} (hs : s 0 = 1) {n : ℕ} (i : Fin (n - 2)) :
@@ -536,6 +559,7 @@ theorem markovTrace_sigmaRelator {z : R} {s : ℤ → R} (hs : s 0 = 1) {n : ℕ
               (strandIncl_sigmaRelator u ⟨k, by omega⟩).symm
             rw [hsub, htr.map_strandIncl]
             exact ih ⟨k, by omega⟩
+
 /-- Exact evaluation of `(1 + u^2) * tr_3(t^k * t'_1 * t'_2 * sigmaRelator u 0)` when
 `u * (1 + u^2) * z + 1 = 0`: it equals the Kauffman-bracket loop recurrence defect
 `s (k + 2) + ((1 + u^2) * s 1 ^ 2 - s 2) * s k - (1 + u^2) * s 1 * s (k + 1)`. -/
@@ -798,6 +822,7 @@ theorem markovTrace_triple_conjLoop_sigmaRelator {z : R} {s : ℤ → R} (hs : s
   rw [hpart1, hpart2]
   linear_combination ((1 + (u : R) ^ 2) * s 1 * s (k + 1) + s 2 * s k +
       ((u : R) * (1 + (u : R) ^ 2) * z - 1) * s (k + 2)) * hz
+
 private lemma markovTrace_kill_loopQuad {z : R} {s : ℤ → R} (hs : s 0 = 1)
     (hloop : IsKauffmanLoopSeq u s) :
     let α : R := (1 + (u : R) ^ 2) * s 1
@@ -916,6 +941,7 @@ private lemma markovTrace_kill_loopQuad {z : R} {s : ℤ → R} (hs : s 0 = 1)
             (↑C⁻¹ * (y * x * (C : GeneralizedTypeB R u (m + 1))))) := by
         rw [htr.mul_comm (m + 1) (y * x * C)]; simp only [mul_assoc]
     _ = 0 := hQ0_stage m _
+
 /-- When `u * (1 + u^2) * z + 1 = 0` and `s` (`s 0 = 1`) is a Kauffman-bracket loop sequence for
 `u`, `markovTrace R u z s n` vanishes on `sigmaIdeal R u n` for every `n : ℕ`. -/
 theorem markovTrace_eq_zero_of_mem_sigmaIdeal {z : R} {s : ℤ → R} (hs : s 0 = 1)
@@ -1270,6 +1296,7 @@ theorem markovTrace_eq_zero_of_mem_sigmaIdeal {z : R} {s : ℤ → R} (hs : s 0 
             ← mul_assoc a (B : GeneralizedTypeB R u (d' + 4)),
             htr.mul_comm (d' + 4) _ ↑B⁻¹, ← mul_assoc]
           exact hlow d' le_rfl _
+
 variable (R) in
 /-- Quotient Markov trace functional $\overline{\mathrm{tr}}_n : \mathcal{TL}_{1,n}(u) \to R$
 induced when $u(1 + u^2)z + 1 = 0$ and $s$ ($s_0 = 1$) is a Kauffman-bracket loop sequence. -/
@@ -1286,6 +1313,7 @@ noncomputable def tlMarkovTrace {z : R} {s : ℤ → R}
   map_smul' r x := by
     refine Quotient.inductionOn x fun a ↦ ?_
     exact map_smul (markovTrace R u z s n) r a
+
 /-- `tlMarkovTrace` factors `markovTrace` through `toTemperleyLiebTypeB`. -/
 @[simp]
 theorem tlMarkovTrace_toTemperleyLiebTypeB {z : R} {s : ℤ → R} (hs : s 0 = 1)
@@ -1293,6 +1321,7 @@ theorem tlMarkovTrace_toTemperleyLiebTypeB {z : R} {s : ℤ → R} (hs : s 0 = 1
     {n : ℕ} (x : GeneralizedTypeB R u n) :
     tlMarkovTrace R u hs hz hloop n (toTemperleyLiebTypeB R u n x) =
       markovTrace R u z s n x := (rfl)
+
 /-- `tlMarkovTrace` is tracial on `TemperleyLiebTypeB R u n`. -/
 theorem tlMarkovTrace_mul_comm {z : R} {s : ℤ → R} (hs : s 0 = 1)
     (hz : (u : R) * (1 + (u : R) ^ 2) * z + 1 = 0) (hloop : IsKauffmanLoopSeq u s)
@@ -1302,6 +1331,7 @@ theorem tlMarkovTrace_mul_comm {z : R} {s : ℤ → R} (hs : s 0 = 1)
   obtain ⟨b, rfl⟩ := toTemperleyLiebTypeB_surjective u n y
   rw [← map_mul, ← map_mul, tlMarkovTrace_toTemperleyLiebTypeB, tlMarkovTrace_toTemperleyLiebTypeB]
   exact (isMarkovTraceTower_markovTrace u z s hs).mul_comm n a b
+
 /-- Converse necessity under the topological braiding parameter `u * (1 + u^2) * z + 1 = 0`:
 over any commutative ring `R`, if `markovTrace R u z s 3` vanishes on `sigmaIdeal R u 3`, then
 `s` is necessarily a Kauffman-bracket loop sequence for `u`. -/
@@ -1317,6 +1347,7 @@ theorem isKauffmanLoopSeq_of_markovTrace_vanishes {z : R} {s : ℤ → R} (hs : 
   rw [hvanish _ hmem, mul_zero, show k - 1 + 2 = k + 1 by ring,
     show k - 1 + 1 = k by ring] at heval
   linear_combination -heval
+
 /-- Complete characterization over an integral domain `R`: for `s 0 = 1`, `markovTrace R u z s n`
 vanishes on `sigmaIdeal R u n` for all `n : ℕ` (equivalently for `n = 3`) if and only if either
 `u * (1 + u^2) * z + 1 = 0` and `IsKauffmanLoopSeq u s`, or else `u * z + 1 = 0` and `s` is a

@@ -47,6 +47,7 @@ private lemma quotient_mk_modByMonic (Q A : F[X]) :
     Ideal.Quotient.mk (Ideal.span {Q}) (A %ₘ Q) = Ideal.Quotient.mk (Ideal.span {Q}) A := by
   refine Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr ⟨-(A /ₘ Q), ?_⟩)
   have hdiv := modByMonic_add_div A Q; linear_combination hdiv
+
 private lemma eq_of_mk_eq_of_natDegree_lt {Q p q : F[X]}
     (h : Ideal.Quotient.mk (Ideal.span {Q}) p = Ideal.Quotient.mk (Ideal.span {Q}) q)
     (hp : p.natDegree < Q.natDegree) (hq : q.natDegree < Q.natDegree) : p = q := by
@@ -64,6 +65,7 @@ noncomputable def modTopAddChar (Q : F[X]) (ψ : AddChar F ℂ) :
       ((lcoeff F (Q.natDegree - 1)).comp (modByMonicHom Q)).toAddMonoidHom fun _ hp ↦ by
         simp [(modByMonic_eq_zero_iff_dvd hQ).mpr (Ideal.mem_span_singleton.mp hp)])
   else 1
+
 /-- Definitional unfolding of `PaperLib.Polynomial.modTopAddChar`. -/
 theorem modTopAddChar_def (Q : F[X]) (ψ : AddChar F ℂ) [Decidable Q.Monic] :
     modTopAddChar Q ψ = if hQ : Q.Monic then
@@ -71,13 +73,16 @@ theorem modTopAddChar_def (Q : F[X]) (ψ : AddChar F ℂ) [Decidable Q.Monic] :
         ((lcoeff F (Q.natDegree - 1)).comp (modByMonicHom Q)).toAddMonoidHom fun _ hp ↦ by
           simp [(modByMonic_eq_zero_iff_dvd hQ).mpr (Ideal.mem_span_singleton.mp hp)])
     else 1 := by unfold modTopAddChar; split_ifs <;> rfl
+
 @[simp, grind =] theorem modTopAddChar_mk {Q : F[X]} (hQ : Q.Monic) (ψ : AddChar F ℂ) (A : F[X]) :
     modTopAddChar Q ψ (Ideal.Quotient.mk (Ideal.span {Q}) A) =
       ψ ((A %ₘ Q).coeff (Q.natDegree - 1)) := by
   classical rw [modTopAddChar_def, dite_eq_left hQ]; rfl
+
 /-- When $Q \in F[X]$ is not monic, `modTopAddChar Q ψ` defaults to $1$. -/
 theorem modTopAddChar_of_not_monic {Q : F[X]} (hQ : ¬ Q.Monic) (ψ : AddChar F ℂ) :
     modTopAddChar Q ψ = 1 := by classical rw [modTopAddChar_def]; exact dite_eq_right hQ
+
 @[simp, grind =] theorem modTopAddChar_one (Q : F[X]) : modTopAddChar Q (1 : AddChar F ℂ) = 1 := by
   by_cases hQ : Q.Monic
   · ext x; obtain ⟨A, rfl⟩ := Ideal.Quotient.mk_surjective x; simp [modTopAddChar_mk hQ]
@@ -117,14 +122,17 @@ when $Q \neq 0$, and $0$ when $Q = 0$. -/
 noncomputable def polyGaussSum {Q : F[X]}
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (ψ : AddChar F ℂ) : ℂ := by
   classical exact if Q ≠ 0 then ∑ᶠ x : F[X] ⧸ Ideal.span {Q}, χ x * modTopAddChar Q ψ x else 0
+
 /-- Definitional unfolding of `PaperLib.Polynomial.polyGaussSum`. -/
 theorem polyGaussSum_def {Q : F[X]} (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (ψ : AddChar F ℂ)
     [Decidable (Q ≠ 0)] : polyGaussSum χ ψ =
       if Q ≠ 0 then ∑ᶠ x : F[X] ⧸ Ideal.span {Q}, χ x * modTopAddChar Q ψ x else 0 := by
   unfold polyGaussSum; split_ifs <;> rfl
+
 @[simp, grind =] theorem polyGaussSum_zero
     (χ : MulChar (F[X] ⧸ Ideal.span {(0 : F[X])}) ℂ) (ψ : AddChar F ℂ) :
     polyGaussSum χ ψ = 0 := by classical simp [polyGaussSum_def]
+
 /-- `Finset.univ` presentation of `PaperLib.Polynomial.polyGaussSum` for $Q \neq 0$. -/
 theorem polyGaussSum_eq_sum {Q : F[X]} [Fintype (F[X] ⧸ Ideal.span {Q})] (hQ : Q ≠ 0)
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (ψ : AddChar F ℂ) :
@@ -345,10 +353,12 @@ private lemma isOddAtInfty_inv {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}
     rw [← PaperLib.MulChar.mul_polyEval, inv_mul_cancel, PaperLib.MulChar.one_polyEval,
       ite_eq_left hcop]
   rwa [h1, one_mul] at hmul
+
 private noncomputable def constRestrictionMulChar {Q : F[X]}
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) : MulChar F ℂ :=
   MulChar.ofUnitHom
     (χ.toUnitHom.comp (Units.map (algebraMap F (F[X] ⧸ Ideal.span {Q})).toMonoidHom))
+
 private lemma constRestrictionMulChar_unit {Q : F[X]}
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (c : Fˣ) :
     constRestrictionMulChar χ c.1 = PaperLib.MulChar.polyEval χ (C c.1) := by
@@ -360,6 +370,7 @@ private lemma constRestrictionMulChar_unit {Q : F[X]}
 noncomputable def constGaussSum {Q : F[X]}
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (ψ : AddChar F ℂ) : ℂ :=
   ∑ᶠ c : Fˣ, PaperLib.MulChar.polyEval χ (C c.1) * ψ c.1
+
 /-- `Finset.univ` evaluation of `PaperLib.Polynomial.constGaussSum` under `[Fintype Fˣ]`. -/
 theorem constGaussSum_def [Fintype Fˣ] {Q : F[X]}
     (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) (ψ : AddChar F ℂ) :
@@ -399,17 +410,20 @@ private lemma monicOfCoeff_eq_X_pow_add_sum {K : Type*} [CommRing K] [Nontrivial
   · rw [ite_eq_right hgt.ne', zero_add,
       coeff_eq_zero_of_natDegree_lt (by rw [TauCeti.Polynomial.natDegree_monicOfCoeff]; exact hgt),
       Finset.sum_eq_zero fun j _ ↦ ite_eq_right (j.2.trans hgt).ne']
+
 private lemma addChar_map_sum {ι A M : Type*} [AddCommMonoid A] [CommMonoid M] (φ : AddChar A M)
     (s : Finset ι) (f : ι → A) : φ (∑ i ∈ s, f i) = ∏ i ∈ s, φ (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, φ.map_add_eq_mul, ih]
+
 private lemma modTopAddChar_mk_C_mul {F : Type*} [Field F] {Q : F[X]} (hQ : Q.Monic)
     (ψ : AddChar F ℂ) (b : F) (p : F[X]) :
     modTopAddChar Q ψ (Ideal.Quotient.mk (Ideal.span {Q}) (C b * p)) =
       ψ (b * (p %ₘ Q).coeff (Q.natDegree - 1)) := by
   rw [modTopAddChar_mk hQ, ← smul_eq_C_mul, smul_modByMonic, smul_eq_C_mul, coeff_C_mul]
+
 private lemma coeff_monic_mul_X_pow_modByMonic {F : Type*} [Field F] {Q h : F[X]} (hQ : Q.Monic)
     (hh : h.Monic) {k : ℕ} (hdeg : h.natDegree + k ≤ Q.natDegree - 1) (hd : 1 ≤ Q.natDegree) :
     ((h * X ^ k) %ₘ Q).coeff (Q.natDegree - 1) =
@@ -598,6 +612,7 @@ theorem polyGaussSum_inv_mul_sum_monicOfDegreeFinset {Q : F[X]}
     · simp_rw [ite_eq_left hm]; exact (Finset.mul_sum _ _ _).symm
     · simp_rw [ite_eq_right hm]; exact Finset.sum_const_zero
   · rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ m₀)]
+
 /-- **Exact norm of the top degree-slice sum** (`\label{lem:pd-gauss-functional-eq}`(ii)):
 $\bigl\|\sum_{f \in \mathcal{M}_{\deg Q - 1, |F|}} \chi(f)\bigr\| = (\sqrt{|F|})^{\deg Q - 1}$. -/
 theorem norm_sum_monicOfDegreeFinset_sub_one_of_odd_primitive {Q : F[X]}
@@ -621,6 +636,7 @@ theorem norm_sum_monicOfDegreeFinset_sub_one_of_odd_primitive {Q : F[X]}
       show 2 * (Q.natDegree - 1) = (Q.natDegree - 1) + (Q.natDegree - 1) by omega, pow_add] at hnorm
   exact mul_left_cancel₀ (mul_ne_zero (pow_ne_zero _ hs_pos.ne') hs_pos.ne')
     (by linear_combination hnorm)
+
 /-- Nonvanishing of the top degree-slice sum for odd primitive $\chi$. -/
 theorem sum_monicOfDegreeFinset_sub_one_ne_zero_of_odd_primitive {Q : F[X]}
     (hQ : Q.Monic) (hd : 1 ≤ Q.natDegree) {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ}
@@ -628,6 +644,7 @@ theorem sum_monicOfDegreeFinset_sub_one_ne_zero_of_odd_primitive {Q : F[X]}
     ∑ f ∈ monicOfDegreeFinset F (Q.natDegree - 1), PaperLib.MulChar.polyEval χ f ≠ 0 := by
   rw [← norm_ne_zero_iff, norm_sum_monicOfDegreeFinset_sub_one_of_odd_primitive hQ hd hodd hprim]
   exact pow_ne_zero _ (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)).ne'
+
 /-- **Unit-norm root-number functional equation** (`\label{lem:pd-gauss-functional-eq}`(ii)):
 $(\sqrt{|F|})^{\deg Q - 1} \sum_{f \in \mathcal{M}_{n, |F|}} \chi(f) = \varepsilon\,|F|^n
 \sum_{h \in \mathcal{M}_{\deg Q - 1 - n, |F|}} \chi^{-1}(h)$ with $\|\varepsilon\| = 1$. -/
@@ -669,6 +686,7 @@ theorem polyGaussSum_one_right {F : Type*} [Field F] [Finite F] {Q : F[X]} (hQ :
   let _ : Fintype (F[X] ⧸ Ideal.span {Q}) := Fintype.ofFinite _
   rw [polyGaussSum_eq_sum hQ, show (∑ x, χ x * modTopAddChar Q 1 x) = gaussSum χ (modTopAddChar Q 1)
     from rfl, modTopAddChar_one]; exact gaussSum_one_right hχ
+
 /-- **Non-vacuity witness over $\mathbb{F}_5$** ($Q = X(X - 1)$): $\exists \psi \neq 1$ and
 $\chi \in \mathcal{X}_{\mathrm{odd}}^{\mathrm{prim}}(Q)$ with $\|G(\chi, \psi)\| = 5$ and
 $\bigl\|\sum_{f \in \mathcal{M}_{1, 5}} \chi(f)\bigr\| = \sqrt{5}$. -/

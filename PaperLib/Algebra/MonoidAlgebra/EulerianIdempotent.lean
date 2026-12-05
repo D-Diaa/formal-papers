@@ -136,6 +136,7 @@ def cyclePerm (n : ℕ) : Perm (Fin n) := finRotate n
 theorem cyclePerm_def (n : ℕ) : cyclePerm n = finRotate n := rfl
 
 @[simp] theorem cyclePerm_zero : cyclePerm 0 = 1 := rfl
+
 @[simp] theorem cyclePerm_one : cyclePerm 1 = 1 := Subsingleton.elim _ _
 
 @[simp, grind =] theorem cyclePerm_apply {n : ℕ} (i : Fin (n + 1)) :
@@ -589,10 +590,12 @@ theorem descentSum_def (n k : ℕ) :
 
 @[simp, grind =] theorem descentSum_zero (n : ℕ) : descentSum R n 0 = 0 := by
   simp [descentSum_def]
+
 /-- For `1 ≤ n` and `n < k`, `descentSum R n k = 0`. -/
 theorem descentSum_eq_zero_of_gt {n k : ℕ} (hn : 1 ≤ n) (hk : n < k) :
     descentSum R n k = 0 := by
   rw [descentSum_def, Equiv.Perm.permDescentSlice_eq_empty_of_gt hn hk, Finset.sum_empty]
+
 @[simp] theorem descentSum_one_eq_one (n : ℕ) : descentSum R n 1 = 1 := by
   rw [descentSum_def, Equiv.Perm.permDescentSlice_one_eq_singleton_one, Finset.sum_singleton]; rfl
 
@@ -610,6 +613,7 @@ noncomputable def circDescentSum (n k : ℕ) : MonoidAlgebra R (Equiv.Perm (Fin 
 /-- Definitional expansion of `circDescentSum`. -/
 theorem circDescentSum_def (n k : ℕ) :
     circDescentSum R n k = ∑ σ ∈ Equiv.Perm.circDescentSlice n k, single σ (1 : R) := rfl
+
 @[simp, grind =] theorem coeff_circDescentSum (n k : ℕ) (σ : Equiv.Perm (Fin n)) :
     (circDescentSum R n k).coeff σ = if σ.circDescentCount = k then (1 : R) else 0 := by
   classical
@@ -622,12 +626,15 @@ noncomputable def cyclicNorm (n : ℕ) : MonoidAlgebra R (Equiv.Perm (Fin n)) :=
 /-- Definitional expansion of `cyclicNorm`. -/
 theorem cyclicNorm_def (n : ℕ) :
     cyclicNorm R n = ∑ i ∈ Finset.range n, single (Equiv.Perm.cyclePerm n ^ i) (1 : R) := rfl
+
 /-- Indexing `cyclicNorm` over `Fin n`. -/
 theorem cyclicNorm_eq_sum_fin (n : ℕ) :
     cyclicNorm R n = ∑ i : Fin n, single (Equiv.Perm.cyclePerm n ^ i.val) (1 : R) := by
   rw [cyclicNorm_def,
     Fin.sum_univ_eq_sum_range (fun i ↦ single (Equiv.Perm.cyclePerm n ^ i) (1 : R))]
+
 @[simp] theorem cyclicNorm_zero : cyclicNorm R 0 = 0 := by simp [cyclicNorm_def]
+
 @[simp] theorem cyclicNorm_one : cyclicNorm R 1 = 1 := by simp [cyclicNorm_def, one_def]
 
 end DescentSums
@@ -1099,14 +1106,19 @@ noncomputable def invLinearEquiv : MonoidAlgebra R G ≃ₗ[R] MonoidAlgebra R G
 /-- Definitional expansion of `invLinearEquiv`. -/
 theorem invLinearEquiv_def (x : MonoidAlgebra R G) :
     invLinearEquiv R G x = mapDomain (·⁻¹) x := rfl
+
 @[simp, grind =] theorem invLinearEquiv_single (g : G) (r : R) :
     invLinearEquiv R G (single g r) = single g⁻¹ r := by simp [invLinearEquiv_def]
+
 @[simp, grind =] theorem coeff_invLinearEquiv (x : MonoidAlgebra R G) (g : G) :
     (invLinearEquiv R G x).coeff g = x.coeff g⁻¹ :=
   Finsupp.mapDomain_equiv_apply (f := Equiv.inv G) x.coeff g
+
 @[simp] theorem invLinearEquiv_symm : (invLinearEquiv R G).symm = invLinearEquiv R G := rfl
+
 @[simp] theorem invLinearEquiv_invLinearEquiv (x : MonoidAlgebra R G) :
     invLinearEquiv R G (invLinearEquiv R G x) = x := (invLinearEquiv R G).left_inv x
+
 @[simp] theorem invLinearEquiv_one : invLinearEquiv R G 1 = 1 := by simp [one_def]
 
 end InversionDuality
@@ -1168,12 +1180,15 @@ noncomputable def invEulerianIdempotent (n p : ℕ) : MonoidAlgebra ℚ (Equiv.P
 theorem invEulerianIdempotent_def (n p : ℕ) :
     invEulerianIdempotent n p = invLinearEquiv ℚ (Equiv.Perm (Fin n)) (eulerianIdempotent n p) :=
   rfl
+
 @[simp] theorem invEulerianIdempotent_zero (n : ℕ) : invEulerianIdempotent n 0 = 0 := by
   simp [invEulerianIdempotent_def]
+
 /-- For `n < p`, `invEulerianIdempotent n p = 0`. -/
 theorem invEulerianIdempotent_eq_zero_of_gt {n p : ℕ} (hp : n < p) :
     invEulerianIdempotent n p = 0 := by
   simp [invEulerianIdempotent_def, eulerianIdempotent_eq_zero_of_gt hp]
+
 @[simp] theorem invEulerianIdempotent_one_one : invEulerianIdempotent 1 1 = 1 := by
   simp [invEulerianIdempotent_def]
 

@@ -152,14 +152,18 @@ variable {Λ : Type*} [AddCommGroup Λ] {H : AddSubgroup Λ}
 private def liftAddSubgroup : (x : WithTop Λ) → (∀ γ : Λ, x = ↑γ → γ ∈ H) → WithTop H
   | ⊤, _ => ⊤
   | (γ : Λ), h => ↑(⟨γ, h γ rfl⟩ : H)
+
 private theorem map_val_liftAddSubgroup (x : WithTop Λ) (hx : ∀ γ : Λ, x = ↑γ → γ ∈ H) :
     WithTop.map (Subtype.val : H → Λ) (liftAddSubgroup x hx) = x := by cases x <;> rfl
+
 private theorem map_val_eq_iff {x y : WithTop H} :
     WithTop.map (Subtype.val : H → Λ) x = WithTop.map Subtype.val y ↔ x = y := by
   cases x <;> cases y <;> simp
+
 private theorem map_val_add (x y : WithTop H) :
     WithTop.map (Subtype.val : H → Λ) (x + y) =
       WithTop.map Subtype.val x + WithTop.map Subtype.val y := by cases x <;> cases y <;> rfl
+
 private theorem map_val_le_iff [LinearOrder Λ] {x y : WithTop H} :
     WithTop.map (Subtype.val : H → Λ) x ≤ WithTop.map Subtype.val y ↔ x ≤ y := by
   cases x <;> cases y <;> simp

@@ -86,29 +86,36 @@ section SignAwareBounds
 
 /-- Nonnegative positive part $\alpha^+ := \max(\alpha, 0)$ of a real scalar $\alpha$. -/
 def posPartReal (α : ℝ) : ℝ := max α 0
+
 theorem posPartReal_def (α : ℝ) : posPartReal α = max α 0 := by unfold posPartReal; rfl
 
 /-- Nonnegative negative part $\alpha^- := \max(-\alpha, 0)$ of a real scalar $\alpha$. -/
 def negPartReal (α : ℝ) : ℝ := max (-α) 0
+
 theorem negPartReal_def (α : ℝ) : negPartReal α = max (-α) 0 := by unfold negPartReal; rfl
 
 /-- Zero evaluation `posPartReal 0 = 0`. -/
 @[grind =] theorem posPartReal_zero : posPartReal 0 = 0 := by simp [posPartReal_def]
+
 /-- Zero evaluation `negPartReal 0 = 0`. -/
 @[grind =] theorem negPartReal_zero : negPartReal 0 = 0 := by simp [negPartReal_def]
 
 /-- Nonnegativity of `posPartReal α`. -/
 theorem posPartReal_nonneg (α : ℝ) : 0 ≤ posPartReal α := le_max_right α 0
+
 /-- Nonnegativity of `negPartReal α`. -/
 theorem negPartReal_nonneg (α : ℝ) : 0 ≤ negPartReal α := le_max_right (-α) 0
 
 @[simp, grind =]
 theorem posPartReal_of_nonneg {α : ℝ} (h : 0 ≤ α) : posPartReal α = α := max_eq_left h
+
 @[simp, grind =]
 theorem posPartReal_of_nonpos {α : ℝ} (h : α ≤ 0) : posPartReal α = 0 := max_eq_right h
+
 @[simp, grind =]
 theorem negPartReal_of_nonneg {α : ℝ} (h : 0 ≤ α) : negPartReal α = 0 :=
   max_eq_right (neg_nonpos.mpr h)
+
 @[simp, grind =]
 theorem negPartReal_of_nonpos {α : ℝ} (h : α ≤ 0) : negPartReal α = -α :=
   max_eq_left (neg_nonneg.mpr h)
@@ -130,6 +137,7 @@ theorem posPartReal_mul_negPartReal (α : ℝ) : posPartReal α * negPartReal α
 /-- Sign-aware linear lower estimator $\alpha^+ k^L - \alpha^- k^U$ for $\alpha k$ when
 $k \in [k^L, k^U]$. -/
 def signAwareLower (α kL kU : ℝ) : ℝ := posPartReal α * kL - negPartReal α * kU
+
 theorem signAwareLower_def (α kL kU : ℝ) :
     signAwareLower α kL kU = posPartReal α * kL - negPartReal α * kU := by
   unfold signAwareLower; rfl
@@ -137,6 +145,7 @@ theorem signAwareLower_def (α kL kU : ℝ) :
 /-- Sign-aware linear upper estimator $\alpha^+ k^U - \alpha^- k^L$ for $\alpha k$ when
 $k \in [k^L, k^U]$. -/
 def signAwareUpper (α kL kU : ℝ) : ℝ := posPartReal α * kU - negPartReal α * kL
+
 theorem signAwareUpper_def (α kL kU : ℝ) :
     signAwareUpper α kL kU = posPartReal α * kU - negPartReal α * kL := by
   unfold signAwareUpper; rfl
@@ -144,12 +153,15 @@ theorem signAwareUpper_def (α kL kU : ℝ) :
 @[simp, grind =]
 theorem signAwareLower_of_nonneg {α : ℝ} (h : 0 ≤ α) (kL kU : ℝ) :
     signAwareLower α kL kU = α * kL := by simp [signAwareLower_def, h]
+
 @[simp, grind =]
 theorem signAwareLower_of_nonpos {α : ℝ} (h : α ≤ 0) (kL kU : ℝ) :
     signAwareLower α kL kU = α * kU := by simp [signAwareLower_def, h]
+
 @[simp, grind =]
 theorem signAwareUpper_of_nonneg {α : ℝ} (h : 0 ≤ α) (kL kU : ℝ) :
     signAwareUpper α kL kU = α * kU := by simp [signAwareUpper_def, h]
+
 @[simp, grind =]
 theorem signAwareUpper_of_nonpos {α : ℝ} (h : α ≤ 0) (kL kU : ℝ) :
     signAwareUpper α kL kU = α * kL := by simp [signAwareUpper_def, h]
@@ -233,12 +245,14 @@ section TangentSecantEnvelopes
 /-- Secant line joining `(a, f a)` and `(b, f b)` evaluated at `x`. -/
 noncomputable def intervalSecant (f : ℝ → ℝ) (a b x : ℝ) : ℝ :=
   f a + ((f b - f a) / (b - a)) * (x - a)
+
 theorem intervalSecant_def (f : ℝ → ℝ) (a b x : ℝ) :
     intervalSecant f a b x = f a + ((f b - f a) / (b - a)) * (x - a) := by
   unfold intervalSecant; rfl
 
 /-- Tangent line to `f` at `(x₀, f x₀)` with slope `df₀` evaluated at `x`. -/
 def tangentLine (f : ℝ → ℝ) (df₀ x₀ x : ℝ) : ℝ := f x₀ + df₀ * (x - x₀)
+
 theorem tangentLine_def (f : ℝ → ℝ) (df₀ x₀ x : ℝ) :
     tangentLine f df₀ x₀ x = f x₀ + df₀ * (x - x₀) := by
   unfold tangentLine; rfl
@@ -246,6 +260,7 @@ theorem tangentLine_def (f : ℝ → ℝ) (df₀ x₀ x : ℝ) :
 /-- Two-tangent convex lower envelope $\max(T_a(x), T_b(x))$ on `[a, b]`. -/
 def twoTangentLower (f : ℝ → ℝ) (da db a b x : ℝ) : ℝ :=
   max (tangentLine f da a x) (tangentLine f db b x)
+
 theorem twoTangentLower_def (f : ℝ → ℝ) (da db a b x : ℝ) :
     twoTangentLower f da db a b x = max (tangentLine f da a x) (tangentLine f db b x) := by
   unfold twoTangentLower; rfl
@@ -253,6 +268,7 @@ theorem twoTangentLower_def (f : ℝ → ℝ) (da db a b x : ℝ) :
 /-- Two-tangent concave upper envelope $\min(T_a(x), T_b(x))$ on `[a, b]`. -/
 def twoTangentUpper (f : ℝ → ℝ) (da db a b x : ℝ) : ℝ :=
   min (tangentLine f da a x) (tangentLine f db b x)
+
 theorem twoTangentUpper_def (f : ℝ → ℝ) (da db a b x : ℝ) :
     twoTangentUpper f da db a b x = min (tangentLine f da a x) (tangentLine f db b x) := by
   unfold twoTangentUpper; rfl
@@ -646,26 +662,31 @@ namespace BreakpointPartition
 
 /-- Left endpoint $t_0$ of the partition interval. -/
 def left (P : BreakpointPartition) : ℝ := P.points 0
+
 theorem left_def (P : BreakpointPartition) : P.left = P.points 0 := by unfold left; rfl
 
 /-- Right endpoint $t_K$ of the partition interval. -/
 def right (P : BreakpointPartition) : ℝ := P.points (Fin.last P.numSegs)
+
 theorem right_def (P : BreakpointPartition) :
     P.right = P.points (Fin.last P.numSegs) := by unfold right; rfl
 
 /-- Left endpoint of segment `k`. -/
 def segLeft (P : BreakpointPartition) (k : Fin P.numSegs) : ℝ := P.points k.castSucc
+
 theorem segLeft_def (P : BreakpointPartition) (k : Fin P.numSegs) :
     P.segLeft k = P.points k.castSucc := by unfold segLeft; rfl
 
 /-- Right endpoint of segment `k`. -/
 def segRight (P : BreakpointPartition) (k : Fin P.numSegs) : ℝ := P.points k.succ
+
 theorem segRight_def (P : BreakpointPartition) (k : Fin P.numSegs) :
     P.segRight k = P.points k.succ := by unfold segRight; rfl
 
 /-- Closed subinterval $[t_k, t_{k+1}]$ of segment `k`. -/
 def segIcc (P : BreakpointPartition) (k : Fin P.numSegs) : Set ℝ :=
   Set.Icc (P.segLeft k) (P.segRight k)
+
 theorem segIcc_def (P : BreakpointPartition) (k : Fin P.numSegs) :
     P.segIcc k = Set.Icc (P.segLeft k) (P.segRight k) := by unfold segIcc; rfl
 
@@ -718,6 +739,7 @@ theorem eq_endpoints_of_points_mem_segIcc {P : BreakpointPartition} {i : Fin (P.
 /-- Length $t_{k+1} - t_k$ of segment `k`. -/
 def segLength (P : BreakpointPartition) (k : Fin P.numSegs) : ℝ :=
   P.segRight k - P.segLeft k
+
 theorem segLength_def (P : BreakpointPartition) (k : Fin P.numSegs) :
     P.segLength k = P.segRight k - P.segLeft k := by unfold segLength; rfl
 
@@ -729,6 +751,7 @@ theorem segLength_pos (P : BreakpointPartition) (k : Fin P.numSegs) : 0 < P.segL
 /-- Mesh size $\Delta(P) := \max_{0 \le k < K} (t_{k+1} - t_k)$ of a partition `P`. -/
 def meshSize (P : BreakpointPartition) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, P.numSegs_pos⟩⟩) P.segLength
+
 theorem meshSize_def (P : BreakpointPartition) :
     P.meshSize =
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, P.numSegs_pos⟩⟩) P.segLength := by
@@ -785,6 +808,7 @@ noncomputable def segIndex (P : BreakpointPartition) (x : ℝ) : Fin P.numSegs :
   classical
   exact if h : P.left ≤ x ∧ x < P.right then (P.exists_mem_Ico_of_mem_Ico h.1 h.2).choose
     else ⟨P.numSegs - 1, Nat.sub_lt P.numSegs_pos zero_lt_one⟩
+
 theorem segIndex_def (P : BreakpointPartition) (x : ℝ) :
     P.segIndex x = by
       classical
@@ -849,21 +873,25 @@ theorem iUnion_segIcc_eq (P : BreakpointPartition) :
 @[simp, grind =]
 theorem uniform_numSegs (a b : ℝ) (hab : a < b) (K : ℕ) (hK : 0 < K) :
     (uniform a b hab K hK).numSegs = K := rfl
+
 @[simp, grind =]
 theorem uniform_points (a b : ℝ) (hab : a < b) (K : ℕ) (hK : 0 < K) (i : Fin (K + 1)) :
     (uniform a b hab K hK).points i = a + ((i : ℝ) / (K : ℝ)) * (b - a) := rfl
+
 @[simp, grind =]
 theorem uniform_left (a b : ℝ) (hab : a < b) (K : ℕ) (hK : 0 < K) :
     (uniform a b hab K hK).left = a := by
   rw [left_def]
   change a + (((0 : Fin (K + 1)) : ℝ) / (K : ℝ)) * (b - a) = a
   norm_num
+
 @[simp, grind =]
 theorem uniform_right (a b : ℝ) (hab : a < b) (K : ℕ) (hK : 0 < K) :
     (uniform a b hab K hK).right = b := by
   have hKne : (K : ℝ) ≠ 0 := (Nat.cast_pos.mpr hK).ne'
   simp only [right_def, uniform_numSegs, uniform_points, Fin.val_last]
   field_simp [hKne]; ring
+
 @[simp, grind =]
 theorem uniform_meshSize (a b : ℝ) (hab : a < b) (K : ℕ) (hK : 0 < K) :
     (uniform a b hab K hK).meshSize = (b - a) / (K : ℝ) := by
@@ -908,11 +936,13 @@ noncomputable def spliceAt (P : BreakpointPartition) (m : Fin P.numSegs) (r : �
     · exfalso; omega
     · exfalso; omega
     · exact P.strictMono (Fin.mk_lt_mk.mpr (by omega))
+
 @[simp, grind =]
 theorem spliceAt_numSegs (P : BreakpointPartition) (m : Fin P.numSegs) (r : ℝ)
     (hmL : P.segLeft m < r) (hmR : r < P.segRight m) :
     (P.spliceAt m r hmL hmR).numSegs = P.numSegs + 1 := by
   unfold spliceAt; rfl
+
 private lemma spliceAt_points_of_le (P : BreakpointPartition) (m : Fin P.numSegs) (r : ℝ)
     (hmL : P.segLeft m < r) (hmR : r < P.segRight m)
     {i : Fin ((P.spliceAt m r hmL hmR).numSegs + 1)} (hi : i.1 ≤ m.1) :
@@ -920,6 +950,7 @@ private lemma spliceAt_points_of_le (P : BreakpointPartition) (m : Fin P.numSegs
   unfold spliceAt
   dsimp only
   rw [dite_eq_left hi]
+
 private lemma spliceAt_points_mid (P : BreakpointPartition) (m : Fin P.numSegs) (r : ℝ)
     (hmL : P.segLeft m < r) (hmR : r < P.segRight m)
     {i : Fin ((P.spliceAt m r hmL hmR).numSegs + 1)} (hi : i.1 = m.1 + 1) :
@@ -927,6 +958,7 @@ private lemma spliceAt_points_mid (P : BreakpointPartition) (m : Fin P.numSegs) 
   unfold spliceAt
   dsimp only
   rw [dite_eq_right (by omega), dite_eq_left hi]
+
 private lemma spliceAt_points_of_gt (P : BreakpointPartition) (m : Fin P.numSegs) (r : ℝ)
     (hmL : P.segLeft m < r) (hmR : r < P.segRight m)
     {i : Fin ((P.spliceAt m r hmL hmR).numSegs + 1)} (hi : m.1 + 1 < i.1) :
@@ -957,6 +989,7 @@ noncomputable def insert (P : BreakpointPartition) (r : ℝ)
   if hr_mem : r ∈ Set.range P.points then P
   else P.spliceAt (P.segIndex r) r
     (P.segLeft_segIndex_lt hr hr_mem) (P.lt_segRight_segIndex hr hr_mem)
+
 theorem insert_def (P : BreakpointPartition) (r : ℝ) (hr : r ∈ Set.Ioo P.left P.right) :
     P.insert r hr =
       if hr_mem : r ∈ Set.range P.points then P

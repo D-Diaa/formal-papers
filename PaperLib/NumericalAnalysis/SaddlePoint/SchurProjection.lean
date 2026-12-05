@@ -111,10 +111,13 @@ theorem saddlePointMatrix_def [Zero R] [Neg R] (H : Matrix n n R) (A : Matrix m 
 
 @[simp, grind =] theorem saddlePointMatrix_toBlocks₁₁ [Zero R] [Neg R] (H : Matrix n n R)
     (A : Matrix m n R) : (saddlePointMatrix H A).toBlocks₁₁ = -H := by rfl
+
 @[simp, grind =] theorem saddlePointMatrix_toBlocks₁₂ [Zero R] [Neg R] (H : Matrix n n R)
     (A : Matrix m n R) : (saddlePointMatrix H A).toBlocks₁₂ = Aᵀ := by rfl
+
 @[simp, grind =] theorem saddlePointMatrix_toBlocks₂₁ [Zero R] [Neg R] (H : Matrix n n R)
     (A : Matrix m n R) : (saddlePointMatrix H A).toBlocks₂₁ = A := by rfl
+
 @[simp, grind =] theorem saddlePointMatrix_toBlocks₂₂ [Zero R] [Neg R] (H : Matrix n n R)
     (A : Matrix m n R) : (saddlePointMatrix H A).toBlocks₂₂ = 0 := by rfl
 

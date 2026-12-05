@@ -50,8 +50,11 @@ private lemma mat2_ext {A B : Matrix (Fin 2) (Fin 2) ℤ}
   ext i j; fin_cases i <;> fin_cases j <;> assumption
 
 private lemma of2_00 (a b c d : ℤ) : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = a := rfl
+
 private lemma of2_01 (a b c d : ℤ) : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = b := rfl
+
 private lemma of2_10 (a b c d : ℤ) : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = c := rfl
+
 private lemma of2_11 (a b c d : ℤ) : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = d := rfl
 
 private lemma gl2_eq_one_of_two_smul {h : GL (Fin 2) ℤ}

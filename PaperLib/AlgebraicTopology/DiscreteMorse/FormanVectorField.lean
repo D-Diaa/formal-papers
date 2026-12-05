@@ -213,7 +213,9 @@ def upSet : Set (Finset ι) := {σ | V.IsUpPaired σ}
 def downSet : Set (Finset ι) := {σ | V.IsDownPaired σ}
 
 @[simp, grind =] theorem mem_critSet {σ : Finset ι} : σ ∈ V.critSet ↔ V.IsCritical σ := Iff.rfl
+
 @[simp, grind =] theorem mem_upSet {σ : Finset ι} : σ ∈ V.upSet ↔ V.IsUpPaired σ := Iff.rfl
+
 @[simp, grind =] theorem mem_downSet {σ : Finset ι} : σ ∈ V.downSet ↔ V.IsDownPaired σ := Iff.rfl
 
 /-- Any face paired with `∅` has cardinality `1` and is critical. -/
@@ -355,6 +357,7 @@ def init (P : V.VTrajectory q) : Finset ι := P.beta 0
 def term (P : V.VTrajectory q) : Finset ι := P.beta (Fin.last P.len)
 
 @[simp] theorem init_def (P : V.VTrajectory q) : P.init = P.beta 0 := rfl
+
 @[simp] theorem term_def (P : V.VTrajectory q) : P.term = P.beta (Fin.last P.len) := rfl
 
 /-- Extensionality for `V`-trajectories: equal length and `beta` sequence suffice since `alpha` is
@@ -377,8 +380,10 @@ def refl (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
 
 @[simp] theorem refl_len (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).len = 0 := rfl
+
 theorem refl_init (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).init = σ := rfl
+
 theorem refl_term (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).term = σ := rfl
 
@@ -409,9 +414,11 @@ def single {σ α τ : Finset ι} (hσ : σ ∈ K) (hσc : σ.card = q + 1)
 @[simp] theorem single_len {σ α τ : Finset ι} (hσ : σ ∈ K) (hσc : σ.card = q + 1)
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, τ) ∈ V.pairs)
     (hfac : α ⊂ σ) (hne : σ ≠ τ) : (single hσ hσc hα hαc hpair hfac hne).len = 1 := rfl
+
 theorem single_init {σ α τ : Finset ι} (hσ : σ ∈ K) (hσc : σ.card = q + 1)
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, τ) ∈ V.pairs)
     (hfac : α ⊂ σ) (hne : σ ≠ τ) : (single hσ hσc hα hαc hpair hfac hne).init = σ := rfl
+
 theorem single_term {σ α τ : Finset ι} (hσ : σ ∈ K) (hσc : σ.card = q + 1)
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, τ) ∈ V.pairs)
     (hfac : α ⊂ σ) (hne : σ ≠ τ) : (single hσ hσc hα hαc hpair hfac hne).term = τ := rfl
@@ -506,8 +513,10 @@ def trans (P₁ P₂ : V.VTrajectory q) (h : P₁.term = P₂.init) : V.VTraject
 
 @[simp] theorem trans_len (P₁ P₂ : V.VTrajectory q) (h : P₁.term = P₂.init) :
     (P₁.trans P₂ h).len = P₁.len + P₂.len := rfl
+
 theorem trans_init (P₁ P₂ : V.VTrajectory q) (h : P₁.term = P₂.init) :
     (P₁.trans P₂ h).init = P₁.init := by simp [trans]
+
 theorem trans_term (P₁ P₂ : V.VTrajectory q) (h : P₁.term = P₂.init) :
     (P₁.trans P₂ h).term = P₂.term := by
   simp only [term, trans, Fin.val_last]
@@ -531,8 +540,10 @@ def take (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) : V.VTrajectory q wh
 
 @[simp] theorem take_len (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.take k hk).len = k := rfl
+
 theorem take_init (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.take k hk).init = P.init := rfl
+
 theorem take_term (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.take k hk).term = P.beta ⟨k, Nat.lt_succ_of_le hk⟩ := rfl
 
@@ -564,8 +575,10 @@ def drop (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) : V.VTrajectory q wh
 
 @[simp] theorem drop_len (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.drop k hk).len = P.len - k := rfl
+
 theorem drop_init (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.drop k hk).init = P.beta ⟨k, Nat.lt_succ_of_le hk⟩ := rfl
+
 theorem drop_term (P : V.VTrajectory q) (k : ℕ) (hk : k ≤ P.len) :
     (P.drop k hk).term = P.term := by
   simp only [term, drop]
@@ -577,8 +590,10 @@ def sub (P : V.VTrajectory q) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ P.len) : V
 
 @[simp] theorem sub_len (P : V.VTrajectory q) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ P.len) :
     (P.sub hab hb).len = b - a := rfl
+
 theorem sub_init (P : V.VTrajectory q) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ P.len) :
     (P.sub hab hb).init = P.beta ⟨a, by omega⟩ := rfl
+
 theorem sub_term (P : V.VTrajectory q) {a b : ℕ} (hab : a ≤ b) (hb : b ≤ P.len) :
     (P.sub hab hb).term = P.beta ⟨b, by omega⟩ := by
   unfold sub
@@ -594,10 +609,12 @@ def snoc (P : V.VTrajectory q) {α β' : Finset ι}
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, β') ∈ V.pairs)
     (hfac : α ⊂ P.term) (hne : P.term ≠ β') :
     (P.snoc hα hαc hpair hfac hne).len = P.len + 1 := rfl
+
 theorem snoc_init (P : V.VTrajectory q) {α β' : Finset ι}
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, β') ∈ V.pairs)
     (hfac : α ⊂ P.term) (hne : P.term ≠ β') :
     (P.snoc hα hαc hpair hfac hne).init = P.init := trans_init _ _ _
+
 theorem snoc_term (P : V.VTrajectory q) {α β' : Finset ι}
     (hα : α ∈ K) (hαc : α.card = q) (hpair : (α, β') ∈ V.pairs)
     (hfac : α ⊂ P.term) (hne : P.term ≠ β') :
@@ -612,8 +629,10 @@ def mapOfLe {W V : K.FormanVectorField} (hWV : W ≤ V) (P : W.VTrajectory q) :
 
 @[simp] theorem mapOfLe_len {W V : K.FormanVectorField} (hWV : W ≤ V) (P : W.VTrajectory q) :
     (P.mapOfLe hWV).len = P.len := rfl
+
 theorem mapOfLe_init {W V : K.FormanVectorField} (hWV : W ≤ V) (P : W.VTrajectory q) :
     (P.mapOfLe hWV).init = P.init := rfl
+
 theorem mapOfLe_term {W V : K.FormanVectorField} (hWV : W ≤ V) (P : W.VTrajectory q) :
     (P.mapOfLe hWV).term = P.term := rfl
 
@@ -651,6 +670,7 @@ def init (Q : V.CoVTrajectory q) : Finset ι := Q.beta 0
 def term (Q : V.CoVTrajectory q) : Finset ι := Q.beta (Fin.last Q.len)
 
 @[simp] theorem init_def (Q : V.CoVTrajectory q) : Q.init = Q.beta 0 := rfl
+
 @[simp] theorem term_def (Q : V.CoVTrajectory q) : Q.term = Q.beta (Fin.last Q.len) := rfl
 
 /-- Extensionality for co-`V`-trajectories: equal length and `beta` sequence suffice since `tau` is
@@ -673,8 +693,10 @@ def refl (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
 
 @[simp] theorem refl_len (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).len = 0 := rfl
+
 theorem refl_init (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).init = σ := rfl
+
 theorem refl_term (V : K.FormanVectorField) {q : ℕ} {σ : Finset ι}
     (hσ : σ ∈ K) (hcard : σ.card = q + 1) : (refl V hσ hcard).term = σ := rfl
 

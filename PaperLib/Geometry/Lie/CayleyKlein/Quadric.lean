@@ -81,23 +81,28 @@ variable {n : ℕ} (k : Fin n → ℝ)
 
 /-- A tuple $k : \mathrm{Fin}\, n \to \mathbb{R}$ is discrete when every $k_i \in \{-1, 0, 1\}$. -/
 def IsDiscreteSpec : Prop := ∀ i, k i = -1 ∨ k i = 0 ∨ k i = 1
+
 lemma isDiscreteSpec_def : IsDiscreteSpec k ↔ ∀ i, k i = -1 ∨ k i = 0 ∨ k i = 1 := Iff.rfl
+
 @[grind =] theorem isDiscreteSpec_iff :
     IsDiscreteSpec k ↔ ∀ i, k i = -1 ∨ k i = 0 ∨ k i = 1 := Iff.rfl
 
 /-- Cumulative Cayley–Klein weight $\kappa_{0 m} = \prod_{p < m} k_p$. -/
 def cumWeight (m : Fin (n + 1)) : ℝ := ∏ i ∈ Finset.univ.filter (fun p : Fin n ↦ p.val < m.val), k i
+
 lemma cumWeight_def (m : Fin (n + 1)) :
     cumWeight k m = ∏ i ∈ Finset.univ.filter (fun p : Fin n ↦ p.val < m.val), k i := by rfl
 
 /-- Relative Cayley–Klein weight $\kappa_{a b} = \prod_{a \le p < b} k_p$. -/
 def relWeight (a b : Fin (n + 1)) : ℝ :=
   ∏ i ∈ Finset.univ.filter (fun p : Fin n ↦ a.val ≤ p.val ∧ p.val < b.val), k i
+
 lemma relWeight_def (a b : Fin (n + 1)) : relWeight k a b =
     ∏ i ∈ Finset.univ.filter (fun p : Fin n ↦ a.val ≤ p.val ∧ p.val < b.val), k i := by rfl
 
 @[simp, grind =] theorem cumWeight_zero : cumWeight k 0 = 1 := by
   rw [cumWeight_def]; convert Finset.prod_empty; ext p; simp
+
 @[simp, grind =] theorem cumWeight_succ (i : Fin n) :
     cumWeight k i.succ = cumWeight k i.castSucc * k i := by
   rw [cumWeight_def, cumWeight_def]
@@ -112,8 +117,10 @@ theorem relWeight_eq_one_of_le {a b : Fin (n + 1)} (hba : b ≤ a) : relWeight k
   rw [relWeight_def]; convert Finset.prod_empty; ext p
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
   have : b.val ≤ a.val := hba; omega
+
 @[simp, grind =] theorem relWeight_self (a : Fin (n + 1)) : relWeight k a a = 1 :=
   relWeight_eq_one_of_le k le_rfl
+
 @[simp, grind =] theorem relWeight_zero_left (m : Fin (n + 1)) : relWeight k 0 m = cumWeight k m :=
   by simp [relWeight_def, cumWeight_def]
 
@@ -126,6 +133,7 @@ theorem relWeight_succ_right {a : Fin (n + 1)} {i : Fin n} (hai : a ≤ i.castSu
     ext p; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Fin.val_succ, Fin.val_castSucc, Fin.ext_iff]; omega
   rw [hf, Finset.prod_insert (by simp [Fin.val_castSucc]), mul_comm]
+
 @[simp, grind =] theorem relWeight_succ_self (i : Fin n) : relWeight k i.castSucc i.succ = k i := by
   rw [relWeight_succ_right k le_rfl, relWeight_self, one_mul]
 
@@ -228,6 +236,7 @@ variable {n : ℕ} (k : Fin n → ℝ)
 
 /-- Cayley–Klein symmetric scalar pairing $\langle x, y \rangle_k = \sum_i \kappa_{0 i} x_i y_i$. -/
 def ckDot (x y : Fin (n + 1) → ℝ) : ℝ := ∑ i : Fin (n + 1), cumWeight k i * x i * y i
+
 lemma ckDot_def (x y : Fin (n + 1) → ℝ) :
     ckDot k x y = ∑ i : Fin (n + 1), cumWeight k i * x i * y i := by rfl
 
@@ -239,29 +248,39 @@ theorem ckDot_comm (x y : Fin (n + 1) → ℝ) : ckDot k x y = ckDot k y x := by
     ckDot k (x₁ + x₂) y = ckDot k x₁ y + ckDot k x₂ y := by
   simp only [ckDot_def, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem ckDot_add_right (x y₁ y₂ : Fin (n + 1) → ℝ) :
     ckDot k x (y₁ + y₂) = ckDot k x y₁ + ckDot k x y₂ := by
   rw [ckDot_comm, ckDot_add_left, ckDot_comm k y₁, ckDot_comm k y₂]
+
 @[simp, grind =] theorem ckDot_smul_left (c : ℝ) (x y : Fin (n + 1) → ℝ) :
     ckDot k (c • x) y = c * ckDot k x y := by
   simp only [ckDot_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem ckDot_smul_right (c : ℝ) (x y : Fin (n + 1) → ℝ) :
     ckDot k x (c • y) = c * ckDot k x y := by rw [ckDot_comm, ckDot_smul_left, ckDot_comm]
+
 @[simp, grind =] theorem ckDot_zero_left (y : Fin (n + 1) → ℝ) : ckDot k 0 y = 0 := by
   simp [ckDot_def]
+
 @[simp, grind =] theorem ckDot_zero_right (x : Fin (n + 1) → ℝ) : ckDot k x 0 = 0 := by
   simp [ckDot_def]
+
 @[simp, grind =] theorem ckDot_neg_left (x y : Fin (n + 1) → ℝ) :
     ckDot k (-x) y = -ckDot k x y := by simpa using ckDot_smul_left k (-1) x y
+
 @[simp, grind =] theorem ckDot_neg_right (x y : Fin (n + 1) → ℝ) :
     ckDot k x (-y) = -ckDot k x y := by simpa using ckDot_smul_right k (-1) x y
+
 @[simp, grind =] theorem ckDot_sub_left (x₁ x₂ y : Fin (n + 1) → ℝ) :
     ckDot k (x₁ - x₂) y = ckDot k x₁ y - ckDot k x₂ y := by
   rw [sub_eq_add_neg, ckDot_add_left, ckDot_neg_left, sub_eq_add_neg]
+
 @[simp, grind =] theorem ckDot_sub_right (x y₁ y₂ : Fin (n + 1) → ℝ) :
     ckDot k x (y₁ - y₂) = ckDot k x y₁ - ckDot k x y₂ := by
   rw [sub_eq_add_neg, ckDot_add_right, ckDot_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] theorem ckDot_single_single (i j : Fin (n + 1)) (a b : ℝ) :
     ckDot k (Pi.single i a) (Pi.single j b) = if i = j then cumWeight k i * a * b else 0 := by
   rw [ckDot_def, Finset.sum_eq_single i]
@@ -275,14 +294,18 @@ theorem ckDot_comm (x y : Fin (n + 1) → ℝ) : ckDot k x y = ckDot k y x := by
 def ckBilin : LinearMap.BilinForm ℝ (Fin (n + 1) → ℝ) :=
   LinearMap.mk₂ ℝ (ckDot k) (ckDot_add_left k) (ckDot_smul_left k)
     (ckDot_add_right k) (ckDot_smul_right k)
+
 @[simp, grind =] theorem ckBilin_apply (x y : Fin (n + 1) → ℝ) :
     ckBilin k x y = ckDot k x y := by rfl
+
 /-- Symmetry of `ckBilin k`. -/
 theorem isSymm_ckBilin : (ckBilin k).IsSymm := ⟨ckDot_comm k⟩
 
 /-- Bundled Cayley–Klein quadratic form $Q_k(x) = \langle x, x \rangle_k$. -/
 def ckQuad : QuadraticForm ℝ (Fin (n + 1) → ℝ) := (ckBilin k).toQuadraticMap
+
 lemma ckQuad_def : ckQuad k = (ckBilin k).toQuadraticMap := by rfl
+
 @[simp, grind =] theorem ckQuad_apply (x : Fin (n + 1) → ℝ) : ckQuad k x = ckDot k x x := by rfl
 
 /-- The polar bilinear pairing of `ckQuad k` equals $2 \langle x, y \rangle_k$. -/
@@ -339,6 +362,7 @@ variable {n : ℕ}
 \langle u, u \rangle_k = 1\}$. -/
 def ckSpace (k : Fin n → ℝ) : Set (ℙ ℝ (Fin (n + 1) → ℝ)) :=
   {P | ∃ u : Fin (n + 1) → ℝ, ∃ hu : u ≠ 0, Projectivization.mk ℝ u hu = P ∧ ckDot k u u = 1}
+
 lemma ckSpace_def (k : Fin n → ℝ) : ckSpace k = {P | ∃ u : Fin (n + 1) → ℝ, ∃ hu : u ≠ 0,
     Projectivization.mk ℝ u hu = P ∧ ckDot k u u = 1} := by rfl
 
@@ -379,11 +403,14 @@ theorem eq_or_eq_neg_of_ckDot_eq_one_of_mk_eq_mk {k : Fin n → ℝ} {u v : Fin 
 noncomputable def ckOrigin : ℙ ℝ (Fin (n + 1) → ℝ) :=
   Projectivization.mk ℝ (Pi.single (0 : Fin (n + 1)) (1 : ℝ) : Fin (n + 1) → ℝ)
     (fun h ↦ one_ne_zero (α := ℝ) (by simpa using congrFun h 0))
+
 lemma ckOrigin_def : (ckOrigin : ℙ ℝ (Fin (n + 1) → ℝ)) =
     Projectivization.mk ℝ (Pi.single (0 : Fin (n + 1)) (1 : ℝ) : Fin (n + 1) → ℝ)
       (fun h ↦ one_ne_zero (α := ℝ) (by simpa using congrFun h 0)) := by rfl
+
 @[simp] theorem ckOrigin_mem_ckSpace (k : Fin n → ℝ) : ckOrigin ∈ ckSpace k := by
   rw [ckOrigin_def, mk_mem_ckSpace_iff]; simp
+
 /-- For every curvature specification `k`, `ckSpace k` is nonempty. -/
 theorem ckSpace_nonempty (k : Fin n → ℝ) : (ckSpace k).Nonempty :=
   ⟨ckOrigin, ckOrigin_mem_ckSpace k⟩
@@ -391,6 +418,7 @@ theorem ckSpace_nonempty (k : Fin n → ℝ) : (ckSpace k).Nonempty :=
 /-- Polar orthogonality of projective points $P, Q$ with respect to `ckDot k`. -/
 def AreCKOrthogonal (k : Fin n → ℝ) (P Q : ℙ ℝ (Fin (n + 1) → ℝ)) : Prop :=
   ckDot k P.rep Q.rep = 0
+
 lemma areCKOrthogonal_def (k : Fin n → ℝ) (P Q : ℙ ℝ (Fin (n + 1) → ℝ)) :
     AreCKOrthogonal k P Q ↔ ckDot k P.rep Q.rep = 0 := Iff.rfl
 
@@ -408,9 +436,11 @@ lemma areCKOrthogonal_def (k : Fin n → ℝ) (P Q : ℙ ℝ (Fin (n + 1) → �
 /-- Symmetry of Cayley–Klein polar orthogonality. -/
 theorem AreCKOrthogonal.symm {k : Fin n → ℝ} {P Q : ℙ ℝ (Fin (n + 1) → ℝ)}
     (h : AreCKOrthogonal k P Q) : AreCKOrthogonal k Q P := by rwa [areCKOrthogonal_def, ckDot_comm]
+
 /-- Symmetry equivalence for `AreCKOrthogonal`. -/
 theorem areCKOrthogonal_comm (k : Fin n → ℝ) (P Q : ℙ ℝ (Fin (n + 1) → ℝ)) :
     AreCKOrthogonal k P Q ↔ AreCKOrthogonal k Q P := ⟨AreCKOrthogonal.symm, AreCKOrthogonal.symm⟩
+
 /-- No point of `ckSpace k` is polar-orthogonal to itself. -/
 theorem not_areCKOrthogonal_self_of_mem_ckSpace {k : Fin n → ℝ} {P : ℙ ℝ (Fin (n + 1) → ℝ)}
     (hP : P ∈ ckSpace k) : ¬ AreCKOrthogonal k P P := (mem_ckSpace_iff_pos_rep.mp hP).ne'
@@ -423,8 +453,10 @@ variable {m n : ℕ}
 
 /-- Prefix specification $k|_{[0, m)} : \mathrm{Fin}\, m \to \mathbb{R}$ for $m \le n$. -/
 def prefixSpec (hmn : m ≤ n) (k : Fin n → ℝ) : Fin m → ℝ := fun i ↦ k (Fin.castLE hmn i)
+
 lemma prefixSpec_def (hmn : m ≤ n) (k : Fin n → ℝ) :
     prefixSpec hmn k = fun i ↦ k (Fin.castLE hmn i) := by rfl
+
 @[grind =] theorem prefixSpec_apply (hmn : m ≤ n) (k : Fin n → ℝ) (i : Fin m) :
     prefixSpec hmn k i = k (Fin.castLE hmn i) := by rfl
 
@@ -454,6 +486,7 @@ def subspaceIncl (hmn : m ≤ n) : (Fin (m + 1) → ℝ) →ₗ[ℝ] (Fin (n + 1
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases h : j = Fin.castLE (Nat.add_le_add_right hmn 1) i <;> simp [h]
+
 lemma subspaceIncl_def (hmn : m ≤ n) (x : Fin (m + 1) → ℝ) : subspaceIncl hmn x =
     ∑ i : Fin (m + 1), Pi.single (Fin.castLE (Nat.add_le_add_right hmn 1) i) (x i) := by rfl
 
@@ -496,8 +529,10 @@ theorem subspaceIncl_injective (hmn : m ≤ n) : Function.Injective (subspaceInc
 noncomputable def projSubspaceIncl (hmn : m ≤ n) :
     ℙ ℝ (Fin (m + 1) → ℝ) → ℙ ℝ (Fin (n + 1) → ℝ) :=
   Projectivization.map (subspaceIncl hmn) (subspaceIncl_injective hmn)
+
 lemma projSubspaceIncl_def (hmn : m ≤ n) : projSubspaceIncl hmn =
     Projectivization.map (subspaceIncl hmn) (subspaceIncl_injective hmn) := by rfl
+
 @[simp, grind =] theorem projSubspaceIncl_mk (hmn : m ≤ n) {v : Fin (m + 1) → ℝ} (hv : v ≠ 0) :
     projSubspaceIncl hmn (Projectivization.mk ℝ v hv) = Projectivization.mk ℝ (subspaceIncl hmn v)
       (map_zero (subspaceIncl hmn) ▸ (subspaceIncl_injective hmn).ne hv) := by rfl
@@ -544,6 +579,7 @@ variable {n : ℕ} (k : Fin n → ℝ)
 /-- Left endpoint $\min \{a \le j \mid \kappa_{a j} \ne 0\}$ of the nondegenerate block of $j$. -/
 noncomputable def blockStart (j : Fin (n + 1)) : Fin (n + 1) :=
   (Finset.univ.filter (fun a : Fin (n + 1) ↦ a ≤ j ∧ relWeight k a j ≠ 0)).min' ⟨j, by simp⟩
+
 lemma blockStart_def (j : Fin (n + 1)) : blockStart k j =
     (Finset.univ.filter (fun a : Fin (n + 1) ↦ a ≤ j ∧ relWeight k a j ≠ 0)).min'
       ⟨j, by simp⟩ := by rfl
@@ -551,6 +587,7 @@ lemma blockStart_def (j : Fin (n + 1)) : blockStart k j =
 /-- Right endpoint $\max \{b \ge i \mid \kappa_{i b} \ne 0\}$ of the nondegenerate block of $i$. -/
 noncomputable def blockEnd (i : Fin (n + 1)) : Fin (n + 1) :=
   (Finset.univ.filter (fun b : Fin (n + 1) ↦ i ≤ b ∧ relWeight k i b ≠ 0)).max' ⟨i, by simp⟩
+
 lemma blockEnd_def (i : Fin (n + 1)) : blockEnd k i =
     (Finset.univ.filter (fun b : Fin (n + 1) ↦ i ≤ b ∧ relWeight k i b ≠ 0)).max'
       ⟨i, by simp⟩ := by rfl
@@ -559,14 +596,17 @@ lemma blockEnd_def (i : Fin (n + 1)) : blockEnd k i =
 theorem blockStart_le (j : Fin (n + 1)) : blockStart k j ≤ j :=
   (Finset.mem_filter.mp (Finset.min'_mem
     (Finset.univ.filter (fun a : Fin (n + 1) ↦ a ≤ j ∧ relWeight k a j ≠ 0)) ⟨j, by simp⟩)).2.1
+
 /-- The relative weight from `blockStart k j` to `j` is nonzero. -/
 theorem relWeight_blockStart_ne_zero (j : Fin (n + 1)) : relWeight k (blockStart k j) j ≠ 0 :=
   (Finset.mem_filter.mp (Finset.min'_mem
     (Finset.univ.filter (fun a : Fin (n + 1) ↦ a ≤ j ∧ relWeight k a j ≠ 0)) ⟨j, by simp⟩)).2.2
+
 /-- `blockEnd k i` is always at least `i`. -/
 theorem le_blockEnd (i : Fin (n + 1)) : i ≤ blockEnd k i :=
   (Finset.mem_filter.mp (Finset.max'_mem
     (Finset.univ.filter (fun b : Fin (n + 1) ↦ i ≤ b ∧ relWeight k i b ≠ 0)) ⟨i, by simp⟩)).2.1
+
 /-- The relative weight from `i` to `blockEnd k i` is nonzero. -/
 theorem relWeight_blockEnd_ne_zero (i : Fin (n + 1)) : relWeight k i (blockEnd k i) ≠ 0 :=
   (Finset.mem_filter.mp (Finset.max'_mem
@@ -631,14 +671,17 @@ theorem blockStart_eq_iff_blockEnd_eq (a b : Fin (n + 1)) :
 @[simp, grind =] theorem blockStart_blockStart (j : Fin (n + 1)) :
     blockStart k (blockStart k j) = blockStart k j :=
   (blockStart_eq_iff_relWeight_ne_zero k (blockStart_le k j)).mpr (relWeight_blockStart_ne_zero k j)
+
 @[simp, grind =] theorem blockEnd_blockEnd (i : Fin (n + 1)) :
     blockEnd k (blockEnd k i) = blockEnd k i :=
   ((blockEnd_eq_iff_relWeight_ne_zero k (le_blockEnd k i)).mpr
     (relWeight_blockEnd_ne_zero k i)).symm
+
 @[simp, grind =] theorem blockStart_blockEnd (i : Fin (n + 1)) :
     blockStart k (blockEnd k i) = blockStart k i :=
   ((blockStart_eq_iff_relWeight_ne_zero k (le_blockEnd k i)).mpr
     (relWeight_blockEnd_ne_zero k i)).symm
+
 @[simp, grind =] theorem blockEnd_blockStart (j : Fin (n + 1)) :
     blockEnd k (blockStart k j) = blockEnd k j :=
   (blockEnd_eq_iff_relWeight_ne_zero k (blockStart_le k j)).mpr (relWeight_blockStart_ne_zero k j)
@@ -669,12 +712,15 @@ private lemma blockStart_lt_blockStart_iff (i j : Fin (n + 1)) :
 /-- Flag-invariance of $M$: whenever $i < j$ and $\kappa_{i j} = 0$, $M_{i j} = 0$. -/
 def IsFlagInvariant (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Prop :=
   ∀ i j : Fin (n + 1), i < j → relWeight k i j = 0 → M i j = 0
+
 lemma isFlagInvariant_def (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsFlagInvariant k M ↔ ∀ i j : Fin (n + 1), i < j → relWeight k i j = 0 → M i j = 0 := Iff.rfl
+
 /-- `IsFlagInvariant k M` holds iff $M_{i j} = 0$ whenever `blockStart k i < blockStart k j`. -/
 theorem isFlagInvariant_iff_blockStart (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsFlagInvariant k M ↔ ∀ i j : Fin (n + 1), blockStart k i < blockStart k j → M i j = 0 := by
   simp only [isFlagInvariant_def, ← and_imp, ← blockStart_lt_blockStart_iff]
+
 @[simp] theorem isFlagInvariant_one :
     IsFlagInvariant k (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :=
   fun _ _ hij _ ↦ Matrix.one_apply_ne hij.ne
@@ -685,6 +731,7 @@ def IsUpperOrthogonal (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Prop :=
     (1 / relWeight k (blockStart k j₁) j₁) *
       (∑ i ∈ Finset.univ.filter (fun i ↦ blockStart k j₁ ≤ i),
         relWeight k (blockStart k j₁) i * M i j₁ * M i j₂) = if j₁ = j₂ then 1 else 0
+
 lemma isUpperOrthogonal_def (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsUpperOrthogonal k M ↔ IsFlagInvariant k M ∧ ∀ j₁ j₂ : Fin (n + 1), j₁ ≤ j₂ →
       (1 / relWeight k (blockStart k j₁) j₁) *
@@ -697,6 +744,7 @@ def IsLowerOrthogonal (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Prop :=
     relWeight k (blockStart k i₂) i₂ *
       (∑ j ∈ Finset.univ.filter (fun j ↦ blockStart k i₂ ≤ j ∧ j ≤ blockEnd k i₂),
         M i₁ j * M i₂ j / relWeight k (blockStart k i₂) j) = if i₁ = i₂ then 1 else 0
+
 lemma isLowerOrthogonal_def (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsLowerOrthogonal k M ↔ IsFlagInvariant k M ∧ ∀ i₁ i₂ : Fin (n + 1), i₁ ≤ i₂ →
       relWeight k (blockStart k i₂) i₂ *
@@ -706,8 +754,10 @@ lemma isLowerOrthogonal_def (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
 /-- Generalized Cayley–Klein orthogonal matrices, unconditionally equivalent to both
 `IsUpperOrthogonal` and `IsLowerOrthogonal`. -/
 def IsGenOrthogonal (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) : Prop := IsUpperOrthogonal k M
+
 lemma isGenOrthogonal_def (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsGenOrthogonal k M ↔ IsUpperOrthogonal k M := Iff.rfl
+
 /-- Equivalence of `IsGenOrthogonal` and `IsUpperOrthogonal`. -/
 theorem isGenOrthogonal_iff_isUpperOrthogonal (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     IsGenOrthogonal k M ↔ IsUpperOrthogonal k M := Iff.rfl
@@ -793,9 +843,11 @@ private noncomputable abbrev sqBlk (k : Fin n → ℝ) (M : Matrix (Fin (n + 1))
 private noncomputable def diagWeightBlock (k : Fin n → ℝ) (a : Fin (n + 1)) :
     Matrix {x : Fin (n + 1) // blockStart k x = a} {x : Fin (n + 1) // blockStart k x = a} ℝ :=
   Matrix.diagonal fun x ↦ relWeight k a x.val
+
 private noncomputable def diagWeightBlockInv (k : Fin n → ℝ) (a : Fin (n + 1)) :
     Matrix {x : Fin (n + 1) // blockStart k x = a} {x : Fin (n + 1) // blockStart k x = a} ℝ :=
   Matrix.diagonal fun x ↦ (relWeight k a x.val)⁻¹
+
 private lemma relWeight_ne_zero_of_blockStart_eq {a x : Fin (n + 1)}
     (hx : blockStart k x = a) : relWeight k a x ≠ 0 := hx ▸ relWeight_blockStart_ne_zero k x
 
@@ -978,8 +1030,10 @@ theorem isGenOrthogonal_iff_isLowerOrthogonal (k : Fin n → ℝ)
   have h1 : sqBlk k (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) a = 1 := by
     ext ⟨i, _⟩ ⟨j, _⟩; simp [sqBlk, toSquareBlock_apply', Matrix.one_apply, Subtype.ext_iff]
   rw [h1, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
+
 @[simp] theorem isUpperOrthogonal_one (k : Fin n → ℝ) :
     IsUpperOrthogonal k (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) := isGenOrthogonal_one k
+
 @[simp] theorem isLowerOrthogonal_one (k : Fin n → ℝ) :
     IsLowerOrthogonal k (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :=
   (isUpperOrthogonal_iff_isLowerOrthogonal k 1).mp (isUpperOrthogonal_one k)
@@ -1035,13 +1089,16 @@ theorem IsGenOrthogonal.det_sq_eq_one (hM : IsGenOrthogonal k M) : M.det ^ 2 = 1
 /-- The determinant of any generalized Cayley–Klein orthogonal matrix is $1$ or $-1$. -/
 theorem IsGenOrthogonal.det_eq_one_or_neg_one (hM : IsGenOrthogonal k M) :
     M.det = 1 ∨ M.det = -1 := sq_eq_one_iff.mp hM.det_sq_eq_one
+
 /-- Every generalized Cayley–Klein orthogonal matrix has $|\det(M)| = 1$. -/
 theorem IsGenOrthogonal.abs_det_eq_one (hM : IsGenOrthogonal k M) : |M.det| = 1 := by
   rcases hM.det_eq_one_or_neg_one with h | h <;> simp [h]
+
 /-- The determinant of any generalized Cayley–Klein orthogonal matrix is a unit in $\mathbb{R}$. -/
 theorem IsGenOrthogonal.isUnit_det (hM : IsGenOrthogonal k M) : IsUnit M.det := by
   refine isUnit_iff_ne_zero.mpr fun hz ↦ ?_
   have h1 := hM.det_sq_eq_one; rw [hz] at h1; norm_num at h1
+
 /-- Every generalized Cayley–Klein orthogonal matrix is invertible (`IsUnit M`). -/
 theorem IsGenOrthogonal.isUnit (hM : IsGenOrthogonal k M) : IsUnit M :=
   (Matrix.isUnit_iff_isUnit_det M).mpr hM.isUnit_det
@@ -1198,12 +1255,15 @@ theorem IsGenOrthogonal.mulVecLin_injective (hM : IsGenOrthogonal k M) :
 noncomputable def IsGenOrthogonal.projMap (hM : IsGenOrthogonal k M) :
     ℙ ℝ (Fin (n + 1) → ℝ) → ℙ ℝ (Fin (n + 1) → ℝ) :=
   Projectivization.map (Matrix.mulVecLin M) hM.mulVecLin_injective
+
 lemma IsGenOrthogonal.projMap_def (hM : IsGenOrthogonal k M) :
     hM.projMap = Projectivization.map (Matrix.mulVecLin M) hM.mulVecLin_injective := by rfl
+
 @[simp, grind =] theorem IsGenOrthogonal.projMap_mk (hM : IsGenOrthogonal k M)
     {v : Fin (n + 1) → ℝ} (hv : v ≠ 0) : hM.projMap (Projectivization.mk ℝ v hv) =
       Projectivization.mk ℝ (M *ᵥ v)
         (map_zero (Matrix.mulVecLin M) ▸ hM.mulVecLin_injective.ne hv) := by rfl
+
 @[simp] theorem isGenOrthogonal_one_projMap (k : Fin n → ℝ) :
     (isGenOrthogonal_one k).projMap = id := by
   ext P; induction P using Projectivization.ind with | h v hv => simp [Matrix.one_mulVec]
@@ -1213,10 +1273,12 @@ theorem IsGenOrthogonal.mul_projMap {X Y : Matrix (Fin (n + 1)) (Fin (n + 1)) �
     (hX : IsGenOrthogonal k X) (hY : IsGenOrthogonal k Y) :
     (hX.mul hY).projMap = hX.projMap ∘ hY.projMap := by
   ext P; induction P using Projectivization.ind with | h v hv => simp [Matrix.mulVec_mulVec]
+
 @[simp] theorem IsGenOrthogonal.inv_projMap_comp (hM : IsGenOrthogonal k M) :
     hM.inv.projMap ∘ hM.projMap = id := by
   rw [← hM.inv.mul_projMap hM]; ext P; induction P using Projectivization.ind with
   | h v hv => simp [Matrix.nonsing_inv_mul M hM.isUnit_det]
+
 @[simp] theorem IsGenOrthogonal.projMap_comp_inv (hM : IsGenOrthogonal k M) :
     hM.projMap ∘ hM.inv.projMap = id := by
   rw [← hM.mul_projMap hM.inv]; ext P; induction P using Projectivization.ind with
@@ -1232,16 +1294,19 @@ theorem IsGenOrthogonal.projMap_bijective (hM : IsGenOrthogonal k M) :
 @[simp, grind =] theorem IsGenOrthogonal.projMap_mem_ckSpace_iff (hM : IsGenOrthogonal k M)
     (P : ℙ ℝ (Fin (n + 1) → ℝ)) : hM.projMap P ∈ ckSpace k ↔ P ∈ ckSpace k := by
   induction P using Projectivization.ind with | h v hv => simp [hM.ckDot_mulVec]
+
 /-- `IsGenOrthogonal.projMap` maps `ckSpace k` into itself. -/
 theorem IsGenOrthogonal.mapsTo_ckSpace (hM : IsGenOrthogonal k M) :
     Set.MapsTo hM.projMap (ckSpace k) (ckSpace k) :=
   fun _ hP ↦ (hM.projMap_mem_ckSpace_iff _).mpr hP
+
 /-- `IsGenOrthogonal.projMap` preserves and reflects `AreCKOrthogonal k`. -/
 @[simp, grind =] theorem IsGenOrthogonal.areCKOrthogonal_projMap_iff (hM : IsGenOrthogonal k M)
     (P Q : ℙ ℝ (Fin (n + 1) → ℝ)) :
     AreCKOrthogonal k (hM.projMap P) (hM.projMap Q) ↔ AreCKOrthogonal k P Q := by
   induction P using Projectivization.ind with | h u hu =>
     induction Q using Projectivization.ind with | h v hv => simp [hM.ckDot_mulVec]
+
 /-- Forward preservation of `AreCKOrthogonal k` under `IsGenOrthogonal.projMap`. -/
 theorem IsGenOrthogonal.areCKOrthogonal_projMap (hM : IsGenOrthogonal k M)
     {P Q : ℙ ℝ (Fin (n + 1) → ℝ)} (hPQ : AreCKOrthogonal k P Q) :

@@ -312,6 +312,7 @@ theorem freqVec_def (L : Fin d → ℝ) (k : Fin d → ℤ) :
     freqVec L k j = freq L k j := by rfl
 
 @[simp] theorem freqVec_zero (L : Fin d → ℝ) : freqVec L 0 = 0 := by ext j; simp
+
 @[simp] theorem freqVec_neg (L : Fin d → ℝ) (k : Fin d → ℤ) :
     freqVec L (-k) = -freqVec L k := by ext j; simp
 
@@ -350,7 +351,9 @@ def stdLPBump (d : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin d)) :=
   ⟨1, 2, zero_lt_one, one_lt_two⟩
 
 theorem stdLPBump_def (d : ℕ) : stdLPBump d = ⟨1, 2, zero_lt_one, one_lt_two⟩ := by rfl
+
 @[simp] theorem stdLPBump_rIn (d : ℕ) : (stdLPBump d).rIn = 1 := by rfl
+
 @[simp] theorem stdLPBump_rOut (d : ℕ) : (stdLPBump d).rOut = 2 := by rfl
 
 end FreqVecAndBump

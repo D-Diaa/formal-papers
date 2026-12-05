@@ -80,16 +80,19 @@ private lemma limsup_comp_le_of_tendsto {α β : Type*} {l : Filter α} {l' : Fi
     (hΦ : Tendsto Φ l l') (g : β → EReal) :
     Filter.limsup (fun x ↦ g (Φ x)) l ≤ Filter.limsup g l' := by
   rw [Filter.limsup_eq, Filter.limsup_eq]; exact sInf_le_sInf fun _ ha ↦ hΦ.eventually ha
+
 private lemma ereal_le_limsup_of_eventually_le {α : Type*} {l : Filter α} [l.NeBot]
     {u : α → EReal} {a : EReal} (h : ∀ᶠ x in l, a ≤ u x) : a ≤ Filter.limsup u l := by
   refine le_of_eq_of_le (Filter.limsup_const (f := l) a).symm ?_
   rw [Filter.limsup_eq, Filter.limsup_eq]
   exact sInf_le_sInf fun _ hb ↦ (h.and hb).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma ereal_limsup_le_of_eventually_le {α : Type*} {l : Filter α} [l.NeBot]
     {u : α → EReal} {b : EReal} (h : ∀ᶠ x in l, u x ≤ b) : Filter.limsup u l ≤ b := by
   refine le_of_le_of_eq ?_ (Filter.limsup_const (f := l) b)
   rw [Filter.limsup_eq, Filter.limsup_eq]
   exact sInf_le_sInf fun _ hc ↦ (h.and hc).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma limsup_slice_le_clarkeDirDeriv {E : Type*} [SeminormedAddCommGroup E]
     [NormedSpace ℝ E] (f : E → ℝ) (x v : E) :
     Filter.limsup (fun t : ℝ ↦ (((f (x + t • v) - f x) / t : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) ≤
@@ -97,11 +100,13 @@ private lemma limsup_slice_le_clarkeDirDeriv {E : Type*} [SeminormedAddCommGroup
   rw [clarkeDirDeriv_def]
   exact limsup_comp_le_of_tendsto (tendsto_const_nhds.prodMk tendsto_id)
     (fun p : E × ℝ ↦ (((f (p.1 + p.2 • v) - f p.1) / p.2 : ℝ) : EReal))
+
 private lemma isLocallyLipschitzWithAt_infDist {E : Type*} [SeminormedAddCommGroup E]
     (S : Set E) (x : E) : IsLocallyLipschitzWithAt 1 (fun z : E ↦ Metric.infDist z S) x :=
   (isLocallyLipschitzWithAt_iff).2 ⟨zero_le_one, Set.univ, univ_mem, fun y _ z _ ↦ by
     simpa [one_mul, dist_eq_norm, Real.dist_eq] using
       (Metric.lipschitz_infDist_pt S).dist_le_mul y z⟩
+
 private lemma clarkeDirDeriv_congr_nhds {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : E → ℝ} {x : E} (hfg : f =ᶠ[𝓝 x] g) (v : E) :
     clarkeDirDeriv f x v = clarkeDirDeriv g x v := by
@@ -130,27 +135,34 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The dual polar cone `A° = {ξ ∈ E^* | ∀ x ∈ A, ξ x ≤ 0}` of a set `A : Set E`. -/
 @[expose] def dualPolarCone (A : Set E) : Set (StrongDual ℝ E) := {ξ | ∀ x ∈ A, ξ x ≤ 0}
+
 /-- Definitional unfolding of `PaperLib.VariationalAnalysis.dualPolarCone`. -/
 theorem dualPolarCone_def (A : Set E) :
     dualPolarCone A = {ξ : StrongDual ℝ E | ∀ x ∈ A, ξ x ≤ 0} := rfl
+
 /-- Membership characterization for `PaperLib.VariationalAnalysis.dualPolarCone`. -/
 @[grind =] theorem mem_dualPolarCone_iff {A : Set E} {ξ : StrongDual ℝ E} :
     ξ ∈ dualPolarCone A ↔ ∀ x ∈ A, ξ x ≤ 0 := Iff.rfl
+
 /-- The zero functional belongs to `dualPolarCone A`. -/
 theorem zero_mem_dualPolarCone (A : Set E) : (0 : StrongDual ℝ E) ∈ dualPolarCone A :=
   fun _ _ ↦ le_rfl
+
 /-- `dualPolarCone A` is closed under addition. -/
 theorem add_mem_dualPolarCone {A : Set E} {ξ₁ ξ₂ : StrongDual ℝ E}
     (h₁ : ξ₁ ∈ dualPolarCone A) (h₂ : ξ₂ ∈ dualPolarCone A) : ξ₁ + ξ₂ ∈ dualPolarCone A :=
   fun x hx ↦ add_nonpos (h₁ x hx) (h₂ x hx)
+
 /-- `dualPolarCone A` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_dualPolarCone {A : Set E} {c : ℝ} {ξ : StrongDual ℝ E}
     (hc : 0 ≤ c) (hξ : ξ ∈ dualPolarCone A) : c • ξ ∈ dualPolarCone A :=
   fun x hx ↦ mul_nonpos_of_nonneg_of_nonpos hc (hξ x hx)
+
 /-- `dualPolarCone A` is convex. -/
 theorem convex_dualPolarCone (A : Set E) : Convex ℝ (dualPolarCone A) :=
   fun _ h₁ _ h₂ _ _ ha hb _ ↦
     add_mem_dualPolarCone (smul_mem_dualPolarCone ha h₁) (smul_mem_dualPolarCone hb h₂)
+
 /-- The preimage of `dualPolarCone A` in `WeakDual ℝ E` is weak-* closed. -/
 theorem isClosed_preimage_toStrongDual_dualPolarCone (A : Set E) :
     IsClosed ((WeakDual.toStrongDual (𝕜 := ℝ) (E := E)) ⁻¹' dualPolarCone A) := by
@@ -158,20 +170,25 @@ theorem isClosed_preimage_toStrongDual_dualPolarCone (A : Set E) :
       ⋂ x ∈ A, {η : WeakDual ℝ E | η x ≤ 0} := by
     ext η; simp [mem_dualPolarCone_iff, WeakDual.toStrongDual_apply]
   rw [heq]; exact isClosed_biInter fun x _ ↦ isClosed_Iic.preimage (WeakDual.eval_continuous x)
+
 /-- `dualPolarCone A` is norm-closed in `StrongDual ℝ E`. -/
 theorem isClosed_dualPolarCone (A : Set E) : IsClosed (dualPolarCone A) :=
   (isClosed_preimage_toStrongDual_dualPolarCone A).preimage NormedSpace.Dual.toWeakDual_continuous
+
 /-- `dualPolarCone A` equals its weak-* closure. -/
 theorem weakStarClosure_dualPolarCone (A : Set E) :
     weakStarClosure (dualPolarCone A) = dualPolarCone A :=
   weakStarClosure_eq_self_of_isClosed (isClosed_preimage_toStrongDual_dualPolarCone A)
+
 /-- `dualPolarCone` is antitone with respect to set inclusion. -/
 theorem dualPolarCone_anti {A B : Set E} (hAB : A ⊆ B) : dualPolarCone B ⊆ dualPolarCone A :=
   fun _ hξ x hx ↦ hξ x (hAB hx)
+
 /-- Taking the closure of `A` does not change `dualPolarCone A`. -/
 theorem dualPolarCone_closure (A : Set E) : dualPolarCone (closure A) = dualPolarCone A :=
   Subset.antisymm (dualPolarCone_anti subset_closure) fun ξ hξ _ hx ↦
     closure_minimal hξ (isClosed_Iic.preimage ξ.continuous) hx
+
 /-- **Bipolar theorem for closed convex cones**: if `K` is a closed convex cone containing `0`,
 and `ξ v ≤ 0` for every `ξ ∈ dualPolarCone K`, then `v ∈ K`. -/
 theorem mem_of_forall_mem_dualPolarCone_nonpos {K : Set E} (h0 : (0 : E) ∈ K)
@@ -199,30 +216,38 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 `(infDist · S)°(x; v) = 0`. Guards against Mathlib's totalized `Metric.infDist _ ∅ = 0`. -/
 @[expose] def distClarkeTangentCone (S : Set E) (x : E) : Set E :=
   {v : E | x ∈ closure S ∧ clarkeDirDeriv (fun y : E ↦ Metric.infDist y S) x v = 0}
+
 /-- Definitional unfolding of `PaperLib.VariationalAnalysis.distClarkeTangentCone`. -/
 theorem distClarkeTangentCone_def (S : Set E) (x : E) :
     distClarkeTangentCone S x =
       {v : E | x ∈ closure S ∧ clarkeDirDeriv (fun y : E ↦ Metric.infDist y S) x v = 0} := rfl
+
 /-- Membership characterization for `PaperLib.VariationalAnalysis.distClarkeTangentCone`. -/
 @[simp, grind =] theorem mem_distClarkeTangentCone_iff {S : Set E} {x v : E} :
     v ∈ distClarkeTangentCone S x ↔
       x ∈ closure S ∧ clarkeDirDeriv (fun y : E ↦ Metric.infDist y S) x v = 0 := Iff.rfl
+
 /-- Any element of `distClarkeTangentCone S x` forces `x ∈ closure S`. -/
 theorem mem_closure_of_mem_distClarkeTangentCone {S : Set E} {x v : E}
     (hv : v ∈ distClarkeTangentCone S x) : x ∈ closure S := hv.1
+
 /-- The distance Clarke tangent cone to the empty set is empty. -/
 theorem distClarkeTangentCone_empty (x : E) : distClarkeTangentCone (∅ : Set E) x = ∅ := by
   ext v; simp
+
 /-- Outside `closure S`, `distClarkeTangentCone S x` is empty. -/
 theorem distClarkeTangentCone_of_notMem_closure {S : Set E} {x : E} (hx : x ∉ closure S) :
     distClarkeTangentCone S x = ∅ := by ext v; simp [hx]
+
 /-- Zero belongs to `distClarkeTangentCone S x` if and only if `x ∈ closure S`. -/
 theorem zero_mem_distClarkeTangentCone_iff {S : Set E} {x : E} :
     (0 : E) ∈ distClarkeTangentCone S x ↔ x ∈ closure S := by simp [clarkeDirDeriv_zero_right]
+
 /-- Replacing `S` by `closure S` does not change `distClarkeTangentCone S x`. -/
 theorem distClarkeTangentCone_closure (S : Set E) (x : E) :
     distClarkeTangentCone (closure S) x = distClarkeTangentCone S x := by
   ext v; simp [Metric.infDist_closure]
+
 /-- At `x ∈ closure S`, `(infDist · S)°(x; v) ≥ 0` in every direction `v`. -/
 theorem nonneg_clarkeDirDeriv_infDist_of_mem_closure {S : Set E} {x : E}
     (hx : x ∈ closure S) (v : E) :
@@ -232,18 +257,21 @@ theorem nonneg_clarkeDirDeriv_infDist_of_mem_closure {S : Set E} {x : E}
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
   rw [Metric.infDist_zero_of_mem_closure hx, sub_zero, EReal.coe_nonneg]
   exact div_nonneg Metric.infDist_nonneg ht.le
+
 /-- At `x ∈ closure S`, `v ∈ distClarkeTangentCone S x` iff `(infDist · S)°(x; v) ≤ 0`. -/
 theorem mem_distClarkeTangentCone_iff_le_zero {S : Set E} {x : E} (hx : x ∈ closure S) {v : E} :
     v ∈ distClarkeTangentCone S x ↔
       clarkeDirDeriv (fun y : E ↦ Metric.infDist y S) x v ≤ 0 := by
   rw [mem_distClarkeTangentCone_iff, and_iff_right hx]
   exact ⟨fun h ↦ h.le, fun h ↦ le_antisymm h (nonneg_clarkeDirDeriv_infDist_of_mem_closure hx v)⟩
+
 /-- `distClarkeTangentCone S x` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_distClarkeTangentCone {S : Set E} {x v : E} {c : ℝ} (hc : 0 ≤ c)
     (hv : v ∈ distClarkeTangentCone S x) : c • v ∈ distClarkeTangentCone S x := by
   rcases eq_or_lt_of_le hc with rfl | hc_pos
   · rw [zero_smul]; exact zero_mem_distClarkeTangentCone_iff.2 hv.1
   · exact ⟨hv.1, by rw [clarkeDirDeriv_smul_right_of_pos _ x v hc_pos, hv.2, mul_zero]⟩
+
 /-- `distClarkeTangentCone S x` is closed under addition. -/
 theorem add_mem_distClarkeTangentCone {S : Set E} {x u v : E}
     (hu : u ∈ distClarkeTangentCone S x) (hv : v ∈ distClarkeTangentCone S x) :
@@ -254,12 +282,14 @@ theorem add_mem_distClarkeTangentCone {S : Set E} {x u v : E}
           clarkeDirDeriv (fun y : E ↦ Metric.infDist y S) x v :=
         (isLocallyLipschitzWithAt_infDist S x).clarkeDirDeriv_add_le u v
     _ = 0 := by rw [hu.2, hv.2, add_zero]
+
 /-- `distClarkeTangentCone S x` is convex. -/
 theorem convex_distClarkeTangentCone (S : Set E) (x : E) :
     Convex ℝ (distClarkeTangentCone S x) :=
   fun _ hu _ hv _ _ ha hb _ ↦
     add_mem_distClarkeTangentCone (smul_mem_distClarkeTangentCone ha hu)
       (smul_mem_distClarkeTangentCone hb hv)
+
 /-- `distClarkeTangentCone S x` is closed in `E`. -/
 theorem isClosed_distClarkeTangentCone (S : Set E) (x : E) :
     IsClosed (distClarkeTangentCone S x) := by
@@ -275,6 +305,7 @@ theorem isClosed_distClarkeTangentCone (S : Set E) (x : E) :
         fun h0 ↦ by dsimp [h] at h0; rw [← hcoe, h0, EReal.coe_zero]⟩
     exact heq ▸ isClosed_singleton.preimage hcont
   · rw [distClarkeTangentCone_of_notMem_closure hx]; exact isClosed_empty
+
 /-- Every distance Clarke tangent vector belongs to the inner (adjacent) tangent cone. -/
 theorem distClarkeTangentCone_subset_innerTangentCone (S : Set E) (x : E) :
     distClarkeTangentCone S x ⊆ innerTangentCone S x := by
@@ -290,12 +321,14 @@ theorem distClarkeTangentCone_subset_innerTangentCone (S : Set E) (x : E) :
   have ht_pos : 0 < t := ht
   rw [Metric.infDist_zero_of_mem_closure hx, sub_zero, EReal.coe_lt_coe_iff] at ht_lt
   rwa [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg Metric.infDist_nonneg ht_pos.le)]
+
 /-- Every distance Clarke tangent vector belongs to Mathlib's positive tangent cone
 `posTangentConeAt S x`. -/
 theorem distClarkeTangentCone_subset_posTangentConeAt (S : Set E) (x : E) :
     distClarkeTangentCone S x ⊆ posTangentConeAt S x :=
   (distClarkeTangentCone_subset_innerTangentCone S x).trans
     (innerTangentCone_subset_posTangentConeAt S x)
+
 /-- For a convex set `S` and `x, y ∈ S`, the chord `y - x` belongs to `distClarkeTangentCone S x`.
 -/
 theorem sub_mem_distClarkeTangentCone_of_convex {S : Set E} (hS : Convex ℝ S)
@@ -336,6 +369,7 @@ theorem sub_mem_distClarkeTangentCone_of_convex {S : Set E} (hS : Convex ℝ S)
       ← (isLocallyLipschitzWithAt_infDist S x).coe_toReal_clarkeDirDeriv (y - x),
       EReal.coe_le_coe_iff] at h
     linarith
+
 /-- For a convex set `S` and `x ∈ S`, `distClarkeTangentCone S x = posTangentConeAt S x`. -/
 theorem distClarkeTangentCone_eq_posTangentConeAt_of_convex {S : Set E} (hS : Convex ℝ S)
     {x : E} (hx : x ∈ S) : distClarkeTangentCone S x = posTangentConeAt S x := by
@@ -344,6 +378,7 @@ theorem distClarkeTangentCone_eq_posTangentConeAt_of_convex {S : Set E} (hS : Co
   refine closure_minimal ?_ (isClosed_distClarkeTangentCone S x)
   rintro _ ⟨t, ht, y, hy, rfl⟩
   exact smul_mem_distClarkeTangentCone ht (sub_mem_distClarkeTangentCone_of_convex hS hx hy)
+
 /-- Joint upper semicontinuity of `(x, d) ↦ (clarkeDirDeriv G x d).toReal` under local
 `K`-Lipschitz continuity of `G` at `xBar`. -/
 theorem IsLocallyLipschitzWithAt.eventually_toReal_clarkeDirDeriv_lt {K : ℝ} {G : E → ℝ}
@@ -381,6 +416,7 @@ theorem IsLocallyLipschitzWithAt.eventually_toReal_clarkeDirDeriv_lt {K : ℝ} {
     (by rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith)
   have ha_eq : r + 3 * ε = a := by dsimp [ε]; ring
   linarith
+
 /-- Joint upper semicontinuity of `clarkeDirDeriv` in `EReal` under `IsLocallyLipschitzAt`. -/
 theorem IsLocallyLipschitzAt.eventually_clarkeDirDeriv_lt {G : E → ℝ} {xBar d₀ : E} {a : ℝ}
     (hG : IsLocallyLipschitzAt G xBar) (hlt : clarkeDirDeriv G xBar d₀ < (a : EReal)) :
@@ -396,6 +432,7 @@ theorem IsLocallyLipschitzAt.eventually_clarkeDirDeriv_lt {G : E → ℝ} {xBar 
   have hp_lip : IsLocallyLipschitzWithAt K G p.1 :=
     (isLocallyLipschitzWithAt_iff).2 ⟨hK_nn, U, mem_interior_iff_mem_nhds.1 hp2, hlip⟩
   rwa [← hp_lip.coe_toReal_clarkeDirDeriv p.2, EReal.coe_lt_coe_iff]
+
 /-- Convex lower semicontinuity of strict descent directions in `distClarkeTangentCone Ω`:
 if `Ω` is convex, `xBar ∈ Ω`, `G` is locally Lipschitz at `xBar`,
 `dBar ∈ distClarkeTangentCone Ω xBar`, and `G°(xBar; dBar) < 0`, then there exists `y ∈ Ω`
@@ -437,6 +474,7 @@ theorem eventually_exists_mem_distClarkeTangentCone_lt_of_convex {Ω : Set E} (h
   rw [clarkeDirDeriv_smul_right_of_pos G x (y - x) ht_pos] at hlt_t
   by_contra hnot; push Not at hnot
   exact not_lt_of_ge (mul_nonneg (EReal.coe_nonneg.2 ht_pos.le) hnot) (by simpa using hlt_t)
+
 /-- Corollary of `eventually_exists_mem_distClarkeTangentCone_lt_of_convex`: near `xBar` in `Ω`,
 there exists a tangent descent direction `d ∈ distClarkeTangentCone Ω x` with `G°(x; d) < 0`. -/
 theorem eventually_exists_distClarkeTangentCone_clarkeDirDeriv_lt_of_convex {Ω : Set E}
@@ -446,38 +484,47 @@ theorem eventually_exists_distClarkeTangentCone_clarkeDirDeriv_lt_of_convex {Ω 
     ∀ᶠ x in 𝓝[Ω] xBar, ∃ d ∈ distClarkeTangentCone Ω x, clarkeDirDeriv G x d < 0 :=
   let ⟨y, _, hy⟩ := eventually_exists_mem_distClarkeTangentCone_lt_of_convex hΩ hxBar hG hdBar hlt
   hy.mono fun _ h ↦ ⟨y - _, h⟩
+
 /-- The dual Clarke normal cone `N_C(S, x) = {ξ ∈ E^* | x ∈ closure S ∧ ξ ∈ (T_C(S, x))°}`. -/
 @[expose] def dualClarkeNormalCone (S : Set E) (x : E) : Set (StrongDual ℝ E) :=
   {ξ | x ∈ closure S ∧ ξ ∈ dualPolarCone (distClarkeTangentCone S x)}
+
 /-- Definitional unfolding of `PaperLib.VariationalAnalysis.dualClarkeNormalCone`. -/
 theorem dualClarkeNormalCone_def (S : Set E) (x : E) :
     dualClarkeNormalCone S x =
       {ξ | x ∈ closure S ∧ ξ ∈ dualPolarCone (distClarkeTangentCone S x)} := rfl
+
 /-- Membership characterization for `PaperLib.VariationalAnalysis.dualClarkeNormalCone`. -/
 @[simp, grind =] theorem mem_dualClarkeNormalCone_iff {S : Set E} {x : E} {ξ : StrongDual ℝ E} :
     ξ ∈ dualClarkeNormalCone S x ↔
       x ∈ closure S ∧ ξ ∈ dualPolarCone (distClarkeTangentCone S x) := Iff.rfl
+
 /-- Outside `closure S`, `dualClarkeNormalCone S x` is empty. -/
 theorem dualClarkeNormalCone_of_notMem_closure {S : Set E} {x : E} (hx : x ∉ closure S) :
     dualClarkeNormalCone S x = ∅ := by ext ξ; simp [hx]
+
 /-- Zero belongs to `dualClarkeNormalCone S x` if and only if `x ∈ closure S`. -/
 theorem zero_mem_dualClarkeNormalCone_iff {S : Set E} {x : E} :
     (0 : StrongDual ℝ E) ∈ dualClarkeNormalCone S x ↔ x ∈ closure S := by
   simp [mem_dualPolarCone_iff]
+
 /-- `dualClarkeNormalCone S x` is closed under addition. -/
 theorem add_mem_dualClarkeNormalCone {S : Set E} {x : E} {ξ₁ ξ₂ : StrongDual ℝ E}
     (h₁ : ξ₁ ∈ dualClarkeNormalCone S x) (h₂ : ξ₂ ∈ dualClarkeNormalCone S x) :
     ξ₁ + ξ₂ ∈ dualClarkeNormalCone S x := ⟨h₁.1, add_mem_dualPolarCone h₁.2 h₂.2⟩
+
 /-- `dualClarkeNormalCone S x` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_dualClarkeNormalCone {S : Set E} {x : E} {c : ℝ} {ξ : StrongDual ℝ E}
     (hc : 0 ≤ c) (hξ : ξ ∈ dualClarkeNormalCone S x) : c • ξ ∈ dualClarkeNormalCone S x :=
   ⟨hξ.1, smul_mem_dualPolarCone hc hξ.2⟩
+
 /-- `dualClarkeNormalCone S x` is convex. -/
 theorem convex_dualClarkeNormalCone (S : Set E) (x : E) :
     Convex ℝ (dualClarkeNormalCone S x) :=
   fun _ h₁ _ h₂ _ _ ha hb _ ↦
     add_mem_dualClarkeNormalCone (smul_mem_dualClarkeNormalCone ha h₁)
       (smul_mem_dualClarkeNormalCone hb h₂)
+
 /-- The preimage of `dualClarkeNormalCone S x` in `WeakDual ℝ E` is weak-* closed. -/
 theorem isClosed_preimage_toStrongDual_dualClarkeNormalCone (S : Set E) (x : E) :
     IsClosed ((WeakDual.toStrongDual (𝕜 := ℝ) (E := E)) ⁻¹' dualClarkeNormalCone S x) := by
@@ -486,19 +533,23 @@ theorem isClosed_preimage_toStrongDual_dualClarkeNormalCone (S : Set E) (x : E) 
       ext ξ; simp [hx]
     rw [heq]; exact isClosed_preimage_toStrongDual_dualPolarCone (distClarkeTangentCone S x)
   · rw [dualClarkeNormalCone_of_notMem_closure hx, preimage_empty]; exact isClosed_empty
+
 /-- `dualClarkeNormalCone S x` is norm-closed in `StrongDual ℝ E`. -/
 theorem isClosed_dualClarkeNormalCone (S : Set E) (x : E) :
     IsClosed (dualClarkeNormalCone S x) :=
   (isClosed_preimage_toStrongDual_dualClarkeNormalCone S x).preimage
     NormedSpace.Dual.toWeakDual_continuous
+
 /-- Replacing `S` by `closure S` does not change `dualClarkeNormalCone S x`. -/
 theorem dualClarkeNormalCone_closure (S : Set E) (x : E) :
     dualClarkeNormalCone (closure S) x = dualClarkeNormalCone S x := by
   ext ξ; simp [distClarkeTangentCone_closure]
+
 /-- At `x ∈ closure S`, `dualClarkeNormalCone S x = dualPolarCone (distClarkeTangentCone S x)`. -/
 theorem dualClarkeNormalCone_eq_dualPolarCone_of_mem_closure {S : Set E} {x : E}
     (hx : x ∈ closure S) :
     dualClarkeNormalCone S x = dualPolarCone (distClarkeTangentCone S x) := by ext ξ; simp [hx]
+
 /-- For a convex set `S` and `x ∈ S`, `ξ ∈ dualClarkeNormalCone S x` iff `ξ (y - x) ≤ 0` for all
 `y ∈ S`. -/
 theorem mem_dualClarkeNormalCone_iff_of_convex {S : Set E} (hS : Convex ℝ S) {x : E}
@@ -533,10 +584,12 @@ theorem isLocallyLipschitzAt_smul {f : E → ℝ} {x : E} (hf : IsLocallyLipschi
   change |c * f y - c * f z| ≤ |c| * K * ‖y - z‖
   rw [← mul_sub, abs_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hlip y hy z hz) (abs_nonneg c)
+
 /-- Difference of two locally Lipschitz functions at `x` is locally Lipschitz at `x`. -/
 theorem isLocallyLipschitzAt_sub {f g : E → ℝ} {x : E} (hf : IsLocallyLipschitzAt f x)
     (hg : IsLocallyLipschitzAt g x) : IsLocallyLipschitzAt (f - g) x := by
   rw [sub_eq_add_neg]; exact hf.add hg.neg
+
 /-- Finite sums of locally Lipschitz functions at `x` are locally Lipschitz at `x`. -/
 theorem isLocallyLipschitzAt_finset_sum {ι : Type*} {s : Finset ι} {f : ι → E → ℝ} {x : E}
     (hf : ∀ i ∈ s, IsLocallyLipschitzAt (f i) x) :
@@ -552,6 +605,7 @@ theorem isLocallyLipschitzAt_finset_sum {ι : Type*} {s : Finset ι} {f : ι →
     rw [hsum]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 /-- Finite nonempty suprema of locally Lipschitz functions at `x` are locally Lipschitz at `x`. -/
 theorem isLocallyLipschitzAt_finset_sup' {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
     {φ : ι → E → ℝ} {x : E} (hφ : ∀ i ∈ s, IsLocallyLipschitzAt (φ i) x) :
@@ -577,6 +631,7 @@ theorem isLocallyLipschitzAt_finset_sup' {ι : Type*} {s : Finset ι} (hs : s.No
       have hφ_le := Finset.le_sup' (fun j ↦ φ j v) hi
       linarith [(le_abs_self _).trans hi_bd]
   exact abs_sub_le_iff.2 ⟨hone y z hy hz, norm_sub_rev y z ▸ hone z y hz hy⟩
+
 private lemma isLocallyLipschitzWithAt_norm_sub (x₀ : E) :
     IsLocallyLipschitzWithAt 1 (fun y : E ↦ ‖y - x₀‖) x₀ :=
   (isLocallyLipschitzWithAt_iff).2 ⟨zero_le_one, Set.univ, univ_mem, fun y _ z _ ↦ by
@@ -596,6 +651,7 @@ theorem isClosed_preimage_toStrongDual_clarkeSubdiff (f : E → ℝ) (x : E) :
     ext ξ; simp [mem_clarkeSubdiff_iff, WeakDual.toStrongDual_apply]
   rw [heq]; exact isClosed_iInter fun v ↦
     isClosed_le (continuous_coe_real_ereal.comp (WeakDual.eval_continuous v)) continuous_const
+
 /-- Under `IsLocallyLipschitzWithAt K f x`, the weak-* image of `clarkeSubdiff f x` is compact
 in `WeakDual ℝ E`. -/
 theorem isCompact_toWeakDual_clarkeSubdiff {K : ℝ} {f : E → ℝ} {x : E}
@@ -609,10 +665,12 @@ theorem isCompact_toWeakDual_clarkeSubdiff {K : ℝ} {f : E → ℝ} {x : E}
     (isClosed_preimage_toStrongDual_clarkeSubdiff f x) fun η hη ↦ ?_
   simpa [Metric.mem_closedBall, dist_zero_right] using
     hf.norm_le_of_mem_clarkeSubdiff (ξ := WeakDual.toStrongDual η) hη
+
 /-- `clarkeSubdiff f x` equals its weak-* closure. -/
 theorem weakStarClosure_clarkeSubdiff (f : E → ℝ) (x : E) :
     weakStarClosure (clarkeSubdiff f x) = clarkeSubdiff f x :=
   weakStarClosure_eq_self_of_isClosed (isClosed_preimage_toStrongDual_clarkeSubdiff f x)
+
 private lemma clarkeDirDeriv_norm_sub_self {x₀ v : E} :
     clarkeDirDeriv (fun y : E ↦ ‖y - x₀‖) x₀ v = (‖v‖ : EReal) := by
   refine le_antisymm
@@ -622,6 +680,7 @@ private lemma clarkeDirDeriv_norm_sub_self {x₀ v : E} :
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t (ht0 : 0 < t)
   rw [sub_self, norm_zero, sub_zero, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht0.le,
     mul_div_cancel_left₀ ‖v‖ ht0.ne']
+
 /-- The Clarke generalized gradient of `y ↦ ‖y - x₀‖` at `x₀` is the closed dual unit ball. -/
 theorem clarkeSubdiff_norm_sub_self (x₀ : E) :
     clarkeSubdiff (fun y : E ↦ ‖y - x₀‖) x₀ = Metric.closedBall 0 1 := by
@@ -634,6 +693,7 @@ theorem clarkeSubdiff_norm_sub_self (x₀ : E) :
   rw [Real.norm_eq_abs, abs_le]
   have hneg := h (-v); rw [ξ.map_neg, norm_neg] at hneg
   exact ⟨by linarith, by simpa using h v⟩
+
 /-- For `c ≥ 0`, the Clarke generalized gradient of `y ↦ c * ‖y - x₀‖` at `x₀` is
 `Metric.closedBall 0 c`. -/
 theorem clarkeSubdiff_smul_norm_sub_self {c : ℝ} (hc : 0 ≤ c) (x₀ : E) :
@@ -650,6 +710,7 @@ theorem clarkeSubdiff_smul_norm_sub_self {c : ℝ} (hc : 0 ≤ c) (x₀ : E) :
     ext ξ; rw [Set.mem_smul_set_iff_inv_smul_mem₀ hc_pos.ne', Metric.mem_closedBall,
       Metric.mem_closedBall, dist_zero_right, dist_zero_right, norm_smul,
       Real.norm_of_nonneg (inv_nonneg.2 hc_pos.le), inv_mul_le_iff₀ hc_pos, mul_one]
+
 /-- Banach-space Clarke sum rule: if `f` and `g` are locally Lipschitz at `x`, then
 `clarkeSubdiff (f + g) x ⊆ clarkeSubdiff f x + clarkeSubdiff g x`. -/
 theorem clarkeSubdiff_add_subset {f g : E → ℝ} {x : E}
@@ -691,6 +752,7 @@ theorem clarkeSubdiff_add_subset {f g : E → ℝ} {x : E}
     ((mem_clarkeSubdiff_iff).1 hξ v).trans (clarkeDirDeriv_add_le (.inl hKf.isLocallyLipschitzAt) v)
   rw [← heq₁, ← heq₂, ← EReal.coe_add, EReal.coe_le_coe_iff] at hξ_le
   linarith
+
 /-- Finite-sum Clarke subdifferential inclusion: if each `f i` (`i ∈ s`) is locally Lipschitz at
 `x`, any `ξ ∈ clarkeSubdiff (fun y ↦ ∑ i ∈ s, f i y) x` decomposes as `∑ i ∈ s, z i` with
 `z i ∈ clarkeSubdiff (f i) x`. -/
@@ -722,6 +784,7 @@ theorem clarkeSubdiff_finset_sum_subset {ι : Type*} {s : Finset ι} {f : ι →
     · rw [Finset.sum_insert ha, show (if a = a then z₀ else z' a) = z₀ from by simp, ← hsum]
       exact congrArg (z₀ + ·) (Finset.sum_congr rfl fun i hi ↦ by
         simp [show i ≠ a from fun h ↦ ha (h ▸ hi)])
+
 private lemma clarkeDirDeriv_sup'_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
     {φ : ι → E → ℝ} {x : E} (hφ : ∀ i ∈ s, IsLocallyLipschitzAt (φ i) x) (v : E) :
     (clarkeDirDeriv (fun y ↦ s.sup' hs fun i ↦ φ i y) x v).toReal ≤
@@ -782,6 +845,7 @@ private lemma clarkeDirDeriv_sup'_le {ι : Type*} {s : Finset ι} (hs : s.Nonemp
     exact EReal.coe_le_coe_iff.2
       ((div_le_div_of_nonneg_right (by linarith) hp_pos.2.le).trans (hqi i hiI₀).le)
   rwa [← hKM.coe_toReal_clarkeDirDeriv v, EReal.coe_le_coe_iff] at hbd
+
 /-- **Finite-supremum Clarke subdifferential rule**: if `s : Finset ι` is nonempty and each
 `φ i` (`i ∈ s`) is locally Lipschitz at `x`, any element of
 `clarkeSubdiff (fun y ↦ s.sup' hs (φ · y)) x` is a convex combination of
@@ -907,6 +971,7 @@ theorem clarkeSubdiff_sup'_subset {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
           exact Finset.sum_congr rfl fun i _ ↦ by simp [w, z, i.2]
       _ = ∑ i ∈ s, w i • z i := Finset.sum_subset (Finset.filter_subset _ s)
           fun i _ hi ↦ by dsimp [w]; rw [dite_eq_right (fun h ↦ absurd h hi), zero_smul]
+
 /-- **Constrained nonsmooth Fermat optimality via exact distance penalization**: if `x ∈ S`,
 `f : E → ℝ` is locally Lipschitz at `x`, and `IsLocalMinOn f S x`, then
 `0 ∈ clarkeSubdiff f x + dualClarkeNormalCone S x`. -/
@@ -949,6 +1014,7 @@ theorem zero_mem_clarkeSubdiff_add_dualClarkeNormalCone_of_isLocalMinOn {S : Set
   refine Set.mem_add.2 ⟨ξ, hξ, K • η, smul_mem_dualClarkeNormalCone hK0
     ⟨subset_closure hx, fun v hv ↦ ?_⟩, hsum⟩
   have hv0 := (mem_clarkeSubdiff_iff).1 hη v; rwa [hv.2, EReal.coe_nonpos] at hv0
+
 /-- When `x ∈ Ω`, `G x < 0`, and `G` is continuous at `x`, the dual Clarke normal cone of
 `Ω ∩ {y | G y ≤ 0}` at `x` equals `dualClarkeNormalCone Ω x`. -/
 theorem dualClarkeNormalCone_inter_le_zero_eq_of_lt {Ω : Set E} {G : E → ℝ} {x : E}
@@ -980,6 +1046,7 @@ theorem dualClarkeNormalCone_inter_le_zero_eq_of_lt {Ω : Set E} {G : E → ℝ}
   change (x ∈ closure S ∧ ξ ∈ dualPolarCone (distClarkeTangentCone S x)) ↔
     (x ∈ closure Ω ∧ ξ ∈ dualPolarCone (distClarkeTangentCone Ω x))
   simp only [subset_closure hxS, subset_closure hx, true_and, htan]
+
 private lemma distClarkeTangentCone_inter_subset_of_lt {Ω : Set E} {G : E → ℝ} {x : E}
     (hx : x ∈ Ω) (hxG : G x = 0) (hG : IsLocallyLipschitzAt G x) {w : E}
     (hwΩ : w ∈ distClarkeTangentCone Ω x) (hwG : clarkeDirDeriv G x w < 0) :
@@ -1077,6 +1144,7 @@ private lemma distClarkeTangentCone_inter_subset_of_lt {Ω : Set E} {G : E → �
   rw [← (isLocallyLipschitzWithAt_infDist S x).coe_toReal_clarkeDirDeriv w,
     EReal.coe_le_coe_iff] at hdir_le
   linarith
+
 /-- **Hiriart-Urruty intersection rule** under Clarke Slater constraint qualification:
 if `x ∈ Ω`, `G x ≤ 0`, `G` is locally Lipschitz at `x`, and there exists
 `dBar ∈ distClarkeTangentCone Ω x` with `clarkeDirDeriv G x dBar < 0`, then
@@ -1230,6 +1298,7 @@ theorem one_mem_distClarkeTangentCone_Ici_zero :
     (1 : ℝ) ∈ distClarkeTangentCone (Set.Ici (0 : ℝ)) 0 := by
   simpa using sub_mem_distClarkeTangentCone_of_convex (convex_Ici (0 : ℝ))
     (Set.mem_Ici.2 le_rfl : (0 : ℝ) ∈ Set.Ici 0) (by norm_num : (1 : ℝ) ∈ Set.Ici 0)
+
 /-- Negative tangent witness on `Set.Ici (0 : ℝ)` at `0`. -/
 theorem neg_one_notMem_distClarkeTangentCone_Ici_zero :
     (-1 : ℝ) ∉ distClarkeTangentCone (Set.Ici (0 : ℝ)) 0 := by
@@ -1242,6 +1311,7 @@ theorem neg_one_notMem_distClarkeTangentCone_Ici_zero :
       Set.Ici (0 : ℝ) := by
     rintro _ ⟨t, ht, y, hy, rfl⟩; exact mul_nonneg ht (by simpa using hy)
   have hle := closure_minimal hsub isClosed_Ici hmem; norm_num at hle
+
 /-- Exact distance Clarke tangent cone of `Set.Ici (0 : ℝ)` at `0`. -/
 theorem distClarkeTangentCone_Ici_zero :
     distClarkeTangentCone (Set.Ici (0 : ℝ)) 0 = Set.Ici 0 := by
@@ -1255,12 +1325,14 @@ theorem distClarkeTangentCone_Ici_zero :
     rintro _ ⟨t, ht, y, hy, rfl⟩; exact mul_nonneg ht (by simpa using hy)
   · simpa [sub_zero, smul_eq_mul, mul_one] using
       smul_mem_distClarkeTangentCone hv one_mem_distClarkeTangentCone_Ici_zero
+
 /-- Positive normal witness on `Set.Ici (0 : ℝ)` at `0`: `-id ∈ dualClarkeNormalCone (Set.Ici 0) 0`.
 -/
 theorem neg_id_mem_dualClarkeNormalCone_Ici_zero :
     (-ContinuousLinearMap.id ℝ ℝ) ∈ dualClarkeNormalCone (Set.Ici (0 : ℝ)) 0 := by
   rw [mem_dualClarkeNormalCone_iff_of_convex (convex_Ici (0 : ℝ)) (Set.mem_Ici.2 le_rfl)]
   intro y hy; simpa using hy
+
 /-- Negative normal witness on `Set.Ici (0 : ℝ)` at `0`: `id ∉ dualClarkeNormalCone (Set.Ici 0) 0`.
 -/
 theorem id_notMem_dualClarkeNormalCone_Ici_zero :
@@ -1268,11 +1340,13 @@ theorem id_notMem_dualClarkeNormalCone_Ici_zero :
   intro hmem
   rw [mem_dualClarkeNormalCone_iff_of_convex (convex_Ici (0 : ℝ)) (Set.mem_Ici.2 le_rfl)] at hmem
   have h1 := hmem 1 (by norm_num : (1 : ℝ) ∈ Set.Ici 0); norm_num at h1
+
 private lemma isLocallyLipschitzAt_linear_mul (c x₀ : ℝ) :
     IsLocallyLipschitzAt (fun x : ℝ ↦ c * x) x₀ :=
   (isLocallyLipschitzAt_iff).2 ⟨|c|, (isLocallyLipschitzWithAt_iff).2
     ⟨abs_nonneg c, Set.univ, univ_mem, fun y _ z _ ↦ by
       rw [← mul_sub, abs_mul, Real.norm_eq_abs]⟩⟩
+
 private lemma clarkeDirDeriv_max_linear_zero (v : ℝ) :
     clarkeDirDeriv (fun x : ℝ ↦ max x (-2 * x)) 0 v = ((max v (-2 * v) : ℝ) : EReal) := by
   refine le_antisymm ?_ ?_
@@ -1293,6 +1367,7 @@ private lemma clarkeDirDeriv_max_linear_zero (v : ℝ) :
       rw [show (-2 : ℝ) * (t * v) = t * (-2 * v) by ring, ← mul_max_of_nonneg _ _ ht0.le]
     simp only [zero_add, smul_eq_mul, mul_zero, max_self, sub_zero, hmax,
       mul_div_cancel_left₀ _ ht0.ne']; exact le_rfl
+
 /-- Exact Clarke subdifferential of `x ↦ max x (-2 * x)` at `0`:
 `clarkeSubdiff (fun x : ℝ ↦ max x (-2 * x)) 0 = {ξ : ℝ →L[ℝ] ℝ | ξ 1 ∈ Set.Icc (-2) 1}`. -/
 theorem clarkeSubdiff_max_linear_zero :
@@ -1308,6 +1383,7 @@ theorem clarkeSubdiff_max_linear_zero :
     rcases le_or_gt 0 v with hv | hv
     · exact ((mul_le_mul_of_nonneg_left hhi hv).trans_eq (mul_one v)).trans (le_max_left _ _)
     · exact ((mul_le_mul_of_nonpos_left hlo hv.le).trans_eq (by ring)).trans (le_max_right _ _)
+
 /-- Active convex-combination decomposition of `-(1 / 2) • id` in
 `clarkeSubdiff (fun x ↦ max x (-2 * x)) 0` via `clarkeSubdiff_sup'_subset`. -/
 theorem exists_weights_clarkeSubdiff_max_linear_zero :
@@ -1337,15 +1413,18 @@ theorem exists_weights_clarkeSubdiff_max_linear_zero :
     · simpa [φ] using isLocallyLipschitzAt_linear_mul 1 0
     · simpa [φ] using isLocallyLipschitzAt_linear_mul (-2) 0
   exact ⟨hmem, clarkeSubdiff_sup'_subset Finset.univ_nonempty hφ_lip hmem⟩
+
 private lemma hasStrictFDerivAt_sq_zero :
     HasStrictFDerivAt (fun x : ℝ ↦ x ^ 2) (0 : ℝ →L[ℝ] ℝ) 0 := by
   convert (hasStrictDerivAt_pow 2 (0 : ℝ)).hasStrictFDerivAt using 1
   exact ContinuousLinearMap.ext fun v ↦ by simp
+
 /-- On `Ω = Set.univ` with `G x = x ^ 2` at `0`, Clarke's Slater condition fails. -/
 theorem not_exists_slater_sq_zero :
     ¬ ∃ dBar ∈ distClarkeTangentCone (Set.univ : Set ℝ) 0,
       clarkeDirDeriv (fun x : ℝ ↦ x ^ 2) 0 dBar < 0 := by
   rintro ⟨dBar, _, hlt⟩; rw [hasStrictFDerivAt_sq_zero.clarkeDirDeriv_eq dBar] at hlt; simp at hlt
+
 /-- On `Ω = Set.univ` with `G x = x ^ 2` at `0`, `ContinuousLinearMap.id ℝ ℝ` lies in
 `dualClarkeNormalCone (Set.univ ∩ {y | y ^ 2 ≤ 0}) 0`. -/
 theorem id_mem_dualClarkeNormalCone_univ_inter_sq_le_zero :
@@ -1354,6 +1433,7 @@ theorem id_mem_dualClarkeNormalCone_univ_inter_sq_le_zero :
   have heq : (Set.univ : Set ℝ) ∩ {y : ℝ | y ^ 2 ≤ 0} = {0} := by ext y; simp [sq_nonpos_iff]
   rw [heq, mem_dualClarkeNormalCone_iff_of_convex (convex_singleton 0) (mem_singleton 0)]
   intro y hy; simp [mem_singleton_iff.1 hy]
+
 /-- On `Ω = Set.univ` with `G x = x ^ 2` at `0`, `ContinuousLinearMap.id ℝ ℝ` does not lie in
 `dualClarkeNormalCone Set.univ 0 + ℝ_+ * clarkeSubdiff (· ^ 2) 0`. -/
 theorem id_notMem_dualClarkeNormalCone_univ_add_clarkeSubdiff_sq_zero :
@@ -1374,6 +1454,7 @@ theorem id_notMem_dualClarkeNormalCone_univ_add_clarkeSubdiff_sq_zero :
   rw [mem_singleton_iff] at hν hη; subst hν; subst hη
   simp only [smul_zero, add_zero] at hsum
   have h1 := DFunLike.congr_fun hsum 1; simp at h1
+
 /-- Sharpness witness: without Clarke's Slater constraint qualification, the Hiriart-Urruty
 inclusion `dualClarkeNormalCone_inter_le_zero_subset` fails for `Ω = Set.univ`, `G x = x ^ 2`,
 at `0`. -/

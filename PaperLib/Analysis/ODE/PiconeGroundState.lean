@@ -678,46 +678,58 @@ section PoschlTellerWitnesses
 /-- Flat Pöschl–Teller reference potential `Q₀(r) = 2 - 4 / cosh(√2 r)²` with nodeless ground
 state at `lam₀ = 0` and single-node threshold state at `E_T = 2`. -/
 noncomputable def poschlTellerPotential (r : ℝ) : ℝ := 2 - 4 / Real.cosh (√2 * r) ^ 2
+
 theorem poschlTellerPotential_def :
     poschlTellerPotential = fun r ↦ 2 - 4 / Real.cosh (√2 * r) ^ 2 := by rfl
+
 @[simp, grind =] theorem poschlTellerPotential_apply (r : ℝ) :
     poschlTellerPotential r = 2 - 4 / Real.cosh (√2 * r) ^ 2 := by rfl
 
 /-- Nodeless Pöschl–Teller ground state `w₀(r) = (cosh(√2 r))⁻¹` at energy `lam₀ = 0`. -/
 noncomputable def poschlTellerGroundState (r : ℝ) : ℝ := (Real.cosh (√2 * r))⁻¹
+
 theorem poschlTellerGroundState_def :
     poschlTellerGroundState = fun r ↦ (Real.cosh (√2 * r))⁻¹ := by rfl
+
 @[simp, grind =] theorem poschlTellerGroundState_apply (r : ℝ) :
     poschlTellerGroundState r = (Real.cosh (√2 * r))⁻¹ := by rfl
 
 /-- First derivative `w₀'(r) = -√2 * sinh(√2 r) / cosh(√2 r)²` of the Pöschl–Teller ground state. -/
 noncomputable def poschlTellerGroundStateDeriv (r : ℝ) : ℝ :=
   -(√2 * Real.sinh (√2 * r) / Real.cosh (√2 * r) ^ 2)
+
 theorem poschlTellerGroundStateDeriv_def :
     poschlTellerGroundStateDeriv =
       fun r ↦ -(√2 * Real.sinh (√2 * r) / Real.cosh (√2 * r) ^ 2) := by rfl
+
 @[simp, grind =] theorem poschlTellerGroundStateDeriv_apply (r : ℝ) :
     poschlTellerGroundStateDeriv r = -(√2 * Real.sinh (√2 * r) / Real.cosh (√2 * r) ^ 2) := by rfl
 
 /-- Single-node Pöschl–Teller threshold state `w_T(r) = tanh(√2 r)` at energy `E_T = 2`. -/
 noncomputable def poschlTellerThreshold (r : ℝ) : ℝ := Real.tanh (√2 * r)
+
 theorem poschlTellerThreshold_def :
     poschlTellerThreshold = fun r ↦ Real.tanh (√2 * r) := by rfl
+
 @[simp, grind =] theorem poschlTellerThreshold_apply (r : ℝ) :
     poschlTellerThreshold r = Real.tanh (√2 * r) := by rfl
 
 /-- First derivative `w_T'(r) = √2 / cosh(√2 r)²` of the Pöschl–Teller threshold state. -/
 noncomputable def poschlTellerThresholdDeriv (r : ℝ) : ℝ := √2 / Real.cosh (√2 * r) ^ 2
+
 theorem poschlTellerThresholdDeriv_def :
     poschlTellerThresholdDeriv = fun r ↦ √2 / Real.cosh (√2 * r) ^ 2 := by rfl
+
 @[simp, grind =] theorem poschlTellerThresholdDeriv_apply (r : ℝ) :
     poschlTellerThresholdDeriv r = √2 / Real.cosh (√2 * r) ^ 2 := by rfl
 
 /-- Strictly raised even Pöschl–Teller potential `Q(r) = Q₀(r) + (1 + r²)⁻¹`. -/
 noncomputable def poschlTellerRaisedPotential (r : ℝ) : ℝ :=
   poschlTellerPotential r + (1 + r ^ 2)⁻¹
+
 theorem poschlTellerRaisedPotential_def :
     poschlTellerRaisedPotential = fun r ↦ poschlTellerPotential r + (1 + r ^ 2)⁻¹ := by rfl
+
 @[simp, grind =] theorem poschlTellerRaisedPotential_apply (r : ℝ) :
     poschlTellerRaisedPotential r = poschlTellerPotential r + (1 + r ^ 2)⁻¹ := by rfl
 

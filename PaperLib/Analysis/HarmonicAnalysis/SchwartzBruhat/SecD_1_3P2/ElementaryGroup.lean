@@ -264,11 +264,17 @@ instance instZSMul : SMul ℤ (ElementarySchwartz m n r F) :=
       rw [h]; exact hC x y z a⟩⟩
 
 instance : IsZeroApply (ElementarySchwartz m n r F) where
+
 instance : IsAddApply (ElementarySchwartz m n r F) where
+
 instance : IsNegApply (ElementarySchwartz m n r F) where
+
 instance : IsSubApply (ElementarySchwartz m n r F) where
+
 instance : IsSMulApply ℂ (ElementarySchwartz m n r F) where
+
 instance : IsSMulApply ℕ (ElementarySchwartz m n r F) where
+
 instance : IsSMulApply ℤ (ElementarySchwartz m n r F) where
 
 @[simp, grind =]

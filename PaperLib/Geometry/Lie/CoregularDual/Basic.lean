@@ -227,12 +227,19 @@ section Basic
 variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 instance : Zero (CoregularDual R A) := ⟨⟨0⟩⟩
+
 instance : Inhabited (CoregularDual R A) := ⟨0⟩
+
 instance : Add (CoregularDual R A) := ⟨fun ξ η ↦ ⟨ξ.toDual + η.toDual⟩⟩
+
 instance : Neg (CoregularDual R A) := ⟨fun ξ ↦ ⟨-ξ.toDual⟩⟩
+
 instance : Sub (CoregularDual R A) := ⟨fun ξ η ↦ ⟨ξ.toDual - η.toDual⟩⟩
+
 instance : SMul ℕ (CoregularDual R A) := ⟨fun n ξ ↦ ⟨n • ξ.toDual⟩⟩
+
 instance : SMul ℤ (CoregularDual R A) := ⟨fun z ξ ↦ ⟨z • ξ.toDual⟩⟩
+
 instance : SMul R (CoregularDual R A) := ⟨fun r ξ ↦ ⟨r • ξ.toDual⟩⟩
 
 /-- Underlying linear functional of zero in `CoregularDual`. -/
@@ -342,10 +349,15 @@ section Basic
 variable {R A : Type*}
 
 instance [Zero A] : Zero (RegularModule A) := ⟨⟨0⟩⟩
+
 instance [Zero A] : Inhabited (RegularModule A) := ⟨0⟩
+
 instance [Add A] : Add (RegularModule A) := ⟨fun x y ↦ ⟨x.toPreLie + y.toPreLie⟩⟩
+
 instance [Neg A] : Neg (RegularModule A) := ⟨fun x ↦ ⟨-x.toPreLie⟩⟩
+
 instance [Sub A] : Sub (RegularModule A) := ⟨fun x y ↦ ⟨x.toPreLie - y.toPreLie⟩⟩
+
 instance [SMul R A] : SMul R (RegularModule A) := ⟨fun r x ↦ ⟨r • x.toPreLie⟩⟩
 
 /-- Underlying element of zero in `RegularModule`. -/

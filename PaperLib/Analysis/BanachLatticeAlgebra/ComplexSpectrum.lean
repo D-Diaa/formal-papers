@@ -378,8 +378,10 @@ section SchaeferWolffArendt
 
 private lemma star_mul_eq {A : Type*} [Ring A] (z w : BanachLatticeComplexification A) :
     star (z * w) = star z * star w := by ext <;> simp [add_comm]
+
 private lemma star_one_eq {A : Type*} [Ring A] :
     star (1 : BanachLatticeComplexification A) = 1 := by ext <;> simp
+
 private lemma isUnit_star_of_isUnit {A : Type*} [Ring A]
     {z : BanachLatticeComplexification A} (hz : IsUnit z) : IsUnit (star z) := by
   obtain ⟨u, rfl⟩ := hz
@@ -387,12 +389,14 @@ private lemma isUnit_star_of_isUnit {A : Type*} [Ring A]
     star (↑u⁻¹ : BanachLatticeComplexification A), ?_, ?_⟩, rfl⟩
   · rw [← star_mul_eq, Units.mul_inv, star_one_eq]
   · rw [← star_mul_eq, Units.inv_mul, star_one_eq]
+
 private lemma star_mul_self_ofReal {R : Type*} [CommRing R] [Module ℝ R]
     (z : BanachLatticeComplexification R) :
     star z * z = ofReal (z.re * z.re + z.im * z.im) := by
   ext
   · simp [sub_neg_eq_add]
   · simp [_root_.mul_comm, neg_add_cancel]
+
 private lemma isUnit_ofReal_iff {A : Type*} [Ring A] [Module ℝ A]
     {a : A} : IsUnit (ofReal a : BanachLatticeComplexification A) ↔ IsUnit a := by
   refine ⟨fun ⟨u, hu⟩ ↦ ?_, fun ⟨u, hu⟩ ↦ ?_⟩
@@ -567,8 +571,10 @@ section BooleanAlgebraDichotomy
 
 private lemma orderIso_map_bot {B : Type*} [BooleanAlgebra B] (α : B ≃o B) : α ⊥ = ⊥ :=
   le_bot_iff.mp (α.symm.le_iff_le.mp (by rw [α.symm_apply_apply]; exact bot_le))
+
 private lemma orderIso_map_top {B : Type*} [BooleanAlgebra B] (α : B ≃o B) : α ⊤ = ⊤ :=
   top_le_iff.mp (α.symm.le_iff_le.mp (by rw [α.symm_apply_apply]; exact le_top))
+
 private lemma orderIso_map_compl {B : Type*} [BooleanAlgebra B] (α : B ≃o B) (x : B) :
     α xᶜ = (α x)ᶜ := by
   have hd : Disjoint (α x) (α xᶜ) := by
@@ -576,28 +582,33 @@ private lemma orderIso_map_compl {B : Type*} [BooleanAlgebra B] (α : B ≃o B) 
   have hc : Codisjoint (α x) (α xᶜ) := by
     rw [codisjoint_iff, ← α.map_sup, sup_compl_eq_top, orderIso_map_top]
   exact (IsCompl.compl_eq ⟨hd, hc⟩).symm
+
 private lemma orderIso_iterate_bot {B : Type*} [BooleanAlgebra B] (α : B ≃o B) :
     ∀ n : ℕ, (α^[n]) ⊥ = ⊥
   | 0 => rfl
   | n + 1 => by rw [Function.iterate_succ_apply', orderIso_iterate_bot α n, orderIso_map_bot]
+
 private lemma orderIso_iterate_inf {B : Type*} [BooleanAlgebra B] (α : B ≃o B) :
     ∀ (n : ℕ) (x y : B), (α^[n]) (x ⊓ y) = (α^[n]) x ⊓ (α^[n]) y
   | 0, _, _ => rfl
   | n + 1, x, y => by
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
         Function.iterate_succ_apply', orderIso_iterate_inf α n, α.map_inf]
+
 private lemma orderIso_iterate_mono {B : Type*} [BooleanAlgebra B] (α : B ≃o B) :
     ∀ {n : ℕ} {x y : B}, x ≤ y → (α^[n]) x ≤ (α^[n]) y
   | 0, _, _, h => h
   | n + 1, _, _, h => by
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
       exact α.monotone (orderIso_iterate_mono α h)
+
 private lemma symm_iterate_apply_iterate {B : Type*} [BooleanAlgebra B] (α : B ≃o B) :
     ∀ (n : ℕ) (x : B), (α.symm^[n]) ((α^[n]) x) = x
   | 0, _ => rfl
   | n + 1, x => by
       rw [Function.iterate_succ_apply, Function.iterate_succ_apply', α.symm_apply_apply,
         symm_iterate_apply_iterate α n]
+
 private lemma iterate_apply_symm_iterate {B : Type*} [BooleanAlgebra B] (α : B ≃o B) :
     ∀ (n : ℕ) (x : B), (α^[n]) ((α.symm^[n]) x) = x :=
   symm_iterate_apply_iterate α.symm
@@ -735,6 +746,7 @@ private lemma rieszEquiv_pos {S : E ≃L[ℝ] E} (hsup : ∀ a b : E, S (a ⊔ b
     ⦃y : E⦄ (hy : 0 ≤ y) : 0 ≤ S y := by
   have hy0 : S y = S (y ⊔ 0) := congrArg S (sup_eq_left.mpr hy).symm
   rw [hy0, hsup, map_zero]; exact le_sup_right
+
 private lemma rieszEquiv_symm_sup {S : E ≃L[ℝ] E} (hsup : ∀ a b : E, S (a ⊔ b) = S a ⊔ S b)
     (a b : E) : S.symm (a ⊔ b) = S.symm a ⊔ S.symm b :=
   S.injective (by rw [S.apply_symm_apply, hsup, S.apply_symm_apply, S.apply_symm_apply])
@@ -751,6 +763,7 @@ private noncomputable def complexifyEndRingHom :
   map_mul' A B := complexify_comp A B
   map_zero' := by ext z <;> simp
   map_add' A B := complexify_add A B
+
 private def conjBandProj (S : Y ≃L[ℝ] Y) (hsup : ∀ a b : Y, S (a ⊔ b) = S a ⊔ S b)
     (P : BandProjection Y) : BandProjection Y :=
   ⟨S.toContinuousLinearMap * P.toContinuousLinearMap * S.symm.toContinuousLinearMap, by
@@ -771,6 +784,7 @@ omit [CompleteSpace Y] in
 @[simp] private lemma conjBandProj_apply (S : Y ≃L[ℝ] Y)
     (hsup : ∀ a b : Y, S (a ⊔ b) = S a ⊔ S b) (P : BandProjection Y) (y : Y) :
     conjBandProj S hsup P y = S (P (S.symm y)) := rfl
+
 private def conjBandOrderIso (S : Y ≃L[ℝ] Y) (hsup : ∀ a b : Y, S (a ⊔ b) = S a ⊔ S b) :
     BandProjection Y ≃o BandProjection Y where
   toFun := conjBandProj S hsup
@@ -791,10 +805,12 @@ private def conjBandOrderIso (S : Y ≃L[ℝ] Y) (hsup : ∀ a b : Y, S (a ⊔ b
       simpa only [S.symm_apply_apply] using hmonoSymm h1
     · change S (P₁ (S.symm y)) ≤ S (P₂ (S.symm y))
       exact hmonoS (h (hposSymm hy))
+
 omit [CompleteSpace Y] in
 @[simp] private lemma conjBandOrderIso_apply (S : Y ≃L[ℝ] Y)
     (hsup : ∀ a b : Y, S (a ⊔ b) = S a ⊔ S b) (P : BandProjection Y) :
     conjBandOrderIso S hsup P = conjBandProj S hsup P := rfl
+
 omit [CompleteSpace Y] in
 private lemma conjBandOrderIso_iterate_intertwine (S : Y ≃L[ℝ] Y)
     (hsup : ∀ a b : Y, S (a ⊔ b) = S a ⊔ S b) (P : BandProjection Y) :
@@ -810,9 +826,11 @@ private lemma conjBandOrderIso_iterate_intertwine (S : Y ≃L[ℝ] Y)
       simp only [conjBandOrderIso_apply, conjBandProj, mul_apply_eq_comp,
         ContinuousLinearEquiv.coe_coe, S.symm_apply_apply] at ih_y ⊢
       exact congrArg S ih_y
+
 private def restrictSubmoduleCLM {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
     (E : Submodule ℂ W) (A : W →L[ℂ] W) (hA : ∀ z ∈ E, A z ∈ E) : E →L[ℂ] E :=
   (A.comp E.subtypeL).codRestrict E fun z ↦ hA z.1 z.2
+
 private lemma restrictSubmoduleCLM_apply {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
     (E : Submodule ℂ W) (A : W →L[ℂ] W) (hA : ∀ z ∈ E, A z ∈ E) (z : E) :
     (restrictSubmoduleCLM E A hA z).1 = A z.1 := rfl
@@ -1264,6 +1282,7 @@ private lemma norm_regularOperator_real (R : RegularOperator X ℝ) :
     exact (Real.norm_eq_abs (R.1 y)).symm.trans_le <|
       (R.1.le_opNorm y).trans (_root_.mul_le_mul_of_nonneg_left hnorm_y (norm_nonneg R.1))
   exact hle_abs.trans habs_le
+
 private noncomputable def dualRegCLM (A : X →L[ℝ] X) :
     RegularOperator X ℝ →L[ℝ] RegularOperator X ℝ :=
   LinearMap.mkContinuous
@@ -1273,8 +1292,10 @@ private noncomputable def dualRegCLM (A : X →L[ℝ] X) :
     ‖A‖ fun R ↦ by
       rw [norm_regularOperator_real, norm_regularOperator_real, _root_.mul_comm]
       exact R.1.opNorm_comp_le A
+
 private lemma dualRegCLM_apply (A : X →L[ℝ] X) (R : RegularOperator X ℝ) (x : X) :
     dualRegCLM A R x = R (A x) := rfl
+
 omit [CompleteSpace X] in
 private lemma nonneg_of_forall_pos_regularOperator {z : X}
     (h : ∀ R : RegularOperator X ℝ, 0 ≤ R → 0 ≤ R z) : 0 ≤ z := by

@@ -64,18 +64,23 @@ variable {α β : Type*}
 /-- Decidable equality on `Configuration.Duad α` induced by `DecidableEq α`. -/
 instance instDecidableEqDuad [DecidableEq α] : DecidableEq (Duad α) :=
   fun d₁ d₂ ↦ decidable_of_iff (d₁.elems = d₂.elems) Duad.ext_iff.symm
+
 /-- Element-duad incidence `x ∈ d` defined as membership in `d.elems`. -/
 instance instMembershipDuad (α : Type*) : Membership α (Duad α) := ⟨fun d x ↦ x ∈ d.elems⟩
+
 @[simp, grind =] lemma mem_duad_iff {d : Duad α} {x : α} : x ∈ d ↔ x ∈ d.elems := by rfl
+
 /-- Decidable membership of elements of `α` in a duad `d : Duad α`. -/
 instance instDecidableMemDuad [DecidableEq α] (x : α) (d : Duad α) : Decidable (x ∈ d) :=
   inferInstanceAs (Decidable (x ∈ d.elems))
+
 /-- Computable `Fintype` structure on `Configuration.Duad α` via `2`-subsets of `Finset.univ`. -/
 instance instFintypeDuad (α : Type*) [Fintype α] : Fintype (Duad α) :=
   Fintype.ofEquiv {s : Finset α // s ∈ (Finset.univ : Finset α).powersetCard 2}
     ⟨fun s ↦ ⟨s.1, (Finset.mem_powersetCard.mp s.2).2⟩,
       fun d ↦ ⟨d.elems, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, d.card_elems⟩⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- `Configuration.Duad α` is finite whenever `α` is finite. -/
 instance instFiniteDuad (α : Type*) [Finite α] : Finite (Duad α) := by
   cases nonempty_fintype α; infer_instance
@@ -83,15 +88,19 @@ instance instFiniteDuad (α : Type*) [Finite α] : Finite (Duad α) := by
 /-- Construct the duad `{a, b}` from `h : a ≠ b` without requiring `DecidableEq α`. -/
 def Duad.mkOfNe {a b : α} (h : a ≠ b) : Duad α :=
   ⟨Finset.cons a {b} (Finset.notMem_singleton.mpr h), by simp⟩
+
 /-- Membership in `Duad.mkOfNe h` is disjunction of equality with `a` or `b`. -/
 @[grind =] lemma Duad.mem_mkOfNe {a b x : α} (h : a ≠ b) :
     x ∈ Duad.mkOfNe h ↔ x = a ∨ x = b := by
   change x ∈ Finset.cons a {b} (Finset.notMem_singleton.mpr h) ↔ _; simp
+
 @[simp, grind =] lemma Duad.mem_elems_mkOfNe {a b x : α} (h : a ≠ b) :
     x ∈ (Duad.mkOfNe h).elems ↔ x = a ∨ x = b := Duad.mem_mkOfNe h
+
 /-- `Duad.mkOfNe` is symmetric in its two arguments. -/
 lemma Duad.mkOfNe_comm {a b : α} (h : a ≠ b) : Duad.mkOfNe h = Duad.mkOfNe h.symm := by
   ext x; simp [or_comm]
+
 /-- Every duad arises as `Duad.mkOfNe h` for two distinct elements of `α`. -/
 lemma Duad.exists_mkOfNe (d : Duad α) : ∃ (a b : α) (h : a ≠ b), d = Duad.mkOfNe h := by
   classical obtain ⟨a, b, h, hab⟩ := Finset.card_eq_two.mp d.card_elems
@@ -102,15 +111,20 @@ def Duad.mapEquiv (e : α ≃ β) : Duad α ≃ Duad β :=
   ⟨fun d ↦ ⟨d.elems.map e.toEmbedding, by simp [d.card_elems]⟩,
     fun d ↦ ⟨d.elems.map e.symm.toEmbedding, by simp [d.card_elems]⟩,
     fun d ↦ by ext x; simp, fun d ↦ by ext x; simp⟩
+
 @[simp, grind =] lemma Duad.elems_mapEquiv (e : α ≃ β) (d : Duad α) :
     (Duad.mapEquiv e d).elems = d.elems.map e.toEmbedding := by rfl
+
 lemma Duad.mem_mapEquiv (e : α ≃ β) {d : Duad α} {y : β} :
     y ∈ Duad.mapEquiv e d ↔ e.symm y ∈ d := by
   rw [mem_duad_iff, mem_duad_iff, Duad.elems_mapEquiv, Finset.mem_map_equiv]
+
 @[grind =] lemma Duad.apply_mem_mapEquiv (e : α ≃ β) {d : Duad α} {x : α} :
     e x ∈ Duad.mapEquiv e d ↔ x ∈ d := by simp
+
 @[simp, grind =] lemma Duad.mapEquiv_symm (e : α ≃ β) :
     (Duad.mapEquiv e).symm = Duad.mapEquiv e.symm := by rfl
+
 @[simp] lemma Duad.mapEquiv_mkOfNe (e : α ≃ β) {a b : α} (h : a ≠ b) :
     Duad.mapEquiv e (Duad.mkOfNe h) = Duad.mkOfNe (e.injective.ne h) := by
   ext y; rw [Duad.elems_mapEquiv, Finset.mem_map_equiv, Duad.mem_elems_mkOfNe,
@@ -123,6 +137,7 @@ theorem fintypeCard_duad (α : Type*) [Fintype α] :
     ⟨fun d ↦ ⟨d.elems, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, d.card_elems⟩⟩,
       fun s ↦ ⟨s.1, (Finset.mem_powersetCard.mp s.2).2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
   rw [Fintype.card_congr eqv, Fintype.card_coe, Finset.card_powersetCard, Finset.card_univ]
+
 /-- Cardinal `Nat.card (Duad α)` on any `Fintype` `α` equals `(Fintype.card α).choose 2`. -/
 theorem card_duad (α : Type*) [Fintype α] : Nat.card (Duad α) = (Fintype.card α).choose 2 := by
   rw [Nat.card_eq_fintype_card, fintypeCard_duad]
@@ -140,14 +155,18 @@ theorem card_duad (α : Type*) [Fintype α] : Nat.card (Duad α) = (Fintype.card
 /-- Decidable equality on `Configuration.Syntheme α` induced by `DecidableEq α`. -/
 instance instDecidableEqSyntheme [DecidableEq α] : DecidableEq (Syntheme α) :=
   fun s₁ s₂ ↦ decidable_of_iff (s₁.duads = s₂.duads) Syntheme.ext_iff.symm
+
 /-- Duad-syntheme incidence `d ∈ s` defined as membership in `s.duads`. -/
 instance instMembershipSyntheme (α : Type*) : Membership (Duad α) (Syntheme α) :=
   ⟨fun s d ↦ d ∈ s.duads⟩
+
 @[simp, grind =] lemma mem_syntheme_iff {s : Syntheme α} {d : Duad α} : d ∈ s ↔ d ∈ s.duads := by
   rfl
+
 /-- Decidable incidence between duads and synthemes. -/
 instance instDecidableMemSyntheme [DecidableEq α] (d : Duad α) (s : Syntheme α) :
     Decidable (d ∈ s) := inferInstanceAs (Decidable (d ∈ s.duads))
+
 /-- Computable `Fintype` structure on `Configuration.Syntheme α` via filtered `3`-subsets. -/
 instance instFintypeSyntheme (α : Type*) [Fintype α] [DecidableEq α] : Fintype (Syntheme α) :=
   Fintype.ofEquiv
@@ -158,6 +177,7 @@ instance instFintypeSyntheme (α : Type*) [Fintype α] [DecidableEq α] : Fintyp
       fun s ↦ ⟨s.duads, Finset.mem_filter.mpr
         ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, s.card_duads⟩, s.pairwise_disjoint⟩⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- `Configuration.Syntheme α` is finite whenever `α` is finite. -/
 instance instFiniteSyntheme (α : Type*) [Finite α] : Finite (Syntheme α) := by
   classical cases nonempty_fintype α; infer_instance
@@ -174,25 +194,32 @@ private def mapSynthemeAux (e : α ≃ β) (s : Syntheme α) : Syntheme β :=
 def Syntheme.mapEquiv (e : α ≃ β) : Syntheme α ≃ Syntheme β :=
   ⟨mapSynthemeAux e, mapSynthemeAux e.symm, fun s ↦ by ext d; simp [mapSynthemeAux],
     fun s ↦ by ext d; simp [mapSynthemeAux]⟩
+
 @[simp, grind =] lemma Syntheme.duads_mapEquiv (e : α ≃ β) (s : Syntheme α) :
     (Syntheme.mapEquiv e s).duads = s.duads.map (Duad.mapEquiv e).toEmbedding := by rfl
+
 lemma Syntheme.mem_mapEquiv (e : α ≃ β) {s : Syntheme α} {d : Duad β} :
     d ∈ Syntheme.mapEquiv e s ↔ Duad.mapEquiv e.symm d ∈ s := by
   rw [mem_syntheme_iff, mem_syntheme_iff, Syntheme.duads_mapEquiv, ← Duad.mapEquiv_symm,
     Finset.mem_map_equiv]
+
 @[grind =] lemma Syntheme.apply_mem_mapEquiv (e : α ≃ β) {s : Syntheme α} {d : Duad α} :
     Duad.mapEquiv e d ∈ Syntheme.mapEquiv e s ↔ d ∈ s := by
   rw [Syntheme.mem_mapEquiv, ← Duad.mapEquiv_symm, Equiv.symm_apply_apply]
+
 @[simp, grind =] lemma Syntheme.mapEquiv_symm (e : α ≃ β) :
     (Syntheme.mapEquiv e).symm = Syntheme.mapEquiv e.symm := by rfl
 
 /-- Incidence configuration isomorphism `(Duad α, Syntheme α) ≃ (Duad β, Syntheme β)`. -/
 def duadSynthemeIso (e : α ≃ β) : Iso (Duad α) (Syntheme α) (Duad β) (Syntheme β) :=
   ⟨Duad.mapEquiv e, Syntheme.mapEquiv e, Syntheme.apply_mem_mapEquiv e⟩
+
 @[simp, grind =] lemma duadSynthemeIso_pointEquiv (e : α ≃ β) :
     (duadSynthemeIso e).pointEquiv = Duad.mapEquiv e := by rfl
+
 @[simp, grind =] lemma duadSynthemeIso_lineEquiv (e : α ≃ β) :
     (duadSynthemeIso e).lineEquiv = Syntheme.mapEquiv e := by rfl
+
 @[simp, grind =] lemma duadSynthemeIso_symm (e : α ≃ β) :
     (duadSynthemeIso e).symm = duadSynthemeIso e.symm := by rfl
 
@@ -210,14 +237,18 @@ synthemes (for `|α| = 6`, a `1`-factorization of $K_6$). -/
 /-- Decidable equality on `Configuration.SynthemeTotal α` induced by `DecidableEq α`. -/
 instance instDecidableEqSynthemeTotal [DecidableEq α] : DecidableEq (SynthemeTotal α) :=
   fun t₁ t₂ ↦ decidable_of_iff (t₁.synthemes = t₂.synthemes) SynthemeTotal.ext_iff.symm
+
 /-- Syntheme-total incidence `s ∈ T` defined as membership in `T.synthemes`. -/
 instance instMembershipSynthemeTotal (α : Type*) : Membership (Syntheme α) (SynthemeTotal α) :=
   ⟨fun T s ↦ s ∈ T.synthemes⟩
+
 @[simp, grind =] lemma mem_synthemeTotal_iff {T : SynthemeTotal α} {s : Syntheme α} :
     s ∈ T ↔ s ∈ T.synthemes := by rfl
+
 /-- Decidable membership of a syntheme in a syntheme total. -/
 instance instDecidableMemSynthemeTotal [DecidableEq α] (s : Syntheme α) (T : SynthemeTotal α) :
     Decidable (s ∈ T) := inferInstanceAs (Decidable (s ∈ T.synthemes))
+
 /-- Computable `Fintype` structure on `Configuration.SynthemeTotal α` via filtered `5`-subsets. -/
 instance instFintypeSynthemeTotal (α : Type*) [Fintype α] [DecidableEq α] :
     Fintype (SynthemeTotal α) :=
@@ -230,6 +261,7 @@ instance instFintypeSynthemeTotal (α : Type*) [Fintype α] [DecidableEq α] :
         ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, T.card_synthemes⟩,
           T.pairwise_disjoint⟩⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- `Configuration.SynthemeTotal α` is finite whenever `α` is finite. -/
 instance instFiniteSynthemeTotal (α : Type*) [Finite α] : Finite (SynthemeTotal α) := by
   classical cases nonempty_fintype α; infer_instance
@@ -248,16 +280,20 @@ private def mapSynthemeTotalAux (e : α ≃ β) (T : SynthemeTotal α) : Synthem
 def SynthemeTotal.mapEquiv (e : α ≃ β) : SynthemeTotal α ≃ SynthemeTotal β :=
   ⟨mapSynthemeTotalAux e, mapSynthemeTotalAux e.symm,
     fun T ↦ by ext s; simp [mapSynthemeTotalAux], fun T ↦ by ext s; simp [mapSynthemeTotalAux]⟩
+
 @[simp, grind =] lemma SynthemeTotal.synthemes_mapEquiv (e : α ≃ β) (T : SynthemeTotal α) :
     (SynthemeTotal.mapEquiv e T).synthemes =
       T.synthemes.map (Syntheme.mapEquiv e).toEmbedding := by rfl
+
 lemma SynthemeTotal.mem_mapEquiv (e : α ≃ β) {T : SynthemeTotal α} {s : Syntheme β} :
     s ∈ SynthemeTotal.mapEquiv e T ↔ Syntheme.mapEquiv e.symm s ∈ T := by
   rw [mem_synthemeTotal_iff, mem_synthemeTotal_iff, SynthemeTotal.synthemes_mapEquiv,
     ← Syntheme.mapEquiv_symm, Finset.mem_map_equiv]
+
 @[grind =] lemma SynthemeTotal.apply_mem_mapEquiv (e : α ≃ β) {T : SynthemeTotal α}
     {s : Syntheme α} : Syntheme.mapEquiv e s ∈ SynthemeTotal.mapEquiv e T ↔ s ∈ T := by
   rw [SynthemeTotal.mem_mapEquiv, ← Syntheme.mapEquiv_symm, Equiv.symm_apply_apply]
+
 @[simp, grind =] lemma SynthemeTotal.mapEquiv_symm (e : α ≃ β) :
     (SynthemeTotal.mapEquiv e).symm = SynthemeTotal.mapEquiv e.symm := by rfl
 
@@ -304,6 +340,7 @@ variable {α : Type*} [Fintype α]
 /-- When `Fintype.card α = 6`, there are `15` duads (`Fintype.card`). -/
 theorem fintypeCard_duad_of_card_eq_six (hcard : Fintype.card α = 6) :
     Fintype.card (Duad α) = 15 := by rw [fintypeCard_duad, hcard]; decide
+
 /-- When `Fintype.card α = 6`, there are `15` duads (`Nat.card`). -/
 theorem natCard_duad_of_card_eq_six (hcard : Fintype.card α = 6) : Nat.card (Duad α) = 15 := by
   rw [card_duad, hcard]; decide
@@ -437,6 +474,7 @@ theorem fintypeCard_syntheme_of_card_eq_six [DecidableEq α] (hcard : Fintype.ca
     Fintype.card (Syntheme α) = 15 := by
   rw [Fintype.card_congr (Syntheme.mapEquiv (Fintype.equivFinOfCardEq hcard)),
     ← Fintype.card_congr finSixSynthemeEquiv, Fintype.card_fin]
+
 /-- When `Fintype.card α = 6`, there are `15` synthemes (`Nat.card`). -/
 theorem natCard_syntheme_of_card_eq_six (hcard : Fintype.card α = 6) :
     Nat.card (Syntheme α) = 15 := by
@@ -470,8 +508,10 @@ private def finSixStarterTotal : SynthemeTotal (Fin 6) :=
 
 private def finSixTotal (i : Fin 6) : SynthemeTotal (Fin 6) :=
   SynthemeTotal.mapEquiv (Equiv.swap 5 i) finSixStarterTotal
+
 private def finSixSpokeSyntheme (a : Fin 5) (r : Fin 3) : Syntheme (Fin 6) :=
   finSixSyntheme ⟨5 * r.1 + a.1, by omega⟩
+
 private def lookupFinSixTotal (r₀ r₁ : Fin 3) : Fin 6 :=
   let u := (Finset.univ : Finset (Fin 6)).filter fun i ↦
     finSixSpokeSyntheme 0 r₀ ∈ finSixTotal i ∧ finSixSpokeSyntheme 1 r₁ ∈ finSixTotal i
@@ -511,23 +551,29 @@ private lemma bijective_finSixTotal : Function.Bijective finSixTotal := by
 
 private noncomputable def finSixTotalEquiv : Fin 6 ≃ SynthemeTotal (Fin 6) :=
   Equiv.ofBijective finSixTotal bijective_finSixTotal
+
 private def finSixPolaritySyntheme (d : Duad (Fin 6)) : Syntheme (Fin 6) :=
   let sSet := (Finset.univ : Finset (Fin 15)).filter fun k ↦
     ∀ i ∈ d.elems, finSixSyntheme k ∈ finSixTotal i
   if h : sSet.Nonempty then finSixSyntheme (sSet.min' h) else finSixSyntheme 0
+
 private lemma finSixPolaritySyntheme_bijective : Function.Bijective finSixPolaritySyntheme :=
   (Fintype.bijective_iff_injective_and_card finSixPolaritySyntheme).mpr
     ⟨by decide, by rw [fintypeCard_duad_of_card_eq_six (by simp),
       fintypeCard_syntheme_of_card_eq_six (by simp)]⟩
+
 private lemma finSixPolaritySyntheme_mem_total : ∀ (i j : Fin 6) (hij : i ≠ j),
     finSixPolaritySyntheme (Duad.mkOfNe hij) ∈ finSixTotal i ∧
     finSixPolaritySyntheme (Duad.mkOfNe hij) ∈ finSixTotal j := by decide
+
 private lemma finSixPolaritySyntheme_symm_mem :
     ∀ d₁ d₂ : Duad (Fin 6), d₁ ∈ finSixPolaritySyntheme d₂ ↔ d₂ ∈ finSixPolaritySyntheme d₁ := by
   decide
+
 private lemma card_inter_finSixTotal :
     ∀ i j : Fin 6, i ≠ j → ((finSixTotal i).synthemes ∩ (finSixTotal j).synthemes).card = 1 := by
   decide
+
 private noncomputable def finSixPolarityEquiv : Duad (Fin 6) ≃ Syntheme (Fin 6) :=
   Equiv.ofBijective finSixPolaritySyntheme finSixPolaritySyntheme_bijective
 
@@ -561,6 +607,7 @@ theorem fintypeCard_synthemeTotal_of_card_eq_six [DecidableEq α] (hcard : Finty
     Fintype.card (SynthemeTotal α) = 6 := by
   rw [Fintype.card_congr (SynthemeTotal.mapEquiv (Fintype.equivFinOfCardEq hcard)),
     ← Fintype.card_congr finSixTotalEquiv, Fintype.card_fin]
+
 /-- When `Fintype.card α = 6`, there are `6` syntheme totals (`Nat.card`). -/
 theorem natCard_synthemeTotal_of_card_eq_six (hcard : Fintype.card α = 6) :
     Nat.card (SynthemeTotal α) = 6 := by
@@ -625,6 +672,7 @@ noncomputable def synthemeTotalConfigIso (hcard : Fintype.card α = 6) :
       (Dual (Syntheme α)) (Dual (Duad α)) :=
   ((duadSynthemeIso (totalEquivOfCardEqSix hcard)).trans cremonaRichmondPolarityFinSix).trans
     (duadSynthemeIso (Fintype.equivFinOfCardEq hcard).symm).dual
+
 @[simp] lemma synthemeTotalConfigIso_pointEquiv (hcard : Fintype.card α = 6) :
     (synthemeTotalConfigIso hcard).pointEquiv =
       (duadSynthemeTotalEquiv hcard).trans Dual.toDual := by ext D; rfl

@@ -237,8 +237,10 @@ def Covering.id (T : PrunedTree) (k : ℕ) : Covering T T k where
   pushTwo_lipschitz _ _ _ h t ht := h t ht
 
 @[simp] lemma Covering.id_proj (T : PrunedTree) (k : ℕ) : (Covering.id T k).proj = _root_.id := rfl
+
 @[simp] lemma Covering.id_pushOne (T : PrunedTree) (k : ℕ) :
     (Covering.id T k).pushOne = _root_.id := rfl
+
 @[simp] lemma Covering.id_pushTwo (T : PrunedTree) (k : ℕ) :
     (Covering.id T k).pushTwo = _root_.id := rfl
 
@@ -260,8 +262,10 @@ def Covering.mono {T₁ T₀ : PrunedTree} {k₁ k₂ : ℕ} (c : Covering T₁ 
 
 @[simp] lemma Covering.mono_proj {T₁ T₀ : PrunedTree} {k₁ k₂ : ℕ} (c : Covering T₁ T₀ k₂)
     (h : k₁ ≤ k₂) : (c.mono h).proj = c.proj := rfl
+
 @[simp] lemma Covering.mono_pushOne {T₁ T₀ : PrunedTree} {k₁ k₂ : ℕ} (c : Covering T₁ T₀ k₂)
     (h : k₁ ≤ k₂) : (c.mono h).pushOne = c.pushOne := rfl
+
 @[simp] lemma Covering.mono_pushTwo {T₁ T₀ : PrunedTree} {k₁ k₂ : ℕ} (c : Covering T₁ T₀ k₂)
     (h : k₁ ≤ k₂) : (c.mono h).pushTwo = c.pushTwo := rfl
 
@@ -305,9 +309,11 @@ def Covering.comp {T₂ T₁ T₀ : PrunedTree} {k : ℕ}
 @[simp] lemma Covering.comp_proj {T₂ T₁ T₀ : PrunedTree} {k : ℕ}
     (c₁ : Covering T₂ T₁ k) (c₀ : Covering T₁ T₀ k) :
     (c₁.comp c₀).proj = c₀.proj ∘ c₁.proj := rfl
+
 @[simp] lemma Covering.comp_pushOne {T₂ T₁ T₀ : PrunedTree} {k : ℕ}
     (c₁ : Covering T₂ T₁ k) (c₀ : Covering T₁ T₀ k) (σ : StrategyOne T₂) :
     (c₁.comp c₀).pushOne σ = c₀.pushOne (c₁.pushOne σ) := rfl
+
 @[simp] lemma Covering.comp_pushTwo {T₂ T₁ T₀ : PrunedTree} {k : ℕ}
     (c₁ : Covering T₂ T₁ k) (c₀ : Covering T₁ T₀ k) (τ : StrategyTwo T₂) :
     (c₁.comp c₀).pushTwo τ = c₀.pushTwo (c₁.pushTwo τ) := rfl

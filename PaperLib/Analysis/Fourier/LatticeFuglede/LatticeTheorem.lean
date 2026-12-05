@@ -110,16 +110,22 @@ variable {Ω T : Set (EuclideanSpace ℝ (Fin d))}
 
 lemma IsTranslationalTileWith.measurableSet (h : IsTranslationalTileWith Ω T) :
     MeasurableSet Ω := h.1
+
 lemma IsTranslationalTileWith.volume_pos (h : IsTranslationalTileWith Ω T) : 0 < volume Ω := h.2.1
+
 lemma IsTranslationalTileWith.volume_lt_top (h : IsTranslationalTileWith Ω T) :
     volume Ω < ⊤ := h.2.2.1
+
 lemma IsTranslationalTileWith.volume_ne_top (h : IsTranslationalTileWith Ω T) :
     volume Ω ≠ ⊤ := h.2.2.1.ne
+
 lemma IsTranslationalTileWith.countable (h : IsTranslationalTileWith Ω T) : T.Countable := h.2.2.2.1
+
 lemma IsTranslationalTileWith.measure_inter_eq_zero (h : IsTranslationalTileWith Ω T)
     {t₁ t₂ : EuclideanSpace ℝ (Fin d)} (ht₁ : t₁ ∈ T) (ht₂ : t₂ ∈ T) (hne : t₁ ≠ t₂) :
     volume ((t₁ +ᵥ Ω) ∩ (t₂ +ᵥ Ω)) = 0 :=
   h.2.2.2.2.1 t₁ ht₁ t₂ ht₂ hne
+
 lemma IsTranslationalTileWith.measure_univ_sdiff_eq_zero (h : IsTranslationalTileWith Ω T) :
     volume (Set.univ \ ⋃ t ∈ T, t +ᵥ Ω) = 0 := h.2.2.2.2.2
 

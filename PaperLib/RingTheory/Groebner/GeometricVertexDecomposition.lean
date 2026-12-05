@@ -210,10 +210,13 @@ noncomputable def optionNeEquiv {σ : Type*} (y : σ) : Option {x : σ // x ≠ 
   right_inv x := by by_cases hx : x = y <;> simp [hx]
 
 @[simp] theorem optionNeEquiv_none {σ : Type*} (y : σ) : optionNeEquiv y none = y := rfl
+
 @[simp] theorem optionNeEquiv_some {σ : Type*} (y : σ) (x : {x : σ // x ≠ y}) :
     optionNeEquiv y (some x) = x.1 := rfl
+
 @[simp] theorem optionNeEquiv_symm_self {σ : Type*} (y : σ) :
     (optionNeEquiv y).symm y = none := by simp [optionNeEquiv]
+
 @[simp] theorem optionNeEquiv_symm_of_ne {σ : Type*} {x y : σ} (h : x ≠ y) :
     (optionNeEquiv y).symm x = some ⟨x, h⟩ := by simp [optionNeEquiv, h]
 

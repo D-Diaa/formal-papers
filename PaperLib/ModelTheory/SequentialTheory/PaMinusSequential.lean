@@ -62,16 +62,22 @@ section PrivateHelpers
 
 private lemma fin_snoc_0 {α : Type*} (a : α) : Fin.snoc (default : Fin 0 → α) a = ![a] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_1 {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_2 {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_3 {α : Type*} (a b c d : α) : Fin.snoc ![a, b, c] d = ![a, b, c, d] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_4 {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_5 {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_6 {α : Type*} (a b c d e f g : α) :
     Fin.snoc ![a, b, c, d, e, f] g = ![a, b, c, d, e, f, g] := by ext i; fin_cases i <;> rfl
 

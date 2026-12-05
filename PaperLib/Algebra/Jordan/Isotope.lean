@@ -76,26 +76,35 @@ variable (R : Type*) {J : Type*} (u : J)
 
 /-- Canonical bijection $J \simeq J^{(u)}$ wrapping an element of `J` in `JordanHomotope R u`. -/
 def ofJordan : J ≃ JordanHomotope R u := ⟨fun x ↦ ⟨x⟩, fun x ↦ x.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Canonical bijection $J^{(u)} \simeq J$ extracting the underlying element of `J`. -/
 def toJordan : JordanHomotope R u ≃ J := (ofJordan R u).symm
 
 /-- Underlying element of `ofJordan R u x`. -/
 @[simp, grind =] theorem ofJordan_apply_val (x : J) : (ofJordan R u x).val = x := by rfl
+
 /-- Evaluation of `toJordan R u` extracts the underlying element of `J`. -/
 @[simp, grind =] theorem toJordan_apply (x : JordanHomotope R u) : toJordan R u x = x.val := by rfl
+
 /-- The inverse of `ofJordan R u` is `toJordan R u`. -/
 @[simp, grind =] theorem ofJordan_symm : (ofJordan R u).symm = toJordan R u := by rfl
+
 /-- The inverse of `toJordan R u` is `ofJordan R u`. -/
 @[simp, grind =] theorem toJordan_symm : (toJordan R u).symm = ofJordan R u := by rfl
+
 /-- Inverse evaluation of `ofJordan` extracts the underlying element of `J`. -/
 theorem ofJordan_symm_apply (x : JordanHomotope R u) : (ofJordan R u).symm x = x.val := by rfl
+
 /-- Inverse evaluation of `toJordan` wraps an element of `J` in `JordanHomotope R u`. -/
 theorem toJordan_symm_apply (x : J) : (toJordan R u).symm x = ofJordan R u x := by rfl
+
 /-- Left-inverse identity for `toJordan` and `ofJordan`. -/
 theorem toJordan_ofJordan (x : J) : toJordan R u (ofJordan R u x) = x := by rfl
+
 /-- Right-inverse identity for `ofJordan` and `toJordan`. -/
 theorem ofJordan_toJordan (x : JordanHomotope R u) :
     ofJordan R u (toJordan R u x) = x := by rfl
+
 /-- Wrapping `x.val` recovers `x` in `JordanHomotope R u`. -/
 @[simp] theorem ofJordan_val (x : JordanHomotope R u) : ofJordan R u x.val = x := by rfl
 
@@ -111,38 +120,51 @@ variable {R J : Type*} {u : J}
 
 /-- Zero element of `JordanHomotope R u`. -/
 instance instZero [Zero J] : Zero (JordanHomotope R u) := ⟨⟨0⟩⟩
+
 /-- Addition on `JordanHomotope R u`. -/
 instance instAdd [Add J] : Add (JordanHomotope R u) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `JordanHomotope R u`. -/
 instance instNeg [Neg J] : Neg (JordanHomotope R u) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `JordanHomotope R u`. -/
 instance instSub [Sub J] : Sub (JordanHomotope R u) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `JordanHomotope R u`. -/
 instance instSMul {S : Type*} [SMul S J] : SMul S (JordanHomotope R u) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 /-- Underlying element of `0 : JordanHomotope R u`. -/
 @[simp, grind =] theorem zero_val [Zero J] : (0 : JordanHomotope R u).val = 0 := by rfl
+
 /-- Underlying element of a sum in `JordanHomotope R u`. -/
 @[simp, grind =] theorem add_val [Add J] (x y : JordanHomotope R u) :
     (x + y).val = x.val + y.val := by rfl
+
 /-- Underlying element of a negation in `JordanHomotope R u`. -/
 @[simp, grind =] theorem neg_val [Neg J] (x : JordanHomotope R u) : (-x).val = -x.val := by rfl
+
 /-- Underlying element of a difference in `JordanHomotope R u`. -/
 @[simp, grind =] theorem sub_val [Sub J] (x y : JordanHomotope R u) :
     (x - y).val = x.val - y.val := by rfl
+
 /-- Underlying element of a scalar multiple in `JordanHomotope R u`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S J] (s : S) (x : JordanHomotope R u) :
     (s • x).val = s • x.val := by rfl
+
 /-- `ofJordan R u` preserves `0`. -/
 @[simp] theorem ofJordan_zero [Zero J] : ofJordan R u 0 = 0 := by rfl
+
 /-- `ofJordan R u` preserves addition. -/
 @[simp] theorem ofJordan_add [Add J] (x y : J) :
     ofJordan R u (x + y) = ofJordan R u x + ofJordan R u y := by rfl
+
 /-- `ofJordan R u` preserves negation. -/
 @[simp] theorem ofJordan_neg [Neg J] (x : J) : ofJordan R u (-x) = -ofJordan R u x := by rfl
+
 /-- `ofJordan R u` preserves subtraction. -/
 @[simp] theorem ofJordan_sub [Sub J] (x y : J) :
     ofJordan R u (x - y) = ofJordan R u x - ofJordan R u y := by rfl
+
 /-- `ofJordan R u` preserves scalar multiplication. -/
 @[simp] theorem ofJordan_smul {S : Type*} [SMul S J] (s : S) (x : J) :
     ofJordan R u (s • x) = s • ofJordan R u x := by rfl
@@ -182,6 +204,7 @@ def toJordanLinearEquiv (R : Type*) {J : Type*} [Semiring R] [AddCommGroup J] [M
 /-- Forward evaluation of `toJordanLinearEquiv`. -/
 @[simp, grind =] theorem toJordanLinearEquiv_apply {S : Type*} [Semiring S] [AddCommGroup J]
     [Module S J] (u : J) (x : JordanHomotope S u) : toJordanLinearEquiv S u x = x.val := by rfl
+
 /-- Inverse evaluation of `toJordanLinearEquiv`. -/
 @[simp, grind =] theorem toJordanLinearEquiv_symm_apply {S : Type*} [Semiring S] [AddCommGroup J]
     [Module S J] (u x : J) : (toJordanLinearEquiv S u).symm x = ofJordan S u x := by rfl
@@ -192,9 +215,11 @@ variable [CommRing R] [NonUnitalNonAssocCommRing J] [Module R J] [SMulCommClass 
 
 /-- Deformed McCrimmon multiplication $x \circ_u y = V_{x, u}(y)$ on `JordanHomotope R u`. -/
 instance instMul : Mul (JordanHomotope R u) := ⟨fun x y ↦ ⟨tripleMulOp R x.val u y.val⟩⟩
+
 /-- Underlying element of the deformed product in `JordanHomotope R u`. -/
 @[simp, grind =] theorem mul_val (x y : JordanHomotope R u) :
     (x * y).val = tripleMulOp R x.val u y.val := by rfl
+
 /-- Expanded formula $(x \circ_u y).\mathrm{val} = (x \circ u) \circ y +
 (y \circ u) \circ x - (x \circ y) \circ u$. -/
 theorem mul_val_eq (x y : JordanHomotope R u) :
@@ -215,6 +240,7 @@ instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing (JordanHomoto
 /-- `R`-scalar multiplication commutes with multiplication on `JordanHomotope R u`. -/
 instance instSMulCommClass : SMulCommClass R (JordanHomotope R u) (JordanHomotope R u) where
   smul_comm r x y := JordanHomotope.ext (map_smul (tripleMulOp R x.val u) r y.val).symm
+
 /-- `R`-scalar multiplication forms a scalar tower on `JordanHomotope R u`. -/
 instance instIsScalarTower : IsScalarTower R (JordanHomotope R u) (JordanHomotope R u) where
   smul_assoc r x y := JordanHomotope.ext <| by
@@ -223,9 +249,11 @@ instance instIsScalarTower : IsScalarTower R (JordanHomotope R u) (JordanHomotop
 /-- Scaling relation $2(x \circ_u y) = \{x, u, y\}$ in `JordanHomotope R u`. -/
 theorem two_smul_mul_val (x y : JordanHomotope R u) :
     (2 : R) • (x * y).val = triple R x.val u y.val := two_smul_tripleMulOp_apply R x.val u y.val
+
 /-- Left multiplication $L^{(u)}_x$ in `JordanHomotope R u` acts on `J` as $V_{x, u}$. -/
 theorem mulLeft_homotope_apply (x y : JordanHomotope R u) :
     (LinearMap.mulLeft R x y).val = tripleMulOp R x.val u y.val := by rfl
+
 /-- Square formula $(x \circ_u x).\mathrm{val} = U_x(u)$ in `JordanHomotope R u`. -/
 @[simp high] theorem mul_self_val (x : JordanHomotope R u) : (x * x).val = quadOp R x.val u :=
   tripleMulOp_self_right R x.val u
@@ -296,32 +324,38 @@ theorem quadOp_homotope_val {u : J} (x y : JordanHomotope R u) :
   simpa only [quadOp_apply R x y, sub_val, smul_val, mul_self_val, mul_val, LinearMap.sub_apply,
     LinearMap.smul_apply, _root_.mul_apply_eq_comp] using
     DFunLike.congr_fun (homotope_quadOp_formula_priv R u x.val) y.val
+
 /-- Operator form of $U^{(u)}_x = U_x U_u$ conjugated along `toJordanLinearEquiv`. -/
 theorem quadOp_homotope_eq {u : J} (x : JordanHomotope R u) :
     (toJordanLinearEquiv R u).toLinearMap ∘ₗ quadOp R x ∘ₗ
       (toJordanLinearEquiv R u).symm.toLinearMap = quadOp R x.val * quadOp R u := by
   ext y; exact quadOp_homotope_val R x (ofJordan R u y)
+
 /-- Polarized quadratic operator of $J^{(u)}$: $U^{(u)}_{x, z}(y) = U_{x, z}(U_u(y))$. -/
 theorem polarizedQuadOp_homotope_val {u : J} (x z y : JordanHomotope R u) :
     (polarizedQuadOp R x z y).val = polarizedQuadOp R x.val z.val (quadOp R u y.val) := by
   rw [polarizedQuadOp_def, LinearMap.sub_apply, LinearMap.sub_apply, sub_val, sub_val,
     quadOp_homotope_val, quadOp_homotope_val, quadOp_homotope_val, add_val, polarizedQuadOp_def]
   rfl
+
 /-- Operator form of $U^{(u)}_{x, z} = U_{x, z} U_u$ conjugated along `toJordanLinearEquiv`. -/
 theorem polarizedQuadOp_homotope_eq {u : J} (x z : JordanHomotope R u) :
     (toJordanLinearEquiv R u).toLinearMap ∘ₗ polarizedQuadOp R x z ∘ₗ
       (toJordanLinearEquiv R u).symm.toLinearMap = polarizedQuadOp R x.val z.val * quadOp R u := by
   ext y; exact polarizedQuadOp_homotope_val R x z (ofJordan R u y)
+
 /-- Triple product of $J^{(u)}$: $\{x, y, z\}^{(u)} = \{x, U_u(y), z\}$. -/
 theorem triple_homotope_val {u : J} (x y z : JordanHomotope R u) :
     (triple R x y z).val = triple R x.val (quadOp R u y.val) z.val := by
   rw [← polarizedQuadOp_apply, polarizedQuadOp_homotope_val, polarizedQuadOp_apply]
+
 /-- Triple multiplication operator of $J^{(u)}$: $V^{(u)}_{x, y}(z) = V_{x, U_u(y)}(z)$. -/
 theorem tripleMulOp_homotope_val {u : J} (x y z : JordanHomotope R u) :
     (tripleMulOp R x y z).val = tripleMulOp R x.val (quadOp R u y.val) z.val := by
   apply (isUnit_of_invertible (2 : R)).smul_left_cancel.mp
   rw [← smul_val, two_smul_tripleMulOp_eq_polarizedQuadOp, polarizedQuadOp_homotope_val,
     two_smul_tripleMulOp_eq_polarizedQuadOp]
+
 /-- Operator form of $V^{(u)}_{x, y} = V_{x, U_u(y)}$ conjugated along `toJordanLinearEquiv`. -/
 theorem tripleMulOp_homotope_eq {u : J} (x y : JordanHomotope R u) :
     (toJordanLinearEquiv R u).toLinearMap ∘ₗ tripleMulOp R x y ∘ₗ
@@ -370,10 +404,12 @@ def iteratedHomotopeRingEquiv (u v : J) :
 @[simp, grind =] theorem iteratedHomotopeRingEquiv_apply_val (u v : J)
     (x : JordanHomotope R (ofJordan R u v)) :
     (iteratedHomotopeRingEquiv R u v x).val = x.val.val := by rfl
+
 /-- Doubly unwrapped underlying element of `(iteratedHomotopeRingEquiv R u v).symm x`. -/
 @[simp, grind =] theorem iteratedHomotopeRingEquiv_symm_apply_val (u v : J)
     (x : JordanHomotope R (quadOp R u v)) :
     ((iteratedHomotopeRingEquiv R u v).symm x).val.val = x.val := by rfl
+
 /-- `R`-linearity of `CommJordan.JordanHomotope.iteratedHomotopeRingEquiv`. -/
 @[simp] theorem iteratedHomotopeRingEquiv_map_smul (u v : J) (r : R)
     (x : JordanHomotope R (ofJordan R u v)) :
@@ -394,6 +430,7 @@ def congrRingEquiv {u u' : J} (h : u = u') : JordanHomotope R u ≃+* JordanHomo
 /-- Underlying element of `congrRingEquiv R h x`. -/
 @[simp, grind =] theorem congrRingEquiv_apply_val {u u' : J} (h : u = u')
     (x : JordanHomotope R u) : (congrRingEquiv R h x).val = x.val := by rfl
+
 /-- Underlying element of `(congrRingEquiv R h).symm x`. -/
 @[simp, grind =] theorem congrRingEquiv_symm_apply_val {u u' : J} (h : u = u')
     (x : JordanHomotope R u') : ((congrRingEquiv R h).symm x).val = x.val := by rfl
@@ -410,9 +447,11 @@ def homotopeOneRingEquiv : JordanHomotope R (1 : J) ≃+* J :=
 /-- Forward evaluation of `homotopeOneRingEquiv`. -/
 @[simp, grind =] theorem homotopeOneRingEquiv_apply (x : JordanHomotope R (1 : J)) :
     homotopeOneRingEquiv R x = x.val := by rfl
+
 /-- Inverse evaluation of `homotopeOneRingEquiv`. -/
 @[simp, grind =] theorem homotopeOneRingEquiv_symm_apply (x : J) :
     (homotopeOneRingEquiv R).symm x = ofJordan R 1 x := by rfl
+
 /-- `R`-linearity of `CommJordan.JordanHomotope.homotopeOneRingEquiv`. -/
 theorem homotopeOneRingEquiv_map_smul (r : R) (x : JordanHomotope R (1 : J)) :
     homotopeOneRingEquiv R (r • x) = r • homotopeOneRingEquiv R x := by rfl
@@ -430,6 +469,7 @@ theorem one_mul_of_isJordanInverse {u v : J} (hv : IsJordanInverse R u v)
     (x : JordanHomotope R u) : ofJordan R u v * x = x :=
   JordanHomotope.ext <| by
     rw [mul_val, ofJordan_apply_val, hv.symm.tripleMulOp_eq_one, one_apply_eq_self]
+
 /-- If `v` is the Jordan inverse of `u` in `J`, then `ofJordan R u v` is a right multiplicative
 identity in `JordanHomotope R u` ($x \circ_u v = x$). -/
 theorem mul_one_of_isJordanInverse {u v : J} (hv : IsJordanInverse R u v)
@@ -447,10 +487,12 @@ noncomputable def iteratedIsotopeRecoverRingEquiv {u : J} (hu : IsJordanInvertib
 @[simp, grind =] theorem iteratedIsotopeRecoverRingEquiv_apply {u : J}
     (hu : IsJordanInvertible R u) (x : JordanHomotope R (ofJordan R u (hu.inv * hu.inv))) :
     iteratedIsotopeRecoverRingEquiv hu x = x.val.val := by rfl
+
 /-- Doubly unwrapped inverse evaluation of `iteratedIsotopeRecoverRingEquiv`. -/
 @[simp, grind =] theorem iteratedIsotopeRecoverRingEquiv_symm_apply {u : J}
     (hu : IsJordanInvertible R u) (x : J) :
     ((iteratedIsotopeRecoverRingEquiv hu).symm x).val.val = x := by rfl
+
 /-- `R`-linearity of `CommJordan.JordanHomotope.iteratedIsotopeRecoverRingEquiv`. -/
 theorem iteratedIsotopeRecoverRingEquiv_map_smul {u : J} (hu : IsJordanInvertible R u)
     (r : R) (x : JordanHomotope R (ofJordan R u (hu.inv * hu.inv))) :
@@ -480,77 +522,105 @@ variable {R J : Type*} [CommRing R] [NonAssocCommRing J] [Module R J] [SMulCommC
 
 /-- Canonical bijection $J \simeq J^{(u)}$ into `JordanIsotope R hu`. -/
 def ofJordan : J ≃ JordanIsotope R hu := ⟨fun x ↦ ⟨x⟩, fun x ↦ x.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Canonical bijection $J^{(u)} \simeq J$ extracting the underlying element of `J`. -/
 def toJordan : JordanIsotope R hu ≃ J := (ofJordan hu).symm
+
 /-- Canonical bijection from `JordanIsotope R hu` onto `JordanHomotope R u`. -/
 def toHomotope : JordanIsotope R hu ≃ JordanHomotope R u :=
   ⟨fun x ↦ ⟨x.val⟩, fun x ↦ ⟨x.val⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Underlying element of `ofJordan hu x`. -/
 @[simp, grind =] theorem ofJordan_apply_val (x : J) : (ofJordan hu x).val = x := by rfl
+
 /-- Evaluation of `toJordan hu` extracts the underlying element of `J`. -/
 @[simp, grind =] theorem toJordan_apply (x : JordanIsotope R hu) : toJordan hu x = x.val := by rfl
+
 /-- The inverse of `ofJordan hu` is `toJordan hu`. -/
 @[simp, grind =] theorem ofJordan_symm : (ofJordan hu).symm = toJordan hu := by rfl
+
 /-- The inverse of `toJordan hu` is `ofJordan hu`. -/
 @[simp, grind =] theorem toJordan_symm : (toJordan hu).symm = ofJordan hu := by rfl
+
 /-- Inverse evaluation of `ofJordan` extracts the underlying element of `J`. -/
 theorem ofJordan_symm_apply (x : JordanIsotope R hu) : (ofJordan hu).symm x = x.val := by rfl
+
 /-- Inverse evaluation of `toJordan` wraps an element of `J` in `JordanIsotope R hu`. -/
 theorem toJordan_symm_apply (x : J) : (toJordan hu).symm x = ofJordan hu x := by rfl
+
 /-- Left-inverse identity for `toJordan` and `ofJordan`. -/
 theorem toJordan_ofJordan (x : J) : toJordan hu (ofJordan hu x) = x := by rfl
+
 /-- Right-inverse identity for `ofJordan` and `toJordan`. -/
 theorem ofJordan_toJordan (x : JordanIsotope R hu) :
     ofJordan hu (toJordan hu x) = x := by rfl
+
 /-- Wrapping `x.val` recovers `x` in `JordanIsotope R hu`. -/
 @[simp] theorem ofJordan_val (x : JordanIsotope R hu) : ofJordan hu x.val = x := by rfl
+
 /-- Underlying element of `toHomotope hu x`. -/
 @[simp, grind =] theorem toHomotope_apply_val (x : JordanIsotope R hu) :
     (toHomotope hu x).val = x.val := by rfl
+
 /-- Underlying element of `(toHomotope hu).symm x`. -/
 @[simp, grind =] theorem toHomotope_symm_apply_val (x : JordanHomotope R u) :
     ((toHomotope hu).symm x).val = x.val := by rfl
 
 /-- Zero element of `JordanIsotope R hu`. -/
 instance instZero : Zero (JordanIsotope R hu) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `hu.inv` ($u^{-1}$) of `JordanIsotope R hu`. -/
 noncomputable instance instOne : One (JordanIsotope R hu) := ⟨⟨hu.inv⟩⟩
+
 /-- Addition on `JordanIsotope R hu`. -/
 instance instAdd : Add (JordanIsotope R hu) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `JordanIsotope R hu`. -/
 instance instNeg : Neg (JordanIsotope R hu) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `JordanIsotope R hu`. -/
 instance instSub : Sub (JordanIsotope R hu) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `JordanIsotope R hu`. -/
 instance instSMul {S : Type*} [SMul S J] : SMul S (JordanIsotope R hu) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Deformed McCrimmon multiplication $x \circ_u y = V_{x, u}(y)$ on `JordanIsotope R hu`. -/
 instance instMul : Mul (JordanIsotope R hu) := ⟨fun x y ↦ ⟨tripleMulOp R x.val u y.val⟩⟩
+
 /-- Natural-number cast $n \cdot u^{-1}$ on `JordanIsotope R hu`. -/
 noncomputable instance instNatCast : NatCast (JordanIsotope R hu) := ⟨fun n ↦ ⟨n • hu.inv⟩⟩
+
 /-- Integer cast $z \cdot u^{-1}$ on `JordanIsotope R hu`. -/
 noncomputable instance instIntCast : IntCast (JordanIsotope R hu) := ⟨fun z ↦ ⟨z • hu.inv⟩⟩
 
 /-- Underlying element of `0 : JordanIsotope R hu`. -/
 @[simp, grind =] theorem zero_val : (0 : JordanIsotope R hu).val = 0 := by rfl
+
 /-- Underlying element of `1 : JordanIsotope R hu` is `hu.inv`. -/
 @[simp, grind =] theorem one_val : (1 : JordanIsotope R hu).val = hu.inv := by rfl
+
 /-- Underlying element of a sum in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem add_val (x y : JordanIsotope R hu) :
     (x + y).val = x.val + y.val := by rfl
+
 /-- Underlying element of a negation in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem neg_val (x : JordanIsotope R hu) : (-x).val = -x.val := by rfl
+
 /-- Underlying element of a difference in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem sub_val (x y : JordanIsotope R hu) :
     (x - y).val = x.val - y.val := by rfl
+
 /-- Underlying element of a scalar multiple in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S J] (s : S) (x : JordanIsotope R hu) :
     (s • x).val = s • x.val := by rfl
+
 /-- Underlying element of the deformed product in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem mul_val (x y : JordanIsotope R hu) :
     (x * y).val = tripleMulOp R x.val u y.val := by rfl
+
 /-- Underlying element of a natural-number cast in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem natCast_val (n : ℕ) : (n : JordanIsotope R hu).val = n • hu.inv := by rfl
+
 /-- Underlying element of an integer cast in `JordanIsotope R hu`. -/
 @[simp, grind =] theorem intCast_val (z : ℤ) : (z : JordanIsotope R hu).val = z • hu.inv := by rfl
 
@@ -586,10 +656,12 @@ instance instModule : Module R (JordanIsotope R hu) where
 /-- `R`-scalar multiplication commutes with multiplication on `JordanIsotope R hu`. -/
 instance instSMulCommClass : SMulCommClass R (JordanIsotope R hu) (JordanIsotope R hu) where
   smul_comm r x y := JordanIsotope.ext (map_smul (tripleMulOp R x.val u) r y.val).symm
+
 /-- `R`-scalar multiplication forms a scalar tower on `JordanIsotope R hu`. -/
 instance instIsScalarTower : IsScalarTower R (JordanIsotope R hu) (JordanIsotope R hu) where
   smul_assoc r x y := JordanIsotope.ext <| by
     simp only [smul_eq_mul, mul_val, smul_val, tripleMulOp_smul_left, LinearMap.smul_apply]
+
 /-- Square formula $(x \circ_u x).\mathrm{val} = U_x(u)$ in `JordanIsotope R hu`. -/
 @[simp high] theorem mul_self_val (x : JordanIsotope R hu) : (x * x).val = quadOp R x.val u :=
   tripleMulOp_self_right R x.val u
@@ -601,6 +673,7 @@ def toHomotopeRingEquiv : JordanIsotope R hu ≃+* JordanHomotope R u :=
 /-- Underlying element of `toHomotopeRingEquiv hu x`. -/
 @[simp, grind =] theorem toHomotopeRingEquiv_apply_val (x : JordanIsotope R hu) :
     (toHomotopeRingEquiv hu x).val = x.val := by rfl
+
 /-- Underlying element of `(toHomotopeRingEquiv hu).symm x`. -/
 @[simp, grind =] theorem toHomotopeRingEquiv_symm_apply_val (x : JordanHomotope R u) :
     ((toHomotopeRingEquiv hu).symm x).val = x.val := by rfl
@@ -710,6 +783,7 @@ def quadOpHomotopeRingHom (w u : J) :
 @[simp, grind =] theorem quadOpHomotopeRingHom_apply_val (w u : J)
     (x : JordanHomotope R (quadOp R w u)) :
     (quadOpHomotopeRingHom R w u x).val = quadOp R w x.val := by rfl
+
 /-- `R`-linearity of `CommJordan.quadOpHomotopeRingHom`. -/
 @[simp] theorem quadOpHomotopeRingHom_map_smul (w u : J) (r : R)
     (x : JordanHomotope R (quadOp R w u)) :
@@ -742,10 +816,12 @@ noncomputable def quadOpHomotopeRingEquiv {w : J} (hw : IsJordanInvertible R w) 
 @[simp, grind =] theorem quadOpHomotopeRingEquiv_apply_val {w : J}
     (hw : IsJordanInvertible R w) (u : J) (x : JordanHomotope R (quadOp R w u)) :
     (quadOpHomotopeRingEquiv hw u x).val = quadOp R w x.val := by rfl
+
 /-- Underlying element of `(quadOpHomotopeRingEquiv hw u).symm x`. -/
 @[simp, grind =] theorem quadOpHomotopeRingEquiv_symm_apply_val {w : J}
     (hw : IsJordanInvertible R w) (u : J) (x : JordanHomotope R u) :
     ((quadOpHomotopeRingEquiv hw u).symm x).val = quadOp R hw.inv x.val := by rfl
+
 /-- `R`-linearity of `CommJordan.quadOpHomotopeRingEquiv`. -/
 @[simp] theorem quadOpHomotopeRingEquiv_map_smul {w : J} (hw : IsJordanInvertible R w) (u : J)
     (r : R) (x : JordanHomotope R (quadOp R w u)) :
@@ -773,15 +849,18 @@ noncomputable def quadOpIsotopeRingEquiv {w u : J}
     (hw : IsJordanInvertible R w) (hu : IsJordanInvertible R u)
     (x : JordanIsotope R ((isJordanInvertible_quadOp_iff R w u).mpr ⟨hw, hu⟩)) :
     (quadOpIsotopeRingEquiv hw hu x).val = quadOp R w x.val := by rfl
+
 /-- Underlying element of `(quadOpIsotopeRingEquiv hw hu).symm x`. -/
 @[simp, grind =] theorem quadOpIsotopeRingEquiv_symm_apply_val {w u : J}
     (hw : IsJordanInvertible R w) (hu : IsJordanInvertible R u) (x : JordanIsotope R hu) :
     ((quadOpIsotopeRingEquiv hw hu).symm x).val = quadOp R hw.inv x.val := by rfl
+
 /-- `quadOpIsotopeRingEquiv` sends the identity $U_{w^{-1}}(u^{-1})$ of $J^{(U_w(u))}$ to
 $u^{-1}$. -/
 theorem quadOpIsotopeRingEquiv_map_one {w u : J}
     (hw : IsJordanInvertible R w) (hu : IsJordanInvertible R u) :
     quadOpIsotopeRingEquiv hw hu 1 = 1 := map_one (quadOpIsotopeRingEquiv hw hu)
+
 /-- `R`-linearity of `CommJordan.quadOpIsotopeRingEquiv`. -/
 @[simp] theorem quadOpIsotopeRingEquiv_map_smul {w u : J}
     (hw : IsJordanInvertible R w) (hu : IsJordanInvertible R u) (r : R)
@@ -809,10 +888,12 @@ noncomputable def quadOpMulSelfIsotopeRingEquiv {w : J} (hw : IsJordanInvertible
 @[simp, grind =] theorem quadOpMulSelfIsotopeRingEquiv_apply {w : J}
     (hw : IsJordanInvertible R w) (x : JordanIsotope R hw.mul_self) :
     quadOpMulSelfIsotopeRingEquiv hw x = quadOp R w x.val := by rfl
+
 /-- Underlying element of `(quadOpMulSelfIsotopeRingEquiv hw).symm x`. -/
 @[simp, grind =] theorem quadOpMulSelfIsotopeRingEquiv_symm_apply_val {w : J}
     (hw : IsJordanInvertible R w) (x : J) :
     ((quadOpMulSelfIsotopeRingEquiv hw).symm x).val = quadOp R hw.inv x := by rfl
+
 /-- `R`-linearity of `CommJordan.quadOpMulSelfIsotopeRingEquiv`. -/
 theorem quadOpMulSelfIsotopeRingEquiv_map_smul {w : J} (hw : IsJordanInvertible R w)
     (r : R) (x : JordanIsotope R hw.mul_self) :

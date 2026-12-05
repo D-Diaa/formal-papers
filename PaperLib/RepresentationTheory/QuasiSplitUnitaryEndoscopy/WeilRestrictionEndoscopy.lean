@@ -776,6 +776,7 @@ variable {W Γ : Type*} [Group W] [Group Γ]
 
 private def prodTwistD (n₁ n₂ : ℕ) (a b : ℂˣ) : GL (Fin (n₁ + n₂)) ℂ :=
   blockDiagGL ℂ n₁ n₂ (a • 1, b • 1)
+
 private def prodTwistE (n₁ n₂ : ℕ) (a b : ℂˣ) : GL (Fin (n₁ + n₂)) ℂ × GL (Fin (n₁ + n₂)) ℂ :=
   (pinnedTheta (RingHom.id ℂ) (n₁ + n₂) (prodTwistD n₁ n₂ a b), prodTwistD n₁ n₂ a b)
 

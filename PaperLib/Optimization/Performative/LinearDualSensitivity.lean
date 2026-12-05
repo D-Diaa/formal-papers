@@ -73,8 +73,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {m : ℕ}
 `G : E →L[ℝ] EuclideanSpace ℝ (Fin m)`. -/
 def linearIneqSet (G : E →L[ℝ] EuclideanSpace ℝ (Fin m)) (v : EuclideanSpace ℝ (Fin m)) : Set E :=
   {x | ∀ i, G x i ≤ v i}
+
 theorem linearIneqSet_def (G : E →L[ℝ] EuclideanSpace ℝ (Fin m)) (v : EuclideanSpace ℝ (Fin m)) :
     linearIneqSet G v = {x | ∀ i, G x i ≤ v i} := rfl
+
 @[simp, grind =] theorem mem_linearIneqSet_iff {G : E →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {v : EuclideanSpace ℝ (Fin m)} {x : E} : x ∈ linearIneqSet G v ↔ ∀ i, G x i ≤ v i := Iff.rfl
 
@@ -99,10 +101,13 @@ theorem isClosed_linearIneqSet (G : E →L[ℝ] EuclideanSpace ℝ (Fin m))
 
 /-- The nonnegative orthant `{lam : EuclideanSpace ℝ (Fin m) | ∀ i, 0 ≤ lam i}` in `ℝ^m`. -/
 def nonnegOrthant (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) := {lam | ∀ i, 0 ≤ lam i}
+
 theorem nonnegOrthant_def (m : ℕ) :
     nonnegOrthant m = {lam : EuclideanSpace ℝ (Fin m) | ∀ i, 0 ≤ lam i} := rfl
+
 @[simp, grind =] theorem mem_nonnegOrthant_iff {lam : EuclideanSpace ℝ (Fin m)} :
     lam ∈ nonnegOrthant m ↔ ∀ i, 0 ≤ lam i := Iff.rfl
+
 /-- The zero vector belongs to the nonnegative orthant. -/
 theorem zero_mem_nonnegOrthant (m : ℕ) :
     (0 : EuclideanSpace ℝ (Fin m)) ∈ nonnegOrthant m := fun _ ↦ le_rfl
@@ -123,13 +128,17 @@ theorem isClosed_nonnegOrthant (m : ℕ) : IsClosed (nonnegOrthant m) := by
 /-- Coordinatewise Euclidean projection `v ↦ [v]_+` onto `nonnegOrthant m`. -/
 def posPartProj (v : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i ↦ max (v i) 0)
+
 theorem posPartProj_def (v : EuclideanSpace ℝ (Fin m)) :
     posPartProj v = WithLp.toLp 2 (fun i ↦ max (v i) 0) := rfl
+
 @[simp, grind =] theorem posPartProj_apply (v : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
     posPartProj v i = max (v i) 0 := rfl
+
 /-- Every positive-part projection lies in the nonnegative orthant. -/
 theorem posPartProj_mem_nonnegOrthant (v : EuclideanSpace ℝ (Fin m)) :
     posPartProj v ∈ nonnegOrthant m := fun i ↦ le_max_right (v i) 0
+
 @[simp] theorem posPartProj_eq_self_iff {v : EuclideanSpace ℝ (Fin m)} :
     posPartProj v = v ↔ v ∈ nonnegOrthant m := by
   constructor
@@ -138,6 +147,7 @@ theorem posPartProj_mem_nonnegOrthant (v : EuclideanSpace ℝ (Fin m)) :
       simpa [posPartProj_apply] using congrArg (fun z ↦ z i) h
     exact hi ▸ le_max_right (v i) 0
   · intro hv; ext i; exact max_eq_left (hv i)
+
 @[simp, grind =] theorem posPartProj_idem (v : EuclideanSpace ℝ (Fin m)) :
     posPartProj (posPartProj v) = posPartProj v :=
   posPartProj_eq_self_iff.mpr (posPartProj_mem_nonnegOrthant v)

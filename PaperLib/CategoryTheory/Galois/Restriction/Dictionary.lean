@@ -657,9 +657,13 @@ private abbrev Z2Group : Type := Multiplicative (ZMod 2)
 
 private local instance instFiniteZ2Group : Finite Z2Group :=
   Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
+
 private local instance instTopologicalSpaceZ2Group : TopologicalSpace Z2Group := ⊥
+
 private local instance instDiscreteTopologyZ2Group : DiscreteTopology Z2Group := ⟨rfl⟩
+
 private local instance instIsTopologicalGroupZ2Group : IsTopologicalGroup Z2Group := ⟨⟩
+
 private local instance instCompactSpaceZ2Group : CompactSpace Z2Group := Finite.compactSpace
 
 private theorem one_ne_gen_z2Group : (1 : Z2Group) ≠ Multiplicative.ofAdd (1 : ZMod 2) := by

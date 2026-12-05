@@ -69,45 +69,55 @@ variable {W : Type u} [AddCommGroup W] [Module ℂ W] {ω : Conjugation W} {n : 
 
 private noncomputable def pieceScalarEnd (hs : HodgeStructureOn W ω n) (s : ℤ → ℂ) : W →ₗ[ℂ] W :=
   (DirectSum.toModule ℂ ℤ W fun p ↦ s p • (hs.piece p).subtype) ∘ₗ hs.decomposition.toLinearMap
+
 private theorem pieceScalarEnd_apply_of_mem (hs : HodgeStructureOn W ω n) (s : ℤ → ℂ) {p : ℤ}
     {x : W} (hx : x ∈ hs.piece p) : pieceScalarEnd hs s x = s p • x := by
   rw [pieceScalarEnd, LinearMap.comp_apply, LinearEquiv.coe_coe,
     hs.decomposition_apply_of_mem hx, DirectSum.toModule_lof]; rfl
+
 private theorem pieceScalarEnd_one (hs : HodgeStructureOn W ω n) :
     pieceScalarEnd hs (fun _ ↦ 1) = LinearMap.id :=
   hs.addHom_ext_of_piece fun _ _ hx ↦ by rw [pieceScalarEnd_apply_of_mem hs _ hx, one_smul]; rfl
+
 private theorem pieceScalarEnd_mul (hs : HodgeStructureOn W ω n) (s t : ℤ → ℂ) :
     pieceScalarEnd hs (fun p ↦ s p * t p) = pieceScalarEnd hs s ∘ₗ pieceScalarEnd hs t :=
   hs.addHom_ext_of_piece fun _ _ hx ↦ by
     rw [pieceScalarEnd_apply_of_mem hs _ hx, LinearMap.comp_apply,
       pieceScalarEnd_apply_of_mem hs t hx,
       pieceScalarEnd_apply_of_mem hs s (Submodule.smul_mem _ _ hx), smul_smul]
+
 private theorem pieceScalarEnd_zpow_mul (hs : HodgeStructureOn W ω n) (e : ℤ → ℤ) (z w : ℂˣ) :
     pieceScalarEnd hs (fun p ↦ ((z * w : ℂˣ) : ℂ) ^ e p) =
       pieceScalarEnd hs (fun p ↦ (z : ℂ) ^ e p) ∘ₗ pieceScalarEnd hs (fun p ↦ (w : ℂ) ^ e p) := by
   simpa only [Units.val_mul, mul_zpow] using
     pieceScalarEnd_mul hs (fun p ↦ (z : ℂ) ^ e p) (fun p ↦ (w : ℂ) ^ e p)
+
 private theorem pieceScalarEnd_zpow_comp_inv (hs : HodgeStructureOn W ω n) (e : ℤ → ℤ) (z : ℂˣ) :
     pieceScalarEnd hs (fun p ↦ (z : ℂ) ^ e p) ∘ₗ
       pieceScalarEnd hs (fun p ↦ ((z⁻¹ : ℂˣ) : ℂ) ^ e p) = LinearMap.id := by
   rw [← pieceScalarEnd_zpow_mul hs e z z⁻¹, mul_inv_cancel]
   simpa only [Units.val_one, one_zpow] using pieceScalarEnd_one hs
+
 /-- Complex-linear endomorphism $\mu_H(z)$ acting on `hs.piece p` ($H^{p, n-p}$) by $z^p$. -/
 noncomputable def hodgeCocharEnd (hs : HodgeStructureOn W ω n) (z : ℂˣ) : W →ₗ[ℂ] W :=
   (DirectSum.toModule ℂ ℤ W fun p ↦ ((z : ℂ) ^ p) • (hs.piece p).subtype) ∘ₗ
     hs.decomposition.toLinearMap
+
 /-- Definitional formula for `hodgeCocharEnd hs z` via `hs.decomposition`. -/
 theorem hodgeCocharEnd_def (hs : HodgeStructureOn W ω n) (z : ℂˣ) : hodgeCocharEnd hs z =
     (DirectSum.toModule ℂ ℤ W fun p ↦ ((z : ℂ) ^ p) • (hs.piece p).subtype) ∘ₗ
       hs.decomposition.toLinearMap := by rw [hodgeCocharEnd]
+
 /-- On `hs.piece p`, `hodgeCocharEnd hs z` acts by scalar multiplication by $z^p$. -/
 @[grind ←] theorem hodgeCocharEnd_apply_of_mem (hs : HodgeStructureOn W ω n) (z : ℂˣ) {p : ℤ}
     {x : W} (hx : x ∈ hs.piece p) : hodgeCocharEnd hs z x = (z : ℂ) ^ p • x :=
   pieceScalarEnd_apply_of_mem hs _ hx
+
 /-- Evaluation of `hodgeCocharEnd hs z` on a coerced element of `hs.piece p`. -/
 @[simp, grind =] theorem hodgeCocharEnd_apply_coe_piece (hs : HodgeStructureOn W ω n) (z : ℂˣ)
     (p : ℤ) (x : hs.piece p) : hodgeCocharEnd hs z (x : W) = (z : ℂ) ^ p • (x : W) :=
   hodgeCocharEnd_apply_of_mem hs z x.2
+
 /-- **Holomorphic Hodge cocharacter** $\mu_H : \mathbb{C}^\times \to \mathrm{Aut}_{\mathbb{C}}(W)$,
 acting on `hs.piece p` ($H^{p, n-p}$) by $z^p$. -/
 noncomputable def hodgeCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W ≃ₗ[ℂ] W) where
@@ -122,37 +132,46 @@ noncomputable def hodgeCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W ≃
   map_mul' z w := by
     ext x; simpa [LinearEquiv.ofLinearMap, hodgeCocharEnd, pieceScalarEnd, mul_apply_eq_comp] using
       LinearMap.congr_fun (pieceScalarEnd_zpow_mul hs (fun p ↦ p) z w) x
+
 /-- The underlying linear map of `hodgeCochar hs z` is `hodgeCocharEnd hs z`. -/
 theorem hodgeCochar_def (hs : HodgeStructureOn W ω n) (z : ℂˣ) :
     (hodgeCochar hs z).toLinearMap = hodgeCocharEnd hs z := by rw [hodgeCochar]; rfl
+
 /-- Pointwise evaluation of `hodgeCochar hs z` equals `hodgeCocharEnd hs z`. -/
 @[simp, grind =] theorem hodgeCochar_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     hodgeCochar hs z x = hodgeCocharEnd hs z x := LinearMap.congr_fun (hodgeCochar_def hs z) x
+
 /-- The inverse of `hodgeCochar hs z` acts as `hodgeCocharEnd hs z⁻¹`. -/
 @[simp, grind =] theorem hodgeCochar_symm_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     (hodgeCochar hs z).symm x = hodgeCocharEnd hs z⁻¹ x := by rw [hodgeCochar]; rfl
+
 /-- Pointwise evaluation of `hodgeCochar hs z` on `hs.piece p`. -/
 theorem hodgeCochar_apply_of_mem (hs : HodgeStructureOn W ω n) (z : ℂˣ) {p : ℤ} {x : W}
     (hx : x ∈ hs.piece p) : hodgeCochar hs z x = (z : ℂ) ^ p • x :=
   (hodgeCochar_apply hs z x).trans (hodgeCocharEnd_apply_of_mem hs z hx)
+
 /-- Complex-linear endomorphism $\overline{\mu}_H(z)$ acting on `hs.piece p` by $z^{n-p}$. -/
 noncomputable def conjHodgeCocharEnd (hs : HodgeStructureOn W ω n) (z : ℂˣ) : W →ₗ[ℂ] W :=
   (DirectSum.toModule ℂ ℤ W fun p ↦ ((z : ℂ) ^ (n - p)) • (hs.piece p).subtype) ∘ₗ
     hs.decomposition.toLinearMap
+
 /-- Definitional formula for `conjHodgeCocharEnd hs z` via `hs.decomposition`. -/
 theorem conjHodgeCocharEnd_def (hs : HodgeStructureOn W ω n) (z : ℂˣ) :
     conjHodgeCocharEnd hs z =
       (DirectSum.toModule ℂ ℤ W fun p ↦ ((z : ℂ) ^ (n - p)) • (hs.piece p).subtype) ∘ₗ
         hs.decomposition.toLinearMap := by rw [conjHodgeCocharEnd]
+
 /-- On `hs.piece p`, `conjHodgeCocharEnd hs z` acts by scalar multiplication by $z^{n-p}$. -/
 @[grind ←] theorem conjHodgeCocharEnd_apply_of_mem (hs : HodgeStructureOn W ω n) (z : ℂˣ) {p : ℤ}
     {x : W} (hx : x ∈ hs.piece p) : conjHodgeCocharEnd hs z x = (z : ℂ) ^ (n - p) • x :=
   pieceScalarEnd_apply_of_mem hs _ hx
+
 /-- Evaluation of `conjHodgeCocharEnd hs z` on a coerced element of `hs.piece p`. -/
 @[simp, grind =] theorem conjHodgeCocharEnd_apply_coe_piece (hs : HodgeStructureOn W ω n) (z : ℂˣ)
     (p : ℤ) (x : hs.piece p) :
     conjHodgeCocharEnd hs z (x : W) = (z : ℂ) ^ (n - p) • (x : W) :=
   conjHodgeCocharEnd_apply_of_mem hs z x.2
+
 /-- **Conjugate Hodge cocharacter** $\overline{\mu}_H : \mathbb{C}^\times \to
 \mathrm{Aut}_{\mathbb{C}}(W)$, acting on `hs.piece p` ($H^{p, n-p}$) by $z^{n-p}$. -/
 noncomputable def conjHodgeCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W ≃ₗ[ℂ] W) where
@@ -167,21 +186,26 @@ noncomputable def conjHodgeCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W
   map_mul' z w := by
     ext x; simpa [LinearEquiv.ofLinearMap, conjHodgeCocharEnd, pieceScalarEnd, mul_apply_eq_comp]
       using LinearMap.congr_fun (pieceScalarEnd_zpow_mul hs (n - ·) z w) x
+
 /-- The underlying linear map of `conjHodgeCochar hs z` is `conjHodgeCocharEnd hs z`. -/
 theorem conjHodgeCochar_def (hs : HodgeStructureOn W ω n) (z : ℂˣ) :
     (conjHodgeCochar hs z).toLinearMap = conjHodgeCocharEnd hs z := by rw [conjHodgeCochar]; rfl
+
 /-- Pointwise evaluation of `conjHodgeCochar hs z` equals `conjHodgeCocharEnd hs z`. -/
 @[simp, grind =] theorem conjHodgeCochar_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     conjHodgeCochar hs z x = conjHodgeCocharEnd hs z x :=
   LinearMap.congr_fun (conjHodgeCochar_def hs z) x
+
 /-- The inverse of `conjHodgeCochar hs z` acts as `conjHodgeCocharEnd hs z⁻¹`. -/
 @[simp, grind =] theorem conjHodgeCochar_symm_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ)
     (x : W) : (conjHodgeCochar hs z).symm x = conjHodgeCocharEnd hs z⁻¹ x := by
   rw [conjHodgeCochar]; rfl
+
 /-- Pointwise evaluation of `conjHodgeCochar hs z` on `hs.piece p`. -/
 theorem conjHodgeCochar_apply_of_mem (hs : HodgeStructureOn W ω n) (z : ℂˣ) {p : ℤ} {x : W}
     (hx : x ∈ hs.piece p) : conjHodgeCochar hs z x = (z : ℂ) ^ (n - p) • x :=
   (conjHodgeCochar_apply hs z x).trans (conjHodgeCocharEnd_apply_of_mem hs z hx)
+
 /-- Deligne's **weight cocharacter** $w_H : \mathbb{C}^\times \to \mathrm{Aut}_{\mathbb{C}}(W)$,
 acting globally by scalar multiplication by $z^{-n}$. -/
 noncomputable def weightCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W ≃ₗ[ℂ] W) :=
@@ -191,19 +215,23 @@ noncomputable def weightCochar (hs : HodgeStructureOn W ω n) : ℂˣ →* (W �
     map_mul' := fun z w ↦ by
       ext x; simp only [LinearEquiv.smul_apply, LinearEquiv.refl_apply, mul_apply_eq_comp,
         Units.val_zpow_eq_zpow_val, Units.val_mul, mul_zpow, map_smul, smul_smul, mul_comm] }
+
 /-- Definitional formula for `weightCochar hs z` as scalar multiplication by $z^{-n}$. -/
 theorem weightCochar_def (hs : HodgeStructureOn W ω n) (z : ℂˣ) :
     weightCochar hs z = z ^ (-n) • LinearEquiv.refl ℂ W := by rw [weightCochar]; rfl
+
 /-- Pointwise action of `weightCochar hs z` by scalar multiplication by $z^{-n}$. -/
 @[simp, grind =] theorem weightCochar_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     weightCochar hs z x = (z : ℂ) ^ (-n) • x := by
   rw [weightCochar_def, LinearEquiv.smul_apply, LinearEquiv.refl_apply, Units.val_zpow_eq_zpow_val]
+
 /-- Pointwise action of `(weightCochar hs z).symm` by scalar multiplication by $z^n$. -/
 @[simp, grind =] theorem weightCochar_symm_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     (weightCochar hs z).symm x = (z : ℂ) ^ n • x := by
   have hsymm : (weightCochar hs z).symm = weightCochar hs z⁻¹ := by
     change (weightCochar hs z)⁻¹ = _; rw [← (weightCochar hs).map_inv]
   rw [hsymm, weightCochar_apply, Units.val_inv_eq_inv_val, inv_zpow, zpow_neg, inv_inv]
+
 /-- Pointwise action of `(weightCochar hs z)⁻¹` by scalar multiplication by $z^n$. -/
 @[simp, grind =] theorem weightCochar_inv_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     (weightCochar hs z)⁻¹ x = (z : ℂ) ^ n • x := weightCochar_symm_apply hs z x
@@ -219,16 +247,20 @@ def cocharWeightSpace (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) : Submodule 
   add_mem' {x y} hx hy z := by rw [map_add, hx z, hy z, smul_add]
   zero_mem' _ := by simp
   smul_mem' c {x} hx z := by rw [map_smul, hx z, smul_comm]
+
 /-- Underlying set of `cocharWeightSpace χ p`. -/
 theorem cocharWeightSpace_def (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) : (cocharWeightSpace χ p : Set W) =
     {x : W | ∀ z : ℂˣ, χ z x = (z : ℂ) ^ p • x} := by rw [cocharWeightSpace]; rfl
+
 /-- Membership criterion for `cocharWeightSpace χ p`. -/
 @[grind =] theorem mem_cocharWeightSpace_iff (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) (x : W) :
     x ∈ cocharWeightSpace χ p ↔ ∀ z : ℂˣ, χ z x = (z : ℂ) ^ p • x := by
   rw [← SetLike.mem_coe, cocharWeightSpace_def]; rfl
+
 /-- The decreasing **cocharacter filtration** $F_\chi^p W = \sum_{q \ge p} W^{\chi = q}$. -/
 def cocharFiltration (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) : Submodule ℂ W :=
   ⨆ q ≥ p, cocharWeightSpace χ q
+
 /-- Definitional formula for `cocharFiltration χ p` as the supremum of weight spaces. -/
 theorem cocharFiltration_def (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) :
     cocharFiltration χ p = ⨆ q ≥ p, cocharWeightSpace χ q := by rw [cocharFiltration]
@@ -238,12 +270,14 @@ theorem cocharFiltration_def (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) :
 theorem cocharWeightSpace_eq_deligneWeightSpace_zero (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) (p : ℤ) :
     cocharWeightSpace χ p = deligneWeightSpace χ p 0 := Submodule.ext fun x ↦ by
   simp only [mem_cocharWeightSpace_iff, mem_deligneWeightSpace_iff, zpow_zero, mul_one]
+
 /-- **Unconditional lattice independence of cocharacter weight spaces** without
 finite-dimensionality. -/
 theorem iSupIndep_cocharWeightSpace (χ : ℂˣ →* (W ≃ₗ[ℂ] W)) : iSupIndep (cocharWeightSpace χ) := by
   rw [funext (cocharWeightSpace_eq_deligneWeightSpace_zero χ)]
   exact (iSupIndep_deligneWeightSpace χ).comp (f := fun p : ℤ ↦ (p, (0 : ℤ))) fun _ _ h ↦
     congrArg Prod.fst h
+
 private theorem eq_of_iSupIndep_of_le_of_iSup_eq_top {H₁ H₂ : ℤ → Submodule ℂ W}
     (hind : iSupIndep H₂) (hle : ∀ p, H₁ p ≤ H₂ p) (htop : ⨆ p, H₁ p = ⊤) (p : ℤ) :
     H₂ p = H₁ p := le_antisymm (fun x hx ↦ by
@@ -272,10 +306,12 @@ theorem hodgeCochar_conjHodgeCochar_comm (hs : HodgeStructureOn W ω n) (z z' : 
         hodgeCocharEnd_apply_of_mem hs z (Submodule.smul_mem _ _ hy),
         hodgeCocharEnd_apply_of_mem hs z hy,
         conjHodgeCocharEnd_apply_of_mem hs z' (Submodule.smul_mem _ _ hy), smul_smul, mul_comm]) x
+
 /-- **Commutativity of holomorphic and conjugate Hodge cocharacters**. -/
 theorem hodgeCochar_commute_conjHodgeCochar (hs : HodgeStructureOn W ω n) (z z' : ℂˣ) :
     Commute (hodgeCochar hs z) (conjHodgeCochar hs z') :=
   LinearEquiv.ext (hodgeCochar_conjHodgeCochar_comm hs z z')
+
 /-- **Conjugation relation** $\omega \circ \mu_H(z) \circ \omega = \overline{\mu}_H(\bar{z})$. -/
 theorem conj_hodgeCochar (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     ω.toEquiv (hodgeCochar hs z (ω.toEquiv x)) =
@@ -287,6 +323,7 @@ theorem conj_hodgeCochar (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
       simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         hodgeCochar_apply_of_mem hs z (hs.conj_mem_piece hy), map_smulₛₗ, ω.apply_apply,
         conjHodgeCochar_apply_of_mem hs _ hy, map_zpow₀]; rfl) x
+
 /-- **Bidegree factorization**: $\mu_H(z)(\overline{\mu}_H(\bar{z})(x)) = h_H(z)(x)$. -/
 theorem hodgeCochar_conjHodgeCochar_star_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     hodgeCochar hs z (conjHodgeCochar hs (Units.map (starRingEnd ℂ).toMonoidHom z) x) =
@@ -297,6 +334,7 @@ theorem hodgeCochar_conjHodgeCochar_star_apply (hs : HodgeStructureOn W ω n) (z
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, conjHodgeCochar_apply_of_mem hs _ hy,
         map_smul, hodgeCochar_apply_of_mem hs z hy, hs.deligneTorusRep_apply_of_mem z hy,
         smul_smul, mul_comm]; rfl) x
+
 /-- **Weight factorization**: $\mu_H(z)(\overline{\mu}_H(z)(x)) = z^n x$. -/
 theorem hodgeCochar_conjHodgeCochar_eq_zpow_smul (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     hodgeCochar hs z (conjHodgeCochar hs z x) = (z : ℂ) ^ n • x :=
@@ -307,16 +345,19 @@ theorem hodgeCochar_conjHodgeCochar_eq_zpow_smul (hs : HodgeStructureOn W ω n) 
         LinearMap.id_apply, conjHodgeCochar_apply_of_mem hs z hy, map_smul,
         hodgeCochar_apply_of_mem hs z hy, smul_smul, ← zpow_add₀ z.ne_zero,
         show (n - p) + p = n by omega]) x
+
 /-- **Weight cocharacter relation**: $\mu_H(z)(\overline{\mu}_H(z)(x)) = w_H(z)^{-1}(x)$. -/
 theorem hodgeCochar_conjHodgeCochar_apply (hs : HodgeStructureOn W ω n) (z : ℂˣ) (x : W) :
     hodgeCochar hs z (conjHodgeCochar hs z x) = (weightCochar hs z)⁻¹ x :=
   (hodgeCochar_conjHodgeCochar_eq_zpow_smul hs z x).trans (weightCochar_inv_apply hs z x).symm
+
 /-- **Recovery of Hodge components**: $W^{\mu_H = p} = H^{p, n-p}$. -/
 @[simp] theorem cocharWeightSpace_hodgeCochar (hs : HodgeStructureOn W ω n) (p : ℤ) :
     cocharWeightSpace (hodgeCochar hs) p = hs.piece p :=
   eq_of_iSupIndep_of_le_of_iSup_eq_top (iSupIndep_cocharWeightSpace (hodgeCochar hs))
     (fun _ _ hx ↦ (mem_cocharWeightSpace_iff _ _ _).mpr fun z ↦ hodgeCochar_apply_of_mem hs z hx)
     hs.iSup_piece_eq_top p
+
 /-- **Recovery of conjugate Hodge components**: $W^{\overline{\mu}_H = p} = H^{n-p, p}$. -/
 @[simp] theorem cocharWeightSpace_conjHodgeCochar (hs : HodgeStructureOn W ω n) (p : ℤ) :
     cocharWeightSpace (conjHodgeCochar hs) p = hs.piece (n - p) := by
@@ -325,16 +366,19 @@ theorem hodgeCochar_conjHodgeCochar_apply (hs : HodgeStructureOn W ω n) (z : �
   exact eq_of_iSupIndep_of_le_of_iSup_eq_top (iSupIndep_cocharWeightSpace (conjHodgeCochar hs))
     (fun _ _ hx ↦ (mem_cocharWeightSpace_iff _ _ _).mpr fun z ↦ by
       simpa only [sub_sub_cancel] using conjHodgeCochar_apply_of_mem hs z hx) htop p
+
 /-- **Recovery of the Hodge filtration**: $F_{\mu_H}^p W = F^p W$. -/
 @[simp] theorem cocharFiltration_hodgeCochar (hs : HodgeStructureOn W ω n) (p : ℤ) :
     cocharFiltration (hodgeCochar hs) p = hs.F p := by
   rw [cocharFiltration_def, hs.F_eq_iSup_piece p]; simp_rw [cocharWeightSpace_hodgeCochar hs]
+
 /-- Within a fixed weight $n$ on $(W, \omega)$, `hs` is uniquely determined by
 `hodgeCochar hs`. -/
 theorem hodgeCochar_injective :
     Function.Injective (hodgeCochar : HodgeStructureOn W ω n → ℂˣ →* (W ≃ₗ[ℂ] W)) := fun hs₁ hs₂ h ↦
   TauCeti.Hodge.HodgeStructureOn.ext (funext fun p ↦ by
     rw [← cocharFiltration_hodgeCochar hs₁ p, ← cocharFiltration_hodgeCochar hs₂ p, h])
+
 /-- Explicit implication form of `hodgeCochar_injective`. -/
 theorem eq_of_hodgeCochar_eq {hs₁ hs₂ : HodgeStructureOn W ω n}
     (h : hodgeCochar hs₁ = hodgeCochar hs₂) : hs₁ = hs₂ := hodgeCochar_injective h
@@ -345,36 +389,43 @@ noncomputable def weilAdjoint (hs : HodgeStructureOn W ω n) : (W →ₗ[ℂ] W)
   toFun X := hs.weilOperatorEquiv.toLinearMap ∘ₗ X ∘ₗ hs.weilOperatorEquiv.symm.toLinearMap
   map_add' X Y := by ext x; simp
   map_smul' c X := by ext x; simp
+
 /-- Definitional formula for `weilAdjoint hs X` by conjugation with `hs.weilOperatorEquiv`. -/
 theorem weilAdjoint_def (hs : HodgeStructureOn W ω n) (X : W →ₗ[ℂ] W) : weilAdjoint hs X =
     hs.weilOperatorEquiv.toLinearMap ∘ₗ X ∘ₗ hs.weilOperatorEquiv.symm.toLinearMap := by
   rw [weilAdjoint]; rfl
+
 /-- Pointwise evaluation of `weilAdjoint hs X` at `x`. -/
 @[simp, grind =] theorem weilAdjoint_apply_apply (hs : HodgeStructureOn W ω n) (X : W →ₗ[ℂ] W)
     (x : W) : weilAdjoint hs X x = hs.weilOperator (X (hs.weilOperatorEquiv.symm x)) := by
   rw [weilAdjoint_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.coe_coe, hs.weilOperatorEquiv_apply]
+
 /-- `weilAdjoint hs` coincides with the Weil operator of `hs.internalHom hs`. -/
 theorem weilAdjoint_eq_internalHom_weilOperator (hs : HodgeStructureOn W ω n) :
     weilAdjoint hs = (hs.internalHom hs).weilOperator := by
   ext X x; rw [weilAdjoint_apply_apply, hs.weilOperator_internalHom hs, LinearEquiv.coe_coe,
     LinearEquiv.arrowCongr_apply, hs.weilOperatorEquiv_apply]
+
 /-- Intertwining identity $\mathrm{Ad}(C_H)(X)(C_H x) = C_H(X x)$. -/
 theorem weilAdjoint_apply_weilOperator (hs : HodgeStructureOn W ω n) (X : W →ₗ[ℂ] W) (x : W) :
     weilAdjoint hs X (hs.weilOperator x) = hs.weilOperator (X x) := by
   rw [weilAdjoint_eq_internalHom_weilOperator hs,
     hs.weilOperator_internalHom_apply_weilOperator hs X x]
+
 /-- On `(hs.internalHom hs).piece r`, `weilAdjoint` acts by $(-1)^r$. -/
 theorem weilAdjoint_apply_of_mem_internalHom_piece (hs : HodgeStructureOn W ω n) {r : ℤ}
     {X : W →ₗ[ℂ] W} (hX : X ∈ (hs.internalHom hs).piece r) :
     weilAdjoint hs X = (-1 : ℂ) ^ r • X := by
   rw [weilAdjoint_eq_internalHom_weilOperator hs, (hs.internalHom hs).weilOperator_apply_of_mem hX,
     sub_self, sub_zero, zpow_mul, show Complex.I ^ (2 : ℤ) = -1 by simp]
+
 /-- On $\mathfrak{m} \cap \mathcal{E}^{0, 0}$, `weilAdjoint hs` acts as $+\mathrm{id}$. -/
 theorem weilAdjoint_apply_of_mem_inf_piece_zero (hs : HodgeStructureOn W ω n)
     {m : Submodule ℂ (W →ₗ[ℂ] W)} {X : W →ₗ[ℂ] W} (hX : X ∈ m ⊓ (hs.internalHom hs).piece 0) :
     weilAdjoint hs X = X := by
   rw [weilAdjoint_apply_of_mem_internalHom_piece hs hX.2, zpow_zero, one_smul]
+
 /-- On $(\mathfrak{m} \cap \mathcal{E}^{-1, 1}) \oplus (\mathfrak{m} \cap \mathcal{E}^{1, -1})$,
 `weilAdjoint hs` acts as $-\mathrm{id}$. -/
 theorem weilAdjoint_apply_of_mem_inf_piece_neg_one_sup_one (hs : HodgeStructureOn W ω n)
@@ -384,25 +435,30 @@ theorem weilAdjoint_apply_of_mem_inf_piece_neg_one_sup_one (hs : HodgeStructureO
   obtain ⟨Y, hY, Z, hZ, rfl⟩ := Submodule.mem_sup.mp hX
   rw [map_add, weilAdjoint_apply_of_mem_internalHom_piece hs hY.2,
     weilAdjoint_apply_of_mem_internalHom_piece hs hZ.2]; norm_num; abel
+
 /-- **Involutivity of `weilAdjoint`**: $\mathrm{Ad}(C_H) \circ \mathrm{Ad}(C_H) =
 \mathrm{id}_{\mathcal{E}}$. -/
 @[simp] theorem weilAdjoint_comp_weilAdjoint (hs : HodgeStructureOn W ω n) :
     weilAdjoint hs ∘ₗ weilAdjoint hs = LinearMap.id := by
   rw [weilAdjoint_eq_internalHom_weilOperator hs,
     (hs.internalHom hs).weilOperator_comp_weilOperator_of_even (by simp)]
+
 /-- Pointwise involutivity `weilAdjoint hs (weilAdjoint hs X) = X`. -/
 @[simp] theorem weilAdjoint_weilAdjoint (hs : HodgeStructureOn W ω n) (X : W →ₗ[ℂ] W) :
     weilAdjoint hs (weilAdjoint hs X) = X := DFunLike.congr_fun (weilAdjoint_comp_weilAdjoint hs) X
+
 /-- `weilAdjoint hs` fixes the identity endomorphism `LinearMap.id`. -/
 @[simp] theorem weilAdjoint_id (hs : HodgeStructureOn W ω n) :
     weilAdjoint hs LinearMap.id = LinearMap.id := by
   ext x; rw [weilAdjoint_apply_apply, LinearMap.id_apply, LinearMap.id_apply,
     ← hs.weilOperatorEquiv_apply, hs.weilOperatorEquiv.apply_symm_apply]
+
 /-- `weilAdjoint` preserves composition of endomorphisms. -/
 theorem weilAdjoint_comp_end (hs : HodgeStructureOn W ω n) (X Y : W →ₗ[ℂ] W) :
     weilAdjoint hs (X ∘ₗ Y) = weilAdjoint hs X ∘ₗ weilAdjoint hs Y := by
   ext x; simp only [LinearMap.comp_apply, weilAdjoint_apply_apply, ← hs.weilOperatorEquiv_apply,
     hs.weilOperatorEquiv.symm_apply_apply]
+
 /-- `weilAdjoint` preserves the associative commutator bracket $X \circ Y - Y \circ X$. -/
 theorem weilAdjoint_commutator (hs : HodgeStructureOn W ω n) (X Y : W →ₗ[ℂ] W) :
     weilAdjoint hs (X ∘ₗ Y - Y ∘ₗ X) =
@@ -419,6 +475,7 @@ end WeilAdjointLie
 theorem conj_weilAdjoint (hs : HodgeStructureOn W ω n) (X : W →ₗ[ℂ] W) :
     (ω.internalHom ω).toEquiv (weilAdjoint hs X) = weilAdjoint hs ((ω.internalHom ω).toEquiv X) :=
   weilAdjoint_eq_internalHom_weilOperator hs ▸ (hs.internalHom hs).conj_weilOperator X
+
 /-- When `hs.hodgeLevel ≤ 1`, every `(hs.internalHom hs).piece r` with $2 \le |r|$ vanishes. -/
 theorem internalHom_piece_eq_bot_of_hodgeLevel_le_one (hs : HodgeStructureOn W ω n)
     (hlvl : hs.hodgeLevel ≤ 1) {r : ℤ} (hr : 2 ≤ r.natAbs) : (hs.internalHom hs).piece r = ⊥ := by
@@ -430,6 +487,7 @@ theorem internalHom_piece_eq_bot_of_hodgeLevel_le_one (hs : HodgeStructureOn W �
   have hb₂ := hs.hodgeLevel_le_iff.mp hlvl (p + r)
     ((Submodule.ne_bot_iff _).mpr ⟨X x, hs.map_mem_piece_of_mem_internalHom_piece hs hX hx, hXx0⟩)
   omega
+
 /-- When `hs.hodgeLevel ≤ 1`, the step `(hs.internalHom hs).F (-1)` equals `⊤`. -/
 theorem internalHom_F_neg_one_eq_top_of_hodgeLevel_le_one (hs : HodgeStructureOn W ω n)
     (hlvl : hs.hodgeLevel ≤ 1) : (hs.internalHom hs).F (-1) = ⊤ := top_unique <| by
@@ -452,6 +510,7 @@ theorem hodgeCochar_apply (hf : TauCeti.Hodge.HodgeStructureOn.IsTypedMorphism r
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
         hodgeCochar_apply_of_mem hs₂ z (hf.map_mem_piece hy), hodgeCochar_apply_of_mem hs₁ z hy,
         map_smul, smul_smul, ← zpow_add₀ z.ne_zero, add_comm r p]) x
+
 /-- **Conjugate cocharacter equivariance**: $\overline{\mu}_{H_2}(z)(f(x)) =
 z^r f(\overline{\mu}_{H_1}(z)(x))$. -/
 theorem conjHodgeCochar_apply (hf : TauCeti.Hodge.HodgeStructureOn.IsTypedMorphism r hs₁ hs₂ f)
@@ -478,23 +537,27 @@ noncomputable def cartanConj (P : Polarization hℂ hs) : (Vℂ →ₗ[ℂ] Vℂ
   let _ := P.Qint
   (HodgeStructureOn.weilAdjoint hs).comp
     ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv.toLinearMap
+
 /-- Definitional formula for `cartanConj P` as `HodgeStructureOn.weilAdjoint hs` composed with
 conjugation. -/
 theorem cartanConj_def (P : Polarization hℂ hs) : cartanConj P =
     (HodgeStructureOn.weilAdjoint hs).comp
       ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv.toLinearMap := by
   rw [cartanConj]
+
 /-- Pointwise evaluation of `cartanConj P` at an endomorphism `X`. -/
 @[simp, grind =] theorem cartanConj_apply (P : Polarization hℂ hs) (X : Vℂ →ₗ[ℂ] Vℂ) :
     cartanConj P X =
       HodgeStructureOn.weilAdjoint hs
         (((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv X) := by
   rw [cartanConj_def]; rfl
+
 /-- **Involutivity of Deligne's Cartan conjugation**: $\theta_P(\theta_P(X)) = X$. -/
 @[grind =] theorem cartanConj_cartanConj (P : Polarization hℂ hs) (X : Vℂ →ₗ[ℂ] Vℂ) :
     cartanConj P (cartanConj P X) = X := by
   rw [cartanConj_apply, cartanConj_apply, HodgeStructureOn.conj_weilAdjoint,
     HodgeStructureOn.weilAdjoint_weilAdjoint, Conjugation.apply_apply]
+
 /-- `cartanConj P` preserves composition of endomorphisms. -/
 theorem cartanConj_comp_end (P : Polarization hℂ hs) (X Y : Vℂ →ₗ[ℂ] Vℂ) :
     cartanConj P (X ∘ₗ Y) = cartanConj P X ∘ₗ cartanConj P Y := by
@@ -502,11 +565,13 @@ theorem cartanConj_comp_end (P : Polarization hℂ hs) (X Y : Vℂ →ₗ[ℂ] V
   have hconj : c (X ∘ₗ Y) = c X ∘ₗ c Y := by ext v; simp [c]
   rw [cartanConj_apply, hconj, HodgeStructureOn.weilAdjoint_comp_end, ← cartanConj_apply,
     ← cartanConj_apply]
+
 /-- `cartanConj P` preserves the associative commutator bracket $X \circ Y - Y \circ X$. -/
 theorem cartanConj_commutator (P : Polarization hℂ hs) (X Y : Vℂ →ₗ[ℂ] Vℂ) :
     cartanConj P (X ∘ₗ Y - Y ∘ₗ X) =
       cartanConj P X ∘ₗ cartanConj P Y - cartanConj P Y ∘ₗ cartanConj P X := by
   rw [map_sub, cartanConj_comp_end, cartanConj_comp_end]
+
 /-- `HodgeStructureOn.weilAdjoint hs` leaves `P.infinitesimalIsometries` stable. -/
 theorem weilAdjoint_mem_infinitesimalIsometries (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ P.infinitesimalIsometries) :
@@ -518,11 +583,13 @@ theorem weilAdjoint_mem_infinitesimalIsometries (P : Polarization hℂ hs) {X : 
   conv_lhs => arg 1; arg 2; rw [← hw v]
   conv_lhs => arg 2; arg 1; arg 2; rw [← hw u]
   rw [P.Q_weilOperator, P.Q_weilOperator]; exact hX _ _
+
 /-- **Stability of infinitesimal isometries under Cartan conjugation**. -/
 theorem cartanConj_mem_infinitesimalIsometries (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ P.infinitesimalIsometries) : cartanConj P X ∈ P.infinitesimalIsometries :=
   cartanConj_apply P X ▸ weilAdjoint_mem_infinitesimalIsometries P
     (P.isSubstructure_infinitesimalIsometries.conj_mem X hX)
+
 /-- The **compact real form** $\mathfrak{m}_u = \{X \in \mathfrak{m} \mid \theta_P(X) = X\}$. -/
 noncomputable def subspaceCompactRealForm (P : Polarization hℂ hs)
     (m : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ)) : Submodule ℝ (Vℂ →ₗ[ℂ] Vℂ) where
@@ -531,29 +598,36 @@ noncomputable def subspaceCompactRealForm (P : Polarization hℂ hs)
   zero_mem' := ⟨m.zero_mem, map_zero (cartanConj P)⟩
   smul_mem' c {X} hX := ⟨by rw [← Complex.coe_smul]; exact m.smul_mem (c : ℂ) hX.1,
     by rw [← Complex.coe_smul, map_smulₛₗ, Complex.conj_ofReal, hX.2]⟩
+
 /-- Underlying set of `subspaceCompactRealForm P m`. -/
 theorem subspaceCompactRealForm_def (P : Polarization hℂ hs) (m : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ)) :
     (subspaceCompactRealForm P m : Set (Vℂ →ₗ[ℂ] Vℂ)) = {X | X ∈ m ∧ cartanConj P X = X} := by
   rw [subspaceCompactRealForm]; rfl
+
 /-- Membership criterion for `subspaceCompactRealForm P m`. -/
 @[simp, grind =] theorem mem_subspaceCompactRealForm_iff (P : Polarization hℂ hs)
     (m : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ)) {X : Vℂ →ₗ[ℂ] Vℂ} :
     X ∈ subspaceCompactRealForm P m ↔ X ∈ m ∧ cartanConj P X = X := by
   rw [← SetLike.mem_coe, subspaceCompactRealForm_def]; rfl
+
 /-- The **compact real form** $\mathfrak{g}_u$ of `P.infinitesimalIsometries`. -/
 noncomputable def compactRealForm (P : Polarization hℂ hs) : Submodule ℝ (Vℂ →ₗ[ℂ] Vℂ) :=
   subspaceCompactRealForm P P.infinitesimalIsometries
+
 /-- Definitional formula for `compactRealForm P` via `subspaceCompactRealForm P`. -/
 theorem compactRealForm_def (P : Polarization hℂ hs) : compactRealForm P =
     subspaceCompactRealForm P P.infinitesimalIsometries := by rw [compactRealForm]
+
 /-- Membership criterion for `compactRealForm P`. -/
 @[simp, grind =] theorem mem_compactRealForm_iff (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ} :
     X ∈ compactRealForm P ↔ X ∈ P.infinitesimalIsometries ∧ cartanConj P X = X := by
   rw [compactRealForm_def, mem_subspaceCompactRealForm_iff]
+
 /-- `compactRealForm P` is an $\mathbb{R}$-submodule of `P.infinitesimalIsometries`. -/
 theorem compactRealForm_le_infinitesimalIsometries (P : Polarization hℂ hs) :
     compactRealForm P ≤ P.infinitesimalIsometries.restrictScalars ℝ :=
   fun _ hX ↦ ((mem_compactRealForm_iff P).mp hX).1
+
 /-- **Cartan Hermitian adjointness**: $h_P(X u, v) + h_P(u, \theta_P(X) v) = 0$ for
 $X \in \mathfrak{g}_{\mathbb{C}}$. -/
 theorem hodgeForm_apply_add_cartanConj (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
@@ -564,6 +638,7 @@ theorem hodgeForm_apply_add_cartanConj (P : Polarization hℂ hs) {X : Vℂ →�
   rw [P.hodgeForm_apply, P.hodgeForm_apply, hconj_eval,
     ← HodgeStructureOn.weilAdjoint_apply_weilOperator, ← cartanConj_apply]
   exact P.mem_infinitesimalIsometries_iff.mp (cartanConj_mem_infinitesimalIsometries P hX) _ v
+
 /-- **Cartan positivity identity**: $h_P(v, -\theta_P(X)(X v)) = h_P(X v, X v)$ for
 $X \in \mathfrak{g}_{\mathbb{C}}$. -/
 theorem hodgeForm_neg_cartanConj_self (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
@@ -571,18 +646,21 @@ theorem hodgeForm_neg_cartanConj_self (P : Polarization hℂ hs) {X : Vℂ →�
     P.hodgeForm v (-(cartanConj P X (X v))) = P.hodgeForm (X v) (X v) := by
   rw [map_neg]
   exact (eq_neg_of_add_eq_zero_left (hodgeForm_apply_add_cartanConj P hX v (X v))).symm
+
 /-- Real-part nonnegativity $0 \le \mathrm{Re}\,h_P(v, -\theta_P(X)(X v))$ for
 $X \in \mathfrak{g}_{\mathbb{C}}$. -/
 theorem hodgeForm_neg_cartanConj_self_re_nonneg (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ P.infinitesimalIsometries) (v : Vℂ) :
     0 ≤ (P.hodgeForm v (-(cartanConj P X (X v)))).re :=
   hodgeForm_neg_cartanConj_self P hX v ▸ (Complex.nonneg_iff.mp (P.hodgeForm_self_nonneg (X v))).1
+
 /-- Reality $\mathrm{Im}\,h_P(v, -\theta_P(X)(X v)) = 0$ for $X \in \mathfrak{g}_{\mathbb{C}}$. -/
 theorem hodgeForm_neg_cartanConj_self_im_eq_zero (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ P.infinitesimalIsometries) (v : Vℂ) :
     (P.hodgeForm v (-(cartanConj P X (X v)))).im = 0 :=
   hodgeForm_neg_cartanConj_self P hX v ▸
     (Complex.nonneg_iff.mp (P.hodgeForm_self_nonneg (X v))).2.symm
+
 /-- **Definiteness**: $(-\theta_P(X)) \circ X = 0 \iff X = 0$ for $X \in
 \mathfrak{g}_{\mathbb{C}}$. -/
 theorem neg_cartanConj_comp_self_eq_zero_iff (P : Polarization hℂ hs) {X : Vℂ →ₗ[ℂ] Vℂ}
@@ -593,12 +671,14 @@ theorem neg_cartanConj_comp_self_eq_zero_iff (P : Polarization hℂ hs) {X : V�
       DFunLike.congr_fun h0 v
   exact P.hodgeForm_self_eq_zero_iff.mp
     (by rw [← hodgeForm_neg_cartanConj_self P hX v, hv, map_zero])
+
 /-- Every element of `compactRealForm P` is skew-Hermitian for `P.hodgeForm`. -/
 theorem hodgeForm_skewHermitian_of_mem_compactRealForm (P : Polarization hℂ hs)
     {X : Vℂ →ₗ[ℂ] Vℂ} (hX : X ∈ compactRealForm P) (u v : Vℂ) :
     P.hodgeForm (X u) v + P.hodgeForm u (X v) = 0 := by
   obtain ⟨hX_iso, hX_fix⟩ := (mem_compactRealForm_iff P).mp hX
   simpa only [hX_fix] using hodgeForm_apply_add_cartanConj P hX_iso u v
+
 /-- `compactRealForm P` is closed under $X \circ Y - Y \circ X$. -/
 theorem commutator_mem_compactRealForm (P : Polarization hℂ hs) {X Y : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ compactRealForm P) (hY : Y ∈ compactRealForm P) :
@@ -607,6 +687,7 @@ theorem commutator_mem_compactRealForm (P : Polarization hℂ hs) {X Y : Vℂ �
   obtain ⟨hYi, hYf⟩ := (mem_compactRealForm_iff P).mp hY
   exact (mem_compactRealForm_iff P).mpr
     ⟨P.lie_mem_infinitesimalIsometries hXi hYi, by rw [cartanConj_commutator, hXf, hYf]⟩
+
 /-- `compactRealForm P` and `Complex.I • compactRealForm P` have trivial intersection. -/
 theorem compactRealForm_inf_I_smul_eq_bot (P : Polarization hℂ hs) :
     compactRealForm P ⊓ Complex.I • compactRealForm P = ⊥ := by
@@ -620,6 +701,7 @@ theorem compactRealForm_inf_I_smul_eq_bot (P : Polarization hℂ hs) :
   have htwo : (2 : ℂ) • (Complex.I • Z) = 0 := by
     rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hneg
   exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)
+
 /-- **Cartan real direct-sum spanning**: $\mathfrak{g}_{\mathbb{C}} = \mathfrak{g}_u +
 i \mathfrak{g}_u$. -/
 theorem compactRealForm_sup_I_smul_eq_infinitesimalIsometries (P : Polarization hℂ hs) :
@@ -649,6 +731,7 @@ theorem compactRealForm_sup_I_smul_eq_infinitesimalIsometries (P : Polarization 
       ext v; simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply]; module
     exact hsum ▸ Submodule.add_mem_sup hX₁
       (Submodule.smul_mem_pointwise_smul X₂ Complex.I (compactRealForm P) hX₂)
+
 /-- **Bundled `IsCompl` Cartan decomposition** of `P.infinitesimalIsometries.restrictScalars ℝ`. -/
 theorem isCompl_compactRealForm_submoduleOf (P : Polarization hℂ hs) : IsCompl
     ((compactRealForm P).submoduleOf (P.infinitesimalIsometries.restrictScalars ℝ))
@@ -665,6 +748,7 @@ theorem isCompl_compactRealForm_submoduleOf (P : Polarization hℂ hs) : IsCompl
   exact Submodule.add_mem_sup
     (show (⟨a, hle₁ ha⟩ : P.infinitesimalIsometries.restrictScalars ℝ) ∈ _ from ha)
     (show (⟨b, hle₂ hb⟩ : P.infinitesimalIsometries.restrictScalars ℝ) ∈ _ from hb)
+
 /-- A $\mathbb{C}$-subspace $\mathfrak{m} \subseteq \mathrm{End}_{\mathbb{C}}(V_{\mathbb{C}})$ is a
 **Deligne Lie subalgebra** for $P$ if it lies in `P.infinitesimalIsometries`, is closed under
 $X \circ Y - Y \circ X$, forms a sub-Hodge structure of `internalHom hs hs`, and satisfies
@@ -673,6 +757,7 @@ def IsDeligneLieSubalgebra (P : Polarization hℂ hs) (m : Submodule ℂ (Vℂ �
   m ≤ P.infinitesimalIsometries ∧ (∀ X ∈ m, ∀ Y ∈ m, X ∘ₗ Y - Y ∘ₗ X ∈ m) ∧
     (TauCeti.Hodge.HodgeStructureOn.internalHom hs hs).IsSubstructure m ∧
     m ≤ (TauCeti.Hodge.HodgeStructureOn.internalHom hs hs).F (-1)
+
 /-- Characterization of `IsDeligneLieSubalgebra P m` by its four defining axioms. -/
 @[grind =] theorem isDeligneLieSubalgebra_iff (P : Polarization hℂ hs)
     {m : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ)} : IsDeligneLieSubalgebra P m ↔
@@ -685,10 +770,12 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- `cartanConj P` preserves the Lie commutator bracket `⁅X, Y⁆`. -/
 theorem cartanConj_lie (P : Polarization hℂ hs) (X Y : Module.End ℂ Vℂ) :
     cartanConj P ⁅X, Y⁆ = ⁅cartanConj P X, cartanConj P Y⁆ := cartanConj_commutator P X Y
+
 /-- `compactRealForm P` is closed under `⁅X, Y⁆`. -/
 theorem lie_mem_compactRealForm (P : Polarization hℂ hs) {X Y : Module.End ℂ Vℂ}
     (hX : X ∈ compactRealForm P) (hY : Y ∈ compactRealForm P) : ⁅X, Y⁆ ∈ compactRealForm P :=
   commutator_mem_compactRealForm P hX hY
+
 /-- Characterization of `IsDeligneLieSubalgebra P m` using `⁅X, Y⁆`. -/
 theorem isDeligneLieSubalgebra_iff_lie (P : Polarization hℂ hs)
     {m : Submodule ℂ (Module.End ℂ Vℂ)} : IsDeligneLieSubalgebra P m ↔
@@ -704,18 +791,22 @@ variable {P : Polarization hℂ hs} {m : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ)}
 /-- A Deligne Lie subalgebra lies inside `P.infinitesimalIsometries`. -/
 theorem le_infinitesimalIsometries (hm : IsDeligneLieSubalgebra P m) :
     m ≤ P.infinitesimalIsometries := ((isDeligneLieSubalgebra_iff P).mp hm).1
+
 /-- A Deligne Lie subalgebra is closed under the associative commutator bracket. -/
 theorem commutator_mem (hm : IsDeligneLieSubalgebra P m) {X Y : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ m) (hY : Y ∈ m) : X ∘ₗ Y - Y ∘ₗ X ∈ m :=
   ((isDeligneLieSubalgebra_iff P).mp hm).2.1 X hX Y hY
+
 /-- A Deligne Lie subalgebra is a sub-Hodge structure of `internalHom hs hs`. -/
 theorem isSubstructure (hm : IsDeligneLieSubalgebra P m) :
     (TauCeti.Hodge.HodgeStructureOn.internalHom hs hs).IsSubstructure m :=
   ((isDeligneLieSubalgebra_iff P).mp hm).2.2.1
+
 /-- A Deligne Lie subalgebra satisfies Deligne's horizontality bound $m \le F^{-1}\mathcal{E}$. -/
 theorem le_internalHom_F (hm : IsDeligneLieSubalgebra P m) :
     m ≤ (TauCeti.Hodge.HodgeStructureOn.internalHom hs hs).F (-1) :=
   ((isDeligneLieSubalgebra_iff P).mp hm).2.2.2
+
 /-- **Vanishing outside $\{-1, 0, 1\}$**: `m ⊓ (internalHom hs hs).piece r = ⊥` for $2 \le |r|$. -/
 theorem inf_internalHom_piece_eq_bot_of_two_le_natAbs (hm : IsDeligneLieSubalgebra P m)
     {r : ℤ} (hr : 2 ≤ r.natAbs) :
@@ -736,6 +827,7 @@ theorem inf_internalHom_piece_eq_bot_of_two_le_natAbs (hm : IsDeligneLieSubalgeb
     have h0 : conjE.toEquiv X ∈ (⊥ : Submodule ℂ _) :=
       hneg (-r) (by omega) ▸ ⟨hm.isSubstructure.conj_mem X hXm, hc⟩
     exact conjE.toEquiv.injective (((Submodule.mem_bot ℂ).mp h0).trans (map_zero _).symm)
+
 /-- **Three-step Hodge decomposition**:
 $\mathfrak{m} = \mathfrak{m}^{-1, 1} \oplus \mathfrak{m}^{0, 0} \oplus \mathfrak{m}^{1, -1}$. -/
 theorem eq_sup_inf_piece (hm : IsDeligneLieSubalgebra P m) :
@@ -751,6 +843,7 @@ theorem eq_sup_inf_piece (hm : IsDeligneLieSubalgebra P m) :
     · exact le_sup_of_le_left le_sup_left
     · exact le_sup_of_le_left le_sup_right
     · exact le_sup_right
+
 /-- Every element of `m` splits into $+\mathrm{id}$ and $-\mathrm{id}$ `weilAdjoint` eigenvectors
 on $\mathfrak{m}^{0, 0}$ and $\mathfrak{m}^{-1, 1} \oplus \mathfrak{m}^{1, -1}$. -/
 theorem exists_decomp_weilAdjoint (hm : IsDeligneLieSubalgebra P m) {X : Vℂ →ₗ[ℂ] Vℂ} (hX : X ∈ m) :
@@ -777,7 +870,9 @@ end Polarization
 /-! ### 5. Nontrivial Level-`1` Automaticity and Level-`3` Sharpness Witnesses on `ℤ²` -/
 section LevelOneAndLevelThreeWitnesses
 private noncomputable abbrev stdHS1 := StandardWeightOne.hodgeStructure (Fin 1)
+
 private noncomputable abbrev stdPol1 := StandardWeightOne.polarization (Fin 1)
+
 /-- `StandardWeightOne.hodgeStructure (Fin 1)` has Hodge level `1`. -/
 theorem standardWeightOne_hodgeLevel_eq_one :
     (StandardWeightOne.hodgeStructure (Fin 1)).hodgeLevel = 1 := by
@@ -785,12 +880,14 @@ theorem standardWeightOne_hodgeLevel_eq_one :
     ⟨fun _ ↦ 0, fun _ ↦ 1, fun h ↦ zero_ne_one (congrFun h (.inl 0))⟩
   exact stdHS1.hodgeLevel_eq_one_iff_isEffective.mpr
     (StandardWeightOne.isEffective_hodgeStructure _)
+
 /-- `(StandardWeightOne.polarization (Fin 1)).infinitesimalIsometries` is nontrivial. -/
 scoped instance standardWeightOneInfinitesimalIsometries_nontrivial :
     Nontrivial (StandardWeightOne.polarization (Fin 1)).infinitesimalIsometries :=
   ⟨⟨0, Submodule.zero_mem _⟩,
     ⟨stdHS1.weilOperator, (stdPol1.mem_liePiece_iff.mp standardWeightOneWeil_mem_liePiece_zero).1⟩,
     fun h ↦ standardWeightOneWeil_ne_zero (congrArg Subtype.val h).symm⟩
+
 /-- **Positive `[Nontrivial]` witness**: on `StandardWeightOne (Fin 1)`, `infinitesimalIsometries`
 is a nontrivial Deligne Lie subalgebra. -/
 theorem isDeligneLieSubalgebra_standardWeightOne :
@@ -798,15 +895,19 @@ theorem isDeligneLieSubalgebra_standardWeightOne :
       (StandardWeightOne.polarization (Fin 1)).infinitesimalIsometries :=
   Polarization.isDeligneLieSubalgebra_infinitesimalIsometries_of_hodgeLevel_le_one stdPol1
     standardWeightOne_hodgeLevel_eq_one.le
+
 /-- Generator $(1, i) \in \mathbb{C}^2$ of $H^{2, -1}$ in the level-`3` symplectic witness. -/
 def levelThreePosVec : StandardWeightOne.ComplexSpace (Fin 1) :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ Complex.I)
+
 /-- Generator $(1, -i) \in \mathbb{C}^2$ of $H^{-1, 2}$ in the level-`3` symplectic witness. -/
 def levelThreeNegVec : StandardWeightOne.ComplexSpace (Fin 1) :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ -Complex.I)
+
 private noncomputable def lvl3Pieces (p : ℤ) :
     Submodule ℂ (StandardWeightOne.ComplexSpace (Fin 1)) :=
   if p = 2 then stdHS1.piece 0 else if p = -1 then stdHS1.piece 1 else ⊥
+
 private lemma stdEigenspace_eq_span (s : ℂ) (hs : s ^ 2 = -1) :
     Module.End.eigenspace (toLin' (J (Fin 1) ℂ)) s =
       Submodule.span ℂ {Sum.elim (fun _ ↦ (1 : ℂ)) (fun _ ↦ -s)} := by
@@ -821,11 +922,14 @@ private lemma stdEigenspace_eq_span (s : ℂ) (hs : s ^ 2 = -1) :
     · simp only [J, toLin'_apply, fromBlocks_mulVec, zero_mulVec, neg_mulVec, one_mulVec, add_zero,
         Function.comp_apply, Sum.elim_inr, Pi.smul_apply, smul_eq_mul, Sum.elim_inl]
       linear_combination c * hs
+
 private lemma stdPiece_zero_eq_span : stdHS1.piece 0 = Submodule.span ℂ {levelThreePosVec} := by
   rw [StandardWeightOne.hodgeStructure_piece_zero,
     stdEigenspace_eq_span (-Complex.I) (by simp), neg_neg]; rfl
+
 private lemma stdPiece_one_eq_span : stdHS1.piece 1 = Submodule.span ℂ {levelThreeNegVec} := by
   rw [StandardWeightOne.hodgeStructure_piece_one, stdEigenspace_eq_span Complex.I Complex.I_sq]; rfl
+
 private theorem isHodgeDecomposition_lvl3Pieces : IsHodgeDecomposition
     (latticeConjugation (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1))) 1
     lvl3Pieces where
@@ -862,18 +966,21 @@ private theorem isHodgeDecomposition_lvl3Pieces : IsHodgeDecomposition
           ↓reduceIte, Submodule.map_bot]
   exists_forall_lt_eq_bot := ⟨-1, fun p hp ↦ by
     simp only [lvl3Pieces, show p ≠ 2 by omega, show p ≠ -1 by omega, ↓reduceIte]⟩
+
 /-- Weight-`1`, Hodge-level-`3` integral pure Hodge structure on
 `StandardWeightOne.Lattice (Fin 1)` ($\mathbb{Z}^2$) with $H^{2, -1} = \mathbb{C}(1, i)$ and
 $H^{-1, 2} = \mathbb{C}(1, -i)$. -/
 noncomputable def levelThreeWeightOneHodgeStructure :
     HodgeStructure (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1)) 1 :=
   TauCeti.Hodge.HodgeStructureOn.ofDecomposition isHodgeDecomposition_lvl3Pieces
+
 /-- Explicit formula for the Hodge components of `levelThreeWeightOneHodgeStructure`. -/
 @[simp] theorem levelThreeWeightOneHodgeStructure_piece (p : ℤ) :
     levelThreeWeightOneHodgeStructure.piece p = if p = 2 then Submodule.span ℂ {levelThreePosVec}
       else if p = -1 then Submodule.span ℂ {levelThreeNegVec} else ⊥ := by
   rw [levelThreeWeightOneHodgeStructure, TauCeti.Hodge.HodgeStructureOn.ofDecomposition_piece,
     lvl3Pieces, stdPiece_zero_eq_span, stdPiece_one_eq_span]
+
 /-- `levelThreeWeightOneHodgeStructure` has Hodge level `3`. -/
 theorem levelThreeWeightOneHodgeStructure_hodgeLevel :
     levelThreeWeightOneHodgeStructure.hodgeLevel = 3 := by
@@ -885,6 +992,7 @@ theorem levelThreeWeightOneHodgeStructure_hodgeLevel :
   · rw [levelThreeWeightOneHodgeStructure_piece] at hp
     split_ifs at hp <;> first | omega | exact absurd rfl hp
   · simpa using levelThreeWeightOneHodgeStructure.natAbs_two_mul_sub_le_hodgeLevel hp2
+
 /-- `StandardWeightOne.riemannForm (Fin 1)` polarizes `levelThreeWeightOneHodgeStructure`. -/
 theorem isPolarization_levelThreeWeightOne :
     IsPolarization (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1))
@@ -923,16 +1031,19 @@ theorem isPolarization_levelThreeWeightOne :
         rw [Complex.I_zpow_eq_zpow_mod (2 * -1 - 1), Complex.I_zpow_eq_zpow_mod (2 * 1 - 1)]; rfl]
       exact stdPol1.isPolarization.positive 1 x hx hx0
     · exact absurd ((Submodule.mem_bot ℂ).mp hx) hx0
+
 /-- Bundled polarization of `levelThreeWeightOneHodgeStructure` by
 `StandardWeightOne.riemannForm (Fin 1)`. -/
 noncomputable def levelThreeWeightOnePolarization :
     Polarization (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1))
       levelThreeWeightOneHodgeStructure :=
   ⟨StandardWeightOne.riemannForm (Fin 1), isPolarization_levelThreeWeightOne⟩
+
 /-- The integral form of `levelThreeWeightOnePolarization` is the standard Riemann form. -/
 @[simp, grind =] theorem levelThreeWeightOnePolarization_Qint :
     levelThreeWeightOnePolarization.Qint = StandardWeightOne.riemannForm (Fin 1) := by
   rw [levelThreeWeightOnePolarization]
+
 /-- `standardWeightOneHorizontalElem` lies in `levelThreeWeightOnePolarization.liePiece 3`. -/
 theorem standardWeightOneHorizontalElem_mem_levelThree_liePiece :
     standardWeightOneHorizontalElem ∈ levelThreeWeightOnePolarization.liePiece 3 := by
@@ -959,6 +1070,7 @@ theorem standardWeightOneHorizontalElem_mem_levelThree_liePiece :
       simpa only [show (-1 : ℤ) + 3 = 2 by ring, levelThreeWeightOneHodgeStructure_piece,
         ↓reduceIte, ← stdPiece_zero_eq_span] using hx'
     · rw [(Submodule.mem_bot ℂ).mp hx, map_zero]; exact Submodule.zero_mem _
+
 /-- `levelThreeWeightOnePolarization.infinitesimalIsometries` is nontrivial. -/
 scoped instance levelThreeWeightOneInfinitesimalIsometries_nontrivial :
     Nontrivial levelThreeWeightOnePolarization.infinitesimalIsometries :=
@@ -966,6 +1078,7 @@ scoped instance levelThreeWeightOneInfinitesimalIsometries_nontrivial :
       (levelThreeWeightOnePolarization.mem_liePiece_iff.mp
         standardWeightOneHorizontalElem_mem_levelThree_liePiece).1⟩,
     fun h ↦ standardWeightOneHorizontalElem_ne_zero (congrArg Subtype.val h).symm⟩
+
 /-- **Negative `[Nontrivial]` witness in Hodge level `3`**: on `levelThreeWeightOnePolarization`,
 `infinitesimalIsometries` is a nontrivial Lie-closed sub-Hodge structure failing
 `IsDeligneLieSubalgebra`. -/
@@ -980,6 +1093,7 @@ theorem not_isDeligneLieSubalgebra_levelThreeWeightOne :
         (TauCeti.Hodge.HodgeStructureOn.internalHom levelThreeWeightOneHodgeStructure
           levelThreeWeightOneHodgeStructure).piece 3 := ⟨hmem.1, hmem.2⟩
   rw [hbot] at h0; exact standardWeightOneHorizontalElem_ne_zero ((Submodule.mem_bot ℂ).mp h0)
+
 /-- Packaged sharpness witness for Hodge-level-`1` automaticity on $(\mathbb{Z}^2, J_1)$. -/
 theorem exists_level_three_polarized_not_isDeligneLieSubalgebra :
     ∃ (hs₃ : HodgeStructure (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1)) 1)

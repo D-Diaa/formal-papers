@@ -33,20 +33,26 @@ public section
 namespace TauCeti.IntegralLattice
 open Finset
 private noncomputable abbrev toZS (m : ℕ) := typeAIsometryZeroSumLattice m
+
 /-! ## Fundamental weights and Weyl vector of type `A` -/
+
 /-- The `j`-th fundamental weight of `typeARootLattice m` (`1 ≤ j ≤ m`, and `0` otherwise). -/
 @[expose] noncomputable def typeAFundamentalWeightAt (m j : ℕ) : Fin m → ℚ := fun r ↦
   if j = 0 ∨ m < j then 0
   else ((min (r.1 + 1) j * (m + 1 - max (r.1 + 1) j) : ℕ) : ℚ) / ((m : ℚ) + 1)
+
 theorem typeAFundamentalWeightAt_def (m j : ℕ) (r : Fin m) :
     typeAFundamentalWeightAt m j r = if j = 0 ∨ m < j then 0
       else ((min (r.1 + 1) j * (m + 1 - max (r.1 + 1) j) : ℕ) : ℚ) / ((m : ℚ) + 1) := rfl
+
 @[simp] theorem typeAFundamentalWeightAt_zero (m : ℕ) : typeAFundamentalWeightAt m 0 = 0 :=
   funext fun _ ↦ by simp [typeAFundamentalWeightAt]
+
 @[simp] theorem typeAFundamentalWeightAt_one (m : ℕ) :
     typeAFundamentalWeightAt m 1 = typeAFundamentalWeight m := funext fun r ↦ by
   have hm : ¬ m < 1 := by have := r.isLt; omega
   simp [typeAFundamentalWeightAt, typeAFundamentalWeight_apply, hm, Nat.cast_sub r.isLt.le]
+
 private theorem toZS_apply (m : ℕ) (x : Fin m → ℚ) (k : Fin (m + 1)) :
     (toZS m x : Fin (m + 1) → ℚ) k = (if h : k.1 < m then x ⟨k.1, h⟩ else 0) -
       if h : 0 < k.1 then x ⟨k.1 - 1, by omega⟩ else 0 := by
@@ -61,6 +67,7 @@ private theorem toZS_apply (m : ℕ) (x : Fin m → ℚ) (k : Fin (m + 1)) :
       have : k.1 ≠ r.1 + 1 := fun e ↦ hr (Fin.ext (by dsimp; omega))
       simp [Fin.ext_iff, this]) (by simp)]; simp [Nat.sub_add_cancel h]
   · exact sum_eq_zero fun r _ ↦ by simp [Fin.ext_iff, show k.1 ≠ r.1 + 1 by omega]
+
 private theorem toZS_fw_apply {m j : ℕ} (hjm : j ≤ m) (k : Fin (m + 1)) :
     (toZS m (typeAFundamentalWeightAt m j) : Fin (m + 1) → ℚ) k =
       (if k.1 < j then (1 : ℚ) else 0) - (j : ℚ) / ((m : ℚ) + 1) := by
@@ -83,10 +90,12 @@ private theorem toZS_fw_apply {m j : ℕ} (hjm : j ≤ m) (k : Fin (m + 1)) :
   · simp only [min_eq_right (by omega : j ≤ k.1 + 1), max_eq_left (by omega : j ≤ k.1 + 1),
       min_eq_right (by omega : j ≤ k.1), max_eq_left (by omega : j ≤ k.1)]
     push_cast; field_simp; ring
+
 private theorem sum_fin_ite_lt {n j : ℕ} (hjn : j ≤ n) (f : ℕ → ℚ) :
     ∑ k : Fin n, (if k.1 < j then f k.1 else 0) = ∑ x ∈ range j, f x := by
   rw [Fin.sum_univ_eq_sum_range (fun x ↦ if x < j then f x else 0) n, ← sum_filter,
     show (range n).filter (· < j) = range j by ext x; simp [mem_filter, mem_range]; omega]
+
 /-- For `j ≤ m`, `ω_j` pairs to `1` with `α_{j-1}` (when `1 ≤ j`) and to `0` otherwise. -/
 theorem form_typeAFundamentalWeightAt_simpleRoot {m j : ℕ} (hjm : j ≤ m) (r : Fin m) :
     (typeARootLattice m).form (typeAFundamentalWeightAt m j) (typeASimpleRoot m r) =
@@ -98,6 +107,7 @@ theorem form_typeAFundamentalWeightAt_simpleRoot {m j : ℕ} (hjm : j ≤ m) (r 
   change (toZS m _ : Fin (m + 1) → ℚ) r.castSucc - (toZS m _ : Fin (m + 1) → ℚ) r.succ = _
   rw [toZS_fw_apply hjm, toZS_fw_apply hjm]; simp only [Fin.val_castSucc, Fin.val_succ]
   split_ifs <;> first | (exfalso; omega) | ring
+
 /-- Every fundamental weight `typeAFundamentalWeightAt m j` lies in the dual lattice. -/
 theorem typeAFundamentalWeightAt_mem_dualCarrier (m j : ℕ) :
     typeAFundamentalWeightAt m j ∈ (typeARootLattice m).dualCarrier := by
@@ -109,6 +119,7 @@ theorem typeAFundamentalWeightAt_mem_dualCarrier (m j : ℕ) :
       split_ifs <;> push_cast <;> ring⟩
   · exact (funext fun _ ↦ by simp [typeAFundamentalWeightAt, Nat.lt_of_not_ge hjm] :
       typeAFundamentalWeightAt m j = 0) ▸ zero_mem _
+
 /-- The discriminant class of `ω_j` (`j ≤ m`) is `typeADiscriminantGroupEquiv m j`. -/
 theorem typeAFundamentalWeightAt_class_eq {m j : ℕ} (hjm : j ≤ m) :
     (Submodule.Quotient.mk ⟨typeAFundamentalWeightAt m j,
@@ -117,6 +128,7 @@ theorem typeAFundamentalWeightAt_class_eq {m j : ℕ} (hjm : j ≤ m) :
   rw [typeADiscriminantGroupEquiv_apply, ZMod.val_natCast_of_lt (by omega), ← natCast_zsmul]
   exact (mk_eq_zsmul_typeAFundamentalWeightClass_iff_forall_exists_intCast_sub _ j).mpr fun k ↦
     ⟨if k.1 < j then 1 else 0, by simpa [toZS] using toZS_fw_apply hjm k⟩
+
 /-- The self-pairing of `ω_j` (`j ≤ m`) is `j (m + 1 - j) / (m + 1)`. -/
 theorem form_typeAFundamentalWeightAt_self {m j : ℕ} (hjm : j ≤ m) :
     (typeARootLattice m).form (typeAFundamentalWeightAt m j) (typeAFundamentalWeightAt m j) =
@@ -129,11 +141,14 @@ theorem form_typeAFundamentalWeightAt_self {m j : ℕ} (hjm : j ≤ m) :
     card_range, card_fin, nsmul_eq_mul, nsmul_eq_mul, Nat.cast_succ]
   have : ((m : ℚ) + 1) ≠ 0 := by positivity
   simp only [c]; field_simp; ring
+
 /-- The Weyl vector `ρ = ∑ j, ω_{j+1}` of `typeARootLattice m`. -/
 @[expose] noncomputable def typeAWeylVector (m : ℕ) : Fin m → ℚ :=
   ∑ j : Fin m, typeAFundamentalWeightAt m (j.1 + 1)
+
 theorem typeAWeylVector_def (m : ℕ) :
     typeAWeylVector m = ∑ j : Fin m, typeAFundamentalWeightAt m (j.1 + 1) := rfl
+
 /-- The Weyl vector pairs to `1` with every simple root. -/
 @[simp] theorem form_typeAWeylVector_simpleRoot (m : ℕ) (r : Fin m) :
     (typeARootLattice m).form (typeAWeylVector m) (typeASimpleRoot m r) = 1 := by
@@ -141,9 +156,11 @@ theorem typeAWeylVector_def (m : ℕ) :
       rw [form_typeAFundamentalWeightAt_simpleRoot b.isLt]
       exact ite_eq_right fun h ↦ hbr (Fin.ext (by omega)).symm) (by simp),
     form_typeAFundamentalWeightAt_simpleRoot r.isLt]; simp
+
 private theorem two_mul_sum_range_rat (k : ℕ) :
     (2 : ℚ) * ∑ x ∈ range k, (x : ℚ) = (k : ℚ) * ((k : ℚ) - 1) := by
   induction k with | zero => simp | succ d ih => rw [sum_range_succ, mul_add, ih]; push_cast; ring
+
 private theorem toZS_weyl_apply (m : ℕ) (k : Fin (m + 1)) :
     (toZS m (typeAWeylVector m) : Fin (m + 1) → ℚ) k = (m : ℚ) / 2 - (k.1 : ℚ) := by
   rw [typeAWeylVector_def, map_sum, Submodule.coe_sum, Finset.sum_apply]
@@ -156,6 +173,7 @@ private theorem toZS_weyl_apply (m : ℕ) (k : Fin (m + 1)) :
     show ∑ x ∈ range m, ((x + 1 : ℕ) : ℚ) = (∑ x ∈ range m, (x : ℚ)) + m by simp [sum_add_distrib]]
   have := two_mul_sum_range_rat m; have : ((m : ℚ) + 1) ≠ 0 := by positivity
   field_simp; linarith
+
 /-- Pairing `ω_j` (`j ≤ m`) with `(m + 1)⁻¹ • ρ` equals half its self-pairing. -/
 theorem form_typeAFundamentalWeightAt_weylVector {m j : ℕ} (hjm : j ≤ m) :
     (typeARootLattice m).form (typeAFundamentalWeightAt m j)
@@ -173,8 +191,11 @@ theorem form_typeAFundamentalWeightAt_weylVector {m j : ℕ} (hjm : j ≤ m) :
     card_range, nsmul_eq_mul]
   have := two_mul_sum_range_rat j; have : ((m : ℚ) + 1) ≠ 0 := by positivity
   field_simp; linarith
+
 /-! ## Coxeter isometry of type `A` and its `(-1)`-eigenlattice -/
+
 private def shiftEquiv (m : ℕ) (e : ZMod (m + 1)) : Fin (m + 1) ≃ Fin (m + 1) := Equiv.subRight e
+
 private noncomputable def zeroSumCyclicShift (m : ℕ) :
     Isometry (zeroSumLattice m) (zeroSumLattice m) :=
   let mk (σ : Fin (m + 1) ≃ Fin (m + 1)) (y : singleParityCheckCode ℚ (Fin (m + 1))) :
@@ -191,10 +212,12 @@ private noncomputable def zeroSumCyclicShift (m : ℕ) :
       mem_zeroSumLattice_carrier_iff]
     exact Equiv.forall_congr_right (q := fun k ↦ ∃ z : ℤ, (y : Fin (m + 1) → ℚ) k = z)
       (shiftEquiv m 1).symm⟩
+
 /-- The Coxeter isometry of `typeARootLattice m` (`α_r ↦ α_{r+1}`, `α_{m-1} ↦ - ∑ r, α_r`). -/
 noncomputable def typeACoxeterIsometry (m : ℕ) :
     Isometry (typeARootLattice m) (typeARootLattice m) :=
   ((toZS m).trans (zeroSumCyclicShift m)).trans (toZS m).symm
+
 private theorem toZS_coxeter_pow (m e : ℕ) (x : Fin m → ℚ) (k : Fin (m + 1)) :
     (toZS m (((typeACoxeterIsometry m) ^ e) x) : Fin (m + 1) → ℚ) k =
       (toZS m x : Fin (m + 1) → ℚ) (shiftEquiv m (e : ZMod (m + 1)) k) := by
@@ -208,10 +231,12 @@ private theorem toZS_coxeter_pow (m e : ℕ) (x : Fin m → ℚ) (k : Fin (m + 1
     rw [pow_succ', Isometry.mul_apply, h1, ih]; exact congrArg (toZS m x : Fin (m + 1) → ℚ) (by
       let k' : ZMod (m + 1) := k
       change (k' - 1) - (d : ZMod (m + 1)) = k' - ((d + 1 : ℕ) : ZMod (m + 1)); push_cast; ring)
+
 private theorem shift_symm_val (m : ℕ) (k : Fin (m + 1)) (e : ℕ) :
     ((shiftEquiv m (e : ZMod (m + 1))).symm k).1 = (k.1 + e) % (m + 1) := by
   let k' : ZMod (m + 1) := k; change (k' + (e : ZMod (m + 1))).val = (k'.val + e) % (m + 1)
   rw [ZMod.val_add, ZMod.val_natCast, Nat.add_mod_mod]
+
 private theorem shift_nat_val {m e : ℕ} (he : e ≤ m + 1) (k : Fin (m + 1)) :
     (shiftEquiv m (e : ZMod (m + 1)) k).1 = if e ≤ k.1 then k.1 - e else k.1 + (m + 1) - e := by
   have h := shift_symm_val m (shiftEquiv m (e : ZMod (m + 1)) k) e
@@ -221,6 +246,7 @@ private theorem shift_nat_val {m e : ℕ} (he : e ≤ m + 1) (k : Fin (m + 1)) :
   · rw [Nat.mod_eq_of_lt hlt] at h; rw [ite_eq_left (by omega : e ≤ k.1)]; omega
   · rw [show v + e = (v + e - (m + 1)) + (m + 1) by omega, Nat.add_mod_right,
       Nat.mod_eq_of_lt (by omega)] at h; rw [ite_eq_right (by omega : ¬ e ≤ k.1)]; omega
+
 /-- The Coxeter isometry sends `α_r` to `α_{r+1}` when `r + 1 < m`. -/
 theorem typeACoxeterIsometry_simpleRoot_of_lt {m : ℕ} (r : Fin m) (hr : r.1 + 1 < m) :
     typeACoxeterIsometry m (typeASimpleRoot m r) = typeASimpleRoot m ⟨r.1 + 1, hr⟩ := by
@@ -230,6 +256,7 @@ theorem typeACoxeterIsometry_simpleRoot_of_lt {m : ℕ} (r : Fin m) (hr : r.1 + 
     zeroSumSimpleRoot_apply, zeroSumSimpleRoot_apply]
   simp only [Fin.ext_iff, shift_nat_val (Nat.succ_le_succ (Nat.zero_le m)), Fin.val_castSucc,
     Fin.val_succ]; split_ifs <;> first | (exfalso; omega) | ring
+
 /-- The Coxeter isometry sends the last simple root `α_{m-1}` to `- ∑ r, α_r`. -/
 theorem typeACoxeterIsometry_simpleRoot_last {m : ℕ} (hm : 0 < m) :
     typeACoxeterIsometry m (typeASimpleRoot m ⟨m - 1, Nat.sub_lt hm one_pos⟩) =
@@ -242,11 +269,13 @@ theorem typeACoxeterIsometry_simpleRoot_last {m : ℕ} (hm : 0 < m) :
     show (typeAIsometryZeroSumLattice m (fun _ ↦ 1) : Fin (m + 1) → ℚ) k = _ from toZS_apply ..]
   simp only [Fin.ext_iff, shift_nat_val (Nat.succ_le_succ (Nat.zero_le m)), Fin.val_castSucc,
     Fin.val_succ]; split_ifs <;> first | (exfalso; omega) | ring
+
 /-- The `(m + 1)`-th power of `typeACoxeterIsometry m` is the identity. -/
 theorem typeACoxeterIsometry_pow_succ_eq_one (m : ℕ) : (typeACoxeterIsometry m) ^ (m + 1) = 1 := by
   apply Isometry.ext; intro x; apply EquivLike.injective (toZS m); apply Subtype.ext; funext k
   rw [toZS_coxeter_pow, Isometry.one_apply, ZMod.natCast_self]
   exact congrArg (toZS m x : Fin (m + 1) → ℚ) (sub_zero (k : ZMod (m + 1)))
+
 /-- The Coxeter isometry of `typeARootLattice m` has exact order `m + 1`. -/
 @[simp] theorem orderOf_typeACoxeterIsometry (m : ℕ) :
     orderOf (typeACoxeterIsometry m) = m + 1 := by
@@ -258,6 +287,7 @@ theorem typeACoxeterIsometry_pow_succ_eq_one (m : ℕ) : (typeACoxeterIsometry m
     zeroSumSimpleRoot_apply, zeroSumSimpleRoot_apply] at h
   simp only [Fin.ext_iff, shift_nat_val hlt.le, Fin.val_castSucc, Fin.val_succ] at h
   split_ifs at h <;> first | omega | norm_num at h
+
 /-- `(typeACoxeterIsometry m) ^ e` is fixed-point free iff `Nat.Coprime e (m + 1)`. -/
 theorem typeACoxeterIsometry_pow_fixed_iff (m e : ℕ) :
     (∀ x : Fin m → ℚ, ((typeACoxeterIsometry m) ^ e) x = x → x = 0) ↔
@@ -311,11 +341,13 @@ theorem typeACoxeterIsometry_pow_fixed_iff (m e : ℕ) :
         calc ∑ k : Fin (m + 1), y k = ∑ _k : Fin (m + 1), y 0 := sum_congr rfl fun k _ ↦ hall k
           _ = ((m : ℚ) + 1) * y 0 := by simp] at hsum)).resolve_left (by positivity)
     funext k; rw [map_zero, Submodule.coe_zero, Pi.zero_apply]; exact (hall k).trans hy0
+
 /-- `typeACoxeterIsometry m` has no nonzero fixed points. -/
 theorem typeACoxeterIsometry_fixed_iff (m : ℕ) (x : Fin m → ℚ) :
     typeACoxeterIsometry m x = x ↔ x = 0 :=
   ⟨fun hx ↦ ((typeACoxeterIsometry_pow_fixed_iff m 1).mpr (Nat.coprime_one_left (m + 1))) x
     (by simpa using hx), fun hx ↦ by simp [hx]⟩
+
 /-- Action of `typeACoxeterIsometry m` on the `j`-th fundamental weight (`j ≤ m`). -/
 theorem typeACoxeterIsometry_fundamentalWeightAt {m j : ℕ} (hjm : j ≤ m) :
     typeACoxeterIsometry m (typeAFundamentalWeightAt m j) =
@@ -329,6 +361,7 @@ theorem typeACoxeterIsometry_fundamentalWeightAt {m j : ℕ} (hjm : j ≤ m) :
     Pi.sub_apply, toZS_fw_apply hjm, toZS_fw_apply hjm, toZS_apply,
     shift_nat_val (Nat.succ_le_succ (Nat.zero_le m))]
   split_ifs <;> first | (exfalso; omega) | ring
+
 /-- Action of `typeACoxeterIsometry m` on the Weyl vector: `g(ρ) = ρ - (m + 1) ω₁`. -/
 theorem typeACoxeterIsometry_weylVector (m : ℕ) :
     typeACoxeterIsometry m (typeAWeylVector m) =
@@ -345,6 +378,7 @@ theorem typeACoxeterIsometry_weylVector (m : ℕ) :
     field_simp; ring
   · have hk0 : k.1 = 0 := by omega
     rw [ite_eq_right hk, ite_eq_left (Fin.ext hk0), hk0]; simp; field_simp; ring
+
 /-- The Coxeter isometry acts trivially on the discriminant group of `typeARootLattice m`. -/
 theorem typeACoxeterIsometry_discriminantGroupEquiv (m : ℕ)
     (c : (typeARootLattice m).DiscriminantGroup) :
@@ -361,6 +395,7 @@ theorem typeACoxeterIsometry_discriminantGroupEquiv (m : ℕ)
     exact Submodule.sum_mem _ fun r _ ↦ by
       split_ifs; · rw [← coe_typeASimpleRootBasis_apply]; exact (typeASimpleRootBasis m r).2
       · exact zero_mem _
+
 /-- `g^{-e}((m + 1)⁻¹ • ρ) - (m + 1)⁻¹ • ρ - ω_e ∈ A_m`. -/
 theorem typeACoxeterIsometry_pow_inv_chi_sub_mem (m : ℕ) (e : ZMod (m + 1)) :
     ((typeACoxeterIsometry m) ^ e.val).symm (((m : ℚ) + 1)⁻¹ • typeAWeylVector m) -
@@ -386,6 +421,7 @@ noncomputable def typeACoxeterNegEigenSubmodule (s : ℕ) :
     Submodule ℤ (typeARootLattice (2 * s + 1)) :=
   LinearMap.ker ((((typeACoxeterIsometry (2 * s + 1)) ^ (s + 1)).carrierEquiv :
     typeARootLattice (2 * s + 1) →ₗ[ℤ] typeARootLattice (2 * s + 1)) + LinearMap.id)
+
 @[simp] theorem mem_typeACoxeterNegEigenSubmodule_iff (s : ℕ) (x : typeARootLattice (2 * s + 1)) :
     x ∈ typeACoxeterNegEigenSubmodule s ↔
       ((typeACoxeterIsometry (2 * s + 1)) ^ (s + 1)) (x : Fin (2 * s + 1) → ℚ) =
@@ -393,20 +429,24 @@ noncomputable def typeACoxeterNegEigenSubmodule (s : ℕ) :
   rw [typeACoxeterNegEigenSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
     LinearEquiv.coe_coe, ← Subtype.coe_inj, Submodule.coe_add, Submodule.coe_zero,
     Isometry.coe_carrierEquiv_apply, add_eq_zero_iff_eq_neg]
+
 /-- The `j`-th orthogonal basis vector `x_j` of the `(-1)`-eigenlattice on `A_{2s+1}`. -/
 noncomputable def typeACoxeterNegEigenVec (s : ℕ) (j : Fin (s + 1)) : Fin (2 * s + 1) → ℚ :=
   (toZS (2 * s + 1)).symm ⟨Pi.single (⟨j.1, by omega⟩ : Fin (2 * s + 2)) 1 -
     Pi.single (⟨j.1 + (s + 1), by omega⟩ : Fin (2 * s + 2)) 1, by
     rw [mem_singleParityCheckCode]; simp [sum_sub_distrib]⟩
+
 private theorem toZS_negEigenVec (s : ℕ) (j : Fin (s + 1)) (k : Fin (2 * s + 2)) :
     (toZS (2 * s + 1) (typeACoxeterNegEigenVec s j) : Fin (2 * s + 2) → ℚ) k =
       (if k.1 = j.1 then (1 : ℚ) else 0) - if k.1 = j.1 + (s + 1) then 1 else 0 := by
   rw [typeACoxeterNegEigenVec, Isometry.apply_symm_apply]; simp [Pi.single_apply, Fin.ext_iff]
+
 theorem typeACoxeterNegEigenVec_mem_carrier (s : ℕ) (j : Fin (s + 1)) :
     typeACoxeterNegEigenVec s j ∈ (typeARootLattice (2 * s + 1)).carrier := by
   rw [← (toZS (2 * s + 1)).apply_mem_carrier_iff, mem_zeroSumLattice_carrier_iff]; intro k
   rw [toZS_negEigenVec]
   exact ⟨(if k.1 = j.1 then 1 else 0) - if k.1 = j.1 + (s + 1) then 1 else 0, by split_ifs <;> simp⟩
+
 theorem typeACoxeterIsometry_pow_negEigenVec (s : ℕ) (j : Fin (s + 1)) :
     ((typeACoxeterIsometry (2 * s + 1)) ^ (s + 1)) (typeACoxeterNegEigenVec s j) =
       -typeACoxeterNegEigenVec s j := by
@@ -414,6 +454,7 @@ theorem typeACoxeterIsometry_pow_negEigenVec (s : ℕ) (j : Fin (s + 1)) :
   rw [toZS_coxeter_pow, map_neg, Submodule.coe_neg, Pi.neg_apply, toZS_negEigenVec,
     toZS_negEigenVec, shift_nat_val (by omega)]
   have := j.isLt; split_ifs <;> first | (exfalso; omega) | ring
+
 theorem form_typeACoxeterNegEigenVec (s : ℕ) (i j : Fin (s + 1)) :
     (typeARootLattice (2 * s + 1)).form (typeACoxeterNegEigenVec s i)
         (typeACoxeterNegEigenVec s j) = if i = j then 2 else 0 := by
@@ -423,6 +464,7 @@ theorem form_typeACoxeterNegEigenVec (s : ℕ) (i j : Fin (s + 1)) :
     single_dotProduct, single_dotProduct, single_dotProduct, single_dotProduct]
   have := i.isLt; have := j.isLt
   simp only [Pi.single_apply, Fin.ext_iff]; split_ifs <;> first | (exfalso; omega) | norm_num
+
 private theorem sum_smul_negEigenVec_eval (s : ℕ) (c : Fin (s + 1) → ℚ) (k : Fin (2 * s + 2)) :
     ∑ j : Fin (s + 1), c j *
         (toZS (2 * s + 1) (typeACoxeterNegEigenVec s j) : Fin (2 * s + 2) → ℚ) k =
@@ -435,6 +477,7 @@ private theorem sum_smul_negEigenVec_eval (s : ℕ) (c : Fin (s + 1) → ℚ) (k
       simp [show k.1 ≠ b.1 by omega, show k.1 ≠ b.1 + (s + 1) by omega]) (by simp),
       ite_eq_right (by omega : k.1 ≠ k.1 - (s + 1)),
       ite_eq_left (by omega : k.1 = k.1 - (s + 1) + (s + 1))]; ring
+
 private noncomputable def negEigenCarrierEquiv (s : ℕ) :
     (pi fun _ : Fin (s + 1) ↦ typeARootLattice 1) ≃ₗ[ℤ] typeACoxeterNegEigenSubmodule s := by
   let φ (v : Fin (s + 1) → Fin 1 → ℚ) := ∑ j : Fin (s + 1), v j 0 • typeACoxeterNegEigenVec s j
@@ -472,6 +515,7 @@ private noncomputable def negEigenCarrierEquiv (s : ℕ) :
               ⟨k.1 - (s + 1), by omega⟩ from
               Fin.ext (by rw [shift_nat_val (by omega), ite_eq_left (by omega)])] at hneg
           linarith⟩
+
 /-- The `(-1)`-eigenlattice of `g^{s+1}` on `A_{2s+1}` is isometric to `A_1^{s+1}`. -/
 noncomputable def typeACoxeterNegEigenIsometry (s : ℕ) :
     Isometry (pi fun _ : Fin (s + 1) ↦ typeARootLattice 1)
@@ -490,6 +534,7 @@ noncomputable def typeACoxeterNegEigenIsometry (s : ℕ) :
     pi_form, piForm_apply]; refine sum_congr rfl fun j _ ↦ ?_
   conv_rhs => rw [← sum_smul_typeASimpleRoot (x.1 j), ← sum_smul_typeASimpleRoot (y.1 j)]
   simp [CartanMatrix.A]
+
 /-- Half the sum of `typeACoxeterNegEigenVec s j` equals `ω_{s+1}`. -/
 theorem half_sum_typeACoxeterNegEigenVec_eq (s : ℕ) :
     (1 / 2 : ℚ) • ∑ j : Fin (s + 1), typeACoxeterNegEigenVec s j =
@@ -500,6 +545,7 @@ theorem half_sum_typeACoxeterNegEigenVec_eq (s : ℕ) :
   have hev := sum_smul_negEigenVec_eval s (fun _ ↦ (1 : ℚ)) k; simp only [one_mul] at hev
   rw [hev, show ((s + 1 : ℕ) : ℚ) / (((2 * s + 1 : ℕ) : ℚ) + 1) = 1 / 2 by
     push_cast; rw [div_eq_div_iff (by positivity) two_ne_zero]; ring]; split_ifs <;> ring
+
 /-- Half the sum of the `(-1)`-eigenlattice basis vectors lies in `(s + 1) ω₁ + A_{2s+1}`. -/
 theorem half_sum_typeACoxeterNegEigenVec_sub_mem (s : ℕ) :
     (1 / 2 : ℚ) • ∑ j : Fin (s + 1), typeACoxeterNegEigenVec s j -
@@ -515,31 +561,40 @@ variable {ι : Type*}
 /-- The fundamental weight representative `λ_x` attached to `x : ∀ i, ZMod (n i + 1)`. -/
 @[expose] noncomputable def piFundamentalWeight (n : ι → ℕ) (x : ∀ i, ZMod (n i + 1)) :
     ∀ i, Fin (n i) → ℚ := fun i ↦ typeAFundamentalWeightAt (n i) (x i).val
+
 @[simp] theorem piFundamentalWeight_apply (n : ι → ℕ) (x : ∀ i, ZMod (n i + 1)) (i : ι) :
     piFundamentalWeight n x i = typeAFundamentalWeightAt (n i) (x i).val := rfl
+
 @[simp] theorem piFundamentalWeight_zero (n : ι → ℕ) : piFundamentalWeight n 0 = 0 :=
   funext fun _ ↦ funext fun _ ↦ by simp [piFundamentalWeight]
+
 /-- The scaled Weyl vector `χ_Δ = (ρ_i / (n i + 1))_i`. -/
 @[expose] noncomputable def piChiVector (n : ι → ℕ) : ∀ i, Fin (n i) → ℚ :=
   fun i ↦ ((n i : ℚ) + 1)⁻¹ • typeAWeylVector (n i)
+
 @[simp] theorem piChiVector_apply (n : ι → ℕ) (i : ι) :
     piChiVector n i = ((n i : ℚ) + 1)⁻¹ • typeAWeylVector (n i) := rfl
 variable [Fintype ι] (n : ι → ℕ) (C : AddSubgroup (∀ i, ZMod (n i + 1))) (e : ∀ i, ZMod (n i + 1))
 /-- The orthogonal sum of type `A` root lattices with component ranks `n : ι → ℕ`. -/
 noncomputable abbrev typeAPiLattice : IntegralLattice (∀ i, Fin (n i) → ℚ) :=
   IntegralLattice.pi fun i ↦ typeARootLattice (n i)
+
 /-- The least common multiple of the Coxeter numbers `n i + 1`. -/
 def piCoxeterLcm : ℕ := Finset.univ.lcm fun i ↦ n i + 1
+
 theorem piCoxeterLcm_pos : 0 < piCoxeterLcm n :=
   Nat.pos_of_ne_zero (mt Finset.lcm_eq_zero_iff.mp (by simp))
+
 theorem piFundamentalWeight_mem_dualCarrier (x : ∀ i, ZMod (n i + 1)) :
     piFundamentalWeight n x ∈ (typeAPiLattice n).dualCarrier :=
   (mem_dualCarrier_pi_iff _ _).mpr fun i ↦ typeAFundamentalWeightAt_mem_dualCarrier (n i) (x i).val
+
 /-- The canonical isomorphism `(∀ i, ZMod (n i + 1)) ≃+ (typeAPiLattice n).DiscriminantGroup`. -/
 noncomputable def typeAPiDiscriminantEquiv :
     (∀ i, ZMod (n i + 1)) ≃+ (typeAPiLattice n).DiscriminantGroup :=
   (AddEquiv.piCongrRight fun i ↦ typeADiscriminantGroupEquiv (n i)).trans
     (discriminantGroupPiEquiv fun i ↦ typeARootLattice (n i)).symm.toAddEquiv
+
 @[simp] theorem mk_piFundamentalWeight (x : ∀ i, ZMod (n i + 1)) :
     (Submodule.Quotient.mk ⟨piFundamentalWeight n x, piFundamentalWeight_mem_dualCarrier n x⟩ :
         (typeAPiLattice n).DiscriminantGroup) = typeAPiDiscriminantEquiv n x := by
@@ -551,10 +606,12 @@ noncomputable def typeAPiDiscriminantEquiv :
     (Nat.lt_succ_iff.mp (x i).isLt); rw [ZMod.natCast_zmod_val] at hcl
   exact (congrArg Submodule.Quotient.mk
     (Subtype.ext (coe_piDualCarrierEquiv_apply _ _ i))).trans hcl
+
 /-- The Generalized Construction A carrier `L_A(C)` attached to `C ≤ ∀ i, ZMod (n i + 1)`. -/
 noncomputable def genConstACarrier : Submodule ℤ (∀ i, Fin (n i) → ℚ) :=
   ((typeAPiLattice n).intermediateCarrierOfDiscriminantSubgroup
     (C.map (typeAPiDiscriminantEquiv n).toAddMonoidHom)).1
+
 theorem mem_genConstACarrier_iff (x : ∀ i, Fin (n i) → ℚ) :
     x ∈ genConstACarrier n C ↔ ∃ hx : x ∈ (typeAPiLattice n).dualCarrier,
       (typeAPiDiscriminantEquiv n).symm (Submodule.Quotient.mk ⟨x, hx⟩) ∈ C := by
@@ -562,15 +619,18 @@ theorem mem_genConstACarrier_iff (x : ∀ i, Fin (n i) → ℚ) :
   exact exists_congr fun hx ↦
     ⟨fun ⟨_, hc, heq⟩ ↦ by rwa [← heq, AddEquiv.coe_toAddMonoidHom, AddEquiv.symm_apply_apply],
       fun hmem ↦ ⟨_, hmem, AddEquiv.apply_symm_apply _ _⟩⟩
+
 @[simp] theorem genConstACarrier_bot : genConstACarrier n ⊥ = (typeAPiLattice n).carrier := by
   rw [genConstACarrier, AddSubgroup.map_bot,
     (typeAPiLattice n).coe_intermediateCarrierOfDiscriminantSubgroup_bot]
+
 theorem piFundamentalWeight_mem_genConstACarrier_iff (x : ∀ i, ZMod (n i + 1)) :
     piFundamentalWeight n x ∈ genConstACarrier n C ↔ x ∈ C := by
   rw [mem_genConstACarrier_iff]
   exact ⟨fun ⟨_, hx⟩ ↦ by rwa [mk_piFundamentalWeight, AddEquiv.symm_apply_apply] at hx,
     fun hx ↦ ⟨piFundamentalWeight_mem_dualCarrier n x, by
       rwa [mk_piFundamentalWeight, AddEquiv.symm_apply_apply]⟩⟩
+
 private theorem sub_piFundamentalWeight_mem_carrier {x : ∀ i, Fin (n i) → ℚ}
     (hx : x ∈ (typeAPiLattice n).dualCarrier) :
     x - piFundamentalWeight n ((typeAPiDiscriminantEquiv n).symm (Submodule.Quotient.mk ⟨x, hx⟩)) ∈
@@ -578,6 +638,7 @@ private theorem sub_piFundamentalWeight_mem_carrier {x : ∀ i, Fin (n i) → �
   ((typeAPiLattice n).discriminantGroup_mk_eq_iff ⟨x, hx⟩
     ⟨_, piFundamentalWeight_mem_dualCarrier n _⟩).mp
     (by rw [mk_piFundamentalWeight, AddEquiv.apply_symm_apply])
+
 /-- **Lemma `L:genA`**: if `S` generates `C`, then `L_A(C) = R ⊔ span ℤ {λ_c | c ∈ S}`. -/
 theorem genConstACarrier_eq_sup_span (S : Set (∀ i, ZMod (n i + 1)))
     (hS : AddSubgroup.closure S = C) :
@@ -606,6 +667,7 @@ theorem genConstACarrier_eq_sup_span (S : Set (∀ i, ZMod (n i + 1)))
         (by rw [Submodule.Quotient.mk_add]; simp [hd, map_add]) (add_mem ha hb))
       (fun a _ ha ↦ hmod (-a) (-hd a) (by rw [Submodule.Quotient.mk_neg]; simp [hd, map_neg])
         (neg_mem ha)) hxc)
+
 /-- The Generalized Construction B carrier `L_B(C) = {α ∈ L_A(C) | (α | χ_Δ) ∈ ℤ}`. -/
 noncomputable def genConstBCarrier : Submodule ℤ (∀ i, Fin (n i) → ℚ) where
   carrier := {α | α ∈ genConstACarrier n C ∧
@@ -615,9 +677,11 @@ noncomputable def genConstBCarrier : Submodule ℤ (∀ i, Fin (n i) → ℚ) wh
   zero_mem' := ⟨zero_mem _, 0, by simp⟩
   smul_mem' := fun c _ ⟨haA, za, hza⟩ ↦ ⟨Submodule.smul_mem _ c haA, c * za, by
     rw [map_zsmul, LinearMap.smul_apply, zsmul_eq_mul, Int.cast_mul, hza]⟩
+
 @[simp] theorem mem_genConstBCarrier_iff (α : ∀ i, Fin (n i) → ℚ) :
     α ∈ genConstBCarrier n C ↔ α ∈ genConstACarrier n C ∧
       ∃ z : ℤ, (z : ℚ) = (typeAPiLattice n).form α (piChiVector n) := Iff.rfl
+
 /-- Pairing `λ_x` with `χ_Δ` equals half the self-pairing `(λ_x | λ_x)`. -/
 theorem form_piFundamentalWeight_piChiVector (x : ∀ i, ZMod (n i + 1)) :
     (typeAPiLattice n).form (piFundamentalWeight n x) (piChiVector n) = (1 / 2 : ℚ) *
@@ -625,6 +689,7 @@ theorem form_piFundamentalWeight_piChiVector (x : ∀ i, ZMod (n i + 1)) :
   simp only [pi_form, piForm_apply, piFundamentalWeight_apply, piChiVector_apply, Finset.mul_sum]
   exact sum_congr rfl fun i _ ↦
     form_typeAFundamentalWeightAt_weylVector (Nat.lt_succ_iff.mp (x i).isLt)
+
 /-- **Lemma `Lem:enorm`**: `(λ_x | λ_x) ∈ 2ℤ` if and only if `(λ_x | χ_Δ) ∈ ℤ`. -/
 theorem form_piFundamentalWeight_self_mem_even_iff (x : ∀ i, ZMod (n i + 1)) :
     (∃ z : ℤ, (2 * z : ℚ) =
@@ -632,23 +697,29 @@ theorem form_piFundamentalWeight_self_mem_even_iff (x : ∀ i, ZMod (n i + 1)) :
       (∃ z : ℤ, (z : ℚ) = (typeAPiLattice n).form (piFundamentalWeight n x) (piChiVector n)) := by
   rw [form_piFundamentalWeight_piChiVector]
   exact exists_congr fun _ ↦ ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 private noncomputable abbrev invCircle (k : ℕ) : AddCircle (1 : ℚ) := (((k : ℚ)⁻¹ : ℚ) : _)
+
 private noncomputable def chiModIntHom : genConstACarrier n C →+ AddCircle (1 : ℚ) where
   toFun α := (((typeAPiLattice n).form α.1 (piChiVector n) : ℚ) : AddCircle (1 : ℚ))
   map_zero' := by simp
   map_add' _ _ := by simp only [Submodule.coe_add, map_add, LinearMap.add_apply, AddCircle.coe_add]
+
 private theorem addOrderOf_invCircle {k : ℕ} (hk : 0 < k) : addOrderOf (invCircle k) = k := by
   simpa only [Rat.cast_id, mul_one, Rat.inv_natCast_den_of_pos hk] using
     AddCircle.addOrderOf_coe_rat (p := (1 : ℚ)) (q := (k : ℚ)⁻¹)
+
 private theorem finite_zmultiples_invCircle {k : ℕ} (hk : 0 < k) :
     Finite (AddSubgroup.zmultiples (invCircle k)) :=
   Nat.finite_of_card_ne_zero (by rw [Nat.card_zmultiples, addOrderOf_invCircle hk]; exact hk.ne')
+
 private theorem nsmul_chiModIntHom_eq_zero_iff (k : ℕ) (α : genConstACarrier n C) :
     k • chiModIntHom n C α = 0 ↔
       (typeAPiLattice n).form ((k : ℚ) • piChiVector n) α.1 ∈ (1 : Submodule ℤ ℚ) := by
   change k • (((typeAPiLattice n).form α.1 (piChiVector n) : ℚ) : AddCircle (1 : ℚ)) = 0 ↔ _
   rw [← AddCircle.coe_nsmul, nsmul_eq_mul, AddCircle.coe_eq_zero_iff_mem_one,
     LinearMap.BilinForm.smul_left, (typeAPiLattice n).isSymm.eq]
+
 private theorem piCoxeterLcm_smul_piChiVector_mem_dual_carrier {r : ∀ i, Fin (n i) → ℚ}
     (hr : r ∈ (typeAPiLattice n).carrier) :
     (typeAPiLattice n).form ((piCoxeterLcm n : ℚ) • piChiVector n) r ∈ (1 : Submodule ℤ ℚ) := by
@@ -665,6 +736,7 @@ private theorem piCoxeterLcm_smul_piChiVector_mem_dual_carrier {r : ∀ i, Fin (
   rw [LinearMap.BilinForm.smul_left, (typeARootLattice (n i)).isSymm.eq,
     form_typeAWeylVector_simpleRoot, mul_one, ← hz]
   exact Submodule.mem_one.mpr ⟨(q : ℤ) * z, by simp⟩
+
 private theorem nsmul_eq_zero_iff_mem_zmultiples_inv {k : ℕ} (hk : 0 < k)
     (y : AddCircle (1 : ℚ)) : k • y = 0 ↔ y ∈ AddSubgroup.zmultiples (invCircle k) := by
   induction y using QuotientAddGroup.induction_on with | _ q =>
@@ -676,6 +748,7 @@ private theorem nsmul_eq_zero_iff_mem_zmultiples_inv {k : ℕ} (hk : 0 < k)
                    simp only [eq_intCast] at hz; field_simp; linarith⟩
     · rw [← hz, smul_comm, ← AddCircle.coe_nsmul, nsmul_eq_mul, mul_inv_cancel₀ hk0,
         (AddCircle.coe_eq_zero_iff_mem_one _).mpr (Submodule.mem_one.mpr ⟨1, by simp⟩), smul_zero]
+
 private theorem zmultiples_inv_lcm_le_range_chiModIntHom :
     AddSubgroup.zmultiples (invCircle (piCoxeterLcm n)) ≤ (chiModIntHom n C).range := by
   classical
@@ -709,6 +782,7 @@ private theorem zmultiples_inv_lcm_le_range_chiModIntHom :
   exact (AddSubgroup.eq_of_le_of_card_ge hK_le_H <| by
     rw [Nat.card_zmultiples, addOrderOf_invCircle hNpos]
     exact Nat.le_of_dvd Nat.card_pos hN_dvd_K) ▸ hK_le_range
+
 /-- **Lemma `L:indexn`**: `[L_A(C) : L_B(C)] = lcm_i (n i + 1)` iff
 `lcm_i (n i + 1) • χ_Δ ∈ L_A(C)^*`. -/
 theorem relIndex_genConstBCarrier_eq_lcm_iff :
@@ -757,11 +831,14 @@ theorem relIndex_genConstBCarrier_eq_lcm_iff :
       ((nsmul_eq_zero_iff_mem_zmultiples_inv hNpos _).mpr hmem)
   · rw [le_antisymm (fun _ ⟨⟨α, hα⟩, h⟩ ↦ h ▸ (nsmul_eq_zero_iff_mem_zmultiples_inv hNpos _).mp
       ((nsmul_chiModIntHom_eq_zero_iff n C N ⟨α, hα⟩).mpr (hdual α hα))) hH_le, hcardH]
+
 /-- The componentwise Coxeter isometry `g_{Δ, e} = (g_{Δ_i}^{e_i})_i` of `typeAPiLattice n`. -/
 noncomputable def piCoxeterMap : Isometry (typeAPiLattice n) (typeAPiLattice n) :=
   Isometry.pi fun i ↦ (typeACoxeterIsometry (n i)) ^ (e i).val
+
 @[simp] theorem piCoxeterMap_apply (x : ∀ i, Fin (n i) → ℚ) (i : ι) :
     piCoxeterMap n e x i = ((typeACoxeterIsometry (n i)) ^ (e i).val) (x i) := Isometry.pi_apply ..
+
 /-- `piCoxeterMap n e` acts trivially on the discriminant group of `typeAPiLattice n`. -/
 theorem piCoxeterMap_discriminantGroupEquiv (c : (typeAPiLattice n).DiscriminantGroup) :
     (piCoxeterMap n e).discriminantGroupEquiv c = c := by
@@ -774,6 +851,7 @@ theorem piCoxeterMap_discriminantGroupEquiv (c : (typeAPiLattice n).Discriminant
     | succ _ ih => rw [pow_succ', Isometry.mul_def, Isometry.discriminantGroupEquiv_trans,
         LinearEquiv.trans_apply, ih, typeACoxeterIsometry_discriminantGroupEquiv]
   exact hp (e i).val _
+
 /-- `piCoxeterMap n e` always preserves `genConstACarrier n C`. -/
 theorem piCoxeterMap_mem_genConstACarrier_iff (x : ∀ i, Fin (n i) → ℚ) :
     piCoxeterMap n e x ∈ genConstACarrier n C ↔ x ∈ genConstACarrier n C := by
@@ -785,6 +863,7 @@ theorem piCoxeterMap_mem_genConstACarrier_iff (x : ∀ i, Fin (n i) → ℚ) :
   rw [mem_genConstACarrier_iff, mem_genConstACarrier_iff]
   exact ⟨fun ⟨hxd, hxc⟩ ↦ ⟨((piCoxeterMap n e).apply_mem_dualCarrier_iff x).mp hxd, hmk ▸ hxc⟩,
     fun ⟨hx, hxc⟩ ↦ ⟨((piCoxeterMap n e).apply_mem_dualCarrier_iff x).mpr hx, hmk.symm ▸ hxc⟩⟩
+
 /-- Unconditionally, `piCoxeterMap n e` preserves `genConstBCarrier n C` iff `λ_e ∈ L_B(C)^*`. -/
 theorem piCoxeterMap_preserves_genConstBCarrier_iff_mem_dual :
     (∀ x ∈ genConstBCarrier n C, piCoxeterMap n e x ∈ genConstBCarrier n C) ↔
@@ -811,6 +890,7 @@ theorem piCoxeterMap_preserves_genConstBCarrier_iff_mem_dual :
   simp only [eq_intCast]
   exact ⟨fun ⟨z, _⟩ ↦ ⟨z - zx - zr, by push_cast; linarith⟩,
     fun ⟨z, _⟩ ↦ ⟨zx + z + zr, by push_cast; linarith⟩⟩
+
 /-- **Lemma `L:gNc`**: assuming `lcm_i (n i + 1) • χ_Δ ∈ L_A(C)^*`, `piCoxeterMap n e` preserves
 `genConstBCarrier n C` if and only if `λ_e ∈ L_A(C)^*`. -/
 theorem piCoxeterMap_preserves_genConstBCarrier_iff
@@ -831,6 +911,7 @@ theorem piCoxeterMap_preserves_genConstBCarrier_iff
           rw [map_sub, LinearMap.sub_apply, AddCircle.coe_sub]; exact sub_eq_zero.mpr hr_eq.symm))⟩
   simpa only [← map_add, add_sub_cancel] using
     add_mem (piFundamentalWeight_mem_dualCarrier n e r hr) (hB (α - r) hαr_B)
+
 /-- If every `c ∈ C` has `(λ_c | λ_c) ∈ 2ℤ`, then `lcm_i (n i + 1) • χ_Δ ∈ L_A(C)^*`. -/
 theorem piCoxeterLcm_smul_piChiVector_mem_dual_of_even
     (heven : ∀ c ∈ C, ∃ z : ℤ, (2 * z : ℚ) =
@@ -848,6 +929,7 @@ theorem piCoxeterLcm_smul_piChiVector_mem_dual_of_even
   simpa only [← map_add, sub_add_cancel] using add_mem
     (piCoxeterLcm_smul_piChiVector_mem_dual_carrier n
       (sub_piFundamentalWeight_mem_carrier n hαd)) hc
+
 /-- **Lemma `L:fpf2`**: `piCoxeterMap n e` is fixed-point free of order `piCoxeterLcm n` iff
 `Nat.Coprime (e i).val (n i + 1)` for every `i`. -/
 theorem piCoxeterMap_fixedPointFree_and_order_iff :
@@ -890,6 +972,7 @@ end ConstructionAB
 /-- The all-ones glue code `C = ⟨(1, ..., 1)⟩ ≤ (ZMod 2)^8` on `A_1^8`. -/
 def a1EightGlueCode : AddSubgroup (Fin 8 → ZMod 2) :=
   AddSubgroup.zmultiples (fun _ : Fin 8 ↦ (1 : ZMod 2))
+
 /-- Non-vacuity witness on `A_1^8`: `L_B(C)` is nontrivial, has index `2` in `L_A(C)`, and
 `piCoxeterMap` for `(1, ..., 1)` preserves `L_B(C)` and is fixed-point free of order `2`. -/
 theorem a1EightConstB_spec :

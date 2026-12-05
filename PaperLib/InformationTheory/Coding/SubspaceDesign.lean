@@ -607,6 +607,7 @@ end MultiplicitySubspaceDesign
 section ConcreteWitnesses
 
 local instance instFactPrimeSevenSubspaceDesign : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 local instance instFactPrimeFiveSubspaceDesign : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Non-vacuity witness: for the `[3, 3, 2]` folded Reed–Solomon code over `ZMod 7` with `s = 2`,

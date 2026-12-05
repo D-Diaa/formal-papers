@@ -43,6 +43,7 @@ private lemma encard_biUnion_finset_le {α ι : Type*} (s : Finset ι) (f : ι �
     refine (encard_union_le _ _).trans ((add_le_add (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))).trans ?_)
     exact_mod_cast le_of_eq (by ring : c + s.card * c = (s.card + 1) * c)
+
 /-- Every open interval or ray in a linear order is order-connected. -/
 theorem IsOpenIntervalOrRay.ordConnected {M : Type*} [LinearOrder M] {I : Set M}
     (hI : I.IsOpenIntervalOrRay) : I.OrdConnected := by
@@ -55,6 +56,7 @@ variable {M : Type*} [LinearOrder M] [TopologicalSpace M] [OrderTopology M]
 theorem IsOpenIntervalOrRay.isOpen {I : Set M} (hI : I.IsOpenIntervalOrRay) : IsOpen I := by
   rcases isOpenIntervalOrRay_iff.mp hI with rfl | rfl | ⟨b, rfl⟩ | ⟨a, rfl⟩ | ⟨a, b, rfl⟩
   exacts [isOpen_empty, isOpen_univ, isOpen_Iio, isOpen_Ioi, isOpen_Ioo]
+
 /-- Characterization of `interior S` in the order topology via open intervals and rays. -/
 theorem mem_interior_iff_exists_isOpenIntervalOrRay {S : Set M} {x : M} :
     x ∈ interior S ↔ ∃ I : Set M, I.IsOpenIntervalOrRay ∧ x ∈ I ∧ I ⊆ S := by
@@ -76,6 +78,7 @@ theorem mem_interior_iff_exists_isOpenIntervalOrRay {S : Set M} {x : M} :
       exact ⟨Set.Iio b, .Iio b, hxb, hIio ▸ hbU.trans hUS⟩
     · push Not at hhigh
       exact ⟨Set.univ, .univ, trivial, fun y _ ↦ le_antisymm (hhigh y) (hlow y) ▸ hUS hxU⟩
+
 /-- In the order topology, `S \ interior S` is finite for `IsFiniteUnionOfPointsAndIntervals S`. -/
 theorem IsFiniteUnionOfPointsAndIntervals.finite_sdiff_interior {S : Set M}
     (hS : S.IsFiniteUnionOfPointsAndIntervals) : (S \ interior S).Finite := by
@@ -83,17 +86,20 @@ theorem IsFiniteUnionOfPointsAndIntervals.finite_sdiff_interior {S : Set M}
   exact hP.subset fun x ⟨hxU, hxInt⟩ ↦ hxU.elim id fun ⟨I, hImem, hxI⟩ ↦
     False.elim (hxInt (interior_maximal ((subset_sUnion_of_mem hImem).trans subset_union_right)
       (hI I hImem).isOpen hxI))
+
 /-- In the order topology, `closure S \ S` is finite for `IsFiniteUnionOfPointsAndIntervals S`. -/
 theorem IsFiniteUnionOfPointsAndIntervals.finite_closure_sdiff {S : Set M}
     (hS : S.IsFiniteUnionOfPointsAndIntervals) : (closure S \ S).Finite := by
   have heq : closure S \ S = Sᶜ \ interior Sᶜ := by
     ext x; simp only [mem_sdiff, mem_compl_iff, interior_compl, not_not]; exact and_comm
   exact heq ▸ hS.compl.finite_sdiff_interior
+
 /-- In the order topology, `frontier S` is finite for `IsFiniteUnionOfPointsAndIntervals S`. -/
 theorem IsFiniteUnionOfPointsAndIntervals.finite_frontier {S : Set M}
     (hS : S.IsFiniteUnionOfPointsAndIntervals) : (frontier S).Finite :=
   (hS.finite_closure_sdiff.union hS.finite_sdiff_interior).subset fun x hx ↦
     (em (x ∈ S)).elim (fun hxS ↦ Or.inr ⟨hxS, hx.2⟩) fun hxS ↦ Or.inl ⟨hx.1, hxS⟩
+
 private lemma not_mem_open_of_isolated [DenselyOrdered M] [Nontrivial M] {S U W : Set M} {x : M}
     (hU : IsOpen U) (hW : IsOpen W) (hWS : W ⊆ S) (hUS : U ∩ S = {x}) (hxW : x ∈ W) : False := by
   obtain ⟨a, b, hab, habV⟩ := (hU.inter hW).exists_Ioo_subset
@@ -104,6 +110,7 @@ private lemma not_mem_open_of_isolated [DenselyOrdered M] [Nontrivial M] {S U W 
   have hv : v = x :=
     mem_singleton_iff.mp (hUS ▸ ⟨(habV ⟨hau.trans huv, hvb⟩).1, hWS (habV ⟨hau.trans huv, hvb⟩).2⟩)
   exact huv.ne (hu.trans hv.symm)
+
 /-- In a dense linear order, the isolated-point set of `IsFiniteUnionOfPointsAndIntervals S` is
 finite. -/
 theorem IsFiniteUnionOfPointsAndIntervals.finite_isolatedPoints [DenselyOrdered M] {S : Set M}
@@ -121,6 +128,7 @@ most `k` open intervals or rays `ℐ`. -/
 def HasIntervalComplexityLe (S : Set M) (k : ℕ) : Prop :=
   ∃ (P : Set M) (ℐ : Set (Set M)),
     P.encard ≤ k ∧ ℐ.encard ≤ k ∧ (∀ I ∈ ℐ, I.IsOpenIntervalOrRay) ∧ S = P ∪ ⋃₀ ℐ
+
 /-- Definitional equality for `Set.HasIntervalComplexityLe`. -/
 lemma hasIntervalComplexityLe_def (S : Set M) (k : ℕ) :
     S.HasIntervalComplexityLe k = ∃ (P : Set M) (ℐ : Set (Set M)),
@@ -138,17 +146,20 @@ lemma hasIntervalComplexityLe_iff {S : Set M} {k : ℕ} :
   ⟨fun ⟨P, ℐ, hP, hℐ, _, hS⟩ ↦ by
     simp [hS, encard_eq_zero.mp (le_bot_iff.mp hP), encard_eq_zero.mp (le_bot_iff.mp hℐ)],
    fun h ↦ ⟨∅, ∅, by simp, by simp, by simp, by simp [h]⟩⟩
+
 /-- Monotonicity of `Set.HasIntervalComplexityLe` in the bound `k`. -/
 theorem HasIntervalComplexityLe.mono {S : Set M} {k k' : ℕ} (h : S.HasIntervalComplexityLe k)
     (hk : k ≤ k') : S.HasIntervalComplexityLe k' :=
   let ⟨P, ℐ, hP, hℐ, hI, hS⟩ := h
   ⟨P, ℐ, hP.trans (Nat.cast_le.mpr hk), hℐ.trans (Nat.cast_le.mpr hk), hI, hS⟩
+
 /-- Every set of bounded interval complexity is a finite union of points and open intervals. -/
 theorem HasIntervalComplexityLe.isFiniteUnionOfPointsAndIntervals {S : Set M} {k : ℕ}
     (h : S.HasIntervalComplexityLe k) : S.IsFiniteUnionOfPointsAndIntervals :=
   let ⟨P, ℐ, hP, hℐ, hI, hS⟩ := h
   isFiniteUnionOfPointsAndIntervals_iff.mpr
     ⟨P, ℐ, finite_of_encard_le_coe hP, finite_of_encard_le_coe hℐ, hI, hS⟩
+
 /-- `IsFiniteUnionOfPointsAndIntervals S` holds iff `S` has bounded interval complexity. -/
 theorem exists_hasIntervalComplexityLe_iff_isFiniteUnionOfPointsAndIntervals {S : Set M} :
     (∃ k : ℕ, S.HasIntervalComplexityLe k) ↔ S.IsFiniteUnionOfPointsAndIntervals := by
@@ -157,6 +168,7 @@ theorem exists_hasIntervalComplexityLe_iff_isFiniteUnionOfPointsAndIntervals {S 
   refine ⟨max hP.toFinset.card hℐ.toFinset.card, P, ℐ, ?_, ?_, hI, hSeq⟩
   · rw [hP.encard_eq_coe_toFinset_card]; exact Nat.cast_le.mpr (le_max_left _ _)
   · rw [hℐ.encard_eq_coe_toFinset_card]; exact Nat.cast_le.mpr (le_max_right _ _)
+
 /-- Forward image of a set of interval complexity `≤ k` along an order isomorphism. -/
 theorem _root_.OrderIso.hasIntervalComplexityLe_image (e : M ≃o N) {S : Set M} {k : ℕ}
     (hS : S.HasIntervalComplexityLe k) : (e '' S).HasIntervalComplexityLe k := by
@@ -169,6 +181,7 @@ theorem _root_.OrderIso.hasIntervalComplexityLe_image (e : M ≃o N) {S : Set M}
       fun ⟨I, hImem, hxI⟩ ↦ Or.inr ⟨e '' I, ⟨I, hImem, rfl⟩, x, hxI, hy⟩,
     fun h ↦ h.elim (fun ⟨x, hxP, hy⟩ ↦ ⟨x, Or.inl hxP, hy⟩)
       fun ⟨_, ⟨I, hImem, rfl⟩, x, hxI, hy⟩ ↦ ⟨x, Or.inr ⟨I, hImem, hxI⟩, hy⟩⟩
+
 /-- Order isomorphisms preserve `Set.HasIntervalComplexityLe` under direct images. -/
 theorem _root_.OrderIso.hasIntervalComplexityLe_image_iff (e : M ≃o N) {S : Set M} {k : ℕ} :
     (e '' S).HasIntervalComplexityLe k ↔ S.HasIntervalComplexityLe k := by
@@ -176,6 +189,7 @@ theorem _root_.OrderIso.hasIntervalComplexityLe_image_iff (e : M ≃o N) {S : Se
   have h' := e.symm.hasIntervalComplexityLe_image h
   have himg : e.symm '' (e '' S) = S := image_image e.symm e S |>.trans (by simp)
   rwa [himg] at h'
+
 private lemma eq_empty_of_isOpenIntervalOrRay_of_finite [DenselyOrdered M] [Nontrivial M]
     {I : Set M} (hI : I.IsOpenIntervalOrRay) (hfin : I.Finite) : I = ∅ := by
   by_contra hne
@@ -190,6 +204,7 @@ private lemma eq_empty_of_isOpenIntervalOrRay_of_finite [DenselyOrdered M] [Nont
   · exact ⟨x, b, hx, Ioo_subset_Iio_self⟩
   · exact ⟨a, x, hx, Ioo_subset_Ioi_self⟩
   · exact ⟨a, b, hx.1.trans hx.2, Subset.rfl⟩
+
 /-- In a nontrivial dense linear order, a finite set of interval complexity `≤ k` has size `≤ k`. -/
 theorem HasIntervalComplexityLe.encard_le_of_finite [DenselyOrdered M] [Nontrivial M] {S : Set M}
     {k : ℕ} (hS : S.HasIntervalComplexityLe k) (hfin : S.Finite) : S.encard ≤ k := by
@@ -198,6 +213,7 @@ theorem HasIntervalComplexityLe.encard_le_of_finite [DenselyOrdered M] [Nontrivi
     eq_empty_of_isOpenIntervalOrRay_of_finite (hI I hImem)
       (hfin.subset ((subset_sUnion_of_mem hImem).trans subset_union_right))
   simpa [hempty] using hP
+
 /-- In any dense linear order, a finite set of interval complexity `≤ k` has size `≤ max k 1`. -/
 theorem HasIntervalComplexityLe.encard_le_max_of_finite [DenselyOrdered M] {S : Set M} {k : ℕ}
     (hS : S.HasIntervalComplexityLe k) (hfin : S.Finite) : S.encard ≤ max k 1 := by
@@ -205,6 +221,7 @@ theorem HasIntervalComplexityLe.encard_le_max_of_finite [DenselyOrdered M] {S : 
   · exact (encard_le_one_iff_subsingleton.mpr subsingleton_of_subsingleton).trans
       (by exact_mod_cast le_max_right k 1)
   · exact (hS.encard_le_of_finite hfin).trans (Nat.cast_le.mpr (le_max_left k 1))
+
 private lemma frontier_openIntervalOrRay_encard_le [TopologicalSpace M] [OrderTopology M]
     {I : Set M} (hI : I.IsOpenIntervalOrRay) : (frontier I).encard ≤ 2 := by
   have hray : ∀ a : M, frontier (Set.Iio a) ⊆ {a} ∧ frontier (Set.Ioi a) ⊆ {a} := fun a ↦
@@ -226,6 +243,7 @@ private lemma frontier_openIntervalOrRay_encard_le [TopologicalSpace M] [OrderTo
       (((encard_union_le _ _).trans (add_le_add
         (encard_le_encard (inter_subset_left.trans (hray a).2))
         (encard_le_encard (inter_subset_right.trans (hray b).1)))).trans (by simp; norm_num))
+
 /-- Any set `S` of interval complexity `≤ k` has frontier of cardinality at most `3 * k`. -/
 theorem HasIntervalComplexityLe.encard_frontier_le [TopologicalSpace M] [OrderTopology M]
     {S : Set M} {k : ℕ} (hS : S.HasIntervalComplexityLe k) : (frontier S).encard ≤ (3 * k : ℕ) := by
@@ -245,6 +263,7 @@ theorem HasIntervalComplexityLe.encard_frontier_le [TopologicalSpace M] [OrderTo
       (by exact_mod_cast (Nat.mul_le_mul_right 2 hcardℐ).trans (by omega))
   exact (encard_le_encard hsub).trans ((encard_union_le _ _).trans
     ((add_le_add hP hboundℐ).trans (by exact_mod_cast (by omega : k + 2 * k ≤ 3 * k))))
+
 /-- In a dense linear order, `S` of interval complexity `≤ k` has `≤ max k 1` isolated points. -/
 theorem HasIntervalComplexityLe.encard_isolatedPoints_le [TopologicalSpace M] [OrderTopology M]
     [DenselyOrdered M] {S : Set M} {k : ℕ} (hS : S.HasIntervalComplexityLe k) :
@@ -258,11 +277,13 @@ theorem HasIntervalComplexityLe.encard_isolatedPoints_le [TopologicalSpace M] [O
     exact hxU.elim id fun ⟨I, hImem, hxI⟩ ↦ False.elim
       (not_mem_open_of_isolated hU (hI I hImem).isOpen
         ((subset_sUnion_of_mem hImem).trans subset_union_right) hUS hxI)
+
 /-- Nontrivial positive witness for `Set.HasIntervalComplexityLe` on `ℚ`. -/
 theorem exists_nontrivial_hasIntervalComplexityLe :
     ∃ (M : Type) (_ : LinearOrder M) (S : Set M), Nontrivial M ∧ S.HasIntervalComplexityLe 1 :=
   ⟨ℚ, inferInstance, Set.Ioo 0 1, inferInstance, ∅, {Set.Ioo 0 1}, by simp, by simp,
     fun _ h ↦ h.symm ▸ .Ioo 0 1, by simp⟩
+
 /-- Nontrivial negative witness for `Set.HasIntervalComplexityLe` on `ℚ`. -/
 theorem exists_nontrivial_not_hasIntervalComplexityLe :
     ∃ (M : Type) (_ : LinearOrder M) (S : Set M), Nontrivial M ∧
@@ -291,6 +312,7 @@ theorem _root_.Set.DefinableFun.definable_le {L : Language} {M : Type*} [Preorde
   have hmap : A.DefinableMap L (fun v : α → M ↦ ![f v, g v]) := fun i ↦ by
     fin_cases i; exacts [hf, hg]
   exact (hle.mono (empty_subset A)).preimage_map hmap
+
 /-- In an ordered `L`-structure on a preorder, `{v | f v < g v}` is `A`-definable whenever `f`
 and `g` are `A`-definable functions. -/
 theorem _root_.Set.DefinableFun.definable_lt {L : Language} {M : Type*} [Preorder M]
@@ -304,12 +326,14 @@ theorem _root_.Set.DefinableFun.definable_lt {L : Language} {M : Type*} [Preorde
   have hmap : A.DefinableMap L (fun v : α → M ↦ ![f v, g v]) := fun i ↦ by
     fin_cases i; exacts [hf, hg]
   exact (hlt.mono (empty_subset A)).preimage_map hmap
+
 /-- In an ordered `L`-structure on a preorder, the strict coordinate-comparison locus
 `{w | w i < w j}` is `A`-definable. -/
 theorem definable_lt_coords {L : Language} {M : Type*} [Preorder M] [L.Structure M]
     [L.IsOrdered] [L.OrderedStructure M] (A : Set M) {α : Type*} (i j : α) :
     A.Definable L {w : α → M | w i < w j} :=
   (Set.DefinableFun.proj L (i := i)).definable_lt (Set.DefinableFun.proj L (i := j))
+
 /-- In an ordered `L`-structure on a preorder, the closed interval `Set.Icc a b` is `A`-definable
 whenever `a, b ∈ A`. -/
 theorem definable₁_Icc_of_mem (L : Language) {M : Type*} [Preorder M] [L.Structure M]
@@ -317,6 +341,7 @@ theorem definable₁_Icc_of_mem (L : Language) {M : Type*} [Preorder M] [L.Struc
     A.Definable₁ L (Set.Icc a b) :=
   ((L.definableFun_const (Fin 1) ha).definable_le (Set.DefinableFun.proj L (i := 0))).inter
     ((Set.DefinableFun.proj L (i := 0)).definable_le (L.definableFun_const (Fin 1) hb))
+
 private lemma definable_forall_mem_of_pred {L : Language} {M : Type*} [L.Structure M]
     {A : Set M} {S : Set M} (hS : A.Definable₁ L S) {α : Type*}
     (P : (α ⊕ Fin 1 → M) → Prop) (hP : A.Definable L {p : α ⊕ Fin 1 → M | P p}) :
@@ -330,6 +355,7 @@ private lemma definable_forall_mem_of_pred {L : Language} {M : Type*} [L.Structu
   refine ⟨fun h u ↦ ?_, fun h z ↦ h (fun _ ↦ z)⟩
   have hu : (fun _ : Fin 1 ↦ u 0) = u := funext fun j ↦ by rw [Subsingleton.elim j 0]
   simpa [hu] using h (u 0)
+
 private lemma definable₁_exists_ray {L : Language} {M : Type*} [Preorder M] [L.Structure M]
     [L.IsOrdered] [L.OrderedStructure M] {A : Set M} {S : Set M} (hS : A.Definable₁ L S)
     (i₀ i₁ : Fin 1 ⊕ Fin 1) (j₀ j₁ : (Fin 1 ⊕ Fin 1) ⊕ Fin 1) :
@@ -352,12 +378,15 @@ variable [L.IsOMinimal M]
 /-- In an o-minimal structure, `S \ interior S` is finite for unary definable `S`. -/
 theorem _root_.Set.Definable₁.finite_sdiff_interior {A S : Set M} (hS : A.Definable₁ L S) :
     (S \ interior S).Finite := hS.isFiniteUnionOfPointsAndIntervals.finite_sdiff_interior
+
 /-- In an o-minimal structure, `closure S \ S` is finite for unary definable `S`. -/
 theorem _root_.Set.Definable₁.finite_closure_sdiff {A S : Set M} (hS : A.Definable₁ L S) :
     (closure S \ S).Finite := hS.isFiniteUnionOfPointsAndIntervals.finite_closure_sdiff
+
 /-- In an o-minimal structure, `frontier S` is finite for unary definable `S`. -/
 theorem _root_.Set.Definable₁.finite_frontier {A S : Set M} (hS : A.Definable₁ L S) :
     (frontier S).Finite := hS.isFiniteUnionOfPointsAndIntervals.finite_frontier
+
 /-- In a densely ordered o-minimal structure, unary definable `S` has finitely many isolated
 points. -/
 theorem _root_.Set.Definable₁.finite_isolatedPoints [DenselyOrdered M] {A : Set M} {S : Set M}
@@ -399,11 +428,13 @@ theorem definable₁_interior {A : Set M} {S : Set M} (hS : A.Definable₁ L S) 
   · rcases h with ((hall | ⟨b, hvb, hb⟩) | ⟨a, hav, ha⟩) | ⟨a, b, hav, hvb, hab⟩
     exacts [⟨Set.univ, .univ, trivial, fun z _ ↦ hall z⟩, ⟨Set.Iio b, .Iio b, hvb, hb⟩,
       ⟨Set.Ioi a, .Ioi a, hav, ha⟩, ⟨Set.Ioo a b, .Ioo a b, ⟨hav, hvb⟩, hab⟩]
+
 /-- In an ordered `L`-structure with its order topology, `closure S` preserves `A`-definability. -/
 theorem definable₁_closure {A : Set M} {S : Set M} (hS : A.Definable₁ L S) :
     A.Definable₁ L (closure S) := by
   have heq : closure S = (interior Sᶜ)ᶜ := by rw [interior_compl, compl_compl]
   rw [heq]; exact (definable₁_interior (S := Sᶜ) hS.compl).compl
+
 /-- In an ordered `L`-structure with its order topology, `frontier S` preserves `A`-definability. -/
 theorem definable₁_frontier {A S : Set M} (hS : A.Definable₁ L S) : A.Definable₁ L (frontier S) :=
   (definable₁_closure hS).sdiff (definable₁_interior hS)
@@ -416,6 +447,7 @@ theorem LHom.isOMinimal_of_isExpansionOn {L' : Language} [Language.Structure L' 
     (ϕ : L →ᴸ L') [ϕ.IsExpansionOn M] [L'.IsOMinimal M] : L.IsOMinimal M where
   isFiniteUnionOfPointsAndIntervals_of_definable₁ _ hs :=
     Set.Definable₁.isFiniteUnionOfPointsAndIntervals (L := L') (hs.map_expansion ϕ)
+
 /-- Naming constants from `A ⊆ M` preserves and reflects o-minimality on `M`. -/
 theorem isOMinimal_withConstants_iff (A : Set M) : (L[[A]]).IsOMinimal M ↔ L.IsOMinimal M := by
   rw [isOMinimal_iff, isOMinimal_iff]
@@ -449,6 +481,7 @@ private lemma definable₁_image_of_equiv {L : Language} {M N : Type*} [L.Struct
   simp only [mem_ofPred_eq, Function.comp_apply] at h2; rw [← h2]
   exact ⟨fun ⟨x, hx, hxv⟩ ↦ (e.symm_apply_eq.mpr hxv.symm) ▸ hx,
     fun hx ↦ ⟨e.symm (v 0), hx, e.apply_symm_apply (v 0)⟩⟩
+
 /-- Simultaneous `L`-isomorphism and order-isomorphism transfer of o-minimality. -/
 theorem Equiv.isOMinimal_iff_of_orderIso {L : Language} {M N : Type*} [LinearOrder M]
     [LinearOrder N] [L.Structure M] [L.Structure N] (e : M ≃[L] N) (eo : M ≃o N)
@@ -463,6 +496,7 @@ theorem Equiv.isOMinimal_iff_of_orderIso {L : Language} {M N : Type*} [LinearOrd
     exact hM (definable₁_image_of_equiv e.symm hT)
   · rw [← eo.isFiniteUnionOfPointsAndIntervals_image_iff, ← he_img S]
     exact hN (definable₁_image_of_equiv e hS)
+
 /-- Isomorphism invariance of o-minimality for ordered `L`-structures. -/
 theorem Equiv.isOMinimal_iff {L : Language} [L.IsOrdered] {M N : Type*} [LinearOrder M]
     [LinearOrder N] [L.Structure M] [L.Structure N] [L.OrderedStructure M] [L.OrderedStructure N]
@@ -481,6 +515,7 @@ in `M` if some `k : ℕ` bounds the interval complexity of every unary fiber `{y
 def HasUniformIntervalComplexityIn {L : Language.{u, v}} {β : Type*}
     (φ : L.Formula (β ⊕ Fin 1)) (M : Type w) [LinearOrder M] [L.Structure M] : Prop :=
   ∃ k : ℕ, ∀ a : β → M, {y : M | φ.Realize (Sum.elim a ![y])}.HasIntervalComplexityLe k
+
 /-- Definitional equality for `Formula.HasUniformIntervalComplexityIn`. -/
 lemma hasUniformIntervalComplexityIn_def {L : Language.{u, v}} {β : Type*}
     (φ : L.Formula (β ⊕ Fin 1)) (M : Type w) [LinearOrder M] [L.Structure M] :
@@ -607,22 +642,27 @@ def intervalCodeMemFormula {γ : Type*} (t c d : L.Term γ) : Fin 5 → L.Formul
   | 3 => Term.lt (n := 0) (c.relabel Sum.inl) (t.relabel Sum.inl)
   | 4 => Term.lt (n := 0) (c.relabel Sum.inl) (t.relabel Sum.inl) ⊓
       Term.lt (n := 0) (t.relabel Sum.inl) (d.relabel Sum.inl)
+
 private def intervalCodeSet {M : Type*} [LinearOrder M] (c d : M) : Fin 5 → Set M
   | 0 => ∅ | 1 => Set.univ | 2 => Set.Iio d | 3 => Set.Ioi c | 4 => Set.Ioo c d
+
 private lemma isOpenIntervalOrRay_intervalCodeSet {M : Type*} [LinearOrder M]
     (c d : M) (code : Fin 5) : (intervalCodeSet c d code).IsOpenIntervalOrRay := by
   fin_cases code; exacts [.empty, .univ, .Iio d, .Ioi c, .Ioo c d]
+
 private lemma exists_intervalCodeSet_eq {M : Type*} [LinearOrder M] [Nonempty M] {I : Set M}
     (hI : I.IsOpenIntervalOrRay) : ∃ (code : Fin 5) (c d : M), I = intervalCodeSet c d code := by
   let m₀ : M := Classical.arbitrary M
   rcases Set.isOpenIntervalOrRay_iff.mp hI with rfl | rfl | ⟨b, rfl⟩ | ⟨a, rfl⟩ | ⟨a, b, rfl⟩
   exacts [⟨0, m₀, m₀, rfl⟩, ⟨1, m₀, m₀, rfl⟩, ⟨2, m₀, b, rfl⟩, ⟨3, a, m₀, rfl⟩, ⟨4, a, b, rfl⟩]
+
 private lemma realize_intervalCodeMemFormula {M : Type*} [LinearOrder M] [L.Structure M]
     [L.OrderedStructure M] {γ : Type*} (t c d : L.Term γ) (code : Fin 5) (v : γ → M) :
     (intervalCodeMemFormula t c d code).Realize v ↔
       t.realize v ∈ intervalCodeSet (c.realize v) (d.realize v) code := by
   fin_cases code <;>
     simp [intervalCodeMemFormula, intervalCodeSet, Formula.Realize, Term.realize_relabel]
+
 /-- Given `φ : L.Formula (β ⊕ Fin 1)` in an ordered language `L` and `k : ℕ`,
 `intervalComplexityLeFormula φ k` is the first-order `L`-formula on `β` expressing in every nonempty
 linearly ordered `L`-structure that `{y | φ(a, y)}` has interval complexity at most `k`. -/
@@ -647,10 +687,12 @@ lemma intervalComplexityLeFormula_def {β : Type*} (φ : L.Formula (β ⊕ Fin 1
           (Formula.iSup fun j : Fin k ↦ intervalCodeMemFormula (Term.var (Sum.inr 0))
             (Term.var (Sum.inl (Sum.inr (Sum.inr (Sum.inl j)))))
             (Term.var (Sum.inl (Sum.inr (Sum.inr (Sum.inr j))))) (cfg.2 j)) := rfl
+
 private lemma encard_range_fin_le {α : Type*} {m k : ℕ} (hm : m ≤ k) (f : Fin m → α) :
     (range f).encard ≤ k := by
   rw [← image_univ]; refine (encard_image_le f Set.univ).trans ?_
   rw [encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fin]; exact Nat.cast_le.mpr hm
+
 /-- Realization characterization of `FirstOrder.Language.intervalComplexityLeFormula` in any
 nonempty linearly ordered `L`-structure `M` interpreting `≤` as its order. -/
 @[simp, grind =] theorem realize_intervalComplexityLeFormula_iff {M : Type*} [LinearOrder M]
@@ -748,12 +790,14 @@ nonempty linearly ordered `L`-structure `M` interpreting `≤` as its order. -/
           rw [hc_eq, hd_eq, hτ_eq, ← hcodeI (eℐ ⟨j.1, hj_lt⟩)] at hj
           exact Or.inr ⟨(eℐ ⟨j.1, hj_lt⟩).1, hℐfin.mem_toFinset.mp (eℐ ⟨j.1, hj_lt⟩).2, hj⟩
         · rw [show τ j = 0 from dite_eq_right hj_lt] at hj; cases hj
+
 private lemma realize_iAlls_intervalComplexityLeFormula {K : Type*} [LinearOrder K] [Nonempty K]
     [L.Structure K] [L.OrderedStructure K] {n k : ℕ} (φ : L.Formula (Fin n ⊕ Fin 1)) :
     K ⊨ Formula.iAlls (Fin n) ((intervalComplexityLeFormula φ k).relabel Sum.inr) ↔
       ∀ a : Fin n → K, {y : K | φ.Realize (Sum.elim a ![y])}.HasIntervalComplexityLe k := by
   simp only [Sentence.Realize, Formula.realize_iAlls, Formula.realize_relabel,
     realize_intervalComplexityLeFormula_iff, Sum.elim_comp_inr]
+
 private lemma isOMinimal_of_forall_hasUniformIntervalComplexityIn {M : Type w} [LinearOrder M]
     [Nonempty M] [L.Structure M] [L.OrderedStructure M]
     (hunif : ∀ (n : ℕ) (φ : L.Formula (Fin n ⊕ Fin 1)), φ.HasUniformIntervalComplexityIn M)
@@ -778,6 +822,7 @@ private lemma isOMinimal_of_forall_hasUniformIntervalComplexityIn {M : Type w} [
     rcases x with c | i; · simp [a]
     rw [Subsingleton.elim i 0]; rfl
   exact h_eq ▸ (hK a).isFiniteUnionOfPointsAndIntervals
+
 /-- **Compactness characterization of strong o-minimality.** A nonempty linearly ordered
 `L`-structure `M : Type w` interpreting `≤` as its order is strongly o-minimal if and only if every
 partitioned `L`-formula `φ : L.Formula (Fin n ⊕ Fin 1)` with finitely many parameter variables has
@@ -846,6 +891,7 @@ theorem isStronglyOMinimal_iff_forall_hasUniformIntervalComplexityIn {M : Type w
     hdefS.isFiniteUnionOfPointsAndIntervals
   exact N'.is_model.realize_of_mem (σ k) (Or.inr ⟨k, rfl⟩)
     ((hsubstN _).mpr ((realize_intervalComplexityLeFormula_iff φ k aN).mpr hk))
+
 /-- Every linearly ordered `K ≅[L] M` over a strongly o-minimal `M` is o-minimal. -/
 theorem IsStronglyOMinimal.isOMinimal_of_elementarilyEquivalent {M : Type w} [LinearOrder M]
     [L.Structure M] [L.OrderedStructure M] (hM : L.IsStronglyOMinimal M)
@@ -856,10 +902,12 @@ theorem IsStronglyOMinimal.isOMinimal_of_elementarilyEquivalent {M : Type w} [Li
     exact ⟨fun s _ ↦ (eq_empty_of_isEmpty s) ▸ .empty⟩
   · exact isOMinimal_of_forall_hasUniformIntervalComplexityIn
       (isStronglyOMinimal_iff_forall_hasUniformIntervalComplexityIn.mp hM) hee
+
 /-- Every strongly o-minimal structure is o-minimal. -/
 theorem IsStronglyOMinimal.isOMinimal {M : Type w} [LinearOrder M] [L.Structure M]
     [L.OrderedStructure M] (hM : L.IsStronglyOMinimal M) : L.IsOMinimal M :=
   hM.isOMinimal_of_elementarilyEquivalent rfl
+
 /-- Elementary-equivalence invariance of strong o-minimality across arbitrary universes. -/
 theorem ElementarilyEquivalent.isStronglyOMinimal_iff {M : Type w} {K : Type w'}
     [LinearOrder M] [LinearOrder K] [L.Structure M] [L.Structure K]
@@ -871,14 +919,17 @@ theorem ElementarilyEquivalent.isStronglyOMinimal_iff {M : Type w} {K : Type w'}
    fun hK ↦ ⟨fun N _ _ _ _ ↦ hK.isOMinimal_of_elementarilyEquivalent
       (hee.symm.trans (elementarilyEquivalent_iff.mpr fun σ ↦
         (L.realize_iff_of_model_completeTheory M N σ).symm))⟩⟩
+
 /-- Canonical `IsOrdered` instance on a constant expansion `L[[α]]` of an ordered language `L`. -/
 instance instIsOrderedWithConstants {α : Type*} : (L[[α]]).IsOrdered :=
   ⟨(L.lhomWithConstants α).onRelation leSymb⟩
+
 /-- Compatibility of `≤` on the constant expansion `L[[A]]` of an ordered structure `M`. -/
 theorem orderedStructure_withConstants {M : Type*} [LE M] [L.Structure M]
     [L.OrderedStructure M] (A : Set M) : (L[[A]]).OrderedStructure M :=
   ⟨fun x ↦ (LHom.IsExpansionOn.map_onRelation
     (ϕ := L.lhomWithConstants A) (M := M) leSymb x).to_iff.trans (relMap_leSymb x)⟩
+
 private lemma isOMinimal_of_isEmpty_completeTheory {L₀ : Language} {M₀ : Type*} [IsEmpty M₀]
     [L₀.Structure M₀] (N : Type*) [LinearOrder N] [L₀.Structure N] [N ⊨ L₀.completeTheory M₀] :
     L₀.IsOMinimal N := by
@@ -886,6 +937,7 @@ private lemma isOMinimal_of_isEmpty_completeTheory {L₀ : Language} {M₀ : Typ
     elementarilyEquivalent_iff.mpr fun σ ↦ (L₀.realize_iff_of_model_completeTheory M₀ N σ).symm
   have : IsEmpty N := not_nonempty_iff.mp (mt hee.nonempty_iff.mpr (not_nonempty_iff.mpr ‹_›))
   exact ⟨fun s _ ↦ (eq_empty_of_isEmpty s) ▸ .empty⟩
+
 /-- Naming an arbitrary subset `A ⊆ M` of constants preserves strong o-minimality. -/
 theorem IsStronglyOMinimal.withConstants {M : Type w} [LinearOrder M] [L.Structure M]
     [L.OrderedStructure M] (hM : L.IsStronglyOMinimal M) (A : Set M) :
@@ -916,6 +968,7 @@ theorem IsStronglyOMinimal.withConstants {M : Type w} [LinearOrder M] [L.Structu
       ext (a | p); · simp [eVar, u']
       rcases p with _ | _ <;> simp [eVar, u']
     exact h_eq ▸ hk u'
+
 /-- Naming constants from `A ⊆ M` preserves and reflects strong o-minimality. -/
 theorem isStronglyOMinimal_withConstants_iff {M : Type w} [LinearOrder M] [L.Structure M]
     [L.OrderedStructure M] (A : Set M) :
@@ -929,6 +982,7 @@ theorem isStronglyOMinimal_withConstants_iff {M : Type w} [LinearOrder M] [L.Str
     intro n φ
     obtain ⟨k, hk⟩ := hA n ((L.lhomWithConstants A).onFormula φ)
     exact ⟨k, fun a ↦ by simpa [LHom.realize_onFormula] using hk a⟩
+
 /-- Every strongly o-minimal densely ordered `L`-structure satisfies uniform finiteness. -/
 theorem IsStronglyOMinimal.hasUniformFiniteness {M : Type w} [LinearOrder M] [DenselyOrdered M]
     [L.Structure M] [L.OrderedStructure M] (hM : L.IsStronglyOMinimal M) :
@@ -938,6 +992,7 @@ theorem IsStronglyOMinimal.hasUniformFiniteness {M : Type w} [LinearOrder M] [De
   · refine ⟨fun n φ ↦ ?_⟩
     obtain ⟨k, hk⟩ := (isStronglyOMinimal_iff_forall_hasUniformIntervalComplexityIn.mp hM) n φ
     exact ⟨max k 1, fun a hfin ↦ (hk a).encard_le_max_of_finite hfin⟩
+
 /-- Strongly o-minimal structures have uniformly bounded frontier size on parameter families. -/
 theorem IsStronglyOMinimal.exists_frontier_encard_le {M : Type w} [LinearOrder M]
     [TopologicalSpace M] [OrderTopology M] [L.Structure M] [L.OrderedStructure M]
@@ -947,6 +1002,7 @@ theorem IsStronglyOMinimal.exists_frontier_encard_le {M : Type w} [LinearOrder M
   · exact ⟨0, fun _ ↦ by simp [eq_empty_of_isEmpty]⟩
   · obtain ⟨k, hk⟩ := (isStronglyOMinimal_iff_forall_hasUniformIntervalComplexityIn.mp hM) n φ
     exact ⟨3 * k, fun a ↦ (hk a).encard_frontier_le⟩
+
 /-- Strongly o-minimal dense structures have uniformly bounded isolated fibers. -/
 theorem IsStronglyOMinimal.hasUniformIsolatedFibersIn {M : Type w} [LinearOrder M]
     [DenselyOrdered M] [TopologicalSpace M] [OrderTopology M] [L.Structure M] [L.OrderedStructure M]
@@ -967,6 +1023,7 @@ theorem isStronglyOMinimal_dlo : Theory.IsStronglyOMinimal.{0, 0, w} Language.or
     have : NoTopOrder N := Language.order.noTopOrder_of_dlo N
     have : NoBotOrder N := Language.order.noBotOrder_of_dlo N
     infer_instance
+
 /-- Every dense linear order without endpoints is strongly o-minimal in `Language.order`. -/
 instance instIsStronglyOMinimalOrder (M : Type w) [LinearOrder M] [DenselyOrdered M]
     [NoTopOrder M] [NoBotOrder M]
@@ -977,17 +1034,21 @@ instance instIsStronglyOMinimalOrder (M : Type w) [LinearOrder M] [DenselyOrdere
       (Language.order.realize_iff_of_model_completeTheory M N σ).symm
     exact isStronglyOMinimal_dlo N ((Theory.model_iff _).mpr fun σ hσ ↦
       (hee.realize_sentence σ).mp (Theory.realize_sentence_of_mem Language.order.dlo hσ))
+
 /-- `(ℚ, ≤)` equipped with its canonical `Language.order`-structure is strongly o-minimal. -/
 theorem isStronglyOMinimal_rat_order : @IsStronglyOMinimal Language.order _ ℚ _
     (orderStructure ℚ) (orderedStructure_orderStructure ℚ) := by
   let := orderStructure ℚ; infer_instance
+
 private def ratPredSymb : orderWithUnaryPred.Relations 1 :=
   cast (congr_arg (fun L : Language ↦ L.Relations 1) orderWithUnaryPred_def.symm)
     OrderUnaryPredRel.pred
+
 private def ratIntIntervalFormula : orderWithUnaryPred.Formula (Fin 2 ⊕ Fin 1) :=
   Relations.formula₁ ratPredSymb (Term.var (Sum.inr 0)) ⊓
     Term.le (n := 0) (Term.var (Sum.inl (Sum.inl 0))) (Term.var (Sum.inl (Sum.inr 0))) ⊓
     Term.le (n := 0) (Term.var (Sum.inl (Sum.inr 0))) (Term.var (Sum.inl (Sum.inl 1)))
+
 private lemma realize_ratIntIntervalFormula_fiber (k : ℕ) :
     let := ratOrderIntPredStructure
     {y : ℚ | ratIntIntervalFormula.Realize (Sum.elim ![(0 : ℚ), (k : ℚ)] ![y])} =
@@ -1011,11 +1072,13 @@ private lemma realize_ratIntIntervalFormula_fiber (k : ℕ) :
   · subst hny
     exact ⟨⟨⟨n, by simp⟩, by positivity⟩,
       by exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_coe.mp hn))⟩
+
 private lemma encard_natCast_range_succ_not_le (k : ℕ) :
     ¬ ((Nat.cast : ℕ → ℚ) '' (Finset.range (k + 1) : Set ℕ)).encard ≤ k := by
   rw [Set.InjOn.encard_image Nat.cast_injective.injOn, encard_coe_eq_coe_finsetCard,
     Finset.card_range]
   exact not_le_of_gt (Nat.cast_lt.mpr (Nat.lt_succ_self k))
+
 private lemma not_hasUniformFiniteFibersIn_ratIntIntervalFormula :
     ¬ @Formula.HasUniformFiniteFibersIn orderWithUnaryPred (Fin 2) ratIntIntervalFormula ℚ
       ratOrderIntPredStructure := by
@@ -1024,6 +1087,7 @@ private lemma not_hasUniformFiniteFibersIn_ratIntIntervalFormula :
   have hle := hk ![(0 : ℚ), (k : ℚ)]
   rw [realize_ratIntIntervalFormula_fiber k] at hle
   exact encard_natCast_range_succ_not_le k (hle ((Finset.finite_toSet _).image _))
+
 /-- Nontrivial positive witness for `Formula.HasUniformIntervalComplexityIn` on `(ℚ, ≤)`. -/
 theorem exists_nontrivial_hasUniformIntervalComplexityIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : LinearOrder M) (_ : L.Structure M)
@@ -1032,6 +1096,7 @@ theorem exists_nontrivial_hasUniformIntervalComplexityIn :
   exact ⟨Language.order, ℚ, inferInstance, orderStructure ℚ, ⊤, inferInstance,
     (isStronglyOMinimal_iff_forall_hasUniformIntervalComplexityIn.mp
       isStronglyOMinimal_rat_order) 1 ⊤⟩
+
 /-- Nontrivial negative witness for `Formula.HasUniformIntervalComplexityIn` on `(ℚ, ≤, ℤ)`. -/
 theorem exists_nontrivial_not_hasUniformIntervalComplexityIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : LinearOrder M) (_ : L.Structure M)
@@ -1044,6 +1109,7 @@ theorem exists_nontrivial_not_hasUniformIntervalComplexityIn :
   have h_eq : {y : ℚ | φ.Realize (Sum.elim finZeroElim ![y])} = Set.range (Int.cast : ℤ → ℚ) :=
     Set.ext fun _ ↦ Formula.realize_rel₁
   exact h_eq ▸ (hk finZeroElim).isFiniteUnionOfPointsAndIntervals
+
 /-- Nontrivial positive witness for `Formula.HasUniformFiniteFibersIn` on `(ℚ, ≤)`. -/
 theorem exists_nontrivial_hasUniformFiniteFibersIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : L.Structure M) (φ : L.Formula (Fin 1 ⊕ Fin 1)),
@@ -1051,12 +1117,14 @@ theorem exists_nontrivial_hasUniformFiniteFibersIn :
   let := orderStructure ℚ
   exact ⟨Language.order, ℚ, orderStructure ℚ, ⊤, inferInstance,
     isStronglyOMinimal_rat_order.hasUniformFiniteness.hasUniformFiniteFibersIn 1 ⊤⟩
+
 /-- Nontrivial negative witness for `Formula.HasUniformFiniteFibersIn` on `(ℚ, ≤, ℤ)`. -/
 theorem exists_nontrivial_not_hasUniformFiniteFibersIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : L.Structure M) (φ : L.Formula (Fin 2 ⊕ Fin 1)),
       Nontrivial M ∧ ¬ φ.HasUniformFiniteFibersIn M :=
   ⟨orderWithUnaryPred, ℚ, ratOrderIntPredStructure, ratIntIntervalFormula, inferInstance,
     not_hasUniformFiniteFibersIn_ratIntIntervalFormula⟩
+
 /-- Nontrivial positive witness for `Formula.HasUniformIsolatedFibersIn` on `(ℚ, ≤)`. -/
 theorem exists_nontrivial_hasUniformIsolatedFibersIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : TopologicalSpace M) (_ : L.Structure M)
@@ -1064,6 +1132,7 @@ theorem exists_nontrivial_hasUniformIsolatedFibersIn :
   let := orderStructure ℚ
   exact ⟨Language.order, ℚ, inferInstance, orderStructure ℚ, ⊤, inferInstance,
     isStronglyOMinimal_rat_order.hasUniformIsolatedFibersIn 1 ⊤⟩
+
 /-- Nontrivial negative witness for `Formula.HasUniformIsolatedFibersIn` on `(ℚ, ≤, ℤ)`. -/
 theorem exists_nontrivial_not_hasUniformIsolatedFibersIn :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : TopologicalSpace M) (_ : L.Structure M)
@@ -1089,6 +1158,7 @@ theorem exists_nontrivial_not_hasUniformIsolatedFibersIn :
     · rw [singleton_subset_iff, mem_inter_iff, h_eq]
       exact ⟨⟨by linarith, by linarith⟩, n, hn, rfl⟩
   exact encard_natCast_range_succ_not_le k ((encard_le_encard hsub).trans hle)
+
 /-- Nontrivial positive witness for `FirstOrder.Language.HasUniformFiniteness` on `(ℚ, ≤)`. -/
 theorem exists_nontrivial_hasUniformFiniteness :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : L.Structure M),
@@ -1096,6 +1166,7 @@ theorem exists_nontrivial_hasUniformFiniteness :
   let := orderStructure ℚ
   ⟨Language.order, ℚ, orderStructure ℚ, inferInstance,
     isStronglyOMinimal_rat_order.hasUniformFiniteness⟩
+
 /-- Nontrivial negative witness for `FirstOrder.Language.HasUniformFiniteness` on `(ℚ, ≤, ℤ)`. -/
 theorem exists_nontrivial_not_hasUniformFiniteness :
     ∃ (L : Language.{0, 0}) (M : Type) (_ : L.Structure M),
@@ -1103,6 +1174,7 @@ theorem exists_nontrivial_not_hasUniformFiniteness :
   ⟨orderWithUnaryPred, ℚ, ratOrderIntPredStructure, inferInstance, fun h ↦
     not_hasUniformFiniteFibersIn_ratIntIntervalFormula
       (@HasUniformFiniteness.hasUniformFiniteFibersIn _ ℚ ratOrderIntPredStructure h 2 _)⟩
+
 /-- Nontrivial positive witness for `FirstOrder.Language.Theory.IsStronglyOMinimal`. -/
 theorem Theory.exists_nontrivial_isStronglyOMinimal :
     ∃ (L : Language.{0, 0}) (_ : L.IsOrdered) (T : L.Theory) (M : Type) (_ : LinearOrder M)
@@ -1111,6 +1183,7 @@ theorem Theory.exists_nontrivial_isStronglyOMinimal :
   let := orderStructure ℚ
   ⟨Language.order, inferInstance, Language.order.dlo, ℚ, inferInstance,
     orderStructure ℚ, inferInstance, inferInstance, inferInstance, isStronglyOMinimal_dlo⟩
+
 /-- Nontrivial negative witness for `FirstOrder.Language.Theory.IsStronglyOMinimal`. -/
 theorem Theory.exists_nontrivial_not_isStronglyOMinimal :
     ∃ (L : Language.{0, 0}) (_ : L.IsOrdered) (T : L.Theory) (M : Type) (_ : LinearOrder M)
@@ -1121,12 +1194,14 @@ theorem Theory.exists_nontrivial_not_isStronglyOMinimal :
     ratOrderIntPredStructure, orderedStructure_ratOrderIntPredStructure, inferInstance,
     inferInstance, fun h ↦ not_isOMinimal_ratOrderIntPred
       (@h ℚ _ ratOrderIntPredStructure orderedStructure_ratOrderIntPredStructure inferInstance)⟩
+
 /-- Nontrivial positive witness for `FirstOrder.Language.IsStronglyOMinimal` on `(ℚ, ≤)`. -/
 theorem exists_nontrivial_isStronglyOMinimal :
     ∃ (L : Language.{0, 0}) (_ : L.IsOrdered) (M : Type) (_ : LinearOrder M)
       (_ : L.Structure M) (_ : L.OrderedStructure M), Nontrivial M ∧ L.IsStronglyOMinimal M :=
   ⟨Language.order, inferInstance, ℚ, inferInstance, orderStructure ℚ,
     orderedStructure_orderStructure ℚ, inferInstance, isStronglyOMinimal_rat_order⟩
+
 /-- Nontrivial negative witness for `FirstOrder.Language.IsStronglyOMinimal` on `(ℚ, ≤, ℤ)`. -/
 theorem exists_nontrivial_not_isStronglyOMinimal :
     ∃ (L : Language.{0, 0}) (_ : L.IsOrdered) (M : Type) (_ : LinearOrder M)

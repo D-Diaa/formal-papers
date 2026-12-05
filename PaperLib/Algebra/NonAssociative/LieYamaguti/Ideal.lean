@@ -218,17 +218,23 @@ instance instInfSet : InfSet (Subalgebra LY) where
 
 /-- Underlying submodule of `⊥ : Subalgebra LY`. -/
 @[simp] theorem bot_toSubmodule : (⊥ : Subalgebra LY).toSubmodule = ⊥ := by rfl
+
 /-- Membership in `⊥ : Subalgebra LY`. -/
 @[simp] theorem mem_bot {x : G} : x ∈ (⊥ : Subalgebra LY) ↔ x = 0 := Submodule.mem_bot R
+
 /-- Underlying submodule of `⊤ : Subalgebra LY`. -/
 @[simp] theorem top_toSubmodule : (⊤ : Subalgebra LY).toSubmodule = ⊤ := by rfl
+
 /-- Every element belongs to `⊤ : Subalgebra LY`. -/
 @[simp] theorem mem_top (x : G) : x ∈ (⊤ : Subalgebra LY) := trivial
+
 /-- Underlying submodule of `S₁ ⊓ S₂`. -/
 @[simp] theorem inf_toSubmodule (S₁ S₂ : Subalgebra LY) :
     (S₁ ⊓ S₂).toSubmodule = S₁.toSubmodule ⊓ S₂.toSubmodule := by rfl
+
 /-- Membership in the intersection of two subalgebras. -/
 @[simp] theorem mem_inf {S₁ S₂ : Subalgebra LY} {x : G} : x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ := Iff.rfl
+
 /-- Underlying submodule of `sInf T`. -/
 @[simp] theorem sInf_toSubmodule (T : Set (Subalgebra LY)) :
     (sInf T).toSubmodule = sInf (toSubmodule '' T) := by rfl
@@ -577,23 +583,31 @@ instance instSupSet : SupSet (Ideal LY) where
 
 /-- Underlying submodule of `⊥ : Ideal LY`. -/
 @[simp] theorem bot_toSubmodule : (⊥ : Ideal LY).toSubmodule = ⊥ := by rfl
+
 /-- Membership in `⊥ : Ideal LY`. -/
 @[simp] theorem mem_bot {x : G} : x ∈ (⊥ : Ideal LY) ↔ x = 0 := Submodule.mem_bot R
+
 /-- Underlying submodule of `⊤ : Ideal LY`. -/
 @[simp] theorem top_toSubmodule : (⊤ : Ideal LY).toSubmodule = ⊤ := by rfl
+
 /-- Every element belongs to `⊤ : Ideal LY`. -/
 @[simp] theorem mem_top (x : G) : x ∈ (⊤ : Ideal LY) := trivial
+
 /-- Underlying submodule of `I ⊓ J`. -/
 @[simp] theorem inf_toSubmodule (I J : Ideal LY) :
     (I ⊓ J).toSubmodule = I.toSubmodule ⊓ J.toSubmodule := by rfl
+
 /-- Membership in the intersection of two ideals. -/
 @[simp] theorem mem_inf {I J : Ideal LY} {x : G} : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 /-- Underlying submodule of `I ⊔ J`. -/
 @[simp] theorem sup_toSubmodule (I J : Ideal LY) :
     (I ⊔ J).toSubmodule = I.toSubmodule ⊔ J.toSubmodule := by rfl
+
 /-- Underlying submodule of `sInf S`. -/
 @[simp] theorem sInf_toSubmodule (S : Set (Ideal LY)) :
     (sInf S).toSubmodule = sInf (toSubmodule '' S) := by rfl
+
 /-- Underlying submodule of `sSup S`. -/
 @[simp] theorem sSup_toSubmodule (S : Set (Ideal LY)) :
     (sSup S).toSubmodule = sSup (toSubmodule '' S) := by rfl

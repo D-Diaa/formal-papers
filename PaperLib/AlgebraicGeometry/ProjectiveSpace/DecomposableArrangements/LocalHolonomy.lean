@@ -112,12 +112,16 @@ private lemma TrivialLieFinsupp.val_injective (R α : Type*) [CommRing R] :
 
 private instance instZeroTrivialLieFinsupp (R α : Type*) [CommRing R] :
     Zero (TrivialLieFinsupp R α) := ⟨⟨0⟩⟩
+
 private instance instAddTrivialLieFinsupp (R α : Type*) [CommRing R] :
     Add (TrivialLieFinsupp R α) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance instNegTrivialLieFinsupp (R α : Type*) [CommRing R] :
     Neg (TrivialLieFinsupp R α) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance instSubTrivialLieFinsupp (R α : Type*) [CommRing R] :
     Sub (TrivialLieFinsupp R α) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance instSMulTrivialLieFinsupp (S R α : Type*) [CommRing R] [SMul S (α →₀ R)] :
     SMul S (TrivialLieFinsupp R α) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
@@ -735,12 +739,16 @@ private lemma Heisenberg3.toProd_injective {R : Type*} :
   rintro ⟨a₁, b₁, c₁⟩ ⟨a₂, b₂, c₂⟩ h; simpa [Heisenberg3.toProd] using h
 
 private instance instZeroHeisenberg3 (R : Type*) [Zero R] : Zero (Heisenberg3 R) := ⟨⟨0, 0, 0⟩⟩
+
 private instance instAddHeisenberg3 (R : Type*) [Add R] : Add (Heisenberg3 R) :=
   ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b, x.c + y.c⟩⟩
+
 private instance instNegHeisenberg3 (R : Type*) [Neg R] : Neg (Heisenberg3 R) :=
   ⟨fun x ↦ ⟨-x.a, -x.b, -x.c⟩⟩
+
 private instance instSubHeisenberg3 (R : Type*) [Sub R] : Sub (Heisenberg3 R) :=
   ⟨fun x y ↦ ⟨x.a - y.a, x.b - y.b, x.c - y.c⟩⟩
+
 private instance instSMulHeisenberg3 (S R : Type*) [SMul S R] : SMul S (Heisenberg3 R) :=
   ⟨fun s x ↦ ⟨s • x.a, s • x.b, s • x.c⟩⟩
 
@@ -753,20 +761,26 @@ private instance instModuleHeisenberg3 (R : Type*) [CommRing R] : Module R (Heis
   Heisenberg3.toProd_injective.module R ⟨⟨Heisenberg3.toProd, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
 
 @[simp] private lemma Heisenberg3.zero_a {R : Type*} [Zero R] : (0 : Heisenberg3 R).a = 0 := rfl
+
 @[simp] private lemma Heisenberg3.zero_b {R : Type*} [Zero R] : (0 : Heisenberg3 R).b = 0 := rfl
+
 @[simp] private lemma Heisenberg3.zero_c {R : Type*} [Zero R] : (0 : Heisenberg3 R).c = 0 := rfl
 
 @[simp] private lemma Heisenberg3.add_a {R : Type*} [Add R] (x y : Heisenberg3 R) :
     (x + y).a = x.a + y.a := rfl
+
 @[simp] private lemma Heisenberg3.add_b {R : Type*} [Add R] (x y : Heisenberg3 R) :
     (x + y).b = x.b + y.b := rfl
+
 @[simp] private lemma Heisenberg3.add_c {R : Type*} [Add R] (x y : Heisenberg3 R) :
     (x + y).c = x.c + y.c := rfl
 
 @[simp] private lemma Heisenberg3.smul_a {R : Type*} [CommRing R] (t : R) (x : Heisenberg3 R) :
     (t • x).a = t * x.a := rfl
+
 @[simp] private lemma Heisenberg3.smul_b {R : Type*} [CommRing R] (t : R) (x : Heisenberg3 R) :
     (t • x).b = t * x.b := rfl
+
 @[simp] private lemma Heisenberg3.smul_c {R : Type*} [CommRing R] (t : R) (x : Heisenberg3 R) :
     (t • x).c = t * x.c := rfl
 
@@ -783,8 +797,10 @@ private instance instLieRingHeisenberg3 (R : Type*) [CommRing R] : LieRing (Heis
 
 @[simp] private lemma Heisenberg3.lie_a {R : Type*} [CommRing R] (x y : Heisenberg3 R) :
     ⁅x, y⁆.a = 0 := rfl
+
 @[simp] private lemma Heisenberg3.lie_b {R : Type*} [CommRing R] (x y : Heisenberg3 R) :
     ⁅x, y⁆.b = 0 := rfl
+
 @[simp] private lemma Heisenberg3.lie_c {R : Type*} [CommRing R] (x y : Heisenberg3 R) :
     ⁅x, y⁆.c = x.a * y.b - y.a * x.b := rfl
 

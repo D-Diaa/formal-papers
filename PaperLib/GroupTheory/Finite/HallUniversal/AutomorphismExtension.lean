@@ -453,11 +453,14 @@ private theorem extGen_inr_eq {K : Type u} [Group K] {L₁ L₂ : FinSubgroup K}
 /-- Full choice of right-coset sections across all finite subgroups of `K`. -/
 abbrev SectionFamily (K : Type u) [Group K] : Type u :=
   ∀ L : FinSubgroup K, RightCosetSection L.1
+
 /-- `SectionFamily K` is inhabited via `Quotient.out` on each finite subgroup. -/
 noncomputable instance instInhabitedSectionFamily (K : Type u) [Group K] :
     Inhabited (SectionFamily K) := ⟨fun _ ↦ default⟩
+
 /-- Finitely supported direct product of finite symmetric groups `Perm (Fin n)`. -/
 abbrev AuxPermGroup : Type := finMulSupportSubgroup (fun n : ℕ ↦ Equiv.Perm (Fin n))
+
 /-- Single-coordinate inclusion `Equiv.Perm (Fin n) →* AuxPermGroup`. -/
 def auxSingleHom (n : ℕ) : Equiv.Perm (Fin n) →* AuxPermGroup where
   toFun τ := ⟨Pi.mulSingle n τ, mem_finMulSupportSubgroup_iff.mpr <|
@@ -468,35 +471,45 @@ def auxSingleHom (n : ℕ) : Equiv.Perm (Fin n) →* AuxPermGroup where
   map_mul' σ τ := Subtype.ext <| funext fun m ↦ by
     by_cases h : m = n; · subst h; simp
     · simp [Pi.mulSingle_eq_of_ne (M := fun k : ℕ ↦ Equiv.Perm (Fin k)) h]
+
 @[simp] theorem coe_auxSingleHom_apply (n : ℕ) (τ : Equiv.Perm (Fin n)) :
     (auxSingleHom n τ : ∀ m : ℕ, Equiv.Perm (Fin m)) = Pi.mulSingle n τ := by rfl
+
 private theorem auxSingleHom_injective (n : ℕ) : Function.Injective (auxSingleHom n) :=
   fun _ _ h ↦ by simpa [auxSingleHom] using congr_fun (congr_arg Subtype.val h) n
+
 /-- Generator evaluation for a fixed section family `s : SectionFamily K`. -/
 def evalExtGen {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     (s : SectionFamily K) : ExtGen K → cosetPermSubgroup K × AuxPermGroup
   | .inl k => (cosetPermLeftReg K k, 1)
   | .inr L σ => (by have := L.2; exact sectionPermHom L.1 (s L) σ, 1)
   | .univ n τ => (1, auxSingleHom n τ)
+
 @[simp] theorem evalExtGen_inl {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     (s : SectionFamily K) (k : K) : evalExtGen s (.inl k) = (cosetPermLeftReg K k, 1) := by rfl
+
 @[simp] theorem evalExtGen_univ {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     (s : SectionFamily K) (n : ℕ) (τ : Equiv.Perm (Fin n)) :
     evalExtGen s (.univ n τ) = (1, auxSingleHom n τ) := by rfl
+
 /-- Free-group representation associated to a section family `s : SectionFamily K`. -/
 def evalExtHom {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     (s : SectionFamily K) : FreeGroup (ExtGen K) →* cosetPermSubgroup K × AuxPermGroup :=
   FreeGroup.lift (evalExtGen s)
+
 @[simp] theorem evalExtHom_of {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     (s : SectionFamily K) (g : ExtGen K) :
     evalExtHom s (FreeGroup.of g) = evalExtGen s g := by simp [evalExtHom]
+
 /-- Normal intersection of representation kernels across all `SectionFamily K`. -/
 def extKer (K : Type u) [Group K] [TauCeti.Group.IsLocallyFinite K] :
     Subgroup (FreeGroup (ExtGen K)) := ⨅ s : SectionFamily K, (evalExtHom s).ker
+
 theorem mem_extKer_iff {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     {w : FreeGroup (ExtGen K)} :
     w ∈ extKer K ↔ ∀ s : SectionFamily K, evalExtHom s w = 1 := by
   simp [extKer]
+
 /-- `extKer K` is a normal subgroup of `FreeGroup (ExtGen K)`. -/
 instance instNormalExtKer (K : Type u) [Group K] [TauCeti.Group.IsLocallyFinite K] :
     (extKer K).Normal where
@@ -512,8 +525,10 @@ namespace EquivariantLFExt
 /-- Group structure on `EquivariantLFExt K`. -/
 instance instGroup (K : Type u) [Group K] [TauCeti.Group.IsLocallyFinite K] :
     Group (EquivariantLFExt K) := inferInstanceAs (Group (FreeGroup (ExtGen K) ⧸ extKer K))
+
 private def mkHom (K : Type u) [Group K] [TauCeti.Group.IsLocallyFinite K] :
     FreeGroup (ExtGen K) →* EquivariantLFExt K := QuotientGroup.mk' (extKer K)
+
 private theorem mkHom_eq_iff {K : Type u} [Group K] [TauCeti.Group.IsLocallyFinite K]
     {w₁ w₂ : FreeGroup (ExtGen K)} :
     mkHom K w₁ = mkHom K w₂ ↔ ∀ s : SectionFamily K, evalExtHom s w₁ = evalExtHom s w₂ := by
@@ -885,37 +900,48 @@ end EquivariantLFExt
 section PaoliniShelah
 private structure LFGroupStage : Type (u + 1) where
   (carrier : Type u) (instGroup : Group carrier) (instLF : TauCeti.Group.IsLocallyFinite carrier)
+
 private def iterStagePkg (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G] :
     ℕ → LFGroupStage.{u}
   | 0 => ⟨G, inferInstance, inferInstance⟩
   | n + 1 => let P := iterStagePkg G n; let _ := P.instGroup; let _ := P.instLF
              ⟨EquivariantLFExt P.carrier, inferInstance, inferInstance⟩
+
 private abbrev iterStage (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G] (n : ℕ) :
     Type u := (iterStagePkg G n).carrier
+
 private instance instGroupIterStage (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G]
     (n : ℕ) : Group (iterStage G n) := (iterStagePkg G n).instGroup
+
 private instance instLFIterStage (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G]
     (n : ℕ) : TauCeti.Group.IsLocallyFinite (iterStage G n) := (iterStagePkg G n).instLF
+
 private instance instCountableIterStage (G : Type u) [Group G] [Countable G]
     [TauCeti.Group.IsLocallyFinite G] : ∀ n : ℕ, Countable (iterStage G n)
   | 0 => inferInstanceAs (Countable G)
   | n + 1 => let _ := instCountableIterStage G n; EquivariantLFExt.instCountable
+
 private def iterStep (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G] (n : ℕ) :
     iterStage G n →* iterStage G (n + 1) := EquivariantLFExt.inlHom (iterStage G n)
+
 private theorem iterStep_injective (G : Type u) [Group G] [TauCeti.Group.IsLocallyFinite G]
     (n : ℕ) : Function.Injective (iterStep G n) := EquivariantLFExt.inlHom_injective (iterStage G n)
+
 private def iterAut {G : Type u} [Group G] [TauCeti.Group.IsLocallyFinite G]
     (α : MulAut G) : ∀ n : ℕ, MulAut (iterStage G n)
   | 0 => α
   | n + 1 => EquivariantLFExt.mapAut (iterStage G n) (iterAut α n)
+
 private theorem iterAut_comm {G : Type u} [Group G] [TauCeti.Group.IsLocallyFinite G]
     (α : MulAut G) (n : ℕ) (x : iterStage G n) :
     iterAut α (n + 1) (iterStep G n x) = iterStep G n (iterAut α n x) :=
   EquivariantLFExt.mapAut_inlHom (iterAut α n) x
+
 private theorem iterAut_one {G : Type u} [Group G] [TauCeti.Group.IsLocallyFinite G] :
     ∀ n : ℕ, iterAut (1 : MulAut G) n = 1
   | 0 => rfl
   | n + 1 => by dsimp only [iterAut]; rw [iterAut_one n]; exact map_one _
+
 private theorem iterAut_mul {G : Type u} [Group G] [TauCeti.Group.IsLocallyFinite G]
     (α β : MulAut G) : ∀ n : ℕ, iterAut (α * β) n = iterAut α n * iterAut β n
   | 0 => rfl

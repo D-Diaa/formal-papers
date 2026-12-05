@@ -51,17 +51,21 @@ section ParameterSliceAndEquilibrium
 /-- Parameter-radius neighborhood $\{(u, p) : u \in U_{\mathrm{adm}} \wedge \|p\| < r(u)\}$. -/
 def parameterSliceSet {U P : Type*} [Norm P] (Uadm : Set U) (r : U → ℝ) : Set (U × P) :=
   {up : U × P | up.1 ∈ Uadm ∧ ‖up.2‖ < r up.1}
+
 /-- Definitional expansion of `Dynamics.parameterSliceSet`. -/
 lemma parameterSliceSet_def {U P : Type*} [Norm P] (Uadm : Set U) (r : U → ℝ) :
     parameterSliceSet (P := P) Uadm r = {up : U × P | up.1 ∈ Uadm ∧ ‖up.2‖ < r up.1} := rfl
+
 /-- Membership criterion for `Dynamics.parameterSliceSet`. -/
 @[simp, grind =]
 lemma mem_parameterSliceSet_iff {U P : Type*} [Norm P] (Uadm : Set U) (r : U → ℝ) (up : U × P) :
     up ∈ parameterSliceSet (P := P) Uadm r ↔ up.1 ∈ Uadm ∧ ‖up.2‖ < r up.1 := Iff.rfl
+
 /-- If $u \in U_{\mathrm{adm}}$ and $0 < r(u)$, then $(u, 0) \in \Omega(U_{\mathrm{adm}}, r)$. -/
 lemma zero_mem_parameterSliceSet {U P : Type*} [SeminormedAddCommGroup P] {Uadm : Set U}
     {r : U → ℝ} {u : U} (hu : u ∈ Uadm) (hr : 0 < r u) :
     (u, (0 : P)) ∈ parameterSliceSet (P := P) Uadm r := by simp [hu, hr]
+
 /-- If $u \in U_{\mathrm{adm}}$ and $0 < r(u)$, then $(u, p) \in \Omega(U_{\mathrm{adm}}, r)$
 eventually as $p \to 0$. -/
 lemma eventually_mem_parameterSliceSet_nhds_zero {U P : Type*} [SeminormedAddCommGroup P]
@@ -69,6 +73,7 @@ lemma eventually_mem_parameterSliceSet_nhds_zero {U P : Type*} [SeminormedAddCom
     ∀ᶠ p : P in 𝓝 0, (u, p) ∈ parameterSliceSet (P := P) Uadm r := by
   filter_upwards [Metric.ball_mem_nhds (0 : P) hr] with p hp
   rw [Metric.mem_ball, dist_zero_right] at hp; exact ⟨hu, hp⟩
+
 /-- On open $U_{\mathrm{adm}}$ with continuous $r$, membership persists for $u'$ near $u$. -/
 lemma eventually_mem_parameterSliceSet_nhds_amp {U P : Type*} [TopologicalSpace U] [Norm P]
     {Uadm : Set U} {r : U → ℝ} (hopen : IsOpen Uadm) (hcont : ContinuousOn r Uadm)
@@ -77,6 +82,7 @@ lemma eventually_mem_parameterSliceSet_nhds_amp {U P : Type*} [TopologicalSpace 
   have hu := hopen.mem_nhds hmem.1
   filter_upwards [hu, ((hcont u hmem.1).continuousAt hu).eventually (lt_mem_nhds hmem.2)]
     with u' hu' hlt'; exact ⟨hu', hlt'⟩
+
 /-- Openness of $\Omega(U_{\mathrm{adm}}, r)$ for open $U_{\mathrm{adm}}$ and continuous $r$. -/
 lemma isOpen_parameterSliceSet {U P : Type*} [TopologicalSpace U] [SeminormedAddCommGroup P]
     {Uadm : Set U} {r : U → ℝ} (hopen : IsOpen Uadm) (hcont : ContinuousOn r Uadm) :
@@ -94,9 +100,11 @@ lemma isOpen_parameterSliceSet {U P : Type*} [TopologicalSpace U] [SeminormedAdd
 /-- Admissible equilibrium locus $\{(\iota_V(u), 0) : u \in U_{\mathrm{adm}}\}$. -/
 def admissibleEquilSet {U P V : Type*} [Zero P] (Uadm : Set U) (ιV : U → V) : Set (V × P) :=
   (fun u ↦ (ιV u, (0 : P))) '' Uadm
+
 /-- Definitional expansion of `Dynamics.admissibleEquilSet`. -/
 lemma admissibleEquilSet_def {U P V : Type*} [Zero P] (Uadm : Set U) (ιV : U → V) :
     admissibleEquilSet (P := P) Uadm ιV = (fun u ↦ (ιV u, (0 : P))) '' Uadm := rfl
+
 /-- Membership criterion for `Dynamics.admissibleEquilSet`. -/
 @[simp, grind =]
 lemma mem_admissibleEquilSet_iff {U P V : Type*} [Zero P] (Uadm : Set U) (ιV : U → V)
@@ -116,15 +124,18 @@ def IsSmoothNearEquilSet (Uadm : Set U) (ιV : U → V) (F : V × P → W) (Bop 
     (m : ℕ) : Prop :=
   ∃ Ω₀ : Set (V × P), IsOpen Ω₀ ∧ admissibleEquilSet Uadm ιV ⊆ Ω₀ ∧
     ContDiffOn ℝ m F Ω₀ ∧ ContDiffOn ℝ m Bop Ω₀
+
 /-- Definitional expansion of `Dynamics.IsSmoothNearEquilSet`. -/
 lemma isSmoothNearEquilSet_def (Uadm : Set U) (ιV : U → V) (F : V × P → W) (Bop : V × P → B)
     (m : ℕ) : IsSmoothNearEquilSet Uadm ιV F Bop m = (∃ Ω₀ : Set (V × P), IsOpen Ω₀ ∧
       admissibleEquilSet Uadm ιV ⊆ Ω₀ ∧ ContDiffOn ℝ m F Ω₀ ∧ ContDiffOn ℝ m Bop Ω₀) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsSmoothNearEquilSet`. -/
 @[simp, grind =]
 lemma isSmoothNearEquilSet_iff (Uadm : Set U) (ιV : U → V) (F : V × P → W) (Bop : V × P → B)
     (m : ℕ) : IsSmoothNearEquilSet Uadm ιV F Bop m ↔ ∃ Ω₀ : Set (V × P), IsOpen Ω₀ ∧
       admissibleEquilSet Uadm ιV ⊆ Ω₀ ∧ ContDiffOn ℝ m F Ω₀ ∧ ContDiffOn ℝ m Bop Ω₀ := Iff.rfl
+
 /-- Monotonicity of `Dynamics.IsSmoothNearEquilSet` in the regularity order $m$. -/
 lemma IsSmoothNearEquilSet.of_le {Uadm : Set U} {ιV : U → V} {F : V × P → W} {Bop : V × P → B}
     {m₁ m₂ : ℕ} (h : IsSmoothNearEquilSet Uadm ιV F Bop m₂) (hle : m₁ ≤ m₂) :
@@ -154,6 +165,7 @@ def IsSemilinearNearEquilSet (Uadm : Set U) (j : V →L[ℝ] W) (πV : V →L[�
       ∀ vp ∈ Ω₀, πV vp.1 ∈ Uadm ∧ (j vp.1, vp.2) ∈ ΩW ∧
         F vp = A (πV vp.1) vp.1 + NF (j vp.1, vp.2) ∧
         Bop vp = Blin vp.1 + NB (j vp.1, vp.2)
+
 /-- Definitional expansion of `Dynamics.IsSemilinearNearEquilSet`. -/
 lemma isSemilinearNearEquilSet_def (Uadm : Set U) (j : V →L[ℝ] W) (πV : V →L[ℝ] U)
     (ιV : U → V) (F : V × P → W) (Bop : V × P → B) (m : ℕ) :
@@ -166,6 +178,7 @@ lemma isSemilinearNearEquilSet_def (Uadm : Set U) (j : V →L[ℝ] W) (πV : V �
       ∀ vp ∈ Ω₀, πV vp.1 ∈ Uadm ∧ (j vp.1, vp.2) ∈ ΩW ∧
         F vp = A (πV vp.1) vp.1 + NF (j vp.1, vp.2) ∧
         Bop vp = Blin vp.1 + NB (j vp.1, vp.2)) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsSemilinearNearEquilSet`. -/
 @[grind =]
 lemma isSemilinearNearEquilSet_iff (Uadm : Set U) (j : V →L[ℝ] W) (πV : V →L[ℝ] U)
@@ -179,6 +192,7 @@ lemma isSemilinearNearEquilSet_iff (Uadm : Set U) (j : V →L[ℝ] W) (πV : V �
       ∀ vp ∈ Ω₀, πV vp.1 ∈ Uadm ∧ (j vp.1, vp.2) ∈ ΩW ∧
         F vp = A (πV vp.1) vp.1 + NF (j vp.1, vp.2) ∧
         Bop vp = Blin vp.1 + NB (j vp.1, vp.2) := Iff.rfl
+
 /-- Monotonicity of `Dynamics.IsSemilinearNearEquilSet` in the regularity order $m$. -/
 lemma IsSemilinearNearEquilSet.of_le {Uadm : Set U} {j : V →L[ℝ] W} {πV : V →L[ℝ] U}
     {ιV : U → V} {F : V × P → W} {Bop : V × P → B} {m₁ m₂ : ℕ}
@@ -187,6 +201,7 @@ lemma IsSemilinearNearEquilSet.of_le {Uadm : Set U} {j : V →L[ℝ] W} {πV : V
   obtain ⟨ΩW, A, Blin, NF, NB, hΩW, hmem, hA, hNF, hNB, Ω₀, hΩ₀, hsub, heq⟩ := h
   exact ⟨ΩW, A, Blin, NF, NB, hΩW, hmem, hA.of_le (by exact_mod_cast hle),
     hNF.of_le (by exact_mod_cast hle), hNB.of_le (by exact_mod_cast hle), Ω₀, hΩ₀, hsub, heq⟩
+
 /-- Every $C^m$ semilinear evolutionary system near $\mathbb{E}_0(U_{\mathrm{adm}})$ satisfies
 `Dynamics.IsSmoothNearEquilSet` of the same order $m$. -/
 theorem IsSemilinearNearEquilSet.isSmoothNearEquilSet {Uadm : Set U} {j : V →L[ℝ] W}
@@ -206,6 +221,7 @@ theorem IsSemilinearNearEquilSet.isSmoothNearEquilSet {Uadm : Set U} {j : V →L
       (hNB.comp hj_cd fun vp hvp ↦ (heq vp hvp).2.1)
   exact ⟨Ω₀, hΩ₀, hsub, hF_rhs.congr fun vp hvp ↦ (heq vp hvp).2.2.1,
     hB_rhs.congr fun vp hvp ↦ (heq vp hvp).2.2.2⟩
+
 /-- Any $C^m$-smooth bounded Banach-space ODE ($j = \mathrm{id}_V$, $\mathcal{B} = 0$) over an open
 base $U_{\mathrm{adm}}$ with amplitude splitting $(\Pi, \iota)$ satisfies
 `Dynamics.IsSemilinearNearEquilSet`. -/
@@ -251,6 +267,7 @@ def IsDissipativeSlowSystem : Prop :=
     ∃ (N : Seminorm ℝ W) (c₁ c₂ : ℝ), 0 < c₁ ∧ 0 < c₂ ∧ (∀ z : W, N z ≤ c₂ * ‖z‖) ∧
       (∀ z : W, πW z = 0 → c₁ * ‖z‖ ≤ N z) ∧ ∀ (w : V) (lam : ℝ), 0 ≤ lam → πW (j w) = 0 →
         fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0 → (lam + ν u) * N (j w) ≤ N (lam • j w - L u w)
+
 /-- Definitional expansion of `Dynamics.IsDissipativeSlowSystem`. -/
 lemma isDissipativeSlowSystem_def : IsDissipativeSlowSystem Uadm j F Bop πV πW ιV L ν =
   (IsOpen Uadm ∧ (∀ u ∈ Uadm, ∀ w : V, j w = 0 → fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0 →
@@ -264,6 +281,7 @@ lemma isDissipativeSlowSystem_def : IsDissipativeSlowSystem Uadm j F Bop πV πW
       (∀ z : W, πW z = 0 → c₁ * ‖z‖ ≤ N z) ∧ ∀ (w : V) (lam : ℝ), 0 ≤ lam → πW (j w) = 0 →
         fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0 →
         (lam + ν u) * N (j w) ≤ N (lam • j w - L u w)) := rfl
+
 /-- Sectorial evolutionary slow-manifold system strengthening `Dynamics.IsDissipativeSlowSystem`
 with bordered resolvent surjectivity, complex sectorial resolvent bounds, $W$-factoring amplitude
 gauge $\Pi_V = \tilde\Pi_V \circ j$, and elliptic boundary-lifting resolvent smoothing. -/
@@ -279,6 +297,7 @@ def IsSectorialSlowSystem : Prop :=
   ∀ u ∈ Uadm, ∃ θ Cb : ℝ, 0 < θ ∧ 0 < Cb ∧ ∀ (lam : ℝ) (w : V), 0 ≤ lam → πW (j w) = 0 →
     lam • j w - L u w = 0 →
       (lam + ν u) ^ θ * ‖j w‖ ≤ Cb * ‖fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w‖
+
 /-- Definitional expansion of `Dynamics.IsSectorialSlowSystem`. -/
 lemma isSectorialSlowSystem_def : IsSectorialSlowSystem Uadm j F Bop πV πW ιV L ν =
   (IsDissipativeSlowSystem Uadm j F Bop πV πW ιV L ν ∧
@@ -352,38 +371,50 @@ variable (hE : IsDissipativeSlowSystem Uadm j F Bop πV πW ιV L ν)
 include hE
 /-- The admissible amplitude set $U_{\mathrm{adm}}$ is open. -/
 lemma isOpen_admissibleBase : IsOpen Uadm := hE.1
+
 /-- Injectivity of $j$ on the linearized boundary kernel at $\iota_V(u)$. -/
 lemma eq_zero_of_domainEmbed_eq_zero {u : U} (hu : u ∈ Uadm) {w : V} (hj : j w = 0)
     (hw_bc : fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0) : w = 0 := hE.2.1 u hu w hj hw_bc
+
 /-- The amplitude gauge $\Pi_V$ and equilibrium embedding $\iota_V$ form an amplitude splitting. -/
 lemma isAmplitudeSplitting_ampGauge : IsAmplitudeSplitting πV ιV := hE.2.2.1
+
 /-- The composite spectral projection $\Pi_W \circ j$ and $\iota_V$ form an amplitude splitting. -/
 lemma isAmplitudeSplitting_spectralProj : IsAmplitudeSplitting (πW.comp j) ιV := hE.2.2.2.1
+
 /-- Every admissible equilibrium $(\iota_V(u), 0)$ is a zero of $\mathcal{F}$. -/
 lemma evolutionOp_equilEmbed_zero {u : U} (hu : u ∈ Uadm) : F (ιV u, 0) = 0 := hE.2.2.2.2.1 u hu
+
 /-- Every admissible equilibrium $(\iota_V(u), 0)$ satisfies $\mathcal{B}(\iota_V(u), 0) = 0$. -/
 lemma boundaryOp_equilEmbed_zero {u : U} (hu : u ∈ Uadm) : Bop (ιV u, 0) = 0 := hE.2.2.2.2.2.1 u hu
+
 /-- The slice $v \mapsto \mathcal{F}(v, 0)$ has Fréchet derivative $L_u$ at $\iota_V(u)$. -/
 lemma hasFDerivAt_evolutionOp_zero {u : U} (hu : u ∈ Uadm) :
     HasFDerivAt (fun v ↦ F (v, 0)) (L u) (ιV u) := hE.2.2.2.2.2.2.1 u hu
+
 /-- The slice $v \mapsto \mathcal{B}(v, 0)$ is Fréchet differentiable at $\iota_V(u)$. -/
 lemma differentiableAt_boundaryOp_zero {u : U} (hu : u ∈ Uadm) :
     DifferentiableAt ℝ (fun v ↦ Bop (v, 0)) (ιV u) := hE.2.2.2.2.2.2.2.1 u hu
+
 /-- The linearized operator $L_u$ annihilates the equilibrium tangent range $\iota_V(U)$. -/
 lemma linearizedOp_equilEmbed_eq_zero {u : U} (hu : u ∈ Uadm) (du : U) :
     L u (ιV du) = 0 := (hE.2.2.2.2.2.2.2.2 u hu).1 du
+
 /-- The linearized operator $L_u$ maps the linearized boundary kernel into $\ker \Pi_W$. -/
 lemma spectralProj_linearizedOp_eq_zero {u : U} (hu : u ∈ Uadm) {w : V}
     (hw_bc : fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0) :
     πW (L u w) = 0 := (hE.2.2.2.2.2.2.2.2 u hu).2.1 w hw_bc
+
 /-- The fast decay rate $\nu(u)$ is strictly positive on $U_{\mathrm{adm}}$. -/
 lemma decayRate_pos {u : U} (hu : u ∈ Uadm) : 0 < ν u := (hE.2.2.2.2.2.2.2.2 u hu).2.2.1
+
 /-- Existence of an equivalent dissipative seminorm on $\ker \Pi_W$ at $u \in U_{\mathrm{adm}}$. -/
 lemma exists_dissipative_seminorm {u : U} (hu : u ∈ Uadm) :
     ∃ (N : Seminorm ℝ W) (c₁ c₂ : ℝ), 0 < c₁ ∧ 0 < c₂ ∧ (∀ z : W, N z ≤ c₂ * ‖z‖) ∧
       (∀ z : W, πW z = 0 → c₁ * ‖z‖ ≤ N z) ∧ ∀ (w : V) (lam : ℝ), 0 ≤ lam → πW (j w) = 0 →
         fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0 →
         (lam + ν u) * N (j w) ≤ N (lam • j w - L u w) := (hE.2.2.2.2.2.2.2.2 u hu).2.2.2
+
 /-- Derived Hille--Yosida Banach-norm resolvent bound with constant $M \ge 1$. -/
 theorem exists_resolvent_norm_bound {u : U} (hu : u ∈ Uadm) :
     ∃ M : ℝ, 1 ≤ M ∧ ∀ (w : V) (lam : ℝ), 0 ≤ lam → πW (j w) = 0 →
@@ -397,6 +428,7 @@ theorem exists_resolvent_norm_bound {u : U} (hu : u ∈ Uadm) :
   have hdiv : (lam + ν u) * ‖j w‖ ≤ (c₂ / c₁) * ‖lam • j w - L u w‖ := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hc₁]; linarith
   exact hdiv.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
+
 /-- Tangency of $\iota_V$ to the linearized boundary kernel at $\iota_V(u)$. -/
 theorem fderiv_boundaryOp_equilEmbed_eq_zero {u : U} (hu : u ∈ Uadm) (du : U) :
     fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) (ιV du) = 0 :=
@@ -404,6 +436,7 @@ theorem fderiv_boundaryOp_equilEmbed_eq_zero {u : U} (hu : u ∈ Uadm) (du : U) 
     ιV.hasFDerivAt).unique ((hasFDerivAt_const (0 : B) u).congr_of_eventuallyEq <|
       Filter.eventually_of_mem (hE.isOpen_admissibleBase.mem_nhds hu) fun _ hu' ↦
         hE.boundaryOp_equilEmbed_zero hu')) du
+
 /-- Any boundary-compatible $w \in \ker(\Pi_W \circ j)$ with $L_u(w) = 0$ vanishes. -/
 theorem eq_zero_of_spectralProj_eq_zero {u : U} (hu : u ∈ Uadm) {w : V} (hw_spec : πW (j w) = 0)
     (hw_bc : fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0) (hLw : L u w = 0) : w = 0 := by
@@ -412,6 +445,7 @@ theorem eq_zero_of_spectralProj_eq_zero {u : U} (hu : u ∈ Uadm) {w : V} (hw_sp
   rw [zero_add, zero_smul, zero_sub, hLw, neg_zero, map_zero] at h0
   exact hE.eq_zero_of_domainEmbed_eq_zero hu (norm_le_zero_iff.mp <| nonpos_of_mul_nonpos_right
     ((hN_ge _ hw_spec).trans (nonpos_of_mul_nonpos_right h0 (hE.decayRate_pos hu))) hc₁) hw_bc
+
 /-- Any boundary-compatible $w \in \ker \Pi_V$ with $L_u(w) = 0$ vanishes. -/
 theorem eq_zero_of_ampGauge_eq_zero {u : U} (hu : u ∈ Uadm) {w : V} (hw_gauge : πV w = 0)
     (hw_bc : fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = 0) (hLw : L u w = 0) : w = 0 := by
@@ -425,6 +459,7 @@ theorem eq_zero_of_ampGauge_eq_zero {u : U} (hu : u ∈ Uadm) {w : V} (hw_gauge 
   rw [hw_eq, show du = 0 by
     rw [← isAmplitudeSplitting_iff.mp hE.isAmplitudeSplitting_ampGauge du, ← hw_eq, hw_gauge],
     map_zero]
+
 /-- Complex-eigenpair exclusion on dissipative slow systems for $\alpha > -\nu(u)$. -/
 theorem not_complex_eigenpair {u : U} (hu : u ∈ Uadm) {w₁ w₂ : V} {α β : ℝ}
     (hw₁_spec : πW (j w₁) = 0) (hw₂_spec : πW (j w₂) = 0)
@@ -487,27 +522,33 @@ variable (hS : IsSectorialSlowSystem Uadm j F Bop πV πW ιV L ν)
 include hS
 /-- Every sectorial evolutionary slow system is dissipative. -/
 lemma isDissipative : IsDissipativeSlowSystem Uadm j F Bop πV πW ιV L ν := hS.1
+
 /-- Surjectivity of the bordered fast-fiber resolvent map on a sectorial slow system. -/
 lemma bordered_surjective {u : U} (hu : u ∈ Uadm) {lam : ℝ} (hlam : 0 ≤ lam) {z : W}
     (hz : πW z = 0) (b : B) : ∃ w : V, πW (j w) = 0 ∧ lam • j w - L u w = z ∧
       fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w = b := hS.2.1 u hu lam hlam z hz b
+
 /-- Existence of a real-form sectorial complex resolvent bound at $u \in U_{\mathrm{adm}}$. -/
 lemma exists_sectorial_bound {u : U} (hu : u ∈ Uadm) :
     ∃ Cs : ℝ, 0 < Cs ∧ ∀ (lam ω : ℝ) (w₁ w₂ : V), 0 ≤ lam → πW (j w₁) = 0 → πW (j w₂) = 0 →
       fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w₁ = 0 →
       fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w₂ = 0 → (|ω| + lam + ν u) * max ‖j w₁‖ ‖j w₂‖ ≤
         Cs * max ‖lam • j w₁ - ω • j w₂ - L u w₁‖ ‖ω • j w₁ + lam • j w₂ - L u w₂‖ := hS.2.2.1 u hu
+
 /-- The amplitude gauge $\Pi_V$ factors continuously through the domain embedding $j$. -/
 lemma exists_ampGauge_factor : ∃ πVW : W →L[ℝ] U, πV = πVW.comp j := hS.2.2.2.1
+
 /-- Elliptic boundary-lifting resolvent smoothing bound at $u \in U_{\mathrm{adm}}$. -/
 lemma exists_boundaryLifting_bound {u : U} (hu : u ∈ Uadm) :
     ∃ θ Cb : ℝ, 0 < θ ∧ 0 < Cb ∧ ∀ (lam : ℝ) (w : V), 0 ≤ lam → πW (j w) = 0 →
       lam • j w - L u w = 0 →
         (lam + ν u) ^ θ * ‖j w‖ ≤ Cb * ‖fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u) w‖ := hS.2.2.2.2 u hu
+
 /-- On a sectorial slow system, $D_v\mathcal{B}(\iota_V(u), 0) \colon V \to B$ is surjective. -/
 theorem surjective_fderiv_boundaryOp {u : U} (hu : u ∈ Uadm) :
     Function.Surjective (fderiv ℝ (fun v ↦ Bop (v, 0)) (ιV u)) := fun b ↦
   let ⟨w, _, _, hwb⟩ := hS.bordered_surjective hu le_rfl (map_zero πW) b; ⟨w, hwb⟩
+
 /-- Unique solvability of the bordered fast-fiber resolvent problem on a sectorial slow system. -/
 theorem existsUnique_bordered_resolvent {u : U} (hu : u ∈ Uadm) {lam : ℝ} (hlam : 0 ≤ lam)
     {z : W} (hz : πW z = 0) (b : B) : ∃! w : V, πW (j w) = 0 ∧ lam • j w - L u w = z ∧
@@ -558,13 +599,16 @@ private lemma hasDerivAt_exp_smul_apply (A : V →L[ℝ] V) (z : V) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A) z) (A (NormedSpace.exp (t • A) z)) t := by
   simpa only [mul_apply_eq_comp, map_zero, add_zero] using
     (hasDerivAt_exp_smul_const' A t).clm_apply (hasDerivAt_const t z)
+
 private lemma hasDerivAt_real_exp_mul (c t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Real.exp (c * s)) (c * Real.exp (c * t)) t :=
   ((Real.hasDerivAt_exp (c * t)).comp t ((hasDerivAt_id t).const_mul c)).congr_deriv (by ring)
+
 private lemma tendsto_mul_exp_neg_atTop {c : ℝ} (hc : 0 < c) (C : ℝ) :
     Tendsto (fun t : ℝ ↦ C * Real.exp (-(c * t))) atTop (𝓝 0) := by
   simpa using
     (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc)).const_mul C
+
 private lemma proj_exp_smul_apply_eq_zero (hsplit : IsAmplitudeSplitting π ι)
     (hgap : HasFastSpectralGap π ι A ν₀) {z : V} (hz : π z = 0) (t : ℝ) :
     π (NormedSpace.exp (t • A) z) = 0 := by
@@ -576,6 +620,7 @@ private lemma proj_exp_smul_apply_eq_zero (hsplit : IsAmplitudeSplitting π ι)
       π.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_smul_apply A z s)
   simpa only [zero_smul, NormedSpace.exp_zero, one_apply_eq_self, hz] using
     is_const_of_deriv_eq_zero (fun s ↦ (hderiv s).differentiableAt) (fun s ↦ (hderiv s).deriv) t 0
+
 private lemma norm_exp_neg_smul_exp_le {lam : ℝ} (hsplit : IsAmplitudeSplitting π ι)
     (hgap : HasFastSpectralGap π ι A ν₀) {z : V} (hz : π z = 0) {t : ℝ} (ht : 0 ≤ t) :
     ‖Real.exp (-lam * t) • NormedSpace.exp (t • A) z‖ ≤ ‖z‖ * Real.exp (-(lam + ν₀) * t) := by
@@ -590,6 +635,7 @@ private lemma norm_exp_neg_smul_exp_le {lam : ℝ} (hsplit : IsAmplitudeSplittin
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
   exact (mul_le_mul_of_nonneg_left hgr (Real.exp_pos _).le).trans_eq <| by
     rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
+
 private lemma exists_bordered_resolvent_of_hasFastSpectralGap (hsplit : IsAmplitudeSplitting π ι)
     (hgap : HasFastSpectralGap π ι A ν₀) {lam : ℝ} (hlam : 0 ≤ lam) {z : V} (hz : π z = 0) :
     ∃ w : V, π w = 0 ∧ lam • w - A w = z := by
@@ -626,6 +672,7 @@ private lemma exists_bordered_resolvent_of_hasFastSpectralGap (hsplit : IsAmplit
         ((Mop.continuous.comp hφ_cont).intervalIntegrable 0 T), show φ 0 = z by simp [φ]]; abel)
   rw [Mop.integral_comp_comm hφ_int] at heq
   simpa only [Mop, sub_apply, smul_apply, ContinuousLinearMap.id_apply] using heq
+
 private lemma mul_norm_fst_le_of_hasFastSpectralGap (hsplit : IsAmplitudeSplitting π ι)
     (hgap : HasFastSpectralGap π ι A ν₀) {lam : ℝ} (ω : ℝ) (hlam : 0 ≤ lam) {w₁ w₂ : V}
     (hw₁ : π w₁ = 0) (hw₂ : π w₂ = 0) :
@@ -759,9 +806,11 @@ section EvolutionaryChartsAndReduction
 /-- Evolutionary boundary residual $\mathcal{B}(\Phi(u, p), p)$ valued in $B$. -/
 def evolutionaryBoundaryResidual {U P V B : Type*} (Bop : V × P → B) (Φ : U × P → V)
     (up : U × P) : B := Bop (Φ up, up.2)
+
 /-- Definitional expansion of `Dynamics.evolutionaryBoundaryResidual`. -/
 lemma evolutionaryBoundaryResidual_def {U P V B : Type*} (Bop : V × P → B) (Φ : U × P → V) :
     evolutionaryBoundaryResidual Bop Φ = fun up ↦ Bop (Φ up, up.2) := rfl
+
 /-- Pointwise evaluation of `Dynamics.evolutionaryBoundaryResidual` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma evolutionaryBoundaryResidual_apply {U P V B : Type*} (Bop : V × P → B) (Φ : U × P → V)
@@ -775,15 +824,18 @@ variable {U P V W B : Type*}
 noncomputable def evolutionaryTangencyResidual (j : V →L[ℝ] W) (F : V × P → W)
     (Φ : U × P → V) (g : U × P → U) (up : U × P) : W :=
   F (Φ up, up.2) - j (fderiv ℝ (fun u' ↦ Φ (u', up.2)) up.1 (g up))
+
 /-- Definitional expansion of `Dynamics.evolutionaryTangencyResidual`. -/
 lemma evolutionaryTangencyResidual_def (j : V →L[ℝ] W) (F : V × P → W) (Φ : U × P → V)
     (g : U × P → U) : evolutionaryTangencyResidual j F Φ g = fun up ↦
       F (Φ up, up.2) - j (fderiv ℝ (fun u' ↦ Φ (u', up.2)) up.1 (g up)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.evolutionaryTangencyResidual` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma evolutionaryTangencyResidual_apply (j : V →L[ℝ] W) (F : V × P → W) (Φ : U × P → V)
     (g : U × P → U) (u : U) (p : P) : evolutionaryTangencyResidual j F Φ g (u, p) =
       F (Φ (u, p), p) - j (fderiv ℝ (fun u' ↦ Φ (u', p)) u (g (u, p))) := rfl
+
 /-- For $j = \mathrm{id}_V$, `Dynamics.evolutionaryTangencyResidual` reduces to
 `Dynamics.tangencyResidual`. -/
 lemma evolutionaryTangencyResidual_id_eq_tangencyResidual (F : V × P → V) (Φ : U × P → V)
@@ -801,6 +853,7 @@ def IsInvariantEvolutionaryChartOn [Zero P] [Zero B] (j : V →L[ℝ] W) (F : V 
   (∀ u p, (u, p) ∈ Ω → DifferentiableAt ℝ (fun u' ↦ Φ (u', p)) u) ∧
   (∀ u p, (u, p) ∈ Ω → j (fderiv ℝ (fun u' ↦ Φ (u', p)) u (g (u, p))) = F (Φ (u, p), p)) ∧
   ∀ u p, (u, p) ∈ Ω → Bop (Φ (u, p), p) = 0
+
 /-- Definitional expansion of `Dynamics.IsInvariantEvolutionaryChartOn`. -/
 lemma isInvariantEvolutionaryChartOn_def [Zero P] [Zero B] (j : V →L[ℝ] W) (F : V × P → W)
     (Bop : V × P → B) (πV : V →L[ℝ] U) (ιV : U →L[ℝ] V) (Ω : Set (U × P)) (Φ : U × P → V)
@@ -816,12 +869,14 @@ def IsAdmissibleEvolutionaryTrajectory [Zero B] (j : V →L[ℝ] W) (F : V × P 
     (v : ℝ → V) (p : P) (t₀ T : ℝ) : Prop :=
   ContinuousOn v (Icc t₀ T) ∧ (∀ t ∈ Icc t₀ T, Bop (v t, p) = 0) ∧
   ∀ t ∈ Ico t₀ T, HasDerivWithinAt (fun s ↦ j (v s)) (F (v t, p)) (Ici t) t
+
 /-- Definitional expansion of `Dynamics.IsAdmissibleEvolutionaryTrajectory`. -/
 lemma isAdmissibleEvolutionaryTrajectory_def [Zero B] (j : V →L[ℝ] W) (F : V × P → W)
     (Bop : V × P → B) (v : ℝ → V) (p : P) (t₀ T : ℝ) :
     IsAdmissibleEvolutionaryTrajectory j F Bop v p t₀ T =
   (ContinuousOn v (Icc t₀ T) ∧ (∀ t ∈ Icc t₀ T, Bop (v t, p) = 0) ∧
   ∀ t ∈ Ico t₀ T, HasDerivWithinAt (fun s ↦ j (v s)) (F (v t, p)) (Ici t) t) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsAdmissibleEvolutionaryTrajectory`. -/
 @[simp, grind =]
 lemma isAdmissibleEvolutionaryTrajectory_iff [Zero B] {j : V →L[ℝ] W} {F : V × P → W}
@@ -860,21 +915,27 @@ variable (hC : IsInvariantEvolutionaryChartOn j F Bop πV ιV Ω Φ g)
 include hC
 /-- An invariant evolutionary chart satisfies the amplitude gauge $\Pi_V(\Phi(u, p)) = u$. -/
 lemma ampGauge_chartMap {u : U} {p : P} (hup : (u, p) ∈ Ω) : πV (Φ (u, p)) = u := hC.1 u p hup
+
 /-- An invariant evolutionary chart agrees with $\iota_V$ at parameter $p = 0$. -/
 lemma chartMap_zero {u : U} (hu : (u, (0 : P)) ∈ Ω) : Φ (u, 0) = ιV u := (hC.2.1 u hu).1
+
 /-- The reduced vector field of an invariant evolutionary chart vanishes at $p = 0$. -/
 lemma reducedField_zero {u : U} (hu : (u, (0 : P)) ∈ Ω) : g (u, 0) = 0 := (hC.2.1 u hu).2
+
 /-- An invariant evolutionary chart is Fréchet differentiable in $u$ at every
 $(u, p) \in \Omega$. -/
 lemma differentiableAt_chartMap {u : U} {p : P} (hup : (u, p) ∈ Ω) :
     DifferentiableAt ℝ (fun u' ↦ Φ (u', p)) u := hC.2.2.1 u p hup
+
 /-- An invariant evolutionary chart satisfies the evolutionary tangency PDE on $\Omega$. -/
 lemma tangency_eq {u : U} {p : P} (hup : (u, p) ∈ Ω) :
     j (fderiv ℝ (fun u' ↦ Φ (u', p)) u (g (u, p))) = F (Φ (u, p), p) := hC.2.2.2.1 u p hup
+
 /-- An invariant evolutionary chart satisfies the boundary condition
 $\mathcal{B}(\Phi(u, p), p) = 0$ on $\Omega$. -/
 lemma boundaryOp_chartMap_eq_zero {u : U} {p : P} (hup : (u, p) ∈ Ω) :
     Bop (Φ (u, p), p) = 0 := hC.2.2.2.2 u p hup
+
 /-- Restriction of an invariant evolutionary chart to any subset $\Omega_1 \subseteq \Omega$. -/
 lemma mono {Ω₁ : Set (U × P)} (hsub : Ω₁ ⊆ Ω) :
     IsInvariantEvolutionaryChartOn j F Bop πV ιV Ω₁ Φ g :=
@@ -882,6 +943,7 @@ lemma mono {Ω₁ : Set (U × P)} (hsub : Ω₁ ⊆ Ω) :
     fun _ h ↦ ⟨hC.chartMap_zero (hsub h), hC.reducedField_zero (hsub h)⟩,
     fun _ _ h ↦ hC.differentiableAt_chartMap (hsub h),
     fun _ _ h ↦ hC.tangency_eq (hsub h), fun _ _ h ↦ hC.boundaryOp_chartMap_eq_zero (hsub h)⟩
+
 /-- Differentiating $\Pi_V(\Phi(u', p)) = u'$ yields $\Pi_V(D_u\Phi(u, p)[g(u, p)]) = g(u, p)$. -/
 theorem ampGauge_fderiv_chartMap_reducedField {u : U} {p : P} (hmem : (u, p) ∈ Ω)
     (hevent : ∀ᶠ u' : U in 𝓝 u, (u', p) ∈ Ω) :
@@ -889,23 +951,27 @@ theorem ampGauge_fderiv_chartMap_reducedField {u : U} {p : P} (hmem : (u, p) ∈
   DFunLike.congr_fun ((πV.hasFDerivAt.comp u (hC.differentiableAt_chartMap hmem).hasFDerivAt).unique
     ((hasFDerivAt_id u).congr_of_eventuallyEq (hevent.mono fun _ hu' ↦ hC.ampGauge_chartMap hu')))
     (g (u, p))
+
 /-- When $\Pi_V = \Pi_W \circ j$, $g(u, p) = \Pi_W(\mathcal{F}(\Phi(u, p), p))$. -/
 theorem reducedField_eq_spectralProj_evolutionOp (πW : W →L[ℝ] U)
     (hspec : ∀ v : V, πV v = πW (j v)) {u : U} {p : P} (hmem : (u, p) ∈ Ω)
     (hevent : ∀ᶠ u' : U in 𝓝 u, (u', p) ∈ Ω) : g (u, p) = πW (F (Φ (u, p), p)) := by
   rw [← hC.ampGauge_fderiv_chartMap_reducedField hmem hevent, hspec, hC.tangency_eq hmem]
+
 /-- Evolutionary flow invariance (`HasDerivAt` form). -/
 theorem hasDerivAt_chartMap_comp {u : ℝ → U} {p : P} {t : ℝ} (hmem : (u t, p) ∈ Ω)
     (hu : HasDerivAt u (g (u t, p)) t) :
     HasDerivAt (fun s ↦ j (Φ (u s, p))) (F (Φ (u t, p), p)) t :=
   (j.hasFDerivAt.comp_hasDerivAt t (HasFDerivAt.comp_hasDerivAt t
     (hC.differentiableAt_chartMap hmem).hasFDerivAt hu)).congr_deriv (hC.tangency_eq hmem)
+
 /-- Evolutionary flow invariance (`HasDerivWithinAt` form). -/
 theorem hasDerivWithinAt_chartMap_comp {u : ℝ → U} {p : P} {I : Set ℝ} {t : ℝ}
     (hmem : (u t, p) ∈ Ω) (hu : HasDerivWithinAt u (g (u t, p)) I t) :
     HasDerivWithinAt (fun s ↦ j (Φ (u s, p))) (F (Φ (u t, p), p)) I t :=
   (j.hasFDerivAt.comp_hasDerivWithinAt t (HasFDerivAt.comp_hasDerivWithinAt t
     (hC.differentiableAt_chartMap hmem).hasFDerivAt hu)).congr_deriv (hC.tangency_eq hmem)
+
 /-- Lifting a reduced trajectory solving $\dot u = g(u, p)$ yields an admissible trajectory. -/
 theorem isAdmissibleTrajectory_chartMap_comp {u : ℝ → U} {p : P} {t₀ T : ℝ}
     (hcomp_cont : ContinuousOn (fun t ↦ Φ (u t, p)) (Icc t₀ T))
@@ -944,6 +1010,7 @@ def HasUniformResidualErrorTransfer (Uadm : Set U) (j : V →L[ℝ] W) (F : V ×
     ‖evolutionaryBoundaryResidual Bop Φapp (u, p)‖ ≤ Cres * ‖p‖ ^ k) →
   ∃ ρ' Cerr : ℝ, 0 < ρ' ∧ ρ' ≤ ρ ∧ 0 ≤ Cerr ∧ ∀ u ∈ K, ∀ p : P, ‖p‖ < ρ' →
     ‖Φapp (u, p) - Φ (u, p)‖ ≤ Cerr * ‖p‖ ^ k ∧ ‖gapp (u, p) - g (u, p)‖ ≤ Cerr * ‖p‖ ^ k
+
 /-- Definitional expansion of `Dynamics.HasUniformResidualErrorTransfer`. -/
 lemma hasUniformResidualErrorTransfer_def (Uadm : Set U) (j : V →L[ℝ] W) (F : V × P → W)
     (Bop : V × P → B) (Φ : U × P → V) (g : U × P → U) (Φapp : U × P → V) (gapp : U × P → U)
@@ -954,6 +1021,7 @@ lemma hasUniformResidualErrorTransfer_def (Uadm : Set U) (j : V →L[ℝ] W) (F 
     ‖evolutionaryBoundaryResidual Bop Φapp (u, p)‖ ≤ Cres * ‖p‖ ^ k) →
   ∃ ρ' Cerr : ℝ, 0 < ρ' ∧ ρ' ≤ ρ ∧ 0 ≤ Cerr ∧ ∀ u ∈ K, ∀ p : P, ‖p‖ < ρ' →
     ‖Φapp (u, p) - Φ (u, p)‖ ≤ Cerr * ‖p‖ ^ k ∧ ‖gapp (u, p) - g (u, p)‖ ≤ Cerr * ‖p‖ ^ k) := rfl
+
 /-- Equivalence characterization of `Dynamics.HasUniformResidualErrorTransfer`. -/
 @[grind =]
 lemma hasUniformResidualErrorTransfer_iff {Uadm : Set U} {j : V →L[ℝ] W} {F : V × P → W}
@@ -990,6 +1058,7 @@ def IsAsymptoticSlowChartApprox (Uadm : Set U) (j : V →L[ℝ] W) (F : V × P �
       evolutionaryBoundaryResidual Bop Φapp (up.1.1, up.2) -
         evolutionaryBoundaryResidual Bop Φapp (up.1.2, up.2))
     (fun up : (U × U) × P ↦ ‖up.2‖ ^ (k - 1) * ‖up.1.1 - up.1.2‖)
+
 /-- Definitional expansion of `Dynamics.IsAsymptoticSlowChartApprox`. -/
 lemma isAsymptoticSlowChartApprox_def (Uadm : Set U) (j : V →L[ℝ] W) (F : V × P → W)
     (Bop : V × P → B) (πV : V →L[ℝ] U) (ιV : U →L[ℝ] V) (Φapp : U × P → V) (gapp : U × P → U)
@@ -1010,6 +1079,7 @@ lemma isAsymptoticSlowChartApprox_def (Uadm : Set U) (j : V →L[ℝ] W) (F : V 
       evolutionaryBoundaryResidual Bop Φapp (up.1.1, up.2) -
         evolutionaryBoundaryResidual Bop Φapp (up.1.2, up.2))
     (fun up : (U × U) × P ↦ ‖up.2‖ ^ (k - 1) * ‖up.1.1 - up.1.2‖)) := rfl
+
 /-- Equivalence characterization of `Dynamics.IsAsymptoticSlowChartApprox`. -/
 @[simp, grind =]
 lemma isAsymptoticSlowChartApprox_iff {Uadm : Set U} {j : V →L[ℝ] W} {F : V × P → W}
@@ -1042,6 +1112,7 @@ theorem isBigO_tangencyResidual_nhds_zero {u : U} (hu : u ∈ Uadm) :
     Asymptotics.IsBigO (𝓝 (0 : P))
       (fun p ↦ evolutionaryTangencyResidual j F Φapp gapp (u, p)) (fun p ↦ ‖p‖ ^ k) :=
   (h.2.2.2.2.1 u hu).comp_tendsto ((continuous_const.prodMk continuous_id).continuousAt)
+
 /-- Fixed-amplitude slice specialization for the boundary residual. -/
 theorem isBigO_boundaryResidual_nhds_zero {u : U} (hu : u ∈ Uadm) :
     Asymptotics.IsBigO (𝓝 (0 : P))
@@ -1066,6 +1137,7 @@ def HasSlowManifoldEmergence (Uadm : Set U) (j : V →L[ℝ] W) (F : V × P → 
     (∀ t ∈ Icc t₀ T, (uRed t, p) ∈ parameterSliceSet Uadm r) ∧
     (∀ t ∈ Ico t₀ T, HasDerivWithinAt uRed (g (uRed t, p)) (Ici t) t) ∧ ∀ t ∈ Icc t₀ T,
       ‖v t - Φ (uRed t, p)‖ ≤ Cem * ‖v t₀ - Φ (πV (v t₀), p)‖ * Real.exp (-μ * (t - t₀))
+
 /-- Definitional expansion of `Dynamics.HasSlowManifoldEmergence`. -/
 lemma hasSlowManifoldEmergence_def (Uadm : Set U) (j : V →L[ℝ] W) (F : V × P → W) (Bop : V × P → B)
     (πV : V →L[ℝ] U) (πW : W →L[ℝ] U) (ιV : U →L[ℝ] V) (L : U → V →L[ℝ] W) (ν : U → ℝ)
@@ -1080,6 +1152,7 @@ lemma hasSlowManifoldEmergence_def (Uadm : Set U) (j : V →L[ℝ] W) (F : V × 
     (∀ t ∈ Icc t₀ T, (uRed t, p) ∈ parameterSliceSet Uadm r) ∧
     (∀ t ∈ Ico t₀ T, HasDerivWithinAt uRed (g (uRed t, p)) (Ici t) t) ∧ ∀ t ∈ Icc t₀ T,
       ‖v t - Φ (uRed t, p)‖ ≤ Cem * ‖v t₀ - Φ (πV (v t₀), p)‖ * Real.exp (-μ * (t - t₀))) := rfl
+
 /-- Equivalence characterization of `Dynamics.HasSlowManifoldEmergence`. -/
 @[grind =]
 lemma hasSlowManifoldEmergence_iff {Uadm : Set U} {j : V →L[ℝ] W} {F : V × P → W} {Bop : V × P → B}
@@ -1114,6 +1187,7 @@ def HasSlowManifoldResidualApprox (Φ : U × P → V) (g : U × P → U) (r : U 
       (fun p ↦ ‖p‖ ^ k)) ∧ (∀ u ∈ Uadm, Asymptotics.IsBigO (𝓝 (0 : P))
       (fun p ↦ gapp (u, p) - g (u, p)) (fun p ↦ ‖p‖ ^ k)) ∧
     HasUniformResidualErrorTransfer Uadm j F Bop Φ g Φapp gapp r rapp k
+
 /-- Definitional expansion of `Dynamics.HasSlowManifoldResidualApprox`. -/
 lemma hasSlowManifoldResidualApprox_def (Φ : U × P → V) (g : U × P → U) (r : U → ℝ) :
     HasSlowManifoldResidualApprox Uadm j F Bop πV πW ιV L ν Φ g r =
@@ -1135,6 +1209,7 @@ def IsSlowManifoldReductionChart (m : ℕ) (r : U → ℝ) (Φ : U × P → V) (
   IsInvariantEvolutionaryChartOn j F Bop πV ιV (parameterSliceSet Uadm r) Φ g ∧
   HasSlowManifoldEmergence Uadm j F Bop πV πW ιV L ν Φ g r ∧
   HasSlowManifoldResidualApprox Uadm j F Bop πV πW ιV L ν Φ g r
+
 /-- Definitional expansion of `Dynamics.IsSlowManifoldReductionChart`. -/
 lemma isSlowManifoldReductionChart_def (m : ℕ) (r : U → ℝ) (Φ : U × P → V) (g : U × P → U) :
     IsSlowManifoldReductionChart Uadm j F Bop πV πW ιV L ν m r Φ g =
@@ -1161,6 +1236,7 @@ lemma hasSlowManifoldResidualApprox_iff {Φ : U × P → V} {g : U × P → U} {
       (fun p ↦ ‖p‖ ^ k)) ∧ (∀ u ∈ Uadm, Asymptotics.IsBigO (𝓝 (0 : P))
       (fun p ↦ gapp (u, p) - g (u, p)) (fun p ↦ ‖p‖ ^ k)) ∧
     HasUniformResidualErrorTransfer Uadm j F Bop Φ g Φapp gapp r rapp k := Iff.rfl
+
 /-- Equivalence characterization of `Dynamics.IsSlowManifoldReductionChart`. -/
 @[grind =]
 lemma isSlowManifoldReductionChart_iff {m : ℕ} {r : U → ℝ} {Φ : U × P → V} {g : U × P → U} :

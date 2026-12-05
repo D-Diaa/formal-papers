@@ -647,10 +647,12 @@ private noncomputable def ratPolyIsoMvPolyOne :
     Spec (.of ℚ[X]) ≅ Spec (.of (MvPolynomial (Fin 1) ℚ)) :=
   AlgebraicGeometry.Scheme.Spec.mapIso
     (MvPolynomial.uniqueAlgEquiv ℚ (Fin 1)).toRingEquiv.toCommRingCatIso.op
+
 private instance ratPolyIsoMvPolyOne_hom_isOver :
     ratPolyIsoMvPolyOne.hom.IsOver (Spec (.of ℚ)) := ⟨by
   rw [specOverSpec_over, specOverSpec_over]; dsimp only [ratPolyIsoMvPolyOne]
   change Spec.map _ ≫ Spec.map _ = Spec.map _; rw [← Spec.map_comp]; congr 1; ext q; simp⟩
+
 private instance instIsPrincipalIdealRingStalkSpecRatPoly (x : Spec (.of ℚ[X])) :
     IsPrincipalIdealRing ((Spec (.of ℚ[X])).presheaf.stalk x) :=
   have : x.asIdeal.IsPrime := x.isPrime
@@ -848,6 +850,7 @@ theorem isRPseudoEffective_zero_spec_ratPoly :
 private noncomputable def p1Deg : SchemeRealWeilDivisor (projectiveLine ℚ) →ₗ[ℝ] ℝ :=
   Finsupp.linearCombination ℝ fun x : CodimensionOnePoint (projectiveLine ℚ) ↦
     (relativeDegree (projectiveLine ℚ ↘ Spec (.of ℚ)) (WeilDivisor.ofPoint x) : ℝ)
+
 private lemma p1Deg_toReal (D : SchemeWeilDivisor (projectiveLine ℚ)) :
     p1Deg (WeilDivisor.toRealWeilDivisor D) =
       (relativeDegree (projectiveLine ℚ ↘ Spec (.of ℚ)) D : ℝ) := by
@@ -858,6 +861,7 @@ private lemma p1Deg_toReal (D : SchemeWeilDivisor (projectiveLine ℚ)) :
     rw [WeilDivisor.single_eq_zsmul_ofPoint, map_zsmul, map_zsmul, map_zsmul, zsmul_eq_mul,
       zsmul_eq_mul, toRealWeilDivisor_ofPoint, p1Deg, Finsupp.linearCombination_single, one_smul]
     push_cast; rfl
+
 private lemma p1Deg_eq {D₁ D₂ : SchemeRealWeilDivisor (projectiveLine ℚ)}
     (h : D₁.IsRLinearEquiv D₂) : p1Deg D₁ = p1Deg D₂ := by
   suffices h0 : p1Deg (D₁ - D₂) = 0 by rw [map_sub, sub_eq_zero] at h0; exact h0
@@ -873,6 +877,7 @@ private lemma p1Deg_eq {D₁ D₂ : SchemeRealWeilDivisor (projectiveLine ℚ)}
     CartierDivisor.toLineBundleClass_principalCartierDivisor, LineBundleClass.eulerDegree_one,
     CartierDivisor.relativeDegree_apply] at he
   exact_mod_cast he
+
 private lemma p1Deg_pos_ample {D : SchemeRealWeilDivisor (projectiveLine ℚ)} (hD : IsRAmple D) :
     0 < p1Deg D := by
   obtain ⟨n, hn, c, A, hc, hA, hl⟩ := hD; rw [p1Deg_eq hl, map_sum]
@@ -882,6 +887,7 @@ private lemma p1Deg_pos_ample {D : SchemeRealWeilDivisor (projectiveLine ℚ)} (
       (Scheme.IsCurveOver.coheight_le_one (k := ℚ)) (A i)]
   exact mul_pos (hc i) (by exact_mod_cast
     AlgebraicGeometry.eulerDegree_pos_of_isAmple_curve ℚ (projectiveLine ℚ) (hA i))
+
 private lemma p1Deg_pos_big {D : SchemeRealWeilDivisor (projectiveLine ℚ)}
     (hD : IsBigWeilDivisor D) : 0 < p1Deg D := by
   obtain ⟨A, E, hA, hE, hl⟩ := hD; rw [p1Deg_eq hl, map_add]

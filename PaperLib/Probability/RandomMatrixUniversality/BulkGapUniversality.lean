@@ -90,22 +90,26 @@ section BulkGapDefs
 def increasingEigenvalue {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (i : Fin N) : ℝ :=
   hA.eigenvalues₀ (i.rev.cast (Fintype.card_fin N).symm)
+
 /-- Definitional expansion of `ProbabilityTheory.increasingEigenvalue`. -/
 theorem increasingEigenvalue_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (i : Fin N) :
     increasingEigenvalue A hA i = hA.eigenvalues₀ (i.rev.cast (Fintype.card_fin N).symm) := (rfl)
+
 /-- `increasingEigenvalue A hA` is nondecreasing on `Fin N`. -/
 theorem monotone_increasingEigenvalue {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) :
     Monotone (increasingEigenvalue A hA) := fun i j hij ↦ by
   rw [increasingEigenvalue_def, increasingEigenvalue_def]
   exact hA.eigenvalues₀_antitone (show j.rev.cast (Fintype.card_fin N).symm ≤
     i.rev.cast (Fintype.card_fin N).symm from Fin.rev_le_rev.mpr hij)
+
 /-- The smallest eigenvalue (`i = 0`) equals the last entry of `hA.eigenvalues₀`. -/
 theorem increasingEigenvalue_zero {N : ℕ} (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ)
     (hA : A.IsHermitian) :
     increasingEigenvalue A hA 0 =
       hA.eigenvalues₀ ((Fin.last N).cast (Fintype.card_fin (N + 1)).symm) := by
   rw [increasingEigenvalue_def, Fin.rev_zero]
+
 /-- The largest eigenvalue (`i = Fin.last N`) equals `hA.eigenvalues₀ 0`. -/
 theorem increasingEigenvalue_last {N : ℕ} (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ)
     (hA : A.IsHermitian) :
@@ -129,6 +133,7 @@ theorem isHermitian_diagonal_ofReal {N : ℕ} (d : Fin N → ℝ) :
     (Matrix.diagonal fun j : Fin N ↦ (d j : ℂ)).IsHermitian := by
   ext i j; simp only [Matrix.conjTranspose_apply, Matrix.diagonal_apply]
   split_ifs <;> simp_all
+
 /-- For a nondecreasing real diagonal `d : Fin N → ℝ`, `increasingEigenvalue` recovers `d i`. -/
 theorem increasingEigenvalue_diagonal_of_monotone {N : ℕ} {d : Fin N → ℝ} (hd : Monotone d)
     (hA : (Matrix.diagonal fun j : Fin N ↦ (d j : ℂ)).IsHermitian) (i : Fin N) :
@@ -149,6 +154,7 @@ theorem increasingEigenvalue_diagonal_of_monotone {N : ℕ} {d : Fin N → ℝ} 
       simp [μ, hje]
     rw [hmap]; exact congr_arg _ (congr_arg Finset.val (Finset.map_univ_equiv e))
   rw [increasingEigenvalue_def, eigenvalues₀_eq_of_roots_charpoly_fin hA hanti hroots]; simp [μ]
+
 /-- Every increasing eigenvalue of the zero matrix vanishes. -/
 @[simp, grind =] theorem increasingEigenvalue_zero_matrix {N : ℕ} (i : Fin N) :
     increasingEigenvalue (0 : Matrix (Fin N) (Fin N) ℂ) Matrix.isHermitian_zero i = 0 := by
@@ -167,6 +173,7 @@ def dysonBulkGapTuple {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermi
     (N : ℝ) * stdSemicircleDensity (semicircleClassicalLocation N i.rev) *
       (increasingEigenvalue A hA ⟨i.val + (r.val + 1), h⟩ - increasingEigenvalue A hA i)
   else 0
+
 /-- Definitional expansion of `ProbabilityTheory.dysonBulkGapTuple`. -/
 theorem dysonBulkGapTuple_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (i : Fin N) (m : ℕ) (r : Fin m) :
@@ -175,6 +182,7 @@ theorem dysonBulkGapTuple_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A
         (N : ℝ) * stdSemicircleDensity (semicircleClassicalLocation N i.rev) *
           (increasingEigenvalue A hA ⟨i.val + (r.val + 1), h⟩ - increasingEigenvalue A hA i)
       else 0 := (rfl)
+
 /-- In-range evaluation formula for `dysonBulkGapTuple` when `i + (r + 1) < N`. -/
 @[simp, grind =] theorem dysonBulkGapTuple_of_lt {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) (i : Fin N) (m : ℕ) (r : Fin m) (h : i.val + (r.val + 1) < N) :
@@ -182,11 +190,13 @@ theorem dysonBulkGapTuple_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A
       (N : ℝ) * stdSemicircleDensity (semicircleClassicalLocation N i.rev) *
         (increasingEigenvalue A hA ⟨i.val + (r.val + 1), h⟩ - increasingEigenvalue A hA i) := by
   simp [dysonBulkGapTuple_def, h]
+
 /-- Out-of-range evaluation formula for `dysonBulkGapTuple` when `N ≤ i + (r + 1)`. -/
 @[simp, grind =] theorem dysonBulkGapTuple_of_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) (i : Fin N) (m : ℕ) (r : Fin m) (h : N ≤ i.val + (r.val + 1)) :
     dysonBulkGapTuple A hA i m r = 0 := by
   simp [dysonBulkGapTuple_def, Nat.not_lt.mpr h]
+
 /-- Every coordinate of `dysonBulkGapTuple` is nonnegative. -/
 theorem dysonBulkGapTuple_nonneg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (i : Fin N) (m : ℕ) (r : Fin m) : 0 ≤ dysonBulkGapTuple A hA i m r := by
@@ -195,6 +205,7 @@ theorem dysonBulkGapTuple_nonneg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA 
       (sub_nonneg.mpr (monotone_increasingEigenvalue A hA (show i ≤ ⟨i.val + (r.val + 1), h⟩ by
         simp [Fin.le_def])))
   · exact le_rfl
+
 /-- All bulk gap tuples of the zero matrix vanish identically. -/
 @[simp, grind =] theorem dysonBulkGapTuple_zero_matrix {N : ℕ} (i : Fin N) (m : ℕ) :
     dysonBulkGapTuple (0 : Matrix (Fin N) (Fin N) ℂ) Matrix.isHermitian_zero i m = 0 := by
@@ -729,6 +740,7 @@ theorem gue_self_bulk_gap_zero {N : ℕ} (i : Fin N) (m : ℕ) (O : (Fin m → �
 private lemma semicircleClassicalLocation_two_one :
     semicircleClassicalLocation 2 (1 : Fin 2) = semicircleQuantile (1 / 4) := by
   rw [semicircleClassicalLocation_def]; congr 1; norm_num
+
 private lemma two_mul_density_quantile_quarter_pos :
     0 < 2 * stdSemicircleDensity (semicircleQuantile (1 / 4)) :=
   mul_pos two_pos (stdSemicircleDensity_pos_iff.mpr
@@ -846,16 +858,19 @@ theorem zero_matrix_fails_bulk_goe_correlation
 nearest-neighbor gap is identically `1`. -/
 def linearSpacingDiagMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun r : Fin N ↦ ((((r.val : ℝ) / ((N : ℝ) * stdSemicircleDensity 0)) : ℝ) : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.linearSpacingDiagMatrix`. -/
 theorem linearSpacingDiagMatrix_def (N : ℕ) :
     linearSpacingDiagMatrix N =
       Matrix.diagonal fun r : Fin N ↦
         ((((r.val : ℝ) / ((N : ℝ) * stdSemicircleDensity 0)) : ℝ) : ℂ) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.linearSpacingDiagMatrix`. -/
 @[simp, grind =] theorem linearSpacingDiagMatrix_apply (N : ℕ) (i j : Fin N) :
     linearSpacingDiagMatrix N i j =
       if i = j then ((((i.val : ℝ) / ((N : ℝ) * stdSemicircleDensity 0)) : ℝ) : ℂ) else 0 := by
   simp [linearSpacingDiagMatrix_def, Matrix.diagonal_apply]
+
 /-- `linearSpacingDiagMatrix N` is Hermitian. -/
 theorem isHermitian_linearSpacingDiagMatrix (N : ℕ) :
     (linearSpacingDiagMatrix N).IsHermitian := by

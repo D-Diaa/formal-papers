@@ -111,6 +111,7 @@ theorem sl2Action_S_inv {N : ℕ} (x : Fin 2 → ZMod N) :
 /-! ### Private arithmetic and analytic helpers -/
 
 private abbrev eN (N : ℕ) (a : ℂ) : ℂ := Complex.exp (2 * π * I * a / (N : ℂ))
+
 private abbrev frac {N : ℕ} (a : ZMod N) : ℝ := (a.val : ℝ) / (N : ℝ)
 
 private lemma tsum_int_split {f : ℤ → ℂ} (hf : Summable f) :

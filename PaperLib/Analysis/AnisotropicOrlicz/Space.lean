@@ -682,8 +682,11 @@ protected theorem memAnisoOrlicz (f : AnisoOrliczSpace E φ μ) : MemAnisoOrlicz
   memAnisoOrlicz_iff.2 ⟨AnisoOrliczSpace.aestronglyMeasurable f, eLuxemburgNorm_lt_top f⟩
 
 theorem coeFn_zero : ⇑(0 : AnisoOrliczSpace E φ μ) =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 theorem coeFn_neg (f : AnisoOrliczSpace E φ μ) : ⇑(-f) =ᵐ[μ] -f := AEEqFun.coeFn_neg _
+
 theorem coeFn_add (f g : AnisoOrliczSpace E φ μ) : ⇑(f + g) =ᵐ[μ] f + g := AEEqFun.coeFn_add _ _
+
 theorem coeFn_sub (f g : AnisoOrliczSpace E φ μ) : ⇑(f - g) =ᵐ[μ] f - g := AEEqFun.coeFn_sub _ _
 
 theorem coeFn_finsetSum {ι : Type*} (s : Finset ι) (f : ι → AnisoOrliczSpace E φ μ) :

@@ -51,37 +51,50 @@ private def sphereCommPair (n : ℕ) : ℕ → Polynomial ℝ × Polynomial ℝ
     let (p, r) := sphereCommPair n k
     ((Polynomial.X + Polynomial.C (n : ℝ)) * p + (2 : Polynomial ℝ) * Polynomial.X * r,
       (2 : Polynomial ℝ) * p + (Polynomial.X - Polynomial.C (n : ℝ) + (2 : Polynomial ℝ)) * r)
+
 /-- Recursive polynomial `P_k(X)` in `(-Δ)^k (h_a w) = h_a P_k(-Δ) w - ⟪∇h_a, ∇(R_k(-Δ) w)⟫`. -/
 def sphereCommP (n k : ℕ) : Polynomial ℝ := (sphereCommPair n k).1
+
 /-- Recursive polynomial `R_k(X)` in `(-Δ)^k (h_a w) = h_a P_k(-Δ) w - ⟪∇h_a, ∇(R_k(-Δ) w)⟫`. -/
 def sphereCommR (n k : ℕ) : Polynomial ℝ := (sphereCommPair n k).2
+
 @[simp, grind =] lemma sphereCommP_zero (n : ℕ) : sphereCommP n 0 = 1 := (rfl)
+
 @[simp, grind =] lemma sphereCommR_zero (n : ℕ) : sphereCommR n 0 = 0 := (rfl)
+
 @[simp, grind =] lemma sphereCommP_succ (n k : ℕ) :
     sphereCommP n (k + 1) = (Polynomial.X + Polynomial.C (n : ℝ)) * sphereCommP n k +
       (2 : Polynomial ℝ) * Polynomial.X * sphereCommR n k := (rfl)
+
 @[simp, grind =] lemma sphereCommR_succ (n k : ℕ) :
     sphereCommR n (k + 1) = (2 : Polynomial ℝ) * sphereCommP n k +
       (Polynomial.X - Polynomial.C (n : ℝ) + (2 : Polynomial ℝ)) * sphereCommR n k := (rfl)
+
 lemma sphereCommP_one (n : ℕ) : sphereCommP n 1 = Polynomial.X + Polynomial.C (n : ℝ) := by
   simp [sphereCommP_succ]
+
 lemma sphereCommR_one (n : ℕ) : sphereCommR n 1 = 2 := by simp [sphereCommR_succ]
+
 lemma sphereCommP_two (n : ℕ) : sphereCommP n 2 =
     (Polynomial.X + Polynomial.C (n : ℝ)) ^ 2 + (4 : Polynomial ℝ) * Polynomial.X := by
   rw [sphereCommP_succ, sphereCommP_one, sphereCommR_one,
     show (4 : Polynomial ℝ) = 2 * 2 by norm_num]; ring
+
 lemma sphereCommR_two (n : ℕ) : sphereCommR n 2 = (4 : Polynomial ℝ) * (Polynomial.X + 1) := by
   rw [sphereCommR_succ, sphereCommP_one, sphereCommR_one,
     show (4 : Polynomial ℝ) = 2 * 2 by norm_num]; ring
+
 private lemma degree_X_add_C_le (c : ℝ) :
     (Polynomial.X + Polynomial.C c).degree ≤ (1 : WithBot ℕ) :=
   (Polynomial.degree_add_le _ _).trans
     (max_le Polynomial.degree_X_le (Polynomial.degree_C_le.trans (by decide)))
+
 private lemma degree_two_mul_X_le :
     ((2 : Polynomial ℝ) * Polynomial.X).degree ≤ (1 : WithBot ℕ) := by
   rw [show (2 : Polynomial ℝ) = Polynomial.C 2 from rfl]
   exact (Polynomial.degree_mul_le _ _).trans
     ((add_le_add Polynomial.degree_C_le Polynomial.degree_X_le).trans (by simp))
+
 private lemma degree_sphereComm_bounds (n : ℕ) :
     ∀ k : ℕ, (sphereCommP n k).degree ≤ (k : WithBot ℕ) ∧
       (∀ m : ℕ, k = m + 1 → (sphereCommR n k).degree ≤ (m : WithBot ℕ))
@@ -114,19 +127,25 @@ private lemma degree_sphereComm_bounds (n : ℕ) :
 
 theorem degree_sphereCommP_le (n k : ℕ) : (sphereCommP n k).degree ≤ (k : WithBot ℕ) :=
   (degree_sphereComm_bounds n k).1
+
 theorem natDegree_sphereCommP_le (n k : ℕ) : (sphereCommP n k).natDegree ≤ k :=
   Polynomial.natDegree_le_of_degree_le (degree_sphereCommP_le n k)
+
 theorem degree_sphereCommR_succ_le (n k : ℕ) :
     (sphereCommR n (k + 1)).degree ≤ (k : WithBot ℕ) :=
   (degree_sphereComm_bounds n (k + 1)).2 k rfl
+
 theorem degree_sphereCommR_lt (n k : ℕ) : (sphereCommR n k).degree < (k : WithBot ℕ) := by
   rcases k with _ | m
   · simp
   · exact (degree_sphereCommR_succ_le n m).trans_lt (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self m))
+
 theorem degree_sphereCommR_le (n k : ℕ) : (sphereCommR n k).degree ≤ (k : WithBot ℕ) :=
   (degree_sphereCommR_lt n k).le
+
 theorem natDegree_sphereCommR_succ_le (n k : ℕ) : (sphereCommR n (k + 1)).natDegree ≤ k :=
   Polynomial.natDegree_le_of_degree_le (degree_sphereCommR_succ_le n k)
+
 theorem natDegree_sphereCommR_le (n k : ℕ) : (sphereCommR n k).natDegree ≤ k - 1 := by
   rcases k with _ | m
   · simp
@@ -164,15 +183,21 @@ def sphereHeight (a : E) (q : Metric.sphere (0 : E) 1) : ℝ := ⟪a, (q : E)⟫
 
 theorem sphereHeight_def (a : E) :
     sphereHeight a = fun q : Metric.sphere (0 : E) 1 ↦ ⟪a, (q : E)⟫_ℝ := (rfl)
+
 @[simp, grind =] lemma sphereHeight_apply (a : E) (q : Metric.sphere (0 : E) 1) :
     sphereHeight a q = ⟪a, (q : E)⟫_ℝ := (rfl)
+
 lemma sphereHeight_zero (q : Metric.sphere (0 : E) 1) : sphereHeight (0 : E) q = 0 := by simp
+
 lemma sphereHeight_add (a b : E) (q : Metric.sphere (0 : E) 1) :
     sphereHeight (a + b) q = sphereHeight a q + sphereHeight b q := inner_add_left a b (q : E)
+
 lemma sphereHeight_smul (c : ℝ) (a : E) (q : Metric.sphere (0 : E) 1) :
     sphereHeight (c • a) q = c * sphereHeight a q := real_inner_smul_left a (q : E) c
+
 lemma continuous_sphereHeight (a : E) : Continuous (sphereHeight a) :=
   (innerSL ℝ a).continuous.comp continuous_subtype_val
+
 lemma abs_sphereHeight_le_norm (a : E) (q : Metric.sphere (0 : E) 1) :
     |sphereHeight a q| ≤ ‖a‖ :=
   (abs_real_inner_le_norm a (q : E)).trans_eq (by rw [norm_eq_of_mem_sphere q, mul_one])
@@ -186,15 +211,19 @@ variable {n : ℕ} [Fact (Module.finrank ℝ E = n + 1)]
 
 lemma contMDiff_sphereHeight (a : E) : ContMDiff (𝓡 n) 𝓘(ℝ) ∞ (sphereHeight a) :=
   ((innerSL ℝ a).contDiff.contMDiff.comp contMDiff_coe_sphere).of_le le_top
+
 lemma inner_mgradient_sphereHeight (a b : E) (q : Metric.sphere (0 : E) 1) :
     ⟪mgradient (𝓡 n) (sphereHeight a) q, mgradient (𝓡 n) (sphereHeight b) q⟫_ℝ =
       ⟪a, b⟫_ℝ - sphereHeight a q * sphereHeight b q := inner_mgradient_inner_coe_sphere a b q
+
 lemma norm_mgradient_sphereHeight_sq (a : E) (q : Metric.sphere (0 : E) 1) :
     ‖mgradient (𝓡 n) (sphereHeight a) q‖ ^ 2 = ‖a‖ ^ 2 - sphereHeight a q ^ 2 :=
   norm_mgradient_inner_coe_sphere_sq a q
+
 lemma hessian_sphereHeight (a : E) (q : Metric.sphere (0 : E) 1) (u v : TangentSpace (𝓡 n) q) :
     hessian (𝓡 n) (sphereHeight a) q u v = -sphereHeight a q * ⟪u, v⟫_ℝ :=
   hessian_inner_coe_sphere a q u v
+
 @[simp] lemma laplaceBeltrami_sphereHeight (a : E) (q : Metric.sphere (0 : E) 1) :
     laplaceBeltrami (𝓡 n) (sphereHeight a) q = -(n : ℝ) * sphereHeight a q :=
   laplaceBeltrami_inner_coe_sphere a q
@@ -202,26 +231,32 @@ lemma hessian_sphereHeight (a : E) (q : Metric.sphere (0 : E) 1) (u v : TangentS
 theorem evalNegLaplaceSphere_def (P : Polynomial ℝ) (w : Metric.sphere (0 : E) 1 → ℝ) :
     evalNegLaplaceSphere n P w =
       fun q ↦ P.sum fun m c ↦ c * iteratedNegLaplaceBeltrami (𝓡 n) m w q := (rfl)
+
 @[simp] lemma evalNegLaplaceSphere_zero (w : Metric.sphere (0 : E) 1 → ℝ)
     (q : Metric.sphere (0 : E) 1) : evalNegLaplaceSphere n 0 w q = 0 := by
   simp [evalNegLaplaceSphere]
+
 @[simp] lemma evalNegLaplaceSphere_C (c : ℝ) (w : Metric.sphere (0 : E) 1 → ℝ)
     (q : Metric.sphere (0 : E) 1) :
     evalNegLaplaceSphere n (Polynomial.C c) w q = c * w q := by simp [evalNegLaplaceSphere]
+
 @[simp] lemma evalNegLaplaceSphere_one (w : Metric.sphere (0 : E) 1 → ℝ)
     (q : Metric.sphere (0 : E) 1) : evalNegLaplaceSphere n 1 w q = w q := by
   rw [← Polynomial.C_1, evalNegLaplaceSphere_C, one_mul]
+
 lemma evalNegLaplaceSphere_add (P Q : Polynomial ℝ) (w : Metric.sphere (0 : E) 1 → ℝ)
     (q : Metric.sphere (0 : E) 1) :
     evalNegLaplaceSphere n (P + Q) w q =
       evalNegLaplaceSphere n P w q + evalNegLaplaceSphere n Q w q :=
   Polynomial.sum_add_index P Q _ (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)
+
 lemma evalNegLaplaceSphere_eq_sum_range (P : Polynomial ℝ) {r : ℕ} (hr : P.natDegree ≤ r)
     (w : Metric.sphere (0 : E) 1 → ℝ) (q : Metric.sphere (0 : E) 1) :
     evalNegLaplaceSphere n P w q =
       ∑ m ∈ Finset.range (r + 1), P.coeff m * iteratedNegLaplaceBeltrami (𝓡 n) m w q :=
   Polynomial.sum_over_range' P (f := fun m c ↦ c * iteratedNegLaplaceBeltrami (𝓡 n) m w q)
     (fun _ ↦ zero_mul _) (r + 1) (Nat.lt_succ_of_le hr)
+
 lemma evalNegLaplaceSphere_C_mul (c : ℝ) (P : Polynomial ℝ) (w : Metric.sphere (0 : E) 1 → ℝ)
     (q : Metric.sphere (0 : E) 1) :
     evalNegLaplaceSphere n (Polynomial.C c * P) w q = c * evalNegLaplaceSphere n P w q := by
@@ -229,6 +264,7 @@ lemma evalNegLaplaceSphere_C_mul (c : ℝ) (P : Polynomial ℝ) (w : Metric.sphe
       (Polynomial.natDegree_C_mul_le c P) w q,
     evalNegLaplaceSphere_eq_sum_range P le_rfl w q, Finset.mul_sum]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [Polynomial.coeff_C_mul, mul_assoc]
+
 lemma contMDiff_evalNegLaplaceSphere {w : Metric.sphere (0 : E) 1 → ℝ}
     (hw : ContMDiff (𝓡 n) 𝓘(ℝ) ∞ w) (P : Polynomial ℝ) :
     ContMDiff (𝓡 n) 𝓘(ℝ) ∞ (evalNegLaplaceSphere n P w) := by
@@ -236,6 +272,7 @@ lemma contMDiff_evalNegLaplaceSphere {w : Metric.sphere (0 : E) 1 → ℝ}
       fun q ↦ ∑ m ∈ P.support, P.coeff m * iteratedNegLaplaceBeltrami (𝓡 n) m w q by
     ext q; simp [evalNegLaplaceSphere, Polynomial.sum_def]]
   exact ContMDiff.sum fun m _ ↦ contMDiff_const.mul (contMDiff_iteratedNegLaplaceBeltrami hw m)
+
 lemma hasCompactSupport_evalNegLaplaceSphere {w : Metric.sphere (0 : E) 1 → ℝ}
     (hw : HasCompactSupport w) (P : Polynomial ℝ) :
     HasCompactSupport (evalNegLaplaceSphere n P w) := by
@@ -584,6 +621,7 @@ def smoothHeightMul (Ω : Opens (Metric.sphere (0 : E) 1)) :
 @[simp, grind =] lemma smoothHeightMul_apply (Ω : Opens (Metric.sphere (0 : E) 1)) (a : E)
     (u : SmoothCompactSupport (𝓡 n) Ω) (q : Metric.sphere (0 : E) 1) :
     smoothHeightMul Ω a u q = sphereHeight a q * u q := (rfl)
+
 lemma smoothHeightMul_coe (Ω : Opens (Metric.sphere (0 : E) 1)) (a : E)
     (u : SmoothCompactSupport (𝓡 n) Ω) :
     ((smoothHeightMul Ω a u : SmoothCompactSupport (𝓡 n) Ω) : Metric.sphere (0 : E) 1 → ℝ) =
@@ -638,6 +676,7 @@ theorem sum_orderEnergyBilinForm_smoothHeightMul {ι : Type*} [Fintype ι]
 
 private def sphereHeightOrderConst (n r : ℕ) : ℝ :=
   ∑ m ∈ Finset.range (r + 1), |(sphereCommP n r).coeff m|
+
 private lemma sphereHeightOrderConst_nonneg (n r : ℕ) : 0 ≤ sphereHeightOrderConst n r :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
@@ -751,6 +790,7 @@ private def preHeightMulH10 (Ω : Opens (Metric.sphere (0 : E) 1)) (a : E) :
 def sphereHeightMulH10 (Ω : Opens (Metric.sphere (0 : E) 1)) (a : E) :
     SobolevH10 (𝓡 n) Ω →L[ℝ] SobolevH10 (𝓡 n) Ω :=
   (UniformSpace.Completion.toComplL.comp (preHeightMulH10 Ω a)).fromCompletion
+
 @[simp] theorem sphereHeightMulH10_ofSmoothCompact (Ω : Opens (Metric.sphere (0 : E) 1)) (a : E)
     (u : SmoothCompactSupport (𝓡 n) Ω) :
     sphereHeightMulH10 Ω a (SobolevH10.ofSmoothCompact u) =
@@ -766,6 +806,7 @@ namespace SobolevHp0
 def heightMul (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (a : E) :
     SobolevHp0 (𝓡 n) Ω p →L[ℝ] SobolevHp0 (𝓡 n) Ω p :=
   (UniformSpace.Completion.toComplL.comp (preHeightMulHp0 Ω p a)).fromCompletion
+
 @[simp] theorem heightMul_ofSmoothCompact (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (a : E)
     (u : SmoothCompactSupport (𝓡 n) Ω) :
     heightMul Ω p a (ofSmoothCompact u) = ofSmoothCompact (smoothHeightMul Ω a u) := by
@@ -774,24 +815,31 @@ def heightMul (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (a : E) :
   change (((preHeightMulHp0 Ω p a) (PreSobolevHp0.toPre u) : PreSobolevHp0 (𝓡 n) Ω p) :
     SobolevHp0 (𝓡 n) Ω p) = _
   congr 1; rw [preHeightMulHp0, LinearMap.mkContinuous_apply]; simp
+
 @[simp] theorem heightMul_zero (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) :
     heightMul (n := n) Ω p (0 : E) = 0 := by
   ext w; refine induction_on w (isClosed_eq (by fun_prop) (by fun_prop)) fun u ↦ by simp
+
 theorem heightMul_zero_apply (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ)
     (w : SobolevHp0 (𝓡 n) Ω p) : heightMul Ω p (0 : E) w = 0 := by rw [heightMul_zero, zero_apply]
+
 theorem heightMul_add (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (a b : E) :
     heightMul (n := n) Ω p (a + b) = heightMul (n := n) Ω p a + heightMul (n := n) Ω p b := by
   ext w; refine induction_on w (isClosed_eq (by fun_prop) (by fun_prop)) fun u ↦ by simp [map_add]
+
 theorem heightMul_add_apply (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (a b : E)
     (w : SobolevHp0 (𝓡 n) Ω p) :
     heightMul Ω p (a + b) w = heightMul Ω p a w + heightMul Ω p b w := by
   rw [heightMul_add, add_apply]
+
 theorem heightMul_smul (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (c : ℝ) (a : E) :
     heightMul (n := n) Ω p (c • a) = c • heightMul (n := n) Ω p a := by
   ext w; refine induction_on w (isClosed_eq (by fun_prop) (by fun_prop)) fun u ↦ by simp [map_smul]
+
 theorem heightMul_smul_apply (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (c : ℝ) (a : E)
     (w : SobolevHp0 (𝓡 n) Ω p) : heightMul Ω p (c • a) w = c • heightMul Ω p a w := by
   rw [heightMul_smul, smul_apply]
+
 theorem heightMul_sum {ι : Type*} (s : Finset ι) (f : ι → E)
     (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) :
     heightMul (n := n) Ω p (∑ i ∈ s, f i) = ∑ i ∈ s, heightMul (n := n) Ω p (f i) := by
@@ -799,6 +847,7 @@ theorem heightMul_sum {ι : Type*} (s : Finset ι) (f : ι → E)
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.sum_insert hi, heightMul_add, ih, Finset.sum_insert hi]
+
 theorem heightMul_sum_apply {ι : Type*} (s : Finset ι) (f : ι → E)
     (Ω : Opens (Metric.sphere (0 : E) 1)) (p : ℕ) (w : SobolevHp0 (𝓡 n) Ω p) :
     heightMul Ω p (∑ i ∈ s, f i) w = ∑ i ∈ s, heightMul Ω p (f i) w := by

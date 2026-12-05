@@ -148,27 +148,33 @@ $\overline{\mathrm{Spec}(\mathbb{Z})}$, representing the scaled Euclidean lattic
 $\Lambda_{e^{-d}} = e^{-d}\mathbb{Z} \subset \mathbb{R}$ of Arakelov degree $d \in \mathbb{R}$. -/
 noncomputable def ratMetricDivisor (d : ℝ) : ArakelovDivisor ℚ :=
   ArakelovDivisor.ofInfinite (fun _ ↦ d)
+
 /-- Definitional unfolding of `ratMetricDivisor d`. -/
 theorem ratMetricDivisor_def (d : ℝ) :
     ratMetricDivisor d = ArakelovDivisor.ofInfinite (fun _ ↦ d) := rfl
+
 /-- At degree $0$, `ratMetricDivisor 0` is the zero Arakelov divisor on $\mathbb{Q}$. -/
 @[simp] theorem ratMetricDivisor_zero : ratMetricDivisor 0 = 0 := by
   rw [ratMetricDivisor_def]
   exact map_zero ArakelovDivisor.ofInfinite
+
 /-- Additive homomorphism law for `ratMetricDivisor (d₁ + d₂)`. -/
 theorem ratMetricDivisor_add (d₁ d₂ : ℝ) : ratMetricDivisor (d₁ + d₂) = ratMetricDivisor d₁ +
     ratMetricDivisor d₂ := by
   rw [ratMetricDivisor_def, ratMetricDivisor_def, ratMetricDivisor_def]
   exact map_add ArakelovDivisor.ofInfinite (fun _ ↦ d₁) (fun _ ↦ d₂)
+
 /-- Negation equivariance `ratMetricDivisor (-d) = -ratMetricDivisor d`. -/
 theorem ratMetricDivisor_neg (d : ℝ) : ratMetricDivisor (-d) = -ratMetricDivisor d := by
   rw [ratMetricDivisor_def, ratMetricDivisor_def]
   exact map_neg ArakelovDivisor.ofInfinite (fun _ ↦ d)
+
 /-- Subtraction equivariance for `ratMetricDivisor (d₁ - d₂)`. -/
 theorem ratMetricDivisor_sub (d₁ d₂ : ℝ) : ratMetricDivisor (d₁ - d₂) = ratMetricDivisor d₁ -
     ratMetricDivisor d₂ := by
   rw [ratMetricDivisor_def, ratMetricDivisor_def, ratMetricDivisor_def]
   exact map_sub ArakelovDivisor.ofInfinite (fun _ ↦ d₁) (fun _ ↦ d₂)
+
 /-- Natural tensor-power scaling `m • ratMetricDivisor d = ratMetricDivisor (m * d)`. -/
 theorem ratMetricDivisor_nsmul (m : ℕ) (d : ℝ) : m • ratMetricDivisor d = ratMetricDivisor ((m :
     ℝ) * d) := by
@@ -176,6 +182,7 @@ theorem ratMetricDivisor_nsmul (m : ℕ) (d : ℝ) : m • ratMetricDivisor d = 
   congr 1
   ext _
   exact nsmul_eq_mul m d
+
 /-- Integer tensor-power scaling `m • ratMetricDivisor d = ratMetricDivisor (m * d)`. -/
 theorem ratMetricDivisor_zsmul (m : ℤ) (d : ℝ) : m • ratMetricDivisor d = ratMetricDivisor ((m :
     ℝ) * d) := by
@@ -183,19 +190,23 @@ theorem ratMetricDivisor_zsmul (m : ℤ) (d : ℝ) : m • ratMetricDivisor d = 
   congr 1
   ext _
   exact zsmul_eq_mul d m
+
 /-- The Arakelov degree of `ratMetricDivisor d` is identically `d`. -/
 @[simp] theorem ratMetricDivisor_degree (d : ℝ) : (ratMetricDivisor d).degree = d := by
   rw [ratMetricDivisor_def, ArakelovDivisor.degree_ofInfinite, ← Finset.sum_mul,
     ← Nat.cast_sum, InfinitePlace.sum_mult_eq, Module.finrank_self, Nat.cast_one,
     one_mul]
+
 /-- The arithmetic volume of `ratMetricDivisor d` is `max d 0`. -/
 @[simp] theorem ratMetricDivisor_arakelovVol (d : ℝ) : (ratMetricDivisor d).arakelovVol = max d 0
     := by
   rw [ArakelovDivisor.arakelovVol_def, ratMetricDivisor_degree]
+
 /-- `ratMetricDivisor d` is Arakelov-big if and only if $0 < d$. -/
 @[simp] theorem ratMetricDivisor_isArakelovBig_iff (d : ℝ) : (ratMetricDivisor d).IsArakelovBig ↔
     0 < d := by
   rw [ArakelovDivisor.isArakelovBig_iff_degree_pos, ratMetricDivisor_degree]
+
 private lemma mem_rat_fractionalIdeal_one_iff (q : ℚ) : q ∈ (1 : FractionalIdeal (𝓞 ℚ)⁰ ℚ) ↔ ∃ n :
     ℤ, (n : ℚ) = q := by
   constructor
@@ -205,12 +216,15 @@ private lemma mem_rat_fractionalIdeal_one_iff (q : ℚ) : q ∈ (1 : FractionalI
   · rintro ⟨n, rfl⟩
     exact (FractionalIdeal.mem_one_iff (𝓞 ℚ)⁰).mpr
       ⟨Rat.ringOfIntegersEquiv.symm n, Rat.ringOfIntegersEquiv_symm_apply_coe n⟩
+
 private lemma infinitePlace_rat_apply_intCast (w : InfinitePlace ℚ) (n : ℤ) : w (n : ℚ) = |(n :
     ℝ)| := by
   rw [← InfinitePlace.norm_embedding_eq, map_intCast, Complex.norm_intCast]
+
 private lemma coe_fractionalIdeal_ratMetricDivisor (d : ℝ) : ((ratMetricDivisor d).fractionalIdeal
     : FractionalIdeal (𝓞 ℚ)⁰ ℚ) = 1 := by
   rw [ratMetricDivisor_def, ArakelovDivisor.fractionalIdeal_ofInfinite, Units.val_one]
+
 private noncomputable def intEquivRatMetricFractionalIdeal (d : ℝ) :
     ℤ ≃ {x : ℚ // x ∈ ((ratMetricDivisor d).fractionalIdeal : FractionalIdeal (𝓞 ℚ)⁰ ℚ)} where
   toFun n := ⟨(n : ℚ), (coe_fractionalIdeal_ratMetricDivisor d).symm ▸
@@ -222,6 +236,7 @@ private noncomputable def intEquivRatMetricFractionalIdeal (d : ℝ) :
       ((mem_rat_fractionalIdeal_one_iff (n : ℚ)).mpr ⟨n, rfl⟩)))
   right_inv x := Subtype.ext (Classical.choose_spec
     ((mem_rat_fractionalIdeal_one_iff x.1).mp (coe_fractionalIdeal_ratMetricDivisor d ▸ x.2)))
+
 private lemma globalNormSq_ratMetricDivisor_intCast (d : ℝ) (n : ℤ) : (ratMetricDivisor
     d).globalNormSq (n : ℚ) = Real.exp (-2 * d) * (n : ℝ) ^ 2 := by
   rw [ArakelovDivisor.globalNormSq_eq_sum_exp]
@@ -235,6 +250,7 @@ private lemma globalNormSq_ratMetricDivisor_intCast (d : ℝ) (n : ℤ) : (ratMe
     ring
   rw [hcongr, ← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq,
     Module.finrank_self, Nat.cast_one, one_mul]
+
 /-- Exact Poisson–theta bridge for `(ratMetricDivisor d).thetaCount`. -/
 theorem ratMetricDivisor_thetaCount (d : ℝ) : (ratMetricDivisor d).thetaCount =
     RealLatticeTheta.rankOneTheta (Real.exp (-2 * d)) := by
@@ -242,18 +258,22 @@ theorem ratMetricDivisor_thetaCount (d : ℝ) : (ratMetricDivisor d).thetaCount 
   refine ((intEquivRatMetricFractionalIdeal d).tsum_eq _).symm.trans (tsum_congr fun n ↦ ?_)
   have hcoe : ((intEquivRatMetricFractionalIdeal d n).1 : ℚ) = (n : ℚ) := rfl
   rw [hcoe, globalNormSq_ratMetricDivisor_intCast, ← mul_assoc]
+
 /-- Exact analytic $H^0$ bridge `(ratMetricDivisor d).h0 = RealLatticeTheta.thetaH0 d`. -/
 theorem ratMetricDivisor_h0 (d : ℝ) : (ratMetricDivisor d).h0 = RealLatticeTheta.thetaH0 d := by
   rw [ArakelovDivisor.h0_def, RealLatticeTheta.thetaH0_def, ratMetricDivisor_thetaCount]
+
 /-- Exact analytic $H^1$ bridge `(ratMetricDivisor d).h1 = RealLatticeTheta.thetaH1 d`. -/
 theorem ratMetricDivisor_h1 (d : ℝ) : (ratMetricDivisor d).h1 = RealLatticeTheta.thetaH1 d := by
   rw [ArakelovDivisor.h1_def, ArakelovDivisor.canonicalDivisor_rat,
     zero_sub, ← ratMetricDivisor_neg, ratMetricDivisor_h0, RealLatticeTheta.thetaH1_def]
+
 /-- Analytic Euler-characteristic bridge for `(ratMetricDivisor d).arakelovEulerChi`. -/
 theorem ratMetricDivisor_arakelovEulerChi (d : ℝ) : (ratMetricDivisor d).arakelovEulerChi =
     RealLatticeTheta.thetaEulerChi d := by
   rw [ArakelovDivisor.arakelovEulerChi_def, RealLatticeTheta.thetaEulerChi_def,
     ratMetricDivisor_h0, ratMetricDivisor_h1]
+
 private lemma mem_globalSections_ratMetricDivisor_intCast_iff (d : ℝ) (n : ℤ) : (n : ℚ) ∈
     (ratMetricDivisor d).globalSections ↔ n ∈ RealLatticeTheta.discreteSectionSet d := by
   rw [ArakelovDivisor.mem_globalSections, RealLatticeTheta.mem_discreteSectionSet_iff]
@@ -269,6 +289,7 @@ private lemma mem_globalSections_ratMetricDivisor_intCast_iff (d : ℝ) (n : ℤ
     rw [ArakelovDivisor.archNormAt_def, ratMetricDivisor_def,
       ArakelovDivisor.ofInfinite_infPart, infinitePlace_rat_apply_intCast]
     rwa [abs_mul, abs_of_pos (Real.exp_pos (-d))] at hn
+
 private noncomputable def ratMetricGlobalSectionsEquivDiscreteSet (d : ℝ) :
     (ratMetricDivisor d).globalSections ≃ {n : ℤ | |(n : ℝ) * Real.exp (-d)| ≤ 1} where
   toFun x :=
@@ -286,39 +307,47 @@ private noncomputable def ratMetricGlobalSectionsEquivDiscreteSet (d : ℝ) :
   right_inv y := Subtype.ext (Int.cast_injective (Classical.choose_spec
     ((mem_rat_fractionalIdeal_one_iff (y.1 : ℚ)).mp
       ((mem_rat_fractionalIdeal_one_iff (y.1 : ℚ)).mpr ⟨y.1, rfl⟩))))
+
 private noncomputable def ratMetricGlobalSectionsEquivFin (d : ℝ) :
     (ratMetricDivisor d).globalSections ≃ Fin (RealLatticeTheta.discreteSectionCount d) :=
   (ratMetricGlobalSectionsEquivDiscreteSet d).trans (RealLatticeTheta.discreteSectionEquiv d)
+
 /-- Discrete section cardinality bridge for `Nat.card (ratMetricDivisor d).globalSections`. -/
 theorem ratMetricDivisor_natCard_globalSections (d : ℝ) : Nat.card (ratMetricDivisor
     d).globalSections = RealLatticeTheta.discreteSectionCount d := by
   rw [Nat.card_congr (ratMetricGlobalSectionsEquivFin d), Nat.card_fin]
+
 /-- Gillet–Soulé $H^0$ bridge `(ratMetricDivisor d).gilletSouleH0 = discreteLogH0 d`. -/
 theorem ratMetricDivisor_gilletSouleH0 (d : ℝ) : (ratMetricDivisor d).gilletSouleH0 =
     RealLatticeTheta.discreteLogH0 d := by
   rw [ArakelovDivisor.gilletSouleH0_def, RealLatticeTheta.discreteLogH0_def,
     ratMetricDivisor_natCard_globalSections]
+
 /-- Gillet–Soulé $H^1$ bridge `(ratMetricDivisor d).gilletSouleH1 = discreteLogH1 d`. -/
 theorem ratMetricDivisor_gilletSouleH1 (d : ℝ) : (ratMetricDivisor d).gilletSouleH1 =
     RealLatticeTheta.discreteLogH1 d := by
   rw [ArakelovDivisor.gilletSouleH1_def,
     ArakelovDivisor.canonicalDivisor_rat, zero_sub, ← ratMetricDivisor_neg,
     ratMetricDivisor_gilletSouleH0, RealLatticeTheta.discreteLogH1_def]
+
 /-- Gillet–Soulé $\widehat{\chi}$ bridge for `(ratMetricDivisor d).gilletSouleChi`. -/
 theorem ratMetricDivisor_gilletSouleChi (d : ℝ) : (ratMetricDivisor d).gilletSouleChi =
     RealLatticeTheta.discreteEulerChi d := by
   rw [ArakelovDivisor.gilletSouleChi_def, RealLatticeTheta.discreteEulerChi_def,
     ratMetricDivisor_gilletSouleH0, ratMetricDivisor_gilletSouleH1]
+
 /-- Pointwise strict bound `|(ratMetricDivisor d).gilletSouleChi - d| < Real.log 3`. -/
 theorem abs_ratMetricDivisor_gilletSouleChi_sub_degree_lt (d : ℝ) : |(ratMetricDivisor
     d).gilletSouleChi - d| < Real.log 3 := by
   rw [ratMetricDivisor_gilletSouleChi]
   exact RealLatticeTheta.abs_discreteEulerChi_sub_lt_log_three d
+
 /-- Sharp rank-one bound `|(ratMetricDivisor d).gilletSouleChi - d| ≤ Real.log 3`. -/
 theorem abs_ratMetricDivisor_gilletSouleChi_sub_degree_le (d : ℝ) : |(ratMetricDivisor
     d).gilletSouleChi - d| ≤ Real.log 3 := by
   rw [ratMetricDivisor_gilletSouleChi]
   exact RealLatticeTheta.abs_discreteEulerChi_sub_le_log_three d
+
 /-- Strict improvement `Real.log 3 < NumberField.gilletSouleErrorBound ℚ` over $\mathbb{Q}$. -/
 theorem log_three_lt_gilletSouleErrorBound_rat : Real.log 3 < gilletSouleErrorBound ℚ := by
   rw [gilletSouleErrorBound_def, Module.finrank_self, Nat.cast_one, mul_one]
@@ -332,6 +361,7 @@ theorem log_three_lt_gilletSouleErrorBound_rat : Real.log 3 < gilletSouleErrorBo
   have h2_le_pi : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
   have hshell_pos : 0 < gilletSouleShellConst 1 := gilletSouleShellConst_pos 1
   linarith
+
 /-- Supremum exactness `sSup {|(ratMetricDivisor d).gilletSouleChi - d| | d} = Real.log 3`. -/
 theorem sSup_abs_ratMetricDivisor_gilletSouleChi_sub_degree : sSup {|(ratMetricDivisor
     d).gilletSouleChi - (ratMetricDivisor d).degree| | d : ℝ} = Real.log 3 := by
@@ -342,6 +372,7 @@ theorem sSup_abs_ratMetricDivisor_gilletSouleChi_sub_degree : sSup {|(ratMetricD
     simp only [Set.mem_ofPred_eq, ratMetricDivisor_gilletSouleChi, ratMetricDivisor_degree]
   rw [hset]
   exact RealLatticeTheta.sSup_abs_discreteEulerChi_sub
+
 /-- Because $\widehat{\mathrm{Pic}}^0(\mathbb{Z}) = 0$, *every* Arakelov divisor $D \in
 \mathrm{Div}_{\mathrm{Ar}}(\mathbb{Q})$ (including finite prime divisors) satisfies
 `D.gilletSouleChi = RealLatticeTheta.discreteEulerChi D.degree`. -/
@@ -357,11 +388,13 @@ theorem gilletSouleChi_eq_discreteEulerChi_rat (D : ArakelovDivisor ℚ) : D.gil
   rw [ArakelovClassGroup.gilletSouleChi_mk,
     ArakelovClassGroup.gilletSouleChi_mk, ratMetricDivisor_gilletSouleChi] at hchi
   exact hchi.symm
+
 /-- Global $\log 3$ Gillet–Soulé bound across *all* Arakelov divisors $D$ over $\mathbb{Q}$. -/
 theorem abs_gilletSouleChi_sub_degree_le_log_three_rat (D : ArakelovDivisor ℚ) : |D.gilletSouleChi
     - D.degree| ≤ Real.log 3 := by
   rw [gilletSouleChi_eq_discreteEulerChi_rat]
   exact RealLatticeTheta.abs_discreteEulerChi_sub_le_log_three D.degree
+
 /-- Global supremum exactness across $\mathrm{Div}_{\mathrm{Ar}}(\mathbb{Q})$. -/
 theorem sSup_abs_gilletSouleChi_sub_degree_rat : sSup {|D.gilletSouleChi - D.degree| | D :
     ArakelovDivisor ℚ} = Real.log 3 := by
@@ -377,6 +410,7 @@ theorem sSup_abs_gilletSouleChi_sub_degree_rat : sSup {|D.gilletSouleChi - D.deg
       ⟨ratMetricDivisor d, rfl⟩, ?_⟩
     rw [ratMetricDivisor_gilletSouleChi, ratMetricDivisor_degree]
     linarith [le_abs_self (RealLatticeTheta.discreteEulerChi d - d)]
+
 /-- Concrete producer 1 for `ratMetricDivisor`: section count and cohomology at $d = 0$. -/
 theorem ratMetricDivisor_zero_invariants : Nat.card (ratMetricDivisor 0).globalSections = 3 ∧
     (ratMetricDivisor 0).gilletSouleH0 = Real.log 3 ∧ (ratMetricDivisor 0).gilletSouleChi = 0 :=
@@ -385,11 +419,13 @@ theorem ratMetricDivisor_zero_invariants : Nat.card (ratMetricDivisor 0).globalS
     ratMetricDivisor_gilletSouleH0, RealLatticeTheta.discreteLogH0_zero,
     ratMetricDivisor_gilletSouleChi, RealLatticeTheta.discreteEulerChi_zero]
   exact ⟨rfl, rfl, rfl⟩
+
 /-- Concrete producer 2 for `ratMetricDivisor`: `gilletSouleChi ≠ degree` at $d = 1 / 4$. -/
 theorem ratMetricDivisor_quarter_ne_degree : (ratMetricDivisor (1 / 4)).gilletSouleChi ≠
     (ratMetricDivisor (1 / 4)).degree := by
   rw [ratMetricDivisor_def]
   exact ArakelovDivisor.gilletSouleChi_ofInfinite_quarter_rat_ne_degree
+
 /-- Concrete producer 3 for `ratMetricDivisor`: bigness and volume at $d = 1$. -/
 theorem ratMetricDivisor_one_isArakelovBig : (ratMetricDivisor 1).IsArakelovBig ∧
     (ratMetricDivisor 1).arakelovVol = 1 ∧ (ratMetricDivisor 1).arakelovEulerChi = 1 := by
@@ -409,16 +445,19 @@ theorem abs_gilletSouleChi_nsmul_sub_linear_le (m : ℕ) (D : ArakelovDivisor K)
     D).gilletSouleChi - ((m : ℝ) * D.degree - arakelovGenus K)| ≤ gilletSouleErrorBound K := by
   have h := ArakelovDivisor.abs_gilletSouleChi_sub_le (m • D)
   rwa [map_nsmul, nsmul_eq_mul] at h
+
 /-- Descended tensor-power arithmetic Riemann–Roch bound on `NumberField.ArakelovClassGroup K`. -/
 theorem abs_classGroup_gilletSouleChi_nsmul_sub_linear_le (m : ℕ) (x : ArakelovClassGroup K) : |(m
     • x).gilletSouleChi - ((m : ℝ) * x.degree - arakelovGenus K)| ≤ gilletSouleErrorBound K := by
   have h := ArakelovClassGroup.abs_gilletSouleChi_sub_le (m • x)
   rwa [map_nsmul, nsmul_eq_mul] at h
+
 /-- Uniform bound `|D.gilletSouleChi - D.arakelovEulerChi| ≤ gilletSouleErrorBound K`. -/
 theorem abs_gilletSouleChi_sub_arakelovEulerChi_le (D : ArakelovDivisor K) : |D.gilletSouleChi -
     D.arakelovEulerChi| ≤ gilletSouleErrorBound K := by
   rw [ArakelovDivisor.arakelovEulerChi_eq]
   exact ArakelovDivisor.abs_gilletSouleChi_sub_le D
+
 /-- Uniform bound on `|(m • D).gilletSouleChi - (m • D).arakelovEulerChi|`. -/
 theorem abs_gilletSouleChi_nsmul_sub_arakelovEulerChi_le (m : ℕ) (D : ArakelovDivisor K) : |(m •
     D).gilletSouleChi - (m • D).arakelovEulerChi| ≤ 2 * gilletSouleShellConst (Module.finrank ℚ K)
@@ -427,12 +466,14 @@ theorem abs_gilletSouleChi_nsmul_sub_arakelovEulerChi_le (m : ℕ) (D : Arakelov
   rw [gilletSouleErrorBound_def] at herr
   have hpos := gilletSouleShellConst_pos (Module.finrank ℚ K)
   linarith
+
 /-- Uniform tensor-power $H^0$ comparison between `gilletSouleH0` and van der Geer–Schoof's `h0`. -/
 theorem abs_gilletSouleH0_nsmul_sub_h0_le (m : ℕ) (D : ArakelovDivisor K) :
     |(m • D).gilletSouleH0 - (m • D).h0| ≤
       max (Real.pi * (Module.finrank ℚ K : ℝ))
         (gilletSouleShellConst (Module.finrank ℚ K)) :=
   ArakelovDivisor.abs_gilletSouleH0_sub_h0_le (m • D)
+
 /-- Joint tensor-power slope limits of `gilletSouleChi` and `arakelovEulerChi` to `D.degree`. -/
 theorem tendsto_gilletSouleChi_and_arakelovEulerChi_nsmul_div
     (D : ArakelovDivisor K) :
@@ -440,17 +481,20 @@ theorem tendsto_gilletSouleChi_and_arakelovEulerChi_nsmul_div
       Tendsto (fun m : ℕ ↦ (m • D).arakelovEulerChi / (m : ℝ)) atTop (𝓝 D.degree) :=
   ⟨ArakelovDivisor.tendsto_gilletSouleChi_nsmul_div_atTop D,
     ArakelovDivisor.tendsto_arakelovEulerChi_nsmul_div D⟩
+
 /-- Tensor-power Gillet–Soulé $H^0$ volume limit expressed in terms of `D.arakelovVol`. -/
 theorem tendsto_gilletSouleH0_nsmul_div_arakelovVol (D : ArakelovDivisor K) : Tendsto (fun m : ℕ ↦
     (m • D).gilletSouleH0 / (m : ℝ)) atTop (𝓝 D.arakelovVol) := by
   rw [ArakelovDivisor.arakelovVol_def, max_comm]
   exact ArakelovDivisor.tendsto_gilletSouleH0_nsmul_div_atTop D
+
 /-- Joint discrete and analytic $H^0$ volume limits to `D.arakelovVol`. -/
 theorem tendsto_gilletSouleH0_and_h0_nsmul_div (D : ArakelovDivisor K) :
     Tendsto (fun m : ℕ ↦ (m • D).gilletSouleH0 / (m : ℝ)) atTop (𝓝 D.arakelovVol) ∧
       Tendsto (fun m : ℕ ↦ (m • D).h0 / (m : ℝ)) atTop (𝓝 D.arakelovVol) :=
   ⟨tendsto_gilletSouleH0_nsmul_div_arakelovVol D,
     ArakelovDivisor.tendsto_arakelovVol_h0_nsmul_div D⟩
+
 /-- Tensor-power Gillet–Soulé $H^1$ asymptotic to `(-D).arakelovVol`. -/
 theorem tendsto_gilletSouleH1_nsmul_div_arakelovVol (D : ArakelovDivisor K) : Tendsto (fun m : ℕ ↦
     (m • D).gilletSouleH1 / (m : ℝ)) atTop (𝓝 (-D).arakelovVol) := by
@@ -461,18 +505,21 @@ theorem tendsto_gilletSouleH1_nsmul_div_arakelovVol (D : ArakelovDivisor K) : Te
     (ArakelovDivisor.tendsto_gilletSouleChi_nsmul_div_atTop D)).congr' ?_
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with m _
   rw [← sub_div, ArakelovDivisor.gilletSouleChi_def, sub_sub_cancel]
+
 /-- Joint tensor-power dual volume limits of `gilletSouleH1` and `h1` to `(-D).arakelovVol`. -/
 theorem tendsto_gilletSouleH1_and_h1_nsmul_div (D : ArakelovDivisor K) :
     Tendsto (fun m : ℕ ↦ (m • D).gilletSouleH1 / (m : ℝ)) atTop (𝓝 (-D).arakelovVol) ∧
       Tendsto (fun m : ℕ ↦ (m • D).h1 / (m : ℝ)) atTop (𝓝 (-D).arakelovVol) :=
   ⟨tendsto_gilletSouleH1_nsmul_div_arakelovVol D,
     ArakelovDivisor.tendsto_arakelovVol_h1_nsmul_div D⟩
+
 /-- Arithmetic bigness characterization via eventual linear growth of `(m • D).gilletSouleH0`. -/
 theorem isArakelovBig_iff_eventually_gilletSouleH0_linear_growth (D : ArakelovDivisor K) :
     D.IsArakelovBig ↔ ∃ c : ℝ, 0 < c ∧ ∀ᶠ m : ℕ in atTop, c * (m : ℝ) ≤ (m • D).gilletSouleH0 :=
     by
   simpa only [ArakelovDivisor.gilletSouleH0_def] using
     ArakelovDivisor.isArakelovBig_iff_exists_pos_eventually_le_log_natCard_nsmul D
+
 /-- **Kodaira Perturbation Characterization via `gilletSouleH0`**: `D.IsArakelovBig` holds if and
 only if for every perturbation $A$, some positive tensor power $m \bullet D$ ($m \ge 1$)
 satisfies `0 < (m • D - A).gilletSouleH0`. -/
@@ -482,11 +529,13 @@ theorem isArakelovBig_iff_forall_exists_pos_gilletSouleH0_nsmul_sub (D : Arakelo
   rw [ArakelovDivisor.isArakelovBig_iff_forall_exists_unit_mem_globalSections_nsmul_sub]
   refine forall_congr' fun A ↦ exists_congr fun m ↦ and_congr_right fun _ ↦ ?_
   exact (ArakelovDivisor.gilletSouleH0_pos_iff (m • D - A)).symm
+
 /-- Constant volume remainder `(m • 0).gilletSouleH0 - m * (0).arakelovVol = Real.log 3`. -/
 theorem gilletSouleH0_nsmul_zero_rat_sub_vol (m : ℕ) : (m • (0 : ArakelovDivisor ℚ)).gilletSouleH0
     - (m : ℝ) * (0 : ArakelovDivisor ℚ).arakelovVol = Real.log 3 := by
   rw [smul_zero, ArakelovDivisor.gilletSouleH0_zero_rat,
     ArakelovDivisor.arakelovVol_zero, mul_zero, sub_zero]
+
 /-- The $h^0_{\mathrm{GS}}$ volume remainder at $D = 0$ over $\mathbb{Q}$ does not tend to $0$. -/
 theorem not_tendsto_gilletSouleH0_nsmul_zero_rat_rem_zero : ¬ Tendsto (fun m : ℕ ↦ (m • (0 :
     ArakelovDivisor ℚ)).gilletSouleH0 - (m : ℝ) * (0 : ArakelovDivisor ℚ).arakelovVol) atTop (𝓝 0)
@@ -500,6 +549,7 @@ theorem not_tendsto_gilletSouleH0_nsmul_zero_rat_rem_zero : ¬ Tendsto (fun m : 
       (tendsto_const_nhds (x := Real.log 3) (f := atTop))
   have heq : Real.log 3 = 0 := tendsto_nhds_unique hconst htend
   exact (Real.log_pos (by norm_num : (1 : ℝ) < 3)).ne' heq
+
 /-- **Exact Tensor-Power Riemann–Roch Remainder at $D = D_{\mathbb{Q}}(\log 2)$**: for every $m
 \ge 1$, `(m • ratMetricDivisor (Real.log 2)).gilletSouleChi - (m * degree - arakelovGenus ℚ)`
 equals `Real.log (2 + (2 : ℝ)⁻¹ ^ m)`. -/
@@ -526,6 +576,7 @@ theorem gilletSouleChi_nsmul_log_two_sub_linear {m : ℕ} (hm : 1 ≤ m) : (m �
     rfl
   have hm_log : (m : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ m) := (Real.log_pow 2 m).symm
   rw [hcast, hm_log, ← Real.log_div hnum_pos.ne' hpow_pos.ne', hfrac]
+
 /-- Strict lower bound `Real.log 2 <` Riemann–Roch remainder at $D_{\mathbb{Q}}(\log 2)$. -/
 theorem log_two_lt_gilletSouleChi_nsmul_log_two_rem {m : ℕ} (hm : 1 ≤ m) : Real.log 2 < (m •
     ratMetricDivisor (Real.log 2)).gilletSouleChi - ((m : ℝ) * (ratMetricDivisor (Real.log
@@ -533,6 +584,7 @@ theorem log_two_lt_gilletSouleChi_nsmul_log_two_rem {m : ℕ} (hm : 1 ≤ m) : R
   rw [gilletSouleChi_nsmul_log_two_sub_linear hm]
   have hpow_pos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ m := pow_pos (by norm_num) m
   exact Real.log_lt_log two_pos (by linarith)
+
 /-- Convergence of the Riemann–Roch remainder at $D_{\mathbb{Q}}(\log 2)$ to `Real.log 2`. -/
 theorem tendsto_gilletSouleChi_nsmul_log_two_rem : Tendsto (fun m : ℕ ↦ (m • ratMetricDivisor
     (Real.log 2)).gilletSouleChi - ((m : ℝ) * (ratMetricDivisor (Real.log 2)).degree -
@@ -546,6 +598,7 @@ theorem tendsto_gilletSouleChi_nsmul_log_two_rem : Tendsto (fun m : ℕ ↦ (m �
   refine hlog.congr' ?_
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with m hm
   exact (gilletSouleChi_nsmul_log_two_sub_linear hm).symm
+
 /-- **Unremovable $O(1)$ Riemann–Roch Remainder**: the error term `(m • D).gilletSouleChi - (m *
 D.degree - arakelovGenus ℚ)` at $D = D_{\mathbb{Q}}(\log 2)$ does *not* tend to $0$ as $m \to
 \infty$. -/
@@ -567,18 +620,22 @@ variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
 maximal destabilizing subobject and minimal quotient of $W$. -/
 noncomputable def slopeSpread (deg : Submodule K V → ℝ) (W : Submodule K V) : ℝ :=
   Submodule.maximalArakelovSlope deg W - Submodule.minimalArakelovSlope deg W
+
 /-- Definitional unfolding of `slopeSpread deg W`. -/
 theorem slopeSpread_def (deg : Submodule K V → ℝ) (W : Submodule K V) :
     slopeSpread deg W =
       Submodule.maximalArakelovSlope deg W - Submodule.minimalArakelovSlope deg W := rfl
+
 /-- Identification of `slopeSpread` with `Submodule.arakelovSlopeGap`. -/
 theorem slopeSpread_eq_arakelovSlopeGap (deg : Submodule K V → ℝ) (W : Submodule K V) :
     slopeSpread deg W = Submodule.arakelovSlopeGap deg W := by
   rw [slopeSpread_def, Submodule.arakelovSlopeGap_def]
+
 /-- Domination `Submodule.arakelovSlopeGap deg W ≤ slopeSpread deg W`. -/
 theorem arakelovSlopeGap_le_slopeSpread (deg : Submodule K V → ℝ) (W : Submodule K V) :
     Submodule.arakelovSlopeGap deg W ≤ slopeSpread deg W :=
   (slopeSpread_eq_arakelovSlopeGap deg W).symm.le
+
 /-- The slope spread of `⊥` vanishes. -/
 @[simp] theorem slopeSpread_bot (deg : Submodule K V → ℝ) : slopeSpread deg ⊥ = 0 := by
   rw [slopeSpread_eq_arakelovSlopeGap, Submodule.arakelovSlopeGap_bot]
@@ -589,18 +646,21 @@ theorem slopeSpread_nonneg (deg : Submodule K V → ℝ) [Submodule.IsArakelovDe
     Submodule K V) : 0 ≤ slopeSpread deg W := by
   rw [slopeSpread_eq_arakelovSlopeGap]
   exact Submodule.arakelovSlopeGap_nonneg deg W
+
 /-- Semistability characterization: for `W ≠ ⊥`, `slopeSpread deg W = 0` iff `IsSlopeSemistable`. -/
 theorem slopeSpread_eq_zero_iff_isSlopeSemistable {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] {W : Submodule K V} (hW : W ≠ ⊥) : slopeSpread deg W = 0 ↔
     Submodule.IsSlopeSemistable deg W := by
   rw [slopeSpread_eq_arakelovSlopeGap]
   exact Submodule.arakelovSlopeGap_eq_zero_iff_isSlopeSemistable hW
+
 /-- Strict instability criterion: for `W ≠ ⊥`, `0 < slopeSpread deg W` iff `W` is unstable. -/
 theorem slopeSpread_pos_iff_not_isSlopeSemistable {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] {W : Submodule K V} (hW : W ≠ ⊥) : 0 < slopeSpread deg W ↔ ¬
     Submodule.IsSlopeSemistable deg W := by
   rw [slopeSpread_eq_arakelovSlopeGap]
   exact Submodule.arakelovSlopeGap_pos_iff_not_isSlopeSemistable hW
+
 /-- Dual twist equivariance of `minimalArakelovSlope` under `rankShiftDegree deg c`. -/
 theorem minimalArakelovSlope_rankShiftDegree {deg : Submodule K V → ℝ} [Submodule.IsArakelovDegree
     deg] (c : ℝ) {W : Submodule K V} (hW : W ≠ ⊥) : Submodule.minimalArakelovSlope
@@ -621,6 +681,7 @@ theorem minimalArakelovSlope_rankShiftDegree {deg : Submodule K V → ℝ} [Subm
   have h2 := hle_gen (Submodule.rankShiftDegree deg c) (-c)
   rw [Submodule.rankShiftDegree_neg_cancel] at h2
   linarith
+
 /-- Twisting by `-minimalArakelovSlope deg W` normalizes `minimalArakelovSlope` to `0`. -/
 @[simp] theorem minimalArakelovSlope_normalize_rankShiftDegree {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] {W : Submodule K V} (hW : W ≠ ⊥) :
@@ -628,6 +689,7 @@ theorem minimalArakelovSlope_rankShiftDegree {deg : Submodule K V → ℝ} [Subm
     deg W)) W = 0 := by
   rw [minimalArakelovSlope_rankShiftDegree (-Submodule.minimalArakelovSlope deg W) hW,
     add_neg_cancel]
+
 /-- Twist invariance of `minimalArakelovSlopeKernel` under `rankShiftDegree deg c`. -/
 theorem minimalArakelovSlopeKernel_rankShiftDegree {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] (c : ℝ) {W : Submodule K V} (hW : W ≠ ⊥) :
@@ -645,6 +707,7 @@ theorem minimalArakelovSlopeKernel_rankShiftDegree {deg : Submodule K V → ℝ}
   · rw [Submodule.rankShiftDegree_quotientArakelovSlope deg c hUW,
       minimalArakelovSlope_rankShiftDegree c hW] at hU_eq
     exact Submodule.minimalArakelovSlopeKernel_le_of_eq hW hUW (add_right_cancel hU_eq)
+
 /-- Global twist invariance of `slopeSpread` under `rankShiftDegree deg c` on every `W`. -/
 @[simp] theorem slopeSpread_rankShiftDegree {deg : Submodule K V → ℝ} [Submodule.IsArakelovDegree
     deg] (c : ℝ) (W : Submodule K V) : slopeSpread (Submodule.rankShiftDegree deg c) W =
@@ -654,6 +717,7 @@ theorem minimalArakelovSlopeKernel_rankShiftDegree {deg : Submodule K V → ℝ}
   · rw [slopeSpread_def, slopeSpread_def, Submodule.rankShiftDegree_maximalArakelovSlope c hW,
       minimalArakelovSlope_rankShiftDegree c hW]
     ring
+
 /-- Secant chord lower bound `x * arakelovSlope deg W ≤ hnPolygon deg W x`. -/
 theorem mul_arakelovSlope_le_hnPolygon {deg : Submodule K V → ℝ} [Submodule.IsArakelovDegree deg]
     {W : Submodule K V} (hW : W ≠ ⊥) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ (Module.finrank K W : ℝ)) :
@@ -673,6 +737,7 @@ theorem mul_arakelovSlope_le_hnPolygon {deg : Submodule K V → ℝ} [Submodule.
     rw [Submodule.arakelovSlope_def]
     ring
   linarith
+
 /-- Real lower chord bound `x * minimalArakelovSlope deg W ≤ hnPolygon deg W x`. -/
 theorem mul_minimalArakelovSlope_le_hnPolygon_real {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] (W : Submodule K V) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤
@@ -684,22 +749,26 @@ theorem mul_minimalArakelovSlope_le_hnPolygon_real {deg : Submodule K V → ℝ}
     rw [hx_zero, zero_mul, Submodule.hnPolygon_bot]
   · exact (mul_le_mul_of_nonneg_left (Submodule.minimalArakelovSlope_le_arakelovSlope hW) hx0).trans
       (mul_arakelovSlope_le_hnPolygon hW hx0 hx1)
+
 /-- Integer-rank lower chord bound `(k : ℝ) * minimalArakelovSlope deg W ≤ hnPolygon`. -/
 theorem mul_minimalArakelovSlope_le_hnPolygon {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] (W : Submodule K V) {k : ℕ} (hk : k ≤ Module.finrank K W) :
     (k : ℝ) * Submodule.minimalArakelovSlope deg W ≤ Submodule.hnPolygon deg W (k : ℝ) :=
   mul_minimalArakelovSlope_le_hnPolygon_real W (Nat.cast_nonneg k) (Nat.cast_le.mpr hk)
+
 /-- Integer-rank upper chord bound `hnPolygon deg W (k : ℝ) ≤ (k : ℝ) * maximalArakelovSlope`. -/
 theorem hnPolygon_le_mul_maximalArakelovSlope_nat {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] (W : Submodule K V) {k : ℕ} (hk : k ≤ Module.finrank K W) :
     Submodule.hnPolygon deg W (k : ℝ) ≤ (k : ℝ) * Submodule.maximalArakelovSlope deg W :=
   Submodule.hnPolygon_le_mul_maximalArakelovSlope W (Nat.cast_nonneg k) (Nat.cast_le.mpr hk)
+
 /-- Two-sided `hnPolygon` chord sandwich at integer ranks `k ≤ finrank K W`. -/
 theorem hnPolygon_chord_sandwich {deg : Submodule K V → ℝ} [Submodule.IsArakelovDegree deg]
     (W : Submodule K V) {k : ℕ} (hk : k ≤ Module.finrank K W) :
     (k : ℝ) * Submodule.minimalArakelovSlope deg W ≤ Submodule.hnPolygon deg W (k : ℝ) ∧
       Submodule.hnPolygon deg W (k : ℝ) ≤ (k : ℝ) * Submodule.maximalArakelovSlope deg W :=
   ⟨mul_minimalArakelovSlope_le_hnPolygon W hk, hnPolygon_le_mul_maximalArakelovSlope_nat W hk⟩
+
 /-- Upper-tangent deficit of `hnPolygon deg W k` bounded by `(k : ℝ) * slopeSpread deg W`. -/
 theorem mul_maximal_sub_hnPolygon_le_mul_slopeSpread {deg : Submodule K V → ℝ}
     [Submodule.IsArakelovDegree deg] (W : Submodule K V) {k : ℕ} (hk : k ≤ Module.finrank K W) :
@@ -707,6 +776,7 @@ theorem mul_maximal_sub_hnPolygon_le_mul_slopeSpread {deg : Submodule K V → �
     slopeSpread deg W := by
   rw [slopeSpread_def, mul_sub]
   linarith [mul_minimalArakelovSlope_le_hnPolygon (deg := deg) W hk]
+
 omit [FiniteDimensional K V] in
 /-- Decomposition of `Submodule.bostFiltrationBound` into `minimalArakelovSlope + slopeSpread`. -/
 theorem bostFiltrationBound_eq_minimal_add_slopeSpread (deg : Submodule K V → ℝ) (W : Submodule K
@@ -716,6 +786,7 @@ theorem bostFiltrationBound_eq_minimal_add_slopeSpread (deg : Submodule K V → 
     + slopeSpread deg W) := by
   rw [Submodule.bostFiltrationBound_def, slopeSpread_def]
   ring
+
 /-- **Bost's Weighted Evaluation Slope Bound via `minimalArakelovSlope + slopeSpread`**: controls
 any descending filtration `W = E 0 ≥ ⋯ ≥ E m = ⊥` with monotone weights `0 ≤ γ 0 ≤ ⋯ ≤ γ m` in
 terms of the minimal quotient slope plus `slopeSpread`. -/
@@ -729,6 +800,7 @@ theorem bostWeightedSum_le_minimal_add_slopeSpread {deg : Submodule K V → ℝ}
         (Submodule.minimalArakelovSlope deg W + slopeSpread deg W) := by
   rw [← bostFiltrationBound_eq_minimal_add_slopeSpread]
   exact Submodule.bostWeightedSum_le hanti h0 hlast hγ0 hγ
+
 /-- **Bost Evaluation-Pullback Jet Bound via `minimalArakelovSlope + slopeSpread`**. -/
 theorem bostSubspacePullback_weighted_le_minimal_add_slopeSpread {T : Type*} [AddCommGroup T]
     [Module K T] [FiniteDimensional K T] {deg : Submodule K V → ℝ}
@@ -763,6 +835,7 @@ theorem morphism_eq_bot_of_maximal_lt_minimal {deg₁ : Submodule K V₁ → ℝ
         Submodule.arakelovSlope deg₂ (W₁.map φ))
     (hsep : Submodule.maximalArakelovSlope deg₂ W₂ < Submodule.minimalArakelovSlope deg₁ W₁) :
     W₁.map φ = ⊥ := Submodule.minimalArakelovSlope_eq_bot_of_lt φ hmap hslope hsep
+
 /-- Slope-spread separation criterion: if `maximalArakelovSlope deg₂ W₂ < maximalArakelovSlope
 deg₁ W₁ - slopeSpread deg₁ W₁`, every slope-compatible map `φ` vanishes on `W₁` (`W₁ ≤
 LinearMap.ker φ`). -/
@@ -782,6 +855,7 @@ theorem morphism_le_ker_of_maximal_lt_maximal_sub_slopeSpread {deg₁ : Submodul
     ring
   rw [hmin] at hsep
   exact Submodule.minimalArakelovSlope_le_ker_of_lt φ hmap hslope hsep
+
 /-- **Bost Restricted Pullback Collapse under Slope Separation**: whenever `maximalArakelovSlope
 deg₂ W₂ < minimalArakelovSlope deg₁ W₁`, any slope-compatible evaluation map `φ` vanishes on
 `W₁`, so `bostSubspacePullbackFiltration W₁ φ F i = W₁` at every filtration step. -/
@@ -801,6 +875,7 @@ theorem bostSubspacePullback_eq_left_of_maximal_lt_minimal {deg₁ : Submodule K
   intro v hv
   rw [Submodule.mem_comap, LinearMap.mem_ker.mp (hker hv)]
   exact (F i).zero_mem
+
 /-- Ambient `W₁ = ⊤` Bost pullback collapse under strict slope separation. -/
 theorem bostPullback_eq_top_of_maximal_lt_minimal {deg₁ : Submodule K V₁ → ℝ}
     [Submodule.IsArakelovDegree deg₁] {deg₂ : Submodule K V₂ → ℝ}
@@ -821,11 +896,13 @@ theorem slopeSpread_adelicTwistDegree_refl_rat_fin_two : slopeSpread (Submodule.
     (LinearEquiv.refl ℚ (Fin 2 → ℚ))) ⊤ = 0 := by
   rw [slopeSpread_eq_arakelovSlopeGap]
   exact Submodule.arakelovSlopeGap_adelicTwistDegree_refl_rat_fin_two.1
+
 /-- Concrete producer 2 for `slopeSpread`: rank-shifted adelic bundle over `ℚ²` has spread `0`. -/
 theorem slopeSpread_rankShift_adelicTwistDegree_rat_fin_two (c : ℝ) : slopeSpread
     (Submodule.rankShiftDegree (Submodule.adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ))) c) ⊤
     = 0 := by
   rw [slopeSpread_rankShiftDegree, slopeSpread_adelicTwistDegree_refl_rat_fin_two]
+
 /-- Concrete producer 3 for `slopeSpread`: boosted adelic bundle over `ℚ²` has spread `1`. -/
 theorem slopeSpread_subspaceBoostDegree_rat_fin_two :
     let L₀ : Submodule ℚ (Fin 2 → ℚ) := ℚ ∙ ![(1 : ℚ), 0]
@@ -849,11 +926,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def minimaPolygon (L : Submodule ℤ E) (B : ConvexBody E) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun j : Fin (Module.finrank ℝ E) ↦ j.1 < k),
     ZLattice.arakelovLogMin L B i
+
 /-- Definitional unfolding of `minimaPolygon L B k`. -/
 theorem minimaPolygon_def (L : Submodule ℤ E) (B : ConvexBody E) (k : ℕ) :
     minimaPolygon L B k =
       ∑ i ∈ Finset.univ.filter (fun j : Fin (Module.finrank ℝ E) ↦ j.1 < k),
         ZLattice.arakelovLogMin L B i := rfl
+
 /-- At rank $0$, `minimaPolygon L B 0 = 0`. -/
 @[simp] theorem minimaPolygon_zero (L : Submodule ℤ E) (B : ConvexBody E) : minimaPolygon L B 0 =
     0 := by
@@ -862,6 +941,7 @@ theorem minimaPolygon_def (L : Submodule ℤ E) (B : ConvexBody E) (k : ℕ) :
     ext j
     simp
   rw [hempty, Finset.sum_empty]
+
 /-- Step recurrence `minimaPolygon L B (k + 1) = minimaPolygon L B k + arakelovLogMin`. -/
 theorem minimaPolygon_succ_of_lt {k : ℕ} (hk : k < Module.finrank ℝ E) (L : Submodule ℤ E) (B :
     ConvexBody E) : minimaPolygon L B (k + 1) = minimaPolygon L B k + ZLattice.arakelovLogMin L B
@@ -877,10 +957,12 @@ theorem minimaPolygon_succ_of_lt {k : ℕ} (hk : k < Module.finrank ℝ E) (L : 
   have hnot_mem : (⟨k, hk⟩ : Fin (Module.finrank ℝ E)) ∉ s₀ := by
     simp [s₀]
   rw [hins, Finset.sum_insert hnot_mem, add_comm]
+
 /-- At rank $1$, `minimaPolygon L B 1` equals the top logarithmic minimum `ν_0`. -/
 theorem minimaPolygon_one (hn : 0 < Module.finrank ℝ E) (L : Submodule ℤ E) (B : ConvexBody E) :
     minimaPolygon L B 1 = ZLattice.arakelovLogMin L B ⟨0, hn⟩ := by
   rw [minimaPolygon_succ_of_lt hn L B, minimaPolygon_zero, zero_add]
+
 /-- Above `finrank ℝ E`, `minimaPolygon L B k` stabilizes at `ZLattice.arakelovLogMinSum L B`. -/
 theorem minimaPolygon_eq_of_ge {k : ℕ} (hk : Module.finrank ℝ E ≤ k) (L : Submodule ℤ E) (B :
     ConvexBody E) : minimaPolygon L B k = ZLattice.arakelovLogMinSum L B := by
@@ -890,10 +972,12 @@ theorem minimaPolygon_eq_of_ge {k : ℕ} (hk : Module.finrank ℝ E ≤ k) (L : 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
     exact Nat.lt_of_lt_of_le j.isLt hk
   rw [hall]
+
 /-- Terminal vertex identity: `minimaPolygon L B (finrank ℝ E) = arakelovLogMinSum L B`. -/
 @[simp] theorem minimaPolygon_finrank_eq_sum (L : Submodule ℤ E) (B : ConvexBody E) :
     minimaPolygon L B (Module.finrank ℝ E) = ZLattice.arakelovLogMinSum L B :=
   minimaPolygon_eq_of_ge le_rfl L B
+
 private lemma card_filter_val_lt {r k : ℕ} (hk : k ≤ r) : (Finset.univ.filter (fun j : Fin r ↦ j.1
     < k)).card = k := by
   induction k with
@@ -911,6 +995,7 @@ private lemma card_filter_val_lt {r k : ℕ} (hk : k ≤ r) : (Finset.univ.filte
       omega
     have hnot : (⟨m, hm_lt⟩ : Fin r) ∉ Finset.univ.filter (fun j : Fin r ↦ j.1 < m) := by simp
     rw [hins, Finset.card_insert_of_notMem hnot, ih hm_lt.le]
+
 /-- Dilation equivariance `minimaPolygon L (c • B) k = minimaPolygon L B k + k * log c`. -/
 theorem minimaPolygon_smul_body (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {B :
     ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) {c : ℝ} (hc : 0 < c) {k : ℕ} (hk : k ≤
@@ -922,6 +1007,7 @@ theorem minimaPolygon_smul_body (L : Submodule ℤ E) [DiscreteTopology L] [IsZL
       ∑ i ∈ s, (ZLattice.arakelovLogMin L B i + Real.log c) :=
     Finset.sum_congr rfl fun i _ ↦ ZLattice.arakelovLogMin_smul_body L hB hc i
   rw [hcongr, Finset.sum_add_distrib, Finset.sum_const, card_filter_val_lt hk, nsmul_eq_mul]
+
 /-- Discrete concavity of `minimaPolygon` across interior vertices `k + 2 ≤ finrank ℝ E`. -/
 theorem minimaPolygon_concave_of_add_two_le (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ
     L] {B : ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) {k : ℕ} (hk : k + 2 ≤
@@ -933,6 +1019,7 @@ theorem minimaPolygon_concave_of_add_two_le (L : Submodule ℤ E) [DiscreteTopol
   have hanti : ZLattice.arakelovLogMin L B ⟨k + 1, hk1⟩ ≤ ZLattice.arakelovLogMin L B ⟨k, hk0⟩ :=
     ZLattice.arakelovLogMin_antitone L hB (Fin.mk_le_mk.mpr (Nat.le_succ k))
   linarith
+
 /-- When the last logarithmic minimum is nonnegative (`0 ≤ ν_{r - 1}`), discrete concavity
 `minimaPolygon L B k + minimaPolygon L B (k + 2) ≤ 2 * minimaPolygon L B (k + 1)` holds for *all*
 $k \in \mathbb{N}$. -/
@@ -964,6 +1051,7 @@ theorem minimaPolygon_concave_of_last_nonneg (L : Submodule ℤ E) [DiscreteTopo
       rw [minimaPolygon_eq_of_ge hge0 L B, minimaPolygon_eq_of_ge hge1 L B,
         minimaPolygon_eq_of_ge hge2 L B]
       linarith
+
 /-- Lower tangent bound `(k : ℝ) * ν_{r - 1} ≤ minimaPolygon L B k` for `k ≤ finrank ℝ E`. -/
 theorem mul_last_le_minimaPolygon (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {B :
     ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) (hn : 0 < Module.finrank ℝ E) {k : ℕ} (hk
@@ -979,6 +1067,7 @@ theorem mul_last_le_minimaPolygon (L : Submodule ℤ E) [DiscreteTopology L] [Is
     _ ≤ ∑ i ∈ s, ZLattice.arakelovLogMin L B i :=
       Finset.sum_le_sum fun i _ ↦
         ZLattice.arakelovLogMin_antitone L hB (Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt i.isLt))
+
 /-- Upper tangent bound `minimaPolygon L B k ≤ (k : ℝ) * ν_0` for `k ≤ finrank ℝ E`. -/
 theorem minimaPolygon_le_mul_first (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {B :
     ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) (hn : 0 < Module.finrank ℝ E) {k : ℕ} (hk
@@ -993,6 +1082,7 @@ theorem minimaPolygon_le_mul_first (L : Submodule ℤ E) [DiscreteTopology L] [I
         ZLattice.arakelovLogMin_antitone L hB (Fin.mk_le_mk.mpr (Nat.zero_le i.1))
     _ = (k : ℝ) * ZLattice.arakelovLogMin L B ⟨0, hn⟩ := by
       rw [Finset.sum_const, card_filter_val_lt hk, nsmul_eq_mul]
+
 /-- Secant chord inequality `(k : ℝ) * arakelovLogMinAvg L B ≤ minimaPolygon L B k`. -/
 theorem mul_arakelovLogMinAvg_le_minimaPolygon (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {B : ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) (hn : 0 <
@@ -1057,6 +1147,7 @@ theorem minimaPolygon_finrank_minkowski_bounds [FiniteDimensional ℝ E] [Measur
           Real.log (Nat.factorial (Module.finrank ℝ E)) := by
   rw [minimaPolygon_finrank_eq_sum]
   exact ZLattice.arakelovLogMinSum_minkowski_bounds L μ hB hsymm
+
 /-- Legendre–Fenchel lower bound `(k : ℝ) * t + minimaPolygon L B k ≤ ∑ i, max 0 (t + ν_i)`. -/
 theorem mul_add_minimaPolygon_le_pos_part_sum (L : Submodule ℤ E) (B : ConvexBody E) {k : ℕ} (hk :
     k ≤ Module.finrank ℝ E) (t : ℝ) : (k : ℝ) * t + minimaPolygon L B k ≤ ∑ i : Fin
@@ -1073,6 +1164,7 @@ theorem mul_add_minimaPolygon_le_pos_part_sum (L : Submodule ℤ E) (B : ConvexB
       Finset.sum_le_sum fun i _ ↦ le_max_right 0 _
     _ ≤ ∑ i : Fin (Module.finrank ℝ E), max 0 (t + ZLattice.arakelovLogMin L B i) :=
       Finset.sum_le_univ_sum_of_nonneg fun _ ↦ le_max_left 0 _
+
 private lemma filter_downward_closed_eq_lt_card {r : ℕ} {P : Fin r → Prop} [DecidablePred P]
     (hdown : ∀ ⦃i j : Fin r⦄, i ≤ j → P j → P i) : Finset.univ.filter P = Finset.univ.filter (fun
     i : Fin r ↦ i.1 < (Finset.univ.filter P).card) := by
@@ -1091,6 +1183,7 @@ private lemma filter_downward_closed_eq_lt_card {r : ℕ} {P : Fin r → Prop} [
     have hle := Finset.card_le_card hIj_sub
     omega
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj_lt⟩
+
 /-- **Exact Legendre–Fenchel Attainment for Henk's Positive-Part Sum**: for all $t \in
 \mathbb{R}$, there exists an active rank `0 ≤ k ≤ finrank ℝ E` such that `∑ i, max 0 (t +
 arakelovLogMin L B i) = (k : ℝ) * t + minimaPolygon L B k`. -/
@@ -1123,6 +1216,7 @@ theorem exists_le_finrank_pos_part_sum_eq_minimaPolygon (L : Submodule ℤ E) [D
       max 0 (t + ZLattice.arakelovLogMin L B i) = 0 :=
     Finset.sum_eq_zero fun i hi ↦ max_eq_left (le_of_not_ge (Finset.mem_filter.mp hi).2)
   rw [hsplit, hpos_sum, hneg_sum, add_zero]
+
 /-- Lower bound on `log #(L ∩ exp t • B)` from `(k : ℝ) * t + minimaPolygon L B k`. -/
 theorem minimaPolygon_le_log_ncard_exp_smul_add (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {B : ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E)) (hsymm : ∀ x ∈ B, -x
@@ -1132,6 +1226,7 @@ theorem minimaPolygon_le_log_ncard_exp_smul_add (L : Submodule ℤ E) [DiscreteT
   have hlo := (ZLattice.arakelovLogMin_log_ncard_exp_smul_pos_part_bounds L hB hsymm t).1
   have hpoly := mul_add_minimaPolygon_le_pos_part_sum L B hk t
   linarith
+
 /-- Discrete tensor-power dilation limit `m⁻¹ * log #(L ∩ exp (m * d) • B) → r * d`. -/
 theorem tendsto_log_ncard_exp_nsmul_div_atTop (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {B : ConvexBody E} (hB : (0 : E) ∈ interior (B : Set E))
@@ -1157,6 +1252,7 @@ section PlanarMinimaPolygonWitnesses
     ZLattice.arakelovLogMinStdLattice2 ZLattice.arakelovLogMinStdBox2 k = 0 := by
   rw [minimaPolygon_def]
   exact Finset.sum_eq_zero fun i _ ↦ ZLattice.arakelovLogMin_stdBox2_eq_zero i
+
 /-- Exact attainment of Minkowski's lower endpoint by `minimaPolygon` on `(ℤ², [-1, 1]²)`. -/
 theorem minimaPolygon_stdBox2_attains_minkowski_lower : minimaPolygon
     ZLattice.arakelovLogMinStdLattice2 ZLattice.arakelovLogMinStdBox2 (Module.finrank ℝ (Fin 2 →
@@ -1165,11 +1261,13 @@ theorem minimaPolygon_stdBox2_attains_minkowski_lower : minimaPolygon
     → ℝ) : ℝ) * Real.log 2 := by
   rw [minimaPolygon_finrank_eq_sum]
   exact ZLattice.arakelovLogMinSum_stdBox2_attains_minkowski_lower
+
 /-- Concrete producer 2 for `minimaPolygon`: vanishing on `(ℤ², ℓ¹-ball)` at all `k`. -/
 @[simp] theorem minimaPolygon_stdCross2_eq_zero (k : ℕ) : minimaPolygon
     ZLattice.arakelovLogMinStdLattice2 ZLattice.arakelovLogMinStdCross2 k = 0 := by
   rw [minimaPolygon_def]
   exact Finset.sum_eq_zero fun i _ ↦ ZLattice.arakelovLogMin_stdCross2_eq_zero i
+
 /-- Exact attainment of Minkowski's upper endpoint by `minimaPolygon` on `(ℤ², ℓ¹-ball)`. -/
 theorem minimaPolygon_stdCross2_attains_minkowski_upper :
     minimaPolygon ZLattice.arakelovLogMinStdLattice2 ZLattice.arakelovLogMinStdCross2
@@ -1180,6 +1278,7 @@ theorem minimaPolygon_stdCross2_attains_minkowski_upper :
         Real.log (Nat.factorial (Module.finrank ℝ (Fin 2 → ℝ))) := by
   rw [minimaPolygon_finrank_eq_sum]
   exact ZLattice.arakelovLogMinSum_stdCross2_attains_minkowski_upper
+
 /-- Concrete producer 3 for `minimaPolygon`: values `d` and `2 * d` on `exp d • [-1, 1]²`. -/
 theorem minimaPolygon_exp_smul_stdBox2_eval (d : ℝ) : minimaPolygon
     ZLattice.arakelovLogMinStdLattice2 (Real.exp d • ZLattice.arakelovLogMinStdBox2) 1 = d ∧

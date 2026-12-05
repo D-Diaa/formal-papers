@@ -166,21 +166,31 @@ instance instModule : Module R (ConvHom G 𝒜) where
   zero_smul _f := toLinearMap_injective (zero_smul R _)
 
 @[simp] theorem toLinearMap_zero : (0 : ConvHom G 𝒜).toLinearMap = 0 := rfl
+
 @[simp] theorem toLinearMap_add (f g : ConvHom G 𝒜) :
     (f + g).toLinearMap = f.toLinearMap + g.toLinearMap := rfl
+
 @[simp] theorem toLinearMap_neg (f : ConvHom G 𝒜) : (-f).toLinearMap = -f.toLinearMap := rfl
+
 @[simp] theorem toLinearMap_sub (f g : ConvHom G 𝒜) :
     (f - g).toLinearMap = f.toLinearMap - g.toLinearMap := rfl
+
 @[simp] theorem toLinearMap_smul (r : R) (f : ConvHom G 𝒜) :
     (r • f).toLinearMap = r • f.toLinearMap := rfl
+
 @[simp] theorem toLinearMap_zsmul (z : ℤ) (f : ConvHom G 𝒜) :
     (z • f).toLinearMap = z • f.toLinearMap := rfl
 
 @[simp] theorem zero_apply (c : C) : (0 : ConvHom G 𝒜) c = 0 := rfl
+
 @[simp] theorem add_apply (f g : ConvHom G 𝒜) (c : C) : (f + g) c = f c + g c := rfl
+
 @[simp] theorem neg_apply (f : ConvHom G 𝒜) (c : C) : (-f) c = -f c := rfl
+
 @[simp] theorem sub_apply (f g : ConvHom G 𝒜) (c : C) : (f - g) c = f c - g c := rfl
+
 @[simp] theorem smul_apply (r : R) (f : ConvHom G 𝒜) (c : C) : (r • f) c = r • f c := rfl
+
 @[simp] theorem zsmul_apply (z : ℤ) (f : ConvHom G 𝒜) (c : C) : (z • f) c = z • f c := rfl
 
 /-- Coercion from `ConvHom G 𝒜` to `C →ₗ[R] A` as an `R`-linear map. -/

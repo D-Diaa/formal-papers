@@ -48,9 +48,12 @@ universe u v w
 section UniversalFreeBCH
 
 private abbrev FreeTwo := FreeLieAlgebra ℚ Bool
+
 private noncomputable abbrev FreeTwoHomog : ℕ → Submodule ℚ FreeTwo :=
   FreeLieAlgebra.homogeneousSubmodule ℚ Bool
+
 private abbrev EnvelFreeTwo := UniversalEnvelopingAlgebra ℚ FreeTwo
+
 private noncomputable abbrev EnvelFreeTwoHomog : ℕ → Submodule ℚ EnvelFreeTwo :=
   UniversalEnvelopingAlgebra.homogeneousSubmodule FreeTwoHomog
 

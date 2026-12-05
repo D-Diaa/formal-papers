@@ -93,12 +93,16 @@ instance instIsScalarTower {R S : Type*} [Semiring R] [Semiring S] [SMul R S]
 
 @[simp] theorem toFinsupp_zero [AddCommGroup E] :
     (0 : DirectSumLC 𝕜 κ E).toFinsupp = 0 := rfl
+
 @[simp] theorem toFinsupp_add [AddCommGroup E] (x y : DirectSumLC 𝕜 κ E) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_neg [AddCommGroup E] (x : DirectSumLC 𝕜 κ E) :
     (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_sub [AddCommGroup E] (x y : DirectSumLC 𝕜 κ E) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_smul {R : Type*} [Semiring R] [AddCommGroup E] [Module R E]
     (c : R) (x : DirectSumLC 𝕜 κ E) : (c • x).toFinsupp = c • x.toFinsupp := rfl
 
@@ -122,6 +126,7 @@ noncomputable def equiv : DirectSumLC 𝕜 κ E ≃ₗ[𝕜] (κ →₀ E) where
   map_smul' _ _ := rfl
 
 @[simp] theorem equiv_apply (x : DirectSumLC 𝕜 κ E) : equiv x = x.toFinsupp := rfl
+
 @[simp] theorem equiv_symm_apply (f : κ →₀ E) : (equiv (𝕜 := 𝕜)).symm f = ⟨f⟩ := rfl
 
 /-- Coordinate inclusion `E →ₗ[𝕜] DirectSumLC 𝕜 κ E` into index `k`. -/
@@ -130,6 +135,7 @@ noncomputable def single (k : κ) : E →ₗ[𝕜] DirectSumLC 𝕜 κ E :=
 
 /-- Definitional formula for `DirectSumLC.single`. -/
 theorem single_def (k : κ) (v : E) : single (𝕜 := 𝕜) k v = ⟨Finsupp.single k v⟩ := rfl
+
 @[simp] theorem toFinsupp_single (k : κ) (v : E) :
     (single (𝕜 := 𝕜) k v).toFinsupp = Finsupp.single k v := rfl
 
@@ -182,6 +188,7 @@ noncomputable def finsetProj (F₀ : Finset κ) : DirectSumLC 𝕜 κ E →ₗ[�
 
 @[simp] theorem finsetProj_apply (F₀ : Finset κ) (x : DirectSumLC 𝕜 κ E) (k : F₀) :
     finsetProj (𝕜 := 𝕜) F₀ x k = x.toFinsupp k.1 := rfl
+
 @[simp] theorem finsetProj_finsetIncl (F₀ : Finset κ) (v : F₀ → E) :
     finsetProj (𝕜 := 𝕜) F₀ (finsetIncl (𝕜 := 𝕜) F₀ v) = v := by
   ext ⟨k, hk⟩; exact eval_finsetIncl_mem v hk

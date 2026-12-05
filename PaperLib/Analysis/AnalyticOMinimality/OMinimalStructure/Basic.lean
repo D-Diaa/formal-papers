@@ -75,11 +75,13 @@ namespace OMinimalStructure
 
 /-- The family of `n`-ary definable subsets of `Fin n → ℝ` belonging to `D`. -/
 def definableSets (D : OMinimalStructure) (n : ℕ) : Set (Set (Fin n → ℝ)) := D.1 n
+
 lemma definableSets_def (D : OMinimalStructure) (n : ℕ) : D.definableSets n = D.1 n := rfl
 
 /-- A subset `A ⊆ (Fin n → ℝ)` is *definable in `D`* if `A ∈ D.definableSets n`. -/
 def IsDefinable (D : OMinimalStructure) {n : ℕ} (A : Set (Fin n → ℝ)) : Prop :=
   A ∈ D.definableSets n
+
 @[simp, grind =] lemma isDefinable_iff {D : OMinimalStructure} {n : ℕ} {A : Set (Fin n → ℝ)} :
     D.IsDefinable A ↔ A ∈ D.definableSets n := Iff.rfl
 
@@ -97,6 +99,7 @@ instance instPartialOrder : PartialOrder OMinimalStructure where
 
 lemma le_def (D₁ D₂ : OMinimalStructure) :
     (D₁ ≤ D₂) = (∀ n, D₁.definableSets n ⊆ D₂.definableSets n) := rfl
+
 @[simp, grind =] lemma le_iff {D₁ D₂ : OMinimalStructure} :
     D₁ ≤ D₂ ↔ ∀ n (A : Set (Fin n → ℝ)), D₁.IsDefinable A → D₂.IsDefinable A := Iff.rfl
 
@@ -124,22 +127,28 @@ variable {D : OMinimalStructure}
 
 /-- The empty set in `Fin n → ℝ` is definable in `D`. -/
 theorem empty (D : OMinimalStructure) (n : ℕ) : D.IsDefinable (∅ : Set (Fin n → ℝ)) := D.2.1 n
+
 /-- The complement of a definable set is definable in `D`. -/
 theorem compl {n : ℕ} {A : Set (Fin n → ℝ)} (hA : D.IsDefinable A) : D.IsDefinable Aᶜ :=
   D.2.2.1 n A hA
+
 /-- The whole space `Set.univ` in `Fin n → ℝ` is definable in `D`. -/
 theorem univ (D : OMinimalStructure) (n : ℕ) : D.IsDefinable (Set.univ : Set (Fin n → ℝ)) := by
   simpa only [compl_empty] using (empty D n).compl
+
 /-- The union of two definable sets is definable in `D`. -/
 theorem union {n : ℕ} {A B : Set (Fin n → ℝ)} (hA : D.IsDefinable A) (hB : D.IsDefinable B) :
     D.IsDefinable (A ∪ B) := D.2.2.2.1 n A B hA hB
+
 /-- The intersection of two definable sets is definable in `D`. -/
 theorem inter {n : ℕ} {A B : Set (Fin n → ℝ)} (hA : D.IsDefinable A) (hB : D.IsDefinable B) :
     D.IsDefinable (A ∩ B) := by
   rw [show A ∩ B = (Aᶜ ∪ Bᶜ)ᶜ by ext x; simp]; exact (hA.compl.union hB.compl).compl
+
 /-- The set difference of two definable sets is definable in `D`. -/
 theorem sdiff {n : ℕ} {A B : Set (Fin n → ℝ)} (hA : D.IsDefinable A) (hB : D.IsDefinable B) :
     D.IsDefinable (A \ B) := by rw [Set.sdiff_eq]; exact hA.inter hB.compl
+
 /-- Transport of definability across set equality. -/
 theorem of_eq {n : ℕ} {A B : Set (Fin n → ℝ)} (hA : D.IsDefinable A) (heq : A = B) :
     D.IsDefinable B := heq ▸ hA
@@ -154,6 +163,7 @@ private theorem iInter_fin {k n : ℕ} {F : Fin k → Set (Fin n → ℝ)}
 /-- Existential projection of the last coordinate (`Fin.snoc`) preserves definability. -/
 theorem exists_snoc {n : ℕ} {A : Set (Fin (n + 1) → ℝ)} (hA : D.IsDefinable A) :
     D.IsDefinable {x : Fin n → ℝ | ∃ t : ℝ, Fin.snoc x t ∈ A} := D.2.2.2.2.2.2.1 n A hA
+
 /-- Universal quantification over the last coordinate (`Fin.snoc`) preserves definability. -/
 theorem forall_snoc {n : ℕ} {A : Set (Fin (n + 1) → ℝ)} (hA : D.IsDefinable A) :
     D.IsDefinable {x : Fin n → ℝ | ∀ t : ℝ, Fin.snoc x t ∈ A} :=
@@ -177,13 +187,16 @@ theorem exists_append {n m : ℕ} {A : Set (Fin (n + m) → ℝ)} (hA : D.IsDefi
 /-- Strict coordinate comparison `{x | x i < x j}` is definable in `D`. -/
 theorem lt_coord (D : OMinimalStructure) {n : ℕ} (i j : Fin n) :
     D.IsDefinable {x : Fin n → ℝ | x i < x j} := D.2.2.2.2.2.2.2.1 n i j
+
 /-- Non-strict coordinate comparison `{x | x i ≤ x j}` is definable in `D`. -/
 theorem le_coord (D : OMinimalStructure) {n : ℕ} (i j : Fin n) :
     D.IsDefinable {x : Fin n → ℝ | x i ≤ x j} := (lt_coord D j i).compl.of_eq (by ext x; simp)
+
 /-- Coordinate equality `{x | x i = x j}` is definable in `D`. -/
 theorem eq_coord (D : OMinimalStructure) {n : ℕ} (i j : Fin n) :
     D.IsDefinable {x : Fin n → ℝ | x i = x j} :=
   ((le_coord D i j).inter (le_coord D j i)).of_eq (by ext x; simp [le_antisymm_iff])
+
 /-- Every real multivariate polynomial zero locus `{x | eval x P = 0}` is definable in `D`. -/
 theorem poly_zero (D : OMinimalStructure) {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
     D.IsDefinable {x : Fin n → ℝ | MvPolynomial.eval x P = 0} := D.2.2.2.2.2.2.2.2.1 n P
@@ -203,12 +216,15 @@ theorem poly_le (D : OMinimalStructure) {n : ℕ} (P Q : MvPolynomial (Fin n) �
 /-- Lower open half-space `{x | c < x i}` is definable in `D`. -/
 theorem const_lt_coord (D : OMinimalStructure) {n : ℕ} (c : ℝ) (i : Fin n) :
     D.IsDefinable {x : Fin n → ℝ | c < x i} := (poly_le D (X i) (C c)).compl.of_eq (by ext x; simp)
+
 /-- Upper closed half-space `{x | x i ≤ c}` is definable in `D`. -/
 theorem coord_le_const (D : OMinimalStructure) {n : ℕ} (i : Fin n) (c : ℝ) :
     D.IsDefinable {x : Fin n → ℝ | x i ≤ c} := (poly_le D (X i) (C c)).of_eq (by ext x; simp)
+
 /-- Upper open half-space `{x | x i < c}` is definable in `D`. -/
 theorem coord_lt_const (D : OMinimalStructure) {n : ℕ} (i : Fin n) (c : ℝ) :
     D.IsDefinable {x : Fin n → ℝ | x i < c} := (poly_le D (C c) (X i)).compl.of_eq (by ext x; simp)
+
 /-- Lower closed half-space `{x | c ≤ x i}` is definable in `D`. -/
 theorem const_le_coord (D : OMinimalStructure) {n : ℕ} (c : ℝ) (i : Fin n) :
     D.IsDefinable {x : Fin n → ℝ | c ≤ x i} := (poly_le D (C c) (X i)).of_eq (by ext x; simp)
@@ -363,9 +379,11 @@ instance instLangIsOMinimal (D : OMinimalStructure) : D.lang.IsOMinimal ℝ wher
 def IsDefinableFun (D : OMinimalStructure) {n : ℕ} (U : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) : Prop :=
   D.IsDefinable {z : Fin (n + 1) → ℝ | Fin.init z ∈ U ∧ z (Fin.last n) = f (Fin.init z)}
+
 lemma isDefinableFun_def (D : OMinimalStructure) {n : ℕ} (U : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → ℝ) : D.IsDefinableFun U f =
       D.IsDefinable {z : Fin (n + 1) → ℝ | Fin.init z ∈ U ∧ z (Fin.last n) = f (Fin.init z)} := rfl
+
 @[simp, grind =] lemma isDefinableFun_iff {D : OMinimalStructure} {n : ℕ} {U : Set (Fin n → ℝ)}
     {f : (Fin n → ℝ) → ℝ} : D.IsDefinableFun U f ↔
       D.IsDefinable {z : Fin (n + 1) → ℝ | Fin.init z ∈ U ∧ z (Fin.last n) = f (Fin.init z)} :=
@@ -376,10 +394,12 @@ every coordinate function `x ↦ f x i` is definable on `U`. -/
 def IsDefinableMap (D : OMinimalStructure) {n k : ℕ} (U : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → (Fin k → ℝ)) : Prop :=
   D.IsDefinable U ∧ ∀ i : Fin k, D.IsDefinableFun U (fun x ↦ f x i)
+
 lemma isDefinableMap_def (D : OMinimalStructure) {n k : ℕ} (U : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → (Fin k → ℝ)) :
     D.IsDefinableMap U f = (D.IsDefinable U ∧ ∀ i : Fin k, D.IsDefinableFun U (fun x ↦ f x i)) :=
   rfl
+
 @[simp, grind =] lemma isDefinableMap_iff {D : OMinimalStructure} {n k : ℕ} {U : Set (Fin n → ℝ)}
     {f : (Fin n → ℝ) → (Fin k → ℝ)} :
     D.IsDefinableMap U f ↔ D.IsDefinable U ∧ ∀ i : Fin k, D.IsDefinableFun U (fun x ↦ f x i) :=
@@ -478,19 +498,23 @@ private theorem comp_poly2 {n : ℕ} {U : Set (Fin n → ℝ)} {f g : (Fin n →
 theorem add {n : ℕ} {U : Set (Fin n → ℝ)} {f g : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) (hg : D.IsDefinableFun U g) :
     D.IsDefinableFun U (fun x ↦ f x + g x) := (hf.comp_poly2 hg (X 0 + X 1)).congr fun _ _ ↦ by simp
+
 /-- Pointwise negation of a definable function on `U` is definable on `U`. -/
 theorem neg {n : ℕ} {U : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) : D.IsDefinableFun U (fun x ↦ -f x) :=
   (comp_vec1 (of_mvPolynomial D (IsDefinable.univ D 1) (-X 0)) hf (fun _ _ ↦ trivial)).congr
     fun _ _ ↦ by simp
+
 /-- Pointwise difference of definable functions on `U` is definable on `U`. -/
 theorem sub {n : ℕ} {U : Set (Fin n → ℝ)} {f g : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) (hg : D.IsDefinableFun U g) :
     D.IsDefinableFun U (fun x ↦ f x - g x) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Pointwise product of definable functions on `U` is definable on `U`. -/
 theorem mul {n : ℕ} {U : Set (Fin n → ℝ)} {f g : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) (hg : D.IsDefinableFun U g) :
     D.IsDefinableFun U (fun x ↦ f x * g x) := (hf.comp_poly2 hg (X 0 * X 1)).congr fun _ _ ↦ by simp
+
 /-- Pointwise reciprocal of a nonvanishing definable function on `U` is definable on `U`. -/
 theorem inv {n : ℕ} {U : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) (hne : ∀ x ∈ U, f x ≠ 0) :
@@ -501,11 +525,13 @@ theorem inv {n : ℕ} {U : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
         Fin.castSucc_zero, show (Fin.last 1 : Fin 2) = 1 from rfl]
       exact ⟨fun h ↦ ⟨left_ne_zero_of_mul_eq_one h, eq_inv_of_mul_eq_one_right h⟩,
         fun ⟨h0, h1⟩ ↦ h1 ▸ mul_inv_cancel₀ h0⟩)) hf hne
+
 /-- Pointwise quotient of definable functions with nonvanishing denominator is definable on `U`. -/
 theorem div {n : ℕ} {U : Set (Fin n → ℝ)} {f g : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) (hg : D.IsDefinableFun U g) (hne : ∀ x ∈ U, g x ≠ 0) :
     D.IsDefinableFun U (fun x ↦ f x / g x) := by
   simpa only [div_eq_mul_inv] using hf.mul (hg.inv hne)
+
 /-- Pointwise absolute value of a definable function on `U` is definable on `U`. -/
 theorem abs {n : ℕ} {U : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ}
     (hf : D.IsDefinableFun U f) : D.IsDefinableFun U (fun x ↦ |f x|) :=

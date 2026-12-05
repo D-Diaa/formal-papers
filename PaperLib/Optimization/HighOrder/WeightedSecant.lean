@@ -101,23 +101,29 @@ theorem weightedTensor_mul
 @[simp, grind =] theorem weightedTensor_zero (W : Matrix ι ι ℝ) :
     weightedTensor (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) W = 0 :=
   by ext v; simp
+
 theorem weightedTensor_add
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedTensor (T₁ + T₂) W = weightedTensor T₁ W + weightedTensor T₂ W := by ext v; simp
+
 theorem weightedTensor_sub
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedTensor (T₁ - T₂) W = weightedTensor T₁ W - weightedTensor T₂ W := by ext v; simp
+
 theorem weightedTensor_neg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedTensor (-T) W = -weightedTensor T W := by ext v; simp
+
 theorem weightedTensor_smul (c : ℝ)
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedTensor (c • T) W = c • weightedTensor T W := by ext v; simp
+
 theorem weightedTensor_inv_cancel
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ)
     {W : Matrix ι ι ℝ} (hW : IsUnit W) : weightedTensor (weightedTensor T W) W⁻¹ = T := by
   rw [weightedTensor_mul, Matrix.mul_nonsing_inv W ((Matrix.isUnit_iff_isUnit_det W).mp hW),
     weightedTensor_one]
+
 theorem weightedTensor_cancel_inv
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ)
     {W : Matrix ι ι ℝ} (hW : IsUnit W) : weightedTensor (weightedTensor T W⁻¹) W = T := by
@@ -133,22 +139,28 @@ noncomputable def weightedOpNorm
 theorem weightedOpNorm_def
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedOpNorm T W = ‖weightedTensor T W‖ := rfl
+
 theorem weightedOpNorm_nonneg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     0 ≤ weightedOpNorm T W := norm_nonneg _
+
 @[simp, grind =] theorem weightedOpNorm_zero (W : Matrix ι ι ℝ) :
     weightedOpNorm (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) W = 0 :=
   by simp [weightedOpNorm_def]
+
 @[simp, grind =] theorem weightedOpNorm_one
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     weightedOpNorm T (1 : Matrix ι ι ℝ) = ‖T‖ := by simp [weightedOpNorm_def]
+
 theorem weightedOpNorm_neg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedOpNorm (-T) W = weightedOpNorm T W := by simp [weightedOpNorm_def, weightedTensor_neg]
+
 theorem weightedOpNorm_smul (c : ℝ)
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedOpNorm (c • T) W = |c| * weightedOpNorm T W := by
   simp [weightedOpNorm_def, weightedTensor_smul, norm_smul]
+
 theorem weightedOpNorm_sub_comm
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) (W : Matrix ι ι ℝ) :
     weightedOpNorm (T₁ - T₂) W = weightedOpNorm (T₂ - T₁) W := by
@@ -306,25 +318,33 @@ theorem permAct_def (σ : Equiv.Perm (Fin p))
 @[simp, grind =] theorem permAct_apply (σ : Equiv.Perm (Fin p))
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) (v : Fin p → E) :
     permAct σ T v = T (v ∘ σ) := rfl
+
 @[simp, grind =] theorem permAct_one (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     permAct 1 T = T := by ext v; rfl
+
 theorem permAct_mul (σ τ : Equiv.Perm (Fin p))
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     permAct (σ * τ) T = permAct σ (permAct τ T) := by ext v; simp [permAct_apply, Function.comp_def]
+
 @[simp, grind =] theorem norm_permAct (σ : Equiv.Perm (Fin p))
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) : ‖permAct σ T‖ = ‖T‖ :=
   ContinuousMultilinearMap.norm_domDomCongr ℝ E ℝ σ T
+
 @[simp, grind =] theorem permAct_zero (σ : Equiv.Perm (Fin p)) :
     permAct σ (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) = 0 := by ext v; simp
+
 theorem permAct_add (σ : Equiv.Perm (Fin p))
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     permAct σ (T₁ + T₂) = permAct σ T₁ + permAct σ T₂ := by ext v; simp
+
 theorem permAct_sub (σ : Equiv.Perm (Fin p))
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     permAct σ (T₁ - T₂) = permAct σ T₁ - permAct σ T₂ := by ext v; simp
+
 theorem permAct_neg (σ : Equiv.Perm (Fin p))
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) : permAct σ (-T) = -permAct σ T := by
   ext v; simp
+
 theorem permAct_smul (σ : Equiv.Perm (Fin p)) (c : ℝ)
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     permAct σ (c • T) = c • permAct σ T := by ext v; simp
@@ -336,21 +356,28 @@ def IsSymmetricTensor (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) �
 
 theorem isSymmetricTensor_def (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     IsSymmetricTensor T ↔ ∀ (σ : Equiv.Perm (Fin p)) (v : Fin p → E), T (v ∘ σ) = T v := Iff.rfl
+
 theorem isSymmetricTensor_iff_permAct (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     IsSymmetricTensor T ↔ ∀ σ : Equiv.Perm (Fin p), permAct σ T = T :=
   ⟨fun h σ ↦ ContinuousMultilinearMap.ext (h σ), fun h σ v ↦ congrArg (fun f ↦ f v) (h σ)⟩
+
 @[simp, grind =] theorem isSymmetricTensor_zero :
     IsSymmetricTensor (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) := fun _ _ ↦ rfl
+
 theorem IsSymmetricTensor.add {T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ}
     (h₁ : IsSymmetricTensor T₁) (h₂ : IsSymmetricTensor T₂) : IsSymmetricTensor (T₁ + T₂) :=
   fun σ v ↦ by simp [h₁ σ v, h₂ σ v]
+
 theorem IsSymmetricTensor.sub {T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ}
     (h₁ : IsSymmetricTensor T₁) (h₂ : IsSymmetricTensor T₂) : IsSymmetricTensor (T₁ - T₂) :=
   fun σ v ↦ by simp [h₁ σ v, h₂ σ v]
+
 theorem IsSymmetricTensor.neg {T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ}
     (h : IsSymmetricTensor T) : IsSymmetricTensor (-T) := fun σ v ↦ by simp [h σ v]
+
 theorem IsSymmetricTensor.smul {T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ}
     (h : IsSymmetricTensor T) (c : ℝ) : IsSymmetricTensor (c • T) := fun σ v ↦ by simp [h σ v]
+
 theorem IsSymmetricTensor.weightedTensor {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ}
     (hT : IsSymmetricTensor T) (W : Matrix ι ι ℝ) : IsSymmetricTensor (weightedTensor T W) :=
@@ -380,22 +407,28 @@ noncomputable def symmetrizeTensor (T : ContinuousMultilinearMap ℝ (fun _ : Fi
 
 theorem symmetrizeTensor_def (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     symmetrizeTensor T = ((p.factorial : ℝ)⁻¹) • ∑ σ : Equiv.Perm (Fin p), T.domDomCongr σ := rfl
+
 theorem symmetrizeTensor_apply (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ)
     (v : Fin p → E) :
     symmetrizeTensor T v = (p.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin p), T (v ∘ σ) := by
   simp only [symmetrizeTensor_def, smul_apply, sum_apply,
     ContinuousMultilinearMap.domDomCongr_apply, smul_eq_mul, Function.comp_def]
+
 @[simp, grind =] theorem symmetrizeTensor_zero :
     symmetrizeTensor (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) = 0 := by
   ext v; simp [symmetrizeTensor_apply]
+
 theorem symmetrizeTensor_add (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     symmetrizeTensor (T₁ + T₂) = symmetrizeTensor T₁ + symmetrizeTensor T₂ := by
   ext v; simp [symmetrizeTensor_apply, Finset.sum_add_distrib, mul_add]
+
 theorem symmetrizeTensor_sub (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     symmetrizeTensor (T₁ - T₂) = symmetrizeTensor T₁ - symmetrizeTensor T₂ := by
   ext v; simp [symmetrizeTensor_apply, Finset.sum_sub_distrib, mul_sub]
+
 theorem symmetrizeTensor_neg (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     symmetrizeTensor (-T) = -symmetrizeTensor T := by ext v; simp [symmetrizeTensor_apply]
+
 theorem symmetrizeTensor_smul (c : ℝ) (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ E) ℝ) :
     symmetrizeTensor (c • T) = c • symmetrizeTensor T := by
   ext v; simp [symmetrizeTensor_apply, ← Finset.mul_sum]; ring
@@ -472,41 +505,51 @@ theorem tensorFrobInner_comm
 @[simp, grind =] theorem tensorFrobInner_zero_left
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner 0 T = 0 := by simp [tensorFrobInner_def]
+
 @[simp, grind =] theorem tensorFrobInner_zero_right
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner T 0 = 0 := by simp [tensorFrobInner_def]
+
 theorem tensorFrobInner_add_left
     (T₁ T₂ T₃ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner (T₁ + T₂) T₃ = tensorFrobInner T₁ T₃ + tensorFrobInner T₂ T₃ := by
   simp only [tensorFrobInner_def, add_apply, add_mul, Finset.sum_add_distrib]
+
 theorem tensorFrobInner_add_right
     (T₁ T₂ T₃ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner T₁ (T₂ + T₃) = tensorFrobInner T₁ T₂ + tensorFrobInner T₁ T₃ := by
   rw [tensorFrobInner_comm, tensorFrobInner_add_left, tensorFrobInner_comm T₂,
     tensorFrobInner_comm T₃]
+
 theorem tensorFrobInner_sub_left
     (T₁ T₂ T₃ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner (T₁ - T₂) T₃ = tensorFrobInner T₁ T₃ - tensorFrobInner T₂ T₃ := by
   simp only [tensorFrobInner_def, sub_apply, sub_mul, Finset.sum_sub_distrib]
+
 theorem tensorFrobInner_sub_right
     (T₁ T₂ T₃ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner T₁ (T₂ - T₃) = tensorFrobInner T₁ T₂ - tensorFrobInner T₁ T₃ := by
   rw [tensorFrobInner_comm, tensorFrobInner_sub_left, tensorFrobInner_comm T₂,
     tensorFrobInner_comm T₃]
+
 theorem tensorFrobInner_neg_left
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner (-T₁) T₂ = -tensorFrobInner T₁ T₂ := by simp [tensorFrobInner_def]
+
 theorem tensorFrobInner_neg_right
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner T₁ (-T₂) = -tensorFrobInner T₁ T₂ := by simp [tensorFrobInner_def]
+
 theorem tensorFrobInner_smul_left (c : ℝ)
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner (c • T₁) T₂ = c * tensorFrobInner T₁ T₂ := by
   simp [tensorFrobInner_def, Finset.mul_sum, mul_assoc]
+
 theorem tensorFrobInner_smul_right (c : ℝ)
     (T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobInner T₁ (c • T₂) = c * tensorFrobInner T₁ T₂ := by
   rw [tensorFrobInner_comm, tensorFrobInner_smul_left, tensorFrobInner_comm]
+
 theorem tensorFrobInner_self_nonneg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     0 ≤ tensorFrobInner T T := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
@@ -547,28 +590,35 @@ noncomputable def tensorFrobNorm
 
 theorem tensorFrobNorm_def (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobNorm T = Real.sqrt (tensorFrobInner T T) := rfl
+
 theorem tensorFrobNorm_nonneg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     0 ≤ tensorFrobNorm T := Real.sqrt_nonneg _
+
 theorem sq_tensorFrobNorm (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobNorm T ^ 2 = tensorFrobInner T T := Real.sq_sqrt (tensorFrobInner_self_nonneg T)
+
 @[simp, grind =] theorem tensorFrobNorm_zero :
     tensorFrobNorm (0 : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) = 0 :=
   by simp [tensorFrobNorm_def]
+
 @[simp, grind =] theorem tensorFrobNorm_neg
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobNorm (-T) = tensorFrobNorm T := by
   simp [tensorFrobNorm_def, tensorFrobInner_neg_left, tensorFrobInner_neg_right]
+
 theorem tensorFrobNorm_smul (c : ℝ)
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobNorm (c • T) = |c| * tensorFrobNorm T := by
   rw [tensorFrobNorm_def, tensorFrobInner_smul_left, tensorFrobInner_smul_right,
     ← mul_assoc, ← sq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, tensorFrobNorm_def]
+
 theorem tensorFrobNorm_eq_zero_iff
     (T : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ) :
     tensorFrobNorm T = 0 ↔ T = 0 := by
   rw [← tensorFrobInner_self_eq_zero_iff, tensorFrobNorm_def,
     Real.sqrt_eq_zero (tensorFrobInner_self_nonneg T)]
+
 theorem sq_tensorFrobNorm_add_of_inner_eq_zero
     {T₁ T₂ : ContinuousMultilinearMap ℝ (fun _ : Fin p ↦ EuclideanSpace ℝ ι) ℝ}
     (h : tensorFrobInner T₁ T₂ = 0) :

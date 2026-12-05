@@ -1130,6 +1130,7 @@ theorem heavyBall_boundary_stepsize_not_tendsto :
 noncomputable section ThreeCycleHelpers
 
 private def posPartSq (t : ℝ) : ℝ := (max t 0) ^ 2 / 2
+
 private def posPartCube (t : ℝ) : ℝ := (max t 0) ^ 3 / 6
 
 private lemma hasDerivAt_posPartSq (t : ℝ) : HasDerivAt posPartSq (max t 0) t := by

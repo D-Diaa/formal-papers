@@ -117,44 +117,55 @@ variable (G : ℝ → E → E) (R : ℝ → E → ℝ → E) (x : ℝ → ℝ �
 /-- The **variational generator** `ε • D_x G(t, x(t, ε)) + ε ^ 2 • D_x R(t, x(t, ε), ε)`. -/
 noncomputable def averagedVariationalGenerator (ε t : ℝ) : E →L[ℝ] E :=
   ε • fderiv ℝ (G t) (x t ε) + ε ^ 2 • fderiv ℝ (fun y ↦ R t y ε) (x t ε)
+
 /-- Defining equality for `PaperLib.Dynamics.averagedVariationalGenerator`. -/
 theorem averagedVariationalGenerator_def (ε t : ℝ) : averagedVariationalGenerator G R x ε t =
     ε • fderiv ℝ (G t) (x t ε) + ε ^ 2 • fderiv ℝ (fun y ↦ R t y ε) (x t ε) := by
   rw [averagedVariationalGenerator]
+
 /-- Pointwise evaluation of `PaperLib.Dynamics.averagedVariationalGenerator`. -/
 theorem averagedVariationalGenerator_apply (ε t : ℝ) (v : E) :
     averagedVariationalGenerator G R x ε t v =
       ε • fderiv ℝ (G t) (x t ε) v + ε ^ 2 • fderiv ℝ (fun y ↦ R t y ε) (x t ε) v := by
   rw [averagedVariationalGenerator]; rfl
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedVariationalGenerator` vanishes identically. -/
 @[simp, grind =] theorem averagedVariationalGenerator_zero_eps (t : ℝ) :
     averagedVariationalGenerator G R x 0 t = 0 := by simp [averagedVariationalGenerator]
+
 /-- The **fundamental variational operator** `Φ(t, ε)` via `TauCeti.dysonSeriesLeft`. -/
 noncomputable def averagedVariationalOp (ε t : ℝ) : E →L[ℝ] E :=
   TauCeti.dysonSeriesLeft (averagedVariationalGenerator G R x ε) t
+
 /-- Defining equality for `PaperLib.Dynamics.averagedVariationalOp`. -/
 theorem averagedVariationalOp_def (ε t : ℝ) : averagedVariationalOp G R x ε t =
     TauCeti.dysonSeriesLeft (averagedVariationalGenerator G R x ε) t := by
   rw [averagedVariationalOp]
+
 /-- At `t = 0`, `PaperLib.Dynamics.averagedVariationalOp` equals the identity. -/
 @[simp, grind =] theorem averagedVariationalOp_zero_time (ε : ℝ) :
     averagedVariationalOp G R x ε 0 = ContinuousLinearMap.id ℝ E := TauCeti.dysonSeriesLeft_zero _
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedVariationalOp` equals the identity on a Banach space. -/
 @[simp, grind =] theorem averagedVariationalOp_zero_eps [CompleteSpace E] (t : ℝ) :
     averagedVariationalOp G R x 0 t = ContinuousLinearMap.id ℝ E := by
   rw [averagedVariationalOp_def, show averagedVariationalGenerator G R x 0 = fun _ ↦ 0 from
     funext (averagedVariationalGenerator_zero_eps G R x), TauCeti.dysonSeriesLeft_const,
     smul_zero, NormedSpace.exp_zero]; rfl
+
 /-- The **variational monodromy operator** `Φ(T, ε)` over period `T`. -/
 noncomputable def averagedMonodromyOp (T ε : ℝ) : E →L[ℝ] E := averagedVariationalOp G R x ε T
+
 /-- Defining equality for `PaperLib.Dynamics.averagedMonodromyOp`. -/
 theorem averagedMonodromyOp_def (T ε : ℝ) :
     averagedMonodromyOp G R x T ε = averagedVariationalOp G R x ε T := by
   rw [averagedMonodromyOp]
+
 /-- Over `T = 0`, `PaperLib.Dynamics.averagedMonodromyOp` equals the identity. -/
 @[simp, grind =] theorem averagedMonodromyOp_zero_period (ε : ℝ) :
     averagedMonodromyOp G R x 0 ε = ContinuousLinearMap.id ℝ E :=
   averagedVariationalOp_zero_time G R x ε
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedMonodromyOp` equals the identity on a Banach space. -/
 @[simp, grind =] theorem averagedMonodromyOp_zero_eps [CompleteSpace E] (T : ℝ) :
     averagedMonodromyOp G R x T 0 = ContinuousLinearMap.id ℝ E :=
@@ -170,6 +181,7 @@ theorem continuous_averagedVariationalGenerator {ε₀ : ℝ} {Ω : Set E} (hΩ 
     Continuous (averagedVariationalGenerator G R x ε) :=
   ((continuous_fderiv_slice_G hΩ hG hx_cont hx_mem).const_smul ε).add
     ((continuous_fderiv_slice_R hΩ hR hx_cont hx_mem hε).const_smul (ε ^ 2))
+
 /-- The fundamental variational operator solves `d/dt Φ(t, ε) = A(t, ε) ∘ Φ(t, ε)`. -/
 theorem hasDerivAt_averagedVariationalOp [CompleteSpace E] {G : ℝ → E → E}
     {R : ℝ → E → ℝ → E} {x : ℝ → ℝ → E} {ε : ℝ}
@@ -177,6 +189,7 @@ theorem hasDerivAt_averagedVariationalOp [CompleteSpace E] {G : ℝ → E → E}
     HasDerivAt (averagedVariationalOp G R x ε)
       (averagedVariationalGenerator G R x ε t ∘L averagedVariationalOp G R x ε t) t :=
   TauCeti.hasDerivAt_dysonSeriesLeft hcont t
+
 /-- Uniqueness for `w'(t) = averagedVariationalGenerator G R x ε t (w t)` on a Banach space. -/
 theorem eq_averagedVariationalOp_apply [CompleteSpace E] {G : ℝ → E → E}
     {R : ℝ → E → ℝ → E} {x : ℝ → ℝ → E} {ε : ℝ}
@@ -192,6 +205,7 @@ private lemma toEuclideanCLM_toMatrix_basisFun {n : ℕ}
     Matrix.toEuclideanCLM (𝕜 := ℝ) (LinearMap.toMatrix (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
       (EuclideanSpace.basisFun (Fin n) ℝ).toBasis L.toLinearMap) = L :=
   (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)).apply_symm_apply L
+
 private lemma continuous_toMatrix_basisFun_clm {n : ℕ} :
     Continuous (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) ↦
       LinearMap.toMatrix (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
@@ -208,45 +222,56 @@ variable {n : ℕ} (G : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace �
 noncomputable def averagedVariationalGeneratorMatrix (ε t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin n) ℝ).toBasis (averagedVariationalGenerator G R x ε t).toLinearMap
+
 /-- Defining equality for `PaperLib.Dynamics.averagedVariationalGeneratorMatrix`. -/
 theorem averagedVariationalGeneratorMatrix_def (ε t : ℝ) :
     averagedVariationalGeneratorMatrix G R x ε t = LinearMap.toMatrix
       (EuclideanSpace.basisFun (Fin n) ℝ).toBasis (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
       (averagedVariationalGenerator G R x ε t).toLinearMap := by
   rw [averagedVariationalGeneratorMatrix]
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedVariationalGeneratorMatrix` vanishes identically. -/
 @[simp, grind =] theorem averagedVariationalGeneratorMatrix_zero_eps (t : ℝ) :
     averagedVariationalGeneratorMatrix G R x 0 t = 0 := by simp [averagedVariationalGeneratorMatrix]
+
 /-- `Matrix.toEuclideanCLM` recovers `averagedVariationalGenerator` from its matrix. -/
 @[simp] theorem toEuclideanCLM_averagedVariationalGeneratorMatrix (ε t : ℝ) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (averagedVariationalGeneratorMatrix G R x ε t) =
       averagedVariationalGenerator G R x ε t := toEuclideanCLM_toMatrix_basisFun _
+
 /-- The **fundamental variational matrix** via `TauCeti.dysonSeriesLeft`. -/
 noncomputable def averagedVariationalMatrix (ε t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   TauCeti.dysonSeriesLeft (averagedVariationalGeneratorMatrix G R x ε) t
+
 /-- Defining equality for `PaperLib.Dynamics.averagedVariationalMatrix`. -/
 theorem averagedVariationalMatrix_def (ε t : ℝ) : averagedVariationalMatrix G R x ε t =
     TauCeti.dysonSeriesLeft (averagedVariationalGeneratorMatrix G R x ε) t := by
   rw [averagedVariationalMatrix]
+
 /-- At `t = 0`, `PaperLib.Dynamics.averagedVariationalMatrix` equals `1`. -/
 @[simp, grind =] theorem averagedVariationalMatrix_zero_time (ε : ℝ) :
     averagedVariationalMatrix G R x ε 0 = 1 := TauCeti.dysonSeriesLeft_zero _
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedVariationalMatrix` equals `1`. -/
 @[simp, grind =] theorem averagedVariationalMatrix_zero_eps (t : ℝ) :
     averagedVariationalMatrix G R x 0 t = 1 := by
   rw [averagedVariationalMatrix_def, show averagedVariationalGeneratorMatrix G R x 0 = fun _ ↦ 0
     from funext (averagedVariationalGeneratorMatrix_zero_eps G R x),
     TauCeti.dysonSeriesLeft_const, smul_zero, NormedSpace.exp_zero]
+
 /-- The **variational monodromy matrix** on `EuclideanSpace ℝ (Fin n)` over period `T`. -/
 noncomputable def averagedMonodromyMatrix (T ε : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   averagedVariationalMatrix G R x ε T
+
 /-- Defining equality for `PaperLib.Dynamics.averagedMonodromyMatrix`. -/
 theorem averagedMonodromyMatrix_def (T ε : ℝ) :
     averagedMonodromyMatrix G R x T ε = averagedVariationalMatrix G R x ε T := by
   rw [averagedMonodromyMatrix]
+
 /-- Over `T = 0`, `PaperLib.Dynamics.averagedMonodromyMatrix` equals `1`. -/
 @[simp, grind =] theorem averagedMonodromyMatrix_zero_period (ε : ℝ) :
     averagedMonodromyMatrix G R x 0 ε = 1 := averagedVariationalMatrix_zero_time G R x ε
+
 /-- At `ε = 0`, `PaperLib.Dynamics.averagedMonodromyMatrix` equals `1`. -/
 @[simp, grind =] theorem averagedMonodromyMatrix_zero_eps (T : ℝ) :
     averagedMonodromyMatrix G R x T 0 = 1 := averagedVariationalMatrix_zero_eps G R x T
@@ -262,6 +287,7 @@ theorem hasDerivAt_averagedVariationalMatrix
     HasDerivAt (averagedVariationalMatrix G R x ε)
       (averagedVariationalGeneratorMatrix G R x ε t * averagedVariationalMatrix G R x ε t) t :=
   TauCeti.hasDerivAt_dysonSeriesLeft (continuous_toMatrix_basisFun_clm.comp hcont) t
+
 /-- Matrix representation of `averagedVariationalOp` equals `averagedVariationalMatrix`. -/
 theorem toMatrix_averagedVariationalOp_eq_averagedVariationalMatrix
     (hcont : Continuous (averagedVariationalGenerator G R x ε)) (t : ℝ) :
@@ -284,6 +310,7 @@ theorem toMatrix_averagedVariationalOp_eq_averagedVariationalMatrix
     exact (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)).symm.map_one
   have huniq := TauCeti.eq_dysonSeriesLeft_mul (continuous_toMatrix_basisFun_clm.comp hcont) hf t
   rw [h0, mul_one] at huniq; exact huniq
+
 /-- `Matrix.toEuclideanCLM` sends `averagedVariationalMatrix` to `averagedVariationalOp`. -/
 theorem toEuclideanCLM_averagedVariationalMatrix
     (hcont : Continuous (averagedVariationalGenerator G R x ε)) (t : ℝ) :
@@ -291,6 +318,7 @@ theorem toEuclideanCLM_averagedVariationalMatrix
       averagedVariationalOp G R x ε t := by
   rw [← toMatrix_averagedVariationalOp_eq_averagedVariationalMatrix hcont t]
   exact toEuclideanCLM_toMatrix_basisFun _
+
 /-- Matrix representation of `averagedMonodromyOp` coincides with `averagedMonodromyMatrix`. -/
 theorem toMatrix_averagedMonodromyOp_eq_averagedMonodromyMatrix
     (hcont : Continuous (averagedVariationalGenerator G R x ε)) (T : ℝ) :
@@ -298,6 +326,7 @@ theorem toMatrix_averagedMonodromyOp_eq_averagedMonodromyMatrix
         (EuclideanSpace.basisFun (Fin n) ℝ).toBasis (averagedMonodromyOp G R x T ε).toLinearMap =
       averagedMonodromyMatrix G R x T ε :=
   toMatrix_averagedVariationalOp_eq_averagedVariationalMatrix hcont T
+
 /-- `Matrix.toEuclideanCLM` sends `averagedMonodromyMatrix` to `averagedMonodromyOp`. -/
 theorem toEuclideanCLM_averagedMonodromyMatrix
     (hcont : Continuous (averagedVariationalGenerator G R x ε)) (T : ℝ) :
@@ -312,14 +341,17 @@ section CharacteristicMultipliers
 `(M.map (algebraMap ℝ ℂ)).charpoly`. -/
 def IsCharacteristicMultiplier {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) : Prop :=
   (M.map (algebraMap ℝ ℂ)).charpoly.IsRoot μ
+
 /-- Defining equality for `PaperLib.Dynamics.IsCharacteristicMultiplier`. -/
 theorem isCharacteristicMultiplier_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
     IsCharacteristicMultiplier M μ = (M.map (algebraMap ℝ ℂ)).charpoly.IsRoot μ := by
   rw [IsCharacteristicMultiplier]
+
 /-- Characterization of `PaperLib.Dynamics.IsCharacteristicMultiplier` as a root of `charpoly`. -/
 @[simp, grind =] theorem isCharacteristicMultiplier_iff {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
     IsCharacteristicMultiplier M μ ↔ (M.map (algebraMap ℝ ℂ)).charpoly.IsRoot μ := Iff.rfl
+
 /-- `IsCharacteristicMultiplier M μ` iff `det (μ • 1 - M_ℂ) = 0`. -/
 theorem isCharacteristicMultiplier_iff_det_smul_one_sub_eq_zero {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
@@ -329,12 +361,14 @@ theorem isCharacteristicMultiplier_iff_det_smul_one_sub_eq_zero {n : ℕ}
   have hsc : Matrix.scalar (Fin n) μ = μ • (1 : Matrix (Fin n) (Fin n) ℂ) := by
     ext i j; by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
   rw [hsc]
+
 /-- `IsCharacteristicMultiplier M μ` iff `μ` is an eigenvalue of `Matrix.toLin' M_ℂ`. -/
 theorem isCharacteristicMultiplier_iff_hasEigenvalue_toLin' {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) : IsCharacteristicMultiplier M μ ↔
       Module.End.HasEigenvalue (Matrix.toLin' (M.map (algebraMap ℝ ℂ))) μ := by
   rw [isCharacteristicMultiplier_iff, ← Matrix.charpoly_toLin' (M.map (algebraMap ℝ ℂ)),
     ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+
 /-- `IsCharacteristicMultiplier M μ` iff `μ` is an eigenvalue of `Matrix.toEuclideanLin M_ℂ`. -/
 theorem isCharacteristicMultiplier_iff_hasEigenvalue_toEuclideanLin {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) : IsCharacteristicMultiplier M μ ↔
@@ -342,6 +376,7 @@ theorem isCharacteristicMultiplier_iff_hasEigenvalue_toEuclideanLin {n : ℕ}
   rw [isCharacteristicMultiplier_iff,
     ← Matrix.charpoly_toLin (M.map (algebraMap ℝ ℂ)) (EuclideanSpace.basisFun (Fin n) ℂ).toBasis,
     ← Matrix.toEuclideanLin_eq_toLin_orthonormal, ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+
 /-- `IsCharacteristicMultiplier M μ` iff `M_ℂ` has a nonzero eigenvector for `μ`. -/
 theorem isCharacteristicMultiplier_iff_exists_mulVec_eq_smul {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) : IsCharacteristicMultiplier M μ ↔
@@ -837,15 +872,18 @@ and `B(0) = J`. -/
 noncomputable def rescaledMonodromyMatrix {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ)
     (Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (T ε : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   if ε = 0 then J else (ε * T)⁻¹ • (Φ ε - 1)
+
 /-- Defining equality for `PaperLib.Dynamics.rescaledMonodromyMatrix`. -/
 theorem rescaledMonodromyMatrix_def {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ)
     (Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (T ε : ℝ) :
     rescaledMonodromyMatrix J Φ T ε = if ε = 0 then J else (ε * T)⁻¹ • (Φ ε - 1) := by
   rw [rescaledMonodromyMatrix]
+
 /-- At `ε = 0`, `PaperLib.Dynamics.rescaledMonodromyMatrix` equals `J`. -/
 @[simp, grind =] theorem rescaledMonodromyMatrix_zero {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ)
     (Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (T : ℝ) :
     rescaledMonodromyMatrix J Φ T 0 = J := by simp [rescaledMonodromyMatrix]
+
 /-- For `ε ≠ 0`, `PaperLib.Dynamics.rescaledMonodromyMatrix` equals `(ε * T)⁻¹ • (Φ ε - 1)`. -/
 theorem rescaledMonodromyMatrix_of_ne_zero {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ)
     (Φ : ℝ → Matrix (Fin n) (Fin n) ℝ) (T : ℝ) {ε : ℝ} (hε : ε ≠ 0) :
@@ -1161,34 +1199,43 @@ open scoped Matrix.Norms.Operator
 
 /-- The `2 × 2` Jordan-block base matrix `![![1, 1], ![0, 1]]`. -/
 def jordanSharpnessBaseMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 1], ![0, 1] ]
+
 /-- Defining equality for `PaperLib.Dynamics.jordanSharpnessBaseMatrix`. -/
 theorem jordanSharpnessBaseMatrix_def :
     jordanSharpnessBaseMatrix = Matrix.of ![![1, 1], ![0, 1] ] := by
   rw [jordanSharpnessBaseMatrix]
+
 /-- The `2 × 2` lower-triangular perturbation matrix `![![0, 0], ![1, 0]]`. -/
 def jordanSharpnessPerturbMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 0], ![1, 0] ]
+
 /-- Defining equality for `PaperLib.Dynamics.jordanSharpnessPerturbMatrix`. -/
 theorem jordanSharpnessPerturbMatrix_def :
     jordanSharpnessPerturbMatrix = Matrix.of ![![0, 0], ![1, 0] ] := by
   rw [jordanSharpnessPerturbMatrix]
+
 /-- Autonomous linear vector field `G(t, x) = J x` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def jordanSharpnessField (_t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := Matrix.toEuclideanCLM (𝕜 := ℝ) jordanSharpnessBaseMatrix x
+
 /-- Defining equality for `PaperLib.Dynamics.jordanSharpnessField`. -/
 theorem jordanSharpnessField_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     jordanSharpnessField t x = Matrix.toEuclideanCLM (𝕜 := ℝ) jordanSharpnessBaseMatrix x := by
   rw [jordanSharpnessField]
+
 /-- Autonomous perturbation field `R(t, x, ε) = E₂₁ x` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def jordanSharpnessRemainder (_t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (_ε : ℝ) :
     EuclideanSpace ℝ (Fin 2) := Matrix.toEuclideanCLM (𝕜 := ℝ) jordanSharpnessPerturbMatrix x
+
 /-- Defining equality for `PaperLib.Dynamics.jordanSharpnessRemainder`. -/
 theorem jordanSharpnessRemainder_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (ε : ℝ) :
     jordanSharpnessRemainder t x ε =
       Matrix.toEuclideanCLM (𝕜 := ℝ) jordanSharpnessPerturbMatrix x := by
   rw [jordanSharpnessRemainder]
+
 /-- Determinant of `jordanSharpnessBaseMatrix` equals `1`. -/
 theorem det_jordanSharpnessBaseMatrix : jordanSharpnessBaseMatrix.det = 1 := by
   rw [jordanSharpnessBaseMatrix, Matrix.det_fin_two]; norm_num
+
 /-- Period-averaged vector field of `jordanSharpnessField` over `T = 1` equals `J x`. -/
 theorem averagedVectorField_jordanSharpnessField :
     averagedVectorField 1 jordanSharpnessField =

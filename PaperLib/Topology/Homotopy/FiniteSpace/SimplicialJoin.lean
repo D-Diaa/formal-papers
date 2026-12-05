@@ -82,14 +82,18 @@ def IsDominatedVertexBy (K : PreAbstractSimplicialComplex α) (v w : α) : Prop 
 theorem isDominatedVertexBy_def (K : PreAbstractSimplicialComplex α) (v w : α) :
     IsDominatedVertexBy K v w ↔ v ∈ K.vertices ∧ w ∈ K.vertices ∧ v ≠ w ∧
       ∀ ⦃σ : Finset α⦄, σ ∈ K → v ∈ σ → ∃ τ ∈ K, σ ⊆ τ ∧ w ∈ τ := Iff.rfl
+
 /-- If `v` is dominated by `w` in `K`, then `v` is an active vertex of `K`. -/
 theorem IsDominatedVertexBy.left_mem_vertices (h : IsDominatedVertexBy K v w) :
     v ∈ K.vertices := h.1
+
 /-- If `v` is dominated by `w` in `K`, then `w` is an active vertex of `K`. -/
 theorem IsDominatedVertexBy.right_mem_vertices (h : IsDominatedVertexBy K v w) :
     w ∈ K.vertices := h.2.1
+
 /-- A dominated vertex is distinct from its dominator. -/
 theorem IsDominatedVertexBy.ne (h : IsDominatedVertexBy K v w) : v ≠ w := h.2.2.1
+
 /-- No vertex dominates itself. -/
 @[simp] theorem not_isDominatedVertexBy_self (K : PreAbstractSimplicialComplex α) (v : α) :
     ¬ IsDominatedVertexBy K v v := fun h ↦ h.ne rfl
@@ -147,9 +151,11 @@ other vertices. -/
 /-- Definitional unfolding of `SimplicialMap.dominatorRetraction` on vertices. -/
 theorem SimplicialMap.dominatorRetraction_def (h : IsDominatedVertexBy K v w) (x : α) :
     SimplicialMap.dominatorRetraction h x = if x = v then w else x := rfl
+
 @[simp, grind =] theorem SimplicialMap.dominatorRetraction_apply_self
     (h : IsDominatedVertexBy K v w) :
     SimplicialMap.dominatorRetraction h v = w := by simp [dominatorRetraction_def]
+
 @[simp, grind =] theorem SimplicialMap.dominatorRetraction_apply_of_ne
     (h : IsDominatedVertexBy K v w) {x : α} (hx : x ≠ v) :
     SimplicialMap.dominatorRetraction h x = x := by
@@ -198,10 +204,12 @@ theorem IsDominatedVertexBy.isStrongHomotopyEquiv_inclusion_deletion
   ⟨SimplicialMap.dominatorRetraction h,
     .of_areContiguous h.areContiguous_dominatorRetraction_comp_inclusion,
     .of_areContiguous h.areContiguous_inclusion_comp_dominatorRetraction⟩
+
 /-- Deleting a dominated vertex preserves strong homotopy type. -/
 theorem IsDominatedVertexBy.sameStrongHomotopyType_deletion (h : IsDominatedVertexBy K v w) :
     SameStrongHomotopyType K (deletion K {v}) :=
   SameStrongHomotopyType.symm ⟨_, h.isStrongHomotopyEquiv_inclusion_deletion⟩
+
 /-- Deleting a dominated vertex preserves and reflects strong collapsibility. -/
 theorem IsDominatedVertexBy.isStronglyCollapsible_iff_deletion (h : IsDominatedVertexBy K v w) :
     K.IsStronglyCollapsible ↔ (deletion K {v}).IsStronglyCollapsible :=
@@ -252,24 +260,29 @@ theorem joinMap_def [DecidableEq γ] [DecidableEq δ]
     (f : _root_.PreAbstractSimplicialComplex.SimplicialMap K P)
     (g : _root_.PreAbstractSimplicialComplex.SimplicialMap L Q) (x : α ⊕ β) :
     joinMap f g x = Sum.map f g x := rfl
+
 @[simp, grind =] theorem coe_joinMap [DecidableEq γ] [DecidableEq δ]
     (f : _root_.PreAbstractSimplicialComplex.SimplicialMap K P)
     (g : _root_.PreAbstractSimplicialComplex.SimplicialMap L Q) :
     ⇑(joinMap f g) = Sum.map f g := rfl
+
 @[simp, grind =] theorem joinMap_apply_inl [DecidableEq γ] [DecidableEq δ]
     (f : _root_.PreAbstractSimplicialComplex.SimplicialMap K P)
     (g : _root_.PreAbstractSimplicialComplex.SimplicialMap L Q) (a : α) :
     joinMap f g (.inl a) = .inl (f a) := rfl
+
 @[simp, grind =] theorem joinMap_apply_inr [DecidableEq γ] [DecidableEq δ]
     (f : _root_.PreAbstractSimplicialComplex.SimplicialMap K P)
     (g : _root_.PreAbstractSimplicialComplex.SimplicialMap L Q) (b : β) :
     joinMap f g (.inr b) = .inr (g b) := rfl
+
 @[simp, grind =] theorem joinMap_id [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
     joinMap (_root_.PreAbstractSimplicialComplex.SimplicialMap.id K)
       (_root_.PreAbstractSimplicialComplex.SimplicialMap.id L) =
       _root_.PreAbstractSimplicialComplex.SimplicialMap.id (K.join L) :=
   DFunLike.ext _ _ fun x ↦ by cases x <;> simp
+
 @[simp, grind =] theorem joinMap_comp [DecidableEq γ] [DecidableEq δ]
     [DecidableEq α'] [DecidableEq β']
     {P' : PreAbstractSimplicialComplex α'} {Q' : PreAbstractSimplicialComplex β'}
@@ -291,15 +304,19 @@ theorem joinMap_def [DecidableEq γ] [DecidableEq δ]
 theorem joinSwap_def [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) (x : α ⊕ β) :
     joinSwap K L x = x.swap := rfl
+
 @[simp, grind =] theorem coe_joinSwap [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
     ⇑(joinSwap K L) = Sum.swap := rfl
+
 @[simp, grind =] theorem joinSwap_apply_inl [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) (a : α) :
     joinSwap K L (.inl a) = .inr a := rfl
+
 @[simp, grind =] theorem joinSwap_apply_inr [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) (b : β) :
     joinSwap K L (.inr b) = .inl b := rfl
+
 @[simp, grind =] theorem joinSwap_comp_joinSwap [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
     (joinSwap L K).comp (joinSwap K L) =
@@ -355,6 +372,7 @@ theorem isStrongHomotopyEquiv_joinSwap [DecidableEq α] [DecidableEq β]
     IsStrongHomotopyEquiv (SimplicialMap.joinSwap K L) :=
   ⟨SimplicialMap.joinSwap L K, by simp [SameContiguityClass.refl],
     by simp [SameContiguityClass.refl]⟩
+
 /-- Simplicial join preserves strong homotopy type in both arguments. -/
 theorem SameStrongHomotopyType.join [DecidableEq α] [DecidableEq β]
     [DecidableEq γ] [DecidableEq δ]
@@ -362,6 +380,7 @@ theorem SameStrongHomotopyType.join [DecidableEq α] [DecidableEq β]
     SameStrongHomotopyType (K.join L) (P.join Q) := by
   obtain ⟨f, hf⟩ := hK; obtain ⟨g, hg⟩ := hL
   exact ⟨SimplicialMap.joinMap f g, IsStrongHomotopyEquiv.joinMap hf hg⟩
+
 /-- Simplicial join is commutative up to strong homotopy equivalence. -/
 theorem sameStrongHomotopyType_join_comm [DecidableEq α] [DecidableEq β]
     (K : PreAbstractSimplicialComplex α) (L : PreAbstractSimplicialComplex β) :
@@ -429,6 +448,7 @@ theorem IsStronglyCollapsible.join_left {K : PreAbstractSimplicialComplex α}
     ((SameStrongHomotopyType.join
       (isStronglyCollapsible_iff_sameStrongHomotopyType_ofVertex.mp hK)
       (sameStrongHomotopyType_refl L)).symm)
+
 /-- If `L` is strongly collapsible, then `K.join L` is strongly collapsible for every `K`
 (including `K = ⊥` or `K` discrete). -/
 theorem IsStronglyCollapsible.join_right (K : PreAbstractSimplicialComplex α)
@@ -457,22 +477,27 @@ variable {α β : Type*}
 
 private noncomputable def joinLeftWeight [Fintype α] (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) (z : Realization (K.join L)) : ℝ := ∑ a : α, z.1 (.inl a)
+
 private theorem continuous_joinLeftWeight [Fintype α] (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) : Continuous (joinLeftWeight K L) :=
   continuous_finsetSum _ fun a _ ↦
     ((continuous_apply (.inl a)).comp (continuous_realization_coe (K.join L))).congr fun _ ↦ rfl
+
 private theorem joinLeftWeight_nonneg [Fintype α] (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) (z : Realization (K.join L)) : 0 ≤ joinLeftWeight K L z :=
   Finset.sum_nonneg fun a _ ↦ Realization.nonneg (K.join L) z (.inl a)
+
 private theorem coord_inl_le_joinLeftWeight [Fintype α] (K : AbstractSimplicialComplex α)
     (L : AbstractSimplicialComplex β) (z : Realization (K.join L)) (a : α) :
     z.1 (.inl a) ≤ joinLeftWeight K L z :=
   Finset.single_le_sum (fun a' _ ↦ Realization.nonneg (K.join L) z (.inl a')) (Finset.mem_univ a)
+
 private theorem joinLeftWeight_add_sum_inr [Fintype α] [Fintype β]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β)
     (z : Realization (K.join L)) : joinLeftWeight K L z + ∑ b : β, z.1 (.inr b) = 1 := by
   have hsum := Realization.sum_eq_one (K.join L) z
   rwa [Finsupp.sum_fintype _ _ (fun _ ↦ rfl), Fintype.sum_sum_type] at hsum
+
 private theorem sum_realization_fintype [Fintype α] (K : AbstractSimplicialComplex α)
     (x : Realization K) : ∑ a : α, x.1 a = 1 := by
   have hs := Realization.sum_eq_one K x; rwa [Finsupp.sum_fintype _ _ (fun _ ↦ rfl)] at hs
@@ -550,12 +575,14 @@ private noncomputable def stageOneLeftVal [Fintype α]
     (p : unitInterval × Realization (K.join L)) (a : α) : ℝ :=
   if h : 0 < joinLeftWeight K L p.2 then
     joinLeftWeight K L p.2 * (H (p.1, normalizedLeftCoord h)).1 a else 0
+
 private theorem stageOneLeftVal_pos [Fintype α]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) {x₀ : Realization K}
     (H : (ContinuousMap.id (Realization K)).Homotopy (ContinuousMap.const (Realization K) x₀))
     {p : unitInterval × Realization (K.join L)} (h : 0 < joinLeftWeight K L p.2) (a : α) :
     stageOneLeftVal K L H p a = joinLeftWeight K L p.2 * (H (p.1, normalizedLeftCoord h)).1 a := by
   simp [stageOneLeftVal, h]
+
 private theorem stageOneLeftVal_neg [Fintype α]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) {x₀ : Realization K}
     (H : (ContinuousMap.id (Realization K)).Homotopy (ContinuousMap.const (Realization K) x₀))
@@ -752,9 +779,11 @@ theorem contractibleSpace_realization_join_left [Finite α] [Finite β]
 theorem joinSwapSimplicialMap_def [DecidableEq α] [DecidableEq β]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) (x : α ⊕ β) :
     joinSwapSimplicialMap K L x = x.swap := rfl
+
 @[simp, grind =] theorem joinSwapSimplicialMap_apply [DecidableEq α] [DecidableEq β]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) (x : α ⊕ β) :
     joinSwapSimplicialMap K L x = x.swap := rfl
+
 @[simp, grind =] theorem joinSwapSimplicialMap_comp_self [DecidableEq α] [DecidableEq β]
     (K : AbstractSimplicialComplex α) (L : AbstractSimplicialComplex β) :
     (joinSwapSimplicialMap L K).comp (joinSwapSimplicialMap K L) =
@@ -847,8 +876,10 @@ private theorem image_toLex_mem_orderComplex_of_mem_join [DecidableEq (P ⊕ₗ 
 /-- Definitional unfolding of `orderComplexLexToJoin` on vertices. -/
 theorem orderComplexLexToJoin_def [DecidableEq P] [DecidableEq Q] (x : P ⊕ₗ Q) :
     orderComplexLexToJoin P Q x = ofLex x := rfl
+
 @[simp, grind =] theorem coe_orderComplexLexToJoin [DecidableEq P] [DecidableEq Q] :
     ⇑(orderComplexLexToJoin P Q) = ofLex := rfl
+
 @[simp, grind =] theorem orderComplexLexToJoin_apply [DecidableEq P] [DecidableEq Q]
     (x : P ⊕ₗ Q) : orderComplexLexToJoin P Q x = ofLex x := rfl
 
@@ -864,16 +895,20 @@ order complex of `P ⊕ₗ Q`, acting on vertices as `toLex`. -/
 /-- Definitional unfolding of `orderComplexJoinToLex` on vertices. -/
 theorem orderComplexJoinToLex_def [DecidableEq P] [DecidableEq Q] (y : P ⊕ Q) :
     orderComplexJoinToLex P Q y = toLex y := rfl
+
 @[simp, grind =] theorem coe_orderComplexJoinToLex [DecidableEq P] [DecidableEq Q] :
     ⇑(orderComplexJoinToLex P Q) = toLex := rfl
+
 @[simp, grind =] theorem orderComplexJoinToLex_apply [DecidableEq P] [DecidableEq Q]
     (y : P ⊕ Q) : orderComplexJoinToLex P Q y = toLex y := rfl
+
 @[simp, grind =] theorem orderComplexJoinToLex_comp_orderComplexLexToJoin
     [DecidableEq P] [DecidableEq Q] :
     (orderComplexJoinToLex P Q).comp (orderComplexLexToJoin P Q) =
       _root_.PreAbstractSimplicialComplex.SimplicialMap.id
         (orderComplex (P ⊕ₗ Q)).toPreAbstractSimplicialComplex :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp, grind =] theorem orderComplexLexToJoin_comp_orderComplexJoinToLex
     [DecidableEq P] [DecidableEq Q] :
     (orderComplexLexToJoin P Q).comp (orderComplexJoinToLex P Q) =
@@ -906,6 +941,7 @@ noncomputable def orderComplexLexRealizationHomeomorph :
     orderComplexLexRealizationHomeomorph P Q (vertex (orderComplex (P ⊕ₗ Q)) x) =
       vertex ((orderComplex P).join (orderComplex Q)) (ofLex x) := by
   classical simp [orderComplexLexRealizationHomeomorph]
+
 @[simp] theorem orderComplexLexRealizationHomeomorph_symm_vertex (y : P ⊕ Q) :
     (orderComplexLexRealizationHomeomorph P Q).symm
       (vertex ((orderComplex P).join (orderComplex Q)) y) =

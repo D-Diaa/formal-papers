@@ -74,6 +74,7 @@ private lemma osampleOpt_isSome {α : Type} (a : α) : (osampleOpt α).isSome :=
   have h : Nonempty α := ⟨a⟩; simp [osampleOpt, h]
 
 private abbrev OIterK (K : Type) := K ⊕ Fin 8
+
 private abbrev OIterΛ (Λ : Type) := Λ ⊕ Fin 11
 
 private abbrev oiterΓ {K : Type} (Γ : K → Type) (αΓ : Type) : OIterK K → Type
@@ -781,20 +782,25 @@ section TodaMain
 private lemma tpfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma tpsnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma tpconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ}
     (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma tpsub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma tpappend {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f)
     (hg : ComputableInPolyTime ea (id : List Bool → List Bool) g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma tpgetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f)
     (hg : ComputableInPolyTime ea unaryUnit g) :

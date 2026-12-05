@@ -57,21 +57,26 @@ private theorem fin_two_eq_zero_or_one (x : Fin 2) : x = 0 ∨ x = 1 := by fin_c
   symm := ⟨fun _ _ h ↦
     ⟨h.1.symm, fun i ↦ ⟨fun h0 ↦ ((h.2 i).1 h0).symm, fun h1 ↦ ((h.2 i).2 h1).symm⟩⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 theorem nepsSingle_def (G : ∀ i, SimpleGraph (V i)) (β : ι → Fin 2) :
     nepsSingle G β = ⟨fun u v ↦ u ≠ v ∧ ∀ i, (β i = 0 → u i = v i) ∧
       (β i = 1 → (G i).Adj (u i) (v i)), ⟨fun _ _ h ↦ ⟨h.1.symm, fun i ↦
         ⟨fun h0 ↦ ((h.2 i).1 h0).symm, fun h1 ↦ ((h.2 i).2 h1).symm⟩⟩⟩,
       ⟨fun _ h ↦ h.1 rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem nepsSingle_adj_iff (G : ∀ i, SimpleGraph (V i)) (β : ι → Fin 2)
     {u v : ∀ i, V i} : (nepsSingle G β).Adj u v ↔
       u ≠ v ∧ ∀ i, (β i = 0 → u i = v i) ∧ (β i = 1 → (G i).Adj (u i) (v i)) := Iff.rfl
+
 @[simp] theorem nepsSingle_zero (G : ∀ i, SimpleGraph (V i)) : nepsSingle G 0 = ⊥ := by
   ext u v; exact ⟨fun ⟨hne, h⟩ ↦ hne (funext fun i ↦ (h i).1 rfl), False.elim⟩
+
 theorem nepsSingle_adj_iff_of_ne_zero {G : ∀ i, SimpleGraph (V i)} {β : ι → Fin 2} (hβ : β ≠ 0)
     {u v : ∀ i, V i} : (nepsSingle G β).Adj u v ↔
       ∀ i, (β i = 0 → u i = v i) ∧ (β i = 1 → (G i).Adj (u i) (v i)) :=
   ⟨And.right, fun h ↦ ⟨by obtain ⟨i, hi⟩ := Function.ne_iff.mp hβ; exact fun huv ↦
     ((h i).2 ((fin_two_eq_zero_or_one (β i)).resolve_left hi)).ne (congrFun huv i), h⟩⟩
+
 private theorem nepsSingle_eq_one_iff {G : ∀ i, SimpleGraph (V i)} {β : ι → Fin 2}
     {u v : ∀ i, V i} (h : (nepsSingle G β).Adj u v) (i : ι) : β i = 1 ↔ u i ≠ v i := by
   rcases fin_two_eq_zero_or_one (β i) with h0 | h1 <;>
@@ -90,11 +95,14 @@ theorem nepsSingle_adj_unique {G : ∀ i, SimpleGraph (V i)} {β₁ β₂ : ι �
   Adj u v := ∃ β ∈ B, (nepsSingle G β).Adj u v
   symm := ⟨fun _ _ ⟨β, hβ, h⟩ ↦ ⟨β, hβ, h.symm⟩⟩
   loopless := ⟨fun _ ⟨_, _, h⟩ ↦ h.ne rfl⟩
+
 theorem neps_def (G : ∀ i, SimpleGraph (V i)) (B : Finset (ι → Fin 2)) :
     neps G B = ⟨fun u v ↦ ∃ β ∈ B, (nepsSingle G β).Adj u v,
       ⟨fun _ _ ⟨β, hβ, h⟩ ↦ ⟨β, hβ, h.symm⟩⟩, ⟨fun _ ⟨_, _, h⟩ ↦ h.ne rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem neps_adj_iff (G : ∀ i, SimpleGraph (V i)) (B : Finset (ι → Fin 2))
     {u v : ∀ i, V i} : (neps G B).Adj u v ↔ ∃ β ∈ B, (nepsSingle G β).Adj u v := Iff.rfl
+
 theorem neps_eq_biSup (G : ∀ i, SimpleGraph (V i)) (B : Finset (ι → Fin 2)) :
     neps G B = ⨆ β ∈ B, nepsSingle G β := by ext u v; simp only [neps_adj_iff, iSup_adj]; tauto
 end UnsignedNeps
@@ -107,8 +115,10 @@ universe u v
     ∀ i : Fin 2, C (![V₁, V₂] i)
   | ⟨0, _⟩ => x₁
   | ⟨1, _⟩ => x₂
+
 @[simp] theorem finTwoFamily_zero {C : Type u → Type v} {V₁ V₂ : Type u} (x₁ : C V₁)
     (x₂ : C V₂) : finTwoFamily x₁ x₂ 0 = x₁ := rfl
+
 @[simp] theorem finTwoFamily_one {C : Type u → Type v} {V₁ V₂ : Type u} (x₁ : C V₁)
     (x₂ : C V₂) : finTwoFamily x₁ x₂ 1 = x₂ := rfl
 
@@ -127,8 +137,10 @@ def nepsPairBoxIso {V₁ V₂ : Type u} (G₁ : SimpleGraph V₁) (G₂ : Simple
       nepsSingle_adj_iff_of_ne_zero h10, Fin.forall_fin_two, Fin.isValue, Matrix.cons_val_zero,
       Matrix.cons_val_one, finTwoFamily_zero, finTwoFamily_one, one_ne_zero, zero_ne_one,
       IsEmpty.forall_iff, forall_true_left, and_true, true_and]; tauto
+
 @[simp] theorem nepsPairBoxIso_apply {V₁ V₂ : Type u} (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂)
     (x : ∀ i : Fin 2, ![V₁, V₂] i) : nepsPairBoxIso G₁ G₂ x = (x 0, x 1) := by rfl
+
 @[simp] theorem nepsPairBoxIso_symm_apply {V₁ V₂ : Type u} (G₁ : SimpleGraph V₁)
     (G₂ : SimpleGraph V₂) (p : V₁ × V₂) :
     (nepsPairBoxIso G₁ G₂).symm p = finTwoFamily (C := id) p.1 p.2 := by rfl
@@ -147,12 +159,15 @@ variable {ι : Type*} [Fintype ι] {V : ι → Type*}
   ground := SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β
   sign e := ∏ i : ι, if h1 : β i = 1 then (S i).sign ⟨Sym2.map (fun u ↦ u i) e.1,
     Sym2.ind (fun _ _ h ↦ (S i).ground.mem_edgeSet.mpr ((h.2 i).2 h1)) e.1 e.2⟩ else 1
+
 theorem nepsSingle_def (S : ∀ i, SignedGraph (V i)) (β : ι → Fin 2) :
     nepsSingle S β = ⟨SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β, fun e ↦
       ∏ i : ι, if h1 : β i = 1 then (S i).sign ⟨Sym2.map (fun u ↦ u i) e.1,
         Sym2.ind (fun _ _ h ↦ (S i).ground.mem_edgeSet.mpr ((h.2 i).2 h1)) e.1 e.2⟩ else 1⟩ := rfl
+
 @[simp, grind =] theorem ground_nepsSingle (S : ∀ i, SignedGraph (V i)) (β : ι → Fin 2) :
     (nepsSingle S β).ground = SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β := rfl
+
 @[simp, grind =] theorem edgeSign_nepsSingle (S : ∀ i, SignedGraph (V i)) (β : ι → Fin 2)
     {u v : ∀ i, V i} (h : (SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β).Adj u v) :
     (nepsSingle S β).edgeSign h =
@@ -166,11 +181,13 @@ theorem nepsSingle_def (S : ∀ i, SignedGraph (V i)) (β : ι → Fin 2) :
     let he : ∃ β ∈ B, e.1 ∈ (SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β).edgeSet :=
       Sym2.ind (fun _ _ h ↦ h) e.1 e.2
     (nepsSingle S (Classical.choose he)).sign ⟨e.1, (Classical.choose_spec he).2⟩
+
 theorem neps_def (S : ∀ i, SignedGraph (V i)) (B : Finset (ι → Fin 2)) :
     neps S B = ⟨SimpleGraph.neps (fun i ↦ (S i).ground) B, fun e ↦
       let he : ∃ β ∈ B, e.1 ∈ (SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β).edgeSet :=
         Sym2.ind (fun _ _ h ↦ h) e.1 e.2
       (nepsSingle S (Classical.choose he)).sign ⟨e.1, (Classical.choose_spec he).2⟩⟩ := rfl
+
 @[simp, grind =] theorem ground_neps (S : ∀ i, SignedGraph (V i)) (B : Finset (ι → Fin 2)) :
     (neps S B).ground = SimpleGraph.neps (fun i ↦ (S i).ground) B := rfl
 
@@ -187,11 +204,13 @@ theorem edgeSign_neps_of_nepsSingle (S : ∀ i, SignedGraph (V i)) {B : Finset (
     rintro _ _ rfl; rfl
   exact hc _ (Classical.choose_spec he).2
     (SimpleGraph.nepsSingle_adj_unique (Classical.choose_spec he).2 h)
+
 theorem edgeSign_neps_eq_edgeSign_nepsSingle (S : ∀ i, SignedGraph (V i)) {B : Finset (ι → Fin 2)}
     {β : ι → Fin 2} (hβ : β ∈ B) {u v : ∀ i, V i}
     (h : (SimpleGraph.nepsSingle (fun i ↦ (S i).ground) β).Adj u v)
     (hB : (neps S B).ground.Adj u v) : (neps S B).edgeSign hB = (nepsSingle S β).edgeSign h :=
   edgeSign_neps_of_nepsSingle S hβ h
+
 @[simp] theorem neps_toAllPos (G : ∀ i, SimpleGraph (V i)) (B : Finset (ι → Fin 2)) :
     neps (fun i ↦ (G i).toAllPos) B = (SimpleGraph.neps G B).toAllPos :=
   ext_edgeSign rfl fun _ _ ⟨β, hβ, h⟩ h₂ ↦ by
@@ -213,6 +232,7 @@ variable {V₁ V₂ : Type*}
       S₁.sign ⟨Sym2.map Prod.fst e.1, h₁⟩ else S₂.sign ⟨Sym2.map Prod.snd e.1,
       Sym2.ind (fun _ _ hxy hn ↦ hxy.elim (fun h ↦ absurd (S₁.ground.mem_edgeSet.mpr h.1) hn)
         (fun h ↦ S₂.ground.mem_edgeSet.mpr h.1)) e.1 e.2 h₁⟩
+
 theorem boxProd_def (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
     S₁.boxProd S₂ = ⟨S₁.ground □ S₂.ground, fun e ↦ by
       classical
@@ -220,8 +240,10 @@ theorem boxProd_def (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
         S₁.sign ⟨Sym2.map Prod.fst e.1, h₁⟩ else S₂.sign ⟨Sym2.map Prod.snd e.1,
         Sym2.ind (fun _ _ hxy hn ↦ hxy.elim (fun h ↦ absurd (S₁.ground.mem_edgeSet.mpr h.1) hn)
           (fun h ↦ S₂.ground.mem_edgeSet.mpr h.1)) e.1 e.2 h₁⟩⟩ := rfl
+
 @[simp, grind =] theorem ground_boxProd (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
     (S₁.boxProd S₂).ground = S₁.ground □ S₂.ground := rfl
+
 @[simp, grind =] theorem edgeSign_boxProd_left (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂)
     {a₁ a₂ : V₁} (b : V₂) (h : S₁.ground.Adj a₁ a₂) :
     (S₁.boxProd S₂).edgeSign (u := (a₁, b)) (v := (a₂, b)) (.inl ⟨h, rfl⟩) = S₁.edgeSign h := by
@@ -229,6 +251,7 @@ theorem boxProd_def (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
   have hmem : s(a₁, a₂) ∈ S₁.ground.edgeSet := S₁.ground.mem_edgeSet.mpr h
   change (if h₁ : s(a₁, a₂) ∈ S₁.ground.edgeSet then S₁.sign ⟨s(a₁, a₂), h₁⟩ else _) = _
   split_ifs; rfl
+
 @[simp, grind =] theorem edgeSign_boxProd_right (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂)
     (a : V₁) {b₁ b₂ : V₂} (h : S₂.ground.Adj b₁ b₂) :
     (S₁.boxProd S₂).edgeSign (u := (a, b₁)) (v := (a, b₂)) (.inr ⟨h, rfl⟩) = S₂.edgeSign h := by
@@ -236,18 +259,21 @@ theorem boxProd_def (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
   have hnot : s(a, a) ∉ S₁.ground.edgeSet := S₁.ground.loopless.irrefl a
   change (if h₁ : s(a, a) ∈ S₁.ground.edgeSet then S₁.sign ⟨s(a, a), h₁⟩ else _) = _
   split_ifs; rfl
+
 @[simp] theorem boxProd_toAllPos (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) :
     G₁.toAllPos.boxProd G₂.toAllPos = (G₁ □ G₂).toAllPos :=
   ext_edgeSign rfl fun ⟨_, _⟩ ⟨_, _⟩ h₁ _ ↦ by
     rcases h₁ with ⟨ha, hb⟩ | ⟨hb, ha⟩
     · cases hb; exact (edgeSign_boxProd_left _ _ _ ha).trans rfl
     · cases ha; exact (edgeSign_boxProd_right _ _ _ hb).trans rfl
+
 @[simp] theorem boxProd_toAllNeg (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) :
     G₁.toAllNeg.boxProd G₂.toAllNeg = (G₁ □ G₂).toAllNeg :=
   ext_edgeSign rfl fun ⟨_, _⟩ ⟨_, _⟩ h₁ _ ↦ by
     rcases h₁ with ⟨ha, hb⟩ | ⟨hb, ha⟩
     · cases hb; exact (edgeSign_boxProd_left _ _ _ ha).trans rfl
     · cases ha; exact (edgeSign_boxProd_right _ _ _ hb).trans rfl
+
 @[simp] theorem boxProd_neg (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
     (-S₁).boxProd (-S₂) = -(S₁.boxProd S₂) :=
   ext_edgeSign rfl fun ⟨a₁, b₁⟩ ⟨_, _⟩ h₁ h₂ ↦ by
@@ -293,6 +319,7 @@ noncomputable def nepsPairBoxSignedIso {V₁ V₂ : Type u} (S₁ : SignedGraph 
       exact ((S₁.boxProd S₂).edgeSign_congr (u₁ := (x 0, x 1)) (v₁ := (y 0, y 1))
         (u₂ := (x 0, x 1)) (v₂ := (y 0, x 1)) rfl (Prod.ext rfl h1.symm)
         (.inl ⟨h0, h1⟩) (.inl ⟨h0, rfl⟩)).trans (edgeSign_boxProd_left S₁ S₂ (x 1) h0)
+
 @[simp] theorem nepsPairBoxSignedIso_apply {V₁ V₂ : Type u} (S₁ : SignedGraph V₁)
     (S₂ : SignedGraph V₂) (x : ∀ i : Fin 2, ![V₁, V₂] i) :
     nepsPairBoxSignedIso S₁ S₂ x = (x 0, x 1) := by rfl
@@ -318,6 +345,7 @@ private noncomputable def nepsVecFinTwoSignedIso {V : Type*} (S₁ S₂ : Signed
 noncomputable def nepsVecPairBoxSignedIso {V : Type*} (S₁ S₂ : SignedGraph V) :
     SignedIso (neps ![S₁, S₂] ({![0, 1], ![1, 0]} : Finset (Fin 2 → Fin 2))) (S₁.boxProd S₂) :=
   (nepsVecFinTwoSignedIso S₁ S₂ _).trans (nepsPairBoxSignedIso S₁ S₂)
+
 @[simp] theorem nepsVecPairBoxSignedIso_apply {V : Type*} (S₁ S₂ : SignedGraph V)
     (x : Fin 2 → V) : nepsVecPairBoxSignedIso S₁ S₂ x = (x 0, x 1) := by rfl
 end NepsPairBoxSignedIso
@@ -420,6 +448,7 @@ theorem charpoly_neps_eq_prod [∀ i, DecidableEq (V i)] (S : ∀ i, SignedGraph
     simp only [Matrix.mul_diagonal, Ui, Uis]
   rw [(neps S B).charpoly_eq_charpoly, hAdiag, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
     hUinvU, Matrix.one_mul, Matrix.charpoly_diagonal]
+
 theorem spectrumMultiset_neps_eq_map_eigenvalues [∀ i, DecidableEq (V i)]
     (S : ∀ i, SignedGraph (V i)) {B : Finset (ι → Fin 2)} (hB0 : (0 : ι → Fin 2) ∉ B) :
     (neps S B).spectrumMultiset = Finset.univ.val.map fun w : (∀ i, V i) ↦
@@ -443,6 +472,7 @@ private theorem exists_equiv_of_univ_map_eq {α β γ : Type*} [Fintype α] [Fin
   exact ⟨(Equiv.sigmaFiberEquiv f).symm.trans
     ((Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv g)),
     fun a ↦ ((e (f a)) ⟨a, rfl⟩).2.symm⟩
+
 private theorem map_univ_val_equiv {α β γ : Type*} [Fintype α] [Fintype β] (σ : α ≃ β)
     (k : β → γ) :
     (Finset.univ : Finset α).val.map (fun a ↦ k (σ a)) = (Finset.univ : Finset β).val.map k := by
@@ -468,6 +498,7 @@ theorem spectrumMultiset_neps_of_map_eq (S : ∀ i, SignedGraph (V i)) {B : Fins
   rw [spectrumMultiset_neps_eq_map_eigenvalues S hB0]; simp only [hσ]
   exact map_univ_val_equiv (Equiv.piCongrRight σ)
     (fun j : (∀ i, Fin (Fintype.card (V i))) ↦ ∑ β ∈ B, ∏ i : ι, (eig i (j i)) ^ (β i : ℕ))
+
 theorem charpoly_neps_of_map_eq (S : ∀ i, SignedGraph (V i)) {B : Finset (ι → Fin 2)}
     (hB0 : (0 : ι → Fin 2) ∉ B) (eig : ∀ i, Fin (Fintype.card (V i)) → ℝ)
     (heig : ∀ i, Finset.univ.val.map (eig i) = (S i).spectrumMultiset) :
@@ -476,12 +507,14 @@ theorem charpoly_neps_of_map_eq (S : ∀ i, SignedGraph (V i)) {B : Finset (ι �
   rw [(neps S B).charpoly_eq_prod_spectrumMultiset,
     spectrumMultiset_neps_of_map_eq S hB0 eig heig, Multiset.map_map,
     Finset.prod_eq_multiset_prod]; rfl
+
 theorem spectrumMultiset_neps_eq_map_eigenvalues₀ [∀ i, DecidableEq (V i)]
     (S : ∀ i, SignedGraph (V i)) {B : Finset (ι → Fin 2)} (hB0 : (0 : ι → Fin 2) ∉ B) :
     (neps S B).spectrumMultiset = Finset.univ.val.map fun j : (∀ i, Fin (Fintype.card (V i))) ↦
       ∑ β ∈ B, ∏ i : ι, (((S i).isHermitian_adjMatrix_real.eigenvalues₀ (j i)) ^ (β i : ℕ)) :=
   spectrumMultiset_neps_of_map_eq S hB0 (fun i ↦ (S i).isHermitian_adjMatrix_real.eigenvalues₀)
     fun i ↦ ((S i).spectrumMultiset_eq_eigenvalues₀).symm
+
 theorem charpoly_neps_eq_prod_eigenvalues₀ [∀ i, DecidableEq (V i)]
     (S : ∀ i, SignedGraph (V i)) {B : Finset (ι → Fin 2)} (hB0 : (0 : ι → Fin 2) ∉ B) :
     (neps S B).charpoly = ∏ j : (∀ i, Fin (Fintype.card (V i))), (Polynomial.X - Polynomial.C
@@ -517,8 +550,10 @@ universe u v u₁ u₂
 private def uliftSigned {V : Type u} (S : SignedGraph V) : SignedGraph (ULift.{v} V) :=
   ⟨S.ground.comap ULift.down, fun e ↦ S.sign ⟨Sym2.map ULift.down e.1,
     Sym2.ind (fun _ _ h ↦ S.ground.mem_edgeSet.mpr h) e.1 e.2⟩⟩
+
 private def uliftSignedIso {V : Type u} (S : SignedGraph V) :
     SignedIso (uliftSigned.{u, v} S) S := ⟨⟨Equiv.ulift, Iff.rfl⟩, fun _ ↦ rfl⟩
+
 private noncomputable def boxProdUliftSignedIso {V₁ : Type u₁} {V₂ : Type u₂}
     (S₁ : SignedGraph V₁) (S₂ : SignedGraph V₂) :
     SignedIso ((uliftSigned.{u₁, u₂} S₁).boxProd (uliftSigned.{u₂, u₁} S₂)) (S₁.boxProd S₂) where
@@ -534,6 +569,7 @@ private noncomputable def boxProdUliftSignedIso {V₁ : Type u₁} {V₂ : Type 
         (edgeSign_boxProd_left (uliftSigned.{u₁, u₂} S₁) (uliftSigned.{u₂, u₁} S₂) ⟨b₁⟩ ha).symm
     · cases ha; exact (edgeSign_boxProd_right S₁ S₂ a₁ hb).trans
         (edgeSign_boxProd_right (uliftSigned.{u₁, u₂} S₁) (uliftSigned.{u₂, u₁} S₂) ⟨a₁⟩ hb).symm
+
 private theorem multiset_map_product {α₁ α₂ β₁ β₂ : Type*} (s₁ : Multiset α₁) (s₂ : Multiset α₂)
     (f₁ : α₁ → β₁) (f₂ : α₂ → β₂) :
     (s₁.map f₁) ×ˢ (s₂.map f₂) = (s₁ ×ˢ s₂).map (Prod.map f₁ f₂) := by
@@ -581,12 +617,14 @@ theorem spectrumMultiset_boxProd {V₁ : Type u₁} {V₂ : Type u₂} (S₁ : S
     rw [spectrumMultiset_def, T.charpoly_eq_charpoly]
     simpa using T.isHermitian_adjMatrix_real.roots_charpoly_eq_eigenvalues.symm
   rw [← hspec T₁, ← hspec T₂, multiset_map_product, Multiset.map_map]; rfl
+
 theorem charpoly_boxProd {V₁ : Type u₁} {V₂ : Type u₂} (S₁ : SignedGraph V₁)
     (S₂ : SignedGraph V₂) [Fintype V₁] [Fintype V₂] :
     (S₁.boxProd S₂).charpoly = ((S₁.spectrumMultiset ×ˢ S₂.spectrumMultiset).map fun p ↦
       Polynomial.X - Polynomial.C (p.1 + p.2)).prod := by
   rw [(S₁.boxProd S₂).charpoly_eq_prod_spectrumMultiset, spectrumMultiset_boxProd,
     Multiset.map_map]; rfl
+
 theorem AreCospectral.boxProd {V₁ W₁ V₂ W₂ : Type*} [Fintype V₁] [Fintype W₁] [Fintype V₂]
     [Fintype W₂] {S₁ : SignedGraph V₁} {T₁ : SignedGraph W₁} {S₂ : SignedGraph V₂}
     {T₂ : SignedGraph W₂} (h₁ : S₁.AreCospectral T₁) (h₂ : S₂.AreCospectral T₂) :
@@ -627,6 +665,7 @@ theorem spectrumMultiset_boxProd_toAllPos_toAllNeg_top_fin_two :
   change ((((1 : ℝ) ::ₘ (-1) ::ₘ 0) ×ˢ ((1 : ℝ) ::ₘ (-1) ::ₘ 0)).map fun p ↦ p.1 + p.2) = _
   simp only [Multiset.cons_product, Multiset.zero_product, Multiset.map_cons,
     Multiset.map_zero, Multiset.cons_add, Multiset.zero_add]; norm_num
+
 theorem charpoly_boxProd_toAllPos_toAllNeg_top_fin_two :
     (((⊤ : SimpleGraph (Fin 2)).toAllPos).boxProd ((⊤ : SimpleGraph (Fin 2)).toAllNeg)).charpoly =
       Polynomial.X ^ 4 - 4 * Polynomial.X ^ 2 := by
@@ -634,6 +673,7 @@ theorem charpoly_boxProd_toAllPos_toAllNeg_top_fin_two :
   simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
     Multiset.prod_cons, Multiset.prod_singleton, map_zero, sub_zero, map_neg,
     show Polynomial.C (2 : ℝ) = 2 from map_ofNat Polynomial.C 2]; ring
+
 theorem hasSymmetricSpectrum_boxProd_toAllPos_toAllNeg_top_fin_two :
     (((⊤ : SimpleGraph (Fin 2)).toAllPos).boxProd
         ((⊤ : SimpleGraph (Fin 2)).toAllNeg)).HasSymmetricSpectrum :=

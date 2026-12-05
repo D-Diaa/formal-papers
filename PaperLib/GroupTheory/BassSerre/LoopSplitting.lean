@@ -532,10 +532,13 @@ private noncomputable def ofLoopHNNHom (φ : H₁ ≃* H₂) :
 
 private theorem toLoopHNNHom_of (φ : H₁ ≃* H₂) (b : B) :
     toLoopHNNHom φ (HNNExtension.of b) = HNNExtension.of b := HNNExtension.lift_of ..
+
 private theorem toLoopHNNHom_t (φ : H₁ ≃* H₂) :
     toLoopHNNHom φ HNNExtension.t = HNNExtension.t := HNNExtension.lift_t ..
+
 private theorem ofLoopHNNHom_of (φ : H₁ ≃* H₂) (b : B) :
     ofLoopHNNHom φ (HNNExtension.of b) = HNNExtension.of b := HNNExtension.lift_of ..
+
 private theorem ofLoopHNNHom_t (φ : H₁ ≃* H₂) :
     ofLoopHNNHom φ HNNExtension.t = HNNExtension.t := HNNExtension.lift_t ..
 

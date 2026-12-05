@@ -72,23 +72,30 @@ $\lambda^d(B) - \frac{1}{n} A(P, B) = -\frac{1}{n}\Delta(P, B)$, reusing
 `Discrepancy.localDiscrepancy`. Evaluates to `0` when `n = 0`. -/
 noncomputable def normLocalDiscrepancy (P : Fin n → Fin d → ℝ) (B : Set (Fin d → ℝ)) : ℝ :=
   -(Discrepancy.localDiscrepancy P B / (n : ℝ))
+
 theorem normLocalDiscrepancy_def (P : Fin n → Fin d → ℝ) (B : Set (Fin d → ℝ)) :
     normLocalDiscrepancy P B = -(Discrepancy.localDiscrepancy P B / (n : ℝ)) := rfl
+
 @[simp] theorem normLocalDiscrepancy_empty (P : Fin n → Fin d → ℝ) :
     normLocalDiscrepancy P (∅ : Set (Fin d → ℝ)) = 0 := by simp [normLocalDiscrepancy_def]
+
 @[simp] theorem normLocalDiscrepancy_zero_points (P : Fin 0 → Fin d → ℝ)
     (B : Set (Fin d → ℝ)) : normLocalDiscrepancy P B = 0 := by simp [normLocalDiscrepancy_def]
+
 theorem normLocalDiscrepancy_eq_sub (P : Fin n → Fin d → ℝ) (B : Set (Fin d → ℝ)) (hn : n ≠ 0) :
     normLocalDiscrepancy P B = volume.real B - (Discrepancy.pointCount P B : ℝ) / (n : ℝ) := by
   have hnr : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   rw [normLocalDiscrepancy_def, Discrepancy.localDiscrepancy_def]; field_simp [hnr]; ring
+
 theorem neg_normLocalDiscrepancy_eq_sub (P : Fin n → Fin d → ℝ) (B : Set (Fin d → ℝ))
     (hn : n ≠ 0) :
     -normLocalDiscrepancy P B = (Discrepancy.pointCount P B : ℝ) / (n : ℝ) - volume.real B := by
   rw [normLocalDiscrepancy_eq_sub P B hn]; ring
+
 theorem abs_normLocalDiscrepancy_eq (P : Fin n → Fin d → ℝ) (B : Set (Fin d → ℝ)) :
     |normLocalDiscrepancy P B| = |Discrepancy.localDiscrepancy P B| / (n : ℝ) := by
   rw [normLocalDiscrepancy_def, abs_neg, abs_div, Nat.abs_cast]
+
 theorem abs_normLocalDiscrepancy_le_one (P : Fin n → Fin d → ℝ) {B : Set (Fin d → ℝ)}
     (hvol : volume.real B ≤ 1) : |normLocalDiscrepancy P B| ≤ 1 := by
   rw [abs_normLocalDiscrepancy_eq]
@@ -100,8 +107,10 @@ theorem abs_normLocalDiscrepancy_le_one (P : Fin n → Fin d → ℝ) {B : Set (
 $\sup_{B \in \mathcal{F}} |\lambda^d(B) - A(P, B) / n|$. -/
 noncomputable def discrepancy (P : Fin n → Fin d → ℝ) (𝓕 : Set (Set (Fin d → ℝ))) : ℝ :=
   sSup ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕)
+
 theorem discrepancy_def (P : Fin n → Fin d → ℝ) (𝓕 : Set (Set (Fin d → ℝ))) :
     discrepancy P 𝓕 = sSup ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕) := rfl
+
 theorem bddAbove_image_abs_normLocalDiscrepancy (P : Fin n → Fin d → ℝ)
     {𝓕 : Set (Set (Fin d → ℝ))} {M : ℝ} (hM : ∀ B ∈ 𝓕, volume.real B ≤ M) :
     BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕) := by
@@ -114,24 +123,30 @@ theorem bddAbove_image_abs_normLocalDiscrepancy (P : Fin n → Fin d → ℝ)
     have h2 : volume.real B ≤ max M 0 := (hM B hB).trans (le_max_left _ _)
     constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (Discrepancy.pointCount P B),
       measureReal_nonneg (μ := (volume : Measure (Fin d → ℝ))) (s := B)]
+
 theorem discrepancy_nonneg (P : Fin n → Fin d → ℝ) (𝓕 : Set (Set (Fin d → ℝ))) :
     0 ≤ discrepancy P 𝓕 := Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ abs_nonneg _
+
 theorem abs_normLocalDiscrepancy_le_discrepancy (P : Fin n → Fin d → ℝ)
     {𝓕 : Set (Set (Fin d → ℝ))} {B : Set (Fin d → ℝ)} (hB : B ∈ 𝓕)
     (hbdd : BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕)) :
     |normLocalDiscrepancy P B| ≤ discrepancy P 𝓕 := le_csSup hbdd ⟨B, hB, rfl⟩
+
 theorem discrepancy_le_of_forall (P : Fin n → Fin d → ℝ) {𝓕 : Set (Set (Fin d → ℝ))} {r : ℝ}
     (hr : 0 ≤ r) (h : ∀ B ∈ 𝓕, |normLocalDiscrepancy P B| ≤ r) : discrepancy P 𝓕 ≤ r :=
   Real.sSup_le (fun _ ⟨B, hB, h'⟩ ↦ h' ▸ h B hB) hr
+
 theorem discrepancy_le_iff (P : Fin n → Fin d → ℝ) {𝓕 : Set (Set (Fin d → ℝ))} {r : ℝ}
     (h𝓕 : 𝓕.Nonempty) (hbdd : BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕)) :
     discrepancy P 𝓕 ≤ r ↔ ∀ B ∈ 𝓕, |normLocalDiscrepancy P B| ≤ r := by
   refine ⟨fun h B hB ↦ (abs_normLocalDiscrepancy_le_discrepancy P hB hbdd).trans h, fun h ↦ ?_⟩
   rcases h𝓕 with ⟨B₀, hB₀⟩
   exact csSup_le ⟨|normLocalDiscrepancy P B₀|, B₀, hB₀, rfl⟩ fun _ ⟨B, hB, h'⟩ ↦ h' ▸ h B hB
+
 theorem discrepancy_le_one (P : Fin n → Fin d → ℝ) {𝓕 : Set (Set (Fin d → ℝ))}
     (hvol : ∀ B ∈ 𝓕, volume.real B ≤ 1) : discrepancy P 𝓕 ≤ 1 :=
   discrepancy_le_of_forall P zero_le_one fun B hB ↦ abs_normLocalDiscrepancy_le_one P (hvol B hB)
+
 theorem discrepancy_mono (P : Fin n → Fin d → ℝ) {𝓕₁ 𝓕₂ : Set (Set (Fin d → ℝ))}
     (hsub : 𝓕₁ ⊆ 𝓕₂) (hbdd : BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' 𝓕₂)) :
     discrepancy P 𝓕₁ ≤ discrepancy P 𝓕₂ :=
@@ -141,32 +156,42 @@ theorem discrepancy_mono (P : Fin n → Fin d → ℝ) {𝓕₁ 𝓕₂ : Set (S
 /-- Normalized $L_\infty$ star discrepancy
 $d^*_\infty(P) = \sup_{C \in \mathcal{C}_d} |\lambda^d(C) - A(P, C) / n|$. -/
 noncomputable def starDiscrepancy (P : Fin n → Fin d → ℝ) : ℝ := discrepancy P (anchoredBoxes d)
+
 theorem starDiscrepancy_def (P : Fin n → Fin d → ℝ) :
     starDiscrepancy P = discrepancy P (anchoredBoxes d) := rfl
+
 /-- Normalized $L_\infty$ extreme discrepancy
 $d^{\mathrm{e}}_\infty(P) = \sup_{R \in \mathcal{R}_d} |\lambda^d(R) - A(P, R) / n|$. -/
 noncomputable def extremeDiscrepancy (P : Fin n → Fin d → ℝ) : ℝ :=
   discrepancy P (unanchoredBoxes d)
+
 theorem extremeDiscrepancy_def (P : Fin n → Fin d → ℝ) :
     extremeDiscrepancy P = discrepancy P (unanchoredBoxes d) := rfl
+
 theorem bddAbove_image_anchoredBoxes (P : Fin n → Fin d → ℝ) :
     BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' anchoredBoxes d) :=
   bddAbove_image_abs_normLocalDiscrepancy P (M := 1) fun _ hB ↦
     volume_real_le_one_of_subset_closedUnitCube (subset_closedUnitCube_of_mem_anchoredBoxes hB)
+
 theorem bddAbove_image_unanchoredBoxes (P : Fin n → Fin d → ℝ) :
     BddAbove ((fun B ↦ |normLocalDiscrepancy P B|) '' unanchoredBoxes d) :=
   bddAbove_image_abs_normLocalDiscrepancy P (M := 1) fun _ hB ↦
     volume_real_le_one_of_subset_closedUnitCube (subset_closedUnitCube_of_mem_unanchoredBoxes hB)
+
 theorem starDiscrepancy_nonneg (P : Fin n → Fin d → ℝ) : 0 ≤ starDiscrepancy P :=
   discrepancy_nonneg P (anchoredBoxes d)
+
 theorem extremeDiscrepancy_nonneg (P : Fin n → Fin d → ℝ) : 0 ≤ extremeDiscrepancy P :=
   discrepancy_nonneg P (unanchoredBoxes d)
+
 theorem starDiscrepancy_le_one (P : Fin n → Fin d → ℝ) : starDiscrepancy P ≤ 1 :=
   discrepancy_le_one P fun _ hB ↦
     volume_real_le_one_of_subset_closedUnitCube (subset_closedUnitCube_of_mem_anchoredBoxes hB)
+
 theorem extremeDiscrepancy_le_one (P : Fin n → Fin d → ℝ) : extremeDiscrepancy P ≤ 1 :=
   discrepancy_le_one P fun _ hB ↦
     volume_real_le_one_of_subset_closedUnitCube (subset_closedUnitCube_of_mem_unanchoredBoxes hB)
+
 /-- Exact bridge between `starDiscrepancy` and `Discrepancy.linfStarDiscrepancy` for all `n`. -/
 theorem starDiscrepancy_eq_linfStarDiscrepancy_div (P : Fin n → Fin d → ℝ) :
     starDiscrepancy P = Discrepancy.linfStarDiscrepancy P / (n : ℝ) := by
@@ -189,6 +214,7 @@ theorem starDiscrepancy_eq_linfStarDiscrepancy_div (P : Fin n → Fin d → ℝ)
       have hle := abs_normLocalDiscrepancy_le_discrepancy P
         (mem_anchoredBoxes_iff.mpr ⟨t, ht, rfl⟩) (bddAbove_image_anchoredBoxes P)
       rwa [abs_normLocalDiscrepancy_eq, anchoredBox_def, div_le_iff₀ hnr] at hle
+
 /-- Exact bridge between `extremeDiscrepancy` and `Discrepancy.linfExtremeDiscrepancy`. -/
 theorem extremeDiscrepancy_eq_linfExtremeDiscrepancy_div (P : Fin n → Fin d → ℝ) :
     extremeDiscrepancy P = Discrepancy.linfExtremeDiscrepancy P / (n : ℝ) := by
@@ -216,9 +242,11 @@ theorem extremeDiscrepancy_eq_linfExtremeDiscrepancy_div (P : Fin n → Fin d �
       have hle := abs_normLocalDiscrepancy_le_discrepancy P
         (mem_unanchoredBoxes_iff.mpr ⟨x, hx, y, hy, rfl⟩) (bddAbove_image_unanchoredBoxes P)
       rwa [abs_normLocalDiscrepancy_eq, div_le_iff₀ hnr] at hle
+
 theorem starDiscrepancy_le_extremeDiscrepancy (P : Fin n → Fin d → ℝ) :
     starDiscrepancy P ≤ extremeDiscrepancy P :=
   discrepancy_mono P (anchoredBoxes_subset_unanchoredBoxes d) (bddAbove_image_unanchoredBoxes P)
+
 /-- Equivalence of normalized extreme and star discrepancy:
 $d^{\mathrm{e}}_\infty(P) \le 2^d d^*_\infty(P)$. -/
 theorem extremeDiscrepancy_le_two_pow_mul_star (P : Fin n → Fin d → ℝ) :
@@ -232,22 +260,28 @@ theorem extremeDiscrepancy_le_two_pow_mul_star (P : Fin n → Fin d → ℝ) :
 noncomputable def minStarDiscrepancy (n d : ℕ) : ℝ :=
   sInf ((fun P : Fin n → Fin d → ℝ ↦ starDiscrepancy P) ''
     {P : Fin n → Fin d → ℝ | ∀ k, P k ∈ closedUnitCube d})
+
 theorem minStarDiscrepancy_def (n d : ℕ) :
     minStarDiscrepancy n d = sInf ((fun P : Fin n → Fin d → ℝ ↦ starDiscrepancy P) ''
       {P : Fin n → Fin d → ℝ | ∀ k, P k ∈ closedUnitCube d}) := rfl
+
 theorem bddBelow_image_starDiscrepancy (n d : ℕ) :
     BddBelow ((fun P : Fin n → Fin d → ℝ ↦ starDiscrepancy P) ''
       {P : Fin n → Fin d → ℝ | ∀ k, P k ∈ closedUnitCube d}) :=
   ⟨0, fun _ ⟨P, _, h⟩ ↦ h ▸ starDiscrepancy_nonneg P⟩
+
 theorem minStarDiscrepancy_le_of_mem_closedUnitCube {P : Fin n → Fin d → ℝ}
     (hP : ∀ k, P k ∈ closedUnitCube d) : minStarDiscrepancy n d ≤ starDiscrepancy P :=
   csInf_le (bddBelow_image_starDiscrepancy n d) ⟨P, hP, rfl⟩
+
 theorem minStarDiscrepancy_nonneg (n d : ℕ) : 0 ≤ minStarDiscrepancy n d :=
   le_csInf ⟨starDiscrepancy (fun _ : Fin n ↦ (0 : Fin d → ℝ)), fun _ ↦ 0,
     fun _ ↦ zero_mem_closedUnitCube d, rfl⟩ fun _ ⟨P, _, h⟩ ↦ h ▸ starDiscrepancy_nonneg P
+
 theorem minStarDiscrepancy_le_one (n d : ℕ) : minStarDiscrepancy n d ≤ 1 :=
   (minStarDiscrepancy_le_of_mem_closedUnitCube (P := fun _ : Fin n ↦ (0 : Fin d → ℝ))
     fun _ ↦ zero_mem_closedUnitCube d).trans (starDiscrepancy_le_one _)
+
 theorem le_minStarDiscrepancy_iff {r : ℝ} :
     r ≤ minStarDiscrepancy n d ↔
       ∀ P : Fin n → Fin d → ℝ, (∀ k, P k ∈ closedUnitCube d) → r ≤ starDiscrepancy P :=
@@ -261,18 +295,24 @@ $n^*_\infty(\varepsilon, d) = \inf \{n \in \mathbb{Z}_{\ge 1} : d^*_\infty(n, d)
 (in particular for $\varepsilon < 0$). -/
 noncomputable def invStarDiscrepancy (ε : ℝ) (d : ℕ) : ℕ∞ :=
   sInf {m : ℕ∞ | ∃ n : ℕ, 1 ≤ n ∧ m = (n : ℕ∞) ∧ minStarDiscrepancy n d ≤ ε}
+
 theorem invStarDiscrepancy_def (ε : ℝ) (d : ℕ) :
     invStarDiscrepancy ε d =
       sInf {m : ℕ∞ | ∃ n : ℕ, 1 ≤ n ∧ m = (n : ℕ∞) ∧ minStarDiscrepancy n d ≤ ε} := rfl
+
 theorem one_le_invStarDiscrepancy (ε : ℝ) (d : ℕ) : 1 ≤ invStarDiscrepancy ε d :=
   le_sInf fun _ ⟨_, hn, hm, _⟩ ↦ hm ▸ Nat.one_le_cast.mpr hn
+
 theorem invStarDiscrepancy_le {ε : ℝ} (hn : 1 ≤ n) (h : minStarDiscrepancy n d ≤ ε) :
     invStarDiscrepancy ε d ≤ (n : ℕ∞) := sInf_le ⟨n, hn, rfl, h⟩
+
 theorem invStarDiscrepancy_toNat_le {ε : ℝ} (hn : 1 ≤ n) (h : minStarDiscrepancy n d ≤ ε) :
     (invStarDiscrepancy ε d).toNat ≤ n := ENat.toNat_le_of_le_natCast (invStarDiscrepancy_le hn h)
+
 theorem invStarDiscrepancy_anti {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (d : ℕ) :
     invStarDiscrepancy ε₂ d ≤ invStarDiscrepancy ε₁ d :=
   le_sInf fun _ ⟨_, hn, hm, h⟩ ↦ hm ▸ invStarDiscrepancy_le hn (h.trans hε)
+
 theorem invStarDiscrepancy_ne_top_iff {ε : ℝ} :
     invStarDiscrepancy ε d ≠ ⊤ ↔ ∃ n : ℕ, 1 ≤ n ∧ minStarDiscrepancy n d ≤ ε := by
   refine ⟨fun hne ↦ ?_, fun ⟨n, hn, h⟩ ↦
@@ -281,10 +321,12 @@ theorem invStarDiscrepancy_ne_top_iff {ε : ℝ} :
   have hemp : {m : ℕ∞ | ∃ n : ℕ, 1 ≤ n ∧ m = (n : ℕ∞) ∧ minStarDiscrepancy n d ≤ ε} = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨n, hn, _, h⟩ ↦ (hall n hn).not_ge h
   exact hne (by rw [invStarDiscrepancy_def, hemp, sInf_empty])
+
 theorem invStarDiscrepancy_eq_top_of_neg {ε : ℝ} (hε : ε < 0) (d : ℕ) :
     invStarDiscrepancy ε d = ⊤ := by
   by_contra hne; obtain ⟨n, _, h⟩ := invStarDiscrepancy_ne_top_iff.mp hne
   exact hε.not_ge ((minStarDiscrepancy_nonneg n d).trans h)
+
 theorem exists_minStarDiscrepancy_le_of_ne_top {ε : ℝ} (hne : invStarDiscrepancy ε d ≠ ⊤) :
     1 ≤ (invStarDiscrepancy ε d).toNat ∧
       minStarDiscrepancy (invStarDiscrepancy ε d).toNat d ≤ ε := by
@@ -294,6 +336,7 @@ theorem exists_minStarDiscrepancy_le_of_ne_top {ε : ℝ} (hne : invStarDiscrepa
   have hcast : (invStarDiscrepancy ε d).toNat = n := by
     rw [invStarDiscrepancy_def, hm, ENat.toNat_natCast]
   rw [hcast]; exact ⟨hn, hle⟩
+
 theorem invStarDiscrepancy_eq_one_of_one_le {ε : ℝ} (hε : 1 ≤ ε) (d : ℕ) :
     invStarDiscrepancy ε d = 1 :=
   le_antisymm (invStarDiscrepancy_le le_rfl ((minStarDiscrepancy_le_one 1 d).trans hε))
@@ -318,6 +361,7 @@ theorem normLocalDiscrepancy_le_add_of_subset (P : Fin n → Fin d → ℝ) {A B
       setBracketWeight_def]
     linarith [measureReal_mono hCB hB,
       div_le_div_of_nonneg_right (Nat.cast_le.mpr (pointCount_mono P hAC)) hnr.le]
+
 /-- Lower one-sided sandwich bound: if `A ⊆ C ⊆ B` and `volume B ≠ ⊤`, then
 `-normLocalDiscrepancy P C ≤ -normLocalDiscrepancy P B + setBracketWeight A B`. -/
 theorem neg_normLocalDiscrepancy_le_add_of_subset (P : Fin n → Fin d → ℝ)
@@ -331,6 +375,7 @@ theorem neg_normLocalDiscrepancy_le_add_of_subset (P : Fin n → Fin d → ℝ)
       setBracketWeight_def]
     linarith [measureReal_mono hAC (ne_top_of_le_ne_top hB (measure_mono hCB)),
       div_le_div_of_nonneg_right (Nat.cast_le.mpr (pointCount_mono P hCB)) hnr.le]
+
 /-- Sharp one-sided sandwich bound on `|normLocalDiscrepancy P C|`. -/
 theorem abs_normLocalDiscrepancy_le_max_add (P : Fin n → Fin d → ℝ) {A B C : Set (Fin d → ℝ)}
     (hAC : A ⊆ C) (hCB : C ⊆ B) (hB : volume B ≠ ⊤) :
@@ -341,6 +386,7 @@ theorem abs_normLocalDiscrepancy_le_max_add (P : Fin n → Fin d → ℝ) {A B C
       le_max_right (normLocalDiscrepancy P A) (-normLocalDiscrepancy P B)],
     by linarith [normLocalDiscrepancy_le_add_of_subset P hAC hCB hB,
       le_max_left (normLocalDiscrepancy P A) (-normLocalDiscrepancy P B)]⟩
+
 /-- Symmetric two-sided sandwich bound on `|normLocalDiscrepancy P C|`. -/
 theorem abs_normLocalDiscrepancy_le_max_abs_add (P : Fin n → Fin d → ℝ) {A B C : Set (Fin d → ℝ)}
     (hAC : A ⊆ C) (hCB : C ⊆ B) (hB : volume B ≠ ⊤) :
@@ -348,6 +394,7 @@ theorem abs_normLocalDiscrepancy_le_max_abs_add (P : Fin n → Fin d → ℝ) {A
       max |normLocalDiscrepancy P A| |normLocalDiscrepancy P B| + setBracketWeight A B :=
   (abs_normLocalDiscrepancy_le_max_add P hAC hCB hB).trans
     (add_le_add_left (max_le_max (le_abs_self _) (neg_le_abs _)) _)
+
 /-- One-sided bracketing sandwich bound for a general set system: every point set has
 normalized discrepancy bounded by the maximum of the endpoint discrepancies over a
 $\delta$-bracketing cover plus $\delta$. -/
@@ -360,6 +407,7 @@ theorem discrepancy_le_of_isSetBracketingCover (P : Fin n → Fin d → ℝ)
   rcases hℬ.2 C hC with ⟨p, hp, hCp⟩; have hp' := hℬ.1 p hp
   linarith [abs_normLocalDiscrepancy_le_max_add P hCp.2.1 hCp.2.2 (hfin p.2 hp'.right_mem),
     max_le (h_lo p hp) (h_hi p hp), hp'.weight_le]
+
 /-- One-sided bracketing sandwich bound for `starDiscrepancy` using a corner-space cover. -/
 theorem starDiscrepancy_le_add_of_isBracketingCover (P : Fin n → Fin d → ℝ) {δ η : ℝ}
     {ℬ : Finset ((Fin d → ℝ) × (Fin d → ℝ))} (hℬ : IsBracketingCover d δ ℬ)
@@ -376,6 +424,7 @@ theorem starDiscrepancy_le_add_of_isBracketingCover (P : Fin n → Fin d → ℝ
       (hℬ.1 p hp).isSetDeltaBracket_anchoredBoxes.weight_le]
   rcases anchoredBoxes_nonempty d with ⟨C₀, hC₀⟩
   exact discrepancy_le_of_forall P ((abs_nonneg _).trans (hpoint C₀ hC₀)) hpoint
+
 /-- Two-sided bracketing sandwich bound for `starDiscrepancy`. -/
 theorem starDiscrepancy_le_add_of_abs_le (P : Fin n → Fin d → ℝ) {δ η : ℝ}
     {ℬ : Finset ((Fin d → ℝ) × (Fin d → ℝ))} (hℬ : IsBracketingCover d δ ℬ)
@@ -384,6 +433,7 @@ theorem starDiscrepancy_le_add_of_abs_le (P : Fin n → Fin d → ℝ) {δ η : 
   starDiscrepancy_le_add_of_isBracketingCover P hℬ
     (fun p hp ↦ (le_abs_self _).trans (h_end p hp).1)
     (fun p hp ↦ (neg_le_abs _).trans (h_end p hp).2)
+
 /-- Half-tolerance bracketing sandwich bound: an `(ε / 2)`-bracketing cover with one-sided
 endpoint discrepancies `≤ ε / 2` implies `starDiscrepancy P ≤ ε`. -/
 theorem starDiscrepancy_le_of_isBracketingCover (P : Fin n → Fin d → ℝ) {ε : ℝ}
@@ -416,12 +466,14 @@ theorem invStarDiscrepancy_le_ceil_of_minStarDiscrepancy_le {d : ℕ} {C ε : �
   refine invStarDiscrepancy_le hn₀_pos ((h_disc n₀ hn₀_pos).trans ?_)
   have hsqrt := (Real.sqrt_le_sqrt hdiv).trans_eq (Real.sqrt_sq (by positivity))
   exact (mul_le_mul_of_nonneg_left hsqrt hC.le).trans_eq (mul_div_cancel₀ ε hC.ne')
+
 theorem invStarDiscrepancy_ne_top_of_minStarDiscrepancy_le {d : ℕ} {C ε : ℝ}
     (hd : 1 ≤ d) (hC : 0 < C) (hε : 0 < ε)
     (h_disc : ∀ n : ℕ, 1 ≤ n → minStarDiscrepancy n d ≤ C * Real.sqrt ((d : ℝ) / (n : ℝ))) :
     invStarDiscrepancy ε d ≠ ⊤ :=
   ne_top_of_le_ne_top (ENat.natCast_ne_top _)
     (invStarDiscrepancy_le_ceil_of_minStarDiscrepancy_le hd hC hε h_disc)
+
 theorem invStarDiscrepancy_toNat_le_ceil_of_minStarDiscrepancy_le {d : ℕ} {C ε : ℝ}
     (hd : 1 ≤ d) (hC : 0 < C) (hε : 0 < ε)
     (h_disc : ∀ n : ℕ, 1 ≤ n → minStarDiscrepancy n d ≤ C * Real.sqrt ((d : ℝ) / (n : ℝ))) :
@@ -436,30 +488,39 @@ section ProbabilityAndHoeffding
 /-- Uniform Lebesgue probability measure on the closed unit cube $[0, 1]^d$. -/
 noncomputable def unitCubeMeasure (d : ℕ) : Measure (Fin d → ℝ) :=
   volume.restrict (closedUnitCube d)
+
 theorem unitCubeMeasure_def (d : ℕ) :
     unitCubeMeasure d = volume.restrict (closedUnitCube d) := rfl
+
 instance instIsProbabilityMeasureUnitCubeMeasure (d : ℕ) :
     IsProbabilityMeasure (unitCubeMeasure d) :=
   ⟨by rw [unitCubeMeasure_def, Measure.restrict_apply_univ, volume_closedUnitCube]⟩
+
 /-- Product uniform probability measure $(\lambda^d)^{\otimes n}$ on $([0, 1]^d)^n$. -/
 noncomputable def sampleCubeMeasure (n d : ℕ) : Measure (Fin n → Fin d → ℝ) :=
   Measure.pi fun _ : Fin n ↦ unitCubeMeasure d
+
 theorem sampleCubeMeasure_def (n d : ℕ) :
     sampleCubeMeasure n d = Measure.pi fun _ : Fin n ↦ unitCubeMeasure d := rfl
+
 instance instIsProbabilityMeasureSampleCubeMeasure (n d : ℕ) :
     IsProbabilityMeasure (sampleCubeMeasure n d) := by
   rw [sampleCubeMeasure_def]; infer_instance
+
 theorem unitCubeMeasure_apply_of_subset {d : ℕ} {B : Set (Fin d → ℝ)}
     (hB : MeasurableSet B) (hsub : B ⊆ closedUnitCube d) : unitCubeMeasure d B = volume B := by
   rw [unitCubeMeasure_def, Measure.restrict_apply hB, Set.inter_eq_left.mpr hsub]
+
 theorem unitCubeMeasure_real_apply_of_subset {d : ℕ} {B : Set (Fin d → ℝ)}
     (hB : MeasurableSet B) (hsub : B ⊆ closedUnitCube d) :
     (unitCubeMeasure d).real B = volume.real B := by
   rw [measureReal_def, measureReal_def, unitCubeMeasure_apply_of_subset hB hsub]
+
 theorem integral_indicator_one_unitCubeMeasure {d : ℕ} {B : Set (Fin d → ℝ)}
     (hB : MeasurableSet B) (hsub : B ⊆ closedUnitCube d) :
     ∫ x, B.indicator (1 : (Fin d → ℝ) → ℝ) x ∂unitCubeMeasure d = volume.real B := by
   rw [integral_indicator_one hB, unitCubeMeasure_real_apply_of_subset hB hsub]
+
 theorem sampleCubeMeasure_closedUnitCube (n d : ℕ) :
     sampleCubeMeasure n d {P : Fin n → Fin d → ℝ | ∀ k, P k ∈ closedUnitCube d} = 1 := by
   rw [show {P : Fin n → Fin d → ℝ | ∀ k, P k ∈ closedUnitCube d} =
@@ -468,6 +529,7 @@ theorem sampleCubeMeasure_closedUnitCube (n d : ℕ) :
   exact Finset.prod_eq_one fun _ _ ↦ by
     rw [unitCubeMeasure_apply_of_subset (measurableSet_closedUnitCube d) subset_rfl,
       volume_closedUnitCube]
+
 /-- If `sampleCubeMeasure n d E < 1`, there exists `P ∈ ([0, 1]^d)^n` outside `E`. -/
 theorem exists_mem_closedUnitCube_notMem_of_measure_lt_one {n d : ℕ}
     {E : Set (Fin n → Fin d → ℝ)} (hE : sampleCubeMeasure n d E < 1) :
@@ -641,6 +703,7 @@ theorem measureReal_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B : S
     (fun P ↦ Finset.mem_image.mpr ⟨Discrepancy.pointCount P B,
       Finset.mem_range.mpr (Nat.lt_succ_of_le (Discrepancy.pointCount_le P B)),
       by dsimp only [Pi.neg_apply]; rw [Discrepancy.localDiscrepancy_def]; ring⟩) ht
+
 /-- Strict one-sided lower Hoeffding tail bound:
 $\mathbb{P}(A(P, B) / n - \lambda^d(B) > t) < e^{-2 n t^2}$ for $n \ge 1$ and $t > 0$. -/
 theorem measureReal_neg_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B : Set (Fin d → ℝ)}
@@ -659,6 +722,7 @@ theorem measureReal_neg_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B
     (fun P ↦ Finset.mem_image.mpr ⟨Discrepancy.pointCount P B,
       Finset.mem_range.mpr (Nat.lt_succ_of_le (Discrepancy.pointCount_le P B)),
       (Discrepancy.localDiscrepancy_def P B).symm⟩) ht
+
 /-- `ENNReal` version of `measureReal_normLocalDiscrepancy_gt_lt`. -/
 theorem measure_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B : Set (Fin d → ℝ)}
     (hB : MeasurableSet B) (hsub : B ⊆ closedUnitCube d) {t : ℝ} (ht : 0 < t) :
@@ -667,6 +731,7 @@ theorem measure_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B : Set (
   rw [← ofReal_measureReal (measure_ne_top _ _)]
   exact (ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _)).mpr
     (measureReal_normLocalDiscrepancy_gt_lt hn hB hsub ht)
+
 /-- `ENNReal` version of `measureReal_neg_normLocalDiscrepancy_gt_lt`. -/
 theorem measure_neg_normLocalDiscrepancy_gt_lt {n d : ℕ} (hn : 1 ≤ n) {B : Set (Fin d → ℝ)}
     (hB : MeasurableSet B) (hsub : B ⊆ closedUnitCube d) {t : ℝ} (ht : 0 < t) :
@@ -758,23 +823,27 @@ theorem invStarDiscrepancy_le_ceil_bracketingEntropy (d : ℕ) {ε : ℝ} (hε :
   obtain ⟨P, hP_mem, hP_disc⟩ := exists_starDiscrepancy_le_of_isBracketingCover hn hε hℬ hexp
   exact invStarDiscrepancy_le hn
     ((minStarDiscrepancy_le_of_mem_closedUnitCube hP_mem).trans hP_disc)
+
 /-- Set-system bracketing-entropy variant of `invStarDiscrepancy_le_ceil_bracketingEntropy`. -/
 theorem invStarDiscrepancy_le_ceil_setBracketingEntropy (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     invStarDiscrepancy ε d ≤
       (⌈(2 / ε ^ 2) * (setBracketingEntropy (anchoredBoxes d) (ε / 2) + Real.log 2)⌉₊ : ℕ∞) := by
   rw [← bracketingEntropy_eq_setBracketingEntropy_anchoredBoxes]
   exact invStarDiscrepancy_le_ceil_bracketingEntropy d hε
+
 /-- For every dimension $d \in \mathbb{N}$ and tolerance $\varepsilon > 0$,
 `invStarDiscrepancy ε d` is finite. -/
 theorem invStarDiscrepancy_ne_top_of_pos (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     invStarDiscrepancy ε d ≠ ⊤ :=
   ne_top_of_le_ne_top (ENat.natCast_ne_top _)
     (invStarDiscrepancy_le_ceil_bracketingEntropy d hε)
+
 /-- Natural-number `.toNat` variant of `invStarDiscrepancy_le_ceil_bracketingEntropy`. -/
 theorem invStarDiscrepancy_toNat_le_ceil_bracketingEntropy (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (invStarDiscrepancy ε d).toNat ≤
       ⌈(2 / ε ^ 2) * (bracketingEntropy d (ε / 2) + Real.log 2)⌉₊ :=
   ENat.toNat_le_of_le_natCast (invStarDiscrepancy_le_ceil_bracketingEntropy d hε)
+
 /-- Natural-number `.toNat` variant for `setBracketingEntropy (anchoredBoxes d)`. -/
 theorem invStarDiscrepancy_toNat_le_ceil_setBracketingEntropy (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (invStarDiscrepancy ε d).toNat ≤
@@ -878,6 +947,7 @@ theorem minStarDiscrepancy_one_one : minStarDiscrepancy 1 1 = 1 / 2 := by
 theorem invStarDiscrepancy_half_one : invStarDiscrepancy (1 / 2) 1 = 1 :=
   le_antisymm (invStarDiscrepancy_le le_rfl minStarDiscrepancy_one_one.le)
     (one_le_invStarDiscrepancy _ _)
+
 /-- Negative witness: `invStarDiscrepancy (1 / 3) 1 > 1` (nontriviality). -/
 theorem one_lt_invStarDiscrepancy_third_one : 1 < invStarDiscrepancy (1 / 3) 1 := by
   obtain ⟨_, hle⟩ := exists_minStarDiscrepancy_le_of_ne_top
@@ -886,6 +956,7 @@ theorem one_lt_invStarDiscrepancy_third_one : 1 < invStarDiscrepancy (1 / 3) 1 :
   have heq : invStarDiscrepancy (1 / 3) 1 = 1 :=
     le_antisymm (le_of_not_gt hnot) (one_le_invStarDiscrepancy _ _)
   rw [heq, ENat.toNat_one, minStarDiscrepancy_one_one] at hle; norm_num at hle
+
 /-- Negative-tolerance guard witness: `invStarDiscrepancy (-1) 1 = ⊤` (no `0` junk). -/
 theorem invStarDiscrepancy_neg_one_eq_top : invStarDiscrepancy (-1) 1 = ⊤ :=
   invStarDiscrepancy_eq_top_of_neg (by norm_num) 1

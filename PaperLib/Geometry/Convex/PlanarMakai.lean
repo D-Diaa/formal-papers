@@ -205,6 +205,7 @@ private noncomputable def proj1L : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
   (EuclideanSpace.proj (1 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).toLinearMap
 
 private noncomputable def projAddL : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ := proj0L + proj1L
+
 private noncomputable def projSubL : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ := proj0L - proj1L
 
 private noncomputable def quadrant (q : Fin 4) : Set (EuclideanSpace ℝ (Fin 2)) :=

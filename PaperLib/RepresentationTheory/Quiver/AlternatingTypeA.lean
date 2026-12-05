@@ -54,10 +54,12 @@ section Alternating
 
 theorem isAltSource_def {N : ℕ} (b : Bool) (v : Fin (N + 1)) :
     isAltSource b v = (decide (v.val % 2 = 0) == b) := rfl
+
 theorem altDir_def (N : ℕ) (b : Bool) : altDir N b = fun i ↦ isAltSource b i.castSucc := rfl
 
 @[simp, grind =] theorem isAltSource_apply {N : ℕ} (b : Bool) (v : Fin (N + 1)) :
     isAltSource b v = (decide (v.val % 2 = 0) == b) := rfl
+
 @[simp, grind =] theorem altDir_apply (N : ℕ) (b : Bool) (i : Fin N) :
     altDir N b i = isAltSource b i.castSucc := rfl
 
@@ -93,18 +95,23 @@ variable {N : ℕ}
 
 /-- Left endpoint of a zig-zag interval. -/
 @[expose] def left (I : ZigZagInterval N) : Fin (N + 1) := I.endpoints.1.1
+
 /-- Right endpoint of a zig-zag interval. -/
 @[expose] def right (I : ZigZagInterval N) : Fin (N + 1) := I.endpoints.1.2
+
 /-- Ordering invariant `I.left ≤ I.right`. -/
 theorem le (I : ZigZagInterval N) : I.left ≤ I.right := I.endpoints.2
+
 /-- Constructor for `ZigZagInterval N` from `left ≤ right` and `evenSource`. -/
 @[expose] def mk' (left right : Fin (N + 1)) (hle : left ≤ right) (evenSource : Bool) :
     ZigZagInterval N := ⟨⟨(left, right), hle⟩, evenSource⟩
 
 @[simp, grind =] theorem mk'_left (l r : Fin (N + 1)) (h : l ≤ r) (b : Bool) :
     (mk' l r h b).left = l := rfl
+
 @[simp, grind =] theorem mk'_right (l r : Fin (N + 1)) (h : l ≤ r) (b : Bool) :
     (mk' l r h b).right = r := rfl
+
 @[simp, grind =] theorem mk'_evenSource (l r : Fin (N + 1)) (h : l ≤ r) (b : Bool) :
     (mk' l r h b).evenSource = b := rfl
 
@@ -118,6 +125,7 @@ theorem le (I : ZigZagInterval N) : I.left ≤ I.right := I.endpoints.2
 @[expose] def length (I : ZigZagInterval N) : ℕ := I.right.val - I.left.val + 1
 
 theorem length_def (I : ZigZagInterval N) : I.length = I.right.val - I.left.val + 1 := rfl
+
 theorem one_le_length (I : ZigZagInterval N) : 1 ≤ I.length := by dsimp [length]; omega
 
 /-- Number of forward (`ξ`) edges in `I`. -/
@@ -191,11 +199,13 @@ theorem two_mul_edgeCounts_le_length (I : ZigZagInterval N) :
 
 /-- Expected `ξ`-homology dimension `I.length - 2 * I.xiEdgeCount` of `I`. -/
 @[expose] def xiHomologyDim (I : ZigZagInterval N) : ℕ := I.length - 2 * I.xiEdgeCount
+
 /-- Expected `η`-homology dimension `I.length - 2 * I.etaEdgeCount` of `I`. -/
 @[expose] def etaHomologyDim (I : ZigZagInterval N) : ℕ := I.length - 2 * I.etaEdgeCount
 
 theorem xiHomologyDim_def (I : ZigZagInterval N) :
     I.xiHomologyDim = I.length - 2 * I.xiEdgeCount := rfl
+
 theorem etaHomologyDim_def (I : ZigZagInterval N) :
     I.etaHomologyDim = I.length - 2 * I.etaEdgeCount := rfl
 

@@ -36,6 +36,7 @@ open scoped ContDiff ENNReal NNReal Topology
 namespace PaperLib.InformationGeometry
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev R3 := EuclideanSpace ℝ (Fin 3)
 
 section CutoffsAndGradientLipschitz

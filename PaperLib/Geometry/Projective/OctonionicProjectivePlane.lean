@@ -60,36 +60,45 @@ def frobInner (A B : CompactAlbertAlgebra ℝ) : ℝ :=
 /-- Definitional unfolding of `frobInner`. -/
 @[simp] theorem frobInner_def (A B : CompactAlbertAlgebra ℝ) :
     frobInner A B = CompactAlbertAlgebra.trace (A * B) := rfl
+
 /-- Symmetry of the Frobenius inner product `frobInner`. -/
 theorem frobInner_symm (A B : CompactAlbertAlgebra ℝ) : frobInner A B = frobInner B A := by
   simp only [frobInner, mul_comm]
+
 /-- Left additivity of `frobInner`. -/
 theorem frobInner_add_left (A B C : CompactAlbertAlgebra ℝ) :
     frobInner (A + B) C = frobInner A C + frobInner B C := by
   simp only [frobInner, add_mul, map_add]
+
 /-- Right additivity of `frobInner`. -/
 theorem frobInner_add_right (A B C : CompactAlbertAlgebra ℝ) :
     frobInner A (B + C) = frobInner A B + frobInner A C := by
   simp only [frobInner, mul_add, map_add]
+
 /-- Left subtraction compatibility of `frobInner`. -/
 theorem frobInner_sub_left (A B C : CompactAlbertAlgebra ℝ) :
     frobInner (A - B) C = frobInner A C - frobInner B C := by
   simp only [frobInner, sub_mul, map_sub]
+
 /-- Right subtraction compatibility of `frobInner`. -/
 theorem frobInner_sub_right (A B C : CompactAlbertAlgebra ℝ) :
     frobInner A (B - C) = frobInner A B - frobInner A C := by
   simp only [frobInner, mul_sub, map_sub]
+
 /-- Left scalar compatibility of `frobInner`. -/
 theorem frobInner_smul_left (r : ℝ) (A B : CompactAlbertAlgebra ℝ) :
     frobInner (r • A) B = r * frobInner A B := by
   simp only [frobInner, smul_mul_assoc, _root_.map_smul, smul_eq_mul]
+
 /-- Right scalar compatibility of `frobInner`. -/
 theorem frobInner_smul_right (r : ℝ) (A B : CompactAlbertAlgebra ℝ) :
     frobInner A (r • B) = r * frobInner A B := by
   simp only [frobInner, mul_smul_comm, _root_.map_smul, smul_eq_mul]
+
 /-- Nonnegativity of `frobInner A A`. -/
 theorem frobInner_self_nonneg (A : CompactAlbertAlgebra ℝ) : 0 ≤ frobInner A A :=
   CompactAlbertAlgebra.trace_mul_self_nonneg A
+
 /-- Positive definiteness of `frobInner`: `frobInner A A = 0 ↔ A = 0`. -/
 theorem frobInner_self_eq_zero_iff (A : CompactAlbertAlgebra ℝ) : frobInner A A = 0 ↔ A = 0 :=
   CompactAlbertAlgebra.trace_mul_self_eq_zero_iff
@@ -543,15 +552,19 @@ instance instCoeFun :
 /-- Coercion compatibility with `toLinearEquiv`. -/
 @[simp] theorem coe_toLinearEquiv (Φ : JordanAut) (A : CompactAlbertAlgebra ℝ) :
     Φ.toLinearEquiv A = Φ A := rfl
+
 /-- A `JordanAut` preserves the Jordan product `*`. -/
 @[simp] theorem map_mul (Φ : JordanAut) (A B : CompactAlbertAlgebra ℝ) :
     Φ (A * B) = Φ A * Φ B := Φ.map_mul' A B
+
 /-- A `JordanAut` preserves `CompactAlbertAlgebra.trace`. -/
 theorem map_trace (Φ : JordanAut) (A : CompactAlbertAlgebra ℝ) :
     CompactAlbertAlgebra.trace (Φ A) = CompactAlbertAlgebra.trace A := Φ.map_trace' A
+
 /-- A `JordanAut` preserves addition. -/
 @[simp] theorem map_add (Φ : JordanAut) (A B : CompactAlbertAlgebra ℝ) :
     Φ (A + B) = Φ A + Φ B := Φ.toLinearEquiv.map_add A B
+
 /-- A `JordanAut` preserves scalar multiplication. -/
 theorem map_smul (Φ : JordanAut) (r : ℝ) (A : CompactAlbertAlgebra ℝ) :
     Φ (r • A) = r • Φ A := Φ.toLinearEquiv.map_smul r A
@@ -589,9 +602,11 @@ def symm (Φ : JordanAut) : JordanAut where
 /-- Evaluation of `JordanAut.symm` via `toLinearEquiv.symm`. -/
 theorem symm_apply (Φ : JordanAut) (A : CompactAlbertAlgebra ℝ) :
     Φ.symm A = Φ.toLinearEquiv.symm A := by rw [symm]
+
 /-- Left inverse identity `Φ.symm (Φ A) = A`. -/
 @[simp] theorem symm_apply_apply (Φ : JordanAut) (A : CompactAlbertAlgebra ℝ) :
     Φ.symm (Φ A) = A := Φ.toLinearEquiv.symm_apply_apply A
+
 /-- Right inverse identity `Φ (Φ.symm A) = A`. -/
 @[simp] theorem apply_symm_apply (Φ : JordanAut) (A : CompactAlbertAlgebra ℝ) :
     Φ (Φ.symm A) = A := Φ.toLinearEquiv.apply_symm_apply A
@@ -603,16 +618,20 @@ def toPlane (Φ : JordanAut) (P : CayleyPlane) : CayleyPlane :=
 /-- Underlying matrix of `Φ.toPlane P` is `Φ P.1`. -/
 @[simp] theorem toPlane_coe (Φ : JordanAut) (P : CayleyPlane) :
     (Φ.toPlane P).1 = Φ P.1 := by rw [toPlane]
+
 /-- Action of `JordanAut.id` on `CayleyPlane` is the identity. -/
 @[simp] theorem toPlane_id (P : CayleyPlane) : JordanAut.id.toPlane P = P :=
   OctonionicProjectivePlane.ext (id_apply P.1)
+
 /-- Action of `Ψ.comp Φ` on `CayleyPlane` equals `Ψ.toPlane (Φ.toPlane P)`. -/
 @[simp] theorem toPlane_comp (Ψ Φ : JordanAut) (P : CayleyPlane) :
     (Ψ.comp Φ).toPlane P = Ψ.toPlane (Φ.toPlane P) :=
   OctonionicProjectivePlane.ext (comp_apply Ψ Φ P.1)
+
 /-- Left inverse identity for `toPlane`. -/
 @[simp] theorem toPlane_symm_apply (Φ : JordanAut) (P : CayleyPlane) :
     Φ.symm.toPlane (Φ.toPlane P) = P := OctonionicProjectivePlane.ext (Φ.symm_apply_apply P.1)
+
 /-- Right inverse identity for `toPlane`. -/
 @[simp] theorem toPlane_apply_symm (Φ : JordanAut) (P : CayleyPlane) :
     Φ.toPlane (Φ.symm.toPlane P) = P := OctonionicProjectivePlane.ext (Φ.apply_symm_apply P.1)
@@ -625,9 +644,11 @@ theorem bijective_toPlane (Φ : JordanAut) : Function.Bijective Φ.toPlane :=
 /-- Involution `Φ.symm.symm = Φ`. -/
 @[simp] theorem symm_symm (Φ : JordanAut) : Φ.symm.symm = Φ :=
   ext fun _ ↦ by rw [symm, symm]; simp
+
 /-- Associativity of `JordanAut.comp`. -/
 @[simp] theorem comp_assoc (Θ Ψ Φ : JordanAut) : (Θ.comp Ψ).comp Φ = Θ.comp (Ψ.comp Φ) :=
   ext fun _ ↦ by simp
+
 /-- Anti-homomorphism `(Ψ.comp Φ).symm = Φ.symm.comp Ψ.symm`. -/
 @[simp] theorem symm_comp (Ψ Φ : JordanAut) : (Ψ.comp Φ).symm = Φ.symm.comp Ψ.symm := by
   refine ext fun A ↦ ?_
@@ -663,12 +684,15 @@ def cycleAut : JordanAut where
 /-- Diagonal entries under `cycleAut`. -/
 @[simp] theorem cycleAut_diag (A : CompactAlbertAlgebra ℝ) (i : Fin 3) :
     (cycleAut A).diag i = A.diag (i + 1) := by rw [cycleAut]; rfl
+
 /-- Off-diagonal entries under `cycleAut`. -/
 @[simp] theorem cycleAut_offDiag (A : CompactAlbertAlgebra ℝ) (i : Fin 3) :
     (cycleAut A).offDiag i = A.offDiag (i + 1) := by rw [cycleAut]; rfl
+
 /-- Diagonal entries under `cycleAut.symm`. -/
 @[simp] theorem cycleAut_symm_diag (A : CompactAlbertAlgebra ℝ) (i : Fin 3) :
     (cycleAut.symm A).diag i = A.diag (i + 2) := by rw [JordanAut.symm, cycleAut]; rfl
+
 /-- Off-diagonal entries under `cycleAut.symm`. -/
 @[simp] theorem cycleAut_symm_offDiag (A : CompactAlbertAlgebra ℝ) (i : Fin 3) :
     (cycleAut.symm A).offDiag i = A.offDiag (i + 2) := by rw [JordanAut.symm, cycleAut]; rfl
@@ -763,6 +787,7 @@ def swap01Aut : JordanAut where
 /-- Diagonal entries under `swap01Aut`. -/
 @[simp] theorem swap01Aut_diag (A : CompactAlbertAlgebra ℝ) :
     (swap01Aut A).diag = ![A.diag 1, A.diag 0, A.diag 2] := by rw [swap01Aut]; rfl
+
 /-- Off-diagonal entries under `swap01Aut`. -/
 @[simp] theorem swap01Aut_offDiag (A : CompactAlbertAlgebra ℝ) :
     (swap01Aut A).offDiag = ![star (A.offDiag 1), star (A.offDiag 0), star (A.offDiag 2)] := by
@@ -775,6 +800,7 @@ def swap12Aut : JordanAut := cycleAut.symm.comp (swap01Aut.comp cycleAut)
 @[simp] theorem swap12Aut_diag (A : CompactAlbertAlgebra ℝ) :
     (swap12Aut A).diag = ![A.diag 0, A.diag 2, A.diag 1] := by
   funext i; fin_cases i <;> simp [swap12Aut]
+
 /-- Off-diagonal entries under `swap12Aut`. -/
 @[simp] theorem swap12Aut_offDiag (A : CompactAlbertAlgebra ℝ) :
     (swap12Aut A).offDiag = ![star (A.offDiag 0), star (A.offDiag 2), star (A.offDiag 1)] := by
@@ -1306,6 +1332,7 @@ def triality0 (u : DivisionOctonionReal) (hu : ‖u‖ = 1) : JordanAut where
 /-- Diagonal entries under `triality0 u hu`. -/
 @[simp] theorem triality0_diag (u : DivisionOctonionReal) (hu : ‖u‖ = 1)
     (A : CompactAlbertAlgebra ℝ) : (triality0 u hu A).diag = A.diag := by rw [triality0]; rfl
+
 /-- Off-diagonal entries under `triality0 u hu`. -/
 @[simp] theorem triality0_offDiag (u : DivisionOctonionReal) (hu : ‖u‖ = 1)
     (A : CompactAlbertAlgebra ℝ) :
@@ -1327,6 +1354,7 @@ def triality1 (v : DivisionOctonionReal) (hv : ‖v‖ = 1) : JordanAut :=
 @[simp] theorem triality1_diag (v : DivisionOctonionReal) (hv : ‖v‖ = 1)
     (A : CompactAlbertAlgebra ℝ) : (triality1 v hv A).diag = A.diag := by
   funext i; fin_cases i <;> simp [triality1]
+
 /-- Off-diagonal entries under `triality1 v hv`. -/
 @[simp] theorem triality1_offDiag (v : DivisionOctonionReal) (hv : ‖v‖ = 1)
     (A : CompactAlbertAlgebra ℝ) :
@@ -1348,6 +1376,7 @@ def triality2 (w : DivisionOctonionReal) (hw : ‖w‖ = 1) : JordanAut :=
 @[simp] theorem triality2_diag (w : DivisionOctonionReal) (hw : ‖w‖ = 1)
     (A : CompactAlbertAlgebra ℝ) : (triality2 w hw A).diag = A.diag := by
   funext i; fin_cases i <;> simp [triality2]
+
 /-- Off-diagonal entries under `triality2 w hw`. -/
 @[simp] theorem triality2_offDiag (w : DivisionOctonionReal) (hw : ‖w‖ = 1)
     (A : CompactAlbertAlgebra ℝ) :

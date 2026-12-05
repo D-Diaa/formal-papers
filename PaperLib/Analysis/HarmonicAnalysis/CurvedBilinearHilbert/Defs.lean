@@ -50,6 +50,7 @@ def curveGamma (γ : ℝ → ℝ) (t : ℝ) : ℝ × ℝ := (t, -γ t)
 lemma curveGamma_def (γ : ℝ → ℝ) (t : ℝ) : curveGamma γ t = (t, -γ t) := rfl
 
 @[simp, grind =] lemma curveGamma_fst (γ : ℝ → ℝ) (t : ℝ) : (curveGamma γ t).1 = t := rfl
+
 @[simp, grind =] lemma curveGamma_snd (γ : ℝ → ℝ) (t : ℝ) : (curveGamma γ t).2 = -γ t := rfl
 
 /-- The integrand $t \mapsto f(x - t) g(x + \gamma(t)) / t$ of $H_\Gamma(f, g)(x)$. -/

@@ -64,27 +64,33 @@ instance instSetLike : SetLike (LeftLeibnizSubalgebra R L) L where
   coe K := K.carrier
   coe_injective K₁ K₂ h := by
     rcases K₁ with ⟨⟨⟩⟩; rcases K₂ with ⟨⟨⟩⟩; congr; exact SetLike.coe_injective h
+
 /-- Coercion from a left Leibniz subalgebra to its underlying `R`-submodule. -/
 instance (priority := mid) instCoeOutSubmodule :
     CoeOut (LeftLeibnizSubalgebra R L) (Submodule R L) :=
   ⟨LeftLeibnizSubalgebra.toSubmodule⟩
+
 /-- `PartialOrder` instance on `LeftLeibnizSubalgebra` induced by set inclusion. -/
 instance instPartialOrder : PartialOrder (LeftLeibnizSubalgebra R L) :=
   .ofSetLike (LeftLeibnizSubalgebra R L)
+
 /-- `AddSubgroupClass` instance on `LeftLeibnizSubalgebra`. -/
 instance instAddSubgroupClass : AddSubgroupClass (LeftLeibnizSubalgebra R L) L where
   add_mem := Submodule.add_mem _
   zero_mem K := K.zero_mem'
   neg_mem {K} _ hx := show -_ ∈ K.toSubmodule from neg_mem hx
+
 /-- `SMulMemClass` instance on `LeftLeibnizSubalgebra`. -/
 instance instSMulMemClass : SMulMemClass (LeftLeibnizSubalgebra R L) R L where
   smul_mem {K} := SMulMemClass.smul_mem (s := K.toSubmodule)
+
 /-- Every left Leibniz subalgebra is a left Leibniz ring under the restricted operations. -/
 instance instLeftLeibnizRing (K : LeftLeibnizSubalgebra R L) : LeftLeibnizRing ↥K where
   bracket x y := ⟨⁅x.1, y.1⁆, K.lie_mem' x.2 y.2⟩
   add_lie _ _ _ := Subtype.ext (LeftLeibnizRing.add_lie _ _ _)
   lie_add _ _ _ := Subtype.ext (LeftLeibnizRing.lie_add _ _ _)
   leibniz_lie _ _ _ := Subtype.ext (LeftLeibnizRing.leibniz_lie _ _ _)
+
 /-- Every left Leibniz subalgebra is a left Leibniz `R`-algebra under the restricted operations. -/
 instance instLeftLeibnizAlgebra (K : LeftLeibnizSubalgebra R L) : LeftLeibnizAlgebra R ↥K where
   smul_lie _ _ _ := Subtype.ext (LeftLeibnizAlgebra.smul_lie _ _ _)
@@ -92,24 +98,33 @@ instance instLeftLeibnizAlgebra (K : LeftLeibnizSubalgebra R L) : LeftLeibnizAlg
 
 @[simp, norm_cast] theorem coe_bracket (K : LeftLeibnizSubalgebra R L) (x y : K) :
     ((⁅x, y⁆ : K) : L) = ⁅(x : L), (y : L)⁆ := rfl
+
 @[simp] theorem mem_toSubmodule (K : LeftLeibnizSubalgebra R L) {x : L} :
     x ∈ K.toSubmodule ↔ x ∈ K := Iff.rfl
+
 @[simp] theorem mem_mk_iff (p : Submodule R L) (h) {x : L} :
     x ∈ (⟨p, h⟩ : LeftLeibnizSubalgebra R L) ↔ x ∈ p := Iff.rfl
+
 @[simp] theorem toSubmodule_mk (p : Submodule R L) (h) :
     (⟨p, h⟩ : LeftLeibnizSubalgebra R L).toSubmodule = p := rfl
+
 @[ext] theorem ext {K₁ K₂ : LeftLeibnizSubalgebra R L} (h : ∀ x, x ∈ K₁ ↔ x ∈ K₂) : K₁ = K₂ :=
   SetLike.ext h
+
 /-- Injectivity of the forgetful map `toSubmodule` on `LeftLeibnizSubalgebra`. -/
 theorem toSubmodule_injective :
     Function.Injective (toSubmodule : LeftLeibnizSubalgebra R L → Submodule R L) :=
   fun _ _ h ↦ by ext x; rw [← mem_toSubmodule, ← mem_toSubmodule, h]
+
 @[simp] theorem toSubmodule_inj {K₁ K₂ : LeftLeibnizSubalgebra R L} :
     K₁.toSubmodule = K₂.toSubmodule ↔ K₁ = K₂ := toSubmodule_injective.eq_iff
+
 /-- Ordering on left Leibniz subalgebras agrees with inclusion of sets. -/
 theorem le_def {K₁ K₂ : LeftLeibnizSubalgebra R L} : K₁ ≤ K₂ ↔ (K₁ : Set L) ⊆ K₂ := Iff.rfl
+
 @[simp] theorem toSubmodule_le_toSubmodule {K₁ K₂ : LeftLeibnizSubalgebra R L} :
     K₁.toSubmodule ≤ K₂.toSubmodule ↔ K₁ ≤ K₂ := Iff.rfl
+
 /-- Closure of a left Leibniz subalgebra under the bracket. -/
 theorem lie_mem (K : LeftLeibnizSubalgebra R L) {x y : L} (hx : x ∈ K) (hy : y ∈ K) :
     ⁅x, y⁆ ∈ K := K.lie_mem' hx hy
@@ -120,18 +135,23 @@ instance instBot : Bot (LeftLeibnizSubalgebra R L) where
     { toSubmodule := ⊥
       lie_mem' := fun hx _ ↦ by
         rw [(Submodule.mem_bot R).mp hx, LeftLeibnizRing.zero_lie]; exact Submodule.zero_mem _ }
+
 /-- Zero element `⊥` of `LeftLeibnizSubalgebra R L`. -/
 instance instZero : Zero (LeftLeibnizSubalgebra R L) := ⟨⊥⟩
+
 /-- `LeftLeibnizSubalgebra R L` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (LeftLeibnizSubalgebra R L) := ⟨⊥⟩
+
 /-- Top left Leibniz subalgebra `L`. -/
 instance instTop : Top (LeftLeibnizSubalgebra R L) where
   top := { toSubmodule := ⊤, lie_mem' := fun _ _ ↦ Set.mem_univ _ }
+
 /-- Binary infimum `K₁ ⊓ K₂` of left Leibniz subalgebras. -/
 instance instMin : Min (LeftLeibnizSubalgebra R L) where
   min K₁ K₂ :=
     { K₁.toSubmodule ⊓ K₂.toSubmodule with
       lie_mem' := fun hx hy ↦ ⟨K₁.lie_mem hx.1 hy.1, K₂.lie_mem hx.2 hy.2⟩ }
+
 /-- Arbitrary infimum `sInf S` of a set of left Leibniz subalgebras. -/
 instance instInfSet : InfSet (LeftLeibnizSubalgebra R L) where
   sInf S :=
@@ -142,15 +162,22 @@ instance instInfSet : InfSet (LeftLeibnizSubalgebra R L) where
         exact fun K hK ↦ K.lie_mem (hx K hK) (hy K hK) }
 
 @[simp] theorem bot_toSubmodule : (⊥ : LeftLeibnizSubalgebra R L).toSubmodule = ⊥ := rfl
+
 @[simp] theorem mem_bot {x : L} : x ∈ (⊥ : LeftLeibnizSubalgebra R L) ↔ x = 0 := Submodule.mem_bot R
+
 @[simp] theorem top_toSubmodule : (⊤ : LeftLeibnizSubalgebra R L).toSubmodule = ⊤ := rfl
+
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : LeftLeibnizSubalgebra R L) := trivial
+
 @[simp] theorem inf_toSubmodule (K₁ K₂ : LeftLeibnizSubalgebra R L) :
     (K₁ ⊓ K₂).toSubmodule = K₁.toSubmodule ⊓ K₂.toSubmodule := rfl
+
 @[simp] theorem mem_inf {K₁ K₂ : LeftLeibnizSubalgebra R L} {x : L} :
     x ∈ K₁ ⊓ K₂ ↔ x ∈ K₁ ∧ x ∈ K₂ := Iff.rfl
+
 @[simp] theorem sInf_toSubmodule (S : Set (LeftLeibnizSubalgebra R L)) :
     (sInf S).toSubmodule = sInf (toSubmodule '' S) := rfl
+
 @[simp] theorem coe_sInf (S : Set (LeftLeibnizSubalgebra R L)) :
     ((sInf S : LeftLeibnizSubalgebra R L) : Set L) = ⋂ K ∈ S, (K : Set L) := by
   ext x; simp only [SetLike.mem_coe, ← mem_toSubmodule, sInf_toSubmodule, Submodule.mem_sInf,
@@ -175,8 +202,11 @@ def incl (K : LeftLeibnizSubalgebra R L) : LeibnizHom R ↥K L where
 
 @[simp] theorem toLinearMap_incl (K : LeftLeibnizSubalgebra R L) :
     (K.incl : ↥K →ₗ[R] L) = K.toSubmodule.subtype := rfl
+
 @[simp, grind =] theorem incl_apply (K : LeftLeibnizSubalgebra R L) (x : K) : K.incl x = x := rfl
+
 @[simp] theorem coe_incl (K : LeftLeibnizSubalgebra R L) : ⇑K.incl = ((↑) : K → L) := rfl
+
 /-- The inclusion homomorphism `K.incl` is injective. -/
 theorem incl_injective (K : LeftLeibnizSubalgebra R L) : Function.Injective K.incl :=
   Subtype.coe_injective
@@ -198,6 +228,7 @@ def comap (f : LeibnizHom R L L₂) (K₂ : LeftLeibnizSubalgebra R L₂) :
 
 @[simp] theorem mem_comap (f : LeibnizHom R L L₂) (K₂ : LeftLeibnizSubalgebra R L₂) {x : L} :
     x ∈ K₂.comap f ↔ f x ∈ K₂ := Iff.rfl
+
 @[simp] theorem comap_toSubmodule (f : LeibnizHom R L L₂) (K₂ : LeftLeibnizSubalgebra R L₂) :
     (K₂.comap f).toSubmodule = K₂.toSubmodule.comap f.toLinearMap := rfl
 
@@ -211,8 +242,10 @@ def map (f : LeibnizHom R L L₂) (K : LeftLeibnizSubalgebra R L) :
 
 @[simp] theorem mem_map (f : LeibnizHom R L L₂) (K : LeftLeibnizSubalgebra R L) {x : L₂} :
     x ∈ K.map f ↔ ∃ y ∈ K, f y = x := Submodule.mem_map
+
 @[simp] theorem map_toSubmodule (f : LeibnizHom R L L₂) (K : LeftLeibnizSubalgebra R L) :
     (K.map f).toSubmodule = K.toSubmodule.map f.toLinearMap := rfl
+
 /-- The range of the inclusion map `K.incl` equals `K.toSubmodule`. -/
 theorem incl_range (K : LeftLeibnizSubalgebra R L) :
     LinearMap.range (K.incl : ↥K →ₗ[R] L) = K.toSubmodule := K.toSubmodule.range_subtype
@@ -243,32 +276,40 @@ instance instSetLike : SetLike (LeftLeibnizIdeal R L) L where
   coe I := I.carrier
   coe_injective I₁ I₂ h := by
     rcases I₁ with ⟨⟨⟩⟩; rcases I₂ with ⟨⟨⟩⟩; congr; exact SetLike.coe_injective h
+
 /-- Coercion from a left Leibniz ideal to its underlying `R`-submodule. -/
 instance (priority := mid) instCoeOutSubmodule : CoeOut (LeftLeibnizIdeal R L) (Submodule R L) :=
   ⟨LeftLeibnizIdeal.toSubmodule⟩
+
 /-- Forgetful map viewing a two-sided left Leibniz ideal as a left Leibniz subalgebra. -/
 @[coe]
 def toLeftLeibnizSubalgebra (I : LeftLeibnizIdeal R L) : LeftLeibnizSubalgebra R L :=
   { I.toSubmodule with lie_mem' := fun hx _ ↦ I.lie_mem_left' hx }
+
 /-- Coercion from a left Leibniz ideal to a left Leibniz subalgebra. -/
 instance (priority := mid) instCoeOutSubalgebra :
     CoeOut (LeftLeibnizIdeal R L) (LeftLeibnizSubalgebra R L) := ⟨toLeftLeibnizSubalgebra⟩
+
 /-- `PartialOrder` instance on `LeftLeibnizIdeal`. -/
 instance instPartialOrder : PartialOrder (LeftLeibnizIdeal R L) := .ofSetLike (LeftLeibnizIdeal R L)
+
 /-- `AddSubgroupClass` instance on `LeftLeibnizIdeal`. -/
 instance instAddSubgroupClass : AddSubgroupClass (LeftLeibnizIdeal R L) L where
   add_mem := Submodule.add_mem _
   zero_mem I := I.zero_mem'
   neg_mem {I} _ hx := show -_ ∈ I.toSubmodule from neg_mem hx
+
 /-- `SMulMemClass` instance on `LeftLeibnizIdeal`. -/
 instance instSMulMemClass : SMulMemClass (LeftLeibnizIdeal R L) R L where
   smul_mem {I} := SMulMemClass.smul_mem (s := I.toSubmodule)
+
 /-- Every left Leibniz ideal is a left Leibniz ring under the restricted operations. -/
 instance instLeftLeibnizRing (I : LeftLeibnizIdeal R L) : LeftLeibnizRing ↥I where
   bracket x y := ⟨⁅x.1, y.1⁆, I.lie_mem_left' x.2⟩
   add_lie _ _ _ := Subtype.ext (LeftLeibnizRing.add_lie _ _ _)
   lie_add _ _ _ := Subtype.ext (LeftLeibnizRing.lie_add _ _ _)
   leibniz_lie _ _ _ := Subtype.ext (LeftLeibnizRing.leibniz_lie _ _ _)
+
 /-- Every left Leibniz ideal is a left Leibniz `R`-algebra under the restricted operations. -/
 instance instLeftLeibnizAlgebra (I : LeftLeibnizIdeal R L) : LeftLeibnizAlgebra R ↥I where
   smul_lie _ _ _ := Subtype.ext (LeftLeibnizAlgebra.smul_lie _ _ _)
@@ -276,34 +317,47 @@ instance instLeftLeibnizAlgebra (I : LeftLeibnizIdeal R L) : LeftLeibnizAlgebra 
 
 @[simp, norm_cast] theorem coe_bracket (I : LeftLeibnizIdeal R L) (x y : I) :
     ((⁅x, y⁆ : I) : L) = ⁅(x : L), (y : L)⁆ := rfl
+
 @[simp] theorem mem_toSubmodule (I : LeftLeibnizIdeal R L) {x : L} :
     x ∈ I.toSubmodule ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem mem_toLeftLeibnizSubalgebra (I : LeftLeibnizIdeal R L) {x : L} :
     x ∈ I.toLeftLeibnizSubalgebra ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem toLeftLeibnizSubalgebra_toSubmodule (I : LeftLeibnizIdeal R L) :
     I.toLeftLeibnizSubalgebra.toSubmodule = I.toSubmodule := rfl
+
 @[simp] theorem mem_mk_iff (p : Submodule R L) (hl hr) {x : L} :
     x ∈ (⟨p, hl, hr⟩ : LeftLeibnizIdeal R L) ↔ x ∈ p := Iff.rfl
+
 @[simp] theorem toSubmodule_mk (p : Submodule R L) (hl hr) :
     (⟨p, hl, hr⟩ : LeftLeibnizIdeal R L).toSubmodule = p := rfl
+
 @[ext] theorem ext {I₁ I₂ : LeftLeibnizIdeal R L} (h : ∀ x, x ∈ I₁ ↔ x ∈ I₂) : I₁ = I₂ :=
   SetLike.ext h
+
 /-- Injectivity of `toSubmodule` on `LeftLeibnizIdeal`. -/
 theorem toSubmodule_injective :
     Function.Injective (toSubmodule : LeftLeibnizIdeal R L → Submodule R L) :=
   fun _ _ h ↦ by ext x; rw [← mem_toSubmodule, ← mem_toSubmodule, h]
+
 @[simp] theorem toSubmodule_inj {I₁ I₂ : LeftLeibnizIdeal R L} :
     I₁.toSubmodule = I₂.toSubmodule ↔ I₁ = I₂ := toSubmodule_injective.eq_iff
+
 /-- Ordering on left Leibniz ideals agrees with inclusion of sets. -/
 theorem le_def {I₁ I₂ : LeftLeibnizIdeal R L} : I₁ ≤ I₂ ↔ (I₁ : Set L) ⊆ I₂ := Iff.rfl
+
 @[simp] theorem toSubmodule_le_toSubmodule {I₁ I₂ : LeftLeibnizIdeal R L} :
     I₁.toSubmodule ≤ I₂.toSubmodule ↔ I₁ ≤ I₂ := Iff.rfl
+
 /-- Left ideal closure: if `x ∈ I`, then `⁅x, y⁆ ∈ I`. -/
 theorem lie_mem_left (I : LeftLeibnizIdeal R L) {x y : L} (hx : x ∈ I) : ⁅x, y⁆ ∈ I :=
   I.lie_mem_left' hx
+
 /-- Right ideal closure: if `y ∈ I`, then `⁅x, y⁆ ∈ I`. -/
 theorem lie_mem_right (I : LeftLeibnizIdeal R L) {x y : L} (hy : y ∈ I) : ⁅x, y⁆ ∈ I :=
   I.lie_mem_right' hy
+
 /-- Subalgebra closure for a left Leibniz ideal. -/
 theorem lie_mem (I : LeftLeibnizIdeal R L) {x y : L} (hx : x ∈ I) (_ : y ∈ I) : ⁅x, y⁆ ∈ I :=
   I.lie_mem_left' hx
@@ -316,20 +370,25 @@ instance instBot : Bot (LeftLeibnizIdeal R L) where
         rw [(Submodule.mem_bot R).mp hx, LeftLeibnizRing.zero_lie]; exact Submodule.zero_mem _
       lie_mem_right' := fun {x y} hy ↦ by
         rw [(Submodule.mem_bot R).mp hy, LeftLeibnizRing.lie_zero]; exact Submodule.zero_mem _ }
+
 /-- Zero element `⊥` of `LeftLeibnizIdeal R L`. -/
 instance instZero : Zero (LeftLeibnizIdeal R L) := ⟨⊥⟩
+
 /-- `LeftLeibnizIdeal R L` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (LeftLeibnizIdeal R L) := ⟨⊥⟩
+
 /-- Top left Leibniz ideal `L`. -/
 instance instTop : Top (LeftLeibnizIdeal R L) where
   top := { toSubmodule := ⊤, lie_mem_left' := fun _ ↦ Set.mem_univ _,
            lie_mem_right' := fun _ ↦ Set.mem_univ _ }
+
 /-- Binary infimum `I ⊓ J` of left Leibniz ideals. -/
 instance instMin : Min (LeftLeibnizIdeal R L) where
   min I J :=
     { toSubmodule := I.toSubmodule ⊓ J.toSubmodule
       lie_mem_left' := fun hx ↦ ⟨I.lie_mem_left hx.1, J.lie_mem_left hx.2⟩
       lie_mem_right' := fun hy ↦ ⟨I.lie_mem_right hy.1, J.lie_mem_right hy.2⟩ }
+
 /-- Binary supremum `I ⊔ J` of left Leibniz ideals. -/
 instance instMax : Max (LeftLeibnizIdeal R L) where
   max I J :=
@@ -348,6 +407,7 @@ instance instMax : Max (LeftLeibnizIdeal R L) where
         rw [LeftLeibnizRing.lie_add]
         exact Submodule.add_mem _ (Submodule.mem_sup_left (I.lie_mem_right ha))
           (Submodule.mem_sup_right (J.lie_mem_right hb)) }
+
 /-- Arbitrary infimum `sInf S` of left Leibniz ideals. -/
 instance instInfSet : InfSet (LeftLeibnizIdeal R L) where
   sInf S :=
@@ -390,23 +450,34 @@ instance instSupSet : SupSet (LeftLeibnizIdeal R L) where
           (fun a b ↦ LeftLeibnizRing.lie_add x a b) (fun I _ _ ha ↦ I.lie_mem_right ha) }
 
 @[simp] theorem bot_toSubmodule : (⊥ : LeftLeibnizIdeal R L).toSubmodule = ⊥ := rfl
+
 @[simp] theorem mem_bot {x : L} : x ∈ (⊥ : LeftLeibnizIdeal R L) ↔ x = 0 := Submodule.mem_bot R
+
 @[simp] theorem top_toSubmodule : (⊤ : LeftLeibnizIdeal R L).toSubmodule = ⊤ := rfl
+
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : LeftLeibnizIdeal R L) := trivial
+
 @[simp] theorem inf_toSubmodule (I J : LeftLeibnizIdeal R L) :
     (I ⊓ J).toSubmodule = I.toSubmodule ⊓ J.toSubmodule := rfl
+
 @[simp] theorem mem_inf {I J : LeftLeibnizIdeal R L} {x : L} :
     x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 @[simp] theorem sup_toSubmodule (I J : LeftLeibnizIdeal R L) :
     (I ⊔ J).toSubmodule = I.toSubmodule ⊔ J.toSubmodule := rfl
+
 theorem mem_sup {I J : LeftLeibnizIdeal R L} {x : L} :
     x ∈ I ⊔ J ↔ ∃ y ∈ I, ∃ z ∈ J, y + z = x := Submodule.mem_sup
+
 @[simp] theorem sInf_toSubmodule (S : Set (LeftLeibnizIdeal R L)) :
     (sInf S).toSubmodule = sInf (toSubmodule '' S) := rfl
+
 @[simp] theorem sSup_toSubmodule (S : Set (LeftLeibnizIdeal R L)) :
     (sSup S).toSubmodule = sSup (toSubmodule '' S) := rfl
+
 theorem sSup_toSubmodule_eq_iSup (S : Set (LeftLeibnizIdeal R L)) :
     (sSup S).toSubmodule = ⨆ I ∈ S, I.toSubmodule := by rw [sSup_toSubmodule, sSup_image]
+
 theorem sInf_toSubmodule_eq_iInf (S : Set (LeftLeibnizIdeal R L)) :
     (sInf S).toSubmodule = ⨅ I ∈ S, I.toSubmodule := by rw [sInf_toSubmodule, sInf_image]
 
@@ -417,6 +488,7 @@ instance instCompleteLattice : CompleteLattice (LeftLeibnizIdeal R L) :=
 
 @[simp] theorem iInf_toSubmodule {ι : Sort*} (p : ι → LeftLeibnizIdeal R L) :
     (⨅ i, p i).toSubmodule = ⨅ i, (p i).toSubmodule := by rw [iInf, sInf_toSubmodule]; ext; simp
+
 @[simp] theorem iSup_toSubmodule {ι : Sort*} (p : ι → LeftLeibnizIdeal R L) :
     (⨆ i, p i).toSubmodule = ⨆ i, (p i).toSubmodule := by
   rw [iSup, sSup_toSubmodule]; ext; simp [Submodule.mem_sSup, Submodule.mem_iSup]
@@ -428,8 +500,11 @@ def incl (I : LeftLeibnizIdeal R L) : LeibnizHom R ↥I L where
 
 @[simp] theorem toLinearMap_incl (I : LeftLeibnizIdeal R L) :
     (I.incl : ↥I →ₗ[R] L) = I.toSubmodule.subtype := rfl
+
 @[simp, grind =] theorem incl_apply (I : LeftLeibnizIdeal R L) (x : I) : I.incl x = x := rfl
+
 @[simp] theorem coe_incl (I : LeftLeibnizIdeal R L) : ⇑I.incl = ((↑) : I → L) := rfl
+
 /-- The inclusion homomorphism `I.incl` is injective. -/
 theorem incl_injective (I : LeftLeibnizIdeal R L) : Function.Injective I.incl :=
   Subtype.coe_injective
@@ -437,10 +512,12 @@ theorem incl_injective (I : LeftLeibnizIdeal R L) : Function.Injective I.incl :=
 variable (R L) in
 /-- Smallest left Leibniz ideal of `L` containing a subset `s`. -/
 def idealSpan (s : Set L) : LeftLeibnizIdeal R L := sInf {I : LeftLeibnizIdeal R L | s ⊆ I}
+
 /-- A subset `s` is contained in `idealSpan R L s`. -/
 theorem subset_idealSpan {s : Set L} : s ⊆ idealSpan R L s := fun _ hx ↦ by
   rw [idealSpan, SetLike.mem_coe, ← mem_toSubmodule, sInf_toSubmodule, Submodule.mem_sInf]
   rintro _ ⟨I, hI, rfl⟩; exact hI hx
+
 /-- `idealSpan R L s ≤ I` if and only if `s ⊆ I`. -/
 theorem idealSpan_le {s : Set L} {I : LeftLeibnizIdeal R L} : idealSpan R L s ≤ I ↔ s ⊆ I :=
   ⟨fun h ↦ Set.Subset.trans subset_idealSpan h, fun h ↦ by
@@ -462,19 +539,23 @@ def comap (f : LeibnizHom R L L₂) (J : LeftLeibnizIdeal R L₂) : LeftLeibnizI
 
 @[simp] theorem mem_comap (f : LeibnizHom R L L₂) (J : LeftLeibnizIdeal R L₂) {x : L} :
     x ∈ J.comap f ↔ f x ∈ J := Iff.rfl
+
 @[simp] theorem comap_toSubmodule (f : LeibnizHom R L L₂) (J : LeftLeibnizIdeal R L₂) :
     (J.comap f).toSubmodule = J.toSubmodule.comap f.toLinearMap := rfl
 
 /-- Pushforward ideal generated by the image of `I` under `f : LeibnizHom R L L₂`. -/
 def map (f : LeibnizHom R L L₂) (I : LeftLeibnizIdeal R L) : LeftLeibnizIdeal R L₂ :=
   idealSpan R L₂ (f '' I)
+
 /-- Galois connection between `LeftLeibnizIdeal.map f` and `LeftLeibnizIdeal.comap f`. -/
 theorem map_le_iff_le_comap {f : LeibnizHom R L L₂} {I : LeftLeibnizIdeal R L}
     {J : LeftLeibnizIdeal R L₂} : I.map f ≤ J ↔ I ≤ J.comap f := by
   rw [map, idealSpan_le, Set.image_subset_iff]; rfl
+
 /-- Every element `f x` with `x ∈ I` lies in `I.map f`. -/
 theorem mem_map (f : LeibnizHom R L L₂) {I : LeftLeibnizIdeal R L} {x : L} (hx : x ∈ I) :
     f x ∈ I.map f := subset_idealSpan ⟨x, hx, rfl⟩
+
 /-- When `f` is surjective, the underlying submodule of `I.map f` is `I.toSubmodule.map f`. -/
 theorem map_toSubmodule_of_surjective {f : LeibnizHom R L L₂} (hf : Function.Surjective f)
     (I : LeftLeibnizIdeal R L) : (I.map f).toSubmodule = I.toSubmodule.map f.toLinearMap := by
@@ -488,6 +569,7 @@ theorem map_toSubmodule_of_surjective {f : LeibnizHom R L L₂} (hf : Function.S
         exact ⟨⁅x', y'⁆, I.lie_mem_right hy', f.map_lie x' y'⟩ }
   refine le_antisymm (idealSpan_le (I := J) |>.mpr fun _ ⟨x, hx, hfx⟩ ↦ ⟨x, hx, hfx⟩) ?_
   rintro _ ⟨x, hx, rfl⟩; exact mem_map f hx
+
 /-- Membership in `I.map f` when `f` is surjective. -/
 theorem mem_map_of_surjective {f : LeibnizHom R L L₂} (hf : Function.Surjective f)
     {I : LeftLeibnizIdeal R L} {y : L₂} : y ∈ I.map f ↔ ∃ x ∈ I, f x = y := by
@@ -508,8 +590,10 @@ def ker (f : LeibnizHom R L L₂) : LeftLeibnizIdeal R L := LeftLeibnizIdeal.com
 
 @[simp] theorem ker_toSubmodule (f : LeibnizHom R L L₂) :
     f.ker.toSubmodule = LinearMap.ker f.toLinearMap := by simp [ker]
+
 @[simp, grind =] theorem mem_ker (f : LeibnizHom R L L₂) {x : L} : x ∈ f.ker ↔ f x = 0 := by
   rw [← LeftLeibnizIdeal.mem_toSubmodule, ker_toSubmodule, LinearMap.mem_ker]; rfl
+
 /-- `f.ker = ⊥` if and only if `f` is injective. -/
 theorem ker_eq_bot (f : LeibnizHom R L L₂) : f.ker = ⊥ ↔ Function.Injective f := by
   rw [← LeftLeibnizIdeal.toSubmodule_inj, ker_toSubmodule, LeftLeibnizIdeal.bot_toSubmodule,
@@ -530,6 +614,7 @@ def leibnizKernelIdeal : LeftLeibnizIdeal R L where
 
 @[simp] theorem leibnizKernelIdeal_toSubmodule :
     (leibnizKernelIdeal R L).toSubmodule = leibnizKernel R L := rfl
+
 @[simp] theorem mem_leibnizKernelIdeal {x : L} :
     x ∈ leibnizKernelIdeal R L ↔ x ∈ leibnizKernel R L := Iff.rfl
 
@@ -552,12 +637,16 @@ variable (I : LeftLeibnizIdeal R L)
 
 /-- Additive commutative group structure on `L ⧸ I`. -/
 instance addCommGroup : AddCommGroup (L ⧸ I) := Submodule.Quotient.addCommGroup I.toSubmodule
+
 /-- `R`-module structure on `L ⧸ I`. -/
 instance module : Module R (L ⧸ I) := Submodule.Quotient.module I.toSubmodule
+
 /-- `L ⧸ I` is inhabited by `0`. -/
 instance inhabited : Inhabited (L ⧸ I) := ⟨0⟩
+
 /-- Canonical quotient map `L → L ⧸ I`. -/
 abbrev mk {I : LeftLeibnizIdeal R L} : L → L ⧸ I := Submodule.Quotient.mk
+
 /-- Bracket operation on the quotient `L ⧸ I`. -/
 instance bracket : Bracket (L ⧸ I) (L ⧸ I) where
   bracket x y :=
@@ -570,6 +659,7 @@ instance bracket : Bracket (L ⧸ I) (L ⧸ I) where
 
 @[simp] theorem mk_bracket {I : LeftLeibnizIdeal R L} (x y : L) :
     (mk ⁅x, y⁆ : L ⧸ I) = ⁅(mk x : L ⧸ I), (mk y : L ⧸ I)⁆ := rfl
+
 private theorem quotient_mk_eq (x : L) : Quotient.mk'' x = (mk x : L ⧸ I) := rfl
 
 /-- `LeftLeibnizRing` instance on `L ⧸ I`. -/
@@ -625,14 +715,18 @@ def mkQ (I : LeftLeibnizIdeal R L) : LeibnizHom R L (L ⧸ I) where
 
 @[simp] theorem toLinearMap_mkQ (I : LeftLeibnizIdeal R L) :
     (I.mkQ : L →ₗ[R] L ⧸ I) = I.toSubmodule.mkQ := rfl
+
 /-- Evaluating `I.mkQ` at `x` yields the quotient coset `Quotient.mk x`. -/
 theorem mkQ_apply (I : LeftLeibnizIdeal R L) (x : L) :
     I.mkQ x = (Quotient.mk x : L ⧸ I) := rfl
+
 /-- The quotient homomorphism `I.mkQ` is surjective. -/
 theorem mkQ_surjective (I : LeftLeibnizIdeal R L) : Function.Surjective I.mkQ :=
   Submodule.Quotient.mk_surjective I.toSubmodule
+
 @[simp] theorem mkQ_eq_zero_iff (I : LeftLeibnizIdeal R L) {x : L} : I.mkQ x = 0 ↔ x ∈ I := by
   rw [mkQ_apply, Quotient.mk_eq_zero]
+
 @[simp] theorem ker_mkQ (I : LeftLeibnizIdeal R L) : I.mkQ.ker = I := by ext x; simp
 
 /-- Universal lift of a `LeibnizHom` vanishing on `I` to the quotient `L ⧸ I`. -/
@@ -647,9 +741,11 @@ def liftQ {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
 @[simp, grind =] theorem liftQ_apply {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
     (I : LeftLeibnizIdeal R L) (f : LeibnizHom R L L₂) (h : I ≤ f.ker) (x : L) :
     I.liftQ f h (I.mkQ x) = f x := rfl
+
 @[simp] theorem liftQ_mkQ {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
     (I : LeftLeibnizIdeal R L) (f : LeibnizHom R L L₂) (h : I ≤ f.ker) :
     (I.liftQ f h).comp I.mkQ = f := by ext; rfl
+
 /-- Uniqueness characterization of `I.liftQ f h`. -/
 theorem eq_liftQ {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
     (I : LeftLeibnizIdeal R L) (f : LeibnizHom R L L₂) (h : I ≤ f.ker)
@@ -668,6 +764,7 @@ def mapQ {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
 @[simp, grind =] theorem mapQ_apply {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
     (I : LeftLeibnizIdeal R L) (J : LeftLeibnizIdeal R L₂) (f : LeibnizHom R L L₂)
     (h : I ≤ J.comap f) (x : L) : I.mapQ J f h (I.mkQ x) = J.mkQ (f x) := rfl
+
 /-- Compatibility of `mapQ` with quotient projections. -/
 theorem mapQ_mkQ {L₂ : Type w} [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
     (I : LeftLeibnizIdeal R L) (J : LeftLeibnizIdeal R L₂) (f : LeibnizHom R L L₂)
@@ -696,6 +793,7 @@ def quotientQuotientEquivQuotient {I J : LeftLeibnizIdeal R L} (h : I ≤ J) :
 
 @[simp] theorem quotientQuotientEquivQuotient_mk_mk {I J : LeftLeibnizIdeal R L} (h : I ≤ J)
     (x : L) : quotientQuotientEquivQuotient h ((J.map I.mkQ).mkQ (I.mkQ x)) = J.mkQ x := rfl
+
 @[simp] theorem quotientQuotientEquivQuotient_symm_mk {I J : LeftLeibnizIdeal R L} (h : I ≤ J)
     (x : L) : (quotientQuotientEquivQuotient h).symm (J.mkQ x) = (J.map I.mkQ).mkQ (I.mkQ x) := rfl
 
@@ -783,24 +881,30 @@ variable {R L}
 /-- Definitional span expression for `bracketSubmodule R L U V`. -/
 theorem bracketSubmodule_def (U V : Submodule R L) :
     bracketSubmodule R L U V = Submodule.span R {w : L | ∃ u ∈ U, ∃ v ∈ V, ⁅u, v⁆ = w} := rfl
+
 /-- Every bracket `⁅u, v⁆` with `u ∈ U` and `v ∈ V` lies in `bracketSubmodule R L U V`. -/
 theorem lie_mem_bracketSubmodule {U V : Submodule R L} {u v : L} (hu : u ∈ U) (hv : v ∈ V) :
     ⁅u, v⁆ ∈ bracketSubmodule R L U V := Submodule.subset_span ⟨u, hu, v, hv, rfl⟩
+
 /-- `bracketSubmodule R L U V ≤ W` iff `⁅u, v⁆ ∈ W` for all `u ∈ U, v ∈ V`. -/
 theorem bracketSubmodule_le_iff {U V W : Submodule R L} :
     bracketSubmodule R L U V ≤ W ↔ ∀ u ∈ U, ∀ v ∈ V, ⁅u, v⁆ ∈ W := by
   rw [bracketSubmodule_def, Submodule.span_le]
   exact ⟨fun h u hu v hv ↦ h ⟨u, hu, v, hv, rfl⟩, fun h _ ⟨u, hu, v, hv, hw⟩ ↦ hw ▸ h u hu v hv⟩
+
 /-- Monotonicity of `bracketSubmodule` in both arguments. -/
 theorem bracketSubmodule_mono {U₁ U₂ V₁ V₂ : Submodule R L} (hU : U₁ ≤ U₂) (hV : V₁ ≤ V₂) :
     bracketSubmodule R L U₁ V₁ ≤ bracketSubmodule R L U₂ V₂ :=
   bracketSubmodule_le_iff.mpr fun _ hu _ hv ↦ lie_mem_bracketSubmodule (hU hu) (hV hv)
+
 @[simp] theorem bracketSubmodule_bot_left (V : Submodule R L) : bracketSubmodule R L ⊥ V = ⊥ :=
   eq_bot_iff.mpr <| bracketSubmodule_le_iff.mpr fun _ hu _ _ ↦ by
     rw [(Submodule.mem_bot R).mp hu, LeftLeibnizRing.zero_lie]; exact Submodule.zero_mem _
+
 @[simp] theorem bracketSubmodule_bot_right (U : Submodule R L) : bracketSubmodule R L U ⊥ = ⊥ :=
   eq_bot_iff.mpr <| bracketSubmodule_le_iff.mpr fun _ _ _ hv ↦ by
     rw [(Submodule.mem_bot R).mp hv, LeftLeibnizRing.lie_zero]; exact Submodule.zero_mem _
+
 /-- `bracketSubmodule` distributes over `⊔` in the first argument. -/
 theorem bracketSubmodule_sup_left (U₁ U₂ V : Submodule R L) :
     bracketSubmodule R L (U₁ ⊔ U₂) V = bracketSubmodule R L U₁ V ⊔ bracketSubmodule R L U₂ V := by
@@ -810,6 +914,7 @@ theorem bracketSubmodule_sup_left (U₁ U₂ V : Submodule R L) :
   rw [LeftLeibnizRing.add_lie]
   exact Submodule.add_mem _ (Submodule.mem_sup_left (lie_mem_bracketSubmodule hu₁ hv))
     (Submodule.mem_sup_right (lie_mem_bracketSubmodule hu₂ hv))
+
 /-- `bracketSubmodule` distributes over `⊔` in the second argument. -/
 theorem bracketSubmodule_sup_right (U V₁ V₂ : Submodule R L) :
     bracketSubmodule R L U (V₁ ⊔ V₂) = bracketSubmodule R L U V₁ ⊔ bracketSubmodule R L U V₂ := by
@@ -821,13 +926,18 @@ theorem bracketSubmodule_sup_right (U V₁ V₂ : Submodule R L) :
     (Submodule.mem_sup_right (lie_mem_bracketSubmodule hu hv₂))
 
 theorem leftCenter_def : (leftCenter R L : Set L) = {x : L | ∀ y : L, ⁅x, y⁆ = 0} := rfl
+
 @[simp, grind =] theorem mem_leftCenter_iff {x : L} :
     x ∈ leftCenter R L ↔ ∀ y : L, ⁅x, y⁆ = 0 := Iff.rfl
+
 theorem rightCenter_def : (rightCenter R L : Set L) = {x : L | ∀ y : L, ⁅y, x⁆ = 0} := rfl
+
 @[simp, grind =] theorem mem_rightCenter_iff {x : L} :
     x ∈ rightCenter R L ↔ ∀ y : L, ⁅y, x⁆ = 0 := Iff.rfl
+
 theorem center_def :
     (center R L : Set L) = {x : L | (∀ y : L, ⁅x, y⁆ = 0) ∧ (∀ y : L, ⁅y, x⁆ = 0)} := rfl
+
 @[simp, grind =] theorem mem_center_iff {x : L} :
     x ∈ center R L ↔ (∀ y : L, ⁅x, y⁆ = 0) ∧ (∀ y : L, ⁅y, x⁆ = 0) := Iff.rfl
 
@@ -835,42 +945,53 @@ theorem center_def :
 theorem center_eq_leftCenter_inf_rightCenter :
     (center R L).toLeftLeibnizSubalgebra =
       (leftCenter R L).toLeftLeibnizSubalgebra ⊓ rightCenter R L := rfl
+
 /-- Underlying submodule of `center R L` equals the infimum of left and right center submodules. -/
 theorem center_toSubmodule_eq_inf :
     (center R L).toSubmodule = (leftCenter R L).toSubmodule ⊓ (rightCenter R L).toSubmodule := rfl
+
 /-- The two-sided center is contained in the left center. -/
 theorem center_le_leftCenter : center R L ≤ leftCenter R L := fun _ hx ↦ hx.1
+
 /-- The underlying submodule of `center R L` is contained in `(rightCenter R L).toSubmodule`. -/
 theorem center_toSubmodule_le_rightCenter :
     (center R L).toSubmodule ≤ (rightCenter R L).toSubmodule := fun _ hx ↦ hx.2
+
 /-- The Leibniz kernel is contained in the left center. -/
 theorem leibnizKernel_le_leftCenter : leibnizKernel R L ≤ (leftCenter R L).toSubmodule :=
   fun _ hu z ↦ lie_eq_zero_of_mem_leibnizKernel hu z
+
 /-- The Leibniz kernel ideal is contained in the left center. -/
 theorem leibnizKernelIdeal_le_leftCenter : leibnizKernelIdeal R L ≤ leftCenter R L :=
   leibnizKernel_le_leftCenter
 
 /-- Definitional identity `(derivedIdeal R L).toSubmodule = bracketSubmodule R L ⊤ ⊤`. -/
 theorem derivedIdeal_def : (derivedIdeal R L).toSubmodule = bracketSubmodule R L ⊤ ⊤ := rfl
+
 @[simp] theorem derivedIdeal_toSubmodule :
     (derivedIdeal R L).toSubmodule = bracketSubmodule R L ⊤ ⊤ := rfl
+
 /-- Every bracket `⁅x, y⁆` lies in `derivedIdeal R L`. -/
 theorem lie_mem_derivedIdeal (x y : L) : ⁅x, y⁆ ∈ derivedIdeal R L :=
   lie_mem_bracketSubmodule Submodule.mem_top Submodule.mem_top
+
 /-- `derivedIdeal R L ≤ I` iff `⁅x, y⁆ ∈ I` for all `x, y : L`. -/
 theorem derivedIdeal_le_iff {I : LeftLeibnizIdeal R L} :
     derivedIdeal R L ≤ I ↔ ∀ x y : L, ⁅x, y⁆ ∈ I := by
   rw [← LeftLeibnizIdeal.toSubmodule_le_toSubmodule, derivedIdeal_toSubmodule,
     bracketSubmodule_le_iff]
   simp
+
 /-- The Leibniz kernel is contained in the derived ideal. -/
 theorem leibnizKernel_le_derivedIdeal : leibnizKernel R L ≤ (derivedIdeal R L).toSubmodule := by
   rw [leibnizKernel_def, Submodule.span_le]
   rintro _ ⟨x, rfl⟩
   exact lie_mem_derivedIdeal x x
+
 /-- The Leibniz kernel ideal is contained in the derived ideal. -/
 theorem leibnizKernelIdeal_le_derivedIdeal : leibnizKernelIdeal R L ≤ derivedIdeal R L :=
   leibnizKernel_le_derivedIdeal
+
 /-- Every bracket vanishes in the abelianization quotient `L ⧸ derivedIdeal R L`. -/
 @[simp] theorem quotient_derivedIdeal_bracket_eq_zero (x y : L ⧸ derivedIdeal R L) :
     ⁅x, y⁆ = 0 := by
@@ -896,6 +1017,7 @@ def LieSubalgebra.toLeftLeibnizSubalgebra (K : LieSubalgebra R L) : LeftLeibnizS
 
 @[simp] theorem LieSubalgebra.toLeftLeibnizSubalgebra_toSubmodule (K : LieSubalgebra R L) :
     K.toLeftLeibnizSubalgebra.toSubmodule = K.toSubmodule := rfl
+
 @[simp] theorem LieSubalgebra.mem_toLeftLeibnizSubalgebra (K : LieSubalgebra R L) {x : L} :
     x ∈ K.toLeftLeibnizSubalgebra ↔ x ∈ K := Iff.rfl
 
@@ -907,6 +1029,7 @@ def LieIdeal.toLeftLeibnizIdeal (I : LieIdeal R L) : LeftLeibnizIdeal R L where
 
 @[simp] theorem LieIdeal.toLeftLeibnizIdeal_toSubmodule (I : LieIdeal R L) :
     I.toLeftLeibnizIdeal.toSubmodule = I.toSubmodule := rfl
+
 @[simp] theorem LieIdeal.mem_toLeftLeibnizIdeal (I : LieIdeal R L) {x : L} :
     x ∈ I.toLeftLeibnizIdeal ↔ x ∈ I := Iff.rfl
 
@@ -917,10 +1040,13 @@ def LeftLeibnizIdeal.toLieIdeal (I : LeftLeibnizIdeal R L) : LieIdeal R L where
 
 @[simp] theorem LeftLeibnizIdeal.toLieIdeal_toSubmodule (I : LeftLeibnizIdeal R L) :
     I.toLieIdeal.toSubmodule = I.toSubmodule := rfl
+
 @[simp] theorem LeftLeibnizIdeal.mem_toLieIdeal (I : LeftLeibnizIdeal R L) {x : L} :
     x ∈ I.toLieIdeal ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem LieIdeal.toLieIdeal_toLeftLeibnizIdeal (I : LieIdeal R L) :
     I.toLeftLeibnizIdeal.toLieIdeal = I := by ext; rfl
+
 @[simp] theorem LeftLeibnizIdeal.toLeftLeibnizIdeal_toLieIdeal (I : LeftLeibnizIdeal R L) :
     I.toLieIdeal.toLeftLeibnizIdeal = I := by ext; rfl
 
@@ -955,6 +1081,7 @@ def LeftLeibnizIdeal.Quotient.lieEquivQuotient (I : LeftLeibnizIdeal R L) :
 @[simp] theorem LeftLeibnizIdeal.Quotient.lieEquivQuotient_mk (I : LeftLeibnizIdeal R L)
     (x : L) :
     LeftLeibnizIdeal.Quotient.lieEquivQuotient I (I.mkQ x) = I.toLieIdeal.mkQ x := rfl
+
 @[simp] theorem LeftLeibnizIdeal.Quotient.lieEquivQuotient_symm_mk (I : LeftLeibnizIdeal R L)
     (x : L) :
     (LeftLeibnizIdeal.Quotient.lieEquivQuotient I).symm (I.toLieIdeal.mkQ x) = I.mkQ x := rfl
@@ -1175,7 +1302,9 @@ variable {R : Type u}
 
 /-- Pair constructor on `LeftLeibnizWitness R`. -/
 def mk (a b : R) : LeftLeibnizWitness R := (a, b)
+
 @[simp] theorem fst_mk (a b : R) : (mk a b).1 = a := rfl
+
 @[simp] theorem snd_mk (a b : R) : (mk a b).2 = b := rfl
 
 end PairAPI
@@ -1187,17 +1316,23 @@ variable {R : Type u} [CommRing R]
 /-- Additive commutative group structure on `LeftLeibnizWitness R`. -/
 instance instAddCommGroup : AddCommGroup (LeftLeibnizWitness R) :=
   inferInstanceAs (AddCommGroup (R × R))
+
 /-- `R`-module structure on `LeftLeibnizWitness R`. -/
 instance instModule : Module R (LeftLeibnizWitness R) := inferInstanceAs (Module R (R × R))
+
 /-- Bracket `⁅(a₁, b₁), (a₂, b₂)⁆ = (0, a₁ * b₂)` on `LeftLeibnizWitness R`. -/
 instance instBracket : Bracket (LeftLeibnizWitness R) (LeftLeibnizWitness R) :=
   ⟨fun x y ↦ (0, x.1 * y.2)⟩
 
 @[simp] theorem zero_fst : (0 : LeftLeibnizWitness R).1 = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : LeftLeibnizWitness R).2 = 0 := rfl
+
 @[simp] theorem fst_lie (x y : LeftLeibnizWitness R) : (⁅x, y⁆ : LeftLeibnizWitness R).1 = 0 := rfl
+
 @[simp] theorem snd_lie (x y : LeftLeibnizWitness R) :
     (⁅x, y⁆ : LeftLeibnizWitness R).2 = x.1 * y.2 := rfl
+
 @[simp] theorem mk_lie_mk (a₁ b₁ a₂ b₂ : R) : ⁅mk a₁ b₁, mk a₂ b₂⁆ = mk 0 (a₁ * b₂) := rfl
 
 /-- `LeftLeibnizRing` structure on `LeftLeibnizWitness R`. -/

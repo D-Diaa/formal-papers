@@ -387,7 +387,9 @@ end DemazureAndBott
 section RankOneWitnesses
 
 private abbrev typeAOneDatum := TauCeti.DynkinType.typeASimplyConnectedRootDatum 1
+
 private abbrev typeAOneBase := TauCeti.DynkinType.typeASimplyConnectedBase 1
+
 private abbrev typeAOneSimple : typeAOneBase.support :=
   ⟨TauCeti.DynkinType.typeASimpleIndex 1 0,
     TauCeti.DynkinType.mem_typeASimplyConnectedBase_support.mpr (by simp)⟩

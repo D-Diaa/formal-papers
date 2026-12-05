@@ -559,16 +559,22 @@ theorem exists_reduced_of_discriminant_le_fifteen {f : TernaryForm}
 
 /-- Defining formula for `TernaryIntegral.TernaryForm.normPlusSqFormFifteen`. -/
 theorem normPlusSqFormFifteen_def : normPlusSqFormFifteen = ⟨1, 4, 1, 0, 0, 1⟩ := rfl
+
 /-- The `x^2` coefficient of `normPlusSqFormFifteen` is `1`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_a : normPlusSqFormFifteen.a = 1 := rfl
+
 /-- The `y^2` coefficient of `normPlusSqFormFifteen` is `4`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_b : normPlusSqFormFifteen.b = 4 := rfl
+
 /-- The `z^2` coefficient of `normPlusSqFormFifteen` is `1`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_c : normPlusSqFormFifteen.c = 1 := rfl
+
 /-- The `y z` coefficient of `normPlusSqFormFifteen` is `0`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_r : normPlusSqFormFifteen.r = 0 := rfl
+
 /-- The `x z` coefficient of `normPlusSqFormFifteen` is `0`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_s : normPlusSqFormFifteen.s = 0 := rfl
+
 /-- The `x y` coefficient of `normPlusSqFormFifteen` is `1`. -/
 @[simp, grind =] theorem normPlusSqFormFifteen_t : normPlusSqFormFifteen.t = 1 := rfl
 
@@ -585,16 +591,22 @@ theorem normPlusSqFormFifteen_def : normPlusSqFormFifteen = ⟨1, 4, 1, 0, 0, 1�
 
 /-- Defining formula for `TernaryIntegral.TernaryForm.eisensteinFiveFormFifteen`. -/
 theorem eisensteinFiveFormFifteen_def : eisensteinFiveFormFifteen = ⟨1, 1, 5, 0, 0, 1⟩ := rfl
+
 /-- The `x^2` coefficient of `eisensteinFiveFormFifteen` is `1`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_a : eisensteinFiveFormFifteen.a = 1 := rfl
+
 /-- The `y^2` coefficient of `eisensteinFiveFormFifteen` is `1`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_b : eisensteinFiveFormFifteen.b = 1 := rfl
+
 /-- The `z^2` coefficient of `eisensteinFiveFormFifteen` is `5`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_c : eisensteinFiveFormFifteen.c = 5 := rfl
+
 /-- The `y z` coefficient of `eisensteinFiveFormFifteen` is `0`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_r : eisensteinFiveFormFifteen.r = 0 := rfl
+
 /-- The `x z` coefficient of `eisensteinFiveFormFifteen` is `0`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_s : eisensteinFiveFormFifteen.s = 0 := rfl
+
 /-- The `x y` coefficient of `eisensteinFiveFormFifteen` is `1`. -/
 @[simp, grind =] theorem eisensteinFiveFormFifteen_t : eisensteinFiveFormFifteen.t = 1 := rfl
 
@@ -611,16 +623,22 @@ theorem eisensteinFiveFormFifteen_def : eisensteinFiveFormFifteen = ⟨1, 1, 5, 
 
 /-- Defining formula for `TernaryIntegral.TernaryForm.twoTwoOneFormFifteen`. -/
 theorem twoTwoOneFormFifteen_def : twoTwoOneFormFifteen = ⟨1, 2, 2, 1, 0, 0⟩ := rfl
+
 /-- The `x^2` coefficient of `twoTwoOneFormFifteen` is `1`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_a : twoTwoOneFormFifteen.a = 1 := rfl
+
 /-- The `y^2` coefficient of `twoTwoOneFormFifteen` is `2`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_b : twoTwoOneFormFifteen.b = 2 := rfl
+
 /-- The `z^2` coefficient of `twoTwoOneFormFifteen` is `2`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_c : twoTwoOneFormFifteen.c = 2 := rfl
+
 /-- The `y z` coefficient of `twoTwoOneFormFifteen` is `1`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_r : twoTwoOneFormFifteen.r = 1 := rfl
+
 /-- The `x z` coefficient of `twoTwoOneFormFifteen` is `0`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_s : twoTwoOneFormFifteen.s = 0 := rfl
+
 /-- The `x y` coefficient of `twoTwoOneFormFifteen` is `0`. -/
 @[simp, grind =] theorem twoTwoOneFormFifteen_t : twoTwoOneFormFifteen.t = 0 := rfl
 

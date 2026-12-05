@@ -50,49 +50,63 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- The **future positive cone** `{v | 0 < B v v ∧ 0 < B h v}` of `B` at `h`. -/
 def posConeAt (B : BilinForm ℝ V) (h : V) : Set V := {v | 0 < B v v ∧ 0 < B h v}
+
 /-- Definitional unfolding of `LinearMap.BilinForm.posConeAt`. -/
 theorem posConeAt_def (B : BilinForm ℝ V) (h : V) :
     B.posConeAt h = {v | 0 < B v v ∧ 0 < B h v} := by rfl
+
 @[simp, grind =] theorem mem_posConeAt_iff {B : BilinForm ℝ V} {h v : V} :
     v ∈ B.posConeAt h ↔ 0 < B v v ∧ 0 < B h v := Iff.rfl
+
 /-- Identification of `posConeAt` with `posCone` over `ℝ`. -/
 theorem posConeAt_eq_posCone (B : BilinForm ℝ V) (h : V) : B.posConeAt h = B.posCone h := by
   ext v; simp [posConeAt_def, posCone_def]
+
 /-- Any timelike vector `h` (`0 < B h h`) belongs to `B.posConeAt h`. -/
 theorem self_mem_posConeAt {B : BilinForm ℝ V} {h : V} (hh : 0 < B h h) : h ∈ B.posConeAt h :=
   ⟨hh, hh⟩
+
 /-- The future positive cone `B.posConeAt h` is closed under positive scalar multiplication. -/
 theorem smul_mem_posConeAt {B : BilinForm ℝ V} {h v : V} {c : ℝ}
     (hc : 0 < c) (hv : v ∈ B.posConeAt h) : c • v ∈ B.posConeAt h := by
   rw [posConeAt_eq_posCone] at hv ⊢; exact B.smul_mem_posCone hc hv
+
 /-- Under `B.HasHodgeIndexAt h` and symmetry of `B`, `B.posConeAt h` is closed under addition. -/
 theorem add_mem_posConeAt {B : BilinForm ℝ V} {h u v : V} (hH : B.HasHodgeIndexAt h)
     (hB : B.IsSymm) (hu : u ∈ B.posConeAt h) (hv : v ∈ B.posConeAt h) :
     u + v ∈ B.posConeAt h := by
   rw [posConeAt_eq_posCone] at hu hv ⊢; exact B.add_mem_posCone hH hB hu hv
+
 /-- Every vector in `B.posConeAt h` pairs strictly positively with every future isotropic vector. -/
 theorem pairing_pos_of_mem_posConeAt_of_isotropic {B : BilinForm ℝ V} {h v x : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm)
     (hv : v ∈ B.posConeAt h) (hxx : B x x = 0) (hhx : 0 < B h x) : 0 < B v x :=
   hH.pairing_pos_of_pos_of_isotropic hB hv.1 hv.2 hxx hhx
+
 /-- An endomorphism `f` is **orthochronous** for `B` at `h` if it preserves `B` and
 `0 < B h (f h)`. -/
 def IsOrthochronousAt (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) : Prop :=
   (∀ x y, B (f x) (f y) = B x y) ∧ 0 < B h (f h)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsOrthochronousAt`. -/
 theorem isOrthochronousAt_def (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) :
     B.IsOrthochronousAt h f = ((∀ x y, B (f x) (f y) = B x y) ∧ 0 < B h (f h)) := by rfl
+
 @[simp, grind =] theorem isOrthochronousAt_iff {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V} :
     B.IsOrthochronousAt h f ↔ (∀ x y, B (f x) (f y) = B x y) ∧ 0 < B h (f h) := Iff.rfl
+
 /-- An orthochronous endomorphism preserves the bilinear form `B`. -/
 theorem IsOrthochronousAt.isIsometry {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V}
     (hf : B.IsOrthochronousAt h f) (x y : V) : B (f x) (f y) = B x y := hf.1 x y
+
 /-- An orthochronous endomorphism at `h` satisfies `0 < B h (f h)`. -/
 theorem IsOrthochronousAt.pos {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V}
     (hf : B.IsOrthochronousAt h f) : 0 < B h (f h) := hf.2
+
 /-- The identity map is orthochronous at every timelike vector `h` (`0 < B h h`). -/
 theorem isOrthochronousAt_id {B : BilinForm ℝ V} {h : V} (hh : 0 < B h h) :
     B.IsOrthochronousAt h LinearMap.id := ⟨fun _ _ ↦ rfl, hh⟩
+
 /-- Every orthochronous Lorentzian isometry preserves the future positive cone `B.posConeAt h`. -/
 theorem IsOrthochronousAt.mapsTo_posConeAt {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) (hf : B.IsOrthochronousAt h f) :
@@ -100,6 +114,7 @@ theorem IsOrthochronousAt.mapsTo_posConeAt {B : BilinForm ℝ V} {h : V} {f : V 
   ⟨by rw [hf.1]; exact hv.1, (hH.of_self_pos hB (by rw [hf.1]; exact hH.self_pos))
     |>.pairing_pos_of_pos_cone hB hH.self_pos (by rw [hf.1]; exact hv.1)
       (by rw [hB.eq]; exact hf.2) (by rw [hf.1]; exact hv.2)⟩
+
 /-- Orthochronous Lorentzian isometries map future isotropic vectors into the future half-space. -/
 theorem IsOrthochronousAt.apply_isotropic_pos {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) (hf : B.IsOrthochronousAt h f)
@@ -112,6 +127,7 @@ theorem IsOrthochronousAt.apply_isotropic_pos {B : BilinForm ℝ V} {h : V} {f :
   · linarith [pairing_pos_of_mem_posConeAt_of_isotropic hH hB hfh
       (show B (-f x) (-f x) = 0 by simp [hf.1, hxx]) (by simpa using hlt),
       show B (f h) (-f x) = -B h x by rw [map_neg, hf.1]]
+
 /-- Composition of orthochronous Lorentzian isometries is orthochronous. -/
 theorem IsOrthochronousAt.comp {B : BilinForm ℝ V} {h : V} {f g : V →ₗ[ℝ] V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm)
@@ -119,12 +135,14 @@ theorem IsOrthochronousAt.comp {B : BilinForm ℝ V} {h : V} {f g : V →ₗ[ℝ
     B.IsOrthochronousAt h (f.comp g) :=
   ⟨fun x y ↦ by simp [hf.1, hg.1],
     (hf.mapsTo_posConeAt hH hB (hg.mapsTo_posConeAt hH hB (self_mem_posConeAt hH.self_pos))).2⟩
+
 /-- Every natural power of an orthochronous Lorentzian isometry is orthochronous. -/
 theorem IsOrthochronousAt.pow {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) (hf : B.IsOrthochronousAt h f) :
     ∀ m : ℕ, B.IsOrthochronousAt h (f ^ m)
   | 0 => by simpa using isOrthochronousAt_id hH.self_pos
   | k + 1 => by rw [pow_succ, Module.End.mul_eq_comp]; exact (hf.pow hH hB k).comp hH hB hf
+
 /-- The inverse of an orthochronous linear equivalence is orthochronous. -/
 theorem IsOrthochronousAt.symm_linearEquiv {B : BilinForm ℝ V} {h : V} (hB : B.IsSymm)
     {g : V ≃ₗ[ℝ] V} (hg : B.IsOrthochronousAt h g.toLinearMap) :
@@ -132,6 +150,7 @@ theorem IsOrthochronousAt.symm_linearEquiv {B : BilinForm ℝ V} {h : V} (hB : B
   ⟨fun x y ↦ by simpa using (hg.1 (g.symm x) (g.symm y)).symm, by
     have h1 : B (g h) (g (g.symm h)) = B h (g.symm h) := hg.1 h (g.symm h)
     rw [g.apply_symm_apply, hB.eq (g h) h] at h1; exact h1 ▸ hg.2⟩
+
 /-- The **orthochronous isometry subgroup** `O^+(V, B)` at `h`. -/
 def orthochronousSubgroup (B : BilinForm ℝ V) {h : V} (hH : B.HasHodgeIndexAt h)
     (hB : B.IsSymm) : Subgroup B.isometryGroup where
@@ -139,6 +158,7 @@ def orthochronousSubgroup (B : BilinForm ℝ V) {h : V} (hH : B.HasHodgeIndexAt 
   one_mem' := isOrthochronousAt_id hH.self_pos
   mul_mem' ha hb := ha.comp hH hB hb
   inv_mem' ha := ha.symm_linearEquiv hB
+
 @[simp, grind =] theorem mem_orthochronousSubgroup_iff {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {g : B.isometryGroup} :
     g ∈ B.orthochronousSubgroup hH hB ↔
@@ -154,14 +174,17 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- `f` is **elliptic** at `h` if orthochronous, `f ≠ id`, and fixing a timelike vector. -/
 def IsEllipticLorentz (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) : Prop :=
   B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧ ∃ k : V, 0 < B k k ∧ f k = k
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsEllipticLorentz`. -/
 theorem isEllipticLorentz_def (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) :
     B.IsEllipticLorentz h f =
       (B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧ ∃ k : V, 0 < B k k ∧ f k = k) := by
   rfl
+
 @[simp, grind =] theorem isEllipticLorentz_iff {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V} :
     B.IsEllipticLorentz h f ↔
       B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧ ∃ k : V, 0 < B k k ∧ f k = k := Iff.rfl
+
 /-- Characterization of elliptic Lorentzian isometries via fixed vectors in `B.posConeAt h`. -/
 theorem isEllipticLorentz_iff_exists_mem_posConeAt {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V} :
@@ -172,6 +195,7 @@ theorem isEllipticLorentz_iff_exists_mem_posConeAt {B : BilinForm ℝ V} {h : V}
   rcases lt_or_gt_of_ne (hH.ne_zero_of_pos_norm hB hk_pos) with hlt | hgt
   · exact ⟨-k, ⟨by simpa using hk_pos, by simpa using hlt⟩, by simp [hfk]⟩
   · exact ⟨k, ⟨hk_pos, hgt⟩, hfk⟩
+
 /-- Characterization of elliptic Lorentzian isometries via timelike eigenvectors. -/
 theorem isEllipticLorentz_iff_exists_timelike_eigenvector {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V} :
@@ -190,42 +214,51 @@ theorem isEllipticLorentz_iff_exists_timelike_eigenvector {B : BilinForm ℝ V} 
       simp only [map_neg, hfk, neg_smul, one_smul, neg_neg] at this; linarith
     · have := (hf.mapsTo_posConeAt hH hB ⟨hk_pos, hgt⟩).2
       simp only [hfk, neg_smul, one_smul, map_neg] at this; linarith
+
 /-- `f` is **loxodromic** at `h` if orthochronous with paired isotropic eigenvalues `r > 1, r⁻¹`. -/
 def IsLoxodromicLorentz (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) : Prop :=
   B.IsOrthochronousAt h f ∧ ∃ (r : ℝ) (u v : V), 1 < r ∧ u ≠ 0 ∧ v ≠ 0 ∧
     B u u = 0 ∧ B v v = 0 ∧ B u v ≠ 0 ∧ f u = r • u ∧ f v = r⁻¹ • v
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsLoxodromicLorentz`. -/
 theorem isLoxodromicLorentz_def (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) :
     B.IsLoxodromicLorentz h f = (B.IsOrthochronousAt h f ∧ ∃ (r : ℝ) (u v : V),
       1 < r ∧ u ≠ 0 ∧ v ≠ 0 ∧ B u u = 0 ∧ B v v = 0 ∧ B u v ≠ 0 ∧
         f u = r • u ∧ f v = r⁻¹ • v) := by rfl
+
 @[simp, grind =] theorem isLoxodromicLorentz_iff {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V} :
     B.IsLoxodromicLorentz h f ↔ B.IsOrthochronousAt h f ∧ ∃ (r : ℝ) (u v : V),
       1 < r ∧ u ≠ 0 ∧ v ≠ 0 ∧ B u u = 0 ∧ B v v = 0 ∧ B u v ≠ 0 ∧
         f u = r • u ∧ f v = r⁻¹ • v := Iff.rfl
+
 /-- `f` is **parabolic** at `h` if orthochronous, `f ≠ id`, fixing an isotropic and no timelike
 vector. -/
 def IsParabolicLorentz (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) : Prop :=
   B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧ (¬ ∃ k : V, 0 < B k k ∧ f k = k) ∧
     ∃ x : V, x ≠ 0 ∧ B x x = 0 ∧ f x = x
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsParabolicLorentz`. -/
 theorem isParabolicLorentz_def (B : BilinForm ℝ V) (h : V) (f : V →ₗ[ℝ] V) :
     B.IsParabolicLorentz h f = (B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧
       (¬ ∃ k : V, 0 < B k k ∧ f k = k) ∧ ∃ x : V, x ≠ 0 ∧ B x x = 0 ∧ f x = x) := by
   rfl
+
 @[simp, grind =]
 theorem isParabolicLorentz_iff {B : BilinForm ℝ V} {h : V} {f : V →ₗ[ℝ] V} :
     B.IsParabolicLorentz h f ↔ B.IsOrthochronousAt h f ∧ f ≠ LinearMap.id ∧
       (¬ ∃ k : V, 0 < B k k ∧ f k = k) ∧ ∃ x : V, x ≠ 0 ∧ B x x = 0 ∧ f x = x :=
   Iff.rfl
+
 private lemma complex_ofReal_re {z : ℂ} (h : z.im = 0) : (z.re : ℂ) = z :=
   Complex.ext rfl (by simp [h])
+
 private lemma bilin_eq_zero_of_eigenvectors {B : BilinForm ℝ V} {f : V →ₗ[ℝ] V}
     (hf : ∀ x y, B (f x) (f y) = B x y) {a b : ℝ} (hab : a * b ≠ 1) {x y : V}
     (hx : f x = a • x) (hy : f y = b • y) : B x y = 0 := by
   have h := hf x y; rw [hx, hy] at h; simp only [map_smul, LinearMap.smul_apply, smul_eq_mul] at h
   exact (mul_eq_zero.mp (by linear_combination h : (a * b - 1) * B x y = 0)).resolve_left
     (sub_ne_zero.mpr hab)
+
 /-- Loxodromicity in finite dimension iff `f.charpoly` has a root outside the unit circle. -/
 theorem isLoxodromicLorentz_iff_exists_charpoly_one_lt_norm [FiniteDimensional ℝ V]
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V} :
@@ -255,10 +288,12 @@ theorem isLoxodromicLorentz_iff_exists_charpoly_one_lt_norm [FiniteDimensional �
     have h2 : (z.re⁻¹ - z.re) • (c • u) = 0 := by
       rw [sub_smul, ← hfv, map_smul, hfu, smul_comm, sub_self]
     linarith [sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv_ne), inv_lt_one_of_one_lt₀ hr]
+
 /-- Elliptic and parabolic isometries are mutually exclusive. -/
 theorem not_isParabolicLorentz_of_isEllipticLorentz {B : BilinForm ℝ V} {h : V}
     {f : V →ₗ[ℝ] V} (hell : B.IsEllipticLorentz h f) : ¬ B.IsParabolicLorentz h f :=
   fun hpar ↦ hpar.2.2.1 hell.2.2
+
 /-- Elliptic and loxodromic isometries are mutually exclusive. -/
 theorem not_isLoxodromicLorentz_of_isEllipticLorentz {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
@@ -267,6 +302,7 @@ theorem not_isLoxodromicLorentz_of_isEllipticLorentz {B : BilinForm ℝ V} {h : 
   exact hu_ne ((hH.of_self_pos hB hk_pos).eq_zero_of_mem_of_norm_eq_zero
     (mem_primitiveSubmodule_iff.mpr (bilin_eq_zero_of_eigenvectors hf.1 (a := 1) (b := r)
       (by linarith) (by simpa using hfk) hfu)) huu)
+
 /-- Parabolic and loxodromic isometries are mutually exclusive. -/
 theorem not_isLoxodromicLorentz_of_isParabolicLorentz {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
@@ -279,6 +315,7 @@ theorem not_isLoxodromicLorentz_of_isParabolicLorentz {B : BilinForm ℝ V} {h :
   have h1 : (r - 1) • (c • x) = 0 := by
     rw [sub_smul, ← hfu, map_smul, hfx, one_smul, sub_self]
   linarith [sub_eq_zero.mp ((smul_eq_zero.mp h1).resolve_right hu_ne)]
+
 /-- Any parabolic Lorentzian isometry fixes a unique future isotropic eigenray. -/
 theorem HasHodgeIndexAt.exists_unique_ray_of_isParabolicLorentz {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
@@ -311,6 +348,7 @@ theorem HasHodgeIndexAt.exists_unique_ray_of_isParabolicLorentz {B : BilinForm �
         simp only [map_add, LinearMap.add_apply, hB.eq z x, hxx, hzz]; ring)], by simp [hfx, hfz]⟩
   obtain ⟨a, rfl⟩ := hH.exists_smul_eq_of_isotropic hB hxx hzz hxz hx_ne
   exact ⟨Submodule.mem_span_singleton.mpr ⟨a, rfl⟩, fun _ ↦ hc1⟩
+
 /-- Orthochronous conjugation preserves parabolicity and maps the fixed future isotropic ray. -/
 theorem IsParabolicLorentz.conj {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V} {g : V ≃ₗ[ℝ] V}
@@ -358,6 +396,7 @@ private lemma hasEigenvalue_of_baseChange_hasEigenvalue_real {f : V →ₗ[ℝ] 
       ⟨Module.End.mem_eigenspace_iff.mpr hre, ha⟩
   · exact Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr him, hb⟩
+
 private lemma submodule_baseChange_hasEigenvalue {P : Submodule ℝ V} {f : V →ₗ[ℝ] V}
     (hP : ∀ x ∈ P, f x ∈ P) {z : ℂ}
     (hz : Module.End.HasEigenvalue ((f.restrict hP).baseChange ℂ) z) :
@@ -377,6 +416,7 @@ private lemma submodule_baseChange_hasEigenvalue {P : Submodule ℝ V} {f : V �
     one_smul, zero_smul, add_zero, zero_add, map_zero] at hre him
   have ha0 : a = 0 := Subtype.ext hre; have hb0 : b = 0 := Subtype.ext him
   exact hu_ne (by simp [ha0, hb0])
+
 private lemma hasHodgeIndexAt_restrict {B : BilinForm ℝ V} {w : V}
     (hW : B.HasHodgeIndexAt w) (hB : B.IsSymm) {Q : Submodule ℝ V} (wQ : Q)
     (hwQ : 0 < B wQ.1 wQ.1) : (B.restrict Q).HasHodgeIndexAt wQ := by
@@ -385,6 +425,7 @@ private lemma hasHodgeIndexAt_restrict {B : BilinForm ℝ V} {w : V}
   have hv' : v.1 ∈ B.primitiveSubmodule wQ.1 := by simpa [mem_primitiveSubmodule_iff] using hv
   exact ⟨hW_wQ.nonpos_of_mem hv',
     fun hv0 ↦ Subtype.ext (hW_wQ.eq_zero_of_mem_of_norm_eq_zero hv' hv0)⟩
+
 private lemma isCompl_orthogonal_of_negDef [FiniteDimensional ℝ V] {B : BilinForm ℝ V}
     {P : Submodule ℝ V} (hP : ∀ p ∈ P, p ≠ 0 → B p p < 0) : IsCompl P (B.orthogonal P) := by
   have hdisj : Disjoint P (B.orthogonal P) := Submodule.disjoint_def.mpr fun x hxP hxQ ↦ by
@@ -403,6 +444,7 @@ private lemma isCompl_orthogonal_of_negDef [FiniteDimensional ℝ V] {B : BilinF
     simpa [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range φ)
   rw [hker] at h1
   exact ⟨hdisj, codisjoint_iff.mpr (Submodule.eq_top_of_disjoint P _ (by omega) hdisj)⟩
+
 private lemma exists_eigenvalue_one_of_norm_eq_one :
     ∀ (d : ℕ) {W : Type*} [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W]
       {B : BilinForm ℝ W} {w : W}, B.HasHodgeIndexAt w → B.IsSymm →
@@ -561,6 +603,7 @@ private lemma exists_eigenvalue_one_of_norm_eq_one :
         | zero => simp
         | add _ _ _ _ hx hy => rw [map_add]; exact P.add_mem hx hy
         | smul c _ _ hx => rw [map_smul]; exact P.smul_mem c hx
+
 private lemma fitting_orth {B : BilinForm ℝ V} {f : V →ₗ[ℝ] V}
     (hf : ∀ x y, B (f x) (f y) = B x y) (d : ℕ) :
     ∀ u ∈ Module.End.genEigenspace (f : Module.End ℝ V) 1 d,
@@ -583,6 +626,7 @@ private lemma fitting_orth {B : BilinForm ℝ V} {f : V →ₗ[ℝ] V}
   obtain ⟨w, rfl⟩ := (by rwa [Module.End.genEigenrange_nat, one_smul] at hv)
   change B u (((f - 1 : Module.End ℝ V) ^ d) w) = 0
   rw [hstep d u w, hu, map_zero, LinearMap.zero_apply, mul_zero]
+
 private lemma exists_timelike_mem_genEigenspace_one [FiniteDimensional ℝ V]
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm)
     {f : V →ₗ[ℝ] V} (hf : B.IsOrthochronousAt h f)
@@ -632,6 +676,7 @@ private lemma exists_timelike_mem_genEigenspace_one [FiniteDimensional ℝ V]
     (Module.End.mem_eigenspace_iff.mpr
       (by simpa using congr_arg Subtype.val (Module.End.mem_eigenspace_iff.mp hy_mem)))
   exact hy_ne (Subtype.ext (hcompl.disjoint.le_bot ⟨hyU, y.2⟩))
+
 private lemma exists_ne_zero_mul_eq_zero_of_pow_eq_zero {R M : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] (N : Module.End R M) :
     ∀ (d : ℕ) (y : M), (N ^ d) y = 0 → N y ≠ 0 → ∃ y₁ : M, N y₁ ≠ 0 ∧ N (N y₁) = 0
@@ -641,6 +686,7 @@ private lemma exists_ne_zero_mul_eq_zero_of_pow_eq_zero {R M : Type*} [Semiring 
     by_cases h2 : N (N y) = 0
     · exact ⟨y, hy, h2⟩
     · exact exists_ne_zero_mul_eq_zero_of_pow_eq_zero N d (N y) h0 h2
+
 private lemma exists_fixed_isotropic_of_unit_spectrum [FiniteDimensional ℝ V]
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
     (hf : B.IsOrthochronousAt h f) (hno : ¬ ∃ k : V, 0 < B k k ∧ f k = k)
@@ -655,6 +701,7 @@ private lemma exists_fixed_isotropic_of_unit_spectrum [FiniteDimensional ℝ V]
   have h1 : B (y + (f y - y)) (f (f y - y)) = B y (f y - y) := by
     rw [← show f y = y + (f y - y) by abel, hf.1]
   rw [hfx, map_add, LinearMap.add_apply] at h1; linarith
+
 /-- **Eichler trichotomy**: every non-identity orthochronous Lorentzian isometry in finite
 dimension is elliptic, parabolic, or loxodromic. -/
 theorem HasHodgeIndexAt.trichotomy_of_isOrthochronousAt [FiniteDimensional ℝ V]
@@ -674,6 +721,7 @@ theorem HasHodgeIndexAt.trichotomy_of_isOrthochronousAt [FiniteDimensional ℝ V
     · exact Or.inl ⟨hf, hne, hell⟩
     · obtain ⟨y, hx_ne, hxx, hfx⟩ := exists_fixed_isotropic_of_unit_spectrum hH hB hf hell hspec
       exact Or.inr (Or.inl ⟨hf, hne, hell, f y - y, hx_ne, hxx, hfx⟩)
+
 /-- Parabolicity in finite dimension iff `f ≠ id` has a unique isotropic eigenray. -/
 theorem HasHodgeIndexAt.isParabolicLorentz_iff_unique_isotropic_ray [FiniteDimensional ℝ V]
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V} :
@@ -719,17 +767,20 @@ theorem HasHodgeIndexAt.norm_eq_one_of_isEllipticLorentz [FiniteDimensional ℝ 
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
     (hell : B.IsEllipticLorentz h f) {z : ℂ} (hz : Polynomial.aeval z f.charpoly = 0) :
     ‖z‖ = 1 := hH.norm_eq_one_of_fixed_timelike hB hell.1.1 hell.2.2 hz
+
 /-- Every complex characteristic root of a parabolic Lorentzian isometry lies on the unit circle. -/
 theorem HasHodgeIndexAt.norm_eq_one_of_isParabolicLorentz [FiniteDimensional ℝ V]
     {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
     (hpar : B.IsParabolicLorentz h f) {z : ℂ} (hz : Polynomial.aeval z f.charpoly = 0) :
     ‖z‖ = 1 := hH.norm_eq_one_of_fixed_isotropic hB hpar.1.1 hpar.2.2.2 hz
+
 /-- Every elliptic Lorentzian isometry in finite dimension is diagonalizable over `ℂ`. -/
 theorem HasHodgeIndexAt.iSup_eigenspace_baseChange_eq_top_of_isEllipticLorentz
     [FiniteDimensional ℝ V] {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h)
     (hB : B.IsSymm) {f : V →ₗ[ℝ] V} (hell : B.IsEllipticLorentz h f) :
     (⨆ z : ℂ, Module.End.eigenspace (f.baseChange ℂ) z) = ⊤ :=
   hH.iSup_eigenspace_baseChange_eq_top_of_fixed_timelike hB hell.1.1 hell.2.2
+
 /-- Every parabolic Lorentzian isometry is non-diagonalizable over `ℂ`. -/
 theorem HasHodgeIndexAt.iSup_eigenspace_baseChange_ne_top_of_isParabolicLorentz
     [FiniteDimensional ℝ V] {B : BilinForm ℝ V} {h : V} (hH : B.HasHodgeIndexAt h)
@@ -755,6 +806,7 @@ theorem HasHodgeIndexAt.iSup_eigenspace_baseChange_ne_top_of_isParabolicLorentz
   have h0 : (1 : ℂ) ⊗ₜ[ℝ] (f y - y) = 0 :=
     (iSupIndep_def.mp T.eigenspaces_iSupIndep 1).le_bot ⟨hmem1, hmemS⟩
   exact hx_ne (by simpa using congr_arg (TauCeti.realPart V) h0)
+
 /-- Every positive natural power of a parabolic Lorentzian isometry is not the identity. -/
 theorem HasHodgeIndexAt.pow_ne_id_of_isParabolicLorentz {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
@@ -776,12 +828,14 @@ theorem HasHodgeIndexAt.pow_ne_id_of_isParabolicLorentz {B : BilinForm ℝ V} {h
     (Finset.sum_range_succ (fun i ↦ (f ^ i) h) m)
   rw [pow_zero, one_apply_eq_self, show (f ^ m) h = h by rw [hpow]; rfl] at htele
   exact hpar.2.2.1 ⟨k, (hsum_cone m hm).1, hstep.trans (add_right_cancel htele)⟩
+
 /-- No parabolic Lorentzian isometry has finite order. -/
 theorem HasHodgeIndexAt.not_isOfFinOrder_of_isParabolicLorentz {B : BilinForm ℝ V} {h : V}
     (hH : B.HasHodgeIndexAt h) (hB : B.IsSymm) {f : V →ₗ[ℝ] V}
     (hpar : B.IsParabolicLorentz h f) : ¬ IsOfFinOrder f := by
   rw [isOfFinOrder_iff_pow_eq_one]
   exact fun ⟨m, hm, hpow⟩ ↦ hH.pow_ne_id_of_isParabolicLorentz hB hpar hm hpow
+
 /-- Every integral Lorentzian isometry whose real extension is elliptic has finite order. -/
 theorem isOfFinOrder_of_isEllipticLorentz_int {M : Type*} [AddCommGroup M] [Module ℤ M]
     [Module.Free ℤ M] [Module.Finite ℤ M] {B : BilinForm ℤ M} (hB : B.IsSymm)
@@ -789,6 +843,7 @@ theorem isOfFinOrder_of_isEllipticLorentz_int {M : Type*} [AddCommGroup M] [Modu
     (hf : ∀ x y, B (f x) (f y) = B x y)
     (hell : (B.baseChange ℝ).IsEllipticLorentz h (f.baseChange ℝ)) : IsOfFinOrder f :=
   isOfFinOrder_of_fixed_timelike_int hB hH hf hell.2.2
+
 /-- If the real base change of an integral symmetric bilinear form `B` satisfies
 `HasHodgeIndexAt`, then `B` is left-separating. -/
 theorem separatingLeft_int_of_hasHodgeIndexAt {M : Type*} [AddCommGroup M] [Module ℤ M]

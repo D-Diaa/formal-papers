@@ -127,6 +127,7 @@ noncomputable def trivial (F : ArtinLocalAlg W k ⥤ Type w) (V : Type z)
   ob _ _ _ := 0
   naturality _ _ _ _ _ _ _ _ := by simp
   ob_map_eq_zero _ _ _ := rfl
+
 /-- The obstruction map of `ObstructionTheory.trivial F V` is identically zero. -/
 @[simp, grind =] theorem trivial_ob (F : ArtinLocalAlg W k ⥤ Type w) (V : Type z)
     [AddCommGroup V] [Module k V] {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p]
@@ -149,9 +150,11 @@ noncomputable instance instUniqueOfSubsingleton (F : ArtinLocalAlg W k ⥤ Type 
 noncomputable def zero (F : ArtinLocalAlg W k ⥤ Type w) :
     ObstructionTheory F PUnit :=
   ObstructionTheory.trivial F PUnit
+
 /-- Definitional identity `ObstructionTheory.zero F = ObstructionTheory.trivial F PUnit`. -/
 theorem zero_def (F : ArtinLocalAlg W k ⥤ Type w) :
     ObstructionTheory.zero F = ObstructionTheory.trivial F PUnit := rfl
+
 /-- The obstruction map of `ObstructionTheory.zero F` is identically zero. -/
 @[simp, grind =] theorem zero_ob (F : ArtinLocalAlg W k ⥤ Type w)
     {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p] (x : F.obj A) :
@@ -163,11 +166,13 @@ def IsComplete {F : ArtinLocalAlg W k ⥤ Type w} {V : Type z}
     [AddCommGroup V] [Module k V] (O : ObstructionTheory F V) : Prop :=
   ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p] (x : F.obj A),
     O.ob p x = 0 ↔ ∃ x' : F.obj A', F.map p x' = x
+
 /-- Unfolding characterization of `ObstructionTheory.IsComplete O`. -/
 @[grind =] theorem isComplete_iff {F : ArtinLocalAlg W k ⥤ Type w}
     {V : Type z} [AddCommGroup V] [Module k V] (O : ObstructionTheory F V) :
     O.IsComplete ↔ ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p] (x : F.obj A),
       O.ob p x = 0 ↔ ∃ x' : F.obj A', F.map p x' = x := Iff.rfl
+
 /-- For a complete obstruction theory `O`, `O.ob p x = 0` iff `x` lifts along `p`. -/
 theorem IsComplete.ob_eq_zero_iff {F : ArtinLocalAlg W k ⥤ Type w} {V : Type z}
     [AddCommGroup V] [Module k V] {O : ObstructionTheory F V} (hO : O.IsComplete)
@@ -205,6 +210,7 @@ def ObstructionTheory.IsCompatible {F G : ArtinLocalAlg W k ⥤ Type w}
     (η : F ⟶ G) (ω : V_F →ₗ[k] V_G) : Prop :=
   ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p] (x : F.obj A),
     O_G.ob p (η.app A x) = LinearMap.rTensor (AnnihilatedKer p) ω (O_F.ob p x)
+
 /-- Unfolding characterization of `ObstructionTheory.IsCompatible O_F O_G η ω`. -/
 @[grind =] theorem ObstructionTheory.isCompatible_iff {F G : ArtinLocalAlg W k ⥤ Type w}
     {V_F : Type z} [AddCommGroup V_F] [Module k V_F]
@@ -214,6 +220,7 @@ def ObstructionTheory.IsCompatible {F G : ArtinLocalAlg W k ⥤ Type w}
     ObstructionTheory.IsCompatible O_F O_G η ω ↔
       ∀ {A' A : ArtinLocalAlg W k} (p : A' ⟶ A) [IsAnnihilatedHom p] (x : F.obj A),
         O_G.ob p (η.app A x) = LinearMap.rTensor (AnnihilatedKer p) ω (O_F.ob p x) := Iff.rfl
+
 /-- Compatibility equation `O_G.ob p (η.app A x) = rTensor ω (O_F.ob p x)`. -/
 theorem ObstructionTheory.IsCompatible.ob_app_eq {F G : ArtinLocalAlg W k ⥤ Type w}
     {V_F : Type z} [AddCommGroup V_F] [Module k V_F]
@@ -400,11 +407,13 @@ def sqZeroMaxIdealDefFunctor (W : Type u) [CommRing W] (k : Type v) [Field k] [A
      by rw [← map_mul, x.2.2, map_zero]⟩⟩
   map_id _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Definitional object action of `sqZeroMaxIdealDefFunctor W k` on `A : ArtinLocalAlg W k`. -/
 theorem sqZeroMaxIdealDefFunctor_def (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] (A : ArtinLocalAlg W k) :
     (sqZeroMaxIdealDefFunctor W k).obj A =
       {a : A.obj.left // a ∈ maximalIdeal A.obj.left ∧ a * a = 0} := rfl
+
 /-- Underlying ring element of `(sqZeroMaxIdealDefFunctor W k).map φ x`. -/
 @[simp, grind =] theorem sqZeroMaxIdealDefFunctor_map_coe {W : Type u} [CommRing W] {k : Type v}
     [Field k] [Algebra W k] {A B : ArtinLocalAlg W k} (φ : A ⟶ B)
@@ -471,10 +480,12 @@ def sqZeroToMaxIdealNatTrans (W : Type u) [CommRing W] (k : Type v) [Field k] [A
     sqZeroMaxIdealDefFunctor W k ⟶ maxIdealDefFunctor W k where
   app _ := TypeCat.ofHom fun x ↦ ⟨x.1, x.2.1⟩
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Definitional component formula for `sqZeroToMaxIdealNatTrans W k`. -/
 theorem sqZeroToMaxIdealNatTrans_def (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] (A : ArtinLocalAlg W k) (x : (sqZeroMaxIdealDefFunctor W k).obj A) :
     (sqZeroToMaxIdealNatTrans W k).app A x = ⟨x.1, x.2.1⟩ := rfl
+
 /-- Underlying ring element of `(sqZeroToMaxIdealNatTrans W k).app A x`. -/
 @[simp, grind =] theorem sqZeroToMaxIdealNatTrans_app_coe {W : Type u} [CommRing W] {k : Type v}
     [Field k] [Algebra W k] {A : ArtinLocalAlg W k} (x : (sqZeroMaxIdealDefFunctor W k).obj A) :
@@ -508,6 +519,7 @@ noncomputable def sqZeroMaxIdealTangentLinearEquiv (W : Type u) [CommRing W] (k 
     [Field k] [Algebra W k] : TangentSpace (sqZeroMaxIdealDefFunctor W k) ≃ₗ[k] k :=
   (LinearEquiv.ofBijective (TangentSpace.mapLinear (sqZeroToMaxIdealNatTrans W k))
     (bijective_mapLinear_sqZeroToMaxIdealNatTrans W k)).trans (maxIdealTangentLinearEquiv W k)
+
 /-- Definitional factorization of `sqZeroMaxIdealTangentLinearEquiv W k` through
 `maxIdealTangentLinearEquiv W k`. -/
 theorem sqZeroMaxIdealTangentLinearEquiv_def (W : Type u) [CommRing W] (k : Type v) [Field k]
@@ -515,10 +527,12 @@ theorem sqZeroMaxIdealTangentLinearEquiv_def (W : Type u) [CommRing W] (k : Type
     sqZeroMaxIdealTangentLinearEquiv W k v =
       maxIdealTangentLinearEquiv W k
         (TangentSpace.mapLinear (sqZeroToMaxIdealNatTrans W k) v) := rfl
+
 /-- Evaluating `sqZeroMaxIdealTangentLinearEquiv W k` extracts the `ε`-coefficient. -/
 @[simp, grind =] theorem sqZeroMaxIdealTangentLinearEquiv_apply (W : Type u) [CommRing W]
     (k : Type v) [Field k] [Algebra W k] (v : TangentSpace (sqZeroMaxIdealDefFunctor W k)) :
     sqZeroMaxIdealTangentLinearEquiv W k v = TrivSqZeroExt.snd (R := k) (M := k) v.val.1 := rfl
+
 /-- Underlying dual-number element of `(sqZeroMaxIdealTangentLinearEquiv W k).symm c`. -/
 @[simp, grind =] theorem sqZeroMaxIdealTangentLinearEquiv_symm_apply_coe (W : Type u)
     [CommRing W] (k : Type v) [Field k] [Algebra W k] (c : k) :
@@ -658,9 +672,11 @@ end ArtinLocalAlg
 def sqZeroMaxIdealDualNumbersEps (W : Type u) [CommRing W] (k : Type v) [Field k] [Algebra W k] :
     (sqZeroMaxIdealDefFunctor W k).obj (dualNumbers W k) :=
   ⟨(DualNumber.eps : k[ε]), inr_mem_maximalIdeal_dualNumbers W k 1, DualNumber.eps_mul_eps⟩
+
 /-- Definitional underlying element of `sqZeroMaxIdealDualNumbersEps W k`. -/
 theorem sqZeroMaxIdealDualNumbersEps_def (W : Type u) [CommRing W] (k : Type v) [Field k]
     [Algebra W k] : (sqZeroMaxIdealDualNumbersEps W k).1 = (DualNumber.eps : k[ε]) := rfl
+
 /-- Underlying dual-number element of `sqZeroMaxIdealDualNumbersEps W k` equals `DualNumber.eps`. -/
 @[simp, grind =] theorem sqZeroMaxIdealDualNumbersEps_coe (W : Type u) [CommRing W] (k : Type v)
     [Field k] [Algebra W k] :

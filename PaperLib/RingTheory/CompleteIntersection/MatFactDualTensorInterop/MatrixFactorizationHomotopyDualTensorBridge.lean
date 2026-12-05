@@ -65,18 +65,23 @@ variable {S : Type u} [CommRing S]
 /-- Even module of `castPotentialObj`. -/
 @[simp] theorem castPotentialObj_X₀ {w₁ w₂ : S} (h : w₁ = w₂) (X : MatrixFactorization S w₁) :
     (castPotentialObj h X).obj.X₀ = X.obj.X₀ := (rfl)
+
 /-- Odd module of `castPotentialObj`. -/
 @[simp] theorem castPotentialObj_X₁ {w₁ w₂ : S} (h : w₁ = w₂) (X : MatrixFactorization S w₁) :
     (castPotentialObj h X).obj.X₁ = X.obj.X₁ := (rfl)
+
 /-- Even differential of `castPotentialObj`. -/
 @[simp] theorem castPotentialObj_d₀ {w₁ w₂ : S} (h : w₁ = w₂) (X : MatrixFactorization S w₁) :
     (castPotentialObj h X).obj.d₀ = X.obj.d₀ := (rfl)
+
 /-- Odd differential of `castPotentialObj`. -/
 @[simp] theorem castPotentialObj_d₁ {w₁ w₂ : S} (h : w₁ = w₂) (X : MatrixFactorization S w₁) :
     (castPotentialObj h X).obj.d₁ = X.obj.d₁ := (rfl)
+
 /-- Potential transport along `rfl` is the identity on objects. -/
 @[simp] theorem castPotentialObj_rfl {w : S} (X : MatrixFactorization S w) :
     castPotentialObj (rfl : w = w) X = X := (rfl)
+
 /-- Reindex a morphism of matrix factorizations along `h : w₁ = w₂`. -/
 noncomputable def castPotentialMap {w₁ w₂ : S} (h : w₁ = w₂)
     {X Y : MatrixFactorization S w₁} (f : X ⟶ Y) : castPotentialObj h X ⟶ castPotentialObj h Y :=
@@ -85,21 +90,26 @@ noncomputable def castPotentialMap {w₁ w₂ : S} (h : w₁ = w₂)
 /-- Even component of `castPotentialMap`. -/
 @[simp] theorem castPotentialMap_f₀ {w₁ w₂ : S} (h : w₁ = w₂)
     {X Y : MatrixFactorization S w₁} (f : X ⟶ Y) : (castPotentialMap h f).hom.f₀ = f.hom.f₀ := (rfl)
+
 /-- Odd component of `castPotentialMap`. -/
 @[simp] theorem castPotentialMap_f₁ {w₁ w₂ : S} (h : w₁ = w₂)
     {X Y : MatrixFactorization S w₁} (f : X ⟶ Y) : (castPotentialMap h f).hom.f₁ = f.hom.f₁ := (rfl)
+
 /-- Potential transport along `rfl` is the identity on morphisms. -/
 @[simp] theorem castPotentialMap_rfl {w : S} {X Y : MatrixFactorization S w} (f : X ⟶ Y) :
     castPotentialMap (rfl : w = w) f = f := InducedCategory.hom_ext (CurvedDuplex.hom_ext rfl rfl)
+
 /-- Potential transport preserves identities. -/
 @[simp] theorem castPotentialMap_id {w₁ w₂ : S} (h : w₁ = w₂) (X : MatrixFactorization S w₁) :
     castPotentialMap h (𝟙 X) = 𝟙 (castPotentialObj h X) :=
   InducedCategory.hom_ext (CurvedDuplex.hom_ext rfl rfl)
+
 /-- Potential transport preserves composition. -/
 @[simp] theorem castPotentialMap_comp {w₁ w₂ : S} (h : w₁ = w₂) {X Y Z : MatrixFactorization S w₁}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     castPotentialMap h (f ≫ g) = castPotentialMap h f ≫ castPotentialMap h g :=
   InducedCategory.hom_ext (CurvedDuplex.hom_ext rfl rfl)
+
 /-- Potential transport along `h : w₁ = w₂` as an `S`-linear functor. -/
 @[expose] noncomputable def castPotentialFunctor {w₁ w₂ : S} (h : w₁ = w₂) :
     MatrixFactorization S w₁ ⥤ MatrixFactorization S w₂ where
@@ -111,6 +121,7 @@ noncomputable def castPotentialMap {w₁ w₂ : S} (h : w₁ = w₂)
 /-- Object action of `castPotentialFunctor`. -/
 @[simp] theorem castPotentialFunctor_obj {w₁ w₂ : S} (h : w₁ = w₂)
     (X : MatrixFactorization S w₁) : (castPotentialFunctor h).obj X = castPotentialObj h X := (rfl)
+
 /-- Morphism action of `castPotentialFunctor`. -/
 @[simp] theorem castPotentialFunctor_map {w₁ w₂ : S} (h : w₁ = w₂)
     {X Y : MatrixFactorization S w₁} (f : X ⟶ Y) :
@@ -121,6 +132,7 @@ instance {w₁ w₂ : S} (h : w₁ = w₂) : (castPotentialFunctor h).Additive w
 
 instance {w₁ w₂ : S} (h : w₁ = w₂) : (castPotentialFunctor h).Linear S where
   map_smul := fun _ _ ↦ InducedCategory.hom_ext (CurvedDuplex.hom_ext rfl rfl)
+
 /-- Potential transport along `h : w₁ = w₂` is an equivalence of categories. -/
 noncomputable def castPotentialEquivalence {w₁ w₂ : S} (h : w₁ = w₂) :
     MatrixFactorization S w₁ ≌ MatrixFactorization S w₂ :=
@@ -133,6 +145,7 @@ noncomputable def castPotentialEquivalence {w₁ w₂ : S} (h : w₁ = w₂) :
 /-- Forward functor of `castPotentialEquivalence`. -/
 @[simp] theorem castPotentialEquivalence_functor {w₁ w₂ : S} (h : w₁ = w₂) :
     (castPotentialEquivalence h).functor = castPotentialFunctor h := (rfl)
+
 /-- Inverse functor of `castPotentialEquivalence`. -/
 @[simp] theorem castPotentialEquivalence_inverse {w₁ w₂ : S} (h : w₁ = w₂) :
     (castPotentialEquivalence h).inverse = castPotentialFunctor h.symm := (rfl)
@@ -202,6 +215,7 @@ noncomputable def homotopyCastPotentialEquivalence {w₁ w₂ : S} (h : w₁ = w
 @[simp] theorem homotopyCastPotentialEquivalence_functor {w₁ w₂ : S} (h : w₁ = w₂) :
     (homotopyCastPotentialEquivalence h).functor = homotopyCastPotentialFunctor h :=
   MorphismIdeal.mapEquivalence_functor _ _ _ _
+
 /-- Inverse functor of `homotopyCastPotentialEquivalence`. -/
 @[simp] theorem homotopyCastPotentialEquivalence_inverse {w₁ w₂ : S} (h : w₁ = w₂) :
     (homotopyCastPotentialEquivalence h).inverse = homotopyCastPotentialFunctor h.symm :=
@@ -230,18 +244,22 @@ noncomputable def fgDualBiprodIso (A B : FGModuleCat.{u} S)
 @[reassoc (attr := simp), simp] theorem fgDualBiprodIso_hom_fst (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     (fgDualBiprodIso A B).hom ≫ biprod.fst = FGModuleCat.dualMap biprod.inl := biprod.lift_fst _ _
+
 /-- Second projection of `fgDualBiprodIso.hom`. -/
 @[reassoc (attr := simp), simp] theorem fgDualBiprodIso_hom_snd (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     (fgDualBiprodIso A B).hom ≫ biprod.snd = FGModuleCat.dualMap biprod.inr := biprod.lift_snd _ _
+
 /-- Left inclusion into `fgDualBiprodIso.inv`. -/
 @[reassoc (attr := simp), simp] theorem fgDualBiprodIso_inl_inv (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     biprod.inl ≫ (fgDualBiprodIso A B).inv = FGModuleCat.dualMap biprod.fst := biprod.inl_desc _ _
+
 /-- Right inclusion into `fgDualBiprodIso.inv`. -/
 @[reassoc (attr := simp), simp] theorem fgDualBiprodIso_inr_inv (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     biprod.inr ≫ (fgDualBiprodIso A B).inv = FGModuleCat.dualMap biprod.snd := biprod.inr_desc _ _
+
 /-- Naturality of `fgDualBiprodIso` with respect to `biprod.map f g`. -/
 @[reassoc (attr := simp), simp] theorem fgDualBiprodIso_naturality
     {A A' B B' : FGModuleCat.{u} S} [Module.Projective S A] [Module.Projective S A']
@@ -265,11 +283,13 @@ noncomputable def fgDualTensorIso (A B : FGModuleCat.{u} S)
 @[simp] theorem fgDualTensorIso_inv_hom_hom (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     (fgDualTensorIso A B).inv.hom.hom = (TensorProduct.dualDistribEquiv S A B).toLinearMap := (rfl)
+
 /-- Underlying linear map of `(fgDualTensorIso A B).hom`. -/
 @[simp] theorem fgDualTensorIso_hom_hom_hom (A B : FGModuleCat.{u} S)
     [Module.Projective S A] [Module.Projective S B] :
     (fgDualTensorIso A B).hom.hom.hom =
       (TensorProduct.dualDistribEquiv S A B).symm.toLinearMap := (rfl)
+
 /-- Naturality of `(fgDualTensorIso A B).inv` with respect to `f ⊗ₘ g`. -/
 @[reassoc] theorem fgDualTensorIso_inv_naturality {A A' B B' : FGModuleCat.{u} S}
     [Module.Projective S A] [Module.Projective S A']
@@ -350,6 +370,7 @@ private theorem mfBiprodLiftCompDesc {w : S} {Z X Y W : MatrixFactorization S w}
       f.hom.f₁ ≫ u.hom.f₁ + g.hom.f₁ ≫ v.hom.f₁
     rw [MatrixFactorization.biprodLift_hom_f₁, MatrixFactorization.biprodDesc_hom_f₁]
     exact biprod.lift_desc
+
 /-- Canonical direct-sum preservation isomorphism for `MatrixFactorization.dualEquivalence`. -/
 noncomputable def dualEquivalenceDirectSumIso {w : S} (X Y : MatrixFactorization S w) :
     (dualEquivalence (S := S) (w := w)).functor.obj (op (MatrixFactorization.biprod X Y)) ≅
@@ -387,24 +408,28 @@ theorem dualEquivalence_preserves_directSum_simp {w : S} (X Y : MatrixFactorizat
     (dualEquivalenceDirectSumIso X Y).hom ≫ biprodFst _ _ =
       (dualEquivalence (S := S) (w := w)).functor.map (biprodInl X Y).op :=
   MatrixFactorization.biprodLift_fst _ _
+
 /-- Direct-sum preservation of `dualEquivalence` on the second biproduct projection. -/
 @[reassoc (attr := simp), simp]
 theorem dualEquivalenceDirectSumIso_hom_snd {w : S} (X Y : MatrixFactorization S w) :
     (dualEquivalenceDirectSumIso X Y).hom ≫ biprodSnd _ _ =
       (dualEquivalence (S := S) (w := w)).functor.map (biprodInr X Y).op :=
   MatrixFactorization.biprodLift_snd _ _
+
 /-- Left inclusion into `(dualEquivalenceDirectSumIso X Y).inv`. -/
 @[reassoc (attr := simp), simp]
 theorem dualEquivalenceDirectSumIso_inl_inv {w : S} (X Y : MatrixFactorization S w) :
     biprodInl _ _ ≫ (dualEquivalenceDirectSumIso X Y).inv =
       (dualEquivalence (S := S) (w := w)).functor.map (biprodFst X Y).op :=
   MatrixFactorization.biprodInl_desc _ _
+
 /-- Right inclusion into `(dualEquivalenceDirectSumIso X Y).inv`. -/
 @[reassoc (attr := simp), simp]
 theorem dualEquivalenceDirectSumIso_inr_inv {w : S} (X Y : MatrixFactorization S w) :
     biprodInr _ _ ≫ (dualEquivalenceDirectSumIso X Y).inv =
       (dualEquivalence (S := S) (w := w)).functor.map (biprodSnd X Y).op :=
   MatrixFactorization.biprodInr_desc _ _
+
 /-- Naturality of `dualEquivalenceDirectSumIso` for morphisms `f : X ⟶ X'` and `g : Y ⟶ Y'`. -/
 theorem dualEquivalenceDirectSumIso_naturality {w : S}
     {X X' Y Y' : MatrixFactorization S w} (f : X ⟶ X') (g : Y ⟶ Y') :
@@ -481,26 +506,32 @@ private noncomputable def dualTensorIso₁ {v w : S}
     (Y : MatrixFactorization S w) : (dualTensorIso₀ X Y).hom ≫ biprod.snd =
       -(FGModuleCat.dualMap biprod.inr ≫ (fgDualTensorIso X.obj.X₁ Y.obj.X₁).hom) := by
   simp [dualTensorIso₀, negSelfIso]
+
 @[reassoc] private theorem dualTensorIso₁_hom_fst {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : (dualTensorIso₁ X Y).hom ≫ biprod.fst =
       FGModuleCat.dualMap biprod.inl ≫ (fgDualTensorIso X.obj.X₁ Y.obj.X₀).hom := by
   simp [dualTensorIso₁]
+
 @[reassoc] private theorem dualTensorIso₁_hom_snd {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : (dualTensorIso₁ X Y).hom ≫ biprod.snd =
       FGModuleCat.dualMap biprod.inr ≫ (fgDualTensorIso X.obj.X₀ Y.obj.X₁).hom := by
   simp [dualTensorIso₁]
+
 @[reassoc] private theorem dualTensorIso₀_inl_inv {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : biprod.inl ≫ (dualTensorIso₀ X Y).inv =
       (fgDualTensorIso X.obj.X₀ Y.obj.X₀).inv ≫ FGModuleCat.dualMap biprod.fst := by
   simp [dualTensorIso₀]
+
 @[reassoc] private theorem dualTensorIso₀_inr_inv {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : biprod.inr ≫ (dualTensorIso₀ X Y).inv =
       -((fgDualTensorIso X.obj.X₁ Y.obj.X₁).inv ≫ FGModuleCat.dualMap biprod.snd) := by
   simp [dualTensorIso₀, negSelfIso]
+
 @[reassoc] private theorem dualTensorIso₁_inl_inv {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : biprod.inl ≫ (dualTensorIso₁ X Y).inv =
       (fgDualTensorIso X.obj.X₁ Y.obj.X₀).inv ≫ FGModuleCat.dualMap biprod.fst := by
   simp [dualTensorIso₁]
+
 @[reassoc] private theorem dualTensorIso₁_inr_inv {v w : S} (X : MatrixFactorization S v)
     (Y : MatrixFactorization S w) : biprod.inr ≫ (dualTensorIso₁ X Y).inv =
       (fgDualTensorIso X.obj.X₀ Y.obj.X₁).inv ≫ FGModuleCat.dualMap biprod.snd := by
@@ -597,24 +628,28 @@ theorem dual_tensorObj_potentialNegAdd_iso_hom_f₀_fst {v w : S}
     (dual_tensorObj_potentialNegAdd_iso X Y).hom.hom.f₀ ≫ biprod.fst =
       FGModuleCat.dualMap biprod.inl ≫ (fgDualTensorIso X.obj.X₀ Y.obj.X₀).hom :=
   dualTensorIso₀_hom_fst X Y
+
 /-- Even-degree component of `dual_tensorObj_potentialNegAdd_iso.hom` on `X₁∨ ⊗ Y₁∨` (sign `-1`). -/
 theorem dual_tensorObj_potentialNegAdd_iso_hom_f₀_snd {v w : S}
     (X : MatrixFactorization S v) (Y : MatrixFactorization S w) :
     (dual_tensorObj_potentialNegAdd_iso X Y).hom.hom.f₀ ≫ biprod.snd =
       -(FGModuleCat.dualMap biprod.inr ≫ (fgDualTensorIso X.obj.X₁ Y.obj.X₁).hom) :=
   dualTensorIso₀_hom_snd X Y
+
 /-- Odd-degree component of `dual_tensorObj_potentialNegAdd_iso.hom` on `X₁∨ ⊗ Y₀∨`. -/
 theorem dual_tensorObj_potentialNegAdd_iso_hom_f₁_fst {v w : S}
     (X : MatrixFactorization S v) (Y : MatrixFactorization S w) :
     (dual_tensorObj_potentialNegAdd_iso X Y).hom.hom.f₁ ≫ biprod.fst =
       FGModuleCat.dualMap biprod.inl ≫ (fgDualTensorIso X.obj.X₁ Y.obj.X₀).hom :=
   dualTensorIso₁_hom_fst X Y
+
 /-- Odd-degree component of `dual_tensorObj_potentialNegAdd_iso.hom` on `X₀∨ ⊗ Y₁∨`. -/
 theorem dual_tensorObj_potentialNegAdd_iso_hom_f₁_snd {v w : S}
     (X : MatrixFactorization S v) (Y : MatrixFactorization S w) :
     (dual_tensorObj_potentialNegAdd_iso X Y).hom.hom.f₁ ≫ biprod.snd =
       FGModuleCat.dualMap biprod.inr ≫ (fgDualTensorIso X.obj.X₀ Y.obj.X₁).hom :=
   dualTensorIso₁_hom_snd X Y
+
 /-- Naturality of `dual_tensorObj_potentialNegAdd_iso` with respect to `tensorHom f g`. -/
 theorem dual_tensorObj_potentialNegAdd_iso_naturality {v w : S}
     {X X' : MatrixFactorization S v} {Y Y' : MatrixFactorization S w}
@@ -811,9 +846,11 @@ noncomputable def dualDualCastIso {w : S} (X : MatrixFactorization S w) :
 /-- Even-degree component of `dualDualCastIso`. -/
 @[simp] theorem dualDualCastIso_hom_f₀ {w : S} (X : MatrixFactorization S w) :
     (dualDualCastIso X).hom.hom.f₀ = -(FGModuleCat.dualEvalIso X.obj.X₀).hom := (rfl)
+
 /-- Odd-degree component of `dualDualCastIso`. -/
 @[simp] theorem dualDualCastIso_hom_f₁ {w : S} (X : MatrixFactorization S w) :
     (dualDualCastIso X).hom.hom.f₁ = (FGModuleCat.dualEvalIso X.obj.X₁).hom := (rfl)
+
 /-- Component-wise agreement of `dualDualCastIso` with `MatrixFactorization.doubleDualIso`. -/
 theorem dualDualCastIso_hom_eq_doubleDualIso_components {w : S} (X : MatrixFactorization S w) :
     (dualDualCastIso X).hom.hom.f₀ = (MatrixFactorization.doubleDualIso X).hom.hom.f₀ ∧
@@ -919,10 +956,13 @@ private theorem isZero_tensor_zero_left_fg {A B : FGModuleCat.{u} S} (hA : IsZer
 
 /-- Even module of `unitMatFact S`. -/
 @[simp] theorem unitMatFact_X₀ : (unitMatFact S).obj.X₀ = FGModuleCat.of S S := (rfl)
+
 /-- Odd module of `unitMatFact S`. -/
 @[simp] theorem unitMatFact_X₁ : (unitMatFact S).obj.X₁ = FGModuleCat.of S PUnit.{u + 1} := (rfl)
+
 /-- Even differential of `unitMatFact S`. -/
 @[simp] theorem unitMatFact_d₀ : (unitMatFact S).obj.d₀ = 0 := (rfl)
+
 /-- Odd differential of `unitMatFact S`. -/
 @[simp] theorem unitMatFact_d₁ : (unitMatFact S).obj.d₁ = 0 := (rfl)
 
@@ -998,9 +1038,11 @@ noncomputable def tensorObjUnitRightIso {v : S} (X : MatrixFactorization S v) :
 /-- Even component of `(tensorObjUnitRightIso X).hom`. -/
 @[simp] theorem tensorObjUnitRightIso_hom_f₀ {v : S} (X : MatrixFactorization S v) :
     (tensorObjUnitRightIso X).hom.hom.f₀ = biprod.fst ≫ (ρ_ X.obj.X₀).hom := (rfl)
+
 /-- Odd component of `(tensorObjUnitRightIso X).hom`. -/
 @[simp] theorem tensorObjUnitRightIso_hom_f₁ {v : S} (X : MatrixFactorization S v) :
     (tensorObjUnitRightIso X).hom.hom.f₁ = biprod.fst ≫ (ρ_ X.obj.X₁).hom := (rfl)
+
 /-- Left unitor isomorphism `unitMatFact S ⊗ X ≅ X` transporting `w` to `0 + w`. -/
 noncomputable def tensorObjUnitLeftIso {w : S} (X : MatrixFactorization S w) :
     tensorObj (unitMatFact S) X ≅ castPotentialObj (zero_add w).symm X :=
@@ -1039,9 +1081,11 @@ noncomputable def tensorObjUnitLeftIso {w : S} (X : MatrixFactorization S w) :
 /-- Even component of `(tensorObjUnitLeftIso X).hom`. -/
 @[simp] theorem tensorObjUnitLeftIso_hom_f₀ {w : S} (X : MatrixFactorization S w) :
     (tensorObjUnitLeftIso X).hom.hom.f₀ = biprod.fst ≫ (λ_ X.obj.X₀).hom := (rfl)
+
 /-- Odd component of `(tensorObjUnitLeftIso X).hom`. -/
 @[simp] theorem tensorObjUnitLeftIso_hom_f₁ {w : S} (X : MatrixFactorization S w) :
     (tensorObjUnitLeftIso X).hom.hom.f₁ = biprod.snd ≫ (λ_ X.obj.X₁).hom := (rfl)
+
 /-- Naturality of `tensorObjUnitRightIso` with `tensorHom f (𝟙 (unitMatFact S))` and
 `castPotentialFunctor (add_zero v).symm`. -/
 theorem tensorObj_zeroRight_unitCompat {v : S} {X Y : MatrixFactorization S v} (f : X ⟶ Y) :
@@ -1123,6 +1167,7 @@ instance (v w : S) : (homotopyInternalHom S v w).Additive := by
 /-- Definitional unfolding of `internalHomObj`. -/
 theorem internalHomObj_def {v w : S} (X : MatrixFactorization S v) (Y : MatrixFactorization S w) :
     internalHomObj X Y = tensorObj (dual X) Y := (rfl)
+
 /-- Action of internal Hom on morphisms, contravariant in `X` and covariant in `Y`. -/
 noncomputable def internalHomHom {v w : S}
     {X X' : MatrixFactorization S v} {Y Y' : MatrixFactorization S w}

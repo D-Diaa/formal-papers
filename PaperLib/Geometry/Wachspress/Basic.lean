@@ -1223,7 +1223,9 @@ theorem collinearThreePolygon_def :
 
 /-- Vertex evaluations of `Polygon.collinearThreePolygon`. -/
 @[simp, grind =] theorem collinearThreePolygon_zero : collinearThreePolygon 0 = !₂[0, 0] := rfl
+
 @[simp, grind =] theorem collinearThreePolygon_one : collinearThreePolygon 1 = !₂[1, 0] := rfl
+
 @[simp, grind =] theorem collinearThreePolygon_two : collinearThreePolygon 2 = !₂[2, 0] := rfl
 
 /-- On `Polygon.collinearThreePolygon`, the Wachspress denominator vanishes identically on `ℝ²`. -/
@@ -1251,8 +1253,11 @@ theorem rightTrapezoidPolygon_def :
 
 /-- Vertex evaluations of `Polygon.rightTrapezoidPolygon`. -/
 @[simp, grind =] theorem rightTrapezoidPolygon_zero : rightTrapezoidPolygon 0 = !₂[0, 0] := rfl
+
 @[simp, grind =] theorem rightTrapezoidPolygon_one : rightTrapezoidPolygon 1 = !₂[2, 0] := rfl
+
 @[simp, grind =] theorem rightTrapezoidPolygon_two : rightTrapezoidPolygon 2 = !₂[1, 1] := rfl
+
 @[simp, grind =] theorem rightTrapezoidPolygon_three : rightTrapezoidPolygon 3 = !₂[0, 1] := rfl
 
 /-- `Polygon.rightTrapezoidPolygon` is strictly positively convex under `stdPlaneOrientation`. -/

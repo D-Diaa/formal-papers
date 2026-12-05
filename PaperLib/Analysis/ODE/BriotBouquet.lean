@@ -65,8 +65,10 @@ theorem isBriotBouquetRHS_iff {f : ℝ × ℝ → ℝ} :
 
 theorem IsBriotBouquetRHS.analyticAt {f : ℝ × ℝ → ℝ} (hf : IsBriotBouquetRHS f) :
     AnalyticAt ℝ f (0, 0) := hf.1
+
 theorem IsBriotBouquetRHS.eval_zero {f : ℝ × ℝ → ℝ} (hf : IsBriotBouquetRHS f) :
     f (0, 0) = 0 := hf.2.1
+
 theorem IsBriotBouquetRHS.deriv_snd_zero {f : ℝ × ℝ → ℝ} (hf : IsBriotBouquetRHS f) :
     deriv (fun w ↦ f (0, w)) 0 = 0 := hf.2.2
 
@@ -103,8 +105,10 @@ theorem isBriotBouquetSol_iff {lam : ℝ} {f : ℝ × ℝ → ℝ} {w : ℝ → 
 
 theorem IsBriotBouquetSol.analyticAt {lam : ℝ} {f : ℝ × ℝ → ℝ} {w : ℝ → ℝ}
     (hw : IsBriotBouquetSol lam f w) : AnalyticAt ℝ w 0 := hw.1
+
 theorem IsBriotBouquetSol.eval_zero {lam : ℝ} {f : ℝ × ℝ → ℝ} {w : ℝ → ℝ}
     (hw : IsBriotBouquetSol lam f w) : w 0 = 0 := hw.2.1
+
 theorem IsBriotBouquetSol.eventually_eq {lam : ℝ} {f : ℝ × ℝ → ℝ} {w : ℝ → ℝ}
     (hw : IsBriotBouquetSol lam f w) :
     ∀ᶠ t in 𝓝 0, t * deriv w t = lam * w t + f (t, w t) := hw.2.2

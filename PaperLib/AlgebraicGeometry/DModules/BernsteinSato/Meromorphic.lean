@@ -72,12 +72,15 @@ noncomputable instance instAddCommGroupBiTwistedLoc :
 
 /-- Underlying zero of `BiTwistedLoc`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_zero : (0 : BiTwistedLoc S σ s₁ s₂ f g).val = 0 := by rfl
+
 /-- Underlying sum of `BiTwistedLoc`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_add (u v : BiTwistedLoc S σ s₁ s₂ f g) :
     (u + v).val = u.val + v.val := by rfl
+
 /-- Underlying negation of `BiTwistedLoc`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_neg (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (-u).val = -u.val := by rfl
+
 /-- Underlying difference of `BiTwistedLoc`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_sub (u v : BiTwistedLoc S σ s₁ s₂ f g) :
     (u - v).val = u.val - v.val := by rfl
@@ -90,20 +93,24 @@ noncomputable instance instModuleScalarBiTwistedLoc {R : Type*} [CommSemiring R]
   smul_zero a := BiTwistedLoc.ext (smul_zero a); zero_smul u := BiTwistedLoc.ext (zero_smul R u.val)
   smul_add a u v := BiTwistedLoc.ext (smul_add a u.val v.val)
   add_smul a b u := BiTwistedLoc.ext (add_smul a b u.val)
+
 /-- Underlying scalar multiple in `BiTwistedLoc`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_smul {R : Type*} [CommSemiring R]
     [Module R (Localization.Away (f * g))] (r : R) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (r • u).val = r • u.val := by rfl
+
 /-- Scalar tower compatibility on `BiTwistedLoc`. -/
 instance instIsScalarTowerScalarBiTwistedLoc {R T : Type*} [CommSemiring R] [CommSemiring T]
     [SMul R T] [Module R (Localization.Away (f * g))] [Module T (Localization.Away (f * g))]
     [IsScalarTower R T (Localization.Away (f * g))] :
     IsScalarTower R T (BiTwistedLoc S σ s₁ s₂ f g) :=
   ⟨fun r t u ↦ BiTwistedLoc.ext (smul_assoc r t u.val)⟩
+
 /-- `BiTwistedLoc` is subsingleton when `Localization.Away (f * g)` is. -/
 instance instSubsingletonBiTwistedLoc [Subsingleton (Localization.Away (f * g))] :
     Subsingleton (BiTwistedLoc S σ s₁ s₂ f g) :=
   ⟨fun u v ↦ BiTwistedLoc.ext (Subsingleton.elim u.val v.val)⟩
+
 /-- `BiTwistedLoc` is nontrivial when `Localization.Away (f * g)` is. -/
 instance instNontrivialBiTwistedLoc [Nontrivial (Localization.Away (f * g))] :
     Nontrivial (BiTwistedLoc S σ s₁ s₂ f g) :=
@@ -118,6 +125,7 @@ variable (S : Type*) {σ : Type*} [CommRing S] (s₁ s₂ : S) (f g : MvPolynomi
 /-- First logarithmic derivative `(∂_i f) / f = (g ∂_i f) / (f * g)`. -/
 noncomputable def biLogDeriv₁ (i : σ) : Localization.Away (f * g) :=
   IsLocalization.mk' _ (g * MvPolynomial.pderiv i f) ⟨f * g, Submonoid.mem_powers (f * g)⟩
+
 /-- Definitional expansion of `WeylAlgebra.biLogDeriv₁`. -/
 theorem biLogDeriv₁_def (i : σ) : biLogDeriv₁ S f g i =
     IsLocalization.mk' _ (g * MvPolynomial.pderiv i f) ⟨f * g, Submonoid.mem_powers _⟩ := by rfl
@@ -125,6 +133,7 @@ theorem biLogDeriv₁_def (i : σ) : biLogDeriv₁ S f g i =
 /-- Second logarithmic derivative `(∂_i g) / g = (f ∂_i g) / (f * g)`. -/
 noncomputable def biLogDeriv₂ (i : σ) : Localization.Away (f * g) :=
   IsLocalization.mk' _ (f * MvPolynomial.pderiv i g) ⟨f * g, Submonoid.mem_powers (f * g)⟩
+
 /-- Definitional expansion of `WeylAlgebra.biLogDeriv₂`. -/
 theorem biLogDeriv₂_def (i : σ) : biLogDeriv₂ S f g i =
     IsLocalization.mk' _ (f * MvPolynomial.pderiv i g) ⟨f * g, Submonoid.mem_powers _⟩ := by rfl
@@ -143,14 +152,17 @@ private lemma isUnit_algebraMap_left_away_mul :
     IsUnit (algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) f) :=
   .of_mul_eq_one (IsLocalization.mk' _ g ⟨f * g, Submonoid.mem_powers _⟩)
     ((away_mul_mk'_eq S (by ring : f * g = (f * g) * 1)).trans (map_one _))
+
 private lemma isUnit_algebraMap_right_away_mul :
     IsUnit (algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) g) :=
   .of_mul_eq_one (IsLocalization.mk' _ f ⟨f * g, Submonoid.mem_powers _⟩)
     ((away_mul_mk'_eq S (by ring : g * f = (f * g) * 1)).trans (map_one _))
+
 private lemma algebraMap_f_mul_biLogDeriv₁ (i : σ) :
     algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) f * biLogDeriv₁ S f g i =
       algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (MvPolynomial.pderiv i f) :=
   away_mul_mk'_eq S (by ring)
+
 private lemma algebraMap_g_mul_biLogDeriv₂ (i : σ) :
     algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) g * biLogDeriv₂ S f g i =
       algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (MvPolynomial.pderiv i g) :=
@@ -184,10 +196,12 @@ noncomputable def biTwistedConn (i : σ) : Module.End S (Localization.Away (f * 
   map_add' u v := by simp only [map_add, add_mul, smul_add]; abel
   map_smul' r u := by simp only [RingHom.id_apply, Derivation.map_smul, smul_mul_assoc,
     smul_comm s₁ r, smul_comm s₂ r, smul_add]
+
 /-- Definitional expansion of `WeylAlgebra.biTwistedConn`. -/
 theorem biTwistedConn_def (i : σ) (u : Localization.Away (f * g)) :
     biTwistedConn S s₁ s₂ f g i u = locPderiv S (f * g) i u +
       s₁ • (u * biLogDeriv₁ S f g i) + s₂ • (u * biLogDeriv₂ S f g i) := by rfl
+
 /-- Evaluation of `WeylAlgebra.biTwistedConn`. -/
 @[simp, grind =] theorem biTwistedConn_apply (i : σ) (u : Localization.Away (f * g)) :
     biTwistedConn S s₁ s₂ f g i u = locPderiv S (f * g) i u +
@@ -220,6 +234,7 @@ private noncomputable def biTwistedMulXEnd (i : σ) :
   toFun u := ⟨algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (MvPolynomial.X i) * u.val⟩
   map_add' u v := BiTwistedLoc.ext (mul_add _ u.val v.val)
   map_smul' r u := BiTwistedLoc.ext (mul_smul_comm r _ u.val)
+
 private noncomputable def biTwistedConnEnd (i : σ) :
     Module.End S (BiTwistedLoc S σ s₁ s₂ f g) where
   toFun u := ⟨biTwistedConn S s₁ s₂ f g i u.val⟩
@@ -241,10 +256,12 @@ noncomputable def toBiTwistedLocEndAlgHom :
 noncomputable instance instSMulWeylAlgebraBiTwistedLoc :
     SMul (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g) :=
   ⟨fun w u ↦ toBiTwistedLocEndAlgHom S σ s₁ s₂ f g w u⟩
+
 /-- Left `WeylAlgebra S σ`-module structure on `BiTwistedLoc S σ s₁ s₂ f g`. -/
 noncomputable instance instModuleWeylAlgebraBiTwistedLoc :
     Module (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g) :=
   Module.compHom (BiTwistedLoc S σ s₁ s₂ f g) (toBiTwistedLocEndAlgHom S σ s₁ s₂ f g).toRingHom
+
 /-- Scalar tower compatibility `IsScalarTower R (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g)`. -/
 instance instIsScalarTowerBiTwistedLoc {R : Type*} [CommSemiring R] [Algebra R S] :
     IsScalarTower R (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g) where
@@ -260,22 +277,26 @@ variable {S s₁ s₂ f g}
 @[simp, grind =] theorem toBiTwistedLocEndAlgHom_apply (w : WeylAlgebra S σ)
     (u : BiTwistedLoc S σ s₁ s₂ f g) :
     toBiTwistedLocEndAlgHom S σ s₁ s₂ f g w u = w • u := by rfl
+
 /-- Scalar action of `c : S` agrees with `algebraMap S (WeylAlgebra S σ) c`. -/
 theorem weyl_scalar_smul_biTwistedLoc (c : S) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     c • u = algebraMap S (WeylAlgebra S σ) c • u := by
   rw [Algebra.algebraMap_eq_smul_one, smul_assoc, one_smul]
+
 /-- Underlying localized coefficient of `X S i • u` in `BiTwistedLoc S σ s₁ s₂ f g`. -/
 @[simp, grind =] theorem val_X_smul_biTwistedLoc (i : σ) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (X S i • u).val =
       algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (MvPolynomial.X i) * u.val := by
   change (toBiTwistedLocEndAlgHom S σ s₁ s₂ f g (X S i) u).val = _
   rw [toBiTwistedLocEndAlgHom, lift_X]; rfl
+
 /-- Underlying localized coefficient of `D S i • u` in `BiTwistedLoc S σ s₁ s₂ f g`. -/
 @[simp, grind =] theorem val_D_smul_biTwistedLoc (i : σ) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (D S i • u).val = locPderiv S (f * g) i u.val + s₁ • (u.val * biLogDeriv₁ S f g i) +
       s₂ • (u.val * biLogDeriv₂ S f g i) := by
   change (toBiTwistedLocEndAlgHom S σ s₁ s₂ f g (D S i) u).val = _
   rw [toBiTwistedLocEndAlgHom, lift_D]; rfl
+
 /-- Underlying localized coefficient of `ofMvPolynomialX S σ p • u` in `BiTwistedLoc`. -/
 @[simp, grind =] theorem val_ofMvPolynomialX_smul_biTwistedLoc (p : MvPolynomial σ S)
     (u : BiTwistedLoc S σ s₁ s₂ f g) :
@@ -342,10 +363,12 @@ noncomputable def biTwistedLocZeroLinearEquiv :
     | hX _ | hD _ => simp
     | hadd _ _ ih₁ ih₂ => rw [add_smul, BiTwistedLoc.val_add, ih₁, ih₂, add_smul]
     | hmul _ _ ih₁ ih₂ => rw [mul_smul, ih₁, ih₂, mul_smul]
+
 /-- Forward application of `biTwistedLocZeroLinearEquiv`. -/
 @[simp, grind =] theorem biTwistedLocZeroLinearEquiv_apply
     (u : BiTwistedLoc S σ (0 : S) (0 : S) f g) :
     biTwistedLocZeroLinearEquiv S σ f g u = u.val := by rfl
+
 /-- Inverse application of `biTwistedLocZeroLinearEquiv`. -/
 @[simp, grind =] theorem biTwistedLocZeroLinearEquiv_symm_apply (x : Localization.Away (f * g)) :
     (biTwistedLocZeroLinearEquiv S σ f g).symm x = ⟨x⟩ := by rfl
@@ -432,11 +455,13 @@ noncomputable def BiTwistedLoc.mapScalars {R : Type*} [CommRing R] (φ : R →+*
     (φ : R →+* S) {s₁ s₂ : R} {f g : MvPolynomial σ R} :
     (BiTwistedLoc.mapScalars φ (⟨1⟩ : BiTwistedLoc R σ s₁ s₂ f g)).val = 1 :=
   map_one (biAwayMap φ f g)
+
 /-- Underlying localized coefficient of `BiTwistedLoc.mapScalars φ` on `⟨algebraMap _ _ p⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_mapScalars_algebraMap {R : Type*} [CommRing R]
     (φ : R →+* S) {s₁ s₂ : R} {f g : MvPolynomial σ R} (p : MvPolynomial σ R) :
     (BiTwistedLoc.mapScalars φ (⟨algebraMap _ _ p⟩ : BiTwistedLoc R σ s₁ s₂ f g)).val =
       algebraMap _ _ (MvPolynomial.map φ p) := biAwayMap_algebraMap φ f g p
+
 /-- Underlying localized coefficient of `BiTwistedLoc.mapScalars φ` on `⟨h / (f * g)⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_mapScalars_mk' {R : Type*} [CommRing R]
     (φ : R →+* S) {s₁ s₂ : R} {f g : MvPolynomial σ R} (h : MvPolynomial σ R) :
@@ -455,6 +480,7 @@ noncomputable def BiTwistedLoc.mapScalars {R : Type*} [CommRing R] (φ : R →+*
     _ = algebraMap _ _ (MvPolynomial.map φ h) := by
           rw [IsLocalization.mk'_spec' _ h s1, biAwayMap_algebraMap]
     _ = _ := (IsLocalization.mk'_spec' _ _ s1').symm
+
 /-- Underlying localized coefficient of `BiTwistedLoc.mapScalars φ` on `⟨h / (f * g)^k⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_mapScalars_mk'_pow {R : Type*} [CommRing R]
     (φ : R →+* S) {s₁ s₂ : R} {f g : MvPolynomial σ R} (h : MvPolynomial σ R) (k : ℕ) :
@@ -475,6 +501,7 @@ noncomputable def BiTwistedLoc.mapScalars {R : Type*} [CommRing R] (φ : R →+*
     _ = algebraMap _ _ (MvPolynomial.map φ h) := by
           rw [IsLocalization.mk'_spec' _ h sk, biAwayMap_algebraMap]
     _ = _ := (IsLocalization.mk'_spec' _ _ sk').symm
+
 /-- `BiTwistedLoc.mapScalars φ` is injective whenever `φ : R →+* S` is injective. -/
 theorem BiTwistedLoc.mapScalars_injective {R : Type*} [CommRing R] {φ : R →+* S}
     (hφ : Function.Injective φ) {s₁ s₂ : R} {f g : MvPolynomial σ R} :
@@ -528,21 +555,25 @@ noncomputable def BiTwistedLoc.congr {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ =
     {f f' g g' : MvPolynomial σ S} (hf : f = f') (hg : g = g') :
     BiTwistedLoc S σ s₁ s₂ f g ≃ₗ[WeylAlgebra S σ] BiTwistedLoc S σ s₁' s₂' f' g' :=
   hs₁ ▸ hs₂ ▸ hf ▸ hg ▸ LinearEquiv.refl (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g)
+
 /-- Definitional expansion of `WeylAlgebra.BiTwistedLoc.congr`. -/
 theorem BiTwistedLoc.congr_def {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ = s₁') (hs₂ : s₂ = s₂')
     {f f' g g' : MvPolynomial σ S} (hf : f = f') (hg : g = g') :
     BiTwistedLoc.congr hs₁ hs₂ hf hg =
       (hs₁ ▸ hs₂ ▸ hf ▸ hg ▸ LinearEquiv.refl (WeylAlgebra S σ) (BiTwistedLoc S σ s₁ s₂ f g)) := by
   rfl
+
 /-- Congruence `BiTwistedLoc.congr rfl rfl rfl rfl` acts as the identity. -/
 @[simp, grind =] theorem BiTwistedLoc.congr_rfl (s₁ s₂ : S) (f g : MvPolynomial σ S)
     (u : BiTwistedLoc S σ s₁ s₂ f g) :
     BiTwistedLoc.congr (rfl : s₁ = s₁) (rfl : s₂ = s₂) (rfl : f = f) (rfl : g = g) u = u := by rfl
+
 /-- Action of `BiTwistedLoc.congr` on polynomial elements. -/
 theorem BiTwistedLoc.congr_algebraMap {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ = s₁') (hs₂ : s₂ = s₂')
     {f f' g g' : MvPolynomial σ S} (hf : f = f') (hg : g = g') (p : MvPolynomial σ S) :
     BiTwistedLoc.congr hs₁ hs₂ hf hg ⟨algebraMap _ _ p⟩ = ⟨algebraMap _ _ p⟩ := by
   subst hs₁; subst hs₂; subst hf; subst hg; rfl
+
 /-- Action of `BiTwistedLoc.congr` on fractions `⟨h / (f * g)⟩`. -/
 theorem BiTwistedLoc.congr_mk' {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ = s₁') (hs₂ : s₂ = s₂')
     {f f' g g' : MvPolynomial σ S} (hf : f = f') (hg : g = g') (h : MvPolynomial σ S) :
@@ -550,6 +581,7 @@ theorem BiTwistedLoc.congr_mk' {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ = s₁'
         ⟨IsLocalization.mk' _ h ⟨f * g, Submonoid.mem_powers (f * g)⟩⟩ =
       ⟨IsLocalization.mk' _ h ⟨f' * g', Submonoid.mem_powers (f' * g')⟩⟩ := by
   subst hs₁; subst hs₂; subst hf; subst hg; rfl
+
 /-- Action of `BiTwistedLoc.congr` on higher-pole fractions `⟨h / (f * g)^k⟩`. -/
 theorem BiTwistedLoc.congr_mk'_pow {s₁ s₁' s₂ s₂' : S} (hs₁ : s₁ = s₁') (hs₂ : s₂ = s₂')
     {f f' g g' : MvPolynomial σ S} (hf : f = f') (hg : g = g') (h : MvPolynomial σ S) (k : ℕ) :
@@ -597,11 +629,13 @@ noncomputable def BiTwistedLoc.swapLinearEquiv (s₁ s₂ : S) (f g : MvPolynomi
             = e (algebraMap _ _ g * biLogDeriv₂ S f g i) := by rw [map_mul e, e.commutes]
           _ = _ := by rw [algebraMap_g_mul_biLogDeriv₂, e.commutes, ← algebraMap_f_mul_biLogDeriv₁])
     change s₁ • e _ + s₂ • e _ = _; rw [hd1, hd2, add_comm]
+
 /-- `BiTwistedLoc.swapLinearEquiv` fixes polynomial elements `⟨algebraMap _ _ p⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.swapLinearEquiv_algebraMap (s₁ s₂ : S)
     (f g p : MvPolynomial σ S) :
     BiTwistedLoc.swapLinearEquiv s₁ s₂ f g ⟨algebraMap _ _ p⟩ = ⟨algebraMap _ _ p⟩ :=
   BiTwistedLoc.ext ((awayEqAlgEquiv (mul_comm f g)).commutes p)
+
 /-- The inverse of `BiTwistedLoc.swapLinearEquiv s₁ s₂ f g` is `swapLinearEquiv s₂ s₁ g f`. -/
 @[simp, grind =] theorem BiTwistedLoc.swapLinearEquiv_symm (s₁ s₂ : S)
     (f g : MvPolynomial σ S) :
@@ -651,11 +685,13 @@ noncomputable def BiTwistedLoc.unitRightLinearEquiv (s₁ s₂ : S) (f : MvPolyn
       ext; rw [add_smul, BiTwistedLoc.val_add, map_add e, add_smul, TwistedLoc.val_add,
         ← TwistedLoc.ext_iff.mp (ih₁ u), ← TwistedLoc.ext_iff.mp (ih₂ u)]
     | hmul _ _ ih₁ ih₂ => rw [mul_smul, ih₁, ih₂, mul_smul]
+
 /-- `BiTwistedLoc.unitRightLinearEquiv` fixes polynomial elements `⟨algebraMap _ _ p⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.unitRightLinearEquiv_algebraMap (s₁ s₂ : S)
     (f p : MvPolynomial σ S) :
     BiTwistedLoc.unitRightLinearEquiv s₁ s₂ f ⟨algebraMap _ _ p⟩ = ⟨algebraMap _ _ p⟩ :=
   TwistedLoc.ext ((awayEqAlgEquiv (mul_one f)).commutes p)
+
 /-- `(BiTwistedLoc.unitRightLinearEquiv).symm` fixes polynomial elements `⟨algebraMap _ _ p⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.unitRightLinearEquiv_symm_algebraMap (s₁ s₂ : S)
     (f p : MvPolynomial σ S) :
@@ -718,11 +754,13 @@ noncomputable def BiTwistedLoc.shiftFLinearEquiv (s₁ s₂ : S) (f g : MvPolyno
     (away_pow_mul_mk'_pow_eq_one rfl k) fun i ↦ by
       rw [locPderiv_algebraMap, pderiv_pow_eq_log (f * g) f i
         (algebraMap_f_mul_biLogDeriv₁ S f g i), sub_smul]; abel
+
 /-- Underlying localized coefficient of `BiTwistedLoc.shiftFLinearEquiv`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftFLinearEquiv_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (BiTwistedLoc.shiftFLinearEquiv s₁ s₂ f g k u).val =
       algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (f ^ k) * u.val := by rfl
+
 /-- Underlying localized coefficient of `(BiTwistedLoc.shiftFLinearEquiv).symm`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftFLinearEquiv_symm_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ) (v : BiTwistedLoc S σ (s₁ - (k : S)) s₂ f g) :
@@ -749,12 +787,14 @@ noncomputable def BiTwistedLoc.shiftGInvLinearEquiv (s₁ s₂ : S) (f g : MvPol
           smul_eq_mul, pderiv_pow_eq_log (f * g) g i (algebraMap_g_mul_biLogDeriv₂ S f g i)] at hl
         rw [eq_neg_of_add_eq_zero_left hl, mul_neg]; congr 1; simp only [Algebra.smul_def]; ring
       rw [hder, add_smul]; abel
+
 /-- Underlying localized coefficient of `BiTwistedLoc.shiftGInvLinearEquiv`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftGInvLinearEquiv_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ) (u : BiTwistedLoc S σ s₁ s₂ f g) :
     (BiTwistedLoc.shiftGInvLinearEquiv s₁ s₂ f g k u).val =
       IsLocalization.mk' (Localization.Away (f * g)) (f ^ k)
         ⟨(f * g) ^ k, pow_mem (Submonoid.mem_powers (f * g)) k⟩ * u.val := by rfl
+
 /-- Underlying localized coefficient of `(BiTwistedLoc.shiftGInvLinearEquiv).symm`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftGInvLinearEquiv_symm_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ) (v : BiTwistedLoc S σ s₁ (s₂ + (k : S)) f g) :
@@ -768,11 +808,13 @@ noncomputable def BiTwistedLoc.shiftRatioLinearEquiv (s₁ s₂ : S) (f g : MvPo
       BiTwistedLoc S σ (s₁ - (k : S)) (s₂ + (k : S)) f g :=
   (BiTwistedLoc.shiftFLinearEquiv s₁ s₂ f g k).trans
     (BiTwistedLoc.shiftGInvLinearEquiv (s₁ - (k : S)) s₂ f g k)
+
 /-- Definitional expansion of `WeylAlgebra.BiTwistedLoc.shiftRatioLinearEquiv`. -/
 theorem BiTwistedLoc.shiftRatioLinearEquiv_def (s₁ s₂ : S) (f g : MvPolynomial σ S) (k : ℕ) :
     BiTwistedLoc.shiftRatioLinearEquiv s₁ s₂ f g k =
       (BiTwistedLoc.shiftFLinearEquiv s₁ s₂ f g k).trans
         (BiTwistedLoc.shiftGInvLinearEquiv (s₁ - (k : S)) s₂ f g k) := by rfl
+
 /-- Underlying localized coefficient of `BiTwistedLoc.shiftRatioLinearEquiv`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftRatioLinearEquiv_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ) (u : BiTwistedLoc S σ s₁ s₂ f g) :
@@ -780,6 +822,7 @@ theorem BiTwistedLoc.shiftRatioLinearEquiv_def (s₁ s₂ : S) (f g : MvPolynomi
       IsLocalization.mk' (Localization.Away (f * g)) (f ^ k)
         ⟨(f * g) ^ k, pow_mem (Submonoid.mem_powers (f * g)) k⟩ *
         (algebraMap (MvPolynomial σ S) (Localization.Away (f * g)) (f ^ k) * u.val) := by rfl
+
 /-- Underlying localized coefficient of `(BiTwistedLoc.shiftRatioLinearEquiv).symm`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_shiftRatioLinearEquiv_symm_apply (s₁ s₂ : S)
     (f g : MvPolynomial σ S) (k : ℕ)
@@ -830,15 +873,18 @@ noncomputable def BiTwistedLoc.commonFactorMap (s : S) (d f₀ g₀ : MvPolynomi
               = ψ (algebraMap _ _ g₀ * biLogDeriv₂ S f₀ g₀ i) := by rw [map_mul, ψ.commutes]
             _ = _ := by rw [algebraMap_g_mul_biLogDeriv₂, ψ.commutes])).symm)
     change s • ψ _ + (-s) • ψ _ = _; rw [hd1, hd2, smul_add, smul_add, neg_smul, neg_smul]; abel
+
 /-- `BiTwistedLoc.commonFactorMap` sends `⟨1⟩` to `⟨1⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_commonFactorMap_one (s : S) (d f₀ g₀ : MvPolynomial σ S) :
     (BiTwistedLoc.commonFactorMap S σ s d f₀ g₀ ⟨1⟩).val = 1 :=
   map_one (commonFactorAwayAlgHom d f₀ g₀)
+
 /-- `BiTwistedLoc.commonFactorMap` fixes polynomial elements `⟨algebraMap _ _ p⟩`. -/
 @[simp, grind =] theorem BiTwistedLoc.val_commonFactorMap_algebraMap (s : S)
     (d f₀ g₀ p : MvPolynomial σ S) :
     (BiTwistedLoc.commonFactorMap S σ s d f₀ g₀ ⟨algebraMap _ _ p⟩).val = algebraMap _ _ p :=
   (commonFactorAwayAlgHom d f₀ g₀).commutes p
+
 /-- `BiTwistedLoc.commonFactorMap` preserves the canonical meromorphic ratio generator. -/
 theorem BiTwistedLoc.commonFactorMap_ratio (s : S) (d f₀ g₀ : MvPolynomial σ S) :
     BiTwistedLoc.commonFactorMap S σ s d f₀ g₀
@@ -1045,17 +1091,21 @@ abbrev ParametricMeromorphicModule : Type _ :=
 
 /-- Formal base generator `e_α := f^s g^{-(s + α)} = ⟨1⟩`. -/
 noncomputable def meroGen : ParametricMeromorphicModule K σ α f g := ⟨1⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroGen`. -/
 theorem meroGen_def : meroGen K σ α f g = ⟨1⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroGen`. -/
 @[simp, grind =] theorem val_meroGen : (meroGen K σ α f g).val = 1 := by rfl
 
 /-- Numerator-shifted generator `f · e_α`. -/
 noncomputable def meroFGen : ParametricMeromorphicModule K σ α f g :=
   ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f)⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroFGen`. -/
 theorem meroFGen_def : meroFGen K σ α f g =
     ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f)⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroFGen`. -/
 @[simp, grind =] theorem val_meroFGen : (meroFGen K σ α f g).val =
     algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f) := by rfl
@@ -1063,18 +1113,23 @@ theorem meroFGen_def : meroFGen K σ α f g =
 /-- Numerator-power generator `f^k · e_α`. -/
 noncomputable def meroFPowGen (k : ℕ) : ParametricMeromorphicModule K σ α f g :=
   ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ k)⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroFPowGen`. -/
 theorem meroFPowGen_def (k : ℕ) : meroFPowGen K σ α f g k =
     ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ k)⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroFPowGen`. -/
 @[simp, grind =] theorem val_meroFPowGen (k : ℕ) : (meroFPowGen K σ α f g k).val =
     algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ k) := by rfl
+
 /-- `meroFPowGen` at `0` equals `meroGen`. -/
 @[simp, grind =] theorem meroFPowGen_zero : meroFPowGen K σ α f g 0 = meroGen K σ α f g := by
   ext; rw [val_meroFPowGen, pow_zero, map_one, val_meroGen]
+
 /-- `meroFPowGen` at `1` equals `meroFGen`. -/
 @[simp, grind =] theorem meroFPowGen_one : meroFPowGen K σ α f g 1 = meroFGen K σ α f g := by
   ext; simp
+
 /-- Multiplying `meroFPowGen k` by `f` yields `meroFPowGen (k + 1)`. -/
 theorem ofMvPolynomialX_map_smul_meroFPowGen (k : ℕ) :
     ofMvPolynomialX (RatFunc K) σ (MvPolynomial.map (algebraMap K (RatFunc K)) f) •
@@ -1085,15 +1140,19 @@ theorem ofMvPolynomialX_map_smul_meroFPowGen (k : ℕ) :
 /-- Denominator-power generator `g^k · e_α`. -/
 noncomputable def meroGPowGen (k : ℕ) : ParametricMeromorphicModule K σ α f g :=
   ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) g ^ k)⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroGPowGen`. -/
 theorem meroGPowGen_def (k : ℕ) : meroGPowGen K σ α f g k =
     ⟨algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) g ^ k)⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroGPowGen`. -/
 @[simp, grind =] theorem val_meroGPowGen (k : ℕ) : (meroGPowGen K σ α f g k).val =
     algebraMap _ _ (MvPolynomial.map (algebraMap K (RatFunc K)) g ^ k) := by rfl
+
 /-- `meroGPowGen` at `0` equals `meroGen`. -/
 @[simp, grind =] theorem meroGPowGen_zero : meroGPowGen K σ α f g 0 = meroGen K σ α f g := by
   ext; rw [val_meroGPowGen, pow_zero, map_one, val_meroGen]
+
 /-- Multiplying `meroGPowGen k` by `g` yields `meroGPowGen (k + 1)`. -/
 theorem ofMvPolynomialX_map_smul_meroGPowGen (k : ℕ) :
     ofMvPolynomialX (RatFunc K) σ (MvPolynomial.map (algebraMap K (RatFunc K)) g) •
@@ -1106,16 +1165,19 @@ noncomputable def meroRatioGen : ParametricMeromorphicModule K σ α f g :=
   ⟨IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ 2)
     ⟨_, Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
       MvPolynomial.map (algebraMap K (RatFunc K)) g)⟩⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroRatioGen`. -/
 theorem meroRatioGen_def : meroRatioGen K σ α f g =
     ⟨IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ 2)
       ⟨_, Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
         MvPolynomial.map (algebraMap K (RatFunc K)) g)⟩⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroRatioGen`. -/
 @[simp, grind =] theorem val_meroRatioGen : (meroRatioGen K σ α f g).val =
     IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ 2)
       ⟨_, Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
         MvPolynomial.map (algebraMap K (RatFunc K)) g)⟩ := by rfl
+
 /-- Multiplying `meroRatioGen` by `g` yields `meroFGen`. -/
 theorem ofMvPolynomialX_map_g_smul_meroRatioGen :
     ofMvPolynomialX (RatFunc K) σ (MvPolynomial.map (algebraMap K (RatFunc K)) g) •
@@ -1128,16 +1190,19 @@ noncomputable def meroRatioPowGen (j : ℕ) : ParametricMeromorphicModule K σ �
   ⟨IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ (2 * j))
     ⟨_ ^ j, pow_mem (Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
       MvPolynomial.map (algebraMap K (RatFunc K)) g)) j⟩⟩
+
 /-- Definitional expansion of `WeylAlgebra.meroRatioPowGen`. -/
 theorem meroRatioPowGen_def (j : ℕ) : meroRatioPowGen K σ α f g j =
     ⟨IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ (2 * j))
       ⟨_ ^ j, pow_mem (Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
         MvPolynomial.map (algebraMap K (RatFunc K)) g)) j⟩⟩ := by rfl
+
 /-- Underlying localized coefficient of `meroRatioPowGen`. -/
 @[simp, grind =] theorem val_meroRatioPowGen (j : ℕ) : (meroRatioPowGen K σ α f g j).val =
     IsLocalization.mk' _ (MvPolynomial.map (algebraMap K (RatFunc K)) f ^ (2 * j))
       ⟨_ ^ j, pow_mem (Submonoid.mem_powers (MvPolynomial.map (algebraMap K (RatFunc K)) f *
         MvPolynomial.map (algebraMap K (RatFunc K)) g)) j⟩ := by rfl
+
 /-- `meroRatioPowGen` at `0` equals `meroGen`. -/
 @[simp, grind =] theorem meroRatioPowGen_zero :
     meroRatioPowGen K σ α f g 0 = meroGen K σ α f g := by
@@ -1148,6 +1213,7 @@ theorem meroRatioPowGen_def (j : ℕ) : meroRatioPowGen K σ α f g j =
   refine (IsLocalization.map_units (Localization.Away fgR) s0).mul_right_inj.mp ?_
   change algebraMap _ _ (fgR ^ 0) * _ = algebraMap _ _ (fgR ^ 0) * 1
   rw [IsLocalization.mk'_spec' _ _ s0, pow_zero, map_one, mul_one]
+
 /-- `meroRatioPowGen` at `1` equals `meroRatioGen`. -/
 @[simp, grind =] theorem meroRatioPowGen_one :
     meroRatioPowGen K σ α f g 1 = meroRatioGen K σ α f g := by
@@ -1160,6 +1226,7 @@ theorem meroRatioPowGen_def (j : ℕ) : meroRatioPowGen K σ α f g j =
   have hs := IsLocalization.mk'_spec' (Localization.Away (fR * gR)) (fR ^ 2) s1'
   change algebraMap _ _ ((fR * gR) ^ 1) * _ = _ at hs; rw [pow_one] at hs
   exact hs.trans (IsLocalization.mk'_spec' _ (fR ^ 2) s1).symm
+
 /-- Multiplying `meroRatioPowGen j` by `g^j` yields `meroFPowGen j`. -/
 theorem ofMvPolynomialX_map_g_pow_smul_meroRatioPowGen (j : ℕ) :
     ofMvPolynomialX (RatFunc K) σ (MvPolynomial.map (algebraMap K (RatFunc K)) g ^ j) •
@@ -1180,14 +1247,17 @@ theorem ofMvPolynomialX_map_g_pow_smul_meroRatioPowGen (j : ℕ) :
 theorem isHolonomic_parametricMeromorphicModule [Fintype σ] :
     IsHolonomic (RatFunc K) σ (ParametricMeromorphicModule K σ α f g) :=
   isHolonomic_biTwistedLoc (RatFunc K) σ _ _ _ _
+
 /-- `ParametricMeromorphicModule K σ α f g` is Noetherian in characteristic zero. -/
 theorem isNoetherian_parametricMeromorphicModule [CharZero K] [Finite σ] :
     IsNoetherian (WeylAlgebra (RatFunc K) σ) (ParametricMeromorphicModule K σ α f g) := by
   cases nonempty_fintype σ; exact (isHolonomic_parametricMeromorphicModule K σ α f g).isNoetherian
+
 /-- `ParametricMeromorphicModule K σ α f g` is Artinian in characteristic zero. -/
 theorem isArtinian_parametricMeromorphicModule [CharZero K] [Finite σ] :
     IsArtinian (WeylAlgebra (RatFunc K) σ) (ParametricMeromorphicModule K σ α f g) := by
   cases nonempty_fintype σ; exact (isHolonomic_parametricMeromorphicModule K σ α f g).isArtinian
+
 /-- `ParametricMeromorphicModule K σ α f g` is finitely generated in characteristic zero. -/
 theorem moduleFinite_parametricMeromorphicModule [CharZero K] [Finite σ] :
     Module.Finite (WeylAlgebra (RatFunc K) σ) (ParametricMeromorphicModule K σ α f g) := by

@@ -47,10 +47,13 @@ section Algorithms
 noncomputable def greedyRem (m : ℕ) (q x : ℝ) : ℕ → ℝ
   | 0 => x
   | n + 1 => let r := greedyRem m q x n; q * r - ((min m ⌊q * r⌋₊ : ℕ) : ℝ)
+
 theorem greedyRem_def (m : ℕ) (q x : ℝ) :
     greedyRem m q x = Nat.rec x (fun _ r ↦ q * r - ((min m ⌊q * r⌋₊ : ℕ) : ℝ)) := by
   ext n; induction n with | zero => rfl | succ n ih => simp [greedyRem, ih]
+
 @[simp, grind =] theorem greedyRem_zero (m : ℕ) (q x : ℝ) : greedyRem m q x 0 = x := rfl
+
 @[simp, grind =] theorem greedyRem_succ (m : ℕ) (q x : ℝ) (n : ℕ) :
     greedyRem m q x (n + 1) =
       q * greedyRem m q x n - ((min m ⌊q * greedyRem m q x n⌋₊ : ℕ) : ℝ) := rfl
@@ -58,14 +61,18 @@ theorem greedyRem_def (m : ℕ) (q x : ℝ) :
 /-- The greedy base-`q` expansion of `x` over `{0, ..., m}`. -/
 noncomputable def greedySeq (m : ℕ) (q x : ℝ) : ℕ → Fin (m + 1) := fun n ↦
   ⟨min m ⌊q * greedyRem m q x n⌋₊, Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
+
 theorem greedySeq_def (m : ℕ) (q x : ℝ) : greedySeq m q x = fun n ↦
     ⟨min m ⌊q * greedyRem m q x n⌋₊, Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩ := rfl
+
 theorem greedySeq_val_coe (m : ℕ) (q x : ℝ) (n : ℕ) :
     ((greedySeq m q x n : ℕ) : ℝ) = ((min m ⌊q * greedyRem m q x n⌋₊ : ℕ) : ℝ) := rfl
 
 /-- The greedy base-`q` expansion `β(q)` of `1` over `{0, ..., m}`. -/
 noncomputable def betaSeq (m : ℕ) (q : ℝ) : ℕ → Fin (m + 1) := greedySeq m q 1
+
 theorem betaSeq_def (m : ℕ) (q : ℝ) : betaSeq m q = greedySeq m q 1 := rfl
+
 @[simp, grind =] theorem betaSeq_apply (m : ℕ) (q : ℝ) (n : ℕ) :
     betaSeq m q n = greedySeq m q 1 n := rfl
 
@@ -73,11 +80,14 @@ theorem betaSeq_def (m : ℕ) (q : ℝ) : betaSeq m q = greedySeq m q 1 := rfl
 noncomputable def quasiGreedyRem (m : ℕ) (q x : ℝ) : ℕ → ℝ
   | 0 => x
   | n + 1 => let r := quasiGreedyRem m q x n; q * r - ((min m (⌈q * r⌉₊ - 1) : ℕ) : ℝ)
+
 theorem quasiGreedyRem_def (m : ℕ) (q x : ℝ) : quasiGreedyRem m q x =
     Nat.rec x (fun _ r ↦ q * r - ((min m (⌈q * r⌉₊ - 1) : ℕ) : ℝ)) := by
   ext n; induction n with | zero => rfl | succ n ih => simp [quasiGreedyRem, ih]
+
 @[simp, grind =] theorem quasiGreedyRem_zero (m : ℕ) (q x : ℝ) :
     quasiGreedyRem m q x 0 = x := rfl
+
 @[simp, grind =] theorem quasiGreedyRem_succ (m : ℕ) (q x : ℝ) (n : ℕ) :
     quasiGreedyRem m q x (n + 1) =
       q * quasiGreedyRem m q x n - ((min m (⌈q * quasiGreedyRem m q x n⌉₊ - 1) : ℕ) : ℝ) := rfl
@@ -85,27 +95,34 @@ theorem quasiGreedyRem_def (m : ℕ) (q x : ℝ) : quasiGreedyRem m q x =
 /-- The quasi-greedy base-`q` expansion of `x` over `{0, ..., m}`. -/
 noncomputable def quasiGreedySeq (m : ℕ) (q x : ℝ) : ℕ → Fin (m + 1) := fun n ↦
   ⟨min m (⌈q * quasiGreedyRem m q x n⌉₊ - 1), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
+
 theorem quasiGreedySeq_def (m : ℕ) (q x : ℝ) : quasiGreedySeq m q x = fun n ↦
     ⟨min m (⌈q * quasiGreedyRem m q x n⌉₊ - 1), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩ := rfl
+
 theorem quasiGreedySeq_val_coe (m : ℕ) (q x : ℝ) (n : ℕ) :
     ((quasiGreedySeq m q x n : ℕ) : ℝ) =
       ((min m (⌈q * quasiGreedyRem m q x n⌉₊ - 1) : ℕ) : ℝ) := rfl
 
 /-- The quasi-greedy base-`q` expansion `α(q)` of `1` over `{0, ..., m}`. -/
 noncomputable def alphaSeq (m : ℕ) (q : ℝ) : ℕ → Fin (m + 1) := quasiGreedySeq m q 1
+
 theorem alphaSeq_def (m : ℕ) (q : ℝ) : alphaSeq m q = quasiGreedySeq m q 1 := rfl
+
 @[simp, grind =] theorem alphaSeq_apply (m : ℕ) (q : ℝ) (n : ℕ) :
     alphaSeq m q n = quasiGreedySeq m q 1 n := rfl
 
 theorem greedyRem_add (m : ℕ) (q x : ℝ) (k n : ℕ) :
     greedyRem m q (greedyRem m q x k) n = greedyRem m q x (n + k) := by
   induction n with | zero => simp | succ n ih => simp [Nat.succ_add, ih]
+
 theorem quasiGreedyRem_add (m : ℕ) (q x : ℝ) (k n : ℕ) :
     quasiGreedyRem m q (quasiGreedyRem m q x k) n = quasiGreedyRem m q x (n + k) := by
   induction n with | zero => simp | succ n ih => simp [Nat.succ_add, ih]
+
 theorem shift_iterate_greedySeq (m : ℕ) (q x : ℝ) (k : ℕ) :
     PiNat.shift^[k] (greedySeq m q x) = greedySeq m q (greedyRem m q x k) := by
   ext n; simp [PiNat.shift_iterate_apply, greedySeq_def, greedyRem_add]
+
 theorem shift_iterate_quasiGreedySeq (m : ℕ) (q x : ℝ) (k : ℕ) :
     PiNat.shift^[k] (quasiGreedySeq m q x) = quasiGreedySeq m q (quasiGreedyRem m q x k) := by
   ext n; simp [PiNat.shift_iterate_apply, quasiGreedySeq_def, quasiGreedyRem_add]
@@ -364,6 +381,7 @@ theorem isDoublyInfinite_quasiGreedySeq {q x : ℝ} (hq : q ∈ Set.Ioo 1 ((m : 
 theorem isInfiniteSeq_alphaSeq {q : ℝ} (hq : q ∈ Set.Ioc 1 ((m : ℝ) + 1)) :
     IsInfiniteSeq (alphaSeq m q) :=
   isInfiniteSeq_quasiGreedySeq hq ⟨zero_lt_one, (one_mem_qInterval hq).2⟩
+
 theorem isDoublyInfinite_alphaSeq {q : ℝ} (hq : q ∈ Set.Ioo 1 ((m : ℝ) + 1)) :
     IsDoublyInfinite (alphaSeq m q) :=
   isDoublyInfinite_quasiGreedySeq hq

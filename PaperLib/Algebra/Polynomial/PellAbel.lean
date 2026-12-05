@@ -83,23 +83,32 @@ variable {R : Type*} [CommRing R]
 def IsPellAbelSol (D P Q : R[X]) : Prop := P ^ 2 - D * Q ^ 2 = 1
 
 theorem isPellAbelSol_def (D P Q : R[X]) : IsPellAbelSol D P Q ↔ P ^ 2 - D * Q ^ 2 = 1 := Iff.rfl
+
 @[simp] theorem isPellAbelSol_iff {D P Q : R[X]} :
     IsPellAbelSol D P Q ↔ P ^ 2 - D * Q ^ 2 = 1 := Iff.rfl
+
 theorem isPellAbelSol_one_zero (D : R[X]) : IsPellAbelSol D 1 0 := by simp [IsPellAbelSol]
+
 theorem isPellAbelSol_neg_one_zero (D : R[X]) : IsPellAbelSol D (-1) 0 := by
   simp [IsPellAbelSol]
+
 theorem IsPellAbelSol.neg_left {D P Q : R[X]} (h : IsPellAbelSol D P Q) :
     IsPellAbelSol D (-P) Q := by simpa [IsPellAbelSol] using h
+
 theorem IsPellAbelSol.neg_right {D P Q : R[X]} (h : IsPellAbelSol D P Q) :
     IsPellAbelSol D P (-Q) := by simpa [IsPellAbelSol] using h
+
 theorem isPellAbelSol_neg_left_iff {D P Q : R[X]} :
     IsPellAbelSol D (-P) Q ↔ IsPellAbelSol D P Q :=
   ⟨fun h ↦ by simpa using h.neg_left, IsPellAbelSol.neg_left⟩
+
 theorem isPellAbelSol_neg_right_iff {D P Q : R[X]} :
     IsPellAbelSol D P (-Q) ↔ IsPellAbelSol D P Q :=
   ⟨fun h ↦ by simpa using h.neg_right, IsPellAbelSol.neg_right⟩
+
 theorem IsPellAbelSol.isCoprime {D P Q : R[X]} (h : IsPellAbelSol D P Q) : IsCoprime P Q :=
   ⟨P, -(D * Q), by rw [IsPellAbelSol] at h; linear_combination h⟩
+
 theorem IsPellAbelSol.mul {D P₁ Q₁ P₂ Q₂ : R[X]}
     (h₁ : IsPellAbelSol D P₁ Q₁) (h₂ : IsPellAbelSol D P₂ Q₂) :
     IsPellAbelSol D (P₁ * P₂ + D * Q₁ * Q₂) (P₁ * Q₂ + Q₁ * P₂) := by
@@ -122,25 +131,35 @@ theorem isPellAbelSol {D : R[X]} (s : PellAbelSol D) : IsPellAbelSol D s.P s.Q :
 /-- Trivial identity solution `(1, 0)`. -/
 noncomputable instance instOne (D : R[X]) : One (PellAbelSol D) :=
   ⟨⟨1, 0, isPellAbelSol_one_zero D⟩⟩
+
 /-- Pell–Abel product `(P₁, Q₁) * (P₂, Q₂) = (P₁ P₂ + D Q₁ Q₂, P₁ Q₂ + Q₁ P₂)`. -/
 noncomputable instance instMul (D : R[X]) : Mul (PellAbelSol D) :=
   ⟨fun s t ↦ ⟨s.P * t.P + D * s.Q * t.Q, s.P * t.Q + s.Q * t.P,
     s.isPellAbelSol.mul t.isPellAbelSol⟩⟩
+
 /-- Pell–Abel inverse `(P, Q)⁻¹ = (P, -Q)`. -/
 noncomputable instance instInv (D : R[X]) : Inv (PellAbelSol D) :=
   ⟨fun s ↦ ⟨s.P, -s.Q, s.isPellAbelSol.neg_right⟩⟩
+
 /-- Sign involution `(-1, 0)`. -/
 noncomputable def negOne (D : R[X]) : PellAbelSol D := ⟨-1, 0, isPellAbelSol_neg_one_zero D⟩
 
 @[simp] theorem one_P (D : R[X]) : (1 : PellAbelSol D).P = 1 := rfl
+
 @[simp] theorem one_Q (D : R[X]) : (1 : PellAbelSol D).Q = 0 := rfl
+
 @[simp] theorem mul_P {D : R[X]} (s t : PellAbelSol D) :
     (s * t).P = s.P * t.P + D * s.Q * t.Q := rfl
+
 @[simp] theorem mul_Q {D : R[X]} (s t : PellAbelSol D) :
     (s * t).Q = s.P * t.Q + s.Q * t.P := rfl
+
 @[simp] theorem inv_P {D : R[X]} (s : PellAbelSol D) : s⁻¹.P = s.P := rfl
+
 @[simp] theorem inv_Q {D : R[X]} (s : PellAbelSol D) : s⁻¹.Q = -s.Q := rfl
+
 @[simp] theorem negOne_P (D : R[X]) : (negOne D).P = -1 := rfl
+
 @[simp] theorem negOne_Q (D : R[X]) : (negOne D).Q = 0 := rfl
 
 /-- Commutative group structure on `PellAbelSol D`. -/
@@ -155,7 +174,9 @@ noncomputable instance instCommGroup (D : R[X]) : CommGroup (PellAbelSol D) wher
     · simp only [mul_Q, inv_P, inv_Q, one_Q]; ring
 
 theorem negOne_mul_P {D : R[X]} (s : PellAbelSol D) : (negOne D * s).P = -s.P := by simp
+
 theorem negOne_mul_Q {D : R[X]} (s : PellAbelSol D) : (negOne D * s).Q = -s.Q := by simp
+
 @[simp] theorem negOne_sq (D : R[X]) : negOne D * negOne D = 1 := by
   apply PellAbelSol.ext <;> simp
 
@@ -295,14 +316,18 @@ noncomputable def signedDegree {D : K[X]} (s : PellAbelSol D) : ℤ := by
 
 theorem signedDegree_eq_zero_of_Q_eq_zero {D : K[X]} {s : PellAbelSol D} (hQ : s.Q = 0) :
     signedDegree s = 0 := by classical simp [signedDegree, hQ]
+
 theorem signedDegree_of_pos_lc {D : K[X]} {s : PellAbelSol D} (hQ : s.Q ≠ 0)
     (hlc : s.P.leadingCoeff = s.Q.leadingCoeff) :
     signedDegree s = (s.P.natDegree : ℤ) := by classical simp [signedDegree, hQ, hlc]
+
 theorem signedDegree_of_neg_lc {D : K[X]} {s : PellAbelSol D} (hQ : s.Q ≠ 0)
     (hlc : s.P.leadingCoeff ≠ s.Q.leadingCoeff) :
     signedDegree s = -(s.P.natDegree : ℤ) := by classical simp [signedDegree, hQ, hlc]
+
 @[simp] theorem signedDegree_one (D : K[X]) : signedDegree (1 : PellAbelSol D) = 0 :=
   signedDegree_eq_zero_of_Q_eq_zero rfl
+
 @[simp] theorem signedDegree_negOne (D : K[X]) : signedDegree (negOne D) = 0 :=
   signedDegree_eq_zero_of_Q_eq_zero rfl
 
@@ -890,34 +915,45 @@ variable {K : Type*} [Field K]
 /-- Finite set of roots `e` of `D` at which `P(e) = 1`. -/
 noncomputable def pellAbelPosRoots (D P : K[X]) : Finset K := by
   classical exact D.roots.toFinset.filter (fun e ↦ P.eval e = 1)
+
 /-- Finite set of roots `e` of `D` at which `P(e) = -1`. -/
 noncomputable def pellAbelNegRoots (D P : K[X]) : Finset K := by
   classical exact D.roots.toFinset.filter (fun e ↦ P.eval e = -1)
+
 theorem mem_pellAbelPosRoots_iff {D P : K[X]} (hD : D ≠ 0) {e : K} :
     e ∈ pellAbelPosRoots D P ↔ D.eval e = 0 ∧ P.eval e = 1 := by
   classical simp [pellAbelPosRoots, mem_roots hD]
+
 theorem mem_pellAbelNegRoots_iff {D P : K[X]} (hD : D ≠ 0) {e : K} :
     e ∈ pellAbelNegRoots D P ↔ D.eval e = 0 ∧ P.eval e = -1 := by
   classical simp [pellAbelNegRoots, mem_roots hD]
+
 /-- Unordered degree partition invariant `(|E⁻|, |E⁺|) ∈ Sym2 ℕ`. -/
 noncomputable def pellAbelDegreePartition (D P : K[X]) : Sym2 ℕ :=
   s((pellAbelNegRoots D P).card, (pellAbelPosRoots D P).card)
+
 theorem pellAbelDegreePartition_def (D P : K[X]) :
     pellAbelDegreePartition D P = s((pellAbelNegRoots D P).card, (pellAbelPosRoots D P).card) := rfl
+
 /-- Smaller part `min(|E⁻|, |E⁺|)` of the degree partition invariant. -/
 noncomputable def pellAbelMinPart (D P : K[X]) : ℕ :=
   min (pellAbelNegRoots D P).card (pellAbelPosRoots D P).card
+
 theorem pellAbelMinPart_def (D P : K[X]) :
     pellAbelMinPart D P = min (pellAbelNegRoots D P).card (pellAbelPosRoots D P).card := rfl
+
 @[simp] theorem pellAbelPosRoots_neg (D P : K[X]) :
     pellAbelPosRoots D (-P) = pellAbelNegRoots D P := by
   classical ext e; simp [pellAbelPosRoots, pellAbelNegRoots, neg_eq_iff_eq_neg]
+
 @[simp] theorem pellAbelNegRoots_neg (D P : K[X]) :
     pellAbelNegRoots D (-P) = pellAbelPosRoots D P := by
   classical ext e; simp [pellAbelPosRoots, pellAbelNegRoots]
+
 @[simp] theorem pellAbelDegreePartition_neg (D P : K[X]) :
     pellAbelDegreePartition D (-P) = pellAbelDegreePartition D P := by
   simp [pellAbelDegreePartition, Sym2.eq_swap]
+
 @[simp] theorem pellAbelMinPart_neg (D P : K[X]) :
     pellAbelMinPart D (-P) = pellAbelMinPart D P := by simp [pellAbelMinPart, min_comm]
 
@@ -1171,16 +1207,20 @@ theorem IsPrimitivePellAbelSol.card_pellAbelPosRoots_pos [IsAlgClosed K] (h2 : (
     {D P Q : K[X]} (hD : D.Monic) (hsq : Squarefree D)
     (hprim : IsPrimitivePellAbelSol D P Q) : 0 < (pellAbelPosRoots D P).card := by
   simpa [pellAbelNegRoots_neg] using hprim.neg_left.card_pellAbelNegRoots_pos h2 hD hsq
+
 theorem IsPrimitivePellAbelSol.card_pellAbelPosRoots_le
     {D P Q : K[X]} (hD : D ≠ 0) (hprim : IsPrimitivePellAbelSol D P Q) :
     (pellAbelPosRoots D P).card ≤ P.natDegree := Polynomial.card_pellAbelPosRoots_le hD hprim.2.1
+
 theorem IsPrimitivePellAbelSol.card_pellAbelNegRoots_le
     {D P Q : K[X]} (hD : D ≠ 0) (hprim : IsPrimitivePellAbelSol D P Q) :
     (pellAbelNegRoots D P).card ≤ P.natDegree := Polynomial.card_pellAbelNegRoots_le hD hprim.2.1
+
 theorem IsPrimitivePellAbelSol.card_pellAbelPosRoots_mod_two [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
     {D P Q : K[X]} (hD : D.Monic) (hsq : Squarefree D) (hprim : IsPrimitivePellAbelSol D P Q) :
     (pellAbelPosRoots D P).card % 2 = P.natDegree % 2 :=
   hprim.1.card_pellAbelPosRoots_mod_two h2 hD hsq hprim.2.1
+
 theorem IsPrimitivePellAbelSol.card_pellAbelNegRoots_mod_two [IsAlgClosed K] (h2 : (2 : K) ≠ 0)
     {D P Q : K[X]} (hD : D.Monic) (hsq : Squarefree D) (hprim : IsPrimitivePellAbelSol D P Q) :
     (pellAbelNegRoots D P).card % 2 = P.natDegree % 2 :=
@@ -1222,8 +1262,10 @@ theorem pellAbelComponentCount_def (g n : ℕ) :
 
 @[simp] theorem pellAbelComponentCount_zero_one : pellAbelComponentCount 0 1 = 1 := by
   simp [pellAbelComponentCount]
+
 theorem pellAbelComponentCount_eq_zero_of_lt {g n : ℕ} (hn : n < g + 1) :
     pellAbelComponentCount g n = 0 := by simp [pellAbelComponentCount, hn]
+
 theorem pellAbelComponentCount_zero_of_one_lt {n : ℕ} (hn : 1 < n) :
     pellAbelComponentCount 0 n = 0 := by simp [pellAbelComponentCount, hn]
 

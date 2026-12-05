@@ -400,15 +400,20 @@ section SmoothTimeCutoffs
 
 lemma piecewiseLinearRamp_def (τ δ t : ℝ) :
     piecewiseLinearRamp τ δ t = max 0 (min 1 ((τ - t) / δ + 1)) := rfl
+
 lemma piecewiseLinearRamp_nonneg (τ δ t : ℝ) : 0 ≤ piecewiseLinearRamp τ δ t := le_max_left 0 _
+
 lemma piecewiseLinearRamp_le_one (τ δ t : ℝ) : piecewiseLinearRamp τ δ t ≤ 1 :=
   max_le zero_le_one (min_le_left 1 _)
+
 lemma piecewiseLinearRamp_of_le {τ δ t : ℝ} (hδ : 0 < δ) (ht : t ≤ τ) :
     piecewiseLinearRamp τ δ t = 1 := by
   rw [piecewiseLinearRamp_def, min_eq_left (by linarith [div_nonneg (sub_nonneg.mpr ht) hδ.le]),
     max_eq_right zero_le_one]
+
 @[simp] lemma piecewiseLinearRamp_self {τ δ : ℝ} (hδ : 0 < δ) : piecewiseLinearRamp τ δ τ = 1 :=
   piecewiseLinearRamp_of_le hδ le_rfl
+
 lemma piecewiseLinearRamp_of_mem_Icc {τ δ t : ℝ} (hδ : 0 < δ) (ht : t ∈ Icc τ (τ + δ)) :
     piecewiseLinearRamp τ δ t = (τ - t) / δ + 1 := by
   have hle1 : (τ - t) / δ + 1 ≤ 1 := by
@@ -416,15 +421,19 @@ lemma piecewiseLinearRamp_of_mem_Icc {τ δ t : ℝ} (hδ : 0 < δ) (ht : t ∈ 
   have hge0 : 0 ≤ (τ - t) / δ + 1 := by
     linarith [((le_div_iff₀ hδ).mpr (by linarith [ht.2]) : -1 ≤ (τ - t) / δ)]
   rw [piecewiseLinearRamp_def, min_eq_right hle1, max_eq_right hge0]
+
 lemma piecewiseLinearRamp_of_ge {τ δ t : ℝ} (hδ : 0 < δ) (ht : τ + δ ≤ t) :
     piecewiseLinearRamp τ δ t = 0 := by
   have hle0 : (τ - t) / δ + 1 ≤ 0 := by
     linarith [((div_le_iff₀ hδ).mpr (by linarith) : (τ - t) / δ ≤ -1)]
   rw [piecewiseLinearRamp_def, min_eq_right (hle0.trans zero_le_one), max_eq_left hle0]
+
 @[simp] lemma piecewiseLinearRamp_add_self {τ δ : ℝ} (hδ : 0 < δ) :
     piecewiseLinearRamp τ δ (τ + δ) = 0 := piecewiseLinearRamp_of_ge hδ le_rfl
+
 lemma antitone_piecewiseLinearRamp {τ δ : ℝ} (hδ : 0 < δ) : Antitone (piecewiseLinearRamp τ δ) :=
   fun _ _ hle ↦ max_le_max_left 0 (min_le_min_left 1 (by gcongr))
+
 lemma continuous_piecewiseLinearRamp (τ δ : ℝ) : Continuous (piecewiseLinearRamp τ δ) := by
   unfold piecewiseLinearRamp; fun_prop
 
@@ -438,6 +447,7 @@ private lemma smoothWindow_bounds (τ δ : ℝ) (j : ℕ) (t : ℝ) :
   exact ⟨mul_nonneg (Real.smoothTransition.nonneg _) (Real.smoothTransition.nonneg _), by
     simpa only [mul_one] using mul_le_mul (Real.smoothTransition.le_one _)
       (Real.smoothTransition.le_one _) (Real.smoothTransition.nonneg _) zero_le_one⟩
+
 private lemma smoothWindow_eq_zero_of_notMem {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ}
     (ht : t ∉ Ioo τ (τ + δ)) : smoothWindow τ δ j t = 0 := by
   have hε : 0 < δ / (4 * ((j : ℝ) + 1)) := by positivity
@@ -446,6 +456,7 @@ private lemma smoothWindow_eq_zero_of_notMem {τ δ : ℝ} (hδ : 0 < δ) (j : �
       (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) hε.le)]
   · simp [smoothWindow, Real.smoothTransition.zero_of_nonpos
       (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (not_lt.mp fun h ↦ ht ⟨hgt, h⟩)) hε.le)]
+
 private lemma smoothWindow_eq_one_of_mem {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ}
     (ht1 : τ + δ / (4 * ((j : ℝ) + 1)) ≤ t) (ht2 : t ≤ τ + δ - δ / (4 * ((j : ℝ) + 1))) :
     smoothWindow τ δ j t = 1 := by
@@ -454,17 +465,21 @@ private lemma smoothWindow_eq_one_of_mem {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) 
   have h2 : 1 ≤ (τ + δ - t) / (δ / (4 * ((j : ℝ) + 1))) := (le_div_iff₀ hε).mpr (by linarith)
   simp [smoothWindow, Real.smoothTransition.one_of_one_le h1,
     Real.smoothTransition.one_of_one_le h2]
+
 private lemma contDiff_smoothWindow {n : ℕ∞} (τ δ : ℝ) (j : ℕ) :
     ContDiff ℝ n (smoothWindow τ δ j) :=
   (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const _)).mul
     (Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).div_const _))
+
 private lemma tendsto_quarter_step (δ : ℝ) :
     Tendsto (fun j : ℕ ↦ δ / (4 * ((j : ℝ) + 1))) atTop (𝓝 0) :=
   (show Tendsto (fun j : ℕ ↦ (δ / 4) * (1 / ((j : ℝ) + 1))) atTop (𝓝 0) by
     simpa only [mul_zero] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (δ / 4)).congr
     fun _ ↦ by field_simp
+
 private def smoothWindowMass (τ δ : ℝ) (j : ℕ) : ℝ := ∫ u in τ..(τ + δ), smoothWindow τ δ j u
+
 private lemma smoothWindowMass_ge {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) :
     δ - δ / (2 * ((j : ℝ) + 1)) ≤ smoothWindowMass τ δ j := by
   let ε : ℝ := δ / (4 * ((j : ℝ) + 1))
@@ -545,10 +560,13 @@ lemma smoothCutoffRamp_of_le {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ} (h
       exact smoothWindow_eq_zero_of_notMem hδ j fun h ↦ not_lt_of_ge hu.2 h.1,
       intervalIntegral.integral_zero]
   simp [smoothCutoffRamp, h0]
+
 @[simp] lemma smoothCutoffRamp_self {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) :
     smoothCutoffRamp τ δ j τ = 1 := smoothCutoffRamp_of_le hδ j le_rfl
+
 lemma smoothCutoffRamp_zero {τ δ : ℝ} (hτ : 0 ≤ τ) (hδ : 0 < δ) (j : ℕ) :
     smoothCutoffRamp τ δ j 0 = 1 := smoothCutoffRamp_of_le hδ j hτ
+
 lemma smoothCutoffRamp_of_ge {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ} (ht : τ + δ ≤ t) :
     smoothCutoffRamp τ δ j t = 0 := by
   have hint := fun a b : ℝ ↦
@@ -562,8 +580,10 @@ lemma smoothCutoffRamp_of_ge {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ} (h
   unfold smoothCutoffRamp; rw [← hsplit, htail, add_zero]
   change 1 - (smoothWindowMass τ δ j)⁻¹ * smoothWindowMass τ δ j = 0
   rw [inv_mul_cancel₀ (lt_of_lt_of_le (half_pos hδ) (smoothWindowMass_ge_half hδ j)).ne', sub_self]
+
 @[simp] lemma smoothCutoffRamp_add_self {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) :
     smoothCutoffRamp τ δ j (τ + δ) = 0 := smoothCutoffRamp_of_ge hδ j le_rfl
+
 lemma deriv_smoothCutoffRamp_nonpos {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) (t : ℝ) :
     deriv (smoothCutoffRamp τ δ j) t ≤ 0 := by
   rw [(hasDerivAt_smoothCutoffRamp τ δ j t).deriv]
@@ -582,6 +602,7 @@ lemma smoothCutoffRamp_nonneg {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) (t : ℝ) :
   rcases le_or_gt t (τ + δ) with ht | ht
   · rw [← smoothCutoffRamp_add_self hδ j]; exact antitone_smoothCutoffRamp hδ j ht
   · rw [smoothCutoffRamp_of_ge hδ j ht.le]
+
 lemma smoothCutoffRamp_le_one {τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) (t : ℝ) :
     smoothCutoffRamp τ δ j t ≤ 1 := by
   rcases le_or_gt t τ with ht | ht
@@ -666,28 +687,35 @@ whenever `0 < δ` and `s + δ ≤ τ`. -/
 
 lemma piecewiseLinearBump_def (s τ δ t : ℝ) :
     piecewiseLinearBump s τ δ t = piecewiseLinearRamp τ δ t - piecewiseLinearRamp s δ t := rfl
+
 lemma piecewiseLinearBump_of_le {s τ δ t : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) (ht : t ≤ s) :
     piecewiseLinearBump s τ δ t = 0 := by
   rw [piecewiseLinearBump_def, piecewiseLinearRamp_of_le hδ (ht.trans hsτ),
     piecewiseLinearRamp_of_le hδ ht, sub_self]
+
 @[simp] lemma piecewiseLinearBump_self_left {s τ δ : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) :
     piecewiseLinearBump s τ δ s = 0 := piecewiseLinearBump_of_le hδ hsτ le_rfl
+
 lemma piecewiseLinearBump_of_mem_left {s τ δ t : ℝ} (hδ : 0 < δ) (hsep : s + δ ≤ τ)
     (ht : t ∈ Icc s (s + δ)) : piecewiseLinearBump s τ δ t = (t - s) / δ := by
   rw [piecewiseLinearBump_def, piecewiseLinearRamp_of_le hδ (ht.2.trans hsep),
     piecewiseLinearRamp_of_mem_Icc hδ ht]; ring
+
 lemma piecewiseLinearBump_of_mem_mid {s τ δ t : ℝ} (hδ : 0 < δ) (ht : t ∈ Icc (s + δ) τ) :
     piecewiseLinearBump s τ δ t = 1 := by
   rw [piecewiseLinearBump_def, piecewiseLinearRamp_of_le hδ ht.2,
     piecewiseLinearRamp_of_ge hδ ht.1, sub_zero]
+
 lemma piecewiseLinearBump_of_mem_right {s τ δ t : ℝ} (hδ : 0 < δ) (hsep : s + δ ≤ τ)
     (ht : t ∈ Icc τ (τ + δ)) : piecewiseLinearBump s τ δ t = (τ - t) / δ + 1 := by
   rw [piecewiseLinearBump_def, piecewiseLinearRamp_of_mem_Icc hδ ht,
     piecewiseLinearRamp_of_ge hδ (hsep.trans ht.1), sub_zero]
+
 lemma piecewiseLinearBump_of_ge {s τ δ t : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) (ht : τ + δ ≤ t) :
     piecewiseLinearBump s τ δ t = 0 := by
   rw [piecewiseLinearBump_def, piecewiseLinearRamp_of_ge hδ ht,
     piecewiseLinearRamp_of_ge hδ (by linarith), sub_self]
+
 lemma continuous_piecewiseLinearBump (s τ δ : ℝ) : Continuous (piecewiseLinearBump s τ δ) :=
   (continuous_piecewiseLinearRamp τ δ).sub (continuous_piecewiseLinearRamp s δ)
 
@@ -708,14 +736,18 @@ lemma smoothBumpCutoff_of_le {s τ δ : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) (j
     (ht : t ≤ s) : smoothBumpCutoff s τ δ j t = 0 := by
   rw [smoothBumpCutoff_def, smoothCutoffRamp_of_le hδ j (ht.trans hsτ),
     smoothCutoffRamp_of_le hδ j ht, sub_self]
+
 @[simp] lemma smoothBumpCutoff_self_left {s τ δ : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) (j : ℕ) :
     smoothBumpCutoff s τ δ j s = 0 := smoothBumpCutoff_of_le hδ hsτ j le_rfl
+
 lemma smoothBumpCutoff_zero {s τ δ : ℝ} (hs : 0 ≤ s) (hδ : 0 < δ) (hsτ : s ≤ τ) (j : ℕ) :
     smoothBumpCutoff s τ δ j 0 = 0 := smoothBumpCutoff_of_le hδ hsτ j hs
+
 lemma smoothBumpCutoff_of_mem_Icc {s τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) {t : ℝ}
     (ht : t ∈ Icc (s + δ) τ) : smoothBumpCutoff s τ δ j t = 1 := by
   rw [smoothBumpCutoff_def, smoothCutoffRamp_of_le hδ j ht.2,
     smoothCutoffRamp_of_ge hδ j ht.1, sub_zero]
+
 lemma smoothBumpCutoff_of_ge {s τ δ : ℝ} (hδ : 0 < δ) (hsτ : s ≤ τ) (j : ℕ) {t : ℝ}
     (ht : τ + δ ≤ t) : smoothBumpCutoff s τ δ j t = 0 := by
   rw [smoothBumpCutoff_def, smoothCutoffRamp_of_ge hδ j ht,
@@ -735,6 +767,7 @@ lemma smoothBumpCutoff_nonneg {s τ δ : ℝ} (hδ : 0 < δ) (hsep : s + δ ≤ 
   · rw [smoothCutoffRamp_of_le hδ j (ht.trans hsep)]
     linarith [smoothCutoffRamp_le_one (τ := s) hδ j t]
   · rw [smoothCutoffRamp_of_ge hδ j ht.le, sub_zero]; exact smoothCutoffRamp_nonneg hδ j t
+
 lemma smoothBumpCutoff_le_one {s τ δ : ℝ} (hδ : 0 < δ) (j : ℕ) (t : ℝ) :
     smoothBumpCutoff s τ δ j t ≤ 1 := by
   rw [smoothBumpCutoff_def]

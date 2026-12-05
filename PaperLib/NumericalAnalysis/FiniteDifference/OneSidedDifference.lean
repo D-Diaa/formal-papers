@@ -148,9 +148,11 @@ theorem forwardSecondOrderDiff_eq_backwardSecondOrderDiff_neg (h : ℝ) (f : ℝ
 
 @[simp] theorem centeredFirstDiff_const (h : ℝ) (c : E) (x : ℝ) :
     centeredFirstDiff h (fun _ ↦ c) x = 0 := by simp [centeredFirstDiff_apply]
+
 @[simp] theorem forwardSecondOrderDiff_const (h : ℝ) (c : E) (x : ℝ) :
     forwardSecondOrderDiff h (fun _ ↦ c) x = 0 := by
   rw [forwardSecondOrderDiff_apply, show (-3 : ℝ) • c + (4 : ℝ) • c - c = 0 by module, smul_zero]
+
 @[simp] theorem backwardSecondOrderDiff_const (h : ℝ) (c : E) (x : ℝ) :
     backwardSecondOrderDiff h (fun _ ↦ c) x = 0 := by
   rw [backwardSecondOrderDiff_eq_forwardSecondOrderDiff_neg]
@@ -158,8 +160,10 @@ theorem forwardSecondOrderDiff_eq_backwardSecondOrderDiff_neg (h : ℝ) (f : ℝ
 
 @[simp] theorem centeredFirstDiff_zero_step (f : ℝ → E) (x : ℝ) :
     centeredFirstDiff 0 f x = 0 := by simp [centeredFirstDiff_apply]
+
 @[simp] theorem forwardSecondOrderDiff_zero_step (f : ℝ → E) (x : ℝ) :
     forwardSecondOrderDiff 0 f x = 0 := by simp [forwardSecondOrderDiff_apply]
+
 @[simp] theorem backwardSecondOrderDiff_zero_step (f : ℝ → E) (x : ℝ) :
     backwardSecondOrderDiff 0 f x = 0 := by simp [backwardSecondOrderDiff_apply]
 
@@ -167,13 +171,16 @@ theorem forwardSecondOrderDiff_eq_backwardSecondOrderDiff_neg (h : ℝ) (f : ℝ
     centeredFirstDiff h (fun y ↦ f y + g y) x =
       centeredFirstDiff h f x + centeredFirstDiff h g x := by
   simp only [centeredFirstDiff_apply]; module
+
 @[simp] theorem centeredFirstDiff_sub (h : ℝ) (f g : ℝ → E) (x : ℝ) :
     centeredFirstDiff h (fun y ↦ f y - g y) x =
       centeredFirstDiff h f x - centeredFirstDiff h g x := by
   simp only [centeredFirstDiff_apply]; module
+
 @[simp] theorem centeredFirstDiff_smul (h a : ℝ) (f : ℝ → E) (x : ℝ) :
     centeredFirstDiff h (fun y ↦ a • f y) x = a • centeredFirstDiff h f x := by
   simp only [centeredFirstDiff_apply]; module
+
 @[simp] theorem centeredFirstDiff_fun_neg (h : ℝ) (f : ℝ → E) (x : ℝ) :
     centeredFirstDiff h (fun y ↦ -f y) x = -centeredFirstDiff h f x := by
   simp only [centeredFirstDiff_apply]; module
@@ -190,13 +197,16 @@ theorem forwardSecondOrderDiff_eq_backwardSecondOrderDiff_neg (h : ℝ) (f : ℝ
     forwardSecondOrderDiff h (fun y ↦ f y + g y) x =
       forwardSecondOrderDiff h f x + forwardSecondOrderDiff h g x := by
   simp only [forwardSecondOrderDiff_apply]; module
+
 @[simp] theorem forwardSecondOrderDiff_sub (h : ℝ) (f g : ℝ → E) (x : ℝ) :
     forwardSecondOrderDiff h (fun y ↦ f y - g y) x =
       forwardSecondOrderDiff h f x - forwardSecondOrderDiff h g x := by
   simp only [forwardSecondOrderDiff_apply]; module
+
 @[simp] theorem forwardSecondOrderDiff_smul (h a : ℝ) (f : ℝ → E) (x : ℝ) :
     forwardSecondOrderDiff h (fun y ↦ a • f y) x = a • forwardSecondOrderDiff h f x := by
   simp only [forwardSecondOrderDiff_apply]; module
+
 @[simp] theorem forwardSecondOrderDiff_fun_neg (h : ℝ) (f : ℝ → E) (x : ℝ) :
     forwardSecondOrderDiff h (fun y ↦ -f y) x = -forwardSecondOrderDiff h f x := by
   simp only [forwardSecondOrderDiff_apply]; module
@@ -205,13 +215,16 @@ theorem forwardSecondOrderDiff_eq_backwardSecondOrderDiff_neg (h : ℝ) (f : ℝ
     backwardSecondOrderDiff h (fun y ↦ f y + g y) x =
       backwardSecondOrderDiff h f x + backwardSecondOrderDiff h g x := by
   simp only [backwardSecondOrderDiff_eq_forwardSecondOrderDiff_neg, forwardSecondOrderDiff_add]
+
 @[simp] theorem backwardSecondOrderDiff_sub (h : ℝ) (f g : ℝ → E) (x : ℝ) :
     backwardSecondOrderDiff h (fun y ↦ f y - g y) x =
       backwardSecondOrderDiff h f x - backwardSecondOrderDiff h g x := by
   simp only [backwardSecondOrderDiff_eq_forwardSecondOrderDiff_neg, forwardSecondOrderDiff_sub]
+
 @[simp] theorem backwardSecondOrderDiff_smul (h a : ℝ) (f : ℝ → E) (x : ℝ) :
     backwardSecondOrderDiff h (fun y ↦ a • f y) x = a • backwardSecondOrderDiff h f x := by
   simp only [backwardSecondOrderDiff_eq_forwardSecondOrderDiff_neg, forwardSecondOrderDiff_smul]
+
 @[simp] theorem backwardSecondOrderDiff_fun_neg (h : ℝ) (f : ℝ → E) (x : ℝ) :
     backwardSecondOrderDiff h (fun y ↦ -f y) x = -backwardSecondOrderDiff h f x := by
   simp only [backwardSecondOrderDiff_eq_forwardSecondOrderDiff_neg,
@@ -1063,9 +1076,11 @@ theorem dirBackwardSecondOrderDiff_eq_dirForwardSecondOrderDiff_neg (k : Fin d) 
 
 @[simp] theorem dirCenteredFirstDiff_const (k : Fin d) (h c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     dirCenteredFirstDiff k h (fun _ ↦ c) x = 0 := centeredFirstDiff_const h c 0
+
 @[simp] theorem dirForwardSecondOrderDiff_const (k : Fin d) (h c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     dirForwardSecondOrderDiff k h (fun _ ↦ c) x = 0 := forwardSecondOrderDiff_const h c 0
+
 @[simp] theorem dirBackwardSecondOrderDiff_const (k : Fin d) (h c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     dirBackwardSecondOrderDiff k h (fun _ ↦ c) x = 0 := backwardSecondOrderDiff_const h c 0

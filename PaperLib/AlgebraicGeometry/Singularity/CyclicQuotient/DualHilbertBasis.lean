@@ -105,7 +105,9 @@ def hjDualVec (a : List ℤ) : ℕ → Fin 2 → ℤ
   | k + 2 => a.getD k 0 • hjDualVec a (k + 1) - hjDualVec a k
 
 @[simp, grind =] theorem hjDualVec_zero (a : List ℤ) : hjDualVec a 0 = ![0, 1] := by rfl
+
 @[simp, grind =] theorem hjDualVec_one (a : List ℤ) : hjDualVec a 1 = ![1, 1] := by rfl
+
 @[simp, grind =] theorem hjDualVec_add_two (a : List ℤ) (k : ℕ) :
     hjDualVec a (k + 2) = a.getD k 0 • hjDualVec a (k + 1) - hjDualVec a k := by rfl
 

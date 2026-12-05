@@ -50,12 +50,15 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- The Laguerre power $\pi_{\mathrm{Lag}}(s, w; x) = d(x, s)^2 - w$ of a point $x \in X$ with
 respect to a site $s \in X$ and real weight $w \in \mathbb{R}$ in a pseudometric space. -/
 def laguerrePower (s : X) (w : ℝ) (x : X) : ℝ := dist x s ^ 2 - w
+
 /-- Definitional unfolding of `Metric.laguerrePower`. -/
 lemma laguerrePower_def (s : X) (w : ℝ) (x : X) :
     laguerrePower s w x = dist x s ^ 2 - w := by rfl
+
 /-- Evaluating the Laguerre power of a site `s` at `s` itself gives `-w`. -/
 @[simp, grind =]
 lemma laguerrePower_self (s : X) (w : ℝ) : laguerrePower s w s = -w := by simp [laguerrePower_def]
+
 /-- With zero weight, the Laguerre power reduces to the squared distance `dist x s ^ 2`. -/
 @[simp, grind =]
 lemma laguerrePower_zero (s x : X) : laguerrePower s 0 x = dist x s ^ 2 := sub_zero _
@@ -74,10 +77,12 @@ and weights $w : \iota \to \mathbb{R}$, consisting of all $x \in X$ minimizing
 `laguerrePower (s j) (w j) x` at $j = i$. -/
 def powerCell {ι : Type*} (s : ι → X) (w : ι → ℝ) (i : ι) : Set X :=
   {x | ∀ j : ι, laguerrePower (s i) (w i) x ≤ laguerrePower (s j) (w j) x}
+
 /-- Definitional set-builder unfolding of `Metric.powerCell`. -/
 lemma powerCell_def {ι : Type*} (s : ι → X) (w : ι → ℝ) (i : ι) :
     powerCell s w i =
       {x | ∀ j : ι, laguerrePower (s i) (w i) x ≤ laguerrePower (s j) (w j) x} := by rfl
+
 /-- Membership characterization of `Metric.powerCell`. -/
 @[simp, grind =]
 lemma mem_powerCell_iff {ι : Type*} {s : ι → X} {w : ι → ℝ} {i : ι} {x : X} :
@@ -89,10 +94,12 @@ $s : \iota \to X$ and weights $w : \iota \to \mathbb{R}$, consisting of all $x \
 Laguerre power at $i$ is strictly smaller than at every $j \ne i$. -/
 def openPowerCell {ι : Type*} (s : ι → X) (w : ι → ℝ) (i : ι) : Set X :=
   {x | ∀ j : ι, j ≠ i → laguerrePower (s i) (w i) x < laguerrePower (s j) (w j) x}
+
 /-- Definitional set-builder unfolding of `Metric.openPowerCell`. -/
 lemma openPowerCell_def {ι : Type*} (s : ι → X) (w : ι → ℝ) (i : ι) :
     openPowerCell s w i =
       {x | ∀ j : ι, j ≠ i → laguerrePower (s i) (w i) x < laguerrePower (s j) (w j) x} := by rfl
+
 /-- Membership characterization of `Metric.openPowerCell`. -/
 @[simp, grind =]
 lemma mem_openPowerCell_iff {ι : Type*} {s : ι → X} {w : ι → ℝ} {i : ι} {x : X} :
@@ -186,9 +193,11 @@ $T^{\mathrm{Lag}}_i(s, w) = \mathrm{Pow}(s, w, i) \setminus \bigcup_{j < i} \mat
 breaking power-diagram ties in favor of the smallest index in `Fin k`. -/
 def lexLaguerreCell {k : ℕ} (s : Fin k → X) (w : Fin k → ℝ) (i : Fin k) : Set X :=
   powerCell s w i \ ⋃ j < i, powerCell s w j
+
 /-- Definitional set-difference unfolding of `Metric.lexLaguerreCell`. -/
 lemma lexLaguerreCell_def {k : ℕ} (s : Fin k → X) (w : Fin k → ℝ) (i : Fin k) :
     lexLaguerreCell s w i = powerCell s w i \ ⋃ j < i, powerCell s w j := by rfl
+
 /-- Membership characterization of `Metric.lexLaguerreCell`. -/
 @[simp, grind =]
 lemma mem_lexLaguerreCell_iff {k : ℕ} {s : Fin k → X} {w : Fin k → ℝ} {i : Fin k} {x : X} :
@@ -276,15 +285,18 @@ $H_{\mathrm{pow}}(p, w_p; q, w_q) =
 \{x \in V \mid 2\langle q - p, x \rangle \le \|q\|^2 - \|p\|^2 + w_p - w_q\}$. -/
 def powerHalfSpace (p : V) (w_p : ℝ) (q : V) (w_q : ℝ) : Set V :=
   {x | 2 * ⟪q - p, x⟫ ≤ ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q}
+
 /-- Definitional set-builder unfolding of `Metric.powerHalfSpace`. -/
 lemma powerHalfSpace_def (p : V) (w_p : ℝ) (q : V) (w_q : ℝ) :
     powerHalfSpace p w_p q w_q =
       {x | 2 * ⟪q - p, x⟫ ≤ ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q} := by rfl
+
 /-- Membership characterization of `Metric.powerHalfSpace`. -/
 @[simp, grind =]
 lemma mem_powerHalfSpace_iff {p : V} {w_p : ℝ} {q : V} {w_q : ℝ} {x : V} :
     x ∈ powerHalfSpace p w_p q w_q ↔
       2 * ⟪q - p, x⟫ ≤ ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q := Iff.rfl
+
 /-- The closed radical half-space of a weighted site `(p, w)` against itself is `Set.univ`. -/
 @[simp, grind =]
 lemma powerHalfSpace_self (p : V) (w : ℝ) : powerHalfSpace p w p w = Set.univ := by ext; simp
@@ -293,15 +305,18 @@ lemma powerHalfSpace_self (p : V) (w : ℝ) : powerHalfSpace p w p w = Set.univ 
 $\{x \in V \mid 2\langle q - p, x \rangle < \|q\|^2 - \|p\|^2 + w_p - w_q\}$. -/
 def openPowerHalfSpace (p : V) (w_p : ℝ) (q : V) (w_q : ℝ) : Set V :=
   {x | 2 * ⟪q - p, x⟫ < ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q}
+
 /-- Definitional set-builder unfolding of `Metric.openPowerHalfSpace`. -/
 lemma openPowerHalfSpace_def (p : V) (w_p : ℝ) (q : V) (w_q : ℝ) :
     openPowerHalfSpace p w_p q w_q =
       {x | 2 * ⟪q - p, x⟫ < ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q} := by rfl
+
 /-- Membership characterization of `Metric.openPowerHalfSpace`. -/
 @[simp, grind =]
 lemma mem_openPowerHalfSpace_iff {p : V} {w_p : ℝ} {q : V} {w_q : ℝ} {x : V} :
     x ∈ openPowerHalfSpace p w_p q w_q ↔
       2 * ⟪q - p, x⟫ < ‖q‖ ^ 2 - ‖p‖ ^ 2 + w_p - w_q := Iff.rfl
+
 /-- The open radical half-space of a weighted site `(p, w)` against itself is empty. -/
 @[simp, grind =]
 lemma openPowerHalfSpace_self (p : V) (w : ℝ) : openPowerHalfSpace p w p w = ∅ := by ext; simp
@@ -398,6 +413,7 @@ of a finite indexed family of cells $T : \iota \to \mathrm{Set}\,X$. -/
 noncomputable def laguerreDistortion (μ : Measure X) {ι : Type*} [Fintype ι]
     (T : ι → Set X) (s : ι → X) (w : ι → ℝ) : ℝ :=
   ∑ i : ι, ∫ x in T i, laguerrePower (s i) (w i) x ∂μ
+
 /-- Definitional sum-of-integrals unfolding of `Metric.laguerreDistortion`. -/
 lemma laguerreDistortion_def (μ : Measure X) {ι : Type*} [Fintype ι]
     (T : ι → Set X) (s : ι → X) (w : ι → ℝ) :
@@ -408,6 +424,7 @@ $E_\mu(s, w) = \mathcal{E}_\mu(T^{\mathrm{Lag}}(s, w), s, w)$ evaluated on the l
 Laguerre partition `Metric.lexLaguerreCell s w`. -/
 noncomputable def marginalLaguerreEnergy (μ : Measure X) {k : ℕ} (s : Fin k → X)
     (w : Fin k → ℝ) : ℝ := laguerreDistortion μ (lexLaguerreCell s w) s w
+
 /-- Definitional unfolding of `Metric.marginalLaguerreEnergy`. -/
 lemma marginalLaguerreEnergy_def (μ : Measure X) {k : ℕ} (s : Fin k → X) (w : Fin k → ℝ) :
     marginalLaguerreEnergy μ s w = laguerreDistortion μ (lexLaguerreCell s w) s w := by rfl
@@ -423,13 +440,16 @@ point $s_0 \in V$ under a measure $\mu$: equal to $s_0$ when $\mu(A) = 0$ and to
 $\mu(A)^{-1} \int_A x\,d\mu(x)$ otherwise. -/
 noncomputable def cellCentroid (μ : Measure V) (A : Set V) (s₀ : V) : V :=
   if μ A = 0 then s₀ else (μ.real A)⁻¹ • ∫ x in A, x ∂μ
+
 /-- Definitional piecewise unfolding of `Metric.cellCentroid`. -/
 lemma cellCentroid_def (μ : Measure V) (A : Set V) (s₀ : V) :
     cellCentroid μ A s₀ = if μ A = 0 then s₀ else (μ.real A)⁻¹ • ∫ x in A, x ∂μ := by rfl
+
 /-- On a $\mu$-null set `A`, `Metric.cellCentroid` returns the fallback point `s₀`. -/
 @[simp, grind =]
 lemma cellCentroid_of_measure_eq_zero {μ : Measure V} {A : Set V} (hA : μ A = 0) (s₀ : V) :
     cellCentroid μ A s₀ = s₀ := by simp [cellCentroid_def, hA]
+
 /-- On a set `A` of nonzero $\mu$-measure, `Metric.cellCentroid` equals the normalized Bochner
 integral `(μ.real A)⁻¹ • ∫ x in A, x ∂μ`. -/
 lemma cellCentroid_of_measure_ne_zero {μ : Measure V} {A : Set V} (hA : μ A ≠ 0) (s₀ : V) :
@@ -440,9 +460,11 @@ $\Lambda_{\mu, w}(s)_i = \mathrm{cent}_\mu(T^{\mathrm{Lag}}_i(s, w), s_i)$, movi
 to the centroid of its lexicographic Laguerre cell (retaining $s_i$ if that cell is $\mu$-null). -/
 noncomputable def lloydStep (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k → V)
     (i : Fin k) : V := cellCentroid μ (lexLaguerreCell s w i) (s i)
+
 /-- Definitional unfolding of `Metric.lloydStep`. -/
 lemma lloydStep_def (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k → V) :
     lloydStep μ w s = fun i ↦ cellCentroid μ (lexLaguerreCell s w i) (s i) := by rfl
+
 /-- Coordinate evaluation of `Metric.lloydStep μ w s` at index `i`. -/
 @[simp, grind =]
 lemma lloydStep_apply (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k → V) (i : Fin k) :
@@ -452,9 +474,11 @@ lemma lloydStep_apply (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k 
 Lloyd's update map (`lloydStep μ w s = s`), i.e., a centroidal Laguerre configuration. -/
 def IsCentroidalLaguerreConfig (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k → V) : Prop :=
   lloydStep μ w s = s
+
 /-- Definitional unfolding of `Metric.IsCentroidalLaguerreConfig`. -/
 lemma isCentroidalLaguerreConfig_def (μ : Measure V) {k : ℕ} (w : Fin k → ℝ) (s : Fin k → V) :
     IsCentroidalLaguerreConfig μ w s = (lloydStep μ w s = s) := by rfl
+
 /-- Equivalence unfolding of `Metric.IsCentroidalLaguerreConfig`. -/
 @[simp, grind =]
 lemma isCentroidalLaguerreConfig_iff {μ : Measure V} {k : ℕ} {w : Fin k → ℝ} {s : Fin k → V} :
@@ -797,6 +821,7 @@ section RealStrictDescentWitness
 $\mu = \frac{1}{2}(\delta_0 + \delta_2)$ on $\mathbb{R}$. -/
 noncomputable def twoPointSymmetricDirac : Measure ℝ :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac (0 : ℝ) + Measure.dirac 2)
+
 /-- Definitional unfolding of `Metric.twoPointSymmetricDirac`. -/
 lemma twoPointSymmetricDirac_def :
     twoPointSymmetricDirac = (1 / 2 : ℝ≥0∞) • (Measure.dirac (0 : ℝ) + Measure.dirac 2) := by rfl

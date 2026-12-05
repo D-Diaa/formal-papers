@@ -59,6 +59,7 @@ theorem secretaryThresholdProb_apply (m r : ℕ) : secretaryThresholdProb m r =
 private lemma secretaryThresholdProb_one {m : ℕ} (hm : 1 ≤ m) :
     secretaryThresholdProb m 1 = (m : ℝ)⁻¹ := by
   rw [secretaryThresholdProb_apply, ite_eq_right (by omega), ite_eq_left rfl]
+
 private lemma secretaryThresholdProb_of_two_le {m r : ℕ} (hr : 2 ≤ r) (hrm : r ≤ m) :
     secretaryThresholdProb m r =
       ((r - 1 : ℕ) : ℝ) / (m : ℝ) * ∑ t ∈ Finset.Icc r m, ((t - 1 : ℕ) : ℝ)⁻¹ := by
@@ -280,10 +281,13 @@ private noncomputable def insertLastPerm {k : ℕ} (i : Fin (k + 1)) (σ : Equiv
     · simp at hab
     · exact congrArg Fin.castSucc
         (σ.injective ((Fin.strictMono_succAbove i).injective (by simpa using hab)))
+
 @[simp] private lemma insertLastPerm_last {k : ℕ} (i : Fin (k + 1)) (σ : Equiv.Perm (Fin k)) :
     insertLastPerm i σ (Fin.last k) = i := by simp [insertLastPerm]
+
 @[simp] private lemma insertLastPerm_castSucc {k : ℕ} (i : Fin (k + 1)) (σ : Equiv.Perm (Fin k))
     (j : Fin k) : insertLastPerm i σ j.castSucc = i.succAbove (σ j) := by simp [insertLastPerm]
+
 private noncomputable def insertLastPermEquiv (k : ℕ) :
     Fin (k + 1) × Equiv.Perm (Fin k) ≃ Equiv.Perm (Fin (k + 1)) :=
   Equiv.ofBijective (fun p ↦ insertLastPerm p.1 p.2) <| by
@@ -293,8 +297,10 @@ private noncomputable def insertLastPermEquiv (k : ℕ) :
     obtain rfl : i = i' := by simpa using congr($h (Fin.last k))
     exact Prod.ext rfl (Equiv.ext fun j ↦
       (Fin.strictMono_succAbove i).injective (by simpa using congr($h j.castSucc)))
+
 @[simp] private lemma insertLastPermEquiv_apply (k : ℕ) (p : Fin (k + 1) × Equiv.Perm (Fin k)) :
     insertLastPermEquiv k p = insertLastPerm p.1 p.2 := by simp [insertLastPermEquiv]
+
 private lemma relativeOrderPrefix_castSucc_insertLastPerm {k : ℕ} (i : Fin (k + 1))
     (σ : Equiv.Perm (Fin k)) (s : Fin k) :
     relativeOrderPrefix s.castSucc (insertLastPerm i σ) = relativeOrderPrefix s σ := by
@@ -303,6 +309,7 @@ private lemma relativeOrderPrefix_castSucc_insertLastPerm {k : ℕ} (i : Fin (k 
     insertLastPerm_castSucc i σ ⟨r.1, Nat.lt_of_le_of_lt (Nat.le_of_lt_succ r.2) s.2⟩
   rw [relativeOrderPrefix_def, relativeOrderPrefix_def, hpref]
   exact sort_comp_strictMono (Fin.strictMono_succAbove i) (secretaryPrefix s σ)
+
 private lemma forall_le_insertLastPerm_last_iff {k : ℕ} (i : Fin (k + 1))
     (σ : Equiv.Perm (Fin k)) :
     (∀ j : Fin (k + 1), insertLastPerm i σ j ≤ insertLastPerm i σ (Fin.last k)) ↔
@@ -310,6 +317,7 @@ private lemma forall_le_insertLastPerm_last_iff {k : ℕ} (i : Fin (k + 1))
   rw [insertLastPerm_last]
   exact ⟨fun h ↦ le_antisymm (Fin.le_last i) (by simpa using h ((insertLastPerm i σ).symm
     (Fin.last k))), fun h _ ↦ h ▸ Fin.le_last _⟩
+
 private lemma forall_le_insertLastPerm_castSucc_iff {k : ℕ} (i : Fin (k + 1))
     (σ : Equiv.Perm (Fin k)) (s : Fin k) :
     (∀ j : Fin (k + 1), insertLastPerm i σ j ≤ insertLastPerm i σ s.castSucc) ↔
@@ -330,20 +338,24 @@ private lemma forall_le_insertLastPerm_castSucc_iff {k : ℕ} (i : Fin (k + 1))
       · simp only [Fin.lt_def, Fin.val_castSucc, hσtop] at hcmp; omega
       · simp only [Fin.val_succ, Fin.val_last, hσtop]; omega
     rw [hlast]; exact fun _ ↦ Fin.le_last _
+
 private def stopProbOnPrefix {α : Type*} [LinearOrder α] {m : ℕ} (π : RankSecretaryRule m)
     (k : ℕ) (hk : k + 1 ≤ m) (u : Fin (k + 1) → α) : ℝ :=
   (∏ s : Fin k, (1 - π.stopProb ⟨s.1, by omega⟩ (relativeOrderPrefix s.castSucc u))) *
     π.stopProb ⟨k, hk⟩ (Tuple.sort u)
+
 private lemma stopProbOnPrefix_comp_strictMono {α β : Type*} [LinearOrder α] [LinearOrder β]
     {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk : k + 1 ≤ m) {g : α → β} (hg : StrictMono g)
     (u : Fin (k + 1) → α) : stopProbOnPrefix π k hk (g ∘ u) = stopProbOnPrefix π k hk u := by
   dsimp only [stopProbOnPrefix, relativeOrderPrefix]; rw [sort_comp_strictMono hg]; congr 1
   exact Finset.prod_congr rfl fun s _ ↦
     congrArg (1 - π.stopProb _ ·) (sort_comp_strictMono hg (secretaryPrefix s.castSucc u))
+
 private noncomputable def stepWinAvg {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk : k + 1 ≤ m)
     (n : ℕ) (hn : k + 1 ≤ n) : ℝ :=
   ((n.factorial : ℝ)⁻¹) * ∑ σ : Equiv.Perm (Fin n), if (∀ j : Fin n, σ j ≤ σ ⟨k, hn⟩) then
     stopProbOnPrefix π k hk (fun r : Fin (k + 1) ↦ σ ⟨r.1, by omega⟩) else 0
+
 private lemma stepWinAvg_succ {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk : k + 1 ≤ m)
     (n : ℕ) (hn : k + 1 ≤ n) :
     stepWinAvg π k hk (n + 1) (by omega) = ((n : ℝ) / (n + 1)) * stepWinAvg π k hk n hn := by
@@ -367,6 +379,7 @@ private lemma stepWinAvg_succ {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk
       Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
     field_simp [(by positivity : (n : ℝ) + 1 ≠ 0),
       (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n) : (n.factorial : ℝ) ≠ 0)]
+
 private lemma stepWinAvg_eq {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk : k + 1 ≤ m)
     (n : ℕ) (hn : k + 1 ≤ n) :
     stepWinAvg π k hk n hn = ((k + 1 : ℝ) / n) * stepWinAvg π k hk (k + 1) le_rfl := by
@@ -376,12 +389,15 @@ private lemma stepWinAvg_eq {m : ℕ} (π : RankSecretaryRule m) (k : ℕ) (hk :
     rw [stepWinAvg_succ π k hk d hd, ih]; push_cast
     field_simp [(by exact_mod_cast (by omega : d ≠ 0) : (d : ℝ) ≠ 0),
       (by positivity : (d : ℝ) + 1 ≠ 0)]
+
 private def prefixReachProb {m : ℕ} (π : RankSecretaryRule m) (k : ℕ)
     (σ : Equiv.Perm (Fin k)) : ℝ :=
   if hk : k ≤ m then
     ∏ s : Fin k, (1 - π.stopProb ⟨s.1, by omega⟩ (relativeOrderPrefix s σ)) else 0
+
 private noncomputable def reachPotential {m : ℕ} (π : RankSecretaryRule m) (U : ℕ → ℝ) (k : ℕ) :
     ℝ := U k * (k.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin k), prefixReachProb π k σ
+
 private lemma reachPotential_sub_stepWinAvg {m : ℕ} (π : RankSecretaryRule m) (U : ℕ → ℝ)
     {k : ℕ} (hk : k < m) :
     reachPotential π U k - reachPotential π U (k + 1) - stepWinAvg π k hk m hk =
@@ -436,6 +452,7 @@ private lemma reachPotential_sub_stepWinAvg {m : ℕ} (π : RankSecretaryRule m)
   set S := ∑ j : Fin k,
     (1 - π.stopProb ⟨k, hk⟩ (Tuple.sort (insertLastPerm j.castSucc σ))) * U (k + 1)
   field_simp [hk1, hm_ne]; ring
+
 private lemma rankSecretaryWinProb_eq_sum_stepWinAvg {m : ℕ} (π : RankSecretaryRule m) :
     rankSecretaryWinProb π = ∑ t : Fin m, stepWinAvg π t.1 t.2 m t.2 := by
   rw [rankSecretaryWinProb_def, Fintype.card_perm, Fintype.card_fin, Finset.sum_comm,
@@ -447,11 +464,13 @@ private lemma rankSecretaryWinProb_eq_sum_stepWinAvg {m : ℕ} (π : RankSecreta
     (fun _ _ _ _ hab ↦ Fin.ext (Fin.mk.inj_iff.mp hab))
     (fun b _ ↦ ⟨⟨b.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, rfl⟩)
     (fun _ _ ↦ by congr 2)
+
 private lemma sum_Ico_sub_real (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     ∑ k ∈ Finset.Ico a b, (f (k + 1) - f k) = f b - f a := by
   induction b, hab using Nat.le_induction with
   | base => simp
   | succ d hd ih => rw [Finset.sum_Ico_succ_top hd, ih]; ring
+
 private lemma sum_reachPotential_sub {m : ℕ} (π : RankSecretaryRule m) (U : ℕ → ℝ)
     (hUm : U m = 0) :
     (∑ t : Fin m, (reachPotential π U t.1 - reachPotential π U (t.1 + 1))) = U 0 := by
@@ -462,6 +481,7 @@ private lemma sum_reachPotential_sub {m : ℕ} (π : RankSecretaryRule m) (U : �
       (fun k hk ↦ ⟨⟨k, (Finset.mem_Ico.mp hk).2⟩, Finset.mem_univ _, rfl⟩) (fun _ _ ↦ by ring)
   rw [hbij, Finset.sum_neg_distrib, sum_Ico_sub_real _ (Nat.zero_le m)]
   simp [reachPotential, prefixReachProb, hUm]
+
 private lemma sum_Icc_sub_one_inv_eq_Ico {m r : ℕ} (hr : 2 ≤ r) :
     ∑ t ∈ Finset.Icc r m, ((t - 1 : ℕ) : ℝ)⁻¹ = ∑ k ∈ Finset.Ico (r - 1) m, (k : ℝ)⁻¹ :=
   Finset.sum_bij (fun t _ ↦ t - 1)
@@ -472,6 +492,7 @@ private lemma sum_Icc_sub_one_inv_eq_Ico {m r : ℕ} (hr : 2 ≤ r) :
     (fun k hk ↦ by
       obtain ⟨_, _⟩ := Finset.mem_Ico.mp hk
       exact ⟨k + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩) (fun _ _ ↦ rfl)
+
 private lemma secretaryThresholdProb_step_rec {m k : ℕ} (hk : k < m) :
     secretaryThresholdProb m (k + 1) =
       ((k + 1 : ℝ)⁻¹) * ((k + 1 : ℝ) / m + (k : ℝ) * secretaryThresholdProb m (k + 2)) := by
@@ -532,12 +553,14 @@ private noncomputable def secBellman (m k : ℕ) : ℝ :=
   if k < m then ((k + 1 : ℝ)⁻¹) *
     (max ((k + 1 : ℝ) / m) (secBellman m (k + 1)) + (k : ℝ) * secBellman m (k + 1)) else 0
 termination_by m - k
+
 private lemma secBellman_nonneg (m k : ℕ) : 0 ≤ secBellman m k := by
   rw [secBellman]; split_ifs with hlt
   · have hmax := (secBellman_nonneg m (k + 1)).trans (le_max_right ((k + 1 : ℝ) / m) _)
     have := secBellman_nonneg m (k + 1); positivity
   · exact le_rfl
 termination_by m - k
+
 private lemma secBellman_anti (m : ℕ) : Antitone (secBellman m) := by
   refine antitone_nat_of_succ_le fun k ↦ ?_
   by_cases hlt : k < m
@@ -549,6 +572,7 @@ private lemma secBellman_anti (m : ℕ) : Antitone (secBellman m) := by
             field_simp [hk1.ne']; ring
       _ ≤ _ := by gcongr
   · rw [secBellman, ite_eq_right (by omega), secBellman, ite_eq_right hlt]
+
 private lemma exists_threshold_secBellman_eq {m : ℕ} (hm : 1 ≤ m) :
     ∃ r ∈ Finset.Icc 1 m, secBellman m 0 = secretaryThresholdProb m r := by
   classical
@@ -637,11 +661,13 @@ private lemma inv_add_one_le_log_sub {x : ℝ} (hx : 0 < x) :
   have hlog := Real.log_le_sub_one_of_pos (div_pos hx hx1)
   rw [Real.log_div hx.ne' hx1.ne'] at hlog
   linarith [show x / (x + 1) - 1 = -(x + 1)⁻¹ by field_simp [hx1.ne']; ring]
+
 private lemma log_sub_le_inv {x : ℝ} (hx : 0 < x) : Real.log (x + 1) - Real.log x ≤ x⁻¹ := by
   have hx1 : 0 < x + 1 := by linarith
   have hlog := Real.log_le_sub_one_of_pos (div_pos hx1 hx)
   rw [Real.log_div hx1.ne' hx.ne'] at hlog
   linarith [show (x + 1) / x - 1 = x⁻¹ by field_simp [hx.ne']; ring]
+
 private lemma neg_mul_log_le_secretaryThresholdProb {m r : ℕ} (hr : 2 ≤ r) (hrm : r ≤ m) :
     -(((r - 1 : ℕ) : ℝ) / m) * Real.log (((r - 1 : ℕ) : ℝ) / m) ≤
       secretaryThresholdProb m r := by
@@ -656,6 +682,7 @@ private lemma neg_mul_log_le_secretaryThresholdProb {m r : ℕ} (hr : 2 ≤ r) (
   exact Finset.sum_le_sum fun k hk ↦ by
     have := (Finset.mem_Ico.mp hk).1
     simpa [Nat.cast_add, Nat.cast_one] using log_sub_le_inv (by exact_mod_cast (by omega : 0 < k))
+
 private lemma secretaryThresholdProb_le_inv_sub_mul_log {m r : ℕ} (hr : 2 ≤ r) (hrm : r ≤ m) :
     secretaryThresholdProb m r ≤
       (m : ℝ)⁻¹ - (((r - 1 : ℕ) : ℝ) / m) * Real.log (((r - 1 : ℕ) : ℝ) / m) := by
@@ -685,6 +712,7 @@ private lemma secretaryThresholdProb_le_inv_sub_mul_log {m r : ℕ} (hr : 2 ≤ 
           (((r - 1 : ℕ) : ℝ)⁻¹ + (Real.log (m : ℝ) - Real.log ((r - 1 : ℕ) : ℝ))) := by gcongr
     _ = (m : ℝ)⁻¹ - (((r - 1 : ℕ) : ℝ) / m) * Real.log (((r - 1 : ℕ) : ℝ) / m) := by
           rw [Real.log_div hr1_pos.ne' hm_pos.ne']; field_simp [hr1_pos.ne', hm_pos.ne']; ring
+
 private lemma neg_mul_log_le_exp_neg_one {x : ℝ} (hx : 0 < x) :
     -x * Real.log x ≤ Real.exp (-1) := by
   have hlog := Real.log_le_sub_one_of_pos (div_pos (Real.exp_pos (-1)) hx)

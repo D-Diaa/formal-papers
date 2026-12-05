@@ -52,9 +52,11 @@ variable {R A B : Type*} [CommSemiring R] [AddCommMonoid A] [Module R A]
 
 private def optBullet (C : ComTriAlgebra R A) : Option A → Option A → Option A
   | none, y => y | x, none => x | some a, some b => some (C.bullet a b)
+
 private lemma optBullet_comm (C : ComTriAlgebra R A) (x y : Option A) :
     optBullet C x y = optBullet C y x := by
   rcases x with _ | a <;> rcases y with _ | b <;> simp [optBullet, C.bullet_comm]
+
 private lemma optBullet_assoc (C : ComTriAlgebra R A) (x y z : Option A) :
     optBullet C (optBullet C x y) z = optBullet C x (optBullet C y z) := by
   rcases x with _ | a <;> rcases y with _ | b <;> rcases z with _ | c <;>
@@ -62,14 +64,17 @@ private lemma optBullet_assoc (C : ComTriAlgebra R A) (x y z : Option A) :
 
 private def foldOptBullet (C : ComTriAlgebra R A) (s : Multiset A) : Option A :=
   @Multiset.fold (Option A) (optBullet C) ⟨optBullet_comm C⟩ ⟨optBullet_assoc C⟩ none (s.map some)
+
 private lemma foldOptBullet_cons (C : ComTriAlgebra R A) (a : A) (s : Multiset A) :
     foldOptBullet C (a ::ₘ s) = optBullet C (some a) (foldOptBullet C s) := by
   let hc : Std.Commutative (optBullet C) := ⟨optBullet_comm C⟩
   let ha : Std.Associative (optBullet C) := ⟨optBullet_assoc C⟩
   change @Multiset.fold (Option A) (optBullet C) hc ha none ((a ::ₘ s).map some) = _
   rw [Multiset.map_cons, @Multiset.fold_cons_left (Option A) (optBullet C) hc ha]; rfl
+
 private lemma foldOptBullet_singleton (C : ComTriAlgebra R A) (a : A) :
     foldOptBullet C {a} = some a := by rw [← Multiset.cons_zero, foldOptBullet_cons]; rfl
+
 private lemma foldOptBullet_add (C : ComTriAlgebra R A) (s₁ s₂ : Multiset A) :
     foldOptBullet C (s₁ + s₂) = optBullet C (foldOptBullet C s₁) (foldOptBullet C s₂) := by
   let hc : Std.Commutative (optBullet C) := ⟨optBullet_comm C⟩
@@ -80,20 +85,25 @@ private lemma foldOptBullet_add (C : ComTriAlgebra R A) (s₁ s₂ : Multiset A)
 
 private def bulletMultiset (C : ComTriAlgebra R A) (s : Multiset A) : A :=
   (foldOptBullet C s).getD 0
+
 private lemma bulletMultiset_eq (C : ComTriAlgebra R A) (s : Multiset A) :
     bulletMultiset C s = (foldOptBullet C s).getD 0 := rfl
+
 private lemma foldOptBullet_eq_some_bulletMultiset (C : ComTriAlgebra R A) {s : Multiset A}
     (hs : s ≠ 0) : foldOptBullet C s = some (bulletMultiset C s) := by
   rw [bulletMultiset_eq]; induction s using Multiset.induction_on with
   | empty => exact absurd rfl hs
   | cons a t _ => rw [foldOptBullet_cons]; cases foldOptBullet C t <;> rfl
+
 private lemma bulletMultiset_singleton (C : ComTriAlgebra R A) (a : A) :
     bulletMultiset C {a} = a := by rw [bulletMultiset_eq, foldOptBullet_singleton]; rfl
+
 private lemma bulletMultiset_add (C : ComTriAlgebra R A) {s₁ s₂ : Multiset A}
     (h₁ : s₁ ≠ 0) (h₂ : s₂ ≠ 0) :
     bulletMultiset C (s₁ + s₂) = C.bullet (bulletMultiset C s₁) (bulletMultiset C s₂) := by
   rw [bulletMultiset_eq, foldOptBullet_add, foldOptBullet_eq_some_bulletMultiset C h₁,
     foldOptBullet_eq_some_bulletMultiset C h₂]; rfl
+
 private lemma bulletMultiset_cons_of_ne_zero (C : ComTriAlgebra R A) (a : A) {s : Multiset A}
     (hs : s ≠ 0) : bulletMultiset C (a ::ₘ s) = C.bullet a (bulletMultiset C s) := by
   rw [← Multiset.singleton_add, bulletMultiset_add C (Multiset.singleton_ne_zero a) hs,
@@ -101,15 +111,20 @@ private lemma bulletMultiset_cons_of_ne_zero (C : ComTriAlgebra R A) (a : A) {s 
 
 private def starTail (C : ComTriAlgebra R A) (x : A) (t : Multiset A) : A :=
   @Multiset.foldl A A (fun u y ↦ C.star u y) ⟨C.star_star_right_comm⟩ x t
+
 private lemma starTail_zero (C : ComTriAlgebra R A) (x : A) : starTail C x 0 = x := rfl
+
 private lemma starTail_cons (C : ComTriAlgebra R A) (x y : A) (t : Multiset A) :
     starTail C x (y ::ₘ t) = starTail C (C.star x y) t :=
   @Multiset.foldl_cons A A (fun u z ↦ C.star u z) ⟨C.star_star_right_comm⟩ x y t
+
 private lemma starTail_add (C : ComTriAlgebra R A) (x : A) (t₁ t₂ : Multiset A) :
     starTail C x (t₁ + t₂) = starTail C (starTail C x t₁) t₂ :=
   @Multiset.foldl_add A A (fun u z ↦ C.star u z) ⟨C.star_star_right_comm⟩ x t₁ t₂
+
 private lemma starTail_singleton (C : ComTriAlgebra R A) (x y : A) :
     starTail C x {y} = C.star x y := rfl
+
 private lemma starTail_cons_eq_star (C : ComTriAlgebra R A) (x y : A) (t : Multiset A) :
     starTail C x (y ::ₘ t) = C.star (starTail C x t) y := by
   rw [← Multiset.singleton_add, add_comm, starTail_add, starTail_singleton]
@@ -121,18 +136,21 @@ private lemma starTail_add_left (C : ComTriAlgebra R A) (x₁ x₂ : A) (t : Mul
   | cons y s ih =>
     rw [starTail_cons_eq_star, starTail_cons_eq_star, starTail_cons_eq_star, ih,
       map_add, LinearMap.add_apply]
+
 private lemma starTail_smul_left (C : ComTriAlgebra R A) (r : R) (x : A) (t : Multiset A) :
     starTail C (r • x) t = r • starTail C x t := by
   induction t using Multiset.induction_on with
   | empty => rfl
   | cons y s ih =>
     rw [starTail_cons_eq_star, starTail_cons_eq_star, ih, map_smul, LinearMap.smul_apply]
+
 private lemma star_starTail (C : ComTriAlgebra R A) (x y : A) (t : Multiset A) :
     C.star x (starTail C y t) = starTail C x (y ::ₘ t) := by
   induction t using Multiset.induction_on with
   | empty => rfl
   | cons z s ih =>
     rw [starTail_cons_eq_star, ← C.star_star, ih, ← starTail_cons_eq_star, Multiset.cons_swap]
+
 private lemma star_bulletMultiset (C : ComTriAlgebra R A) (x : A) {s : Multiset A} (hs : s ≠ 0) :
     C.star x (bulletMultiset C s) = starTail C x s := by
   induction s using Multiset.induction_on generalizing x with
@@ -142,11 +160,13 @@ private lemma star_bulletMultiset (C : ComTriAlgebra R A) (x : A) {s : Multiset 
     · rw [Multiset.cons_zero, bulletMultiset_singleton, starTail_singleton]
     · rw [bulletMultiset_cons_of_ne_zero C y ht, C.star_bullet, ← C.star_star,
         ih (C.star x y) ht, starTail_cons]
+
 private lemma bullet_starTail_left (C : ComTriAlgebra R A) (x y : A) (t : Multiset A) :
     C.bullet (starTail C x t) y = starTail C (C.bullet x y) t := by
   induction t using Multiset.induction_on with
   | empty => rfl
   | cons z s ih => rw [starTail_cons_eq_star, C.bullet_star_left, ih, starTail_cons_eq_star]
+
 private lemma bullet_starTail_right (C : ComTriAlgebra R A) (x y : A) (t : Multiset A) :
     C.bullet x (starTail C y t) = starTail C (C.bullet x y) t := by
   rw [C.bullet_comm x, bullet_starTail_left, C.bullet_comm y x]
@@ -197,6 +217,7 @@ private lemma map_bulletMultiset {C₁ : ComTriAlgebra R A} {C₂ : ComTriAlgebr
     · have hmt : t.map φ ≠ 0 := by simpa only [ne_eq, Multiset.map_eq_zero] using ht
       simp only [Multiset.map_cons, bulletMultiset_cons_of_ne_zero C₁ a ht,
         bulletMultiset_cons_of_ne_zero C₂ (φ a) hmt, φ.map_bullet, ih ht]
+
 private lemma map_starTail {C₁ : ComTriAlgebra R A} {C₂ : ComTriAlgebra R B}
     (φ : ComTriHom C₁ C₂) (x : A) (t : Multiset A) :
     φ (starTail C₁ x t) = starTail C₂ (φ x) (t.map φ) := by
@@ -226,14 +247,17 @@ private lemma finset_val_map_update_of_notMem {α β : Type*} [DecidableEq α]
     S.val.map (Function.update a k u) = S.val.map a :=
   Multiset.map_congr rfl fun r hr ↦
     Function.update_of_ne (by rintro rfl; exact hk (Finset.mem_def.mpr hr)) u a
+
 private lemma finset_val_map_update_of_mem {α β : Type*} [DecidableEq α]
     {S : Finset α} {k : α} (hk : k ∈ S) (a : α → β) (u : β) :
     S.val.map (Function.update a k u) = u ::ₘ (S.erase k).val.map a := by
   rw [show S.val = k ::ₘ (S.erase k).val by rw [Finset.erase_val, Multiset.cons_erase hk],
     Multiset.map_cons, Function.update_self,
     finset_val_map_update_of_notMem (Finset.notMem_erase k S)]
+
 private lemma finset_val_ne_zero_of_nonempty {α : Type*} {S : Finset α} (hS : S.Nonempty) :
     S.val ≠ 0 := by rcases hS with ⟨x, hx⟩; exact Multiset.ne_zero_iff_exists_mem.mpr ⟨x, hx⟩
+
 private lemma finset_map_val_ne_zero_of_nonempty {α β : Type*} {S : Finset α}
     (hS : S.Nonempty) (a : α → β) : S.val.map a ≠ 0 := by
   simpa only [ne_eq, Multiset.map_eq_zero] using finset_val_ne_zero_of_nonempty hS
@@ -324,6 +348,7 @@ private lemma subsetMonomial_three_singleton_helper (C : ComTriAlgebra R A) (a :
   rw [subsetMonomial_apply_evalHeadTail, hJ, pair_val hjk]
   simp only [evalHeadTail_eq, Finset.singleton_val, Multiset.map_singleton, Multiset.map_cons,
     bulletMultiset_singleton, starTail_cons, starTail_singleton]
+
 private lemma subsetMonomial_three_pair_helper (C : ComTriAlgebra R A) (a : Fin 3 → A)
     (i j k : Fin 3) (hij : i ≠ j) {hij_ne : ({i, j} : Finset (Fin 3)).Nonempty}
     (hJ : (Finset.univ : Finset (Fin 3)) \ {i, j} = {k}) :
@@ -391,10 +416,12 @@ private lemma union_val_of_disjoint {α : Type*} [DecidableEq α] {s t : Finset 
   by_cases hxs : x ∈ s
   · simp [hxs, Finset.disjoint_left.mp h hxs]
   · simp [hxs]
+
 private lemma finset_val_add_sdiff_univ {α : Type*} [Fintype α] [DecidableEq α] (S : Finset α) :
     S.val + (Finset.univ \ S).val = (Finset.univ : Finset α).val := by
   rw [← union_val_of_disjoint disjoint_sdiff_self_right,
     Finset.union_sdiff_of_subset (Finset.subset_univ S)]
+
 private lemma insert_val_of_notMem {α : Type*} [DecidableEq α] {x : α} {S : Finset α}
     (hx : x ∉ S) : (insert x S).val = x ::ₘ S.val := by
   rw [← Finset.cons_eq_insert x S hx, Finset.cons_val]
@@ -410,6 +437,7 @@ private lemma boundary_star_left (C : ComTriAlgebra R A) {n : ℕ}
   rw [star_evalHeadTail C (finset_map_val_ne_zero_of_nonempty I'.2 (a ∘ e))]; congr 1
   rw [zero_add, ← Multiset.map_add, finset_val_add_sdiff_univ I'.1, hs, Finset.map_val,
     Multiset.map_map]
+
 private lemma boundary_star_right (C : ComTriAlgebra R A) {n : ℕ}
     (I' : {S : Finset (Fin n) // S.Nonempty}) (a : Fin (n + 1) → A)
     (p : Fin (n + 1)) (e : Fin n ↪ Fin (n + 1)) (hp : p ∉ (Finset.univ \ I'.1).map e)
@@ -422,6 +450,7 @@ private lemma boundary_star_right (C : ComTriAlgebra R A) {n : ℕ}
   · rw [Finset.map_val, Multiset.map_map]
   · rw [add_zero, hsdiff, insert_val_of_notMem hp, Finset.map_val, Multiset.map_cons,
       Multiset.map_map, ← Multiset.singleton_add, add_comm]
+
 private lemma boundary_bullet_left (C : ComTriAlgebra R A) {n : ℕ}
     (I' : {S : Finset (Fin n) // S.Nonempty}) (a : Fin (n + 1) → A)
     (p : Fin (n + 1)) (e : Fin n ↪ Fin (n + 1)) (hp : p ∉ I'.1.map e)
@@ -502,12 +531,14 @@ private lemma contractNth_castSucc_apply_of_ne {α : Type*} {n : ℕ} (j k : Fin
   · rw [Fin.contractNth_apply_of_gt j.castSucc op a k (by simpa using hgt),
       Fin.succAboveEmb_apply, Fin.succAbove_of_le_castSucc _ _
         (Fin.le_def.mpr (by simp only [Fin.val_succ, Fin.val_castSucc]; omega))]
+
 private lemma finset_map_contractNth_of_notMem {α : Type*} {n : ℕ} {S : Finset (Fin n)}
     {j : Fin n} (hj : j ∉ S) (op : α → α → α) (a : Fin (n + 1) → α) :
     S.val.map (Fin.contractNth j.castSucc op a) = (S.map j.succ.succAboveEmb).val.map a := by
   rw [Finset.map_val, Multiset.map_map]
   exact Multiset.map_congr rfl fun k hk ↦
     contractNth_castSucc_apply_of_ne j k (fun h ↦ hj (h ▸ Finset.mem_def.mpr hk)) op a
+
 private lemma finset_map_contractNth_of_mem {α : Type*} {n : ℕ} {S : Finset (Fin n)}
     {j : Fin n} (hj : j ∈ S) (op : α → α → α) (a : Fin (n + 1) → α) :
     S.val.map (Fin.contractNth j.castSucc op a) =
@@ -520,12 +551,15 @@ private lemma succAboveEmb_succ_self {n : ℕ} (j : Fin n) :
     j.succ.succAboveEmb j = j.castSucc := by
   rw [Fin.succAboveEmb_apply, Fin.succAbove_of_castSucc_lt]
   exact Fin.lt_def.mpr (by simp only [Fin.val_castSucc, Fin.val_succ]; omega)
+
 private lemma castSucc_notMem_map_succAboveEmb {n : ℕ} {S : Finset (Fin n)} {j : Fin n}
     (hj : j ∉ S) : j.castSucc ∉ S.map j.succ.succAboveEmb := by
   rw [← succAboveEmb_succ_self j, Finset.mem_map']; exact hj
+
 private lemma succ_notMem_map_succAboveEmb {n : ℕ} (S : Finset (Fin n)) (j : Fin n) :
     j.succ ∉ S.map j.succ.succAboveEmb := by
   intro h; rcases Finset.mem_map.mp h with ⟨k, _, hk⟩; exact Fin.succAbove_ne j.succ k hk
+
 private lemma castSucc_ne_succ {n : ℕ} (j : Fin n) : j.castSucc ≠ j.succ := by
   intro h; have hv := congrArg Fin.val h; simp only [Fin.val_castSucc, Fin.val_succ] at hv; omega
 
@@ -543,6 +577,7 @@ private lemma sdiff_univ_map_succAboveEmb_of_notMem {n : ℕ} {S : Finset (Fin n
     have hne : j.succ.succAboveEmb k ≠ j.succ := Fin.succAbove_ne j.succ k
     simp only [hne, false_or, Finset.mem_univ, true_and]
     by_cases hkj : k = j <;> simp [hkj, hj]
+
 private lemma tail_val_sdiff_map_succAboveEmb_of_notMem {α : Type*} {n : ℕ}
     {S : Finset (Fin n)} {j : Fin n} (hj : j ∉ S) (a : Fin (n + 1) → α) :
     ((Finset.univ : Finset (Fin (n + 1))) \ (S.map j.succ.succAboveEmb)).val.map a =
@@ -554,6 +589,7 @@ private lemma tail_val_sdiff_map_succAboveEmb_of_notMem {α : Type*} {n : ℕ}
       (castSucc_notMem_map_succAboveEmb (Finset.notMem_erase j _))
   rw [sdiff_univ_map_succAboveEmb_of_notMem hj, insert_val_of_notMem h2,
     insert_val_of_notMem (succ_notMem_map_succAboveEmb _ j), Multiset.map_cons, Multiset.map_cons]
+
 private lemma subsetMonomial_contractNth_of_notMem_helper (C : ComTriAlgebra R A) {n : ℕ}
     (I' : {S : Finset (Fin n) // S.Nonempty}) (j : Fin n) (hj : j ∉ I'.1)
     (op : A → A → A) (a : Fin (n + 1) → A)
@@ -594,10 +630,12 @@ private lemma sdiff_erase_of_mem {n : ℕ} {I : Finset (Fin n)} {j : Fin n} (hj 
     (Finset.univ \ (I.erase j)).erase j = Finset.univ \ I := by
   ext k; simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ, true_and]
   by_cases hkj : k = j <;> simp [hkj, hj]
+
 private lemma sdiff_univ_erase_of_mem {n : ℕ} {I : Finset (Fin n)} {j : Fin n} (hj : j ∈ I) :
     (Finset.univ : Finset (Fin (n + 1))) \ ((I.erase j).map j.succ.succAboveEmb) =
       insert j.castSucc (insert j.succ ((Finset.univ \ I).map j.succ.succAboveEmb)) := by
   rw [sdiff_univ_map_succAboveEmb_of_notMem (Finset.notMem_erase j I), sdiff_erase_of_mem hj]
+
 private lemma evalHeadTail_star_head_cons (C : ComTriAlgebra R A) (x y : A) (r t : Multiset A) :
     C.evalHeadTail (C.star x y ::ₘ r) t = C.evalHeadTail (x ::ₘ r) (y ::ₘ t) := by
   simp only [evalHeadTail_eq]; rcases eq_or_ne r 0 with rfl | hr0

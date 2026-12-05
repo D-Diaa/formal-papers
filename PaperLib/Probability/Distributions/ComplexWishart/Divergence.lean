@@ -56,6 +56,7 @@ private lemma re_det_pos_of_posDef {p : ℕ} {A : Matrix (Fin p) (Fin p) ℂ} (h
   rw [show A.det = ((∏ i : Fin p, hA.isHermitian.eigenvalues i : ℝ) : ℂ) by
     rw [hA.isHermitian.det_eq_prod_eigenvalues, Complex.ofReal_prod]; rfl, Complex.ofReal_re]
   exact Finset.prod_pos fun i _ ↦ hA.eigenvalues_pos i
+
 private lemma det_eq_ofReal_re_of_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) : A.det = (A.det.re : ℂ) := by
   have hconj : star A.det = A.det := by rw [← Matrix.det_conjTranspose, hA.eq]
@@ -63,21 +64,25 @@ private lemma det_eq_ofReal_re_of_isHermitian {n : Type*} [Fintype n] [Decidable
     have h := congr_arg Complex.im hconj
     simp only [RCLike.star_def, Complex.conj_im] at h; linarith
   exact Complex.ext rfl (by simp [him])
+
 private lemma re_det_real_smul {p : ℕ} (c : ℝ) (S : Matrix (Fin p) (Fin p) ℂ) :
     (c • S).det.re = c ^ p * S.det.re := by
   rw [show c • S = ((c : ℝ) : ℂ) • S by ext i j; simp [Complex.real_smul],
     Matrix.det_smul, Fintype.card_fin, ← Complex.ofReal_pow, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+
 private lemma inv_real_smul_of_posDef {p : ℕ} {c : ℝ} (hc : 0 < c)
     {S : Matrix (Fin p) (Fin p) ℂ} (hS : S.PosDef) : (c • S)⁻¹ = c⁻¹ • S⁻¹ :=
   Matrix.inv_eq_right_inv <| by
     rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hc.ne', one_smul,
       Matrix.mul_nonsing_inv S ((Matrix.isUnit_iff_isUnit_det S).mp hS.isUnit)]
+
 private lemma re_det_inv_of_posDef {p : ℕ} {S : Matrix (Fin p) (Fin p) ℂ} (hS : S.PosDef) :
     S⁻¹.det.re = S.det.re⁻¹ := by
   conv_lhs =>
     rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv',
       det_eq_ofReal_re_of_isHermitian hS.isHermitian, ← Complex.ofReal_inv, Complex.ofReal_re]
+
 /-- Any convex combination $\beta S_1^{-1} + (1 - \beta) S_2^{-1}$ ($\beta \in [0, 1]$) of
 inverses of positive-definite matrices is positive definite. -/
 theorem posDef_convex_comb_inv {n : Type*} [Fintype n] [DecidableEq n] {β : ℝ}
@@ -88,15 +93,18 @@ theorem posDef_convex_comb_inv {n : Type*} [Fintype n] [DecidableEq n] {β : ℝ
   · rcases hβ₁.eq_or_lt with rfl | hβlt
     · simpa using hS₁.inv
     · exact (hS₁.inv.smul hβpos).add (hS₂.inv.smul (sub_pos.mpr hβlt))
+
 /-- The midpoint $\frac{1}{2}(S_1^{-1} + S_2^{-1})$ of inverses of positive-definite matrices is
 positive definite. -/
 theorem posDef_half_add_inv {n : Type*} [Fintype n] [DecidableEq n]
     {S₁ S₂ : Matrix n n ℂ} (hS₁ : S₁.PosDef) (hS₂ : S₂.PosDef) :
     ((1 / 2 : ℝ) • (S₁⁻¹ + S₂⁻¹)).PosDef := (hS₁.inv.add hS₂.inv).smul (by norm_num)
+
 /-- The midpoint $\frac{1}{2}(S_1 + S_2)$ of positive-definite matrices is positive definite. -/
 theorem posDef_half_add {n : Type*} {S₁ S₂ : Matrix n n ℂ}
     (hS₁ : S₁.PosDef) (hS₂ : S₂.PosDef) : ((1 / 2 : ℝ) • (S₁ + S₂)).PosDef :=
   (hS₁.add hS₂).smul (by norm_num)
+
 /-- Determinant identity for the midpoint of inverses of positive-definite Hermitian matrices:
 $\mathrm{Re}\det(\tfrac{1}{2}(S_1^{-1} + S_2^{-1})) =
 \mathrm{Re}\det(\tfrac{1}{2}(S_1 + S_2)) / (\mathrm{Re}\det S_1 \cdot \mathrm{Re}\det S_2)$. -/
@@ -131,6 +139,7 @@ theorem complexWishart2PDFReal_pos {L : ℝ} (hL : 1 < L) {S : Matrix (Fin 2) (F
   have h1 := re_det_pos_of_posDef ((posDef_hermitianFin2_iff x).mpr hx)
   have h2 := re_det_pos_of_posDef hS
   have h3 := complexMultivariateGamma_pos (p := 2) (by norm_num; exact hL); positivity
+
 /-- Strict positivity of `scaledComplexWishart2PDFReal L S` on `IsComplexPosDef2` when $L > 1$
 and $S \succ 0$. -/
 theorem scaledComplexWishart2PDFReal_pos {L : ℝ} (hL : 1 < L) {S : Matrix (Fin 2) (Fin 2) ℂ}
@@ -138,15 +147,18 @@ theorem scaledComplexWishart2PDFReal_pos {L : ℝ} (hL : 1 < L) {S : Matrix (Fin
     0 < scaledComplexWishart2PDFReal L S x := by
   rw [scaledComplexWishart2PDFReal_eq_complexWishart2PDFReal hL hS]
   exact complexWishart2PDFReal_pos hL (hS.smul (inv_pos.mpr (by linarith))) hx
+
 /-- Vanishing of `complexWishart2PDFReal L S` outside `IsComplexPosDef2`. -/
 theorem complexWishart2PDFReal_of_not_isComplexPosDef2 (L : ℝ) (S : Matrix (Fin 2) (Fin 2) ℂ)
     {x : (ℝ × ℝ) × ℂ} (hx : ¬ IsComplexPosDef2 x) : complexWishart2PDFReal L S x = 0 := by
   rw [complexWishart2PDFReal_def]; apply Set.indicator_of_notMem; exact fun h ↦ hx h.2.2
+
 /-- Vanishing of `scaledComplexWishart2PDFReal L S` outside `IsComplexPosDef2`. -/
 theorem scaledComplexWishart2PDFReal_of_not_isComplexPosDef2 (L : ℝ) (S : Matrix (Fin 2) (Fin 2) ℂ)
     {x : (ℝ × ℝ) × ℂ} (hx : ¬ IsComplexPosDef2 x) : scaledComplexWishart2PDFReal L S x = 0 := by
   rw [scaledComplexWishart2PDFReal_def, scaledComplexWishartPDFReal_def]
   apply Set.indicator_of_notMem; exact fun h ↦ hx ((posDef_hermitianFin2_iff x).mp h.2.2)
+
 /-- Bochner integrability of `complexWishart2PDFReal L S` for $L > 1$ and $S \succ 0$. -/
 theorem integrable_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
     {S : Matrix (Fin 2) (Fin 2) ℂ} (hS : S.PosDef) :
@@ -159,6 +171,7 @@ theorem integrable_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
   rw [complexWishart2Measure_def, withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ] at h1
   rw [h1]; exact ENNReal.one_lt_top
+
 /-- Bochner integrability of `scaledComplexWishart2PDFReal L S` for $L > 1$ and $S \succ 0$. -/
 theorem integrable_scaledComplexWishart2PDFReal {L : ℝ} (hL : 1 < L)
     {S : Matrix (Fin 2) (Fin 2) ℂ} (hS : S.PosDef) :
@@ -166,6 +179,7 @@ theorem integrable_scaledComplexWishart2PDFReal {L : ℝ} (hL : 1 < L)
   rw [show scaledComplexWishart2PDFReal L S = complexWishart2PDFReal L (L⁻¹ • S) from
     funext (scaledComplexWishart2PDFReal_eq_complexWishart2PDFReal hL hS)]
   exact integrable_complexWishart2PDFReal hL (hS.smul (inv_pos.mpr (by linarith)))
+
 /-- `complexWishart2PDFReal L S` is a Lebesgue probability density for $L > 1$ and $S \succ 0$. -/
 theorem isProbDensity_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
     {S : Matrix (Fin 2) (Fin 2) ℂ} (hS : S.PosDef) :
@@ -175,6 +189,7 @@ theorem isProbDensity_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
      Filter.Eventually.of_forall (complexWishart2PDFReal_nonneg L S),
      integrable_complexWishart2PDFReal hL hS,
      integral_complexWishart2PDFReal_eq_one hL hS⟩
+
 /-- `scaledComplexWishart2PDFReal L S` is a Lebesgue probability density for $L > 1$ and
 $S \succ 0$. -/
 theorem isProbDensity_scaledComplexWishart2PDFReal {L : ℝ} (hL : 1 < L)
@@ -258,6 +273,7 @@ private noncomputable def wishart2Unnorm (S : Matrix (Fin 2) (Fin 2) ℂ) (t : �
     (x : (ℝ × ℝ) × ℂ) : ℝ :=
   Set.indicator complexPosDefCone2
     (fun y ↦ (hermitianFin2 y).det.re ^ (t - 2) * exp (-(S⁻¹ * hermitianFin2 y).trace.re)) x
+
 private lemma wishart2Unnorm_eq_mul_pdf {t : ℝ} (ht : 1 < t) {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hS : S.PosDef) (x : (ℝ × ℝ) × ℂ) :
     wishart2Unnorm S t x =
@@ -269,18 +285,21 @@ private lemma wishart2Unnorm_eq_mul_pdf {t : ℝ} (ht : 1 < t) {S : Matrix (Fin 
     field_simp [(rpow_pos_of_pos hdS t).ne', hG.ne']
   · rw [wishart2Unnorm, Set.indicator_of_notMem hx,
       complexWishart2PDFReal_of_not_isComplexPosDef2 t S hx, mul_zero]
+
 private lemma integrable_wishart2Unnorm {t : ℝ} (ht : 1 < t) {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hS : S.PosDef) : Integrable (wishart2Unnorm S t) := by
   rw [show wishart2Unnorm S t = fun x ↦
       (S.det.re ^ t * complexMultivariateGamma 2 t) * complexWishart2PDFReal t S x from
     funext (wishart2Unnorm_eq_mul_pdf ht hS)]
   exact (integrable_complexWishart2PDFReal ht hS).const_mul _
+
 private lemma integral_wishart2Unnorm {t : ℝ} (ht : 1 < t) {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hS : S.PosDef) : ∫ x, wishart2Unnorm S t x = S.det.re ^ t * complexMultivariateGamma 2 t := by
   rw [show wishart2Unnorm S t = fun x ↦
       (S.det.re ^ t * complexMultivariateGamma 2 t) * complexWishart2PDFReal t S x from
     funext (wishart2Unnorm_eq_mul_pdf ht hS), integral_const_mul,
     integral_complexWishart2PDFReal_eq_one ht hS, mul_one]
+
 private lemma abs_log_mul_rpow_le {d t L ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
     (ht₁ : L - ε < t) (ht₂ : t < L + ε) :
     |Real.log d| * d ^ (t - 2) ≤ ε⁻¹ * (d ^ (L - 2 * ε - 2) + d ^ (L + 2 * ε - 2)) := by
@@ -312,6 +331,7 @@ private lemma abs_log_mul_rpow_le {d t L ε : ℝ} (hd : 0 < d) (hε : 0 < ε)
       _ = ε⁻¹ * d ^ (L - 2 * ε - 2) := by rw [mul_assoc, ← rpow_add hd]; congr 2; ring
       _ ≤ ε⁻¹ * (d ^ (L - 2 * ε - 2) + d ^ (L + 2 * ε - 2)) :=
           mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr hε.le)
+
 private lemma hasDerivAt_wishart2Norm {L : ℝ} (hL : 1 < L) {S : Matrix (Fin 2) (Fin 2) ℂ}
     (hS : S.PosDef) :
     HasDerivAt (fun t : ℝ ↦ S.det.re ^ t * complexMultivariateGamma 2 t)
@@ -339,6 +359,7 @@ private lemma hasDerivAt_wishart2Norm {L : ℝ} (hL : 1 < L) {S : Matrix (Fin 2)
       ← rpow_def_of_pos hdS, complexMultivariateGamma_two]; ring
   rw [heq.self_of_nhds] at hexp
   exact hexp.congr_of_eventuallyEq (heq.mono fun _ h ↦ h.symm)
+
 private lemma integrable_and_hasDerivAt_wishart2Unnorm {L : ℝ} (hL : 1 < L)
     {S : Matrix (Fin 2) (Fin 2) ℂ} (hS : S.PosDef) :
     Integrable (fun x : (ℝ × ℝ) × ℂ ↦ Real.log (hermitianFin2 x).det.re * wishart2Unnorm S L x) ∧
@@ -391,6 +412,7 @@ private lemma integrable_and_hasDerivAt_wishart2Unnorm {L : ℝ} (hL : 1 < L)
     · have hfun : (fun u : ℝ ↦ wishart2Unnorm S u x) = fun _ ↦ 0 :=
         funext fun u ↦ by rw [wishart2Unnorm, Set.indicator_of_notMem hx]
       rw [hfun, wishart2Unnorm, Set.indicator_of_notMem hx, mul_zero]; exact hasDerivAt_const t 0
+
 /-- Bochner integrability of $\log(\mathrm{Re}\det Z) \, f_{\mathcal{W}_2(L, S)}(Z)$ for $L > 1$
 and $S \succ 0$. -/
 theorem integrable_log_det_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
@@ -403,6 +425,7 @@ theorem integrable_log_det_complexWishart2PDFReal {L : ℝ} (hL : 1 < L)
   refine ((integrable_and_hasDerivAt_wishart2Unnorm hL hS).1.const_mul
     (S.det.re ^ L * complexMultivariateGamma 2 L)⁻¹).congr (Filter.Eventually.of_forall fun x ↦ ?_)
   dsimp only; rw [wishart2Unnorm_eq_mul_pdf hL hS x]; field_simp [hC]
+
 /-- Exact expected log-determinant under the unscaled $2 \times 2$ complex Wishart density:
 $\int \log(\mathrm{Re}\det Z) \, f_{\mathcal{W}_2(L, S)}(Z)\,dZ =
 \log(\mathrm{Re}\det S) + \psi(L) + \psi(L - 1)$. -/
@@ -464,6 +487,7 @@ private lemma relEntropy_complexWishart2_pointwise {L₁ L₂ : ℝ} (hL₁ : 1 
         Real.log_exp, Real.log_exp, Real.log_div hG₂.ne' hG₁.ne']; ring
     rw [hlog]; ring
   · rw [complexWishart2PDFReal_of_not_isComplexPosDef2 L₁ S₁ hx]; ring
+
 /-- Bochner integrability of the relative-entropy integrand between two unscaled $2 \times 2$
 complex Wishart densities. -/
 theorem integrable_relEntropy_complexWishart2PDFReal {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL₂ : 1 < L₂)
@@ -478,6 +502,7 @@ theorem integrable_relEntropy_complexWishart2PDFReal {L₁ L₂ : ℝ} (hL₁ : 
       ((integrable_complexWishart2PDFReal hL₁ hS₁).const_mul _)).add
     (integrable_trace_mul_complexWishart2PDFReal hL₁ hS₁ S₂⁻¹)).sub
     (integrable_trace_mul_complexWishart2PDFReal hL₁ hS₁ S₁⁻¹)
+
 /-- **Closed-form KL divergence between unscaled $2 \times 2$ complex Wishart densities** for
 general look parameters $L_1, L_2 > 1$ and $S_1, S_2 \succ 0$. -/
 theorem complexWishart2KLDiv_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL₂ : 1 < L₂)
@@ -514,6 +539,7 @@ theorem complexWishart2KLDiv_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL₂ : 1 
     integral_trace_mul_complexWishart2PDFReal hL₁ hS₁ S₂⁻¹,
     integral_trace_mul_complexWishart2PDFReal hL₁ hS₁ S₁⁻¹,
     htr1, Real.log_div hd₂.ne' hd₁.ne']; ring
+
 /-- **Closed-form power affinity between unscaled $2 \times 2$ complex Wishart densities** for
 general $\beta \in \mathbb{R}$ satisfying $\beta L_1 + (1 - \beta) L_2 > 1$ and
 $\beta S_1^{-1} + (1 - \beta) S_2^{-1} \succ 0$. -/
@@ -626,6 +652,7 @@ theorem scaledComplexWishart2KLDiv_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL�
       funext (scaledComplexWishart2PDFReal_eq_complexWishart2PDFReal hL₂ hS₂)]
   exact complexWishart2KLDiv_eq hL₁ hL₂
     (hS₁.smul (inv_pos.mpr (by linarith))) (hS₂.smul (inv_pos.mpr (by linarith)))
+
 /-- **Equal-look KL divergence between scaled $2 \times 2$ complex Wishart densities**: for
 $L > 1$ and $S_1, S_2 \succ 0$,
 $D_{\mathrm{KL}}(\mathcal{W}_2(L, S_1) \| \mathcal{W}_2(L, S_2)) =
@@ -643,6 +670,7 @@ theorem scaledComplexWishart2KLDiv_same_looks_eq {L : ℝ} (hL : 1 < L)
     mul_div_mul_left _ _ (by positivity), inv_real_smul_of_posDef (inv_pos.mpr hLpos) hS₂,
     inv_inv, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hLpos.ne', one_smul]
   ring
+
 /-- **General two-look power affinity between scaled $2 \times 2$ complex Wishart densities** for
 $\beta \in [0, 1]$, $L_1, L_2 > 1$, and $S_1, S_2 \succ 0$. -/
 theorem scaledComplexWishart2PowerAffinity_eq {β L₁ L₂ : ℝ} (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
@@ -666,6 +694,7 @@ theorem scaledComplexWishart2PowerAffinity_eq {β L₁ L₂ : ℝ} (hβ₀ : 0 �
       funext (scaledComplexWishart2PDFReal_eq_complexWishart2PDFReal hL₂ hS₂)]
   exact complexWishart2PowerAffinity_eq hL₁ hL₂ hν hLS₁ hLS₂
     (posDef_convex_comb_inv hβ₀ hβ₁ hLS₁ hLS₂)
+
 /-- **Equal-look power affinity between scaled $2 \times 2$ complex Wishart densities** for
 $\beta \in [0, 1]$, $L > 1$, and $S_1, S_2 \succ 0$. -/
 theorem scaledComplexWishart2PowerAffinity_same_looks_eq {β L : ℝ} (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
@@ -696,6 +725,7 @@ theorem scaledComplexWishart2PowerAffinity_same_looks_eq {β L : ℝ} (hβ₀ : 
         (S₁.det.re ^ (β * L) * S₂.det.re ^ ((1 - β) * L) *
           (β • S₁⁻¹ + (1 - β) • S₂⁻¹).det.re ^ L) := by ring
     _ = _ := by rw [hLcancel, one_mul]
+
 /-- **General two-look Hellinger affinity between scaled $2 \times 2$ complex Wishart densities**
 for $L_1, L_2 > 1$ and $S_1, S_2 \succ 0$. -/
 theorem scaledComplexWishart2HellingerAffinity_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL₂ : 1 < L₂)
@@ -709,6 +739,7 @@ theorem scaledComplexWishart2HellingerAffinity_eq {L₁ L₂ : ℝ} (hL₁ : 1 <
     scaledComplexWishart2PDFReal_eq_complexWishart2PDFReal hL₂ hS₂]
   exact complexWishart2HellingerAffinity_eq hL₁ hL₂
     (hS₁.smul (inv_pos.mpr (by linarith))) (hS₂.smul (inv_pos.mpr (by linarith)))
+
 /-- **Equal-look Hellinger affinity between scaled $2 \times 2$ complex Wishart densities**: for
 $L > 1$ and $S_1, S_2 \succ 0$,
 $\int \sqrt{f_1 f_2} = \bigl(\sqrt{\mathrm{Re}\det S_1 \cdot \mathrm{Re}\det S_2} /
@@ -793,6 +824,7 @@ theorem densitySymKL_scaledComplexWishart2_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L�
             L₂ * (((L₁⁻¹ • S₁)⁻¹ * (L₂⁻¹ • S₂)).trace.re - 2))) := by
   rw [densitySymKL_scaledComplexWishart2_eq_half_add_relEntropy hL₁ hL₂ hS₁ hS₂,
     scaledComplexWishart2KLDiv_eq hL₁ hL₂ hS₁ hS₂, scaledComplexWishart2KLDiv_eq hL₂ hL₁ hS₂ hS₁]
+
 /-- **General two-look symmetrized Rényi distance** of order $\beta \in [0, 1]$ between
 $2 \times 2$ scaled complex Wishart densities ($L_1, L_2 > 1$, $S_1, S_2 \succ 0$). -/
 theorem densitySymRenyi_scaledComplexWishart2_eq {β L₁ L₂ : ℝ} (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
@@ -813,6 +845,7 @@ theorem densitySymRenyi_scaledComplexWishart2_eq {β L₁ L₂ : ℝ} (hβ₀ : 
               (β * L₂ + (1 - β) * L₁)))) := by
   rw [densitySymRenyi_def, scaledComplexWishart2PowerAffinity_eq hβ₀ hβ₁ hL₁ hL₂ hS₁ hS₂,
     scaledComplexWishart2PowerAffinity_eq hβ₀ hβ₁ hL₂ hL₁ hS₂ hS₁]
+
 /-- **General two-look Bhattacharyya distance** between $2 \times 2$ scaled complex Wishart
 densities ($L_1, L_2 > 1$, $S_1, S_2 \succ 0$). -/
 theorem densityBhattacharyya_scaledComplexWishart2_eq {L₁ L₂ : ℝ} (hL₁ : 1 < L₁) (hL₂ : 1 < L₂)
@@ -824,6 +857,7 @@ theorem densityBhattacharyya_scaledComplexWishart2_eq {L₁ L₂ : ℝ} (hL₁ :
         ((L₁⁻¹ • S₁).det.re ^ (L₁ / 2) * (L₂⁻¹ • S₂).det.re ^ (L₂ / 2) *
           ((1 / 2 : ℝ) • ((L₁⁻¹ • S₁)⁻¹ + (L₂⁻¹ • S₂)⁻¹)).det.re ^ ((L₁ + L₂) / 2))) := by
   rw [densityBhattacharyya_def, scaledComplexWishart2HellingerAffinity_eq hL₁ hL₂ hS₁ hS₂]
+
 /-- **General two-look Hellinger contrast distance** between $2 \times 2$ scaled complex Wishart
 densities ($L_1, L_2 > 1$, $S_1, S_2 \succ 0$). -/
 theorem densityHellingerContrast_scaledComplexWishart2_eq {L₁ L₂ : ℝ}
@@ -850,6 +884,7 @@ theorem densitySymKL_scaledComplexWishart2_same_looks_eq {L : ℝ} (hL : 1 < L)
     scaledComplexWishart2KLDiv_same_looks_eq hL hS₁ hS₂,
     scaledComplexWishart2KLDiv_same_looks_eq hL hS₂ hS₁,
     Real.log_div hd₂.ne' hd₁.ne', Real.log_div hd₁.ne' hd₂.ne']; ring
+
 /-- **Equal-look symmetrized Rényi distance** of order $\beta \in [0, 1]$ between $2 \times 2$
 scaled complex Wishart densities ($L > 1$, $S_1, S_2 \succ 0$). -/
 theorem densitySymRenyi_scaledComplexWishart2_same_looks_eq {β L : ℝ}
@@ -864,6 +899,7 @@ theorem densitySymRenyi_scaledComplexWishart2_same_looks_eq {β L : ℝ}
             (β • S₂⁻¹ + (1 - β) • S₁⁻¹).det.re ^ L))) := by
   rw [densitySymRenyi_def, scaledComplexWishart2PowerAffinity_same_looks_eq hβ₀ hβ₁ hL hS₁ hS₂,
     scaledComplexWishart2PowerAffinity_same_looks_eq hβ₀ hβ₁ hL hS₂ hS₁]
+
 /-- **Equal-look Bhattacharyya distance** between $2 \times 2$ scaled complex Wishart densities:
 $d_{\mathrm{BA}} = -\log\bigl((\sqrt{\mathrm{Re}\det S_1 \cdot \mathrm{Re}\det S_2} /
 \mathrm{Re}\det(\tfrac{1}{2}(S_1 + S_2)))^L\bigr)$. -/
@@ -873,6 +909,7 @@ theorem densityBhattacharyya_scaledComplexWishart2_same_looks_eq {L : ℝ} (hL :
         (scaledComplexWishart2PDFReal L S₁) (scaledComplexWishart2PDFReal L S₂) =
       -Real.log ((√(S₁.det.re * S₂.det.re) / ((1 / 2 : ℝ) • (S₁ + S₂)).det.re) ^ L) := by
   rw [densityBhattacharyya_def, scaledComplexWishart2HellingerAffinity_same_looks_eq hL hS₁ hS₂]
+
 /-- **Equal-look Hellinger contrast distance** between $2 \times 2$ scaled complex Wishart
 densities:
 $d_{\mathrm{H}} = 1 - (\sqrt{\mathrm{Re}\det S_1 \cdot \mathrm{Re}\det S_2} /

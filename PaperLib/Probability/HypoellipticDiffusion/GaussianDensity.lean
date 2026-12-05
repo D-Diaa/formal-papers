@@ -11,18 +11,25 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Gaussian Pushforward Density and Lyapunov Matrices at Zero Bulk Noise
 
 When the bulk noise vanishes ($\gamma = 0$), a hypoelliptic linear-bulk boundary-driven Langevin
-diffusion reduces to a hypoelliptic affine Ornstein–Uhlenbeck process. This module constructs its
-explicit nondegenerate Gaussian stationary NESS $(\mu_G, f_G)$ from the unique positive-definite
-solution of the Lyapunov covariance equation, verifies the exact stationary entropy-production
-balance via the trace identity, and proves uniqueness of generator-stationary probability measures
-via characteristic functions.
+diffusion reduces to an affine Ornstein–Uhlenbeck system with linear drift matrix $A$ and boundary
+diffusion covariance matrix $D$. This module proves existence of the stationary mean, the
+positive-definite covariance solving the Lyapunov equation $A \Sigma + \Sigma A^\top = -D$, the
+Hurwitz Lyapunov matrix solving $A Q_0 + Q_0 A^\top = -I$, and the spectral square-root
+factorization $\Sigma = L L^\top$. It also defines the affine pushforward Gaussian density,
+expresses the pushforward measure as a density with respect to `gaussianRefMeasure`, establishes
+integrability for functions of polynomial growth, and computes coordinate partial derivatives of
+the relative density.
 
 ## Main declarations
 
 - `ProbabilityTheory.exists_stationary_mean_and_cov`: stationary mean, positive-definite
   covariance, and Hurwitz Lyapunov matrix for the zero-bulk-noise Ornstein–Uhlenbeck system.
-- `ProbabilityTheory.gaussianPushDensity`: explicit affine pushforward Gaussian density and
-  its coordinate partial derivatives.
+- `ProbabilityTheory.exists_cov_factor`: spectral square-root factorization $\Sigma = L L^\top$
+  with explicit inverse and precision matrix.
+- `ProbabilityTheory.gaussianPushDensity`: explicit Lebesgue density of the affine pushforward of
+  the unit-temperature Gaussian measure.
+- `ProbabilityTheory.nessPartial_div_gaussianRefDensityX`: coordinate partial derivatives of the
+  relative density `gaussianPushDensity / gaussianRefDensity`.
 -/
 
 @[expose] public section

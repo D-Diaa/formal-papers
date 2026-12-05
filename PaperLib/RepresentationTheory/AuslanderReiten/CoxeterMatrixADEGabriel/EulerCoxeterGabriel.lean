@@ -88,16 +88,20 @@ variable (Q : Type v) [Quiver.{w} Q]
 /-- The arrow-count adjacency matrix `A_Q` with `(i, j)`-entry `#(i ⟶ j)`. -/
 @[expose] def quiverAdjacencyMatrix [∀ a b : Q, Fintype (a ⟶ b)] : Matrix Q Q ℤ :=
   Matrix.of fun i j : Q ↦ (Fintype.card (i ⟶ j) : ℤ)
+
 theorem quiverAdjacencyMatrix_def [∀ a b : Q, Fintype (a ⟶ b)] :
     quiverAdjacencyMatrix Q = Matrix.of fun i j : Q ↦ (Fintype.card (i ⟶ j) : ℤ) := rfl
+
 @[simp, grind =] theorem quiverAdjacencyMatrix_apply [∀ a b : Q, Fintype (a ⟶ b)] (i j : Q) :
     quiverAdjacencyMatrix Q i j = (Fintype.card (i ⟶ j) : ℤ) := rfl
 
 /-- The Euler matrix `E_Q = I - A_Q` of a finite quiver `Q`. -/
 @[expose] def eulerMatrix [∀ a b : Q, Fintype (a ⟶ b)] [DecidableEq Q] : Matrix Q Q ℤ :=
   1 - quiverAdjacencyMatrix Q
+
 theorem eulerMatrix_def [∀ a b : Q, Fintype (a ⟶ b)] [DecidableEq Q] :
     eulerMatrix Q = 1 - quiverAdjacencyMatrix Q := rfl
+
 @[simp, grind =] theorem eulerMatrix_apply [∀ a b : Q, Fintype (a ⟶ b)] [DecidableEq Q]
     (i j : Q) :
     eulerMatrix Q i j = (if i = j then 1 else 0) - (Fintype.card (i ⟶ j) : ℤ) := by
@@ -153,12 +157,14 @@ noncomputable def quiverCartanMatrix [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (hQ : TauCeti.Quiver.IsAcyclic Q) : Matrix Q Q ℤ :=
   Matrix.of fun i j : Q ↦
     (@Fintype.card (Quiver.Path j i) (@Fintype.ofFinite _ (finite_path_of_isAcyclic Q hQ j i)) : ℤ)
+
 theorem quiverCartanMatrix_def [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (hQ : TauCeti.Quiver.IsAcyclic Q) :
     quiverCartanMatrix Q hQ = Matrix.of fun i j : Q ↦ (Nat.card (Quiver.Path j i) : ℤ) := by
   ext i j
   simp only [quiverCartanMatrix, Matrix.of_apply]
   rw [← @Nat.card_eq_fintype_card _ (@Fintype.ofFinite _ (finite_path_of_isAcyclic Q hQ j i))]
+
 @[simp, grind =] theorem quiverCartanMatrix_apply [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (hQ : TauCeti.Quiver.IsAcyclic Q) (i j : Q) :
     quiverCartanMatrix Q hQ i j = (Nat.card (Quiver.Path j i) : ℤ) := by

@@ -55,14 +55,17 @@ instance instMulOpposite {S : Type*} [InverseSemigroup S] : InverseSemigroup S�
     have hf' : f.unop * f.unop = f.unop := by
       simpa only [MulOpposite.unop_mul] using congrArg MulOpposite.unop hf
     simpa only [MulOpposite.unop_mul] using InverseSemigroup.comm_of_idempotent hf' he'
+
 /-- An element `MulOpposite.op a` is idempotent in `Sᵐᵒᵖ` iff `a` is idempotent in `S`. -/
 theorem mem_idempotents_op_iff {S : Type*} [Semigroup S] {a : S} :
     MulOpposite.op a ∈ idempotents Sᵐᵒᵖ ↔ a ∈ idempotents S := by
   simp only [mem_idempotents_iff, ← MulOpposite.op_mul, MulOpposite.op_inj]
+
 /-- An element `a : Sᵐᵒᵖ` is idempotent iff `a.unop` is idempotent in `S`. -/
 theorem mem_idempotents_unop_iff {S : Type*} [Semigroup S] {a : Sᵐᵒᵖ} :
     a.unop ∈ idempotents S ↔ a ∈ idempotents Sᵐᵒᵖ := by
   simpa only [MulOpposite.op_unop] using (mem_idempotents_op_iff (a := a.unop)).symm
+
 /-- The natural partial order on `Sᵐᵒᵖ` coincides with the natural partial order on `S`. -/
 theorem naturalLE_op_iff {S : Type*} [InverseSemigroup S] {a b : S} :
     NaturalLE (MulOpposite.op a) (MulOpposite.op b) ↔ NaturalLE a b := by
@@ -70,16 +73,19 @@ theorem naturalLE_op_iff {S : Type*} [InverseSemigroup S] {a b : S} :
     rw [naturalLE_iff, ← MulOpposite.op_star, ← MulOpposite.op_mul, ← MulOpposite.op_mul,
       MulOpposite.op_inj, mul_assoc]
   exact h.trans ((naturalLE_tfae a b).out 1 3).symm
+
 /-- The natural partial order on `Sᵐᵒᵖ` in terms of `MulOpposite.unop`. -/
 theorem naturalLE_unop_iff {S : Type*} [InverseSemigroup S] {a b : Sᵐᵒᵖ} :
     NaturalLE a.unop b.unop ↔ NaturalLE a b := by
   simpa only [MulOpposite.op_unop] using (naturalLE_op_iff (a := a.unop) (b := b.unop)).symm
+
 /-- Compatibility in `Sᵐᵒᵖ` coincides with compatibility in `S`. -/
 theorem areCompatible_op_iff {S : Type*} [InverseSemigroup S] {a b : S} :
     AreCompatible (MulOpposite.op a) (MulOpposite.op b) ↔ AreCompatible a b := by
   rw [areCompatible_iff, ← MulOpposite.op_star, ← MulOpposite.op_star, ← MulOpposite.op_mul,
     ← MulOpposite.op_mul, mem_idempotents_op_iff, mem_idempotents_op_iff, and_comm]
   exact ⟨fun h ↦ AreCompatible.symm h, fun h ↦ AreCompatible.symm h⟩
+
 /-- A subset `U ⊆ Sᵐᵒᵖ` is compatible iff its `MulOpposite.unop` image is compatible in `S`. -/
 theorem isCompatibleSet_unop_image_iff {S : Type*} [InverseSemigroup S] {U : Set Sᵐᵒᵖ} :
     IsCompatibleSet (MulOpposite.unop '' U) ↔ IsCompatibleSet U := by
@@ -100,10 +106,13 @@ variable {X : Type*}
 /-- Supremum operator on `(PartialPerm X)ᵐᵒᵖ` transferred from `PartialPerm X`. -/
 noncomputable instance instSupSetMulOpposite : SupSet (PartialPerm X)ᵐᵒᵖ where
   sSup U := MulOpposite.op (sSup (MulOpposite.unop '' U))
+
 lemma sSup_mulOpposite_def (U : Set (PartialPerm X)ᵐᵒᵖ) :
     sSup U = MulOpposite.op (sSup (MulOpposite.unop '' U)) := rfl
+
 @[simp, grind =] lemma unop_sSup_mulOpposite (U : Set (PartialPerm X)ᵐᵒᵖ) :
     (sSup U).unop = sSup (MulOpposite.unop '' U) := rfl
+
 /-- The left-composition symmetric inverse monoid `(PartialPerm X)ᵐᵒᵖ` forms a pseudogroup. -/
 noncomputable instance instPseudogroupMulOpposite : Pseudogroup (PartialPerm X)ᵐᵒᵖ where
   le_iff_eq_mul_star_self s t := by
@@ -123,37 +132,48 @@ noncomputable instance instPseudogroupMulOpposite : Pseudogroup (PartialPerm X)�
     rw [MulOpposite.unop_mul, unop_sSup_mulOpposite, unop_sSup_mulOpposite,
       Pseudogroup.mul_sSup_of_isCompatibleSet s.unop hU']
     congr 1; ext x; simp only [Set.mem_image, exists_exists_and_eq_and, MulOpposite.unop_mul]
+
 /-- Multiplication in `(PartialPerm X)ᵐᵒᵖ` is left-to-right opposite (functional) composition. -/
 theorem unop_mul_toPEquiv (f g : (PartialPerm X)ᵐᵒᵖ) :
     (f * g).unop.toPEquiv = g.unop.toPEquiv.trans f.unop.toPEquiv := rfl
+
 /-- Graph membership for left-composition multiplication in `(PartialPerm X)ᵐᵒᵖ`. -/
 theorem mem_unop_mul_iff {f g : (PartialPerm X)ᵐᵒᵖ} {x z : X} :
     z ∈ (f * g).unop.toPEquiv x ↔ ∃ y : X, y ∈ g.unop.toPEquiv x ∧ z ∈ f.unop.toPEquiv y :=
   PEquiv.mem_trans g.unop.toPEquiv f.unop.toPEquiv x z
+
 @[simp, grind =] theorem op_mul_star_self (f : PartialPerm X) :
     MulOpposite.op f * star (MulOpposite.op f) = MulOpposite.op (partialId f.ran) := by
   rw [← MulOpposite.op_star, ← MulOpposite.op_mul, star_mul_self_eq_partialId_ran]
+
 @[simp, grind =] theorem star_op_mul_self (f : PartialPerm X) :
     star (MulOpposite.op f) * MulOpposite.op f = MulOpposite.op (partialId f.dom) := by
   rw [← MulOpposite.op_star, ← MulOpposite.op_mul, mul_star_self_eq_partialId_dom]
+
 /-- On `(PartialPerm X)ᵐᵒᵖ`, the natural partial order `NaturalLE` agrees with `≤`. -/
 theorem naturalLE_mulOpposite_iff_le (f g : (PartialPerm X)ᵐᵒᵖ) : NaturalLE f g ↔ f ≤ g :=
   (Pseudogroup.le_iff_eq_mul_star_self f g).symm
+
 /-- Graph membership for `sSup U` of a compatible subset `U ⊆ (PartialPerm X)ᵐᵒᵖ`. -/
 theorem mem_unop_sSup_iff_of_isCompatibleSet {U : Set (PartialPerm X)ᵐᵒᵖ} (hU : IsCompatibleSet U)
     (a b : X) : b ∈ (sSup U).unop.toPEquiv a ↔ ∃ f ∈ U, b ∈ f.unop.toPEquiv a := by
   rw [unop_sSup_mulOpposite, mem_sSup_iff_of_isCompatibleSet
     (isCompatibleSet_unop_image_iff.mpr hU) a b]
   simp only [Set.mem_image, exists_exists_and_eq_and]
+
 /-- The graph $\{(x, y) \in X \times X \mid y \in f(x)\}$ of `f : PartialPerm X`. -/
 def graph (f : PartialPerm X) : Set (X × X) := {p | p.2 ∈ f.toPEquiv p.1}
+
 lemma graph_def (f : PartialPerm X) : f.graph = {p | p.2 ∈ f.toPEquiv p.1} := rfl
+
 @[simp, grind =] theorem mem_graph_iff {f : PartialPerm X} {p : X × X} :
     p ∈ f.graph ↔ p.2 ∈ f.toPEquiv p.1 := Iff.rfl
+
 /-- On `PartialPerm X`, the partial order `≤` is inclusion of graphs. -/
 theorem le_iff_graph_subset {f g : PartialPerm X} : f ≤ g ↔ f.graph ⊆ g.graph := by
   rw [le_iff_mem]
   exact ⟨fun h ⟨x, y⟩ hxy ↦ h x y hxy, fun h x y hxy ↦ h (a := (x, y)) hxy⟩
+
 /-- A partial bijection `g` is the least upper bound of `U ⊆ PartialPerm X` iff its graph equals
 the union of the graphs of all elements of `U`. -/
 theorem isLUB_iff_graph_eq {U : Set (PartialPerm X)} {g : PartialPerm X} :
@@ -175,11 +195,13 @@ theorem isLUB_iff_graph_eq {U : Set (PartialPerm X)} {g : PartialPerm X} :
   · exact fun f hf ↦ le_iff_graph_subset.mpr (hg ▸ Set.subset_biUnion_of_mem hf)
   · exact fun _ hu ↦ le_iff_graph_subset.mpr
       (hg ▸ Set.iUnion₂_subset fun f hf ↦ le_iff_graph_subset.mp (hu hf))
+
 /-- A subset `U ⊆ PartialPerm X` admits a least upper bound iff `U` is compatible. -/
 theorem exists_isLUB_iff_isCompatibleSet {U : Set (PartialPerm X)} :
     (∃ g : PartialPerm X, IsLUB U g) ↔ IsCompatibleSet U :=
   ⟨fun ⟨_, hg⟩ _ hf₁ _ hf₂ ↦ Pseudogroup.areCompatible_of_le_of_le (hg.1 hf₁) (hg.1 hf₂),
     fun hU ↦ ⟨sSup U, Pseudogroup.isLUB_sSup hU⟩⟩
+
 /-- A partial bijection `g` is the least upper bound of `U ⊆ (PartialPerm X)ᵐᵒᵖ` iff the graph of
 `g.unop` equals the union of the graphs of `f.unop` for `f ∈ U`. -/
 theorem isLUB_mulOpposite_iff_graph_eq {U : Set (PartialPerm X)ᵐᵒᵖ} {g : (PartialPerm X)ᵐᵒᵖ} :
@@ -192,6 +214,7 @@ theorem isLUB_mulOpposite_iff_graph_eq {U : Set (PartialPerm X)ᵐᵒᵖ} {g : (
       fun _ hu ↦ MulOpposite.unop_le_unop.mp
         (h.2 (by rintro _ ⟨f, hf, rfl⟩; exact MulOpposite.unop_le_unop.mpr (hu hf)))⟩⟩
   rw [hLUB, isLUB_iff_graph_eq, Set.biUnion_image]
+
 /-- A subset `U ⊆ (PartialPerm X)ᵐᵒᵖ` admits a least upper bound iff `U` is compatible. -/
 theorem exists_isLUB_mulOpposite_iff_isCompatibleSet {U : Set (PartialPerm X)ᵐᵒᵖ} :
     (∃ g : (PartialPerm X)ᵐᵒᵖ, IsLUB U g) ↔ IsCompatibleSet U :=
@@ -212,25 +235,32 @@ variable {S T U : Type*} [InverseSemigroup S] [InverseSemigroup T] [InverseSemig
 and satisfying $\tau(s) \tau(t) \le \tau(s t)$ in the natural partial order. -/
 def IsPremorphism (τ : S → T) : Prop :=
   (∀ s : S, τ (star s) = star (τ s)) ∧ ∀ s t : S, NaturalLE (τ s * τ t) (τ (s * t))
+
 lemma isPremorphism_def (τ : S → T) :
     IsPremorphism τ =
       ((∀ s : S, τ (star s) = star (τ s)) ∧ ∀ s t : S, NaturalLE (τ s * τ t) (τ (s * t))) := rfl
+
 @[simp, grind =] theorem isPremorphism_iff {τ : S → T} :
     IsPremorphism τ ↔
       (∀ s : S, τ (star s) = star (τ s)) ∧ ∀ s t : S, NaturalLE (τ s * τ t) (τ (s * t)) := Iff.rfl
+
 lemma IsPremorphism.map_star {τ : S → T} (hτ : IsPremorphism τ) (s : S) :
     τ (star s) = star (τ s) := hτ.1 s
+
 lemma IsPremorphism.mul_le {τ : S → T} (hτ : IsPremorphism τ) (s t : S) :
     NaturalLE (τ s * τ t) (τ (s * t)) := hτ.2 s t
+
 /-- Every semigroup homomorphism between inverse semigroups is a premorphism. -/
 theorem IsPremorphism.of_mulHom (f : S →ₙ* T) : IsPremorphism f :=
   ⟨InverseSemigroup.map_star f, fun s t ↦ by rw [map_mul]⟩
+
 /-- Composing a monotone premorphism with a premorphism yields a premorphism. -/
 theorem IsPremorphism.comp {σ : T → U} {τ : S → T} (hσ : IsPremorphism σ)
     (hσ_mono : ∀ ⦃x y : T⦄, NaturalLE x y → NaturalLE (σ x) (σ y)) (hτ : IsPremorphism τ) :
     IsPremorphism (σ ∘ τ) :=
   ⟨fun s ↦ by simp only [Function.comp_apply, hτ.map_star, hσ.map_star],
     fun s t ↦ (hσ.mul_le (τ s) (τ t)).trans (hσ_mono (hτ.mul_le s t))⟩
+
 /-- Every premorphism between inverse semigroups maps idempotents to idempotents. -/
 theorem IsPremorphism.map_mem_idempotents {τ : S → T} (hτ : IsPremorphism τ) {e : S}
     (he : e ∈ idempotents S) : τ e ∈ idempotents T := by
@@ -241,12 +271,15 @@ theorem IsPremorphism.map_mem_idempotents {τ : S → T} (hτ : IsPremorphism τ
     rw [hu_eq]; simpa only [mem_idempotents_iff.mp he] using hτ.mul_le e e
   exact (eq_of_greenR_of_naturalLE (greenR_mul_star_self (τ e)).symm hu_le) ▸
     mul_star_self_mem_idempotents (τ e)
+
 /-- For any premorphism `τ : S → T`, $\tau(s) \tau(s)^* \le \tau(s s^*)$. -/
 theorem IsPremorphism.mul_star_self_le {τ : S → T} (hτ : IsPremorphism τ) (s : S) :
     NaturalLE (τ s * star (τ s)) (τ (s * star s)) := hτ.map_star s ▸ hτ.mul_le s (star s)
+
 /-- For any premorphism `τ : S → T`, $\tau(s)^* \tau(s) \le \tau(s^* s)$. -/
 theorem IsPremorphism.star_mul_self_le {τ : S → T} (hτ : IsPremorphism τ) (s : S) :
     NaturalLE (star (τ s) * τ s) (τ (star s * s)) := hτ.map_star s ▸ hτ.mul_le (star s) s
+
 /-- For a premorphism $\tau : S \to \mathcal{I}(X)$,
 $\mathrm{id}_{\mathrm{ran}(\tau_s)} \le \tau_{s s^*}$. -/
 theorem IsPremorphism.partialId_ran_le {X : Type*} {τ : S → (PartialPerm X)ᵐᵒᵖ}
@@ -256,6 +289,7 @@ theorem IsPremorphism.partialId_ran_le {X : Type*} {τ : S → (PartialPerm X)�
     rw [MulOpposite.unop_mul, MulOpposite.unop_star, PartialPerm.star_mul_self_eq_partialId_ran]
   exact hEq ▸ MulOpposite.unop_le_unop.mpr
     ((PartialPerm.naturalLE_mulOpposite_iff_le _ _).mp (hτ.mul_star_self_le s))
+
 /-- For a premorphism $\tau : S \to \mathcal{I}(X)$,
 $\mathrm{id}_{\mathrm{dom}(\tau_s)} \le \tau_{s^* s}$. -/
 theorem IsPremorphism.partialId_dom_le {X : Type*} {τ : S → (PartialPerm X)ᵐᵒᵖ}
@@ -265,43 +299,53 @@ theorem IsPremorphism.partialId_dom_le {X : Type*} {τ : S → (PartialPerm X)�
     rw [MulOpposite.unop_mul, MulOpposite.unop_star, PartialPerm.mul_star_self_eq_partialId_dom]
   exact hEq ▸ MulOpposite.unop_le_unop.mpr
     ((PartialPerm.naturalLE_mulOpposite_iff_le _ _).mp (hτ.star_mul_self_le s))
+
 /-- For a premorphism $\tau : S \to \mathcal{I}(X)$,
 $\mathrm{ran}(\tau_s) \subseteq \mathrm{dom}(\tau_{s s^*})$. -/
 theorem IsPremorphism.ran_subset_dom_mul_star {X : Type*} {τ : S → (PartialPerm X)ᵐᵒᵖ}
     (hτ : IsPremorphism τ) (s : S) : (τ s).unop.ran ⊆ (τ (s * star s)).unop.dom := fun x hx ↦
   PartialPerm.mem_dom_iff.mpr ⟨x, PartialPerm.le_iff_mem.mp (hτ.partialId_ran_le s) x x
     (PartialPerm.mem_toPEquiv_partialId_iff.mpr ⟨hx, rfl⟩)⟩
+
 /-- For a premorphism $\tau : S \to \mathcal{I}(X)$,
 $\mathrm{dom}(\tau_s) \subseteq \mathrm{dom}(\tau_{s^* s})$. -/
 theorem IsPremorphism.dom_subset_dom_star_mul {X : Type*} {τ : S → (PartialPerm X)ᵐᵒᵖ}
     (hτ : IsPremorphism τ) (s : S) : (τ s).unop.dom ⊆ (τ (star s * s)).unop.dom := fun x hx ↦
   PartialPerm.mem_dom_iff.mpr ⟨x, PartialPerm.le_iff_mem.mp (hτ.partialId_dom_le s) x x
     (PartialPerm.mem_toPEquiv_partialId_iff.mpr ⟨hx, rfl⟩)⟩
+
 /-- A *strong premorphism* between inverse semigroups `S` and `T` is an order-preserving
 premorphism. -/
 def IsStrongPremorphism (τ : S → T) : Prop :=
   IsPremorphism τ ∧ ∀ s t : S, NaturalLE s t → NaturalLE (τ s) (τ t)
+
 lemma isStrongPremorphism_def (τ : S → T) :
     IsStrongPremorphism τ =
       (IsPremorphism τ ∧ ∀ s t : S, NaturalLE s t → NaturalLE (τ s) (τ t)) := rfl
+
 @[simp, grind =] theorem isStrongPremorphism_iff {τ : S → T} :
     IsStrongPremorphism τ ↔
       IsPremorphism τ ∧ ∀ s t : S, NaturalLE s t → NaturalLE (τ s) (τ t) := Iff.rfl
+
 lemma IsStrongPremorphism.toIsPremorphism {τ : S → T} (hτ : IsStrongPremorphism τ) :
     IsPremorphism τ := hτ.1
+
 lemma IsStrongPremorphism.mono {τ : S → T} (hτ : IsStrongPremorphism τ) {s t : S}
     (hst : NaturalLE s t) : NaturalLE (τ s) (τ t) := hτ.2 s t hst
+
 /-- Every semigroup homomorphism between inverse semigroups is a strong premorphism. -/
 theorem IsStrongPremorphism.of_mulHom (f : S →ₙ* T) : IsStrongPremorphism f :=
   ⟨IsPremorphism.of_mulHom f, fun s t hst ↦ by
     rw [naturalLE_iff] at hst ⊢
     calc f s = f (t * star s * s) := congrArg f hst
       _ = f t * star (f s) * f s := by rw [map_mul, map_mul, InverseSemigroup.map_star]⟩
+
 /-- The composition of two strong premorphisms is a strong premorphism. -/
 theorem IsStrongPremorphism.comp {σ : T → U} {τ : S → T}
     (hσ : IsStrongPremorphism σ) (hτ : IsStrongPremorphism τ) : IsStrongPremorphism (σ ∘ τ) :=
   ⟨hσ.toIsPremorphism.comp (fun _ _ h ↦ hσ.mono h) hτ.toIsPremorphism,
     fun _ _ hst ↦ hσ.mono (hτ.mono hst)⟩
+
 private lemma left_fix_of_mul_star_self_le {x q : T} (h : NaturalLE (x * star x) q) :
     x = q * x := by
   have hp := mul_star_self_mem_idempotents x
@@ -311,6 +355,7 @@ private lemma left_fix_of_mul_star_self_le {x q : T} (h : NaturalLE (x * star x)
   calc x = (x * star x) * x := (InverseSemigroup.mul_star_mul_self x).symm
     _ = (q * (x * star x)) * x := congrArg (· * x) hp_eq
     _ = q * x := by rw [mul_assoc, InverseSemigroup.mul_star_mul_self]
+
 /-- **Gould–Hollings characterization of strong premorphisms**: for a premorphism $\tau : S \to T$
 between inverse semigroups, monotonicity with respect to `NaturalLE`, multiplicativity on left
 idempotent products $\tau(e t) = \tau(e) \tau(t)$, and the strong premorphism identity
@@ -378,6 +423,7 @@ private lemma dite_choose_eq_some_iff (P : Y → Prop) {y : Y} (huniq : ∀ a b,
   have hex : ∃ z, P z := ⟨y, hy⟩
   simp only [hex, ↓reduceDIte, Option.some.injEq]
   exact huniq hex.choose y hex.choose_spec hy
+
 /-- Pullback (restriction) $\iota^{-1} \circ f \circ \iota \in \mathcal{I}(Y)$ of a partial
 bijection `f : PartialPerm X` along an injective map `ι : Y → X`. -/
 noncomputable def pullbackInj (ι : Y → X) (hι : Function.Injective ι) (f : PartialPerm X) :
@@ -394,14 +440,17 @@ noncomputable def pullbackInj (ι : Y → X) (hι : Function.Injective ι) (f : 
           fun _ _ ha hb ↦ hι (f.toPEquiv.inj ha hb)).trans
           (dite_choose_eq_some_iff (fun z ↦ ι z ∈ f.toPEquiv (ι y))
             fun _ _ ha hb ↦ hι (Option.some.inj (ha.symm.trans hb))).symm }
+
 @[grind =] theorem mem_pullbackInj_iff (ι : Y → X) (hι : Function.Injective ι)
     (f : PartialPerm X) {y y' : Y} :
     y' ∈ (pullbackInj ι hι f).toPEquiv y ↔ ι y' ∈ f.toPEquiv (ι y) :=
   dite_choose_eq_some_iff (fun z ↦ ι z ∈ f.toPEquiv (ι y))
     fun _ _ ha hb ↦ hι (Option.some.inj (ha.symm.trans hb))
+
 @[simp, grind =] theorem pullbackInj_star (ι : Y → X) (hι : Function.Injective ι)
     (f : PartialPerm X) : pullbackInj ι hι (star f) = star (pullbackInj ι hι f) :=
   ext_mem_iff fun _ _ ↦ by simp only [mem_pullbackInj_iff, toPEquiv_star, PEquiv.mem_iff_mem]
+
 /-- Pullback along an injective map is sub-multiplicative in `PartialPerm`. -/
 theorem pullbackInj_mul_le (ι : Y → X) (hι : Function.Injective ι) (f g : PartialPerm X) :
     pullbackInj ι hι f * pullbackInj ι hι g ≤ pullbackInj ι hι (f * g) :=
@@ -409,57 +458,72 @@ theorem pullbackInj_mul_le (ι : Y → X) (hι : Function.Injective ι) (f g : P
     rcases (PEquiv.mem_trans _ _ _ _).mp hxz with ⟨y, hxy, hyz⟩
     rw [mem_pullbackInj_iff] at hxy hyz ⊢
     exact (PEquiv.mem_trans _ _ _ _).mpr ⟨ι y, hxy, hyz⟩
+
 /-- Domain characterization for `PartialPerm.pullbackInj`. -/
 theorem mem_pullbackInj_dom_iff (ι : Y → X) (hι : Function.Injective ι) (f : PartialPerm X)
     {y : Y} : y ∈ (pullbackInj ι hι f).dom ↔ ∃ y' : Y, ι y' ∈ f.toPEquiv (ι y) := by
   simp only [mem_dom_iff, mem_pullbackInj_iff]
+
 /-- Range characterization for `PartialPerm.pullbackInj`. -/
 theorem mem_pullbackInj_ran_iff (ι : Y → X) (hι : Function.Injective ι) (f : PartialPerm X)
     {y' : Y} : y' ∈ (pullbackInj ι hι f).ran ↔ ∃ y : Y, ι y' ∈ f.toPEquiv (ι y) := by
   simp only [mem_ran_iff, mem_pullbackInj_iff]
+
 @[simp, grind =] theorem pullbackInj_partialId (ι : Y → X) (hι : Function.Injective ι)
     (A : Set X) : pullbackInj ι hι (partialId A) = partialId (ι ⁻¹' A) :=
   ext_mem_iff fun _ _ ↦ by
     simp only [mem_pullbackInj_iff, mem_toPEquiv_partialId_iff, Set.mem_preimage, hι.eq_iff]
+
 /-- Pullback along an injective map is monotone with respect to graph inclusion. -/
 theorem pullbackInj_mono (ι : Y → X) (hι : Function.Injective ι) {f g : PartialPerm X}
     (h : f ≤ g) : pullbackInj ι hι f ≤ pullbackInj ι hι g :=
   le_iff_mem.mpr fun y y' hy ↦ (mem_pullbackInj_iff ι hι g).mpr
     (le_iff_mem.mp h (ι y) (ι y') ((mem_pullbackInj_iff ι hι f).mp hy))
+
 @[simp, grind =] theorem pullbackInj_id (f : PartialPerm X) :
     pullbackInj id Function.injective_id f = f :=
   ext_mem_iff fun _ _ ↦ mem_pullbackInj_iff id Function.injective_id f
+
 /-- Pullback along a composition of injective maps equals iterated pullback. -/
 theorem pullbackInj_comp {Z : Type*} (κ : Z → Y) (hκ : Function.Injective κ)
     (ι : Y → X) (hι : Function.Injective ι) (f : PartialPerm X) :
     pullbackInj κ hκ (pullbackInj ι hι f) = pullbackInj (ι ∘ κ) (hι.comp hκ) f :=
   ext_mem_iff fun _ _ ↦ by simp only [mem_pullbackInj_iff, Function.comp_apply]
+
 /-- Pullback $\iota^{-1} \circ f \circ \iota$ on `(PartialPerm X)ᵐᵒᵖ` along an injection `ι`. -/
 noncomputable def pullbackInjOp (ι : Y → X) (hι : Function.Injective ι)
     (f : (PartialPerm X)ᵐᵒᵖ) : (PartialPerm Y)ᵐᵒᵖ := MulOpposite.op (pullbackInj ι hι f.unop)
+
 lemma pullbackInjOp_def (ι : Y → X) (hι : Function.Injective ι) (f : (PartialPerm X)ᵐᵒᵖ) :
     pullbackInjOp ι hι f = MulOpposite.op (pullbackInj ι hι f.unop) := rfl
+
 @[simp, grind =] lemma unop_pullbackInjOp (ι : Y → X) (hι : Function.Injective ι)
     (f : (PartialPerm X)ᵐᵒᵖ) : (pullbackInjOp ι hι f).unop = pullbackInj ι hι f.unop := rfl
+
 @[simp, grind =] theorem pullbackInjOp_star (ι : Y → X) (hι : Function.Injective ι)
     (f : (PartialPerm X)ᵐᵒᵖ) : pullbackInjOp ι hι (star f) = star (pullbackInjOp ι hι f) :=
   MulOpposite.unop_injective (pullbackInj_star ι hι f.unop)
+
 /-- Pullback on `(PartialPerm X)ᵐᵒᵖ` is sub-multiplicative. -/
 theorem pullbackInjOp_mul_le (ι : Y → X) (hι : Function.Injective ι) (f g : (PartialPerm X)ᵐᵒᵖ) :
     pullbackInjOp ι hι f * pullbackInjOp ι hι g ≤ pullbackInjOp ι hι (f * g) :=
   MulOpposite.unop_le_unop.mp (pullbackInj_mul_le ι hι g.unop f.unop)
+
 /-- Pullback on `(PartialPerm X)ᵐᵒᵖ` is monotone. -/
 theorem pullbackInjOp_mono (ι : Y → X) (hι : Function.Injective ι) {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : f ≤ g) : pullbackInjOp ι hι f ≤ pullbackInjOp ι hι g :=
   MulOpposite.unop_le_unop.mp (pullbackInj_mono ι hι (MulOpposite.unop_le_unop.mpr h))
+
 @[simp, grind =] theorem pullbackInjOp_id (f : (PartialPerm X)ᵐᵒᵖ) :
     pullbackInjOp id Function.injective_id f = f :=
   MulOpposite.unop_injective (pullbackInj_id f.unop)
+
 /-- Pullback along an injective map is a premorphism `(PartialPerm X)ᵐᵒᵖ → (PartialPerm Y)ᵐᵒᵖ`. -/
 theorem isPremorphism_pullbackInjOp (ι : Y → X) (hι : Function.Injective ι) :
     IsPremorphism (pullbackInjOp ι hι) :=
   ⟨pullbackInjOp_star ι hι,
     fun f g ↦ (naturalLE_mulOpposite_iff_le _ _).mpr (pullbackInjOp_mul_le ι hι f g)⟩
+
 /-- Pullback along an injective map is a strong premorphism
 `(PartialPerm X)ᵐᵒᵖ → (PartialPerm Y)ᵐᵒᵖ`. -/
 theorem isStrongPremorphism_pullbackInjOp (ι : Y → X) (hι : Function.Injective ι) :
@@ -467,24 +531,31 @@ theorem isStrongPremorphism_pullbackInjOp (ι : Y → X) (hι : Function.Injecti
   ⟨isPremorphism_pullbackInjOp ι hι,
     fun _ _ h ↦ (naturalLE_mulOpposite_iff_le _ _).mpr
       (pullbackInjOp_mono ι hι ((naturalLE_mulOpposite_iff_le _ _).mp h))⟩
+
 /-- Pullback on `(PartialPerm X)ᵐᵒᵖ` is contravariantly functorial in the injection. -/
 theorem pullbackInjOp_comp {Z : Type*} (κ : Z → Y) (hκ : Function.Injective κ)
     (ι : Y → X) (hι : Function.Injective ι) (f : (PartialPerm X)ᵐᵒᵖ) :
     pullbackInjOp κ hκ (pullbackInjOp ι hι f) = pullbackInjOp (ι ∘ κ) (hι.comp hκ) f :=
   MulOpposite.unop_injective (pullbackInj_comp κ hκ ι hι f.unop)
+
 /-- Restriction of a partial bijection `f : PartialPerm X` to a subset `Y : Set X`. -/
 noncomputable def restrictSet (Y : Set X) (f : PartialPerm X) : PartialPerm Y :=
   pullbackInj (Subtype.val : Y → X) Subtype.coe_injective f
+
 lemma restrictSet_def (Y : Set X) (f : PartialPerm X) :
     restrictSet Y f = pullbackInj (Subtype.val : Y → X) Subtype.coe_injective f := rfl
+
 @[grind =] theorem mem_restrictSet_iff (Y : Set X) (f : PartialPerm X) {y y' : Y} :
     y' ∈ (restrictSet Y f).toPEquiv y ↔ (y' : X) ∈ f.toPEquiv (y : X) :=
   mem_pullbackInj_iff (Subtype.val : Y → X) Subtype.coe_injective f
+
 /-- Restriction of a partial bijection `f : (PartialPerm X)ᵐᵒᵖ` to a subset `Y : Set X`. -/
 noncomputable def restrictSetOp (Y : Set X) (f : (PartialPerm X)ᵐᵒᵖ) : (PartialPerm Y)ᵐᵒᵖ :=
   pullbackInjOp (Subtype.val : Y → X) Subtype.coe_injective f
+
 lemma restrictSetOp_def (Y : Set X) (f : (PartialPerm X)ᵐᵒᵖ) :
     restrictSetOp Y f = pullbackInjOp (Subtype.val : Y → X) Subtype.coe_injective f := rfl
+
 @[simp, grind =] lemma unop_restrictSetOp (Y : Set X) (f : (PartialPerm X)ᵐᵒᵖ) :
     (restrictSetOp Y f).unop = restrictSet Y f.unop := rfl
 
@@ -505,16 +576,19 @@ def IsGlobalizableAction {S : Type u} [InverseSemigroup S] {Y : Type v}
     (τ : S → (PartialPerm Y)ᵐᵒᵖ) : Prop :=
   ∃ (X : Type (max u v)) (φ : S →ₙ* (PartialPerm X)ᵐᵒᵖ) (ι : Y → X)
     (hι : Function.Injective ι), ∀ s : S, τ s = PartialPerm.pullbackInjOp ι hι (φ s)
+
 lemma isGlobalizableAction_def {S : Type u} [InverseSemigroup S] {Y : Type v}
     (τ : S → (PartialPerm Y)ᵐᵒᵖ) :
     IsGlobalizableAction τ =
       (∃ (X : Type (max u v)) (φ : S →ₙ* (PartialPerm X)ᵐᵒᵖ) (ι : Y → X)
         (hι : Function.Injective ι), ∀ s : S, τ s = PartialPerm.pullbackInjOp ι hι (φ s)) := rfl
+
 @[simp, grind =] theorem isGlobalizableAction_iff {S : Type u} [InverseSemigroup S] {Y : Type v}
     {τ : S → (PartialPerm Y)ᵐᵒᵖ} :
     IsGlobalizableAction τ ↔
       ∃ (X : Type (max u v)) (φ : S →ₙ* (PartialPerm X)ᵐᵒᵖ) (ι : Y → X)
         (hι : Function.Injective ι), ∀ s : S, τ s = PartialPerm.pullbackInjOp ι hι (φ s) := Iff.rfl
+
 /-- Every partial action obtained as the injective pullback of a global action
 $\varphi : S \to_{\mathrm{n}*} \mathcal{I}(X)$ (for `X` in an arbitrary universe) is a strong
 premorphism. -/
@@ -524,6 +598,7 @@ theorem isStrongPremorphism_of_globalization {S : Type u} [InverseSemigroup S]
     (h : ∀ s : S, τ s = PartialPerm.pullbackInjOp ι hι (φ s)) : IsStrongPremorphism τ := by
   rw [show τ = PartialPerm.pullbackInjOp ι hι ∘ φ from funext h]
   exact (PartialPerm.isStrongPremorphism_pullbackInjOp ι hι).comp (IsStrongPremorphism.of_mulHom φ)
+
 /-- Every globalizable partial action is a strong premorphism. -/
 theorem IsGlobalizableAction.isStrongPremorphism {S : Type u} [InverseSemigroup S] {Y : Type v}
     {τ : S → (PartialPerm Y)ᵐᵒᵖ} (h : IsGlobalizableAction τ) : IsStrongPremorphism τ :=
@@ -536,12 +611,14 @@ variable {S : Type u} [InverseSemigroup S] {Y : Type v} {τ : S → (PartialPerm
 private lemma naturalLE_mul_idempotent_mul {a e b : S} (he : e ∈ idempotents S) :
     NaturalLE (a * (e * b)) (a * b) :=
   (NaturalLE.refl a).mul_mono ((exists_idempotent_mul_iff (e * b) b).mp ⟨e, he, rfl⟩)
+
 private lemma mem_dom_of_naturalLE (hτ : IsStrongPremorphism τ) {a b : S} (hab : NaturalLE a b)
     {y : Y} (hy : y ∈ (τ a).unop.dom) : y ∈ (τ b).unop.dom := by
   obtain ⟨z, hz⟩ := PartialPerm.mem_dom_iff.mp hy
   exact PartialPerm.mem_dom_iff.mpr ⟨z, PartialPerm.le_iff_mem.mp
     (MulOpposite.unop_le_unop.mpr ((PartialPerm.naturalLE_mulOpposite_iff_le _ _).mp
       (hτ.mono hab))) y z hz⟩
+
 private lemma mem_idempotent_toPEquiv_iff (hτ : IsPremorphism τ) {e : S}
     (he : e ∈ idempotents S) {y z : Y} :
     z ∈ (τ e).unop.toPEquiv y ↔ y ∈ (τ e).unop.dom ∧ y = z := by
@@ -549,6 +626,7 @@ private lemma mem_idempotent_toPEquiv_iff (hτ : IsPremorphism τ) {e : S}
     mem_idempotents_unop_iff.mpr (hτ.map_mem_idempotents he)
   conv_lhs => rw [PartialPerm.mem_idempotents_iff_eq_partialId.mp hτe]
   exact PartialPerm.mem_toPEquiv_partialId_iff
+
 private lemma mem_mul_idempotent_toPEquiv_iff (hτ : IsStrongPremorphism τ) {t e : S}
     (he : e ∈ idempotents S) {y z : Y} :
     z ∈ (τ (t * e)).unop.toPEquiv y ↔ y ∈ (τ e).unop.dom ∧ z ∈ (τ t).unop.toPEquiv y := by
@@ -559,10 +637,13 @@ private lemma mem_mul_idempotent_toPEquiv_iff (hτ : IsStrongPremorphism τ) {t 
   rw [hmul, PartialPerm.mem_unop_mul_iff]
   simp only [mem_idempotent_toPEquiv_iff hτ.toIsPremorphism he]
   exact ⟨fun ⟨_, ⟨hy, hyw⟩, hzw⟩ ↦ ⟨hy, hyw ▸ hzw⟩, fun ⟨hy, hzy⟩ ↦ ⟨y, ⟨hy, rfl⟩, hzy⟩⟩
+
 private abbrev GlobDom (τ : S → (PartialPerm Y)ᵐᵒᵖ) : Type (max u v) :=
   {p : S × Y // p.2 ∈ (τ (star p.1 * p.1)).unop.dom}
+
 private def globRel (τ : S → (PartialPerm Y)ᵐᵒᵖ) (p q : GlobDom τ) : Prop :=
   q.1.2 ∈ (τ (star q.1.1 * p.1.1)).unop.toPEquiv p.1.2
+
 private lemma globRel_equivalence (hτ : IsStrongPremorphism τ) : Equivalence (globRel τ) where
   refl p := (mem_idempotent_toPEquiv_iff hτ.toIsPremorphism
     (star_mul_self_mem_idempotents p.1.1)).mpr ⟨p.2, rfl⟩
@@ -582,8 +663,10 @@ private lemma globRel_equivalence (hτ : IsStrongPremorphism τ) : Equivalence (
           (mul_star_self_mem_idempotents q.1.1)
     exact PartialPerm.le_iff_mem.mp (MulOpposite.unop_le_unop.mpr
       (h1.trans ((PartialPerm.naturalLE_mulOpposite_iff_le _ _).mp (hτ.mono h2)))) p.1.2 r.1.2 hprod
+
 private def globSetoid (hτ : IsStrongPremorphism τ) : Setoid (GlobDom τ) :=
   ⟨globRel τ, globRel_equivalence hτ⟩
+
 private lemma glob_mul_rel (hτ : IsStrongPremorphism τ) {r : S} {p q : GlobDom τ}
     (hpq : globRel τ p q) (hrp : p.1.2 ∈ (τ (star (r * p.1.1) * (r * p.1.1))).unop.dom) :
     q.1.2 ∈ (τ (star (r * q.1.1) * (r * p.1.1))).unop.toPEquiv p.1.2 := by
@@ -600,6 +683,7 @@ private lemma glob_mul_rel (hτ : IsStrongPremorphism τ) {r : S} {p q : GlobDom
             rw [star_mul]; simp only [mul_assoc]
   rw [heq, mem_mul_idempotent_toPEquiv_iff hτ (star_mul_self_mem_idempotents (r * p.1.1))]
   exact ⟨hrp, hpq⟩
+
 private lemma glob_mul_dom (hτ : IsStrongPremorphism τ) {r : S} {p q : GlobDom τ}
     (hpq : globRel τ p q) (hrp : p.1.2 ∈ (τ (star (r * p.1.1) * (r * p.1.1))).unop.dom) :
     q.1.2 ∈ (τ (star (r * q.1.1) * (r * q.1.1))).unop.dom := by
@@ -611,6 +695,7 @@ private lemma glob_mul_dom (hτ : IsStrongPremorphism τ) {r : S} {p q : GlobDom
       naturalLE_mul_idempotent_mul (a := star (r * q.1.1)) (b := r * q.1.1)
         (mul_star_self_mem_idempotents (r * p.1.1))
   exact mem_dom_of_naturalLE hτ hle hdom
+
 private noncomputable def globActFun (hτ : IsStrongPremorphism τ) (r : S) :
     Quotient (globSetoid hτ) → Option (Quotient (globSetoid hτ)) :=
   Quotient.lift (fun p : GlobDom τ ↦
@@ -624,6 +709,7 @@ private noncomputable def globActFun (hτ : IsStrongPremorphism τ) (r : S) :
     · have hrq : ¬ q.1.2 ∈ (τ (star (r * q.1.1) * (r * q.1.1))).unop.dom :=
         fun h ↦ hrp (glob_mul_dom hτ ((globRel_equivalence hτ).symm hpq) h)
       simp only [hrp, hrq, ↓reduceDIte]
+
 private lemma globActFun_star_of_eq_some (hτ : IsStrongPremorphism τ) (r : S)
     {x x' : Quotient (globSetoid hτ)} (h : globActFun hτ r x = some x') :
     globActFun hτ (star r) x' = some x := by
@@ -643,8 +729,10 @@ private lemma globActFun_star_of_eq_some (hτ : IsStrongPremorphism τ) (r : S)
       rw [star_mul]; simp only [mul_assoc]]
     exact (mem_idempotent_toPEquiv_iff hτ.toIsPremorphism
       (star_mul_self_mem_idempotents (r * p.1.1))).mpr ⟨hrp, rfl⟩
+
 private abbrev GlobSpace (hτ : IsStrongPremorphism τ) : Type (max u v) :=
   Quotient (globSetoid hτ) ⊕ {y : Y // ∀ e ∈ idempotents S, y ∉ (τ e).unop.dom}
+
 private noncomputable def globPEquiv (hτ : IsStrongPremorphism τ) (r : S) :
     GlobSpace hτ ≃. GlobSpace hτ where
   toFun x := match x with | Sum.inl q => (globActFun hτ r q).map Sum.inl | Sum.inr _ => none
@@ -657,6 +745,7 @@ private noncomputable def globPEquiv (hτ : IsStrongPremorphism τ) (r : S) :
     · simp only [Option.map_eq_some_iff, reduceCtorEq, and_false, exists_false]
     · simp only [Option.map_eq_some_iff, reduceCtorEq, and_false, exists_false]
     · simp only [reduceCtorEq]
+
 private lemma mem_globPEquiv_inl_iff (hτ : IsStrongPremorphism τ) (r : S) (p : GlobDom τ)
     (x' : GlobSpace hτ) :
     x' ∈ (globPEquiv hτ r) (Sum.inl (Quotient.mk (globSetoid hτ) p)) ↔
@@ -667,6 +756,7 @@ private lemma mem_globPEquiv_inl_iff (hτ : IsStrongPremorphism τ) (r : S) (p :
   split_ifs with hdom
   · simp only [Option.map_some, Option.some.injEq, hdom, exists_true_left, eq_comm]
   · simp only [Option.map_none, reduceCtorEq, hdom, IsEmpty.exists_iff]
+
 private noncomputable def globHom (hτ : IsStrongPremorphism τ) :
     S →ₙ* (PartialPerm (GlobSpace hτ))ᵐᵒᵖ where
   toFun r := MulOpposite.op ⟨globPEquiv hτ r⟩
@@ -700,6 +790,7 @@ private noncomputable def globHom (hτ : IsStrongPremorphism τ) :
           exact ⟨(mul_assoc r₁ r₂ p.1.1).symm ▸ hdom1,
             congrArg (Sum.inl ∘ Quotient.mk (globSetoid hτ))
               (Subtype.ext (Prod.ext (mul_assoc r₁ r₂ p.1.1).symm rfl))⟩
+
 private noncomputable def globEmbed (hτ : IsStrongPremorphism τ) (y : Y) : GlobSpace hτ :=
   have := Classical.propDecidable (∃ e ∈ idempotents S, y ∈ (τ e).unop.dom)
   if h : ∃ e ∈ idempotents S, y ∈ (τ e).unop.dom then
@@ -708,6 +799,7 @@ private noncomputable def globEmbed (hτ : IsStrongPremorphism τ) (y : Y) : Glo
       simpa only [star_eq_self_of_mem_idempotents he, mem_idempotents_iff.mp he] using
         h.choose_spec.2⟩)
   else Sum.inr ⟨y, fun e he hy ↦ h ⟨e, he, hy⟩⟩
+
 private lemma globEmbed_eq_inl (hτ : IsStrongPremorphism τ) {e : S} (he : e ∈ idempotents S)
     {y : Y} (hy : y ∈ (τ e).unop.dom) :
     globEmbed hτ y = Sum.inl (Quotient.mk (globSetoid hτ) ⟨(e, y), by
@@ -719,6 +811,7 @@ private lemma globEmbed_eq_inl (hτ : IsStrongPremorphism τ) {e : S} (he : e �
   change y ∈ (τ (star e * hex.choose)).unop.toPEquiv y
   rw [star_eq_self_of_mem_idempotents he, mem_mul_idempotent_toPEquiv_iff hτ hex.choose_spec.1]
   exact ⟨hex.choose_spec.2, (mem_idempotent_toPEquiv_iff hτ.toIsPremorphism he).mpr ⟨hy, rfl⟩⟩
+
 private lemma globEmbed_injective (hτ : IsStrongPremorphism τ) :
     Function.Injective (globEmbed hτ) := fun y₁ y₂ h ↦ by
   classical
@@ -731,6 +824,7 @@ private lemma globEmbed_injective (hτ : IsStrongPremorphism τ) :
       exact mul_mem_idempotents h2.choose_spec.1 h1.choose_spec.1
     exact ((mem_idempotent_toPEquiv_iff hτ.toIsPremorphism hidem).mp hrel).2
   · exact Subtype.ext_iff.mp (Sum.inr.inj h)
+
 private theorem isGlobalizableAction_of_isStrongPremorphism (hτ : IsStrongPremorphism τ) :
     IsGlobalizableAction τ := by
   refine ⟨GlobSpace hτ, globHom hτ, globEmbed hτ, globEmbed_injective hτ, fun r ↦ ?_⟩
@@ -796,11 +890,13 @@ section NontrivialWitnesses
 theorem isStrongPremorphism_id_partialPerm_nat :
     IsStrongPremorphism (id : (PartialPerm ℕ)ᵐᵒᵖ → (PartialPerm ℕ)ᵐᵒᵖ) :=
   IsStrongPremorphism.of_mulHom (MulHom.id (PartialPerm ℕ)ᵐᵒᵖ)
+
 /-- Positive `[Nontrivial]` witness: the identity action on `(PartialPerm ℕ)ᵐᵒᵖ` is globalizable. -/
 theorem isGlobalizableAction_id_partialPerm_nat :
     IsGlobalizableAction (id : (PartialPerm ℕ)ᵐᵒᵖ → (PartialPerm ℕ)ᵐᵒᵖ) :=
   ⟨ℕ, MulHom.id (PartialPerm ℕ)ᵐᵒᵖ, id, Function.injective_id,
     fun f ↦ (PartialPerm.pullbackInjOp_id f).symm⟩
+
 /-- A concrete non-monotone premorphism `(PartialPerm ℕ)ᵐᵒᵖ → (PartialPerm ℕ)ᵐᵒᵖ` sending the empty
 partial bijection to $\mathrm{id}_{\mathbb{N}}$ and every nonempty partial bijection to
 $\mathrm{id}_{\{0\}}$. -/
@@ -808,11 +904,13 @@ noncomputable def nonStrongPremorphismNat (f : (PartialPerm ℕ)ᵐᵒᵖ) : (Pa
   have := Classical.propDecidable (f = MulOpposite.op ⟨⊥⟩)
   if f = MulOpposite.op ⟨⊥⟩ then MulOpposite.op (PartialPerm.partialId Set.univ)
   else MulOpposite.op (PartialPerm.partialId {0})
+
 lemma nonStrongPremorphismNat_def (f : (PartialPerm ℕ)ᵐᵒᵖ) :
     nonStrongPremorphismNat f =
       (have := Classical.propDecidable (f = MulOpposite.op ⟨⊥⟩)
       if f = MulOpposite.op ⟨⊥⟩ then MulOpposite.op (PartialPerm.partialId Set.univ)
       else MulOpposite.op (PartialPerm.partialId {0})) := rfl
+
 /-- `nonStrongPremorphismNat` is a premorphism on the nontrivial inverse semigroup
 `(PartialPerm ℕ)ᵐᵒᵖ`. -/
 theorem isPremorphism_nonStrongPremorphismNat : IsPremorphism nonStrongPremorphismNat := by
@@ -840,6 +938,7 @@ theorem isPremorphism_nonStrongPremorphismNat : IsPremorphism nonStrongPremorphi
       have ht : t ≠ MulOpposite.op ⟨⊥⟩ := fun h ↦ hst (hmul_bot s t (Or.inr h))
       simp only [hst, hs, ht, ↓reduceIte, ← MulOpposite.op_mul, PartialPerm.partialId_mul_partialId,
         Set.inter_self, le_rfl]
+
 /-- Negative `[Nontrivial]` separation witness: `nonStrongPremorphismNat` fails monotonicity, hence
 is not a strong premorphism. -/
 theorem not_isStrongPremorphism_nonStrongPremorphismNat :
@@ -861,6 +960,7 @@ theorem not_isStrongPremorphism_nonStrongPremorphismNat :
   have hsub : (Set.univ : Set ℕ) ⊆ {0} :=
     PartialPerm.partialId_le_partialId_iff.mp (MulOpposite.op_le_op.mp hle)
   exact absurd (Set.mem_singleton_iff.mp (hsub (Set.mem_univ 1))) (by decide)
+
 /-- Negative `[Nontrivial]` witness: `nonStrongPremorphismNat` is not a globalizable action. -/
 theorem not_isGlobalizableAction_nonStrongPremorphismNat :
     ¬ IsGlobalizableAction nonStrongPremorphismNat :=

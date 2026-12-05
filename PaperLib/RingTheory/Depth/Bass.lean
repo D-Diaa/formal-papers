@@ -93,6 +93,7 @@ noncomputable instance instModuleResidueFieldSocle : Module (ResidueField R) (so
 /-- Scalar tower `R → ResidueField R → TauCeti.socle R M`. -/
 instance instIsScalarTowerResidueFieldSocle : IsScalarTower R (ResidueField R) (socle R M) :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+
 /-- Scalar action of `IsLocalRing.residue R r` on `socle R M` agrees with `r • x`. -/
 @[simp] theorem residue_smul_socle (r : R) (x : socle R M) :
     IsLocalRing.residue R r • x = r • x := rfl
@@ -122,10 +123,12 @@ theorem residueFieldHomEquivSocle_def (M : Type*) [AddCommGroup M] [Module R M] 
     residueFieldHomEquivSocle R M =
       (Ideal.quotientLinearMapEquivTorsionBySet (maximalIdeal R) M).trans
         (LinearEquiv.ofEq _ _ (TauCeti.socle_eq_torsionBySet_maximalIdeal R M).symm) := rfl
+
 /-- The underlying element of `residueFieldHomEquivSocle R M f` in `M` is `f 1`. -/
 @[simp, grind =] theorem coe_residueFieldHomEquivSocle_apply {M : Type*} [AddCommGroup M]
     [Module R M] (f : ResidueField R →ₗ[R] M) : (residueFieldHomEquivSocle R M f : M) = f 1 :=
   Ideal.coe_quotientLinearMapEquivTorsionBySet_apply (maximalIdeal R) M f
+
 /-- Applying `(residueFieldHomEquivSocle R M).symm x` to `residue R r` gives `r • (x : M)`. -/
 @[simp, grind =] theorem residueFieldHomEquivSocle_symm_apply_residue {M : Type*} [AddCommGroup M]
     [Module R M] (x : TauCeti.socle R M) (r : R) :
@@ -180,6 +183,7 @@ instance instIsScalarTowerResidueFieldExt (M : ModuleCat.{v} R) (i : ℕ) :
     IsScalarTower R (ResidueField R)
       (Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) M i) :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+
 /-- Scalar action of `residue R r` on `Ext (Shrink (R ⧸ maximalIdeal R)) M i` agrees with
 `r • x`. -/
 @[simp] theorem residue_smul_ext {M : ModuleCat.{v} R} {i : ℕ} (r : R)
@@ -204,6 +208,7 @@ noncomputable def bassNumber (i : ℕ) (M : ModuleCat.{v} R) : ℕ :=
 theorem bassNumber_def (i : ℕ) (M : ModuleCat.{v} R) :
     bassNumber i M = Module.finrank (ResidueField R)
       (Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) M i) := rfl
+
 /-- Every local Bass number of a subsingleton module is `0`. -/
 @[simp] theorem bassNumber_of_subsingleton (i : ℕ) (M : ModuleCat.{v} R) [Subsingleton M] :
     bassNumber i M = 0 := by
@@ -252,15 +257,19 @@ noncomputable def moduleType (M : ModuleCat.{v} R) : ℕ :=
 /-- Definitional unfolding of `IsLocalRing.moduleType` in terms of `depth` and `bassNumber`. -/
 theorem moduleType_def (M : ModuleCat.{v} R) :
     moduleType M = if depth M = ⊤ then 0 else bassNumber (depth M).toNat M := rfl
+
 /-- When `IsLocalRing.depth M = (t : ℕ)`, `moduleType M = bassNumber t M`. -/
 theorem moduleType_eq_bassNumber_of_depth_eq {M : ModuleCat.{v} R} {t : ℕ} (h : depth M = t) :
     moduleType M = bassNumber t M := by simp [moduleType_def, h, ENat.natCast_ne_top]
+
 /-- When `IsLocalRing.depth M = ⊤`, `moduleType M = 0`. -/
 theorem moduleType_eq_zero_of_depth_eq_top {M : ModuleCat.{v} R} (h : depth M = ⊤) :
     moduleType M = 0 := by simp [moduleType_def, h]
+
 /-- The module type of a subsingleton module is `0`. -/
 @[simp] theorem moduleType_of_subsingleton (M : ModuleCat.{v} R) [Subsingleton M] :
     moduleType M = 0 := moduleType_eq_zero_of_depth_eq_top (depth_eq_top_of_subsingleton M)
+
 /-- Isomorphic objects in `ModuleCat.{v} R` over a local ring `R` have equal `moduleType`. -/
 theorem moduleType_eq_of_iso {M N : ModuleCat.{v} R} (e : M ≅ N) : moduleType M = moduleType N := by
   rw [moduleType_def, moduleType_def, depth_eq_of_iso e]
@@ -836,12 +845,14 @@ theorem depth_le_of_injectiveDimension_eq_natCast (M N : ModuleCat.{v} R) [Modul
     [Module.Finite R N] {r t : ℕ}
     (hr : injectiveDimension M = r) (ht : IsLocalRing.depth N = t) : t ≤ r :=
   (ischebeck M N hr ht).1
+
 /-- Over a Noetherian local ring `R`, for finite `M` and `N` with `injectiveDimension M = (r : ℕ)`
 and `IsLocalRing.depth N = (t : ℕ)`, `Ext N M i` vanishes for `i > r - t`. -/
 theorem subsingleton_ext_of_gt_sub_of_injectiveDimension_eq (M N : ModuleCat.{v} R)
     [Module.Finite R M] [Module.Finite R N] {r t : ℕ}
     (hr : injectiveDimension M = r) (ht : IsLocalRing.depth N = t) {i : ℕ} (hi : i > r - t) :
     Subsingleton (Ext N M i) := (ischebeck M N hr ht).2.1 i hi
+
 /-- Over a Noetherian local ring `R`, for finite `M` and `N` with `injectiveDimension M = (r : ℕ)`
 and `IsLocalRing.depth N = (t : ℕ)`, `Ext N M (r - t)` is nontrivial. -/
 theorem nontrivial_ext_sub_of_injectiveDimension_eq (M N : ModuleCat.{v} R)
@@ -888,6 +899,7 @@ theorem bassNumber_zero_rat : bassNumber 0 (ModuleCat.of ℚ ℚ) = 1 := by
 /-- Over `ℚ`, every higher local Bass number `bassNumber (i + 1) ℚ` vanishes. -/
 theorem bassNumber_succ_rat (i : ℕ) : bassNumber (i + 1) (ModuleCat.of ℚ ℚ) = 0 := by
   rw [bassNumber_eq_zero_iff]; exact subsingleton_of_forall_eq 0 fun e ↦ e.eq_zero_of_projective
+
 /-- Over `ℚ`, the module type of `ℚ` equals `1`. -/
 theorem moduleType_rat : moduleType (ModuleCat.of ℚ ℚ) = 1 := by
   have hd : IsLocalRing.depth (ModuleCat.of ℚ ℚ) = (0 : ℕ) := by

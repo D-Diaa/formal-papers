@@ -541,8 +541,10 @@ private lemma boundaryInterOutcome_of_two_rays_zero {S₁ S₂ : Set (ℝ × ℝ
 
 private noncomputable def reflectX : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) :=
   linearEquivOfDetNeZero (-1, 0) (0, 1) (by norm_num)
+
 private lemma reflectX_apply (p : ℝ × ℝ) : reflectX p = (-p.1, p.2) := by
   ext <;> simp [reflectX, linearEquivOfDetNeZero_apply]
+
 private lemma reflectX_involutive (p : ℝ × ℝ) : reflectX (reflectX p) = p := by
   ext <;> simp [reflectX_apply]
 

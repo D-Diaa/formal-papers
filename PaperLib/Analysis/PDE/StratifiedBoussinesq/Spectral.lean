@@ -37,12 +37,15 @@ open scoped Matrix ComplexConjugate
 associated with a strip Fourier mode `(n, q)`. -/
 noncomputable def modalWaveVec {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : Fin (k + 1) → ℂ :=
   Fin.snoc (fun j ↦ (StripFourier.horizFreq n j : ℂ)) (Complex.I * (StripFourier.vertFreq q : ℂ))
+
 theorem modalWaveVec_def {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     modalWaveVec n q = Fin.snoc (fun j ↦ (StripFourier.horizFreq n j : ℂ))
       (Complex.I * (StripFourier.vertFreq q : ℂ)) := by rfl
+
 @[simp] theorem modalWaveVec_castSucc {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (j : Fin k) :
     modalWaveVec n q (Fin.castSucc j) = (StripFourier.horizFreq n j : ℂ) := by
   rw [modalWaveVec_def, Fin.snoc_castSucc]
+
 @[simp] theorem modalWaveVec_last {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     modalWaveVec n q (Fin.last k) = Complex.I * (StripFourier.vertFreq q : ℂ) := by
   rw [modalWaveVec_def, Fin.snoc_last]
@@ -60,6 +63,7 @@ theorem sum_modalWaveVec_mul_star {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     calc _ = -(Complex.I * Complex.I) * (StripFourier.vertFreq q : ℂ) ^ 2 := by ring
       _ = _ := by rw [Complex.I_mul_I]; ring
   rw [hlast]; congr 1; exact Finset.sum_congr rfl fun j _ ↦ by ring
+
 theorem sum_star_mul_modalWaveVec {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     (∑ i : Fin (k + 1), star (modalWaveVec n q i) * modalWaveVec n q i) =
       (StripFourier.modeFreqSq n q : ℂ) := by simpa [mul_comm] using sum_modalWaveVec_mul_star n q
@@ -72,17 +76,21 @@ noncomputable def lerayProj {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
   if n = 0 ∧ q = 0 then 1
   else 1 - ((StripFourier.modeFreqSq n q : ℂ)⁻¹) •
     Matrix.of (fun i j ↦ modalWaveVec n q i * star (modalWaveVec n q j))
+
 theorem lerayProj_def {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     lerayProj n q = if n = 0 ∧ q = 0 then 1
       else 1 - ((StripFourier.modeFreqSq n q : ℂ)⁻¹) •
         Matrix.of (fun i j ↦ modalWaveVec n q i * star (modalWaveVec n q j)) := by rfl
+
 @[simp] theorem lerayProj_zero {k : ℕ} : lerayProj (0 : Fin k → ℤ) 0 = 1 := by
   simp [lerayProj_def]
+
 theorem lerayProj_of_ne_zero {k : ℕ} {n : Fin k → ℤ} {q : ℕ} (h : n ≠ 0 ∨ q ≠ 0) :
     lerayProj n q = 1 - ((StripFourier.modeFreqSq n q : ℂ)⁻¹) •
       Matrix.of (fun i j ↦ modalWaveVec n q i * star (modalWaveVec n q j)) := by
   have hnot : ¬(n = 0 ∧ q = 0) := fun ⟨hn, hq⟩ ↦ h.elim (· hn) (· hq)
   simp [lerayProj_def, hnot]
+
 theorem lerayProj_apply {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (i j : Fin (k + 1)) :
     lerayProj n q i j = if n = 0 ∧ q = 0 then (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) i j
       else (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) i j - (StripFourier.modeFreqSq n q : ℂ)⁻¹ *
@@ -214,15 +222,19 @@ theorem lerayProj_mulVec_horiz {k : ℕ} {n : Fin k → ℤ} {q : ℕ} (h : n �
 /-- The buoyancy ratio $b(n, q) = |\xi(n)|^2 / (|\xi(n)|^2 + \omega_q^2) \in [0, 1]$. -/
 noncomputable def buoyancyRatio {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : ℝ :=
   StripFourier.horizFreqSq n / StripFourier.modeFreqSq n q
+
 theorem buoyancyRatio_def {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     buoyancyRatio n q = StripFourier.horizFreqSq n / StripFourier.modeFreqSq n q := by rfl
+
 theorem buoyancyRatio_nonneg {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : 0 ≤ buoyancyRatio n q :=
   div_nonneg (StripFourier.horizFreqSq_nonneg n) (StripFourier.modeFreqSq_nonneg n q)
+
 theorem buoyancyRatio_le_one {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : buoyancyRatio n q ≤ 1 := by
   rw [buoyancyRatio_def]; by_cases hm : StripFourier.modeFreqSq n q = 0
   · simp [hm]
   · rw [div_le_one (lt_of_le_of_ne (StripFourier.modeFreqSq_nonneg n q) (Ne.symm hm)),
       StripFourier.modeFreqSq_def]; linarith [sq_nonneg (StripFourier.vertFreq q)]
+
 @[simp] theorem buoyancyRatio_zero_of_horiz_zero {k : ℕ} (q : ℕ) :
     buoyancyRatio (0 : Fin k → ℤ) q = 0 := by
   rw [buoyancyRatio_def, StripFourier.horizFreqSq_zero, zero_div]
@@ -239,6 +251,7 @@ private theorem horizFreqSq_ge_four_pi_sq_of_ne_zero {k : ℕ} {n : Fin k → �
     nlinarith
   exact le_trans hterm (Finset.single_le_sum (f := fun i : Fin k ↦ StripFourier.horizFreq n i ^ 2)
     (fun i _ ↦ sq_nonneg _) (Finset.mem_univ j))
+
 theorem buoyancyRatio_pos_of_horiz_ne_zero {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0) (q : ℕ) :
     0 < buoyancyRatio n q := by
   rw [buoyancyRatio_def]; have hpi : 0 < 4 * Real.pi ^ 2 := by positivity
@@ -248,14 +261,19 @@ theorem buoyancyRatio_pos_of_horiz_ne_zero {k : ℕ} {n : Fin k → ℤ} (hn : n
 /-- The dissipation symbol $d_\alpha(n, q) = (|\xi(n)|^2 + \omega_q^2)^\alpha$. -/
 noncomputable def dissipSymbol (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : ℝ :=
   StripFourier.modeFreqSq n q ^ α
+
 theorem dissipSymbol_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dissipSymbol α n q = StripFourier.modeFreqSq n q ^ α := by rfl
+
 @[simp] theorem dissipSymbol_zero {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : dissipSymbol 0 n q = 1 := by
   rw [dissipSymbol_def, pow_zero]
+
 @[simp] theorem dissipSymbol_one {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dissipSymbol 1 n q = StripFourier.modeFreqSq n q := by rw [dissipSymbol_def, pow_one]
+
 theorem dissipSymbol_nonneg (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : 0 ≤ dissipSymbol α n q :=
   pow_nonneg (StripFourier.modeFreqSq_nonneg n q) α
+
 theorem dissipSymbol_pos_of_vert_pos (α : ℕ) {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) :
     0 < dissipSymbol α n q := pow_pos (StripFourier.modeFreqSq_pos_of_vert_pos n hq) α
 
@@ -266,26 +284,35 @@ noncomputable def linMatrix (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => (dissipSymbol α n q : ℂ) | 0, 1 => -(buoyancyRatio n q : ℂ)
     | 1, 0 => 1 | 1, 1 => 0
+
 theorem linMatrix_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     linMatrix α n q = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => (dissipSymbol α n q : ℂ) | 0, 1 => -(buoyancyRatio n q : ℂ)
       | 1, 0 => 1 | 1, 1 => 0 := by rfl
+
 theorem linMatrix_apply (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (i j : Fin 2) :
     linMatrix α n q i j = match i, j with
       | 0, 0 => (dissipSymbol α n q : ℂ) | 0, 1 => -(buoyancyRatio n q : ℂ)
       | 1, 0 => 1 | 1, 1 => 0 := by rfl
+
 @[simp] theorem linMatrix_apply_zero_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     linMatrix α n q 0 0 = (dissipSymbol α n q : ℂ) := by rfl
+
 @[simp] theorem linMatrix_apply_zero_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     linMatrix α n q 0 1 = -(buoyancyRatio n q : ℂ) := by rfl
+
 @[simp] theorem linMatrix_apply_one_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     linMatrix α n q 1 0 = 1 := by rfl
+
 @[simp] theorem linMatrix_apply_one_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     linMatrix α n q 1 1 = 0 := by rfl
+
 theorem linMatrix_det (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     Matrix.det (linMatrix α n q) = (buoyancyRatio n q : ℂ) := by rw [Matrix.det_fin_two]; simp
+
 theorem linMatrix_trace (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     Matrix.trace (linMatrix α n q) = (dissipSymbol α n q : ℂ) := by rw [Matrix.trace_fin_two]; simp
+
 theorem linMatrix_charpoly_eval (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (μ : ℂ) :
     Matrix.det (linMatrix α n q - μ • (1 : Matrix (Fin 2) (Fin 2) ℂ)) =
       μ ^ 2 - (dissipSymbol α n q : ℂ) * μ + (buoyancyRatio n q : ℂ) := by
@@ -294,6 +321,7 @@ theorem linMatrix_charpoly_eval (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : �
 /-- The spectral discriminant $\Delta_\alpha(n, q) = d_\alpha(n, q)^2 - 4 b(n, q)$. -/
 noncomputable def spectralDisc (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : ℝ :=
   dissipSymbol α n q ^ 2 - 4 * buoyancyRatio n q
+
 theorem spectralDisc_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     spectralDisc α n q = dissipSymbol α n q ^ 2 - 4 * buoyancyRatio n q := by rfl
 
@@ -309,6 +337,7 @@ theorem spectralDisc_alpha_one_ge {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (_hq :
     have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
     have h36 : (36 : ℝ) < StripFourier.modeFreqSq n q := by nlinarith
     have hb := buoyancyRatio_le_one n q; nlinarith
+
 theorem spectralDisc_alpha_one_pos {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) :
     0 < spectralDisc 1 n q := by
   have hge := spectralDisc_alpha_one_ge n hq; have hd := dissipSymbol_pos_of_vert_pos 1 n hq
@@ -413,25 +442,33 @@ theorem exists_spectralDisc_alpha_zero_eq_zero {k : ℕ} (hk : 3 ≤ k) :
 /-- Principal complex square root of a real number: `√r` for `r ≥ 0` and `i √(-r)` for `r < 0`. -/
 noncomputable def complexSqrt (r : ℝ) : ℂ :=
   if 0 ≤ r then (Real.sqrt r : ℂ) else Complex.I * (Real.sqrt (-r) : ℂ)
+
 theorem complexSqrt_def (r : ℝ) :
     complexSqrt r = if 0 ≤ r then (Real.sqrt r : ℂ) else Complex.I * (Real.sqrt (-r) : ℂ) := by rfl
+
 theorem complexSqrt_of_nonneg {r : ℝ} (hr : 0 ≤ r) : complexSqrt r = (Real.sqrt r : ℂ) := by
   simp [complexSqrt_def, hr]
+
 theorem complexSqrt_of_neg {r : ℝ} (hr : r < 0) :
     complexSqrt r = Complex.I * (Real.sqrt (-r) : ℂ) := by
   simp [complexSqrt_def, not_le.mpr hr]
+
 @[simp] theorem complexSqrt_zero : complexSqrt 0 = 0 := by simp [complexSqrt_of_nonneg le_rfl]
+
 @[simp] theorem complexSqrt_sq (r : ℝ) : complexSqrt r ^ 2 = (r : ℂ) := by
   by_cases hr : 0 ≤ r
   · rw [complexSqrt_of_nonneg hr, ← Complex.ofReal_pow, Real.sq_sqrt hr]
   · rw [complexSqrt_of_neg (not_le.mp hr), mul_pow, Complex.I_sq, ← Complex.ofReal_pow,
       Real.sq_sqrt (by linarith)]; push_cast; ring
+
 @[simp] theorem complexSqrt_re (r : ℝ) :
     (complexSqrt r).re = if 0 ≤ r then Real.sqrt r else 0 := by
   rw [complexSqrt_def]; split_ifs <;> simp
+
 @[simp] theorem complexSqrt_im (r : ℝ) :
     (complexSqrt r).im = if 0 ≤ r then 0 else Real.sqrt (-r) := by
   rw [complexSqrt_def]; split_ifs <;> simp
+
 theorem complexSqrt_ne_zero_iff (r : ℝ) : complexSqrt r ≠ 0 ↔ r ≠ 0 := by
   refine ⟨fun h hr ↦ h (by rw [hr, complexSqrt_zero]), fun hr h0 ↦ ?_⟩
   have hsq : complexSqrt r ^ 2 = 0 := by rw [h0]; ring
@@ -444,51 +481,66 @@ noncomputable def eigvalPlus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) 
 /-- The smaller-real-part eigenvalue $\lambda_-(n, q) = (d_\alpha - \sqrt{\Delta_\alpha}) / 2$. -/
 noncomputable def eigvalMinus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : ℂ :=
   ((dissipSymbol α n q : ℂ) - complexSqrt (spectralDisc α n q)) / 2
+
 theorem eigvalPlus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q = ((dissipSymbol α n q : ℂ) + complexSqrt (spectralDisc α n q)) / 2 := by rfl
+
 theorem eigvalMinus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalMinus α n q = ((dissipSymbol α n q : ℂ) - complexSqrt (spectralDisc α n q)) / 2 := by rfl
+
 theorem eigvalPlus_add_eigvalMinus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q + eigvalMinus α n q = (dissipSymbol α n q : ℂ) := by
   rw [eigvalPlus_def, eigvalMinus_def]; ring
+
 theorem eigvalPlus_sub_eigvalMinus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q - eigvalMinus α n q = complexSqrt (spectralDisc α n q) := by
   rw [eigvalPlus_def, eigvalMinus_def]; ring
+
 theorem eigvalPlus_mul_eigvalMinus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q * eigvalMinus α n q = (buoyancyRatio n q : ℂ) := by
   rw [eigvalPlus_def, eigvalMinus_def]
   calc _ = ((dissipSymbol α n q : ℂ) ^ 2 - complexSqrt (spectralDisc α n q) ^ 2) / 4 := by ring
     _ = (buoyancyRatio n q : ℂ) := by rw [complexSqrt_sq, spectralDisc_def]; push_cast; ring
+
 theorem eigvalPlus_sq_sub (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q ^ 2 - (dissipSymbol α n q : ℂ) * eigvalPlus α n q +
       (buoyancyRatio n q : ℂ) = 0 := by
   rw [← eigvalPlus_add_eigvalMinus α n q, ← eigvalPlus_mul_eigvalMinus α n q]; ring
+
 theorem eigvalMinus_sq_sub (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalMinus α n q ^ 2 - (dissipSymbol α n q : ℂ) * eigvalMinus α n q +
       (buoyancyRatio n q : ℂ) = 0 := by
   rw [← eigvalPlus_add_eigvalMinus α n q, ← eigvalPlus_mul_eigvalMinus α n q]; ring
+
 theorem eigvalPlus_ne_eigvalMinus_iff (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvalPlus α n q ≠ eigvalMinus α n q ↔ spectralDisc α n q ≠ 0 := by
   rw [← sub_ne_zero, eigvalPlus_sub_eigvalMinus, complexSqrt_ne_zero_iff]
+
 theorem eigvalPlus_ne_eigvalMinus {k : ℕ} (hk : k ≤ 2) {α : ℕ} (hα : α = 0 ∨ α = 1)
     (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) : eigvalPlus α n q ≠ eigvalMinus α n q :=
   (eigvalPlus_ne_eigvalMinus_iff α n q).mpr (spectralDisc_ne_zero hk hα n hq)
+
 theorem eigvalPlus_re (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : (eigvalPlus α n q).re =
     (dissipSymbol α n q + if 0 ≤ spectralDisc α n q then Real.sqrt (spectralDisc α n q) else 0) /
       2 := by rw [eigvalPlus_def]; simp
+
 theorem eigvalMinus_re (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : (eigvalMinus α n q).re =
     (dissipSymbol α n q - if 0 ≤ spectralDisc α n q then Real.sqrt (spectralDisc α n q) else 0) /
       2 := by rw [eigvalMinus_def]; simp
+
 theorem eigvalPlus_im (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : (eigvalPlus α n q).im =
     (if 0 ≤ spectralDisc α n q then 0 else Real.sqrt (-spectralDisc α n q)) / 2 := by
   rw [eigvalPlus_def]; simp
+
 theorem eigvalMinus_im (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : (eigvalMinus α n q).im =
     -(if 0 ≤ spectralDisc α n q then 0 else Real.sqrt (-spectralDisc α n q)) / 2 := by
   rw [eigvalMinus_def]; simp
+
 theorem eigvalPlus_re_pos (α : ℕ) {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) :
     0 < (eigvalPlus α n q).re := by
   rw [eigvalPlus_re]; have hd := dissipSymbol_pos_of_vert_pos α n hq
   split_ifs <;> linarith [Real.sqrt_nonneg (spectralDisc α n q)]
+
 theorem eigvalMinus_re_nonneg (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     0 ≤ (eigvalMinus α n q).re := by
   rw [eigvalMinus_re]; have hd := dissipSymbol_nonneg α n q; split_ifs with h
@@ -496,6 +548,7 @@ theorem eigvalMinus_re_nonneg (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ)
       Real.sqrt_le_iff.mpr ⟨hd, by rw [spectralDisc_def]; linarith [buoyancyRatio_nonneg n q]⟩
     linarith
   · linarith
+
 theorem eigvalMinus_re_pos (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0) {q : ℕ} (hq : 0 < q) :
     0 < (eigvalMinus α n q).re := by
   rw [eigvalMinus_re]; have hd := dissipSymbol_pos_of_vert_pos α n hq; split_ifs with h
@@ -503,6 +556,7 @@ theorem eigvalMinus_re_pos (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 
       rw [spectralDisc_def]; linarith [buoyancyRatio_pos_of_horiz_ne_zero hn q])
     linarith
   · linarith
+
 theorem eigvalMinus_re_eq_div_of_nonneg (α : ℕ) {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q)
     (hdisc : 0 ≤ spectralDisc α n q) :
     (eigvalMinus α n q).re =
@@ -535,34 +589,46 @@ noncomputable def dualVecPlus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ)
 noncomputable def dualVecMinus (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) : Fin 2 → ℂ :=
   (eigvalPlus α n q - eigvalMinus α n q)⁻¹ •
     Fin.cases (-1 : ℂ) (fun _ ↦ -((buoyancyRatio n q : ℂ)⁻¹ * eigvalPlus α n q))
+
 theorem eigvecPlus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecPlus α n q =
       Fin.cases (star (eigvalPlus α n q)) (fun _ ↦ -(buoyancyRatio n q : ℂ)) := by rfl
+
 theorem eigvecMinus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecMinus α n q =
       Fin.cases (star (eigvalMinus α n q)) (fun _ ↦ -(buoyancyRatio n q : ℂ)) := by rfl
+
 theorem dualVecPlus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecPlus α n q = (eigvalPlus α n q - eigvalMinus α n q)⁻¹ •
       Fin.cases (1 : ℂ) (fun _ ↦ (buoyancyRatio n q : ℂ)⁻¹ * eigvalMinus α n q) := by rfl
+
 theorem dualVecMinus_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecMinus α n q = (eigvalPlus α n q - eigvalMinus α n q)⁻¹ •
       Fin.cases (-1 : ℂ) (fun _ ↦ -((buoyancyRatio n q : ℂ)⁻¹ * eigvalPlus α n q)) := by rfl
+
 @[simp] theorem eigvecPlus_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecPlus α n q 0 = star (eigvalPlus α n q) := by rfl
+
 @[simp] theorem eigvecPlus_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecPlus α n q 1 = -(buoyancyRatio n q : ℂ) := by rfl
+
 @[simp] theorem eigvecMinus_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecMinus α n q 0 = star (eigvalMinus α n q) := by rfl
+
 @[simp] theorem eigvecMinus_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     eigvecMinus α n q 1 = -(buoyancyRatio n q : ℂ) := by rfl
+
 @[simp] theorem dualVecPlus_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecPlus α n q 0 = (eigvalPlus α n q - eigvalMinus α n q)⁻¹ := by simp [dualVecPlus_def]
+
 @[simp] theorem dualVecPlus_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecPlus α n q 1 = (eigvalPlus α n q - eigvalMinus α n q)⁻¹ *
       ((buoyancyRatio n q : ℂ)⁻¹ * eigvalMinus α n q) := by
   rw [dualVecPlus_def, Pi.smul_apply, smul_eq_mul]; rfl
+
 @[simp] theorem dualVecMinus_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecMinus α n q 0 = -(eigvalPlus α n q - eigvalMinus α n q)⁻¹ := by simp [dualVecMinus_def]
+
 @[simp] theorem dualVecMinus_one (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) :
     dualVecMinus α n q 1 = -((eigvalPlus α n q - eigvalMinus α n q)⁻¹ *
       ((buoyancyRatio n q : ℂ)⁻¹ * eigvalPlus α n q)) := by
@@ -613,20 +679,24 @@ theorem linMatrix_mulVec_dualVecMinus (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (
     rw [← eigvalPlus_add_eigvalMinus α n q]; ring
   · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; field_simp [hbne]
     rw [← eigvalPlus_mul_eigvalMinus α n q]
+
 theorem dotProduct_dualVecPlus_eigvecPlus (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0)
     (q : ℕ) (hd : spectralDisc α n q ≠ 0) :
     (∑ i : Fin 2, dualVecPlus α n q i * star (eigvecPlus α n q i)) = 1 := by
   have hbne := buoyancyRatio_complex_ne_zero hn q
   have hdiff := eigval_diff_ne_zero α n q hd
   rw [Fin.sum_univ_two]; simp; field_simp [hbne, hdiff]; ring
+
 theorem dotProduct_dualVecPlus_eigvecMinus (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0) (q : ℕ) :
     (∑ i : Fin 2, dualVecPlus α n q i * star (eigvecMinus α n q i)) = 0 := by
   have hbne := buoyancyRatio_complex_ne_zero hn q
   rw [Fin.sum_univ_two]; simp; field_simp [hbne]; ring
+
 theorem dotProduct_dualVecMinus_eigvecPlus (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0) (q : ℕ) :
     (∑ i : Fin 2, dualVecMinus α n q i * star (eigvecPlus α n q i)) = 0 := by
   have hbne := buoyancyRatio_complex_ne_zero hn q
   rw [Fin.sum_univ_two]; simp; field_simp [hbne]; ring
+
 theorem dotProduct_dualVecMinus_eigvecMinus (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0)
     (q : ℕ) (hd : spectralDisc α n q ≠ 0) :
     (∑ i : Fin 2, dualVecMinus α n q i * star (eigvecMinus α n q i)) = 1 := by
@@ -672,11 +742,14 @@ def freqRegionD2 (α k : ℕ) : Set (StripFourier.DirichletMode k) :=
 $D_3 = \{\eta \mid \frac{1}{4} d_\alpha(\eta)^2 \le \Delta_\alpha(\eta)\}$. -/
 def freqRegionD3 (α k : ℕ) : Set (StripFourier.DirichletMode k) :=
   {η | (1 / 4 : ℝ) * dissipSymbol α η.1 η.2.1 ^ 2 ≤ spectralDisc α η.1 η.2.1}
+
 @[simp] theorem mem_freqRegionD1 {α k : ℕ} {η : StripFourier.DirichletMode k} :
     η ∈ freqRegionD1 α k ↔ spectralDisc α η.1 η.2.1 ≤ 0 := by rfl
+
 @[simp] theorem mem_freqRegionD2 {α k : ℕ} {η : StripFourier.DirichletMode k} :
     η ∈ freqRegionD2 α k ↔ 0 ≤ spectralDisc α η.1 η.2.1 ∧
       spectralDisc α η.1 η.2.1 ≤ (1 / 4 : ℝ) * dissipSymbol α η.1 η.2.1 ^ 2 := by rfl
+
 @[simp] theorem mem_freqRegionD3 {α k : ℕ} {η : StripFourier.DirichletMode k} :
     η ∈ freqRegionD3 α k ↔
       (1 / 4 : ℝ) * dissipSymbol α η.1 η.2.1 ^ 2 ≤ spectralDisc α η.1 η.2.1 := by rfl
@@ -714,16 +787,19 @@ private theorem buoyancyRatio_single_one {k : ℕ} (hk : 1 ≤ k) (q : ℕ) :
   have hpi2 : Real.pi ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
   have hden : 16 + (q : ℝ) ^ 2 ≠ 0 := by positivity
   field_simp [hpi2, hden]; ring
+
 theorem exists_mem_freqRegionD1_alpha_zero {k : ℕ} (hk : 1 ≤ k) :
     ∃ η : StripFourier.DirichletMode k, η ∈ freqRegionD1 0 k := by
   refine ⟨(Pi.single ⟨0, hk⟩ 1, ⟨1, by norm_num⟩), ?_⟩
   rw [mem_freqRegionD1, spectralDisc_def, dissipSymbol_zero, one_pow,
     buoyancyRatio_single_one hk 1]; norm_num
+
 theorem exists_mem_freqRegionD2_alpha_zero {k : ℕ} (hk : 1 ≤ k) :
     ∃ η : StripFourier.DirichletMode k, η ∈ freqRegionD2 0 k := by
   refine ⟨(Pi.single ⟨0, hk⟩ 1, ⟨7, by norm_num⟩), ?_⟩
   rw [mem_freqRegionD2, spectralDisc_def, dissipSymbol_zero, one_pow,
     buoyancyRatio_single_one hk 7]; norm_num
+
 theorem exists_mem_freqRegionD3 {k : ℕ} (hk : 1 ≤ k) {α : ℕ} (hα : α = 0 ∨ α = 1) :
     ∃ η : StripFourier.DirichletMode k, η.1 ≠ 0 ∧ η ∈ freqRegionD3 α k := by
   let η : StripFourier.DirichletMode k := (Pi.single ⟨0, hk⟩ 1, ⟨10, by norm_num⟩)
@@ -745,6 +821,7 @@ def IsLinearBoussinesqSol (α : ℕ) {k : ℕ} {s : ℝ}
     HasDerivAt (fun τ ↦ Fin.cases ((u τ).1.coeff η) (fun _ ↦ (u τ).2.coeff η))
       (-(linMatrix α η.1 η.2.1 *ᵥ
         Fin.cases ((u t).1.coeff η) (fun _ ↦ (u t).2.coeff η))) t
+
 theorem isLinearBoussinesqSol_iff (α : ℕ) {k : ℕ} {s : ℝ}
     (u : ℝ → PeriodicStrip.DirichletStripSobolev k s ×
       PeriodicStrip.DirichletStripSobolev k s) :
@@ -766,6 +843,7 @@ noncomputable def linModeFlow (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ)
     ((Complex.exp (-eigvalMinus α n q * (t : ℂ)) - Complex.exp (-eigvalPlus α n q * (t : ℂ))) *
       (∑ i : Fin 2, w₀ i * star (eigvecMinus α n q i))) • dualVecMinus α n q +
     Complex.exp (-eigvalPlus α n q * (t : ℂ)) • w₀
+
 theorem linModeFlow_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (t : ℝ) (w₀ : Fin 2 → ℂ) :
     linModeFlow α n q t w₀ = if n = 0 then
       Fin.cases (Complex.exp (-(dissipSymbol α (0 : Fin k → ℤ) q : ℂ) * (t : ℂ)) * w₀ 0)
@@ -775,12 +853,14 @@ theorem linModeFlow_def (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (t : 
         Complex.exp (-eigvalPlus α n q * (t : ℂ))) *
       (∑ i : Fin 2, w₀ i * star (eigvecMinus α n q i))) • dualVecMinus α n q +
       Complex.exp (-eigvalPlus α n q * (t : ℂ)) • w₀ := by rfl
+
 theorem linModeFlow_horiz_zero (α : ℕ) {k : ℕ} (q : ℕ) (t : ℝ) (w₀ : Fin 2 → ℂ) :
     linModeFlow α (0 : Fin k → ℤ) q t w₀ =
       Fin.cases (Complex.exp (-(dissipSymbol α (0 : Fin k → ℤ) q : ℂ) * (t : ℂ)) * w₀ 0)
         (fun _ ↦ w₀ 1 - ((1 - Complex.exp (-(dissipSymbol α (0 : Fin k → ℤ) q : ℂ) * (t : ℂ))) /
           (dissipSymbol α (0 : Fin k → ℤ) q : ℂ)) * w₀ 0) := by
   rw [linModeFlow_def, ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim)]
+
 theorem linModeFlow_horiz_ne_zero (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn : n ≠ 0) (q : ℕ)
     (t : ℝ) (w₀ : Fin 2 → ℂ) :
     linModeFlow α n q t w₀ =
@@ -790,6 +870,7 @@ theorem linModeFlow_horiz_ne_zero (α : ℕ) {k : ℕ} {n : Fin k → ℤ} (hn :
   rw [linModeFlow_def, ite_eq_right_iff.mpr (fun h ↦ (hn h).elim)]
 
 private theorem fin_cases_one {α : Type*} (a b : α) : Fin.cases a (fun _ : Fin 1 ↦ b) 1 = b := rfl
+
 @[simp] theorem linModeFlow_zero (α : ℕ) {k : ℕ} (n : Fin k → ℤ) (q : ℕ) (w₀ : Fin 2 → ℂ) :
     linModeFlow α n q 0 w₀ = w₀ := by
   by_cases hn : n = 0
@@ -856,6 +937,7 @@ theorem hasDerivAt_linModeFlow (α : ℕ) {k : ℕ} (n : Fin k → ℤ) {q : ℕ
       Matrix.mulVec_smul, linMatrix_mulVec_dualVecPlus α hn q,
       linMatrix_mulVec_dualVecMinus α hn q]
     ext i; simp only [Pi.neg_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 theorem hasDerivAt_linModeFlow_of_le_two {k : ℕ} (hk : k ≤ 2) {α : ℕ} (hα : α = 0 ∨ α = 1)
     (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) (w₀ : Fin 2 → ℂ) (t : ℝ) :
     HasDerivAt (fun τ ↦ linModeFlow α n q τ w₀)
@@ -931,6 +1013,7 @@ theorem linModeFlow_unique (α : ℕ) {k : ℕ} (n : Fin k → ℤ) {q : ℕ} (h
     have hM := hpair (eigvecMinus α n q) (eigvalMinus α n q)
       (linMatrix_transpose_mulVec_eigvecMinus α n q)
     rw [linModeFlow_eq_eig_sum α hn q hd t w₀, ← hP, ← hM, dualVec_basis_decomp α hn q hd]
+
 theorem linModeFlow_unique_of_le_two {k : ℕ} (hk : k ≤ 2) {α : ℕ} (hα : α = 0 ∨ α = 1)
     (n : Fin k → ℤ) {q : ℕ} (hq : 0 < q) {w : ℝ → Fin 2 → ℂ} {w₀ : Fin 2 → ℂ}
     (hderiv : ∀ t : ℝ, HasDerivAt w (-(linMatrix α n q *ᵥ w t)) t)

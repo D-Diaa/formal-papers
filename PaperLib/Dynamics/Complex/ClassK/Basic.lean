@@ -133,7 +133,9 @@ namespace IsClassK
 variable {E : Set (OnePoint ℂ)} {f : OnePoint ℂ → OnePoint ℂ}
 
 theorem isClosed (hf : IsClassK E f) : IsClosed E := hf.1
+
 theorem countable (hf : IsClassK E f) : E.Countable := hf.2.1
+
 theorem mdifferentiableOn (hf : IsClassK E f) : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) f Eᶜ := hf.2.2.1
 
 theorem not_eventuallyConst (hf : IsClassK E f) {z : OnePoint ℂ} (hz : z ∈ Eᶜ) :

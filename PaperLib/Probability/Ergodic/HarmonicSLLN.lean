@@ -210,18 +210,21 @@ lemma hasUniversalSLLN_def (κ : Kernel E E) [IsMarkovKernel κ] (μ : Measure E
       Measurable g → Integrable g μ → ∀ᵐ ω ∂markovChainLaw ξ κ,
         Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, g (ω k))
           atTop (𝓝 (∫ x, g x ∂μ))) := by rfl
+
 /-- Equivalence characterization of `Kernel.HasUniversalSLLN`. -/
 @[simp, grind =] lemma hasUniversalSLLN_iff {κ : Kernel E E} [IsMarkovKernel κ] {μ : Measure E} :
     κ.HasUniversalSLLN μ ↔ ∀ (ξ : Measure E) [IsProbabilityMeasure ξ] ⦃g : E → ℝ⦄,
       Measurable g → Integrable g μ → ∀ᵐ ω ∂markovChainLaw ξ κ,
         Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, g (ω k))
           atTop (𝓝 (∫ x, g x ∂μ)) := by rfl
+
 /-- Almost-sure 0-indexed Cesàro convergence under `Kernel.HasUniversalSLLN`. -/
 theorem HasUniversalSLLN.ae_tendsto_cesaro {κ : Kernel E E} [IsMarkovKernel κ] {μ : Measure E}
     (hlln : κ.HasUniversalSLLN μ) (ξ : Measure E) [IsProbabilityMeasure ξ] {g : E → ℝ}
     (hg : Measurable g) (hint : Integrable g μ) :
     ∀ᵐ ω ∂markovChainLaw ξ κ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, g (ω k))
       atTop (𝓝 (∫ x, g x ∂μ)) := hlln ξ hg hint
+
 /-- Almost-sure 1-indexed Cesàro convergence `(n : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 n, g (ω k) → ∫ g ∂μ`
 under `Kernel.HasUniversalSLLN`. -/
 theorem HasUniversalSLLN.ae_tendsto_cesaro_Icc {κ : Kernel E E} [IsMarkovKernel κ] {μ : Measure E}
@@ -230,6 +233,7 @@ theorem HasUniversalSLLN.ae_tendsto_cesaro_Icc {κ : Kernel E E} [IsMarkovKernel
     ∀ᵐ ω ∂markovChainLaw ξ κ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 n, g (ω k))
       atTop (𝓝 (∫ x, g x ∂μ)) :=
   (hlln.ae_tendsto_cesaro ξ hg hint).mono fun _ hω ↦ tendsto_cesaro_Icc_iff_range.mpr hω
+
 /-- Characterization of `Kernel.HasUniversalSLLN` via 1-indexed Cesàro sums over
 `Finset.Icc 1 n`. -/
 theorem hasUniversalSLLN_iff_Icc {κ : Kernel E E} [IsMarkovKernel κ] {μ : Measure E} :
@@ -282,40 +286,50 @@ uniformly bounded (`∃ C, ∀ x, |h x| ≤ C`), and satisfies `∫ y, h y ∂(�
 `x : E`. -/
 def IsBoundedHarmonic (κ : Kernel E E) (h : E → ℝ) : Prop :=
   Measurable h ∧ (∃ C : ℝ, ∀ x, |h x| ≤ C) ∧ ∀ x, ∫ y, h y ∂(κ x) = h x
+
 /-- Definitional expansion of `Kernel.IsBoundedHarmonic`. -/
 lemma isBoundedHarmonic_def (κ : Kernel E E) (h : E → ℝ) : κ.IsBoundedHarmonic h =
     (Measurable h ∧ (∃ C : ℝ, ∀ x, |h x| ≤ C) ∧ ∀ x, ∫ y, h y ∂(κ x) = h x) := by rfl
+
 /-- Equivalence characterization of `Kernel.IsBoundedHarmonic`. -/
 @[simp, grind =] lemma isBoundedHarmonic_iff {κ : Kernel E E} {h : E → ℝ} :
     κ.IsBoundedHarmonic h ↔
       Measurable h ∧ (∃ C : ℝ, ∀ x, |h x| ≤ C) ∧ ∀ x, ∫ y, h y ∂(κ x) = h x := by rfl
+
 /-- Measurability projection of `Kernel.IsBoundedHarmonic`. -/
 lemma IsBoundedHarmonic.measurable {κ : Kernel E E} {h : E → ℝ} (hh : κ.IsBoundedHarmonic h) :
     Measurable h := hh.1
+
 /-- Uniform boundedness projection of `Kernel.IsBoundedHarmonic`. -/
 lemma IsBoundedHarmonic.bdd {κ : Kernel E E} {h : E → ℝ} (hh : κ.IsBoundedHarmonic h) :
     ∃ C : ℝ, ∀ x, |h x| ≤ C := hh.2.1
+
 /-- Pointwise harmonicity projection of `Kernel.IsBoundedHarmonic`. -/
 lemma IsBoundedHarmonic.integral_eq {κ : Kernel E E} {h : E → ℝ} (hh : κ.IsBoundedHarmonic h)
     (x : E) : ∫ y, h y ∂(κ x) = h x := hh.2.2 x
+
 /-- Any bounded everywhere-harmonic observable is integrable against every finite measure. -/
 theorem IsBoundedHarmonic.integrable {κ : Kernel E E} {h : E → ℝ} (hh : κ.IsBoundedHarmonic h)
     (ρ : Measure E) [IsFiniteMeasure ρ] : Integrable h ρ := by
   obtain ⟨C, hC⟩ := hh.bdd
   exact Integrable.of_bound hh.measurable.aestronglyMeasurable C
     (Eventually.of_forall fun x ↦ by simpa only [Real.norm_eq_abs] using hC x)
+
 /-- Every `IsBoundedHarmonic` observable for a Markov kernel `κ` is `ν`-almost everywhere harmonic
 for any measure `ν`. -/
 theorem IsBoundedHarmonic.isAEHarmonic {κ : Kernel E E} [IsMarkovKernel κ] {h : E → ℝ}
     (hh : κ.IsBoundedHarmonic h) (ν : Measure E) : κ.IsAEHarmonic ν h :=
   IsAEHarmonic.of_forall ν hh.measurable (fun x ↦ hh.integrable (κ x)) hh.integral_eq
+
 /-- The zero observable is bounded everywhere `κ`-harmonic. -/
 theorem isBoundedHarmonic_zero (κ : Kernel E E) : κ.IsBoundedHarmonic 0 :=
   ⟨measurable_zero, ⟨0, fun _ ↦ by simp⟩, fun _ ↦ integral_zero E ℝ⟩
+
 /-- Every constant observable is bounded everywhere `κ`-harmonic for a Markov kernel `κ`. -/
 theorem isBoundedHarmonic_const (κ : Kernel E E) [IsMarkovKernel κ] (c : ℝ) :
     κ.IsBoundedHarmonic (Function.const E c) :=
   ⟨measurable_const, ⟨|c|, fun _ ↦ le_rfl⟩, fun _ ↦ by simp [probReal_univ]⟩
+
 /-- Closure of `IsBoundedHarmonic` under pointwise addition for a Markov kernel `κ`. -/
 theorem IsBoundedHarmonic.add {κ : Kernel E E} [IsMarkovKernel κ] {h₁ h₂ : E → ℝ}
     (hh₁ : κ.IsBoundedHarmonic h₁) (hh₂ : κ.IsBoundedHarmonic h₂) :
@@ -326,16 +340,19 @@ theorem IsBoundedHarmonic.add {κ : Kernel E E} [IsMarkovKernel κ] {h₁ h₂ :
   simp only [Pi.add_apply]
   rw [integral_add (hh₁.integrable (κ x)) (hh₂.integrable (κ x)),
     hh₁.integral_eq x, hh₂.integral_eq x]
+
 /-- Closure of `IsBoundedHarmonic` under negation. -/
 theorem IsBoundedHarmonic.neg {κ : Kernel E E} {h : E → ℝ} (hh : κ.IsBoundedHarmonic h) :
     κ.IsBoundedHarmonic (-h) := by
   obtain ⟨C, hC⟩ := hh.bdd
   exact ⟨hh.measurable.neg, ⟨C, fun x ↦ by simpa using hC x⟩,
     fun x ↦ by simp only [Pi.neg_apply, integral_neg, hh.integral_eq x]⟩
+
 /-- Closure of `IsBoundedHarmonic` under subtraction for a Markov kernel `κ`. -/
 theorem IsBoundedHarmonic.sub {κ : Kernel E E} [IsMarkovKernel κ] {h₁ h₂ : E → ℝ}
     (hh₁ : κ.IsBoundedHarmonic h₁) (hh₂ : κ.IsBoundedHarmonic h₂) :
     κ.IsBoundedHarmonic (h₁ - h₂) := by simpa only [sub_eq_add_neg] using hh₁.add hh₂.neg
+
 /-- Closure of `IsBoundedHarmonic` under scalar multiplication. -/
 theorem IsBoundedHarmonic.smul {κ : Kernel E E} {h : E → ℝ} (c : ℝ) (hh : κ.IsBoundedHarmonic h) :
     κ.IsBoundedHarmonic (c • h) := by
@@ -344,6 +361,7 @@ theorem IsBoundedHarmonic.smul {κ : Kernel E E} {h : E → ℝ} (c : ℝ) (hh :
       simp only [Pi.smul_apply, smul_eq_mul, abs_mul]
       exact mul_le_mul_of_nonneg_left ((hC x).trans (le_max_left C 0)) (abs_nonneg c)⟩,
     fun x ↦ by simp [integral_const_mul, hh.integral_eq x]⟩
+
 /-- For any measurable shift-invariant path event `S`, `κ.pathEventProb S` is bounded everywhere
 `κ`-harmonic. -/
 theorem isBoundedHarmonic_pathEventProb (κ : Kernel E E) [IsMarkovKernel κ] {S : Set (ℕ → E)}
@@ -357,14 +375,17 @@ theorem isBoundedHarmonic_pathEventProb (κ : Kernel E E) [IsMarkovKernel κ] {S
 `h : E → ℝ` satisfying `κ.IsBoundedHarmonic h` is constant on `E`. -/
 def HasConstBoundedHarmonic (κ : Kernel E E) : Prop :=
   ∀ h : E → ℝ, κ.IsBoundedHarmonic h → ∃ c : ℝ, ∀ x, h x = c
+
 /-- Definitional expansion of `Kernel.HasConstBoundedHarmonic`. -/
 lemma hasConstBoundedHarmonic_def (κ : Kernel E E) :
     κ.HasConstBoundedHarmonic = (∀ h : E → ℝ, κ.IsBoundedHarmonic h → ∃ c : ℝ, ∀ x, h x = c) :=
   by rfl
+
 /-- Equivalence characterization of `Kernel.HasConstBoundedHarmonic`. -/
 @[simp, grind =] lemma hasConstBoundedHarmonic_iff {κ : Kernel E E} :
     κ.HasConstBoundedHarmonic ↔ ∀ h : E → ℝ, κ.IsBoundedHarmonic h → ∃ c : ℝ, ∀ x, h x = c :=
   by rfl
+
 /-- Elimination of `Kernel.HasConstBoundedHarmonic` on a bounded harmonic observable. -/
 theorem HasConstBoundedHarmonic.exists_eq_const {κ : Kernel E E} (hc : κ.HasConstBoundedHarmonic)
     {h : E → ℝ} (hh : κ.IsBoundedHarmonic h) : ∃ c : ℝ, ∀ x, h x = c := hc h hh

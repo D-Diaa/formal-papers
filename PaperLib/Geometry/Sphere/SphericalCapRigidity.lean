@@ -53,7 +53,9 @@ private instance instIsFiniteMeasureσ : IsFiniteMeasure σ where
     rw [toSphere_volume_univ_fin3]; exact ENNReal.ofReal_lt_top
 
 private lemma σ_ne_top (s : Set S2) : σ s ≠ ⊤ := measure_ne_top σ s
+
 private lemma norm_coe_s2 (x : S2) : ‖(x : E3)‖ = 1 := mem_sphere_zero_iff_norm.mp x.2
+
 private lemma inner_self_s2 (x : S2) : ⟪(x : E3), (x : E3)⟫ = 1 := by
   rw [real_inner_self_eq_norm_sq, norm_coe_s2, one_pow]
 

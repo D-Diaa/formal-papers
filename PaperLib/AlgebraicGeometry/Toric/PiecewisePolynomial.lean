@@ -141,6 +141,7 @@ instance instFunLike : FunLike (StrictPiecewisePolynomial Φ) Φ.support ℝ whe
   DFunLike.ext f g h
 
 instance instZero : Zero (StrictPiecewisePolynomial Φ) := ⟨⟨0, fun _ _ ↦ ⟨0, fun _ _ ↦ by simp⟩⟩⟩
+
 instance instOne : One (StrictPiecewisePolynomial Φ) := ⟨⟨1, fun _ _ ↦ ⟨1, fun _ _ ↦ by simp⟩⟩⟩
 
 instance instAdd : Add (StrictPiecewisePolynomial Φ) :=
@@ -181,23 +182,33 @@ instance instIntCast : IntCast (StrictPiecewisePolynomial Φ) :=
   ⟨fun z ↦ ⟨fun _ ↦ (z : ℝ), fun _ _ ↦ ⟨(z : MvPolynomial (N →+ ℤ) ℤ), fun _ _ ↦ by simp⟩⟩⟩
 
 @[simp, grind =] theorem zero_apply (x : Φ.support) : (0 : StrictPiecewisePolynomial Φ) x = 0 := rfl
+
 @[simp, grind =] theorem one_apply (x : Φ.support) : (1 : StrictPiecewisePolynomial Φ) x = 1 := rfl
+
 @[simp, grind =] theorem add_apply (f g : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (f + g) x = f x + g x := rfl
+
 @[simp, grind =] theorem mul_apply (f g : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (f * g) x = f x * g x := rfl
+
 @[simp, grind =] theorem neg_apply (f : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (-f) x = -f x := rfl
+
 @[simp, grind =] theorem sub_apply (f g : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (f - g) x = f x - g x := rfl
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (f : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (n • f) x = n • f x := rfl
+
 @[simp, grind =] theorem zsmul_apply (z : ℤ) (f : StrictPiecewisePolynomial Φ) (x : Φ.support) :
     (z • f) x = z • f x := rfl
+
 @[simp, grind =] theorem pow_apply (f : StrictPiecewisePolynomial Φ) (n : ℕ) (x : Φ.support) :
     (f ^ n) x = f x ^ n := rfl
+
 @[simp, grind =] theorem natCast_apply (n : ℕ) (x : Φ.support) :
     (n : StrictPiecewisePolynomial Φ) x = (n : ℝ) := rfl
+
 @[simp, grind =] theorem intCast_apply (z : ℤ) (x : Φ.support) :
     (z : StrictPiecewisePolynomial Φ) x = (z : ℝ) := rfl
 
@@ -546,15 +557,20 @@ theorem ext {y₁ y₂ : InverseGroupLimit R π} (h : ∀ α : I, y₁.1 α = y�
   Subtype.ext (funext h)
 
 instance instZero : Zero (InverseGroupLimit R π) := ⟨⟨0, fun _ _ _ ↦ map_zero _⟩⟩
+
 instance instAdd : Add (InverseGroupLimit R π) :=
   ⟨fun y₁ y₂ ↦ ⟨y₁.1 + y₂.1, fun α β h ↦ by simp [map_add, y₁.2 α β h, y₂.2 α β h]⟩⟩
+
 instance instNeg : Neg (InverseGroupLimit R π) :=
   ⟨fun y ↦ ⟨-y.1, fun α β h ↦ by simp [map_neg, y.2 α β h]⟩⟩
+
 instance instSub : Sub (InverseGroupLimit R π) :=
   ⟨fun y₁ y₂ ↦ ⟨y₁.1 - y₂.1, fun α β h ↦ by simp [map_sub, y₁.2 α β h, y₂.2 α β h]⟩⟩
+
 instance instSMulNat : SMul ℕ (InverseGroupLimit R π) :=
   ⟨fun n y ↦ ⟨n • y.1, fun α β h ↦ by
     change π α β h (n • y.1 β) = n • y.1 α; rw [map_nsmul, y.2 α β h]⟩⟩
+
 instance instSMulInt : SMul ℤ (InverseGroupLimit R π) :=
   ⟨fun z y ↦ ⟨z • y.1, fun α β h ↦ by
     change π α β h (z • y.1 β) = z • y.1 α; rw [map_zsmul, y.2 α β h]⟩⟩

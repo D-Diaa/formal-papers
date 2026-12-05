@@ -329,58 +329,80 @@ variable {E W : Type*} [Ring E] [StarRing E] [AddCommGroup W] [Module E W]
 
 /-- Zero element `(0, 0)` of `HermitianAlgebra h`. -/
 instance instZero : Zero (HermitianAlgebra h) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity `(1, 0)` of `HermitianAlgebra h`. -/
 instance instOne : One (HermitianAlgebra h) := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise addition on `HermitianAlgebra h`. -/
 instance instAdd : Add (HermitianAlgebra h) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `HermitianAlgebra h`. -/
 instance instNeg : Neg (HermitianAlgebra h) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `HermitianAlgebra h`. -/
 instance instSub : Sub (HermitianAlgebra h) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Componentwise scalar action on `HermitianAlgebra h`. -/
 instance instSMul {S : Type*} [SMul S E] [SMul S W] : SMul S (HermitianAlgebra h) :=
   ⟨fun s x ↦ ⟨s • x.fst, s • x.snd⟩⟩
+
 /-- Noncommutative Hermitian algebra product
 $(e_1, w_1)(e_2, w_2) = (e_1 e_2 + h(w_2, w_1),\; e_2 \cdot w_1 + \bar{e}_1 \cdot w_2)$. -/
 instance instMul : Mul (HermitianAlgebra h) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst + h y.snd x.snd, y.fst • x.snd + star x.fst • y.snd⟩⟩
+
 /-- Involution $\overline{(e, w)} = (\bar{e}, w)$ on `HermitianAlgebra h`. -/
 instance instStar : Star (HermitianAlgebra h) := ⟨fun x ↦ ⟨star x.fst, x.snd⟩⟩
 
 /-- First coordinate of `0 : HermitianAlgebra h`. -/
 @[simp, grind =] theorem zero_fst : (0 : HermitianAlgebra h).fst = 0 := rfl
+
 /-- Second coordinate of `0 : HermitianAlgebra h`. -/
 @[simp, grind =] theorem zero_snd : (0 : HermitianAlgebra h).snd = 0 := rfl
+
 /-- First coordinate of `1 : HermitianAlgebra h`. -/
 @[simp, grind =] theorem one_fst : (1 : HermitianAlgebra h).fst = 1 := rfl
+
 /-- Second coordinate of `1 : HermitianAlgebra h`. -/
 @[simp, grind =] theorem one_snd : (1 : HermitianAlgebra h).snd = 0 := rfl
+
 /-- First coordinate of a sum in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem add_fst (x y : HermitianAlgebra h) : (x + y).fst = x.fst + y.fst := rfl
+
 /-- Second coordinate of a sum in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem add_snd (x y : HermitianAlgebra h) : (x + y).snd = x.snd + y.snd := rfl
+
 /-- First coordinate of a negation in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem neg_fst (x : HermitianAlgebra h) : (-x).fst = -x.fst := rfl
+
 /-- Second coordinate of a negation in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem neg_snd (x : HermitianAlgebra h) : (-x).snd = -x.snd := rfl
+
 /-- First coordinate of a difference in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem sub_fst (x y : HermitianAlgebra h) : (x - y).fst = x.fst - y.fst := rfl
+
 /-- Second coordinate of a difference in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem sub_snd (x y : HermitianAlgebra h) : (x - y).snd = x.snd - y.snd := rfl
+
 /-- First coordinate of a scalar multiple in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem smul_fst {S : Type*} [SMul S E] [SMul S W] (s : S)
     (x : HermitianAlgebra h) : (s • x).fst = s • x.fst := rfl
+
 /-- Second coordinate of a scalar multiple in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem smul_snd {S : Type*} [SMul S E] [SMul S W] (s : S)
     (x : HermitianAlgebra h) : (s • x).snd = s • x.snd := rfl
+
 /-- First coordinate of a product in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem mul_fst (x y : HermitianAlgebra h) :
     (x * y).fst = x.fst * y.fst + h y.snd x.snd := rfl
+
 /-- Second coordinate of a product in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem mul_snd (x y : HermitianAlgebra h) :
     (x * y).snd = y.fst • x.snd + star x.fst • y.snd := rfl
+
 /-- First coordinate of `star x` in `HermitianAlgebra h`. -/
 @[simp, grind =] theorem star_fst (x : HermitianAlgebra h) : (star x).fst = star x.fst := rfl
+
 /-- Second coordinate of `star x` in `HermitianAlgebra h` is unchanged. -/
 @[simp, grind =] theorem star_snd (x : HermitianAlgebra h) : (star x).snd = x.snd := rfl
 
@@ -472,6 +494,7 @@ theorem inl_def (h : AssocHermitianForm E W) (e : E) : inl R h e = ⟨e, 0⟩ :=
 
 /-- First coordinate of `inl R h e`. -/
 @[simp, grind =] theorem inl_fst (e : E) : (inl R h e).fst = e := rfl
+
 /-- Second coordinate of `inl R h e`. -/
 @[simp, grind =] theorem inl_snd (e : E) : (inl R h e).snd = 0 := rfl
 
@@ -486,6 +509,7 @@ theorem inr_def (h : AssocHermitianForm E W) (w : W) : inr R h w = ⟨0, w⟩ :=
 
 /-- First coordinate of `inr R h w`. -/
 @[simp, grind =] theorem inr_fst (w : W) : (inr R h w).fst = 0 := rfl
+
 /-- Second coordinate of `inr R h w`. -/
 @[simp, grind =] theorem inr_snd (w : W) : (inr R h w).snd = w := rfl
 

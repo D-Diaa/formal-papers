@@ -656,15 +656,21 @@ end ConfluenceCriteria
 section Witness
 
 @[reducible] private def witFunc : ℕ → Type | 0 => Fin 2 | 1 | 2 => PUnit | _ => PEmpty
+
 @[reducible] private def witRel : ℕ → Type | 2 => Fin 3 | _ => PEmpty
+
 @[reducible] private def witLang : Language.{0, 0} := { Functions := witFunc, Relations := witRel }
 
 private def witA : witLang.Term ℕ := Term.func (l := 0) (0 : Fin 2) Fin.elim0
+
 private def witB : witLang.Term ℕ := Term.func (l := 0) (1 : Fin 2) Fin.elim0
+
 private def witG (t : witLang.Term ℕ) : witLang.Term ℕ := Term.func (l := 1) PUnit.unit ![t]
+
 private def witF (s t : witLang.Term ℕ) : witLang.Term ℕ := Term.func (l := 2) PUnit.unit ![s, t]
 
 private def witEq : RewriteRule witLang ℕ := ⟨witA, witB, []⟩
+
 private def witRule : RewriteRule witLang ℕ :=
     ⟨witF (Term.var 0) (Term.var 0), witG (Term.var 0), []⟩
 

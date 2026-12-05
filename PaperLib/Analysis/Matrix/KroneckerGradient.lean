@@ -642,12 +642,15 @@ theorem kroneckerLeftProj_def (B : Matrix m₁ m₂ 𝕜) (Y : Matrix (n₁ × m
 
 @[simp, grind =] theorem kroneckerLeftProj_zero_left (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerLeftProj (0 : Matrix m₁ m₂ 𝕜) Y = 0 := by simp [kroneckerLeftProj_def]
+
 @[simp, grind =] theorem kroneckerLeftProj_zero_right (B : Matrix m₁ m₂ 𝕜) :
     kroneckerLeftProj B (0 : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) = 0 := by simp [kroneckerLeftProj_def]
+
 @[simp, grind =] theorem kroneckerLeftProj_add_right (B : Matrix m₁ m₂ 𝕜)
     (Y₁ Y₂ : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerLeftProj B (Y₁ + Y₂) = kroneckerLeftProj B Y₁ + kroneckerLeftProj B Y₂ := by
   simp [kroneckerLeftProj_def, smul_add]
+
 @[simp, grind =] theorem kroneckerLeftProj_smul_right (c : 𝕜) (B : Matrix m₁ m₂ 𝕜)
     (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerLeftProj B (c • Y) = c • kroneckerLeftProj B Y := by
@@ -685,12 +688,15 @@ theorem kroneckerRightProj_def (A : Matrix n₁ n₂ 𝕜) (Y : Matrix (n₁ × 
 @[simp, grind =] theorem kroneckerRightProj_zero_left (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerRightProj (0 : Matrix n₁ n₂ 𝕜) Y = 0 :=
   kroneckerLeftProj_zero_left (Y.submatrix Prod.swap Prod.swap)
+
 @[simp, grind =] theorem kroneckerRightProj_zero_right (A : Matrix n₁ n₂ 𝕜) :
     kroneckerRightProj A (0 : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) = 0 := by simp [kroneckerRightProj_def]
+
 @[simp, grind =] theorem kroneckerRightProj_add_right (A : Matrix n₁ n₂ 𝕜)
     (Y₁ Y₂ : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerRightProj A (Y₁ + Y₂) = kroneckerRightProj A Y₁ + kroneckerRightProj A Y₂ := by
   simp [kroneckerRightProj_def, smul_add]
+
 @[simp, grind =] theorem kroneckerRightProj_smul_right (c : 𝕜) (A : Matrix n₁ n₂ 𝕜)
     (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerRightProj A (c • Y) = c • kroneckerRightProj A Y :=
@@ -898,16 +904,21 @@ noncomputable def frobeniusReInnerCLM {r s : Type*} [Fintype r] [Fintype s]
 
 @[simp, grind =] theorem kroneckerLeftCLM_apply (B : Matrix m₁ m₂ 𝕜) (A : Matrix n₁ n₂ 𝕜) :
     kroneckerLeftCLM B A = A ⊗ₖ B := by rfl
+
 @[simp, grind =] theorem kroneckerRightCLM_apply (A : Matrix n₁ n₂ 𝕜) (B : Matrix m₁ m₂ 𝕜) :
     kroneckerRightCLM A B = A ⊗ₖ B := by rfl
+
 @[simp, grind =] theorem kroneckerLeftContractCLM_apply (B : Matrix m₁ m₂ 𝕜)
     (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerLeftContractCLM B Y = kroneckerLeftContract B Y := by rfl
+
 @[simp, grind =] theorem kroneckerRightContractCLM_apply (A : Matrix n₁ n₂ 𝕜)
     (Y : Matrix (n₁ × m₁) (n₂ × m₂) 𝕜) :
     kroneckerRightContractCLM A Y = kroneckerRightContract A Y := by rfl
+
 @[simp, grind =] theorem frobeniusInnerCLM_apply {r s : Type*} [Fintype r] [Fintype s]
     (G Δ : Matrix r s 𝕜) : frobeniusInnerCLM G Δ = ⟪G, Δ⟫_𝕜 := by rfl
+
 @[simp, grind =] theorem frobeniusReInnerCLM_apply {r s : Type*} [Fintype r] [Fintype s]
     (G Δ : Matrix r s 𝕜) : frobeniusReInnerCLM G Δ = RCLike.re ⟪G, Δ⟫_𝕜 := by rfl
 

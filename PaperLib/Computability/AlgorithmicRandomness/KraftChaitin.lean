@@ -44,34 +44,43 @@ section DyadicSiblings
 /-- Right-branching dyadic sibling blocks $w 0^t 1$ (`0 ≤ t < k`) when allocating $w 0^k$. -/
 def kcSiblings (w : List Bool) (k : ℕ) : List (List Bool) :=
   (List.range k).map (fun t ↦ w ++ natAsString t ++ [true])
+
 /-- Definitional characterization of `Computability.kcSiblings`. -/
 lemma kcSiblings_def (w : List Bool) (k : ℕ) :
     kcSiblings w k = (List.range k).map (fun t ↦ w ++ natAsString t ++ [true]) := rfl
+
 /-- Splitting `w` by `0` bits produces no sibling free blocks. -/
 @[simp, grind =] lemma kcSiblings_zero (w : List Bool) : kcSiblings w 0 = [] := rfl
+
 /-- Appending the `(k + 1)`-st right-branching sibling block to `kcSiblings w k`. -/
 lemma kcSiblings_succ (w : List Bool) (k : ℕ) :
     kcSiblings w (k + 1) = kcSiblings w k ++ [w ++ natAsString k ++ [true]] := by
   simp [kcSiblings, List.range_succ]
+
 /-- `Computability.kcSiblings w k` contains `k` free blocks. -/
 @[simp, grind =] lemma length_kcSiblings (w : List Bool) (k : ℕ) :
     (kcSiblings w k).length = k := by simp [kcSiblings]
+
 /-- Membership characterization for `Computability.kcSiblings w k`. -/
 @[simp, grind =] lemma mem_kcSiblings_iff {w u : List Bool} {k : ℕ} :
     u ∈ kcSiblings w k ↔ ∃ t < k, w ++ natAsString t ++ [true] = u := by simp [kcSiblings]
+
 /-- Every block `u ∈ kcSiblings w k` satisfies `w.length < u.length ≤ w.length + k`. -/
 lemma length_of_mem_kcSiblings {w u : List Bool} {k : ℕ} (hu : u ∈ kcSiblings w k) :
     w.length < u.length ∧ u.length ≤ w.length + k := by
   rcases mem_kcSiblings_iff.mp hu with ⟨t, ht, rfl⟩
   simp only [List.length_append, length_natAsString, List.length_singleton]; omega
+
 /-- Every sibling block `u ∈ kcSiblings w k` has `w` as a prefix. -/
 lemma prefix_of_mem_kcSiblings {w u : List Bool} {k : ℕ} (hu : u ∈ kcSiblings w k) : w <+: u := by
   rcases mem_kcSiblings_iff.mp hu with ⟨t, -, rfl⟩
   rw [List.append_assoc]; exact List.prefix_append w _
+
 /-- Every word `u` in `{w ++ natAsString k} ∪ kcSiblings w k` extends `w`. -/
 lemma prefix_of_eq_or_mem_kcSiblings {w u : List Bool} {k : ℕ}
     (hu : u = w ++ natAsString k ∨ u ∈ kcSiblings w k) : w <+: u :=
   hu.elim (fun h ↦ h ▸ List.prefix_append w (natAsString k)) prefix_of_mem_kcSiblings
+
 /-- The lengths of the sibling blocks in `Computability.kcSiblings w k` are pairwise distinct. -/
 lemma nodup_map_length_kcSiblings (w : List Bool) (k : ℕ) :
     ((kcSiblings w k).map List.length).Nodup := by
@@ -81,26 +90,31 @@ lemma nodup_map_length_kcSiblings (w : List Bool) (k : ℕ) :
       simp only [Function.comp_apply, List.length_append, length_natAsString, List.length_singleton]
   rw [heq]
   exact List.nodup_range.map fun _ _ (h : w.length + _ + 1 = w.length + _ + 1) ↦ by omega
+
 /-- The sibling block list `Computability.kcSiblings w k` has no duplicate words. -/
 lemma nodup_kcSiblings (w : List Bool) (k : ℕ) : (kcSiblings w k).Nodup :=
   (nodup_map_length_kcSiblings w k).of_map List.length
+
 /-- The dyadic sibling generator `Computability.kcSiblings` is primitive recursive. -/
 lemma primrec_kcSiblings : Primrec₂ kcSiblings :=
   (Primrec.list_map (Primrec.list_range.comp Primrec.snd)
     (Primrec.list_append.comp (Primrec.list_append.comp (Primrec.fst.comp Primrec.fst)
       (primrec_natAsString.comp Primrec.snd)) (Primrec.const [true])).to₂).to₂
+
 private lemma not_natAsString_append_true_prefix {t k : ℕ} (ht : t < k) :
     ¬ (natAsString t ++ [true] <+: natAsString k) ∧
       ¬ (natAsString k <+: natAsString t ++ [true]) := by
   induction t generalizing k with
   | zero => rcases k with _ | k' <;> [omega; simp [natAsString_succ]]
   | succ t ih => rcases k with _ | k' <;> [omega; simpa [natAsString_succ] using ih (by omega)]
+
 /-- Prepending `w ++ natAsString k` to `Computability.kcSiblings w k` preserves `List.Nodup`. -/
 lemma nodup_cons_kcSiblings (w : List Bool) (k : ℕ) :
     ((w ++ natAsString k) :: kcSiblings w k).Nodup := by
   rw [List.nodup_cons]; refine ⟨fun hmem ↦ ?_, nodup_kcSiblings w k⟩
   rcases mem_kcSiblings_iff.mp hmem with ⟨t, ht, heq⟩; rw [List.append_assoc] at heq
   exact (not_natAsString_append_true_prefix ht).1 ⟨[], by simpa using List.append_cancel_left heq⟩
+
 /-- The dyadic subdivision `{u | u = w ++ natAsString k ∨ u ∈ kcSiblings w k}` is prefix-free. -/
 theorem isPrefixFree_cons_kcSiblings (w : List Bool) (k : ℕ) :
     IsPrefixFree {u : List Bool | u = w ++ natAsString k ∨ u ∈ kcSiblings w k} := by
@@ -119,9 +133,11 @@ theorem isPrefixFree_cons_kcSiblings (w : List Bool) (k : ℕ) :
     have henc : encodeWithIndex t₁ [] <+: encodeWithIndex t₂ [] := by
       simpa [encodeWithIndex_def] using hpref
     rw [(encodeWithIndex_isPrefix_iff.mp henc).1]
+
 private lemma two_inv_pow_succ_add (m : ℕ) :
     (2 : ℝ≥0∞)⁻¹ ^ (m + 1) + (2 : ℝ≥0∞)⁻¹ ^ (m + 1) = (2 : ℝ≥0∞)⁻¹ ^ m := by
   rw [pow_succ, ← mul_add, ENNReal.inv_two_add_inv_two, mul_one]
+
 /-- Exact dyadic mass conservation for `Computability.kcSiblings` in `ℝ≥0∞`. -/
 theorem sum_kcSiblings_two_inv_pow_length (w : List Bool) (k : ℕ) :
     (2 : ℝ≥0∞)⁻¹ ^ (w.length + k) +
@@ -142,18 +158,22 @@ def kcSelectBlock (free : List (List Bool)) (d : ℕ) : Option (List Bool) :=
   free.foldr (fun u acc ↦ if u.length ≤ d then
     match acc with | none => some u | some w => if u.length < w.length then some w else some u
   else acc) none
+
 /-- Definitional characterization of `Computability.kcSelectBlock`. -/
 lemma kcSelectBlock_def (free : List (List Bool)) (d : ℕ) :
     kcSelectBlock free d = free.foldr (fun u acc ↦ if u.length ≤ d then
       match acc with | none => some u | some w => if u.length < w.length then some w else some u
     else acc) none := rfl
+
 /-- Selecting a block from `[]` returns `none`. -/
 @[simp, grind =] lemma kcSelectBlock_nil (d : ℕ) : kcSelectBlock [] d = none := rfl
+
 private lemma kcSelectBlock_cons (u : List Bool) (us : List (List Bool)) (d : ℕ) :
     kcSelectBlock (u :: us) d = if u.length ≤ d then
       match kcSelectBlock us d with
       | none => some u | some w => if u.length < w.length then some w else some u
     else kcSelectBlock us d := rfl
+
 /-- Maximal-length free-block selection `Computability.kcSelectBlock` is primitive recursive. -/
 lemma primrec_kcSelectBlock : Primrec₂ kcSelectBlock := by
   have hu : Primrec (fun p : (List (List Bool) × ℕ) × (List Bool × Option (List Bool)) ↦ p.2.1) :=
@@ -184,6 +204,7 @@ variable {free : List (List Bool)} {d : ℕ} {w u : List Bool}
       · simp [Nat.not_lt.mpr hle]
       · dsimp only; split_ifs <;> simp [Nat.not_lt.mpr hle]
     · simp only [hle, ↓reduceIte, ih]; exact ⟨fun h ↦ ⟨Nat.lt_of_not_ge hle, h⟩, fun h ↦ h.2⟩
+
 private lemma kcSelectBlock_spec_some (h : kcSelectBlock free d = some w) :
     w ∈ free ∧ w.length ≤ d ∧ ∀ u ∈ free, u.length ≤ d → u.length ≤ w.length := by
   induction free generalizing w with
@@ -206,12 +227,15 @@ private lemma kcSelectBlock_spec_some (h : kcSelectBlock free d = some w) :
     · simp only [hvle, ↓reduceIte] at h; rcases ih h with ⟨hw_mem, hw_le, hw_max⟩
       exact ⟨List.mem_cons_of_mem v hw_mem, hw_le, fun x hx hxle ↦
         (List.mem_cons.mp hx).elim (fun h ↦ (hvle (h ▸ hxle)).elim) (hw_max x · hxle)⟩
+
 /-- Any block returned by `Computability.kcSelectBlock free d` belongs to `free`. -/
 lemma mem_of_kcSelectBlock_eq_some (h : kcSelectBlock free d = some w) : w ∈ free :=
   (kcSelectBlock_spec_some h).1
+
 /-- Any block returned by `Computability.kcSelectBlock free d` has length at most `d`. -/
 lemma length_le_of_kcSelectBlock_eq_some (h : kcSelectBlock free d = some w) : w.length ≤ d :=
   (kcSelectBlock_spec_some h).2.1
+
 /-- Maximality of `Computability.kcSelectBlock` under `(free.map List.length).Nodup`. -/
 theorem length_lt_or_lt_length_of_kcSelectBlock_eq_some (h : kcSelectBlock free d = some w)
     (hnodup : (free.map List.length).Nodup) (hu : u ∈ free) (hne : u ≠ w) :
@@ -229,15 +253,19 @@ end KCSelectBlockLemmas
 def kcAllocStep (free : List (List Bool)) (d : ℕ) : Option (List Bool × List (List Bool)) :=
   (kcSelectBlock free d).map fun w ↦
     (w ++ natAsString (d - w.length), free.erase w ++ kcSiblings w (d - w.length))
+
 /-- Definitional characterization of `Computability.kcAllocStep`. -/
 lemma kcAllocStep_def (free : List (List Bool)) (d : ℕ) :
     kcAllocStep free d = (kcSelectBlock free d).map fun w ↦
       (w ++ natAsString (d - w.length), free.erase w ++ kcSiblings w (d - w.length)) := rfl
+
 /-- Allocating from `[]` returns `none`. -/
 @[simp, grind =] lemma kcAllocStep_nil (d : ℕ) : kcAllocStep [] d = none := rfl
+
 /-- `Computability.kcAllocStep free d = none` holds iff every `w ∈ free` has `d < w.length`. -/
 @[simp, grind =] lemma kcAllocStep_eq_none_iff {free : List (List Bool)} {d : ℕ} :
     kcAllocStep free d = none ↔ ∀ w ∈ free, d < w.length := by simp [kcAllocStep]
+
 private lemma primrec_list_erase_bool :
     Primrec₂ (List.erase : List (List Bool) → List Bool → List (List Bool)) := by
   have hbeq : Primrec₂ ((· == ·) : List Bool → List Bool → Bool) :=
@@ -249,6 +277,7 @@ private lemma primrec_list_erase_bool :
   induction L with
   | nil => rfl
   | cons x xs ih => simp only [List.erase_cons, List.findIdx_cons]; cases x == a <;> simp [ih]
+
 /-- The single-request dyadic block allocator `Computability.kcAllocStep` is primitive recursive. -/
 lemma primrec_kcAllocStep : Primrec₂ kcAllocStep := by
   have hdiff : Primrec (fun p : (List (List Bool) × ℕ) × List Bool ↦ p.1.2 - p.2.length) :=
@@ -265,16 +294,20 @@ section DyadicListAllocator
 def kcAllocList (ds : List ℕ) : Option (List (List Bool) × List (List Bool)) :=
   ds.foldl (fun state d ↦
     state.bind fun af ↦ (kcAllocStep af.2 d).map fun cf ↦ (af.1 ++ [cf.1], cf.2)) (some ([], [[]]))
+
 /-- Definitional characterization of `Computability.kcAllocList`. -/
 lemma kcAllocList_def (ds : List ℕ) : kcAllocList ds = ds.foldl (fun state d ↦
       state.bind fun af ↦ (kcAllocStep af.2 d).map fun cf ↦ (af.1 ++ [cf.1], cf.2))
       (some ([], [[]])) := rfl
+
 /-- On `[]`, `Computability.kcAllocList` returns `some ([], [[]])`. -/
 @[simp, grind =] lemma kcAllocList_nil : kcAllocList [] = some ([], [[]]) := rfl
+
 /-- Appending `d` to `ds` steps `Computability.kcAllocList ds` via `kcAllocStep`. -/
 lemma kcAllocList_append_singleton (ds : List ℕ) (d : ℕ) : kcAllocList (ds ++ [d]) =
       (kcAllocList ds).bind fun af ↦ (kcAllocStep af.2 d).map fun cf ↦ (af.1 ++ [cf.1], cf.2) := by
   simp [kcAllocList_def]
+
 /-- Sequential dyadic block allocation `Computability.kcAllocList` is primitive recursive. -/
 lemma primrec_kcAllocList : Primrec kcAllocList := by
   have hbind : Primrec (fun p : (Option (List (List Bool) × List (List Bool)) × ℕ) ↦
@@ -286,6 +319,7 @@ lemma primrec_kcAllocList : Primrec kcAllocList := by
           (Primrec.list_cons.comp (Primrec.fst.comp Primrec.snd) (Primrec.const [])))
         (Primrec.snd.comp Primrec.snd)).to₂).to₂
   exact Primrec.list_foldl Primrec.id (Primrec.const (some ([], [[]]))) (hbind.comp Primrec.snd).to₂
+
 private structure KCInvariants (ds : List ℕ) (alloc free : List (List Bool)) : Prop where
   map_length : alloc.map List.length = ds
   nodup_append : (alloc ++ free).Nodup
@@ -294,6 +328,7 @@ private structure KCInvariants (ds : List ℕ) (alloc free : List (List Bool)) :
   mass_eq_one :
     (alloc.map (fun u ↦ (2 : ℝ≥0∞)⁻¹ ^ u.length)).sum +
       (free.map (fun u ↦ (2 : ℝ≥0∞)⁻¹ ^ u.length)).sum = 1
+
 private lemma kcInvariants_step {ds : List ℕ} {alloc free : List (List Bool)} {d : ℕ}
     {c : List Bool} {free' : List (List Bool)}
     (hinv : KCInvariants ds alloc free) (hstep : kcAllocStep free d = some (c, free')) :
@@ -370,13 +405,16 @@ private lemma kcInvariants_of_kcAllocList_eq_some
     rcases h with ⟨⟨alloc₀, free₀⟩, hds, hmap⟩
     rcases Option.map_eq_some_iff.mp hmap with ⟨⟨c, free'⟩, hstep, heq⟩
     rcases Prod.mk.inj heq with ⟨rfl, rfl⟩; exact kcInvariants_step (ih hds) hstep
+
 /-- When `kcAllocList ds = some (alloc, free)`, `alloc.map List.length = ds`. -/
 lemma map_length_fst_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     alloc.map List.length = ds := (kcInvariants_of_kcAllocList_eq_some h).map_length
+
 /-- When `kcAllocList ds = some (alloc, free)`, `alloc.length = ds.length`. -/
 lemma length_fst_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     alloc.length = ds.length := by
   simpa using congr_arg List.length (map_length_fst_of_kcAllocList_eq_some h)
+
 /-- When `kcAllocList ds = some (alloc, free)`, the `i`-th codeword has length `ds[i]`. -/
 lemma getElem_length_of_kcAllocList_eq_some
     (h : kcAllocList ds = some (alloc, free)) (i : ℕ) (hi : i < ds.length) :
@@ -384,20 +422,25 @@ lemma getElem_length_of_kcAllocList_eq_some
   have hmap := map_length_fst_of_kcAllocList_eq_some h
   have hget : (alloc.map List.length)[i]'(by simp [hmap, hi]) = ds[i] := by simp [hmap]
   simpa only [List.getElem_map] using hget
+
 /-- When `kcAllocList ds = some (alloc, free)`, `alloc ++ free` has no duplicates. -/
 lemma nodup_append_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     (alloc ++ free).Nodup := (kcInvariants_of_kcAllocList_eq_some h).nodup_append
+
 /-- When `kcAllocList ds = some (alloc, free)`, `alloc` has no duplicates. -/
 lemma nodup_fst_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     alloc.Nodup := (List.nodup_append.mp (nodup_append_of_kcAllocList_eq_some h)).1
+
 /-- When `kcAllocList ds = some (alloc, free)`, `{u | u ∈ alloc ++ free}` is prefix-free. -/
 theorem isPrefixFree_append_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     IsPrefixFree {u : List Bool | u ∈ alloc ++ free} :=
   (kcInvariants_of_kcAllocList_eq_some h).prefixFree_append
+
 /-- When `kcAllocList ds = some (alloc, free)`, `{u | u ∈ alloc}` is prefix-free. -/
 theorem isPrefixFree_fst_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     IsPrefixFree {u : List Bool | u ∈ alloc} :=
   (isPrefixFree_append_of_kcAllocList_eq_some h).anti fun _ hu ↦ List.mem_append_left free hu
+
 /-- Distinct indices in `alloc` yield distinct prefix-incomparable codewords. -/
 lemma getElem_ne_and_not_prefix_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free))
     {i j : ℕ} (hi : i < alloc.length) (hj : j < alloc.length) (hij : i ≠ j) :
@@ -406,9 +449,11 @@ lemma getElem_ne_and_not_prefix_of_kcAllocList_eq_some (h : kcAllocList ds = som
     fun heq ↦ hij ((nodup_fst_of_kcAllocList_eq_some h).getElem_inj_iff.mp heq)
   exact ⟨hne, fun hp ↦ hne (isPrefixFree_fst_of_kcAllocList_eq_some h
     alloc[i] (List.getElem_mem hi) alloc[j] (List.getElem_mem hj) hp)⟩
+
 /-- When `kcAllocList ds = some (alloc, free)`, `(free.map List.length).Nodup` holds. -/
 lemma nodup_map_length_snd_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     (free.map List.length).Nodup := (kcInvariants_of_kcAllocList_eq_some h).nodup_free_length
+
 /-- Exact dyadic mass conservation for `Computability.kcAllocList` in `ℝ≥0∞`. -/
 theorem sum_two_inv_pow_length_of_kcAllocList_eq_some (h : kcAllocList ds = some (alloc, free)) :
     (alloc.map (fun u ↦ (2 : ℝ≥0∞)⁻¹ ^ u.length)).sum +
@@ -469,6 +514,7 @@ theorem isSome_kcAllocList_of_sum_le_one {ds : List ℕ}
     exact lt_irrefl (1 : ℝ≥0∞) <|
       ((sum_two_inv_pow_length_of_kcAllocList_eq_some hds).symm.trans_lt
         (ENNReal.add_lt_add_left halloc_ne_top hfree_lt)).trans_le (halloc_eq.symm ▸ hkraft)
+
 /-- Exact Kraft characterization of `Computability.kcAllocList`. -/
 @[simp, grind =] theorem isSome_kcAllocList_iff {ds : List ℕ} :
     (kcAllocList ds).isSome = true ↔ (ds.map (fun d ↦ (2 : ℝ≥0∞)⁻¹ ^ d)).sum ≤ 1 := by
@@ -478,6 +524,7 @@ theorem isSome_kcAllocList_of_sum_le_one {ds : List ℕ}
       (alloc.map (fun u ↦ (2 : ℝ≥0∞)⁻¹ ^ u.length)).sum := by
     rw [← map_length_fst_of_kcAllocList_eq_some hds, List.map_map]; rfl
   exact halloc_eq ▸ le_self_add.trans (sum_two_inv_pow_length_of_kcAllocList_eq_some hds).le
+
 /-- Online prefix stability of `Computability.kcAllocList` under request-list extension. -/
 theorem prefix_of_kcAllocList_append {ds₁ ds₂ : List ℕ}
     {alloc₁ free₁ alloc₁₂ free₁₂ : List (List Bool)}
@@ -491,9 +538,11 @@ theorem prefix_of_kcAllocList_append {ds₁ ds₂ : List ℕ}
     rcases h₁₂ with ⟨⟨alloc', free'⟩, hmid, hmap⟩
     rcases Option.map_eq_some_iff.mp hmap with ⟨⟨c, _⟩, -, heq⟩
     exact (Prod.mk.inj heq).1 ▸ (ih hmid).trans (List.prefix_append alloc' [c])
+
 /-- Non-vacuity witness: `Computability.kcAllocList` succeeds on `[1, 2, 2]`. -/
 theorem exists_isSome_kcAllocList_nontrivial :
     ∃ ds : List ℕ, ds ≠ [] ∧ (kcAllocList ds).isSome = true := ⟨[1, 2, 2], by decide, rfl⟩
+
 /-- Non-tautology witness: `Computability.kcAllocList` returns `none` on `[0, 0]`. -/
 theorem exists_kcAllocList_eq_none : ∃ ds : List ℕ, kcAllocList ds = none := ⟨[0, 0], rfl⟩
 end DyadicListAllocator
@@ -502,26 +551,32 @@ section KraftChaitinMachine
 /-- Kraft weight at index `k : ℕ` of a partial request sequence `req : ℕ →. ℕ × List Bool`. -/
 noncomputable def partKraftWeight (req : ℕ →. ℕ × List Bool) (k : ℕ) : ℝ≥0∞ :=
   ⨆ p ∈ req k, (2 : ℝ≥0∞)⁻¹ ^ p.1
+
 /-- Definitional characterization of `Computability.partKraftWeight`. -/
 lemma partKraftWeight_def (req : ℕ →. ℕ × List Bool) (k : ℕ) :
     partKraftWeight req k = ⨆ p ∈ req k, (2 : ℝ≥0∞)⁻¹ ^ p.1 := rfl
+
 /-- When `p ∈ req k`, `Computability.partKraftWeight req k` equals `(2 : ℝ≥0∞)⁻¹ ^ p.1`. -/
 lemma partKraftWeight_of_mem {req : ℕ →. ℕ × List Bool} {k : ℕ}
     {p : ℕ × List Bool} (hp : p ∈ req k) : partKraftWeight req k = (2 : ℝ≥0∞)⁻¹ ^ p.1 :=
   le_antisymm (iSup₂_le fun q hq ↦ by rw [Part.mem_unique hq hp]) (le_iSup₂_of_le p hp le_rfl)
 grind_pattern partKraftWeight_of_mem => p ∈ req k, partKraftWeight req k
+
 /-- When `req k` diverges, `Computability.partKraftWeight req k` equals `0`. -/
 @[simp, grind =] lemma partKraftWeight_of_not_dom {req : ℕ →. ℕ × List Bool} {k : ℕ}
     (hk : ¬ (req k).Dom) : partKraftWeight req k = 0 := by
   rw [partKraftWeight_def]; exact iSup₂_eq_bot.mpr fun p hp ↦ (hk hp.fst).elim
+
 private def kcStageStep (c : Nat.Partrec.Code)
     (s : ℕ) (acc : List (ℕ × (ℕ × List Bool))) : List (ℕ × (ℕ × List Bool)) :=
   if s.unpair.2 ∈ acc.map Prod.fst then acc
   else ((c.evaln s.unpair.1 s.unpair.2).map fun n ↦
     acc ++ [(s.unpair.2, (decode (α := ℕ × List Bool) n).getD (0, []))]).getD acc
+
 private def kcStageReqs (c : Nat.Partrec.Code) : ℕ → List (ℕ × (ℕ × List Bool))
   | 0 => []
   | s + 1 => kcStageStep c s (kcStageReqs c s)
+
 private lemma primrec_kcStageReqs (c : Nat.Partrec.Code) : Primrec (kcStageReqs c) := by
   have hk : Primrec (fun p : ℕ × List (ℕ × (ℕ × List Bool)) ↦ p.1.unpair.2) :=
     Primrec.snd.comp (Primrec.unpair.comp Primrec.fst)
@@ -541,6 +596,7 @@ private lemma primrec_kcStageReqs (c : Nat.Partrec.Code) : Primrec (kcStageReqs 
   have hstep : Primrec₂ (kcStageStep c) := (Primrec.ite hmem Primrec.snd happ).to₂
   exact (Primrec.nat_rec₁ [] hstep).of_eq fun s ↦ by
     induction s with | zero => rfl | succ s ih => dsimp only [kcStageReqs] at ih ⊢; rw [ih]
+
 private lemma kcStageReqs_prefix {c : Nat.Partrec.Code} {s₁ s₂ : ℕ} (hle : s₁ ≤ s₂) :
     kcStageReqs c s₁ <+: kcStageReqs c s₂ := by
   induction s₂, hle using Nat.le_induction with
@@ -548,6 +604,7 @@ private lemma kcStageReqs_prefix {c : Nat.Partrec.Code} {s₁ s₂ : ℕ} (hle :
   | succ s _ ih =>
     refine ih.trans ?_; dsimp only [kcStageReqs, kcStageStep]; split_ifs; · exact List.prefix_rfl
     rcases c.evaln s.unpair.1 s.unpair.2 <;> simp [List.prefix_append]
+
 private lemma kcStageReqs_nodup_fst (c : Nat.Partrec.Code) (s : ℕ) :
     ((kcStageReqs c s).map Prod.fst).Nodup := by
   induction s with
@@ -559,16 +616,20 @@ private lemma kcStageReqs_nodup_fst (c : Nat.Partrec.Code) (s : ℕ) :
     refine ⟨ih, List.nodup_singleton _, fun _ hk₁ _ hk₂ heq ↦ ?_⟩
     rw [List.map_singleton, List.mem_singleton] at hk₂
     exact hm (by simpa [heq, hk₂] using hk₁)
+
 private def kcStageAlloc (c : Nat.Partrec.Code) (s : ℕ) : List (List Bool) :=
   ((kcAllocList ((kcStageReqs c s).map fun e ↦ e.2.1)).getD ([], [])).1
+
 private lemma primrec_kcStageAlloc (c : Nat.Partrec.Code) : Primrec (kcStageAlloc c) :=
   Primrec.fst.comp (Primrec.option_getD.comp (primrec_kcAllocList.comp
     (Primrec.list_map (primrec_kcStageReqs c)
       (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)).to₂)) (Primrec.const ([], [])))
+
 private def kcStageEntry (c : Nat.Partrec.Code) (u : ℕ) :
     Option ((ℕ × (ℕ × List Bool)) × List Bool) :=
   ((kcStageReqs c u.unpair.1)[u.unpair.2]?).bind fun e ↦
     ((kcStageAlloc c u.unpair.1)[u.unpair.2]?).map fun p ↦ (e, p)
+
 private lemma primrec_kcStageEntry (c : Nat.Partrec.Code) : Primrec (kcStageEntry c) := by
   have hs : Primrec (fun u : ℕ ↦ u.unpair.1) := Primrec.fst.comp Primrec.unpair
   have hi : Primrec (fun u : ℕ ↦ u.unpair.2) := Primrec.snd.comp Primrec.unpair
@@ -591,6 +652,7 @@ private lemma kcStageReqs_sound (hc : ∀ k : ℕ, c.eval k = (req k).map encode
     rw [List.mem_singleton] at hnew; subst hnew
     rcases (Part.mem_map_iff _).mp (hc _ ▸ Nat.Partrec.Code.evaln_sound hev) with ⟨v, hv, rfl⟩
     simpa [encodek] using hv
+
 private lemma kcStageReqs_complete (hc : ∀ k : ℕ, c.eval k = (req k).map encode)
     {k : ℕ} {v : ℕ × List Bool} (hv : v ∈ req k) : ∃ s : ℕ, (k, v) ∈ kcStageReqs c s := by
   rcases Nat.Partrec.Code.evaln_complete.mp (hc k ▸ Part.mem_map encode hv) with ⟨t, ht⟩
@@ -600,6 +662,7 @@ private lemma kcStageReqs_complete (hc : ∀ k : ℕ, c.eval k = (req k).map enc
     exact Part.mem_unique (kcStageReqs_sound hc (Nat.pair t k) (k, v') hmem) hv ▸ hmem
   · rw [Option.mem_def.mp ht, Option.map_some, Option.getD_some, encodek, Option.getD_some]
     exact List.mem_append_right _ (List.mem_singleton_self (k, v))
+
 private lemma kcStageAlloc_spec (hc : ∀ k : ℕ, c.eval k = (req k).map encode)
     (hkraft : (∑' k : ℕ, partKraftWeight req k) ≤ 1) (s : ℕ) :
     ∃ free : List (List Bool),
@@ -615,6 +678,7 @@ private lemma kcStageAlloc_spec (hc : ∀ k : ℕ, c.eval k = (req k).map encode
     exact (sum_le_tsum _).trans hkraft
   rcases Option.isSome_iff_exists.mp hisSome with ⟨⟨alloc, free⟩, hs⟩
   exact ⟨free, by simp [kcStageAlloc, hs]⟩
+
 private lemma kcStageEntry_at (hc : ∀ k : ℕ, c.eval k = (req k).map encode)
     (hkraft : (∑' k : ℕ, partKraftWeight req k) ≤ 1)
     {u : ℕ} {e : ℕ × (ℕ × List Bool)} {p : List Bool} {S : ℕ}
@@ -634,6 +698,7 @@ private lemma kcStageEntry_at (hc : ∀ k : ℕ, c.eval k = (req k).map encode)
   have haS : u.unpair.2 < (kcStageAlloc c S).length := by rw [← hatail, List.length_append]; omega
   exact ⟨hiS, haS, by simpa [← hrtail] using List.getElem_append_left (bs := rtail) hi₀,
     by simpa [← hatail] using List.getElem_append_left (bs := atail) ha₀⟩
+
 private lemma kcStageEntry_unique (hc : ∀ k : ℕ, c.eval k = (req k).map encode)
     (hkraft : (∑' k : ℕ, partKraftWeight req k) ≤ 1)
     {u₁ u₂ : ℕ} {e₁ e₂ : ℕ × (ℕ × List Bool)} {p₁ p₂ : List Bool}
@@ -788,6 +853,7 @@ theorem exists_prefixComplexity_le_of_computable_kraft {req : ℕ → ℕ × Lis
   obtain ⟨M, π, hM, _, _, _, hspec⟩ := exists_isPrefixFreeMachine_of_computable_kraft hreq hkraft
   obtain ⟨c, hc⟩ := prefixComplexity_le_of_isPrefixFreeMachine hM
   exact ⟨c, fun k ↦ (hspec k).1 ▸ hc (π k) (req k).2 (hspec k).2⟩
+
 private lemma tsum_ennreal_two_inv_pow_le_one_of_real {f : ℕ → ℕ}
     (hsum : Summable (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ f k))
     (hkraft : (∑' k : ℕ, (2 : ℝ)⁻¹ ^ f k) ≤ 1) : (∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ f k) ≤ 1 := by
@@ -816,12 +882,15 @@ theorem exists_prefixComplexity_le_of_computable_kraft_real {req : ℕ → ℕ �
     ∃ c : ℕ, ∀ k : ℕ, prefixComplexity (req k).2 ≤ (req k).1 + c :=
   exists_prefixComplexity_le_of_computable_kraft hreq
     (tsum_ennreal_two_inv_pow_le_one_of_real hsum hkraft)
+
 private def decodeExactReq (k : ℕ) : Option (ℕ × List Bool) :=
   (decode (α := ℕ × List Bool) k).bind fun p ↦ if encode p = k then some p else none
+
 private lemma primrec_decodeExactReq : Primrec decodeExactReq :=
   Primrec.option_bind Primrec.decode
     (Primrec.ite (Primrec.eq.comp (Primrec.encode.comp Primrec.snd) Primrec.fst)
       (Primrec.option_some.comp Primrec.snd) (Primrec.const none)).to₂
+
 private lemma decodeExactReq_eq_some_iff {k : ℕ} {p : ℕ × List Bool} :
     decodeExactReq k = some p ↔ k = encode p := by
   simp only [decodeExactReq, Option.bind_eq_some_iff]

@@ -77,8 +77,10 @@ section MonotoneCones
 /-- The monotone cone
 $\mathcal{C}_n = \{x : \mathrm{Fin}\, n \to \mathbb{R} \mid \mathrm{Monotone}\, x\}$. -/
 @[expose] def monotoneCone (n : ℕ) : Set (Fin n → ℝ) := {x | Monotone x}
+
 /-- Unfolding lemma for `monotoneCone`. -/
 lemma monotoneCone_def (n : ℕ) : monotoneCone n = {x : Fin n → ℝ | Monotone x} := rfl
+
 /-- Membership characterization for `monotoneCone`. -/
 @[simp, grind =] lemma mem_monotoneCone_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ monotoneCone n ↔ Monotone x := Iff.rfl
@@ -116,18 +118,22 @@ $\mathcal{C}_{n, c} = \{x : \mathrm{Fin}\, n \to \mathbb{R} \mid
 \mathrm{Monotone}\, x \land \forall i,\, c \le x_i\}$. -/
 @[expose] def lowerBoundedMonotoneCone (n : ℕ) (c : ℝ) : Set (Fin n → ℝ) :=
   {x | Monotone x ∧ ∀ i, c ≤ x i}
+
 /-- Unfolding lemma for `lowerBoundedMonotoneCone`. -/
 lemma lowerBoundedMonotoneCone_def (n : ℕ) (c : ℝ) :
     lowerBoundedMonotoneCone n c = {x : Fin n → ℝ | Monotone x ∧ ∀ i, c ≤ x i} := rfl
+
 /-- Membership characterization for `lowerBoundedMonotoneCone`. -/
 lemma mem_lowerBoundedMonotoneCone_iff {n : ℕ} {c : ℝ} {x : Fin n → ℝ} :
     x ∈ lowerBoundedMonotoneCone n c ↔ Monotone x ∧ ∀ i, c ≤ x i := Iff.rfl
 
 /-- The nonnegative monotone cone $\mathcal{C}_{n, 0} = \{x \in \mathcal{C}_n : x \ge 0\}$. -/
 @[expose] def nonnegMonotoneCone (n : ℕ) : Set (Fin n → ℝ) := lowerBoundedMonotoneCone n 0
+
 /-- Unfolding lemma for `nonnegMonotoneCone`. -/
 lemma nonnegMonotoneCone_def (n : ℕ) :
     nonnegMonotoneCone n = lowerBoundedMonotoneCone n 0 := rfl
+
 /-- Membership characterization for `nonnegMonotoneCone`. -/
 lemma mem_nonnegMonotoneCone_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ nonnegMonotoneCone n ↔ Monotone x ∧ ∀ i, 0 ≤ x i := Iff.rfl
@@ -348,42 +354,52 @@ lemma isotonicProj_def {n : ℕ} (y : Fin n → ℝ) :
 /-- The isotonic projection belongs to `monotoneCone n`. -/
 theorem isotonicProj_mem {n : ℕ} (y : Fin n → ℝ) : isotonicProj y ∈ monotoneCone n :=
   closedConvexProj_mem _ _ _ y
+
 /-- The isotonic projection is monotone. -/
 theorem monotone_isotonicProj {n : ℕ} (y : Fin n → ℝ) : Monotone (isotonicProj y) :=
   isotonicProj_mem y
+
 /-- `isotonicProj y` minimizes squared Euclidean distance over `monotoneCone n`. -/
 theorem isotonicProj_min_sq {n : ℕ} (y : Fin n → ℝ) {x : Fin n → ℝ} (hx : x ∈ monotoneCone n) :
     ∑ i : Fin n, (y i - isotonicProj y i) ^ 2 ≤ ∑ i : Fin n, (y i - x i) ^ 2 :=
   closedConvexProj_min_sq _ _ _ y hx
+
 /-- Uniqueness of the squared-Euclidean-distance minimizer in `monotoneCone n`. -/
 theorem isotonicProj_unique {n : ℕ} {y v : Fin n → ℝ} (hv : v ∈ monotoneCone n)
     (hmin : ∀ x ∈ monotoneCone n,
       ∑ i : Fin n, (y i - v i) ^ 2 ≤ ∑ i : Fin n, (y i - x i) ^ 2) :
     v = isotonicProj y :=
   closedConvexProj_unique _ _ _ hv hmin
+
 /-- KKT variational inequality characterization of `isotonicProj y`. -/
 theorem isotonicProj_iff_inner_le_zero {n : ℕ} (y v : Fin n → ℝ) :
     v = isotonicProj y ↔
       v ∈ monotoneCone n ∧ ∀ w ∈ monotoneCone n, ∑ i : Fin n, (y i - v i) * (w i - v i) ≤ 0 :=
   closedConvexProj_iff_inner_le_zero _ _ _ y v
+
 /-- If `y` is already monotone, `isotonicProj y = y`. -/
 @[simp, grind =] theorem isotonicProj_eq_self_of_monotone {n : ℕ} {y : Fin n → ℝ}
     (hy : Monotone y) : isotonicProj y = y :=
   closedConvexProj_eq_self_of_mem _ _ _ hy
+
 /-- `isotonicProj` is idempotent. -/
 @[simp, grind =] theorem isotonicProj_isotonicProj {n : ℕ} (y : Fin n → ℝ) :
     isotonicProj (isotonicProj y) = isotonicProj y :=
   isotonicProj_eq_self_of_monotone (monotone_isotonicProj y)
+
 /-- Non-expansiveness (1-Lipschitz Euclidean stability) of `isotonicProj`. -/
 theorem sum_sq_isotonicProj_sub_le {n : ℕ} (y z : Fin n → ℝ) :
     ∑ i : Fin n, (isotonicProj y i - isotonicProj z i) ^ 2 ≤ ∑ i : Fin n, (y i - z i) ^ 2 :=
   sum_sq_closedConvexProj_sub_le _ _ _ y z
+
 /-- Continuity of `isotonicProj` on `Fin n → ℝ`. -/
 theorem continuous_isotonicProj (n : ℕ) : Continuous (isotonicProj (n := n)) :=
   continuous_closedConvexProj _ _ _
+
 /-- Borel measurability of `isotonicProj` on `Fin n → ℝ`. -/
 theorem measurable_isotonicProj (n : ℕ) : Measurable (isotonicProj (n := n)) :=
   (continuous_isotonicProj n).measurable
+
 /-- Borel measurability of each coordinate `y ↦ isotonicProj y i`. -/
 theorem measurable_isotonicProj_eval {n : ℕ} (i : Fin n) :
     Measurable (fun y : Fin n → ℝ ↦ isotonicProj y i) :=
@@ -393,6 +409,7 @@ theorem measurable_isotonicProj_eval {n : ℕ} (i : Fin n) :
 noncomputable def lowerBoundedIsotonicProj {n : ℕ} (c : ℝ) (y : Fin n → ℝ) : Fin n → ℝ :=
   closedConvexProj (nonempty_lowerBoundedMonotoneCone n c)
     (isClosed_lowerBoundedMonotoneCone n c) (convex_lowerBoundedMonotoneCone n c) y
+
 /-- Hilbert-space infimum-distance characterization of `lowerBoundedIsotonicProj`. -/
 lemma lowerBoundedIsotonicProj_def {n : ℕ} (c : ℝ) (y : Fin n → ℝ) :
     lowerBoundedIsotonicProj c y ∈ lowerBoundedMonotoneCone n c ∧
@@ -403,23 +420,28 @@ lemma lowerBoundedIsotonicProj_def {n : ℕ} (c : ℝ) (y : Fin n → ℝ) :
 /-- The Euclidean metric projection of `y : Fin n → ℝ` onto `nonnegMonotoneCone n`. -/
 @[expose] noncomputable def nonnegIsotonicProj {n : ℕ} (y : Fin n → ℝ) : Fin n → ℝ :=
   lowerBoundedIsotonicProj 0 y
+
 /-- Unfolding lemma for `nonnegIsotonicProj`. -/
 lemma nonnegIsotonicProj_def {n : ℕ} (y : Fin n → ℝ) :
     nonnegIsotonicProj y = lowerBoundedIsotonicProj 0 y := rfl
+
 /-- `lowerBoundedIsotonicProj c y` belongs to `lowerBoundedMonotoneCone n c`. -/
 theorem lowerBoundedIsotonicProj_mem {n : ℕ} (c : ℝ) (y : Fin n → ℝ) :
     lowerBoundedIsotonicProj c y ∈ lowerBoundedMonotoneCone n c :=
   closedConvexProj_mem _ _ _ y
+
 /-- `nonnegIsotonicProj y` belongs to `nonnegMonotoneCone n`. -/
 theorem nonnegIsotonicProj_mem {n : ℕ} (y : Fin n → ℝ) :
     nonnegIsotonicProj y ∈ nonnegMonotoneCone n :=
   lowerBoundedIsotonicProj_mem 0 y
+
 /-- `lowerBoundedIsotonicProj c y` minimizes squared Euclidean distance over
 `lowerBoundedMonotoneCone n c`. -/
 theorem lowerBoundedIsotonicProj_min_sq {n : ℕ} (c : ℝ) (y : Fin n → ℝ) {x : Fin n → ℝ}
     (hx : x ∈ lowerBoundedMonotoneCone n c) :
     ∑ i : Fin n, (y i - lowerBoundedIsotonicProj c y i) ^ 2 ≤ ∑ i : Fin n, (y i - x i) ^ 2 :=
   closedConvexProj_min_sq _ _ _ y hx
+
 /-- Uniqueness of the squared-Euclidean-distance minimizer in `lowerBoundedMonotoneCone n c`. -/
 theorem lowerBoundedIsotonicProj_unique {n : ℕ} {c : ℝ} {y v : Fin n → ℝ}
     (hv : v ∈ lowerBoundedMonotoneCone n c)
@@ -427,46 +449,56 @@ theorem lowerBoundedIsotonicProj_unique {n : ℕ} {c : ℝ} {y v : Fin n → ℝ
       ∑ i : Fin n, (y i - v i) ^ 2 ≤ ∑ i : Fin n, (y i - x i) ^ 2) :
     v = lowerBoundedIsotonicProj c y :=
   closedConvexProj_unique _ _ _ hv hmin
+
 /-- KKT variational inequality characterization of `lowerBoundedIsotonicProj c y`. -/
 theorem lowerBoundedIsotonicProj_iff_inner_le_zero {n : ℕ} (c : ℝ) (y v : Fin n → ℝ) :
     v = lowerBoundedIsotonicProj c y ↔
       v ∈ lowerBoundedMonotoneCone n c ∧
         ∀ w ∈ lowerBoundedMonotoneCone n c, ∑ i : Fin n, (y i - v i) * (w i - v i) ≤ 0 :=
   closedConvexProj_iff_inner_le_zero _ _ _ y v
+
 /-- KKT variational inequality characterization of `nonnegIsotonicProj y`. -/
 theorem nonnegIsotonicProj_iff_inner_le_zero {n : ℕ} (y v : Fin n → ℝ) :
     v = nonnegIsotonicProj y ↔
       v ∈ nonnegMonotoneCone n ∧
         ∀ w ∈ nonnegMonotoneCone n, ∑ i : Fin n, (y i - v i) * (w i - v i) ≤ 0 :=
   lowerBoundedIsotonicProj_iff_inner_le_zero 0 y v
+
 /-- If `y ∈ lowerBoundedMonotoneCone n c`, then `lowerBoundedIsotonicProj c y = y`. -/
 @[simp, grind =] theorem lowerBoundedIsotonicProj_eq_self_of_mem {n : ℕ} {c : ℝ} {y : Fin n → ℝ}
     (hy : y ∈ lowerBoundedMonotoneCone n c) : lowerBoundedIsotonicProj c y = y :=
   closedConvexProj_eq_self_of_mem _ _ _ hy
+
 /-- If `y ∈ nonnegMonotoneCone n`, then `nonnegIsotonicProj y = y`. -/
 @[simp, grind =] theorem nonnegIsotonicProj_eq_self_of_mem {n : ℕ} {y : Fin n → ℝ}
     (hy : y ∈ nonnegMonotoneCone n) : nonnegIsotonicProj y = y :=
   lowerBoundedIsotonicProj_eq_self_of_mem hy
+
 /-- Non-expansiveness (1-Lipschitz Euclidean stability) of `lowerBoundedIsotonicProj c`. -/
 theorem sum_sq_lowerBoundedIsotonicProj_sub_le {n : ℕ} (c : ℝ) (y z : Fin n → ℝ) :
     ∑ i : Fin n, (lowerBoundedIsotonicProj c y i - lowerBoundedIsotonicProj c z i) ^ 2 ≤
       ∑ i : Fin n, (y i - z i) ^ 2 :=
   sum_sq_closedConvexProj_sub_le _ _ _ y z
+
 /-- Continuity of `lowerBoundedIsotonicProj c` on `Fin n → ℝ`. -/
 theorem continuous_lowerBoundedIsotonicProj (n : ℕ) (c : ℝ) :
     Continuous (lowerBoundedIsotonicProj (n := n) c) :=
   continuous_closedConvexProj _ _ _
+
 /-- Borel measurability of `lowerBoundedIsotonicProj c` on `Fin n → ℝ`. -/
 theorem measurable_lowerBoundedIsotonicProj (n : ℕ) (c : ℝ) :
     Measurable (lowerBoundedIsotonicProj (n := n) c) :=
   (continuous_lowerBoundedIsotonicProj n c).measurable
+
 /-- Borel measurability of each coordinate `y ↦ lowerBoundedIsotonicProj c y i`. -/
 theorem measurable_lowerBoundedIsotonicProj_eval {n : ℕ} (c : ℝ) (i : Fin n) :
     Measurable (fun y : Fin n → ℝ ↦ lowerBoundedIsotonicProj c y i) :=
   (measurable_pi_apply i).comp (measurable_lowerBoundedIsotonicProj n c)
+
 /-- Continuity of `nonnegIsotonicProj` on `Fin n → ℝ`. -/
 theorem continuous_nonnegIsotonicProj (n : ℕ) : Continuous (nonnegIsotonicProj (n := n)) :=
   continuous_lowerBoundedIsotonicProj n 0
+
 /-- Borel measurability of `nonnegIsotonicProj` on `Fin n → ℝ`. -/
 theorem measurable_nonnegIsotonicProj (n : ℕ) : Measurable (nonnegIsotonicProj (n := n)) :=
   measurable_lowerBoundedIsotonicProj n 0

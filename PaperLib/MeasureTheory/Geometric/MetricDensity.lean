@@ -686,7 +686,9 @@ theorem lowerBallDensity_dirac_self_of_pos {X : Type*} [PseudoMetricSpace X] [Me
     Set.indicator_of_mem (Metric.mem_ball_self hr), Pi.one_apply, one_div]
 
 private abbrev GrowingProductSpace : Type := ∀ n : ℕ, Fin (n + 2)
+
 private noncomputable instance : MetricSpace GrowingProductSpace := PiNat.metricSpace
+
 private noncomputable def growingFactorMeasure (n : ℕ) : Measure (Fin (n + 2)) :=
   ((n + 2 : ℝ≥0∞)⁻¹) • Measure.count
 

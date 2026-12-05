@@ -46,6 +46,7 @@ namespace NumericalAnalysis
 section LocalHelpers
 private def derivChain5 {R : Type*} (f₀ f₁ f₂ f₃ f₄ : ℝ → R) : ℕ → ℝ → R
   | 0 => f₀ | 1 => f₁ | 2 => f₂ | 3 => f₃ | _ => f₄
+
 private lemma derivChain5_hd {R : Type*} [NormedAddCommGroup R] [NormedSpace ℝ R]
     {f₀ f₁ f₂ f₃ f₄ : ℝ → R} {a b : ℝ}
     (hf₁ : ∀ u ∈ Icc a b, HasDerivWithinAt f₀ (f₁ u) (Icc a b) u)
@@ -58,20 +59,24 @@ private lemma derivChain5_hd {R : Type*} [NormedAddCommGroup R] [NormedSpace ℝ
   | 0, _, u, hu => hf₁ u hu | 1, _, u, hu => hf₂ u hu
   | 2, _, u, hu => hf₃ u hu | 3, _, u, hu => hf₄ u hu
   | _ + 4, hk, _, _ => absurd hk (by omega)
+
 private lemma norm_comm_le_of_le {R : Type*} [NormedRing R] {a b : R} {A B : ℝ}
     (hA : 0 ≤ A) (ha : ‖a‖ ≤ A) (hb : ‖b‖ ≤ B) : ‖a * b - b * a‖ ≤ 2 * A * B := by
   have hB : 0 ≤ B := (norm_nonneg b).trans hb
   have h1 : ‖a * b‖ ≤ A * B := (norm_mul_le a b).trans (mul_le_mul ha hb (norm_nonneg b) hA)
   have h2 : ‖b * a‖ ≤ B * A := (norm_mul_le b a).trans (mul_le_mul hb ha (norm_nonneg a) hB)
   linarith [norm_sub_le (a * b) (b * a)]
+
 private lemma comm_smul_both {R : Type*} [Ring R] [Module ℝ R] [IsScalarTower ℝ R R]
     [SMulCommClass ℝ R R] (r s : ℝ) (a b : R) :
     (r • a) * (s • b) - (s • b) * (r • a) = (r * s) • (a * b - b * a) := by
   rw [smul_mul_assoc, mul_smul_comm, smul_mul_assoc, mul_smul_comm, smul_smul, smul_smul,
     mul_comm s r, ← smul_sub]
+
 private lemma comm_smul_left {R : Type*} [Ring R] [Module ℝ R] [IsScalarTower ℝ R R]
     [SMulCommClass ℝ R R] (r : ℝ) (a b : R) :
     (r • a) * b - b * (r • a) = r • (a * b - b * a) := by simpa using comm_smul_both r 1 a b
+
 private lemma hasDerivWithinAt_shift {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     {g g' : ℝ → R} {T t h : ℝ} (ht0 : 0 ≤ t) (htT : t + h ≤ T)
     (hg : ∀ s ∈ Icc 0 T, HasDerivWithinAt g (g' s) (Icc 0 T) s) :
@@ -90,10 +95,12 @@ private lemma classicalRK4_matrix_eq (i j : Fin 4) :
     classicalRK4Tableau.matrix i j = match i.1, j.1 with
       | 1, 0 => 1 / 2 | 2, 1 => 1 / 2 | 3, 2 => 1 | _, _ => 0 := by
   fin_cases i <;> fin_cases j <;> rfl
+
 private lemma classicalRK4_weights_eq (i : Fin 4) :
     classicalRK4Tableau.weights i = match i.1 with
       | 0 => 1 / 6 | 1 => 1 / 3 | 2 => 1 / 3 | _ => 1 / 6 := by
   fin_cases i <;> rfl
+
 private lemma classicalRK4_nodes_eq (i : Fin 4) :
     classicalRK4Tableau.nodes i = match i.1 with
       | 0 => 0 | 1 => 1 / 2 | 2 => 1 / 2 | _ => 1 := by
@@ -190,6 +197,7 @@ private lemma norm_dexpInvTrunc_Ico_le' {m₀ j : ℕ} {x a : R} (hx : ‖x‖ �
         (by rw [tsum_geometric_of_lt_one (by positivity) (by norm_num)]; norm_num)
     · rw [Finset.Ico_eq_empty_of_le (le_of_not_ge hmj), Finset.sum_empty]; norm_num
   exact (mul_le_mul_of_nonneg_left hgeom (by positivity)).trans_eq (by ring)
+
 private lemma norm_dexpInvTrunc_tail_le {m₀ j : ℕ} (hmj : m₀ ≤ j) {x a : R} (hx : ‖x‖ ≤ 1 / 2) :
     ‖NumericalAnalysis.dexpInvTrunc j x a - NumericalAnalysis.dexpInvTrunc m₀ x a‖ ≤
       (24 / 5 : ℝ) * (‖x‖ / 3) ^ m₀ * ‖a‖ := by
@@ -202,11 +210,13 @@ private lemma norm_dexpInvTrunc_tail_le {m₀ j : ℕ} (hmj : m₀ ≤ j) {x a :
   rw [hdiff]
   refine (norm_dexpInvTrunc_Ico_le' hx).trans ?_
   gcongr
+
 private lemma norm_dexpInvTrunc_sub_self_le' {j : ℕ} (hj : 1 ≤ j) {x a : R} (hx : ‖x‖ ≤ 1 / 2) :
     ‖NumericalAnalysis.dexpInvTrunc j x a - a‖ ≤ 2 * ‖x‖ * ‖a‖ := by
   have h1 := norm_dexpInvTrunc_tail_le hj hx (a := a)
   rw [NumericalAnalysis.dexpInvTrunc_one_order] at h1
   exact h1.trans (by linarith [mul_nonneg (norm_nonneg x) (norm_nonneg a)])
+
 private lemma norm_dexpInvTrunc_le' (j : ℕ) {x a : R} (hx : ‖x‖ ≤ 1 / 2) :
     ‖NumericalAnalysis.dexpInvTrunc j x a‖ ≤ 2 * ‖a‖ := by
   rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -214,12 +224,14 @@ private lemma norm_dexpInvTrunc_le' (j : ℕ) {x a : R} (hx : ‖x‖ ≤ 1 / 2)
   have h1 := norm_dexpInvTrunc_sub_self_le' hj hx (a := a)
   have h2 := norm_le_norm_sub_add (NumericalAnalysis.dexpInvTrunc j x a) a
   linarith [mul_le_mul_of_nonneg_right hx (norm_nonneg a)]
+
 private lemma norm_dexpInvTrunc_sub_two_order_le' {j : ℕ} (hj : 2 ≤ j) {x a : R}
     (hx : ‖x‖ ≤ 1 / 2) :
     ‖NumericalAnalysis.dexpInvTrunc j x a - NumericalAnalysis.dexpInvTrunc 2 x a‖ ≤
       ‖x‖ ^ 2 * ‖a‖ :=
   (norm_dexpInvTrunc_tail_le hj hx (a := a)).trans
     (by linarith [mul_nonneg (sq_nonneg ‖x‖) (norm_nonneg a)])
+
 private lemma norm_dexpInvTrunc_sub_three_order_le {j : ℕ} (hj : 3 ≤ j) {x a : R}
     (hx : ‖x‖ ≤ 1 / 2) :
     ‖NumericalAnalysis.dexpInvTrunc j x a - NumericalAnalysis.dexpInvTrunc 3 x a‖ ≤
@@ -243,6 +255,7 @@ private lemma norm_dexpInvTrunc_sub_three_order_le {j : ℕ} (hj : 3 ≤ j) {x a
         have : (24 / 5 : ℝ) * (‖x‖ / 3) ^ 4 = (8 / 135 : ℝ) * ‖x‖ ^ 4 := by ring
         rw [this]; gcongr; norm_num
     _ = ‖x‖ ^ 4 * ‖a‖ := by ring
+
 private lemma sum_lt_eq_sum_of_isExplicit {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (T : ButcherTableau s) (hT : T.IsExplicit) (i : Fin s) (g : Fin s → E) :
     (∑ l : Fin s, if l.1 < i.1 then T.matrix i l • g l else 0) =
@@ -252,6 +265,7 @@ private lemma sum_lt_eq_sum_of_isExplicit {E : Type*} [AddCommMonoid E] [Module 
     · simp [hl]
     · have hle : i.1 ≤ l.1 := Nat.not_lt.mp hl
       simp [hl, hT i l hle]
+
 private lemma norm_matrix_sum_le (T : ButcherTableau s) (i : Fin s) {v : Fin s → R} {B : ℝ}
     (hB : 0 ≤ B) (hv : ∀ l : Fin s, ‖v l‖ ≤ B) :
     ‖∑ l : Fin s, T.matrix i l • v l‖ ≤ T.rowSumNorm * B := by
@@ -261,6 +275,7 @@ private lemma norm_matrix_sum_le (T : ButcherTableau s) (i : Fin s) {v : Fin s �
         rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left (hv l) (abs_nonneg _)
     _ = (∑ l : Fin s, |T.matrix i l|) * B := (Finset.sum_mul _ _ _).symm
     _ ≤ T.rowSumNorm * B := mul_le_mul_of_nonneg_right (T.sum_abs_matrix_le_rowSumNorm i) hB
+
 private lemma norm_weight_sum_le (T : ButcherTableau s) {v : Fin s → R} {B : ℝ}
     (hv : ∀ i : Fin s, ‖v i‖ ≤ B) :
     ‖∑ i : Fin s, T.weights i • v i‖ ≤ T.weightNorm * B := by
@@ -269,6 +284,7 @@ private lemma norm_weight_sum_le (T : ButcherTableau s) {v : Fin s → R} {B : �
     _ ≤ ∑ i : Fin s, |T.weights i| * B := Finset.sum_le_sum fun i _ ↦ by
         rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left (hv i) (abs_nonneg _)
     _ = T.weightNorm * B := by rw [← Finset.sum_mul, T.weightNorm_def]
+
 private lemma rkmk_stage_apriori (T : ButcherTableau s) (j : ℕ)
     {A : ℝ → R} {T_end t h M₀ : ℝ} (hh : 0 ≤ h) (ht0 : 0 ≤ t) (htT : t + h ≤ T_end)
     (hc : ∀ i : Fin s, T.nodes i ∈ Icc (0 : ℝ) 1)
@@ -370,6 +386,7 @@ lemma rkmkOrderFourIncConst_nonneg {ρ W M₀ M₁ M₂ M₃ M₄ : ℝ} (hρ : 
     (h0 : 0 ≤ M₀) (h1 : 0 ≤ M₁) (h2 : 0 ≤ M₂) (h3 : 0 ≤ M₃) (h4 : 0 ≤ M₄) :
     0 ≤ rkmkOrderFourIncConst ρ W M₀ M₁ M₂ M₃ M₄ := by
   dsimp only [rkmkOrderFourIncConst, rkmkOrderFourStageConst]; positivity
+
 private lemma rkmk_theta_err_le (T : ButcherTableau s) (hT_exp : T.IsExplicit)
     {j : ℕ} {A : ℝ → R} {t h : ℝ} (hh : 0 ≤ h) {P : Fin s → R}
     {p : ℝ} (hp : 0 ≤ p) (herr : ∀ l : Fin s, ‖T.rkmkStagesF j A t h l - P l‖ ≤ p)
@@ -379,6 +396,7 @@ private lemma rkmk_theta_err_le (T : ButcherTableau s) (hT_exp : T.IsExplicit)
     Real.norm_eq_abs, abs_of_nonneg hh, ← Finset.sum_sub_distrib]
   simp_rw [← smul_sub]
   exact (mul_le_mul_of_nonneg_left (norm_matrix_sum_le T i hp herr) hh).trans_eq (by ring)
+
 private lemma rkmk4_comm2_alg (Θ A₀ Ai δΘ : R) (r : ℝ) (hΘ : Θ = r • A₀ + δΘ) :
     Θ * Ai - Ai * Θ =
       (δΘ * Ai - Ai * δΘ) + ((r • A₀) * (Ai - A₀) - (Ai - A₀) * (r • A₀)) := by
@@ -389,6 +407,7 @@ private lemma rkmk4_comm2_alg (Θ A₀ Ai δΘ : R) (r : ℝ) (hΘ : Θ = r • 
           (((r • A₀) * (Ai - A₀) - (Ai - A₀) * (r • A₀)) + ((r • A₀) * A₀ - A₀ * (r • A₀))) := by
         simp only [add_mul, mul_add, sub_mul, mul_sub]; abel
     _ = _ := by rw [h00, add_zero]
+
 private lemma rkmk4_comm3_alg (Θ A₀ A₁ Ai δΘ₁ δΘ₂ δA₂ : R) (r d : ℝ)
     (hΘ1 : Θ = r • A₀ + δΘ₁) (hΘ2 : δΘ₁ = d • A₁ + δΘ₂) (hA2 : Ai = A₀ + r • A₁ + δA₂) :
     (Θ * Ai - Ai * Θ) - (r ^ 2 - d) • (A₀ * A₁ - A₁ * A₀) =
@@ -412,6 +431,7 @@ private lemma rkmk4_comm3_alg (Θ A₀ A₁ Ai δΘ₁ δΘ₂ δA₂ : R) (r d 
     conv_lhs => rw [hΘ1]
     simp only [add_mul, mul_add, sub_mul, mul_sub]; abel
   rw [h3, h1, h2, sub_smul]; simp only [neg_smul]; abel
+
 private lemma rkmk4_comm4_alg (Θ A₀ A₁ A₂ Ai δΘ₂ δΘ₃ δA₂ δA₃ : R) (r d e q : ℝ)
     (hΘ : Θ = r • A₀ + d • A₁ + δΘ₂)
     (hΘ3 : δΘ₂ = (e / 2) • A₂ - ((e - q) / 2) • (A₀ * A₁ - A₁ * A₀) + δΘ₃)
@@ -453,6 +473,7 @@ private lemma rkmk4_comm4_alg (Θ A₀ A₁ A₂ Ai δΘ₂ δΘ₃ δA₂ δA�
     simp only [add_mul, mul_add, sub_mul, mul_sub]; abel
   rw [h4, h1, h2, h3, show (r ^ 3 - e) / 2 = r ^ 3 / 2 - e / 2 by ring]
   simp only [sub_smul, neg_smul]; abel
+
 private lemma rkmk4_dcomm4_alg (Θ A₀ Ai δΘ₁ rem C₀₁ : R) (r w : ℝ)
     (hΘ : Θ = r • A₀ + δΘ₁) (hc : Θ * Ai - Ai * Θ = w • C₀₁ + rem) :
     (Θ * (Θ * Ai - Ai * Θ) - (Θ * Ai - Ai * Θ) * Θ) - (r * w) • (A₀ * C₀₁ - C₀₁ * A₀) =
@@ -469,6 +490,7 @@ private lemma rkmk4_dcomm4_alg (Θ A₀ Ai δΘ₁ rem C₀₁ : R) (r w : ℝ)
             ((r • A₀) * rem - rem * (r • A₀)) := by simp only [mul_add, add_mul]; abel
       _ = _ := by rw [NumericalAnalysis.comm_smul_both]
   rw [h1, h2]; abel
+
 private lemma rkmk4_node_taylor_diffs {A A' A'' A''' A'''' : ℝ → R}
     {T_end t h c M₁ M₂ M₃ M₄ : ℝ} (hh : 0 ≤ h) (ht0 : 0 ≤ t) (htT : t + h ≤ T_end)
     (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
@@ -504,6 +526,7 @@ private lemma rkmk4_node_taylor_diffs {A A' A'' A''' A'''' : ℝ → R}
   · have h3 := NumericalAnalysis.norm_taylor_chain_le 3 hchain hM₄ ht_mem hnode
     rw [h4f] at h3
     simpa [Finset.sum_range_succ, NumericalAnalysis.derivChain5, hsub, habs, h3f] using h3
+
 private def rkmk4Order3Consts (ρ M₀ M₁ M₂ M₃ : ℝ) : ℝ × ℝ × ℝ × ℝ × ℝ :=
   let K₁ := 4 * ρ * M₀ ^ 2 + M₁
   let K_c2 := 2 * ρ * K₁ * M₀ + 2 * M₀ * M₁
@@ -511,6 +534,7 @@ private def rkmk4Order3Consts (ρ M₀ M₁ M₂ M₃ : ℝ) : ℝ × ℝ × ℝ
   let K_c3 := M₀ * M₂ + 2 * M₀ * ρ * K₂ + 2 * ρ * K₁ * M₁
   let K₃ := 8 * ρ ^ 3 * M₀ ^ 4 + ρ * M₀ * K_c2 / 3 + K_c3 / 2 + M₃ / 6
   (K₁, K_c2, K₂, K_c3, K₃)
+
 private lemma rkmk4_stage_order3_bounds (T : ButcherTableau s) {j : ℕ} (hj : 3 ≤ j)
     (hT_exp : T.IsExplicit) (hT_nc : T.IsNodeConsistent) (hc : ∀ i : Fin s, T.nodes i ∈ Icc 0 1)
     {A A' A'' A''' A'''' : ℝ → R} {T_end t h M₀ M₁ M₂ M₃ M₄ : ℝ}
@@ -710,6 +734,7 @@ private lemma rkmk4_stage_order3_bounds (T : ButcherTableau s) {j : ℕ} (hj : 3
   rw [hsp]; exact ((norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
     (add_le_add ((norm_add_le _ _).trans (add_le_add htail hdc)) hc3))
     (hA_diff3 i))).trans_eq (by dsimp only [ks, rkmk4Order3Consts, ρ]; ring)
+
 private lemma rkmk4_stage_approx (T : ButcherTableau s) {j : ℕ} (hj : 3 ≤ j)
     (hT_exp : T.IsExplicit) (hT_nc : T.IsNodeConsistent) (hc : ∀ i : Fin s, T.nodes i ∈ Icc 0 1)
     {A A' A'' A''' A'''' : ℝ → R} {T_end t h M₀ M₁ M₂ M₃ M₄ : ℝ}
@@ -1016,6 +1041,7 @@ private lemma rkmk4_butcher_poly_sum (T : ButcherTableau s) (hT : T.IsOrderFour)
       exact Finset.sum_congr rfl fun i _ ↦ by ring
     rw [this, ho4a, hcd_sum, he_sum, hq_sum]; ring
   rw [c1, c2, c3, c4, c5, c6, zero_smul, add_zero]
+
 private lemma norm_magnus4Gen_sub_origin_poly_le {A A' A'' A''' A'''' : ℝ → R}
     {T_end t h M₀ M₁ M₂ M₃ M₄ : ℝ} (hh : 0 ≤ h) (ht0 : 0 ≤ t) (htT : t + h ≤ T_end)
     (hA' : ∀ u ∈ Icc 0 T_end, HasDerivWithinAt A (A' u) (Icc 0 T_end) u)

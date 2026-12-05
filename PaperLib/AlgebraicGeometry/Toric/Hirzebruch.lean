@@ -74,10 +74,13 @@ namespace AlgebraicGeometry.Toric
 
 @[local simp] private lemma cyclicNext_fin4_zero : cyclicNext (0 : Fin 4) = 1 :=
   Fin.ext (by simp [cyclicNext_val])
+
 @[local simp] private lemma cyclicNext_fin4_one : cyclicNext (1 : Fin 4) = 2 :=
   Fin.ext (by simp [cyclicNext_val])
+
 @[local simp] private lemma cyclicNext_fin4_two : cyclicNext (2 : Fin 4) = 3 :=
   Fin.ext (by simp [cyclicNext_val])
+
 @[local simp] private lemma cyclicNext_fin4_three : cyclicNext (3 : Fin 4) = 0 :=
   Fin.ext (by simp [cyclicNext_val])
 
@@ -87,52 +90,70 @@ section HirzebruchFan
 directly on `TauCeti.Toric.hirzebruchRays (a : ℤ)`. -/
 @[expose] noncomputable def hirzebruchFan (a : ℕ) : Fan (intCastVec (d := 2)) :=
   planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1
+
 theorem hirzebruchFan_def (a : ℕ) :
     hirzebruchFan a = planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1 := rfl
+
 /-- The `i`-th maximal two-dimensional cone of `hirzebruchFan a`. -/
 @[expose] noncomputable def hirzebruchMaxCone (a : ℕ) (i : Fin 4) : PointedCone ℝ (Fin 2 → ℝ) :=
   planarCyclicMaxCone (hirzebruchRays (a : ℤ)) i
+
 theorem hirzebruchMaxCone_def (a : ℕ) (i : Fin 4) :
     hirzebruchMaxCone a i = planarCyclicMaxCone (hirzebruchRays (a : ℤ)) i := rfl
+
 theorem hirzebruchMaxCone_mem_cones (a : ℕ) (i : Fin 4) :
     hirzebruchMaxCone a i ∈ (hirzebruchFan a).cones :=
   planarCyclicMaxCone_mem_planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1 i
+
 /-- `hirzebruchFan a` is regular (smooth). -/
 theorem isRegular_hirzebruchFan (a : ℕ) : (hirzebruchFan a).IsRegular :=
   (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).isRegular_planarCyclicFan
+
 /-- `hirzebruchFan a` is complete. -/
 theorem isComplete_hirzebruchFan (a : ℕ) : (hirzebruchFan a).IsComplete :=
   isComplete_planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1
+
 /-- `hirzebruchFan a` is simplicial. -/
 theorem isSimplicial_hirzebruchFan (a : ℕ) : (hirzebruchFan a).IsSimplicial :=
   isSimplicial_planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1
+
 /-- Canonical bijection `Fin 4 ≃ (hirzebruchFan a).Ray` indexing the four rays `ρ₁, ρ₂, ρ₃, ρ₄`. -/
 @[expose] noncomputable def hirzebruchRay (a : ℕ) : Fin 4 ≃ (hirzebruchFan a).Ray :=
   planarCyclicFanRayEquiv (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1
+
 theorem hirzebruchRay_def (a : ℕ) :
     hirzebruchRay a = planarCyclicFanRayEquiv (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1 :=
   rfl
+
 @[simp, grind =] theorem toCone_hirzebruchRay (a : ℕ) (j : Fin 4) :
     (hirzebruchRay a j).toCone.1 = PointedCone.hull ℝ {intCastVec (hirzebruchRays (a : ℤ) j)} :=
   rfl
+
 @[simp, grind =] theorem rayGenerator_hirzebruchRay (a : ℕ) (j : Fin 4) :
     (hirzebruchFan a).rayGenerator (hirzebruchRay a j) = hirzebruchRays (a : ℤ) j :=
   rayGenerator_planarCyclicFanRayEquiv (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1 j
+
 @[simp] theorem card_ray_hirzebruchFan (a : ℕ) : Nat.card (hirzebruchFan a).Ray = 4 :=
   card_ray_planarCyclicFan (isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)).1
+
 /-- The toric scheme `ℋ_a` associated with `hirzebruchFan a` over `Spec ℂ`. -/
 @[expose] noncomputable def hirzebruchScheme (a : ℕ) : Scheme :=
   (hirzebruchFan a).algebraicRealization
+
 theorem hirzebruchScheme_def (a : ℕ) :
     hirzebruchScheme a = (hirzebruchFan a).algebraicRealization := rfl
+
 theorem isNormalScheme_hirzebruchScheme (a : ℕ) :
     TauCeti.AlgebraicGeometry.IsNormalScheme (hirzebruchScheme a) :=
   (hirzebruchFan a).instIsNormalSchemeAlgebraicRealization
+
 theorem isSeparated_hirzebruchScheme (a : ℕ) : (hirzebruchScheme a).IsSeparated :=
   (hirzebruchFan a).instIsSeparatedSchemeAlgebraicRealization
+
 theorem isIntegral_hirzebruchScheme (a : ℕ) : IsIntegral (hirzebruchScheme a) :=
   (hirzebruchFan a).isIntegral_algebraicRealization
     ⟨⟨hirzebruchMaxCone a 0, hirzebruchMaxCone_mem_cones a 0⟩⟩
+
 /-- The structure morphism `hirzebruchScheme a → Spec ℂ` is smooth. -/
 theorem smooth_hirzebruchSchemeStructureMap (a : ℕ) :
     Smooth (hirzebruchFan a).algebraicRealizationStructureMap :=
@@ -146,8 +167,10 @@ section DivisorsAndAmpleness
 /-- The `j`-th prime torus-invariant Weil divisor `D_{j+1}` on `hirzebruchFan a`. -/
 @[expose] noncomputable def hirzebruchPrimeDivisor (a : ℕ) (j : Fin 4) :
     (hirzebruchFan a).Ray →₀ ℤ := (hirzebruchFan a).primeDivisor (hirzebruchRay a j)
+
 theorem hirzebruchPrimeDivisor_def (a : ℕ) (j : Fin 4) :
     hirzebruchPrimeDivisor a j = (hirzebruchFan a).primeDivisor (hirzebruchRay a j) := rfl
+
 @[simp, grind =] theorem hirzebruchPrimeDivisor_apply_ray (a : ℕ) (j k : Fin 4) :
     hirzebruchPrimeDivisor a j (hirzebruchRay a k) = if j = k then 1 else 0 := by
   classical
@@ -159,15 +182,20 @@ theorem hirzebruchPrimeDivisor_def (a : ℕ) (j : Fin 4) :
 /-- The canonical representative `c • D₁ + d • D₄` of a divisor class `(c, d)` on `ℋ_a`. -/
 @[expose] noncomputable def hirzebruchDivisor (a : ℕ) (c d : ℤ) : (hirzebruchFan a).Ray →₀ ℤ :=
   c • hirzebruchPrimeDivisor a 0 + d • hirzebruchPrimeDivisor a 3
+
 theorem hirzebruchDivisor_def (a : ℕ) (c d : ℤ) :
     hirzebruchDivisor a c d = c • hirzebruchPrimeDivisor a 0 + d • hirzebruchPrimeDivisor a 3 :=
   rfl
+
 @[simp, grind =] theorem hirzebruchDivisor_apply_zero (a : ℕ) (c d : ℤ) :
     hirzebruchDivisor a c d (hirzebruchRay a 0) = c := by simp [hirzebruchDivisor_def]
+
 @[simp, grind =] theorem hirzebruchDivisor_apply_one (a : ℕ) (c d : ℤ) :
     hirzebruchDivisor a c d (hirzebruchRay a 1) = 0 := by simp [hirzebruchDivisor_def]
+
 @[simp, grind =] theorem hirzebruchDivisor_apply_two (a : ℕ) (c d : ℤ) :
     hirzebruchDivisor a c d (hirzebruchRay a 2) = 0 := by simp [hirzebruchDivisor_def]
+
 @[simp, grind =] theorem hirzebruchDivisor_apply_three (a : ℕ) (c d : ℤ) :
     hirzebruchDivisor a c d (hirzebruchRay a 3) = d := by simp [hirzebruchDivisor_def]
 
@@ -177,6 +205,7 @@ theorem principalDivisorHom_fin2Char_one_zero (a : ℕ) :
       hirzebruchPrimeDivisor a 0 - hirzebruchPrimeDivisor a 2 := by
   ext ρ; obtain ⟨k, rfl⟩ := (hirzebruchRay a).surjective ρ
   rw [Fan.principalDivisorHom_apply, rayGenerator_hirzebruchRay]; fin_cases k <;> simp
+
 /-- Principal divisor of `e₂*`: `div(χ^{e₂*}) = D₂ + a D₃ - D₄`. -/
 theorem principalDivisorHom_fin2Char_zero_one (a : ℕ) :
     (hirzebruchFan a).principalDivisorHom (fin2Char 0 1) =
@@ -184,12 +213,14 @@ theorem principalDivisorHom_fin2Char_zero_one (a : ℕ) :
         hirzebruchPrimeDivisor a 3 := by
   ext ρ; obtain ⟨k, rfl⟩ := (hirzebruchRay a).surjective ρ
   rw [Fan.principalDivisorHom_apply, rayGenerator_hirzebruchRay]; fin_cases k <;> simp
+
 /-- Linear equivalence `[D₁] = [D₃]` in `Cl(ℋ_a)`. -/
 theorem toToricClassGroup_hirzebruchPrimeDivisor_zero_eq_two (a : ℕ) :
     (hirzebruchFan a).toToricClassGroup (hirzebruchPrimeDivisor a 0) =
       (hirzebruchFan a).toToricClassGroup (hirzebruchPrimeDivisor a 2) := by
   rw [← sub_eq_zero, ← map_sub, ← principalDivisorHom_fin2Char_one_zero]
   exact (hirzebruchFan a).toToricClassGroup_principalDivisorHom _
+
 /-- Linear equivalence `[D₂] + a • [D₃] = [D₄]` in `Cl(ℋ_a)`. -/
 theorem toToricClassGroup_hirzebruchPrimeDivisor_one_add_smul_two (a : ℕ) :
     (hirzebruchFan a).toToricClassGroup (hirzebruchPrimeDivisor a 1) +
@@ -197,6 +228,7 @@ theorem toToricClassGroup_hirzebruchPrimeDivisor_one_add_smul_two (a : ℕ) :
       (hirzebruchFan a).toToricClassGroup (hirzebruchPrimeDivisor a 3) := by
   rw [← sub_eq_zero, ← map_zsmul, ← map_add, ← map_sub, ← principalDivisorHom_fin2Char_zero_one]
   exact (hirzebruchFan a).toToricClassGroup_principalDivisorHom _
+
 /-- Any divisor `b₁ D₁ + b₂ D₂ + b₃ D₃ + b₄ D₄` on `ℋ_a` is linearly equivalent to
 `(b₁ - a b₂ + b₃) D₁ + (b₂ + b₄) D₄`. -/
 theorem toToricClassGroup_hirzebruch_linear_equiv (a : ℕ) (b₁ b₂ b₃ b₄ : ℤ) :
@@ -211,12 +243,14 @@ theorem toToricClassGroup_hirzebruch_linear_equiv (a : ℕ) (b₁ b₂ b₃ b₄
         (a : ℤ) • (hirzebruchFan a).toToricClassGroup (hirzebruchPrimeDivisor a 0) :=
     eq_sub_of_add_eq (h13 ▸ toToricClassGroup_hirzebruchPrimeDivisor_one_add_smul_two a)
   simp only [hirzebruchDivisor_def, map_add, map_zsmul, ← h13, h24]; module
+
 private noncomputable def hirzebruchClassCoordHom (a : ℕ) :
     ((hirzebruchFan a).Ray →₀ ℤ) →+ (ℤ × ℤ) where
   toFun D := (D (hirzebruchRay a 0) - (a : ℤ) * D (hirzebruchRay a 1) + D (hirzebruchRay a 2),
       D (hirzebruchRay a 1) + D (hirzebruchRay a 3))
   map_zero' := by simp
   map_add' D₁ D₂ := by ext <;> simp <;> ring
+
 private lemma hirzebruchClassCoordHom_principalDivisorHom (a : ℕ) (m : (Fin 2 → ℤ) →+ ℤ) :
     hirzebruchClassCoordHom a ((hirzebruchFan a).principalDivisorHom m) = 0 := by
   rw [eq_fin2Char m]; ext <;> simp [hirzebruchClassCoordHom]; ring
@@ -238,30 +272,39 @@ noncomputable def hirzebruchClassGroupEquiv (a : ℕ) :
   right_inv p := by
     rw [Fan.liftToricClassGroup_toToricClassGroup]; ext <;> simp [hirzebruchClassCoordHom]
   map_add' := map_add _
+
 @[simp, grind =] theorem hirzebruchClassGroupEquiv_hirzebruchDivisor (a : ℕ) (c d : ℤ) :
     hirzebruchClassGroupEquiv a ((hirzebruchFan a).toToricClassGroup (hirzebruchDivisor a c d)) =
       (c, d) := by ext <;> simp [hirzebruchClassGroupEquiv, hirzebruchClassCoordHom]
+
 @[simp, grind =] theorem hirzebruchClassGroupEquiv_symm_apply (a : ℕ) (p : ℤ × ℤ) :
     (hirzebruchClassGroupEquiv a).symm p =
       (hirzebruchFan a).toToricClassGroup (hirzebruchDivisor a p.1 p.2) := by
   apply (hirzebruchClassGroupEquiv a).injective
   rw [(hirzebruchClassGroupEquiv a).apply_symm_apply, hirzebruchClassGroupEquiv_hirzebruchDivisor]
+
 /-- Canonical additive isomorphism `(hirzebruchFan a).ToricPicardGroup ≃+ (ℤ × ℤ)`. -/
 noncomputable def hirzebruchPicardGroupEquiv (a : ℕ) :
     (hirzebruchFan a).ToricPicardGroup ≃+ (ℤ × ℤ) :=
   ((hirzebruchFan a).toricPicardEquivClassGroup (isRegular_hirzebruchFan a)).trans
     (hirzebruchClassGroupEquiv a)
+
 /-- Integral characters of `hirzebruchSupportFunction a c d` on the four maximal cones. -/
 @[expose] def hirzebruchConeChar (a : ℕ) (c d : ℤ) : Fin 4 → ((Fin 2 → ℤ) →+ ℤ)
   | 0 => fin2Char (-c) 0 | 1 => fin2Char 0 0 | 2 => fin2Char ((a : ℤ) * d) d | 3 => fin2Char (-c) d
+
 @[simp, grind =] theorem hirzebruchConeChar_zero (a : ℕ) (c d : ℤ) :
     hirzebruchConeChar a c d 0 = fin2Char (-c) 0 := rfl
+
 @[simp, grind =] theorem hirzebruchConeChar_one (a : ℕ) (c d : ℤ) :
     hirzebruchConeChar a c d 1 = fin2Char 0 0 := rfl
+
 @[simp, grind =] theorem hirzebruchConeChar_two (a : ℕ) (c d : ℤ) :
     hirzebruchConeChar a c d 2 = fin2Char ((a : ℤ) * d) d := rfl
+
 @[simp, grind =] theorem hirzebruchConeChar_three (a : ℕ) (c d : ℤ) :
     hirzebruchConeChar a c d 3 = fin2Char (-c) d := rfl
+
 private lemma realCharacter_fin2Char (p q : ℤ) (x : Fin 2 → ℝ) :
     (isIntegralLattice_intCastVec 2).realCharacter (fin2Char p q) x =
       (p : ℝ) * x 0 + (q : ℝ) * x 1 := by
@@ -270,20 +313,24 @@ private lemma realCharacter_fin2Char (p q : ℤ) (x : Fin 2 → ℝ) :
   rw [← (isIntegralLattice_intCastVec 2).eq_realCharacter (φ := φ) fun n ↦ by
     simp [φ, intCastVec_apply]]
   simp [φ]
+
 /-- Integral support function on `hirzebruchFan a` with Cartier divisor `c • D₁ + d • D₄`. -/
 @[expose] noncomputable def hirzebruchSupportFunction (a : ℕ) (c d : ℤ) :
     (hirzebruchFan a).SupportFunction :=
   ((hirzebruchFan a).supportFunctionEquivDivisor (isRegular_hirzebruchFan a)).symm
     (hirzebruchDivisor a c d)
+
 theorem hirzebruchSupportFunction_def (a : ℕ) (c d : ℤ) :
     hirzebruchSupportFunction a c d =
       ((hirzebruchFan a).supportFunctionEquivDivisor (isRegular_hirzebruchFan a)).symm
         (hirzebruchDivisor a c d) := rfl
+
 @[simp, grind =] theorem divisorOfSupportFunction_hirzebruchSupportFunction (a : ℕ) (c d : ℤ) :
     (hirzebruchFan a).divisorOfSupportFunction (hirzebruchSupportFunction a c d) =
       hirzebruchDivisor a c d :=
   (hirzebruchFan a).divisorOfSupportFunction_supportFunctionEquivDivisor_symm
     (isRegular_hirzebruchFan a) (hirzebruchDivisor a c d)
+
 /-- Evaluation of `hirzebruchSupportFunction a c d` on the `j`-th primitive ray generator. -/
 theorem hirzebruchSupportFunction_apply_ray (a : ℕ) (c d : ℤ) (j : Fin 4)
     (hmem : intCastVec (hirzebruchRays (a : ℤ) j) ∈ (hirzebruchFan a).support) :
@@ -329,6 +376,7 @@ theorem hirzebruchSupportFunction_eq_on_maxCone (a : ℕ) (c d : ℤ) (i : Fin 4
     conv_rhs => rw [hcr]
     rw [map_add, map_add, map_zsmul, map_zsmul, map_zsmul, map_zsmul, h1, h2]
   have hmx := hm x hx; rw [Fan.SupportFunction.toFun_eq_coe] at hmx; rw [hmx, hmeq]
+
 private lemma hirzebruchSupportFunction_eval_comb (a : ℕ) (c d : ℤ) (i : Fin 4)
     {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) {y : (hirzebruchFan a).support}
     (hy : y.1 = α • intCastVec (hirzebruchRays (a : ℤ) i) +
@@ -344,6 +392,7 @@ private lemma hirzebruchSupportFunction_eval_comb (a : ℕ) (c d : ℤ) (i : Fin
   have h1 := hirzebruchSupportFunction_eq_on_maxCone a c d i (fst_mem_planarTwoRayCone _ _)
   have h2 := hirzebruchSupportFunction_eq_on_maxCone a c d i (snd_mem_planarTwoRayCone _ _)
   rw [hirzebruchSupportFunction_apply_ray] at h1 h2; rw [← h1, ← h2]
+
 private lemma hirzebruch_cone_bound_of_ray_ineqs (a : ℕ) (c d : ℤ)
     {τ : PointedCone ℝ (Fin 2 → ℝ)} (hτ : τ ∈ (hirzebruchFan a).cones) (m : (Fin 2 → ℤ) →+ ℤ)
     (heq : ∀ k : Fin 4, intCastVec (hirzebruchRays (a : ℤ) k) ∈ τ →
@@ -397,6 +446,7 @@ private lemma hirzebruch_cone_bound_of_ray_ineqs (a : ℕ) (c d : ℤ)
             τ.smul_mem hα (by by_contra hn; exact hA ⟨hp, hn⟩))
           (hβ.eq_or_lt.elim (fun h ↦ by simp [← h]) fun hp ↦
             τ.smul_mem hβ (by by_contra hn; exact hB ⟨hp, hn⟩))
+
 private lemma maximal_hirzebruchMaxCone (a : ℕ) (i : Fin 4) :
     Maximal (· ∈ (hirzebruchFan a).cones) (hirzebruchMaxCone a i) := by
   have hsm := isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)
@@ -420,6 +470,7 @@ private lemma maximal_hirzebruchMaxCone (a : ℕ) (i : Fin 4) :
       have hnot2 := fun h1 h2 ↦ hsm.1.notMem_cone_of_ne
         (i := j) (k := cyclicNext i) h1 h2 (hle (snd_mem_planarTwoRayCone _ _))
       fin_cases i <;> fin_cases j <;> simp at hij hnot hnot2
+
 private lemma maximal_hirzebruchFan_iff (a : ℕ) {σ : PointedCone ℝ (Fin 2 → ℝ)} :
     Maximal (· ∈ (hirzebruchFan a).cones) σ ↔ ∃ i : Fin 4, σ = hirzebruchMaxCone a i := by
   have hsm := isSmoothPlanarFanRays_hirzebruchRays (a : ℤ)
@@ -439,9 +490,11 @@ private lemma maximal_hirzebruchFan_iff (a : ℕ) {σ : PointedCone ℝ (Fin 2 �
       rw [← ht, finTwoDet_smul_right, finTwoDet_self, mul_zero]
     rw [finTwoDet_intCastVec, hsm.2 k] at hdet; norm_num at hdet
   · exact ⟨i, rfl⟩
+
 private noncomputable def raySupportPt (a : ℕ) (j : Fin 4) : (hirzebruchFan a).support :=
   ⟨intCastVec (hirzebruchRays (a : ℤ) j), (hirzebruchFan a).subset_support
     (hirzebruchMaxCone_mem_cones a j) (fst_mem_planarTwoRayCone _ _)⟩
+
 private lemma eq_fin2Char_of_eq_on_maxCone_zero (a : ℕ) (c d : ℤ) (m : (Fin 2 → ℤ) →+ ℤ)
     (hmeq : ∀ (x : Fin 2 → ℝ) (hx : x ∈ hirzebruchMaxCone a 0),
       hirzebruchSupportFunction a c d
@@ -678,6 +731,7 @@ theorem hirzebruchSectionSubmonoid_def (a c d : ℕ) :
     (hirzebruchSectionSubmonoid a c d : Set (Fin 3 → ℤ)) =
       {u : Fin 3 → ℤ | 0 ≤ u 0 + (c : ℤ) * u 2 ∧ 0 ≤ u 1 ∧
           0 ≤ -u 0 + (a : ℤ) * u 1 ∧ 0 ≤ -u 1 + (d : ℤ) * u 2} := rfl
+
 @[simp, grind =] theorem mem_hirzebruchSectionSubmonoid_iff (a c d : ℕ) {u : Fin 3 → ℤ} :
     u ∈ hirzebruchSectionSubmonoid a c d ↔
       0 ≤ u 0 + (c : ℤ) * u 2 ∧ 0 ≤ u 1 ∧
@@ -729,17 +783,20 @@ noncomputable def hirzebruchSectionDegreeEquiv (a c d n : ℕ) :
           rw [← eq_fin2Char m.1]; exact m.2), rfl⟩⟩
   left_inv u := by ext i; fin_cases i <;> simp [u.2.2]
   right_inv m := Subtype.ext (eq_fin2Char m.1).symm
+
 /-- When `0 < d`, every element of `hirzebruchSectionSubmonoid a c d` has nonnegative degree. -/
 theorem hirzebruchSectionSubmonoid_deg_nonneg {a c d : ℕ} (hd : 0 < d) {u : Fin 3 → ℤ}
     (hu : u ∈ hirzebruchSectionSubmonoid a c d) : 0 ≤ u 2 := by
   have hdz : (0 : ℤ) < d := by exact_mod_cast hd
   nlinarith [hu.2.1, hu.2.2.2]
+
 private lemma hirzebruchSectionSubmonoid_eq_zero_of_deg_zero {a c d : ℕ} {u : Fin 3 → ℤ}
     (hu : u ∈ hirzebruchSectionSubmonoid a c d) (h2 : u 2 = 0) : u = 0 := by
   obtain ⟨h1, hy0, h3, h4⟩ := hu; rw [h2, mul_zero, add_zero] at h1 h4
   have hy : u 1 = 0 := by omega
   rw [hy, mul_zero, add_zero] at h3; have hx : u 0 = 0 := by omega
   ext i; fin_cases i <;> assumption
+
 /-- `hirzebruchSectionSubmonoid a c d` is pointed (`Subsingleton (AddUnits _)`) when `0 < d`. -/
 theorem subsingleton_addUnits_hirzebruchSectionSubmonoid (a c : ℕ) {d : ℕ} (hd : 0 < d) :
     Subsingleton (AddUnits (hirzebruchSectionSubmonoid a c d)) := by
@@ -750,10 +807,12 @@ theorem subsingleton_addUnits_hirzebruchSectionSubmonoid (a c : ℕ) {d : ℕ} (
   have h2 : u.1 2 = 0 := by
     have h0 := congrFun hsum 2; simp only [Pi.add_apply, Pi.zero_apply] at h0; omega
   exact Subtype.ext (hirzebruchSectionSubmonoid_eq_zero_of_deg_zero u.2 h2)
+
 /-- The finite set of degree-`1` lattice points `{(x, y, 1) | 0 ≤ y ≤ d ∧ -c ≤ x ≤ a * y}`. -/
 @[expose] def hirzebruchDegreeOneGen (a c d : ℕ) : Finset (Fin 3 → ℤ) :=
   (((Finset.Icc (-(c : ℤ)) ((a : ℤ) * d)) ×ˢ Finset.Icc (0 : ℤ) d).filter
     (fun p ↦ p.1 ≤ (a : ℤ) * p.2)).image (fun p ↦ ![p.1, p.2, 1])
+
 @[simp, grind =] theorem mem_hirzebruchDegreeOneGen_iff (a c d : ℕ) {u : Fin 3 → ℤ} :
     u ∈ hirzebruchDegreeOneGen a c d ↔ u ∈ hirzebruchSectionSubmonoid a c d ∧ u 2 = 1 := by
   simp only [hirzebruchDegreeOneGen, Finset.mem_image, Finset.mem_filter, Finset.mem_product,
@@ -764,6 +823,7 @@ theorem subsingleton_addUnits_hirzebruchSectionSubmonoid (a c : ℕ) {d : ℕ} (
   · rintro ⟨⟨h1, h2, h3, h4⟩, hdeg⟩; rw [hdeg, mul_one] at h1 h4
     refine ⟨(u 0, u 1), ⟨⟨⟨by omega, by nlinarith⟩, ⟨h2, by omega⟩⟩, by dsimp; omega⟩, ?_⟩
     ext i; fin_cases i <;> simp [hdeg]
+
 /-- The degree-`1` lattice points generate `hirzebruchSectionSubmonoid a c d` when `0 < d`. -/
 theorem closure_hirzebruchDegreeOneGen_eq (a c : ℕ) {d : ℕ} (hd : 0 < d) :
     AddSubmonoid.closure (hirzebruchDegreeOneGen a c d : Set (Fin 3 → ℤ)) =
@@ -811,11 +871,13 @@ theorem closure_hirzebruchDegreeOneGen_eq (a c : ℕ) {d : ℕ} (hd : 0 < d) :
     rw [show v = g + r by
       ext i; fin_cases i <;> [simp [g, r]; simp [g, r]; (simp [g, r, hvn]; ring)]]
     exact add_mem hg hr
+
 /-- `hirzebruchSectionSubmonoid a c d` is finitely generated whenever `0 < d`. -/
 theorem fg_hirzebruchSectionSubmonoid (a c : ℕ) {d : ℕ} (hd : 0 < d) :
     (hirzebruchSectionSubmonoid a c d).FG :=
   AddSubmonoid.isAddFG_iff.2
     ⟨hirzebruchDegreeOneGen a c d, closure_hirzebruchDegreeOneGen_eq a c hd⟩
+
 /-- Exact facet-inequality presentation of `realCone (hirzebruchSectionSubmonoid a c d)`. -/
 theorem mem_realCone_hirzebruchSectionSubmonoid_iff (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd : 0 < d)
     {x : Fin 3 → ℝ} :
@@ -900,11 +962,13 @@ theorem sat_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd : 
   obtain ⟨h1, h2, h3, h4⟩ := (mem_realCone_hirzebruchSectionSubmonoid_iff a hc hd).1 hu
   exact ⟨by exact_mod_cast h1, by exact_mod_cast h2,
     by exact_mod_cast h3, by exact_mod_cast h4⟩
+
 /-- The interior vector `(-1, 1, 2)` belongs to `hirzebruchSectionSubmonoid a c d`. -/
 theorem interiorVec_mem_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
     (![-1, 1, 2] : Fin 3 → ℤ) ∈ hirzebruchSectionSubmonoid a c d := by
   simp only [mem_hirzebruchSectionSubmonoid_iff, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val]; omega
+
 /-- Every `w : Fin 3 → ℤ` can be shifted into `hirzebruchSectionSubmonoid a c d` by a natural
 multiple of `(-1, 1, 2)`. -/
 theorem exists_add_nsmul_mem_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ}
@@ -924,6 +988,7 @@ theorem exists_add_nsmul_mem_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ}
   have hd1 : (1 : ℤ) ≤ d := by exact_mod_cast hd
   have ha0 : (0 : ℤ) ≤ a := by positivity
   refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+
 /-- `hirzebruchSectionSubmonoid a c d` has full rank (`S - S = ℤ³`) for all `0 < c`, `0 < d`. -/
 theorem full_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
     ∀ w : Fin 3 → ℤ, ∃ s ∈ hirzebruchSectionSubmonoid a c d,
@@ -931,6 +996,7 @@ theorem full_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd :
   obtain ⟨n, hn⟩ := exists_add_nsmul_mem_hirzebruchSectionSubmonoid a hc hd w
   exact ⟨n • (![-1, 1, 2] : Fin 3 → ℤ),
     nsmul_mem (interiorVec_mem_hirzebruchSectionSubmonoid a hc hd) n, hn⟩
+
 /-- **Exact $F$-signature polytope of `hirzebruchSectionSubmonoid a c d`**. -/
 theorem fSignaturePolytope_hirzebruchSectionSubmonoid (a : ℕ) {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
     PaperLib.AddMonoidAlgebra.fSignaturePolytope (hirzebruchSectionSubmonoid a c d) =
@@ -1061,11 +1127,14 @@ section TorusLocalization
 /-- The torus-point evaluation homomorphism `R[M] →ₐ[R] R` sending `single m r ↦ r`. -/
 @[expose] noncomputable def torusAugmentationAlgHom (R : Type*) [CommRing R] (M : Type*)
     [AddCommMonoid M] : AddMonoidAlgebra R M →ₐ[R] R := lift R R M 1
+
 theorem torusAugmentationAlgHom_def (R : Type*) [CommRing R] (M : Type*) [AddCommMonoid M] :
     torusAugmentationAlgHom R M = lift R R M 1 := rfl
+
 @[simp, grind =] theorem torusAugmentationAlgHom_single (R : Type*) [CommRing R] (M : Type*)
     [AddCommMonoid M] (m : M) (r : R) : torusAugmentationAlgHom R M (single m r) = r := by
   simp [torusAugmentationAlgHom_def]
+
 theorem torusAugmentationAlgHom_surjective (R : Type*) [CommRing R] (M : Type*)
     [AddCommMonoid M] : Function.Surjective (torusAugmentationAlgHom R M) :=
   fun r ↦ ⟨single 0 r, torusAugmentationAlgHom_single R M 0 r⟩
@@ -1074,8 +1143,10 @@ theorem torusAugmentationAlgHom_surjective (R : Type*) [CommRing R] (M : Type*)
 @[expose] noncomputable def torusPointIdeal (R : Type*) [CommRing R] (M : Type*)
     [AddCommMonoid M] : Ideal (AddMonoidAlgebra R M) :=
   RingHom.ker (torusAugmentationAlgHom R M).toRingHom
+
 theorem torusPointIdeal_def (R : Type*) [CommRing R] (M : Type*) [AddCommMonoid M] :
     torusPointIdeal R M = RingHom.ker (torusAugmentationAlgHom R M).toRingHom := rfl
+
 theorem isMaximal_torusPointIdeal (k : Type*) [Field k] (M : Type*) [AddCommMonoid M] :
     (torusPointIdeal k M).IsMaximal :=
   RingHom.ker_isMaximal_of_surjective _ (torusAugmentationAlgHom_surjective k M)
@@ -1084,10 +1155,12 @@ theorem isMaximal_torusPointIdeal (k : Type*) [Field k] (M : Type*) [AddCommMono
 @[expose] noncomputable def torusPointIdealOver (R : Type*) [CommRing R] (M : Type*)
     [AddCommMonoid M] (q : Ideal R) : Ideal (AddMonoidAlgebra R M) :=
   RingHom.ker ((Ideal.Quotient.mk q).comp (torusAugmentationAlgHom R M).toRingHom)
+
 theorem torusPointIdealOver_def (R : Type*) [CommRing R] (M : Type*) [AddCommMonoid M]
     (q : Ideal R) :
     torusPointIdealOver R M q =
       RingHom.ker ((Ideal.Quotient.mk q).comp (torusAugmentationAlgHom R M).toRingHom) := rfl
+
 instance isPrime_torusPointIdealOver (R : Type*) [CommRing R] (M : Type*) [AddCommMonoid M]
     (q : Ideal R) [q.IsPrime] : (torusPointIdealOver R M q).IsPrime := by
   let _ : IsDomain (R ⧸ q) := Ideal.Quotient.isDomain q; exact RingHom.ker_isPrime _
@@ -1097,6 +1170,7 @@ instance isPrime_torusPointIdealOver (R : Type*) [CommRing R] (M : Type*) [AddCo
     [Algebra k A] (M : Type*) [AddCommMonoid M] (q : Ideal A) :
     Ideal (A ⊗[k] AddMonoidAlgebra k M) :=
   (torusPointIdealOver A M q).comap (scalarTensorEquiv k A (M := M)).toAlgHom.toRingHom
+
 instance isPrime_tensorTorusPointIdeal (k A : Type*) [CommRing k] [CommRing A] [Algebra k A]
     (M : Type*) [AddCommMonoid M] (q : Ideal A) [q.IsPrime] :
     (tensorTorusPointIdeal k A M q).IsPrime := Ideal.IsPrime.comap _
@@ -1133,15 +1207,19 @@ private def finsupNatToInt (d : ℕ) : (Fin d →₀ ℕ) →+ (Fin d → ℤ) w
   toFun e i := (e i : ℤ)
   map_zero' := by ext i; simp
   map_add' _ _ := by ext i; simp
+
 private noncomputable def mvPolyToLaurent (R : Type*) [CommRing R] (d : ℕ) :
     MvPolynomial (Fin d) R →ₐ[R] AddMonoidAlgebra R (Fin d → ℤ) :=
   mapDomainAlgHom R R (finsupNatToInt d)
+
 private lemma mvPolyToLaurent_monomial (R : Type*) [CommRing R] (d : ℕ) (e : Fin d →₀ ℕ) (r : R) :
     mvPolyToLaurent R d (MvPolynomial.monomial e r) = single (fun i ↦ (e i : ℤ)) r :=
   mapDomain_single
+
 private lemma mvPolyToLaurent_X (R : Type*) [CommRing R] (d : ℕ) (i : Fin d) :
     mvPolyToLaurent R d (MvPolynomial.X i) = single (Pi.single i (1 : ℤ)) (1 : R) := by
   rw [MvPolynomial.X, mvPolyToLaurent_monomial]; congr 1; ext j; by_cases h : j = i <;> simp [h]
+
 private lemma mvPolyToLaurent_C (R : Type*) [CommRing R] (d : ℕ) (r : R) :
     mvPolyToLaurent R d (MvPolynomial.C r) = single 0 r := by
   change mvPolyToLaurent R d (MvPolynomial.monomial 0 r) = _; rw [mvPolyToLaurent_monomial]; congr 1
@@ -1295,14 +1373,18 @@ open AddMonoidAlgebra MvPolynomial
 @[expose] noncomputable def hirzebruchTorusPointIdeal (k : Type*) [CommRing k] (a c d : ℕ) :
     Ideal (AddMonoidAlgebra k (hirzebruchSectionSubmonoid a c d)) :=
   torusPointIdeal k (hirzebruchSectionSubmonoid a c d)
+
 theorem hirzebruchTorusPointIdeal_def (k : Type*) [CommRing k] (a c d : ℕ) :
     hirzebruchTorusPointIdeal k a c d = torusPointIdeal k (hirzebruchSectionSubmonoid a c d) := rfl
+
 theorem isMaximal_hirzebruchTorusPointIdeal (k : Type*) [Field k] (a c d : ℕ) :
     (hirzebruchTorusPointIdeal k a c d).IsMaximal :=
   isMaximal_torusPointIdeal k (hirzebruchSectionSubmonoid a c d)
+
 instance isPrime_hirzebruchTorusPointIdeal (k : Type*) [Field k] (a c d : ℕ) :
     (hirzebruchTorusPointIdeal k a c d).IsPrime :=
   (isMaximal_hirzebruchTorusPointIdeal k a c d).isPrime
+
 private noncomputable def hirzebruchTorusLocEquivMvPoly (k : Type*) [Field k] (a : ℕ)
     {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
     Localization.AtPrime (hirzebruchTorusPointIdeal k a c d) ≃ₐ[k]
@@ -1316,12 +1398,14 @@ private noncomputable def hirzebruchTorusLocEquivMvPoly (k : Type*) [Field k] (a
     (AddMonoidAlgebra.map_primeCompl_eq_of_comap_eq (RingEquiv.refl _) hbot)).trans
     (localizationAtPrimeTorusEquivMvPoly k (t := t)
       (exists_add_nsmul_mem_hirzebruchSectionSubmonoid a hc hd) (⊥ : Ideal k))
+
 /-- Localizing `k[S_{a,c,d}]` at `hirzebruchTorusPointIdeal k a c d` yields a regular local ring
 over any field `k`, for all `a : ℕ`, `0 < c`, `0 < d`. -/
 theorem isRegularLocalRing_localization_hirzebruchTorusPointIdeal (k : Type*) [Field k] (a : ℕ)
     {c d : ℕ} (hc : 0 < c) (hd : 0 < d) :
     IsRegularLocalRing (Localization.AtPrime (hirzebruchTorusPointIdeal k a c d)) :=
   IsRegularLocalRing.of_ringEquiv (hirzebruchTorusLocEquivMvPoly k a hc hd).symm.toRingEquiv
+
 /-- The localization of `k[S_{a,c,d}]` at `hirzebruchTorusPointIdeal k a c d` has Krull dimension
 `3` over any field `k`, for all `a : ℕ`, `0 < c`, `0 < d`. -/
 theorem ringKrullDim_localization_hirzebruchTorusPointIdeal (k : Type*) [Field k] (a : ℕ)
@@ -1338,6 +1422,7 @@ theorem ringKrullDim_localization_hirzebruchTorusPointIdeal (k : Type*) [Field k
     IsLocalization.AtPrime.ringKrullDim_eq_height M (Localization.AtPrime M),
     MvPolynomial.height_eq_natCard_of_isMaximal M]
   simp
+
 /-- **Base-change torus-point localization**: localizing `A ⊗[k] k[S_{a,c,d}]` at
 `tensorTorusPointIdeal k A S_{a,c,d} q` is `A`-algebra isomorphic to localizing
 `MvPolynomial (Fin 3) A` at `mvPolyPointIdeal A 3 q`. -/
@@ -1368,6 +1453,7 @@ theorem hirzebruchFan_two_regular_complete :
       Nat.card (hirzebruchFan 2).Ray = 4 ∧ Nontrivial (hirzebruchFan 2).ToricClassGroup :=
   ⟨isRegular_hirzebruchFan 2, isComplete_hirzebruchFan 2, card_ray_hirzebruchFan 2,
     (hirzebruchClassGroupEquiv 2).symm.injective.nontrivial⟩
+
 /-- Concrete convexity separation witnesses on `ℋ₂`. -/
 theorem hirzebruchSupportFunction_two_convexity_witnesses :
     ((hirzebruchSupportFunction 2 3 1).IsStrictlyUpperConvexOnMaximal ∧
@@ -1382,6 +1468,7 @@ theorem hirzebruchSupportFunction_two_convexity_witnesses :
     ⟨(isUpperConvex_hirzebruchSupportFunction_iff 2 0 1).2 (by omega),
       by rw [isStrictlyUpperConvexOnMaximal_hirzebruchSupportFunction_iff]; omega⟩,
     by rw [isUpperConvex_hirzebruchSupportFunction_iff]; omega⟩
+
 /-- Concrete monoid and $F$-signature polytope witness on `hirzebruchSectionSubmonoid 2 3 1`. -/
 theorem hirzebruchSectionSubmonoid_two_three_one_witness :
     Subsingleton (AddUnits (hirzebruchSectionSubmonoid 2 3 1)) ∧

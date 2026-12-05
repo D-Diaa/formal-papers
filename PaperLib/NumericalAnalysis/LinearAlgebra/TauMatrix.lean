@@ -206,9 +206,11 @@ theorem symmToeplitz_neg (m : ℕ) (w : ℕ → ℝ) : symmToeplitz m (-w) = -sy
 def tauHankel (m : ℕ) (w : ℕ → ℝ) : Matrix (Fin m) (Fin m) ℝ := Matrix.of fun i j ↦
   if i.1 + j.1 + 3 ≤ m then w (i.1 + j.1 + 2)
   else if m + 1 ≤ i.1 + j.1 then w (2 * m - (i.1 + j.1)) else 0
+
 theorem tauHankel_def (m : ℕ) (w : ℕ → ℝ) : tauHankel m w = Matrix.of fun i j ↦
     if i.1 + j.1 + 3 ≤ m then w (i.1 + j.1 + 2)
     else if m + 1 ≤ i.1 + j.1 then w (2 * m - (i.1 + j.1)) else 0 := rfl
+
 @[simp, grind =] theorem tauHankel_apply (m : ℕ) (w : ℕ → ℝ) (i j : Fin m) :
     tauHankel m w i j = if i.1 + j.1 + 3 ≤ m then w (i.1 + j.1 + 2)
       else if m + 1 ≤ i.1 + j.1 then w (2 * m - (i.1 + j.1)) else 0 := rfl
@@ -216,18 +218,24 @@ theorem tauHankel_def (m : ℕ) (w : ℕ → ℝ) : tauHankel m w = Matrix.of fu
 /-- `Matrix.tauHankel m w` is symmetric. -/
 theorem isSymm_tauHankel (m : ℕ) (w : ℕ → ℝ) : (tauHankel m w).IsSymm := by
   ext i j; simp only [transpose_apply, tauHankel_apply, add_comm j.1 i.1]
+
 theorem isHermitian_tauHankel (m : ℕ) (w : ℕ → ℝ) : (tauHankel m w).IsHermitian :=
   isHermitian_iff_isSymm.mpr (isSymm_tauHankel m w)
+
 @[simp] theorem tauHankel_zero (m : ℕ) : tauHankel m 0 = 0 := by
   ext i j; simp only [Matrix.zero_apply, tauHankel_apply, Pi.zero_apply]; split_ifs <;> rfl
+
 theorem tauHankel_add (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauHankel m (w₁ + w₂) = tauHankel m w₁ + tauHankel m w₂ := by
   ext i j; simp only [Matrix.add_apply, tauHankel_apply, Pi.add_apply]; split_ifs <;> ring
+
 theorem tauHankel_sub (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauHankel m (w₁ - w₂) = tauHankel m w₁ - tauHankel m w₂ := by
   ext i j; simp only [Matrix.sub_apply, tauHankel_apply, Pi.sub_apply]; split_ifs <;> ring
+
 theorem tauHankel_neg (m : ℕ) (w : ℕ → ℝ) : tauHankel m (-w) = -tauHankel m w := by
   ext i j; simp only [Matrix.neg_apply, tauHankel_apply, Pi.neg_apply]; split_ifs <;> ring
+
 theorem tauHankel_smul (m : ℕ) (c : ℝ) (w : ℕ → ℝ) :
     tauHankel m (c • w) = c • tauHankel m w := by
   ext i j; simp only [Matrix.smul_apply, tauHankel_apply, Pi.smul_apply, smul_eq_mul]
@@ -243,7 +251,9 @@ theorem tauHankel_eq_zero_of_tridiag {m : ℕ} {w : ℕ → ℝ}
 
 /-- The `m × m` Bini–Capovani `τ`-matrix `symmToeplitz m w - tauHankel m w`. -/
 def tauMatrix (m : ℕ) (w : ℕ → ℝ) : Matrix (Fin m) (Fin m) ℝ := symmToeplitz m w - tauHankel m w
+
 theorem tauMatrix_def (m : ℕ) (w : ℕ → ℝ) : tauMatrix m w = symmToeplitz m w - tauHankel m w := rfl
+
 @[simp, grind =] theorem tauMatrix_apply (m : ℕ) (w : ℕ → ℝ) (i j : Fin m) :
     tauMatrix m w i j = w (Int.natAbs ((i.1 : ℤ) - j.1)) -
       (if i.1 + j.1 + 3 ≤ m then w (i.1 + j.1 + 2)
@@ -252,18 +262,24 @@ theorem tauMatrix_def (m : ℕ) (w : ℕ → ℝ) : tauMatrix m w = symmToeplitz
 /-- `Matrix.tauMatrix m w` is symmetric. -/
 theorem isSymm_tauMatrix (m : ℕ) (w : ℕ → ℝ) : (tauMatrix m w).IsSymm :=
   (isSymm_symmToeplitz m w).sub (isSymm_tauHankel m w)
+
 theorem isHermitian_tauMatrix (m : ℕ) (w : ℕ → ℝ) : (tauMatrix m w).IsHermitian :=
   isHermitian_iff_isSymm.mpr (isSymm_tauMatrix m w)
+
 @[simp] theorem tauMatrix_zero (m : ℕ) : tauMatrix m 0 = 0 := by
   rw [tauMatrix_def, symmToeplitz_zero, tauHankel_zero, sub_zero]
+
 theorem tauMatrix_add (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauMatrix m (w₁ + w₂) = tauMatrix m w₁ + tauMatrix m w₂ := by
   rw [tauMatrix_def, symmToeplitz_add, tauHankel_add, tauMatrix_def, tauMatrix_def]; abel
+
 theorem tauMatrix_sub (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauMatrix m (w₁ - w₂) = tauMatrix m w₁ - tauMatrix m w₂ := by
   rw [tauMatrix_def, symmToeplitz_sub, tauHankel_sub, tauMatrix_def, tauMatrix_def]; abel
+
 theorem tauMatrix_neg (m : ℕ) (w : ℕ → ℝ) : tauMatrix m (-w) = -tauMatrix m w := by
   rw [tauMatrix_def, symmToeplitz_neg, tauHankel_neg, tauMatrix_def]; abel
+
 theorem tauMatrix_smul (m : ℕ) (c : ℝ) (w : ℕ → ℝ) :
     tauMatrix m (c • w) = c • tauMatrix m w := by
   rw [tauMatrix_def, symmToeplitz_smul, tauHankel_smul, tauMatrix_def, smul_sub]
@@ -276,22 +292,29 @@ theorem tauMatrix_eq_symmToeplitz_of_tridiag {m : ℕ} {w : ℕ → ℝ}
 /-- The spectral symbol eigenvalues of `Matrix.tauMatrix m w`, indexed by `i : Fin m`. -/
 noncomputable def tauEigenvalues (m : ℕ) (w : ℕ → ℝ) (i : Fin m) : ℝ :=
   w 0 + 2 * ∑ k ∈ Finset.Ico 1 m, w k * Real.cos (Real.pi * (i.1 + 1 : ℝ) * k / (m + 1 : ℝ))
+
 theorem tauEigenvalues_def (m : ℕ) (w : ℕ → ℝ) : tauEigenvalues m w = fun i : Fin m ↦
     w 0 + 2 * ∑ k ∈ Finset.Ico 1 m, w k * Real.cos (Real.pi * (i.1 + 1 : ℝ) * k / (m + 1 : ℝ)) :=
   rfl
+
 @[simp, grind =] theorem tauEigenvalues_apply (m : ℕ) (w : ℕ → ℝ) (i : Fin m) :
     tauEigenvalues m w i =
       w 0 + 2 * ∑ k ∈ Finset.Ico 1 m, w k * Real.cos (Real.pi * (i.1 + 1 : ℝ) * k / (m + 1 : ℝ)) :=
   rfl
+
 @[simp] theorem tauEigenvalues_zero (m : ℕ) : tauEigenvalues m 0 = 0 := by ext i; simp
+
 theorem tauEigenvalues_add (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauEigenvalues m (w₁ + w₂) = tauEigenvalues m w₁ + tauEigenvalues m w₂ := by
   ext i; simp only [tauEigenvalues_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
+
 theorem tauEigenvalues_sub (m : ℕ) (w₁ w₂ : ℕ → ℝ) :
     tauEigenvalues m (w₁ - w₂) = tauEigenvalues m w₁ - tauEigenvalues m w₂ := by
   ext i; simp only [tauEigenvalues_apply, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]; ring
+
 theorem tauEigenvalues_neg (m : ℕ) (w : ℕ → ℝ) : tauEigenvalues m (-w) = -tauEigenvalues m w := by
   ext i; simp only [tauEigenvalues_apply, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]; ring
+
 theorem tauEigenvalues_smul (m : ℕ) (c : ℝ) (w : ℕ → ℝ) :
     tauEigenvalues m (c • w) = c • tauEigenvalues m w := by
   ext i; simp only [tauEigenvalues_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
@@ -580,6 +603,7 @@ theorem posDef_tauMatrix_iff (m : ℕ) (w : ℕ → ℝ) :
     (tauMatrix m w).PosDef ↔ ∀ i : Fin m, 0 < tauEigenvalues m w i := by
   rw [tauMatrix_eq_star_sineTransform_conj,
     Matrix.IsUnit.posDef_star_left_conjugate_iff (isUnit_sineTransform m), posDef_diagonal_iff]
+
 theorem tauMatrix_posDef_of_tauEigenvalues_pos {m : ℕ} {w : ℕ → ℝ}
     (hw : ∀ i : Fin m, 0 < tauEigenvalues m w i) : (tauMatrix m w).PosDef :=
   (posDef_tauMatrix_iff m w).mpr hw
@@ -589,6 +613,7 @@ theorem isUnit_tauMatrix_iff (m : ℕ) (w : ℕ → ℝ) :
     IsUnit (tauMatrix m w) ↔ ∀ i : Fin m, tauEigenvalues m w i ≠ 0 := by
   rw [isUnit_iff_isUnit_det, isUnit_iff_ne_zero, det_tauMatrix_eq_prod, Finset.prod_ne_zero_iff]
   simp
+
 theorem tauMatrix_isUnit_of_tauEigenvalues_ne_zero {m : ℕ} {w : ℕ → ℝ}
     (hw : ∀ i : Fin m, tauEigenvalues m w i ≠ 0) : IsUnit (tauMatrix m w) :=
   (isUnit_tauMatrix_iff m w).mpr hw

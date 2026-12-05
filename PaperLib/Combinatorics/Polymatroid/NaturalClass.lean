@@ -91,11 +91,15 @@ variable {α β : Type u} {C : ∀ {γ : Type u}, Matroid γ → Prop} {k : ℕ}
 def InNatMatroidClass (C : ∀ {γ : Type u}, Matroid γ → Prop) {α : Type u}
     (P : Polymatroid α) : Prop :=
   C P.naturalMatroid
+
 lemma inNatMatroidClass_def (C : ∀ {γ : Type u}, Matroid γ → Prop) (P : Polymatroid α) :
     InNatMatroidClass C P ↔ C P.naturalMatroid := Iff.rfl
+
 @[simp, grind =] lemma inNatMatroidClass_iff :
     InNatMatroidClass C P ↔ C P.naturalMatroid := Iff.rfl
+
 lemma InNatMatroidClass.naturalMatroid (h : InNatMatroidClass C P) : C P.naturalMatroid := h
+
 lemma IsIso.inNatMatroidClass_iff (hC : Matroid.IsMinorClosedClass C) (hPQ : P.IsIso Q) :
     InNatMatroidClass C P ↔ InNatMatroidClass C Q :=
   hC.iff_of_isIso hPQ.naturalMatroid
@@ -109,20 +113,27 @@ theorem isMinorClosed_inNatMatroidClass (hC : Matroid.IsMinorClosedClass C) :
 def InBoundNatMatroidClass (k : ℕ) (C : ∀ {γ : Type u}, Matroid γ → Prop) {α : Type u}
     (P : Polymatroid α) : Prop :=
   P.IsKPolymatroid k ∧ C P.naturalMatroid
+
 lemma inBoundNatMatroidClass_def (k : ℕ) (C : ∀ {γ : Type u}, Matroid γ → Prop)
     (P : Polymatroid α) :
     InBoundNatMatroidClass k C P ↔ P.IsKPolymatroid k ∧ C P.naturalMatroid := Iff.rfl
+
 @[simp, grind =] lemma inBoundNatMatroidClass_iff :
     InBoundNatMatroidClass k C P ↔ P.IsKPolymatroid k ∧ C P.naturalMatroid := Iff.rfl
+
 lemma InBoundNatMatroidClass.isKPolymatroid (h : InBoundNatMatroidClass k C P) :
     P.IsKPolymatroid k := h.1
+
 lemma InBoundNatMatroidClass.naturalMatroid (h : InBoundNatMatroidClass k C P) :
     C P.naturalMatroid := h.2
+
 lemma InBoundNatMatroidClass.inNatMatroidClass (h : InBoundNatMatroidClass k C P) :
     InNatMatroidClass C P := h.2
+
 lemma InBoundNatMatroidClass.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
     (h : InBoundNatMatroidClass k₁ C P) : InBoundNatMatroidClass k₂ C P :=
   ⟨h.1.mono hk, h.2⟩
+
 lemma IsIso.inBoundNatMatroidClass_iff (hC : Matroid.IsMinorClosedClass C) (hPQ : P.IsIso Q) :
     InBoundNatMatroidClass k C P ↔ InBoundNatMatroidClass k C Q :=
   and_congr (hPQ.isKPolymatroid_iff k) (hC.iff_of_isIso hPQ.naturalMatroid)
@@ -137,15 +148,20 @@ theorem isMinorClosed_inBoundNatMatroidClass (k : ℕ) (hC : Matroid.IsMinorClos
 def InKNatMatroidClass (k : ℕ) (C : ∀ {γ : Type u}, Matroid γ → Prop) {α : Type u}
     (P : Polymatroid α) : Prop :=
   P.IsKPolymatroid k ∧ C (P.kNaturalMatroid k)
+
 lemma inKNatMatroidClass_def (k : ℕ) (C : ∀ {γ : Type u}, Matroid γ → Prop)
     (P : Polymatroid α) :
     InKNatMatroidClass k C P ↔ P.IsKPolymatroid k ∧ C (P.kNaturalMatroid k) := Iff.rfl
+
 @[simp, grind =] lemma inKNatMatroidClass_iff :
     InKNatMatroidClass k C P ↔ P.IsKPolymatroid k ∧ C (P.kNaturalMatroid k) := Iff.rfl
+
 lemma InKNatMatroidClass.isKPolymatroid (h : InKNatMatroidClass k C P) :
     P.IsKPolymatroid k := h.1
+
 lemma InKNatMatroidClass.kNaturalMatroid (h : InKNatMatroidClass k C P) :
     C (P.kNaturalMatroid k) := h.2
+
 lemma IsIso.inKNatMatroidClass_iff (hC : Matroid.IsMinorClosedClass C) (hPQ : P.IsIso Q) :
     InKNatMatroidClass k C P ↔ InKNatMatroidClass k C Q :=
   and_congr (hPQ.isKPolymatroid_iff k) (hC.iff_of_isIso (hPQ.kNaturalMatroid k))

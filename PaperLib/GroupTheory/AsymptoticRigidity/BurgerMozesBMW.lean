@@ -7,27 +7,31 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Data.ZMod.Basic
 
 /-!
-# Burger--Mozes--Wise (BMW) Groups and Explicit Non-Residually Finite Tree-Product Lattices
+# Burger--Mozes--Wise (BMW) Groups and Tree-Product Lattice Actions
 
-Construction (under standard Lean axioms) of matched pairs of free groups (`BMWGroup D`) acting
-freely and
-cocompactly on products of regular Cayley trees, together with an explicit non-residually-finite
-lattice whose vertex stabilizers surject onto alternating groups on both factors and whose
-projections are non-discrete.
+Construction of matched pairs of free groups (`BMWGroup D`) from geometric square-complex data,
+their finite-index parity-preserving subgroups (`BMWGroup.evenSubgroup D`) acting freely,
+cocompactly, and without edge inversions on products of regular Cayley trees, together with legal
+edge-colorings, local permutations, alternating-group containment, and finite generation.
 
 ## Main declarations
 
-- `Group.BMWSquareComplex`: geometric square-complex datum
+- `Group.BurgerMozes.BMWSquareComplex`: geometric square-complex datum
   `Φ : (A × Bool) × (B × Bool) ≃ (B × Bool) × (A × Bool)`
   satisfying left/right inversion symmetries.
-- `Group.BMWGroup`: matched-pair group generated inside `Equiv.Perm (FreeGroup A × FreeGroup B)`,
-  with normal form `BMWGroup D ≃ FreeGroup A × FreeGroup B`, universal property, and canonical
-  tree-automorphism projections `BMWGroup.pr₁` and `BMWGroup.pr₂`.
-- `Group.BMWGroup.evenSubgroup`: finite-index parity-preserving subgroup acting freely,
-  cocompactly, and without edge inversions on `T_A × T_B`.
-- `Group.freeCayleyColor`, `Group.localPerm`,
-  `Group.localPerm_mem_alternatingGroup_of_even_stepPermA`: legal `2|A|`-edge-coloring of
-  `freeCayleyTree A`, local permutations, and alternating-group containment for `evenSubgroup D`.
+- `Group.BurgerMozes.BMWGroup`: matched-pair group generated inside
+  `Equiv.Perm (FreeGroup A × FreeGroup B)`, with normal form
+  `BMWGroup.normalFormEquiv : BMWGroup D ≃ FreeGroup A × FreeGroup B`, universal property
+  `BMWGroup.lift`, canonical tree-automorphism projections `BMWGroup.pr₁` and `BMWGroup.pr₂`, and
+  finite generation `BMWGroup.instFG`.
+- `Group.BurgerMozes.BMWGroup.evenSubgroup`,
+  `Group.BurgerMozes.BMWGroup.isFreeCocompactTreeProductAction_evenSubgroup`: finite-index
+  parity-preserving subgroup acting freely, cocompactly, and without edge inversions on
+  `freeCayleyTree A × freeCayleyTree B`.
+- `Group.BurgerMozes.freeCayleyColor`, `Group.BurgerMozes.localPerm`,
+  `Group.BurgerMozes.localPerm_mem_alternatingGroup_of_even_stepPermA`: legal `2|A|`-edge-coloring
+  of `freeCayleyTree A`, local permutations, and alternating-group containment for
+  `evenSubgroup D`.
 -/
 
 @[expose] public section
@@ -44,7 +48,9 @@ section BMWCore
 def invLetter {α : Type*} (l : α × Bool) : α × Bool := (l.1, !l.2)
 
 @[simp] lemma invLetter_fst {α : Type*} (l : α × Bool) : (invLetter l).1 = l.1 := rfl
+
 @[simp] lemma invLetter_snd {α : Type*} (l : α × Bool) : (invLetter l).2 = !l.2 := rfl
+
 @[simp] lemma invLetter_mk {α : Type*} (a : α) (s : Bool) : invLetter (a, s) = (a, !s) := rfl
 
 @[simp] lemma invLetter_invLetter {α : Type*} (l : α × Bool) : invLetter (invLetter l) = l := by
@@ -56,6 +62,7 @@ def signedGen {α : Type*} (l : α × Bool) : FreeGroup α :=
   if l.2 then FreeGroup.of l.1 else (FreeGroup.of l.1)⁻¹
 
 @[simp] lemma signedGen_true {α : Type*} (a : α) : signedGen (a, true) = FreeGroup.of a := rfl
+
 @[simp] lemma signedGen_false {α : Type*} (a : α) :
     signedGen (a, false) = (FreeGroup.of a)⁻¹ := rfl
 
@@ -240,7 +247,9 @@ def actB (b : B × Bool) (u : FreeGroup A) : FreeGroup A := (D.walk b u).1
 def cocB (b : B × Bool) (u : FreeGroup A) : B × Bool := (D.walk b u).2
 
 @[simp] lemma walk_one (b : B × Bool) : D.walk b 1 = (1, b) := rfl
+
 @[simp] lemma actB_one (b : B × Bool) : D.actB b 1 = 1 := rfl
+
 @[simp] lemma cocB_one (b : B × Bool) : D.cocB b 1 = b := rfl
 
 lemma walk_mk (b : B × Bool) (w : List (A × Bool)) :
@@ -434,6 +443,7 @@ def inr (D : BMWSquareComplex A B) : FreeGroup B →* BMWGroup D :=
   D.embedB.codRestrict D.groupSubgroup fun v ↦ Subgroup.mem_sup_right ⟨v, rfl⟩
 
 @[simp] lemma coe_inl (u : FreeGroup A) : (inl D u : Equiv.Perm _) = D.embedA u := rfl
+
 @[simp] lemma coe_inr (v : FreeGroup B) : (inr D v : Equiv.Perm _) = D.embedB v := rfl
 
 lemma inl_mul_inr_apply_one (u : FreeGroup A) (v : FreeGroup B) :

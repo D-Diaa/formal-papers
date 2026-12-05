@@ -321,36 +321,47 @@ structure KoetheDual (ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)) where
 /-- Function coercion on `KoetheDual ι` via its underlying `AEEqFun`. -/
 instance instCoeFunKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : CoeFun (KoetheDual ι) (fun _ ↦ α → 𝕜) :=
   ⟨fun h ↦ h.val⟩
+
 /-- Zero element of `KoetheDual ι`. -/
 instance instZeroKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : Zero (KoetheDual ι) :=
   ⟨⟨0, MemKoetheDual.zero ι⟩⟩
+
 /-- Addition on `KoetheDual ι`. -/
 instance instAddKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : Add (KoetheDual ι) :=
   ⟨fun h₁ h₂ ↦ ⟨h₁.val + h₂.val, h₁.property.add h₂.property⟩⟩
+
 /-- Negation on `KoetheDual ι`. -/
 instance instNegKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : Neg (KoetheDual ι) :=
   ⟨fun h ↦ ⟨-h.val, h.property.neg⟩⟩
+
 /-- Subtraction on `KoetheDual ι`. -/
 instance instSubKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : Sub (KoetheDual ι) :=
   ⟨fun h₁ h₂ ↦ ⟨h₁.val - h₂.val, by rw [sub_eq_add_neg]; exact h₁.property.add h₂.property.neg⟩⟩
+
 /-- Natural-number scalar multiplication on `KoetheDual ι`. -/
 instance instSMulNatKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : SMul ℕ (KoetheDual ι) :=
   ⟨fun n h ↦ ⟨n • h.val, by rw [← Nat.cast_smul_eq_nsmul 𝕜 n h.val]; exact h.property.smul _⟩⟩
+
 /-- Integer scalar multiplication on `KoetheDual ι`. -/
 instance instSMulIntKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : SMul ℤ (KoetheDual ι) :=
   ⟨fun n h ↦ ⟨n • h.val, by rw [← Int.cast_smul_eq_zsmul 𝕜 n h.val]; exact h.property.smul _⟩⟩
+
 /-- `𝕜`-scalar multiplication on `KoetheDual ι`. -/
 instance instSMulKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} : SMul 𝕜 (KoetheDual ι) :=
   ⟨fun c h ↦ ⟨c • h.val, h.property.smul c⟩⟩
 
 @[simp, grind =] theorem KoetheDual.val_zero {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} :
     (0 : KoetheDual ι).val = 0 := rfl
+
 @[simp, grind =] theorem KoetheDual.val_add {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} (h₁ h₂ : KoetheDual ι) :
     (h₁ + h₂).val = h₁.val + h₂.val := rfl
+
 @[simp, grind =] theorem KoetheDual.val_neg {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} (h : KoetheDual ι) :
     (-h).val = -h.val := rfl
+
 @[simp, grind =] theorem KoetheDual.val_sub {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} (h₁ h₂ : KoetheDual ι) :
     (h₁ - h₂).val = h₁.val - h₂.val := rfl
+
 @[simp, grind =] theorem KoetheDual.val_smul {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} (c : 𝕜)
     (h : KoetheDual ι) : (c • h).val = c • h.val := rfl
 
@@ -454,9 +465,11 @@ theorem norm_koetheMulCLM_apply_le (ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)) [I
 /-- Operator norm `‖h‖ = ‖koetheMulCLM ι h.property‖` on `KoetheDual ι`. -/
 instance instNormKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} [IsSolidBFSpace 𝕜 μ ι] :
     Norm (KoetheDual ι) := ⟨fun h ↦ ‖koetheMulCLM ι h.property‖⟩
+
 /-- Metric distance on `KoetheDual ι`. -/
 instance instDistKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} [IsSolidBFSpace 𝕜 μ ι] :
     Dist (KoetheDual ι) := ⟨fun h₁ h₂ ↦ ‖-h₁ + h₂‖⟩
+
 /-- Extended metric distance on `KoetheDual ι`. -/
 instance instEDistKoetheDual {ι : E →ₗ[𝕜] (α →ₘ[μ] 𝕜)} [IsSolidBFSpace 𝕜 μ ι] :
     EDist (KoetheDual ι) := ⟨fun h₁ h₂ ↦ ENNReal.ofReal (dist h₁ h₂)⟩

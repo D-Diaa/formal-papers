@@ -1124,8 +1124,11 @@ private theorem sweedlerFourRat_le_sweedlerSubalg : SweedlerFourRat ≤ sweedler
   rintro M (rfl | rfl) <;> exact ⟨rfl, rfl, rfl, rfl⟩
 
 private def swE00 : Matrix (Fin 2) (Fin 2) (DualNumber ℚ) := !![1, 0; 0, 0]
+
 private def swE11 : Matrix (Fin 2) (Fin 2) (DualNumber ℚ) := !![0, 0; 0, 1]
+
 private def swE01 : Matrix (Fin 2) (Fin 2) (DualNumber ℚ) := !![0, DualNumber.eps; 0, 0]
+
 private def swE10 : Matrix (Fin 2) (Fin 2) (DualNumber ℚ) := !![0, 0; DualNumber.eps, 0]
 
 private theorem swE00_mem : swE00 ∈ SweedlerFourRat := by

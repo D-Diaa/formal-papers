@@ -481,7 +481,7 @@ theorem isTameSeq_def {ι : ℕ → Type*} {α : Type*} (f : ∀ n, (ι n → Sp
 
 end VolatilityDefs
 
-/-! ### 3. Structural properties, benchmarks, zero-crossing equivalence, and pivotality -/
+/-! ### 3. Structural properties and benchmarks -/
 
 section VolatilityProperties
 

@@ -53,24 +53,31 @@ section MatrixPod
 /-- The `N_h × N_t` single-trajectory matrix whose `j`-th column is `u j ∈ ℝ^{N_h}`. -/
 def trajectoryMatrix {N_h N_t : ℕ} (u : Fin N_t → Fin N_h → ℝ) : Matrix (Fin N_h) (Fin N_t) ℝ :=
   Matrix.of fun i j ↦ u j i
+
 theorem trajectoryMatrix_def {N_h N_t : ℕ} (u : Fin N_t → Fin N_h → ℝ) :
     trajectoryMatrix u = Matrix.of fun i j ↦ u j i := by rfl
+
 @[simp, grind =] theorem trajectoryMatrix_apply {N_h N_t : ℕ} (u : Fin N_t → Fin N_h → ℝ)
     (i : Fin N_h) (j : Fin N_t) : trajectoryMatrix u i j = u j i := by rfl
+
 @[simp, grind =] theorem col_trajectoryMatrix {N_h N_t : ℕ} (u : Fin N_t → Fin N_h → ℝ)
     (j : Fin N_t) : (trajectoryMatrix u).col j = u j := by rfl
 
 /-- The `N_h × (N_μ * N_t)` snapshot matrix assembled via `snapshotEnsemble N_μ N_t u`. -/
 def snapshotEnsembleMatrix {N_h N_μ N_t : ℕ} (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) :
     Matrix (Fin N_h) (Fin (N_μ * N_t)) ℝ := Matrix.of fun i m ↦ snapshotEnsemble N_μ N_t u m i
+
 theorem snapshotEnsembleMatrix_def {N_h N_μ N_t : ℕ} (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) :
     snapshotEnsembleMatrix u = Matrix.of fun i m ↦ snapshotEnsemble N_μ N_t u m i := by rfl
+
 @[simp, grind =] theorem snapshotEnsembleMatrix_apply {N_h N_μ N_t : ℕ}
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (i : Fin N_h) (m : Fin (N_μ * N_t)) :
     snapshotEnsembleMatrix u i m = snapshotEnsemble N_μ N_t u m i := by rfl
+
 @[simp, grind =] theorem col_snapshotEnsembleMatrix {N_h N_μ N_t : ℕ}
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (m : Fin (N_μ * N_t)) :
     (snapshotEnsembleMatrix u).col m = snapshotEnsemble N_μ N_t u m := by rfl
+
 /-- Column `snapshotIndexEquiv N_μ N_t (k, j)` of `snapshotEnsembleMatrix u` equals `u k j`. -/
 theorem col_snapshotEnsembleMatrix_snapshotIndexEquiv {N_h N_μ N_t : ℕ}
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (k : Fin N_μ) (j : Fin N_t) :
@@ -82,21 +89,30 @@ section Operators
 variable (V : Matrix (Fin N_h) (Fin N) ℝ)
 /-- Linear matrix POD encoding `u ↦ Vᵀ *ᵥ u ∈ ℝ^N`. -/
 def podMatrixEncode (u : Fin N_h → ℝ) : Fin N → ℝ := Vᵀ *ᵥ u
+
 theorem podMatrixEncode_def (u : Fin N_h → ℝ) : podMatrixEncode V u = Vᵀ *ᵥ u := by rfl
+
 @[simp, grind =] theorem podMatrixEncode_apply (u : Fin N_h → ℝ) (i : Fin N) :
     podMatrixEncode V u i = (Vᵀ *ᵥ u) i := by rfl
+
 /-- Linear matrix POD decoding `c ↦ V *ᵥ c ∈ ℝ^{N_h}`. -/
 def podMatrixDecode (c : Fin N → ℝ) : Fin N_h → ℝ := V *ᵥ c
+
 theorem podMatrixDecode_def (c : Fin N → ℝ) : podMatrixDecode V c = V *ᵥ c := by rfl
+
 @[simp, grind =] theorem podMatrixDecode_apply (c : Fin N → ℝ) (i : Fin N_h) :
     podMatrixDecode V c i = (V *ᵥ c) i := by rfl
+
 /-- Subtraction linearity of `podMatrixDecode V`. -/
 theorem podMatrixDecode_sub (c d : Fin N → ℝ) :
     podMatrixDecode V (c - d) = podMatrixDecode V c - podMatrixDecode V d := by
   simp [podMatrixDecode_def, Matrix.mulVec_sub]
+
 /-- Linear matrix POD projection `u ↦ (V * Vᵀ) *ᵥ u ∈ ℝ^{N_h}`. -/
 def podMatrixProj (u : Fin N_h → ℝ) : Fin N_h → ℝ := (V * Vᵀ) *ᵥ u
+
 theorem podMatrixProj_def (u : Fin N_h → ℝ) : podMatrixProj V u = (V * Vᵀ) *ᵥ u := by rfl
+
 @[simp, grind =] theorem podMatrixProj_apply (u : Fin N_h → ℝ) (i : Fin N_h) :
     podMatrixProj V u i = ((V * Vᵀ) *ᵥ u) i := by rfl
 
@@ -105,10 +121,12 @@ theorem podMatrixDecode_eq_sum_smul_col (c : Fin N → ℝ) :
     podMatrixDecode V c = ∑ i : Fin N, c i • V.col i := by
   ext j; simp only [podMatrixDecode_apply, Matrix.mulVec, dotProduct, Finset.sum_apply,
     Pi.smul_apply, Matrix.col_apply, smul_eq_mul, mul_comm]
+
 /-- Decoding `podMatrixEncode V u` yields `podMatrixProj V u`. -/
 @[simp, grind =] theorem podMatrixDecode_podMatrixEncode (u : Fin N_h → ℝ) :
     podMatrixDecode V (podMatrixEncode V u) = podMatrixProj V u := by
   rw [podMatrixDecode_def, podMatrixEncode_def, podMatrixProj_def, Matrix.mulVec_mulVec]
+
 /-- Column `m` of `Vᵀ * S` equals `podMatrixEncode V (S.col m)`. -/
 theorem col_transpose_mul_eq_podMatrixEncode {M : ℕ} (S : Matrix (Fin N_h) (Fin M) ℝ) (m : Fin M) :
     (Vᵀ * S).col m = podMatrixEncode V (S.col m) := by
@@ -138,11 +156,13 @@ theorem orthonormal_toLp_col (hV : V.IsOrthonormalCols) :
   simpa only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.mul_apply,
     Matrix.transpose_apply, Matrix.col_apply, Matrix.one_apply, mul_comm] using
     congrFun (congrFun (Matrix.isOrthonormalCols_iff.mp hV) i) j
+
 /-- Left-inverse identity `podMatrixEncode V (podMatrixDecode V c) = c` for orthonormal `V`. -/
 theorem podMatrixEncode_podMatrixDecode (hV : V.IsOrthonormalCols) (c : Fin N → ℝ) :
     podMatrixEncode V (podMatrixDecode V c) = c := by
   rw [podMatrixEncode_def, podMatrixDecode_def, Matrix.mulVec_mulVec,
     Matrix.isOrthonormalCols_iff.mp hV, Matrix.one_mulVec]
+
 /-- Idempotence of `podMatrixProj V` under `V.IsOrthonormalCols`. -/
 theorem podMatrixProj_idem (hV : V.IsOrthonormalCols) (u : Fin N_h → ℝ) :
     podMatrixProj V (podMatrixProj V u) = podMatrixProj V u := by
@@ -184,6 +204,7 @@ theorem norm_toLp_podMatrixProj_le (hV : V.IsOrthonormalCols) (u : Fin N_h → �
     ‖WithLp.toLp 2 (podMatrixProj V u)‖ ≤ ‖WithLp.toLp 2 u‖ := by
   rw [toLp_podMatrixProj_eq_podProject]
   exact norm_podProject_le (orthonormal_toLp_col hV) (WithLp.toLp 2 u)
+
 /-- Euclidean residual contraction `‖toLp 2 (u - podMatrixProj V u)‖ ≤ ‖toLp 2 u‖`. -/
 theorem norm_toLp_sub_podMatrixProj_le (hV : V.IsOrthonormalCols) (u : Fin N_h → ℝ) :
     ‖WithLp.toLp 2 (u - podMatrixProj V u)‖ ≤ ‖WithLp.toLp 2 u‖ := by
@@ -204,11 +225,14 @@ variable {N_h N_s : ℕ}
 /-- Leading `N`-column left-singular basis `D.U.submatrix id (Fin.castLE hN)` for `N ≤ N_h`. -/
 def leftSingularBasis (D : Matrix.FullSVD N_h N_s) (N : ℕ) (hN : N ≤ N_h) :
     Matrix (Fin N_h) (Fin N) ℝ := D.U.submatrix id (Fin.castLE hN)
+
 theorem leftSingularBasis_def (D : Matrix.FullSVD N_h N_s) (N : ℕ) (hN : N ≤ N_h) :
     leftSingularBasis D N hN = D.U.submatrix id (Fin.castLE hN) := by rfl
+
 @[simp, grind =] theorem leftSingularBasis_apply (D : Matrix.FullSVD N_h N_s) (N : ℕ)
     (hN : N ≤ N_h) (i : Fin N_h) (j : Fin N) :
     leftSingularBasis D N hN i j = D.U i (Fin.castLE hN j) := by rfl
+
 @[simp, grind =] theorem col_leftSingularBasis (D : Matrix.FullSVD N_h N_s) (N : ℕ)
     (hN : N ≤ N_h) (j : Fin N) :
     (leftSingularBasis D N hN).col j = D.U.col (Fin.castLE hN j) := by rfl
@@ -323,6 +347,7 @@ theorem frobenius_norm_sub_leftSingularBasis_proj_sq_eq_rank_filter (hD : D.IsFu
     rw [← D.toThin_s, hD.toOrderedThinSVD.singularValues_pos_iff_lt_rank i]
     exact fun hr ↦ hnot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2, hr⟩)
   rw [le_antisymm (not_lt.mp hnp) (((D.isFullSVD_iff S).mp hD).2.2.1 i), zero_pow two_ne_zero]
+
 /-- Unsquared Frobenius norm of the `leftSingularBasis` projection residual. -/
 theorem frobenius_norm_sub_leftSingularBasis_proj (hD : D.IsFullSVD S) (N : ℕ) (hN : N ≤ N_h) :
     ‖S - leftSingularBasis D N hN * (leftSingularBasis D N hN)ᵀ * S‖ =
@@ -344,6 +369,7 @@ theorem frobenius_norm_sub_leftSingularBasis_proj_sq_le_of_rank_le
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hj).2⟩, Fin.ext rfl⟩)
     (fun i _ ↦ by rw [hD.singularValues_eq i, Fin.val_cast])).trans_le
     (S.sum_sq_singularValues_le_frobenius_norm_sub_sq_of_rank_le hB)
+
 /-- **Stiefel Eckart–Young squared Frobenius optimality** over all `Z` with `Z.IsOrthonormalCols`.
 -/
 theorem frobenius_norm_sub_leftSingularBasis_proj_sq_le (hD : D.IsFullSVD S) {N : ℕ} (hN : N ≤ N_h)
@@ -352,6 +378,7 @@ theorem frobenius_norm_sub_leftSingularBasis_proj_sq_le (hD : D.IsFullSVD S) {N 
       ‖S - Z * Zᵀ * S‖ ^ 2 :=
   frobenius_norm_sub_leftSingularBasis_proj_sq_le_of_rank_le hD hN <| by
     rw [Matrix.mul_assoc]; exact (Matrix.rank_mul_le_left Z (Zᵀ * S)).trans_eq hZ.rank_eq
+
 /-- **Stiefel Eckart–Young Frobenius optimality** over all `Z` with `Z.IsOrthonormalCols`. -/
 theorem frobenius_norm_sub_leftSingularBasis_proj_le (hD : D.IsFullSVD S) {N : ℕ} (hN : N ≤ N_h)
     {Z : Matrix (Fin N_h) (Fin N) ℝ} (hZ : Z.IsOrthonormalCols) :
@@ -367,6 +394,7 @@ theorem frobenius_norm_sq_eq_sum_sq_singularValues (hD : D.IsFullSVD S) :
       (leftSingularBasis D 0 (Nat.zero_le N_h))ᵀ * S = 0 := by ext i j; simp [Matrix.mul_apply]
   simpa only [hzero, sub_zero, show Finset.univ.filter (fun i : Fin (min N_h N_s) ↦ 0 ≤ i.1) =
     Finset.univ by ext i; simp] using h0
+
 /-- Relative tail singular-value energy equals `‖S - V * Vᵀ * S‖ ^ 2 / ‖S‖ ^ 2`. -/
 theorem tail_singularValues_div_eq_frobenius_rel_sq (hD : D.IsFullSVD S) (N : ℕ) (hN : N ≤ N_h) :
     (∑ i ∈ Finset.univ.filter (fun i : Fin (min N_h N_s) ↦ N ≤ i.1), D.s i ^ 2) /
@@ -374,6 +402,7 @@ theorem tail_singularValues_div_eq_frobenius_rel_sq (hD : D.IsFullSVD S) (N : �
       ‖S - leftSingularBasis D N hN * (leftSingularBasis D N hN)ᵀ * S‖ ^ 2 / ‖S‖ ^ 2 := by
   rw [frobenius_norm_sub_leftSingularBasis_proj_sq hD N hN,
     frobenius_norm_sq_eq_sum_sq_singularValues hD]
+
 /-- For `S ≠ 0`, `‖S - V * Vᵀ * S‖ ^ 2 / ‖S‖ ^ 2 ≤ ε ↔ ∑_{i ≥ N} D.s i ^ 2 ≤ ε * ∑_i D.s i ^ 2`. -/
 theorem frobenius_rel_sq_le_iff (hD : D.IsFullSVD S) (hS : S ≠ 0) (N : ℕ) (hN : N ≤ N_h) (ε : ℝ) :
     ‖S - leftSingularBasis D N hN * (leftSingularBasis D N hN)ᵀ * S‖ ^ 2 / ‖S‖ ^ 2 ≤ ε ↔
@@ -400,8 +429,10 @@ namespace Autoencoder
 /-- End-to-end reconstruction map `c ↦ decode (encode c)`. -/
 def reconstruct {N n : ℕ} (ae : Autoencoder N n) (c : Fin N → ℝ) : Fin N → ℝ :=
   ae.decode (ae.encode c)
+
 theorem reconstruct_def {N n : ℕ} (ae : Autoencoder N n) (c : Fin N → ℝ) :
     ae.reconstruct c = ae.decode (ae.encode c) := by rfl
+
 @[simp, grind =] theorem reconstruct_apply {N n : ℕ} (ae : Autoencoder N n) (c : Fin N → ℝ)
     (i : Fin N) : ae.reconstruct c i = ae.decode (ae.encode c) i := by rfl
 
@@ -412,11 +443,14 @@ variable {N n : ℕ} (enc dec : NeuralNetwork.ANN) (encAct decAct : ℝ → ℝ)
 /-- Construct a neural `Autoencoder N n` from encoder and decoder `NeuralNetwork.ANN`s. -/
 def ofANN : Autoencoder N n := ⟨enc.realizeAt encAct hEncIn hEncOut,
   dec.realizeAt decAct hDecIn hDecOut⟩
+
 theorem ofANN_def : ofANN enc dec encAct decAct hEncIn hEncOut hDecIn hDecOut =
     ⟨enc.realizeAt encAct hEncIn hEncOut, dec.realizeAt decAct hDecIn hDecOut⟩ := by rfl
+
 @[simp, grind =] theorem encode_ofANN :
     (ofANN enc dec encAct decAct hEncIn hEncOut hDecIn hDecOut).encode =
       enc.realizeAt encAct hEncIn hEncOut := by rfl
+
 @[simp, grind =] theorem decode_ofANN :
     (ofANN enc dec encAct decAct hEncIn hEncOut hDecIn hDecOut).decode =
       dec.realizeAt decAct hDecIn hDecOut := by rfl
@@ -426,16 +460,20 @@ end ANN
 def liftAmbient {N₁ n : ℕ} (ae : Autoencoder N₁ n) (N₂ : ℕ) (hN : N₁ ≤ N₂) : Autoencoder N₂ n :=
   ⟨fun c ↦ ae.encode fun i ↦ c (Fin.castLE hN i),
    fun z j ↦ if hj : j.1 < N₁ then ae.decode z ⟨j.1, hj⟩ else 0⟩
+
 theorem liftAmbient_def {N₁ n : ℕ} (ae : Autoencoder N₁ n) (N₂ : ℕ) (hN : N₁ ≤ N₂) :
     ae.liftAmbient N₂ hN = ⟨fun c ↦ ae.encode fun i ↦ c (Fin.castLE hN i),
       fun z j ↦ if hj : j.1 < N₁ then ae.decode z ⟨j.1, hj⟩ else 0⟩ := by rfl
+
 /-- Lift an `Autoencoder N n₁` to latent dimension `n₂` (`n₁ ≤ n₂`). -/
 def liftLatent {N n₁ : ℕ} (ae : Autoencoder N n₁) (n₂ : ℕ) (hn : n₁ ≤ n₂) : Autoencoder N n₂ :=
   ⟨fun c k ↦ if hk : k.1 < n₁ then ae.encode c ⟨k.1, hk⟩ else 0,
    fun z ↦ ae.decode fun i ↦ z (Fin.castLE hn i)⟩
+
 theorem liftLatent_def {N n₁ : ℕ} (ae : Autoencoder N n₁) (n₂ : ℕ) (hn : n₁ ≤ n₂) :
     ae.liftLatent n₂ hn = ⟨fun c k ↦ if hk : k.1 < n₁ then ae.encode c ⟨k.1, hk⟩ else 0,
       fun z ↦ ae.decode fun i ↦ z (Fin.castLE hn i)⟩ := by rfl
+
 @[simp, grind =] theorem reconstruct_liftLatent {N n₁ : ℕ} (ae : Autoencoder N n₁) (n₂ : ℕ)
     (hn : n₁ ≤ n₂) (c : Fin N → ℝ) :
     (ae.liftLatent n₂ hn).reconstruct c = ae.reconstruct c := by
@@ -445,12 +483,15 @@ end Autoencoder
 /-- Linear coordinate-truncation autoencoder `ℝ^N → ℝ^n → ℝ^N` (`n ≤ N`). -/
 def linearTruncAutoencoder (N n : ℕ) (hn : n ≤ N) : Autoencoder N n :=
   ⟨fun c i ↦ c (Fin.castLE hn i), fun z j ↦ if hj : j.1 < n then z ⟨j.1, hj⟩ else 0⟩
+
 theorem linearTruncAutoencoder_def (N n : ℕ) (hn : n ≤ N) :
     linearTruncAutoencoder N n hn =
       ⟨fun c i ↦ c (Fin.castLE hn i), fun z j ↦ if hj : j.1 < n then z ⟨j.1, hj⟩ else 0⟩ := by
   rfl
+
 @[simp, grind =] theorem encode_linearTruncAutoencoder (N n : ℕ) (hn : n ≤ N) (c : Fin N → ℝ)
     (i : Fin n) : (linearTruncAutoencoder N n hn).encode c i = c (Fin.castLE hn i) := by rfl
+
 @[simp, grind =] theorem decode_linearTruncAutoencoder (N n : ℕ) (hn : n ≤ N) (z : Fin n → ℝ)
     (j : Fin N) :
     (linearTruncAutoencoder N n hn).decode z j = if hj : j.1 < n then z ⟨j.1, hj⟩ else 0 := by
@@ -470,24 +511,32 @@ namespace PodDLScheme
 variable {N_h N n : ℕ} {P : Type*}
 /-- Linear POD spatial projection `podMatrixProj S.basis u` of `u`. -/
 def podApprox (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) : Fin N_h → ℝ := podMatrixProj S.basis u
+
 theorem podApprox_def (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) :
     S.podApprox u = podMatrixProj S.basis u := by rfl
+
 /-- Target `n`-dimensional latent encoding `S.ae.encode (podMatrixEncode S.basis u)` of `u`. -/
 def targetLatent (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) : Fin n → ℝ :=
   S.ae.encode (podMatrixEncode S.basis u)
+
 theorem targetLatent_def (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) :
     S.targetLatent u = S.ae.encode (podMatrixEncode S.basis u) := by rfl
+
 /-- Full-order POD–autoencoder reconstruction of `u`. -/
 def aeApprox (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) : Fin N_h → ℝ :=
   podMatrixDecode S.basis (S.ae.reconstruct (podMatrixEncode S.basis u))
+
 theorem aeApprox_def (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) :
     S.aeApprox u = podMatrixDecode S.basis (S.ae.reconstruct (podMatrixEncode S.basis u)) := by rfl
+
 /-- Identification of `S.aeApprox u` with decoded `S.targetLatent u`. -/
 theorem aeApprox_eq_decode_targetLatent (S : PodDLScheme N_h N n P) (u : Fin N_h → ℝ) :
     S.aeApprox u = podMatrixDecode S.basis (S.ae.decode (S.targetLatent u)) := by rfl
+
 /-- Online POD-DL evaluation `podMatrixDecode S.basis (S.ae.decode (S.regressor t μ))`. -/
 def eval (S : PodDLScheme N_h N n P) (t : ℝ) (μ : P) : Fin N_h → ℝ :=
   podMatrixDecode S.basis (S.ae.decode (S.regressor t μ))
+
 theorem eval_def (S : PodDLScheme N_h N n P) (t : ℝ) (μ : P) :
     S.eval t μ = podMatrixDecode S.basis (S.ae.decode (S.regressor t μ)) := by rfl
 
@@ -501,10 +550,12 @@ variable {p : ℕ} (basis : Matrix (Fin N_h) (Fin N) ℝ) (enc dec reg : NeuralN
 def ofANN : PodDLScheme N_h N n (Fin p → ℝ) :=
   ⟨basis, Autoencoder.ofANN enc dec encAct decAct hEncIn hEncOut hDecIn hDecOut,
    fun t μ ↦ reg.realizeAt regAct hRegIn hRegOut (Fin.cons t μ)⟩
+
 theorem ofANN_def :
     ofANN basis enc dec reg encAct decAct regAct hEncIn hEncOut hDecIn hDecOut hRegIn hRegOut =
       ⟨basis, Autoencoder.ofANN enc dec encAct decAct hEncIn hEncOut hDecIn hDecOut,
        fun t μ ↦ reg.realizeAt regAct hRegIn hRegOut (Fin.cons t μ)⟩ := by rfl
+
 @[simp, grind =] theorem basis_ofANN :
     (ofANN basis enc dec reg encAct decAct regAct hEncIn hEncOut hDecIn hDecOut hRegIn
       hRegOut).basis = basis := by rfl
@@ -524,8 +575,10 @@ namespace PiecewisePodDLScheme
 /-- Online evaluation of a piecewise POD-DL scheme at `(t, μ)`. -/
 def eval {J N_h N n : ℕ} {P : Type*} (W : PiecewisePodDLScheme J N_h N n P) (t : ℝ) (μ : P) :
     Fin N_h → ℝ := (W.localScheme (W.selectInterval t)).eval t μ
+
 theorem eval_def {J N_h N n : ℕ} {P : Type*} (W : PiecewisePodDLScheme J N_h N n P) (t : ℝ)
     (μ : P) : W.eval t μ = (W.localScheme (W.selectInterval t)).eval t μ := by rfl
+
 @[simp, grind =] theorem eval_apply {J N_h N n : ℕ} {P : Type*}
     (W : PiecewisePodDLScheme J N_h N n P) (t : ℝ) (μ : P) (i : Fin N_h) :
     W.eval t μ i = (W.localScheme (W.selectInterval t)).eval t μ i := by rfl
@@ -540,8 +593,10 @@ section ErrorDecomposition
 /-- Additive homomorphism embedding `Fin d → ℝ` into `EuclideanSpace ℝ (Fin d)`. -/
 def euclidEmbed (d : ℕ) : (Fin d → ℝ) →+ EuclideanSpace ℝ (Fin d) :=
   (WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm.toAddMonoidHom
+
 theorem euclidEmbed_def (d : ℕ) :
     euclidEmbed d = (WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm.toAddMonoidHom := by rfl
+
 @[simp, grind =] theorem euclidEmbed_apply (d : ℕ) (u : Fin d → ℝ) :
     euclidEmbed d u = WithLp.toLp 2 u := by rfl
 
@@ -557,6 +612,7 @@ theorem PodDLScheme.norm_sub_eval_le (S : PodDLScheme N_h N n P) (ι : (Fin N_h 
   linarith [norm_add_le (ι (u - S.podApprox u) + ι (S.podApprox u - S.aeApprox u))
     (ι (S.aeApprox u - S.eval t μ)),
     norm_add_le (ι (u - S.podApprox u)) (ι (S.podApprox u - S.aeApprox u))]
+
 /-- Local-to-global uniform error transfer for a `PiecewisePodDLScheme`. -/
 theorem PiecewisePodDLScheme.norm_sub_eval_le {J : ℕ} (W : PiecewisePodDLScheme J N_h N n P)
     (ι : (Fin N_h → ℝ) →+ E) (u : ℝ → P → (Fin N_h → ℝ)) {ε : ℝ}
@@ -576,12 +632,14 @@ theorem PodDLScheme.norm_toLp_one_sub_eval_le :
       ‖WithLp.toLp 1 (S.podApprox u - S.aeApprox u)‖ +
       ‖WithLp.toLp 1 (S.aeApprox u - S.eval t μ)‖ :=
   S.norm_sub_eval_le (WithLp.linearEquiv 1 ℝ (Fin N_h → ℝ)).symm.toAddMonoidHom u t μ
+
 /-- Three-stage POD-DL error triangle inequality in `EuclideanSpace ℝ (Fin N_h)`. -/
 theorem PodDLScheme.norm_toLp_two_sub_eval_le :
     ‖WithLp.toLp 2 (u - S.eval t μ)‖ ≤ ‖WithLp.toLp 2 (u - S.podApprox u)‖ +
       ‖WithLp.toLp 2 (S.podApprox u - S.aeApprox u)‖ +
       ‖WithLp.toLp 2 (S.aeApprox u - S.eval t μ)‖ :=
   S.norm_sub_eval_le (euclidEmbed N_h) u t μ
+
 /-- Three-stage POD-DL error triangle inequality in the `ℓ^∞` supremum norm on `Fin N_h → ℝ`. -/
 theorem PodDLScheme.norm_linfty_sub_eval_le :
     ‖u - S.eval t μ‖ ≤
@@ -593,29 +651,39 @@ section RelError
 variable {N_h N n : ℕ} {P E : Type*} [NormedAddCommGroup E]
 /-- Relative approximation error functional `‖u - approx‖ / ‖u‖` in a normed additive group `E`. -/
 noncomputable def relVecError (u approx : E) : ℝ := ‖u - approx‖ / ‖u‖
+
 theorem relVecError_def (u approx : E) : relVecError u approx = ‖u - approx‖ / ‖u‖ := by rfl
+
 private lemma relVecError_nonneg (u approx : E) : 0 ≤ relVecError u approx :=
   div_nonneg (norm_nonneg _) (norm_nonneg _)
+
 /-- Relative spatial POD projection error `‖ι u - ι (S.podApprox u)‖ / ‖ι u‖`. -/
 noncomputable def PodDLScheme.podRelError (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) : ℝ := relVecError (ι u) (ι (S.podApprox u))
+
 theorem PodDLScheme.podRelError_def (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) : S.podRelError ι u = relVecError (ι u) (ι (S.podApprox u)) := by rfl
+
 /-- Relative autoencoder error `‖ι (S.podApprox u) - ι (S.aeApprox u)‖ / ‖ι (S.podApprox u)‖`. -/
 noncomputable def PodDLScheme.aeRelError (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) : ℝ := relVecError (ι (S.podApprox u)) (ι (S.aeApprox u))
+
 theorem PodDLScheme.aeRelError_def (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) :
     S.aeRelError ι u = relVecError (ι (S.podApprox u)) (ι (S.aeApprox u)) := by rfl
+
 /-- Relative neural-network error `‖ι (S.aeApprox u) - ι (S.eval t μ)‖ / ‖ι (S.aeApprox u)‖`. -/
 noncomputable def PodDLScheme.nnRelError (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) (t : ℝ) (μ : P) : ℝ := relVecError (ι (S.aeApprox u)) (ι (S.eval t μ))
+
 theorem PodDLScheme.nnRelError_def (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) (t : ℝ) (μ : P) :
     S.nnRelError ι u t μ = relVecError (ι (S.aeApprox u)) (ι (S.eval t μ)) := by rfl
+
 /-- Relative end-to-end POD-DL ROM error `‖ι u - ι (S.eval t μ)‖ / ‖ι u‖`. -/
 noncomputable def PodDLScheme.podDLRelError (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) (t : ℝ) (μ : P) : ℝ := relVecError (ι u) (ι (S.eval t μ))
+
 theorem PodDLScheme.podDLRelError_def (S : PodDLScheme N_h N n P) (ι : (Fin N_h → ℝ) →+ E)
     (u : Fin N_h → ℝ) (t : ℝ) (μ : P) :
     S.podDLRelError ι u t μ = relVecError (ι u) (ι (S.eval t μ)) := by rfl
@@ -670,6 +738,7 @@ theorem PodDLScheme.podDLRelError_l2_le {N_h N n : ℕ} {P : Type*} (S : PodDLSc
   S.podDLRelError_le_of_norm_podApprox_le (euclidEmbed N_h) t μ
     (norm_toLp_podMatrixProj_le hV u) (fun h ↦ hpod (congrArg WithLp.ofLp h))
     (fun h ↦ hae (congrArg WithLp.ofLp h))
+
 /-- **Lipschitz decoder error propagation** in Euclidean `L^2` under `S.basis.IsOrthonormalCols`. -/
 theorem PodDLScheme.norm_toLp_aeApprox_sub_eval_le {N_h N n : ℕ} {P : Type*}
     (S : PodDLScheme N_h N n P) (hV : S.basis.IsOrthonormalCols) {L : ℝ}
@@ -693,6 +762,7 @@ theorem PodDLScheme.podApprox_eq_of_basis_eq {N_h N n₁ n₂ : ℕ} {P₁ P₂ 
     {S₁ : PodDLScheme N_h N n₁ P₁} {S₂ : PodDLScheme N_h N n₂ P₂}
     (hV : S₁.basis = S₂.basis) (u : Fin N_h → ℝ) : S₁.podApprox u = S₂.podApprox u := by
   rw [PodDLScheme.podApprox_def, PodDLScheme.podApprox_def, hV]
+
 /-- Relative spatial POD error `podRelError` is invariant when `basis` is fixed. -/
 theorem PodDLScheme.podRelError_eq_of_basis_eq {N_h N n₁ n₂ : ℕ} {P₁ P₂ E : Type*}
     [NormedAddCommGroup E] {S₁ : PodDLScheme N_h N n₁ P₁} {S₂ : PodDLScheme N_h N n₂ P₂}
@@ -735,6 +805,7 @@ theorem norm_toLp_sub_podMatrixProj_sq_sub_eq {N_h N₁ N₂ : ℕ} {V : Matrix 
     simpa [not_lt] using (Finset.sum_filter_add_sum_filter_not Finset.univ
       (fun j : Fin N₂ ↦ j.1 < N₁) (fun j ↦ (podMatrixEncode V u j) ^ 2)).symm
   rw [hhead, hpart]; ring
+
 /-- **Monotonicity (antitonicity) of Euclidean `L^2` POD projection error in `N`.** -/
 theorem norm_toLp_sub_podMatrixProj_le_submatrix {N_h N₁ N₂ : ℕ}
     {V : Matrix (Fin N_h) (Fin N₂) ℝ} (hV : V.IsOrthonormalCols) (h : N₁ ≤ N₂)
@@ -761,6 +832,7 @@ private lemma podMatrixDecode_zeroPad_eq {N_h N₁ N₂ : ℕ} (V₂ : Matrix (F
     have hi : (Fin.castLE hN i).1 < N₁ := i.2
     rw [dite_eq_left_of_eq_true (eq_true hi)]; rfl
   · intro j _ hj; simp [show ¬ j.1 < N₁ by simpa using hj]
+
 /-- **Subsumption of `n`-mode linear POD (`n ≤ N`) by `linearTruncAutoencoder`.** -/
 theorem podMatrixDecode_linearTruncAutoencoder_reconstruct {N_h N n : ℕ}
     (V : Matrix (Fin N_h) (Fin N) ℝ) (hn : n ≤ N) (u : Fin N_h → ℝ) :
@@ -778,20 +850,24 @@ noncomputable def infPodAEError {N : ℕ} (u : Fin M → Fin N_h → ℝ) (V : M
     (n : ℕ) : ℝ :=
   sInf (Set.range fun ae : Autoencoder N n ↦
     ∑ m : Fin M, ‖ι (u m - podMatrixDecode V (ae.reconstruct (podMatrixEncode V (u m))))‖ ^ 2)
+
 theorem infPodAEError_def {N : ℕ} (u : Fin M → Fin N_h → ℝ) (V : Matrix (Fin N_h) (Fin N) ℝ)
     (n : ℕ) : infPodAEError ι u V n = sInf (Set.range fun ae : Autoencoder N n ↦
       ∑ m : Fin M,
         ‖ι (u m - podMatrixDecode V (ae.reconstruct (podMatrixEncode V (u m))))‖ ^ 2) := by rfl
+
 /-- Infimal `(N, n)` POD-DL ensemble squared error over all pairs `(ae, regressor)`. -/
 noncomputable def infPodDLError {N : ℕ} (t : Fin N_t → ℝ) (μ : Fin N_μ → P)
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (V : Matrix (Fin N_h) (Fin N) ℝ) (n : ℕ) : ℝ :=
   sInf (Set.range fun p : Autoencoder N n × (ℝ → P → (Fin n → ℝ)) ↦
     ∑ k : Fin N_μ, ∑ j : Fin N_t, ‖ι (u k j - (PodDLScheme.mk V p.1 p.2).eval (t j) (μ k))‖ ^ 2)
+
 theorem infPodDLError_def {N : ℕ} (t : Fin N_t → ℝ) (μ : Fin N_μ → P)
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (V : Matrix (Fin N_h) (Fin N) ℝ) (n : ℕ) :
     infPodDLError ι t μ u V n = sInf (Set.range fun p : Autoencoder N n × (ℝ → P → (Fin n → ℝ)) ↦
       ∑ k : Fin N_μ, ∑ j : Fin N_t,
         ‖ι (u k j - (PodDLScheme.mk V p.1 p.2).eval (t j) (μ k))‖ ^ 2) := by rfl
+
 private lemma bddBelow_range_sum_sq {α : Type*} {f : α → ℝ} (hf : ∀ a, 0 ≤ f a) :
     BddBelow (Set.range f) := ⟨0, by rintro _ ⟨a, rfl⟩; exact hf a⟩
 
@@ -804,6 +880,7 @@ theorem infPodAEError_le_linearPod {N n : ℕ} (u : Fin M → Fin N_h → ℝ)
   refine (csInf_le (bddBelow_range_sum_sq fun _ ↦ by positivity)
     ⟨linearTruncAutoencoder N n hn, rfl⟩).trans_eq (Finset.sum_congr rfl fun m _ ↦ ?_)
   rw [podMatrixDecode_linearTruncAutoencoder_reconstruct]
+
 /-- **Antitonicity of `infPodAEError` in `N`** along nested bases (`N₁ ≤ N₂`). -/
 theorem infPodAEError_anti_ambient {N₁ N₂ : ℕ} (u : Fin M → Fin N_h → ℝ)
     (V₂ : Matrix (Fin N_h) (Fin N₂) ℝ) (hN : N₁ ≤ N₂) (n : ℕ) :
@@ -814,6 +891,7 @@ theorem infPodAEError_anti_ambient {N₁ N₂ : ℕ} (u : Fin M → Fin N_h → 
     ⟨ae₁.liftAmbient N₂ hN, rfl⟩).trans_eq (Finset.sum_congr rfl fun m _ ↦ ?_)
   rw [Autoencoder.reconstruct_def, Autoencoder.reconstruct_def, Autoencoder.liftAmbient_def]
   dsimp only; rw [podMatrixDecode_zeroPad_eq V₂ hN]; rfl
+
 /-- **Antitonicity of `infPodAEError` in latent dimension `n`** (`n₁ ≤ n₂`). -/
 theorem infPodAEError_anti_latent {N n₁ n₂ : ℕ} (u : Fin M → Fin N_h → ℝ)
     (V : Matrix (Fin N_h) (Fin N) ℝ) (hn : n₁ ≤ n₂) :
@@ -823,6 +901,7 @@ theorem infPodAEError_anti_latent {N n₁ n₂ : ℕ} (u : Fin M → Fin N_h →
   refine (csInf_le (bddBelow_range_sum_sq fun _ ↦ by positivity)
     ⟨ae₁.liftLatent n₂ hn, rfl⟩).trans_eq (Finset.sum_congr rfl fun m _ ↦ ?_)
   rw [Autoencoder.reconstruct_liftLatent]
+
 /-- **Antitonicity of `infPodDLError` in `N`** along nested bases (`N₁ ≤ N₂`). -/
 theorem infPodDLError_anti_ambient {N₁ N₂ : ℕ} (t : Fin N_t → ℝ) (μ : Fin N_μ → P)
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (V₂ : Matrix (Fin N_h) (Fin N₂) ℝ) (hN : N₁ ≤ N₂)
@@ -835,6 +914,7 @@ theorem infPodDLError_anti_ambient {N₁ N₂ : ℕ} (t : Fin N_t → ℝ) (μ :
     (Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_)
   rw [PodDLScheme.eval_def, PodDLScheme.eval_def, Autoencoder.liftAmbient_def]
   dsimp only; rw [podMatrixDecode_zeroPad_eq V₂ hN]
+
 /-- **Antitonicity of `infPodDLError` in latent dimension `n`** (`n₁ ≤ n₂`). -/
 theorem infPodDLError_anti_latent {N n₁ n₂ : ℕ} (t : Fin N_t → ℝ) (μ : Fin N_μ → P)
     (u : Fin N_μ → Fin N_t → Fin N_h → ℝ) (V : Matrix (Fin N_h) (Fin N) ℝ) (hn : n₁ ≤ n₂) :

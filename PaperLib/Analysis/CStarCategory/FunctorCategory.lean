@@ -177,9 +177,12 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (BoundedNatTr
       rw [← sub_eq_neg_add, norm_sub_rev] }
 
 @[simp, grind =] lemma zero_app (x : A.Obj) : (0 : BoundedNatTrans F G).app x = 0 := rfl
+
 @[simp, grind =] lemma add_app (η θ : BoundedNatTrans F G) (x : A.Obj) :
     (η + θ).app x = η.app x + θ.app x := rfl
+
 @[simp, grind =] lemma neg_app (η : BoundedNatTrans F G) (x : A.Obj) : (-η).app x = -η.app x := rfl
+
 @[simp, grind =] lemma sub_app (η θ : BoundedNatTrans F G) (x : A.Obj) :
     (η - θ).app x = η.app x - θ.app x := rfl
 
@@ -273,12 +276,15 @@ def comp {F G H : CStarFunctor A B} (η : BoundedNatTrans G H) (θ : BoundedNatT
 
 @[simp, grind =] lemma comp_app {F G H : CStarFunctor A B} (η : BoundedNatTrans G H)
     (θ : BoundedNatTrans F G) (x : A.Obj) : (η.comp θ).app x = B.comp (η.app x) (θ.app x) := rfl
+
 /-- Associativity of vertical composition of bounded natural transformations. -/
 lemma comp_assoc {F G H K : CStarFunctor A B} (ζ : BoundedNatTrans H K)
     (η : BoundedNatTrans G H) (θ : BoundedNatTrans F G) : (ζ.comp η).comp θ = ζ.comp (η.comp θ) :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.comp_assoc _ _ _
+
 @[simp, grind =] lemma comp_zero {F G H : CStarFunctor A B} (η : BoundedNatTrans G H) :
     η.comp (0 : BoundedNatTrans F G) = 0 := BoundedNatTrans.ext <| funext fun _ ↦ B.comp_zero _
+
 @[simp, grind =] lemma zero_comp {F G H : CStarFunctor A B} (θ : BoundedNatTrans F G) :
     (0 : BoundedNatTrans G H).comp θ = 0 := BoundedNatTrans.ext <| funext fun _ ↦ B.zero_comp _
 
@@ -298,21 +304,28 @@ def starHom {F G : CStarFunctor A B} (η : BoundedNatTrans F G) : BoundedNatTran
 
 @[simp, grind =] lemma starHom_app {F G : CStarFunctor A B} (η : BoundedNatTrans F G)
     (x : A.Obj) : η.starHom.app x = B.starHom (η.app x) := rfl
+
 @[simp, grind =] lemma starHom_involutive {F G : CStarFunctor A B} (η : BoundedNatTrans F G) :
     η.starHom.starHom = η := BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_involutive _
+
 @[simp, grind =] lemma starHom_zero {F G : CStarFunctor A B} :
     (0 : BoundedNatTrans F G).starHom = 0 := BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_zero
+
 @[simp, grind =] lemma starHom_add {F G : CStarFunctor A B} (η θ : BoundedNatTrans F G) :
     (η + θ).starHom = η.starHom + θ.starHom :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_add _ _
+
 @[simp, grind =] lemma starHom_neg {F G : CStarFunctor A B} (η : BoundedNatTrans F G) :
     (-η).starHom = -η.starHom := BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_neg _
+
 @[simp, grind =] lemma starHom_sub {F G : CStarFunctor A B} (η θ : BoundedNatTrans F G) :
     (η - θ).starHom = η.starHom - θ.starHom :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_sub _ _
+
 @[simp, grind =] lemma starHom_smul {F G : CStarFunctor A B} (c : ℂ) (η : BoundedNatTrans F G) :
     (c • η).starHom = star c • η.starHom :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_smul _ _
+
 @[simp, grind =] lemma starHom_comp {F G H : CStarFunctor A B} (η : BoundedNatTrans G H)
     (θ : BoundedNatTrans F G) : (η.comp θ).starHom = θ.starHom.comp η.starHom :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_comp _ _
@@ -347,12 +360,15 @@ def id [B.HasIdentities] (F : CStarFunctor A B) : BoundedNatTrans F F where
 
 @[simp, grind =] lemma id_app [B.HasIdentities] (F : CStarFunctor A B) (x : A.Obj) :
     (BoundedNatTrans.id F).app x = B.idObj (F.obj x) := rfl
+
 @[simp, grind =] lemma id_comp [B.HasIdentities] {F G : CStarFunctor A B}
     (η : BoundedNatTrans F G) : (BoundedNatTrans.id G).comp η = η :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.idObj_comp _
+
 @[simp, grind =] lemma comp_id [B.HasIdentities] {F G : CStarFunctor A B}
     (η : BoundedNatTrans F G) : η.comp (BoundedNatTrans.id F) = η :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.comp_idObj _
+
 @[simp, grind =] lemma starHom_id [B.HasIdentities] (F : CStarFunctor A B) :
     (BoundedNatTrans.id F).starHom = BoundedNatTrans.id F :=
   BoundedNatTrans.ext <| funext fun _ ↦ B.starHom_idObj _
@@ -535,13 +551,16 @@ noncomputable def functorCategory (A : CStarCategory.{u₁, v₁}) (B : CStarCat
 
 @[simp, grind =] lemma functorCategory_obj (A : CStarCategory.{u₁, v₁})
     (B : CStarCategory.{u₂, v₂}) : (A.functorCategory B).Obj = CStarFunctor A B := rfl
+
 @[simp, grind =] lemma functorCategory_hom (A : CStarCategory.{u₁, v₁})
     (B : CStarCategory.{u₂, v₂}) (F G : CStarFunctor A B) :
     (A.functorCategory B).Hom F G = BoundedNatTrans F G := rfl
+
 @[simp, grind =] lemma functorCategory_comp (A : CStarCategory.{u₁, v₁})
     (B : CStarCategory.{u₂, v₂}) {F G H : CStarFunctor A B}
     (η : BoundedNatTrans G H) (θ : BoundedNatTrans F G) :
     (A.functorCategory B).comp η θ = η.comp θ := rfl
+
 @[simp, grind =] lemma functorCategory_starHom (A : CStarCategory.{u₁, v₁})
     (B : CStarCategory.{u₂, v₂}) {F G : CStarFunctor A B} (η : BoundedNatTrans F G) :
     (A.functorCategory B).starHom η = η.starHom := rfl
@@ -609,6 +628,7 @@ lemma ofUnitaryFamily_def [B.HasIdentities] {F G : CStarFunctor A B}
     (u : ∀ x : A.Obj, B.Hom (F.obj x) (G.obj x)) (hu : ∀ x : A.Obj, B.IsUnitary (u x))
     (hnat : ∀ {x y : A.Obj} (a : A.Hom x y), B.comp (u y) (F.map a) = B.comp (G.map a) (u x)) :
     ofUnitaryFamily u hu hnat = ⟨u, hnat, ⟨1, fun x ↦ (hu x).norm_le_one⟩⟩ := rfl
+
 @[simp, grind =] lemma ofUnitaryFamily_app [B.HasIdentities] {F G : CStarFunctor A B}
     (u : ∀ x : A.Obj, B.Hom (F.obj x) (G.obj x)) (hu : ∀ x : A.Obj, B.IsUnitary (u x))
     (hnat : ∀ {x y : A.Obj} (a : A.Hom x y), B.comp (u y) (F.map a) = B.comp (G.map a) (u x))
@@ -904,6 +924,7 @@ noncomputable def evalZeroAtInftyFunctor (n : ℕ) :
 @[simp, grind =] lemma evalZeroAtInftyFunctor_obj (n : ℕ)
     (x : (ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)).Obj) :
     (evalZeroAtInftyFunctor n).obj x = PUnit.unit := rfl
+
 @[simp, grind =] lemma evalZeroAtInftyFunctor_map (n : ℕ)
     {x y : (ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)).Obj}
     (f : (ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)).Hom x y) :

@@ -146,43 +146,58 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
     FunLike (SemistarOperation R K) (Submodule R K) (Submodule R K) where
   coe s := s.toClosureOperator
   coe_injective := by rintro ⟨c₁, _, _⟩ ⟨c₂, _, _⟩ h; congr; exact DFunLike.coe_injective h
+
 /-- Order-preserving map class instance for `PaperLib.RingTheory.SemistarOperation`. -/
 instance instOrderHomClass :
     OrderHomClass (SemistarOperation R K) (Submodule R K) (Submodule R K) where
   map_rel s _ _ h := s.toClosureOperator.monotone h
+
 @[simp, grind =] theorem coe_toClosureOperator (s : SemistarOperation R K) :
     (s.toClosureOperator : Submodule R K → Submodule R K) = s := by rfl
+
 @[ext] theorem ext {s₁ s₂ : SemistarOperation R K} (h : ∀ E, s₁ E = s₂ E) : s₁ = s₂ :=
   DFunLike.ext s₁ s₂ h
+
 theorem le_self (s : SemistarOperation R K) (E : Submodule R K) : E ≤ s E :=
   s.toClosureOperator.le_closure E
+
 theorem mono (s : SemistarOperation R K) : Monotone s := s.toClosureOperator.monotone
+
 @[simp, grind =] theorem idempotent (s : SemistarOperation R K) (E : Submodule R K) :
     s (s E) = s E := s.toClosureOperator.idempotent E
+
 @[simp, grind =] theorem map_bot (s : SemistarOperation R K) : s ⊥ = ⊥ := s.map_bot'
+
 @[simp, grind =] theorem map_smul (s : SemistarOperation R K) (x : K) (E : Submodule R K) :
     s (x • E) = x • s E := s.map_smul' x E
+
 @[simp, grind =] theorem map_eq_bot_iff (s : SemistarOperation R K) {E : Submodule R K} :
     s E = ⊥ ↔ E = ⊥ :=
   ⟨fun h ↦ le_bot_iff.mp (h ▸ s.le_self E), fun h ↦ by rw [h, s.map_bot]⟩
+
 /-- Multiplication by a principal submodule `span R {x}` commutes with `s`. -/
 theorem map_spanSingleton_mul (s : SemistarOperation R K) (x : K) (E : Submodule R K) :
     s (Submodule.span R {x} * E) = Submodule.span R {x} * s E := by
   rw [Submodule.span_singleton_mul, Submodule.span_singleton_mul, s.map_smul]
+
 /-- Evaluating `s` on `Submodule.span R {x}` gives `x • s 1`. -/
 theorem map_spanSingleton (s : SemistarOperation R K) (x : K) :
     s (Submodule.span R {x}) = x • s 1 := by rw [← Submodule.smul_one_eq_span, s.map_smul]
+
 /-- Pointwise partial order on semistar operations: `s₁ ≤ s₂` iff `∀ E, s₁ E ≤ s₂ E`. -/
 instance instPartialOrder : PartialOrder (SemistarOperation R K) :=
   PartialOrder.lift (⇑·) DFunLike.coe_injective
+
 theorem le_def {s₁ s₂ : SemistarOperation R K} : s₁ ≤ s₂ ↔ ∀ E, s₁ E ≤ s₂ E := Iff.rfl
 
 private noncomputable def extendNonzero
     (f : {E : Submodule R K // E ≠ ⊥} → {E : Submodule R K // E ≠ ⊥})
     (E : Submodule R K) : Submodule R K := ⨆ (h : E ≠ ⊥), (f ⟨E, h⟩ : Submodule R K)
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma extendNonzero_bot (f : {E : Submodule R K // E ≠ ⊥} → {E : Submodule R K // E ≠ ⊥}) :
     extendNonzero f ⊥ = ⊥ := by simp [extendNonzero]
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma extendNonzero_of_ne_bot
     (f : {E : Submodule R K // E ≠ ⊥} → {E : Submodule R K // E ≠ ⊥})
@@ -228,6 +243,7 @@ noncomputable def ofNonzero (f : {E : Submodule R K // E ≠ ⊥} → {E : Submo
       (f ⟨x • E, hxE⟩ : Submodule R K) = x • (f ⟨E, hE⟩ : Submodule R K)}
     {hmono : Monotone f} {hle : ∀ E, E ≤ f E} {hidem : ∀ E, f (f E) = f E} :
     ofNonzero f hsmul hmono hle hidem ⊥ = ⊥ := extendNonzero_bot f
+
 @[simp, grind =] theorem ofNonzero_apply_of_ne_bot
     {f : {E : Submodule R K // E ≠ ⊥} → {E : Submodule R K // E ≠ ⊥}}
     {hsmul : ∀ (x : K) (_ : x ≠ 0) (E : Submodule R K) (hE : E ≠ ⊥) (hxE : x • E ≠ ⊥),
@@ -251,15 +267,19 @@ variable (R K) in
   toClosureOperator := ClosureOperator.id (Submodule R K)
   map_bot' := rfl
   map_smul' _ _ := rfl
+
 theorem dSemistarOperation_def :
     (dSemistarOperation R K : Submodule R K → Submodule R K) = id := by rfl
+
 @[simp, grind =] theorem dSemistarOperation_apply (E : Submodule R K) :
     dSemistarOperation R K E = E := by rfl
 
 private noncomputable def eSemistarFun (E : Submodule R K) : Submodule R K :=
   (Submodule.span K (E : Set K)).restrictScalars R
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma eSemistarFun_bot : eSemistarFun (R := R) (K := K) ⊥ = ⊥ := by simp [eSemistarFun]
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma eSemistarFun_of_ne_bot {E : Submodule R K} (hE : E ≠ ⊥) :
     eSemistarFun (R := R) (K := K) E = ⊤ := by
@@ -287,8 +307,10 @@ noncomputable def eSemistarOperation : SemistarOperation R K where
 
 theorem eSemistarOperation_def (E : Submodule R K) :
     eSemistarOperation R K E = (Submodule.span K (E : Set K)).restrictScalars R := by rfl
+
 @[simp, grind =] theorem eSemistarOperation_apply (E : Submodule R K) :
     eSemistarOperation R K E = (Submodule.span K (E : Set K)).restrictScalars R := by rfl
+
 /-- On any nonzero submodule `E`, `PaperLib.RingTheory.eSemistarOperation R K E = ⊤`. -/
 theorem eSemistarOperation_apply_of_ne_bot {E : Submodule R K} (hE : E ≠ ⊥) :
     eSemistarOperation R K E = ⊤ := eSemistarFun_of_ne_bot hE
@@ -314,13 +336,18 @@ noncomputable instance instBoundedOrder : BoundedOrder (SemistarOperation R K) w
     · rw [eSemistarOperation_apply_of_ne_bot hE]; exact le_top
 
 theorem bot_eq_dSemistarOperation : (⊥ : SemistarOperation R K) = dSemistarOperation R K := by rfl
+
 @[simp, grind =] theorem bot_apply (E : Submodule R K) : (⊥ : SemistarOperation R K) E = E := by
   rfl
+
 theorem top_eq_eSemistarOperation : (⊤ : SemistarOperation R K) = eSemistarOperation R K := by rfl
+
 @[simp, grind =] theorem top_apply (E : Submodule R K) :
     (⊤ : SemistarOperation R K) E = (Submodule.span K (E : Set K)).restrictScalars R := by rfl
+
 theorem top_apply_of_ne_bot {E : Submodule R K} (hE : E ≠ ⊥) :
     (⊤ : SemistarOperation R K) E = ⊤ := eSemistarOperation_apply_of_ne_bot hE
+
 /-- Default semistar operation on `Submodule R K`, given by $\bot = d$. -/
 noncomputable instance instInhabited : Inhabited (SemistarOperation R K) where default := ⊥
 
@@ -347,46 +374,59 @@ theorem map_mul_right (E F : Submodule R K) : s (E * s F) = s (E * F) := by
 /-- Two-sided semistar-absorption for submodule multiplication: `s (s E * s F) = s (E * F)`. -/
 theorem map_mul (E F : Submodule R K) : s (s E * s F) = s (E * F) := by
   rw [s.map_mul_left, s.map_mul_right]
+
 /-- Semistar-absorption for submodule powers: `s ((s E) ^ n) = s (E ^ n)`. -/
 theorem map_pow (E : Submodule R K) (n : ℕ) : s (s E ^ n) = s (E ^ n) := by
   induction n with
   | zero => simp [pow_zero]
   | succ n ih => rw [Submodule.pow_succ, Submodule.pow_succ, s.map_mul_right, ← s.map_mul_left,
       ih, s.map_mul_left]
+
 /-- Left semistar-absorption for submodule suprema: `s (s E ⊔ F) = s (E ⊔ F)`. -/
 theorem map_sup_left (E F : Submodule R K) : s (s E ⊔ F) = s (E ⊔ F) :=
   s.toClosureOperator.closure_sup_closure_left E F
+
 /-- Right semistar-absorption for submodule suprema: `s (E ⊔ s F) = s (E ⊔ F)`. -/
 theorem map_sup_right (E F : Submodule R K) : s (E ⊔ s F) = s (E ⊔ F) :=
   s.toClosureOperator.closure_sup_closure_right E F
+
 /-- Two-sided semistar-absorption for submodule suprema: `s (s E ⊔ s F) = s (E ⊔ F)`. -/
 theorem map_sup (E F : Submodule R K) : s (s E ⊔ s F) = s (E ⊔ F) :=
   s.toClosureOperator.closure_sup_closure E F
+
 /-- Left semistar-absorption for submodule addition: `s (s E + F) = s (E + F)`. -/
 theorem map_add_left (E F : Submodule R K) : s (s E + F) = s (E + F) := s.map_sup_left E F
+
 /-- Right semistar-absorption for submodule addition: `s (E + s F) = s (E + F)`. -/
 theorem map_add_right (E F : Submodule R K) : s (E + s F) = s (E + F) := s.map_sup_right E F
+
 /-- Two-sided semistar-absorption for submodule addition: `s (s E + s F) = s (E + F)`. -/
 theorem map_add (E F : Submodule R K) : s (s E + s F) = s (E + F) := s.map_sup E F
+
 /-- Semistar closure of a binary intersection is contained in the intersection of closures. -/
 theorem map_inf_le (E F : Submodule R K) : s (E ⊓ F) ≤ s E ⊓ s F :=
   s.toClosureOperator.closure_inf_le E F
+
 /-- The intersection of two $s$-closed submodules is $s$-closed. -/
 theorem isClosed_inf {E F : Submodule R K} (hE : s E = E) (hF : s F = F) :
     s (E ⊓ F) = E ⊓ F :=
   le_antisymm ((s.map_inf_le E F).trans_eq (by rw [hE, hF])) (s.le_self (E ⊓ F))
+
 /-- The intersection of two `s`-closures is `s`-closed: `s (s E ⊓ s F) = s E ⊓ s F`. -/
 theorem map_inf_map (s : SemistarOperation R K) (E F : Submodule R K) :
     s (s E ⊓ s F) = s E ⊓ s F :=
   s.isClosed_inf (s.idempotent E) (s.idempotent F)
+
 /-- Every `s`-closed intersection of submodules is `s`-closed: `s (sInf S) = sInf S`. -/
 theorem isClosed_sInf {S : Set (Submodule R K)} (hS : ∀ E ∈ S, s E = E) :
     s (sInf S) = sInf S :=
   le_antisymm (le_sInf fun E hE ↦ (s.mono (sInf_le hE)).trans_eq (hS E hE)) (s.le_self _)
+
 /-- Every indexed family of `s`-closed submodules has `s`-closed infimum. -/
 theorem isClosed_iInf {ι : Sort*} {E : ι → Submodule R K} (hE : ∀ i, s (E i) = E i) :
     s (⨅ i, E i) = ⨅ i, E i :=
   s.isClosed_sInf (Set.forall_mem_range.mpr hE)
+
 /-- Infima of `s`-closures are `s`-closed: `s (⨅ i, s (E i)) = ⨅ i, s (E i)`. -/
 theorem map_iInf_map {ι : Sort*} (E : ι → Submodule R K) : s (⨅ i, s (E i)) = ⨅ i, s (E i) :=
   s.isClosed_iInf fun i ↦ s.idempotent (E i)
@@ -405,10 +445,13 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
   mul_mem' {a b} ha hb := ((s.le_self (s 1 * s 1)).trans_eq (by rw [s.map_mul, mul_one]))
     (Submodule.mul_mem_mul ha hb)
   algebraMap_mem' r := s.le_self 1 (Submodule.algebraMap_mem r)
+
 theorem oneSubalgebra_toSubmodule (s : SemistarOperation R K) :
     Subalgebra.toSubmodule s.oneSubalgebra = s 1 := by rfl
+
 @[simp, grind =] theorem mem_oneSubalgebra_iff {s : SemistarOperation R K} {x : K} :
     x ∈ s.oneSubalgebra ↔ x ∈ s 1 := Iff.rfl
+
 /-- Multiplication by `s.oneSubalgebra` preserves `s E`: `s.oneSubalgebra.toSubmodule * s E = s E`.
 -/
 theorem oneSubalgebra_toSubmodule_mul_map (s : SemistarOperation R K) (E : Submodule R K) :
@@ -422,9 +465,12 @@ theorem oneSubalgebra_toSubmodule_mul_map (s : SemistarOperation R K) (E : Submo
 
 /-- A semistar operation `s` is a *(semi)star operation* if it fixes $1 = R$, i.e., `s 1 = 1`. -/
 def IsSemistar (s : SemistarOperation R K) : Prop := s 1 = 1
+
 theorem isSemistar_def (s : SemistarOperation R K) : s.IsSemistar ↔ s 1 = 1 := Iff.rfl
+
 @[simp, grind =] theorem isSemistar_iff {s : SemistarOperation R K} :
     s.IsSemistar ↔ s 1 = 1 := Iff.rfl
+
 /-- `s.IsSemistar` holds iff its overring `s.oneSubalgebra` equals `⊥` ($R$). -/
 theorem isSemistar_iff_oneSubalgebra_eq_bot {s : SemistarOperation R K} :
     s.IsSemistar ↔ s.oneSubalgebra = ⊥ := by
@@ -433,6 +479,7 @@ theorem isSemistar_iff_oneSubalgebra_eq_bot {s : SemistarOperation R K} :
     ⟨fun h ↦ SetLike.ext fun x ↦ SetLike.ext_iff.mp h x, fun h ↦ h ▸ rfl⟩
   rw [isSemistar_iff, ← hinj, oneSubalgebra_toSubmodule, Algebra.toSubmodule_bot,
     Submodule.one_eq_span]
+
 /-- The trivial semistar operation `⊥ = d` is a `(semi)star` operation. -/
 theorem isSemistar_bot : (⊥ : SemistarOperation R K).IsSemistar := by simp
 
@@ -452,8 +499,10 @@ variable {R K : Type*} [CommRing R] [Field K] [Algebra R K]
   zero_mem' y _ := by rw [zero_mul]; exact (1 : Submodule R K).zero_mem
   smul_mem' r x hx y hyE := by
     rw [smul_mul_assoc]; exact (1 : Submodule R K).smul_mem r (hx y hyE)
+
 theorem semistarColon_def (E : Submodule R K) :
     (semistarColon E : Set K) = { x : K | ∀ y ∈ E, x * y ∈ (1 : Submodule R K) } := by rfl
+
 @[grind =] theorem mem_semistarColon_iff {E : Submodule R K} {x : K} :
     x ∈ semistarColon E ↔ ∀ y ∈ E, x * y ∈ (1 : Submodule R K) := Iff.rfl
 
@@ -461,6 +510,7 @@ theorem semistarColon_def (E : Submodule R K) :
 fractional overmodules $x R \ge E$. -/
 @[expose] noncomputable def vSemistarFun (E : Submodule R K) : Submodule R K :=
   ⨅ (x : K) (_ : E ≤ x • (1 : Submodule R K)), x • (1 : Submodule R K)
+
 theorem vSemistarFun_def (E : Submodule R K) :
     vSemistarFun E = ⨅ (x : K) (_ : E ≤ x • (1 : Submodule R K)), x • (1 : Submodule R K) := by
   rfl
@@ -491,6 +541,7 @@ variable [IsDomain R] [IsFractionRing R K]
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma vSemistarFun_mono : Monotone (vSemistarFun (R := R) (K := K)) :=
   fun _ _ hEF ↦ iInf₂_mono' fun x hx ↦ ⟨x, hEF.trans hx, le_rfl⟩
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma vSemistarFun_bot : vSemistarFun (R := R) (K := K) ⊥ = ⊥ :=
   le_bot_iff.mp ((iInf₂_le (0 : K) (by simp)).trans (by simp))
@@ -524,15 +575,19 @@ noncomputable def vSemistarOperation : SemistarOperation R K where
 
 theorem vSemistarOperation_def :
     (vSemistarOperation R K : Submodule R K → Submodule R K) = vSemistarFun := by rfl
+
 @[simp, grind =] theorem vSemistarOperation_apply (E : Submodule R K) :
     vSemistarOperation R K E = vSemistarFun E := by rfl
+
 /-- The divisorial semistar operation fixes $1 = R$: `vSemistarOperation R K 1 = 1`. -/
 @[grind =] theorem vSemistarOperation_one_eq_one : vSemistarOperation R K 1 = 1 :=
   le_antisymm ((iInf₂_le (1 : K) (by simp)).trans (by simp))
     ((vSemistarOperation R K).le_self 1)
+
 /-- The divisorial semistar operation `vSemistarOperation R K` is a `(semi)star` operation. -/
 theorem isSemistar_vSemistarOperation : (vSemistarOperation R K).IsSemistar :=
   vSemistarOperation_one_eq_one
+
 /-- Every `(semi)star` operation (`s.IsSemistar`) is bounded above by `vSemistarOperation R K`. -/
 theorem SemistarOperation.le_vSemistarOperation_of_isSemistar {s : SemistarOperation R K}
     (hs : s.IsSemistar) : s ≤ vSemistarOperation R K := fun E ↦ by
@@ -541,6 +596,7 @@ theorem SemistarOperation.le_vSemistarOperation_of_isSemistar {s : SemistarOpera
   calc s E ≤ s (x • (1 : Submodule R K)) := s.mono hx
     _ = x • s 1 := s.map_smul x 1
     _ = x • (1 : Submodule R K) := by rw [SemistarOperation.isSemistar_iff.mp hs]
+
 /-- A semistar operation `s` is a `(semi)star` operation iff `s ≤ vSemistarOperation R K`. -/
 theorem SemistarOperation.isSemistar_iff_le_vSemistarOperation {s : SemistarOperation R K} :
     s.IsSemistar ↔ s ≤ vSemistarOperation R K :=
@@ -577,6 +633,7 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 
 theorem ofSubalgebra_def (S : Subalgebra R K) (E : Submodule R K) :
     ofSubalgebra S E = (Submodule.span S (E : Set K)).restrictScalars R := by rfl
+
 @[simp, grind =] theorem ofSubalgebra_apply (S : Subalgebra R K) (E : Submodule R K) :
     ofSubalgebra S E = (Submodule.span S (E : Set K)).restrictScalars R := by rfl
 
@@ -602,16 +659,20 @@ theorem ofSubalgebra_apply_eq_mul (S : Subalgebra R K) (E : Submodule R K) :
 /-- Evaluating `ofSubalgebra S` at `1` yields `Subalgebra.toSubmodule S`. -/
 @[grind =] theorem ofSubalgebra_one (S : Subalgebra R K) :
     ofSubalgebra S 1 = Subalgebra.toSubmodule S := by rw [ofSubalgebra_apply_eq_mul, mul_one]
+
 @[simp, grind =] theorem oneSubalgebra_ofSubalgebra (S : Subalgebra R K) :
     (ofSubalgebra S).oneSubalgebra = S :=
   SetLike.ext fun x ↦ by rw [mem_oneSubalgebra_iff, ofSubalgebra_one, Subalgebra.mem_toSubmodule]
+
 /-- `ofSubalgebra` is monotone in the overring `S`. -/
 theorem ofSubalgebra_mono : Monotone (ofSubalgebra (R := R) (K := K)) := fun _ _ h E ↦ by
   change ofSubalgebra _ E ≤ ofSubalgebra _ E
   rw [ofSubalgebra_apply_eq_mul, ofSubalgebra_apply_eq_mul]; gcongr
+
 @[simp] theorem ofSubalgebra_bot : (ofSubalgebra (⊥ : Subalgebra R K)) = ⊥ := by
   ext E : 1
   rw [ofSubalgebra_apply_eq_mul, Algebra.toSubmodule_bot, Submodule.one_mul, bot_apply]
+
 @[simp] theorem ofSubalgebra_top : (ofSubalgebra (⊤ : Subalgebra R K)) = ⊤ := by
   ext E : 1; by_cases hE : E = ⊥
   · rw [hE, map_bot, map_bot]
@@ -628,8 +689,10 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 
 private noncomputable def finitaryFun (s : SemistarOperation R K) (E : Submodule R K) :
     Submodule R K := ⨆ F : {F : Submodule R K // F ≤ E ∧ F.FG}, s F.1
+
 private lemma finitaryFun_le (s : SemistarOperation R K) (E : Submodule R K) :
     finitaryFun s E ≤ s E := iSup_le fun F ↦ s.mono F.2.1
+
 private lemma mem_finitaryFun_iff {s : SemistarOperation R K} {E : Submodule R K} {x : K} :
     x ∈ finitaryFun s E ↔ ∃ F : Submodule R K, F ≤ E ∧ F.FG ∧ x ∈ s F := by
   have : Nonempty {F : Submodule R K // F ≤ E ∧ F.FG} := ⟨⟨⊥, bot_le, Submodule.fg_bot⟩⟩
@@ -638,17 +701,20 @@ private lemma mem_finitaryFun_iff {s : SemistarOperation R K} {E : Submodule R K
     exact ⟨⟨F₁ ⊔ F₂, sup_le hF₁E hF₂E, hFG₁.sup hFG₂⟩, s.mono le_sup_left, s.mono le_sup_right⟩
   rw [finitaryFun, Submodule.mem_iSup_of_directed _ hdir]
   exact ⟨fun ⟨F, hx⟩ ↦ ⟨F.1, F.2.1, F.2.2, hx⟩, fun ⟨F, hFE, hFG, hx⟩ ↦ ⟨⟨F, hFE, hFG⟩, hx⟩⟩
+
 private lemma le_finitaryFun (s : SemistarOperation R K) (E : Submodule R K) :
     E ≤ finitaryFun s E := fun x hx ↦
   mem_finitaryFun_iff.mpr ⟨Submodule.span R {x},
     Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hx), Submodule.fg_span_singleton x,
     s.le_self _ (Submodule.subset_span (Set.mem_singleton x))⟩
+
 private lemma smul_finitaryFun_le (s : SemistarOperation R K) (c : K) (E : Submodule R K) :
     c • finitaryFun s E ≤ finitaryFun s (c • E) := by
   rintro _ ⟨z, hz, rfl⟩; obtain ⟨F, hFE, hFFG, hzF⟩ := mem_finitaryFun_iff.mp hz
   refine mem_finitaryFun_iff.mpr ⟨c • F, smul_mono_right c hFE, ?_, ?_⟩
   · rw [Submodule.pointwise_smul_def]; exact hFFG.map _
   · rw [s.map_smul]; exact Submodule.smul_mem_pointwise_smul z c (s F) hzF
+
 omit [IsDomain R] [IsFractionRing R K] in
 private lemma fg_finset_sup {α : Type*} (T : Finset α) (f : α → Submodule R K)
     (hf : ∀ a ∈ T, (f a).FG) : (T.sup f).FG := by
@@ -698,21 +764,26 @@ noncomputable def finitary (s : SemistarOperation R K) : SemistarOperation R K w
 
 theorem finitary_apply (s : SemistarOperation R K) (E : Submodule R K) :
     s.finitary E = ⨆ F : {F : Submodule R K // F ≤ E ∧ F.FG}, s F.1 := by rfl
+
 /-- An element $x \in K$ belongs to `s.finitary E` iff $x \in s F$ for some FG $F \le E$. -/
 theorem mem_finitary_iff {s : SemistarOperation R K} {E : Submodule R K} {x : K} :
     x ∈ s.finitary E ↔ ∃ F : Submodule R K, F ≤ E ∧ F.FG ∧ x ∈ s F := mem_finitaryFun_iff
+
 /-- The finitary companion `s.finitary` is bounded above by `s`. -/
 theorem finitary_le (s : SemistarOperation R K) : s.finitary ≤ s := fun E ↦ finitaryFun_le s E
+
 /-- On any finitely generated submodule `E`, `s.finitary E` agrees with `s E`. -/
 theorem finitary_apply_of_fg (s : SemistarOperation R K) {E : Submodule R K} (hE : E.FG) :
     s.finitary E = s E :=
   le_antisymm (s.finitary_le E) fun _ hx ↦ mem_finitary_iff.mpr ⟨E, le_rfl, hE, hx⟩
+
 /-- Forming the finitary companion is idempotent: `s.finitary.finitary = s.finitary`. -/
 @[simp, grind =] theorem finitary_finitary (s : SemistarOperation R K) :
     s.finitary.finitary = s.finitary := by
   ext E x; refine ⟨fun hx ↦ s.finitary.finitary_le E hx, fun hx ↦ ?_⟩
   obtain ⟨F, hFE, hFFG, hxF⟩ := mem_finitary_iff.mp hx
   exact mem_finitary_iff.mpr ⟨F, hFE, hFFG, by rwa [s.finitary_apply_of_fg hFFG]⟩
+
 /-- The finitary-companion operator `s ↦ s.finitary` is monotone. -/
 theorem finitary_mono : Monotone (finitary (R := R) (K := K)) := fun _ _ hs _ _ hx ↦
   let ⟨F, hFE, hFFG, hxF⟩ := mem_finitary_iff.mp hx
@@ -720,16 +791,21 @@ theorem finitary_mono : Monotone (finitary (R := R) (K := K)) := fun _ _ hs _ _ 
 
 /-- A semistar operation `s` is *finitary* (or *of finite type*) if `s.finitary = s`. -/
 def IsFinitary (s : SemistarOperation R K) : Prop := s.finitary = s
+
 theorem isFinitary_def (s : SemistarOperation R K) : s.IsFinitary ↔ s.finitary = s := Iff.rfl
+
 @[simp, grind =] theorem isFinitary_iff {s : SemistarOperation R K} :
     s.IsFinitary ↔ s.finitary = s := Iff.rfl
+
 /-- Every finitary companion `s.finitary` is finitary. -/
 theorem isFinitary_finitary (s : SemistarOperation R K) : s.finitary.IsFinitary := by simp
+
 /-- The trivial semistar operation $\bot = d$ is finitary. -/
 theorem isFinitary_bot : (⊥ : SemistarOperation R K).IsFinitary := by
   rw [isFinitary_iff]; ext E : 1
   exact le_antisymm
     ((⊥ : SemistarOperation R K).finitary_le E) ((⊥ : SemistarOperation R K).finitary.le_self E)
+
 /-- The top semistar operation $\top = e$ is finitary. -/
 theorem isFinitary_top : (⊤ : SemistarOperation R K).IsFinitary := by
   rw [isFinitary_iff]; ext E x
@@ -742,6 +818,7 @@ theorem isFinitary_top : (⊤ : SemistarOperation R K).IsFinitary := by
       Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hyE), Submodule.fg_span_singleton y, ?_⟩
     rw [top_apply_of_ne_bot ((Submodule.ne_bot_iff _).mpr ⟨y, Submodule.subset_span rfl, hy0⟩)]
     exact Submodule.mem_top
+
 /-- Every overring semistar operation `ofSubalgebra S` is finitary. -/
 theorem isFinitary_ofSubalgebra (S : Subalgebra R K) : (ofSubalgebra S).IsFinitary := by
   rw [isFinitary_iff]; ext E x
@@ -754,15 +831,18 @@ theorem isFinitary_ofSubalgebra (S : Subalgebra R K) : (ofSubalgebra S).IsFinita
   rw [ofSubalgebra_apply, Submodule.restrictScalars_mem,
     Submodule.mem_span_iff_exists_finset_subset]
   exact ⟨f, T, Submodule.subset_span, hsupp, rfl⟩
+
 /-- The finitary companion of a `(semi)star` operation is again a `(semi)star` operation. -/
 theorem IsSemistar.finitary {s : SemistarOperation R K} (hs : s.IsSemistar) :
     s.finitary.IsSemistar := by
   rw [isSemistar_iff] at hs ⊢
   exact le_antisymm ((s.finitary_le 1).trans_eq hs) (s.finitary.le_self 1)
+
 /-- Over a Noetherian domain $R$, `s.finitary E = s E` on every fractional submodule `E`. -/
 theorem finitary_apply_of_isFractional [IsNoetherianRing R] (s : SemistarOperation R K)
     {E : Submodule R K} (hE : IsFractional R⁰ E) : s.finitary E = s E :=
   s.finitary_apply_of_fg (FractionalIdeal.fg_of_isNoetherianRing le_rfl ⟨E, hE⟩)
+
 /-- Over a Noetherian domain $R$, `s.finitary` agrees with `s` on `Submodule.map f I`. -/
 theorem finitary_map_of_isNoetherianRing [IsNoetherianRing R] (s : SemistarOperation R K)
     (I : Ideal R) :
@@ -792,12 +872,14 @@ theorem sSup_apply_of_directedOn {s : SemistarOperation R K} (hs : s.IsFinitary)
     s (sSup c) = ⨆ E ∈ c, s E := by
   have : Nonempty c := hc.to_subtype
   rw [sSup_eq_iSup', iSup_apply_of_directed hs hdir.directed_val, iSup_subtype']
+
 /-- A finitary semistar operation commutes with chain suprema of nonempty indexed families. -/
 theorem iSup_apply_of_isChain {s : SemistarOperation R K} (hs : s.IsFinitary)
     {ι : Type*} [Nonempty ι] {E : ι → Submodule R K} (hch : ∀ i j, E i ≤ E j ∨ E j ≤ E i) :
     s (⨆ i, E i) = ⨆ i, s (E i) :=
   iSup_apply_of_directed hs fun i j ↦
     (hch i j).elim (fun h ↦ ⟨j, h, le_rfl⟩) (fun h ↦ ⟨i, le_rfl, h⟩)
+
 /-- A finitary semistar operation commutes with nonempty chain suprema of sets of submodules. -/
 theorem sSup_apply_of_isChain {s : SemistarOperation R K} (hs : s.IsFinitary)
     {c : Set (Submodule R K)} (hc : c.Nonempty) (hch : IsChain (· ≤ ·) c) :
@@ -814,12 +896,15 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 variable (R K) in
 /-- The *$t$-semistar operation* on `Submodule R K` is `(vSemistarOperation R K).finitary`. -/
 noncomputable def tSemistarOperation : SemistarOperation R K := (vSemistarOperation R K).finitary
+
 variable (R K) in
 theorem tSemistarOperation_def :
     tSemistarOperation R K = (vSemistarOperation R K).finitary := by rfl
+
 /-- The $t$-semistar operation `PaperLib.RingTheory.tSemistarOperation R K` is finitary. -/
 theorem isFinitary_tSemistarOperation : (tSemistarOperation R K).IsFinitary :=
   (vSemistarOperation R K).isFinitary_finitary
+
 /-- The $t$-semistar operation `PaperLib.RingTheory.tSemistarOperation R K` is a `(semi)star`
 operation. -/
 theorem isSemistar_tSemistarOperation : (tSemistarOperation R K).IsSemistar :=
@@ -836,12 +921,16 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 
 /-- A semistar operation `s` is *stable* if `s (E ⊓ F) = s E ⊓ s F` for all `E, F`. -/
 def IsStable (s : SemistarOperation R K) : Prop := ∀ E F : Submodule R K, s (E ⊓ F) = s E ⊓ s F
+
 theorem isStable_def (s : SemistarOperation R K) :
     s.IsStable ↔ ∀ E F : Submodule R K, s (E ⊓ F) = s E ⊓ s F := Iff.rfl
+
 theorem isStable_iff {s : SemistarOperation R K} :
     s.IsStable ↔ ∀ E F : Submodule R K, s (E ⊓ F) = s E ⊓ s F := Iff.rfl
+
 /-- The trivial semistar operation $\bot = d$ is stable. -/
 theorem isStable_bot : (⊥ : SemistarOperation R K).IsStable := fun E F ↦ by simp
+
 /-- The top semistar operation $\top = e$ is stable. -/
 theorem isStable_top : (⊤ : SemistarOperation R K).IsStable := fun E F ↦ by
   by_cases hEF : E ⊓ F = ⊥
@@ -854,13 +943,17 @@ theorem isStable_top : (⊤ : SemistarOperation R K).IsStable := fun E F ↦ by
 /-- A submodule `E` is *$\star$-finite* if `s E = s F` for some FG submodule `F`. -/
 def IsSemistarFinite (s : SemistarOperation R K) (E : Submodule R K) : Prop :=
   ∃ F : Submodule R K, F.FG ∧ s E = s F
+
 theorem isSemistarFinite_def (s : SemistarOperation R K) (E : Submodule R K) :
     s.IsSemistarFinite E ↔ ∃ F : Submodule R K, F.FG ∧ s E = s F := Iff.rfl
+
 theorem isSemistarFinite_iff {s : SemistarOperation R K} {E : Submodule R K} :
     s.IsSemistarFinite E ↔ ∃ F : Submodule R K, F.FG ∧ s E = s F := Iff.rfl
+
 /-- Every finitely generated submodule is $\star$-finite. -/
 theorem IsSemistarFinite.of_fg (s : SemistarOperation R K) {E : Submodule R K} (hE : E.FG) :
     s.IsSemistarFinite E := ⟨E, hE, rfl⟩
+
 /-- For finitary `s`, `E` is $\star$-finite iff `s E = s F` for some FG `F ≤ E`. -/
 theorem isSemistarFinite_iff_exists_fg_le {s : SemistarOperation R K} (hs : s.IsFinitary)
     {E : Submodule R K} :
@@ -912,18 +1005,23 @@ variable {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFrac
 /-- The *ideal closure* of `I : Ideal R` under `s`: `(s (Submodule.map f I)).comap f`. -/
 @[expose] def idealClosure (s : SemistarOperation R K) (I : Ideal R) : Ideal R :=
   (s (Submodule.map (Algebra.linearMap R K) I)).comap (Algebra.linearMap R K)
+
 theorem idealClosure_def (s : SemistarOperation R K) (I : Ideal R) :
     s.idealClosure I =
       (s (Submodule.map (Algebra.linearMap R K) I)).comap (Algebra.linearMap R K) := by rfl
+
 @[simp, grind =] theorem mem_idealClosure_iff {s : SemistarOperation R K} {I : Ideal R} {r : R} :
     r ∈ s.idealClosure I ↔
       algebraMap R K r ∈ s (Submodule.map (Algebra.linearMap R K) I) := Iff.rfl
+
 /-- Every ideal `I` is contained in its ideal closure `s.idealClosure I`. -/
 theorem le_idealClosure (s : SemistarOperation R K) (I : Ideal R) : I ≤ s.idealClosure I :=
   fun _ hr ↦ s.le_self _ (Submodule.mem_map_of_mem hr)
+
 /-- Ideal closure `s.idealClosure` is monotone on `Ideal R`. -/
 theorem idealClosure_mono (s : SemistarOperation R K) : Monotone s.idealClosure :=
   fun _ _ h ↦ Submodule.comap_mono (s.mono (Submodule.map_mono h))
+
 /-- Applying `s` to `Submodule.map f (s.idealClosure I)` recovers `s (Submodule.map f I)`. -/
 theorem map_idealClosure_apply (s : SemistarOperation R K) (I : Ideal R) :
     s (Submodule.map (Algebra.linearMap R K) (s.idealClosure I)) =
@@ -931,14 +1029,17 @@ theorem map_idealClosure_apply (s : SemistarOperation R K) (I : Ideal R) :
   le_antisymm
     ((s.mono (Submodule.map_comap_le (Algebra.linearMap R K) _)).trans_eq (s.idempotent _))
     (s.mono (Submodule.map_mono (s.le_idealClosure I)))
+
 @[simp, grind =] theorem idealClosure_idealClosure (s : SemistarOperation R K) (I : Ideal R) :
     s.idealClosure (s.idealClosure I) = s.idealClosure I := by
   rw [idealClosure_def, s.map_idealClosure_apply, ← idealClosure_def]
+
 @[simp, grind =] theorem idealClosure_bot (s : SemistarOperation R K) : s.idealClosure ⊥ = ⊥ := by
   rw [idealClosure_def, Submodule.map_bot, s.map_bot]
   exact (Submodule.eq_bot_iff _).mpr fun r hr ↦ IsFractionRing.injective R K (by
     simpa only [Submodule.mem_comap, Submodule.mem_bot, Algebra.linearMap_apply, _root_.map_zero]
       using hr)
+
 @[simp, grind =] theorem idealClosure_top (s : SemistarOperation R K) : s.idealClosure ⊤ = ⊤ :=
   top_le_iff.mp (s.le_idealClosure ⊤)
 
@@ -971,34 +1072,44 @@ theorem map_ideal_isIdeal_oneSubalgebra (s : SemistarOperation R K) (I : Ideal R
 
 /-- An ideal `I : Ideal R` is a *quasi-$\star$-ideal* if `s.idealClosure I = I`. -/
 def IsQuasiIdeal (s : SemistarOperation R K) (I : Ideal R) : Prop := s.idealClosure I = I
+
 theorem isQuasiIdeal_def (s : SemistarOperation R K) (I : Ideal R) :
     s.IsQuasiIdeal I ↔ s.idealClosure I = I := Iff.rfl
+
 @[simp, grind =] theorem isQuasiIdeal_iff {s : SemistarOperation R K} {I : Ideal R} :
     s.IsQuasiIdeal I ↔ s.idealClosure I = I := Iff.rfl
+
 theorem isQuasiIdeal_iff_le {s : SemistarOperation R K} {I : Ideal R} :
     s.IsQuasiIdeal I ↔ s.idealClosure I ≤ I :=
   ⟨fun h ↦ h.le, fun h ↦ le_antisymm h (s.le_idealClosure I)⟩
+
 /-- For every ideal `I : Ideal R`, `s.idealClosure I` is a quasi-$\star$-ideal. -/
 theorem idealClosure_isQuasiIdeal (s : SemistarOperation R K) (I : Ideal R) :
     s.IsQuasiIdeal (s.idealClosure I) := s.idealClosure_idealClosure I
+
 /-- The zero ideal `⊥` is always a quasi-$\star$-ideal. -/
 theorem isQuasiIdeal_bot (s : SemistarOperation R K) : s.IsQuasiIdeal ⊥ := s.idealClosure_bot
+
 /-- The unit ideal `⊤` is always a quasi-$\star$-ideal. -/
 theorem isQuasiIdeal_top (s : SemistarOperation R K) : s.IsQuasiIdeal ⊤ := s.idealClosure_top
+
 /-- An arbitrary intersection of quasi-$\star$-ideals is a quasi-$\star$-ideal. -/
 theorem IsQuasiIdeal.sInf {s : SemistarOperation R K} {S : Set (Ideal R)}
     (hS : ∀ I ∈ S, s.IsQuasiIdeal I) : s.IsQuasiIdeal (sInf S) :=
   isQuasiIdeal_iff_le.mpr <| le_sInf fun I hI ↦
     (s.idealClosure_mono (sInf_le hI)).trans_eq (hS I hI)
+
 /-- An indexed infimum of quasi-$\star$-ideals is a quasi-$\star$-ideal. -/
 theorem IsQuasiIdeal.iInf {s : SemistarOperation R K} {ι : Sort*} {I : ι → Ideal R}
     (hI : ∀ i, s.IsQuasiIdeal (I i)) : s.IsQuasiIdeal (⨅ i, I i) :=
   IsQuasiIdeal.sInf (Set.forall_mem_range.mpr hI)
+
 /-- The binary intersection of two quasi-$\star$-ideals is a quasi-$\star$-ideal. -/
 theorem IsQuasiIdeal.inf {s : SemistarOperation R K} {I J : Ideal R}
     (hI : s.IsQuasiIdeal I) (hJ : s.IsQuasiIdeal J) : s.IsQuasiIdeal (I ⊓ J) :=
   isQuasiIdeal_iff_le.mpr <| le_inf
     ((s.idealClosure_mono inf_le_left).trans_eq hI) ((s.idealClosure_mono inf_le_right).trans_eq hJ)
+
 /-- For finitary `s`, the supremum of a nonempty directed family of quasi-$\star$-ideals is a
 quasi-$\star$-ideal. -/
 theorem IsQuasiIdeal.iSup_of_directed {s : SemistarOperation R K} (hs : s.IsFinitary)
@@ -1006,12 +1117,14 @@ theorem IsQuasiIdeal.iSup_of_directed {s : SemistarOperation R K} (hs : s.IsFini
     (hI : ∀ i, s.IsQuasiIdeal (I i)) : s.IsQuasiIdeal (⨆ i, I i) := by
   rw [isQuasiIdeal_iff, idealClosure_iSup_of_directed hs hdir]
   exact iSup_congr fun i ↦ isQuasiIdeal_iff.mp (hI i)
+
 /-- For finitary `s`, the supremum of a nonempty chain of quasi-$\star$-ideals is closed. -/
 theorem IsQuasiIdeal.sSup_of_isChain {s : SemistarOperation R K} (hs : s.IsFinitary)
     {c : Set (Ideal R)} (hc : c.Nonempty) (hch : IsChain (· ≤ ·) c)
     (hcq : ∀ I ∈ c, s.IsQuasiIdeal I) : s.IsQuasiIdeal (sSup c) := by
   have : Nonempty c := hc.to_subtype; rw [sSup_eq_iSup']
   exact IsQuasiIdeal.iSup_of_directed hs hch.directedOn.directed_val fun I ↦ hcq I.1 I.2
+
 /-- Over a Noetherian domain `R`, `s.finitary.idealClosure` agrees with `s.idealClosure`. -/
 theorem idealClosure_finitary_eq_of_isNoetherianRing [IsNoetherianRing R]
     (s : SemistarOperation R K) (I : Ideal R) :
@@ -1020,17 +1133,21 @@ theorem idealClosure_finitary_eq_of_isNoetherianRing [IsNoetherianRing R]
 
 /-- A prime ideal `P : Ideal R` that is also a quasi-$\star$-ideal is a *quasi-$\star$-prime*. -/
 def IsQuasiPrime (s : SemistarOperation R K) (P : Ideal R) : Prop := P.IsPrime ∧ s.IsQuasiIdeal P
+
 theorem isQuasiPrime_def (s : SemistarOperation R K) (P : Ideal R) :
     s.IsQuasiPrime P ↔ P.IsPrime ∧ s.IsQuasiIdeal P := Iff.rfl
+
 @[grind =] theorem isQuasiPrime_iff {s : SemistarOperation R K} {P : Ideal R} :
     s.IsQuasiPrime P ↔ P.IsPrime ∧ s.IsQuasiIdeal P := Iff.rfl
 
 /-- The set of *minimal quasi-$\star$-primes* over an ideal `I : Ideal R`. -/
 def semistarMinimalPrimes (s : SemistarOperation R K) (I : Ideal R) : Set (Ideal R) :=
   { P | Minimal (fun Q ↦ Q.IsPrime ∧ s.IsQuasiIdeal Q ∧ I ≤ Q) P }
+
 theorem semistarMinimalPrimes_def (s : SemistarOperation R K) (I : Ideal R) :
     s.semistarMinimalPrimes I =
       { P | Minimal (fun Q ↦ Q.IsPrime ∧ s.IsQuasiIdeal Q ∧ I ≤ Q) P } := by rfl
+
 @[simp, grind =] theorem mem_semistarMinimalPrimes_iff {s : SemistarOperation R K}
     {I P : Ideal R} :
     P ∈ s.semistarMinimalPrimes I ↔
@@ -1184,10 +1301,12 @@ def IsSemistarSFTIdeal (s : SemistarOperation R K) (I : Ideal R) : Prop :=
   ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∃ k : ℕ, 0 < k ∧
     ∀ a ∈ s.finitary (Submodule.map (Algebra.linearMap R K) I),
       a ^ k ∈ s (Submodule.map (Algebra.linearMap R K) J)
+
 theorem isSemistarSFTIdeal_def (s : SemistarOperation R K) (I : Ideal R) :
     s.IsSemistarSFTIdeal I ↔ ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∃ k : ℕ, 0 < k ∧
       ∀ a ∈ s.finitary (Submodule.map (Algebra.linearMap R K) I),
         a ^ k ∈ s (Submodule.map (Algebra.linearMap R K) J) := Iff.rfl
+
 theorem isSemistarSFTIdeal_iff {s : SemistarOperation R K} {I : Ideal R} :
     s.IsSemistarSFTIdeal I ↔ ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∃ k : ℕ, 0 < k ∧
       ∀ a ∈ s.finitary (Submodule.map (Algebra.linearMap R K) I),
@@ -1202,10 +1321,13 @@ theorem isSemistarSFTIdeal_bot (s : SemistarOperation R K) : s.IsSemistarSFTIdea
 /-- `R` is a *$\star$-SFT-ring* if every nonzero ideal is a $\star$-SFT-ideal. -/
 def IsSemistarSFTRing (s : SemistarOperation R K) : Prop :=
   ∀ I : Ideal R, I ≠ ⊥ → s.IsSemistarSFTIdeal I
+
 theorem isSemistarSFTRing_def (s : SemistarOperation R K) :
     s.IsSemistarSFTRing ↔ ∀ I : Ideal R, I ≠ ⊥ → s.IsSemistarSFTIdeal I := Iff.rfl
+
 theorem isSemistarSFTRing_iff {s : SemistarOperation R K} :
     s.IsSemistarSFTRing ↔ ∀ I : Ideal R, I ≠ ⊥ → s.IsSemistarSFTIdeal I := Iff.rfl
+
 /-- Because `⊥` is $\star$-SFT, `s.IsSemistarSFTRing` holds iff every ideal is $\star$-SFT. -/
 theorem isSemistarSFTRing_iff_forall {s : SemistarOperation R K} :
     s.IsSemistarSFTRing ↔ ∀ I : Ideal R, s.IsSemistarSFTIdeal I :=
@@ -1228,11 +1350,13 @@ section ConcreteWitnesses
     refine ⟨n₁ + n₂, k₁ * k₂, ?_⟩; push_cast
     rw [show a * b * (2 : ℚ) ^ (n₁ + n₂) = (a * 2 ^ n₁) * (b * 2 ^ n₂) by ring, ha, hb]
   algebraMap_mem' r := ⟨0, r, by simp⟩
+
 @[grind =] theorem mem_dyadicSubalgebra_iff {q : ℚ} :
     q ∈ dyadicSubalgebra ↔ ∃ n : ℕ, ∃ k : ℤ, q * (2 : ℚ) ^ n = k := Iff.rfl
 
 private lemma one_ne_bot_int_rat : (1 : Submodule ℤ ℚ) ≠ ⊥ := fun h0 ↦ by
   have h1 : (1 : ℚ) ∈ (⊥ : Submodule ℤ ℚ) := h0 ▸ Submodule.one_le.mp le_rfl; norm_num at h1
+
 private lemma half_notMem_one_int_rat : (1 / 2 : ℚ) ∉ (1 : Submodule ℤ ℚ) := fun h ↦ by
   obtain ⟨m, hm⟩ := Submodule.mem_one.mp h
   have hz : (2 : ℤ) * m = 1 := by
@@ -1242,6 +1366,7 @@ private lemma half_notMem_one_int_rat : (1 / 2 : ℚ) ∉ (1 : Submodule ℤ ℚ
 
 /-- The rational number `1 / 2` belongs to `dyadicSubalgebra`. -/
 theorem half_mem_dyadicSubalgebra : (1 / 2 : ℚ) ∈ dyadicSubalgebra := ⟨1, 1, by norm_num⟩
+
 /-- The rational number `1 / 3` does not belong to `dyadicSubalgebra`. -/
 theorem third_notMem_dyadicSubalgebra : (1 / 3 : ℚ) ∉ dyadicSubalgebra := by
   rintro ⟨n, k, hk⟩

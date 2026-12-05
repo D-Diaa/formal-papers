@@ -756,17 +756,22 @@ section DiscreteSobolevInequalities
 L^{d/(d-1)}(\mathbb{R}^d)$ constant depending solely on ambient dimension `d`. -/
 @[expose] def gnsConst (d : ℕ) : ℝ := max 1 (MeasureTheory.SNormLESNormFDerivOfEqConst ℝ
   (volume : Measure (EuclideanSpace ℝ (Fin d))) 1 : ℝ)
+
 theorem gnsConst_def (d : ℕ) : gnsConst d = max 1 (MeasureTheory.SNormLESNormFDerivOfEqConst ℝ
     (volume : Measure (EuclideanSpace ℝ (Fin d))) 1 : ℝ) := rfl
+
 theorem gnsConst_pos (d : ℕ) : 0 < gnsConst d := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+
 theorem snormConst_le_gnsConst (d : ℕ) : (MeasureTheory.SNormLESNormFDerivOfEqConst ℝ
     (volume : Measure (EuclideanSpace ℝ (Fin d))) 1 : ℝ) ≤ gnsConst d := le_max_right 1 _
 
 /-- Explicit mesh-independent discrete Sobolev constant for `d ≥ 3` ($r = 2d/(d-2)$). -/
 @[expose] def sobolevConstHigh (d : ℕ) (θ : ℝ) : ℝ :=
   gnsConst d * (2 * ((d : ℝ) - 1) / ((d : ℝ) - 2)) * Real.sqrt (2 * (1 + θ) * (d : ℝ))
+
 theorem sobolevConstHigh_def (d : ℕ) (θ : ℝ) : sobolevConstHigh d θ =
     gnsConst d * (2 * ((d : ℝ) - 1) / ((d : ℝ) - 2)) * Real.sqrt (2 * (1 + θ) * (d : ℝ)) := rfl
+
 theorem sobolevConstHigh_pos {d : ℕ} (hd : 3 ≤ d) {θ : ℝ} (hθ : 0 < θ) :
     0 < sobolevConstHigh d θ := by
   have : (3 : ℝ) ≤ d := Nat.cast_le.2 hd
@@ -776,8 +781,10 @@ theorem sobolevConstHigh_pos {d : ℕ} (hd : 3 ≤ d) {θ : ℝ} (hθ : 0 < θ) 
 /-- Explicit mesh-independent discrete Sobolev constant for `d = 2` and `1 ≤ r`. -/
 @[expose] def sobolevConst2D (volΩ θ r : ℝ) : ℝ :=
   gnsConst 2 * max 2 r * Real.sqrt (1 + θ) * volΩ ^ (1 / r)
+
 theorem sobolevConst2D_def (volΩ θ r : ℝ) : sobolevConst2D volΩ θ r =
     gnsConst 2 * max 2 r * Real.sqrt (1 + θ) * volΩ ^ (1 / r) := rfl
+
 theorem sobolevConst2D_pos {volΩ θ r : ℝ} (hvol : 0 < volΩ) (hθ : 0 < θ) :
     0 < sobolevConst2D volΩ θ r :=
   mul_pos (mul_pos (mul_pos (gnsConst_pos 2) (by positivity))
@@ -785,8 +792,10 @@ theorem sobolevConst2D_pos {volΩ θ r : ℝ} (hvol : 0 < volΩ) (hθ : 0 < θ) 
 
 /-- Explicit mesh-independent discrete Sobolev constant for `d = 1` and `1 ≤ r`. -/
 @[expose] def sobolevConst1D (volΩ r : ℝ) : ℝ := volΩ ^ (1 / r) * Real.sqrt volΩ
+
 theorem sobolevConst1D_def (volΩ r : ℝ) :
     sobolevConst1D volΩ r = volΩ ^ (1 / r) * Real.sqrt volΩ := rfl
+
 theorem sobolevConst1D_pos {volΩ r : ℝ} (hvol : 0 < volΩ) : 0 < sobolevConst1D volΩ r :=
   mul_pos (Real.rpow_pos_of_pos hvol _) (Real.sqrt_pos.2 hvol)
 

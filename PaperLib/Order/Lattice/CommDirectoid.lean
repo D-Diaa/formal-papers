@@ -59,6 +59,7 @@ variable {D : Type*} [CommMeetDirectoid D]
 
 /-- Standard library idempotence instance for `CommMeetDirectoid`. -/
 instance instIdempotentOp : Std.IdempotentOp (α := D) (· ⊓ ·) := ⟨inf_idem⟩
+
 /-- Standard library commutativity instance for `CommMeetDirectoid`. -/
 instance instCommutative : Std.Commutative (α := D) (· ⊓ ·) := ⟨inf_comm⟩
 
@@ -66,12 +67,15 @@ instance instCommutative : Std.Commutative (α := D) (· ⊓ ·) := ⟨inf_comm�
 @[simp, grind =] theorem inf_right_self (x y : D) : x ⊓ (x ⊓ y) = x ⊓ y :=
   (congrArg (x ⊓ ·) (inf_idem (x ⊓ y)).symm).trans
     ((inf_absorb_right x y (x ⊓ y)).trans (inf_idem (x ⊓ y)))
+
 /-- Left self-absorption: $(x \sqcap y) \sqcap x = x \sqcap y$. -/
 @[simp, grind =] theorem inf_left_self (x y : D) : (x ⊓ y) ⊓ x = x ⊓ y := by
   rw [inf_comm _ x, inf_right_self]
+
 /-- Right self-absorption in the second argument: $y \sqcap (x \sqcap y) = x \sqcap y$. -/
 @[simp, grind =] theorem inf_right_self' (x y : D) : y ⊓ (x ⊓ y) = x ⊓ y := by
   rw [inf_comm x y, inf_right_self, inf_comm y x]
+
 /-- Left self-absorption in the second argument: $(x \sqcap y) \sqcap y = x \sqcap y$. -/
 @[simp, grind =] theorem inf_left_self' (x y : D) : (x ⊓ y) ⊓ y = x ⊓ y := by
   rw [inf_comm _ y, inf_right_self']
@@ -89,9 +93,11 @@ namespace InducedPoset
 /-- Canonical bijection between `CommMeetDirectoid.InducedPoset D` and $D$. -/
 @[expose] def equiv (D : Type*) : InducedPoset D ≃ D :=
   ⟨toDirectoid, ofDirectoid, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `CommMeetDirectoid.InducedPoset.equiv`. -/
 @[simp, grind =] theorem equiv_apply {D : Type*} (x : InducedPoset D) :
     equiv D x = x.toDirectoid := rfl
+
 /-- Evaluation of the inverse of `CommMeetDirectoid.InducedPoset.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply {D : Type*} (x : D) :
     (equiv D).symm x = ofDirectoid x := rfl
@@ -115,6 +121,7 @@ instance instPartialOrder : PartialOrder (InducedPoset D) where
 /-- Characterization of `≤` on `CommMeetDirectoid.InducedPoset D`. -/
 @[simp, grind =] theorem le_iff {x y : InducedPoset D} :
     x ≤ y ↔ x.toDirectoid ⊓ y.toDirectoid = x.toDirectoid := Iff.rfl
+
 /-- Every commutative meet-directoid induces a codirected partial order. -/
 instance instIsCodirectedOrder : IsCodirectedOrder (InducedPoset D) where
   directed x y :=
@@ -165,17 +172,22 @@ variable {D : Type*} [CommJoinDirectoid D]
 
 /-- Standard library idempotence instance for `CommJoinDirectoid`. -/
 instance instIdempotentOp : Std.IdempotentOp (α := D) (· ⊔ ·) := ⟨sup_idem⟩
+
 /-- Standard library commutativity instance for `CommJoinDirectoid`. -/
 instance instCommutative : Std.Commutative (α := D) (· ⊔ ·) := ⟨sup_comm⟩
+
 /-- Right self-absorption: $x \sqcup (x \sqcup y) = x \sqcup y$. -/
 @[simp, grind =] theorem sup_right_self (x y : D) : x ⊔ (x ⊔ y) = x ⊔ y :=
   ofDual.injective (CommMeetDirectoid.inf_right_self (toDual x) (toDual y))
+
 /-- Left self-absorption: $(x \sqcup y) \sqcup x = x \sqcup y$. -/
 @[simp, grind =] theorem sup_left_self (x y : D) : (x ⊔ y) ⊔ x = x ⊔ y :=
   ofDual.injective (CommMeetDirectoid.inf_left_self (toDual x) (toDual y))
+
 /-- Right self-absorption in the second argument: $y \sqcup (x \sqcup y) = x \sqcup y$. -/
 @[simp, grind =] theorem sup_right_self' (x y : D) : y ⊔ (x ⊔ y) = x ⊔ y :=
   ofDual.injective (CommMeetDirectoid.inf_right_self' (toDual x) (toDual y))
+
 /-- Left self-absorption in the second argument: $(x \sqcup y) \sqcup y = x \sqcup y$. -/
 @[simp, grind =] theorem sup_left_self' (x y : D) : (x ⊔ y) ⊔ y = x ⊔ y :=
   ofDual.injective (CommMeetDirectoid.inf_left_self' (toDual x) (toDual y))
@@ -193,9 +205,11 @@ namespace InducedPoset
 /-- Canonical bijection between `CommJoinDirectoid.InducedPoset D` and $D$. -/
 @[expose] def equiv (D : Type*) : InducedPoset D ≃ D :=
   ⟨toDirectoid, ofDirectoid, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `CommJoinDirectoid.InducedPoset.equiv`. -/
 @[simp, grind =] theorem equiv_apply {D : Type*} (x : InducedPoset D) :
     equiv D x = x.toDirectoid := rfl
+
 /-- Evaluation of the inverse of `CommJoinDirectoid.InducedPoset.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply {D : Type*} (x : D) :
     (equiv D).symm x = ofDirectoid x := rfl
@@ -265,11 +279,14 @@ namespace IsAssignedMeetDirectoid
 
 /-- Idempotence of an assigned meet-directoid operation. -/
 theorem idem (h : IsAssignedMeetDirectoid inf) (x : P) : inf x x = x := h.1 x
+
 /-- Commutativity of an assigned meet-directoid operation. -/
 theorem comm (h : IsAssignedMeetDirectoid inf) (x y : P) : inf x y = inf y x := h.2.1 x y
+
 /-- Right absorption identity for an assigned meet-directoid operation. -/
 theorem absorb_right (h : IsAssignedMeetDirectoid inf) (x y z : P) :
     inf x (inf (inf x y) z) = inf (inf x y) z := h.2.2.1 x y z
+
 /-- Order compatibility equivalence $x \le y \iff \mathrm{inf}(x, y) = x$. -/
 theorem le_iff (h : IsAssignedMeetDirectoid inf) {x y : P} : x ≤ y ↔ inf x y = x := h.2.2.2 x y
 
@@ -281,12 +298,15 @@ def toCommMeetDirectoid (h : IsAssignedMeetDirectoid inf) : CommMeetDirectoid P 
 /-- If $x \le y$, then $\mathrm{inf}(x, y) = x$. -/
 theorem eq_left_of_le (h : IsAssignedMeetDirectoid inf) {x y : P} (hxy : x ≤ y) : inf x y = x :=
   h.le_iff.mp hxy
+
 /-- If $y \le x$, then $\mathrm{inf}(x, y) = y$. -/
 theorem eq_right_of_le (h : IsAssignedMeetDirectoid inf) {x y : P} (hyx : y ≤ x) : inf x y = y := by
   rw [h.comm, h.eq_left_of_le hyx]
+
 /-- Every assigned meet-directoid satisfies $\mathrm{inf}(x, y) \le x$. -/
 theorem inf_le_left (h : IsAssignedMeetDirectoid inf) (x y : P) : inf x y ≤ x :=
   h.le_iff.mpr (@CommMeetDirectoid.inf_left_self P h.toCommMeetDirectoid x y)
+
 /-- Every assigned meet-directoid satisfies $\mathrm{inf}(x, y) \le y$. -/
 theorem inf_le_right (h : IsAssignedMeetDirectoid inf) (x y : P) : inf x y ≤ y :=
   h.le_iff.mpr (@CommMeetDirectoid.inf_left_self' P h.toCommMeetDirectoid x y)
@@ -441,13 +461,17 @@ namespace IsAssignedJoinDirectoid
 theorem toDual_meet (h : IsAssignedJoinDirectoid sup) :
     IsAssignedMeetDirectoid (P := Pᵒᵈ) (fun x y ↦ toDual (sup (ofDual x) (ofDual y))) :=
   isAssignedJoinDirectoid_iff_toDual.mp h
+
 /-- Idempotence of an assigned join-directoid operation. -/
 theorem idem (h : IsAssignedJoinDirectoid sup) (x : P) : sup x x = x := h.1 x
+
 /-- Commutativity of an assigned join-directoid operation. -/
 theorem comm (h : IsAssignedJoinDirectoid sup) (x y : P) : sup x y = sup y x := h.2.1 x y
+
 /-- Right absorption identity for an assigned join-directoid operation. -/
 theorem absorb_right (h : IsAssignedJoinDirectoid sup) (x y z : P) :
     sup x (sup (sup x y) z) = sup (sup x y) z := h.2.2.1 x y z
+
 /-- Order compatibility equivalence $x \le y \iff \mathrm{sup}(x, y) = y$. -/
 theorem le_iff (h : IsAssignedJoinDirectoid sup) {x y : P} : x ≤ y ↔ sup x y = y := h.2.2.2 x y
 
@@ -459,12 +483,15 @@ def toCommJoinDirectoid (h : IsAssignedJoinDirectoid sup) : CommJoinDirectoid P 
 /-- If $x \le y$, then $\mathrm{sup}(x, y) = y$. -/
 theorem eq_right_of_le (h : IsAssignedJoinDirectoid sup) {x y : P} (hxy : x ≤ y) : sup x y = y :=
   h.le_iff.mp hxy
+
 /-- If $y \le x$, then $\mathrm{sup}(x, y) = x$. -/
 theorem eq_left_of_le (h : IsAssignedJoinDirectoid sup) {x y : P} (hyx : y ≤ x) : sup x y = x := by
   rw [h.comm, h.eq_right_of_le hyx]
+
 /-- Every assigned join-directoid satisfies $x \le \mathrm{sup}(x, y)$. -/
 theorem le_sup_left (h : IsAssignedJoinDirectoid sup) (x y : P) : x ≤ sup x y :=
   h.toDual_meet.inf_le_left (toDual x) (toDual y)
+
 /-- Every assigned join-directoid satisfies $y \le \mathrm{sup}(x, y)$. -/
 theorem le_sup_right (h : IsAssignedJoinDirectoid sup) (x y : P) : y ≤ sup x y :=
   h.toDual_meet.inf_le_right (toDual x) (toDual y)
@@ -586,9 +613,11 @@ instance instPartialOrder : PartialOrder BowtiePoset where
 /-- Decidable `≤` relation on `BowtiePoset`. -/
 instance instDecidableLE : DecidableLE BowtiePoset :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
+
 /-- `BowtiePoset` is downward-directed (`IsCodirectedOrder`). -/
 instance instIsCodirectedOrder : IsCodirectedOrder BowtiePoset where
   directed x y := ⟨.bot, by cases x <;> rfl, by cases y <;> rfl⟩
+
 /-- `BowtiePoset` is upward-directed (`IsDirectedOrder`). -/
 instance instIsDirectedOrder : IsDirectedOrder BowtiePoset where
   directed x y := ⟨.top, by cases x <;> rfl, by cases y <;> rfl⟩

@@ -540,14 +540,17 @@ variable {Ω : Type*} [MeasurableSpace Ω] {N : ℕ} (hN : 0 < N)
 theorem edgeEnsembleHypSmallComplCentered_s :
     (edgeEnsembleHypSmallComplCentered hN hε hM hW hsym hmem hmom hNlarge hG hBN hB0).s =
       fun i j ↦ ∫ ω, ‖H ω i j‖ ^ 2 ∂P := (rfl)
+
 /-- Block matrix field of `edgeEnsembleHypSmallComplCentered`. -/
 theorem edgeEnsembleHypSmallComplCentered_B :
     (edgeEnsembleHypSmallComplCentered hN hε hM hW hsym hmem hmom hNlarge hG hBN hB0).B =
       hermOfCoord gB := (rfl)
+
 /-- Mean shift field of `edgeEnsembleHypSmallComplCentered`. -/
 theorem edgeEnsembleHypSmallComplCentered_M₂ :
     (edgeEnsembleHypSmallComplCentered hN hε hM hW hsym hmem hmom hNlarge hG hBN hB0).M₂ =
       smallComplMeanMatrix (coordLawStage1 ε P H) (stage2Cutoff N ε) T := (rfl)
+
 /-- Coordinate measure field of `edgeEnsembleHypSmallComplCentered`. -/
 theorem edgeEnsembleHypSmallComplCentered_ν :
     (edgeEnsembleHypSmallComplCentered hN hε hM hW hsym hmem hmom hNlarge hG hBN hB0).ν =

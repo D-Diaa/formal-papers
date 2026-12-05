@@ -403,6 +403,7 @@ private lemma zmod3_cases_loc (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
   · exact Or.inr (Or.inr rfl)
 
 private lemma zmod3_odd_card : ¬ 2 ∣ Nat.card (ZMod 3) := by rw [Nat.card_zmod]; decide
+
 private lemma zmod3_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
 
 private lemma zmod3_X_sq_sub_one_squarefree : Squarefree (X ^ 2 - 1 : (ZMod 3)[X]) := by

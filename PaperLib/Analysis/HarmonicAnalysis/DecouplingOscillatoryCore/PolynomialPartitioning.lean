@@ -173,8 +173,10 @@ private lemma exists_l1ExpEmb {d : ℕ} (hd : 1 ≤ d) (j : ℕ) :
 
 private noncomputable def l1ExpEmb {d : ℕ} (hd : 1 ≤ d) (j : ℕ) :
     Fin (2 ^ j) ↪ (Fin d →₀ ℕ) := (exists_l1ExpEmb hd j).choose
+
 private lemma l1ExpEmb_ne_zero {d : ℕ} (hd : 1 ≤ d) (j : ℕ) (c : Fin (2 ^ j)) :
     l1ExpEmb hd j c ≠ 0 := (exists_l1ExpEmb hd j).choose_spec.1 c
+
 private lemma l1ExpEmb_sum_le {d : ℕ} (hd : 1 ≤ d) (j : ℕ) (c : Fin (2 ^ j)) :
     (l1ExpEmb hd j c).sum (fun _ a ↦ a) ≤ d * l1CoordDeg d j + 1 :=
   (exists_l1ExpEmb hd j).choose_spec.2 c

@@ -41,9 +41,11 @@ namespace UnitAddCircle
 /-- Adding an integer to a real representative preserves its projection in `UnitAddCircle`. -/
 theorem coe_add_int (x : ℝ) (k : ℤ) : ((x + k : ℝ) : UnitAddCircle) = (x : UnitAddCircle) :=
   (coe_eq_coe_iff_exists_int_sub (x + k) x).mpr ⟨k, by ring⟩
+
 /-- Subtracting an integer from $x \in \mathbb{R}$ preserves its projection in `UnitAddCircle`. -/
 theorem coe_sub_int (x : ℝ) (k : ℤ) : ((x - k : ℝ) : UnitAddCircle) = (x : UnitAddCircle) :=
   (coe_eq_coe_iff_exists_int_sub (x - k) x).mpr ⟨-k, by push_cast; ring⟩
+
 /-- If $|x - y| \le 1 / 2$, then $d(e(x), e(y)) = |x - y|$ on `UnitAddCircle`. -/
 theorem dist_coe_eq_abs_of_le_half {x y : ℝ} (hxy : |x - y| ≤ 1 / 2) :
     dist (x : UnitAddCircle) (y : UnitAddCircle) = |x - y| := by
@@ -59,24 +61,31 @@ section CircleArcTopology
 /-- Every closed circle arc `circleIcc a b` is closed in `UnitAddCircle`. -/
 theorem isClosed_circleIcc (a b : ℝ) : IsClosed (circleIcc a b) :=
   (isCompact_circleIcc a b).isClosed
+
 /-- Every open circle arc `circleIoo a b` is open in `UnitAddCircle`. -/
 theorem isOpen_circleIoo (a b : ℝ) : IsOpen (circleIoo a b) := by
   rw [circleIoo_def]; exact QuotientAddGroup.isOpenMap_coe _ isOpen_Ioo
+
 /-- Every open circle arc `circleIoo a b` is contained in `circleIcc a b`. -/
 theorem circleIoo_subset_circleIcc (a b : ℝ) : circleIoo a b ⊆ circleIcc a b := by
   rw [circleIoo_def, circleIcc_def]; exact image_mono Ioo_subset_Icc_self
+
 /-- Whenever $a < b$, the open circle arc `circleIoo a b` is nonempty. -/
 theorem circleIoo_nonempty {a b : ℝ} (hab : a < b) : (circleIoo a b).Nonempty := by
   rw [circleIoo_def]; exact (nonempty_Ioo.mpr hab).image _
+
 /-- Whenever $a \le b$, the closed circle arc `circleIcc a b` is nonempty. -/
 theorem circleIcc_nonempty {a b : ℝ} (hab : a ≤ b) : (circleIcc a b).Nonempty := by
   rw [circleIcc_def]; exact (nonempty_Icc.mpr hab).image _
+
 /-- If $b < a$, then `circleIcc a b` is empty. -/
 @[simp] theorem circleIcc_eq_empty_of_lt {a b : ℝ} (hba : b < a) : circleIcc a b = ∅ := by
   rw [circleIcc_def, Icc_eq_empty_of_lt hba, image_empty]
+
 /-- If $b \le a$, then `circleIoo a b` is empty. -/
 @[simp] theorem circleIoo_eq_empty_of_le {a b : ℝ} (hba : b ≤ a) : circleIoo a b = ∅ := by
   rw [circleIoo_def, Ioo_eq_empty_of_le hba, image_empty]
+
 /-- Translating both endpoints by an integer leaves `circleIcc` unchanged. -/
 @[simp] theorem circleIcc_add_int (a b : ℝ) (k : ℤ) :
     circleIcc (a + k) (b + k) = circleIcc a b := by
@@ -85,6 +94,7 @@ theorem circleIcc_nonempty {a b : ℝ} (hab : a ≤ b) : (circleIcc a b).Nonempt
       (UnitAddCircle.coe_sub_int x k).trans h⟩,
     fun ⟨x, ⟨h1, h2⟩, h⟩ ↦ ⟨x + k, ⟨by linarith, by linarith⟩,
       (UnitAddCircle.coe_add_int x k).trans h⟩⟩
+
 /-- Translating both endpoints by an integer leaves `circleIoo` unchanged. -/
 @[simp] theorem circleIoo_add_int (a b : ℝ) (k : ℤ) :
     circleIoo (a + k) (b + k) = circleIoo a b := by
@@ -93,6 +103,7 @@ theorem circleIcc_nonempty {a b : ℝ} (hab : a ≤ b) : (circleIcc a b).Nonempt
       (UnitAddCircle.coe_sub_int x k).trans h⟩,
     fun ⟨x, ⟨h1, h2⟩, h⟩ ↦ ⟨x + k, ⟨by linarith, by linarith⟩,
       (UnitAddCircle.coe_add_int x k).trans h⟩⟩
+
 /-- An open arc of length $1$ on `UnitAddCircle` is the complement of its endpoint. -/
 theorem circleIoo_eq_compl_singleton (a : ℝ) : circleIoo a (a + 1) = {(a : UnitAddCircle)}ᶜ := by
   ext z; simp only [mem_circleIoo_iff, mem_Ioo, mem_compl_iff, mem_singleton_iff]
@@ -102,6 +113,7 @@ theorem circleIoo_eq_compl_singleton (a : ℝ) : circleIoo a (a + 1) = {(a : Uni
   have hx : x ∈ Ico a (a + 1) := (AddCircle.equivIco (1 : ℝ) a z).2
   have hxz : (x : UnitAddCircle) = z := AddCircle.coe_equivIco
   exact ⟨x, ⟨lt_of_le_of_ne hx.1 fun h ↦ hz (hxz ▸ congr_arg _ h.symm), hx.2⟩, hxz⟩
+
 /-- Every open circle arc of length strictly greater than $1$ covers all of `UnitAddCircle`. -/
 theorem circleIoo_eq_univ_of_one_lt {a b : ℝ} (hab : 1 < b - a) : circleIoo a b = Set.univ := by
   let δ : ℝ := min ((b - a - 1) / 2) (1 / 2)
@@ -109,6 +121,7 @@ theorem circleIoo_eq_univ_of_one_lt {a b : ℝ} (hab : 1 < b - a) : circleIoo a 
     linarith [hx.1, lt_min (by linarith : 0 < (b - a - 1) / 2) (by norm_num : (0 : ℝ) < 1 / 2)],
     by linarith [hx.2, min_le_left ((b - a - 1) / 2) (1 / 2)]⟩
   rw [circleIoo_def]; exact eq_univ_of_subset (image_mono hsub) (AddCircle.coe_image_Ico_eq 1 _)
+
 /-- Whenever $b - a < 1$, the topological interior of `circleIcc a b` is `circleIoo a b`. -/
 theorem interior_circleIcc_eq_circleIoo {a b : ℝ} (hab : b - a < 1) :
     interior (circleIcc a b) = circleIoo a b := by
@@ -141,6 +154,7 @@ theorem interior_circleIcc_eq_circleIoo {a b : ℝ} (hab : b - a < 1) :
     have hk1 : k < (1 : ℤ) := by exact_mod_cast (by linarith [hw.1] : (k : ℝ) < 1)
     omega
   exact (mem_circleIoo_iff a b _).mpr ⟨x, ⟨hax, hxb⟩, rfl⟩
+
 /-- Whenever $a < b$, the topological closure of `circleIoo a b` is `circleIcc a b`. -/
 theorem closure_circleIoo_eq_circleIcc {a b : ℝ} (hab : a < b) :
     closure (circleIoo a b) = circleIcc a b := by
@@ -148,16 +162,20 @@ theorem closure_circleIoo_eq_circleIcc {a b : ℝ} (hab : a < b) :
     (closure_minimal (circleIoo_subset_circleIcc a b) (isClosed_circleIcc a b)) ?_
   rw [circleIcc_def, circleIoo_def, ← closure_Ioo hab.ne]
   exact image_closure_subset_closure_image (AddCircle.continuous_mk' 1)
+
 /-- Every proper nonempty closed circle arc ($0 < b - a < 1$) is regular closed. -/
 theorem closure_interior_circleIcc {a b : ℝ} (hab₀ : a < b) (hab₁ : b - a < 1) :
     closure (interior (circleIcc a b)) = circleIcc a b := by
   rw [interior_circleIcc_eq_circleIoo hab₁, closure_circleIoo_eq_circleIcc hab₀]
+
 /-- Every pair of points on `UnitAddCircle` has distance at most $1 / 2$. -/
 theorem dist_le_half_unitAddCircle (x y : UnitAddCircle) : dist x y ≤ 1 / 2 := by
   rw [dist_eq_norm]; simpa using AddCircle.norm_le_half_period (1 : ℝ) (x := x - y) one_ne_zero
+
 /-- Every subset of `UnitAddCircle` has metric diameter at most $1 / 2$. -/
 theorem diam_le_half_unitAddCircle (s : Set UnitAddCircle) : Metric.diam s ≤ 1 / 2 :=
   Metric.diam_le_of_forall_dist_le (by norm_num) fun x _ y _ ↦ dist_le_half_unitAddCircle x y
+
 /-- For $a \le b$ with $b - a \le 1 / 2$, `Metric.diam (circleIcc a b) = b - a`. -/
 theorem diam_circleIcc_of_le_half {a b : ℝ} (hab₀ : a ≤ b) (hab : b - a ≤ 1 / 2) :
     Metric.diam (circleIcc a b) = b - a := by
@@ -174,6 +192,7 @@ theorem diam_circleIcc_of_le_half {a b : ℝ} (hab₀ : a ≤ b) (hab : b - a �
     exact hdist ▸ Metric.dist_le_diam_of_mem (isCompact_circleIcc a b).isBounded
       ((mem_circleIcc_iff a b _).mpr ⟨b, ⟨hab₀, le_rfl⟩, rfl⟩)
       ((mem_circleIcc_iff a b _).mpr ⟨a, ⟨le_rfl, hab₀⟩, rfl⟩)
+
 /-- For $b - a \ge 1 / 2$, `Metric.diam (circleIcc a b) = 1 / 2`. -/
 theorem diam_circleIcc_of_half_le {a b : ℝ} (hab : 1 / 2 ≤ b - a) :
     Metric.diam (circleIcc a b) = 1 / 2 := by
@@ -183,12 +202,14 @@ theorem diam_circleIcc_of_half_le {a b : ℝ} (hab : 1 / 2 ≤ b - a) :
   exact hdist ▸ Metric.dist_le_diam_of_mem (isCompact_circleIcc a b).isBounded
     ((mem_circleIcc_iff a b _).mpr ⟨a + 1 / 2, ⟨by linarith, by linarith⟩, rfl⟩)
     ((mem_circleIcc_iff a b _).mpr ⟨a, ⟨le_rfl, by linarith⟩, rfl⟩)
+
 /-- Exact diameter: for $a \le b$, $\mathrm{diam}([a, b]_{\mathbb{S}}) = \min(b - a, 1/2)$. -/
 theorem diam_circleIcc {a b : ℝ} (hab : a ≤ b) :
     Metric.diam (circleIcc a b) = min (b - a) (1 / 2) := by
   rcases le_total (b - a) (1 / 2) with hle | hge
   · rw [diam_circleIcc_of_le_half hab hle, min_eq_left hle]
   · rw [diam_circleIcc_of_half_le hge, min_eq_right hge]
+
 /-- The metric diameter of `UnitAddCircle` equals $1 / 2$. -/
 @[simp] theorem diam_univ_unitAddCircle : Metric.diam (Set.univ : Set UnitAddCircle) = 1 / 2 :=
   circleIcc_eq_univ_of_one_le (a := 0) (b := 1) (by norm_num) ▸
@@ -203,62 +224,79 @@ private lemma isOpenEmbedding_domRestrict_of_injOn {X Y : Type*} [TopologicalSpa
   Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
     (hf.comp continuous_subtype_val) (Set.injOn_iff_injective.mp hinj)
     (hopen.comp hU.isOpenEmbedding_subtypeVal.isOpenMap)
+
 /-- The multiplication-by-$m$ endomorphism $E_m : \mathbb{S} \to \mathbb{S}$, $z \mapsto m \cdot z$,
 on `UnitAddCircle` for $m \in \mathbb{N}$. -/
 def circleMulMap (m : ℕ) (z : UnitAddCircle) : UnitAddCircle := m • z
+
 /-- Definitional unfolding of `circleMulMap m` as scalar multiplication $z \mapsto m \cdot z$. -/
 lemma circleMulMap_def (m : ℕ) : circleMulMap m = fun z : UnitAddCircle ↦ m • z := rfl
+
 /-- Pointwise evaluation of `circleMulMap m` at $z \in \mathbb{S}$. -/
 @[simp, grind =] lemma circleMulMap_apply (m : ℕ) (z : UnitAddCircle) :
     circleMulMap m z = m • z := rfl
+
 /-- The degree-$0$ multiplication map `circleMulMap 0` is identically zero. -/
 lemma circleMulMap_zero_left (z : UnitAddCircle) : circleMulMap 0 z = 0 := zero_nsmul z
+
 /-- The degree-$1$ multiplication map `circleMulMap 1` is the identity on `UnitAddCircle`. -/
 lemma circleMulMap_one_left (z : UnitAddCircle) : circleMulMap 1 z = z := one_nsmul z
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` fixes $0$. -/
 theorem circleMulMap_zero (m : ℕ) : circleMulMap m 0 = 0 := smul_zero m
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` is additive on `UnitAddCircle`. -/
 lemma circleMulMap_add (m : ℕ) (x y : UnitAddCircle) :
     circleMulMap m (x + y) = circleMulMap m x + circleMulMap m y := smul_add m x y
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` preserves subtraction. -/
 theorem circleMulMap_sub (m : ℕ) (x y : UnitAddCircle) :
     circleMulMap m (x - y) = circleMulMap m x - circleMulMap m y := smul_sub m x y
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` commutes with negation. -/
 theorem circleMulMap_neg (m : ℕ) (x : UnitAddCircle) :
     circleMulMap m (-x) = -circleMulMap m x := smul_neg m x
+
 /-- On real representatives, `circleMulMap m` acts as $e(x) \mapsto e(m x)$. -/
 theorem circleMulMap_coe (m : ℕ) (x : ℝ) :
     circleMulMap m (x : UnitAddCircle) = (((m : ℝ) * x) : UnitAddCircle) := by
   rw [circleMulMap_apply, ← AddCircle.coe_nsmul, nsmul_eq_mul]
+
 /-- Composition of `circleMulMap m` and `circleMulMap k` is `circleMulMap (m * k)`. -/
 @[simp, grind =] theorem circleMulMap_comp (m k : ℕ) :
     circleMulMap m ∘ circleMulMap k = circleMulMap (m * k) :=
   funext fun z ↦ by simp [mul_smul]
+
 /-- The $n$-th iterate of `circleMulMap m` is `circleMulMap (m ^ n)`. -/
 @[simp, grind =] theorem circleMulMap_iterate (m n : ℕ) :
     (circleMulMap m)^[n] = circleMulMap (m ^ n) := by
   induction n with
   | zero => ext z; simp
   | succ n ih => rw [Function.iterate_succ', ih, circleMulMap_comp, pow_succ']
+
 /-- In fundamental-domain coordinates on $[0, 1)$, `circleMulMap m` acts as $x \mapsto \{m x\}$. -/
 theorem equivIco_circleMulMap_coe (m : ℕ) (x : ℝ) :
     (AddCircle.equivIco (1 : ℝ) 0 (circleMulMap m (x : UnitAddCircle)) : ℝ) =
       Int.fract ((m : ℝ) * x) := by
   rw [circleMulMap_coe]; simpa using AddCircle.coe_equivIco_mk_apply (p := (1 : ℝ)) ((m : ℝ) * x)
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` is continuous. -/
 @[continuity, fun_prop] theorem continuous_circleMulMap (m : ℕ) : Continuous (circleMulMap m) :=
   continuous_const_smul m
+
 /-- For every $m \ge 1$, `circleMulMap m` is surjective on `UnitAddCircle`. -/
 theorem surjective_circleMulMap {m : ℕ} (hm : 1 ≤ m) : Surjective (circleMulMap m) := fun z ↦ by
   induction z using QuotientAddGroup.induction_on with | H x =>
   have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   exact ⟨((x / (m : ℝ)) : UnitAddCircle), by rw [circleMulMap_coe, mul_div_cancel₀ _ hm0]⟩
+
 /-- The degenerate map `circleMulMap 0` is not surjective on `UnitAddCircle`. -/
 theorem not_surjective_circleMulMap_zero : ¬ Surjective (circleMulMap 0) := fun hsurj ↦ by
   obtain ⟨z, hz⟩ := hsurj ((1 / 2 : ℝ) : UnitAddCircle); rw [circleMulMap_zero_left] at hz
   have hhalf : ‖((1 / 2 : ℝ) : UnitAddCircle)‖ = 1 / 2 := by
     simpa using AddCircle.norm_half_period_eq (1 : ℝ)
   linarith [congr_arg norm hz, norm_zero (E := UnitAddCircle)]
+
 /-- For every $m \ge 1$, `circleMulMap m` is an open map on `UnitAddCircle`. -/
 theorem isOpenMap_circleMulMap {m : ℕ} (hm : 1 ≤ m) : IsOpenMap (circleMulMap m) := fun U hU ↦ by
   have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -271,6 +309,7 @@ theorem isOpenMap_circleMulMap {m : ℕ} (hm : 1 ≤ m) : IsOpenMap (circleMulMa
     exact ⟨(m : ℝ) * x, ⟨x, hzU, rfl⟩, (circleMulMap_coe m x).symm.trans hzy⟩
   exact himg ▸ QuotientAddGroup.isOpenMap_coe _
     ((Homeomorph.mulLeft₀ (m : ℝ) hm0).isOpenMap _ (hU.preimage (AddCircle.continuous_mk' 1)))
+
 /-- The degenerate map `circleMulMap 0` is not an open map on `UnitAddCircle`. -/
 theorem not_isOpenMap_circleMulMap_zero : ¬ IsOpenMap (circleMulMap 0) := by
   intro hopen
@@ -287,6 +326,7 @@ theorem not_isOpenMap_circleMulMap_zero : ¬ IsOpenMap (circleMulMap 0) := by
     rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hx_pos]
     exact (min_le_left _ _).trans_lt (half_lt_self hε))
   exact hx_pos.ne' ((AddCircle.coe_eq_zero_iff_of_mem_Ico ⟨hx_pos.le, hx_lt1⟩).mp hx0)
+
 /-- For $m \ge 1$, `circleMulMap m` maps `circleIcc a b` onto `circleIcc (m * a) (m * b)`. -/
 theorem image_circleMulMap_circleIcc {m : ℕ} (hm : 1 ≤ m) (a b : ℝ) :
     circleMulMap m '' circleIcc a b = circleIcc ((m : ℝ) * a) ((m : ℝ) * b) := by
@@ -299,6 +339,7 @@ theorem image_circleMulMap_circleIcc {m : ℕ} (hm : 1 ≤ m) (a b : ℝ) :
     exact ⟨((y / (m : ℝ)) : UnitAddCircle),
       ⟨y / (m : ℝ), ⟨(le_div_iff₀' hm_pos).mpr hay, (div_le_iff₀' hm_pos).mpr hyb⟩, rfl⟩,
       by rw [circleMulMap_coe, mul_div_cancel₀ _ hm_pos.ne']⟩
+
 /-- For $m \ge 1$, `circleMulMap m` maps `circleIoo a b` onto `circleIoo (m * a) (m * b)`. -/
 theorem image_circleMulMap_circleIoo {m : ℕ} (hm : 1 ≤ m) (a b : ℝ) :
     circleMulMap m '' circleIoo a b = circleIoo ((m : ℝ) * a) ((m : ℝ) * b) := by
@@ -311,16 +352,20 @@ theorem image_circleMulMap_circleIoo {m : ℕ} (hm : 1 ≤ m) (a b : ℝ) :
     exact ⟨((y / (m : ℝ)) : UnitAddCircle),
       ⟨y / (m : ℝ), ⟨(lt_div_iff₀' hm_pos).mpr hay, (div_lt_iff₀' hm_pos).mpr hyb⟩, rfl⟩,
       by rw [circleMulMap_coe, mul_div_cancel₀ _ hm_pos.ne']⟩
+
 /-- Norm bound for `circleMulMap m`: $\|E_m(z)\| \le m \|z\|$ for all $z \in \mathbb{S}$. -/
 lemma norm_circleMulMap_le (m : ℕ) (z : UnitAddCircle) : ‖circleMulMap m z‖ ≤ (m : ℝ) * ‖z‖ :=
   norm_nsmul_le
+
 /-- Global Lipschitz bound for `circleMulMap m`: $d(E_m(x), E_m(y)) \le m \, d(x, y)$. -/
 theorem dist_circleMulMap_le (m : ℕ) (x y : UnitAddCircle) :
     dist (circleMulMap m x) (circleMulMap m y) ≤ (m : ℝ) * dist x y := by
   rw [dist_eq_norm, dist_eq_norm, ← circleMulMap_sub]; exact norm_circleMulMap_le m (x - y)
+
 /-- For every $m \in \mathbb{N}$, `circleMulMap m` is $m$-Lipschitz. -/
 theorem lipschitzWith_circleMulMap (m : ℕ) : LipschitzWith m (circleMulMap m) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by simpa using dist_circleMulMap_le m x y
+
 /-- Exact norm-scaling characterization: $\|E_m(z)\| = m \|z\|$ iff $m \|z\| \le 1 / 2$. -/
 theorem norm_circleMulMap_eq_iff (m : ℕ) (z : UnitAddCircle) :
     ‖circleMulMap m z‖ = (m : ℝ) * ‖z‖ ↔ (m : ℝ) * ‖z‖ ≤ 1 / 2 := by
@@ -334,11 +379,13 @@ theorem norm_circleMulMap_eq_iff (m : ℕ) (z : UnitAddCircle) :
       rw [← UnitAddCircle.coe_sub_int r (round r), circleMulMap_coe]]
     exact ((AddCircle.norm_coe_eq_abs_iff (1 : ℝ) one_ne_zero).mpr
       (by simpa [habs] using hle)).trans habs
+
 /-- Exact local metric scaling: $d(E_m(x), E_m(y)) = m \, d(x, y)$ iff $m \, d(x, y) \le 1 / 2$. -/
 theorem dist_circleMulMap_eq_iff (m : ℕ) (x y : UnitAddCircle) :
     dist (circleMulMap m x) (circleMulMap m y) = (m : ℝ) * dist x y ↔
       (m : ℝ) * dist x y ≤ 1 / 2 := by
   rw [dist_eq_norm, dist_eq_norm, ← circleMulMap_sub]; exact norm_circleMulMap_eq_iff m (x - y)
+
 /-- For $m \ge 1$ and $d(x, y) \le 1 / (2 m)$, $d(E_m(x), E_m(y)) = m \, d(x, y)$. -/
 theorem dist_circleMulMap_eq_of_le {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle}
     (hxy : dist x y ≤ 1 / (2 * (m : ℝ))) :
@@ -348,11 +395,13 @@ theorem dist_circleMulMap_eq_of_le {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle
   calc (m : ℝ) * dist x y ≤ (m : ℝ) * (1 / (2 * (m : ℝ))) :=
         mul_le_mul_of_nonneg_left hxy hm_pos.le
     _ = 1 / 2 := by field_simp
+
 /-- For $m \ge 1$ and $d(x, y) < 1 / (2 m)$, $d(E_m(x), E_m(y)) = m \, d(x, y)$. -/
 theorem dist_circleMulMap_eq_of_lt {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle}
     (hxy : dist x y < 1 / (2 * (m : ℝ))) :
     dist (circleMulMap m x) (circleMulMap m y) = (m : ℝ) * dist x y :=
   dist_circleMulMap_eq_of_le hm hxy.le
+
 /-- For $m \ge 1$ and $1 / (2 m) < d(x, y)$, one has $d(E_m(x), E_m(y)) < m \, d(x, y)$. -/
 theorem dist_circleMulMap_lt_of_gt {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle}
     (hxy : 1 / (2 * (m : ℝ)) < dist x y) :
@@ -361,6 +410,7 @@ theorem dist_circleMulMap_lt_of_gt {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle
   have hcancel : (m : ℝ) * (1 / (2 * (m : ℝ))) = 1 / 2 := by field_simp
   exact (dist_le_half_unitAddCircle _ _).trans_lt
     (by linarith [mul_lt_mul_of_pos_left hxy hm_pos])
+
 /-- Nonzero $m$-torsion points $z \ne 0$ of `circleMulMap m` ($m \ge 1$) satisfy $1 \le m \|z\|$. -/
 theorem one_le_mul_norm_of_circleMulMap_eq_zero {m : ℕ} (hm : 1 ≤ m) {z : UnitAddCircle}
     (hz : z ≠ 0) (hmz : circleMulMap m z = 0) : 1 ≤ (m : ℝ) * ‖z‖ := by
@@ -378,6 +428,7 @@ theorem one_le_mul_norm_of_circleMulMap_eq_zero {m : ℕ} (hm : 1 ≤ m) {z : Un
   calc (1 : ℝ) ≤ |(k : ℝ)| := by rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hk_ne
     _ = (m : ℝ) * ‖(r : UnitAddCircle)‖ := by
         rw [hk, abs_mul, abs_of_nonneg (Nat.cast_nonneg m), UnitAddCircle.norm_eq]
+
 /-- If $m \ge 1$, $d(x, y) < 1 / m$, and $E_m(x) = E_m(y)$, then $x = y$. -/
 theorem eq_of_circleMulMap_eq_of_dist_lt {m : ℕ} (hm : 1 ≤ m) {x y : UnitAddCircle}
     (hdist : dist x y < 1 / (m : ℝ)) (heq : circleMulMap m x = circleMulMap m y) : x = y := by
@@ -387,6 +438,7 @@ theorem eq_of_circleMulMap_eq_of_dist_lt {m : ℕ} (hm : 1 ≤ m) {x y : UnitAdd
     simpa [dist_eq_norm] using one_le_mul_norm_of_circleMulMap_eq_zero hm (sub_ne_zero.mpr hne)
       (by rw [circleMulMap_sub, heq, sub_self])
   linarith [(mul_lt_mul_of_pos_left hdist hm_pos).trans_eq (mul_one_div_cancel hm_pos.ne')]
+
 /-- For $m \ge 1$ and $r \le 1 / (2 m)$, `circleMulMap m` is injective on $B(x, r)$. -/
 theorem injOn_circleMulMap_ball_of_le {m : ℕ} (hm : 1 ≤ m) {r : ℝ}
     (hr : r ≤ 1 / (2 * (m : ℝ))) (x : UnitAddCircle) :
@@ -396,10 +448,12 @@ theorem injOn_circleMulMap_ball_of_le {m : ℕ} (hm : 1 ≤ m) {r : ℝ}
   exact eq_of_circleMulMap_eq_of_dist_lt hm
     ((by linarith [dist_triangle_right y z x, Metric.mem_ball.mp hy, Metric.mem_ball.mp hz] :
       dist y z < 2 * r).trans_le h2r) hfyz
+
 /-- For $m \ge 1$, `circleMulMap m` is injective on every open ball of radius $1 / (2 m)$. -/
 theorem injOn_circleMulMap_ball {m : ℕ} (hm : 1 ≤ m) (x : UnitAddCircle) :
     InjOn (circleMulMap m) (Metric.ball x (1 / (2 * (m : ℝ)))) :=
   injOn_circleMulMap_ball_of_le hm le_rfl x
+
 /-- For $m \ge 2$ and $r > 1 / (2 m)$, `circleMulMap m` is not injective on $B(x, r)$. -/
 theorem not_injOn_circleMulMap_ball_of_gt {m : ℕ} (hm : 2 ≤ m) {r : ℝ}
     (hr : 1 / (2 * (m : ℝ)) < r) (x : UnitAddCircle) :
@@ -432,6 +486,7 @@ theorem not_injOn_circleMulMap_ball_of_gt {m : ℕ} (hm : 2 ≤ m) {r : ℝ}
   have h2δ_eq : δ + δ = 0 :=
     (AddCircle.coe_eq_zero_iff_of_mem_Ico ⟨by linarith, by linarith⟩).mp h2δ_zero
   linarith
+
 /-- For $m \ge 1$ and $r \le 1 / (2 m)$, the restriction of `circleMulMap m` to $B(x, r)$ is an
 open topological embedding. -/
 theorem isOpenEmbedding_domRestrict_ball_circleMulMap {m : ℕ} (hm : 1 ≤ m) {r : ℝ}
@@ -453,68 +508,85 @@ $\xi$ and topological embedding of $f|_{B(x, \xi)}$ for all $x$. -/
 def IsExpandingOnBalls (f : X → X) (ξ lam : ℝ) : Prop :=
   0 < ξ ∧ 1 < lam ∧ (∀ x y : X, dist x y ≤ ξ → lam * dist x y ≤ dist (f x) (f y)) ∧
     ∀ x : X, Topology.IsEmbedding ((Metric.ball x ξ).domRestrict f)
+
 /-- Definitional equality for `IsExpandingOnBalls`. -/
 lemma isExpandingOnBalls_def (f : X → X) (ξ lam : ℝ) :
     IsExpandingOnBalls f ξ lam =
       (0 < ξ ∧ 1 < lam ∧ (∀ x y : X, dist x y ≤ ξ → lam * dist x y ≤ dist (f x) (f y)) ∧
         ∀ x : X, Topology.IsEmbedding ((Metric.ball x ξ).domRestrict f)) := rfl
+
 /-- Characterization of `IsExpandingOnBalls` by scale, expansion factor, and ball embeddings. -/
 @[simp, grind =] lemma isExpandingOnBalls_iff {f : X → X} {ξ lam : ℝ} :
     IsExpandingOnBalls f ξ lam ↔
       0 < ξ ∧ 1 < lam ∧ (∀ x y : X, dist x y ≤ ξ → lam * dist x y ≤ dist (f x) (f y)) ∧
         ∀ x : X, Topology.IsEmbedding ((Metric.ball x ξ).domRestrict f) := Iff.rfl
+
 /-- A self-map $f : X \to X$ is distance-expanding at scale $\xi > 0$ with factor $\lambda > 1$ if
 $d(f(x), f(y)) \ge \lambda \, d(x, y)$ whenever $d(x, y) < 2 \xi$. -/
 def IsDistanceExpandingAtScale (f : X → X) (ξ lam : ℝ) : Prop :=
   0 < ξ ∧ 1 < lam ∧ ∀ x y : X, dist x y < 2 * ξ → lam * dist x y ≤ dist (f x) (f y)
+
 /-- Definitional equality for `IsDistanceExpandingAtScale`. -/
 lemma isDistanceExpandingAtScale_def (f : X → X) (ξ lam : ℝ) :
     IsDistanceExpandingAtScale f ξ lam =
       (0 < ξ ∧ 1 < lam ∧ ∀ x y : X, dist x y < 2 * ξ → lam * dist x y ≤ dist (f x) (f y)) := rfl
+
 /-- Characterization of `IsDistanceExpandingAtScale` by scale, factor, and local expansion. -/
 @[simp, grind =] lemma isDistanceExpandingAtScale_iff {f : X → X} {ξ lam : ℝ} :
     IsDistanceExpandingAtScale f ξ lam ↔
       0 < ξ ∧ 1 < lam ∧ ∀ x y : X, dist x y < 2 * ξ → lam * dist x y ≤ dist (f x) (f y) :=
   Iff.rfl
+
 /-- Ball expansion at scale $\xi$ implies distance expansion at scale $\xi / 2$. -/
 theorem IsExpandingOnBalls.isDistanceExpandingAtScale_half {f : X → X} {ξ lam : ℝ}
     (h : IsExpandingOnBalls f ξ lam) : IsDistanceExpandingAtScale f (ξ / 2) lam :=
   ⟨half_pos h.1, h.2.1, fun x y hxy ↦ h.2.2.1 x y (by linarith)⟩
+
 /-- A sequence $x : \mathbb{N} \to X$ is a one-sided $\delta$-pseudo-orbit of $f : X \to X$ if
 $d(f(x_n), x_{n+1}) < \delta$ for all $n \in \mathbb{N}$. -/
 def IsPseudoOrbit (f : X → X) (δ : ℝ) (x : ℕ → X) : Prop := ∀ n : ℕ, dist (f (x n)) (x (n + 1)) < δ
+
 /-- Definitional equality for `IsPseudoOrbit`. -/
 lemma isPseudoOrbit_def (f : X → X) (δ : ℝ) (x : ℕ → X) :
     IsPseudoOrbit f δ x = ∀ n : ℕ, dist (f (x n)) (x (n + 1)) < δ := rfl
+
 /-- Characterization of `IsPseudoOrbit` via stepwise distance bounds. -/
 @[simp, grind =] lemma isPseudoOrbit_iff {f : X → X} {δ : ℝ} {x : ℕ → X} :
     IsPseudoOrbit f δ x ↔ ∀ n : ℕ, dist (f (x n)) (x (n + 1)) < δ := Iff.rfl
+
 /-- Every forward orbit $n \mapsto f^n(x)$ is a $\delta$-pseudo-orbit for every $\delta > 0$. -/
 theorem isPseudoOrbit_iterate {f : X → X} {δ : ℝ} (hδ : 0 < δ) (x : X) :
     IsPseudoOrbit f δ (fun n ↦ f^[n] x) := fun n ↦ by
   dsimp only; rw [Function.iterate_succ_apply', dist_self]; exact hδ
+
 /-- A point $y \in X$ $\varepsilon$-shadows $x : \mathbb{N} \to X$ under $f : X \to X$ if
 $d(f^n(y), x_n) < \varepsilon$ for all $n \in \mathbb{N}$. -/
 def Shadows (f : X → X) (ε : ℝ) (x : ℕ → X) (y : X) : Prop := ∀ n : ℕ, dist (f^[n] y) (x n) < ε
+
 /-- Definitional equality for `Shadows`. -/
 lemma shadows_def (f : X → X) (ε : ℝ) (x : ℕ → X) (y : X) :
     Shadows f ε x y = ∀ n : ℕ, dist (f^[n] y) (x n) < ε := rfl
+
 /-- Characterization of `Shadows` via uniform orbit-distance bounds. -/
 @[simp, grind =] lemma shadows_iff {f : X → X} {ε : ℝ} {x : ℕ → X} {y : X} :
     Shadows f ε x y ↔ ∀ n : ℕ, dist (f^[n] y) (x n) < ε := Iff.rfl
+
 /-- Every true forward orbit $n \mapsto f^n(y)$ is $\varepsilon$-shadowed by $y$ for every
 $\varepsilon > 0$. -/
 theorem shadows_iterate {f : X → X} {ε : ℝ} (hε : 0 < ε) (y : X) :
     Shadows f ε (fun n ↦ f^[n] y) y := fun n ↦ by
   dsimp only; rw [dist_self]; exact hε
+
 /-- One-sided shadowing property: for every $\varepsilon > 0$ there exists $\delta > 0$ such that
 every $\delta$-pseudo-orbit is $\varepsilon$-shadowed by some point of $X$. -/
 def HasShadowingProperty (f : X → X) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x : ℕ → X, IsPseudoOrbit f δ x → ∃ y : X, Shadows f ε x y
+
 /-- Definitional equality for `HasShadowingProperty`. -/
 lemma hasShadowingProperty_def (f : X → X) :
     HasShadowingProperty f =
       (∀ ε > 0, ∃ δ > 0, ∀ x : ℕ → X, IsPseudoOrbit f δ x → ∃ y : X, Shadows f ε x y) := rfl
+
 /-- Characterization of `HasShadowingProperty` via $\varepsilon$-shadowing of pseudo-orbits. -/
 @[simp, grind =] lemma hasShadowingProperty_iff {f : X → X} :
     HasShadowingProperty f ↔
@@ -577,6 +649,7 @@ private lemma exists_uniform_ball_subset_image_ball {f : X → X} (hf : Continuo
   refine (hpq (φ k)).2 (Set.image_mono (fun w hw ↦ ?_) hqk)
   rw [Metric.mem_ball] at hw ⊢; change dist (p (φ k)) z < ξ / 2 at hpk
   linarith [dist_triangle w z (p (φ k)), dist_comm (p (φ k)) z]
+
 /-- **Anosov--Bowen Shadowing Theorem** for expanding endomorphisms: every continuous open
 distance-expanding self-map on a compact metric space has the one-sided shadowing property. -/
 theorem IsDistanceExpandingAtScale.hasShadowingProperty {f : X → X} {ξ lam : ℝ}
@@ -675,6 +748,7 @@ theorem IsTopologicallyTransitive.isPointTransitive [SecondCountableTopology X] 
     ((TopologicalSpace.isBasis_countableBasis X).dense_iff.mpr fun U hU hUne ↦ ?_)⟩
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp (Set.mem_iInter.mp hx ⟨U, hU, hUne⟩)
   exact ⟨f^[n] x, hn, ⟨n, rfl⟩⟩
+
 /-- On a compact Hausdorff space, every continuous topologically transitive self-map is
 surjective. -/
 theorem IsTopologicallyTransitive.surjective [CompactSpace X] [T2Space X]
@@ -709,10 +783,12 @@ theorem isExpandingOnBalls_circleMulMap {m : ℕ} (hm : 2 ≤ m) {ξ : ℝ}
   ⟨hξ₀, by exact_mod_cast hm,
     fun x y hxy ↦ (dist_circleMulMap_eq_of_le (by omega) (hxy.trans hξ)).symm.le,
     fun x ↦ (isOpenEmbedding_domRestrict_ball_circleMulMap (by omega) hξ x).isEmbedding⟩
+
 /-- For $m \ge 2$, `circleMulMap m` is expanding on balls at $\xi = 1 / (2 m)$ with factor $m$. -/
 theorem isExpandingOnBalls_circleMulMap_inv_two_mul {m : ℕ} (hm : 2 ≤ m) :
     IsExpandingOnBalls (circleMulMap m) (1 / (2 * (m : ℝ))) m :=
   isExpandingOnBalls_circleMulMap hm (by positivity) le_rfl
+
 /-- Exact scale characterization for `IsExpandingOnBalls` on `circleMulMap m` ($m \ge 2$):
 expansion with factor $m$ holds at scale $\xi$ if and only if $0 < \xi \le 1 / (2 m)$. -/
 theorem isExpandingOnBalls_circleMulMap_iff {m : ℕ} (hm : 2 ≤ m) {ξ : ℝ} :
@@ -722,6 +798,7 @@ theorem isExpandingOnBalls_circleMulMap_iff {m : ℕ} (hm : 2 ≤ m) {ξ : ℝ} 
   have hinj : InjOn (circleMulMap m) (Metric.ball (0 : UnitAddCircle) ξ) :=
     Set.injOn_iff_injective.mpr (h.2.2.2 0).injective
   exact not_injOn_circleMulMap_ball_of_gt hm (not_le.mp hgt) 0 hinj
+
 /-- For $m \ge 2$ and $0 < \xi \le 1 / (4 m)$, `circleMulMap m` is distance-expanding at $\xi$. -/
 theorem isDistanceExpandingAtScale_circleMulMap {m : ℕ} (hm : 2 ≤ m) {ξ : ℝ}
     (hξ₀ : 0 < ξ) (hξ : ξ ≤ 1 / (4 * (m : ℝ))) :
@@ -730,14 +807,17 @@ theorem isDistanceExpandingAtScale_circleMulMap {m : ℕ} (hm : 2 ≤ m) {ξ : �
   have hle : dist x y ≤ 1 / (2 * (m : ℝ)) :=
     hxy.le.trans (by linarith [show 2 * (1 / (4 * (m : ℝ))) = 1 / (2 * (m : ℝ)) by ring])
   exact (dist_circleMulMap_eq_of_le (by omega) hle).symm.le
+
 /-- For $m \ge 2$, `circleMulMap m` is distance-expanding at $\xi = 1 / (4 m)$ with factor $m$. -/
 theorem isDistanceExpandingAtScale_circleMulMap_inv_four_mul {m : ℕ} (hm : 2 ≤ m) :
     IsDistanceExpandingAtScale (circleMulMap m) (1 / (4 * (m : ℝ))) m :=
   isDistanceExpandingAtScale_circleMulMap hm (by positivity) le_rfl
+
 private lemma dist_zero_coe_of_pos_le_half {r : ℝ} (hr₀ : 0 < r) (hr : r ≤ 1 / 2) :
     dist (0 : UnitAddCircle) (r : UnitAddCircle) = r := by
   rw [← AddCircle.coe_zero, UnitAddCircle.dist_coe_eq_abs_of_le_half
     (by rw [zero_sub, abs_neg, abs_of_pos hr₀]; exact hr), zero_sub, abs_neg, abs_of_pos hr₀]
+
 /-- Exact scale characterization for `IsDistanceExpandingAtScale` on `circleMulMap m` ($m \ge 2$):
 distance expansion with factor $m$ holds at scale $\xi$ if and only if $0 < \xi \le 1 / (4 m)$. -/
 theorem isDistanceExpandingAtScale_circleMulMap_iff {m : ℕ} (hm : 2 ≤ m) {ξ : ℝ} :
@@ -759,6 +839,7 @@ theorem isDistanceExpandingAtScale_circleMulMap_iff {m : ℕ} (hm : 2 ≤ m) {ξ
   have hlt := dist_circleMulMap_lt_of_gt (by omega)
     (x := 0) (y := (r : UnitAddCircle)) (hdist_r.symm ▸ hr_gt)
   linarith
+
 /-- `circleMulMap 0` is not distance-expanding at any scale $\xi$ or rate $\lambda$. -/
 theorem not_isDistanceExpandingAtScale_circleMulMap_zero (ξ lam : ℝ) :
     ¬ IsDistanceExpandingAtScale (circleMulMap 0) ξ lam := by
@@ -767,6 +848,7 @@ theorem not_isDistanceExpandingAtScale_circleMulMap_zero (ξ lam : ℝ) :
   have hdist := dist_zero_coe_of_pos_le_half hr_pos ((min_le_right _ _).trans (by norm_num))
   have hle := hexp 0 (r : UnitAddCircle) (hdist.trans_lt ((min_le_left _ _).trans_lt (by linarith)))
   simp only [circleMulMap_apply, zero_nsmul, dist_self, hdist] at hle; nlinarith
+
 /-- `circleMulMap 1` is not distance-expanding at any scale $\xi$ or rate $\lambda$. -/
 theorem not_isDistanceExpandingAtScale_circleMulMap_one (ξ lam : ℝ) :
     ¬ IsDistanceExpandingAtScale (circleMulMap 1) ξ lam := by
@@ -775,27 +857,33 @@ theorem not_isDistanceExpandingAtScale_circleMulMap_one (ξ lam : ℝ) :
   have hdist := dist_zero_coe_of_pos_le_half hr_pos ((min_le_right _ _).trans (by norm_num))
   have hle := hexp 0 (r : UnitAddCircle) (hdist.trans_lt ((min_le_left _ _).trans_lt (by linarith)))
   simp only [circleMulMap_apply, one_nsmul, hdist] at hle; nlinarith
+
 /-- Non-expansion witness at $m = 0$ for `IsExpandingOnBalls`. -/
 theorem not_isExpandingOnBalls_circleMulMap_zero (ξ lam : ℝ) :
     ¬ IsExpandingOnBalls (circleMulMap 0) ξ lam := fun h ↦
   not_isDistanceExpandingAtScale_circleMulMap_zero (ξ / 2) lam h.isDistanceExpandingAtScale_half
+
 /-- Non-expansion witness at $m = 1$ for `IsExpandingOnBalls`. -/
 theorem not_isExpandingOnBalls_circleMulMap_one (ξ lam : ℝ) :
     ¬ IsExpandingOnBalls (circleMulMap 1) ξ lam := fun h ↦
   not_isDistanceExpandingAtScale_circleMulMap_one (ξ / 2) lam h.isDistanceExpandingAtScale_half
+
 /-- For every $m \ge 2$, `circleMulMap m` is positively expansive at scale $1 / (4 m)$. -/
 theorem isPositivelyExpansiveWith_circleMulMap {m : ℕ} (hm : 2 ≤ m) :
     IsPositivelyExpansiveWith (1 / (4 * (m : ℝ))) (circleMulMap m) :=
   (isDistanceExpandingAtScale_circleMulMap_inv_four_mul hm).isPositivelyExpansiveWith
+
 /-- For every $m \ge 2$, `circleMulMap m` is positively expansive on `UnitAddCircle`. -/
 theorem isPositivelyExpansive_circleMulMap {m : ℕ} (hm : 2 ≤ m) :
     IsPositivelyExpansive (circleMulMap m) :=
   isPositivelyExpansive_iff.mpr ⟨1 / (4 * (m : ℝ)), isPositivelyExpansiveWith_circleMulMap hm⟩
+
 /-- For every $m \ge 2$, `circleMulMap m` satisfies the Anosov--Bowen shadowing property. -/
 theorem hasShadowingProperty_circleMulMap {m : ℕ} (hm : 2 ≤ m) :
     HasShadowingProperty (circleMulMap m) :=
   (isDistanceExpandingAtScale_circleMulMap_inv_four_mul hm).hasShadowingProperty
     (continuous_circleMulMap m) (isOpenMap_circleMulMap (by omega))
+
 /-- Negative witness: `circleMulMap 1` (the identity map on `UnitAddCircle`) does not satisfy
 `HasShadowingProperty`. -/
 theorem not_hasShadowingProperty_circleMulMap_one : ¬ HasShadowingProperty (circleMulMap 1) := by
@@ -827,6 +915,7 @@ theorem not_hasShadowingProperty_circleMulMap_one : ¬ HasShadowingProperty (cir
   have hdist : dist (x 0) (x (k + 1)) = 1 / 2 := by
     rw [hx0, hxk, UnitAddCircle.dist_coe_eq_abs_of_le_half (by norm_num)]; norm_num
   linarith [dist_triangle_left (x 0) (x (k + 1)) y]
+
 /-- Negative witness on `UnitAddCircle`: jumping from $0$ to $1 / 2$ fails to be a
 $\delta$-pseudo-orbit of `circleMulMap m` whenever $\delta \le 1 / 2$. -/
 theorem not_isPseudoOrbit_circleMulMap {m : ℕ} {δ : ℝ} (hδ : δ ≤ 1 / 2) :
@@ -838,6 +927,7 @@ theorem not_isPseudoOrbit_circleMulMap {m : ℕ} {δ : ℝ} (hδ : δ ≤ 1 / 2)
     rw [UnitAddCircle.dist_coe_eq_abs_of_le_half (by norm_num)]; norm_num
   change dist ((0 : ℝ) : UnitAddCircle) ((1 / 2 : ℝ) : UnitAddCircle) < δ at h0
   linarith
+
 /-- Negative witness on `UnitAddCircle`: the point $0$ does not $\varepsilon$-shadow the constant
 sequence at $1 / 2$ under `circleMulMap m` whenever $\varepsilon \le 1 / 2$. -/
 theorem not_shadows_circleMulMap_zero_half {m : ℕ} {ε : ℝ} (hε : ε ≤ 1 / 2) :
@@ -848,6 +938,7 @@ theorem not_shadows_circleMulMap_zero_half {m : ℕ} {ε : ℝ} (hε : ε ≤ 1 
     rw [UnitAddCircle.dist_coe_eq_abs_of_le_half (by norm_num)]; norm_num
   change dist ((0 : ℝ) : UnitAddCircle) ((1 / 2 : ℝ) : UnitAddCircle) < ε at h0
   linarith
+
 /-- Topological exactness of `circleMulMap m` ($m \ge 2$): every nonempty open $U$ satisfies
 $E_m^n(U) = \mathbb{S}$ for some $n \ge 1$. -/
 theorem exists_iterate_circleMulMap_image_eq_univ {m : ℕ} (hm : 2 ≤ m) {U : Set UnitAddCircle}
@@ -875,20 +966,24 @@ theorem exists_iterate_circleMulMap_image_eq_univ {m : ℕ} (hm : 2 ≤ m) {U : 
   refine ⟨n, Nat.le_add_left 1 k, eq_univ_of_subset (image_mono hsub_U) ?_⟩
   rw [circleMulMap_iterate, image_circleMulMap_circleIoo (Nat.one_le_pow n m (by omega))]
   exact circleIoo_eq_univ_of_one_lt hlen
+
 /-- For every $m \ge 2$, `circleMulMap m` is topologically transitive on `UnitAddCircle`. -/
 theorem isTopologicallyTransitive_circleMulMap {m : ℕ} (hm : 2 ≤ m) :
     IsTopologicallyTransitive (circleMulMap m) :=
   isTopologicallyTransitive_iff.mpr fun U V hU hUne _ hVne ↦
     let ⟨n, _, huniv⟩ := exists_iterate_circleMulMap_image_eq_univ hm hU hUne
     ⟨n, by rwa [huniv, univ_inter]⟩
+
 /-- For every $m \ge 2$, `circleMulMap m` is point-transitive on `UnitAddCircle`. -/
 theorem isPointTransitive_circleMulMap {m : ℕ} (hm : 2 ≤ m) :
     IsPointTransitive (circleMulMap m) :=
   (isTopologicallyTransitive_circleMulMap hm).isPointTransitive (continuous_circleMulMap m)
+
 /-- Negative witness: `circleMulMap 0` is not topologically transitive on `UnitAddCircle`. -/
 theorem not_isTopologicallyTransitive_circleMulMap_zero :
     ¬ IsTopologicallyTransitive (circleMulMap 0) :=
   fun h ↦ not_surjective_circleMulMap_zero (h.surjective (continuous_circleMulMap 0))
+
 /-- Negative witness: `circleMulMap 1` is not topologically transitive on `UnitAddCircle`. -/
 theorem not_isTopologicallyTransitive_circleMulMap_one :
     ¬ IsTopologicallyTransitive (circleMulMap 1) := fun h ↦ by

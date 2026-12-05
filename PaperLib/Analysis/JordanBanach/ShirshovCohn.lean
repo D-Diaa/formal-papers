@@ -386,34 +386,54 @@ variable {A : Type*} [JBAlgebra A] [Nontrivial A] {a : A}
   cases x; cases y; congr
 
 private instance instZero : Zero (SingleGenComplex a) := ⟨⟨0⟩⟩
+
 private instance instOne : One (SingleGenComplex a) := ⟨⟨ofReal 1⟩⟩
+
 private instance instAdd : Add (SingleGenComplex a) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance instNeg : Neg (SingleGenComplex a) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance instSub : Sub (SingleGenComplex a) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance instMul : Mul (SingleGenComplex a) :=
   ⟨fun x y ↦ ⟨⟨x.val.re * y.val.re - x.val.im * y.val.im,
     x.val.re * y.val.im + x.val.im * y.val.re⟩⟩⟩
+
 private instance instSMul : SMul ℂ (SingleGenComplex a) := ⟨fun c x ↦ ⟨c • x.val⟩⟩
+
 private instance instNatCast : NatCast (SingleGenComplex a) :=
   ⟨fun n ↦ ⟨ofReal (n : CommJordan.SingleGenSubalgebra ℝ a)⟩⟩
+
 private instance instIntCast : IntCast (SingleGenComplex a) :=
   ⟨fun z ↦ ⟨ofReal (z : CommJordan.SingleGenSubalgebra ℝ a)⟩⟩
+
 private instance instNorm : Norm (SingleGenComplex a) := ⟨fun x ↦ ‖leftMulComplexOp x.val‖⟩
+
 private instance instDist : Dist (SingleGenComplex a) := ⟨fun x y ↦ ‖x - y‖⟩
+
 private instance instEDist : EDist (SingleGenComplex a) := ⟨fun x y ↦ ENNReal.ofReal (dist x y)⟩
 
 @[simp] private lemma val_zero : (0 : SingleGenComplex a).val = 0 := rfl
+
 @[simp] private lemma val_one : (1 : SingleGenComplex a).val = ofReal 1 := rfl
+
 @[simp] private lemma val_add (x y : SingleGenComplex a) : (x + y).val = x.val + y.val := rfl
+
 @[simp] private lemma val_neg (x : SingleGenComplex a) : (-x).val = -x.val := rfl
+
 @[simp] private lemma val_sub (x y : SingleGenComplex a) : (x - y).val = x.val - y.val := rfl
+
 @[simp] private lemma val_mul_re (x y : SingleGenComplex a) :
     (x * y).val.re = x.val.re * y.val.re - x.val.im * y.val.im := rfl
+
 @[simp] private lemma val_mul_im (x y : SingleGenComplex a) :
     (x * y).val.im = x.val.re * y.val.im + x.val.im * y.val.re := rfl
+
 @[simp] private lemma val_smul (c : ℂ) (x : SingleGenComplex a) : (c • x).val = c • x.val := rfl
+
 @[simp] private lemma val_natCast (n : ℕ) :
     (n : SingleGenComplex a).val = ofReal (n : CommJordan.SingleGenSubalgebra ℝ a) := rfl
+
 @[simp] private lemma val_intCast (z : ℤ) :
     (z : SingleGenComplex a).val = ofReal (z : CommJordan.SingleGenSubalgebra ℝ a) := rfl
 

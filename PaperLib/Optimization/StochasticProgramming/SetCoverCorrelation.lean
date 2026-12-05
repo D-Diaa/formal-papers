@@ -34,15 +34,19 @@ section PrivateHelpers
 private lemma pmf_sum_toReal {α : Type*} [Fintype α] (μ : PMF α) :
     (∑ x : α, (μ x).toReal) = 1 := by
   simp_rw [← PMF.toProbDist_apply]; exact μ.isProbDist_toProbDist.sum_eq_one
+
 private lemma sum_pmf_const {α : Type*} [Fintype α] (μ : PMF α) (c : ℝ) :
     (∑ x : α, (μ x).toReal * c) = c := by rw [← Finset.sum_mul, pmf_sum_toReal, one_mul]
+
 private lemma prodMarginal_eq_const {n : ℕ} (μ : PMF (Fin n → Bool)) (q : ℝ)
     (hq : ∀ i, boolMarginal μ i = q) (y : Fin n → Bool) :
     (prodMarginalPMF μ y).toReal = ∏ i : Fin n, if y i then q else 1 - q := by
   rw [prodMarginalPMF_apply]; exact Finset.prod_congr rfl fun i _ ↦ by rw [hq i]
+
 private noncomputable def uniformImageDist {k : ℕ} {α : Type*} (f : Fin k → α) (y : α) : ℝ :=
   have := Classical.propDecidable (∃ i, y = f i)
   if ∃ i, y = f i then (1 : ℝ) / k else 0
+
 private lemma uniformImageDist_isProb {k : ℕ} {α : Type*} [Fintype α] (hk : 0 < k)
     (f : Fin k → α) (hf : Function.Injective f) :
     ProbabilityTheory.IsProbDist (uniformImageDist f) := by
@@ -57,9 +61,11 @@ private lemma uniformImageDist_isProb {k : ℕ} {α : Type*} [Fintype α] (hk : 
       mul_one_div_cancel (Nat.cast_ne_zero.mpr (by omega))]
   · intro y _ hy; simp only [Finset.mem_image, Finset.mem_univ, true_and, not_exists] at hy
     have hnot : ¬ ∃ i, y = f i := fun ⟨i, hi⟩ ↦ hy i hi.symm; simp [uniformImageDist, hnot]
+
 private noncomputable def uniformImagePMF {k : ℕ} {α : Type*} [Fintype α] (hk : 0 < k)
     (f : Fin k → α) (hf : Function.Injective f) : PMF α :=
   (uniformImageDist_isProb hk f hf).toPMF
+
 private lemma uniformImagePMF_sum {k : ℕ} {α : Type*} [Fintype α] (hk : 0 < k)
     (f : Fin k → α) (hf : Function.Injective f) (g : α → ℝ) :
     (∑ y : α, (uniformImagePMF hk f hf y).toReal * g y) =
@@ -71,6 +77,7 @@ private lemma uniformImagePMF_sum {k : ℕ} {α : Type*} [Fintype α] (hk : 0 < 
   · exact Finset.sum_congr rfl fun i _ ↦ by simp [uniformImageDist]
   · intro y _ hy; simp only [Finset.mem_image, Finset.mem_univ, true_and, not_exists] at hy
     have hnot : ¬ ∃ i, y = f i := fun ⟨i, hi⟩ ↦ hy i hi.symm; simp [uniformImageDist, hnot]
+
 private lemma boolMarginal_uniformImage {k n : ℕ} (hk : 0 < k) (f : Fin k → Fin n → Bool)
     (hf : Function.Injective f) (j : Fin n) (i₀ : Fin k)
     (huniq : ∀ i : Fin k, f i j = decide (i = i₀)) :
@@ -81,10 +88,12 @@ private lemma boolMarginal_uniformImage {k n : ℕ} (hk : 0 < k) (f : Fin k → 
     Finset.sum_congr rfl fun y _ ↦ by cases y j <;> simp, uniformImagePMF_sum]
   have hsum : (∑ i : Fin k, if f i j then (1 : ℝ) else 0) = 1 := by simp_rw [huniq]; simp
   rw [hsum, mul_one]
+
 private lemma sum_ite_one_zero {α : Type*} [Fintype α] (p : α → Bool) :
     (∑ a : α, if p a then (1 : ℝ) else 0) = ((Finset.univ.filter (fun a ↦ p a)).card : ℝ) := by
   rw [Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by cases p a <;> simp
+
 private lemma card_filter_not_eq {n : ℕ} (p : Fin n → Bool) :
     (Finset.univ.filter (fun i : Fin n ↦ !p i)).card =
       n - (Finset.univ.filter (fun i : Fin n ↦ p i)).card := by
@@ -132,6 +141,7 @@ theorem twoStageSetCoverLoss_apply {k n : ℕ} [NeZero k] (S : Fin k → Finset 
 private lemma max'_image_le_iff {k : ℕ} [NeZero k] (f : Fin k → ℕ) (m : ℕ) :
     (Finset.univ.image f).max' (Finset.image_nonempty.mpr Finset.univ_nonempty) ≤ m ↔
       ∀ i : Fin k, f i ≤ m := by rw [Finset.max'_le_iff]; simp
+
 private lemma le_max'_image {k : ℕ} [NeZero k] (f : Fin k → ℕ) (i : Fin k) :
     f i ≤ (Finset.univ.image f).max' (Finset.image_nonempty.mpr Finset.univ_nonempty) :=
   Finset.le_max' _ _ (Finset.mem_image_of_mem f (Finset.mem_univ i))

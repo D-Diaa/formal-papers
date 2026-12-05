@@ -96,6 +96,7 @@ def analyticCoreSeqSpace (T : X →L[𝕜] X) (m : ℕ) : Submodule 𝕜 C₀(�
 theorem analyticCoreSeqSpace_def (T : X →L[𝕜] X) (m : ℕ) :
     (T.analyticCoreSeqSpace m : Set C₀(ℕ, X)) =
       {y : C₀(ℕ, X) | ∀ n : ℕ, (m : 𝕜) • T (y (n + 1)) = y n} := rfl
+
 @[simp, grind =] theorem mem_analyticCoreSeqSpace_iff {T : X →L[𝕜] X} {m : ℕ} {y : C₀(ℕ, X)} :
     y ∈ T.analyticCoreSeqSpace m ↔ ∀ n : ℕ, (m : 𝕜) • T (y (n + 1)) = y n := Iff.rfl
 
@@ -116,6 +117,7 @@ theorem isClosed_analyticCoreSeqSpace (T : X →L[𝕜] X) (m : ℕ) :
 instance instCompleteSpaceAnalyticCoreSeqSpace [CompleteSpace X] (T : X →L[𝕜] X) (m : ℕ) :
     CompleteSpace ↥(T.analyticCoreSeqSpace m) :=
   (T.isClosed_analyticCoreSeqSpace m).completeSpace_coe
+
 /-- When $X$ is separable, each $Y_m$ is separable. -/
 instance instSeparableSpaceAnalyticCoreSeqSpace [TopologicalSpace.SeparableSpace X]
     (T : X →L[𝕜] X) (m : ℕ) : TopologicalSpace.SeparableSpace ↥(T.analyticCoreSeqSpace m) := by
@@ -130,6 +132,7 @@ noncomputable def analyticCoreEvalCLM (T : X →L[𝕜] X) (m : ℕ) :
 theorem analyticCoreEvalCLM_def (T : X →L[𝕜] X) (m : ℕ) :
     T.analyticCoreEvalCLM m =
       (ZeroAtInftyContinuousMap.evalCLM 𝕜 (0 : ℕ)).comp (T.analyticCoreSeqSpace m).subtypeL := rfl
+
 @[simp, grind =] theorem analyticCoreEvalCLM_apply (T : X →L[𝕜] X) (m : ℕ)
     (y : T.analyticCoreSeqSpace m) : T.analyticCoreEvalCLM m y = (y : C₀(ℕ, X)) 0 :=
   ZeroAtInftyContinuousMap.evalCLM_apply 𝕜 (0 : ℕ) (y : C₀(ℕ, X))
@@ -215,6 +218,7 @@ noncomputable def quasinilpotentExtendedNorm (T : X →L[𝕜] X) (k : ℕ) (x :
 
 theorem quasinilpotentExtendedNorm_def (T : X →L[𝕜] X) (k : ℕ) (x : X) :
     T.quasinilpotentExtendedNorm k x = ⨆ r : ℕ, (k : ℝ≥0∞) ^ r * (‖(T ^ r) x‖₊ : ℝ≥0∞) := rfl
+
 @[simp, grind =] theorem quasinilpotentExtendedNorm_zero (T : X →L[𝕜] X) (k : ℕ) :
     T.quasinilpotentExtendedNorm k 0 = 0 := by simp [quasinilpotentExtendedNorm]
 
@@ -222,10 +226,12 @@ theorem quasinilpotentExtendedNorm_def (T : X →L[𝕜] X) (k : ℕ) (x : X) :
 theorem pow_mul_nnnorm_le_quasinilpotentExtendedNorm (T : X →L[𝕜] X) (k r : ℕ) (x : X) :
     (k : ℝ≥0∞) ^ r * (‖(T ^ r) x‖₊ : ℝ≥0∞) ≤ T.quasinilpotentExtendedNorm k x :=
   le_iSup (fun n : ℕ ↦ (k : ℝ≥0∞) ^ n * (‖(T ^ n) x‖₊ : ℝ≥0∞)) r
+
 /-- Lower bound $\|x\| \le p_k(x)$ in $\mathbb{R}_{\ge 0}^\infty$. -/
 theorem nnnorm_le_quasinilpotentExtendedNorm (T : X →L[𝕜] X) (k : ℕ) (x : X) :
     (‖x‖₊ : ℝ≥0∞) ≤ T.quasinilpotentExtendedNorm k x := by
   simpa using T.pow_mul_nnnorm_le_quasinilpotentExtendedNorm k 0 x
+
 @[simp, grind =] theorem quasinilpotentExtendedNorm_zero_index (T : X →L[𝕜] X) (x : X) :
     T.quasinilpotentExtendedNorm 0 x = (‖x‖₊ : ℝ≥0∞) := by
   refine le_antisymm (iSup_le fun r ↦ ?_) (T.nnnorm_le_quasinilpotentExtendedNorm 0 x)
@@ -312,6 +318,7 @@ theorem mem_quasinilpotentPart_iff_quasinilpotentExtendedNorm_succ_lt_top (T : X
   rw [T.mem_quasinilpotentPart_iff_quasinilpotentExtendedNorm_lt_top]
   exact ⟨fun h k ↦ h (k + 1) (Nat.succ_pos k),
     fun h k hk ↦ Nat.succ_pred_eq_of_pos hk ▸ h (k - 1)⟩
+
 /-- Every vector in $\mathcal{H}_0(T)$ has finite extended norm $p_k(x) < \infty$ for all $k$. -/
 theorem quasinilpotentExtendedNorm_lt_top_of_mem {T : X →L[𝕜] X} {x : X}
     (hx : x ∈ T.quasinilpotentPart) (k : ℕ) : T.quasinilpotentExtendedNorm k x < ⊤ := by
@@ -332,24 +339,30 @@ def QuasinilpotentPartSpace (T : X →L[𝕜] X) : Type _ := ↥T.quasinilpotent
 namespace QuasinilpotentPartSpace
 /-- Underlying vector in $X$ of an element of `T.QuasinilpotentPartSpace`. -/
 def val {T : X →L[𝕜] X} (x : T.QuasinilpotentPartSpace) : X := Subtype.val x
+
 /-- Every element of `T.QuasinilpotentPartSpace` lies in `T.quasinilpotentPart`. -/
 theorem val_mem {T : X →L[𝕜] X} (x : T.QuasinilpotentPartSpace) : x.val ∈ T.quasinilpotentPart :=
   Subtype.property x
+
 /-- Constructor for `T.QuasinilpotentPartSpace` from a vector in `T.quasinilpotentPart`. -/
 def mk {T : X →L[𝕜] X} (x : X) (hx : x ∈ T.quasinilpotentPart) : T.QuasinilpotentPartSpace :=
   ⟨x, hx⟩
+
 @[simp, grind =] theorem val_mk {T : X →L[𝕜] X} (x : X) (hx : x ∈ T.quasinilpotentPart) :
     (mk x hx).val = x := rfl
+
 @[ext] theorem ext {T : X →L[𝕜] X} {x y : T.QuasinilpotentPartSpace} (h : x.val = y.val) :
     x = y := Subtype.ext h
 
 /-- Additive commutative group structure on `T.QuasinilpotentPartSpace`. -/
 instance instAddCommGroup (T : X →L[𝕜] X) : AddCommGroup T.QuasinilpotentPartSpace :=
   inferInstanceAs (AddCommGroup ↥T.quasinilpotentPart)
+
 /-- Module structure on `T.QuasinilpotentPartSpace` for compatible scalar rings `R`. -/
 instance instModule {R : Type*} [Semiring R] [Module R X] [SMul R 𝕜] [IsScalarTower R 𝕜 X]
     (T : X →L[𝕜] X) : Module R T.QuasinilpotentPartSpace :=
   inferInstanceAs (Module R ↥T.quasinilpotentPart)
+
 /-- Scalar tower instance on `T.QuasinilpotentPartSpace`. -/
 instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [SMul R₁ R₂]
     [Module R₁ X] [Module R₂ X] [SMul R₁ 𝕜] [SMul R₂ 𝕜]
@@ -358,12 +371,16 @@ instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [
   inferInstanceAs (IsScalarTower R₁ R₂ ↥T.quasinilpotentPart)
 
 @[simp, grind =] theorem val_zero (T : X →L[𝕜] X) : (0 : T.QuasinilpotentPartSpace).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {T : X →L[𝕜] X} (x y : T.QuasinilpotentPartSpace) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg {T : X →L[𝕜] X} (x : T.QuasinilpotentPartSpace) :
     (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub {T : X →L[𝕜] X} (x y : T.QuasinilpotentPartSpace) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_smul {R : Type*} [Semiring R] [Module R X] [SMul R 𝕜]
     [IsScalarTower R 𝕜 X] {T : X →L[𝕜] X} (c : R) (x : T.QuasinilpotentPartSpace) :
     (c • x).val = c • x.val := rfl
@@ -372,8 +389,10 @@ instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [
 def equivSubmodule (T : X →L[𝕜] X) : T.QuasinilpotentPartSpace ≃ₗ[𝕜] ↥T.quasinilpotentPart where
   toFun x := x; invFun x := x; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem coe_equivSubmodule_apply (T : X →L[𝕜] X) (x : T.QuasinilpotentPartSpace) :
     (equivSubmodule T x : X) = x.val := rfl
+
 @[simp, grind =] theorem val_equivSubmodule_symm (T : X →L[𝕜] X) (x : ↥T.quasinilpotentPart) :
     ((equivSubmodule T).symm x).val = (x : X) := rfl
 
@@ -383,6 +402,7 @@ def restrictEnd (T : X →L[𝕜] X) : T.QuasinilpotentPartSpace →ₗ[𝕜] T.
   toFun x := mk (T x.val) (T.mapsTo_quasinilpotentPart x.val_mem)
   map_add' x y := ext (map_add T x.val y.val)
   map_smul' c x := ext (map_smul T c x.val)
+
 @[simp, grind =] theorem val_restrictEnd (T : X →L[𝕜] X) (x : T.QuasinilpotentPartSpace) :
     (restrictEnd T x).val = T x.val := rfl
 end QuasinilpotentPartSpace
@@ -449,14 +469,17 @@ theorem quasinilpotentSeminorm_eq_toReal_quasinilpotentExtendedNorm (T : X →L[
 theorem norm_val_le_quasinilpotentSeminorm (T : X →L[𝕜] X) (k : ℕ)
     (x : T.QuasinilpotentPartSpace) : ‖x.val‖ ≤ T.quasinilpotentSeminorm k x := by
   simpa using T.pow_mul_norm_pow_le_quasinilpotentSeminorm k 0 x
+
 /-- The ambient norm $\|x\|$ is bounded by $p_1(x)$. -/
 theorem norm_val_le_quasinilpotentSeminorm_one (T : X →L[𝕜] X)
     (x : T.QuasinilpotentPartSpace) : ‖x.val‖ ≤ T.quasinilpotentSeminorm 1 x :=
   T.norm_val_le_quasinilpotentSeminorm 1 x
+
 @[simp, grind =] theorem quasinilpotentSeminorm_zero_index (T : X →L[𝕜] X)
     (x : T.QuasinilpotentPartSpace) : T.quasinilpotentSeminorm 0 x = ‖x.val‖ := by
   rw [quasinilpotentSeminorm_eq_toReal_quasinilpotentExtendedNorm,
     quasinilpotentExtendedNorm_zero_index]; simp
+
 @[simp, grind =] theorem quasinilpotentSeminorm_eq_zero_iff (T : X →L[𝕜] X) (k : ℕ)
     {x : T.QuasinilpotentPartSpace} : T.quasinilpotentSeminorm k x = 0 ↔ x = 0 := by
   refine ⟨fun h ↦ QuasinilpotentPartSpace.ext (norm_eq_zero.mp ?_), fun h ↦ by subst h; simp⟩
@@ -494,11 +517,13 @@ variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup X] 
 noncomputable instance QuasinilpotentPartSpace.instUniformSpace (T : X →L[𝕜] X) :
     UniformSpace T.QuasinilpotentPartSpace :=
   (SeminormFamily.moduleFilterBasis T.quasinilpotentSeminorm).toAddGroupFilterBasis.uniformSpace
+
 /-- `T.QuasinilpotentPartSpace` is a uniform additive group. -/
 instance QuasinilpotentPartSpace.instIsUniformAddGroup (T : X →L[𝕜] X) :
     IsUniformAddGroup T.QuasinilpotentPartSpace :=
   (SeminormFamily.moduleFilterBasis
     T.quasinilpotentSeminorm).toAddGroupFilterBasis.isUniformAddGroup
+
 /-- The topology of `T.QuasinilpotentPartSpace` is generated by `T.quasinilpotentSeminorm`. -/
 theorem withSeminorms_quasinilpotentSeminorm (T : X →L[𝕜] X) :
     WithSeminorms T.quasinilpotentSeminorm := ⟨rfl⟩
@@ -525,14 +550,17 @@ theorem withSeminorms_quasinilpotentSeminorm_succ (T : X →L[𝕜] X) :
 instance QuasinilpotentPartSpace.instContinuousSMul (T : X →L[𝕜] X) :
     ContinuousSMul 𝕜 T.QuasinilpotentPartSpace :=
   T.withSeminorms_quasinilpotentSeminorm.continuousSMul
+
 /-- `T.QuasinilpotentPartSpace` is locally convex over `ℝ` when `𝕜` is a normed `ℝ`-algebra. -/
 instance QuasinilpotentPartSpace.instLocallyConvexSpace [NormedSpace ℝ 𝕜] [Module ℝ X]
     [IsScalarTower ℝ 𝕜 X] (T : X →L[𝕜] X) : LocallyConvexSpace ℝ T.QuasinilpotentPartSpace :=
   T.withSeminorms_quasinilpotentSeminorm.toLocallyConvexSpace
+
 /-- `T.QuasinilpotentPartSpace` is first-countable. -/
 instance QuasinilpotentPartSpace.instFirstCountableTopology (T : X →L[𝕜] X) :
     FirstCountableTopology T.QuasinilpotentPartSpace :=
   T.withSeminorms_quasinilpotentSeminorm.firstCountableTopology
+
 /-- `T.QuasinilpotentPartSpace` is Hausdorff (`T2Space`). -/
 instance QuasinilpotentPartSpace.instT2Space (T : X →L[𝕜] X) :
     T2Space T.QuasinilpotentPartSpace := by
@@ -551,6 +579,7 @@ noncomputable def QuasinilpotentPartSpace.valCLM (T : X →L[𝕜] X) :
       ⟨{0}, 1, fun x ↦ by
         simp only [Seminorm.comp_apply, coe_normSeminorm, Finset.sup_singleton, one_smul,
           quasinilpotentSeminorm_zero_index]; exact le_rfl⟩ }
+
 @[simp, grind =] theorem QuasinilpotentPartSpace.valCLM_apply (T : X →L[𝕜] X)
     (x : T.QuasinilpotentPartSpace) : QuasinilpotentPartSpace.valCLM T x = x.val := rfl
 

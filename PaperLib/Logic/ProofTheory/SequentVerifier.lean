@@ -61,40 +61,58 @@ lemma SeqLKTree.premises_def (t : SeqLKTree α) : t.premises = match t with
 
 @[simp, grind =] lemma SeqLKTree.premises_premise (φ : Formula α) :
     (SeqLKTree.premise φ).premises = [φ] := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_init (φ : Formula α) :
     (SeqLKTree.init φ).premises = [] := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_botL :
     (SeqLKTree.botL : SeqLKTree α).premises = [] := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_topR :
     (SeqLKTree.topR : SeqLKTree α).premises = [] := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_weakL (φ : Formula α) (t : SeqLKTree α) :
     (SeqLKTree.weakL φ t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_weakR (φ : Formula α) (t : SeqLKTree α) :
     (SeqLKTree.weakR φ t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_contractL (t : SeqLKTree α) :
     (SeqLKTree.contractL t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_contractR (t : SeqLKTree α) :
     (SeqLKTree.contractR t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_focusL (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.focusL k t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_focusR (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.focusR k t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_moveFrontL (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.moveFrontL k t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_moveFrontR (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.moveFrontR k t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_complL (t : SeqLKTree α) :
     (SeqLKTree.complL t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_complR (t : SeqLKTree α) :
     (SeqLKTree.complR t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_infL (t : SeqLKTree α) :
     (SeqLKTree.infL t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_infR (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.infR t₁ t₂).premises = t₁.premises ++ t₂.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_supL (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.supL t₁ t₂).premises = t₁.premises ++ t₂.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_supR (t : SeqLKTree α) :
     (SeqLKTree.supR t).premises = t.premises := by rw [SeqLKTree.premises_def]
+
 @[simp, grind =] lemma SeqLKTree.premises_cut (φ : Formula α) (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.cut φ t₁ t₂).premises = t₁.premises ++ t₂.premises := by rw [SeqLKTree.premises_def]
 
@@ -209,42 +227,56 @@ theorem IsPropProofVerifier.ContainsLK32.of_premises {V : List Bool × List Bool
 
 section PolyHelpers
 private abbrev idB : List Bool → List Bool := id
+
 private abbrev PT {α β αΓ βΓ : Type} := @ComputableInPolyTime α β αΓ βΓ
+
 private lemma ptId {α αΓ : Type} [Finite αΓ] (ea : α → List αΓ) : PT ea ea id :=
   computableInPolyTime_id ea
+
 private lemma ptK {α β αΓ βΓ : Type} [Finite αΓ] (ea : α → List αΓ) (eb : β → List βΓ)
     (b : β) : PT ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma ptFst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ] {ea : α → List αΓ}
     {eb : β → List βΓ} : PT (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma ptSnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ] {ea : α → List αΓ}
     {eb : β → List βΓ} : PT (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma ptLen {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} (hf : PT ea idB f) :
     PT ea unaryUnit (fun x ↦ (f x).length) := hf.comp (computableInPolyTime_length idB)
+
 private lemma ptAdd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) : PT ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma ptMul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) : PT ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma ptSub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) : PT ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma ptLe {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma ptLt {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma ptEq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : PT ea unaryUnit f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma ptGetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : PT ea idB f) (hg : PT ea unaryUnit g) :
     PT ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma ptDrop {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f : α → List Bool}
     {k : α → ℕ} (hf : PT ea idB f) (hk : PT ea unaryUnit k) :
     PT ea idB (fun x ↦ (f x).drop (k x)) :=
@@ -253,20 +285,26 @@ private lemma ptDrop {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f :
     List.ext_getElem (by simp) fun i hi _ ↦ by
       simp only [List.length_map, List.length_range] at hi
       simp [List.getD_eq_getElem?_getD, show k x + i < (f x).length by omega]
+
 private lemma ptApp {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : PT ea idB f) (hg : PT ea idB g) : PT ea idB (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma ptEncSeg {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} (hf : PT ea idB f) :
     PT ea idB (fun x ↦ encodeBoolList (f x)) := hf.comp computableInPolyTime_encodeBoolList
+
 private lemma ptSegCount {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : PT ea idB f) : PT ea unaryUnit (fun x ↦ segCount (f x)) :=
   hf.comp computableInPolyTime_segCount
+
 private lemma ptSegGet {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {i : α → ℕ}
     (hf : PT ea idB f) (hi : PT ea unaryUnit i) : PT ea idB (fun x ↦ segGet (f x) (i x)) :=
   (hf.prodMk hi).comp computableInPolyTime_segGet
+
 private lemma ptBeq {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : PT ea idB f) (hg : PT ea idB g) : PT ea encodeBool (fun x ↦ listBeq (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_listBeq
+
 private abbrev ptIte := @ComputableInPolyTime.ite
 end PolyHelpers
 

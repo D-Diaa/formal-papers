@@ -178,6 +178,7 @@ private lemma integrable_of_norm_le {G : Type*} [NormedAddCommGroup G] {μ : Mea
     [IsFiniteMeasure μ] {f : Ω → G} (hf : StronglyMeasurable f) (C : ℝ) (hC : ∀ ω, ‖f ω‖ ≤ C) :
     Integrable f μ :=
   ⟨hf.aestronglyMeasurable, HasFiniteIntegral.of_bounded (C := C) (ae_of_all _ hC)⟩
+
 private lemma integrable_norm_sq_of_le {μ : Measure Ω} [IsFiniteMeasure μ] {f : Ω → E}
     (hf : StronglyMeasurable f) (C : ℝ) (hC : ∀ ω, ‖f ω‖ ≤ C) :
     Integrable (fun ω ↦ ‖f ω‖ ^ 2) μ :=
@@ -187,10 +188,13 @@ private lemma integrable_norm_sq_of_le {μ : Measure Ω} [IsFiniteMeasure μ] {f
 
 private noncomputable def normHittingTime (M : ℕ → Ω → E) (lam : ℝ) (N : ℕ) : Ω → ℕ :=
   hittingBtwn (fun k ω ↦ ‖M k ω‖) (Set.Ioi lam) 0 (N + 1)
+
 private noncomputable def goodInc (M : ℕ → Ω → E) (lam : ℝ) (N k : ℕ) (ω : Ω) : E :=
   {ω' | k + 1 < normHittingTime M lam N ω'}.indicator (fun ω' ↦ M (k + 1) ω' - M k ω') ω
+
 private noncomputable def jumpInc (M : ℕ → Ω → E) (lam : ℝ) (N k : ℕ) (ω : Ω) : E :=
   {ω' | normHittingTime M lam N ω' = k + 1}.indicator (fun ω' ↦ M (k + 1) ω' - M k ω') ω
+
 private noncomputable def goodSum (M : ℕ → Ω → E) (lam : ℝ) (N n : ℕ) (ω : Ω) : E :=
   ∑ k ∈ Finset.range n, goodInc M lam N k ω
 
@@ -198,14 +202,17 @@ private lemma isStoppingTime_normHittingTime {M : ℕ → Ω → E} (hM : Strong
     (lam : ℝ) (N : ℕ) : IsStoppingTime ℱ (fun ω ↦ (normHittingTime M lam N ω : WithTop ℕ)) :=
   (show StronglyAdapted ℱ (fun k ω ↦ ‖M k ω‖) from fun k ↦ (hM k).norm).adapted
     |>.isStoppingTime_hittingBtwn measurableSet_Ioi
+
 private lemma measurableSet_normHittingTime_gt {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M)
     (lam : ℝ) (N k : ℕ) : MeasurableSet[ℱ k] {ω | k < normHittingTime M lam N ω} := by
   convert (isStoppingTime_normHittingTime hM lam N).measurableSet_gt k using 1; ext
   exact (Nat.cast_lt (α := WithTop ℕ)).symm
+
 private lemma measurableSet_normHittingTime_le {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M)
     (lam : ℝ) (N k : ℕ) : MeasurableSet[ℱ k] {ω | normHittingTime M lam N ω ≤ k} := by
   convert (isStoppingTime_normHittingTime hM lam N).measurableSet_le k using 1; ext
   exact (Nat.cast_le (α := WithTop ℕ)).symm
+
 private lemma measurableSet_normHittingTime_eq {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M)
     (lam : ℝ) (N k : ℕ) : MeasurableSet[ℱ k] {ω | normHittingTime M lam N ω = k} := by
   convert (isStoppingTime_normHittingTime hM lam N).measurableSet_eq k using 1; ext
@@ -214,6 +221,7 @@ private lemma measurableSet_normHittingTime_eq {M : ℕ → Ω → E} (hM : Stro
 private lemma norm_le_of_lt_normHittingTime {M : ℕ → Ω → E} {lam : ℝ} {N k : ℕ} {ω : Ω}
     (hk : k < normHittingTime M lam N ω) : ‖M k ω‖ ≤ lam :=
   not_lt.mp (notMem_of_lt_hittingBtwn hk (Nat.zero_le k))
+
 private lemma norm_goodInc_le {M : ℕ → Ω → E} {lam : ℝ} (hlam : 0 ≤ lam) (N k : ℕ) (ω : Ω) :
     ‖goodInc M lam N k ω‖ ≤ 2 * lam := by
   dsimp only [goodInc]; by_cases h : k + 1 < normHittingTime M lam N ω
@@ -221,6 +229,7 @@ private lemma norm_goodInc_le {M : ℕ → Ω → E} {lam : ℝ} (hlam : 0 ≤ l
     linarith [norm_sub_le (M (k + 1) ω) (M k ω), norm_le_of_lt_normHittingTime h,
       norm_le_of_lt_normHittingTime ((Nat.lt_succ_self k).trans h)]
   · rw [Set.indicator_of_notMem h, norm_zero]; linarith
+
 private lemma goodSum_eq_ite (M : ℕ → Ω → E) (lam : ℝ) (N n : ℕ) (ω : Ω) :
     goodSum M lam N n ω = if normHittingTime M lam N ω = 0 then 0
       else M (min n (normHittingTime M lam N ω - 1)) ω - M 0 ω := by
@@ -236,6 +245,7 @@ private lemma goodSum_eq_ite (M : ℕ → Ω → E) (lam : ℝ) (N n : ℕ) (ω 
           goodInc, Set.indicator_of_mem hk, sub_add_sub_cancel']
       · rw [show min k (s - 1) = s - 1 by omega, show min (k + 1) (s - 1) = s - 1 by omega,
           goodInc, Set.indicator_of_notMem hk, add_zero]
+
 private lemma norm_goodSum_le {M : ℕ → Ω → E} {lam : ℝ} (hlam : 0 ≤ lam) (N n : ℕ) (ω : Ω) :
     ‖goodSum M lam N n ω‖ ≤ 2 * lam := by
   let s := normHittingTime M lam N ω; rw [goodSum_eq_ite]; split_ifs with hs0
@@ -243,20 +253,24 @@ private lemma norm_goodSum_le {M : ℕ → Ω → E} {lam : ℝ} (hlam : 0 ≤ l
   · linarith [norm_sub_le (M (min n (s - 1)) ω) (M 0 ω),
       norm_le_of_lt_normHittingTime (Nat.pos_of_ne_zero hs0),
       norm_le_of_lt_normHittingTime (show min n (s - 1) < s by omega)]
+
 private lemma stronglyMeasurable_goodInc {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M)
     (lam : ℝ) (N k : ℕ) : StronglyMeasurable[ℱ (k + 1)] (goodInc M lam N k) :=
   ((hM (k + 1)).sub ((hM k).mono (ℱ.mono (Nat.le_succ k)))).indicator
     (measurableSet_normHittingTime_gt hM lam N (k + 1))
+
 private lemma stronglyMeasurable_goodSum {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M)
     (lam : ℝ) (N n : ℕ) : StronglyMeasurable[ℱ n] (goodSum M lam N n) :=
   (show goodSum M lam N n = ∑ k ∈ Finset.range n, goodInc M lam N k by ext ω; simp [goodSum]) ▸
     Finset.stronglyMeasurable_sum _ fun k hk ↦ (stronglyMeasurable_goodInc hM lam N k).mono
       (ℱ.mono (Nat.succ_le_of_lt (Finset.mem_range.mp hk)))
+
 private lemma integrable_norm_goodInc_sq {μ : Measure Ω} [IsFiniteMeasure μ]
     {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M) {lam : ℝ} (hlam : 0 ≤ lam) (N k : ℕ) :
     Integrable (fun ω ↦ ‖goodInc M lam N k ω‖ ^ 2) μ :=
   integrable_norm_sq_of_le ((stronglyMeasurable_goodInc hM lam N k).mono (ℱ.le (k + 1))) (2 * lam)
     (norm_goodInc_le hlam N k)
+
 private lemma integrable_norm_goodSum {μ : Measure Ω} [IsFiniteMeasure μ]
     {M : ℕ → Ω → E} (hM : StronglyAdapted ℱ M) {lam : ℝ} (hlam : 0 ≤ lam) (N n : ℕ) :
     Integrable (fun ω ↦ ‖goodSum M lam N n ω‖) μ :=
@@ -275,6 +289,7 @@ private lemma integrable_inner_of_norm_le {u v : Ω → E} (hu : StronglyMeasura
   (hv.norm.const_mul C).mono' (hu.aestronglyMeasurable.inner hv.aestronglyMeasurable)
     (ae_of_all _ fun ω ↦ (norm_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_right (hC ω) (norm_nonneg _)))
+
 private lemma mul_measureReal_normHittingTime_le {M : ℕ → Ω → E} (hM : Martingale M ℱ μ)
     {lam : ℝ} (hlam : 0 < lam) (N : ℕ) :
     lam * μ.real {ω | normHittingTime M lam N ω ≤ N} ≤ ∫ ω, ‖M N ω‖ ∂μ := by
@@ -290,6 +305,7 @@ private lemma mul_measureReal_normHittingTime_le {M : ℕ → Ω → E} (hM : Ma
   have htoReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hdoob
   rwa [ENNReal.toReal_mul, ENNReal.coe_toReal, ← Measure.real_def,
     ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ norm_nonneg _)] at htoReal
+
 private lemma integral_norm_goodSum_terminal_le {M : ℕ → Ω → E} (hM : Martingale M ℱ μ)
     {lam : ℝ} (hlam : 0 < lam) (N : ℕ) :
     ∫ ω, ‖goodSum M lam N N ω‖ ∂μ ≤ 3 * ∫ ω, ‖M N ω‖ ∂μ := by
@@ -316,6 +332,7 @@ private lemma integral_norm_goodSum_terminal_le {M : ℕ → Ω → E} (hM : Mar
   have h0_le : ∫ ω, ‖M 0 ω‖ ∂μ ≤ ∫ ω, ‖M N ω‖ ∂μ := by
     simpa only [Measure.restrict_univ] using hsub.setIntegral_le (Nat.zero_le N) MeasurableSet.univ
   linarith [mul_measureReal_normHittingTime_le hM hlam N]
+
 private lemma neg_integral_inner_goodInc_le {M : ℕ → Ω → E} (hM : Martingale M ℱ μ)
     {lam : ℝ} (hlam : 0 < lam) (N k : ℕ) :
     -(∫ ω, inner ℝ (goodSum M lam N k ω) (goodInc M lam N k ω) ∂μ) ≤
@@ -366,6 +383,7 @@ private lemma neg_integral_inner_goodInc_le {M : ℕ → Ω → E} (hM : Marting
       fun ω ↦ (real_inner_le_norm _ _).trans
         (mul_le_mul_of_nonneg_right (norm_goodSum_le hlam.le N k ω) (norm_nonneg _))
   linarith
+
 private lemma sum_integral_norm_jumpInc_le {M : ℕ → Ω → E} (hM : Martingale M ℱ μ)
     {lam : ℝ} (hlam : 0 < lam) (N : ℕ) :
     (∑ k ∈ Finset.range N, ∫ ω, ‖jumpInc M lam N k ω‖ ∂μ) ≤ 2 * ∫ ω, ‖M N ω‖ ∂μ := by
@@ -416,6 +434,7 @@ private lemma sum_integral_norm_jumpInc_le {M : ℕ → Ω → E} (hM : Martinga
   rw [integral_add (hsub.integrable N) ((integrable_const lam).indicator hset_le_meas),
     integral_indicator_const _ hset_le_meas, smul_eq_mul, mul_comm _ lam] at hdom
   linarith [mul_measureReal_normHittingTime_le hM hlam N]
+
 private lemma integral_sum_norm_goodInc_sq_le {M : ℕ → Ω → E} (hM : Martingale M ℱ μ)
     {lam : ℝ} (hlam : 0 < lam) (N : ℕ) :
     ∫ ω, (∑ k ∈ Finset.range N, ‖goodInc M lam N k ω‖ ^ 2) ∂μ ≤

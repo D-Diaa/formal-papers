@@ -95,64 +95,80 @@ section PartialCubeAndTheta
 /-- A simple graph `G` is a *partial cube* if it embeds isometrically into `hypercubeGraph n`. -/
 @[expose] def IsPartialCube {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ (n : ℕ) (f : V → (Fin n → Bool)), IsIsometricEmbedding G (hypercubeGraph n) f
+
 theorem isPartialCube_def {V : Type*} (G : SimpleGraph V) :
     IsPartialCube G =
       ∃ (n : ℕ) (f : V → (Fin n → Bool)), IsIsometricEmbedding G (hypercubeGraph n) f := rfl
+
 @[grind =] theorem isPartialCube_iff {V : Type*} {G : SimpleGraph V} :
     IsPartialCube G ↔
       ∃ (n : ℕ) (f : V → (Fin n → Bool)), IsIsometricEmbedding G (hypercubeGraph n) f := Iff.rfl
+
 /-- Every hypercube graph `hypercubeGraph n` is a partial cube. -/
 theorem isPartialCube_hypercubeGraph (n : ℕ) : IsPartialCube (hypercubeGraph n) :=
   ⟨n, id, isIsometricEmbedding_id (hypercubeGraph n)⟩
+
 /-- The edgeless graph `⊥` on a subsingleton vertex type is a partial cube. -/
 theorem isPartialCube_bot_of_subsingleton {V : Type*} [Subsingleton V] :
     IsPartialCube (⊥ : SimpleGraph V) :=
   ⟨0, fun _ ↦ Fin.elim0, fun u v ↦ by obtain rfl := Subsingleton.elim u v; simp⟩
+
 /-- Every partial cube is preconnected. -/
 theorem IsPartialCube.preconnected {V : Type*} {G : SimpleGraph V} (hG : IsPartialCube G) :
     G.Preconnected := let ⟨n, _, hf⟩ := hG; hf.preconnected (preconnected_hypercubeGraph n)
+
 /-- Every partial cube on a nonempty vertex type is connected. -/
 theorem IsPartialCube.connected {V : Type*} [Nonempty V] {G : SimpleGraph V}
     (hG : IsPartialCube G) : G.Connected := ⟨hG.preconnected⟩
+
 /-- Every partial cube is bipartite. -/
 theorem IsPartialCube.isBipartite {V : Type*} {G : SimpleGraph V} (hG : IsPartialCube G) :
     G.IsBipartite := let ⟨n, _, hf⟩ := hG; hf.isBipartite (isBipartite_hypercubeGraph n)
+
 /-- Every partial cube has a finite vertex type. -/
 theorem IsPartialCube.finite {V : Type*} {G : SimpleGraph V} (hG : IsPartialCube G) : Finite V :=
   let ⟨_, _, hf⟩ := hG; Finite.of_injective _ hf.injective
+
 /-- Graph isomorphisms preserve `PaperLib.SimpleGraph.IsPartialCube`. -/
 theorem Iso.isPartialCube_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     IsPartialCube G ↔ IsPartialCube H :=
   ⟨fun ⟨n, f, hf⟩ ↦ ⟨n, f ∘ e.symm, hf.comp (Iso.isIsometricEmbedding e.symm)⟩,
     fun ⟨n, f, hf⟩ ↦ ⟨n, f ∘ e, hf.comp (Iso.isIsometricEmbedding e)⟩⟩
+
 /-- Every isometric induced subgraph of a partial cube is a partial cube. -/
 theorem IsIsometricSet.isPartialCube_induce {V : Type*} {G : SimpleGraph V} {S : Set V}
     (hS : IsIsometricSet G S) (hG : IsPartialCube G) : IsPartialCube (G.induce S) :=
   let ⟨n, f, hf⟩ := hG; ⟨n, f ∘ Subtype.val, hf.comp hS.isIsometricEmbedding⟩
+
 /-- Every geodesically convex induced subgraph of a partial cube is a partial cube. -/
 theorem IsGeodesicallyConvexSet.isPartialCube_induce {V : Type*} {G : SimpleGraph V} {S : Set V}
     (hS : IsGeodesicallyConvexSet G S) (hG : IsPartialCube G) : IsPartialCube (G.induce S) :=
   hS.isIsometricSet.isPartialCube_induce hG
+
 /-- The complete graph $K_3$ on `Fin 3` is **not** a partial cube because it is not bipartite. -/
 theorem not_isPartialCube_completeGraph_fin_three : ¬ IsPartialCube (⊤ : SimpleGraph (Fin 3)) := by
   intro hG; obtain ⟨c⟩ := hG.isBipartite
   have h01 : c 0 ≠ c 1 := c.valid (by decide)
   have h02 : c 0 ≠ c 2 := c.valid (by decide)
   have h12 : c 1 ≠ c 2 := c.valid (by decide); omega
+
 /-- The *Djoković–Winkler relation* `Θ` on `G.edgeSet`: `e₁ = s(w, x)` and `e₂ = s(y, z)` satisfy
 `djokovicWinkler G e₁ e₂` if `G.dist w y + G.dist x z ≠ G.dist w z + G.dist x y`. -/
 @[expose] def djokovicWinkler {V : Type*} (G : SimpleGraph V) (e₁ e₂ : G.edgeSet) : Prop :=
   ∃ w x y z : V, e₁.1 = s(w, x) ∧ e₂.1 = s(y, z) ∧
     G.dist w y + G.dist x z ≠ G.dist w z + G.dist x y
+
 theorem djokovicWinkler_def {V : Type*} (G : SimpleGraph V) (e₁ e₂ : G.edgeSet) :
     djokovicWinkler G e₁ e₂ = (∃ w x y z : V, e₁.1 = s(w, x) ∧ e₂.1 = s(y, z) ∧
       G.dist w y + G.dist x z ≠ G.dist w z + G.dist x y) := rfl
+
 private lemma dist_cross_ne_congr {V : Type*} (G : SimpleGraph V) {w x y z w' x' y' z' : V}
     (h₁ : (s(w, x) : Sym2 V) = s(w', x')) (h₂ : (s(y, z) : Sym2 V) = s(y', z'))
     (hne : G.dist w y + G.dist x z ≠ G.dist w z + G.dist x y) :
     G.dist w' y' + G.dist x' z' ≠ G.dist w' z' + G.dist x' y' := by
   rcases Sym2.eq_iff.mp h₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases Sym2.eq_iff.mp h₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+
 /-- Universal endpoint-ordering characterization of `PaperLib.SimpleGraph.djokovicWinkler`. -/
 theorem djokovicWinkler_forall {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} :
     djokovicWinkler G e₁ e₂ ↔ ∀ w x y z : V, e₁.1 = s(w, x) → e₂.1 = s(y, z) →
@@ -162,11 +178,13 @@ theorem djokovicWinkler_forall {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.ed
   rcases e₁ with ⟨a, _⟩; rcases e₂ with ⟨b, _⟩
   induction a using Sym2.ind with | _ w x =>
   induction b using Sym2.ind with | _ y z => exact ⟨w, x, y, z, rfl, rfl, h w x y z rfl rfl⟩
+
 @[simp, grind =] theorem djokovicWinkler_mk {V : Type*} {G : SimpleGraph V} {w x y z : V}
     (h₁ : s(w, x) ∈ G.edgeSet) (h₂ : s(y, z) ∈ G.edgeSet) :
     djokovicWinkler G ⟨s(w, x), h₁⟩ ⟨s(y, z), h₂⟩ ↔
       G.dist w y + G.dist x z ≠ G.dist w z + G.dist x y :=
   ⟨fun h ↦ djokovicWinkler_forall.mp h w x y z rfl rfl, fun h ↦ ⟨w, x, y, z, rfl, rfl, h⟩⟩
+
 /-- The Djoković–Winkler relation `Θ` is reflexive on `G.edgeSet` for every simple graph `G`. -/
 theorem djokovicWinkler_refl {V : Type*} (G : SimpleGraph V) (e : G.edgeSet) :
     djokovicWinkler G e e := by
@@ -174,6 +192,7 @@ theorem djokovicWinkler_refl {V : Type*} (G : SimpleGraph V) (e : G.edgeSet) :
   have hadj : G.Adj w x := G.mem_edgeSet.mp ha
   rw [djokovicWinkler_mk, G.dist_self, G.dist_self, G.dist_eq_one_iff_adj.mpr hadj,
     G.dist_eq_one_iff_adj.mpr hadj.symm]; decide
+
 /-- The Djoković–Winkler relation `Θ` is symmetric on `G.edgeSet` for every simple graph `G`. -/
 theorem djokovicWinkler_symm {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.edgeSet}
     (h : djokovicWinkler G e₁ e₂) : djokovicWinkler G e₂ e₁ := by
@@ -181,54 +200,70 @@ theorem djokovicWinkler_symm {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.edge
   have : G.dist y w = G.dist w y := G.dist_comm; have : G.dist z x = G.dist x z := G.dist_comm
   have : G.dist y x = G.dist x y := G.dist_comm; have : G.dist z w = G.dist w z := G.dist_comm
   exact ⟨y, z, w, x, he₂, he₁, by omega⟩
+
 /-- The transitive closure `Θ*` of the Djoković–Winkler relation `Θ` on `G.edgeSet`. -/
 @[expose] def djokovicWinklerStar {V : Type*} (G : SimpleGraph V) : G.edgeSet → G.edgeSet → Prop :=
   Relation.TransGen (djokovicWinkler G)
+
 theorem djokovicWinklerStar_def {V : Type*} (G : SimpleGraph V) :
     djokovicWinklerStar G = Relation.TransGen (djokovicWinkler G) := rfl
+
 /-- Reflexivity of `PaperLib.SimpleGraph.djokovicWinklerStar`. -/
 theorem djokovicWinklerStar_refl {V : Type*} (G : SimpleGraph V) (e : G.edgeSet) :
     djokovicWinklerStar G e e := Relation.TransGen.single (djokovicWinkler_refl G e)
+
 /-- Symmetry of `PaperLib.SimpleGraph.djokovicWinklerStar`. -/
 theorem djokovicWinklerStar_symm {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.edgeSet}
     (h : djokovicWinklerStar G e₁ e₂) : djokovicWinklerStar G e₂ e₁ := by
   induction h with
   | single h₁ => exact Relation.TransGen.single (djokovicWinkler_symm h₁)
   | tail _ h₂ ih => exact Relation.TransGen.head (djokovicWinkler_symm h₂) ih
+
 /-- Transitivity of `PaperLib.SimpleGraph.djokovicWinklerStar`. -/
 theorem djokovicWinklerStar_trans {V : Type*} {G : SimpleGraph V} {e₁ e₂ e₃ : G.edgeSet}
     (h₁₂ : djokovicWinklerStar G e₁ e₂) (h₂₃ : djokovicWinklerStar G e₂ e₃) :
     djokovicWinklerStar G e₁ e₃ := h₁₂.trans h₂₃
+
 /-- `PaperLib.SimpleGraph.djokovicWinklerStar` is an equivalence relation on `G.edgeSet`. -/
 theorem equivalence_djokovicWinklerStar {V : Type*} (G : SimpleGraph V) :
     Equivalence (djokovicWinklerStar G) :=
   ⟨djokovicWinklerStar_refl G, djokovicWinklerStar_symm, djokovicWinklerStar_trans⟩
+
 /-- The `Setoid` on `G.edgeSet` induced by `PaperLib.SimpleGraph.djokovicWinklerStar` (`Θ*`). -/
 @[expose] def thetaSetoid {V : Type*} (G : SimpleGraph V) : Setoid G.edgeSet :=
   ⟨djokovicWinklerStar G, equivalence_djokovicWinklerStar G⟩
+
 theorem thetaSetoid_def {V : Type*} (G : SimpleGraph V) :
     thetaSetoid G = ⟨djokovicWinklerStar G, equivalence_djokovicWinklerStar G⟩ := rfl
+
 @[simp, grind =] theorem thetaSetoid_rel {V : Type*} {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} :
     thetaSetoid G e₁ e₂ ↔ djokovicWinklerStar G e₁ e₂ := Iff.rfl
+
 /-- The quotient type `E(G) / Θ*` of `Θ*`-equivalence classes of edges of `G`. -/
 @[expose] def ThetaClass {V : Type*} (G : SimpleGraph V) : Type _ := Quotient (thetaSetoid G)
+
 /-- Over a finite vertex type, `ThetaClass G` is finite. -/
 instance instFiniteThetaClass {V : Type*} [Finite V] (G : SimpleGraph V) :
     Finite (ThetaClass G) :=
   Quot.finite _
+
 /-- The set of edges `e ∈ G.edgeSet` belonging to a given `Θ*`-class `F : ThetaClass G`. -/
 @[expose] def thetaClassEdgeSet {V : Type*} (G : SimpleGraph V) (F : ThetaClass G) :
     Set (Sym2 V) :=
   {e : Sym2 V | ∃ he : e ∈ G.edgeSet, (⟦⟨e, he⟩⟧ : ThetaClass G) = F}
+
 theorem thetaClassEdgeSet_def {V : Type*} (G : SimpleGraph V) (F : ThetaClass G) :
     thetaClassEdgeSet G F =
       {e : Sym2 V | ∃ he : e ∈ G.edgeSet, (⟦⟨e, he⟩⟧ : ThetaClass G) = F} := rfl
+
 @[grind =] theorem mem_thetaClassEdgeSet_iff {V : Type*} {G : SimpleGraph V}
     {F : ThetaClass G} {e : Sym2 V} :
     e ∈ thetaClassEdgeSet G F ↔ ∃ he : e ∈ G.edgeSet, (⟦⟨e, he⟩⟧ : ThetaClass G) = F := Iff.rfl
+
 /-- Every `Θ*`-class edge set is a subset of `G.edgeSet`. -/
 theorem thetaClassEdgeSet_subset_edgeSet {V : Type*} (G : SimpleGraph V) (F : ThetaClass G) :
     thetaClassEdgeSet G F ⊆ G.edgeSet := fun _ ⟨he, _⟩ ↦ he
+
 /-- Every `Θ*`-class `F : ThetaClass G` has a nonempty underlying edge set. -/
 theorem nonempty_thetaClassEdgeSet {V : Type*} (G : SimpleGraph V) (F : ThetaClass G) :
     (thetaClassEdgeSet G F).Nonempty := Quotient.inductionOn F fun e ↦ ⟨e.1, e.2, rfl⟩
@@ -250,15 +285,18 @@ theorem IsIsometricEmbedding.existsUnique_hypercubeEdgeCoord
     ⟨fun h ↦ h u₀ v₀ rfl, fun hj u v huv ↦ by
       rcases Sym2.eq_iff.mp huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [hj, hj.symm]⟩
   exact ⟨i, (hiff i).mpr hne, fun j hj ↦ huniq j ((hiff j).mp hj)⟩
+
 /-- The unique coordinate in `Fin n` flipped across `e : G.edgeSet` under `hf`. -/
 @[expose] noncomputable def IsIsometricEmbedding.hypercubeEdgeCoord
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (e : G.edgeSet) : Fin n :=
   (hf.existsUnique_hypercubeEdgeCoord e).choose
+
 /-- The coordinate `hf.hypercubeEdgeCoord e` differs across the endpoints of `e`. -/
 theorem IsIsometricEmbedding.hypercubeEdgeCoord_spec
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (e : G.edgeSet) {u v : V}
     (huv : e.1 = s(u, v)) : f u (hf.hypercubeEdgeCoord e) ≠ f v (hf.hypercubeEdgeCoord e) :=
   (hf.existsUnique_hypercubeEdgeCoord e).choose_spec.1 u v huv
+
 /-- Uniqueness characterization of `IsIsometricEmbedding.hypercubeEdgeCoord`. -/
 theorem IsIsometricEmbedding.hypercubeEdgeCoord_eq_iff
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) {u v : V} (h : s(u, v) ∈ G.edgeSet)
@@ -266,12 +304,14 @@ theorem IsIsometricEmbedding.hypercubeEdgeCoord_eq_iff
   refine ⟨fun hi ↦ hi ▸ hf.hypercubeEdgeCoord_spec ⟨s(u, v), h⟩ rfl, fun hne ↦ ?_⟩
   symm; refine (hf.existsUnique_hypercubeEdgeCoord ⟨s(u, v), h⟩).choose_spec.2 i fun _ _ huv ↦ ?_
   rcases Sym2.eq_iff.mp huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exacts [hne, hne.symm]
+
 /-- Every coordinate `j ≠ hf.hypercubeEdgeCoord e` agrees across the endpoints of `e`. -/
 theorem IsIsometricEmbedding.apply_eq_of_ne_hypercubeEdgeCoord
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) {e : G.edgeSet} {u v : V}
     (huv : e.1 = s(u, v)) {j : Fin n} (hj : j ≠ hf.hypercubeEdgeCoord e) : f u j = f v j := by
   by_contra hne; rcases e with ⟨a, ha⟩; dsimp only at huv; subst huv
   exact hj ((hf.hypercubeEdgeCoord_eq_iff ha j).mpr hne).symm
+
 /-- **Flipped-Coordinate Characterization of `Θ`**: along any isometric embedding `hf` of `G` into
 `hypercubeGraph n`, two edges satisfy `djokovicWinkler G e₁ e₂` iff they flip the same coordinate.
 -/
@@ -322,10 +362,12 @@ theorem IsPartialCube.djokovicWinkler_trans (hG : IsPartialCube G) {e₁ e₂ e�
     djokovicWinkler G e₁ e₃ := by
   obtain ⟨n, f, hf⟩ := hG
   rw [hf.djokovicWinkler_iff_hypercubeEdgeCoord_eq] at h₁₂ h₂₃ ⊢; exact h₁₂.trans h₂₃
+
 /-- On any partial cube `G`, `djokovicWinkler G` is an equivalence relation on `G.edgeSet`. -/
 theorem IsPartialCube.equivalence_djokovicWinkler (hG : IsPartialCube G) :
     Equivalence (djokovicWinkler G) :=
   ⟨djokovicWinkler_refl G, djokovicWinkler_symm, hG.djokovicWinkler_trans⟩
+
 /-- On any partial cube `G`, `djokovicWinklerStar G = djokovicWinkler G` (`Θ* = Θ`). -/
 theorem IsPartialCube.djokovicWinklerStar_eq (hG : IsPartialCube G) :
     djokovicWinklerStar G = djokovicWinkler G := by
@@ -333,6 +375,7 @@ theorem IsPartialCube.djokovicWinklerStar_eq (hG : IsPartialCube G) :
   induction h with
   | single h₁ => exact h₁
   | tail _ h₂ ih => exact hG.djokovicWinkler_trans ih h₂
+
 /-- On any partial cube `G`, `(⟦e₁⟧ : ThetaClass G) = ⟦e₂⟧ ↔ djokovicWinkler G e₁ e₂`. -/
 theorem IsPartialCube.thetaClass_eq_iff (hG : IsPartialCube G) {e₁ e₂ : G.edgeSet} :
     (⟦e₁⟧ : ThetaClass G) = ⟦e₂⟧ ↔ djokovicWinkler G e₁ e₂ := by
@@ -347,9 +390,11 @@ variable {V : Type*} {G : SimpleGraph V} {n : ℕ} {f : V → (Fin n → Bool)}
   Quotient.lift hf.hypercubeEdgeCoord fun _ _ h ↦
     hf.djokovicWinkler_iff_hypercubeEdgeCoord_eq.mp
       ((IsPartialCube.djokovicWinklerStar_eq ⟨n, f, hf⟩) ▸ h)
+
 @[simp, grind =] theorem IsIsometricEmbedding.thetaClassCoord_mk
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (e : G.edgeSet) :
     hf.thetaClassCoord ⟦e⟧ = hf.hypercubeEdgeCoord e := rfl
+
 /-- Different `Θ`-classes flip distinct coordinates in `Fin n`. -/
 theorem IsIsometricEmbedding.thetaClassCoord_injective
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) : Function.Injective hf.thetaClassCoord := by
@@ -357,6 +402,7 @@ theorem IsIsometricEmbedding.thetaClassCoord_injective
   induction F₂ using Quotient.inductionOn with | _ e₂ =>
   exact fun h ↦ (IsPartialCube.thetaClass_eq_iff ⟨n, f, hf⟩).mpr
     (hf.djokovicWinkler_iff_hypercubeEdgeCoord_eq.mpr h)
+
 /-- A coordinate `i : Fin n` lies in `Set.range hf.thetaClassCoord` iff `i` is active on `V`. -/
 theorem IsIsometricEmbedding.mem_range_thetaClassCoord_iff
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) {i : Fin n} :
@@ -373,6 +419,7 @@ theorem IsIsometricEmbedding.mem_range_thetaClassCoord_iff
       · exact ⟨⟦⟨s(a, b), G.mem_edgeSet.mpr hadj⟩⟧,
           (hf.hypercubeEdgeCoord_eq_iff (G.mem_edgeSet.mpr hadj) i).mpr hab⟩
       · push Not at hab; exact ih (hab ▸ hne)
+
 /-- Every coordinate half-space `{w : V | f w i = b}` is geodesically convex in `G`. -/
 theorem IsIsometricEmbedding.isGeodesicallyConvexSet_fiber
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (i : Fin n) (b : Bool) :
@@ -388,6 +435,7 @@ theorem IsIsometricEmbedding.isGeodesicallyConvexSet_fiber
   have hi := (Finset.sum_eq_sum_iff_of_le hle).mp hd i (Finset.mem_univ i)
   have hu' : f u i = b := hu; have hv' : f v i = b := hv
   rw [hu', hv'] at hi; change f x i = b; cases hxi : f x i <;> cases b <;> simp_all
+
 /-- For every `F : ThetaClass G` and `b : Bool`, `{w | f w (hf.thetaClassCoord F) = b}` is
 nonempty. -/
 theorem IsIsometricEmbedding.nonempty_fiber_thetaClassCoord
@@ -399,6 +447,7 @@ theorem IsIsometricEmbedding.nonempty_fiber_thetaClassCoord
   · refine ⟨v, ?_⟩
     cases hfu : f u (hf.thetaClassCoord F) <;> cases hfv : f v (hf.thetaClassCoord F) <;>
       cases b <;> simp_all
+
 /-- For every `F : ThetaClass G`, the `false` and `true` coordinate fibers at
 `hf.thetaClassCoord F` are disjoint. -/
 theorem IsIsometricEmbedding.disjoint_fiber_thetaClassCoord
@@ -406,6 +455,7 @@ theorem IsIsometricEmbedding.disjoint_fiber_thetaClassCoord
     Disjoint {w : V | f w (hf.thetaClassCoord F) = false}
       {w : V | f w (hf.thetaClassCoord F) = true} :=
   Set.disjoint_left.mpr fun _ h₀ h₁ ↦ Bool.false_ne_true (h₀.symm.trans h₁)
+
 /-- For every `F : ThetaClass G`, the `false` and `true` coordinate fibers at
 `hf.thetaClassCoord F` partition `Set.univ`. -/
 theorem IsIsometricEmbedding.fiber_thetaClassCoord_false_union_true
@@ -413,12 +463,14 @@ theorem IsIsometricEmbedding.fiber_thetaClassCoord_false_union_true
     {w : V | f w (hf.thetaClassCoord F) = false} ∪
       {w : V | f w (hf.thetaClassCoord F) = true} = Set.univ := by
   ext w; cases f w (hf.thetaClassCoord F) <;> simp
+
 /-- The induced subgraph on `{w : V | f w (hf.thetaClassCoord F) = b}` is connected. -/
 theorem IsIsometricEmbedding.connected_induce_fiber_thetaClassCoord
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (F : ThetaClass G) (b : Bool) :
     (G.induce {w : V | f w (hf.thetaClassCoord F) = b}).Connected :=
   (hf.isGeodesicallyConvexSet_fiber (hf.thetaClassCoord F) b).connected_induce
     (hf.nonempty_fiber_thetaClassCoord F b) (hf.preconnected (preconnected_hypercubeGraph n))
+
 /-- `s(u, v) ∈ thetaClassEdgeSet G F` iff `G.Adj u v` and `u, v` differ at `hf.thetaClassCoord F`.
 -/
 theorem IsIsometricEmbedding.mem_thetaClassEdgeSet_iff
@@ -431,6 +483,7 @@ theorem IsIsometricEmbedding.mem_thetaClassEdgeSet_iff
   · refine ⟨G.mem_edgeSet.mpr hadj, hf.thetaClassCoord_injective ?_⟩
     rw [hf.thetaClassCoord_mk]
     exact (hf.hypercubeEdgeCoord_eq_iff (G.mem_edgeSet.mpr hadj) _).mpr hne
+
 /-- `thetaClassEdgeSet G F` is the exact edge cut between the `false` and `true` coordinate fibers.
 -/
 theorem IsIsometricEmbedding.mem_thetaClassEdgeSet_iff_cut
@@ -443,6 +496,7 @@ theorem IsIsometricEmbedding.mem_thetaClassEdgeSet_iff_cut
   rw [hf.mem_thetaClassEdgeSet_iff]; refine and_congr_right fun _ ↦ ?_
   simp only [Set.mem_ofPred_eq]
   cases f u (hf.thetaClassCoord F) <;> cases f v (hf.thetaClassCoord F) <;> decide
+
 /-- Adjacency in `G.deleteEdges (thetaClassEdgeSet G F)` holds iff `G.Adj u v` and `u, v` agree at
 coordinate `hf.thetaClassCoord F`. -/
 theorem IsIsometricEmbedding.deleteEdges_thetaClassEdgeSet_adj_iff
@@ -450,6 +504,7 @@ theorem IsIsometricEmbedding.deleteEdges_thetaClassEdgeSet_adj_iff
     (G.deleteEdges (thetaClassEdgeSet G F)).Adj u v ↔
       G.Adj u v ∧ f u (hf.thetaClassCoord F) = f v (hf.thetaClassCoord F) := by
   rw [deleteEdges_adj, hf.mem_thetaClassEdgeSet_iff]; tauto
+
 /-- Reachability in `G.deleteEdges (thetaClassEdgeSet G F)` iff equality at `hf.thetaClassCoord F`.
 -/
 theorem IsIsometricEmbedding.reachable_deleteEdges_thetaClassEdgeSet_iff
@@ -465,6 +520,7 @@ theorem IsIsometricEmbedding.reachable_deleteEdges_thetaClassEdgeSet_iff
       (hf.preconnected (preconnected_hypercubeGraph n))) ⟨u, rfl⟩ ⟨v, heq.symm⟩
     exact (p.map { toFun := Subtype.val, map_rel' := fun {x y} hxy ↦
       (hf.deleteEdges_thetaClassEdgeSet_adj_iff F).mpr ⟨hxy, x.2.trans y.2.symm⟩ }).reachable
+
 /-- Canonical equivalence `(G.deleteEdges (thetaClassEdgeSet G F)).ConnectedComponent ≃ Bool`. -/
 @[expose] noncomputable def IsIsometricEmbedding.deleteEdgesThetaClassComponentEquivBool
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (F : ThetaClass G) :
@@ -479,11 +535,13 @@ theorem IsIsometricEmbedding.reachable_deleteEdges_thetaClassEdgeSet_iff
       hf.reachable_deleteEdges_thetaClassEdgeSet_iff]
     exact (hf.nonempty_fiber_thetaClassCoord F (f w (hf.thetaClassCoord F))).some_mem
   right_inv b := (hf.nonempty_fiber_thetaClassCoord F b).some_mem
+
 @[simp, grind =] theorem IsIsometricEmbedding.deleteEdgesThetaClassComponentEquivBool_mk
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (F : ThetaClass G) (w : V) :
     hf.deleteEdgesThetaClassComponentEquivBool F
       ((G.deleteEdges (thetaClassEdgeSet G F)).connectedComponentMk w) =
       f w (hf.thetaClassCoord F) := rfl
+
 @[simp, grind =] theorem IsIsometricEmbedding.supp_deleteEdgesThetaClassComponentEquivBool_symm
     (hf : IsIsometricEmbedding G (hypercubeGraph n) f) (F : ThetaClass G) (b : Bool) :
     ((hf.deleteEdgesThetaClassComponentEquivBool F).symm b).supp =
@@ -501,6 +559,7 @@ theorem IsPartialCube.card_connectedComponent_deleteEdges_thetaClassEdgeSet
     (hG : IsPartialCube G) (F : ThetaClass G) :
     Nat.card (G.deleteEdges (thetaClassEdgeSet G F)).ConnectedComponent = 2 := by
   obtain ⟨n, f, hf⟩ := hG; rw [Nat.card_congr (hf.deleteEdgesThetaClassComponentEquivBool F)]; simp
+
 /-- Every connected component `C` of `G.deleteEdges (thetaClassEdgeSet G F)` in a partial cube `G`
 has geodesically convex vertex support `C.supp` in `G`. -/
 theorem IsPartialCube.isGeodesicallyConvexSet_supp_deleteEdges_thetaClassEdgeSet
@@ -510,6 +569,7 @@ theorem IsPartialCube.isGeodesicallyConvexSet_supp_deleteEdges_thetaClassEdgeSet
   obtain ⟨n, f, hf⟩ := hG; let e := hf.deleteEdgesThetaClassComponentEquivBool F
   rw [← e.symm_apply_apply C, hf.supp_deleteEdgesThetaClassComponentEquivBool_symm]
   exact hf.isGeodesicallyConvexSet_fiber (hf.thetaClassCoord F) (e C)
+
 /-- For every connected component `C` of `G.deleteEdges (thetaClassEdgeSet G F)` in a partial cube
 `G`, the induced subgraph `G.induce C.supp` is connected. -/
 theorem IsPartialCube.connected_induce_supp_deleteEdges_thetaClassEdgeSet
@@ -518,6 +578,7 @@ theorem IsPartialCube.connected_induce_supp_deleteEdges_thetaClassEdgeSet
     (G.induce C.supp).Connected :=
   (hG.isGeodesicallyConvexSet_supp_deleteEdges_thetaClassEdgeSet F C).connected_induce
     C.nonempty_supp hG.preconnected
+
 /-- Given any two distinct connected components `C₁ ≠ C₂` of
 `G.deleteEdges (thetaClassEdgeSet G F)` in a partial cube `G`, every connected component equals
 `C₁` or `C₂`. -/
@@ -537,6 +598,7 @@ section KlavzarCutMethod
 private lemma ncard_fiber_eq_card_filter {V : Type*} [Fintype V] (p : V → Bool) (b : Bool) :
     {w : V | p w = b}.ncard = (Finset.univ.filter fun w ↦ p w = b).card := by
   classical rw [Set.ncard_eq_toFinset_card']; congr 1; ext w; simp
+
 /-- Along an isometric embedding `hf` of a finite graph `G` into `hypercubeGraph n`, the Wiener
 index equals the sum over `i : Fin n` of the `false`-fiber and `true`-fiber size products. -/
 theorem IsIsometricEmbedding.wienerIndex_eq_sum_fiber_ncard {V : Type*} [Fintype V]
@@ -566,6 +628,7 @@ theorem IsIsometricEmbedding.wienerIndex_eq_sum_fiber_ncard {V : Type*} [Fintype
       _ = 2 * ∑ i : Fin n, {w : V | f w i = false}.ncard * {w : V | f w i = true}.ncard :=
         (Finset.mul_sum _ _ _).symm
   omega
+
 /-- Along `hf`, the product of component sizes of `G.deleteEdges (thetaClassEdgeSet G F)` equals the
 product of `false`-fiber and `true`-fiber sizes at `hf.thetaClassCoord F`. -/
 theorem IsIsometricEmbedding.finprod_supp_ncard_deleteEdges_thetaClassEdgeSet {V : Type*}
@@ -578,6 +641,7 @@ theorem IsIsometricEmbedding.finprod_supp_ncard_deleteEdges_thetaClassEdgeSet {V
     finprod_eq_prod_of_fintype, Fintype.prod_bool,
     hf.supp_deleteEdgesThetaClassComponentEquivBool_symm F true,
     hf.supp_deleteEdgesThetaClassComponentEquivBool_symm F false, mul_comm]
+
 /-- **Klavžar–Gutman–Mohar Cut Method (Unordered `ThetaClass` Form)**: for every finite partial
 cube `G`, the Wiener index equals the sum over `Θ`-classes `F : ThetaClass G` of the product of the
 vertex counts of the connected components of `G.deleteEdges (thetaClassEdgeSet G F)`. -/
@@ -609,6 +673,7 @@ theorem IsPartialCube.wienerIndex_eq_finsum_thetaClass {V : Type*} [Fintype V]
       simp [hemp]
     · have hemp : {w : V | f w i = false} = ∅ := by ext w; simp [hnot w u₀, h₀]
       simp [hemp]
+
 /-- Every partial cube `G` admits an enumeration `F : Fin k ≃ ThetaClass G` of its `Θ`-classes and
 two distinct connected components `G₁ i ≠ G₂ i` exhausting
 `G.deleteEdges (thetaClassEdgeSet G (F i))` at each `i : Fin k`. -/
@@ -627,6 +692,7 @@ theorem IsPartialCube.exists_thetaClass_components {V : Type*} {G : SimpleGraph 
   rcases Bool.eq_false_or_eq_true (eqv i C) with h | h
   · exact Or.inr ((eqv i).eq_symm_apply.mpr h)
   · exact Or.inl ((eqv i).eq_symm_apply.mpr h)
+
 /-- **Klavžar–Gutman–Mohar Cut Method (Indexed `Fin k` Form)**: if `F : Fin k ≃ ThetaClass G`
 enumerates the `Θ`-classes of a finite partial cube `G` and `G₁ i ≠ G₂ i` are the two connected
 components of `G.deleteEdges (thetaClassEdgeSet G (F i))` for each `i : Fin k`, then
@@ -667,12 +733,14 @@ theorem IsHVConvex.isIsometricEmbedding_gridThermometerEmb {P : Finset (ℤ × �
       (fun u : P ↦ gridThermometerEmb x₀ y₀ W H u.1) := fun u v ↦ by
   rw [hHV.polyominoGraph_edist_eq hP u v,
     edist_hypercubeGraph_gridThermometerEmb (hBound u.1 u.2) (hBound v.1 v.2)]
+
 /-- **Orthogonally Convex Polyominoes are Partial Cubes**: every `hv`-convex polyomino `P` has a
 partial-cube contact graph `polyominoGraph P`. -/
 theorem IsHVConvex.isPartialCube_polyominoGraph {P : Finset (ℤ × ℤ)} (hHV : IsHVConvex P)
     (hP : IsPolyomino P) : IsPartialCube (polyominoGraph P) := by
   obtain ⟨x₀, y₀, W, H, hB⟩ := exists_bounding_box P
   exact ⟨W + H, _, hHV.isIsometricEmbedding_gridThermometerEmb hP hB⟩
+
 /-- **Horizontal–Vertical Cut Formula for the Wiener Index**: for any `hv`-convex polyomino
 `P ⊆ [xMin, xMax] × [yMin, yMax]`, `W(G(P))` equals the sum of half-plane cut products. -/
 theorem IsHVConvex.wienerIndex_polyominoGraph_eq_cut_sum {P : Finset (ℤ × ℤ)}
@@ -683,22 +751,27 @@ theorem IsHVConvex.wienerIndex_polyominoGraph_eq_cut_sum {P : Finset (ℤ × ℤ
         (∑ y ∈ Finset.Ico yMin yMax, (horizLowerSet P y).card * (horizUpperSet P y).card) := by
   have h2 := (two_mul_wienerIndex_eq_sum_dist (polyominoGraph P)).trans
     (hHV.sum_polyominoGraph_dist_eq_two_mul_cut_sum hP xMin xMax yMin yMax hBound); omega
+
 /-- The *horizontal-step elementary cut* $E_P^{\mathrm{hor}}(a)$ on `polyominoGraph P` across
 $x = a + 1/2$, consisting of all edges joining `(a, y) ∈ P` to `(a + 1, y) ∈ P`. -/
 @[expose] def horizStepCut (P : Finset (ℤ × ℤ)) (a : ℤ) : Set (Sym2 P) :=
   {e : Sym2 P | ∃ (y : ℤ) (ha : (a, y) ∈ P) (ha' : (a + 1, y) ∈ P),
     e = s(⟨(a, y), ha⟩, ⟨(a + 1, y), ha'⟩)}
+
 theorem horizStepCut_def (P : Finset (ℤ × ℤ)) (a : ℤ) : horizStepCut P a =
   {e : Sym2 P | ∃ (y : ℤ) (ha : (a, y) ∈ P) (ha' : (a + 1, y) ∈ P),
     e = s(⟨(a, y), ha⟩, ⟨(a + 1, y), ha'⟩)} := rfl
+
 /-- The *vertical-step elementary cut* $E_P^{\mathrm{ver}}(b)$ on `polyominoGraph P` across
 $y = b + 1/2$, consisting of all edges joining `(x, b) ∈ P` to `(x, b + 1) ∈ P`. -/
 @[expose] def vertStepCut (P : Finset (ℤ × ℤ)) (b : ℤ) : Set (Sym2 P) :=
   {e : Sym2 P | ∃ (x : ℤ) (hb : (x, b) ∈ P) (hb' : (x, b + 1) ∈ P),
     e = s(⟨(x, b), hb⟩, ⟨(x, b + 1), hb'⟩)}
+
 theorem vertStepCut_def (P : Finset (ℤ × ℤ)) (b : ℤ) : vertStepCut P b =
   {e : Sym2 P | ∃ (x : ℤ) (hb : (x, b) ∈ P) (hb' : (x, b + 1) ∈ P),
     e = s(⟨(x, b), hb⟩, ⟨(x, b + 1), hb'⟩)} := rfl
+
 /-- Endpoint characterization of `PaperLib.Combinatorics.Grid.horizStepCut`. -/
 theorem mem_horizStepCut_iff {P : Finset (ℤ × ℤ)} {a : ℤ} {u v : P} :
     s(u, v) ∈ horizStepCut P a ↔
@@ -718,6 +791,7 @@ theorem mem_horizStepCut_iff {P : Finset (ℤ × ℤ)} {a : ℤ} {u v : P} :
       have hu : u.1 = (a + 1, u.1.2) := Prod.ext hu₁ rfl
       refine ⟨u.1.2, hv ▸ v.2, hu ▸ u.2, ?_⟩
       rw [Sym2.eq_swap]; congr 1 <;> exact Subtype.ext (by assumption)
+
 /-- Endpoint characterization of `PaperLib.Combinatorics.Grid.vertStepCut`. -/
 theorem mem_vertStepCut_iff {P : Finset (ℤ × ℤ)} {b : ℤ} {u v : P} :
     s(u, v) ∈ vertStepCut P b ↔
@@ -737,16 +811,19 @@ theorem mem_vertStepCut_iff {P : Finset (ℤ × ℤ)} {b : ℤ} {u v : P} :
       have hu : u.1 = (u.1.1, b + 1) := Prod.ext rfl hu₂
       refine ⟨u.1.1, hv ▸ v.2, hu ▸ u.2, ?_⟩
       rw [Sym2.eq_swap]; congr 1 <;> exact Subtype.ext (by assumption)
+
 /-- Every edge in `horizStepCut P a` is an edge of `polyominoGraph P`. -/
 theorem horizStepCut_subset_edgeSet (P : Finset (ℤ × ℤ)) (a : ℤ) :
     horizStepCut P a ⊆ (polyominoGraph P).edgeSet := fun e he ↦ by
   induction e using Sym2.ind with | _ u v =>
   exact (polyominoGraph P).mem_edgeSet.mpr (mem_horizStepCut_iff.mp he).1
+
 /-- Every edge in `vertStepCut P b` is an edge of `polyominoGraph P`. -/
 theorem vertStepCut_subset_edgeSet (P : Finset (ℤ × ℤ)) (b : ℤ) :
     vertStepCut P b ⊆ (polyominoGraph P).edgeSet := fun e he ↦ by
   induction e using Sym2.ind with | _ u v =>
   exact (polyominoGraph P).mem_edgeSet.mpr (mem_vertStepCut_iff.mp he).1
+
 /-- Canonical equivalence `ThetaClass (polyominoGraph P) ≃ Fin (W + H)` for an `hv`-convex
 polyomino `P` with tight coordinate projections `[xMin, xMin + W]` and `[yMin, yMin + H]`. -/
 @[expose] noncomputable def IsHVConvex.polyominoThetaClassEquiv {P : Finset (ℤ × ℤ)}
@@ -767,6 +844,7 @@ polyomino `P` with tight coordinate projections `[xMin, xMin + W]` and `[yMin, y
     obtain ⟨x₁, hx₁⟩ := mem_projY.mp hyMin; obtain ⟨x₂, hx₂⟩ := mem_projY.mp hyMax
     refine ⟨⟨(x₁, yMin), hx₁⟩, ⟨(x₂, yMin + H), hx₂⟩, ?_⟩
     simp only [gridThermometerEmb_natAdd, ne_eq, decide_eq_decide]; have := k.isLt; omega
+
 /-- Under `IsHVConvex.polyominoThetaClassEquiv`, `Fin.castAdd H j` corresponds to
 `horizStepCut P (xMin + j)`. -/
 theorem IsHVConvex.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_castAdd {P : Finset (ℤ × ℤ)}
@@ -784,6 +862,7 @@ theorem IsHVConvex.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_castAdd {P : 
   ext e; induction e using Sym2.ind with | _ u v =>
   rw [hf.mem_thetaClassEdgeSet_iff, hcoord, gridThermometerEmb_castAdd, gridThermometerEmb_castAdd,
     mem_horizStepCut_iff]
+
 /-- Under `IsHVConvex.polyominoThetaClassEquiv`, `Fin.natAdd W k` corresponds to
 `vertStepCut P (yMin + k)`. -/
 theorem IsHVConvex.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_natAdd {P : Finset (ℤ × ℤ)}
@@ -801,6 +880,7 @@ theorem IsHVConvex.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_natAdd {P : F
   ext e; induction e using Sym2.ind with | _ u v =>
   rw [hf.mem_thetaClassEdgeSet_iff, hcoord, gridThermometerEmb_natAdd, gridThermometerEmb_natAdd,
     mem_vertStepCut_iff]
+
 /-- Every horizontal-step cut `horizStepCut P (xMin + j)` (`j : Fin W`) across a tight bounding box
 of an `hv`-convex polyomino is nonempty. -/
 theorem IsHVConvex.nonempty_horizStepCut {P : Finset (ℤ × ℤ)} (hHV : IsHVConvex P)
@@ -812,6 +892,7 @@ theorem IsHVConvex.nonempty_horizStepCut {P : Finset (ℤ × ℤ)} (hHV : IsHVCo
   rw [← hHV.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_castAdd hP hBound hxMin hxMax
     hyMin hyMax j]
   exact nonempty_thetaClassEdgeSet (polyominoGraph P) _
+
 /-- Every vertical-step cut `vertStepCut P (yMin + k)` (`k : Fin H`) across a tight bounding box of
 an `hv`-convex polyomino is nonempty. -/
 theorem IsHVConvex.nonempty_vertStepCut {P : Finset (ℤ × ℤ)} (hHV : IsHVConvex P)
@@ -823,6 +904,7 @@ theorem IsHVConvex.nonempty_vertStepCut {P : Finset (ℤ × ℤ)} (hHV : IsHVCon
   rw [← hHV.thetaClassEdgeSet_polyominoThetaClassEquiv_symm_natAdd hP hBound hxMin hxMax
     hyMin hyMax k]
   exact nonempty_thetaClassEdgeSet (polyominoGraph P) _
+
 /-- **Number of `Θ`-Classes of an `hv`-Convex Polyomino**: when `P` has tight projections
 `[xMin, xMin + W]` and `[yMin, yMin + H]`, `Nat.card (ThetaClass (polyominoGraph P)) = W + H`. -/
 theorem IsHVConvex.card_thetaClass_polyominoGraph {P : Finset (ℤ × ℤ)} (hHV : IsHVConvex P)
@@ -833,6 +915,7 @@ theorem IsHVConvex.card_thetaClass_polyominoGraph {P : Finset (ℤ × ℤ)} (hHV
     Nat.card (ThetaClass (polyominoGraph P)) = W + H := by
   rw [Nat.card_congr (hHV.polyominoThetaClassEquiv hP hBound hxMin hxMax hyMin hyMax),
     Nat.card_fin]
+
 private lemma mem_projX_of_walk {P : Finset (ℤ × ℤ)} {x : ℤ} {a b : P}
     (q : (polyominoGraph P).Walk a b) (hax : a.1.1 ≤ x) (hxb : x ≤ b.1.1) : x ∈ projX P := by
   induction q with
@@ -843,6 +926,7 @@ private lemma mem_projX_of_walk {P : Finset (ℤ × ℤ)} {x : ℤ} {a b : P}
     by_cases hcx : c.1.1 ≤ x
     · exact ih hcx hxb
     · exact (by omega : x = u.1.1) ▸ mem_projX.mpr ⟨u.1.2, u.2⟩
+
 private lemma projX_eq_Icc_of_isPolyomino {P : Finset (ℤ × ℤ)} (hP : IsPolyomino P) :
     ∃ (xMin : ℤ) (W : ℕ), projX P = Finset.Icc xMin (xMin + W) := by
   have hX : (projX P).Nonempty := projX_def P ▸ hP.nonempty.image Prod.fst
@@ -856,6 +940,7 @@ private lemma projX_eq_Icc_of_isPolyomino {P : Finset (ℤ × ℤ)} (hP : IsPoly
     obtain ⟨y₂, hy₂⟩ := mem_projX.mp (Finset.max'_mem (projX P) hX)
     obtain ⟨p⟩ := hP.connected ⟨(xMin, y₁), hy₁⟩ ⟨(xMax, y₂), hy₂⟩
     exact mem_projX_of_walk p h₁ (by dsimp only; omega)
+
 /-- Intrinsic projection formula for the number of `Θ`-classes of any `hv`-convex polyomino:
 `Nat.card (ThetaClass (polyominoGraph P)) = ((projX P).card - 1) + ((projY P).card - 1)`. -/
 theorem IsHVConvex.card_thetaClass_polyominoGraph_eq_proj {P : Finset (ℤ × ℤ)}
@@ -885,9 +970,12 @@ end PolyominoCuts
 section Benchmark
 /-- The five-cell orthogonally convex polyomino $\{(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)\}$. -/
 @[expose] def pendantSquareFive : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)}
+
 theorem pendantSquareFive_def :
     pendantSquareFive = {(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)} := rfl
+
 @[simp, grind =] theorem card_pendantSquareFive : pendantSquareFive.card = 5 := by decide
+
 /-- `PaperLib.Combinatorics.Grid.pendantSquareFive` is a polyomino. -/
 theorem isPolyomino_pendantSquareFive : IsPolyomino pendantSquareFive := by
   have hins : pendantSquareFive = insert (2, 0) unitSquare2x2 := by
@@ -895,12 +983,14 @@ theorem isPolyomino_pendantSquareFive : IsPolyomino pendantSquareFive := by
       Finset.mem_singleton]; tauto
   rw [hins]; exact isPolyomino_unitSquare2x2.insert_of_adj
     (by simp [unitSquare2x2_def] : ((1 : ℤ), (0 : ℤ)) ∈ unitSquare2x2) (by decide)
+
 /-- `PaperLib.Combinatorics.Grid.pendantSquareFive` is orthogonally (`hv`-)convex. -/
 theorem isHVConvex_pendantSquareFive : IsHVConvex pendantSquareFive := by
   rw [isHVConvex_iff, isRowConvex_iff, isColConvex_iff]
   refine ⟨fun _ _ _ _ _ _ h₁ h₂ ↦ ?_, fun _ _ _ _ _ _ h₁ h₂ ↦ ?_⟩ <;>
     (simp only [pendantSquareFive_def, Finset.mem_insert, Finset.mem_singleton,
       Prod.mk.injEq] at h₁ h₂ ⊢; omega)
+
 /-- `polyominoGraph pendantSquareFive` is **not** a tree ($5$ edges on $5$ vertices). -/
 theorem not_isTree_polyominoGraph_pendantSquareFive :
     ¬ (polyominoGraph pendantSquareFive).IsTree := by
@@ -913,15 +1003,18 @@ theorem not_isTree_polyominoGraph_pendantSquareFive :
     omega
   rw [← internalEdges_def, Fintype.card_coe, card_pendantSquareFive] at htree
   rw [card_pendantSquareFive, hperim] at hhand; omega
+
 /-- `polyominoGraph pendantSquareFive` is a partial cube. -/
 theorem isPartialCube_polyominoGraph_pendantSquareFive :
     IsPartialCube (polyominoGraph pendantSquareFive) :=
   isHVConvex_pendantSquareFive.isPartialCube_polyominoGraph isPolyomino_pendantSquareFive
+
 private lemma bound_pendantSquareFive :
     ∀ v ∈ pendantSquareFive, 0 ≤ v.1 ∧ v.1 ≤ (0 : ℤ) + (2 : ℕ) ∧
       0 ≤ v.2 ∧ v.2 ≤ (0 : ℤ) + (1 : ℕ) := by
   intro v hv; simp only [pendantSquareFive_def, Finset.mem_insert, Finset.mem_singleton] at hv
   rcases hv with rfl | rfl | rfl | rfl | rfl <;> omega
+
 /-- `polyominoGraph pendantSquareFive` has $W + H = 2 + 1 = 3$ elementary $\Theta$-cuts. -/
 theorem card_thetaClass_polyominoGraph_pendantSquareFive :
     Nat.card (ThetaClass (polyominoGraph pendantSquareFive)) = 3 :=
@@ -930,6 +1023,7 @@ theorem card_thetaClass_polyominoGraph_pendantSquareFive :
     (mem_projX.mpr ⟨0, by simp [pendantSquareFive_def]⟩)
     (mem_projY.mpr ⟨0, by simp [pendantSquareFive_def]⟩)
     (mem_projY.mpr ⟨1, by simp [pendantSquareFive_def]⟩)
+
 /-- Evaluated via its three elementary cuts ($2 \cdot 3 + 4 \cdot 1 + 3 \cdot 2$), the five-cell
 non-tree `hv`-convex polyomino `pendantSquareFive` has Wiener index $16$. -/
 theorem wienerIndex_polyominoGraph_pendantSquareFive :

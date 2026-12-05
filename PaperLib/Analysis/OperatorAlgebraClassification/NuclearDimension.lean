@@ -89,9 +89,11 @@ theorem IsContractive.smul {c : ℝ≥0} (hc : (c : ℝ) ≤ 1) {φ : A →CP B}
 `0 ≤ a`, `0 ≤ b`, and `a * b = 0` imply `φ a * φ b = 0`. -/
 def IsOrderZero (φ : A →CP B) : Prop :=
   ∀ a b : A, 0 ≤ a → 0 ≤ b → a * b = 0 → φ a * φ b = 0
+
 /-- Definitional unfolding of `CompletelyPositiveMap.IsOrderZero`. -/
 theorem isOrderZero_def (φ : A →CP B) :
     φ.IsOrderZero = ∀ a b : A, 0 ≤ a → 0 ≤ b → a * b = 0 → φ a * φ b = 0 := rfl
+
 /-- Characterization of `CompletelyPositiveMap.IsOrderZero` by orthogonality preservation on
 positive elements. -/
 @[grind =] theorem isOrderZero_iff {φ : A →CP B} :
@@ -99,22 +101,27 @@ positive elements. -/
 
 /-- The zero completely positive map has order zero. -/
 theorem isOrderZero_zero : (0 : A →CP B).IsOrderZero := fun _ _ _ _ _ ↦ by simp
+
 /-- The identity completely positive map on `A` has order zero. -/
 theorem isOrderZero_id : (CompletelyPositiveMap.id A).IsOrderZero := fun _ _ _ _ hab ↦ hab
+
 /-- Every non-unital $*$-homomorphism is order zero as a completely positive map. -/
 theorem isOrderZero_ofNonUnitalStarAlgHom (π : A →⋆ₙₐ[ℂ] B) :
     (ofNonUnitalStarAlgHom π).IsOrderZero := fun a b _ _ hab ↦ by
   rw [ofNonUnitalStarAlgHom_apply, ofNonUnitalStarAlgHom_apply, ← map_mul, hab, map_zero]
+
 /-- Precomposing an order-zero CP map with a non-unital $*$-homomorphism preserves order zero. -/
 theorem IsOrderZero.comp_ofNonUnitalStarAlgHom {φ : B →CP C} (hφ : φ.IsOrderZero)
     (π : A →⋆ₙₐ[ℂ] B) : (φ.comp (ofNonUnitalStarAlgHom π)).IsOrderZero := fun a b ha hb hab ↦
   hφ (π a) (π b) (map_nonneg (ofNonUnitalStarAlgHom π) ha)
     (map_nonneg (ofNonUnitalStarAlgHom π) hb) (by rw [← map_mul, hab, map_zero])
+
 /-- Postcomposing an order-zero CP map with a non-unital $*$-homomorphism preserves order zero. -/
 theorem IsOrderZero.ofNonUnitalStarAlgHom_comp (π : B →⋆ₙₐ[ℂ] C) {φ : A →CP B}
     (hφ : φ.IsOrderZero) : ((ofNonUnitalStarAlgHom π).comp φ).IsOrderZero := fun a b ha hb hab ↦ by
   rw [comp_apply, comp_apply, ofNonUnitalStarAlgHom_apply, ofNonUnitalStarAlgHom_apply,
     ← map_mul, hφ a b ha hb hab, map_zero]
+
 /-- Positive scalar multiples of order-zero completely positive maps have order zero. -/
 theorem isOrderZero_smul (c : ℝ≥0) {φ : A →CP B} (hφ : φ.IsOrderZero) :
     (c • φ).IsOrderZero := fun a b ha hb hab ↦ by
@@ -153,13 +160,16 @@ def avgComplexProdCP : (ℂ × ℂ) →CP ℂ where
 /-- Definitional unfolding of `CompletelyPositiveMap.avgComplexProdCP`. -/
 theorem avgComplexProdCP_def :
     ⇑avgComplexProdCP = fun p : ℂ × ℂ ↦ (2 : ℂ)⁻¹ * (p.1 + p.2) := rfl
+
 /-- Pointwise evaluation of `CompletelyPositiveMap.avgComplexProdCP`. -/
 @[simp, grind =] theorem avgComplexProdCP_apply (p : ℂ × ℂ) :
     avgComplexProdCP p = (2 : ℂ)⁻¹ * (p.1 + p.2) := rfl
+
 /-- `avgComplexProdCP` is a contractive completely positive map. -/
 theorem isContractive_avgComplexProdCP : avgComplexProdCP.IsContractive := by
   rw [isContractive_iff_norm_map_one_le,
     show avgComplexProdCP (1 : ℂ × ℂ) = 1 by change (2 : ℂ)⁻¹ * (1 + 1) = 1; ring, norm_one]
+
 /-- Separation witness: `avgComplexProdCP` is c.c.p. yet fails `IsOrderZero` on `ℂ × ℂ`. -/
 theorem not_isOrderZero_avgComplexProdCP : ¬ avgComplexProdCP.IsOrderZero := fun h ↦ by
   have h0 := h (1, 0) (0, 1) (Prod.le_def.mpr ⟨zero_le_one, le_rfl⟩)
@@ -185,6 +195,7 @@ def HasNuclearDimensionLe (d : ℕ) : Prop :=
       (∀ i j, 1 ≤ c i j) ∧ (∀ i, (ψ i).IsContractive) ∧
       (∀ i, (φ i).IsContractive ∧ (φ i).IsOrderZero) ∧
       ∀ a ∈ G, ‖(∑ i : Fin (d + 1), φ i (ψ i a)) - a‖ < ε
+
 /-- Definitional unfolding of `CStarAlgebra.HasNuclearDimensionLe`. -/
 theorem hasNuclearDimensionLe_def (d : ℕ) : HasNuclearDimensionLe A d =
     ∀ (G : Finset A) (ε : ℝ), 0 < ε →
@@ -194,6 +205,7 @@ theorem hasNuclearDimensionLe_def (d : ℕ) : HasNuclearDimensionLe A d =
         (∀ i j, 1 ≤ c i j) ∧ (∀ i, (ψ i).IsContractive) ∧
         (∀ i, (φ i).IsContractive ∧ (φ i).IsOrderZero) ∧
         ∀ a ∈ G, ‖(∑ i : Fin (d + 1), φ i (ψ i a)) - a‖ < ε := rfl
+
 /-- Characterization of `CStarAlgebra.HasNuclearDimensionLe` by `(d + 1)`-colored order-zero
 multi-matrix approximations. -/
 @[grind =] theorem hasNuclearDimensionLe_iff {d : ℕ} : HasNuclearDimensionLe A d ↔
@@ -208,9 +220,11 @@ multi-matrix approximations. -/
 /-- A non-unital ordered $C^*$-algebra `A` has *finite nuclear dimension* if
 `HasNuclearDimensionLe A d` holds for some `d : ℕ`. -/
 def HasFiniteNuclearDimension : Prop := ∃ d : ℕ, HasNuclearDimensionLe A d
+
 /-- Definitional unfolding of `CStarAlgebra.HasFiniteNuclearDimension`. -/
 theorem hasFiniteNuclearDimension_def :
     HasFiniteNuclearDimension A = ∃ d : ℕ, HasNuclearDimensionLe A d := rfl
+
 /-- Characterization of `CStarAlgebra.HasFiniteNuclearDimension` by existence of a finite bound. -/
 @[grind =] theorem hasFiniteNuclearDimension_iff :
     HasFiniteNuclearDimension A ↔ ∃ d : ℕ, HasNuclearDimensionLe A d := Iff.rfl
@@ -282,6 +296,7 @@ theorem hasNuclearDimensionLe_zero_multiMatrixCStar {m : ℕ} {c : Fin m → ℕ
     fun _ ↦ CompletelyPositiveMap.isContractive_id,
     fun _ ↦ ⟨CompletelyPositiveMap.isContractive_id, CompletelyPositiveMap.isOrderZero_id⟩,
     fun _ _ ↦ by simpa using hε⟩
+
 /-- Every matrix $C^*$-algebra $\mathrm{M}_k(\mathbb{C})$ ($k \ge 1$) has nuclear dimension $0$. -/
 theorem hasNuclearDimensionLe_zero_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
     HasNuclearDimensionLe (CStarMatrix (Fin k) (Fin k) ℂ) 0 := by
@@ -292,19 +307,23 @@ theorem hasNuclearDimensionLe_zero_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
       map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl,
       map_star' := fun _ ↦ rfl }
   exact (e.hasNuclearDimensionLe_iff 0).mpr (hasNuclearDimensionLe_zero_multiMatrixCStar fun _ ↦ hk)
+
 /-- $\mathbb{C}$ has nuclear dimension $0$. -/
 theorem hasNuclearDimensionLe_zero_complex : HasNuclearDimensionLe ℂ 0 :=
   ((CStarMatrix.toOneByOne (Fin 1) ℂ ℂ).hasNuclearDimensionLe_iff 0).mpr
     (hasNuclearDimensionLe_zero_cstarMatrix le_rfl)
+
 /-- Every multi-matrix $C^*$-algebra ($c_j \ge 1$) has finite nuclear dimension. -/
 theorem hasFiniteNuclearDimension_multiMatrixCStar {m : ℕ} {c : Fin m → ℕ}
     (hc : ∀ j, 1 ≤ c j) : HasFiniteNuclearDimension (CStarMatrix.MultiMatrixCStar c) :=
   (hasNuclearDimensionLe_zero_multiMatrixCStar hc).hasFiniteNuclearDimension
+
 /-- Every matrix $C^*$-algebra $\mathrm{M}_k(\mathbb{C})$ ($k \ge 1$) has finite nuclear
 dimension. -/
 theorem hasFiniteNuclearDimension_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
     HasFiniteNuclearDimension (CStarMatrix (Fin k) (Fin k) ℂ) :=
   (hasNuclearDimensionLe_zero_cstarMatrix hk).hasFiniteNuclearDimension
+
 /-- $\mathbb{C}$ has finite nuclear dimension. -/
 theorem hasFiniteNuclearDimension_complex : HasFiniteNuclearDimension ℂ :=
   hasNuclearDimensionLe_zero_complex.hasFiniteNuclearDimension
@@ -321,10 +340,12 @@ variable {A B C : Type*} [CStarAlgebra A] [CStarAlgebra B] [CStarAlgebra C]
 def ApproxUnitaryEquiv (φ ψ : A →⋆ₐ[ℂ] B) : Prop :=
   ∀ (F : Finset A) (ε : ℝ), 0 < ε →
     ∃ u : unitary B, ∀ a ∈ F, ‖(u : B) * φ a * star (u : B) - ψ a‖ < ε
+
 /-- Definitional unfolding of `CStarAlgebra.ApproxUnitaryEquiv`. -/
 theorem approxUnitaryEquiv_def (φ ψ : A →⋆ₐ[ℂ] B) : ApproxUnitaryEquiv φ ψ =
     ∀ (F : Finset A) (ε : ℝ), 0 < ε →
       ∃ u : unitary B, ∀ a ∈ F, ‖(u : B) * φ a * star (u : B) - ψ a‖ < ε := rfl
+
 /-- Characterization of `CStarAlgebra.ApproxUnitaryEquiv` by finite-subset unitary conjugation. -/
 @[grind =] theorem approxUnitaryEquiv_iff {φ ψ : A →⋆ₐ[ℂ] B} : ApproxUnitaryEquiv φ ψ ↔
     ∀ (F : Finset A) (ε : ℝ), 0 < ε →
@@ -451,12 +472,14 @@ def IsQuasidiagonalTracialState (τ : TracialStateSpace A) : Prop :=
       1 ≤ k ∧ φ.IsContractive ∧ φ 1 = 1 ∧
       (∀ a ∈ F, ∀ b ∈ F, ‖φ (a * b) - φ a * φ b‖ < ε) ∧
       (∀ a ∈ F, ‖CStarMatrix.normalizedTrace k (φ a) - τ.toPositiveLinearMap a‖ < ε)
+
 /-- Definitional unfolding of `CStarAlgebra.IsQuasidiagonalTracialState`. -/
 theorem isQuasidiagonalTracialState_def (τ : TracialStateSpace A) :
     IsQuasidiagonalTracialState τ = ∀ (F : Finset A) (ε : ℝ), 0 < ε →
       ∃ (k : ℕ) (φ : A →CP CStarMatrix (Fin k) (Fin k) ℂ), 1 ≤ k ∧ φ.IsContractive ∧ φ 1 = 1 ∧
         (∀ a ∈ F, ∀ b ∈ F, ‖φ (a * b) - φ a * φ b‖ < ε) ∧
         (∀ a ∈ F, ‖CStarMatrix.normalizedTrace k (φ a) - τ.toPositiveLinearMap a‖ < ε) := rfl
+
 /-- Characterization of `CStarAlgebra.IsQuasidiagonalTracialState` by asymptotically multiplicative
 unital c.c.p. matrix approximations pulling back the normalized trace. -/
 @[grind =] theorem isQuasidiagonalTracialState_iff {τ : TracialStateSpace A} :
@@ -470,11 +493,13 @@ variable (A) in
 tracial state on `A` is quasidiagonal. -/
 def HasQuasidiagonalFaithfulTraces : Prop :=
   ∀ τ : TracialStateSpace A, τ.toPositiveLinearMap.IsFaithful → IsQuasidiagonalTracialState τ
+
 variable (A) in
 /-- Definitional unfolding of `CStarAlgebra.HasQuasidiagonalFaithfulTraces`. -/
 theorem hasQuasidiagonalFaithfulTraces_def : HasQuasidiagonalFaithfulTraces A =
     ∀ τ : TracialStateSpace A, τ.toPositiveLinearMap.IsFaithful →
       IsQuasidiagonalTracialState τ := rfl
+
 /-- Characterization of `CStarAlgebra.HasQuasidiagonalFaithfulTraces` by quasidiagonality of every
 faithful tracial state. -/
 @[grind =] theorem hasQuasidiagonalFaithfulTraces_iff : HasQuasidiagonalFaithfulTraces A ↔
@@ -555,6 +580,7 @@ faithful traces. -/
 theorem hasQuasidiagonalFaithfulTraces_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
     HasQuasidiagonalFaithfulTraces (CStarMatrix (Fin k) (Fin k) ℂ) :=
   fun τ _ ↦ isQuasidiagonalTracialState_cstarMatrix hk τ
+
 /-- $\mathbb{C}$ has quasidiagonal faithful traces. -/
 theorem hasQuasidiagonalFaithfulTraces_complex : HasQuasidiagonalFaithfulTraces ℂ :=
   fun τ _ ↦ isQuasidiagonalTracialState_complex τ
@@ -573,12 +599,14 @@ def HasCoveringDimensionLe (X : Type*) [TopologicalSpace X] (d : ℕ) : Prop :=
     ∃ (n : ℕ) (V : Fin n → Set X),
       (∀ j, IsOpen (V j)) ∧ (⋃ j, V j) = Set.univ ∧ (∀ j, ∃ i, V j ⊆ U i) ∧
       ∀ x : X, {j : Fin n | x ∈ V j}.ncard ≤ d + 1
+
 /-- Definitional unfolding of `HasCoveringDimensionLe`. -/
 theorem hasCoveringDimensionLe_def (X : Type*) [TopologicalSpace X] (d : ℕ) :
     HasCoveringDimensionLe X d = ∀ (m : ℕ) (U : Fin m → Set X), (∀ i, IsOpen (U i)) →
       (⋃ i, U i) = Set.univ → ∃ (n : ℕ) (V : Fin n → Set X), (∀ j, IsOpen (V j)) ∧
         (⋃ j, V j) = Set.univ ∧ (∀ j, ∃ i, V j ⊆ U i) ∧
         ∀ x : X, {j : Fin n | x ∈ V j}.ncard ≤ d + 1 := rfl
+
 /-- Characterization of `HasCoveringDimensionLe` by finite open refinements of order `≤ d + 1`. -/
 @[grind =] theorem hasCoveringDimensionLe_iff {X : Type*} [TopologicalSpace X] {d : ℕ} :
     HasCoveringDimensionLe X d ↔ ∀ (m : ℕ) (U : Fin m → Set X), (∀ i, IsOpen (U i)) →
@@ -661,6 +689,7 @@ variable (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 /-- The tracial state simplex $T(A)$ viewed as a subset of `WeakDual ℂ A`. -/
 def carrier : Set (WeakDual ℂ A) :=
   Set.range (fun τ : TracialStateSpace A ↦ (τ : WeakDual ℂ A))
+
 /-- Definitional unfolding of `CStarAlgebra.TracialStateSpace.carrier`. -/
 theorem carrier_def :
     carrier A = Set.range (fun τ : TracialStateSpace A ↦ (τ : WeakDual ℂ A)) := rfl
@@ -687,10 +716,12 @@ variable (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 def HasCompactFiniteDimExtremeBoundary : Prop :=
   let E := Set.extremePoints ℝ (TracialStateSpace.carrier A)
   IsCompact E ∧ ∃ d : ℕ, HasCoveringDimensionLe E d
+
 /-- Definitional unfolding of `CStarAlgebra.HasCompactFiniteDimExtremeBoundary`. -/
 theorem hasCompactFiniteDimExtremeBoundary_def : HasCompactFiniteDimExtremeBoundary A =
     (let E := Set.extremePoints ℝ (TracialStateSpace.carrier A)
      IsCompact E ∧ ∃ d : ℕ, HasCoveringDimensionLe E d) := rfl
+
 /-- Characterization of `CStarAlgebra.HasCompactFiniteDimExtremeBoundary` by compactness and finite
 covering dimension of the extreme tracial states. -/
 @[grind =] theorem hasCompactFiniteDimExtremeBoundary_iff :
@@ -710,9 +741,11 @@ theorem hasCompactFiniteDimExtremeBoundary_of_unique [Unique (TracialStateSpace 
   rw [hasCompactFiniteDimExtremeBoundary_iff, TracialStateSpace.carrier_eq_singleton_of_unique A,
     hext]
   exact ⟨isCompact_singleton, 0, hasCoveringDimensionLe_zero_of_subsingleton _⟩
+
 /-- $\mathbb{C}$ has compact finite-dimensional extreme tracial boundary. -/
 theorem hasCompactFiniteDimExtremeBoundary_complex : HasCompactFiniteDimExtremeBoundary ℂ :=
   hasCompactFiniteDimExtremeBoundary_of_unique ℂ
+
 /-- Every matrix $C^*$-algebra $\mathrm{M}_k(\mathbb{C})$ ($k \ge 1$) has compact
 finite-dimensional extreme tracial boundary. -/
 theorem hasCompactFiniteDimExtremeBoundary_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
@@ -811,10 +844,12 @@ section CuntzO2
 $s_1^* s_1 = 1$, $s_2^* s_2 = 1$, and $s_1 s_1^* + s_2 s_2^* = 1$. -/
 def IsCuntzO2GeneratorPair {A : Type*} [Ring A] [StarRing A] (s₁ s₂ : A) : Prop :=
   star s₁ * s₁ = 1 ∧ star s₂ * s₂ = 1 ∧ s₁ * star s₁ + s₂ * star s₂ = 1
+
 /-- Definitional unfolding of `CStarAlgebra.IsCuntzO2GeneratorPair`. -/
 theorem isCuntzO2GeneratorPair_def {A : Type*} [Ring A] [StarRing A] (s₁ s₂ : A) :
     IsCuntzO2GeneratorPair s₁ s₂ =
       (star s₁ * s₁ = 1 ∧ star s₂ * s₂ = 1 ∧ s₁ * star s₁ + s₂ * star s₂ = 1) := rfl
+
 /-- Characterization of `CStarAlgebra.IsCuntzO2GeneratorPair` by the Cuntz isometry relations. -/
 @[grind =] theorem isCuntzO2GeneratorPair_iff {A : Type*} [Ring A] [StarRing A] {s₁ s₂ : A} :
     IsCuntzO2GeneratorPair s₁ s₂ ↔
@@ -844,17 +879,20 @@ theorem IsCuntzO2GeneratorPair.isCuntzFamily {A : Type*} [Ring A] [StarRing A] {
   obtain ⟨h12, h21⟩ := h.star_mul_eq_zero
   refine ⟨by decide, fun i j ↦ ?_, by simpa [Fin.sum_univ_two] using h.2.2⟩
   fin_cases i <;> fin_cases j <;> simp [h.1, h.2.1, h12, h21]
+
 /-- Any unital $*$-ring admitting a Cuntz $\mathcal{O}_2$ generator pair has `[1_A]_0 = 0` in
 $K_0(A)$. -/
 theorem k0Unit_eq_zero_of_isCuntzO2GeneratorPair {A : Type*} [Ring A] [StarRing A] {s₁ s₂ : A}
     (h : IsCuntzO2GeneratorPair s₁ s₂) : StarProjection.k0Unit A = 0 :=
   StarProjection.k0Unit_eq_zero_of_isCuntzFamily h.isCuntzFamily
+
 /-- Any unital ordered $C^*$-algebra admitting a Cuntz $\mathcal{O}_2$ generator pair has empty
 tracial state space. -/
 theorem isEmpty_tracialStateSpace_of_isCuntzO2GeneratorPair {A : Type*} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] {s₁ s₂ : A} (h : IsCuntzO2GeneratorPair s₁ s₂) :
     IsEmpty (TracialStateSpace A) :=
   isEmpty_tracialStateSpace_of_k0Unit_eq_zero (k0Unit_eq_zero_of_isCuntzO2GeneratorPair h)
+
 /-- Concrete `[Nontrivial]` Cuntz $\mathcal{O}_2$ generator pair witness on
 $\mathcal{B}(\ell^2(\mathbb{N}, \mathbb{C}))$: `(lp.evenShift, lp.oddShift)`. -/
 theorem isCuntzO2GeneratorPair_evenShift_oddShift :
@@ -867,15 +905,18 @@ a unital Kirchberg algebra in the UCT bootstrap class $\mathcal{N}$ with trivial
 def IsCuntzO2Algebra (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] : Prop :=
   IsKirchbergAlgebra A ∧ InBootstrapClass A ∧
     Subsingleton (StarProjection.OrderedK0 A) ∧ Subsingleton (K1Group A)
+
 /-- Definitional unfolding of `CStarAlgebra.IsCuntzO2Algebra`. -/
 theorem isCuntzO2Algebra_def (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     IsCuntzO2Algebra A = (IsKirchbergAlgebra A ∧ InBootstrapClass A ∧
       Subsingleton (StarProjection.OrderedK0 A) ∧ Subsingleton (K1Group A)) := rfl
+
 /-- Characterization of `CStarAlgebra.IsCuntzO2Algebra` as a UCT Kirchberg algebra with trivial
 $K$-theory. -/
 @[grind =] theorem isCuntzO2Algebra_iff (A : Type*) [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : IsCuntzO2Algebra A ↔ IsKirchbergAlgebra A ∧ InBootstrapClass A ∧
       Subsingleton (StarProjection.OrderedK0 A) ∧ Subsingleton (K1Group A) := Iff.rfl
+
 /-- Being a Cuntz $\mathcal{O}_2$ algebra is invariant under $*$-isomorphisms. -/
 theorem _root_.StarAlgEquiv.isCuntzO2Algebra_iff.{u} {A B : Type u} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
@@ -884,9 +925,11 @@ theorem _root_.StarAlgEquiv.isCuntzO2Algebra_iff.{u} {A B : Type u} [CStarAlgebr
     (and_congr ⟨InBootstrapClass.of_equiv e, InBootstrapClass.of_equiv e.symm⟩
       (and_congr (StarProjection.OrderedK0.congrStarAlgEquiv e).toEquiv.subsingleton_congr
         (K1Group.congr e).toEquiv.subsingleton_congr))
+
 /-- $\mathbb{C}$ is not a Cuntz $\mathcal{O}_2$ algebra. -/
 theorem not_isCuntzO2Algebra_complex : ¬ IsCuntzO2Algebra ℂ :=
   fun h ↦ not_isKirchbergAlgebra_complex h.1
+
 /-- No matrix $C^*$-algebra $\mathrm{M}_k(\mathbb{C})$ is a Cuntz $\mathcal{O}_2$ algebra. -/
 theorem not_isCuntzO2Algebra_cstarMatrix (k : ℕ) :
     ¬ IsCuntzO2Algebra (CStarMatrix (Fin k) (Fin k) ℂ) :=
@@ -900,10 +943,12 @@ isomorphic to $\mathrm{Ell}(\mathbb{C})$. -/
 def IsJiangSuAlgebra (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] : Prop :=
   SeparableSpace A ∧ IsSimpleCStarAlgebra A ∧ IsNuclearCStarAlgebra A ∧
     IsJiangSuStable A ∧ InBootstrapClass A ∧ Nonempty (ElliottInvariantEquiv A ℂ)
+
 /-- Definitional unfolding of `CStarAlgebra.IsJiangSuAlgebra`. -/
 theorem isJiangSuAlgebra_def (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     IsJiangSuAlgebra A = (SeparableSpace A ∧ IsSimpleCStarAlgebra A ∧ IsNuclearCStarAlgebra A ∧
       IsJiangSuStable A ∧ InBootstrapClass A ∧ Nonempty (ElliottInvariantEquiv A ℂ)) := rfl
+
 /-- Characterization of `CStarAlgebra.IsJiangSuAlgebra` by regularity and Elliott invariant
 equivalence to $\mathbb{C}$. -/
 @[grind =] theorem isJiangSuAlgebra_iff (A : Type*) [CStarAlgebra A] [PartialOrder A]
@@ -917,6 +962,7 @@ private theorem separableSpace_iff_of_starAlgEquiv {A B : Type*} [NonUnitalCStar
       e.toContinuousLinearEquiv.continuous,
    fun _ ↦ e.symm.toContinuousLinearEquiv.surjective.denseRange.separableSpace
       e.symm.toContinuousLinearEquiv.continuous⟩
+
 /-- Being a Jiang–Su algebra is invariant under $*$-isomorphisms. -/
 theorem _root_.StarAlgEquiv.isJiangSuAlgebra_iff.{u} {A B : Type u} [CStarAlgebra A]
     [PartialOrder A] [StarOrderedRing A] [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
@@ -927,9 +973,11 @@ theorem _root_.StarAlgEquiv.isJiangSuAlgebra_iff.{u} {A B : Type u} [CStarAlgebr
     and_congr ⟨InBootstrapClass.of_equiv e, InBootstrapClass.of_equiv e.symm⟩
       ⟨fun ⟨h⟩ ↦ ⟨(ElliottInvariantEquiv.ofStarAlgEquiv e.symm).trans h⟩,
        fun ⟨h⟩ ↦ ⟨(ElliottInvariantEquiv.ofStarAlgEquiv e).trans h⟩⟩
+
 /-- $\mathbb{C}$ is not a Jiang–Su algebra (it fails $\mathcal{Z}$-stability). -/
 theorem not_isJiangSuAlgebra_complex : ¬ IsJiangSuAlgebra ℂ :=
   fun h ↦ not_isJiangSuStable_complex h.2.2.2.1
+
 /-- No matrix $C^*$-algebra $\mathrm{M}_k(\mathbb{C})$ ($k \ge 1$) is a Jiang–Su algebra. -/
 theorem not_isJiangSuAlgebra_cstarMatrix {k : ℕ} (hk : 1 ≤ k) :
     ¬ IsJiangSuAlgebra (CStarMatrix (Fin k) (Fin k) ℂ) :=
@@ -940,6 +988,7 @@ section IrrationalRotation
 /-- The additive subgroup $\mathbb{Z} + \mathbb{Z} \theta \subseteq \mathbb{R}$ generated by
 `1` and `θ`. -/
 def realSpanIntTheta (θ : ℝ) : AddSubgroup ℝ := AddSubgroup.closure {1, θ}
+
 /-- Definitional unfolding of `CStarAlgebra.realSpanIntTheta`. -/
 theorem realSpanIntTheta_def (θ : ℝ) :
     realSpanIntTheta θ = AddSubgroup.closure ({1, θ} : Set ℝ) := rfl
@@ -1010,6 +1059,7 @@ def IsIrrationalRotationAlgebra (θ : ℝ) (A : Type*) [CStarAlgebra A] [Partial
     Nonempty (K1Group A ≃+ ℤ × ℤ) ∧ ∀ τ : TracialStateSpace A,
       Function.Injective τ.k0TraceHom ∧ τ.k0TraceHom.range = realSpanIntTheta θ ∧
         ∀ g : StarProjection.OrderedK0 A, g ∈ StarProjection.positiveCone A ↔ 0 ≤ τ.k0TraceHom g
+
 /-- Definitional unfolding of `CStarAlgebra.IsIrrationalRotationAlgebra`. -/
 theorem isIrrationalRotationAlgebra_def (θ : ℝ) (A : Type*) [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : IsIrrationalRotationAlgebra θ A =
@@ -1019,6 +1069,7 @@ theorem isIrrationalRotationAlgebra_def (θ : ℝ) (A : Type*) [CStarAlgebra A] 
           Function.Injective τ.k0TraceHom ∧ τ.k0TraceHom.range = realSpanIntTheta θ ∧
             ∀ g : StarProjection.OrderedK0 A,
               g ∈ StarProjection.positiveCone A ↔ 0 ≤ τ.k0TraceHom g) := rfl
+
 /-- Characterization of `CStarAlgebra.IsIrrationalRotationAlgebra` by regularity and its Elliott
 invariant with trace range $\mathbb{Z} + \mathbb{Z}\theta$. -/
 @[grind =] theorem isIrrationalRotationAlgebra_iff (θ : ℝ) (A : Type*) [CStarAlgebra A]

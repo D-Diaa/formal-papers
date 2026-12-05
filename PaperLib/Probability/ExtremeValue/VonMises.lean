@@ -51,11 +51,13 @@ def HasDeHaanAuxiliaryTail (μ : Measure ℝ) (h : ℝ → ℝ) : Prop :=
   (∀ᶠ t in rightEndpointLeftFilter μ, 0 < h t) ∧
     ∀ y : ℝ, Tendsto (fun t ↦ survivalFun μ (t + y * h t) / survivalFun μ t)
       (rightEndpointLeftFilter μ) (𝓝 (exp (-y)))
+
 /-- Equivalence characterization of `HasDeHaanAuxiliaryTail`. -/
 @[simp, grind =] theorem hasDeHaanAuxiliaryTail_iff {μ : Measure ℝ} {h : ℝ → ℝ} :
     HasDeHaanAuxiliaryTail μ h ↔ (∀ᶠ t in rightEndpointLeftFilter μ, 0 < h t) ∧
       ∀ y : ℝ, Tendsto (fun t ↦ survivalFun μ (t + y * h t) / survivalFun μ t)
         (rightEndpointLeftFilter μ) (𝓝 (exp (-y))) := Iff.rfl
+
 /-- Every positive-rate exponential law `expMeasure r` (`0 < r`) satisfies `HasDeHaanAuxiliaryTail`
 with constant auxiliary scale `fun _ ↦ r⁻¹`. -/
 theorem hasDeHaanAuxiliaryTail_expMeasure {r : ℝ} (hr : 0 < r) : HasDeHaanAuxiliaryTail (expMeasure
@@ -77,12 +79,14 @@ theorem inMaxDomainOfAttraction_gumbelMeasure_iff (μ : Measure ℝ) {s : ℝ} (
     by
   simpa only [generalizedExtremeValueMeasure_zero] using
     inMaxDomainOfAttraction_generalizedExtremeValueMeasure_iff μ hs m 0
+
 /-- For any location `m : ℝ` and positive scale `0 < s`, `InMaxDomainOfAttraction μ` for
 `generalizedExtremeValueMeasure m s 0` is equivalent to `gumbelMeasure 0 1`. -/
 theorem inMaxDomainOfAttraction_generalizedExtremeValueMeasure_zero_iff (μ : Measure ℝ) {s : ℝ} (hs
     : 0 < s) (m : ℝ) : InMaxDomainOfAttraction μ (generalizedExtremeValueMeasure m s 0) ↔
     InMaxDomainOfAttraction μ (gumbelMeasure 0 1) := by
   rw [generalizedExtremeValueMeasure_zero]; exact inMaxDomainOfAttraction_gumbelMeasure_iff μ hs m
+
 private theorem tendsto_survivalFun_zero_of_hasDeHaanAuxiliaryTail {μ : Measure ℝ} {h : ℝ → ℝ} (hh :
     HasDeHaanAuxiliaryTail μ h) : Tendsto (survivalFun μ) (rightEndpointLeftFilter μ) (𝓝 0) := by
   obtain ⟨_, hlim⟩ := hasDeHaanAuxiliaryTail_iff.mp hh
@@ -121,6 +125,7 @@ private theorem tendsto_survivalFun_zero_of_hasDeHaanAuxiliaryTail {μ : Measure
       (coe_lt_rightEndpoint_iff μ).mpr (survivalFun_pos_iff_cdf_lt_one.mp hS1_pos), rfl⟩
     linarith [(div_lt_iff₀ hSt_pos).mp hrat_lt, (lt_div_iff₀ hr_pos).mp hclose]
   rwa [hL_zero] at hlim_L
+
 private theorem tendsto_quantile_and_mul_survivalFun_of_hasDeHaanAuxiliaryTail
     {μ : Measure ℝ} [IsProbabilityMeasure μ] {h : ℝ → ℝ} (hh : HasDeHaanAuxiliaryTail μ h) :
     let b : ℕ → ℝ := fun n ↦ μ.quantile (1 - (n : ℝ)⁻¹)
@@ -189,6 +194,7 @@ private theorem tendsto_quantile_and_mul_survivalFun_of_hasDeHaanAuxiliaryTail
   dsimp only [Function.comp_apply]; rw [han, mul_comm (h (b n)) x, ← survivalFun_def]
   change (n : ℝ) * survivalFun μ (b n) *
     (survivalFun μ (b n + x * h (b n)) / survivalFun μ (b n)) = _; field_simp [hSb_ne]
+
 private theorem exists_hasDeHaanAuxiliaryTail_of_inMaxDomainOfAttraction {μ : Measure ℝ} (hdoa :
     InMaxDomainOfAttraction μ (gumbelMeasure 0 1)) : ∃ h : ℝ → ℝ, HasDeHaanAuxiliaryTail μ h := by
   obtain ⟨a, b, hdoa_ab⟩ := inMaxDomainOfAttraction_iff.mp hdoa
@@ -287,6 +293,7 @@ private theorem exists_hasDeHaanAuxiliaryTail_of_inMaxDomainOfAttraction {μ : M
       ((htail (y - r / 2)).comp hnu_atTop).eventually (Iio_mem_nhds hd_m)] with t hsh hlim_t
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left (antitone_survivalFun μ
       (by linarith [(lt_div_iff₀ (hh_pos t)).mp hsh])) (Nat.cast_nonneg _)) hlim_t
+
 /-- **Gnedenko–de Haan auxiliary-function theorem** (`List.TFAE` form): for any Borel probability
 measure `μ` on `ℝ`, the following three statements are equivalent:
 1. `InMaxDomainOfAttraction μ (gumbelMeasure 0 1)`;
@@ -317,12 +324,14 @@ theorem tfae_inMaxDomainOfAttraction_gumbelMeasure (μ : Measure ℝ) [IsProbabi
         fun _ _ ↦ by split_ifs with hc; exacts [hc.2, zero_lt_one],
         fun x _ ↦ by simpa [cdf_gumbelMeasure_eq zero_lt_one 0 x] using hlim x⟩⟩
   tfae_finish
+
 /-- Pairwise equivalence between `InMaxDomainOfAttraction μ (gumbelMeasure 0 1)` and existence of a
 de Haan auxiliary tail function `HasDeHaanAuxiliaryTail μ h`. -/
 theorem inMaxDomainOfAttraction_gumbelMeasure_iff_exists_hasDeHaanAuxiliaryTail (μ : Measure ℝ)
     [IsProbabilityMeasure μ] : InMaxDomainOfAttraction μ (gumbelMeasure 0 1) ↔
       ∃ h : ℝ → ℝ, HasDeHaanAuxiliaryTail μ h :=
   (tfae_inMaxDomainOfAttraction_gumbelMeasure μ).out 1 2
+
 /-- Pairwise equivalence between `InMaxDomainOfAttraction μ (gumbelMeasure 0 1)` and the canonical
 quantile normalization formula across all de Haan auxiliary tail functions. -/
 theorem inMaxDomainOfAttraction_gumbelMeasure_iff_quantile (μ : Measure ℝ)
@@ -332,6 +341,7 @@ theorem inMaxDomainOfAttraction_gumbelMeasure_iff_quantile (μ : Measure ℝ)
           cdf μ (μ.quantile (1 - (n : ℝ)⁻¹) + (if 2 ≤ n ∧ 0 < h (μ.quantile (1 - (n : ℝ)⁻¹)) then
             h (μ.quantile (1 - (n : ℝ)⁻¹)) else 1) * x) ^ n) atTop (𝓝 (exp (-exp (-x)))) :=
   (tfae_inMaxDomainOfAttraction_gumbelMeasure μ).out 1 3
+
 /-- For any nonzero shape `ξ ≠ 0` and positive scale `0 < s`, `generalizedParetoMeasure s ξ` admits
 no de Haan auxiliary tail function. -/
 theorem not_hasDeHaanAuxiliaryTail_generalizedParetoMeasure {s ξ : ℝ} (hs : 0 < s) (hξ : ξ ≠ 0) (h :
@@ -346,6 +356,7 @@ theorem not_hasDeHaanAuxiliaryTail_generalizedParetoMeasure {s ξ : ℝ} (hs : 0
   exact hξ ((samePosAffineType_generalizedExtremeValueMeasure_iff zero_lt_one zero_lt_one).mp
     (samePosAffineType_of_inMaxDomainOfAttraction
       (inMaxDomainOfAttraction_generalizedParetoMeasure hs ξ) hgum))
+
 /-- Active non-vacuity witness for `HasDeHaanAuxiliaryTail` on a non-degenerate Borel probability
 measure on `ℝ`. -/
 theorem exists_hasDeHaanAuxiliaryTail : ∃ μ : Measure ℝ, ∃ h : ℝ → ℝ, IsProbabilityMeasure μ ∧
@@ -356,6 +367,7 @@ theorem exists_hasDeHaanAuxiliaryTail : ∃ μ : Measure ℝ, ∃ h : ℝ → �
     rw [cdf_expMeasure_eq one_pos, ite_eq_left zero_le_one]
     linarith [exp_lt_one_iff.mpr (by norm_num : -(1 * (1 : ℝ)) < 0)]
   exact ⟨expMeasure 1, fun _ ↦ 1⁻¹, inferInstance, hnd, hasDeHaanAuxiliaryTail_expMeasure one_pos⟩
+
 /-- Non-tautology witness: there exists a non-degenerate Borel probability measure on `ℝ` admitting
 no de Haan auxiliary tail function (`generalizedParetoMeasure 1 1`). -/
 theorem exists_isProbabilityMeasure_forall_not_hasDeHaanAuxiliaryTail : ∃ μ : Measure ℝ,
@@ -396,6 +408,7 @@ private theorem tendsto_div_id_zero_of_tendsto_deriv_atTop {h : ℝ → ℝ} {x�
     (div_le_iff₀ hε2).mp ((le_max_right (A + 1) C).trans ht)
   rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos ht_pos, div_lt_iff₀ ht_pos]
   nlinarith [ht_pos, hε]
+
 private theorem tendsto_div_sub_zero_of_vonMises_nhdsLT {μ : Measure ℝ} {f h : ℝ → ℝ} {x₀ x_star :
     ℝ} (hx₀ : x₀ < x_star) (hh_eq : ∀ t ∈ Ioo x₀ x_star, h t = survivalFun μ t / f t) (hS_pos : ∀ t
     ∈ Ioo x₀ x_star, 0 < survivalFun μ t) (hf_deriv : ∀ t ∈ Ioo x₀ x_star, HasDerivAt (cdf μ) (f t)
@@ -494,6 +507,7 @@ private theorem tendsto_div_sub_zero_of_vonMises_nhdsLT {μ : Measure ℝ} {f h 
       (Filter.Eventually.mono (Ioo_mem_nhdsLT ht.2) fun s hs ↦ hbound_s s hs)
   rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos (sub_pos.mpr ht.2),
     div_lt_iff₀ (sub_pos.mpr ht.2)]; nlinarith [sub_pos.mpr ht.2, hε]
+
 private theorem eventually_uIcc_subset_and_abs_deriv_lt_of_vonMises {μ : Measure ℝ} {f : ℝ → ℝ}
     {x₀ : ℝ} (hx₀ : (x₀ : EReal) < rightEndpoint μ)
     (hf_deriv : ∀ t, x₀ < t → (t : EReal) < rightEndpoint μ → HasDerivAt (cdf μ) (f t) t)
@@ -580,6 +594,7 @@ private theorem eventually_uIcc_subset_and_abs_deriv_lt_of_vonMises {μ : Measur
       (hw_bounds w hw).2⟩, fun w hw ↦ hball_d ⟨?_, (hw_bounds w hw).2⟩⟩
     rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr (hw_bounds w hw).2)]
     linarith [le_max_right x₀ (x_star - δ), (hw_bounds w hw).1]
+
 /-- **Von Mises differential criterion** for the de Haan auxiliary tail condition: if `x₀ : ℝ`
 satisfies `(x₀ : EReal) < rightEndpoint μ`, on the open interval `I = {t : ℝ | x₀ < t ∧ (t : EReal)
 < rightEndpoint μ}` the cumulative distribution function `cdf μ` has strictly positive derivative `f
@@ -689,6 +704,7 @@ theorem hasDeHaanAuxiliaryTail_of_vonMises {μ : Measure ℝ} {f : ℝ → ℝ} 
   rw [show -(-log (survivalFun μ (t + y * h t)) - -log (survivalFun μ t)) =
       log (survivalFun μ (t + y * h t)) - log (survivalFun μ t) by ring,
     exp_sub, exp_log (hS_pos_I _ (hsubI right_mem_uIcc)), exp_log (hS_pos_I _ htI)]
+
 /-- **Von Mises differential criterion** for Gumbel maximum domain-of-attraction membership
 `InMaxDomainOfAttraction μ (gumbelMeasure 0 1)`. -/
 theorem inMaxDomainOfAttraction_gumbelMeasure_of_vonMises {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -714,6 +730,7 @@ private theorem tendsto_gaussianPDFReal_zero_one_atTop : Tendsto (gaussianPDFRea
       (tendsto_mul_gaussianPDFReal_zero_one_cocompact.mono_left atTop_le_cocompact)
   rw [mul_zero] at h1
   exact h1.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun _ ht ↦ inv_mul_cancel_left₀ ht.ne' _)
+
 private theorem nonneg_of_antitone_tendsto_zero {g : ℝ → ℝ} {t : ℝ} (ht : 0 < t) {g' : ℝ → ℝ}
     (hg_deriv : ∀ {u : ℝ}, 0 < u → HasDerivAt g (g' u) u) (hg_nonpos : ∀ {u : ℝ}, 0 < u → g' u ≤ 0)
     (hg_lim : Tendsto g atTop (𝓝 0)) : 0 ≤ g t :=
@@ -722,6 +739,7 @@ private theorem nonneg_of_antitone_tendsto_zero {g : ℝ → ℝ} {t : ℝ} (ht 
       (fun _ hv ↦ (hg_deriv (ht.trans_le hv)).continuousAt.continuousWithinAt)
       (fun _ hv ↦ (hg_deriv (ht.trans (by rwa [interior_Ici] at hv))).hasDerivWithinAt)
       (fun _ hv ↦ hg_nonpos (ht.trans (by rwa [interior_Ici] at hv))) self_mem_Ici hu hu
+
 /-- Upper Gaussian Mills' ratio bound: for every `0 < t`, `1 - cdf (gaussianReal 0 1) t ≤ t⁻¹ *
 gaussianPDFReal 0 1 t`. -/
 theorem one_sub_cdf_gaussianReal_zero_one_le_inv_mul {t : ℝ} (ht : 0 < t) : 1 - cdf (gaussianReal 0
@@ -743,6 +761,7 @@ theorem one_sub_cdf_gaussianReal_zero_one_le_inv_mul {t : ℝ} (ht : 0 < t) : 1 
     (fun {u} _ ↦ mul_nonpos_of_nonpos_of_nonneg
       (neg_nonpos.mpr (inv_nonneg.mpr (sq_nonneg u))) (gaussianPDFReal_nonneg 0 1 u)) hg_lim
   dsimp only [g] at hge0; linarith
+
 /-- Lower Gaussian Mills' ratio bound: for every `0 < t`, `(t⁻¹ - (t ^ 3)⁻¹) * gaussianPDFReal 0 1 t
 ≤ 1 - cdf (gaussianReal 0 1) t`. -/
 theorem sub_inv_cube_mul_gaussianPDFReal_le_one_sub_cdf {t : ℝ} (ht : 0 < t) : (t⁻¹ - (t ^ 3)⁻¹) *
@@ -774,6 +793,7 @@ theorem sub_inv_cube_mul_gaussianPDFReal_le_one_sub_cdf {t : ℝ} (ht : 0 < t) :
       (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (inv_nonneg.mpr (by positivity)))
       (gaussianPDFReal_nonneg 0 1 u)) hg_lim
   dsimp only [g] at hge0; linarith
+
 /-- Asymptotic Gaussian Mills' ratio: `t * (1 - cdf (gaussianReal 0 1) t) / gaussianPDFReal 0 1 t →
 1` as `t → +∞`. -/
 theorem tendsto_mul_one_sub_cdf_div_gaussianPDFReal_zero_one : Tendsto (fun t ↦ t * (1 - cdf
@@ -793,6 +813,7 @@ theorem tendsto_mul_one_sub_cdf_div_gaussianPDFReal_zero_one : Tendsto (fun t �
     rw [div_le_iff₀ (gaussianPDFReal_pos 0 1 t one_ne_zero), one_mul]
     have h2 := mul_le_mul_of_nonneg_left (one_sub_cdf_gaussianReal_zero_one_le_inv_mul ht) ht.le
     rwa [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul] at h2
+
 /-- Derivative of the standard Gaussian reciprocal hazard `hΦ t = (1 - cdf (gaussianReal 0 1) t) /
 gaussianPDFReal 0 1 t`: `HasDerivAt hΦ (t * hΦ t - 1) t` at every `t : ℝ`. -/
 theorem hasDerivAt_one_sub_cdf_div_gaussianPDFReal_zero_one (t : ℝ) : HasDerivAt (fun u ↦ (1 - cdf
@@ -804,6 +825,7 @@ theorem hasDerivAt_one_sub_cdf_div_gaussianPDFReal_zero_one (t : ℝ) : HasDeriv
   have hd_den := hasDerivAt_gaussianPDFReal 0 1 t
   simp only [sub_zero, NNReal.coe_one, div_one] at hd_den
   refine (hd_num.div hd_den hφ_ne).congr_deriv ?_; field_simp [hφ_ne]; ring
+
 /-- Vanishing derivative at `+∞` for the standard Gaussian reciprocal hazard `u ↦ (1 - cdf
 (gaussianReal 0 1) u) / gaussianPDFReal 0 1 u`. -/
 theorem tendsto_deriv_one_sub_cdf_div_gaussianPDFReal_zero_one : Tendsto (deriv fun u ↦ (1 - cdf
@@ -812,6 +834,7 @@ theorem tendsto_deriv_one_sub_cdf_div_gaussianPDFReal_zero_one : Tendsto (deriv 
     (tendsto_const_nhds (x := (1 : ℝ)))
   rw [sub_self] at hlim; exact hlim.congr fun t ↦ by
     rw [(hasDerivAt_one_sub_cdf_div_gaussianPDFReal_zero_one t).deriv, mul_div_assoc]
+
 /-- The standard Gaussian law `gaussianReal 0 1` satisfies `HasDeHaanAuxiliaryTail` with its
 reciprocal hazard `(1 - cdf (gaussianReal 0 1) t) / gaussianPDFReal 0 1 t`. -/
 theorem hasDeHaanAuxiliaryTail_gaussianReal_zero_one : HasDeHaanAuxiliaryTail (gaussianReal 0 1)
@@ -845,12 +868,14 @@ theorem hasDeHaanAuxiliaryTail_gaussianReal_zero_one : HasDeHaanAuxiliaryTail (g
     rw [rightEndpointLeftFilter_of_eq_top htop]
   · filter_upwards [eventually_gt_atTop (0 : ℝ), hpos] with t ht hp; rwa [← heq_pos ht]
   · exact (hlim y).congr' ((eventually_gt_atTop (0 : ℝ)).mono fun t ht ↦ by rw [heq_pos ht])
+
 /-- The standard normal law `gaussianReal 0 1` belongs to the Gumbel maximum domain of attraction
 `InMaxDomainOfAttraction (gaussianReal 0 1) (gumbelMeasure 0 1)`. -/
 theorem inMaxDomainOfAttraction_gaussianReal_zero_one :
     InMaxDomainOfAttraction (gaussianReal 0 1) (gumbelMeasure 0 1) :=
   (inMaxDomainOfAttraction_gumbelMeasure_iff_exists_hasDeHaanAuxiliaryTail _).mpr
     ⟨_, hasDeHaanAuxiliaryTail_gaussianReal_zero_one⟩
+
 /-- Every non-degenerate Gaussian law `gaussianReal m v` (`v ≠ 0`) on `ℝ` belongs to the Gumbel
 maximum domain of attraction `InMaxDomainOfAttraction (gaussianReal m v) (gumbelMeasure 0 1)`. -/
 theorem inMaxDomainOfAttraction_gaussianReal {v : ℝ≥0} (hv : v ≠ 0) (m : ℝ) :
@@ -862,6 +887,7 @@ theorem inMaxDomainOfAttraction_gaussianReal {v : ℝ≥0} (hv : v ≠ 0) (m : �
   rw [mul_zero, add_zero, hv_eq] at hmap
   exact inMaxDomainOfAttraction_gaussianReal_zero_one.of_samePosAffineType_left
     (samePosAffineType_iff.mpr ⟨√(v : ℝ), Real.sqrt_pos.mpr hv_pos, m, hmap⟩)
+
 /-- Every positive-rate exponential law `expMeasure r` (`0 < r`) belongs to the Gumbel maximum
 domain of attraction `InMaxDomainOfAttraction (expMeasure r) (gumbelMeasure 0 1)`. -/
 theorem inMaxDomainOfAttraction_expMeasure {r : ℝ} (hr : 0 < r) : InMaxDomainOfAttraction
@@ -869,6 +895,7 @@ theorem inMaxDomainOfAttraction_expMeasure {r : ℝ} (hr : 0 < r) : InMaxDomainO
   let _ := isProbabilityMeasure_expMeasure hr
   exact (inMaxDomainOfAttraction_gumbelMeasure_iff_exists_hasDeHaanAuxiliaryTail _).mpr
     ⟨_, hasDeHaanAuxiliaryTail_expMeasure hr⟩
+
 /-- Every Weibull law `weibullMeasure k s` with positive shape `0 < k` and positive scale `0 < s`
 belongs to the Gumbel maximum domain of attraction `InMaxDomainOfAttraction (weibullMeasure k s)
 (gumbelMeasure 0 1)`. -/

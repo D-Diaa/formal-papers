@@ -74,16 +74,20 @@ variable {U : Type*}
 /-- A collection of languages over $U$ is a family $C \subseteq \mathcal{P}(U)$ whose members are
 infinite subsets of $U$. -/
 def IsLanguageCollection (C : Set (Set U)) : Prop := ∀ L ∈ C, IsLanguage L
+
 /-- Definitional equation for `IsLanguageCollection`. -/
 lemma isLanguageCollection_def (C : Set (Set U)) :
     IsLanguageCollection C = ∀ L ∈ C, IsLanguage L := by rfl
+
 /-- Characterization of `IsLanguageCollection C`. -/
 @[grind =] lemma isLanguageCollection_iff {C : Set (Set U)} :
     IsLanguageCollection C ↔ ∀ L ∈ C, IsLanguage L := Iff.rfl
+
 variable (U) in
 /-- Over any universe $U$, the empty collection is vacuously a collection of languages. -/
 theorem isLanguageCollection_empty : IsLanguageCollection (∅ : Set (Set U)) :=
   fun _ h ↦ False.elim h
+
 /-- Any subcollection of a language collection is a language collection. -/
 theorem IsLanguageCollection.mono {C₁ C₂ : Set (Set U)} (hC₂ : IsLanguageCollection C₂)
     (hsub : C₁ ⊆ C₂) : IsLanguageCollection C₁ :=
@@ -158,15 +162,19 @@ variable {U : Type*}
 /-- A stream $x : \mathbb{N} \to U$ is an enumeration of $L \subseteq U$ allowing repetitions if
 $\mathrm{range}(x) = L$. -/
 def IsRepetitionEnumeration (L : Set U) (x : ℕ → U) : Prop := Set.range x = L
+
 /-- Definitional equation for `IsRepetitionEnumeration`. -/
 lemma isRepetitionEnumeration_def (L : Set U) (x : ℕ → U) :
     IsRepetitionEnumeration L x = (Set.range x = L) := by rfl
+
 /-- Characterization of `IsRepetitionEnumeration L x`. -/
 @[simp, grind =] lemma isRepetitionEnumeration_iff {L : Set U} {x : ℕ → U} :
     IsRepetitionEnumeration L x ↔ Set.range x = L := Iff.rfl
+
 /-- Every noiseless enumeration of $L \subseteq U$ is an enumeration with repetitions of $L$. -/
 theorem IsEnumeration.isRepetitionEnumeration {L : Set U} {x : ℕ → U} (hx : IsEnumeration L x) :
     IsRepetitionEnumeration L x := (isEnumeration_iff.mp hx).2
+
 /-- For any infinite subset $L \subseteq U$ and any enumeration $x$ of $L$ with repetitions,
 `uniqueSubEnum x` is a noiseless enumeration of $L$. -/
 theorem isEnumeration_uniqueSubEnum_of_isRepetition {L : Set U} {x : ℕ → U} (hL : L.Infinite)
@@ -178,32 +186,38 @@ injective, $\mathrm{range}(x) \subseteq L$, and $L \setminus \mathrm{range}(x)$ 
 cardinality at most $i$. -/
 def IsBoundedOmissionEnumeration (i : ℕ) (L : Set U) (x : ℕ → U) : Prop :=
   Function.Injective x ∧ Set.range x ⊆ L ∧ (L \ Set.range x).Finite ∧ (L \ Set.range x).ncard ≤ i
+
 /-- Definitional equation for `IsBoundedOmissionEnumeration`. -/
 lemma isBoundedOmissionEnumeration_def (i : ℕ) (L : Set U) (x : ℕ → U) :
     IsBoundedOmissionEnumeration i L x =
       (Function.Injective x ∧ Set.range x ⊆ L ∧ (L \ Set.range x).Finite ∧
         (L \ Set.range x).ncard ≤ i) := by rfl
+
 /-- Characterization of `IsBoundedOmissionEnumeration i L x`. -/
 @[grind =] lemma isBoundedOmissionEnumeration_iff {i : ℕ} {L : Set U} {x : ℕ → U} :
     IsBoundedOmissionEnumeration i L x ↔ Function.Injective x ∧ Set.range x ⊆ L ∧
       (L \ Set.range x).Finite ∧ (L \ Set.range x).ncard ≤ i := Iff.rfl
+
 /-- Every bounded-omission enumeration of $L \subseteq U$ is an arbitrary-omission enumeration of
 $L$. -/
 theorem IsBoundedOmissionEnumeration.isArbitraryOmissionEnumeration {i : ℕ} {L : Set U}
     {x : ℕ → U} (hx : IsBoundedOmissionEnumeration i L x) :
     IsArbitraryOmissionEnumeration L x :=
   isArbitraryOmissionEnumeration_iff_injective_range_subset.mpr ⟨hx.1, hx.2.1⟩
+
 /-- Every noiseless enumeration of $L \subseteq U$ is an enumeration of $L$ with at most $i$
 omissions for every $i \in \mathbb{N}$. -/
 theorem IsEnumeration.isBoundedOmissionEnumeration {L : Set U} {x : ℕ → U}
     (hx : IsEnumeration L x) (i : ℕ) : IsBoundedOmissionEnumeration i L x := by
   rcases isEnumeration_iff.mp hx with ⟨hinj, rfl⟩
   exact ⟨hinj, le_rfl, by simp, by simp⟩
+
 /-- Monotonicity of bounded-omission enumerations in the omission budget $i \le j$. -/
 theorem IsBoundedOmissionEnumeration.mono {i j : ℕ} {L : Set U} {x : ℕ → U}
     (hx : IsBoundedOmissionEnumeration i L x) (hij : i ≤ j) :
     IsBoundedOmissionEnumeration j L x :=
   ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.trans hij⟩
+
 /-- An enumeration with at most $0$ omissions is equivalent to a noiseless enumeration. -/
 theorem isBoundedOmissionEnumeration_zero_iff {L : Set U} {x : ℕ → U} :
     IsBoundedOmissionEnumeration 0 L x ↔ IsEnumeration L x := by
@@ -218,30 +232,36 @@ injective, $L \subseteq \mathrm{range}(x)$, and $\mathrm{range}(x) \setminus L$ 
 cardinality at most $i$. -/
 def IsBoundedNoiseEnumeration (i : ℕ) (L : Set U) (x : ℕ → U) : Prop :=
   Function.Injective x ∧ L ⊆ Set.range x ∧ (Set.range x \ L).Finite ∧ (Set.range x \ L).ncard ≤ i
+
 /-- Definitional equation for `IsBoundedNoiseEnumeration`. -/
 lemma isBoundedNoiseEnumeration_def (i : ℕ) (L : Set U) (x : ℕ → U) :
     IsBoundedNoiseEnumeration i L x =
       (Function.Injective x ∧ L ⊆ Set.range x ∧ (Set.range x \ L).Finite ∧
         (Set.range x \ L).ncard ≤ i) := by rfl
+
 /-- Characterization of `IsBoundedNoiseEnumeration i L x`. -/
 @[grind =] lemma isBoundedNoiseEnumeration_iff {i : ℕ} {L : Set U} {x : ℕ → U} :
     IsBoundedNoiseEnumeration i L x ↔ Function.Injective x ∧ L ⊆ Set.range x ∧
       (Set.range x \ L).Finite ∧ (Set.range x \ L).ncard ≤ i := Iff.rfl
+
 /-- Every bounded-noise enumeration of $L \subseteq U$ is a finite-noise enumeration of $L$. -/
 theorem IsBoundedNoiseEnumeration.isFiniteNoiseEnumeration {i : ℕ} {L : Set U} {x : ℕ → U}
     (hx : IsBoundedNoiseEnumeration i L x) : IsFiniteNoiseEnumeration L x :=
   isFiniteNoiseEnumeration_iff.mpr ⟨isNoisyEnumerationOf_iff.mpr ⟨hx.1, hx.2.1⟩, hx.2.2.1⟩
+
 /-- Every noiseless enumeration of $L \subseteq U$ is an enumeration of $L$ with noise level at most
 $i$ for every $i \in \mathbb{N}$. -/
 theorem IsEnumeration.isBoundedNoiseEnumeration {L : Set U} {x : ℕ → U} (hx : IsEnumeration L x)
     (i : ℕ) : IsBoundedNoiseEnumeration i L x := by
   rcases isEnumeration_iff.mp hx with ⟨hinj, rfl⟩
   exact ⟨hinj, le_rfl, by simp, by simp⟩
+
 /-- Monotonicity of bounded-noise enumerations in the noise budget $i \le j$. -/
 theorem IsBoundedNoiseEnumeration.mono {i j : ℕ} {L : Set U} {x : ℕ → U}
     (hx : IsBoundedNoiseEnumeration i L x) (hij : i ≤ j) :
     IsBoundedNoiseEnumeration j L x :=
   ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.trans hij⟩
+
 /-- An enumeration with noise level at most $0$ is equivalent to a noiseless enumeration. -/
 theorem isBoundedNoiseEnumeration_zero_iff {L : Set U} {x : ℕ → U} :
     IsBoundedNoiseEnumeration 0 L x ↔ IsEnumeration L x := by
@@ -255,14 +275,17 @@ theorem isBoundedNoiseEnumeration_zero_iff {L : Set U} {x : ℕ → U} :
 `List U → List U → U` that simulates its own prior outputs on proper prefixes. -/
 def onlineGenerator (step : List U → List U → U) : List U → U :=
   fun hist ↦ step hist ((⟨step⟩ : ElementGenerator U).outputHistoryAux hist (hist.length - 1))
+
 /-- Definitional equation for `onlineGenerator`. -/
 lemma onlineGenerator_def (step : List U → List U → U) :
     onlineGenerator step = fun hist ↦
       step hist ((⟨step⟩ : ElementGenerator U).outputHistoryAux hist (hist.length - 1)) := by rfl
+
 /-- Evaluation of `onlineGenerator step` on a finite observed history `hist`. -/
 @[simp, grind =] lemma onlineGenerator_apply (step : List U → List U → U) (hist : List U) :
     onlineGenerator step hist =
       step hist ((⟨step⟩ : ElementGenerator U).outputHistoryAux hist (hist.length - 1)) := by rfl
+
 /-- Evaluating `onlineGenerator step` on `seqPrefix x (t + 1)` coincides with the round-$t$ output
 of the `ElementGenerator` `⟨step⟩` on stream $x$. -/
 theorem onlineGenerator_seqPrefix (step : List U → List U → U) (x : ℕ → U) (t : ℕ) :
@@ -284,11 +307,13 @@ def GeneratesInLimitUnder (Regime : Set U → (ℕ → U) → Prop) (G : List U 
     (C : Set (Set U)) : Prop :=
   ∀ K ∈ C, ∀ x : ℕ → U, Regime K x →
     ∃ t_star : ℕ, ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)
+
 /-- Definitional equation for `GeneratesInLimitUnder`. -/
 lemma generatesInLimitUnder_def (Regime : Set U → (ℕ → U) → Prop) (G : List U → U)
     (C : Set (Set U)) :
     GeneratesInLimitUnder Regime G C = (∀ K ∈ C, ∀ x : ℕ → U, Regime K x →
       ∃ t_star : ℕ, ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)) := by rfl
+
 /-- Characterization of `GeneratesInLimitUnder Regime G C`. -/
 @[grind =] lemma generatesInLimitUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {G : List U → U} {C : Set (Set U)} :
@@ -299,10 +324,12 @@ lemma generatesInLimitUnder_def (Regime : Set U → (ℕ → U) → Prop) (G : L
 limit for $C$ under `Regime`. -/
 def IsGeneratableInLimitUnder (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) : Prop :=
   ∃ G : List U → U, GeneratesInLimitUnder Regime G C
+
 /-- Definitional equation for `IsGeneratableInLimitUnder`. -/
 lemma isGeneratableInLimitUnder_def (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) :
     IsGeneratableInLimitUnder Regime C = ∃ G : List U → U, GeneratesInLimitUnder Regime G C := by
       rfl
+
 /-- Characterization of `IsGeneratableInLimitUnder Regime C`. -/
 @[grind =] lemma isGeneratableInLimitUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {C : Set (Set U)} :
@@ -316,11 +343,13 @@ def NonUniformGeneratesUnder (Regime : Set U → (ℕ → U) → Prop) (G : List
     (C : Set (Set U)) : Prop :=
   ∀ K ∈ C, ∃ t_star : ℕ, ∀ x : ℕ → U, Regime K x →
     ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)
+
 /-- Definitional equation for `NonUniformGeneratesUnder`. -/
 lemma nonUniformGeneratesUnder_def (Regime : Set U → (ℕ → U) → Prop) (G : List U → U)
     (C : Set (Set U)) :
     NonUniformGeneratesUnder Regime G C = (∀ K ∈ C, ∃ t_star : ℕ, ∀ x : ℕ → U, Regime K x →
       ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)) := by rfl
+
 /-- Characterization of `NonUniformGeneratesUnder Regime G C`. -/
 @[grind =] lemma nonUniformGeneratesUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {G : List U → U} {C : Set (Set U)} :
@@ -331,10 +360,12 @@ lemma nonUniformGeneratesUnder_def (Regime : Set U → (ℕ → U) → Prop) (G 
 generates for $C$ under `Regime`. -/
 def IsNonUniformlyGeneratableUnder (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) : Prop :=
   ∃ G : List U → U, NonUniformGeneratesUnder Regime G C
+
 /-- Definitional equation for `IsNonUniformlyGeneratableUnder`. -/
 lemma isNonUniformlyGeneratableUnder_def (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) :
     IsNonUniformlyGeneratableUnder Regime C =
       ∃ G : List U → U, NonUniformGeneratesUnder Regime G C := by rfl
+
 /-- Characterization of `IsNonUniformlyGeneratableUnder Regime C`. -/
 @[grind =] lemma isNonUniformlyGeneratableUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {C : Set (Set U)} :
@@ -348,11 +379,13 @@ def UniformGeneratesUnder (Regime : Set U → (ℕ → U) → Prop) (G : List U 
     (C : Set (Set U)) : Prop :=
   ∃ t_star : ℕ, ∀ K ∈ C, ∀ x : ℕ → U, Regime K x →
     ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)
+
 /-- Definitional equation for `UniformGeneratesUnder`. -/
 lemma uniformGeneratesUnder_def (Regime : Set U → (ℕ → U) → Prop) (G : List U → U)
     (C : Set (Set U)) :
     UniformGeneratesUnder Regime G C = (∃ t_star : ℕ, ∀ K ∈ C, ∀ x : ℕ → U, Regime K x →
       ∀ t ≥ t_star, G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)) := by rfl
+
 /-- Characterization of `UniformGeneratesUnder Regime G C`. -/
 @[grind =] lemma uniformGeneratesUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {G : List U → U} {C : Set (Set U)} :
@@ -363,10 +396,12 @@ lemma uniformGeneratesUnder_def (Regime : Set U → (ℕ → U) → Prop) (G : L
 for $C$ under `Regime`. -/
 def IsUniformlyGeneratableUnder (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) : Prop :=
   ∃ G : List U → U, UniformGeneratesUnder Regime G C
+
 /-- Definitional equation for `IsUniformlyGeneratableUnder`. -/
 lemma isUniformlyGeneratableUnder_def (Regime : Set U → (ℕ → U) → Prop) (C : Set (Set U)) :
     IsUniformlyGeneratableUnder Regime C = ∃ G : List U → U, UniformGeneratesUnder Regime G C := by
       rfl
+
 /-- Characterization of `IsUniformlyGeneratableUnder Regime C`. -/
 @[grind =] lemma isUniformlyGeneratableUnder_iff {Regime : Set U → (ℕ → U) → Prop}
     {C : Set (Set U)} :
@@ -376,18 +411,23 @@ lemma isUniformlyGeneratableUnder_def (Regime : Set U → (ℕ → U) → Prop) 
 /-- Noiseless generation in the limit for a collection $C$. -/
 abbrev GeneratesInLimit (G : List U → U) (C : Set (Set U)) : Prop :=
   GeneratesInLimitUnder IsEnumeration G C
+
 /-- Noiseless generatability in the limit of a collection $C$. -/
 abbrev IsGeneratableInLimit (C : Set (Set U)) : Prop :=
   IsGeneratableInLimitUnder IsEnumeration C
+
 /-- Noiseless non-uniform generation for a collection $C$. -/
 abbrev NonUniformGenerates (G : List U → U) (C : Set (Set U)) : Prop :=
   NonUniformGeneratesUnder IsEnumeration G C
+
 /-- Noiseless non-uniform generatability of a collection $C$. -/
 abbrev IsNonUniformlyGeneratable (C : Set (Set U)) : Prop :=
   IsNonUniformlyGeneratableUnder IsEnumeration C
+
 /-- Noiseless uniform generation for a collection $C$. -/
 abbrev UniformGenerates (G : List U → U) (C : Set (Set U)) : Prop :=
   UniformGeneratesUnder IsEnumeration G C
+
 /-- Noiseless uniform generatability of a collection $C$. -/
 abbrev IsUniformlyGeneratable (C : Set (Set U)) : Prop :=
   IsUniformlyGeneratableUnder IsEnumeration C
@@ -395,18 +435,23 @@ abbrev IsUniformlyGeneratable (C : Set (Set U)) : Prop :=
 /-- Finite-noise generation in the limit for a collection $C$. -/
 abbrev GeneratesNoisilyInLimit (G : List U → U) (C : Set (Set U)) : Prop :=
   GeneratesInLimitUnder IsFiniteNoiseEnumeration G C
+
 /-- Finite-noise generatability in the limit of a collection $C$. -/
 abbrev IsNoisilyGeneratableInLimit (C : Set (Set U)) : Prop :=
   IsGeneratableInLimitUnder IsFiniteNoiseEnumeration C
+
 /-- Finite-noise non-uniform generation for a collection $C$. -/
 abbrev NonUniformNoisilyGenerates (G : List U → U) (C : Set (Set U)) : Prop :=
   NonUniformGeneratesUnder IsFiniteNoiseEnumeration G C
+
 /-- Finite-noise non-uniform generatability of a collection $C$. -/
 abbrev IsNonUniformlyNoisilyGeneratable (C : Set (Set U)) : Prop :=
   IsNonUniformlyGeneratableUnder IsFiniteNoiseEnumeration C
+
 /-- Finite-noise uniform generation for a collection $C$. -/
 abbrev UniformNoisilyGenerates (G : List U → U) (C : Set (Set U)) : Prop :=
   UniformGeneratesUnder IsFiniteNoiseEnumeration G C
+
 /-- Finite-noise uniform generatability of a collection $C$. -/
 abbrev IsUniformlyNoisilyGeneratable (C : Set (Set U)) : Prop :=
   IsUniformlyGeneratableUnder IsFiniteNoiseEnumeration C
@@ -414,12 +459,15 @@ abbrev IsUniformlyNoisilyGeneratable (C : Set (Set U)) : Prop :=
 /-- Generation in the limit with noise level at most $i$ for a collection $C$. -/
 abbrev GeneratesWithNoiseLevel (i : ℕ) (G : List U → U) (C : Set (Set U)) : Prop :=
   GeneratesInLimitUnder (IsBoundedNoiseEnumeration i) G C
+
 /-- Generatability in the limit with noise level at most $i$ of a collection $C$. -/
 abbrev IsGeneratableWithNoiseLevel (i : ℕ) (C : Set (Set U)) : Prop :=
   IsGeneratableInLimitUnder (IsBoundedNoiseEnumeration i) C
+
 /-- Non-uniform generation with noise level at most $i$ for a collection $C$. -/
 abbrev NonUniformGeneratesWithNoiseLevel (i : ℕ) (G : List U → U) (C : Set (Set U)) : Prop :=
   NonUniformGeneratesUnder (IsBoundedNoiseEnumeration i) G C
+
 /-- Non-uniform generatability with noise level at most $i$ of a collection $C$. -/
 abbrev IsNonUniformlyGeneratableWithNoiseLevel (i : ℕ) (C : Set (Set U)) : Prop :=
   IsNonUniformlyGeneratableUnder (IsBoundedNoiseEnumeration i) C
@@ -427,12 +475,15 @@ abbrev IsNonUniformlyGeneratableWithNoiseLevel (i : ℕ) (C : Set (Set U)) : Pro
 /-- Uniform generation under arbitrary infinite omissions for a collection $C$. -/
 abbrev UniformGeneratesWithInfOmissions (G : List U → U) (C : Set (Set U)) : Prop :=
   UniformGeneratesUnder IsArbitraryOmissionEnumeration G C
+
 /-- Uniform generatability under arbitrary infinite omissions of a collection $C$. -/
 abbrev IsUniformlyGeneratableWithInfOmissions (C : Set (Set U)) : Prop :=
   IsUniformlyGeneratableUnder IsArbitraryOmissionEnumeration C
+
 /-- Non-uniform generation under arbitrary infinite omissions for a collection $C$. -/
 abbrev NonUniformGeneratesWithInfOmissions (G : List U → U) (C : Set (Set U)) : Prop :=
   NonUniformGeneratesUnder IsArbitraryOmissionEnumeration G C
+
 /-- Non-uniform generatability under arbitrary infinite omissions of a collection $C$. -/
 abbrev IsNonUniformlyGeneratableWithInfOmissions (C : Set (Set U)) : Prop :=
   IsNonUniformlyGeneratableUnder IsArbitraryOmissionEnumeration C
@@ -440,6 +491,7 @@ abbrev IsNonUniformlyGeneratableWithInfOmissions (C : Set (Set U)) : Prop :=
 /-- Generation in the limit with at most $i$ omissions for a collection $C$. -/
 abbrev GeneratesWithOmissions (i : ℕ) (G : List U → U) (C : Set (Set U)) : Prop :=
   GeneratesInLimitUnder (IsBoundedOmissionEnumeration i) G C
+
 /-- Generatability in the limit with at most $i$ omissions of a collection $C$. -/
 abbrev IsGeneratableWithOmissions (i : ℕ) (C : Set (Set U)) : Prop :=
   IsGeneratableInLimitUnder (IsBoundedOmissionEnumeration i) C
@@ -451,12 +503,14 @@ def UniformGeneratesWithRepetitions (G : List U → U) (C : Set (Set U)) : Prop 
   ∃ d_star : ℕ, ∀ K ∈ C, ∀ x : ℕ → U, IsRepetitionEnumeration K x →
     ∀ t : ℕ, d_star ≤ (enumPrefixSet x (t + 1)).ncard →
       G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)
+
 /-- Definitional equation for `UniformGeneratesWithRepetitions`. -/
 lemma uniformGeneratesWithRepetitions_def (G : List U → U) (C : Set (Set U)) :
     UniformGeneratesWithRepetitions G C =
       (∃ d_star : ℕ, ∀ K ∈ C, ∀ x : ℕ → U, IsRepetitionEnumeration K x →
         ∀ t : ℕ, d_star ≤ (enumPrefixSet x (t + 1)).ncard →
           G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)) := by rfl
+
 /-- Characterization of `UniformGeneratesWithRepetitions G C`. -/
 @[grind =] lemma uniformGeneratesWithRepetitions_iff {G : List U → U} {C : Set (Set U)} :
     UniformGeneratesWithRepetitions G C ↔
@@ -468,10 +522,12 @@ lemma uniformGeneratesWithRepetitions_def (G : List U → U) (C : Set (Set U)) :
 generates with repetitions for $C$. -/
 def IsUniformlyGeneratableWithRepetitions (C : Set (Set U)) : Prop :=
   ∃ G : List U → U, UniformGeneratesWithRepetitions G C
+
 /-- Definitional equation for `IsUniformlyGeneratableWithRepetitions`. -/
 lemma isUniformlyGeneratableWithRepetitions_def (C : Set (Set U)) :
     IsUniformlyGeneratableWithRepetitions C =
       ∃ G : List U → U, UniformGeneratesWithRepetitions G C := by rfl
+
 /-- Characterization of `IsUniformlyGeneratableWithRepetitions C`. -/
 @[grind =] lemma isUniformlyGeneratableWithRepetitions_iff {C : Set (Set U)} :
     IsUniformlyGeneratableWithRepetitions C ↔
@@ -483,12 +539,14 @@ def NonUniformGeneratesWithRepetitions (G : List U → U) (C : Set (Set U)) : Pr
   ∀ K ∈ C, ∃ d_star : ℕ, ∀ x : ℕ → U, IsRepetitionEnumeration K x →
     ∀ t : ℕ, d_star ≤ (enumPrefixSet x (t + 1)).ncard →
       G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)
+
 /-- Definitional equation for `NonUniformGeneratesWithRepetitions`. -/
 lemma nonUniformGeneratesWithRepetitions_def (G : List U → U) (C : Set (Set U)) :
     NonUniformGeneratesWithRepetitions G C =
       (∀ K ∈ C, ∃ d_star : ℕ, ∀ x : ℕ → U, IsRepetitionEnumeration K x →
         ∀ t : ℕ, d_star ≤ (enumPrefixSet x (t + 1)).ncard →
           G (seqPrefix x (t + 1)) ∈ K \ enumPrefixSet x (t + 1)) := by rfl
+
 /-- Characterization of `NonUniformGeneratesWithRepetitions G C`. -/
 @[grind =] lemma nonUniformGeneratesWithRepetitions_iff {G : List U → U} {C : Set (Set U)} :
     NonUniformGeneratesWithRepetitions G C ↔
@@ -500,10 +558,12 @@ lemma nonUniformGeneratesWithRepetitions_def (G : List U → U) (C : Set (Set U)
 generates with repetitions for $C$. -/
 def IsNonUniformlyGeneratableWithRepetitions (C : Set (Set U)) : Prop :=
   ∃ G : List U → U, NonUniformGeneratesWithRepetitions G C
+
 /-- Definitional equation for `IsNonUniformlyGeneratableWithRepetitions`. -/
 lemma isNonUniformlyGeneratableWithRepetitions_def (C : Set (Set U)) :
     IsNonUniformlyGeneratableWithRepetitions C =
       ∃ G : List U → U, NonUniformGeneratesWithRepetitions G C := by rfl
+
 /-- Characterization of `IsNonUniformlyGeneratableWithRepetitions C`. -/
 @[grind =] lemma isNonUniformlyGeneratableWithRepetitions_iff {C : Set (Set U)} :
     IsNonUniformlyGeneratableWithRepetitions C ↔
@@ -512,6 +572,7 @@ lemma isNonUniformlyGeneratableWithRepetitions_def (C : Set (Set U)) :
 /-- Generation in the limit with repetitions for a collection $C$. -/
 abbrev GeneratesInLimitWithRepetitions (G : List U → U) (C : Set (Set U)) : Prop :=
   GeneratesInLimitUnder IsRepetitionEnumeration G C
+
 /-- Generatability in the limit with repetitions of a collection $C$. -/
 abbrev IsGeneratableInLimitWithRepetitions (C : Set (Set U)) : Prop :=
   IsGeneratableInLimitUnder IsRepetitionEnumeration C
@@ -686,10 +747,12 @@ is injective and there exists $t^\star$ such that $G(t) \in K$ for all $K \in C$
 t^\star$. -/
 def GeneratesUniformlyWithoutSamples (G : ℕ → U) (C : Set (Set U)) : Prop :=
   Function.Injective G ∧ ∃ t_star : ℕ, ∀ K ∈ C, ∀ t ≥ t_star, G t ∈ K
+
 /-- Definitional equation for `GeneratesUniformlyWithoutSamples`. -/
 lemma generatesUniformlyWithoutSamples_def (G : ℕ → U) (C : Set (Set U)) :
     GeneratesUniformlyWithoutSamples G C =
       (Function.Injective G ∧ ∃ t_star : ℕ, ∀ K ∈ C, ∀ t ≥ t_star, G t ∈ K) := by rfl
+
 /-- Characterization of `GeneratesUniformlyWithoutSamples G C`. -/
 @[grind =] lemma generatesUniformlyWithoutSamples_iff {G : ℕ → U} {C : Set (Set U)} :
     GeneratesUniformlyWithoutSamples G C ↔
@@ -699,10 +762,12 @@ lemma generatesUniformlyWithoutSamples_def (G : ℕ → U) (C : Set (Set U)) :
 generates without samples for $C$. -/
 def IsUniformlyGeneratableWithoutSamples (C : Set (Set U)) : Prop :=
   ∃ G : ℕ → U, GeneratesUniformlyWithoutSamples G C
+
 /-- Definitional equation for `IsUniformlyGeneratableWithoutSamples`. -/
 lemma isUniformlyGeneratableWithoutSamples_def (C : Set (Set U)) :
     IsUniformlyGeneratableWithoutSamples C = ∃ G : ℕ → U, GeneratesUniformlyWithoutSamples G C := by
   rfl
+
 /-- Characterization of `IsUniformlyGeneratableWithoutSamples C`. -/
 @[grind =] lemma isUniformlyGeneratableWithoutSamples_iff {C : Set (Set U)} :
     IsUniformlyGeneratableWithoutSamples C ↔ ∃ G : ℕ → U, GeneratesUniformlyWithoutSamples G C :=
@@ -712,10 +777,12 @@ lemma isUniformlyGeneratableWithoutSamples_def (C : Set (Set U)) :
 $G$ is injective and for every $K \in C$ eventually $G(t) \in K$. -/
 def GeneratesInLimitWithoutSamples (G : ℕ → U) (C : Set (Set U)) : Prop :=
   Function.Injective G ∧ ∀ K ∈ C, ∃ t_star : ℕ, ∀ t ≥ t_star, G t ∈ K
+
 /-- Definitional equation for `GeneratesInLimitWithoutSamples`. -/
 lemma generatesInLimitWithoutSamples_def (G : ℕ → U) (C : Set (Set U)) :
     GeneratesInLimitWithoutSamples G C =
       (Function.Injective G ∧ ∀ K ∈ C, ∃ t_star : ℕ, ∀ t ≥ t_star, G t ∈ K) := by rfl
+
 /-- Characterization of `GeneratesInLimitWithoutSamples G C`. -/
 @[grind =] lemma generatesInLimitWithoutSamples_iff {G : ℕ → U} {C : Set (Set U)} :
     GeneratesInLimitWithoutSamples G C ↔
@@ -725,9 +792,11 @@ lemma generatesInLimitWithoutSamples_def (G : ℕ → U) (C : Set (Set U)) :
 generates in the limit without samples for $C$. -/
 def IsGeneratableInLimitWithoutSamples (C : Set (Set U)) : Prop :=
   ∃ G : ℕ → U, GeneratesInLimitWithoutSamples G C
+
 /-- Definitional equation for `IsGeneratableInLimitWithoutSamples`. -/
 lemma isGeneratableInLimitWithoutSamples_def (C : Set (Set U)) :
     IsGeneratableInLimitWithoutSamples C = ∃ G : ℕ → U, GeneratesInLimitWithoutSamples G C := by rfl
+
 /-- Characterization of `IsGeneratableInLimitWithoutSamples C`. -/
 @[grind =] lemma isGeneratableInLimitWithoutSamples_iff {C : Set (Set U)} :
     IsGeneratableInLimitWithoutSamples C ↔ ∃ G : ℕ → U, GeneratesInLimitWithoutSamples G C :=
@@ -738,25 +807,30 @@ theorem UniformGeneratesUnder.nonUniform {Regime : Set U → (ℕ → U) → Pro
     {C : Set (Set U)} (h : UniformGeneratesUnder Regime G C) :
     NonUniformGeneratesUnder Regime G C :=
   let ⟨t_star, ht⟩ := h; fun K hK ↦ ⟨t_star, ht K hK⟩
+
 /-- Uniform generatability under `Regime` implies non-uniform generatability under `Regime`. -/
 theorem IsUniformlyGeneratableUnder.nonUniform {Regime : Set U → (ℕ → U) → Prop} {C : Set (Set U)}
     (h : IsUniformlyGeneratableUnder Regime C) : IsNonUniformlyGeneratableUnder Regime C :=
   let ⟨G, hG⟩ := h; ⟨G, hG.nonUniform⟩
+
 /-- Non-uniform generation under `Regime` implies generation in the limit under `Regime`. -/
 theorem NonUniformGeneratesUnder.inLimit {Regime : Set U → (ℕ → U) → Prop} {G : List U → U}
     {C : Set (Set U)} (h : NonUniformGeneratesUnder Regime G C) :
     GeneratesInLimitUnder Regime G C :=
   fun K hK x hx ↦ let ⟨t_star, ht⟩ := h K hK; ⟨t_star, ht x hx⟩
+
 /-- Non-uniform generatability under `Regime` implies generatability in the limit under `Regime`. -/
 theorem IsNonUniformlyGeneratableUnder.inLimit {Regime : Set U → (ℕ → U) → Prop} {C : Set (Set U)}
     (h : IsNonUniformlyGeneratableUnder Regime C) : IsGeneratableInLimitUnder Regime C :=
   let ⟨G, hG⟩ := h; ⟨G, hG.inLimit⟩
+
 /-- Anti-monotonicity of `GeneratesInLimitUnder` with respect to subcollections $C_1 \subseteq
 C_2$. -/
 theorem GeneratesInLimitUnder.mono_collection {Regime : Set U → (ℕ → U) → Prop} {G : List U → U}
     {C₁ C₂ : Set (Set U)} (h : GeneratesInLimitUnder Regime G C₂) (hsub : C₁ ⊆ C₂) :
     GeneratesInLimitUnder Regime G C₁ :=
   fun K hK ↦ h K (hsub hK)
+
 /-- Contravariance of `GeneratesInLimitUnder` with respect to strengthening the enumeration
 regime. -/
 theorem GeneratesInLimitUnder.mono_regime {R₁ R₂ : Set U → (ℕ → U) → Prop} {G : List U → U}
@@ -764,30 +838,36 @@ theorem GeneratesInLimitUnder.mono_regime {R₁ R₂ : Set U → (ℕ → U) →
     (hR : ∀ K ∈ C, ∀ x, R₁ K x → R₂ K x) :
     GeneratesInLimitUnder R₁ G C :=
   fun K hK x hx ↦ h K hK x (hR K hK x hx)
+
 /-- Anti-monotonicity of `UniformGeneratesUnder` with respect to subcollections $C_1 \subseteq
 C_2$. -/
 theorem UniformGeneratesUnder.mono_collection {Regime : Set U → (ℕ → U) → Prop} {G : List U → U}
     {C₁ C₂ : Set (Set U)} (h : UniformGeneratesUnder Regime G C₂) (hsub : C₁ ⊆ C₂) :
     UniformGeneratesUnder Regime G C₁ :=
   let ⟨t_star, ht⟩ := h; ⟨t_star, fun K hK ↦ ht K (hsub hK)⟩
+
 /-- Generatability in the limit with noise level $i$ implies noiseless generatability in the
 limit. -/
 theorem IsGeneratableWithNoiseLevel.to_noiseless {i : ℕ} {C : Set (Set U)}
     (h : IsGeneratableWithNoiseLevel i C) : IsGeneratableInLimit C :=
   let ⟨G, hG⟩ := h; ⟨G, hG.mono_regime fun _ _ _ hx ↦ hx.isBoundedNoiseEnumeration i⟩
+
 /-- Finite-noise generatability in the limit implies generatability in the limit at every bounded
 noise level $i \in \mathbb{N}$. -/
 theorem IsNoisilyGeneratableInLimit.to_noiseLevel {C : Set (Set U)}
     (h : IsNoisilyGeneratableInLimit C) (i : ℕ) : IsGeneratableWithNoiseLevel i C :=
   let ⟨G, hG⟩ := h; ⟨G, hG.mono_regime fun _ _ _ hx ↦ hx.isFiniteNoiseEnumeration⟩
+
 /-- Generatability in the limit with $i$ omissions implies noiseless generatability in the limit. -/
 theorem IsGeneratableWithOmissions.to_noiseless {i : ℕ} {C : Set (Set U)}
     (h : IsGeneratableWithOmissions i C) : IsGeneratableInLimit C :=
   let ⟨G, hG⟩ := h; ⟨G, hG.mono_regime fun _ _ _ hx ↦ hx.isBoundedOmissionEnumeration i⟩
+
 /-- Uniform generation without samples implies generation in the limit without samples. -/
 theorem GeneratesUniformlyWithoutSamples.to_inLimit {G : ℕ → U} {C : Set (Set U)}
     (h : GeneratesUniformlyWithoutSamples G C) : GeneratesInLimitWithoutSamples G C :=
   ⟨h.1, fun K hK ↦ let ⟨t_star, ht⟩ := h.2; ⟨t_star, ht K hK⟩⟩
+
 /-- Uniform generatability without samples implies generatability in the limit without samples. -/
 theorem IsUniformlyGeneratableWithoutSamples.to_inLimit {C : Set (Set U)}
     (h : IsUniformlyGeneratableWithoutSamples C) : IsGeneratableInLimitWithoutSamples C :=
@@ -851,16 +931,20 @@ variable {U : Type*}
 
 /-- Subcollection of languages in $C$ containing the sample $S \subseteq U$. -/
 def consistentLanguages (C : Set (Set U)) (S : Set U) : Set (Set U) := {L ∈ C | S ⊆ L}
+
 /-- Definitional equation for `consistentLanguages`. -/
 lemma consistentLanguages_def (C : Set (Set U)) (S : Set U) :
     consistentLanguages C S = {L ∈ C | S ⊆ L} := by rfl
+
 /-- Membership characterization for `consistentLanguages C S`. -/
 @[simp, grind =] lemma mem_consistentLanguages_iff {C : Set (Set U)} {S L : Set U} :
     L ∈ consistentLanguages C S ↔ L ∈ C ∧ S ⊆ L := Iff.rfl
+
 /-- Monotonicity of `consistentLanguages` in the collection $C_1 \subseteq C_2$. -/
 theorem consistentLanguages_mono {C₁ C₂ : Set (Set U)} (hC : C₁ ⊆ C₂) (S : Set U) :
     consistentLanguages C₁ S ⊆ consistentLanguages C₂ S :=
   fun _ ⟨hL, hSL⟩ ↦ ⟨hC hL, hSL⟩
+
 /-- Antitonicity of `consistentLanguages` in the sample $S_1 \subseteq S_2$. -/
 theorem consistentLanguages_anti (C : Set (Set U)) {S₁ S₂ : Set U} (hS : S₁ ⊆ S₂) :
     consistentLanguages C S₂ ⊆ consistentLanguages C S₁ :=
@@ -869,24 +953,30 @@ theorem consistentLanguages_anti (C : Set (Set U)) {S₁ S₂ : Set U} (hS : S�
 /-- Collection-relative closure $\mathrm{Cl}_C(S) = \bigcap_{L \in C,\, S \subseteq L} L$ of a
 sample $S \subseteq U$. -/
 def langClosure (C : Set (Set U)) (S : Set U) : Set U := ⋂ L ∈ consistentLanguages C S, L
+
 /-- Definitional equation for `langClosure`. -/
 lemma langClosure_def (C : Set (Set U)) (S : Set U) :
     langClosure C S = ⋂ L ∈ consistentLanguages C S, L := by rfl
+
 /-- Membership characterization for `langClosure C S`. -/
 @[grind =] lemma mem_langClosure_iff {C : Set (Set U)} {S : Set U} {u : U} :
     u ∈ langClosure C S ↔ ∀ L ∈ C, S ⊆ L → u ∈ L := by simp [langClosure]
+
 /-- Every sample $S \subseteq U$ is contained in its closure `langClosure C S`. -/
 theorem subset_langClosure (C : Set (Set U)) (S : Set U) : S ⊆ langClosure C S :=
   fun _ hu ↦ mem_langClosure_iff.mpr fun _ _ hSL ↦ hSL hu
+
 /-- Monotonicity of `langClosure C S` in the sample $S_1 \subseteq S_2$. -/
 theorem langClosure_mono_sample (C : Set (Set U)) {S₁ S₂ : Set U} (hS : S₁ ⊆ S₂) :
     langClosure C S₁ ⊆ langClosure C S₂ :=
   fun _ hu ↦ mem_langClosure_iff.mpr fun L hLC hS₂L ↦
     (mem_langClosure_iff.mp hu) L hLC (hS.trans hS₂L)
+
 /-- For any $L \in C$ containing $S$, `langClosure C S` is contained in $L$. -/
 theorem langClosure_subset_of_mem {C : Set (Set U)} {S L : Set U} (hL : L ∈ C) (hSL : S ⊆ L) :
     langClosure C S ⊆ L :=
   fun _ hu ↦ (mem_langClosure_iff.mp hu) L hL hSL
+
 /-- Over an infinite universe $U$, if no language in $C$ is consistent with $S$, then
 `langClosure C S` equals $U$ and is therefore infinite. -/
 theorem infinite_langClosure_of_not_nonempty [Infinite U] {C : Set (Set U)} {S : Set U}
@@ -899,10 +989,12 @@ theorem infinite_langClosure_of_not_nonempty [Infinite U] {C : Set (Set U)} {S :
 /-- Set of finite sample cardinalities $|S|$ whose closure `langClosure C S` is finite. -/
 def closureDimSet (C : Set (Set U)) : Set ℕ :=
   {d : ℕ | ∃ S : Finset U, #S = d ∧ (langClosure C (S : Set U)).Finite}
+
 /-- Definitional equation for `closureDimSet`. -/
 lemma closureDimSet_def (C : Set (Set U)) :
     closureDimSet C = {d : ℕ | ∃ S : Finset U, #S = d ∧ (langClosure C (S : Set U)).Finite} := by
       rfl
+
 /-- Membership characterization for `closureDimSet C`. -/
 @[simp, grind =] lemma mem_closureDimSet {C : Set (Set U)} {d : ℕ} :
     d ∈ closureDimSet C ↔ ∃ S : Finset U, #S = d ∧ (langClosure C (S : Set U)).Finite := Iff.rfl
@@ -910,11 +1002,14 @@ lemma closureDimSet_def (C : Set (Set U)) :
 /-- Closure dimension of a collection $C$, defined as $\sup \{|S| \mid |\mathrm{Cl}_C(S)| <
 \infty\}$. -/
 noncomputable def closureDim (C : Set (Set U)) : ℕ := sSup (closureDimSet C)
+
 /-- Definitional equation for `closureDim`. -/
 lemma closureDim_def : (closureDim : Set (Set U) → ℕ) = fun C ↦ sSup (closureDimSet C) := by rfl
+
 /-- Evaluation of `closureDim` on a collection $C$. -/
 @[simp, grind =] lemma closureDim_apply (C : Set (Set U)) :
     closureDim C = sSup (closureDimSet C) := by rfl
+
 /-- Whenever `closureDimSet C` is bounded above, every finite sample $S$ with `#S > closureDim C`
 has infinite closure `langClosure C S`. -/
 theorem infinite_langClosure_of_closureDim_lt {C : Set (Set U)} (hbdd : BddAbove (closureDimSet C))
@@ -1004,16 +1099,20 @@ variable {U V W : Type*}
 retaining only infinite intersections $K \cap U'$. -/
 def projCollection (C : Set (Set U)) (U' : Set U) : Set (Set U) :=
   {K' : Set U | ∃ K ∈ C, K ∩ U' = K' ∧ K'.Infinite}
+
 /-- Definitional equation for `projCollection`. -/
 lemma projCollection_def (C : Set (Set U)) (U' : Set U) :
     projCollection C U' = {K' : Set U | ∃ K ∈ C, K ∩ U' = K' ∧ K'.Infinite} := by rfl
+
 /-- Membership characterization for `projCollection C U'`. -/
 @[grind =] lemma mem_projCollection_iff {C : Set (Set U)} {U' K' : Set U} :
     K' ∈ projCollection C U' ↔ ∃ K ∈ C, K ∩ U' = K' ∧ K'.Infinite := Iff.rfl
+
 /-- Every projected collection `projCollection C U'` is a collection of infinite languages. -/
 theorem isLanguageCollection_projCollection (C : Set (Set U)) (U' : Set U) :
     IsLanguageCollection (projCollection C U') :=
   fun _ ⟨_, _, _, hinf⟩ ↦ isLanguage_iff.mpr hinf
+
 /-- Projecting the empty collection onto any $U' \subseteq U$ yields the empty collection. -/
 @[simp] theorem projCollection_empty (U' : Set U) :
     projCollection (∅ : Set (Set U)) U' = ∅ := by ext; simp [mem_projCollection_iff]
@@ -1022,10 +1121,12 @@ theorem isLanguageCollection_projCollection (C : Set (Set U)) (U' : Set U) :
 a subset $U' \subseteq U$, retaining only infinite preimages. -/
 def restrictCollection (C : Set (Set U)) (U' : Set U) : Set (Set U') :=
   {K' : Set U' | ∃ K ∈ C, Subtype.val ⁻¹' K = K' ∧ K'.Infinite}
+
 /-- Definitional equation for `restrictCollection`. -/
 lemma restrictCollection_def (C : Set (Set U)) (U' : Set U) :
     restrictCollection C U' = {K' : Set U' | ∃ K ∈ C, Subtype.val ⁻¹' K = K' ∧ K'.Infinite} := by
       rfl
+
 /-- Membership characterization for `restrictCollection C U'`. -/
 @[grind =] lemma mem_restrictCollection_iff {C : Set (Set U)} {U' : Set U} {K' : Set U'} :
     K' ∈ restrictCollection C U' ↔ ∃ K ∈ C, Subtype.val ⁻¹' K = K' ∧ K'.Infinite := Iff.rfl
@@ -1107,15 +1208,19 @@ theorem isGeneratableInLimit_projCollection_iff_restrictCollection {C : Set (Set
 
 /-- Pushforward collection $f(C) = \{f(L) \mid L \in C\}$ induced by a map $f : U \to V$. -/
 def mapCollection (f : U → V) (C : Set (Set U)) : Set (Set V) := (fun L ↦ f '' L) '' C
+
 /-- Definitional equation for `mapCollection`. -/
 lemma mapCollection_def (f : U → V) (C : Set (Set U)) :
     mapCollection f C = (fun L ↦ f '' L) '' C := by rfl
+
 /-- Membership characterization for `mapCollection f C`. -/
 @[grind =] lemma mem_mapCollection_iff {f : U → V} {C : Set (Set U)} {L' : Set V} :
     L' ∈ mapCollection f C ↔ ∃ L ∈ C, f '' L = L' := Iff.rfl
+
 /-- Mapping a collection by the identity function leaves it unchanged. -/
 @[simp] theorem mapCollection_id (C : Set (Set U)) : mapCollection id C = C := by
   ext L; simp [mapCollection]
+
 /-- Functoriality of `mapCollection` under function composition. -/
 theorem mapCollection_comp (g : V → W) (f : U → V) (C : Set (Set U)) :
     mapCollection (g ∘ f) C = mapCollection g (mapCollection f C) := by
@@ -1125,20 +1230,25 @@ theorem mapCollection_comp (g : V → W) (f : U → V) (C : Set (Set U)) :
 there exists a bijection $e : U \simeq V$ pushing $C$ forward to $C'$. -/
 def CollectionIso (C : Set (Set U)) (C' : Set (Set V)) : Prop :=
   ∃ e : U ≃ V, mapCollection e C = C'
+
 /-- Definitional equation for `CollectionIso`. -/
 lemma collectionIso_def (C : Set (Set U)) (C' : Set (Set V)) :
     CollectionIso C C' = ∃ e : U ≃ V, mapCollection e C = C' := by rfl
+
 /-- Characterization of `CollectionIso C C'`. -/
 @[grind =] lemma collectionIso_iff {C : Set (Set U)} {C' : Set (Set V)} :
     CollectionIso C C' ↔ ∃ e : U ≃ V, mapCollection e C = C' := Iff.rfl
+
 /-- Reflexivity of `CollectionIso`. -/
 theorem CollectionIso.refl (C : Set (Set U)) : CollectionIso C C :=
   ⟨Equiv.refl U, by ext L; simp [mapCollection]⟩
+
 /-- Symmetry of `CollectionIso`. -/
 theorem CollectionIso.symm {C : Set (Set U)} {C' : Set (Set V)} (h : CollectionIso C C') :
     CollectionIso C' C := by
   rcases h with ⟨e, rfl⟩
   refine ⟨e.symm, ?_⟩; ext L; simp [mapCollection, Set.image_image]
+
 /-- Transitivity of `CollectionIso`. -/
 theorem CollectionIso.trans {C₁ : Set (Set U)} {C₂ : Set (Set V)} {C₃ : Set (Set W)}
     (h₁₂ : CollectionIso C₁ C₂) (h₂₃ : CollectionIso C₂ C₃) :
@@ -1182,9 +1292,11 @@ open Finset
 /-- Two-language parity collection over $\mathbb{N}$ consisting of the even natural numbers and the
 odd natural numbers. -/
 def evenOddCollection : Set (Set ℕ) := {{k : ℕ | Even k}, {k : ℕ | Odd k}}
+
 /-- Definitional equation for `evenOddCollection`. -/
 lemma evenOddCollection_def :
     evenOddCollection = ({{k : ℕ | Even k}, {k : ℕ | Odd k}} : Set (Set ℕ)) := by rfl
+
 /-- Membership characterization for `evenOddCollection`. -/
 @[simp, grind =] lemma mem_evenOddCollection_iff {L : Set ℕ} :
     L ∈ evenOddCollection ↔ L = {k : ℕ | Even k} ∨ L = {k : ℕ | Odd k} := by

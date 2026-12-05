@@ -136,21 +136,29 @@ def ofContDiffOn {A : Set E} {B : Set F} (e : A ≃ₜ B)
 
 @[simp] lemma toHomeomorph_refl (A : Set E) :
     (refl A).toHomeomorph = Homeomorph.refl A := by rfl
+
 @[simp] lemma toHomeomorph_symm {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B) :
     e.symm.toHomeomorph = e.toHomeomorph.symm := by rfl
+
 @[simp] lemma toHomeomorph_trans {A : Set E} {B : Set F} {C : Set G}
     (e₁ : SubspaceC1Diffeomorph A B) (e₂ : SubspaceC1Diffeomorph B C) :
     (e₁.trans e₂).toHomeomorph = e₁.toHomeomorph.trans e₂.toHomeomorph := by rfl
+
 lemma refl_apply {A : Set E} (x : A) : refl A x = x := by rfl
+
 lemma symm_apply {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B) (y : B) :
     e.symm y = e.toHomeomorph.symm y := by rfl
+
 lemma trans_apply {A : Set E} {B : Set F} {C : Set G}
     (e₁ : SubspaceC1Diffeomorph A B) (e₂ : SubspaceC1Diffeomorph B C) (x : A) :
     (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
+
 @[simp] lemma symm_symm {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B) :
     e.symm.symm = e := by rfl
+
 lemma symm_apply_apply {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B) (x : A) :
     e.symm (e x) = x := e.toHomeomorph.symm_apply_apply x
+
 lemma apply_symm_apply {A : Set E} {B : Set F} (e : SubspaceC1Diffeomorph A B) (y : B) :
     e (e.symm y) = y := e.toHomeomorph.apply_symm_apply y
 
@@ -548,6 +556,7 @@ lemma unitCircleLift_def (t : ℝ) :
 
 @[simp] lemma unitCircleLift_apply_zero (t : ℝ) :
     unitCircleLift t 0 = Real.cos (2 * Real.pi * t) := by rfl
+
 @[simp] lemma unitCircleLift_apply_one (t : ℝ) :
     unitCircleLift t 1 = Real.sin (2 * Real.pi * t) := by rfl
 

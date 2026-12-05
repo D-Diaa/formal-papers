@@ -59,6 +59,7 @@ private def spikeSign {r : ℕ} : (Fin r ⊕ Fin r) → ZMod 2
   | Sum.inl i => if i.1 = 0 then 1 else 0 | Sum.inr i => if i.1 = 0 then 0 else 1
 
 private lemma zmod_two_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> rfl
+
 private lemma zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
 
 private lemma zmod_two_eq_one_of_ne_zero {a : ZMod 2} : a ≠ 0 → a = 1 := by decide +revert

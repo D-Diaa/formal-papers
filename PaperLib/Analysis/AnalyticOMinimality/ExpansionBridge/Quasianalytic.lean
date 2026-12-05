@@ -40,13 +40,16 @@ namespace Real
 `(Real.unitCube n).indicator g` for `g ∈ C n`. -/
 def restrictedQuasianalyticFamily (C : Real.FunctionFamily) : Real.FunctionFamily :=
   fun n ↦ {f | ∃ g ∈ C n, f = (Real.unitCube n).indicator g}
+
 lemma restrictedQuasianalyticFamily_def (C : Real.FunctionFamily) :
     restrictedQuasianalyticFamily C =
       fun n ↦ {f | ∃ g ∈ C n, f = (Real.unitCube n).indicator g} := rfl
+
 @[simp, grind =] lemma mem_restrictedQuasianalyticFamily_iff {C : Real.FunctionFamily} {n : ℕ}
     {f : (Fin n → ℝ) → ℝ} :
     f ∈ restrictedQuasianalyticFamily C n ↔
       ∃ g ∈ C n, f = (Real.unitCube n).indicator g := Iff.rfl
+
 /-- The unit-cube zero-extension of any `g ∈ C n` belongs to `restrictedQuasianalyticFamily C n`. -/
 lemma indicator_unitCube_mem_restrictedQuasianalyticFamily {C : Real.FunctionFamily} {n : ℕ}
     {g : (Fin n → ℝ) → ℝ} (hg : g ∈ C n) :
@@ -59,11 +62,13 @@ def HasMonomialDivisionAtOrigin (C : Real.FunctionFamily) : Prop :=
   ∀ (n : ℕ) (i : Fin n) {f : (Fin n → ℝ) → ℝ}, f ∈ C n →
     (∀ m : Fin n →₀ ℕ, m i = 0 → MvPowerSeries.coeff m (Real.formalTaylorAt 0 f) = 0) →
       ∃ g ∈ C n, ∀ x ∈ Real.unitCube n, f x = x i * g x
+
 lemma hasMonomialDivisionAtOrigin_def (C : Real.FunctionFamily) :
     HasMonomialDivisionAtOrigin C =
       (∀ (n : ℕ) (i : Fin n) {f : (Fin n → ℝ) → ℝ}, f ∈ C n →
         (∀ m : Fin n →₀ ℕ, m i = 0 → MvPowerSeries.coeff m (Real.formalTaylorAt 0 f) = 0) →
           ∃ g ∈ C n, ∀ x ∈ Real.unitCube n, f x = x i * g x) := rfl
+
 @[simp, grind =] lemma hasMonomialDivisionAtOrigin_iff {C : Real.FunctionFamily} :
     HasMonomialDivisionAtOrigin C ↔
       ∀ (n : ℕ) (i : Fin n) {f : (Fin n → ℝ) → ℝ}, f ∈ C n →
@@ -93,6 +98,7 @@ def IsQuasianalyticClass (C : Real.FunctionFamily) : Prop :=
         ∀ x ∈ Real.unitCube n, f (Fin.snoc (fun i ↦ r * x i) (h x)) = 0)) ∧
   (∀ n (a : Fin n → ℝ), a ∈ Real.unitCube n → ∀ f ∈ C n,
     Real.formalTaylorAt a f = 0 → ∀ x ∈ Real.unitCube n, f x = 0)
+
 lemma isQuasianalyticClass_def (C : Real.FunctionFamily) :
     IsQuasianalyticClass C =
       ((∀ n f, f ∈ C n → ∃ U, IsOpen U ∧ Real.unitCube n ⊆ U ∧ ContDiffOn ℝ ⊤ f U) ∧
@@ -111,6 +117,7 @@ lemma isQuasianalyticClass_def (C : Real.FunctionFamily) :
             ∀ x ∈ Real.unitCube n, f (Fin.snoc (fun i ↦ r * x i) (h x)) = 0)) ∧
       (∀ n (a : Fin n → ℝ), a ∈ Real.unitCube n → ∀ f ∈ C n,
         Real.formalTaylorAt a f = 0 → ∀ x ∈ Real.unitCube n, f x = 0)) := rfl
+
 @[simp, grind =] lemma isQuasianalyticClass_iff {C : Real.FunctionFamily} :
     IsQuasianalyticClass C ↔
       (∀ n f, f ∈ C n → ∃ U, IsOpen U ∧ Real.unitCube n ⊆ U ∧ ContDiffOn ℝ ⊤ f U) ∧
@@ -133,9 +140,11 @@ lemma isQuasianalyticClass_def (C : Real.FunctionFamily) :
 /-- Canonical family of functions real-analytic on some open neighborhood of `Real.unitCube n`. -/
 def unitCubeAnalyticFamily : Real.FunctionFamily :=
   fun n ↦ {f | ∃ U, IsOpen U ∧ Real.unitCube n ⊆ U ∧ AnalyticOnNhd ℝ f U}
+
 lemma unitCubeAnalyticFamily_def :
     unitCubeAnalyticFamily =
       fun n ↦ {f | ∃ U, IsOpen U ∧ Real.unitCube n ⊆ U ∧ AnalyticOnNhd ℝ f U} := rfl
+
 @[simp, grind =] lemma mem_unitCubeAnalyticFamily_iff {n : ℕ} {f : (Fin n → ℝ) → ℝ} :
     f ∈ unitCubeAnalyticFamily n ↔
       ∃ U, IsOpen U ∧ Real.unitCube n ⊆ U ∧ AnalyticOnNhd ℝ f U := Iff.rfl

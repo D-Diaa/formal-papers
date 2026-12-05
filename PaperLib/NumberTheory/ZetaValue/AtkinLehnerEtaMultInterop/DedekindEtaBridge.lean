@@ -134,8 +134,10 @@ theorem jacobiStar_mul_left (a b c : ℤ) :
     ModularForm.jacobiStar (a * b) c =
       ModularForm.jacobiStar a c * ModularForm.jacobiStar b c := by
   simp only [ModularForm.jacobiStar_def, jacobiSym.mul_left]
+
 private lemma odd_natAbs_of_odd {x : ℤ} (hx : Odd x) : Odd x.natAbs :=
   Nat.odd_iff.mpr (by have := Int.odd_iff.mp hx; omega)
+
 private lemma chi4_nat_eq {n : ℕ} (hn : Odd n) :
     ZMod.χ₄ n = if n % 4 = 1 then 1 else -1 := by
   have hmod : n % 4 = 1 ∨ n % 4 = 3 := by have := Nat.odd_iff.mp hn; omega
@@ -166,6 +168,7 @@ theorem jacobiSub_of_nonneg_left {c : ℤ} (hc : 0 ≤ c) (d : ℤ) :
 theorem jacobiSub_of_nonneg_right (c : ℤ) {d : ℤ} (hd : 0 ≤ d) :
     ModularForm.jacobiSub c d = ModularForm.jacobiStar c d := by
   rw [ModularForm.jacobiSub_def, ModularForm.jacobiStar_def]; simp [not_lt.mpr hd]
+
 private lemma neg_one_pow_half_sub_one_eq {d : ℤ} (hd : Odd d) :
     (-1 : ℤ) ^ ((d - 1) / 2).natAbs = ModularForm.knoppSign d * ZMod.χ₄ d.natAbs := by
   rw [chi4_nat_eq (odd_natAbs_of_odd hd), ModularForm.knoppSign_def]
@@ -201,6 +204,7 @@ theorem jacobiSub_neg_right (c : ℤ) {d : ℤ} (hd : d ≠ 0) :
     simp [hc0, hd0, h1]
   · simp [hc0]
   · simp [hc0]
+
 private lemma neg_one_pow_reciprocity_sign {c d : ℤ} (hc : Odd c) (hd : Odd d) :
     (-1 : ℤ) ^ (((c - 1) / 2 * ((d - 1) / 2)).natAbs) =
       if c % 4 = 3 ∧ d % 4 = 3 then -1 else 1 := by
@@ -212,6 +216,7 @@ private lemma neg_one_pow_reciprocity_sign {c d : ℤ} (hc : Odd c) (hd : Odd d)
   · rw [(Even.mul_right (Nat.even_iff.mpr (by omega)) _).neg_one_pow]; simp [h1]
   · rw [(Even.mul_left (Nat.even_iff.mpr (by omega)) _).neg_one_pow]; simp [k1]
   · rw [((Nat.odd_iff.mpr (by omega)).mul (Nat.odd_iff.mpr (by omega))).neg_one_pow]; simp [h3, k3]
+
 private lemma jacobiSym_eq_sign_mul_natAbs (a : ℤ) {b : ℕ} (hb : Odd b) :
     jacobiSym a b = (if a < 0 then ZMod.χ₄ b else 1) * jacobiSym (a.natAbs : ℤ) b := by
   split_ifs with h
@@ -371,6 +376,7 @@ theorem etaQuotient_zero_exp (N : ℕ) (τ : ℍ) : etaQuotient 0 N τ = 1 := by
 @[simp, grind =]
 theorem etaQuotient_zero_level (r : ℕ → ℤ) (τ : ℍ) : etaQuotient r 0 τ = 1 := by
   simp [etaQuotient_def]
+
 private lemma im_nat_mul_pos {d : ℕ} (hd : 0 < d) (τ : ℍ) : 0 < ((d : ℂ) * (τ : ℂ)).im := by
   simpa [Complex.mul_im] using mul_pos (Nat.cast_pos.mpr hd) τ.im_pos
 
@@ -444,6 +450,7 @@ theorem atkinLehnerDivisor_self {N d : ℕ} (hd : d ∣ N) : atkinLehnerDivisor 
   rcases eq_or_ne d 0 with rfl | hd0
   · simp
   · rw [sq, mul_comm N d, Nat.mul_div_mul_left _ _ (Nat.pos_of_ne_zero hd0)]
+
 private lemma atkinLehnerDivisor_eq_mul {Q d : ℕ} (hQ : 0 < Q) :
     atkinLehnerDivisor Q d = (Q / Nat.gcd Q d) * (d / Nat.gcd Q d) := by
   set g := Nat.gcd Q d
@@ -454,6 +461,7 @@ private lemma atkinLehnerDivisor_eq_mul {Q d : ℕ} (hQ : 0 < Q) :
       _ = g ^ 2 * ((Q / g) * (d / g)) := by ring
   rw [atkinLehnerDivisor_def, hmul,
     Nat.mul_div_cancel_left _ (pow_pos (Nat.gcd_pos_of_pos_left d hQ) 2)]
+
 private lemma div_gcd_dvd_div_exact {Q N d : ℕ} (hQ : Q ∥ N) (hd : d ∈ N.divisors) :
     d / Nat.gcd Q d ∣ N / Q := by
   set g := Nat.gcd Q d
@@ -568,13 +576,16 @@ theorem atkinLehnerDivisorSL_fricke {N : ℕ} [NeZero N] (d : ℕ) (hd : d ∈ N
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [ModularGroup.S, hgcd, Nat.div_self (Nat.pos_of_mem_divisors hd),
       Nat.div_self (NeZero.pos N), Int.ediv_self (Int.natCast_ne_zero.mpr (NeZero.ne N))]
+
 private lemma coe_SL_entry_C (γ : SL(2, ℤ)) (i j : Fin 2) :
     (((γ : GL (Fin 2) ℝ) i j : ℝ) : ℂ) = (γ i j : ℂ) := by simp
+
 private lemma csqrt_nat_mul (N : ℕ) (z : ℂ) :
     Complex.sqrt ((N : ℂ) * z) = (Real.sqrt N : ℂ) * Complex.sqrt z := by
   change Complex.sqrt (((N : ℝ) : ℂ) * z) = _
   rw [Complex.sqrt, TauCeti.ofReal_mul_cpow (Nat.cast_nonneg N) z 2⁻¹]
   congr 1; exact Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (Nat.cast_nonneg N))
+
 private lemma sqrt_mul_sqrt_div_C {N d : ℕ} (hd : d ∣ N) :
     (Real.sqrt d : ℂ) * (Real.sqrt (N / d : ℕ) : ℂ) = (Real.sqrt N : ℂ) := by
   exact_mod_cast (show (Real.sqrt d : ℝ) * Real.sqrt (N / d : ℕ) = Real.sqrt N by
@@ -763,6 +774,7 @@ theorem atkinLehnerEtaEigenvalue_pow_24 {N Q : ℕ} (hQ : Q ∥ N) {M : Matrix (
   exact Finset.prod_eq_one fun d _ ↦ by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
       ModularForm.etaMultiplier_pow_24, one_zpow]
+
 private lemma finset_prod_zpow_const {ι α : Type*} [CommGroupWithZero α] (s : Finset ι)
     {a : α} (ha : a ≠ 0) (f : ι → ℤ) : ∏ i ∈ s, a ^ f i = a ^ (∑ i ∈ s, f i) := by
   classical
@@ -1053,12 +1065,14 @@ theorem normalizedAtkinLehnerOperatorCusp_etaQuotient_eigenvalue {r : ℕ → �
 theorem etaQuotient_levelOne_twentyFour_eq_discriminant :
     etaQuotient (fun _ ↦ 24) 1 = ModularForm.discriminant := by
   ext τ; rw [etaQuotient_def, ModularForm.discriminant]; simp
+
 private noncomputable def levelOneDiscCusp : CuspForm ((Gamma0 1).map (mapGL ℝ)) 12 where
   toFun := CuspForm.discriminant
   slash_action_eq' := fun _ ⟨γ, _, hγ⟩ ↦ hγ ▸ CuspForm.discriminant.slash_action_eq' _ ⟨γ, rfl⟩
   holo' := CuspForm.discriminant.holo'
   zero_at_cusps' := fun hc ↦
     CuspForm.discriminant.zero_at_cusps' (hc.mono (Subgroup.map_le_range (mapGL ℝ) (Gamma0 1)))
+
 private lemma coe_levelOneDiscCusp : (⇑levelOneDiscCusp : ℍ → ℂ) = ModularForm.discriminant :=
   CuspForm.coe_discriminant
 
@@ -1123,6 +1137,7 @@ theorem levelOne_weightTwelve_cuspForm_slash_fricke (f : CuspForm 𝒮ℒ 12) :
     ext τ; simp [CuspForm.coe_discriminant]
   rw [hcoe, ModularForm.smul_slash_of_det_pos 12 hWpos,
     ramanujanDelta_frickeEta_witness.2.2.2.2.2.2.1]
+
 private lemma jacobiSym_sq_eq_one_of_isCoprime {a b : ℤ} (hcop : IsCoprime a b) :
     jacobiSym a b.natAbs ^ 2 = 1 := by
   have hgcd : Int.gcd a (b.natAbs : ℤ) = 1 := by
@@ -1134,6 +1149,7 @@ private lemma jacobiSym_sq_eq_one_of_isCoprime {a b : ℤ} (hcop : IsCoprime a b
   · exact absurd h0 hne
   · simp [h1]
   · simp [hm1]
+
 private lemma etaMultiplier_pow_eight_eq_exp (M : SL(2, ℤ)) :
     ModularForm.etaMultiplier M ^ 8 =
       Complex.exp (2 * π * I / 3 *
@@ -1165,6 +1181,7 @@ private lemma etaMultiplier_pow_eight_eq_exp (M : SL(2, ℤ)) :
         ((M 0 0 + M 1 1) * M 1 0 - M 0 1 * M 1 1 * (M 1 0 ^ 2 - 1)) +
         (3 * (M 1 1 - 1 - M 1 0 * M 1 1)) by ring]
     exact hsq_exp _ _ _ hjsq ⟨M 1 1 - 1 - M 1 0 * M 1 1, by ring⟩
+
 private lemma etaQuotient_levelTwo_weightEight_slash_Gamma0 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 2) :
     etaQuotient (fun _ ↦ 8) 2 ∣[(8 : ℤ)] γ = etaQuotient (fun _ ↦ 8) 2 := by
   have hdiv2 : (2 : ℕ).divisors = {1, 2} := by decide
@@ -1218,6 +1235,7 @@ private lemma etaQuotient_levelTwo_weightEight_slash_Gamma0 {γ : SL(2, ℤ)} (h
   linear_combination (η (τ : ℂ) ^ 8 * η ((2 : ℂ) * (τ : ℂ)) ^ 8) *
     (UpperHalfPlane.denom γ τ ^ 4 * UpperHalfPlane.denom γ τ ^ 4 *
       UpperHalfPlane.denom γ τ ^ (-(8 : ℤ)) * hmult + hden8)
+
 private lemma norm_eta_le_of_im_large (ε : ℝ) (hε : 0 < ε) :
     ∃ A : ℝ, ∀ z : ℍ, A ≤ z.im → ‖η (z : ℂ)‖ ≤ ε := by
   obtain ⟨A, hA⟩ := UpperHalfPlane.isZeroAtImInfty_iff.mp ModularForm.discriminant_isZeroAtImInfty
@@ -1229,11 +1247,13 @@ private lemma norm_eta_le_of_im_large (ε : ℝ) (hε : 0 < ε) :
   rw [← Real.rpow_natCast ‖η (z : ℂ)‖ 24, ← Real.rpow_natCast ε 24,
     ← Real.rpow_mul (norm_nonneg _), ← Real.rpow_mul hε.le] at hpow
   norm_num at hpow; exact hpow
+
 private lemma norm_mul_pow_eight_le {x y ε : ℝ} (hε : 0 < ε) (hx0 : 0 ≤ x) (hy0 : 0 ≤ y)
     (hx1 : x ≤ 1) (hxε : x ≤ ε) (hy1 : y ≤ 1) : x ^ 8 * y ^ 8 ≤ ε := by
   have hp1 : x ^ 8 ≤ ε := by
     simpa [pow_succ] using mul_le_mul (pow_le_pow_left₀ hx0 hx1 7) hxε hx0 (by positivity)
   simpa using mul_le_mul hp1 (pow_le_pow_left₀ hy0 hy1 8) (by positivity) hε.le
+
 private lemma etaQuotient_levelTwo_weightEight_slash_S (z : ℍ) :
     (etaQuotient (fun _ ↦ 8) 2 ∣[(8 : ℤ)] ModularGroup.S) z =
       (1 / 16 : ℂ) * η (z : ℂ) ^ 8 * η ((z : ℂ) / 2) ^ 8 := by
@@ -1266,6 +1286,7 @@ private lemma etaQuotient_levelTwo_weightEight_slash_S (z : ℍ) :
     rw [show (z : ℂ) ^ 4 * (z : ℂ) ^ 4 = (z : ℂ) ^ (8 : ℤ) by rw [zpow_ofNat]; ring,
       ← zpow_add₀ z.ne_zero, add_neg_cancel, zpow_zero]
   linear_combination (1 / 16 : ℂ) * η (z : ℂ) ^ 8 * η ((z : ℂ) / 2) ^ 8 * hz8
+
 private lemma etaQuotient_levelTwo_weightEight_isZeroAt {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) :
     c.IsZeroAt (etaQuotient (fun _ ↦ 8) 2) 8 := by
   rw [OnePoint.isZeroAt_iff_forall_SL2Z hc]; intro γ _
@@ -1327,6 +1348,7 @@ private lemma etaQuotient_levelTwo_weightEight_isZeroAt {c : OnePoint ℝ} (hc :
       (norm_mul_pow_eight_le hε (norm_nonneg _) (norm_nonneg _)
         (h1.trans (min_le_left _ _)) (h1.trans (min_le_right _ _)) (h2'.trans (min_le_left _ _)))
       (by positivity) zero_le_one
+
 private noncomputable def levelTwoWeightEightCusp : CuspForm ((Gamma0 2).map (mapGL ℝ)) 8 where
   toFun := etaQuotient (fun _ ↦ 8) 2
   slash_action_eq' :=
@@ -1334,6 +1356,7 @@ private noncomputable def levelTwoWeightEightCusp : CuspForm ((Gamma0 2).map (ma
   holo' := etaQuotient_mdifferentiable (fun _ ↦ 8) 2
   zero_at_cusps' := fun hc ↦
     etaQuotient_levelTwo_weightEight_isZeroAt (hc.mono (Subgroup.map_le_range (mapGL ℝ) (Gamma0 2)))
+
 private lemma coe_levelTwoWeightEightCusp :
     (⇑levelTwoWeightEightCusp : ℍ → ℂ) = etaQuotient (fun _ ↦ 8) 2 := rfl
 

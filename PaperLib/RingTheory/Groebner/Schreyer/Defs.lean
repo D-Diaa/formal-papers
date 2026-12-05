@@ -171,6 +171,7 @@ lemma moduleSupport_moduleMonomial_subset (p : (σ →₀ ℕ) × ι) (c : R) :
     moduleSupport (moduleMonomial p c) ⊆ {p} := by
   intro q hq; rw [Finset.mem_singleton]; by_contra hne
   exact mem_moduleSupport_iff.1 hq (moduleCoeff_moduleMonomial_of_ne (Ne.symm hne) c)
+
 private lemma supp_modMon (p : (σ →₀ ℕ) × ι) {c : R} (hc : c ≠ 0) : moduleSupport (moduleMonomial p
     c) = {p} := Finset.Subset.antisymm (moduleSupport_moduleMonomial_subset p c)
     (Finset.singleton_subset_iff.2 <| by simp [hc])
@@ -194,6 +195,7 @@ theorem sum_moduleSupport_moduleMonomial (f : ι →₀ MvPolynomial σ R) :
   · rw [Finset.sum_eq_zero fun p hp ↦
         moduleCoeff_moduleMonomial_of_ne (ne_of_mem_of_not_mem hp hq) _,
       notMem_moduleSupport_iff.1 hq]
+
 private lemma mem_supp_mon_smul {γ : σ →₀ ℕ} {c : R} {f : ι →₀ Poly σ R} {p : (σ →₀ ℕ) × ι} (hp : p
     ∈ moduleSupport (monomial γ c • f)) : ∃ q ∈ moduleSupport f, p = (q.1 + γ, q.2) ∧ c *
     moduleCoeff f q ≠ 0 := by
@@ -206,6 +208,7 @@ private lemma mem_supp_mon_smul {γ : σ →₀ ℕ} {c : R} {f : ι →₀ Poly
   obtain ⟨q, hq, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hp; by_cases heq : (q.1 + γ, q.2) = p
   · rw [heq, moduleCoeff_moduleMonomial_same] at hne; exact ⟨q, hq, heq.symm, hne⟩
   · exact absurd (moduleCoeff_moduleMonomial_of_ne heq (c * moduleCoeff f q)) hne
+
 private lemma smul_as_sum (q : Poly σ R) (b : ι →₀ Poly σ R) : q • b = ∑ γ ∈ q.support, monomial γ
     (q.coeff γ) • b := by conv_lhs => rw [q.as_sum]; rw [Finset.sum_smul]
 end ModuleMonomialSemiring
@@ -239,6 +242,7 @@ variable {σ ι Λ : Type*} [LinearOrder Λ]
 def IsModuleMonomialOrder (μ : ((σ →₀ ℕ) × ι) ≃ Λ) : Prop := (∀ (p : (σ →₀ ℕ) × ι) (γ : σ →₀ ℕ), μ
     p ≤ μ (p.1 + γ, p.2)) ∧ (∀ (p₁ p₂ : (σ →₀ ℕ) × ι) (γ : σ →₀ ℕ), μ p₁ ≤ μ p₂ → μ (p₁.1 + γ,
     p₁.2) ≤ μ (p₂.1 + γ, p₂.2))
+
 /-- Definitional unfolding of `MonomialOrder.IsModuleMonomialOrder`. -/
 lemma isModuleMonomialOrder_def (μ : ((σ →₀ ℕ) × ι) ≃ Λ) : IsModuleMonomialOrder μ = ((∀ (p : (σ →₀
     ℕ) × ι) (γ : σ →₀ ℕ), μ p ≤ μ (p.1 + γ, p.2)) ∧ (∀ (p₁ p₂ : (σ →₀ ℕ) × ι) (γ : σ →₀ ℕ), μ p₁ ≤
@@ -659,6 +663,7 @@ lemma moduleSVector_mem_submodule {M : Submodule (MvPolynomial σ R) (ι →₀ 
   by_cases hu : (moduleDegree μ hf0).2 = (moduleDegree μ hg0).2
   · rw [moduleSVector_of_eq hf0 hg0 hu]; exact sub_mem (M.smul_mem _ hf) (M.smul_mem _ hg)
   · rw [moduleSVector_of_ne hf0 hg0 hu]; exact M.zero_mem
+
 private lemma add_tsub_sup (a b : σ →₀ ℕ) : a + (b - a) = a ⊔ b := by
   ext x; simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.sup_apply]; omega
 

@@ -55,9 +55,12 @@ private def IsFlatUpTo (N : ℕ) (r : ℝ × E → F) : Prop :=
   ContDiff ℝ (N : ℕ) r ∧ ∀ j < N, ∀ y : E, iteratedDeriv j (fun t ↦ r (t, y)) 0 = 0
 
 private def partialT (r : ℝ × E → F) (p : ℝ × E) : F := fderiv ℝ r p (1, 0)
+
 private def partialY (r : ℝ × E → F) (p : ℝ × E) : E →L[ℝ] F := (fderiv ℝ r p).comp (inr ℝ ℝ E)
+
 private def divT (r : ℝ × E → F) (p : ℝ × E) : F :=
   segmentAverage (fun _ ↦ 1) (fun τ ↦ partialT r (τ, p.2)) 0 p.1
+
 private def sqrtLift (r : ℝ × E → F) (p : ℝ × E) : F :=
   if 0 < p.1 then r (Real.sqrt p.1, p.2) else 0
 

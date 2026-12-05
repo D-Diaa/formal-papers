@@ -195,24 +195,29 @@ every $f \in \mathcal{F}$ pointwise by a sequence in $\mathcal{F}_0$. -/
 def HasCountablePointwiseDense {α : Type*} (ℱ : Set (α → ℝ)) : Prop :=
   ∃ ℱ₀ : Set (α → ℝ), ℱ₀ ⊆ ℱ ∧ ℱ₀.Countable ∧
     ∀ f ∈ ℱ, ∃ u : ℕ → α → ℝ, (∀ k, u k ∈ ℱ₀) ∧ ∀ x, Tendsto (fun k ↦ u k x) atTop (𝓝 (f x))
+
 /-- Definitional expansion of `HasCountablePointwiseDense`. -/
 lemma hasCountablePointwiseDense_def {α : Type*} (ℱ : Set (α → ℝ)) :
     HasCountablePointwiseDense ℱ =
       (∃ ℱ₀ : Set (α → ℝ), ℱ₀ ⊆ ℱ ∧ ℱ₀.Countable ∧
         ∀ f ∈ ℱ, ∃ u : ℕ → α → ℝ, (∀ k, u k ∈ ℱ₀) ∧
           ∀ x, Tendsto (fun k ↦ u k x) atTop (𝓝 (f x))) := rfl
+
 /-- Any countable function class has a countable pointwise-dense subclass (itself). -/
 theorem HasCountablePointwiseDense.of_countable {α : Type*} {ℱ : Set (α → ℝ)}
     (hℱ : ℱ.Countable) : HasCountablePointwiseDense ℱ :=
   ⟨ℱ, Subset.rfl, hℱ, fun f hf ↦ ⟨fun _ ↦ f, fun _ ↦ hf, fun _ ↦ tendsto_const_nhds⟩⟩
+
 /-- The empty class has a countable pointwise-dense subclass. -/
 @[simp] theorem hasCountablePointwiseDense_empty {α : Type*} :
     HasCountablePointwiseDense (∅ : Set (α → ℝ)) :=
   HasCountablePointwiseDense.of_countable countable_empty
+
 /-- Any singleton class has a countable pointwise-dense subclass. -/
 @[simp] theorem hasCountablePointwiseDense_singleton {α : Type*} (f : α → ℝ) :
     HasCountablePointwiseDense ({f} : Set (α → ℝ)) :=
   HasCountablePointwiseDense.of_countable (countable_singleton f)
+
 /-- Binary unions preserve `HasCountablePointwiseDense`. -/
 theorem HasCountablePointwiseDense.union {α : Type*} {ℱ 𝒢 : Set (α → ℝ)}
     (hℱ : HasCountablePointwiseDense ℱ) (h𝒢 : HasCountablePointwiseDense 𝒢) :
@@ -223,6 +228,7 @@ theorem HasCountablePointwiseDense.union {α : Type*} {ℱ 𝒢 : Set (α → �
   rintro f (hf | hg)
   · obtain ⟨u, hu, hlim⟩ := hℱ₀_lim f hf; exact ⟨u, fun k ↦ Or.inl (hu k), hlim⟩
   · obtain ⟨u, hu, hlim⟩ := h𝒢₀_lim f hg; exact ⟨u, fun k ↦ Or.inr (hu k), hlim⟩
+
 /-- Pointwise negation preserves `HasCountablePointwiseDense`. -/
 theorem HasCountablePointwiseDense.neg {α : Type*} {ℱ : Set (α → ℝ)}
     (hℱ : HasCountablePointwiseDense ℱ) : HasCountablePointwiseDense ((-·) '' ℱ) := by
@@ -230,6 +236,7 @@ theorem HasCountablePointwiseDense.neg {α : Type*} {ℱ : Set (α → ℝ)}
   refine ⟨(-·) '' ℱ₀, image_mono hℱ₀_sub, hℱ₀_cnt.image _, ?_⟩
   rintro _ ⟨f, hf, rfl⟩; obtain ⟨u, hu, hlim⟩ := hℱ₀_lim f hf
   exact ⟨fun k ↦ -u k, fun k ↦ mem_image_of_mem _ (hu k), fun x ↦ (hlim x).neg⟩
+
 /-- If `Θ` is first-countable and second-countable and `Φ : Θ → α → ℝ` is continuous in each
 coordinate, then `Φ '' S` admits a countable pointwise-dense subclass for every `S : Set Θ`. -/
 theorem hasCountablePointwiseDense_image_of_continuous {Θ α : Type*} [TopologicalSpace Θ]
@@ -252,6 +259,7 @@ private lemma tendsto_empiricalExpectation {x : κ → α} {f : α → ℝ} {u :
     Tendsto (fun k ↦ empiricalExpectation x (u k)) atTop (𝓝 (empiricalExpectation x f)) := by
   simp_rw [empiricalExpectation_def]
   exact tendsto_const_nhds.mul (tendsto_finsetSum Finset.univ fun i _ ↦ hlim (x i))
+
 private lemma tendsto_integral_of_bdd [MeasurableSpace α] {P : Measure α} [IsFiniteMeasure P]
     {C : ℝ} {u : ℕ → α → ℝ} {f : α → ℝ} (hm_u : ∀ k, Measurable (u k))
     (hbdd_u : ∀ k z, |u k z| ≤ C) (hlim : ∀ z, Tendsto (fun k ↦ u k z) atTop (𝓝 (f z))) :
@@ -259,6 +267,7 @@ private lemma tendsto_integral_of_bdd [MeasurableSpace α] {P : Measure α} [IsF
   tendsto_integral_of_dominated_convergence (fun _ ↦ C) (fun k ↦ (hm_u k).aestronglyMeasurable)
     (integrable_const C) (fun k ↦ ae_of_all P fun z ↦ (Real.norm_eq_abs _).trans_le (hbdd_u k z))
     (ae_of_all P hlim)
+
 private lemma sSup_eq_of_pointwise_approx {ℱ₀ ℱ : Set (α → ℝ)} (hsub : ℱ₀ ⊆ ℱ)
     (q : (α → ℝ) → ℝ) (hbdd : BddAbove (q '' ℱ))
     (happrox : ∀ f ∈ ℱ, ∃ u : ℕ → α → ℝ, (∀ k, u k ∈ ℱ₀) ∧
@@ -271,6 +280,7 @@ private lemma sSup_eq_of_pointwise_approx {ℱ₀ ℱ : Set (α → ℝ)} (hsub 
     (csSup_le_csSup hbdd (hne₀.image q) (image_mono hsub))
   rintro _ ⟨f, hf, rfl⟩; obtain ⟨u, hu, hlim⟩ := happrox f hf
   exact le_of_tendsto hlim (Eventually.of_forall fun k ↦ le_csSup hbdd₀ (mem_image_of_mem q (hu k)))
+
 private lemma abs_emp_sub_int_le_two_mul [MeasurableSpace α] {P : Measure α}
     [IsProbabilityMeasure P] {C : ℝ} (hC : 0 ≤ C) {g : α → ℝ} (hg : Measurable g)
     (hbdd : ∀ z, |g z| ≤ C) (x : κ → α) :
@@ -286,6 +296,7 @@ private lemma abs_emp_sub_int_le_two_mul [MeasurableSpace α] {P : Measure α}
       _ ≤ 2 * C := by linarith
   · exact abs_empiricalExpectation_sub_integral_le_of_osc P hint
       (fun a b ↦ by linarith [abs_sub (g a) (g b), hbdd a, hbdd b]) x
+
 private lemma abs_rad_sum_le_of_bdd {x : κ → α} {B : ℝ} (hB : 0 ≤ B) {g : α → ℝ}
     (hbdd : ∀ i, |g (x i)| ≤ B) (ε : κ → ℤˣ) :
     |((Fintype.card κ : ℕ) : ℝ)⁻¹ * ∑ i, ((ε i : ℤ) : ℝ) * g (x i)| ≤ B := by
@@ -572,37 +583,46 @@ section SupCovering
 within `ε` in supremum norm on `Ω` of some `g ∈ 𝒩`. -/
 def IsSupNet {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ : Set (α → ℝ)) (𝒩 : Finset (α → ℝ)) : Prop :=
   ∀ f ∈ ℱ, ∃ g ∈ 𝒩, ∀ x ∈ Ω, |f x - g x| ≤ ε
+
 /-- Definitional expansion of `IsSupNet`. -/
 lemma isSupNet_def {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ : Set (α → ℝ)) (𝒩 : Finset (α → ℝ)) :
     IsSupNet Ω ε ℱ 𝒩 = (∀ f ∈ ℱ, ∃ g ∈ 𝒩, ∀ x ∈ Ω, |f x - g x| ≤ ε) := rfl
+
 /-- Characterization of `IsSupNet`. -/
 @[simp] theorem isSupNet_iff {α : Type*} {Ω : Set α} {ε : ℝ} {ℱ : Set (α → ℝ)}
     {𝒩 : Finset (α → ℝ)} :
     IsSupNet Ω ε ℱ 𝒩 ↔ ∀ f ∈ ℱ, ∃ g ∈ 𝒩, ∀ x ∈ Ω, |f x - g x| ≤ ε := Iff.rfl
+
 /-- An `Ω`-uniform `ε₁`-net is also an `ε₂`-net for `ε₁ ≤ ε₂`. -/
 theorem IsSupNet.mono_eps {α : Type*} {Ω : Set α} {ε₁ ε₂ : ℝ} {ℱ : Set (α → ℝ)}
     {𝒩 : Finset (α → ℝ)} (h : IsSupNet Ω ε₁ ℱ 𝒩) (hle : ε₁ ≤ ε₂) : IsSupNet Ω ε₂ ℱ 𝒩 :=
   fun f hf ↦ let ⟨g, hg, hd⟩ := h f hf; ⟨g, hg, fun x hx ↦ (hd x hx).trans hle⟩
+
 /-- An `Ω`-uniform `ε`-net for `𝒢` covers every subset `ℱ ⊆ 𝒢`. -/
 theorem IsSupNet.mono_set {α : Type*} {Ω : Set α} {ε : ℝ} {ℱ 𝒢 : Set (α → ℝ)}
     {𝒩 : Finset (α → ℝ)} (h : IsSupNet Ω ε 𝒢 𝒩) (hsub : ℱ ⊆ 𝒢) : IsSupNet Ω ε ℱ 𝒩 :=
   fun f hf ↦ h f (hsub hf)
+
 /-- The `Ω`-uniform `ε`-covering number of `ℱ`, valued in `ℕ∞`. -/
 def supCoveringNumber {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ : Set (α → ℝ)) : ℕ∞ :=
   ⨅ (𝒩 : Finset (α → ℝ)) (_ : IsSupNet Ω ε ℱ 𝒩), (𝒩.card : ℕ∞)
+
 /-- Definitional expansion of `supCoveringNumber`. -/
 lemma supCoveringNumber_def {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ : Set (α → ℝ)) :
     supCoveringNumber Ω ε ℱ =
       ⨅ (𝒩 : Finset (α → ℝ)) (_ : IsSupNet Ω ε ℱ 𝒩), (𝒩.card : ℕ∞) := rfl
+
 /-- The uniform covering number of the empty class is `0`. -/
 @[simp] theorem supCoveringNumber_empty {α : Type*} (Ω : Set α) (ε : ℝ) :
     supCoveringNumber Ω ε (∅ : Set (α → ℝ)) = 0 :=
   le_antisymm ((iInf₂_le (∅ : Finset (α → ℝ)) fun _ hf ↦ False.elim hf).trans (by simp))
     (OrderBot.bot_le _)
+
 /-- Every `Ω`-uniform `ε`-net gives an upper bound on `supCoveringNumber Ω ε ℱ`. -/
 theorem IsSupNet.supCoveringNumber_le_card {α : Type*} {Ω : Set α} {ε : ℝ} {ℱ : Set (α → ℝ)}
     {𝒩 : Finset (α → ℝ)} (h : IsSupNet Ω ε ℱ 𝒩) :
     supCoveringNumber Ω ε ℱ ≤ (𝒩.card : ℕ∞) := iInf₂_le 𝒩 h
+
 /-- `supCoveringNumber Ω ε ℱ = 0` if and only if `ℱ = ∅`. -/
 @[simp] theorem supCoveringNumber_eq_zero {α : Type*} {Ω : Set α} {ε : ℝ} {ℱ : Set (α → ℝ)} :
     supCoveringNumber Ω ε ℱ = 0 ↔ ℱ = ∅ := by
@@ -611,10 +631,12 @@ theorem IsSupNet.supCoveringNumber_le_card {α : Type*} {Ω : Set α} {ε : ℝ}
   have h1 : (1 : ℕ∞) ≤ supCoveringNumber Ω ε ℱ := le_iInf₂ fun 𝒩 h𝒩 ↦ by
     obtain ⟨g, hg, _⟩ := h𝒩 f hf; exact_mod_cast Finset.card_pos.mpr ⟨g, hg⟩
   rw [h] at h1; exact not_lt_of_ge h1 (by decide)
+
 /-- `0 < supCoveringNumber Ω ε ℱ` if and only if `ℱ.Nonempty`. -/
 @[simp] theorem supCoveringNumber_pos_iff {α : Type*} {Ω : Set α} {ε : ℝ} {ℱ : Set (α → ℝ)} :
     0 < supCoveringNumber Ω ε ℱ ↔ ℱ.Nonempty := by
   rw [pos_iff_ne_zero, ne_eq, supCoveringNumber_eq_zero, Set.nonempty_iff_ne_empty]
+
 /-- The uniform covering number of a singleton class for `0 ≤ ε` is `1`. -/
 @[simp] theorem supCoveringNumber_singleton {α : Type*} (Ω : Set α) {ε : ℝ} (hε : 0 ≤ ε)
     (f : α → ℝ) : supCoveringNumber Ω ε ({f} : Set (α → ℝ)) = 1 := by
@@ -623,14 +645,17 @@ theorem IsSupNet.supCoveringNumber_le_card {α : Type*} {Ω : Set α} {ε : ℝ}
     rw [mem_singleton_iff.mp hg]
     exact ⟨f, Finset.mem_singleton_self _, fun _ _ ↦ by simpa using hε⟩
   · obtain ⟨g, hg, _⟩ := h𝒩 f (mem_singleton f); exact_mod_cast Finset.card_pos.mpr ⟨g, hg⟩
+
 /-- Antitonicity of `supCoveringNumber` in the radius `ε`. -/
 theorem supCoveringNumber_anti {α : Type*} (Ω : Set α) {ε₁ ε₂ : ℝ} (hle : ε₁ ≤ ε₂)
     (ℱ : Set (α → ℝ)) : supCoveringNumber Ω ε₂ ℱ ≤ supCoveringNumber Ω ε₁ ℱ :=
   le_iInf₂ fun _ h𝒩 ↦ (h𝒩.mono_eps hle).supCoveringNumber_le_card
+
 /-- Monotonicity of `supCoveringNumber` in the function class `ℱ`. -/
 theorem supCoveringNumber_mono_set {α : Type*} (Ω : Set α) (ε : ℝ) {ℱ 𝒢 : Set (α → ℝ)}
     (hsub : ℱ ⊆ 𝒢) : supCoveringNumber Ω ε ℱ ≤ supCoveringNumber Ω ε 𝒢 :=
   le_iInf₂ fun _ h𝒩 ↦ (h𝒩.mono_set hsub).supCoveringNumber_le_card
+
 /-- Subadditivity of `supCoveringNumber` under binary unions. -/
 theorem supCoveringNumber_union_le {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ 𝒢 : Set (α → ℝ)) :
     supCoveringNumber Ω ε (ℱ ∪ 𝒢) ≤ supCoveringNumber Ω ε ℱ + supCoveringNumber Ω ε 𝒢 := by
@@ -642,6 +667,7 @@ theorem supCoveringNumber_union_le {α : Type*} (Ω : Set α) (ε : ℝ) (ℱ �
     · obtain ⟨g, hg, hd⟩ := h𝒩₁ f hf; exact ⟨g, Finset.mem_union_left _ hg, hd⟩
     · obtain ⟨g, hg, hd⟩ := h𝒩₂ f hg; exact ⟨g, Finset.mem_union_right _ hg, hd⟩
   exact hnet.supCoveringNumber_le_card.trans (mod_cast Finset.card_union_le 𝒩₁ 𝒩₂)
+
 /-- Extracting a finite `Ω`-uniform `ε`-net of cardinality at most `M` from
 `supCoveringNumber Ω ε ℱ ≤ ENNReal.ofReal M`. -/
 theorem exists_isSupNet_card_le_of_supCoveringNumber_le {α : Type*} {Ω : Set α} {ε : ℝ}
@@ -663,6 +689,7 @@ theorem exists_isSupNet_card_le_of_supCoveringNumber_le {α : Type*} {Ω : Set �
   have hle' : ((𝒩₀.card : ℕ) : ℝ≥0∞) ≤ ENNReal.ofReal M := by
     rw [← ENat.toENNReal_coe, hmin']; exact hle
   rwa [← ENNReal.ofReal_natCast, ENNReal.ofReal_le_ofReal_iff hM] at hle'
+
 /-- Any uniform `ε`-net on `Ω` induces an external `ε`-cover in `EmpiricalL2 x` whenever
 every sample coordinate lies in `Ω`. -/
 theorem externalCoveringNumber_toEmpiricalL2_le_supCoveringNumber {α κ : Type*} [Fintype κ]

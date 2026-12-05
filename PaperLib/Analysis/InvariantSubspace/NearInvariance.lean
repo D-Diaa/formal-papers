@@ -1133,23 +1133,29 @@ private lemma hardyBasis_repr_hardyBasis (i k : ℕ) :
   by_cases h : i = k
   · subst h; simp
   · rw [Pi.single_eq_of_ne (Ne.symm h), ite_eq_right (fun heq ↦ False.elim (h heq))]
+
 private lemma hardyBasis_repr_add (x y : TauCeti.HardySpace) (k : ℕ) :
     TauCeti.hardyBasis.repr (x + y) k =
       TauCeti.hardyBasis.repr x k + TauCeti.hardyBasis.repr y k := by simp [map_add]
+
 private lemma hardyBasis_repr_smul (c : ℂ) (x : TauCeti.HardySpace) (k : ℕ) :
     TauCeti.hardyBasis.repr (c • x) k = c * TauCeti.hardyBasis.repr x k := by
   simp [map_smul, lp.coeFn_smul]
+
 private lemma hardyBasis_ne_zero (n : ℕ) : TauCeti.hardyBasis n ≠ 0 := fun h ↦ by
   have h1 := TauCeti.hardyBasis.orthonormal.1 n; rw [h, norm_zero] at h1; exact zero_ne_one h1
+
 private lemma diskFunction_hardyBasis_zero (n : ℕ) :
     (TauCeti.hardyBasis n).diskFunction 0 = if n = 0 then 1 else 0 := by
   rw [TauCeti.HardySpace.diskFunction_hardyBasis]; cases n <;> simp
+
 private lemma adjoint_hardyShift_hardyBasis_zero :
     ContinuousLinearMap.adjoint TauCeti.hardyShift (TauCeti.hardyBasis 0) = 0 := by
   apply TauCeti.hardyBasis.repr.injective; ext k
   rw [HilbertBasis.repr_apply_apply, ContinuousLinearMap.adjoint_inner_right,
     TauCeti.hardyShift_hardyBasis, ← HilbertBasis.repr_apply_apply, hardyBasis_repr_hardyBasis]
   simp
+
 private lemma adjoint_hardyShift_hardyBasis_succ (j : ℕ) :
     ContinuousLinearMap.adjoint TauCeti.hardyShift (TauCeti.hardyBasis (j + 1)) =
       TauCeti.hardyBasis j := by

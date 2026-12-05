@@ -117,7 +117,7 @@ theorem isDominant_partner_iff {r : ℕ} (ell : ℤ) (lam : Fin r → ℤ) :
     IsDominant (partnerWt ell lam) ↔ IsDominant lam := by
   rw [partnerWt_eq_shift, isDominant_shiftWt_iff, isDominant_dualWt_iff]
 
-/-- Predicate characterizing $K_\infty$-type pairs $(\mu, \nu)$ occurring in $I_r(s, \chi_\ell)$. -/
+/-- Predicate on `WeightPair r` requiring dominant left weight and twisted partner right weight. -/
 def IsSiegelPair {r : ℕ} (p : WeightPair r) : Prop :=
   IsDominant p.leftWt ∧ IsDominant p.rightWt ∧ p.rightWt = partnerWt p.twistExp p.leftWt
 
@@ -414,10 +414,13 @@ def lowerWt {r : ℕ} (j : Fin r) (lam : Fin r → ℤ) (i : Fin r) : ℤ :=
 
 private lemma raiseWt_self_eq {r : ℕ} (j : Fin r) (lam : Fin r → ℤ) :
     raiseWt j lam j = lam j + 1 := by simp [raiseWt]
+
 private lemma raiseWt_ne_eq {r : ℕ} {i j : Fin r} (hij : i ≠ j) (lam : Fin r → ℤ) :
     raiseWt j lam i = lam i := by simp [raiseWt, hij]
+
 private lemma lowerWt_self_eq {r : ℕ} (j : Fin r) (lam : Fin r → ℤ) :
     lowerWt j lam j = lam j - 1 := by simp [lowerWt]
+
 private lemma lowerWt_ne_eq {r : ℕ} {i j : Fin r} (hij : i ≠ j) (lam : Fin r → ℤ) :
     lowerWt j lam i = lam i := by simp [lowerWt, hij]
 
@@ -545,6 +548,7 @@ private lemma canLower_raiseWt_aux {r : ℕ} {lam : Fin r → ℤ} (hlam : IsDom
   rw [raiseWt_self_eq, raiseWt_ne_eq hne]
   have h1 : lam ⟨j.1 + 1, hlt⟩ ≤ lam j := hlam (Nat.le_succ j.1)
   omega
+
 private lemma canRaise_lowerWt_aux {r : ℕ} {lam : Fin r → ℤ} (hlam : IsDominant lam) (j : Fin r) :
     CanRaise j (lowerWt j lam) := fun hge ↦ by
   have hne : (⟨j.1 - 1, by omega⟩ : Fin r) ≠ j := fun heq ↦ by
@@ -575,6 +579,7 @@ private lemma wtNorm_lower_of_pos {r : ℕ} {lam : Fin r → ℤ} {j : Fin r} (h
       Finset.sum_congr rfl fun i hi ↦ by rw [lowerWt_ne_eq (Finset.ne_of_mem_erase hi)],
     lowerWt_self_eq]
   omega
+
 private lemma wtNorm_raise_of_neg {r : ℕ} {lam : Fin r → ℤ} {j : Fin r} (hneg : lam j < 0) :
     wtNorm (raiseWt j lam) + 1 = wtNorm lam := by
   unfold wtNorm
@@ -653,6 +658,7 @@ private lemma stepClosed_mem_of_norm {r : ℕ} {S : Set (Fin r → ℤ)}
         have hmem := hclosed.2 _ (stepClosed_mem_of_norm hclosed hzero n _ (by omega) hdom_sub)
           hdom_sub j (canLower_raiseWt_aux hlam j)
         rwa [lowerWt_raiseWt] at hmem
+
 private lemma stepClosed_zero_of_norm {r : ℕ} {S : Set (Fin r → ℤ)} (hclosed : IsStepClosed S) :
     ∀ n : ℕ, ∀ lam : Fin r → ℤ, wtNorm lam = n → IsDominant lam → lam ∈ S → (0 : Fin r → ℤ) ∈ S
   | 0, lam, hn, _, hmem => by rwa [(wtNorm_eq_zero_iff lam).mp hn] at hmem
@@ -681,11 +687,13 @@ theorem stepClosed_orbit_full {r : ℕ} {S : Set (Fin r → ℤ)}
 def coordAnchor {K : Type*} [Field K] (r : ℕ) (ell : ℤ) (j : Fin r) : K :=
   ((r : K) + (ell : K)) * (2 : K)⁻¹ - (j.1 : K)
 
-/-- Lee--Zhu $\mathfrak{p}_+$ raising transition eigenvalue $c_j^+(s, \ell, \lambda)$ over $K$. -/
+/-- Lee--Zhu raising transition formula $c_j^+(s, \ell, \lambda) = a_j(r, \ell) + \lambda_j + s$
+over a field $K$. -/
 def raiseEig {K : Type*} [Field K] {r : ℕ} (s : K) (ell : ℤ) (lam : Fin r → ℤ) (j : Fin r) : K :=
   s + ((r : K) + (ell : K)) * (2 : K)⁻¹ + (lam j : K) - (j.1 : K)
 
-/-- Lee--Zhu $\mathfrak{p}_-$ lowering transition eigenvalue $c_j^-(s, \ell, \lambda)$ over $K$. -/
+/-- Lee--Zhu lowering transition formula $c_j^-(s, \ell, \lambda)$ on `Fin r → ℤ` over a field $K$,
+dual to `raiseEig`. -/
 def lowerEig {K : Type*} [Field K] {r : ℕ} (s : K) (ell : ℤ) (lam : Fin r → ℤ) (j : Fin r) : K :=
   s - ((r : K) + (ell : K)) * (2 : K)⁻¹ + 1 - (lam j : K) + (j.1 : K)
 
@@ -730,7 +738,8 @@ theorem lowerEig_dual_symm {K : Type*} [Field K] [CharZero K] {r : ℕ}
   push_cast
   ring
 
-/-- Support condition for a $(\mathfrak{g}, K_\infty)$-submodule of $I_r(s, \chi_\ell)$. -/
+/-- Combinatorial closure predicate on `Set (Fin r → ℤ)` modeling submodule $K$-type support via
+nonvanishing `raiseEig` and `lowerEig` transitions. -/
 def IsSubmodSupp {K : Type*} [Field K] {r : ℕ} (s : K) (ell : ℤ) (S : Set (Fin r → ℤ)) : Prop :=
   (∀ lam ∈ S, IsDominant lam) ∧
     (∀ lam ∈ S, ∀ j : Fin r, CanRaise j lam → raiseEig s ell lam j ≠ 0 → raiseWt j lam ∈ S) ∧
@@ -742,7 +751,8 @@ def IsGenericParam {K : Type*} [Field K] {r : ℕ} (s : K) (ell : ℤ) : Prop :=
     (∀ j : Fin r, CanRaise j lam → raiseEig s ell lam j ≠ 0) ∧
       (∀ j : Fin r, CanLower j lam → lowerEig s ell lam j ≠ 0)
 
-/-- Irreducibility predicate asserting only $\emptyset$ and $\Lambda_r^+$ are submodule supports. -/
+/-- Combinatorial irreducibility predicate asserting that the only subsets of `Fin r → ℤ`
+satisfying `IsSubmodSupp s ell` are $\emptyset$ and the dominant cone $\Lambda_r^+$. -/
 def IsIrredSeries {K : Type*} [Field K] (r : ℕ) (s : K) (ell : ℤ) : Prop :=
   ∀ S : Set (Fin r → ℤ), IsSubmodSupp s ell S → S = ∅ ∨ S = {lam : Fin r → ℤ | IsDominant lam}
 
@@ -752,7 +762,8 @@ theorem isSubmodSupp_full {K : Type*} [Field K] {r : ℕ} (s : K) (ell : ℤ) :
   ⟨fun _ h ↦ h, fun _ hdom j hcan _ ↦ (isDominant_raise_iff hdom j).mpr hcan,
     fun _ hdom j hcan _ ↦ (isDominant_lower_iff hdom j).mpr hcan⟩
 
-/-- Under `IsGenericParam s ell`, $I_r(s, \chi_\ell)$ is irreducible on $\Lambda_r^+$. -/
+/-- Under `IsGenericParam s ell`, the combinatorial irreducibility predicate `IsIrredSeries`
+holds on $\Lambda_r^+$. -/
 theorem generic_irred_submod {K : Type*} [Field K] {r : ℕ} {s : K} {ell : ℤ}
     (hgen : IsGenericParam (r := r) s ell) : IsIrredSeries r s ell := by
   intro S hsupp
@@ -792,7 +803,8 @@ raising transition at $j = 0$ vanishes on $2s + r + \ell = 2k$. -/
 def lowerChamber (r : ℕ) (k : ℤ) : Set (Fin r → ℤ) :=
   {lam : Fin r → ℤ | IsDominant lam ∧ ∀ i : Fin r, i.1 = 0 → lam i ≤ -k}
 
-/-- On $2s + r + \ell = 2k$ with $r \ge 2$, `lowerChamber r k` is a proper nonempty submodule. -/
+/-- On $2s + r + \ell = 2k$ with $r \ge 2$, `lowerChamber r k` is a proper nonempty
+`IsSubmodSupp s ell` subset of $\Lambda_r^+$. -/
 theorem isSubmodSupp_lower {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (hr : 2 ≤ r) {s : K} {ell k : ℤ} (hres : 2 * s + (r : K) + (ell : K) = 2 * (k : K)) :
     IsSubmodSupp s ell (lowerChamber r k) ∧ lowerChamber r k ≠ ∅ ∧
@@ -830,7 +842,7 @@ theorem isSubmodSupp_lower {K : Type*} [Field K] [CharZero K] {r : ℕ}
     have h0 : (1 : ℤ) - k ≤ -k := hw.2 ⟨0, by omega⟩ rfl
     omega
 
-/-- Complete Lee--Zhu irreducibility criterion for $r \ge 2$: $I_r(s, \chi_\ell)$ is irreducible
+/-- Lee--Zhu combinatorial irreducibility criterion for $r \ge 2$: `IsIrredSeries r s ell` holds
 if and only if $2s + r + \ell \notin 2\mathbb{Z}$. -/
 theorem irred_iff_nonresonant {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (hr : 2 ≤ r) (s : K) (ell : ℤ) :
@@ -839,8 +851,8 @@ theorem irred_iff_nonresonant {K : Type*} [Field K] [CharZero K] {r : ℕ}
   have hlow := isSubmodSupp_lower hr hres
   exact (hirr (lowerChamber r k) hlow.1).elim hlow.2.1 hlow.2.2
 
-/-- At an integer point $s = m \in \mathbb{Z}$ with $r \ge 2$, $I_r(m, \chi_\ell)$ is reducible
-if and only if $r + \ell$ is even. -/
+/-- At an integer point $s = m \in \mathbb{Z}$ with $r \ge 2$, `¬ IsIrredSeries r (m : K) ell`
+holds if and only if $r + \ell$ is even. -/
 theorem reducible_int_iff_even {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (hr : 2 ≤ r) (m ell : ℤ) : ¬ IsIrredSeries r (m : K) ell ↔ Even ((r : ℤ) + ell) := by
   rw [irred_iff_nonresonant hr]
@@ -867,8 +879,8 @@ theorem even_resonance_witness {K : Type*} [Field K] {r : ℕ} {m ell : ℤ}
   push_cast at hcast ⊢
   linear_combination hcast
 
-/-- At a half-integer point $s = m + \frac{1}{2}$ with $r \ge 2$, $I_r(m + \frac{1}{2}, \chi_\ell)$
-is reducible if and only if $r + \ell$ is odd. -/
+/-- At a half-integer point $s = m + \frac{1}{2}$ with $r \ge 2$, `¬ IsIrredSeries r s ell`
+holds if and only if $r + \ell$ is odd. -/
 theorem reducible_half_iff_odd {K : Type*} [Field K] [CharZero K] {r : ℕ}
     (hr : 2 ≤ r) (m ell : ℤ) :
     ¬ IsIrredSeries r ((m : K) + (2 : K)⁻¹) ell ↔ Odd ((r : ℤ) + ell) := by
@@ -1009,14 +1021,14 @@ theorem hermRatio_reciprocal {r : ℕ} {s : ℝ} {ell : ℤ} {lam : Fin r → �
   rw [h1, h2]
   field_simp
 
-/-- Predicate characterizing a $(\mathfrak{u}(r, r), K_\infty)$-invariant Hermitian form $H$ on
-$\Lambda_r^+$ via the division-free Lee--Zhu transition recurrence. -/
+/-- Recurrence predicate on real-valued functions `H : (Fin r → ℤ) → ℝ` encoding the division-free
+Lee--Zhu transition relation for invariant Hermitian forms on $\Lambda_r^+$. -/
 def IsInvForm {r : ℕ} (s : ℝ) (ell : ℤ) (H : (Fin r → ℤ) → ℝ) : Prop :=
   ∀ lam : Fin r → ℤ, IsDominant lam → ∀ j : Fin r, CanRaise j lam →
     raiseEig s ell lam j * H (raiseWt j lam) = raiseEig (-s) ell lam j * H lam
 
 /-- Odd-parity complementary series spectral strip condition $r + \ell \in 2\mathbb{Z} + 1$ and
-$|s| < \frac{1}{2}$ for $I_r(s, \chi_\ell)$. -/
+$|s| < \frac{1}{2}$. -/
 def IsCompStrip (r : ℕ) (s : ℝ) (ell : ℤ) : Prop :=
   Odd ((r : ℤ) + ell) ∧ |s| < (2 : ℝ)⁻¹
 
@@ -1119,7 +1131,8 @@ theorem compForm_isInvForm {r : ℕ} {s : ℝ} {ell : ℤ} (hstrip : IsCompStrip
   field_simp
 
 /-- Complementary series positivity and scalar uniqueness: under `IsCompStrip r s ell`,
-`compSeriesForm` is strictly positive on $\Lambda_r^+$ and spans all invariant forms. -/
+`compSeriesForm s ell` is strictly positive on $\Lambda_r^+$ and spans all solutions of
+`IsInvForm s ell`. -/
 theorem compForm_pos_unique {r : ℕ} {s : ℝ} {ell : ℤ} (hstrip : IsCompStrip r s ell) :
     (∀ lam : Fin r → ℤ, IsDominant lam → 0 < compSeriesForm s ell lam) ∧
       ∀ H : (Fin r → ℤ) → ℝ, IsInvForm s ell H →
@@ -1180,8 +1193,8 @@ theorem compForm_pos_unique {r : ℕ} {s : ℝ} {ell : ℤ} (hstrip : IsCompStri
         exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hrat.2.1)
 
 /-- Sharpness beyond the odd-parity complementary series wall $|s| = \frac{1}{2}$: for $r \ge 2$
-and $|s| > \frac{1}{2}$, the wall transition ratio is strictly negative and no invariant form is
-positive on $\Lambda_r^+$. -/
+and $|s| > \frac{1}{2}$, the wall transition ratio is strictly negative and no `IsInvForm s ell`
+function is positive on $\Lambda_r^+$. -/
 theorem odd_wall_sharpness {r : ℕ} (hr : 2 ≤ r) {ell d : ℤ}
     (hd : (r : ℤ) + ell = 2 * d + 1) {s : ℝ} (hs : (2 : ℝ)⁻¹ < |s|) :
     raiseEig s ell (fun _ : Fin r ↦ -d) ⟨0, by omega⟩ ≠ 0 ∧
@@ -1221,8 +1234,8 @@ theorem odd_wall_sharpness {r : ℕ} (hr : 2 ≤ r) {ell d : ℤ}
       mul_pos (by linarith : 0 < (2 : ℝ)⁻¹ + -s) hpos_w]
 
 /-- Absence of full real complementary series for even parity $r + \ell \in 2\mathbb{Z}$: for
-$r \ge 2$ and any $s \in \mathbb{R} \setminus \{0\}$, no invariant Hermitian form is positive on
-$\Lambda_r^+$. -/
+$r \ge 2$ and any $s \in \mathbb{R} \setminus \{0\}$, no `IsInvForm s ell` function is positive
+on $\Lambda_r^+$. -/
 theorem even_no_pos_form {r : ℕ} (hr : 2 ≤ r) {ell : ℤ}
     (heven : Even ((r : ℤ) + ell)) {s : ℝ} (hs : s ≠ 0)
     {H : (Fin r → ℤ) → ℝ} (hform : IsInvForm s ell H) :
@@ -1252,24 +1265,33 @@ theorem even_no_pos_form {r : ℕ} (hr : 2 ≤ r) {ell : ℤ}
 
 /-- Non-constant dominant staircase weight $(3, -1)$ for genus $r = 2$. -/
 def wtTwo : Fin 2 → ℤ := ![3, -1]
+
 /-- Non-constant dominant staircase weight $(4, 1, -2)$ for genus $r = 3$. -/
 def wtThree : Fin 3 → ℤ := ![4, 1, -2]
+
 /-- Concrete Siegel $K_\infty$-type pair witness for genus $r = 2$ with twist $\ell = 1$. -/
 def pairTwo : WeightPair 2 := ⟨![3, -1], ![2, -2], 1⟩
+
 /-- Concrete Siegel $K_\infty$-type pair witness for genus $r = 3$ with twist $\ell = 2$. -/
 def pairThree : WeightPair 3 := ⟨![5, 1, -2], ![4, 1, -3], 2⟩
+
 /-- Admissible raising `RootStep` witness in genus $r = 2$ at nonzero index $1$. -/
 def raiseStepTwo : RootStep 2 := ⟨![4, -2], ![4, -1], ⟨1, by decide⟩⟩
+
 /-- Admissible raising `RootStep` witness in genus $r = 3$ at nonzero index $2$. -/
 def raiseStepThree : RootStep 3 := ⟨![5, 2, -2], ![5, 2, -1], ⟨2, by decide⟩⟩
+
 /-- Admissible lowering `RootStep` witness in genus $r = 2$ at nonzero index $1$. -/
 def lowerStepTwo : RootStep 2 := ⟨![4, -1], ![4, -2], ⟨1, by decide⟩⟩
+
 /-- Admissible lowering `RootStep` witness in genus $r = 3$ at nonzero index $2$. -/
 def lowerStepThree : RootStep 3 := ⟨![5, 2, -1], ![5, 2, -2], ⟨2, by decide⟩⟩
+
 /-- Concrete invertible upper-triangular $2 \times 2$ complex matrix witness for `siegelChar`. -/
 def matTwo : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦
   if i.1 = 0 ∧ j.1 = 0 then 2 else if i.1 = 0 ∧ j.1 = 1 then 1
   else if i.1 = 1 ∧ j.1 = 1 then Complex.I else 0
+
 /-- Concrete invertible upper-triangular $3 \times 3$ complex matrix witness for `siegelChar`. -/
 def matThree : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of fun i j ↦ if i = j then (i.1 : ℂ) + 2 else if i < j then Complex.I else 0

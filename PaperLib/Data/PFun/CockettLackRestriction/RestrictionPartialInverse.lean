@@ -1085,6 +1085,7 @@ variable {C : Type u} [Category.{v} C] [RestrictionCategory C]
 @[expose] def obj (X : TotalSubcat C) : C := X.toWide.obj
 
 @[simp, grind =] theorem of_obj (X : C) : (of X).obj = X := rfl
+
 @[simp, grind =] theorem of_obj_eq (X : TotalSubcat C) : of X.obj = X := rfl
 
 /-- Morphism in `TotalSubcat C`: a total morphism between underlying objects. -/
@@ -1103,6 +1104,7 @@ instance instCategory : Category.{v} (TotalSubcat C) where
   assoc f g h := Hom.ext (Category.assoc f.hom g.hom h.hom)
 
 @[simp, grind =] theorem id_hom (X : TotalSubcat C) : (𝟙 X : X ⟶ X).hom = 𝟙 X.obj := by rfl
+
 @[simp, grind =] theorem comp_hom {X Y Z : TotalSubcat C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = f.hom ≫ g.hom := by rfl
 

@@ -398,6 +398,7 @@ def inl (m : M₁) : ClosedGluing i₁ i₂ := mk (Sum.inl m)
 def inr (m : M₂) : ClosedGluing i₁ i₂ := mk (Sum.inr m)
 
 @[simp] lemma mk_inl (m : M₁) : (mk (Sum.inl m) : ClosedGluing i₁ i₂) = inl m := rfl
+
 @[simp] lemma mk_inr (m : M₂) : (mk (Sum.inr m) : ClosedGluing i₁ i₂) = inr m := rfl
 
 lemma inl_comp_eq_inr_comp : (inl (i₁ := i₁) (i₂ := i₂)) ∘ i₁ = inr ∘ i₂ := by

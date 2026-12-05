@@ -96,15 +96,23 @@ scoped[PaperLib.ContinuousSemiring] attribute [instance 50] instNatOrderedSemiri
 section AbsorptiveBasic
 variable {K : Type*} [Semiring K] [IsAbsorptive K]
 @[simp] theorem one_add_eq_one (a : K) : 1 + a = 1 := isAbsorptive_iff_one_add.mp ‹_› a
+
 @[simp] theorem add_one_eq_one (a : K) : a + 1 = 1 := by rw [add_comm, one_add_eq_one]
+
 theorem add_mul_self (a b : K) : a + a * b = a := IsAbsorptive.add_mul_self a b
+
 theorem add_self_eq (a : K) : a + a = a := by simp
+
 theorem natLe_iff_add_eq_absorptive {a b : K} : natLe a b ↔ a + b = b :=
   natLe_iff_add_eq (one_add_eq_one 1)
+
 @[simp] theorem natLe_one (a : K) : natLe a 1 := ⟨1, add_one_eq_one a⟩
+
 theorem mul_natLe_left (a b : K) : natLe (a * b) a := ⟨a, by rw [add_comm, add_mul_self]⟩
+
 theorem natAntitone_pow (a : K) : NatAntitone (fun n : ℕ ↦ a ^ n) := fun n ↦ by
   dsimp only; rw [pow_succ]; exact mul_natLe_left (a ^ n) a
+
 theorem sum_natLe_of_forall {ι : Type*} {s : Finset ι} {f : ι → K} {b : K}
     (h : ∀ i ∈ s, natLe (f i) b) : natLe (∑ i ∈ s, f i) b := by
   classical
@@ -120,11 +128,14 @@ end AbsorptiveBasic
 
 theorem add_mul_right_self {K : Type*} [CommSemiring K] [IsAbsorptive K] (a b : K) :
     a + b * a = a := by rw [mul_comm, add_mul_self]
+
 theorem mul_natLe_right {K : Type*} [CommSemiring K] [IsAbsorptive K] (a b : K) :
     natLe (a * b) b := by rw [mul_comm]; exact mul_natLe_left b a
+
 theorem isAbsorptive_of_ringEquiv {K L : Type*} [Semiring K] [Semiring L]
     (e : K ≃+* L) [IsAbsorptive L] : IsAbsorptive K :=
   isAbsorptive_of_one_add fun a ↦ e.injective (by simp)
+
 /-- Negative witness: `ℕ` is not an absorptive semiring. -/
 theorem nat_not_isAbsorptive : ¬ IsAbsorptive ℕ := fun h ↦ by
   have h1 : (1 : ℕ) + 1 = 1 := @one_add_eq_one ℕ _ h 1; omega
@@ -138,9 +149,11 @@ variable {K L : Type*} [CommSemiring K] [FullyOmegaContinuousSemiring K]
 *`ω`-co-continuous* if it preserves `omegaInf` of descending `ω`-chains. -/
 @[expose] def IsOmegaCoContinuousHom (φ : K →+* L) : Prop :=
   ∀ (c : ℕ → K), NatAntitone c → φ (omegaInf c) = omegaInf (φ ∘ c)
+
 theorem isOmegaCoContinuousHom_def (φ : K →+* L) :
     IsOmegaCoContinuousHom φ =
       ∀ (c : ℕ → K), NatAntitone c → φ (omegaInf c) = omegaInf (φ ∘ c) := rfl
+
 @[grind =] theorem isOmegaCoContinuousHom_iff {φ : K →+* L} :
     IsOmegaCoContinuousHom φ ↔
       ∀ (c : ℕ → K), NatAntitone c → φ (omegaInf c) = omegaInf (φ ∘ c) := Iff.rfl
@@ -148,6 +161,7 @@ end HomDef
 
 theorem IsOmegaCoContinuousHom.id (K : Type*) [CommSemiring K] [FullyOmegaContinuousSemiring K] :
     IsOmegaCoContinuousHom (RingHom.id K) := fun _ _ ↦ rfl
+
 theorem IsOmegaCoContinuousHom.comp {K L M : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring K] [CommSemiring L] [FullyOmegaContinuousSemiring L]
     [CommSemiring M] [FullyOmegaContinuousSemiring M] {ψ : L →+* M} {φ : K →+* L}
@@ -163,6 +177,7 @@ theorem omegaInf_eq_of_eventually_eq {f : ℕ → K} (hf : NatAntitone f) {c : K
   obtain ⟨N, hN⟩ := hc
   refine omegaInf_unique hf (fun n ↦ ?_) (fun b hb ↦ hN N le_rfl ▸ hb N)
   have hle := hf.natLe_of_le (le_max_left n N); rwa [hN (max n N) (le_max_right n N)] at hle
+
 theorem sum_omegaInf {ι : Type*} (s : Finset ι) (g : ι → ℕ → K)
     (hg : ∀ p ∈ s, NatAntitone (g p)) :
     ∑ p ∈ s, omegaInf (g p) = omegaInf (fun n ↦ ∑ p ∈ s, g p n) := by
@@ -174,6 +189,7 @@ theorem sum_omegaInf {ι : Type*} (s : Finset ι) (g : ι → ℕ → K)
       omegaInf_add (hg p (Finset.mem_insert_self p s))
         fun n ↦ PaperLib.Finset.sum_natLe_sum fun q hq ↦ hg q (Finset.mem_insert_of_mem hq) n]
     simp_rw [Finset.sum_insert hp]
+
 theorem prod_omegaInf {ι : Type*} (s : Finset ι) (g : ι → ℕ → K)
     (hg : ∀ p ∈ s, NatAntitone (g p)) :
     ∏ p ∈ s, omegaInf (g p) = omegaInf (fun n ↦ ∏ p ∈ s, g p n) := by
@@ -202,16 +218,25 @@ section Defs
 variable {K : Type*} [CommSemiring K] [FullyOmegaContinuousSemiring K]
 /-- Infinite power `a^∞ := ⨅ n : ℕ, a ^ n` in a fully `ω`-continuous semiring. -/
 @[expose] def infPow (a : K) : K := omegaInf (fun n : ℕ ↦ a ^ n)
+
 theorem infPow_def (a : K) : infPow a = omegaInf (fun n : ℕ ↦ a ^ n) := rfl
+
 /-- `ℕ∞`-indexed powers extending finite powers by `enatPow a ⊤ = infPow a`. -/
 @[expose] def enatPow (a : K) (e : ℕ∞) : K := ENat.recTopCoe (infPow a) (fun n : ℕ ↦ a ^ n) e
+
 theorem enatPow_def (a : K) (e : ℕ∞) :
     enatPow a e = ENat.recTopCoe (infPow a) (fun n : ℕ ↦ a ^ n) e := rfl
+
 @[simp] theorem enatPow_coe (a : K) (n : ℕ) : enatPow a n = a ^ n := rfl
+
 @[simp] theorem enatPow_top (a : K) : enatPow a ⊤ = infPow a := rfl
+
 @[simp] theorem enatPow_zero (a : K) : enatPow a 0 = 1 := by simpa using enatPow_coe a 0
+
 @[simp] theorem enatPow_one (a : K) : enatPow a 1 = a := by simpa using enatPow_coe a 1
+
 @[simp] theorem infPow_one : infPow (1 : K) = 1 := by simp [infPow_def]
+
 @[simp] theorem one_enatPow (e : ℕ∞) : enatPow (1 : K) e = 1 := by cases e <;> simp
 end Defs
 
@@ -219,18 +244,24 @@ section AbsorptiveProps
 variable {K : Type*} [CommSemiring K] [FullyOmegaContinuousSemiring K] [IsAbsorptive K]
 theorem infPow_natLe_pow (a : K) (n : ℕ) : natLe (infPow a) (a ^ n) :=
   omegaInf_le (natAntitone_pow a) n
+
 @[simp] theorem infPow_zero : infPow (0 : K) = 0 :=
   natLe_zero_iff.mp (by simpa using infPow_natLe_pow (0 : K) 1)
+
 theorem infPow_mul_pow (a : K) (n : ℕ) : infPow a * a ^ n = infPow a := by
   rw [infPow_def, omegaInf_mul_right (natAntitone_pow a)]
   simpa only [← pow_add] using omegaInf_shift (natAntitone_pow a) n
+
 theorem pow_mul_infPow (a : K) (n : ℕ) : a ^ n * infPow a = infPow a := by
   rw [mul_comm, infPow_mul_pow]
+
 theorem infPow_mul_self (a : K) : infPow a * infPow a = infPow a := by
   rw [infPow_def, mul_omegaInf _ (natAntitone_pow a)]
   simpa only [← infPow_def, infPow_mul_pow] using omegaInf_const (infPow a)
+
 theorem infPow_mono {a b : K} (h : natLe a b) : natLe (infPow a) (infPow b) :=
   omegaInf_mono (natAntitone_pow a) (natAntitone_pow b) fun n ↦ h.pow n
+
 theorem enatPow_add (a : K) (e₁ e₂ : ℕ∞) :
     enatPow a (e₁ + e₂) = enatPow a e₁ * enatPow a e₂ := by
   cases e₁ with
@@ -240,6 +271,7 @@ theorem enatPow_add (a : K) (e₁ e₂ : ℕ∞) :
   | coe n => cases e₂ with
     | top => simpa using (pow_mul_infPow a n).symm
     | coe m => rw [← Nat.cast_add, enatPow_coe, enatPow_coe, enatPow_coe, pow_add]
+
 theorem enatPow_antitone (a : K) {e₁ e₂ : ℕ∞} (h : e₁ ≤ e₂) :
     natLe (enatPow a e₂) (enatPow a e₁) := by
   cases e₁ with
@@ -247,6 +279,7 @@ theorem enatPow_antitone (a : K) {e₁ e₂ : ℕ∞} (h : e₁ ≤ e₂) :
   | coe n => cases e₂ with
     | top => exact infPow_natLe_pow a n
     | coe m => exact (natAntitone_pow a).natLe_of_le (Nat.cast_le.mp h)
+
 theorem enatPow_mono_base {a b : K} (h : natLe a b) (e : ℕ∞) :
     natLe (enatPow a e) (enatPow b e) := by
   cases e with | top => exact infPow_mono h | coe n => exact h.pow n
@@ -258,6 +291,7 @@ theorem IsOmegaCoContinuousHom.map_infPow {K L : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring L] {φ : K →+* L} (hφ : IsOmegaCoContinuousHom φ) (a : K) :
     φ (infPow a) = infPow (φ a) := by
   rw [infPow_def, hφ _ (natAntitone_pow a), infPow_def]; congr 1; ext n; simp
+
 theorem IsOmegaCoContinuousHom.map_enatPow {K L : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring K] [IsAbsorptive K] [CommSemiring L]
     [FullyOmegaContinuousSemiring L] {φ : K →+* L} (hφ : IsOmegaCoContinuousHom φ) (a : K)
@@ -269,11 +303,13 @@ greatest lower bound exists has a nonzero greatest lower bound. -/
 @[expose] def IsChainPositive (K : Type*) [Semiring K] : Prop :=
   ∀ C : Set K, C.Nonempty → IsChain natLe C → (∀ x ∈ C, x ≠ 0) →
     ∀ b : K, (∀ x ∈ C, natLe b x) → (∀ c : K, (∀ x ∈ C, natLe c x) → natLe c b) → b ≠ 0
+
 theorem isChainPositive_def (K : Type*) [Semiring K] :
     IsChainPositive K =
       (∀ C : Set K, C.Nonempty → IsChain natLe C → (∀ x ∈ C, x ≠ 0) →
         ∀ b : K, (∀ x ∈ C, natLe b x) → (∀ c : K, (∀ x ∈ C, natLe c x) → natLe c b) → b ≠ 0) :=
   rfl
+
 theorem IsChainPositive.omegaInf_ne_zero {K : Type*} [CommSemiring K]
     [FullyOmegaContinuousSemiring K] (hK : IsChainPositive K) {f : ℕ → K} (hf : NatAntitone f)
     (hne : ∀ n : ℕ, f n ≠ 0) : FullyOmegaContinuousSemiring.omegaInf f ≠ 0 := by
@@ -458,13 +494,17 @@ noncomputable def viterbiCompleteLinearOrder : CompleteLinearOrder Viterbi :=
 scoped[PaperLib.ContinuousSemiring] attribute [instance] viterbiCompleteLinearOrder
 
 @[simp, grind =] theorem viterbi_bot_eq_zero : (⊥ : Viterbi) = 0 := rfl
+
 @[simp, grind =] theorem viterbi_top_eq_one : (⊤ : Viterbi) = 1 := rfl
+
 @[simp, grind =] theorem viterbi_sup_eq_add (a b : Viterbi) : a ⊔ b = a + b := by
   rcases le_total a b with h | h
   · rw [sup_eq_right.mpr h]; exact Viterbi.ext (max_eq_right ((Viterbi.le_iff a b).mp h)).symm
   · rw [sup_eq_left.mpr h]; exact Viterbi.ext (max_eq_left ((Viterbi.le_iff b a).mp h)).symm
+
 @[grind =] theorem viterbi_max_eq_add (a b : Viterbi) : max a b = a + b :=
   viterbi_sup_eq_add a b
+
 @[simp, grind =] theorem viterbi_natLe_iff_le {a b : Viterbi} : natLe a b ↔ a ≤ b := by
   rw [natLe_iff_add_eq_absorptive, ← viterbi_sup_eq_add, sup_eq_right]
 
@@ -507,6 +547,7 @@ noncomputable instance instFullyOmegaContinuousSemiringViterbi :
 
 @[simp, grind =] theorem viterbi_omegaSup_eq_iSup (f : ℕ → Viterbi) :
     OmegaContinuousSemiring.omegaSup f = iSup f := rfl
+
 @[simp, grind =] theorem viterbi_omegaInf_eq_iInf (f : ℕ → Viterbi) :
     FullyOmegaContinuousSemiring.omegaInf f = iInf f := rfl
 
@@ -586,16 +627,20 @@ theorem tropRingEquivViterbi_map_omegaSup (f : ℕ → MinTropical (WithTop ℝ�
     tropRingEquivViterbi (OmegaContinuousSemiring.omegaSup f) =
       OmegaContinuousSemiring.omegaSup (tropRingEquivViterbi ∘ f) :=
   tropRingEquivViterbi.apply_symm_apply _
+
 theorem tropRingEquivViterbi_map_omegaInf (f : ℕ → MinTropical (WithTop ℝ≥0)) :
     tropRingEquivViterbi (FullyOmegaContinuousSemiring.omegaInf f) =
       FullyOmegaContinuousSemiring.omegaInf (tropRingEquivViterbi ∘ f) :=
   tropRingEquivViterbi.apply_symm_apply _
+
 theorem tropRingEquivViterbi_isOmegaContinuousHom :
     IsOmegaContinuousHom tropRingEquivViterbi.toRingHom := fun f _ ↦
   tropRingEquivViterbi_map_omegaSup f
+
 theorem tropRingEquivViterbi_isOmegaCoContinuousHom :
     IsOmegaCoContinuousHom tropRingEquivViterbi.toRingHom := fun f _ ↦
   tropRingEquivViterbi_map_omegaInf f
+
 /-- Negative witness: `MinTropical (WithTop ℝ≥0)` is not chain-positive. -/
 theorem minTropical_nnreal_not_isChainPositive :
     ¬ IsChainPositive (MinTropical (WithTop ℝ≥0)) := fun h ↦
@@ -628,24 +673,30 @@ scoped[PaperLib.ContinuousSemiring] attribute [instance]
 
 @[simp, grind =] theorem latticeSemiring_le_iff {A : Type*} [LinearOrder A]
     {a b : LatticeSemiring A} : a ≤ b ↔ a.val ≤ b.val := Iff.rfl
+
 @[simp, grind =] theorem latticeSemiring_lt_iff {A : Type*} [LinearOrder A]
     {a b : LatticeSemiring A} : a < b ↔ a.val < b.val := Iff.rfl
+
 @[simp, grind =] theorem latticeSemiring_bot_eq_zero {A : Type*} [LinearOrder A]
     [BoundedOrder A] : (⊥ : LatticeSemiring A) = 0 := rfl
+
 @[simp, grind =] theorem latticeSemiring_top_eq_one {A : Type*} [LinearOrder A]
     [BoundedOrder A] : (⊤ : LatticeSemiring A) = 1 := rfl
+
 @[simp, grind =] theorem latticeSemiring_sup_eq_add {A : Type*} [LinearOrder A]
     (a b : LatticeSemiring A) : a ⊔ b = a + b := by
   change (if a ≤ b then b else a) = a + b; split_ifs with h
   · exact LatticeSemiring.ext (max_eq_right (latticeSemiring_le_iff.mp h)).symm
   · exact LatticeSemiring.ext
       (max_eq_left (le_of_not_ge fun h' ↦ h (latticeSemiring_le_iff.mpr h'))).symm
+
 @[simp, grind =] theorem latticeSemiring_inf_eq_mul {A : Type*} [LinearOrder A]
     (a b : LatticeSemiring A) : a ⊓ b = a * b := by
   change (if a ≤ b then a else b) = a * b; split_ifs with h
   · exact LatticeSemiring.ext (min_eq_left (latticeSemiring_le_iff.mp h)).symm
   · exact LatticeSemiring.ext
       (min_eq_right (le_of_not_ge fun h' ↦ h (latticeSemiring_le_iff.mpr h'))).symm
+
 @[simp, grind =] theorem latticeSemiring_natLe_iff_le {A : Type*} [LinearOrder A]
     [BoundedOrder A] {a b : LatticeSemiring A} : natLe a b ↔ a ≤ b := by
   rw [natLe_iff_add_eq_absorptive, ← latticeSemiring_sup_eq_add, sup_eq_right]
@@ -687,6 +738,7 @@ instance instFullyOmegaContinuousSemiringLatticeSemiring (A : Type*) [CompleteLi
 @[simp, grind =] theorem latticeSemiring_omegaSup_eq_iSup {A : Type*} [CompleteLinearOrder A]
     (f : ℕ → LatticeSemiring A) :
     OmegaContinuousSemiring.omegaSup f = iSup f := rfl
+
 @[simp, grind =] theorem latticeSemiring_omegaInf_eq_iInf {A : Type*} [CompleteLinearOrder A]
     (f : ℕ → LatticeSemiring A) :
     FullyOmegaContinuousSemiring.omegaInf f = iInf f := rfl

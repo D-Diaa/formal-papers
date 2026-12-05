@@ -50,35 +50,45 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- A vertex `v` is a **leaf** (pendant vertex) of `G` if it has a unique neighbor in `G`. -/
 def IsLeaf (G : SimpleGraph V) (v : V) : Prop := ∃! w, G.Adj v w
+
 lemma isLeaf_def (G : SimpleGraph V) (v : V) : G.IsLeaf v = (∃! w, G.Adj v w) := rfl
+
 @[simp, grind =] lemma isLeaf_iff {v : V} : G.IsLeaf v ↔ ∃! w, G.Adj v w := Iff.rfl
+
 /-- Any two neighbors of a leaf are equal. -/
 lemma IsLeaf.eq_of_adj {v u w : V} (hv : G.IsLeaf v) (hu : G.Adj v u) (hw : G.Adj v w) : u = w :=
   let ⟨_, _, huniq⟩ := hv; (huniq u hu).trans (huniq w hw).symm
+
 /-- The open neighborhood of a leaf is subsingleton. -/
 lemma IsLeaf.subsingleton_neighborSet {v : V} (hv : G.IsLeaf v) :
     (G.neighborSet v).Subsingleton := fun _ hu _ hw ↦ hv.eq_of_adj hu hw
+
 /-- Every leaf has at least one neighbor. -/
 lemma IsLeaf.nonempty_neighborSet {v : V} (hv : G.IsLeaf v) : (G.neighborSet v).Nonempty :=
   let ⟨w, hw, _⟩ := hv; ⟨w, hw⟩
+
 /-- A vertex is a leaf iff its open neighborhood is a singleton. -/
 lemma isLeaf_iff_exists_neighborSet_eq_singleton {v : V} :
     G.IsLeaf v ↔ ∃ w, G.neighborSet v = {w} :=
   ⟨fun ⟨w, hw, hu⟩ ↦ ⟨w, Set.ext fun u ↦ ⟨fun h ↦ hu u h, fun h ↦ h ▸ hw⟩⟩,
     fun ⟨w, hw⟩ ↦ ⟨w, show w ∈ G.neighborSet v by rw [hw]; rfl,
       fun u hu ↦ by have hu' : u ∈ G.neighborSet v := hu; rw [hw] at hu'; exact hu'⟩⟩
+
 /-- A vertex is a leaf iff `(G.neighborSet v).ncard = 1` (infinite sets have `ncard = 0`). -/
 theorem isLeaf_iff_ncard_neighborSet_eq_one {v : V} : G.IsLeaf v ↔ (G.neighborSet v).ncard = 1 := by
   rw [isLeaf_iff_exists_neighborSet_eq_singleton, Set.ncard_eq_one]
+
 /-- On a locally finite vertex, `G.IsLeaf v` holds iff `G.degree v = 1`. -/
 theorem isLeaf_iff_degree_eq_one {v : V} [Fintype (G.neighborSet v)] :
     G.IsLeaf v ↔ G.degree v = 1 := degree_eq_one_iff_existsUnique_adj.symm
+
 /-- Graph isomorphisms preserve leaves. -/
 theorem Iso.isLeaf_iff (e : G ≃g H) (v : V) : G.IsLeaf v ↔ H.IsLeaf (e v) := by
   refine ⟨fun ⟨w, hw, huniq⟩ ↦ ⟨e w, e.map_adj_iff.mpr hw, fun u hu ↦ ?_⟩,
     fun ⟨w, hw, huniq⟩ ↦ ⟨e.symm w, e.map_adj_iff.mp (by simpa using hw), fun u hu ↦ ?_⟩⟩
   · have : e.symm u = w := huniq (e.symm u) (e.map_adj_iff.mp (by simpa using hu)); simp [← this]
   · have : e u = w := huniq (e u) (e.map_adj_iff.mpr hu); simp [← this]
+
 private lemma isBridge_of_adj_isLeaf {u v : V} (huv : G.Adj u v) (hv : G.IsLeaf v) :
     G.IsBridge s(u, v) :=
   isBridge_iff.mpr <| not_reachable_of_neighborSet_right_eq_empty (G.ne_of_adj huv) <| by
@@ -89,19 +99,26 @@ private lemma isBridge_of_adj_isLeaf {u v : V} (huv : G.Adj u v) (hv : G.IsLeaf 
 
 /-- The set of all leaf (degree-one) vertices of `G`. -/
 def leafSet (G : SimpleGraph V) : Set V := {v | G.IsLeaf v}
+
 lemma leafSet_def (G : SimpleGraph V) : G.leafSet = {v | G.IsLeaf v} := rfl
+
 @[simp, grind =] lemma mem_leafSet_iff {v : V} : v ∈ G.leafSet ↔ G.IsLeaf v := Iff.rfl
+
 /-- Graph isomorphisms map `leafSet` onto `leafSet`. -/
 theorem Iso.image_leafSet (e : G ≃g H) : e '' G.leafSet = H.leafSet := Set.ext fun w ↦
   ⟨by rintro ⟨v, hv, rfl⟩; exact (e.isLeaf_iff v).mp hv, fun hw ↦
     ⟨e.symm w, (e.isLeaf_iff (e.symm w)).mpr (by simpa using hw), e.apply_symm_apply w⟩⟩
+
 /-- On a finite vertex type, the `Finset` of all leaves of `G` (requiring no `[DecidableRel]`). -/
 noncomputable def leafFinset [Fintype V] (G : SimpleGraph V) : Finset V := by
   classical exact G.leafSet.toFinset
+
 @[simp] lemma coe_leafFinset [Fintype V] (G : SimpleGraph V) :
     (G.leafFinset : Set V) = G.leafSet := by classical simp [leafFinset]
+
 @[simp, grind =] lemma mem_leafFinset [Fintype V] {v : V} : v ∈ G.leafFinset ↔ G.IsLeaf v := by
   classical simp [leafFinset]
+
 /-- The cardinality of `G.leafFinset` equals `G.leafSet.ncard`. -/
 theorem card_leafFinset_eq_ncard_leafSet [Fintype V] (G : SimpleGraph V) :
     G.leafFinset.card = G.leafSet.ncard := by
@@ -109,13 +126,17 @@ theorem card_leafFinset_eq_ncard_leafSet [Fintype V] (G : SimpleGraph V) :
 
 /-- A vertex `v` is a **non-leaf** (internal) vertex if it has at least two distinct neighbors. -/
 def IsNonLeaf (G : SimpleGraph V) (v : V) : Prop := (G.neighborSet v).Nontrivial
+
 lemma isNonLeaf_def (G : SimpleGraph V) (v : V) :
     G.IsNonLeaf v = (G.neighborSet v).Nontrivial := rfl
+
 @[simp, grind =] lemma isNonLeaf_iff {v : V} : G.IsNonLeaf v ↔ (G.neighborSet v).Nontrivial :=
   Iff.rfl
+
 /-- A non-leaf vertex is never a leaf. -/
 lemma IsNonLeaf.not_isLeaf {v : V} (hv : G.IsNonLeaf v) : ¬ G.IsLeaf v :=
   fun hl ↦ hv.not_subsingleton hl.subsingleton_neighborSet
+
 /-- In a connected graph on a nontrivial vertex type, `IsNonLeaf v ↔ ¬ IsLeaf v`. -/
 theorem isNonLeaf_iff_not_isLeaf [Nontrivial V] (hG : G.Connected) {v : V} :
     G.IsNonLeaf v ↔ ¬ G.IsLeaf v := by
@@ -126,11 +147,13 @@ theorem isNonLeaf_iff_not_isLeaf [Nontrivial V] (hG : G.Connected) {v : V} :
   | @cons _ w _ hvw _ =>
     by_contra hnt; rw [isNonLeaf_iff, Set.not_nontrivial_iff] at hnt
     exact hnl ⟨w, hvw, fun x hx ↦ hnt hx hvw⟩
+
 /-- On a locally finite vertex, `G.IsNonLeaf v` holds iff `2 ≤ G.degree v`. -/
 theorem isNonLeaf_iff_two_le_degree {v : V} [Fintype (G.neighborSet v)] :
     G.IsNonLeaf v ↔ 2 ≤ G.degree v := by
   rw [isNonLeaf_iff, ← Set.nontrivial_coe_sort, ← Fintype.one_lt_card_iff_nontrivial,
     card_neighborSet_eq_degree]; omega
+
 /-- Any finite graph admitting a non-leaf vertex has at least `3` vertices. -/
 theorem three_le_card_of_isNonLeaf [Finite V] {v : V} (hv : G.IsNonLeaf v) : 3 ≤ Nat.card V := by
   obtain ⟨a, ha, b, hb, hab⟩ := hv
@@ -139,6 +162,7 @@ theorem three_le_card_of_isNonLeaf [Finite V] {v : V} (hv : G.IsNonLeaf v) : 3 �
   rw [Set.ncard_univ, Set.ncard_insert_of_notMem (by simp [G.ne_of_adj ha, G.ne_of_adj hb]),
     Set.ncard_pair hab] at hsub
   exact hsub
+
 /-- Graph isomorphisms preserve non-leaf vertices. -/
 theorem Iso.isNonLeaf_iff (e : G ≃g H) (v : V) : G.IsNonLeaf v ↔ H.IsNonLeaf (e v) :=
   ⟨fun ⟨a, ha, b, hb, hab⟩ ↦
@@ -146,6 +170,7 @@ theorem Iso.isNonLeaf_iff (e : G ≃g H) (v : V) : G.IsNonLeaf v ↔ H.IsNonLeaf
     fun ⟨a, ha, b, hb, hab⟩ ↦
       ⟨e.symm a, by simpa using e.symm.map_adj_iff.mpr ha,
         e.symm b, by simpa using e.symm.map_adj_iff.mpr hb, e.symm.injective.ne hab⟩⟩
+
 /-- In a connected finite graph with at least `3` vertices, no two leaves are adjacent. -/
 theorem Connected.not_adj_of_isLeaf_of_isLeaf [Finite V] (hG : G.Connected)
     (hcard : 3 ≤ Nat.card V) {u v : V} (hu : G.IsLeaf u) (hv : G.IsLeaf v) : ¬ G.Adj u v := by
@@ -165,16 +190,19 @@ theorem Connected.not_adj_of_isLeaf_of_isLeaf [Finite V] (hG : G.Connected)
   rw [Set.ncard_univ] at hle
   have h2 : ({u, v} : Set V).ncard ≤ 2 := (Set.ncard_insert_le u {v}).trans (by simp)
   omega
+
 /-- In a connected finite graph with at least `3` vertices, the set of leaves is independent. -/
 theorem Connected.isIndepSet_leafSet [Finite V] (hG : G.Connected) (hcard : 3 ≤ Nat.card V) :
     G.IsIndepSet G.leafSet :=
   fun _ hu _ hv _ hadj ↦ hG.not_adj_of_isLeaf_of_isLeaf hcard hu hv hadj
+
 /-- In a connected finite graph with `3 ≤ Nat.card V`, every neighbor of a leaf is a non-leaf. -/
 theorem Connected.isNonLeaf_of_adj_isLeaf [Finite V] (hG : G.Connected)
     (hcard : 3 ≤ Nat.card V) {v w : V} (hvw : G.Adj v w) (hw : G.IsLeaf w) : G.IsNonLeaf v := by
   have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   rw [isNonLeaf_iff_not_isLeaf hG]
   exact fun hv ↦ hG.not_adj_of_isLeaf_of_isLeaf hcard hv hw hvw
+
 /-- In a connected finite graph with at least `3` vertices, at least one vertex is a non-leaf. -/
 theorem Connected.exists_isNonLeaf [Finite V] (hG : G.Connected) (hcard : 3 ≤ Nat.card V) :
     ∃ v : V, G.IsNonLeaf v := by
@@ -188,29 +216,36 @@ theorem Connected.exists_isNonLeaf [Finite V] (hG : G.Connected) (hcard : 3 ≤ 
 
 /-- The set of leaf neighbors of `v` in `G`. -/
 def leafNeighbors (G : SimpleGraph V) (v : V) : Set V := {w | G.Adj v w ∧ G.IsLeaf w}
+
 lemma leafNeighbors_def (G : SimpleGraph V) (v : V) :
     G.leafNeighbors v = {w | G.Adj v w ∧ G.IsLeaf w} := rfl
+
 @[simp, grind =] lemma mem_leafNeighbors_iff {v w : V} :
     w ∈ G.leafNeighbors v ↔ G.Adj v w ∧ G.IsLeaf w := Iff.rfl
+
 /-- Graph isomorphisms map `leafNeighbors v` onto `leafNeighbors (e v)`. -/
 theorem Iso.image_leafNeighbors (e : G ≃g H) (v : V) :
     e '' G.leafNeighbors v = H.leafNeighbors (e v) := Set.ext fun w ↦
   ⟨by rintro ⟨u, ⟨hvu, hu⟩, rfl⟩; exact ⟨e.map_adj_iff.mpr hvu, (e.isLeaf_iff u).mp hu⟩,
     fun ⟨hvw, hw⟩ ↦ ⟨e.symm w, ⟨by simpa using e.symm.map_adj_iff.mpr hvw,
       (e.isLeaf_iff (e.symm w)).mpr (by simpa using hw)⟩, e.apply_symm_apply w⟩⟩
+
 /-- Distinct vertices have disjoint sets of leaf neighbors (a leaf has a unique neighbor). -/
 theorem disjoint_leafNeighbors_of_ne {u v : V} (huv : u ≠ v) :
     Disjoint (G.leafNeighbors u) (G.leafNeighbors v) :=
   Set.disjoint_left.mpr fun _ ⟨huw, hw⟩ ⟨hvw, _⟩ ↦ huv (hw.eq_of_adj huw.symm hvw.symm)
+
 /-- The family `G.leafNeighbors` is pairwise disjoint over all vertices. -/
 theorem pairwiseDisjoint_leafNeighbors (G : SimpleGraph V) :
     Set.PairwiseDisjoint (Set.univ : Set V) G.leafNeighbors :=
   fun _ _ _ _ huv ↦ disjoint_leafNeighbors_of_ne huv
+
 /-- Every leaf belongs to `G.leafNeighbors u` for its unique neighbor `u`. -/
 theorem leafSet_eq_iUnion_leafNeighbors (G : SimpleGraph V) :
     G.leafSet = ⋃ u : V, G.leafNeighbors u := by
   ext w; simp only [mem_leafSet_iff, Set.mem_iUnion, mem_leafNeighbors_iff]
   exact ⟨fun hw ↦ let ⟨u, hu, _⟩ := hw; ⟨u, hu.symm, hw⟩, fun ⟨_, _, hw⟩ ↦ hw⟩
+
 /-- For connected finite `G` with `3 ≤ Nat.card V`, `leafSet` partitions over non-leaves. -/
 theorem leafSet_eq_biUnion_leafNeighbors [Finite V] (hG : G.Connected) (hcard : 3 ≤ Nat.card V) :
     G.leafSet = ⋃ u ∈ {u : V | G.IsNonLeaf u}, G.leafNeighbors u := by
@@ -218,6 +253,7 @@ theorem leafSet_eq_biUnion_leafNeighbors [Finite V] (hG : G.Connected) (hcard : 
   refine ⟨fun hw ↦ ?_, fun ⟨_, _, _, hw⟩ ↦ hw⟩
   obtain ⟨u, hwu, huniq⟩ := hw
   exact ⟨u, hG.isNonLeaf_of_adj_isLeaf hcard hwu.symm ⟨u, hwu, huniq⟩, hwu.symm, ⟨u, hwu, huniq⟩⟩
+
 /-- On a finite graph, `G.leafSet.ncard` sums `(G.leafNeighbors u).ncard` over all vertices. -/
 theorem ncard_leafSet_eq_sum_leafNeighbors [Fintype V] (G : SimpleGraph V) :
     G.leafSet.ncard = ∑ u : V, (G.leafNeighbors u).ncard := by
@@ -230,6 +266,7 @@ theorem ncard_leafSet_eq_sum_leafNeighbors [Fintype V] (G : SimpleGraph V) :
   rw [← card_leafFinset_eq_ncard_leafSet, ← hcoe, Finset.card_biUnion]
   · exact Finset.sum_congr rfl fun u _ ↦ (Set.ncard_eq_toFinset_card' _).symm
   · exact fun _ _ _ _ huv ↦ Set.disjoint_toFinset.mpr (disjoint_leafNeighbors_of_ne huv)
+
 /-- For connected finite `G` with `3 ≤ Nat.card V`, `leafSet.ncard` sums over non-leaves. -/
 theorem ncard_leafSet_eq_sum_leafNeighbors_nonLeaf [Finite V] (hG : G.Connected)
     (hcard : 3 ≤ Nat.card V) : G.leafSet.ncard =
@@ -244,34 +281,44 @@ theorem ncard_leafSet_eq_sum_leafNeighbors_nonLeaf [Finite V] (hG : G.Connected)
 
 /-- A vertex `v` is a **support vertex** (stem) of `G` if it is adjacent to at least one leaf. -/
 def IsSupportVertex (G : SimpleGraph V) (v : V) : Prop := (G.leafNeighbors v).Nonempty
+
 lemma isSupportVertex_def (G : SimpleGraph V) (v : V) :
     G.IsSupportVertex v = (G.leafNeighbors v).Nonempty := rfl
+
 @[simp, grind =] lemma isSupportVertex_iff {v : V} :
     G.IsSupportVertex v ↔ ∃ w, G.Adj v w ∧ G.IsLeaf w := Iff.rfl
+
 /-- Graph isomorphisms preserve support vertices. -/
 theorem Iso.isSupportVertex_iff (e : G ≃g H) (v : V) :
     G.IsSupportVertex v ↔ H.IsSupportVertex (e v) := by
   rw [isSupportVertex_def, isSupportVertex_def, ← e.image_leafNeighbors v, Set.image_nonempty]
+
 /-- In a connected finite graph with at least `3` vertices, every support vertex is a non-leaf. -/
 theorem IsSupportVertex.isNonLeaf_of_three_le_card [Finite V] (hG : G.Connected)
     (hcard : 3 ≤ Nat.card V) {v : V} (hv : G.IsSupportVertex v) : G.IsNonLeaf v :=
   let ⟨_, hvw, hw⟩ := hv; hG.isNonLeaf_of_adj_isLeaf hcard hvw hw
+
 /-- Positive witness for `IsLeaf` on `Fin 3`. -/
 theorem exists_isLeaf_nontrivial : ∃ v : Fin 3, (pathGraph 3).IsLeaf v :=
   ⟨0, ⟨1, by decide, fun w hw ↦ by fin_cases w <;> simp_all [pathGraph_adj]⟩⟩
+
 /-- Negative witness for `IsLeaf` on `Fin 3`. -/
 theorem exists_not_isLeaf_nontrivial : ∃ v : Fin 3, ¬ (pathGraph 3).IsLeaf v :=
   ⟨1, fun h ↦ absurd (h.eq_of_adj (by decide : (pathGraph 3).Adj 1 0)
     (by decide : (pathGraph 3).Adj 1 2)) (by decide)⟩
+
 /-- Positive witness for `IsNonLeaf` on `Fin 3`. -/
 theorem exists_isNonLeaf_nontrivial : ∃ v : Fin 3, (pathGraph 3).IsNonLeaf v :=
   ⟨1, 0, by decide, 2, by decide, by decide⟩
+
 /-- Negative witness for `IsNonLeaf` on `Fin 3`. -/
 theorem exists_not_isNonLeaf_nontrivial : ∃ v : Fin 3, ¬ (pathGraph 3).IsNonLeaf v :=
   ⟨0, fun h ↦ h.not_isLeaf ⟨1, by decide, fun w hw ↦ by fin_cases w <;> simp_all [pathGraph_adj]⟩⟩
+
 /-- Positive witness for `IsSupportVertex` on `Fin 3`. -/
 theorem exists_isSupportVertex_nontrivial : ∃ v : Fin 3, (pathGraph 3).IsSupportVertex v :=
   ⟨1, 0, by decide, ⟨1, by decide, fun w hw ↦ by fin_cases w <;> simp_all [pathGraph_adj]⟩⟩
+
 /-- Negative witness for `IsSupportVertex` on `Fin 3`. -/
 theorem exists_not_isSupportVertex_nontrivial : ∃ v : Fin 3, ¬ (pathGraph 3).IsSupportVertex v :=
   ⟨0, fun ⟨w, h0w, hlw⟩ ↦ by
@@ -293,12 +340,14 @@ variable {V : Type*} {G : SimpleGraph V}
 theorem Preconnected.induce_compl_leafSet (hG : G.Preconnected) :
     (G.induce G.leafSetᶜ).Preconnected :=
   hG.induce_of_degree_eq_one fun _ hv ↦ (Set.notMem_compl_iff.mp hv).subsingleton_neighborSet
+
 /-- Deleting all leaves from a finite tree with at least `3` vertices leaves a tree (its spine). -/
 theorem IsTree.isTree_induce_compl_leafSet [Finite V] (hG : G.IsTree) (hcard : 3 ≤ Nat.card V) :
     (G.induce G.leafSetᶜ).IsTree := by
   obtain ⟨v, hv⟩ := hG.connected.exists_isNonLeaf hcard
   have : Nonempty (G.leafSetᶜ : Set V) := ⟨⟨v, hv.not_isLeaf⟩⟩
   exact ⟨⟨hG.connected.preconnected.induce_compl_leafSet⟩, hG.isAcyclic.induce _⟩
+
 /-- **Spine characterization of finite caterpillars**: a finite simple graph `G` is a caterpillar
 if and only if it is a tree whose non-leaf induced subgraph `G.induce G.leafSetᶜ` is isomorphic
 to `pathGraph G.leafSetᶜ.ncard` (handling `K_1` via `pathGraph 1` and `K_2` via `pathGraph 0`). -/
@@ -369,16 +418,22 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 support vertex in which every non-leaf vertex is a support vertex. -/
 def IsCompleteCaterpillar (G : SimpleGraph V) : Prop :=
   G.IsCaterpillar ∧ (∃ v, G.IsSupportVertex v) ∧ ∀ v, G.IsNonLeaf v → G.IsSupportVertex v
+
 lemma isCompleteCaterpillar_def (G : SimpleGraph V) : G.IsCompleteCaterpillar =
     (G.IsCaterpillar ∧ (∃ v, G.IsSupportVertex v) ∧ ∀ v, G.IsNonLeaf v → G.IsSupportVertex v) := rfl
+
 @[simp, grind =] lemma isCompleteCaterpillar_iff : G.IsCompleteCaterpillar ↔
     G.IsCaterpillar ∧ (∃ v, G.IsSupportVertex v) ∧ ∀ v, G.IsNonLeaf v → G.IsSupportVertex v :=
   Iff.rfl
+
 lemma IsCompleteCaterpillar.isCaterpillar (h : G.IsCompleteCaterpillar) : G.IsCaterpillar := h.1
+
 lemma IsCompleteCaterpillar.exists_isSupportVertex (h : G.IsCompleteCaterpillar) :
     ∃ v, G.IsSupportVertex v := h.2.1
+
 lemma IsCompleteCaterpillar.isSupportVertex_of_isNonLeaf (h : G.IsCompleteCaterpillar) {v : V}
     (hv : G.IsNonLeaf v) : G.IsSupportVertex v := h.2.2 v hv
+
 /-- Graph isomorphisms preserve the complete caterpillar property. -/
 theorem Iso.isCompleteCaterpillar_iff (e : G ≃g H) :
     G.IsCompleteCaterpillar ↔ H.IsCompleteCaterpillar := by
@@ -389,10 +444,12 @@ theorem Iso.isCompleteCaterpillar_iff (e : G ≃g H) :
     · simpa using (e.isSupportVertex_iff (e.symm w)).mp
         (h (e.symm w) ((e.isNonLeaf_iff (e.symm w)).mpr (by simpa using hw)))
     · exact (e.isSupportVertex_iff v).mpr (h (e v) ((e.isNonLeaf_iff v).mp hv))
+
 /-- In a finite complete caterpillar with at least `3` vertices, leaves form an independent set. -/
 theorem IsCompleteCaterpillar.isIndepSet_leafSet [Finite V] (hG : G.IsCompleteCaterpillar)
     (hcard : 3 ≤ Nat.card V) : G.IsIndepSet G.leafSet :=
   hG.isCaterpillar.isTree.connected.isIndepSet_leafSet hcard
+
 /-- Every star graph on a nontrivial vertex type is a complete caterpillar. -/
 theorem isCompleteCaterpillar_starGraph [Nontrivial V] (r : V) :
     (starGraph r).IsCompleteCaterpillar := by
@@ -404,6 +461,7 @@ theorem isCompleteCaterpillar_starGraph [Nontrivial V] (r : V) :
   by_cases hvr : v = r
   · subst hvr; exact ⟨w, starGraph_center_adj hw.symm, hleaf w hw⟩
   · exact absurd (hleaf v hvr) hv.not_isLeaf
+
 /-- The path graph `P_2` (`K_2`) is a complete caterpillar. -/
 theorem isCompleteCaterpillar_pathGraph_two : (pathGraph 2).IsCompleteCaterpillar := by
   have hleaf1 : (pathGraph 2).IsLeaf 1 :=
@@ -411,6 +469,7 @@ theorem isCompleteCaterpillar_pathGraph_two : (pathGraph 2).IsCompleteCaterpilla
   refine ⟨isCaterpillar_pathGraph (by decide), ⟨0, 1, by decide, hleaf1⟩,
     fun v ⟨a, ha, b, hb, hab⟩ ↦ ?_⟩
   exfalso; fin_cases v <;> fin_cases a <;> fin_cases b <;> simp_all [pathGraph_adj]
+
 /-- The path graph `P_4` is a complete caterpillar. -/
 theorem isCompleteCaterpillar_pathGraph_four : (pathGraph 4).IsCompleteCaterpillar := by
   have hl0 : (pathGraph 4).IsLeaf 0 :=
@@ -423,9 +482,11 @@ theorem isCompleteCaterpillar_pathGraph_four : (pathGraph 4).IsCompleteCaterpill
   · exact ⟨0, by decide, hl0⟩
   · exact ⟨3, by decide, hl3⟩
   · exact absurd hl3 hv.not_isLeaf
+
 /-- The single-vertex graph `P_1` (`K_1`) is not a complete caterpillar. -/
 theorem not_isCompleteCaterpillar_pathGraph_one : ¬ (pathGraph 1).IsCompleteCaterpillar :=
   fun ⟨_, ⟨v, w, hvw, _⟩, _⟩ ↦ (pathGraph 1).ne_of_adj hvw (Subsingleton.elim v w)
+
 /-- The path graph `P_5` is not a complete caterpillar (`2` has no leaf neighbor). -/
 theorem not_isCompleteCaterpillar_pathGraph_five : ¬ (pathGraph 5).IsCompleteCaterpillar := by
   intro h
@@ -439,6 +500,7 @@ theorem not_isCompleteCaterpillar_pathGraph_five : ¬ (pathGraph 5).IsCompleteCa
   · exact absurd (hlw.eq_of_adj (by decide : (pathGraph 5).Adj 3 2)
       (by decide : (pathGraph 5).Adj 3 4)) (by decide)
   · exact absurd h2w (by decide)
+
 /-- The subdivided claw is not a complete caterpillar. -/
 theorem not_isCompleteCaterpillar_subdividedClaw : ¬ subdividedClaw.IsCompleteCaterpillar :=
   fun h ↦ not_isCaterpillar_subdividedClaw h.isCaterpillar
@@ -463,53 +525,68 @@ def doubleStar (m n : ℕ) : SimpleGraph (Option (Fin m) ⊕ Option (Fin n)) whe
     | .inl _, .inr _ | .inr _, .inl _ => fun ⟨h1, h2⟩ ↦ ⟨h2, h1⟩
   loopless.irrefl
     | .inl _ | .inr _ => fun h ↦ h.elim (fun ⟨h1, h2⟩ ↦ h2 h1) fun ⟨h1, h2⟩ ↦ h1 h2
+
 lemma doubleStar_def (m n : ℕ) :
     (doubleStar m n).Adj = fun x y ↦ match x, y with
       | .inl a, .inl b => (a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none)
       | .inr a, .inr b => (a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none)
       | .inl a, .inr b | .inr a, .inl b => a = none ∧ b = none := rfl
+
 @[simp, grind =] lemma doubleStar_adj_inl_inl {m n : ℕ} {a b : Option (Fin m)} :
     (doubleStar m n).Adj (.inl a) (.inl b) ↔ (a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none) :=
   Iff.rfl
+
 @[simp, grind =] lemma doubleStar_adj_inr_inr {m n : ℕ} {a b : Option (Fin n)} :
     (doubleStar m n).Adj (.inr a) (.inr b) ↔ (a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none) :=
   Iff.rfl
+
 @[simp, grind =] lemma doubleStar_adj_inl_inr {m n : ℕ} {a : Option (Fin m)} {b : Option (Fin n)} :
     (doubleStar m n).Adj (.inl a) (.inr b) ↔ a = none ∧ b = none := Iff.rfl
+
 @[simp, grind =] lemma doubleStar_adj_inr_inl {m n : ℕ} {a : Option (Fin n)} {b : Option (Fin m)} :
     (doubleStar m n).Adj (.inr a) (.inl b) ↔ a = none ∧ b = none := Iff.rfl
+
 /-- Adjacency in `doubleStar m n` is decidable. -/
 instance instDecidableRelDoubleStarAdj (m n : ℕ) : DecidableRel (doubleStar m n).Adj
   | .inl a, .inl b => inferInstanceAs <| Decidable ((a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none))
   | .inr a, .inr b => inferInstanceAs <| Decidable ((a = none ∧ b ≠ none) ∨ (a ≠ none ∧ b = none))
   | .inl a, .inr b => inferInstanceAs <| Decidable (a = none ∧ b = none)
   | .inr a, .inl b => inferInstanceAs <| Decidable (a = none ∧ b = none)
+
 /-- Symmetry isomorphism swapping the two halves of `doubleStar m n`. -/
 def doubleStarCommIso (m n : ℕ) : doubleStar m n ≃g doubleStar n m where
   toEquiv := Equiv.sumComm (Option (Fin m)) (Option (Fin n))
   map_rel_iff' {x y} := by rcases x with a | a <;> rcases y with b | b <;> simp [and_comm]
+
 @[simp] lemma doubleStarCommIso_apply_inl (m n : ℕ) (a : Option (Fin m)) :
     doubleStarCommIso m n (.inl a) = .inr a := rfl
+
 @[simp] lemma doubleStarCommIso_apply_inr (m n : ℕ) (b : Option (Fin n)) :
     doubleStarCommIso m n (.inr b) = .inl b := rfl
+
 @[simp] lemma doubleStarCommIso_symm (m n : ℕ) :
     (doubleStarCommIso m n).symm = doubleStarCommIso n m := by ext (a | b) <;> rfl
+
 /-- Every left pendant vertex `.inl (some i)` in `doubleStar m n` is a leaf. -/
 theorem isLeaf_doubleStar_inl_some (m n : ℕ) (i : Fin m) :
     (doubleStar m n).IsLeaf (.inl (some i)) :=
   ⟨.inl none, by simp, fun w hw ↦ by rcases w with a | b <;> simp_all⟩
+
 /-- Every right pendant vertex `.inr (some j)` in `doubleStar m n` is a leaf. -/
 theorem isLeaf_doubleStar_inr_some (m n : ℕ) (j : Fin n) :
     (doubleStar m n).IsLeaf (.inr (some j)) :=
   ((doubleStarCommIso m n).isLeaf_iff (.inr (some j))).mpr (isLeaf_doubleStar_inl_some n m j)
+
 /-- The left pendant vertex `.inl (some i)` has degree `1` in `doubleStar m n`. -/
 theorem degree_doubleStar_inl_some (m n : ℕ) (i : Fin m) :
     (doubleStar m n).degree (.inl (some i)) = 1 :=
   isLeaf_iff_degree_eq_one.mp (isLeaf_doubleStar_inl_some m n i)
+
 /-- The right pendant vertex `.inr (some j)` has degree `1` in `doubleStar m n`. -/
 theorem degree_doubleStar_inr_some (m n : ℕ) (j : Fin n) :
     (doubleStar m n).degree (.inr (some j)) = 1 :=
   isLeaf_iff_degree_eq_one.mp (isLeaf_doubleStar_inr_some m n j)
+
 /-- The left center `.inl none` has degree `m + 1` in `doubleStar m n`. -/
 theorem degree_doubleStar_inl_none (m n : ℕ) : (doubleStar m n).degree (.inl none) = m + 1 := by
   have hset : (doubleStar m n).neighborSet (.inl none) =
@@ -518,10 +595,12 @@ theorem degree_doubleStar_inl_none (m n : ℕ) : (doubleStar m n).degree (.inl n
   rw [← ncard_neighborSet, hset, Set.ncard_insert_of_notMem (by simp),
     Set.ncard_image_of_injective _ (fun _ _ h ↦ Option.some.inj (Sum.inl.inj h)),
     Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 /-- The right center `.inr none` has degree `n + 1` in `doubleStar m n`. -/
 theorem degree_doubleStar_inr_none (m n : ℕ) : (doubleStar m n).degree (.inr none) = n + 1 := by
   simpa using ((doubleStarCommIso m n).degree_eq (.inr none)).symm.trans
     (degree_doubleStar_inl_none n m)
+
 /-- For `1 ≤ m` and `1 ≤ n`, the leaves of `doubleStar m n` are the non-center vertices. -/
 theorem leafSet_doubleStar {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (doubleStar m n).leafSet = ({.inl none, .inr none} : Set _)ᶜ := by
@@ -534,6 +613,7 @@ theorem leafSet_doubleStar {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
       or_true, not_true_eq_false, iff_false]
     rw [isLeaf_iff_degree_eq_one, degree_doubleStar_inr_none]; omega
   · exact iff_of_true (isLeaf_doubleStar_inr_some m n j) (by simp)
+
 /-- For `1 ≤ m` and `1 ≤ n`, `doubleStar m n` has `m + n` leaves. -/
 theorem ncard_leafSet_doubleStar {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (doubleStar m n).leafSet.ncard = m + n := by
@@ -542,6 +622,7 @@ theorem ncard_leafSet_doubleStar {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     Nat.card_eq_fintype_card, Fintype.card_sum, Fintype.card_option, Fintype.card_option,
     Fintype.card_fin, Fintype.card_fin]
   omega
+
 /-- Every double star `doubleStar m n` is a tree. -/
 theorem isTree_doubleStar (m n : ℕ) : (doubleStar m n).IsTree := by
   have hconn : (doubleStar m n).Connected := by
@@ -574,6 +655,7 @@ theorem isTree_doubleStar (m n : ℕ) : (doubleStar m n).IsTree := by
     | (rw [Sym2.eq_swap]; exact isBridge_of_adj_isLeaf huv.symm (isLeaf_doubleStar_inl_some m n _))
     | exact isBridge_of_adj_isLeaf huv (isLeaf_doubleStar_inr_some m n _)
     | (rw [Sym2.eq_swap]; exact isBridge_of_adj_isLeaf huv.symm (isLeaf_doubleStar_inr_some m n _))
+
 /-- Every double star `doubleStar m n` is a caterpillar. -/
 theorem isCaterpillar_doubleStar (m n : ℕ) : (doubleStar m n).IsCaterpillar := by
   have htree := isTree_doubleStar m n
@@ -586,6 +668,7 @@ theorem isCaterpillar_doubleStar (m n : ℕ) : (doubleStar m n).IsCaterpillar :=
     | .inr (some j), hx => absurd (isLeaf_doubleStar_inr_some m n j) (IsNonLeaf.not_isLeaf hx)
   rcases hctr hn1 with rfl | rfl <;> rcases hctr hn2 with rfl | rfl <;>
     rcases hctr hn3 with rfl | rfl <;> simp
+
 /-- Every double star `doubleStar m n` (for all `m, n : ℕ`) is a complete caterpillar. -/
 theorem isCompleteCaterpillar_doubleStar (m n : ℕ) : (doubleStar m n).IsCompleteCaterpillar := by
   have hsup_l : ∀ (hm : 1 ≤ m), (doubleStar m n).IsSupportVertex (.inl none) := fun hm ↦
@@ -617,10 +700,13 @@ def coronaBotIsoCoronaComplTop (G : SimpleGraph V) (W : Type*) :
     G.corona (⊥ : SimpleGraph W) ≃g G.corona (⊤ : SimpleGraph W)ᶜ where
   toEquiv := Equiv.refl _
   map_rel_iff' {x y} := by rcases x with u | ⟨u, w⟩ <;> rcases y with v | ⟨v, z⟩ <;> simp
+
 @[simp] lemma coronaBotIsoCoronaComplTop_apply (G : SimpleGraph V) (W : Type*) (x : V ⊕ (V × W)) :
     coronaBotIsoCoronaComplTop G W x = x := rfl
+
 @[simp] lemma coronaBotIsoCoronaComplTop_symm_apply (G : SimpleGraph V) (W : Type*)
     (x : V ⊕ (V × W)) : (coronaBotIsoCoronaComplTop G W).symm x = x := rfl
+
 /-- The unit-leaf corona `G.corona (⊥ : SimpleGraph Unit)` is isomorphic to
 `G.corona (⊤ : SimpleGraph (Fin 1))`. -/
 def coronaBotUnitIsoCoronaTopFinOne (G : SimpleGraph V) :
@@ -629,10 +715,13 @@ def coronaBotUnitIsoCoronaTopFinOne (G : SimpleGraph V) :
     { toFun := fun _ ↦ 0, invFun := fun _ ↦ (), left_inv := fun _ ↦ rfl,
       right_inv := fun i ↦ Subsingleton.elim 0 i,
       map_rel_iff' := fun {a b} ↦ by rw [Subsingleton.elim a b]; simp }
+
 @[simp] lemma coronaBotUnitIsoCoronaTopFinOne_apply_inl (G : SimpleGraph V) (u : V) :
     coronaBotUnitIsoCoronaTopFinOne G (.inl u) = .inl u := rfl
+
 @[simp] lemma coronaBotUnitIsoCoronaTopFinOne_apply_inr (G : SimpleGraph V) (u : V) (w : Unit) :
     coronaBotUnitIsoCoronaTopFinOne G (.inr (u, w)) = .inr (u, 0) := rfl
+
 /-- `(pathGraph 1).corona (⊥ : SimpleGraph (Fin n))` is isomorphic to `starGraph none`. -/
 def pathGraphOneCoronaBotIsoStarGraph (n : ℕ) :
     (pathGraph 1).corona (⊥ : SimpleGraph (Fin n)) ≃g starGraph (none : Option (Fin n)) where
@@ -643,10 +732,13 @@ def pathGraphOneCoronaBotIsoStarGraph (n : ℕ) :
   map_rel_iff' {x y} := by
     rcases x with u | ⟨u, i⟩ <;> rcases y with v | ⟨v, j⟩ <;>
       simp [Subsingleton.elim u 0, Subsingleton.elim v 0]
+
 @[simp] lemma pathGraphOneCoronaBotIsoStarGraph_apply_inl (n : ℕ) (u : Fin 1) :
     pathGraphOneCoronaBotIsoStarGraph n (.inl u) = none := rfl
+
 @[simp] lemma pathGraphOneCoronaBotIsoStarGraph_apply_inr (n : ℕ) (u : Fin 1) (i : Fin n) :
     pathGraphOneCoronaBotIsoStarGraph n (.inr (u, i)) = some i := rfl
+
 /-- `(pathGraph 1).corona (⊥ : SimpleGraph (Fin 1))` is isomorphic to `pathGraph 2`. -/
 def pathGraphOneCoronaBotFinOneIso :
     (pathGraph 1).corona (⊥ : SimpleGraph (Fin 1)) ≃g pathGraph 2 where
@@ -659,10 +751,13 @@ def pathGraphOneCoronaBotFinOneIso :
   map_rel_iff' {x y} := by
     rcases x with u | ⟨u, i⟩ <;> rcases y with v | ⟨v, j⟩ <;>
       fin_cases u <;> fin_cases v <;> simp [pathGraph_adj]
+
 @[simp] lemma pathGraphOneCoronaBotFinOneIso_apply_inl (u : Fin 1) :
     pathGraphOneCoronaBotFinOneIso (.inl u) = 0 := rfl
+
 @[simp] lemma pathGraphOneCoronaBotFinOneIso_apply_inr (p : Fin 1 × Fin 1) :
     pathGraphOneCoronaBotFinOneIso (.inr p) = 1 := rfl
+
 /-- `(pathGraph 2).corona (⊥ : SimpleGraph (Fin 1))` is isomorphic to `pathGraph 4`. -/
 def pathGraphTwoCoronaBotFinOneIso :
     (pathGraph 2).corona (⊥ : SimpleGraph (Fin 1)) ≃g pathGraph 4 where
@@ -675,6 +770,7 @@ def pathGraphTwoCoronaBotFinOneIso :
   map_rel_iff' {x y} := by
     rcases x with u | ⟨u, i⟩ <;> rcases y with v | ⟨v, j⟩ <;>
       fin_cases u <;> fin_cases v <;> simp [pathGraph_adj]
+
 /-- `(pathGraph 2).corona (⊥ : SimpleGraph (Fin n))` is isomorphic to `doubleStar n n`. -/
 def pathGraphTwoCoronaBotIsoDoubleStar (n : ℕ) :
     (pathGraph 2).corona (⊥ : SimpleGraph (Fin n)) ≃g doubleStar n n where
@@ -694,6 +790,7 @@ def pathGraphTwoCoronaBotIsoDoubleStar (n : ℕ) :
 theorem isLeaf_corona_bot_inr (G : SimpleGraph V) (p : V × W) :
     (G.corona (⊥ : SimpleGraph W)).IsLeaf (.inr p) :=
   ⟨.inl p.1, rfl, fun y hy ↦ by rcases y with v | ⟨v, z⟩ <;> simp_all⟩
+
 /-- The corona `G.corona (⊥ : SimpleGraph W)` of any acyclic graph `G` is acyclic. -/
 theorem IsAcyclic.corona_bot {G : SimpleGraph V} (hG : G.IsAcyclic) (W : Type*) :
     (G.corona (⊥ : SimpleGraph W)).IsAcyclic := by
@@ -721,14 +818,17 @@ theorem IsAcyclic.corona_bot {G : SimpleGraph V} (hG : G.IsAcyclic) (W : Type*) 
   · exact isBridge_of_adj_isLeaf hxy (isLeaf_corona_bot_inr G (v, z))
   · rw [Sym2.eq_swap]; exact isBridge_of_adj_isLeaf hxy.symm (isLeaf_corona_bot_inr G (u, w))
   · exact False.elim hxy.2
+
 /-- The corona `G.corona (⊥ : SimpleGraph W)` of any tree `G` is a tree. -/
 theorem IsTree.corona_bot {G : SimpleGraph V} (hG : G.IsTree) (W : Type*) :
     (G.corona (⊥ : SimpleGraph W)).IsTree :=
   ⟨hG.connected.corona (⊥ : SimpleGraph W), hG.isAcyclic.corona_bot W⟩
+
 /-- For `m ≠ 0`, `(pathGraph m).corona (⊥ : SimpleGraph W)` is a tree. -/
 theorem isTree_pathGraph_corona_bot {m : ℕ} (hm : m ≠ 0) (W : Type*) :
     ((pathGraph m).corona (⊥ : SimpleGraph W)).IsTree :=
   (isTree_pathGraph.mpr hm).corona_bot W
+
 /-- Base vertices of `(pathGraph m).corona ⊥` are non-leaves when `2 ≤ m ∨ Nontrivial W`. -/
 theorem isNonLeaf_pathGraph_corona_bot_inl [Nonempty W] {m : ℕ} (hm : 2 ≤ m ∨ Nontrivial W)
     (i : Fin m) : ((pathGraph m).corona (⊥ : SimpleGraph W)).IsNonLeaf (.inl i) := by
@@ -739,6 +839,7 @@ theorem isNonLeaf_pathGraph_corona_bot_inl [Nonempty W] {m : ℕ} (hm : 2 ≤ m 
       else ⟨⟨i.val - 1, by omega⟩, by simp [pathGraph_adj]; omega⟩
     exact ⟨.inl j, hij, .inr (i, w), rfl, Sum.inl_ne_inr⟩
   · exact ⟨.inr (i, w₁), rfl, .inr (i, w₂), rfl, fun h ↦ hw (Prod.mk.inj (Sum.inr.inj h)).2⟩
+
 /-- Leaves of `(pathGraph m).corona ⊥` are the fiber vertices when `2 ≤ m ∨ Nontrivial W`. -/
 theorem isLeaf_pathGraph_corona_bot_iff [Nonempty W] {m : ℕ} (hm : 2 ≤ m ∨ Nontrivial W)
     (x : Fin m ⊕ (Fin m × W)) :
@@ -746,6 +847,7 @@ theorem isLeaf_pathGraph_corona_bot_iff [Nonempty W] {m : ℕ} (hm : 2 ≤ m ∨
   rcases x with i | p
   · exact iff_of_false (isNonLeaf_pathGraph_corona_bot_inl hm i).not_isLeaf (by simp)
   · exact iff_of_true (isLeaf_corona_bot_inr _ p) ⟨p, rfl⟩
+
 /-- Cardinality-guarded `isLeaf_pathGraph_corona_bot_iff` for `2 ≤ m ∨ 2 ≤ Nat.card W`. -/
 theorem isLeaf_pathGraph_corona_bot_iff_of_card [Nonempty W] {m : ℕ}
     (hm : 2 ≤ m ∨ 2 ≤ Nat.card W) (x : Fin m ⊕ (Fin m × W)) :
@@ -753,6 +855,7 @@ theorem isLeaf_pathGraph_corona_bot_iff_of_card [Nonempty W] {m : ℕ}
   isLeaf_pathGraph_corona_bot_iff (hm.imp id fun h2 ↦
     have : Finite W := (Nat.card_pos_iff.mp (by omega : 0 < Nat.card W)).2
     Finite.one_lt_card_iff_nontrivial.mp (by omega)) x
+
 /-- The leaf neighbors of `Sum.inl i` in `(pathGraph m).corona ⊥` are its fiber vertices. -/
 theorem leafNeighbors_pathGraph_corona_bot_inl [Nonempty W] {m : ℕ} (i : Fin m) :
     ((pathGraph m).corona (⊥ : SimpleGraph W)).leafNeighbors (.inl i) =
@@ -765,11 +868,13 @@ theorem leafNeighbors_pathGraph_corona_bot_inl [Nonempty W] {m : ℕ} (i : Fin m
   · refine ⟨fun ⟨h, _⟩ ↦ ⟨w, by obtain rfl : i = j := h; rfl⟩, fun ⟨w', hw'⟩ ↦ ?_⟩
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Sum.inr.inj hw')
     exact ⟨rfl, isLeaf_corona_bot_inr _ _⟩
+
 /-- Every base vertex `Sum.inl i` of `(pathGraph m).corona ⊥` has `Nat.card W` leaf neighbors. -/
 theorem ncard_leafNeighbors_pathGraph_corona_bot_inl [Nonempty W] {m : ℕ} (i : Fin m) :
     (((pathGraph m).corona (⊥ : SimpleGraph W)).leafNeighbors (.inl i)).ncard = Nat.card W := by
   rw [leafNeighbors_pathGraph_corona_bot_inl, ← Set.image_univ,
     Set.ncard_image_of_injective _ (fun _ _ h ↦ (Prod.mk.inj (Sum.inr.inj h)).2), Set.ncard_univ]
+
 /-- `(pathGraph m).corona ⊥` has `m * Nat.card W` leaves when `2 ≤ m ∨ 2 ≤ Nat.card W`. -/
 theorem ncard_leafSet_pathGraph_corona_bot [Nonempty W] {m : ℕ}
     (hm : 2 ≤ m ∨ 2 ≤ Nat.card W) :
@@ -778,6 +883,7 @@ theorem ncard_leafSet_pathGraph_corona_bot [Nonempty W] {m : ℕ}
     ext x; rw [mem_leafSet_iff, isLeaf_pathGraph_corona_bot_iff_of_card hm]; simp [eq_comm]
   rw [hset, ← Set.image_univ, Set.ncard_image_of_injective _ Sum.inr_injective, Set.ncard_univ,
     Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 /-- For `1 ≤ m` and `[Nonempty W]`, `(pathGraph m).corona ⊥` is a complete caterpillar. -/
 theorem isCompleteCaterpillar_pathGraph_corona_bot {m : ℕ} (hm : 1 ≤ m) [Nonempty W] :
     ((pathGraph m).corona (⊥ : SimpleGraph W)).IsCompleteCaterpillar := by
@@ -814,10 +920,13 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 that `u` is the unique non-leaf neighbor of `v`. -/
 def IsEndStemPair (G : SimpleGraph V) (v u : V) : Prop :=
   G.Adj v u ∧ G.IsNonLeaf v ∧ G.IsNonLeaf u ∧ ∀ w, G.Adj v w → G.IsNonLeaf w → w = u
+
 lemma isEndStemPair_def (G : SimpleGraph V) (v u : V) : G.IsEndStemPair v u =
     (G.Adj v u ∧ G.IsNonLeaf v ∧ G.IsNonLeaf u ∧ ∀ w, G.Adj v w → G.IsNonLeaf w → w = u) := rfl
+
 @[simp, grind =] lemma isEndStemPair_iff {v u : V} : G.IsEndStemPair v u ↔
     G.Adj v u ∧ G.IsNonLeaf v ∧ G.IsNonLeaf u ∧ ∀ w, G.Adj v w → G.IsNonLeaf w → w = u := Iff.rfl
+
 /-- Graph isomorphisms preserve end-stem pairs. -/
 theorem Iso.isEndStemPair_iff (e : G ≃g H) (v u : V) :
     G.IsEndStemPair v u ↔ H.IsEndStemPair (e v) (e u) := by
@@ -827,6 +936,7 @@ theorem Iso.isEndStemPair_iff (e : G ≃g H) (v u : V) :
       ((e.isNonLeaf_iff (e.symm w)).mpr (by simpa using hwn))
     simp [← this]
   · exact e.injective (h (e w) (e.map_adj_iff.mpr hw) ((e.isNonLeaf_iff w).mp hwn))
+
 /-- Positive witness for `IsEndStemPair`: `(1, 2)` in `pathGraph 4`. -/
 theorem exists_isEndStemPair_nontrivial : ∃ v u : Fin 4, (pathGraph 4).IsEndStemPair v u :=
   ⟨1, 2, by decide, ⟨0, by decide, 2, by decide, by decide⟩,
@@ -837,6 +947,7 @@ theorem exists_isEndStemPair_nontrivial : ∃ v u : Fin 4, (pathGraph 4).IsEndSt
       · exact absurd h1w (by decide)
       · rfl
       · exact absurd h1w (by decide)⟩
+
 /-- Negative witness for `IsEndStemPair`: `(0, 1)` in `pathGraph 4` (`0` is a leaf). -/
 theorem exists_not_isEndStemPair_nontrivial : ∃ v u : Fin 4, ¬ (pathGraph 4).IsEndStemPair v u :=
   ⟨0, 1, fun h ↦ absurd ⟨1, by decide, fun w hw ↦ by fin_cases w <;> simp_all [pathGraph_adj]⟩
@@ -1096,12 +1207,14 @@ theorem IsCompleteCaterpillar.three_le_card_induce_compl_endStem [Finite V] {v u
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
     (hpair : G.IsEndStemPair v u) : 3 ≤ Nat.card ((insert v (G.leafNeighbors v))ᶜ : Set V) :=
   (endStem_peel_core hG hcard hpair).2.2.2
+
 /-- Peeling an end-stem vertex and its leaves preserves `IsNonLeaf` on all remaining vertices. -/
 theorem IsCompleteCaterpillar.isNonLeaf_induce_compl_endStem_iff [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
     (hpair : G.IsEndStemPair v u) (x : ((insert v (G.leafNeighbors v))ᶜ : Set V)) :
     (G.induce (insert v (G.leafNeighbors v))ᶜ).IsNonLeaf x ↔ G.IsNonLeaf x.1 :=
   (endStem_peel_core hG hcard hpair).2.2.1 x
+
 /-- Peeling an end-stem vertex and its leaves preserves `IsLeaf` on all remaining vertices. -/
 theorem IsCompleteCaterpillar.isLeaf_induce_compl_endStem_iff [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
@@ -1115,6 +1228,7 @@ theorem IsCompleteCaterpillar.isLeaf_induce_compl_endStem_iff [Finite V] {v u : 
   rw [← not_iff_not, ← isNonLeaf_iff_not_isLeaf hconnR,
     ← isNonLeaf_iff_not_isLeaf hG.isCaterpillar.isTree.connected]
   exact hnl_iff x
+
 /-- Peeling an end-stem preserves the leaf-neighbor count of every remaining vertex. -/
 theorem IsCompleteCaterpillar.ncard_leafNeighbors_induce_compl_endStem [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
@@ -1130,6 +1244,7 @@ theorem IsCompleteCaterpillar.ncard_leafNeighbors_induce_compl_endStem [Finite V
           (disjoint_leafNeighbors_of_ne (fun hxv ↦ x.2 (Or.inl hxv))) ⟨hxw, hlw⟩ hlv
       exact ⟨⟨w, hwR⟩, ⟨hxw, (hl ⟨w, hwR⟩).mpr hlw⟩, rfl⟩⟩
   rw [← himg, Set.ncard_image_of_injective _ Subtype.val_injective]
+
 /-- Peeling an end-stem and its leaves yields another complete caterpillar. -/
 theorem IsCompleteCaterpillar.isCompleteCaterpillar_induce_compl_endStem [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
@@ -1144,6 +1259,7 @@ theorem IsCompleteCaterpillar.isCompleteCaterpillar_induce_compl_endStem [Finite
   refine ⟨⟨⟨hconnR, hG.isCaterpillar.isAcyclic.induce _⟩,
       hG.isCaterpillar.isCaterpillarForest.induce _⟩,
     ⟨⟨u, huR⟩, hsup ⟨u, huR⟩ hpair.2.2.1⟩, fun x hx ↦ hsup x ((hnl_iff x).mp hx)⟩
+
 /-- Peeling an end-stem vertex and its leaves decreases the non-leaf count by `1`. -/
 theorem IsCompleteCaterpillar.ncard_isNonLeaf_induce_compl_endStem [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)
@@ -1159,6 +1275,7 @@ theorem IsCompleteCaterpillar.ncard_isNonLeaf_induce_compl_endStem [Finite V] {v
       ⟨⟨w, fun h ↦ h.elim hwv fun hlv ↦ hw.not_isLeaf hlv.2⟩, (hnl _).mpr hw, rfl⟩⟩
   rw [← Set.ncard_image_of_injective _ Subtype.val_injective, himg,
     Set.ncard_sdiff_singleton_add_one hpair.2.1 (Set.toFinite _)]
+
 /-- Peeling an end-stem `v` decreases the leaf count by `(G.leafNeighbors v).ncard`. -/
 theorem IsCompleteCaterpillar.ncard_leafSet_induce_compl_endStem [Finite V] {v u : V}
     (hG : G.IsCompleteCaterpillar) (hcard : 3 ≤ {w : V | G.IsNonLeaf w}.ncard)

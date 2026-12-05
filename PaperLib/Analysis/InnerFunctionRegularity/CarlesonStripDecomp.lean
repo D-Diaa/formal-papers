@@ -122,7 +122,9 @@ private lemma list_sum_map_ite_eq_filter {α : Type*} (L : List α) (P : α → 
   | a :: b :: t => (a, b) :: garnettAdjPairs (b :: t)
 
 @[simp] lemma garnettAdjPairs_nil {α : Type*} : garnettAdjPairs ([] : List α) = [] := rfl
+
 @[simp] lemma garnettAdjPairs_singleton {α : Type*} (a : α) : garnettAdjPairs [a] = [] := rfl
+
 @[simp] lemma garnettAdjPairs_cons_cons {α : Type*} (a b : α) (t : List α) :
     garnettAdjPairs (a :: b :: t) = (a, b) :: garnettAdjPairs (b :: t) := rfl
 
@@ -218,11 +220,16 @@ segment. -/
   ∫ t in s.lo..s.hi, (1 - ‖s.pt t‖) ^ 2 * ‖deriv f (s.pt t)‖ ^ 2
 
 @[simp] lemma lo_horiz (r a b : ℝ) : (horiz r a b).lo = a := rfl
+
 @[simp] lemma lo_vert (θ r₁ r₂ : ℝ) : (vert θ r₁ r₂).lo = r₁ := rfl
+
 @[simp] lemma hi_horiz (r a b : ℝ) : (horiz r a b).hi = b := rfl
+
 @[simp] lemma hi_vert (θ r₁ r₂ : ℝ) : (vert θ r₁ r₂).hi = r₂ := rfl
+
 @[simp] lemma pt_horiz (r a b θ : ℝ) :
     (horiz r a b).pt θ = (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
+
 @[simp] lemma pt_vert (θ r₁ r₂ r : ℝ) :
     (vert θ r₁ r₂).pt r = (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) := rfl
 

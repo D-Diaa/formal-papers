@@ -55,12 +55,15 @@ section MatrixAux
 private lemma classical_one_eq {𝒜 : Type*} [DecidableEq 𝒜] :
     (let := Classical.typeDecidableEq 𝒜; (1 : Matrix 𝒜 𝒜 ℤ)) = 1 := by
   ext i j; simp [Matrix.one_apply]
+
 private lemma map_intCast_mul {𝒜 : Type*} [Fintype 𝒜] (A B : Matrix 𝒜 𝒜 ℤ) :
     (A * B).map (Int.cast : ℤ → ℝ) = A.map (Int.cast : ℤ → ℝ) * B.map (Int.cast : ℤ → ℝ) := by
   ext i j; simp [Matrix.mul_apply]
+
 private lemma map_intCast_one {𝒜 : Type*} [DecidableEq 𝒜] :
     (1 : Matrix 𝒜 𝒜 ℤ).map (Int.cast : ℤ → ℝ) = 1 := by
   ext i j; simp [Matrix.one_apply]
+
 private lemma iterate_ietMap_swap_iterate_ietMap {𝒜 : Type*} [Fintype 𝒜]
     (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ γ, 0 ≤ ℓ γ) (k : ℕ) (x : ℝ) :
     (ietMap π.swap ℓ)^[k] ((ietMap π ℓ)^[k] x) = x := by
@@ -69,6 +72,7 @@ private lemma iterate_ietMap_swap_iterate_ietMap {𝒜 : Type*} [Fintype 𝒜]
   | succ k ih =>
     rw [Function.iterate_succ_apply (ietMap π.swap ℓ), Function.iterate_succ_apply' (ietMap π ℓ),
       ietMap_swap_ietMap π hℓ ((ietMap π ℓ)^[k] x), ih]
+
 private lemma iterate_swap_comm {𝒜 : Type*} [Fintype 𝒜]
     (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ γ, 0 ≤ ℓ γ) (l r : ℕ) (z : ℝ) :
     (ietMap π.swap ℓ)^[l] ((ietMap π ℓ)^[r] z) =
@@ -86,6 +90,7 @@ private lemma iterate_swap_comm {𝒜 : Type*} [Fintype 𝒜]
   | succ r ihr =>
     rw [Function.iterate_succ_apply (ietMap π ℓ), ihr, hstep,
       Function.iterate_succ_apply (ietMap π ℓ)]
+
 private lemma bijOn_iterate_ietMap {𝒜 : Type*} [Fintype 𝒜]
     (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ γ, 0 ≤ ℓ γ) (k : ℕ) :
     Set.BijOn (ietMap π ℓ)^[k] (ietInterval ℓ) (ietInterval ℓ) := by
@@ -100,9 +105,11 @@ variable {𝒜 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 `ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β`. -/
 noncomputable def rauzyTowerHeightIter (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (β : 𝒜) : ℕ :=
   ∑ α : 𝒜, (rauzyVeechCocycleMatrix 0 n π ℓ α β).toNat
+
 /-- Definitional sum formula for `Dynamics.rauzyTowerHeightIter`. -/
 lemma rauzyTowerHeightIter_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (β : 𝒜) :
     rauzyTowerHeightIter π ℓ n β = ∑ α : 𝒜, (rauzyVeechCocycleMatrix 0 n π ℓ α β).toNat := rfl
+
 /-- Integer cast of `rauzyTowerHeightIter π ℓ n β` as the `β`-th column sum of
 `rauzyVeechCocycleMatrix 0 n π ℓ`. -/
 lemma coe_rauzyTowerHeightIter (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (β : 𝒜) :
@@ -110,11 +117,13 @@ lemma coe_rauzyTowerHeightIter (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : �
   rw [rauzyTowerHeightIter_def, Nat.cast_sum]
   exact Finset.sum_congr rfl fun α _ ↦
     Int.toNat_of_nonneg (rauzyVeechCocycleMatrix_entry_nonneg 0 n π ℓ α β)
+
 /-- Real cast of `rauzyTowerHeightIter π ℓ n β` as the `β`-th column sum of
 `rauzyVeechCocycleMatrix 0 n π ℓ`. -/
 lemma natCast_real_rauzyTowerHeightIter (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (β : 𝒜) :
     (rauzyTowerHeightIter π ℓ n β : ℝ) = ∑ α : 𝒜, (rauzyVeechCocycleMatrix 0 n π ℓ α β : ℝ) := by
   simpa using congrArg (Int.cast : ℤ → ℝ) (coe_rauzyTowerHeightIter π ℓ n β)
+
 /-- At step `0`, every multi-step Rauzy–Veech tower height equals `1`. -/
 @[simp, grind =] lemma rauzyTowerHeightIter_zero (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (β : 𝒜) :
     rauzyTowerHeightIter π ℓ 0 β = 1 := by
@@ -122,12 +131,14 @@ lemma natCast_real_rauzyTowerHeightIter (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ
   zify
   rw [coe_rauzyTowerHeightIter, rauzyVeechCocycleMatrix_self, classical_one_eq]
   simp [Matrix.one_apply]
+
 omit [Nonempty 𝒜] in
 /-- Finite tie-freeness predicate up to step `n` for Rauzy–Veech induction. -/
 private def TieFreeLt (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) : Prop :=
   ∀ k < n,
     rauzyVeechLenIter k π ℓ (topRightLabel (rauzyVeechPermIter k π ℓ)) ≠
       rauzyVeechLenIter k π ℓ (botRightLabel (rauzyVeechPermIter k π ℓ))
+
 private lemma isIrreduciblePermPair_iter_of_forall_lt {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} {n : ℕ}
     (hne : TieFreeLt π ℓ n) : IsIrreduciblePermPair (rauzyVeechPermIter n π ℓ) := by
@@ -137,6 +148,7 @@ private lemma isIrreduciblePermPair_iter_of_forall_lt {π : PermPair 𝒜}
     rw [rauzyVeechPermIter_succ]
     exact isIrreduciblePermPair_rauzyVeechStep
       (ih fun j hj ↦ hne j (Nat.lt_succ_of_lt hj)) hm (hne k (Nat.lt_succ_self k))
+
 private lemma one_le_cocycleMatrix_diag_of_forall_lt {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) (ℓ : 𝒜 → ℝ) {m n : ℕ}
     (hne : TieFreeLt π ℓ n) (α : 𝒜) : 1 ≤ rauzyVeechCocycleMatrix m n π ℓ α α := by
@@ -157,6 +169,7 @@ private lemma one_le_cocycleMatrix_diag_of_forall_lt {π : PermPair 𝒜}
       exact hterm.trans (Finset.single_le_sum (fun γ _ ↦ mul_nonneg
         (rauzyVeechCocycleMatrix_entry_nonneg m k π ℓ α γ)
         (rauzyVeechMatrix_entry_nonneg _ _ γ α)) (Finset.mem_univ α))
+
 /-- Under finite tie-free Rauzy–Veech induction up to step `n`, every tower height satisfies
 `1 ≤ rauzyTowerHeightIter π ℓ n β`. -/
 theorem rauzyTowerHeightIter_pos_of_forall_lt {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
@@ -170,12 +183,14 @@ theorem rauzyTowerHeightIter_pos_of_forall_lt {π : PermPair 𝒜} (hπ : IsIrre
       (Finset.single_le_sum (fun α _ ↦ rauzyVeechCocycleMatrix_entry_nonneg 0 n π ℓ α β)
         (Finset.mem_univ β))
   zify; rw [coe_rauzyTowerHeightIter]; exact h1
+
 /-- Under `IsInfinitelyRauzyInducible π ℓ`, every tower height satisfies
 `1 ≤ rauzyTowerHeightIter π ℓ n β`. -/
 theorem rauzyTowerHeightIter_pos {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hind : IsInfinitelyRauzyInducible π ℓ) (n : ℕ)
     (β : 𝒜) : 1 ≤ rauzyTowerHeightIter π ℓ n β :=
   rauzyTowerHeightIter_pos_of_forall_lt hπ hm ℓ (fun k _ ↦ hind.2 k) β
+
 /-- Cocycle addition law `h^{m + n}_β = ∑_γ B(m, m + n)_{γ, β} h^m_γ` for multi-step
 Rauzy–Veech tower heights. -/
 theorem rauzyTowerHeightIter_add (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (m n : ℕ) (β : 𝒜) :
@@ -188,17 +203,20 @@ theorem rauzyTowerHeightIter_add (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (m n 
   refine Finset.sum_congr rfl fun γ _ ↦ ?_
   rw [← Finset.sum_mul, ← coe_rauzyTowerHeightIter,
     Int.toNat_of_nonneg (rauzyVeechCocycleMatrix_entry_nonneg m (m + n) π ℓ γ β), mul_comm]
+
 /-- Block cocycle transition `h^n_β = ∑_γ B(m, n)_{γ, β} h^m_γ` whenever `m ≤ n`. -/
 theorem rauzyTowerHeightIter_eq_sum_cocycle_of_le (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) {m n : ℕ}
     (hmn : m ≤ n) (β : 𝒜) :
     rauzyTowerHeightIter π ℓ n β =
       ∑ γ : 𝒜, (rauzyVeechCocycleMatrix m n π ℓ γ β).toNat * rauzyTowerHeightIter π ℓ m γ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn; exact rauzyTowerHeightIter_add π ℓ m k β
+
 /-- One-step height recursion `h^{n + 1}_β = ∑_γ (B_n)_{γ, β} h^n_γ`. -/
 theorem rauzyTowerHeightIter_succ (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (β : 𝒜) :
     rauzyTowerHeightIter π ℓ (n + 1) β =
       ∑ γ : 𝒜, (rauzyVeechStepMatrix n π ℓ γ β).toNat * rauzyTowerHeightIter π ℓ n γ := by
   simpa [rauzyVeechCocycleMatrix_one_step] using rauzyTowerHeightIter_add π ℓ n 1 β
+
 private lemma cocycle_mulVec_lenIter_of_forall_lt {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} {n : ℕ} (hne : TieFreeLt π ℓ n) :
     IsPosLengthVec ℓ → IsPosLengthVec (rauzyVeechLenIter n π ℓ) ∧
@@ -217,6 +235,7 @@ private lemma cocycle_mulVec_lenIter_of_forall_lt {π : PermPair 𝒜} (hπ : Is
     rw [rauzyVeechCocycleMatrix_succ_of_le (Nat.zero_le k), map_intCast_mul, ← Matrix.mulVec_mulVec,
       rauzyVeechStepMatrix_def, rauzyVeechLenIter_succ,
       rauzyVeechMatrix_mulVec_lengths hπk hm hk, hveq]
+
 /-- **Total-Length / Area Conservation Identity** under finite tie-freeness:
 `∑ β, h^{(n)}_β * λ^{(n)}_β = |λ|`. -/
 theorem sum_rauzyTowerHeightIter_mul_lenIter_of_forall_lt {π : PermPair 𝒜}
@@ -238,6 +257,7 @@ theorem sum_rauzyTowerHeightIter_mul_lenIter_of_forall_lt {π : PermPair 𝒜}
     _ = ∑ α : 𝒜, ℓ α := Finset.sum_congr rfl fun α _ ↦ by
         have hα := congrFun hmul α; simpa [Matrix.mulVec, dotProduct] using hα
     _ = ietTotalLength ℓ := (ietTotalLength_apply ℓ).symm
+
 /-- **Total-Length / Area Conservation Identity** under `IsInfinitelyRauzyInducible`:
 `∑ β, h^{(n)}_β * λ^{(n)}_β = |λ|`. -/
 theorem sum_rauzyTowerHeightIter_mul_lenIter {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
@@ -256,6 +276,7 @@ omit [Nonempty 𝒜] in
 private lemma ietTopSubinterval_eq_Ico (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (α : 𝒜) :
     ietTopSubinterval π ℓ α = Set.Ico (ietTopLeft π ℓ α) (ietTopLeft π ℓ α + ℓ α) := by
   rw [ietTopSubinterval_def, ← ietTopLeft_def, ← ietTopRight_def, ietTopRight_eq_add]
+
 private lemma coe_rvZeroPerm_bot_apply [DecidableEq 𝒜] {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) (γ : 𝒜) :
     ((rvZeroPerm π).bot γ : ℕ) =
@@ -271,6 +292,7 @@ private lemma coe_rvZeroPerm_bot_apply [DecidableEq 𝒜] {π : PermPair 𝒜}
   · have hltm : (π.bot γ : ℕ) + 1 < Fintype.card 𝒜 := by
       have := bot_lt_card_sub_one_iff.mpr hγb; omega
     exact coe_rvCycle_of_gt_of_lt (by omega) hltm
+
 private lemma bot_subset_typeZero_exact {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
     (hgt : ℓ (botRightLabel π) < ℓ (topRightLabel π)) (β : 𝒜) :
@@ -350,6 +372,7 @@ private lemma bot_subset_typeZero_exact {π : PermPair 𝒜} (hπ : IsIrreducibl
       exact fun x hx ↦ ⟨hx.1, by linarith [hx.2, hℓ (botRightLabel π)]⟩
     · rw [← ietTopSubinterval_swap, ← ietTopSubinterval_swap, ietTopSubinterval_eq_Ico,
         ietTopSubinterval_eq_Ico, hleft, rvZeroLen_of_ne π ℓ hβa]
+
 private lemma one_step_tower_geometry {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) (β : 𝒜) :
@@ -416,6 +439,7 @@ private lemma one_step_tower_geometry {π : PermPair 𝒜} (hπ : IsIrreducibleP
       rw [mem_ietTopSubinterval_iff, ietTopLeft_topRightLabel, ietTopRight_topRightLabel]
       exact ⟨by linarith [min_le_left (ℓ a) (ℓ b)], hTxJ.2⟩
     exact ⟨ietMap_of_mem_ietTopSubinterval hℓ.nonneg hxb, hTx_a, hnot, hret⟩
+
 private lemma cocycle_step_col_entries {π : PermPair 𝒜} (hm : 2 ≤ Fintype.card 𝒜)
     (ℓ : 𝒜 → ℝ) (n : ℕ) (hπ₀ : IsIrreduciblePermPair (rauzyVeechPermIter n π ℓ))
     (hℓ₀_ne : rauzyVeechLenIter n π ℓ (topRightLabel (rauzyVeechPermIter n π ℓ)) ≠
@@ -487,6 +511,7 @@ private lemma cocycle_step_col_entries {π : PermPair 𝒜} (hm : 2 ≤ Fintype.
     exact Finset.sum_congr rfl fun γ _ ↦ (hstep_entry γ).1 hh1
   · zify; simp only [coe_rauzyTowerHeightIter, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun γ _ ↦ (hstep_entry γ).2 hh2
+
 private lemma multistep_tower_core {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ) (n : ℕ)
     (hne : TieFreeLt π ℓ n) :
@@ -739,6 +764,7 @@ private lemma multistep_tower_core {π : PermPair 𝒜} (hπ : IsIrreduciblePerm
         have hℓr := (cocycle_mulVec_lenIter_of_forall_lt hπ₀ hm₀ hr_ne hℓ₀).1
         exact (ietInterval_rauzyVeechStep_subset hℓr (hm_ne r (Nat.lt_succ_self r))).trans
           (ihr hr_ne)
+
 /-- On each tower floor `j < rauzyTowerHeightIter π ℓ n β`, `(ietMap π ℓ)^[j]` acts on
 `I^{(n)}_β = ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β` as a
 constant translation `x ↦ x + δ`. -/
@@ -751,6 +777,7 @@ theorem exists_translation_iterate_ietTopSubinterval_of_forall_lt {π : PermPair
     ∃ δ : ℝ, ∀ x ∈ ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β,
       (ietMap π ℓ)^[j] x = x + δ :=
   ((multistep_tower_core hπ hm hℓ n hne).1 β j hj).1
+
 /-- Each multi-step Rokhlin tower floor `(ietMap π ℓ)^[j] '' I^{(n)}_β` is a half-open interval
 `Set.Ico a (a + λ^{(n)}_β)`. -/
 theorem exists_Ico_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜}
@@ -771,6 +798,7 @@ theorem exists_Ico_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜}
         (ietTopLeft (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β +
           rauzyVeechLenIter n π ℓ β) := ⟨by linarith [hy.1], by linarith [hy.2]⟩
     exact ⟨y - δ, hx, by rw [hδ (y - δ) (by rw [ietTopSubinterval_eq_Ico]; exact hx)]; ring⟩
+
 /-- Each multi-step tower floor `(ietMap π ℓ)^[j] '' I^{(n)}_β` (`j < h^{(n)}_β`) is contained
 in a unique top subinterval `ietTopSubinterval π ℓ α`. -/
 theorem existsUnique_ietTopSubinterval_subset_of_iterate_of_forall_lt {π : PermPair 𝒜}
@@ -791,6 +819,7 @@ theorem existsUnique_ietTopSubinterval_subset_of_iterate_of_forall_lt {π : Perm
   by_contra hne_α
   exact Set.disjoint_left.mp (pairwise_disjoint_ietTopSubinterval π hℓ.nonneg hne_α)
     (hα' ⟨_, hx₀, rfl⟩) (hα ⟨_, hx₀, rfl⟩)
+
 /-- Exact cocycle visit count: the number of indices `0 ≤ j < h^{(n)}_β` for which
 `(ietMap π ℓ)^[j] '' I^{(n)}_β ⊆ ietTopSubinterval π ℓ α` equals `B(0, n)_{α, β}`. -/
 theorem ncard_iterate_subset_ietTopSubinterval_eq_of_forall_lt {π : PermPair 𝒜}
@@ -804,6 +833,7 @@ theorem ncard_iterate_subset_ietTopSubinterval_eq_of_forall_lt {π : PermPair �
         ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β ⊆
           ietTopSubinterval π ℓ α} = (rauzyVeechCocycleMatrix 0 n π ℓ α β).toNat :=
   (multistep_tower_core hπ hm hℓ n hne).2.2.1 α β
+
 /-- Existence of a visit `0 ≤ j < h^{(n)}_β` landing in `ietTopSubinterval π ℓ α` is equivalent
 to `1 ≤ B(0, n)_{α, β}`. -/
 theorem exists_lt_rauzyTowerHeightIter_subset_iff_one_le_of_forall_lt {π : PermPair 𝒜}
@@ -826,6 +856,7 @@ theorem exists_lt_rauzyTowerHeightIter_subset_iff_one_le_of_forall_lt {π : Perm
   · have hpos : 0 < S.ncard := (Set.ncard_pos hfin).mpr ⟨j, hj, hsub⟩; omega
   · have hpos : 0 < S.ncard := by omega
     obtain ⟨j, hj, hsub⟩ := (Set.ncard_pos hfin).mp hpos; exact ⟨j, hj, hsub⟩
+
 /-- First-return minimality: for `1 ≤ j < rauzyTowerHeightIter π ℓ n β` and `x ∈ I^{(n)}_β`,
 `(ietMap π ℓ)^[j] x ∉ ietInterval (rauzyVeechLenIter n π ℓ)`. -/
 theorem iterate_notMem_ietInterval_of_lt_rauzyTowerHeightIter_of_forall_lt {π : PermPair 𝒜}
@@ -837,6 +868,7 @@ theorem iterate_notMem_ietInterval_of_lt_rauzyTowerHeightIter_of_forall_lt {π :
     {x : ℝ} (hx : x ∈ ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β) :
     (ietMap π ℓ)^[j] x ∉ ietInterval (rauzyVeechLenIter n π ℓ) :=
   ((multistep_tower_core hπ hm hℓ n hne).2.1 β).1 j hj1 hj2 x hx
+
 /-- Multi-step first-return realization: for `x ∈ I^{(n)}_β`,
 `(ietMap π ℓ)^[h^{(n)}_β] x = ietMap (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) x`. -/
 theorem iterate_rauzyTowerHeightIter_eq_ietMap_of_forall_lt {π : PermPair 𝒜}
@@ -849,6 +881,7 @@ theorem iterate_rauzyTowerHeightIter_eq_ietMap_of_forall_lt {π : PermPair 𝒜}
     (ietMap π ℓ)^[rauzyTowerHeightIter π ℓ n β] x =
       ietMap (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) x :=
   ((multistep_tower_core hπ hm hℓ n hne).2.1 β).2 x hx
+
 /-- Pairwise disjointness of all `n`-step Rokhlin tower levels
 `(ietMap π ℓ)^[j] '' I^{(n)}_β` (`β : 𝒜`, `0 ≤ j < h^{(n)}_β`). -/
 theorem pairwise_disjoint_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜}
@@ -893,6 +926,7 @@ theorem pairwise_disjoint_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜
     exact iterate_notMem_ietInterval_of_lt_rauzyTowerHeightIter_of_forall_lt hπ hm hℓ hne
       (by omega) (by have := j₁.isLt; omega) hx₁
       (hxeq ▸ ietTopSubinterval_subset_ietInterval _ hℓn.nonneg β₂ hx₂)
+
 /-- The union of all `n`-step Rokhlin tower levels equals `ietInterval ℓ`. -/
 theorem iUnion_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -903,6 +937,7 @@ theorem iUnion_rokhlinTowerLevelIter_of_forall_lt {π : PermPair 𝒜}
       (ietMap π ℓ)^[(j : ℕ)] ''
         ietTopSubinterval (rauzyVeechPermIter n π ℓ) (rauzyVeechLenIter n π ℓ) β) =
       ietInterval ℓ := (multistep_tower_core hπ hm hℓ n hne).2.2.2
+
 /-- First-return projection `p_n(x) = T^{-l}(x)` onto `ietInterval (rauzyVeechLenIter n π ℓ)`,
 where `l ≥ 0` is the least nonnegative integer with `T^{-l}(x)` landing in the `n`-th domain. -/
 noncomputable def rauzyProj (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
@@ -910,12 +945,14 @@ noncomputable def rauzyProj (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) 
   if h : ∃ l : ℕ, (ietMap π.swap ℓ)^[l] x ∈ ietInterval (rauzyVeechLenIter n π ℓ) then
     (ietMap π.swap ℓ)^[Nat.find h] x
   else x
+
 /-- Definitional formula for `Dynamics.rauzyProj`. -/
 lemma rauzyProj_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) (x : ℝ) :
     rauzyProj π ℓ n x = (let := Classical.propDecidable
       if h : ∃ l : ℕ, (ietMap π.swap ℓ)^[l] x ∈ ietInterval (rauzyVeechLenIter n π ℓ) then
         (ietMap π.swap ℓ)^[Nat.find h] x
       else x) := rfl
+
 /-- On `ietInterval (rauzyVeechLenIter n π ℓ)`, `rauzyProj π ℓ n` acts as the identity. -/
 lemma rauzyProj_of_mem_ietInterval {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {n : ℕ} {x : ℝ}
     (hx : x ∈ ietInterval (rauzyVeechLenIter n π ℓ)) : rauzyProj π ℓ n x = x := by
@@ -925,6 +962,7 @@ lemma rauzyProj_of_mem_ietInterval {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {n 
   have h0 : Nat.find hex = 0 := Nat.eq_zero_of_le_zero (Nat.find_le (by simpa using hx))
   rw [rauzyProj_def]; dsimp only
   rw [dite_eq_left_of_eq_true (eq_true hex), h0, Function.iterate_zero, id_eq]
+
 /-- When `x ∈ (ietMap π ℓ)^[j] '' I^{(n)}_β` (`j < h^{(n)}_β`), `rauzyProj π ℓ n x` belongs
 to the tower base `I^{(n)}_β`, equals `(ietMap π.swap ℓ)^[j] x`, and satisfies
 `(ietMap π ℓ)^[j] (rauzyProj π ℓ n x) = x`. -/
@@ -961,6 +999,7 @@ theorem rauzyProj_mem_base_of_mem_level_of_forall_lt {π : PermPair 𝒜}
     rw [rauzyProj_def]; dsimp only
     rw [dite_eq_left_of_eq_true (eq_true hex), le_antisymm hfind_le hfind_ge, hinv_j]
   rw [hproj_eq]; exact ⟨hx₀, hinv_j, rfl⟩
+
 /-- `rauzyProj π ℓ n` maps `ietInterval ℓ` into `ietInterval (rauzyVeechLenIter n π ℓ)`. -/
 theorem rauzyProj_mem_ietInterval_of_forall_lt {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ)
@@ -974,6 +1013,7 @@ theorem rauzyProj_mem_ietInterval_of_forall_lt {π : PermPair 𝒜}
   have hℓn := (cocycle_mulVec_lenIter_of_forall_lt hπ hm hne hℓ).1
   exact ietTopSubinterval_subset_ietInterval _ hℓn.nonneg β
     (rauzyProj_mem_base_of_mem_level_of_forall_lt hπ hm hℓ hne j.isLt hxj).1
+
 /-- `rauzyProj π ℓ n` maps `ietInterval ℓ` into `ietInterval (rauzyVeechLenIter n π ℓ)` under
 `IsInfinitelyRauzyInducible π ℓ`. -/
 theorem rauzyProj_mem_ietInterval {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
@@ -981,6 +1021,7 @@ theorem rauzyProj_mem_ietInterval {π : PermPair 𝒜} (hπ : IsIrreduciblePermP
     {x : ℝ} (hx : x ∈ ietInterval ℓ) :
     rauzyProj π ℓ n x ∈ ietInterval (rauzyVeechLenIter n π ℓ) :=
   rauzyProj_mem_ietInterval_of_forall_lt hπ hm hind.1 (fun k _ ↦ hind.2 k) hx
+
 /-- For every `x ∈ ietInterval ℓ`, there exist `β : 𝒜`, `j < h^{(n)}_β`, and `δ : ℝ` such
 that `rauzyProj π ℓ n x ∈ I^{(n)}_β`, `(ietMap π ℓ)^[j] (rauzyProj π ℓ n x) = x`, and
 `(ietMap π ℓ)^[j]` translates `I^{(n)}_β` by `δ`. -/
@@ -1004,6 +1045,7 @@ theorem exists_lt_rauzyTowerHeightIter_iterate_rauzyProj_eq {π : PermPair 𝒜}
   obtain ⟨δ, hδ⟩ :=
     exists_translation_iterate_ietTopSubinterval_of_forall_lt hπ hm hind.1 hne β j.isLt
   exact ⟨β, j.1, δ, j.isLt, hp_mem, hp_it, hδ⟩
+
 /-- Center preservation: if a tower floor `(ietMap π ℓ)^[j] '' I^{(n)}_β` equals
 `Set.Ico a (a + λ^{(n)}_β)`, then `rauzyProj π ℓ n` maps the floor midpoint `a + λ^{(n)}_β / 2`
 to the base midpoint `ietTopLeft π^{(n)} λ^{(n)} β + λ^{(n)}_β / 2`. -/
@@ -1052,12 +1094,14 @@ variable {𝒜 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 /-- Definitional recursion formula for `Dynamics.rvOrbitWord` at `0`. -/
 lemma rvOrbitWord_zero (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) :
     rvOrbitWord π ℓ 0 = [] := rfl
+
 /-- Definitional recursion formula for `Dynamics.rvOrbitWord` at `n + 1`. -/
 lemma rvOrbitWord_succ (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (n : ℕ) :
     rvOrbitWord π ℓ (n + 1) = rvOrbitWord π ℓ n ++
       [let := Classical.propDecidable
        !(rauzyVeechLenIter n π ℓ (botRightLabel (rauzyVeechPermIter n π ℓ)) <
          rauzyVeechLenIter n π ℓ (topRightLabel (rauzyVeechPermIter n π ℓ)))] := rfl
+
 /-- Concatenation law for `rvOrbitWord` under shift `m + k`. -/
 lemma rvOrbitWord_add (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (m k : ℕ) :
     rvOrbitWord π ℓ (m + k) =
@@ -1074,6 +1118,7 @@ lemma rvOrbitWord_add (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (m k : ℕ) :
       show rauzyVeechLenIter (m + r) π ℓ =
         rauzyVeechLenIter r (rauzyVeechPermIter m π ℓ) (rauzyVeechLenIter m π ℓ) from
         congrArg Prod.snd h]
+
 /-- Combinatorial path transition and cocycle agreement along `rvOrbitWord π ℓ n` under finite
 tie-freeness up to step `n`. -/
 theorem fvPathPerm_and_mat_rvOrbitWord {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} {n : ℕ}
@@ -1109,6 +1154,7 @@ theorem fvPathPerm_and_mat_rvOrbitWord {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     · change fvPathMat (rvOrbitWord π ℓ k ++ [t]) π = rauzyVeechCocycleMatrix 0 (k + 1) π ℓ
       rw [fvPathMat_append, ih_p, ih_m, h1, hstep_m,
         rauzyVeechCocycleMatrix_succ_of_le (Nat.zero_le k)]
+
 /-- Cylinder realization lemma: multiplying a positive length vector `v` by `fvPathMat γ π` yields
 a positive vector `ℓ` whose first `γ.length` Rauzy–Veech steps are tie-free, follow `γ`, land at
 `(fvPathPerm γ π, v)`, and realize cocycle matrix `fvPathMat γ π`. -/
@@ -1199,16 +1245,20 @@ theorem rauzyVeechIter_of_fvPathMat_mulVec {π : PermPair 𝒜} (hπ : IsIrreduc
     · rw [List.length_cons, Nat.add_comm, rauzyVeechPermIter_def, hshift γ.length]; exact hx1_perm
     · rw [List.length_cons, Nat.add_comm, rauzyVeechLenIter_def, hshift γ.length]; exact hx1_len
     · rw [← (fvPathPerm_and_mat_rvOrbitWord hne_all).2, hword_all]
+
 /-- A combinatorial Rauzy path `γ : List Bool` starting at `π` is *positive* if every entry of
 its transition matrix `fvPathMat γ π` is at least `1`. -/
 def IsPositiveRauzyPath (π : PermPair 𝒜) (γ : List Bool) : Prop :=
   ∀ α β : 𝒜, 1 ≤ fvPathMat γ π α β
+
 /-- Definitional equality for `Dynamics.IsPositiveRauzyPath`. -/
 lemma isPositiveRauzyPath_def (π : PermPair 𝒜) (γ : List Bool) :
     IsPositiveRauzyPath π γ = (∀ α β : 𝒜, 1 ≤ fvPathMat γ π α β) := rfl
+
 /-- Entrywise characterization of `Dynamics.IsPositiveRauzyPath`. -/
 @[grind =] lemma isPositiveRauzyPath_iff {π : PermPair 𝒜} {γ : List Bool} :
     IsPositiveRauzyPath π γ ↔ ∀ α β : 𝒜, 1 ≤ fvPathMat γ π α β := Iff.rfl
+
 /-- **Geometric Characterization of Positive Rauzy Paths**: `IsPositiveRauzyPath π γ` holds iff
 for every tie-free positive length vector `ℓ` following `γ` from `π`, every `|γ|`-step tower
 column `I^{|γ|}_β` visits every initial top subinterval `I_α` before returning to `I^{|γ|}`. -/
@@ -1237,6 +1287,7 @@ theorem isPositiveRauzyPath_iff_exists_iterate_subset {π : PermPair 𝒜}
     have h1 := (exists_lt_rauzyTowerHeightIter_subset_iff_one_le_of_forall_lt
       hπ hm hℓ_pos hne α β).mp ⟨k, hk, hsub⟩
     rwa [hmat] at h1
+
 /-- Explicit integer column-sum bound on tower heights along a positive Rauzy path `γ` starting at
 `π₀`: `h^{(n)}_α ≤ fvColSum π₀ γ α * h^{(n)}_β` for all `α, β`. -/
 theorem rauzyTowerHeightIter_le_colSum_mul_of_isPositiveRauzyPath {π₀ : PermPair 𝒜}
@@ -1283,6 +1334,7 @@ theorem rauzyTowerHeightIter_le_colSum_mul_of_isPositiveRauzyPath {π₀ : PermP
         Nat.mul_le_mul_left _ (Finset.sum_le_sum fun δ _ ↦ by
           simpa using Nat.mul_le_mul_right (rauzyTowerHeightIter π ℓ m δ) (h1_le δ))
     _ = fvColSum π₀ γ α * rauzyTowerHeightIter π ℓ n β := by rw [← hβ]
+
 private lemma div_lt_of_height_le_colSum_mul {π₀ : PermPair 𝒜} {γ : List Bool}
     (hpos : IsPositiveRauzyPath π₀ γ) {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) (ℓ : 𝒜 → ℝ) {n : ℕ} (hgn : γ.length ≤ n) (hne : TieFreeLt π ℓ n)
@@ -1297,6 +1349,7 @@ private lemma div_lt_of_height_le_colSum_mul {π₀ : PermPair 𝒜} {γ : List 
       hpos π ℓ hgn hne hperm hword α β
   exact (div_le_iff₀ (Nat.cast_pos.mpr (rauzyTowerHeightIter_pos_of_forall_lt hπ hm ℓ hne β))).mpr
     hle_real
+
 /-- **Uniform Height-Ratio Bound Along a Positive Rauzy Path** (pointed at `π₀`): given
 `IsPositiveRauzyPath π₀ γ`, there exists `ρ > 0` (independent of `π`, `ℓ`, `n`) such that
 whenever an orbit `(π, ℓ)` follows `γ` from `π^{(n - |γ|)} = π₀` to step `n`, every tower height
@@ -1320,6 +1373,7 @@ theorem exists_height_ratio_bound_of_isPositiveRauzyPath (hm : 2 ≤ Fintype.car
   have hsum_le : (fvColSum π₀ γ α : ℝ) ≤ ∑ γ' : 𝒜, (fvColSum π₀ γ γ' : ℝ) :=
     Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ α)
   linarith
+
 /-- **Uniform Height-Ratio Bound Along Any Positive Rauzy Path** (cf. Viana 2006,
 Proposition 4.23): for any
 combinatorial word `γ : List Bool`, there exists `ρ > 0` depending only on `γ` (and `𝒜`) such that
@@ -1369,6 +1423,7 @@ private lemma finTwoSwapPerm_step_perms :
       rw [rvZeroPerm_bot_apply, hts]; exact coe_rvCycle_of_le le_rfl
     · change ((rvZeroPerm finTwoSwapPerm.swap).bot 1 : ℕ) = _
       rw [rvZeroPerm_bot_apply, hts]; exact coe_rvCycle_last (by decide) (by decide)
+
 private lemma fvPathMat_finTwoSwapPerm_false_true (α β : Fin 2) :
     fvPathMat [false, true] finTwoSwapPerm α β = if α = 1 ∧ β = 1 then 2 else 1 := by
   rw [fvPathMat_cons, fvPathMat_cons, fvPathMat_nil, finTwoSwapPerm_step_perms.1,
@@ -1376,11 +1431,13 @@ private lemma fvPathMat_finTwoSwapPerm_false_true (α β : Fin 2) :
     fvStepLoser_false, fvStepWinner_true, fvStepLoser_true, topRightLabel_finTwoSwapPerm,
     botRightLabel_finTwoSwapPerm, Matrix.mul_apply]
   fin_cases α <;> fin_cases β <;> simp [Fin.sum_univ_two, elemAddMat_apply]
+
 /-- Positive Rauzy path witness on `Fin 2`: `[false, true]` at `finTwoSwapPerm` has transition
 matrix `[[1, 1], [1, 2]]` with all entries `≥ 1`. -/
 theorem isPositiveRauzyPath_finTwoSwapPerm_false_true :
     IsPositiveRauzyPath finTwoSwapPerm [false, true] := fun α β ↦ by
   rw [fvPathMat_finTwoSwapPerm_false_true]; split_ifs <;> norm_num
+
 /-- Negative Rauzy path witness on `Fin 2`: the single-step path `[false]` at `finTwoSwapPerm`
 has `(0, 1)` entry `0`, so it is not positive. -/
 theorem not_isPositiveRauzyPath_finTwoSwapPerm_false :
@@ -1390,6 +1447,7 @@ theorem not_isPositiveRauzyPath_finTwoSwapPerm_false :
     fvStepWinner_false, fvStepLoser_false, topRightLabel_finTwoSwapPerm,
     botRightLabel_finTwoSwapPerm, elemAddMat_apply] at h01
   norm_num at h01
+
 /-- Concrete `Fin 2` multi-step tower, height, total-length, and projection witness at `n = 2`
 along the positive Rauzy path `[false, true]` with `ℓ = (2, 3)`. -/
 theorem exists_fin_two_tower_and_height_ratio_witness :

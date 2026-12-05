@@ -62,6 +62,7 @@ section GraphOutwardNormal
 variable {n : ℕ}
 
 private abbrev Euc (k : ℕ) := EuclideanSpace ℝ (Fin k)
+
 private abbrev ProdEuc (k : ℕ) := WithLp 2 (EuclideanSpace ℝ (Fin k) × ℝ)
 
 /-- Outward unit normal $(\nabla\varphi(x), -1) / \sqrt{1 + \|\nabla\varphi(x)\|^2}$

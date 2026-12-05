@@ -567,8 +567,10 @@ private lemma parityPoly_mul (g₁ g₂ : ℤˣ) :
 
 private noncomputable abbrev parityMod : Module ParityHopf (Polynomial ℤ) :=
   algHomRepModule parityPolyAlgHom parityPoly_one parityPoly_mul
+
 private lemma parityTower : @IsScalarTower ℤ ParityHopf (Polynomial ℤ) _ parityMod.toSMul _ :=
   algHomRepIsScalarTower parityPolyAlgHom parityPoly_one parityPoly_mul
+
 private lemma parityLMA :
     @Bialgebra.LeftModuleAlgebra ℤ ParityHopf (Polynomial ℤ) _ _ _ _ _ parityMod parityTower :=
   algHomRep_leftModuleAlgebra parityPolyAlgHom parityPoly_one parityPoly_mul

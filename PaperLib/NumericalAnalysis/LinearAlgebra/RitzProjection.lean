@@ -67,6 +67,7 @@ section EnergyQuadHelpers
 private lemma dotProduct_mulVec_left {I J R : Type*} [Fintype I] [Fintype J] [CommSemiring R]
     (M : Matrix I J R) (u : J → R) (v : I → R) : (M *ᵥ u) ⬝ᵥ v = u ⬝ᵥ (Mᵀ *ᵥ v) := by
   rw [← vecMul_transpose, ← dotProduct_mulVec]
+
 private lemma isSymm_dotProduct_mulVec_comm {I R : Type*} [Fintype I] [CommSemiring R]
     {A : Matrix I I R} (hA : A.IsSymm) (u v : I → R) : u ⬝ᵥ (A *ᵥ v) = v ⬝ᵥ (A *ᵥ u) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, hA.eq, dotProduct_comm]
@@ -152,34 +153,45 @@ theorem ritzProjection_def (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b : I → 
 
 @[simp, grind =] theorem ritzCoeff_zero_right (A : Matrix I I ℝ) (W : Matrix I J ℝ) :
     ritzCoeff A W 0 = 0 := by simp [ritzCoeff_def]
+
 @[simp, grind =] theorem ritzProjection_zero_right (A : Matrix I I ℝ) (W : Matrix I J ℝ) :
     ritzProjection A W 0 = 0 := by simp [ritzProjection_def]
+
 @[simp, grind =] theorem ritzCoeff_zero_cols (A : Matrix I I ℝ) (b : I → ℝ) :
     ritzCoeff A (0 : Matrix I J ℝ) b = 0 := by simp [ritzCoeff_def]
+
 @[simp, grind =] theorem ritzProjection_zero_cols (A : Matrix I I ℝ) (b : I → ℝ) :
     ritzProjection A (0 : Matrix I J ℝ) b = 0 := by simp [ritzProjection_def]
+
 @[simp, grind =] theorem ritzCoeff_zero_left (W : Matrix I J ℝ) (b : I → ℝ) :
     ritzCoeff (0 : Matrix I I ℝ) W b = 0 := by simp [ritzCoeff_def]
+
 @[simp, grind =] theorem ritzProjection_zero_left (W : Matrix I J ℝ) (b : I → ℝ) :
     ritzProjection (0 : Matrix I I ℝ) W b = 0 := by simp [ritzProjection_def]
+
 @[simp, grind =] theorem ritzCoeff_add (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b₁ b₂ : I → ℝ) :
     ritzCoeff A W (b₁ + b₂) = ritzCoeff A W b₁ + ritzCoeff A W b₂ := by
   simp only [ritzCoeff_def, mulVec_add]
+
 @[simp, grind =] theorem ritzProjection_add
     (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b₁ b₂ : I → ℝ) :
     ritzProjection A W (b₁ + b₂) = ritzProjection A W b₁ + ritzProjection A W b₂ := by
   simp only [ritzProjection_def, ritzCoeff_add, mulVec_add]
+
 @[simp, grind =] theorem ritzCoeff_smul
     (A : Matrix I I ℝ) (W : Matrix I J ℝ) (c : ℝ) (b : I → ℝ) :
     ritzCoeff A W (c • b) = c • ritzCoeff A W b := by
   simp only [ritzCoeff_def, mulVec_smul]
+
 @[simp, grind =] theorem ritzProjection_smul
     (A : Matrix I I ℝ) (W : Matrix I J ℝ) (c : ℝ) (b : I → ℝ) :
     ritzProjection A W (c • b) = c • ritzProjection A W b := by
   simp only [ritzProjection_def, ritzCoeff_smul, mulVec_smul]
+
 @[simp, grind =] theorem ritzCoeff_neg (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b : I → ℝ) :
     ritzCoeff A W (-b) = -ritzCoeff A W b := by
   simp only [ritzCoeff_def, mulVec_neg]
+
 @[simp, grind =] theorem ritzProjection_neg (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b : I → ℝ) :
     ritzProjection A W (-b) = -ritzProjection A W b := by
   simp only [ritzProjection_def, ritzCoeff_neg, mulVec_neg]
@@ -197,6 +209,7 @@ theorem ritzProjection_sub (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b₁ b₂ 
 @[simp, grind =]
 theorem ritzCoeff_of_isEmpty [IsEmpty J] (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b : I → ℝ) :
     ritzCoeff A W b = 0 := Subsingleton.elim _ _
+
 @[simp, grind =] theorem ritzProjection_of_isEmpty [IsEmpty J]
     (A : Matrix I I ℝ) (W : Matrix I J ℝ) (b : I → ℝ) : ritzProjection A W b = 0 := by
   rw [ritzProjection_def, ritzCoeff_of_isEmpty, mulVec_zero]
@@ -570,8 +583,10 @@ theorem energyAcceptedStep_def (A : Matrix I I ℝ) (b d : I → ℝ) :
 
 @[simp, grind =] theorem energyAcceptedStep_zero_right (A : Matrix I I ℝ) (b : I → ℝ) :
     energyAcceptedStep A b 0 = 0 := by simp [energyAcceptedStep_def]
+
 @[simp, grind =] theorem energyAcceptedStep_zero_left (b d : I → ℝ) :
     energyAcceptedStep (0 : Matrix I I ℝ) b d = 0 := by simp [energyAcceptedStep_def]
+
 @[simp, grind =] theorem energyAcceptedStep_zero_mid (A : Matrix I I ℝ) (d : I → ℝ) :
     energyAcceptedStep A 0 d = 0 := by simp [energyAcceptedStep_def]
 
@@ -647,25 +662,34 @@ end DeflationAndRegularization
 section FinTwoWitnesses
 
 private def witnessMatA : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 1]
+
 private def witnessMatW : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
 private def witnessMatW₁ : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+
 private lemma witnessMatA_posDef : witnessMatA.PosDef :=
   posDef_diagonal_iff.mpr fun i ↦ by fin_cases i <;> norm_num
+
 private lemma finTwo_mulVec_A (v : Fin 2 → ℝ) : witnessMatA *ᵥ v = ![4 * v 0, v 1] := by
   ext i; fin_cases i <;> simp [witnessMatA, mulVec_diagonal]
+
 private lemma finTwo_mulVec_W (y : Fin 2 → ℝ) : witnessMatW *ᵥ y = ![y 0 + y 1, 0] := by
   ext i; fin_cases i <;> simp [witnessMatW, mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply]
+
 private lemma finTwo_transpose_mulVec_W (v : Fin 2 → ℝ) : witnessMatWᵀ *ᵥ v = ![v 0, v 0] := by
   ext i; fin_cases i <;> simp [witnessMatW, mulVec, dotProduct, Matrix.of_apply]
+
 private lemma finTwo_gram_mulVec (y : Fin 2 → ℝ) :
     (witnessMatWᵀ * witnessMatA * witnessMatW) *ᵥ y = ![4 * (y 0 + y 1), 4 * (y 0 + y 1)] := by
   rw [← mulVec_mulVec y (witnessMatWᵀ * witnessMatA) witnessMatW,
     ← mulVec_mulVec (witnessMatW *ᵥ y) witnessMatWᵀ witnessMatA, finTwo_mulVec_W,
     finTwo_mulVec_A, finTwo_transpose_mulVec_W]; simp [mul_add]
+
 private lemma energyQuad_witnessMatA (v : Fin 2 → ℝ) :
     energyQuad witnessMatA v = 4 * v 0 ^ 2 + v 1 ^ 2 := by
   rw [energyQuad_apply, finTwo_mulVec_A]
   simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+
 private lemma witness_range_eq :
     LinearMap.range witnessMatW.mulVecLin = LinearMap.range witnessMatW₁.mulVecLin := by
   have hW₁ : ∀ z : Fin 1 → ℝ, witnessMatW₁ *ᵥ z = ![z 0, 0] := fun z ↦ by

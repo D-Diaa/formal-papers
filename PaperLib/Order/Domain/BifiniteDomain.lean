@@ -138,28 +138,36 @@ namespace IsAlgebraicScottDomain
 /-- The canonical least element of an algebraic Scott domain. -/
 noncomputable def bot (D : Type*) [PartialOrder D] [IsAlgebraicScottDomain D] : D :=
   Classical.choose (exists_bot (D := D))
+
 theorem isBot_bot (D : Type*) [PartialOrder D] [IsAlgebraicScottDomain D] : IsBot (bot D) :=
   Classical.choose_spec (exists_bot (D := D))
 variable {D : Type*} [PartialOrder D] [IsAlgebraicScottDomain D]
 @[simp] theorem bot_le (x : D) : bot D ≤ x := isBot_bot D x
+
 /-- Least upper bound of a nonempty bounded-above subset of an algebraic Scott domain. -/
 noncomputable def bddSup (S : Set D) (hne : S.Nonempty) (hbdd : BddAbove S) : D :=
   Classical.choose (exists_isLUB_of_bddAbove hne hbdd)
+
 theorem isLUB_bddSup {S : Set D} (hne : S.Nonempty) (hbdd : BddAbove S) :
     IsLUB S (bddSup S hne hbdd) := Classical.choose_spec (exists_isLUB_of_bddAbove hne hbdd)
+
 theorem le_bddSup {S : Set D} (hne : S.Nonempty) (hbdd : BddAbove S) {x : D} (hx : x ∈ S) :
     x ≤ bddSup S hne hbdd := (isLUB_bddSup hne hbdd).1 hx
+
 theorem bddSup_le_iff {S : Set D} (hne : S.Nonempty) (hbdd : BddAbove S) {u : D} :
     bddSup S hne hbdd ≤ u ↔ ∀ x ∈ S, x ≤ u :=
   ⟨fun h _ hx ↦ (le_bddSup hne hbdd hx).trans h, fun h ↦ (isLUB_bddSup hne hbdd).2 h⟩
+
 /-- Least upper bound of any bounded-above finite set `F` (returning `bot` for `∅`). -/
 noncomputable def finsetBddSup (F : Finset D) (hbdd : BddAbove (F : Set D)) : D := by
   classical exact if hne : (F : Set D).Nonempty then bddSup (F : Set D) hne hbdd else bot D
+
 theorem isLUB_finsetBddSup (F : Finset D) (hbdd : BddAbove (F : Set D)) :
     IsLUB (F : Set D) (finsetBddSup F hbdd) := by
   classical unfold finsetBddSup; split_ifs with hne
   · exact isLUB_bddSup hne hbdd
   · exact ⟨fun x hx ↦ False.elim (hne ⟨x, hx⟩), fun u _ ↦ bot_le u⟩
+
 theorem finsetBddSup_le_iff {F : Finset D} (hbdd : BddAbove (F : Set D)) {u : D} :
     finsetBddSup F hbdd ≤ u ↔ ∀ x ∈ F, x ≤ u :=
   ⟨fun h _ hx ↦ ((isLUB_finsetBddSup F hbdd).1 hx).trans h, fun h ↦ (isLUB_finsetBddSup F hbdd).2 h⟩
@@ -170,10 +178,12 @@ theorem isCompactElement_iff_wayBelow_self {D : Type*} [Preorder D] {k : D} :
     IsCompactElement k ↔ WayBelow k k :=
   ⟨fun hk ↦ WayBelow.of_le_of_isCompactElement le_rfl hk,
     fun hkk _ u hne hdir hlub ↦ hkk u hne hdir hlub⟩
+
 /-- The set of compact elements `K(D)` equals `{k : D | WayBelow k k}`. -/
 theorem compactElements_eq_wayBelow_self (D : Type*) [Preorder D] :
     {k : D | IsCompactElement k} = {k : D | WayBelow k k} :=
   Set.ext fun _ ↦ isCompactElement_iff_wayBelow_self
+
 theorem isCompactElement_bot (D : Type*) [PartialOrder D] [IsAlgebraicScottDomain D] :
     IsCompactElement (IsAlgebraicScottDomain.bot D) :=
   (IsAlgebraicScottDomain.isBot_bot D).isCompactElement
@@ -197,6 +207,7 @@ theorem isCompactElement_of_isLUB_finset {D : Type*} [Preorder D] {F : Finset D}
     let ⟨s, hsS, hFs⟩ := exists_upper_in_directed_finset hSne hSdir fun k hk ↦
       (hF k hk) S v hSne hSdir hvlub ((hu.1 hk).trans huv)
     ⟨s, hsS, hu.2 hFs⟩
+
 /-- Every bounded finite join of compact elements in an algebraic Scott domain is compact. -/
 theorem isCompactElement_finsetBddSup {D : Type*} [PartialOrder D] [IsAlgebraicScottDomain D]
     {F : Finset D} (hF : ∀ k ∈ F, IsCompactElement k) (hbdd : BddAbove (F : Set D)) :
@@ -255,6 +266,7 @@ instance instIsAlgebraicScottDomainPUnit : IsAlgebraicScottDomain PUnit :=
         fun _ ↦ ⟨fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl⟩⟩
     exists_bot := ⟨PUnit.unit, fun _ ↦ le_rfl⟩
     exists_isLUB_of_bddAbove := fun _ _ _ ↦ ⟨PUnit.unit, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl⟩ }
+
 theorem isAlgebraicScottDomain_punit : IsAlgebraicScottDomain PUnit := inferInstance
 
 /-- The Cartesian product of two algebraic Scott domains is an algebraic Scott domain. -/
@@ -296,6 +308,7 @@ instance instIsAlgebraicScottDomainProd {D E : Type*} [PartialOrder D] [PartialO
     exists_bot := ⟨(IsAlgebraicScottDomain.bot D, IsAlgebraicScottDomain.bot E),
       fun ⟨_, _⟩ ↦ ⟨IsAlgebraicScottDomain.bot_le _, IsAlgebraicScottDomain.bot_le _⟩⟩
     exists_isLUB_of_bddAbove := hbdd }
+
 theorem isAlgebraicScottDomain_prod {D E : Type*} [PartialOrder D] [PartialOrder E]
     [IsAlgebraicScottDomain D] [IsAlgebraicScottDomain E] : IsAlgebraicScottDomain (D × E) :=
   inferInstance
@@ -305,6 +318,7 @@ instance instIsAlgebraicScottDomainBool : IsAlgebraicScottDomain Bool where
   toIsDirectedComplete := isAlgebraicDcpo_bool.1; toIsAlgebraicPreorder := isAlgebraicDcpo_bool.2
   exists_bot := ⟨false, fun b ↦ Bool.false_le b⟩
   exists_isLUB_of_bddAbove S _ _ := ⟨sSup S, isLUB_sSup S⟩
+
 theorem isAlgebraicScottDomain_bool : IsAlgebraicScottDomain Bool := inferInstance
 
 /-- Every powerset `Set α` is an algebraic Scott domain. -/
@@ -329,6 +343,7 @@ instance instIsAlgebraicScottDomainSet (α : Type*) : IsAlgebraicScottDomain (Se
         hU ⟨hsing _, Set.singleton_subset_iff.mpr hxA⟩ (Set.mem_singleton _)⟩⟩
     exists_bot := ⟨∅, fun _ ↦ Set.empty_subset _⟩
     exists_isLUB_of_bddAbove := fun S _ _ ↦ ⟨sSup S, isLUB_sSup S⟩ }
+
 theorem isAlgebraicScottDomain_set (α : Type*) : IsAlgebraicScottDomain (Set α) := inferInstance
 
 /-- A **finite projection** is a deflationary, idempotent, Scott-continuous map with finite image.
@@ -336,9 +351,11 @@ theorem isAlgebraicScottDomain_set (α : Type*) : IsAlgebraicScottDomain (Set α
 @[expose] def IsFiniteProjection {D : Type*} [PartialOrder D] (p : ScottContinuousHom D D) :
     Prop :=
   (∀ x : D, p x ≤ x) ∧ (∀ x : D, p (p x) = p x) ∧ (Set.range p).Finite
+
 theorem isFiniteProjection_def {D : Type*} [PartialOrder D] (p : ScottContinuousHom D D) :
     IsFiniteProjection p =
       ((∀ x : D, p x ≤ x) ∧ (∀ x : D, p (p x) = p x) ∧ (Set.range p).Finite) := rfl
+
 @[grind =] theorem isFiniteProjection_iff {D : Type*} [PartialOrder D]
     {p : ScottContinuousHom D D} :
     IsFiniteProjection p ↔
@@ -350,11 +367,13 @@ theorem isFiniteProjection_def {D : Type*} [PartialOrder D] (p : ScottContinuous
     (P : Set (ScottContinuousHom D D)) : Prop :=
   P.Nonempty ∧ DirectedOn (· ≤ ·) P ∧ (∀ p ∈ P, IsFiniteProjection p) ∧
     IsLUB P (ScottContinuousHom.id D)
+
 theorem hasFiniteProjectionBasis_def (D : Type*) [PartialOrder D]
     (P : Set (ScottContinuousHom D D)) :
     HasFiniteProjectionBasis D P =
       (P.Nonempty ∧ DirectedOn (· ≤ ·) P ∧ (∀ p ∈ P, IsFiniteProjection p) ∧
         IsLUB P (ScottContinuousHom.id D)) := rfl
+
 @[grind =] theorem hasFiniteProjectionBasis_iff {D : Type*} [PartialOrder D]
     {P : Set (ScottContinuousHom D D)} :
     HasFiniteProjectionBasis D P ↔
@@ -425,16 +444,20 @@ theorem IsAlgebraicScottDomain.isBifiniteDomain {D : Type*} [PartialOrder D]
 
 /-- The 5-element pointed "two-hats" poset `{⊥, loL, loR, hiL, hiR}`. -/
 inductive TwoHats : Type | bot | loL | loR | hiL | hiR deriving DecidableEq
+
 /-- The partial order relation on `TwoHats`. -/
 @[expose] def TwoHats.le : TwoHats → TwoHats → Prop
   | .bot, _ | .loL, .loL | .loL, .hiL | .loL, .hiR | .loR, .loR | .loR, .hiL | .loR, .hiR
   | .hiL, .hiL | .hiR, .hiR => True
   | _, _ => False
+
 instance : PartialOrder TwoHats where
   le := TwoHats.le; le_refl a := by cases a <;> trivial
   le_trans a b c hab hbc := by cases a <;> cases b <;> cases c <;> simp_all [TwoHats.le]
   le_antisymm a b hab hba := by cases a <;> cases b <;> simp_all [TwoHats.le]
+
 theorem TwoHats.le_def (a b : TwoHats) : (a ≤ b) = TwoHats.le a b := rfl
+
 instance : Finite TwoHats :=
   Finite.of_surjective (fun n : Fin 5 ↦
     match n.1 with | 0 => .bot | 1 => .loL | 2 => .loR | 3 => .hiL | _ => .hiR) fun
@@ -448,7 +471,9 @@ instance instIsBifiniteDomainTwoHats : IsBifiniteDomain TwoHats where
   exists_finiteProjectionBasis :=
     ⟨{ScottContinuousHom.id TwoHats}, Set.singleton_nonempty _, directedOn_singleton _,
       fun _ hp ↦ hp ▸ ⟨fun _ ↦ le_rfl, fun _ ↦ rfl, Set.toFinite _⟩, isLUB_singleton⟩
+
 theorem isBifiniteDomain_twoHats : IsBifiniteDomain TwoHats := inferInstance
+
 /-- `TwoHats` is not an algebraic Scott domain (`{loL, loR}` is bounded above with no LUB). -/
 theorem not_isAlgebraicScottDomain_twoHats : ¬ IsAlgebraicScottDomain TwoHats := by
   intro h
@@ -458,6 +483,7 @@ theorem not_isAlgebraicScottDomain_twoHats : ¬ IsAlgebraicScottDomain TwoHats :
   have huL : u ≤ TwoHats.hiL := hu.2 fun x hx ↦ by rcases hx with rfl | rfl <;> trivial
   have huR : u ≤ TwoHats.hiR := hu.2 fun x hx ↦ by rcases hx with rfl | rfl <;> trivial
   cases u <;> simp_all [LE.le, TwoHats.le]
+
 /-- **Separation of Plotkin Bifinite Domains from Algebraic Scott Domains**. -/
 theorem exists_isBifiniteDomain_not_isAlgebraicScottDomain :
     ∃ (D : Type) (_ : PartialOrder D),
@@ -473,8 +499,10 @@ variable {D E : Type*} [PartialOrder D] [PartialOrder E]
 /-- The raw single-step function `(k ↘ l)(x) = if k ≤ x then l else ⊥`. -/
 noncomputable def stepFunction [IsAlgebraicScottDomain E] (k : D) (l : E) (x : D) : E := by
   classical exact if k ≤ x then l else IsAlgebraicScottDomain.bot E
+
 @[simp] theorem stepFunction_of_le [IsAlgebraicScottDomain E] {k x : D} (l : E) (hkx : k ≤ x) :
     stepFunction k l x = l := by classical simp [stepFunction, hkx]
+
 @[simp] theorem stepFunction_of_not_le [IsAlgebraicScottDomain E] {k x : D} (l : E)
     (hkx : ¬ k ≤ x) : stepFunction k l x = IsAlgebraicScottDomain.bot E := by
   classical simp [stepFunction, hkx]
@@ -496,6 +524,7 @@ theorem scottContinuous_stepFunction [IsAlgebraicScottDomain E] {k : D}
 /-- Single-step Scott-continuous homomorphism `k ↘ l : ScottContinuousHom D E`. -/
 noncomputable def stepHom [IsAlgebraicScottDomain E] (k : D) (hk : IsCompactElement k) (l : E) :
     ScottContinuousHom D E := ⟨stepFunction k l, scottContinuous_stepFunction hk l⟩
+
 @[simp] theorem stepHom_apply [IsAlgebraicScottDomain E] (k : D) (hk : IsCompactElement k) (l : E)
     (x : D) : stepHom k hk l x = stepFunction k l x := by rfl
 
@@ -519,6 +548,7 @@ theorem isCompactElement_stepHom [IsAlgebraicScottDomain E] {k : D} (hk : IsComp
 
 private noncomputable def constBotHom [IsAlgebraicScottDomain E] : ScottContinuousHom D E :=
   ⟨fun _ ↦ IsAlgebraicScottDomain.bot E, ScottContinuous.const _⟩
+
 private lemma isBot_constBotHom [IsAlgebraicScottDomain E] :
     IsBot (constBotHom (D := D) (E := E)) := fun _ _ ↦ IsAlgebraicScottDomain.bot_le _
 
@@ -546,17 +576,21 @@ compact and some Scott-continuous map dominates every step `(k, l) ∈ F`. -/
 @[expose] def IsConsistentStepFinset (F : Finset (D × E)) : Prop :=
   (∀ p ∈ F, IsCompactElement p.1 ∧ IsCompactElement p.2) ∧
     ∃ f : ScottContinuousHom D E, ∀ p ∈ F, p.2 ≤ f p.1
+
 theorem isConsistentStepFinset_def (F : Finset (D × E)) :
     IsConsistentStepFinset F =
       ((∀ p ∈ F, IsCompactElement p.1 ∧ IsCompactElement p.2) ∧
         ∃ f : ScottContinuousHom D E, ∀ p ∈ F, p.2 ≤ f p.1) := rfl
+
 @[grind =] theorem isConsistentStepFinset_iff {F : Finset (D × E)} :
     IsConsistentStepFinset F ↔
       (∀ p ∈ F, IsCompactElement p.1 ∧ IsCompactElement p.2) ∧
         ∃ f : ScottContinuousHom D E, ∀ p ∈ F, p.2 ≤ f p.1 := Iff.rfl
+
 private def stepHomSet [IsAlgebraicScottDomain E] (F : Finset (D × E)) :
     Set (ScottContinuousHom D E) :=
   {g | ∃ p ∈ F, ∃ hk : IsCompactElement p.1, g = stepHom p.1 hk p.2}
+
 private lemma stepHomSet_bddAbove [IsAlgebraicScottDomain E] {F : Finset (D × E)}
     (hF : IsConsistentStepFinset F) : BddAbove (stepHomSet F) :=
   let ⟨f, hf⟩ := hF.2; ⟨f, fun _ ⟨p, hp, hk, hEq⟩ ↦ hEq ▸ (stepHom_le_iff hk p.2 f).mpr (hf p hp)⟩
@@ -604,9 +638,11 @@ theorem isCompactElement_finStepSup [IsAlgebraicScottDomain E] {F : Finset (D ×
 @[expose] def stepApproximants [IsAlgebraicScottDomain E] (f : ScottContinuousHom D E) :
     Set (ScottContinuousHom D E) :=
   {g | ∃ (F : Finset (D × E)) (hF : IsConsistentStepFinset F), g = finStepSup F hF ∧ g ≤ f}
+
 theorem stepApproximants_def [IsAlgebraicScottDomain E] (f : ScottContinuousHom D E) :
     stepApproximants f = {g | ∃ (F : Finset (D × E)) (hF : IsConsistentStepFinset F),
       g = finStepSup F hF ∧ g ≤ f} := rfl
+
 @[grind =] theorem mem_stepApproximants_iff [IsAlgebraicScottDomain E]
     {f g : ScottContinuousHom D E} :
     g ∈ stepApproximants f ↔
@@ -676,6 +712,7 @@ instance instIsAlgebraicScottDomainScottContinuousHom [IsAlgebraicScottDomain D]
     exists_bot := ⟨constBotHom, isBot_constBotHom⟩
     exists_isLUB_of_bddAbove := fun _ hne hbdd ↦
       exists_isLUB_of_bddAbove_scottContinuousHom hne hbdd }
+
 theorem isAlgebraicScottDomain_scottContinuousHom [IsAlgebraicScottDomain D]
     [IsAlgebraicScottDomain E] : IsAlgebraicScottDomain (ScottContinuousHom D E) := inferInstance
 end StepFunctionsAndCCC
@@ -712,35 +749,48 @@ namespace EmbeddingProjectionPair
 /-- Identity embedding–projection pair on `D`. -/
 def id (D : Type*) [Preorder D] : EmbeddingProjectionPair D D :=
   ⟨ScottContinuousHom.id D, ScottContinuousHom.id D, fun _ ↦ rfl, fun _ ↦ le_rfl⟩
+
 @[simp] theorem id_e (D : Type*) [Preorder D] : (id D).e = ScottContinuousHom.id D := by rfl
+
 @[simp] theorem id_p (D : Type*) [Preorder D] : (id D).p = ScottContinuousHom.id D := by rfl
 
 section PreorderAPI
 variable {D E F G : Type*} [Preorder D] [Preorder E] [Preorder F] [Preorder G]
 @[ext] theorem ext {ep₁ ep₂ : EmbeddingProjectionPair D E} (he : ep₁.e = ep₂.e)
     (hp : ep₁.p = ep₂.p) : ep₁ = ep₂ := by cases ep₁; cases ep₂; cases he; cases hp; rfl
+
 @[simp] theorem p_e (ep : EmbeddingProjectionPair D E) (x : D) : ep.p (ep.e x) = x := ep.p_comp_e x
+
 theorem e_p_le (ep : EmbeddingProjectionPair D E) (y : E) : ep.e (ep.p y) ≤ y := ep.e_comp_p_le y
+
 /-- Every embedding–projection pair forms a Galois connection `e ⊣ p`. -/
 theorem galoisConnection (ep : EmbeddingProjectionPair D E) : GaloisConnection ep.e ep.p :=
   fun x y ↦ ⟨fun h ↦ by simpa [ep.p_e x] using ep.p.monotone h,
     fun h ↦ (ep.e.monotone h).trans (ep.e_p_le y)⟩
+
 theorem e_injective (ep : EmbeddingProjectionPair D E) : Function.Injective ep.e :=
   fun _ _ h ↦ by simpa [ep.p_e] using congrArg ep.p h
+
 /-- Composition of embedding–projection pairs. -/
 def comp (ep₂ : EmbeddingProjectionPair E F) (ep₁ : EmbeddingProjectionPair D E) :
     EmbeddingProjectionPair D F :=
   ⟨ep₂.e.comp ep₁.e, ep₁.p.comp ep₂.p, fun _ ↦ by simp [ScottContinuousHom.comp_apply],
     fun z ↦ (ep₂.e.monotone (ep₁.e_p_le (ep₂.p z))).trans (ep₂.e_p_le z)⟩
+
 @[simp] theorem comp_e (ep₂ : EmbeddingProjectionPair E F) (ep₁ : EmbeddingProjectionPair D E) :
     (ep₂.comp ep₁).e = ep₂.e.comp ep₁.e := by rfl
+
 @[simp] theorem comp_p (ep₂ : EmbeddingProjectionPair E F) (ep₁ : EmbeddingProjectionPair D E) :
     (ep₂.comp ep₁).p = ep₁.p.comp ep₂.p := by rfl
+
 @[simp] theorem comp_id (ep : EmbeddingProjectionPair D E) : ep.comp (id D) = ep := by ext _ <;> rfl
+
 @[simp] theorem id_comp (ep : EmbeddingProjectionPair D E) : (id E).comp ep = ep := by ext _ <;> rfl
+
 theorem comp_assoc (ep₃ : EmbeddingProjectionPair F G) (ep₂ : EmbeddingProjectionPair E F)
     (ep₁ : EmbeddingProjectionPair D E) : (ep₃.comp ep₂).comp ep₁ = ep₃.comp (ep₂.comp ep₁) := by
   ext _ <;> rfl
+
 /-- Embeddings preserve compact elements. -/
 theorem e_preserves_isCompactElement (ep : EmbeddingProjectionPair D E) {k : D}
     (hk : IsCompactElement k) : IsCompactElement (ep.e k) := fun S v hSne hSdir hvlub hkv ↦
@@ -756,9 +806,11 @@ theorem ext_e {ep₁ ep₂ : EmbeddingProjectionPair D E} (he : ep₁.e = ep₂.
   ext he (DFunLike.ext _ _ fun y ↦ le_antisymm
     ((ep₂.galoisConnection _ _).mp (by rw [← he]; exact ep₁.e_p_le y))
     ((ep₁.galoisConnection _ _).mp (by rw [he]; exact ep₂.e_p_le y)))
+
 theorem ext_p {ep₁ ep₂ : EmbeddingProjectionPair D E} (hp : ep₁.p = ep₂.p) : ep₁ = ep₂ :=
   ext (DFunLike.ext _ _ fun _ ↦ le_antisymm ((ep₁.galoisConnection _ _).mpr (by rw [hp, ep₂.p_e]))
     ((ep₂.galoisConnection _ _).mpr (by rw [← hp, ep₁.p_e]))) hp
+
 theorem p_preserves_isBot (ep : EmbeddingProjectionPair D E) {b : E} (hb : IsBot b) :
     IsBot (ep.p b) := fun x ↦ by simpa [ep.p_e x] using ep.p.monotone (hb (ep.e x))
 end PartialOrderAPI
@@ -782,6 +834,7 @@ namespace EPBilimit
 variable {I : Type*} [Preorder I] {D : I → Type*} [∀ i, PartialOrder (D i)] {S : EPDiagram D}
 @[ext] theorem ext {x y : EPBilimit S} (h : ∀ i : I, x.val i = y.val i) : x = y := by
   cases x; cases y; congr; funext i; exact h i
+
 instance : PartialOrder (EPBilimit S) where
   le x y := ∀ i : I, x.val i ≤ y.val i; le_refl _ _ := le_rfl
   le_trans _ _ _ h1 h2 i := (h1 i).trans (h2 i)
@@ -835,6 +888,7 @@ def proj (S : EPDiagram D) (i : I) : ScottContinuousHom (EPBilimit S) (D i) wher
   scottContinuous' A hAne hAdir _ hAlub := by
     dsimp only; rw [hAlub.unique (isLUB_directedSup hAne hAdir), directedSup_val hAne hAdir i]
     exact isLUB_directedSup (hAne.image _) (directedOn_image.mpr (hAdir.mono fun _ _ h ↦ h i))
+
 @[simp] theorem proj_apply (S : EPDiagram D) (i : I) (x : EPBilimit S) : proj S i x = x.val i := by
   rfl
 
@@ -888,7 +942,9 @@ noncomputable def embedProj (S : EPDiagram D) (i : I) :
     obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i j
     rw [proj_apply, embed_val_eq S hik hjk (x.val i), ← x.compat hik, ← x.compat hjk]
     exact (S.ep hjk).p.monotone ((S.ep hik).e_p_le (x.val k))
+
 @[simp] theorem embedProj_e (S : EPDiagram D) (i : I) : (embedProj S i).e = embed S i := by rfl
+
 @[simp] theorem embedProj_p (S : EPDiagram D) (i : I) : (embedProj S i).p = proj S i := by rfl
 
 theorem embedProj_comp_ep (S : EPDiagram D) {i j : I} (hij : i ≤ j) :
@@ -1080,6 +1136,7 @@ structure LocallyContinuousEPFunctor.{v} where
 @[expose] def iterObj (F : LocallyContinuousEPFunctor.{u}) (D₀ : PointedDcpo.{u}) :
     ℕ → PointedDcpo.{u}
   | 0 => D₀ | n + 1 => F.obj (iterObj F D₀ n)
+
 /-- One-step ep-pair `F^n(ep₀) : F^n(D₀) ⇄ F^{n+1}(D₀)`. -/
 def iterStep (F : LocallyContinuousEPFunctor.{u}) (D₀ : PointedDcpo.{u})
     (ep₀ : EmbeddingProjectionPair D₀ (F.obj D₀)) :
@@ -1287,6 +1344,7 @@ theorem lambekBilimitOrderIso_symm_val (F : LocallyContinuousEPFunctor.{u})
 @[expose] def boolPointedDcpo : PointedDcpo.{0} where
   carrier := Bool; partialOrder := inferInstance
   directedComplete := isAlgebraicDcpo_bool.1; bot := false; isBot_bot b := Bool.false_le b
+
 /-- Initial ep-pair `Bool ⇄ [Bool → Bool]` via constant maps and evaluation at `false`. -/
 @[expose] def boolToSelfArrowEP :
     EmbeddingProjectionPair boolPointedDcpo (selfArrowEPFunctor.obj boolPointedDcpo) where
@@ -1296,8 +1354,10 @@ theorem lambekBilimitOrderIso_symm_val (F : LocallyContinuousEPFunctor.{u})
   p := ⟨fun f ↦ (show ScottContinuousHom Bool Bool from f) false, scottContinuous_eval_at false⟩
   p_comp_e _ := rfl
   e_comp_p_le f b := f.monotone (Bool.false_le b)
+
 @[simp] theorem boolToSelfArrowEP_e_apply (b x : Bool) :
     (show ScottContinuousHom Bool Bool from boolToSelfArrowEP.e b) x = b := by rfl
+
 @[simp] theorem boolToSelfArrowEP_p_apply (f : ScottContinuousHom Bool Bool) :
     boolToSelfArrowEP.p f = f false := by rfl
 

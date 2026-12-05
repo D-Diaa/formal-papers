@@ -87,16 +87,19 @@ variable {n : ℕ}
 def orthogonalEquivUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] :
     PaperLib.Matrix.orthogonalMatrixSubgroup ι ≃* unitarySubgroup (GL ι ℝ) :=
   MulEquiv.subgroupCongr (Matrix.orthogonalMatrixSubgroup_eq_unitarySubgroup ι)
+
 /-- Definitional unfolding of `Matrix.GL.orthogonalEquivUnitary`. -/
 theorem orthogonalEquivUnitary_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     orthogonalEquivUnitary ι =
       MulEquiv.subgroupCongr (Matrix.orthogonalMatrixSubgroup_eq_unitarySubgroup ι) := by
   rw [orthogonalEquivUnitary]
+
 /-- Coercion to `GL ι ℝ` of `orthogonalEquivUnitary ι k`. -/
 @[simp] theorem coe_orthogonalEquivUnitary {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : PaperLib.Matrix.orthogonalMatrixSubgroup ι) :
     ((orthogonalEquivUnitary ι k : unitarySubgroup (GL ι ℝ)) : GL ι ℝ) = k := by
   rw [orthogonalEquivUnitary]; rfl
+
 /-- Coercion to `GL ι ℝ` of `(orthogonalEquivUnitary ι).symm k`. -/
 @[simp] theorem coe_orthogonalEquivUnitary_symm {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : unitarySubgroup (GL ι ℝ)) :
@@ -149,35 +152,44 @@ theorem existsUnique_iwasawaNAK (g : GL (Fin n) ℝ) :
 /-- The upper-unitriangular `N`-factor of `g : GL (Fin n) ℝ` in its `NAK` decomposition. -/
 def iwasawaN (g : GL (Fin n) ℝ) : TauCeti.upperUnitriangularGroup (Fin n) ℝ :=
   ((iwasawaNAKHomeomorph n).symm g).1
+
 /-- The positive-diagonal `A`-factor of `g : GL (Fin n) ℝ` in its `NAK` decomposition. -/
 def iwasawaA (g : GL (Fin n) ℝ) : TauCeti.posDiagonalSubgroup (Fin n) ℝ :=
   ((iwasawaNAKHomeomorph n).symm g).2.1
+
 /-- The orthogonal `K`-factor of `g : GL (Fin n) ℝ` in its `NAK` decomposition. -/
 def iwasawaK (g : GL (Fin n) ℝ) : PaperLib.Matrix.orthogonalMatrixSubgroup (Fin n) :=
   ((iwasawaNAKHomeomorph n).symm g).2.2
+
 /-- Definitional unfolding of `Matrix.GL.iwasawaN`. -/
 theorem iwasawaN_def (g : GL (Fin n) ℝ) :
     iwasawaN g = ((iwasawaNAKHomeomorph n).symm g).1 := by rw [iwasawaN]
+
 /-- Definitional unfolding of `Matrix.GL.iwasawaA`. -/
 theorem iwasawaA_def (g : GL (Fin n) ℝ) :
     iwasawaA g = ((iwasawaNAKHomeomorph n).symm g).2.1 := by rw [iwasawaA]
+
 /-- Definitional unfolding of `Matrix.GL.iwasawaK`. -/
 theorem iwasawaK_def (g : GL (Fin n) ℝ) :
     iwasawaK g = ((iwasawaNAKHomeomorph n).symm g).2.2 := by rw [iwasawaK]
+
 /-- Reconstruction of `g` from its `NAK` Iwasawa factors `iwasawaN g * iwasawaA g * iwasawaK g`. -/
 @[simp] theorem iwasawaN_mul_iwasawaA_mul_iwasawaK (g : GL (Fin n) ℝ) :
     (iwasawaN g : GL (Fin n) ℝ) * (iwasawaA g : GL (Fin n) ℝ) * (iwasawaK g : GL (Fin n) ℝ) =
       g := by
   rw [iwasawaN_def, iwasawaA_def, iwasawaK_def, ← iwasawaNAKHomeomorph_apply]
   exact (iwasawaNAKHomeomorph n).apply_symm_apply g
+
 /-- Continuity of the `N`-factor projection `iwasawaN` on `GL (Fin n) ℝ`. -/
 @[fun_prop] theorem continuous_iwasawaN (n : ℕ) :
     Continuous (iwasawaN : GL (Fin n) ℝ → TauCeti.upperUnitriangularGroup (Fin n) ℝ) :=
   continuous_fst.comp (iwasawaNAKHomeomorph n).continuous_invFun
+
 /-- Continuity of the `A`-factor projection `iwasawaA` on `GL (Fin n) ℝ`. -/
 @[fun_prop] theorem continuous_iwasawaA (n : ℕ) :
     Continuous (iwasawaA : GL (Fin n) ℝ → TauCeti.posDiagonalSubgroup (Fin n) ℝ) :=
   continuous_fst.comp (continuous_snd.comp (iwasawaNAKHomeomorph n).continuous_invFun)
+
 /-- Continuity of the `K`-factor projection `iwasawaK` on `GL (Fin n) ℝ`. -/
 @[fun_prop] theorem continuous_iwasawaK (n : ℕ) :
     Continuous (iwasawaK : GL (Fin n) ℝ → PaperLib.Matrix.orthogonalMatrixSubgroup (Fin n)) :=
@@ -204,10 +216,12 @@ private lemma iwasawaNAKHomeomorph_symm_mul_left_unipotent
 @[simp] theorem iwasawaN_mul_left_unipotent (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ)
     (g : GL (Fin n) ℝ) : iwasawaN ((x : GL (Fin n) ℝ) * g) = x * iwasawaN g := by
   rw [iwasawaN_def, iwasawaNAKHomeomorph_symm_mul_left_unipotent]
+
 /-- Left multiplication by `x ∈ N` preserves `iwasawaA`. -/
 @[simp] theorem iwasawaA_mul_left_unipotent (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ)
     (g : GL (Fin n) ℝ) : iwasawaA ((x : GL (Fin n) ℝ) * g) = iwasawaA g := by
   rw [iwasawaA_def, iwasawaNAKHomeomorph_symm_mul_left_unipotent]
+
 /-- Left multiplication by `x ∈ N` preserves `iwasawaK`. -/
 @[simp] theorem iwasawaK_mul_left_unipotent (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ)
     (g : GL (Fin n) ℝ) : iwasawaK ((x : GL (Fin n) ℝ) * g) = iwasawaK g := by
@@ -225,16 +239,19 @@ private lemma iwasawaNAKHomeomorph_symm_mul_right_orthogonal (g : GL (Fin n) ℝ
     (k : PaperLib.Matrix.orthogonalMatrixSubgroup (Fin n)) :
     iwasawaN (g * (k : GL (Fin n) ℝ)) = iwasawaN g := by
   rw [iwasawaN_def, iwasawaNAKHomeomorph_symm_mul_right_orthogonal]
+
 /-- Right multiplication by `k ∈ O(n)` preserves `iwasawaA`. -/
 @[simp] theorem iwasawaA_mul_right_orthogonal (g : GL (Fin n) ℝ)
     (k : PaperLib.Matrix.orthogonalMatrixSubgroup (Fin n)) :
     iwasawaA (g * (k : GL (Fin n) ℝ)) = iwasawaA g := by
   rw [iwasawaA_def, iwasawaNAKHomeomorph_symm_mul_right_orthogonal]
+
 /-- Right multiplication by `k ∈ O(n)` multiplies `iwasawaK` on the right by `k`. -/
 @[simp] theorem iwasawaK_mul_right_orthogonal (g : GL (Fin n) ℝ)
     (k : PaperLib.Matrix.orthogonalMatrixSubgroup (Fin n)) :
     iwasawaK (g * (k : GL (Fin n) ℝ)) = iwasawaK g * k := by
   rw [iwasawaK_def, iwasawaNAKHomeomorph_symm_mul_right_orthogonal]
+
 /-- The `N`-factor of the identity matrix is `1`. -/
 @[simp] theorem iwasawaN_one (n : ℕ) : iwasawaN (1 : GL (Fin n) ℝ) = 1 := by
   rw [iwasawaN_def, show (iwasawaNAKHomeomorph n).symm 1 = (1, 1, 1) from
@@ -265,17 +282,21 @@ abbrev SmoothFun (n : ℕ) := C^∞⟮𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ), GL 
 /-- Right translation by `g₀ : GL (Fin n) ℝ` on `SmoothFun n`, sending `f` to `g ↦ f (g * g₀)`. -/
 def rightTranslate (g₀ : GL (Fin n) ℝ) : SmoothFun n →ₐ[ℂ] SmoothFun n :=
   ContMDiffMap.compRightComplexAlgHom (smoothRightMul 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) g₀)
+
 /-- Definitional unfolding of `Matrix.GL.rightTranslate`. -/
 theorem rightTranslate_def (g₀ : GL (Fin n) ℝ) : rightTranslate g₀ =
     ContMDiffMap.compRightComplexAlgHom
       (smoothRightMul 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) g₀) := by rw [rightTranslate]
+
 /-- Pointwise evaluation of `rightTranslate g₀ f`. -/
 @[simp] theorem rightTranslate_apply (g₀ : GL (Fin n) ℝ) (f : SmoothFun n) (g : GL (Fin n) ℝ) :
     rightTranslate g₀ f g = f (g * g₀) := by
   rw [rightTranslate_def, ContMDiffMap.compRightComplexAlgHom_apply]; rfl
+
 /-- Right translation by `1` is the identity on `SmoothFun n`. -/
 @[simp] theorem rightTranslate_one (f : SmoothFun n) :
     rightTranslate (1 : GL (Fin n) ℝ) f = f := by ext; simp
+
 /-- Composition law for right translation: `R_{g₁ * g₂} = R_{g₁} ∘ R_{g₂}`. -/
 theorem rightTranslate_mul (g₁ g₂ : GL (Fin n) ℝ) (f : SmoothFun n) :
     rightTranslate (g₁ * g₂) f = rightTranslate g₁ (rightTranslate g₂ f) := by
@@ -286,11 +307,13 @@ def rightTranslateRep (n : ℕ) : Representation ℂ (GL (Fin n) ℝ) (SmoothFun
   toFun g₀ := (rightTranslate g₀).toLinearMap
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp [mul_assoc]
+
 /-- Definitional unfolding of `Matrix.GL.rightTranslateRep`. -/
 theorem rightTranslateRep_def (n : ℕ) : rightTranslateRep n =
     { toFun := fun g₀ ↦ (rightTranslate g₀).toLinearMap
       map_one' := by ext; simp
       map_mul' := fun _ _ ↦ by ext; simp [mul_assoc] } := by rw [rightTranslateRep]
+
 /-- Evaluation of `rightTranslateRep n g₀ f` as `rightTranslate g₀ f`. -/
 @[simp] theorem rightTranslateRep_apply (g₀ : GL (Fin n) ℝ) (f : SmoothFun n) :
     rightTranslateRep n g₀ f = rightTranslate g₀ f := by rw [rightTranslateRep]; rfl
@@ -298,21 +321,26 @@ theorem rightTranslateRep_def (n : ℕ) : rightTranslateRep n =
 /-- Left translation by `g₀ : GL (Fin n) ℝ` on `SmoothFun n`, sending `f` to `g ↦ f (g₀ * g)`. -/
 def leftTranslate (g₀ : GL (Fin n) ℝ) : SmoothFun n →ₐ[ℂ] SmoothFun n :=
   ContMDiffMap.compRightComplexAlgHom (smoothLeftMul 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) g₀)
+
 /-- Definitional unfolding of `Matrix.GL.leftTranslate`. -/
 theorem leftTranslate_def (g₀ : GL (Fin n) ℝ) : leftTranslate g₀ =
     ContMDiffMap.compRightComplexAlgHom
       (smoothLeftMul 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) g₀) := by rw [leftTranslate]
+
 /-- Pointwise evaluation of `leftTranslate g₀ f`. -/
 @[simp] theorem leftTranslate_apply (g₀ : GL (Fin n) ℝ) (f : SmoothFun n) (g : GL (Fin n) ℝ) :
     leftTranslate g₀ f g = f (g₀ * g) := by
   rw [leftTranslate_def, ContMDiffMap.compRightComplexAlgHom_apply]; rfl
+
 /-- Left translation by `1` is the identity on `SmoothFun n`. -/
 @[simp] theorem leftTranslate_one (f : SmoothFun n) :
     leftTranslate (1 : GL (Fin n) ℝ) f = f := by ext; simp
+
 /-- Composition law for left translation: `L_{g₁ * g₂} = L_{g₂} ∘ L_{g₁}`. -/
 theorem leftTranslate_mul (g₁ g₂ : GL (Fin n) ℝ) (f : SmoothFun n) :
     leftTranslate (g₁ * g₂) f = leftTranslate g₂ (leftTranslate g₁ f) := by
   ext; simp [mul_assoc]
+
 /-- Left and right translations commute on `SmoothFun n`. -/
 theorem leftTranslate_rightTranslate (x y : GL (Fin n) ℝ) (f : SmoothFun n) :
     leftTranslate x (rightTranslate y f) = rightTranslate y (leftTranslate x f) := by
@@ -322,14 +350,17 @@ theorem leftTranslate_rightTranslate (x y : GL (Fin n) ℝ) (f : SmoothFun n) :
 `GL (Fin n) ℝ → ℂ`. -/
 def rightLieDeriv (X : Matrix (Fin n) (Fin n) ℝ) (f : GL (Fin n) ℝ → ℂ) (g : GL (Fin n) ℝ) : ℂ :=
   deriv (fun t : ℝ ↦ f (g * PaperLib.Matrix.expGL (t • X))) 0
+
 /-- Definitional unfolding of `Matrix.GL.rightLieDeriv`. -/
 theorem rightLieDeriv_def (X : Matrix (Fin n) (Fin n) ℝ) (f : GL (Fin n) ℝ → ℂ)
     (g : GL (Fin n) ℝ) :
     rightLieDeriv X f g = deriv (fun t : ℝ ↦ f (g * PaperLib.Matrix.expGL (t • X))) 0 := by
   rw [rightLieDeriv]
+
 /-- `rightLieDeriv X` vanishes on the zero function. -/
 @[simp] theorem rightLieDeriv_zero_fun (X : Matrix (Fin n) (Fin n) ℝ) :
     rightLieDeriv X (0 : GL (Fin n) ℝ → ℂ) = 0 := by ext; simp [rightLieDeriv_def]
+
 /-- Additivity of `rightLieDeriv X` at a point where both functions are differentiable along
 `t ↦ g * expGL (t • X)`. -/
 theorem rightLieDeriv_add_fun (X : Matrix (Fin n) (Fin n) ℝ) {f₁ f₂ : GL (Fin n) ℝ → ℂ}
@@ -338,6 +369,7 @@ theorem rightLieDeriv_add_fun (X : Matrix (Fin n) (Fin n) ℝ) {f₁ f₂ : GL (
     (hf₂ : DifferentiableAt ℝ (fun t : ℝ ↦ f₂ (g * PaperLib.Matrix.expGL (t • X))) 0) :
     rightLieDeriv X (f₁ + f₂) g = rightLieDeriv X f₁ g + rightLieDeriv X f₂ g := by
   rw [rightLieDeriv_def, rightLieDeriv_def, rightLieDeriv_def]; exact deriv_add hf₁ hf₂
+
 /-- Complex scalar linearity of `rightLieDeriv X` at a point where `f` is differentiable along
 `t ↦ g * expGL (t • X)`. -/
 theorem rightLieDeriv_smul_fun (X : Matrix (Fin n) (Fin n) ℝ) (c : ℂ) {f : GL (Fin n) ℝ → ℂ}
@@ -345,6 +377,7 @@ theorem rightLieDeriv_smul_fun (X : Matrix (Fin n) (Fin n) ℝ) (c : ℂ) {f : G
     (hf : DifferentiableAt ℝ (fun t : ℝ ↦ f (g * PaperLib.Matrix.expGL (t • X))) 0) :
     rightLieDeriv X (c • f) g = c * rightLieDeriv X f g := by
   rw [rightLieDeriv_def, rightLieDeriv_def]; exact deriv_const_mul c hf
+
 /-- Leibniz rule for `rightLieDeriv X` at a point where both factors are differentiable along
 `t ↦ g * expGL (t • X)`. -/
 theorem rightLieDeriv_mul_fun (X : Matrix (Fin n) (Fin n) ℝ) {f₁ f₂ : GL (Fin n) ℝ → ℂ}
@@ -369,6 +402,7 @@ left-invariant derivations on `GL (Fin n) ℝ`. -/
 def matrixLieEquivDerivation (n : ℕ) : Matrix (Fin n) (Fin n) ℝ ≃ₗ⁅ℝ⁆
     LeftInvariantDerivation 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) (GL (Fin n) ℝ) :=
   (TauCeti.Lie.unitsLieAlgebraLieEquiv (R := Matrix (Fin n) (Fin n) ℝ)).symm
+
 /-- Definitional unfolding of `Matrix.GL.matrixLieEquivDerivation`. -/
 theorem matrixLieEquivDerivation_def (n : ℕ) : matrixLieEquivDerivation n =
     (TauCeti.Lie.unitsLieAlgebraLieEquiv (R := Matrix (Fin n) (Fin n) ℝ)).symm := by
@@ -426,6 +460,7 @@ theorem rightLieDeriv_eq_re_add_I_im_tauCeti (X : Matrix (Fin n) (Fin n) ℝ) (f
 theorem contMDiff_rightLieDeriv (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n) :
     ContMDiff 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) 𝓘(ℝ, ℂ) ∞ (rightLieDeriv X f) := by
   rw [rightLieDeriv_eq_re_add_I_im_tauCeti]; exact ContMDiffMap.contMDiff _
+
 /-- For `f : SmoothFun n`, `t ↦ f (g * PaperLib.Matrix.expGL (t • X))` has derivative
 `rightLieDeriv X f g` at `t = 0`. -/
 theorem hasDerivAt_rightLieDeriv (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n)
@@ -448,40 +483,49 @@ def rightLieOp (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) : Module.End ℂ (Smoo
       show (⇑(c • f) : GL (Fin n) ℝ → ℂ) = c • (⇑f : GL (Fin n) ℝ → ℂ) from
         funext fun x ↦ ContMDiffMap.complex_smul_apply c f x]
     exact rightLieDeriv_smul_fun X c (hasDerivAt_rightLieDeriv X f g).differentiableAt
+
 /-- Definitional unfolding of `Matrix.GL.rightLieOp`. -/
 theorem rightLieOp_def (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n) :
     rightLieOp n X f = ⟨rightLieDeriv X f, contMDiff_rightLieDeriv X f⟩ := by rw [rightLieOp]; rfl
+
 /-- Pointwise evaluation of `rightLieOp n X f` as `rightLieDeriv X f`. -/
 @[simp] theorem rightLieOp_apply (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n)
     (g : GL (Fin n) ℝ) : rightLieOp n X f g = rightLieDeriv X f g := by rw [rightLieOp_def]; rfl
+
 /-- Real part of `rightLieOp n X f` in terms of `TauCeti.leftInvariantDerivationToEnd`. -/
 theorem rightLieOp_re (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n) :
     (rightLieOp n X f).re =
       TauCeti.leftInvariantDerivationToEnd 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) (GL (Fin n) ℝ)
         (matrixLieEquivDerivation n X) f.re := by
   ext; simp [ContMDiffMap.re_apply, rightLieDeriv_eq_re_add_I_im_tauCeti]
+
 /-- Imaginary part of `rightLieOp n X f` in terms of `TauCeti.leftInvariantDerivationToEnd`. -/
 theorem rightLieOp_im (X : Matrix (Fin n) (Fin n) ℝ) (f : SmoothFun n) :
     (rightLieOp n X f).im =
       TauCeti.leftInvariantDerivationToEnd 𝓘(ℝ, Matrix (Fin n) (Fin n) ℝ) (GL (Fin n) ℝ)
         (matrixLieEquivDerivation n X) f.im := by
   ext; simp [ContMDiffMap.im_apply, rightLieDeriv_eq_re_add_I_im_tauCeti]
+
 /-- Additivity of `rightLieOp n` in the matrix direction `X`. -/
 theorem rightLieOp_add_mat (X Y : Matrix (Fin n) (Fin n) ℝ) :
     rightLieOp n (X + Y) = rightLieOp n X + rightLieOp n Y :=
   LinearMap.ext fun _ ↦ ContMDiffMap.ext_re_im
     (by simp [rightLieOp_re, map_add]) (by simp [rightLieOp_im, map_add])
+
 /-- Real scalar homogeneity of `rightLieOp n` in the matrix direction `X`. -/
 theorem rightLieOp_smul_mat (r : ℝ) (X : Matrix (Fin n) (Fin n) ℝ) :
     rightLieOp n (r • X) = r • rightLieOp n X :=
   LinearMap.ext fun _ ↦ ContMDiffMap.ext_re_im
     (by simp [rightLieOp_re, map_smul]) (by simp [rightLieOp_im, map_smul])
+
 /-- `rightLieOp n 0` is the zero endomorphism. -/
 @[simp] theorem rightLieOp_zero_mat (n : ℕ) : rightLieOp n 0 = 0 := by
   simpa using rightLieOp_smul_mat (n := n) 0 0
+
 /-- Negation of the matrix direction negates `rightLieOp`. -/
 theorem rightLieOp_neg_mat (X : Matrix (Fin n) (Fin n) ℝ) :
     rightLieOp n (-X) = -rightLieOp n X := by simpa using rightLieOp_smul_mat (n := n) (-1) X
+
 /-- Subtraction in the matrix direction distributes across `rightLieOp`. -/
 theorem rightLieOp_sub_mat (X Y : Matrix (Fin n) (Fin n) ℝ) :
     rightLieOp n (X - Y) = rightLieOp n X - rightLieOp n Y := by
@@ -572,21 +616,25 @@ def complexLieOp (n : ℕ) : Matrix (Fin n) (Fin n) ℂ →ₗ⁅ℂ⁆ Module.E
       LinearMap.smul_apply, mul_apply_eq_comp, ContMDiffMap.coe_add, Pi.add_apply,
       ContMDiffMap.coe_sub, Pi.sub_apply, ContMDiffMap.complex_smul_apply, map_add, map_smul]
     ring_nf; simp [Complex.I_sq]; ring
+
 /-- Definitional unfolding of `Matrix.GL.complexLieOp`. -/
 theorem complexLieOp_def (n : ℕ) (Z : Matrix (Fin n) (Fin n) ℂ) : complexLieOp n Z =
     rightLieOp n (Z.map Complex.re) + Complex.I • rightLieOp n (Z.map Complex.im) := by
   rw [complexLieOp]; rfl
+
 /-- Pointwise evaluation of `complexLieOp n Z f`. -/
 theorem complexLieOp_apply (n : ℕ) (Z : Matrix (Fin n) (Fin n) ℂ) (f : SmoothFun n)
     (g : GL (Fin n) ℝ) : complexLieOp n Z f g =
     rightLieDeriv (Z.map Complex.re) f g + Complex.I * rightLieDeriv (Z.map Complex.im) f g := by
   rw [complexLieOp_def]; simp
+
 /-- Restriction of `complexLieOp n` to real matrices recovers `rightLieOp n`. -/
 @[simp] theorem complexLieOp_ofReal (X : Matrix (Fin n) (Fin n) ℝ) :
     complexLieOp n (X.map Complex.ofRealHom) = rightLieOp n X := by
   rw [complexLieOp_def, show (X.map Complex.ofRealHom).map Complex.re = X by ext; simp,
     show (X.map Complex.ofRealHom).map Complex.im = 0 by ext; simp, rightLieOp_zero_mat,
     smul_zero, add_zero]
+
 /-- Left-translation equivariance of `complexLieOp n Z`. -/
 theorem complexLieOp_comp_leftTranslate (Z : Matrix (Fin n) (Fin n) ℂ) (x : GL (Fin n) ℝ)
     (f : SmoothFun n) :
@@ -618,14 +666,17 @@ via left-invariant differential operators. -/
 def rightUEAAction (n : ℕ) :
     UniversalEnvelopingAlgebra ℂ (Matrix (Fin n) (Fin n) ℂ) →ₐ[ℂ] Module.End ℂ (SmoothFun n) :=
   UniversalEnvelopingAlgebra.lift ℂ (complexLieOp n)
+
 /-- Definitional unfolding of `Matrix.GL.rightUEAAction`. -/
 theorem rightUEAAction_def (n : ℕ) :
     rightUEAAction n = UniversalEnvelopingAlgebra.lift ℂ (complexLieOp n) := by rw [rightUEAAction]
+
 /-- On canonical Lie-algebra generators `ι ℂ Z`, `rightUEAAction n` reduces to `complexLieOp n Z`.
 -/
 theorem rightUEAAction_ι (Z : Matrix (Fin n) (Fin n) ℂ) :
     rightUEAAction n (UniversalEnvelopingAlgebra.ι ℂ Z) = complexLieOp n Z :=
   UniversalEnvelopingAlgebra.lift_ι_apply ℂ (complexLieOp n) Z
+
 /-- Evaluation of `rightUEAAction n` on `mkAlgHom ℂ _ (TensorAlgebra.ι ℂ Z)`. -/
 @[simp] theorem rightUEAAction_mkAlgHom_ι (Z : Matrix (Fin n) (Fin n) ℂ) :
     rightUEAAction n
@@ -639,6 +690,7 @@ def realToComplexMatrixLieHom (n : ℕ) :
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
   map_lie' {_ _} := by ext; simp [LieRing.of_associative_ring_bracket, Matrix.mul_apply]
+
 /-- Definitional unfolding of `Matrix.GL.realToComplexMatrixLieHom`. -/
 theorem realToComplexMatrixLieHom_def (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) :
     realToComplexMatrixLieHom n X = X.map Complex.ofRealHom := by
@@ -653,6 +705,7 @@ def realToComplexUEALieHom (n : ℕ) :
     rw [map_smul, ← smul_one_smul ℂ r (realToComplexMatrixLieHom n X), map_smul, smul_one_smul,
       RingHom.id_apply]
   map_lie' {_ _} := by rw [LieHom.map_lie, LieHom.map_lie]
+
 /-- Definitional unfolding of `Matrix.GL.realToComplexUEALieHom`. -/
 theorem realToComplexUEALieHom_def (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) :
     realToComplexUEALieHom n X = UniversalEnvelopingAlgebra.ι ℂ (realToComplexMatrixLieHom n X) :=
@@ -662,10 +715,12 @@ theorem realToComplexUEALieHom_def (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) :
 def realToComplexUEA (n : ℕ) : UniversalEnvelopingAlgebra ℝ (Matrix (Fin n) (Fin n) ℝ) →ₐ[ℝ]
     UniversalEnvelopingAlgebra ℂ (Matrix (Fin n) (Fin n) ℂ) :=
   UniversalEnvelopingAlgebra.lift ℝ (realToComplexUEALieHom n)
+
 /-- Definitional unfolding of `Matrix.GL.realToComplexUEA`. -/
 theorem realToComplexUEA_def (n : ℕ) :
     realToComplexUEA n = UniversalEnvelopingAlgebra.lift ℝ (realToComplexUEALieHom n) := by
   rw [realToComplexUEA]
+
 /-- On real Lie-algebra generators `ι ℝ X`, `realToComplexUEA n` maps to `ι ℂ` of the complexified
 matrix. -/
 theorem realToComplexUEA_ι (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -745,20 +800,26 @@ end
 
 /-- Row index `i` (`< n - 1`) of the `i`-th superdiagonal entry in `Fin n`. -/
 def superDiagRow (i : Fin (n - 1)) : Fin n := ⟨i.1, by omega⟩
+
 /-- Column index `i + 1` of the `i`-th superdiagonal entry in `Fin n`. -/
 def superDiagCol (i : Fin (n - 1)) : Fin n := ⟨i.1 + 1, by omega⟩
+
 /-- Definitional unfolding of `Matrix.GL.superDiagRow`. -/
 theorem superDiagRow_def (i : Fin (n - 1)) : superDiagRow i = ⟨i.1, by omega⟩ := by
   rw [superDiagRow]
+
 /-- Definitional unfolding of `Matrix.GL.superDiagCol`. -/
 theorem superDiagCol_def (i : Fin (n - 1)) : superDiagCol i = ⟨i.1 + 1, by omega⟩ := by
   rw [superDiagCol]
+
 /-- Natural-number value of `superDiagRow i` equals `i.1`. -/
 @[simp] theorem superDiagRow_val (i : Fin (n - 1)) : (superDiagRow i : ℕ) = i.1 := by
   rw [superDiagRow_def]
+
 /-- Natural-number value of `superDiagCol i` equals `i.1 + 1`. -/
 @[simp] theorem superDiagCol_val (i : Fin (n - 1)) : (superDiagCol i : ℕ) = i.1 + 1 := by
   rw [superDiagCol_def]
+
 /-- Every superdiagonal row index is strictly less than its corresponding column index. -/
 theorem superDiagRow_lt_superDiagCol (i : Fin (n - 1)) : superDiagRow i < superDiagCol i :=
   Fin.lt_def.mpr (by simp)
@@ -769,6 +830,7 @@ def unipotentChar (c : Fin (n - 1) → ℝ) (x : TauCeti.upperUnitriangularGroup
   Complex.exp (2 * Real.pi * Complex.I * ∑ i : Fin (n - 1), (c i : ℂ) *
     ((((x : GL (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ)
       (superDiagRow i) (superDiagCol i) : ℝ) : ℂ))
+
 /-- Definitional unfolding of `Matrix.GL.unipotentChar`. -/
 theorem unipotentChar_def (c : Fin (n - 1) → ℝ) (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
     unipotentChar c x = Complex.exp (2 * Real.pi * Complex.I * ∑ i : Fin (n - 1), (c i : ℂ) *
@@ -807,16 +869,19 @@ private lemma upperUnitriangular_mul_superDiag
 /-- Value of `unipotentChar c` at the identity matrix `1 ∈ N`. -/
 @[simp] theorem unipotentChar_one (c : Fin (n - 1) → ℝ) : unipotentChar c 1 = 1 := by
   rw [unipotentChar_def]; simp [Matrix.one_apply_ne (superDiagRow_lt_superDiagCol _).ne]
+
 /-- Multiplicativity of `unipotentChar c` on `N`. -/
 theorem unipotentChar_mul (c : Fin (n - 1) → ℝ) (x y : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
     unipotentChar c (x * y) = unipotentChar c x * unipotentChar c y := by
   rw [unipotentChar_def, unipotentChar_def, unipotentChar_def, ← Complex.exp_add]; congr 1
   simp_rw [upperUnitriangular_mul_superDiag, Complex.ofReal_add, mul_add, Finset.sum_add_distrib,
     mul_add]
+
 /-- Inversion property `unipotentChar c x⁻¹ = (unipotentChar c x)⁻¹`. -/
 theorem unipotentChar_inv (c : Fin (n - 1) → ℝ) (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
     unipotentChar c x⁻¹ = (unipotentChar c x)⁻¹ :=
   eq_inv_of_mul_eq_one_right (by rw [← unipotentChar_mul, mul_inv_cancel, unipotentChar_one])
+
 /-- Unitarity of `unipotentChar c`: `‖unipotentChar c x‖ = 1` for all `x ∈ N`. -/
 @[simp] theorem norm_unipotentChar (c : Fin (n - 1) → ℝ)
     (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) : ‖unipotentChar c x‖ = 1 := by
@@ -835,9 +900,11 @@ def unipotentCharHom (c : Fin (n - 1) → ℝ) : TauCeti.upperUnitriangularGroup
     by rw [← unipotentChar_mul, inv_mul_cancel, unipotentChar_one]⟩
   map_one' := Units.ext (unipotentChar_one c)
   map_mul' x y := Units.ext (unipotentChar_mul c x y)
+
 /-- Definitional unfolding of `Matrix.GL.unipotentCharHom`. -/
 theorem unipotentCharHom_def (c : Fin (n - 1) → ℝ) (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
     (unipotentCharHom c x : ℂ) = unipotentChar c x := by rw [unipotentCharHom]; rfl
+
 /-- Coercion of `unipotentCharHom c x` to `ℂ` equals `unipotentChar c x`. -/
 @[simp] theorem coe_unipotentCharHom (c : Fin (n - 1) → ℝ)
     (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
@@ -851,28 +918,34 @@ def IsWhittakerEquivariant (ψ : TauCeti.upperUnitriangularGroup (Fin n) ℝ →
     (f : GL (Fin n) ℝ → ℂ) : Prop :=
   ∀ (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) (g : GL (Fin n) ℝ),
     f ((x : GL (Fin n) ℝ) * g) = (ψ x : ℂ) * f g
+
 /-- Equational characterization of `Matrix.GL.IsWhittakerEquivariant`. -/
 theorem isWhittakerEquivariant_def (ψ : TauCeti.upperUnitriangularGroup (Fin n) ℝ →* ℂˣ)
     (f : GL (Fin n) ℝ → ℂ) : IsWhittakerEquivariant ψ f ↔
       ∀ (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) (g : GL (Fin n) ℝ),
         f ((x : GL (Fin n) ℝ) * g) = (ψ x : ℂ) * f g := Iff.rfl
+
 /-- The zero function is `(N, ψ)`-Whittaker equivariant. -/
 theorem isWhittakerEquivariant_zero (ψ : TauCeti.upperUnitriangularGroup (Fin n) ℝ →* ℂˣ) :
     IsWhittakerEquivariant ψ (0 : GL (Fin n) ℝ → ℂ) := fun _ _ ↦ by simp
+
 /-- Sums of `(N, ψ)`-Whittaker equivariant functions are `(N, ψ)`-Whittaker equivariant. -/
 theorem isWhittakerEquivariant_add {f₁ f₂ : GL (Fin n) ℝ → ℂ} (h₁ : IsWhittakerEquivariant ψ f₁)
     (h₂ : IsWhittakerEquivariant ψ f₂) : IsWhittakerEquivariant ψ (f₁ + f₂) := fun x g ↦ by
   simp only [Pi.add_apply, h₁ x g, h₂ x g, mul_add]
+
 /-- Complex scalar multiples of `(N, ψ)`-Whittaker equivariant functions are `(N, ψ)`-Whittaker
 equivariant. -/
 theorem isWhittakerEquivariant_smul (a : ℂ) {f : GL (Fin n) ℝ → ℂ}
     (h : IsWhittakerEquivariant ψ f) : IsWhittakerEquivariant ψ (a • f) := fun x g ↦ by
   simp only [Pi.smul_apply, smul_eq_mul, h x g]; ring
+
 /-- Right translation preserves `(N, ψ)`-Whittaker equivariance. -/
 theorem isWhittakerEquivariant_rightTranslate {f : GL (Fin n) ℝ → ℂ}
     (h : IsWhittakerEquivariant ψ f) (g₀ : GL (Fin n) ℝ) :
     IsWhittakerEquivariant ψ (fun g ↦ f (g * g₀)) := fun x g ↦ by
   dsimp only; rw [mul_assoc, h x (g * g₀)]
+
 /-- `rightLieDeriv X` preserves `(N, ψ)`-Whittaker equivariance on functions differentiable along
 `t ↦ g * expGL (t • X)`. -/
 theorem isWhittakerEquivariant_rightLieDeriv (X : Matrix (Fin n) (Fin n) ℝ) {f : GL (Fin n) ℝ → ℂ}
@@ -893,6 +966,7 @@ norm from `Matrix.Norms.Operator`) for functions on `GL (Fin n) ℝ`. -/
 def HasModerateGrowth (f : GL (Fin n) ℝ → ℂ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ g : GL (Fin n) ℝ,
     ‖f g‖ ≤ C * (‖(g : Matrix (Fin n) (Fin n) ℝ)‖ + ‖(g⁻¹ : Matrix (Fin n) (Fin n) ℝ)‖) ^ k
+
 /-- Quantifier characterization of `Matrix.GL.HasModerateGrowth`. -/
 theorem hasModerateGrowth_def (f : GL (Fin n) ℝ → ℂ) : HasModerateGrowth f ↔
     ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ g : GL (Fin n) ℝ,
@@ -913,9 +987,11 @@ private lemma one_le_norm_add_norm_inv (hn : 0 < n) (g : GL (Fin n) ℝ) :
 /-- The zero function on `GL (Fin n) ℝ` has moderate growth. -/
 theorem hasModerateGrowth_zero (n : ℕ) : HasModerateGrowth (0 : GL (Fin n) ℝ → ℂ) :=
   ⟨1, one_pos, 0, fun _ ↦ by simp⟩
+
 /-- Constant functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_const (c : ℂ) : HasModerateGrowth (fun _ : GL (Fin n) ℝ ↦ c) :=
   ⟨‖c‖ + 1, by positivity, 0, fun _ ↦ by simp⟩
+
 /-- Sums of moderate-growth functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_add {f₁ f₂ : GL (Fin n) ℝ → ℂ} (h₁ : HasModerateGrowth f₁)
     (h₂ : HasModerateGrowth f₂) : HasModerateGrowth (f₁ + f₂) := by
@@ -931,6 +1007,7 @@ theorem hasModerateGrowth_add {f₁ f₂ : GL (Fin n) ℝ → ℂ} (h₁ : HasMo
       rw [add_mul]; exact add_le_add
         (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ h1 (le_max_left _ _)) hC₁.le)
         (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ h1 (le_max_right _ _)) hC₂.le)
+
 /-- Scalar multiples of moderate-growth functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_smul (a : ℂ) {f : GL (Fin n) ℝ → ℂ} (h : HasModerateGrowth f) :
     HasModerateGrowth (a • f) := by
@@ -938,13 +1015,16 @@ theorem hasModerateGrowth_smul (a : ℂ) {f : GL (Fin n) ℝ → ℂ} (h : HasMo
   refine ⟨(‖a‖ + 1) * C, mul_pos (by positivity) hC, k, fun g ↦ ?_⟩
   simpa only [Pi.smul_apply, smul_eq_mul, norm_mul, mul_assoc] using mul_le_mul
     (by linarith [norm_nonneg a] : ‖a‖ ≤ ‖a‖ + 1) (hf g) (norm_nonneg _) (by positivity)
+
 /-- Negations of moderate-growth functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_neg {f : GL (Fin n) ℝ → ℂ} (h : HasModerateGrowth f) :
     HasModerateGrowth (-f) := by simpa using hasModerateGrowth_smul (-1 : ℂ) h
+
 /-- Differences of moderate-growth functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_sub {f₁ f₂ : GL (Fin n) ℝ → ℂ} (h₁ : HasModerateGrowth f₁)
     (h₂ : HasModerateGrowth f₂) : HasModerateGrowth (f₁ - f₂) := by
   rw [sub_eq_add_neg]; exact hasModerateGrowth_add h₁ (hasModerateGrowth_neg h₂)
+
 /-- Products of moderate-growth functions on `GL (Fin n) ℝ` have moderate growth. -/
 theorem hasModerateGrowth_mul {f₁ f₂ : GL (Fin n) ℝ → ℂ} (h₁ : HasModerateGrowth f₁)
     (h₂ : HasModerateGrowth f₂) : HasModerateGrowth (f₁ * f₂) := by
@@ -996,15 +1076,18 @@ theorem hasModerateGrowth_leftTranslate {f : GL (Fin n) ℝ → ℂ} (h : HasMod
 to `ψ_c`. -/
 def whittakerScaleDiag (c : Fin (n - 1) → ℝ) (r : Fin n) : ℝ :=
   ∏ j : Fin (n - 1), if r.1 ≤ j.1 then c j else 1
+
 /-- Definitional unfolding of `Matrix.GL.whittakerScaleDiag`. -/
 theorem whittakerScaleDiag_def (c : Fin (n - 1) → ℝ) (r : Fin n) :
     whittakerScaleDiag c r = ∏ j : Fin (n - 1), if r.1 ≤ j.1 then c j else 1 := by
   rw [whittakerScaleDiag]
+
 /-- Nonvanishing of `whittakerScaleDiag c r` whenever all components `c i` are nonzero. -/
 theorem whittakerScaleDiag_ne_zero {c : Fin (n - 1) → ℝ} (hc : ∀ i, c i ≠ 0) (r : Fin n) :
     whittakerScaleDiag c r ≠ 0 := by
   rw [whittakerScaleDiag_def, Finset.prod_ne_zero_iff]
   intro j _; split_ifs <;> [exact hc j; exact one_ne_zero]
+
 /-- Ratio recurrence along superdiagonal indices: `d_i = c_i * d_{i+1}`. -/
 theorem whittakerScaleDiag_superDiag (c : Fin (n - 1) → ℝ) (i : Fin (n - 1)) :
     whittakerScaleDiag c (superDiagRow i) = c i * whittakerScaleDiag c (superDiagCol i) := by
@@ -1023,16 +1106,19 @@ theorem whittakerScaleDiag_superDiag (c : Fin (n - 1) → ℝ) (i : Fin (n - 1))
 conjugation shift `Ξ_c`. -/
 def whittakerScaleMatrix (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0) : GL (Fin n) ℝ :=
   TauCeti.diagGL fun r ↦ Units.mk0 (whittakerScaleDiag c r) (whittakerScaleDiag_ne_zero hc r)
+
 /-- Definitional unfolding of `Matrix.GL.whittakerScaleMatrix`. -/
 theorem whittakerScaleMatrix_def (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0) :
     whittakerScaleMatrix c hc = TauCeti.diagGL fun r ↦
       Units.mk0 (whittakerScaleDiag c r) (whittakerScaleDiag_ne_zero hc r) := by
   rw [whittakerScaleMatrix]
+
 /-- Matrix coercion of `whittakerScaleMatrix c hc` as a diagonal matrix. -/
 @[simp] theorem coe_whittakerScaleMatrix (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0) :
     (whittakerScaleMatrix c hc : Matrix (Fin n) (Fin n) ℝ) =
       Matrix.diagonal (whittakerScaleDiag c) := by
   rw [whittakerScaleMatrix_def, TauCeti.diagGL_coe]; rfl
+
 /-- Matrix coercion of the inverse `(whittakerScaleMatrix c hc)⁻¹`. -/
 theorem coe_whittakerScaleMatrix_inv (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0) :
     ((whittakerScaleMatrix c hc)⁻¹ : Matrix (Fin n) (Fin n) ℝ) =
@@ -1061,6 +1147,7 @@ def whittakerScaleConj (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     diag_conj_mem_upperUnitriangular (whittakerScaleDiag c) (whittakerScaleDiag_ne_zero hc)
       (whittakerScaleMatrix c hc) (coe_whittakerScaleMatrix c hc)
       (by rw [Matrix.coe_units_inv, coe_whittakerScaleMatrix_inv]) x⟩
+
 /-- Definitional unfolding of `Matrix.GL.whittakerScaleConj`. -/
 theorem whittakerScaleConj_def (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (x : TauCeti.upperUnitriangularGroup (Fin n) ℝ) :
@@ -1100,14 +1187,17 @@ def whittakerSmoothSubmodule (n : ℕ)
   smul_mem' a _ h := fun x g ↦ by
     simp only [ContMDiffMap.complex_smul_apply]
     simpa [Pi.smul_apply, smul_eq_mul] using isWhittakerEquivariant_smul a h x g
+
 /-- Definitional unfolding of `Matrix.GL.whittakerSmoothSubmodule` as a set. -/
 theorem whittakerSmoothSubmodule_def (n : ℕ)
     (ψ : TauCeti.upperUnitriangularGroup (Fin n) ℝ →* ℂˣ) :
     (whittakerSmoothSubmodule n ψ : Set (SmoothFun n)) =
       {f : SmoothFun n | IsWhittakerEquivariant ψ f} := by rw [whittakerSmoothSubmodule]; rfl
+
 /-- Membership characterization in `whittakerSmoothSubmodule n ψ`. -/
 @[simp] theorem mem_whittakerSmoothSubmodule_iff {f : SmoothFun n} :
     f ∈ whittakerSmoothSubmodule n ψ ↔ IsWhittakerEquivariant ψ f := Iff.rfl
+
 /-- `whittakerSmoothSubmodule n ψ` is stable under right translations. -/
 theorem rightTranslate_mem_whittakerSmoothSubmodule {f : SmoothFun n}
     (hf : f ∈ whittakerSmoothSubmodule n ψ) (g₀ : GL (Fin n) ℝ) :
@@ -1115,6 +1205,7 @@ theorem rightTranslate_mem_whittakerSmoothSubmodule {f : SmoothFun n}
   rw [mem_whittakerSmoothSubmodule_iff] at hf ⊢
   exact fun x g ↦ by simpa only [rightTranslate_apply] using
     isWhittakerEquivariant_rightTranslate hf g₀ x g
+
 /-- `whittakerSmoothSubmodule n ψ` is stable under real directional derivatives `rightLieOp`. -/
 theorem rightLieOp_mem_whittakerSmoothSubmodule (X : Matrix (Fin n) (Fin n) ℝ) {f : SmoothFun n}
     (hf : f ∈ whittakerSmoothSubmodule n ψ) :
@@ -1123,6 +1214,7 @@ theorem rightLieOp_mem_whittakerSmoothSubmodule (X : Matrix (Fin n) (Fin n) ℝ)
   intro x g; rw [rightLieOp_apply, rightLieOp_apply]
   exact isWhittakerEquivariant_rightLieDeriv X hf
     (fun h ↦ (hasDerivAt_rightLieDeriv X f h).differentiableAt) x g
+
 /-- `whittakerSmoothSubmodule n ψ` is stable under complexified Lie operators `complexLieOp`. -/
 theorem complexLieOp_mem_whittakerSmoothSubmodule (Z : Matrix (Fin n) (Fin n) ℂ) {f : SmoothFun n}
     (hf : f ∈ whittakerSmoothSubmodule n ψ) :
@@ -1130,6 +1222,7 @@ theorem complexLieOp_mem_whittakerSmoothSubmodule (Z : Matrix (Fin n) (Fin n) �
   rw [complexLieOp_def, LinearMap.add_apply, LinearMap.smul_apply]
   exact Submodule.add_mem _ (rightLieOp_mem_whittakerSmoothSubmodule _ hf)
     (Submodule.smul_mem _ _ (rightLieOp_mem_whittakerSmoothSubmodule _ hf))
+
 /-- `whittakerSmoothSubmodule n ψ` is stable under the universal enveloping action
 `rightUEAAction`. -/
 theorem rightUEAAction_mem_whittakerSmoothSubmodule
@@ -1152,12 +1245,14 @@ def whittakerRightTranslateRep (n : ℕ) (ψ : TauCeti.upperUnitriangularGroup (
       map_smul' := fun c _ ↦ Subtype.ext (map_smul _ c _) }
   map_one' := by ext; simp
   map_mul' _ _ := by ext; simp [mul_assoc]
+
 /-- Definitional unfolding of `Matrix.GL.whittakerRightTranslateRep`. -/
 theorem whittakerRightTranslateRep_def (n : ℕ)
     (ψ : TauCeti.upperUnitriangularGroup (Fin n) ℝ →* ℂˣ) (g₀ : GL (Fin n) ℝ)
     (f : whittakerSmoothSubmodule n ψ) :
     (whittakerRightTranslateRep n ψ g₀ f : SmoothFun n) = rightTranslate g₀ f.1 := by
   rw [whittakerRightTranslateRep]; rfl
+
 /-- Pointwise evaluation of `whittakerRightTranslateRep n ψ g₀ f`. -/
 @[simp] theorem whittakerRightTranslateRep_apply (g₀ : GL (Fin n) ℝ)
     (f : whittakerSmoothSubmodule n ψ) (g : GL (Fin n) ℝ) :
@@ -1207,23 +1302,27 @@ def whittakerScaleEquiv (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0) :
     ⟨leftTranslate (whittakerScaleMatrix c hc)⁻¹ f.1, leftTranslate_whittakerScale_inv_mem hc f.2⟩
   left_inv _ := Subtype.ext (by ext; simp [← mul_assoc])
   right_inv _ := Subtype.ext (by ext; simp [← mul_assoc])
+
 /-- Definitional unfolding of `Matrix.GL.whittakerScaleEquiv`. -/
 theorem whittakerScaleEquiv_def (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (f : whittakerSmoothSubmodule n (unipotentCharHom (fun _ ↦ 1))) :
     (whittakerScaleEquiv c hc f : SmoothFun n) =
       leftTranslate (whittakerScaleMatrix c hc) f.1 := by rw [whittakerScaleEquiv]; rfl
+
 /-- Pointwise evaluation of `whittakerScaleEquiv c hc f`. -/
 @[simp] theorem whittakerScaleEquiv_apply (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (f : whittakerSmoothSubmodule n (unipotentCharHom (fun _ ↦ 1))) (g : GL (Fin n) ℝ) :
     ((whittakerScaleEquiv c hc f : whittakerSmoothSubmodule n (unipotentCharHom c)) :
         SmoothFun n) g = f.1 (whittakerScaleMatrix c hc * g) := by
   rw [whittakerScaleEquiv_def, leftTranslate_apply]
+
 /-- Pointwise evaluation of `(whittakerScaleEquiv c hc).symm f`. -/
 @[simp] theorem whittakerScaleEquiv_symm_apply (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (f : whittakerSmoothSubmodule n (unipotentCharHom c)) (g : GL (Fin n) ℝ) :
     (((whittakerScaleEquiv c hc).symm f :
         whittakerSmoothSubmodule n (unipotentCharHom (fun _ ↦ 1))) : SmoothFun n) g =
       f.1 ((whittakerScaleMatrix c hc)⁻¹ * g) := by rw [whittakerScaleEquiv]; simp
+
 /-- `whittakerScaleEquiv c hc` intertwines right translations. -/
 theorem whittakerScaleEquiv_rightTranslate (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (g₀ : GL (Fin n) ℝ) (f : whittakerSmoothSubmodule n (unipotentCharHom (fun _ ↦ 1))) :
@@ -1231,6 +1330,7 @@ theorem whittakerScaleEquiv_rightTranslate (c : Fin (n - 1) → ℝ) (hc : ∀ i
         (whittakerRightTranslateRep n (unipotentCharHom (fun _ ↦ 1)) g₀ f) : SmoothFun n) =
       (whittakerRightTranslateRep n (unipotentCharHom c) g₀ (whittakerScaleEquiv c hc f) :
         SmoothFun n) := by ext; simp [mul_assoc]
+
 /-- `whittakerScaleEquiv c hc` intertwines the universal enveloping action `rightUEAAction`. -/
 theorem whittakerScaleEquiv_rightUEAAction (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (u : UniversalEnvelopingAlgebra ℂ (Matrix (Fin n) (Fin n) ℂ))
@@ -1239,6 +1339,7 @@ theorem whittakerScaleEquiv_rightUEAAction (c : Fin (n - 1) → ℝ) (hc : ∀ i
         rightUEAAction_mem_whittakerSmoothSubmodule u f.2⟩ : SmoothFun n) =
       rightUEAAction n u (whittakerScaleEquiv c hc f : SmoothFun n) :=
   (rightUEAAction_apply_comp_leftTranslate (whittakerScaleMatrix c hc) u f.1).symm
+
 /-- `whittakerScaleEquiv c hc` preserves moderate growth. -/
 theorem hasModerateGrowth_whittakerScaleEquiv (c : Fin (n - 1) → ℝ) (hc : ∀ i, c i ≠ 0)
     (f : whittakerSmoothSubmodule n (unipotentCharHom (fun _ ↦ 1)))

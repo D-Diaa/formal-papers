@@ -45,17 +45,22 @@ section SetDist
 variable (Γ : SerreGraph.{u, v})
 /-- Set-to-set path distance `inf {d(a, b) | a ∈ A, b ∈ B}` between vertex sets `A, B ⊆ Γ.V`. -/
 noncomputable def setDist (A B : Set Γ.V) : ℕ := sInf {n : ℕ | ∃ a ∈ A, ∃ b ∈ B, Γ.dist a b = n}
+
 /-- Point-to-set path distance `d(x, C) = d({x}, C)` from a vertex `x` to `C ⊆ Γ.V`. -/
 noncomputable def pointSetDist (x : Γ.V) (C : Set Γ.V) : ℕ := Γ.setDist {x} C
+
 /-- Definitional unfolding of `TauCeti.SerreGraph.setDist`. -/
 theorem setDist_def (A B : Set Γ.V) :
     Γ.setDist A B = sInf {n : ℕ | ∃ a ∈ A, ∃ b ∈ B, Γ.dist a b = n} := (rfl)
+
 /-- Definitional unfolding of `TauCeti.SerreGraph.pointSetDist`. -/
 theorem pointSetDist_def (x : Γ.V) (C : Set Γ.V) : Γ.pointSetDist x C = Γ.setDist {x} C := (rfl)
+
 /-- Expresses `Γ.pointSetDist x C` as the infimum of `{Γ.dist x y | y ∈ C}`. -/
 theorem pointSetDist_eq_sInf (x : Γ.V) (C : Set Γ.V) :
     Γ.pointSetDist x C = sInf {n : ℕ | ∃ y ∈ C, Γ.dist x y = n} := by
   simp [pointSetDist_def, setDist_def]
+
 /-- Symmetry of set-to-set distance: `Γ.setDist A B = Γ.setDist B A`. -/
 theorem setDist_comm (A B : Set Γ.V) : Γ.setDist A B = Γ.setDist B A := by
   rw [setDist_def, setDist_def]; congr 1; ext n; exact
@@ -65,6 +70,7 @@ variable {Γ} {A B : Set Γ.V} {a b : Γ.V}
 /-- The set-to-set distance `Γ.setDist A B` is bounded above by `Γ.dist a b` for `a ∈ A, b ∈ B`. -/
 theorem setDist_le_dist (ha : a ∈ A) (hb : b ∈ B) : Γ.setDist A B ≤ Γ.dist a b :=
   Nat.sInf_le (s := {n : ℕ | ∃ a ∈ A, ∃ b ∈ B, Γ.dist a b = n}) ⟨a, ha, b, hb, rfl⟩
+
 /-- For nonempty vertex sets `A, B ⊆ Γ.V`, `Γ.setDist A B` is attained by some pair `a ∈ A`,
 `b ∈ B`. -/
 theorem exists_mem_dist_eq_setDist (hA : A.Nonempty) (hB : B.Nonempty) :
@@ -78,50 +84,64 @@ variable {Γ : SerreGraph.{u, v}} {a b c v : Γ.V}
 /-- The unique reduced path `[a, b]` from `a` to `b` in a Serre tree. -/
 noncomputable def IsTree.reducedPath (hT : Γ.IsTree) (a b : Γ.V) : Γ.Path a b :=
   (hT.existsUnique_isReduced a b).choose
+
 /-- Definitional unfolding of `TauCeti.SerreGraph.IsTree.reducedPath`. -/
 theorem IsTree.reducedPath_def (hT : Γ.IsTree) (a b : Γ.V) :
     hT.reducedPath a b = (hT.existsUnique_isReduced a b).choose := (rfl)
+
 /-- The canonical geodesic `hT.reducedPath a b` is reduced. -/
 @[simp] theorem IsTree.reducedPath_isReduced (hT : Γ.IsTree) (a b : Γ.V) :
     Path.IsReduced Γ (hT.reducedPath a b) := (hT.existsUnique_isReduced a b).choose_spec.1
+
 /-- Every reduced path from `a` to `b` in a Serre tree equals `hT.reducedPath a b`. -/
 theorem IsTree.eq_reducedPath_of_isReduced (hT : Γ.IsTree) {p : Γ.Path a b}
     (hp : Path.IsReduced Γ p) : p = hT.reducedPath a b :=
   (hT.existsUnique_isReduced a b).choose_spec.2 p hp
+
 /-- The length of `hT.reducedPath a b` equals the path distance `Γ.dist a b`. -/
 @[simp] theorem IsTree.length_reducedPath_eq_dist (hT : Γ.IsTree) (a b : Γ.V) :
     (hT.reducedPath a b).length = Γ.dist a b :=
   (hT.isAcyclic.dist_eq_length (hT.reducedPath_isReduced a b)).symm
+
 /-- The reduced path from a vertex `a` to itself is `Quiver.Path.nil`. -/
 @[simp] theorem IsTree.reducedPath_self (hT : Γ.IsTree) (a : Γ.V) :
     hT.reducedPath a a = Quiver.Path.nil :=
   (hT.eq_reducedPath_of_isReduced (Path.isReduced_nil Γ a)).symm
+
 /-- Reversing `hT.reducedPath a b` gives `hT.reducedPath b a`. -/
 @[simp] theorem IsTree.reducedPath_reverse (hT : Γ.IsTree) (a b : Γ.V) :
     (hT.reducedPath a b).reverse = hT.reducedPath b a :=
   hT.eq_reducedPath_of_isReduced ((Path.isReduced_reverse Γ _).mpr (hT.reducedPath_isReduced a b))
+
 /-- The set of vertices visited by a path `p : Γ.Path a b`. -/
 def Path.vertexSet (Γ : SerreGraph.{u, v}) {a b : Γ.V} (p : Γ.Path a b) : Set Γ.V :=
   {v | v = a ∨ ∃ e ∈ Path.darts Γ p, Γ.tgt e = v}
+
 /-- Definitional unfolding of `TauCeti.SerreGraph.Path.vertexSet`. -/
 theorem Path.vertexSet_def (Γ : SerreGraph.{u, v}) {a b : Γ.V} (p : Γ.Path a b) :
     Path.vertexSet Γ p = {v | v = a ∨ ∃ e ∈ Path.darts Γ p, Γ.tgt e = v} := (rfl)
+
 /-- Membership characterization of `TauCeti.SerreGraph.Path.vertexSet`. -/
 @[simp, grind =] theorem Path.mem_vertexSet_iff (p : Γ.Path a b) (v : Γ.V) :
     v ∈ Path.vertexSet Γ p ↔ v = a ∨ ∃ e ∈ Path.darts Γ p, Γ.tgt e = v := Iff.rfl
+
 /-- The starting vertex `a` of `p : Γ.Path a b` lies in `Path.vertexSet Γ p`. -/
 theorem Path.start_mem_vertexSet (p : Γ.Path a b) : a ∈ Path.vertexSet Γ p := Or.inl rfl
+
 /-- The terminal vertex `b` of `p : Γ.Path a b` lies in `Path.vertexSet Γ p`. -/
 theorem Path.end_mem_vertexSet (p : Γ.Path a b) : b ∈ Path.vertexSet Γ p := by
   cases p with | nil => exact Or.inl rfl | cons _ e => exact Or.inr ⟨e.1, by simp, e.2.2⟩
+
 /-- The target vertex of every dart along `p` lies in `Path.vertexSet Γ p`. -/
 theorem Path.tgt_mem_vertexSet (p : Γ.Path a b) {e : Γ.E} (he : e ∈ Path.darts Γ p) :
     Γ.tgt e ∈ Path.vertexSet Γ p := Or.inr ⟨e, he, rfl⟩
+
 /-- The source vertex of every dart along `p` lies in `Path.vertexSet Γ p`. -/
 theorem Path.src_mem_vertexSet (p : Γ.Path a b) {e : Γ.E} (he : e ∈ Path.darts Γ p) :
     Γ.src e ∈ Path.vertexSet Γ p := by
   obtain ⟨q, _, rfl⟩ := Path.exists_eq_cons_comp_of_mem_darts Γ p he
   cases q with | nil => exact Or.inl rfl | cons _ f => exact Or.inr ⟨f.1, by simp, f.2.2⟩
+
 /-- The vertex set of a concatenated path `p.comp q` is the union of the vertex sets of `p` and
 `q`. -/
 theorem Path.vertexSet_comp (p : Γ.Path a b) (q : Γ.Path b c) :
@@ -134,6 +154,7 @@ theorem Path.vertexSet_comp (p : Γ.Path a b) (q : Γ.Path b c) :
   · exact Or.inr ⟨e, Or.inl he, rfl⟩
   · exact (Path.end_mem_vertexSet p).imp id fun ⟨e, he, h⟩ ↦ ⟨e, Or.inl he, h⟩
   · exact Or.inr ⟨e, Or.inr he, rfl⟩
+
 /-- Reversing a path preserves its vertex set. -/
 @[simp] theorem Path.vertexSet_reverse (p : Γ.Path a b) :
     Path.vertexSet Γ p.reverse = Path.vertexSet Γ p := by
@@ -155,6 +176,7 @@ private theorem Path.exists_split_of_mem_vertexSet (p : Γ.Path a b) (hv : v ∈
   · exact ⟨.nil, p, (Quiver.Path.nil_comp p).symm⟩
   · obtain ⟨q, r, rfl⟩ := Path.exists_eq_cons_comp_of_mem_darts Γ p he
     exact ⟨q.cons (Γ.dart e), r, rfl⟩
+
 /-- In a Serre tree, the vertex set of `[a, b]` is convex. -/
 theorem IsTree.isConvex_vertexSet (hT : Γ.IsTree) (a b : Γ.V) :
     Γ.IsConvex (Path.vertexSet Γ (hT.reducedPath a b)) :=
@@ -182,28 +204,34 @@ private theorem IsTree.exists_gate (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : 
   exact ⟨p, hp, fun e he ↦ (hqC e he).2, fun y hy ↦ hT.eq_reducedPath_of_isReduced
     (hC.isReduced_comp hp hy (hT.reducedPath_isReduced a p)
       (fun e he ↦ (hqC e (List.mem_of_mem_getLast? he)).2) (hT.reducedPath_isReduced p y))⟩
+
 /-- Nearest-point projection `π_C(x)` onto a nonempty convex vertex subset `C ⊆ Γ.V`. -/
 noncomputable def IsTree.proj (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty) (x : Γ.V) :
     Γ.V := (hT.exists_gate hC hne x).choose
+
 /-- The nearest-point projection `hT.proj hC hne x` belongs to `C`. -/
 theorem IsTree.proj_mem (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty) (x : Γ.V) :
     hT.proj hC hne x ∈ C := (hT.exists_gate hC hne x).choose_spec.1
+
 /-- Every dart along the reduced path from `x` to `hT.proj hC hne x` has source outside `C`. -/
 theorem IsTree.src_notMem_of_mem_darts_reducedPath_proj (hT : Γ.IsTree) (hC : Γ.IsConvex C)
     (hne : C.Nonempty) (x : Γ.V) {e : Γ.E}
     (he : e ∈ Path.darts Γ (hT.reducedPath x (hT.proj hC hne x))) : Γ.src e ∉ C :=
   (hT.exists_gate hC hne x).choose_spec.2.1 e he
+
 /-- For any `y ∈ C`, the reduced path from `x` to `y` factors through `hT.proj hC hne x`. -/
 theorem IsTree.reducedPath_proj_comp (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     (x : Γ.V) {y : Γ.V} (hy : y ∈ C) :
     (hT.reducedPath x (hT.proj hC hne x)).comp (hT.reducedPath (hT.proj hC hne x) y) =
       hT.reducedPath x y := (hT.exists_gate hC hne x).choose_spec.2.2 y hy
+
 /-- Gate distance identity `d(x, y) = d(x, π_C(x)) + d(π_C(x), y)` for `y ∈ C`. -/
 theorem IsTree.dist_eq_add_dist_proj (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     (x y : Γ.V) (hy : y ∈ C) :
     Γ.dist x y = Γ.dist x (hT.proj hC hne x) + Γ.dist (hT.proj hC hne x) y := by
   simpa only [Quiver.Path.length_comp, hT.length_reducedPath_eq_dist] using
     congrArg Quiver.Path.length (hT.reducedPath_proj_comp hC hne x hy).symm
+
 /-- The distance from `x` to `hT.proj hC hne x` equals `Γ.pointSetDist x C`. -/
 theorem IsTree.dist_proj_eq_pointSetDist (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     (x : Γ.V) : Γ.dist x (hT.proj hC hne x) = Γ.pointSetDist x C := by
@@ -212,6 +240,7 @@ theorem IsTree.dist_proj_eq_pointSetDist (hT : Γ.IsTree) (hC : Γ.IsConvex C) (
   obtain ⟨a, ha, y, hy, hd⟩ := Γ.exists_mem_dist_eq_setDist (Set.singleton_nonempty x) hne
   obtain rfl := Set.mem_singleton_iff.mp ha; rw [← hd, hT.dist_eq_add_dist_proj hC hne a y hy]
   exact Nat.le_add_right _ _
+
 /-- Nearest-point characterization of `hT.proj hC hne x` among vertices of `C`. -/
 theorem IsTree.eq_proj_iff_dist_le (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     {x p : Γ.V} : p = hT.proj hC hne x ↔ p ∈ C ∧ ∀ y ∈ C, Γ.dist x p ≤ Γ.dist x y := by
@@ -219,6 +248,7 @@ theorem IsTree.eq_proj_iff_dist_le (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : 
   · rw [hT.dist_eq_add_dist_proj hC hne x y hy]; exact Nat.le_add_right _ _
   · have := hle _ (hT.proj_mem hC hne x); have := hT.dist_eq_add_dist_proj hC hne x p hp
     exact ((dist_eq_zero_iff (hT.nonempty_path _ _)).mp (by omega : Γ.dist _ p = 0)).symm
+
 /-- Gate characterization of `hT.proj hC hne x` among vertices of `C`. -/
 theorem IsTree.eq_proj_iff_gate (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     {x p : Γ.V} :
@@ -226,29 +256,35 @@ theorem IsTree.eq_proj_iff_gate (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.N
   refine ⟨fun h ↦ h ▸ ⟨hT.proj_mem hC hne x, fun y hy ↦ hT.dist_eq_add_dist_proj hC hne x y hy⟩,
     fun ⟨hp, hg⟩ ↦ (hT.eq_proj_iff_dist_le hC hne).mpr ⟨hp, fun y hy ↦ ?_⟩⟩
   rw [hg y hy]; exact Nat.le_add_right _ _
+
 /-- Existence and uniqueness of the nearest vertex in a nonempty convex subset `C` to `x`. -/
 theorem IsTree.existsUnique_dist_eq_pointSetDist (hT : Γ.IsTree) (hC : Γ.IsConvex C)
     (hne : C.Nonempty) (x : Γ.V) : ∃! p : Γ.V, p ∈ C ∧ Γ.dist x p = Γ.pointSetDist x C :=
   ⟨hT.proj hC hne x, ⟨hT.proj_mem hC hne x, hT.dist_proj_eq_pointSetDist hC hne x⟩,
     fun _ ⟨hp, hdp⟩ ↦ (hT.eq_proj_iff_dist_le hC hne).mpr
       ⟨hp, fun _ hy ↦ hdp.le.trans (Γ.setDist_le_dist (Set.mem_singleton x) hy)⟩⟩
+
 /-- Existence and uniqueness of the gate of `x` in a nonempty convex subset `C`. -/
 theorem IsTree.existsUnique_gate (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty) (x : Γ.V) :
     ∃! p : Γ.V, p ∈ C ∧ ∀ y ∈ C, Γ.dist x y = Γ.dist x p + Γ.dist p y :=
   ⟨hT.proj hC hne x, ⟨hT.proj_mem hC hne x, fun y hy ↦ hT.dist_eq_add_dist_proj hC hne x y hy⟩,
     fun _ hp ↦ (hT.eq_proj_iff_gate hC hne).mpr hp⟩
+
 /-- The projection `hT.proj hC hne x` equals `x` if and only if `x ∈ C`. -/
 @[simp] theorem IsTree.proj_eq_self_iff (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     {x : Γ.V} : hT.proj hC hne x = x ↔ x ∈ C :=
   ⟨fun h ↦ h ▸ hT.proj_mem hC hne x,
     fun hx ↦ ((hT.eq_proj_iff_dist_le hC hne).mpr ⟨hx, fun _ _ ↦ by simp⟩).symm⟩
+
 /-- The projection `hT.proj hC hne` fixes every vertex `x ∈ C`. -/
 @[simp] theorem IsTree.proj_of_mem (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     {x : Γ.V} (hx : x ∈ C) : hT.proj hC hne x = x := (hT.proj_eq_self_iff hC hne).mpr hx
+
 /-- Idempotence of nearest-point projection onto a nonempty convex subset. -/
 @[simp] theorem IsTree.proj_idem (hT : Γ.IsTree) (hC : Γ.IsConvex C) (hne : C.Nonempty) (x : Γ.V) :
     hT.proj hC hne (hT.proj hC hne x) = hT.proj hC hne x :=
   hT.proj_of_mem hC hne (hT.proj_mem hC hne x)
+
 private theorem IsTree.reducedPath_comp_of_mem_vertexSet (hT : Γ.IsTree) {a b v : Γ.V}
     (hv : v ∈ Path.vertexSet Γ (hT.reducedPath a b)) :
     (hT.reducedPath a v).comp (hT.reducedPath v b) = hT.reducedPath a b := by
@@ -256,6 +292,7 @@ private theorem IsTree.reducedPath_comp_of_mem_vertexSet (hT : Γ.IsTree) {a b v
   have hred := hqr ▸ hT.reducedPath_isReduced a b
   exact (hT.eq_reducedPath_of_isReduced (hred.of_comp_left Γ)) ▸
     (hT.eq_reducedPath_of_isReduced (hred.of_comp_right Γ)) ▸ hqr.symm
+
 private theorem IsTree.mem_vertexSet_reducedPath_iff_dist (hT : Γ.IsTree) {a b v : Γ.V} :
     v ∈ Path.vertexSet Γ (hT.reducedPath a b) ↔ Γ.dist a b = Γ.dist a v + Γ.dist v b := by
   refine ⟨fun hv ↦ ?_, fun hd ↦ ?_⟩
@@ -269,6 +306,7 @@ private theorem IsTree.mem_vertexSet_reducedPath_iff_dist (hT : Γ.IsTree) {a b 
     rw [dist_comm v a, dist_comm (hT.proj hC hne v) a] at hpa
     have hvp : v = hT.proj hC hne v := (dist_eq_zero_iff (hT.nonempty_path _ _)).mp (by omega)
     exact hvp.symm ▸ hT.proj_mem hC hne v
+
 private theorem IsTree.dist_between_of_mem_vertexSet (hT : Γ.IsTree) {a b u v : Γ.V}
     (hu : u ∈ Path.vertexSet Γ (hT.reducedPath a b))
     (hv : v ∈ Path.vertexSet Γ (hT.reducedPath a b)) :
@@ -280,6 +318,7 @@ private theorem IsTree.dist_between_of_mem_vertexSet (hT : Γ.IsTree) {a b u v :
   · have := hT.mem_vertexSet_reducedPath_iff_dist.mp hv
     have := hT.mem_vertexSet_reducedPath_iff_dist.mp hu
     have := hT.mem_vertexSet_reducedPath_iff_dist.mp hvb; rw [dist_comm u v]; omega
+
 private theorem IsTree.exists_dist_eq_and_add_eq (hT : Γ.IsTree) (a b : Γ.V) {k : ℕ}
     (hk : k ≤ Γ.dist a b) : ∃ v : Γ.V, Γ.dist a v = k ∧ Γ.dist a b = Γ.dist a v + Γ.dist v b := by
   have hsp : ∀ {x y : Γ.V} (p : Γ.Path x y), ∀ n ≤ p.length,
@@ -301,6 +340,7 @@ private theorem IsTree.exists_dist_eq_and_add_eq (hT : Γ.IsTree) (a b : Γ.V) {
   have hl := congrArg Quiver.Path.length hqr
   rw [Quiver.Path.length_comp, hT.length_reducedPath_eq_dist] at hl
   exact ⟨v, h1.trans hq, by omega⟩
+
 /-- Graph automorphisms preserve convexity of vertex subsets. -/
 theorem Aut.isConvex_smul (φ : Γ.Aut) (hC : Γ.IsConvex C) : Γ.IsConvex (φ • C) :=
   isConvex_iff.mpr fun a ha b hb p hp e he ↦ by
@@ -313,6 +353,7 @@ theorem Aut.isConvex_smul (φ : Γ.Aut) (hC : Γ.IsConvex C) : Γ.IsConvex (φ �
       rw [Path.darts_cast, Aut.darts_smulPath]; exact List.mem_map_of_mem he
     refine Set.mem_smul_set.mpr ⟨Γ.src (φ⁻¹ • e), isConvex_iff.mp hC a₀ ha₀ b₀ hb₀ q hq _ heq, ?_⟩
     rw [Aut.src_smul, smul_inv_smul]
+
 /-- Equivariance of nearest-point projection onto a convex subset under graph automorphisms. -/
 theorem IsTree.proj_aut_smul (hT : Γ.IsTree) (φ : Γ.Aut) (hC : Γ.IsConvex C) (hne : C.Nonempty)
     (x : Γ.V) : hT.proj (φ.isConvex_smul hC) hne.smul_set (φ • x) = φ • hT.proj hC hne x := by
@@ -320,6 +361,7 @@ theorem IsTree.proj_aut_smul (hT : Γ.IsTree) (φ : Γ.Aut) (hC : Γ.IsConvex C)
     ⟨Set.mem_smul_set.mpr ⟨_, hT.proj_mem hC hne x, rfl⟩, fun y' hy' ↦ ?_⟩
   rcases Set.mem_smul_set.mp hy' with ⟨y, hy, rfl⟩
   simp only [Aut.dist_smul]; exact hT.dist_eq_add_dist_proj hC hne x y hy
+
 /-- Nearest-point projection onto a `φ`-invariant convex subset commutes with `φ`. -/
 theorem IsTree.proj_aut_smul_of_invariant (hT : Γ.IsTree) (φ : Γ.Aut) (hC : Γ.IsConvex C)
     (hne : C.Nonempty) (hinv : φ • C = C) (x : Γ.V) :
@@ -329,6 +371,7 @@ theorem IsTree.proj_aut_smul_of_invariant (hT : Γ.IsTree) (φ : Γ.Aut) (hC : �
       (Set.mem_smul_set.mpr ⟨hT.proj hC hne x, hT.proj_mem hC hne x, rfl⟩)
   · rcases Set.mem_smul_set.mp (hinv.symm ▸ hy) with ⟨y₀, hy₀, rfl⟩
     simp only [Aut.dist_smul]; exact hT.dist_eq_add_dist_proj hC hne x y₀ hy₀
+
 private theorem IsTree.exists_disjoint_bridge (hT : Γ.IsTree) (hd : Disjoint C₁ C₂)
     (hC₁ : Γ.IsConvex C₁) (hC₂ : Γ.IsConvex C₂) (hne₁ : C₁.Nonempty) (hne₂ : C₂.Nonempty) :
     ∃ c₁ ∈ C₁, ∃ c₂ ∈ C₂, (∀ e ∈ Path.darts Γ (hT.reducedPath c₁ c₂), Γ.tgt e ∉ C₁ ∧ Γ.src e ∉ C₂) ∧
@@ -348,12 +391,14 @@ private theorem IsTree.exists_disjoint_bridge (hT : Γ.IsTree) (hd : Disjoint C�
   have hf_not := (hqC f (List.mem_of_mem_head? hf)).1; rw [hfe, Γ.tgt_rev] at hf_not
   exact hf_not (isConvex_iff.mp hC₁ x₁ hx₁ c₁ hc₁ _ (hT.reducedPath_isReduced x₁ c₁) e
     (List.mem_of_mem_getLast? he))
+
 /-- The set-to-set distance between disjoint nonempty vertex sets in a tree is positive. -/
 theorem IsTree.setDist_pos_of_disjoint (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hne₁ : C₁.Nonempty)
     (hne₂ : C₂.Nonempty) : 0 < Γ.setDist C₁ C₂ := by
   obtain ⟨c₁, hc₁, c₂, hc₂, hmin⟩ := Γ.exists_mem_dist_eq_setDist hne₁ hne₂
   rw [← hmin]; refine Nat.pos_of_ne_zero fun h0 ↦ ?_
   exact Set.disjoint_left.mp hd hc₁ (((dist_eq_zero_iff (hT.nonempty_path c₁ c₂)).mp h0) ▸ hc₂)
+
 /-- Existence and uniqueness of the shortest bridge pair between disjoint nonempty convex
 subsets. -/
 theorem IsTree.existsUnique_bridge_pair (hT : Γ.IsTree) (hd : Disjoint C₁ C₂)
@@ -372,6 +417,7 @@ theorem IsTree.existsUnique_bridge_pair (hT : Γ.IsTree) (hd : Disjoint C₁ C�
   dsimp only at hx₁ hx₂ hxdist; have heq := hdist x₁ hx₁ x₂ hx₂; rw [hxdist, hset] at heq
   exact Prod.ext ((dist_eq_zero_iff (hT.nonempty_path _ _)).mp (by omega : Γ.dist x₁ c₁ = 0))
     ((dist_eq_zero_iff (hT.nonempty_path _ _)).mp (by omega : Γ.dist c₂ x₂ = 0)).symm
+
 private theorem IsTree.bridge_pair_eq (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ : Γ.IsConvex C₁)
     (hC₂ : Γ.IsConvex C₂) (hne₁ : C₁.Nonempty) (hne₂ : C₂.Nonempty) {c₁ c₂ : Γ.V} (hc₁ : c₁ ∈ C₁)
     (hc₂ : c₂ ∈ C₂) (hdist : Γ.dist c₁ c₂ = Γ.setDist C₁ C₂) :
@@ -386,6 +432,7 @@ private theorem IsTree.bridge_pair_eq (hT : Γ.IsTree) (hd : Disjoint C₁ C₂)
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj ((hT.existsUnique_bridge_pair hd hC₁ hC₂ hne₁ hne₂).unique
     ⟨hc₁, hc₂, hdist⟩ ⟨hc₁', hc₂', hc'_dist⟩)
   exact ⟨hqC, hdecomp⟩
+
 /-- Every reduced path between disjoint nonempty convex subsets `C₁` and `C₂` factors through their
 unique shortest bridge `[c₁, c₂]`. -/
 theorem IsTree.bridge_reducedPath_comp (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ : Γ.IsConvex C₁)
@@ -394,6 +441,7 @@ theorem IsTree.bridge_reducedPath_comp (hT : Γ.IsTree) (hd : Disjoint C₁ C₂
     (hx₁ : x₁ ∈ C₁) (hx₂ : x₂ ∈ C₂) :
     (hT.reducedPath x₁ c₁).comp ((hT.reducedPath c₁ c₂).comp (hT.reducedPath c₂ x₂)) =
       hT.reducedPath x₁ x₂ := (hT.bridge_pair_eq hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist).2 x₁ hx₁ x₂ hx₂
+
 /-- Distance decomposition across the shortest bridge `[c₁, c₂]` between disjoint nonempty convex
 subsets `C₁` and `C₂`. -/
 theorem IsTree.bridge_dist_eq (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ : Γ.IsConvex C₁)
@@ -404,6 +452,7 @@ theorem IsTree.bridge_dist_eq (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ 
   simpa only [Quiver.Path.length_comp, hT.length_reducedPath_eq_dist, hdist, add_assoc] using
     congrArg Quiver.Path.length
       (hT.bridge_reducedPath_comp hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist hx₁ hx₂).symm
+
 /-- Projecting any vertex of `C₂` onto a disjoint nonempty convex subset `C₁` yields the left
 bridge endpoint `c₁`. -/
 theorem IsTree.proj_left_eq_of_bridge (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ : Γ.IsConvex C₁)
@@ -414,6 +463,7 @@ theorem IsTree.proj_left_eq_of_bridge (hT : Γ.IsTree) (hd : Disjoint C₁ C₂)
   have h1 := hT.bridge_dist_eq hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist hx₁ hx₂
   have h2 := hT.bridge_dist_eq hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist hc₁ hx₂
   rw [dist_self, zero_add] at h2; rw [dist_comm x₂ x₁, dist_comm x₂ c₁, dist_comm c₁ x₁]; omega
+
 /-- Projecting any vertex of `C₁` onto a disjoint nonempty convex subset `C₂` yields the right
 bridge endpoint `c₂`. -/
 theorem IsTree.proj_right_eq_of_bridge (hT : Γ.IsTree) (hd : Disjoint C₁ C₂) (hC₁ : Γ.IsConvex C₁)
@@ -424,6 +474,7 @@ theorem IsTree.proj_right_eq_of_bridge (hT : Γ.IsTree) (hd : Disjoint C₁ C₂
   have h1 := hT.bridge_dist_eq hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist hx₁ hx₂
   have h2 := hT.bridge_dist_eq hd hC₁ hC₂ hne₁ hne₂ hc₁ hc₂ hdist hx₁ hc₂
   rw [dist_self, add_zero] at h2; omega
+
 private theorem IsTree.isConvex_of_isometric_int (hT : Γ.IsTree) {S : Set Γ.V} (α : ℤ → Γ.V)
     (hS : Set.range α = S) (hiso : ∀ m n : ℤ, Γ.dist (α m) (α n) = (m - n).natAbs) :
     Γ.IsConvex S :=
@@ -440,6 +491,7 @@ private theorem IsTree.isConvex_of_isometric_int (hT : Γ.IsTree) {S : Set Γ.V}
     have := hT.dist_between_of_mem_vertexSet hv hk_mem
     rw [(dist_eq_zero_iff (hT.nonempty_path _ _)).mp (by omega : Γ.dist (Γ.src e) (α k) = 0),
       ← hS]; exact ⟨k, rfl⟩
+
 private theorem IsTree.two_mul_dist_proj_vertexSet (hT : Γ.IsTree) (o x y : Γ.V) :
     (Γ.dist o x : ℤ) + Γ.dist o y - Γ.dist x y =
       2 * (Γ.dist o
@@ -450,6 +502,7 @@ private theorem IsTree.two_mul_dist_proj_vertexSet (hT : Γ.IsTree) (o x y : Γ.
   have hoy := hT.dist_eq_add_dist_proj hC hne y o (Path.start_mem_vertexSet _)
   have hxy := hT.dist_eq_add_dist_proj hC hne y x (Path.end_mem_vertexSet _)
   rw [dist_comm y o, dist_comm (hT.proj hC hne y) o] at hoy; rw [dist_comm y x] at hxy; omega
+
 private theorem IsTree.lyndon_ultrametric (hT : Γ.IsTree) (o x y z : Γ.V)
     (hlt : (Γ.dist o x : ℤ) + Γ.dist o z - Γ.dist x z <
       (Γ.dist o x : ℤ) + Γ.dist o y - Γ.dist x y) :
@@ -505,6 +558,7 @@ section MinSet
 variable {G : Type w} [Group G] (T : GTree.{u, v} G)
 /-- Minimal displacement set `Min_T(g) = {v : T.V | d(v, g • v) = ℓ(g)}` of `g : G`. -/
 def minSet (g : G) : Set T.V := {v : T.V | T.dist v (g • v) = T.translationLength g}
+
 /-- Definitional unfolding of `TauCeti.GTree.minSet`. -/
 theorem minSet_def (g : G) :
     T.minSet g = {v : T.V | T.dist v (g • v) = T.translationLength g} := (rfl)
@@ -518,21 +572,26 @@ theorem darts_reducedPath_smul (g : G) (a b : T.V) :
     T.isTree.eq_reducedPath_of_isReduced
       ((T.isReduced_smulPath g _).mpr (T.isTree.reducedPath_isReduced a b))
   rw [← hq]; exact T.darts_smulPath g (T.isTree.reducedPath a b)
+
 /-- Membership characterization of `TauCeti.GTree.minSet`. -/
 @[simp, grind =] theorem mem_minSet_iff {g : G} {v : T.V} :
     v ∈ T.minSet g ↔ T.dist v (g • v) = T.translationLength g := Iff.rfl
+
 variable (T) in
 /-- Every group element `g : G` has a nonempty minimal displacement set `T.minSet g`. -/
 theorem minSet_nonempty (g : G) : (T.minSet g).Nonempty :=
   T.exists_dist_eq_translationLength g
+
 variable (T) in
 /-- The minimal displacement set of `1 : G` is `Set.univ`. -/
 @[simp] theorem minSet_one : T.minSet 1 = Set.univ := by ext v; simp
+
 variable (T) in
 /-- Inversion preserves minimal displacement sets: `T.minSet g⁻¹ = T.minSet g`. -/
 @[simp] theorem minSet_inv (g : G) : T.minSet g⁻¹ = T.minSet g := by
   ext v; simp only [mem_minSet_iff, translationLength_inv]
   rw [← T.dist_smul g, smul_inv_smul, dist_comm]
+
 variable (T) in
 /-- Conjugation translates minimal displacement sets: `T.minSet (h * g * h⁻¹) = h • T.minSet g`. -/
 theorem minSet_conj (g h : G) : T.minSet (h * g * h⁻¹) = h • T.minSet g := by
@@ -541,17 +600,21 @@ theorem minSet_conj (g h : G) : T.minSet (h * g * h⁻¹) = h • T.minSet g := 
   · simpa only [mul_smul, smul_inv_smul] using (T.dist_smul h (h⁻¹ • v) (g • h⁻¹ • v)).symm.trans
       (by simpa only [mul_smul, smul_inv_smul] using hv)
   · rintro ⟨w, hw, rfl⟩; simpa only [mul_smul, inv_smul_smul, dist_smul] using hw
+
 /-- Any element commuting with `g` preserves membership in `T.minSet g`. -/
 theorem smul_mem_minSet_iff {g h : G} (hg : Commute g h) {v : T.V} :
     h • v ∈ T.minSet g ↔ v ∈ T.minSet g := by
   simp only [mem_minSet_iff]; rw [← mul_smul, hg.eq, mul_smul, T.dist_smul]
+
 /-- Action by `g` preserves membership in `T.minSet g`. -/
 theorem g_smul_mem_minSet_iff {g : G} {v : T.V} :
     g • v ∈ T.minSet g ↔ v ∈ T.minSet g := smul_mem_minSet_iff (Commute.refl g)
+
 variable (T) in
 /-- The minimal displacement set `T.minSet g` is `g`-invariant. -/
 theorem smul_minSet_self (g : G) : g • T.minSet g = T.minSet g := by
   simpa using (T.minSet_conj g g).symm
+
 /-- For an elliptic element `g`, `T.minSet g` equals the fixed-point set
 `MulAction.fixedBy T.V g`. -/
 theorem IsElliptic.minSet_eq_fixedBy {g : G} (hg : T.IsElliptic g) :
@@ -592,6 +655,7 @@ private theorem no_backtrack_of_mem_minSet {g : G} {x : T.V} (hx : x ∈ T.minSe
           rw [hgx', T.isTree.isAcyclic.dist_eq_length (hq_red.of_comp_right T.toSerreGraph)]; omega
         have := T.translationLength_le g x'; rw [mem_minSet_iff] at hx; omega
   exact aux rfl _ (T.isTree.reducedPath_isReduced _ _) he hf
+
 private theorem isReduced_three_piece {g : G} {C : Set T.V} (hC : T.IsConvex C)
     {a p : T.V} (hpC : p ∈ C) (hgpC : g • p ∈ C) (hinv : ∀ v, g • v ∈ C ↔ v ∈ C)
     (hfix : p = g • p → ∀ v : T.V, g • v = v → v ∈ C)
@@ -624,6 +688,7 @@ private theorem isReduced_three_piece {g : G} {C : Set T.V} (hC : T.IsConvex C)
     rw [Path.darts_comp, List.head?_append_of_ne_nil _ hd_ne] at hf
     have hfC := hC.tgt_mem hpC hgpC (T.isTree.reducedPath_isReduced _ _) (List.mem_of_mem_head? hf)
     rw [hfe, T.tgt_rev] at hfC; exact ha e he hfC
+
 private theorem reducedPath_bridge_of_invariant_convex {g : G} {A : Set T.V} (hA : T.IsConvex A)
     (hne : A.Nonempty) (hinv : ∀ a, g • a ∈ A ↔ a ∈ A) {L : ℕ} (hL : ∀ a ∈ A, T.dist a (g • a) = L)
     (hfix : L = 0 → ∀ v : T.V, g • v = v → v ∈ A) (x : T.V) :
@@ -634,6 +699,7 @@ private theorem reducedPath_bridge_of_invariant_convex {g : G} {A : Set T.V} (hA
   exact T.isTree.eq_reducedPath_of_isReduced (isReduced_three_piece hA hpA ((hinv p).mpr hpA) hinv
     (fun hpeq ↦ hfix (by rw [← hL p hpA, ← hpeq, dist_self])) fun e he ↦
       T.isTree.src_notMem_of_mem_darts_reducedPath_proj hA hne x (List.mem_of_mem_getLast? he))
+
 private theorem IsHyperbolic.exists_rawAxis_eq_minSet {g : G} (hg : T.IsHyperbolic g) :
     ∃ α : ℤ → T.V, Set.range α = T.minSet g ∧
       (∀ m n : ℤ, T.dist (α m) (α n) = (m - n).natAbs) ∧
@@ -712,6 +778,7 @@ private theorem IsHyperbolic.exists_rawAxis_eq_minSet {g : G} (hg : T.IsHyperbol
   have hxp : x = T.isTree.proj hA_conv hA_ne x :=
     (dist_eq_zero_iff (T.nonempty_path _ _)).mp (by omega)
   exact hxp.symm ▸ T.isTree.proj_mem hA_conv hA_ne x
+
 variable (T) in
 /-- Every minimal displacement set `T.minSet g` is convex in `T`. -/
 theorem isConvex_minSet (g : G) : T.IsConvex (T.minSet g) := by
@@ -719,28 +786,35 @@ theorem isConvex_minSet (g : G) : T.IsConvex (T.minSet g) := by
     obtain ⟨α, hrange, hiso, -⟩ := hg.exists_rawAxis_eq_minSet
     exact T.isTree.isConvex_of_isometric_int α hrange hiso
   else rw [(not_isHyperbolic_iff.mp hg).minSet_eq_fixedBy]; exact T.isConvex_fixedBy g
+
 variable (T) in
 /-- Nearest-point projection onto `T.minSet g`. -/
 noncomputable def projMinSet (g : G) (x : T.V) : T.V :=
   T.isTree.proj (T.isConvex_minSet g) (T.minSet_nonempty g) x
+
 /-- Definitional unfolding of `TauCeti.GTree.projMinSet`. -/
 theorem projMinSet_def (g : G) (x : T.V) :
     T.projMinSet g x = T.isTree.proj (T.isConvex_minSet g) (T.minSet_nonempty g) x := (rfl)
+
 /-- The projection `T.projMinSet g x` belongs to `T.minSet g`. -/
 theorem projMinSet_mem (g : G) (x : T.V) : T.projMinSet g x ∈ T.minSet g :=
   T.isTree.proj_mem (T.isConvex_minSet g) (T.minSet_nonempty g) x
+
 /-- The displacement of `T.projMinSet g x` under `g` equals `T.translationLength g`. -/
 @[simp] theorem dist_projMinSet_smul (g : G) (x : T.V) :
     T.dist (T.projMinSet g x) (g • T.projMinSet g x) = T.translationLength g :=
   mem_minSet_iff.mp (T.projMinSet_mem g x)
+
 /-- The projection `T.projMinSet g x` fixes `x` if and only if `x ∈ T.minSet g`. -/
 @[simp] theorem projMinSet_eq_self_iff {g : G} {x : T.V} :
     T.projMinSet g x = x ↔ x ∈ T.minSet g :=
   T.isTree.proj_eq_self_iff (T.isConvex_minSet g) (T.minSet_nonempty g)
+
 /-- Nearest-point projection onto `T.minSet g` is `g`-equivariant. -/
 theorem g_smul_projMinSet (g : G) (x : T.V) : g • T.projMinSet g x = T.projMinSet g (g • x) :=
   (T.isTree.proj_aut_smul_of_invariant (T.action g) (T.isConvex_minSet g)
     (T.minSet_nonempty g) (T.smul_minSet_self g) x).symm
+
 private theorem reducedPath_projMinSet_comp (g : G) (x : T.V) :
     (T.isTree.reducedPath x (T.projMinSet g x)).comp
       ((T.isTree.reducedPath (T.projMinSet g x) (g • T.projMinSet g x)).comp
@@ -748,26 +822,31 @@ private theorem reducedPath_projMinSet_comp (g : G) (x : T.V) :
   reducedPath_bridge_of_invariant_convex (T.isConvex_minSet g) (T.minSet_nonempty g)
     (fun _ ↦ g_smul_mem_minSet_iff) (fun _ ha ↦ mem_minSet_iff.mp ha)
     (fun h0 v hv ↦ by rw [mem_minSet_iff, h0, hv, dist_self]) x
+
 /-- Bridge formula `d(x, g • x) = ℓ(g) + 2 d(x, π_{Min_T(g)}(x))`. -/
 theorem dist_smul_eq_translationLength_add_two_mul (g : G) (x : T.V) :
     T.dist x (g • x) = T.translationLength g + 2 * T.dist x (T.projMinSet g x) := by
   have hc := congrArg Quiver.Path.length (reducedPath_projMinSet_comp g x)
   simp only [Quiver.Path.length_comp, T.isTree.length_reducedPath_eq_dist] at hc
   rw [T.dist_projMinSet_smul g x, dist_smul, dist_comm (T.projMinSet g x) x] at hc; omega
+
 /-- Bridge formula expressed in terms of point-to-set distance `T.pointSetDist x (T.minSet g)`. -/
 theorem dist_smul_eq_translationLength_add_two_mul_pointSetDist (g : G) (x : T.V) :
     T.dist x (g • x) = T.translationLength g + 2 * T.pointSetDist x (T.minSet g) := by
   rw [T.dist_smul_eq_translationLength_add_two_mul g x, projMinSet_def,
     T.isTree.dist_proj_eq_pointSetDist]
+
 /-- The projection `T.projMinSet g x` lies on `[x, g • x]`. -/
 theorem projMinSet_mem_vertexSet_reducedPath (g : G) (x : T.V) :
     T.projMinSet g x ∈ Path.vertexSet T.toSerreGraph (T.isTree.reducedPath x (g • x)) := by
   rw [← reducedPath_projMinSet_comp g x, Path.vertexSet_comp]
   exact Or.inl (Path.end_mem_vertexSet _)
+
 /-- Displacement parity: `d(x, g • x) ≡ ℓ(g) (mod 2)` for every vertex `x : T.V`. -/
 theorem dist_smul_mod_two (g : G) (x : T.V) :
     T.dist x (g • x) % 2 = T.translationLength g % 2 := by
   rw [T.dist_smul_eq_translationLength_add_two_mul g x, Nat.add_mul_mod_self_left]
+
 /-- A vertex `x` lies in `T.minSet g` iff the last dart of `[x, g • x]` does not cancel with the
 `g`-translate of its first dart. -/
 theorem mem_minSet_iff_no_backtrack {g : G} {x : T.V} :
@@ -787,6 +866,7 @@ theorem mem_minSet_iff_no_backtrack {g : G} {x : T.V} :
   rw [dist_smul, dist_comm p x] at ht3
   have hbr := hp_eq ▸ T.dist_smul_eq_translationLength_add_two_mul g x
   rw [mem_minSet_iff, hbr]; omega
+
 /-- No-backtracking characterization of `T.minSet g` via concatenation of `[x, g • x]` and
 `[g • x, g • g • x]`. -/
 theorem mem_minSet_iff_isReduced_comp {g : G} {x : T.V} :
@@ -799,6 +879,7 @@ theorem mem_minSet_iff_isReduced_comp {g : G} {x : T.V} :
     obtain ⟨f, hf, rfl⟩ := hf'; exact h e he f hf
   · rw [darts_reducedPath_smul, List.head?_map, Option.mem_def, Option.map_eq_some_iff]
     exact ⟨f, hf, rfl⟩
+
 private noncomputable def IsHyperbolic.axisEquivAux {g : G} (hg : T.IsHyperbolic g) :
     {e : ℤ ≃ ↥(T.minSet g) // (∀ m n : ℤ, T.dist (e m).1 (e n).1 = (m - n).natAbs) ∧
       (∀ k m : ℤ, g ^ k • (e m).1 = (e (m + k * T.translationLength g)).1)} := by
@@ -813,21 +894,26 @@ private noncomputable def IsHyperbolic.axisEquivAux {g : G} (hg : T.IsHyperbolic
   exact ⟨Equiv.ofBijective _ ⟨hinj, fun x ↦
       let ⟨m, h⟩ := (Set.ext_iff.mp hs.choose_spec.1 x.1).mpr x.2; ⟨m, Subtype.ext h⟩⟩,
     fun m n ↦ hs.choose_spec.2.1 m n, fun k m ↦ hs.choose_spec.2.2 k m⟩
+
 /-- Isometric bijection `ℤ ≃ ↥(T.minSet g)` parameterizing the translation axis of a hyperbolic
 element `g`. -/
 noncomputable def IsHyperbolic.axisEquiv {g : G} (hg : T.IsHyperbolic g) : ℤ ≃ ↥(T.minSet g) :=
   hg.axisEquivAux.1
+
 /-- `hg.axisEquiv` is an isometry from `ℤ` onto the translation axis `T.minSet g`. -/
 theorem IsHyperbolic.dist_axisEquiv {g : G} (hg : T.IsHyperbolic g) (m n : ℤ) :
     T.dist (hg.axisEquiv m).1 (hg.axisEquiv n).1 = (m - n).natAbs := hg.axisEquivAux.2.1 m n
+
 /-- Integer powers `g ^ k` act on `hg.axisEquiv` by translation by `k * T.translationLength g`. -/
 theorem IsHyperbolic.zpow_smul_axisEquiv {g : G} (hg : T.IsHyperbolic g) (k m : ℤ) :
     g ^ k • (hg.axisEquiv m).1 = (hg.axisEquiv (m + k * T.translationLength g)).1 :=
   hg.axisEquivAux.2.2 k m
+
 /-- Acting by `g` shifts `hg.axisEquiv m` by `T.translationLength g`. -/
 @[simp] theorem IsHyperbolic.smul_axisEquiv {g : G} (hg : T.IsHyperbolic g) (m : ℤ) :
     g • (hg.axisEquiv m).1 = (hg.axisEquiv (m + T.translationLength g)).1 := by
   simpa using hg.zpow_smul_axisEquiv 1 m
+
 /-- Minimality of the hyperbolic axis: every nonempty `⟨g⟩`-invariant convex subset contains
 `T.minSet g`. -/
 theorem IsHyperbolic.minSet_subset_of_invariant_convex {g : G} (hg : T.IsHyperbolic g)
@@ -856,6 +942,7 @@ theorem IsHyperbolic.minSet_subset_of_invariant_convex {g : G} (hg : T.IsHyperbo
   rw [← hm, hm_decomp, ← hg.zpow_smul_axisEquiv]; refine hinv _ _ (hp_seg ?_)
   rw [T.isTree.mem_vertexSet_reducedPath_iff_dist, ← hm₀, hg.smul_axisEquiv,
     hg.dist_axisEquiv, hg.dist_axisEquiv, hg.dist_axisEquiv]; omega
+
 /-- Uniqueness of the `⟨g⟩`-invariant `ℤ`-isometric axis of a hyperbolic element `g`. -/
 theorem IsHyperbolic.eq_minSet_of_isometric_int {g : G} (hg : T.IsHyperbolic g)
     {S : Set T.V} (hinv : ∀ (n : ℤ), ∀ v ∈ S, g ^ n • v ∈ S) (β : ℤ ≃ ↥S)
@@ -889,6 +976,7 @@ variable {G : Type w} [Group G] {T : GTree.{u, v} G}
 private theorem zpow_smul_mem_minSet_iff (g : G) (k : ℤ) {v : T.V} :
     g ^ k • v ∈ T.minSet g ↔ v ∈ T.minSet g :=
   smul_mem_minSet_iff (Commute.zpow_right (Commute.refl g) k)
+
 variable (T) in
 /-- Natural-number power law for translation length: `ℓ(gⁿ) = n * ℓ(g)`. -/
 @[simp] theorem translationLength_pow (g : G) (n : ℕ) :
@@ -917,6 +1005,7 @@ variable (T) in
       have hg : T.IsElliptic g := not_isHyperbolic_iff.mp hhyp
       rw [translationLength_eq_zero_iff.mpr hg, mul_zero, translationLength_eq_zero_iff]
       simpa only [zpow_natCast] using hg.zpow (n : ℤ)
+
 variable (T) in
 /-- Integer-power law for translation length: `ℓ(gⁿ) = |n| * ℓ(g)`. -/
 @[simp] theorem translationLength_zpow (g : G) (n : ℤ) :
@@ -927,21 +1016,25 @@ variable (T) in
       T.translationLength_pow g k
   | negSucc k =>
     rw [zpow_negSucc, translationLength_inv, T.translationLength_pow, Int.natAbs_negSucc]
+
 /-- An integer power `g ^ n` is hyperbolic if and only if `n ≠ 0` and `g` is hyperbolic. -/
 @[simp] theorem isHyperbolic_zpow_iff (g : G) (n : ℤ) :
     T.IsHyperbolic (g ^ n) ↔ n ≠ 0 ∧ T.IsHyperbolic g := by
   rw [← translationLength_pos_iff, ← translationLength_pos_iff, T.translationLength_zpow,
     Nat.pos_iff_ne_zero, Nat.pos_iff_ne_zero, ne_eq, mul_eq_zero, not_or, Int.natAbs_eq_zero]
+
 /-- An integer power `g ^ n` is elliptic if and only if `n = 0` or `g` is elliptic. -/
 @[simp] theorem isElliptic_zpow_iff (g : G) (n : ℤ) :
     T.IsElliptic (g ^ n) ↔ n = 0 ∨ T.IsElliptic g := by
   rw [← not_isHyperbolic_iff, isHyperbolic_zpow_iff, not_and_or, not_not, not_isHyperbolic_iff]
+
 /-- Every hyperbolic element on a `G`-tree has infinite order. -/
 theorem IsHyperbolic.not_isOfFinOrder {g : G} (hg : T.IsHyperbolic g) : ¬ IsOfFinOrder g := by
   rw [isOfFinOrder_iff_pow_eq_one]; rintro ⟨n, hn, hpow⟩
   have hlen := congrArg T.translationLength hpow
   rw [T.translationLength_pow, translationLength_one, mul_eq_zero] at hlen
   have := translationLength_pos_iff.mpr hg; omega
+
 /-- Nonzero integer powers of a hyperbolic element share its translation axis. -/
 theorem IsHyperbolic.minSet_zpow {g : G} (hg : T.IsHyperbolic g) {n : ℤ} (hn : n ≠ 0) :
     T.minSet (g ^ n) = T.minSet g := by
@@ -1021,6 +1114,7 @@ private theorem disjoint_bridge_four_piece_reduced {g h : G}
   rw [Path.darts_comp, hd0, darts_reducedPath_smul h ch cg, ← List.map_append, ← Path.darts_comp,
     List.head?_map, Option.mem_def, Option.map_eq_some_iff]
   exact ⟨f, hf, rfl⟩
+
 /-- Disjoint minimal-set translation formula:
 `ℓ(g * h) = ℓ(g) + ℓ(h) + 2 d(Min_T(g), Min_T(h))`. -/
 theorem translationLength_mul_of_disjoint_minSet {g h : G}
@@ -1038,11 +1132,13 @@ theorem translationLength_mul_of_disjoint_minSet {g h : G}
   have hch_len : T.dist (h⁻¹ • ch) ch = T.translationLength h := by
     rw [dist_comm, ← T.translationLength_inv h, ← mem_minSet_iff, T.minSet_inv]; exact hch
   rw [hch_len, dist_comm ch cg, hdist, mem_minSet_iff.mp hcg, dist_smul, hdist]; omega
+
 /-- Products of elements with disjoint minimal displacement sets are hyperbolic. -/
 theorem isHyperbolic_mul_of_disjoint_minSet {g h : G} (hd : Disjoint (T.minSet g) (T.minSet h)) :
     T.IsHyperbolic (g * h) := by
   rw [← translationLength_pos_iff, translationLength_mul_of_disjoint_minSet hd]
   have := T.isTree.setDist_pos_of_disjoint hd (T.minSet_nonempty g) (T.minSet_nonempty h); omega
+
 /-- Every vertex on the shortest bridge `[c_g, c_h]` between disjoint minimal sets lies in
 `T.minSet (g * h)`. -/
 theorem bridge_subset_minSet_mul_of_disjoint_minSet {g h : G}
@@ -1062,6 +1158,7 @@ theorem bridge_subset_minSet_mul_of_disjoint_minSet {g h : G}
   · exact hx₀_min
   · exact (T.isConvex_minSet (g * h)).tgt_mem hx₀_min hgh_min
       (T.isTree.reducedPath_isReduced _ _) he
+
 variable (T) in
 /-- Based Lyndon length function `L_{T, v₀}(g) = d_T(v₀, g • v₀)` at basepoint `v₀ : T.V`. -/
 noncomputable def basedLyndonLength (v₀ : T.V) : TauCeti.LyndonLength G ℤ where
@@ -1073,12 +1170,15 @@ noncomputable def basedLyndonLength (v₀ : T.V) : TauCeti.LyndonLength G ℤ wh
       rw [← T.dist_smul a, mul_smul, smul_inv_smul]
     rw [hd g h, hd g f] at hlt; rw [hd g h, hd f h]
     exact T.isTree.lyndon_ultrametric v₀ (g • v₀) (f • v₀) (h • v₀) hlt
+
 /-- Definitional unfolding of `TauCeti.GTree.basedLyndonLength`. -/
 theorem basedLyndonLength_def (v₀ : T.V) :
     (T.basedLyndonLength v₀ : G → ℤ) = fun g ↦ (T.dist v₀ (g • v₀) : ℤ) := (rfl)
+
 /-- Evaluation formula for `TauCeti.GTree.basedLyndonLength`. -/
 @[simp, grind =] theorem basedLyndonLength_apply (v₀ : T.V) (g : G) :
     T.basedLyndonLength v₀ g = (T.dist v₀ (g • v₀) : ℤ) := (rfl)
+
 /-- Doubled Gromov product identity expressing `L(g) + L(f) - L(g⁻¹ * f)` as twice the distance
 from `v₀` to the projection of `f • v₀` onto `[v₀, g • v₀]`. -/
 theorem basedLyndonLength_doubled_gromovProduct (v₀ : T.V) (g f : G) :
@@ -1089,6 +1189,7 @@ theorem basedLyndonLength_doubled_gromovProduct (v₀ : T.V) (g f : G) :
   rw [show T.dist v₀ ((g⁻¹ * f) • v₀) = T.dist (g • v₀) (f • v₀) by
     rw [← T.dist_smul g, mul_smul, smul_inv_smul]]
   exact T.isTree.two_mul_dist_proj_vertexSet v₀ (g • v₀) (f • v₀)
+
 /-- The based Lyndon length function `T.basedLyndonLength v₀` is free if and only if every
 nontrivial element of `G` acts hyperbolically on `T`. -/
 theorem isFree_basedLyndonLength_iff_isHyperbolic (v₀ : T.V) :
@@ -1123,6 +1224,7 @@ theorem isFree_basedLyndonLength_iff_isHyperbolic (v₀ : T.V) :
       rw [T.dist_smul_eq_translationLength_add_two_mul_pointSetDist g v₀,
         T.dist_smul_eq_translationLength_add_two_mul_pointSetDist (g ^ 2) v₀,
         T.translationLength_pow g 2, hmin_eq]; omega
+
 /-- The based Lyndon length function `T.basedLyndonLength v₀` is free if and only if `G` acts
 freely on the vertices of `T`. -/
 theorem isFree_basedLyndonLength_iff_free (v₀ : T.V) :
@@ -1139,11 +1241,14 @@ section Witnesses
   isTree := SerreGraph.segment_isTree
   action := 1
   action_smul_ne_rev _ e := by rw [MonoidHom.one_apply]; exact (SerreGraph.segment.rev_ne e).symm
+
 /-- Nontriviality of the vertex set of `trivialSegment G`. -/
 instance instNontrivialTrivialSegmentV (G : Type w) [Group G] : Nontrivial (trivialSegment G).V :=
   inferInstanceAs (Nontrivial Bool)
+
 /-- Nontriviality of the vertex set of `GTree.line`. -/
 instance instNontrivialLineV : Nontrivial line.V := inferInstanceAs (Nontrivial ℤ)
+
 /-- Positive non-vacuity witness on `GTree.line`. -/
 theorem exists_nontrivial_hyperbolic_and_isFree_basedLyndonLength :
     Nontrivial (Multiplicative ℤ) ∧ Nontrivial line.V ∧
@@ -1152,6 +1257,7 @@ theorem exists_nontrivial_hyperbolic_and_isFree_basedLyndonLength :
   ⟨⟨Multiplicative.ofAdd 0, Multiplicative.ofAdd 1, by decide⟩, inferInstance,
     line_isHyperbolic (by decide),
     (line.isFree_basedLyndonLength_iff_isHyperbolic _).mpr fun _ hg ↦ line_isHyperbolic hg⟩
+
 /-- Negative non-tautology witness on `trivialSegment (Multiplicative (ZMod 2))`. -/
 theorem exists_nontrivial_not_isFree_basedLyndonLength :
     Nontrivial (Multiplicative (ZMod 2)) ∧

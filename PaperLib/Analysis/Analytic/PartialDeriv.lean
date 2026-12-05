@@ -193,19 +193,27 @@ $x \mapsto (i \mapsto (x_i : \mathbb{C}))$. -/
 
 @[simp] theorem ofRealPi_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
     ofRealPi x i = (x i : ℂ) := rfl
+
 @[simp] theorem ofRealPiCLM_apply {d : ℕ} (x : Fin d → ℝ) : ofRealPiCLM d x = ofRealPi x := rfl
+
 @[simp] theorem ofRealPi_zero {d : ℕ} : ofRealPi (0 : Fin d → ℝ) = 0 := by ext; simp
+
 @[simp] theorem ofRealPi_add {d : ℕ} (x y : Fin d → ℝ) :
     ofRealPi (x + y) = ofRealPi x + ofRealPi y := by ext i; simp
+
 @[simp] theorem ofRealPi_sub {d : ℕ} (x y : Fin d → ℝ) :
     ofRealPi (x - y) = ofRealPi x - ofRealPi y := by ext i; simp
+
 @[simp] theorem ofRealPi_smul {d : ℕ} (r : ℝ) (x : Fin d → ℝ) :
     ofRealPi (r • x) = r • ofRealPi x := by ext i; simp [Complex.real_smul]
+
 @[simp] theorem ofRealPi_single {d : ℕ} (i : Fin d) (r : ℝ) :
     ofRealPi (Pi.single i r) = Pi.single i (r : ℂ) := by
   ext j; by_cases h : j = i <;> simp [h]
+
 @[simp] theorem norm_ofRealPi {d : ℕ} (x : Fin d → ℝ) : ‖ofRealPi x‖ = ‖x‖ := by
   simp only [Pi.norm_def, ofRealPi_apply, Complex.nnNorm_real]
+
 @[simp] theorem dist_ofRealPi {d : ℕ} (x y : Fin d → ℝ) :
     dist (ofRealPi x) (ofRealPi y) = dist x y := by
   rw [dist_eq_norm, dist_eq_norm, ← ofRealPi_sub, norm_ofRealPi]

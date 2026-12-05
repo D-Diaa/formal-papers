@@ -596,6 +596,7 @@ section HemiOctahedron
 
 private instance instFintypeHemiOctahedronGraphV : Fintype hemiOctahedronGraph.V :=
   inferInstanceAs (Fintype (Fin 3))
+
 private instance instDecidableEqHemiOctahedronGraphE : DecidableEq hemiOctahedronGraph.E :=
   inferInstanceAs (DecidableEq (Fin 3 × Bool × Bool))
 
@@ -745,6 +746,7 @@ faces. -/
 
 private instance instFintypeHemiOctahedronE : Fintype hemiOctahedron.graph.E :=
   inferInstanceAs (Fintype (Fin 3 × Bool × Bool))
+
 private instance instDecidableEqHemiOctahedronFace : DecidableEq hemiOctahedron.Face :=
   inferInstanceAs (DecidableEq (Fin 4))
 

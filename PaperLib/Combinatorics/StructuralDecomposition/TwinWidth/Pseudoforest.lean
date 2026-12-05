@@ -29,17 +29,21 @@ open scoped Trigraph
 
 private lemma comap_adj_iff {V W : Type*} (T : Trigraph V) (f : W → V) (x y : W) :
     (T.comap f).Adj x y ↔ T.Adj (f x) (f y) := Iff.rfl
+
 private lemma comap_red_iff {V W : Type*} (T : Trigraph V) (f : W → V) (x y : W) :
     (T.comap f).Red x y ↔ T.Red (f x) (f y) := Iff.rfl
+
 private def comapEquivIso {V : Type u} {W : Type v} (T : Trigraph V) (e : V ≃ W) :
     T ≃ₜ T.comap e.symm :=
   ⟨e, fun {_ _} ↦ by simp [comap_adj_iff], fun {_ _} ↦ by simp [comap_red_iff]⟩
+
 private lemma ncard_le_two_of_injOn_bool {V : Type*} [Finite V] {s : Set V}
     (f : V → Bool) (hf : s.InjOn f) : s.ncard ≤ 2 := by
   classical
   let _ : Fintype V := Fintype.ofFinite V; rw [← Set.coe_toFinset s, Set.ncard_coe_finset]
   exact (Finset.card_le_card_of_injOn f (fun _ _ ↦ Finset.mem_univ _)
     (by simpa [Set.InjOn] using hf)).trans (by simp)
+
 private def contractIsoOf {V W : Type*} {T₁ : Trigraph V} {T₂ : Trigraph W}
     {u v : V} (huv : u ≠ v) (e : W ≃ {z : V // z ≠ v}) (w₀ : W) (hw₀ : e w₀ = ⟨u, huv⟩)
     (h_left : ∀ w : W, w ≠ w₀ → ((T₁.contract huv).Adj ⟨u, huv⟩ (e w) ↔ T₂.Adj w₀ w) ∧
@@ -71,6 +75,7 @@ private def contractIsoOf {V W : Type*} {T₁ : Trigraph V} {T₂ : Trigraph W}
       (fun _ _ ↦ T₂.red_comm) T₂.red_irrefl (fun w hw ↦ (h_left w hw).2)
       (fun _ _ hx hy ↦ (Trigraph.contract_red_other huv (hne hx) (hne hy)).trans
         (h_other _ _ hx hy).2) x y }
+
 private lemma isRedDegBounded_contract_pendant {V : Type*} [Finite V] (T : Trigraph V)
     (hbd : T.IsRedDegBounded 2) {u v : V} (huv : u ≠ v) (hv : ∀ y : V, T.Union v y ↔ y = u)
     (hu_deg : {y : V | y ≠ v ∧ T.Union u y}.ncard ≤ 2)
@@ -106,14 +111,17 @@ private inductive TrigraphReduces (d : ℕ) : ∀ {V W : Type u}, Trigraph V →
   | step {V W : Type u} {T : Trigraph V} {T' : Trigraph W} (hT : T.IsRedDegBounded d)
       {u v : V} (huv : u ≠ v) (hnext : TrigraphReduces d (T.contract huv) T') :
       TrigraphReduces d T T'
+
 private lemma trigraphReduces_hasContractionSeq {d : ℕ} {V W : Type u}
     {T₁ : Trigraph V} {T₂ : Trigraph W} (h : TrigraphReduces d T₁ T₂)
     (hseq : T₂.HasContractionSeq d) : T₁.HasContractionSeq d := by
   induction h with
   | iso e => exact e.hasContractionSeq_iff.mpr hseq
   | step hT huv _ ih => exact .step hT huv (ih hseq)
+
 private lemma union_comm {V : Type u} (T : Trigraph V) {u v : V} : T.Union u v ↔ T.Union v u := by
   simp only [Trigraph.union_iff, T.adj_comm, T.red_comm]
+
 private lemma contract_union_of_sub {V : Type u} (T : Trigraph V) {u v : V} (huv : u ≠ v)
     (hsub : ∀ y : V, y ≠ u → T.Union v y → T.Union u y) :
     ∀ x y : {z : V // z ≠ v}, (T.contract huv).Union x y ↔ T.Union x.1 y.1 := fun x y ↦ by
@@ -124,13 +132,16 @@ private lemma contract_union_of_sub {V : Type u} (T : Trigraph V) {u v : V} (huv
       union_comm T (u := x.1) (v := u)]; exact ⟨(·.elim id (hsub x.1 hxu)), .inl⟩
   · simp [Trigraph.union_iff, Trigraph.contract_adj_other huv hxu hyu,
       Trigraph.contract_red_other huv hxu hyu]
+
 private def nonRootGraph {V : Type u} (T : Trigraph V) (R : Finset V) : SimpleGraph V where
   Adj x y := T.Union x y ∧ ¬ (x ∈ R ∧ y ∈ R)
   symm := ⟨fun _ _ h ↦ ⟨(union_comm T).mp h.1, fun ⟨hy, hx⟩ ↦ h.2 ⟨hx, hy⟩⟩⟩
   loopless := ⟨fun x h ↦ h.1.elim (T.adj_irrefl x) (T.red_irrefl x)⟩
+
 private lemma nonRootGraph_adj_of_notMem {V : Type u} {T : Trigraph V} {R : Finset V}
     {x y : V} (hx : x ∉ R) : (nonRootGraph T R).Adj x y ↔ T.Union x y :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun ⟨h', _⟩ ↦ hx h'⟩⟩
+
 private lemma path_avoid_leaf {V : Type*} {F : SimpleGraph V} {v u : V}
     (hv : ∀ y, F.Adj v y ↔ y = u) :
     ∀ {a b : V} (w : F.Walk a b), w.IsPath → a ≠ v → b ≠ v → v ∉ w.support := by
@@ -145,6 +156,7 @@ private lemma path_avoid_leaf {V : Type*} {F : SimpleGraph V} {v u : V}
             (by rw [((hv a).mp hax.symm).trans ((hv y).mp hvy).symm]
                 exact List.mem_cons_of_mem _ (Walk.start_mem_support w''))
       · exact ih hw.of_cons hxv hb hmem'
+
 private lemma reach_induce_of_not_mem_support {V : Type*} {v : V} {F : SimpleGraph V}
     {F' : SimpleGraph {z : V // z ≠ v}} (hF' : ∀ x y : {z : V // z ≠ v}, F.Adj x.1 y.1 → F'.Adj x y)
     {a b : V} (w : F.Walk a b) (ha : a ≠ v) (hb : b ≠ v) (hw : v ∉ w.support) :
@@ -154,6 +166,7 @@ private lemma reach_induce_of_not_mem_support {V : Type*} {v : V} {F : SimpleGra
   | @cons _ x _ hax _ ih =>
     have hx : x ≠ v := fun h ↦ hw (h ▸ List.mem_cons_of_mem _ (Walk.start_mem_support _))
     exact (hF' ⟨_, ha⟩ ⟨x, hx⟩ hax).reachable.trans (ih hx hb fun h ↦ hw (List.mem_cons_of_mem _ h))
+
 private lemma isAcyclic_dist_eq_path_length {V : Type*} {F : SimpleGraph V} (hAcyc : F.IsAcyclic)
     {u v : V} (p : F.Path u v) : p.1.length = F.dist u v := by
   obtain ⟨q, hq_path, hq_len⟩ := p.1.reachable.exists_path_of_dist
@@ -459,6 +472,7 @@ private lemma cycleGraph_adj_zero {n : ℕ} (i : Fin (n + 2)) :
   rw [cycleGraph_adj', show (i.succ - 0).val = i.1 + 1 by simp,
     Fin.coe_sub_iff_lt.mpr (Fin.lt_def.mpr (by simp)), or_comm]
   have := i.2; simp only [Fin.val_zero, Fin.val_succ]; constructor <;> intro <;> omega
+
 private lemma cycleGraph_succ_adj {n : ℕ} (i j : Fin (n + 2)) :
     (cycleGraph (n + 3)).Adj i.succ j.succ ↔ i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 := by
   have aux {a b : Fin (n + 2)} (h : a < b) :
@@ -469,6 +483,7 @@ private lemma cycleGraph_succ_adj {n : ℕ} (i j : Fin (n + 2)) :
     simp only [Fin.val_succ, Nat.reduceSubDiff]; constructor <;> intro <;> omega
   rcases lt_trichotomy i j with h | rfl | h <;>
     [exact aux h; simp; rw [SimpleGraph.adj_comm, aux h, or_comm]]
+
 private def cycleWithAllLeaves (k : ℕ) : Trigraph (Fin k ⊕ Fin k) where
   Adj | .inl i, .inl j => (cycleGraph k).Adj i j | _, _ => False
   Red | .inl i, .inr j => i = j | .inr i, .inl j => i = j | _, _ => False
@@ -477,12 +492,15 @@ private def cycleWithAllLeaves (k : ℕ) : Trigraph (Fin k ⊕ Fin k) where
   symm_red := ⟨by rintro (_ | _) (_ | _) h <;> first | exact h.symm | exact h⟩
   loopless_red := ⟨by rintro (_ | _) h <;> exact h⟩
   disjoint x y := by rcases x with _ | _ <;> rcases y with _ | _ <;> simp
+
 private lemma cycleWithAllLeaves_isRedDegBounded (k : ℕ) :
     (cycleWithAllLeaves k).IsRedDegBounded 2 := by
   rw [Trigraph.isRedDegBounded_iff_ncard_le]
   rintro (i | j) <;> exact ((Set.ncard_le_one (Set.toFinite _)).mpr fun a ha b hb ↦ by
     rcases a with _ | _ <;> rcases b with _ | _ <;> simp_all [cycleWithAllLeaves]).trans (by omega)
+
 private abbrev SweptPathVert (n : ℕ) := Unit ⊕ Fin (n + 2) ⊕ Fin (n + 2)
+
 private def sweptPath (n : ℕ) : Trigraph (SweptPathVert n) where
   Adj | .inr (.inl i), .inr (.inl j) => i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 | _, _ => False
   Red | .inl (), .inr (.inl i) => i.1 = 0 ∨ i.1 = n + 1
@@ -495,6 +513,7 @@ private def sweptPath (n : ℕ) : Trigraph (SweptPathVert n) where
   loopless_red := ⟨by rintro (_ | _ | _) h <;> exact h⟩
   disjoint x y := by rintro ⟨ha, hr⟩; rcases x with _ | i | _ <;> rcases y with _ | j | _ <;>
     first | exact ha | exact hr
+
 private lemma sweptPath_isRedDegBounded (n : ℕ) : (sweptPath n).IsRedDegBounded 2 := by
   rw [Trigraph.isRedDegBounded_iff_ncard_le]; rintro (_ | i | j)
   · refine ncard_le_two_of_injOn_bool (fun | .inr (.inl i) => decide (i.1 = 0) | _ => false) ?_
@@ -511,6 +530,7 @@ private lemma sweptPath_isRedDegBounded (n : ℕ) : (sweptPath n).IsRedDegBounde
       rcases a with _ | _ | _ <;> rcases b with _ | _ | _ <;>
         first | exact congrArg Sum.inr (congrArg Sum.inl (ha.symm.trans hb)) |
           exact False.elim ha | exact False.elim hb).trans (by omega)
+
 private def sweptPath0Equiv : SweptPathVert 0 ≃ Fin 5 where
   toFun | .inl () => 0 | .inr (.inl 0) => 1 | .inr (.inl 1) => 2
         | .inr (.inr 0) => 3 | .inr (.inr 1) => 4
@@ -518,6 +538,7 @@ private def sweptPath0Equiv : SweptPathVert 0 ≃ Fin 5 where
          | 3 => .inr (.inr 0) | 4 => .inr (.inr 1)
   left_inv := by rintro (⟨⟩ | i | j) <;> [rfl; fin_cases i <;> rfl; fin_cases j <;> rfl]
   right_inv := by intro x; fin_cases x <;> rfl
+
 private lemma sweptPath_hasContractionSeq (n : ℕ) : (sweptPath n).HasContractionSeq 2 := by
   induction n with
   | zero =>
@@ -879,6 +900,7 @@ theorem isUnicyclic_and_trigraphTww_cycleGraph_five :
 private def boxProdFin3 : SimpleGraph (Fin 9) where
   Adj i j := i ≠ j ∧ (i.1 / 3 = j.1 / 3 ∨ i.1 % 3 = j.1 % 3)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp Eq.symm Eq.symm⟩⟩; loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 private local instance instDecidableRelBoxProdFin3Adj : DecidableRel boxProdFin3.Adj := fun i j ↦
   inferInstanceAs (Decidable (i ≠ j ∧ (i.1 / 3 = j.1 / 3 ∨ i.1 % 3 = j.1 % 3)))
 

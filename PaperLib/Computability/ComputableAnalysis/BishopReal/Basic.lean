@@ -92,8 +92,11 @@ private theorem rat_abs_sub_three_le (a b c d : BishopRat) :
     (BishopRat.add_le_add_right (BishopRat.abs_sub_le a b c) (c - d).abs)
 
 private theorem rat_num_four : (4 : BishopRat).num = 4 := rfl
+
 private theorem rat_den_four : (4 : BishopRat).den = 1 := rfl
+
 private theorem rat_num_six : (6 : BishopRat).num = 6 := rfl
+
 private theorem rat_den_six : (6 : BishopRat).den = 1 := rfl
 
 private theorem rat_rearrange_cross (hm : BishopRat) (k : Nat) (hn : BishopRat) :
@@ -230,31 +233,44 @@ theorem abs_seq_le (x : BishopReal) (n : Nat) :
 
 /-- Evaluating `ofRat q` at any index `n` returns `q`. -/
 @[simp, grind =] theorem seq_ofRat (q : BishopRat) (n : Nat) : (ofRat q).seq n = q := rfl
+
 /-- Additive zero `0 : BishopReal` as the constant sequence `ofRat 0`. -/
 instance : Zero BishopReal := ⟨ofRat 0⟩
+
 /-- Multiplicative identity `1 : BishopReal` as the constant sequence `ofRat 1`. -/
 instance : One BishopReal := ⟨ofRat 1⟩
+
 /-- Default `Inhabited` witness `0 : BishopReal`. -/
 instance : Inhabited BishopReal := ⟨0⟩
+
 /-- Canonical natural-number coercion `Nat → BishopReal`. -/
 instance : NatCast BishopReal := ⟨fun n ↦ ofRat (n : BishopRat)⟩
+
 /-- Canonical integer coercion `Int → BishopReal`. -/
 instance : IntCast BishopReal := ⟨fun z ↦ ofRat (z : BishopRat)⟩
+
 /-- Evaluating `0 : BishopReal` at index `n` yields `0 : BishopRat`. -/
 @[simp, grind =] theorem seq_zero (n : Nat) : (0 : BishopReal).seq n = 0 := rfl
+
 /-- Evaluating `1 : BishopReal` at index `n` yields `1 : BishopRat`. -/
 @[simp, grind =] theorem seq_one (n : Nat) : (1 : BishopReal).seq n = 1 := rfl
+
 /-- Evaluating `(k : BishopReal)` at index `n` yields `(k : BishopRat)`. -/
 @[simp, grind =] theorem seq_natCast (k n : Nat) : (k : BishopReal).seq n = (k : BishopRat) := rfl
+
 /-- Evaluating `(z : BishopReal)` at index `n` yields `(z : BishopRat)`. -/
 @[simp, grind =] theorem seq_intCast (z : Int) (n : Nat) :
     (z : BishopReal).seq n = (z : BishopRat) := rfl
+
 /-- Embedding `0 : BishopRat` yields `0 : BishopReal`. -/
 @[simp, grind =] theorem ofRat_zero : ofRat 0 = (0 : BishopReal) := rfl
+
 /-- Embedding `1 : BishopRat` yields `1 : BishopReal`. -/
 @[simp, grind =] theorem ofRat_one : ofRat 1 = (1 : BishopReal) := rfl
+
 /-- Embedding `(n : BishopRat)` agrees with `(n : BishopReal)`. -/
 @[simp, grind =] theorem ofRat_natCast (n : Nat) : ofRat (n : BishopRat) = (n : BishopReal) := rfl
+
 /-- Embedding `(z : BishopRat)` agrees with `(z : BishopReal)`. -/
 @[simp, grind =] theorem ofRat_intCast (z : Int) : ofRat (z : BishopRat) = (z : BishopReal) := rfl
 
@@ -314,14 +330,18 @@ theorem equiv_trans {x y z : BishopReal} (hxy : Equiv x y) (hyz : Equiv y z) : E
 instance instSetoidBishopReal : Setoid BishopReal where
   r := Equiv
   iseqv := ⟨equiv_refl, @equiv_symm, @equiv_trans⟩
+
 /-- `Trans` instance enabling `calc` chains on `BishopReal.Equiv`. -/
 instance : Trans Equiv Equiv Equiv := ⟨@equiv_trans⟩
+
 /-- Definitional expansion of `x ≈ y` on `BishopReal`. -/
 theorem equiv_def (x y : BishopReal) :
     (x ≈ y) = (∀ n : Nat, (x.seq n - y.seq n).abs ≤ BishopRat.twoMulHalfPow n) := rfl
+
 /-- Logical characterization of `x ≈ y` on `BishopReal`. -/
 theorem equiv_iff (x y : BishopReal) :
     x ≈ y ↔ ∀ n : Nat, (x.seq n - y.seq n).abs ≤ BishopRat.twoMulHalfPow n := Iff.rfl
+
 /-- Symmetric cross-index characterization of equivalence: `x ≈ y` holds iff
 `|x_m - y_n| ≤ 2^{-m} + 2^{-n}` for all `m, n : Nat`. -/
 theorem equiv_iff_forall_le_add {x y : BishopReal} :
@@ -359,11 +379,14 @@ theorem equiv_iff_eventually {x y : BishopReal} :
 `2 · 2^{-n} < y_n - x_n`. -/
 @[expose] def lt (x y : BishopReal) : Prop :=
   ∃ n : Nat, BishopRat.twoMulHalfPow n < y.seq n - x.seq n
+
 /-- `LT` instance on `BishopReal`. -/
 instance : LT BishopReal := ⟨lt⟩
+
 /-- Definitional expansion of `x < y` on `BishopReal`. -/
 theorem lt_def (x y : BishopReal) :
     (x < y) = (∃ n : Nat, BishopRat.twoMulHalfPow n < y.seq n - x.seq n) := rfl
+
 /-- Logical characterization of `x < y` on `BishopReal`. -/
 theorem lt_iff (x y : BishopReal) :
     x < y ↔ ∃ n : Nat, BishopRat.twoMulHalfPow n < y.seq n - x.seq n := Iff.rfl
@@ -417,18 +440,25 @@ theorem exists_eventually_gt_nat_mul_halfPow_of_lt {x y : BishopReal} (h : x < y
 
 /-- Constructive weak inequality `x ≤ y` defined as `¬ (y < x)`. -/
 @[expose] def le (x y : BishopReal) : Prop := ¬ (y < x)
+
 /-- `LE` instance on `BishopReal`. -/
 instance : LE BishopReal := ⟨le⟩
+
 /-- Definitional expansion of `x ≤ y` on `BishopReal`. -/
 theorem le_def (x y : BishopReal) : (x ≤ y) = ¬ (y < x) := rfl
+
 /-- Logical characterization of `x ≤ y` as `¬ (y < x)`. -/
 theorem le_iff (x y : BishopReal) : x ≤ y ↔ ¬ (y < x) := Iff.rfl
+
 /-- Negated strict inequality `¬ (x < y)` is equivalent to `y ≤ x`. -/
 theorem not_lt_iff_le {x y : BishopReal} : ¬ (x < y) ↔ y ≤ x := Iff.rfl
+
 /-- Affirmative constructive apartness relation `Apart x y` defined as `x < y ∨ y < x`. -/
 @[expose] def Apart (x y : BishopReal) : Prop := x < y ∨ y < x
+
 /-- Definitional expansion of `BishopReal.Apart`. -/
 theorem apart_def (x y : BishopReal) : Apart x y = (x < y ∨ y < x) := rfl
+
 /-- Logical characterization of `BishopReal.Apart`. -/
 theorem apart_iff (x y : BishopReal) : Apart x y ↔ x < y ∨ y < x := Iff.rfl
 
@@ -487,29 +517,37 @@ theorem cotrans {x z : BishopReal} (y : BishopReal) (hxz : x < z) : x < y ∨ y 
 
 /-- Reflexivity of `≤` on `BishopReal`. -/
 @[refl] theorem le_refl (x : BishopReal) : x ≤ x := lt_irrefl x
+
 /-- Strict inequality implies weak inequality on `BishopReal`. -/
 theorem le_of_lt {x y : BishopReal} (h : x < y) : x ≤ y := lt_asymm h
+
 /-- Mixed strict-weak transitivity `x < y → y ≤ z → x < z`. -/
 theorem lt_of_lt_of_le {x y z : BishopReal} (hxy : x < y) (hyz : y ≤ z) : x < z :=
   (cotrans z hxy).resolve_right hyz
+
 /-- Mixed weak-strict transitivity `x ≤ y → y < z → x < z`. -/
 theorem lt_of_le_of_lt {x y z : BishopReal} (hxy : x ≤ y) (hyz : y < z) : x < z :=
   (cotrans x hyz).resolve_left hxy
+
 /-- Transitivity of `≤` on `BishopReal`. -/
 theorem le_trans {x y z : BishopReal} (hxy : x ≤ y) (hyz : y ≤ z) : x ≤ z :=
   fun hzx ↦ hyz (lt_of_lt_of_le hzx hxy)
+
 /-- `Trans` instance for `<` on `BishopReal`. -/
 instance : Trans (· < · : BishopReal → BishopReal → Prop)
     (· < · : BishopReal → BishopReal → Prop) (· < · : BishopReal → BishopReal → Prop) :=
   ⟨@lt_trans⟩
+
 /-- `Trans` instance for `≤` on `BishopReal`. -/
 instance : Trans (· ≤ · : BishopReal → BishopReal → Prop)
     (· ≤ · : BishopReal → BishopReal → Prop) (· ≤ · : BishopReal → BishopReal → Prop) :=
   ⟨@le_trans⟩
+
 /-- `Trans` instance for `<` followed by `≤` on `BishopReal`. -/
 instance : Trans (· < · : BishopReal → BishopReal → Prop)
     (· ≤ · : BishopReal → BishopReal → Prop) (· < · : BishopReal → BishopReal → Prop) :=
   ⟨@lt_of_lt_of_le⟩
+
 /-- `Trans` instance for `≤` followed by `<` on `BishopReal`. -/
 instance : Trans (· ≤ · : BishopReal → BishopReal → Prop)
     (· < · : BishopReal → BishopReal → Prop) (· < · : BishopReal → BishopReal → Prop) :=
@@ -543,18 +581,24 @@ theorem equiv_iff_le_and_le {x y : BishopReal} : x ≈ y ↔ x ≤ y ∧ y ≤ x
 /-- Antisymmetry of `≤` modulo `≈`: if `x ≤ y` and `y ≤ x`, then `x ≈ y`. -/
 theorem le_antisymm_equiv {x y : BishopReal} (hxy : x ≤ y) (hyx : y ≤ x) : x ≈ y :=
   equiv_iff_le_and_le.mpr ⟨hxy, hyx⟩
+
 /-- Equivalence implies weak inequality (`x ≈ y → x ≤ y`). -/
 theorem le_of_equiv {x y : BishopReal} (h : x ≈ y) : x ≤ y := (equiv_iff_le_and_le.mp h).1
+
 /-- Symmetry of constructive apartness `Apart`. -/
 @[symm] theorem apart_symm {x y : BishopReal} (h : Apart x y) : Apart y x := h.symm
+
 /-- Irreflexivity of constructive apartness `Apart`. -/
 theorem apart_irrefl (x : BishopReal) : ¬ Apart x x := fun h ↦ h.elim (lt_irrefl x) (lt_irrefl x)
+
 /-- Tightness of apartness: `¬ Apart x y` holds iff `x ≈ y`. -/
 theorem not_apart_iff_equiv {x y : BishopReal} : ¬ Apart x y ↔ x ≈ y := by
   rw [apart_iff, not_or, not_lt_iff_le, not_lt_iff_le, and_comm, equiv_iff_le_and_le]
+
 /-- Negated apartness implies equivalence (`¬ Apart x y → x ≈ y`). -/
 theorem equiv_of_not_apart {x y : BishopReal} (h : ¬ Apart x y) : x ≈ y :=
   not_apart_iff_equiv.mp h
+
 /-- Apartness implies non-equivalence (`Apart x y → ¬ (x ≈ y)`). -/
 theorem not_equiv_of_apart {x y : BishopReal} (h : Apart x y) : ¬ (x ≈ y) :=
   fun heq ↦ not_apart_iff_equiv.mpr heq h
@@ -574,9 +618,11 @@ theorem lt_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y') 
       (equiv_iff_le_and_le.mp hy).1,
    fun h ↦ lt_of_lt_of_le (lt_of_le_of_lt (equiv_iff_le_and_le.mp hx).1 h)
       (equiv_iff_le_and_le.mp hy).2⟩
+
 /-- Bilateral congruence of `≤` under `≈`. -/
 theorem le_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y') :
     x ≤ y ↔ x' ≤ y' := not_congr (lt_equiv_congr hy hx)
+
 /-- Bilateral congruence of `Apart` under `≈`. -/
 theorem apart_equiv_congr {x x' y y' : BishopReal} (hx : x ≈ x') (hy : y ≈ y') :
     Apart x y ↔ Apart x' y' := or_congr (lt_equiv_congr hx hy) (lt_equiv_congr hy hx)
@@ -716,9 +762,11 @@ def cotransSplit (x y z : BishopReal) (h : y < z) :
         BishopRat.not_lt.mp (@of_decide_eq_false (x.seq m < mid) (BishopRat.decidableLT _ _) hb)
       exact ⟨m, BishopRat.lt_of_lt_of_le hleft
         (BishopRat.sub_le_sub hmx (BishopRat.le_refl (y.seq m)))⟩⟩
+
 /-- If `(cotransSplit x y z h).val = true`, then `x < z`. -/
 theorem cotransSplit_eq_true {x y z : BishopReal} {h : y < z}
     (hb : (cotransSplit x y z h).val = true) : x < z := (cotransSplit x y z h).property.1 hb
+
 /-- If `(cotransSplit x y z h).val = false`, then `y < x`. -/
 theorem cotransSplit_eq_false {x y z : BishopReal} {h : y < z}
     (hb : (cotransSplit x y z h).val = false) : y < x := (cotransSplit x y z h).property.2 hb

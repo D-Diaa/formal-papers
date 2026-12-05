@@ -187,19 +187,31 @@ theorem coeFn_ofFunction (u : E → V) (hu : MemWAp A μ Ω p u) :
     (ofFunction u hu : E → V) =ᵐ[μ.restrict Ω] u := hu.memLp.coeFn_toLp
 
 instance : Zero (WAp A μ Ω p) := ⟨⟨0⟩⟩
+
 instance : Add (WAp A μ Ω p) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (WAp A μ Ω p) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (WAp A μ Ω p) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (WAp A μ Ω p) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (WAp A μ Ω p) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (WAp A μ Ω p) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
 
 @[simp] theorem toLp_zero : (0 : WAp A μ Ω p).toLp = 0 := (rfl)
+
 @[simp] theorem toLp_add (u v : WAp A μ Ω p) : (u + v).toLp = u.toLp + v.toLp := (rfl)
+
 @[simp] theorem toLp_neg (u : WAp A μ Ω p) : (-u).toLp = -u.toLp := (rfl)
+
 @[simp] theorem toLp_sub (u v : WAp A μ Ω p) : (u - v).toLp = u.toLp - v.toLp := (rfl)
+
 @[simp] theorem toLp_smul (c : ℝ) (u : WAp A μ Ω p) : (c • u).toLp = c • u.toLp := (rfl)
+
 @[simp] theorem toLp_nsmul (c : ℕ) (u : WAp A μ Ω p) : (c • u).toLp = c • u.toLp := (rfl)
+
 @[simp] theorem toLp_zsmul (c : ℤ) (u : WAp A μ Ω p) : (c • u).toLp = c • u.toLp := (rfl)
 
 instance : AddCommGroup (WAp A μ Ω p) :=

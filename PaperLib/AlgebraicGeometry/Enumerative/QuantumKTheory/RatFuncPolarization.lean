@@ -118,10 +118,12 @@ variable {K}
 @[simp, grind =] theorem laurentPolyAlgHom_C (r : K) :
     laurentPolyAlgHom K (LaurentPolynomial.C r) = C r := by
   change LaurentPolynomial.eval₂ _ _ (LaurentPolynomial.C r) = C r; simp
+
 @[simp, grind =] theorem laurentPolyAlgHom_T (n : ℤ) :
     laurentPolyAlgHom K (LaurentPolynomial.T n) = (X : RatFunc K) ^ n := by
   change LaurentPolynomial.eval₂ _ _ (LaurentPolynomial.T n) = _
   simp [Units.val_zpow_eq_zpow_val]
+
 @[simp, grind =] theorem laurentPolyAlgHom_toLaurent (p : K[X]) :
     laurentPolyAlgHom K (toLaurent p) = algebraMap K[X] (RatFunc K) p := by
   have h : (laurentPolyAlgHom K).toRingHom.comp toLaurent = algebraMap K[X] (RatFunc K) :=
@@ -143,12 +145,16 @@ variable (K)
 /-- The subalgebra `K_+ ⊆ K⟮X⟯` of Laurent polynomials in `X`. -/
 @[expose] noncomputable def laurentPolySubalgebra : Subalgebra K (RatFunc K) :=
   (laurentPolyAlgHom K).range
+
 theorem laurentPolySubalgebra_def : laurentPolySubalgebra K = (laurentPolyAlgHom K).range := rfl
+
 /-- The `K`-submodule `K_+ ⊆ K⟮X⟯` of Laurent polynomials in `X`. -/
 @[expose] noncomputable def laurentPolySubmodule : Submodule K (RatFunc K) :=
   Subalgebra.toSubmodule (laurentPolySubalgebra K)
+
 theorem laurentPolySubmodule_def :
     laurentPolySubmodule K = Subalgebra.toSubmodule (laurentPolySubalgebra K) := rfl
+
 /-- The canonical `K`-algebra isomorphism `LaurentPolynomial K ≃ₐ[K] laurentPolySubalgebra K`. -/
 @[expose] noncomputable def laurentPolyEquiv : LaurentPolynomial K ≃ₐ[K] laurentPolySubalgebra K :=
   AlgEquiv.ofInjective (laurentPolyAlgHom K) laurentPolyAlgHom_injective
@@ -156,17 +162,22 @@ theorem laurentPolySubmodule_def :
 variable {K}
 @[grind =] theorem mem_laurentPolySubalgebra_iff {f : RatFunc K} :
     f ∈ laurentPolySubalgebra K ↔ ∃ g : LaurentPolynomial K, laurentPolyAlgHom K g = f := Iff.rfl
+
 @[grind =] theorem mem_laurentPolySubmodule_iff {f : RatFunc K} :
     f ∈ laurentPolySubmodule K ↔ ∃ g : LaurentPolynomial K, laurentPolyAlgHom K g = f := Iff.rfl
+
 @[simp, grind =] theorem coe_laurentPolyEquiv_apply (g : LaurentPolynomial K) :
     ((laurentPolyEquiv K g : laurentPolySubalgebra K) : RatFunc K) = laurentPolyAlgHom K g := rfl
+
 @[simp, grind =] theorem laurentPolyEquiv_symm_apply_laurentPolyAlgHom (g : LaurentPolynomial K) :
     (laurentPolyEquiv K).symm ⟨laurentPolyAlgHom K g, ⟨g, rfl⟩⟩ = g :=
   laurentPolyAlgHom_injective <|
     congrArg Subtype.val ((laurentPolyEquiv K).apply_symm_apply ⟨laurentPolyAlgHom K g, g, rfl⟩)
+
 theorem algebraMap_mem_laurentPolySubmodule (p : K[X]) :
     algebraMap K[X] (RatFunc K) p ∈ laurentPolySubmodule K :=
   ⟨toLaurent p, laurentPolyAlgHom_toLaurent p⟩
+
 theorem X_zpow_mem_laurentPolySubmodule (n : ℤ) :
     (X : RatFunc K) ^ n ∈ laurentPolySubmodule K := ⟨LaurentPolynomial.T n, laurentPolyAlgHom_T n⟩
 
@@ -277,11 +288,13 @@ noncomputable def reducedSubmodule : Submodule K (RatFunc K) where
 variable {K}
 @[simp, grind =] theorem mem_reducedSubmodule_iff {f : RatFunc K} :
     f ∈ reducedSubmodule K ↔ f = 0 ∨ (f.intDegree < 0 ∧ f.denom.coeff 0 ≠ 0) := Iff.rfl
+
 /-- Fraction characterization of `reducedSubmodule K` using `Polynomial.degree`. -/
 theorem mem_reducedSubmodule_iff_exists_degree_lt {f : RatFunc K} :
     f ∈ reducedSubmodule K ↔ ∃ p q : K[X], q.coeff 0 ≠ 0 ∧ p.degree < q.degree ∧
       f = algebraMap K[X] (RatFunc K) p / algebraMap K[X] (RatFunc K) q :=
   reduced_iff_exists_degree_lt f
+
 /-- Fraction characterization of `reducedSubmodule K` using `Polynomial.natDegree`. -/
 theorem mem_reducedSubmodule_iff_exists_div {f : RatFunc K} :
     f ∈ reducedSubmodule K ↔ ∃ p q : K[X], q.coeff 0 ≠ 0 ∧ p.natDegree < q.natDegree ∧
@@ -343,49 +356,67 @@ theorem isCompl_laurentPoly_reduced :
 @[expose]
 noncomputable def polarPlusProj : RatFunc K →ₗ[K] RatFunc K :=
   (laurentPolySubmodule K).projection (reducedSubmodule K) (isCompl_laurentPoly_reduced K)
+
 /-- Projection `π_- : K⟮X⟯ →ₗ[K] K⟮X⟯` onto `reducedSubmodule K` along `laurentPolySubmodule K`. -/
 @[expose]
 noncomputable def polarMinusProj : RatFunc K →ₗ[K] RatFunc K :=
   (reducedSubmodule K).projection (laurentPolySubmodule K) (isCompl_laurentPoly_reduced K).symm
+
 theorem polarPlusProj_def : polarPlusProj K =
     (laurentPolySubmodule K).projection (reducedSubmodule K) (isCompl_laurentPoly_reduced K) := rfl
+
 theorem polarMinusProj_def : polarMinusProj K = (reducedSubmodule K).projection
     (laurentPolySubmodule K) (isCompl_laurentPoly_reduced K).symm := rfl
+
 theorem polarPlusProj_mem (f : RatFunc K) : polarPlusProj K f ∈ laurentPolySubmodule K :=
   Submodule.projection_apply_mem (isCompl_laurentPoly_reduced K) f
+
 theorem polarMinusProj_mem (f : RatFunc K) : polarMinusProj K f ∈ reducedSubmodule K :=
   Submodule.projection_apply_mem (isCompl_laurentPoly_reduced K).symm f
+
 @[simp, grind =] theorem polarPlusProj_add_polarMinusProj (f : RatFunc K) :
     polarPlusProj K f + polarMinusProj K f = f :=
   Submodule.projection_add_projection_eq_self (isCompl_laurentPoly_reduced K) f
+
 theorem polarPlusProj_of_mem {f : RatFunc K} (hf : f ∈ laurentPolySubmodule K) :
     polarPlusProj K f = f :=
   Submodule.projection_apply_of_mem_left (isCompl_laurentPoly_reduced K) hf
+
 theorem polarMinusProj_of_mem {f : RatFunc K} (hf : f ∈ reducedSubmodule K) :
     polarMinusProj K f = f :=
   Submodule.projection_apply_of_mem_left (isCompl_laurentPoly_reduced K).symm hf
+
 theorem polarPlusProj_of_mem_reduced {f : RatFunc K} (hf : f ∈ reducedSubmodule K) :
     polarPlusProj K f = 0 :=
   Submodule.projection_apply_of_mem_right (isCompl_laurentPoly_reduced K) hf
+
 theorem polarMinusProj_of_mem_laurentPoly {f : RatFunc K} (hf : f ∈ laurentPolySubmodule K) :
     polarMinusProj K f = 0 :=
   Submodule.projection_apply_of_mem_right (isCompl_laurentPoly_reduced K).symm hf
+
 @[simp, grind =] theorem polarPlusProj_polarPlusProj (f : RatFunc K) :
     polarPlusProj K (polarPlusProj K f) = polarPlusProj K f :=
   polarPlusProj_of_mem K (polarPlusProj_mem K f)
+
 @[simp, grind =] theorem polarMinusProj_polarMinusProj (f : RatFunc K) :
     polarMinusProj K (polarMinusProj K f) = polarMinusProj K f :=
   polarMinusProj_of_mem K (polarMinusProj_mem K f)
+
 @[simp, grind =] theorem polarPlusProj_comp_self :
     polarPlusProj K ∘ₗ polarPlusProj K = polarPlusProj K := LinearMap.ext (by simp)
+
 @[simp, grind =] theorem polarMinusProj_comp_self :
     polarMinusProj K ∘ₗ polarMinusProj K = polarMinusProj K := LinearMap.ext (by simp)
+
 @[simp, grind =] theorem ker_polarPlusProj : LinearMap.ker (polarPlusProj K) = reducedSubmodule K :=
   Submodule.ker_projection (isCompl_laurentPoly_reduced K)
+
 @[simp, grind =] theorem ker_polarMinusProj : LinearMap.ker (polarMinusProj K) =
     laurentPolySubmodule K := Submodule.ker_projection (isCompl_laurentPoly_reduced K).symm
+
 @[simp, grind =] theorem range_polarPlusProj : LinearMap.range (polarPlusProj K) =
     laurentPolySubmodule K := Submodule.range_projection (isCompl_laurentPoly_reduced K)
+
 @[simp, grind =] theorem range_polarMinusProj : LinearMap.range (polarMinusProj K) =
     reducedSubmodule K := Submodule.range_projection (isCompl_laurentPoly_reduced K).symm
 
@@ -395,20 +426,25 @@ noncomputable def polarizationEquiv : RatFunc K ≃ₗ[K] LaurentPolynomial K ×
   (Submodule.prodEquivOfIsCompl (laurentPolySubmodule K) (reducedSubmodule K)
     (isCompl_laurentPoly_reduced K)).symm.trans
     (LinearEquiv.prodCongr (laurentPolyEquiv K).toLinearEquiv.symm (LinearEquiv.refl K _))
+
 @[simp, grind =] theorem polarizationEquiv_symm_apply
     (p : LaurentPolynomial K) (r : reducedSubmodule K) :
     (polarizationEquiv K).symm (p, r) = laurentPolyAlgHom K p + (r : RatFunc K) := rfl
+
 @[simp, grind =] theorem polarizationEquiv_laurentPolyAlgHom (p : LaurentPolynomial K) :
     polarizationEquiv K (laurentPolyAlgHom K p) = (p, 0) :=
   (polarizationEquiv K).symm.injective (by simp)
+
 @[simp, grind =] theorem polarizationEquiv_reduced (r : reducedSubmodule K) :
     polarizationEquiv K (r : RatFunc K) = (0, r) := (polarizationEquiv K).symm.injective (by simp)
+
 @[simp, grind =] theorem laurentPolyAlgHom_polarizationEquiv_fst (f : RatFunc K) :
     laurentPolyAlgHom K (polarizationEquiv K f).1 = polarPlusProj K f := by
   have h := congrArg (polarPlusProj K) ((polarizationEquiv K).symm_apply_apply f)
   have hm : laurentPolyAlgHom K (polarizationEquiv K f).1 ∈ laurentPolySubmodule K := ⟨_, rfl⟩
   rwa [polarizationEquiv_symm_apply, map_add, polarPlusProj_of_mem K hm,
     polarPlusProj_of_mem_reduced K (polarizationEquiv K f).2.2, add_zero] at h
+
 @[simp, grind =] theorem coe_polarizationEquiv_snd (f : RatFunc K) :
     ((polarizationEquiv K f).2 : RatFunc K) = polarMinusProj K f := by
   have h := congrArg (polarMinusProj K) ((polarizationEquiv K).symm_apply_apply f)
@@ -420,6 +456,7 @@ variable {K} in
 private lemma notMem_laurentPoly_of_mem_reduced {f : RatFunc K} (hf0 : f ≠ 0)
     (hred : f ∈ reducedSubmodule K) : f ∉ laurentPolySubmodule K :=
   fun hmem ↦ hf0 (Submodule.disjoint_def.mp (isCompl_laurentPoly_reduced K).disjoint _ hmem hred)
+
 variable {K} in
 private lemma notMem_reduced_of_mem_laurentPoly {f : RatFunc K} (hf0 : f ≠ 0)
     (hL : f ∈ laurentPolySubmodule K) : f ∉ reducedSubmodule K :=
@@ -433,13 +470,16 @@ theorem inv_one_sub_X_pow_mem_reducedSubmodule {k : ℕ} (hk : 1 ≤ k) :
     by simp [algebraMap_X]⟩
   rw [natDegree_one, show (1 - (Polynomial.X : K[X]) ^ k) = -(Polynomial.X ^ k - Polynomial.C 1) by
     simp, natDegree_neg, natDegree_X_pow_sub_C]; exact hk
+
 /-- `1 / (1 - X)` lies in `reducedSubmodule K`. -/
 theorem inv_one_sub_X_mem_reducedSubmodule : (1 : RatFunc K) / (1 - X) ∈ reducedSubmodule K := by
   simpa using inv_one_sub_X_pow_mem_reducedSubmodule K (k := 1) le_rfl
+
 /-- `1 - X` lies in `laurentPolySubmodule K`. -/
 theorem one_sub_X_mem_laurentPolySubmodule : (1 - X : RatFunc K) ∈ laurentPolySubmodule K := by
   have h := algebraMap_mem_laurentPolySubmodule (1 - Polynomial.X : K[X])
   rwa [map_sub, map_one, algebraMap_X] at h
+
 /-- Negative witness: `1 / (1 - X)` does not lie in `laurentPolySubmodule K`. -/
 theorem inv_one_sub_X_notMem_laurentPolySubmodule :
     (1 : RatFunc K) / (1 - X) ∉ laurentPolySubmodule K :=
@@ -447,10 +487,12 @@ theorem inv_one_sub_X_notMem_laurentPolySubmodule :
     have hp := (map_eq_zero_iff _ (IsFractionRing.injective K[X] (RatFunc K))).mp
       (by rwa [map_sub, map_one, algebraMap_X] : algebraMap K[X] (RatFunc K) (1 - Polynomial.X) = 0)
     simpa using congrArg (fun p : K[X] ↦ p.coeff 0) hp) (inv_one_sub_X_mem_reducedSubmodule K)
+
 /-- Negative witness: `1` does not lie in `reducedSubmodule K`. -/
 theorem one_notMem_reducedSubmodule : (1 : RatFunc K) ∉ reducedSubmodule K :=
   notMem_reduced_of_mem_laurentPoly one_ne_zero
     (by simpa using algebraMap_mem_laurentPolySubmodule (1 : K[X]))
+
 /-- Negative witness: `X` does not lie in `reducedSubmodule K`. -/
 theorem X_notMem_reducedSubmodule : (X : RatFunc K) ∉ reducedSubmodule K :=
   notMem_reduced_of_mem_laurentPoly X_ne_zero
@@ -498,27 +540,33 @@ noncomputable def shiftLaurentHom (ζ : K) (hζ : ζ ≠ 0) : RatFunc K →+* La
   IsLocalization.lift (M := nonZeroDivisors K[X])
     (g := ((ofPowerSeries ℤ K).comp Polynomial.coeToPowerSeries.ringHom).comp (shiftPolyHom ζ))
     fun ⟨_, hp⟩ ↦ isUnit_iff_ne_zero.mpr (coe_shiftPolyHom_ne_zero hζ (nonZeroDivisors.ne_zero hp))
+
 theorem shiftLaurentHom_def (ζ : K) (hζ : ζ ≠ 0) :
     shiftLaurentHom ζ hζ = IsLocalization.lift (M := nonZeroDivisors K[X])
       (g := ((ofPowerSeries ℤ K).comp Polynomial.coeToPowerSeries.ringHom).comp (shiftPolyHom ζ))
       fun ⟨_, hp⟩ ↦
         isUnit_iff_ne_zero.mpr (coe_shiftPolyHom_ne_zero hζ (nonZeroDivisors.ne_zero hp)) := rfl
+
 @[simp, grind =] theorem shiftLaurentHom_algebraMap (ζ : K) (hζ : ζ ≠ 0) (p : K[X]) :
     shiftLaurentHom ζ hζ (algebraMap K[X] (RatFunc K) p) =
       (((p.comp (Polynomial.C ζ⁻¹ * (1 + Polynomial.X)) : K[X]) : K⟦X⟧) : K⸨X⸩) := by
   rw [shiftLaurentHom_def, IsLocalization.lift_eq]; rfl
+
 theorem shiftLaurentHom_div (ζ : K) (hζ : ζ ≠ 0) (p g : K[X]) :
     shiftLaurentHom ζ hζ (algebraMap K[X] (RatFunc K) p / algebraMap K[X] (RatFunc K) g) =
       ((((p.comp (Polynomial.C ζ⁻¹ * (1 + Polynomial.X)) : K[X]) : K⟦X⟧) : K⸨X⸩)) /
       ((((g.comp (Polynomial.C ζ⁻¹ * (1 + Polynomial.X)) : K[X]) : K⟦X⟧) : K⸨X⸩)) := by
   rw [map_div₀, shiftLaurentHom_algebraMap, shiftLaurentHom_algebraMap]
+
 @[simp, grind =] theorem shiftLaurentHom_C (ζ : K) (hζ : ζ ≠ 0) (r : K) :
     shiftLaurentHom ζ hζ (C r) = HahnSeries.C r := by
   rw [← algebraMap_C, shiftLaurentHom_algebraMap]; simp
+
 @[simp, grind =] theorem shiftLaurentHom_smul (ζ : K) (hζ : ζ ≠ 0) (r : K) (f : RatFunc K) :
     shiftLaurentHom ζ hζ (r • f) = r • shiftLaurentHom ζ hζ f := by
   rw [Algebra.smul_def, show algebraMap K (RatFunc K) r = C r from rfl,
     map_mul, shiftLaurentHom_C, C_mul_eq_smul]
+
 @[simp, grind =] theorem shiftLaurentHom_X (ζ : K) (hζ : ζ ≠ 0) :
     shiftLaurentHom ζ hζ X = ζ⁻¹ • (1 + single 1 1) := by
   rw [← algebraMap_X, shiftLaurentHom_algebraMap, X_comp]; simp
@@ -527,13 +575,18 @@ theorem shiftLaurentHom_div (ζ : K) (hζ : ζ ≠ 0) (p g : K[X]) :
 powers of `u = q - 1 = HahnSeries.single 1 1`, sending `X ↦ 1 + u`. -/
 @[expose]
 noncomputable def locAtOneHom : RatFunc K →+* LaurentSeries K := shiftLaurentHom (1 : K) one_ne_zero
+
 theorem locAtOneHom_def : (locAtOneHom (K := K)) = shiftLaurentHom (1 : K) one_ne_zero := rfl
+
 @[simp, grind =] theorem locAtOneHom_X : locAtOneHom (X : RatFunc K) = 1 + single 1 1 := by
   rw [locAtOneHom_def, shiftLaurentHom_X, inv_one, one_smul]
+
 @[simp, grind =] theorem locAtOneHom_C (r : K) : locAtOneHom (C r) = HahnSeries.C r :=
   shiftLaurentHom_C 1 one_ne_zero r
+
 @[simp, grind =] theorem locAtOneHom_smul (r : K) (f : RatFunc K) :
     locAtOneHom (r • f) = r • locAtOneHom f := shiftLaurentHom_smul 1 one_ne_zero r f
+
 @[simp, grind =] theorem locAtOneHom_algebraMap (p : K[X]) :
     locAtOneHom (algebraMap K[X] (RatFunc K) p) = (((p.comp (1 + Polynomial.X) : K[X]) : K⟦X⟧) :
       K⸨X⸩) := by rw [locAtOneHom_def, shiftLaurentHom_algebraMap]; simp
@@ -814,26 +867,34 @@ private lemma coeff_one_one_add_X_pow_sub_one (m : ℕ) :
 noncomputable def qPowSubst (m : ℕ) : PowerSeries R →+* PowerSeries R :=
   (substAlgHom (.of_constantCoeff_zero'
     (by simp : constantCoeff ((1 + X : R⟦X⟧) ^ m - 1) = 0))).toRingHom
+
 theorem qPowSubst_def (m : ℕ) : (qPowSubst (R := R) m) = (substAlgHom (.of_constantCoeff_zero'
     (by simp : constantCoeff ((1 + X : R⟦X⟧) ^ m - 1) = 0))).toRingHom := rfl
+
 theorem qPowSubst_apply (m : ℕ) (f : PowerSeries R) :
     qPowSubst m f = f.subst ((1 + X : R⟦X⟧) ^ m - 1) := congrFun (coe_substAlgHom _) f
+
 @[simp, grind =] theorem qPowSubst_X (m : ℕ) :
     qPowSubst m (X : R⟦X⟧) = (1 + X : R⟦X⟧) ^ m - 1 :=
   (qPowSubst_apply m X).trans (subst_X (.of_constantCoeff_zero' (by simp)))
+
 @[simp, grind =] theorem qPowSubst_C (m : ℕ) (r : R) : qPowSubst m (C r) = C r :=
   (qPowSubst_apply m (C r)).trans (subst_C r)
+
 @[simp, grind =] theorem qPowSubst_one_add_X (m : ℕ) :
     qPowSubst m (1 + X : R⟦X⟧) = (1 + X : R⟦X⟧) ^ m := by
   rw [map_add, map_one, qPowSubst_X, add_sub_cancel]
+
 @[simp, grind =] theorem constantCoeff_qPowSubst (m : ℕ) (f : PowerSeries R) :
     constantCoeff (qPowSubst m f) = constantCoeff f := by
   rw [qPowSubst_apply]
   exact (constantCoeff_subst_of_constantCoeff_zero
     (by simp : constantCoeff ((1 + X : R⟦X⟧) ^ m - 1) = 0) f).trans
     (Algebra.algebraMap_self_apply _)
+
 @[simp, grind =] theorem qPowSubst_one : qPowSubst (R := R) 1 = RingHom.id (PowerSeries R) :=
   RingHom.ext fun f ↦ by simp [qPowSubst_apply, X_subst]
+
 theorem qPowSubst_comp (m n : ℕ) :
     (qPowSubst (R := R) m).comp (qPowSubst n) = qPowSubst (m * n) :=
   RingHom.ext fun f ↦ by
@@ -855,6 +916,7 @@ noncomputable def adamsCoord (m : ℕ) (hm : 1 ≤ m) : FormalCoordinate K where
   isUnit_coeff_one := by
     rw [coeff_one_one_add_X_pow_sub_one]
     exact isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (by omega))
+
 @[simp, grind =] theorem toPowerSeries_adamsCoord (m : ℕ) (hm : 1 ≤ m) :
     (adamsCoord (K := K) m hm).toPowerSeries = (1 + X : K⟦X⟧) ^ m - 1 := rfl
 
@@ -869,6 +931,7 @@ inverse of `(1 + u)^m - 1`. See `qRootSeries_eq_binomialSeries` for its explicit
 @[expose]
 noncomputable def qRootSeries (m : ℕ) (hm : 1 ≤ m) : PowerSeries K :=
   ((adamsCoord (K := K) m hm)⁻¹).toPowerSeries
+
 theorem qRootSeries_def (m : ℕ) (hm : 1 ≤ m) :
     (qRootSeries (K := K) m hm) = ((adamsCoord (K := K) m hm)⁻¹).toPowerSeries := rfl
 
@@ -897,16 +960,19 @@ theorem qRootSeries_eq_binomialSeries (m : ℕ) (hm : 1 ≤ m) :
 @[simp, grind =] theorem constantCoeff_qRootSeries (m : ℕ) (hm : 1 ≤ m) :
     constantCoeff (qRootSeries (K := K) m hm) = 0 :=
   ((adamsCoord (K := K) m hm)⁻¹).constantCoeff_toPowerSeries
+
 @[simp, grind =] theorem coeff_one_qRootSeries (m : ℕ) (hm : 1 ≤ m) :
     coeff 1 (qRootSeries (K := K) m hm) = (m : K)⁻¹ := by
   rw [qRootSeries_eq_binomialSeries, map_sub, coeff_one]
   simp only [one_ne_zero, ↓reduceIte, sub_zero, binomialSeries_coeff, Ring.choose_one_right,
     Rat.smul_def, mul_one, Rat.cast_inv, Rat.cast_natCast]
+
 @[simp, grind =] theorem one_add_qRootSeries_pow (m : ℕ) (hm : 1 ≤ m) :
     (1 + qRootSeries (K := K) m hm) ^ m = 1 + X := by
   rw [qRootSeries_eq_binomialSeries, add_sub_cancel, binomialSeries_pow_nat,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (by omega) : (m : ℚ) ≠ 0)]
   simpa using binomialSeries_nat (A := K) (R := ℚ) 1
+
 theorem hasSubst_qRootSeries (m : ℕ) (hm : 1 ≤ m) : HasSubst (qRootSeries (K := K) m hm) :=
   .of_constantCoeff_zero' (constantCoeff_qRootSeries m hm)
 
@@ -914,19 +980,25 @@ theorem hasSubst_qRootSeries (m : ℕ) (hm : 1 ≤ m) : HasSubst (qRootSeries (K
 @[expose]
 noncomputable def qRootSubst (m : ℕ) (hm : 1 ≤ m) : PowerSeries K →+* PowerSeries K :=
   (substAlgHom (hasSubst_qRootSeries (K := K) m hm)).toRingHom
+
 theorem qRootSubst_def (m : ℕ) (hm : 1 ≤ m) :
     (qRootSubst (K := K) m hm) = (substAlgHom (hasSubst_qRootSeries (K := K) m hm)).toRingHom := rfl
+
 theorem qRootSubst_apply (m : ℕ) (hm : 1 ≤ m) (f : PowerSeries K) :
     qRootSubst m hm f = f.subst (qRootSeries m hm) :=
   congrFun (coe_substAlgHom (hasSubst_qRootSeries m hm)) f
+
 @[simp, grind =] theorem qRootSubst_X (m : ℕ) (hm : 1 ≤ m) :
     qRootSubst m hm (X : K⟦X⟧) = qRootSeries m hm :=
   (qRootSubst_apply m hm X).trans (subst_X (hasSubst_qRootSeries m hm))
+
 @[simp, grind =] theorem qRootSubst_C (m : ℕ) (hm : 1 ≤ m) (r : K) :
     qRootSubst m hm (C r) = C r := (qRootSubst_apply m hm (C r)).trans (subst_C r)
+
 @[simp, grind =] theorem qRootSubst_smul (m : ℕ) (hm : 1 ≤ m) (r : K) (f : PowerSeries K) :
     qRootSubst m hm (r • f) = r • qRootSubst m hm f := by
   rw [smul_eq_C_mul, map_mul, qRootSubst_C, ← smul_eq_C_mul]
+
 @[simp, grind =] theorem constantCoeff_qRootSubst (m : ℕ) (hm : 1 ≤ m) (f : PowerSeries K) :
     constantCoeff (qRootSubst m hm f) = constantCoeff f :=
   (congrArg constantCoeff (qRootSubst_apply m hm f)).trans <|
@@ -939,6 +1011,7 @@ theorem qPowSubst_comp_qRootSubst (m : ℕ) (hm : 1 ≤ m) :
     simp only [RingHom.comp_apply, RingHom.id_apply, qPowSubst_apply, qRootSubst_apply]
     have h := FormalCoordinate.subst_subst ((adamsCoord (K := K) m hm)⁻¹) (adamsCoord m hm) f
     rwa [inv_mul_cancel, FormalCoordinate.toPowerSeries_one, X_subst] at h
+
 theorem qRootSubst_comp_qPowSubst (m : ℕ) (hm : 1 ≤ m) :
     (qRootSubst (K := K) m hm).comp (qPowSubst m) = RingHom.id (PowerSeries K) :=
   RingHom.ext fun f ↦ by
@@ -956,16 +1029,20 @@ noncomputable def adamsSubstEquiv (m : ℕ) (hm : 1 ≤ m) : PowerSeries K ≃+*
   right_inv f := DFunLike.congr_fun (qPowSubst_comp_qRootSubst m hm) f
   map_mul' := (qPowSubst m).map_mul
   map_add' := (qPowSubst m).map_add
+
 @[simp, grind =] theorem adamsSubstEquiv_apply (m : ℕ) (hm : 1 ≤ m) (f : PowerSeries K) :
     adamsSubstEquiv m hm f = qPowSubst m f := rfl
+
 @[simp, grind =] theorem adamsSubstEquiv_symm_apply (m : ℕ) (hm : 1 ≤ m) (f : PowerSeries K) :
     (adamsSubstEquiv m hm).symm f = qRootSubst m hm f := rfl
+
 theorem adamsCoord_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
     adamsCoord (K := K) m hm * adamsCoord n hn = adamsCoord (m * n) (Nat.mul_pos hm hn) := by
   ext1
   rw [FormalCoordinate.toPowerSeries_mul, toPowerSeries_adamsCoord, toPowerSeries_adamsCoord,
     toPowerSeries_adamsCoord, ← qPowSubst_apply, map_sub, map_pow, map_one, qPowSubst_one_add_X,
     ← pow_mul, mul_comm n m]
+
 theorem adamsCoord_one : adamsCoord (K := K) 1 le_rfl = 1 := by ext1; simp
 end FieldCharZero
 end PaperLib.PowerSeries
@@ -981,45 +1058,56 @@ variable {K : Type*} [Field K] [CharZero K]
 @[expose]
 noncomputable def adamsEquiv (m : ℕ) (hm : 1 ≤ m) : LaurentSeries K ≃+* LaurentSeries K :=
   (substAlgEquiv (adamsCoord m hm)).toRingEquiv
+
 theorem adamsEquiv_def (m : ℕ) (hm : 1 ≤ m) :
     (adamsEquiv (K := K) m hm) = (substAlgEquiv (adamsCoord m hm)).toRingEquiv := rfl
+
 @[simp, grind =] theorem adamsEquiv_coe (m : ℕ) (hm : 1 ≤ m) (g : PowerSeries K) :
     adamsEquiv m hm (g : LaurentSeries K) = (adamsSubstEquiv m hm g : LaurentSeries K) := by
   change substAlgEquiv (adamsCoord m hm) (g : LaurentSeries K) = _
   rw [substAlgEquiv_coe, TauCeti.FormalCoordinate.substAlgEquiv_apply, adamsSubstEquiv_apply,
     qPowSubst_apply, toPowerSeries_adamsCoord]
+
 @[simp, grind =] theorem adamsEquiv_symm_coe (m : ℕ) (hm : 1 ≤ m) (g : PowerSeries K) :
     (adamsEquiv m hm).symm (g : LaurentSeries K) =
       ((adamsSubstEquiv m hm).symm g : LaurentSeries K) := by
   change (substAlgEquiv (adamsCoord m hm)).symm (g : LaurentSeries K) = _
   rw [substAlgEquiv_symm, substAlgEquiv_coe, TauCeti.FormalCoordinate.substAlgEquiv_apply,
     adamsSubstEquiv_symm_apply, qRootSubst_apply, qRootSeries_def]
+
 theorem adamsEquiv_C (m : ℕ) (hm : 1 ≤ m) (r : K) :
     adamsEquiv m hm (HahnSeries.C r) = HahnSeries.C r := by
   rw [← _root_.PowerSeries.coe_C, adamsEquiv_coe, adamsSubstEquiv_apply, qPowSubst_C,
     _root_.PowerSeries.coe_C]
+
 theorem adamsEquiv_symm_C (m : ℕ) (hm : 1 ≤ m) (r : K) :
     (adamsEquiv m hm).symm (HahnSeries.C r) = HahnSeries.C r := by
   rw [← _root_.PowerSeries.coe_C, adamsEquiv_symm_coe, adamsSubstEquiv_symm_apply, qRootSubst_C,
     _root_.PowerSeries.coe_C]
+
 @[simp, grind =] theorem adamsEquiv_smul (m : ℕ) (hm : 1 ≤ m) (r : K) (f : LaurentSeries K) :
     adamsEquiv m hm (r • f) = r • adamsEquiv m hm f := by
   rw [← C_mul_eq_smul, map_mul, adamsEquiv_C, C_mul_eq_smul]
+
 @[simp, grind =] theorem adamsEquiv_symm_smul (m : ℕ) (hm : 1 ≤ m) (r : K) (f : LaurentSeries K) :
     (adamsEquiv m hm).symm (r • f) = r • (adamsEquiv m hm).symm f := by
   rw [← C_mul_eq_smul, map_mul, adamsEquiv_symm_C, C_mul_eq_smul]
+
 @[simp, grind =] theorem adamsEquiv_one_add_X (m : ℕ) (hm : 1 ≤ m) :
     adamsEquiv m hm (1 + single (1 : ℤ) (1 : K)) = (1 + single (1 : ℤ) (1 : K)) ^ m := by
   rw [show (1 + single (1 : ℤ) (1 : K) : K⸨X⸩) = ((1 + _root_.PowerSeries.X : K⟦X⟧) : K⸨X⸩) by
       simp,
     adamsEquiv_coe, adamsSubstEquiv_apply, qPowSubst_one_add_X, _root_.PowerSeries.coe_pow]
+
 theorem adamsEquiv_symm_one_add_X_pow (m : ℕ) (hm : 1 ≤ m) :
     ((adamsEquiv m hm).symm (1 + single (1 : ℤ) (1 : K))) ^ m = 1 + single (1 : ℤ) (1 : K) := by
   rw [← map_pow, ← adamsEquiv_one_add_X m hm, RingEquiv.symm_apply_apply]
+
 @[simp, grind =] theorem adamsEquiv_one :
     adamsEquiv (K := K) 1 le_rfl = RingEquiv.refl (LaurentSeries K) :=
   RingEquiv.ext fun f ↦ by
     change substAlgEquiv (adamsCoord 1 le_rfl) f = f; rw [adamsCoord_one, substAlgEquiv_one]; rfl
+
 theorem adamsEquiv_comp (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
     adamsEquiv (K := K) (m * n) (Nat.mul_pos hm hn) = (adamsEquiv m hm).trans (adamsEquiv n hn) :=
   RingEquiv.ext fun f ↦ by

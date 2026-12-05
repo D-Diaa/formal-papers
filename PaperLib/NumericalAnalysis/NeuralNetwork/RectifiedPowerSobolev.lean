@@ -55,23 +55,27 @@ section MultiIndexHelpers
 private lemma eq_zero_of_sum_eq_zero {d : ℕ} {β : Fin d → ℕ} (hβ : ∑ i, β i = 0) : β = 0 :=
   funext fun j ↦ Nat.le_zero.mp
     ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hβ.le)
+
 private lemma sum_update_eq {d : ℕ} (β : Fin d → ℕ) (j : Fin d) (c : ℕ) :
     ∑ l, Function.update β j c l + β j = ∑ l, β l + c := by
   have h1 := Finset.add_sum_erase Finset.univ β (Finset.mem_univ j)
   have h2 := Finset.add_sum_erase Finset.univ (Function.update β j c) (Finset.mem_univ j)
   rw [Function.update_self, Finset.sum_congr rfl fun _ hl ↦
     Function.update_of_ne (Finset.ne_of_mem_erase hl) _ _] at h2; omega
+
 private lemma exists_eq_succ_of_sum_eq_succ {d k : ℕ} {β : Fin d → ℕ} (hβ : ∑ i, β i = k + 1) :
     ∃ (j : Fin d) (b : ℕ), β j = b + 1 ∧ ∑ l, Function.update β j b l = k := by
   obtain ⟨j, hj⟩ : ∃ j, β j ≠ 0 := by_contra fun h ↦ by
     push Not at h; simp [Finset.sum_eq_zero fun j _ ↦ h j] at hβ
   obtain ⟨b, hb⟩ := Nat.exists_eq_succ_of_ne_zero hj
   exact ⟨j, b, hb, by have := sum_update_eq β j b; omega⟩
+
 private lemma euclidMultiIndexDeriv_piSingle {d : ℕ} (i : Fin d) {φ : E d → ℝ}
     (hφ : ContDiff ℝ 1 φ) : euclidMultiIndexDeriv (Pi.single i 1) φ = euclidCoordDeriv i φ := by
   rw [euclidMultiIndexDeriv_peel_outer i (Pi.single_eq_same i 1) (by simpa using hφ),
     show Function.update (Pi.single i 1 : Fin d → ℕ) i 0 = 0 from funext fun j ↦ by
       by_cases hj : j = i <;> simp [hj, Pi.single_eq_of_ne], euclidMultiIndexDeriv_zero]
+
 private lemma euclidCoordDeriv_multiIndexDeriv {d : ℕ} (j : Fin d) (β : Fin d → ℕ)
     {w : E d → ℝ} (hw : ContDiff ℝ (∑ i, β i + 1 : ℕ) w) :
     euclidCoordDeriv j (euclidMultiIndexDeriv β w) =
@@ -80,6 +84,7 @@ private lemma euclidCoordDeriv_multiIndexDeriv {d : ℕ} (j : Fin d) (β : Fin d
   simpa [Function.update_idem, Function.update_eq_self] using (euclidMultiIndexDeriv_peel_outer j
     (Function.update_self j (β j + 1) β)
     (by rwa [show ∑ i, Function.update β j (β j + 1) i = ∑ i, β i + 1 by omega])).symm
+
 private lemma euclidMultiIndexDeriv_add_index {d : ℕ} : ∀ (k : ℕ) (α γ : Fin d → ℕ),
     ∑ i, α i = k → ∀ {φ : E d → ℝ}, ContDiff ℝ (∑ i, (α i + γ i) : ℕ) φ →
       euclidMultiIndexDeriv (fun i ↦ α i + γ i) φ =
@@ -96,6 +101,7 @@ private lemma euclidMultiIndexDeriv_add_index {d : ℕ} : ∀ (k : ℕ) (α γ :
       euclidMultiIndexDeriv_peel_outer j hb (contDiff_euclidMultiIndexDeriv γ
         (hφ.of_le (by norm_cast; rw [Finset.sum_add_distrib]))),
       euclidMultiIndexDeriv_add_index k _ γ hupd (hφ.of_le (by exact_mod_cast hsum_add))]
+
 private lemma euclidMultiIndexDeriv_congr_of_eqOn {d : ℕ} (α : Fin d → ℕ)
     {V : Set (E d)} (hV : IsOpen V) {f g : E d → ℝ} (hfg : EqOn f g V) :
     EqOn (euclidMultiIndexDeriv α f) (euclidMultiIndexDeriv α g) V := by
@@ -113,11 +119,13 @@ private lemma euclidMultiIndexDeriv_congr_of_eqOn {d : ℕ} (α : Fin d → ℕ)
     | m + 1, g, e', _, _, hχ => by
       simp only [Fin.foldr_succ, Function.comp_apply]; exact hstep (e' 0) (g 0) (hf x m _ _ hχ)
   exact fun x hx ↦ (hf x d α id (Filter.eventuallyEq_of_mem (hV.mem_nhds hx) hfg)).self_of_nhds
+
 private def diagAffineCLM {d : ℕ} (s : Fin d → ℝ) : E d →L[ℝ] E d :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ WithLp.toLp 2 fun i ↦ s i * v.ofLp i,
       map_add' := fun _ _ ↦ by ext i; simp [mul_add],
       map_smul' := fun _ _ ↦ by ext i; simp [mul_left_comm] }
+
 private lemma prod_pow_update_succ {d : ℕ} (s : Fin d → ℝ) (β : Fin d → ℕ) (j : Fin d) :
     ∏ i, s i ^ Function.update β j (β j + 1) i = s j * ∏ i, s i ^ β i := by
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
@@ -125,6 +133,7 @@ private lemma prod_pow_update_succ {d : ℕ} (s : Fin d → ℝ) (β : Fin d →
     Function.update_self, pow_succ', mul_assoc]
   exact congrArg _ (congrArg _ (Finset.prod_congr rfl fun _ hl ↦
     by rw [Function.update_of_ne (Finset.ne_of_mem_erase hl)]))
+
 private lemma euclidMultiIndexDeriv_comp_diagAffine {d : ℕ} (s : Fin d → ℝ) (x₀ : E d) :
     ∀ (k : ℕ) (α : Fin d → ℕ), ∑ i, α i = k → ∀ {g : E d → ℝ}, ContDiff ℝ k g → ∀ u,
       euclidMultiIndexDeriv α (fun v ↦ g (x₀ + WithLp.toLp 2 fun i ↦ s i * v.ofLp i)) u =
@@ -155,6 +164,7 @@ private lemma euclidMultiIndexDeriv_comp_diagAffine {d : ℕ} (s : Fin d → ℝ
         (x₀ + WithLp.toLp 2 fun i ↦ s i * v.ofLp i) from rfl,
       euclidMultiIndexDeriv_comp_diagAffine s x₀ k _ hupd (contDiff_euclidCoordDeriv j hg1) u,
       euclidMultiIndexDeriv_peel j hb hg', hprod]; ring
+
 private lemma euclidMultiIndexDeriv_comp_sub_left {d : ℕ} (x : E d) (k : ℕ) (α : Fin d → ℕ)
     (hα : ∑ i, α i = k) {φ : E d → ℝ} (hφ : ContDiff ℝ k φ) (y : E d) :
     euclidMultiIndexDeriv α (fun z ↦ φ (x - z)) y =
@@ -164,11 +174,13 @@ private lemma euclidMultiIndexDeriv_comp_sub_left {d : ℕ} (x : E d) (k : ℕ) 
     euclidMultiIndexDeriv_comp_diagAffine (fun _ : Fin d ↦ (-1 : ℝ)) x k α hα hφ y,
     Finset.prod_pow_eq_pow_sum, hα, show x + WithLp.toLp 2 (fun i ↦ -1 * y.ofLp i) = x - y from
       by ext i; simp [sub_eq_add_neg]]
+
 private lemma contDiff_euclidProd_set {d : ℕ} {n : ℕ∞} {φ : Fin d → ℝ → ℝ}
     (hφ : ∀ i, ContDiff ℝ n (φ i)) (s : Finset (Fin d)) :
     ContDiff ℝ n (fun t : E d ↦ ∏ i ∈ s, φ i (t.ofLp i)) :=
   Finset.induction_on s (by simp [contDiff_const]) fun a s ha ih ↦ by
     simpa [Finset.prod_insert ha] using ((hφ a).comp (EuclideanSpace.proj a).contDiff).mul ih
+
 private lemma euclidCoordDeriv_prod_univ {d : ℕ} (j : Fin d) {φ : Fin d → ℝ → ℝ}
     (hφ : ∀ i, ContDiff ℝ 1 (φ i)) (t : E d) :
     euclidCoordDeriv j (fun y : E d ↦ ∏ i : Fin d, φ i (y.ofLp i)) t =
@@ -189,6 +201,7 @@ private lemma euclidCoordDeriv_prod_univ {d : ℕ} (j : Fin d) {φ : Fin d → �
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, e, EuclideanSpace.single,
     PiLp.single_apply, ite_true, mul_one]
   exact congrArg _ (Finset.prod_congr rfl fun i hi ↦ by simp [Finset.ne_of_mem_erase hi])
+
 private lemma euclidMultiIndexDeriv_prod_coord {d : ℕ} :
     ∀ (k : ℕ) (α : Fin d → ℕ), ∑ i, α i = k → ∀ (φ : Fin d → ℝ → ℝ), (∀ i, ContDiff ℝ k (φ i)) →
       ∀ t : E d, euclidMultiIndexDeriv α (fun y : E d ↦ ∏ i : Fin d, φ i (y.ofLp i)) t =
@@ -214,6 +227,7 @@ private lemma euclidMultiIndexDeriv_prod_coord {d : ℕ} :
       Function.update_self, hb, iteratedDeriv_succ']
     exact congrArg _ (Finset.prod_congr rfl fun i hi ↦
       by simp [Function.update_of_ne (Finset.ne_of_mem_erase hi)])
+
 private lemma iteratedDeriv_comp_const_mul_add {r : ℕ} {f : ℝ → ℝ} (hf : ContDiff ℝ r f)
     (c s t : ℝ) :
     iteratedDeriv r (fun y ↦ f (c * y + s)) t = c ^ r * iteratedDeriv r f (c * t + s) := by
@@ -222,11 +236,13 @@ private lemma iteratedDeriv_comp_const_mul_add {r : ℕ} {f : ℝ → ℝ} (hf :
     iteratedDeriv_comp_const_mul hg c]
   exact congrArg (c ^ r * ·)
     (congrFun (iteratedDeriv_comp_add_const (n := r) (f := f) (s := s)) (c * t))
+
 private lemma euclidCoordDeriv_mul {d : ℕ} (i : Fin d) {u v : E d → ℝ}
     (hu : Differentiable ℝ u) (hv : Differentiable ℝ v) :
     euclidCoordDeriv i (u * v) = euclidCoordDeriv i u * v + u * euclidCoordDeriv i v := by
   ext x; rw [euclidCoordDeriv_apply, ((hu x).hasFDerivAt.mul (hv x).hasFDerivAt).fderiv]
   simp [euclidCoordDeriv_apply]; ring
+
 private lemma euclidCoordDeriv_sum {d : ℕ} (i : Fin d) {ι : Type*} (s : Finset ι)
     (f : ι → E d → ℝ) (hf : ∀ a ∈ s, Differentiable ℝ (f a)) :
     euclidCoordDeriv i (∑ a ∈ s, f a) = ∑ a ∈ s, euclidCoordDeriv i (f a) := by
@@ -237,19 +253,24 @@ private lemma euclidCoordDeriv_sum {d : ℕ} (i : Fin d) {ι : Type*} (s : Finse
   rw [Finset.sum_insert has, Finset.sum_insert has, euclidCoordDeriv_add i
     (hf a (Finset.mem_insert_self a s)) (fun x ↦ DifferentiableAt.sum fun b hb ↦
       hf b (Finset.mem_insert_of_mem hb) x), ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 private lemma fderiv_eq_sum_coordDeriv {d : ℕ} {F : E d → ℝ} (z v : E d) :
     fderiv ℝ F z v = ∑ j : Fin d, v.ofLp j * euclidCoordDeriv j F z := by
   conv_lhs => arg 2; rw [show v = ∑ j : Fin d, v.ofLp j • EuclideanSpace.single j (1 : ℝ) from by
     ext i; simp [EuclideanSpace.single, Pi.single_apply]]
   rw [map_sum]; exact Finset.sum_congr rfl fun j _ ↦ by
     rw [map_smul, smul_eq_mul, euclidCoordDeriv_apply]
+
 private def boxBelow {d : ℕ} (α : Fin d → ℕ) : Finset (Fin d → ℕ) :=
   Fintype.piFinset fun i : Fin d ↦ Finset.range (α i + 1)
+
 private lemma mem_boxBelow {d : ℕ} {α γ : Fin d → ℕ} : γ ∈ boxBelow α ↔ ∀ i, γ i ≤ α i := by
   simp [boxBelow, Fintype.mem_piFinset, Finset.mem_range]
+
 private lemma choose_succ_split (b r : ℕ) : ((b + 1).choose r : ℝ) =
     (if 0 < r then (b.choose (r - 1) : ℝ) else 0) + (b.choose r : ℝ) := by
   cases r with | zero => simp | succ r => simp [Nat.choose_succ_succ]
+
 private lemma euclidMultiIndexDeriv_mul_aux {d : ℕ} :
     ∀ (k : ℕ) (α : Fin d → ℕ), ∑ i, α i = k → ∀ {u v : E d → ℝ}, ContDiff ℝ k u → ContDiff ℝ k v →
       euclidMultiIndexDeriv α (u * v) = ∑ γ ∈ boxBelow α,
@@ -327,6 +348,7 @@ private lemma euclidMultiIndexDeriv_mul_aux {d : ℕ} :
           (by simp [Nat.choose_eq_zero_of_lt (not_le.mp hi)]), zero_smul]
     symm; rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, ← Finset.sum_filter,
       ← hs1, ← hs2]
+
 private lemma sum_boxBelow_prod_choose {d : ℕ} (α : Fin d → ℕ) :
     ∑ γ ∈ boxBelow α, (∏ i : Fin d, (Nat.choose (α i) (γ i) : ℝ)) = (2 : ℝ) ^ (∑ i, α i) := by
   rw [← Finset.prod_pow_eq_pow_sum, show (∏ i : Fin d, (2 : ℝ) ^ α i) =
@@ -345,12 +367,15 @@ end MultiIndexHelpers
 
 section MollifyApprox
 private abbrev lsmulℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.lsmul ℝ ℝ
+
 private lemma univ_nonempty {d : ℕ} (hd : 1 ≤ d) :
     (Finset.univ : Finset (Fin d)).Nonempty := ⟨⟨0, hd⟩, by simp⟩
+
 private lemma abs_sub_ofLp_le_of_mem_closedBall {d : ℕ} {x y : E d} {r : ℝ}
     (hy : y ∈ closedBall x r) (i : Fin d) : |y.ofLp i - x.ofLp i| ≤ r :=
   (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le (y - x) i).trans
     (by simpa [mem_closedBall, dist_eq_norm] using hy)
+
 private lemma integrable_indicator_openEuclidBox {d : ℕ} {a b : Fin d → ℝ} {M : ℝ}
     {g : E d → ℝ} (hg_meas : AEStronglyMeasurable g (volume.restrict (openEuclidBox a b)))
     (hgb : ∀ᵐ x ∂(volume.restrict (openEuclidBox a b)), |g x| ≤ M) :
@@ -359,6 +384,7 @@ private lemma integrable_indicator_openEuclidBox {d : ℕ} {a b : Fin d → ℝ}
     (ne_top_of_le_ne_top (isCompact_euclidBox a b).measure_lt_top.ne (measure_mono
       (openEuclidBox_subset_euclidBox a b)))).mono' hg_meas
     (hgb.mono fun _ hy ↦ by simpa [Real.norm_eq_abs] using hy))
+
 private lemma euclidMultiIndexDeriv_convolution_left {d : ℕ} {φ g : E d → ℝ}
     (hφ_cs : HasCompactSupport φ) (hφ_cd : ContDiff ℝ (⊤ : ℕ∞) φ)
     (hg : LocallyIntegrable g volume) : ∀ (k : ℕ) (α : Fin d → ℕ), ∑ i, α i = k →
@@ -375,6 +401,7 @@ private lemma euclidMultiIndexDeriv_convolution_left {d : ℕ} {φ g : E d → �
       (hasCompactSupport_euclidMultiIndexDeriv _ hφ_cs |>.fderiv_convolution_right_apply _ hg
         (contDiff_euclidMultiIndexDeriv _ (contDiff_infty.mp hφ_cd _)) x _),
       convolution_flip (L := lsmulℝ)]; rfl
+
 private lemma abs_euclidMultiIndexDeriv_mollify_le {d : ℕ} {a b : Fin d → ℝ} {g w : E d → ℝ}
     {α : Fin d → ℕ} {M : ℝ} (hwd : HasMultiIndexWeakDerivOn (openEuclidBox a b) α g w)
     (hwb : ∀ᵐ x ∂(volume.restrict (openEuclidBox a b)), |w x| ≤ M)
@@ -420,6 +447,7 @@ private lemma abs_euclidMultiIndexDeriv_mollify_le {d : ℕ} {a b : Fin d → �
     image_eq_zero_of_notMem_tsupport (f := ψ) fun hm ↦ hy (hx (hψ_tsupp hm))]
   change M * ∫ y, ρ (x - y) ≤ M
   rw [integral_sub_left_eq_self ρ volume x, φ.integral_normed, mul_one]
+
 private lemma lipschitz_of_ae_mollify_tendsto {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m) {M : ℝ}
     {a b : Fin d → ℝ} {f : E d → ℝ} (hf : MemSobolevBall m M (euclidBox a b) f)
     (hf0_int : Integrable ((openEuclidBox a b).indicator f) volume)
@@ -597,6 +625,7 @@ private lemma euclidMultiIndexDeriv_sum {d : ℕ} (α : Fin d → ℕ) {ι : Typ
     (hf a (Finset.mem_insert_self a s)) (Finset.sum_induction f _ (fun _ _ ↦ ContDiff.add)
       contDiff_const fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)),
     ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)]
+
 private lemma euclidMultiIndexDeriv_sub {d : ℕ} (α : Fin d → ℕ) {f g : E d → ℝ}
     (hf : ContDiff ℝ (∑ i, α i : ℕ) f) (hg : ContDiff ℝ (∑ i, α i : ℕ) g) :
     euclidMultiIndexDeriv α (f - g) = euclidMultiIndexDeriv α f - euclidMultiIndexDeriv α g := by
@@ -629,14 +658,18 @@ private lemma contDiff_taylorMultiPoly {d m : ℕ} (h : E d → ℝ) (z : E d) :
     (t : E d) ↦ (∏ i, ((β.1 i).factorial : ℝ)⁻¹) * euclidMultiIndexDeriv β.1 h z *
       ∏ i, (t.ofLp i - z.ofLp i) ^ β.1 i) fun β _ ↦ contDiff_const.mul
     (contDiff_euclidProd_set (fun i ↦ (contDiff_id.sub contDiff_const).pow (β.1 i)) Finset.univ)
+
 private def sliceIdx (d K r : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.range K).filter (fun β ↦ ∑ i, β i = r)
+
 private lemma mem_sliceIdx {d K r : ℕ} {β : Fin d → ℕ} :
     β ∈ sliceIdx d K r ↔ (∀ i, β i < K) ∧ ∑ i, β i = r := by
   simp [sliceIdx, Fintype.mem_piFinset, Finset.mem_range]
+
 private lemma sliceIdx_zero {d K : ℕ} (hK : 0 < K) : sliceIdx d K 0 = {0} :=
   Finset.eq_singleton_iff_unique_mem.mpr ⟨mem_sliceIdx.mpr ⟨fun _ ↦ hK, by simp⟩,
     fun _ hβ ↦ eq_zero_of_sum_eq_zero (mem_sliceIdx.mp hβ).2⟩
+
 private lemma prod_inv_factorial_update {d : ℕ} (β : Fin d → ℕ) (j : Fin d) :
     (∏ i : Fin d, ((Function.update β j (β j + 1) i).factorial : ℝ)⁻¹) * ((β j : ℝ) + 1) =
       ∏ i : Fin d, ((β i).factorial : ℝ)⁻¹ := by
@@ -646,6 +679,7 @@ private lemma prod_inv_factorial_update {d : ℕ} (β : Fin d → ℕ) (j : Fin 
       from by rw [Nat.factorial_succ, Nat.cast_mul]; push_cast; field_simp]
   exact congrArg _ (Finset.prod_congr rfl fun _ hi ↦
     by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)])
+
 private lemma sum_fin_sum_sliceIdx {d K r : ℕ} (hr : r + 1 < K) (T : (Fin d → ℕ) → ℝ) :
     ∑ j : Fin d, ∑ β ∈ sliceIdx d K r, T (Function.update β j (β j + 1)) * ((β j : ℝ) + 1) =
       ((r + 1 : ℕ) : ℝ) * ∑ γ ∈ sliceIdx d K (r + 1), T γ := by
@@ -670,6 +704,7 @@ private lemma sum_fin_sum_sliceIdx {d K r : ℕ} (hr : r + 1 < K) (T : (Fin d �
       (fun _ _ ↦ by simp [Function.update_self])
   simp_rw [hstep]; rw [Finset.sum_comm, Finset.mul_sum]; exact Finset.sum_congr rfl fun γ hγ ↦ by
     rw [← Finset.mul_sum, mul_comm (T γ)]; congr 1; exact_mod_cast (mem_sliceIdx.mp hγ).2
+
 private lemma iteratedFDeriv_eq_sum_slice {d K : ℕ} (v : E d) :
     ∀ (r : ℕ), r < K → ∀ {h : E d → ℝ}, ContDiff ℝ r h →
       ∀ z, (r.factorial : ℝ)⁻¹ * iteratedFDeriv ℝ r h z (fun _ ↦ v) =
@@ -713,6 +748,7 @@ private lemma iteratedFDeriv_eq_sum_slice {d K : ℕ} (v : E d) :
           ℝ)⁻¹) * (v.ofLp j * ∏ i, v.ofLp i ^ β i) * euclidMultiIndexDeriv (Function.update β j
           (β j + 1)) h z by ring, ← prod_inv_factorial_update β j, ← prod_pow_update_succ]; ring,
       ← mul_assoc (((r + 1 : ℕ) : ℝ)⁻¹), inv_mul_cancel₀ (by positivity), one_mul]
+
 private lemma sum_sliceIdx_inv_factorial {d K : ℕ} :
     ∀ (r : ℕ), r < K → ∑ β ∈ sliceIdx d K r, (∏ i : Fin d, ((β i).factorial : ℝ)⁻¹) =
       (r.factorial : ℝ)⁻¹ * (d : ℝ) ^ r
@@ -886,11 +922,13 @@ theorem abs_euclidMultiIndexDeriv_sub_taylorMultiPoly_le {d m : ℕ}
     rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (by positivity),
       mul_left_comm _ |(1 - s) ^ k'|]
     exact (mul_le_of_le_one_left (by positivity) h1s).trans hifd_bd
+
 private def taylorMonomCoeff {d m : ℕ} (h : E d → ℝ) (z : E d)
     (η : {η : Fin d → ℕ // ∑ i, η i < m}) : ℝ :=
   ∑ β : {β : Fin d → ℕ // ∑ i, β i < m}, if ∀ i, η.1 i ≤ β.1 i then
     (∏ i, ((β.1 i).factorial : ℝ)⁻¹) * euclidMultiIndexDeriv β.1 h z *
       ∏ i, (Nat.choose (β.1 i) (η.1 i) : ℝ) * (-z.ofLp i) ^ (β.1 i - η.1 i) else 0
+
 private lemma taylorMultiPoly_eq_monomial_sum {d m : ℕ} (h : E d → ℝ) (z t : E d) :
     taylorMultiPoly d m h z t =
       ∑ η : {η : Fin d → ℕ // ∑ i, η i < m}, taylorMonomCoeff h z η * ∏ i, t.ofLp i ^ η.1 i := by
@@ -917,29 +955,38 @@ private lemma taylorMultiPoly_eq_monomial_sum {d m : ℕ} (h : E d → ℝ) (z t
   exact Finset.sum_congr rfl fun β _ ↦ by split_ifs <;> ring
 
 private def unitCube (d : ℕ) : Set (E d) := euclidBox (0 : Fin d → ℝ) (fun _ ↦ 1)
+
 private lemma convex_mem_unitCube {d : ℕ} {z t : E d} (hz : z ∈ unitCube d) (ht : t ∈ unitCube d)
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : z + s • (t - z) ∈ unitCube d := fun i ↦ by
   have hzi : 0 ≤ z.ofLp i ∧ z.ofLp i ≤ 1 := hz i; have hti : 0 ≤ t.ofLp i ∧ t.ofLp i ≤ 1 := ht i
   exact ⟨by change 0 ≤ z.ofLp i + s * (t.ofLp i - z.ofLp i); nlinarith [hzi.1, hti.1, hs.1, hs.2],
     by change z.ofLp i + s * (t.ofLp i - z.ofLp i) ≤ 1; nlinarith [hzi.2, hti.2, hs.1, hs.2]⟩
+
 private def bsplineTensor (p d N : ℕ) (k : Fin d → Fin (N + p)) (t : E d) : ℝ :=
   ∏ i, cardinalBSpline p ((N : ℝ) * t.ofLp i - ((k i).val : ℝ) + p)
+
 private lemma contDiff_bsplineCoord {p m N : ℕ} (hmp : m + 1 ≤ p) (k : Fin (N + p)) :
     ContDiff ℝ m (fun y : ℝ ↦ cardinalBSpline p ((N : ℝ) * y - (k.val : ℝ) + p)) :=
   (contDiff_cardinalBSpline hmp).comp
     (((contDiff_const.mul contDiff_id).sub contDiff_const).add contDiff_const)
+
 private lemma contDiff_bsplineTensor {p d m N : ℕ} (hmp : m + 1 ≤ p)
     (k : Fin d → Fin (N + p)) : ContDiff ℝ m (bsplineTensor p d N k) :=
   contDiff_euclidProd_set (fun i ↦ contDiff_bsplineCoord hmp (k i)) Finset.univ
+
 private def bsplineCenter {d p N : ℕ} (k : Fin d → Fin (N + p)) : E d :=
   WithLp.toLp 2 fun i ↦ min 1 (((k i).val : ℝ) / (N : ℝ))
+
 private def bsplineTaylorPolySum (p d m N : ℕ) (h : E d → ℝ) (t : E d) : ℝ :=
   ∑ k : Fin d → Fin (N + p), bsplineTensor p d N k t * taylorMultiPoly d m h (bsplineCenter k) t
+
 private def activeK (p d N : ℕ) (t : E d) : Finset (Fin d → Fin (N + p)) :=
   Fintype.piFinset fun i ↦ Finset.univ.filter fun ki : Fin (N + p) ↦
     (N : ℝ) * t.ofLp i - (ki.val : ℝ) + p ∈ Icc (0 : ℝ) ((p : ℝ) + 1)
+
 private lemma bsplineCenter_mem_unitCube {d p N : ℕ} (k : Fin d → Fin (N + p)) :
     bsplineCenter k ∈ unitCube d := fun i ↦ ⟨le_min zero_le_one (by positivity), min_le_left _ _⟩
+
 private lemma card_activeK_le (p d N : ℕ) (t : E d) : (activeK p d N t).card ≤ (p + 2) ^ d := by
   rw [activeK, Fintype.piFinset, Finset.card_map, Finset.card_pi]
   refine (Finset.prod_le_prod (g := fun _ ↦ p + 2) fun i _ ↦ ?_).trans_eq (by simp)
@@ -948,8 +995,10 @@ private lemma card_activeK_le (p d N : ℕ) (t : E d) : (activeK p d N t).card �
         (N : ℝ) * t.ofLp i - (ki : ℝ) + p ∈ Icc (0 : ℝ) ((p : ℝ) + 1)} from by
       rw [Set.ncard_eq_toFinset_card']; congr 1; ext; simp]
   exact card_active_bspline_indices_le p N ((N : ℝ) * t.ofLp i)
+
 private lemma card_activeK_le_real (p d N : ℕ) (t : E d) :
     ((activeK p d N t).card : ℝ) ≤ ((p : ℝ) + 2) ^ d := by exact_mod_cast card_activeK_le p d N t
+
 private lemma activeK_dist_le {p d N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ N) {t : E d}
     (ht : t ∈ unitCube d) {k : Fin d → Fin (N + p)} (hk : k ∈ activeK p d N t) (i : Fin d) :
     |t.ofLp i - (bsplineCenter k).ofLp i| ≤ (p : ℝ) / (N : ℝ) := by
@@ -963,6 +1012,7 @@ private lemma activeK_dist_le {p d N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ N) {t : E
   rcases le_or_gt (((k i).val : ℝ) / N) 1 with h | h
   · rw [min_eq_right h]; exact ⟨hb1, hb2⟩
   · rw [min_eq_left h.le]; exact ⟨by linarith [hb1], by linarith [(ht i).2, hN0]⟩
+
 private lemma euclidMultiIndexDeriv_bsplineTensor {p d m N : ℕ} (hmp : m + 1 ≤ p)
     {γ : Fin d → ℕ} (hγ : ∑ i, γ i ≤ m) (k : Fin d → Fin (N + p)) (t : E d) :
     euclidMultiIndexDeriv γ (bsplineTensor p d N k) t = ∏ i, (N : ℝ) ^ γ i *
@@ -978,6 +1028,7 @@ private lemma euclidMultiIndexDeriv_bsplineTensor {p d m N : ℕ} (hmp : m + 1 �
     iteratedDeriv_comp_const_mul_add (contDiff_cardinalBSpline hrp),
     show (N : ℝ) * t.ofLp i + (-((k i).val : ℝ) + p) = (N : ℝ) * t.ofLp i - ((k i).val : ℝ) + p
       by ring]
+
 private lemma euclidMultiIndexDeriv_bsplineTensor_eq_zero {p d m N : ℕ} (hmp : m + 1 ≤ p)
     {γ : Fin d → ℕ} (hγ : ∑ i, γ i ≤ m) {t : E d} {k : Fin d → Fin (N + p)}
     (hk : k ∉ activeK p d N t) : euclidMultiIndexDeriv γ (bsplineTensor p d N k) t = 0 := by
@@ -989,6 +1040,7 @@ private lemma euclidMultiIndexDeriv_bsplineTensor_eq_zero {p d m N : ℕ} (hmp :
     (by rw [mem_Icc, not_and_or] at hnot; rcases hnot with h1 | h2
         · rw [iteratedDeriv_cardinalBSpline_eq_zero_of_nonpos hrp (le_of_not_ge h1), mul_zero]
         · rw [iteratedDeriv_cardinalBSpline_eq_zero_of_ge hrp (le_of_not_ge h2), mul_zero])
+
 private lemma abs_euclidMultiIndexDeriv_bsplineTensor_le {p d m N : ℕ} (hmp : m + 1 ≤ p)
     {γ : Fin d → ℕ} (hγ : ∑ i, γ i ≤ m) (k : Fin d → Fin (N + p)) (t : E d) :
     |euclidMultiIndexDeriv γ (bsplineTensor p d N k) t| ≤
@@ -1000,6 +1052,7 @@ private lemma abs_euclidMultiIndexDeriv_bsplineTensor_le {p d m N : ℕ} (hmp : 
   have hγi := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans hγ
   rw [abs_mul, abs_pow, abs_of_nonneg (Nat.cast_nonneg _)]
   exact mul_le_mul_of_nonneg_left (abs_iteratedDeriv_cardinalBSpline_le hmp hγi _) (by positivity)
+
 private lemma sum_bsplineTensor_eq_one {p d N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ N) {t : E d}
     (ht : t ∈ unitCube d) : ∑ k : Fin d → Fin (N + p), bsplineTensor p d N k t = 1 := by
   rw [show (∑ k : Fin d → Fin (N + p), bsplineTensor p d N k t) = ∑ k : Fin d → Fin (N + p),
@@ -1007,6 +1060,7 @@ private lemma sum_bsplineTensor_eq_one {p d N : ℕ} (hp : 1 ≤ p) (hN : 1 ≤ 
     ← Fintype.prod_sum (fun i (ki : Fin (N + p)) ↦
       cardinalBSpline p ((N : ℝ) * t.ofLp i - (ki.val : ℝ) + p))]
   exact Finset.prod_eq_one fun i _ ↦ sum_cardinalBSpline_eq_one hp hN (ht i).1 (ht i).2
+
 private lemma abs_sub_bsplineTaylorPolySum_le {p d m N : ℕ} (hm : 1 ≤ m) (hmp : m + 1 ≤ p)
     (hN : 1 ≤ N) {h : E d → ℝ} (hh : ContDiff ℝ m h) {B : ℝ} (hB : 0 ≤ B)
     (hbnd : ∀ z ∈ unitCube d, ∀ α : Fin d → ℕ, ∑ i, α i ≤ m → |euclidMultiIndexDeriv α h z| ≤ B)
@@ -1037,6 +1091,7 @@ private lemma abs_sub_bsplineTaylorPolySum_le {p d m N : ℕ} (hm : 1 ≤ m) (hm
   · rw [Finset.sum_const, nsmul_eq_mul]
     exact (mul_le_mul_of_nonneg_right (card_activeK_le_real p d N t) (by positivity)).trans_eq
       (by dsimp only [c0]; ring)
+
 private lemma abs_euclidMultiIndexDeriv_bsplineTaylorPolySum_le {p d m N : ℕ} (hd : 1 ≤ d)
     (hm : 1 ≤ m) (hmp : m + 1 ≤ p) (hN : 1 ≤ N) {h : E d → ℝ} (hh : ContDiff ℝ m h) {B : ℝ}
     (hB : 0 ≤ B)

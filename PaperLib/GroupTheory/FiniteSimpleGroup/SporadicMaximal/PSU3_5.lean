@@ -58,6 +58,7 @@ section PSU3Five
 
 /-- Primality witness for `5`, used to synthesize the field structure on `GaloisField 5 2`. -/
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 private noncomputable local instance instFintypeGF25 : Fintype (GaloisField 5 2) :=
   Fintype.ofFinite _
 

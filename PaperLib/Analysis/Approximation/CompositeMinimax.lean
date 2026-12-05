@@ -111,13 +111,16 @@ noncomputable def oddPolySubspace (d : ℕ) : Submodule ℝ ℝ[X] :=
 theorem oddPolySubspace_def (d : ℕ) :
     oddPolySubspace d =
       Submodule.span ℝ (Set.range fun i : Fin (d + 1) ↦ (X : ℝ[X]) ^ (2 * (i : ℕ) + 1)) := rfl
+
 /-- For `k ≤ d`, the odd monomial `X ^ (2 * k + 1)` belongs to `oddPolySubspace d`. -/
 theorem X_pow_two_mul_add_one_mem_oddPolySubspace {d k : ℕ} (hk : k ≤ d) :
     (X : ℝ[X]) ^ (2 * k + 1) ∈ oddPolySubspace d :=
   Submodule.subset_span ⟨⟨k, Nat.lt_succ_of_le hk⟩, rfl⟩
+
 /-- The monomial `X` belongs to `oddPolySubspace d` for every `d : ℕ`. -/
 @[simp, grind .] theorem X_mem_oddPolySubspace (d : ℕ) : (X : ℝ[X]) ∈ oddPolySubspace d := by
   simpa using X_pow_two_mul_add_one_mem_oddPolySubspace (Nat.zero_le d)
+
 /-- Every homogeneous linear polynomial `C c * X` belongs to `oddPolySubspace d`. -/
 @[simp, grind .] theorem C_mul_X_mem_oddPolySubspace (d : ℕ) (c : ℝ) :
     C c * X ∈ oddPolySubspace d := by
@@ -192,17 +195,21 @@ theorem oddPolySubspace_mono {d₁ d₂ : ℕ} (h : d₁ ≤ d₂) :
 /-- Negation closure of `Polynomial.oddPolySubspace d`. -/
 theorem neg_mem_oddPolySubspace {d : ℕ} {p : ℝ[X]} (hp : p ∈ oddPolySubspace d) :
     -p ∈ oddPolySubspace d := (oddPolySubspace d).neg_mem hp
+
 /-- Addition closure of `Polynomial.oddPolySubspace d`. -/
 theorem add_mem_oddPolySubspace {d : ℕ} {p q : ℝ[X]} (hp : p ∈ oddPolySubspace d)
     (hq : q ∈ oddPolySubspace d) : p + q ∈ oddPolySubspace d :=
   (oddPolySubspace d).add_mem hp hq
+
 /-- Real scalar-multiplication closure of `Polynomial.oddPolySubspace d`. -/
 theorem smul_mem_oddPolySubspace {d : ℕ} (c : ℝ) {p : ℝ[X]} (hp : p ∈ oddPolySubspace d) :
     c • p ∈ oddPolySubspace d := (oddPolySubspace d).smul_mem c hp
+
 /-- Closure of `Polynomial.oddPolySubspace d` under left multiplication by `C c`. -/
 theorem C_mul_mem_oddPolySubspace {d : ℕ} (c : ℝ) {p : ℝ[X]} (hp : p ∈ oddPolySubspace d) :
     C c * p ∈ oddPolySubspace d := by
   rw [← smul_eq_C_mul]; exact smul_mem_oddPolySubspace c hp
+
 /-- Dilation closure of `Polynomial.oddPolySubspace d`: for `p ∈ oddPolySubspace d` and `c : ℝ`,
 `p.comp (C c * X)` belongs to `oddPolySubspace d`. -/
 theorem comp_C_mul_X_mem_oddPolySubspace {d : ℕ} {p : ℝ[X]} (hp : p ∈ oddPolySubspace d)
@@ -219,17 +226,22 @@ when `T = 0` and `(compFin (Fin.tail f)).comp (f 0)` for `f : Fin (T + 1) → R[
 noncomputable def compFin {R : Type*} [CommSemiring R] : {T : ℕ} → (Fin T → R[X]) → R[X]
   | 0, _ => X
   | _ + 1, f => (compFin (Fin.tail f)).comp (f 0)
+
 /-- Base identity `compFin f = X` for an empty sequence `f : Fin 0 → R[X]`. -/
 @[simp, grind =] theorem compFin_zero {R : Type*} [CommSemiring R] (f : Fin 0 → R[X]) :
     compFin f = X := rfl
+
 /-- Head-tail decomposition `compFin f = (compFin (Fin.tail f)).comp (f 0)`. -/
 @[simp, grind =] theorem compFin_succ {R : Type*} [CommSemiring R] {T : ℕ}
     (f : Fin (T + 1) → R[X]) : compFin f = (compFin (Fin.tail f)).comp (f 0) := rfl
+
 /-- Prepending `p` via `Fin.cons` composes `compFin g` on the right with `p`. -/
 theorem compFin_cons {R : Type*} [CommSemiring R] {T : ℕ} (p : R[X]) (g : Fin T → R[X]) :
     compFin (Fin.cons p g) = (compFin g).comp p := by simp
+
 /-- Single-stage specialization `compFin f = f 0` for `f : Fin 1 → R[X]`. -/
 theorem compFin_one {R : Type*} [CommSemiring R] (f : Fin 1 → R[X]) : compFin f = f 0 := by simp
+
 /-- Appending `p` via `Fin.snoc` composes `p` on the left with `compFin g`. -/
 theorem compFin_snoc {R : Type*} [CommSemiring R] {T : ℕ} (g : Fin T → R[X]) (p : R[X]) :
     compFin (Fin.snoc g p) = p.comp (compFin g) := by
@@ -246,12 +258,14 @@ theorem compFin_snoc {R : Type*} [CommSemiring R] {T : ℕ} (g : Fin T → R[X])
       change Fin.snoc (α := fun _ ↦ R[X]) g p (0 : Fin (m + 1)).castSucc = g 0
       rw [Fin.snoc_castSucc]
     rw [compFin_succ, htail, ih (Fin.tail g), h0, comp_assoc, ← compFin_succ]
+
 /-- Pointwise evaluation of `Polynomial.compFin` equals left-to-right fold evaluation. -/
 @[simp, grind =] theorem eval_compFin {R : Type*} [CommSemiring R] {T : ℕ} (f : Fin T → R[X])
     (x : R) : (compFin f).eval x = Fin.foldl T (fun acc t ↦ (f t).eval acc) x := by
   induction T generalizing x with
   | zero => simp
   | succ m ih => rw [compFin_succ, eval_comp, ih (Fin.tail f), Fin.foldl_succ]; rfl
+
 /-- If every polynomial in `f : Fin T → R[X]` is odd, then `compFin f` is odd. -/
 @[grind .] theorem isOdd_compFin {R : Type*} [CommSemiring R] {T : ℕ} {f : Fin T → R[X]}
     (hf : ∀ t : Fin T, (f t).IsOdd) : (compFin f).IsOdd := by
@@ -280,25 +294,31 @@ private lemma bddAbove_uniformErrOne (a b : ℝ) (p : ℝ[X]) :
 /-- When `b < a`, `Set.Icc a b` is empty and `uniformErrOne a b p = 0`. -/
 @[simp, grind =] theorem uniformErrOne_of_lt {a b : ℝ} (h : b < a) (p : ℝ[X]) :
     uniformErrOne a b p = 0 := by simp [uniformErrOne_def, Set.Icc_eq_empty h.not_ge]
+
 /-- On a singleton interval `[a, a]`, `uniformErrOne a a p = |p.eval a - 1|`. -/
 @[simp, grind =] theorem uniformErrOne_same (a : ℝ) (p : ℝ[X]) :
     uniformErrOne a a p = |p.eval a - 1| := by simp [uniformErrOne_def]
+
 /-- The constant polynomial `1` has zero uniform error to `1` on any interval. -/
 @[simp, grind =] theorem uniformErrOne_one (a b : ℝ) : uniformErrOne a b 1 = 0 := by
   rw [uniformErrOne_def]
   rcases lt_or_ge b a with hlt | hab
   · simp [Set.Icc_eq_empty hlt.not_ge]
   · simp [Set.nonempty_Icc.mpr hab]
+
 /-- On any nonempty interval `[a, b]` (`a ≤ b`), `0 : ℝ[X]` has uniform error `1` to `1`. -/
 @[simp, grind =] theorem uniformErrOne_zero_poly {a b : ℝ} (hab : a ≤ b) :
     uniformErrOne a b 0 = 1 := by simp [uniformErrOne_def, Set.nonempty_Icc.mpr hab]
+
 /-- `uniformErrOne a b p` is always nonnegative. -/
 theorem uniformErrOne_nonneg (a b : ℝ) (p : ℝ[X]) : 0 ≤ uniformErrOne a b p :=
   Real.sSup_nonneg (by rintro _ ⟨_, _, rfl⟩; positivity)
+
 /-- Pointwise evaluation error at `x ∈ Set.Icc a b` is bounded above by `uniformErrOne a b p`. -/
 theorem le_uniformErrOne {a b x : ℝ} (p : ℝ[X]) (hx : x ∈ Set.Icc a b) :
     |p.eval x - 1| ≤ uniformErrOne a b p :=
   le_csSup (bddAbove_uniformErrOne a b p) ⟨x, hx, rfl⟩
+
 /-- Upper-bound criterion for `uniformErrOne a b p` against any nonnegative bound `M`. -/
 theorem uniformErrOne_le {a b M : ℝ} {p : ℝ[X]} (hM : 0 ≤ M)
     (h : ∀ x ∈ Set.Icc a b, |p.eval x - 1| ≤ M) : uniformErrOne a b p ≤ M :=
@@ -309,11 +329,13 @@ theorem uniformErrOne_le_iff {a b M : ℝ} (hab : a ≤ b) {p : ℝ[X]} :
     uniformErrOne a b p ≤ M ↔ ∀ x ∈ Set.Icc a b, |p.eval x - 1| ≤ M := by
   refine ⟨fun h x hx ↦ (le_uniformErrOne p hx).trans h, fun h ↦ ?_⟩
   exact uniformErrOne_le ((abs_nonneg _).trans (h a (Set.left_mem_Icc.mpr hab))) h
+
 /-- Interval monotonicity of `uniformErrOne` when `Set.Icc a₁ b₁ ⊆ Set.Icc a₂ b₂`. -/
 theorem uniformErrOne_mono_Icc {a₁ b₁ a₂ b₂ : ℝ} (ha : a₂ ≤ a₁) (hb : b₁ ≤ b₂) (p : ℝ[X]) :
     uniformErrOne a₁ b₁ p ≤ uniformErrOne a₂ b₂ p :=
   uniformErrOne_le (uniformErrOne_nonneg a₂ b₂ p) fun _ hx ↦
     le_uniformErrOne p (Set.Icc_subset_Icc ha hb hx)
+
 /-- Composition monotonicity: if `q` maps `Set.Icc a b` into `Set.Icc u v`, then
 `uniformErrOne a b (p.comp q) ≤ uniformErrOne u v p`. -/
 theorem uniformErrOne_comp_le_of_mapsTo {a b u v : ℝ} {q : ℝ[X]}
@@ -321,12 +343,14 @@ theorem uniformErrOne_comp_le_of_mapsTo {a b u v : ℝ} {q : ℝ[X]}
     uniformErrOne a b (p.comp q) ≤ uniformErrOne u v p :=
   uniformErrOne_le (uniformErrOne_nonneg u v p) fun x hx ↦ by
     rw [eval_comp]; exact le_uniformErrOne p (hq hx)
+
 /-- Composition invariance under exact interval image: if `(fun x ↦ q.eval x) '' Set.Icc a b =
 Set.Icc u v`, then `uniformErrOne a b (p.comp q) = uniformErrOne u v p`. -/
 theorem uniformErrOne_comp_eq_of_image_eq {a b u v : ℝ} {q : ℝ[X]}
     (hq : (fun x ↦ q.eval x) '' Set.Icc a b = Set.Icc u v) (p : ℝ[X]) :
     uniformErrOne a b (p.comp q) = uniformErrOne u v p := by
   rw [uniformErrOne_def, uniformErrOne_def, ← hq, Set.image_image]; simp only [eval_comp]
+
 /-- Symmetry bridge to sign approximation on `[-b, -a]`: for an odd polynomial `p` and
 `x ∈ Set.Icc (-b) (-a)`, `|p.eval x + 1| ≤ uniformErrOne a b p`. -/
 theorem abs_eval_add_one_le_uniformErrOne_of_isOdd {a b x : ℝ} {p : ℝ[X]} (hp : p.IsOdd)
@@ -334,6 +358,7 @@ theorem abs_eval_add_one_le_uniformErrOne_of_isOdd {a b x : ℝ} {p : ℝ[X]} (h
   have hneg : -x ∈ Set.Icc a b := ⟨by linarith [hx.2], by linarith [hx.1]⟩
   have heq : |p.eval x + 1| = |p.eval (-x) - 1| := by rw [hp.eval_neg, ← abs_neg]; ring_nf
   exact heq ▸ le_uniformErrOne p hneg
+
 /-- Compact attainment of `uniformErrOne a b p` on `Set.Icc a b` when `a ≤ b`. -/
 theorem exists_mem_uniformErrOne_eq {a b : ℝ} (hab : a ≤ b) (p : ℝ[X]) :
     ∃ x ∈ Set.Icc a b, uniformErrOne a b p = |p.eval x - 1| := by
@@ -367,6 +392,7 @@ private def evalIccLinearMap (a b : ℝ) : ℝ[X] →ₗ[ℝ] C(Set.Icc a b, ℝ
   toFun p := ⟨fun x ↦ p.eval (x : ℝ), p.continuous.comp continuous_subtype_val⟩
   map_add' p q := by ext x; simp
   map_smul' c p := by ext x; simp [eval_smul]
+
 private lemma dist_const_one_evalIccLinearMap {a b : ℝ} (hab : a ≤ b) (p : ℝ[X]) :
     dist (ContinuousMap.const (Set.Icc a b) (1 : ℝ)) (evalIccLinearMap a b p) =
       uniformErrOne a b p := by
@@ -379,6 +405,7 @@ private lemma dist_const_one_evalIccLinearMap {a b : ℝ} (hab : a ≤ b) (p : �
     have hle := ContinuousMap.norm_coe_le_norm
       (ContinuousMap.const (Set.Icc a b) (1 : ℝ) - evalIccLinearMap a b p) ⟨x, hx⟩
     change |(1 : ℝ) - p.eval x| ≤ _ at hle; rwa [abs_sub_comm] at hle
+
 /-- **Finite-dimensional proximinal existence of minimax odd polynomials**: for every `d : ℕ` and
 `a ≤ b`, there exists `g ∈ oddPolySubspace d` minimizing `uniformErrOne a b` over all
 `q ∈ oddPolySubspace d`. -/
@@ -393,6 +420,7 @@ theorem exists_minimax_oddPoly_Icc (d : ℕ) {a b : ℝ} (hab : a ≤ b) :
   refine ⟨g, hg, fun q hq ↦ ?_⟩
   rw [← dist_const_one_evalIccLinearMap hab g, ← dist_const_one_evalIccLinearMap hab q]
   exact hmin (L q) ⟨q, hq, rfl⟩
+
 /-- Exact uniform error `uniformErrOne a b (C (2 / (a + b)) * X) = (b - a) / (b + a)` on `[a, b]`
 for `0 < a ≤ b`. -/
 theorem uniformErrOne_C_two_div_add_mul_X {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
@@ -411,6 +439,7 @@ theorem uniformErrOne_C_two_div_add_mul_X {a b : ℝ} (ha : 0 < a) (hab : a ≤ 
         simp only [eval_mul, eval_C, eval_X]; field_simp; ring
       rw [h1, abs_of_nonneg (div_nonneg (by linarith) hsum'.le)]
     rwa [heval_b] at hle
+
 /-- For `0 < a ≤ b`, `uniformErrOne a b (C (2 / (a + b)) * X) < 1`. -/
 theorem uniformErrOne_C_two_div_add_mul_X_lt_one {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     uniformErrOne a b (C (2 / (a + b)) * X) < 1 := by
@@ -467,6 +496,7 @@ theorem uniformErrOne_lt_one_of_minimax_oddPoly {d : ℕ} {a b : ℝ} (ha : 0 < 
     uniformErrOne a b g < 1 :=
   (hmin _ (C_mul_X_mem_oddPolySubspace d (2 / (a + b)))).trans_lt
     (uniformErrOne_C_two_div_add_mul_X_lt_one ha hab)
+
 /-- For `0 < a ≤ b`, any minimax odd polynomial `g` for `oddPolySubspace d` on `[a, b]` maps
 `Set.Icc a b` onto `Set.Icc a' b'` with
 `0 < 1 - uniformErrOne a b g ≤ a' ≤ b' ≤ 1 + uniformErrOne a b g`. -/
@@ -494,6 +524,7 @@ def IsSequentialMinimaxFilter {T : ℕ} (d : Fin T → ℕ) (a₀ b₀ : ℝ) (g
       uniformErrOne (lo t.castSucc) (hi t.castSucc) q) ∧
   (∀ t : Fin T, (fun x : ℝ ↦ (g t).eval x) '' Set.Icc (lo t.castSucc) (hi t.castSucc) =
     Set.Icc (lo t.succ) (hi t.succ) ∧ lo t.succ ≤ hi t.succ)
+
 /-- Defining formula for `Polynomial.IsSequentialMinimaxFilter`. -/
 theorem isSequentialMinimaxFilter_def {T : ℕ} (d : Fin T → ℕ) (a₀ b₀ : ℝ) (g : Fin T → ℝ[X])
     (lo hi : Fin (T + 1) → ℝ) :
@@ -505,6 +536,7 @@ theorem isSequentialMinimaxFilter_def {T : ℕ} (d : Fin T → ℕ) (a₀ b₀ :
           uniformErrOne (lo t.castSucc) (hi t.castSucc) q) ∧
       (∀ t : Fin T, (fun x : ℝ ↦ (g t).eval x) '' Set.Icc (lo t.castSucc) (hi t.castSucc) =
         Set.Icc (lo t.succ) (hi t.succ) ∧ lo t.succ ≤ hi t.succ) := Iff.rfl
+
 /-- Unfolding characterization of `Polynomial.IsSequentialMinimaxFilter`. -/
 @[grind =] theorem isSequentialMinimaxFilter_iff {T : ℕ} {d : Fin T → ℕ} {a₀ b₀ : ℝ}
     {g : Fin T → ℝ[X]} {lo hi : Fin (T + 1) → ℝ} :
@@ -522,29 +554,37 @@ variable {T : ℕ} {d : Fin T → ℕ} {a₀ b₀ : ℝ} {g : Fin T → ℝ[X]} 
 
 /-- Initial lower endpoint identity `lo 0 = a₀`. -/
 theorem lo_zero (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) : lo 0 = a₀ := h.1.1
+
 /-- Initial upper endpoint identity `hi 0 = b₀`. -/
 theorem hi_zero (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) : hi 0 = b₀ := h.1.2
+
 /-- Stagewise interval ordering `lo t.castSucc ≤ hi t.castSucc`. -/
 theorem lo_le_hi_castSucc (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T) :
     lo t.castSucc ≤ hi t.castSucc := h.2.1 t
+
 /-- Stagewise odd-subspace membership `g t ∈ oddPolySubspace (d t)`. -/
 theorem mem_oddPolySubspace (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T) :
     g t ∈ oddPolySubspace (d t) := h.2.2.1 t
+
 /-- Stagewise oddness `(g t).IsOdd`. -/
 theorem isOdd_stage (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T) :
     (g t).IsOdd := (mem_oddPolySubspace_iff.mp (h.mem_oddPolySubspace t)).2
+
 /-- Stagewise minimax optimality of `g t` on `[lo t.castSucc, hi t.castSucc]`. -/
 theorem uniformErrOne_stage_le (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T)
     {q : ℝ[X]} (hq : q ∈ oddPolySubspace (d t)) :
     uniformErrOne (lo t.castSucc) (hi t.castSucc) (g t) ≤
       uniformErrOne (lo t.castSucc) (hi t.castSucc) q := h.2.2.2.1 t q hq
+
 /-- Stagewise interval image propagation `(g t).eval '' [lo t, hi t] = [lo (t+1), hi (t+1)]`. -/
 theorem image_eval_Icc (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T) :
     (fun x : ℝ ↦ (g t).eval x) '' Set.Icc (lo t.castSucc) (hi t.castSucc) =
       Set.Icc (lo t.succ) (hi t.succ) := (h.2.2.2.2 t).1
+
 /-- Stagewise successor interval ordering `lo t.succ ≤ hi t.succ`. -/
 theorem lo_succ_le_hi_succ (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (t : Fin T) :
     lo t.succ ≤ hi t.succ := (h.2.2.2.2 t).2
+
 /-- When `T = m + 1`, every stage index `i : Fin (m + 2)` satisfies `lo i ≤ hi i`. -/
 theorem lo_le_hi {m : ℕ} {d : Fin (m + 1) → ℕ} {g : Fin (m + 1) → ℝ[X]}
     {lo hi : Fin (m + 2) → ℝ} (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi)
@@ -587,11 +627,13 @@ theorem hi_pos (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (ha₀ : 0 < 
   cases T with
   | zero => rw [Fin.eq_zero i, h.hi_zero]; exact ha₀.trans_le hab₀
   | succ m => exact (h.lo_pos ha₀ i).trans_le (h.lo_le_hi i)
+
 /-- Every stage `t` starting at `0 < a₀` has stage uniform error strictly less than `1`. -/
 theorem uniformErrOne_stage_lt_one (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (ha₀ : 0 < a₀)
     (t : Fin T) : uniformErrOne (lo t.castSucc) (hi t.castSucc) (g t) < 1 :=
   uniformErrOne_lt_one_of_minimax_oddPoly (h.lo_pos ha₀ t.castSucc) (h.lo_le_hi_castSucc t)
     fun _ hq ↦ h.uniformErrOne_stage_le t hq
+
 /-- The image of `Set.Icc a₀ b₀` under `compFin g` equals
 `Set.Icc (lo (Fin.last T)) (hi (Fin.last T))`. -/
 theorem image_eval_compFin (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (hab₀ : a₀ ≤ b₀) :
@@ -608,6 +650,7 @@ theorem image_eval_compFin (h : IsSequentialMinimaxFilter d a₀ b₀ g lo hi) (
           ((fun x : ℝ ↦ (g 0).eval x) '' Set.Icc a₀ b₀) := by
       rw [Set.image_image]; simp [compFin_succ]
     rw [hcomp, h0, ih h.tail (h.lo_succ_le_hi_succ 0)]; rfl
+
 /-- For `T = m + 1` stages, `uniformErrOne a₀ b₀ (compFin g)` equals the final stage's error on
 its input interval. -/
 theorem uniformErrOne_compFin_eq_last {m : ℕ} {d : Fin (m + 1) → ℕ}
@@ -622,6 +665,7 @@ theorem uniformErrOne_compFin_eq_last {m : ℕ} {d : Fin (m + 1) → ℕ}
         Set.Icc (lo (0 : Fin (k + 2)).succ) (hi (0 : Fin (k + 2)).succ) := by
       simpa [h.lo_zero, h.hi_zero] using h.image_eval_Icc 0
     rw [compFin_succ, uniformErrOne_comp_eq_of_image_eq h0, ih h.tail]; rfl
+
 /-- For `T = m + 1` stages starting from `0 < a₀`, `uniformErrOne a₀ b₀ (compFin g) < 1`. -/
 theorem uniformErrOne_compFin_lt_one {m : ℕ} {d : Fin (m + 1) → ℕ}
     {g : Fin (m + 1) → ℝ[X]} {lo hi : Fin (m + 2) → ℝ}
@@ -662,6 +706,7 @@ theorem exists_isSequentialMinimaxFilter_of_le {T : ℕ} (d : Fin T → ℕ) {a�
       · simp [htl.lo_zero, htl.hi_zero, hIcc, ha₁b₁]
       · rw [← Fin.succ_castSucc, Fin.cons_succ, Fin.cons_succ, Fin.cons_succ, Fin.cons_succ]
         exact htl.2.2.2.2 i
+
 /-- Unconditional existence and endpoint positivity of sequential minimax composite odd-polynomial
 filters on positive intervals `0 < a₀ ≤ b₀`. -/
 theorem exists_isSequentialMinimaxFilter {T : ℕ} (d : Fin T → ℕ) {a₀ b₀ : ℝ}
@@ -670,6 +715,7 @@ theorem exists_isSequentialMinimaxFilter {T : ℕ} (d : Fin T → ℕ) {a₀ b�
       IsSequentialMinimaxFilter d a₀ b₀ g lo hi ∧ ∀ i : Fin (T + 1), 0 < lo i := by
   obtain ⟨g, lo, hi, h⟩ := exists_isSequentialMinimaxFilter_of_le d hab₀
   exact ⟨g, lo, hi, h, h.lo_pos ha₀⟩
+
 private lemma scale_Icc_to_symm_around_one {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) :
     (fun y : ℝ ↦ ((u + v) / 2)⁻¹ * y) '' Set.Icc u v =
       Set.Icc (1 - (v - u) / (v + u)) (1 + (v - u) / (v + u)) := by
@@ -828,6 +874,7 @@ theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_le_of_le {T : ℕ} {d d'
     {f : Fin T → ℝ[X]} (hf : ∀ t : Fin T, f t ∈ oddPolySubspace (d' t)) :
     uniformErrOne a₀ b₀ (compFin g) ≤ uniformErrOne a₀ b₀ (compFin f) :=
   h.uniformErrOne_compFin_le ha₀ fun t ↦ oddPolySubspace_mono (hd t) (hf t)
+
 /-- Joint monotonicity of the optimal composite minimax error under `[a₁, b₁] ⊆ [a₂, b₂]` and
 `d₂ t ≤ d₁ t`. -/
 theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_mono {T : ℕ} {d₁ d₂ : Fin T → ℕ}
@@ -838,6 +885,7 @@ theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_mono {T : ℕ} {d₁ d�
     uniformErrOne a₁ b₁ (compFin g₁) ≤ uniformErrOne a₂ b₂ (compFin g₂) :=
   (h₁.uniformErrOne_compFin_le_of_le (ha₂.trans_le ha) hd
     (fun t ↦ h₂.mem_oddPolySubspace t)).trans (uniformErrOne_mono_Icc ha hb (compFin g₂))
+
 /-- Any two sequential minimax filters for the same `(d, a₀, b₀)` with `0 < a₀` achieve the exact
 same composite uniform error. -/
 theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_eq {T : ℕ} {d : Fin T → ℕ}
@@ -847,6 +895,7 @@ theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_eq {T : ℕ} {d : Fin T 
     uniformErrOne a₀ b₀ (compFin g₁) = uniformErrOne a₀ b₀ (compFin g₂) :=
   le_antisymm (h₁.uniformErrOne_compFin_le ha₀ fun t ↦ h₂.mem_oddPolySubspace t)
     (h₂.uniformErrOne_compFin_le ha₀ fun t ↦ h₁.mem_oddPolySubspace t)
+
 /-- Uniform-degree specialization of `exists_isSequentialMinimaxFilter`. -/
 theorem exists_isSequentialMinimaxFilter_const (T d₀ : ℕ) {a₀ b₀ : ℝ}
     (ha₀ : 0 < a₀) (hab₀ : a₀ ≤ b₀) :
@@ -854,6 +903,7 @@ theorem exists_isSequentialMinimaxFilter_const (T d₀ : ℕ) {a₀ b₀ : ℝ}
       IsSequentialMinimaxFilter (fun _ : Fin T ↦ d₀) a₀ b₀ g lo hi ∧
         ∀ i : Fin (T + 1), 0 < lo i :=
   exists_isSequentialMinimaxFilter (fun _ ↦ d₀) ha₀ hab₀
+
 /-- Uniform-degree specialization of `uniformErrOne_compFin_le`. -/
 theorem IsSequentialMinimaxFilter.uniformErrOne_compFin_le_const {T d₀ : ℕ}
     {a₀ b₀ : ℝ} {g : Fin T → ℝ[X]} {lo hi : Fin (T + 1) → ℝ}
@@ -888,11 +938,13 @@ theorem isSequentialMinimaxFilter_linear_half_one :
     simpa using (minimax_oddPolySubspace_zero (a := 1 / 2) (b := 1) (by norm_num)
       (by norm_num)).1 q hq
   · rw [Fin.eq_zero t]; exact ⟨by simpa using image_four_thirds_X_half_one, by norm_num⟩
+
 /-- Exact minimax error `1 / 3` of `(4 / 3) * X` on `[1 / 2, 1]`. -/
 theorem uniformErrOne_linear_half_one :
     uniformErrOne (1 / 2) 1 (compFin (fun _ : Fin 1 ↦ C (4 / 3 : ℝ) * X)) = 1 / 3 := by
   have hc : (C (4 / 3 : ℝ) * X : ℝ[X]) = C (2 / ((1 / 2 : ℝ) + 1)) * X := by congr 2; norm_num
   rw [compFin_one, hc, uniformErrOne_C_two_div_add_mul_X (by norm_num) (by norm_num)]; norm_num
+
 /-- Uniqueness of the optimal linear odd filter on `[1 / 2, 1]`: every `q ∈ oddPolySubspace 0`
 satisfying `uniformErrOne (1 / 2) 1 q ≤ 1 / 3` equals `C (4 / 3) * X`. -/
 theorem eq_four_thirds_X_of_minimax_half_one {q : ℝ[X]} (hq : q ∈ oddPolySubspace 0)
@@ -900,6 +952,7 @@ theorem eq_four_thirds_X_of_minimax_half_one {q : ℝ[X]} (hq : q ∈ oddPolySub
   have h1 := (minimax_oddPolySubspace_zero (a := 1 / 2) (b := 1) (by norm_num)
     (by norm_num)).2 (by norm_num) q hq (by convert herr using 1; norm_num)
   convert h1 using 2; norm_num
+
 /-- Multi-stage strict improvement witness (`T = 2`, `d = ![0, 1]`): composing `(4 / 3) * X` with
 `(3 / 2) * X - (1 / 2) * X ^ 3 ∈ oddPolySubspace 1` achieves error `≤ 5 / 27 < 1 / 3`. -/
 theorem uniformErrOne_cubic_comp_linear_half_one_lt :
@@ -923,6 +976,7 @@ theorem uniformErrOne_cubic_comp_linear_half_one_lt :
   have hsq : (y - 1) ^ 2 ≤ 1 / 9 := by nlinarith [hy.1, hy.2]
   have hy2 : y + 2 ≤ 10 / 3 := by linarith [hy.2]
   nlinarith
+
 /-- Any sequential minimax filter of profile `(0, 1)` on `[1 / 2, 1]` achieves composite uniform
 error at most `5 / 27` (strictly below `1 / 3`). -/
 theorem uniformErrOne_minimax_zero_one_half_one_le {g : Fin 2 → ℝ[X]} {lo hi : Fin 3 → ℝ}
@@ -937,6 +991,7 @@ theorem uniformErrOne_minimax_zero_one_half_one_le {g : Fin 2 → ℝ[X]} {lo hi
     · exact uniformErrOne_cubic_comp_linear_half_one_lt.1
   exact (hg.uniformErrOne_compFin_le (by norm_num) hf).trans
     uniformErrOne_cubic_comp_linear_half_one_lt.2.1
+
 /-- **Hypothesis-sharpness counterexample (oddness required)**: `1 : ℝ[X]` has degree `0 ≤ 1` and
 is not odd, and its uniform error `0` on `[1 / 2, 1]` strictly beats `1 / 3`. -/
 theorem uniformErrOne_one_lt_minimax_oddPoly_half_one :
@@ -945,6 +1000,7 @@ theorem uniformErrOne_one_lt_minimax_oddPoly_half_one :
         uniformErrOne (1 / 2) 1 (compFin (fun _ : Fin 1 ↦ C (4 / 3 : ℝ) * X)) := by
   refine ⟨by simp, not_isOdd_one, ?_⟩
   rw [uniformErrOne_one, uniformErrOne_linear_half_one]; norm_num
+
 /-- **Hypothesis-sharpness counterexample (positivity `0 < a₀` required)**: whenever
 `a₀ ≤ 0 ≤ b₀` and `T = m + 1 ≥ 1`, every composite odd polynomial `compFin f` satisfies
 `1 ≤ uniformErrOne a₀ b₀ (compFin f)`. -/

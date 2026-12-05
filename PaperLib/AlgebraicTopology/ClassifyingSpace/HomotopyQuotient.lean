@@ -74,33 +74,41 @@ section HomotopyQuotientBasic
 /-- The **Borel homotopy quotient** `X_{hG} := EG ×_G X` of a `G`-set `X`. -/
 @[expose] def homotopyQuotient (G X : Type*) [Group G] [MulAction G X] : Type _ :=
   BalancedProduct G (universalGSpace G) X
+
 /-- Defining expression for `TauCeti.homotopyQuotient`. -/
 theorem homotopyQuotient_def (G X : Type*) [Group G] [MulAction G X] :
     homotopyQuotient G X = BalancedProduct G (universalGSpace G) X := by rfl
+
 /-- Quotient topology on `TauCeti.homotopyQuotient G X` inherited from `universalGSpace G × X`. -/
 instance instTopologicalSpaceHomotopyQuotient (G X : Type*) [Group G] [TopologicalSpace X]
     [MulAction G X] : TopologicalSpace (homotopyQuotient G X) :=
   inferInstanceAs (TopologicalSpace (BalancedProduct G (universalGSpace G) X))
+
 /-- Equivalence class `[e, x]_G` in the Borel homotopy quotient `homotopyQuotient G X`. -/
 @[expose] def homotopyQuotientMk (G : Type*) {X : Type*} [Group G] [MulAction G X]
     (e : universalGSpace G) (x : X) : homotopyQuotient G X := BalancedProduct.mk G e x
+
 /-- Defining expression for `TauCeti.homotopyQuotientMk`. -/
 lemma homotopyQuotientMk_def (G : Type*) {X : Type*} [Group G] [MulAction G X]
     (e : universalGSpace G) (x : X) : homotopyQuotientMk G e x = BalancedProduct.mk G e x := by rfl
+
 /-- Balancing relation in `TauCeti.homotopyQuotient`: `[g • e, x]_G = [e, g⁻¹ • x]_G`. -/
 @[simp, grind =] theorem homotopyQuotientMk_smul_left {G X : Type*} [Group G] [MulAction G X]
     (g : G) (e : universalGSpace G) (x : X) :
     homotopyQuotientMk G (g • e) x = homotopyQuotientMk G e (g⁻¹ • x) :=
   BalancedProduct.mk_smul_left g e x
+
 /-- Two pairs represent the same point in `homotopyQuotient G X` iff they lie in one `G`-orbit. -/
 theorem homotopyQuotientMk_eq_iff {G X : Type*} [Group G] [MulAction G X]
     {e e' : universalGSpace G} {x x' : X} :
     homotopyQuotientMk G e x = homotopyQuotientMk G e' x' ↔ ∃ g : G, g • e' = e ∧ g • x' = x :=
   BalancedProduct.mk_eq_mk_iff
+
 /-- Uncurried `homotopyQuotientMk G` is surjective. -/
 theorem homotopyQuotientMk_surjective (G X : Type*) [Group G] [MulAction G X] :
     Function.Surjective (Function.uncurry (homotopyQuotientMk G (X := X))) :=
   Quotient.mk''_surjective
+
 /-- `homotopyQuotient G X` is nonempty whenever `X` is nonempty. -/
 instance instNonemptyHomotopyQuotient {G X : Type*} [Group G] [MulAction G X] [Nonempty X] :
     Nonempty (homotopyQuotient G X) :=
@@ -110,22 +118,27 @@ variable (G X : Type*) [Group G] [TopologicalSpace X] [MulAction G X]
 /-- The uncurried quotient map `universalGSpace G × X → homotopyQuotient G X` is a quotient map. -/
 theorem isQuotientMap_homotopyQuotientMk :
     IsQuotientMap (Function.uncurry (homotopyQuotientMk G (X := X))) := isQuotientMap_quot_mk
+
 /-- The uncurried quotient map `universalGSpace G × X → homotopyQuotient G X` is continuous. -/
 @[fun_prop] lemma continuous_uncurry_homotopyQuotientMk :
     Continuous (Function.uncurry (homotopyQuotientMk G (X := X))) :=
   (isQuotientMap_homotopyQuotientMk G X).continuous
+
 /-- For `[ContinuousConstSMul G X]`, `uncurry (homotopyQuotientMk G)` is a quotient covering map. -/
 theorem isQuotientCoveringMap_homotopyQuotientMk [ContinuousConstSMul G X] :
     IsQuotientCoveringMap (Function.uncurry (homotopyQuotientMk G (X := X))) G :=
   BalancedProduct.isQuotientCoveringMap_mk X (isQuotientCoveringMap_classifyingSpaceProj G)
+
 /-- The canonical Borel projection `homotopyQuotient G X → classifyingSpace G`. -/
 def homotopyQuotientProj : C(homotopyQuotient G X, classifyingSpace G) :=
   ⟨BalancedProduct.proj X (fun g e ↦ classifyingSpaceProj_smul g e),
     BalancedProduct.continuous_proj X _ (continuous_classifyingSpaceProj G)⟩
+
 /-- Defining formula for the underlying function of `TauCeti.homotopyQuotientProj`. -/
 lemma homotopyQuotientProj_def :
     (homotopyQuotientProj G X : homotopyQuotient G X → classifyingSpace G) =
       BalancedProduct.proj X (fun g e ↦ classifyingSpaceProj_smul g e) := by rfl
+
 /-- When `X` is nonempty, `homotopyQuotientProj G X` is surjective onto `classifyingSpace G`. -/
 theorem homotopyQuotientProj_surjective [Nonempty X] :
     Function.Surjective (homotopyQuotientProj G X) := fun b ↦
@@ -140,16 +153,19 @@ yields a continuous map into `TauCeti.homotopyQuotient G X`. -/
     (hf : Continuous f) (hk : Continuous k) :
     Continuous (fun z ↦ homotopyQuotientMk G (f z) (k z)) :=
   (continuous_uncurry_homotopyQuotientMk G X).comp (hf.prodMk hk)
+
 /-- Continuous maps out of `homotopyQuotient G X` agree once they agree on `homotopyQuotientMk`. -/
 theorem homotopyQuotient_continuousMap_ext {G X Z : Type*} [Group G] [TopologicalSpace X]
     [TopologicalSpace Z] [MulAction G X] {f₁ f₂ : C(homotopyQuotient G X, Z)}
     (h : ∀ (e : universalGSpace G) (x : X),
       f₁ (homotopyQuotientMk G e x) = f₂ (homotopyQuotientMk G e x)) : f₁ = f₂ :=
   ContinuousMap.ext fun z ↦ Quotient.inductionOn z fun ⟨e, x⟩ ↦ h e x
+
 /-- `homotopyQuotient G X` is path-connected whenever `X` is path-connected. -/
 instance instPathConnectedSpaceHomotopyQuotient {G X : Type*} [Group G] [TopologicalSpace X]
     [MulAction G X] [PathConnectedSpace X] : PathConnectedSpace (homotopyQuotient G X) :=
   (homotopyQuotientMk_surjective G X).pathConnectedSpace (continuous_uncurry_homotopyQuotientMk G X)
+
 /-- `TauCeti.homotopyQuotientProj G X` sends `[e, x]_G` to `classifyingSpaceProj G e`. -/
 @[simp, grind =] theorem homotopyQuotientProj_mk (G : Type*) {X : Type*} [Group G]
     [TopologicalSpace X] [MulAction G X] (e : universalGSpace G) (x : X) :
@@ -161,20 +177,24 @@ variable (G X : Type*) [Group G] [TopologicalSpace X] [MulAction G X]
 def homotopyQuotientFiberIncl : C(X, homotopyQuotient G X) :=
   ⟨fun x ↦ homotopyQuotientMk G (universalGSpaceBasepoint G) x,
     continuous_homotopyQuotientMk continuous_const continuous_id⟩
+
 /-- Defining evaluation formula for `TauCeti.homotopyQuotientFiberIncl`. -/
 lemma homotopyQuotientFiberIncl_def (x : X) :
     homotopyQuotientFiberIncl G X x = homotopyQuotientMk G (universalGSpaceBasepoint G) x := by rfl
+
 /-- The basepoint fiber inclusion lands in the fiber over `classifyingSpaceBasepoint G`. -/
 @[simp, grind =] theorem homotopyQuotientProj_fiberIncl (x : X) :
     homotopyQuotientProj G X (homotopyQuotientFiberIncl G X x) = classifyingSpaceBasepoint G := by
   rw [homotopyQuotientFiberIncl_def, homotopyQuotientProj_mk,
     classifyingSpaceProj_universalGSpaceBasepoint]
+
 /-- Composing `TauCeti.homotopyQuotientProj` with `TauCeti.homotopyQuotientFiberIncl` gives the
 constant map at `classifyingSpaceBasepoint G`. -/
 @[simp] theorem homotopyQuotientProj_comp_fiberIncl :
     (homotopyQuotientProj G X).comp (homotopyQuotientFiberIncl G X) =
       ContinuousMap.const X (classifyingSpaceBasepoint G) :=
   ContinuousMap.ext (homotopyQuotientProj_fiberIncl G X)
+
 /-- Because `G` acts freely on `universalGSpace G`, `homotopyQuotientFiberIncl G X` is injective. -/
 theorem homotopyQuotientFiberIncl_injective : Function.Injective (homotopyQuotientFiberIncl G X) :=
   fun _ _ h ↦ by
@@ -200,17 +220,20 @@ def homotopyQuotientMap (φ : G →* H) (f : C(X, Y))
   ⟨BalancedProduct.map φ φ.universalGSpaceMap f φ.universalGSpaceMap_smul hf,
     BalancedProduct.continuous_map φ φ.universalGSpaceMap f φ.universalGSpaceMap_smul hf
       φ.universalGSpaceMap.continuous f.continuous⟩
+
 /-- Defining formula for the underlying function of `TauCeti.homotopyQuotientMap`. -/
 lemma homotopyQuotientMap_def (φ : G →* H) (f : C(X, Y))
     (hf : ∀ (g : G) (x : X), f (g • x) = φ g • f x) :
     (homotopyQuotientMap φ f hf : homotopyQuotient G X → homotopyQuotient H Y) =
       BalancedProduct.map φ φ.universalGSpaceMap f φ.universalGSpaceMap_smul hf := by rfl
+
 /-- `TauCeti.homotopyQuotientMap φ f hf` sends `[e, x]_G` to `[Eφ(e), f(x)]_H`. -/
 @[simp, grind =] theorem homotopyQuotientMap_mk (φ : G →* H) (f : C(X, Y))
     (hf : ∀ (g : G) (x : X), f (g • x) = φ g • f x) (e : universalGSpace G) (x : X) :
     homotopyQuotientMap φ f hf (homotopyQuotientMk G e x) =
       homotopyQuotientMk H (φ.universalGSpaceMap e) (f x) :=
   BalancedProduct.map_mk φ φ.universalGSpaceMap f φ.universalGSpaceMap_smul hf e x
+
 /-- `TauCeti.homotopyQuotientMap` sends the identity pair `(MonoidHom.id G, ContinuousMap.id X)`
 to the identity map on `homotopyQuotient G X`. -/
 @[simp] theorem homotopyQuotientMap_id :
@@ -218,6 +241,7 @@ to the identity map on `homotopyQuotient G X`. -/
       (fun (g : G) (x : X) ↦ (rfl : ContinuousMap.id X (g • x) = MonoidHom.id G g • x)) =
       ContinuousMap.id (homotopyQuotient G X) :=
   homotopyQuotient_continuousMap_ext fun e x ↦ (homotopyQuotientMap_mk _ _ _ e x).trans (by simp)
+
 /-- `TauCeti.homotopyQuotientMap` respects composition of homomorphisms and equivariant maps. -/
 theorem homotopyQuotientMap_comp {K Z : Type*} [Group K] [TopologicalSpace Z] [MulAction K Z]
     (ψ : H →* K) (g : C(Y, Z)) (hg : ∀ (h : H) (y : Y), g (h • y) = ψ h • g y)
@@ -226,6 +250,7 @@ theorem homotopyQuotientMap_comp {K Z : Type*} [Group K] [TopologicalSpace Z] [M
         (fun γ x ↦ by simp only [ContinuousMap.comp_apply, MonoidHom.comp_apply, hf, hg]) =
       (homotopyQuotientMap ψ g hg).comp (homotopyQuotientMap φ f hf) :=
   homotopyQuotient_continuousMap_ext fun _ _ ↦ by simp
+
 /-- `TauCeti.homotopyQuotientMap` lies over `φ.classifyingSpaceMap` pointwise. -/
 @[simp, grind =] theorem homotopyQuotientProj_map (φ : G →* H) (f : C(X, Y))
     (hf : ∀ (g : G) (x : X), f (g • x) = φ g • f x) (z : homotopyQuotient G X) :
@@ -234,6 +259,7 @@ theorem homotopyQuotientMap_comp {K Z : Type*} [Group K] [TopologicalSpace Z] [M
   Quotient.inductionOn z fun ⟨e, x⟩ ↦ by
     change homotopyQuotientProj H Y (homotopyQuotientMap φ f hf (homotopyQuotientMk G e x)) =
       φ.classifyingSpaceMap (homotopyQuotientProj G X (homotopyQuotientMk G e x)); simp
+
 /-- Naturality square relating `TauCeti.homotopyQuotientMap` and `TauCeti.homotopyQuotientProj`
 as continuous maps. -/
 @[simp] theorem homotopyQuotientProj_comp_map (φ : G →* H) (f : C(X, Y))
@@ -241,11 +267,13 @@ as continuous maps. -/
     (homotopyQuotientProj H Y).comp (homotopyQuotientMap φ f hf) =
       φ.classifyingSpaceMap.comp (homotopyQuotientProj G X) :=
   ContinuousMap.ext (homotopyQuotientProj_map φ f hf)
+
 /-- `TauCeti.homotopyQuotientMap` intertwines the basepoint fiber inclusions pointwise. -/
 @[simp, grind =] theorem homotopyQuotientMap_fiberIncl (φ : G →* H) (f : C(X, Y))
     (hf : ∀ (g : G) (x : X), f (g • x) = φ g • f x) (x : X) :
     homotopyQuotientMap φ f hf (homotopyQuotientFiberIncl G X x) =
       homotopyQuotientFiberIncl H Y (f x) := by simp [homotopyQuotientFiberIncl_def]
+
 /-- Naturality square relating `TauCeti.homotopyQuotientMap` and
 `TauCeti.homotopyQuotientFiberIncl` as continuous maps. -/
 @[simp] theorem homotopyQuotientMap_comp_fiberIncl (φ : G →* H) (f : C(X, Y))
@@ -263,28 +291,33 @@ def homotopyQuotientSection (hx₀ : x₀ ∈ MulAction.fixedPoints G X) :
   classifyingSpaceLift ⟨fun e ↦ homotopyQuotientMk G e x₀,
     continuous_homotopyQuotientMk continuous_id continuous_const⟩
     fun g e ↦ by dsimp; rw [homotopyQuotientMk_smul_left, hx₀ g⁻¹]
+
 /-- Defining expression for `TauCeti.homotopyQuotientSection`. -/
 lemma homotopyQuotientSection_def (hx₀ : x₀ ∈ MulAction.fixedPoints G X) :
     homotopyQuotientSection hx₀ = classifyingSpaceLift ⟨fun e ↦ homotopyQuotientMk G e x₀,
       continuous_homotopyQuotientMk continuous_id continuous_const⟩
       (fun g e ↦ by dsimp; rw [homotopyQuotientMk_smul_left, hx₀ g⁻¹]) := by rfl
+
 /-- Evaluating `TauCeti.homotopyQuotientSection` on `classifyingSpaceProj G e` yields
 `[e, x₀]_G`. -/
 @[simp, grind =] theorem homotopyQuotientSection_proj (hx₀ : x₀ ∈ MulAction.fixedPoints G X)
     (e : universalGSpace G) :
     homotopyQuotientSection hx₀ (classifyingSpaceProj G e) = homotopyQuotientMk G e x₀ :=
   classifyingSpaceLift_apply _ _ e
+
 /-- `TauCeti.homotopyQuotientSection` is a right inverse to `TauCeti.homotopyQuotientProj`
 pointwise. -/
 @[simp, grind =] theorem homotopyQuotientProj_section (hx₀ : x₀ ∈ MulAction.fixedPoints G X)
     (b : classifyingSpace G) : homotopyQuotientProj G X (homotopyQuotientSection hx₀ b) = b := by
   obtain ⟨e, rfl⟩ := classifyingSpaceProj_surjective G b
   rw [homotopyQuotientSection_proj, homotopyQuotientProj_mk]
+
 /-- `TauCeti.homotopyQuotientSection` is a right inverse to `TauCeti.homotopyQuotientProj` as a
 continuous map. -/
 @[simp, grind =] theorem homotopyQuotientProj_comp_section (hx₀ : x₀ ∈ MulAction.fixedPoints G X) :
     (homotopyQuotientProj G X).comp (homotopyQuotientSection hx₀) =
       ContinuousMap.id (classifyingSpace G) := ContinuousMap.ext (homotopyQuotientProj_section hx₀)
+
 /-- `TauCeti.homotopyQuotientSection` sends `classifyingSpaceBasepoint G` to
 `homotopyQuotientFiberIncl G X x₀`. -/
 @[simp, grind =] theorem homotopyQuotientSection_basepoint (hx₀ : x₀ ∈ MulAction.fixedPoints G X) :
@@ -304,39 +337,47 @@ variable (G X : Type*) [Group G] [TopologicalSpace X] [MulAction G X] [Continuou
 def homotopyQuotientTrivialization (e₀ : universalGSpace G) :
     Bundle.Trivialization X (homotopyQuotientProj G X) :=
   (isQuotientCoveringMap_classifyingSpaceProj G).balancedProductTrivialization X e₀
+
 /-- `classifyingSpaceProj G e₀` lies in the base set of `homotopyQuotientTrivialization G X e₀`. -/
 theorem mem_homotopyQuotientTrivialization_baseSet_self (e₀ : universalGSpace G) :
     classifyingSpaceProj G e₀ ∈ (homotopyQuotientTrivialization G X e₀).baseSet :=
   (isQuotientCoveringMap_classifyingSpaceProj G).mem_balancedProductTrivialization_baseSet_self X e₀
+
 /-- Every `b : classifyingSpace G` lies in a local trivialization of `homotopyQuotientProj G X`. -/
 theorem exists_homotopyQuotientTrivialization (b : classifyingSpace G) :
     ∃ t : Bundle.Trivialization X (homotopyQuotientProj G X), b ∈ t.baseSet :=
   (isQuotientCoveringMap_classifyingSpaceProj G).exists_balancedProductTrivialization X b
+
 /-- `homotopyQuotientProj G X` satisfies the homotopy lifting property for every cube `κ → I`. -/
 theorem hasHomotopyLiftingProperty_homotopyQuotientProj_cube (κ : Type*) [Finite κ] :
     HasHomotopyLiftingProperty (homotopyQuotientProj G X) (κ → I) :=
   (isQuotientCoveringMap_classifyingSpaceProj G).hasHomotopyLiftingProperty_balancedProductProj_cube
     X κ
+
 /-- Canonical homeomorphism `X ≃ₜ homotopyQuotientProj G X ⁻¹' {classifyingSpaceProj G e}`. -/
 def homotopyQuotientFiberHomeomorphAt (e : universalGSpace G) :
     X ≃ₜ homotopyQuotientProj G X ⁻¹' {classifyingSpaceProj G e} :=
   (isQuotientCoveringMap_classifyingSpaceProj G).balancedProductFiberHomeomorph X e
+
 /-- Defining formula for the underlying point of `TauCeti.homotopyQuotientFiberHomeomorphAt`. -/
 lemma homotopyQuotientFiberHomeomorphAt_def (e : universalGSpace G) (x : X) :
     (homotopyQuotientFiberHomeomorphAt G X e x : homotopyQuotient G X) =
       homotopyQuotientMk G e x :=
   (isQuotientCoveringMap_classifyingSpaceProj G).balancedProductFiberHomeomorph_apply_coe X e x
+
 /-- Coercing `TauCeti.homotopyQuotientFiberHomeomorphAt` at `x` to `homotopyQuotient G X` yields
 `[e, x]_G`. -/
 @[simp, grind =] theorem homotopyQuotientFiberHomeomorphAt_apply_coe (e : universalGSpace G)
     (x : X) : (homotopyQuotientFiberHomeomorphAt G X e x : homotopyQuotient G X) =
       homotopyQuotientMk G e x := homotopyQuotientFiberHomeomorphAt_def G X e x
+
 /-- The inverse of `TauCeti.homotopyQuotientFiberHomeomorphAt` sends `[e, x]_G` back to `x`. -/
 @[simp, grind =] theorem homotopyQuotientFiberHomeomorphAt_symm_mk (e : universalGSpace G) (x : X) :
     (homotopyQuotientFiberHomeomorphAt G X e).symm
       ⟨homotopyQuotientMk G e x, homotopyQuotientProj_mk G e x⟩ = x :=
   (homotopyQuotientFiberHomeomorphAt G X e).symm_apply_eq.mpr
     (Subtype.ext (homotopyQuotientFiberHomeomorphAt_apply_coe G X e x).symm)
+
 /-- Canonical homeomorphism `X ≃ₜ homotopyQuotientProj G X ⁻¹' {classifyingSpaceBasepoint G}`. -/
 def homotopyQuotientFiberHomeomorph :
     X ≃ₜ homotopyQuotientProj G X ⁻¹' {classifyingSpaceBasepoint G} :=
@@ -356,15 +397,18 @@ def homotopyQuotientFiberHomeomorph :
     continuous_invFun :=
       (homotopyQuotientFiberHomeomorphAt G X (universalGSpaceBasepoint G)).symm.continuous.comp
         (Continuous.subtype_mk continuous_subtype_val _) }
+
 /-- Defining formula for the underlying point of `TauCeti.homotopyQuotientFiberHomeomorph`. -/
 lemma homotopyQuotientFiberHomeomorph_def (x : X) :
     (homotopyQuotientFiberHomeomorph G X x : homotopyQuotient G X) =
       homotopyQuotientFiberIncl G X x := by rfl
+
 /-- Coercing `TauCeti.homotopyQuotientFiberHomeomorph` at `x` to `homotopyQuotient G X` yields
 `homotopyQuotientFiberIncl G X x`. -/
 @[simp, grind =] theorem homotopyQuotientFiberHomeomorph_apply_coe (x : X) :
     (homotopyQuotientFiberHomeomorph G X x : homotopyQuotient G X) =
       homotopyQuotientFiberIncl G X x := by rfl
+
 /-- The inverse of `TauCeti.homotopyQuotientFiberHomeomorph` sends
 `homotopyQuotientFiberIncl G X x` back to `x`. -/
 @[simp, grind =] theorem homotopyQuotientFiberHomeomorph_symm_fiberIncl (x : X) :
@@ -394,18 +438,22 @@ def homotopyQuotientUniqueHomeomorph : homotopyQuotient G P ≃ₜ classifyingSp
     right_inv := homotopyQuotientProj_section hdef
     continuous_toFun := (homotopyQuotientProj G P).continuous
     continuous_invFun := (homotopyQuotientSection hdef).continuous }
+
 /-- Defining evaluation formula for `TauCeti.homotopyQuotientUniqueHomeomorph`. -/
 lemma homotopyQuotientUniqueHomeomorph_def (z : homotopyQuotient G P) :
     homotopyQuotientUniqueHomeomorph G P z = homotopyQuotientProj G P z := by rfl
+
 /-- `TauCeti.homotopyQuotientUniqueHomeomorph` sends `[e, p]_G` to `classifyingSpaceProj G e`. -/
 @[simp, grind =] theorem homotopyQuotientUniqueHomeomorph_mk (e : universalGSpace G) (p : P) :
     homotopyQuotientUniqueHomeomorph G P (homotopyQuotientMk G e p) = classifyingSpaceProj G e :=
   homotopyQuotientProj_mk G e p
+
 /-- The inverse of `TauCeti.homotopyQuotientUniqueHomeomorph` sends `classifyingSpaceProj G e`
 to `[e, default]_G`. -/
 @[simp, grind =] theorem homotopyQuotientUniqueHomeomorph_symm_proj (e : universalGSpace G) :
     (homotopyQuotientUniqueHomeomorph G P).symm (classifyingSpaceProj G e) =
       homotopyQuotientMk G e default := homotopyQuotientSection_proj _ e
+
 /-- The inverse of `TauCeti.homotopyQuotientUniqueHomeomorph` sends `classifyingSpaceBasepoint G`
 to `homotopyQuotientFiberIncl G P default`. -/
 @[simp, grind =] theorem homotopyQuotientUniqueHomeomorph_symm_basepoint :
@@ -438,21 +486,25 @@ def homotopyQuotientOfTrivialActionHomeomorph : homotopyQuotient G X ≃ₜ clas
       (((isQuotientCoveringMap_classifyingSpaceProj G).isOpenQuotientMap.prodMap
         (IsOpenQuotientMap.id (X := X))).isQuotientMap).continuous_iff.mpr
         ((continuous_uncurry_homotopyQuotientMk G X).congr fun ⟨e, x⟩ ↦ (hinv e x).symm) }
+
 /-- Defining evaluation formula for `TauCeti.homotopyQuotientOfTrivialActionHomeomorph`. -/
 lemma homotopyQuotientOfTrivialActionHomeomorph_def (e : universalGSpace G) (x : X) :
     homotopyQuotientOfTrivialActionHomeomorph htriv (homotopyQuotientMk G e x) =
       (classifyingSpaceProj G e, x) := by rfl
+
 /-- `TauCeti.homotopyQuotientOfTrivialActionHomeomorph` sends `[e, x]_G` to
 `(classifyingSpaceProj G e, x)`. -/
 @[simp, grind =] theorem homotopyQuotientOfTrivialActionHomeomorph_mk (e : universalGSpace G)
     (x : X) : homotopyQuotientOfTrivialActionHomeomorph htriv (homotopyQuotientMk G e x) =
       (classifyingSpaceProj G e, x) := by rfl
+
 /-- The inverse of `TauCeti.homotopyQuotientOfTrivialActionHomeomorph` sends
 `(classifyingSpaceProj G e, x)` to `[e, x]_G`. -/
 @[simp, grind =] theorem homotopyQuotientOfTrivialActionHomeomorph_symm_mk (e : universalGSpace G)
     (x : X) : (homotopyQuotientOfTrivialActionHomeomorph htriv).symm (classifyingSpaceProj G e, x) =
       homotopyQuotientMk G e x :=
   (homotopyQuotientOfTrivialActionHomeomorph htriv).symm_apply_eq.mpr (by rfl)
+
 /-- The first coordinate of `TauCeti.homotopyQuotientOfTrivialActionHomeomorph` agrees with
 `TauCeti.homotopyQuotientProj`. -/
 @[simp, grind =] theorem homotopyQuotientOfTrivialActionHomeomorph_fst (z : homotopyQuotient G X) :
@@ -470,16 +522,19 @@ def homotopyQuotientSelfHomeomorph : homotopyQuotient G G ≃ₜ universalGSpace
   have : ContinuousSMul G (universalGSpace G) :=
     ⟨continuous_prod_of_discrete_left.mpr fun g ↦ continuous_const_smul g⟩
   BalancedProduct.homeomorphSelf
+
 /-- Defining expression for `TauCeti.homotopyQuotientSelfHomeomorph`. -/
 lemma homotopyQuotientSelfHomeomorph_def :
     homotopyQuotientSelfHomeomorph G = @BalancedProduct.homeomorphSelf (universalGSpace G) G _ _ _ _
       ⟨continuous_of_discreteTopology⟩
       ⟨continuous_prod_of_discrete_left.mpr fun g ↦ continuous_const_smul g⟩ := by rfl
+
 /-- `TauCeti.homotopyQuotientSelfHomeomorph` sends `[e, g]_G` to `g⁻¹ • e`. -/
 @[simp, grind =] theorem homotopyQuotientSelfHomeomorph_mk (e : universalGSpace G) (g : G) :
     homotopyQuotientSelfHomeomorph G (homotopyQuotientMk G e g) = g⁻¹ • e :=
   @BalancedProduct.homeomorphSelf_mk (universalGSpace G) G _ _ _ _ ⟨continuous_of_discreteTopology⟩
     ⟨continuous_prod_of_discrete_left.mpr fun g ↦ continuous_const_smul g⟩ e g
+
 /-- The inverse of `TauCeti.homotopyQuotientSelfHomeomorph` sends `e : universalGSpace G` to
 `[e, 1]_G`. -/
 @[simp, grind =] theorem homotopyQuotientSelfHomeomorph_symm_apply (e : universalGSpace G) :
@@ -487,16 +542,19 @@ lemma homotopyQuotientSelfHomeomorph_def :
   @BalancedProduct.homeomorphSelf_symm_apply (universalGSpace G) G _ _ _ _
     ⟨continuous_of_discreteTopology⟩
     ⟨continuous_prod_of_discrete_left.mpr fun g ↦ continuous_const_smul g⟩ e
+
 /-- `TauCeti.homotopyQuotientSelfHomeomorph` sends `[e₀, 1]_G` to `universalGSpaceBasepoint G`. -/
 @[simp, grind =] theorem homotopyQuotientSelfHomeomorph_fiberIncl_one :
     homotopyQuotientSelfHomeomorph G (homotopyQuotientFiberIncl G G 1) =
       universalGSpaceBasepoint G := by
   rw [homotopyQuotientFiberIncl_def, homotopyQuotientSelfHomeomorph_mk, inv_one, one_smul]
+
 /-- `(homotopyQuotientSelfHomeomorph G).symm` sends `universalGSpaceBasepoint G` to `[e₀, 1]_G`. -/
 @[grind =] theorem homotopyQuotientSelfHomeomorph_symm_basepoint :
     (homotopyQuotientSelfHomeomorph G).symm (universalGSpaceBasepoint G) =
       homotopyQuotientFiberIncl G G 1 := by
   rw [homotopyQuotientSelfHomeomorph_symm_apply, homotopyQuotientFiberIncl_def]
+
 /-- `TauCeti.homotopyQuotientSelfHomeomorph` intertwines `homotopyQuotientProj G G` with
 `classifyingSpaceProj G`. -/
 @[simp, grind =] theorem classifyingSpaceProj_homotopyQuotientSelfHomeomorph
@@ -506,6 +564,7 @@ lemma homotopyQuotientSelfHomeomorph_def :
     change classifyingSpaceProj G (homotopyQuotientSelfHomeomorph G (homotopyQuotientMk G e g)) =
       homotopyQuotientProj G G (homotopyQuotientMk G e g)
     rw [homotopyQuotientSelfHomeomorph_mk, classifyingSpaceProj_smul, homotopyQuotientProj_mk]
+
 /-- For any discrete group `G`, `homotopyQuotient G G` is contractible. -/
 instance instContractibleSpaceHomotopyQuotientSelf : ContractibleSpace (homotopyQuotient G G) :=
   (homotopyQuotientSelfHomeomorph G).contractibleSpace
@@ -542,6 +601,7 @@ def homotopyQuotientHomotopy (H : f₀.Homotopy f₁)
       rw [φ.universalGSpaceMap_smul, hH, homotopyQuotientMk_smul_left, inv_smul_smul])
     (fun ⟨e, x⟩ ↦ homotopyQuotientMap_mk φ f₀ hf₀ e x)
     (fun ⟨e, x⟩ ↦ homotopyQuotientMap_mk φ f₁ hf₁ e x)
+
 /-- Defining evaluation formula for `TauCeti.homotopyQuotientHomotopy`. -/
 lemma homotopyQuotientHomotopy_def (H : f₀.Homotopy f₁)
     (hH : ∀ (t : I) (g : G) (x : X), H (t, g • x) = φ g • H (t, x))
@@ -549,6 +609,7 @@ lemma homotopyQuotientHomotopy_def (H : f₀.Homotopy f₁)
     homotopyQuotientHomotopy φ hf₀ hf₁ H hH (t, homotopyQuotientMk G e x) =
       homotopyQuotientMk G' (φ.universalGSpaceMap e) (H (t, x)) :=
   (isQuotientMap_homotopyQuotientMk G X).liftHomotopy_apply _ _ _ _ t (e, x)
+
 /-- Evaluating `TauCeti.homotopyQuotientHomotopy` on `(t, [e, x]_G)` yields
 `[Eφ(e), H(t, x)]_{G'}`. -/
 @[simp, grind =] theorem homotopyQuotientHomotopy_mk (H : f₀.Homotopy f₁)
@@ -557,6 +618,7 @@ lemma homotopyQuotientHomotopy_def (H : f₀.Homotopy f₁)
     homotopyQuotientHomotopy φ hf₀ hf₁ H hH (t, homotopyQuotientMk G e x) =
       homotopyQuotientMk G' (φ.universalGSpaceMap e) (H (t, x)) :=
   homotopyQuotientHomotopy_def φ hf₀ hf₁ H hH t e x
+
 /-- `TauCeti.homotopyQuotientHomotopy` is a fiberwise homotopy lying over
 `φ.classifyingSpaceMap`. -/
 @[simp, grind =] theorem homotopyQuotientProj_homotopyQuotientHomotopy (H : f₀.Homotopy f₁)
@@ -568,6 +630,7 @@ lemma homotopyQuotientHomotopy_def (H : f₀.Homotopy f₁)
     change homotopyQuotientProj G' Y
         (homotopyQuotientHomotopy φ hf₀ hf₁ H hH (t, homotopyQuotientMk G e x)) =
       φ.classifyingSpaceMap (homotopyQuotientProj G X (homotopyQuotientMk G e x)); simp
+
 /-- `φ`-equivariant maps joined by a `φ`-equivariant homotopy induce homotopic Borel maps. -/
 theorem homotopyQuotientMap_homotopic (H : f₀.Homotopy f₁)
     (hH : ∀ (t : I) (g : G) (x : X), H (t, g • x) = φ g • H (t, x)) :
@@ -595,20 +658,24 @@ def homotopyQuotientHomotopyEquiv : homotopyQuotient G X ≃ₕ homotopyQuotient
     rw [← homotopyQuotientMap_comp (MonoidHom.id G) f hf (MonoidHom.id G) f' hf',
       ← homotopyQuotientMap_id (G := G) (X := Y)]
     exact homotopyQuotientMap_homotopic (MonoidHom.id G) _ _ H₂ hH₂
+
 /-- Defining formula for the forward map of `TauCeti.homotopyQuotientHomotopyEquiv`. -/
 lemma homotopyQuotientHomotopyEquiv_def :
     (homotopyQuotientHomotopyEquiv f hf f' hf' H₁ hH₁ H₂ hH₂).toFun =
       homotopyQuotientMap (MonoidHom.id G) f hf := by rfl
+
 /-- The forward map of `TauCeti.homotopyQuotientHomotopyEquiv` is
 `homotopyQuotientMap (MonoidHom.id G) f hf`. -/
 @[simp] theorem homotopyQuotientHomotopyEquiv_toFun :
     (homotopyQuotientHomotopyEquiv f hf f' hf' H₁ hH₁ H₂ hH₂).toFun =
       homotopyQuotientMap (MonoidHom.id G) f hf := by rfl
+
 /-- The inverse map of `TauCeti.homotopyQuotientHomotopyEquiv` is
 `homotopyQuotientMap (MonoidHom.id G) f' hf'`. -/
 @[simp] theorem homotopyQuotientHomotopyEquiv_invFun :
     (homotopyQuotientHomotopyEquiv f hf f' hf' H₁ hH₁ H₂ hH₂).invFun =
       homotopyQuotientMap (MonoidHom.id G) f' hf' := by rfl
+
 /-- The forward map of `homotopyQuotientHomotopyEquiv` commutes with `homotopyQuotientProj`. -/
 @[grind =] theorem homotopyQuotientProj_homotopyQuotientHomotopyEquiv
     (z : homotopyQuotient G X) :
@@ -616,6 +683,7 @@ lemma homotopyQuotientHomotopyEquiv_def :
       homotopyQuotientProj G X z := by
   change homotopyQuotientProj G Y (homotopyQuotientMap (MonoidHom.id G) f hf z) = _
   rw [homotopyQuotientProj_map, MonoidHom.classifyingSpaceMap_id, ContinuousMap.id_apply]
+
 /-- The inverse map of `TauCeti.homotopyQuotientHomotopyEquiv` commutes with
 `TauCeti.homotopyQuotientProj`. -/
 @[simp, grind =] theorem homotopyQuotientProj_homotopyQuotientHomotopyEquiv_symm
@@ -668,6 +736,7 @@ theorem isWeakHomotopyEquivalence_homotopyQuotientMap {G X Y : Type u} [Group G]
     rw [homotopyQuotientFiberHomeomorphAt_apply_coe, homotopyQuotientMap_mk]; simp
   exact hfib_eq ▸ ((φY.toHomotopyEquiv.isWeakHomotopyEquivalence.comp hf_whe).comp
     φX.symm.toHomotopyEquiv.isWeakHomotopyEquivalence)
+
 /-- When `ContinuousMap.const X PUnit.unit` is a weak homotopy equivalence (`X` weakly
 contractible), `homotopyQuotientProj G X` is a weak homotopy equivalence onto `classifyingSpace G`,
 factoring through `homotopyQuotientUniqueHomeomorph G PUnit`. -/
@@ -691,6 +760,7 @@ theorem isWeakHomotopyEquivalence_homotopyQuotientProj_of_const.{v} {G X : Type 
         homotopyQuotientUniqueHomeomorph_mk, homotopyQuotientProj_mk]
   exact hfac ▸ hp.isWeakHomotopyEquivalence.comp
     (isWeakHomotopyEquivalence_homotopyQuotientMap _ _ hc')
+
 /-- When `X` is nonempty and `∀ n x, Subsingleton (π_ n X x)`, `homotopyQuotientProj G X` is a weak
 homotopy equivalence onto `classifyingSpace G`. -/
 theorem isWeakHomotopyEquivalence_homotopyQuotientProj_of_subsingleton_homotopyGroup
@@ -701,6 +771,7 @@ theorem isWeakHomotopyEquivalence_homotopyQuotientProj_of_subsingleton_homotopyG
     ⟨fun _ ↦ ⟨Classical.arbitrary X, Joined.refl PUnit.unit⟩, fun n x ↦
       have := hX n x
       ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun b ↦ ⟨⟦GenLoop.const⟧, Subsingleton.elim _ b⟩⟩⟩
+
 /-- When `X` is contractible (`G, X : Type u`, `[ContinuousConstSMul G X]`),
 `homotopyQuotientProj G X` is a weak homotopy equivalence onto `classifyingSpace G`. -/
 theorem isWeakHomotopyEquivalence_homotopyQuotientProj (G X : Type u) [Group G]
@@ -720,17 +791,20 @@ def homotopyQuotientToOrbit (hq : IsQuotientCoveringMap q G) : C(homotopyQuotien
       BalancedProduct.homeomorphComm,
     (BalancedProduct.continuous_proj (universalGSpace G) _ hq.continuous).comp
       BalancedProduct.homeomorphComm.continuous⟩
+
 /-- Defining formula for the underlying function of `TauCeti.homotopyQuotientToOrbit`. -/
 lemma homotopyQuotientToOrbit_def (hq : IsQuotientCoveringMap q G) :
     (homotopyQuotientToOrbit hq : homotopyQuotient G X → Q) =
       BalancedProduct.proj (universalGSpace G) (fun g _ ↦ hq.map_smul g) ∘
         BalancedProduct.homeomorphComm := by rfl
+
 /-- `TauCeti.homotopyQuotientToOrbit hq` sends `[e, x]_G` to `q x`. -/
 @[simp, grind =] theorem homotopyQuotientToOrbit_mk (hq : IsQuotientCoveringMap q G)
     (e : universalGSpace G) (x : X) : homotopyQuotientToOrbit hq (homotopyQuotientMk G e x) = q x :=
   by change BalancedProduct.proj (universalGSpace G) (fun g _ ↦ hq.map_smul g)
        (BalancedProduct.homeomorphComm (BalancedProduct.mk G e x)) = q x
      rw [BalancedProduct.homeomorphComm_mk, BalancedProduct.proj_mk]
+
 /-- `homotopyQuotientToOrbit hq` satisfies the homotopy lifting property for every cube `κ → I`. -/
 theorem hasHomotopyLiftingProperty_homotopyQuotientToOrbit_cube (hq : IsQuotientCoveringMap q G)
     (κ : Type*) [Finite κ] : HasHomotopyLiftingProperty (homotopyQuotientToOrbit hq) (κ → I) := by
@@ -738,6 +812,7 @@ theorem hasHomotopyLiftingProperty_homotopyQuotientToOrbit_cube (hq : IsQuotient
     (F := universalGSpace G) (fun y ↦ ?_) κ
   obtain ⟨t, ht⟩ := hq.exists_balancedProductTrivialization (universalGSpace G) y
   exact ⟨t.compHomeomorph (BalancedProduct.homeomorphComm (G := G)), ht⟩
+
 /-- Canonical homeomorphism `universalGSpace G ≃ₜ homotopyQuotientToOrbit hq ⁻¹' {q x₀}`. -/
 def homotopyQuotientToOrbitFiberHomeomorph (hq : IsQuotientCoveringMap q G) (x₀ : X) :
     universalGSpace G ≃ₜ (homotopyQuotientToOrbit hq : homotopyQuotient G X → Q) ⁻¹' {q x₀} :=
@@ -758,17 +833,20 @@ def homotopyQuotientToOrbitFiberHomeomorph (hq : IsQuotientCoveringMap q G) (x�
       Continuous.subtype_mk (continuous_homotopyQuotientMk continuous_id continuous_const) _
     continuous_invFun := φ.symm.continuous.comp
       (Continuous.subtype_mk (comm.continuous.comp continuous_subtype_val) _) }
+
 /-- Defining formula for the underlying point of
 `TauCeti.homotopyQuotientToOrbitFiberHomeomorph`. -/
 lemma homotopyQuotientToOrbitFiberHomeomorph_def (hq : IsQuotientCoveringMap q G) (x₀ : X)
     (e : universalGSpace G) : (homotopyQuotientToOrbitFiberHomeomorph hq x₀ e :
       homotopyQuotient G X) = homotopyQuotientMk G e x₀ := by rfl
+
 /-- Coercing `TauCeti.homotopyQuotientToOrbitFiberHomeomorph` at `e` to `homotopyQuotient G X`
 yields `[e, x₀]_G`. -/
 @[simp, grind =] theorem homotopyQuotientToOrbitFiberHomeomorph_apply_coe
     (hq : IsQuotientCoveringMap q G) (x₀ : X) (e : universalGSpace G) :
     (homotopyQuotientToOrbitFiberHomeomorph hq x₀ e : homotopyQuotient G X) =
       homotopyQuotientMk G e x₀ := by rfl
+
 /-- The inverse of `TauCeti.homotopyQuotientToOrbitFiberHomeomorph` sends `[e, x₀]_G` back to
 `e`. -/
 @[simp, grind =] theorem homotopyQuotientToOrbitFiberHomeomorph_symm_mk
@@ -776,6 +854,7 @@ yields `[e, x₀]_G`. -/
     (homotopyQuotientToOrbitFiberHomeomorph hq x₀).symm
       ⟨homotopyQuotientMk G e x₀, homotopyQuotientToOrbit_mk hq e x₀⟩ = e :=
   (homotopyQuotientToOrbitFiberHomeomorph hq x₀).symm_apply_eq.mpr (Subtype.ext (by rfl))
+
 /-- Every fiber of `homotopyQuotientToOrbit hq` is contractible. -/
 theorem contractibleSpace_fiber_homotopyQuotientToOrbit (hq : IsQuotientCoveringMap q G) (y : Q) :
     ContractibleSpace (homotopyQuotientToOrbit hq ⁻¹' {y}) :=
@@ -793,6 +872,7 @@ theorem mem_serreFibrations_homotopyQuotientToOrbit {G X Q : Type u} [Group G]
         _root_.TopCat.of (homotopyQuotient G X) ⟶ _root_.TopCat.of Q) :=
   TauCeti.TopCat.mem_serreFibrations_iff_cube.mpr fun n ↦
     hasHomotopyLiftingProperty_homotopyQuotientToOrbit_cube hq (Fin n)
+
 /-- **Free quotient-covering equivalence**: `homotopyQuotientToOrbit hq` is a weak equivalence. -/
 theorem isWeakHomotopyEquivalence_homotopyQuotientToOrbit {G X Q : Type u} [Group G]
     [TopologicalSpace X] [TopologicalSpace Q] [MulAction G X] {q : X → Q}
@@ -816,16 +896,19 @@ def homotopyQuotientBoundary (N : Type*) [Finite N] (x₀ : X) :
   TauCeti.TopCat.fibrationBoundaryOfHomeomorph N
     (mem_serreFibrations_homotopyQuotientProj G X) (homotopyQuotientFiberHomeomorph G X).symm
     ((homotopyQuotientFiberHomeomorph G X).symm_apply_apply x₀)
+
 /-- Defining expression for `TauCeti.homotopyQuotientBoundary`. -/
 lemma homotopyQuotientBoundary_def (N : Type*) [Finite N] (x₀ : X) :
     homotopyQuotientBoundary (G := G) (X := X) N x₀ =
       TauCeti.TopCat.fibrationBoundaryOfHomeomorph N
         (mem_serreFibrations_homotopyQuotientProj G X) (homotopyQuotientFiberHomeomorph G X).symm
         ((homotopyQuotientFiberHomeomorph G X).symm_apply_apply x₀) := by rfl
+
 /-- `TauCeti.homotopyQuotientBoundary` sends the constant loop class to the constant loop class. -/
 @[simp, grind =] theorem homotopyQuotientBoundary_const (N : Type*) [Finite N] (x₀ : X) :
     homotopyQuotientBoundary (G := G) (X := X) N x₀ ⟦GenLoop.const⟧ = ⟦GenLoop.const⟧ :=
   TauCeti.TopCat.fibrationBoundaryOfHomeomorph_const _ _ _
+
 /-- Exactness at `π_N(X, x₀)`: `c ∈ range (homotopyQuotientBoundary N x₀)` iff `(ι_{G, X})_* c` is
 trivial. -/
 theorem mem_range_homotopyQuotientBoundary_iff {N : Type*} [Finite N] {x₀ : X}
@@ -838,6 +921,7 @@ theorem mem_range_homotopyQuotientBoundary_iff {N : Type*} [Finite N] {x₀ : X}
     (mem_serreFibrations_homotopyQuotientProj G X)
     ((homotopyQuotientFiberHomeomorph G X).symm_apply_apply x₀)
     (fun x ↦ (homotopyQuotientFiberHomeomorph_apply_coe G X x).symm) rfl
+
 /-- Exactness at `π_N(X_{hG}, u₀)`: `d ∈ range (homotopyQuotientFiberIncl G X)_*` iff
 `(homotopyQuotientProj G X)_* d` is trivial. -/
 theorem mem_range_homotopyGroupMap_homotopyQuotientFiberIncl_iff {N : Type*} [Finite N] {x₀ : X}
@@ -850,6 +934,7 @@ theorem mem_range_homotopyGroupMap_homotopyQuotientFiberIncl_iff {N : Type*} [Fi
     (mem_serreFibrations_homotopyQuotientProj G X)
     ((homotopyQuotientFiberHomeomorph G X).symm_apply_apply x₀)
     (fun x ↦ (homotopyQuotientFiberHomeomorph_apply_coe G X x).symm) rfl
+
 /-- Exactness at `π_1(X_{hG}, u₀)` on `FundamentalGroup`: `γ` lies in the range of
 `FundamentalGroup.mapOfEq (homotopyQuotientFiberIncl G X) rfl` iff `(p_{G, X})_* γ = 1`. -/
 theorem mem_range_fundamentalGroupMap_homotopyQuotientFiberIncl_iff {x₀ : X}
@@ -877,6 +962,7 @@ theorem mem_range_fundamentalGroupMap_homotopyQuotientFiberIncl_iff {x₀ : X}
     ← HomotopyGroup.pi1EquivFundamentalGroup_map, HomotopyGroup.mk_const_eq_one,
     show ∀ x, HomotopyGroup.pi1EquivFundamentalGroup x = eB x from fun _ ↦ rfl]
   exact (MulEquiv.map_eq_one_iff eB).symm
+
 /-- Exactness at `π_{n+1}(BG, *_G)` (including `π_1(BG, *_G)` for `N = Fin 0`): `a` lifts to
 `homotopyQuotient G X` iff `homotopyQuotientBoundary N x₀ a` is trivial. -/
 theorem mem_range_homotopyGroupMap_homotopyQuotientProj_iff {N : Type*} [Finite N] (x₀ : X)
@@ -887,6 +973,7 @@ theorem mem_range_homotopyGroupMap_homotopyQuotientProj_iff {N : Type*} [Finite 
   exact TauCeti.TopCat.mem_range_homotopyGroupMap_iff_fibrationBoundaryOfHomeomorph_eq
     (mem_serreFibrations_homotopyQuotientProj G X)
     ((homotopyQuotientFiberHomeomorph G X).symm_apply_apply x₀)
+
 /-- Exactness at `π_0(X)`: `Joined (homotopyQuotientFiberIncl G X x₀)
 (homotopyQuotientFiberIncl G X x)` iff the point loop at `x` lies in `range` of
 `homotopyQuotientBoundary (Fin 0) x₀`. -/
@@ -899,6 +986,7 @@ theorem joined_homotopyQuotientFiberIncl_iff_mem_range_boundary (x₀ x : X) :
   refine Iff.trans ?_ HomotopyGroup.mk_eq_mk_iff_joined.symm
   rw [GenLoop.map_apply, genLoopHomeoOfIsEmpty_symm_apply, GenLoop.const_apply]
   exact ⟨Joined.symm, Joined.symm⟩
+
 /-- Because `π_{m+2}(classifyingSpace G, *_G)` vanishes for every `m : ℕ`,
 `homotopyQuotientFiberIncl G X` induces an injection on `π_{m+1}` for every `m : ℕ`. -/
 theorem injective_homotopyGroupMap_homotopyQuotientFiberIncl_succ (m : ℕ) (x₀ : X) :
@@ -914,11 +1002,13 @@ theorem injective_homotopyGroupMap_homotopyQuotientFiberIncl_succ (m : ℕ) (x�
   obtain ⟨a, rfl⟩ := mem_range_homotopyQuotientBoundary_iff.mpr hc
   rw [Subsingleton.elim a ⟦GenLoop.const⟧, homotopyQuotientBoundary_const,
     HomotopyGroup.mk_const_eq_one]
+
 /-- `homotopyQuotientFiberIncl G X` induces an injection on `π_1`. -/
 theorem injective_homotopyGroupMap_homotopyQuotientFiberIncl_one (x₀ : X) :
     Function.Injective (HomotopyGroup.map (N := Fin 1) (homotopyQuotientFiberIncl G X)
       (rfl : homotopyQuotientFiberIncl G X x₀ = homotopyQuotientFiberIncl G X x₀)) :=
   injective_homotopyGroupMap_homotopyQuotientFiberIncl_succ 0 x₀
+
 /-- Equivalently on `FundamentalGroup`, `homotopyQuotientFiberIncl G X` induces an injection. -/
 theorem injective_fundamentalGroupMap_homotopyQuotientFiberIncl (x₀ : X) :
     Function.Injective (FundamentalGroup.mapOfEq (homotopyQuotientFiberIncl G X)
@@ -929,6 +1019,7 @@ theorem injective_fundamentalGroupMap_homotopyQuotientFiberIncl (x₀ : X) :
     ← HomotopyGroup.pi1EquivFundamentalGroup_map] at h
   exact congrArg _ (injective_homotopyGroupMap_homotopyQuotientFiberIncl_one x₀
     (HomotopyGroup.pi1EquivFundamentalGroup.injective h))
+
 /-- `homotopyQuotientFiberIncl G X` induces a bijection on `π_{m+2}` for every `m : ℕ`. -/
 theorem bijective_homotopyGroupMap_homotopyQuotientFiberIncl_add_two (m : ℕ) (x₀ : X) :
     Function.Bijective (HomotopyGroup.map (N := Fin (m + 2)) (homotopyQuotientFiberIncl G X)
@@ -937,17 +1028,20 @@ theorem bijective_homotopyGroupMap_homotopyQuotientFiberIncl_add_two (m : ℕ) (
     subsingleton_homotopyGroup_classifyingSpace G m (classifyingSpaceBasepoint G)
   ⟨injective_homotopyGroupMap_homotopyQuotientFiberIncl_succ (m + 1) x₀, fun _ ↦
     mem_range_homotopyGroupMap_homotopyQuotientFiberIncl_iff.mpr (Subsingleton.elim _ _)⟩
+
 /-- Canonical group isomorphism `π_{m+2}(X, x₀) ≃* π_{m+2}(homotopyQuotient G X, [e₀, x₀]_G)`. -/
 def homotopyQuotientFiberInclHomotopyGroupMulEquiv (m : ℕ) (x₀ : X) :
     π_ (m + 2) X x₀ ≃* π_ (m + 2) (homotopyQuotient G X) (homotopyQuotientFiberIncl G X x₀) :=
   MulEquiv.ofBijective
     (HomotopyGroup.mapHom (N := Fin (m + 2)) (homotopyQuotientFiberIncl G X) rfl)
     (bijective_homotopyGroupMap_homotopyQuotientFiberIncl_add_two m x₀)
+
 /-- `TauCeti.homotopyQuotientFiberInclHomotopyGroupMulEquiv` acts on `π_{m+2}(X, x₀)` as the map
 induced by `TauCeti.homotopyQuotientFiberIncl G X`. -/
 @[simp] theorem homotopyQuotientFiberInclHomotopyGroupMulEquiv_apply (m : ℕ) (x₀ : X)
     (c : π_ (m + 2) X x₀) : homotopyQuotientFiberInclHomotopyGroupMulEquiv m x₀ c =
       HomotopyGroup.map (homotopyQuotientFiberIncl G X) rfl c := by rfl
+
 /-- When `X` is path-connected, `(homotopyQuotientProj G X)_*` is surjective on `π_1`, completing
 the short exact sequence `1 → π_1(X, x₀) → π_1(X_{hG}, u₀) → π_1(BG, *_G) → 1`. -/
 theorem surjective_homotopyGroupMap_homotopyQuotientProj_one [PathConnectedSpace X] (x₀ : X) :
@@ -961,6 +1055,7 @@ theorem surjective_homotopyGroupMap_homotopyQuotientProj_one [PathConnectedSpace
     (a := (HomotopyGroup.congrEquiv φ).symm c)).mpr (Subsingleton.elim _ _)
   exact ⟨HomotopyGroup.congrEquiv φ a,
     (HomotopyGroup.map_congrEquiv _ _ φ a).trans ((Equiv.eq_symm_apply _).mp ha)⟩
+
 /-- When `X` is path-connected, `FundamentalGroup.mapOfEq (homotopyQuotientProj G X) _` is
 surjective onto `FundamentalGroup (classifyingSpace G) (classifyingSpaceBasepoint G)`. -/
 theorem surjective_fundamentalGroupMap_homotopyQuotientProj [PathConnectedSpace X] (x₀ : X) :
@@ -991,6 +1086,7 @@ variable {G X : Type u} [Group G] [TopologicalSpace X] [MulAction G X] {x₀ : X
   HomotopyGroup.map_map_of_comp_eq_id (homotopyQuotientProj G X) (homotopyQuotientSection hx₀)
     (homotopyQuotientSection_basepoint hx₀) (homotopyQuotientProj_fiberIncl G X x₀)
     (homotopyQuotientProj_comp_section hx₀) γ
+
 /-- Explicit right-inverse `(p_{G, X})_* ∘ (s_{x₀})_* = id` on `FundamentalGroup` at `x₀ ∈ X^G`. -/
 @[simp, grind =] theorem fundamentalGroupMap_homotopyQuotientProj_comp_section
     (hx₀ : x₀ ∈ MulAction.fixedPoints G X) :
@@ -1002,6 +1098,7 @@ variable {G X : Type u} [Group G] [TopologicalSpace X] [MulAction G X] {x₀ : X
   ext γ; obtain ⟨a, rfl⟩ := HomotopyGroup.pi1EquivFundamentalGroup.surjective γ
   simp only [MonoidHom.comp_apply, MonoidHom.id_apply,
     ← HomotopyGroup.pi1EquivFundamentalGroup_map, homotopyGroupMap_homotopyQuotientProj_section]
+
 /-- When `x₀ ∈ MulAction.fixedPoints G X`, `homotopyQuotientProj G X` is surjective on
 `HomotopyGroup N` for every index type `N` (hence on `π_m` in every degree `m : ℕ`). -/
 theorem surjective_homotopyGroupMap_homotopyQuotientProj_of_mem_fixedPoints
@@ -1022,6 +1119,7 @@ theorem isWeakHomotopyEquivalence_intTranslation_homotopyQuotientToOrbit :
     (homotopyQuotientToOrbit
       isQuotientCoveringMap_intTranslation_addCircle).IsWeakHomotopyEquivalence :=
   isWeakHomotopyEquivalence_homotopyQuotientToOrbit isQuotientCoveringMap_intTranslation_addCircle
+
 /-- **Nontrivial contrast witness for Borel homotopy quotients**: contrasting the sign action
 `ℤˣ ↷ ℝ` (nontrivial homotopy quotient, fixed point `0`, global section, weak equivalence to
 `classifyingSpace ℤˣ`) with free integer translation `Multiplicative ℤ ↷ ℝ` (nontrivial homotopy

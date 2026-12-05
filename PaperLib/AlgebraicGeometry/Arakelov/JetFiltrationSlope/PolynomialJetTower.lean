@@ -63,6 +63,7 @@ structure MonomialIdx (t D : ℕ) where
   exp : Fin t → ℕ
   /-- Total-degree upper bound `∑ j, α j ≤ D`. -/
   sum_le : ∑ j, exp j ≤ D
+
 /-- Exponent multi-index `β : Fin t → ℕ` of exact total degree `∑ j, β j = i`. -/
 @[ext]
 structure HomogMonomialIdx (t i : ℕ) where
@@ -70,28 +71,37 @@ structure HomogMonomialIdx (t i : ℕ) where
   exp : Fin t → ℕ
   /-- Homogeneous total-degree identity `∑ j, β j = i`. -/
   sum_eq : ∑ j, exp j = i
+
 /-- Alias for the bounded-degree monomial index carrier `MonomialIdx t D`. -/
 abbrev BoundedDegMonomial (t D : ℕ) : Type := MonomialIdx t D
+
 /-- Space of `K`-valued polynomials of total degree at most `D` in `t` variables. -/
 abbrev BoundedDegPoly (K : Type*) (t D : ℕ) : Type _ := MonomialIdx t D → K
 namespace MonomialIdx
 /-- The exponent projection `MonomialIdx.exp` is injective. -/
 theorem exp_injective {t D : ℕ} : Function.Injective (MonomialIdx.exp (t := t) (D := D)) :=
   fun _ _ h ↦ MonomialIdx.ext h
+
 /-- Each coordinate exponent of `α : MonomialIdx t D` is bounded by `D`. -/
 theorem exp_le_deg {t D : ℕ} (α : MonomialIdx t D) (j : Fin t) : α.exp j ≤ D :=
   (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans α.sum_le
+
 /-- The constant-term zero multi-index `(0, …, 0)` in `MonomialIdx t D`. -/
 instance instZero {t D : ℕ} : Zero (MonomialIdx t D) := ⟨⟨0, by simp⟩⟩
+
 /-- The zero multi-index has identically zero coordinate exponents. -/
 @[simp]
 theorem zero_exp {t D : ℕ} : (0 : MonomialIdx t D).exp = 0 := rfl
+
 instance instInhabited {t D : ℕ} : Inhabited (MonomialIdx t D) := ⟨0⟩
+
 instance instNonempty {t D : ℕ} : Nonempty (MonomialIdx t D) := ⟨0⟩
+
 /-- Computable lexicographic linear order on `MonomialIdx t D` via `List.ofFn α.exp`. -/
 instance instLinearOrder {t D : ℕ} : LinearOrder (MonomialIdx t D) :=
   LinearOrder.lift' (fun α : MonomialIdx t D ↦ List.ofFn α.exp)
     (List.ofFn_injective.comp exp_injective)
+
 /-- Equivalence with bounded coordinate tuples in `Fin t → Fin (D + 1)` of sum `≤ D`. -/
 def equivBoundedFinFun (t D : ℕ) :
     MonomialIdx t D ≃ { f : Fin t → Fin (D + 1) // ∑ j : Fin t, (f j : ℕ) ≤ D } where
@@ -99,6 +109,7 @@ def equivBoundedFinFun (t D : ℕ) :
   invFun f := ⟨fun j ↦ (f.1 j : ℕ), f.2⟩
   left_inv _ := MonomialIdx.ext rfl
   right_inv _ := Subtype.ext rfl
+
 /-- Canonical `Fintype` instance on `MonomialIdx t D`. -/
 instance instFintype {t D : ℕ} : Fintype (MonomialIdx t D) :=
   Fintype.ofEquiv { f : Fin t → Fin (D + 1) // ∑ j : Fin t, (f j : ℕ) ≤ D }
@@ -108,13 +119,16 @@ namespace HomogMonomialIdx
 /-- The exponent projection `HomogMonomialIdx.exp` is injective. -/
 theorem exp_injective {t i : ℕ} : Function.Injective (HomogMonomialIdx.exp (t := t) (i := i)) :=
   fun _ _ h ↦ HomogMonomialIdx.ext h
+
 /-- Each coordinate exponent of `β : HomogMonomialIdx t i` is bounded by `i`. -/
 theorem exp_le_deg {t i : ℕ} (β : HomogMonomialIdx t i) (j : Fin t) : β.exp j ≤ i :=
   (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans β.sum_eq.le
+
 /-- Computable lexicographic linear order on `HomogMonomialIdx t i` via `List.ofFn β.exp`. -/
 instance instLinearOrder {t i : ℕ} : LinearOrder (HomogMonomialIdx t i) :=
   LinearOrder.lift' (fun β : HomogMonomialIdx t i ↦ List.ofFn β.exp)
     (List.ofFn_injective.comp exp_injective)
+
 /-- Equivalence with coordinate tuples in `Fin t → Fin (i + 1)` of exact sum `i`. -/
 def equivHomogFinFun (t i : ℕ) :
     HomogMonomialIdx t i ≃ { f : Fin t → Fin (i + 1) // ∑ j : Fin t, (f j : ℕ) = i } where
@@ -122,17 +136,21 @@ def equivHomogFinFun (t i : ℕ) :
   invFun f := ⟨fun j ↦ (f.1 j : ℕ), f.2⟩
   left_inv _ := HomogMonomialIdx.ext rfl
   right_inv _ := Subtype.ext rfl
+
 /-- Canonical `Fintype` instance on `HomogMonomialIdx t i`. -/
 instance instFintype {t i : ℕ} : Fintype (HomogMonomialIdx t i) :=
   Fintype.ofEquiv { f : Fin t → Fin (i + 1) // ∑ j : Fin t, (f j : ℕ) = i }
     (equivHomogFinFun t i).symm
+
 /-- Inclusion of homogeneous multi-indices of degree `i ≤ D` into `MonomialIdx t D`. -/
 def toMonomialIdx {t i D : ℕ} (hi : i ≤ D) (β : HomogMonomialIdx t i) : MonomialIdx t D :=
   ⟨β.exp, β.sum_eq.le.trans hi⟩
+
 /-- Coordinate exponents of `HomogMonomialIdx.toMonomialIdx` agree with `β.exp`. -/
 @[simp]
 theorem toMonomialIdx_exp {t i D : ℕ} (hi : i ≤ D) (β : HomogMonomialIdx t i) :
     (β.toMonomialIdx hi).exp = β.exp := rfl
+
 /-- The inclusion `HomogMonomialIdx.toMonomialIdx` is injective for every `i ≤ D`. -/
 theorem toMonomialIdx_injective {t i D : ℕ} (hi : i ≤ D) :
     Function.Injective (toMonomialIdx (t := t) hi) :=
@@ -149,6 +167,7 @@ def monomialIdxEquivSigmaHomog (t D : ℕ) :
     dsimp only at he
     subst he
     rfl
+
 /-- Projective dehomogenization / homogenization equivalence `HomogMonomialIdx (t + 1) i ≃
 MonomialIdx t i`. -/
 def homogMonomialIdxSuccEquiv (t i : ℕ) : HomogMonomialIdx (t + 1) i ≃ MonomialIdx t i where
@@ -171,6 +190,7 @@ def homogMonomialIdxSuccEquiv (t i : ℕ) : HomogMonomialIdx (t + 1) i ≃ Monom
     change i - ∑ k : Fin t, β.exp k.succ = β.exp 0
     omega
   right_inv _ := MonomialIdx.ext (funext fun _ ↦ rfl)
+
 /-- Pascal decomposition of `MonomialIdx (t + 1) (D + 1)` into `exp 0 = 0` and `exp 0 ≥ 1`. -/
 def monomialIdxSuccSuccEquiv (t D : ℕ) :
     MonomialIdx (t + 1) (D + 1) ≃ MonomialIdx t (D + 1) ⊕ MonomialIdx (t + 1) D where
@@ -218,14 +238,17 @@ def monomialIdxSuccSuccEquiv (t D : ℕ) :
       congr 1
       ext j
       exact Fin.cases (by simp) (fun _ ↦ rfl) j
+
 private lemma card_monomialIdx_zero_left (D : ℕ) : Fintype.card (MonomialIdx 0 D) = 1 :=
   Fintype.card_eq_one_iff.mpr ⟨0, fun _ ↦ MonomialIdx.ext (funext fun j ↦ j.elim0)⟩
+
 private lemma card_monomialIdx_zero_right (t : ℕ) : Fintype.card (MonomialIdx t 0) = 1 := by
   refine Fintype.card_eq_one_iff.mpr ⟨0, fun α ↦ ?_⟩
   ext j
   have hle := α.exp_le_deg j
   simp only [MonomialIdx.zero_exp, Pi.zero_apply]
   omega
+
 /-- **Hilbert–Samuel Bounded-Degree Monomial Count**: `card (MonomialIdx t D) = C(D + t, t)`. -/
 theorem card_monomialIdx (t D : ℕ) : Fintype.card (MonomialIdx t D) = Nat.choose (D + t) t := by
   induction t generalizing D with
@@ -240,6 +263,7 @@ theorem card_monomialIdx (t D : ℕ) : Fintype.card (MonomialIdx t D) = Nat.choo
       have h3 : D + 1 + (t + 1) = D + t + 2 := by omega
       rw [h1, h2, h3]
       exact (Nat.choose_succ_succ' (D + t + 1) t).symm
+
 /-- **Hilbert–Samuel Homogeneous Monomial Count**: `card (HomogMonomialIdx t i)` equals
 `Nat.choose (i + t - 1) (t - 1)` for `t ≥ 1` and `[i = 0]` for `t = 0`. -/
 theorem card_homogMonomialIdx (t i : ℕ) : Fintype.card (HomogMonomialIdx t i) =
@@ -261,22 +285,26 @@ theorem card_homogMonomialIdx (t i : ℕ) : Fintype.card (HomogMonomialIdx t i) 
     simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
     have hsum : i + (t + 1) - 1 = i + t := by omega
     rw [hsum, Fintype.card_congr (homogMonomialIdxSuccEquiv t i), card_monomialIdx]
+
 /-- When `1 ≤ t`, `card (HomogMonomialIdx t i) = Nat.choose (i + t - 1) (t - 1)`. -/
 theorem card_homogMonomialIdx_of_one_le {t : ℕ} (ht : 1 ≤ t) (i : ℕ) :
     Fintype.card (HomogMonomialIdx t i) = Nat.choose (i + t - 1) (t - 1) := by
   have hne : t ≠ 0 := by omega
   rw [card_homogMonomialIdx]
   simp only [hne, ↓reduceIte]
+
 /-- Hockey-stick summation of homogeneous monomial counts up to `D`. -/
 theorem sum_card_homogMonomialIdx (t D : ℕ) :
     ∑ i ∈ Finset.range (D + 1), Fintype.card (HomogMonomialIdx t i) = Nat.choose (D + t) t := by
   rw [← card_monomialIdx t D, Fintype.card_congr (monomialIdxEquivSigmaHomog t D),
     Fintype.card_sigma,
     ← Fin.sum_univ_eq_sum_range (fun i ↦ Fintype.card (HomogMonomialIdx t i)) (D + 1)]
+
 /-- Vector-space dimension of `BoundedDegPoly K t D` (`MonomialIdx t D → K`) over any field `K`. -/
 theorem finrank_boundedDegPoly (K : Type*) [Field K] (t D : ℕ) :
     Module.finrank K (MonomialIdx t D → K) = Nat.choose (D + t) t := by
   rw [Module.finrank_fintype_fun_eq_card, card_monomialIdx]
+
 /-- Vector-space dimension of homogeneous degree-`i` polynomials `HomogMonomialIdx t i → K`. -/
 theorem finrank_homogPoly (K : Type*) [Field K] (t i : ℕ) :
     Module.finrank K (HomogMonomialIdx t i → K) =
@@ -292,17 +320,20 @@ def taylorShift (P : MonomialIdx t D → K) (x₀ : Fin t → K) : MonomialIdx t
     if ∀ j : Fin t, β.exp j ≤ α.exp j then
       P α * ∏ j : Fin t, (Nat.choose (α.exp j) (β.exp j) : K) * (x₀ j) ^ (α.exp j - β.exp j)
     else 0
+
 /-- Definitional unfolding of `taylorShift`. -/
 theorem taylorShift_def (P : MonomialIdx t D → K) (x₀ : Fin t → K) (β : MonomialIdx t D) :
     taylorShift P x₀ β = ∑ α : MonomialIdx t D,
       if ∀ j : Fin t, β.exp j ≤ α.exp j then
         P α * ∏ j : Fin t, (Nat.choose (α.exp j) (β.exp j) : K) * (x₀ j) ^ (α.exp j - β.exp j)
       else 0 := rfl
+
 /-- Shifting the identically zero polynomial yields `0`. -/
 @[simp]
 theorem taylorShift_zero_left (x₀ : Fin t → K) : taylorShift (0 : MonomialIdx t D → K) x₀ = 0 := by
   ext β
   simp [taylorShift]
+
 /-- Linearity of `taylorShift` in `P` under addition. -/
 theorem taylorShift_add_left (P Q : MonomialIdx t D → K) (x₀ : Fin t → K) :
     taylorShift (P + Q) x₀ = taylorShift P x₀ + taylorShift Q x₀ := by
@@ -312,6 +343,7 @@ theorem taylorShift_add_left (P Q : MonomialIdx t D → K) (x₀ : Fin t → K) 
   split_ifs
   · ring
   · simp
+
 /-- Linearity of `taylorShift` in `P` under scalar multiplication. -/
 theorem taylorShift_smul_left (c : K) (P : MonomialIdx t D → K) (x₀ : Fin t → K) :
     taylorShift (c • P) x₀ = c • taylorShift P x₀ := by
@@ -321,6 +353,7 @@ theorem taylorShift_smul_left (c : K) (P : MonomialIdx t D → K) (x₀ : Fin t 
   split_ifs
   · ring
   · simp
+
 /-- **Identity Law for Hasse–Schmidt Taylor Shift**: shifting at `0` is the identity. -/
 @[simp]
 theorem taylorShift_zero (P : MonomialIdx t D → K) : taylorShift P 0 = P := by
@@ -345,6 +378,7 @@ theorem taylorShift_zero (P : MonomialIdx t D → K) : taylorShift P 0 = P := by
       rw [hp, mul_zero]
     · rfl
   · exact fun hmem ↦ (hmem (Finset.mem_univ β)).elim
+
 /-- One-dimensional Hasse–Schmidt trinomial convolution identity. -/
 theorem sum_Icc_choose_mul_pow_eq {a b : ℕ} (hba : b ≤ a) (x y : K) : (∑ c ∈ Finset.Icc b a,
       ((Nat.choose a c : K) * x ^ (a - c)) * ((Nat.choose c b : K) * y ^ (c - b))) =
@@ -387,6 +421,7 @@ theorem sum_Icc_choose_mul_pow_eq {a b : ℕ} (hba : b ≤ a) (x y : K) : (∑ c
               (y ^ k * x ^ (a - b - k)) := by rw [hchoose]
       _ = (Nat.choose a b : K) * (y ^ k * x ^ (a - b - k) * (Nat.choose (a - b) k : K)) := by ring
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, ← add_pow y x (a - b), add_comm y x]
+
 private def intervalIdxEquiv {α β : MonomialIdx t D} :
     { γ : MonomialIdx t D // (∀ j, β.exp j ≤ γ.exp j) ∧ (∀ j, γ.exp j ≤ α.exp j) } ≃
       ∀ j : Fin t, { c : ℕ // c ∈ Finset.Icc (β.exp j) (α.exp j) } where
@@ -397,6 +432,7 @@ private def intervalIdxEquiv {α β : MonomialIdx t D} :
      ⟨fun j ↦ (Finset.mem_Icc.mp (g j).2).1, fun j ↦ (Finset.mem_Icc.mp (g j).2).2⟩⟩
   left_inv _ := Subtype.ext (MonomialIdx.ext rfl)
   right_inv _ := funext fun _ ↦ Subtype.ext rfl
+
 /-- **Exact Taylor Shift Group Law**: iterated Hasse–Schmidt shifts compose additively. -/
 @[simp]
 theorem taylorShift_taylorShift (P : MonomialIdx t D → K) (x₀ y₀ : Fin t → K) :
@@ -463,11 +499,13 @@ theorem taylorShift_taylorShift (P : MonomialIdx t D → K) (x₀ y₀ : Fin t �
     split_ifs with h
     · exact (hβα fun j ↦ (h.1 j).trans (h.2 j)).elim
     · rfl
+
 /-- Bundled `K`-linear endomorphism `P ↦ taylorShift P x₀` on `BoundedDegPoly K t D`. -/
 def taylorShiftLinearMap (x₀ : Fin t → K) : (MonomialIdx t D → K) →ₗ[K] (MonomialIdx t D → K) where
   toFun P := taylorShift P x₀
   map_add' P Q := taylorShift_add_left P Q x₀
   map_smul' c P := taylorShift_smul_left c P x₀
+
 /-- Multivariate Hasse–Schmidt Taylor shift `K`-linear equivalence around `x₀ : Fin t → K`,
 with explicit inverse `taylorShift (-x₀)`. -/
 def taylorShiftEquiv (x₀ : Fin t → K) : (MonomialIdx t D → K) ≃ₗ[K] (MonomialIdx t D → K) where
@@ -479,16 +517,19 @@ def taylorShiftEquiv (x₀ : Fin t → K) : (MonomialIdx t D → K) ≃ₗ[K] (M
   right_inv P := by
     change taylorShift (taylorShift P (-x₀)) x₀ = P
     rw [taylorShift_taylorShift, neg_add_cancel, taylorShift_zero]
+
 /-- Evaluating `taylorShiftEquiv x₀` applies `taylorShift` at `x₀`. -/
 @[scoped simp]
 theorem taylorShiftEquiv_apply (x₀ : Fin t → K) (P : MonomialIdx t D → K) :
     taylorShiftEquiv x₀ P = taylorShift P x₀ := rfl
+
 /-- The inverse of `taylorShiftEquiv x₀` is `taylorShiftEquiv (-x₀)`. -/
 @[simp]
 theorem taylorShiftEquiv_symm (x₀ : Fin t → K) :
     (taylorShiftEquiv (D := D) x₀).symm = taylorShiftEquiv (-x₀) := by
   ext P β
   rfl
+
 /-- At `x₀ = 0`, `taylorShiftEquiv 0` is the identity equivalence. -/
 @[simp]
 theorem taylorShiftEquiv_zero :
@@ -496,9 +537,11 @@ theorem taylorShiftEquiv_zero :
   ext P β
   change taylorShift P 0 β = P β
   rw [taylorShift_zero]
+
 /-- Concrete evaluation of `P : MonomialIdx t D → K` at a point `x : Fin t → K`. -/
 def evalPoly (P : MonomialIdx t D → K) (x : Fin t → K) : K :=
   ∑ α : MonomialIdx t D, P α * ∏ j : Fin t, (x j) ^ (α.exp j)
+
 /-- Evaluating `P` at the origin returns its constant-term coefficient `P 0`. -/
 @[simp]
 theorem evalPoly_zero_point (P : MonomialIdx t D → K) : evalPoly P 0 = P 0 := by
@@ -513,16 +556,19 @@ theorem evalPoly_zero_point (P : MonomialIdx t D → K) : evalPoly P 0 = P 0 := 
     simp only [Pi.zero_apply]
     rw [Finset.prod_eq_zero (Finset.mem_univ j₀) (zero_pow hj₀), mul_zero]
   · exact fun h ↦ (h (Finset.mem_univ 0)).elim
+
 /-- The constant-term (`0`-th) Taylor coefficient of `taylorShift P x₀` equals `evalPoly P x₀`. -/
 theorem taylorShift_apply_zero (P : MonomialIdx t D → K) (x₀ : Fin t → K) :
     taylorShift P x₀ 0 = evalPoly P x₀ := by
   rw [taylorShift_def, evalPoly]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
   simp
+
 /-- Evaluating `taylorShift P x₀` at a displacement `h` equals `evalPoly P (x₀ + h)`. -/
 theorem evalPoly_taylorShift (P : MonomialIdx t D → K) (x₀ h : Fin t → K) :
     evalPoly (taylorShift P x₀) h = evalPoly P (x₀ + h) := by
   rw [← taylorShift_apply_zero, taylorShift_taylorShift, taylorShift_apply_zero]
+
 /-- **Multivariate Taylor Expansion Formula**:
 `P(x) = ∑_β (taylorShift P x₀ β) * ∏_j (x_j - x_{0, j})^{β_j}`. -/
 theorem evalPoly_eq_taylor_sum (P : MonomialIdx t D → K) (x₀ x : Fin t → K) : evalPoly P x =
@@ -552,6 +598,7 @@ def jetPrincipalMap (x₀ : Fin t → K) (i : ℕ) :
     · simp only [hi, ↓reduceDIte, Pi.smul_apply, RingHom.id_apply]
       rw [taylorShift_smul_left, Pi.smul_apply]
     · simp [hi]
+
 /-- For `i ≤ D`, `jetPrincipalMap x₀ i P β` extracts `taylorShift P x₀ (β.toMonomialIdx hi)`. -/
 @[scoped simp]
 theorem jetPrincipalMap_apply_of_le (x₀ : Fin t → K) {i : ℕ} (hi : i ≤ D)
@@ -559,6 +606,7 @@ theorem jetPrincipalMap_apply_of_le (x₀ : Fin t → K) {i : ℕ} (hi : i ≤ D
     jetPrincipalMap x₀ i P β = taylorShift P x₀ (β.toMonomialIdx hi) := by
   change (if h : i ≤ D then taylorShift P x₀ (β.toMonomialIdx h) else 0) = _
   simp only [hi, ↓reduceDIte]
+
 /-- Beyond total degree `D` (`D < i`), `jetPrincipalMap x₀ i` vanishes identically. -/
 @[simp]
 theorem jetPrincipalMap_of_gt (x₀ : Fin t → K) {i : ℕ} (hi : D < i) :
@@ -567,6 +615,7 @@ theorem jetPrincipalMap_of_gt (x₀ : Fin t → K) {i : ℕ} (hi : D < i) :
   refine LinearMap.ext fun P ↦ funext fun β ↦ ?_
   change (if h : i ≤ D then taylorShift P x₀ (β.toMonomialIdx h) else 0) = 0
   simp only [hnot, ↓reduceDIte]
+
 /-- Translation equivariance of principal-part jet maps under `taylorShiftLinearMap`. -/
 theorem jetPrincipalMap_comp_taylorShift (x₀ y₀ : Fin t → K) (i : ℕ) :
     (jetPrincipalMap (D := D) y₀ i).comp (taylorShiftLinearMap x₀) =
@@ -576,14 +625,17 @@ theorem jetPrincipalMap_comp_taylorShift (x₀ y₀ : Fin t → K) (i : ℕ) :
   · simp only [LinearMap.comp_apply, taylorShiftLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
       jetPrincipalMap_apply_of_le _ hi, taylorShift_taylorShift]
   · simp [jetPrincipalMap_of_gt _ (by omega : D < i)]
+
 /-- Origin extension lifting `φ : HomogMonomialIdx t i → K` by zero outside total degree `i`. -/
 def jetOriginLift (i : ℕ) : (HomogMonomialIdx t i → K) →ₗ[K] (MonomialIdx t D → K) :=
   LinearMap.pi fun α ↦ if h : ∑ j, α.exp j = i then LinearMap.proj ⟨α.exp, h⟩ else 0
+
 /-- Explicit `K`-linear right-inverse splitting lifting a homogeneous degree-`i` jet
 `φ : HomogMonomialIdx t i → K` to a degree-`≤ D` polynomial centered at `x₀`. -/
 def jetHomogLift (x₀ : Fin t → K) (i : ℕ) :
     (HomogMonomialIdx t i → K) →ₗ[K] (MonomialIdx t D → K) :=
   (taylorShiftLinearMap (-x₀)).comp (jetOriginLift (D := D) i)
+
 private lemma taylorShift_jetHomogLift (x₀ : Fin t → K) (i : ℕ)
     (φ : HomogMonomialIdx t i → K) (α : MonomialIdx t D) :
     taylorShift (jetHomogLift (D := D) x₀ i φ) x₀ α =
@@ -599,6 +651,7 @@ private lemma taylorShift_jetHomogLift (x₀ : Fin t → K) (i : ℕ)
   split_ifs
   · rfl
   · rfl
+
 /-- For `i ≤ D`, `jetHomogLift x₀ i` is a right inverse to `jetPrincipalMap x₀ i`. -/
 @[scoped simp]
 theorem jetPrincipalMap_jetHomogLift_self (x₀ : Fin t → K) {i : ℕ} (hi : i ≤ D)
@@ -609,6 +662,7 @@ theorem jetPrincipalMap_jetHomogLift_self (x₀ : Fin t → K) {i : ℕ} (hi : i
   have hsum : ∑ j, (β.toMonomialIdx hi).exp j = i := β.sum_eq
   simp only [hsum, ↓reduceDIte]
   congr 1
+
 /-- `jetPrincipalMap x₀ m` vanishes on `jetHomogLift x₀ i φ` in every degree `m ≠ i`. -/
 theorem jetPrincipalMap_jetHomogLift_of_ne (x₀ : Fin t → K) {i m : ℕ} (hne : m ≠ i)
     (φ : HomogMonomialIdx t i → K) :
@@ -621,28 +675,34 @@ theorem jetPrincipalMap_jetHomogLift_of_ne (x₀ : Fin t → K) {i m : ℕ} (hne
       exact hne
     simp only [hsum, ↓reduceDIte, Pi.zero_apply]
   · rw [jetPrincipalMap_of_gt x₀ (by omega), LinearMap.zero_apply]
+
 /-- Multi-order jet vanishing submodule `E_i(x₀)` inside `BoundedDegPoly K t D`. -/
 def jetVanishingSubmodule (x₀ : Fin t → K) (i : ℕ) : Submodule K (MonomialIdx t D → K) :=
   ⨅ m ∈ Finset.range i, LinearMap.ker (jetPrincipalMap x₀ m)
+
 /-- Membership characterization of `jetVanishingSubmodule x₀ i`. -/
 @[scoped simp]
 theorem mem_jetVanishingSubmodule_iff {x₀ : Fin t → K} {i : ℕ} {P : MonomialIdx t D → K} :
     P ∈ jetVanishingSubmodule x₀ i ↔ ∀ m < i, jetPrincipalMap x₀ m P = 0 := by
   simp [jetVanishingSubmodule]
+
 /-- **(1) Initial Step**: at order `i = 0`, `jetVanishingSubmodule x₀ 0 = ⊤`. -/
 @[simp]
 theorem jetVanishingSubmodule_zero (x₀ : Fin t → K) :
     jetVanishingSubmodule (D := D) x₀ 0 = ⊤ := by simp [jetVanishingSubmodule]
+
 /-- **(2) Antitonicity**: higher vanishing orders define nested submodules (`i ≤ j → E_j ≤ E_i`). -/
 theorem jetVanishingSubmodule_antitone (x₀ : Fin t → K) :
     Antitone (jetVanishingSubmodule (D := D) x₀) := by
   intro i j hij P hP
   rw [mem_jetVanishingSubmodule_iff] at hP ⊢
   exact fun m hm ↦ hP m (hm.trans_le hij)
+
 /-- Explicit monotonicity implication `i ≤ j → E_j ≤ E_i` for `jetVanishingSubmodule`. -/
 theorem jetVanishingSubmodule_le_of_le (x₀ : Fin t → K) {i j : ℕ} (hij : i ≤ j) :
     jetVanishingSubmodule (D := D) x₀ j ≤ jetVanishingSubmodule x₀ i :=
   jetVanishingSubmodule_antitone x₀ hij
+
 /-- **(3) Step-Kernel Exactness**: `E_i ⊓ ker (jetPrincipalMap x₀ i) = E_{i+1}`. -/
 theorem jetVanishingSubmodule_inf_ker_eq_succ (x₀ : Fin t → K) (i : ℕ) :
     jetVanishingSubmodule (D := D) x₀ i ⊓ LinearMap.ker (jetPrincipalMap x₀ i) =
@@ -654,6 +714,7 @@ theorem jetVanishingSubmodule_inf_ker_eq_succ (x₀ : Fin t → K) (i : ℕ) :
   rcases Nat.lt_succ_iff_lt_or_eq.mp hm with h | rfl
   · exact hlt m h
   · exact hi
+
 /-- Order-1 jet vanishing at `x₀` is equivalent to point vanishing `evalPoly P x₀ = 0`. -/
 theorem mem_jetVanishingSubmodule_one_iff (x₀ : Fin t → K) (P : MonomialIdx t D → K) :
     P ∈ jetVanishingSubmodule x₀ 1 ↔ evalPoly P x₀ = 0 := by
@@ -674,6 +735,7 @@ theorem mem_jetVanishingSubmodule_one_iff (x₀ : Fin t → K) (P : MonomialIdx 
       rw [HomogMonomialIdx.toMonomialIdx_exp, MonomialIdx.zero_exp, Pi.zero_apply]
       omega
     rwa [hβ0, taylorShift_apply_zero]
+
 /-- Covariance of `jetVanishingSubmodule` under `taylorShiftEquiv`. -/
 theorem map_taylorShiftEquiv_jetVanishingSubmodule (x₀ y₀ : Fin t → K) (i : ℕ) :
     (jetVanishingSubmodule (D := D) (x₀ + y₀) i).map (taylorShiftEquiv x₀).toLinearMap =
@@ -697,17 +759,20 @@ theorem map_taylorShiftEquiv_jetVanishingSubmodule (x₀ y₀ : Fin t → K) (i 
     exact hQ m hm
   · change taylorShift (taylorShift Q (-x₀)) x₀ = Q
     rw [taylorShift_taylorShift, neg_add_cancel, taylorShift_zero]
+
 /-- Every lifted homogeneous jet `jetHomogLift x₀ i φ` belongs to `jetVanishingSubmodule x₀ i`. -/
 theorem jetHomogLift_mem_jetVanishingSubmodule (x₀ : Fin t → K) (i : ℕ)
     (φ : HomogMonomialIdx t i → K) :
     jetHomogLift (D := D) x₀ i φ ∈ jetVanishingSubmodule x₀ i :=
   mem_jetVanishingSubmodule_iff.mpr fun _ hm ↦ jetPrincipalMap_jetHomogLift_of_ne x₀ hm.ne φ
+
 /-- **(4) Surjectivity of Principal-Part Evaluation on `E_i` for `i ≤ D`**. -/
 theorem surjective_jetPrincipalMap_domRestrict (x₀ : Fin t → K) {i : ℕ} (hi : i ≤ D) :
     Function.Surjective
       ((jetPrincipalMap (D := D) x₀ i).domRestrict (jetVanishingSubmodule x₀ i)) :=
   fun φ ↦ ⟨⟨jetHomogLift x₀ i φ, jetHomogLift_mem_jetVanishingSubmodule x₀ i φ⟩,
     jetPrincipalMap_jetHomogLift_self x₀ hi φ⟩
+
 /-- **(5) Exhaustion at Order `D + 1`**: `jetVanishingSubmodule x₀ (D + 1) = ⊥`. -/
 @[simp]
 theorem jetVanishingSubmodule_succ_deg (x₀ : Fin t → K) :
@@ -728,6 +793,7 @@ theorem jetVanishingSubmodule_succ_deg (x₀ : Fin t → K) :
       rw [taylorShift_taylorShift, add_neg_cancel, taylorShift_zero]
     _ = taylorShift 0 (-x₀) := by rw [hshift]
     _ = 0 := taylorShift_zero_left (-x₀)
+
 /-- For every order `i > D`, `jetVanishingSubmodule x₀ i` equals `⊥`. -/
 theorem jetVanishingSubmodule_eq_bot_of_gt (x₀ : Fin t → K) {i : ℕ} (hi : D < i) :
     jetVanishingSubmodule (D := D) x₀ i = ⊥ := by
@@ -757,6 +823,7 @@ theorem finrank_jetVanishingSubmodule_eq_add_succ (x₀ : Fin t → K) {i : ℕ}
   rw [← Submodule.finrank_map_subtype_eq (jetVanishingSubmodule (D := D) x₀ i) (LinearMap.ker f),
     hker_map] at hrn
   omega
+
 /-- **Exact Graded Rank of the Polynomial Jet Filtration**: for `i ≤ D`,
 `finrank E_i - finrank E_{i+1} = Fintype.card (HomogMonomialIdx t i)`. -/
 theorem finrank_jetVanishingSubmodule_sub_succ (x₀ : Fin t → K) {i : ℕ} (hi : i ≤ D) :
@@ -765,6 +832,7 @@ theorem finrank_jetVanishingSubmodule_sub_succ (x₀ : Fin t → K) {i : ℕ} (h
         Fintype.card (HomogMonomialIdx t i) := by
   have h := finrank_jetVanishingSubmodule_eq_add_succ x₀ hi
   omega
+
 /-- When `1 ≤ t` and `i ≤ D`, the `i`-th graded rank equals `Nat.choose (i + t - 1) (t - 1)`. -/
 theorem finrank_jetVanishingSubmodule_sub_succ_of_one_le (x₀ : Fin t → K) {i : ℕ} (ht : 1 ≤ t)
     (hi : i ≤ D) :
@@ -772,6 +840,7 @@ theorem finrank_jetVanishingSubmodule_sub_succ_of_one_le (x₀ : Fin t → K) {i
       Module.finrank K (jetVanishingSubmodule (D := D) x₀ (i + 1)) =
         Nat.choose (i + t - 1) (t - 1) := by
   rw [finrank_jetVanishingSubmodule_sub_succ x₀ hi, card_homogMonomialIdx_of_one_le ht]
+
 private lemma finrank_jetVanishingSubmodule_add_sum_range (x₀ : Fin t → K) {i : ℕ}
     (hi : i ≤ D + 1) :
     Module.finrank K (jetVanishingSubmodule (D := D) x₀ i) +
@@ -785,6 +854,7 @@ private lemma finrank_jetVanishingSubmodule_add_sum_range (x₀ : Fin t → K) {
     have hstep := finrank_jetVanishingSubmodule_eq_add_succ (K := K) x₀ (by omega : i ≤ D)
     rw [Finset.sum_range_succ]
     omega
+
 /-- Cumulative tail-sum formula for `finrank K (jetVanishingSubmodule x₀ i)`. -/
 theorem finrank_jetVanishingSubmodule_eq_sum_Ico (x₀ : Fin t → K) (i : ℕ) :
     Module.finrank K (jetVanishingSubmodule (D := D) x₀ i) =
@@ -796,6 +866,7 @@ theorem finrank_jetVanishingSubmodule_eq_sum_Ico (x₀ : Fin t → K) (i : ℕ) 
     omega
   · rw [jetVanishingSubmodule_eq_bot_of_gt x₀ (by omega), finrank_bot,
       Finset.Ico_eq_empty (by omega), Finset.sum_empty]
+
 /-- Closed-form Hilbert–Samuel codimension formula for `1 ≤ i ≤ D + 1`. -/
 theorem finrank_jetVanishingSubmodule_of_pos_le (x₀ : Fin t → K) {i : ℕ} (hi_pos : 1 ≤ i)
     (hi_le : i ≤ D + 1) :
@@ -819,6 +890,7 @@ noncomputable def subbundleJetRank (x₀ : Fin t → K) (W : Submodule K (Monomi
     (i : ℕ) : ℕ :=
   Module.finrank K (W ⊓ jetVanishingSubmodule x₀ i : Submodule K (MonomialIdx t D → K)) -
     Module.finrank K (W ⊓ jetVanishingSubmodule x₀ (i + 1) : Submodule K (MonomialIdx t D → K))
+
 private lemma subbundleJetRank_cast_eq (x₀ : Fin t → K) (W : Submodule K (MonomialIdx t D → K))
     (i : ℕ) :
     (subbundleJetRank x₀ W i : ℝ) =
@@ -827,6 +899,7 @@ private lemma subbundleJetRank_cast_eq (x₀ : Fin t → K) (W : Submodule K (Mo
           (W ⊓ jetVanishingSubmodule x₀ (i + 1) : Submodule K (MonomialIdx t D → K)) : ℝ) :=
   Nat.cast_sub (Submodule.finrank_mono
     (inf_le_inf_left W (jetVanishingSubmodule_le_of_le x₀ (Nat.le_succ i))))
+
 private lemma sum_range_sub_succ (f : ℕ → ℝ) (k : ℕ) :
     ∑ i ∈ Finset.range k, (f i - f (i + 1)) = f 0 - f k := by
   induction k with
@@ -834,6 +907,7 @@ private lemma sum_range_sub_succ (f : ℕ → ℝ) (k : ℕ) :
   | succ k ih =>
     rw [Finset.sum_range_succ, ih]
     ring
+
 /-- The restricted jet ranks `subbundleJetRank x₀ W i` (`0 ≤ i ≤ D`) partition `finrank K W`. -/
 theorem sum_subbundleJetRank_eq_finrank (x₀ : Fin t → K) (W : Submodule K (MonomialIdx t D → K)) :
     ∑ i ∈ Finset.range (D + 1), subbundleJetRank x₀ W i = Module.finrank K W := by
@@ -845,6 +919,7 @@ theorem sum_subbundleJetRank_eq_finrank (x₀ : Fin t → K) (W : Submodule K (M
       jetVanishingSubmodule_zero, inf_top_eq, jetVanishingSubmodule_succ_deg, inf_bot_eq,
       finrank_bot, Nat.cast_zero, sub_zero]
   exact_mod_cast hreal
+
 /-- **Subbundle Jet Rank Capacity Inequality**:
 `subbundleJetRank x₀ W i ≤ Fintype.card (HomogMonomialIdx t i)`. -/
 theorem subbundleJetRank_le_card_homog (x₀ : Fin t → K)
@@ -868,6 +943,7 @@ theorem subbundleJetRank_le_card_homog (x₀ : Fin t → K)
   unfold subbundleJetRank
   dsimp only [U] at hrn
   omega
+
 /-- **Telescoping Arakelov Degree along the Polynomial Jet Filtration**. -/
 theorem deg_eq_sum_jet_step_diff (d : Submodule K (MonomialIdx t D → K) → ℝ)
     [Submodule.IsArakelovDegree d] (x₀ : Fin t → K)
@@ -878,6 +954,7 @@ theorem deg_eq_sum_jet_step_diff (d : Submodule K (MonomialIdx t D → K) → �
   rw [sum_range_sub_succ (fun m ↦ d (W ⊓ jetVanishingSubmodule x₀ m)) (D + 1),
     jetVanishingSubmodule_zero, inf_top_eq, jetVanishingSubmodule_succ_deg, inf_bot_eq,
     Submodule.IsArakelovDegree.map_bot (d := d), sub_zero]
+
 /-- **Bost's Polynomial-Tower Degree Bound**: bounding nontrivial step quotient slopes by `μ i`
 yields `d W ≤ ∑ i ∈ Finset.range (D + 1), (subbundleJetRank x₀ W i : ℝ) * μ i`. -/
 theorem deg_le_sum_subbundleJetRank_mul (d : Submodule K (MonomialIdx t D → K) → ℝ)
@@ -906,6 +983,7 @@ theorem deg_le_sum_subbundleJetRank_mul (d : Submodule K (MonomialIdx t D → K)
     have hmul := mul_le_mul_of_nonneg_left (hμ i hi hlt) hrk_pos.le
     rw [Submodule.quotientArakelovSlope_def, mul_div_cancel₀ _ hrk_pos.ne'] at hmul
     rwa [subbundleJetRank_cast_eq]
+
 /-- **Bost's Polynomial-Tower Evaluation Slope Bound** for any nonzero subbundle `W ≠ ⊥`. -/
 theorem arakelovSlope_le_weighted_jet_sum (d : Submodule K (MonomialIdx t D → K) → ℝ)
     [Submodule.IsArakelovDegree d] (x₀ : Fin t → K)
@@ -927,29 +1005,36 @@ variable {K : Type*} [Field K] [NumberField K] {t D : ℕ}
 /-- Adelic Arakelov degree functional on `BoundedDegPoly K t D` centered at `x₀ : Fin t → K`. -/
 noncomputable def taylorAdelicDegree (x₀ : Fin t → K) :
     Submodule K (MonomialIdx t D → K) → ℝ := Submodule.adelicTwistDegree (taylorShiftEquiv x₀)
+
 /-- Definitional unfolding of `taylorAdelicDegree`. -/
 theorem taylorAdelicDegree_def (x₀ : Fin t → K) (U : Submodule K (MonomialIdx t D → K)) :
     taylorAdelicDegree x₀ U = Submodule.adelicTwistDegree (taylorShiftEquiv x₀) U := rfl
+
 /-- `taylorAdelicDegree x₀` vanishes on `⊥`. -/
 @[simp]
 theorem taylorAdelicDegree_bot (x₀ : Fin t → K) : taylorAdelicDegree (D := D) x₀ ⊥ = 0 :=
   Submodule.adelicTwistDegree_bot (taylorShiftEquiv x₀)
+
 /-- `taylorAdelicDegree x₀` vanishes on `⊤`. -/
 @[simp]
 theorem taylorAdelicDegree_top (x₀ : Fin t → K) : taylorAdelicDegree (D := D) x₀ ⊤ = 0 :=
   Submodule.adelicTwistDegree_top (taylorShiftEquiv x₀)
+
 /-- Every subspace of `BoundedDegPoly K t D` has nonpositive `taylorAdelicDegree x₀`. -/
 theorem taylorAdelicDegree_nonpos (x₀ : Fin t → K) (U : Submodule K (MonomialIdx t D → K)) :
     taylorAdelicDegree x₀ U ≤ 0 := Submodule.adelicTwistDegree_nonpos (taylorShiftEquiv x₀) U
+
 /-- Canonical `Submodule.IsArakelovDegree` instance on `taylorAdelicDegree x₀`. -/
 scoped instance instIsArakelovDegreeTaylorAdelic (x₀ : Fin t → K) :
     Submodule.IsArakelovDegree (taylorAdelicDegree (D := D) x₀) :=
   Submodule.instIsArakelovDegreeAdelicTwist (taylorShiftEquiv x₀)
+
 /-- Over any number field `K`, `BoundedDegPoly K t D` is slope-semistable under any adelic twist. -/
 theorem isSlopeSemistable_boundedDegPoly_adelicTwist
     (g : (MonomialIdx t D → K) ≃ₗ[K] (MonomialIdx t D → K)) :
     Submodule.IsSlopeSemistable (Submodule.adelicTwistDegree g) ⊤ :=
   Submodule.isSlopeSemistable_adelicTwistDegree_top g
+
 /-- Over any number field `K`, `maximalArakelovSlope (Submodule.adelicTwistDegree g) ⊤ = 0`. -/
 theorem maximalArakelovSlope_boundedDegPoly_adelicTwist
     (g : (MonomialIdx t D → K) ≃ₗ[K] (MonomialIdx t D → K)) :
@@ -957,6 +1042,7 @@ theorem maximalArakelovSlope_boundedDegPoly_adelicTwist
   rw [(Submodule.isSlopeSemistable_iff_maximalArakelovSlope_eq top_ne_bot).mp
     (isSlopeSemistable_boundedDegPoly_adelicTwist g)]
   exact Submodule.arakelovSlope_adelicTwistDegree_top g
+
 /-- Translation invariance of jet-step Arakelov degrees in Taylor coordinates. -/
 theorem taylorAdelicDegree_jetVanishingSubmodule (x₀ : Fin t → K) (i : ℕ) :
     taylorAdelicDegree (D := D) x₀ (jetVanishingSubmodule x₀ i) =
@@ -973,6 +1059,7 @@ theorem taylorAdelicDegree_jetVanishingSubmodule (x₀ : Fin t → K) (i : ℕ) 
           (LinearEquiv.refl K (MonomialIdx t D → K)).toLinearMap =
         jetVanishingSubmodule 0 i := Submodule.map_id _
   rw [hmap, hid]
+
 /-- Concrete instantiation over `ℚ` of semistability and maximal slope `0` under
 `taylorAdelicDegree`. -/
 theorem isSlopeSemistable_rat_taylorAdelicDegree (t D : ℕ) (x₀ : Fin t → ℚ) :
@@ -989,6 +1076,7 @@ def monomial22 (a b : ℕ) (h : a + b ≤ 2) : MonomialIdx 2 2 :=
   ⟨![a, b], by
     rw [Fin.sum_univ_two]
     exact h⟩
+
 @[scoped simp]
 theorem monomial22_eq_iff {a₁ b₁ a₂ b₂ : ℕ} {h₁ : a₁ + b₁ ≤ 2} {h₂ : a₂ + b₂ ≤ 2} :
     monomial22 a₁ b₁ h₁ = monomial22 a₂ b₂ h₂ ↔ a₁ = a₂ ∧ b₁ = b₂ := by
@@ -998,22 +1086,31 @@ theorem monomial22_eq_iff {a₁ b₁ a₂ b₂ : ℕ} {h₁ : a₁ + b₁ ≤ 2}
   · subst ha
     subst hb
     rfl
+
 /-- Constant monomial `1` (`(0, 0)`) in `MonomialIdx 2 2`. -/
 def mon00 : MonomialIdx 2 2 := monomial22 0 0 (by omega)
+
 /-- Linear monomial `X₁` (`(1, 0)`) in `MonomialIdx 2 2`. -/
 def mon10 : MonomialIdx 2 2 := monomial22 1 0 (by omega)
+
 /-- Linear monomial `X₂` (`(0, 1)`) in `MonomialIdx 2 2`. -/
 def mon01 : MonomialIdx 2 2 := monomial22 0 1 (by omega)
+
 /-- Quadratic monomial `X₁²` (`(2, 0)`) in `MonomialIdx 2 2`. -/
 def mon20 : MonomialIdx 2 2 := monomial22 2 0 (by omega)
+
 /-- Bilinear monomial `X₁ X₂` (`(1, 1)`) in `MonomialIdx 2 2`. -/
 def mon11 : MonomialIdx 2 2 := monomial22 1 1 (by omega)
+
 /-- Quadratic monomial `X₂²` (`(0, 2)`) in `MonomialIdx 2 2`. -/
 def mon02 : MonomialIdx 2 2 := monomial22 0 2 (by omega)
+
 /-- Linear homogeneous monomial `X₁` (`(1, 0)`) in `HomogMonomialIdx 2 1`. -/
 def homogMon10 : HomogMonomialIdx 2 1 := ⟨![1, 0], by decide⟩
+
 /-- Linear homogeneous monomial `X₂` (`(0, 1)`) in `HomogMonomialIdx 2 1`. -/
 def homogMon01 : HomogMonomialIdx 2 1 := ⟨![0, 1], by decide⟩
+
 /-- Distinctness and canonical degree-`2` inclusion of `homogMon10` and `homogMon01`. -/
 theorem homogMon10_ne_homogMon01 :
     homogMon10 ≠ homogMon01 ∧
@@ -1022,6 +1119,7 @@ theorem homogMon10_ne_homogMon01 :
   refine ⟨fun h ↦ ?_, rfl, rfl⟩
   have h0 : homogMon10.exp 0 = homogMon01.exp 0 := congrFun (congrArg HomogMonomialIdx.exp h) 0
   simp [homogMon10, homogMon01] at h0
+
 private lemma monomialIdx_two_two_eq_finset :
     (Finset.univ : Finset (MonomialIdx 2 2)) = {mon00, mon10, mon01, mon20, mon11, mon02} := by
   ext α
@@ -1060,6 +1158,7 @@ private lemma sum_monomialIdx_two_two (f : MonomialIdx 2 2 → K) : ∑ α : Mon
     Finset.sum_insert (by simp [mon20, mon11, mon02]),
     Finset.sum_insert (by simp [mon11, mon02]), Finset.sum_singleton]
   ring
+
 /-- Formal/algebraic curve jet pullback along the parabola leaf `z ↦ (z, z²)` on bivariate
 polynomials of total degree `≤ 2`, extracting the `z^0, …, z^4` coefficients of `P(z, z²)`. -/
 def leafJetPullback : (MonomialIdx 2 2 → K) →ₗ[K] (Fin 5 → K) where
@@ -1078,6 +1177,7 @@ def leafJetPullback : (MonomialIdx 2 2 → K) →ₗ[K] (Fin 5 → K) where
     split_ifs
     · rfl
     · simp
+
 /-- Explicit 5-tuple formula for `leafJetPullback P`. -/
 theorem leafJetPullback_eq (P : MonomialIdx 2 2 → K) :
     leafJetPullback P = ![P mon00, P mon10, P mon01 + P mon20, P mon11, P mon02] := by
@@ -1090,6 +1190,7 @@ theorem leafJetPullback_eq (P : MonomialIdx 2 2 → K) :
   · simp [mon00, mon10, mon01, mon20, mon11, mon02, monomial22]
   · simp [mon00, mon10, mon01, mon20, mon11, mon02, monomial22]
   · simp [mon00, mon10, mon01, mon20, mon11, mon02, monomial22]
+
 /-- Compatibility with evaluation: `evalPoly P ![z, z ^ 2] = ∑ k : Fin 5, leafJetPullback P k *
 z ^ k.1`. -/
 theorem evalPoly_parabolaLeaf (P : MonomialIdx 2 2 → K) (z : K) :
@@ -1103,9 +1204,11 @@ theorem evalPoly_parabolaLeaf (P : MonomialIdx 2 2 → K) (z : K) :
     P mon00 * z ^ 0 + P mon10 * z ^ 1 + (P mon01 + P mon20) * z ^ 2 + P mon11 * z ^ 3 +
       P mon02 * z ^ 4
   ring
+
 /-- The parabola defining equation `X₂ - X₁²` inside `BoundedDegPoly K 2 2`. -/
 def parabolaSection : MonomialIdx 2 2 → K :=
   fun α ↦ if α = mon01 then 1 else if α = mon20 then -1 else 0
+
 /-- Evaluating `parabolaSection` at `x : Fin 2 → K` yields `x 1 - (x 0) ^ 2`. -/
 theorem evalPoly_parabolaSection (x : Fin 2 → K) :
     evalPoly (parabolaSection (K := K)) x = x 1 - (x 0) ^ 2 := by
@@ -1116,11 +1219,13 @@ theorem evalPoly_parabolaSection (x : Fin 2 → K) :
   simp only [monomial22, Matrix.cons_val_zero, Matrix.cons_val_one]
   norm_num
   ring
+
 /-- Over any nontrivial commutative ring `K`, `parabolaSection ≠ 0`. -/
 theorem parabolaSection_ne_zero [Nontrivial K] : (parabolaSection : MonomialIdx 2 2 → K) ≠ 0 := by
   intro h
   have hval := congrFun h mon01
   simp [parabolaSection] at hval
+
 /-- `parabolaSection` (`X₂ - X₁²`) vanishes identically along `(z, z²)`. -/
 theorem parabolaSection_mem_ker_leafJetPullback :
     parabolaSection ∈ LinearMap.ker (leafJetPullback (K := K)) := by
@@ -1132,6 +1237,7 @@ theorem parabolaSection_mem_ker_leafJetPullback :
   · simp [parabolaSection, mon01, mon20]
   · simp [parabolaSection, mon11, mon01, mon20]
   · simp [parabolaSection, mon02, mon01, mon20]
+
 /-- **Exact Algebraicity Kernel**: `LinearMap.ker leafJetPullback = K ∙ parabolaSection`. -/
 theorem ker_leafJetPullback_eq_span :
     LinearMap.ker (leafJetPullback (K := K)) = K ∙ (parabolaSection (K := K)) := by
@@ -1163,6 +1269,7 @@ theorem ker_leafJetPullback_eq_span :
     simp [parabolaSection, mon11, mon01, mon20]
   · rw [Pi.smul_apply, smul_eq_mul, hz4]
     simp [parabolaSection, mon02, mon01, mon20]
+
 /-- Over any nontrivial commutative ring `K`, `LinearMap.ker leafJetPullback ≠ ⊥`. -/
 theorem ker_leafJetPullback_ne_bot [Nontrivial K] :
     LinearMap.ker (leafJetPullback (K := K)) ≠ ⊥ := by
@@ -1170,6 +1277,7 @@ theorem ker_leafJetPullback_ne_bot [Nontrivial K] :
   have hmem : (parabolaSection : MonomialIdx 2 2 → K) ∈ (⊥ : Submodule K (MonomialIdx 2 2 → K)) :=
     hbot ▸ parabolaSection_mem_ker_leafJetPullback
   exact parabolaSection_ne_zero ((Submodule.mem_bot K).mp hmem)
+
 private def leafJetSection : (Fin 5 → K) →ₗ[K] (MonomialIdx 2 2 → K) :=
   LinearMap.pi fun α ↦
     if α = mon00 then LinearMap.proj 0
@@ -1178,6 +1286,7 @@ private def leafJetSection : (Fin 5 → K) →ₗ[K] (MonomialIdx 2 2 → K) :=
     else if α = mon11 then LinearMap.proj 3
     else if α = mon02 then LinearMap.proj 4
     else 0
+
 private lemma leafJetPullback_leafJetSection (c : Fin 5 → K) :
     leafJetPullback (leafJetSection c) = c := by
   rw [leafJetPullback_eq]
@@ -1188,13 +1297,16 @@ private lemma leafJetPullback_leafJetSection (c : Fin 5 → K) :
   · simp [leafJetSection, mon01, mon20, mon00, mon10, mon11, mon02]
   · simp [leafJetSection, mon11, mon00, mon10, mon01]
   · simp [leafJetSection, mon02, mon00, mon10, mon01, mon11]
+
 /-- `leafJetPullback` is surjective onto `Fin 5 → K`. -/
 theorem surjective_leafJetPullback : Function.Surjective (leafJetPullback (K := K)) :=
   fun c ↦ ⟨leafJetSection c, leafJetPullback_leafJetSection c⟩
+
 /-- Decreasing curve-jet vanishing filtration along `(z, z²)` at `z = 0`. -/
 def leafJetVanishingSubmodule (k : ℕ) : Submodule K (MonomialIdx 2 2 → K) :=
   ⨅ m : Fin 5,
     if m.1 < k then LinearMap.ker ((LinearMap.proj m).comp (leafJetPullback (K := K))) else ⊤
+
 /-- Membership characterization for `leafJetVanishingSubmodule`. -/
 @[scoped simp]
 theorem mem_leafJetVanishingSubmodule_iff {k : ℕ} {P : MonomialIdx 2 2 → K} :
@@ -1208,11 +1320,13 @@ theorem mem_leafJetVanishingSubmodule_iff {k : ℕ} {P : MonomialIdx 2 2 → K} 
     · rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.proj_apply]
       exact h m hm
     · exact Submodule.mem_top
+
 /-- At order `k = 0`, `leafJetVanishingSubmodule 0 = ⊤`. -/
 @[simp]
 theorem leafJetVanishingSubmodule_zero : leafJetVanishingSubmodule (K := K) 0 = ⊤ := by
   ext P
   simp [mem_leafJetVanishingSubmodule_iff]
+
 /-- At order `k = 5`, `leafJetVanishingSubmodule 5 = LinearMap.ker leafJetPullback`. -/
 theorem leafJetVanishingSubmodule_five :
     leafJetVanishingSubmodule (K := K) 5 = LinearMap.ker (leafJetPullback (K := K)) := by
@@ -1227,10 +1341,12 @@ theorem finrank_ker_leafJetPullback :
     Module.finrank K (LinearMap.ker (leafJetPullback (K := K))) = 1 := by
   rw [ker_leafJetPullback_eq_span]
   exact finrank_span_singleton parabolaSection_ne_zero
+
 /-- Over a field `K`, `LinearMap.range leafJetPullback` has dimension `5`. -/
 theorem finrank_range_leafJetPullback :
     Module.finrank K (LinearMap.range (leafJetPullback (K := K))) = 5 := by
   rw [LinearMap.range_eq_top.mpr surjective_leafJetPullback, finrank_top, Module.finrank_fin_fun]
+
 /-- **Strict Graded-Rank Collapse along the Parabola Leaf**: each step `k < 5` has rank `1 < 2 < 3`,
 while `leafJetVanishingSubmodule 5` retains positive dimension `1`. -/
 theorem finrank_leafJetVanishingSubmodule_sub_succ {k : ℕ} (hk : k < 5) :

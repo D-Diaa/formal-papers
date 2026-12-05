@@ -157,11 +157,14 @@ lemma stretchesAlongPaths_iff {K : Set (ℝ × ℝ)} {F : ℝ × ℝ → ℝ × 
 
 lemma StretchesAlongPaths.isCompact {K : Set (ℝ × ℝ)} {F : ℝ × ℝ → ℝ × ℝ}
     {A B : OrientedRectangle} (h : StretchesAlongPaths K F A B) : IsCompact K := by exact h.1
+
 lemma StretchesAlongPaths.subset {K : Set (ℝ × ℝ)} {F : ℝ × ℝ → ℝ × ℝ}
     {A B : OrientedRectangle} (h : StretchesAlongPaths K F A B) : K ⊆ A.base := by exact h.2.1
+
 lemma StretchesAlongPaths.continuousOn {K : Set (ℝ × ℝ)} {F : ℝ × ℝ → ℝ × ℝ}
     {A B : OrientedRectangle} (h : StretchesAlongPaths K F A B) : ContinuousOn F K := by
   exact h.2.2.1
+
 lemma StretchesAlongPaths.stretch {K : Set (ℝ × ℝ)} {F : ℝ × ℝ → ℝ × ℝ}
     {A B : OrientedRectangle} (h : StretchesAlongPaths K F A B)
     {γ : unitInterval → ℝ × ℝ} (hγ : Continuous γ) (hγ_sub : range γ ⊆ A.base)
@@ -289,20 +292,25 @@ private def subintervalMap (s' s'' u : unitInterval) : unitInterval :=
   ⟨(1 - (u : ℝ)) * (s' : ℝ) + (u : ℝ) * (s'' : ℝ),
     add_nonneg (mul_nonneg (sub_nonneg.mpr u.2.2) s'.2.1) (mul_nonneg u.2.1 s''.2.1),
     by nlinarith [u.2.1, u.2.2, s'.2.2, s''.2.2]⟩
+
 private lemma subintervalMap_zero (s' s'' : unitInterval) : subintervalMap s' s'' 0 = s' :=
   Subtype.ext (by simp [subintervalMap])
+
 private lemma subintervalMap_one (s' s'' : unitInterval) : subintervalMap s' s'' 1 = s'' :=
   Subtype.ext (by simp [subintervalMap])
+
 private lemma continuous_subintervalMap (s' s'' : unitInterval) :
     Continuous (subintervalMap s' s'') :=
   (((continuous_const.sub continuous_subtype_val).mul continuous_const).add
     (continuous_subtype_val.mul continuous_const)).subtype_mk _
+
 private lemma monotone_subintervalMap {s' s'' : unitInterval} (hss : s' ≤ s'') :
     Monotone (subintervalMap s' s'') := fun a b hab ↦ Subtype.coe_le_coe.mp (by
   dsimp only [subintervalMap]
   have hs : (0 : ℝ) ≤ (s'' : ℝ) - (s' : ℝ) := sub_nonneg.mpr hss
   have hu : (0 : ℝ) ≤ (b : ℝ) - (a : ℝ) := sub_nonneg.mpr hab
   nlinarith)
+
 private lemma subintervalMap_image_Icc {s' s'' : unitInterval} (hss : s' ≤ s'')
     {u' u'' : unitInterval} (huu : u' ≤ u'') :
     subintervalMap s' s'' '' Icc u' u'' =

@@ -53,40 +53,51 @@ variable {G : Type u} [Group G] (S : Subgroup G)
 
 /-- The intermediate classifying space `(universalGSpace G) / S` of a subgroup `S ≤ G`. -/
 def subgroupClassifyingSpace : Type u := MulAction.orbitRel.Quotient S (universalGSpace G)
+
 /-- Defining expression for `TauCeti.subgroupClassifyingSpace`. -/
 theorem subgroupClassifyingSpace_def :
     subgroupClassifyingSpace S = MulAction.orbitRel.Quotient S (universalGSpace G) := rfl
+
 /-- Quotient topology on `TauCeti.subgroupClassifyingSpace S` inherited from `universalGSpace G`. -/
 instance instTopologicalSpaceSubgroupClassifyingSpace :
     TopologicalSpace (subgroupClassifyingSpace S) :=
   inferInstanceAs (TopologicalSpace (MulAction.orbitRel.Quotient S (universalGSpace G)))
+
 /-- The orbit projection from `universalGSpace G` onto `subgroupClassifyingSpace S`. -/
 def subgroupClassifyingSpaceProj : universalGSpace G → subgroupClassifyingSpace S :=
   Quotient.mk (MulAction.orbitRel S (universalGSpace G))
+
 /-- Defining expression for `TauCeti.subgroupClassifyingSpaceProj`. -/
 theorem subgroupClassifyingSpaceProj_def :
     subgroupClassifyingSpaceProj S = Quotient.mk (MulAction.orbitRel S (universalGSpace G)) := rfl
+
 /-- The canonical base point of `subgroupClassifyingSpace S`: the `S`-orbit of `e₀`. -/
 def subgroupClassifyingSpaceBasepoint : subgroupClassifyingSpace S :=
   subgroupClassifyingSpaceProj S (universalGSpaceBasepoint G)
+
 /-- Defining expression for `TauCeti.subgroupClassifyingSpaceBasepoint`. -/
 theorem subgroupClassifyingSpaceBasepoint_def : subgroupClassifyingSpaceBasepoint S =
     subgroupClassifyingSpaceProj S (universalGSpaceBasepoint G) := rfl
+
 /-- `subgroupClassifyingSpace S` is inhabited by its canonical base point. -/
 instance instInhabitedSubgroupClassifyingSpace : Inhabited (subgroupClassifyingSpace S) :=
   ⟨subgroupClassifyingSpaceBasepoint S⟩
+
 /-- `TauCeti.subgroupClassifyingSpaceProj S` sends `universalGSpaceBasepoint G` to
 `subgroupClassifyingSpaceBasepoint S`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceProj_universalGSpaceBasepoint :
     subgroupClassifyingSpaceProj S (universalGSpaceBasepoint G) =
       subgroupClassifyingSpaceBasepoint S := rfl
+
 /-- The orbit map `subgroupClassifyingSpaceProj S` is a quotient map. -/
 theorem isQuotientMap_subgroupClassifyingSpaceProj :
     IsQuotientMap (subgroupClassifyingSpaceProj S) := isQuotientMap_quotient_mk'
+
 /-- The orbit map `subgroupClassifyingSpaceProj S` is continuous. -/
 @[fun_prop, continuity] theorem continuous_subgroupClassifyingSpaceProj :
     Continuous (subgroupClassifyingSpaceProj S) :=
   (isQuotientMap_subgroupClassifyingSpaceProj S).continuous
+
 /-- Every point of `subgroupClassifyingSpace S` is the `S`-orbit of a point in `EG`. -/
 theorem subgroupClassifyingSpaceProj_surjective :
     Function.Surjective (subgroupClassifyingSpaceProj S) :=
@@ -97,21 +108,25 @@ variable {S}
 theorem subgroupClassifyingSpaceProj_eq_iff {x y : universalGSpace G} :
     subgroupClassifyingSpaceProj S x = subgroupClassifyingSpaceProj S y ↔
       x ∈ MulAction.orbit S y := Quotient.eq''.trans MulAction.orbitRel_apply
+
 /-- `TauCeti.subgroupClassifyingSpaceProj S` is invariant under the left action of `S`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceProj_smul (s : S) (x : universalGSpace G) :
     subgroupClassifyingSpaceProj S (s • x) = subgroupClassifyingSpaceProj S x :=
   subgroupClassifyingSpaceProj_eq_iff.mpr (MulAction.mem_orbit x s)
+
 /-- `TauCeti.subgroupClassifyingSpaceProj S` is invariant under left translation by `(s : G)` for
 `s : S`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceProj_coe_smul (s : S) (x : universalGSpace G) :
     subgroupClassifyingSpaceProj S ((s : G) • x) = subgroupClassifyingSpaceProj S x :=
   subgroupClassifyingSpaceProj_smul s x
+
 /-- Two points project equally iff a unique element of `S` carries the second to the first. -/
 theorem subgroupClassifyingSpaceProj_eq_iff_existsUnique {x y : universalGSpace G} :
     subgroupClassifyingSpaceProj S x = subgroupClassifyingSpaceProj S y ↔ ∃! s : S, s • y = x := by
   rw [subgroupClassifyingSpaceProj_eq_iff, MulAction.mem_orbit_iff]
   exact ⟨fun ⟨s, hs⟩ ↦ ⟨s, hs, fun s' hs' ↦ Subtype.ext <|
     IsCancelSMul.right_cancel (s' : G) (s : G) y (hs'.trans hs.symm)⟩, ExistsUnique.exists⟩
+
 /-- A continuous `S`-invariant map out of `universalGSpace G` descends to `EG / S`. -/
 def subgroupClassifyingSpaceLift {X : Type*} [TopologicalSpace X]
     (f : C(universalGSpace G, X)) (hf : ∀ (s : S) (x : universalGSpace G), f (s • x) = f x) :
@@ -119,10 +134,12 @@ def subgroupClassifyingSpaceLift {X : Type*} [TopologicalSpace X]
   toFun := Quotient.lift f fun _ _ h ↦ by
     obtain ⟨s, rfl⟩ := MulAction.mem_orbit_iff.mp (MulAction.orbitRel_apply.mp h); exact hf s _
   continuous_toFun := continuous_quot_lift _ f.continuous
+
 /-- Evaluating `TauCeti.subgroupClassifyingSpaceLift` on an `S`-orbit class recovers `f`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceLift_apply {X : Type*} [TopologicalSpace X]
     (f : C(universalGSpace G, X)) (hf : ∀ (s : S) (x : universalGSpace G), f (s • x) = f x)
     (x) : subgroupClassifyingSpaceLift f hf (subgroupClassifyingSpaceProj S x) = f x := rfl
+
 /-- Continuous maps out of `subgroupClassifyingSpace S` agree if equal on `S`-orbit projections. -/
 theorem subgroupClassifyingSpace_continuousMap_ext {X : Type*} [TopologicalSpace X]
     {φ ψ : C(subgroupClassifyingSpace S, X)}
@@ -135,25 +152,30 @@ def subgroupClassifyingSpaceToClassifyingSpace :
     C(subgroupClassifyingSpace S, classifyingSpace G) :=
   subgroupClassifyingSpaceLift ⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩
     fun s x ↦ classifyingSpaceProj_smul (s : G) x
+
 /-- Defining expression for `TauCeti.subgroupClassifyingSpaceToClassifyingSpace`. -/
 theorem subgroupClassifyingSpaceToClassifyingSpace_def :
     subgroupClassifyingSpaceToClassifyingSpace S = subgroupClassifyingSpaceLift
       ⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩
       fun s x ↦ classifyingSpaceProj_smul (s : G) x := rfl
+
 /-- `TauCeti.subgroupClassifyingSpaceToClassifyingSpace S` sends the `S`-orbit of `x` to its
 `G`-orbit `classifyingSpaceProj G x`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceToClassifyingSpace_proj (x : universalGSpace G) :
     subgroupClassifyingSpaceToClassifyingSpace S (subgroupClassifyingSpaceProj S x) =
       classifyingSpaceProj G x := rfl
+
 /-- `TauCeti.subgroupClassifyingSpaceToClassifyingSpace S` preserves the canonical base point. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceToClassifyingSpace_basepoint :
     subgroupClassifyingSpaceToClassifyingSpace S (subgroupClassifyingSpaceBasepoint S) =
       classifyingSpaceBasepoint G := classifyingSpaceProj_universalGSpaceBasepoint G
+
 /-- The covering projection `subgroupClassifyingSpaceToClassifyingSpace S` is surjective. -/
 theorem subgroupClassifyingSpaceToClassifyingSpace_surjective :
     Function.Surjective (subgroupClassifyingSpaceToClassifyingSpace S) := fun b ↦ by
   obtain ⟨e, rfl⟩ := classifyingSpaceProj_surjective G b
   exact ⟨subgroupClassifyingSpaceProj S e, subgroupClassifyingSpaceToClassifyingSpace_proj S e⟩
+
 /-- The canonical pointed comparison map `classifyingSpace S → subgroupClassifyingSpace S`. -/
 def classifyingSpaceToSubgroupClassifyingSpace :
     C(classifyingSpace S, subgroupClassifyingSpace S) :=
@@ -161,23 +183,27 @@ def classifyingSpaceToSubgroupClassifyingSpace :
     continuous_subgroupClassifyingSpaceProj S⟩ :
     C(universalGSpace G, subgroupClassifyingSpace S)).comp S.subtype.universalGSpaceMap)
     fun s x ↦ by simp
+
 /-- Defining expression for `TauCeti.classifyingSpaceToSubgroupClassifyingSpace`. -/
 theorem classifyingSpaceToSubgroupClassifyingSpace_def :
     classifyingSpaceToSubgroupClassifyingSpace S = classifyingSpaceLift
       ((⟨subgroupClassifyingSpaceProj S, continuous_subgroupClassifyingSpaceProj S⟩ :
         C(universalGSpace G, subgroupClassifyingSpace S)).comp S.subtype.universalGSpaceMap)
       fun s x ↦ by simp := rfl
+
 /-- `TauCeti.classifyingSpaceToSubgroupClassifyingSpace S` sends the `S`-orbit of `x : ES` to the
 `S`-orbit of `S.subtype.universalGSpaceMap x` in `EG / S`. -/
 @[simp, grind =] theorem classifyingSpaceToSubgroupClassifyingSpace_proj (x : universalGSpace S) :
     classifyingSpaceToSubgroupClassifyingSpace S (classifyingSpaceProj S x) =
       subgroupClassifyingSpaceProj S (S.subtype.universalGSpaceMap x) :=
   classifyingSpaceLift_apply _ _ x
+
 /-- `TauCeti.classifyingSpaceToSubgroupClassifyingSpace S` preserves the canonical base point. -/
 @[simp, grind =] theorem classifyingSpaceToSubgroupClassifyingSpace_basepoint :
     classifyingSpaceToSubgroupClassifyingSpace S (classifyingSpaceBasepoint S) =
       subgroupClassifyingSpaceBasepoint S := by
   simpa using classifyingSpaceToSubgroupClassifyingSpace_proj S (universalGSpaceBasepoint S)
+
 /-- **Strict factorization:** `r_S ∘ c_S = S.subtype.classifyingSpaceMap`. -/
 @[simp, grind =] theorem subgroupClassifyingSpaceToClassifyingSpace_comp :
     (subgroupClassifyingSpaceToClassifyingSpace S).comp
@@ -201,33 +227,40 @@ theorem isQuotientCoveringMap_subgroupClassifyingSpaceProj :
   disjoint x := by
     obtain ⟨U, hU, hdisj⟩ := (isQuotientCoveringMap_classifyingSpaceProj G).disjoint x
     exact ⟨U, hU, fun s hs ↦ Subtype.ext (hdisj s.1 hs)⟩
+
 /-- `subgroupClassifyingSpace S` is path-connected as a continuous image of `universalGSpace G`. -/
 instance instPathConnectedSpaceSubgroupClassifyingSpace :
     PathConnectedSpace (subgroupClassifyingSpace S) :=
   (subgroupClassifyingSpaceProj_surjective S).pathConnectedSpace
     (continuous_subgroupClassifyingSpaceProj S)
+
 /-- `subgroupClassifyingSpace S` is locally path-connected, as a quotient of `universalGSpace G`. -/
 instance instLocallyPathConnectedSpaceSubgroupClassifyingSpace :
     LocallyPathConnectedSpace (subgroupClassifyingSpace S) :=
   (isQuotientMap_subgroupClassifyingSpaceProj S).locallyPathConnectedSpace
+
 /-- `subgroupClassifyingSpace S` is semilocally simply connected via `universalGSpace G`. -/
 instance instSemilocallySimplyConnectedSpaceSubgroupClassifyingSpace :
     SemilocallySimplyConnectedSpace (subgroupClassifyingSpace S) :=
   .of_isCoveringMap (isQuotientCoveringMap_subgroupClassifyingSpaceProj S).isCoveringMap
     (subgroupClassifyingSpaceProj_surjective S)
+
 /-- **CW structure on `subgroupClassifyingSpace S`** descended from `universalGSpace G`. -/
 instance instCWComplexSubgroupClassifyingSpace :
     CWComplex (univ : Set (subgroupClassifyingSpace S)) :=
   (isQuotientCoveringMap_subgroupClassifyingSpaceProj S).cwComplexQuotient
     (fun s _ i ↦ ⟨(s : G) • i, smul_openCell_universalGSpace (s : G) i⟩)
     fun _ _ _ h ↦ Subtype.ext (eq_one_of_smul_openCell_universalGSpace_eq h)
+
 /-- `subgroupClassifyingSpace S` is Hausdorff, as the orbit space of a free cellular action. -/
 instance instT2SpaceSubgroupClassifyingSpace : T2Space (subgroupClassifyingSpace S) :=
   (isQuotientCoveringMap_subgroupClassifyingSpaceProj S).t2Space_of_cwComplex
     (fun s _ i ↦ ⟨(s : G) • i, smul_openCell_universalGSpace (s : G) i⟩)
     fun _ _ _ h ↦ Subtype.ext (eq_one_of_smul_openCell_universalGSpace_eq h)
+
 /-- `subgroupClassifyingSpace S` has `CWType`, synthesized from its Hausdorff CW structure. -/
 theorem cwType_subgroupClassifyingSpace : CWType (subgroupClassifyingSpace S) := inferInstance
+
 private theorem subgroupCellMulAction_smul_eq {n : ℕ} (s : S)
     (i : cell (univ : Set (universalGSpace G)) n) :
     (let := cellMulAction (G := S) (fun (s : S) _ i ↦
@@ -235,6 +268,7 @@ private theorem subgroupCellMulAction_smul_eq {n : ℕ} (s : S)
   openCell_congr n <| (smul_openCell (G := S) (fun (s : S) _ i ↦
     ⟨(s : G) • i, smul_openCell_universalGSpace (s : G) i⟩) s i).symm.trans
     (smul_openCell_universalGSpace (s : G) i)
+
 /-- **The `n`-cells of `EG / S` correspond to `S`-orbits of `n`-simplices of `J(G)`.** -/
 def subgroupClassifyingSpaceCellEquiv (n : ℕ) :
     cell (univ : Set (subgroupClassifyingSpace S)) n ≃
@@ -246,6 +280,7 @@ def subgroupClassifyingSpaceCellEquiv (n : ℕ) :
       (fun _ _ _ h ↦ Subtype.ext (eq_one_of_smul_openCell_universalGSpace_eq h)) n).trans <|
     MulAction.orbitRelQuotientCongr (MulEquiv.refl S) (realizationCellEquiv _ n) fun s i ↦ by
       rw [subgroupCellMulAction_smul_eq, realizationCellEquiv_smul]; rfl
+
 /-- Characteristic map of the `S`-orbit of a simplex `c` of the countable join. -/
 @[simp, grind =] theorem map_subgroupClassifyingSpaceCellEquiv_symm_mk {n : ℕ}
     (c : (indexedJoin fun _ : ℕ ↦ G).RealizationCell n) (x : Fin n → ℝ) :
@@ -274,6 +309,7 @@ def subgroupClassifyingSpaceFundamentalGroupMulEquiv :
   ((isQuotientCoveringMap_subgroupClassifyingSpaceProj S).fundamentalGroupEquiv
     ⟨universalGSpaceBasepoint G, subgroupClassifyingSpaceProj_universalGSpaceBasepoint S⟩).trans
     (MulEquiv.inv' S).symm
+
 /-- Defining expression for `TauCeti.subgroupClassifyingSpaceFundamentalGroupMulEquiv`. -/
 theorem subgroupClassifyingSpaceFundamentalGroupMulEquiv_def :
     subgroupClassifyingSpaceFundamentalGroupMulEquiv S =
@@ -281,6 +317,7 @@ theorem subgroupClassifyingSpaceFundamentalGroupMulEquiv_def :
         ⟨universalGSpaceBasepoint G,
           subgroupClassifyingSpaceProj_universalGSpaceBasepoint S⟩).trans
         (MulEquiv.inv' S).symm := rfl
+
 /-- Monodromy characterization of `TauCeti.subgroupClassifyingSpaceFundamentalGroupMulEquiv`. -/
 theorem subgroupClassifyingSpaceFundamentalGroupMulEquiv_apply_eq_iff
     {γ : FundamentalGroup (subgroupClassifyingSpace S) (subgroupClassifyingSpaceBasepoint S)}
@@ -292,12 +329,14 @@ theorem subgroupClassifyingSpaceFundamentalGroupMulEquiv_apply_eq_iff
   rw [subgroupClassifyingSpaceFundamentalGroupMulEquiv, MulEquiv.trans_apply,
     MulEquiv.symm_apply_eq, MulEquiv.inv'_apply, Subgroup.coe_inv, ← smul_universalGSpaceBasepoint]
   exact (IsQuotientCoveringMap.fundamentalGroupToMulOpposite_apply_eq_iff _).trans eq_comm
+
 /-- **`subgroupClassifyingSpace S` is an Eilenberg--Mac Lane space `K(S, 1)`.** -/
 theorem isEilenbergMacLaneSpaceOne_subgroupClassifyingSpace :
     IsEilenbergMacLaneSpaceOne S (subgroupClassifyingSpace S)
       (subgroupClassifyingSpaceBasepoint S) :=
   (isQuotientCoveringMap_subgroupClassifyingSpaceProj S).isEilenbergMacLaneSpaceOne rfl
     fun n ↦ subsingleton_homotopyGroup_universalGSpace G (n + 1) _
+
 /-- **The comparison map `classifyingSpace S → subgroupClassifyingSpace S` intertwines `π₁`.** -/
 @[simp, grind =] theorem subgroupClassifyingSpaceFundamentalGroupMulEquiv_mapOfEq
     (γ : FundamentalGroup (classifyingSpace S) (classifyingSpaceBasepoint S)) :
@@ -314,6 +353,7 @@ theorem isEilenbergMacLaneSpaceOne_subgroupClassifyingSpace :
       (MonoidHom.universalGSpaceMap_basepoint S.subtype),
     classifyingSpaceFundamentalGroupMulEquiv_apply_eq_iff.mp rfl]
   simp [← smul_universalGSpaceBasepoint]
+
 /-- **Fundamental-group compatibility of `subgroupClassifyingSpaceToClassifyingSpace S`.** -/
 @[simp, grind =] theorem
     classifyingSpaceFundamentalGroupMulEquiv_subgroupToClassifyingSpace
@@ -333,6 +373,7 @@ theorem isEilenbergMacLaneSpaceOne_subgroupClassifyingSpace :
       S.subtype.classifyingSpaceMap_basepoint,
     S.subtype.classifyingSpaceFundamentalGroupMulEquiv_mapOfEq,
     subgroupClassifyingSpaceFundamentalGroupMulEquiv_mapOfEq]
+
 /-- **`classifyingSpaceToSubgroupClassifyingSpace S` is a weak homotopy equivalence.** -/
 theorem isWeakHomotopyEquivalence_classifyingSpaceToSubgroupClassifyingSpace :
     (classifyingSpaceToSubgroupClassifyingSpace S).IsWeakHomotopyEquivalence := by
@@ -347,21 +388,25 @@ theorem isWeakHomotopyEquivalence_classifyingSpaceToSubgroupClassifyingSpace :
     rw [Function.comp_apply, MulEquiv.eq_symm_apply,
       subgroupClassifyingSpaceFundamentalGroupMulEquiv_mapOfEq]
   rw [h]; exact (MulEquiv.bijective _).comp (MulEquiv.bijective _)
+
 /-- **Whitehead homotopy equivalence `classifyingSpace S ≃ₕ subgroupClassifyingSpace S`.** -/
 def classifyingSpaceHomotopyEquivSubgroupClassifyingSpace :
     classifyingSpace S ≃ₕ subgroupClassifyingSpace S :=
   (isWeakHomotopyEquivalence_classifyingSpaceToSubgroupClassifyingSpace S).homotopyEquiv
+
 /-- The forward map of `TauCeti.classifyingSpaceHomotopyEquivSubgroupClassifyingSpace` is
 `TauCeti.classifyingSpaceToSubgroupClassifyingSpace S`. -/
 @[simp] theorem classifyingSpaceHomotopyEquivSubgroupClassifyingSpace_toFun :
     (classifyingSpaceHomotopyEquivSubgroupClassifyingSpace S).toFun =
       classifyingSpaceToSubgroupClassifyingSpace S :=
   (isWeakHomotopyEquivalence_classifyingSpaceToSubgroupClassifyingSpace S).homotopyEquiv_toFun
+
 /-- Homology isomorphism induced by `classifyingSpaceHomotopyEquivSubgroupClassifyingSpace`. -/
 def classifyingSpaceSubgroupSingularHomologyIso (k : Type u) [CommRing k] (n : ℕ) :
     ((singularChains k).obj (TopCat.of (classifyingSpace S))).homology n ≅
       ((singularChains k).obj (TopCat.of (subgroupClassifyingSpace S))).homology n :=
   (classifyingSpaceHomotopyEquivSubgroupClassifyingSpace S).singularHomologyIso (ModuleCat.of k k) n
+
 /-- The forward morphism of `TauCeti.classifyingSpaceSubgroupSingularHomologyIso` is the map
 induced on singular homology by `TauCeti.classifyingSpaceToSubgroupClassifyingSpace S`. -/
 theorem classifyingSpaceSubgroupSingularHomologyIso_hom (k : Type u) [CommRing k] (n : ℕ) :
@@ -370,12 +415,14 @@ theorem classifyingSpaceSubgroupSingularHomologyIso_hom (k : Type u) [CommRing k
   refine ((classifyingSpaceHomotopyEquivSubgroupClassifyingSpace S).singularHomologyIso_hom
     (ModuleCat.of k k) n).trans ?_
   rw [classifyingSpaceHomotopyEquivSubgroupClassifyingSpace_toFun]; rfl
+
 /-- `classifyingSpaceToSubgroupClassifyingSpace S` induces an isomorphism on singular homology. -/
 theorem isIso_singularHomologyMap_classifyingSpaceToSubgroupClassifyingSpace
     (k : Type u) [CommRing k] (n : ℕ) :
     IsIso (HomologicalComplex.homologyMap ((singularChains k).map
       (TopCat.ofHom (classifyingSpaceToSubgroupClassifyingSpace S))) n) := by
   rw [← classifyingSpaceSubgroupSingularHomologyIso_hom]; infer_instance
+
 /-- **The projection `subgroupClassifyingSpace S → classifyingSpace G` is a covering map.** -/
 theorem isCoveringMap_subgroupClassifyingSpaceToClassifyingSpace :
     IsCoveringMap (subgroupClassifyingSpaceToClassifyingSpace S) :=
@@ -423,12 +470,14 @@ def subgroupClassifyingSpaceFiberEquiv {b : classifyingSpace G} (e : universalGS
     rw [show (isQuotientCoveringMap_classifyingSpaceProj G).fiberEquivGroup ⟨e, he⟩ z₀ =
         (s : G) * g⁻¹ by rw [IsQuotientCoveringMap.fiberEquivGroup_eq_iff, mul_smul]; exact hs.symm,
       mul_inv_rev, inv_inv, QuotientGroup.eq]; simp [s.2]
+
 /-- The inverse of `TauCeti.subgroupClassifyingSpaceFiberEquiv` sends the coset `gS` to the
 `S`-orbit of `g⁻¹ • e`. -/
 @[simp] theorem subgroupClassifyingSpaceFiberEquiv_symm_mk {b : classifyingSpace G}
     (e : universalGSpace G) (he : classifyingSpaceProj G e = b) (g : G) :
     ((subgroupClassifyingSpaceFiberEquiv S e he).symm (QuotientGroup.mk g) :
         subgroupClassifyingSpace S) = subgroupClassifyingSpaceProj S (g⁻¹ • e) := rfl
+
 /-- `TauCeti.subgroupClassifyingSpaceFiberEquiv` sends the fiber point `q_S(g⁻¹ • e)` to the
 coset `gS`. -/
 @[simp] theorem subgroupClassifyingSpaceFiberEquiv_apply_proj_inv_smul {b : classifyingSpace G}
@@ -438,17 +487,20 @@ coset `gS`. -/
           (subgroupClassifyingSpaceToClassifyingSpace_proj S (g⁻¹ • e)).trans
             ((classifyingSpaceProj_smul g⁻¹ e).trans he)⟩ = QuotientGroup.mk g :=
   (subgroupClassifyingSpaceFiberEquiv S e he).symm.injective (by rw [Equiv.symm_apply_apply]; rfl)
+
 /-- **Canonical bijection between the fiber over `classifyingSpaceBasepoint G` and `G ⧸ S`.** -/
 def subgroupClassifyingSpaceBaseFiberEquiv :
     subgroupClassifyingSpaceToClassifyingSpace S ⁻¹' {classifyingSpaceBasepoint G} ≃ G ⧸ S :=
   subgroupClassifyingSpaceFiberEquiv S (universalGSpaceBasepoint G)
     (classifyingSpaceProj_universalGSpaceBasepoint G)
+
 /-- The inverse of `TauCeti.subgroupClassifyingSpaceBaseFiberEquiv` sends the coset `gS` to the
 `S`-orbit of `g⁻¹ • universalGSpaceBasepoint G`. -/
 @[simp] theorem subgroupClassifyingSpaceBaseFiberEquiv_symm_mk (g : G) :
     ((subgroupClassifyingSpaceBaseFiberEquiv S).symm (QuotientGroup.mk g) :
       subgroupClassifyingSpace S) =
       subgroupClassifyingSpaceProj S (g⁻¹ • universalGSpaceBasepoint G) := rfl
+
 /-- `TauCeti.subgroupClassifyingSpaceBaseFiberEquiv` sends the base point of `EG / S` to the
 trivial coset `1S`. -/
 @[simp] theorem subgroupClassifyingSpaceBaseFiberEquiv_basepoint :
@@ -458,16 +510,19 @@ trivial coset `1S`. -/
     rw [Equiv.symm_apply_apply]; apply Subtype.ext
     rw [subgroupClassifyingSpaceBaseFiberEquiv_symm_mk, inv_one, one_smul,
       subgroupClassifyingSpaceProj_universalGSpaceBasepoint]
+
 /-- **Every fiber of `subgroupClassifyingSpaceToClassifyingSpace S` has `Nat.card = S.index`.** -/
 theorem natCard_fiber_subgroupClassifyingSpaceToClassifyingSpace (b : classifyingSpace G) :
     Nat.card ↥(subgroupClassifyingSpaceToClassifyingSpace S ⁻¹' {b}) = S.index := by
   obtain ⟨e, he⟩ := classifyingSpaceProj_surjective G b
   rw [Nat.card_congr (subgroupClassifyingSpaceFiberEquiv S e he), Subgroup.index_eq_card]
+
 /-- Every fiber of `TauCeti.subgroupClassifyingSpaceToClassifyingSpace S` has `Set.ncard` equal
 to `S.index`. -/
 @[simp] theorem ncard_fiber_subgroupClassifyingSpaceToClassifyingSpace (b : classifyingSpace G) :
     (subgroupClassifyingSpaceToClassifyingSpace S ⁻¹' {b}).ncard = S.index := by
   rw [← Nat.card_coe_set_eq, natCard_fiber_subgroupClassifyingSpaceToClassifyingSpace]
+
 /-- **Deck group of `subgroupClassifyingSpaceToClassifyingSpace S`:** isomorphic to `N_G(S) ⧸ S`. -/
 def subgroupClassifyingSpaceDeckMulEquiv :
     deck (subgroupClassifyingSpaceToClassifyingSpace S) ≃*
@@ -477,6 +532,7 @@ def subgroupClassifyingSpaceDeckMulEquiv :
     (isQuotientCoveringMap_subgroupClassifyingSpaceProj S)
     (funext (subgroupClassifyingSpaceToClassifyingSpace_proj S))
     (isCoveringMap_subgroupClassifyingSpaceToClassifyingSpace S)).symm
+
 /-- The inverse of `TauCeti.subgroupClassifyingSpaceDeckMulEquiv` sends the coset of `γ ∈ N_G(S)`
 to the deck transformation induced by left translation by `γ`. -/
 @[simp] theorem subgroupClassifyingSpaceDeckMulEquiv_symm_mk_apply
@@ -486,6 +542,7 @@ to the deck transformation induced by left translation by `γ`. -/
   rw [subgroupClassifyingSpaceDeckMulEquiv, MulEquiv.symm_symm,
     IsQuotientCoveringMap.normalizerQuotientDeckMulEquiv_mk,
     IsQuotientCoveringMap.normalizerDeckHom_apply]
+
 /-- **For normal `S ◁ G`, the deck group of `r_S` is canonically isomorphic to `G ⧸ S`.** -/
 def subgroupClassifyingSpaceDeckMulEquivOfNormal [S.Normal] :
     deck (subgroupClassifyingSpaceToClassifyingSpace S) ≃* G ⧸ S :=
@@ -494,6 +551,7 @@ def subgroupClassifyingSpaceDeckMulEquivOfNormal [S.Normal] :
     (isQuotientCoveringMap_subgroupClassifyingSpaceProj S)
     (funext (subgroupClassifyingSpaceToClassifyingSpace_proj S))
     (isCoveringMap_subgroupClassifyingSpaceToClassifyingSpace S)).symm
+
 /-- The inverse of `TauCeti.subgroupClassifyingSpaceDeckMulEquivOfNormal` sends the coset `gS` to
 the deck transformation induced by left translation by `g`. -/
 @[simp] theorem subgroupClassifyingSpaceDeckMulEquivOfNormal_symm_mk_apply [S.Normal]
@@ -503,15 +561,18 @@ the deck transformation induced by left translation by `g`. -/
   rw [subgroupClassifyingSpaceDeckMulEquivOfNormal, MulEquiv.symm_symm,
     IsQuotientCoveringMap.quotientDeckMulEquivOfNormal_mk,
     IsQuotientCoveringMap.deckHomOfNormal_apply]
+
 /-- **Canonical `G ⧸ S`-action on `subgroupClassifyingSpace S` when `S` is normal in `G`.** -/
 instance instMulActionQuotientSubgroupClassifyingSpace [S.Normal] :
     MulAction (G ⧸ S) (subgroupClassifyingSpace S) :=
   inferInstanceAs (MulAction (G ⧸ S) (MulAction.orbitRel.Quotient S (universalGSpace G)))
+
 /-- For normal `S ◁ G`, the coset `gS` acts on `subgroupClassifyingSpaceProj S x` by left
 translation by `g`. -/
 @[simp, grind =] theorem quotientMk_smul_subgroupClassifyingSpaceProj [S.Normal] (g : G) (x) :
     (QuotientGroup.mk g : G ⧸ S) • subgroupClassifyingSpaceProj S x =
       subgroupClassifyingSpaceProj S (g • x) := rfl
+
 /-- **For normal `S ◁ G`, `r_S` is a quotient covering map for `G ⧸ S`.** -/
 theorem isQuotientCoveringMap_subgroupClassifyingSpaceToClassifyingSpace [S.Normal] :
     IsQuotientCoveringMap (subgroupClassifyingSpaceToClassifyingSpace S) (G ⧸ S) := by
@@ -555,6 +616,7 @@ private lemma indVMk_coinvariantsTensor_smul (B : Rep.{u} k G) (g : G) (a : k) (
   exact Representation.Coinvariants.mk_self_apply
     ((Representation.ind S.subtype (Rep.res S.subtype (Rep.trivial k G k)).ρ).tprod B.ρ) g⁻¹
     (Representation.IndV.mk S.subtype (Rep.res S.subtype (Rep.trivial k G k)).ρ 1 a ⊗ₜ[k] B.ρ g c)
+
 private lemma quotient_alg_naturality (n : ℕ)
     {E BG : TopCat.{u}} {pG : E ⟶ BG} [MulAction G E] [ContractibleSpace E]
     (hG : IsQuotientCoveringMap pG G) {N : Rep.{u} k G} (η : Rep.trivial k G k ⟶ N) :
@@ -574,6 +636,7 @@ private lemma quotient_alg_naturality (n : ℕ)
     (congrArg (· ≫ _) (IsQuotientCoveringMap.singularHomologyIsoGroupHomology_hom_eq hG k n)).trans
     <| (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _)).trans
       (HomologicalComplex.homologyMap_comp _ _ n).symm
+
 private lemma quotient_shapiro_naturality (n : ℕ)
     {E B : TopCat.{u}} {q : E ⟶ B} [MulAction G E] [ContinuousConstSMul G E] [IsCancelSMul G E]
     [ContractibleSpace E] (hS : IsQuotientCoveringMap q S)
@@ -616,17 +679,20 @@ def subgroupClassifyingSpaceChainTransfer :
   (isCoveringMap_subgroupClassifyingSpaceToClassifyingSpace S).singularTransfer
     (p := TopCat.ofHom (subgroupClassifyingSpaceToClassifyingSpace S))
     (finite_fiber_subgroupClassifyingSpaceToClassifyingSpace S) (ModuleCat.of k k)
+
 /-- **Geometric singular homology transfer `Hₙ(BG; k) ⟶ Hₙ(BS; k)`** for finite-index `S ≤ G`. -/
 def classifyingSpaceTransfer (n : ℕ) :
     ((singularChains k).obj (TopCat.of (classifyingSpace G))).homology n ⟶
       ((singularChains k).obj (TopCat.of (classifyingSpace S))).homology n :=
   HomologicalComplex.homologyMap (subgroupClassifyingSpaceChainTransfer k S) n ≫
     (classifyingSpaceSubgroupSingularHomologyIso S k n).inv
+
 /-- Defining expression for `TauCeti.classifyingSpaceTransfer`. -/
 theorem classifyingSpaceTransfer_def (n : ℕ) :
     classifyingSpaceTransfer k S n =
       HomologicalComplex.homologyMap (subgroupClassifyingSpaceChainTransfer k S) n ≫
         (classifyingSpaceSubgroupSingularHomologyIso S k n).inv := rfl
+
 /-- Pushing `classifyingSpaceTransfer k S n` forward along `c_S` recovers the covering transfer. -/
 @[reassoc] theorem classifyingSpaceTransfer_comp_subgroupHomologyMap (n : ℕ) :
     classifyingSpaceTransfer k S n ≫ HomologicalComplex.homologyMap
@@ -636,6 +702,7 @@ theorem classifyingSpaceTransfer_def (n : ℕ) :
   rw [← classifyingSpaceSubgroupSingularHomologyIso_hom]
   exact (Category.assoc _ iso.inv iso.hom).trans <|
     (congrArg (_ ≫ ·) iso.inv_hom_id).trans (Category.comp_id _)
+
 /-- **Corestriction after geometric transfer is multiplication by `[G : S]`.** -/
 @[reassoc] theorem classifyingSpaceTransfer_comp_homologyMap (n : ℕ) :
     classifyingSpaceTransfer k S n ≫ HomologicalComplex.homologyMap
@@ -907,6 +974,7 @@ private lemma subgroupCoverChainTransfer_coinvariants_bridge
     (congrArg (lhs ≫ ·) (TauCeti.groupHomology.indIso_inv S (Rep.res S.subtype M) n)).trans <|
       h2.trans <| (congrArg (rhs ≫ ·) (TauCeti.groupHomology.transfer_comp_indIso_inv M S n).symm
         ).trans (Category.assoc rhs (TauCeti.groupHomology.transfer M S n) _).symm
+
 /-- Inverse form of `classifyingSpaceTransfer_comp_singularHomologyIsoGroupHomology_hom`. -/
 @[reassoc] theorem transfer_comp_classifyingSpaceSingularHomologyIsoGroupHomology_inv (n : ℕ) :
     TauCeti.groupHomology.transfer (Rep.trivial k G k) S n ≫
@@ -954,6 +1022,7 @@ theorem nontrivial_deck_subgroupClassifyingSpace_alternating_fin_three :
 /-- The non-normal transposition subgroup `{1, swap 0 1}` of `Equiv.Perm (Fin 3)`. -/
 def swapZeroOnePermFinThreeSubgroup : Subgroup (Equiv.Perm (Fin 3)) :=
   Subgroup.closure {Equiv.swap 0 1}
+
 private lemma mem_swapZeroOnePermFinThreeSubgroup_iff (g : Equiv.Perm (Fin 3)) :
     g ∈ swapZeroOnePermFinThreeSubgroup ↔ g = 1 ∨ g = Equiv.swap 0 1 := by
   refine ⟨Subgroup.closure_induction (fun x hx ↦ Or.inr (Set.mem_singleton_iff.mp hx))
@@ -962,6 +1031,7 @@ private lemma mem_swapZeroOnePermFinThreeSubgroup_iff (g : Equiv.Perm (Fin 3)) :
     (fun x _ hx ↦ by rcases hx with rfl | rfl <;> decide), ?_⟩
   rintro (rfl | rfl); · exact OneMemClass.one_mem _
   exact Subgroup.subset_closure (Set.mem_singleton _)
+
 private lemma normalizer_swapZeroOnePermFinThreeSubgroup_eq_self :
     Subgroup.normalizer (swapZeroOnePermFinThreeSubgroup : Set (Equiv.Perm (Fin 3))) =
       swapZeroOnePermFinThreeSubgroup := by
@@ -969,6 +1039,7 @@ private lemma normalizer_swapZeroOnePermFinThreeSubgroup_eq_self :
   have hconj := (Subgroup.mem_normalizer_iff.mp hg (Equiv.swap 0 1)).mp
     (Subgroup.subset_closure (Set.mem_singleton _))
   rw [mem_swapZeroOnePermFinThreeSubgroup_iff] at hconj ⊢; clear hg; revert g hconj; decide
+
 /-- **Non-normal index-`3` transposition cover witness on `Equiv.Perm (Fin 3)`.** -/
 theorem subsingleton_deck_subgroupClassifyingSpace_swapZeroOne_fin_three :
     ¬ swapZeroOnePermFinThreeSubgroup.Normal ∧

@@ -58,12 +58,14 @@ def IsBFSGmiCut {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (
   ∃ (B : SimplexBasis A) (j : n), LinearProgramming.IsPrimalFeasible A b (B.basicSol b) ∧
     j ∈ B.carrier ∧ j ∈ J ∧ 0 < Int.fract (B.basicSol b j) ∧
     α = -gmiCutVec J (B.tableauRowVec j) (B.basicSol b j) ∧ β = -1
+
 /-- Existential definition of `IsBFSGmiCut A b J α β`. -/
 lemma isBFSGmiCut_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (J : Set n)
     (α : n → ℝ) (β : ℝ) : IsBFSGmiCut A b J α β =
       ∃ (B : SimplexBasis A) (j : n), LinearProgramming.IsPrimalFeasible A b (B.basicSol b) ∧
         j ∈ B.carrier ∧ j ∈ J ∧ 0 < Int.fract (B.basicSol b j) ∧
         α = -gmiCutVec J (B.tableauRowVec j) (B.basicSol b j) ∧ β = -1 := rfl
+
 @[simp, grind =] lemma isBFSGmiCut_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ}
     {J : Set n} {α : n → ℝ} {β : ℝ} : IsBFSGmiCut A b J α β ↔
       ∃ (B : SimplexBasis A) (j : n), LinearProgramming.IsPrimalFeasible A b (B.basicSol b) ∧
@@ -88,6 +90,7 @@ def IsSplitIntersectionCut {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m
     B.basicSol b ∈ splitOpenSet π π₀ ∧
     (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
     α = -B.intersectionCutVec b (splitClosedSlab π π₀) ∧ β = -1
+
 /-- Existential definition of `IsSplitIntersectionCut A b J α β`. -/
 lemma isSplitIntersectionCut_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (J : Set n) (α : n → ℝ) (β : ℝ) : IsSplitIntersectionCut A b J α β =
@@ -95,6 +98,7 @@ lemma isSplitIntersectionCut_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) 
         B.basicSol b ∈ splitOpenSet π π₀ ∧
         (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
         α = -B.intersectionCutVec b (splitClosedSlab π π₀) ∧ β = -1 := rfl
+
 @[simp, grind =] lemma isSplitIntersectionCut_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ}
     {b : m → ℝ} {J : Set n} {α : n → ℝ} {β : ℝ} : IsSplitIntersectionCut A b J α β ↔
       ∃ (B : SimplexBasis A) (π : n → ℤ) (π₀ : ℤ), IsSplitVector J π ∧ π ≠ 0 ∧
@@ -111,6 +115,7 @@ def IsPolyhedralIntersectionCut {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (
     B.basicSol b ∈ interior K ∧ Disjoint (interior K) (mixedIntPoints J) ∧
     (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
     α = -B.intersectionCutVec b K ∧ β = -1
+
 /-- Existential definition of `IsPolyhedralIntersectionCut A b J α β`. -/
 lemma isPolyhedralIntersectionCut_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (J : Set n) (α : n → ℝ) (β : ℝ) : IsPolyhedralIntersectionCut A b J α β =
@@ -118,6 +123,7 @@ lemma isPolyhedralIntersectionCut_def {m n : Type*} [Fintype n] (A : Matrix m n 
         B.basicSol b ∈ interior K ∧ Disjoint (interior K) (mixedIntPoints J) ∧
         (∃ x ∈ {x | LinearProgramming.IsPrimalFeasible A b x}, β < α ⬝ᵥ x) ∧
         α = -B.intersectionCutVec b K ∧ β = -1 := rfl
+
 @[simp, grind =] lemma isPolyhedralIntersectionCut_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ}
     {b : m → ℝ} {J : Set n} {α : n → ℝ} {β : ℝ} : IsPolyhedralIntersectionCut A b J α β ↔
       ∃ (B : SimplexBasis A) (K : Set (n → ℝ)), TauCeti.IsConvexPolyhedron K ∧
@@ -218,7 +224,9 @@ section SplitStrictness
 
 private def splitStrictMatrix : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of ![![1, 0, 1, 0], ![0, 1, 0, 1]]
+
 private noncomputable def splitStrictRhs : Fin 2 → ℝ := ![1 / 3, 1 / 3]
+
 private def splitStrictIntVars : Set (Fin 4) := {0, 1}
 
 private lemma isPrimalFeasible_splitStrict_iff (x : Fin 4 → ℝ) :
@@ -515,9 +523,13 @@ section IntersectionStrictness
 
 private def interStrictMatrix : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of ![![1, 0, -1, 0], ![0, 1, 0, -1]]
+
 private noncomputable def interStrictRhs : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+
 private def interStrictIntVars : Set (Fin 4) := {0, 1}
+
 private def interStrictCutVec : Fin 4 → ℝ := ![0, 0, -1, -1]
+
 private noncomputable def interStrictLift (x y : ℝ) : Fin 4 → ℝ := ![x, y, x - 1 / 2, y - 1 / 2]
 
 private lemma isPrimalFeasible_interStrictLift {x y : ℝ} (hx : 1 / 2 ≤ x) (hy : 1 / 2 ≤ y) :
@@ -715,8 +727,11 @@ section DisjunctiveStrictness
 
 private def disjStrictMatrix : Matrix (Fin 3) (Fin 5) ℝ :=
   Matrix.of ![![2, -1, 1, 0, 0], ![-1, 2, 0, 1, 0], ![1, 1, 0, 0, 1]]
+
 private def disjStrictRhs : Fin 3 → ℝ := ![2, 2, 3]
+
 private def disjStrictIntVars : Set (Fin 5) := {0, 1}
+
 private def disjStrictCutVec : Fin 5 → ℝ := ![0, 0, 0, 0, -1]
 
 private lemma vec5_dotProduct (a₀ a₁ a₂ a₃ a₄ : ℝ) (x : Fin 5 → ℝ) :

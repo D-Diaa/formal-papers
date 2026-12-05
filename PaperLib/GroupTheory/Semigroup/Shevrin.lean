@@ -63,17 +63,24 @@ namespace AddLeftZeroSemigroup
 
 /-- Canonical bijection `AddLeftZeroSemigroup α ≃ α`. -/
 def equiv (α : Type*) : AddLeftZeroSemigroup α ≃ α := ⟨val, mk, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply {α : Type*} (x : AddLeftZeroSemigroup α) :
     equiv α x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {α : Type*} (a : α) : (equiv α).symm a = ⟨a⟩ := rfl
+
 /-- Additive semigroup structure on `AddLeftZeroSemigroup α` with `x + y = x`. -/
 instance instAddSemigroup (α : Type*) : AddSemigroup (AddLeftZeroSemigroup α) where
   add x _ := x; add_assoc _ _ _ := rfl
+
 @[simp, grind =] theorem add_eq {α : Type*} (x y : AddLeftZeroSemigroup α) : x + y = x := rfl
+
 instance instFinite {α : Type*} [Finite α] : Finite (AddLeftZeroSemigroup α) :=
   Finite.of_equiv α (equiv α).symm
+
 instance instNonempty {α : Type*} [Nonempty α] : Nonempty (AddLeftZeroSemigroup α) :=
   Nonempty.map mk ‹Nonempty α›
+
 instance instNontrivial {α : Type*} [Nontrivial α] : Nontrivial (AddLeftZeroSemigroup α) :=
   let ⟨a, b, hab⟩ := exists_pair_ne α; ⟨⟨⟨a⟩, ⟨b⟩, fun h ↦ hab (congrArg val h)⟩⟩
 end AddLeftZeroSemigroup

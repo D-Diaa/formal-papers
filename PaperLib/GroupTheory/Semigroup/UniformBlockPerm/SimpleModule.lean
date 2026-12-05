@@ -676,17 +676,20 @@ noncomputable def single {k : ℕ} (f : IrrepIndex k)
       PaperLib.Finpartition.toNatPartition P = f.type})
     (x : ⨂[ℂ] i : Fin k, (TauCeti.spechtModuleℂ (f.shape i)).V) :
     equivPi k f (single f P x) = Pi.single P x := by rfl
+
 @[simp] theorem single_zero {k : ℕ} (f : IrrepIndex k)
     (P : {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type}) :
     single f P 0 = 0 :=
   SimpleModule.ext fun _ ↦ by rw [equivPi_single, map_zero, Pi.single_zero, Pi.zero_apply]
+
 @[simp] theorem single_add {k : ℕ} (f : IrrepIndex k)
     (P : {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type})
     (x y : ⨂[ℂ] i : Fin k, (TauCeti.spechtModuleℂ (f.shape i)).V) :
     single f P (x + y) = single f P x + single f P y := SimpleModule.ext fun _ ↦ by
   rw [equivPi_single, map_add, equivPi_single, equivPi_single, Pi.single_add, Pi.add_apply]
+
 @[simp] theorem single_smul {k : ℕ} (f : IrrepIndex k)
     (P : {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type})
@@ -702,10 +705,12 @@ noncomputable def permPart {k : ℕ} {f : IrrepIndex k}
     {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type} :=
   ⟨PaperLib.Finpartition.perm τ P.1, (PaperLib.Finpartition.toNatPartition_perm τ P.1).trans P.2⟩
+
 @[simp] theorem coe_permPart {k : ℕ} {f : IrrepIndex k}
     (P : {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type})
     (τ : Equiv.Perm (Fin k)) : (permPart P τ).1 = PaperLib.Finpartition.perm τ P.1 := by rfl
+
 @[simp] theorem permPart_one {k : ℕ} {f : IrrepIndex k}
     (P : {P : Finpartition (Finset.univ : Finset (Fin k)) //
       PaperLib.Finpartition.toNatPartition P = f.type}) :

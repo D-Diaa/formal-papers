@@ -65,8 +65,10 @@ theorem lowerCentralFiltration_def (R L : Type*) [CommRing R] [LieRing L] [LieAl
 
 @[simp] theorem lowerCentralFiltration_zero (R L : Type*) [CommRing R] [LieRing L]
     [LieAlgebra R L] : lowerCentralFiltration R L 0 = ⊤ := rfl
+
 @[simp] theorem lowerCentralFiltration_one (R L : Type*) [CommRing R] [LieRing L]
     [LieAlgebra R L] : lowerCentralFiltration R L 1 = ⊤ := rfl
+
 @[simp] theorem lowerCentralFiltration_succ (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
     (i : ℕ) : lowerCentralFiltration R L (i + 1) = LieModule.lowerCentralSeries R L L i := rfl
 

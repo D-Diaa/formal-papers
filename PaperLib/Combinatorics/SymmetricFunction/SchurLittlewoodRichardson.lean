@@ -80,13 +80,16 @@ $m < 0$). -/
 noncomputable def stableHsymmInt (R : Type*) [CommSemiring R] (m : ℤ) :
     TauCeti.SymmetricFunction R :=
   if 0 ≤ m then DirectSum.of _ m.toNat (stableHsymm R m.toNat) else 0
+
 /-- Definitional expansion of `SymmetricFunction.stableHsymmInt`. -/
 theorem stableHsymmInt_def (R : Type*) [CommSemiring R] (m : ℤ) : stableHsymmInt R m =
     if 0 ≤ m then DirectSum.of _ m.toNat (stableHsymm R m.toNat) else 0 := (rfl)
+
 /-- Integer-indexed elementary symmetric function $e_m \in \Lambda_R$ ($e_m = 0$ for $m < 0$). -/
 noncomputable def stableEsymmInt (R : Type*) [CommSemiring R] (m : ℤ) :
     TauCeti.SymmetricFunction R :=
   if 0 ≤ m then DirectSum.of _ m.toNat (stableEsymm R m.toNat) else 0
+
 /-- Definitional expansion of `SymmetricFunction.stableEsymmInt`. -/
 theorem stableEsymmInt_def (R : Type*) [CommSemiring R] (m : ℤ) : stableEsymmInt R m =
     if 0 ≤ m then DirectSum.of _ m.toNat (stableEsymm R m.toNat) else 0 := (rfl)
@@ -96,35 +99,44 @@ variable {R : Type*} [CommSemiring R]
 /-- On nonnegative integers $m \ge 0$, `stableHsymmInt R m` equals `DirectSum.of _ m.toNat _`. -/
 theorem stableHsymmInt_of_nonneg {m : ℤ} (hm : 0 ≤ m) :
     stableHsymmInt R m = DirectSum.of _ m.toNat (stableHsymm R m.toNat) := ite_eq_left hm
+
 /-- On natural numbers $n : \mathbb{N}$, `stableHsymmInt R n` embeds `stableHsymm R n`. -/
 @[simp, grind =] theorem stableHsymmInt_natCast (n : ℕ) :
     stableHsymmInt R n = DirectSum.of _ n (stableHsymm R n) := by simp [stableHsymmInt_def]
+
 /-- On negative integers $m < 0$, `stableHsymmInt R m` vanishes. -/
 @[simp, grind =] theorem stableHsymmInt_of_neg {m : ℤ} (hm : m < 0) :
     stableHsymmInt R m = 0 := ite_eq_right (not_le.mpr hm)
+
 /-- At $m = 0$, `stableHsymmInt R 0 = 1`. -/
 @[simp, grind =] theorem stableHsymmInt_zero : stableHsymmInt R 0 = 1 := by
   rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl, stableHsymmInt_natCast, TauCeti.stableHsymm_zero,
     TauCeti.SymmetricFunction.of_stableSymmetricOne]
+
 /-- Specializing `stableHsymmInt R m` to `d` variables yields `TauCeti.hsymmInt (Fin d) R m`. -/
 theorem specialization_stableHsymmInt (d : ℕ) (m : ℤ) :
     TauCeti.SymmetricFunction.specialization R d (stableHsymmInt R m) = hsymmInt (Fin d) R m := by
   by_cases hm : 0 ≤ m
   · simp [stableHsymmInt_def, coe_stableSymmetricProj_stableHsymm, hm, TauCeti.hsymmInt_of_nonneg]
   · simp [stableHsymmInt_def, hm, TauCeti.hsymmInt_of_neg (not_le.mp hm)]
+
 /-- On nonnegative integers $m \ge 0$, `stableEsymmInt R m` equals `DirectSum.of _ m.toNat _`. -/
 theorem stableEsymmInt_of_nonneg {m : ℤ} (hm : 0 ≤ m) :
     stableEsymmInt R m = DirectSum.of _ m.toNat (stableEsymm R m.toNat) := ite_eq_left hm
+
 /-- On natural numbers $n : \mathbb{N}$, `stableEsymmInt R n` embeds `stableEsymm R n`. -/
 @[simp, grind =] theorem stableEsymmInt_natCast (n : ℕ) :
     stableEsymmInt R n = DirectSum.of _ n (stableEsymm R n) := by simp [stableEsymmInt_def]
+
 /-- On negative integers $m < 0$, `stableEsymmInt R m` vanishes. -/
 @[simp, grind =] theorem stableEsymmInt_of_neg {m : ℤ} (hm : m < 0) :
     stableEsymmInt R m = 0 := ite_eq_right (not_le.mpr hm)
+
 /-- At $m = 0$, `stableEsymmInt R 0 = 1`. -/
 @[simp, grind =] theorem stableEsymmInt_zero : stableEsymmInt R 0 = 1 := by
   rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl, stableEsymmInt_natCast, TauCeti.stableEsymm_zero,
     TauCeti.SymmetricFunction.of_stableSymmetricOne]
+
 /-- Specializing `stableEsymmInt R m` to `d` variables yields `TauCeti.esymmInt (Fin d) R m`. -/
 theorem specialization_stableEsymmInt (d : ℕ) (m : ℤ) :
     TauCeti.SymmetricFunction.specialization R d (stableEsymmInt R m) = esymmInt (Fin d) R m := by
@@ -139,10 +151,12 @@ variable {R : Type*} [CommRing R]
 @[simp, grind =] theorem omega_stableHsymmInt (m : ℤ) :
     TauCeti.SymmetricFunction.omega R (stableHsymmInt R m) = stableEsymmInt R m := by
   by_cases hm : 0 ≤ m <;> simp [stableHsymmInt_def, stableEsymmInt_def, hm]
+
 /-- The fundamental involution $\omega$ swaps `stableEsymmInt` and `stableHsymmInt`. -/
 @[simp, grind =] theorem omega_stableEsymmInt (m : ℤ) :
     TauCeti.SymmetricFunction.omega R (stableEsymmInt R m) = stableHsymmInt R m := by
   by_cases hm : 0 ≤ m <;> simp [stableHsymmInt_def, stableEsymmInt_def, hm]
+
 /-- **Stable Jacobi–Trudi identity**: for any commutative ring `R`, partition `lam : n.Partition`,
 and `r ≥ lam.parts.card`, $s_\lambda = \det(h_{\lambda_i - i + j})_{0 \le i, j < r}$ in
 $\Lambda_R$. -/
@@ -156,6 +170,7 @@ theorem of_stableSchur_eq_det_stableHsymmInt {n : ℕ} (lam : n.Partition) {r : 
     rw [TauCeti.SymmetricFunction.specialization_of, coe_stableSymmetricProj_stableSchur,
       TauCeti.schurPoly_eq_det_hsymmInt lam hr, AlgHom.map_det]
     congr 1; ext i j : 1; simp [specialization_stableHsymmInt]
+
 /-- **Stable Nägelsbach–Kostka (dual Jacobi–Trudi) identity**: for any commutative ring `R`,
 partition `μ : n.Partition`, and `r ≥ (YoungDiagram.ofPartition μ).rowLen 0`,
 $s_\mu = \det(e_{\mu'_i - i + j})_{0 \le i, j < r}$ in $\Lambda_R$. -/
@@ -168,6 +183,7 @@ theorem of_stableSchur_eq_det_stableEsymmInt {n : ℕ} (μ : n.Partition) {r : �
     rw [TauCeti.SymmetricFunction.specialization_of, coe_stableSymmetricProj_stableSchur,
       Nat.Partition.schurPoly_eq_det_esymmInt μ hr, AlgHom.map_det]
     congr 1; ext i j : 1; simp [specialization_stableEsymmInt]
+
 /-- **Stable skew Jacobi–Trudi identity**: for any commutative ring `R`, Young diagrams `inner`
 and `outer`, and `r` bounding both `inner.colLen 0` and `outer.colLen 0`,
 $s_{\mathrm{outer}/\mathrm{inner}} = \det(h_{\mathrm{outer}_i - i - (\mathrm{inner}_j - j)})$
@@ -182,6 +198,7 @@ theorem of_stableSkewSchur_eq_det_stableHsymmInt (inner outer : YoungDiagram) {r
     rw [TauCeti.SymmetricFunction.specialization_of, coe_stableSymmetricProj_stableSkewSchur,
       TauCeti.skewSchurPoly_eq_det_hsymmInt d R inner outer hinner houter, AlgHom.map_det]
     congr 1; ext i j : 1; simp [specialization_stableHsymmInt]
+
 /-- **Stable skew Nägelsbach–Kostka (dual skew Jacobi–Trudi) identity**: for any commutative ring
 `R`, Young diagrams `inner` and `outer`, and `r` bounding both `inner.rowLen 0` and
 `outer.rowLen 0`,
@@ -211,9 +228,11 @@ private theorem of_stableSchur_equivCast (R : Type*) [CommSemiring R] :
       (DirectSum.of _ l (stableSchur R (Equiv.cast (congrArg Nat.Partition h) p)) :
         TauCeti.SymmetricFunction R) = DirectSum.of _ m (stableSchur R p) := by
   rintro _ _ rfl _; rfl
+
 private theorem ofPartition_equivCast : ∀ (m l : ℕ) (h : m = l) (p : m.Partition),
     YoungDiagram.ofPartition (Equiv.cast (congrArg Nat.Partition h) p) =
       YoungDiagram.ofPartition p := by rintro _ _ rfl _; rfl
+
 private theorem of_stableSchur_shapePartition_eq_toPartition (R : Type*) [CommSemiring R]
     (outer : YoungDiagram) {k : ℕ} (hk : k = outer.card) :
     (DirectSum.of _ outer.card (stableSchur R (shapePartition outer)) :
@@ -222,6 +241,7 @@ private theorem of_stableSchur_shapePartition_eq_toPartition (R : Type*) [CommSe
   TauCeti.SymmetricFunction.ext_specialization fun d ↦ by
     simp [coe_stableSymmetricProj_stableSchur, TauCeti.schurPoly_eq_rename,
       ofPartition_shapePartition, YoungDiagram.ofPartition_toPartition]
+
 /-- **Stable Littlewood–Richardson rule in $\Lambda_R$**: for every commutative semiring `R`,
 $s_\lambda \cdot s_\mu = \sum_{\nu \vdash a+b} c^\nu_{\lambda\mu}\, s_\nu$. -/
 theorem of_stableSchur_mul_of_stableSchur {R : Type*} [CommSemiring R] {a b : ℕ}
@@ -237,6 +257,7 @@ theorem of_stableSchur_mul_of_stableSchur {R : Type*} [CommSemiring R] {a b : �
     exact Finset.sum_congr rfl fun nu _ ↦ by
       rw [map_nsmul, TauCeti.SymmetricFunction.specialization_of,
         coe_stableSymmetricProj_stableSchur]
+
 /-- **Homogeneous Littlewood–Richardson rule** in `TauCeti.stableSymmetricSubmodule R (a + b)`. -/
 theorem stableSymmetricMul_stableSchur_stableSchur {R : Type*} [CommSemiring R] {a b : ℕ}
     (lam : a.Partition) (mu : b.Partition) :
@@ -248,6 +269,7 @@ theorem stableSymmetricMul_stableSchur_stableSchur {R : Type*} [CommSemiring R] 
       TauCeti.schurPoly_mul_schurPoly_eq_sum_littlewoodRichardsonCoeff]
     exact Finset.sum_congr rfl fun nu _ ↦ by
       rw [map_nsmul, AddSubmonoidClass.coe_nsmul, coe_stableSymmetricProj_stableSchur]
+
 /-- Schur-basis coordinate of `stableSymmetricMul R a b (stableSchur R lam) (stableSchur R mu)`
 at `nu` equals `c^nu_{lam, mu}`. -/
 theorem stableSchurBasis_repr_stableSymmetricMul {R : Type*} [CommRing R]
@@ -257,6 +279,7 @@ theorem stableSchurBasis_repr_stableSymmetricMul {R : Type*} [CommRing R]
       (littlewoodRichardsonCoeff lam mu nu : R) := by
   rw [stableSymmetricMul_stableSchur_stableSchur, map_sum, Finsupp.finsetSum_apply]
   simp [← stableSchurBasis_apply, Finsupp.single_apply]
+
 /-- **Hall inner-product characterization of Littlewood–Richardson coefficients**:
 $c^\nu_{\lambda\mu} = \langle s_\lambda s_\mu, s_\nu \rangle$ over any commutative ring `R`. -/
 theorem littlewoodRichardsonCoeff_eq_hallInner {R : Type*} [CommRing R] {a b : ℕ}
@@ -267,6 +290,7 @@ theorem littlewoodRichardsonCoeff_eq_hallInner {R : Type*} [CommRing R] {a b : �
   rw [DirectSum.of_mul_of, TauCeti.gMul_mul_stableSymmetricSubmodule (stableSchur R lam) _,
     TauCeti.SymmetricFunction.hallInner_of_same, TauCeti.stableHallInner_stableSchur_right,
     stableSchurBasis_repr_stableSymmetricMul]
+
 /-- **Symmetry of Littlewood–Richardson coefficients**: $c^\nu_{\lambda\mu} = c^\nu_{\mu\lambda}$
 up to casting $\nu \vdash a + b$ along `add_comm a b`. -/
 theorem littlewoodRichardsonCoeff_comm {a b : ℕ} (lam : a.Partition) (mu : b.Partition)
@@ -276,6 +300,7 @@ theorem littlewoodRichardsonCoeff_comm {a b : ℕ} (lam : a.Partition) (mu : b.P
     rw [littlewoodRichardsonCoeff_eq_hallInner (R := ℤ) lam mu nu,
       littlewoodRichardsonCoeff_eq_hallInner (R := ℤ) mu lam _, mul_comm,
       of_stableSchur_equivCast ℤ (a + b) (b + a) (add_comm a b) nu]
+
 /-- **Conjugation invariance of Littlewood–Richardson coefficients**:
 $c^{\nu'}_{\lambda'\mu'} = c^\nu_{\lambda\mu}$. -/
 theorem littlewoodRichardsonCoeff_conjugate {a b : ℕ} (lam : a.Partition) (mu : b.Partition)
@@ -288,6 +313,7 @@ theorem littlewoodRichardsonCoeff_conjugate {a b : ℕ} (lam : a.Partition) (mu 
     ← TauCeti.SymmetricFunction.omega_of_stableSchur mu,
     ← TauCeti.SymmetricFunction.omega_of_stableSchur nu, ← map_mul,
     TauCeti.SymmetricFunction.hallInner_omega]
+
 /-- Left containment vanishing: if $D(\lambda) \not\subseteq D(\nu)$, then
 $c^\nu_{\lambda\mu} = 0$. -/
 theorem littlewoodRichardsonCoeff_eq_zero_of_not_le_left {a b : ℕ} (lam : a.Partition)
@@ -297,6 +323,7 @@ theorem littlewoodRichardsonCoeff_eq_zero_of_not_le_left {a b : ℕ} (lam : a.Pa
   rw [littlewoodRichardsonCoeff_def]
   have := isEmpty_lrTableau_of_not_le (μ := YoungDiagram.ofPartition mu) h
   exact Nat.card_of_isEmpty
+
 /-- Right containment vanishing: if $D(\mu) \not\subseteq D(\nu)$, then
 $c^\nu_{\lambda\mu} = 0$. -/
 theorem littlewoodRichardsonCoeff_eq_zero_of_not_le_right {a b : ℕ} (lam : a.Partition)
@@ -306,6 +333,7 @@ theorem littlewoodRichardsonCoeff_eq_zero_of_not_le_right {a b : ℕ} (lam : a.P
   rw [littlewoodRichardsonCoeff_comm]
   refine littlewoodRichardsonCoeff_eq_zero_of_not_le_left _ _ _
     (by rwa [ofPartition_equivCast (a + b) (b + a) (add_comm a b) nu])
+
 /-- **Pieri specialization of Littlewood–Richardson coefficients**:
 $c^\nu_{\lambda,(b)} = 1$ if $D(\nu)/D(\lambda)$ is a horizontal strip, and $0$ otherwise. -/
 theorem littlewoodRichardsonCoeff_indiscrete {a : ℕ} (lam : a.Partition) (b : ℕ)
@@ -318,6 +346,7 @@ theorem littlewoodRichardsonCoeff_indiscrete {a : ℕ} (lam : a.Partition) (b : 
     TauCeti.stableSymmetricSubmodule_ext fun _ ↦ Subtype.ext (by simp)
   rw [hsch, stableSchurBasis_repr_stableSchur_mul_stableHsymm] at h1
   rw [← h1]; split_ifs <;> simp
+
 /-- **Dual Pieri specialization of Littlewood–Richardson coefficients**:
 $c^\nu_{\lambda,(1^b)} = 1$ if $D(\nu)/D(\lambda)$ is a vertical strip, and $0$ otherwise. -/
 theorem littlewoodRichardsonCoeff_ones {a : ℕ} (lam : a.Partition) (b : ℕ)
@@ -331,6 +360,7 @@ theorem littlewoodRichardsonCoeff_ones {a : ℕ} (lam : a.Partition) (b : ℕ)
     TauCeti.stableSymmetricSubmodule_ext fun _ ↦ Subtype.ext (by simp)
   rw [hsch, stableSchurBasis_repr_stableSchur_mul_stableEsymm] at h1
   rw [← h1]; split_ifs <;> simp
+
 /-- **Skew Schur Littlewood–Richardson expansion in $\Lambda_R$** for nested Young diagrams
 `inner ≤ outer`: $s_{\mathrm{outer}/\mathrm{inner}} = \sum_\nu
 c^{\mathrm{outer}}_{\mathrm{inner},\nu} s_\nu$. -/
@@ -347,6 +377,7 @@ theorem of_stableSkewSchur_eq_sum_littlewoodRichardsonCoeff {R : Type*} [CommSem
   exact Finset.sum_congr rfl fun nu _ ↦ by
     rw [littlewoodRichardsonCoeff_def, ofPartition_shapePartition,
       YoungDiagram.ofPartition_toPartition]
+
 /-- **Unconditional graded Hall adjointness of skewing** on `TauCeti.SymmetricFunction R` for all
 Young diagrams `inner` and `outer` (including `¬ inner ≤ outer`, where both sides vanish):
 $\langle s_{\mathrm{outer}/\mathrm{inner}}, y \rangle = \langle s_{\mathrm{outer}},
@@ -393,6 +424,7 @@ private theorem sum_univ_eq_add_sum_filter {M : Type*} [AddCommMonoid M] {n : �
   refine congrArg (f μ + ·) (Finset.sum_subset (fun ν hν ↦ Finset.mem_erase.mpr
     ⟨hp ν (Finset.mem_filter.mp hν).2, Finset.mem_univ ν⟩) fun ν hν hn ↦ h0 ν
     (Finset.mem_erase.mp hν).1 fun h ↦ hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)).symm
+
 /-- **Unitriangularity of complete homogeneous functions in the Schur basis**:
 $h_\mu = s_\mu + \sum_{\nu \triangleright \mu} K_{\nu,\mu} s_\nu$ in $\Lambda_R^n$. -/
 theorem stableHsymmPart_eq_stableSchur_add_sum_strictlyDominates {R : Type*} [CommSemiring R]
@@ -405,6 +437,7 @@ theorem stableHsymmPart_eq_stableSchur_add_sum_strictlyDominates {R : Type*} [Co
         rw [kostkaNumber_eq_zero_of_not_dominates fun hd ↦
           hnp (Nat.Partition.strictlyDominates_iff.mpr ⟨hd, hne⟩), Nat.cast_zero, zero_smul]),
     kostkaNumber_self, Nat.cast_one, one_smul]
+
 /-- **Unitriangularity of Schur functions in the monomial basis**:
 $s_\mu = m_\mu + \sum_{\mu \triangleright \nu} K_{\mu,\nu} m_\nu$ in $\Lambda_R^n$. -/
 theorem stableSchur_eq_stableMsymm_add_sum_strictlyDominates {R : Type*} [CommSemiring R]
@@ -418,6 +451,7 @@ theorem stableSchur_eq_stableMsymm_add_sum_strictlyDominates {R : Type*} [CommSe
             hnp (Nat.Partition.strictlyDominates_iff.mpr ⟨hd, hne.symm⟩),
           Nat.cast_zero, zero_smul]),
     kostkaNumber_self, Nat.cast_one, one_smul]
+
 private theorem strictlyDominates_card_lt {n : ℕ} {ξ μ : n.Partition}
     (h : ξ.StrictlyDominates μ) :
     (Finset.univ.filter fun η : n.Partition ↦ η.StrictlyDominates ξ).card <
@@ -429,6 +463,7 @@ private theorem strictlyDominates_card_lt {n : ℕ} {ξ μ : n.Partition}
         have hm : ξ ∈ Finset.univ.filter fun η : n.Partition ↦ η.StrictlyDominates μ :=
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
         rw [← heq] at hm; exact irrefl ξ (Finset.mem_filter.mp hm).2⟩)
+
 private theorem exists_inverseKostka_int_aux : ∀ (k : ℕ) {n : ℕ} (μ : n.Partition),
     (Finset.univ.filter fun η : n.Partition ↦ η.StrictlyDominates μ).card = k →
     ∃ c : n.Partition → ℤ, (∀ ν, ¬ ν.StrictlyDominates μ → c ν = 0) ∧
@@ -460,6 +495,7 @@ private theorem exists_inverseKostka_int_aux : ∀ (k : ℕ) {n : ℕ} (μ : n.P
       rw [hsch]; refine congrArg (stableHsymmPart ℤ μ + ·) ?_
       simp_rw [hrw, Finset.smul_sum, smul_smul]; rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun ν _ ↦ by simp only [Finset.sum_smul]
+
 private theorem stableSymmetricSubmodule_intCast_eq_of_eq {R : Type*} [CommRing R] {n : ℕ}
     {c : n.Partition → ℤ} {μ : n.Partition}
     (h : stableSchur ℤ μ = stableHsymmPart ℤ μ + ∑ ν ∈ Finset.univ.filter
@@ -474,6 +510,7 @@ private theorem stableSymmetricSubmodule_intCast_eq_of_eq {R : Type*} [CommRing 
       simp [MvPolynomial.hsymmPart, map_multiset_prod, Multiset.map_map, MvPolynomial.map_hsymm]
     simpa [coe_stableSymmetricProj_stableSchur, TauCeti.map_schurPoly,
       coe_stableSymmetricProj_stableHsymmPart, hh] using hd
+
 /-- **Integral inverse Kostka expansion**: for every partition $\mu \vdash n$, every Schur
 function $s_\mu \in \Lambda_R^n$ over any commutative ring `R` is a $\mathbb{Z}$-linear
 combination of complete homogeneous functions $h_\nu$ with $\nu \unrhd \mu$ and leading
@@ -488,6 +525,7 @@ theorem exists_inverseKostka_stableSchur_eq_sum_stableHsymmPart {R : Type*} [Com
   rw [hceq]; refine congrArg (stableHsymmPart ℤ μ + ·) (Finset.sum_subset
     (Finset.filter_subset _ _) fun ν _ hn ↦ by
       rw [hc0 ν fun hd ↦ hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd⟩), zero_smul]).symm
+
 private theorem sum_strictlyDominates_repr_stableHsymmPart (S : Type*) [CommRing S] {n : ℕ}
     (c : n.Partition → ℤ) (μ ν : n.Partition) :
     (∑ κ ∈ Finset.univ.filter (fun κ : n.Partition ↦ κ.StrictlyDominates μ),
@@ -496,6 +534,7 @@ private theorem sum_strictlyDominates_repr_stableHsymmPart (S : Type*) [CommRing
   simp only [← Int.cast_smul_eq_zsmul S, map_smul, Finsupp.smul_apply,
     TauCeti.stableHsymmBasis_repr_stableHsymmPart, Finsupp.single_apply, smul_eq_mul, mul_ite,
     mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- Diagonal coordinate of `stableSchur R μ` in `TauCeti.stableHsymmBasis R n` is `1`. -/
 theorem stableHsymmBasis_repr_stableSchur_self {R : Type*} [CommRing R] {n : ℕ}
     (μ : n.Partition) : (stableHsymmBasis R n).repr (stableSchur R μ) μ = 1 := by
@@ -503,6 +542,7 @@ theorem stableHsymmBasis_repr_stableSchur_self {R : Type*} [CommRing R] {n : ℕ
   rw [hc, map_add, map_sum, Finsupp.add_apply, Finsupp.finsetSum_apply,
     TauCeti.stableHsymmBasis_repr_stableHsymmPart, Finsupp.single_eq_same,
     sum_strictlyDominates_repr_stableHsymmPart, ite_eq_right (irrefl μ), add_zero]
+
 /-- Upper unitriangularity in `TauCeti.stableHsymmBasis`: if `¬ ν.Dominates μ`, then the
 `ν`-coordinate of `stableSchur R μ` in `stableHsymmBasis R n` vanishes. -/
 theorem stableHsymmBasis_repr_stableSchur_eq_zero_of_not_dominates {R : Type*} [CommRing R]
@@ -514,6 +554,7 @@ theorem stableHsymmBasis_repr_stableSchur_eq_zero_of_not_dominates {R : Type*} [
   rw [hc, map_add, map_sum, Finsupp.add_apply, Finsupp.finsetSum_apply,
     TauCeti.stableHsymmBasis_repr_stableHsymmPart, Finsupp.single_apply, ite_eq_right hne,
     sum_strictlyDominates_repr_stableHsymmPart, ite_eq_right hns, zero_add]
+
 /-- Coordinates of `stableSchur R μ` in `stableHsymmBasis R n` are the ring images of the
 integral inverse Kostka numbers `(stableHsymmBasis ℤ n).repr (stableSchur ℤ μ) ν`. -/
 theorem stableHsymmBasis_repr_stableSchur_eq_intCast {R : Type*} [CommRing R] {n : ℕ}
@@ -528,6 +569,7 @@ theorem stableHsymmBasis_repr_stableSchur_eq_intCast {R : Type*} [CommRing R] {n
     sum_strictlyDominates_repr_stableHsymmPart ℤ c μ ν,
     sum_strictlyDominates_repr_stableHsymmPart R c μ ν]
   push_cast; split_ifs <;> simp
+
 /-- **Integral expansion of `s_μ` in the `h_ν` basis** over any commutative ring `R`. -/
 theorem stableSchur_eq_sum_int_stableHsymmPart {R : Type*} [CommRing R] {n : ℕ}
     (μ : n.Partition) :
@@ -537,6 +579,7 @@ theorem stableSchur_eq_sum_int_stableHsymmPart {R : Type*} [CommRing R] {n : ℕ
   exact Finset.sum_congr rfl fun ν _ ↦ by
     rw [stableHsymmBasis_apply, stableHsymmBasis_repr_stableSchur_eq_intCast,
       Int.cast_smul_eq_zsmul R]
+
 /-- **Explicit unitriangular inverse Kostka formula**:
 $s_\mu = h_\mu + \sum_{\nu \triangleright \mu} K^{-1}_{\nu,\mu}\, h_\nu$ with canonical
 $\mathbb{Z}$-coefficients $K^{-1}_{\nu,\mu} = [h_\nu](s_\mu) \in \mathbb{Z}$. -/
@@ -557,21 +600,27 @@ end KostkaTriangularity
 section ConcreteWitnesses
 /-- The partition `(3, 2, 1) ⊢ 6`. -/
 def threeTwoOne : (6 : ℕ).Partition := Nat.Partition.ofSums 6 {3, 2, 1} (by simp)
+
 /-- Definitional expansion of `SymmetricFunction.threeTwoOne`. -/
 theorem threeTwoOne_def : threeTwoOne = Nat.Partition.ofSums 6 {3, 2, 1} (by simp) := (rfl)
+
 /-- The parts multiset of `SymmetricFunction.threeTwoOne` is `{3, 2, 1}`. -/
 @[simp, grind =] theorem threeTwoOne_parts : threeTwoOne.parts = {3, 2, 1} := by
   simp [threeTwoOne_def, Multiset.filter_eq_self]
+
 private lemma sort_parts_threeTwoOne : threeTwoOne.parts.sort (· ≥ ·) = [3, 2, 1] := by
   rw [threeTwoOne_parts, Multiset.insert_eq_cons, Multiset.sort_cons _ _ _ (by simp),
     Multiset.insert_eq_cons, Multiset.sort_cons _ _ _ (by simp), Multiset.sort_singleton]
+
 private lemma rowLen_threeTwoOne (i : ℕ) : (YoungDiagram.ofPartition threeTwoOne).rowLen i =
     ([3, 2, 1] : List ℕ).getD i 0 := by
   rw [YoungDiagram.rowLen_ofPartition, sort_parts_threeTwoOne]
+
 private lemma rowLen_twoOne (i : ℕ) :
     (YoungDiagram.ofPartition (TauCeti.Nat.Partition.singletonSecondRow 1)).rowLen i =
       ([2, 1] : List ℕ).getD i 0 := by
   rw [YoungDiagram.rowLen_ofPartition, TauCeti.Nat.Partition.sort_parts_singletonSecondRow]
+
 private lemma mem_sdiff_threeTwoOne_twoOne (i j : ℕ) :
     (i, j) ∈ (YoungDiagram.ofPartition threeTwoOne).cells \
         (YoungDiagram.ofPartition (TauCeti.Nat.Partition.singletonSecondRow 1)).cells ↔
@@ -579,15 +628,18 @@ private lemma mem_sdiff_threeTwoOne_twoOne (i j : ℕ) :
   simp only [Finset.mem_sdiff, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
     rowLen_threeTwoOne, rowLen_twoOne]
   rcases i with _ | _ | _ | i <;> rcases j with _ | _ | _ | j <;> simp
+
 private lemma card_filter_triple {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) (p : α → Prop) [DecidablePred p] :
     ({x ∈ ({a, b, c} : Finset α) | p x}).card =
       (if p a then 1 else 0) + (if p b then 1 else 0) + (if p c then 1 else 0) := by
   simp only [Finset.filter_insert, Finset.filter_singleton]
   split_ifs <;> simp [Finset.card_insert_of_notMem, *]
+
 private def mkLRFun (b : Bool) (i j : ℕ) : ℕ :=
   if i = 0 ∧ j = 2 then 0 else if i = 1 ∧ j = 1 then (if b then 1 else 0)
   else if i = 2 ∧ j = 0 then (if b then 0 else 1) else 0
+
 /-- **Non-trivial Littlewood–Richardson multiplicity witness**:
 $c^{(3,2,1)}_{(2,1),(2,1)} = 2$. -/
 theorem littlewoodRichardsonCoeff_twoOne_twoOne_threeTwoOne :
@@ -679,15 +731,18 @@ theorem littlewoodRichardsonCoeff_twoOne_twoOne_threeTwoOne :
       right_inv := fun b ↦ by
         change decide ((mkLR b).1 1 1 = 1) = b; rw [hmk]; cases b <;> rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
+
 /-- **Pieri witness in `S_4`**: $c^{(2,2)}_{(2),(2)} = 1$. -/
 theorem littlewoodRichardsonCoeff_two_two_twoTwo :
     littlewoodRichardsonCoeff (Nat.Partition.indiscrete 2) (Nat.Partition.indiscrete 2)
       _root_.Nat.Partition.twoTwo = 1 := by
   rw [littlewoodRichardsonCoeff_indiscrete,
     ite_eq_left _root_.Nat.Partition.interlacedBy_twoTwo_indiscrete_two]
+
 private def mkSSYTFun (b : Bool) (i j : ℕ) : ℕ :=
   if i = 0 ∧ j = 0 then 0 else if i = 0 ∧ j = 1 then (if b then 1 else 2)
   else if i = 1 ∧ j = 0 then (if b then 2 else 1) else 0
+
 /-- **Non-trivial Kostka multiplicity witness**: $K_{(2,1),(1,1,1)} = 2$. -/
 theorem kostkaNumber_singletonSecondRow_one_ones_three :
     kostkaNumber (TauCeti.Nat.Partition.singletonSecondRow 1)
@@ -760,6 +815,7 @@ theorem kostkaNumber_singletonSecondRow_one_ones_three :
       right_inv := fun b ↦ by
         change decide ((mkSSYT b).1 0 1 = 1) = b; rw [hmk]; cases b <;> rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
+
 /-- **Concrete `3 × 3` Jacobi–Trudi witness** for $s_{(2,1)}$ in `TauCeti.SymmetricFunction R`. -/
 theorem of_stableSchur_singletonSecondRow_one_eq_det_fin_three (R : Type*) [CommRing R] :
     (DirectSum.of _ 3 (stableSchur R (TauCeti.Nat.Partition.singletonSecondRow 1)) :
@@ -770,6 +826,7 @@ theorem of_stableSchur_singletonSecondRow_one_eq_det_fin_three (R : Type*) [Comm
     rw [TauCeti.Nat.Partition.singletonSecondRow_parts]; decide
   rw [of_stableSchur_eq_det_stableHsymmInt (R := R) _ hcard]
   congr 1; ext i j : 1; simp only [Matrix.of_apply, rowLen_twoOne]; fin_cases i <;> simp
+
 /-- **Concrete inverse Kostka identity**: $s_{(2,1)} = h_{(2,1)} - h_{(3)}$ in
 `TauCeti.stableSymmetricSubmodule R 3`. -/
 theorem stableSchur_singletonSecondRow_one (R : Type*) [CommRing R] :

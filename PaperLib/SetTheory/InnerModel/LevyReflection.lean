@@ -78,13 +78,16 @@ theorem isClosed_iff_dirSupClosed {s : Set Ordinal.{u}} : IsClosed s ↔ DirSupC
     exact (equivShrink d).symm.iSup_comp (g := Subtype.val)
   · exact hs (Set.range_subset_iff.mpr hf) (Set.range_nonempty f)
       (isChain_of_trichotomous _).directedOn (isLUB_ciSup bddAbove_of_small)
+
 /-- A subset of `Ordinal.{u}` satisfies `IsClub` iff it is closed and not bounded above. -/
 theorem isClub_iff_isClosed_and_not_bddAbove {s : Set Ordinal.{u}} :
     IsClub s ↔ IsClosed s ∧ ¬ BddAbove s := by
   rw [isClub_iff, isClosed_iff_dirSupClosed, not_bddAbove_iff_isCofinal]
+
 /-- No singleton subset of `Ordinal.{u}` is a club set. -/
 theorem not_isClub_singleton (a : Ordinal.{u}) : ¬ IsClub ({a} : Set Ordinal.{u}) := fun h ↦
   (isClub_iff_isClosed_and_not_bddAbove.mp h).2 (bddAbove_singleton (a := a))
+
 /-- Non-tautology witness: `{0}` is a nonempty closed set of ordinals that is not a club. -/
 theorem exists_nonempty_isClosed_not_isClub :
     ∃ s : Set Ordinal.{u}, s.Nonempty ∧ IsClosed s ∧ ¬ IsClub s :=
@@ -103,10 +106,12 @@ def IsCumulativeFiltration (W : Ordinal.{u} → ZFSet.{u}) (M : ZFClass.{u}) : P
   Monotone W ∧
     (∀ ⦃o : Ordinal.{u}⦄, Order.IsSuccLimit o → W o = ZFSet.iUnion fun a : Set.Iio o ↦ W a.1) ∧
     (⋃ α : Ordinal.{u}, (W α : ZFClass.{u})) = M
+
 theorem isCumulativeFiltration_def (W : Ordinal.{u} → ZFSet.{u}) (M : ZFClass.{u}) :
     IsCumulativeFiltration W M = (Monotone W ∧
       (∀ ⦃o : Ordinal.{u}⦄, Order.IsSuccLimit o → W o = ZFSet.iUnion fun a : Set.Iio o ↦ W a.1) ∧
       (⋃ α : Ordinal.{u}, (W α : ZFClass.{u})) = M) := rfl
+
 @[grind =] theorem isCumulativeFiltration_iff {W : Ordinal.{u} → ZFSet.{u}} {M : ZFClass.{u}} :
     IsCumulativeFiltration W M ↔ Monotone W ∧
       (∀ ⦃o : Ordinal.{u}⦄, Order.IsSuccLimit o → W o = ZFSet.iUnion fun a : Set.Iio o ↦ W a.1) ∧
@@ -118,40 +123,50 @@ variable {W : Ordinal.{u} → ZFSet.{u}} {M : ZFClass.{u}}
 
 /-- Monotonicity projection of `ZFClass.IsCumulativeFiltration`. -/
 theorem IsCumulativeFiltration.monotone (hW : IsCumulativeFiltration W M) : Monotone W := hW.1
+
 /-- If `α ≤ β`, then `W α ⊆ W β` along any cumulative filtration. -/
 theorem IsCumulativeFiltration.subset_of_le (hW : IsCumulativeFiltration W M)
     {α β : Ordinal.{u}} (hαβ : α ≤ β) : W α ⊆ W β := hW.monotone hαβ
+
 /-- Class-coercion monotonicity of `ZFClass.IsCumulativeFiltration`. -/
 theorem IsCumulativeFiltration.coe_subset_coe_of_le (hW : IsCumulativeFiltration W M)
     {α β : Ordinal.{u}} (hαβ : α ≤ β) : (W α : ZFClass.{u}) ⊆ W β := hW.subset_of_le hαβ
+
 /-- Limit-ordinal continuity projection of `ZFClass.IsCumulativeFiltration`. -/
 theorem IsCumulativeFiltration.eq_iUnion_of_isSuccLimit (hW : IsCumulativeFiltration W M)
     {o : Ordinal.{u}} (ho : Order.IsSuccLimit o) :
     W o = ZFSet.iUnion fun a : Set.Iio o ↦ W a.1 := hW.2.1 ho
+
 /-- Membership in `W o` at a limit ordinal `o` holds iff membership holds at some stage `< o`. -/
 theorem IsCumulativeFiltration.mem_of_isSuccLimit_iff (hW : IsCumulativeFiltration W M)
     {o : Ordinal.{u}} (ho : Order.IsSuccLimit o) {x : ZFSet.{u}} :
     x ∈ W o ↔ ∃ a < o, x ∈ W a := by
   rw [hW.eq_iUnion_of_isSuccLimit ho, ZFSet.mem_iUnion]
   exact ⟨fun ⟨a, ha⟩ ↦ ⟨a.1, a.2, ha⟩, fun ⟨a, hao, ha⟩ ↦ ⟨⟨a, hao⟩, ha⟩⟩
+
 /-- Exhaustion projection of `ZFClass.IsCumulativeFiltration`. -/
 theorem IsCumulativeFiltration.iUnion_eq (hW : IsCumulativeFiltration W M) :
     (⋃ α : Ordinal.{u}, (W α : ZFClass.{u})) = M := hW.2.2
+
 /-- Every stage `W α` of a cumulative filtration of `M` is a subclass of `M`. -/
 theorem IsCumulativeFiltration.coe_subset (hW : IsCumulativeFiltration W M) (α : Ordinal.{u}) :
     (W α : ZFClass.{u}) ⊆ M :=
   hW.iUnion_eq ▸ Set.subset_iUnion (fun β : Ordinal.{u} ↦ (W β : ZFClass.{u})) α
+
 /-- Every element of `W α` belongs to the ambient class `M`. -/
 theorem IsCumulativeFiltration.mem_class (hW : IsCumulativeFiltration W M)
     {α : Ordinal.{u}} {x : ZFSet.{u}} (hx : x ∈ W α) : x ∈ M := hW.coe_subset α hx
+
 /-- Every element of `M` appears in `W α` for some ordinal `α`. -/
 theorem IsCumulativeFiltration.exists_mem (hW : IsCumulativeFiltration W M)
     {x : ZFSet.{u}} (hx : x ∈ M) : ∃ α : Ordinal.{u}, x ∈ W α := by
   rw [← hW.iUnion_eq, Set.mem_iUnion] at hx; exact hx
+
 /-- Membership in `M` is equivalent to membership in some stage `W α`. -/
 theorem IsCumulativeFiltration.mem_iff_exists_mem (hW : IsCumulativeFiltration W M)
     {x : ZFSet.{u}} : x ∈ M ↔ ∃ α : Ordinal.{u}, x ∈ W α :=
   ⟨hW.exists_mem, fun ⟨_, hx⟩ ↦ hW.mem_class hx⟩
+
 /-- Any finite subset `s` of `M` is contained in `W α` for some ordinal `α ≥ β`. -/
 theorem IsCumulativeFiltration.exists_finset_subset (hW : IsCumulativeFiltration W M)
     (s : Finset ZFSet.{u}) (hs : (s : Set ZFSet.{u}) ⊆ M) (β : Ordinal.{u}) :
@@ -166,6 +181,7 @@ theorem IsCumulativeFiltration.exists_finset_subset (hW : IsCumulativeFiltration
     rcases Finset.mem_insert.mp hx with rfl | hxs
     · exact hW.subset_of_le (le_max_right _ _) hy₂
     · exact hW.subset_of_le (le_max_left _ _) (hs₁ x hxs)
+
 /-- Any finite tuple `ps : Fin m → M` lies in `W α` for some ordinal `α ≥ β`. -/
 theorem IsCumulativeFiltration.exists_tuple_mem (hW : IsCumulativeFiltration W M)
     {m : ℕ} (ps : Fin m → M) (β : Ordinal.{u}) :
@@ -189,6 +205,7 @@ private lemma isSuccLimit_csSup_of_notMem {S : Set Ordinal.{u}}
     exact hnot (h0.symm ▸ ha0 ▸ ha)
   · obtain ⟨a, haS, hba⟩ := (lt_csSup_iff hS_bdd hS_ne).mp hb
     exact ⟨a, hba, (le_csSup hS_bdd haS).lt_of_ne fun heq ↦ hnot (heq ▸ haS)⟩
+
 /-- Continuity of a cumulative filtration at `sSup S` for any nonempty bounded `S ⊆ Ordinal.{u}`. -/
 theorem IsCumulativeFiltration.coe_csSup_eq_biUnion (hW : IsCumulativeFiltration W M)
     {S : Set Ordinal.{u}} (hS_ne : S.Nonempty) (hS_bdd : BddAbove S) :
@@ -201,6 +218,7 @@ theorem IsCumulativeFiltration.coe_csSup_eq_biUnion (hW : IsCumulativeFiltration
       (hW.mem_of_isSuccLimit_iff (isSuccLimit_csSup_of_notMem hS_ne hS_bdd hmem)).mp hx
     obtain ⟨α, hαS, hbα⟩ := (lt_csSup_iff hS_bdd hS_ne).mp hbo
     exact Set.mem_iUnion₂.mpr ⟨α, hαS, hW.subset_of_le hbα.le hxb⟩
+
 /-- Continuity of a cumulative filtration along any nonempty small-indexed supremum of ordinals. -/
 theorem IsCumulativeFiltration.iSup_eq_iUnion (hW : IsCumulativeFiltration W M)
     {ι : Type v} [Small.{u} ι] [Nonempty ι] (f : ι → Ordinal.{u}) :
@@ -212,11 +230,13 @@ theorem IsCumulativeFiltration.iSup_eq_iUnion (hW : IsCumulativeFiltration W M)
   simp only [SetLike.mem_coe, Set.mem_iUnion, ZFSet.mem_iUnion] at hcsup ⊢
   exact ⟨fun hx ↦ let ⟨_, ⟨i, rfl⟩, hxi⟩ := hcsup.mp hx; ⟨i, hxi⟩,
     fun ⟨i, hxi⟩ ↦ hcsup.mpr ⟨f i, ⟨i, rfl⟩, hxi⟩⟩
+
 /-- Membership in `W (⨆ i, f i)` for a nonempty small index type `ι`. -/
 theorem IsCumulativeFiltration.mem_iSup_iff (hW : IsCumulativeFiltration W M)
     {ι : Type v} [Small.{u} ι] [Nonempty ι] {f : ι → Ordinal.{u}} {x : ZFSet.{u}} :
     x ∈ W (⨆ i, f i) ↔ ∃ i : ι, x ∈ W (f i) := by
   rw [hW.iSup_eq_iUnion f, ZFSet.mem_iUnion]
+
 /-- Every finite tuple in `W (⨆ i, f i)` already lies in `W (f i)` for a single index `i : ι`. -/
 theorem IsCumulativeFiltration.exists_index_of_tuple_mem_iSup (hW : IsCumulativeFiltration W M)
     {ι : Type v} [Small.{u} ι] [Nonempty ι] (f : ι → Ordinal.{u})
@@ -230,12 +250,14 @@ theorem IsCumulativeFiltration.exists_index_of_tuple_mem_iSup (hW : IsCumulative
     rcases le_total (f i₁) (f i₂) with hle | hle
     · exact ⟨i₂, Fin.lastCases hi₂ fun k ↦ hW.subset_of_le hle (hi₁ k)⟩
     · exact ⟨i₁, Fin.lastCases (hW.subset_of_le hle hi₂) hi₁⟩
+
 /-- Non-tautology witness: the constant empty hierarchy is not a cumulative filtration of `univ`. -/
 theorem not_isCumulativeFiltration_const_empty_univ :
     ¬ IsCumulativeFiltration (fun _ : Ordinal.{u} ↦ (∅ : ZFSet.{u})) (Set.univ : ZFClass.{u}) := by
   intro h
   obtain ⟨_, hmem⟩ := h.exists_mem (trivial : (∅ : ZFSet.{u}) ∈ (Set.univ : ZFClass.{u}))
   exact ZFSet.notMem_empty ∅ hmem
+
 /-- Sharpness of limit continuity: there exists a monotone family of sets exhausting `Set.univ` that
 fails limit continuity at `ω` and is therefore not a cumulative filtration. -/
 theorem exists_monotone_iUnion_eq_not_isCumulativeFiltration :
@@ -282,15 +304,18 @@ open FirstOrder FirstOrder.Language
 def ReflectsFormula {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     {W M : ZFClass.{u}} (hWM : W ⊆ M) : Prop :=
   ∀ xs : Fin n → W, φ.Realize default xs ↔ φ.Realize default (Set.inclusion hWM ∘ xs)
+
 theorem reflectsFormula_def {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula φ hWM =
       ∀ xs : Fin n → W, φ.Realize default xs ↔ φ.Realize default (Set.inclusion hWM ∘ xs) := rfl
+
 @[grind =] theorem reflectsFormula_iff {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} :
     ReflectsFormula φ hWM ↔
       ∀ xs : Fin n → W, φ.Realize default xs ↔ φ.Realize default (Set.inclusion hWM ∘ xs) :=
   Iff.rfl
+
 /-- For parameter-free bounded formulas (`α = Empty`), `ReflectsFormula` coincides with
 `ZFClass.IsAbsolute`. -/
 theorem reflectsFormula_iff_isAbsolute {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
@@ -300,24 +325,30 @@ theorem reflectsFormula_iff_isAbsolute {n : ℕ} {φ : Language.set.BoundedFormu
   · rw [Subsingleton.elim v default, Subsingleton.elim (Set.inclusion hWM ∘ default) default]
     exact h xs
   · simpa [Subsingleton.elim (Set.inclusion hWM ∘ default) default] using h default xs
+
 /-- Pointwise realization equivalence projection of `ZFClass.ReflectsFormula`. -/
 theorem ReflectsFormula.realize_iff {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} (h : ReflectsFormula φ hWM) (xs : Fin n → W) :
     φ.Realize default xs ↔ φ.Realize default (Set.inclusion hWM ∘ xs) := h xs
+
 @[simp] theorem reflectsFormula_refl {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     (M : ZFClass.{u}) : ReflectsFormula φ (Set.Subset.rfl : M ⊆ M) := fun _ ↦ Iff.rfl
 
 @[simp] theorem reflectsFormula_falsum {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (.falsum : Language.set.BoundedFormula Empty n) hWM := fun _ ↦ Iff.rfl
+
 @[simp] theorem reflectsFormula_bot {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (⊥ : Language.set.BoundedFormula Empty n) hWM := fun _ ↦ Iff.rfl
+
 @[simp] theorem reflectsFormula_equal {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) : ReflectsFormula (.equal t₁ t₂) hWM := fun xs ↦ by
   simp only [BoundedFormula.Realize, ← Subsingleton.elim (Set.inclusion hWM ∘ default) default,
     ← Sum.comp_elim, realize_term_inclusion, (Set.inclusion_injective hWM).eq_iff]
+
 @[simp] theorem reflectsFormula_bdEqual {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (t₁.bdEqual t₂) hWM := reflectsFormula_equal t₁ t₂ hWM
+
 @[simp] theorem reflectsFormula_rel {n l : ℕ} (R : Language.set.Relations l)
     (ts : Fin l → Language.set.Term (Empty ⊕ Fin n)) {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (.rel R ts) hWM := fun xs ↦ by
@@ -325,37 +356,45 @@ theorem ReflectsFormula.realize_iff {n : ℕ} {φ : Language.set.BoundedFormula 
   simp only [BoundedFormula.Realize, relMap_memSymb,
     ← Subsingleton.elim (Set.inclusion hWM ∘ default) default, ← Sum.comp_elim,
     realize_term_inclusion]
+
 @[simp] theorem reflectsFormula_bdMem {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (t₁.bdMem t₂) hWM := reflectsFormula_rel _ _ hWM
+
 /-- Reflection is preserved under implication when both operands are reflected. -/
 theorem ReflectsFormula.imp {n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M}
     (h₁ : ReflectsFormula φ₁ hWM) (h₂ : ReflectsFormula φ₂ hWM) :
     ReflectsFormula (φ₁.imp φ₂) hWM := fun xs ↦ by
   simp only [BoundedFormula.realize_imp, h₁ xs, h₂ xs]
+
 /-- Reflection is preserved under negation. -/
 theorem ReflectsFormula.not {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} (h : ReflectsFormula φ hWM) :
     ReflectsFormula φ.not hWM := h.imp (reflectsFormula_bot hWM)
+
 @[simp] theorem reflectsFormula_top {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormula (⊤ : Language.set.BoundedFormula Empty n) hWM :=
   (reflectsFormula_bot hWM).not
+
 /-- Reflection is preserved under conjunction `⊓` when both operands are reflected. -/
 theorem ReflectsFormula.inf {n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M}
     (h₁ : ReflectsFormula φ₁ hWM) (h₂ : ReflectsFormula φ₂ hWM) :
     ReflectsFormula (φ₁ ⊓ φ₂) hWM := (h₁.imp h₂.not).not
+
 /-- Reflection is preserved under disjunction `⊔` when both operands are reflected. -/
 theorem ReflectsFormula.sup {n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M}
     (h₁ : ReflectsFormula φ₁ hWM) (h₂ : ReflectsFormula φ₂ hWM) :
     ReflectsFormula (φ₁ ⊔ φ₂) hWM := h₁.not.imp h₂
+
 /-- Reflection is preserved under bi-implication `BoundedFormula.iff`. -/
 theorem ReflectsFormula.iff {n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M}
     (h₁ : ReflectsFormula φ₁ hWM) (h₂ : ReflectsFormula φ₂ hWM) :
     ReflectsFormula (φ₁.iff φ₂) hWM := (h₁.imp h₂).inf (h₂.imp h₁)
+
 /-- Every quantifier-free bounded $\mathcal{L}_{\in}$-formula is reflected along any `W ⊆ M`. -/
 theorem _root_.FirstOrder.Language.BoundedFormula.IsQF.reflectsFormula {n : ℕ}
     {φ : Language.set.BoundedFormula Empty n} (hφ : φ.IsQF)
@@ -367,6 +406,7 @@ theorem _root_.FirstOrder.Language.BoundedFormula.IsQF.reflectsFormula {n : ℕ}
     · exact reflectsFormula_equal t₁ t₂ hWM
     · exact reflectsFormula_rel R ts hWM
   | imp _ _ ih₁ ih₂ => exact ih₁.imp ih₂
+
 /-- Every $\Delta_0$ bounded $\mathcal{L}_{\in}$-formula is reflected along any end-extension. -/
 theorem _root_.FirstOrder.Language.BoundedFormula.IsDelta0.reflectsFormula_of_isEndExtension
     {n : ℕ} {φ : Language.set.BoundedFormula Empty n} (hφ : φ.IsDelta0)
@@ -383,55 +423,70 @@ def HereditarilyReflects : ∀ {n : ℕ}, Language.set.BoundedFormula Empty n �
   | _, .imp φ₁ φ₂, _, _, hWM =>
       ReflectsFormula (φ₁.imp φ₂) hWM ∧ HereditarilyReflects φ₁ hWM ∧ HereditarilyReflects φ₂ hWM
   | _, .all ψ, _, _, hWM => ReflectsFormula ψ.all hWM ∧ HereditarilyReflects ψ hWM
+
 theorem hereditarilyReflects_falsum_def {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.falsum : Language.set.BoundedFormula Empty n) hWM =
       ReflectsFormula (⊥ : Language.set.BoundedFormula Empty n) hWM := rfl
+
 theorem hereditarilyReflects_equal_def {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.equal t₁ t₂) hWM = ReflectsFormula (t₁.bdEqual t₂) hWM := rfl
+
 theorem hereditarilyReflects_rel_def {n l : ℕ} (R : Language.set.Relations l)
     (ts : Fin l → Language.set.Term (Empty ⊕ Fin n)) {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.rel R ts) hWM = ReflectsFormula (.rel R ts) hWM := rfl
+
 theorem hereditarilyReflects_imp_def {n : ℕ} (φ₁ φ₂ : Language.set.BoundedFormula Empty n)
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (φ₁.imp φ₂) hWM = (ReflectsFormula (φ₁.imp φ₂) hWM ∧
       HereditarilyReflects φ₁ hWM ∧ HereditarilyReflects φ₂ hWM) := rfl
+
 theorem hereditarilyReflects_all_def {n : ℕ} (ψ : Language.set.BoundedFormula Empty (n + 1))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects ψ.all hWM = (ReflectsFormula ψ.all hWM ∧ HereditarilyReflects ψ hWM) :=
   rfl
+
 @[simp] theorem hereditarilyReflects_falsum {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.falsum : Language.set.BoundedFormula Empty n) hWM :=
   reflectsFormula_bot hWM
+
 @[simp] theorem hereditarilyReflects_bot {n : ℕ} {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (⊥ : Language.set.BoundedFormula Empty n) hWM := reflectsFormula_bot hWM
+
 @[simp] theorem hereditarilyReflects_equal {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.equal t₁ t₂) hWM := reflectsFormula_bdEqual t₁ t₂ hWM
+
 @[simp] theorem hereditarilyReflects_bdEqual {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (t₁.bdEqual t₂) hWM := reflectsFormula_bdEqual t₁ t₂ hWM
+
 @[simp] theorem hereditarilyReflects_rel {n l : ℕ} (R : Language.set.Relations l)
     (ts : Fin l → Language.set.Term (Empty ⊕ Fin n)) {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (.rel R ts) hWM := reflectsFormula_rel R ts hWM
+
 @[simp] theorem hereditarilyReflects_bdMem {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     HereditarilyReflects (t₁.bdMem t₂) hWM := reflectsFormula_bdMem t₁ t₂ hWM
+
 /-- Hereditary reflection of `φ` implies top-level reflection `ReflectsFormula φ hWM`. -/
 theorem HereditarilyReflects.reflectsFormula {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} (h : HereditarilyReflects φ hWM) : ReflectsFormula φ hWM := by
   cases φ with
   | falsum | equal _ _ | rel _ _ => exact h
   | imp _ _ | all _ => exact h.1
+
 @[simp] theorem hereditarilyReflects_imp_iff {n : ℕ} {φ₁ φ₂ : Language.set.BoundedFormula Empty n}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} :
     HereditarilyReflects (φ₁.imp φ₂) hWM ↔
       HereditarilyReflects φ₁ hWM ∧ HereditarilyReflects φ₂ hWM :=
   ⟨fun h ↦ h.2, fun ⟨h₁, h₂⟩ ↦ ⟨h₁.reflectsFormula.imp h₂.reflectsFormula, h₁, h₂⟩⟩
+
 @[simp] theorem hereditarilyReflects_all_iff {n : ℕ}
     {ψ : Language.set.BoundedFormula Empty (n + 1)} {W M : ZFClass.{u}} {hWM : W ⊆ M} :
     HereditarilyReflects ψ.all hWM ↔ ReflectsFormula ψ.all hWM ∧ HereditarilyReflects ψ hWM :=
   Iff.rfl
+
 @[simp] theorem hereditarilyReflects_refl {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     (M : ZFClass.{u}) : HereditarilyReflects φ (Set.Subset.rfl : M ⊆ M) := by
   induction φ with
@@ -442,27 +497,34 @@ theorem HereditarilyReflects.reflectsFormula {n : ℕ} {φ : Language.set.Bounde
 /-- `ReflectsFormulas Φ hWM` asserts that `W ⊆ M` hereditarily reflects every formula in `Φ`. -/
 def ReflectsFormulas (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) : Prop := ∀ p ∈ Φ, HereditarilyReflects p.2 hWM
+
 theorem reflectsFormulas_def (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormulas Φ hWM = ∀ p ∈ Φ, HereditarilyReflects p.2 hWM := rfl
+
 @[grind =] theorem reflectsFormulas_iff {Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)}
     {W M : ZFClass.{u}} {hWM : W ⊆ M} :
     ReflectsFormulas Φ hWM ↔ ∀ p ∈ Φ, HereditarilyReflects p.2 hWM := Iff.rfl
+
 @[simp] theorem reflectsFormulas_nil {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormulas [] hWM := fun _ hp ↦ (List.not_mem_nil hp).elim
+
 @[simp] theorem reflectsFormulas_cons (p : Σ n : ℕ, Language.set.BoundedFormula Empty n)
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormulas (p :: Φ) hWM ↔ HereditarilyReflects p.2 hWM ∧ ReflectsFormulas Φ hWM :=
   List.forall_mem_cons
+
 @[simp] theorem reflectsFormulas_append
     (Φ₁ Φ₂ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n))
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormulas (Φ₁ ++ Φ₂) hWM ↔ ReflectsFormulas Φ₁ hWM ∧ ReflectsFormulas Φ₂ hWM :=
   List.forall_mem_append
+
 /-- Reflecting a singleton formula list `[p]` is equivalent to hereditarily reflecting `p.2`. -/
 theorem reflectsFormulas_singleton (p : Σ n : ℕ, Language.set.BoundedFormula Empty n)
     {W M : ZFClass.{u}} (hWM : W ⊆ M) :
     ReflectsFormulas [p] hWM ↔ HereditarilyReflects p.2 hWM := by simp
+
 @[simp] theorem reflectsFormulas_refl (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n))
     (M : ZFClass.{u}) : ReflectsFormulas Φ (Set.Subset.rfl : M ⊆ M) :=
   fun p _ ↦ hereditarilyReflects_refl p.2 M
@@ -473,16 +535,22 @@ def allSubformulas : ∀ {n : ℕ}, Language.set.BoundedFormula Empty n →
   | _, .falsum | _, .equal _ _ | _, .rel _ _ => []
   | _, .imp φ₁ φ₂ => allSubformulas φ₁ ++ allSubformulas φ₂
   | k, .all ψ => ⟨k, ψ⟩ :: allSubformulas ψ
+
 @[simp] theorem allSubformulas_falsum {n : ℕ} :
     allSubformulas (.falsum : Language.set.BoundedFormula Empty n) = [] := rfl
+
 @[simp] theorem allSubformulas_bot {n : ℕ} :
     allSubformulas (⊥ : Language.set.BoundedFormula Empty n) = [] := rfl
+
 @[simp] theorem allSubformulas_equal {n : ℕ} (t₁ t₂ : Language.set.Term (Empty ⊕ Fin n)) :
     allSubformulas (.equal t₁ t₂) = [] := rfl
+
 @[simp] theorem allSubformulas_rel {n l : ℕ} (R : Language.set.Relations l)
     (ts : Fin l → Language.set.Term (Empty ⊕ Fin n)) : allSubformulas (.rel R ts) = [] := rfl
+
 @[simp] theorem allSubformulas_imp {n : ℕ} (φ₁ φ₂ : Language.set.BoundedFormula Empty n) :
     allSubformulas (φ₁.imp φ₂) = allSubformulas φ₁ ++ allSubformulas φ₂ := rfl
+
 @[simp] theorem allSubformulas_all {n : ℕ} (ψ : Language.set.BoundedFormula Empty (n + 1)) :
     allSubformulas ψ.all = ⟨n, ψ⟩ :: allSubformulas ψ := rfl
 
@@ -513,6 +581,7 @@ theorem hereditarilyReflects_iff_forall_allSubformulas {n : ℕ}
         rw [Fin.comp_snoc] at haM; exact ha haM
       · refine (hψ.reflectsFormula (Fin.snoc xs a)).mpr ?_
         rw [Fin.comp_snoc]; exact hM_all (Set.inclusion hWM a)
+
 /-- **Tarski–Vaught witness criterion for `ReflectsFormulas`**. -/
 theorem reflectsFormulas_iff_forall_allSubformulas
     {Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)} {W M : ZFClass.{u}} {hWM : W ⊆ M} :
@@ -522,6 +591,7 @@ theorem reflectsFormulas_iff_forall_allSubformulas
           ∃ a : W, ¬ q.2.Realize default
             (Fin.snoc (Set.inclusion hWM ∘ xs) (Set.inclusion hWM a)) :=
   forall₂_congr fun _ _ ↦ hereditarilyReflects_iff_forall_allSubformulas
+
 /-- Non-tautology witness: $W = \{\emptyset\} \subseteq V$ does not reflect $\exists v_1,\, v_0
 \dot{\in} v_1$ in `Set.univ`. -/
 theorem exists_not_reflectsFormula :
@@ -561,6 +631,7 @@ private def witnessSet (hW : IsCumulativeFiltration W M) {k : ℕ}
   {γ : Ordinal.{u} | (∃ b : M, ¬ ψ.Realize default (Fin.snoc xs b)) →
     ∃ a : (W γ : ZFClass.{u}),
       ¬ ψ.Realize default (Fin.snoc xs (Set.inclusion (hW.coe_subset γ) a))}
+
 private lemma witnessSet_nonempty (hW : IsCumulativeFiltration W M) {k : ℕ}
     (ψ : Language.set.BoundedFormula Empty (k + 1)) (xs : Fin k → M) :
     (witnessSet hW ψ xs).Nonempty := by
@@ -568,18 +639,22 @@ private lemma witnessSet_nonempty (hW : IsCumulativeFiltration W M) {k : ℕ}
   · obtain ⟨b, hb⟩ := h; obtain ⟨γ₀, hγ₀⟩ := hW.exists_mem b.2
     exact ⟨γ₀, fun _ ↦ ⟨⟨b.1, hγ₀⟩, hb⟩⟩
   · exact ⟨0, fun h' ↦ (h h').elim⟩
+
 private noncomputable def witnessStage (hW : IsCumulativeFiltration W M) {k : ℕ}
     (ψ : Language.set.BoundedFormula Empty (k + 1)) (xs : Fin k → M) : Ordinal.{u} :=
   sInf (witnessSet hW ψ xs)
+
 private lemma witnessStage_spec (hW : IsCumulativeFiltration W M) {k : ℕ}
     (ψ : Language.set.BoundedFormula Empty (k + 1)) (xs : Fin k → M)
     (hb : ∃ b : M, ¬ ψ.Realize default (Fin.snoc xs b)) :
     ∃ a : (W (witnessStage hW ψ xs) : ZFClass.{u}),
       ¬ ψ.Realize default (Fin.snoc xs (Set.inclusion (hW.coe_subset _) a)) :=
   csInf_mem (witnessSet_nonempty hW ψ xs) hb
+
 private noncomputable def stepOne (hW : IsCumulativeFiltration W M)
     (q : Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1)) (ξ : Ordinal.{u}) : Ordinal.{u} :=
   ⨆ xs : Fin q.1 → (W ξ : ZFClass.{u}), witnessStage hW q.2 (Set.inclusion (hW.coe_subset ξ) ∘ xs)
+
 private lemma witnessStage_le_stepOne (hW : IsCumulativeFiltration W M)
     (q : Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1)) (ξ : Ordinal.{u})
     (xs : Fin q.1 → (W ξ : ZFClass.{u})) :
@@ -587,16 +662,19 @@ private lemma witnessStage_le_stepOne (hW : IsCumulativeFiltration W M)
   have : Small.{u} (W ξ : ZFClass.{u}) := ZFSet.small_coe (W ξ)
   have : Small.{u} (Fin q.1 → (W ξ : ZFClass.{u})) := inferInstance
   exact le_ciSup Ordinal.bddAbove_of_small xs
+
 private noncomputable def stepList (hW : IsCumulativeFiltration W M) :
     List (Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1)) → Ordinal.{u} → Ordinal.{u}
   | [], ξ => ξ + 1
   | q :: qs, ξ => max (stepOne hW q ξ) (stepList hW qs ξ)
+
 private lemma lt_stepList (hW : IsCumulativeFiltration W M)
     (Ψ : List (Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1))) (ξ : Ordinal.{u}) :
     ξ < stepList hW Ψ ξ := by
   induction Ψ with
   | nil => exact Order.lt_succ ξ
   | cons _ _ ih => exact ih.trans_le (le_max_right _ _)
+
 private lemma stepOne_le_stepList_of_mem (hW : IsCumulativeFiltration W M)
     {q : Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1)}
     {Ψ : List (Σ k : ℕ, Language.set.BoundedFormula Empty (k + 1))}
@@ -606,6 +684,7 @@ private lemma stepOne_le_stepList_of_mem (hW : IsCumulativeFiltration W M)
   | cons _ _ ih =>
     exact (List.mem_cons.mp hq).elim (fun h ↦ h ▸ le_max_left _ _)
       fun h ↦ (ih h).trans (le_max_right _ _)
+
 private lemma isSuccLimit_iSup_nat_of_strictMono {ξ : ℕ → Ordinal.{u}} (hξ : StrictMono ξ) :
     Order.IsSuccLimit (⨆ m : ℕ, ξ m) := by
   have hbdd : BddAbove (Set.range ξ) := Ordinal.bddAbove_of_small
@@ -642,6 +721,7 @@ theorem IsCumulativeFiltration.exists_isSuccLimit_gt_reflectsFormulas
       xs_m).trans (stepOne_le_stepList_of_mem hW (List.mem_flatMap.mpr ⟨p, hp, hq⟩) (ξ m))
   refine ⟨⟨a_γ.1, hW.subset_of_le (hγ_le_next.trans (le_ciSup hbdd (m + 1))) a_γ.2⟩, ?_⟩
   simpa only [← hxs_eq] using ha_γ
+
 /-- **Montague–Lévy Reflection (Single-Formula Hereditary Limit Form)**. -/
 theorem IsCumulativeFiltration.exists_isSuccLimit_gt_hereditarilyReflects
     (hW : IsCumulativeFiltration W M) {n : ℕ}
@@ -649,6 +729,7 @@ theorem IsCumulativeFiltration.exists_isSuccLimit_gt_hereditarilyReflects
     ∃ α > β, Order.IsSuccLimit α ∧ HereditarilyReflects φ (hW.coe_subset α) := by
   obtain ⟨α, hβα, hlim, hrefl⟩ := hW.exists_isSuccLimit_gt_reflectsFormulas [⟨n, φ⟩] β
   exact ⟨α, hβα, hlim, (reflectsFormulas_singleton ⟨n, φ⟩ (hW.coe_subset α)).mp hrefl⟩
+
 /-- **Montague–Lévy Reflection (Single-Formula Form)**. -/
 theorem IsCumulativeFiltration.exists_gt_reflectsFormula (hW : IsCumulativeFiltration W M) {n : ℕ}
     (φ : Language.set.BoundedFormula Empty n) (β : Ordinal.{u}) :
@@ -665,6 +746,7 @@ private lemma realize_relabel_inr_append {m n : ℕ} {N : Type*} [Language.set.S
       (Sum.inr : Fin m → Empty ⊕ Fin m)) = ps := funext fun i ↦ Fin.append_left ps xs i
   have hright : Fin.append ps xs ∘ Fin.natAdd m = xs := funext fun i ↦ Fin.append_right ps xs i
   rw [hleft, hright]
+
 /-- **Parameterized Montague–Lévy Reflection for Finite Parameter Tuples**: given
 `φ : BoundedFormula (Fin m) n`, `ps : Fin m → M`, and `β : Ordinal.{u}`, there exist a limit
 ordinal `α > β` and lifted parameters `ps' : Fin m → W α` such that `W α` reflects `φ[ps', ·]`. -/
@@ -694,6 +776,7 @@ private lemma realize_relabel_id_formula {m n : ℕ} {N : Type*} [Language.set.S
   have hcast : ((vs ∘ Fin.cast (Nat.add_zero n)) ∘ Fin.castAdd 0) = vs :=
     funext fun _ ↦ congrArg vs (Fin.ext rfl)
   rw [hcast, Subsingleton.elim ((vs ∘ Fin.cast (Nat.add_zero n)) ∘ Fin.natAdd n) default]; rfl
+
 /-- **Parameterized Montague–Lévy Reflection for Class-Parameterized Formulas**: any formula
 `φ : Formula (M ⊕ Fin n)` restricts to a set-stage formula `φ_α : Formula (W α ⊕ Fin n)` at a
 limit ordinal `α > β` reflecting `φ` over `M` at all `xs : Fin n → W α`. -/
@@ -743,11 +826,13 @@ theorem IsCumulativeFiltration.isClosed_reflectsFormulas (hW : IsCumulativeFiltr
   obtain ⟨a_i, ha_i⟩ := (reflectsFormulas_iff_forall_allSubformulas.mp (hf i)) p hp q hq xs_i
     (hxs_eq.symm ▸ hb)
   exact ⟨⟨a_i.1, hW.subset_of_le (le_ciSup hbdd i) a_i.2⟩, hxs_eq ▸ ha_i⟩
+
 /-- Directed-supremum closure of the set of reflecting stages. -/
 theorem IsCumulativeFiltration.dirSupClosed_reflectsFormulas (hW : IsCumulativeFiltration W M)
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :
     DirSupClosed {α : Ordinal.{u} | ReflectsFormulas Φ (hW.coe_subset α)} :=
   Ordinal.isClosed_iff_dirSupClosed.mp (hW.isClosed_reflectsFormulas Φ)
+
 /-- Unboundedness (`¬ BddAbove`) of the set of reflecting stages in `Ordinal.{u}`. -/
 theorem IsCumulativeFiltration.not_bddAbove_reflectsFormulas (hW : IsCumulativeFiltration W M)
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :
@@ -755,12 +840,14 @@ theorem IsCumulativeFiltration.not_bddAbove_reflectsFormulas (hW : IsCumulativeF
   rintro ⟨β, hβ⟩
   obtain ⟨α, hβα, _, hrefl⟩ := hW.exists_isSuccLimit_gt_reflectsFormulas Φ β
   exact hβα.not_ge (hβ hrefl)
+
 /-- **Clubness of Reflecting Stages**: reflecting stages of `Φ` form a club in `Ordinal.{u}`. -/
 theorem IsCumulativeFiltration.isClub_reflectsFormulas (hW : IsCumulativeFiltration W M)
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :
     IsClub {α : Ordinal.{u} | ReflectsFormulas Φ (hW.coe_subset α)} :=
   Ordinal.isClub_iff_isClosed_and_not_bddAbove.mpr
     ⟨hW.isClosed_reflectsFormulas Φ, hW.not_bddAbove_reflectsFormulas Φ⟩
+
 /-- Any nonempty bounded set `S` of `Φ`-reflecting stages has a `Φ`-reflecting supremum `sSup S`. -/
 theorem IsCumulativeFiltration.csSup_mem_reflectsFormulas (hW : IsCumulativeFiltration W M)
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) {S : Set Ordinal.{u}}
@@ -768,6 +855,7 @@ theorem IsCumulativeFiltration.csSup_mem_reflectsFormulas (hW : IsCumulativeFilt
     (hS_ne : S.Nonempty) (hS_bdd : BddAbove S) :
     ReflectsFormulas Φ (hW.coe_subset (sSup S)) :=
   (hW.isClub_reflectsFormulas Φ).csSup_mem hS hS_ne hS_bdd
+
 /-- Clubness of reflecting stages for a single bounded $\mathcal{L}_{\in}$-formula. -/
 theorem IsCumulativeFiltration.isClub_hereditarilyReflects (hW : IsCumulativeFiltration W M)
     {n : ℕ} (φ : Language.set.BoundedFormula Empty n) :
@@ -789,18 +877,21 @@ theorem isCumulativeFiltration_vonNeumann :
     IsCumulativeFiltration ZFSet.vonNeumann (Set.univ : ZFClass.{u}) :=
   ⟨ZFSet.vonNeumann_strictMono.monotone,
     fun _ ho ↦ ZFSet.vonNeumann_of_isSuccPrelimit ho.isSuccPrelimit, ZFSet.iUnion_vonNeumann⟩
+
 /-- **Montague–Lévy Reflection in $V$ (Limit Form)**. -/
 theorem exists_isSuccLimit_gt_reflectsFormulas_vonNeumann
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) (β : Ordinal.{u}) :
     ∃ α > β, Order.IsSuccLimit α ∧
       ReflectsFormulas Φ (isCumulativeFiltration_vonNeumann.coe_subset α) :=
   isCumulativeFiltration_vonNeumann.exists_isSuccLimit_gt_reflectsFormulas Φ β
+
 /-- **Club Reflection in $V$**: `Φ`-reflecting stages of `ZFSet.vonNeumann` form a club. -/
 theorem isClub_reflectsFormulas_vonNeumann
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :
     IsClub {α : Ordinal.{u} |
       ReflectsFormulas Φ (isCumulativeFiltration_vonNeumann.coe_subset α)} :=
   isCumulativeFiltration_vonNeumann.isClub_reflectsFormulas Φ
+
 /-- Non-vacuity witness pairing with `ZFClass.exists_not_reflectsFormula`: there exists a nonempty
 transitive limit stage `ZFSet.vonNeumann α` hereditarily reflecting $\exists v_1,\, v_0 \dot{\in}
 v_1$ in `Set.univ`. -/
@@ -819,34 +910,45 @@ theorem exists_nonempty_reflectsFormula :
 /-- The *rank slice* `rankSlice M α` ($M_\alpha = M \cap V_\alpha$) of `M : ZFClass.{u}`. -/
 noncomputable def rankSlice (M : ZFClass.{u}) (α : Ordinal.{u}) : ZFSet.{u} :=
   (ZFSet.vonNeumann α).sep (· ∈ M)
+
 theorem rankSlice_def (M : ZFClass.{u}) (α : Ordinal.{u}) :
     rankSlice M α = (ZFSet.vonNeumann α).sep (· ∈ M) := rfl
+
 @[simp, grind =] theorem mem_rankSlice_iff {M : ZFClass.{u}} {α : Ordinal.{u}} {x : ZFSet.{u}} :
     x ∈ rankSlice M α ↔ x ∈ ZFSet.vonNeumann α ∧ x ∈ M := ZFSet.mem_sep
+
 @[simp, norm_cast] theorem coe_rankSlice (M : ZFClass.{u}) (α : Ordinal.{u}) :
     (rankSlice M α : ZFClass.{u}) = M ∩ ZFSet.vonNeumann α := by ext x; simp [and_comm]
+
 /-- Every rank slice `rankSlice M α` is a subset of `ZFSet.vonNeumann α`. -/
 theorem rankSlice_subset_vonNeumann (M : ZFClass.{u}) (α : Ordinal.{u}) :
     rankSlice M α ⊆ ZFSet.vonNeumann α := fun _ hx ↦ (mem_rankSlice_iff.mp hx).1
+
 @[simp] theorem rankSlice_zero (M : ZFClass.{u}) : rankSlice M 0 = ∅ := by ext x; simp
+
 @[simp] theorem empty_rankSlice (α : Ordinal.{u}) : rankSlice (∅ : ZFClass.{u}) α = ∅ := by
   ext x; simp
+
 @[simp] theorem univ_rankSlice (α : Ordinal.{u}) :
     rankSlice (Set.univ : ZFClass.{u}) α = ZFSet.vonNeumann α := by ext x; simp
+
 /-- Monotonicity of `ZFClass.rankSlice` in the class argument. -/
 theorem rankSlice_mono_class {M N : ZFClass.{u}} (hMN : M ⊆ N) (α : Ordinal.{u}) :
     rankSlice M α ⊆ rankSlice N α :=
   fun _ hx ↦ mem_rankSlice_iff.mpr ⟨(mem_rankSlice_iff.mp hx).1, hMN (mem_rankSlice_iff.mp hx).2⟩
+
 /-- Monotonicity of `rankSlice M` in the ordinal stage `α`. -/
 theorem rankSlice_monotone (M : ZFClass.{u}) : Monotone (rankSlice M) :=
   fun _ _ hαβ _ hx ↦ mem_rankSlice_iff.mpr
     ⟨ZFSet.vonNeumann_subset_of_le hαβ (mem_rankSlice_iff.mp hx).1, (mem_rankSlice_iff.mp hx).2⟩
+
 /-- Whenever `M` is a transitive class, every rank slice `rankSlice M α` is a transitive set. -/
 theorem IsTransitiveClass.isTransitive_rankSlice {M : ZFClass.{u}} (hM : IsTransitiveClass M)
     (α : Ordinal.{u}) : (rankSlice M α).IsTransitive := fun _ hy _ hzy ↦
   mem_rankSlice_iff.mpr
     ⟨(ZFSet.isTransitive_vonNeumann α).mem_trans hzy (mem_rankSlice_iff.mp hy).1,
       hM.mem_of_mem (mem_rankSlice_iff.mp hy).2 hzy⟩
+
 /-- For every class `M : ZFClass.{u}`, `rankSlice M` is a continuous cumulative filtration of `M`.
 -/
 theorem isCumulativeFiltration_rankSlice (M : ZFClass.{u}) :
@@ -861,12 +963,14 @@ theorem isCumulativeFiltration_rankSlice (M : ZFClass.{u}) :
     simp only [Set.mem_iUnion, coe_rankSlice, Set.mem_inter_iff, SetLike.mem_coe]
     exact ⟨fun ⟨_, hxM, _⟩ ↦ hxM, fun hxM ↦
       let ⟨α, hα⟩ := ZFSet.exists_mem_vonNeumann x; ⟨α, hxM, hα⟩⟩
+
 /-- **Montague–Lévy Reflection on Class Rank Slices (Limit Form)**. -/
 theorem exists_isSuccLimit_gt_reflectsFormulas_rankSlice (M : ZFClass.{u})
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) (β : Ordinal.{u}) :
     ∃ α > β, Order.IsSuccLimit α ∧
       ReflectsFormulas Φ ((isCumulativeFiltration_rankSlice M).coe_subset α) :=
   (isCumulativeFiltration_rankSlice M).exists_isSuccLimit_gt_reflectsFormulas Φ β
+
 /-- **Parameterized Montague–Lévy Reflection on Class Rank Slices**. -/
 theorem exists_gt_restrict_formula_reflects_rankSlice (M : ZFClass.{u}) {n : ℕ}
     (φ : Language.set.Formula (M ⊕ Fin n)) (β : Ordinal.{u}) :
@@ -877,12 +981,14 @@ theorem exists_gt_restrict_formula_reflects_rankSlice (M : ZFClass.{u}) {n : ℕ
             φ.Realize (Sum.elim id
               (Set.inclusion ((isCumulativeFiltration_rankSlice M).coe_subset α) ∘ xs)) :=
   (isCumulativeFiltration_rankSlice M).exists_gt_restrict_formula_reflects φ β
+
 /-- **Order-Topological Closure of Reflecting Rank Slices**. -/
 theorem isClosed_reflectsFormulas_rankSlice (M : ZFClass.{u})
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :
     IsClosed {α : Ordinal.{u} |
       ReflectsFormulas Φ ((isCumulativeFiltration_rankSlice M).coe_subset α)} :=
   (isCumulativeFiltration_rankSlice M).isClosed_reflectsFormulas Φ
+
 /-- **Club Reflection on Class Rank Slices**. -/
 theorem isClub_reflectsFormulas_rankSlice (M : ZFClass.{u})
     (Φ : List (Σ n : ℕ, Language.set.BoundedFormula Empty n)) :

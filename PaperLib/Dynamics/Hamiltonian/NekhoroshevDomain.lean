@@ -104,34 +104,50 @@ noncomputable def stdBasisC (j : ι) : ι → ℂ :=
   Prod.ext (toRealVec_ofRealVec x.1) (toRealVec_ofRealVec x.2)
 
 @[simp] lemma ofRealVecN_zero : ofRealVecN (0 : EuclideanSpace ℝ ι) = 0 := by funext i; simp
+
 @[simp] lemma ofRealVecN_add (x y : EuclideanSpace ℝ ι) :
     ofRealVecN (x + y) = ofRealVecN x + ofRealVecN y := by funext i; simp
+
 @[simp] lemma ofRealVecN_sub (x y : EuclideanSpace ℝ ι) :
     ofRealVecN (x - y) = ofRealVecN x - ofRealVecN y := by funext i; simp
+
 @[simp] lemma ofRealVec_neg (x : EuclideanSpace ℝ ι) :
     ofRealVecN (-x) = -ofRealVecN x := by funext i; simp
+
 @[simp] lemma ofRealVecN_smul (c : ℝ) (x : EuclideanSpace ℝ ι) :
     ofRealVecN (c • x) = c • ofRealVecN x := by funext i; simp [Complex.real_smul]
+
 @[simp] lemma toRealVec_zero : toRealVec (0 : ι → ℂ) = 0 := by ext i; simp
+
 @[simp] lemma toRealVec_add (z w : ι → ℂ) :
     toRealVec (z + w) = toRealVec z + toRealVec w := by ext i; simp
+
 @[simp] lemma toRealVec_sub (z w : ι → ℂ) :
     toRealVec (z - w) = toRealVec z - toRealVec w := by ext i; simp
+
 @[simp] lemma toRealVec_neg (z : ι → ℂ) : toRealVec (-z) = -toRealVec z := by ext i; simp
+
 @[simp] lemma toRealVec_smul (c : ℝ) (z : ι → ℂ) :
     toRealVec (c • z) = c • toRealVec z := by ext i; simp
+
 @[simp] lemma star_ofRealVec (x : EuclideanSpace ℝ ι) :
     star (ofRealVecN x) = ofRealVecN x := by funext i; simp
+
 @[simp] lemma star_ofRealPhase (x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :
     star (ofRealPhase x) = ofRealPhase x :=
   Prod.ext (star_ofRealVec x.1) (star_ofRealVec x.2)
+
 @[simp] lemma twoPiLatticeC_apply (k : ι → ℤ) (i : ι) :
     twoPiLatticeC k i = ((2 * Real.pi * (k i : ℝ) : ℝ) : ℂ) := rfl
+
 @[simp] lemma ofRealVec_twoPiLatticeVec (k : ι → ℤ) :
     ofRealVecN (twoPiLatticeVec k) = twoPiLatticeC k := by funext i; simp [twoPiLatticeVec_ofLp]
+
 @[simp] lemma star_twoPiLatticeC (k : ι → ℤ) :
     star (twoPiLatticeC k) = twoPiLatticeC k := by funext i; simp
+
 @[simp] lemma twoPiLatticeC_zero : twoPiLatticeC (0 : ι → ℤ) = 0 := by funext i; simp
+
 @[simp] lemma twoPiLatticeC_neg (k : ι → ℤ) :
     twoPiLatticeC (-k) = -twoPiLatticeC k := by funext i; simp
 

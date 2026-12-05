@@ -74,16 +74,22 @@ namespace WordMSO
 variable {α : Type u}
 /-- Negation `¬φ`. -/
 def not {n m : ℕ} (φ : WordMSO α n m) : WordMSO α n m := .imp φ .bot
+
 /-- Truth `⊤`. -/
 def top {n m : ℕ} : WordMSO α n m := not .bot
+
 /-- Disjunction `φ ∨ ψ`. -/
 def or {n m : ℕ} (φ ψ : WordMSO α n m) : WordMSO α n m := .imp (not φ) ψ
+
 /-- Conjunction `φ ∧ ψ`. -/
 def and {n m : ℕ} (φ ψ : WordMSO α n m) : WordMSO α n m := not (.imp φ (not ψ))
+
 /-- Bi-implication `φ ↔ ψ`. -/
 def iff {n m : ℕ} (φ ψ : WordMSO α n m) : WordMSO α n m := and (.imp φ ψ) (.imp ψ φ)
+
 /-- Universal first-order quantifier `∀ x, φ`. -/
 def allFO {n m : ℕ} (φ : WordMSO α (n + 1) m) : WordMSO α n m := not (.exFO (not φ))
+
 /-- Universal monadic second-order quantifier `∀ X, φ`. -/
 def allSO {n m : ℕ} (φ : WordMSO α n (m + 1)) : WordMSO α n m := not (.exSO (not φ))
 
@@ -100,26 +106,40 @@ def Sat (w : List α) :
 section SimpLemmas
 variable (w : List α) {n m : ℕ} (ρv : Fin n → Fin w.length) (ρs : Fin m → Set (Fin w.length))
 @[simp] theorem sat_lt (i j) : Sat w ρv ρs (.lt i j) ↔ ρv i < ρv j := Iff.rfl
+
 @[simp] theorem sat_eq (i j) : Sat w ρv ρs (.eq i j) ↔ ρv i = ρv j := Iff.rfl
+
 @[simp] theorem sat_letter (a i) : Sat w ρv ρs (.letter a i) ↔ w[ρv i] = a := Iff.rfl
+
 @[simp] theorem sat_mem (i X) : Sat w ρv ρs (.mem i X) ↔ ρv i ∈ ρs X := Iff.rfl
+
 @[simp] theorem sat_bot : Sat w ρv ρs .bot ↔ False := Iff.rfl
+
 @[simp] theorem sat_imp (φ ψ : WordMSO α n m) :
     Sat w ρv ρs (.imp φ ψ) ↔ (Sat w ρv ρs φ → Sat w ρv ρs ψ) := Iff.rfl
+
 @[simp] theorem sat_exFO (φ : WordMSO α (n + 1) m) :
     Sat w ρv ρs (.exFO φ) ↔ ∃ p : Fin w.length, Sat w (Fin.cons p ρv) ρs φ := Iff.rfl
+
 @[simp] theorem sat_exSO (φ : WordMSO α n (m + 1)) :
     Sat w ρv ρs (.exSO φ) ↔ ∃ S : Set (Fin w.length), Sat w ρv (Fin.cons S ρs) φ := Iff.rfl
+
 @[simp] theorem sat_not (φ : WordMSO α n m) : Sat w ρv ρs (not φ) ↔ ¬Sat w ρv ρs φ := Iff.rfl
+
 @[simp] theorem sat_top : Sat w ρv ρs top ↔ True := by simp [top]
+
 @[simp] theorem sat_or (φ ψ : WordMSO α n m) :
     Sat w ρv ρs (or φ ψ) ↔ (Sat w ρv ρs φ ∨ Sat w ρv ρs ψ) := by simp [or]; tauto
+
 @[simp] theorem sat_and (φ ψ : WordMSO α n m) :
     Sat w ρv ρs (and φ ψ) ↔ (Sat w ρv ρs φ ∧ Sat w ρv ρs ψ) := by simp [and]
+
 @[simp] theorem sat_iff (φ ψ : WordMSO α n m) :
     Sat w ρv ρs (iff φ ψ) ↔ (Sat w ρv ρs φ ↔ Sat w ρv ρs ψ) := by simp [iff]; tauto
+
 @[simp] theorem sat_allFO (φ : WordMSO α (n + 1) m) :
     Sat w ρv ρs (allFO φ) ↔ ∀ p : Fin w.length, Sat w (Fin.cons p ρv) ρs φ := by simp [allFO]
+
 @[simp] theorem sat_allSO (φ : WordMSO α n (m + 1)) :
     Sat w ρv ρs (allSO φ) ↔ ∀ S : Set (Fin w.length), Sat w ρv (Fin.cons S ρs) φ := by
   simp [allSO]
@@ -127,10 +147,13 @@ end SimpLemmas
 
 /-- Language of finite words defined by a closed `WordMSO` sentence. -/
 def lang (φ : WordMSO α 0 0) : Language α := {w : List α | Sat w Fin.elim0 Fin.elim0 φ}
+
 @[simp] theorem mem_lang (φ : WordMSO α 0 0) (w : List α) :
     w ∈ lang φ ↔ Sat w Fin.elim0 Fin.elim0 φ := Iff.rfl
+
 /-- A formal language is MSO-definable if it is `lang φ` for some closed `WordMSO` sentence. -/
 def IsDefinable (L : Language α) : Prop := ∃ φ : WordMSO α 0 0, lang φ = L
+
 theorem isDefinable_def (L : Language α) :
     IsDefinable L ↔ ∃ φ : WordMSO α 0 0, lang φ = L := Iff.rfl
 
@@ -139,30 +162,43 @@ def IsFirstOrder : ∀ {n m : ℕ}, WordMSO α n m → Prop
   | _, _, .lt _ _ | _, _, .eq _ _ | _, _, .letter _ _ | _, _, .bot => True
   | _, _, .mem _ _ | _, _, .exSO _ => False
   | _, _, .imp φ ψ => IsFirstOrder φ ∧ IsFirstOrder ψ | _, _, .exFO φ => IsFirstOrder φ
+
 @[simp] theorem isFirstOrder_lt {n m} (i j : Fin n) :
     (WordMSO.lt (α := α) (n := n) (m := m) i j).IsFirstOrder := trivial
+
 @[simp] theorem isFirstOrder_eq {n m} (i j : Fin n) :
     (WordMSO.eq (α := α) (n := n) (m := m) i j).IsFirstOrder := trivial
+
 @[simp] theorem isFirstOrder_letter {n m} (a : α) (i : Fin n) :
     (WordMSO.letter (α := α) (n := n) (m := m) a i).IsFirstOrder := trivial
+
 @[simp] theorem isFirstOrder_mem {n m} (i : Fin n) (X : Fin m) :
     ¬(WordMSO.mem (α := α) (n := n) (m := m) i X).IsFirstOrder := id
+
 @[simp] theorem isFirstOrder_bot {n m} :
     (WordMSO.bot (α := α) (n := n) (m := m)).IsFirstOrder := trivial
+
 @[simp] theorem isFirstOrder_imp {n m} {φ ψ : WordMSO α n m} :
     (WordMSO.imp φ ψ).IsFirstOrder ↔ φ.IsFirstOrder ∧ ψ.IsFirstOrder := Iff.rfl
+
 @[simp] theorem isFirstOrder_exFO {n m} {φ : WordMSO α (n + 1) m} :
     (WordMSO.exFO φ).IsFirstOrder ↔ φ.IsFirstOrder := Iff.rfl
+
 @[simp] theorem isFirstOrder_exSO {n m} {φ : WordMSO α n (m + 1)} :
     ¬(WordMSO.exSO φ).IsFirstOrder := id
+
 @[simp] theorem isFirstOrder_not {n m} {φ : WordMSO α n m} :
     φ.not.IsFirstOrder ↔ φ.IsFirstOrder := by simp [not]
+
 @[simp] theorem isFirstOrder_top {n m} :
     (WordMSO.top (α := α) (n := n) (m := m)).IsFirstOrder := by simp [top]
+
 @[simp] theorem isFirstOrder_or {n m} {φ ψ : WordMSO α n m} :
     (φ.or ψ).IsFirstOrder ↔ φ.IsFirstOrder ∧ ψ.IsFirstOrder := by simp [or]
+
 @[simp] theorem isFirstOrder_and {n m} {φ ψ : WordMSO α n m} :
     (φ.and ψ).IsFirstOrder ↔ φ.IsFirstOrder ∧ ψ.IsFirstOrder := by simp [and]
+
 @[simp] theorem isFirstOrder_allFO {n m} {φ : WordMSO α (n + 1) m} :
     φ.allFO.IsFirstOrder ↔ φ.IsFirstOrder := by simp [allFO]
 end WordMSO
@@ -170,6 +206,7 @@ end WordMSO
 /-- First-order definability of a language in `FO(<, (P_a)_{a ∈ α})`. -/
 def WordFO.IsDefinable {α : Type u} (L : Language α) : Prop :=
   ∃ φ : WordMSO α 0 0, φ.IsFirstOrder ∧ WordMSO.lang φ = L
+
 theorem WordFO.isDefinable_def {α : Type u} (L : Language α) :
     WordFO.IsDefinable L ↔ ∃ φ : WordMSO α 0 0, φ.IsFirstOrder ∧ WordMSO.lang φ = L := Iff.rfl
 
@@ -178,6 +215,7 @@ preimage of a subset under a monoid homomorphism `List α → M` into a finite a
 def AperiodicMonoidRecognizable {α : Type u} (L : Language α) : Prop :=
   ∃ (M : Type u) (_ : Monoid M) (_ : Finite M), Semigroup.IsAperiodic M ∧
     ∃ (h : List α → M) (F : Set M), h [] = 1 ∧ (∀ u v, h (u ++ v) = h u * h v) ∧ L = h ⁻¹' F
+
 theorem aperiodicMonoidRecognizable_def {α : Type u} (L : Language α) :
     AperiodicMonoidRecognizable L ↔ ∃ (M : Type u) (_ : Monoid M) (_ : Finite M),
       Semigroup.IsAperiodic M ∧ ∃ (h : List α → M) (F : Set M),
@@ -186,19 +224,25 @@ theorem aperiodicMonoidRecognizable_def {α : Type u} (L : Language α) :
 /-! ## Section 2: Büchi–Elgot–Trakhtenbrot Theorem (`MSO ↔ Regular`) -/
 
 private noncomputable def decB (P : Prop) : Bool := @decide P (Classical.propDecidable P)
+
 private lemma decB_true (P : Prop) : decB P = true ↔ P :=
   @decide_eq_true_iff P (Classical.propDecidable P)
+
 private lemma decB_false (P : Prop) : decB P = false ↔ ¬P :=
   @decide_eq_false_iff_not P (Classical.propDecidable P)
+
 private lemma decB_eq {P Q : Prop} : decB P = decB Q ↔ (P ↔ Q) := by
   cases hP : decB P <;> cases hQ : decB Q <;> simp_all [decB_true, decB_false]
 
 private abbrev Track (α : Type u) (n m : ℕ) : Type u := α × (Fin n → Bool) × (Fin m → Bool)
+
 private noncomputable def encodeTrack {α : Type u} {n m : ℕ} (w : List α)
     (ρv : Fin n → Fin w.length) (ρs : Fin m → Set (Fin w.length)) : List (Track α n m) :=
   List.ofFn fun p : Fin w.length => (w[p], fun i => decB (ρv i = p), fun X => decB (p ∈ ρs X))
+
 private def validLang (α : Type u) (n m : ℕ) : Language (Track α n m) :=
   {t | ∀ i : Fin n, (t.map fun c => c.2.1 i).count true = 1}
+
 private def trackLang {α : Type u} {n m : ℕ} (φ : WordMSO α n m) : Language (Track α n m) :=
   {t | ∃ (w : List α) (ρv : Fin n → Fin w.length) (ρs : Fin m → Set (Fin w.length)),
     t = encodeTrack w ρv ρs ∧ φ.Sat w ρv ρs}
@@ -414,12 +458,14 @@ private lemma CompDFA.mem_accepts {α : Type u} (M : CompDFA α) (w : List α) :
 
 private def compPred {α : Type u} (P : α → Bool) : CompDFA α :=
   ⟨Bool, allPredDFA P, inferInstance, inferInstance, id, rfl⟩
+
 private lemma compPred_accepts {α : Type u} (P : α → Bool) (w : List α) :
     w ∈ (compPred P).dfa.accepts ↔ ∀ c ∈ w, P c = true := allPredDFA_accepts P w
 
 private def compBot {α : Type u} : CompDFA α :=
   ⟨Unit, ⟨fun _ _ => (), (), {s | (fun _ : Unit => false) s = true}⟩,
     inferInstance, inferInstance, fun _ => false, rfl⟩
+
 private lemma compBot_accepts {α : Type u} (w : List α) :
     w ∈ (compBot : CompDFA α).dfa.accepts ↔ False := by
   change (false = true) ↔ False; simp
@@ -444,11 +490,13 @@ private lemma compImp_accepts {α : Type u} (M₁ M₂ : CompDFA α) (w : List �
 private def compTrackValid (α : Type u) (n m : ℕ) : CompDFA (Track α n m) :=
   ⟨Fin n → Fin 3, trackValidDFA n m, inferInstance, inferInstance,
     fun f => (List.finRange n).all fun i => decide (f i = 1), rfl⟩
+
 private lemma compTrackValid_accepts {α : Type u} (n m : ℕ) (t : List (Track α n m)) :
     t ∈ (compTrackValid α n m).dfa.accepts ↔ t ∈ validLang α n m := trackValidDFA_accepts n m t
 
 private def compTrackLt (α : Type u) (n m : ℕ) (i j : Fin n) : CompDFA (Track α n m) :=
   ⟨Fin 3, trackLtDFA n m i j, inferInstance, inferInstance, fun s => decide (s = 1), rfl⟩
+
 private lemma compTrackLt_accepts {α : Type u} (n m : ℕ) (i j : Fin n) (t : List (Track α n m)) :
     t ∈ (compTrackLt α n m i j).dfa.accepts ↔ ∃ p : Fin t.length,
       (t[p.1]).2.1 i = true ∧ ∀ q : Fin t.length, q ≤ p → (t[q.1]).2.1 j = false :=
@@ -459,6 +507,7 @@ private def compTrackProj {α : Type u} {β : Type*} [Fintype α] [DecidableEq �
   let _ := M.fin; let _ := M.dec
   ⟨Finset M.σ, projDFA f M.dfa M.acc, inferInstance, inferInstance,
     fun S => decide (S.filter fun s => M.acc s = true).Nonempty, rfl⟩
+
 private lemma compTrackProj_accepts {α : Type u} {β : Type*} [Fintype α] [DecidableEq β]
     (f : α → β) (M : CompDFA α) (y : List β) :
     y ∈ (compTrackProj f M).dfa.accepts ↔ ∃ x : List α, x.map f = y ∧ x ∈ M.dfa.accepts := by
@@ -585,6 +634,7 @@ private lemma wordMSO_isRegular {α : Type u} [Finite α] (φ : WordMSO α 0 0) 
 
 private def bigAnd {α : Type u} {n m : ℕ} : List (WordMSO α n m) → WordMSO α n m
   | [] => .top | φ :: l => φ.and (bigAnd l)
+
 private lemma sat_bigAnd {α : Type u} {n m} (w : List α) (ρv : Fin n → Fin w.length)
     (ρs : Fin m → Set (Fin w.length)) (l : List (WordMSO α n m)) :
     (bigAnd l).Sat w ρv ρs ↔ ∀ φ ∈ l, φ.Sat w ρv ρs := by
@@ -592,6 +642,7 @@ private lemma sat_bigAnd {α : Type u} {n m} (w : List α) (ρv : Fin n → Fin 
 
 private def bigOr {α : Type u} {n m : ℕ} : List (WordMSO α n m) → WordMSO α n m
   | [] => .bot | φ :: l => φ.or (bigOr l)
+
 private lemma sat_bigOr {α : Type u} {n m} (w : List α) (ρv : Fin n → Fin w.length)
     (ρs : Fin m → Set (Fin w.length)) (l : List (WordMSO α n m)) :
     (bigOr l).Sat w ρv ρs ↔ ∃ φ ∈ l, φ.Sat w ρv ρs := by

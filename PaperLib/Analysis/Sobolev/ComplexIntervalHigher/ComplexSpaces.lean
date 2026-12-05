@@ -339,30 +339,44 @@ instance instIsScalarTowerRealComplex (Omega : Opens ℝ) (k : ℕ) :
 
 theorem re_mk {Omega : Opens ℝ} {k : ℕ}
     (uRe uIm : Wkp (volume : Measure ℝ) Omega 2 k) : (mk uRe uIm).re = uRe := rfl
+
 theorem im_mk {Omega : Opens ℝ} {k : ℕ}
     (uRe uIm : Wkp (volume : Measure ℝ) Omega 2 k) : (mk uRe uIm).im = uIm := rfl
+
 @[grind =] theorem mk_re_im {Omega : Opens ℝ} {k : ℕ} (u : WkpComplex Omega k) :
     mk u.re u.im = u := rfl
+
 @[simp, grind =] theorem re_zero {Omega : Opens ℝ} {k : ℕ} : (0 : WkpComplex Omega k).re = 0 := rfl
+
 @[simp, grind =] theorem im_zero {Omega : Opens ℝ} {k : ℕ} : (0 : WkpComplex Omega k).im = 0 := rfl
+
 @[simp, grind =] theorem re_add {Omega : Opens ℝ} {k : ℕ} (u v : WkpComplex Omega k) :
     (u + v).re = u.re + v.re := rfl
+
 @[simp, grind =] theorem im_add {Omega : Opens ℝ} {k : ℕ} (u v : WkpComplex Omega k) :
     (u + v).im = u.im + v.im := rfl
+
 @[simp, grind =] theorem re_sub {Omega : Opens ℝ} {k : ℕ} (u v : WkpComplex Omega k) :
     (u - v).re = u.re - v.re := rfl
+
 @[simp, grind =] theorem im_sub {Omega : Opens ℝ} {k : ℕ} (u v : WkpComplex Omega k) :
     (u - v).im = u.im - v.im := rfl
+
 @[simp, grind =] theorem re_neg {Omega : Opens ℝ} {k : ℕ} (u : WkpComplex Omega k) :
     (-u).re = -u.re := rfl
+
 @[simp, grind =] theorem im_neg {Omega : Opens ℝ} {k : ℕ} (u : WkpComplex Omega k) :
     (-u).im = -u.im := rfl
+
 @[simp, grind =] theorem re_smul_real {Omega : Opens ℝ} {k : ℕ} (r : ℝ)
     (u : WkpComplex Omega k) : (r • u).re = r • u.re := rfl
+
 @[simp, grind =] theorem im_smul_real {Omega : Opens ℝ} {k : ℕ} (r : ℝ)
     (u : WkpComplex Omega k) : (r • u).im = r • u.im := rfl
+
 @[simp, grind =] theorem re_smul {Omega : Opens ℝ} {k : ℕ} (c : ℂ) (u : WkpComplex Omega k) :
     (c • u).re = c.re • u.re - c.im • u.im := rfl
+
 @[simp, grind =] theorem im_smul {Omega : Opens ℝ} {k : ℕ} (c : ℂ) (u : WkpComplex Omega k) :
     (c • u).im = c.im • u.re + c.re • u.im := rfl
 
@@ -785,13 +799,18 @@ instance instNormedSpaceReal (a b : ℝ) : NormedSpace ℝ (H10Complex a b) wher
   norm_smul_le r u := norm_smul_le r u.val
 
 @[simp, grind =] theorem val_zero (a b : ℝ) : (0 : H10Complex a b).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {a b : ℝ} (u v : H10Complex a b) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg {a b : ℝ} (u : H10Complex a b) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub {a b : ℝ} (u v : H10Complex a b) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_smul_real {a b : ℝ} (r : ℝ) (u : H10Complex a b) :
     (r • u).val = r • u.val := rfl
+
 @[simp, grind =] theorem val_smul {a b : ℝ} (c : ℂ) (u : H10Complex a b) :
     (c • u).val = c • u.val := rfl
 
@@ -1058,13 +1077,18 @@ instance instNormedSpaceReal (a b : ℝ) : NormedSpace ℝ (H20Complex a b) wher
   norm_smul_le r u := norm_smul_le r u.val
 
 @[simp, grind =] theorem val_zero (a b : ℝ) : (0 : H20Complex a b).val = 0 := rfl
+
 @[simp, grind =] theorem val_add {a b : ℝ} (u v : H20Complex a b) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg {a b : ℝ} (u : H20Complex a b) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub {a b : ℝ} (u v : H20Complex a b) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_smul_real {a b : ℝ} (r : ℝ) (u : H20Complex a b) :
     (r • u).val = r • u.val := rfl
+
 @[simp, grind =] theorem val_smul {a b : ℝ} (c : ℂ) (u : H20Complex a b) :
     (c • u).val = c • u.val := rfl
 

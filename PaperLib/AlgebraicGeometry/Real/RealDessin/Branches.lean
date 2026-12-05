@@ -60,6 +60,7 @@ namespace RealDessin
 section MobiusUpperHalf
 
 private def rotMat : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 0]
+
 private def rotMatInv : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
 
 /-- The determinant-$1$ rotation matrix $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \in

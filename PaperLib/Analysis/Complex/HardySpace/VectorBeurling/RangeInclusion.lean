@@ -73,6 +73,7 @@ namespace PaperLib.HardySpace
 open _root_.HardySpace _root_.TauCeti
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev LinfT := Lp ℂ ∞ μT
 
 /-! ### Section 1: Douglas Commutant Lifting and Agler–McCarthy Range Inclusion -/

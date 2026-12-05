@@ -101,10 +101,13 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- Shifted pressure $Q_\varphi(\psi) = P(\varphi + \psi) - P(\varphi)$. -/
 def shiftedPressure (P : C(X, ℝ) → ℝ) (φ ψ : C(X, ℝ)) : ℝ := P (φ + ψ) - P φ
+
 lemma shiftedPressure_def (P : C(X, ℝ) → ℝ) (φ ψ : C(X, ℝ)) :
     shiftedPressure P φ ψ = P (φ + ψ) - P φ := rfl
+
 @[simp, grind =] theorem shiftedPressure_zero (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) :
     shiftedPressure P φ 0 = 0 := by simp [shiftedPressure_def]
+
 /-- Cocycle decomposition of `Dynamics.shiftedPressure` under sequential perturbations. -/
 theorem shiftedPressure_add (P : C(X, ℝ) → ℝ) (φ ψ₁ ψ₂ : C(X, ℝ)) :
     shiftedPressure P φ (ψ₁ + ψ₂) =
@@ -153,22 +156,28 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 /-- Fenchel–Legendre rate $I_{P,\varphi}(\mu) = \sup_\psi (\int \psi\,d\mu - Q_\varphi(\psi))$. -/
 noncomputable def fenchelRate (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) : EReal :=
   ⨆ ψ : C(X, ℝ), ((∫ x, ψ x ∂μ - shiftedPressure P φ ψ : ℝ) : EReal)
+
 lemma fenchelRate_def (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     fenchelRate P φ μ = ⨆ ψ : C(X, ℝ), ((∫ x, ψ x ∂μ - shiftedPressure P φ ψ : ℝ) : EReal) := rfl
+
 /-- Set-supremum expression for `Dynamics.fenchelRate`. -/
 theorem fenchelRate_eq_sSup (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     fenchelRate P φ μ =
       sSup {r : EReal | ∃ ψ : C(X, ℝ), r = ((∫ x, ψ x ∂μ - (P (φ + ψ) - P φ) : ℝ) : EReal)} := by
   rw [fenchelRate_def, ← sSup_range]; congr 1; ext r; simp [shiftedPressure_def, eq_comm]
+
 lemma le_fenchelRate (P : C(X, ℝ) → ℝ) (φ ψ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     ((∫ x, ψ x ∂μ - shiftedPressure P φ ψ : ℝ) : EReal) ≤ fenchelRate P φ μ :=
   le_iSup (fun χ : C(X, ℝ) ↦ ((∫ x, χ x ∂μ - shiftedPressure P φ χ : ℝ) : EReal)) ψ
+
 @[simp, grind =] lemma fenchelRate_le_iff {P : C(X, ℝ) → ℝ} {φ : C(X, ℝ)} {μ : ProbabilityMeasure X}
     {r : EReal} : fenchelRate P φ μ ≤ r ↔
       ∀ ψ : C(X, ℝ), ((∫ x, ψ x ∂μ - shiftedPressure P φ ψ : ℝ) : EReal) ≤ r := iSup_le_iff
+
 /-- `Dynamics.fenchelRate` is always nonnegative (witnessed by $\psi = 0$). -/
 theorem fenchelRate_nonneg (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     0 ≤ fenchelRate P φ μ := by simpa using le_fenchelRate P φ 0 μ
+
 /-- `Dynamics.fenchelRate` never takes the value `⊥`. -/
 theorem fenchelRate_ne_bot (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     fenchelRate P φ μ ≠ ⊥ :=
@@ -177,28 +186,35 @@ theorem fenchelRate_ne_bot (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : Probab
 /-- Dual generalized entropy $\hat{h}_P(\mu) = \inf_\psi (P(\psi) - \int \psi\,d\mu)$. -/
 noncomputable def fenchelEntropy (P : C(X, ℝ) → ℝ) (μ : ProbabilityMeasure X) : EReal :=
   ⨅ ψ : C(X, ℝ), ((P ψ - ∫ x, ψ x ∂μ : ℝ) : EReal)
+
 lemma fenchelEntropy_def (P : C(X, ℝ) → ℝ) (μ : ProbabilityMeasure X) :
     fenchelEntropy P μ = ⨅ ψ : C(X, ℝ), ((P ψ - ∫ x, ψ x ∂μ : ℝ) : EReal) := rfl
+
 /-- Set-infimum expression for `Dynamics.fenchelEntropy`. -/
 theorem fenchelEntropy_eq_sInf (P : C(X, ℝ) → ℝ) (μ : ProbabilityMeasure X) :
     fenchelEntropy P μ =
       sInf {r : EReal | ∃ ψ : C(X, ℝ), r = ((P ψ - ∫ x, ψ x ∂μ : ℝ) : EReal)} := by
   rw [fenchelEntropy_def, ← sInf_range]; congr 1; ext r; simp [eq_comm]
+
 lemma fenchelEntropy_le (P : C(X, ℝ) → ℝ) (ψ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     fenchelEntropy P μ ≤ ((P ψ - ∫ x, ψ x ∂μ : ℝ) : EReal) :=
   iInf_le (fun χ : C(X, ℝ) ↦ ((P χ - ∫ x, χ x ∂μ : ℝ) : EReal)) ψ
+
 @[simp, grind =] lemma le_fenchelEntropy_iff {P : C(X, ℝ) → ℝ} {μ : ProbabilityMeasure X}
     {r : EReal} : r ≤ fenchelEntropy P μ ↔
       ∀ ψ : C(X, ℝ), r ≤ ((P ψ - ∫ x, ψ x ∂μ : ℝ) : EReal) := le_iInf_iff
+
 /-- `Dynamics.fenchelEntropy` is bounded above by $P(0)$ and therefore never equals `⊤`. -/
 theorem fenchelEntropy_ne_top (P : C(X, ℝ) → ℝ) (μ : ProbabilityMeasure X) :
     fenchelEntropy P μ ≠ ⊤ :=
   ne_of_lt (lt_of_le_of_lt (by simpa using fenchelEntropy_le P 0 μ) (EReal.coe_lt_top (P 0)))
+
 /-- If $h(\mu) + \int \psi\,d\mu \le P(\psi)$ for all $\psi$, then $h(\mu) \le \hat{h}_P(\mu)$. -/
 theorem le_fenchelEntropy_of_freeEnergy_le {P : C(X, ℝ) → ℝ} {h : ProbabilityMeasure X → ℝ}
     {μ : ProbabilityMeasure X} (hle : ∀ ψ : C(X, ℝ), h μ + ∫ x, ψ x ∂μ ≤ P ψ) :
     ((h μ : ℝ) : EReal) ≤ fenchelEntropy P μ :=
   le_fenchelEntropy_iff.mpr fun ψ ↦ EReal.coe_le_coe_iff.mpr (le_sub_iff_add_le.mpr (hle ψ))
+
 /-- Tangent-functional law: $I_{P,\varphi}(\mu) = 0$ iff $\int \psi\,d\mu \le Q_\varphi(\psi)$. -/
 theorem fenchelRate_eq_zero_iff (P : C(X, ℝ) → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     fenchelRate P φ μ = 0 ↔ ∀ ψ : C(X, ℝ), ∫ x, ψ x ∂μ ≤ shiftedPressure P φ ψ :=
@@ -356,10 +372,13 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 /-- Free energy $h(\mu) + \int \varphi\,\mathrm{d}\mu$ of $\mu \in \mathcal{P}(X)$. -/
 noncomputable def probFreeEnergy (h : ProbabilityMeasure X → ℝ) (φ : C(X, ℝ))
     (μ : ProbabilityMeasure X) : ℝ := h μ + ∫ x, φ x ∂μ
+
 lemma probFreeEnergy_def (h : ProbabilityMeasure X → ℝ) (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     probFreeEnergy h φ μ = h μ + ∫ x, φ x ∂μ := rfl
+
 @[simp, grind =] theorem probFreeEnergy_zero (h : ProbabilityMeasure X → ℝ)
     (μ : ProbabilityMeasure X) : probFreeEnergy h 0 μ = h μ := by simp [probFreeEnergy_def]
+
 @[simp] theorem probFreeEnergy_const (h : ProbabilityMeasure X → ℝ) (c : ℝ)
     (μ : ProbabilityMeasure X) : probFreeEnergy h (ContinuousMap.const X c) μ = h μ + c := by
   simp [probFreeEnergy_def, integral_const, smul_eq_mul]
@@ -368,6 +387,7 @@ lemma probFreeEnergy_def (h : ProbabilityMeasure X → ℝ) (φ : C(X, ℝ)) (μ
 def IsEquilibriumStateOn (M : Set (ProbabilityMeasure X)) (h : ProbabilityMeasure X → ℝ)
     (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) : Prop :=
   μ ∈ M ∧ IsMaxOn (probFreeEnergy h φ) M μ
+
 lemma isEquilibriumStateOn_def (M : Set (ProbabilityMeasure X)) (h : ProbabilityMeasure X → ℝ)
     (φ : C(X, ℝ)) (μ : ProbabilityMeasure X) :
     IsEquilibriumStateOn M h φ μ = (μ ∈ M ∧ IsMaxOn (probFreeEnergy h φ) M μ) := rfl
@@ -657,19 +677,25 @@ variable {X : Type*}
 /-- Time-$T$ Birkhoff average $\varphi_T(x) = T^{-1}\int_0^T \varphi(g^s x)\,\mathrm{d}s$. -/
 noncomputable def birkhoffAvgPotential (g : ℝ → X → X) (φ : X → ℝ) (T : ℝ) (x : X) : ℝ :=
   T⁻¹ * flowBirkhoffIntegral g φ T x
+
 lemma birkhoffAvgPotential_def (g : ℝ → X → X) (φ : X → ℝ) (T : ℝ) (x : X) :
     birkhoffAvgPotential g φ T x = T⁻¹ * flowBirkhoffIntegral g φ T x := rfl
+
 @[simp, grind =] theorem birkhoffAvgPotential_zero_potential (g : ℝ → X → X) (T : ℝ) (x : X) :
     birkhoffAvgPotential g 0 T x = 0 := by simp [birkhoffAvgPotential_def]
+
 @[simp] theorem birkhoffAvgPotential_const (g : ℝ → X → X) (c : ℝ) {T : ℝ} (hT : T ≠ 0) (x : X) :
     birkhoffAvgPotential g (fun _ ↦ c) T x = c := by
   rw [birkhoffAvgPotential_def, flowBirkhoffIntegral_const]; field_simp
+
 @[simp, grind =] theorem birkhoffAvgPotential_smul (g : ℝ → X → X) (a : ℝ) (φ : X → ℝ) (T : ℝ)
     (x : X) : birkhoffAvgPotential g (a • φ) T x = a * birkhoffAvgPotential g φ T x := by
   rw [birkhoffAvgPotential_def, birkhoffAvgPotential_def, flowBirkhoffIntegral_smul]; ring
+
 @[simp, grind =] theorem birkhoffAvgPotential_neg_potential (g : ℝ → X → X) (φ : X → ℝ) (T : ℝ)
     (x : X) : birkhoffAvgPotential g (-φ) T x = -birkhoffAvgPotential g φ T x := by
   rw [birkhoffAvgPotential_def, birkhoffAvgPotential_def, flowBirkhoffIntegral_neg_potential]; ring
+
 theorem birkhoffAvgPotential_add_potential {g : ℝ → X → X} {φ ψ : X → ℝ}
     (hφ : IsOrbitContinuous g φ) (hψ : IsOrbitContinuous g ψ) (T : ℝ) (x : X) :
     birkhoffAvgPotential g (φ + ψ) T x =
@@ -679,8 +705,10 @@ theorem birkhoffAvgPotential_add_potential {g : ℝ → X → X} {φ ψ : X → 
 /-- Explicit smoothing transfer function $\eta_T(x) = T^{-1}\int_0^T \varphi^s(x)\,\mathrm{d}s$. -/
 noncomputable def birkhoffSmoothingTransfer (g : ℝ → X → X) (φ : X → ℝ) (T : ℝ) (x : X) : ℝ :=
   T⁻¹ * ∫ s in (0 : ℝ)..T, flowBirkhoffIntegral g φ s x
+
 lemma birkhoffSmoothingTransfer_def (g : ℝ → X → X) (φ : X → ℝ) (T : ℝ) (x : X) :
     birkhoffSmoothingTransfer g φ T x = T⁻¹ * ∫ s in (0 : ℝ)..T, flowBirkhoffIntegral g φ s x := rfl
+
 @[simp, grind =] theorem birkhoffSmoothingTransfer_zero_potential (g : ℝ → X → X) (T : ℝ) (x : X) :
     birkhoffSmoothingTransfer g 0 T x = 0 := by simp [birkhoffSmoothingTransfer_def]
 
@@ -829,14 +857,18 @@ section BinaryWitness
 /-- Binary Gibbs / Bernoulli pressure on `Fin 2`: $P(\psi) = \log(e^{\psi(0)} + e^{\psi(1)})$. -/
 noncomputable def binaryGibbsPressure (ψ : C(Fin 2, ℝ)) : ℝ :=
   Real.log (Real.exp (ψ 0) + Real.exp (ψ 1))
+
 lemma binaryGibbsPressure_def (ψ : C(Fin 2, ℝ)) :
     binaryGibbsPressure ψ = Real.log (Real.exp (ψ 0) + Real.exp (ψ 1)) := rfl
+
 @[simp, grind =] theorem binaryGibbsPressure_zero : binaryGibbsPressure 0 = Real.log 2 := by
   simp [binaryGibbsPressure_def, one_add_one_eq_two]
+
 /-- Monotonicity of `binaryGibbsPressure`. -/
 theorem monotone_binaryGibbsPressure : Monotone binaryGibbsPressure := fun _ _ h ↦
   Real.log_le_log (add_pos (Real.exp_pos _) (Real.exp_pos _))
     (add_le_add (Real.exp_le_exp.mpr (h 0)) (Real.exp_le_exp.mpr (h 1)))
+
 /-- Translation equivariance of `binaryGibbsPressure`. -/
 theorem binaryGibbsPressure_add_const (φ : C(Fin 2, ℝ)) (c : ℝ) :
     binaryGibbsPressure (φ + ContinuousMap.const (Fin 2) c) = binaryGibbsPressure φ + c := by
@@ -849,6 +881,7 @@ theorem binaryGibbsPressure_add_const (φ : C(Fin 2, ℝ)) (c : ℝ) :
 noncomputable def binaryShannonEntropy (μ : ProbabilityMeasure (Fin 2)) : ℝ :=
   Real.negMulLog (((μ : Measure (Fin 2)) {0}).toReal) +
     Real.negMulLog (((μ : Measure (Fin 2)) {1}).toReal)
+
 lemma binaryShannonEntropy_def (μ : ProbabilityMeasure (Fin 2)) :
     binaryShannonEntropy μ = Real.negMulLog (((μ : Measure (Fin 2)) {0}).toReal) +
       Real.negMulLog (((μ : Measure (Fin 2)) {1}).toReal) := rfl
@@ -927,41 +960,50 @@ theorem fenchelEntropy_binaryGibbsPressure (μ : ProbabilityMeasure (Fin 2)) :
 /-- The Dirac probability measure at `0 : Fin 2`. -/
 noncomputable def binaryDiracZeroProb : ProbabilityMeasure (Fin 2) :=
   ⟨Measure.dirac 0, Measure.dirac.isProbabilityMeasure⟩
+
 lemma binaryDiracZeroProb_def : (binaryDiracZeroProb : Measure (Fin 2)) = Measure.dirac 0 := rfl
+
 /-- The uniform probability measure $\frac{1}{2}\delta_0 + \frac{1}{2}\delta_1$ on `Fin 2`. -/
 noncomputable def binaryUniformProb : ProbabilityMeasure (Fin 2) :=
   ProbabilityMeasure.convexComb (show (2⁻¹ : ℝ≥0∞) + (2⁻¹ : ℝ≥0∞) = 1 by
       rw [← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)])
     binaryDiracZeroProb ⟨Measure.dirac 1, Measure.dirac.isProbabilityMeasure⟩
+
 lemma binaryUniformProb_def :
     (binaryUniformProb : Measure (Fin 2)) =
       (2⁻¹ : ℝ≥0∞) • Measure.dirac 0 + (2⁻¹ : ℝ≥0∞) • Measure.dirac 1 := by
   let δ1 : ProbabilityMeasure (Fin 2) := ⟨Measure.dirac 1, Measure.dirac.isProbabilityMeasure⟩
   change (ProbabilityMeasure.convexComb _ binaryDiracZeroProb δ1 : Measure (Fin 2)) = _
   rw [ProbabilityMeasure.toMeasure_convexComb, binaryDiracZeroProb_def]; rfl
+
 @[simp, grind =] theorem binaryShannonEntropy_binaryUniformProb :
     binaryShannonEntropy binaryUniformProb = Real.log 2 := by
   rw [binaryShannonEntropy_def, show ((binaryUniformProb : Measure (Fin 2)) {0}).toReal = 2⁻¹ by
       simp [binaryUniformProb_def], show ((binaryUniformProb : Measure (Fin 2)) {1}).toReal = 2⁻¹ by
       simp [binaryUniformProb_def], Real.negMulLog, Real.log_inv]; ring
+
 @[simp, grind =] theorem binaryShannonEntropy_binaryDiracZeroProb :
     binaryShannonEntropy binaryDiracZeroProb = 0 := by
   simp [binaryShannonEntropy_def, binaryDiracZeroProb_def]
+
 /-- At zero potential, the Fenchel rate of `binaryUniformProb` vanishes. -/
 theorem fenchelRate_binaryGibbsPressure_zero_uniform :
     fenchelRate binaryGibbsPressure 0 binaryUniformProb = 0 := by
   rw [fenchelRate_eq_zero_iff_fenchelEntropy_eq, fenchelEntropy_binaryGibbsPressure,
     binaryShannonEntropy_binaryUniformProb, binaryGibbsPressure_zero]; simp
+
 /-- At zero potential, the Fenchel rate of `binaryDiracZeroProb` equals $\log 2$. -/
 theorem fenchelRate_binaryGibbsPressure_zero_diracZero :
     fenchelRate binaryGibbsPressure 0 binaryDiracZeroProb = ((Real.log 2 : ℝ) : EReal) := by
   rw [fenchelRate_eq_of_fenchelEntropy_eq (fenchelEntropy_binaryGibbsPressure _),
     binaryShannonEntropy_binaryDiracZeroProb, binaryGibbsPressure_zero]; simp
+
 /-- Strict positivity of the Fenchel rate at `binaryDiracZeroProb`. -/
 theorem fenchelRate_binaryGibbsPressure_zero_diracZero_pos :
     (0 : EReal) < fenchelRate binaryGibbsPressure 0 binaryDiracZeroProb := by
   rw [fenchelRate_binaryGibbsPressure_zero_diracZero, ← EReal.coe_zero, EReal.coe_lt_coe_iff]
   exact Real.log_pos one_lt_two
+
 /-- Non-vacuity witness: `binaryUniformProb` is an equilibrium state on `Set.univ`. -/
 theorem isEquilibriumStateOn_binaryUniformProb :
     IsEquilibriumStateOn Set.univ binaryShannonEntropy 0 binaryUniformProb :=
@@ -970,6 +1012,7 @@ theorem isEquilibriumStateOn_binaryUniformProb :
     exact EReal.coe_le_coe_iff.mp <| by
       rw [← fenchelEntropy_binaryGibbsPressure μ, ← binaryGibbsPressure_zero]
       simpa using fenchelEntropy_le binaryGibbsPressure 0 μ⟩
+
 /-- Separating witness: `binaryDiracZeroProb` is not an equilibrium state on `Set.univ`. -/
 theorem not_isEquilibriumStateOn_binaryDiracZeroProb :
     ¬ IsEquilibriumStateOn Set.univ binaryShannonEntropy 0 binaryDiracZeroProb := fun h ↦ by

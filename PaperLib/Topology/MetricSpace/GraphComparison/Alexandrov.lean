@@ -163,17 +163,27 @@ def cycleGraphFourIsoCompleteBipartite :
     cycleGraphFourIsoCompleteBipartite.symm (Sum.inr 1) = 3 := by rfl
 
 private lemma cycleGraph_four_adj_01 : (cycleGraph 4).Adj 0 1 := by decide
+
 private lemma cycleGraph_four_adj_12 : (cycleGraph 4).Adj 1 2 := by decide
+
 private lemma cycleGraph_four_adj_23 : (cycleGraph 4).Adj 2 3 := by decide
+
 private lemma cycleGraph_four_adj_30 : (cycleGraph 4).Adj 3 0 := by decide
+
 private lemma cycleGraph_four_not_adj_02 : ¬ (cycleGraph 4).Adj 0 2 := by decide
+
 private lemma cycleGraph_four_not_adj_13 : ¬ (cycleGraph 4).Adj 1 3 := by decide
 
 private lemma starGraph_four_adj_01 : (starGraph (0 : Fin 4)).Adj 0 1 := by decide
+
 private lemma starGraph_four_adj_02 : (starGraph (0 : Fin 4)).Adj 0 2 := by decide
+
 private lemma starGraph_four_adj_03 : (starGraph (0 : Fin 4)).Adj 0 3 := by decide
+
 private lemma starGraph_four_not_adj_12 : ¬ (starGraph (0 : Fin 4)).Adj 1 2 := by decide
+
 private lemma starGraph_four_not_adj_23 : ¬ (starGraph (0 : Fin 4)).Adj 2 3 := by decide
+
 private lemma starGraph_four_not_adj_31 : ¬ (starGraph (0 : Fin 4)).Adj 3 1 := by decide
 
 private lemma euler_four_point_norm_sq {E : Type*} [SeminormedAddCommGroup E]

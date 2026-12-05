@@ -48,23 +48,29 @@ variable {D : Type*}
 -/
 def fixedBy (S : Set D) (H : Set (Function.End S)) : Set D :=
   {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a}
+
 theorem fixedBy_def (S : Set D) (H : Set (Function.End S)) :
     fixedBy S H = {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a} := by rfl
+
 @[simp, grind =] theorem mem_fixedBy_iff {S : Set D} {H : Set (Function.End S)} {a : D} :
     a ∈ fixedBy S H ↔ ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a := by rfl
 
 /-- Elements of `K : Set D` fixed inside `S` by every endomorphism in `H`. -/
 def fixedIn (S K : Set D) (H : Set (Function.End S)) : Set D := K ∩ fixedBy S H
+
 theorem fixedIn_def (S K : Set D) (H : Set (Function.End S)) :
     fixedIn S K H = K ∩ fixedBy S H := by rfl
+
 @[simp, grind =] theorem mem_fixedIn_iff {S K : Set D} {H : Set (Function.End S)} {a : D} :
     a ∈ fixedIn S K H ↔ a ∈ K ∧ a ∈ fixedBy S H := by rfl
 
 /-- Elements of `S : Set D` fixed pointwise by every permutation in `H : Set (Equiv.Perm S)`. -/
 def fixedByAut (S : Set D) (H : Set (Equiv.Perm S)) : Set D :=
   {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a}
+
 theorem fixedByAut_def (S : Set D) (H : Set (Equiv.Perm S)) :
     fixedByAut S H = {a : D | ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a} := by rfl
+
 @[simp, grind =] theorem mem_fixedByAut_iff {S : Set D} {H : Set (Equiv.Perm S)} {a : D} :
     a ∈ fixedByAut S H ↔ ∃ ha : a ∈ S, ∀ σ ∈ H, (σ ⟨a, ha⟩ : D) = a := by rfl
 
@@ -76,23 +82,30 @@ theorem fixedByAut_eq_fixedBy_image (S : Set D) (H : Set (Equiv.Perm S)) :
 
 theorem fixedBy_subset (S : Set D) (H : Set (Function.End S)) : fixedBy S H ⊆ S :=
   fun _ ⟨ha, _⟩ ↦ ha
+
 theorem fixedIn_subset_left (S K : Set D) (H : Set (Function.End S)) : fixedIn S K H ⊆ K :=
   Set.inter_subset_left
+
 theorem fixedIn_subset_right (S K : Set D) (H : Set (Function.End S)) : fixedIn S K H ⊆ S :=
   Set.inter_subset_right.trans (fixedBy_subset S H)
+
 @[simp] theorem fixedIn_self (S : Set D) (H : Set (Function.End S)) :
     fixedIn S S H = fixedBy S H := Set.inter_eq_right.mpr (fixedBy_subset S H)
+
 theorem fixedByAut_subset (S : Set D) (H : Set (Equiv.Perm S)) : fixedByAut S H ⊆ S :=
   fun _ ⟨ha, _⟩ ↦ ha
+
 @[simp] theorem fixedBy_empty (S : Set D) : fixedBy S ∅ = S := by
   ext a; simp only [mem_fixedBy_iff, Set.mem_empty_iff_false, false_implies, implies_true]
   exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
+
 @[simp] theorem fixedByAut_empty (S : Set D) : fixedByAut S ∅ = S := by
   ext a; simp only [mem_fixedByAut_iff, Set.mem_empty_iff_false, false_implies, implies_true]
   exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, trivial⟩⟩
 
 theorem fixedBy_anti (S : Set D) {H₁ H₂ : Set (Function.End S)} (h : H₁ ⊆ H₂) :
     fixedBy S H₂ ⊆ fixedBy S H₁ := fun _ ⟨ha, hx⟩ ↦ ⟨ha, fun σ hσ ↦ hx σ (h hσ)⟩
+
 theorem fixedByAut_anti (S : Set D) {H₁ H₂ : Set (Equiv.Perm S)} (h : H₁ ⊆ H₂) :
     fixedByAut S H₂ ⊆ fixedByAut S H₁ := fun _ ⟨ha, hx⟩ ↦ ⟨ha, fun σ hσ ↦ hx σ (h hσ)⟩
 
@@ -182,9 +195,11 @@ def galoisSubmonoid (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTS
   mul_mem' {σ τ} hσ hτ := ⟨(T.endSubmonoid hS).mul_mem hσ.1 hτ.1, fun a haK haS ↦ by
     have hτa : τ ⟨a, haS⟩ = ⟨a, haS⟩ := Subtype.ext (hτ.2 a haK haS)
     change (σ (τ ⟨a, haS⟩) : D) = a; rw [hτa]; exact hσ.2 a haK haS⟩
+
 theorem galoisSubmonoid_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (K : Set D) : (T.galoisSubmonoid hS K : Set (Function.End S)) = {σ : Function.End S |
       σ ∈ T.endSubmonoid hS ∧ ∀ a ∈ K, ∀ ha : a ∈ S, (σ ⟨a, ha⟩ : D) = a} := by rfl
+
 @[simp, grind =] theorem mem_galoisSubmonoid_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) (σ : Function.End S) : σ ∈ T.galoisSubmonoid hS K ↔
       σ ∈ T.endSubmonoid hS ∧ ∀ a ∈ K, ∀ ha : a ∈ S, (σ ⟨a, ha⟩ : D) = a := by rfl
@@ -201,9 +216,11 @@ def galoisSubgroup (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSp
   inv_mem' {σ} hσ := ⟨(T.autSubgroup hS).inv_mem hσ.1, fun a haK haS ↦ by
     have h1 : σ ⟨a, haS⟩ = ⟨a, haS⟩ := Subtype.ext (hσ.2 a haK haS)
     exact congrArg Subtype.val ((Equiv.symm_apply_eq σ).mpr h1.symm)⟩
+
 theorem galoisSubgroup_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (K : Set D) : (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = {σ : Equiv.Perm S |
       σ ∈ T.autSubgroup hS ∧ ∀ a ∈ K, ∀ ha : a ∈ S, (σ ⟨a, ha⟩ : D) = a} := by rfl
+
 @[simp, grind =] theorem mem_galoisSubgroup_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) (σ : Equiv.Perm S) : σ ∈ T.galoisSubgroup hS K ↔
       σ ∈ T.autSubgroup hS ∧ ∀ a ∈ K, ∀ ha : a ∈ S, (σ ⟨a, ha⟩ : D) = a := by rfl
@@ -219,11 +236,14 @@ theorem mem_galoisSubgroup_iff_mem_galoisSubmonoid (T : PartialOperatorGenSemigr
 theorem galoisSubmonoid_le_endSubmonoid (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) : T.galoisSubmonoid hS K ≤ T.endSubmonoid hS :=
   fun _ hσ ↦ hσ.1
+
 theorem galoisSubgroup_le_autSubgroup (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (K : Set D) : T.galoisSubgroup hS K ≤ T.autSubgroup hS :=
   fun _ hσ ↦ hσ.1
+
 @[simp] theorem galoisSubmonoid_empty (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) : T.galoisSubmonoid hS ∅ = T.endSubmonoid hS := by ext σ; simp
+
 @[simp] theorem galoisSubgroup_empty (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) : T.galoisSubgroup hS ∅ = T.autSubgroup hS := by ext σ; simp
 
@@ -244,6 +264,7 @@ theorem galoisSubgroup_inter_self (T : PartialOperatorGenSemigroup D) {S : Set D
 theorem galoisSubmonoid_anti (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     {K₁ K₂ : Set D} (h : K₁ ⊆ K₂) : T.galoisSubmonoid hS K₂ ≤ T.galoisSubmonoid hS K₁ :=
   fun _ hσ ↦ ⟨hσ.1, fun a ha₁ haS ↦ hσ.2 a (h ha₁) haS⟩
+
 theorem galoisSubgroup_anti (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     {K₁ K₂ : Set D} (h : K₁ ⊆ K₂) : T.galoisSubgroup hS K₂ ≤ T.galoisSubgroup hS K₁ :=
   fun _ hσ ↦ ⟨hσ.1, fun a ha₁ haS ↦ hσ.2 a (h ha₁) haS⟩
@@ -280,14 +301,17 @@ theorem subset_fixedBy_galoisSubmonoid {T : PartialOperatorGenSemigroup D} {S : 
     (hS : T.IsTSpace S) {K : Set D} (hKS : K ⊆ S) :
     K ⊆ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) :=
   fun a ha ↦ ⟨hKS ha, fun _ hσ ↦ hσ.2 a ha (hKS ha)⟩
+
 theorem subset_fixedByAut_galoisSubgroup {T : PartialOperatorGenSemigroup D} {S : Set D}
     (hS : T.IsTSpace S) {K : Set D} (hKS : K ⊆ S) :
     K ⊆ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) :=
   fun a ha ↦ ⟨hKS ha, fun _ hσ ↦ hσ.2 a ha (hKS ha)⟩
+
 theorem subset_galoisSubmonoid_fixedBy {T : PartialOperatorGenSemigroup D} {S : Set D}
     (hS : T.IsTSpace S) {H : Set (Function.End S)} (hH : H ⊆ T.endSubmonoid hS) :
     H ⊆ (T.galoisSubmonoid hS (fixedBy S H) : Set (Function.End S)) :=
   fun σ hσ ↦ ⟨hH hσ, fun _ ⟨_, hfix⟩ _ ↦ hfix σ hσ⟩
+
 theorem subset_galoisSubgroup_fixedByAut {T : PartialOperatorGenSemigroup D} {S : Set D}
     (hS : T.IsTSpace S) {H : Set (Equiv.Perm S)} (hH : H ⊆ T.autSubgroup hS) :
     H ⊆ (T.galoisSubgroup hS (fixedByAut S H) : Set (Equiv.Perm S)) :=
@@ -423,16 +447,23 @@ instance instSetLike : SetLike (SubTSpace T hS) D where
 instance instPartialOrder : PartialOrder (SubTSpace T hS) := .ofSetLike (SubTSpace T hS)
 
 @[simp] theorem mem_carrier {A : SubTSpace T hS} {a : D} : a ∈ A.carrier ↔ a ∈ A := Iff.rfl
+
 theorem coe_carrier (A : SubTSpace T hS) : (A : Set D) = A.carrier := rfl
+
 @[simp, grind =] theorem mem_mk {T : PartialOperatorGenSemigroup D} {S : Set D}
     {hS : T.IsQuasiTSpace S} {K : Set D} {hK} {hKS} {a : D} :
     a ∈ (mk K hK hKS : SubTSpace T hS) ↔ a ∈ K := Iff.rfl
+
 @[simp, grind =] theorem coe_mk {T : PartialOperatorGenSemigroup D} {S : Set D}
     {hS : T.IsQuasiTSpace S} (K : Set D) (hK) (hKS) :
     ((mk K hK hKS : SubTSpace T hS) : Set D) = K := rfl
+
 theorem ext' {A B : SubTSpace T hS} (h : (A : Set D) = B) : A = B := SetLike.ext' h
+
 theorem le_def {A B : SubTSpace T hS} : A ≤ B ↔ (A : Set D) ⊆ B := SetLike.coe_subset_coe.symm
+
 theorem isQuasiTSpace (A : SubTSpace T hS) : T.IsQuasiTSpace (A : Set D) := A.isQuasiTSpace'
+
 theorem subset (A : SubTSpace T hS) : (A : Set D) ⊆ S := A.subset'
 
 /-- Canonical `CompleteLattice (SubTSpace T hS)` instance. -/
@@ -475,18 +506,23 @@ noncomputable instance instCompleteLattice : CompleteLattice (SubTSpace T hS) wh
 @[simp, grind =] theorem coe_bot (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsQuasiTSpace S) : ((⊥ : SubTSpace T hS) : Set D) = ∅ :=
   Set.Subset.antisymm (fun _ h ↦ h) (Set.empty_subset _)
+
 @[simp, grind =] theorem coe_top (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsQuasiTSpace S) : ((⊤ : SubTSpace T hS) : Set D) = S :=
   Set.Subset.antisymm (fun _ h ↦ h) (fun _ h ↦ h)
+
 @[simp, grind =] theorem coe_inf (A B : SubTSpace T hS) :
     ((A ⊓ B : SubTSpace T hS) : Set D) = (A : Set D) ∩ B :=
   Set.Subset.antisymm (fun _ h ↦ h) (fun _ h ↦ h)
+
 @[simp, grind =] theorem coe_sup (A B : SubTSpace T hS) :
     ((A ⊔ B : SubTSpace T hS) : Set D) = T.qSpan S ((A : Set D) ∪ B) :=
   Set.Subset.antisymm (fun _ h ↦ h) (fun _ h ↦ h)
+
 @[simp, grind =] theorem coe_sInf (𝒞 : Set (SubTSpace T hS)) :
     ((sInf 𝒞 : SubTSpace T hS) : Set D) = S ∩ ⋂ K ∈ 𝒞, (K : Set D) :=
   Set.Subset.antisymm (fun _ h ↦ h) (fun _ h ↦ h)
+
 @[simp, grind =] theorem coe_sSup (𝒞 : Set (SubTSpace T hS)) :
     ((sSup 𝒞 : SubTSpace T hS) : Set D) = T.qSpan S (⋃ K ∈ 𝒞, (K : Set D)) :=
   Set.Subset.antisymm (fun _ h ↦ h) (fun _ h ↦ h)
@@ -513,9 +549,11 @@ variable {D : Type*}
 def intEnd (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set D) :=
   {K : Set D | B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K}
+
 theorem intEnd_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.intEnd hS B = {K : Set D |
       B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K} := by rfl
+
 @[simp, grind =] theorem mem_intEnd_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B K : Set D) : K ∈ T.intEnd hS B ↔
       B ⊆ K ∧ K ⊆ S ∧ fixedBy S (T.galoisSubmonoid hS K : Set (Function.End S)) = K := by rfl
@@ -524,9 +562,11 @@ theorem intEnd_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSp
 def intAut (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B : Set D) :
     Set (Set D) :=
   {K : Set D | B ⊆ K ∧ K ⊆ S ∧ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K}
+
 theorem intAut_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.intAut hS B = {K : Set D |
       B ⊆ K ∧ K ⊆ S ∧ fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K} := by rfl
+
 @[simp, grind =] theorem mem_intAut_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B K : Set D) : K ∈ T.intAut hS B ↔ B ⊆ K ∧ K ⊆ S ∧
       fixedByAut S (T.galoisSubgroup hS K : Set (Equiv.Perm S)) = K := by rfl
@@ -536,9 +576,11 @@ def gSMn (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B 
     Set (Submonoid (Function.End S)) :=
   {M : Submonoid (Function.End S) |
     M ≤ T.galoisSubmonoid hS B ∧ T.galoisSubmonoid hS (fixedBy S (M : Set (Function.End S))) = M}
+
 theorem gSMn_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.gSMn hS B = {M : Submonoid (Function.End S) | M ≤ T.galoisSubmonoid hS B ∧
       T.galoisSubmonoid hS (fixedBy S (M : Set (Function.End S))) = M} := by rfl
+
 @[simp, grind =] theorem mem_gSMn_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (M : Submonoid (Function.End S)) : M ∈ T.gSMn hS B ↔
       M ≤ T.galoisSubmonoid hS B ∧
@@ -549,9 +591,11 @@ def gSGr (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) (B 
     Set (Subgroup (Equiv.Perm S)) :=
   {G : Subgroup (Equiv.Perm S) |
     G ≤ T.galoisSubgroup hS B ∧ T.galoisSubgroup hS (fixedByAut S (G : Set (Equiv.Perm S))) = G}
+
 theorem gSGr_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S)
     (B : Set D) : T.gSGr hS B = {G : Subgroup (Equiv.Perm S) | G ≤ T.galoisSubgroup hS B ∧
       T.galoisSubgroup hS (fixedByAut S (G : Set (Equiv.Perm S))) = G} := by rfl
+
 @[simp, grind =] theorem mem_gSGr_iff (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (B : Set D) (G : Subgroup (Equiv.Perm S)) : G ∈ T.gSGr hS B ↔
       G ≤ T.galoisSubgroup hS B ∧
@@ -778,8 +822,10 @@ theorem inf_mem_gSGr {T : PartialOperatorGenSemigroup D} {S : Set D} (hS : T.IsT
 /-- Fixed-point polarity relation between `↥S` and `↥(T.endSubmonoid hS)`. -/
 def endRel (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) :
     ↥S → ↥(T.endSubmonoid hS) → Prop := fun a (σ : ↥(T.endSubmonoid hS)) ↦ σ.1 a = a
+
 theorem endRel_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) :
     T.endRel hS = fun (a : ↥S) (σ : ↥(T.endSubmonoid hS)) ↦ σ.1 a = a := by rfl
+
 @[simp, grind =] theorem endRel_apply (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (a : ↥S) (σ : ↥(T.endSubmonoid hS)) :
     T.endRel hS a σ ↔ σ.1 a = a := by rfl
@@ -787,8 +833,10 @@ theorem endRel_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSp
 /-- Fixed-point polarity relation between `↥S` and `↥(T.autSubgroup hS)`. -/
 def autRel (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) :
     ↥S → ↥(T.autSubgroup hS) → Prop := fun a (σ : ↥(T.autSubgroup hS)) ↦ σ.1 a = a
+
 theorem autRel_def (T : PartialOperatorGenSemigroup D) {S : Set D} (hS : T.IsTSpace S) :
     T.autRel hS = fun (a : ↥S) (σ : ↥(T.autSubgroup hS)) ↦ σ.1 a = a := by rfl
+
 @[simp, grind =] theorem autRel_apply (T : PartialOperatorGenSemigroup D) {S : Set D}
     (hS : T.IsTSpace S) (a : ↥S) (σ : ↥(T.autSubgroup hS)) :
     T.autRel hS a σ ↔ σ.1 a = a := by rfl

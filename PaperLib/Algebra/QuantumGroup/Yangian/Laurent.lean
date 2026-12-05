@@ -56,6 +56,7 @@ theorem polyToLaurent_def :
 @[simp]
 theorem polyToLaurent_X :
     polyToLaurent Polynomial.X = HahnSeries.single (-1 : ℤ) (1 : ℂ) := Polynomial.aeval_X _
+
 private lemma algebraMap_laurent_eq_C (c : ℂ) :
     algebraMap ℂ (LaurentSeries ℂ) c = HahnSeries.C c := by
   change HahnSeries.ofPowerSeries ℤ ℂ (algebraMap ℂ (PowerSeries ℂ) c) = HahnSeries.C c
@@ -112,6 +113,7 @@ theorem polyToLaurent_ne_zero_of_monic {P : Polynomial ℂ} (hP : P.Monic) :
 /-- The generating power series `T / (1 + c T)` substituted for `T = u⁻¹` under `u ↦ u + c`. -/
 noncomputable def shiftGen (c : ℂ) : PowerSeries ℂ :=
   PowerSeries.X * (1 + PowerSeries.C c * PowerSeries.X)⁻¹
+
 private lemma inv_one_add_C_mul_X_eq_geom (c : ℂ) :
     (1 + PowerSeries.C c * PowerSeries.X)⁻¹ = PowerSeries.mk fun k ↦ (-c) ^ k := by
   symm; rw [PowerSeries.eq_inv_iff_mul_eq_one (by simp)]
@@ -135,12 +137,14 @@ private lemma inv_one_add_C_mul_X_eq_geom (c : ℂ) :
       rw [Finset.mem_range] at hx
       simp [show m + 1 - x ≠ 0 by omega, show m + 1 - x ≠ 1 by omega], zero_add]
     simp [show m + 1 - m = 1 by omega, pow_succ]
+
 private lemma coeff_shiftGen (c : ℂ) (k : ℕ) :
     PowerSeries.coeff k (shiftGen c) = if k = 0 then 0 else (-c) ^ (k - 1) := by
   rw [shiftGen, inv_one_add_C_mul_X_eq_geom]
   cases k with
   | zero => simp
   | succ k' => rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk]; simp
+
 private lemma constantCoeff_shiftGen (c : ℂ) : PowerSeries.constantCoeff (shiftGen c) = 0 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_shiftGen]; simp
 
@@ -152,6 +156,7 @@ theorem hasSubst_shiftGen (c : ℂ) : PowerSeries.HasSubst (shiftGen c) :=
 /-- The `ℂ`-algebra endomorphism of `PowerSeries ℂ` substituting `T ↦ shiftGen c`. -/
 noncomputable def powerSeriesShiftHom (c : ℂ) : PowerSeries ℂ →ₐ[ℂ] PowerSeries ℂ :=
   PowerSeries.substAlgHom (hasSubst_shiftGen c)
+
 private lemma powerSeriesShiftHom_shiftGen (c₁ c₂ : ℂ) :
     powerSeriesShiftHom c₂ (shiftGen c₁) = shiftGen (c₁ + c₂) := by
   have hsg : ∀ c : ℂ, shiftGen c * (1 + PowerSeries.C c * PowerSeries.X) = PowerSeries.X :=
@@ -190,6 +195,7 @@ private lemma powerSeriesShiftHom_shiftGen (c₁ c₂ : ℂ) :
           (1 + PowerSeries.C (c₁ + c₂) * PowerSeries.X)) *
         (1 + PowerSeries.C (c₁ + c₂) * PowerSeries.X)⁻¹ := by ring
     _ = shiftGen (c₁ + c₂) := by rw [h1]; rfl
+
 private lemma powerSeriesShiftHom_comp (c₁ c₂ : ℂ) :
     (powerSeriesShiftHom c₂).comp (powerSeriesShiftHom c₁) = powerSeriesShiftHom (c₁ + c₂) := by
   refine AlgHom.ext fun f ↦ ?_
@@ -197,6 +203,7 @@ private lemma powerSeriesShiftHom_comp (c₁ c₂ : ℂ) :
   rw [powerSeriesShiftHom, PowerSeries.coe_substAlgHom] at hsg
   simp only [AlgHom.comp_apply, powerSeriesShiftHom, PowerSeries.coe_substAlgHom]
   rw [PowerSeries.subst_comp_subst_apply (hasSubst_shiftGen c₁) (hasSubst_shiftGen c₂), hsg]
+
 private lemma powerSeriesShiftHom_zero :
     powerSeriesShiftHom 0 = AlgHom.id ℂ (PowerSeries ℂ) := by
   ext f
@@ -235,11 +242,13 @@ noncomputable def laurentShiftHom (c : ℂ) : LaurentSeries ℂ →ₐ[ℂ] Laur
     simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       powerSeriesShiftHom, PowerSeries.coe_substAlgHom, PowerSeries.subst_C]
     rfl
+
 private lemma laurentShiftHom_ofPowerSeries (c : ℂ) (f : PowerSeries ℂ) :
     laurentShiftHom c (HahnSeries.ofPowerSeries ℤ ℂ f) =
       HahnSeries.ofPowerSeries ℤ ℂ (powerSeriesShiftHom c f) := by
   change laurentShiftRingHom c (algebraMap (PowerSeries ℂ) (LaurentSeries ℂ) f) = _
   rw [laurentShiftRingHom, IsLocalization.Away.lift_eq]; rfl
+
 private lemma laurentShiftHom_comp (c₁ c₂ : ℂ) :
     (laurentShiftHom c₂).comp (laurentShiftHom c₁) = laurentShiftHom (c₁ + c₂) := by
   apply AlgHom.toRingHom_injective
@@ -248,6 +257,7 @@ private lemma laurentShiftHom_comp (c₁ c₂ : ℂ) :
   simp only [RingHom.comp_apply, RingHom.coe_coe, AlgHom.comp_apply, LaurentSeries.coe_algebraMap]
   rw [laurentShiftHom_ofPowerSeries, laurentShiftHom_ofPowerSeries, laurentShiftHom_ofPowerSeries,
     ← AlgHom.comp_apply, powerSeriesShiftHom_comp]
+
 private lemma laurentShiftHom_zero : laurentShiftHom 0 = AlgHom.id ℂ (LaurentSeries ℂ) := by
   apply AlgHom.toRingHom_injective
   apply IsLocalization.ringHom_ext (Submonoid.powers (PowerSeries.X : PowerSeries ℂ))
@@ -341,6 +351,7 @@ private lemma sum_range_choose_add (a k : ℕ) :
   | succ k' ih =>
     rw [Finset.sum_range_succ, ih, show a + (k' + 1) + 1 = (a + k' + 1) + 1 by omega,
       Nat.choose_succ_succ (a + k' + 1) k', show a + (k' + 1) = a + k' + 1 by omega, add_comm]
+
 private lemma coeff_inv_one_add_X_pow (t k : ℕ) (ht : 1 ≤ t) :
     PowerSeries.coeff k (((1 + PowerSeries.X : PowerSeries ℂ)⁻¹) ^ t) =
       (-1 : ℂ) ^ k * (Nat.choose (t + k - 1) k : ℂ) := by
@@ -371,6 +382,7 @@ private lemma coeff_inv_one_add_X_pow (t k : ℕ) (ht : 1 ≤ t) :
         _ = (-1 : ℂ) ^ k * (Nat.choose (t' + 1 + 1 + k - 1) k : ℂ) := by
               rw [show t' + 1 + 1 + k - 1 = t' + k + 1 by omega]; congr 1
               exact_mod_cast sum_range_choose_add t' k
+
 private lemma coeff_shiftGen_one_pow (t r : ℕ) (ht : 1 ≤ t) :
     PowerSeries.coeff r (shiftGen 1 ^ t) =
       if t ≤ r then (-1 : ℂ) ^ (r - t) * (Nat.choose (r - 1) (r - t) : ℂ) else 0 := by
@@ -380,6 +392,7 @@ private lemma coeff_shiftGen_one_pow (t r : ℕ) (ht : 1 ≤ t) :
   split_ifs with htr
   · rw [coeff_inv_one_add_X_pow t (r - t) ht, show t + (r - t) - 1 = r - 1 by omega]
   · rfl
+
 private lemma coeff_laurentShift_one_ofPowerSeries (f : PowerSeries ℂ) (r : ℕ) (hr : 1 ≤ r) :
     (laurentShift 1 (HahnSeries.ofPowerSeries ℤ ℂ f)).coeff (r : ℤ) =
       ∑ t ∈ Finset.Icc 1 r,
@@ -402,6 +415,7 @@ private lemma coeff_laurentShift_one_ofPowerSeries (f : PowerSeries ℂ) (r : �
       rw [smul_eq_mul, coeff_shiftGen_one_pow (t' + 1) r (by omega), ite_eq_right (by omega),
         mul_zero] at ht
       exact ht rfl
+
 private lemma coeff_poly_trunc (n : ℕ) (f : ℕ → ℂ) (k : ℕ) :
     (∑ t ∈ Finset.range (n + 1), Polynomial.C (f t) * Polynomial.X ^ t).coeff k =
       if k ≤ n then f k else 0 := by
@@ -418,6 +432,7 @@ private noncomputable def polyPart (n : ℕ) (F : LaurentSeries ℂ) : Polynomia
 
 private noncomputable def posPart (F : LaurentSeries ℂ) : PowerSeries ℂ :=
   PowerSeries.mk fun k ↦ if k = 0 then 0 else F.coeff (k : ℤ)
+
 private lemma laurentShift_one_decomp (n : ℕ) (F : LaurentSeries ℂ)
     (hF : ∀ k : ℤ, k < -(n : ℤ) → F.coeff k = 0) :
     F = polyToLaurent (polyPart n F) + HahnSeries.ofPowerSeries ℤ ℂ (posPart F) := by
@@ -553,12 +568,15 @@ noncomputable def laurentScaleHom (d : ℂ) (hd : d ≠ 0) :
     split_ifs with hk
     · subst hk; simp
     · simp
+
 private lemma laurentScaleHom_coeff (d : ℂ) (hd : d ≠ 0) (F : LaurentSeries ℂ) (k : ℤ) :
     (laurentScaleHom d hd F).coeff k = d ^ k * F.coeff k := rfl
+
 private lemma laurentScaleHom_comp (d₁ d₂ : ℂ) (h₁ : d₁ ≠ 0) (h₂ : d₂ ≠ 0) :
     (laurentScaleHom d₁ h₁).comp (laurentScaleHom d₂ h₂) =
       laurentScaleHom (d₁ * d₂) (mul_ne_zero h₁ h₂) := by
   ext F k; simp only [AlgHom.comp_apply, laurentScaleHom_coeff, mul_zpow]; ring
+
 private lemma laurentScaleHom_one :
     laurentScaleHom 1 one_ne_zero = AlgHom.id ℂ (LaurentSeries ℂ) := by
   ext F k; simp [laurentScaleHom_coeff]
@@ -879,6 +897,7 @@ theorem isMonicLaurentOfDeg_def (n : ℕ) (P : LaurentSeries ℂ) :
 theorem isMonicLaurentOfDeg_ne_zero {n : ℕ} {P : LaurentSeries ℂ}
     (h : IsMonicLaurentOfDeg n P) : P ≠ 0 := fun h0 ↦ by
   have hc := h.1; rw [h0, HahnSeries.coeff_zero] at hc; exact zero_ne_one hc
+
 private lemma isMonicLaurentOfDeg_polyToLaurent {P : Polynomial ℂ} (hP : P.Monic) :
     IsMonicLaurentOfDeg P.natDegree (polyToLaurent P) :=
   ⟨by rw [polyToLaurent_coeff_neg_nat, ← Polynomial.leadingCoeff, hP.leadingCoeff],
@@ -886,6 +905,7 @@ private lemma isMonicLaurentOfDeg_polyToLaurent {P : Polynomial ℂ} (hP : P.Mon
     obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ -k by omega)
     rw [show k = -(m : ℤ) by omega, polyToLaurent_coeff_neg_nat]
     exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)⟩
+
 private lemma coeff_mul_weightSeries_of_sub {P : LaurentSeries ℂ} {μ : ℕ → ℂ} {m : ℤ}
     {S : Finset (ℤ × ℤ)} (hsum : ∀ x ∈ S, x.1 + x.2 = m)
     (hsub : ∀ x : ℤ × ℤ, P.coeff x.1 ≠ 0 → (weightSeries μ).coeff x.2 ≠ 0 →
@@ -901,6 +921,7 @@ private lemma coeff_mul_weightSeries_of_sub {P : LaurentSeries ℂ} {μ : ℕ �
       · by_cases h2 : (weightSeries μ).coeff x.2 = 0
         · rw [h2, mul_zero]
         · exact False.elim (hxnot ⟨h1, h2, hsum x hxS⟩))]
+
 private lemma coeff_mul_weightSeries_neg_nat {n : ℕ} {P : LaurentSeries ℂ}
     (hP : ∀ k : ℤ, k < -(n : ℤ) → P.coeff k = 0) (μ : ℕ → ℂ) {r : ℕ} (hr : r ≤ n) :
     (P * weightSeries μ).coeff (-(r : ℤ)) =
@@ -925,6 +946,7 @@ private lemma coeff_mul_weightSeries_neg_nat {n : ℕ} {P : LaurentSeries ℂ}
   refine Finset.sum_congr rfl fun t ht ↦ ?_
   rw [Finset.mem_Icc] at ht
   rw [show ((t - r : ℕ) : ℤ) = (((t - r - 1) + 1 : ℕ) : ℤ) by omega, weightSeries_coeff_succ]
+
 private lemma coeff_mul_weightSeries_pos {n : ℕ} {P : LaurentSeries ℂ}
     (hP : ∀ k : ℤ, k < -(n : ℤ) → P.coeff k = 0) (μ : ℕ → ℂ) {r : ℕ} (hr : 1 ≤ r) :
     (P * weightSeries μ).coeff (r : ℤ) =
@@ -967,9 +989,11 @@ private lemma coeff_mul_weightSeries_pos {n : ℕ} {P : LaurentSeries ℂ}
     rw [show ((r - t : ℕ) : ℤ) = (((r - t - 1) + 1 : ℕ) : ℤ) by omega, weightSeries_coeff_succ]
   · refine Finset.sum_congr rfl fun t _ ↦ ?_
     rw [show ((t + r : ℕ) : ℤ) = (((t + r - 1) + 1 : ℕ) : ℤ) by omega, weightSeries_coeff_succ]
+
 private lemma eq_mul_inv_iff_of_ne_zero {a x b : ℂ} (ha : a ≠ 0) :
     x = a⁻¹ * b ↔ a * x = b :=
   ⟨fun h ↦ by rw [h, mul_inv_cancel_left₀ ha], fun h ↦ by rw [← h, inv_mul_cancel_left₀ ha]⟩
+
 private lemma eq_mul_coeff_neg_nat_iff {n : ℕ} {μ : ℕ → ℂ} (h0 : μ 0 = n)
     {P : LaurentSeries ℂ} (hdeg : IsMonicLaurentOfDeg n P) {r' : ℕ} (hr : r' + 1 < n) :
     (laurentShift 1 P).coeff (-(r' : ℤ)) = (P * weightSeries μ).coeff (-(r' : ℤ)) ↔
@@ -999,6 +1023,7 @@ private lemma eq_mul_coeff_neg_nat_iff {n : ℕ} {μ : ℕ → ℂ} (h0 : μ 0 =
     rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hsub, hdiff]
   exact ⟨fun hc ↦ by linear_combination hc, fun hlin ↦ by linear_combination hlin⟩
+
 private lemma eq_mul_coeff_one_iff {n : ℕ} {μ : ℕ → ℂ} (h0 : μ 0 = n)
     {P : LaurentSeries ℂ} (hdeg : IsMonicLaurentOfDeg n P) (hn : 0 < n) :
     (laurentShift 1 P).coeff (1 : ℤ) = (P * weightSeries μ).coeff (1 : ℤ) ↔
@@ -1017,6 +1042,7 @@ private lemma eq_mul_coeff_one_iff {n : ℕ} {μ : ℕ → ℂ} (h0 : μ 0 = n)
     show Finset.Ico 1 (n + 1) = Finset.Icc 1 n by
       ext t; simp only [Finset.mem_Ico, Finset.mem_Icc]; omega]
   exact ⟨fun hc ↦ by linear_combination hc, fun hlin ↦ by linear_combination hlin⟩
+
 private lemma eq_mul_coeff_succ_iff {n : ℕ} {μ : ℕ → ℂ} (h0 : μ 0 = n)
     {P : LaurentSeries ℂ} (hdeg : IsMonicLaurentOfDeg n P) {r : ℕ} (hr : 1 ≤ r) :
     (laurentShift 1 P).coeff ((r + 1 : ℕ) : ℤ) =
@@ -1135,20 +1161,24 @@ private noncomputable def drinfeldLaurent (n : ℕ) (μ : ℕ → ℂ) : Laurent
       else drinfeldCoeffPos n μ k.natAbs)
     ⟨-(n : ℤ), fun k hk ↦ by
       rw [Function.mem_support] at hk; by_contra hlt; push Not at hlt; simp [hlt] at hk⟩
+
 private lemma drinfeldLaurent_isMonic (n : ℕ) (μ : ℕ → ℂ) :
     IsMonicLaurentOfDeg n (drinfeldLaurent n μ) :=
   ⟨by change (if -(n : ℤ) < -(n : ℤ) then _ else _) = 1
       rw [ite_eq_right (lt_irrefl _), ite_eq_left (by omega)]
       simp [drinfeldCoeffNonneg],
    fun k hk ↦ by change (if k < -(n : ℤ) then 0 else _) = 0; rw [ite_eq_left hk]⟩
+
 private lemma drinfeldLaurent_coeff_neg_nat_eq (n : ℕ) (μ : ℕ → ℂ) {r : ℕ} (hr : r ≤ n) :
     (drinfeldLaurent n μ).coeff (-(r : ℤ)) = drinfeldCoeffNonneg n μ (n - r) := by
   change (if -(r : ℤ) < -(n : ℤ) then _ else _) = _
   rw [ite_eq_right (by omega), ite_eq_left (by omega)]; simp
+
 private lemma drinfeldLaurent_coeff_pos_eq (n : ℕ) (μ : ℕ → ℂ) {r : ℕ} (hr : 1 ≤ r) :
     (drinfeldLaurent n μ).coeff (r : ℤ) = drinfeldCoeffPos n μ r := by
   change (if (r : ℤ) < -(n : ℤ) then _ else _) = _
   rw [ite_eq_right (by omega), ite_eq_right (by omega)]; simp
+
 private lemma drinfeldLaurent_coeff_nonneg_rec (n : ℕ) (μ : ℕ → ℂ) {r : ℕ} (hr : r < n) :
     (drinfeldLaurent n μ).coeff (-(r : ℤ)) =
       ((r : ℂ) - n)⁻¹ *
@@ -1168,6 +1198,7 @@ private lemma drinfeldLaurent_coeff_nonneg_rec (n : ℕ) (μ : ℕ → ℂ) {r :
     (fun j hj ↦ by
       rw [Finset.mem_range] at hj
       rw [drinfeldLaurent_coeff_neg_nat_eq n μ (by omega), show n - (n - j) = j by omega])
+
 private lemma drinfeldLaurent_coeff_pos_rec (n : ℕ) (μ : ℕ → ℂ) {r : ℕ} (hr : 1 ≤ r) :
     (drinfeldLaurent n μ).coeff (r : ℤ) =
       ((r : ℂ) + n)⁻¹ *
@@ -1192,6 +1223,7 @@ private lemma drinfeldLaurent_coeff_pos_rec (n : ℕ) (μ : ℕ → ℂ) {r : �
       rw [Finset.mem_Ico] at ht; rw [drinfeldLaurent_coeff_pos_eq n μ ht.1]
     · refine Finset.sum_congr rfl fun t ht ↦ ?_
       rw [Finset.mem_range] at ht; rw [drinfeldLaurent_coeff_neg_nat_eq n μ (by omega)]
+
 private lemma drinfeldLaurent_eq_mul (n : ℕ) (μ : ℕ → ℂ) (h0 : μ 0 = n) :
     laurentShift 1 (drinfeldLaurent n μ) = drinfeldLaurent n μ * weightSeries μ := by
   let P := drinfeldLaurent n μ
@@ -1315,6 +1347,7 @@ private lemma hasDrinfeldPoly_natDegree_one {μ : ℕ → ℂ} {P : Polynomial �
 
 private noncomputable def unscalePoly (d : ℂ) (P : Polynomial ℂ) : Polynomial ℂ :=
   d⁻¹ ^ P.natDegree • P.comp (Polynomial.C d * Polynomial.X)
+
 private lemma unscalePoly_spec {d : ℂ} (hd : d ≠ 0) (P : Polynomial ℂ) :
     (unscalePoly d P).natDegree = P.natDegree ∧
       d ^ (unscalePoly d P).natDegree •

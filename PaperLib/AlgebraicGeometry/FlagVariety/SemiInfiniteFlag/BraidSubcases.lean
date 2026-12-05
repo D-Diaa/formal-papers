@@ -74,6 +74,7 @@ variable {ι R M N : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 def IsYBCase4Active {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.length)
     (d : DecoratedWalk P b Γ w) : Prop :=
   IsWindowMiddleMove P b s hs d ∧ (d.1.2 ⟨s, by omega⟩ = true ∨ d.1.2 ⟨s + 2, by omega⟩ = true)
+
 @[simp, grind =] theorem isYBCase4Active_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBCase4Active P b s hs d ↔
@@ -90,6 +91,7 @@ def IsYBSubcase41 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s + 2]'(by omega))) ↔
     b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s]'(by omega)))) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase41_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase41 P b s hs d ↔
@@ -108,6 +110,7 @@ def IsYBSubcase42 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s + 2]'(by omega))) ↔ ¬ b.IsPos a) ∧
   (b.IsPos (Γ[s]'(by omega)) ↔ b.IsPos a) ∧ (b.IsPos (Γ[s + 2]'(by omega)) ↔ b.IsPos a) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase42_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase42 P b s hs d ↔
@@ -130,6 +133,7 @@ def IsYBSubcase43 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s + 2]'(by omega))) ↔ ¬ b.IsPos a) ∧
   (b.IsPos (Γ[s]'(by omega)) ↔ ¬ b.IsPos a) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase43_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase43 P b s hs d ↔
@@ -150,6 +154,7 @@ def IsYBSubcase44 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s + 2]'(by omega))) ↔ ¬ b.IsPos a) ∧
   (b.IsPos (Γ[s]'(by omega)) ↔ b.IsPos a) ∧ (b.IsPos (Γ[s + 2]'(by omega)) ↔ ¬ b.IsPos a) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase44_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase44 P b s hs d ↔
@@ -169,6 +174,7 @@ def IsYBSubcase45 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   IsYBCase4Active P b s hs d ∧
   (b.IsPos (Γ[s]'(by omega)) ↔ b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s]'(by omega)))) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase45_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase45 P b s hs d ↔
@@ -184,6 +190,7 @@ def IsYBSubcase46 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   IsYBCase4Active P b s hs d ∧
   (b.IsPos (Γ[s + 2]'(by omega)) ↔ b.IsPos (P.weylGroupToPerm u⁻¹ (Γ[s]'(by omega)))) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase46_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase46 P b s hs d ↔
@@ -201,6 +208,7 @@ def IsYBSubcase47 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   IsYBCase4Active P b s hs d ∧
   (b.IsPos (Γ[s]'(by omega)) ↔ ¬ b.IsPos a) ∧ (b.IsPos (Γ[s + 2]'(by omega)) ↔ ¬ b.IsPos a) ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase47_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase47 P b s hs d ↔
@@ -215,6 +223,7 @@ def IsYBSubcase47 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
 def IsYBSubcase48 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.length)
     (d : DecoratedWalk P b Γ w) : Prop :=
   IsWindowMiddleMove P b s hs d ∧ d.1.2 ⟨s, by omega⟩ = false ∧ d.1.2 ⟨s + 2, by omega⟩ = false
+
 @[grind =] theorem isYBSubcase48_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase48 P b s hs d ↔
@@ -442,6 +451,7 @@ def IsYBSubcase61 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase61_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase61 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -458,6 +468,7 @@ def IsYBSubcase62 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩)
+
 @[grind =] theorem isYBSubcase62_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase62 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -476,6 +487,7 @@ def IsYBSubcase63 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩)
+
 @[grind =] theorem isYBSubcase63_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase63 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -494,6 +506,7 @@ def IsYBSubcase64 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩)
+
 @[grind =] theorem isYBSubcase64_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase64 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -512,6 +525,7 @@ def IsYBSubcase65 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩)
+
 @[grind =] theorem isYBSubcase65_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase65 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -530,6 +544,7 @@ def IsYBSubcase66 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩)
+
 @[grind =] theorem isYBSubcase66_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase66 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -548,6 +563,7 @@ def IsYBSubcase67 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s, by omega⟩) <
     (TauCeti.weylCoxeterSystem P b).length (d.1.1 ⟨s + 3, by omega⟩)
+
 @[grind =] theorem isYBSubcase67_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase67 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -564,6 +580,7 @@ def IsYBSubcase68 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase68_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase68 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -578,6 +595,7 @@ def IsYBSubcase69 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ.
   (⟨s, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∈ downStepSet P b Γ d.1.1 ∧
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase69_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase69 P b s hs d ↔ IsWindowAllMove P b s hs d ∧
@@ -592,6 +610,7 @@ def IsYBSubcase610 {Γ : List ι} {w : P.weylGroup} (s : ℕ) (hs : s + 3 ≤ Γ
   (⟨s, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (⟨s + 1, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1 ∧
   (⟨s + 2, by omega⟩ : Fin Γ.length) ∉ downStepSet P b Γ d.1.1
+
 @[grind =] theorem isYBSubcase610_iff {Γ : List ι} {w : P.weylGroup} (s : ℕ)
     (hs : s + 3 ≤ Γ.length) (d : DecoratedWalk P b Γ w) :
     IsYBSubcase610 P b s hs d ↔ IsWindowAllMove P b s hs d ∧

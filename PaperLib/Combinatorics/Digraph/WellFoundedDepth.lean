@@ -40,19 +40,24 @@ variable {α : Type u} [DecidableEq α]
 /-- Finite backward predecessor closure of `s` under well-founded `pred : α → Finset α`. -/
 def predClosure (s : α) : Finset α :=
   WellFounded.fix hwf (fun x r ↦ insert x ((pred x).attach.biUnion fun v ↦ r v.1 v.2)) s
+
 private theorem predClosure_def : predClosure pred hwf = WellFounded.fix hwf
     (fun x r ↦ insert x ((pred x).attach.biUnion fun v ↦ r v.1 v.2)) := by rfl
+
 /-- Recursive unfolding equation for `Digraph.predClosure`. -/
 theorem predClosure_eq (s : α) :
     predClosure pred hwf s = insert s ((pred s).biUnion (predClosure pred hwf)) := by
   nth_rw 1 [predClosure_def, WellFounded.fix_eq]; rw [attach_biUnion]; rfl
+
 /-- Every element belongs to its own backward predecessor closure. -/
 @[simp] theorem mem_predClosure_self (s : α) : s ∈ predClosure pred hwf s := by
   rw [predClosure_eq]; exact mem_insert_self s _
+
 /-- Base-truncated backward predecessor closure of `s`, stopping expansion upon reaching `B`. -/
 def truncPredClosure (B : Set α) [DecidablePred (· ∈ B)] (s : α) : Finset α :=
   WellFounded.fix hwf (fun x r ↦
     if x ∈ B then {x} else insert x ((pred x).attach.biUnion fun v ↦ r v.1 v.2)) s
+
 private theorem truncPredClosure_def (B : Set α) [DecidablePred (· ∈ B)] :
     truncPredClosure pred hwf B = WellFounded.fix hwf (fun x r ↦
       if x ∈ B then {x} else insert x ((pred x).attach.biUnion fun v ↦ r v.1 v.2)) := by rfl
@@ -64,6 +69,7 @@ variable {α : Type u} [DecidableEq α]
 /-- Immediate predecessors of `s` belong to `predClosure pred hwf s`. -/
 theorem pred_subset_predClosure (s : α) : pred s ⊆ predClosure pred hwf s := fun _ hv ↦ by
   rw [predClosure_eq]; exact mem_insert_of_mem (mem_biUnion.mpr ⟨_, hv, mem_predClosure_self _ _ _⟩)
+
 /-- Backward predecessor closures are upward transitive under membership. -/
 theorem predClosure_subset_of_mem {u s : α} (hu : u ∈ predClosure pred hwf s) :
     predClosure pred hwf u ⊆ predClosure pred hwf s := by
@@ -72,18 +78,22 @@ theorem predClosure_subset_of_mem {u s : α} (hu : u ∈ predClosure pred hwf s)
     rcases hu with rfl | ⟨w, hw, huw⟩; · exact Subset.rfl
     exact (ih w hw huw).trans fun x hx ↦ by
       rw [predClosure_eq]; exact mem_insert_of_mem (mem_biUnion.mpr ⟨w, hw, hx⟩)
+
 /-- Backward predecessor closures are closed under immediate predecessors. -/
 theorem mem_predClosure_of_mem {u v s : α} (hu : u ∈ predClosure pred hwf s)
     (hv : v ∈ pred u) : v ∈ predClosure pred hwf s :=
   predClosure_subset_of_mem hu (pred_subset_predClosure u hv)
+
 /-- At a base element `s ∈ B`, `truncPredClosure` collapses to `{s}`. -/
 @[simp] theorem truncPredClosure_of_mem {B : Set α} [DecidablePred (· ∈ B)] {s : α}
     (hs : s ∈ B) : truncPredClosure pred hwf B s = {s} := by
   rw [truncPredClosure_def, WellFounded.fix_eq]; simp [hs]
+
 /-- Outside the base set `B`, `truncPredClosure` unfolds across immediate predecessors. -/
 theorem truncPredClosure_of_notMem {B : Set α} [DecidablePred (· ∈ B)] {s : α} (hs : s ∉ B) :
     truncPredClosure pred hwf B s = insert s ((pred s).biUnion (truncPredClosure pred hwf B)) := by
   nth_rw 1 [truncPredClosure_def, WellFounded.fix_eq]; simp [hs, attach_biUnion]; rfl
+
 /-- `truncPredClosure` depends on the base set extensionally and not on `DecidablePred`. -/
 theorem truncPredClosure_congr_base {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hB : ∀ x, x ∈ B₁ ↔ x ∈ B₂) (s : α) :
@@ -109,23 +119,27 @@ theorem mem_predClosure_iff_reflTransGen (s v : α) :
   · induction h with
     | refl => exact mem_predClosure_self pred hwf s
     | tail _ hxy ih => exact mem_predClosure_of_mem ih hxy
+
 /-- `predClosure pred hwf s` is the smallest set containing `s` and closed under `pred`. -/
 theorem predClosure_minimal {s : α} {S : Set α} (hs : s ∈ S)
     (hclosed : ∀ ⦃u v : α⦄, u ∈ S → v ∈ pred u → v ∈ S) :
     (predClosure pred hwf s : Set α) ⊆ S := by
   intro v hv; rw [mem_coe, mem_predClosure_iff_reflTransGen] at hv
   induction hv with | refl => exact hs | tail _ hxy ih => exact hclosed ih hxy
+
 /-- Every vertex belongs to its own base-truncated predecessor closure. -/
 @[simp] theorem mem_truncPredClosure_self (B : Set α) [DecidablePred (· ∈ B)] (s : α) :
     s ∈ truncPredClosure pred hwf B s := by
   by_cases hs : s ∈ B; · rw [truncPredClosure_of_mem hs]; exact mem_singleton_self s
   rw [truncPredClosure_of_notMem hs]; exact mem_insert_self s _
+
 /-- With empty base set `∅`, `truncPredClosure` coincides with `predClosure`. -/
 @[simp] theorem truncPredClosure_empty (s : α) :
     truncPredClosure pred hwf ∅ s = predClosure pred hwf s := by
   induction s using hwf.induction with | h s ih =>
     rw [truncPredClosure_of_notMem (Set.notMem_empty s), predClosure_eq]
     exact congrArg (insert s) (biUnion_congr rfl fun w hw ↦ ih w hw)
+
 /-- `truncPredClosure pred hwf B s` is minimal containing `s` and `pred`-closed off `B`. -/
 theorem truncPredClosure_minimal (B : Set α) [DecidablePred (· ∈ B)] {s : α} {S : Set α}
     (hs : s ∈ S) (hclosed : ∀ ⦃u v : α⦄, u ∈ S → u ∉ B → v ∈ pred u → v ∈ S) :
@@ -153,6 +167,7 @@ theorem truncPredClosure_subset_of_mem {B : Set α} [DecidablePred (· ∈ B)] {
       rcases hu with rfl | ⟨w, hw, huw⟩; · exact Subset.rfl
       exact (ih w hw huw).trans fun x hx ↦ by
         rw [truncPredClosure_of_notMem hs]; exact mem_insert_of_mem (mem_biUnion.mpr ⟨w, hw, hx⟩)
+
 /-- Base-truncated closures expand across immediate predecessors of non-base vertices. -/
 theorem mem_truncPredClosure_of_mem_of_notMem {B : Set α} [DecidablePred (· ∈ B)] {u v s : α}
     (hu : u ∈ truncPredClosure pred hwf B s) (huB : u ∉ B) (hv : v ∈ pred u) :
@@ -160,6 +175,7 @@ theorem mem_truncPredClosure_of_mem_of_notMem {B : Set α} [DecidablePred (· �
   truncPredClosure_subset_of_mem hu <| by
     rw [truncPredClosure_of_notMem huB]
     exact mem_insert_of_mem (mem_biUnion.mpr ⟨v, hv, mem_truncPredClosure_self pred hwf B v⟩)
+
 /-- Enlarging the base set shrinks the base-truncated predecessor closure. -/
 theorem truncPredClosure_anti_base {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hsub : B₁ ⊆ B₂) (s : α) :
@@ -170,10 +186,12 @@ theorem truncPredClosure_anti_base {B₁ B₂ : Set α} [DecidablePred (· ∈ B
       exact mem_truncPredClosure_self pred hwf B₁ s
     · rw [truncPredClosure_of_notMem hs₂, truncPredClosure_of_notMem fun h ↦ hs₂ (hsub h)]
       exact insert_subset_insert s (biUnion_mono fun w hw ↦ ih w hw)
+
 /-- Every base-truncated predecessor closure is contained in the full predecessor closure. -/
 theorem truncPredClosure_subset_predClosure (B : Set α) [DecidablePred (· ∈ B)] (s : α) :
     truncPredClosure pred hwf B s ⊆ predClosure pred hwf s :=
   (truncPredClosure_anti_base (Set.empty_subset B) s).trans (truncPredClosure_empty pred hwf s).le
+
 /-- If `B₁ ⊆ B₂` and all `B₂`-leaves of `truncPredClosure pred hwf B₂ s` lie in `B₁`, they agree. -/
 theorem truncPredClosure_eq_of_disjoint_leaves {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hsub : B₁ ⊆ B₂) {s : α}
@@ -187,6 +205,7 @@ theorem truncPredClosure_eq_of_disjoint_leaves {B₁ B₂ : Set α} [DecidablePr
       refine congrArg (insert s) (biUnion_congr rfl fun w hw ↦ ih w hw fun v hv ↦ ?_)
       rw [truncPredClosure_of_notMem hs₂] at hleaves
       exact hleaves v (mem_insert_of_mem (mem_biUnion.mpr ⟨w, hw, hv⟩))
+
 /-- For `B₁ ⊆ B₂`, expanding `B₂`-leaves under `B₁` recovers `truncPredClosure pred hwf B₁ s`. -/
 theorem truncPredClosure_union_biUnion_of_subset {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hsub : B₁ ⊆ B₂) (s : α) :
@@ -202,6 +221,7 @@ theorem truncPredClosure_union_biUnion_of_subset {B₁ B₂ : Set α} [Decidable
         filter_insert, ite_eq_right_iff.mpr fun h ↦ (hs₂ h).elim, filter_biUnion,
         biUnion_biUnion, insert_union, ← biUnion_union]
       exact congrArg (insert s) (biUnion_congr rfl fun w hw ↦ ih w hw)
+
 /-- Expanding `B`-leaves of `truncPredClosure` under `predClosure` recovers `predClosure`. -/
 theorem truncPredClosure_union_leaves (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B : Set α) [DecidablePred (· ∈ B)] (s : α) :
@@ -219,33 +239,43 @@ section DigraphAndDepth
 variable {α : Type u}
 /-- Directed graph on `α` with an arc `u → v` whenever `v ∈ pred u`. -/
 def predDigraph (pred : α → Finset α) : Digraph α where Adj u v := v ∈ pred u
+
 theorem predDigraph_def (pred : α → Finset α) :
     predDigraph pred = ⟨fun u v ↦ v ∈ pred u⟩ := by rfl
+
 /-- Adjacency characterization for `Digraph.predDigraph`. -/
 @[simp, grind =] theorem predDigraph_adj (pred : α → Finset α) (u v : α) :
     (predDigraph pred).Adj u v ↔ v ∈ pred u := by rw [predDigraph_def]
+
 /-- Base-truncated directed graph on `α` with an arc `u → v` whenever `u ∉ B` and `v ∈ pred u`. -/
 def baseRelDigraph (pred : α → Finset α) (B : Set α) : Digraph α where
   Adj u v := u ∉ B ∧ v ∈ pred u
+
 theorem baseRelDigraph_def (pred : α → Finset α) (B : Set α) :
     baseRelDigraph pred B = ⟨fun u v ↦ u ∉ B ∧ v ∈ pred u⟩ := by rfl
+
 /-- Adjacency characterization for `Digraph.baseRelDigraph`. -/
 @[simp, grind =] theorem baseRelDigraph_adj (pred : α → Finset α) (B : Set α) (u v : α) :
     (baseRelDigraph pred B).Adj u v ↔ u ∉ B ∧ v ∈ pred u := by rw [baseRelDigraph_def]
+
 /-- With empty base set `∅`, `baseRelDigraph` coincides with `predDigraph`. -/
 @[simp] theorem baseRelDigraph_empty (pred : α → Finset α) :
     baseRelDigraph pred ∅ = predDigraph pred := by ext u v; simp
+
 /-- Every base-truncated digraph is a spanning subdigraph of `predDigraph`. -/
 theorem baseRelDigraph_le_predDigraph (pred : α → Finset α) (B : Set α) :
     baseRelDigraph pred B ≤ predDigraph pred := fun _ _ h ↦ h.2
+
 /-- Base-truncated digraphs are antitone with respect to base inclusion `B₁ ⊆ B₂`. -/
 theorem baseRelDigraph_anti {pred : α → Finset α} {B₁ B₂ : Set α} (hsub : B₁ ⊆ B₂) :
     baseRelDigraph pred B₂ ≤ baseRelDigraph pred B₁ := fun _ _ h ↦ ⟨fun h1 ↦ h.1 (hsub h1), h.2⟩
+
 /-- Well-founded derivation depth of `s : α` relative to `B` (`0` on `B`, `1 + sup` off `B`). -/
 def derivationDepth (pred : α → Finset α) (hwf : WellFounded fun v u : α ↦ v ∈ pred u)
     (B : Set α) [DecidablePred (· ∈ B)] (s : α) : ℕ :=
   WellFounded.fix hwf
     (fun x r ↦ if x ∈ B then 0 else 1 + (pred x).attach.sup fun v ↦ r v.1 v.2) s
+
 private theorem derivationDepth_def (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B : Set α) [DecidablePred (· ∈ B)] :
     derivationDepth pred hwf B = WellFounded.fix hwf
@@ -256,10 +286,12 @@ variable {pred : α → Finset α} {hwf : WellFounded fun v u : α ↦ v ∈ pre
 /-- On any base vertex `s ∈ B`, `derivationDepth` is `0`. -/
 @[simp] theorem derivationDepth_of_mem {B : Set α} [DecidablePred (· ∈ B)] {s : α} (hs : s ∈ B) :
     derivationDepth pred hwf B s = 0 := by rw [derivationDepth_def, WellFounded.fix_eq]; simp [hs]
+
 /-- Outside `B`, `derivationDepth` equals `1 + (pred s).sup (derivationDepth pred hwf B)`. -/
 theorem derivationDepth_of_notMem {B : Set α} [DecidablePred (· ∈ B)] {s : α} (hs : s ∉ B) :
     derivationDepth pred hwf B s = 1 + (pred s).sup (derivationDepth pred hwf B) := by
   nth_rw 1 [derivationDepth_def, WellFounded.fix_eq]; simp [hs, sup_attach]; rfl
+
 /-- `derivationDepth` depends on the base set extensionally and not on `DecidablePred`. -/
 theorem derivationDepth_congr_base {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hB : ∀ x, x ∈ B₁ ↔ x ∈ B₂) (s : α) :
@@ -269,19 +301,23 @@ theorem derivationDepth_congr_base {B₁ B₂ : Set α} [DecidablePred (· ∈ B
     · rw [derivationDepth_of_mem hs, derivationDepth_of_mem ((hB s).mp hs)]
     · rw [derivationDepth_of_notMem hs, derivationDepth_of_notMem fun h ↦ hs ((hB s).mpr h)]
       exact congrArg (1 + ·) (sup_congr rfl fun w hw ↦ ih w hw)
+
 /-- Unconditional zero-depth characterization: `derivationDepth pred hwf B s = 0 ↔ s ∈ B`. -/
 @[simp] theorem derivationDepth_eq_zero_iff {B : Set α} [DecidablePred (· ∈ B)] {s : α} :
     derivationDepth pred hwf B s = 0 ↔ s ∈ B := by
   by_cases hs : s ∈ B; · simp [hs]
   rw [derivationDepth_of_notMem hs]; simp [hs]
+
 /-- Positivity characterization: `0 < derivationDepth pred hwf B s ↔ s ∉ B`. -/
 theorem derivationDepth_pos_iff {B : Set α} [DecidablePred (· ∈ B)] {s : α} :
     0 < derivationDepth pred hwf B s ↔ s ∉ B := by
   rw [Nat.pos_iff_ne_zero, ne_eq, derivationDepth_eq_zero_iff]
+
 /-- A non-base vertex with empty immediate predecessors has derivation depth `1`. -/
 theorem derivationDepth_of_notMem_of_pred_eq_empty {B : Set α} [DecidablePred (· ∈ B)] {s : α}
     (hs : s ∉ B) (hpred : pred s = ∅) : derivationDepth pred hwf B s = 1 := by
   rw [derivationDepth_of_notMem hs, hpred, sup_empty]; rfl
+
 /-- Every immediate predecessor of `s ∉ B` has strictly smaller derivation depth than `s`. -/
 theorem derivationDepth_lt_of_notMem {B : Set α} [DecidablePred (· ∈ B)] {s v : α}
     (hs : s ∉ B) (hv : v ∈ pred s) :
@@ -295,16 +331,19 @@ theorem isDepthFunction_baseRelDigraph (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B : Set α) [DecidablePred (· ∈ B)] :
     (baseRelDigraph pred B).IsDepthFunction (derivationDepth pred hwf B) :=
   fun _ _ huv ↦ derivationDepth_lt_of_notMem huv.1 huv.2
+
 /-- Every base-truncated predecessor digraph `baseRelDigraph pred B` is acyclic. -/
 theorem isAcyclic_baseRelDigraph (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B : Set α) :
     (baseRelDigraph pred B).IsAcyclic := by
   classical exact (isDepthFunction_baseRelDigraph pred hwf B).isAcyclic
+
 /-- `derivationDepth pred hwf ∅` is a depth function on `predDigraph pred`. -/
 theorem isDepthFunction_predDigraph (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) :
     (predDigraph pred).IsDepthFunction (derivationDepth pred hwf ∅) := by
   simpa only [baseRelDigraph_empty] using isDepthFunction_baseRelDigraph pred hwf ∅
+
 /-- Every well-founded predecessor digraph `predDigraph pred` is acyclic. -/
 theorem isAcyclic_predDigraph (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) : (predDigraph pred).IsAcyclic :=
@@ -326,20 +365,25 @@ theorem mem_truncPredClosure_iff_reflTransGen (s v : α) :
   · induction h with
     | refl => exact mem_truncPredClosure_self pred hwf B s
     | tail _ hxy ih => exact mem_truncPredClosure_of_mem_of_notMem ih hxy.1 hxy.2
+
 /-- Finite induced subdigraph of `baseRelDigraph pred B` on `truncPredClosure pred hwf B s`. -/
 def truncSubdigraph (s : α) : Digraph (truncPredClosure pred hwf B s : Set α) :=
   (baseRelDigraph pred B).induce (truncPredClosure pred hwf B s : Set α)
+
 theorem truncSubdigraph_def (s : α) : truncSubdigraph pred hwf B s =
     (baseRelDigraph pred B).induce (truncPredClosure pred hwf B s : Set α) := by rfl
+
 /-- Adjacency characterization for `Digraph.truncSubdigraph`. -/
 @[simp, grind =] theorem truncSubdigraph_adj (s : α)
     (u v : (truncPredClosure pred hwf B s : Set α)) :
     (truncSubdigraph pred hwf B s).Adj u v ↔ u.1 ∉ B ∧ v.1 ∈ pred u.1 := by
   rw [truncSubdigraph_def, induce_adj, baseRelDigraph_adj]
+
 /-- Restriction of `derivationDepth` is a depth function on `truncSubdigraph`. -/
 theorem isDepthFunction_truncSubdigraph (s : α) :
     (truncSubdigraph pred hwf B s).IsDepthFunction (fun v ↦ derivationDepth pred hwf B v.1) :=
   (isDepthFunction_baseRelDigraph pred hwf B).induce _
+
 /-- Every finite induced subdigraph `truncSubdigraph pred hwf B s` is acyclic. -/
 theorem isAcyclic_truncSubdigraph (s : α) : (truncSubdigraph pred hwf B s).IsAcyclic :=
   (isDepthFunction_truncSubdigraph pred hwf B s).isAcyclic
@@ -392,6 +436,7 @@ theorem derivationDepth_eq_of_disjoint_leaves {B₁ B₂ : Set α} [DecidablePre
       refine congrArg (1 + ·) (sup_congr rfl fun w hw ↦ ih w hw fun v hv ↦ ?_)
       rw [truncPredClosure_of_notMem hs₂] at hleaves
       exact hleaves v (mem_insert_of_mem (mem_biUnion.mpr ⟨w, hw, hv⟩))
+
 /-- If `B₁ ⊆ B₂` and `B₂ \ B₁` is disjoint from `truncPredClosure pred hwf B₁ s`, depth agrees. -/
 theorem derivationDepth_eq_of_disjoint_diff {B₁ B₂ : Set α} [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (hsub : B₁ ⊆ B₂) {s : α}
@@ -399,6 +444,7 @@ theorem derivationDepth_eq_of_disjoint_diff {B₁ B₂ : Set α} [DecidablePred 
     derivationDepth pred hwf B₂ s = derivationDepth pred hwf B₁ s := by
   refine derivationDepth_eq_of_disjoint_leaves hsub fun v hv hv₂ ↦ ?_; by_contra hv₁
   exact Set.disjoint_left.mp hdisj (mem_coe.mpr (truncPredClosure_anti_base hsub s hv)) ⟨hv₂, hv₁⟩
+
 /-- Reconstruction depth shift: `B₁`-depth ≤ `B₂`-depth plus sup `B₁`-depth over `B₂`-leaves. -/
 theorem derivationDepth_le_add_sup_diff (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B₁ B₂ : Set α)
@@ -417,6 +463,7 @@ theorem derivationDepth_le_add_sup_diff (pred : α → Finset α)
           (Finset.le_sup (f := derivationDepth pred hwf B₂) hw) (Finset.sup_mono fun v hv ↦ ?_))) 1
         rw [mem_filter] at hv ⊢; rw [truncPredClosure_of_notMem hs₂]
         exact ⟨mem_insert_of_mem (mem_biUnion.mpr ⟨w, hw, hv.1⟩), hv.2⟩
+
 /-- The leaf supremum over `B₂` equals the leaf supremum over `B₂ \ B₁`. -/
 theorem sup_leaves_eq_sup_sdiff (B₁ B₂ : Set α) [DecidablePred (· ∈ B₁)]
     [DecidablePred (· ∈ B₂)] (s : α) :
@@ -435,35 +482,44 @@ variable (pred : α → Finset α) (hwf : WellFounded fun v u : α ↦ v ∈ pre
 /-- The `ℓ`-th depth stratum of `truncPredClosure pred hwf B s`. -/
 def depthStratum (ℓ : ℕ) : Finset α :=
   (truncPredClosure pred hwf B s).filter fun v ↦ derivationDepth pred hwf B v = ℓ
+
 theorem depthStratum_def (ℓ : ℕ) : depthStratum pred hwf B s ℓ =
     (truncPredClosure pred hwf B s).filter fun v ↦ derivationDepth pred hwf B v = ℓ := by rfl
+
 /-- Depth stratum `0` equals the `B`-leaves of `truncPredClosure pred hwf B s`. -/
 theorem depthStratum_zero_eq_filter_mem :
     depthStratum pred hwf B s 0 = (truncPredClosure pred hwf B s).filter (· ∈ B) := by
   ext v; simp [depthStratum_def]
+
 /-- Every depth stratum is contained in `truncPredClosure pred hwf B s`. -/
 theorem depthStratum_subset_truncPredClosure (ℓ : ℕ) :
     depthStratum pred hwf B s ℓ ⊆ truncPredClosure pred hwf B s := by
   rw [depthStratum_def]; exact filter_subset _ _
+
 /-- Distinct depth levels define pairwise disjoint depth strata. -/
 theorem depthStratum_disjoint {ℓ₁ ℓ₂ : ℕ} (hne : ℓ₁ ≠ ℓ₂) :
     Disjoint (depthStratum pred hwf B s ℓ₁) (depthStratum pred hwf B s ℓ₂) := by
   rw [disjoint_left]; intro v hv₁ hv₂; rw [depthStratum_def, mem_filter] at hv₁ hv₂
   exact hne (hv₁.2.symm.trans hv₂.2)
+
 /-- Layer-prefix cache up to level `ℓ₀`: vertices in `truncPredClosure` with `1 ≤ depth ≤ ℓ₀`. -/
 def layerPrefixCache (ℓ₀ : ℕ) : Finset α := (truncPredClosure pred hwf B s).filter fun v ↦
   1 ≤ derivationDepth pred hwf B v ∧ derivationDepth pred hwf B v ≤ ℓ₀
+
 theorem layerPrefixCache_def (ℓ₀ : ℕ) : layerPrefixCache pred hwf B s ℓ₀ =
     (truncPredClosure pred hwf B s).filter fun v ↦
       1 ≤ derivationDepth pred hwf B v ∧ derivationDepth pred hwf B v ≤ ℓ₀ := by rfl
+
 /-- At prefix threshold `ℓ₀ = 0`, the layer-prefix cache is empty. -/
 @[simp] theorem layerPrefixCache_zero : layerPrefixCache pred hwf B s 0 = ∅ := by
   ext v; rw [layerPrefixCache_def, mem_filter]
   simp only [notMem_empty, iff_false, not_and, not_le]; intro _ h1; omega
+
 /-- The layer-prefix cache is contained in `truncPredClosure pred hwf B s`. -/
 theorem layerPrefixCache_subset_truncPredClosure (ℓ₀ : ℕ) :
     layerPrefixCache pred hwf B s ℓ₀ ⊆ truncPredClosure pred hwf B s := by
   rw [layerPrefixCache_def]; exact filter_subset _ _
+
 /-- The layer-prefix cache is the union of `depthStratum pred hwf B s ℓ` over `1 ≤ ℓ ≤ ℓ₀`. -/
 theorem layerPrefixCache_eq_biUnion_depthStratum (ℓ₀ : ℕ) :
     layerPrefixCache pred hwf B s ℓ₀ = (Icc 1 ℓ₀).biUnion (depthStratum pred hwf B s) := by
@@ -476,16 +532,19 @@ end StrataAndCache
     v ∈ depthStratum pred hwf B s ℓ ↔
       v ∈ truncPredClosure pred hwf B s ∧ derivationDepth pred hwf B v = ℓ := by
   rw [depthStratum_def, mem_filter]
+
 /-- Depth strata vanish above the derivation depth of the root `s`. -/
 theorem depthStratum_eq_empty_of_gt {B : Set α} [DecidablePred (· ∈ B)] {s : α} {ℓ : ℕ}
     (hgt : derivationDepth pred hwf B s < ℓ) : depthStratum pred hwf B s ℓ = ∅ := by
   ext v; simp only [mem_depthStratum, notMem_empty, iff_false, not_and]
   intro hv _; have := derivationDepth_le_of_mem_truncPredClosure hv; omega
+
 /-- Membership characterization for `Digraph.layerPrefixCache`. -/
 @[simp] theorem mem_layerPrefixCache {B : Set α} [DecidablePred (· ∈ B)] {s : α} {ℓ₀ : ℕ}
     {v : α} : v ∈ layerPrefixCache pred hwf B s ℓ₀ ↔ v ∈ truncPredClosure pred hwf B s ∧
       1 ≤ derivationDepth pred hwf B v ∧ derivationDepth pred hwf B v ≤ ℓ₀ := by
   rw [layerPrefixCache_def, mem_filter]
+
 /-- On `v ∈ truncPredClosure pred hwf B s`, caching `layerPrefixCache` reduces depth by `ℓ₀`. -/
 theorem derivationDepth_union_layerPrefixCache_of_mem {B : Set α} [DecidablePred (· ∈ B)]
     (s : α) (ℓ₀ : ℕ) {v : α} (hv : v ∈ truncPredClosure pred hwf B s) :
@@ -504,6 +563,7 @@ theorem derivationDepth_union_layerPrefixCache_of_mem {B : Set α} [DecidablePre
       rw [derivationDepth_of_notMem hv_u, derivationDepth_of_notMem hvB, sup_congr rfl
         fun w hw ↦ ih w hw (mem_truncPredClosure_of_mem_of_notMem hv hvB hw), sup_sub_const_nat]
       rw [derivationDepth_of_notMem hvB] at hv_gt; omega
+
 /-- Layer-prefix caching on depths `1 ≤ d ≤ ℓ₀` reduces depth of `s` from `d` to `d - ℓ₀`. -/
 theorem derivationDepth_union_layerPrefixCache (pred : α → Finset α)
     (hwf : WellFounded fun v u : α ↦ v ∈ pred u) (B : Set α) [DecidablePred (· ∈ B)]
@@ -520,17 +580,24 @@ section Witnesses
 /-- Diamond predecessor map on `Fin 4`: `0 ↦ {1, 2}`, `1 ↦ {3}`, `2 ↦ {3}`, `3 ↦ ∅`. -/
 def diamondPred4 (u : Fin 4) : Finset (Fin 4) :=
   if u = 0 then {1, 2} else if u = 1 then {3} else if u = 2 then {3} else ∅
+
 theorem diamondPred4_def (u : Fin 4) : diamondPred4 u =
     if u = 0 then {1, 2} else if u = 1 then {3} else if u = 2 then {3} else ∅ := by rfl
+
 @[simp] theorem diamondPred4_zero : diamondPred4 0 = {1, 2} := by rw [diamondPred4_def]; decide
+
 @[simp] theorem diamondPred4_one : diamondPred4 1 = {3} := by rw [diamondPred4_def]; decide
+
 @[simp] theorem diamondPred4_two : diamondPred4 2 = {3} := by rw [diamondPred4_def]; decide
+
 @[simp] theorem diamondPred4_three : diamondPred4 3 = ∅ := by rw [diamondPred4_def]; decide
+
 /-- The diamond predecessor relation on `Fin 4` is well-founded. -/
 theorem diamondPred4_wf : WellFounded fun v u : Fin 4 ↦ v ∈ diamondPred4 u := by
   refine Subrelation.wf (r := InvImage (· < ·) (fun x : Fin 4 ↦ 3 - x.1)) ?_
     (InvImage.wf _ wellFounded_lt)
   intro v u hvu; fin_cases u <;> fin_cases v <;> simp_all [InvImage, diamondPred4_def]
+
 private lemma dp4_trunc_zero {B : Set (Fin 4)} [DecidablePred (· ∈ B)]
     (h0 : (0 : Fin 4) ∉ B) (h1 : (1 : Fin 4) ∉ B) (h2 : (2 : Fin 4) ∉ B) :
     truncPredClosure diamondPred4 diamondPred4_wf B 0 = {0, 1, 2, 3} := by
@@ -541,14 +608,17 @@ private lemma dp4_trunc_zero {B : Set (Fin 4)} [DecidablePred (· ∈ B)]
     truncPredClosure_of_notMem h1, diamondPred4_one, singleton_biUnion,
     truncPredClosure_of_notMem h2, diamondPred4_two, singleton_biUnion, hc3]
   ext x; fin_cases x <;> decide
+
 /-- The full predecessor closure from `0` in `diamondPred4` covers all four vertices. -/
 theorem predClosure_diamondPred4_zero :
     predClosure diamondPred4 diamondPred4_wf 0 = {0, 1, 2, 3} := by
   rw [← truncPredClosure_empty]; exact dp4_trunc_zero (by simp) (by simp) (by simp)
+
 /-- The base-truncated diamond digraph with base `{3}` is acyclic. -/
 theorem isAcyclic_baseRelDigraph_diamondPred4 :
     (baseRelDigraph diamondPred4 ({3} : Set (Fin 4))).IsAcyclic :=
   isAcyclic_baseRelDigraph diamondPred4 diamondPred4_wf ({3} : Set (Fin 4))
+
 /-- Empty-base derivation depths on the `Fin 4` diamond DAG (`3 ↦ 1`, `1, 2 ↦ 2`, `0 ↦ 3`). -/
 theorem derivationDepth_diamondPred4_empty :
     derivationDepth diamondPred4 diamondPred4_wf ∅ 3 = 1 ∧
@@ -563,6 +633,7 @@ theorem derivationDepth_diamondPred4_empty :
     rw [derivationDepth_of_notMem (Set.notMem_empty 2), diamondPred4_two, sup_singleton, h3]
   exact ⟨h3, h1, h2, by rw [derivationDepth_of_notMem (Set.notMem_empty 0), diamondPred4_zero,
     sup_insert, sup_singleton, h1, h2]; decide⟩
+
 /-- Exact derivation depths on the `Fin 4` diamond DAG with base `{3}`. -/
 theorem derivationDepth_diamondPred4_singleton_three :
     derivationDepth diamondPred4 diamondPred4_wf ({3} : Set (Fin 4)) 3 = 0 ∧
@@ -577,17 +648,20 @@ theorem derivationDepth_diamondPred4_singleton_three :
     rw [derivationDepth_of_notMem (by decide), diamondPred4_two, sup_singleton, h3]
   exact ⟨h3, h1, h2, by rw [derivationDepth_of_notMem (by decide), diamondPred4_zero,
     sup_insert, sup_singleton, h1, h2]; decide⟩
+
 /-- At prefix threshold `ℓ₀ = 1` with base `{3}`, `layerPrefixCache` from `0` is `{1, 2}`. -/
 theorem layerPrefixCache_diamondPred4_one :
     layerPrefixCache diamondPred4 diamondPred4_wf ({3} : Set (Fin 4)) 0 1 = {1, 2} := by
   have hd := derivationDepth_diamondPred4_singleton_three
   ext v; rw [mem_layerPrefixCache, dp4_trunc_zero (by decide) (by decide) (by decide)]
   fin_cases v <;> simp [hd.2.1, hd.2.2.1, hd.2.2.2]
+
 /-- Caching `{1, 2}` at `ℓ₀ = 1` reduces the derivation depth of `0` from `2` to `1`. -/
 theorem derivationDepth_diamondPred4_layerPrefixCache_one :
     derivationDepth diamondPred4 diamondPred4_wf (({3} : Set (Fin 4)) ∪ (layerPrefixCache
       diamondPred4 diamondPred4_wf ({3} : Set (Fin 4)) 0 1 : Set (Fin 4))) 0 = 1 := by
   rw [derivationDepth_union_layerPrefixCache, derivationDepth_diamondPred4_singleton_three.2.2.2]
+
 /-- Strict base-insertion decrease: inserting `{1, 2}` into `{3}` drops depth of `0` to `1`. -/
 theorem derivationDepth_diamondPred4_strict_base_insertion :
     derivationDepth diamondPred4 diamondPred4_wf ({1, 2, 3} : Set (Fin 4)) 0 <
@@ -596,6 +670,7 @@ theorem derivationDepth_diamondPred4_strict_base_insertion :
     derivationDepth_of_mem (by decide : (1 : Fin 4) ∈ ({1, 2, 3} : Set _)),
     derivationDepth_of_mem (by decide : (2 : Fin 4) ∈ ({1, 2, 3} : Set _)),
     derivationDepth_diamondPred4_singleton_three.2.2.2]; decide
+
 /-- Non-strict base insertion: inserting only `1` into `{3}` keeps depth `2` via `0 → 2 → 3`. -/
 theorem derivationDepth_diamondPred4_nonstrict_base_insertion :
     derivationDepth diamondPred4 diamondPred4_wf ({1, 3} : Set (Fin 4)) 0 =
@@ -606,6 +681,7 @@ theorem derivationDepth_diamondPred4_nonstrict_base_insertion :
   rw [derivationDepth_of_notMem (by decide), diamondPred4_zero, sup_insert, sup_singleton,
     derivationDepth_of_mem (by decide : (1 : Fin 4) ∈ ({1, 3} : Set _)), h2,
     derivationDepth_diamondPred4_singleton_three.2.2.2]; decide
+
 /-- Sharp equality witness for `derivationDepth_le_add_sup_diff` (`B₁ = ∅`, `B₂ = {3}`). -/
 theorem derivationDepth_diamondPred4_add_sup_diff_eq :
     derivationDepth diamondPred4 diamondPred4_wf ∅ 0 =
@@ -617,6 +693,7 @@ theorem derivationDepth_diamondPred4_add_sup_diff_eq :
     rw [dp4_trunc_zero (by decide) (by decide) (by decide)]; ext x; fin_cases x <;> decide
   rw [hfilt, sup_singleton, derivationDepth_diamondPred4_empty.2.2.2,
     derivationDepth_diamondPred4_singleton_three.2.2.2, derivationDepth_diamondPred4_empty.1]
+
 /-- Strict inequality witness for `derivationDepth_le_add_sup_diff` (`B₁ = ∅`, `B₂ = {1, 3}`). -/
 theorem derivationDepth_diamondPred4_add_sup_diff_lt :
     derivationDepth diamondPred4 diamondPred4_wf ∅ 0 <

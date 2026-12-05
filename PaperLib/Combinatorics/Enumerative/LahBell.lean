@@ -101,26 +101,34 @@ section BellPolyAPI
 variable {R : Type*} [Semiring R]
 theorem bellPoly_def (n : ℕ) :
     bellPoly R n = ∑ k ∈ Finset.range (n + 1), C (Nat.stirlingSecond n k : R) * X ^ k := rfl
+
 @[simp, grind =] theorem coeff_bellPoly (n k : ℕ) :
     (bellPoly R n).coeff k = (Nat.stirlingSecond n k : R) :=
   coeff_sum_natCast_X_pow Nat.stirlingSecond Nat.stirlingSecond_eq_zero_of_lt n k
+
 @[simp] theorem bellPoly_zero : bellPoly R 0 = 1 := by simp [bellPoly_def]
+
 @[simp] theorem bellPoly_one : bellPoly R 1 = X := by
   rw [bellPoly_def, Finset.sum_range_succ, Finset.sum_range_one]; simp [Nat.stirlingSecond_self]
+
 /-- Second Bell polynomial $B_2(X) = X + X^2$. -/
 theorem bellPoly_two : bellPoly R 2 = X + X ^ 2 := by
   rw [bellPoly_def, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
   simp [Nat.stirlingSecond_succ_succ, Nat.stirlingSecond_self]
+
 /-- Evaluation of `Polynomial.bellPoly R n` at $x \in R$. -/
 theorem eval_bellPoly (n : ℕ) (x : R) :
     (bellPoly R n).eval x = ∑ k ∈ range (n + 1), (Nat.stirlingSecond n k : R) * x ^ k := by
   simp [bellPoly_def, eval_finsetSum]
+
 @[simp] theorem map_bellPoly {S : Type*} [Semiring S] (f : R →+* S) (n : ℕ) :
     (bellPoly R n).map f = bellPoly S n := by
   rw [bellPoly_def, bellPoly_def, Polynomial.map_sum]; exact sum_congr rfl fun _ _ ↦ by simp
+
 /-- Evaluating `Polynomial.bellPoly R n` at $1$ recovers the $n$-th Bell number `Nat.bell n`. -/
 @[simp] theorem eval_one_bellPoly (n : ℕ) : (bellPoly R n).eval 1 = (Nat.bell n : R) := by
   rw [eval_bellPoly, nat_bell_eq_sum_stirlingSecond]; simp
+
 /-- Evaluating `Polynomial.bellPoly R n` at $0$ gives $\delta_{n, 0}$. -/
 theorem eval_zero_bellPoly (n : ℕ) : (bellPoly R n).eval 0 = if n = 0 then 1 else 0 := by
   rw [← coeff_zero_eq_eval_zero, coeff_bellPoly]; cases n <;> simp
@@ -135,9 +143,13 @@ end Polynomial
 namespace Nat
 /-- The $n$-th Lah--Bell number $LB_n = \sum_{k=0}^{n} L(n, k) \in \mathbb{N}$. -/
 def lahBell (n : ℕ) : ℕ := ∑ k ∈ range (n + 1), Nat.lahNumber n k
+
 theorem lahBell_def (n : ℕ) : lahBell n = ∑ k ∈ range (n + 1), Nat.lahNumber n k := rfl
+
 @[simp] theorem lahBell_zero : lahBell 0 = 1 := rfl
+
 @[simp] theorem lahBell_one : lahBell 1 = 1 := rfl
+
 /-- Second Lah--Bell number $LB_2 = 3$. -/
 theorem lahBell_two : lahBell 2 = 3 := rfl
 end Nat
@@ -150,25 +162,33 @@ section LahBellPolyAPI
 variable {R : Type*} [Semiring R]
 theorem lahBellPoly_def (n : ℕ) :
     lahBellPoly R n = ∑ k ∈ range (n + 1), C (Nat.lahNumber n k : R) * X ^ k := rfl
+
 @[simp, grind =] theorem coeff_lahBellPoly (n k : ℕ) :
     (lahBellPoly R n).coeff k = (Nat.lahNumber n k : R) :=
   coeff_sum_natCast_X_pow Nat.lahNumber Nat.lahNumber_eq_zero_of_lt n k
+
 @[simp] theorem lahBellPoly_zero : lahBellPoly R 0 = 1 := by simp [lahBellPoly_def]
+
 @[simp] theorem lahBellPoly_one : lahBellPoly R 1 = X := by
   rw [lahBellPoly_def, sum_range_succ, sum_range_one]; simp
+
 /-- Second Lah--Bell polynomial $LB_2(X) = 2 X + X^2$. -/
 theorem lahBellPoly_two : lahBellPoly R 2 = 2 * X + X ^ 2 := by
   rw [lahBellPoly_def, sum_range_succ, sum_range_succ, sum_range_one]; simp [C_ofNat]
+
 /-- Evaluation of `Polynomial.lahBellPoly R n` at $x \in R$. -/
 theorem eval_lahBellPoly (n : ℕ) (x : R) :
     (lahBellPoly R n).eval x = ∑ k ∈ range (n + 1), (Nat.lahNumber n k : R) * x ^ k := by
   simp [lahBellPoly_def, eval_finsetSum]
+
 @[simp] theorem map_lahBellPoly {S : Type*} [Semiring S] (f : R →+* S) (n : ℕ) :
     (lahBellPoly R n).map f = lahBellPoly S n := by
   rw [lahBellPoly_def, lahBellPoly_def, Polynomial.map_sum]; exact sum_congr rfl fun _ _ ↦ by simp
+
 /-- Evaluating `Polynomial.lahBellPoly R n` at $1$ recovers `Nat.lahBell n`. -/
 @[simp] theorem eval_one_lahBellPoly (n : ℕ) : (lahBellPoly R n).eval 1 = (Nat.lahBell n : R) := by
   rw [eval_lahBellPoly, Nat.lahBell_def]; simp
+
 /-- Evaluating `Polynomial.lahBellPoly R n` at $0$ gives $\delta_{n, 0}$. -/
 theorem eval_zero_lahBellPoly (n : ℕ) : (lahBellPoly R n).eval 0 = if n = 0 then 1 else 0 := by
   rw [← coeff_zero_eq_eval_zero, coeff_lahBellPoly]; cases n <;> simp
@@ -184,10 +204,12 @@ namespace PowerSeries
 private lemma invOneSubPow_one_sub_one_eq_X_mul {R : Type*} [CommRing R] :
     ((invOneSubPow R 1 : R⟦X⟧) - 1) = X * (invOneSubPow R 1 : R⟦X⟧) := by
   ext n; cases n <;> simp [invOneSubPow_val_succ_eq_mk_add_choose]
+
 private lemma invOneSubPow_one_pow_eq {R : Type*} [CommRing R] (d : ℕ) :
     ((invOneSubPow R 1 : R⟦X⟧) ^ d) = (invOneSubPow R d : R⟦X⟧) := by
   induction d with | zero => simp [invOneSubPow_zero] | succ _ ih =>
     rw [pow_succ, ih, ← Units.val_mul, ← invOneSubPow_add]
+
 private lemma subst_exp_C_mul_eq_mk_sum {R : Type*} [CommRing R] [Algebra ℚ R] {b : R⟦X⟧}
     (hb0 : HasSubst b) (a : ℕ → ℕ → ℕ) (ha_lt : ∀ {n k}, n < k → a n k = 0)
     (hpow : ∀ k, b ^ k = (k.factorial : R) •
@@ -208,6 +230,7 @@ private lemma subst_exp_C_mul_eq_mk_sum {R : Type*} [CommRing R] [Algebra ℚ R]
   rw [Function.mem_support] at hk; by_contra hkn; apply hk
   rw [ha_lt (Nat.lt_of_not_ge fun hle ↦ hkn (mem_range.mpr (Nat.lt_succ_of_le hle))),
     Nat.cast_zero, zero_mul, mul_zero]
+
 /-- Formal EGF $\exp(x (e^X - 1)) = \sum_{n=0}^{\infty} \frac{B_n(x)}{n!} X^n$. -/
 theorem subst_exp_C_mul_exp_sub_one {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
     (exp R).subst (C x * (exp R - 1)) =
@@ -215,6 +238,7 @@ theorem subst_exp_C_mul_exp_sub_one {R : Type*} [CommRing R] [Algebra ℚ R] (x 
   simp_rw [Polynomial.eval_bellPoly]; exact subst_exp_C_mul_eq_mk_sum HasSubst.exp_sub_one
     Nat.stirlingSecond Nat.stirlingSecond_eq_zero_of_lt
     exp_sub_one_pow_eq_factorial_smul_stirlingSecondPow x
+
 /-- The $k$-th formal EGF $\sum_{n=0}^{\infty} \frac{L(n, k)}{n!} X^n \in R\llbracket X \rrbracket$
 of `Nat.lahNumber`. -/
 def lahPow (R : Type*) [CommRing R] [Algebra ℚ R] (k : ℕ) : R⟦X⟧ :=
@@ -223,15 +247,20 @@ section LahSeries
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 theorem lahPow_def (k : ℕ) : lahPow R k =
     PowerSeries.mk fun n ↦ algebraMap ℚ R ((Nat.lahNumber n k : ℚ) / (n.factorial : ℚ)) := rfl
+
 @[simp, grind =] theorem coeff_lahPow (k n : ℕ) :
     coeff n (lahPow R k) = algebraMap ℚ R ((Nat.lahNumber n k : ℚ) / (n.factorial : ℚ)) :=
   coeff_mk _ _
+
 @[simp] theorem constantCoeff_lahPow (k : ℕ) :
     constantCoeff (lahPow R k) = if k = 0 then 1 else 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_lahPow]; cases k <;> simp
+
 @[simp] theorem map_lahPow {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S) (k : ℕ) :
     map f (lahPow R k) = lahPow S k := by ext n; simp [RingHom.map_rat_algebraMap]
+
 @[simp] theorem lahPow_zero : lahPow R 0 = 1 := by ext n; cases n <;> simp
+
 /-- Formal power-series identity $\bigl(\frac{1}{1 - X} - 1\bigr)^k = k!\, L_k(X)$. -/
 theorem invOneSubPow_one_sub_one_pow_eq_factorial_smul_lahPow (k : ℕ) :
     ((invOneSubPow R 1 : R⟦X⟧) - 1) ^ k = (k.factorial : R) • lahPow R k := by
@@ -249,12 +278,14 @@ theorem invOneSubPow_one_sub_one_pow_eq_factorial_smul_lahPow (k : ℕ) :
     rw [← mul_div_assoc, hq, mul_div_cancel_left₀ _
       (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)), map_natCast]
   · rw [Nat.lahNumber_eq_zero_of_lt (by omega : n < k + 1)]; simp
+
 /-- Divided EGF $L_k(X) = \frac{1}{k!} \bigl(\frac{1}{1 - X} - 1\bigr)^k$ of `Nat.lahNumber`. -/
 theorem lahPow_eq_inv_factorial_smul_pow (k : ℕ) :
     lahPow R k = algebraMap ℚ R (1 / (k.factorial : ℚ)) • ((invOneSubPow R 1 : R⟦X⟧) - 1) ^ k := by
   rw [invOneSubPow_one_sub_one_pow_eq_factorial_smul_lahPow, smul_smul,
     ← map_natCast (algebraMap ℚ R), ← map_mul,
     one_div_mul_cancel (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)), map_one, one_smul]
+
 /-- Formal EGF $\exp\bigl(x \bigl(\frac{1}{1 - X} - 1\bigr)\bigr) = \sum_{n=0}^{\infty}
 \frac{LB_n(x)}{n!} X^n$ of `Polynomial.lahBellPoly`. -/
 theorem subst_exp_C_mul_invOneSubPow_sub_one (x : R) :
@@ -465,16 +496,20 @@ def expPartialBellPoly : ℕ → ℕ → (ℕ → R) → R
         (n.choose (j - 1) : R) * x j * expPartialBellPoly (n + 1 - j) k x
 
 @[simp] theorem expPartialBellPoly_zero_zero (x : ℕ → R) : expPartialBellPoly 0 0 x = 1 := rfl
+
 @[simp] theorem expPartialBellPoly_succ_zero (n : ℕ) (x : ℕ → R) :
     expPartialBellPoly (n + 1) 0 x = 0 := rfl
+
 @[simp] theorem expPartialBellPoly_zero_succ (k : ℕ) (x : ℕ → R) :
     expPartialBellPoly 0 (k + 1) x = 0 := rfl
+
 /-- Binomial recurrence for `expPartialBellPoly (n + 1) (k + 1) x`. -/
 theorem expPartialBellPoly_succ_succ (n k : ℕ) (x : ℕ → R) :
     expPartialBellPoly (n + 1) (k + 1) x =
       ∑ j ∈ Finset.Icc 1 (n + 1),
         (n.choose (j - 1) : R) * x j * expPartialBellPoly (n + 1 - j) k x :=
   rfl
+
 theorem expPartialBellPoly_def (n k : ℕ) (x : ℕ → R) :
     expPartialBellPoly n k x = match n, k with
       | 0, 0 => 1 | _ + 1, 0 => 0 | 0, _ + 1 => 0
@@ -482,6 +517,7 @@ theorem expPartialBellPoly_def (n k : ℕ) (x : ℕ → R) :
           ∑ j ∈ Finset.Icc 1 (m + 1),
             (m.choose (j - 1) : R) * x j * expPartialBellPoly (m + 1 - j) l x := by
   cases n <;> cases k <;> rfl
+
 /-- Vanishing above the main diagonal: $B_{n, k}(x) = 0$ whenever $n < k$. -/
 theorem expPartialBellPoly_eq_zero_of_lt {n k : ℕ} (h : n < k) (x : ℕ → R) :
     expPartialBellPoly n k x = 0 := by
@@ -491,6 +527,7 @@ theorem expPartialBellPoly_eq_zero_of_lt {n k : ℕ} (h : n < k) (x : ℕ → R)
     rcases n with _ | n; · exact expPartialBellPoly_zero_succ k x
     rw [expPartialBellPoly_succ_succ]
     exact sum_eq_zero fun j hj ↦ by rw [mem_Icc] at hj; rw [ih (by omega), mul_zero]
+
 /-- Main-diagonal evaluation $B_{n, n}(x) = x_1^n$. -/
 @[simp] theorem expPartialBellPoly_self (n : ℕ) (x : ℕ → R) :
     expPartialBellPoly n n x = x 1 ^ n := by
@@ -500,6 +537,7 @@ theorem expPartialBellPoly_eq_zero_of_lt {n k : ℕ} (h : n < k) (x : ℕ → R)
     rw [expPartialBellPoly_succ_succ, sum_eq_single 1]; · simp [ih, pow_succ']
     · intro j hj _; rw [mem_Icc] at hj; rw [expPartialBellPoly_eq_zero_of_lt (by omega), mul_zero]
     · exact fun h1 ↦ absurd (mem_Icc.mpr ⟨le_rfl, Nat.succ_pos n⟩) h1
+
 /-- First-column evaluation $B_{n, 1}(x) = x_n$ for $n \ge 1$. -/
 theorem expPartialBellPoly_one {n : ℕ} (hn : 1 ≤ n) (x : ℕ → R) :
     expPartialBellPoly n 1 x = x n := by
@@ -509,6 +547,7 @@ theorem expPartialBellPoly_one {n : ℕ} (hn : 1 ≤ n) (x : ℕ → R) :
     obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ m + 1 - j by omega)
     rw [hr, expPartialBellPoly_succ_zero, mul_zero]
   · exact fun hm ↦ absurd (mem_Icc.mpr ⟨Nat.succ_pos m, le_rfl⟩) hm
+
 /-- Sharp support congruence: $B_{n, k}(x)$ depends only on $x_1, \dots, x_{n - k + 1}$. -/
 theorem expPartialBellPoly_congr {n k : ℕ} {x y : ℕ → R}
     (h : ∀ j, 1 ≤ j → j ≤ n - k + 1 → x j = y j) :
@@ -526,6 +565,7 @@ theorem expPartialBellPoly_congr {n k : ℕ} {x y : ℕ → R}
       · rw [expPartialBellPoly_eq_zero_of_lt hlt', expPartialBellPoly_eq_zero_of_lt hlt',
           mul_zero, mul_zero]
       · rw [h j hj.1 (by omega), ih fun m hm1 _ ↦ h m hm1 (by omega)]
+
 /-- Commutative semiring homomorphisms preserve `expPartialBellPoly`. -/
 theorem map_expPartialBellPoly {S : Type*} [CommSemiring S] (f : R →+* S) (n k : ℕ) (x : ℕ → R) :
     f (expPartialBellPoly n k x) = expPartialBellPoly n k (fun m ↦ f (x m)) := by
@@ -535,6 +575,7 @@ theorem map_expPartialBellPoly {S : Type*} [CommSemiring S] (f : R →+* S) (n k
     rcases n with _ | _; · simp
     rw [expPartialBellPoly_succ_succ, expPartialBellPoly_succ_succ, map_sum]
     exact sum_congr rfl fun _ _ ↦ by simp [ih]
+
 /-- Homogeneity in the sequence: $B_{n, k}(c x) = c^k B_{n, k}(x)$. -/
 theorem expPartialBellPoly_smul (n k : ℕ) (c : R) (x : ℕ → R) :
     expPartialBellPoly n k (fun m ↦ c * x m) = c ^ k * expPartialBellPoly n k x := by
@@ -544,6 +585,7 @@ theorem expPartialBellPoly_smul (n k : ℕ) (c : R) (x : ℕ → R) :
     rcases n with _ | _; · simp
     rw [expPartialBellPoly_succ_succ, expPartialBellPoly_succ_succ, mul_sum]
     exact sum_congr rfl fun _ _ ↦ by rw [ih, pow_succ']; ring
+
 /-- Weight homogeneity: $B_{n, k}(r^m x_m) = r^n B_{n, k}(x)$. -/
 theorem expPartialBellPoly_pow_mul (n k : ℕ) (r : R) (x : ℕ → R) :
     expPartialBellPoly n k (fun m ↦ r ^ m * x m) = r ^ n * expPartialBellPoly n k x := by
@@ -558,16 +600,21 @@ theorem expPartialBellPoly_pow_mul (n k : ℕ) (r : R) (x : ℕ → R) :
       (r ^ j * r ^ (n + 1 - j)) *
         ((n.choose (j - 1) : R) * x j * expPartialBellPoly (n + 1 - j) k x) by ring,
       ← pow_add, Nat.add_sub_of_le hj.2]
+
 /-- The $n$-th complete exponential Bell polynomial $B_n(x) = \sum_{k=0}^{n} B_{n, k}(x)$. -/
 def expCompleteBellPoly (n : ℕ) (x : ℕ → R) : R :=
   ∑ k ∈ Finset.range (n + 1), expPartialBellPoly n k x
+
 theorem expCompleteBellPoly_def (n : ℕ) (x : ℕ → R) :
     expCompleteBellPoly n x = ∑ k ∈ Finset.range (n + 1), expPartialBellPoly n k x := rfl
+
 @[simp] theorem expCompleteBellPoly_zero (x : ℕ → R) : expCompleteBellPoly 0 x = 1 := by
   simp [expCompleteBellPoly_def]
+
 /-- First complete Bell polynomial $B_1(x) = x_1$. -/
 theorem expCompleteBellPoly_one (x : ℕ → R) : expCompleteBellPoly 1 x = x 1 := by
   rw [expCompleteBellPoly_def, sum_range_succ, sum_range_one]; simp
+
 /-- Support congruence: $B_n(x)$ depends only on $x_1, \dots, x_n$. -/
 theorem expCompleteBellPoly_congr {n : ℕ} {x y : ℕ → R} (h : ∀ j, 1 ≤ j → j ≤ n → x j = y j) :
     expCompleteBellPoly n x = expCompleteBellPoly n y := by
@@ -576,6 +623,7 @@ theorem expCompleteBellPoly_congr {n : ℕ} {x y : ℕ → R} (h : ∀ j, 1 ≤ 
   · rw [expPartialBellPoly_eq_zero_of_lt hlt, expPartialBellPoly_eq_zero_of_lt hlt]
   · rcases k with _ | k; · cases n <;> simp
     exact expPartialBellPoly_congr fun j hj1 hj2 ↦ h j hj1 (by omega)
+
 /-- Commutative semiring homomorphisms preserve `expCompleteBellPoly`. -/
 theorem map_expCompleteBellPoly {S : Type*} [CommSemiring S] (f : R →+* S) (n : ℕ) (x : ℕ → R) :
     f (expCompleteBellPoly n x) = expCompleteBellPoly n (fun m ↦ f (x m)) := by
@@ -727,6 +775,7 @@ theorem PowerSeries.coeff_pow_eq_expPartialBellPoly {f : R⟦X⟧}
   · refine ordBellPoly_congr fun j _ _ ↦ ?_
     rw [← mul_assoc, ← map_natCast (algebraMap ℚ R), ← map_mul,
       one_div_mul_cancel (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)), map_one, one_mul]
+
 /-- Faà di Bruno formula `[X^n] exp(f) = (1/n!) B_n(1! [X^1]f, 2! [X^2]f, ...)` when `f(0) = 0`. -/
 theorem PowerSeries.coeff_subst_exp_eq_expCompleteBellPoly {f : R⟦X⟧}
     (hf : PowerSeries.constantCoeff f = 0) (n : ℕ) :
@@ -759,6 +808,7 @@ private lemma expPartialBellPoly_const_one_rat (n k : ℕ) :
       one_ne_zero, and_false, ↓reduceIte, sub_zero, eq_ratCast, Rat.cast_id, one_div]
     exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (m + 1)))] at h1
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)] at h1; exact h1.symm
+
 private lemma expPartialBellPoly_factorial_rat (n k : ℕ) :
     expPartialBellPoly n k (fun j ↦ (j.factorial : ℚ)) = (Nat.lahNumber n k : ℚ) := by
   let f : ℚ⟦X⟧ := (PowerSeries.invOneSubPow ℚ 1 : ℚ⟦X⟧) - 1
@@ -773,6 +823,7 @@ private lemma expPartialBellPoly_factorial_rat (n k : ℕ) :
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hj1
       simp [f, PowerSeries.invOneSubPow_val_succ_eq_mk_add_choose]] at h1
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)] at h1; exact h1.symm
+
 /-- Evaluating `expPartialBellPoly n k` on $x_j = 1$ yields $\genfrac{\{}{\}}{0pt}{}{n}{k}$. -/
 theorem expPartialBellPoly_const_one {R : Type*} [CommSemiring R] (n k : ℕ) :
     expPartialBellPoly n k (fun _ ↦ (1 : R)) = (Nat.stirlingSecond n k : R) := by
@@ -780,6 +831,7 @@ theorem expPartialBellPoly_const_one {R : Type*} [CommSemiring R] (n k : ℕ) :
     apply Nat.cast_injective (R := ℚ); simpa [expPartialBellPoly_const_one_rat] using
       map_expPartialBellPoly (Nat.castRingHom ℚ) n k (fun _ ↦ (1 : ℕ))
   simpa [hnat] using (map_expPartialBellPoly (Nat.castRingHom R) n k (fun _ ↦ (1 : ℕ))).symm
+
 /-- Evaluating `expPartialBellPoly n k` on $x_j = j!$ yields $L(n, k)$. -/
 theorem expPartialBellPoly_factorial {R : Type*} [CommSemiring R] (n k : ℕ) :
     expPartialBellPoly n k (fun j ↦ (j.factorial : R)) = (Nat.lahNumber n k : R) := by
@@ -787,11 +839,13 @@ theorem expPartialBellPoly_factorial {R : Type*} [CommSemiring R] (n k : ℕ) :
     apply Nat.cast_injective (R := ℚ); simpa [expPartialBellPoly_factorial_rat] using
       map_expPartialBellPoly (Nat.castRingHom ℚ) n k (fun j ↦ j.factorial)
   simpa [hnat] using (map_expPartialBellPoly (Nat.castRingHom R) n k (fun j ↦ j.factorial)).symm
+
 /-- Evaluating `expCompleteBellPoly n` on $x_j = 1$ yields `Nat.bell n`. -/
 theorem expCompleteBellPoly_const_one {R : Type*} [CommSemiring R] (n : ℕ) :
     expCompleteBellPoly n (fun _ ↦ (1 : R)) = (Nat.bell n : R) := by
   rw [expCompleteBellPoly_def, nat_bell_eq_sum_stirlingSecond, Nat.cast_sum]
   exact sum_congr rfl fun k _ ↦ expPartialBellPoly_const_one n k
+
 /-- Evaluating `expCompleteBellPoly n` on $x_j = j!$ yields `Nat.lahBell n`. -/
 theorem expCompleteBellPoly_factorial {R : Type*} [CommSemiring R] (n : ℕ) :
     expCompleteBellPoly n (fun j ↦ (j.factorial : R)) = (Nat.lahBell n : R) := by
@@ -811,19 +865,25 @@ theorem multiFwdDiff_def {m : ℕ} (y : Fin m → M) (f : M → G) :
     multiFwdDiff y f = match m, y with
       | 0, _ => f | _ + 1, y => fwdDiff (y 0) (multiFwdDiff (fun i ↦ y i.succ) f) := by
   cases m <;> rfl
+
 @[simp] theorem multiFwdDiff_zero (y : Fin 0 → M) (f : M → G) : multiFwdDiff y f = f := rfl
+
 /-- Recursive step for `multiFwdDiff` on `Fin (m + 1) → M`. -/
 theorem multiFwdDiff_succ {m : ℕ} (y : Fin (m + 1) → M) (f : M → G) :
     multiFwdDiff y f = fwdDiff (y 0) (multiFwdDiff (fun i ↦ y i.succ) f) := rfl
+
 @[simp] theorem multiFwdDiff_add {m : ℕ} (y : Fin m → M) (f g : M → G) :
     multiFwdDiff y (f + g) = multiFwdDiff y f + multiFwdDiff y g := by
   induction m with | zero => rfl | succ _ ih => rw [multiFwdDiff_succ, ih, fwdDiff_add]; rfl
+
 @[simp] theorem multiFwdDiff_const_smul {R : Type*} [Monoid R] [DistribMulAction R G] {m : ℕ}
     (y : Fin m → M) (r : R) (f : M → G) : multiFwdDiff y (r • f) = r • multiFwdDiff y f := by
   induction m with | zero => rfl | succ _ ih => rw [multiFwdDiff_succ, ih, fwdDiff_const_smul]; rfl
+
 @[simp] theorem multiFwdDiff_finsetSum {α : Type*} {m : ℕ} (y : Fin m → M) (s : Finset α)
     (f : α → M → G) : multiFwdDiff y (∑ k ∈ s, f k) = ∑ k ∈ s, multiFwdDiff y (f k) := by
   induction m with | zero => rfl | succ _ ih => rw [multiFwdDiff_succ, ih, fwdDiff_finsetSum]; rfl
+
 /-- Subset-sum expansion of `multiFwdDiff`. -/
 theorem multiFwdDiff_apply_eq_sum_powerset {m : ℕ} (y : Fin m → M) (f : M → G) (x : M) :
     multiFwdDiff y f x =
@@ -867,6 +927,7 @@ theorem multiFwdDiff_apply_eq_sum_powerset {m : ℕ} (y : Fin m → M) (f : M �
       rw [card_map, sum_map, show m + 1 - #t = (m - #t) + 1 by omega, pow_succ, mul_neg, mul_one,
         neg_smul]; rfl
     rw [hin, hout, sub_eq_add_neg]
+
 private lemma fwdDiff_multiFwdDiff_comm (h : M) {m : ℕ} (y : Fin m → M) (f : M → G) :
     fwdDiff h (multiFwdDiff y f) = multiFwdDiff y (fwdDiff h f) := by
   induction m with
@@ -886,11 +947,13 @@ theorem multiFwdDiff_of_map_add_eq_mul {M R : Type*} [AddCommMonoid M] [CommRing
   | succ _ ih =>
     rw [multiFwdDiff_succ, fwdDiff, ih (fun i ↦ y i.succ) (x + y 0), ih (fun i ↦ y i.succ) x,
       hφ x (y 0), Fin.prod_univ_succ]; ring
+
 /-- Real power specialization of `multiFwdDiff` for `t < 1`. -/
 theorem multiFwdDiff_inv_one_sub_rpow {t : ℝ} (ht : t < 1) {m : ℕ} (y : Fin m → ℝ) (x : ℝ) :
     multiFwdDiff y (fun z : ℝ ↦ ((1 - t)⁻¹ : ℝ) ^ z) x =
       (∏ i : Fin m, (((1 - t)⁻¹ : ℝ) ^ (y i) - 1)) * ((1 - t)⁻¹ : ℝ) ^ x :=
   multiFwdDiff_of_map_add_eq_mul y (fun a b ↦ Real.rpow_add (inv_pos.mpr (sub_pos.mpr ht)) a b) x
+
 private lemma multiFwdDiff_pow_eq_zero_of_lt {R : Type*} [CommRing R] {m j : ℕ} (hj : j < m)
     (y : Fin m → R) : multiFwdDiff y (fun x : R ↦ x ^ j) = 0 := by
   induction m generalizing j with
@@ -920,6 +983,7 @@ theorem Polynomial.multiFwdDiff_eval_eq_zero_of_natDegree_lt {R : Type*} [CommRi
     ext x; rw [Polynomial.eval_eq_sum_range' hp x, Finset.sum_apply]; simp [smul_eq_mul]
   rw [heval, multiFwdDiff_finsetSum]; exact sum_eq_zero fun j hj ↦ by
     rw [multiFwdDiff_const_smul, multiFwdDiff_pow_eq_zero_of_lt (mem_range.mp hj), smul_zero]
+
 /-- An `m`-step forward difference annihilates `ascPochhammer R n` whenever `n < m`. -/
 theorem Combinatorics.multiFwdDiff_ascPochhammer_eq_zero_of_lt {R : Type*} [CommRing R] {n m : ℕ}
     (hnm : n < m) (y : Fin m → R) : multiFwdDiff y (fun x : R ↦ (ascPochhammer R n).eval x) = 0 :=
@@ -928,6 +992,7 @@ theorem Combinatorics.multiFwdDiff_ascPochhammer_eq_zero_of_lt {R : Type*} [Comm
     exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk ↦
       le_trans (Polynomial.natDegree_C_mul_X_pow_le _ _)
         (Nat.lt_succ_iff.mp (mem_range.mp hk))) hnm) y
+
 private lemma eval_neg_descPochhammer_real (n : ℕ) (z : ℝ) :
     (descPochhammer ℝ n).eval (-z) = (-1 : ℝ) ^ n * (ascPochhammer ℝ n).eval z := by
   induction n with
@@ -936,6 +1001,7 @@ private lemma eval_neg_descPochhammer_real (n : ℕ) (z : ℝ) :
     rw [descPochhammer_succ_right, ascPochhammer_succ_right]
     simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_natCast, ih, pow_succ]; ring
+
 /-- Convergent real rising-factorial binomial series for `|t| < 1`. -/
 theorem Real.hasSum_ascPochhammer_div_factorial {t : ℝ} (ht : |t| < 1) (z : ℝ) :
     HasSum (fun n : ℕ ↦ (ascPochhammer ℝ n).eval z * t ^ n / (n.factorial : ℝ))
@@ -952,6 +1018,7 @@ theorem Real.hasSum_ascPochhammer_div_factorial {t : ℝ} (ht : |t| < 1) (z : �
       (n.factorial : ℝ)) * ((-1 : ℝ) ^ n * t ^ n) =
     ((-1 : ℝ) ^ n * (-1 : ℝ) ^ n) * ((ascPochhammer ℝ n).eval z * t ^ n / (n.factorial : ℝ)) by
     ring, ← mul_pow]; simp
+
 /-- Convergent rising-factorial exponential generating series of `multiFwdDiff` for `|t| < 1`. -/
 theorem Real.hasSum_multiFwdDiff_ascPochhammer_div_factorial {t : ℝ} (ht : |t| < 1) {m : ℕ}
     (y : Fin m → ℝ) (x : ℝ) :

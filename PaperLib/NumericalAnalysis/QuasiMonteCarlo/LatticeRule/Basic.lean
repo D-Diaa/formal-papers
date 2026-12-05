@@ -129,6 +129,7 @@ open _root_.NumberTheory.Discrepancy
 of an $N$-point configuration `P : Fin N → Fin d → ℝ` (equal to `0` when `N = 0`). -/
 noncomputable def starDiscrepancy {d N : ℕ} (P : Fin N → Fin d → ℝ) : ℝ :=
   linfStarDiscrepancy P / (N : ℝ)
+
 theorem starDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     starDiscrepancy P = linfStarDiscrepancy P / (N : ℝ) := by rfl
 
@@ -136,11 +137,13 @@ theorem starDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 of an $N$-point configuration `P : Fin N → Fin d → ℝ` (equal to `0` when `N = 0`). -/
 noncomputable def extremeDiscrepancy {d N : ℕ} (P : Fin N → Fin d → ℝ) : ℝ :=
   linfExtremeDiscrepancy P / (N : ℝ)
+
 theorem extremeDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     extremeDiscrepancy P = linfExtremeDiscrepancy P / (N : ℝ) := by rfl
 
 @[simp, grind =] theorem starDiscrepancy_zero {d : ℕ} (P : Fin 0 → Fin d → ℝ) :
     starDiscrepancy P = 0 := by simp [starDiscrepancy_def]
+
 @[simp, grind =] theorem extremeDiscrepancy_zero {d : ℕ} (P : Fin 0 → Fin d → ℝ) :
     extremeDiscrepancy P = 0 := by simp [extremeDiscrepancy_def]
 
@@ -148,6 +151,7 @@ theorem extremeDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 $N$-point prefix `seqPrefix ω N`. -/
 @[grind =] theorem seqStarDiscrepancy_eq_starDiscrepancy {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     seqStarDiscrepancy ω N = starDiscrepancy (seqPrefix ω N) := by rfl
+
 /-- Sequence extreme discrepancy `seqExtremeDiscrepancy ω N` agrees with `extremeDiscrepancy` of
 the $N$-point prefix `seqPrefix ω N`. -/
 @[grind =] theorem seqExtremeDiscrepancy_eq_extremeDiscrepancy {d : ℕ} (ω : ℕ → Fin d → ℝ)
@@ -157,6 +161,7 @@ the $N$-point prefix `seqPrefix ω N`. -/
     (e : Fin M ≃ Fin N) : starDiscrepancy (P ∘ e) = starDiscrepancy P := by
   have hMN : M = N := by simpa using Fintype.card_congr e
   rw [starDiscrepancy_def, starDiscrepancy_def, linfStarDiscrepancy_comp_equiv, hMN]
+
 @[simp, grind =] theorem extremeDiscrepancy_comp_equiv {d M N : ℕ} (P : Fin N → Fin d → ℝ)
     (e : Fin M ≃ Fin N) : extremeDiscrepancy (P ∘ e) = extremeDiscrepancy P := by
   have hMN : M = N := by simpa using Fintype.card_congr e
@@ -165,6 +170,7 @@ the $N$-point prefix `seqPrefix ω N`. -/
 /-- Nonnegativity of `starDiscrepancy`. -/
 theorem starDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) : 0 ≤ starDiscrepancy P :=
   div_nonneg (linfStarDiscrepancy_nonneg P) (Nat.cast_nonneg N)
+
 /-- Nonnegativity of `extremeDiscrepancy`. -/
 theorem extremeDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) : 0 ≤ extremeDiscrepancy P :=
   div_nonneg (linfExtremeDiscrepancy_nonneg P) (Nat.cast_nonneg N)
@@ -173,6 +179,7 @@ theorem extremeDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) : 0 
 theorem starDiscrepancy_le_one {d N : ℕ} (P : Fin N → Fin d → ℝ) : starDiscrepancy P ≤ 1 := by
   rcases eq_or_ne N 0 with rfl | hN; · simp
   exact (div_le_one (by positivity)).mpr (linfStarDiscrepancy_le_card P)
+
 /-- Normalized extreme discrepancy never exceeds $1$. -/
 theorem extremeDiscrepancy_le_one {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     extremeDiscrepancy P ≤ 1 := by
@@ -229,11 +236,13 @@ def IsLowDiscrepancySeq {d : ℕ} (ω : ℕ → Fin d → ℝ) : Prop :=
   (∀ n, 1 ≤ n → ω n ∈ Set.Icc (0 : Fin d → ℝ) 1) ∧
     Asymptotics.IsBigO Filter.atTop (seqStarDiscrepancy ω)
       (fun N : ℕ ↦ (Real.log (N : ℝ)) ^ d / (N : ℝ))
+
 theorem isLowDiscrepancySeq_def {d : ℕ} (ω : ℕ → Fin d → ℝ) :
     IsLowDiscrepancySeq ω =
       ((∀ n, 1 ≤ n → ω n ∈ Set.Icc (0 : Fin d → ℝ) 1) ∧
         Asymptotics.IsBigO Filter.atTop (seqStarDiscrepancy ω)
           (fun N : ℕ ↦ (Real.log (N : ℝ)) ^ d / (N : ℝ))) := by rfl
+
 @[grind =] theorem isLowDiscrepancySeq_iff {d : ℕ} (ω : ℕ → Fin d → ℝ) :
     IsLowDiscrepancySeq ω ↔
       (∀ n, 1 ≤ n → ω n ∈ Set.Icc (0 : Fin d → ℝ) 1) ∧
@@ -639,9 +648,11 @@ theorem tendsto_starDiscrepancy_regularCubeGridFin_zero (d : ℕ) :
 generating vector `z : Fin s → ℕ`. -/
 noncomputable def rankOneLatticePoint {s : ℕ} (N : ℕ) (z : Fin s → ℕ) (i : Fin N) : Fin s → ℝ :=
   fun j ↦ Int.fract ((((i.val + 1 : ℕ) * z j : ℕ) : ℝ) / (N : ℝ))
+
 theorem rankOneLatticePoint_def {s : ℕ} (N : ℕ) (z : Fin s → ℕ) (i : Fin N) :
     rankOneLatticePoint N z i =
       fun j ↦ Int.fract ((((i.val + 1 : ℕ) * z j : ℕ) : ℝ) / (N : ℝ)) := by rfl
+
 @[simp, grind =] theorem rankOneLatticePoint_apply {s : ℕ} (N : ℕ) (z : Fin s → ℕ) (i : Fin N)
     (j : Fin s) :
     rankOneLatticePoint N z i j = Int.fract ((((i.val + 1 : ℕ) * z j : ℕ) : ℝ) / (N : ℝ)) := by
@@ -654,15 +665,19 @@ theorem rankOneLatticePoint_mem_Ico {s : ℕ} (N : ℕ) (z : Fin s → ℕ) (i :
 
 /-- Korobov generating vector $z_j = \alpha^j$ (`j : Fin s`). -/
 def korobovGenVec (s α : ℕ) (j : Fin s) : ℕ := α ^ j.val
+
 theorem korobovGenVec_def (s α : ℕ) : korobovGenVec s α = fun j : Fin s ↦ α ^ j.val := by rfl
+
 @[simp, grind =] theorem korobovGenVec_apply (s α : ℕ) (j : Fin s) :
     korobovGenVec s α j = α ^ j.val := by rfl
 
 /-- $N$-point Korobov rank-$1$ lattice configuration generated by `(1, α, α², ..., α^{s-1})`. -/
 noncomputable def korobovLatticePoint (N s α : ℕ) : Fin N → Fin s → ℝ :=
   rankOneLatticePoint N (korobovGenVec s α)
+
 theorem korobovLatticePoint_def (N s α : ℕ) :
     korobovLatticePoint N s α = rankOneLatticePoint N (korobovGenVec s α) := by rfl
+
 @[simp, grind =] theorem korobovLatticePoint_apply (N s α : ℕ) (i : Fin N) (j : Fin s) :
     korobovLatticePoint N s α i j =
       Int.fract ((((i.val + 1 : ℕ) * α ^ j.val : ℕ) : ℝ) / (N : ℝ)) := by rfl
@@ -673,11 +688,13 @@ noncomputable def maximalRankLatticePoint {s : ℕ} (ℓ r : ℕ) (z : Fin s →
     (idx : Fin ℓ × (Fin s → Fin r)) : Fin s → ℝ :=
   fun j ↦ Int.fract (((((idx.1.val + 1 : ℕ) * z j : ℕ) : ℝ) / (ℓ : ℝ)) +
     (((idx.2 j).val : ℝ) / (r : ℝ)))
+
 theorem maximalRankLatticePoint_def {s : ℕ} (ℓ r : ℕ) (z : Fin s → ℕ)
     (idx : Fin ℓ × (Fin s → Fin r)) :
     maximalRankLatticePoint ℓ r z idx =
       fun j ↦ Int.fract (((((idx.1.val + 1 : ℕ) * z j : ℕ) : ℝ) / (ℓ : ℝ)) +
         (((idx.2 j).val : ℝ) / (r : ℝ))) := by rfl
+
 @[simp, grind =] theorem maximalRankLatticePoint_apply {s : ℕ} (ℓ r : ℕ) (z : Fin s → ℕ)
     (idx : Fin ℓ × (Fin s → Fin r)) (j : Fin s) :
     maximalRankLatticePoint ℓ r z idx j =

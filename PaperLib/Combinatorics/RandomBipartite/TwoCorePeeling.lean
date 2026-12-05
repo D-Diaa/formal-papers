@@ -642,6 +642,7 @@ end BallsInBins
 section GridHelpers
 
 private noncomputable def vProf (u : ℝ) : ℝ := 1 - Real.exp (-u) - u * Real.exp (-u)
+
 private noncomputable def hProf (u : ℝ) : ℝ := u * (1 - Real.exp (-u))
 
 private theorem abs_mul_sub_mul_le {s a b c : ℝ} (hs : 0 ≤ s) (h : |a - b| ≤ c) :

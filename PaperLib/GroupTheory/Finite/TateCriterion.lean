@@ -295,6 +295,7 @@ private lemma h1ResToRelZMod_conj (H : Type) [Group H] (p : ℕ) (L : Subgroup H
       simp [commutatorElement_def, mul_assoc]
     exact hval ▸ Subgroup.mem_sup_right ((⁅L, (⊤ : Subgroup H)⁆).inv_mem
       (Subgroup.commutator_mem_commutator (L.inv_mem r.2) (Subgroup.mem_top g)))
+
 private noncomputable def conjCoinvariantsZModToRel (H : Type) [Group H] (p : ℕ) (L : Subgroup H)
     [L.Normal] :
     groupHomology.conjCoinvariants (Rep.trivial (ZMod p) H (ZMod p)) L 1 →+
